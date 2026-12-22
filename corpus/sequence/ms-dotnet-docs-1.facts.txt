@@ -5,6 +5,12 @@ accept	yes
 actor	A	.NET app	participant
 actor	B	Credential chain	participant
 actor	C	TokenCredential instance	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
 block	break	when Result is AccessToken
 block	loop	Traverse TokenCredential collection until AccessToken received
 config	look	"neo"

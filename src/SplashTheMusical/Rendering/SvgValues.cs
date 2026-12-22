@@ -54,7 +54,7 @@ internal static class SvgValues
 		"gradientUnits", "gradientTransform", "spreadMethod", "fx", "fy", "fr", "in", "in2", "result", "stdDeviation", "dx", "dy", "mode",
 		"flood-color", "flood-opacity", "operator", "k1", "k2", "k3", "k4", "type", "values", "filterUnits", "primitiveUnits", "clipPathUnits",
 		"maskUnits", "maskContentUnits", "display", "visibility", "patternUnits", "patternContentUnits", "patternTransform", "filter", "clip-path",
-		"pointer-events", "attributeName", "begin", "dur", "path", "pathLength");
+		"pointer-events", "attributeName", "begin", "dur", "path", "pathLength", "name");
 
 	/// <summary>The elements <see cref="SvgWriter.StartElement"/> writes: the sanitizer's, less <c>image</c>.</summary>
 	public static readonly FrozenSet<string> WriterElements = FrozenSet.Create(StringComparer.Ordinal, [.. Without(Elements, "image")]);
@@ -82,7 +82,7 @@ internal static class SvgValues
 		"id", "class", "transform", "role", "viewBox", "preserveAspectRatio", "width", "height", "x", "y", "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2",
 		"y2", "points", "d", "fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit",
 		"stroke-opacity", "fill-opacity", "fill-rule", "opacity", "font-family", "font-size", "font-weight", "text-anchor", "text-decoration", "dx", "dy",
-		"offset", "stop-color", "stop-opacity", "gradientUnits", "display", "visibility", "clip-path");
+		"offset", "stop-color", "stop-opacity", "gradientUnits", "display", "visibility", "clip-path", "name");
 
 	/// <summary>
 	/// The elements of <see cref="WriterElements"/> the attribute output takes and writes as others: a <c>marker</c>'s

@@ -671,6 +671,15 @@ internal sealed class AttributeStyles
 			}
 		}
 
+		// flutter_svg reads a stroke-opacity only beside another stroke attribute, and drops it alone, as on sankey's links
+		// group. The stroke the element inherits draws the same.
+		if (_outputs[(int)Property.StrokeOpacity] is not null && _outputs[(int)Property.Stroke] is null && _outputs[(int)Property.StrokeWidth] is null
+			&& _outputs[(int)Property.StrokeLinecap] is null && _outputs[(int)Property.StrokeLinejoin] is null
+			&& _outputs[(int)Property.StrokeMiterlimit] is null && _outputs[(int)Property.StrokeDasharray] is null)
+		{
+			_outputs[(int)Property.Stroke] = style.WrittenStroke;
+		}
+
 		// stop-color and stop-opacity are not inherited, so an alpha goes to stop-opacity on the same element.
 		var stopColor = Specified(Property.StopColor) ? ParsePaint(IsInitial(Value(Property.StopColor)!) ? "#000000" : Value(Property.StopColor)!, style.Color) : (Paint?)null;
 		var stopOpacity = Specified(Property.StopOpacity) && !IsInitial(Value(Property.StopOpacity)!) ? Alpha(Value(Property.StopOpacity)!) ?? 1 : 1;
@@ -902,7 +911,9 @@ internal sealed class AttributeStyles
 
 	/// <summary>
 	/// The dash array that draws <paramref name="dashes"/> started at <paramref name="offset"/>, as one starting at 0.
-	/// It is <c>none</c> when every gap is 0, because flutter_svg cannot draw some of those.
+	/// It is <c>none</c> when every gap is 0, because flutter_svg cannot draw some of those. It holds no 0, because
+	/// flutter_svg draws a pattern that starts with an empty dash solid, and stops dashing where a segment of the path
+	/// starts on an empty length.
 	/// </summary>
 	internal static string FoldDashes(double[]? dashes, double offset)
 	{
@@ -959,6 +970,7 @@ internal sealed class AttributeStyles
 			}
 		}
 
+		WithoutZeros(lengths);
 		var numbers = new string[lengths.Count];
 		for (var i = 0; i < lengths.Count; i++)
 		{
@@ -966,6 +978,37 @@ internal sealed class AttributeStyles
 		}
 
 		return string.Join(',', numbers);
+	}
+
+	// An empty dash beside an empty gap draws nothing, so the two go. Each other 0 becomes a length too short to see, taken
+	// from the length after it, or from the one before at the end, so every later dash starts where it did.
+	private static void WithoutZeros(List<double> lengths)
+	{
+		const double Short = 0.001;
+		for (var i = 0; i + 1 < lengths.Count;)
+		{
+			if (lengths[i] == 0 && lengths[i + 1] == 0)
+			{
+				lengths.RemoveRange(i, 2);
+			}
+			else
+			{
+				i++;
+			}
+		}
+
+		for (var i = 0; i < lengths.Count; i++)
+		{
+			if (lengths[i] != 0)
+			{
+				continue;
+			}
+
+			var from = i + 1 < lengths.Count ? i + 1 : i - 1;
+			var length = Math.Min(Short, lengths[from] / 2);
+			lengths[i] = length;
+			lengths[from] -= length;
+		}
 	}
 
 	private static Property? PropertyOf(string name) => name switch

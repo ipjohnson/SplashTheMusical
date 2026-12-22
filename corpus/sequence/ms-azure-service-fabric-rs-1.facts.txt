@@ -9,6 +9,20 @@ actor	N1	Replica on N1 (old primary)	participant
 actor	N2	Replica on N2 (new primary)	participant
 actor	SF	SF Naming	participant
 actor	Xds	tonic-xds (in client process)	participant
+actor-rect	Agent	actor-bottom
+actor-rect	Agent	actor-top
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	Chan	actor-bottom
+actor-rect	Chan	actor-top
+actor-rect	N1	actor-bottom
+actor-rect	N1	actor-top
+actor-rect	N2	actor-bottom
+actor-rect	N2	actor-top
+actor-rect	SF	actor-bottom
+actor-rect	SF	actor-top
+actor-rect	Xds	actor-bottom
+actor-rect	Xds	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

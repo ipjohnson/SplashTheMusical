@@ -5,6 +5,12 @@ accept	yes
 actor	Agent	Reader's Foundry Voice Agent	participant
 actor	Local	Loopback Python server	participant
 actor	UI	Browser	participant
+actor-rect	Agent	actor-bottom
+actor-rect	Agent	actor-top
+actor-rect	Local	actor-bottom
+actor-rect	Local	actor-top
+actor-rect	UI	actor-bottom
+actor-rect	UI	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

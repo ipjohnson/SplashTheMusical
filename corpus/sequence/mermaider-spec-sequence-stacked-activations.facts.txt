@@ -4,6 +4,10 @@
 accept	yes
 actor	Client	Client	participant
 actor	Server	Server	participant
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	Server	actor-bottom
+actor-rect	Server	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

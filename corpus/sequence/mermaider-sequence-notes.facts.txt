@@ -4,6 +4,10 @@
 accept	yes
 actor	A	Frontend	participant
 actor	B	Backend	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -6,6 +6,14 @@ actor	App	Mobile app (iOS / Android)	participant
 actor	Backend	Backend sample	participant
 actor	Face	Azure Face service	participant
 actor	Website	Sample website	participant
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	Backend	actor-bottom
+actor-rect	Backend	actor-top
+actor-rect	Face	actor-bottom
+actor-rect	Face	actor-top
+actor-rect	Website	actor-bottom
+actor-rect	Website	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

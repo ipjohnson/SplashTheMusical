@@ -5,6 +5,12 @@ accept	yes
 actor	A	Backend API	participant
 actor	C	Client	participant
 actor	D	Database	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	D	actor-bottom
+actor-rect	D	actor-top
 block	alt	key not found
 config	look	"neo"
 config	theme	"redux-color"

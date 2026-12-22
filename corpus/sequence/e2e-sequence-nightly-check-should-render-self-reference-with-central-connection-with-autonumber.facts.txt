@@ -5,6 +5,12 @@ accept	yes
 actor	Alice	Alice	participant
 actor	Bob	Bob	participant
 actor	Charlie	Charlie	participant
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
+actor-rect	Bob	actor-bottom
+actor-rect	Bob	actor-top
+actor-rect	Charlie	actor-bottom
+actor-rect	Charlie	actor-top
 config	look	"neo"
 config	sequence.theme	"base"
 config	theme	"base"

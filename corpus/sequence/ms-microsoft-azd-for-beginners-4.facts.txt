@@ -7,6 +7,16 @@ actor	Agent2	विश्लेषक	participant
 actor	Agent3	सूचना कर्ता	participant
 actor	Agent4	संग्रहकर्ता	participant
 actor	EventBus	Azure सेवा बस	participant
+actor-rect	Agent1	actor-bottom
+actor-rect	Agent1	actor-top
+actor-rect	Agent2	actor-bottom
+actor-rect	Agent2	actor-top
+actor-rect	Agent3	actor-bottom
+actor-rect	Agent3	actor-top
+actor-rect	Agent4	actor-bottom
+actor-rect	Agent4	actor-top
+actor-rect	EventBus	actor-bottom
+actor-rect	EventBus	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

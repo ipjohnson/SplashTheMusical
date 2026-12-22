@@ -7,6 +7,16 @@ actor	C	Portal / Client	participant
 actor	F	FileServer	participant
 actor	G	AuthGate	participant
 actor	S	SearchService	participant
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	F	actor-bottom
+actor-rect	F	actor-top
+actor-rect	G	actor-bottom
+actor-rect	G	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

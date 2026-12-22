@@ -4,6 +4,10 @@
 accept	yes
 actor	Initiator	Initiator	participant
 actor	Responder	Responder	participant
+actor-rect	Initiator	actor-bottom
+actor-rect	Initiator	actor-top
+actor-rect	Responder	actor-bottom
+actor-rect	Responder	actor-top
 block	loop
 block	loop
 block	loop

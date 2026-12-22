@@ -10,6 +10,22 @@ actor	GOV	ccr-governance	participant
 actor	K	kubelet	participant
 actor	KP	api-server-proxy	participant
 actor	TPM	/dev/tpmrm0	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	ATT	actor-bottom
+actor-rect	ATT	actor-top
+actor-rect	CGS	actor-bottom
+actor-rect	CGS	actor-top
+actor-rect	FE	actor-bottom
+actor-rect	FE	actor-top
+actor-rect	GOV	actor-bottom
+actor-rect	GOV	actor-top
+actor-rect	K	actor-bottom
+actor-rect	K	actor-top
+actor-rect	KP	actor-bottom
+actor-rect	KP	actor-top
+actor-rect	TPM	actor-bottom
+actor-rect	TPM	actor-top
 block	alt	Signed
 box	CVM	K,KP
 box	Pod (in CVM)	ATT,GOV,TPM

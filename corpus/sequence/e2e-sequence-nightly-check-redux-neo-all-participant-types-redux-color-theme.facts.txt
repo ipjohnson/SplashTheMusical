@@ -10,6 +10,12 @@ actor	D	D	database
 actor	E	E	entity
 actor	P	P	participant
 actor	Q	Q	queue
+actor-rect	Col	actor-bottom
+actor-rect	Col	actor-top
+actor-rect	Col	stacked
+actor-rect	Col	stacked
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

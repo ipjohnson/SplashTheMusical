@@ -8,6 +8,18 @@ actor	DAL	MongoDAL	participant
 actor	DB	MongoDB	participant
 actor	Router	chat.py	participant
 actor	User	User	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	CLP	actor-bottom
+actor-rect	CLP	actor-top
+actor-rect	DAL	actor-bottom
+actor-rect	DAL	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
+actor-rect	Router	actor-bottom
+actor-rect	Router	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

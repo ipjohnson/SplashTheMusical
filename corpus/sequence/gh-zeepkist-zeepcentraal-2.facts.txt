@@ -8,6 +8,18 @@ actor	Game	Game	participant
 actor	Profile	Profile	participant
 actor	Publisher	Publisher	participant
 actor	Runtime	Room runtime	participant
+actor-rect	Connection	actor-bottom
+actor-rect	Connection	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
+actor-rect	Game	actor-bottom
+actor-rect	Game	actor-top
+actor-rect	Profile	actor-bottom
+actor-rect	Profile	actor-top
+actor-rect	Publisher	actor-bottom
+actor-rect	Publisher	actor-top
+actor-rect	Runtime	actor-bottom
+actor-rect	Runtime	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

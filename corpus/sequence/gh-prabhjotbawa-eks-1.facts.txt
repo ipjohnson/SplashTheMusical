@@ -6,6 +6,14 @@ actor	AWS	AWS Resources	participant
 actor	EKS	EKS Service	participant
 actor	IAM	IAM Role	participant
 actor	STS	AWS STS	participant
+actor-rect	AWS	actor-bottom
+actor-rect	AWS	actor-top
+actor-rect	EKS	actor-bottom
+actor-rect	EKS	actor-top
+actor-rect	IAM	actor-bottom
+actor-rect	IAM	actor-top
+actor-rect	STS	actor-bottom
+actor-rect	STS	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

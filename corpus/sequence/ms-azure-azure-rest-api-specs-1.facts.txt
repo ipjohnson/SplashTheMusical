@@ -5,6 +5,12 @@ accept	yes
 actor	REST_Preview	REST-Preview-AzureRestPreview (Learn's DevOps Org)	participant
 actor	User	User	participant
 actor	spec_api_doc_preview	spec - api-doc-preview (Azure SDK Org)	participant
+actor-rect	REST_Preview	actor-bottom
+actor-rect	REST_Preview	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
+actor-rect	spec_api_doc_preview	actor-bottom
+actor-rect	spec_api_doc_preview	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

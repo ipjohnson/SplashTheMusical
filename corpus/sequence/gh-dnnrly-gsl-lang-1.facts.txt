@@ -8,6 +8,18 @@ actor	Client -.	Client -.	participant
 actor	Database	Database	participant
 actor	Server	Server	participant
 actor	Server -.	Server -.	participant
+actor-rect	Cache	actor-bottom
+actor-rect	Cache	actor-top
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	Client -.	actor-bottom
+actor-rect	Client -.	actor-top
+actor-rect	Database	actor-bottom
+actor-rect	Database	actor-top
+actor-rect	Server	actor-bottom
+actor-rect	Server	actor-top
+actor-rect	Server -.	actor-bottom
+actor-rect	Server -.	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

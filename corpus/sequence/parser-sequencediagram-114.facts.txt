@@ -3,6 +3,10 @@
 # source c907d38263198295
 accept	yes
 actor	L	L	collections
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
+actor-rect	L	stacked
+actor-rect	L	stacked
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

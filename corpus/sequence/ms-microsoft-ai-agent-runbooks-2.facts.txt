@@ -8,6 +8,16 @@ actor	Model	Selected Reasoning Model	participant
 actor	Requester	Contract Manager	actor
 actor	Sources	Contract and Approved Playbook	participant
 actor	Tools	Read-Only Retrieval Tools	participant
+actor-rect	Agent	actor-bottom
+actor-rect	Agent	actor-top
+actor-rect	Channel	actor-bottom
+actor-rect	Channel	actor-top
+actor-rect	Model	actor-bottom
+actor-rect	Model	actor-top
+actor-rect	Sources	actor-bottom
+actor-rect	Sources	actor-top
+actor-rect	Tools	actor-bottom
+actor-rect	Tools	actor-top
 block	alt	Critical source unavailable
 block	alt	Missing critical inputs
 block	loop	Bounded clause analysis

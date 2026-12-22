@@ -4,6 +4,10 @@
 accept	yes
 actor	Queue	Queue	participant
 actor	Service	Service	participant
+actor-rect	Queue	actor-bottom
+actor-rect	Queue	actor-top
+actor-rect	Service	actor-bottom
+actor-rect	Service	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

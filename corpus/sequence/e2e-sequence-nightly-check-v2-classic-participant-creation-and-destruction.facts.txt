@@ -12,6 +12,16 @@ actor	database5	database5	database
 actor	entity4	entity4	entity
 actor	participant0	participant0	participant
 actor	queue7	queue7	queue
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	collections6	actor-bottom
+actor-rect	collections6	actor-top
+actor-rect	collections6	stacked
+actor-rect	collections6	stacked
+actor-rect	participant0	actor-bottom
+actor-rect	participant0	actor-top
 config	sequence.look	"classic"
 config	theme	"redux-color"
 drawn	yes

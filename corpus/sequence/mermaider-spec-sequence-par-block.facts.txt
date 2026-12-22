@@ -5,6 +5,12 @@ accept	yes
 actor	Auth	Auth	participant
 actor	Client	Client	participant
 actor	Data	Data	participant
+actor-rect	Auth	actor-bottom
+actor-rect	Auth	actor-top
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	Data	actor-bottom
+actor-rect	Data	actor-top
 block	par	Fetch in parallel
 config	look	"neo"
 config	theme	"redux-color"

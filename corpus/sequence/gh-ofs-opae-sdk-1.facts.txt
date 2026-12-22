@@ -5,6 +5,12 @@ accept	yes
 actor	A	A	participant
 actor	ClientApp	ClientApp	participant
 actor	opae	opae	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	ClientApp	actor-bottom
+actor-rect	ClientApp	actor-top
+actor-rect	opae	actor-bottom
+actor-rect	opae	actor-top
 block	loop	ForEach(A in AdapterTables(filter))
 block	loop	ForEach(A_tok in A_tokens)
 config	look	"neo"

@@ -10,6 +10,14 @@ actor	E	E	entity
 actor	FE	FE	participant
 actor	LongNameUser	LongNameUser	participant
 actor	Q	Q	queue
+actor-rect	COL	actor-bottom
+actor-rect	COL	actor-top
+actor-rect	COL	stacked
+actor-rect	COL	stacked
+actor-rect	FE	actor-bottom
+actor-rect	FE	actor-top
+actor-rect	LongNameUser	actor-bottom
+actor-rect	LongNameUser	actor-top
 config	look	"neo"
 config	sequence.wrap	true
 config	theme	"redux-color"

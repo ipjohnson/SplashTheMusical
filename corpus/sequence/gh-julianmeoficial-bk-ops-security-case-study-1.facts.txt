@@ -6,6 +6,14 @@ actor	GH	GitHub_Actions	participant
 actor	MCP	MCP_Worker	participant
 actor	N	Notion	participant
 actor	Zoro	Zoro_Agent	participant
+actor-rect	GH	actor-bottom
+actor-rect	GH	actor-top
+actor-rect	MCP	actor-bottom
+actor-rect	MCP	actor-top
+actor-rect	N	actor-bottom
+actor-rect	N	actor-top
+actor-rect	Zoro	actor-bottom
+actor-rect	Zoro	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

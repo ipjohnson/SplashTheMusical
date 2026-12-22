@@ -8,6 +8,18 @@ actor	C	Consumer	participant
 actor	DB	Orders DB	participant
 actor	I	Consumer inbox	participant
 actor	R	Outbox relay	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
+actor-rect	I	actor-bottom
+actor-rect	I	actor-top
+actor-rect	R	actor-bottom
+actor-rect	R	actor-top
 block	alt	first delivery
 config	look	"neo"
 config	theme	"redux-color"

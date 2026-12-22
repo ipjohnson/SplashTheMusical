@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:splash_the_musical/splash_the_musical.dart';
-import 'package:splash_the_musical/splash_the_musical.dart' as stm show render;
+import 'package:splash_the_musical/splash_the_musical.dart' as stm show parse;
 
 import 'svg_targets.dart';
 
@@ -15,6 +15,11 @@ final class StmDrawing {
     required this.diagnostics,
     required this.isAnimated,
     this.animation,
+    this.groups = const [],
+    this.parts,
+    this.states = const [],
+    this.state,
+    this.request = const StmRenderRequest(),
   });
 
   /// The Mermaid or mockup source.
@@ -37,6 +42,81 @@ final class StmDrawing {
 
   /// The animation StmDiagram plays, or null for a still drawing.
   final StmAnimation? animation;
+
+  /// The names of a mockup's states, and empty for every other diagram.
+  final List<String> states;
+
+  /// The state drawn, or null when the drawing shows every state or the diagram has none.
+  final String? state;
+
+  /// What the drawing was asked for besides its source.
+  final StmRenderRequest request;
+
+  /// A collapsible flowchart's subgraphs, each with whether this drawing shows it closed, and empty otherwise.
+  final List<DiagramGroup> groups;
+
+  /// The nodes, group frames and edges of a collapsible flowchart, each on a layer of its own, which the motion of a
+  /// group that opens or closes moves. Null for a drawing that is not collapsible.
+  final StmCollapseParts? parts;
+}
+
+/// A collapsible flowchart drawn with each node, group and edge on a layer of its own, as CollapseLayers.render gives it,
+/// and each node and group measured as the viewer kernel's CollapseTransition.plan takes it.
+final class StmCollapseParts {
+  StmCollapseParts({required this.layered, required this.parts, required this.titles})
+    : animation = StmAnimation.of(layered);
+
+  /// The drawing with a layer for each node and group, and the edges in the layers between.
+  final AnimatedSvg layered;
+
+  /// The layered drawing's manifest, which the widget decodes its pictures from.
+  final StmAnimation animation;
+
+  /// Each node and group the drawing shows, by its id: a node or a closed group as a node, an open group as its frame
+  /// with its title.
+  final Map<String, CollapsePart> parts;
+
+  /// The box of each open group's title, which a tap opens or closes it on.
+  final Map<String, ViewerRect> titles;
+
+  /// Measures the layers: a node's box, and an open group's frame and the middle of its title, or the middle of the
+  /// frame's top when its title has no width.
+  static StmCollapseParts of(AnimatedSvg layered, List<DiagramGroup> groups, ITextMeasurer measurer) {
+    final open = {
+      for (final group in groups)
+        if (!group.collapsed) group.id,
+    };
+    final parts = <String, CollapsePart>{};
+    final titles = <String, ViewerRect>{};
+    for (final layer in layered.layers) {
+      final box = layer.box;
+      if (box == null || parts.containsKey(layer.id)) {
+        continue;
+      }
+      final bounds = ViewerRect(box.x, box.y, box.width, box.height);
+      if (!open.contains(layer.id)) {
+        parts[layer.id] = CollapsePart(layer.id, false, bounds, null);
+        continue;
+      }
+      ViewerRect? title;
+      final after = layer.shape?.after;
+      if (after != null) {
+        for (final target in measureSvg(after, measurer).targets) {
+          if (target.id == layer.id) {
+            title = title == null ? target.bounds : title.union(target.bounds);
+          }
+        }
+      }
+      if (title != null && title.width > 0) {
+        titles[layer.id] = title;
+      }
+      final point = title != null && title.width > 0
+          ? ViewerPoint(title.x + title.width / 2, title.y + title.height / 2)
+          : ViewerPoint(bounds.x + bounds.width / 2, bounds.y);
+      parts[layer.id] = CollapsePart(layer.id, true, bounds, point);
+    }
+    return StmCollapseParts(layered: layered, parts: parts, titles: titles);
+  }
 }
 
 /// One step of an animation, as the manifest gives it.
@@ -102,6 +182,62 @@ final class StmAnimation {
   }
 }
 
+/// What a drawing is asked for besides its source, as the kernel's ViewerRequest takes it, so StmDiagram draws what the
+/// web viewer draws for the same settings.
+final class StmRenderRequest {
+  const StmRenderRequest({
+    this.look,
+    this.state,
+    this.allStates = false,
+    this.ending,
+    this.collapsible = false,
+    this.collapsed,
+  });
+
+  /// The look to draw in, such as `calm`, or the default.
+  final String? look;
+
+  /// The state of a mockup to draw. Null draws the first state of a mockup with states, or all of them with
+  /// [allStates].
+  final String? state;
+
+  /// Whether a mockup with states draws every state side by side.
+  final bool allStates;
+
+  /// The ending of an animation with endings to play, or its first.
+  final String? ending;
+
+  /// Whether a flowchart's groups open and close. A flowchart with subgraphs is then drawn with the layout
+  /// dread.levels unless its source names a layout, and with its parts measured for the motion of a group.
+  final bool collapsible;
+
+  /// The ids of the groups to draw closed when [collapsible], or null for those the source closes.
+  final List<String>? collapsed;
+
+  StmRenderRequest copyWith({List<String>? collapsed}) => StmRenderRequest(
+    look: look,
+    state: state,
+    allStates: allStates,
+    ending: ending,
+    collapsible: collapsible,
+    collapsed: collapsed ?? this.collapsed,
+  );
+
+  ViewerRequest _kernel() {
+    final request = ViewerRequest()
+      ..look = look
+      ..state = state
+      ..allStates = allStates
+      ..ending = ending
+      ..collapsible = collapsible;
+    final closed = collapsed;
+    if (closed != null) {
+      request.collapsedGroups = closed;
+    }
+    return request;
+  }
+}
+
 /// A source that did not render, with the problems of its source when it did not parse.
 final class StmRenderException implements Exception {
   const StmRenderException(this.message, this.diagnostics);
@@ -162,29 +298,41 @@ final class StmRendering {
   }
 
   /// Renders the source in the attribute output and measures it. It throws [StmRenderException].
-  StmDrawing render(String source, {String? look}) {
+  /// Renders the source in the attribute output and measures it. A [collapsible] flowchart with subgraphs is drawn as
+  /// CollapseLayers.collapsible says, with the groups [collapsed] names closed, or those the source closes when it is
+  /// null, and with its parts on layers of their own. It throws [StmRenderException].
+  StmDrawing render(String source, {StmRenderRequest request = const StmRenderRequest()}) {
     final diagnostics = <MermaidDiagnostic>[];
     final options = RenderOptions()
       ..output = output
-      ..look = look
       ..diagnostics = diagnostics;
-    final RenderedSvg rendered;
+    final ViewerDrawing drawing;
+    StmCollapseParts? parts;
     try {
-      rendered = stm.render(source, options: options, mermaid: mermaid);
+      final document = stm.parse(source, mermaid: mermaid);
+      drawing = ViewerRender.draw(mermaid, source, document, request._kernel(), options);
+      if (drawing.groups.isNotEmpty) {
+        final layered = CollapseLayers.render(mermaid, source, drawing.options);
+        if (layered != null) {
+          parts = StmCollapseParts.of(layered, List.of(drawing.groups), measurer);
+        }
+      }
     } on MermaidParseException catch (e) {
       throw StmRenderException(e.message, List.of(e.diagnostics));
     } on Object catch (e) {
       throw StmRenderException(e.toString(), const []);
     }
+    final rendered = drawing.rendered;
+    final svg = rendered.svg;
     final SvgMeasure measure;
     try {
-      measure = measureSvg(rendered.svg, measurer);
+      measure = measureSvg(svg, measurer);
     } on Object catch (e) {
       throw StmRenderException('The SVG could not be measured: $e', const []);
     }
     return StmDrawing(
       source: source,
-      svg: rendered.svg,
+      svg: svg,
       viewBox: measure.viewBox,
       hits: HitIndex(measure.targets),
       diagnostics: diagnostics,
@@ -193,6 +341,11 @@ final class StmRendering {
         final animated? => StmAnimation.of(animated),
         null => null,
       },
+      groups: List.of(drawing.groups),
+      parts: parts,
+      states: List.of(drawing.states),
+      state: drawing.state,
+      request: request,
     );
   }
 }

@@ -7,6 +7,16 @@ actor	D	CDN authoritative DNS	participant
 actor	E	Nearest edge server	participant
 actor	L	Local DNS resolver	participant
 actor	O	Origin server	participant
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	D	actor-bottom
+actor-rect	D	actor-top
+actor-rect	E	actor-bottom
+actor-rect	E	actor-top
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
+actor-rect	O	actor-bottom
+actor-rect	O	actor-top
 block	alt	cached at the edge
 config	flowchart.wrappingWidth	260
 config	sequence.look	"classic"

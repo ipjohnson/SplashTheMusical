@@ -9,6 +9,8 @@ actor	NotificationQueue	NotificationQueue	queue
 actor	Order	Order	entity
 actor	OrdersDB	OrdersDB	database
 actor	PaymentService	PaymentService	boundary
+actor-rect	Frontend	actor-bottom
+actor-rect	Frontend	actor-top
 block	par	Parallel Processing
 config	look	"neo"
 config	sequence.theme	"redux-dark"

@@ -8,6 +8,18 @@ actor	Function App	Function App	participant
 actor	Game Engine	Game Engine	participant
 actor	GameState (Durable Entity)	GameState (Durable Entity)	participant
 actor	Monster (Durable Entity)	Monster (Durable Entity)	participant
+actor-rect	Ably	actor-bottom
+actor-rect	Ably	actor-top
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	Function App	actor-bottom
+actor-rect	Function App	actor-top
+actor-rect	Game Engine	actor-bottom
+actor-rect	Game Engine	actor-top
+actor-rect	GameState (Durable Entity)	actor-bottom
+actor-rect	GameState (Durable Entity)	actor-top
+actor-rect	Monster (Durable Entity)	actor-bottom
+actor-rect	Monster (Durable Entity)	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

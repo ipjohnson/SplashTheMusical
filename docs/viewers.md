@@ -19,12 +19,13 @@ document is the design of ipjohnson/SplashTheMusical#938 and #939, under #942.
 | What the Flutter viewer is | A widget `StmDiagram` with an `StmDiagramController`, in the pub package `splash_the_musical_viewer` under `viewers/flutter` |
 | What draws the diagram | The transpiled packages `splash-the-musical` and `splash_the_musical`, through their entries `renderSvg` and `render` |
 | Where the shared behaviour lives | `src/SplashTheMusical.Viewer`, transpiled as the unit `viewer` beside `layout` and `core` |
-| What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state, the plan of a collapse's motion, and what a viewer draws for a request |
+| What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state, the plan of a collapse's motion, what a viewer draws for a request, and the classifier of a source for an editor |
 | How a collapse moves | The kernel plans each part's motion from the boxes a viewer measures, and each viewer plays the plan. The owner chose this on 2026-12-22 over a motion the core renders as an `AnimatedSvg`: "Keep #1004's kernel" |
 | What each viewer does itself | Input, frame ticks and drawing |
 | Where layout and rendering run | Off the UI thread: in a `Worker` on the web and in an isolate in Flutter |
 | Where icons come from | The host, through an `IIconProvider`. The core fetches nothing. The web viewer fetches only a URL the host writes in its `icons` attribute, as the owner chose on 2026-12-21: "we can support icon as welll as host function" |
 | Who owns the Dart player | STM, in `splash_the_musical_viewer`. AgentDriver builds its control bars against its controller |
+| How a Flutter app gets the Dart packages | By git, at the tag `dart-v<version>` of the branch `dart`, as [depending on the viewer](#depending-on-the-viewer) says. pub.dev is not used |
 | How fast a click moves | The first frame of motion within 100 ms of the click, and a transition of at most 300 ms |
 
 ## The packages
@@ -126,7 +127,7 @@ regex, no reflection, no `dynamic`, no runtime code generation and no global mut
 reach it through npm and pub.
 
 The viewer probe holds the TypeScript and the Dart to .NET's results. `tools/packages/probe/viewer.txt` lists camera,
-player, hit, collapse and motion cases, one per line. `ViewerProbe` in `tests/SplashTheMusical.Tests/Viewer` runs them in .NET, and
+player, hit, collapse, motion and classify cases, one per line. `ViewerProbe` in `tests/SplashTheMusical.Tests/Viewer` runs them in .NET, and
 `viewer.mjs` and `viewer.dart` beside the file run them through the packages. `mise run transpiled-svg` fails on a line
 that differs from .NET's.
 
@@ -191,7 +192,8 @@ viewers be aligned: "I'd like you to align them on what's the best solution".
 | `Collapsible` | For a flowchart with subgraphs, sets the layout `dread.levels` in the site config unless that config or the source names a layout, and gives the drawing's `Groups` from `Mermaid.Groups` |
 | `CollapsedGroups` | With `Collapsible`, sets `RenderOptions.CollapsedGroups` |
 
-The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn and the `Groups`.
+The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn, the `Groups` and the `Options` it was
+rendered with, the first state of a mockup included, so a second render with them draws the same diagram.
 
 Each viewer gives a host the same settings and the same controller names for what the kernel shares:
 
@@ -206,8 +208,8 @@ Each viewer gives a host the same settings and the same controller names for wha
 | Groups | `collapsible`, `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups`, `closeAllGroups` | The same |
 | Icons | `icons.add`, `icons.use`, the `icons` attribute and `bundledIcons` | `StmAssetIcons` and an `IIconProvider`. The owner said on 2026-12-20 that each platform loads icons its own way |
 
-The web column is built. Of the Flutter column, the camera, the playback and `look` are built, and the rest is the
-Flutter viewer's to add.
+Both columns are built. `StmDiagram` passes its settings to the render isolate as a `StmRenderRequest`, which it turns
+into the `ViewerRequest`, and `StmDiagramController` gives `states`, `state` and `endings`.
 
 ### The collapse state
 
@@ -242,6 +244,71 @@ The plan is not an `AnimatedSvg`. Neither render output gives an element's box, 
 what it draws, and the kernel plans from those boxes. Each viewer plays the plan with what it draws with. The kernel
 does not plan the lines, because their shape is the layout's.
 
+### The source classifier
+
+`SourceClassifier.Classify` gives the spans of an STM source for an editor, which colours each by its kind. Each
+`SourceSpan` is a `SourceKind`, a start and a length in UTF-16 code units, so an offset is one of a JavaScript or a
+Dart string. The spans are in source order and no two overlap. A character in no span, such as a space, has no kind.
+Both viewers' editors call it, as ipjohnson/SplashTheMusical#1015 sets out, so the web and Flutter editors colour a
+source the same way.
+
+It runs no parser and reads the source once, so an editor can call it on every keystroke on its UI thread or
+isolate, and it gives spans for a source that does not parse. It keeps the core's rules: no regex, no LINQ, no line
+strings and only static read-only tables.
+
+`SourceClassifier.KindName` gives each kind the name an editor's style uses:
+
+| Kind | Name | What it is |
+|---|---|---|
+| `FrontMatterKey` | `front-matter-key` | A key of the front matter at any depth, those of the `animation:` block included |
+| `FrontMatterValue` | `front-matter-value` | A plain, quoted or block scalar of the front matter |
+| `Directive` | `directive` | A `%%{ }%%` directive, whole, to its `}%%` on any line, or to the end of its line without one |
+| `Comment` | `comment` | A `%%` comment, a YAML `#` comment or a CSS `/* */` comment |
+| `DiagramType` | `diagram-type` | The keyword of the type line, such as `flowchart` or `mockup` |
+| `Keyword` | `keyword` | A word the type gives a meaning, such as `subgraph`, `LR`, a mockup's body key, a tag or a CSS pseudo-class |
+| `Id` | `id` | The id of a node, an edge or an element, such as a mockup's `#main` |
+| `ClassName` | `class-name` | The name after `:::`, a `classDef`'s name, or a mockup's `.card` |
+| `Property` | `property` | The name of a style declaration, a shape block's key or a mockup's attribute |
+| `Text` | `text` | Text that is not quoted, such as a node's label, an edge's text or a style's value |
+| `String` | `string` | A quoted string, its quotes included |
+| `Number` | `number` | A number, with its unit, such as `4px` |
+| `Operator` | `operator` | An edge arrow of any length and form, `:::`, `@{`, `&`, and a CSS combinator |
+| `Punctuation` | `punctuation` | The `---` of the front matter, a shape's brackets, the pipes of an edge label, a YAML dash, and `:`, `;` and `,` |
+
+What it reads, in order:
+
+- **The front matter**, when the source starts with a `---` line. It ends at the first `---` line with the same
+  indent, as `PreambleParser.MatchFrontMatter` has it, or at the end of the source while the closing line is not
+  typed yet. Its YAML is read a line at a time: dashes, keys, plain, quoted and block scalars, flow collections over
+  any number of lines, and comments.
+- **The directives and comments** before the type line, and after it wherever the type reads them.
+- **The type line's keyword**, which chooses the type's table in `SourceTables`, matched as a whole word.
+- **The body**, as the table's `SourceBody` says. `Lines` reads the table's keywords, operators and punctuation, and
+  strings, numbers, comments and directives. `Flowchart` and `Mockup` are readers of their own.
+
+A string runs to its closing quote, on a later line if it closes there, or to the end of its line when no closing
+quote follows it. So a quote that is being typed colours one line, not the rest of the source.
+
+**A flowchart** follows the rules of `FlowchartLexer`. Its keywords are `subgraph`, `end`, `direction`, `classDef`,
+`class`, `style`, `linkStyle`, `click`, `call`, `href`, `default`, `interpolate`, `accTitle`, `accDescr`, the
+directions and the link targets. An arrow is `Link`, `StartLink` or `InvisibleLink` of every length, with its `x`,
+`o` or `<` end, and an edge's text between `--` and `-->` is text. A shape's brackets, from `(((` to `>`, are
+punctuation and its label text or a string. After `style`, `classDef` and `linkStyle` come their targets and then
+declarations, each name a property and each value a number or text. The first word after `click` and `subgraph` is
+an id, and a subgraph's title may be a shape's label. A shape block after `@{` has properties and values, and a word
+before `@` and an arrow is an edge id. Any other word is an id, or a number when it is digits.
+
+**A mockup's** body is YAML. A key at the top is a keyword when it is one of `MockupParser`'s body keys, and a
+property otherwise. Under `body` and `components`, a key after a dash is an element's selector: its tag a keyword,
+its `#id` an id and each `.class` a class name. A component's name under `components`, which starts with a capital
+letter or holds a hyphen, is a selector too. Every other key is a property. A plain value is a number or text, and a
+quoted one a string. A `style` block is CSS: in a selector, a tag and a pseudo-class are keywords, a combinator an
+operator, and an attribute's name a property. Inside a rule, each declaration is read as a flowchart's are.
+
+**Any other type** has the table `SourceTables.Fallback`, which gives its strings, numbers, comments and directives and
+nothing else. A type gets its words from a table of its own in `SourceTables.All`: its type keywords, the reader of
+its body, and the keywords, operators and punctuation that `Lines` reads.
+
 ## Layout and rendering off the UI thread
 
 A layout can take longer than a frame, so neither viewer runs one on its UI thread. The web viewer parses, lays out and
@@ -269,9 +336,9 @@ The controller of each viewer gives a host the calls with no gesture:
 
 ## The Flutter viewer
 
-`viewers/flutter` is the pub package `splash_the_musical_viewer`. It depends on `splash_the_musical` by `path:`, the
-pub package `mise run transpiled` writes to `.artifacts/transpiled/pub`, and on `flutter_svg`, `path_parsing` and
-`xml`. Nothing is published yet, so it sets `publish_to: none`.
+`viewers/flutter` is the pub package `splash_the_musical_viewer`. In the checkout it depends on `splash_the_musical`
+by `path:`, the pub package `mise run transpiled` writes to `.artifacts/transpiled/pub`, and on `flutter_svg`,
+`path_parsing` and `xml`. It sets `publish_to: none`.
 
 `StmDiagram` takes a source and an optional `StmDiagramController`. A host that passes none reads the widget's own from
 `StmDiagramState.controller`. The widget renders the source with a `StmRenderer`, loads the SVG with `vg.loadPicture`
@@ -324,6 +391,34 @@ The golden tests of `test/golden_test.dart` hold a set of cases to the drawings 
 with the Flutter the job pins. Another system draws glyphs with its own rasterizer, so the golden tests run on Linux
 only, and `mise run flutter-viewer-goldens` rewrites the goldens in a Linux x64 Docker container with that Flutter.
 
+### Depending on the viewer
+
+The Dart packages are not on pub.dev, because the owner cannot publish there. Each release adds a commit to the branch
+`dart` of this repository with the tag `dart-v<version>`, and a Flutter app depends on the viewer by git:
+
+```yaml
+dependencies:
+  splash_the_musical_viewer:
+    git:
+      url: https://github.com/ipjohnson/SplashTheMusical
+      ref: dart-v<version>
+      path: splash_the_musical_viewer
+```
+
+The branch holds the folders `splash_the_musical`, `splash_the_musical_icons` and `splash_the_musical_viewer` at its
+root. The icons and the viewer depend on `splash_the_musical` by git at the same url, tag and its path, so pub resolves
+all three from the one tag and the app needs no checkout of SplashTheMusical. An app that wants the icon packs names
+`splash_the_musical_icons` the same way with its path.
+
+`tools/packages/dart-git.sh`, `mise run dart-git`, writes that tree from the pub packages of `mise run transpiled` and
+`viewers/flutter`, at the Version of `Directory.Build.props`. The viewer's folder holds its `lib`, its pubspec, its
+README, the licence and the notices, and leaves out the example, the tests and `tool`. After the push to nuget.org,
+the job `dart` of `release.yml` commits the tree to `dart` with `tools/packages/dart-git-commit.sh` and pushes the
+branch and the tag together. It fails, and moves nothing, when the tag exists, and it never force-pushes. CI's
+`flutter-viewer` job runs `tools/packages/dart-git-check.sh`, `mise run dart-git-check`: it commits the tree to a
+throwaway git repository as the release does, and an app outside the checkout resolves the packages from it by a
+`file://` url with `flutter pub get` and draws a flowchart and an icon with `StmDiagram` in `flutter test`.
+
 ## Budgets
 
 The first frame of motion comes within 100 ms of a click. A transition of the camera or of a collapse lasts at most
@@ -331,8 +426,8 @@ The first frame of motion comes within 100 ms of a click. A transition of the ca
 
 ## Collapse and expand
 
-The web viewer has it, with the attribute `collapsible`. The Flutter viewer does not yet. Only a flowchart's
-subgraphs collapse, as in the core.
+The web viewer has it with the attribute `collapsible`, and the Flutter viewer with `StmDiagram.collapsible`. Only a
+flowchart's subgraphs collapse, as in the core.
 
 - A click or Enter on a group's title opens the group in place if it is closed, and closes it if it is open. A closed
   group is one node, and the whole node is its title.
@@ -344,17 +439,41 @@ subgraphs collapse, as in the core.
 - The groups inside a group keep their state when it closes and opens. After close all, each group opens to one
   level.
 - The controller has `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups` and
-  `closeAllGroups`, and the element fires `stm-groupschange` with the time the click took.
+  `closeAllGroups`. The web element fires `stm-groupschange` with the time the click took, and the Flutter
+  controller's `closedGroups` is a listenable.
 
 The motion of a click is the plan of [the motion of a collapse](#the-motion-of-a-collapse). The web viewer plays it
 with the Web Animations API in `viewers/web/src/collapse.ts`. A line that keeps its path commands changes shape, and
 the other lines fade, the old ones out and the new ones in. With reduced motion the new drawing replaces the old one
 with no motion, and the camera still holds the title.
 
+The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/src/stm_collapse_painter.dart`:
+
+- The render isolate draws a collapsible flowchart a second time, with `CollapseLayers.Render` of the core and the
+  `ViewerDrawing.Options` of `ViewerRender.Draw`'s drawing. It puts each node and group on a layer of its own, and the
+  edges with their labels in the `static:<n>` layers between. `AnimatedLayer.Box` gives each node's and group's box,
+  and a group's `AnimatedLayer.Shape` cuts its frame out of its title. `StmCollapseParts` measures them as
+  `CollapsePart`s: a node or a closed group by its box, and an open group by its frame with the middle of its title.
+- A node moves from its old box's middle. A frame's rectangle is scaled from its old box to its new one, and its title
+  moves with the middle of the box's top, except the opened group's, which the camera holds. What appears fades in.
+  Copies of what left, and of a closed group's shrinking frame, are drawn over the new drawing as they fade out. Every
+  line fades, the old ones out by `EarlyEnd` and the new ones in from `LateBegin`: the Flutter viewer does not change a
+  line's shape.
+- The easing is `cubic-bezier(0.4, 0, 0.2, 1)`, as in the web viewer.
+- A tap on an open group's title or on a closed group's node toggles it, the smallest box under the tap when several
+  are.
+- `test/stm_collapse_test.dart` measures the time from a toggle to the first frame of motion on a flowchart of 100
+  nodes in 8 groups. It runs in debug mode, where it took 144 ms on a Mac and 447 ms on CI's runner against the budget's
+  100 ms, so it fails above 1000 ms, as the owner chose on 2026-12-22. ipjohnson/SplashTheMusical#1012 tracks the
+  budget and the work to meet it.
+
 ## Testing
 
 - **The kernel:** .NET unit tests hold the camera, the hit index, the player's timing, the collapse state and the plan
   of a collapse's motion, including each limit and each call at the edges of a cycle.
+- **The source classifier:** .NET tests hold the spans of a flowchart, a mockup, a source with front matter, an
+  `animation:` block and a directive, and a type without a table, and hold the spans of every corpus case in order
+  and apart.
 - **The transpiled kernel:** the TypeScript and Dart probes of `tools/packages/probe` drive the same calls as the .NET
   tests and give the same results.
 - **The viewers:** each package's own tests hold its player to `FrameAt(t)` and `FrameAtStep(n)`, as

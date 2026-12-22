@@ -16,17 +16,27 @@ Future<void> main() async {
 
 /// A source the example draws, with the name the list shows.
 final class Sample {
-  const Sample(this.name, this.group, this.source);
+  const Sample(this.name, this.group, this.source, {this.collapsible = false});
 
   final String name;
   final String group;
   final String source;
 
-  /// The diagram with icons, the animated flowchart and the corpus cases that tool/prepare-example.sh copied.
+  /// Whether the diagram's groups open and close on a tap.
+  final bool collapsible;
+
+  /// The diagram with icons, the animated flowchart, the flowchart whose groups open and close, and the corpus cases
+  /// that tool/prepare-example.sh copied.
   static Future<List<Sample>> load(AssetBundle bundle) async {
     final samples = [
       Sample('Icons from assets/icons/demo.json', 'Samples', await bundle.loadString('assets/samples/icons.mmd')),
       Sample('Animated flowchart', 'Samples', await bundle.loadString('assets/generated/animated.mmd')),
+      Sample(
+        'Groups that open and close on a tap',
+        'Samples',
+        await bundle.loadString('assets/samples/groups.mmd'),
+        collapsible: true,
+      ),
     ];
     final manifest = await AssetManifest.loadFromAssetBundle(bundle);
     final cases = manifest.listAssets().where((path) => path.startsWith('assets/generated/cases/')).toList()..sort();
@@ -109,6 +119,7 @@ class _ExamplePageState extends State<ExamplePage> {
         Expanded(
           child: StmDiagram(
             source: sample.source,
+            collapsible: sample.collapsible,
             controller: _controller,
             renderer: widget.renderer,
             background: Colors.white,

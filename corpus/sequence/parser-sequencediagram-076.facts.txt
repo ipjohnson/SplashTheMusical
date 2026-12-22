@@ -6,6 +6,12 @@ actor	a	Alice	participant
 actor	b	b	participant
 actor	c	c	participant
 actor	d	Donald	actor
+actor-rect	a	actor-bottom
+actor-rect	a	actor-top
+actor-rect	b	actor-bottom
+actor-rect	b	actor-top
+actor-rect	c	actor-bottom
+actor-rect	c	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

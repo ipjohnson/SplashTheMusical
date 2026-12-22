@@ -5,6 +5,12 @@ accept	yes
 actor	Agent	Foundry Voice Agent	participant
 actor	Browser	Browser (camera, mic, upload)	participant
 actor	Local	Local server.py	participant
+actor-rect	Agent	actor-bottom
+actor-rect	Agent	actor-top
+actor-rect	Browser	actor-bottom
+actor-rect	Browser	actor-top
+actor-rect	Local	actor-bottom
+actor-rect	Local	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

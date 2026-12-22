@@ -33,8 +33,8 @@ internal static class RasterSubset
 		"gradientUnits", "display", "visibility", "clip-path");
 
 	/// <summary>
-	/// The attributes the drawer does not read: <c>class</c> and <c>role</c>, which draw nothing in the attribute output,
+	/// The attributes the drawer does not read: <c>class</c>, <c>role</c> and <c>name</c>, which draw nothing in the attribute output,
 	/// and <c>preserveAspectRatio</c>, which changes nothing because the PNG has its viewBox's proportions.
 	/// </summary>
-	public static readonly FrozenSet<string> NotDrawnAttributes = FrozenSet.Create(StringComparer.Ordinal, "class", "role", "preserveAspectRatio");
+	public static readonly FrozenSet<string> NotDrawnAttributes = FrozenSet.Create(StringComparer.Ordinal, "class", "role", "name", "preserveAspectRatio");
 }

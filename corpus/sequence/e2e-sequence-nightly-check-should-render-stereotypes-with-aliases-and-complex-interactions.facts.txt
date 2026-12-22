@@ -7,6 +7,10 @@ actor	Auth	Auth Service	control
 actor	Queue	Event Queue	queue
 actor	UserDB	User DB	database
 actor	Web	Web Portal	boundary
+actor-rect	Audit	actor-bottom
+actor-rect	Audit	actor-top
+actor-rect	Audit	stacked
+actor-rect	Audit	stacked
 block	alt	Valid credentials
 block	par	Parallel processing
 config	sequence.look	"classic"

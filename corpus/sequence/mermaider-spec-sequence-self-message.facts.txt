@@ -3,6 +3,8 @@
 # source e45d4b82b3ddccef
 accept	yes
 actor	Service	Service	participant
+actor-rect	Service	actor-bottom
+actor-rect	Service	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -5,8 +5,9 @@ Draws SVG through Flutter's `flutter_svg`, to see what a viewer without CSS draw
 design is held to it. It needs the Flutter SDK, which `mise.toml` does not provide, and `npm ci` in `tools/oracle` for
 Chromium.
 
-`pubspec.yaml` pins `flutter_svg` 2.3.0, and overrides `vector_graphics` 1.2.3, `vector_graphics_codec` 1.1.13 and
-`vector_graphics_compiler` 1.3.0, the versions AgentDriver's `ui/pubspec.lock` resolves. Without the overrides pub takes
+`pubspec.yaml` pins `flutter_svg` 2.5.1, and overrides `vector_graphics` 1.2.3, `vector_graphics_codec` 1.1.13 and
+`vector_graphics_compiler` 1.3.0, the versions AgentDriver's `ui/pubspec.lock` resolves with `flutter_svg` 2.3.0. Those
+two packages parse and draw the picture. Without the overrides pub takes
 the newest `vector_graphics_compiler`, and 1.3.7 draws differently: it applies a `dy` in `em`, and reports a `filter`'s
 children instead of the `filter`. `svg/`, `png/` and `pubspec.lock` are not committed.
 
@@ -70,7 +71,7 @@ where `flutter_svg` does not.
 | `rect` with `rx`, `ry` | Drawn | Yes | |
 | `circle`, `ellipse`, `polygon`, `polyline`, `line` | Drawn | Yes | |
 | `path` | Drawn, with `M L C Q A Z H V` absolute and relative | Yes | |
-| `text`, `tspan` | Drawn, `tspan` with `x` and `y`. A `tspan` inside a `tspan`, as C4 writes a word, is moved by the transforms of its ancestors twice | Yes | Writes an inner `tspan` as its text, and throws on one with a style of its own |
+| `text`, `tspan` | Drawn, `tspan` with `x` and `y`. A `tspan` inside a `tspan`, as C4 writes a word, is moved by the transforms of its ancestors twice, and so is a `tspan` with no `x` or `y` that continues a line. A run with `x` and `y` under a transform that scales is drawn at its own font size, unscaled. A text is drawn when the next `text` starts, under the clip in force then | Yes | Writes an inner `tspan` as its text, and throws on one with a style of its own. Gives a continuing `tspan` the opposite translation as its `transform`, which a browser ignores, and a run under a scale `dy` in place of `y`. Writes an empty `text` before and at the end of a clipped element |
 | `linearGradient`, `radialGradient`, `stop` | Drawn, with `gradientUnits` | Yes | |
 | `clipPath`, `mask` | Drawn when referenced by `clip-path` and `mask`. `mask` is not in `WriterAttributes` | Yes | |
 | `style` | Discarded: `unhandled element <style/>` | No | Writes each rule's winning declarations as attributes |
@@ -82,7 +83,7 @@ where `flutter_svg` does not.
 
 | Attribute | flutter_svg 2.3.0 | In | The attribute output instead |
 |---|---|---|---|
-| `id`, `class`, `role` | Draw nothing, in either viewer without a stylesheet | Yes | |
+| `id`, `class`, `role`, `name` | Draw nothing, in either viewer without a stylesheet | Yes | |
 | `data-*`, `aria-*` | Draw nothing. `SvgWriter` writes them outside these lists | | |
 | `transform` | Drawn: `translate`, `rotate`, `scale`, `matrix`, and a list of them | Yes | |
 | `viewBox` | Sets the picture's size. The root's `width` and `height` do not scale it, and the host's widget sizes the picture | Yes | |
@@ -90,19 +91,19 @@ where `flutter_svg` does not.
 | `preserveAspectRatio` | Ignored. An `image` is stretched as `none` does, and the root is fitted by the host's widget | Yes | Writes only `none`, on an `image` |
 | `x`, `y`, `cx`, `cy`, `r`, `rx`, `ry`, `x1`, `y1`, `x2`, `y2`, `points`, `d` | Drawn | Yes | |
 | `fill`, `stroke` | Drawn: 3- and 6-digit hex, 8-digit hex with alpha, names, `none`, `transparent`, `rgb()`, `rgba()`, `hsl()` with a negative hue, `hsla()`, `url(#id)`. 4-digit hex is drawn black. A colour it cannot read, such as the quadrant chart's `hsl(240, 100%, NaN%)`, fails the file | Yes | Writes 6-digit hex, and an alpha as `fill-opacity` or `stroke-opacity`. Drops a colour a browser cannot read, as Chromium does |
-| `fill-opacity`, `stroke-opacity`, `opacity` | Drawn, `opacity` also on a `g` | Yes | |
+| `fill-opacity`, `stroke-opacity`, `opacity` | Drawn, `opacity` also on a `g`. A `stroke-opacity` with no other stroke attribute beside it is ignored | Yes | Writes the inherited `stroke` beside a `stroke-opacity` that stands alone |
 | `fill-rule` | Drawn | Yes | |
 | `stroke-width` | Drawn, as a number and with `px` | Yes | |
-| `stroke-dasharray` | Drawn. A dashed `line` or `path` without `fill="none"` gets a thin line through its gaps from the default fill. `1,0` on a straight `path` fails an assertion and the file is not drawn, while `1,0` on STM's marker shapes, `0`, `0, 0` and `none` draw solid | Yes | Writes `fill="none"` on a dashed path, and no dash array whose gaps are all 0 |
+| `stroke-dasharray` | Drawn. A dashed `line` or `path` without `fill="none"` gets a thin line through its gaps from the default fill. `1,0` on a straight `path` fails an assertion and the file is not drawn, while `1,0` on STM's marker shapes, `0`, `0, 0` and `none` draw solid. A list that starts with 0, such as `0,5,5,0`, draws solid | Yes | Writes `fill="none"` on a dashed path, no dash array whose gaps are all 0, and no 0 in a dash array |
 | `stroke-linecap`, `stroke-linejoin`, `stroke-miterlimit` | Drawn | Yes | |
 | `font-family` | Drawn when it names one family the host registered. A list such as `"trebuchet ms", verdana, arial, sans-serif` is drawn as boxes | Yes | Writes the one family `SvgOutput.FontFamily` names |
 | `font-size` | Drawn, as a number and with `px` | Yes | |
 | `font-weight` | Drawn: `normal`, `bold` and the numbers. `bolder` and `lighter` print `Warning: Invalid "font-weight"` and are ignored | Yes | Writes a keyword or a number |
 | `text-anchor` | Drawn on `text`, `tspan` and inherited from a `g` | Yes | |
 | `text-decoration` | Drawn: `underline`, `line-through`, `overline` | Yes | |
-| `dx`, `dy` | Drawn as plain numbers, on `text` and `tspan`. A `dy` in `em` is ignored | Yes | Folds every `dy` on `text` and `tspan` into `y` |
+| `dx`, `dy` | Drawn as plain numbers, on `text` and `tspan`. A `dy` in `em` is ignored | Yes | Folds every `dy` on `text` and `tspan` into `y`, and writes a number as `dy` in place of `y` on a run with `x` under a transform that scales |
 | `display`, `visibility` | Drawn: `display="none"` on a shape or a `g`, `visibility="hidden"` | Yes | |
-| `clip-path` | Drawn, as a reference to a `clipPath` of the same document | Yes | Written only to clip a nested `svg`'s content |
+| `clip-path` | Drawn, as a reference to a `clipPath` of the same document. It clips a text only when the next `text` starts before the clip ends | Yes | |
 | `offset`, `stop-color`, `stop-opacity`, `gradientUnits` | Drawn | Yes | |
 | `font-style` | Ignored: `italic` is drawn upright. `vector_graphics_compiler` 1.3.0 does not read it | No | Not written, so an italic label draws upright |
 | `dominant-baseline`, `alignment-baseline` | Ignored: the text sits on its alphabetic baseline | No | Folds the shift into `y` |

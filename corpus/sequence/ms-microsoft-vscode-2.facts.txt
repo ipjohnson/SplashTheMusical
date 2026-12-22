@@ -7,6 +7,16 @@ actor	AS	AgentService	participant
 actor	PS	AgentHostProviderService	participant
 actor	SM	AgentHostStateManager	participant
 actor	UI	Sessions UI	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	AS	actor-bottom
+actor-rect	AS	actor-top
+actor-rect	PS	actor-bottom
+actor-rect	PS	actor-top
+actor-rect	SM	actor-bottom
+actor-rect	SM	actor-top
+actor-rect	UI	actor-bottom
+actor-rect	UI	actor-top
 block	opt	backingSession set (I7)
 config	look	"neo"
 config	theme	"redux-color"

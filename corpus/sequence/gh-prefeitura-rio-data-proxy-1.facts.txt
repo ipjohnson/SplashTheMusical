@@ -7,6 +7,16 @@ actor	app	Console server	participant
 actor	db	Catalog database	participant
 actor	s3	Object storage	participant
 actor	u	Browser	participant
+actor-rect	api	actor-bottom
+actor-rect	api	actor-top
+actor-rect	app	actor-bottom
+actor-rect	app	actor-top
+actor-rect	db	actor-bottom
+actor-rect	db	actor-top
+actor-rect	s3	actor-bottom
+actor-rect	s3	actor-top
+actor-rect	u	actor-bottom
+actor-rect	u	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

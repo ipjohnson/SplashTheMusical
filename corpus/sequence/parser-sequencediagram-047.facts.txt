@@ -6,6 +6,14 @@ actor	1	multiline text	participant
 actor	2	multiline text	participant
 actor	3	multiline text	participant
 actor	4	multiline text	participant
+actor-rect	1	actor-bottom
+actor-rect	1	actor-top
+actor-rect	2	actor-bottom
+actor-rect	2	actor-top
+actor-rect	3	actor-bottom
+actor-rect	3	actor-top
+actor-rect	4	actor-bottom
+actor-rect	4	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

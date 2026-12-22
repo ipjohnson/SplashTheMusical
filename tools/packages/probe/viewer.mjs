@@ -17,6 +17,7 @@ import {
 	PlayerStep,
 	PlayerTimeline,
 	PlayerTiming,
+	SourceClassifier,
 	ViewerPoint,
 	ViewerRect,
 	ViewerSize,
@@ -268,14 +269,38 @@ function motionCase(head, segments) {
 	return outputs;
 }
 
+const escapes = { n: '\n', r: '\r', t: '\t', '\\': '\\' };
+function unescape(escaped) {
+	let text = '';
+	for (let i = 0; i < escaped.length; i++) {
+		if (escaped[i] !== '\\' || i + 1 === escaped.length) {
+			text += escaped[i];
+			continue;
+		}
+		i++;
+		if (!Object.hasOwn(escapes, escaped[i])) throw new Error(`A classify case has no escape \\${escaped[i]}.`);
+		text += escapes[escaped[i]];
+	}
+	return text;
+}
+
+function classifyCase(escaped) {
+	const spans = SourceClassifier.classify(unescape(escaped));
+	return spans.length === 0 ? '-' : spans.map((s) => `${s.start} ${s.length} ${SourceClassifier.kindName(s.kind)}`).join(', ');
+}
+
 const cases = { camera: (head, segments) => cameraCase(segments), player: playerCase, hits: (head, segments) => hitsCase(segments), collapse: collapseCase, motion: motionCase };
 const lines = [];
 for (const raw of readFileSync(process.argv[2], 'utf8').split('\n')) {
 	const line = raw.replace(/\r$/, '');
 	if (line.length === 0 || line.startsWith('#')) continue;
+	if (line.startsWith('classify ')) {
+		lines.push(`${line} | ${classifyCase(line.slice('classify '.length))}`);
+		continue;
+	}
 	const segments = line.split('; ');
 	const head = segments[0].split(' ');
-	if (!Object.hasOwn(cases, head[0])) throw new Error(`A case is camera, player, hits, collapse or motion, and this one is ${head[0]}.`);
+	if (!Object.hasOwn(cases, head[0])) throw new Error(`A case is camera, player, hits, collapse, motion or classify, and this one is ${head[0]}.`);
 	const outputs = cases[head[0]](head, segments);
 	lines.push(`${segments[0]} | ${outputs.join(' | ')}`);
 }

@@ -4,6 +4,10 @@
 accept	yes
 actor	Alice	Alice	participant
 actor	Bob	Bob	participant
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
+actor-rect	Bob	actor-bottom
+actor-rect	Bob	actor-top
 box	Group1	Alice,Bob
 config	look	"neo"
 config	theme	"redux-color"

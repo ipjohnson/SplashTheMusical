@@ -6,6 +6,12 @@ actor	API	API	participant
 actor	Database	Database	participant
 actor	dsa	dsa	queue
 actor	lead	lead	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	Database	actor-bottom
+actor-rect	Database	actor-top
+actor-rect	lead	actor-bottom
+actor-rect	lead	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

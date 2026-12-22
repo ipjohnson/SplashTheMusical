@@ -6,6 +6,14 @@ actor	Agent	Pulling agent	participant
 actor	Consumer	Consumer	participant
 actor	Queue	Azure Queue Storage	participant
 actor	Receiver	AzureQueueAdapterReceiver	participant
+actor-rect	Agent	actor-bottom
+actor-rect	Agent	actor-top
+actor-rect	Consumer	actor-bottom
+actor-rect	Consumer	actor-top
+actor-rect	Queue	actor-bottom
+actor-rect	Queue	actor-top
+actor-rect	Receiver	actor-bottom
+actor-rect	Receiver	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

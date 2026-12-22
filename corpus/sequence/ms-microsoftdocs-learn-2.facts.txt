@@ -5,6 +5,12 @@ accept	yes
 actor	CardService	CardService	participant
 actor	CheckoutService	CheckoutService	participant
 actor	ShippingService	ShippingService	participant
+actor-rect	CardService	actor-bottom
+actor-rect	CardService	actor-top
+actor-rect	CheckoutService	actor-bottom
+actor-rect	CheckoutService	actor-top
+actor-rect	ShippingService	actor-bottom
+actor-rect	ShippingService	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

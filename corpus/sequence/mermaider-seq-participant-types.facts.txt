@@ -10,6 +10,12 @@ actor	L	L	collections
 actor	P	Plain	participant
 actor	Q	Q	queue
 actor	U	User	actor
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
+actor-rect	L	stacked
+actor-rect	L	stacked
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

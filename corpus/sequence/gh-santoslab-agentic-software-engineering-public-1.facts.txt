@@ -5,6 +5,12 @@ accept	yes
 actor	H	Host / client	participant
 actor	M	Model API	participant
 actor	S	Learn server	participant
+actor-rect	H	actor-bottom
+actor-rect	H	actor-top
+actor-rect	M	actor-bottom
+actor-rect	M	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
