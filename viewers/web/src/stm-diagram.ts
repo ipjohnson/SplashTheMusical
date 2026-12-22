@@ -93,6 +93,20 @@ export interface StmPoint {
 	y: number;
 }
 
+/**
+ * The detail of the events stm-click and stm-dblclick, which the element fires for a press and a release within
+ * ClickSlop and for a double-click. originalEvent is the pointerup of stm-click and the dblclick of stm-dblclick.
+ */
+export interface StmClickEventDetail<E extends MouseEvent = MouseEvent> {
+	/** The pixel of the element's box. */
+	point: StmPoint;
+	/** The point of the drawing's viewBox under that pixel. */
+	diagramPoint: StmPoint;
+	/** What the controller's idAt answers at that pixel. */
+	id: string | null;
+	originalEvent: E;
+}
+
 /** The calls a host makes on an <stm-diagram> with no gesture. */
 export class StmDiagramController {
 	readonly #element: StmDiagramElement;
@@ -296,7 +310,8 @@ interface GroupToggle {
  * or stm-render-error after each drawing. It plays the drawing's animation, and fires stm-stepchange,
  * stm-playstatechange and stm-animationchange, each with the controller's animation as its detail. With the attribute
  * collapsible, a click or Enter on a group's title opens or closes the group in place, and the element fires
- * stm-groupschange.
+ * stm-groupschange. It fires stm-camerachange with each camera it draws, and the cancelable stm-click and stm-dblclick
+ * before its own response to a click or a double-click.
  */
 export class StmDiagramElement extends HTMLElement {
 	static readonly observedAttributes = ['source', 'state', 'all-states', 'ending', 'look', 'autoplay', 'icons', 'collapsible'];
@@ -341,6 +356,8 @@ export class StmDiagramElement extends HTMLElement {
 	#down: { id: number; x: number; y: number } | null = null;
 	#toggledAt = 0;
 	#camera = Camera.identity;
+	// The camera group's transform as last written, so an unchanged camera is not written or announced again.
+	#transform: string | null = null;
 	#transition: CameraTransition | null = null;
 	#transitionDone: (() => void)[] = [];
 	#frameRequest = 0;
@@ -695,7 +712,8 @@ export class StmDiagramElement extends HTMLElement {
 		const transition = this.#transition;
 		if (transition !== null) {
 			this.#apply(transition.at(t));
-			if (transition.isDone(t)) {
+			// A listener of stm-camerachange may have started another move.
+			if (this.#transition === transition && transition.isDone(t)) {
 				this.#finishTransition();
 			}
 		}
@@ -804,14 +822,14 @@ export class StmDiagramElement extends HTMLElement {
 	}
 
 	#finishTransition(): void {
-		if (this.#transition !== null) {
-			this.#camera = this.#transition.to;
-			this.#apply(this.#camera);
-			this.#transition = null;
-		}
-
 		const done = this.#transitionDone;
 		this.#transitionDone = [];
+		if (this.#transition !== null) {
+			this.#camera = this.#transition.to;
+			this.#transition = null;
+			this.#apply(this.#camera);
+		}
+
 		for (const resolve of done) {
 			resolve();
 		}
@@ -822,8 +840,16 @@ export class StmDiagramElement extends HTMLElement {
 		this.#apply(camera);
 	}
 
+	// Writes the camera group's transform, and fires stm-camerachange with the camera it shows.
 	#apply(camera: Camera): void {
-		this.#group.setAttribute('transform', `matrix(${camera.scale} 0 0 ${camera.scale} ${camera.offsetX} ${camera.offsetY})`);
+		const transform = `matrix(${camera.scale} 0 0 ${camera.scale} ${camera.offsetX} ${camera.offsetY})`;
+		if (transform === this.#transform) {
+			return;
+		}
+
+		this.#transform = transform;
+		this.#group.setAttribute('transform', transform);
+		this.dispatchEvent(new CustomEvent<Camera>('stm-camerachange', { detail: camera.copy(), bubbles: true, composed: true }));
 	}
 
 	#resized(viewport: ViewerSize): void {
@@ -1196,26 +1222,45 @@ export class StmDiagramElement extends HTMLElement {
 			this.classList.remove('stm-dragging');
 		}
 
-		// A press and a release in one place on a group's title opens or closes the group.
+		// A press and a release in one place is a click, which opens or closes the group whose title it is on unless the
+		// host prevents its stm-click.
 		const down = this.#down;
 		this.#down = null;
 		if (down !== null && down.id === event.pointerId && event.type === 'pointerup') {
-			const group = this.#groupAt(this.#local(event));
+			const point = this.#local(event);
+			if (!this.#fireClick('stm-click', point, event)) {
+				return;
+			}
+
+			const group = this.#groupAt(point);
 			if (group !== null && this.changeGroups((state) => state.toggle(group), group)) {
 				this.#toggledAt = performance.now();
 			}
 		}
 	}
 
+	// The element's own listener runs before a host's listener on the element, so a host stops the zoom through a
+	// cancelable stm-dblclick rather than by preventing the dblclick.
 	#doubleClick(event: MouseEvent): void {
 		event.preventDefault();
 		const p = this.#local(event);
+		if (!this.#fireClick('stm-dblclick', p, event)) {
+			return;
+		}
+
 		// The second click of a double click on a group's title is a click on the title, not a zoom.
 		if (this.#groupAt(p) !== null || performance.now() - this.#toggledAt < 500) {
 			return;
 		}
 
 		void this.moveCamera((_, __, l, c) => c.zoomAbout(DoubleClickZoom, p.x, p.y, l), { moved: true, animate: true });
+	}
+
+	// Fires a cancelable stm-click or stm-dblclick at a pixel of the element, and answers false when a host prevented it.
+	#fireClick<E extends MouseEvent>(type: 'stm-click' | 'stm-dblclick', point: StmPoint, originalEvent: E): boolean {
+		const p = this.cameraNow().toDiagram(point.x, point.y);
+		const detail: StmClickEventDetail<E> = { point, diagramPoint: { x: p.x, y: p.y }, id: this.controller.idAt(point), originalEvent };
+		return this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true, cancelable: true }));
 	}
 
 	#wheel(event: WheelEvent): void {

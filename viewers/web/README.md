@@ -198,13 +198,31 @@ viewer kernel of `splash-the-musical/viewer`, which the Flutter viewer shares.
 |---|---|
 | `stm-render` | `svg`, the SVG as the Worker wrote it, `diagnostics`, the warnings of the source, `animated`, `states`, a mockup's states, `state`, the one drawn, and `groups` |
 | `stm-render-error` | `message` and `diagnostics`, the problems of a source that does not draw. The element keeps its last drawing and shows the message in its `error` part |
-
 | `stm-stepchange`, `stm-playstatechange`, `stm-animationchange` | The controller's `animation`, when the step, the playing flag or any member of it changes |
 | `stm-groupschange` | `groups`, `closed`, `group`, the id that was opened or closed, and `latency` and `duration`, the milliseconds to the first motion and of the motion |
+| `stm-camerachange` | The `Camera` of `splash-the-musical/viewer` that the `camera` part's transform shows, each time the element writes a new one: each step of a drag, a pinch, a wheel or a key, each frame of a transition, the first fit and each resize fit |
+| `stm-click` | `point`, the pixel of the element's box, `diagramPoint`, that point in the drawing's viewBox units, `id`, what `idAt` answers there, and `originalEvent`, the `pointerup`. It fires when a press and its release are within 4 pixels, and not for a drag. `preventDefault()` keeps a group's title from opening or closing the group |
+| `stm-dblclick` | The detail of `stm-click`, with the `dblclick` as `originalEvent`. `preventDefault()` keeps the element from zooming in |
 
 Each diagnostic has a `severity` of `error`, `warning` or `info`, a `message`, a 1-based `line` and `column`, 0 when
 unknown, a `length`, the UTF-16 code units of the source the problem is about from that point on, 0 when unknown, and a
 `code` or null.
+
+`stm-click` and `stm-dblclick` are cancelable, and every event bubbles and is composed. A host stops the zoom of a
+double-click with `stm-dblclick`, because the element's own `dblclick` listener runs before a host's listener on the
+element.
+
+A host that draws its own HTML layer over the element lays it out in the drawing's viewBox units and gives it each
+camera as one transform, so the layer follows every move with no layout reads:
+
+```ts
+diagram.addEventListener('stm-camerachange', (event) => {
+  const { scale, offsetX, offsetY } = (event as CustomEvent<Camera>).detail;
+  layer.style.transform = `matrix(${scale}, 0, 0, ${scale}, ${offsetX}, ${offsetY})`;
+});
+```
+
+The layer sits at the element's top left, with `transform-origin: 0 0` and `pointer-events: none`.
 
 ## Styling
 

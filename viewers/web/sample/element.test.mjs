@@ -4,7 +4,8 @@
 //
 // It holds the SVG each element receives from its Worker, and the SVG it draws in its shadow root, to .NET's. Then it
 // drives the input and the controller: a plain wheel scrolls the page until the diagram is clicked, ctrl and the wheel
-// zoom about the pointer, the keys, the controller's calls, the events and the sources of an attribute and of text.
+// zoom about the pointer, the keys, the controller's calls, the events, a host's layer moved by stm-camerachange, stm-click
+// and stm-dblclick, and the sources of an attribute and of text.
 // Then the animation's playback, a mockup's states, the ways a host gives a renderer icons, and the groups of a
 // collapsible flowchart, with the time a click takes.
 import { after, before, test } from 'node:test';
@@ -298,6 +299,166 @@ test('the element fits again on a resize until the camera moves', async () => {
 	const kept = await state(diagram);
 	assert.equal(kept.camera.scale, moved.camera.scale);
 	assert.equal(kept.camera.offsetX, moved.camera.offsetX);
+});
+
+test('a layer the host moves with each stm-camerachange stays over a node through a drag, a pinch, a wheel zoom, zoomTo, fit, a resize and each frame of a transition', async () => {
+	const diagram = await hostDiagram();
+	// The first fit comes with the first drawing, or with the first resize when the drawing comes before it.
+	await atRest(diagram);
+	const first = await diagram.evaluate((e) => ({ before: e.stmFirst, after: e.stmLog, camera: e.controller.camera }));
+	const events = [...first.before, ...first.after];
+	assert.ok(events.length >= 1, 'the first fit fired no stm-camerachange');
+	assert.ok(events.every((entry) => entry.shown));
+	assert.ok(first.after.every((entry) => entry.off < 1), `the layer is off the node after the first fit: ${JSON.stringify(first.after)}`);
+	assert.deepEqual(events.at(-1).camera, cameraOf(first.camera));
+
+	await diagram.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+	await atRest(diagram);
+	await takeCameras(diagram);
+	const box = await diagram.boundingBox();
+	const middle = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+
+	await page.mouse.move(middle.x, middle.y);
+	await page.mouse.down();
+	await page.mouse.move(middle.x + 40, middle.y + 15, { steps: 4 });
+	await page.mouse.up();
+	assertLayerOver(await takeCameras(diagram), 'a drag');
+
+	const session = await page.createCDPSession();
+	const touch = (type, spread) =>
+		session.send('Input.dispatchTouchEvent', {
+			type,
+			touchPoints: type === 'touchEnd' ? [] : [{ x: middle.x - spread, y: middle.y, id: 1 }, { x: middle.x + spread, y: middle.y, id: 2 }],
+		});
+	await touch('touchStart', 40);
+	await touch('touchMove', 60);
+	await touch('touchMove', 70);
+	await touch('touchEnd', 0);
+	await session.detach();
+	assertLayerOver(await takeCameras(diagram), 'a pinch');
+
+	const zoomedFrom = (await state(diagram)).camera.scale;
+	await page.keyboard.down('Control');
+	await page.mouse.wheel({ deltaY: -120 });
+	await page.keyboard.up('Control');
+	await page.waitForFunction((element, scale) => element.controller.camera.scale !== scale, { timeout: 5000 }, diagram, zoomedFrom);
+	await atRest(diagram);
+	assertLayerOver(await takeCameras(diagram), 'a wheel zoom');
+
+	await diagram.evaluate((e) => e.controller.zoomTo(e.stmNodeId));
+	assertLayerOver(await takeCameras(diagram), 'zoomTo', 3);
+
+	await diagram.evaluate((e) => e.controller.fit());
+	assertLayerOver(await takeCameras(diagram), 'fit', 3);
+
+	const fittedScale = (await state(diagram)).camera.scale;
+	await diagram.evaluate((e) => (e.parentElement.style.width = '480px'));
+	await page.waitForFunction((element, scale) => element.controller.camera.scale !== scale, { timeout: 5000 }, diagram, fittedScale);
+	await atRest(diagram);
+	assertLayerOver(await takeCameras(diagram), 'a resize', 2);
+});
+
+test('a click on a node fires stm-click with its id and diagram point at any zoom, and a drag fires none', async () => {
+	const diagram = await hostDiagram();
+	await diagram.evaluate((e) => {
+		e.scrollIntoView({ block: 'center' });
+		e.stmClicks = [];
+		e.addEventListener('stm-click', (event) => {
+			const { point, diagramPoint, id, originalEvent } = event.detail;
+			e.stmClicks.push({ point, diagramPoint, id, type: originalEvent.type, cancelable: event.cancelable, bubbles: event.bubbles, composed: event.composed });
+		});
+	});
+	const clicks = () => diagram.evaluate((e) => e.stmClicks.length);
+
+	for (const factor of [1, 0.4, 4]) {
+		const at = await diagram.evaluate(async (e, by) => {
+			await e.controller.fit();
+			const host = () => e.getBoundingClientRect();
+			const centre = () => {
+				const node = e.stmNode.getBoundingClientRect();
+				return { x: (node.left + node.right) / 2 - host().left, y: (node.top + node.bottom) / 2 - host().top };
+			};
+			e.controller.zoomBy(by, centre());
+			const c = e.controller.camera;
+			const bounds = e.hitIndex().bounds(e.stmNodeId);
+			const point = centre();
+			return {
+				id: e.stmNodeId,
+				camera: { scale: c.scale, offsetX: c.offsetX, offsetY: c.offsetY },
+				bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height },
+				client: { x: Math.round(point.x + host().left), y: Math.round(point.y + host().top) },
+				host: { left: host().left, top: host().top },
+			};
+		}, factor);
+		const before = await clicks();
+		await page.mouse.click(at.client.x, at.client.y);
+		await page.waitForFunction((element, count) => element.stmClicks.length > count, { timeout: 5000 }, diagram, before);
+		const click = await diagram.evaluate((e) => e.stmClicks.at(-1));
+		const what = `at the scale ${at.camera.scale}`;
+		assert.equal(click.id, at.id, what);
+		assert.equal(click.type, 'pointerup');
+		assert.ok(click.cancelable && click.bubbles && click.composed);
+		assert.ok(Math.abs(click.point.x - (at.client.x - at.host.left)) < 1e-6 && Math.abs(click.point.y - (at.client.y - at.host.top)) < 1e-6, `${what}: the point is ${JSON.stringify(click.point)}`);
+		const expectedPoint = toDiagram(at.camera, click.point);
+		assert.ok(Math.abs(click.diagramPoint.x - expectedPoint.x) < 1e-9 && Math.abs(click.diagramPoint.y - expectedPoint.y) < 1e-9, `${what}: the diagram point is ${JSON.stringify(click.diagramPoint)}, not ${JSON.stringify(expectedPoint)}`);
+		const { x, y, width, height } = at.bounds;
+		assert.ok(click.diagramPoint.x >= x && click.diagramPoint.x <= x + width && click.diagramPoint.y >= y && click.diagramPoint.y <= y + height, `${what}: ${JSON.stringify(click.diagramPoint)} is outside the node's ${JSON.stringify(at.bounds)}`);
+	}
+
+	const box = await diagram.boundingBox();
+	const start = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+	const before = await clicks();
+	await page.mouse.move(start.x, start.y);
+	await page.mouse.down();
+	await page.mouse.move(start.x + 30, start.y, { steps: 3 });
+	await page.mouse.up();
+	await page.mouse.down();
+	await page.mouse.move(start.x + 32, start.y + 2, { steps: 2 });
+	await page.mouse.move(start.x + 50, start.y + 2, { steps: 2 });
+	await page.mouse.move(start.x + 30, start.y, { steps: 2 });
+	await page.mouse.up();
+	await new Promise((resolve) => setTimeout(resolve, 100));
+	assert.equal(await clicks(), before, 'a drag fired stm-click');
+
+	await page.mouse.down();
+	await page.mouse.move(start.x + 32, start.y + 2, { steps: 2 });
+	await page.mouse.up();
+	await page.waitForFunction((element, count) => element.stmClicks.length > count, { timeout: 5000 }, diagram, before);
+	assert.equal(await clicks(), before + 1, 'a press and a release within ClickSlop is one click');
+});
+
+test('a prevented stm-dblclick leaves the camera where it was, and one not prevented zooms in', async () => {
+	const diagram = await hostDiagram();
+	const at = await diagram.evaluate(async (e) => {
+		e.scrollIntoView({ block: 'center' });
+		await e.controller.fit();
+		e.stmDoubles = [];
+		e.stmPreventDouble = true;
+		e.addEventListener('stm-dblclick', (event) => {
+			e.stmDoubles.push({ id: event.detail.id, type: event.detail.originalEvent.type, cancelable: event.cancelable });
+			if (e.stmPreventDouble) {
+				event.preventDefault();
+			}
+		});
+		const node = e.stmNode.getBoundingClientRect();
+		return { x: Math.round((node.left + node.right) / 2), y: Math.round((node.top + node.bottom) / 2), id: e.stmNodeId };
+	});
+	const fitted = (await state(diagram)).camera;
+
+	await page.mouse.click(at.x, at.y, { count: 2 });
+	await page.waitForFunction((element) => element.stmDoubles.length > 0, { timeout: 5000 }, diagram);
+	await new Promise((resolve) => setTimeout(resolve, 400));
+	assert.deepEqual((await state(diagram)).camera, fitted);
+	const prevented = await diagram.evaluate((e) => e.stmDoubles[0]);
+	assert.deepEqual(prevented, { id: at.id, type: 'dblclick', cancelable: true });
+
+	await diagram.evaluate((e) => (e.stmPreventDouble = false));
+	await new Promise((resolve) => setTimeout(resolve, 600));
+	await page.mouse.click(at.x, at.y, { count: 2 });
+	await page.waitForFunction((element, scale) => element.controller.camera.scale !== scale, { timeout: 5000 }, diagram, fitted.scale);
+	await atRest(diagram);
+	const zoomed = (await state(diagram)).camera;
+	assert.ok(Math.abs(zoomed.scale / fitted.scale - 2) < 1e-9, `the scale went from ${fitted.scale} to ${zoomed.scale}`);
 });
 
 test('a source that does not parse fires stm-render-error with its diagnostics', async () => {
@@ -812,6 +973,66 @@ test('the same closed groups give the same drawing in either order, and Enter on
 	assert.deepEqual(focused, ['platform', 'true']);
 });
 
+test('a host that prevents stm-click on a group title leaves the group as it was, and the next click toggles it', async () => {
+	const diagram = await element(shopCase);
+	await diagram.evaluate(async (e) => {
+		e.scrollIntoView({ block: 'center' });
+		const drawn = () => new Promise((resolve) => e.addEventListener('stm-render', resolve, { once: true }));
+		const set = async (change) => {
+			const next = drawn();
+			if (change()) {
+				await next;
+			}
+		};
+		// Opening catalogue opens the groups that hold it, so its closed node is drawn once it closes.
+		await set(() => e.controller.openGroup('catalogue'));
+		await set(() => e.controller.closeGroup('catalogue'));
+		await e.controller.fit();
+	});
+	await atRest(diagram);
+	const title = (id) =>
+		diagram.evaluate((e, group) => {
+			const box = e.shadowRoot.querySelector(`[data-stm-group="${group}"]`).getBoundingClientRect();
+			return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+		}, id);
+	const before = await diagram.evaluate((e) => {
+		e.stmChanges = 0;
+		e.stmCountChange = () => e.stmChanges++;
+		e.addEventListener('stm-groupschange', e.stmCountChange);
+		e.stmPrevented = [];
+		e.stmPreventClick = (event) => {
+			event.preventDefault();
+			e.stmPrevented.push(event.detail.id);
+		};
+		e.addEventListener('stm-click', e.stmPreventClick);
+		return [...e.controller.closedGroups];
+	});
+	assert.ok(before.includes('catalogue'), `catalogue is not closed, the closed groups are ${before.join(' ')}`);
+
+	const at = await title('catalogue');
+	await page.mouse.click(at.x, at.y);
+	await page.waitForFunction((element) => element.stmPrevented.length > 0, { timeout: 5000 }, diagram);
+	await new Promise((resolve) => setTimeout(resolve, 300));
+	const kept = await diagram.evaluate((e) => {
+		e.removeEventListener('stm-click', e.stmPreventClick);
+		e.removeEventListener('stm-groupschange', e.stmCountChange);
+		return { closed: [...e.controller.closedGroups], changes: e.stmChanges, expanded: e.shadowRoot.querySelector('[data-stm-group="catalogue"]').getAttribute('aria-expanded') };
+	});
+	assert.deepEqual(kept, { closed: before, changes: 0, expanded: 'false' });
+
+	let next = await groupsChange(diagram);
+	await page.mouse.click(at.x, at.y);
+	const opened = await next();
+	assert.equal(opened.group, 'catalogue');
+	assert.ok(!opened.closed.includes('catalogue'));
+	await atRest(diagram);
+	const back = await title('catalogue');
+	next = await groupsChange(diagram);
+	await page.mouse.click(back.x, back.y);
+	assert.deepEqual((await next()).closed, before);
+	await atRest(diagram);
+});
+
 test('on 104 nodes in 8 groups, the first motion of a click comes within 100 ms at the median and the motion lasts at most 300 ms', async () => {
 	const diagram = await element(largeCase);
 	await diagram.evaluate((e) => e.scrollIntoView({ block: 'center' }));
@@ -937,6 +1158,96 @@ function atRest(diagram) {
 
 function element(id) {
 	return page.$(`stm-diagram[data-case="${id}"]`);
+}
+
+const hostSource = 'flowchart LR\n  Order[Order placed] --> Packed[Packed]\n  Packed --> Shipped[Shipped]\n';
+
+/**
+ * The element of the tests of a host's events, made on the first call. A host's HTML layer lies over it, which the
+ * host gives each stm-camerachange camera as a CSS transform, with a box in it at the node Packed's bounds in viewBox
+ * units. Each event logs its camera, whether the camera group's transform shows that camera, and the pixels between
+ * the box and the node. The events before the first stm-render go to stmFirst, and the rest to stmLog.
+ */
+async function hostDiagram() {
+	const made = await page.$('stm-diagram[data-host]');
+	if (made !== null) {
+		return made;
+	}
+
+	await page.evaluate(
+		(source) =>
+			new Promise((resolve) => {
+				const wrapper = document.createElement('div');
+				wrapper.style.cssText = 'position: relative; width: 640px; margin: 2rem 0;';
+				const diagram = document.createElement('stm-diagram');
+				diagram.dataset.host = '';
+				const layer = document.createElement('div');
+				layer.style.cssText = 'position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none;';
+				const box = document.createElement('div');
+				box.style.position = 'absolute';
+				layer.append(box);
+				wrapper.append(diagram, layer);
+				diagram.stmFirst = [];
+				diagram.stmLog = [];
+				diagram.addEventListener('stm-camerachange', (event) => {
+					const c = event.detail;
+					layer.style.transform = `matrix(${c.scale}, 0, 0, ${c.scale}, ${c.offsetX}, ${c.offsetY})`;
+					const camera = { scale: c.scale, offsetX: c.offsetX, offsetY: c.offsetY };
+					const shown = diagram.shadowRoot.querySelector('[part="camera"]').getAttribute('transform') === `matrix(${c.scale} 0 0 ${c.scale} ${c.offsetX} ${c.offsetY})`;
+					const node = diagram.stmNode;
+					if (node === undefined) {
+						diagram.stmFirst.push({ camera, shown });
+						return;
+					}
+
+					const a = node.getBoundingClientRect();
+					const b = box.getBoundingClientRect();
+					const off = Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top), Math.abs(a.right - b.right), Math.abs(a.bottom - b.bottom));
+					diagram.stmLog.push({ camera, shown, off });
+				});
+				diagram.addEventListener(
+					'stm-render',
+					() => {
+						const node = diagram.shadowRoot.querySelector('.canvas > g > svg > svg [data-id="Packed"][id]');
+						const bounds = diagram.hitIndex().bounds(node.id);
+						Object.assign(box.style, { left: `${bounds.x}px`, top: `${bounds.y}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
+						diagram.stmNode = node;
+						diagram.stmNodeId = node.id;
+						resolve();
+					},
+					{ once: true },
+				);
+				diagram.source = source;
+				document.body.append(wrapper);
+			}),
+		hostSource,
+	);
+	return page.$('stm-diagram[data-host]');
+}
+
+/** The host element's stm-camerachange log since the last call, which it clears, with the camera at rest. */
+function takeCameras(diagram) {
+	return diagram.evaluate((e) => {
+		const log = e.stmLog;
+		e.stmLog = [];
+		const c = e.controller.camera;
+		return { log, camera: { scale: c.scale, offsetX: c.offsetX, offsetY: c.offsetY } };
+	});
+}
+
+/** Holds that a move fired at least least events, that each was drawn and kept the layer on the node, and that the last is the camera at rest. */
+function assertLayerOver(taken, what, least = 1) {
+	assert.ok(taken.log.length >= least, `${what} fired ${taken.log.length} stm-camerachange events, fewer than ${least}`);
+	for (const entry of taken.log) {
+		assert.ok(entry.shown, `${what}: the camera group's transform does not show ${JSON.stringify(entry.camera)}`);
+		assert.ok(entry.off < 1, `${what}: the layer is ${entry.off} px off the node at ${JSON.stringify(entry.camera)}`);
+	}
+
+	assert.deepEqual(taken.log.at(-1).camera, taken.camera, `${what}: the last event is not the camera at rest`);
+}
+
+function cameraOf(c) {
+	return { scale: c.scale, offsetX: c.offsetX, offsetY: c.offsetY };
 }
 
 async function state(diagram) {

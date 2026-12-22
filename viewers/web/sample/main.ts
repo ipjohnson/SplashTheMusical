@@ -73,9 +73,7 @@ for (const sample of cases as SampleCase[]) {
 		const detail = (event as CustomEvent<StmRenderEventDetail>).detail;
 		bars.replaceChildren(...[animationBar(diagram), stateTabs(diagram, detail), groupsBar(diagram, detail)].filter((bar) => bar !== null));
 	});
-	diagram.addEventListener('pointerup', show);
-	diagram.addEventListener('wheel', () => requestAnimationFrame(show));
-	diagram.addEventListener('keyup', show);
+	diagram.addEventListener('stm-camerachange', show);
 	diagram.addEventListener('stm-render-error', (event) => {
 		camera.textContent = 'error';
 		console.warn(sample.id, (event as CustomEvent<StmRenderErrorEventDetail>).detail.message);
