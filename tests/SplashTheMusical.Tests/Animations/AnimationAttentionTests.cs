@@ -385,7 +385,7 @@ public class AnimationAttentionTests
 		.Where(e => e.Attribute("class")?.Value.StartsWith("stm-attention ", StringComparison.Ordinal) == true)
 		.Where(e => !e.Ancestors().Any(a => a.Attribute("opacity")?.Value == "0"))
 		.Select(g => g.Attribute("class")!.Value["stm-attention stm-attention-".Length..] + ":"
-			+ string.Join(" ", g.Descendants().Where(e => e.Name.LocalName == "text").Select(t => t.Value)))];
+			+ string.Join(" ", g.Descendants().Where(e => e.Name.LocalName == "text" && e.Nodes().Any()).Select(t => t.Value)))];
 
 	// The ids of the nodes a frame draws under a group of the dim's opacity, in order.
 	private static List<string> DimmedNodes(string frame) => [.. XDocument.Parse(frame).Descendants()

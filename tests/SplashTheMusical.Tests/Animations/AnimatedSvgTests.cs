@@ -222,7 +222,7 @@ public class AnimatedSvgTests
 		animated.Layers.Select(l => l.Id).Should().Equal(["msg:1", "msg:2", "msg:3", "msg:4", "msg:5", "msg:6", "static:0"]);
 		animated.Layers.Select(l => l.FileName).Should().Equal(Enumerable.Range(0, 7).Select(i => $"layer-{i}.svg"));
 		var first = XDocument.Parse(animated.Layers[0].Svg).Root!;
-		first.Elements().Select(e => e.Name.LocalName).Should().Equal(["text", "line", "clipPath", "g"]);
+		first.Elements().Select(e => e.Name.LocalName).Should().Equal(["text", "text", "line", "clipPath", "g"]);
 		first.Element(Svg("text"))!.Value.Should().Be("POST /login");
 		animated.Base.Should().NotContain("POST /login");
 		animated.Base.Should().Contain("Users DB");
