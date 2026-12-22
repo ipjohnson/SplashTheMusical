@@ -1108,6 +1108,10 @@ public sealed class SvgWriter
 		styles.Nodes[_depth] = styles.Elements.Element(name, _depth == 0 ? null : styles.Nodes[_depth - 1]);
 		styles.Uses[_depth] = null;
 		styles.Clips[_depth] = false;
+
+		// An element's matrix is its parent's until its start tag is written, which for the root waits through title and
+		// desc, so a child never reads one that is not set.
+		styles.Matrices[_depth] = _depth == 0 ? Affine.Identity : styles.Matrices[_depth - 1];
 		_elements[_depth++] = svgName;
 		_startTagOpen = true;
 		_attributeCount = 0;
