@@ -31,8 +31,11 @@ export 'viewer.dart'
 		PlayerStep,
 		PlayerTimeline,
 		PlayerTiming,
+		ViewerDrawing,
 		ViewerPoint,
 		ViewerRect,
+		ViewerRender,
+		ViewerRequest,
 		ViewerSize;
 
 /// The SVG of a diagram. A source that does not parse throws MermaidParseException.

@@ -19,7 +19,7 @@ document is the design of ipjohnson/SplashTheMusical#938 and #939, under #942.
 | What the Flutter viewer is | A widget `StmDiagram` with an `StmDiagramController`, in the pub package `splash_the_musical_viewer` under `viewers/flutter` |
 | What draws the diagram | The transpiled packages `splash-the-musical` and `splash_the_musical`, through their entries `renderSvg` and `render` |
 | Where the shared behaviour lives | `src/SplashTheMusical.Viewer`, transpiled as the unit `viewer` beside `layout` and `core` |
-| What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state and the plan of a collapse's motion |
+| What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state, the plan of a collapse's motion, and what a viewer draws for a request |
 | How a collapse moves | The kernel plans each part's motion from the boxes a viewer measures, and each viewer plays the plan. The owner chose this on 2026-12-22 over a motion the core renders as an `AnimatedSvg`: "Keep #1004's kernel" |
 | What each viewer does itself | Input, frame ticks and drawing |
 | Where layout and rendering run | Off the UI thread: in a `Worker` on the web and in an isolate in Flutter |
@@ -52,8 +52,8 @@ the indent its lines share. A `StmRenderer` posts the source to a `Worker`, whic
 it with `renderDocument` of `splash-the-musical`, and posts back the SVG and the diagnostics. The element parses the SVG
 with `DOMParser` and draws it into its shadow root unchanged, inside a nested `svg` placed and sized at the diagram's
 `viewBox`, so a point of the `viewBox` has the same coordinates in the one group whose `transform` is the camera. So a
-pan or a zoom changes one attribute and needs no render. It fires `stm-render` with the SVG and the warnings, and `stm-render-error` with the message and the
-diagnostics of a source that does not draw.
+pan or a zoom changes one attribute and needs no render. It fires `stm-render` with the SVG and the warnings, and
+`stm-render-error` with the message and the diagnostics of a source that does not draw.
 
 The Worker runs `serveRenders` of the subpath `splash-the-musical-viewer/worker`. The package's own worker module
 gives it the mockup type beside the core's types. A host that wants its own `IIconProvider`, layout engines or diagram
@@ -89,15 +89,12 @@ The element fires `stm-stepchange`, `stm-playstatechange` and `stm-animationchan
 another ending, and the playback goes on as `PlayerTiming.ChooseEnding` says. The element draws the diagram and nothing
 else: the buttons and the caption are the host's, as they are for [the Dart player](animation.md#the-dart-player).
 
-**Mockup states.** A viewer flips between a mockup's states, so the element draws the first state of a mockup with
-`states`. Its `state` attribute names another, and `all-states` draws them side by side, as a render without
-`RenderOptions.State` does. `controller.states` and `controller.state` give a host its tabs. A mockup with an animation
-is not given a state, because its animation moves through them.
-
-**Collapse and expand.** With the attribute `collapsible`, a flowchart with subgraphs is drawn with the layout
-`dread.levels` unless its source names a layout, and the reply lists its groups from `Mermaid.Groups`. A page that does
-not set the attribute keeps the SVG that `stm render` writes. [Collapse and expand](#collapse-and-expand) says what a
-click does.
+**What it draws.** The Worker gives the element's `state`, `all-states`, `ending`, `look` and `collapsible` to the
+kernel's `ViewerRender.Draw`, as [what a viewer draws](#what-a-viewer-draws) says, with the options above: the
+stylesheet output and autoplay off. So a mockup with `states` opens on its first, and `controller.states` and
+`controller.state` give a host its tabs. With `collapsible`, a flowchart with subgraphs is drawn with `dread.levels`
+and the reply lists its groups. A page that does not set the attribute keeps the SVG that `stm render` writes.
+[Collapse and expand](#collapse-and-expand) says what a click does.
 
 `element.controller` is an `StmDiagramController` with `camera`, `fit()`, `actualSize()`, `zoomTo(id)`,
 `zoomBy(factor, point)`, `panBy(dx, dy)` and `idAt(point)`. Every camera it sets comes from the kernel's `Camera`. A pan
@@ -115,7 +112,8 @@ Chromium test `viewers/web/sample/element.test.mjs`. That test holds the SVG eac
 draws as the browser serializes it, to .NET's, and drives the wheel, the keys, the controller, a resize and the
 sources. It plays, seeks and steps an animation and checks the drawing at each step end, flips a mockup's states,
 counts the calls of a loader and the requests of the `icons` attribute, and opens and closes groups. On a flowchart
-of 104 nodes in 8 groups it fails a click whose first motion comes after 100 ms or whose motion lasts over 300 ms.
+of 104 nodes in 8 groups it times six clicks, and fails when the median first motion comes after 100 ms or a motion
+lasts over 300 ms. It takes the median because a busy machine can hold one click up.
 `mise run viewer-web-sample` serves the page.
 
 ## The kernel
@@ -177,6 +175,39 @@ frame.
 A viewer passes the kernel each frame's time and draws the time the kernel gives back. The web viewer sets that time
 on the stylesheet output's animations. The Flutter viewer drives the layers of the attribute output with it. Both are
 held to `FrameAt(t)` and `FrameAtStep(n)`, as [testing](animation.md#testing) says.
+
+### What a viewer draws
+
+`ViewerRender.Draw` draws a document for a `ViewerRequest`, on top of the viewer's own `RenderOptions`, such as its
+output. Both viewers call it, so the same request gives the same drawing. The owner asked on 2026-12-22 that the two
+viewers be aligned: "I'd like you to align them on what's the best solution".
+
+| Member of the request | What it does |
+|---|---|
+| `State` | Names the state of a mockup to draw. Without it, a mockup with states and no animation is drawn in its first state, because a viewer flips between them. An animated mockup is given no state, because its animation moves through them |
+| `AllStates` | Draws every state side by side, as a render without `RenderOptions.State` does |
+| `Ending` | Sets `AnimationOptions.Ending` |
+| `Look` | Sets `RenderOptions.Look` |
+| `Collapsible` | For a flowchart with subgraphs, sets the layout `dread.levels` in the site config unless that config or the source names a layout, and gives the drawing's `Groups` from `Mermaid.Groups` |
+| `CollapsedGroups` | With `Collapsible`, sets `RenderOptions.CollapsedGroups` |
+
+The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn and the `Groups`.
+
+Each viewer gives a host the same settings and the same controller names for what the kernel shares:
+
+| | Web, `<stm-diagram>` | Flutter, `StmDiagram` |
+|---|---|---|
+| State | `state`, `all-states`, `controller.states`, `controller.state` | `state`, `allStates`, the same on the controller |
+| Ending | `ending`, kept through `PlayerTiming.ChooseEnding` | `ending`, the same |
+| Look | `look` | `look` |
+| Autoplay | `autoplay`, on unless it is `false`. A fresh diagram plays when it first comes into view | `autoplay`, on by default. A fresh diagram plays when its drawing first shows, because Flutter has no event for coming into view |
+| Playback | `play`, `pause`, `toggle`, `seek`, `goToStep`, `nextStep`, `previousStep` | The same |
+| Camera | `fit`, `actualSize`, `zoomTo`, `zoomBy`, `panBy` | The same |
+| Groups | `collapsible`, `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups`, `closeAllGroups` | The same |
+| Icons | `icons.add`, `icons.use`, the `icons` attribute and `bundledIcons` | `StmAssetIcons` and an `IIconProvider`. The owner said on 2026-12-20 that each platform loads icons its own way |
+
+The web column is built. Of the Flutter column, the camera, the playback and `look` are built, and the rest is the
+Flutter viewer's to add.
 
 ### The collapse state
 

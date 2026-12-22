@@ -299,7 +299,7 @@ interface GroupToggle {
  * stm-groupschange.
  */
 export class StmDiagramElement extends HTMLElement {
-	static readonly observedAttributes = ['source', 'state', 'all-states', 'ending', 'autoplay', 'icons', 'collapsible'];
+	static readonly observedAttributes = ['source', 'state', 'all-states', 'ending', 'look', 'autoplay', 'icons', 'collapsible'];
 
 	readonly controller = new StmDiagramController(this);
 	readonly #root: ShadowRoot;
@@ -311,6 +311,7 @@ export class StmDiagramElement extends HTMLElement {
 	#sourceProperty: string | null = null;
 	#stateProperty: string | null | undefined = undefined;
 	#endingProperty: string | null | undefined = undefined;
+	#lookProperty: string | null | undefined = undefined;
 	#autoplayProperty: boolean | null = null;
 	#renderer: StmRenderer | null = null;
 	#watched: StmRenderer | null = null;
@@ -442,6 +443,16 @@ export class StmDiagramElement extends HTMLElement {
 
 	set ending(value: string | null | undefined) {
 		this.#endingProperty = value;
+		this.#queueRender();
+	}
+
+	/** The look to draw in, by its name, such as midnight: the property when set, else the look attribute. */
+	get look(): string | null {
+		return this.#lookProperty !== undefined ? this.#lookProperty : this.getAttribute('look');
+	}
+
+	set look(value: string | null | undefined) {
+		this.#lookProperty = value;
 		this.#queueRender();
 	}
 
@@ -777,6 +788,11 @@ export class StmDiagramElement extends HTMLElement {
 			options.ending = ending;
 		}
 
+		const look = this.look;
+		if (look !== null && look !== '') {
+			options.look = look;
+		}
+
 		if (this.collapsible) {
 			options.collapsible = true;
 			if (this.#closed !== null) {
@@ -1032,6 +1048,8 @@ export class StmDiagramElement extends HTMLElement {
 		this.#moved = true;
 		this.#setCamera(camera);
 		if (!this.#reduced()) {
+			// The hit index is measured before the motion starts, because the browser's boxes follow a moving element.
+			this.#hits = measure(drawn);
 			this.#motions = playCollapse(before, after, drawn, plan);
 		}
 
