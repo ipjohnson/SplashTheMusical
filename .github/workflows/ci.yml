@@ -1008,6 +1008,43 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # mise run flutter-viewer: dart format, flutter analyze and the tests of the Flutter viewer viewers/flutter and its
+  # example, over the pub package of transpiled-packages. The goldens of viewers/flutter/test/goldens are this job's
+  # drawing, so its Flutter is the one viewers/flutter/tool/goldens.sh draws them with. Change both together.
+  flutter-viewer:
+    name: flutter-viewer
+    needs: transpiled-packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+
+      - name: Download the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: transpiled-packages
+          path: .artifacts/transpiled
+
+      - name: Check the viewer and its example
+        run: bash viewers/flutter/tool/check.sh
+
+      - name: Upload the images of a failed golden
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flutter-viewer-failures
+          path: viewers/flutter/test/failures
+          if-no-files-found: ignore
+          retention-days: 7
+
   # mise run viewer-web: builds the npm package splash-the-musical-viewer of viewers/web over the tarball of
   # transpiled-packages, and its sample page. Then WebViewerSvgsTests writes .NET's SVG of each diagram of the page, and
   # the Chromium test holds what <stm-diagram> draws to them and drives its input and its controller.

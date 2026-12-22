@@ -69,6 +69,7 @@ Build output goes to `.artifacts/`.
 | `src/SplashTheMusical.Cli` | .NET's host of the `stm` command, with animate and mockup, published with native AOT. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |
 | `site/wasm` | STM for the browser, which the site's playground page runs in a worker. |
+| `viewers/flutter` | The pub package `splash_the_musical_viewer`, the Flutter viewer `StmDiagram`, with its example app. It depends on the pub package of `mise run transpiled` by path, and `mise run flutter-viewer` checks it. |
 | `tests/SplashTheMusical.Tests` | Unit tests. |
 | `tests/SplashTheMusical.Conformance` | The harness that compares STM with the mermaid.js oracle. |
 | `tests/SplashTheMusical.Benchmarks` | BenchmarkDotNet. |

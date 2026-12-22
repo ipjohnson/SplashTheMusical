@@ -1,0 +1,4 @@
+.dart_tool/
+build/
+# What a failed golden test writes beside its goldens
+test/failures/

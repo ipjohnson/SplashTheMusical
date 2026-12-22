@@ -1,0 +1,26 @@
+name: splash_the_musical_viewer
+description: The Flutter viewer of SplashTheMusical. StmDiagram draws a Mermaid or mockup source with pan, zoom and fit, rendered in an isolate.
+version: 0.1.0-alpha
+homepage: https://github.com/ipjohnson/SplashTheMusical
+repository: https://github.com/ipjohnson/SplashTheMusical
+issue_tracker: https://github.com/ipjohnson/SplashTheMusical/issues
+# The package depends on splash_the_musical by path, the pub package mise run transpiled writes, until both are published.
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: 2.5.1
+  path_parsing: ^1.1.0
+  splash_the_musical:
+    path: ../../.artifacts/transpiled/pub
+  xml: ^6.5.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

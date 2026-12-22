@@ -236,6 +236,63 @@ The controller of each viewer gives a host the calls with no gesture:
 | Zoom to an element id | Fits the element with that id in the viewer |
 | Play, pause, seek, next and previous step | As [the Dart player's controller](animation.md#the-dart-player) says |
 
+## The Flutter viewer
+
+`viewers/flutter` is the pub package `splash_the_musical_viewer`. It depends on `splash_the_musical` by `path:`, the
+pub package `mise run transpiled` writes to `.artifacts/transpiled/pub`, and on `flutter_svg`, `path_parsing` and
+`xml`. Nothing is published yet, so it sets `publish_to: none`.
+
+`StmDiagram` takes a source and an optional `StmDiagramController`. A host that passes none reads the widget's own from
+`StmDiagramState.controller`. The widget renders the source with a `StmRenderer`, loads the SVG with `vg.loadPicture`
+and draws the picture under one `Transform` of the controller's camera. A pan or a zoom changes the matrix and renders
+nothing again.
+
+- **The renderer.** `StmRenderer` keeps one isolate, spawned on its first render, which builds its `Mermaid` once with
+  `createMermaid` of `tools/packages/dart/splash_the_musical.dart`, with the mockup type beside the host's modules. Each
+  render there writes the attribute output and measures it. On the web, which has no isolates, it renders in a later
+  event of the page's thread. The example does not build for the web yet: dart2js refuses integer literals of
+  `splash_the_musical` that JavaScript cannot hold, as ipjohnson/SplashTheMusical#939 records. Several widgets may
+  share one renderer, and a widget given none makes its own.
+- **What it gives back.** `StmDrawing` holds the SVG, its `viewBox`, a `HitIndex` and the render's diagnostics. A
+  source that does not render fails with `StmRenderException`, which carries `MermaidParseException`'s diagnostics.
+- **Bounds.** The render isolate measures the attribute output, because neither `RenderedSvg` nor `AnimatedSvg` gives
+  an element's bounds. Each element with a `data-id`, the diagram's id such as a node's name, or else an `id` is a
+  `HitTarget`, in the order the SVG starts it. Its bounds are those of its shapes after their transforms. A path's bounds
+  are those of its points and control points, and a text is measured with the render's `ITextMeasurer`.
+- **The controller.** `fit()`, `actualSize()`, `zoomTo(id)`, `zoomBy(factor, focalPoint:)` and `panBy(offset)` take
+  every camera from the kernel's `Camera`, held by `Camera.Clamp` to `CameraLimits`. `fit`, `actualSize`, `zoomTo` and
+  the zooms of the keys and the double-tap move over a `CameraTransition` of `CameraTransition.DefaultDuration`, and
+  at once under `MediaQuery.disableAnimations`. `camera` is a `ValueListenable<Camera>`, and `status` gives
+  `StmRenderPending`, `StmRenderDone` with the drawing and its diagnostics, or `StmRenderError` with the message and
+  the diagnostics. A failed render keeps the drawing the widget had.
+- **Fit.** The widget fits on its first drawing and on each resize and new drawing until the reader or a call moves the
+  camera. `fit()` starts that again. A resize's camera is drawn in the frame of the resize and given to `camera`'s
+  listeners after it.
+- **Input.** As [input](#input) says, with ScaleGestureRecognizer for the drag and the pinch. With the focus, `+` and
+  `-` zoom by 1.25 about the middle, `0` fits, the arrows pan by 40 pixels and a plain wheel pans. A tap gives `onTap`
+  the id the hit index finds under it.
+- **Icons.** `StmAssetIcons.load` reads Iconify JSON sets from the app's assets into an `IconRegistry` before any
+  render, so the render isolate reads no asset. A host passes it, or its own `IIconProvider`, to the widget or the
+  renderer.
+- **Text.** The labels are sized with STM's width tables of Liberation Sans, `TextMeasurer.Default`, unless the host
+  gives an `ITextMeasurer`. The attribute output names one family on every text, and the app registers that font. The
+  package bundles no font, so every package STM publishes stays MIT. The example app declares the four Liberation Sans
+  faces, which `viewers/flutter/tool/prepare-example.sh` copies from `tools/oracle/fonts`.
+- **An animated source.** `StmDrawing.animation` holds the animation of a source with an `animation:` block, and the
+  widget plays it with the Dart player of [animation.md](animation.md#the-dart-player) through the controller's
+  `play()`, `pause()`, `seek(t)`, `nextStep()` and `previousStep()`.
+
+`viewers/flutter/example` draws the first corpus case of every file of `tools/flutter-svg-probe/cases`, one per type,
+a diagram with icons from its asset set `assets/icons/demo.json` and the animation fixture `request-flow.mmd`, with a
+control bar that steps it and shows each step's caption. Its `android`, `ios`, `linux`, `macos`, `web` and `windows` folders are those `flutter create`
+writes.
+
+`mise run flutter-viewer` checks the Dart's format, runs `flutter analyze` on the package and the example, and runs the
+package's tests. CI's `flutter-viewer` job runs it after `transpiled-packages`, with the pub package that job writes.
+The golden tests of `test/golden_test.dart` hold a set of cases to the drawings of `test/goldens`, which are CI's: Linux x64
+with the Flutter the job pins. Another system draws glyphs with its own rasterizer, so the golden tests run on Linux
+only, and `mise run flutter-viewer-goldens` rewrites the goldens in a Linux x64 Docker container with that Flutter.
+
 ## Budgets
 
 The first frame of motion comes within 100 ms of a click. A transition of the camera or of a collapse lasts at most
