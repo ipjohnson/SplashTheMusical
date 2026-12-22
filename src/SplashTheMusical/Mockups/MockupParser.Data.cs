@@ -212,6 +212,7 @@ internal ref partial struct MockupParser
 		foreach (var element in elements)
 		{
 			if (element.Each is not null
+				|| element.IsUse
 				|| element.If is not null
 				|| element.Raw is not null
 				|| HasDollar(element.Text)
@@ -251,43 +252,72 @@ internal ref partial struct MockupParser
 	{
 		foreach (var element in elements)
 		{
-			if (element.Each is not { } name)
-			{
-				if (Shown(element))
-				{
-					Add(CopyOf(document, element), into);
-				}
+			DrawElement(document, element, into);
+		}
+	}
 
-				continue;
+	/// <summary>Draws an element once, or once for each row of its <c>each</c>, where its <c>if</c> holds.</summary>
+	private void DrawElement(MockupDocument document, MockupElement element, List<MockupElement> into)
+	{
+		if (element.Each is not { } name)
+		{
+			if (Shown(element))
+			{
+				DrawOne(document, element, into);
 			}
 
-			if (document.Data.Find(set => set.Name == name) is not { } set)
+			return;
+		}
+
+		if (_scope is not null)
+		{
+			// ReadAttribute refused an 'each' in a component's body, which sees no set.
+			return;
+		}
+
+		if (document.Data.Find(set => set.Name == name) is not { } set)
+		{
+			var sets = document.Data.ConvertAll(static set => set.Name);
+			Fail(MockupProblems.UnknownSet, sets.Count == 0
+				? $"'{name}' is not a set, and the source has no 'data'. Write its rows under 'data', such as 'data:' with '  {name}:' and '    - {{ name: Ship the editor }}' under it."
+				: $"'{name}' is not a set of 'data'. The sets are {MockupProblems.List([.. sets])}.", element.EachAt.Line, element.EachAt.Column);
+			return;
+		}
+
+		if (set.Record is not null)
+		{
+			Fail(MockupProblems.InvalidValue, $"'{name}' is one record and not a list of rows, so 'each' has no rows to draw. Read its fields anywhere, such as '${name}.{(set.Record.Fields.Count > 0 ? set.Record.Fields[0] : "name")}', or write it as a list of rows.", element.EachAt.Line, element.EachAt.Column);
+			return;
+		}
+
+		var count = set.Count ?? set.Rows.Count;
+		for (var r = 0; r < count; r++)
+		{
+			var row = set.Count is null ? set.Rows[r] : new MockupRow { Number = r + 1, Seed = document.Seed };
+			_rows.Add((set, row));
+			if (Shown(element))
 			{
-				var sets = document.Data.ConvertAll(static set => set.Name);
-				Fail(MockupProblems.UnknownSet, sets.Count == 0
-					? $"'{name}' is not a set, and the source has no 'data'. Write its rows under 'data', such as 'data:' with '  {name}:' and '    - {{ name: Ship the editor }}' under it."
-					: $"'{name}' is not a set of 'data'. The sets are {MockupProblems.List([.. sets])}.", element.EachAt.Line, element.EachAt.Column);
-				continue;
+				DrawOne(document, element, into);
 			}
 
-			if (set.Record is not null)
-			{
-				Fail(MockupProblems.InvalidValue, $"'{name}' is one record and not a list of rows, so 'each' has no rows to draw. Read its fields anywhere, such as '${name}.{(set.Record.Fields.Count > 0 ? set.Record.Fields[0] : "name")}', or write it as a list of rows.", element.EachAt.Line, element.EachAt.Column);
-				continue;
-			}
+			_rows.RemoveAt(_rows.Count - 1);
+		}
+	}
 
-			var count = set.Count ?? set.Rows.Count;
-			for (var r = 0; r < count; r++)
-			{
-				var row = set.Count is null ? set.Rows[r] : new MockupRow { Number = r + 1, Seed = document.Seed };
-				_rows.Add((set, row));
-				if (Shown(element))
-				{
-					Add(CopyOf(document, element), into);
-				}
-
-				_rows.RemoveAt(_rows.Count - 1);
-			}
+	/// <summary>Draws one copy of an element: a use as its component's root, a slot as what the use sends it, or else the element.</summary>
+	private void DrawOne(MockupDocument document, MockupElement element, List<MockupElement> into)
+	{
+		if (element.IsUse)
+		{
+			DrawUse(document, element, into);
+		}
+		else if (element.Tag == "slot")
+		{
+			DrawSlot(document, element, into);
+		}
+		else
+		{
+			Add(CopyOf(document, element), into);
 		}
 	}
 
@@ -426,6 +456,17 @@ internal ref partial struct MockupParser
 
 		var negated = written.StartsWith('!');
 		var field = negated ? written.AsSpan(1) : written.AsSpan();
+		if (_scope is { } scope)
+		{
+			if (!scope.Props.TryGet(field, out var prop))
+			{
+				Fail(MockupProblems.UnknownProp, $"'if: {written}' names no prop of {scope.Component.Name}, and a component's 'if' reads its props. {PropsOf(scope.Component)}", element.IfAt.Line, element.IfAt.Column);
+				return false;
+			}
+
+			return (prop is not (null or "" or "false")) != negated;
+		}
+
 		if (_rows.Count == 0)
 		{
 			Fail(MockupProblems.UnknownField, $"'if: {written}' reads a field of a row, and the element is under no repeat. Put it under an element with 'each', such as 'each: plans'.", element.IfAt.Line, element.IfAt.Column);
@@ -588,6 +629,13 @@ internal ref partial struct MockupParser
 					continue;
 				}
 
+				if (dot > 0 && _scope is not null && IsField(inside[..dot]) && IsField(inside[(dot + 1)..]))
+				{
+					Unknown(inside[..dot], inside[dot..], line, column);
+					i = close;
+					continue;
+				}
+
 				if (close < 0 || !IsField(inside))
 				{
 					Fail(MockupProblems.InvalidValue, $"The text '{text}' has '${{' with no field and '}}' after it. Write ${{field}}, such as '${{name}}', or '$$' for a dollar sign.", line, column);
@@ -638,7 +686,7 @@ internal ref partial struct MockupParser
 	/// <summary>Whether <paramref name="name"/> names a set of <c>data</c>.</summary>
 	private readonly bool IsSet(ReadOnlySpan<char> name)
 	{
-		if (_document is null)
+		if (_document is null || _scope is not null)
 		{
 			return false;
 		}
@@ -691,9 +739,14 @@ internal ref partial struct MockupParser
 	private static string Records(List<string> records) =>
 		records.Count == 0 ? "The source has no set that is one record." : $"The sets that are one record are {MockupProblems.List([.. records])}.";
 
-	/// <summary>The value of the field in the innermost row that has it.</summary>
+	/// <summary>The value of the field in the innermost row that has it, or in a component's body, of the prop.</summary>
 	private readonly bool TryField(ReadOnlySpan<char> field, out string? value)
 	{
+		if (_scope is { } scope)
+		{
+			return scope.Props.TryGet(field, out value);
+		}
+
 		for (var i = _rows.Count - 1; i >= 0; i--)
 		{
 			if (_rows[i].Row.TryGet(field, out value))
@@ -720,7 +773,14 @@ internal ref partial struct MockupParser
 			}
 		}
 
-		if (member > 0)
+		if (_scope is { } scope)
+		{
+			var read = member > 0
+				? $"'${name}{after[..member].ToString()}' reads a set, and a component sees its props and nothing else. Give the value to a prop on the use, as 'title: ${name}{after[..member].ToString()}'."
+				: $"'${name}' is not a prop of {scope.Component.Name}, and a component sees its props and nothing else.";
+			Fail(MockupProblems.UnknownProp, $"{read} {PropsOf(scope.Component)}", line, column);
+		}
+		else if (member > 0)
 		{
 			var records = new List<string>();
 			foreach (var set in _document?.Data ?? [])

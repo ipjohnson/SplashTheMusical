@@ -14,6 +14,10 @@ internal static class MockupProblems
 	public const string UnknownIcon = "UnknownIcon";
 	public const string UnknownSet = "UnknownSet";
 	public const string UnknownField = "UnknownField";
+	public const string UnknownComponent = "UnknownComponent";
+	public const string UnknownProp = "UnknownProp";
+	public const string UnknownSlot = "UnknownSlot";
+	public const string MissingProp = "MissingProp";
 	public const string InvalidValue = "InvalidValue";
 	public const string InvalidElement = "InvalidElement";
 	public const string DuplicateId = "DuplicateId";
