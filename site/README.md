@@ -89,14 +89,21 @@ after a change to STM or the viewer. The site workflow needs Dart for it, becaus
 packages too.
 
 `theme/StmDiagram.vue` is the element in a page. VitePress renders pages on the server, so it imports the package when
-it mounts in the browser. It paints a look's `StmLook.Background` behind the drawing, from `theme/looks.js`, and
-gives the element's shadow root the playground's Liberation Sans. The reader pans, zooms and fits each drawing, as
+it mounts in the browser. Every element draws with one `StmRenderer` of the site's worker, `theme/stm-worker.js`,
+which serves the core's diagram types, the mockup type, StmLook's ten looks and the site's two of
+`theme/site-looks.json`: `splash`, the home page's colours on StmLook.Neon's design, and `splash-light`, VitePress's
+light colours and brand indigo on StmLook.Calm's. An element without a `look` draws in `splash` on a dark page and in
+`splash-light` on a light one, and follows the `dark` class VitePress toggles on `<html>`. An empty `look` draws
+mermaid.js's own. The wrapper paints the look's background behind the drawing, from `site-looks.json` or
+`theme/looks.js`, and gives the element's shadow root the playground's Liberation Sans. Without a `height`, the frame
+takes the drawing's aspect between a least and a greatest height. The reader pans, zooms and fits each drawing, as
 `viewers/web/README.md` says.
 
 The sources are `public/animation/<name>.mmd`, the animation guide's examples, and the files of `theme/diagrams`, the
 home page's and the looks guide's. `SiteDiagramTests` in `tests/SplashTheMusical.Tests/Site` fails when STM gives one a
 diagnostic or an animation problem, when a page's `<AnimatedDiagram name>` names no file and when a file is on no page,
-and when `theme/looks.js` and `StmLook.All` differ.
+and when `theme/looks.js` and `StmLook.All` differ. It also makes each look of `site-looks.json` with `ToLook`, as the
+worker does, draws the release pipeline in it, and fails on a text colour under a contrast of 4.5 to 1 with its fill.
 
 ## Animated diagrams
 

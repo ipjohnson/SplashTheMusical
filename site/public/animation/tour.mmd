@@ -2,7 +2,7 @@
 title: The analytics pipeline
 animation: tour
 ---
-flowchart LR
+flowchart TB
   App[Mobile app events] --> Ingest[Ingest API]
   Web[Web events] --> Ingest
   Ingest --> Lake[(Raw event lake)]

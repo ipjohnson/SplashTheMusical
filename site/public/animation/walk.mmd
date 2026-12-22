@@ -2,7 +2,7 @@
 title: A pull request lands
 animation: walk
 ---
-flowchart LR
+flowchart TB
   Dev([Developer]) -->|opens a pull request| CI[CI runs the tests]
   CI -->|a test fails| Fix[Fix the test]
   Fix -->|pushes again| CI

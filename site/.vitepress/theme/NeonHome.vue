@@ -47,7 +47,7 @@ const examples = [
 ]
 const typed = ref(releasePipeline)
 const drawn = ref(releasePipeline)
-const tryLook = ref('')
+const tryLook = ref('splash')
 const diagnostics = ref([])
 const failure = ref('')
 const editor = drawing()
@@ -103,7 +103,7 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 					<a :href="withBase('/guide/animation')">Animated diagrams →</a>
 				</div>
 				<figure class="live">
-					<StmDiagram :source="checkout" height="22rem" @render="animate.drawn" />
+					<StmDiagram :source="checkout" look="splash" :max-height="440" @render="animate.drawn" />
 					<AnimationBar :key="animate.renders.value" :diagram="animate.element.value" />
 				</figure>
 			</section>
@@ -121,7 +121,7 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 					</div>
 				</div>
 				<figure class="live">
-					<StmDiagram :source="teamInvites" :state="mockupState" :autoplay="mockupState === null" height="24rem" @render="mockupDrawn" />
+					<StmDiagram :source="teamInvites" :state="mockupState" :autoplay="mockupState === null" look="splash" :min-height="320" :max-height="440" @render="mockupDrawn" />
 					<AnimationBar v-if="mockupState === null" :key="mockup.renders.value" :diagram="mockup.element.value" />
 				</figure>
 			</section>
@@ -132,7 +132,7 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 						<button v-for="look in looks" :key="look" :aria-pressed="selected === look" @click="selected = look">{{ look }}</button>
 					</div>
 				</div>
-				<StmDiagram class="sample" :source="releasePipeline" :look="selected.toLowerCase()" height="clamp(220px, 45vh, 420px)" />
+				<StmDiagram class="sample" :source="releasePipeline" :look="selected.toLowerCase()" :max-height="460" />
 				<a :href="withBase('/guide/looks')">All ten looks →</a>
 			</section>
 			<section id="try" class="scene try">
@@ -144,8 +144,9 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 						</div>
 						<label>Look
 							<select v-model="tryLook">
-								<option value="">mermaid.js</option>
+								<option value="splash">splash</option>
 								<option v-for="look in allLooks" :key="look.name" :value="look.name">{{ look.name }}</option>
+								<option value="">mermaid.js</option>
 							</select>
 						</label>
 					</div>

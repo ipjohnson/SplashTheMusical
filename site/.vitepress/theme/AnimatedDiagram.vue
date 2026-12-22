@@ -9,8 +9,8 @@ import AnimationBar from './AnimationBar.vue'
 const props = defineProps({
 	name: { type: String, default: null },
 	source: { type: String, default: null },
-	look: { type: String, default: null },
-	height: { type: String, default: '22rem' },
+	look: { type: String, default: undefined },
+	height: { type: String, default: null },
 })
 const loaded = ref('')
 const failed = ref(false)
@@ -41,7 +41,7 @@ function drawn(_, element) {
 	<figure class="stm-example">
 		<div class="stm-example-canvas">
 			<p v-if="failed" class="stm-example-missing">The example's source did not load.</p>
-			<StmDiagram v-else-if="text" :source="text" :look="look" :height="height" @render="drawn" />
+			<StmDiagram v-else-if="text" :source="text" :look="look" :height="height" :max-height="560" @render="drawn" />
 		</div>
 		<AnimationBar :key="renders" :diagram="diagram" />
 		<figcaption class="stm-example-foot">
