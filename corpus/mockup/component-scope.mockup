@@ -1,0 +1,48 @@
+mockup
+canvas: { width: 560 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  h3 { margin: 0; font-size: 14px }
+  .row { gap: 8px; align-items: center }
+  .chip { padding: 1px 4px }
+components:
+  Chip:
+    props:
+      text:
+    style: |
+      :scope { padding: 2px 10px; border: 1px solid var(--accent, #999999); font-size: 12px }
+    body:
+      - span.chip: $text
+  PlanCard:
+    props:
+      title:
+      status: info
+    style: |
+      :scope { padding: 12px; gap: 8px; border: 1px solid #888888; --accent: #1565c0 }
+      :scope.selected { border-width: 3px; padding: 16px }
+      h3 { font-size: 18px; color: var(--accent) }
+      p { padding-left: 24px }
+      .row { gap: 20px }
+      .chip { padding: 6px 20px }
+    body:
+      - .card:
+          - .row:
+              - h3: $title
+              - Chip: $status
+          - slot:
+body:
+  - h3: A heading outside every card
+  - .row:
+      - p: A paragraph beside the cards
+      - Chip: Free
+  - PlanCard:
+      title: Ship the editor
+      children:
+        - p: Two steps wait for review.
+        - .row:
+            - Chip: Slot
+  - PlanCard.selected:
+      title: Delete version 1
+      status: warn
+      children:
+        - PlanCard: { title: A card in a card }

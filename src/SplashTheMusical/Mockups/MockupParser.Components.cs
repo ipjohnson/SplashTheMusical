@@ -73,7 +73,12 @@ internal ref partial struct MockupParser
 					ReadComponentBody(component, pair.Value, valueSpan);
 					break;
 				case "style":
-					Fail(MockupProblems.NotBuilt, $"A component's own 'style' is not built yet. Style {component.Name} from the source's 'style', such as '.card h3 {{ font-size: 15px }}'.", keySpan.Line, keySpan.Column);
+					if (Text(pair.Value, "style", valueSpan) is { } css)
+					{
+						component.StyleText = css;
+						MockupCssReader.ReadRules(css, TextPlace(valueSpan), component.Rules, _context.Add, component.Name);
+					}
+
 					break;
 				default:
 					Fail(MockupProblems.UnknownKey, $"'{pair.Key}' is not a key of a component. The keys are props, style and body.", keySpan.Line, keySpan.Column);
@@ -480,13 +485,14 @@ internal ref partial struct MockupParser
 		_scope = _scope.Outer;
 		if (into.Count > before)
 		{
-			OnRoot(use, into[^1]);
+			OnRoot(component, use, into[^1]);
 		}
 	}
 
-	/// <summary>Puts the use's id, classes, <c>style</c> and <c>in</c> on the root it drew.</summary>
-	private void OnRoot(MockupElement use, MockupElement root)
+	/// <summary>Puts the use's id, classes, <c>style</c> and <c>in</c> on the root it drew, and marks it a root of the component.</summary>
+	private void OnRoot(MockupComponent component, MockupElement use, MockupElement root)
 	{
+		(root.Components ??= []).Add(component.Name);
 		root.Id ??= use.Id;
 		root.Classes.AddRange(use.Classes);
 		root.Style.AddRange(use.Style);

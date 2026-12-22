@@ -47,7 +47,7 @@ internal sealed class MockupWarnings
 			warnings.Visit(frame.Root, 0, 0, clipped: false, blockClipped: false, outside: false, Paper);
 		}
 
-		foreach (var selector in cascade.Unmatched())
+		foreach (var (selector, component) in cascade.Unmatched())
 		{
 			if (NamesDark(selector))
 			{
@@ -57,7 +57,9 @@ internal sealed class MockupWarnings
 
 			context.Report(MockupProblems.Warning(
 				MockupProblems.UnmatchedRule,
-				$"The selector '{selector.Text}' matches no element, so its rule draws nothing. Check its tags, classes and ids against the elements of body.",
+				component is null
+					? $"The selector '{selector.Text}' matches no element, so its rule draws nothing. Check its tags, classes and ids against the elements of body."
+					: $"The selector '{selector.Text}' of {component}'s style matches no element, so its rule draws nothing. It reaches only the root of each use of {component}, which ':scope' selects, and what is under it, so check its tags, classes and ids against the body of {component} and what its uses give its slots.",
 				selector.Line,
 				selector.Column));
 		}

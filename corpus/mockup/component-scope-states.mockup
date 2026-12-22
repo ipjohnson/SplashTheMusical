@@ -1,0 +1,22 @@
+mockup
+canvas: { width: 400 }
+states: [list, empty]
+style: |
+  :root { padding: 16px; gap: 8px }
+  h3 { margin: 0 }
+components:
+  Panel:
+    props:
+      title:
+    style: |
+      :scope { padding: 8px; gap: 4px; border: 1px solid #999999 }
+      .state-empty :scope { padding: 24px }
+      .state-empty :scope .note { font-size: 20px }
+      .state-empty .note { padding-left: 40px }
+    body:
+      - section:
+          - h3: $title
+          - p.note: Nothing here yet
+body:
+  - p.note: A note outside the panel
+  - Panel: { title: Plans }

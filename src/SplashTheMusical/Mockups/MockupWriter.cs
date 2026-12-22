@@ -90,7 +90,7 @@ internal static class MockupWriter
 		}
 	}
 
-	/// <summary>A component under <c>components</c>: its name, its props one on each line, and its body.</summary>
+	/// <summary>A component under <c>components</c>: its name, its props one on each line, its <c>style</c> and its body.</summary>
 	private static void WriteComponent(StringBuilder output, MockupComponent component, MockupDocument document)
 	{
 		output.Append(Indent).Append(component.Name).Append(":\n");
@@ -108,6 +108,12 @@ internal static class MockupWriter
 
 				output.Append('\n');
 			}
+		}
+
+		if (component.StyleText is { Length: > 0 } style)
+		{
+			output.Append(Indent).Append(Indent).Append("style:");
+			WriteBlockText(output, style, Indent + Indent + Indent);
 		}
 
 		if (component.Root is { } root)

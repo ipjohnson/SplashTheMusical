@@ -13,6 +13,9 @@ internal sealed class MockupCompound
 
 	public bool Root { get; set; }
 
+	/// <summary>Whether the compound holds <c>:scope</c>, which matches only the root of the component whose rule it is.</summary>
+	public bool Scope { get; set; }
+
 	public bool FirstChild { get; set; }
 
 	public bool LastChild { get; set; }
@@ -31,9 +34,13 @@ internal sealed class MockupCompound
 	/// <summary>The pseudo-class of a moment a picture does not show, such as <c>hover</c>, which no element is in.</summary>
 	public string? Moment { get; set; }
 
-	public bool Matches(MockupNode node)
+	public bool Matches(MockupNode node, MockupNode? scope)
 	{
-		if (Moment is not null || (Tag is not null && Tag != node.Tag) || (Id is not null && Id != node.Id) || (Root && node.Parent is not null))
+		if (Moment is not null
+			|| (Tag is not null && Tag != node.Tag)
+			|| (Id is not null && Id != node.Id)
+			|| (Root && node.Parent is not null)
+			|| (Scope && !ReferenceEquals(node, scope)))
 		{
 			return false;
 		}
@@ -62,7 +69,7 @@ internal sealed class MockupCompound
 
 		foreach (var not in Not)
 		{
-			if (not.Matches(node))
+			if (not.Matches(node, scope))
 			{
 				return false;
 			}
@@ -75,12 +82,12 @@ internal sealed class MockupCompound
 /// <summary>
 /// A selector of the mockup's subset: compounds of a tag, an id, classes, <c>[type=...]</c>, <c>[checked]</c>,
 /// <c>:root</c>, <c>:first-child</c>, <c>:last-child</c>, <c>:nth-child(odd)</c>, <c>:nth-child(even)</c> and
-/// <c>:not()</c>, joined by a space or
-/// <c>&gt;</c>. Its specificity is CSS's.
+/// <c>:not()</c>, joined by a space or <c>&gt;</c>, and in a component's <c>style</c> <c>:scope</c>. Its specificity
+/// is CSS's.
 /// </summary>
 internal sealed class MockupSelector
 {
-	private const string Supported = "A selector is a tag, a .class, an #id, [type=...], [checked], :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>'.";
+	private const string Supported = "A selector is a tag, a .class, an #id, [type=...], [checked], :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>', and in a component's style :scope.";
 
 	/// <summary>The pseudo-classes of a moment a picture does not show, whose selectors match no element.</summary>
 	internal static readonly string[] Moments = BuildMoments();
@@ -96,6 +103,7 @@ internal sealed class MockupSelector
 		("A descendant, and a child with '>'", ".board .card  .toolbar > button"),
 		("A list of selectors, separated by commas", ".card, .panel"),
 		(":root, the canvas, which carries the class of the state", ":root.state-empty .note"),
+		(":scope, in a component's style, the root of each use", ":scope.selected  .state-empty :scope h3"),
 		(":first-child, :last-child, :nth-child(odd) and :nth-child(even)", "tr:nth-child(even) td"),
 		(":not() of one compound selector", ".item:not(.selected)"),
 		("An input's [type=...], of the types the attribute type takes, and [checked]", "input[type=checkbox][checked]"),
@@ -116,6 +124,9 @@ internal sealed class MockupSelector
 
 	public List<MockupCompound> Compounds { get; } = [];
 
+	/// <summary>Whether a compound holds <c>:scope</c>, so a rule of a component is matched as written and not under its root.</summary>
+	public bool HasScope { get; private set; }
+
 	/// <summary>The pseudo-class of a moment, such as <c>hover</c>, of a compound outside <c>:not()</c>, so the selector matches no element.</summary>
 	public string? Moment { get; private set; }
 
@@ -129,11 +140,20 @@ internal sealed class MockupSelector
 
 	public int Column { get; set; }
 
-	public bool Matches(MockupNode node) => Matches(Compounds.Count - 1, node);
+	public bool Matches(MockupNode node) => Matches(Compounds.Count - 1, node, null);
 
-	private bool Matches(int index, MockupNode node)
+	/// <summary>
+	/// Whether a rule of a component whose use drew <paramref name="scope"/> matches <paramref name="node"/>, which is
+	/// <paramref name="scope"/> or under it, as CSS's <c>@scope</c> matches. A selector with <c>:scope</c> is matched
+	/// as written, so its other compounds may match above the root. One without is read as
+	/// <c>:where(:scope) selector</c>, so each of its compounds matches under the root.
+	/// </summary>
+	public bool Matches(MockupNode node, MockupNode scope) => Matches(Compounds.Count - 1, node, scope);
+
+	private bool Matches(int index, MockupNode node, MockupNode? scope)
 	{
-		if (!Compounds[index].Matches(node))
+		var under = scope is not null && !HasScope;
+		if ((under && ReferenceEquals(node, scope)) || !Compounds[index].Matches(node, scope))
 		{
 			return false;
 		}
@@ -143,9 +163,9 @@ internal sealed class MockupSelector
 			return true;
 		}
 
-		for (var up = node.Parent; up is not null; up = up.Parent)
+		for (var up = node.Parent; up is not null && !(under && ReferenceEquals(up, scope)); up = up.Parent)
 		{
-			if (Matches(index - 1, up))
+			if (Matches(index - 1, up, scope))
 			{
 				return true;
 			}
@@ -159,7 +179,8 @@ internal sealed class MockupSelector
 		return false;
 	}
 
-	public static bool TryParse(ReadOnlySpan<char> text, out MockupSelector selector, out string error)
+	/// <summary>Reads a selector, with <c>:scope</c> taken only when <paramref name="component"/> names the component whose <c>style</c> holds it.</summary>
+	public static bool TryParse(ReadOnlySpan<char> text, out MockupSelector selector, out string error, string? component = null)
 	{
 		selector = new MockupSelector();
 		error = "";
@@ -192,11 +213,12 @@ internal sealed class MockupSelector
 
 			var compound = new MockupCompound { Child = child };
 			var specificity = 0;
-			if (!ReadCompound(text, ref at, compound, ref specificity, out error))
+			if (!ReadCompound(text, ref at, compound, ref specificity, component, out error))
 			{
 				return false;
 			}
 
+			selector.HasScope |= compound.Scope || compound.Not.Exists(static not => not.Scope);
 			selector.Compounds.Add(compound);
 			selector.Specificity += specificity;
 			selector.Moment ??= compound.Moment;
@@ -212,7 +234,7 @@ internal sealed class MockupSelector
 		return true;
 	}
 
-	private static bool ReadCompound(ReadOnlySpan<char> text, ref int at, MockupCompound compound, ref int specificity, out string error)
+	private static bool ReadCompound(ReadOnlySpan<char> text, ref int at, MockupCompound compound, ref int specificity, string? component, out string error)
 	{
 		error = "";
 		var start = at;
@@ -283,7 +305,7 @@ internal sealed class MockupSelector
 						var inner = new MockupCompound();
 						var innerAt = 0;
 						var innerSpecificity = 0;
-						if (argument.Length == 0 || !ReadCompound(argument, ref innerAt, inner, ref innerSpecificity, out error) || innerAt != argument.Length)
+						if (argument.Length == 0 || !ReadCompound(argument, ref innerAt, inner, ref innerSpecificity, component, out error) || innerAt != argument.Length)
 						{
 							error = $"':not({argument})' is not supported. :not() takes one compound selector, such as :not(.selected).";
 							return false;
@@ -311,8 +333,13 @@ internal sealed class MockupSelector
 				}
 				else if (name is "scope")
 				{
-					error = "':scope' is the root of a component, and components are not built yet.";
-					return false;
+					if (component is null)
+					{
+						error = "':scope' is the root of a component, so it is only for a component's own style, such as ':scope { gap: 8px }' in the 'style' under 'components:' and 'PlanCard:'.";
+						return false;
+					}
+
+					compound.Scope = true;
 				}
 				else
 				{

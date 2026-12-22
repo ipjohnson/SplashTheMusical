@@ -17,6 +17,12 @@ internal sealed class MockupNode
 
 	public List<string> Classes { get; init; } = [];
 
+	/// <summary>How many boxes are above it: 0 for the canvas.</summary>
+	public int Depth { get; init; }
+
+	/// <summary>The roots of components' uses at or above it, the nearest last, whose components' rules may reach it.</summary>
+	public IReadOnlyList<MockupNode> Scopes { get; init; } = [];
+
 	/// <summary>The place among the elements of the parent, from 0, and how many those are.</summary>
 	public int Index { get; init; }
 
@@ -49,15 +55,18 @@ internal sealed class MockupNode
 
 /// <summary>
 /// CSS's cascade over a mockup's tree: for each element the declarations of the rules that match it, in the order of
-/// specificity and then of the tags' defaults, the preset and the source, then the element's own <c>style</c>.
-/// Inherited properties and custom properties come from the parent. A declaration drawn as near as the subset can,
+/// specificity, then of how near the root of the component whose rule it is, and then of the tags' defaults, the
+/// preset, the source and the components, then the element's own <c>style</c>. A rule of a component reaches only the
+/// root of each use of it and what is under that root, as CSS's <c>@scope</c> does, and a rule outside a component is
+/// further out than any. Inherited properties and custom properties come from the parent. A declaration drawn as near as the subset can,
 /// and a selector of a moment such as <c>:hover</c>, is the warning <c>Approximated</c> once, however many elements
 /// and frames it reaches.
 /// </summary>
 internal sealed class MockupCascade
 {
-	private readonly List<(MockupSelector Selector, MockupRule Rule, int Order)> _rules = [];
-	private readonly List<(int Specificity, int Order, MockupRule Rule)> _matches = [];
+	private readonly List<(MockupSelector Selector, MockupRule Rule, int Order, string? Component)> _rules = [];
+	private readonly List<(int Specificity, int Proximity, int Order, MockupRule Rule)> _matches = [];
+	private readonly HashSet<string> _used = new(StringComparer.Ordinal);
 	private readonly HashSet<MockupDeclaration> _approximated = [];
 	private readonly Action<MermaidDiagnostic> _report;
 	private readonly int _sourceStart;
@@ -74,33 +83,41 @@ internal sealed class MockupCascade
 		Add(MockupPresets.Rules(document.Preset));
 		_sourceStart = _rules.Count;
 		Add(document.Rules);
-		_sourceMatched = new bool[_rules.Count - _sourceStart];
-		foreach (var rule in document.Rules)
+		foreach (var component in document.Components)
 		{
-			foreach (var selector in rule.Selectors)
+			Add(component.Rules, component.Name);
+		}
+
+		_sourceMatched = new bool[_rules.Count - _sourceStart];
+		for (var i = _sourceStart; i < _rules.Count; i++)
+		{
+			var selector = _rules[i].Selector;
+			if (selector.Moment is { } moment)
 			{
-				if (selector.Moment is { } moment)
-				{
-					_report(MockupProblems.Warning(
-						MockupProblems.Approximated,
-						$"'{selector.Text}' matches no element, because a picture shows no :{moment}.",
-						selector.Line,
-						selector.Column));
-				}
+				_report(MockupProblems.Warning(
+					MockupProblems.Approximated,
+					$"'{selector.Text}' matches no element, because a picture shows no :{moment}.",
+					selector.Line,
+					selector.Column));
 			}
 		}
 	}
 
-	/// <summary>The selectors of the source's <c>style</c> that matched no element of any tree this cascade built.</summary>
-	public List<MockupSelector> Unmatched()
+	/// <summary>
+	/// The selectors of the source's <c>style</c>, and of the <c>style</c> of each component a tree draws, that matched
+	/// no element of any tree this cascade built, each with the name of the component whose rule it is.
+	/// </summary>
+	public List<(MockupSelector Selector, string? Component)> Unmatched()
 	{
-		var unmatched = new List<MockupSelector>();
+		var unmatched = new List<(MockupSelector, string?)>();
 		for (var i = 0; i < _sourceMatched.Length; i++)
 		{
-			// A selector of a moment is the warning Approximated instead.
-			if (!_sourceMatched[i] && _rules[_sourceStart + i].Selector.Moment is null)
+			var (selector, _, _, component) = _rules[_sourceStart + i];
+
+			// A selector of a moment is the warning Approximated instead, and a component no tree draws has nothing to match.
+			if (!_sourceMatched[i] && selector.Moment is null && (component is null || _used.Contains(component)))
 			{
-				unmatched.Add(_rules[_sourceStart + i].Selector);
+				unmatched.Add((selector, component));
 			}
 		}
 
@@ -136,13 +153,13 @@ internal sealed class MockupCascade
 		return root;
 	}
 
-	private void Add(IReadOnlyList<MockupRule> rules)
+	private void Add(IReadOnlyList<MockupRule> rules, string? component = null)
 	{
 		foreach (var rule in rules)
 		{
 			foreach (var selector in rule.Selectors)
 			{
-				_rules.Add((selector, rule, _rules.Count));
+				_rules.Add((selector, rule, _rules.Count, component));
 			}
 		}
 	}
@@ -152,15 +169,24 @@ internal sealed class MockupCascade
 		for (var i = 0; i < elements.Count; i++)
 		{
 			var element = elements[i];
+			var scopes = element.Components is null ? null : new List<MockupNode>(parent.Scopes);
 			var node = new MockupNode
 			{
 				Element = element,
 				Parent = parent,
+				Depth = parent.Depth + 1,
+				Scopes = scopes ?? parent.Scopes,
 				Classes = element.Classes,
 				Index = i,
 				Siblings = elements.Count,
 				Style = parent.Style.Inherit(),
 			};
+			if (scopes is not null)
+			{
+				scopes.Add(node);
+				_used.UnionWith(element.Components!);
+			}
+
 			Compute(node, element.Style);
 			if (state is not null && element.In is { } shown && !shown.Contains(state.Slug))
 			{
@@ -207,6 +233,8 @@ internal sealed class MockupCascade
 			{
 				Element = element,
 				Parent = parent,
+				Depth = parent.Depth + 1,
+				Scopes = parent.Scopes,
 				Classes = element.Classes,
 				Index = parent.Inlines.Count,
 				Siblings = count,
@@ -238,20 +266,26 @@ internal sealed class MockupCascade
 	private void Compute(MockupNode node, List<MockupDeclaration> own)
 	{
 		_matches.Clear();
-		foreach (var (selector, rule, order) in _rules)
+		foreach (var (selector, rule, order, component) in _rules)
 		{
-			if (selector.Matches(node))
+			if (Proximity(selector, component, node) is not { } proximity)
 			{
-				if (order >= _sourceStart)
-				{
-					_sourceMatched[order - _sourceStart] = true;
-				}
-
-				_matches.Add((selector.Specificity, order, rule));
+				continue;
 			}
+
+			if (order >= _sourceStart)
+			{
+				_sourceMatched[order - _sourceStart] = true;
+			}
+
+			_matches.Add((selector.Specificity, proximity, order, rule));
 		}
 
-		_matches.Sort(static (a, b) => a.Specificity != b.Specificity ? a.Specificity.CompareTo(b.Specificity) : a.Order.CompareTo(b.Order));
+		// A nearer root wins, so the farther come first, and a rule outside a component is the farthest.
+		_matches.Sort(static (a, b) =>
+			a.Specificity != b.Specificity ? a.Specificity.CompareTo(b.Specificity)
+			: a.Proximity != b.Proximity ? b.Proximity.CompareTo(a.Proximity)
+			: a.Order.CompareTo(b.Order));
 		var style = node.Style;
 		var copied = false;
 
@@ -301,6 +335,29 @@ internal sealed class MockupCascade
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// <see cref="int.MaxValue"/> when a rule outside a component matches the node, the boxes between the node and the
+	/// nearest root of <paramref name="component"/> that a rule of it matches the node from, or <c>null</c> when it does not match.
+	/// </summary>
+	private static int? Proximity(MockupSelector selector, string? component, MockupNode node)
+	{
+		if (component is null)
+		{
+			return selector.Matches(node) ? int.MaxValue : null;
+		}
+
+		for (var i = node.Scopes.Count - 1; i >= 0; i--)
+		{
+			var scope = node.Scopes[i];
+			if (scope.Element!.Components!.Contains(component) && selector.Matches(node, scope))
+			{
+				return node.Depth - scope.Depth;
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>The value with each <c>var(--name)</c> and <c>var(--name, fallback)</c> replaced by the custom property's value.</summary>

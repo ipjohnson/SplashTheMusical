@@ -11,19 +11,24 @@ internal ref struct MockupCssReader
 	private readonly ReadOnlySpan<char> _text;
 	private readonly MockupTextPlace _place;
 	private readonly Action<MermaidDiagnostic> _report;
+	private readonly string? _component;
 	private int _at;
 
-	private MockupCssReader(ReadOnlySpan<char> text, MockupTextPlace place, Action<MermaidDiagnostic> report)
+	private MockupCssReader(ReadOnlySpan<char> text, MockupTextPlace place, Action<MermaidDiagnostic> report, string? component = null)
 	{
 		_text = text;
 		_place = place;
 		_report = report;
+		_component = component;
 	}
 
-	/// <summary>Adds the rules of a stylesheet's text to <paramref name="rules"/>.</summary>
-	public static void ReadRules(ReadOnlySpan<char> text, MockupTextPlace place, List<MockupRule> rules, Action<MermaidDiagnostic> report)
+	/// <summary>
+	/// Adds the rules of a stylesheet's text to <paramref name="rules"/>, with <c>:scope</c> taken when
+	/// <paramref name="component"/> names the component whose <c>style</c> the text is.
+	/// </summary>
+	public static void ReadRules(ReadOnlySpan<char> text, MockupTextPlace place, List<MockupRule> rules, Action<MermaidDiagnostic> report, string? component = null)
 	{
-		var reader = new MockupCssReader(text, place, report);
+		var reader = new MockupCssReader(text, place, report, component);
 		reader.Rules(rules);
 	}
 
@@ -86,7 +91,7 @@ internal ref struct MockupCssReader
 			{
 				var one = list[start..i];
 				var lead = one.Length - one.TrimStart().Length;
-				if (MockupSelector.TryParse(one.Trim(), out var selector, out var error))
+				if (MockupSelector.TryParse(one.Trim(), out var selector, out var error, _component))
 				{
 					selector.Text = one.Trim().ToString();
 					var (line, column) = _place.At(_text, offset + start + lead);

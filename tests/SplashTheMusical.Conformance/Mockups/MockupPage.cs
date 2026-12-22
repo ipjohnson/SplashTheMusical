@@ -53,6 +53,11 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// flex column would make each an item. So such a box that holds an inline box is <c>display: block</c> on the page,
 /// with the attribute <c>data-lines</c>, and STM's cascade says which boxes those are.
 /// </para>
+/// <para>
+/// The root of each use of a component has the attribute <c>data-component</c> with the names of the components it is
+/// the root of, and the rules of each component's <c>style</c> are in a block <c>@scope ([data-component~="Name"])</c>
+/// after the source's, in the order of <c>components</c>, so Chromium's scope proximity gives the order of STM's.
+/// </para>
 /// </remarks>
 internal static class MockupPage
 {
@@ -156,6 +161,14 @@ internal static class MockupPage
 		html.Append(MockupPresets.TagsText).Append('\n');
 		html.Append(MockupPresets.Text(document.Preset)).Append('\n');
 		html.Append(document.StyleText).Append('\n');
+		foreach (var component in document.Components)
+		{
+			if (component.StyleText is { Length: > 0 } css)
+			{
+				html.Append($"@scope ([data-component~=\"{component.Name}\"]) {{\n").Append(css).Append("\n}\n");
+			}
+		}
+
 		if (state is not null)
 		{
 			// in: an element that names states is not displayed in the others, whatever its rules say.
@@ -198,6 +211,11 @@ internal static class MockupPage
 		if (element.Classes.Count > 0)
 		{
 			html.Append(" class=\"").AppendJoin(' ', element.Classes).Append('"');
+		}
+
+		if (element.Components is { } components)
+		{
+			html.Append(" data-component=\"").AppendJoin(' ', components).Append('"');
 		}
 
 		if (element.In is { } shown)
