@@ -301,7 +301,9 @@ internal sealed partial class SourceScan
 
 	/// <summary>
 	/// The body of a type without a reader of its own, from <paramref name="at"/> to <paramref name="end"/>: comments,
-	/// directives, strings, numbers, and the keywords, operators and punctuation of <paramref name="table"/>.
+	/// directives, strings, numbers, and the keywords, operators and punctuation of <paramref name="table"/>. After a
+	/// keyword of <see cref="SourceTable.TextKeywords"/>, and after a <c>:</c> where <see cref="SourceTable.ColonText"/>
+	/// holds, the rest of the line is text and strings.
 	/// </summary>
 	public void Lines(int at, int end, SourceTable table)
 	{
@@ -320,7 +322,23 @@ internal sealed partial class SourceScan
 				continue;
 			}
 
-			if (c == '"')
+			var comment = BlockCommentEnd(at, end, table.BlockComments);
+			if (comment > at)
+			{
+				Add(SourceKind.Comment, at, comment);
+				at = comment;
+				continue;
+			}
+
+			if (OperatorLength(at, table.LineComments) > 0)
+			{
+				var lineEnd = Math.Min(LineEnd(at), end);
+				Add(SourceKind.Comment, at, TrimEnd(at, lineEnd));
+				at = lineEnd;
+				continue;
+			}
+
+			if (Contains(table.Quotes, c))
 			{
 				var close = StringEnd(at, end, false);
 				Add(SourceKind.String, at, close);
@@ -336,16 +354,32 @@ internal sealed partial class SourceScan
 				continue;
 			}
 
+			if (c == ':' && table.ColonText)
+			{
+				Add(SourceKind.Punctuation, at, at + 1);
+				at = Label(at + 1, Math.Min(LineEnd(at), end), "\n", "");
+				continue;
+			}
+
+			var number = NumberEnd(at, end);
+			if (number > at)
+			{
+				Add(SourceKind.Number, at, number);
+				at = number;
+				continue;
+			}
+
 			if (IsWordChar(c))
 			{
 				var wordEnd = WordEnd(at, end);
-				if (IsDigits(at, wordEnd))
-				{
-					Add(SourceKind.Number, at, wordEnd);
-				}
-				else if (IsOneOf(at, wordEnd, table.Keywords))
+				if (IsKeyword(at, wordEnd, table.Keywords, table.IgnoreCase))
 				{
 					Add(SourceKind.Keyword, at, wordEnd);
+					if (IsKeyword(at, wordEnd, table.TextKeywords, table.IgnoreCase))
+					{
+						at = TextRest(wordEnd, end);
+						continue;
+					}
 				}
 				else if (table.WordsAreIds)
 				{
@@ -363,6 +397,121 @@ internal sealed partial class SourceScan
 
 			at++;
 		}
+	}
+
+	/// <summary>
+	/// The offset after the block comment that opens at <paramref name="at"/> with an opener of
+	/// <paramref name="pairs"/>, which hold each opener before its closer: after its closer, which may be on a later line,
+	/// or <paramref name="end"/> without one. Gives <paramref name="at"/> when no comment opens there.
+	/// </summary>
+	private int BlockCommentEnd(int at, int end, string[] pairs)
+	{
+		for (var i = 0; i + 1 < pairs.Length; i += 2)
+		{
+			if (!Matches(at, pairs[i]))
+			{
+				continue;
+			}
+
+			for (var p = at + pairs[i].Length; p < end; p++)
+			{
+				if (Matches(p, pairs[i + 1]))
+				{
+					return Math.Min(p + pairs[i + 1].Length, end);
+				}
+			}
+
+			return end;
+		}
+
+		return at;
+	}
+
+	/// <summary>
+	/// The offset after the digits at <paramref name="at"/>, with a <c>.</c> between two of them, when no word character
+	/// follows them, as in <c>0-15</c> or <c>2024-01-01</c>. Gives <paramref name="at"/> when no such number starts there.
+	/// </summary>
+	private int NumberEnd(int at, int end)
+	{
+		var p = at;
+		while (p < end && (char.IsAsciiDigit(_text[p]) || (_text[p] == '.' && p > at && p + 1 < end && char.IsAsciiDigit(_text[p + 1]))))
+		{
+			p++;
+		}
+
+		return p > at && (p >= end || !IsWordChar(_text[p])) ? p : at;
+	}
+
+	/// <summary>Whether the part is one of <paramref name="words"/>, with ASCII letters of any case when <paramref name="ignoreCase"/> holds.</summary>
+	private bool IsKeyword(int start, int end, string[] words, bool ignoreCase) =>
+		ignoreCase ? IsAnyIgnoreCase(_text, start, end - start, words) : IsOneOf(start, end, words);
+
+	/// <summary>Whether the <paramref name="length"/> characters of <paramref name="text"/> at <paramref name="start"/> are one of <paramref name="words"/>, with ASCII letters of any case.</summary>
+	public static bool IsAnyIgnoreCase(string text, int start, int length, string[] words)
+	{
+		foreach (var word in words)
+		{
+			if (word.Length != length)
+			{
+				continue;
+			}
+
+			var same = true;
+			for (var i = 0; i < length && same; i++)
+			{
+				same = Lower(text[start + i]) == Lower(word[i]);
+			}
+
+			if (same)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>Whether <paramref name="text"/> holds <paramref name="word"/> at <paramref name="start"/>, with ASCII letters of any case when <paramref name="ignoreCase"/> holds.</summary>
+	public static bool StartsWith(string text, int start, string word, bool ignoreCase)
+	{
+		if (start + word.Length > text.Length)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < word.Length; i++)
+		{
+			if (ignoreCase ? Lower(text[start + i]) != Lower(word[i]) : text[start + i] != word[i])
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private static char Lower(char c) => char.IsAsciiLetterUpper(c) ? (char)(c + 32) : c;
+
+	/// <summary>
+	/// The rest of the line after a keyword whose argument is text, such as <c>title</c>: a <c>:</c> before it is
+	/// punctuation, and <c>accTitle</c> and <c>accDescr</c> read as in a flowchart, with a <c>{ }</c> block over lines.
+	/// </summary>
+	private int TextRest(int at, int end)
+	{
+		var lineEnd = Math.Min(LineEnd(at), end);
+		var p = SkipSpaces(at, lineEnd);
+		if (At(p) == '{' && Matches(at - 8, "accDescr"))
+		{
+			return Accessibility(at);
+		}
+
+		if (At(p) == ':')
+		{
+			Add(SourceKind.Punctuation, p, p + 1);
+			p++;
+		}
+
+		return Label(p, lineEnd, "\n", "");
 	}
 
 	private int OperatorLength(int at, string[] operators)

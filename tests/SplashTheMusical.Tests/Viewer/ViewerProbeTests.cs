@@ -64,7 +64,8 @@ public class ViewerProbeTests
 	{
 		var script = ViewerProbe.Script();
 		var problems = new List<string>();
-		foreach (var source in (string[])[SourceClassifierTests.Flowchart, SourceClassifierTests.Mockup, SourceClassifierTests.FrontMatter, SourceClassifierTests.Fallback])
+		string[] sources = [SourceClassifierTests.Flowchart, SourceClassifierTests.Mockup, SourceClassifierTests.FrontMatter, SourceClassifierTests.Fallback, .. SourceClassifierTests.TypeSources.Values];
+		foreach (var source in sources)
 		{
 			if (!script.Contains(ViewerProbe.Escape(source) + "\n", StringComparison.Ordinal))
 			{

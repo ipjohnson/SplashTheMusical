@@ -54,9 +54,46 @@ motion commerce; before commerce g 120 20 300 180 270 34; before orders n 140 60
 # With no anchor, as with open all, nothing is held: parts move, appear and leave over the whole transition.
 motion -; before a n 0 0 50 20; before b n 100 0 50 20; before gone n 0 50 50 20; after a n 0 0 50 20; after b n 120 0 50 20; after new g 0 80 200 100; plan
 
-# The source classifier over the four sources of SourceClassifierTests: a flowchart, a mockup, a flowchart after front
-# matter with an animation: block and a directive, and a type without a table. Each is one line, with \n for a line break.
+# The source classifier over the sources of SourceClassifierTests: a flowchart, a mockup, a flowchart after front
+# matter with an animation: block and a directive, a type without a table, and one source of each other diagram type in
+# the order of TypeSources. Each is one line, with \n for a line break.
 classify flowchart LR\n  A[Start] --> B{Is it?}\n  B -->|Yes| C(("Done"))\n  B -. maybe .-> D>Flag]:::warn\n  C e1@==> E@{ shape: rect, label: "End", w: 60 }\n  %% a comment\n  subgraph one [Group]\n    direction TB\n    D & E --- F\n  end\n  classDef warn fill:#f96,stroke-width:2px\n  style F color:red\n  linkStyle 0 stroke:#333\n  click A href "https://example.com" _blank
 classify mockup\ncanvas: { width: 480 }\nstates: [Empty, List]\nstyle: |\n  .card { padding: 8px; color: var(--muted) }\n  button.primary > span:first-child { gap: 1.5rem !important }\nbody:\n  - div#main.card: Draft the plan   # a note\n  - input: { placeholder: Search }\n  - p:\n      - Hello\n      - strong: "bold: yes"\ncomponents:\n  PlanCard:\n    props:\n      title:\n    body:\n      - .card: $title
 classify ---\ntitle: Request flow\nconfig:\n  theme: dark\nanimation:\n  autoplay: true\n  steps:\n    - label: The client asks\n      show: [A, e1]  # first\n---\n%%{init: {"flowchart": {"curve": "basis"}}}%%\n%% before the type\nflowchart LR\n  A --> B
-classify pie title Pets\n  "Dogs" : 386\n  %% the rest\n  "Cats" : 85.5
+classify sketch title Pets\n  "Dogs" : 386\n  %% the rest\n  "Cats" : 85.5
+classify sequenceDiagram\n  participant A as Alice\n  A->>+B: Hello there\n  loop Every minute\n    B--xA: Bye\n  end\n  Note right of A: Done
+classify classDiagram\n  class Animal {\n    +int age\n  }\n  Animal <|-- Duck : extends\n  Duck : +swim()\n  class Duck:::warm
+classify stateDiagram-v2\n  [*] --> Still\n  Still --> Moving : push\n  state Moving {\n    direction LR\n  }\n  Moving --> [*] # done
+classify erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER {\n    string id PK "the key"\n  }
+classify requirementDiagram\n  requirement test_req {\n    id: 1\n    text: "the text"\n    risk: high\n  }\n  test_req - satisfies -> test_entity
+classify C4Context\n  title System Context\n  Person(customer, "Customer", "A user")\n  Rel(customer, bank, "Uses")
+classify block-beta\n  columns 3\n  a["A"] b:2\n  a --> b
+classify architecture-beta\n  group api(cloud)[API]\n  service db(database)[Database] in api\n  db:R -- L:server
+classify agentflow-beta LR\n  A[Plan] --> B(Act)\n  flow Loop\n    B --> A\n  end
+classify zenuml\n  title Orders\n  // a comment\n  A.method() {\n    if (x == 1) { return true }\n  }
+classify usecase-beta\n  actor User\n  User --> (Login)\n  (Login) ..> (Auth): include
+classify gantt\n  title Plan\n  dateFormat YYYY-MM-DD\n  section Build\n  Design : done, d1, 2024-01-01, 3d\n  Code : active, after d1, 5d
+classify gitGraph\n  commit id: "one" tag: "v1"\n  branch dev\n  checkout dev\n  commit type: HIGHLIGHT\n  checkout main\n  merge dev
+classify journey\n  title My day\n  section Work\n    Make tea: 5: Me, Cat # tea
+classify timeline\n  title History\n  2002 : LinkedIn\n  2004 : Facebook : Google
+classify mindmap\n  root((Root))\n    A[Square]\n      ::icon(fa fa-book)\n    B:::urgent
+classify kanban\n  Todo\n    task1[Write docs]@{ ticket: 42, priority: "High" }
+classify treeView-beta\n  title Files\n  src\n    main.rs ## entry :::code
+classify info showInfo
+classify pie showData title Pets\n  "Dogs" : 386\n  %% the rest\n  "Cats" : 85.5
+classify packet-beta\n  title TCP\n  0-15: "Source Port"\n  +8: "Flags"
+classify quadrantChart\n  title Reach\n  x-axis Low --> High\n  quadrant-1 Expand\n  Campaign A: [0.3, 0.6] radius: 10
+classify xychart-beta horizontal\n  title "Sales"\n  x-axis [jan, feb]\n  y-axis "Revenue" 0 --> 100\n  bar [5, 7.5]
+classify radar-beta\n  axis A, B\n  curve c1{1, 2}\n  max 10\n  graticule polygon
+classify sankey-beta\n  Farm,"Waste, wet",12.5\n  Farm,Bio,7
+classify treemap-beta\n  "Root"\n    "Leaf": 10:::hot\n  classDef hot fill:#f00
+classify venn-beta\n  title Sets\n  set A: 10\n  union A, B: 4\n  style A fill: red
+classify ishikawa\n  Late delivery\n    Process\n      Slow review
+classify cynefin-beta\n  title Domains\n  complex "Probe"\n  complex --> clear : "learn"
+classify wardley-beta\n  title Tea\n  anchor Business [0.95, 0.63]\n  component Cup [0.73, 0.78] label [-10, 5]\n  Business -> Cup\n  evolve Cup 0.8
+classify railroad-beta\n  title Number\n  digit = choice("0", '1') ;\n  /* digits */
+classify railroad-ebnf-beta\n  digit ::= "0" | "1" ; (* a digit *)\n  number = digit, { digit } ;
+classify railroad-abnf-beta\n  rule = "a" / 2*3 other ; a comment
+classify railroad-peg-beta\n  Sum <- Term ('+' Term)* # sums
+classify eventmodeling\n  tf 01 cmd Order ->> evt Placed\n  // a comment\n  data Order { "id": 1 }
+classify swimlane-beta LR\n  subgraph Lane\n    A --> B\n  end

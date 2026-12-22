@@ -6,7 +6,7 @@ namespace SplashTheMusical.Viewer;
 /// </summary>
 public enum SourceKind
 {
-	/// <summary>A key of the YAML front matter at any depth, those of the <c>animation:</c> block included.</summary>
+	/// <summary>A key of the YAML front matter at any depth, and a key of the <c>animation:</c> block that its reader does not know.</summary>
 	FrontMatterKey,
 
 	/// <summary>A scalar of the YAML front matter: a plain, a quoted or a block value.</summary>
@@ -15,13 +15,13 @@ public enum SourceKind
 	/// <summary>A <c>%%{ }%%</c> directive, whole.</summary>
 	Directive,
 
-	/// <summary>A <c>%%</c> comment, a YAML <c>#</c> comment or a CSS <c>/* */</c> comment.</summary>
+	/// <summary>A <c>%%</c> comment, a YAML <c>#</c> comment, a CSS <c>/* */</c> comment, or a comment of a type's own, such as ZenUML's <c>//</c>.</summary>
 	Comment,
 
 	/// <summary>The keyword of the diagram type line, such as <c>flowchart</c> or <c>mockup</c>.</summary>
 	DiagramType,
 
-	/// <summary>A word the diagram type gives a meaning, such as <c>subgraph</c>, <c>LR</c> or a mockup's tag.</summary>
+	/// <summary>A word the diagram type gives a meaning, such as <c>subgraph</c>, <c>LR</c> or a mockup's tag, and a key or a value the <c>animation:</c> block gives a meaning.</summary>
 	Keyword,
 
 	/// <summary>The id of a node, an edge or an element.</summary>

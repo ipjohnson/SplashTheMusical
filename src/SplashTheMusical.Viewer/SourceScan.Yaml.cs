@@ -16,6 +16,9 @@ internal sealed partial class SourceScan
 
 	private bool _components;
 
+	// Whether the front matter's line is inside its animation: block.
+	private bool _animation;
+
 	/// <summary>
 	/// Reads the front matter, when the source starts with a <c>---</c> line, and gives the offset after it, or 0. As
 	/// in <c>PreambleParser.MatchFrontMatter</c>, the opening <c>---</c> may follow spaces, and the closing <c>---</c> is
@@ -75,6 +78,7 @@ internal sealed partial class SourceScan
 		_flow = 0;
 		_elements = false;
 		_components = false;
+		_animation = false;
 		var line = start;
 		while (line < end)
 		{
@@ -171,7 +175,15 @@ internal sealed partial class SourceScan
 	{
 		if (frontMatter)
 		{
-			Add(SourceKind.FrontMatterKey, at, keyEnd);
+			if (indent == 0 && !dashed)
+			{
+				_animation = keyEnd - at == 9 && Matches(at, "animation");
+				Add(SourceKind.FrontMatterKey, at, keyEnd);
+			}
+			else
+			{
+				Add(FrontMatterKey(at, keyEnd), at, keyEnd);
+			}
 		}
 		else if (indent == 0 && !dashed)
 		{
@@ -189,6 +201,14 @@ internal sealed partial class SourceScan
 			Add(SourceKind.Property, at, keyEnd);
 		}
 	}
+
+	/// <summary>A key of the front matter: a keyword when the <c>animation:</c> block reads it, and otherwise a front matter key.</summary>
+	private SourceKind FrontMatterKey(int at, int keyEnd) =>
+		_animation && IsOneOf(at, keyEnd, SourceTables.AnimationKeys) ? SourceKind.Keyword : SourceKind.FrontMatterKey;
+
+	/// <summary>A plain scalar of the front matter: a keyword when it is a word the <c>animation:</c> block gives a meaning, such as a preset.</summary>
+	private SourceKind FrontMatterValue(int at, int valueEnd) =>
+		_animation && IsOneOf(at, valueEnd, SourceTables.AnimationValues) ? SourceKind.Keyword : SourceKind.FrontMatterValue;
 
 	/// <summary>A component's name starts with a capital letter or holds a hyphen, so it meets no tag and no prop.</summary>
 	private bool IsComponentName(int at, int end)
@@ -291,7 +311,7 @@ internal sealed partial class SourceScan
 		}
 
 		var trimmed = TrimEnd(at, valueEnd);
-		Add(frontMatter ? SourceKind.FrontMatterValue : IsNumeric(at, trimmed) ? SourceKind.Number : SourceKind.Text, at, trimmed);
+		Add(frontMatter ? FrontMatterValue(at, trimmed) : IsNumeric(at, trimmed) ? SourceKind.Number : SourceKind.Text, at, trimmed);
 		Trailing(valueEnd, lineEnd);
 		return lineEnd + 1;
 	}
@@ -404,8 +424,8 @@ internal sealed partial class SourceScan
 			var valueEnd = TrimEnd(p, runEnd);
 			var key = runEnd < lineEnd && _text[runEnd] == ':';
 			var kind = key
-				? frontMatter ? SourceKind.FrontMatterKey : SourceKind.Property
-				: frontMatter ? SourceKind.FrontMatterValue : IsNumeric(p, valueEnd) ? SourceKind.Number : SourceKind.Text;
+				? frontMatter ? FrontMatterKey(p, valueEnd) : SourceKind.Property
+				: frontMatter ? FrontMatterValue(p, valueEnd) : IsNumeric(p, valueEnd) ? SourceKind.Number : SourceKind.Text;
 			Add(kind, p, valueEnd);
 			p = runEnd;
 		}
