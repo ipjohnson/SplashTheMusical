@@ -82,6 +82,108 @@ internal sealed partial class LayeredDocument
 		return output.ToString();
 	}
 
+	/// <summary>
+	/// The state of each part after the base at <paramref name="time"/>, as <see cref="FrameAt"/> writes it: its opacity
+	/// and transform, and on the part that holds its element's shape, the shape's paint when a track changes it and the
+	/// running travels' marks.
+	/// </summary>
+	public AnimationFrame StateAt(TimeSpan time)
+	{
+		var states = new LayerState[Layers.Count];
+		for (var i = 0; i < Layers.Count; i++)
+		{
+			states[i] = State(Layers[i], time);
+		}
+
+		var frames = new AnimationLayerFrame[Parts.Count - 1];
+		for (var p = 1; p < Parts.Count; p++)
+		{
+			var part = Parts[p];
+			if (part.Layer is not { } layer)
+			{
+				frames[p - 1] = new AnimationLayerFrame(1, null, null, []);
+				continue;
+			}
+
+			var state = states[layer.Index];
+			var transform = state.Transform(layer) is { } m ? new AnimationMatrix(m.A, m.B, m.C, m.D, m.E, m.F) : null;
+			AnimationShapePaint? paint = null;
+			IReadOnlyList<AnimationMark> marks = [];
+			if (part.Painter && layer.Geometry is { } geometry && geometry.End > 0)
+			{
+				if (state.Paint.Count > 0)
+				{
+					var (fill, fillOpacity) = Split(state.Fill);
+					var (stroke, strokeOpacity) = Split(state.Stroke);
+					paint = new AnimationShapePaint(fill, fillOpacity, stroke, strokeOpacity, state.Width, state.Dashes, state.DashOffset);
+				}
+
+				if (state.Marks.Count > 0)
+				{
+					marks = Marks(layer, state);
+				}
+			}
+
+			frames[p - 1] = new AnimationLayerFrame(state.Opacity, transform, paint, marks);
+		}
+
+		var view = ViewAt(time) is { } v ? new AnimationView(v.X, v.Y, v.Scale) : null;
+		return new AnimationFrame(view, frames);
+
+		static (string? Color, double Opacity) Split(string? color) => color is null ? (null, 0) : (color[..7], Alpha(color));
+	}
+
+	/// <summary>The marks <see cref="WriteMarks"/> writes, as values.</summary>
+	private List<AnimationMark> Marks(Layer layer, LayerState state)
+	{
+		var marks = new List<AnimationMark>(state.Marks.Count);
+		var geometry = layer.Geometry!;
+		_samplers ??= new PathSampler?[Layers.Count];
+		var sampler = _samplers[layer.Index] ??= PathSampler.Read(geometry.Outline);
+		if (sampler is null)
+		{
+			return marks;
+		}
+
+		var color = state.Stroke;
+		foreach (var (travel, dot, highlight, progress, reverse) in state.Marks)
+		{
+			AnimationHighlightStroke? stroke = null;
+			if (highlight && travel.Highlight is { } h)
+			{
+				var total = sampler.TotalLength;
+				var outline = geometry.Outline;
+				double[]? dashes = progress < 1 ? [progress * total, total] : null;
+				var offset = 0.0;
+				if (reverse && dashes is not null)
+				{
+					if (PathData.Reverse(outline) is { } backwards)
+					{
+						outline = backwards;
+					}
+					else
+					{
+						offset = -(1 - progress) * total;
+					}
+				}
+
+				stroke = new AnimationHighlightStroke(outline, color[..7], h.Opacity * Alpha(color), h.Width, dashes, offset);
+			}
+
+			AnimationDotFill? circle = null;
+			var along = reverse ? 1 - progress : progress;
+			if (dot && travel.Dot is { } d && sampler.PointAtLength(along * sampler.TotalLength) is { } point)
+			{
+				var fill = d.Fill ?? color;
+				circle = new AnimationDotFill(point.X, point.Y, d.Radius, fill[..7], Alpha(fill));
+			}
+
+			marks.Add(new AnimationMark(stroke, circle));
+		}
+
+		return marks;
+	}
+
 	/// <summary>The view's transform at the time, read from its keys as a track's, or <c>null</c> when the view is at rest.</summary>
 	private (double X, double Y, double Scale)? ViewAt(TimeSpan time)
 	{
@@ -195,6 +297,10 @@ internal sealed partial class LayeredDocument
 	private void Paint(LayerState state, Layer layer, LayerGeometry geometry, TimeSpan time)
 	{
 		var stroke = layer.OwnColor(AnimationProperty.Stroke);
+		state.Fill = geometry.Name == "line" ? null : Color(geometry.Fill, geometry.FillOpacity);
+		state.Width = geometry.StrokeWidth;
+		state.Dashes = geometry.Dashes;
+		state.DashOffset = geometry.DashOffset;
 		if (ValueAt(layer, AnimationProperty.Fill, time) is AnimationColor fill)
 		{
 			var own = layer.OwnColor(AnimationProperty.Fill);
@@ -202,6 +308,7 @@ internal sealed partial class LayeredDocument
 			if (!value.Equals(own, StringComparison.OrdinalIgnoreCase))
 			{
 				AddPaint(state, "fill", "fill-opacity", value);
+				state.Fill = value;
 			}
 		}
 
@@ -218,12 +325,15 @@ internal sealed partial class LayeredDocument
 		if (ValueAt(layer, AnimationProperty.StrokeWidth, time) is AnimationNumber width && width.Value != geometry.StrokeWidth)
 		{
 			state.Paint.Add(("stroke-width", Number(Math.Max(width.Value, 0))));
+			state.Width = Math.Max(width.Value, 0);
 		}
 
 		if (ValueAt(layer, AnimationProperty.Dash, time) is AnimationDash dash
 			&& !(geometry.Dashes is { } ownDashes && ownDashes.AsSpan().SequenceEqual([.. dash.Pattern]) && geometry.DashOffset == dash.Offset))
 		{
 			state.Paint.Add(("stroke-dasharray", AttributeStyles.FoldDashes([.. dash.Pattern], dash.Offset)));
+			state.Dashes = [.. dash.Pattern];
+			state.DashOffset = dash.Offset;
 		}
 
 		state.Stroke = stroke;
@@ -579,6 +689,15 @@ internal sealed partial class LayeredDocument
 		public string Stroke { get; set; } = "#000000";
 
 		public List<(string Name, string Value)> Paint { get; } = [];
+
+		/// <summary>The shape's fill as <c>#rrggbb</c> or <c>#rrggbbaa</c> with the tracks applied, or <c>null</c> for none.</summary>
+		public string? Fill { get; set; }
+
+		public double Width { get; set; }
+
+		public double[]? Dashes { get; set; }
+
+		public double DashOffset { get; set; }
 
 		public List<(AnimationTravel Travel, bool Dot, bool Highlight, double Progress, bool Reverse)> Marks { get; } = [];
 

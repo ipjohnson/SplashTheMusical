@@ -1994,30 +1994,40 @@ player live in STM and that AgentDriver uses them. Its timing is the player's ti
 which the web viewer shares. It draws the diagram and nothing else. The buttons and the caption are the host's, in the
 host's own look.
 
-The host drives it through a controller, which it passes in or reads from the player:
+The host drives it through `StmDiagramController`, which it passes in or reads from the widget:
 
 | Member | Meaning |
 |---|---|
-| `play()`, `pause()` | Start from 0 or resume, and stop |
-| `seek(t)` | Show the frame at `t`, paused |
-| `nextStep()`, `previousStep()` | Seek to the end of the next or the previous step |
+| `play()`, `pause()`, `toggle()` | Play on from where it paused, or from 0 at the end of the cycle, and stop |
+| `seek(t)` | Show the frame at `t` seconds, paused |
+| `nextStep()`, `previousStep()`, `goToStep(n)` | Seek to the end of the next, the previous or the `n`th step |
 | `currentStep` | A listenable index into `steps`, for the caption and the buttons |
 | `isPlaying` | A listenable flag, for the Play and Pause button |
-| `steps`, `names` | The manifest's, for the caption |
+| `time` | A listenable time of the cycle in seconds |
+| `canGoNext`, `canGoPrevious` | Whether a step ends after or before the time |
+| `steps`, `names`, `duration`, `isAnimated` | The manifest's, for the caption |
 
-The player plays from 0 when it shows the diagram when the manifest's `autoplay` is true, and otherwise starts paused
-at the final state. It loops as the manifest's `loop`, `hold` and `intro` say, as [playing, pausing and
-stepping](#playing-pausing-and-stepping) sets out.
+The kernel's `PlayerTiming` keeps the time, so the player plays from 0 when it shows the diagram when the manifest's
+`autoplay` is true, and otherwise starts paused at the final state. It loops as the manifest's `loop`, `hold` and
+`intro` say, as [playing, pausing and stepping](#playing-pausing-and-stepping) sets out.
 
-- It draws a `Stack` of `SvgPicture` widgets, the base first and the layers in manifest order, each in a `FittedBox`
-  of the `viewBox`.
-- The controller's `AnimationController` of the cycle's length drives each layer's `Opacity` and `Transform` from the
-  tracks of its id. A `static:<n>` layer does not move.
-- A layer with a paint, dash or travel track is drawn by a `CustomPainter` instead of its `SvgPicture` while the track
-  runs. The painter parses the layer's path with `path_parsing`, which `flutter_svg` already depends on. It dashes the
-  path with its offset, and places the dot with `PathMetric.getTangentForOffset`.
+- The render isolate gives the widget the `AnimatedSvg` with the still. The widget decodes the base and each layer to a
+  picture once, and a `CustomPainter` draws them in manifest order under the camera's one `Transform`.
+- At each frame the controller asks `AnimatedSvg.StateAt(t)` for the state of every layer at the time the kernel gives:
+  its opacity, its transform in the root's coordinates, its shape's paint when a track changes it, and the running
+  travels' highlights and dots, with the view's transform. These are the values `FrameAt(t)` writes into the still,
+  from the same C#, so the player has no track or easing code of its own.
+- A layer with an opacity below 1 is drawn in a layer of that alpha, and one with a transform under it. A `static:<n>`
+  layer does not move.
+- `AnimatedLayer.Shape` cuts the layer that holds an element's shape into what comes before the shape, the shape, its
+  markers and the rest, each an SVG of its own. While a paint, dash or travel track runs, the painter draws the parts
+  before the shape, then the shape from its outline with `path_parsing` and the state's paint, dashed with
+  `PathMetric.extractPath`, then the markers, the highlights and dots, and the rest.
 - With `MediaQuery.disableAnimations` set, the controller steps with no motion, as [playing, pausing and
   stepping](#playing-pausing-and-stepping) says.
+- A shape with a gradient paint loses the gradient while a paint or dash track redraws it, because the state gives a
+  colour.
+- The player plays the ending the render plays. It does not offer `ChooseEnding` yet.
 
 AgentDriver builds its Flutter and React control bars against the controller. Its spike read the geometry from the
 attribute SVG's `data-id`, `data-from` and `data-to`. The manifest replaces that.
@@ -2068,9 +2078,12 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   difference in one edge dilutes in the whole raster, so a frame also fails when the windows where either raster
   differs from its own frame at the cycle's end score under 0.96, and when the travel dots Chromium shows and those of
   the still differ in number or by more than a pixel. It has no exceptions file.
-- **Flutter:** the tests of `splash_the_musical_viewer` hold its player to the same stills. A paused player sought to
-  `t` draws `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. They run
-  again with `disableAnimations` set.
+- **Flutter:** `test/stm_player_test.dart` of `splash_the_musical_viewer` holds its player to the same stills. The
+  painter at the state of `t` draws what flutter_svg draws of `FrameAt(t)` within 0.4% of the pixels, at each step's
+  end and at points inside each step, for the two fixtures and a flowing edge. flutter_svg draws the strokes inside a
+  group of opacity 0, which a browser does not, so the test leaves those groups out of `FrameAt(t)` and compares only
+  times when every layer is shown or hidden whole. Next and previous land exactly on each step's end, and with
+  `disableAnimations` set the time moves only from step end to step end.
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
   the mixing and the fixtures' steps and tracks, and `StmAnimateTests` the command. `FrameAt` of the cycle's end is the still attribute output, byte

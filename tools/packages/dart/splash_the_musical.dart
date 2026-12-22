@@ -11,6 +11,7 @@ import 'core.dart';
 import 'layout.dart' show IElkLayoutEngine;
 import 'src/runtime/cancellation_token.dart';
 import 'src/runtime/string_chars.dart';
+import 'src/runtime/time_span.dart';
 
 export 'src/public.dart';
 export 'viewer.dart'
@@ -83,4 +84,14 @@ String write(MermaidDocument document, {WriteOptions? options, Mermaid? mermaid}
 String expandAnimation(String source, {ParseOptions? options, Mermaid? mermaid}) {
 	final text = chars(source);
 	return (mermaid ?? Mermaid.default_).expandAnimation(text, 0, text.length, options, CancellationToken.none);
+}
+
+/// The state of each layer of an animation at a time of its cycle, in seconds, as AnimatedSvg.stateAt gives it.
+AnimationFrame animationStateAt(AnimatedSvg animated, double seconds) {
+	return animated.stateAt(TimeSpan.fromTicks((seconds * 10000000).round()));
+}
+
+/// The still attribute SVG of an animation at a time of its cycle, in seconds, as AnimatedSvg.frameAt gives it.
+String animationFrameAt(AnimatedSvg animated, double seconds) {
+	return animated.frameAt(TimeSpan.fromTicks((seconds * 10000000).round()));
 }

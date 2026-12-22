@@ -176,12 +176,13 @@ nothing again.
   gives an `ITextMeasurer`. The attribute output names one family on every text, and the app registers that font. The
   package bundles no font, so every package STM publishes stays MIT. The example app declares the four Liberation Sans
   faces, which `viewers/flutter/tool/prepare-example.sh` copies from `tools/oracle/fonts`.
-- **An animated source.** `StmDrawing.isAnimated` says the source has an `animation:` block, and the widget draws its
-  still until the Dart player of [animation.md](animation.md#the-dart-player) plays it.
+- **An animated source.** `StmDrawing.animation` holds the animation of a source with an `animation:` block, and the
+  widget plays it with the Dart player of [animation.md](animation.md#the-dart-player) through the controller's
+  `play()`, `pause()`, `seek(t)`, `nextStep()` and `previousStep()`.
 
 `viewers/flutter/example` draws the first corpus case of every file of `tools/flutter-svg-probe/cases`, one per type,
-a diagram with icons from its asset set `assets/icons/demo.json` and the still of the animation fixture
-`request-flow.mmd`. Its `android`, `ios`, `linux`, `macos`, `web` and `windows` folders are those `flutter create`
+a diagram with icons from its asset set `assets/icons/demo.json` and the animation fixture `request-flow.mmd`, with a
+control bar that steps it and shows each step's caption. Its `android`, `ios`, `linux`, `macos`, `web` and `windows` folders are those `flutter create`
 writes.
 
 `mise run flutter-viewer` checks the Dart's format, runs `flutter analyze` on the package and the example, and runs the

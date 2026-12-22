@@ -67,6 +67,14 @@ class StmDiagramController {
   var _animations = true;
   Ticker? _ticker;
   CameraTransition? _transition;
+  final _clock = Stopwatch()..start();
+  Ticker? _playerTicker;
+  StmAnimation? _animation;
+  PlayerTiming? _timing;
+  final _frame = ValueNotifier<AnimationFrame?>(null);
+  final _time = ValueNotifier<double>(0);
+  final _currentStep = ValueNotifier<int>(-1);
+  final _isPlaying = ValueNotifier<bool>(false);
 
   /// The controller of the nearest StmDiagram above the context.
   static StmDiagramController? of(BuildContext context) =>
@@ -155,6 +163,103 @@ class StmDiagramController {
     _go(_clamp(_base(false).pan(pan.dx, pan.dy).zoomAbout(factor, focalPoint.dx, focalPoint.dy, limits)), false);
   }
 
+  /// Whether the drawing has an animation the controller plays.
+  bool get isAnimated => _animation != null;
+
+  /// The animation's steps, empty for a still drawing.
+  List<StmStep> get steps => _animation?.steps ?? const [];
+
+  /// The label of each id a step or a layer names, for a caption.
+  Map<String, String> get names => _animation?.names ?? const {};
+
+  /// The length of the animation's cycle in seconds, 0 for a still drawing.
+  double get duration => _animation?.duration ?? 0;
+
+  /// Whether the animation plays, for a Play and Pause button. It plays through a loop's hold.
+  ValueListenable<bool> get isPlaying => _isPlaying;
+
+  /// The index into [steps] of the step the time is in, -1 for a still drawing.
+  ValueListenable<int> get currentStep => _currentStep;
+
+  /// The time of the cycle the diagram draws, in seconds.
+  ValueListenable<double> get time => _time;
+
+  /// Whether a step ends after the time, so [nextStep] moves.
+  bool get canGoNext => _timing?.canGoNext ?? false;
+
+  /// Whether a step ends before the time, so [previousStep] moves.
+  bool get canGoPrevious => _timing?.canGoPrevious ?? false;
+
+  /// Plays on from where [pause] stopped, or from 0 at the end of the cycle.
+  void play() => _player((timing, now) => timing.play(now));
+
+  /// Stops where the cycle is.
+  void pause() => _player((timing, now) => timing.pause(now));
+
+  /// Plays when paused, and pauses when playing.
+  void toggle() => _player((timing, now) => timing.toggle(now));
+
+  /// Shows the frame at the time of the cycle in seconds, paused.
+  void seek(double seconds) => _player((timing, now) => timing.seek(seconds));
+
+  /// Shows the end of the step at the index, paused.
+  void goToStep(int index) => _player((timing, now) => timing.goToStep(index));
+
+  /// Shows the end of the next step, paused.
+  void nextStep() => _player((timing, now) => timing.nextStep(now));
+
+  /// Shows the end of the previous step, paused.
+  void previousStep() => _player((timing, now) => timing.previousStep(now));
+
+  double get _now => _clock.elapsedMicroseconds / Duration.microsecondsPerSecond;
+
+  void _player(void Function(PlayerTiming timing, double now) call) {
+    final timing = _timing;
+    if (timing == null) {
+      return;
+    }
+    call(timing, _now);
+    _showPlayer();
+  }
+
+  void _showPlayer() {
+    final timing = _timing;
+    final animation = _animation;
+    if (timing == null || animation == null) {
+      _playerTicker?.stop();
+      _isPlaying.value = false;
+      _currentStep.value = -1;
+      _time.value = 0;
+      _frame.value = null;
+      return;
+    }
+    final time = timing.tick(_now);
+    if (_frame.value == null || time != _time.value) {
+      _frame.value = animation.stateAt(time);
+    }
+    _time.value = time;
+    _currentStep.value = timing.currentStep;
+    _isPlaying.value = timing.isPlaying;
+    final ticker = _playerTicker;
+    if (ticker != null) {
+      if (timing.isPlaying && !ticker.isActive) {
+        ticker.start();
+      } else if (!timing.isPlaying && ticker.isActive) {
+        ticker.stop();
+      }
+    }
+  }
+
+  void _setAnimation(StmAnimation? animation) {
+    if (identical(animation, _animation)) {
+      return;
+    }
+    _animation = animation;
+    _timing = animation == null ? null : PlayerTiming(animation.timeline, _now, !_animations, null);
+    _frame.value = null;
+    _showPlayer();
+  }
+
   /// The id of the topmost element under the point of the widget's box, or null.
   String? elementAt(Offset position) {
     final drawing = _drawing;
@@ -217,6 +322,8 @@ class StmDiagramController {
     _ticker?.dispose();
     _ticker = null;
     _transition = null;
+    _playerTicker?.dispose();
+    _playerTicker = null;
   }
 
   /// Releases the listenables. A controller the host made is the host's to dispose, after its widget is gone.
@@ -224,6 +331,10 @@ class StmDiagramController {
     _dispose();
     _camera.dispose();
     _status.dispose();
+    _frame.dispose();
+    _time.dispose();
+    _currentStep.dispose();
+    _isPlaying.dispose();
   }
 }
 
@@ -232,11 +343,27 @@ extension StmDiagramControllerBinding on StmDiagramController {
   void attach(TickerProvider vsync) {
     _ticker?.dispose();
     _ticker = vsync.createTicker(_tick);
+    _playerTicker?.dispose();
+    _playerTicker = vsync.createTicker((_) => _showPlayer());
+    _showPlayer();
   }
 
   void detach() => _dispose();
 
-  set animations(bool value) => _animations = value;
+  set animations(bool value) {
+    if (value == _animations) {
+      return;
+    }
+    _animations = value;
+    final timing = _timing;
+    if (timing != null) {
+      timing.setReducedMotion(!value, _now);
+      _showPlayer();
+    }
+  }
+
+  /// The state of the animation's layers at [time], null for a still drawing.
+  ValueListenable<AnimationFrame?> get frame => _frame;
 
   /// The camera of this frame. It is [camera]'s value apart from the frame of a resize, whose camera [camera] gets
   /// after the frame.
@@ -276,6 +403,7 @@ extension StmDiagramControllerBinding on StmDiagramController {
   void _setDrawing(StmDrawing drawing) {
     final first = _drawing == null;
     _drawing = drawing;
+    _setAnimation(drawing.animation);
     final viewport = _viewport;
     if (viewport == null || viewport.width <= 0 || viewport.height <= 0) {
       return;

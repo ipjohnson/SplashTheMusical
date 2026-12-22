@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:splash_the_musical/splash_the_musical.dart';
 import 'package:splash_the_musical/splash_the_musical.dart' as stm show render;
 
@@ -12,6 +14,7 @@ final class StmDrawing {
     required this.hits,
     required this.diagnostics,
     required this.isAnimated,
+    this.animation,
   });
 
   /// The Mermaid or mockup source.
@@ -29,8 +32,74 @@ final class StmDrawing {
   /// What the render reported besides the drawing, such as a warning.
   final List<MermaidDiagnostic> diagnostics;
 
-  /// Whether the source has an `animation:` block that plays. StmDiagram draws its still.
+  /// Whether the source has an `animation:` block that plays.
   final bool isAnimated;
+
+  /// The animation StmDiagram plays, or null for a still drawing.
+  final StmAnimation? animation;
+}
+
+/// One step of an animation, as the manifest gives it.
+final class StmStep {
+  const StmStep({required this.begin, required this.end, required this.label, this.from, this.to});
+
+  /// The seconds of the cycle the step starts and ends at.
+  final double begin;
+  final double end;
+
+  /// The step's label, which may be empty.
+  final String label;
+
+  /// The ids the step goes from and to, which [StmAnimation.names] gives a label, or null.
+  final String? from;
+  final String? to;
+}
+
+/// The animation of a drawing: the base and the layers of the attribute output, the state of each layer at a time, and
+/// the steps and the timing the player plays.
+final class StmAnimation {
+  StmAnimation._(this.animated, this.timeline, this.steps, this.names);
+
+  /// The animation of the render's attribute output, as AnimatedSvg.
+  final AnimatedSvg animated;
+
+  /// The steps, autoplay, loop, hold and intro the player's PlayerTiming plays.
+  final PlayerTimeline timeline;
+
+  /// The manifest's steps.
+  final List<StmStep> steps;
+
+  /// The manifest's label of each id a step or a layer names, for a caption.
+  final Map<String, String> names;
+
+  /// The length of the cycle in seconds, the end of the last step.
+  double get duration => timeline.duration;
+
+  /// The state of each layer at the time of the cycle in seconds.
+  AnimationFrame stateAt(double seconds) => animationStateAt(animated, seconds);
+
+  /// The still attribute SVG at the time of the cycle in seconds, which the player draws the same as.
+  String frameAt(double seconds) => animationFrameAt(animated, seconds);
+
+  static StmAnimation of(AnimatedSvg animated) {
+    final manifest = jsonDecode(animated.manifest) as Map<String, dynamic>;
+    final autoplay = manifest['autoplay'] as bool? ?? true;
+    final steps = <StmStep>[
+      for (final step in (manifest['steps'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>())
+        StmStep(
+          begin: (step['begin'] as num).toDouble(),
+          end: (step['end'] as num).toDouble(),
+          label: step['label'] as String? ?? '',
+          from: step['from'] as String?,
+          to: step['to'] as String?,
+        ),
+    ];
+    final names = <String, String>{
+      for (final entry in (manifest['names'] as Map<String, dynamic>? ?? const {}).entries)
+        entry.key: entry.value as String,
+    };
+    return StmAnimation._(animated, PlayerTimeline.fromAnimation(animated, autoplay), steps, names);
+  }
 }
 
 /// A source that did not render, with the problems of its source when it did not parse.
@@ -120,6 +189,10 @@ final class StmRendering {
       hits: HitIndex(measure.targets),
       diagnostics: diagnostics,
       isAnimated: rendered.isAnimated,
+      animation: switch (rendered.animation) {
+        final animated? => StmAnimation.of(animated),
+        null => null,
+      },
     );
   }
 }
