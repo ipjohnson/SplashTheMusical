@@ -1,0 +1,52 @@
+[
+	{
+		"name": "splash",
+		"from": "neon",
+		"dark": true,
+		"palette": {
+			"background": "#090d1a",
+			"node": ["#19152a", "#bd94ff"],
+			"nodeText": "#fff7df",
+			"text": "#fff7df",
+			"line": "#41efde",
+			"group": ["#0e1324", "#4a3d6e"],
+			"groupTitle": "#bd94ff",
+			"note": ["#1d230b", "#dcff57"],
+			"noteText": "#f4ffd0",
+			"lifeline": "#4a3d6e",
+			"activation": "#2a2340",
+			"rowEven": "#121829",
+			"idle": ["#121726", "#6b6489"],
+			"active": ["#0b2a2e", "#41efde"],
+			"done": ["#1b2407", "#dcff57"],
+			"blocked": ["#2c0a14", "#fb7185"]
+		},
+		"shadow": { "offsetX": 0, "offsetY": 0, "blur": 12, "color": "#bd94ff", "opacity": 0.35, "activeColor": "#41efde", "activeOpacity": 0.75, "activeBlur": 16 },
+		"sheen": { "top": 0.25, "bottom": 0.04, "color": "#bd94ff", "bottomColor": "#41efde" }
+	},
+	{
+		"name": "splash-light",
+		"from": "calm",
+		"dark": false,
+		"palette": {
+			"background": "#ffffff",
+			"node": ["#ffffff", "#3451b2"],
+			"nodeText": "#3c3c43",
+			"text": "#3c3c43",
+			"line": "#5c6bc0",
+			"group": ["#f6f6f7", "#c2c2c4"],
+			"groupTitle": "#3451b2",
+			"note": ["#fdf6e3", "#d9c48a"],
+			"noteText": "#3d3522",
+			"lifeline": "#a8b1dc",
+			"activation": "#e8ebfa",
+			"rowEven": "#f6f6f7",
+			"idle": ["#f6f6f7", "#a1a1aa"],
+			"active": ["#e8ebfa", "#3451b2"],
+			"done": ["#dcfce7", "#15803d"],
+			"blocked": ["#fee2e2", "#b91c1c"]
+		},
+		"shadow": null,
+		"sheen": null
+	}
+]

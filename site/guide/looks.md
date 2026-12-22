@@ -28,29 +28,32 @@ string svg = mermaid.RenderSvg(source, new RenderOptions { Look = "calm-dark" })
 
 ## The six light and dark looks
 
+Each drawing on this page is one release pipeline, drawn in your browser by the web viewer `<stm-diagram>` in that look
+on the look's `StmLook.Background`. Its nodes carry the classes `done`, `active`, `idle` and `blocked`.
+
 ### calm and calm-dark
 
 White nodes with slate outlines on a cool grey, 1.5 px lines, 6 px corners and roomy spacing.
 
-![calm](/looks/calm.png)
+<LookDiagram look="calm" />
 
-![calm-dark](/looks/calm-dark.png)
+<LookDiagram look="calm-dark" />
 
 ### paper and paper-dark
 
 Ink outlines on warm cream, 1 px lines, nearly square corners, dashed groups and tight spacing.
 
-![paper](/looks/paper.png)
+<LookDiagram look="paper" />
 
-![paper-dark](/looks/paper-dark.png)
+<LookDiagram look="paper-dark" />
 
 ### soft and soft-dark
 
 Lavender nodes, 2.5 px outlines, 12 px corners and the widest spacing.
 
-![soft](/looks/soft.png)
+<LookDiagram look="soft" />
 
-![soft-dark](/looks/soft-dark.png)
+<LookDiagram look="soft-dark" />
 
 ## The looks with effects
 
@@ -63,25 +66,25 @@ copies of an outline, with no filter, so the SVG is larger: a flowchart of 14.5 
 
 White cards on pale grey that float on a soft slate shadow, with 10 px corners.
 
-![lift](/looks/lift.png)
+<LookDiagram look="lift" />
 
 ### studio
 
 Indigo tinted cards with a white sheen at the top and an indigo shadow, with 12 px corners.
 
-![studio](/looks/studio.png)
+<LookDiagram look="studio" />
 
 ### midnight
 
 Deep navy cards on near black, with a heavy shadow and a faint top light.
 
-![midnight](/looks/midnight.png)
+<LookDiagram look="midnight" />
 
 ### neon
 
 Violet outlines and cyan lines on black, with a violet glow under each node and a violet to cyan sheen.
 
-![neon](/looks/neon.png)
+<LookDiagram look="neon" />
 
 ## A look from a design
 

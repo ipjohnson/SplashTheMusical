@@ -15,6 +15,8 @@ on:
       - corpus/l4/**
       - samples/SplashTheMusical.Sample/Program.cs
       - tools/oracle/fonts/**
+      - tools/packages/**
+      - viewers/web/**
       - .github/workflows/site.yml
   workflow_dispatch:
     inputs:
@@ -65,12 +67,24 @@ jobs:
         with:
           global-json-file: global.json
 
+      # tools/packages/transpiled.sh checks the pub packages too, with dart analyze.
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
       - name: Install the site
         run: npm ci --prefix site --no-audit --no-fund
 
       # The playground page runs STM in the browser, so the site is built with STM published for it.
       - name: Publish STM for the playground page
         run: npm run playground --prefix site
+
+      # Each diagram of the site's pages is a live <stm-diagram>, which the site's Vite config takes from
+      # .artifacts/viewer-web/package. This is mise run site-viewer.
+      - name: Build splash-the-musical and splash-the-musical-viewer
+        run: |
+          bash tools/packages/transpiled.sh
+          bash viewers/web/build.sh
 
       # The parity page adds up the per-type reports, which no commit holds. This is mise run parity: STM draws every
       # corpus case and is compared with the committed oracle output, the ledgers and corpus/l4.

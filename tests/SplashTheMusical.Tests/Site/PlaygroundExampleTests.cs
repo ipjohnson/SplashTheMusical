@@ -99,7 +99,7 @@ public class PlaygroundExampleTests
 	/// What STM reports for <paramref name="source"/>: its diagnostics, the problems of its animation block, the
 	/// other warnings of its render, and an animation block that draws no animation.
 	/// </summary>
-	private static List<string> Problems(string source)
+	internal static List<string> Problems(string source)
 	{
 		var problems = new List<string>();
 		if (!Stm.TryParse(source, out var document, out var diagnostics))

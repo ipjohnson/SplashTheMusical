@@ -6,6 +6,7 @@ The documentation site, built with VitePress and published to GitHub Pages by `.
 mise run site-dev        # serve the site at http://localhost:5173/SplashTheMusical/
 mise run site-build      # build it into site/.vitepress/dist
 mise run site-playground # publish STM for the browser into site/public/playground
+mise run site-viewer     # build splash-the-musical and splash-the-musical-viewer for the live diagrams
 mise run site-snapshot   # add a snapshot of the local L4 rasters to site/public/data
 ```
 
@@ -75,19 +76,50 @@ animation, so a viewer that does not play APNG shows the whole diagram. Each fra
 one before, and the final state shows for `hold` before the next loop. An APNG loops from its first frame, so the intro plays
 again each time. `tools/site/apng.test.mjs` reads the writer's chunks back.
 
+## Live diagrams
+
+The home page, the looks guide and the animation guide draw each diagram live with `<stm-diagram>`, the custom element
+of the npm package `splash-the-musical-viewer` in `viewers/web`, which draws a source in a Worker with the npm package
+`splash-the-musical`. `mise run site-viewer` builds both: `mise run transpiled` writes `splash-the-musical`, and
+`viewers/web/build.sh` builds the viewer over it into `.artifacts/viewer-web/package`, with `splash-the-musical`
+installed in its `node_modules`. The Vite config of `.vitepress/config.mjs` resolves `splash-the-musical-viewer` to
+that build, so `package.json` and its lock name neither package. `mise run site-build` and the site workflow build them
+before each build, and `mise run site-dev` builds them when the folder is missing, so run `mise run site-viewer` again
+after a change to STM or the viewer. The site workflow needs Dart for it, because `transpiled.sh` checks the pub
+packages too.
+
+`theme/StmDiagram.vue` is the element in a page. VitePress renders pages on the server, so it imports the package when
+it mounts in the browser. Every element draws with one `StmRenderer` of the site's worker, `theme/stm-worker.js`,
+which serves the core's diagram types, the mockup type, StmLook's ten looks and the site's two of
+`theme/site-looks.json`: `splash`, the home page's colours on StmLook.Neon's design, and `splash-light`, VitePress's
+light colours and brand indigo on StmLook.Calm's. An element without a `look` draws in `splash` on a dark page and in
+`splash-light` on a light one, and follows the `dark` class VitePress toggles on `<html>`. An empty `look` draws
+mermaid.js's own. The wrapper paints the look's background behind the drawing, from `site-looks.json` or
+`theme/looks.js`, and gives the element's shadow root the playground's Liberation Sans. Without a `height`, the frame
+takes the drawing's aspect between a least and a greatest height. The reader pans, zooms and fits each drawing, as
+`viewers/web/README.md` says.
+
+The sources are `public/animation/<name>.mmd`, the animation guide's examples, and the files of `theme/diagrams`, the
+home page's and the looks guide's. `SiteDiagramTests` in `tests/SplashTheMusical.Tests/Site` fails when STM gives one a
+diagnostic or an animation problem, when a page's `<AnimatedDiagram name>` names no file and when a file is on no page,
+and when `theme/looks.js` and `StmLook.All` differ. It also makes each look of `site-looks.json` with `ToLook`, as the
+worker does, draws the release pipeline in it, and fails on a text colour under a contrast of 4.5 to 1 with its fill.
+
 ## Animated diagrams
 
-`guide/animation.md` shows animated diagrams with a control bar. Its examples are `public/animation/<name>.svg`, which
-`mise run site-animation` writes from the `<name>.mmd` beside each with `stm render`, so run it after a change to the
-sources or to STM's animation output. `AnimatedDiagram.vue` shows one example, and `AnimationBar.vue` is the bar, which
-the playground also puts under STM's drawing of an animated source.
+`guide/animation.md` shows animated diagrams with a control bar. `AnimatedDiagram.vue` draws one example live, and
+`AnimationBar.vue` is the bar, which the playground also puts under STM's drawing of an animated source. Each example
+plays when it comes into view.
 
-The bar drives the SVG through `theme/animation/controller.js`, a module without Vue or any other dependency, so a
-viewer in another framework can copy it. It reads the `metadata` element of STM's stylesheet output and plays, pauses,
-seeks and steps the SVG's animations through the Web Animations API, as `docs/animation.md` sets out. The bar shows
-"Step n of m" and the step's caption, and for an animation of one step, such as a `point` or a `flow`, the caption alone
-without Previous and Next.
-`tools/site/animation.test.mjs` tests it against a stub of that API, and `mise run site-test` runs it.
+Under a `<stm-diagram>`, the bar drives the element's `controller` and follows its `stm-animationchange` event through
+`theme/animation/element.js`. Under the playground's SVG, it drives the SVG through `theme/animation/controller.js`, a
+module without Vue or any other dependency, so a viewer in another framework can copy it. It reads the `metadata`
+element of STM's stylesheet output and plays, pauses, seeks and steps the SVG's animations through the Web Animations
+API, as `docs/animation.md` sets out. The bar shows "Step n of m" and the step's caption, and for an animation of one
+step, such as a `point` or a `flow`, the caption alone without Previous and Next.
+`tools/site/animation.test.mjs` tests the controller against a stub of that API over
+`tools/site/fixtures/flowchart-steps.svg`, which `mise run site-animation` writes from the guide's `flowchart-steps`
+example with `stm render`, and `mise run site-test` runs it.
 
 ## Comparison data
 

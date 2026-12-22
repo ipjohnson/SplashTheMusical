@@ -11,9 +11,9 @@ charts, timelines and user journeys too, whose tasks and periods are named by th
 kanban board's cards between columns, and opens a mindmap's or a tree view's branches. XY, pie, radar and quadrant charts
 animate too, and an XY chart's `set` grows a bar to a new value. Treemaps, and Venn, packet and sankey diagrams name
 their tiles, sets, fields and nodes by their text. Ishikawa and Cynefin diagrams, Wardley maps, swimlanes, railroad
-diagrams and event modeling diagrams animate too. Each example below is the SVG
-`stm render` writes from the source shown
-above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
+diagrams and event modeling diagrams animate too. Each example below is the source shown above it, drawn in your
+browser by the web viewer `<stm-diagram>`, with the control bar this site draws. Drag a drawing to pan it, pinch or
+use ctrl and the wheel to zoom, and press 0 to fit it. Each diagram plays when it comes into view. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
 
 - **Pause** stops it where it is, and **Play** runs it on from there, or from the start at the final state.
@@ -53,7 +53,7 @@ lowest-scored task. It flows a sankey diagram's flows and a Wardley map's longes
 `tour`, and when the preset it picks has nothing to play, such as `walk` on a flowchart without edges, it builds. The
 [playground](/playground) has a row per preset with an example on each of several diagram types, and a row of `auto`.
 
-`walk` answers "what happens, in order?". The Browser is on screen at the start, and each step runs a dot along the
+`walk` answers "what happens, in order?". The Developer is on screen at the start, and each step runs a dot along the
 next link the source declares, with the link and the node it reaches appearing as it arrives. Each step's caption is
 its link's label. `reveal: false` keeps the whole diagram on screen while the dots run, and on a sequence diagram runs a
 dot along each message in place of drawing it.
