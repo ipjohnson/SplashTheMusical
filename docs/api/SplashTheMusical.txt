@@ -148,6 +148,7 @@ public readonly record struct MermaidDiagnostic : IEquatable<MermaidDiagnostic>
   public DiagnosticSeverity Severity { get; init; }
   public MermaidDiagnostic(DiagnosticSeverity Severity, string Message, int Line, int Column)
   public int Column { get; init; }
+  public int Length { get; init; }
   public int Line { get; init; }
   public override string ToString()
   public string Message { get; init; }

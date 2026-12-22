@@ -7,6 +7,8 @@ export interface StmDiagnostic {
 	message: string;
 	line: number;
 	column: number;
+	/** The UTF-16 code units of the source the problem is about, from line and column on, and 0 when unknown. */
+	length: number;
 	code: string | null;
 }
 

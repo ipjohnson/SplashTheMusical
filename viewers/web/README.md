@@ -203,7 +203,8 @@ viewer kernel of `splash-the-musical/viewer`, which the Flutter viewer shares.
 | `stm-groupschange` | `groups`, `closed`, `group`, the id that was opened or closed, and `latency` and `duration`, the milliseconds to the first motion and of the motion |
 
 Each diagnostic has a `severity` of `error`, `warning` or `info`, a `message`, a 1-based `line` and `column`, 0 when
-unknown, and a `code` or null.
+unknown, a `length`, the UTF-16 code units of the source the problem is about from that point on, 0 when unknown, and a
+`code` or null.
 
 ## Styling
 

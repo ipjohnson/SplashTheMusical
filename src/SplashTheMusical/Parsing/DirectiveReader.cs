@@ -59,12 +59,14 @@ internal static class DirectiveReader
 			var json = source[argumentsStart..end].Trim();
 			if (!json.IsEmpty && !DirectiveJson.TryRead(json, limits.MaxRecursionDepth, line, column, out arguments, out var error))
 			{
+				var length = EndAfterClose(source, end);
 				diagnostics.Add(new MermaidDiagnostic(
 					DiagnosticSeverity.Warning,
 					$"The '{type}' directive is ignored because its arguments are not valid JSON. {error}",
 					line,
-					column));
-				cursor.Advance(EndAfterClose(source, end));
+					column)
+				{ Length = length });
+				cursor.Advance(length);
 				directive = new MermaidDirective(type, null) { InvalidArguments = json.ToString() };
 				return true;
 			}

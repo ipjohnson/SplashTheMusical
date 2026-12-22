@@ -53,7 +53,9 @@ it with `renderDocument` of `splash-the-musical`, and posts back the SVG and the
 with `DOMParser` and draws it into its shadow root unchanged, inside a nested `svg` placed and sized at the diagram's
 `viewBox`, so a point of the `viewBox` has the same coordinates in the one group whose `transform` is the camera. So a
 pan or a zoom changes one attribute and needs no render. It fires `stm-render` with the SVG and the warnings, and
-`stm-render-error` with the message and the diagnostics of a source that does not draw.
+`stm-render-error` with the message and the diagnostics of a source that does not draw. Each diagnostic is a
+`StmDiagnostic` with the severity, the message, the code and the `line`, `column` and `length` of `MermaidDiagnostic`,
+where `length` is the UTF-16 code units of the source the problem is about and 0 when unknown.
 
 The Worker runs `serveRenders` of the subpath `splash-the-musical-viewer/worker`. The package's own worker module
 gives it the mockup type beside the core's types. A host that wants its own `IIconProvider`, layout engines or diagram
@@ -284,8 +286,9 @@ nothing again.
   event of the page's thread. The example does not build for the web yet: dart2js refuses integer literals of
   `splash_the_musical` that JavaScript cannot hold, as ipjohnson/SplashTheMusical#939 records. Several widgets may
   share one renderer, and a widget given none makes its own.
-- **What it gives back.** `StmDrawing` holds the SVG, its `viewBox`, a `HitIndex` and the render's diagnostics. A
-  source that does not render fails with `StmRenderException`, which carries `MermaidParseException`'s diagnostics.
+- **What it gives back.** The render isolate parses with `tryParse` and renders the document with `renderDocument`, as
+  the web viewer's Worker does. `StmDrawing` holds the SVG, its `viewBox`, a `HitIndex` and the diagnostics of the
+  parse and the render. A source that does not render fails with `StmRenderException`, which carries the diagnostics.
 - **Bounds.** The render isolate measures the attribute output, because neither `RenderedSvg` nor `AnimatedSvg` gives
   an element's bounds. Each element with a `data-id`, the diagram's id such as a node's name, or else an `id` is a
   `HitTarget`, in the order the SVG starts it. Its bounds are those of its shapes after their transforms. A path's bounds
@@ -295,7 +298,8 @@ nothing again.
   the zooms of the keys and the double-tap move over a `CameraTransition` of `CameraTransition.DefaultDuration`, and
   at once under `MediaQuery.disableAnimations`. `camera` is a `ValueListenable<Camera>`, and `status` gives
   `StmRenderPending`, `StmRenderDone` with the drawing and its diagnostics, or `StmRenderError` with the message and
-  the diagnostics. A failed render keeps the drawing the widget had.
+  the diagnostics. Each diagnostic is the transpiled `MermaidDiagnostic`, with its `line`, `column` and `length`. A
+  failed render keeps the drawing the widget had.
 - **Fit.** The widget fits on its first drawing and on each resize and new drawing until the reader or a call moves the
   camera. `fit()` starts that again. A resize's camera is drawn in the frame of the resize and given to `camera`'s
   listeners after it.

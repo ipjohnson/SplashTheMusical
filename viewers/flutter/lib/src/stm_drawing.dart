@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:splash_the_musical/splash_the_musical.dart';
-import 'package:splash_the_musical/splash_the_musical.dart' as stm show render;
+import 'package:splash_the_musical/splash_the_musical.dart' as stm show renderDocument, tryParse;
 
 import 'svg_targets.dart';
 
@@ -29,7 +29,7 @@ final class StmDrawing {
   /// The ids and bounds of the drawing's elements, by their `data-id` or else their `id`.
   final HitIndex hits;
 
-  /// What the render reported besides the drawing, such as a warning.
+  /// The warnings of the parse and then of the render, such as a directive the parse ignored.
   final List<MermaidDiagnostic> diagnostics;
 
   /// Whether the source has an `animation:` block that plays.
@@ -108,7 +108,8 @@ final class StmRenderException implements Exception {
 
   final String message;
 
-  /// The problems MermaidParseException gave, empty when the render failed another way.
+  /// The problems of the source, those of the parse first. A render that failed without a MermaidParseException
+  /// gives the parse's warnings alone.
   final List<MermaidDiagnostic> diagnostics;
 
   @override
@@ -163,18 +164,29 @@ final class StmRendering {
 
   /// Renders the source in the attribute output and measures it. It throws [StmRenderException].
   StmDrawing render(String source, {String? look}) {
-    final diagnostics = <MermaidDiagnostic>[];
+    final ({MermaidDocument? document, List<MermaidDiagnostic> diagnostics}) parsed;
+    try {
+      parsed = stm.tryParse(source, mermaid: mermaid);
+    } on Object catch (e) {
+      throw StmRenderException(e.toString(), const []);
+    }
+    final document = parsed.document;
+    if (document == null) {
+      final problems = List.of(parsed.diagnostics);
+      throw StmRenderException(MermaidParseException.ofIReadOnlyList(problems).message, problems);
+    }
+    final diagnostics = List.of(parsed.diagnostics);
     final options = RenderOptions()
       ..output = output
       ..look = look
       ..diagnostics = diagnostics;
     final RenderedSvg rendered;
     try {
-      rendered = stm.render(source, options: options, mermaid: mermaid);
+      rendered = stm.renderDocument(document, options: options, mermaid: mermaid);
     } on MermaidParseException catch (e) {
-      throw StmRenderException(e.message, List.of(e.diagnostics));
+      throw StmRenderException(e.message, [...parsed.diagnostics, ...e.diagnostics]);
     } on Object catch (e) {
-      throw StmRenderException(e.toString(), const []);
+      throw StmRenderException(e.toString(), List.of(parsed.diagnostics));
     }
     final SvgMeasure measure;
     try {

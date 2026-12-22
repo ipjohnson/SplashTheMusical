@@ -83,6 +83,7 @@ public class DirectiveReaderTests
 		warning.Message.Should().StartWith("The 'init' directive is ignored because its arguments are not valid JSON.");
 		warning.Line.Should().Be(1);
 		warning.Column.Should().Be(1);
+		warning.Length.Should().Be(source.Length);
 	}
 
 	[VerifyTest]

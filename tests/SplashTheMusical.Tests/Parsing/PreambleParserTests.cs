@@ -87,11 +87,16 @@ public class PreambleParserTests
 	}
 
 	[VerifyTest]
-	public void AConfigThatIsNotAMappingIsIgnoredWithAWarning()
+	[Row("---\nconfig: dark\n---\npie\n", 2, 9, 4)]
+	[Row("---\ntitle: A\nconfig: 'a b'\n---\npie\n", 3, 9, 5)]
+	[Row("  ---\n  config: dark\n  ---\npie\n", 2, 11, 4)]
+	public void AConfigThatIsNotAMappingIsIgnoredWithAWarningOnItsValue(string source, int line, int column, int length)
 	{
-		var (document, _, diagnostics) = Parse("---\nconfig: dark\n---\npie\n");
+		var (document, _, diagnostics) = Parse(source);
 		document.FrontMatterConfig.Should().BeNull();
-		diagnostics.Should().ContainSingle().Which.Severity.Should().Be(DiagnosticSeverity.Warning);
+		var warning = diagnostics.Should().ContainSingle().Which;
+		warning.Severity.Should().Be(DiagnosticSeverity.Warning);
+		(warning.Line, warning.Column, warning.Length).Should().Be((line, column, length));
 	}
 
 	[VerifyTest]
@@ -106,11 +111,23 @@ public class PreambleParserTests
 	}
 
 	[VerifyTest]
-	public void AnInvalidDirectiveIsKept()
+	public void ARefusedFrontMatterValueIsAnErrorOverTheValue()
 	{
-		var (document, _, diagnostics) = Parse("%%{init: {theme: dark}}%%\npie\n");
+		var document = new TestDocument();
+		var diagnostics = new List<MermaidDiagnostic>();
+		PreambleParser.TryParse("---\ntitle: \"a \\q\"\n---\npie\n", document, diagnostics, ResourceLimits.Default, out _).Should().BeFalse();
+		diagnostics.Should().Equal([new MermaidDiagnostic(DiagnosticSeverity.Error, "Unknown escape sequence '\\q'.", 2, 8) { Length = 6 }]);
+	}
+
+	[VerifyTest]
+	public void AnInvalidDirectiveIsKeptWithAWarningOverTheDirective()
+	{
+		const string directive = "%%{init: {theme: dark}}%%";
+		var (document, _, diagnostics) = Parse($"pie\n  {directive}\n");
 		document.Directives.Should().Equal([new MermaidDirective("init", null) { InvalidArguments = "{theme: dark}" }]);
-		diagnostics.Should().ContainSingle().Which.Severity.Should().Be(DiagnosticSeverity.Warning);
+		var warning = diagnostics.Should().ContainSingle().Which;
+		warning.Severity.Should().Be(DiagnosticSeverity.Warning);
+		(warning.Line, warning.Column, warning.Length).Should().Be((2, 3, directive.Length));
 	}
 
 	[VerifyTest]
