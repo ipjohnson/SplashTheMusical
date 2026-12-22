@@ -2229,7 +2229,7 @@ internal ref struct FlowchartParser
 			message = _error ?? "The flowchart did not parse.";
 		}
 
-		_context.AddError(message, sourceLine, column);
+		_context.AddError(message, sourceLine, column, DiagramParseContext.TokenLength(_text, offset, token.Length));
 	}
 
 	/// <summary>jison's <c>showPosition</c>: the line up to the error and a caret under it.</summary>

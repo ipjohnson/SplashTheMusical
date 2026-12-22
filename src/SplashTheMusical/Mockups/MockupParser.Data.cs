@@ -24,7 +24,7 @@ internal ref partial struct MockupParser
 
 		if (entry.Kind != MermaidValueKind.Mapping)
 		{
-			Fail(MockupProblems.InvalidValue, "'data' holds named sets, each a list of rows, such as 'data:' with '  plans:' and '    - { name: Ship the editor, status: ok }' under it.", span.Line, span.Column);
+			Fail(MockupProblems.InvalidValue, "'data' holds named sets, each a list of rows, such as 'data:' with '  plans:' and '    - { name: Ship the editor, status: ok }' under it.", span);
 			return;
 		}
 
@@ -55,13 +55,13 @@ internal ref partial struct MockupParser
 				var text = rows.String.AsSpan();
 				if (text.IsEmpty || text.IndexOfAnyExceptInRange('0', '9') >= 0)
 				{
-					Fail(MockupProblems.InvalidValue, $"The set '{name}' is a list of rows, such as '- {{ name: Ship the editor, status: ok }}' under '{name}:', one record, such as '{name}: {{ name: Alex Morgan }}', or a number of rows to make up, such as '{name}: 5'.", valueSpan.Line, valueSpan.Column);
+					Fail(MockupProblems.InvalidValue, $"The set '{name}' is a list of rows, such as '- {{ name: Ship the editor, status: ok }}' under '{name}:', one record, such as '{name}: {{ name: Alex Morgan }}', or a number of rows to make up, such as '{name}: 5'.", valueSpan);
 					return null;
 				}
 
 				if (!int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var count) || count > _context.Limits.MaxElements)
 				{
-					Fail(MockupProblems.InvalidValue, $"The set '{name}' is {rows.String} rows to make up, and a mockup draws at most {_context.Limits.MaxElements} elements. Give it fewer rows.", valueSpan.Line, valueSpan.Column);
+					Fail(MockupProblems.InvalidValue, $"The set '{name}' is {rows.String} rows to make up, and a mockup draws at most {_context.Limits.MaxElements} elements. Give it fewer rows.", valueSpan);
 					return null;
 				}
 
@@ -75,7 +75,7 @@ internal ref partial struct MockupParser
 			var itemSpan = _spans.Item(rows, r);
 			if (item.Kind != MermaidValueKind.Mapping)
 			{
-				Fail(MockupProblems.InvalidValue, $"A row of the set '{name}' is a mapping of fields, such as '- {{ name: Ship the editor, status: ok }}'.", itemSpan.Line, itemSpan.Column);
+				Fail(MockupProblems.InvalidValue, $"A row of the set '{name}' is a mapping of fields, such as '- {{ name: Ship the editor, status: ok }}'.", itemSpan);
 				continue;
 			}
 
@@ -97,7 +97,7 @@ internal ref partial struct MockupParser
 
 		if (entry.Kind != MermaidValueKind.Mapping || entry.Entries.Count == 0)
 		{
-			Fail(MockupProblems.InvalidValue, Form, span.Line, span.Column);
+			Fail(MockupProblems.InvalidValue, Form, span);
 			return;
 		}
 
@@ -107,7 +107,7 @@ internal ref partial struct MockupParser
 			if (pair.Key != "seed")
 			{
 				var keySpan = _spans.Key(entry, i);
-				Fail(MockupProblems.UnknownKey, $"'{pair.Key}' is not a key of 'fill'. Its one key is seed, as 'fill: {{ seed: 2 }}'.", keySpan.Line, keySpan.Column);
+				Fail(MockupProblems.UnknownKey, $"'{pair.Key}' is not a key of 'fill'. Its one key is seed, as 'fill: {{ seed: 2 }}'.", keySpan);
 				continue;
 			}
 
@@ -116,7 +116,7 @@ internal ref partial struct MockupParser
 				|| !int.TryParse(pair.Value.String, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var seed)
 				|| seed is < 1 or > MaxSeed)
 			{
-				Fail(MockupProblems.InvalidValue, $"A seed is a whole number from 1 to {MaxSeed}, such as 'fill: {{ seed: 2 }}'.", valueSpan.Line, valueSpan.Column);
+				Fail(MockupProblems.InvalidValue, $"A seed is a whole number from 1 to {MaxSeed}, such as 'fill: {{ seed: 2 }}'.", valueSpan);
 				continue;
 			}
 
@@ -133,14 +133,14 @@ internal ref partial struct MockupParser
 			var keySpan = _spans.Key(item, f);
 			if (!IsField(field.Key))
 			{
-				Fail(MockupProblems.InvalidValue, $"The field '{field.Key}' cannot be read as $field. A field's name is letters, digits and '_', and starts with a letter or '_', such as 'due_date'.", keySpan.Line, keySpan.Column);
+				Fail(MockupProblems.InvalidValue, $"The field '{field.Key}' cannot be read as $field. A field's name is letters, digits and '_', and starts with a letter or '_', such as 'due_date'.", keySpan);
 				continue;
 			}
 
 			if (field.Value.Kind is not (MermaidValueKind.String or MermaidValueKind.Null))
 			{
 				var valueSpan = _spans.Value(item, f);
-				Fail(MockupProblems.InvalidValue, $"A row's values are texts, and the field '{field.Key}' holds a {(field.Value.Kind == MermaidValueKind.Sequence ? "list" : "mapping")}. Write it as a text, such as '{field.Key}: 12 of 14'.", valueSpan.Line, valueSpan.Column);
+				Fail(MockupProblems.InvalidValue, $"A row's values are texts, and the field '{field.Key}' holds a {(field.Value.Kind == MermaidValueKind.Sequence ? "list" : "mapping")}. Write it as a text, such as '{field.Key}: 12 of 14'.", valueSpan);
 				continue;
 			}
 
