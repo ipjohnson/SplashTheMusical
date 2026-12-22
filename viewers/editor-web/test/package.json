@@ -1,0 +1,16 @@
+{
+  "name": "splash-the-musical-editor-host",
+  "private": true,
+  "type": "module",
+  "description": "A host of splash-the-musical-editor as a page installs it, where its tests and size.mjs run. viewers/editor-web/build.sh sets each dependency to its tarball.",
+  "dependencies": {
+    "splash-the-musical": "0.0.0",
+    "splash-the-musical-editor": "0.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "overrides": {
+    "splash-the-musical": "$splash-the-musical"
+  }
+}

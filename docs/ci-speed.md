@@ -247,6 +247,13 @@ diagrams with `WebViewerSvgsTests`, and runs the Chromium test. It runs on Linux
 on no other job's path. On a developer's Mac on 2026-12-21, with NuGet's and npm's caches warm and the tests built, the
 script took 14 seconds.
 
+## The editor-web job
+
+The `editor-web` job downloads the packages of `transpiled-packages` and runs `viewers/editor-web/test.sh`, which builds
+the npm package `splash-the-musical-editor`, measures the bytes it adds to a page with esbuild, and runs its tests in
+node. It needs no .NET and no browser. It runs on Linux, and no other job needs it, so it is on no other job's path. On
+a developer's Mac on 2026-12-22, with npm's cache warm, the script took 16 seconds.
+
 ## The swim-stm job
 
 The `swim-stm` job runs `tools/swim/report.sh`, which builds InauguralSwim at the head of its main and runs `swim check`
