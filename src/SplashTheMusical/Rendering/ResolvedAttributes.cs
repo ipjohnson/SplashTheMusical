@@ -35,7 +35,7 @@ internal sealed class ResolvedAttributes(CssDocument document)
 	public void AddTranslate(double x, double y)
 	{
 		Span<char> text = stackalloc char[(2 * JsNumber.MaxLength) + 12];
-		"translate(".CopyTo(text);
+		"translate(".AsSpan().CopyTo(text);
 		var at = 10;
 		at += JsNumber.Format(x, text[at..]);
 		text[at++] = ',';
