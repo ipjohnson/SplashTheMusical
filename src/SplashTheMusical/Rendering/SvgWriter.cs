@@ -1218,6 +1218,11 @@ public sealed class SvgWriter
 		resolved.Clear();
 		var name = styles.Styles.Resolve(node, resolved, out var clip);
 		styles.OutputNames[depth] = name;
+
+		// Every element sets its matrix before any return, because a marker's children read it.
+		var own = resolved.TryGet("transform", out var transform) && Affine.Parse(transform) is { } parsed ? parsed : Affine.Identity;
+		styles.Matrices[depth] = depth > 0 ? styles.Matrices[depth - 1].Then(own)
+			: resolved.ViewBox() is { } viewBox ? Affine.Translate(-viewBox.X, -viewBox.Y) : Affine.Identity;
 		if (name == "marker")
 		{
 			// The marker's children are written to the marker, and drawn where a path names it. The marker keeps its
@@ -1262,9 +1267,6 @@ public sealed class SvgWriter
 			}
 		}
 
-		var own = resolved.TryGet("transform", out var transform) && Affine.Parse(transform) is { } parsed ? parsed : Affine.Identity;
-		styles.Matrices[depth] = depth > 0 ? styles.Matrices[depth - 1].Then(own)
-			: resolved.ViewBox() is { } viewBox ? Affine.Translate(-viewBox.X, -viewBox.Y) : Affine.Identity;
 		if (name is "text" or "tspan")
 		{
 			// An inner tspan is written as its text, which continues its parent's run.
