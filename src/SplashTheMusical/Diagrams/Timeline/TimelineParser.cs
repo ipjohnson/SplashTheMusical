@@ -283,7 +283,7 @@ internal ref struct TimelineParser
 		var message = token.Kind == Kind.End
 			? string.Create(CultureInfo.InvariantCulture, $"Parse error on line {line}:\n{Excerpt(offset)}\nExpecting {_expected}, got 'end of input'")
 			: string.Create(CultureInfo.InvariantCulture, $"Parse error on line {line}:\n{Excerpt(offset)}\nExpecting {_expected}, got '{Terminal(token.Kind)}'");
-		context.AddError(message, line + bodyLine - 1, column);
+		context.AddError(message, line + bodyLine - 1, column, DiagramParseContext.TokenLength(_text, offset, token.Length));
 	}
 
 	/// <summary>The grammar's name of a terminal.</summary>

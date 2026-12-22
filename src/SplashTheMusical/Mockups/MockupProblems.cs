@@ -25,11 +25,11 @@ internal static class MockupProblems
 	public const string LowContrast = "LowContrast";
 	public const string HiddenTarget = "HiddenTarget";
 
-	public static MermaidDiagnostic Error(string code, string message, int line, int column) =>
-		new(DiagnosticSeverity.Error, message, line, column) { Code = code };
+	public static MermaidDiagnostic Error(string code, string message, int line, int column, int length = 0) =>
+		new(DiagnosticSeverity.Error, message, line, column) { Code = code, Length = length };
 
-	public static MermaidDiagnostic Warning(string code, string message, int line, int column) =>
-		new(DiagnosticSeverity.Warning, message, line, column) { Code = code };
+	public static MermaidDiagnostic Warning(string code, string message, int line, int column, int length = 0) =>
+		new(DiagnosticSeverity.Warning, message, line, column) { Code = code, Length = length };
 
 	/// <summary><c>a, b and c</c>, or with <paramref name="conjunction"/> <c>or</c>, <c>a, b or c</c>.</summary>
 	public static string List(ReadOnlySpan<string> names, string conjunction = "and")

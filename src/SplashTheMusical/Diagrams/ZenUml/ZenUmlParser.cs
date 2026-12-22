@@ -64,7 +64,7 @@ internal ref struct ZenUmlParser
 	private SourceCursor _cursor;
 	private int _at;
 	private int _depth;
-	private int? _emptyName;
+	private ZenUmlToken? _emptyName;
 
 	/// <summary>The positions in <see cref="_visible"/> of the <c>{</c> tokens that no <c>}</c> closes, in order.</summary>
 	private PooledInts _unclosed;
@@ -124,10 +124,12 @@ internal ref struct ZenUmlParser
 			try
 			{
 				parser.ParseProg();
-				if (parser._emptyName is not null)
+				if (parser._emptyName is { } empty)
 				{
+					var at = text.AsSpan().Length - zen.Length + empty.Start;
+					var (line, column) = TextPosition.Of(text.AsSpan(), at);
 					var (bodyLine, _) = TextPosition.Of(source, context.BodyStart);
-					context.AddError("Participant name is required", bodyLine, 1);
+					context.AddError("Participant name is required", line + bodyLine - 1, column, DiagramParseContext.TokenLength(text.AsSpan(), at, empty.Length));
 					return null;
 				}
 			}
@@ -1085,7 +1087,7 @@ internal ref struct ZenUmlParser
 		var name = Name(token);
 		if (name.Length == 0 && _emptyName is null)
 		{
-			_emptyName = token.Start;
+			_emptyName = token;
 		}
 
 		return name;

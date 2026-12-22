@@ -2153,7 +2153,7 @@ internal ref struct AgentflowParser
 			message = _error ?? "The agentflow diagram did not parse.";
 		}
 
-		_context.AddError(message, sourceLine, column);
+		_context.AddError(message, sourceLine, column, DiagramParseContext.TokenLength(_text, offset, token.Length));
 	}
 
 	private readonly string Excerpt(int offset)

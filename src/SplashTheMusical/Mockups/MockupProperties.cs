@@ -154,12 +154,12 @@ internal static class MockupProperties
 		{
 			return declaration.Property.Length > 2
 				? null
-				: MockupProblems.Error(MockupProblems.UnknownProperty, "A custom property has a name after '--', such as --accent.", declaration.Line, declaration.Column);
+				: MockupProblems.Error(MockupProblems.UnknownProperty, "A custom property has a name after '--', such as --accent.", declaration.Line, declaration.Column, declaration.Length);
 		}
 
 		var value = declaration.Value.Contains("var(", StringComparison.Ordinal) ? null : declaration.Value;
 		return Apply(new MockupStyle(), declaration.Property, value) is { } error
-			? MockupProblems.Error(error.Code, error.Message, declaration.Line, declaration.Column)
+			? MockupProblems.Error(error.Code, error.Message, declaration.Line, declaration.Column, declaration.Length)
 			: null;
 	}
 

@@ -507,7 +507,7 @@ internal ref struct VennParser
 			?? (_errorAt.Kind == Kind.Error
 				? string.Create(CultureInfo.InvariantCulture, $"Lexical error on line {line}. Unrecognized text.\n{Excerpt(offset)}")
 				: string.Create(CultureInfo.InvariantCulture, $"Parse error on line {line}:\n{Excerpt(offset)}\nExpecting {_expected}, got '{TokenName(_errorAt.Kind)}'"));
-		context.AddError(message, line + bodyLine - 1, column);
+		context.AddError(message, line + bodyLine - 1, column, DiagramParseContext.TokenLength(_text, offset, _errorAt.Length));
 	}
 
 	private static string TokenName(Kind kind) => kind switch

@@ -97,7 +97,8 @@ internal ref struct UsecaseParser
 				context.AddError(
 					string.Create(CultureInfo.InvariantCulture, $"Error lexing usecase diagram: unexpected character: ->{text[unmatched]}<- at offset: {unmatched}"),
 					line + BodyLine(source, context) - 1,
-					column);
+					column,
+					1);
 				return null;
 			}
 
@@ -1146,6 +1147,7 @@ internal ref struct UsecaseParser
 		context.AddError(
 			string.Create(CultureInfo.InvariantCulture, $"Error parsing usecase diagram: Expecting {_expected} but found '{found}'"),
 			line + BodyLine(source, context) - 1,
-			column);
+			column,
+			DiagramParseContext.TokenLength(_text, offset, token.Length));
 	}
 }

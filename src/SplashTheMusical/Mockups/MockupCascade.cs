@@ -288,11 +288,11 @@ internal sealed class MockupCascade
 					}
 					else if (MockupProperties.Apply(style, declaration.Property, value, out var approximated) is { } problem)
 					{
-						throw new MermaidParseException(MockupProblems.Error(problem.Code, problem.Message, declaration.Line, declaration.Column));
+						throw new MermaidParseException(MockupProblems.Error(problem.Code, problem.Message, declaration.Line, declaration.Column, declaration.Length));
 					}
 					else if (approximated is not null && _approximated.Add(declaration))
 					{
-						_report(MockupProblems.Warning(MockupProblems.Approximated, approximated, declaration.Line, declaration.Column));
+						_report(MockupProblems.Warning(MockupProblems.Approximated, approximated, declaration.Line, declaration.Column, declaration.Length));
 					}
 					else if (node.IsRun && !RunTakes(declaration.Property, value) && _seen.Add(declaration))
 					{
@@ -360,5 +360,5 @@ internal sealed class MockupCascade
 	}
 
 	private static MermaidParseException Problem(MockupDeclaration declaration, string message) =>
-		new(MockupProblems.Error(MockupProblems.InvalidValue, message, declaration.Line, declaration.Column));
+		new(MockupProblems.Error(MockupProblems.InvalidValue, message, declaration.Line, declaration.Column, declaration.Length));
 }

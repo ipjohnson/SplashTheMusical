@@ -257,7 +257,7 @@ internal ref struct IshikawaParser
 		var (line, column) = TextPosition.Of(_text, offset);
 		var (bodyLine, _) = TextPosition.Of(source, context.BodyStart);
 		var message = string.Create(CultureInfo.InvariantCulture, $"Parse error on line {line}:\n{Excerpt(offset)}\nExpecting {_expected}, got '{Name(token.Kind)}'");
-		context.AddError(message, line + bodyLine - 1, column);
+		context.AddError(message, line + bodyLine - 1, column, DiagramParseContext.TokenLength(_text, offset, token.Length));
 	}
 
 	private static string Name(Kind kind) => kind switch

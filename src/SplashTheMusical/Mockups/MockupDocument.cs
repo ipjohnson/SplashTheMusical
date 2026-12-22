@@ -360,8 +360,11 @@ internal sealed record MockupRun(string? Text, MockupElement? Element)
 	}
 }
 
-/// <summary>One <c>property: value</c> of a rule or of a <c>style</c> attribute, as written, with its place in the source.</summary>
-internal sealed record MockupDeclaration(string Property, string Value, int Line, int Column);
+/// <summary>
+/// One <c>property: value</c> of a rule or of a <c>style</c> attribute, as written, with its place in the source and
+/// the length of its text there.
+/// </summary>
+internal sealed record MockupDeclaration(string Property, string Value, int Line, int Column, int Length = 0);
 
 /// <summary>One rule of a stylesheet: its selectors and its declarations.</summary>
 internal sealed class MockupRule

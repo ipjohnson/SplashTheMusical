@@ -324,7 +324,6 @@ internal ref struct TreeViewParser
 	/// </summary>
 	private readonly void Report(ReadOnlySpan<char> source, DiagramParseContext context, string? lexerError, ReadOnlySpan<int> lines)
 	{
-		var (bodyLine, bodyColumn) = TextPosition.Of(source, context.BodyStart);
 		string? parserError = null;
 		if (_error is not null)
 		{
@@ -334,23 +333,15 @@ internal ref struct TreeViewParser
 			parserError = string.Create(CultureInfo.InvariantCulture, $"Parse error on line {Original(line, lines)}, column {column}: {_error} `{image}`.");
 		}
 
-		if (lexerError is not null && lines.Length > 0)
+		if (lexerError is not null && lines.Length > 0 && LangiumError.Skipped(lexerError) is { } skipped)
 		{
-			var (line, _) = TextPosition.Of(_text, LexerErrorOffset(lexerError));
+			var (line, _) = TextPosition.Of(_text, skipped.Offset);
 			lexerError = lexerError.Replace($"line {line},", $"line {Original(line, lines)},", StringComparison.Ordinal);
 		}
 
-		context.AddError($"Parsing failed: {lexerError} {parserError}".Trim(), bodyLine, bodyColumn);
+		var refused = _error is null ? default : _tokens[_errorAt];
+		LangiumError.Add(context, $"Parsing failed: {lexerError} {parserError}".Trim(), source, _text, lexerError, _error is null ? -1 : refused.Start, refused.Length, lines);
 	}
 
 	private static int Original(int line, ReadOnlySpan<int> lines) => line >= 1 && line <= lines.Length ? lines[line - 1] : line;
-
-	/// <summary>The offset a lexer error message names after <c>at offset: </c>.</summary>
-	private static int LexerErrorOffset(string message)
-	{
-		const string Marker = "at offset: ";
-		var at = message.IndexOf(Marker, StringComparison.Ordinal) + Marker.Length;
-		var end = message.IndexOf(',', at);
-		return int.Parse(message.AsSpan(at, end - at), CultureInfo.InvariantCulture);
-	}
 }

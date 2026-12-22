@@ -360,7 +360,7 @@ internal ref struct MindmapParser
 			: token.Kind == Kind.Error
 				? string.Create(CultureInfo.InvariantCulture, $"Lexical error on line {line}. Unrecognized text.\n{Excerpt(offset)}")
 				: string.Create(CultureInfo.InvariantCulture, $"Parse error on line {line}:\n{Excerpt(offset)}\nExpecting {_expected}, got '{token.Kind}'");
-		context.AddError(message, line + bodyLine - 1, column);
+		context.AddError(message, line + bodyLine - 1, column, DiagramParseContext.TokenLength(_text, offset, token.Kind == Kind.Error ? 1 : token.Length));
 	}
 
 	/// <summary>jison's <c>showPosition</c>: the line up to the error and a caret under it.</summary>
