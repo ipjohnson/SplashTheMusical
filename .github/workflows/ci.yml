@@ -933,6 +933,7 @@ jobs:
           path: |
             .artifacts/transpiled/npm
             .artifacts/transpiled/pub
+            .artifacts/transpiled/pub-icons
           if-no-files-found: error
           retention-days: 7
 

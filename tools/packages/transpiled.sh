@@ -15,7 +15,8 @@
 #
 # splash-the-musical-icons holds the Iconify JSON that BundledIconsTests.WritesThePacksWhenAsked inflates from
 # IconBundle.g.cs, beside tools/packages/icons/src, which looks a name up as BundledIcons does, and
-# tools/packages/icons/check.mjs checks it.
+# tools/packages/icons/check.mjs checks it. The pub package splash_the_musical_icons holds the same packs as Dart
+# strings, which tools/packages/dart-icons/write-packs.mjs writes, and its tool/check.dart checks it.
 #
 # The packages go to .artifacts/transpiled/npm, the tarballs, and .artifacts/transpiled/pub, the folder dart pub publish
 # sends. The sources they are built from are in .artifacts/transpiled/ts and .artifacts/transpiled/dart.
@@ -145,5 +146,30 @@ fi
 echo "dart pub publish --dry-run: no warning"
 cp -R "$copy" "$out/pub"
 rm -rf "$out/pub/.dart_tool" "$out/pub/pubspec.lock"
-echo "Wrote .artifacts/transpiled/npm/$(basename "$tarball"), $(basename "$icons_tarball"), $(basename "$cli_tarball") and .artifacts/transpiled/pub of $version."
+
+# splash_the_musical_icons holds the packs of splash-the-musical-icons as Dart strings, so an app that imports it gets
+# the icons with no asset, and one that does not pays nothing. It depends on splash_the_musical at the same version,
+# which is not on pub.dev yet, so it is checked over the pub package above with an override and not with a dry run.
+echo "pub icons"
+rm -rf "$out/dart-icons" "$out/pub-icons"
+mkdir -p "$out/dart-icons"
+cp -R "$here/dart-icons/lib" "$here/dart-icons/tool" "$here/dart-icons/README.md" "$out/dart-icons/"
+cp "$repo/LICENSE" "$repo/THIRD-PARTY-NOTICES.md" "$out/dart-icons/"
+sed "s/__VERSION__/$version/g" "$here/dart-icons/pubspec.yaml" > "$out/dart-icons/pubspec.yaml"
+node "$here/dart-icons/write-packs.mjs" "$out/icons/packs" "$out/dart-icons/lib/src/packs.dart"
+printf 'dependency_overrides:\n  splash_the_musical:\n    path: ../pub\n' > "$out/dart-icons/pubspec_overrides.yaml"
+(cd "$out/dart-icons" && dart pub get) > "$out/pub-icons-get.txt" 2>&1 || {
+	cat "$out/pub-icons-get.txt" >&2
+	echo "dart pub get in .artifacts/transpiled/dart-icons failed." >&2
+	exit 1
+}
+if ! (cd "$out/dart-icons" && dart analyze --fatal-infos) > "$out/pub-icons-analyze.txt" 2>&1; then
+	cat "$out/pub-icons-analyze.txt" >&2
+	echo "dart analyze found issues in .artifacts/transpiled/dart-icons." >&2
+	exit 1
+fi
+(cd "$out/dart-icons" && dart run tool/check.dart "$repo/src/SplashTheMusical.IconPacks/Generated/icons.txt")
+cp -R "$out/dart-icons" "$out/pub-icons"
+rm -rf "$out/pub-icons/.dart_tool" "$out/pub-icons/pubspec.lock" "$out/pub-icons/pubspec_overrides.yaml"
+echo "Wrote .artifacts/transpiled/npm/$(basename "$tarball"), $(basename "$icons_tarball"), $(basename "$cli_tarball"), .artifacts/transpiled/pub and .artifacts/transpiled/pub-icons of $version."
 
