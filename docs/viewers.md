@@ -34,6 +34,14 @@ The web viewer is the npm package `splash-the-musical-viewer`, whose source is `
 element `<stm-diagram>`, which takes a source. It depends on the npm package `splash-the-musical`, whose entry is
 `tools/packages/ts/index.ts`.
 
+The web editor is the npm package `splash-the-musical-editor`, whose source is `viewers/editor-web`. It is a CodeMirror
+6 language whose highlighting comes from [the source classifier](#the-source-classifier), a lint source of the
+diagnostics, a light and a dark theme, and `stmDiagramSync`, which gives an `<stm-diagram>` the editor's source a
+delay after each run of edits and marks the diagnostics of its `stm-render` and `stm-render-error`. It depends on
+`splash-the-musical` and CodeMirror, not on `splash-the-musical-viewer`, so the viewer keeps no dependency.
+[Its README](../viewers/editor-web/README.md) gives the bytes it adds to a page and how a host with another editor,
+such as Monaco, uses the classifier and the diagnostics.
+
 The Flutter viewer is the pub package `splash_the_musical_viewer`, whose source is `viewers/flutter`. It holds the
 widget `StmDiagram`, which takes a source, and its `StmDiagramController`, which a host passes in or reads from the
 widget. It depends on the pub package `splash_the_musical`, whose entry is `tools/packages/dart/splash_the_musical.dart`.
@@ -521,5 +529,9 @@ The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/sr
   tests and give the same results.
 - **The viewers:** each package's own tests hold its player to `FrameAt(t)` and `FrameAtStep(n)`, as
   [testing](animation.md#testing) says.
+- **The web editor:** `mise run editor-web` runs the node tests of `splash-the-musical-editor` over its packed
+  tarball. They hold the highlighting of sources of several types to the spans of `SourceClassifier.classify`, each
+  kind's tag to its standard tag, the marks of diagnostics at the edges of a line and of the source, and the pairing
+  with a fake `<stm-diagram>`: the delay, the marks of each event and their mapping through later edits.
 - **The web viewer's drawing:** the Chromium test of `mise run viewer-web` holds the SVG `<stm-diagram>` draws to .NET's
   for the diagrams of its sample page, as [the web viewer](#the-web-viewer) says.

@@ -627,6 +627,11 @@ run = [
   "node viewers/web/sample/serve.mjs .artifacts/viewer-web/sample/site 8080",
 ]
 
+[tasks.editor-web]
+description = "Build the npm package splash-the-musical-editor of viewers/editor-web over the package of mise run transpiled, measure the bytes it adds to a page, minified and gzipped, and run its tests of the language, the lint marks and the pairing with <stm-diagram>. Writes .artifacts/editor-web, with the bytes in size.md"
+depends = ["transpiled"]
+run = "bash viewers/editor-web/test.sh"
+
 [tasks.swim-stm]
 description = "Fetch InauguralSwim at the head of its main and run swim check on tools/swim/stm.swim.json, the layout project and the core. Writes the problems by rule and by folder to .artifacts/swim-stm/report.md and exits 0 whatever it finds. With no problem it also runs swim build, tsc and dart analyze and reports them"
 run = "bash tools/swim/report.sh"

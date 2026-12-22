@@ -1,0 +1,31 @@
+{
+  "name": "splash-the-musical-editor",
+  "version": "0.0.0",
+  "description": "A CodeMirror 6 editor of Mermaid and mockup source, coloured by SplashTheMusical's source classifier, with the problems of a render underlined, and a pairing that keeps an <stm-diagram> in step.",
+  "keywords": ["mermaid", "diagram", "editor", "codemirror", "syntax-highlighting"],
+  "license": "MIT",
+  "homepage": "https://github.com/ipjohnson/SplashTheMusical",
+  "repository": { "type": "git", "url": "git+https://github.com/ipjohnson/SplashTheMusical.git", "directory": "viewers/editor-web" },
+  "bugs": { "url": "https://github.com/ipjohnson/SplashTheMusical/issues" },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./source": { "types": "./dist/source.d.ts", "default": "./dist/source.js" }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc -p ." },
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.4",
+    "@lezer/common": "1.5.7",
+    "@lezer/highlight": "1.2.5",
+    "splash-the-musical": "0.0.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

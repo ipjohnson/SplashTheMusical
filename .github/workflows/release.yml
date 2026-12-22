@@ -146,8 +146,8 @@ jobs:
             push --atomic origin "$commit:refs/heads/dart" "refs/tags/$tag:refs/tags/$tag"
 
   # Publishes the npm packages of the same commit at the same version, after the NuGet packages: splash-the-musical,
-  # splash-the-musical-icons, splash-the-musical-cli and splash-the-musical-viewer, in that order, because the last two
-  # depend on the first two. npm trades the run's OIDC token for a publish under each package's trusted publisher for
+  # splash-the-musical-icons, splash-the-musical-cli, splash-the-musical-viewer and splash-the-musical-editor, in that
+  # order, because the last three depend on the first two. npm trades the run's OIDC token for a publish under each package's trusted publisher for
   # this repository and release.yml, and adds the provenance itself. npm attaches a trusted publisher only to a package
   # that exists, so the job skips a package npm does not have with a warning. Its first version is published by hand
   # from the artifact npm-packages, and then its trusted publisher is added. A version npm already has is skipped, so a
@@ -181,12 +181,14 @@ jobs:
         run: |
           bash tools/packages/transpiled.sh
           bash viewers/web/build.sh
+          bash viewers/editor-web/build.sh
           version=${GITHUB_REF_NAME#v}
           mkdir -p .artifacts/npm-release
           for name in splash-the-musical splash-the-musical-icons splash-the-musical-cli; do
             cp ".artifacts/transpiled/npm/$name-$version.tgz" .artifacts/npm-release/
           done
           cp ".artifacts/viewer-web/npm/splash-the-musical-viewer-$version.tgz" .artifacts/npm-release/
+          cp ".artifacts/editor-web/npm/splash-the-musical-editor-$version.tgz" .artifacts/npm-release/
 
       - name: Upload the packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -203,7 +205,7 @@ jobs:
         shell: bash
         run: |
           version=${GITHUB_REF_NAME#v}
-          for name in splash-the-musical splash-the-musical-icons splash-the-musical-cli splash-the-musical-viewer; do
+          for name in splash-the-musical splash-the-musical-icons splash-the-musical-cli splash-the-musical-viewer splash-the-musical-editor; do
             if ! npm view "$name" name > /dev/null 2>&1; then
               echo "::warning::npm has no package $name. Publish $name-$version.tgz of the artifact npm-packages by hand, then add release.yml as its trusted publisher."
               continue
