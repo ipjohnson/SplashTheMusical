@@ -2063,7 +2063,8 @@ Every YAML example of this document validates against `animation.schema.json`, t
 
 `FrameAt(t)` writes the attribute SVG of the diagram at time `t` of the cycle, still, with each track's value at `t`.
 It is the reference both players are held to. It is the still attribute output with each layer that is not at rest at
-`t` changed in place: its elements wrapped in a `g` with its opacity and its translate and scale, its redrawn shape's
+`t` changed in place: its elements wrapped in a `g` with its opacity and its translate and scale, and with
+`display="none"` beside an opacity of 0, as the attribute output writes a group of opacity 0, its redrawn shape's
 start tag given its paint, stroke width and dash, and a running travel's highlight, dashed to end at the dot as the
 stylesheet output's `stroke-dashoffset` draws it, and the dot drawn after that shape. When the view is not at rest,
 the root's `viewBox` is moved to the part of the diagram the view's transform maps onto it.
@@ -2080,9 +2081,7 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   the still differ in number or by more than a pixel. It has no exceptions file.
 - **Flutter:** `test/stm_player_test.dart` of `splash_the_musical_viewer` holds its player to the same stills. The
   painter at the state of `t` draws what flutter_svg draws of `FrameAt(t)` within 0.4% of the pixels, at each step's
-  end and at points inside each step, for the two fixtures and a flowing edge. flutter_svg draws the strokes inside a
-  group of opacity 0, which a browser does not, so the test leaves those groups out of `FrameAt(t)` and compares only
-  times when every layer is shown or hidden whole. Next and previous land exactly on each step's end, and with
+  end and at points inside each step, for the two fixtures and a flowing edge. Next and previous land exactly on each step's end, and with
   `disableAnimations` set the time moves only from step end to step end.
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
