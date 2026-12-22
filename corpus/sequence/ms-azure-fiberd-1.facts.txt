@@ -5,6 +5,12 @@ accept	yes
 actor	C	client	participant
 actor	I	new instance	participant
 actor	S	system under test	participant
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	I	actor-bottom
+actor-rect	I	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 block	loop	every 1 ms until a 200
 config	look	"neo"
 config	theme	"redux-color"

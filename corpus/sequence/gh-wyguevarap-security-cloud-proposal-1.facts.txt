@@ -5,6 +5,12 @@ accept	yes
 actor	AWS	AWS	participant
 actor	Actions	Actions	participant
 actor	Dev	Dev	participant
+actor-rect	AWS	actor-bottom
+actor-rect	AWS	actor-top
+actor-rect	Actions	actor-bottom
+actor-rect	Actions	actor-top
+actor-rect	Dev	actor-bottom
+actor-rect	Dev	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

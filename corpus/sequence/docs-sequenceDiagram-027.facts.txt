@@ -4,6 +4,10 @@
 accept	yes
 actor	Alice	Alice	participant
 actor	Bob	Bob	participant
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
+actor-rect	Bob	actor-bottom
+actor-rect	Bob	actor-top
 block	alt	is sick
 block	opt	Extra response
 config	look	"neo"

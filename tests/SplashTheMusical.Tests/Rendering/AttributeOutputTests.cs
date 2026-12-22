@@ -103,13 +103,15 @@ public class AttributeOutputTests
 
 	[VerifyTest]
 	[Row("9,5", 0, "9,5")]
-	[Row("9,5", 900, "5,5,4,0")]
-	[Row("5,5", 5, "0,5,5,0")]
-	[Row("5,5", -3, "0,3,5,2")]
-	[Row("3,3", 7, "2,3,1,0")]
+	[Row("9,5", 900, "5,5,3.999,0.001")]
+	[Row("5,5", 5, "0.001,4.999,4.999,0.001")]
+	[Row("5,5", -3, "0.001,2.999,5,2")]
+	[Row("3,3", 7, "2,3,0.999,0.001")]
+	[Row("0,5,5,0", 0, "0.001,4.999,4.999,0.001")]
+	[Row("0,0,5,5", 0, "5,5")]
 	[Row("1,0", 0, "none")]
 	[Row("0,0", 0, "none")]
-	public void ADashOffsetFoldsIntoTheDashArray(string dashes, double offset, string expected) =>
+	public void ADashOffsetFoldsIntoTheDashArrayWithoutAnEmptyLength(string dashes, double offset, string expected) =>
 		AttributeStyles.FoldDashes(dashes.Split(',').Select(d => double.Parse(d, CultureInfo.InvariantCulture)).ToArray(), offset).Should().Be(expected);
 
 	[VerifyTest]
@@ -132,6 +134,93 @@ public class AttributeOutputTests
 		});
 
 		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\" fill=\"#333333\" font-size=\"16\"><title>Title</title><desc>Description</desc><g/></svg>");
+	}
+
+	[VerifyTest]
+	public void AStrokeOpacityWithNoOtherStrokeAttributeGetsTheInheritedStroke()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.StartElement("g");
+			writer.WriteAttribute("stroke-opacity", "0.5");
+			writer.StartElement("path");
+			writer.WriteAttribute("d", "M0 0L1 1");
+			writer.WriteAttribute("stroke", "#ff0000");
+			writer.EndElement();
+			writer.EndElement();
+			writer.StartElement("g");
+			writer.WriteAttribute("stroke-opacity", "0.5");
+			writer.WriteAttribute("stroke-width", "2");
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\"><g stroke-opacity=\"0.5\" stroke=\"none\"><path d=\"M0 0L1 1\" stroke=\"#ff0000\"/></g><g stroke-opacity=\"0.5\" stroke-width=\"2\"/></svg>");
+	}
+
+	[VerifyTest]
+	[Row("0", " opacity=\"0\" display=\"none\"")]
+	[Row("0.5", " opacity=\"0.5\"")]
+	[Row("1", " opacity=\"1\"")]
+	public void AGroupOfOpacity0IsNotDisplayed(string opacity, string written)
+	{
+		// The SVG of finding 6 of #939, with its opacity from the group's attribute and from a rule.
+		foreach (var fromRule in new[] { false, true })
+		{
+			var svg = SvgDocuments.WriteAttributes(writer =>
+			{
+				writer.StartElement("svg");
+				writer.WriteAttribute("id", "m");
+				if (fromRule)
+				{
+					writer.WriteStyle([new CssStyleRule(CssSelector.Parse(".layer"), CssDeclaration.FromTheme("opacity", opacity))]);
+				}
+
+				writer.StartElement("g");
+				if (fromRule)
+				{
+					writer.WriteAttribute("class", "layer");
+				}
+				else
+				{
+					writer.WriteAttribute("opacity", opacity);
+				}
+
+				writer.StartElement("rect");
+				writer.WriteAttribute("x", "10");
+				writer.WriteAttribute("width", "40");
+				writer.WriteAttribute("fill", "blue");
+				writer.EndElement();
+				writer.StartElement("path");
+				writer.WriteAttribute("d", "M60,25L120,25");
+				writer.WriteAttribute("stroke", "green");
+				writer.WriteAttribute("stroke-width", "6");
+				writer.EndElement();
+				writer.EndElement();
+				writer.EndElement();
+			});
+
+			var group = fromRule ? "<g class=\"layer\"" + written + ">" : "<g" + written + ">";
+			svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\">" + group
+				+ "<rect x=\"10\" width=\"40\" fill=\"#0000ff\"/><path d=\"M60,25L120,25\" stroke=\"#008000\" stroke-width=\"6\"/></g></svg>");
+		}
+	}
+
+	[VerifyTest]
+	public void AShapeOfOpacity0KeepsItsDisplay()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.StartElement("rect");
+			writer.WriteAttribute("width", "40");
+			writer.WriteAttribute("opacity", "0");
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"40\" opacity=\"0\"/></svg>");
 	}
 
 	[VerifyTest]

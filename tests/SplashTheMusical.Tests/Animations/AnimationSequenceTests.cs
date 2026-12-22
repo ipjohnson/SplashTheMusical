@@ -231,5 +231,5 @@ public class AnimationSequenceTests
 	private static List<string> Notes(string frame) => [.. XDocument.Parse(frame).Descendants()
 		.Where(e => e.Attribute("class")?.Value == "stm-attention stm-attention-note")
 		.Where(e => !e.Ancestors().Any(a => a.Attribute("opacity")?.Value == "0"))
-		.Select(g => string.Join(" ", g.Descendants().Where(e => e.Name.LocalName == "text").Select(t => t.Value)))];
+		.Select(g => string.Join(" ", g.Descendants().Where(e => e.Name.LocalName == "text" && e.Nodes().Any()).Select(t => t.Value)))];
 }

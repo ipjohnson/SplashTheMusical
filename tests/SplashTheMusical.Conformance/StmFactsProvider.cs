@@ -182,7 +182,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		}
 		else if (document is ClassDocument classDocument)
 		{
-			ClassFacts.Add(facts, classDocument, config);
+			ClassFacts.Add(facts, classDocument, config, svg);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = ClassFacts.Boxes(boxes, classDocument, config, ClassLayoutStep.Run(classDocument, context, _elk));
 		}
@@ -212,7 +212,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		}
 		else if (document is SequenceDocument sequence)
 		{
-			SequenceFacts.Add(facts, sequence);
+			SequenceFacts.Add(facts, sequence, svg);
 			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = SequenceFacts.Boxes(boxes, new SequenceModule().Layout(sequence, context));
 		}

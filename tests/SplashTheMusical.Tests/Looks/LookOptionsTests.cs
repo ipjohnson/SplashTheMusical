@@ -192,7 +192,7 @@ public class LookOptionsTests
 	{
 		foreach (var svg in new[] { SvgDocuments.Checked(Opaque.RenderSvg(LookCases.C4)), OpaqueAttributes.RenderSvg(LookCases.C4) })
 		{
-			var relations = svg[svg.LastIndexOf("</defs>", StringComparison.Ordinal)..];
+			var relations = svg[svg.LastIndexOf("</defs>", StringComparison.Ordinal)..].Replace("<text></text>", "", StringComparison.Ordinal);
 			var texts = Regex.Split(relations, "<text").Skip(1).ToList();
 			var boxes = Regex.Count(relations, C4Box);
 

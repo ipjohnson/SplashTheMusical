@@ -115,7 +115,7 @@ of these.
 |---|---|
 | `title`, `desc` | They hold text for assistive technology, which a browser does not draw either. |
 | `mask` | Nothing in the attribute output applies a mask, because the `mask` attribute is outside it. |
-| `class`, `role` | The attribute output has no stylesheet, so they change nothing that is drawn. |
+| `class`, `role`, `name` | The attribute output has no stylesheet, so they change nothing that is drawn. |
 | `preserveAspectRatio` | The PNG has its viewBox's proportions, so the viewBox always fills it. |
 
 It also does not draw:

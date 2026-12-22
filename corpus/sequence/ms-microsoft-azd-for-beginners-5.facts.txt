@@ -7,6 +7,16 @@ actor	Gateway	API Gateway (Trace ID: abc123)	participant
 actor	Order	Order Service (Parent ID: abc123)	participant
 actor	Product	Product Service (Parent ID: abc123)	participant
 actor	User	User	participant
+actor-rect	AppInsights	actor-bottom
+actor-rect	AppInsights	actor-top
+actor-rect	Gateway	actor-bottom
+actor-rect	Gateway	actor-top
+actor-rect	Order	actor-bottom
+actor-rect	Order	actor-top
+actor-rect	Product	actor-bottom
+actor-rect	Product	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

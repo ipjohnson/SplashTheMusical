@@ -4,6 +4,8 @@
 accept	yes
 actor	Alice	Alice	entity
 actor	Bob	Bob	participant
+actor-rect	Bob	actor-bottom
+actor-rect	Bob	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

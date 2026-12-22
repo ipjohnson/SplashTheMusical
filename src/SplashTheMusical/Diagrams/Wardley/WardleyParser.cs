@@ -1006,7 +1006,6 @@ internal ref struct WardleyParser
 	/// <summary>Adds the errors as langium's <c>MermaidParseError</c> writes them.</summary>
 	private readonly void Report(ReadOnlySpan<char> source, DiagramParseContext context, string? lexerError)
 	{
-		var (bodyLine, bodyColumn) = TextPosition.Of(source, context.BodyStart);
 		string? parserError = null;
 		if (_error is not null)
 		{
@@ -1016,6 +1015,7 @@ internal ref struct WardleyParser
 			parserError = string.Create(CultureInfo.InvariantCulture, $"Parse error on line {line}, column {column}: {_error} `{image}`.");
 		}
 
-		context.AddError($"Parsing failed: {lexerError} {parserError}".Trim(), bodyLine, bodyColumn);
+		var refused = _error is null ? default : _tokens[_errorAt];
+		LangiumError.Add(context, $"Parsing failed: {lexerError} {parserError}".Trim(), source, _text, lexerError, _error is null ? -1 : refused.Start, refused.Length);
 	}
 }

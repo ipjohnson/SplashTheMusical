@@ -514,11 +514,12 @@ internal static class MockupWriter
 	/// <summary>
 	/// Whether <c>YamlReader</c>, in the mode that keeps a plain scalar as its text, reads <paramref name="text"/> written
 	/// plain as the same text. These are the four cases of docs/mockup.md's Text in YAML, and the texts with a space at
-	/// either end, a control character or, in the flow style, a flow indicator.
+	/// either end, a control character, a <c>%%{</c> that would read as a directive or, in the flow style, a flow
+	/// indicator.
 	/// </summary>
 	internal static bool IsPlain(ReadOnlySpan<char> text, bool flow)
 	{
-		if (text.IsEmpty || text[^1] is ' ' or ':')
+		if (text.IsEmpty || text[^1] is ' ' or ':' || text.IndexOf("%%{") >= 0)
 		{
 			return false;
 		}
@@ -586,11 +587,12 @@ internal static class MockupWriter
 
 	/// <summary>
 	/// Whether the lines of <paramref name="body"/> read back from a block scalar as written: the first sets the
-	/// indentation, so it starts with neither a space nor a line break, and a line of spaces alone would read as empty.
+	/// indentation, so it starts with neither a space nor a line break, a line of spaces alone would read as empty, and a
+	/// <c>%%{</c> would read as a directive.
 	/// </summary>
 	private static bool IsBlockSafe(ReadOnlySpan<char> body)
 	{
-		if (body.IsEmpty || body[0] is ' ' or '\n')
+		if (body.IsEmpty || body[0] is ' ' or '\n' || body.IndexOf("%%{") >= 0)
 		{
 			return false;
 		}

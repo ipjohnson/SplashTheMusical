@@ -415,12 +415,16 @@ internal static class PreambleWriter
 		return true;
 	}
 
-	/// <summary>A double-quoted string, which YAML and JSON read the same way.</summary>
+	/// <summary>
+	/// A double-quoted string, which YAML and JSON read the same way. A <c>{</c> after <c>%%</c> is escaped, because
+	/// mermaid.js's directive pattern finds <c>%%{</c> inside quotes too.
+	/// </summary>
 	internal static void WriteQuoted(StringBuilder builder, string text, bool escapeDirectiveCharacters)
 	{
 		builder.Append('"');
-		foreach (var c in text)
+		for (var i = 0; i < text.Length; i++)
 		{
+			var c = text[i];
 			switch (c)
 			{
 				case '"':
@@ -437,6 +441,9 @@ internal static class PreambleWriter
 					break;
 				case '\t':
 					builder.Append("\\t");
+					break;
+				case '{' when i >= 2 && text[i - 1] == '%' && text[i - 2] == '%':
+					builder.Append("\\u007B");
 					break;
 				default:
 					if (NeedsEscape(c, escapeDirectiveCharacters))

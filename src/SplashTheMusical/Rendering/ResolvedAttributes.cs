@@ -31,6 +31,19 @@ internal sealed class ResolvedAttributes(CssDocument document)
 		_items.Add((name, document.AppendNumber(value), document.Length - start));
 	}
 
+	/// <summary>Adds the transform <c>translate(x,y)</c>, with each number as JavaScript's <c>String</c> writes it.</summary>
+	public void AddTranslate(double x, double y)
+	{
+		Span<char> text = stackalloc char[(2 * JsNumber.MaxLength) + 12];
+		"translate(".AsSpan().CopyTo(text);
+		var at = 10;
+		at += JsNumber.Format(x, text[at..]);
+		text[at++] = ',';
+		at += JsNumber.Format(y, text[at..]);
+		text[at++] = ')';
+		Add("transform", text[..at]);
+	}
+
 	public bool TryGet(string name, out ReadOnlySpan<char> value)
 	{
 		foreach (var (key, start, length) in _items)

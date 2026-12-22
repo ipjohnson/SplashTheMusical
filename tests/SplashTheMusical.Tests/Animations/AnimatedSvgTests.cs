@@ -222,7 +222,7 @@ public class AnimatedSvgTests
 		animated.Layers.Select(l => l.Id).Should().Equal(["msg:1", "msg:2", "msg:3", "msg:4", "msg:5", "msg:6", "static:0"]);
 		animated.Layers.Select(l => l.FileName).Should().Equal(Enumerable.Range(0, 7).Select(i => $"layer-{i}.svg"));
 		var first = XDocument.Parse(animated.Layers[0].Svg).Root!;
-		first.Elements().Select(e => e.Name.LocalName).Should().Equal(["text", "line", "clipPath", "g"]);
+		first.Elements().Select(e => e.Name.LocalName).Should().Equal(["text", "text", "line", "clipPath", "g"]);
 		first.Element(Svg("text"))!.Value.Should().Be("POST /login");
 		animated.Base.Should().NotContain("POST /login");
 		animated.Base.Should().Contain("Users DB");
@@ -395,7 +395,7 @@ public class AnimatedSvgTests
 		frame.Should().NotContain("<circle");
 
 		// Auth and DB have a span each, and e2 to e6 their path and their label.
-		Count(frame, "<g opacity=\"0\">").Should().Be(12);
+		Count(frame, "<g opacity=\"0\" display=\"none\">").Should().Be(12);
 		var highlight = Regex.Match(frame, "<path d=\"([^\"]*)\" fill=\"none\" stroke=\"#000000\" stroke-width=\"4\"");
 		highlight.Groups[1].Value.Should().StartWith("M160,39.335L170.436");
 

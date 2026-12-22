@@ -1,0 +1,29 @@
+flowchart LR
+  shopper([Shopper]) --> gateway
+  subgraph edge [Edge]
+    gateway[Gateway] --> auth[Auth]
+  end
+  subgraph commerce [Commerce]
+    subgraph catalogue [Catalogue]
+      products[Products] --> search[Search]
+    end
+    subgraph ordering [Ordering]
+      cart[Cart] --> orders[Orders]
+      orders --> payment[Payment]
+    end
+    products --> cart
+  end
+  subgraph fulfilment [Fulfilment]
+    picking[Picking] --> shipping[Shipping]
+  end
+  subgraph platform [Platform]
+    logs[(Logs)]
+    metrics[(Metrics)]
+  end
+  gateway --> products
+  gateway --> cart
+  payment --> picking
+  orders --> logs
+  shipping --> metrics
+  ordering@{ view: collapsed }
+  platform@{ view: collapsed }

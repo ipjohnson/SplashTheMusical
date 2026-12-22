@@ -6,6 +6,14 @@ actor	A	ACL	participant
 actor	Admin	Admin	participant
 actor	P	Processor	participant
 actor	S	Attestation Sidecar	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	Admin	actor-bottom
+actor-rect	Admin	actor-top
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 block	loop
 block	loop	Check for available job
 box	C-ACI host	P,S

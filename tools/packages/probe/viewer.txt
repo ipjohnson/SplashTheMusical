@@ -1,7 +1,8 @@
 # The cases of the viewer probe. tools/packages/transpiled-svg.sh runs them through the viewer kernel in .NET, with
 # ViewerProbeTests, and in the npm and pub packages, with viewer.mjs and viewer.dart beside this file, and fails on a
 # line of output that differs from .NET's. Each line is a case: its segments are split by "; ", and its first segment
-# names its kind. ViewerProbe.cs in tests/SplashTheMusical.Tests/Viewer says what each segment does and prints.
+# names its kind, except a classify case, whose source is the rest of its line. ViewerProbe.cs in
+# tests/SplashTheMusical.Tests/Viewer says what each segment does and prints.
 
 # The camera over request-flow's viewBox in an 800 by 600 viewer.
 camera; diagram 0 -49.294921875 1026.96875 150.44362075975835; viewport 800 600; fit 20; screen 0 -49.294921875; screen 1026.96875 101.14869888475836; visible
@@ -38,3 +39,61 @@ player 6 1 1 0 5.99995 0,6,6; new 0 1 -; tick 60
 
 # The hit index over a group, two nodes and an edge of two parts.
 hits; target group 0 0 300 200; target A 20 20 80 40; target e1 100 30 60 20; target B 160 20 80 40; target e1 110 0 40 16; at 50 40; at 100 40; at 130 10; at 150 150; at -1 40; at 300 200; in 90 10 80 20; in 120 2 5 5; in 400 400 10 10; bounds e1; bounds A; bounds missing
+
+# The camera holds a point that a new drawing moved, and reveals a box by the least move, or fits one too large.
+camera; viewport 800 600; pan 100 50; zoom 2 0 0; hold 120 80 300 140; screen 300 140; reveal 250 100 100 100 24; reveal 100 100 100 100 24; reveal 600 400 150 150 24; reveal 0 0 2000 100 24
+
+# The groups of a shop: Commerce holds Ordering and Catalogue, and Platform stands alone.
+collapse commerce:-,ordering:commerce,catalogue:commerce,platform:-; close commerce; shown ordering; hidden ordering; close platform; open commerce; toggle ordering; toggle ordering; closeall; hidden catalogue; open catalogue; shown catalogue; openall; open missing; close missing
+collapse commerce:-,ordering:commerce,catalogue:commerce,platform:-; close ordering; close platform; closed platform,ordering; closed nope,catalogue; toggle commerce; toggle commerce
+
+# Commerce opens: its node becomes a frame that grows, its members appear late, a neighbour moves and one stays.
+motion commerce; before gateway n 0 40 80 40; before commerce n 120 40 100 40; before platform n 260 40 90 40; before logs n 0 200 60 30; after gateway n 0 90 80 40; after commerce g 120 20 300 180 270 34; after orders n 140 60 80 40; after cart n 140 120 80 40; after platform n 460 90 90 40; after logs n 0 286 60 30; plan
+# Commerce closes: its frame shrinks to its node, which appears over it, and its members leave early.
+motion commerce; before commerce g 120 20 300 180 270 34; before orders n 140 60 80 40; before platform n 460 90 90 40; after commerce n 120 40 100 40; after platform n 260 40 90 40; plan
+# With no anchor, as with open all, nothing is held: parts move, appear and leave over the whole transition.
+motion -; before a n 0 0 50 20; before b n 100 0 50 20; before gone n 0 50 50 20; after a n 0 0 50 20; after b n 120 0 50 20; after new g 0 80 200 100; plan
+
+# The source classifier over the sources of SourceClassifierTests: a flowchart, a mockup, a flowchart after front
+# matter with an animation: block and a directive, a type without a table, and one source of each other diagram type in
+# the order of TypeSources. Each is one line, with \n for a line break.
+classify flowchart LR\n  A[Start] --> B{Is it?}\n  B -->|Yes| C(("Done"))\n  B -. maybe .-> D>Flag]:::warn\n  C e1@==> E@{ shape: rect, label: "End", w: 60 }\n  %% a comment\n  subgraph one [Group]\n    direction TB\n    D & E --- F\n  end\n  classDef warn fill:#f96,stroke-width:2px\n  style F color:red\n  linkStyle 0 stroke:#333\n  click A href "https://example.com" _blank
+classify mockup\ncanvas: { width: 480 }\nstates: [Empty, List]\nstyle: |\n  .card { padding: 8px; color: var(--muted) }\n  button.primary > span:first-child { gap: 1.5rem !important }\nbody:\n  - div#main.card: Draft the plan   # a note\n  - input: { placeholder: Search }\n  - p:\n      - Hello\n      - strong: "bold: yes"\ncomponents:\n  PlanCard:\n    props:\n      title:\n    body:\n      - .card: $title
+classify ---\ntitle: Request flow\nconfig:\n  theme: dark\nanimation:\n  autoplay: true\n  steps:\n    - label: The client asks\n      show: [A, e1]  # first\n---\n%%{init: {"flowchart": {"curve": "basis"}}}%%\n%% before the type\nflowchart LR\n  A --> B
+classify sketch title Pets\n  "Dogs" : 386\n  %% the rest\n  "Cats" : 85.5
+classify sequenceDiagram\n  participant A as Alice\n  A->>+B: Hello there\n  loop Every minute\n    B--xA: Bye\n  end\n  Note right of A: Done
+classify classDiagram\n  class Animal {\n    +int age\n  }\n  Animal <|-- Duck : extends\n  Duck : +swim()\n  class Duck:::warm
+classify stateDiagram-v2\n  [*] --> Still\n  Still --> Moving : push\n  state Moving {\n    direction LR\n  }\n  Moving --> [*] # done
+classify erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER {\n    string id PK "the key"\n  }
+classify requirementDiagram\n  requirement test_req {\n    id: 1\n    text: "the text"\n    risk: high\n  }\n  test_req - satisfies -> test_entity
+classify C4Context\n  title System Context\n  Person(customer, "Customer", "A user")\n  Rel(customer, bank, "Uses")
+classify block-beta\n  columns 3\n  a["A"] b:2\n  a --> b
+classify architecture-beta\n  group api(cloud)[API]\n  service db(database)[Database] in api\n  db:R -- L:server
+classify agentflow-beta LR\n  A[Plan] --> B(Act)\n  flow Loop\n    B --> A\n  end
+classify zenuml\n  title Orders\n  // a comment\n  A.method() {\n    if (x == 1) { return true }\n  }
+classify usecase-beta\n  actor User\n  User --> (Login)\n  (Login) ..> (Auth): include
+classify gantt\n  title Plan\n  dateFormat YYYY-MM-DD\n  section Build\n  Design : done, d1, 2024-01-01, 3d\n  Code : active, after d1, 5d
+classify gitGraph\n  commit id: "one" tag: "v1"\n  branch dev\n  checkout dev\n  commit type: HIGHLIGHT\n  checkout main\n  merge dev
+classify journey\n  title My day\n  section Work\n    Make tea: 5: Me, Cat # tea
+classify timeline\n  title History\n  2002 : LinkedIn\n  2004 : Facebook : Google
+classify mindmap\n  root((Root))\n    A[Square]\n      ::icon(fa fa-book)\n    B:::urgent
+classify kanban\n  Todo\n    task1[Write docs]@{ ticket: 42, priority: "High" }
+classify treeView-beta\n  title Files\n  src\n    main.rs ## entry :::code
+classify info showInfo
+classify pie showData title Pets\n  "Dogs" : 386\n  %% the rest\n  "Cats" : 85.5
+classify packet-beta\n  title TCP\n  0-15: "Source Port"\n  +8: "Flags"
+classify quadrantChart\n  title Reach\n  x-axis Low --> High\n  quadrant-1 Expand\n  Campaign A: [0.3, 0.6] radius: 10
+classify xychart-beta horizontal\n  title "Sales"\n  x-axis [jan, feb]\n  y-axis "Revenue" 0 --> 100\n  bar [5, 7.5]
+classify radar-beta\n  axis A, B\n  curve c1{1, 2}\n  max 10\n  graticule polygon
+classify sankey-beta\n  Farm,"Waste, wet",12.5\n  Farm,Bio,7
+classify treemap-beta\n  "Root"\n    "Leaf": 10:::hot\n  classDef hot fill:#f00
+classify venn-beta\n  title Sets\n  set A: 10\n  union A, B: 4\n  style A fill: red
+classify ishikawa\n  Late delivery\n    Process\n      Slow review
+classify cynefin-beta\n  title Domains\n  complex "Probe"\n  complex --> clear : "learn"
+classify wardley-beta\n  title Tea\n  anchor Business [0.95, 0.63]\n  component Cup [0.73, 0.78] label [-10, 5]\n  Business -> Cup\n  evolve Cup 0.8
+classify railroad-beta\n  title Number\n  digit = choice("0", '1') ;\n  /* digits */
+classify railroad-ebnf-beta\n  digit ::= "0" | "1" ; (* a digit *)\n  number = digit, { digit } ;
+classify railroad-abnf-beta\n  rule = "a" / 2*3 other ; a comment
+classify railroad-peg-beta\n  Sum <- Term ('+' Term)* # sums
+classify eventmodeling\n  tf 01 cmd Order ->> evt Placed\n  // a comment\n  data Order { "id": 1 }
+classify swimlane-beta LR\n  subgraph Lane\n    A --> B\n  end

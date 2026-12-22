@@ -11,6 +11,22 @@ actor	sushy	BMC (Sushy Tools)	participant
 actor	vdc	VirtDeploy Create	participant
 actor	vdr	VirtDeploy Run	participant
 actor	you	you	actor
+actor-rect	dep	actor-bottom
+actor-rect	dep	actor-top
+actor-rect	docker	actor-bottom
+actor-rect	docker	actor-top
+actor-rect	fs	actor-bottom
+actor-rect	fs	actor-top
+actor-rect	ipt	actor-bottom
+actor-rect	ipt	actor-top
+actor-rect	lv	actor-bottom
+actor-rect	lv	actor-top
+actor-rect	sushy	actor-bottom
+actor-rect	sushy	actor-top
+actor-rect	vdc	actor-bottom
+actor-rect	vdc	actor-top
+actor-rect	vdr	actor-bottom
+actor-rect	vdr	actor-top
 block	rect
 block	rect
 block	rect

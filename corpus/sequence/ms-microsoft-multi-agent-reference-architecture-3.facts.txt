@@ -5,6 +5,12 @@ accept	yes
 actor	Client	Client	participant
 actor	Orchestrator Agent	Orchestrator Agent	participant
 actor	Specialized Agent	Specialized Agent	participant
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	Orchestrator Agent	actor-bottom
+actor-rect	Orchestrator Agent	actor-top
+actor-rect	Specialized Agent	actor-bottom
+actor-rect	Specialized Agent	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

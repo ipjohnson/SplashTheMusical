@@ -7,6 +7,16 @@ actor	Bob	Bob	participant
 actor	Charlie	Charlie	participant
 actor	Diana	Diana	participant
 actor	John	John	participant
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
+actor-rect	Bob	actor-bottom
+actor-rect	Bob	actor-top
+actor-rect	Charlie	actor-bottom
+actor-rect	Charlie	actor-top
+actor-rect	Diana	actor-bottom
+actor-rect	Diana	actor-top
+actor-rect	John	actor-bottom
+actor-rect	John	actor-top
 block	par	Alice to Bob
 block	par	John to Charlie
 config	look	"neo"

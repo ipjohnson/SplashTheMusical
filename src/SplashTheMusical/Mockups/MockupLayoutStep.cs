@@ -131,7 +131,7 @@ internal static class MockupLayoutStep
 				$"'{declaration.Property}: {declaration.Value}' is drawn without it on the run '{tag}'. A run is not a box, and takes only color, font-family, font-size, font-weight, font-style, text-decoration and background.",
 				declaration.Line,
 				declaration.Column)
-			{ Code = MockupProblems.Approximated });
+			{ Code = MockupProblems.Approximated, Length = declaration.Length });
 		}
 
 		context.Checkpoint.Check();

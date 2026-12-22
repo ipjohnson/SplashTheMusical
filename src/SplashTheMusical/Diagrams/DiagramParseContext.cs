@@ -62,4 +62,24 @@ public sealed class DiagramParseContext
 	/// <summary>Adds an error at a 1-based line and column.</summary>
 	public void AddError(string message, int line, int column) =>
 		_diagnostics.Add(new MermaidDiagnostic(DiagnosticSeverity.Error, message, line, column));
+
+	/// <summary>Adds an error at a 1-based line and column over <paramref name="length"/> characters.</summary>
+	internal void AddError(string message, int line, int column, int length) =>
+		_diagnostics.Add(new MermaidDiagnostic(DiagnosticSeverity.Error, message, line, column) { Length = length });
+
+	/// <summary>
+	/// The length of the token of <paramref name="length"/> at <paramref name="start"/>, cut at the end of
+	/// <paramref name="text"/> and without the space a lexer's rule takes after it, such as jison's links do.
+	/// </summary>
+	internal static int TokenLength(ReadOnlySpan<char> text, int start, int length)
+	{
+		if (start >= text.Length)
+		{
+			return 0;
+		}
+
+		var token = text.Slice(start, Math.Clamp(length, 0, text.Length - start));
+		var trimmed = token.TrimEnd();
+		return trimmed.IsEmpty ? token.Length : trimmed.Length;
+	}
 }

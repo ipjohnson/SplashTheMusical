@@ -3,6 +3,8 @@
 # source ab804dcc09065dcd
 accept	yes
 actor	API	Public API	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

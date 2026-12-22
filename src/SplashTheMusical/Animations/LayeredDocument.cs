@@ -68,7 +68,7 @@ internal sealed partial class LayeredDocument
 					center = ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2);
 				}
 
-				layers.Add(new Layer(element.Id, element.Kind, layers.Count, recording.Painted[span.Layer] ? recording.Geometry[span.Layer] : null, center));
+				layers.Add(new Layer(element.Id, element.Kind, layers.Count, recording.Painted[span.Layer] ? recording.Geometry[span.Layer] : null, center) { Box = bounds });
 			}
 
 			_spanOwners[i] = bySlot[span.Layer];
@@ -134,7 +134,13 @@ internal sealed partial class LayeredDocument
 	/// The part's elements inside the start tags of the groups around them, as the still has them, in the root's start
 	/// tag.
 	/// </summary>
-	public string PartSvg(Part part)
+	public string PartSvg(Part part) => PartSvg(part, 0, int.MaxValue);
+
+	/// <summary>
+	/// The part's SVG with only what lies between the places <paramref name="from"/> and <paramref name="to"/> of the
+	/// still: an element across a place keeps its start tag and its children inside the range.
+	/// </summary>
+	private string PartSvg(Part part, int from, int to)
 	{
 		var output = new System.Buffers.ArrayBufferWriter<byte>(1024);
 		var root = part.Root;
@@ -142,6 +148,11 @@ internal sealed partial class LayeredDocument
 		var open = new List<SvgElement>();
 		foreach (var (element, groups) in part.Units)
 		{
+			if (element.End <= from || element.Start >= to)
+			{
+				continue;
+			}
+
 			var common = 0;
 			while (common < open.Count && common < groups.Count && ReferenceEquals(open[common], groups[common]))
 			{
@@ -155,7 +166,7 @@ internal sealed partial class LayeredDocument
 				open.Add(groups[i]);
 			}
 
-			output.Write(_still.AsSpan(element.Start, element.End - element.Start));
+			Clipped(output, element, from, to);
 		}
 
 		Close(output, open, 0);
@@ -163,6 +174,28 @@ internal sealed partial class LayeredDocument
 		output.Write(Encoding.ASCII.GetBytes(root.Name));
 		output.Write(">"u8);
 		return Encoding.UTF8.GetString(output.WrittenSpan);
+
+		void Clipped(System.Buffers.ArrayBufferWriter<byte> output, SvgElement element, int from, int to)
+		{
+			if (from <= element.Start && element.End <= to)
+			{
+				output.Write(_still.AsSpan(element.Start, element.End - element.Start));
+				return;
+			}
+
+			output.Write(_still.AsSpan(element.Start, element.TagEnd - element.Start));
+			foreach (var child in element.Children)
+			{
+				if (child.End > from && child.Start < to)
+				{
+					Clipped(output, child, from, to);
+				}
+			}
+
+			output.Write("</"u8);
+			output.Write(Encoding.ASCII.GetBytes(element.Name));
+			output.Write(">"u8);
+		}
 
 		static void Close(System.Buffers.ArrayBufferWriter<byte> output, List<SvgElement> open, int keep)
 		{
@@ -173,6 +206,68 @@ internal sealed partial class LayeredDocument
 				output.Write(">"u8);
 				open.RemoveAt(i);
 			}
+		}
+	}
+
+	/// <summary>The box of the part's element, on the part the manifest gives its centre on, when a track scales it.</summary>
+	public AnimationBox? Box(Part part) =>
+		part.Painter && part.Layer is { Box: { } box } layer && layer.Tracks.Exists(t => t.Property == AnimationProperty.Scale)
+			? new AnimationBox(box.MinX, box.MinY, box.MaxX - box.MinX, box.MaxY - box.MinY)
+			: null;
+
+	/// <summary>
+	/// The shape of a part that holds its element's shape, cut out of the part's SVG, or <c>null</c> for any other part.
+	/// </summary>
+	public AnimatedShape? Shape(Part part)
+	{
+		if (!part.Painter || part.Layer?.Geometry is not { } geometry || geometry.End <= 0)
+		{
+			return null;
+		}
+
+		SvgElement? shape = null;
+		foreach (var (element, _) in part.Units)
+		{
+			shape ??= Find(element, geometry.TagStart);
+		}
+
+		if (shape is null)
+		{
+			return null;
+		}
+
+		var m = geometry.ToRoot;
+		var end = Math.Max(shape.End, geometry.End);
+		return new AnimatedShape(
+			PartSvg(part, 0, shape.Start),
+			PartSvg(part, shape.Start, shape.End),
+			PartSvg(part, shape.End, end),
+			PartSvg(part, end, int.MaxValue),
+			geometry.Name,
+			geometry.Outline,
+			new AnimationMatrix(m.A, m.B, m.C, m.D, m.E, m.F));
+
+		static SvgElement? Find(SvgElement element, int start)
+		{
+			if (element.Start == start)
+			{
+				return element;
+			}
+
+			if (start < element.TagEnd || start >= element.End)
+			{
+				return null;
+			}
+
+			foreach (var child in element.Children)
+			{
+				if (Find(child, start) is { } found)
+				{
+					return found;
+				}
+			}
+
+			return null;
 		}
 	}
 
@@ -838,6 +933,9 @@ internal sealed partial class LayeredDocument
 		public LayerGeometry? Geometry { get; } = geometry;
 
 		public (double X, double Y)? Center { get; } = center;
+
+		/// <summary>The box of the element's shapes, recorded when a track scales it.</summary>
+		public (double MinX, double MinY, double MaxX, double MaxY)? Box { get; init; }
 
 		public List<LayerSpan> Spans { get; } = [];
 

@@ -273,10 +273,10 @@ internal ref partial struct MockupParser
 					ReadComponents(entry, valueSpan, document);
 					break;
 				case "use":
-					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads {MockupProblems.List(BodyKeys)}.", keySpan.Line, keySpan.Column);
+					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads {MockupProblems.List(BodyKeys)}.", keySpan);
 					break;
 				default:
-					Fail(MockupProblems.UnknownKey, $"'{key}' is not a key of a mockup. The keys are {MockupProblems.List(BodyKeys)}.", keySpan.Line, keySpan.Column);
+					Fail(MockupProblems.UnknownKey, $"'{key}' is not a key of a mockup. The keys are {MockupProblems.List(BodyKeys)}.", keySpan);
 					break;
 			}
 		}
@@ -344,7 +344,7 @@ internal ref partial struct MockupParser
 		var value = YamlReader.Read(_source, problems, _context.Limits, 1, 1, _context.Checkpoint, _spans, plainText: true);
 		foreach (var problem in problems)
 		{
-			Fail(MockupProblems.Yaml, problem.Message, problem.Line, problem.Column);
+			Fail(MockupProblems.Yaml, problem.Message, problem.Line, problem.Column, problem.Length);
 		}
 
 		var set = value is null ? null : ReadSet(name, value, new YamlSpan(1, 1, 0));
@@ -380,7 +380,7 @@ internal ref partial struct MockupParser
 	{
 		if (entry.Kind != MermaidValueKind.Sequence || entry.Items.Count == 0)
 		{
-			Fail(MockupProblems.InvalidValue, "'states' is a list of names, such as 'states: [Empty, List]'.", span.Line, span.Column);
+			Fail(MockupProblems.InvalidValue, "'states' is a list of names, such as 'states: [Empty, List]'.", span);
 			return;
 		}
 
@@ -391,13 +391,13 @@ internal ref partial struct MockupParser
 			var slug = MockupState.SlugOf(name);
 			if (slug.Length == 0)
 			{
-				Fail(MockupProblems.InvalidValue, "A state's name has a letter or a digit, such as Empty.", place.Line, place.Column);
+				Fail(MockupProblems.InvalidValue, "A state's name has a letter or a digit, such as Empty.", place);
 				continue;
 			}
 
 			if (document.States.Find(s => s.Slug == slug) is { } same)
 			{
-				Fail(MockupProblems.InvalidValue, $"The states '{same.Name}' and '{name}' give the same class, state-{slug}. Rename one.", place.Line, place.Column);
+				Fail(MockupProblems.InvalidValue, $"The states '{same.Name}' and '{name}' give the same class, state-{slug}. Rename one.", place);
 				continue;
 			}
 
@@ -424,7 +424,7 @@ internal ref partial struct MockupParser
 
 		if (names.Count == 0)
 		{
-			Fail(MockupProblems.InvalidValue, "'in' is a state's name or a list of them, such as 'in: Dialog' or 'in: [List, Dialog]'.", span.Line, span.Column);
+			Fail(MockupProblems.InvalidValue, "'in' is a state's name or a list of them, such as 'in: Dialog' or 'in: [List, Dialog]'.", span);
 			return;
 		}
 
@@ -665,7 +665,7 @@ internal ref partial struct MockupParser
 
 		if (!MockupPresets.Has(name))
 		{
-			Fail(MockupProblems.UnknownPreset, $"'{name}' is not a preset. The presets are {MockupProblems.List(MockupPresets.Names)}.", span.Line, span.Column);
+			Fail(MockupProblems.UnknownPreset, $"'{name}' is not a preset. The presets are {MockupProblems.List(MockupPresets.Names)}.", span);
 			return;
 		}
 
@@ -676,7 +676,7 @@ internal ref partial struct MockupParser
 	{
 		if (entry.Kind != MermaidValueKind.Mapping)
 		{
-			Fail(MockupProblems.InvalidValue, "'canvas' is a mapping, such as 'canvas: { width: 720 }'.", span.Line, span.Column);
+			Fail(MockupProblems.InvalidValue, "'canvas' is a mapping, such as 'canvas: { width: 720 }'.", span);
 			return;
 		}
 
@@ -689,7 +689,7 @@ internal ref partial struct MockupParser
 			var valueSpan = _spans.Value(entry, i);
 			if (key is not ("width" or "height"))
 			{
-				Fail(MockupProblems.UnknownKey, $"'{key}' is not a key of 'canvas'. The keys are width and height.", keySpan.Line, keySpan.Column);
+				Fail(MockupProblems.UnknownKey, $"'{key}' is not a key of 'canvas'. The keys are width and height.", keySpan);
 				continue;
 			}
 
@@ -698,7 +698,7 @@ internal ref partial struct MockupParser
 				|| pixels <= 0
 				|| pixels > 100_000)
 			{
-				Fail(MockupProblems.InvalidValue, $"The canvas's {key} is a number of pixels above 0, such as 720.", valueSpan.Line, valueSpan.Column);
+				Fail(MockupProblems.InvalidValue, $"The canvas's {key} is a number of pixels above 0, such as 720.", valueSpan);
 				continue;
 			}
 
@@ -723,7 +723,7 @@ internal ref partial struct MockupParser
 
 		if (list.Kind != MermaidValueKind.Sequence)
 		{
-			Fail(MockupProblems.InvalidElement, $"The children of '{owner}' are a list, with one '- tag: ...' line for each element.", span.Line, span.Column);
+			Fail(MockupProblems.InvalidElement, $"The children of '{owner}' are a list, with one '- tag: ...' line for each element.", span);
 			return;
 		}
 
@@ -745,7 +745,7 @@ internal ref partial struct MockupParser
 
 			if (item.Kind != MermaidValueKind.Mapping || item.Entries.Count != 1)
 			{
-				Fail(MockupProblems.InvalidElement, "An element is one key and its value, such as '- div.card: Draft the plan'. Its attributes and children are indented under the key.", itemSpan.Line, itemSpan.Column);
+				Fail(MockupProblems.InvalidElement, "An element is one key and its value, such as '- div.card: Draft the plan'. Its attributes and children are indented under the key.", itemSpan);
 				continue;
 			}
 
@@ -791,11 +791,11 @@ internal ref partial struct MockupParser
 				element.Name = value.String;
 				break;
 			case MermaidValueKind.String when element.Tag == "select":
-				Fail(MockupProblems.InvalidElement, SelectText, valueSpan.Line, valueSpan.Column);
+				Fail(MockupProblems.InvalidElement, SelectText, valueSpan);
 				break;
 			case MermaidValueKind.String when element.HoldsNothing:
 			case MermaidValueKind.Sequence when element.HoldsNothing:
-				Fail(MockupProblems.InvalidElement, HoldsNothing(element.Tag), valueSpan.Line, valueSpan.Column);
+				Fail(MockupProblems.InvalidElement, HoldsNothing(element.Tag), valueSpan);
 				break;
 			case MermaidValueKind.String:
 				element.Text = value.String;
@@ -814,7 +814,7 @@ internal ref partial struct MockupParser
 
 		if (element.Tag == "icon" && string.IsNullOrWhiteSpace(element.Name))
 		{
-			Fail(MockupProblems.InvalidElement, "An icon needs its name, such as '- icon: search' or '- icon: { name: search }'.", keySpan.Line, keySpan.Column);
+			Fail(MockupProblems.InvalidElement, "An icon needs its name, such as '- icon: search' or '- icon: { name: search }'.", keySpan);
 		}
 
 		return element;
@@ -882,19 +882,19 @@ internal ref partial struct MockupParser
 
 		if (run.Tag != "br" && !MockupRun.IsRunTag(run.Tag))
 		{
-			return NoElement(MockupProblems.InvalidElement, $"'{run.Tag}' is a box, and a box is not drawn inside a line of text. A run is span, strong, b, em, i, u, s, mark, a, small, code or kbd, and br breaks the line. Give the '{run.Tag}' a line of its own, or make the parent a '.row' to put boxes side by side.", keySpan.Line, keySpan.Column);
+			return NoElement(MockupProblems.InvalidElement, $"'{run.Tag}' is a box, and a box is not drawn inside a line of text. A run is span, strong, b, em, i, u, s, mark, a, small, code or kbd, and br breaks the line. Give the '{run.Tag}' a line of its own, or make the parent a '.row' to put boxes side by side.", keySpan);
 		}
 
 		if (run.Id is not null)
 		{
-			return NoElement(MockupProblems.InvalidElement, $"A run has no id, because an animation's target is a box. Give it a class, such as '{run.Tag}.{run.Id}'.", keySpan.Line, keySpan.Column);
+			return NoElement(MockupProblems.InvalidElement, $"A run has no id, because an animation's target is a box. Give it a class, such as '{run.Tag}.{run.Id}'.", keySpan);
 		}
 
 		if (run.Tag == "br")
 		{
 			if (value.Kind != MermaidValueKind.Null)
 			{
-				Fail(MockupProblems.InvalidElement, "A 'br' holds nothing, because it only breaks the line. Write it as '- br:', and put the text after it in a run of its own.", valueSpan.Line, valueSpan.Column);
+				Fail(MockupProblems.InvalidElement, "A 'br' holds nothing, because it only breaks the line. Write it as '- br:', and put the text after it in a run of its own.", valueSpan);
 			}
 
 			return run;
@@ -919,7 +919,7 @@ internal ref partial struct MockupParser
 					{
 						Fail(MockupProblems.InvalidElement, run.Tag == "a"
 							? $"A run takes no attribute but an a's text and href, and '{pair.Key}' is not one. Style a run with a rule, such as 'p a {{ color: red }}'."
-							: $"A run takes no attribute, and '{pair.Key}' is one. Write its text after its key, such as '- {run.Tag}: Friday', and style it with a rule, such as 'p {run.Tag} {{ color: red }}'.", place.Line, place.Column);
+							: $"A run takes no attribute, and '{pair.Key}' is one. Write its text after its key, such as '- {run.Tag}: Friday', and style it with a rule, such as 'p {run.Tag} {{ color: red }}'.", place);
 					}
 					else if (pair.Key == "href")
 					{
@@ -969,15 +969,15 @@ internal ref partial struct MockupParser
 			{
 				if (Array.IndexOf(NotBuiltAttributes, name) >= 0)
 				{
-					Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads {MockupProblems.List(Attributes)}.", keySpan.Line, keySpan.Column);
+					Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads {MockupProblems.List(Attributes)}.", keySpan);
 				}
 				else if (name == "rowspan")
 				{
-					Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan.Line, keySpan.Column);
+					Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan);
 				}
 				else
 				{
-					Fail(MockupProblems.UnknownAttribute, $"'{name}' is not an attribute. The attributes are {MockupProblems.List(Attributes)}.", keySpan.Line, keySpan.Column);
+					Fail(MockupProblems.UnknownAttribute, $"'{name}' is not an attribute. The attributes are {MockupProblems.List(Attributes)}.", keySpan);
 				}
 
 				continue;
@@ -986,7 +986,7 @@ internal ref partial struct MockupParser
 			var owners = AttributeTable[row].On;
 			if (owners.Length > 0 && Array.IndexOf(owners, element.Tag) < 0)
 			{
-				Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {MockupProblems.List(owners)}, and not of '{element.Tag}'.", keySpan.Line, keySpan.Column);
+				Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {MockupProblems.List(owners)}, and not of '{element.Tag}'.", keySpan);
 				continue;
 			}
 
@@ -1030,12 +1030,12 @@ internal ref partial struct MockupParser
 	{
 		if (element.IsToggle && shown is { } text)
 		{
-			Fail(MockupProblems.InvalidElement, $"An input of type {element.Type} shows no text. Put its label in an element beside it, such as '- p: Remember me'.", text.Line, text.Column);
+			Fail(MockupProblems.InvalidElement, $"An input of type {element.Type} shows no text. Put its label in an element beside it, such as '- p: Remember me'.", text);
 		}
 
 		if (toggled is { } place && !element.IsToggle)
 		{
-			Fail(MockupProblems.InvalidElement, "'checked' is for an input of type checkbox or radio, such as '- input: { type: checkbox, checked: true }'.", place.Line, place.Column);
+			Fail(MockupProblems.InvalidElement, "'checked' is for an input of type checkbox or radio, such as '- input: { type: checkbox, checked: true }'.", place);
 		}
 	}
 
@@ -1054,10 +1054,10 @@ internal ref partial struct MockupParser
 		switch (name)
 		{
 			case "text" or "children" when element.HoldsNothing:
-				Fail(MockupProblems.InvalidElement, HoldsNothing(element.Tag), keySpan.Line, keySpan.Column);
+				Fail(MockupProblems.InvalidElement, HoldsNothing(element.Tag), keySpan);
 				break;
 			case "text" when element.Tag == "select":
-				Fail(MockupProblems.InvalidElement, SelectText, keySpan.Line, keySpan.Column);
+				Fail(MockupProblems.InvalidElement, SelectText, keySpan);
 				break;
 			case "value" when element.Tag == "progress":
 				element.Value = Number(value, name, valueSpan, "A progress bar's 'value' is a number from 0, such as 'value: 0.4'.", above: false);
@@ -1097,7 +1097,7 @@ internal ref partial struct MockupParser
 					}
 					else
 					{
-						Fail(MockupProblems.InvalidValue, $"'{type}' is not an input's type. The types are {MockupProblems.List(MockupElement.InputTypes)}.", valueSpan.Line, valueSpan.Column);
+						Fail(MockupProblems.InvalidValue, $"'{type}' is not an input's type. The types are {MockupProblems.List(MockupElement.InputTypes)}.", valueSpan);
 					}
 				}
 
@@ -1115,7 +1115,7 @@ internal ref partial struct MockupParser
 					}
 					else
 					{
-						Fail(MockupProblems.InvalidValue, $"'colspan' is a whole number of columns from 1 to {MaxColumnSpan}, such as 'colspan: 2'.", valueSpan.Line, valueSpan.Column);
+						Fail(MockupProblems.InvalidValue, $"'colspan' is a whole number of columns from 1 to {MaxColumnSpan}, such as 'colspan: 2'.", valueSpan);
 					}
 				}
 
@@ -1163,7 +1163,7 @@ internal ref partial struct MockupParser
 					}
 					else
 					{
-						Fail(MockupProblems.InvalidValue, "'if' names a field of the row, such as 'if: late', or the field with '!' before it to draw the element when the field has no value, as 'if: \"!late\"'.", valueSpan.Line, valueSpan.Column);
+						Fail(MockupProblems.InvalidValue, "'if' names a field of the row, such as 'if: late', or the field with '!' before it to draw the element when the field has no value, as 'if: \"!late\"'.", valueSpan);
 					}
 				}
 
@@ -1197,7 +1197,7 @@ internal ref partial struct MockupParser
 
 						if (!CssText.IsIdentifier(one))
 						{
-							Fail(MockupProblems.InvalidValue, $"'{one}' is not a class name.", valueSpan.Line, valueSpan.Column);
+							Fail(MockupProblems.InvalidValue, $"'{one}' is not a class name.", valueSpan);
 							continue;
 						}
 
@@ -1221,7 +1221,7 @@ internal ref partial struct MockupParser
 
 		if (text is not ("true" or "false"))
 		{
-			Fail(MockupProblems.InvalidValue, $"'{name}' is true or false.", span.Line, span.Column);
+			Fail(MockupProblems.InvalidValue, $"'{name}' is true or false.", span);
 		}
 
 		return text == "true";
@@ -1237,7 +1237,7 @@ internal ref partial struct MockupParser
 
 		if (!MockupElement.TryNumber(text, out var number) || (above && number <= 0))
 		{
-			Fail(MockupProblems.InvalidValue, problem, span.Line, span.Column);
+			Fail(MockupProblems.InvalidValue, problem, span);
 			return null;
 		}
 
@@ -1255,27 +1255,28 @@ internal ref partial struct MockupParser
 			tag = "div";
 		}
 
+		var tagSpan = span with { Length = Math.Min(span.Length, tagEnd < 0 ? text.Length : tagEnd) };
 		var use = MockupComponent.IsName(tag);
 		if (use && !CssText.IsIdentifier(tag))
 		{
-			return NoElement(MockupProblems.InvalidElement, $"'{tag}' is not a component's name. A name is letters, digits, '-' and '_', such as PlanCard or plan-card.", span.Line, span.Column);
+			return NoElement(MockupProblems.InvalidElement, $"'{tag}' is not a component's name. A name is letters, digits, '-' and '_', such as PlanCard or plan-card.", tagSpan);
 		}
 
 		if (tag == "slot" && _reading is not null && key != "slot")
 		{
-			return NoElement(MockupProblems.InvalidElement, $"'{key}' is not a slot's key. A slot is the key 'slot' alone, as '- slot:' for the default slot or '- slot: actions' for a named one.", span.Line, span.Column);
+			return NoElement(MockupProblems.InvalidElement, $"'{key}' is not a slot's key. A slot is the key 'slot' alone, as '- slot:' for the default slot or '- slot: actions' for a named one.", span);
 		}
 
 		if (tag == "br" && !inLine)
 		{
-			return NoElement(MockupProblems.InvalidElement, "'br' is a line break inside a paragraph of runs, such as '- p: [First line, br:, Second line]'. Outside one, give each line an element of its own, such as '- p: First line'.", span.Line, span.Column);
+			return NoElement(MockupProblems.InvalidElement, "'br' is a line break inside a paragraph of runs, such as '- p: [First line, br:, Second line]'. Outside one, give each line an element of its own, such as '- p: First line'.", tagSpan);
 		}
 
 		if (tag != "br" && !use && (tag == "slot" ? _reading is null : Array.IndexOf(Tags, tag) < 0))
 		{
 			return tag == "slot"
-				? NoElement(MockupProblems.InvalidElement, "'slot' is only for a component's body.", span.Line, span.Column)
-				: NoElement(MockupProblems.UnknownTag, $"'{tag}' is not a tag. The tags are {MockupProblems.List(Tags)}.", span.Line, span.Column);
+				? NoElement(MockupProblems.InvalidElement, "'slot' is only for a component's body.", tagSpan)
+				: NoElement(MockupProblems.UnknownTag, $"'{tag}' is not a tag. The tags are {MockupProblems.List(Tags)}.", tagSpan);
 		}
 
 		var element = new MockupElement { Tag = tag, Line = span.Line, Column = span.Column };
@@ -1287,7 +1288,7 @@ internal ref partial struct MockupParser
 			var name = next < 0 ? text[(at + 1)..] : text.Slice(at + 1, next);
 			if (!CssText.IsIdentifier(name))
 			{
-				return NoElement(MockupProblems.InvalidElement, $"'{key}' is not an element's key. A key is a tag, then at most one #id, then any number of .class, such as 'div#main.card'.", span.Line, span.Column + at);
+				return NoElement(MockupProblems.InvalidElement, $"'{key}' is not an element's key. A key is a tag, then at most one #id, then any number of .class, such as 'div#main.card'.", span.Line, span.Column + at, 1 + name.Length);
 			}
 
 			if (mark == '.')
@@ -1296,18 +1297,18 @@ internal ref partial struct MockupParser
 			}
 			else if (element.Id is not null || element.Classes.Count > 0)
 			{
-				return NoElement(MockupProblems.InvalidElement, $"'{key}' is not an element's key. The one #id comes before the classes, such as 'div#main.card'.", span.Line, span.Column + at);
+				return NoElement(MockupProblems.InvalidElement, $"'{key}' is not an element's key. The one #id comes before the classes, such as 'div#main.card'.", span.Line, span.Column + at, 1 + name.Length);
 			}
 			else if (_reading is not null)
 			{
-				Fail(MockupProblems.InvalidElement, $"The id '{name}' is in the body of the component {_reading.Name}, which each use draws again, and an id names one element. Write a class, such as '{tag}.{name}', or give the use an id, as '- {_reading.Name}#{name}:'.", span.Line, span.Column + at);
+				Fail(MockupProblems.InvalidElement, $"The id '{name}' is in the body of the component {_reading.Name}, which each use draws again, and an id names one element. Write a class, such as '{tag}.{name}', or give the use an id, as '- {_reading.Name}#{name}:'.", span.Line, span.Column + at, 1 + name.Length);
 			}
 			else
 			{
 				element.Id = name.ToString();
 				if (!_ids.Add(element.Id))
 				{
-					return NoElement(MockupProblems.DuplicateId, $"The id '{element.Id}' is used twice. An id names one element, so use a class for several.", span.Line, span.Column + at);
+					return NoElement(MockupProblems.DuplicateId, $"The id '{element.Id}' is used twice. An id names one element, so use a class for several.", span.Line, span.Column + at, 1 + name.Length);
 				}
 			}
 
@@ -1384,7 +1385,7 @@ internal ref partial struct MockupParser
 		var reason = UnquotedReason(value);
 		return reason is null
 			? null
-			: MockupProblems.Error(MockupProblems.Yaml, $"The text '{text}' {reason}, so it needs quotes. Write {Quoted(text)}.", problem.Line, start + 1);
+			: MockupProblems.Error(MockupProblems.Yaml, $"The text '{text}' {reason}, so it needs quotes. Write {Quoted(text)}.", problem.Line, start + 1, text.Length);
 	}
 
 	/// <summary>Why YAML does not read <paramref name="value"/> as a plain text, or <c>null</c> when it may be what it looks like.</summary>
@@ -1474,7 +1475,7 @@ internal ref partial struct MockupParser
 			return value.String;
 		}
 
-		Fail(MockupProblems.InvalidValue, $"'{key}' is a text.", span.Line, span.Column);
+		Fail(MockupProblems.InvalidValue, $"'{key}' is a text.", span);
 		return null;
 	}
 
@@ -1544,7 +1545,7 @@ internal ref partial struct MockupParser
 		return (line, offset - lineStart + 1);
 	}
 
-	private MockupDocument? Fail(string code, string message, int line, int column)
+	private MockupDocument? Fail(string code, string message, int line, int column, int length = 0)
 	{
 		_failed = true;
 		if (_onePerPlace is not null && !_onePerPlace.Add((line, column)))
@@ -1552,13 +1553,19 @@ internal ref partial struct MockupParser
 			return null;
 		}
 
-		_context.Add(MockupProblems.Error(code, _prefix + message, line, column));
+		_context.Add(MockupProblems.Error(code, _prefix + message, line, column, length));
 		return null;
 	}
 
-	private MockupElement? NoElement(string code, string message, int line, int column)
+	private MockupDocument? Fail(string code, string message, YamlSpan span) =>
+		Fail(code, message, span.Line, span.Column, span.Length);
+
+	private MockupElement? NoElement(string code, string message, int line, int column, int length = 0)
 	{
-		Fail(code, message, line, column);
+		Fail(code, message, line, column, length);
 		return null;
 	}
+
+	private MockupElement? NoElement(string code, string message, YamlSpan span) =>
+		NoElement(code, message, span.Line, span.Column, span.Length);
 }

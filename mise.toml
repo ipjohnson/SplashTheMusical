@@ -586,6 +586,26 @@ description = "Install the packages of mise run transpiled as they would be publ
 depends = ["transpiled"]
 run = "bash tools/packages/transpiled-svg.sh"
 
+[tasks.flutter-viewer]
+description = "Check the Flutter viewer viewers/flutter and its example over the pub package of mise run transpiled: dart format, flutter analyze and the tests. Needs the Flutter SDK on PATH. The golden tests run on Linux only"
+run = "bash viewers/flutter/tool/check.sh"
+
+[tasks.dart-git]
+description = "Write the tree of the branch dart from the pub packages of mise run transpiled and viewers/flutter: splash_the_musical, splash_the_musical_icons and splash_the_musical_viewer, the icons and the viewer depending on splash_the_musical by git at the url and ref given. Writes .artifacts/dart-git"
+usage = '''
+arg "[url]" help="The git url the packages name. https://github.com/ipjohnson/SplashTheMusical when left out" default=""
+arg "[ref]" help="The ref they name. dart-v<version> when left out" default=""
+'''
+run = 'bash tools/packages/dart-git.sh "${usage_url}" "${usage_ref}"'
+
+[tasks.dart-git-check]
+description = "Commit the tree of mise run dart-git to a throwaway git repository, tag it, and resolve and draw StmDiagram through it in an app outside the checkout with flutter pub get and flutter test. Needs flutter on PATH and the pub packages of mise run transpiled"
+run = "bash tools/packages/dart-git-check.sh"
+
+[tasks.flutter-viewer-goldens]
+description = "Rewrite the goldens of viewers/flutter/test/goldens in a Linux x64 Docker container with the Flutter of CI's flutter-viewer job. Needs Docker and the pub package of mise run transpiled"
+run = "bash viewers/flutter/tool/goldens.sh"
+
 [tasks.cli-compare]
 description = "Run .NET's stm and the npm stm of mise run transpiled on corpus cases and the checks of the command line, compare stdout, stderr, exit codes and files byte for byte and the PNGs by L4's similarity, and fail on a difference that tools/packages/cli-compare-differences.txt does not list. Writes .artifacts/cli-compare/report.md and the side-by-side sheets"
 usage = '''
@@ -594,6 +614,18 @@ flag "--no-png" help="Leave out the PNGs, and with them Chromium, as CI runs it"
 '''
 depends = ["transpiled"]
 run = 'bash tools/packages/cli-compare.sh $([ "${usage_no_png:-false}" = "true" ] && echo --no-png) "${usage_cases}"'
+
+[tasks.viewer-web]
+description = "Build the npm package splash-the-musical-viewer of viewers/web over the package of mise run transpiled, and its sample page, then hold the SVG <stm-diagram> draws in Chromium to .NET's and drive its input and controller. Writes .artifacts/viewer-web"
+depends = ["transpiled"]
+run = "bash viewers/web/test.sh"
+
+[tasks.viewer-web-sample]
+description = "Serve the sample page of <stm-diagram> at http://127.0.0.1:8080/. Builds it with viewers/web/build.sh when .artifacts/viewer-web has none, which needs mise run transpiled first"
+run = [
+  "test -d .artifacts/viewer-web/sample/site || bash viewers/web/build.sh",
+  "node viewers/web/sample/serve.mjs .artifacts/viewer-web/sample/site 8080",
+]
 
 [tasks.swim-stm]
 description = "Fetch InauguralSwim at the head of its main and run swim check on tools/swim/stm.swim.json, the layout project and the core. Writes the problems by rule and by folder to .artifacts/swim-stm/report.md and exits 0 whatever it finds. With no problem it also runs swim build, tsc and dart analyze and reports them"

@@ -5,6 +5,12 @@ accept	yes
 actor	core	ASP.NET Core	participant
 actor	framework	ASP.NET	participant
 actor	session	Session Store	participant
+actor-rect	core	actor-bottom
+actor-rect	core	actor-top
+actor-rect	framework	actor-bottom
+actor-rect	framework	actor-top
+actor-rect	session	actor-bottom
+actor-rect	session	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -13,6 +13,28 @@ actor	TTSpeech	🔊 Text-to-Speech	participant
 actor	User	👤 WhatsApp User	participant
 actor	WA	WhatsApp API	participant
 actor	Webhook	🔗 Webhook Endpoint	participant
+actor-rect	Chainlit	actor-bottom
+actor-rect	Chainlit	actor-top
+actor-rect	ImageGen	actor-bottom
+actor-rect	ImageGen	actor-top
+actor-rect	LLM	actor-bottom
+actor-rect	LLM	actor-top
+actor-rect	Memory	actor-bottom
+actor-rect	Memory	actor-top
+actor-rect	MongoDB	actor-bottom
+actor-rect	MongoDB	actor-top
+actor-rect	Response	actor-bottom
+actor-rect	Response	actor-top
+actor-rect	Router	actor-bottom
+actor-rect	Router	actor-top
+actor-rect	TTSpeech	actor-bottom
+actor-rect	TTSpeech	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
+actor-rect	WA	actor-bottom
+actor-rect	WA	actor-top
+actor-rect	Webhook	actor-bottom
+actor-rect	Webhook	actor-top
 block	alt	Message Type = Text
 config	look	"neo"
 config	theme	"redux-color"

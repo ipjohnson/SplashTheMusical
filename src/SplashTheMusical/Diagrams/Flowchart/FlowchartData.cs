@@ -149,8 +149,20 @@ internal sealed class FlowNode
 	/// <summary>The labels of a shape that draws more than one, each with the top left corner of its box, or <c>null</c>.</summary>
 	public IReadOnlyList<(FlowchartLabelBox Box, double X, double Y)>? Labels { get; set; }
 
+	/// <summary>
+	/// The labels of a shape that draws them in groups of the class <c>text</c>, as <c>classBox</c>'s
+	/// <c>g.members-group</c>, or <c>null</c>. A node with groups has no <see cref="Labels"/>.
+	/// </summary>
+	public IReadOnlyList<FlowLabelGroup>? LabelGroups { get; set; }
+
 	public FlowNode Clone() => (FlowNode)MemberwiseClone();
 }
+
+/// <summary>
+/// A <c>g</c> of a shape's labels with its class, at its translate, and each label's <c>g.label</c> at its offset in the
+/// group.
+/// </summary>
+internal readonly record struct FlowLabelGroup(string Class, double X, double Y, IReadOnlyList<(FlowchartLabelBox Box, double Y)> Labels);
 
 /// <summary>
 /// A step edge of <c>FlowDB.getData</c>: its <c>step</c>, the highest step of the diagram, the seconds of one step from

@@ -39,24 +39,27 @@ internal static class InfoParser
 		var tokens = Lex(source, context.BodyStart, lexerErrors);
 		var document = new InfoDocument();
 		var parserErrors = new List<string>();
-		Read(source, tokens, document, parserErrors);
+		var refused = Read(source, tokens, document, parserErrors);
 		if (lexerErrors.Count == 0 && parserErrors.Count == 0)
 		{
 			return document;
 		}
 
-		var (line, column) = Position(source, context.BodyStart);
-		context.AddError($"Parsing failed: {string.Join('\n', lexerErrors)} {string.Join('\n', parserErrors)}".Trim(), line, column);
+		var message = $"Parsing failed: {string.Join('\n', lexerErrors)} {string.Join('\n', parserErrors)}".Trim();
+		var (start, length) = LangiumError.Skipped(lexerErrors.Count > 0 ? lexerErrors[0] : null)
+			?? (refused < 0 ? (context.BodyStart, 0) : (tokens[refused].Start, DiagramParseContext.TokenLength(source, tokens[refused].Start, tokens[refused].Length)));
+		var (line, column) = Position(source, Math.Min(start, source.Length));
+		context.AddError(message, line, column, length);
 		return null;
 	}
 
-	private static void Read(ReadOnlySpan<char> source, List<Token> tokens, InfoDocument document, List<string> errors)
+	private static int Read(ReadOnlySpan<char> source, List<Token> tokens, InfoDocument document, List<string> errors)
 	{
 		var at = SkipNewLines(tokens, 0);
 		if (tokens[at].Kind != Kind.Info)
 		{
 			errors.Add(Error(source, tokens[at], "Expecting token of type 'info' but found `" + Image(source, tokens[at]) + "`."));
-			return;
+			return at;
 		}
 
 		at = SkipNewLines(tokens, at + 1);
@@ -91,14 +94,17 @@ internal static class InfoParser
 			else if (tokens[at].Kind != Kind.End)
 			{
 				errors.Add(Error(source, tokens[at], "Expecting token of type 'NEWLINE' but found `" + Image(source, tokens[at]) + "`."));
-				return;
+				return at;
 			}
 		}
 
 		if (tokens[at].Kind != Kind.End)
 		{
 			errors.Add(Error(source, tokens[at], "Redundant input, expecting EOF but found: " + Image(source, tokens[at])));
+			return at;
 		}
+
+		return -1;
 	}
 
 	private static int SkipNewLines(List<Token> tokens, int at)

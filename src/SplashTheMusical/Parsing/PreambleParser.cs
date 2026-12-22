@@ -196,15 +196,37 @@ internal static class PreambleParser
 			}
 			else
 			{
+				var place = ConfigPlace(yaml, indent, limits, firstLine, checkpoint);
 				diagnostics.Add(new MermaidDiagnostic(
 					DiagnosticSeverity.Warning,
 					$"The front matter config is ignored because it is a {config.Kind}, not a mapping.",
-					firstLine,
-					1));
+					place.Line,
+					place.Column)
+				{ Length = place.Length });
 			}
 		}
 
 		return true;
+	}
+
+	/// <summary>
+	/// The place of the front matter's <c>config</c> value, from a second read with places, because only a config that
+	/// is refused needs it. The start of the front matter when it has no place.
+	/// </summary>
+	private static YamlSpan ConfigPlace(
+		ReadOnlySpan<char> yaml,
+		ReadOnlySpan<char> indent,
+		ResourceLimits limits,
+		int firstLine,
+		Checkpoint checkpoint)
+	{
+		var spans = new YamlSpans(indent.Length);
+		var root = indent.IsEmpty
+			? YamlReader.Read(yaml, [], limits, firstLine, checkpoint: checkpoint, spans: spans)
+			: YamlReader.Read(Unindent(yaml, indent), [], limits, firstLine, checkpoint: checkpoint, spans: spans);
+		var index = root is { Kind: MermaidValueKind.Mapping } ? root.IndexOfKey("config") : -1;
+		var place = index < 0 ? default : spans.Value(root!, index);
+		return place.Line > 0 ? place : new YamlSpan(firstLine, 1, 0);
 	}
 
 	/// <summary>

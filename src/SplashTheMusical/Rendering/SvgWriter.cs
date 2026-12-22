@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using InauguralSwim;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Rendering;
@@ -1100,10 +1101,17 @@ public sealed class SvgWriter
 			Array.Resize(ref styles.Nodes, _depth * 2);
 			Array.Resize(ref styles.OutputNames, _depth * 2);
 			Array.Resize(ref styles.Uses, _depth * 2);
+			Array.Resize(ref styles.Matrices, _depth * 2);
+			Array.Resize(ref styles.Isolates, _depth * 2);
 		}
 
 		styles.Nodes[_depth] = styles.Elements.Element(name, _depth == 0 ? null : styles.Nodes[_depth - 1]);
 		styles.Uses[_depth] = null;
+		styles.Isolates[_depth] = false;
+
+		// An element's matrix is its parent's until its start tag is written, which for the root waits through title and
+		// desc, so a child never reads one that is not set.
+		styles.Matrices[_depth] = _depth == 0 ? Affine.Identity : styles.Matrices[_depth - 1];
 		_elements[_depth++] = svgName;
 		_startTagOpen = true;
 		_attributeCount = 0;
@@ -1124,6 +1132,12 @@ public sealed class SvgWriter
 		}
 		else if (styles.SkipDepth < 0 && styles.RecordingDepth != depth && styles.OutputNames[depth].Length > 0)
 		{
+			if (styles.Isolates[depth] && styles.TextPending)
+			{
+				Write(styles.OutputNames[depth] == "text" ? "<tspan x=\"0\"></tspan>"u8 : "<text></text>"u8);
+				styles.TextPending = false;
+			}
+
 			Write("</"u8);
 			WriteAscii(styles.OutputNames[depth]);
 			Write(">"u8);
@@ -1155,6 +1169,11 @@ public sealed class SvgWriter
 			styles.SkipDepth = -1;
 		}
 
+		if (styles.DefinitionsDepth == depth)
+		{
+			styles.DefinitionsDepth = -1;
+		}
+
 		ElementClosed();
 	}
 
@@ -1171,6 +1190,11 @@ public sealed class SvgWriter
 
 		// The values the cascade adds follow the element's own, and are dropped once the tag is written.
 		var mark = styles.Elements.Length;
+		var resolved = styles.Resolved;
+		resolved.Clear();
+		var name = styles.Styles.Resolve(node, resolved, out var clip);
+		styles.OutputNames[depth] = name;
+		DrawPendingText(styles, node, depth, name, selfClosing);
 		if (styles.Layers is { } layers)
 		{
 			var toDocument = ReferenceEquals(styles.Target, styles.Document);
@@ -1179,23 +1203,67 @@ public sealed class SvgWriter
 				layers.TagStarts(depth);
 			}
 
-			WriteResolvedStartTag(styles, node, depth, selfClosing);
-			layers.TagWritten(depth, styles.OutputNames[depth], styles.Resolved, node.Style, toDocument);
+			WriteResolvedStartTag(styles, node, depth, name, clip, selfClosing);
+			layers.TagWritten(depth, name, resolved, node.Style, toDocument);
 		}
 		else
 		{
-			WriteResolvedStartTag(styles, node, depth, selfClosing);
+			WriteResolvedStartTag(styles, node, depth, name, clip, selfClosing);
 		}
 
 		styles.Elements.Truncate(mark);
 	}
 
-	private void WriteResolvedStartTag(AttributeOutput styles, CssElement node, int depth, bool selfClosing)
+	// vector_graphics draws a text when the next text starts, under the clip and the layer in force then, so over the
+	// shapes written between. A text still to be drawn is drawn by an empty text, which a browser draws as nothing, before
+	// a drawn shape, before an element that clips or makes a layer, and inside that element before it ends.
+	private void DrawPendingText(AttributeOutput styles, CssElement node, int depth, string name, bool selfClosing)
+	{
+		if (styles.DefinitionsDepth >= 0 || styles.RecordingDepth >= 0)
+		{
+			return;
+		}
+
+		if (name is "defs" or "clipPath" or "mask" or "linearGradient" or "radialGradient")
+		{
+			styles.DefinitionsDepth = depth;
+			return;
+		}
+
+		var isolates = node.HasAttribute("clip-path") || (depth > 0 && node.Name == "svg")
+			|| (!selfClosing && name is "g" or "svg" && DrawnInLayer(styles.Resolved));
+		styles.Isolates[depth] = isolates;
+		var draws = name is "rect" or "circle" or "ellipse" or "line" or "polyline" or "polygon" or "path"
+			&& node.Style is not { WrittenFill: "none", WrittenStroke: "none" };
+		if (styles.TextPending && (isolates || draws))
+		{
+			Write("<text></text>"u8);
+			styles.TextPending = false;
+		}
+	}
+
+	// vector_graphics draws a group in a layer when its fill-opacity times its opacity, or its opacity where it has no
+	// fill-opacity, is above 0 and below 1. The attribute output writes no colour with an alpha and no mix-blend-mode.
+	private static bool DrawnInLayer(ResolvedAttributes resolved)
+	{
+		var opacity = Opacity(resolved, "opacity");
+		var layer = Opacity(resolved, "fill-opacity") is { } fill ? fill * (opacity ?? 1) : opacity;
+		return layer is > 0 and < 1;
+
+		static double? Opacity(ResolvedAttributes resolved, string name) =>
+			resolved.TryGet(name, out var text) && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
+				? Math.Clamp(value, 0, 1)
+				: null;
+	}
+
+	private void WriteResolvedStartTag(AttributeOutput styles, CssElement node, int depth, string name, ViewportClip? clip, bool selfClosing)
 	{
 		var resolved = styles.Resolved;
-		resolved.Clear();
-		var name = styles.Styles.Resolve(node, resolved, out var clip);
-		styles.OutputNames[depth] = name;
+
+		// Every element sets its matrix before any return, because a marker's children read it.
+		var own = resolved.TryGet("transform", out var transform) && Affine.Parse(transform) is { } parsed ? parsed : Affine.Identity;
+		styles.Matrices[depth] = depth > 0 ? styles.Matrices[depth - 1].Then(own)
+			: resolved.ViewBox() is { } viewBox ? Affine.Translate(-viewBox.X, -viewBox.Y) : Affine.Identity;
 		if (name == "marker")
 		{
 			// The marker's children are written to the marker, and drawn where a path names it. The marker keeps its
@@ -1242,8 +1310,10 @@ public sealed class SvgWriter
 
 		if (name is "text" or "tspan")
 		{
-			styles.Text.Place(node, resolved, styles.HoldsText);
-			if (name == "tspan" && depth > 0 && styles.OutputNames[depth - 1] is "tspan" or "")
+			// An inner tspan is written as its text, which continues its parent's run.
+			var inner = name == "tspan" && depth > 0 && styles.OutputNames[depth - 1] is "tspan" or "";
+			styles.Text.Place(node, resolved, styles.HoldsText, inner ? Affine.Identity : styles.Matrices[depth]);
+			if (inner)
 			{
 				// flutter_svg applies the transforms twice to a tspan inside a tspan, so one that draws nothing of its own is
 				// written as its text alone.
@@ -1303,6 +1373,7 @@ public sealed class SvgWriter
 		}
 
 		Write(selfClosing ? "/>"u8 : ">"u8);
+		styles.TextPending |= name == "text";
 	}
 
 	// The ends of a path, line or polyline with marker-start or marker-end, whose markers are drawn after it ends.
@@ -1601,7 +1672,22 @@ public sealed class SvgWriter
 		public CssElement[] Nodes = new CssElement[16];
 		public string[] OutputNames = new string[16];
 		public MarkerUse?[] Uses = new MarkerUse?[16];
+
+		/// <summary>Each open element's transform to the root's viewport, as flutter_svg composes it.</summary>
+		public Affine[] Matrices = new Affine[16];
+
+		/// <summary>
+		/// Whether each open element clips what it holds or makes a layer of it in flutter_svg, so text drawn in it is drawn
+		/// before it ends.
+		/// </summary>
+		public bool[] Isolates = new bool[16];
+
+		/// <summary>Whether a text was written that flutter_svg has not drawn yet.</summary>
+		public bool TextPending;
 		public int SkipDepth = -1;
+
+		/// <summary>The depth of the defs, clipPath, mask or gradient that holds the element being written, or -1.</summary>
+		public int DefinitionsDepth = -1;
 		public LayerRecording? Layers;
 		public bool HoldsText;
 		public int ClipCount;
@@ -1636,7 +1722,7 @@ public sealed class SvgWriter
 
 		/// <summary>About how many bytes the output keeps between renders.</summary>
 		public long RetainedBytes =>
-			Elements.RetainedBytes + (Waiting?.Capacity ?? 0) + ((long)Nodes.Length * 3 * IntPtr.Size) + RecordedBytes();
+			Elements.RetainedBytes + (Waiting?.Capacity ?? 0) + ((long)Nodes.Length * ((3 * IntPtr.Size) + (6 * sizeof(double)) + sizeof(bool))) + RecordedBytes();
 
 		private long RecordedBytes()
 		{
@@ -1673,8 +1759,10 @@ public sealed class SvgWriter
 			RecordingTarget = null;
 			RecordingDepth = -1;
 			SkipDepth = -1;
+			DefinitionsDepth = -1;
 			Layers = null;
 			HoldsText = false;
+			TextPending = false;
 			ClipCount = 0;
 			RootWaiting = false;
 			Waiting?.Reset();

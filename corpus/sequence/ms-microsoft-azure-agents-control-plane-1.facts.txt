@@ -7,6 +7,16 @@ actor	Entra	Entra ID	participant
 actor	Facts	Fabric IQ Facts	participant
 actor	Sentinel	Sentinel	participant
 actor	Trigger	Scheduled/Event Trigger	participant
+actor-rect	Agent	actor-bottom
+actor-rect	Agent	actor-top
+actor-rect	Entra	actor-bottom
+actor-rect	Entra	actor-top
+actor-rect	Facts	actor-bottom
+actor-rect	Facts	actor-top
+actor-rect	Sentinel	actor-bottom
+actor-rect	Sentinel	actor-top
+actor-rect	Trigger	actor-bottom
+actor-rect	Trigger	actor-top
 block	alt	Anomaly detected
 block	alt	Critical risk
 block	loop	For each active user

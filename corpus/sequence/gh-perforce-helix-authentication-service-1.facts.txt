@@ -7,6 +7,16 @@ actor	I	IdP	participant
 actor	P	p4d	participant
 actor	S	Swarm	participant
 actor	X	extension	participant
+actor-rect	H	actor-bottom
+actor-rect	H	actor-top
+actor-rect	I	actor-bottom
+actor-rect	I	actor-top
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
+actor-rect	X	actor-bottom
+actor-rect	X	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

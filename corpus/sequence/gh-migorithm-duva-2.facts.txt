@@ -5,6 +5,10 @@ accept	yes
 actor	C	Client	actor
 actor	F	Follower	participant
 actor	L	Leader	participant
+actor-rect	F	actor-bottom
+actor-rect	F	actor-top
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -1,11 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>The behaviour STM's web and Flutter viewers share: the camera, the hit index and the animation player's timing.</Description>
+    <Description>The behaviour STM's web and Flutter viewers share: the camera, the hit index, the animation player's timing, the collapse state, the plan of a collapse's motion and the source classifier of the editors.</Description>
     <!-- The viewers reach it through the npm and pub packages that mise run transpiled writes, not through NuGet. -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <Using Remove="System.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SplashTheMusical.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SplashTheMusical/SplashTheMusical.csproj" />

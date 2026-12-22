@@ -7,6 +7,14 @@ actor	Catalog	Catalog	participant
 actor	Provider	Provider	participant
 actor	Scheduler	Scheduler	participant
 actor	User	User	actor
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	Catalog	actor-bottom
+actor-rect	Catalog	actor-top
+actor-rect	Provider	actor-bottom
+actor-rect	Provider	actor-top
+actor-rect	Scheduler	actor-bottom
+actor-rect	Scheduler	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

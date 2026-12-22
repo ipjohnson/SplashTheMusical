@@ -4,6 +4,10 @@
 accept	yes
 actor	S0	shard-0	participant
 actor	S1	shard-1	participant
+actor-rect	S0	actor-bottom
+actor-rect	S0	actor-top
+actor-rect	S1	actor-bottom
+actor-rect	S1	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -5,6 +5,12 @@ accept	yes
 actor	A	Qwen Agent (local)	participant
 actor	T	Local Tool	participant
 actor	U	User	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	T	actor-bottom
+actor-rect	T	actor-top
+actor-rect	U	actor-bottom
+actor-rect	U	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

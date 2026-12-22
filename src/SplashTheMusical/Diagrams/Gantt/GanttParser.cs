@@ -412,7 +412,7 @@ internal ref struct GanttParser
 		var message = string.Create(
 			CultureInfo.InvariantCulture,
 			$"Parse error on line {line}:\n{Excerpt(offset)}\nExpecting {(_expected is { Length: > 0 } ? _expected : "a statement")}, got '{token.Kind}'");
-		context.AddError(message, line + bodyLine - 1, column);
+		context.AddError(message, line + bodyLine - 1, column, DiagramParseContext.TokenLength(_text, offset, token.Length));
 	}
 
 	/// <summary>jison's <c>showPosition</c>: the line up to the error and a caret under it.</summary>

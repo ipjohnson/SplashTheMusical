@@ -6,6 +6,14 @@ actor	CNI	CNI	participant
 actor	CNS	CNS	participant
 actor	CRI	CRI	participant
 actor	Filesystem queue	Filesystem queue	participant
+actor-rect	CNI	actor-bottom
+actor-rect	CNI	actor-top
+actor-rect	CNS	actor-bottom
+actor-rect	CNS	actor-top
+actor-rect	CRI	actor-bottom
+actor-rect	CRI	actor-top
+actor-rect	Filesystem queue	actor-bottom
+actor-rect	Filesystem queue	actor-top
 block	alt	CNS Responds
 block	alt	IP Released
 config	look	"neo"

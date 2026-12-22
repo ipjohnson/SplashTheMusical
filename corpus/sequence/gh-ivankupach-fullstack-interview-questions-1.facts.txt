@@ -6,6 +6,14 @@ actor	A	Attacker	participant
 actor	App	App: fetch URL feature	participant
 actor	M	Cloud metadata service	participant
 actor	V	Egress validation	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	M	actor-bottom
+actor-rect	M	actor-top
+actor-rect	V	actor-bottom
+actor-rect	V	actor-top
 block	alt	Allowlist + IP check
 config	look	"neo"
 config	theme	"redux-color"

@@ -4,6 +4,10 @@
 accept	yes
 actor	Content timeline	Content timeline	participant
 actor	Device timeline	Device timeline	participant
+actor-rect	Content timeline	actor-bottom
+actor-rect	Content timeline	actor-top
+actor-rect	Device timeline	actor-bottom
+actor-rect	Device timeline	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -6,6 +6,14 @@ actor	Factory	折扣策略工厂	participant
 actor	Main	主模块	participant
 actor	RentalCalculator	计算模块	participant
 actor	Strategy	折扣策略	participant
+actor-rect	Factory	actor-bottom
+actor-rect	Factory	actor-top
+actor-rect	Main	actor-bottom
+actor-rect	Main	actor-top
+actor-rect	RentalCalculator	actor-bottom
+actor-rect	RentalCalculator	actor-top
+actor-rect	Strategy	actor-bottom
+actor-rect	Strategy	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

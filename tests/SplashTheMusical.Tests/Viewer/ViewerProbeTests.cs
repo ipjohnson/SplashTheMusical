@@ -60,6 +60,33 @@ public class ViewerProbeTests
 	}
 
 	[VerifyTest]
+	public void TheScriptClassifiesEachSourceOfTheClassifierTests()
+	{
+		var script = ViewerProbe.Script();
+		var problems = new List<string>();
+		string[] sources = [SourceClassifierTests.Flowchart, SourceClassifierTests.Mockup, SourceClassifierTests.FrontMatter, SourceClassifierTests.Fallback, .. SourceClassifierTests.TypeSources.Values];
+		foreach (var source in sources)
+		{
+			if (!script.Contains(ViewerProbe.Escape(source) + "\n", StringComparison.Ordinal))
+			{
+				problems.Add($"viewer.txt has no line {ViewerProbe.Escape(source)}");
+			}
+		}
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[VerifyTest]
+	public void AClassifyCasePrintsEachSpanAndReadsItsEscapes()
+	{
+		var lines = ViewerProbe.Lines("classify graph TD; A-->B\\n%% x\\\\y\tz");
+
+		LineAssert.Equal(lines, ["classify graph TD; A-->B\\n%% x\\\\y\tz | 0 5 diagram-type, 6 2 keyword, 8 1 punctuation, 10 1 id, 11 3 operator, 14 1 id, 16 8 comment"]);
+		ViewerProbe.Unescape("a\\nb\\\\c\\td\\re").Should().Be("a\nb\\c\td\re");
+		Throws<FormatException>(() => ViewerProbe.Unescape("a\\qb"));
+	}
+
+	[VerifyTest]
 	public void AnUnknownSegmentIsRefused()
 	{
 		Throws<FormatException>(() => ViewerProbe.Lines("camera; spin 1"));

@@ -7,6 +7,16 @@ actor	OS	Desktop notification plugin	participant
 actor	Rust	notifications commands/manager	participant
 actor	UI	MeetingContext or AiErrorToastHost	participant
 actor	User	User	participant
+actor-rect	Feature	actor-bottom
+actor-rect	Feature	actor-top
+actor-rect	OS	actor-bottom
+actor-rect	OS	actor-top
+actor-rect	Rust	actor-bottom
+actor-rect	Rust	actor-top
+actor-rect	UI	actor-bottom
+actor-rect	UI	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 block	opt	Desktop notification enabled
 config	look	"neo"
 config	theme	"redux-color"

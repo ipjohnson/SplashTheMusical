@@ -4,6 +4,10 @@
 accept	yes
 actor	API	API	participant
 actor	UI	UI	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	UI	actor-bottom
+actor-rect	UI	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

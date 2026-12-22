@@ -11,6 +11,22 @@ actor	SRE	SRE Agent	participant
 actor	Security	Security Agent	participant
 actor	UI	Streamlit UI	participant
 actor	User	User	actor
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	LLM	actor-bottom
+actor-rect	LLM	actor-top
+actor-rect	Qdrant	actor-bottom
+actor-rect	Qdrant	actor-top
+actor-rect	RAG	actor-bottom
+actor-rect	RAG	actor-top
+actor-rect	Referee	actor-bottom
+actor-rect	Referee	actor-top
+actor-rect	SRE	actor-bottom
+actor-rect	SRE	actor-top
+actor-rect	Security	actor-bottom
+actor-rect	Security	actor-top
+actor-rect	UI	actor-bottom
+actor-rect	UI	actor-top
 block	alt	Rate limit (429)
 block	alt	Rate limit (429)
 block	alt	Rate limit (429)

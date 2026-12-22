@@ -6,6 +6,14 @@ actor	Export	export_trial()	participant
 actor	Job	Job	participant
 actor	MLflow	MLflow	participant
 actor	Plugin	OtelPlugin	participant
+actor-rect	Export	actor-bottom
+actor-rect	Export	actor-top
+actor-rect	Job	actor-bottom
+actor-rect	Job	actor-top
+actor-rect	MLflow	actor-bottom
+actor-rect	MLflow	actor-top
+actor-rect	Plugin	actor-bottom
+actor-rect	Plugin	actor-top
 block	loop	each trial completes
 config	look	"neo"
 config	theme	"redux-color"

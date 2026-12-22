@@ -5,12 +5,20 @@ Mermaid diagrams in Dart and Flutter, drawn the way mermaid.js draws them, with 
 This package is [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) (STM), the .NET library, transpiled
 to Dart by [InauguralSwim](https://github.com/ipjohnson/InauguralSwim). It parses Mermaid text into a typed model,
 writes the model back as Mermaid text, and renders it to SVG. Each release is held to the SVGs that the .NET package of
-the same version draws. It is an alpha.
+the same version draws. Its API can change before 1.0.
 
 ## Install
 
-```bash
-dart pub add splash_the_musical
+The package is not on pub.dev. Each release of SplashTheMusical adds a commit to its branch `dart` with the tag
+`dart-v<version>`, and an app depends on the package by git:
+
+```yaml
+dependencies:
+  splash_the_musical:
+    git:
+      url: https://github.com/ipjohnson/SplashTheMusical
+      ref: dart-v<version>
+      path: splash_the_musical
 ```
 
 The package needs Dart 3.0 or later and has no dependency.
@@ -32,7 +40,9 @@ flowchart TD
 ```
 
 `renderSvg`, `render`, `parse`, `tryParse`, `write` and `expandAnimation` take a string and optional named `options`, and
-use `Mermaid.default_` unless they are given another `mermaid`. A source that does not parse throws
+use `Mermaid.default_` unless they are given another `mermaid`. `renderDocument` does the same for a document that
+`tryParse` or `parse` gave. `createMermaid` makes one of the parts it is given, such
+as an `IIconProvider`, an `ITextMeasurer` or `Mockup.module`, and the default of each part left out. A source that does not parse throws
 `MermaidParseException`. The library also exports the public types of the .NET API, such as `RenderOptions`,
 `MermaidDocument` and the documents of each diagram type.
 

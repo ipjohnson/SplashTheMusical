@@ -5,6 +5,12 @@ accept	yes
 actor	Client	Client	participant
 actor	L1 Contract	L1 Contract	participant
 actor	L2 Contract	L2 Contract	participant
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	L1 Contract	actor-bottom
+actor-rect	L1 Contract	actor-top
+actor-rect	L2 Contract	actor-bottom
+actor-rect	L2 Contract	actor-top
 block	rect
 config	look	"neo"
 config	theme	"redux-color"

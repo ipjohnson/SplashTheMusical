@@ -1,0 +1,13 @@
+architecture-beta
+  group app(cloud)[Shop]
+
+  service web(demo:user)[Customer]
+  service api(demo:server)[Orders API] in app
+  service jobs(demo:queue)[Order queue] in app
+  service db(demo:database)[Orders DB] in app
+  service files(disk)[Invoices] in app
+
+  web:R --> L:api
+  api:R --> L:jobs
+  api:B --> T:db
+  jobs:B --> T:files

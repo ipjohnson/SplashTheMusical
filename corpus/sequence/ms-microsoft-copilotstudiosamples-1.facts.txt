@@ -7,6 +7,16 @@ actor	Chat Widget	Chat Widget	participant
 actor	Copilot Studio	Copilot Studio	participant
 actor	D365 Omnichannel	D365 Omnichannel	participant
 actor	Okta	Okta	participant
+actor-rect	3rd Party Systems	actor-bottom
+actor-rect	3rd Party Systems	actor-top
+actor-rect	Chat Widget	actor-bottom
+actor-rect	Chat Widget	actor-top
+actor-rect	Copilot Studio	actor-bottom
+actor-rect	Copilot Studio	actor-top
+actor-rect	D365 Omnichannel	actor-bottom
+actor-rect	D365 Omnichannel	actor-top
+actor-rect	Okta	actor-bottom
+actor-rect	Okta	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

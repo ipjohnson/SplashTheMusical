@@ -15,7 +15,8 @@ namespace SplashTheMusical.Tests.Viewer;
 /// <item><c>camera</c>: <see cref="Camera.Identity"/> over a diagram box of 0 by 0, a viewer of 0 by 0 and
 /// <see cref="CameraLimits.Default"/>. <c>diagram x y w h</c>, <c>viewport w h</c>, <c>limits min max margin</c> and
 /// <c>move scale x y start duration easing</c>, a transition from the camera, print nothing. <c>fit padding</c>,
-/// <c>fitbox x y w h padding</c>, <c>zoom factor x y</c>, <c>scale s x y</c>, <c>pan dx dy</c> and <c>clamp</c> change the
+/// <c>fitbox x y w h padding</c>, <c>zoom factor x y</c>, <c>scale s x y</c>, <c>pan dx dy</c>, <c>clamp</c>,
+/// <c>hold fromX fromY toX toY</c> and <c>reveal x y w h padding</c> change the
 /// camera and print it, and <c>at now</c> prints the transition's camera, each as "scale x y". <c>screen x y</c> and
 /// <c>point x y</c> print a point, <c>visible</c> a box, <c>done now</c> a flag and <c>ease easing p</c> a number.</item>
 /// <item><c>player duration autoplay loop hold intro b0,b1,...</c>: a timeline whose steps run between the boundaries.
@@ -24,6 +25,18 @@ namespace SplashTheMusical.Tests.Viewer;
 /// state, "time step playing previous next", and <c>next now</c> and <c>prev now</c> print their answer before it.</item>
 /// <item><c>hits</c>: <c>target id x y w h</c> adds a part and prints nothing. <c>at x y</c> prints the id or <c>-</c>,
 /// <c>in x y w h</c> the ids joined by commas or <c>-</c>, and <c>bounds id</c> a box or <c>-</c>.</item>
+/// <item><c>collapse id:parent,...</c>: the groups of a diagram, each with its parent or <c>-</c>, none closed.
+/// <c>closed a,b</c>, <c>open id</c>, <c>close id</c>, <c>toggle id</c>, <c>openall</c> and <c>closeall</c> change the
+/// state and print its closed ids joined by commas or <c>-</c>. <c>shown id</c> prints a flag and <c>hidden id</c> the
+/// id of the closed group that hides it or <c>-</c>.</item>
+/// <item><c>motion anchor</c>, with <c>-</c> for none: <c>before id kind x y w h</c> and <c>after id kind x y w h</c>
+/// add a part of the old and of the new drawing, where kind is <c>g</c> for a group's frame and <c>n</c> for a node,
+/// and two more numbers are the part's title. They print nothing. <c>plan</c> prints the held points as "x y x y", the
+/// opened frame as a box or <c>-</c>, and each motion as "kind id from to begin end", joined by ", ".</item>
+/// <item><c>classify source</c>: the rest of the line is a source, with <c>\n</c> for a line break, <c>\r</c> for a
+/// carriage return, <c>\t</c> for a tab and <c>\\</c> for a backslash, and "; " in it splits nothing. It prints the
+/// spans of <see cref="SourceClassifier.Classify"/>, each as "start length kind" with the kind's
+/// <see cref="SourceClassifier.KindName"/>, joined by ", ", or <c>-</c> for none.</item>
 /// </list>
 /// </remarks>
 internal static class ViewerProbe
@@ -41,6 +54,12 @@ internal static class ViewerProbe
 				continue;
 			}
 
+			if (line.StartsWith("classify ", StringComparison.Ordinal))
+			{
+				lines.Add(line + " | " + ClassifyCase(line["classify ".Length..]));
+				continue;
+			}
+
 			var segments = line.Split("; ");
 			var head = segments[0].Split(' ');
 			var outputs = head[0] switch
@@ -48,7 +67,9 @@ internal static class ViewerProbe
 				"camera" => CameraCase(segments),
 				"player" => PlayerCase(head, segments),
 				"hits" => HitsCase(segments),
-				_ => throw new FormatException($"A case is camera, player or hits, and this one is {head[0]}."),
+				"collapse" => CollapseCase(head, segments),
+				"motion" => MotionCase(head, segments),
+				_ => throw new FormatException($"A case is camera, player, hits, collapse, motion or classify, and this one is {head[0]}."),
 			};
 			lines.Add(segments[0] + " | " + string.Join(" | ", outputs));
 		}
@@ -103,6 +124,14 @@ internal static class ViewerProbe
 					break;
 				case "clamp":
 					camera = camera.Clamp(diagram, viewport, limits);
+					outputs.Add(Text(camera));
+					break;
+				case "hold":
+					camera = camera.Holding(new ViewerPoint(D(t[1]), D(t[2])), new ViewerPoint(D(t[3]), D(t[4])));
+					outputs.Add(Text(camera));
+					break;
+				case "reveal":
+					camera = camera.Reveal(new ViewerRect(D(t[1]), D(t[2]), D(t[3]), D(t[4])), viewport, D(t[5]), limits);
 					outputs.Add(Text(camera));
 					break;
 				case "screen":
@@ -219,6 +248,142 @@ internal static class ViewerProbe
 
 		return outputs;
 	}
+
+	private static List<string> CollapseCase(string[] head, string[] segments)
+	{
+		var groups = new List<CollapseGroup>();
+		foreach (var each in head[1].Split(','))
+		{
+			var colon = each.IndexOf(':');
+			var parent = each[(colon + 1)..];
+			groups.Add(new CollapseGroup(each[..colon], parent == "-" ? null : parent));
+		}
+
+		var state = new CollapseState(groups, []);
+		var outputs = new List<string>();
+		for (var i = 1; i < segments.Length; i++)
+		{
+			var t = segments[i].Split(' ');
+			switch (t[0])
+			{
+				case "closed":
+					state = new CollapseState(groups, t[1].Split(','));
+					break;
+				case "open":
+					state = state.Open(t[1]);
+					break;
+				case "close":
+					state = state.Close(t[1]);
+					break;
+				case "toggle":
+					state = state.Toggle(t[1]);
+					break;
+				case "openall":
+					state = state.OpenAll();
+					break;
+				case "closeall":
+					state = state.CloseAll();
+					break;
+				case "shown":
+					outputs.Add(Flag(state.IsShown(t[1])));
+					continue;
+				case "hidden":
+					outputs.Add(state.HiddenBy(t[1]) ?? "-");
+					continue;
+				default:
+					throw new FormatException($"A collapse case has no segment {t[0]}.");
+			}
+
+			outputs.Add(state.Closed.Count == 0 ? "-" : string.Join(',', state.Closed));
+		}
+
+		return outputs;
+	}
+
+	private static List<string> MotionCase(string[] head, string[] segments)
+	{
+		var before = new List<CollapsePart>();
+		var after = new List<CollapsePart>();
+		var outputs = new List<string>();
+		for (var i = 1; i < segments.Length; i++)
+		{
+			var t = segments[i].Split(' ');
+			switch (t[0])
+			{
+				case "before":
+				case "after":
+					var title = t.Length > 7 ? new ViewerPoint(D(t[7]), D(t[8])) : null;
+					(t[0] == "before" ? before : after).Add(new CollapsePart(t[1], t[2] == "g", new ViewerRect(D(t[3]), D(t[4]), D(t[5]), D(t[6])), title));
+					break;
+				case "plan":
+					var plan = CollapseTransition.Plan(before, after, head[1] == "-" ? null : head[1]);
+					var parts = new List<string> { $"{Text(plan.HeldFrom)} {Text(plan.HeldTo)}", plan.Opened is { } opened ? Text(opened) : "-" };
+					foreach (var m in plan.Motions)
+					{
+						parts.Add($"{MotionName(m.Kind)} {m.Id} {Text(m.From)} {Text(m.To)} {N(m.Begin)} {N(m.End)}");
+					}
+
+					outputs.Add(string.Join(", ", parts));
+					break;
+				default:
+					throw new FormatException($"A motion case has no segment {t[0]}.");
+			}
+		}
+
+		return outputs;
+	}
+
+	private static string ClassifyCase(string escaped)
+	{
+		var spans = SourceClassifier.Classify(Unescape(escaped));
+		var parts = new List<string>();
+		foreach (var span in spans)
+		{
+			parts.Add($"{span.Start} {span.Length} {SourceClassifier.KindName(span.Kind)}");
+		}
+
+		return parts.Count == 0 ? "-" : string.Join(", ", parts);
+	}
+
+	/// <summary>The source a classify case writes: <c>\n</c>, <c>\r</c>, <c>\t</c> and <c>\\</c> stand for a line break, a carriage return, a tab and a backslash.</summary>
+	public static string Unescape(string escaped)
+	{
+		var text = new System.Text.StringBuilder();
+		for (var i = 0; i < escaped.Length; i++)
+		{
+			if (escaped[i] != '\\' || i + 1 == escaped.Length)
+			{
+				text.Append(escaped[i]);
+				continue;
+			}
+
+			i++;
+			text.Append(escaped[i] switch
+			{
+				'n' => '\n',
+				'r' => '\r',
+				't' => '\t',
+				'\\' => '\\',
+				_ => throw new FormatException($"A classify case has no escape \\{escaped[i]}."),
+			});
+		}
+
+		return text.ToString();
+	}
+
+	/// <summary>The line of a classify case for <paramref name="source"/>, which <see cref="Unescape"/> reads back.</summary>
+	public static string Escape(string source) =>
+		"classify " + source.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");
+
+	private static string MotionName(CollapseMotionKind kind) => kind switch
+	{
+		CollapseMotionKind.Move => "move",
+		CollapseMotionKind.Grow => "grow",
+		CollapseMotionKind.Appear => "appear",
+		CollapseMotionKind.Leave => "leave",
+		CollapseMotionKind.Shrink => "shrink",
+		_ => throw new FormatException($"There is no motion {kind}."),
+	};
 
 	private static CameraEasing Easing(string name) => name switch
 	{

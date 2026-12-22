@@ -6,6 +6,12 @@ actor	API	API	participant
 actor	Database	Database	participant
 actor	Member	Member	actor
 actor	Web	Web	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	Database	actor-bottom
+actor-rect	Database	actor-top
+actor-rect	Web	actor-bottom
+actor-rect	Web	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

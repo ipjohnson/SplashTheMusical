@@ -4,6 +4,10 @@
 accept	yes
 actor	App	App [implements GapCentralResponse]	participant
 actor	Node	Node [implements GapCentral]	participant
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	Node	actor-bottom
+actor-rect	Node	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -5,6 +5,10 @@ accept	yes
 actor	p0	client	actor
 actor	p1	shop.pricing	participant
 actor	p2	pricing-pg	participant
+actor-rect	p1	actor-bottom
+actor-rect	p1	actor-top
+actor-rect	p2	actor-bottom
+actor-rect	p2	actor-top
 block	alt	in.QuoteID != ""
 config	look	"neo"
 config	theme	"redux-color"

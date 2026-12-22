@@ -5,6 +5,10 @@ accept	yes
 actor	ctl	deployctl	participant
 actor	k8s	k8s	participant
 actor	user	user	actor
+actor-rect	ctl	actor-bottom
+actor-rect	ctl	actor-top
+actor-rect	k8s	actor-bottom
+actor-rect	k8s	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

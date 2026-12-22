@@ -47,7 +47,8 @@ internal ref struct MockupCssReader
 			var start = _at;
 			if (_text[_at] == '@')
 			{
-				Problem(MockupProblems.UnknownSelector, "At-rules such as @media and @import are not supported. A stylesheet holds only rules.", start);
+				var word = _text[start..].IndexOfAny(" \t\n{;");
+				Problem(MockupProblems.UnknownSelector, "At-rules such as @media and @import are not supported. A stylesheet holds only rules.", start, word < 0 ? _text.Length - start : word);
 				return;
 			}
 
@@ -95,7 +96,7 @@ internal ref struct MockupCssReader
 				}
 				else
 				{
-					Problem(MockupProblems.UnknownSelector, error, offset + start + lead);
+					Problem(MockupProblems.UnknownSelector, error, offset + start + lead, one.Trim().Length);
 				}
 
 				start = i + 1;
@@ -123,7 +124,7 @@ internal ref struct MockupCssReader
 				_at++;
 				if (!inRule)
 				{
-					Problem(MockupProblems.InvalidValue, "A style attribute holds declarations only, such as 'padding: 8px; color: red'.", _at - 1);
+					Problem(MockupProblems.InvalidValue, "A style attribute holds declarations only, such as 'padding: 8px; color: red'.", _at - 1, 1);
 				}
 
 				return;
@@ -142,7 +143,7 @@ internal ref struct MockupCssReader
 			var colon = declaration.IndexOf(':');
 			if (colon < 0)
 			{
-				Problem(MockupProblems.InvalidValue, $"'{declaration.Trim()}' is not a declaration. A declaration is a property, a colon and a value, such as 'padding: 8px'.", start);
+				Problem(MockupProblems.InvalidValue, $"'{declaration.Trim()}' is not a declaration. A declaration is a property, a colon and a value, such as 'padding: 8px'.", start, declaration.TrimEnd().Length);
 				continue;
 			}
 
@@ -152,12 +153,12 @@ internal ref struct MockupCssReader
 			var value = StripComments(valueText).Trim();
 			if (value.EndsWith("!important", StringComparison.OrdinalIgnoreCase))
 			{
-				Problem(MockupProblems.InvalidValue, "'!important' is not supported. A rule wins by its selector's specificity or by coming later.", valueStart);
+				Problem(MockupProblems.InvalidValue, "'!important' is not supported. A rule wins by its selector's specificity or by coming later.", valueStart, valueText.Trim().Length);
 				continue;
 			}
 
 			var (line, column) = _place.At(_text, start);
-			var read = new MockupDeclaration(property, value, line, column);
+			var read = new MockupDeclaration(property, value, line, column, declaration.TrimEnd().Length);
 			if (MockupProperties.Check(read) is { } problem)
 			{
 				_report(problem);
@@ -208,9 +209,9 @@ internal ref struct MockupCssReader
 		}
 	}
 
-	private readonly void Problem(string code, string message, int offset)
+	private readonly void Problem(string code, string message, int offset, int length = 0)
 	{
 		var (line, column) = _place.At(_text, offset);
-		_report(MockupProblems.Error(code, message, line, column));
+		_report(MockupProblems.Error(code, message, line, column, length));
 	}
 }

@@ -7,6 +7,16 @@ actor	I	Jena TDB	participant
 actor	J	Jena Fuseki Module	participant
 actor	K	Knowledge	participant
 actor	L	Label Store	participant
+actor-rect	D	actor-bottom
+actor-rect	D	actor-top
+actor-rect	I	actor-bottom
+actor-rect	I	actor-top
+actor-rect	J	actor-bottom
+actor-rect	J	actor-top
+actor-rect	K	actor-bottom
+actor-rect	K	actor-top
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
 block	loop	Continuously
 block	par	RDF Triple Processing
 box	Core Platform	D,K

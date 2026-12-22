@@ -486,13 +486,20 @@ export async function extractFacts(source, name, shapes) {
 	}
 
 	// Model: participants and their types, boxes, messages, notes and blocks. The participant type is mermaid's own name
-	// (participant, actor, boundary, control, entity, database, collections, queue). Boxes: each actor's top and bottom
+	// (participant, actor, boundary, control, entity, database, collections, queue). DOM: the name of each participant
+	// rect. Boxes: each actor's top and bottom
 	// box, boxes of actors, messages and their texts, notes and blocks, each by the db's message id in the DOM.
 	function sequence() {
 		for (const [id, a] of Object.entries(Object.fromEntries(db.getActors()))) {
 			facts.push(tab('actor', id, decode(a.description), a.type ?? 'participant'))
 			box('actor', id, dom.querySelector(`[data-et="participant"][data-id="${esc(id)}"]`))
 			box('actor-bottom', id, dom.querySelector(`.actor-bottom[name="${esc(id)}"]`))
+		}
+		// DOM: each rect drawRect gives the participant's id as its name, by its position class. A collections' stacked
+		// rect has neither position class.
+		for (const r of dom.querySelectorAll('rect[name]')) {
+			const position = r.classList.contains('actor-top') ? 'actor-top' : r.classList.contains('actor-bottom') ? 'actor-bottom' : 'stacked'
+			facts.push(tab('actor-rect', r.getAttribute('name'), position))
 		}
 		for (const b of db.getBoxes?.() ?? []) {
 			facts.push(tab('box', decode(b.name), (b.actorKeys ?? []).slice().sort().join(',')))

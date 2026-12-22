@@ -3,6 +3,8 @@
 # source 838ea39b7937cc28
 accept	yes
 actor	a	a	participant
+actor-rect	a	actor-bottom
+actor-rect	a	actor-top
 config	look	"neo"
 config	sequence.sequence.hideUnusedParticipants	true
 config	theme	"redux-color"

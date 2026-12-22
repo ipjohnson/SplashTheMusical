@@ -8,6 +8,8 @@ actor	control0	control0	control
 actor	database2	database2	database
 actor	entity1	entity1	entity
 actor	participant0	participant0	participant
+actor-rect	participant0	actor-bottom
+actor-rect	participant0	actor-top
 box	Group 1	actor1,boundary2,participant0
 box	Group 2	control0,database2,entity1
 config	sequence.look	"classic"

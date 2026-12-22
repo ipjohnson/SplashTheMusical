@@ -134,12 +134,25 @@ Each winning declaration becomes one attribute:
 |---|---|
 | `fill`, `stroke` | The colour as hex. An alpha goes to `fill-opacity` or `stroke-opacity` |
 | `stroke-width`, `font-size` | The number without `px` |
-| `stroke-dasharray`, `stroke-linecap`, `stroke-linejoin`, `opacity`, `fill-opacity`, `stroke-opacity`, `font-weight`, `font-style`, `text-anchor` | As written |
+| `stroke-linecap`, `stroke-linejoin`, `opacity`, `fill-opacity`, `stroke-opacity`, `font-weight`, `font-style`, `text-anchor` | As written |
+| `stroke-dasharray` | With `stroke-dashoffset` folded in, and each 0 written as 0.001 |
 | `font-family` | `SvgOutput.FontFamily` |
 | `filter`, `animation`, `background-color`, `color`, `text-align` and the other properties of HTML labels | Not written |
 
 A `CssKeyframesRule` is not written. A rule that matches only HTML elements, such as `.edgeLabel p`, matches nothing,
 because STM draws labels as SVG text.
+
+flutter_svg reads a `stroke-opacity` only beside another stroke attribute, so an element that writes it alone, as
+sankey's links group does, also writes the `stroke` it inherits. flutter_svg draws a dash array that starts with an
+empty dash, such as ZenUML's `0,5,5,0`, solid, and stops dashing where a segment of the path starts on an empty
+length. So the attribute output drops an empty dash beside an empty gap, and writes each other 0 as 0.001 taken from
+the length beside it.
+
+flutter_svg gives a `g`'s `opacity` of 0 to its children's fills alone, and draws their strokes and a child's own
+`fill-opacity` or `stroke-opacity`. Chromium draws nothing of the group. So the attribute output writes
+`display="none"` beside `opacity="0"` on a `g`, and on the `g` that stands for a nested `svg`, and `FrameAt` does the
+same on a layer of opacity 0. flutter_svg then leaves out the group with every definition in it, such as a gradient
+another element names. A fractional opacity on a `g` is drawn as Chromium draws it, in a layer.
 
 Colours are written as hex because the theme variables hold forms such as `hsl(-120, 0%, 80%)`, which the probe did
 not test in `flutter_svg`. STM already has the conversion in its port of khroma.
@@ -200,6 +213,35 @@ whole pixel, and for a `tspan`'s characters it rounds before it shifts, so the w
 The probe of step 4 found one more difference: flutter_svg 2.3.0 moves a `tspan` inside a `tspan` by its transforms
 twice, so C4's labels, a `tspan` per word inside a `tspan` per line, were drawn far from their shapes. The attribute
 output writes such an inner `tspan` as its text, and throws on one that carries a style of its own.
+
+The probe of ipjohnson/SplashTheMusical#939 found the cause of more differences of text. `vector_graphics_compiler`
+moves an element with both `x` and `y` into the root's coordinates when its transforms, the root's `viewBox` among
+them, only translate and scale, and then draws its text at its own font size, unscaled. It draws a `tspan` with
+neither, which continues the line after a run, through the same transforms again. The writer keeps each element's
+transform to the root as flutter_svg composes it. Under one that scales, a run with `x` and `y` gets `dy` in place of
+`y`, as the unknown icon's "?" does, so flutter_svg draws it through the transforms. Under one that only translates, a
+`tspan` that continues a line gets the opposite translation as its `transform`. SVG gives a `tspan` no transform, so
+a browser draws it as before.
+
+`vector_graphics` draws a text when the next `text` starts, or at the end of the picture, under the clip and the layer
+in force then. So a clip did not clip text, and the text before a clipped group that held text was clipped away with
+it. A text in a group with `opacity` was drawn at full opacity when the next text was outside the group, and a text
+was drawn over the shapes that followed it up to the next text. The attribute output writes an empty `text`, which
+draws nothing, where a text is still to be drawn and one of these comes next:
+
+- the start tag of a `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon` or `path` that is drawn: one with a
+  `fill` or a `stroke` other than `none`, outside `defs`, `clipPath`, `mask` and the gradients;
+- the start tag of an element with `clip-path`, of a nested `svg`, or of a `g` that `vector_graphics` draws in a
+  layer;
+- the end tag of such an element, inside it.
+
+A `g` is drawn in a layer when its `fill-opacity` times its `opacity`, or its `opacity` where it has no
+`fill-opacity`, is above 0 and below 1. The attribute output writes no colour with an alpha and no `mix-blend-mode`,
+the other two things that make a layer. A group of `opacity="0"` or `opacity="1"` and an empty group get no empty
+`text`. A `text` with `clip-path` of its own gets an empty `tspan` with `x` before its end tag instead. A diagram with no shape after a text and no such group
+gets nothing, and the stylesheet output does not change. `AnimatedSvg.FrameAt` wraps a layer that is not at rest in a
+`g` with `opacity` after the still is written, so flutter_svg may still draw the last text of such a layer at full
+opacity. The Flutter viewer draws each layer as a picture of its own and applies its opacity itself.
 
 ### Fonts
 
@@ -694,12 +736,12 @@ The owner overrides one by saying so on ipjohnson/SplashTheMusical#265.
 
 | # | Question | Decision | What it costs to reverse |
 |---:|---|---|---|
-| 1 | The names | `SvgOutput`, `IDiagramLook`, `MermaidOptions.Look`, `MermaidOptions.Output` and the same two on `RenderOptions` | A rename in one pull request and at AgentDriver's call sites. The packages are alpha until ipjohnson/SplashTheMusical#65 |
+| 1 | The names | `SvgOutput`, `IDiagramLook`, `MermaidOptions.Look`, `MermaidOptions.Output` and the same two on `RenderOptions` | A rename in one pull request and at AgentDriver's call sites. The packages can break their API until 1.0, ipjohnson/SplashTheMusical#65 |
 | 2 | Shadows in the attribute output | No `filter`. `LookOptions.Shadow`, off by default, draws a shadow as offset copies of the outline grown by strokes, in both outputs | Removing the option is a break for a host that sets it. Drawing it with a `filter` would lose it in flutter_svg |
 | 3 | Rules in a host's look | `CssRule`, `CssSelector` and `CssDeclaration` stay internal | Nothing. Making them public later adds API and breaks no host. The other order would break hosts |
 | 4 | The x-height for `dominant-baseline: middle` | `TextMetrics` gets an `XHeight` property that defaults to 0, and the generated font tables give it. At 0 the writer takes half the font size | Nothing for a host's `ITextMeasurer`, which compiles unchanged. Removing the property later is a break |
 | 5 | The probe in CI | A weekly workflow, as `upstream-canary.yml` is | A one-line change of the workflow's trigger |
-| 6 | Looks for light and dark | Two looks, such as `calm` and `calm-dark`, as ipjohnson/SplashTheMusical#266 shipped them | A rename at a host's call sites, while the packages are alpha |
+| 6 | Looks for light and dark | Two looks, such as `calm` and `calm-dark`, as ipjohnson/SplashTheMusical#266 shipped them | A rename at a host's call sites, while the packages are before 1.0 |
 | 7 | Whether AgentDriver waits for the layered engine | No. It moves to STM on the dagre port's layouts, with the separate edge labels option | Nothing. When the engine draws a type, a host that wants the old layout sets `layout: dagre` in its site config |
 | 8 | Where compact output is made | In `SvgWriter`, one option `LookOptions.CompactOutput` for all of its parts, off in `MermaidJsLook` | Splitting it into an option per part adds properties and breaks no host. Moving it into the modules would repeat it in each |
 | 9 | Which definitions compact output leaves out | A `marker`, `filter`, gradient, `clipPath` or `mask` whose id no `url(#id)` or `href="#id"` of the document names, the stylesheet included | Writing every definition again is a change to one method, `CompactOutput.Finish`, and gives back the 49,044 characters of the benchmark set's stylesheet outputs |

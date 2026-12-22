@@ -9,10 +9,22 @@ public sealed record AnimatedEnding : IEquatable<AnimatedEnding>
   public string Name { get; init; }
 public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
   public AnimatedLayer(string Id, string FileName, string Svg)
+  public AnimatedShape? Shape { get; init; }
+  public AnimationBox? Box { get; init; }
   public string FileName { get; init; }
   public string Id { get; init; }
   public string Svg { get; init; }
+public sealed record AnimatedShape : IEquatable<AnimatedShape>
+  public AnimatedShape(string Before, string ShapeSvg, string Markers, string After, string Name, string Outline, AnimationMatrix ToRoot)
+  public AnimationMatrix ToRoot { get; init; }
+  public string After { get; init; }
+  public string Before { get; init; }
+  public string Markers { get; init; }
+  public string Name { get; init; }
+  public string Outline { get; init; }
+  public string ShapeSvg { get; init; }
 public sealed class AnimatedSvg
+  public AnimationFrame StateAt(TimeSpan time)
   public DiagramAnimation Animation { get; }
   public IReadOnlyList<AnimatedEnding> Endings { get; }
   public IReadOnlyList<AnimatedLayer> Layers { get; }
@@ -21,6 +33,48 @@ public sealed class AnimatedSvg
   public string FrameAtStep(int step)
   public string Manifest { get; }
   public string WriteBundle()
+public sealed record AnimationBox : IEquatable<AnimationBox>
+  public AnimationBox(double X, double Y, double Width, double Height)
+  public double Height { get; init; }
+  public double Width { get; init; }
+  public double X { get; init; }
+  public double Y { get; init; }
+public sealed record AnimationDotFill : IEquatable<AnimationDotFill>
+  public AnimationDotFill(double X, double Y, double Radius, string Fill, double Opacity)
+  public double Opacity { get; init; }
+  public double Radius { get; init; }
+  public double X { get; init; }
+  public double Y { get; init; }
+  public string Fill { get; init; }
+public sealed class AnimationFrame
+  public AnimationView? View { get; }
+  public IReadOnlyList<AnimationLayerFrame> Layers { get; }
+public sealed record AnimationHighlightStroke : IEquatable<AnimationHighlightStroke>
+  public AnimationHighlightStroke(string Path, string Stroke, double Opacity, double Width, IReadOnlyList<double>? Dashes, double DashOffset)
+  public IReadOnlyList<double>? Dashes { get; init; }
+  public double DashOffset { get; init; }
+  public double Opacity { get; init; }
+  public double Width { get; init; }
+  public string Path { get; init; }
+  public string Stroke { get; init; }
+public sealed record AnimationLayerFrame : IEquatable<AnimationLayerFrame>
+  public AnimationLayerFrame(double Opacity, AnimationMatrix? Transform, AnimationShapePaint? Paint, IReadOnlyList<AnimationMark> Marks)
+  public AnimationMatrix? Transform { get; init; }
+  public AnimationShapePaint? Paint { get; init; }
+  public IReadOnlyList<AnimationMark> Marks { get; init; }
+  public double Opacity { get; init; }
+public sealed record AnimationMark : IEquatable<AnimationMark>
+  public AnimationDotFill? Dot { get; init; }
+  public AnimationHighlightStroke? Highlight { get; init; }
+  public AnimationMark(AnimationHighlightStroke? Highlight, AnimationDotFill? Dot)
+public sealed record AnimationMatrix : IEquatable<AnimationMatrix>
+  public AnimationMatrix(double A, double B, double C, double D, double E, double F)
+  public double A { get; init; }
+  public double B { get; init; }
+  public double C { get; init; }
+  public double D { get; init; }
+  public double E { get; init; }
+  public double F { get; init; }
 public sealed record AnimationOptions : IEquatable<AnimationOptions>
   public AnimationOptions()
   public AnimationProblemMode OnProblem { get; init; }
@@ -31,6 +85,22 @@ public sealed record AnimationOptions : IEquatable<AnimationOptions>
 public enum AnimationProblemMode : int
   Drop = 0
   Refuse = 1
+public sealed record AnimationShapePaint : IEquatable<AnimationShapePaint>
+  public AnimationShapePaint(string? Fill, double FillOpacity, string? Stroke, double StrokeOpacity, double StrokeWidth, IReadOnlyList<double>? Dashes, double DashOffset)
+  public IReadOnlyList<double>? Dashes { get; init; }
+  public double DashOffset { get; init; }
+  public double FillOpacity { get; init; }
+  public double StrokeOpacity { get; init; }
+  public double StrokeWidth { get; init; }
+  public string? Fill { get; init; }
+  public string? Stroke { get; init; }
+public sealed record AnimationView : IEquatable<AnimationView>
+  public AnimationView(double X, double Y, double Scale)
+  public double Scale { get; init; }
+  public double X { get; init; }
+  public double Y { get; init; }
+public static class CollapseLayers
+  public static AnimatedSvg? Render(Mermaid mermaid, string source, RenderOptions? options)
 public enum DiagnosticSeverity : int
   Error = 0
   Info = 2
@@ -87,6 +157,7 @@ public readonly record struct MermaidDiagnostic : IEquatable<MermaidDiagnostic>
   public DiagnosticSeverity Severity { get; init; }
   public MermaidDiagnostic(DiagnosticSeverity Severity, string Message, int Line, int Column)
   public int Column { get; init; }
+  public int Length { get; init; }
   public int Line { get; init; }
   public override string ToString()
   public string Message { get; init; }

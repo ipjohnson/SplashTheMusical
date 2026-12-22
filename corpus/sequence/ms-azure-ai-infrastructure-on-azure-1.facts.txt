@@ -8,6 +8,18 @@ actor	NVMe0	hostPath /mnt/nvme/models on rank-0 node	participant
 actor	NVMen	hostPath /mnt/nvme/models on each other node	participant
 actor	R0	MPI rank 0 (one GPU node)	participant
 actor	Rn	MPI ranks 1..N-1 (all other GPU nodes)	participant
+actor-rect	Blob	actor-bottom
+actor-rect	Blob	actor-top
+actor-rect	HF	actor-bottom
+actor-rect	HF	actor-top
+actor-rect	NVMe0	actor-bottom
+actor-rect	NVMe0	actor-top
+actor-rect	NVMen	actor-bottom
+actor-rect	NVMen	actor-top
+actor-rect	R0	actor-bottom
+actor-rect	R0	actor-top
+actor-rect	Rn	actor-bottom
+actor-rect	Rn	actor-top
 block	alt	marker missing, blob cache hit
 block	loop	per file, 64 MiB chunks
 config	look	"neo"

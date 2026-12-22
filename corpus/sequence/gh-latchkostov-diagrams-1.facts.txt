@@ -8,6 +8,18 @@ actor	notify	Order confirmation	participant
 actor	sb	orders.created	participant
 actor	sql	orders-db	participant
 actor	web	Storefront	participant
+actor-rect	api	actor-bottom
+actor-rect	api	actor-top
+actor-rect	fd	actor-bottom
+actor-rect	fd	actor-top
+actor-rect	notify	actor-bottom
+actor-rect	notify	actor-top
+actor-rect	sb	actor-bottom
+actor-rect	sb	actor-top
+actor-rect	sql	actor-bottom
+actor-rect	sql	actor-top
+actor-rect	web	actor-bottom
+actor-rect	web	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

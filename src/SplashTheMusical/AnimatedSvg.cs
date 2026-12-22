@@ -133,6 +133,12 @@ public sealed class AnimatedSvg
 	}
 
 	/// <summary>
+	/// The state of each layer at <paramref name="time"/> of the cycle, the values <see cref="FrameAt"/> writes into the
+	/// still, for a player that draws the base and the layers itself.
+	/// </summary>
+	public AnimationFrame StateAt(TimeSpan time) => _document.StateAt(time);
+
+	/// <summary>
 	/// <see cref="FrameAt"/> at the end of the step <paramref name="step"/>, from 0: the still a viewer sees at that step,
 	/// with the step's highlights.
 	/// </summary>
@@ -153,6 +159,9 @@ public sealed class AnimatedSvg
 /// <param name="Svg">The render that plays the ending, or <c>null</c> when the ending does not animate.</param>
 public sealed record AnimatedEnding(string Name, AnimationRole? Role, TimeSpan Begin, AnimatedSvg? Svg);
 
+/// <summary>A box in the root's coordinates.</summary>
+public sealed record AnimationBox(double X, double Y, double Width, double Height);
+
 /// <summary>One layer of an <see cref="AnimatedSvg"/>: a run of the still's elements.</summary>
 /// <param name="Id">
 /// The animated element's id in the source, or <c>msg:&lt;n&gt;</c> for a sequence diagram's message, which repeats on
@@ -160,4 +169,17 @@ public sealed record AnimatedEnding(string Name, AnimationRole? Role, TimeSpan B
 /// </param>
 /// <param name="FileName">The name the manifest gives the file, <c>layer-&lt;index&gt;.svg</c>.</param>
 /// <param name="Svg">The SVG: the root of the still output with only the run's elements, inside their groups.</param>
-public sealed record AnimatedLayer(string Id, string FileName, string Svg);
+public sealed record AnimatedLayer(string Id, string FileName, string Svg)
+{
+	/// <summary>
+	/// The element's shape cut out of <see cref="Svg"/>, on the one layer of an element that a track paints, dashes or
+	/// travels that holds its shape, or <c>null</c>.
+	/// </summary>
+	public AnimatedShape? Shape { get; init; }
+
+	/// <summary>
+	/// The box of the element's shapes in the root's coordinates, whose centre a <c>scale</c> track scales about, or
+	/// <c>null</c> when no track scales the element or the layer is not the one the manifest gives its centre on.
+	/// </summary>
+	public AnimationBox? Box { get; init; }
+}

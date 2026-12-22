@@ -5,6 +5,12 @@ accept	yes
 actor	Client	Client	participant
 actor	Compiler	Compiler	participant
 actor	Runtime	Runtime	participant
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	Compiler	actor-bottom
+actor-rect	Compiler	actor-top
+actor-rect	Runtime	actor-bottom
+actor-rect	Runtime	actor-top
 block	critical	Validate output
 block	rect
 config	look	"neo"

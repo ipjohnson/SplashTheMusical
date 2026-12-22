@@ -3,6 +3,8 @@
 # source e3f1627dcb7856b3
 accept	yes
 actor	A	A	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

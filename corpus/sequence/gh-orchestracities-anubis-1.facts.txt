@@ -6,6 +6,14 @@ actor	p2p1	p2p1	participant
 actor	p2p2	p2p2	participant
 actor	pap1	pap1	participant
 actor	pap2	pap2	participant
+actor-rect	p2p1	actor-bottom
+actor-rect	p2p1	actor-top
+actor-rect	p2p2	actor-bottom
+actor-rect	p2p2	actor-top
+actor-rect	pap1	actor-bottom
+actor-rect	pap1	actor-top
+actor-rect	pap2	actor-bottom
+actor-rect	pap2	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

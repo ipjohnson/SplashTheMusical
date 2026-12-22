@@ -7,6 +7,14 @@ actor	Bob	Bob	participant
 actor	Ola1	Ola	actor
 actor	Ola2	Ola	participant
 actor	Polo	Polo	participant
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
+actor-rect	Bob	actor-bottom
+actor-rect	Bob	actor-top
+actor-rect	Ola2	actor-bottom
+actor-rect	Ola2	actor-top
+actor-rect	Polo	actor-bottom
+actor-rect	Polo	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
