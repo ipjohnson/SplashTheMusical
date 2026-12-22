@@ -1,5 +1,5 @@
 <script setup>
-import { ref, shallowRef, watch, onBeforeUnmount } from 'vue'
+import { ref, shallowRef, watch, onMounted, onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
 import StmDiagram from './StmDiagram.vue'
 import AnimationBar from './AnimationBar.vue'
@@ -26,6 +26,63 @@ function drawing() {
 }
 
 const animate = drawing()
+
+// The Animate section is longer than the screen, and its content stays pinned while the reader scrolls through it. That
+// scroll seeks the checkout story from its start to its end, and scrolling up rewinds it. A press of the control bar
+// hands the diagram to the reader until the section leaves the screen. Under reduced motion, or when the section is no
+// longer than the screen, scroll drives nothing and the diagram stays at its final state.
+const animateSection = ref(null)
+let handed = false
+let frame = 0
+let seen
+let reduced
+
+function progress(section) {
+	const box = section.getBoundingClientRect()
+	const length = box.height - window.innerHeight
+	return length > 0 ? Math.min(1, Math.max(0, -box.top / length)) : null
+}
+
+function drive() {
+	frame = 0
+	const section = animateSection.value
+	const controller = animate.element.value?.controller
+	const duration = controller?.animation ? controller.duration : 0
+	if (handed || reduced?.matches || !section || !duration) return
+	const at = progress(section)
+	if (at !== null) controller.seek(at * duration)
+}
+
+function scrolled() {
+	frame ||= requestAnimationFrame(drive)
+}
+
+function pressed(event) {
+	const inBar = event.target.closest?.('.stm-bar')
+	if (event.type === 'click' ? event.target.closest?.('button') && inBar : inBar && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+		handed = true
+	}
+}
+
+watch(() => animate.renders.value, scrolled)
+
+onMounted(() => {
+	reduced = matchMedia('(prefers-reduced-motion: reduce)')
+	window.addEventListener('scroll', scrolled, { passive: true })
+	window.addEventListener('resize', scrolled, { passive: true })
+	seen = new IntersectionObserver(entries => {
+		if (!entries[entries.length - 1].isIntersecting) handed = false
+		scrolled()
+	})
+	seen.observe(animateSection.value)
+})
+
+onBeforeUnmount(() => {
+	window.removeEventListener('scroll', scrolled)
+	window.removeEventListener('resize', scrolled)
+	seen?.disconnect()
+	cancelAnimationFrame(frame)
+})
 
 const mockup = drawing()
 const states = ref([])
@@ -96,16 +153,18 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 					<a :href="withBase('/guide/getting-started')">Get started →</a>
 				</div>
 			</section>
-			<section class="scene animate">
-				<div>
-					<h2>Animate.</h2>
-					<p>An <code>animation:</code> block in the front matter tells the story step by step. mermaid.js ignores it.</p>
-					<a :href="withBase('/guide/animation')">Animated diagrams →</a>
+			<section ref="animateSection" class="scene animate">
+				<div class="pin">
+					<div>
+						<h2>Animate.</h2>
+						<p>An <code>animation:</code> block in the front matter tells the story step by step. mermaid.js ignores it. Scroll to play it.</p>
+						<a :href="withBase('/guide/animation')">Animated diagrams →</a>
+					</div>
+					<figure class="live" @click.capture="pressed" @keydown.capture="pressed">
+						<StmDiagram :source="checkout" look="splash" :autoplay="false" height="min(440px, 58svh)" @render="animate.drawn" />
+						<AnimationBar :key="animate.renders.value" :diagram="animate.element.value" />
+					</figure>
 				</div>
-				<figure class="live">
-					<StmDiagram :source="checkout" look="splash" :max-height="440" @render="animate.drawn" />
-					<AnimationBar :key="animate.renders.value" :diagram="animate.element.value" />
-				</figure>
 			</section>
 			<section class="scene mockup">
 				<div>
@@ -121,7 +180,7 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 					</div>
 				</div>
 				<figure class="live">
-					<StmDiagram :source="teamInvites" :state="mockupState" :autoplay="mockupState === null" look="splash" :min-height="320" :max-height="440" @render="mockupDrawn" />
+					<StmDiagram :source="teamInvites" :state="mockupState" :autoplay="mockupState === null" look="splash" height="min(440px, 58svh)" @render="mockupDrawn" />
 					<AnimationBar v-if="mockupState === null" :key="mockup.renders.value" :diagram="mockup.element.value" />
 				</figure>
 			</section>
@@ -132,7 +191,7 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 						<button v-for="look in looks" :key="look" :aria-pressed="selected === look" @click="selected = look">{{ look }}</button>
 					</div>
 				</div>
-				<StmDiagram class="sample" :source="releasePipeline" :look="selected.toLowerCase()" :max-height="460" />
+				<StmDiagram class="sample" :source="releasePipeline" :look="selected.toLowerCase()" height="min(460px, 52svh)" />
 				<a :href="withBase('/guide/looks')">All ten looks →</a>
 			</section>
 			<section id="try" class="scene try">
