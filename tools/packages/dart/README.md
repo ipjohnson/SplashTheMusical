@@ -5,7 +5,7 @@ Mermaid diagrams in Dart and Flutter, drawn the way mermaid.js draws them, with 
 This package is [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) (STM), the .NET library, transpiled
 to Dart by [InauguralSwim](https://github.com/ipjohnson/InauguralSwim). It parses Mermaid text into a typed model,
 writes the model back as Mermaid text, and renders it to SVG. Each release is held to the SVGs that the .NET package of
-the same version draws. It is an alpha.
+the same version draws. Its API can change before 1.0.
 
 ## Install
 

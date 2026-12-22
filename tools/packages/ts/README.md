@@ -5,12 +5,12 @@ Mermaid diagrams in JavaScript and TypeScript, drawn the way mermaid.js draws th
 This package is [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) (STM), the .NET library, transpiled
 to TypeScript by [InauguralSwim](https://github.com/ipjohnson/InauguralSwim). It parses Mermaid text into a typed
 model, writes the model back as Mermaid text, and renders it to SVG. Each release is held to the SVGs that the .NET
-package of the same version draws. It is an alpha.
+package of the same version draws. Its API can change before 1.0.
 
 ## Install
 
 ```bash
-npm install splash-the-musical@alpha
+npm install splash-the-musical
 ```
 
 The package is an ES module of ES2022 with no dependency. CI runs it on node 22.

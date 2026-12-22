@@ -722,12 +722,12 @@ The owner overrides one by saying so on ipjohnson/SplashTheMusical#265.
 
 | # | Question | Decision | What it costs to reverse |
 |---:|---|---|---|
-| 1 | The names | `SvgOutput`, `IDiagramLook`, `MermaidOptions.Look`, `MermaidOptions.Output` and the same two on `RenderOptions` | A rename in one pull request and at AgentDriver's call sites. The packages are alpha until ipjohnson/SplashTheMusical#65 |
+| 1 | The names | `SvgOutput`, `IDiagramLook`, `MermaidOptions.Look`, `MermaidOptions.Output` and the same two on `RenderOptions` | A rename in one pull request and at AgentDriver's call sites. The packages can break their API until 1.0, ipjohnson/SplashTheMusical#65 |
 | 2 | Shadows in the attribute output | No `filter`. `LookOptions.Shadow`, off by default, draws a shadow as offset copies of the outline grown by strokes, in both outputs | Removing the option is a break for a host that sets it. Drawing it with a `filter` would lose it in flutter_svg |
 | 3 | Rules in a host's look | `CssRule`, `CssSelector` and `CssDeclaration` stay internal | Nothing. Making them public later adds API and breaks no host. The other order would break hosts |
 | 4 | The x-height for `dominant-baseline: middle` | `TextMetrics` gets an `XHeight` property that defaults to 0, and the generated font tables give it. At 0 the writer takes half the font size | Nothing for a host's `ITextMeasurer`, which compiles unchanged. Removing the property later is a break |
 | 5 | The probe in CI | A weekly workflow, as `upstream-canary.yml` is | A one-line change of the workflow's trigger |
-| 6 | Looks for light and dark | Two looks, such as `calm` and `calm-dark`, as ipjohnson/SplashTheMusical#266 shipped them | A rename at a host's call sites, while the packages are alpha |
+| 6 | Looks for light and dark | Two looks, such as `calm` and `calm-dark`, as ipjohnson/SplashTheMusical#266 shipped them | A rename at a host's call sites, while the packages are before 1.0 |
 | 7 | Whether AgentDriver waits for the layered engine | No. It moves to STM on the dagre port's layouts, with the separate edge labels option | Nothing. When the engine draws a type, a host that wants the old layout sets `layout: dagre` in its site config |
 | 8 | Where compact output is made | In `SvgWriter`, one option `LookOptions.CompactOutput` for all of its parts, off in `MermaidJsLook` | Splitting it into an option per part adds properties and breaks no host. Moving it into the modules would repeat it in each |
 | 9 | Which definitions compact output leaves out | A `marker`, `filter`, gradient, `clipPath` or `mask` whose id no `url(#id)` or `href="#id"` of the document names, the stylesheet included | Writing every definition again is a change to one method, `CompactOutput.Finish`, and gives back the 49,044 characters of the benchmark set's stylesheet outputs |
