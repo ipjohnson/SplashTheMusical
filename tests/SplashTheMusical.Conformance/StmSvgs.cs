@@ -44,19 +44,23 @@ public static class StmSvgs
 	/// <inheritdoc cref="CompactFolderVariable"/>
 	public const string CompactAttributeFolderVariable = "STM_COMPACT_ATTRIBUTE_SVG_DIR";
 
+	/// <summary>STM's SVG in <see cref="SvgOutput.Stylesheet"/>, with the oracle's site config, which L4 rasterizes.</summary>
+	public sealed class StylesheetOutput() : Drawing(SvgOutput.Stylesheet, compact: false);
+
 	/// <summary>STM's SVG in <see cref="SvgOutput.Attributes"/>, with the oracle's site config.</summary>
 	public sealed class AttributeOutput() : Drawing(SvgOutput.Attributes, compact: false);
 
 	/// <summary>
 	/// STM's SVG in an output, with the oracle's site config, in the mermaid.js look or, when <paramref name="compact"/>,
-	/// in <see cref="CompactLook"/>.
+	/// in <see cref="CompactLook"/>. It lays out <c>elk</c> and <c>elk.box</c> with DeathRattleDazzle, as a library
+	/// user's <see cref="Mermaid"/> without an ELK engine does, where <see cref="StmFactsProvider"/> lays them out with
+	/// the dagre port for L3.
 	/// </summary>
 	public class Drawing(SvgOutput output, bool compact) : IFactsProvider
 	{
 		private readonly Mermaid _stm = new(
 			new MermaidOptions
 			{
-				DagreForElk = true,
 				SiteConfig = StmFactsProvider.OracleSite,
 				Limits = ResourceLimits.Unlimited,
 				Output = output,

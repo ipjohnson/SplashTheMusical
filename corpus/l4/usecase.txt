@@ -11,7 +11,7 @@ usecase/docs-usecase-009	fail
 usecase/docs-usecase-010	fail
 usecase/docs-usecase-011	fail
 usecase/docs-usecase-012	fail
-usecase/docs-usecase-013	fail
+usecase/docs-usecase-013	pass
 usecase/docs-usecase-014	fail
 usecase/docs-usecase-015	fail
 usecase/docs-usecase-016	fail

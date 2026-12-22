@@ -11,9 +11,10 @@ the `Mermaid` constructor or registers one in its container before `AddSplashThe
 `elk.box` are laid out with STM's own engine DeathRattleDazzle, the layout `dread`, and no warning. The owner decided
 this on 2026-12-17: "I think dread is good enough to be used when layout: elk if the user wants very close to elk they
 can use RRK". DeathRattleDazzle does not reproduce ELK's layouts, and
-[death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md) describes it. The conformance harness sets the internal
-`MermaidOptions.DagreForElk`, so it keeps laying out `elk` without an engine with the dagre port, because L3 and L4
-measure STM's ports of mermaid.js against the oracle.
+[death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md) describes it. The conformance harness draws its pictures,
+which L4, `corpus/l4`, the site's compare pages, `mise run screenshots` and the same-picture tasks use, the same way. The
+owner decided this on 2026-12-22 in ipjohnson/SplashTheMusical#1041. L3 sets the internal `MermaidOptions.DagreForElk`,
+so its facts and boxes lay out `elk` without an engine with the dagre port and measure it against the oracle.
 
 ## How a module chooses the dagre port or the engine
 

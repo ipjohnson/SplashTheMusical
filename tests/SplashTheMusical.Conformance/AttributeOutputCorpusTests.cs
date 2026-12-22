@@ -14,7 +14,7 @@ public class AttributeOutputCorpusTests
 	public void EveryCaseDrawsInTheAttributeOutput()
 	{
 		var provider = new StmSvgs.AttributeOutput();
-		var stylesheet = new StmFactsProvider();
+		var stylesheet = new StmSvgs.StylesheetOutput();
 		var problems = new List<string>();
 		var outcomes = new List<(string, string)>();
 		var drawn = 0;

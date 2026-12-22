@@ -7,8 +7,11 @@ the prefix `Dread`, such as `DreadInput`, `DreadResult`, `DreadOptions` and `Dre
 the name a diagram's config uses to pick it, `GraphLayoutChoice.Dread` in the core.
 
 DeathRattleDazzle does not reproduce mermaid.js, dagre or ELK, and STM claims no parity for it. A diagram laid out with
-it does not match mermaid.js, has no ledger entries and has no L4 rows. The conformance harness sets the internal
-`MermaidOptions.DagreForElk`, so L3, L4 and `corpus/l4` measure STM's ports of mermaid.js and not this engine.
+it does not match mermaid.js and has no ledger entries. The pictures of the conformance harness lay out `elk` and
+`elk.box` without an ELK engine with this engine, as a library user's `Mermaid` does. These are the SVGs of
+`mise run stm-svg`, which L4, `corpus/l4`, the site's compare pages and `mise run screenshots` rasterize, and those of
+the same-picture tasks. The owner decided this on 2026-12-22 in ipjohnson/SplashTheMusical#1041. L3 keeps the internal
+`MermaidOptions.DagreForElk`, so L3 measures STM's dagre port and not this engine.
 
 The engine is the research of ipjohnson/SplashTheMusical#824 written as production code. That issue holds the research,
 the survey of real flowcharts that shaped the engine, the measures a drawing is judged by, and the owner's picks between

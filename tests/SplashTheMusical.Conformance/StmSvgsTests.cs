@@ -61,7 +61,7 @@ public class StmSvgsTests
 			return;
 		}
 
-		var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmFactsProvider(), folder, StmSvgs.CasesFromEnvironment());
+		var result = StmSvgs.Write(CorpusCheck.CorpusRoot, new StmSvgs.StylesheetOutput(), folder, StmSvgs.CasesFromEnvironment());
 
 		result.Written.Should().BeGreaterThan(0);
 		result.AcceptedWithoutSvg.Should().BeEmpty($"accepted without an SVG:\n{string.Join('\n', result.AcceptedWithoutSvg)}");

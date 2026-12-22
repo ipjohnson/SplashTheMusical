@@ -795,7 +795,10 @@ lists the files parallel types share.
 
    On 2026-12-17 the owner decided that `elk` without an `IElkLayoutEngine` is laid out with STM's own engine
    DeathRattleDazzle in place of the dagre port: "I think dread is good enough to be used when layout: elk if the user
-   wants very close to elk they can use RRK". DeathRattleDazzle claims no parity with ELK. The conformance harness keeps
-   the dagre port for `elk` without an engine, so L3, L4 and `corpus/l4` measure the same ports as before.
+   wants very close to elk they can use RRK". DeathRattleDazzle claims no parity with ELK.
+
+   On 2026-12-22 the owner decided that the conformance harness draws its pictures as a library user's `Mermaid` does,
+   so L4, `corpus/l4`, the site's compare pages and the same-picture tasks lay out `elk` without an engine with
+   DeathRattleDazzle (ipjohnson/SplashTheMusical#1041). L3 keeps the dagre port for `elk` without an engine.
 9. **Default look.** Ten types default to look `neo` and theme `redux-color` at 12.3.0. The roadmap puts `neo` in
    phase 7. Moving `neo` and `redux-color` into phase 1 would give those types default-config parity from the start.
