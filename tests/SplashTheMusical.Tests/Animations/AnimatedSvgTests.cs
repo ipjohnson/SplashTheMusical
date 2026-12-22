@@ -395,7 +395,7 @@ public class AnimatedSvgTests
 		frame.Should().NotContain("<circle");
 
 		// Auth and DB have a span each, and e2 to e6 their path and their label.
-		Count(frame, "<g opacity=\"0\">").Should().Be(12);
+		Count(frame, "<g opacity=\"0\" display=\"none\">").Should().Be(12);
 		var highlight = Regex.Match(frame, "<path d=\"([^\"]*)\" fill=\"none\" stroke=\"#000000\" stroke-width=\"4\"");
 		highlight.Groups[1].Value.Should().StartWith("M160,39.335L170.436");
 

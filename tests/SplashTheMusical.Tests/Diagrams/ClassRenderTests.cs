@@ -15,6 +15,8 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class ClassRenderTests
 {
+	private static readonly System.Xml.Linq.XNamespace SvgNamespace = "http://www.w3.org/2000/svg";
+
 	private const string Orders = """
 		classDiagram
 		  class Customer {
@@ -399,6 +401,106 @@ public class ClassRenderTests
 
 		Throws<MermaidParseException>(() => new ClassModule().Layout(document, ElkContext(document))).Message
 			.Should().Contain("Setting A as parent of A would create a cycle");
+	}
+
+	// textHelper writes the annotation, the name, the attributes and the methods each in its group, with a g.label per
+	// text, which extract.mjs and a host's picking read.
+	[VerifyTest]
+	[Row(null, true, false)]
+	[Row("classic", true, false)]
+	[Row("handDrawn", true, false)]
+	[Row("classic", false, false)]
+	[Row(null, true, true)]
+	[Row("classic", true, true)]
+	public void AClassDrawsItsTextsInTheGroupsOfTextHelper(string? look, bool html, bool attributes)
+	{
+		var source = WithConfig(look, html, """
+			classDiagram
+			  class Duck {
+			    <<interface>>
+			    +int age
+			    +String name
+			    +swim()
+			    +quack() bool
+			  }
+			""");
+		var stm = attributes ? new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes }) : Mermaid.Default;
+		var node = ClassNode(SvgDocuments.Checked(stm.RenderSvg(source)), "Duck");
+
+		var groups = node.Elements(SvgNamespace + "g").Where(g => Class(g).EndsWith("-group text", StringComparison.Ordinal)).ToList();
+		groups.Select(Class).ToList().Should().Equal(["annotation-group text", "label-group text", "members-group text", "methods-group text"]);
+		groups.Select(g => string.Join(" | ", LabelTexts(g))).ToList().Should().Equal(["«interface»", "Duck", "+int age | +String name", "+swim() | +quack() : bool"]);
+	}
+
+	[VerifyTest]
+	public void AClassWithoutMembersWritesItsEmptyGroups()
+	{
+		var node = ClassNode(SvgDocuments.Checked(Mermaid.Default.RenderSvg("classDiagram\n  class Duck\n")), "Duck");
+
+		var groups = node.Elements(SvgNamespace + "g").Where(g => Class(g).EndsWith("-group text", StringComparison.Ordinal)).ToList();
+		groups.Select(Class).ToList().Should().Equal(["annotation-group text", "label-group text", "members-group text", "methods-group text"]);
+		groups.Select(g => g.Elements().Count()).ToList().Should().Equal([0, 1, 0, 0]);
+	}
+
+	// The group's translate and the label's add up to the translate each text had before the groups, in
+	// corpus/class/docs-classDiagram-027.
+	[VerifyTest]
+	public void EachTextOfAClassIsWhereItWasBeforeItsGroup()
+	{
+		var node = ClassNode(SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
+			classDiagram
+			class Shape{
+			    <<interface>>
+			    noOfVertices
+			    draw()
+			}
+			""")), "Shape");
+
+		var drawn = node.Elements(SvgNamespace + "g").Where(g => Class(g).EndsWith("-group text", StringComparison.Ordinal))
+			.SelectMany(g => g.Elements(SvgNamespace + "g").Select(l => (Translate(g).X + Translate(l).X, Translate(g).Y + Translate(l).Y)))
+			.ToList();
+		(double X, double Y)[] before = [(-34.640625, -64.5), (-21.0078125, -43.5), (-57.3984375, 1.5), (-57.3984375, 46.5)];
+		drawn.Should().HaveCount(before.Length);
+		for (var i = 0; i < before.Length; i++)
+		{
+			drawn[i].Item1.Should().BeApproximately(before[i].X, 1e-9);
+			drawn[i].Item2.Should().BeApproximately(before[i].Y, 1e-9);
+		}
+	}
+
+	// A class's style fills and strokes its frame, and its color fills its texts, which are in groups and not in a
+	// g.label of the node's own.
+	[VerifyTest]
+	public void AStyledClassPaintsItsFrameAndItsTexts()
+	{
+		const string source = "classDiagram\n  class Duck {\n    <<interface>>\n    +int age\n    +swim()\n  }\n  style Duck fill:#ffccee,stroke:#334455,color:#aa0000\n";
+		var svg = SvgDocuments.Checked(new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes }).RenderSvg(source));
+		var node = ClassNode(svg, "Duck");
+
+		var texts = node.Descendants(SvgNamespace + "text").ToList();
+		texts.Should().HaveCount(4);
+		texts.Select(t => (string?)t.Attribute("fill")).Distinct().ToList().Should().Equal(["#aa0000"]);
+		var frame = node.Elements().First(e => Class(e).Contains("outer-path", StringComparison.Ordinal));
+		frame.DescendantsAndSelf().Select(e => (string?)e.Attribute("fill")).Should().Contain("#ffccee");
+		frame.DescendantsAndSelf().Select(e => (string?)e.Attribute("stroke")).Should().Contain("#334455");
+	}
+
+	private static string WithConfig(string? look, bool html, string diagram) =>
+		$"---\nconfig:\n  htmlLabels: {(html ? "true" : "false")}\n{(look is null ? "" : $"  look: {look}\n")}---\n{diagram}";
+
+	private static System.Xml.Linq.XElement ClassNode(string svg, string id) =>
+		System.Xml.Linq.XDocument.Parse(svg).Descendants(SvgNamespace + "g").Single(g => (string?)g.Attribute("data-id") == id);
+
+	private static string Class(System.Xml.Linq.XElement element) => (string?)element.Attribute("class") ?? "";
+
+	private static string[] LabelTexts(System.Xml.Linq.XElement group) =>
+		[.. group.Elements(SvgNamespace + "g").Where(g => Class(g) == "label").Select(g => string.Concat(g.Descendants(SvgNamespace + "tspan").Select(t => t.Value)))];
+
+	private static (double X, double Y) Translate(System.Xml.Linq.XElement element)
+	{
+		var transform = (string?)element.Attribute("transform") ?? "translate(0, 0)";
+		var parts = transform["translate(".Length..^1].Split(',');
+		return (double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture), double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
 	}
 
 	private static DiagramRenderContext ElkContext(ClassDocument document) =>

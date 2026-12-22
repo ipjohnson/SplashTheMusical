@@ -317,6 +317,32 @@ test('a source that does not parse fires stm-render-error with its diagnostics',
 	assert.equal(detail.shown, true);
 });
 
+test('stm-render-error and stm-render carry the length of the source a diagnostic is about', async () => {
+	const directive = '%%{init: {theme: dark}}%%';
+	const details = await page.evaluate(
+		(warned) => {
+			const draw = (source, name) =>
+				new Promise((resolve) => {
+					const element = document.createElement('stm-diagram');
+					element.addEventListener(name, (event) => resolve(event.detail.diagnostics));
+					element.source = source;
+					document.body.append(element);
+				});
+			return Promise.all([draw('---\ntitle: "a \\q"\n---\npie\n  "A": 1\n', 'stm-render-error'), draw(warned, 'stm-render')]);
+		},
+		`${directive}\npie\n  "A": 1\n`,
+	);
+	const [refused, warned] = details;
+	assert.deepEqual(
+		refused.map(({ severity, line, column, length }) => ({ severity, line, column, length })),
+		[{ severity: 'error', line: 2, column: 8, length: 6 }],
+	);
+	assert.deepEqual(
+		warned.map(({ severity, line, column, length }) => ({ severity, line, column, length })),
+		[{ severity: 'warning', line: 1, column: 1, length: directive.length }],
+	);
+});
+
 test('the source attribute and the text content draw as the property does', async () => {
 	const source = cases.find((c) => c.path.includes('/pie/')).source;
 	const svgs = await page.evaluate(async (text) => {

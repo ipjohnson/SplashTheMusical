@@ -160,6 +160,70 @@ public class AttributeOutputTests
 	}
 
 	[VerifyTest]
+	[Row("0", " opacity=\"0\" display=\"none\"")]
+	[Row("0.5", " opacity=\"0.5\"")]
+	[Row("1", " opacity=\"1\"")]
+	public void AGroupOfOpacity0IsNotDisplayed(string opacity, string written)
+	{
+		// The SVG of finding 6 of #939, with its opacity from the group's attribute and from a rule.
+		foreach (var fromRule in new[] { false, true })
+		{
+			var svg = SvgDocuments.WriteAttributes(writer =>
+			{
+				writer.StartElement("svg");
+				writer.WriteAttribute("id", "m");
+				if (fromRule)
+				{
+					writer.WriteStyle([new CssStyleRule(CssSelector.Parse(".layer"), CssDeclaration.FromTheme("opacity", opacity))]);
+				}
+
+				writer.StartElement("g");
+				if (fromRule)
+				{
+					writer.WriteAttribute("class", "layer");
+				}
+				else
+				{
+					writer.WriteAttribute("opacity", opacity);
+				}
+
+				writer.StartElement("rect");
+				writer.WriteAttribute("x", "10");
+				writer.WriteAttribute("width", "40");
+				writer.WriteAttribute("fill", "blue");
+				writer.EndElement();
+				writer.StartElement("path");
+				writer.WriteAttribute("d", "M60,25L120,25");
+				writer.WriteAttribute("stroke", "green");
+				writer.WriteAttribute("stroke-width", "6");
+				writer.EndElement();
+				writer.EndElement();
+				writer.EndElement();
+			});
+
+			var group = fromRule ? "<g class=\"layer\"" + written + ">" : "<g" + written + ">";
+			svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\">" + group
+				+ "<rect x=\"10\" width=\"40\" fill=\"#0000ff\"/><path d=\"M60,25L120,25\" stroke=\"#008000\" stroke-width=\"6\"/></g></svg>");
+		}
+	}
+
+	[VerifyTest]
+	public void AShapeOfOpacity0KeepsItsDisplay()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.StartElement("rect");
+			writer.WriteAttribute("width", "40");
+			writer.WriteAttribute("opacity", "0");
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"40\" opacity=\"0\"/></svg>");
+	}
+
+	[VerifyTest]
 	public void TheAttributeOutputWritesNoFilterAndNoAnimation()
 	{
 		var svg = SvgDocuments.WriteAttributes(writer =>

@@ -106,7 +106,7 @@ internal ref struct YamlReader
 
 		if (Current == '%' && _cursor.Column == 1)
 		{
-			return Fail("YAML directives are not supported.");
+			return Fail("YAML directives are not supported.", RestOfLine());
 		}
 
 		if (IndentHoldsATab() && (IsSequenceEntry() || IsMappingEntry()))
@@ -133,7 +133,7 @@ internal ref struct YamlReader
 	{
 		if (IsDocumentMarker())
 		{
-			return Fail("Document markers are not supported.");
+			return Fail("Document markers are not supported.", 3);
 		}
 
 		if (IsSequenceEntry())
@@ -205,6 +205,7 @@ internal ref struct YamlReader
 				return null;
 			}
 
+			var keyLength = KeyLength(keyStart);
 			var keySpan = KeySpan(line, column, keyStart);
 			var value = ParseEntryValue(indent, sameIndentSequence: true, compact: false, depth + 1);
 			if (value is null)
@@ -214,7 +215,7 @@ internal ref struct YamlReader
 
 			if (!entries.TryAdd(key, value))
 			{
-				return FailAt(line, column, $"Duplicate mapping key '{key}'.");
+				return FailAt(line, column, $"Duplicate mapping key '{key}'.", keyLength);
 			}
 
 			spans?.Add(keySpan);
@@ -269,7 +270,7 @@ internal ref struct YamlReader
 
 		if (IsSequenceEntry())
 		{
-			return compact ? ParseBlockSequence(depth) : Fail("A block sequence cannot start on the line of its key.");
+			return compact ? ParseBlockSequence(depth) : Fail("A block sequence cannot start on the line of its key.", 1);
 		}
 
 		if (compact && IsMappingEntry())
@@ -379,21 +380,21 @@ internal ref struct YamlReader
 			case '\'':
 				return ReadSingleQuoted();
 			case '&':
-				return Fail("Anchors are not supported.");
+				return Fail("Anchors are not supported.", NameLength());
 			case '*' when _cursor.Remaining.StartsWith("*]", StringComparison.Ordinal):
 				// A state diagram's [*] starts a flow sequence of an alias.
-				return Fail("Aliases are not supported. A value that starts with [*], such as a state diagram's route, is quoted: write \"[*] -> Idle\".");
+				return Fail("Aliases are not supported. A value that starts with [*], such as a state diagram's route, is quoted: write \"[*] -> Idle\".", NameLength());
 			case '*':
-				return Fail("Aliases are not supported.");
+				return Fail("Aliases are not supported.", NameLength());
 			case '!':
-				return Fail("Tags are not supported.");
+				return Fail("Tags are not supported.", NameLength());
 			case '?' when IsSpaceOrEnd(_cursor.Peek(1)):
-				return Fail("Complex mapping keys are not supported.");
+				return Fail("Complex mapping keys are not supported.", 1);
 		}
 
 		if (!IsPlainStart(_cursor.Remaining, flow))
 		{
-			return Fail($"A plain scalar cannot start with '{c}'.");
+			return Fail($"A plain scalar cannot start with '{c}'.", char.IsHighSurrogate(c) && char.IsLowSurrogate(_cursor.Peek(1)) ? 2 : 1);
 		}
 
 		var length = PlainLength(_cursor.Remaining, flow);
@@ -419,7 +420,7 @@ internal ref struct YamlReader
 			SkipFlowSpace();
 			if (_cursor.IsAtEnd)
 			{
-				return FailAt(line, column, $"The flow collection has no closing '{close}'.");
+				return FailAt(line, column, $"The flow collection has no closing '{close}'.", 1);
 			}
 
 			if (Current == close)
@@ -439,6 +440,7 @@ internal ref struct YamlReader
 					return null;
 				}
 
+				var keyLength = KeyLength(keyStart);
 				var keySpan = KeySpan(keyLine, keyColumn, keyStart);
 				SkipFlowSpace();
 				var value = MermaidValue.Null;
@@ -464,7 +466,7 @@ internal ref struct YamlReader
 
 				if (!entries.TryAdd(key, value))
 				{
-					return FailAt(keyLine, keyColumn, $"Duplicate mapping key '{key}'.");
+					return FailAt(keyLine, keyColumn, $"Duplicate mapping key '{key}'.", keyLength);
 				}
 
 				spans?.Add(keySpan);
@@ -537,10 +539,12 @@ internal ref struct YamlReader
 
 			if (plain && _cursor.Line > lineBefore)
 			{
-				return Fail("Plain scalars that continue on the next line are not supported.");
+				return Fail(
+					"Plain scalars that continue on the next line are not supported.",
+					_cursor.Remaining[..PlainLength(_cursor.Remaining, flow: true)].TrimEnd(" \t").Length);
 			}
 
-			return Fail($"Expected ',' or '{close}'.");
+			return Fail($"Expected ',' or '{close}'.", 1);
 		}
 
 		var collection = entries is not null ? MermaidValue.FromEntries(entries) : MermaidValue.FromItems(items!);
@@ -565,7 +569,7 @@ internal ref struct YamlReader
 			case '[':
 			case '{':
 			case '?' when IsSpaceOrEnd(_cursor.Peek(1)):
-				Fail("Complex mapping keys are not supported.");
+				Fail("Complex mapping keys are not supported.", 1);
 				return null;
 			case ':' when !IsPlainStart(_cursor.Remaining, flow: true):
 				// js-yaml reads a missing key as null, which JavaScript converts to the key "null".
@@ -631,7 +635,7 @@ internal ref struct YamlReader
 			: SingleQuotedLength(rest, multiline: true, out escaped);
 		if (length < 0)
 		{
-			return Fail("The quoted scalar has no closing quote.");
+			return Fail("The quoted scalar has no closing quote.", RestOfLine());
 		}
 
 		var text = rest[..length];
@@ -761,7 +765,7 @@ internal ref struct YamlReader
 						|| !int.TryParse(text.Slice(i + 1, digits), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var code)
 						|| !Rune.IsValid(code))
 					{
-						Fail($"The escape sequence '\\{escape}' needs {digits} hexadecimal digits of a valid character.");
+						Fail($"The escape sequence '\\{escape}' needs {digits} hexadecimal digits of a valid character.", OnLine(text.Length + 2));
 						return null;
 					}
 
@@ -770,7 +774,7 @@ internal ref struct YamlReader
 					i += digits;
 					break;
 				default:
-					Fail($"Unknown escape sequence '\\{escape}'.");
+					Fail($"Unknown escape sequence '\\{escape}'.", OnLine(text.Length + 2));
 					return null;
 			}
 		}
@@ -795,13 +799,13 @@ internal ref struct YamlReader
 			}
 			else if (char.IsAsciiDigit(c))
 			{
-				return Fail("Indentation indicators on block scalars are not supported.");
+				return Fail("Indentation indicators on block scalars are not supported.", 1);
 			}
 		}
 
 		if (Current is not (' ' or '\t' or '\r' or '\n' or '#') && !_cursor.IsAtEnd)
 		{
-			return Fail($"Unexpected '{Current}' in a block scalar header.");
+			return Fail($"Unexpected '{Current}' in a block scalar header.", 1);
 		}
 
 		if (!FinishLine())
@@ -917,7 +921,7 @@ internal ref struct YamlReader
 
 		if (Current == ':')
 		{
-			Fail("A mapping value is not allowed here.");
+			Fail("A mapping value is not allowed here.", 1);
 		}
 		else
 		{
@@ -1057,20 +1061,51 @@ internal ref struct YamlReader
 	}
 
 	/// <summary>The place of a key that starts at <paramref name="line"/> and <paramref name="column"/> and offset <paramref name="start"/>, without its <c>:</c>.</summary>
-	private readonly YamlSpan KeySpan(int line, int column, int start)
-	{
-		if (_spans is null)
-		{
-			return default;
-		}
+	private readonly YamlSpan KeySpan(int line, int column, int start) =>
+		_spans is null ? default : new YamlSpan(line, column + _spans.ColumnShift, KeyText(start).Length);
 
+	/// <summary>The length of the key that starts at offset <paramref name="start"/> and ends at the cursor, on its first line.</summary>
+	private readonly int KeyLength(int start)
+	{
+		var text = KeyText(start);
+		var lineEnd = text.IndexOfAny(LineBreaks);
+		return lineEnd < 0 ? text.Length : lineEnd;
+	}
+
+	/// <summary>The text of the key that starts at offset <paramref name="start"/> and ends at the cursor, without its <c>:</c> and the spaces before it.</summary>
+	private readonly ReadOnlySpan<char> KeyText(int start)
+	{
 		var text = _cursor.Source[start.._cursor.Position];
 		if (text.Length > 0 && text[^1] == ':')
 		{
 			text = text[..^1];
 		}
 
-		return new YamlSpan(line, column + _spans.ColumnShift, text.TrimEnd(" \t").Length);
+		return text.TrimEnd(" \t");
+	}
+
+	/// <summary>The length of the rest of the cursor's line, without the spaces and tabs that end it.</summary>
+	private readonly int RestOfLine() => _cursor.Remaining[..OnLine(int.MaxValue)].TrimEnd(" \t").Length;
+
+	/// <summary><paramref name="length"/>, or the length of the rest of the cursor's line when that is shorter.</summary>
+	private readonly int OnLine(int length)
+	{
+		var rest = _cursor.Remaining;
+		var lineEnd = rest.IndexOfAny(LineBreaks);
+		return Math.Min(length, lineEnd < 0 ? rest.Length : lineEnd);
+	}
+
+	/// <summary>The length of the anchor, alias or tag at the cursor, which ends at a space or a flow indicator.</summary>
+	private readonly int NameLength()
+	{
+		var rest = _cursor.Remaining;
+		var length = 1;
+		while (length < rest.Length && !IsSpaceOrEnd(rest[length]) && !IsFlowIndicator(rest[length]))
+		{
+			length++;
+		}
+
+		return length;
 	}
 
 	/// <summary>Keeps the places of <paramref name="collection"/>'s entries, and makes <paramref name="start"/> the place read last.</summary>
@@ -1100,22 +1135,24 @@ internal ref struct YamlReader
 		}
 	}
 
+	/// <summary>Fails on the rest of the line, or on the document marker that starts it.</summary>
 	private MermaidValue? FailUnexpected(string message) =>
-		IsDocumentMarker() ? Fail("Document markers are not supported.") : Fail(message);
+		IsDocumentMarker() ? Fail("Document markers are not supported.", 3) : Fail(message, RestOfLine());
 
-	private MermaidValue? Fail(string message)
+	/// <summary>Fails at the cursor on <paramref name="length"/> characters, or on its point when 0.</summary>
+	private MermaidValue? Fail(string message, int length = 0)
 	{
 		var (line, column) = Position();
-		return FailAt(line, column, message);
+		return FailAt(line, column, message, length);
 	}
 
 	/// <summary>Records the first error and moves to the end, so every caller unwinds.</summary>
-	private MermaidValue? FailAt(int line, int column, string message)
+	private MermaidValue? FailAt(int line, int column, string message, int length = 0)
 	{
 		if (!_failed)
 		{
 			_failed = true;
-			_diagnostics.Add(new MermaidDiagnostic(DiagnosticSeverity.Error, message, line, column));
+			_diagnostics.Add(new MermaidDiagnostic(DiagnosticSeverity.Error, message, line, column) { Length = length });
 		}
 
 		_cursor.Advance(_cursor.Source.Length - _cursor.Position);

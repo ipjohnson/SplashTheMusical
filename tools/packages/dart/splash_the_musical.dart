@@ -33,6 +33,9 @@ export 'viewer.dart'
 		PlayerStep,
 		PlayerTimeline,
 		PlayerTiming,
+		SourceClassifier,
+		SourceKind,
+		SourceSpan,
 		ViewerDrawing,
 		ViewerPoint,
 		ViewerRect,
@@ -67,6 +70,11 @@ String renderSvg(String source, {RenderOptions? options, Mermaid? mermaid}) {
 RenderedSvg render(String source, {RenderOptions? options, Mermaid? mermaid}) {
 	final text = chars(source);
 	return (mermaid ?? Mermaid.default_).renderCharSpanRenderOptionsCancellationToken(text, 0, text.length, options, CancellationToken.none);
+}
+
+/// The SVG of a parsed document with what it rendered besides.
+RenderedSvg renderDocument(MermaidDocument document, {RenderOptions? options, Mermaid? mermaid}) {
+	return (mermaid ?? Mermaid.default_).renderMermaidDocumentRenderOptionsCancellationToken(document, options, CancellationToken.none);
 }
 
 /// The document of a diagram. A source that does not parse throws MermaidParseException.

@@ -148,6 +148,12 @@ empty dash, such as ZenUML's `0,5,5,0`, solid, and stops dashing where a segment
 length. So the attribute output drops an empty dash beside an empty gap, and writes each other 0 as 0.001 taken from
 the length beside it.
 
+flutter_svg gives a `g`'s `opacity` of 0 to its children's fills alone, and draws their strokes and a child's own
+`fill-opacity` or `stroke-opacity`. Chromium draws nothing of the group. So the attribute output writes
+`display="none"` beside `opacity="0"` on a `g`, and on the `g` that stands for a nested `svg`, and `FrameAt` does the
+same on a layer of opacity 0. flutter_svg then leaves out the group with every definition in it, such as a gradient
+another element names. A fractional opacity on a `g` is drawn as Chromium draws it, in a layer.
+
 Colours are written as hex because the theme variables hold forms such as `hsl(-120, 0%, 80%)`, which the probe did
 not test in `flutter_svg`. STM already has the conversion in its port of khroma.
 

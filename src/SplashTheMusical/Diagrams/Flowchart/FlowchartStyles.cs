@@ -410,10 +410,15 @@ internal static class FlowchartStyles
 				{
 					var cls = node.StyleClass = Next();
 
-					// A roughjs group's style reaches its paths only by inheritance, under their own stroke and fill.
-					string[] selectors = node.Geometry is { } geometry && HasDrawable(geometry.Elements) ? [">:not(.label)"] : [">:not(.label)", ">:not(.label) *"];
+					// A roughjs group's style reaches its paths only by inheritance, under their own stroke and fill. A node
+					// whose labels are in groups, as a class box's are, has no g.label of its own.
+					var rough = node.Geometry is { } geometry && HasDrawable(geometry.Elements);
+					var grouped = node.LabelGroups is not null;
+					string[] selectors = grouped
+						? rough ? [">:not(.text)"] : [">:not(.text)", ">:not(.text) *"]
+						: rough ? [">:not(.label)"] : [">:not(.label)", ">:not(.label) *"];
 					Add(cls, selectors, node.NodeStyles, important: true, colorAsFill: false);
-					Add(cls, [">.label text"], node.LabelStyles, important: true, colorAsFill: true);
+					Add(cls, [grouped ? ">.text text" : ">.label text"], node.LabelStyles, important: true, colorAsFill: true);
 				}
 			}
 		}

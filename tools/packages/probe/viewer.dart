@@ -219,10 +219,34 @@ List<String> _motionCase(List<String> head, List<String> segments) {
   return outputs;
 }
 
+const _escapes = {'n': '\n', 'r': '\r', 't': '\t', '\\': '\\'};
+
+String _unescape(String escaped) {
+  final text = StringBuffer();
+  for (var i = 0; i < escaped.length; i++) {
+    if (escaped[i] != '\\' || i + 1 == escaped.length) {
+      text.write(escaped[i]);
+      continue;
+    }
+    i++;
+    text.write(_escapes[escaped[i]] ?? (throw FormatException('A classify case has no escape \\${escaped[i]}.')));
+  }
+  return text.toString();
+}
+
+String _classifyCase(String escaped) {
+  final spans = SourceClassifier.classify(_unescape(escaped));
+  return spans.isEmpty ? '-' : spans.map((s) => '${s.start} ${s.length} ${SourceClassifier.kindName(s.kind)}').join(', ');
+}
+
 void main(List<String> arguments) {
   final output = StringBuffer();
   for (final line in File(arguments[0]).readAsLinesSync()) {
     if (line.isEmpty || line.startsWith('#')) {
+      continue;
+    }
+    if (line.startsWith('classify ')) {
+      output.writeln('$line | ${_classifyCase(line.substring('classify '.length))}');
       continue;
     }
     final segments = line.split('; ');
@@ -233,7 +257,7 @@ void main(List<String> arguments) {
       'hits' => _hitsCase(segments),
       'collapse' => _collapseCase(head, segments),
       'motion' => _motionCase(head, segments),
-      _ => throw FormatException('A case is camera, player, hits, collapse or motion, and this one is ${head[0]}.'),
+      _ => throw FormatException('A case is camera, player, hits, collapse, motion or classify, and this one is ${head[0]}.'),
     };
     output.writeln('${segments[0]} | ${outputs.join(' | ')}');
   }

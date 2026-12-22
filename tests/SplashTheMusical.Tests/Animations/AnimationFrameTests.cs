@@ -60,7 +60,8 @@ public class AnimationFrameTests
 		fading.Should().NotBeEmpty();
 		foreach (var opacity in fading)
 		{
-			frame.Should().Contain($"<g opacity=\"{Math.Round(opacity, 6).ToString(CultureInfo.InvariantCulture)}\">");
+			var written = Math.Round(opacity, 6).ToString(CultureInfo.InvariantCulture);
+			frame.Should().Contain(written == "0" ? "<g opacity=\"0\" display=\"none\">" : $"<g opacity=\"{written}\">");
 		}
 	}
 
