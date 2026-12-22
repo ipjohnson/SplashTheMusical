@@ -6,7 +6,7 @@ namespace SplashTheMusical.Mockups;
 
 /// <summary>
 /// Writes a mockup as one canonical source, the inverse of <see cref="MockupParser"/>. The keyword line comes first,
-/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c>, <c>states</c> and <c>data</c> in the order of docs/mockup.md's
+/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c>, <c>states</c>, <c>data</c> and <c>fill</c> in the order of docs/mockup.md's
 /// table of the body, each left out where it holds its default. An element without children is one line. A text is
 /// plain where <c>YamlReader</c> reads it back as the same text, and double-quoted otherwise.
 /// </summary>
@@ -74,17 +74,44 @@ internal static class MockupWriter
 				WriteSet(output, set);
 			}
 		}
+
+		if (document.FillSeed is { } seed)
+		{
+			output.Append(seed == 1 ? "fill: auto\n" : $"fill: {{ seed: {seed.ToString(CultureInfo.InvariantCulture)} }}\n");
+		}
 	}
 
 	/// <summary>
-	/// A set under <c>data</c>: its name, and each row in the flow style, or in the block style when a field holds
-	/// nothing, which a flow mapping cannot write.
+	/// A set under <c>data</c>: its name, and its number of rows to make up, its record, or each row, a record and a row in
+	/// the flow style, or in the block style when a field holds nothing, which a flow mapping cannot write.
 	/// </summary>
 	private static void WriteSet(StringBuilder output, MockupDataSet set)
 	{
 		output.Append(Indent);
 		WriteText(output, set.Name, flow: false);
 		output.Append(':');
+		if (set.Count is { } count)
+		{
+			output.Append(' ').Append(count.ToString(CultureInfo.InvariantCulture)).Append('\n');
+			return;
+		}
+
+		if (set.Record is { } record)
+		{
+			if (record.Values.Contains(null))
+			{
+				output.Append('\n');
+				WriteRow(output, record, Indent + Indent, Indent + Indent);
+			}
+			else
+			{
+				output.Append(' ');
+				WriteRow(output, record, "", "");
+			}
+
+			return;
+		}
+
 		if (set.Rows.Count == 0)
 		{
 			output.Append(" []\n");
@@ -95,32 +122,41 @@ internal static class MockupWriter
 		foreach (var row in set.Rows)
 		{
 			output.Append(Indent).Append(Indent).Append("- ");
-			if (row.Values.Contains(null))
-			{
-				for (var i = 0; i < row.Fields.Count; i++)
-				{
-					output.Append(i == 0 ? "" : Indent + Indent + Indent).Append(row.Fields[i]).Append(':');
-					if (row.Values[i] is { } value)
-					{
-						output.Append(' ');
-						WriteText(output, value, flow: false);
-					}
+			WriteRow(output, row, "", Indent + Indent + Indent);
+		}
+	}
 
-					output.Append('\n');
-				}
-
-				continue;
-			}
-
-			output.Append('{');
+	/// <summary>
+	/// A row's fields after <paramref name="first"/>: in the flow style, or one on each line, each after the first at
+	/// <paramref name="indent"/>, when a field holds nothing.
+	/// </summary>
+	private static void WriteRow(StringBuilder output, MockupRow row, string first, string indent)
+	{
+		if (row.Values.Contains(null))
+		{
 			for (var i = 0; i < row.Fields.Count; i++)
 			{
-				output.Append(i == 0 ? " " : ", ").Append(row.Fields[i]).Append(": ");
-				WriteText(output, row.Values[i]!, flow: true);
+				output.Append(i == 0 ? first : indent).Append(row.Fields[i]).Append(':');
+				if (row.Values[i] is { } value)
+				{
+					output.Append(' ');
+					WriteText(output, value, flow: false);
+				}
+
+				output.Append('\n');
 			}
 
-			output.Append(row.Fields.Count == 0 ? "}\n" : " }\n");
+			return;
 		}
+
+		output.Append(first).Append('{');
+		for (var i = 0; i < row.Fields.Count; i++)
+		{
+			output.Append(i == 0 ? " " : ", ").Append(row.Fields[i]).Append(": ");
+			WriteText(output, row.Values[i]!, flow: true);
+		}
+
+		output.Append(row.Fields.Count == 0 ? "}\n" : " }\n");
 	}
 
 	/// <summary>

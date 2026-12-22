@@ -2,8 +2,8 @@
 
 STM has two viewers. The web viewer is a custom element `<stm-diagram>`, and the Flutter viewer is a widget
 `StmDiagram`. Each takes a Mermaid or mockup source and draws it with the packages that `mise run transpiled` writes,
-so neither needs .NET or a server. Both pan, zoom and fit. Both play, pause, seek and step an `animation:` block. Both
-will open and close a diagram's groups in place.
+so neither needs .NET or a server. Both pan, zoom and fit. Both play, pause, seek and step an `animation:` block. The
+web viewer opens and closes a flowchart's groups in place, and the Flutter viewer will.
 
 The two behave the same because the behaviour they share is one C# project, `src/SplashTheMusical.Viewer`, which
 InauguralSwim writes to TypeScript and Dart. A viewer's own code handles only input, frame ticks and drawing.
@@ -19,10 +19,11 @@ document is the design of ipjohnson/SplashTheMusical#938 and #939, under #942.
 | What the Flutter viewer is | A widget `StmDiagram` with an `StmDiagramController`, in the pub package `splash_the_musical_viewer` under `viewers/flutter` |
 | What draws the diagram | The transpiled packages `splash-the-musical` and `splash_the_musical`, through their entries `renderSvg` and `render` |
 | Where the shared behaviour lives | `src/SplashTheMusical.Viewer`, transpiled as the unit `viewer` beside `layout` and `core` |
-| What the shared behaviour is | The camera, the hit index, the animation player's timing and, later, the collapse state |
+| What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state and the plan of a collapse's motion |
+| How a collapse moves | The kernel plans each part's motion from the boxes a viewer measures, and each viewer plays the plan. The owner chose this on 2026-12-22 over a motion the core renders as an `AnimatedSvg`: "Keep #1004's kernel" |
 | What each viewer does itself | Input, frame ticks and drawing |
 | Where layout and rendering run | Off the UI thread: in a `Worker` on the web and in an isolate in Flutter |
-| Where icons come from | The host, through an `IIconProvider`. STM fetches nothing |
+| Where icons come from | The host, through an `IIconProvider`. The core fetches nothing. The web viewer fetches only a URL the host writes in its `icons` attribute, as the owner chose on 2026-12-21: "we can support icon as welll as host function" |
 | Who owns the Dart player | STM, in `splash_the_musical_viewer`. AgentDriver builds its control bars against its controller |
 | How fast a click moves | The first frame of motion within 100 ms of the click, and a transition of at most 300 ms |
 
@@ -44,6 +45,79 @@ The web viewer draws the stylesheet output, and the Flutter viewer draws the att
 as [the Dart player](animation.md#the-dart-player) says. `flutter_svg` draws no CSS, which is why the two outputs
 differ.
 
+## The web viewer
+
+`<stm-diagram>` takes its source from its `source` property, else its `source` attribute, else its text content less
+the indent its lines share. A `StmRenderer` posts the source to a `Worker`, which parses it with `tryParse` and renders
+it with `renderDocument` of `splash-the-musical`, and posts back the SVG and the diagnostics. The element parses the SVG
+with `DOMParser` and draws it into its shadow root unchanged, inside a nested `svg` placed and sized at the diagram's
+`viewBox`, so a point of the `viewBox` has the same coordinates in the one group whose `transform` is the camera. So a
+pan or a zoom changes one attribute and needs no render. It fires `stm-render` with the SVG and the warnings, and `stm-render-error` with the message and the
+diagnostics of a source that does not draw.
+
+The Worker runs `serveRenders` of the subpath `splash-the-musical-viewer/worker`. The package's own worker module
+gives it the mockup type beside the core's types. A host that wants its own `IIconProvider`, layout engines or diagram
+types writes a worker module that calls `serveRenders` with those parts, and gives each element a `StmRenderer` of
+that `Worker`.
+
+**Icons.** An `IIconProvider` cannot cross `postMessage`, but an Iconify JSON icon set can. Each `StmRenderer` has
+`icons`, an `StmIcons`, and `stmIcons` is the default renderer's.
+
+- `add` takes sets the page has, such as the `icons.json` of an `@iconify-json` package.
+- `use` takes a loader, a function of a prefix and the names a drawing lacked that answers a set or null. The host
+  writes it, so the host chooses what is fetched and from where.
+- The `icons` attribute of the element is a URL that the element fetches, with `{prefix}` and `{names}` in it. It is
+  the one request the viewer makes itself, and only when the host writes the attribute.
+- `bundledIcons` of the subpath `splash-the-musical-icons/browser` is a loader of the four packs of
+  `SplashTheMusical.IconPacks`. A bundler makes each pack a file of its own, loaded on the first use of its prefix.
+
+The Worker's icons are a `ViewerIcons`: the sets `add` gave, then the provider `serveRenders` was given, then the sets
+the loaders gave. It reads each set with `IconPack.FromIconifyJson`, so an alias resolves and a body is sanitized as in
+.NET. It notes each name it lacks, and the render's reply lists them. The renderer asks each loader in the order of
+`use`, once per prefix, and the element renders again when one brings an icon, so a diagram renders at most twice. A
+first drawing waits 300 ms for its icons, and after that it draws with mermaid's unknown icon and draws again when
+they arrive. A name no loader has is not asked for again until a set or a loader is added, which also draws again each
+diagram that lacked an icon.
+
+**Animation.** The element renders with `AnimationOptions.Autoplay` off, so the SVG shows its final state by itself.
+`player.ts` reads the `metadata` element, and shows the frame at a time by setting each animation of the SVG's scoped
+keyframes to that time plus its delay, as [the stylesheet output](animation.md#the-stylesheet-output) says. The time
+comes from the kernel's `PlayerTiming`, which the element ticks with each frame's clock. A diagram plays from its start
+when it first comes into view, unless its `autoplay` attribute is `false`. The controller has `play`, `pause`, `toggle`,
+`seek`, `goToStep`, `nextStep`, `previousStep` and `setReducedMotion`, and `animation`, the state a control bar shows.
+The element fires `stm-stepchange`, `stm-playstatechange` and `stm-animationchange`. Its `ending` attribute draws
+another ending, and the playback goes on as `PlayerTiming.ChooseEnding` says. The element draws the diagram and nothing
+else: the buttons and the caption are the host's, as they are for [the Dart player](animation.md#the-dart-player).
+
+**Mockup states.** A viewer flips between a mockup's states, so the element draws the first state of a mockup with
+`states`. Its `state` attribute names another, and `all-states` draws them side by side, as a render without
+`RenderOptions.State` does. `controller.states` and `controller.state` give a host its tabs. A mockup with an animation
+is not given a state, because its animation moves through them.
+
+**Collapse and expand.** With the attribute `collapsible`, a flowchart with subgraphs is drawn with the layout
+`dread.levels` unless its source names a layout, and the reply lists its groups from `Mermaid.Groups`. A page that does
+not set the attribute keeps the SVG that `stm render` writes. [Collapse and expand](#collapse-and-expand) says what a
+click does.
+
+`element.controller` is an `StmDiagramController` with `camera`, `fit()`, `actualSize()`, `zoomTo(id)`,
+`zoomBy(factor, point)`, `panBy(dx, dy)` and `idAt(point)`. Every camera it sets comes from the kernel's `Camera`. A pan
+and a resize go through `Camera.Clamp`. A zoom is held only by the scale limits of `Camera.ZoomAbout`, so the point
+under the pointer stays under it. `fit`, `actualSize`, `zoomTo` and a double-click move over a `CameraTransition`, and at
+once under reduced motion. `zoomTo` and `idAt` ask a `HitIndex` of each element with an `id`, whose boxes the element
+measures with `getBBox` and the screen matrices once per drawing. The element fits on its first drawing and on each
+resize until the camera moves, and `fit()` starts that again.
+
+`viewers/web/build.sh` builds the package over the tarball of `mise run transpiled` and the sample page, a host of
+both tarballs and of `splash-the-musical-icons`. The page draws animated diagrams with a control bar, mockups with
+state tabs, a diagram given its icons in each way, collapsible flowcharts and the first corpus case of each folder.
+`mise run viewer-web` runs it, has `WebViewerSvgsTests` write .NET's SVG of each diagram of the page, and runs the
+Chromium test `viewers/web/sample/element.test.mjs`. That test holds the SVG each element receives, and the SVG it
+draws as the browser serializes it, to .NET's, and drives the wheel, the keys, the controller, a resize and the
+sources. It plays, seeks and steps an animation and checks the drawing at each step end, flips a mockup's states,
+counts the calls of a loader and the requests of the `icons` attribute, and opens and closes groups. On a flowchart
+of 104 nodes in 8 groups it fails a click whose first motion comes after 100 ms or whose motion lasts over 300 ms.
+`mise run viewer-web-sample` serves the page.
+
 ## The kernel
 
 `src/SplashTheMusical.Viewer` holds what both viewers share. It keeps the core's rules from AGENTS.md: no LINQ, no
@@ -54,7 +128,7 @@ regex, no reflection, no `dynamic`, no runtime code generation and no global mut
 reach it through npm and pub.
 
 The viewer probe holds the TypeScript and the Dart to .NET's results. `tools/packages/probe/viewer.txt` lists camera,
-player and hit cases, one per line. `ViewerProbe` in `tests/SplashTheMusical.Tests/Viewer` runs them in .NET, and
+player, hit, collapse and motion cases, one per line. `ViewerProbe` in `tests/SplashTheMusical.Tests/Viewer` runs them in .NET, and
 `viewer.mjs` and `viewer.dart` beside the file run them through the packages. `mise run transpiled-svg` fails on a line
 that differs from .NET's.
 
@@ -106,8 +180,36 @@ held to `FrameAt(t)` and `FrameAtStep(n)`, as [testing](animation.md#testing) sa
 
 ### The collapse state
 
-The collapse state is the set of open groups of a diagram and the rules for opening and closing them, as
-[collapse and expand](#collapse-and-expand) says. It comes after the levels layout lands in the core.
+`CollapseState` is the groups of a diagram and which of them are closed. It is a value, and each call gives a new one.
+A host makes it from `Mermaid.Groups` with `FromGroups`, and draws it with `RenderOptions.CollapsedGroups` set to
+`Closed`.
+
+- The state is the set of closed groups alone. `Closed` lists them in the order of the groups, so the same set gives
+  the same drawing whatever calls led to it.
+- `Open` opens a group and each group that holds it. `Close` closes one. Neither changes the groups inside it, so
+  closing a group and opening it again gives the drawing from before.
+- `CloseAll` closes every group, so a drawing shows the groups at the top and each opens to the groups inside it.
+- `IsShown` and `HiddenBy` say whether a group is drawn, and which closed group stands in its place.
+
+### The motion of a collapse
+
+`CollapseTransition.Plan` gives the motion from one drawing to the next after a group opened or closed. A viewer
+measures the nodes and the group frames of both drawings, as it measures for the hit index, and gives them as
+`CollapsePart`s with the id of the clicked group.
+
+- The plan holds the clicked group's title: `HeldFrom` in the old drawing and `HeldTo` in the new one.
+  `Camera.Holding` gives the camera that draws the new point at the old pixel. Every old box is moved by the same
+  distance, so a part that kept its place beside the title has no motion.
+- Each `CollapseMotion` is a `Move`, a `Grow` of the opened group's frame from its node, an `Appear`, a `Leave` or a
+  `Shrink` of the closed group's frame to its node, from a box to a box between two times.
+- What an opened group holds appears after `LateBegin`, and what a closed group held has left by `EarlyEnd`. Every
+  motion ends within `Duration`, 0.3 s.
+- `Camera.Reveal` gives the camera that shows the opened group's frame by the least move, or fits a frame too large
+  for the viewer.
+
+The plan is not an `AnimatedSvg`. Neither render output gives an element's box, so a viewer measures both drawings in
+what it draws, and the kernel plans from those boxes. Each viewer plays the plan with what it draws with. The kernel
+does not plan the lines, because their shape is the layout's.
 
 ## Layout and rendering off the UI thread
 
@@ -197,22 +299,33 @@ The first frame of motion comes within 100 ms of a click. A transition of the ca
 
 ## Collapse and expand
 
-Collapse and expand come after the levels layout lands in the core.
+The web viewer has it, with the attribute `collapsible`. The Flutter viewer does not yet. Only a flowchart's
+subgraphs collapse, as in the core.
 
-- A click on a group's title opens the group in place if it is closed, and closes it if it is open.
+- A click or Enter on a group's title opens the group in place if it is closed, and closes it if it is open. A closed
+  group is one node, and the whole node is its title.
 - The clicked title stays under the pointer.
 - The camera moves only when the opened group does not fit in the viewer, and then by the least move that fits it.
+  Closing the group puts the camera back where it was, unless the reader moved it since.
 - The same set of open groups always gives the same drawing, whatever order the groups were opened in.
 - mermaid's `view: collapsed` on a subgraph sets the first state: that group starts closed.
+- The groups inside a group keep their state when it closes and opens. After close all, each group opens to one
+  level.
+- The controller has `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups` and
+  `closeAllGroups`, and the element fires `stm-groupschange` with the time the click took.
 
-The motion of a click is an `AnimatedSvg` transition from the drawing before the click to the drawing after it, which
-the viewers already play as they play an `animation:` block.
+The motion of a click is the plan of [the motion of a collapse](#the-motion-of-a-collapse). The web viewer plays it
+with the Web Animations API in `viewers/web/src/collapse.ts`. A line that keeps its path commands changes shape, and
+the other lines fade, the old ones out and the new ones in. With reduced motion the new drawing replaces the old one
+with no motion, and the camera still holds the title.
 
 ## Testing
 
-- **The kernel:** .NET unit tests hold the camera, the hit index and the player's timing, including each limit and each
-  call at the edges of a cycle.
+- **The kernel:** .NET unit tests hold the camera, the hit index, the player's timing, the collapse state and the plan
+  of a collapse's motion, including each limit and each call at the edges of a cycle.
 - **The transpiled kernel:** the TypeScript and Dart probes of `tools/packages/probe` drive the same calls as the .NET
   tests and give the same results.
 - **The viewers:** each package's own tests hold its player to `FrameAt(t)` and `FrameAtStep(n)`, as
   [testing](animation.md#testing) says.
+- **The web viewer's drawing:** the Chromium test of `mise run viewer-web` holds the SVG `<stm-diagram>` draws to .NET's
+  for the diagrams of its sample page, as [the web viewer](#the-web-viewer) says.

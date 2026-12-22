@@ -1,0 +1,25 @@
+{
+  "name": "splash-the-musical-viewer",
+  "version": "0.0.0",
+  "description": "The custom element <stm-diagram>: a Mermaid or mockup diagram drawn by SplashTheMusical in a Worker, with pan, zoom and fit.",
+  "keywords": ["mermaid", "diagram", "svg", "custom-element", "viewer"],
+  "license": "MIT",
+  "homepage": "https://github.com/ipjohnson/SplashTheMusical",
+  "repository": { "type": "git", "url": "git+https://github.com/ipjohnson/SplashTheMusical.git", "directory": "viewers/web" },
+  "bugs": { "url": "https://github.com/ipjohnson/SplashTheMusical/issues" },
+  "type": "module",
+  "sideEffects": ["./dist/index.js", "./dist/worker.js"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./worker": { "types": "./dist/serve.d.ts", "default": "./dist/serve.js" },
+    "./default-worker": { "default": "./dist/worker.js" }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc -p ." },
+  "dependencies": {
+    "splash-the-musical": "0.0.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

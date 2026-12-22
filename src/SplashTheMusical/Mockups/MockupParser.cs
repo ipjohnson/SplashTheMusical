@@ -18,12 +18,13 @@ internal ref partial struct MockupParser
 
 	private static (string Key, string Example, string Holds)[] BuildBodyKeyTable() =>
 	[
-		("body", "body:\n  - h2: Plans\n  - p.note: No plans yet.", "The element tree, a list. Needed"),
+		("body", "body:\n  - p.note: No plans yet.", "The element tree, a list. Needed"),
 		("style", "style: |\n  .note { color: var(--muted) }", "CSS text, in a '|' block"),
 		("preset", "preset: clean", $"{MockupProblems.List(MockupPresets.Names, "or")}. {MockupPresets.Default} when left out"),
 		("canvas", "canvas: { width: 480 }", "In px. 800 wide, and as tall as the content, when left out"),
 		("states", "states: [Empty, List]", "The screen's states. The first is the default"),
-		("data", "data: { plans: [{ name: Ship, status: ok }] }", "Named sets of rows, which 'each' draws an element for"),
+		("data", "data: { people: 5 }", "Named sets: rows for 'each', a record for $user.name, or a number of rows made up"),
+		("fill", "fill: auto", "Makes up a value for each empty input, select and textarea. { seed: 2 } gives others"),
 	];
 
 	private static readonly string[] BodyKeys = BuildBodyKeys();
@@ -89,7 +90,7 @@ internal ref partial struct MockupParser
 		("each", [], "Draws it once for each row of a set of data, as 'each: plans'"),
 		("if", [], "Draws it only when the row's field has a value, as 'if: late'"),
 		("colspan", ["th", "td"], "The number of columns the cell spans"),
-		("value", ["input", "select", "textarea", "progress"], "The text the control shows, or a progress bar's number"),
+		("value", ["input", "select", "textarea", "progress"], "What it shows, 'auto' to make one up, or a progress bar's number"),
 		("placeholder", ["input", "select", "textarea"], "The text it shows dimmed when it has no value"),
 		("type", ["input"], MockupProblems.List(MockupElement.InputTypes, "or")),
 		("checked", ["input"], "true or false, on a checkbox or a radio"),
@@ -158,6 +159,15 @@ internal ref partial struct MockupParser
 
 	/// <summary>The elements and runs of the drawn tree so far, which are held to <see cref="ResourceLimits.MaxElements"/>.</summary>
 	private int _drawn;
+
+	/// <summary>The document being drawn, whose sets <c>$set.field</c> reads.</summary>
+	private MockupDocument? _document;
+
+	/// <summary>The copies whose children are being drawn, the outermost first, where a control finds the label it is inside.</summary>
+	private readonly List<MockupElement> _ancestors = [];
+
+	/// <summary>What each problem's message starts with, which names the host's set it is in, or <c>null</c> in the source.</summary>
+	private string? _prefix;
 
 	private MockupParser(ReadOnlySpan<char> source, MockupParseContext context)
 	{
@@ -248,6 +258,9 @@ internal ref partial struct MockupParser
 				case "data":
 					ReadData(entry, valueSpan, document);
 					break;
+				case "fill":
+					ReadFill(entry, valueSpan, document);
+					break;
 				case "components" or "use":
 					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads {MockupProblems.List(BodyKeys)}.", keySpan.Line, keySpan.Column);
 					break;
@@ -267,6 +280,26 @@ internal ref partial struct MockupParser
 		CheckParents(document.Body, null);
 		var placed = _context.Diagnostics.Count == found;
 		ResolveStates(document);
+		DrawAndCheck(document, placed);
+		if (document.Data.Count > 0)
+		{
+			document.Source = _source.ToString();
+		}
+
+		foreach (var diagnostic in _context.Diagnostics)
+		{
+			if (diagnostic.Severity == DiagnosticSeverity.Error)
+			{
+				return null;
+			}
+		}
+
+		return _failed ? null : document;
+	}
+
+	/// <summary>Draws the tree and checks the drawn copies, with <paramref name="placed"/> when the written tree's parents are right.</summary>
+	private void DrawAndCheck(MockupDocument document, bool placed)
+	{
 		var resolved = _ins.Count;
 		Draw(document);
 		if (!ReferenceEquals(document.Drawn, document.Body))
@@ -281,16 +314,53 @@ internal ref partial struct MockupParser
 
 			ResolveIns(document, resolved);
 		}
+	}
 
-		foreach (var diagnostic in _context.Diagnostics)
+	/// <summary>
+	/// The set <paramref name="name"/> a host gives as YAML or JSON text, read as a set of <c>data</c> is, or <c>null</c>
+	/// with its problems in <paramref name="context"/>, each placed in the text and naming the set.
+	/// </summary>
+	public static MockupDataSet? ReadGiven(string name, string text, MockupParseContext context)
+	{
+		var parser = new MockupParser(text, context) { _prefix = $"In the set '{name}' the host gives: " };
+		return parser.ReadGivenSet(name);
+	}
+
+	private MockupDataSet? ReadGivenSet(string name)
+	{
+		var problems = new List<MermaidDiagnostic>();
+		var value = YamlReader.Read(_source, problems, _context.Limits, 1, 1, _context.Checkpoint, _spans, plainText: true);
+		foreach (var problem in problems)
 		{
-			if (diagnostic.Severity == DiagnosticSeverity.Error)
-			{
-				return null;
-			}
+			Fail(MockupProblems.Yaml, problem.Message, problem.Line, problem.Column);
 		}
 
-		return _failed ? null : document;
+		var set = value is null ? null : ReadSet(name, value, new YamlSpan(1, 1, 0));
+		return _failed ? null : set;
+	}
+
+	/// <summary>
+	/// <paramref name="written"/> with <paramref name="data"/> in place of its sets, drawn again from its tree and checked
+	/// as a parse checks it, or <c>null</c> with the problems in <paramref name="context"/>.
+	/// </summary>
+	public static MockupDocument? Redraw(MockupDocument written, List<MockupDataSet> data, MockupParseContext context)
+	{
+		var document = written.CopyPreambleTo(new MockupDocument
+		{
+			Body = written.Body,
+			Data = data,
+			Rules = written.Rules,
+			States = written.States,
+		});
+		document.StyleText = written.StyleText;
+		document.Preset = written.Preset;
+		document.CanvasWidth = written.CanvasWidth;
+		document.CanvasHeight = written.CanvasHeight;
+		document.FillSeed = written.FillSeed;
+		document.Source = written.Source;
+		var parser = new MockupParser(written.Source ?? "", context);
+		parser.DrawAndCheck(document, placed: true);
+		return parser._failed ? null : document;
 	}
 
 	private void ReadStates(MermaidValue entry, YamlSpan span, MockupDocument document)
@@ -1420,7 +1490,7 @@ internal ref partial struct MockupParser
 			return null;
 		}
 
-		_context.Add(MockupProblems.Error(code, message, line, column));
+		_context.Add(MockupProblems.Error(code, _prefix + message, line, column));
 		return null;
 	}
 

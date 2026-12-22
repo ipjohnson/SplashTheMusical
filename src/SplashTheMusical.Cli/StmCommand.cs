@@ -8,10 +8,9 @@ using SplashTheMusical.Raster;
 namespace SplashTheMusical.Cli;
 
 /// <summary>
-/// The <c>stm</c> command of .NET: the host of <see cref="Commands.StmCommand"/>, which the npm <c>stm</c> runs too,
-/// and the commands animate and mockup and the animated render, which only .NET's runs yet.
+/// The <c>stm</c> command of .NET: the host of <see cref="Commands.StmCommand"/>, which the npm <c>stm</c> runs too.
 /// </summary>
-public static partial class StmCommand
+public static class StmCommand
 {
 	public const string Usage = Commands.StmCommand.Usage;
 
@@ -57,6 +56,8 @@ public static partial class StmCommand
 
 		public void WriteText(string path, string text) => File.WriteAllText(path, text, Utf8);
 
+		public void CreateFolder(string path) => Directory.CreateDirectory(path);
+
 		public void WriteStdout(string text) => stdout.Write(text);
 
 		public void WriteStderr(string text) => stderr.Write(text);
@@ -91,88 +92,6 @@ public static partial class StmCommand
 
 			File.WriteAllBytes(path, png);
 			return null;
-		}
-
-		public int WriteAnimated(RenderedSvg rendered, string name, string? output, bool bundle) =>
-			StmCommand.WriteAnimated(rendered, name, output, bundle, this);
-
-		public int RunCommand(IReadOnlyList<string> args)
-		{
-			if (args[0] == "animate")
-			{
-				if (AnimateOptions.Parse(args, out var animateError) is not { } animate)
-				{
-					return Commands.StmCommand.UsageError(this, animateError);
-				}
-
-				try
-				{
-					return Animate(animate, stdin, stdout, stderr);
-				}
-				catch (Exception e) when (e is IOException or UnauthorizedAccessException or MermaidResourceLimitException)
-				{
-					stderr.Write($"stm: {e.Message}\n");
-					return 1;
-				}
-			}
-
-			if (MockupOptions.Parse(args, out var mockupError) is not { } mockup)
-			{
-				return Commands.StmCommand.UsageError(this, mockupError);
-			}
-
-			try
-			{
-				return MockupCommand(mockup, stdin, stdout, stderr);
-			}
-			catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-			{
-				stderr.Write($"stm: {e.Message}\n");
-				return 1;
-			}
-		}
-	}
-
-	/// <summary>
-	/// The bundle to the output, or base.svg, the layers and manifest.json to the folder the output names, which is made
-	/// when it is missing.
-	/// </summary>
-	private static int WriteAnimated(RenderedSvg rendered, string name, string? output, bool bundle, IStmHost host)
-	{
-		if (!rendered.IsAnimated)
-		{
-			host.WriteStderr($"stm: {name} does not animate: it has no animation block or edge animation, or nothing in them plays\n");
-			return 1;
-		}
-
-		var animated = rendered.Animation;
-		if (bundle)
-		{
-			Commands.StmCommand.Write(host, animated.WriteBundle() + "\n", output);
-			return 0;
-		}
-
-		WriteFiles(output!, animated);
-		for (var i = 0; i < animated.Endings.Count; i++)
-		{
-			if (animated.Endings[i].Svg is { } other && other != animated)
-			{
-				WriteFiles(Path.Combine(output!, "ending-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)), other);
-			}
-		}
-
-		return 0;
-
-		static void WriteFiles(string folder, AnimatedSvg animated)
-		{
-			Directory.CreateDirectory(folder);
-			File.WriteAllText(Path.Combine(folder, "base.svg"), animated.Base + "\n", Utf8);
-			foreach (var layer in animated.Layers)
-			{
-				File.WriteAllText(Path.Combine(folder, layer.FileName), layer.Svg + "\n", Utf8);
-			}
-
-			File.WriteAllText(Path.Combine(folder, "manifest.json"), animated.Manifest + "\n", Utf8);
 		}
 	}
 }

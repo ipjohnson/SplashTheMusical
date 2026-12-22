@@ -13,7 +13,7 @@ namespace SplashTheMusical.Commands;
 public static class StmCommand
 {
 	public const string Usage = """
-		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name]
+		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name] [--data name=file]
 		       stm render [input] -o file.png [--png] [--scale n] [--font file]... [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
@@ -62,6 +62,8 @@ public static class StmCommand
 		the folder ending-<n>, n counting the endings from 0.
 		--ending names the ending of the animation block that plays, instead of the first.
 		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
+		--data gives the data set name of a .mockup file from a YAML or JSON file, in place of the source's set of that
+		name. It may be given once for each set.
 		""";
 
 	/// <summary>The pixels per unit of a PNG without <c>--scale</c>.</summary>
@@ -96,24 +98,29 @@ public static class StmCommand
 			return 0;
 		}
 
-		if (command is "animate" or "mockup")
-		{
-			return host.RunCommand(args);
-		}
-
-		if (command is not ("render" or "parse" or "format"))
+		if (command is not ("render" or "parse" or "format" or "animate" or "mockup"))
 		{
 			return UsageError(host, $"unknown command '{command}'");
 		}
 
-		var error = new string?[1];
-		if (StmOptions.Parse(command, args, error) is not { } options)
-		{
-			return UsageError(host, error[0]);
-		}
-
 		try
 		{
+			if (command == "animate")
+			{
+				return AnimateCommand.Run(args, host);
+			}
+
+			if (command == "mockup")
+			{
+				return MockupCommand.Run(args, host);
+			}
+
+			var error = new string?[1];
+			if (StmOptions.Parse(command, args, error) is not { } options)
+			{
+				return UsageError(host, error[0]);
+			}
+
 			return Execute(command, options, host);
 		}
 		catch (MermaidParseException e)
@@ -216,18 +223,30 @@ public static class StmCommand
 			return 1;
 		}
 
-		if (options.State is not null && !mockup)
+		if ((options.State is not null || options.DataNames.Count > 0) && !mockup)
 		{
-			host.WriteStderr($"stm: {name} is not a .mockup file, so --state does not apply\n");
+			host.WriteStderr($"stm: {name} is not a .mockup file, so {(options.State is not null ? "--state" : "--data")} does not apply\n");
 			return 1;
 		}
 
 		if (command == "render")
 		{
-			var rendered = mermaid.Render(document, options.State is null ? null : new RenderOptions { State = options.State });
+			var data = new Dictionary<string, string>(StringComparer.Ordinal);
+			for (var i = 0; i < options.DataNames.Count; i++)
+			{
+				data[options.DataNames[i]] = host.ReadText(options.DataFiles[i]);
+			}
+
+			var warnings = new List<MermaidDiagnostic>();
+			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Diagnostics = data.Count == 0 ? null : warnings });
+			foreach (var warning in warnings)
+			{
+				host.WriteStderr(warning.ToString() + "\n");
+			}
+
 			if (options.Animated || options.Bundle)
 			{
-				return host.WriteAnimated(rendered, name, options.Output, options.Bundle);
+				return WriteAnimated(host, rendered, name, options.Output, options.Bundle);
 			}
 
 			if (options.Png)
@@ -261,6 +280,53 @@ public static class StmCommand
 			host.WriteText(output, text);
 		}
 	}
+
+	/// <summary>
+	/// The bundle to the output, or base.svg, the layers and manifest.json to the folder the output names, which is made
+	/// when it is missing, and the files of each ending that does not play to the folder <c>ending-&lt;n&gt;</c> in it.
+	/// </summary>
+	private static int WriteAnimated(IStmHost host, RenderedSvg rendered, string name, string? output, bool bundle)
+	{
+		if (!rendered.IsAnimated)
+		{
+			host.WriteStderr($"stm: {name} does not animate: it has no animation block or edge animation, or nothing in them plays\n");
+			return 1;
+		}
+
+		var animated = rendered.Animation;
+		if (bundle)
+		{
+			Write(host, animated.WriteBundle() + "\n", output);
+			return 0;
+		}
+
+		WriteFiles(host, output!, animated);
+		for (var i = 0; i < animated.Endings.Count; i++)
+		{
+			if (animated.Endings[i].Svg is { } other && other != animated)
+			{
+				WriteFiles(host, PathIn(output!, "ending-" + i.ToString(CultureInfo.InvariantCulture)), other);
+			}
+		}
+
+		return 0;
+	}
+
+	private static void WriteFiles(IStmHost host, string folder, AnimatedSvg animated)
+	{
+		host.CreateFolder(folder);
+		host.WriteText(PathIn(folder, "base.svg"), animated.Base + "\n");
+		foreach (var layer in animated.Layers)
+		{
+			host.WriteText(PathIn(folder, layer.FileName), layer.Svg + "\n");
+		}
+
+		host.WriteText(PathIn(folder, "manifest.json"), animated.Manifest + "\n");
+	}
+
+	/// <summary>The path of <paramref name="name"/> in <paramref name="folder"/>, as .NET's <c>Path.Combine</c> joins them on Unix.</summary>
+	private static string PathIn(string folder, string name) =>
+		folder.Length == 0 || folder[folder.Length - 1] == '/' ? folder + name : folder + "/" + name;
 
 	private static bool IsCoreLook(string name)
 	{
@@ -413,6 +479,11 @@ public static class StmCommand
 
 		public List<string> Fonts { get; } = [];
 
+		/// <summary>The names of the sets <c>--data</c> gives, each with its file at the same place of <see cref="DataFiles"/>.</summary>
+		public List<string> DataNames { get; } = [];
+
+		public List<string> DataFiles { get; } = [];
+
 		/// <summary>The options of <paramref name="args"/>, or null with the usage error in <paramref name="error"/>'s one element.</summary>
 		public static StmOptions? Parse(string command, IReadOnlyList<string> args, string?[] error)
 		{
@@ -472,6 +543,28 @@ public static class StmCommand
 					if (value[0] is { } font)
 					{
 						options.Fonts.Add(font);
+					}
+				}
+				else if (render && arg == "--data")
+				{
+					problem = Next(args, i, null, value);
+					i++;
+					if (value[0] is { } given)
+					{
+						var equals = given.IndexOf('=', StringComparison.Ordinal);
+						if (equals <= 0 || equals == given.Length - 1)
+						{
+							problem = $"--data needs a set's name and a file, such as --data user=user.json, not '{given}'";
+						}
+						else if (options.DataNames.Contains(given.Substring(0, equals)))
+						{
+							problem = $"--data gives the set '{given.Substring(0, equals)}' twice";
+						}
+						else
+						{
+							options.DataNames.Add(given.Substring(0, equals));
+							options.DataFiles.Add(given.Substring(equals + 1));
+						}
 					}
 				}
 				else if (render && arg is "--attributes" or "--animated" or "--bundle" or "--png")
