@@ -5,10 +5,12 @@
 # The package's source goes to .artifacts/viewer-web/package with its dependency on splash-the-musical as a file: path
 # to the tarball, as tools/packages/transpiled-svg.sh installs it, and tsc compiles it. npm pack writes its tarball to
 # .artifacts/viewer-web/npm with the dependency at the library's version, as npm would publish the two together. The
-# sample is the npm project .artifacts/viewer-web/sample, which installs both tarballs and that of
-# splash-the-musical-icons. sample/cases.mjs writes its diagrams from corpus, and esbuild bundles the page, the
-# package's worker and the page's own worker into .artifacts/viewer-web/sample/site, with what they share and each icon
-# pack in a chunk of its own, which sample/serve.mjs serves.
+# sample is the npm project .artifacts/viewer-web/sample, which installs both tarballs and those of
+# splash-the-musical-icons and splash-the-musical-editor. The editor's is the one viewers/editor-web/build.sh wrote to
+# .artifacts/editor-web/npm. This runs that script when it finds no tarball of the library's version there, and test.sh
+# runs it before this. sample/cases.mjs writes its diagrams from corpus, and esbuild bundles the page, the package's
+# worker and the page's own worker into .artifacts/viewer-web/sample/site, with what they share and each icon pack in
+# a chunk of its own, which sample/serve.mjs serves.
 #
 #   viewers/web/build.sh
 set -euo pipefail
@@ -31,6 +33,12 @@ fi
 icons_tarball="${icons_tarballs[0]}"
 version="$(tar -xOzf "$tarball" package/package.json | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).version))')"
 echo "splash-the-musical: $(basename "$tarball")"
+
+editor="$repo/.artifacts/editor-web/npm/splash-the-musical-editor-$version.tgz"
+if [[ ! -f "$editor" ]]; then
+	bash "$repo/viewers/editor-web/build.sh"
+fi
+echo "splash-the-musical-editor: $(basename "$editor")"
 
 rm -rf "$out"
 mkdir -p "$out/package" "$out/npm" "$out/sample/site"
@@ -59,7 +67,8 @@ echo "sample"
 cp "$here/sample/index.html" "$here/sample/main.ts" "$here/sample/icons.ts" "$here/sample/icons-worker.ts" "$here/sample/icons.json" \
 	"$here/sample/serve.mjs" "$here/sample/element.test.mjs" "$out/sample/"
 node "$here/manifest.mjs" "$here/sample/package.json" "$out/sample/package.json" - \
-	"splash-the-musical=file:$tarball" "splash-the-musical-icons=file:$icons_tarball" "splash-the-musical-viewer=file:$viewer"
+	"splash-the-musical=file:$tarball" "splash-the-musical-editor=file:$editor" "splash-the-musical-icons=file:$icons_tarball" \
+	"splash-the-musical-viewer=file:$viewer"
 (cd "$out/sample" && npm install --no-audit --no-fund --loglevel=error) > "$out/sample-npm-install.txt" 2>&1 || {
 	cat "$out/sample-npm-install.txt" >&2
 	echo "npm install in .artifacts/viewer-web/sample failed." >&2

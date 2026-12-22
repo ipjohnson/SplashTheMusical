@@ -242,7 +242,7 @@ caches warm and the tests built, the two scripts together took 1.6 minutes.
 ## The viewer-web job
 
 The `viewer-web` job downloads the packages of `transpiled-packages` and runs `viewers/web/test.sh`, which builds the
-npm package `splash-the-musical-viewer` and its sample page, builds the tests to write .NET's SVGs of the page's
+npm packages `splash-the-musical-editor` and `splash-the-musical-viewer` and their sample page, builds the tests to write .NET's SVGs of the page's
 diagrams with `WebViewerSvgsTests`, and runs the Chromium test. It runs on Linux, and no other job needs it, so it is
 on no other job's path. On a developer's Mac on 2026-12-21, with NuGet's and npm's caches warm and the tests built, the
 script took 14 seconds.

@@ -1,5 +1,7 @@
 // The sample page: a <stm-diagram> for each diagram of cases.json, which cases.mjs writes at build time, each with the
-// controls a host builds on the element's controller and events.
+// controls a host builds on the element's controller and events. The diagram of the editor group has an editor of
+// splash-the-musical-editor beside it, which gives it its source.
+import * as editor from 'splash-the-musical-editor';
 import * as viewer from 'splash-the-musical-viewer';
 import { StmRenderer, type StmAnimationState, type StmDiagramElement, type StmIconSet, type StmRenderErrorEventDetail, type StmRenderEventDetail } from 'splash-the-musical-viewer';
 import { bundledIcons } from 'splash-the-musical-icons/browser';
@@ -8,14 +10,14 @@ import sampleIcons from './icons.json';
 
 interface SampleCase {
 	id: string;
-	group: 'animation' | 'mockup' | 'icons' | 'collapse' | 'corpus';
+	group: 'editor' | 'animation' | 'mockup' | 'icons' | 'collapse' | 'corpus';
 	renderer: 'default' | 'added' | 'loaded' | 'url' | 'worker' | 'bundled';
 	path: string;
 	source: string;
 }
 
-// The Chromium test reaches the package through the page.
-Object.assign(window, { stmViewer: viewer });
+// The Chromium test reaches the packages through the page.
+Object.assign(window, { stmViewer: viewer, stmEditor: editor });
 
 // Each way a host gives its diagrams icons has a renderer of its own here, so one does not serve another's diagram.
 const packageWorker = () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -62,7 +64,19 @@ for (const sample of cases as SampleCase[]) {
 	const bars = document.createElement('div');
 	bars.className = 'bars';
 	figure.append(diagram, bars, caption);
-	document.getElementById(sample.group)!.append(figure);
+	const group = document.getElementById(sample.group)!;
+	if (sample.group === 'editor') {
+		// The figure sets the height of the row, and the editor fills the pane beside it.
+		const source = document.createElement('div');
+		source.className = 'source';
+		const parent = document.createElement('div');
+		source.append(parent);
+		group.append(source, figure);
+		// The Chromium test reads the editor's document and sets its selection through the view.
+		Object.assign(window, { stmEditorView: editor.stmEditor({ parent, diagram, doc: sample.source }) });
+	} else {
+		group.append(figure);
+	}
 
 	const show = () => {
 		const c = diagram.controller.camera;

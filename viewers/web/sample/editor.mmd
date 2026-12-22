@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph shop [Shop]
+    Cart[Cart] -->|checkout| Pay{"Paid?"}
+    Pay -->|no| Cart
+  end
+  subgraph warehouse [Warehouse]
+    Pick[Pick items] --> Pack[(Packed)]
+  end
+  Pay -->|yes| Pick
+  Pack -.->|"ship"| Door([At the door])
