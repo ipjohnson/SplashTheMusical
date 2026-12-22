@@ -1,14 +1,17 @@
 {
   "name": "splash-the-musical-icons",
   "version": "0.0.0",
-  "description": "Icons for SplashTheMusical in node: Material Symbols' most popular icons, the cloud logos of SVG Logos, and Font Awesome's common solid and brand icons, as .NET's SplashTheMusical.IconPacks holds them.",
+  "description": "Icons for SplashTheMusical in node and in a web page: Material Symbols' most popular icons, the cloud logos of SVG Logos, and Font Awesome's common solid and brand icons, as .NET's SplashTheMusical.IconPacks holds them.",
   "keywords": ["mermaid", "diagram", "svg", "icons", "iconify", "material-symbols", "font-awesome"],
   "license": "MIT AND Apache-2.0 AND CC-BY-4.0 AND CC0-1.0",
   "homepage": "https://github.com/ipjohnson/SplashTheMusical",
   "repository": { "type": "git", "url": "git+https://github.com/ipjohnson/SplashTheMusical.git" },
   "bugs": { "url": "https://github.com/ipjohnson/SplashTheMusical/issues" },
   "type": "module",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./browser": { "types": "./dist/browser.d.ts", "default": "./dist/browser.js" }
+  },
   "files": ["dist", "packs", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md"],
   "engines": { "node": ">=22" },
   "scripts": { "build": "tsc" },

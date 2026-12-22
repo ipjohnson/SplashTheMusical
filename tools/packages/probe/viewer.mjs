@@ -7,11 +7,17 @@ import {
 	CameraEasing,
 	CameraLimits,
 	CameraTransition,
+	CollapseGroup,
+	CollapseMotionKind,
+	CollapsePart,
+	CollapseState,
+	CollapseTransition,
 	HitIndex,
 	HitTarget,
 	PlayerStep,
 	PlayerTimeline,
 	PlayerTiming,
+	ViewerPoint,
 	ViewerRect,
 	ViewerSize,
 } from 'splash-the-musical';
@@ -71,6 +77,14 @@ function cameraCase(segments) {
 				break;
 			case 'clamp':
 				c = c.clamp(diagram, viewport, limits);
+				outputs.push(camera(c));
+				break;
+			case 'hold':
+				c = c.holding(new ViewerPoint(d(t[1]), d(t[2])), new ViewerPoint(d(t[3]), d(t[4])));
+				outputs.push(camera(c));
+				break;
+			case 'reveal':
+				c = c.reveal(new ViewerRect(d(t[1]), d(t[2]), d(t[3]), d(t[4])), viewport, d(t[5]), limits);
 				outputs.push(camera(c));
 				break;
 			case 'screen':
@@ -176,15 +190,93 @@ function hitsCase(segments) {
 	return outputs;
 }
 
+function collapseCase(head, segments) {
+	const groups = head[1].split(',').map((each) => {
+		const colon = each.indexOf(':');
+		const parent = each.slice(colon + 1);
+		return new CollapseGroup(each.slice(0, colon), parent === '-' ? null : parent);
+	});
+	let state = new CollapseState(groups, []);
+	const outputs = [];
+	for (const segment of segments.slice(1)) {
+		const t = segment.split(' ');
+		switch (t[0]) {
+			case 'closed':
+				state = new CollapseState(groups, t[1].split(','));
+				break;
+			case 'open':
+				state = state.open(t[1]);
+				break;
+			case 'close':
+				state = state.close(t[1]);
+				break;
+			case 'toggle':
+				state = state.toggle(t[1]);
+				break;
+			case 'openall':
+				state = state.openAll();
+				break;
+			case 'closeall':
+				state = state.closeAll();
+				break;
+			case 'shown':
+				outputs.push(flag(state.isShown(t[1])));
+				continue;
+			case 'hidden':
+				outputs.push(state.hiddenBy(t[1]) ?? '-');
+				continue;
+			default:
+				throw new Error(`A collapse case has no segment ${t[0]}.`);
+		}
+		outputs.push(state.closed.length === 0 ? '-' : state.closed.join(','));
+	}
+	return outputs;
+}
+
+const motions = {
+	[CollapseMotionKind.Move]: 'move',
+	[CollapseMotionKind.Grow]: 'grow',
+	[CollapseMotionKind.Appear]: 'appear',
+	[CollapseMotionKind.Leave]: 'leave',
+	[CollapseMotionKind.Shrink]: 'shrink',
+};
+
+function motionCase(head, segments) {
+	const before = [];
+	const after = [];
+	const outputs = [];
+	for (const segment of segments.slice(1)) {
+		const t = segment.split(' ');
+		switch (t[0]) {
+			case 'before':
+			case 'after': {
+				const title = t.length > 7 ? new ViewerPoint(d(t[7]), d(t[8])) : null;
+				(t[0] === 'before' ? before : after).push(new CollapsePart(t[1], t[2] === 'g', new ViewerRect(d(t[3]), d(t[4]), d(t[5]), d(t[6])), title));
+				break;
+			}
+			case 'plan': {
+				const plan = CollapseTransition.plan(before, after, head[1] === '-' ? null : head[1]);
+				const parts = [`${point(plan.heldFrom)} ${point(plan.heldTo)}`, plan.opened === null ? '-' : rect(plan.opened)];
+				for (const m of plan.motions) parts.push(`${motions[m.kind]} ${m.id} ${rect(m.from)} ${rect(m.to)} ${m.begin} ${m.end}`);
+				outputs.push(parts.join(', '));
+				break;
+			}
+			default:
+				throw new Error(`A motion case has no segment ${t[0]}.`);
+		}
+	}
+	return outputs;
+}
+
+const cases = { camera: (head, segments) => cameraCase(segments), player: playerCase, hits: (head, segments) => hitsCase(segments), collapse: collapseCase, motion: motionCase };
 const lines = [];
 for (const raw of readFileSync(process.argv[2], 'utf8').split('\n')) {
 	const line = raw.replace(/\r$/, '');
 	if (line.length === 0 || line.startsWith('#')) continue;
 	const segments = line.split('; ');
 	const head = segments[0].split(' ');
-	const outputs =
-		head[0] === 'camera' ? cameraCase(segments) : head[0] === 'player' ? playerCase(head, segments) : head[0] === 'hits' ? hitsCase(segments) : null;
-	if (outputs === null) throw new Error(`A case is camera, player or hits, and this one is ${head[0]}.`);
+	if (!Object.hasOwn(cases, head[0])) throw new Error(`A case is camera, player, hits, collapse or motion, and this one is ${head[0]}.`);
+	const outputs = cases[head[0]](head, segments);
 	lines.push(`${segments[0]} | ${outputs.join(' | ')}`);
 }
 process.stdout.write(lines.join('\n') + '\n');

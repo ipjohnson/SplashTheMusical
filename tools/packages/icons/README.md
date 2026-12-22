@@ -1,7 +1,8 @@
 # splash-the-musical-icons
 
-Icons for [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) in node, so a diagram or a mockup that
-names a common icon draws it. It holds the four Iconify icon packs of the .NET package `SplashTheMusical.IconPacks`,
+Icons for [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) in node and in a web page, so a diagram or
+a mockup that names a common icon draws it. It holds the four Iconify icon packs of the .NET package
+`SplashTheMusical.IconPacks`,
 byte for byte, and looks a name up as its `BundledIcons` does, so a diagram gives the same SVG in node as in .NET. It
 is an alpha.
 
@@ -30,8 +31,24 @@ const svg = renderSvg('architecture-beta\n  service fn(logos:aws-lambda)[Functio
 A name is looked up in the wrapped provider first, `IconRegistry.default_` unless `new BundledIcons(provider)` gives
 another, so mermaid's architecture icons and a host's own packs still resolve, and a host's pack of the same prefix
 wins. A name is split as `prefix:name`, `@provider:prefix:name` or `prefix-name`. Each pack is read from its file on
-the first lookup of one of its prefixes, once per process, so the package needs node's `fs` and does not run in a
-browser.
+the first lookup of one of its prefixes, once per process, so this entry needs node's `fs`.
+
+## In a web page
+
+The subpath `splash-the-musical-icons/browser` uses no node module. `bundledIcons` is a loader for `<stm-diagram>` of
+the npm package `splash-the-musical-viewer`:
+
+```js
+import { stmIcons } from 'splash-the-musical-viewer';
+import { bundledIcons } from 'splash-the-musical-icons/browser';
+
+stmIcons.use(bundledIcons);
+```
+
+`bundledIcons(prefix)` answers the Iconify JSON of the prefix's pack, or null for a prefix outside the bundle. It
+imports each pack with a dynamic `import()`, so a bundler such as Vite, webpack or esbuild with `--splitting` makes
+each pack a file of its own, loaded on the first use of one of its prefixes. The packs are 433 KB, 325 KB, 177 KB and
+27 KB of JSON. `bundledPrefixes` lists the prefixes.
 
 The npm `stm` of `splash-the-musical-cli` draws these icons.
 
