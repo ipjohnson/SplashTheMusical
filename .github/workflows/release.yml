@@ -2,7 +2,7 @@ name: Release
 
 # Pushing a tag v<version> publishes the packages of that commit to nuget.org: SplashTheMusical, SplashTheMusical.Layout,
 # SplashTheMusical.Layout.Sugiyama, SplashTheMusical.IconPacks and SplashTheMusical.Raster, with the licences
-# tools/packages/pack.sh fails without. The tag must equal the Version of Directory.Build.props, such as v0.0.1-alpha,
+# tools/packages/pack.sh fails without. The tag must equal the Version of Directory.Build.props, such as v0.5.0,
 # and its commit must be on main. nuget.org refuses a version it already has, so each release takes a new version.
 # After the push to nuget.org, the job dart commits the Dart packages to the branch dart with the tag dart-v<version>.
 # The job npm then publishes the npm packages of the same commit at the same version.

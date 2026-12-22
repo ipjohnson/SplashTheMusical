@@ -3,8 +3,8 @@
 Icons for [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) in node and in a web page, so a diagram or
 a mockup that names a common icon draws it. It holds the four Iconify icon packs of the .NET package
 `SplashTheMusical.IconPacks`,
-byte for byte, and looks a name up as its `BundledIcons` does, so a diagram gives the same SVG in node as in .NET. It
-is an alpha.
+byte for byte, and looks a name up as its `BundledIcons` does, so a diagram gives the same SVG in node as in .NET. Its
+API can change before 1.0.
 
 | Prefixes | Set | Licence | What it holds |
 |---|---|---|---|

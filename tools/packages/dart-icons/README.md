@@ -3,7 +3,7 @@
 Icons for [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) in Dart and Flutter, so a diagram or a
 mockup that names a common icon draws it. It holds the four Iconify icon packs of the .NET package
 `SplashTheMusical.IconPacks`, byte for byte, as Dart strings, and looks a name up as its `BundledIcons` does. An app
-that does not import it pays nothing for the icons. It is an alpha.
+that does not import it pays nothing for the icons. Its API can change before 1.0.
 
 | Prefixes | Set | Licence | What it holds |
 |---|---|---|---|

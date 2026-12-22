@@ -56,7 +56,7 @@ reverse:
    `Points`, its `MinLength`, whether it is `Invisible`, and the group whose border it ends on in `SourceGroup` and
    `TargetGroup`; the `Direction`, `NodeSpacing` and `RankSpacing`; the `SameRank` pairs, which STM fills from the
    entry nodes `elk.keepEntryNodeOnTop` puts on the first rank; and a node's `Outline`, sampled from its shape's
-   intersect at 24 angles, or null for a box. It broke the public API of the alpha packages once. Narrowing it again
+   intersect at 24 angles, or null for a box. It broke the public API of the packages once, before 1.0. Narrowing it again
    breaks it again for every host engine.
 4. **One piece of core code serves the five types.** `FlowchartElk.LayOutWith` builds the graph from the `ElkGraph`
    that `FlowchartElk.Input` makes from the measured nodes and edges, the graph mermaid.js gives ELK layered, calls the

@@ -1,11 +1,12 @@
 # splash-the-musical-cli
 
 The `stm` command of [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) in node. It draws Mermaid
-diagrams as SVG and PNG, with no browser and no .NET, and its SVG is the SVG that .NET's `stm` writes. It is an alpha.
+diagrams as SVG and PNG, with no browser and no .NET, and its SVG is the SVG that .NET's `stm` writes. Its API
+can change before 1.0.
 
 ```bash
-npx splash-the-musical-cli@alpha render diagram.mmd -o diagram.svg
-npx splash-the-musical-cli@alpha render diagram.mmd -o diagram.png --font LiberationSans-Regular.ttf --font LiberationSans-Bold.ttf
+npx splash-the-musical-cli render diagram.mmd -o diagram.svg
+npx splash-the-musical-cli render diagram.mmd -o diagram.png --font LiberationSans-Regular.ttf --font LiberationSans-Bold.ttf
 ```
 
 It runs the command of .NET's `stm`, which InauguralSwim transpiles from C# into `splash-the-musical/commands`, so

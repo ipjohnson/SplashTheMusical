@@ -248,7 +248,7 @@ costs to reverse:
 - `LayoutGraph` is widened with what the dagre glue and the layered engine's input carry and what Mermaider's
   `Sugiyama` takes: groups with their members and boxes, each edge's labels going in and their positions coming out,
   its route, its minimum length and the group border it ends on, the direction, node and rank spacing, nodes that share
-  a rank, and a node's outline. That broke the public API while the packages are alpha. Narrowing it again breaks it
+  a rank, and a node's outline. That broke the public API while the packages are before 1.0. Narrowing it again breaks it
   again, for every host engine.
 - `FlowchartElk.LayOutWith` is the one piece of core code that builds that graph from the measured nodes and edges the
   five types have, the graph mermaid.js gives ELK, calls the engine and draws the result with STM's shapes, markers,
