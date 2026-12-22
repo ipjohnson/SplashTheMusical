@@ -7,6 +7,16 @@ actor	DSP2	DSP2	participant
 actor	P	Publisher	participant
 actor	SSP	SSP	participant
 actor	U	User	participant
+actor-rect	DSP1	actor-bottom
+actor-rect	DSP1	actor-top
+actor-rect	DSP2	actor-bottom
+actor-rect	DSP2	actor-top
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
+actor-rect	SSP	actor-bottom
+actor-rect	SSP	actor-top
+actor-rect	U	actor-bottom
+actor-rect	U	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

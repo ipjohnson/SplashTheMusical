@@ -7,6 +7,16 @@ actor	DB	PostgreSQL	participant
 actor	R	Destinataire	participant
 actor	S	Expéditeur	participant
 actor	WS	WebSocket /ws	participant
+actor-rect	CC	actor-bottom
+actor-rect	CC	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
+actor-rect	R	actor-bottom
+actor-rect	R	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
+actor-rect	WS	actor-bottom
+actor-rect	WS	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

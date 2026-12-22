@@ -5,6 +5,12 @@ accept	yes
 actor	App	App	participant
 actor	C	falkordb client	participant
 actor	DB	FalkorDB	participant
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

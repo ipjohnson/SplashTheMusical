@@ -5,6 +5,12 @@ accept	yes
 actor	Upstream	Upstream	participant
 actor	agent-assurance	agent-assurance	participant
 actor	enrolment-store-proxy	enrolment-store-proxy	participant
+actor-rect	Upstream	actor-bottom
+actor-rect	Upstream	actor-top
+actor-rect	agent-assurance	actor-bottom
+actor-rect	agent-assurance	actor-top
+actor-rect	enrolment-store-proxy	actor-bottom
+actor-rect	enrolment-store-proxy	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

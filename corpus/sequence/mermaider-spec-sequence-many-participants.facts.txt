@@ -8,6 +8,18 @@ actor	CDN	CDN	participant
 actor	Cache	Cache	participant
 actor	DB	DB	participant
 actor	LB	Load Balancer	participant
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	Browser	actor-bottom
+actor-rect	Browser	actor-top
+actor-rect	CDN	actor-bottom
+actor-rect	CDN	actor-top
+actor-rect	Cache	actor-bottom
+actor-rect	Cache	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
+actor-rect	LB	actor-bottom
+actor-rect	LB	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

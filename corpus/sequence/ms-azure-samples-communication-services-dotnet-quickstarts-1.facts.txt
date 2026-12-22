@@ -5,6 +5,12 @@ accept	yes
 actor	ACS	Azure Communication Services	participant
 actor	App	This app	participant
 actor	You	You (Swagger / browser)	participant
+actor-rect	ACS	actor-bottom
+actor-rect	ACS	actor-top
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	You	actor-bottom
+actor-rect	You	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

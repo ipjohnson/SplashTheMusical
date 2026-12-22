@@ -6,6 +6,14 @@ actor	Upstream	Upstream	participant
 actor	agent-assurance	agent-assurance	participant
 actor	agent-assurance-mongo	agent-assurance-mongo	participant
 actor	des	des	participant
+actor-rect	Upstream	actor-bottom
+actor-rect	Upstream	actor-top
+actor-rect	agent-assurance	actor-bottom
+actor-rect	agent-assurance	actor-top
+actor-rect	agent-assurance-mongo	actor-bottom
+actor-rect	agent-assurance-mongo	actor-top
+actor-rect	des	actor-bottom
+actor-rect	des	actor-top
 block	alt	if UK AMLS details found
 config	look	"neo"
 config	theme	"redux-color"

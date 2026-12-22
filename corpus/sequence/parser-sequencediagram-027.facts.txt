@@ -7,6 +7,12 @@ actor	Bob	Bob	actor
 actor	Joan	Joan	participant
 actor	John	John2	participant
 actor	Mandy	Mandy	participant
+actor-rect	Joan	actor-bottom
+actor-rect	Joan	actor-top
+actor-rect	John	actor-bottom
+actor-rect	John	actor-top
+actor-rect	Mandy	actor-bottom
+actor-rect	Mandy	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

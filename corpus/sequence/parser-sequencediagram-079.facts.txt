@@ -3,6 +3,8 @@
 # source 3e0aef38fc294c09
 accept	yes
 actor	Alice	Alice	participant
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

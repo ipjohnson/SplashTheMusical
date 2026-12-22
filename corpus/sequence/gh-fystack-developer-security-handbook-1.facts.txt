@@ -5,6 +5,10 @@ accept	yes
 actor	API	API	participant
 actor	Atk	Logged-in user (attacker)	actor
 actor	DB	Database	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
 block	rect
 config	look	"neo"
 config	theme	"redux-color"

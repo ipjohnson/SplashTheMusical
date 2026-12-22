@@ -7,6 +7,16 @@ actor	B	Backend API	participant
 actor	C	Component	participant
 actor	S	Shared/Sagas	participant
 actor	U	User	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
+actor-rect	U	actor-bottom
+actor-rect	U	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

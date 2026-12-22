@@ -9,6 +9,12 @@ actor	Logs	Logs	collections
 actor	UserDB	UserDB	database
 actor	UserManager	UserManager	control
 actor	UserProfile	UserProfile	entity
+actor-rect	Dashboard	actor-bottom
+actor-rect	Dashboard	actor-top
+actor-rect	Logs	actor-bottom
+actor-rect	Logs	actor-top
+actor-rect	Logs	stacked
+actor-rect	Logs	stacked
 block	loop	Authentication check
 config	look	"neo"
 config	sequence.theme	"redux"

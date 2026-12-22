@@ -5,6 +5,12 @@ accept	yes
 actor	OS	OS	participant
 actor	User	User	participant
 actor	pybroom	pybroom	participant
+actor-rect	OS	actor-bottom
+actor-rect	OS	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
+actor-rect	pybroom	actor-bottom
+actor-rect	pybroom	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

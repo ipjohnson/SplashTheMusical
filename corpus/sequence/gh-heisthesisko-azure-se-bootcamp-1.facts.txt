@@ -5,6 +5,12 @@ accept	yes
 actor	AM	Azure Monitor	participant
 actor	S	Service	participant
 actor	U	User	participant
+actor-rect	AM	actor-bottom
+actor-rect	AM	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
+actor-rect	U	actor-bottom
+actor-rect	U	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

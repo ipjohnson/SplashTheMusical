@@ -6,6 +6,14 @@ actor	app	MyPayloadApp	participant
 actor	mts	MTS	participant
 actor	sensor	Sensor Service	participant
 actor	soo	SOO	participant
+actor-rect	app	actor-bottom
+actor-rect	app	actor-top
+actor-rect	mts	actor-bottom
+actor-rect	mts	actor-top
+actor-rect	sensor	actor-bottom
+actor-rect	sensor	actor-top
+actor-rect	soo	actor-bottom
+actor-rect	soo	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

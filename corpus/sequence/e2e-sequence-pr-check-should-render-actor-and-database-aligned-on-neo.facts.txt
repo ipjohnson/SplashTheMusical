@@ -5,6 +5,8 @@ accept	yes
 actor	API	API	participant
 actor	DB	Database	database
 actor	User	User	actor
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
 block	rect
 block	rect
 config	look	"neo"

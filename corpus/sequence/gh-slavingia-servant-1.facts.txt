@@ -8,6 +8,18 @@ actor	G	Agent chat	participant
 actor	M	Mail command	participant
 actor	O	Business owner	participant
 actor	S	Servant server	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	G	actor-bottom
+actor-rect	G	actor-top
+actor-rect	M	actor-bottom
+actor-rect	M	actor-top
+actor-rect	O	actor-bottom
+actor-rect	O	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

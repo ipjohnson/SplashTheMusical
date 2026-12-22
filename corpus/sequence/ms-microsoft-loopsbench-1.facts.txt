@@ -7,6 +7,16 @@ actor	DB	User Database	participant
 actor	IdP	Identity Provider (GitHub, Google, etc.)	participant
 actor	KC	Keycloak	participant
 actor	User	User (Browser)	participant
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
+actor-rect	IdP	actor-bottom
+actor-rect	IdP	actor-top
+actor-rect	KC	actor-bottom
+actor-rect	KC	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

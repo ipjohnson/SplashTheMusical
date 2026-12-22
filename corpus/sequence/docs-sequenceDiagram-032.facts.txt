@@ -6,6 +6,14 @@ actor	API	API	participant
 actor	BillingService	BillingService	participant
 actor	BookingService	BookingService	participant
 actor	Consumer	Consumer	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	BillingService	actor-bottom
+actor-rect	BillingService	actor-top
+actor-rect	BookingService	actor-bottom
+actor-rect	BookingService	actor-top
+actor-rect	Consumer	actor-bottom
+actor-rect	Consumer	actor-top
 block	break	when the booking process fails
 config	look	"neo"
 config	theme	"redux-color"

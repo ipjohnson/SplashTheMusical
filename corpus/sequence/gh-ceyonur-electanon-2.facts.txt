@@ -5,6 +5,12 @@ accept	yes
 actor	SC	SmartContract	participant
 actor	TallyLib	TallyLib	participant
 actor	Voter	Voter	participant
+actor-rect	SC	actor-bottom
+actor-rect	SC	actor-top
+actor-rect	TallyLib	actor-bottom
+actor-rect	TallyLib	actor-top
+actor-rect	Voter	actor-bottom
+actor-rect	Voter	actor-top
 block	alt	0 < VoteID < nc!-1 AND hash(VID,VSk) == VoterAddress->VH
 block	rect
 config	look	"neo"

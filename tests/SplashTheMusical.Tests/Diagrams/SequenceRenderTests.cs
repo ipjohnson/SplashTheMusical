@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Tests.Rendering;
@@ -54,6 +55,39 @@ public class SequenceRenderTests
 		var drawing = svg[svg.IndexOf("</style>", StringComparison.Ordinal)..];
 		drawing.Should().NotContain("data-look");
 		drawing.Should().NotContain("drop-shadow");
+	}
+
+	/// <summary>
+	/// <c>drawRect</c> writes <c>name</c> on the top and bottom rect of a participant and on both rects of a collections.
+	/// A queue and a database draw no rect, and the figures put their name on a group.
+	/// </summary>
+	[VerifyTest]
+	[Row("")]
+	[Row("classic")]
+	[Row("neo")]
+	public void AParticipantsTopAndBottomRectsCarryItsName(string look)
+	{
+		const string Source = """
+			sequenceDiagram
+			participant Alice
+			participant S@{ "type": "collections" }
+			participant Q@{ "type": "queue" }
+			participant D@{ "type": "database" }
+			actor A
+			Alice->>S: hi
+			""";
+		string[] expected = ["Alice actor-bottom", "Alice actor-top", "S actor-bottom", "S actor-top", "S stacked", "S stacked"];
+		var attributes = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });
+		var text = look.Length == 0 ? Source : $"%%{{init: {{\"look\": \"{look}\", \"theme\": \"default\"}}}}%%\n" + Source;
+		foreach (var svg in new[] { Render(Source, look.Length == 0 ? null : look), SvgDocuments.Checked(attributes.RenderSvg(text)) })
+		{
+			var named = XDocument.Parse(svg).Descendants()
+				.Where(e => e.Name.LocalName == "rect" && e.Attribute("name") is not null)
+				.Select(e => $"{(string?)e.Attribute("name")} {Position((string?)e.Attribute("class"))}")
+				.Order(StringComparer.Ordinal)
+				.ToList();
+			VerifyEquivalent(named, expected.ToList());
+		}
 	}
 
 	[VerifyTest]
@@ -231,6 +265,12 @@ public class SequenceRenderTests
 	{
 		var text = look is null ? source : $"%%{{init: {{\"look\": \"{look}\", \"theme\": \"default\"}}}}%%\n" + source;
 		return SvgDocuments.Checked(Mermaid.Default.RenderSvg(text));
+	}
+
+	private static string Position(string? classes)
+	{
+		var tokens = (classes ?? "").Split(' ');
+		return tokens.Contains("actor-top") ? "actor-top" : tokens.Contains("actor-bottom") ? "actor-bottom" : "stacked";
 	}
 
 	private static int Count(string text, string part)

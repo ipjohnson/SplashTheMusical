@@ -7,6 +7,16 @@ actor	ClientNode	ClientNode (nodeA)	participant
 actor	Host	vipnode host	participant
 actor	HostNode	HostNode (nodeB)	participant
 actor	Pool	vipnode pool	participant
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	ClientNode	actor-bottom
+actor-rect	ClientNode	actor-top
+actor-rect	Host	actor-bottom
+actor-rect	Host	actor-top
+actor-rect	HostNode	actor-bottom
+actor-rect	HostNode	actor-top
+actor-rect	Pool	actor-bottom
+actor-rect	Pool	actor-top
 block	loop	Keepalive
 block	loop	Keepalive
 config	look	"neo"

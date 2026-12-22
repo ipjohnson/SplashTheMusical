@@ -7,6 +7,16 @@ actor	Copilot	Microsoft 365 Copilot (or Cowork)	participant
 actor	Entra	Microsoft Entra ID	participant
 actor	TokenStore	Enterprise Token Store (ab3be6b7-...)	participant
 actor	User	User	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	Copilot	actor-bottom
+actor-rect	Copilot	actor-top
+actor-rect	Entra	actor-bottom
+actor-rect	Entra	actor-top
+actor-rect	TokenStore	actor-bottom
+actor-rect	TokenStore	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

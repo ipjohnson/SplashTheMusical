@@ -6,6 +6,12 @@ actor	C	Client	actor
 actor	F	Follower	participant
 actor	L	Leader	participant
 actor	SF	Second Follower	participant
+actor-rect	F	actor-bottom
+actor-rect	F	actor-top
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
+actor-rect	SF	actor-bottom
+actor-rect	SF	actor-top
 block	break
 block	par
 block	par

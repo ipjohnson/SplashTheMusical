@@ -393,7 +393,7 @@ internal static class SequenceRenderer
 					Flowchart.FlowchartEffects.WriteRectShadow(svg, shape.X, shape.Y, shape.Width, shape.Height, radius, lookShadow);
 				}
 
-				WriteRect(svg, shape, ActorFill, NoteStroke, Classes(positionClass, actor.PaletteClass), radius, neo, shadow);
+				WriteRect(svg, shape, ActorFill, NoteStroke, Classes(positionClass, actor.PaletteClass), radius, neo, shadow, actor.Name);
 				if (layout.Sheen is not null)
 				{
 					Flowchart.FlowchartEffects.WriteRectSheen(svg, shape.X, shape.Y, shape.Width, shape.Height, radius, svgId);
@@ -404,8 +404,8 @@ internal static class SequenceRenderer
 			case "collections":
 				{
 					const double Offset = 6;
-					WriteRect(svg, shape, ActorFill, NoteStroke, Classes(positionClass, actor.PaletteClass), null, neo);
-					WriteRect(svg, shape with { X = shape.X - Offset, Y = shape.Y + Offset }, ActorFill, NoteStroke, Classes("actor", actor.PaletteClass), null, neo);
+					WriteRect(svg, shape, ActorFill, NoteStroke, Classes(positionClass, actor.PaletteClass), null, neo, name: actor.Name);
+					WriteRect(svg, shape with { X = shape.X - Offset, Y = shape.Y + Offset }, ActorFill, NoteStroke, Classes("actor", actor.PaletteClass), null, neo, name: actor.Name);
 					WriteTspanLabel(svg, drawing.Label, conf.ActorFont, "actor actor-box", 0);
 					break;
 				}
@@ -824,9 +824,10 @@ internal static class SequenceRenderer
 
 	/// <summary>
 	/// <c>drawRect</c> of <c>svgDraw.js</c>: <c>svgDrawCommon.drawRect</c>, with <c>data-look</c> under <c>neo</c>. A
-	/// fill or stroke outside the writer's grammar is left out.
+	/// fill or stroke outside the writer's grammar is left out. <paramref name="name"/> is the participant's id, which
+	/// <c>drawRect</c> writes for a rect whose data has a <c>name</c>.
 	/// </summary>
-	private static void WriteRect(SvgWriter svg, SequenceRect rect, string? fill, string? stroke, string cls, double? radius, bool neo = false, string? filter = null)
+	private static void WriteRect(SvgWriter svg, SequenceRect rect, string? fill, string? stroke, string cls, double? radius, bool neo = false, string? filter = null, string? name = null)
 	{
 		svg.StartElement("rect");
 		svg.WriteAttribute("x", rect.X);
@@ -835,6 +836,11 @@ internal static class SequenceRenderer
 		Paint(svg, "stroke", stroke);
 		svg.WriteAttribute("width", rect.Width);
 		svg.WriteAttribute("height", rect.Height);
+		if (!string.IsNullOrEmpty(name))
+		{
+			svg.WriteAttribute("name", name);
+		}
+
 		if (radius is { } r)
 		{
 			svg.WriteAttribute("rx", r);

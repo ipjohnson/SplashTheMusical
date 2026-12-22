@@ -7,6 +7,14 @@ actor	CF	CloudFront	participant
 actor	Mesh	Mesh	participant
 actor	Redis	Redis	participant
 actor	User	User	actor
+actor-rect	Backend	actor-bottom
+actor-rect	Backend	actor-top
+actor-rect	CF	actor-bottom
+actor-rect	CF	actor-top
+actor-rect	Mesh	actor-bottom
+actor-rect	Mesh	actor-top
+actor-rect	Redis	actor-bottom
+actor-rect	Redis	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

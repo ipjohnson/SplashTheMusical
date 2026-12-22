@@ -4,6 +4,10 @@
 accept	yes
 actor	CameraDevice	CameraDevice	participant
 actor	CameraModule	CameraModule	participant
+actor-rect	CameraDevice	actor-bottom
+actor-rect	CameraDevice	actor-top
+actor-rect	CameraModule	actor-bottom
+actor-rect	CameraModule	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

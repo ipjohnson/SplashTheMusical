@@ -82,7 +82,7 @@ where `flutter_svg` does not.
 
 | Attribute | flutter_svg 2.3.0 | In | The attribute output instead |
 |---|---|---|---|
-| `id`, `class`, `role` | Draw nothing, in either viewer without a stylesheet | Yes | |
+| `id`, `class`, `role`, `name` | Draw nothing, in either viewer without a stylesheet | Yes | |
 | `data-*`, `aria-*` | Draw nothing. `SvgWriter` writes them outside these lists | | |
 | `transform` | Drawn: `translate`, `rotate`, `scale`, `matrix`, and a list of them | Yes | |
 | `viewBox` | Sets the picture's size. The root's `width` and `height` do not scale it, and the host's widget sizes the picture | Yes | |

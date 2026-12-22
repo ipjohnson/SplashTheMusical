@@ -9,6 +9,8 @@ actor	EventBus	EventBus	queue
 actor	MobileApp	MobileApp	participant
 actor	Transaction	Transaction	entity
 actor	TransactionsDB	TransactionsDB	database
+actor-rect	MobileApp	actor-bottom
+actor-rect	MobileApp	actor-top
 block	alt	Authentication successful
 config	look	"neo"
 config	theme	"redux-color"

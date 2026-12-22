@@ -4,6 +4,10 @@
 accept	yes
 actor	DB	DB	participant
 actor	Service	Service	participant
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
+actor-rect	Service	actor-bottom
+actor-rect	Service	actor-top
 block	critical	Establish a connection to the DB
 config	look	"neo"
 config	theme	"redux-color"

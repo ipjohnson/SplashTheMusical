@@ -7,6 +7,16 @@ actor	Ext	create-github-app-token	participant
 actor	P	apm-prep job	participant
 actor	R	agent job	participant
 actor	W	Workflow	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	Ext	actor-bottom
+actor-rect	Ext	actor-top
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
+actor-rect	R	actor-bottom
+actor-rect	R	actor-top
+actor-rect	W	actor-bottom
+actor-rect	W	actor-top
 block	rect
 config	look	"neo"
 config	theme	"redux-color"

@@ -6,6 +6,14 @@ actor	Client	Client	participant
 actor	User	User	participant
 actor	WAF	WAF	participant
 actor	Web Server	Web Server	participant
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
+actor-rect	WAF	actor-bottom
+actor-rect	WAF	actor-top
+actor-rect	Web Server	actor-bottom
+actor-rect	Web Server	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -7,6 +7,16 @@ actor	Beta	Beta	participant
 actor	Controller	Controller	participant
 actor	Daemon	Daemon	participant
 actor	Gamma	Gamma	participant
+actor-rect	Alpha	actor-bottom
+actor-rect	Alpha	actor-top
+actor-rect	Beta	actor-bottom
+actor-rect	Beta	actor-top
+actor-rect	Controller	actor-bottom
+actor-rect	Controller	actor-top
+actor-rect	Daemon	actor-bottom
+actor-rect	Daemon	actor-top
+actor-rect	Gamma	actor-bottom
+actor-rect	Gamma	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

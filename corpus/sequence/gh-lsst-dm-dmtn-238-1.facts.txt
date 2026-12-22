@@ -7,6 +7,16 @@ actor	TAP/SIA	TAP/SIA	participant
 actor	datalinker	datalinker	participant
 actor	storage	storage	participant
 actor	user	user	participant
+actor-rect	Butler	actor-bottom
+actor-rect	Butler	actor-top
+actor-rect	TAP/SIA	actor-bottom
+actor-rect	TAP/SIA	actor-top
+actor-rect	datalinker	actor-bottom
+actor-rect	datalinker	actor-top
+actor-rect	storage	actor-bottom
+actor-rect	storage	actor-top
+actor-rect	user	actor-bottom
+actor-rect	user	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

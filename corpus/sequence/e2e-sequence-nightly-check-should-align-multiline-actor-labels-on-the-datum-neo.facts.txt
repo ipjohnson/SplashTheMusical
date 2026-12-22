@@ -7,6 +7,8 @@ actor	C	Two lines	control
 actor	DB	Database	database
 actor	P	Plain	participant
 actor	U	Multi line actor	actor
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -7,6 +7,14 @@ actor	H	History API	participant
 actor	R	Redis	participant
 actor	U	User	actor
 actor	W	Web App	participant
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	H	actor-bottom
+actor-rect	H	actor-top
+actor-rect	R	actor-bottom
+actor-rect	R	actor-top
+actor-rect	W	actor-bottom
+actor-rect	W	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

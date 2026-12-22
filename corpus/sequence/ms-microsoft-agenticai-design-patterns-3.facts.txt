@@ -8,6 +8,18 @@ actor	Entra	Microsoft Entra ID	participant
 actor	GW	APIM gateway	participant
 actor	Model	Shared deployment (chat)	participant
 actor	Proj	Foundry project team-alpha	participant
+actor-rect	AI	actor-bottom
+actor-rect	AI	actor-top
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	Entra	actor-bottom
+actor-rect	Entra	actor-top
+actor-rect	GW	actor-bottom
+actor-rect	GW	actor-top
+actor-rect	Model	actor-bottom
+actor-rect	Model	actor-top
+actor-rect	Proj	actor-bottom
+actor-rect	Proj	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

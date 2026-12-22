@@ -10,6 +10,12 @@ actor	E	Ent	entity
 actor	Plain	Plain	participant
 actor	Q	Que	queue
 actor	User	User	actor
+actor-rect	Co	actor-bottom
+actor-rect	Co	actor-top
+actor-rect	Co	stacked
+actor-rect	Co	stacked
+actor-rect	Plain	actor-bottom
+actor-rect	Plain	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

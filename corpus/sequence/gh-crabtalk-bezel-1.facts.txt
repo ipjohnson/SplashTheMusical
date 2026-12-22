@@ -6,6 +6,12 @@ actor	Agent	Agent	participant
 actor	Composer	Composer	participant
 actor	Transcript	Transcript	participant
 actor	You	You	actor
+actor-rect	Agent	actor-bottom
+actor-rect	Agent	actor-top
+actor-rect	Composer	actor-bottom
+actor-rect	Composer	actor-top
+actor-rect	Transcript	actor-bottom
+actor-rect	Transcript	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

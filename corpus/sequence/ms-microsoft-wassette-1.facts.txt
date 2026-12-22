@@ -8,6 +8,18 @@ actor	LM	LifecycleManager	participant
 actor	Policy	Policy Engine	participant
 actor	Registry	Component Registry	participant
 actor	Server	Wassette MCP Server	participant
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	Engine	actor-bottom
+actor-rect	Engine	actor-top
+actor-rect	LM	actor-bottom
+actor-rect	LM	actor-top
+actor-rect	Policy	actor-bottom
+actor-rect	Policy	actor-top
+actor-rect	Registry	actor-bottom
+actor-rect	Registry	actor-top
+actor-rect	Server	actor-bottom
+actor-rect	Server	actor-top
 block	alt	OCI Registry
 config	look	"neo"
 config	theme	"redux-color"

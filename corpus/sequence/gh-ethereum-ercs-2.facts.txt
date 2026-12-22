@@ -5,6 +5,12 @@ accept	yes
 actor	Client	Client	participant
 actor	Gateway	Gateway	participant
 actor	L1 Contract	L1 Contract	participant
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	Gateway	actor-bottom
+actor-rect	Gateway	actor-top
+actor-rect	L1 Contract	actor-bottom
+actor-rect	L1 Contract	actor-top
 block	rect
 block	rect
 config	look	"neo"

@@ -5,6 +5,12 @@ accept	yes
 actor	A	Component A	participant
 actor	B	Component B	participant
 actor	C	Component C	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
 config	flowchart.padding	12
 config	look	"neo"
 config	sequence.theme	"base"

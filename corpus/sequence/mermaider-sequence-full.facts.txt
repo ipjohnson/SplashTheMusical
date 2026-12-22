@@ -6,6 +6,12 @@ actor	B	Backend	participant
 actor	DB	Database	participant
 actor	F	Frontend	participant
 actor	U	User	actor
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
+actor-rect	F	actor-bottom
+actor-rect	F	actor-top
 block	alt	Valid
 block	loop	Every 30s
 config	look	"neo"

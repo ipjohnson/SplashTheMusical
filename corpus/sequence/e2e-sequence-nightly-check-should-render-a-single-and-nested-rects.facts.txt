@@ -8,6 +8,18 @@ actor	C	C	participant
 actor	D	D	participant
 actor	E	E	participant
 actor	G	G	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	D	actor-bottom
+actor-rect	D	actor-top
+actor-rect	E	actor-bottom
+actor-rect	E	actor-top
+actor-rect	G	actor-bottom
+actor-rect	G	actor-top
 block	rect
 block	rect
 block	rect

@@ -4,6 +4,10 @@
 accept	yes
 actor	Alice	Alice	participant
 actor	John	John	participant
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
+actor-rect	John	actor-bottom
+actor-rect	John	actor-top
 block	loop	Healthcheck
 config	look	"neo"
 config	theme	"redux-color"

@@ -4,6 +4,10 @@
 accept	yes
 actor	BlockThemeCli	BlockThemeCli	participant
 actor	BlockThemeRegistry	BlockThemeRegistry	participant
+actor-rect	BlockThemeCli	actor-bottom
+actor-rect	BlockThemeCli	actor-top
+actor-rect	BlockThemeRegistry	actor-bottom
+actor-rect	BlockThemeRegistry	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

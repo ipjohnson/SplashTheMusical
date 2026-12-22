@@ -6,6 +6,12 @@ actor	actor__FoodSanitationInspector	食品衛生監視員	actor
 actor	entity__Consultation	事前相談	participant
 actor	screen__ConsultationScreen	事前相談記録画面	participant
 actor	usecase__ReviewFloorPlan	図面の確認と施設基準の説明	participant
+actor-rect	entity__Consultation	actor-bottom
+actor-rect	entity__Consultation	actor-top
+actor-rect	screen__ConsultationScreen	actor-bottom
+actor-rect	screen__ConsultationScreen	actor-top
+actor-rect	usecase__ReviewFloorPlan	actor-bottom
+actor-rect	usecase__ReviewFloorPlan	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

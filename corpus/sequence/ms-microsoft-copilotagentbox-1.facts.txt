@@ -9,6 +9,20 @@ actor	Orchestrator	Orchestrator	participant
 actor	Presentation	Presentation	participant
 actor	PromptEngine	PromptEngine	participant
 actor	User	User	participant
+actor-rect	ContextManager	actor-bottom
+actor-rect	ContextManager	actor-top
+actor-rect	Integration	actor-bottom
+actor-rect	Integration	actor-top
+actor-rect	LLM	actor-bottom
+actor-rect	LLM	actor-top
+actor-rect	Orchestrator	actor-bottom
+actor-rect	Orchestrator	actor-top
+actor-rect	Presentation	actor-bottom
+actor-rect	Presentation	actor-top
+actor-rect	PromptEngine	actor-bottom
+actor-rect	PromptEngine	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes
