@@ -10,6 +10,22 @@ actor	U	User	participant
 actor	VM1	VM	participant
 actor	VM2	VM	participant
 actor	VM3	VM	participant
+actor-rect	Br	actor-bottom
+actor-rect	Br	actor-top
+actor-rect	HV	actor-bottom
+actor-rect	HV	actor-top
+actor-rect	PS	actor-bottom
+actor-rect	PS	actor-top
+actor-rect	RH	actor-bottom
+actor-rect	RH	actor-top
+actor-rect	U	actor-bottom
+actor-rect	U	actor-top
+actor-rect	VM1	actor-bottom
+actor-rect	VM1	actor-top
+actor-rect	VM2	actor-bottom
+actor-rect	VM2	actor-top
+actor-rect	VM3	actor-bottom
+actor-rect	VM3	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

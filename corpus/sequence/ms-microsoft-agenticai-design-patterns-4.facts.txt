@@ -7,6 +7,16 @@ actor	C	Caller (web tier)	participant
 actor	F	Foundry Agent Service	participant
 actor	M	Model deployment	participant
 actor	T	Platform tool (OpenAPI or MCP)	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	F	actor-bottom
+actor-rect	F	actor-top
+actor-rect	M	actor-bottom
+actor-rect	M	actor-top
+actor-rect	T	actor-bottom
+actor-rect	T	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

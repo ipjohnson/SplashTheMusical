@@ -5,6 +5,12 @@ accept	yes
 actor	Gafaelfawr	Gafaelfawr	participant
 actor	browser	browser	participant
 actor	service	service	participant
+actor-rect	Gafaelfawr	actor-bottom
+actor-rect	Gafaelfawr	actor-top
+actor-rect	browser	actor-bottom
+actor-rect	browser	actor-top
+actor-rect	service	actor-bottom
+actor-rect	service	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

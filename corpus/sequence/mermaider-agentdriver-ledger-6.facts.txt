@@ -6,6 +6,14 @@ actor	C	claude	participant
 actor	L	Ledger	participant
 actor	R	SessionRunner	participant
 actor	V	ServeVerb	participant
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
+actor-rect	R	actor-bottom
+actor-rect	R	actor-top
+actor-rect	V	actor-bottom
+actor-rect	V	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

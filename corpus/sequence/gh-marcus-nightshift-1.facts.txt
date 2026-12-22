@@ -10,6 +10,22 @@ actor	O	Orchestrator	participant
 actor	P	Provider Selector	participant
 actor	R	Reports	participant
 actor	S	Scheduler (cron/launchd/systemd/daemon)	participant
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
+actor-rect	NS	actor-bottom
+actor-rect	NS	actor-top
+actor-rect	O	actor-bottom
+actor-rect	O	actor-top
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
+actor-rect	R	actor-bottom
+actor-rect	R	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

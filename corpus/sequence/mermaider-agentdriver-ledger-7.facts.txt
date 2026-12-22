@@ -7,6 +7,16 @@ actor	G	GitHub	participant
 actor	L	Ledger	participant
 actor	R	SessionRunner	participant
 actor	W	GitHubWatcher	participant
+actor-rect	E	actor-bottom
+actor-rect	E	actor-top
+actor-rect	G	actor-bottom
+actor-rect	G	actor-top
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
+actor-rect	R	actor-bottom
+actor-rect	R	actor-top
+actor-rect	W	actor-bottom
+actor-rect	W	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

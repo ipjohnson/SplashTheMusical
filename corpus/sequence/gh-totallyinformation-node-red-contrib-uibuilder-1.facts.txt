@@ -5,6 +5,12 @@ accept	yes
 actor	NR	Node-RED	participant
 actor	client	client	participant
 actor	js	Custom Code	participant
+actor-rect	NR	actor-bottom
+actor-rect	NR	actor-top
+actor-rect	client	actor-bottom
+actor-rect	client	actor-top
+actor-rect	js	actor-bottom
+actor-rect	js	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

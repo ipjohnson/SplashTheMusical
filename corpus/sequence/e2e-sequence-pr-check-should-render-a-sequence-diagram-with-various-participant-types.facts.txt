@@ -10,6 +10,10 @@ actor	Product	Product	entity
 actor	Products	Products	collections
 actor	UI	UI	boundary
 actor	User	User	actor
+actor-rect	Products	actor-bottom
+actor-rect	Products	actor-top
+actor-rect	Products	stacked
+actor-rect	Products	stacked
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

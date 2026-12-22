@@ -5,6 +5,10 @@ accept	yes
 actor	A	API	participant
 actor	C	Cache	participant
 actor	U	Browser	actor
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
 block	alt	cache miss
 config	look	"neo"
 config	theme	"redux-color"

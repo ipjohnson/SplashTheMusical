@@ -6,6 +6,12 @@ actor	A	Agent Runtime	participant
 actor	G	Safety & Entitlement Gate	participant
 actor	S	System of Record	participant
 actor	U	User	actor
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	G	actor-bottom
+actor-rect	G	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 block	alt	Check fails
 config	look	"neo"
 config	theme	"redux-color"

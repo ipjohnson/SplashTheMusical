@@ -12,6 +12,26 @@ actor	StorL	Storage Layer	participant
 actor	Super	Supervisor Agent	participant
 actor	User	User	participant
 actor	UserApp	User Application	participant
+actor-rect	AgReg	actor-bottom
+actor-rect	AgReg	actor-top
+actor-rect	Agent1	actor-bottom
+actor-rect	Agent1	actor-top
+actor-rect	Agent2	actor-bottom
+actor-rect	Agent2	actor-top
+actor-rect	Class	actor-bottom
+actor-rect	Class	actor-top
+actor-rect	KnowL	actor-bottom
+actor-rect	KnowL	actor-top
+actor-rect	Orch	actor-bottom
+actor-rect	Orch	actor-top
+actor-rect	StorL	actor-bottom
+actor-rect	StorL	actor-top
+actor-rect	Super	actor-bottom
+actor-rect	Super	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
+actor-rect	UserApp	actor-bottom
+actor-rect	UserApp	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

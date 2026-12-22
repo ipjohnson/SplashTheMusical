@@ -6,6 +6,14 @@ actor	P0	Game server - authoritat	participant
 actor	P1	Matchmaker	participant
 actor	P2	Persist results	participant
 actor	P3	Anti-cheat	participant
+actor-rect	P0	actor-bottom
+actor-rect	P0	actor-top
+actor-rect	P1	actor-bottom
+actor-rect	P1	actor-top
+actor-rect	P2	actor-bottom
+actor-rect	P2	actor-top
+actor-rect	P3	actor-bottom
+actor-rect	P3	actor-top
 block	alt	operation succeeds
 config	look	"neo"
 config	theme	"redux-color"

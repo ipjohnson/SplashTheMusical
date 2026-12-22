@@ -6,6 +6,8 @@ actor	Alice	Alice	boundary
 actor	Bob	Bob	participant
 actor	Carl	Carl	control
 actor	D	Donald	actor
+actor-rect	Bob	actor-bottom
+actor-rect	Bob	actor-top
 config	look	"neo"
 config	sequence.theme	"redux"
 config	theme	"redux"

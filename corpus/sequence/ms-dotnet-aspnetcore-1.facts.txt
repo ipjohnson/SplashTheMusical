@@ -6,6 +6,14 @@ actor	Browser	Browser	participant
 actor	Components	Components	participant
 actor	Endpoints	Endpoints	participant
 actor	Renderer	Server HTML renderer	participant
+actor-rect	Browser	actor-bottom
+actor-rect	Browser	actor-top
+actor-rect	Components	actor-bottom
+actor-rect	Components	actor-top
+actor-rect	Endpoints	actor-bottom
+actor-rect	Endpoints	actor-top
+actor-rect	Renderer	actor-bottom
+actor-rect	Renderer	actor-top
 block	opt	Streaming rendering
 config	look	"neo"
 config	theme	"redux-color"

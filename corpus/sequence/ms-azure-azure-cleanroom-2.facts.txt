@@ -8,6 +8,10 @@ actor	Owner	Litware	actor
 actor	User1	Fabrikam	actor
 actor	User2	Contosso	actor
 actor	User3	Auditor	actor
+actor-rect	CGS	actor-bottom
+actor-rect	CGS	actor-top
+actor-rect	FE	actor-bottom
+actor-rect	FE	actor-top
 box	AME Tenant	FE
 box	Litware Tenant	CGS
 box	Off Azure	User1,User2,User3

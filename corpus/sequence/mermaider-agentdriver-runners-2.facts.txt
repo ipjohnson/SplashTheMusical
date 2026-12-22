@@ -7,6 +7,16 @@ actor	D	agent-driver runner	participant
 actor	G	GitHub	participant
 actor	R	relay on the runner	participant
 actor	S	serve, on the Mac	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	D	actor-bottom
+actor-rect	D	actor-top
+actor-rect	G	actor-bottom
+actor-rect	G	actor-top
+actor-rect	R	actor-bottom
+actor-rect	R	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

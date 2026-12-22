@@ -9,6 +9,16 @@ actor	Op	Operator	actor
 actor	Px	Egress proxy	participant
 actor	Script	run.sh	participant
 actor	W	Copilot CLI (in sandbox)	participant
+actor-rect	CP	actor-bottom
+actor-rect	CP	actor-top
+actor-rect	GH	actor-bottom
+actor-rect	GH	actor-top
+actor-rect	Px	actor-bottom
+actor-rect	Px	actor-top
+actor-rect	Script	actor-bottom
+actor-rect	Script	actor-top
+actor-rect	W	actor-bottom
+actor-rect	W	actor-top
 block	rect
 block	rect
 block	rect

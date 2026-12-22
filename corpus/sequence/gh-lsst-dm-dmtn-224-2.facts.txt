@@ -6,6 +6,14 @@ actor	Gafaelfawr	Gafaelfawr	participant
 actor	JupyterHub	JupyterHub	participant
 actor	browser	browser	participant
 actor	lab	lab	participant
+actor-rect	Gafaelfawr	actor-bottom
+actor-rect	Gafaelfawr	actor-top
+actor-rect	JupyterHub	actor-bottom
+actor-rect	JupyterHub	actor-top
+actor-rect	browser	actor-bottom
+actor-rect	browser	actor-top
+actor-rect	lab	actor-bottom
+actor-rect	lab	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

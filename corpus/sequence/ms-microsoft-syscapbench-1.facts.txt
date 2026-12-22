@@ -7,6 +7,16 @@ actor	Issue	Issue	participant
 actor	Leia	Leia	participant
 actor	Luke	Luke	participant
 actor	PR	PR	participant
+actor-rect	Copilot	actor-bottom
+actor-rect	Copilot	actor-top
+actor-rect	Issue	actor-bottom
+actor-rect	Issue	actor-top
+actor-rect	Leia	actor-bottom
+actor-rect	Leia	actor-top
+actor-rect	Luke	actor-bottom
+actor-rect	Luke	actor-top
+actor-rect	PR	actor-bottom
+actor-rect	PR	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

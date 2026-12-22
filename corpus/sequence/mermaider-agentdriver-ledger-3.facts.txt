@@ -7,6 +7,16 @@ actor	E	EffectRunner	participant
 actor	L	Ledger	participant
 actor	R	SessionRunner	participant
 actor	S	Scheduler	participant
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	E	actor-bottom
+actor-rect	E	actor-top
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
+actor-rect	R	actor-bottom
+actor-rect	R	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

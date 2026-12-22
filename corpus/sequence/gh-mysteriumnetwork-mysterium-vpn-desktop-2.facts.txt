@@ -5,6 +5,12 @@ accept	yes
 actor	Desktop app	Desktop app	participant
 actor	Node	Node	participant
 actor	Supervisor	Supervisor	participant
+actor-rect	Desktop app	actor-bottom
+actor-rect	Desktop app	actor-top
+actor-rect	Node	actor-bottom
+actor-rect	Node	actor-top
+actor-rect	Supervisor	actor-bottom
+actor-rect	Supervisor	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

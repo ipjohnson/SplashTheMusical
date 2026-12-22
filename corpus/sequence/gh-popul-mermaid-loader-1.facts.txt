@@ -5,6 +5,12 @@ accept	yes
 actor	A	A	participant
 actor	B	B	participant
 actor	C	C	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -6,6 +6,14 @@ actor	Ably	Ably	participant
 actor	Client	Client	participant
 actor	Other Clients	Other Clients	participant
 actor	Vuex	Vuex	participant
+actor-rect	Ably	actor-bottom
+actor-rect	Ably	actor-top
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	Other Clients	actor-bottom
+actor-rect	Other Clients	actor-top
+actor-rect	Vuex	actor-bottom
+actor-rect	Vuex	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

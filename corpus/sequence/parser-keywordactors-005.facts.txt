@@ -4,6 +4,10 @@
 accept	yes
 actor	A	A	participant
 actor	LINK	Channel	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	LINK	actor-bottom
+actor-rect	LINK	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

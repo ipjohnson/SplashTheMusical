@@ -8,6 +8,18 @@ actor	Main	main.py	participant
 actor	Runtime	agent_runtime.py	participant
 actor	Tool	current_weather.py/weather_forecast.py	participant
 actor	User	User	participant
+actor-rect	FastMCP	actor-bottom
+actor-rect	FastMCP	actor-top
+actor-rect	MCP	actor-bottom
+actor-rect	MCP	actor-top
+actor-rect	Main	actor-bottom
+actor-rect	Main	actor-top
+actor-rect	Runtime	actor-bottom
+actor-rect	Runtime	actor-top
+actor-rect	Tool	actor-bottom
+actor-rect	Tool	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 block	alt	MCP_SERVER_URL is set
 config	look	"neo"
 config	theme	"redux-color"

@@ -7,6 +7,8 @@ actor	Bob	Bob	actor
 actor	Charlie	Charlie	boundary
 actor	David	David	control
 actor	Eve	Eve	entity
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
 config	sequence.look	"classic"
 config	theme	"redux-color"
 drawn	yes

@@ -5,6 +5,12 @@ accept	yes
 actor	App	App	participant
 actor	Broker	Broker	participant
 actor	TelemetrySender	TelemetrySender	participant
+actor-rect	App	actor-bottom
+actor-rect	App	actor-top
+actor-rect	Broker	actor-bottom
+actor-rect	Broker	actor-top
+actor-rect	TelemetrySender	actor-bottom
+actor-rect	TelemetrySender	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

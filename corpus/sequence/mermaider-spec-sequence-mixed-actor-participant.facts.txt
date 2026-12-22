@@ -5,6 +5,10 @@ accept	yes
 actor	API	API	participant
 actor	DB	DB	participant
 actor	User	User	actor
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

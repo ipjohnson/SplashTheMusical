@@ -6,6 +6,14 @@ actor	CustomAllocation	CustomAllocation	participant
 actor	DPS_operational	DPS_operational	participant
 actor	DPS_recovery	DPS_recovery	participant
 actor	Device	Device	participant
+actor-rect	CustomAllocation	actor-bottom
+actor-rect	CustomAllocation	actor-top
+actor-rect	DPS_operational	actor-bottom
+actor-rect	DPS_operational	actor-top
+actor-rect	DPS_recovery	actor-bottom
+actor-rect	DPS_recovery	actor-top
+actor-rect	Device	actor-bottom
+actor-rect	Device	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

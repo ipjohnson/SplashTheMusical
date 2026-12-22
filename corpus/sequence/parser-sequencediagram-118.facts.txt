@@ -4,6 +4,10 @@
 accept	yes
 actor	Alice	Alice	collections
 actor	Bob	Bob	control
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
+actor-rect	Alice	stacked
+actor-rect	Alice	stacked
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

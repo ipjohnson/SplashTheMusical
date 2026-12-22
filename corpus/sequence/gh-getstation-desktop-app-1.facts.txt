@@ -7,6 +7,16 @@ actor	ImplPeer	ImplPeer	participant
 actor	NodePeer	NodePeer	participant
 actor	ServiceImpl	ServiceImpl	participant
 actor	ServiceNode	ServiceNode	participant
+actor-rect	Channel	actor-bottom
+actor-rect	Channel	actor-top
+actor-rect	ImplPeer	actor-bottom
+actor-rect	ImplPeer	actor-top
+actor-rect	NodePeer	actor-bottom
+actor-rect	NodePeer	actor-top
+actor-rect	ServiceImpl	actor-bottom
+actor-rect	ServiceImpl	actor-top
+actor-rect	ServiceNode	actor-bottom
+actor-rect	ServiceNode	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -5,6 +5,12 @@ accept	yes
 actor	Host	होस्ट एप (MCP क्लाइन्ट)	participant
 actor	Server	MCP सर्भर (एजेन्ट टूल)	participant
 actor	User	User	participant
+actor-rect	Host	actor-bottom
+actor-rect	Host	actor-top
+actor-rect	Server	actor-bottom
+actor-rect	Server	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 block	loop	प्रगतिको अपडेटहरू
 config	look	"neo"
 config	theme	"redux-color"

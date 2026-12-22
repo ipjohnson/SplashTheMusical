@@ -5,6 +5,12 @@ accept	yes
 actor	API	API	participant
 actor	Client	Client	participant
 actor	DB	DB	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
 block	alt	Cache Hit
 block	loop	Retry on failure
 config	look	"neo"

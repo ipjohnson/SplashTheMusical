@@ -5,6 +5,12 @@ accept	yes
 actor	A	External marketing system	participant
 actor	B	Middleware	participant
 actor	C	Headless Commerce	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	B	actor-bottom
+actor-rect	B	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
 block	loop	While product/price changes
 block	opt	Optional: If not included in price list
 config	look	"neo"

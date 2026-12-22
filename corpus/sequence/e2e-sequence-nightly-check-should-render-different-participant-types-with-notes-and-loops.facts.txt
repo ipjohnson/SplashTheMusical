@@ -9,6 +9,8 @@ actor	Logs	Logs	database
 actor	UserDB	UserDB	database
 actor	UserManager	UserManager	control
 actor	UserProfile	UserProfile	entity
+actor-rect	Dashboard	actor-bottom
+actor-rect	Dashboard	actor-top
 block	loop	Authentication check
 config	look	"neo"
 config	theme	"redux-color"

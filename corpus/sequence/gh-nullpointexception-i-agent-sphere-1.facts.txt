@@ -8,6 +8,18 @@ actor	M	ImMessageController	participant
 actor	Q	ImStreamController	participant
 actor	S	ImMessageService	participant
 actor	U	IM 用户	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	M	actor-bottom
+actor-rect	M	actor-top
+actor-rect	Q	actor-bottom
+actor-rect	Q	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
+actor-rect	U	actor-bottom
+actor-rect	U	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

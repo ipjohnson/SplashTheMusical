@@ -7,6 +7,16 @@ actor	Client 1	Client 1	participant
 actor	Client 2	Client 2	participant
 actor	Client 3	Client 3	participant
 actor	Function App	Function App	participant
+actor-rect	Ably	actor-bottom
+actor-rect	Ably	actor-top
+actor-rect	Client 1	actor-bottom
+actor-rect	Client 1	actor-top
+actor-rect	Client 2	actor-bottom
+actor-rect	Client 2	actor-top
+actor-rect	Client 3	actor-bottom
+actor-rect	Client 3	actor-top
+actor-rect	Function App	actor-bottom
+actor-rect	Function App	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

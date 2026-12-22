@@ -5,6 +5,12 @@ accept	yes
 actor	Alice	Alice	participant
 actor	Bob	Bob	participant
 actor	John	John Second Line	participant
+actor-rect	Alice	actor-bottom
+actor-rect	Alice	actor-top
+actor-rect	Bob	actor-bottom
+actor-rect	Bob	actor-top
+actor-rect	John	actor-bottom
+actor-rect	John	actor-top
 block	alt	either this
 block	par	this happens in parallel
 box	Alice and Bob	Alice,Bob

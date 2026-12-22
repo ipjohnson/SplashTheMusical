@@ -7,6 +7,16 @@ actor	API	Backend API	participant
 actor	C	Component	participant
 actor	H	Helpers/AuthClient	participant
 actor	U	User	participant
+actor-rect	AD	actor-bottom
+actor-rect	AD	actor-top
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	H	actor-bottom
+actor-rect	H	actor-top
+actor-rect	U	actor-bottom
+actor-rect	U	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -8,6 +8,16 @@ actor	handler	AuthorizationHandler	participant
 actor	manager	AuthorizationManager	participant
 actor	storage	HandlerStorage	participant
 actor	user	User	actor
+actor-rect	app	actor-bottom
+actor-rect	app	actor-top
+actor-rect	client	actor-bottom
+actor-rect	client	actor-top
+actor-rect	handler	actor-bottom
+actor-rect	handler	actor-top
+actor-rect	manager	actor-bottom
+actor-rect	manager	actor-top
+actor-rect	storage	actor-bottom
+actor-rect	storage	actor-top
 block	alt	First-time auth (no token, no active session)
 config	look	"neo"
 config	theme	"redux-color"

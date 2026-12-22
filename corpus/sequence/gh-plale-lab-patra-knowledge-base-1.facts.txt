@@ -7,6 +7,11 @@ actor	HF	HuggingFace / GitHub	participant
 actor	ING	Ingestion Service	participant
 actor	LLM	LLM	participant
 actor	MC	Model Cards / Data Sheet Service	participant
+actor-rect	EMB	actor-top
+actor-rect	HF	actor-top
+actor-rect	ING	actor-top
+actor-rect	LLM	actor-top
+actor-rect	MC	actor-top
 block	alt	Duplicate found
 config	look	"neo"
 config	sequence.mirrorActors	false

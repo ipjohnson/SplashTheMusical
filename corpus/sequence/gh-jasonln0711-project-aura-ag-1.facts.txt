@@ -5,6 +5,10 @@ accept	yes
 actor	Controller	Controller	participant
 actor	Provider	Provider	participant
 actor	User	User	actor
+actor-rect	Controller	actor-bottom
+actor-rect	Controller	actor-top
+actor-rect	Provider	actor-bottom
+actor-rect	Provider	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

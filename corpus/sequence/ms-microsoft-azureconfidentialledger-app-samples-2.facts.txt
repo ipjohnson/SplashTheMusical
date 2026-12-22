@@ -7,6 +7,16 @@ actor	Admin	Admin	participant
 actor	C	Client	participant
 actor	P	Processor	participant
 actor	S	Attestation Sidecar	participant
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	Admin	actor-bottom
+actor-rect	Admin	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	P	actor-bottom
+actor-rect	P	actor-top
+actor-rect	S	actor-bottom
+actor-rect	S	actor-top
 block	loop	Poll for Decision
 block	loop	Poll for available job
 box	C-ACI host	P,S

@@ -5,6 +5,8 @@ accept	yes
 actor	actor1	actor1	actor
 actor	boundary2	boundary2	boundary
 actor	participant0	participant0	participant
+actor-rect	participant0	actor-bottom
+actor-rect	participant0	actor-top
 block	loop	For each participant
 config	sequence.look	"classic"
 config	theme	"redux-color"

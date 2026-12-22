@@ -7,6 +7,16 @@ actor	M	AI Pipeline (LLM/TTS)	participant
 actor	O	Orchestrator	participant
 actor	U	User	participant
 actor	V	VAD	participant
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	M	actor-bottom
+actor-rect	M	actor-top
+actor-rect	O	actor-bottom
+actor-rect	O	actor-top
+actor-rect	U	actor-bottom
+actor-rect	U	actor-top
+actor-rect	V	actor-bottom
+actor-rect	V	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

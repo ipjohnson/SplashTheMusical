@@ -6,6 +6,14 @@ actor	MermaidCLI	MermaidCLI	participant
 actor	文件系统	文件系统	participant
 actor	用户	用户	participant
 actor	脚本	脚本	participant
+actor-rect	MermaidCLI	actor-bottom
+actor-rect	MermaidCLI	actor-top
+actor-rect	文件系统	actor-bottom
+actor-rect	文件系统	actor-top
+actor-rect	用户	actor-bottom
+actor-rect	用户	actor-top
+actor-rect	脚本	actor-bottom
+actor-rect	脚本	actor-top
 block	alt	依赖检查通过
 config	look	"neo"
 config	theme	"redux-color"

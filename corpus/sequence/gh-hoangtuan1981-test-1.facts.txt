@@ -7,6 +7,16 @@ actor	Browser	Browser	participant
 actor	GW	Ocelot webshoppingapigw	participant
 actor	Identity	identity.api IdentityServer4	participant
 actor	WebMVC	WebMVC	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	Browser	actor-bottom
+actor-rect	Browser	actor-top
+actor-rect	GW	actor-bottom
+actor-rect	GW	actor-top
+actor-rect	Identity	actor-bottom
+actor-rect	Identity	actor-top
+actor-rect	WebMVC	actor-bottom
+actor-rect	WebMVC	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

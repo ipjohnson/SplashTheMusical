@@ -5,6 +5,12 @@ accept	yes
 actor	BC	Bitcoin Core Node	participant
 actor	BP	Blindbit-Oracle	participant
 actor	Scanner	Dana Wallet	participant
+actor-rect	BC	actor-bottom
+actor-rect	BC	actor-top
+actor-rect	BP	actor-bottom
+actor-rect	BP	actor-top
+actor-rect	Scanner	actor-bottom
+actor-rect	Scanner	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

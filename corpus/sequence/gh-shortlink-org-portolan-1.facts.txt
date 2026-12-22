@@ -4,6 +4,8 @@
 accept	yes
 actor	p0	client	actor
 actor	p1	shop.billing	participant
+actor-rect	p1	actor-bottom
+actor-rect	p1	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

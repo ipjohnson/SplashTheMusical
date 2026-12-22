@@ -7,6 +7,16 @@ actor	Agent2	Writer Agent	participant
 actor	Agent3	Editor Agent	participant
 actor	Orchestrator	Orchestrator	participant
 actor	User	User	participant
+actor-rect	Agent1	actor-bottom
+actor-rect	Agent1	actor-top
+actor-rect	Agent2	actor-bottom
+actor-rect	Agent2	actor-top
+actor-rect	Agent3	actor-bottom
+actor-rect	Agent3	actor-top
+actor-rect	Orchestrator	actor-bottom
+actor-rect	Orchestrator	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

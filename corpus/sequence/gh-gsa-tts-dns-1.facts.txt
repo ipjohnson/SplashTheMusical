@@ -6,6 +6,14 @@ actor	AWS	AWS	participant
 actor	CI	CI	participant
 actor	Deployer	Deployer	participant
 actor	Github	Github	participant
+actor-rect	AWS	actor-bottom
+actor-rect	AWS	actor-top
+actor-rect	CI	actor-bottom
+actor-rect	CI	actor-top
+actor-rect	Deployer	actor-bottom
+actor-rect	Deployer	actor-top
+actor-rect	Github	actor-bottom
+actor-rect	Github	actor-top
 block	loop	Github dns repo change request
 config	look	"neo"
 config	theme	"redux-color"

@@ -4,6 +4,10 @@
 accept	yes
 actor	1	1	participant
 actor	2	2	participant
+actor-rect	1	actor-bottom
+actor-rect	1	actor-top
+actor-rect	2	actor-bottom
+actor-rect	2	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -1,3 +1,5 @@
+using System.Xml;
+using System.Xml.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Sequence;
 
@@ -7,13 +9,16 @@ namespace SplashTheMusical.Conformance;
 /// <c>extract.mjs</c>'s sequence extractor over <see cref="SequenceDb"/>, the port of <c>SequenceDB</c>: each
 /// participant with its description and type, each box with its name and sorted members, then the db's messages in
 /// order: each signal of the ten arrow types the extractor knows with its line and head, each note with its placement
-/// and participants, each block start with its kind and text, and each divider. Ids are the db's, with the
+/// and participants, each block start with its kind and text, and each divider. Then each <c>rect</c> of STM's SVG
+/// with a <c>name</c>, by its position class. Ids are the db's, with the
 /// placeholders <c>encodeEntities</c> gives entity codes. Other text is what the extractor's <c>decode</c> makes of the
 /// db's: entity codes and HTML read as HTML.
 /// </summary>
 internal static class SequenceFacts
 {
-	public static void Add(List<string> facts, SequenceDocument document)
+	private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
+
+	public static void Add(List<string> facts, SequenceDocument document, string svg)
 	{
 		var db = SequenceDb.From(document);
 		foreach (var actor in db.Actors)
@@ -53,6 +58,19 @@ internal static class SequenceFacts
 			{
 				facts.Add(ConfigLines.Line("divider", Decode(message.Text)));
 			}
+		}
+
+		var root = XDocument.Load(XmlReader.Create(new StringReader(svg), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit })).Root!;
+		foreach (var rect in root.Descendants(Svg + "rect"))
+		{
+			if ((string?)rect.Attribute("name") is not { } name)
+			{
+				continue;
+			}
+
+			var classes = ((string?)rect.Attribute("class") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+			var position = classes.Contains("actor-top") ? "actor-top" : classes.Contains("actor-bottom") ? "actor-bottom" : "stacked";
+			facts.Add(ConfigLines.Line("actor-rect", name, position));
 		}
 	}
 

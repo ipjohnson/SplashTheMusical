@@ -8,6 +8,18 @@ actor	PreValidation	PreValidation	participant
 actor	Reporting	Reporting	participant
 actor	TestExecution	TestExecution	participant
 actor	User	User	participant
+actor-rect	Framework	actor-bottom
+actor-rect	Framework	actor-top
+actor-rect	PostValidation	actor-bottom
+actor-rect	PostValidation	actor-top
+actor-rect	PreValidation	actor-bottom
+actor-rect	PreValidation	actor-top
+actor-rect	Reporting	actor-bottom
+actor-rect	Reporting	actor-top
+actor-rect	TestExecution	actor-bottom
+actor-rect	TestExecution	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 block	alt	Pre-Validation Successful
 config	look	"neo"
 config	theme	"redux-color"

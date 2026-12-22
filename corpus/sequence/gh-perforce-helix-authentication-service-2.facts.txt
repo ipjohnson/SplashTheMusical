@@ -6,6 +6,14 @@ actor	IdP	IdP	participant
 actor	Server	Server	participant
 actor	Service	Service	participant
 actor	User	User	participant
+actor-rect	IdP	actor-bottom
+actor-rect	IdP	actor-top
+actor-rect	Server	actor-bottom
+actor-rect	Server	actor-top
+actor-rect	Service	actor-bottom
+actor-rect	Service	actor-top
+actor-rect	User	actor-bottom
+actor-rect	User	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

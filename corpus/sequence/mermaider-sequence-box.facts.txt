@@ -6,6 +6,14 @@ actor	API	API	participant
 actor	Auth	Auth	participant
 actor	Client	Client	participant
 actor	DB	DB	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	Auth	actor-bottom
+actor-rect	Auth	actor-top
+actor-rect	Client	actor-bottom
+actor-rect	Client	actor-top
+actor-rect	DB	actor-bottom
+actor-rect	DB	actor-top
 box	External	Client
 box	Internal Services	API,Auth,DB
 config	look	"neo"

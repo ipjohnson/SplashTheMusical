@@ -9,6 +9,20 @@ actor	Dispatcher	RewardDispatcher	participant
 actor	Frontend	Frontend	participant
 actor	Registry	AttestationRegistry	participant
 actor	Supplier	Supplier	participant
+actor-rect	Agent	actor-bottom
+actor-rect	Agent	actor-top
+actor-rect	Auditor	actor-bottom
+actor-rect	Auditor	actor-top
+actor-rect	DCW	actor-bottom
+actor-rect	DCW	actor-top
+actor-rect	Dispatcher	actor-bottom
+actor-rect	Dispatcher	actor-top
+actor-rect	Frontend	actor-bottom
+actor-rect	Frontend	actor-top
+actor-rect	Registry	actor-bottom
+actor-rect	Registry	actor-top
+actor-rect	Supplier	actor-bottom
+actor-rect	Supplier	actor-top
 config	look	"neo"
 config	theme	"redux-color"
 drawn	yes

@@ -9,6 +9,10 @@ actor	Order	Order	entity
 actor	OrderQueue	OrderQueue	queue
 actor	User	User	actor
 actor	UserDB	UserDB	database
+actor-rect	AuditLogs	actor-bottom
+actor-rect	AuditLogs	actor-top
+actor-rect	AuditLogs	stacked
+actor-rect	AuditLogs	stacked
 block	alt	Valid credentials
 block	loop	Until confirmed
 block	par	Place order

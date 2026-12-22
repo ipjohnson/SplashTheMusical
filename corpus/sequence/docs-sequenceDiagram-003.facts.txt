@@ -6,6 +6,12 @@ actor	API	API gateway	participant
 actor	Bank	Bank	participant
 actor	Customer	Customer	actor
 actor	Web	Web app	participant
+actor-rect	API	actor-bottom
+actor-rect	API	actor-top
+actor-rect	Bank	actor-bottom
+actor-rect	Bank	actor-top
+actor-rect	Web	actor-bottom
+actor-rect	Web	actor-top
 config	sequence.look	"classic"
 config	sequence.theme	"default"
 drawn	yes
