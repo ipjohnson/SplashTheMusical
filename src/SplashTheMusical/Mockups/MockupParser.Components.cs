@@ -264,7 +264,7 @@ internal ref partial struct MockupParser
 	{
 		foreach (var element in elements)
 		{
-			if (element.Slot is { } slot && element.Tag != "slot" && parent?.IsUse != true)
+			if (element.Slot is { } slot && element.Tag != "slot" && parent is not { IsUse: true })
 			{
 				Fail(MockupProblems.InvalidElement, $"'slot: {slot}' sends a child of a component's use to a slot, and its parent is {Parent(parent)}. Put it under a use, such as '- PlanCard:' with the '{element.Tag}' under it.", element.SlotAt.Line, element.SlotAt.Column);
 			}

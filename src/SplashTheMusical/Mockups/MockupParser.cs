@@ -512,7 +512,7 @@ internal ref partial struct MockupParser
 			var tag = element.Tag;
 
 			// What a use draws, and where its children go, is known only in the drawn tree, which is checked again.
-			if (element.IsUse || parent?.IsUse == true)
+			if (element.IsUse || parent is { IsUse: true })
 			{
 				CheckParents(element.Children, element);
 				continue;
