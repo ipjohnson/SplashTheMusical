@@ -316,6 +316,14 @@ internal sealed class AttributeStyles
 		element.OwnsStyle = !ReferenceEquals(style, parent);
 		Outputs(parent, style);
 		var nested = element.Parent is not null && element.Name == "svg";
+
+		// flutter_svg gives a group of opacity 0 to its children's fills alone, and draws their strokes and their own
+		// opacities. It draws nothing of a group with display="none", as Chromium draws nothing of either.
+		if ((nested || element.Name == "g") && _outputs[(int)Property.Opacity] == "0")
+		{
+			_outputs[(int)Property.Display] = "none";
+		}
+
 		for (var i = 0; i < element.AttributeCount; i++)
 		{
 			var name = element.AttributeName(i);

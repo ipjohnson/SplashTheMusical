@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:xml/xml.dart';
 import 'package:splash_the_musical_viewer/splash_the_musical_viewer.dart';
 import 'package:splash_the_musical_viewer/src/stm_animation_painter.dart';
 
@@ -20,19 +19,8 @@ flowchart LR
   e1@{ animate: true }
 ''';
 
-/// The SVG without its groups of opacity 0. flutter_svg draws the strokes inside a group of opacity 0, as it does not
-/// give a group's opacity to its children's strokes, where a browser and the player draw nothing.
-String _withoutHidden(String svg) {
-  final document = XmlDocument.parse(svg);
-  for (final group in document.findAllElements('g').where((g) => g.getAttribute('opacity') == '0').toList()) {
-    group.remove();
-  }
-  return document.toXmlString();
-}
-
 /// The share of pixels that may differ between the player's frame and flutter_svg's drawing of AnimatedSvg.frameAt at
-/// the same time, at a time when every layer is shown or hidden whole. They differ only by antialiasing where the
-/// player strokes a dash or a highlight itself.
+/// the same time. They differ only by antialiasing where the player strokes a dash or a highlight itself.
 const _frameTolerance = 0.004;
 
 void main() {
@@ -55,6 +43,25 @@ void main() {
     expect(drawing.animation, isNull);
   });
 
+  testWidgets('flutter_svg draws nothing of a group of opacity 0 as the attribute output writes it', (tester) async {
+    // The SVG of finding 6 of ipjohnson/SplashTheMusical#939. flutter_svg draws the strokes of the group without its
+    // display="none".
+    const shapes =
+        '<rect x="10" y="10" width="40" height="30" fill="blue"/>'
+        '<path d="M60,25L120,25" stroke="green" stroke-width="6"/>'
+        '<rect x="130" y="10" width="40" height="30" fill="yellow" stroke="black" stroke-width="3"/>';
+    String svg(String group) =>
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 50"><g $group>$shapes</g></svg>';
+    final (hidden, shown) = (await tester.runAsync(
+      () async => (
+        await _inked(await _flutterSvg(svg('opacity="0" display="none"'))),
+        await _inked(await _flutterSvg(svg('opacity="1"'))),
+      ),
+    ))!;
+    expect(hidden, 0);
+    expect(shown, greaterThan(0));
+  });
+
   for (final (name, source) in [
     ('request-flow', fixture('request-flow.mmd')),
     ('request-sequence', fixture('request-sequence.mmd')),
@@ -72,17 +79,11 @@ void main() {
           step.begin + 0.25 * (step.end - step.begin),
         ],
       };
-      var compared = 0;
       for (final time in times) {
-        final state = animation.stateAt(time);
-        if (state.layers.any((layer) => layer.opacity > 0 && layer.opacity < 1)) {
-          continue;
-        }
-        compared++;
         final differ = (await tester.runAsync(
           () async => _differing(
             await _played(animation, pictures, drawing.viewBox, time),
-            await _flutterSvg(_withoutHidden(animation.frameAt(time))),
+            await _flutterSvg(animation.frameAt(time)),
           ),
         ))!;
         expect(
@@ -91,7 +92,6 @@ void main() {
           reason: '$name at ${time}s differs in ${differ * 100}% of its pixels',
         );
       }
-      expect(compared, greaterThan(0));
     });
   }
 
@@ -193,6 +193,19 @@ Future<ui.Image> _flutterSvg(String svg) async {
   canvas.drawPicture(info.picture);
   info.picture.dispose();
   return recorder.endRecording().toImage((info.size.width * _scale).ceil(), (info.size.height * _scale).ceil());
+}
+
+/// The number of pixels of the image that are not transparent.
+Future<int> _inked(ui.Image image) async {
+  final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba))!.buffer.asUint8List();
+  image.dispose();
+  var inked = 0;
+  for (var i = 3; i < bytes.length; i += 4) {
+    if (bytes[i] != 0) {
+      inked++;
+    }
+  }
+  return inked;
 }
 
 /// The share of pixels whose channels differ by more than a quarter between the two images.

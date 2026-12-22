@@ -526,7 +526,14 @@ internal sealed partial class LayeredDocument
 		output.Append("<g");
 		if (state.Opacity < 1)
 		{
-			output.Append(" opacity=\"").Append(Number(state.Opacity)).Append('"');
+			var opacity = Number(state.Opacity);
+			output.Append(" opacity=\"").Append(opacity).Append('"');
+
+			// As AttributeStyles writes a group of opacity 0, whose strokes flutter_svg draws.
+			if (opacity == "0")
+			{
+				output.Append(" display=\"none\"");
+			}
 		}
 
 		if (state.Transform(layer) is { } transform)
