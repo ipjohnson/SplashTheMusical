@@ -101,7 +101,7 @@ where `flutter_svg` does not.
 | `font-weight` | Drawn: `normal`, `bold` and the numbers. `bolder` and `lighter` print `Warning: Invalid "font-weight"` and are ignored | Yes | Writes a keyword or a number |
 | `text-anchor` | Drawn on `text`, `tspan` and inherited from a `g` | Yes | |
 | `text-decoration` | Drawn: `underline`, `line-through`, `overline` | Yes | |
-| `dx`, `dy` | Drawn as plain numbers, on `text` and `tspan`. A `dy` in `em` is ignored | Yes | Folds every `dy` on `text` and `tspan` into `y` |
+| `dx`, `dy` | Drawn as plain numbers, on `text` and `tspan`. A `dy` in `em` is ignored | Yes | Folds every `dy` on `text` and `tspan` into `y`, and writes a number as `dy` in place of `y` on a run with `x` under a transform that scales |
 | `display`, `visibility` | Drawn: `display="none"` on a shape or a `g`, `visibility="hidden"` | Yes | |
 | `clip-path` | Drawn, as a reference to a `clipPath` of the same document. It clips a text only when the next `text` starts before the clip ends | Yes | |
 | `offset`, `stop-color`, `stop-opacity`, `gradientUnits` | Drawn | Yes | |
