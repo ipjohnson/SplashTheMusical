@@ -47,8 +47,11 @@ export {
 	PlayerStep,
 	PlayerTimeline,
 	PlayerTiming,
+	ViewerDrawing,
 	ViewerPoint,
 	ViewerRect,
+	ViewerRender,
+	ViewerRequest,
 	ViewerSize,
 } from './viewer.ts';
 

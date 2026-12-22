@@ -1,6 +1,7 @@
 using SplashTheMusical.Benchmarks;
 using SplashTheMusical.IconPacks;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Viewer;
 
 namespace SplashTheMusical.Tests.Viewer;
 
@@ -8,8 +9,8 @@ namespace SplashTheMusical.Tests.Viewer;
 /// .NET's SVGs of the diagrams of <c>viewers/web</c>'s sample page, which its Chromium test holds what
 /// <c>&lt;stm-diagram&gt;</c> draws to. Each is drawn as the package's <c>serveRenders</c> draws it: parsed, then
 /// rendered in the stylesheet output with the animation paused at its final state, by a <see cref="Mermaid"/> of the
-/// mockup type and, for the diagrams with icons, the Iconify set the page bundles. A collapsible flowchart is drawn
-/// with the layout <c>dread.levels</c>.
+/// mockup type and, for the diagrams with icons, the Iconify set the page bundles. The kernel's
+/// <see cref="ViewerRender.Draw"/> decides what is drawn, as it does in the Worker.
 /// </summary>
 public class WebViewerSvgsTests
 {
@@ -31,12 +32,6 @@ public class WebViewerSvgsTests
 	private static readonly Mermaid BundledRenderer = new(modules: [Mockup.Module], icons: BundledIcons.Default);
 
 	private static readonly RenderOptions ViewerOptions = new() { Animation = AnimationOptions.Default with { Autoplay = false } };
-
-	/// <summary>The options of an element with the attribute <c>collapsible</c>, for a flowchart with subgraphs.</summary>
-	private static readonly RenderOptions CollapsibleOptions = ViewerOptions with
-	{
-		SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["layout"] = MermaidValue.FromString("dread.levels") }),
-	};
 
 	[VerifyTest]
 	[AllowNoChecks]
@@ -64,11 +59,11 @@ public class WebViewerSvgsTests
 				"bundled" => BundledRenderer,
 				var other => throw new FormatException($"There is no renderer {other}."),
 			};
-			var options = line[..tab] == "collapsible" ? CollapsibleOptions : ViewerOptions;
+			var request = new ViewerRequest { Collapsible = line[..tab] == "collapsible" };
 			var source = line[(tab + 1)..];
 			var target = Path.Combine(path, "dotnet", source);
 			Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-			var (svg, error) = Draw(renderer, File.ReadAllText(Path.Combine(root, source)), options);
+			var (svg, error) = Draw(renderer, File.ReadAllText(Path.Combine(root, source)), request);
 			File.WriteAllText(svg is null ? target + ".error" : target + ".svg", svg ?? error);
 		}
 	}
@@ -107,9 +102,8 @@ public class WebViewerSvgsTests
 	}
 
 	/// <summary>The SVG of a source, or null and the first problem, as <c>renderForViewer</c> of viewers/web gives them.</summary>
-	private static (string? Svg, string Error) Draw(Mermaid mermaid, string source, RenderOptions? options = null)
+	private static (string? Svg, string Error) Draw(Mermaid mermaid, string source, ViewerRequest? request = null)
 	{
-		options ??= ViewerOptions;
 		if (!mermaid.TryParse(source, out var document, out var diagnostics) || document is null)
 		{
 			return (null, diagnostics.Count > 0 ? diagnostics[0].Message : "The source could not be parsed.");
@@ -117,13 +111,7 @@ public class WebViewerSvgsTests
 
 		try
 		{
-			var rendered = mermaid.Render(document, options);
-			// The element flips between a mockup's states, so it opens on the first.
-			if (rendered.States.Count > 0 && !rendered.IsAnimated)
-			{
-				rendered = mermaid.Render(document, options with { State = rendered.States[0] });
-			}
-
+			var rendered = ViewerRender.Draw(mermaid, source, document, request ?? new ViewerRequest(), ViewerOptions).Rendered;
 			return (rendered.Svg, "");
 		}
 		catch (MermaidParseException e)

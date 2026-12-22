@@ -18,6 +18,8 @@ export interface StmRenderOptions {
 	allStates?: boolean;
 	/** The ending of an animation with endings to play. Left out, its first. */
 	ending?: string;
+	/** The look to draw in, by its name, such as midnight. Left out, the renderer's default look. */
+	look?: string;
 	/**
 	 * Draws a flowchart for collapse and expand: with the layout dread.levels unless its source names a layout, and with
 	 * the reply's groups filled.
