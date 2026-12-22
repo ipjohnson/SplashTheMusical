@@ -630,7 +630,7 @@ flowchart/gh-jscraik-rsearch-1	pass
 flowchart/gh-keyboardspecialist-bc250-steamos-1	fail
 flowchart/gh-kiwalabyeo-vizlib-1	fail
 flowchart/gh-kkkk2323-droi-1	fail
-flowchart/gh-konomiyuzu01-magic-600-cell-1	fail
+flowchart/gh-konomiyuzu01-magic-600-cell-1	pass
 flowchart/gh-kooshapari-tracera-1	fail
 flowchart/gh-krzemienski-orbit-1	fail
 flowchart/gh-kskgwyw-mij-karpathysllmwiki-for-datascience-statistics-1	fail
