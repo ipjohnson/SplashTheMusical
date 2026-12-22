@@ -10,6 +10,7 @@ public sealed record AnimatedEnding : IEquatable<AnimatedEnding>
 public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
   public AnimatedLayer(string Id, string FileName, string Svg)
   public AnimatedShape? Shape { get; init; }
+  public AnimationBox? Box { get; init; }
   public string FileName { get; init; }
   public string Id { get; init; }
   public string Svg { get; init; }
@@ -32,6 +33,12 @@ public sealed class AnimatedSvg
   public string FrameAtStep(int step)
   public string Manifest { get; }
   public string WriteBundle()
+public sealed record AnimationBox : IEquatable<AnimationBox>
+  public AnimationBox(double X, double Y, double Width, double Height)
+  public double Height { get; init; }
+  public double Width { get; init; }
+  public double X { get; init; }
+  public double Y { get; init; }
 public sealed record AnimationDotFill : IEquatable<AnimationDotFill>
   public AnimationDotFill(double X, double Y, double Radius, string Fill, double Opacity)
   public double Opacity { get; init; }
@@ -92,6 +99,8 @@ public sealed record AnimationView : IEquatable<AnimationView>
   public double Scale { get; init; }
   public double X { get; init; }
   public double Y { get; init; }
+public static class CollapseLayers
+  public static AnimatedSvg? Render(Mermaid mermaid, string source, RenderOptions? options)
 public enum DiagnosticSeverity : int
   Error = 0
   Info = 2

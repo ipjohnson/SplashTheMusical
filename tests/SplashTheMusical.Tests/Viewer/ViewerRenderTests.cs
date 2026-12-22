@@ -142,4 +142,18 @@ public class ViewerRenderTests
 		look.Rendered.Svg.Should().Be(Renderer.Render("flowchart LR\n  A --> B\n", new RenderOptions { Look = "midnight" }).Svg);
 		look.Rendered.Svg.Should().NotBe(Renderer.Render("flowchart LR\n  A --> B\n").Svg);
 	}
+
+	[VerifyTest]
+	[Row("mockup")]
+	[Row("collapsible")]
+	public void TheOptionsOfADrawingRenderItAgain(string kind)
+	{
+		var (source, request) = kind == "mockup"
+			? (Read("corpus/mockup/states.mockup"), new ViewerRequest())
+			: (Shop, new ViewerRequest { Collapsible = true, CollapsedGroups = ["inner"], Look = "calm" });
+
+		var drawing = Draw(source, request, new RenderOptions { Output = SvgOutput.Attributes });
+
+		Renderer.Render(Renderer.Parse(source), drawing.Options).Svg.Should().Be(drawing.Rendered.Svg);
+	}
 }

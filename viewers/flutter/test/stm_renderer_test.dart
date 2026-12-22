@@ -67,7 +67,7 @@ void main() {
     final drawings = await Future.wait([
       renderer.render('flowchart LR\n  A --> B'),
       renderer.render('pie\n  "a" : 1\n  "b" : 2'),
-      renderer.render(flowchart, look: 'calm'),
+      renderer.render(flowchart, request: const StmRenderRequest(look: 'calm')),
     ]);
     expect(drawings.map((d) => d.source), ['flowchart LR\n  A --> B', 'pie\n  "a" : 1\n  "b" : 2', flowchart]);
     expect(drawings[2].svg, isNot(drawings.first.svg));

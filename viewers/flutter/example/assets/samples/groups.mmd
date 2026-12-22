@@ -1,0 +1,12 @@
+flowchart LR
+  client[Client] --> gateway[Gateway]
+  subgraph backend [Backend]
+    gateway --> auth[Auth]
+    gateway --> orders[Orders]
+    subgraph billing [Billing]
+      orders --> invoices[Invoices]
+      invoices --> ledger[Ledger]
+    end
+  end
+  auth --> users[(Users DB)]
+  ledger --> users
