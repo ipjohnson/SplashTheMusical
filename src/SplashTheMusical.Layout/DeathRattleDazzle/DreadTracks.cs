@@ -3,8 +3,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <summary>
 /// The layered path's flow coordinates and tracks. A rank is as deep as its deepest node. The channel after it holds a
 /// track for each jog that would otherwise share a line with an overlapping one, and then room for the labels of the
-/// edges that end in the next rank. A channel widens where the frames that end before it or start after it need more
-/// room than half the rank gap, so a frame reaches no track and no frame of another rank.
+/// edges that end in the next rank. A channel widens by the room of the frames that end before it or start after it,
+/// so a frame keeps half the rank gap from a track as a node does, and frames of two ranks lie a rank gap apart.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -14,8 +14,7 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// assignment of Hashimoto and Stevens, "Wire routing by optimizing channel assignment within large apertures",
 /// Proceedings of the 8th Design Automation Workshop, 1971, which puts wire segments, taken as intervals, in the fewest
 /// channels with no two overlapping in one, and which later work calls the left-edge algorithm. The room for frames is
-/// our own. A channel keeps the research code's size while every frame beside it keeps no more than half the rank gap
-/// less <see cref="FrameGap"/> beyond its nodes, as the research code's 16 does.
+/// our own. A graph with no group keeps the research code's channels.
 /// </para>
 /// <para>
 /// A channel also keeps room before its tracks for the labels at the tails of the edges that leave its rank, and its
@@ -59,9 +58,6 @@ internal static class DreadTracks
 
 	/// <summary>The room between a rank and the label at the tail of an edge that leaves it.</summary>
 	public const double LabelLift = 10;
-
-	/// <summary>The least room between a frame and a track, or the frame of a group of the next rank. It is our own.</summary>
-	private const double FrameGap = 4;
 
 	// Shared with the final routing pass. On each side of a centred label, leave room
 	// for the turn and for a straight run long enough to hold either edge's marker.
@@ -150,8 +146,8 @@ internal static class DreadTracks
 			MakeNets(scratch, jogs);
 			OrderNets(scratch, pitch, netLimit);
 			var tracks = AssignTracks(scratch, pitch);
-			var after = Math.Max(0, scratch.RankRoomAfter[r] + FrameGap - rankGap / 2);
-			var before = Math.Max(0, scratch.RankRoomBefore[r + 1] + FrameGap - rankGap / 2);
+			var after = scratch.RankRoomAfter[r];
+			var before = scratch.RankRoomBefore[r + 1];
 
 			// A label at the end of a segment that starts at a node keeps a label lift beyond the marker there too.
 			labelZone = Math.Max(labelZone, reach - rankGap - Math.Max(tracks - 1, 0) * pitch - after - before - tailZone);

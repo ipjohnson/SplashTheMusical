@@ -154,6 +154,13 @@ internal static class FlowchartLabelSeparation
 	public static List<ShapePoint> PathPoints(ReadOnlySpan<char> data)
 	{
 		var points = new List<ShapePoint>();
+		AddPathPoints(data, points);
+		return points;
+	}
+
+	/// <summary>Adds the points of a path's data to <paramref name="points"/>, a curve as straight segments.</summary>
+	public static void AddPathPoints(ReadOnlySpan<char> data, List<ShapePoint> points)
+	{
 		var reader = new MarkerEnds.Reader(data);
 		double x = 0, y = 0, startX = 0, startY = 0;
 		var command = '\0';
@@ -170,7 +177,7 @@ internal static class FlowchartLabelSeparation
 						var my = reader.Number() + oy;
 						if (reader.Failed)
 						{
-							return points;
+							return;
 						}
 
 						(x, y, startX, startY) = (mx, my, mx, my);
@@ -187,7 +194,7 @@ internal static class FlowchartLabelSeparation
 						var ly = upper == 'H' ? y : reader.Number() + oy;
 						if (reader.Failed)
 						{
-							return points;
+							return;
 						}
 
 						(x, y) = (lx, ly);
@@ -204,7 +211,7 @@ internal static class FlowchartLabelSeparation
 						var ey = reader.Number() + oy;
 						if (reader.Failed)
 						{
-							return points;
+							return;
 						}
 
 						for (var i = 1; i < CurveSegments; i++)
@@ -228,7 +235,7 @@ internal static class FlowchartLabelSeparation
 						var ey = reader.Number() + oy;
 						if (reader.Failed)
 						{
-							return points;
+							return;
 						}
 
 						for (var i = 1; i < CurveSegments; i++)
@@ -253,7 +260,7 @@ internal static class FlowchartLabelSeparation
 						var ay = reader.Number() + oy;
 						if (reader.Failed)
 						{
-							return points;
+							return;
 						}
 
 						(x, y) = (ax, ay);
@@ -265,13 +272,12 @@ internal static class FlowchartLabelSeparation
 					points.Add(new ShapePoint(x, y));
 					continue;
 				default:
-					return points;
+					return;
 			}
 
 			points.Add(new ShapePoint(x, y));
 		}
 
-		return points;
 	}
 
 	/// <summary>Whether two boxes overlap by more than <see cref="Tolerance"/>, with <paramref name="clearance"/> added around each.</summary>
