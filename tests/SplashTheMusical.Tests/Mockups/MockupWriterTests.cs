@@ -207,6 +207,35 @@ public class MockupWriterTests
 	}
 
 	[VerifyTest]
+	[Row("%%{x1", "\"%%\\u007Bx1\"")]
+	[Row("a %%{init: {}}%%", "\"a %%\\u007Binit: {}}%%\"")]
+	[Row("%%%{x", "\"%%%\\u007Bx\"")]
+	[Row("a\n%%{x", "\"a\\n%%\\u007Bx\"")]
+	public void EscapesTheBraceOfATextThatWouldReadAsADirective(string text, string quoted)
+	{
+		MockupWriter.IsPlain(text, flow: false).Should().BeFalse();
+		var css = $"/* {text} */\n.a {{ gap: 4px }}";
+		var document = new MockupDocument
+		{
+			StyleText = css,
+			States = [new MockupState(text, "s")],
+			Body = [new MockupElement { Tag = "pre", Text = text }, new MockupElement { Tag = "input", Value = text, Placeholder = text, In = ["s"] }],
+		};
+
+		var written = Mockup.Default.Write(document);
+
+		written.Should().NotContain("%%{");
+		written.Should().Contain(quoted);
+		var again = (MockupDocument)Mockup.Default.Parse(written);
+		again.Directives.Should().BeEmpty();
+		again.StyleText.Should().Be(css);
+		again.States[0].Name.Should().Be(text);
+		again.Body[0].Text.Should().Be(text);
+		again.Body[1].Value.Should().Be(text);
+		again.Body[1].Placeholder.Should().Be(text);
+	}
+
+	[VerifyTest]
 	[Row(".a { gap: 4px }", "style: |-")]
 	[Row(".a { gap: 4px }\n", "style: |")]
 	[Row(".a { gap: 4px }\n\n\n", "style: |+")]
