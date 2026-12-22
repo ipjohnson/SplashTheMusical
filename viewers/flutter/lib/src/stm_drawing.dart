@@ -15,6 +15,8 @@ final class StmDrawing {
     required this.diagnostics,
     required this.isAnimated,
     this.animation,
+    this.groups = const [],
+    this.parts,
   });
 
   /// The Mermaid or mockup source.
@@ -37,6 +39,72 @@ final class StmDrawing {
 
   /// The animation StmDiagram plays, or null for a still drawing.
   final StmAnimation? animation;
+
+  /// A collapsible flowchart's subgraphs, each with whether this drawing shows it closed, and empty otherwise.
+  final List<DiagramGroup> groups;
+
+  /// The nodes, group frames and edges of a collapsible flowchart, each on a layer of its own, which the motion of a
+  /// group that opens or closes moves. Null for a drawing that is not collapsible.
+  final StmCollapseParts? parts;
+}
+
+/// A collapsible flowchart drawn with each node, group and edge on a layer of its own, as CollapseLayers.render gives it,
+/// and each node and group measured as the viewer kernel's CollapseTransition.plan takes it.
+final class StmCollapseParts {
+  StmCollapseParts({required this.layered, required this.parts, required this.titles})
+    : animation = StmAnimation.of(layered);
+
+  /// The drawing with a layer for each node and group, and the edges in the layers between.
+  final AnimatedSvg layered;
+
+  /// The layered drawing's manifest, which the widget decodes its pictures from.
+  final StmAnimation animation;
+
+  /// Each node and group the drawing shows, by its id: a node or a closed group as a node, an open group as its frame
+  /// with its title.
+  final Map<String, CollapsePart> parts;
+
+  /// The box of each open group's title, which a tap opens or closes it on.
+  final Map<String, ViewerRect> titles;
+
+  /// Measures the layers: a node's box, and an open group's frame and the middle of its title, or the middle of the
+  /// frame's top when its title has no width.
+  static StmCollapseParts of(AnimatedSvg layered, List<DiagramGroup> groups, ITextMeasurer measurer) {
+    final open = {
+      for (final group in groups)
+        if (!group.collapsed) group.id,
+    };
+    final parts = <String, CollapsePart>{};
+    final titles = <String, ViewerRect>{};
+    for (final layer in layered.layers) {
+      final box = layer.box;
+      if (box == null || parts.containsKey(layer.id)) {
+        continue;
+      }
+      final bounds = ViewerRect(box.x, box.y, box.width, box.height);
+      if (!open.contains(layer.id)) {
+        parts[layer.id] = CollapsePart(layer.id, false, bounds, null);
+        continue;
+      }
+      ViewerRect? title;
+      final after = layer.shape?.after;
+      if (after != null) {
+        for (final target in measureSvg(after, measurer).targets) {
+          if (target.id == layer.id) {
+            title = title == null ? target.bounds : title.union(target.bounds);
+          }
+        }
+      }
+      if (title != null && title.width > 0) {
+        titles[layer.id] = title;
+      }
+      final point = title != null && title.width > 0
+          ? ViewerPoint(title.x + title.width / 2, title.y + title.height / 2)
+          : ViewerPoint(bounds.x + bounds.width / 2, bounds.y);
+      parts[layer.id] = CollapsePart(layer.id, true, bounds, point);
+    }
+    return StmCollapseParts(layered: layered, parts: parts, titles: titles);
+  }
 }
 
 /// One step of an animation, as the manifest gives it.
@@ -162,15 +230,40 @@ final class StmRendering {
   }
 
   /// Renders the source in the attribute output and measures it. It throws [StmRenderException].
-  StmDrawing render(String source, {String? look}) {
+  /// Renders the source in the attribute output and measures it. A [collapsible] flowchart with subgraphs is drawn as
+  /// CollapseLayers.collapsible says, with the groups [collapsed] names closed, or those the source closes when it is
+  /// null, and with its parts on layers of their own. It throws [StmRenderException].
+  StmDrawing render(String source, {String? look, bool collapsible = false, List<String>? collapsed}) {
     final diagnostics = <MermaidDiagnostic>[];
-    final options = RenderOptions()
+    var options = RenderOptions()
       ..output = output
       ..look = look
       ..diagnostics = diagnostics;
-    final RenderedSvg rendered;
+    String svg;
+    var isAnimated = false;
+    AnimatedSvg? animated;
+    var groups = const <DiagramGroup>[];
+    StmCollapseParts? parts;
     try {
-      rendered = stm.render(source, options: options, mermaid: mermaid);
+      if (collapsible && mermaid.groups(source, options).isNotEmpty) {
+        options = CollapseLayers.collapsible(options, collapsed);
+        groups = List.of(mermaid.groups(source, options));
+        final layered = CollapseLayers.render(mermaid, source, options);
+        if (layered != null) {
+          parts = StmCollapseParts.of(layered, groups, measurer);
+        }
+      }
+      // The layers draw the still at their end, so a source with no animation of its own is rendered once. Every
+      // animation of a flowchart's source names it with a word that starts with animat.
+      final layers = parts?.animation;
+      if (layers != null && !source.contains('animat')) {
+        svg = layers.frameAt(layers.duration);
+      } else {
+        final rendered = stm.render(source, options: options, mermaid: mermaid);
+        svg = rendered.svg;
+        isAnimated = rendered.isAnimated;
+        animated = rendered.animation;
+      }
     } on MermaidParseException catch (e) {
       throw StmRenderException(e.message, List.of(e.diagnostics));
     } on Object catch (e) {
@@ -178,21 +271,20 @@ final class StmRendering {
     }
     final SvgMeasure measure;
     try {
-      measure = measureSvg(rendered.svg, measurer);
+      measure = measureSvg(svg, measurer);
     } on Object catch (e) {
       throw StmRenderException('The SVG could not be measured: $e', const []);
     }
     return StmDrawing(
       source: source,
-      svg: rendered.svg,
+      svg: svg,
       viewBox: measure.viewBox,
       hits: HitIndex(measure.targets),
       diagnostics: diagnostics,
-      isAnimated: rendered.isAnimated,
-      animation: switch (rendered.animation) {
-        final animated? => StmAnimation.of(animated),
-        null => null,
-      },
+      isAnimated: isAnimated,
+      animation: animated == null ? null : StmAnimation.of(animated),
+      groups: groups,
+      parts: parts,
     );
   }
 }

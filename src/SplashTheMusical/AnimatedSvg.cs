@@ -159,6 +159,9 @@ public sealed class AnimatedSvg
 /// <param name="Svg">The render that plays the ending, or <c>null</c> when the ending does not animate.</param>
 public sealed record AnimatedEnding(string Name, AnimationRole? Role, TimeSpan Begin, AnimatedSvg? Svg);
 
+/// <summary>A box in the root's coordinates.</summary>
+public sealed record AnimationBox(double X, double Y, double Width, double Height);
+
 /// <summary>One layer of an <see cref="AnimatedSvg"/>: a run of the still's elements.</summary>
 /// <param name="Id">
 /// The animated element's id in the source, or <c>msg:&lt;n&gt;</c> for a sequence diagram's message, which repeats on
@@ -173,4 +176,10 @@ public sealed record AnimatedLayer(string Id, string FileName, string Svg)
 	/// travels that holds its shape, or <c>null</c>.
 	/// </summary>
 	public AnimatedShape? Shape { get; init; }
+
+	/// <summary>
+	/// The box of the element's shapes in the root's coordinates, whose centre a <c>scale</c> track scales about, or
+	/// <c>null</c> when no track scales the element or the layer is not the one the manifest gives its centre on.
+	/// </summary>
+	public AnimationBox? Box { get; init; }
 }

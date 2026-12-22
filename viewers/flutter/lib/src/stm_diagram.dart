@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:splash_the_musical/splash_the_musical.dart';
 
 import 'stm_animation_painter.dart';
+import 'stm_collapse_painter.dart';
 import 'stm_diagram_controller.dart';
 import 'stm_drawing.dart';
 import 'stm_renderer.dart';
@@ -37,6 +38,7 @@ class StmDiagram extends StatefulWidget {
     this.errorBuilder,
     this.focusNode,
     this.autofocus = false,
+    this.collapsible = false,
   });
 
   /// The Mermaid or mockup source.
@@ -72,6 +74,10 @@ class StmDiagram extends StatefulWidget {
   final FocusNode? focusNode;
   final bool autofocus;
 
+  /// Whether a flowchart's groups open and close on a tap on a group's title or its closed node. Such a flowchart is
+  /// drawn with the layout dread.levels unless its source names a layout, so a group opens in place.
+  final bool collapsible;
+
   @override
   State<StmDiagram> createState() => StmDiagramState();
 }
@@ -83,6 +89,8 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
   PictureInfo? _picture;
   StmAnimationPictures? _layers;
   StmDrawing? _drawing;
+  StmCollapseLayers? _parts;
+  StmCollapseLayers? _oldParts;
   var _request = 0;
   var _lastFocal = Offset.zero;
   var _lastScale = 1.0;
@@ -102,6 +110,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
       _ownController = StmDiagramController();
     }
     controller.attach(this);
+    controller.onGroups = _render;
     if (widget.renderer == null) {
       _ownRenderer = StmRenderer(icons: widget.icons, textMeasurer: widget.textMeasurer);
     }
@@ -126,13 +135,17 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
         _ownController = StmDiagramController();
       }
       controller.attach(this);
+      controller.onGroups = _render;
       controller.animations = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
       final drawing = _drawing;
       if (drawing != null) {
         controller.renderStatus = StmRenderDone(drawing);
       }
     }
-    var rerender = widget.source != oldWidget.source || widget.look != oldWidget.look;
+    var rerender =
+        widget.source != oldWidget.source ||
+        widget.look != oldWidget.look ||
+        widget.collapsible != oldWidget.collapsible;
     if (widget.renderer != oldWidget.renderer ||
         (widget.renderer == null &&
             (widget.icons != oldWidget.icons || widget.textMeasurer != oldWidget.textMeasurer))) {
@@ -156,6 +169,8 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     _ownFocus?.dispose();
     _picture?.picture.dispose();
     _layers?.dispose();
+    _parts?.dispose();
+    _oldParts?.dispose();
     super.dispose();
   }
 
@@ -165,7 +180,14 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     final renderer = _renderer;
     controller.renderStatus = StmRenderPending(source);
     try {
-      final drawing = await renderer.render(source, look: widget.look);
+      // A new look of the same source keeps the groups the reader opened and closed.
+      final collapsed = _drawing?.source == source ? controller.closedForRender : null;
+      final drawing = await renderer.render(
+        source,
+        look: widget.look,
+        collapsible: widget.collapsible,
+        collapsed: collapsed,
+      );
       if (!mounted || request != _request) {
         return;
       }
@@ -176,25 +198,39 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
       } on Object catch (e) {
         throw StmRenderException('flutter_svg could not draw the SVG: $e', const []);
       }
-      final animation = drawing.animation;
-      if (animation != null) {
-        try {
+      StmCollapseLayers? parts;
+      try {
+        if (drawing.animation case final animation?) {
           layers = await StmAnimationPictures.load(animation);
-        } on Object catch (e) {
-          picture.picture.dispose();
-          throw StmRenderException('flutter_svg could not draw the animation\'s layers: $e', const []);
         }
+        if (drawing.parts case final measured?) {
+          final layered = measured.layered;
+          parts = StmCollapseLayers(
+            await StmAnimationPictures.load(measured.animation),
+            layered.layers,
+            measured.parts,
+            drawing.viewBox,
+          );
+        }
+      } on Object catch (e) {
+        picture.picture.dispose();
+        layers?.dispose();
+        throw StmRenderException('flutter_svg could not draw the animation\'s layers: $e', const []);
       }
       if (!mounted || request != _request) {
         picture.picture.dispose();
         layers?.dispose();
+        parts?.dispose();
         return;
       }
       setState(() {
         _picture?.picture.dispose();
         _layers?.dispose();
+        _oldParts?.dispose();
+        _oldParts = _parts;
         _picture = picture;
         _layers = layers;
+        _parts = parts;
         _drawing = drawing;
       });
       controller.renderStatus = StmRenderDone(drawing);
@@ -225,6 +261,32 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
   void _onTapUp(TapUpDetails details) {
     _focus.requestFocus();
     widget.onTap?.call(controller.elementAt(details.localPosition));
+    if (widget.collapsible) {
+      final group = _groupAt(details.localPosition);
+      if (group != null) {
+        controller.toggleGroup(group);
+      }
+    }
+  }
+
+  /// The group whose title or closed node is under a pixel of the widget's box, the smallest when several are.
+  String? _groupAt(Offset position) {
+    final drawing = _drawing;
+    final measured = drawing?.parts;
+    if (drawing == null || measured == null) {
+      return null;
+    }
+    final point = controller.camera.value.toDiagram(position.dx, position.dy);
+    String? found;
+    var area = double.infinity;
+    for (final group in drawing.groups) {
+      final box = group.collapsed ? measured.parts[group.id]?.bounds : measured.titles[group.id];
+      if (box != null && box.contains(point.x, point.y) && box.width * box.height < area) {
+        found = group.id;
+        area = box.width * box.height;
+      }
+    }
+    return found;
   }
 
   void _onDoubleTap() {
@@ -347,6 +409,20 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
 
   /// The still, or the animation's layers at the controller's frame once it has one.
   Widget _drawn(StmDiagramController controller, PictureInfo picture, StmDrawing drawing) {
+    final collapsing = controller.collapsing;
+    final before = _oldParts;
+    final after = _parts;
+    if (collapsing != null && before != null && after != null) {
+      return CustomPaint(
+        painter: StmCollapsePainter(
+          before: before,
+          after: after,
+          plan: collapsing.plan,
+          time: controller.collapseTime,
+          still: picture,
+        ),
+      );
+    }
     final layers = _layers;
     if (layers == null || drawing.animation == null) {
       return CustomPaint(painter: _PicturePainter(picture));
