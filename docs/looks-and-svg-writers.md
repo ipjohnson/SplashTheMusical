@@ -134,12 +134,19 @@ Each winning declaration becomes one attribute:
 |---|---|
 | `fill`, `stroke` | The colour as hex. An alpha goes to `fill-opacity` or `stroke-opacity` |
 | `stroke-width`, `font-size` | The number without `px` |
-| `stroke-dasharray`, `stroke-linecap`, `stroke-linejoin`, `opacity`, `fill-opacity`, `stroke-opacity`, `font-weight`, `font-style`, `text-anchor` | As written |
+| `stroke-linecap`, `stroke-linejoin`, `opacity`, `fill-opacity`, `stroke-opacity`, `font-weight`, `font-style`, `text-anchor` | As written |
+| `stroke-dasharray` | With `stroke-dashoffset` folded in, and each 0 written as 0.001 |
 | `font-family` | `SvgOutput.FontFamily` |
 | `filter`, `animation`, `background-color`, `color`, `text-align` and the other properties of HTML labels | Not written |
 
 A `CssKeyframesRule` is not written. A rule that matches only HTML elements, such as `.edgeLabel p`, matches nothing,
 because STM draws labels as SVG text.
+
+flutter_svg reads a `stroke-opacity` only beside another stroke attribute, so an element that writes it alone, as
+sankey's links group does, also writes the `stroke` it inherits. flutter_svg draws a dash array that starts with an
+empty dash, such as ZenUML's `0,5,5,0`, solid, and stops dashing where a segment of the path starts on an empty
+length. So the attribute output drops an empty dash beside an empty gap, and writes each other 0 as 0.001 taken from
+the length beside it.
 
 Colours are written as hex because the theme variables hold forms such as `hsl(-120, 0%, 80%)`, which the probe did
 not test in `flutter_svg`. STM already has the conversion in its port of khroma.
@@ -200,6 +207,21 @@ whole pixel, and for a `tspan`'s characters it rounds before it shifts, so the w
 The probe of step 4 found one more difference: flutter_svg 2.3.0 moves a `tspan` inside a `tspan` by its transforms
 twice, so C4's labels, a `tspan` per word inside a `tspan` per line, were drawn far from their shapes. The attribute
 output writes such an inner `tspan` as its text, and throws on one that carries a style of its own.
+
+The probe of ipjohnson/SplashTheMusical#939 found the cause of more differences of text. `vector_graphics_compiler`
+moves an element with both `x` and `y` into the root's coordinates when its transforms, the root's `viewBox` among
+them, only translate and scale, and then draws its text at its own font size, unscaled. It draws a `tspan` with
+neither, which continues the line after a run, through the same transforms again. The writer keeps each element's
+transform to the root as flutter_svg composes it. Under one that scales, a run with `x` and `y` gets `dy` in place of
+`y`, as the unknown icon's "?" does, so flutter_svg draws it through the transforms. Under one that only translates, a
+`tspan` that continues a line gets the opposite translation as its `transform`. SVG gives a `tspan` no transform, so
+a browser draws it as before.
+
+`vector_graphics` draws a text when the next `text` starts, or at the end of the picture, under the clip in force
+then. So a clip did not clip text, and the text before a clipped group that held text was clipped away with it. The
+attribute output writes an empty `text`, which draws nothing, before an element with `clip-path` or a nested `svg`
+when a text is still to be drawn, and inside it before its end. A clipped `text` gets an empty `tspan` with `x`
+instead.
 
 ### Fonts
 

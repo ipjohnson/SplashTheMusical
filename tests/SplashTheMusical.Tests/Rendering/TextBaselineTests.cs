@@ -149,6 +149,38 @@ public class TextBaselineTests
 	}
 
 	[VerifyTest]
+	public void ATspanThatContinuesALineUnderATranslationUndoesItForFlutterSvg()
+	{
+		var svg = Render("""<g transform="translate(150, 10)"><text text-anchor="middle"><tspan x="0" y="14">This</tspan><tspan font-weight="bold"> is</tspan><tspan> Markdown</tspan></text></g>""");
+
+		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><g transform="translate(150, 10)"><text text-anchor="middle" y="0" font-family="Liberation Sans"><tspan x="0" y="14">This</tspan><tspan font-weight="bold" transform="translate(-150,-10)"> is</tspan><tspan transform="translate(-150,-10)"> Markdown</tspan></text></g></svg>""");
+	}
+
+	[VerifyTest]
+	public void ATspanThatContinuesALineWithNoTransformAboveGetsNone()
+	{
+		var svg = Render("""<text><tspan x="0" y="14">This</tspan><tspan> is</tspan></text>""");
+
+		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><text y="0" font-family="Liberation Sans"><tspan x="0" y="14">This</tspan><tspan> is</tspan></text></svg>""");
+	}
+
+	[VerifyTest]
+	public void ARunWithXAndYUnderAScaleIsPlacedByDy()
+	{
+		var svg = Render("""<g transform="scale(0.5, 0.5)"><text transform="translate(21 64)" y="0"><tspan x="0" y="3">?</tspan><tspan x="0" y="10">!</tspan></text></g>""");
+
+		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><g transform="scale(0.5, 0.5)"><text transform="translate(21 64)" y="0" font-family="Liberation Sans"><tspan x="0" dy="3">?</tspan><tspan x="0" dy="7">!</tspan></text></g></svg>""");
+	}
+
+	[VerifyTest]
+	public void TextIsDrawnBeforeAClipStartsAndBeforeItEnds()
+	{
+		var svg = Render("""<text x="10" y="20">before</text><clipPath id="c"><rect width="100" height="20"/></clipPath><g clip-path="url(#c)"><text x="10" y="45">clipped</text></g><g clip-path="url(#c)"><rect width="5" height="5"/></g><text x="1" y="2" clip-path="url(#c)">own</text>""");
+
+		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><text x="10" y="20" font-family="Liberation Sans">before</text><clipPath id="c"><rect width="100" height="20"/></clipPath><text></text><g clip-path="url(#c)"><text x="10" y="45" font-family="Liberation Sans">clipped</text><text></text></g><g clip-path="url(#c)"><rect width="5" height="5"/></g><text x="1" clip-path="url(#c)" y="2" font-family="Liberation Sans">own<tspan x="0"></tspan></text></svg>""");
+	}
+
+	[VerifyTest]
 	public void AnInnerTspanThatDrawsSomethingOfItsOwnThrows()
 	{
 		var writer = new SvgWriter(new PooledBufferWriter(), SvgOutput.Attributes);

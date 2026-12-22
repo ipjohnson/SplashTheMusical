@@ -1,3 +1,4 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Rendering;
@@ -32,6 +33,14 @@ namespace SplashTheMusical.Rendering;
 /// <c>y</c> flutter_svg carries over from the element before. Text after a <c>tspan</c> in the same parent continues
 /// at that <c>tspan</c>'s <c>y</c>.
 /// </para>
+/// <para>
+/// flutter_svg moves an element with both <c>x</c> and <c>y</c> into the root's coordinates when its transform to the
+/// root only translates and scales, and then draws its text at its own font size, unscaled. A <c>tspan</c> that
+/// continues the line after it, with neither, it draws through that transform again. So under a transform that
+/// scales, such an element gets <c>dy</c> in place of <c>y</c>, which keeps it in its own coordinates, and under one
+/// that only translates, a continuing <c>tspan</c> gets the opposite translation as its <c>transform</c>. SVG gives a
+/// <c>tspan</c> no transform, so a browser draws it as before.
+/// </para>
 /// </remarks>
 internal sealed class TextPlacement(ITextMeasurer measurer, string fontFamily)
 {
@@ -43,19 +52,23 @@ internal sealed class TextPlacement(ITextMeasurer measurer, string fontFamily)
 	private bool _placed;
 	private double _written;
 
+	// Whether flutter_svg moved the run the next continuing tspan follows into the root's coordinates.
+	private bool _moved;
+
 	/// <summary>
 	/// Replaces the <c>y</c> and <c>dy</c> of <paramref name="output"/>, the attributes of <paramref name="element"/>,
 	/// a resolved <c>text</c> or <c>tspan</c>, with the <c>y</c> flutter_svg draws it at, and gives a <c>text</c> the
 	/// font family.
 	/// </summary>
 	/// <param name="holdsText">Whether text, rather than a child or the element's end, follows the start tag.</param>
+	/// <param name="toRoot">The element's transform to the root's viewport, its own included, as flutter_svg composes it.</param>
 	/// <exception cref="InvalidOperationException">A <c>y</c> or <c>dy</c> is a list or not a length.</exception>
-	public void Place(CssElement element, ResolvedAttributes output, bool holdsText)
+	public void Place(CssElement element, ResolvedAttributes output, bool holdsText, Affine toRoot)
 	{
 		var isText = element.Name == "text";
 		if (isText)
 		{
-			(_y, _pendingY, _pendingDy, _placed, _written) = (0, null, null, false, 0);
+			(_y, _pendingY, _pendingDy, _placed, _written, _moved) = (0, null, null, false, 0, false);
 		}
 
 		var size = element.Style!.FontSize;
@@ -81,10 +94,26 @@ internal sealed class TextPlacement(ITextMeasurer measurer, string fontFamily)
 			(_y, _pendingY, _pendingDy, _placed) = (position, null, null, true);
 		}
 
-		if (isText || ownY is not null || ownDy is not null || element.HasAttribute("x") || y != _written)
+		var hasX = element.HasAttribute("x");
+		var aligned = toRoot.B == 0 && toRoot.C == 0 && toRoot.A > 0 && toRoot.D > 0;
+		if (isText || ownY is not null || ownDy is not null || hasX || y != _written)
 		{
-			output.AddNumber("y", Math.Round(y, 4));
+			if (hasX && aligned && (toRoot.A != 1 || toRoot.D != 1))
+			{
+				output.AddNumber("dy", Math.Round(Math.Round(y, 4) - Math.Round(_written, 4), 4));
+				_moved = false;
+			}
+			else
+			{
+				output.AddNumber("y", Math.Round(y, 4));
+				_moved = hasX && aligned;
+			}
+
 			_written = y;
+		}
+		else if (_moved && !hasX && toRoot.A == 1 && toRoot.D == 1 && toRoot.B == 0 && toRoot.C == 0 && (toRoot.E != 0 || toRoot.F != 0))
+		{
+			output.AddTranslate(-toRoot.E, -toRoot.F);
 		}
 
 		if (isText)
