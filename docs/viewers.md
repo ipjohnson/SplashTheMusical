@@ -20,6 +20,7 @@ document is the design of ipjohnson/SplashTheMusical#938 and #939, under #942.
 | What draws the diagram | The transpiled packages `splash-the-musical` and `splash_the_musical`, through their entries `renderSvg` and `render` |
 | Where the shared behaviour lives | `src/SplashTheMusical.Viewer`, transpiled as the unit `viewer` beside `layout` and `core` |
 | What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state and the plan of a collapse's motion |
+| How a collapse moves | The kernel plans each part's motion from the boxes a viewer measures, and each viewer plays the plan. The owner chose this on 2026-12-22 over a motion the core renders as an `AnimatedSvg`: "Keep #1004's kernel" |
 | What each viewer does itself | Input, frame ticks and drawing |
 | Where layout and rendering run | Off the UI thread: in a `Worker` on the web and in an isolate in Flutter |
 | Where icons come from | The host, through an `IIconProvider`. The core fetches nothing. The web viewer fetches only a URL the host writes in its `icons` attribute, as the owner chose on 2026-12-21: "we can support icon as welll as host function" |
