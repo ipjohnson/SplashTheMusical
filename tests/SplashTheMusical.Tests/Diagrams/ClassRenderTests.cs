@@ -442,39 +442,47 @@ public class ClassRenderTests
 		groups.Select(g => g.Elements().Count()).ToList().Should().Equal([0, 1, 0, 0]);
 	}
 
-	// The group's translate and the label's add up to the place the flat list of the node's labels gives each text.
+	// The group's translate and the label's add up to the translate each text had before the groups, in
+	// corpus/class/docs-classDiagram-027.
 	[VerifyTest]
-	[Row(null)]
-	[Row("classic")]
-	[Row("handDrawn")]
-	public void EachTextOfAClassIsWhereItsLabelIs(string? look)
+	public void EachTextOfAClassIsWhereItWasBeforeItsGroup()
 	{
-		var source = WithConfig(look, true, "classDiagram\n  class Duck {\n    <<interface>>\n    +int age\n    +swim()\n  }\n");
-		var document = (ClassDocument)Mermaid.Default.Parse(source);
-		var context = new DiagramRenderContext(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
-		var drawing = new ClassModule().Layout(document, context).Root.Nodes.Single(n => n.Id == "Duck");
-		var expected = NotNull(drawing.Labels).Select(l => (l.X, l.Y)).ToList();
-		var groups = NotNull(drawing.LabelGroups);
+		var node = ClassNode(SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
+			classDiagram
+			class Shape{
+			    <<interface>>
+			    noOfVertices
+			    draw()
+			}
+			""")), "Shape");
 
-		var placed = groups.SelectMany(g => g.Labels.Select(l => (g.X, g.Y + l.Y))).ToList();
-		placed.Should().HaveCount(expected.Count);
-		for (var i = 0; i < expected.Count; i++)
-		{
-			placed[i].X.Should().Be(expected[i].X);
-			placed[i].Item2.Should().BeApproximately(expected[i].Y, 1e-9);
-		}
-
-		var svg = Mermaid.Default.RenderSvg(source);
-		var node = ClassNode(SvgDocuments.Checked(svg), "Duck");
 		var drawn = node.Elements(SvgNamespace + "g").Where(g => Class(g).EndsWith("-group text", StringComparison.Ordinal))
 			.SelectMany(g => g.Elements(SvgNamespace + "g").Select(l => (Translate(g).X + Translate(l).X, Translate(g).Y + Translate(l).Y)))
 			.ToList();
-		drawn.Should().HaveCount(expected.Count);
-		for (var i = 0; i < expected.Count; i++)
+		(double X, double Y)[] before = [(-34.640625, -64.5), (-21.0078125, -43.5), (-57.3984375, 1.5), (-57.3984375, 46.5)];
+		drawn.Should().HaveCount(before.Length);
+		for (var i = 0; i < before.Length; i++)
 		{
-			drawn[i].Item1.Should().BeApproximately(expected[i].X, 0.001);
-			drawn[i].Item2.Should().BeApproximately(expected[i].Y, 0.001);
+			drawn[i].Item1.Should().BeApproximately(before[i].X, 1e-9);
+			drawn[i].Item2.Should().BeApproximately(before[i].Y, 1e-9);
 		}
+	}
+
+	// A class's style fills and strokes its frame, and its color fills its texts, which are in groups and not in a
+	// g.label of the node's own.
+	[VerifyTest]
+	public void AStyledClassPaintsItsFrameAndItsTexts()
+	{
+		const string source = "classDiagram\n  class Duck {\n    <<interface>>\n    +int age\n    +swim()\n  }\n  style Duck fill:#ffccee,stroke:#334455,color:#aa0000\n";
+		var svg = SvgDocuments.Checked(new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes }).RenderSvg(source));
+		var node = ClassNode(svg, "Duck");
+
+		var texts = node.Descendants(SvgNamespace + "text").ToList();
+		texts.Should().HaveCount(4);
+		texts.Select(t => (string?)t.Attribute("fill")).Distinct().ToList().Should().Equal(["#aa0000"]);
+		var frame = node.Elements().First(e => Class(e).Contains("outer-path", StringComparison.Ordinal));
+		frame.DescendantsAndSelf().Select(e => (string?)e.Attribute("fill")).Should().Contain("#ffccee");
+		frame.DescendantsAndSelf().Select(e => (string?)e.Attribute("stroke")).Should().Contain("#334455");
 	}
 
 	private static string WithConfig(string? look, bool html, string diagram) =>

@@ -33,9 +33,6 @@ internal readonly record struct ClassBoxLine(string Text, bool Italic, bool Unde
 /// </summary>
 internal static class ClassBox
 {
-	/// <summary>The classes of <c>textHelper</c>'s groups, which it writes whether they hold a text or not.</summary>
-	private static readonly string[] GroupClasses = ["annotation-group text", "label-group text", "members-group text", "methods-group text"];
-
 	public static void Measure(FlowchartMeasure measure, FlowNode node, ClassBoxContent content)
 	{
 		var html = measure.NodeHtmlLabels;
@@ -122,9 +119,10 @@ internal static class ClassBox
 		var labelGroupHeight = label.Height - less;
 		var membersGroupHeight = memberGroup.Height - less;
 
-		var groups = new List<(TextGroup Group, double X, double Y)>(4);
-		foreach (var (group, _, translateY) in helperOffsets)
+		var labelGroups = new FlowLabelGroup[helperOffsets.Length];
+		for (var i = 0; i < helperOffsets.Length; i++)
 		{
+			var (group, _, translateY) = helperOffsets[i];
 			// The annotation's translate has no y, which the regular expression does not read.
 			var readY = ReferenceEquals(group, annotation) ? 0 : translateY;
 			var newY = readY + top + padding - shift;
@@ -144,7 +142,7 @@ internal static class ClassBox
 			}
 
 			var newX = ReferenceEquals(group, annotation) || ReferenceEquals(group, label) ? -group.Width / 2 : left;
-			groups.Add((group, newX, newY));
+			labelGroups[i] = new FlowLabelGroup(GroupClass(i), newX, newY, group.Texts);
 		}
 
 		var neoLine = measure.Look == "neo" && !content.UseGradient;
@@ -152,20 +150,6 @@ internal static class ClassBox
 		var dividers = !empty || renderExtraBox;
 		var firstLineY = annotationGroupHeight + labelGroupHeight + top + padding;
 		var secondLineY = annotationGroupHeight + labelGroupHeight + membersGroupHeight + top + (gap * 2) + padding;
-		var labels = new List<(FlowchartLabelBox Box, double X, double Y)>();
-		var labelGroups = new FlowLabelGroup[groups.Count];
-		for (var i = 0; i < groups.Count; i++)
-		{
-			var (group, x, y) = groups[i];
-			foreach (var (box, translateY) in group.Texts)
-			{
-				labels.Add((box, x, y + translateY));
-			}
-
-			labelGroups[i] = new FlowLabelGroup(GroupClasses[i], x, y, group.Texts);
-		}
-
-		node.Labels = labels;
 		node.LabelGroups = labelGroups;
 		if (measure.HandDrawn is { } hand)
 		{
@@ -201,6 +185,15 @@ internal static class ClassBox
 
 		Place(node, new ShapeBounds(rectX, rectY, rectX + rectWidth, rectY + rectHeight), elements);
 	}
+
+	/// <summary>The class of <c>textHelper</c>'s group at the index, which it writes whether the group holds a text or not.</summary>
+	private static string GroupClass(int index) => index switch
+	{
+		0 => "annotation-group text",
+		1 => "label-group text",
+		2 => "members-group text",
+		_ => "methods-group text",
+	};
 
 	private static void Place(FlowNode node, ShapeBounds bounds, List<ShapeElement> elements)
 	{
