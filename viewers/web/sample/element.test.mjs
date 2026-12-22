@@ -322,7 +322,7 @@ test('a layer the host moves with each stm-camerachange stays over a node throug
 	await page.mouse.down();
 	await page.mouse.move(middle.x + 40, middle.y + 15, { steps: 4 });
 	await page.mouse.up();
-	assertLayerOver(await takeCameras(diagram), 'a drag', 4);
+	assertLayerOver(await takeCameras(diagram), 'a drag');
 
 	const session = await page.createCDPSession();
 	const touch = (type, spread) =>
@@ -335,7 +335,7 @@ test('a layer the host moves with each stm-camerachange stays over a node throug
 	await touch('touchMove', 70);
 	await touch('touchEnd', 0);
 	await session.detach();
-	assertLayerOver(await takeCameras(diagram), 'a pinch', 2);
+	assertLayerOver(await takeCameras(diagram), 'a pinch');
 
 	const zoomedFrom = (await state(diagram)).camera.scale;
 	await page.keyboard.down('Control');
@@ -977,6 +977,16 @@ test('a host that prevents stm-click on a group title leaves the group as it was
 	const diagram = await element(shopCase);
 	await diagram.evaluate(async (e) => {
 		e.scrollIntoView({ block: 'center' });
+		const drawn = () => new Promise((resolve) => e.addEventListener('stm-render', resolve, { once: true }));
+		const set = async (change) => {
+			const next = drawn();
+			if (change()) {
+				await next;
+			}
+		};
+		// Opening catalogue opens the groups that hold it, so its closed node is drawn once it closes.
+		await set(() => e.controller.openGroup('catalogue'));
+		await set(() => e.controller.closeGroup('catalogue'));
 		await e.controller.fit();
 	});
 	await atRest(diagram);
