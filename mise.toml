@@ -407,19 +407,21 @@ run = [
 ]
 
 [tasks.site-dev]
-description = "Serve the documentation site at http://localhost:5173/SplashTheMusical/. Runs mise run parity when .artifacts/parity is missing"
+description = "Serve the documentation site at http://localhost:5173/SplashTheMusical/. Runs mise run site-viewer when .artifacts/viewer-web/package is missing and mise run parity when .artifacts/parity is missing"
 run = [
   "test -d site/node_modules || npm ci --prefix site --no-audit --no-fund",
   "test -f site/public/playground/_framework/worker-name.txt || npm run playground --prefix site",
+  "test -f .artifacts/viewer-web/package/dist/index.js || mise run site-viewer",
   "test -f .artifacts/parity/README.md || mise run parity",
   "npm run dev --prefix site",
 ]
 
 [tasks.site-build]
-description = "Build the documentation site into site/.vitepress/dist. Runs mise run parity when .artifacts/parity is missing"
+description = "Build the documentation site into site/.vitepress/dist, with mise run site-viewer first. Runs mise run parity when .artifacts/parity is missing"
 run = [
   "test -d site/node_modules || npm ci --prefix site --no-audit --no-fund",
   "npm run playground --prefix site",
+  "mise run site-viewer",
   "test -f .artifacts/parity/README.md || mise run parity",
   "npm run build --prefix site",
 ]
@@ -428,11 +430,16 @@ run = [
 description = "Publish site/wasm, STM for the browser, into site/public/playground with the oracle's font, for the playground page"
 run = "npm run playground --prefix site"
 
+[tasks.site-viewer]
+description = "Build the npm packages splash-the-musical and splash-the-musical-viewer into .artifacts, which the site's <stm-diagram> draws with: mise run transpiled, then viewers/web/build.sh"
+depends = ["transpiled"]
+run = "bash viewers/web/build.sh"
+
 [tasks.site-animation]
-description = "Rewrite the SVGs of the animation guide's examples in site/public/animation with stm render"
+description = "Rewrite tools/site/fixtures/flowchart-steps.svg, the animation controller test's SVG, from the animation guide's flowchart-steps example with stm render"
 run = [
   "dotnet build src/SplashTheMusical.Cli -v q",
-  'for f in site/public/animation/*.mmd; do dotnet .artifacts/bin/SplashTheMusical.Cli/debug/stm.dll render "$f" -o "${f%.mmd}.svg" || exit 1; done',
+  "dotnet .artifacts/bin/SplashTheMusical.Cli/debug/stm.dll render site/public/animation/flowchart-steps.mmd -o tools/site/fixtures/flowchart-steps.svg",
 ]
 
 [tasks.site-test]
@@ -626,6 +633,11 @@ run = [
   "test -d .artifacts/viewer-web/sample/site || bash viewers/web/build.sh",
   "node viewers/web/sample/serve.mjs .artifacts/viewer-web/sample/site 8080",
 ]
+
+[tasks.editor-web]
+description = "Build the npm package splash-the-musical-editor of viewers/editor-web over the package of mise run transpiled, measure the bytes it adds to a page, minified and gzipped, and run its tests of the language, the lint marks and the pairing with <stm-diagram>. Writes .artifacts/editor-web, with the bytes in size.md"
+depends = ["transpiled"]
+run = "bash viewers/editor-web/test.sh"
 
 [tasks.swim-stm]
 description = "Fetch InauguralSwim at the head of its main and run swim check on tools/swim/stm.swim.json, the layout project and the core. Writes the problems by rule and by folder to .artifacts/swim-stm/report.md and exits 0 whatever it finds. With no problem it also runs swim build, tsc and dart analyze and reports them"

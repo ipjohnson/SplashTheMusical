@@ -1,10 +1,12 @@
 ---
-title: A service
+title: The analytics pipeline
 animation: tour
 ---
-flowchart LR
-  Balancer[Load balancer] --> API1[API 1]
-  Balancer --> API2[API 2]
-  API1 --> DB[(Orders DB)]
-  API2 --> DB
-  DB --> Backup[(Nightly backup)]
+flowchart TB
+  App[Mobile app events] --> Ingest[Ingest API]
+  Web[Web events] --> Ingest
+  Ingest --> Lake[(Raw event lake)]
+  Lake --> Clean[Clean and join]
+  Clean --> Warehouse[(Warehouse)]
+  Warehouse --> Dashboards[Dashboards]
+  Warehouse --> Models[Forecast models]

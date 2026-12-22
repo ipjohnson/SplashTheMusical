@@ -1,0 +1,49 @@
+mockup
+canvas: { width: 560 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .card { gap: 6px }
+  .card h3 { margin: 0 }
+  .wide { border-width: 2px }
+components:
+  PlanCard:
+    props:
+      title:
+      steps: ""
+      status: info
+    body:
+      - .card:
+          - .row:
+              - h3: $title
+              - span.badge:
+                  class: $status
+                  text: $status
+              - .spacer:
+              - slot: actions
+          - p.muted:
+              if: steps
+              text: $steps
+          - slot:
+  Chip:
+    props:
+      text:
+    body:
+      - span.chip: $text
+body:
+  - .toolbar:
+      - h2: Plans
+      - .spacer:
+      - Chip: Blocked
+  - PlanCard:
+      title: Ship the editor
+      steps: 12 of 14
+      status: ok
+      children:
+        - p: Two steps wait for review.
+        - button: { slot: actions, text: Open }
+  - PlanCard.wide:
+      title: Delete version 1
+      status: warn
+      children:
+        - button.primary: { slot: actions, text: Archive }
+  - PlanCard: { title: Write the guide, steps: 0 of 6 }

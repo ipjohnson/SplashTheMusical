@@ -1,9 +1,11 @@
 <script setup>
 import { shallowRef, watch, onBeforeUnmount } from 'vue'
 import { AnimationController } from './animation/controller.js'
+import { attachDiagram } from './animation/element.js'
 
-// The controls of an SVG of STM's stylesheet output. It shows nothing for an SVG without animation metadata.
-const props = defineProps({ svg: { type: Object, default: null } })
+// The controls of an SVG of STM's stylesheet output, or of a <stm-diagram> after its stm-render event. It shows nothing
+// for a drawing without an animation.
+const props = defineProps({ svg: { type: Object, default: null }, diagram: { type: Object, default: null } })
 const controller = shallowRef(null)
 const state = shallowRef(null)
 let unsubscribe
@@ -17,10 +19,10 @@ function release() {
 }
 
 watch(
-	() => props.svg,
-	svg => {
+	() => [props.svg, props.diagram],
+	([svg, diagram]) => {
 		release()
-		const attached = svg ? AnimationController.attach(svg) : null
+		const attached = diagram ? attachDiagram(diagram) : svg ? AnimationController.attach(svg) : null
 		if (!attached) return
 		controller.value = attached
 		state.value = attached.state

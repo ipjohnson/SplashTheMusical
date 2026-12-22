@@ -12,7 +12,9 @@ and paint, in the presets `wireframe`, `clean` and `none`, in every look and in 
 `focus`, `callout`, `badge`, `mark`, `clear` and `state`, the presets `build`, `point` and `tour`, and the time a
 step takes to read are built, in both outputs, and so are `walk`, `type` and `press`. [Data](#data) is built: lists
 of rows, a set that is one record with `$set.field`, `each`, `if`, `$field`, a set given as a number of rows,
-`value: auto`, `fill`, `RenderOptions.Data` and `stm render --data`. A part of this design that is not
+`value: auto`, `fill`, `RenderOptions.Data` and `stm render --data`. Of [Components](#components), those a source
+defines are built: `components` with props and slots, a use as a tag, `slot`, and their problems. A component's own
+`style`, libraries, `use`, `MockupRegistry` and the built-in components are not. A part of this design that is not
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
@@ -1153,6 +1155,12 @@ components:
 - **`slot` is where the children of a use go.** `- slot:` is the default slot, and `- slot: actions` is a slot named
   `actions`. A slot that is given nothing draws nothing.
 - **A component may use components.** One that uses itself, directly or through another, is a problem.
+- **A prop's name is a field's name**, letters, digits and `_`, so that `$name` reads it. None of the seven
+  attributes that keep their meaning on a use is a prop. A default is a text.
+- **`if` in a body reads a prop**, and draws its element when the prop has a value other than nothing, `false` or
+  `""`, as it reads a row's field. `each` and an id in a body are problems, and so is a `$set.field`, because a body
+  sees no data set.
+- **The body is one element, its root**, and not a slot. Each slot's name is in the body once.
 
 ### Using one
 
@@ -1176,6 +1184,14 @@ body:
 - **The key's classes and id go on the root**, so `PlanCard.wide` adds `wide` beside `card`.
 - **`class`, `style`, `in`, `each`, `if`, `children` and `slot` keep their meaning on a use** and are never props.
   Inside a repeat, a prop takes a row's value as any text does: `title: $name`.
+- **A use is drawn as its component's root.** The drawn tree holds no use and no slot, so the cascade, the layout and
+  Chromium's page see only tags. The use's `style` comes after the root's own, and with `in` on both the root is drawn
+  in the states both name.
+- **What a slot draws is read where the use stands**, with the rows of the repeats around the use and the props of
+  the component whose body holds it.
+- **A prop given nothing**, as `title:`, is the empty text.
+- **Where a use may stand is checked in the drawn tree.** A component whose root is a `tr` is used under a `table`,
+  and a problem of its place is at the root's line in the body.
 
 ### Styles of a component
 

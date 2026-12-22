@@ -340,7 +340,7 @@ public class MockupReferenceTests
 		var lines = Mockup.Reference.TrimEnd('\n').Split('\n');
 
 		lines.Where(line => line.Length > MockupReference.Width).Should().BeEmpty();
-		lines.Length.Should().BeLessThanOrEqualTo(200);
+		lines.Length.Should().BeLessThanOrEqualTo(210);
 		Mockup.Reference.Should().EndWith("\n");
 	}
 

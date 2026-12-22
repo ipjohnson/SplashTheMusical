@@ -694,7 +694,7 @@ internal sealed partial class AnimationReader
 				break;
 			case WalkTravel:
 				var traced = new HashSet<string>(StringComparer.Ordinal);
-				foreach (var edge in order.Edges)
+				foreach (var edge in Connected(order, Keep))
 				{
 					_checkpoint.Check();
 					if (traced.Add(TargetOf(edge)))
@@ -916,10 +916,165 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
+	/// The edges of <paramref name="order"/> that <paramref name="keep"/> keeps, in the order a walk travels them. Each
+	/// next edge is the first in source order whose source is on screen, else the first whose source no kept edge
+	/// enters, else the first left. An edge puts its ends on screen, and with each end the groups it is a member of. When
+	/// each edge in source order leaves a node already on screen, the order is the source's.
+	/// </summary>
+	private List<ScopeElement> Connected(AnimationOrder order, Func<ScopeElement, bool> keep)
+	{
+		var edges = new List<ScopeElement>();
+		foreach (var edge in order.Edges)
+		{
+			if (keep(edge))
+			{
+				edges.Add(edge);
+			}
+		}
+
+		var outgoing = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+		var entered = new HashSet<string>(StringComparer.Ordinal);
+		for (var i = 0; i < edges.Count; i++)
+		{
+			if (edges[i].From is { } from)
+			{
+				if (!outgoing.TryGetValue(from, out var leaving))
+				{
+					leaving = [];
+					outgoing[from] = leaving;
+				}
+
+				leaving.Add(i);
+			}
+
+			if (edges[i].To is { } to)
+			{
+				entered.Add(to);
+			}
+		}
+
+		var roots = new List<int>();
+		for (var i = 0; i < edges.Count; i++)
+		{
+			if (edges[i].From is not { } from || !entered.Contains(from))
+			{
+				roots.Add(i);
+			}
+		}
+
+		// The edges whose source is on screen, a binary heap with the least index first.
+		var ready = new List<int>();
+		var onScreen = new HashSet<string>(StringComparer.Ordinal);
+		var travelled = new bool[edges.Count];
+		var ordered = new List<ScopeElement>(edges.Count);
+		var (nextRoot, nextLeft) = (0, 0);
+		while (ordered.Count < edges.Count)
+		{
+			_checkpoint.Check();
+			int at;
+			if (ready.Count > 0)
+			{
+				at = Pop();
+			}
+			else
+			{
+				while (nextRoot < roots.Count && travelled[roots[nextRoot]])
+				{
+					nextRoot++;
+				}
+
+				while (travelled[nextLeft])
+				{
+					nextLeft++;
+				}
+
+				at = nextRoot < roots.Count ? roots[nextRoot] : nextLeft;
+			}
+
+			travelled[at] = true;
+			ordered.Add(edges[at]);
+			Reach(edges[at].From);
+			Reach(edges[at].To);
+		}
+
+		return ordered;
+
+		void Reach(string? id)
+		{
+			for (var depth = 0; id is not null && depth < 64 && onScreen.Add(id); depth++)
+			{
+				if (outgoing.TryGetValue(id, out var leaving))
+				{
+					foreach (var i in leaving)
+					{
+						if (!travelled[i])
+						{
+							Push(i);
+						}
+					}
+				}
+
+				id = order.Groups.GetValueOrDefault(id);
+			}
+		}
+
+		void Push(int index)
+		{
+			ready.Add(index);
+			for (var child = ready.Count - 1; child > 0;)
+			{
+				var parent = (child - 1) / 2;
+				if (ready[parent] <= ready[child])
+				{
+					break;
+				}
+
+				Swap(parent, child);
+				child = parent;
+			}
+		}
+
+		int Pop()
+		{
+			var least = ready[0];
+			ready[0] = ready[ready.Count - 1];
+			ready.RemoveAt(ready.Count - 1);
+			for (var parent = 0; ;)
+			{
+				var (left, right, smallest) = (2 * parent + 1, 2 * parent + 2, parent);
+				if (left < ready.Count && ready[left] < ready[smallest])
+				{
+					smallest = left;
+				}
+
+				if (right < ready.Count && ready[right] < ready[smallest])
+				{
+					smallest = right;
+				}
+
+				if (smallest == parent)
+				{
+					return least;
+				}
+
+				Swap(parent, smallest);
+				parent = smallest;
+			}
+		}
+
+		void Swap(int a, int b)
+		{
+			var held = ready[a];
+			ready[a] = ready[b];
+			ready[b] = held;
+		}
+	}
+
+	/// <summary>
 	/// The steps of a <c>walk</c> that reveals a graph as the request reaches it: a <c>show</c> of the first hop's source,
 	/// then per hop a <c>travel</c> of its links with a <c>show</c> of each of its ends not on screen yet and of the
-	/// links. The hops are the links in source order, parallel links without an id together, or the hops of
-	/// <paramref name="path"/>. A group shows with its first member. A node no hop reaches stays on screen from the
+	/// links. The hops are the links in the order <see cref="Connected"/> gives, parallel links without an id together,
+	/// or the hops of <paramref name="path"/>. A group shows with its first member. A node no hop reaches stays on screen from the
 	/// start, and so does a group with such a member.
 	/// </summary>
 	private List<StepDraft> RevealSteps(Node node, AnimationOrder order, PathDraft? path, Func<ScopeElement, bool> keep, Func<ScopeHop, List<TargetDraft>> hopTargets)
@@ -935,12 +1090,12 @@ internal sealed partial class AnimationReader
 		else
 		{
 			var traced = new HashSet<string>(StringComparer.Ordinal);
-			foreach (var edge in order.Edges)
+			foreach (var edge in Connected(order, keep))
 			{
 				_checkpoint.Check();
 				if (traced.Add(TargetOf(edge)))
 				{
-					hops.Add((keep(edge) ? Targets([edge]) : [], Find(edge.From), Find(edge.To)));
+					hops.Add((Targets([edge]), Find(edge.From), Find(edge.To)));
 				}
 			}
 		}
