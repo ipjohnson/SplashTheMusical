@@ -31,7 +31,13 @@ const _size = Size(640, 420);
 void main() {
   final skip = !Platform.isLinux;
 
-  Future<void> golden(WidgetTester tester, String name, String source, {StmRenderer? renderer}) async {
+  Future<void> golden(
+    WidgetTester tester,
+    String name,
+    String source, {
+    StmRenderer? renderer,
+    void Function(StmDiagramController controller)? before,
+  }) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetDevicePixelRatio);
     final controller = StmDiagramController();
@@ -45,6 +51,10 @@ void main() {
     );
     final status = await settleRender(tester, controller);
     expect(status, isA<StmRenderDone>(), reason: status is StmRenderError ? status.message : null);
+    if (before != null) {
+      before(controller);
+      await tester.pump();
+    }
     await expectLater(find.byKey(key), matchesGoldenFile('goldens/$name.png'));
   }
 
@@ -52,9 +62,9 @@ void main() {
     testWidgets('draws $path', (tester) => golden(tester, name, corpusCase(path)), skip: skip);
   }
 
-  testWidgets('draws the still of an animated flowchart', (tester) async {
+  testWidgets('draws the last step of an animated flowchart, paused', (tester) async {
     final source = File('../../tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd').readAsStringSync();
-    await golden(tester, 'animated-still', source);
+    await golden(tester, 'animated-last-step', source, before: (c) => c.goToStep(c.steps.length - 1));
   }, skip: skip);
 
   testWidgets("draws icons of the example's asset set", (tester) async {
