@@ -962,7 +962,8 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		var ready = new SortedSet<int>();
+		// The edges whose source is on screen, a binary heap with the least index first.
+		var ready = new List<int>();
 		var onScreen = new HashSet<string>(StringComparer.Ordinal);
 		var travelled = new bool[edges.Count];
 		var ordered = new List<ScopeElement>(edges.Count);
@@ -973,8 +974,7 @@ internal sealed partial class AnimationReader
 			int at;
 			if (ready.Count > 0)
 			{
-				at = ready.Min;
-				ready.Remove(at);
+				at = Pop();
 			}
 			else
 			{
@@ -1009,13 +1009,64 @@ internal sealed partial class AnimationReader
 					{
 						if (!travelled[i])
 						{
-							ready.Add(i);
+							Push(i);
 						}
 					}
 				}
 
 				id = order.Groups.GetValueOrDefault(id);
 			}
+		}
+
+		void Push(int index)
+		{
+			ready.Add(index);
+			for (var child = ready.Count - 1; child > 0;)
+			{
+				var parent = (child - 1) / 2;
+				if (ready[parent] <= ready[child])
+				{
+					break;
+				}
+
+				Swap(parent, child);
+				child = parent;
+			}
+		}
+
+		int Pop()
+		{
+			var least = ready[0];
+			ready[0] = ready[ready.Count - 1];
+			ready.RemoveAt(ready.Count - 1);
+			for (var parent = 0; ;)
+			{
+				var (left, right, smallest) = (2 * parent + 1, 2 * parent + 2, parent);
+				if (left < ready.Count && ready[left] < ready[smallest])
+				{
+					smallest = left;
+				}
+
+				if (right < ready.Count && ready[right] < ready[smallest])
+				{
+					smallest = right;
+				}
+
+				if (smallest == parent)
+				{
+					return least;
+				}
+
+				Swap(parent, smallest);
+				parent = smallest;
+			}
+		}
+
+		void Swap(int a, int b)
+		{
+			var held = ready[a];
+			ready[a] = ready[b];
+			ready[b] = held;
 		}
 	}
 
