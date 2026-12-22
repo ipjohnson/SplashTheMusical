@@ -217,11 +217,25 @@ transform to the root as flutter_svg composes it. Under one that scales, a run w
 `tspan` that continues a line gets the opposite translation as its `transform`. SVG gives a `tspan` no transform, so
 a browser draws it as before.
 
-`vector_graphics` draws a text when the next `text` starts, or at the end of the picture, under the clip in force
-then. So a clip did not clip text, and the text before a clipped group that held text was clipped away with it. The
-attribute output writes an empty `text`, which draws nothing, before an element with `clip-path` or a nested `svg`
-when a text is still to be drawn, and inside it before its end. A clipped `text` gets an empty `tspan` with `x`
-instead.
+`vector_graphics` draws a text when the next `text` starts, or at the end of the picture, under the clip and the layer
+in force then. So a clip did not clip text, and the text before a clipped group that held text was clipped away with
+it. A text in a group with `opacity` was drawn at full opacity when the next text was outside the group, and a text
+was drawn over the shapes that followed it up to the next text. The attribute output writes an empty `text`, which
+draws nothing, where a text is still to be drawn and one of these comes next:
+
+- the start tag of a `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon` or `path` that is drawn: one with a
+  `fill` or a `stroke` other than `none`, outside `defs`, `clipPath`, `mask` and the gradients;
+- the start tag of an element with `clip-path`, of a nested `svg`, or of a `g` that `vector_graphics` draws in a
+  layer;
+- the end tag of such an element, inside it.
+
+A `g` is drawn in a layer when its `fill-opacity` times its `opacity`, or its `opacity` where it has no
+`fill-opacity`, is above 0 and below 1. The attribute output writes no colour with an alpha and no `mix-blend-mode`,
+the other two things that make a layer. A group of `opacity="0"` or `opacity="1"` and an empty group get no empty
+`text`. A `text` with `clip-path` of its own gets an empty `tspan` with `x` before its end tag instead. A diagram with no shape after a text and no such group
+gets nothing, and the stylesheet output does not change. `AnimatedSvg.FrameAt` wraps a layer that is not at rest in a
+`g` with `opacity` after the still is written, so flutter_svg may still draw the last text of such a layer at full
+opacity. The Flutter viewer draws each layer as a picture of its own and applies its opacity itself.
 
 ### Fonts
 

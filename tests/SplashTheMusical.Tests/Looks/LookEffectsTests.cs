@@ -113,7 +113,7 @@ public class LookEffectsTests
 			// code is active, and plan, review, wait, publish and merged cast shadows.
 			glows.Should().HaveCount(1, look.Name);
 			shadows.Should().HaveCount(5, look.Name);
-			glows[0].Elements().All(e => (string?)e.Attribute("fill") == look.Options.Shadow!.ActiveColor).Should().BeTrue(look.Name);
+			glows[0].Elements().Where(e => e.Name.LocalName != "text" || e.Nodes().Any()).All(e => (string?)e.Attribute("fill") == look.Options.Shadow!.ActiveColor).Should().BeTrue(look.Name);
 		}
 	}
 
@@ -193,8 +193,8 @@ public class LookEffectsTests
 		withoutSheen.Should().NotContain("stm-sheen");
 		withoutSheen.Should().Contain("class=\"stm-shadow\"");
 		Groups(attributes, "stm-sheen").Should().HaveCount(6);
-		var sheens = Groups(attributes, "stm-sheen").SelectMany(g => g.Elements()).Where(e => (string?)e.Attribute("fill") != "url(#mermaid-stm-sheen)" || (string?)e.Attribute("stroke") != "none");
-		var shadows = Groups(attributes, "stm-shadow").SelectMany(g => g.Elements()).Where(e => (string?)e.Attribute("fill") != HostShadow.Color);
+		var sheens = Groups(attributes, "stm-sheen").SelectMany(g => g.Elements()).Where(e => e.Name.LocalName != "text" || e.Nodes().Any()).Where(e => (string?)e.Attribute("fill") != "url(#mermaid-stm-sheen)" || (string?)e.Attribute("stroke") != "none");
+		var shadows = Groups(attributes, "stm-shadow").SelectMany(g => g.Elements()).Where(e => e.Name.LocalName != "text" || e.Nodes().Any()).Where(e => (string?)e.Attribute("fill") != HostShadow.Color);
 		sheens.Should().BeEmpty($"{string.Join('\n', sheens)}");
 		shadows.Should().BeEmpty($"{string.Join('\n', shadows)}");
 	}

@@ -120,7 +120,7 @@ public class TextBaselineTests
 		const string Source = "sequenceDiagram\n  Alice->>John: Hello John, how are you?\n  Note right of John: A note\n  John-->>Alice: Great!\n";
 		var options = new RenderOptions { Output = SvgOutput.Attributes with { FontFamily = "Roboto" } };
 		var root = XElement.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(Source, options)));
-		var texts = root.Descendants().Where(e => e.Name.LocalName == "text").ToList();
+		var texts = root.Descendants().Where(e => e.Name.LocalName == "text" && e.Nodes().Any()).ToList();
 
 		texts.Count.Should().BeGreaterThanOrEqualTo(6);
 		texts.All(e => (string?)e.Attribute("font-family") == "Roboto").Should().BeTrue();
@@ -178,6 +178,82 @@ public class TextBaselineTests
 		var svg = Render("""<text x="10" y="20">before</text><clipPath id="c"><rect width="100" height="20"/></clipPath><g clip-path="url(#c)"><text x="10" y="45">clipped</text></g><g clip-path="url(#c)"><rect width="5" height="5"/></g><text x="1" y="2" clip-path="url(#c)">own</text>""");
 
 		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><text x="10" y="20" font-family="Liberation Sans">before</text><clipPath id="c"><rect width="100" height="20"/></clipPath><text></text><g clip-path="url(#c)"><text x="10" y="45" font-family="Liberation Sans">clipped</text><text></text></g><g clip-path="url(#c)"><rect width="5" height="5"/></g><text x="1" clip-path="url(#c)" y="2" font-family="Liberation Sans">own<tspan x="0"></tspan></text></svg>""");
+	}
+
+	[VerifyTest]
+	public void TextIsDrawnBeforeTheNextShape()
+	{
+		var svg = Render("""<text x="10" y="40">covered</text><rect width="300" height="100"/><path d="M0 0L1 1"/><text x="1" y="2">next</text><g><circle r="5"/></g>""");
+
+		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><text x="10" y="40" font-family="Liberation Sans">covered</text><text></text><rect width="300" height="100"/><path d="M0 0L1 1"/><text x="1" y="2" font-family="Liberation Sans">next</text><g><text></text><circle r="5"/></g></svg>""");
+	}
+
+	[VerifyTest]
+	public void TextIsDrawnBeforeALayerStartsAndBeforeItEnds()
+	{
+		var svg = Render("""<text x="10" y="10">before</text><g opacity="0.2"><text x="10" y="30">in layer</text></g><text x="10" y="70">after</text>""");
+
+		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><text x="10" y="10" font-family="Liberation Sans">before</text><text></text><g opacity="0.2"><text x="10" y="30" font-family="Liberation Sans">in layer</text><text></text></g><text x="10" y="70" font-family="Liberation Sans">after</text></svg>""");
+	}
+
+	[VerifyTest]
+	[Row("""fill-opacity="0.5" """, true)]
+	[Row("""opacity="0.5" fill-opacity="0.5" """, true)]
+	[Row("""opacity="0.999" """, true)]
+	[Row("""opacity="0" """, false)]
+	[Row("""opacity="1" """, false)]
+	[Row("""opacity="0.5" fill-opacity="0" """, false)]
+	[Row("""opacity="0" fill-opacity="0.5" """, false)]
+	[Row("""fill-opacity="1" """, false)]
+	[Row("", false)]
+	public void AGroupIsALayerWhenItsFillOpacityTimesItsOpacityIsBetweenZeroAndOne(string attributes, bool layer)
+	{
+		var svg = Render($"""<g {attributes}><text x="1" y="2">in</text></g><text x="1" y="4">after</text>""");
+
+		svg.Contains("</text><text></text></g>", StringComparison.Ordinal).Should().Be(layer);
+		svg.Should().NotContain("<text></text><g");
+	}
+
+	[VerifyTest]
+	public void AGroupMadeALayerByTheCascadeDrawsItsTextBeforeItEnds()
+	{
+		var svg = SvgDocuments.WriteAttributes(writer =>
+		{
+			writer.StartElement("svg");
+			writer.WriteAttribute("id", "m");
+			writer.WriteStyle([new CssStyleRule(CssSelector.Parse(".faded"), CssDeclaration.FromTheme("opacity", "0.4"))]);
+			writer.StartElement("g");
+			writer.WriteAttribute("class", "faded");
+			writer.StartElement("text");
+			writer.WriteText("in");
+			writer.EndElement();
+			writer.EndElement();
+			writer.EndElement();
+		});
+
+		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="m"><g class="faded" opacity="0.4"><text y="0" font-family="Liberation Sans">in</text><text></text></g></svg>""");
+	}
+
+	[VerifyTest]
+	[Row("""<text x="1" y="2">a</text><text x="1" y="4">b</text>""")]
+	[Row("""<text x="1" y="2">a</text><rect width="5" height="5" fill="none"/><g fill="none"><path d="M0 0L1 1"/></g>""")]
+	[Row("""<rect width="5" height="5"/><text x="1" y="2">last</text>""")]
+	[Row("""<text x="1" y="2">a</text><defs><linearGradient id="g"><stop offset="0"/></linearGradient><rect id="r" width="5" height="5"/></defs><text x="1" y="4">b</text>""")]
+	[Row("""<text x="1" y="2">a</text><clipPath id="c"><rect width="5" height="5"/></clipPath><mask id="m"><path d="M0 0L1 1"/></mask><text x="1" y="4">b</text>""")]
+	[Row("""<text x="1" y="2">a</text><g opacity="0.5"/><g opacity="0"><text x="1" y="4">b</text></g><g/>""")]
+	public void TextNeedsNoEmptyTextWhenNoShapeOrLayerFollowsIt(string markup)
+	{
+		var svg = Render(markup);
+
+		svg.Should().NotContain("<text></text>");
+	}
+
+	[VerifyTest]
+	public void TheStylesheetOutputWritesNoEmptyText()
+	{
+		var svg = Render("""<text x="10" y="10">before</text><g opacity="0.2"><text x="10" y="30">in layer</text><rect width="5" height="5"/></g><g clip-path="url(#c)"><text>clipped</text></g>""", output: SvgOutput.Stylesheet);
+
+		svg.Should().NotContain("<text></text>");
 	}
 
 	[VerifyTest]

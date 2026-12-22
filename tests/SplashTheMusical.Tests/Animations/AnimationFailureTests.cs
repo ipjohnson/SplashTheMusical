@@ -230,7 +230,7 @@ public class AnimationFailureTests
 	// The text of each badge, count and replica tag a frame shows: not in a group of opacity 0.
 	private static List<string> Shown(string frame) => [.. Visible(frame)
 		.Where(g => g.Attribute("class")!.Value is "stm-state stm-state-badge" or "stm-state stm-state-count" or "stm-state stm-state-replicas")
-		.Select(g => g.Descendants().Single(e => e.Name.LocalName == "text").Value)];
+		.Select(g => g.Descendants().Single(e => e.Name.LocalName == "text" && e.Nodes().Any()).Value)];
 
 	private static List<string> ShownKinds(string frame) => [.. Visible(frame).Select(g => g.Attribute("class")!.Value["stm-state stm-state-".Length..])];
 

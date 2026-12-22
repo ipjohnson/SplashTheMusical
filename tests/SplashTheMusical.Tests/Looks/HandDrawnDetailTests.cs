@@ -127,7 +127,8 @@ public class HandDrawnDetailTests
 		{
 			var name = element.Name.LocalName;
 			if (name is "style" or "defs" or "marker" or "clipPath"
-				|| ((string?)element.Attribute("clip-path"))?.Contains("marker-clip", StringComparison.Ordinal) == true)
+				|| ((string?)element.Attribute("clip-path"))?.Contains("marker-clip", StringComparison.Ordinal) == true
+				|| (name == "text" && !element.Nodes().Any()))
 			{
 				return;
 			}

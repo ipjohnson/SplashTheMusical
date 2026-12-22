@@ -209,7 +209,7 @@ public class FontFileTextMeasurerTests
 		const string source = "flowchart LR\n  A[Internationalization] -->|go| B[Typography]\n";
 		var svg = SvgDocuments.Checked(mermaid.RenderSvg(source));
 		var document = System.Xml.Linq.XDocument.Parse(svg);
-		var texts = document.Descendants().Where(element => element.Name.LocalName == "text").ToList();
+		var texts = document.Descendants().Where(element => element.Name.LocalName == "text" && element.Nodes().Any()).ToList();
 		var families = document.Descendants().Select(element => (string?)element.Attribute("font-family")).OfType<string>().Distinct().ToList();
 
 		svg.Should().NotContain("<style", $"{svg}");
