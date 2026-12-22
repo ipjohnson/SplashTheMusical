@@ -19,7 +19,7 @@ document is the design of ipjohnson/SplashTheMusical#938 and #939, under #942.
 | What the Flutter viewer is | A widget `StmDiagram` with an `StmDiagramController`, in the pub package `splash_the_musical_viewer` under `viewers/flutter` |
 | What draws the diagram | The transpiled packages `splash-the-musical` and `splash_the_musical`, through their entries `renderSvg` and `render` |
 | Where the shared behaviour lives | `src/SplashTheMusical.Viewer`, transpiled as the unit `viewer` beside `layout` and `core` |
-| What the shared behaviour is | The camera, the hit index, the animation player's timing and the collapse state |
+| What the shared behaviour is | The camera, the hit index, the animation player's timing and, later, the collapse state |
 | What each viewer does itself | Input, frame ticks and drawing |
 | Where layout and rendering run | Off the UI thread: in a `Worker` on the web and in an isolate in Flutter |
 | Where icons come from | The host, through an `IIconProvider`. STM fetches nothing |
@@ -107,13 +107,7 @@ held to `FrameAt(t)` and `FrameAtStep(n)`, as [testing](animation.md#testing) sa
 ### The collapse state
 
 The collapse state is the set of open groups of a diagram and the rules for opening and closing them, as
-[collapse and expand](#collapse-and-expand) says. `GroupState` holds it. It starts from `Mermaid.Groups`, so a group
-the source or the config's `dread.collapse` closes starts closed. `Toggle` gives a new state with one group opened or
-closed. It refuses a group inside a closed group, and the groups inside a closed group keep their state.
-`Collapsed` is the closed groups in ordinal order, the value of `RenderOptions.CollapsedGroups`, and the drawing
-depends on that set alone.
-
-`Camera.Reveal` moves the camera by the least pan that shows a box inside the padding, at the same scale.
+[collapse and expand](#collapse-and-expand) says. It comes after the levels layout lands in the core.
 
 ## Layout and rendering off the UI thread
 
@@ -182,16 +176,14 @@ nothing again.
   gives an `ITextMeasurer`. The attribute output names one family on every text, and the app registers that font. The
   package bundles no font, so every package STM publishes stays MIT. The example app declares the four Liberation Sans
   faces, which `viewers/flutter/tool/prepare-example.sh` copies from `tools/oracle/fonts`.
-- **Groups.** `StmDrawing.groups` lists a flowchart's subgraphs, and a tap opens or closes one in place, as [collapse
-  and expand](#collapse-and-expand) says.
 - **An animated source.** `StmDrawing.animation` holds the animation of a source with an `animation:` block, and the
   widget plays it with the Dart player of [animation.md](animation.md#the-dart-player) through the controller's
   `play()`, `pause()`, `seek(t)`, `nextStep()` and `previousStep()`.
 
 `viewers/flutter/example` draws the first corpus case of every file of `tools/flutter-svg-probe/cases`, one per type,
-a diagram with icons from its asset set `assets/icons/demo.json`, the animation fixture `request-flow.mmd` with a
-control bar that steps it and shows each step's caption, and a flowchart whose nested groups open and close on a tap.
-Its `android`, `ios`, `linux`, `macos`, `web` and `windows` folders are those `flutter create` writes.
+a diagram with icons from its asset set `assets/icons/demo.json` and the animation fixture `request-flow.mmd`, with a
+control bar that steps it and shows each step's caption. Its `android`, `ios`, `linux`, `macos`, `web` and `windows` folders are those `flutter create`
+writes.
 
 `mise run flutter-viewer` checks the Dart's format, runs `flutter analyze` on the package and the example, and runs the
 package's tests. CI's `flutter-viewer` job runs it after `transpiled-packages`, with the pub package that job writes.
@@ -206,6 +198,8 @@ The first frame of motion comes within 100 ms of a click. A transition of the ca
 
 ## Collapse and expand
 
+Collapse and expand come after the levels layout lands in the core.
+
 - A click on a group's title opens the group in place if it is closed, and closes it if it is open.
 - The clicked title stays under the pointer.
 - The camera moves only when the opened group does not fit in the viewer, and then by the least move that fits it.
@@ -213,29 +207,7 @@ The first frame of motion comes within 100 ms of a click. A transition of the ca
 - mermaid's `view: collapsed` on a subgraph sets the first state: that group starts closed.
 
 The motion of a click is an `AnimatedSvg` transition from the drawing before the click to the drawing after it, which
-the viewers already play as they play an `animation:` block. `GroupTransitions.Render` in the core makes it from the
-source, the closed groups before and after, and the clicked group:
-
-- It renders the drawing after, `GroupTransition.Still`, and two renders that scale each node and group by 1, so
-  `AnimatedLayer.Box` gives each one's box before and after.
-- The clicked group's title is the middle of a closed group's node, and `GroupTransitions.TitleOffset` below the top of
-  an open group's frame. `ShiftX` and `ShiftY` are how far it moved. The viewer moves its camera by them, so the title
-  stays under the pointer.
-- `Motion` is the drawing after with a `translate` track on each node and group from where it was, moved by the
-  shift, to where it is. A node the drawing before did not show starts at the closed group it came out of, and fades
-  in. An edge fades in over the second half, because its path changes. The motion lasts
-  `GroupTransitions.DefaultDuration`, 300 ms.
-- The viewer draws the drawing before, moved by the shift, under the motion, and fades it out over `FadeOut`, the
-  first half. When the motion ends it draws `Still`, and reveals the clicked group with `Camera.Reveal` when it does
-  not fit.
-- A diagram other than a flowchart has no group, and gives the still alone.
-
-In the Flutter viewer, a tap on a group's frame or its closed node opens or closes it, unless `StmDiagram.collapsible`
-is false. A tap anywhere on the frame counts, not only on the title. `StmDiagramController` gives `groups`,
-`collapsedGroups` as a listenable, `isGroupClosed`, `toggleGroup(id)` and `setCollapsedGroups(ids)`. With
-`MediaQuery.disableAnimations` set the drawing after shows at once, with the camera moved by the shift. The render
-isolate makes the four renders of a transition. The time to the first frame of motion grows with the diagram, and the
-100 ms budget is not measured yet.
+the viewers already play as they play an `animation:` block.
 
 ## Testing
 

@@ -22,12 +22,11 @@ final class Sample {
   final String group;
   final String source;
 
-  /// The diagram with icons, the animated flowchart, the flowchart whose groups open and close and the corpus cases that tool/prepare-example.sh copied.
+  /// The diagram with icons, the animated flowchart and the corpus cases that tool/prepare-example.sh copied.
   static Future<List<Sample>> load(AssetBundle bundle) async {
     final samples = [
       Sample('Icons from assets/icons/demo.json', 'Samples', await bundle.loadString('assets/samples/icons.mmd')),
       Sample('Animated flowchart', 'Samples', await bundle.loadString('assets/generated/animated.mmd')),
-      Sample('Groups that open and close on a tap', 'Samples', await bundle.loadString('assets/samples/groups.mmd')),
     ];
     final manifest = await AssetManifest.loadFromAssetBundle(bundle);
     final cases = manifest.listAssets().where((path) => path.startsWith('assets/generated/cases/')).toList()..sort();

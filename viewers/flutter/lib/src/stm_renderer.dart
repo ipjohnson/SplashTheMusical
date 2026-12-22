@@ -29,20 +29,9 @@ abstract interface class StmRenderer {
     ),
   );
 
-  /// The drawing of a Mermaid or mockup source in the attribute output, in the look named or the default, with the
-  /// groups [collapsed] names closed, or those the source closes when it is null. It completes with
-  /// [StmRenderException] when the source does not render, and with [StateError] after [dispose].
-  Future<StmDrawing> render(String source, {String? look, List<String>? collapsed});
-
-  /// The drawing of the source with the groups [to] closes, with the motion from the drawing with the groups [from]
-  /// closes, as [StmDrawing.transition]. [anchor] is the group that was clicked, whose title stays in place.
-  Future<StmDrawing> transition(
-    String source, {
-    String? look,
-    required List<String> from,
-    required List<String> to,
-    String? anchor,
-  });
+  /// The drawing of a Mermaid or mockup source in the attribute output, in the look named or the default. It completes
+  /// with [StmRenderException] when the source does not render, and with [StateError] after [dispose].
+  Future<StmDrawing> render(String source, {String? look});
 
   /// Stops the isolate. A render still running completes with [StateError].
   void dispose();

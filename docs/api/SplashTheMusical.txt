@@ -10,7 +10,6 @@ public sealed record AnimatedEnding : IEquatable<AnimatedEnding>
 public sealed record AnimatedLayer : IEquatable<AnimatedLayer>
   public AnimatedLayer(string Id, string FileName, string Svg)
   public AnimatedShape? Shape { get; init; }
-  public AnimationBox? Box { get; init; }
   public string FileName { get; init; }
   public string Id { get; init; }
   public string Svg { get; init; }
@@ -33,12 +32,6 @@ public sealed class AnimatedSvg
   public string FrameAtStep(int step)
   public string Manifest { get; }
   public string WriteBundle()
-public sealed record AnimationBox : IEquatable<AnimationBox>
-  public AnimationBox(double X, double Y, double Width, double Height)
-  public double Height { get; init; }
-  public double Width { get; init; }
-  public double X { get; init; }
-  public double Y { get; init; }
 public sealed record AnimationDotFill : IEquatable<AnimationDotFill>
   public AnimationDotFill(double X, double Y, double Radius, string Fill, double Opacity)
   public double Opacity { get; init; }
@@ -111,16 +104,6 @@ public sealed record DiagramGroup : IEquatable<DiagramGroup>
   public string Id { get; init; }
   public string Title { get; init; }
   public string? Parent { get; init; }
-public sealed class GroupTransition
-  public AnimatedSvg? Motion { get; }
-  public RenderedSvg Still { get; }
-  public double FadeOut { get; }
-  public double ShiftX { get; }
-  public double ShiftY { get; }
-public static class GroupTransitions
-  public const double DefaultDuration = 0.3
-  public const double TitleOffset = 12
-  public static GroupTransition Render(Mermaid mermaid, string source, RenderOptions? options, IReadOnlyCollection<string> from, IReadOnlyCollection<string> to, string? anchor, double duration = 0.3)
 public interface IMermaid : IMermaidParser, IMermaidRenderer, IMermaidWriter
   public RenderedSvg Render(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)

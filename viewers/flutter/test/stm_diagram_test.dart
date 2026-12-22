@@ -12,21 +12,9 @@ final class _Counting implements StmRenderer {
   final sources = <String>[];
 
   @override
-  Future<StmDrawing> render(String source, {String? look, List<String>? collapsed}) {
+  Future<StmDrawing> render(String source, {String? look}) {
     sources.add(source);
-    return _inner.render(source, look: look, collapsed: collapsed);
-  }
-
-  @override
-  Future<StmDrawing> transition(
-    String source, {
-    String? look,
-    required List<String> from,
-    required List<String> to,
-    String? anchor,
-  }) {
-    sources.add(source);
-    return _inner.transition(source, look: look, from: from, to: to, anchor: anchor);
+    return _inner.render(source, look: look);
   }
 
   @override

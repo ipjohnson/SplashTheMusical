@@ -18,10 +18,6 @@ export 'package:splash_the_musical/splash_the_musical.dart'
         Camera,
         CameraLimits,
         DiagnosticSeverity,
-        DiagramGroup,
-        GroupState,
-        GroupTransition,
-        GroupTransitions,
         HitIndex,
         HitTarget,
         IIconProvider,
@@ -37,5 +33,5 @@ export 'package:splash_the_musical/splash_the_musical.dart'
 export 'src/asset_icons.dart';
 export 'src/stm_diagram.dart';
 export 'src/stm_diagram_controller.dart' hide StmDiagramControllerBinding;
-export 'src/stm_drawing.dart' show StmAnimation, StmDrawing, StmRenderException, StmStep, StmTransition;
+export 'src/stm_drawing.dart' show StmAnimation, StmDrawing, StmRenderException, StmStep;
 export 'src/stm_renderer.dart';

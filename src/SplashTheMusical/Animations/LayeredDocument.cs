@@ -68,7 +68,7 @@ internal sealed partial class LayeredDocument
 					center = ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2);
 				}
 
-				layers.Add(new Layer(element.Id, element.Kind, layers.Count, recording.Painted[span.Layer] ? recording.Geometry[span.Layer] : null, center) { Box = bounds });
+				layers.Add(new Layer(element.Id, element.Kind, layers.Count, recording.Painted[span.Layer] ? recording.Geometry[span.Layer] : null, center));
 			}
 
 			_spanOwners[i] = bySlot[span.Layer];
@@ -208,12 +208,6 @@ internal sealed partial class LayeredDocument
 			}
 		}
 	}
-
-	/// <summary>The box of the part's element, on the part the manifest gives its centre on, when a track scales it.</summary>
-	public AnimationBox? Box(Part part) =>
-		part.Painter && part.Layer is { Box: { } box } layer && layer.Tracks.Exists(t => t.Property == AnimationProperty.Scale)
-			? new AnimationBox(box.MinX, box.MinY, box.MaxX - box.MinX, box.MaxY - box.MinY)
-			: null;
 
 	/// <summary>
 	/// The shape of a part that holds its element's shape, cut out of the part's SVG, or <c>null</c> for any other part.
@@ -933,9 +927,6 @@ internal sealed partial class LayeredDocument
 		public LayerGeometry? Geometry { get; } = geometry;
 
 		public (double X, double Y)? Center { get; } = center;
-
-		/// <summary>The box of the element's shapes, recorded when a track scales it.</summary>
-		public (double MinX, double MinY, double MaxX, double MaxY)? Box { get; init; }
 
 		public List<LayerSpan> Spans { get; } = [];
 

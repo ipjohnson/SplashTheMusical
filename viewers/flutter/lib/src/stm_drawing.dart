@@ -15,9 +15,6 @@ final class StmDrawing {
     required this.diagnostics,
     required this.isAnimated,
     this.animation,
-    this.groups = const [],
-    this.collapsed,
-    this.transition,
   });
 
   /// The Mermaid or mockup source.
@@ -40,31 +37,6 @@ final class StmDrawing {
 
   /// The animation StmDiagram plays, or null for a still drawing.
   final StmAnimation? animation;
-
-  /// The diagram's groups that open and close, a flowchart's subgraphs, as Mermaid.groups gives them for this render.
-  final List<DiagramGroup> groups;
-
-  /// The closed groups the render was asked for, or null for those the source and its config close.
-  final List<String>? collapsed;
-
-  /// The motion from the drawing before a group opened or closed to this one, or null.
-  final StmTransition? transition;
-}
-
-/// The motion of a group that opens or closes, as GroupTransition gives it: an animation that ends with the drawing
-/// after, played over the drawing before as it fades out.
-final class StmTransition {
-  const StmTransition({required this.motion, required this.shiftX, required this.shiftY, required this.fadeOut});
-
-  /// The animation from where each node was to where it is, which ends with the drawing.
-  final StmAnimation motion;
-
-  /// How far the clicked group's title moved in the diagram's units, which the camera follows.
-  final double shiftX;
-  final double shiftY;
-
-  /// The seconds over which the drawing before fades out.
-  final double fadeOut;
 }
 
 /// One step of an animation, as the manifest gives it.
@@ -189,17 +161,13 @@ final class StmRendering {
     return SvgOutput.attributes.copy()..fontFamily = family;
   }
 
-  RenderOptions _options(String? look, List<String>? collapsed, List<MermaidDiagnostic>? diagnostics) => RenderOptions()
-    ..output = output
-    ..look = look
-    ..collapsedGroups = collapsed
-    ..diagnostics = diagnostics;
-
-  /// Renders the source in the attribute output with the groups closed, or those the source closes, and measures it.
-  /// It throws [StmRenderException].
-  StmDrawing render(String source, {String? look, List<String>? collapsed}) {
+  /// Renders the source in the attribute output and measures it. It throws [StmRenderException].
+  StmDrawing render(String source, {String? look}) {
     final diagnostics = <MermaidDiagnostic>[];
-    final options = _options(look, collapsed, diagnostics);
+    final options = RenderOptions()
+      ..output = output
+      ..look = look
+      ..diagnostics = diagnostics;
     final RenderedSvg rendered;
     try {
       rendered = stm.render(source, options: options, mermaid: mermaid);
@@ -208,54 +176,6 @@ final class StmRendering {
     } on Object catch (e) {
       throw StmRenderException(e.toString(), const []);
     }
-    return _drawing(source, rendered, options, diagnostics, collapsed, null);
-  }
-
-  /// Renders the source with the groups [to] closes, with the motion from the drawing with the groups [from] closes.
-  /// [anchor] is the group that was clicked, whose title stays in place. It throws [StmRenderException].
-  StmDrawing transition(
-    String source, {
-    String? look,
-    required List<String> from,
-    required List<String> to,
-    String? anchor,
-  }) {
-    final diagnostics = <MermaidDiagnostic>[];
-    final options = _options(look, to, diagnostics);
-    final GroupTransition result;
-    try {
-      result = GroupTransitions.render(mermaid, source, options, from, to, anchor, GroupTransitions.DefaultDuration);
-    } on MermaidParseException catch (e) {
-      throw StmRenderException(e.message, List.of(e.diagnostics));
-    } on Object catch (e) {
-      throw StmRenderException(e.toString(), const []);
-    }
-    final motion = result.motion;
-    return _drawing(
-      source,
-      result.still,
-      options,
-      diagnostics,
-      to,
-      motion == null
-          ? null
-          : StmTransition(
-              motion: StmAnimation.of(motion),
-              shiftX: result.shiftX,
-              shiftY: result.shiftY,
-              fadeOut: result.fadeOut,
-            ),
-    );
-  }
-
-  StmDrawing _drawing(
-    String source,
-    RenderedSvg rendered,
-    RenderOptions options,
-    List<MermaidDiagnostic> diagnostics,
-    List<String>? collapsed,
-    StmTransition? transition,
-  ) {
     final SvgMeasure measure;
     try {
       measure = measureSvg(rendered.svg, measurer);
@@ -273,9 +193,6 @@ final class StmRendering {
         final animated? => StmAnimation.of(animated),
         null => null,
       },
-      groups: List.of(mermaid.groups(source, options)),
-      collapsed: collapsed,
-      transition: transition,
     );
   }
 }

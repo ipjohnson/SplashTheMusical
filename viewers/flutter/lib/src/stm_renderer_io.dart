@@ -20,19 +20,7 @@ final class _IsolateRenderer implements StmRenderer {
   var _disposed = false;
 
   @override
-  Future<StmDrawing> render(String source, {String? look, List<String>? collapsed}) =>
-      _send((id) => _Request(id, source, look, collapsed, null, null));
-
-  @override
-  Future<StmDrawing> transition(
-    String source, {
-    String? look,
-    required List<String> from,
-    required List<String> to,
-    String? anchor,
-  }) => _send((id) => _Request(id, source, look, to, from, anchor));
-
-  Future<StmDrawing> _send(_Request Function(int id) request) async {
+  Future<StmDrawing> render(String source, {String? look}) async {
     if (_disposed) {
       throw StateError('The StmRenderer is disposed.');
     }
@@ -43,7 +31,7 @@ final class _IsolateRenderer implements StmRenderer {
     final id = _next++;
     final completer = Completer<StmDrawing>();
     _pending[id] = completer;
-    port.send(request(id));
+    port.send(_Request(id, source, look));
     return completer.future;
   }
 
@@ -116,16 +104,11 @@ final class _IsolateRenderer implements StmRenderer {
 }
 
 final class _Request {
-  const _Request(this.id, this.source, this.look, this.collapsed, this.from, this.anchor);
+  const _Request(this.id, this.source, this.look);
 
   final int id;
   final String source;
   final String? look;
-  final List<String>? collapsed;
-
-  /// The closed groups of the drawing before, for a transition, or null for a render.
-  final List<String>? from;
-  final String? anchor;
 }
 
 final class _Reply {
@@ -144,17 +127,7 @@ void _main((SendPort, StmRendererParts) start) {
   requests.listen((message) {
     final request = message as _Request;
     try {
-      final from = request.from;
-      final drawing = from == null
-          ? rendering.render(request.source, look: request.look, collapsed: request.collapsed)
-          : rendering.transition(
-              request.source,
-              look: request.look,
-              from: from,
-              to: request.collapsed ?? const [],
-              anchor: request.anchor,
-            );
-      replies.send(_Reply(request.id, drawing, null));
+      replies.send(_Reply(request.id, rendering.render(request.source, look: request.look), null));
     } on StmRenderException catch (e) {
       replies.send(_Reply(request.id, null, e));
     } on Object catch (e) {
