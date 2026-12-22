@@ -33,8 +33,11 @@ export 'viewer.dart'
 		PlayerStep,
 		PlayerTimeline,
 		PlayerTiming,
+		ViewerDrawing,
 		ViewerPoint,
 		ViewerRect,
+		ViewerRender,
+		ViewerRequest,
 		ViewerSize;
 
 /// A Mermaid of the parts given, for the functions below that take one. Each part left out is the one

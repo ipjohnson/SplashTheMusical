@@ -1,0 +1,12 @@
+name: splash_the_musical_icons
+description: The icon packs of SplashTheMusical.IconPacks for the Dart package splash_the_musical, so a diagram that names a common icon draws it.
+version: __VERSION__
+homepage: https://github.com/ipjohnson/SplashTheMusical
+repository: https://github.com/ipjohnson/SplashTheMusical
+issue_tracker: https://github.com/ipjohnson/SplashTheMusical/issues
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  splash_the_musical: __VERSION__

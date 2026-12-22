@@ -9,21 +9,19 @@ import {
 	MermaidParseException,
 	RenderOptions,
 	createMermaid,
-	mermaidValue,
-	renderDocument,
 	tryParse,
 	type IIconProvider,
 	type MermaidDiagnostic,
 	type MermaidIcon,
 	type MermaidParts,
 } from 'splash-the-musical';
+import { ViewerRender, ViewerRequest } from 'splash-the-musical/viewer';
 import type {
 	IconsReply,
 	IconsRequest,
 	RenderReply,
 	RenderRequest,
 	StmDiagnostic,
-	StmGroup,
 	StmIconSetText,
 	StmMissingIcon,
 	StmRenderOptions,
@@ -46,9 +44,6 @@ export type {
 	WorkerReply,
 	WorkerRequest,
 } from './protocol.ts';
-
-/** The layout a collapsible flowchart is drawn with unless its source names one. */
-const CollapsibleLayout = 'dread.levels';
 
 /**
  * The icons of a Worker: the sets the page added, then the provider the Worker was given, then the sets the page's
@@ -127,33 +122,33 @@ export function viewerRenderer(parts: MermaidParts | Mermaid = {}): ViewerRender
 }
 
 /**
- * The options <stm-diagram> draws with: the stylesheet output, with an animation paused at its final state, which the
- * element's player plays.
+ * The options of <stm-diagram>'s own that every drawing has: the stylesheet output, with an animation paused at its
+ * final state, which the element's player plays.
  */
-export function viewerRenderOptions(options: StmRenderOptions = {}, collapsible = false): RenderOptions {
+export function viewerRenderOptions(): RenderOptions {
 	const animation = new AnimationOptions();
 	animation.autoplay = false;
-	if (options.ending !== undefined) {
-		animation.ending = options.ending;
-	}
-
-	const result = new RenderOptions();
-	result.animation = animation;
-	if (options.state !== undefined) {
-		result.state = options.state;
-	}
-
-	if (collapsible) {
-		result.siteConfig = mermaidValue({ layout: CollapsibleLayout });
-		if (options.collapsedGroups !== undefined) {
-			result.collapsedGroups = [...options.collapsedGroups];
-		}
-	}
-
-	return result;
+	const options = new RenderOptions();
+	options.animation = animation;
+	return options;
 }
 
-/** Parses and renders one source with the renderer given, as the Worker does for each request. */
+/** The kernel's request of the options a page asked for. */
+export function viewerRequest(options: StmRenderOptions = {}): ViewerRequest {
+	const request = new ViewerRequest();
+	request.state = options.state ?? null;
+	request.allStates = options.allStates === true;
+	request.ending = options.ending ?? null;
+	request.look = options.look ?? null;
+	request.collapsible = options.collapsible === true;
+	request.collapsedGroups = options.collapsedGroups === undefined ? null : [...options.collapsedGroups];
+	return request;
+}
+
+/**
+ * Parses and renders one source with the renderer given, as the Worker does for each request. The kernel's
+ * ViewerRender.Draw decides what is drawn, so the Flutter viewer draws the same for the same request.
+ */
 export function renderForViewer(request: RenderRequest, renderer: ViewerRenderer | Mermaid): RenderReply {
 	const { mermaid, icons } = renderer instanceof Mermaid ? { mermaid: renderer, icons: null } : renderer;
 	const { id, source, options = {} } = request;
@@ -166,29 +161,16 @@ export function renderForViewer(request: RenderRequest, renderer: ViewerRenderer
 			return { id, ok: false, message: firstError(diagnostics) ?? 'The source could not be parsed.', diagnostics };
 		}
 
-		// Only a flowchart with subgraphs has groups, so no other diagram changes its layout for collapsible.
-		const collapsible = options.collapsible === true && groupsOf(mermaid, source, null).length > 0;
-		let renderOptions = viewerRenderOptions(options, collapsible);
-		let rendered = renderDocument(parsed.document, renderOptions, mermaid);
-		const states = [...rendered.states];
-		let state = options.state ?? null;
-		// A viewer flips between a mockup's states, so it opens on the first unless the host asks for all of them. An
-		// animation moves through the states itself.
-		if (state === null && options.allStates !== true && states.length > 0 && !rendered.isAnimated) {
-			state = states[0]!;
-			renderOptions = viewerRenderOptions({ ...options, state }, collapsible);
-			rendered = renderDocument(parsed.document, renderOptions, mermaid);
-		}
-
+		const drawing = ViewerRender.draw(mermaid, source, parsed.document, viewerRequest(options), viewerRenderOptions());
 		return {
 			id,
 			ok: true,
-			svg: rendered.svg,
+			svg: drawing.rendered.svg,
 			diagnostics,
-			animated: rendered.isAnimated,
-			states,
-			state,
-			groups: collapsible ? groupsOf(mermaid, source, renderOptions) : [],
+			animated: drawing.rendered.isAnimated,
+			states: [...drawing.states],
+			state: drawing.state,
+			groups: drawing.groups.map((g) => ({ id: g.id, title: g.title, parent: g.parent, depth: g.depth, nodes: g.nodes, collapsed: g.collapsed })),
 			missingIcons: icons?.takeMissing() ?? [],
 		};
 	} catch (error) {
@@ -198,14 +180,6 @@ export function renderForViewer(request: RenderRequest, renderer: ViewerRenderer
 		}
 
 		return { id, ok: false, message: error instanceof Error ? error.message : String(error), diagnostics };
-	}
-}
-
-function groupsOf(mermaid: Mermaid, source: string, options: RenderOptions | null): StmGroup[] {
-	try {
-		return mermaid.groups(source, options).map((g) => ({ id: g.id, title: g.title, parent: g.parent, depth: g.depth, nodes: g.nodes, collapsed: g.collapsed }));
-	} catch {
-		return [];
 	}
 }
 
