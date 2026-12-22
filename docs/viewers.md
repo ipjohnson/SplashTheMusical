@@ -369,8 +369,9 @@ The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/sr
 - A tap on an open group's title or on a closed group's node toggles it, the smallest box under the tap when several
   are.
 - `test/stm_collapse_test.dart` measures the time from a toggle to the first frame of motion on a flowchart of 100
-  nodes in 8 groups. It runs in debug mode, where it took 144 ms against the budget's 100 ms, so it fails above 200 ms,
-  as the owner chose on 2026-12-22. ipjohnson/SplashTheMusical#1012 measures the budget in profile mode.
+  nodes in 8 groups. It runs in debug mode, where it took 144 ms on a Mac and 447 ms on CI's runner against the budget's
+  100 ms, so it fails above 1000 ms, as the owner chose on 2026-12-22. ipjohnson/SplashTheMusical#1012 tracks the
+  budget and the work to meet it.
 
 ## Testing
 
