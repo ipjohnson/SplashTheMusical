@@ -477,7 +477,6 @@ internal ref struct EventModelingParser
 	/// <summary>Adds the errors as langium's <c>MermaidParseError</c> writes them.</summary>
 	private readonly void Report(ReadOnlySpan<char> source, DiagramParseContext context, string? lexerError)
 	{
-		var (bodyLine, bodyColumn) = TextPosition.Of(source, context.BodyStart);
 		string? parserError = null;
 		if (_error is not null)
 		{
@@ -493,14 +492,15 @@ internal ref struct EventModelingParser
 			parserError = $"Parse error on {at}: {_error}{found}";
 		}
 
-		context.AddError($"Parsing failed: {lexerError} {parserError}".Trim(), bodyLine, bodyColumn);
+		var refused = _error is null ? default : _tokens[_errorAt];
+		LangiumError.Add(context, $"Parsing failed: {lexerError} {parserError}".Trim(), source, _text, lexerError, _error is null ? -1 : refused.Start, refused.Length);
 	}
 
 	/// <summary>Adds the error <c>setAst</c> throws for the first frame whose name an earlier frame has.</summary>
 	private readonly void ReportDuplicate(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
-		var (bodyLine, bodyColumn) = TextPosition.Of(source, context.BodyStart);
 		var (line, _) = TextPosition.Of(_text, _duplicate.Start);
-		context.AddError(string.Create(CultureInfo.InvariantCulture, $"Duplicate event modeling frame ID \"{Image(_duplicate)}\" on line {line}"), bodyLine, bodyColumn);
+		var message = string.Create(CultureInfo.InvariantCulture, $"Duplicate event modeling frame ID \"{Image(_duplicate)}\" on line {line}");
+		LangiumError.Add(context, message, source, _text, null, _duplicate.Start, _duplicate.Length);
 	}
 }
