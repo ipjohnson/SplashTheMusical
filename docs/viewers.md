@@ -107,6 +107,17 @@ once under reduced motion. `zoomTo` and `idAt` ask a `HitIndex` of each element 
 measures with `getBBox` and the screen matrices once per drawing. The element fits on its first drawing and on each
 resize until the camera moves, and `fit()` starts that again.
 
+**Events for a host's own layer.** The element fires `stm-camerachange` with the `Camera` each time it writes a new
+transform on its camera group, so on every step of a gesture, every frame of a `CameraTransition`, the first fit and
+each resize fit. A host that lays out its own HTML in the drawing's viewBox units gives that layer the camera's
+`matrix(scale, 0, 0, scale, offsetX, offsetY)` and follows the drawing without polling. A press and a release within
+`ClickSlop`, 4 pixels, fire `stm-click` with `point`, `diagramPoint`, `id`, what `idAt` answers, and `originalEvent`,
+the `pointerup`. A double-click fires `stm-dblclick` with the same detail. Both are cancelable. A prevented
+`stm-click` does not open or close a group, and a prevented `stm-dblclick` does not zoom. The element's `pointerdown`
+captures the pointer, so the `click` that follows names only the element, and `stm-click` is how a host learns what was
+clicked. The zoom is stopped through `stm-dblclick` rather than the `dblclick`'s `defaultPrevented`, because the
+element's own `dblclick` listener runs before a host's listener on the element.
+
 `viewers/web/build.sh` builds the package over the tarball of `mise run transpiled` and the sample page, a host of
 both tarballs and of `splash-the-musical-icons`. The page draws animated diagrams with a control bar, mockups with
 state tabs, a diagram given its icons in each way, collapsible flowcharts and the first corpus case of each folder.
@@ -445,6 +456,7 @@ flowchart's subgraphs collapse, as in the core.
 - The controller has `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups` and
   `closeAllGroups`. The web element fires `stm-groupschange` with the time the click took, and the Flutter
   controller's `closedGroups` is a listenable.
+- A web host that prevents the `stm-click` of a click on a title leaves the group as it was.
 
 The motion of a click is the plan of [the motion of a collapse](#the-motion-of-a-collapse). The web viewer plays it
 with the Web Animations API in `viewers/web/src/collapse.ts`. A line that keeps its path commands changes shape, and
