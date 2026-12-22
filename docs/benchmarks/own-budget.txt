@@ -43,7 +43,7 @@ JIT	state-medium	render	time	10.629	look handDrawn. Mermaider draws plain shapes
 JIT	swimlanes-medium	render	open	#623	look handDrawn. Mermaider does not render swimlanes. Its bytes and ratio differ between runs.
 JIT	venn-large	render	bytes	326880	look handDrawn. Mermaider draws plain shapes.
 JIT	venn-large	render	time	3.766	look handDrawn. Mermaider draws plain shapes.
-AOT	class-large	render	bytes	3473304	look handDrawn. Mermaider draws plain shapes.
+AOT	class-large	render	bytes	3527456	look handDrawn. Mermaider draws plain shapes. Its nested namespaces are a rank gap apart since #1047, so rough.js draws longer outlines.
 AOT	class-large	render	time	48.396	look handDrawn. Mermaider draws plain shapes. The ratio to the classic render varies between runs (#892).
 AOT	flowchart-large	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 AOT	flowchart-medium	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
