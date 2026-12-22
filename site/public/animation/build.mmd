@@ -1,13 +1,17 @@
 ---
-title: Checkout
+title: A web shop
 animation:
   preset: build
   stepDuration: 0.6s
   hold: 1.5s
 ---
 flowchart LR
-  Cart[Cart] --> Check{Signed in?}
-  Check -->|yes| Pay[Payment]
-  Check -->|no| Login[Sign in]
-  Login --> Pay
-  Pay --> Done([Order placed])
+  Users([Shoppers]) --> CDN[CDN]
+  CDN --> Web[Web app]
+  Web --> API[API]
+  API --> Auth[Auth service]
+  API --> Search[Search index]
+  API --> DB[(Postgres)]
+  API --> Queue[[Job queue]]
+  Queue --> Workers[Background workers]
+  Workers --> Mail[Email service]

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { AnimationController, readAnimationMetadata, stepCaption, stepAt } from '../../site/.vitepress/theme/animation/controller.js'
 
-// The metadata of a committed example, which `mise run site-animation` writes with `stm render`.
-const flowSvg = fs.readFileSync(new URL('../../site/public/animation/flowchart-steps.svg', import.meta.url), 'utf8')
+// The metadata of the animation guide's flowchart-steps example, which `mise run site-animation` writes with `stm render`.
+const flowSvg = fs.readFileSync(new URL('./fixtures/flowchart-steps.svg', import.meta.url), 'utf8')
 const flow = JSON.parse(/<metadata class="stm-animation">([^<]*)<\/metadata>/.exec(flowSvg)[1])
 
 // The example's metadata as STM writes it with Autoplay off and loop: false, with no intro.

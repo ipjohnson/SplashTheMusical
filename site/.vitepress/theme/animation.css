@@ -23,10 +23,15 @@
 }
 
 .stm-example { margin: 16px 0; border: 1px solid var(--vp-c-divider); border-radius: 12px; overflow: hidden; }
-.stm-example-canvas { padding: 16px; background: #fff; }
-.stm-example-canvas .pg-svg { min-height: 40px; }
+.stm-example-canvas { background: #fff; }
 .stm-example-foot {
 	display: flex; gap: 16px; padding: 6px 12px; border-top: 1px solid var(--vp-c-divider); font-size: 12px;
 }
 .stm-example-foot a { color: var(--vp-c-brand-1); font-weight: 500; }
 .stm-example-missing { margin: 0; color: #67676c; font-size: 14px; }
+
+/* A live <stm-diagram>, and the looks guide's frame around one look. */
+.stm-live { display: block; width: 100%; }
+.stm-live:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: -2px; }
+.stm-look { margin: 16px 0; border: 1px solid var(--vp-c-divider); border-radius: 12px; overflow: hidden; }
+.stm-look figcaption { padding: 4px 12px; border-top: 1px solid var(--vp-c-divider); font: 12px var(--vp-font-family-mono); color: var(--vp-c-text-2); }

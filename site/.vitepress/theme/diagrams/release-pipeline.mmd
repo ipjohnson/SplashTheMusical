@@ -1,0 +1,19 @@
+---
+title: Release pipeline
+---
+flowchart LR
+  subgraph ci [Continuous integration]
+    push([Push to main]) --> build[Build and unit tests]
+    build --> scan[Security scan]
+  end
+  subgraph cd [Delivery]
+    stage[Deploy to staging] --> smoke{Smoke tests pass?}
+    smoke -->|yes| prod[Deploy to production]
+    smoke -->|no| rollback[Roll back]
+  end
+  scan -->|image signed| stage
+  prod --> notify([Tell the team])
+  class push,build,scan done
+  class stage active
+  class smoke,prod,notify idle
+  class rollback blocked

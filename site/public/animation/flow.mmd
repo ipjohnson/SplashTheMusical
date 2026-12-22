@@ -1,11 +1,12 @@
 ---
-title: Readings
+title: Logs and alerts
 animation: flow
 ---
 flowchart LR
-  Sensors --> Ingest
-  Ingest --> Queue[[Queue]]
-  Queue --> Worker1[Worker 1]
-  Queue --> Worker2[Worker 2]
-  Worker1 --> Store[(Store)]
-  Worker2 --> Store
+  Web[Web servers] --> Agent[Log agent]
+  Jobs[Batch jobs] --> Agent
+  Agent --> Stream[[Log stream]]
+  Stream --> Store[(Log store)]
+  Stream --> Rules[Alert rules]
+  Rules --> Pager[On-call pager]
+  Store --> Search[Search UI]

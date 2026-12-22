@@ -1,12 +1,76 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, shallowRef, watch, onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
-import AnimatedDiagram from './AnimatedDiagram.vue'
+import StmDiagram from './StmDiagram.vue'
+import AnimationBar from './AnimationBar.vue'
+import { looks as allLooks } from './looks.js'
 import skyline from './skyline.webp'
+import checkout from './diagrams/checkout.mmd?raw'
+import teamInvites from './diagrams/team-invites.mockup?raw'
+import releasePipeline from './diagrams/release-pipeline.mmd?raw'
+import signIn from '../../public/animation/sequence-steps.mmd?raw'
+import accountSettings from './examples/account-settings.mockup?raw'
+
+// Each live drawing's element after its latest stm-render, and a count of its renders, which remounts its bar.
+function drawing() {
+	const element = shallowRef(null)
+	const renders = ref(0)
+	return {
+		element,
+		renders,
+		drawn: (_, el) => {
+			element.value = el
+			renders.value++
+		},
+	}
+}
+
+const animate = drawing()
+
+const mockup = drawing()
+const states = ref([])
+const mockupState = ref(null)
+function mockupDrawn(detail, el) {
+	mockup.drawn(detail, el)
+	states.value = el.controller.states ?? []
+}
 
 const looks = ['Paper', 'Studio', 'Neon']
 const selected = ref('Neon')
-const pulse = ref(null)
+
+// Try it yourself: the source redraws a moment after the reader stops typing.
+const examples = [
+	{ name: 'Flowchart', source: releasePipeline },
+	{ name: 'Animated', source: checkout },
+	{ name: 'Sequence', source: signIn },
+	{ name: 'Mockup', source: accountSettings },
+]
+const typed = ref(releasePipeline)
+const drawn = ref(releasePipeline)
+const tryLook = ref('')
+const diagnostics = ref([])
+const failure = ref('')
+const editor = drawing()
+let pending
+watch(typed, text => {
+	clearTimeout(pending)
+	pending = setTimeout(() => (drawn.value = text), 300)
+})
+onBeforeUnmount(() => clearTimeout(pending))
+function choose(example) {
+	typed.value = example.source
+	drawn.value = example.source
+}
+function rendered(detail, el) {
+	editor.drawn(detail, el)
+	diagnostics.value = detail.diagnostics ?? []
+	failure.value = ''
+}
+function refused(detail) {
+	diagnostics.value = detail.diagnostics ?? []
+	failure.value = detail.message ?? 'The source does not draw.'
+}
+const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 </script>
 
 <template>
@@ -27,28 +91,39 @@ const pulse = ref(null)
 					<p class="medium">Mermaid rendering in C#</p>
 					<h1>Splash <em>the Musical</em></h1>
 					<p>Write the scene in Mermaid. Render it in .NET.</p>
+					<a class="ticket" href="#try">Try it here ↓</a>
 					<a class="ticket" :href="withBase('/playground')">Open playground ↗</a>
 					<a :href="withBase('/guide/getting-started')">Get started →</a>
 				</div>
 			</section>
-			<section class="scene signal">
-				<h2>Follow the signal.</h2>
-				<div class="console">
-					<div class="controls"><span>Sequence diagram</span><button class="ticket" @click="pulse?.beginElement()">▶ Run scene</button></div>
-					<svg viewBox="0 0 680 180" role="img" aria-label="The page sends source through a worker to STM and receives SVG in return">
-						<defs><path id="signal-route" d="M118 70 H560 V125 H75 V92" /></defs>
-						<use href="#signal-route" fill="none" stroke="#41efde" stroke-width="2" />
-						<g v-for="(label, index) in ['Page', 'Worker', 'STM']" :key="label" :transform="'translate(' + (75 + index * 242) + ',70)'">
-							<rect x="-45" y="-20" width="90" height="40" rx="7" fill="#19152a" stroke="#bd94ff" />
-							<text y="6">{{ label }}</text>
-						</g>
-						<g class="messages"><text x="196" y="58">source →</text><text x="438" y="58">Render(source) →</text><text x="317" y="149">← SVG</text></g>
-						<circle class="scroll-pulse" r="5" fill="#9ae9de" aria-hidden="true" />
-						<circle r="5" fill="#dcff57" transform="translate(118 70)">
-							<animateMotion ref="pulse" path="M0 0 H442 V55 H-43 V22" dur="2.6s" begin="indefinite" />
-						</circle>
-					</svg>
+			<section class="scene animate">
+				<div>
+					<h2>Animate.</h2>
+					<p>An <code>animation:</code> block in the front matter tells the story step by step. mermaid.js ignores it.</p>
+					<a :href="withBase('/guide/animation')">Animated diagrams →</a>
 				</div>
+				<figure class="live">
+					<StmDiagram :source="checkout" height="22rem" @render="animate.drawn" />
+					<AnimationBar :key="animate.renders.value" :diagram="animate.element.value" />
+				</figure>
+			</section>
+			<section class="scene mockup">
+				<div>
+					<h2>Mock it up.</h2>
+					<p>A mockup is a screen written as a tree of tags, with states a reader flips between.</p>
+					<div v-if="states.length" class="looks" role="group" aria-label="Mockup state">
+						<button
+							v-for="name in states"
+							:key="name"
+							:aria-pressed="mockupState === name"
+							@click="mockupState = name"
+						>{{ name }}</button>
+					</div>
+				</div>
+				<figure class="live">
+					<StmDiagram :source="teamInvites" :state="mockupState" :autoplay="mockupState === null" height="24rem" @render="mockupDrawn" />
+					<AnimationBar v-if="mockupState === null" :key="mockup.renders.value" :diagram="mockup.element.value" />
+				</figure>
 			</section>
 			<section class="scene lighting">
 				<div class="look-heading">
@@ -57,11 +132,37 @@ const pulse = ref(null)
 						<button v-for="look in looks" :key="look" :aria-pressed="selected === look" @click="selected = look">{{ look }}</button>
 					</div>
 				</div>
-				<img class="sample" :src="withBase('/looks/' + selected.toLowerCase() + '.png')" :alt="'Workflow drawn in the ' + selected + ' look'" />
+				<StmDiagram class="sample" :source="releasePipeline" :look="selected.toLowerCase()" height="clamp(220px, 45vh, 420px)" />
+				<a :href="withBase('/guide/looks')">All ten looks →</a>
 			</section>
-			<section class="scene backstage">
-				<div><h2>Behind the scenes.</h2><p>Follow a request through the playground and back as SVG.</p></div>
-				<AnimatedDiagram name="sequence-steps" />
+			<section id="try" class="scene try">
+				<div class="look-heading">
+					<h2>Try it yourself.</h2>
+					<div class="try-tools">
+						<div class="looks" role="group" aria-label="Example">
+							<button v-for="example in examples" :key="example.name" :aria-pressed="typed === example.source" @click="choose(example)">{{ example.name }}</button>
+						</div>
+						<label>Look
+							<select v-model="tryLook">
+								<option value="">mermaid.js</option>
+								<option v-for="look in allLooks" :key="look.name" :value="look.name">{{ look.name }}</option>
+							</select>
+						</label>
+					</div>
+				</div>
+				<div class="editor">
+					<textarea v-model="typed" spellcheck="false" aria-label="Mermaid or mockup source" />
+					<figure class="live">
+						<StmDiagram :source="drawn" :look="tryLook" height="26rem" @render="rendered" @error="refused" />
+						<AnimationBar :key="editor.renders.value" :diagram="editor.element.value" />
+					</figure>
+				</div>
+				<ul class="diagnostics" aria-live="polite">
+					<li v-if="failure && !diagnostics.length" class="error">{{ failure }}</li>
+					<li v-for="(d, i) in diagnostics" :key="i" :class="d.severity">{{ where(d) }}{{ d.severity }}: {{ d.message }}</li>
+					<li v-if="!failure && !diagnostics.length" class="ok">No diagnostics</li>
+				</ul>
+				<p><a :href="withBase('/playground')">The playground</a> sets STM beside mermaid.js and shares a source by its address.</p>
 			</section>
 		</main>
 		<footer><a :href="withBase('/compare/')">Compare with mermaid.js →</a><a :href="withBase('/parity')">Parity report →</a></footer>

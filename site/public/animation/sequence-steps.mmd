@@ -1,25 +1,37 @@
 ---
-title: The playground draws a source
+title: Signing in with a single sign-on provider
 animation:
   stepDuration: 0.8s
   steps:
     - show: [msg:1]
       travel: msg:1
-      label: The page sends the source to the worker
+      label: The user opens the app
     - show: [msg:2]
       travel: msg:2
-      highlight: STM
+      label: The app sends them to the identity provider
     - show: [msg:3]
       travel: msg:3
-      label: STM returns the SVG
+      highlight: IdP
     - show: [msg:4]
       travel: msg:4
+      label: The provider returns a code
+    - show: [msg:5]
+      travel: msg:5
+      label: The app trades the code for a token
+    - show: [msg:6]
+      travel: msg:6
+    - show: [msg:7]
+      travel: msg:7
+      label: The user is signed in
 ---
 sequenceDiagram
-  participant Page
-  participant Worker
-  participant STM
-  Page->>Worker: source
-  Worker->>STM: Render(source)
-  STM-->>Worker: SVG
-  Worker-->>Page: SVG and timings
+  participant User
+  participant App
+  participant IdP as Identity provider
+  User->>App: Open the dashboard
+  App-->>User: Redirect to sign in
+  User->>IdP: Sign in with password and passkey
+  IdP-->>User: Redirect with a code
+  User->>App: Code
+  App->>IdP: Trade the code for a token
+  App-->>User: Dashboard

@@ -1,0 +1,31 @@
+---
+title: An order is placed
+animation:
+  stepDuration: 1s
+  steps:
+    - label: The shopper places the order
+      travel: Shopper -> Storefront "POST /orders"
+    - label: The order service holds the stock
+      travel: Storefront -> Orders -> Inventory "hold 2 items"
+      mark: { Inventory: ok }
+    - label: The payment provider is slow today
+      travel: Orders -> Payments "charge $48"
+      count: { at: Payments, from: 120, to: 2400, unit: ms, as: warn }
+    - label: The card is charged
+      mark: { Payments: ok }
+      badge: { at: Payments, text: paid, as: ok }
+    - label: The warehouse and the shopper hear about it
+      travel: { from: Orders, to: [Warehouse, Email], token: "order #1042", each: true }
+    - label: The shopper sees the confirmation
+      travel: Orders -> Storefront -> Shopper "201 Created"
+      mark: { Shopper: ok }
+---
+flowchart LR
+  Shopper([Shopper]) --> Storefront[Storefront]
+  Storefront --> Orders[Order service]
+  Orders --> Inventory[(Inventory)]
+  Orders --> Payments[Payment provider]
+  Orders --> Warehouse[Warehouse]
+  Orders --> Email[Email service]
+  Orders -.-> Storefront
+  Storefront -.-> Shopper

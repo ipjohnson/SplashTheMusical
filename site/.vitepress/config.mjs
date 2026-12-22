@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 const repository = 'https://github.com/ipjohnson/SplashTheMusical'
@@ -7,6 +8,14 @@ const mermaid = JSON.parse(fs.readFileSync(new URL('../node_modules/mermaid/pack
 const workerName = fs.readFileSync(new URL('../public/playground/_framework/worker-name.txt', import.meta.url), 'utf8')
 
 const base = process.env.SITE_BASE ?? '/SplashTheMusical/'
+
+// <stm-diagram> is the npm package splash-the-musical-viewer as viewers/web/build.sh builds it, over the package
+// splash-the-musical of mise run transpiled, which the build installs beside it. mise run site-viewer writes both.
+const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url))
+const viewer = fileURLToPath(new URL('../../.artifacts/viewer-web/package/dist/index.js', import.meta.url))
+if (!fs.existsSync(viewer)) {
+	throw new Error('The site needs .artifacts/viewer-web/package, which mise run site-viewer writes.')
+}
 
 export default defineConfig({
 	title: 'SplashTheMusical',
@@ -19,7 +28,13 @@ export default defineConfig({
 	cleanUrls: true,
 	lastUpdated: false,
 	srcExclude: ['README.md'],
+	vue: {
+		template: { compilerOptions: { isCustomElement: tag => tag === 'stm-diagram' } },
+	},
 	vite: {
+		resolve: { alias: [{ find: /^splash-the-musical-viewer$/, replacement: viewer }] },
+		server: { fs: { allow: [repositoryRoot] } },
+		worker: { format: 'es' },
 		define: {
 			__MERMAID_VERSION__: JSON.stringify(mermaid.version),
 			__PLAYGROUND_WORKER__: JSON.stringify(`/playground/_framework/${workerName}`),
