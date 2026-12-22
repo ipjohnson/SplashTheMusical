@@ -623,7 +623,7 @@ depends = ["transpiled"]
 run = 'bash tools/packages/cli-compare.sh $([ "${usage_no_png:-false}" = "true" ] && echo --no-png) "${usage_cases}"'
 
 [tasks.viewer-web]
-description = "Build the npm package splash-the-musical-viewer of viewers/web over the package of mise run transpiled, and its sample page, then hold the SVG <stm-diagram> draws in Chromium to .NET's and drive its input and controller. Writes .artifacts/viewer-web"
+description = "Build the npm packages splash-the-musical-editor of viewers/editor-web and splash-the-musical-viewer of viewers/web over the package of mise run transpiled, and the sample page of both, then hold the SVG <stm-diagram> draws in Chromium to .NET's and drive its input, its controller and the editor beside it. Writes .artifacts/editor-web and .artifacts/viewer-web"
 depends = ["transpiled"]
 run = "bash viewers/web/test.sh"
 

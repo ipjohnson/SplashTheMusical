@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Builds splash-the-musical-viewer and its sample page with build.sh, writes .NET's SVG of each diagram of the page with
+# Builds splash-the-musical-editor with viewers/editor-web/build.sh into .artifacts/editor-web, then
+# splash-the-musical-viewer and its sample page with build.sh, writes .NET's SVG of each diagram of the page with
 # WebViewerSvgsTests, and runs the Chromium test sample/element.test.mjs, which holds what <stm-diagram> draws to them
-# and drives its input and its controller. It needs the tarball of splash-the-musical that tools/packages/transpiled.sh
-# writes. Everything goes to .artifacts/viewer-web.
+# and drives its input, its controller and the editor beside it. It needs the tarball of splash-the-musical that
+# tools/packages/transpiled.sh writes. The rest goes to .artifacts/viewer-web.
 #
 #   viewers/web/test.sh
 #   viewers/web/test.sh --no-build     tests what build.sh wrote last
@@ -13,6 +14,7 @@ here="$repo/viewers/web"
 sample="$repo/.artifacts/viewer-web/sample"
 
 if [[ "${1:-}" != "--no-build" ]]; then
+	bash "$repo/viewers/editor-web/build.sh"
 	bash "$here/build.sh"
 fi
 if [[ ! -f "$sample/cases.txt" || ! -d "$sample/site" ]]; then

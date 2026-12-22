@@ -1050,9 +1050,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # mise run viewer-web: builds the npm package splash-the-musical-viewer of viewers/web over the tarball of
-  # transpiled-packages, and its sample page. Then WebViewerSvgsTests writes .NET's SVG of each diagram of the page, and
-  # the Chromium test holds what <stm-diagram> draws to them and drives its input and its controller.
+  # mise run viewer-web: builds the npm packages splash-the-musical-editor of viewers/editor-web and
+  # splash-the-musical-viewer of viewers/web over the tarball of transpiled-packages, and the sample page of both. Then
+  # WebViewerSvgsTests writes .NET's SVG of each diagram of the page, and the Chromium test holds what <stm-diagram>
+  # draws to them and drives its input, its controller and the editor beside it.
   viewer-web:
     name: viewer-web
     needs: transpiled-packages

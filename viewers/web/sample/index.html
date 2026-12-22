@@ -25,6 +25,11 @@
 			.bar input[type='range'] { flex: 0 1 12rem; }
 			.bar .caption { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 			.bar [aria-selected='true'], .bar [aria-pressed='true'] { font-weight: 600; background: #e3e9ff; }
+			.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1rem; }
+			.pair .source { position: relative; min-height: 20rem; border: 1px solid #d6d6db; border-radius: 6px; overflow: hidden; }
+			.pair .source > div { position: absolute; inset: 0; }
+			.pair .cm-editor { height: 100%; }
+			.pair stm-diagram { height: 26rem; }
 		</style>
 	</head>
 	<body>
@@ -35,6 +40,13 @@
 			A plain wheel scrolls this page until you click a diagram, and pans it after that. A focused diagram takes
 			<kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> and the arrow keys.
 		</p>
+		<h2>Editor</h2>
+		<p>
+			The editor of <code>splash-the-musical-editor</code> beside a diagram. It colours the source with STM's classifier,
+			gives the diagram the source a quarter of a second after the last keystroke, and underlines each problem the
+			render reports.
+		</p>
+		<div id="editor" class="pair"></div>
 		<h2>Animation</h2>
 		<p>
 			A diagram with an <code>animation:</code> block plays when it comes into view. The bar under each is the page's

@@ -2,9 +2,10 @@
   "name": "splash-the-musical-viewer-sample",
   "private": true,
   "type": "module",
-  "description": "The sample page of <stm-diagram> and its Chromium test, a host of the packages splash-the-musical, splash-the-musical-icons and splash-the-musical-viewer. viewers/web/build.sh sets each dependency to its tarball.",
+  "description": "The sample page of <stm-diagram> and its Chromium test, a host of the packages splash-the-musical, splash-the-musical-editor, splash-the-musical-icons and splash-the-musical-viewer. viewers/web/build.sh sets each dependency to its tarball.",
   "dependencies": {
     "splash-the-musical": "0.0.0",
+    "splash-the-musical-editor": "0.0.0",
     "splash-the-musical-icons": "0.0.0",
     "splash-the-musical-viewer": "0.0.0"
   },

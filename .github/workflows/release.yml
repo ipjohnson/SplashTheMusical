@@ -180,8 +180,8 @@ jobs:
         shell: bash
         run: |
           bash tools/packages/transpiled.sh
-          bash viewers/web/build.sh
           bash viewers/editor-web/build.sh
+          bash viewers/web/build.sh
           version=${GITHUB_REF_NAME#v}
           mkdir -p .artifacts/npm-release
           for name in splash-the-musical splash-the-musical-icons splash-the-musical-cli; do

@@ -5,7 +5,8 @@
 // It holds the SVG each element receives from its Worker, and the SVG it draws in its shadow root, to .NET's. Then it
 // drives the input and the controller: a plain wheel scrolls the page until the diagram is clicked, ctrl and the wheel
 // zoom about the pointer, the keys, the controller's calls, the events, a host's layer moved by stm-camerachange, stm-click
-// and stm-dblclick, and the sources of an attribute and of text.
+// and stm-dblclick, and the sources of an attribute and of text. Then the editor beside a diagram: its colours, a
+// redraw as it is typed into, and the lint mark of a refused token.
 // Then the animation's playback, a mockup's states, the ways a host gives a renderer icons, and the groups of a
 // collapsible flowchart, with the time a click takes.
 import { after, before, test } from 'node:test';
@@ -21,6 +22,11 @@ const cases = JSON.parse(readFileSync(join(here, 'cases.json'), 'utf8'));
 const expected = join(here, 'dotnet');
 const renderTimeout = Number(process.env.STM_VIEWER_TEST_TIMEOUT) || 180_000;
 
+const editorCase = 'viewers/web/sample/editor.mmd';
+// Typed on a line of its own at the end of the editor's flowchart, where the parser refuses refusedToken.
+const refusedTyping = '\n  Home --> end';
+const refusedToken = 'end';
+const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
 const iconsCase = 'icons: a set the page adds';
 const flowCase = 'site/public/animation/flow.mmd';
 const requestFlowCase = 'tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd';
@@ -502,6 +508,83 @@ test('stm-render-error and stm-render carry the length of the source a diagnosti
 		warned.map(({ severity, line, column, length }) => ({ severity, line, column, length })),
 		[{ severity: 'warning', line: 1, column: 1, length: directive.length }],
 	);
+});
+
+test("the editor colours a keyword, an arrow and a string with the light theme's classes", async () => {
+	const runs = await page.evaluate(() => {
+		const { stmLightHighlightStyle, stmTags } = window.stmEditor;
+		const spans = [...document.querySelectorAll('#editor .cm-content .cm-line span')];
+		const runs = {};
+		for (const kind of ['keyword', 'operator', 'string']) {
+			const classes = (stmLightHighlightStyle.style([stmTags[kind]]) ?? '').split(' ').filter((name) => name !== '');
+			runs[kind] = { classes, texts: spans.filter((span) => classes.length > 0 && classes.every((name) => span.classList.contains(name))).map((span) => span.textContent) };
+		}
+
+		return runs;
+	});
+	assert.equal(new Set(Object.values(runs).map((run) => run.classes.join(' '))).size, 3);
+	assert.ok(runs.keyword.texts.includes('subgraph'), `the keyword runs are ${JSON.stringify(runs.keyword.texts)}`);
+	assert.ok(runs.operator.texts.includes('-->'), `the operator runs are ${JSON.stringify(runs.operator.texts)}`);
+	assert.ok(runs.string.texts.includes('"Paid?"'), `the string runs are ${JSON.stringify(runs.string.texts)}`);
+});
+
+test('typing into the editor redraws the diagram beside it', async () => {
+	const diagram = await element(editorCase);
+	await diagram.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+	assert.equal(await diagram.evaluate((element) => element.shadowRoot.querySelector('.canvas > g > svg > svg [data-id="Home"]')), null);
+
+	await putCursorAtEnd();
+	await page.keyboard.type('  Door --> Home[Home]');
+	await page.waitForFunction((element) => element.shadowRoot.querySelector('.canvas > g > svg > svg [data-id="Home"][id]') !== null, { timeout: 10_000 }, diagram);
+	const shown = await page.evaluate(() => ({
+		doc: window.stmEditorView.state.doc.toString(),
+		source: document.querySelector(`#editor stm-diagram`).source,
+		marks: document.querySelectorAll('#editor .cm-lintRange').length,
+	}));
+	assert.ok(shown.doc.endsWith('\n  Door --> Home[Home]'), JSON.stringify(shown.doc));
+	assert.equal(shown.source, shown.doc);
+	assert.equal(shown.marks, 0);
+});
+
+test('a token the render refuses is marked in the editor over the extent of its diagnostic, and undo clears the mark', async () => {
+	const diagram = await element(editorCase);
+	await diagram.evaluate((element) => {
+		element.stmErrors = [];
+		element.addEventListener('stm-render-error', (event) => element.stmErrors.push(event.detail));
+	});
+	await putCursorAtEnd();
+	await page.keyboard.type(refusedTyping);
+	await page.waitForSelector('#editor .cm-lintRange-error', { timeout: 10_000 });
+	const marked = await page.evaluate(() => {
+		const source = window.stmEditorView.state.doc.toString();
+		const element = document.querySelector('#editor stm-diagram');
+		const [diagnostic] = element.stmErrors.at(-1).diagnostics;
+		return {
+			source,
+			drawn: element.source,
+			diagnostic,
+			range: window.stmEditor.diagnosticRange(source, diagnostic),
+			text: [...document.querySelectorAll('#editor .cm-lintRange-error')].map((span) => span.textContent).join(''),
+			gutter: document.querySelectorAll('#editor .cm-lint-marker-error').length,
+		};
+	});
+	assert.equal(marked.drawn, marked.source);
+	assert.equal(marked.diagnostic.severity, 'error');
+	assert.ok(marked.diagnostic.length > 0, JSON.stringify(marked.diagnostic));
+	assert.equal(marked.range.to - marked.range.from, marked.diagnostic.length);
+	assert.equal(marked.text, marked.source.slice(marked.range.from, marked.range.to));
+	assert.equal(marked.text, refusedToken);
+	assert.equal(marked.gutter, 1);
+
+	await page.keyboard.down(modifier);
+	await page.keyboard.press('KeyZ');
+	await page.keyboard.up(modifier);
+	await page.waitForFunction(
+		(element) => element.source === window.stmEditorView.state.doc.toString() && document.querySelector('#editor .cm-lintRange') === null,
+		{ timeout: 10_000 },
+		diagram,
+	);
+	assert.ok((await page.evaluate(() => window.stmEditorView.state.doc.toString())).endsWith('\n  Door --> Home[Home]'));
 });
 
 test('the source attribute and the text content draw as the property does', async () => {
@@ -1158,6 +1241,15 @@ function atRest(diagram) {
 
 function element(id) {
 	return page.$(`stm-diagram[data-case="${id}"]`);
+}
+
+/** Focuses the sample page's editor with its cursor at the end of its document. */
+function putCursorAtEnd() {
+	return page.evaluate(() => {
+		const view = window.stmEditorView;
+		view.focus();
+		view.dispatch({ selection: { anchor: view.state.doc.length } });
+	});
 }
 
 const hostSource = 'flowchart LR\n  Order[Order placed] --> Packed[Packed]\n  Packed --> Shipped[Shipped]\n';

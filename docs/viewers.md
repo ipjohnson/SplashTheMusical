@@ -41,7 +41,8 @@ diagnostics, a light and a dark theme, and `stmDiagramSync`, which gives an `<st
 delay after each run of edits and marks the diagnostics of its `stm-render` and `stm-render-error`. It depends on
 `splash-the-musical` and CodeMirror, not on `splash-the-musical-viewer`, so the viewer keeps no dependency.
 [Its README](../viewers/editor-web/README.md) gives the bytes it adds to a page and how a host with another editor,
-such as Monaco, uses the classifier and the diagnostics.
+such as Monaco, uses the classifier and the diagnostics. The sample page of `viewers/web` puts it beside an
+`<stm-diagram>`, as [the web viewer](#the-web-viewer) says.
 
 The Flutter viewer is the pub package `splash_the_musical_viewer`, whose source is `viewers/flutter`. It holds the
 widget `StmDiagram`, which takes a source, and its `StmDiagramController`, which a host passes in or reads from the
@@ -128,15 +129,22 @@ clicked. The zoom is stopped through `stm-dblclick` rather than the `dblclick`'s
 element's own `dblclick` listener runs before a host's listener on the element.
 
 `viewers/web/build.sh` builds the package over the tarball of `mise run transpiled` and the sample page, a host of
-both tarballs and of `splash-the-musical-icons`. The page draws animated diagrams with a control bar, mockups with
-state tabs, a diagram given its icons in each way, collapsible flowcharts and the first corpus case of each folder.
-`mise run viewer-web` runs it, has `WebViewerSvgsTests` write .NET's SVG of each diagram of the page, and runs the
-Chromium test `viewers/web/sample/element.test.mjs`. That test holds the SVG each element receives, and the SVG it
+both tarballs and of `splash-the-musical-icons` and `splash-the-musical-editor`. The page opens on an editor of
+`stmEditor` beside a diagram, starting on the flowchart `viewers/web/sample/editor.mmd` with subgraphs and edge labels.
+Below it the page draws animated diagrams with a control bar, mockups with state tabs, a diagram given its icons in
+each way, collapsible flowcharts and the first corpus case of each folder. The editor's tarball is the one
+`viewers/editor-web/build.sh` writes, and `build.sh` runs that script when `.artifacts/editor-web/npm` has none of the
+library's version. `mise run viewer-web` runs `viewers/web/test.sh`, which builds the editor's package and then runs
+`build.sh`, has `WebViewerSvgsTests` write .NET's SVG of each diagram of the page, and runs the Chromium test
+`viewers/web/sample/element.test.mjs`. That test holds the SVG each element receives, and the SVG it
 draws as the browser serializes it, to .NET's, and drives the wheel, the keys, the controller, a resize and the
 sources. It plays, seeks and steps an animation and checks the drawing at each step end, flips a mockup's states,
 counts the calls of a loader and the requests of the `icons` attribute, and opens and closes groups. On a flowchart
 of 104 nodes in 8 groups it times six clicks, and fails when the median first motion comes after 100 ms or a motion
-lasts over 300 ms. It takes the median because a busy machine can hold one click up.
+lasts over 300 ms. It takes the median because a busy machine can hold one click up. In the editor it finds the
+classes of the light theme's highlight style on a keyword, an arrow and a string. It types a node and waits for the
+diagram to draw it, types a token the parser refuses and finds the lint mark over the text that `diagnosticRange`
+gives for the diagnostic of `stm-render-error`, and undoes the edit with the keyboard, which clears the mark.
 `mise run viewer-web-sample` serves the page.
 
 ## The kernel
@@ -584,6 +592,8 @@ The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/sr
 - **The web editor:** `mise run editor-web` runs the node tests of `splash-the-musical-editor` over its packed
   tarball. They hold the highlighting of sources of several types to the spans of `SourceClassifier.classify`, each
   kind's tag to its standard tag, the marks of diagnostics at the edges of a line and of the source, and the pairing
-  with a fake `<stm-diagram>`: the delay, the marks of each event and their mapping through later edits.
+  with a fake `<stm-diagram>`: the delay, the marks of each event and their mapping through later edits. The Chromium
+  test of `mise run viewer-web` types into the editor of the sample page beside a real `<stm-diagram>`, as
+  [the web viewer](#the-web-viewer) says.
 - **The web viewer's drawing:** the Chromium test of `mise run viewer-web` holds the SVG `<stm-diagram>` draws to .NET's
   for the diagrams of its sample page, as [the web viewer](#the-web-viewer) says.

@@ -1,5 +1,5 @@
 // Writes the diagrams of the sample page: the first case of each folder of corpus, as tools/packages/cli-compare.sh
-// picks them, the animated diagrams, the mockups, the diagrams with icons and the collapsible flowcharts. cases.json holds each with its source for
+// picks them, the editor's first source, the animated diagrams, the mockups, the diagrams with icons and the collapsible flowcharts. cases.json holds each with its source for
 // the page, and cases.txt holds .NET's renderer and the path of each for WebViewerSvgsTests, which writes .NET's SVGs.
 //
 //   node viewers/web/sample/cases.mjs <repo> <out>
@@ -17,6 +17,7 @@ if (!repo || !out) {
 const cases = [];
 const add = (group, path, renderer = 'default', dotnet = 'default', id = path) => cases.push({ id, group, renderer, dotnet, path });
 
+add('editor', 'viewers/web/sample/editor.mmd');
 add('animation', 'site/public/animation/flow.mmd');
 add('animation', 'tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd');
 add('animation', 'site/public/animation/flowchart-endings.mmd');
