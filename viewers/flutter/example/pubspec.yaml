@@ -1,5 +1,5 @@
 name: splash_the_musical_viewer_example
-description: Draws corpus cases of every diagram type STM draws, a diagram with icons and an animated diagram's still with StmDiagram.
+description: Draws corpus cases of every diagram type STM draws, a diagram with icons and an animated diagram's still with StmDiagram, and edits a sample's source with StmSourceEditor.
 publish_to: none
 version: 0.1.0
 
@@ -35,5 +35,15 @@ flutter:
         - asset: fonts/LiberationSans-Italic.ttf
           style: italic
         - asset: fonts/LiberationSans-BoldItalic.ttf
+          weight: 700
+          style: italic
+    - family: Liberation Mono
+      fonts:
+        - asset: fonts/LiberationMono-Regular.ttf
+        - asset: fonts/LiberationMono-Bold.ttf
+          weight: 700
+        - asset: fonts/LiberationMono-Italic.ttf
+          style: italic
+        - asset: fonts/LiberationMono-BoldItalic.ttf
           weight: 700
           style: italic

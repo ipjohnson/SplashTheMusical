@@ -102,7 +102,7 @@ They are not on pub.dev.
 |---|---|
 | splash_the_musical | Mermaid diagrams in Dart, the .NET library transpiled |
 | splash_the_musical_icons | The icon packs of SplashTheMusical.IconPacks |
-| splash_the_musical_viewer | The Flutter viewer StmDiagram |
+| splash_the_musical_viewer | The Flutter viewer StmDiagram and the source editor StmSourceField |
 
 A Flutter app depends on the viewer by git, and pub resolves splash_the_musical from the same tag:
 

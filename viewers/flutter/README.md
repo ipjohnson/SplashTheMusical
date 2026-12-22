@@ -33,6 +33,17 @@ The labels are sized with the widths of Liberation Sans, and the drawing names t
 font, so an app that wants the text to fit registers Liberation Sans itself. The repository's `docs/viewers.md`
 describes the controller, the input, the icons and the animation player.
 
+## Edit
+
+```dart
+Widget editor() => const StmSourceEditor(initialSource: 'flowchart LR\n  A[Start] --> B[Done]');
+```
+
+`StmSourceEditor` puts the source editor `StmSourceField` beside a `StmDiagram` of its text. The field colours the
+source, underlines each problem the render reports with a wavy line, numbers its lines, undoes and redoes, and indents
+with Tab. Its theme `StmSourceTheme` names the font family Liberation Mono, which the app registers as it does
+Liberation Sans, or replaces.
+
 ## Licence
 
 MIT. `THIRD-PARTY-NOTICES.md` lists the code SplashTheMusical is derived from and the licence of each.

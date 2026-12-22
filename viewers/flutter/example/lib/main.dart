@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:splash_the_musical_viewer/splash_the_musical_viewer.dart';
 
+import 'editor_page.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final icons = await StmAssetIcons.load(['assets/icons/demo.json']);
@@ -133,7 +135,20 @@ class _ExamplePageState extends State<ExamplePage> {
       ],
     );
     return Scaffold(
-      appBar: AppBar(title: Text('${sample.group}: ${sample.name}')),
+      appBar: AppBar(
+        title: Text('${sample.group}: ${sample.name}'),
+        actions: [
+          IconButton(
+            tooltip: 'Edit the source',
+            icon: const Icon(Icons.edit),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => EditorPage(renderer: widget.renderer, title: sample.name, source: sample.source),
+              ),
+            ),
+          ),
+        ],
+      ),
       drawer: wide ? null : Drawer(child: list),
       body: wide
           ? Row(
