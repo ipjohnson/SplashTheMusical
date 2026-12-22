@@ -5,6 +5,7 @@ name: Release
 # tools/packages/pack.sh fails without. The tag must equal the Version of Directory.Build.props, such as v0.0.1-alpha,
 # and its commit must be on main. nuget.org refuses a version it already has, so each release takes a new version.
 # After the push to nuget.org, the job dart commits the Dart packages to the branch dart with the tag dart-v<version>.
+# The job npm then publishes the npm packages of the same commit at the same version.
 on:
   push:
     tags:
@@ -143,3 +144,73 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
             push --atomic origin "$commit:refs/heads/dart" "refs/tags/$tag:refs/tags/$tag"
+
+  # Publishes the npm packages of the same commit at the same version, after the NuGet packages: splash-the-musical,
+  # splash-the-musical-icons, splash-the-musical-cli and splash-the-musical-viewer, in that order, because the last two
+  # depend on the first two. npm trades the run's OIDC token for a publish under each package's trusted publisher for
+  # this repository and release.yml, and adds the provenance itself. npm attaches a trusted publisher only to a package
+  # that exists, so the job skips a package npm does not have with a warning. Its first version is published by hand
+  # from the artifact npm-packages, and then its trusted publisher is added. A version npm already has is skipped, so a
+  # rerun publishes only what a failed run did not.
+  npm:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # No registry-url: setup-node would write a placeholder token that npm sends instead of the OIDC token.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23"
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
+      - name: Write the npm packages
+        shell: bash
+        run: |
+          bash tools/packages/transpiled.sh
+          bash viewers/web/build.sh
+          version=${GITHUB_REF_NAME#v}
+          mkdir -p .artifacts/npm-release
+          for name in splash-the-musical splash-the-musical-icons splash-the-musical-cli; do
+            cp ".artifacts/transpiled/npm/$name-$version.tgz" .artifacts/npm-release/
+          done
+          cp ".artifacts/viewer-web/npm/splash-the-musical-viewer-$version.tgz" .artifacts/npm-release/
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-packages
+          path: .artifacts/npm-release
+          if-no-files-found: error
+
+      # Node 22's npm 10 cannot publish with an OIDC token.
+      - name: Install npm 12
+        run: npm install --global npm@12.2.3
+
+      - name: Publish to npm
+        shell: bash
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          for name in splash-the-musical splash-the-musical-icons splash-the-musical-cli splash-the-musical-viewer; do
+            if ! npm view "$name" name > /dev/null 2>&1; then
+              echo "::warning::npm has no package $name. Publish $name-$version.tgz of the artifact npm-packages by hand, then add release.yml as its trusted publisher."
+              continue
+            fi
+            if [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]; then
+              echo "$name $version is on npm already."
+              continue
+            fi
+            npm publish ".artifacts/npm-release/$name-$version.tgz" --access public --tag latest
+          done
