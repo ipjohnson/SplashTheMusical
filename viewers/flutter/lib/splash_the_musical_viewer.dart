@@ -17,7 +17,16 @@ export 'package:splash_the_musical/splash_the_musical.dart'
         AnimationView,
         Camera,
         CameraLimits,
+        CollapseGroup,
+        CollapseLayers,
+        CollapseMotion,
+        CollapseMotionKind,
+        CollapsePart,
+        CollapsePlan,
+        CollapseState,
+        CollapseTransition,
         DiagnosticSeverity,
+        DiagramGroup,
         HitIndex,
         HitTarget,
         IIconProvider,
@@ -25,6 +34,7 @@ export 'package:splash_the_musical/splash_the_musical.dart'
         IconPack,
         IconRegistry,
         MermaidDiagnostic,
+        PlayerEnding,
         PlayerTimeline,
         ViewerPoint,
         ViewerRect,
@@ -33,5 +43,6 @@ export 'package:splash_the_musical/splash_the_musical.dart'
 export 'src/asset_icons.dart';
 export 'src/stm_diagram.dart';
 export 'src/stm_diagram_controller.dart' hide StmDiagramControllerBinding;
-export 'src/stm_drawing.dart' show StmAnimation, StmDrawing, StmRenderException, StmStep;
+export 'src/stm_drawing.dart'
+    show StmAnimation, StmCollapseParts, StmDrawing, StmRenderException, StmRenderRequest, StmStep;
 export 'src/stm_renderer.dart';

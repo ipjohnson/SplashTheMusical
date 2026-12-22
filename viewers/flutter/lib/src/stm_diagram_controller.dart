@@ -75,6 +75,15 @@ class StmDiagramController {
   final _time = ValueNotifier<double>(0);
   final _currentStep = ValueNotifier<int>(-1);
   final _isPlaying = ValueNotifier<bool>(false);
+  var _autoplay = true;
+  CollapseState? _collapse;
+  final _closedGroups = ValueNotifier<List<String>>(const []);
+  void Function()? _onGroups;
+  ({String? group})? _pendingToggle;
+  StmCollapse? _collapsing;
+  final _collapseTime = ValueNotifier<double?>(null);
+  final _flown = <String, ({double scale, double x, double y, int moves})>{};
+  var _moves = 0;
 
   /// The controller of the nearest StmDiagram above the context.
   static StmDiagramController? of(BuildContext context) =>
@@ -100,6 +109,7 @@ class StmDiagramController {
 
   /// Fits the whole diagram in the widget's box, and fits again on each resize until the camera moves.
   void fit({bool animate = true}) {
+    _moves++;
     final drawing = _drawing;
     final viewport = _viewport;
     if (drawing == null || viewport == null) {
@@ -111,6 +121,7 @@ class StmDiagramController {
 
   /// Sets the scale to 1 about the middle of the widget's box.
   void actualSize({bool animate = true}) {
+    _moves++;
     final viewport = _viewport;
     if (viewport == null || _drawing == null) {
       return;
@@ -122,6 +133,7 @@ class StmDiagramController {
   /// Fits the element with the id, a diagram's id such as a node's name or an SVG id, in the widget's box. False when
   /// the drawing has no such element.
   bool zoomTo(String id, {bool animate = true}) {
+    _moves++;
     final drawing = _drawing;
     final viewport = _viewport;
     final bounds = drawing?.hits.bounds(id);
@@ -135,6 +147,7 @@ class StmDiagramController {
 
   /// Multiplies the scale by the factor about the point of the widget's box, its middle when none is given.
   void zoomBy(double factor, {Offset? focalPoint, bool animate = false}) {
+    _moves++;
     final viewport = _viewport;
     if (viewport == null || _drawing == null) {
       return;
@@ -147,6 +160,7 @@ class StmDiagramController {
 
   /// Moves the drawing by the offset in the widget's pixels, held within the limits' margin of the diagram.
   void panBy(Offset offset, {bool animate = false}) {
+    _moves++;
     if (_viewport == null || _drawing == null) {
       return;
     }
@@ -156,6 +170,7 @@ class StmDiagramController {
 
   /// Pans by [pan] and zooms by [factor] about [focalPoint] in one move, as a drag or a pinch does.
   void gesture(Offset pan, double factor, Offset focalPoint) {
+    _moves++;
     if (_viewport == null || _drawing == null) {
       return;
     }
@@ -211,6 +226,70 @@ class StmDiagramController {
   /// Shows the end of the previous step, paused.
   void previousStep() => _player((timing, now) => timing.previousStep(now));
 
+  /// The names of a mockup's states, and empty for every other diagram and before the first drawing.
+  List<String> get states => _drawing?.states ?? const [];
+
+  /// The state drawn, or null when the drawing shows every state or the diagram has none.
+  String? get state => _drawing?.state;
+
+  /// Every ending of the drawing's animation in source order, and empty for an animation without endings.
+  List<PlayerEnding> get endings => _animation?.timeline.endings.toList() ?? const [];
+
+  /// A collapsible flowchart's subgraphs, each with whether the drawing shows it closed, and empty otherwise.
+  List<DiagramGroup> get groups => _drawing?.groups ?? const [];
+
+  /// The ids of the closed groups, in the order of [groups].
+  ValueListenable<List<String>> get closedGroups => _closedGroups;
+
+  /// Whether the group is closed. An id that names no group is not.
+  bool isGroupClosed(String id) => _collapse?.isClosed(id) ?? false;
+
+  /// Opens a closed group and closes an open one, as a tap on its title does. False when nothing changed.
+  bool toggleGroup(String id) => _changeGroups((state) => state.toggle(id), id);
+
+  /// Opens a group and each group that holds it. The groups inside it keep their state.
+  bool openGroup(String id) => _changeGroups((state) => state.open(id), id);
+
+  /// Closes a group. The groups inside it keep their state.
+  bool closeGroup(String id) => _changeGroups((state) => state.close(id), id);
+
+  /// Opens every group.
+  bool openAllGroups() => _changeGroups((state) => state.openAll(), null);
+
+  /// Closes every group, so the drawing shows the groups at the top and each opens to the groups inside it.
+  bool closeAllGroups() => _changeGroups((state) => state.closeAll(), null);
+
+  bool _changeGroups(CollapseState Function(CollapseState state) change, String? group) {
+    final state = _collapse;
+    if (state == null) {
+      return false;
+    }
+    final next = change(state);
+    if (listEquals(next.closed.toList(), state.closed.toList())) {
+      return false;
+    }
+    _collapse = next;
+    _closedGroups.value = List.unmodifiable(next.closed);
+    _pendingToggle = (group: group);
+    _onGroups?.call();
+    return true;
+  }
+
+  void _showCollapse() {
+    final collapsing = _collapsing;
+    if (collapsing == null) {
+      _collapseTime.value = null;
+      return;
+    }
+    final t = _now - collapsing.start;
+    if (t >= CollapseTransition.Duration) {
+      _collapsing = null;
+      _collapseTime.value = null;
+      return;
+    }
+    _collapseTime.value = t;
+  }
+
   double get _now => _clock.elapsedMicroseconds / Duration.microsecondsPerSecond;
 
   void _player(void Function(PlayerTiming timing, double now) call) {
@@ -223,6 +302,16 @@ class StmDiagramController {
   }
 
   void _showPlayer() {
+    if (_collapsing != null) {
+      _showCollapse();
+      final ticker = _playerTicker;
+      if (ticker != null && !ticker.isActive) {
+        ticker.start();
+      }
+      if (_collapsing != null && (_timing == null || !_timing!.isPlaying)) {
+        return;
+      }
+    }
     final timing = _timing;
     final animation = _animation;
     if (timing == null || animation == null) {
@@ -250,12 +339,21 @@ class StmDiagramController {
     }
   }
 
-  void _setAnimation(StmAnimation? animation) {
+  void _setAnimation(StmAnimation? animation, {bool atEnd = false, bool sameSource = false}) {
     if (identical(animation, _animation)) {
       return;
     }
+    final last = _timing;
     _animation = animation;
-    _timing = animation == null ? null : PlayerTiming(animation.timeline, _now, !_animations, null);
+    if (animation != null && last != null && sameSource) {
+      // Another ending, look or state of the same source goes on from where the last drawing was.
+      last.chooseEnding(animation.timeline, _now);
+      _timing = last;
+    } else {
+      _timing = animation == null
+          ? null
+          : PlayerTiming(animation.timeline, _now, !_animations, atEnd || !_autoplay ? false : null);
+    }
     _frame.value = null;
     _showPlayer();
   }
@@ -324,6 +422,8 @@ class StmDiagramController {
     _transition = null;
     _playerTicker?.dispose();
     _playerTicker = null;
+    _collapsing = null;
+    _onGroups = null;
   }
 
   /// Releases the listenables. A controller the host made is the host's to dispose, after its widget is gone.
@@ -335,6 +435,8 @@ class StmDiagramController {
     _time.dispose();
     _currentStep.dispose();
     _isPlaying.dispose();
+    _closedGroups.dispose();
+    _collapseTime.dispose();
   }
 }
 
@@ -350,6 +452,8 @@ extension StmDiagramControllerBinding on StmDiagramController {
 
   void detach() => _dispose();
 
+  set autoplay(bool value) => _autoplay = value;
+
   set animations(bool value) {
     if (value == _animations) {
       return;
@@ -364,6 +468,18 @@ extension StmDiagramControllerBinding on StmDiagramController {
 
   /// The state of the animation's layers at [time], null for a still drawing.
   ValueListenable<AnimationFrame?> get frame => _frame;
+
+  /// The motion of a group that opens or closes, null while none plays.
+  StmCollapse? get collapsing => _collapsing;
+
+  /// The seconds since the motion of a group started, null while none plays.
+  ValueListenable<double?> get collapseTime => _collapseTime;
+
+  /// The closed groups the next render draws, or null for those the source closes.
+  List<String>? get closedForRender => _collapse == null ? null : List.of(_collapse!.closed);
+
+  /// Where the widget asks for a new drawing when the closed groups change.
+  set onGroups(void Function()? value) => _onGroups = value;
 
   /// The camera of this frame. It is [camera]'s value apart from the frame of a resize, whose camera [camera] gets
   /// after the frame.
@@ -402,8 +518,20 @@ extension StmDiagramControllerBinding on StmDiagramController {
 
   void _setDrawing(StmDrawing drawing) {
     final first = _drawing == null;
+    final before = _drawing;
     _drawing = drawing;
-    _setAnimation(drawing.animation);
+    _setCollapse(drawing);
+    final sameSource = before?.source == drawing.source;
+    final toggle = _pendingToggle;
+    _pendingToggle = null;
+    final from = before?.parts;
+    final to = drawing.parts;
+    if (toggle != null && from != null && to != null && _viewport != null) {
+      _setAnimation(drawing.animation, atEnd: true);
+      _playCollapse(from, to, toggle.group);
+      return;
+    }
+    _setAnimation(drawing.animation, sameSource: sameSource);
     final viewport = _viewport;
     if (viewport == null || viewport.width <= 0 || viewport.height <= 0) {
       return;
@@ -413,6 +541,74 @@ extension StmDiagramControllerBinding on StmDiagramController {
       _go(Camera.fit(drawing.viewBox, viewport, padding, limits), false);
     } else {
       _go(_clamp(_base(false)), false);
+    }
+  }
+}
+
+/// A motion of a group that plays: the plan, the parts of the drawing before and after, and when it started.
+final class StmCollapse {
+  StmCollapse(this.plan, this.before, this.after, this.start);
+
+  final CollapsePlan plan;
+  final StmCollapseParts before;
+  final StmCollapseParts after;
+  final double start;
+}
+
+extension on StmDiagramController {
+  void _setCollapse(StmDrawing drawing) {
+    final groups = drawing.groups;
+    if (groups.isEmpty) {
+      _collapse = null;
+      _closedGroups.value = const [];
+      return;
+    }
+    final state = CollapseState(
+      [for (final group in groups) CollapseGroup(group.id, group.parent)],
+      [
+        for (final group in groups)
+          if (group.collapsed) group.id,
+      ],
+    );
+    _collapse = state;
+    _closedGroups.value = List.unmodifiable(state.closed);
+  }
+
+  /// The camera holds the clicked title where it was, the parts move as the kernel plans, and the camera brings an
+  /// opened group into view by the least move, or goes back to where it was before it did so when the group closes
+  /// again. Open all and close all fit the diagram.
+  void _playCollapse(StmCollapseParts before, StmCollapseParts after, String? group) {
+    final plan = CollapseTransition.plan(before.parts.values.toList(), after.parts.values.toList(), group);
+    _commit();
+    _ticker?.stop();
+    _transition = null;
+    final camera = group == null ? _camera.value : _camera.value.holding(plan.heldFrom, plan.heldTo);
+    _moved = true;
+    _camera.value = camera;
+    if (_animations) {
+      _collapsing = StmCollapse(plan, before, after, _now);
+      _showPlayer();
+    }
+    final viewport = _viewport!;
+    var target = camera;
+    final opened = plan.opened;
+    if (group == null) {
+      target = Camera.fit(_drawing!.viewBox, viewport, padding, limits);
+      _flown.clear();
+    } else if (opened != null) {
+      target = camera.reveal(opened, viewport, padding, limits);
+      if (target != camera) {
+        final at = camera.toScreen(plan.heldTo.x, plan.heldTo.y);
+        _flown[group] = (scale: camera.scale, x: at.x, y: at.y, moves: _moves);
+      }
+    } else {
+      final flown = _flown.remove(group);
+      if (flown != null && flown.moves == _moves) {
+        target = Camera(flown.scale, flown.x - plan.heldTo.x * flown.scale, flown.y - plan.heldTo.y * flown.scale);
+      }
+    }
+    if (target != camera) {
+      _go(target, true);
     }
   }
 }

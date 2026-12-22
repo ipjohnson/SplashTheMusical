@@ -131,7 +131,7 @@ public class SankeyRenderTests
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  sankey:\n    labelStyle: outlined\n---\nsankey\n  a,b,10\n", new RenderOptions { Output = SvgOutput.Attributes }));
 		svg.Should().NotContain("<style");
 		svg.Should().Contain("<text class=\"sankey-label-bg\" x=\"16\" text-anchor=\"start\" stroke=\"#ececff\" stroke-width=\"4\" stroke-linejoin=\"round\"", $"{svg}");
-		svg.Should().Contain("<g class=\"link\" fill=\"none\" stroke-opacity=\"0.5\"><linearGradient");
+		svg.Should().Contain("<g class=\"link\" fill=\"none\" stroke=\"none\" stroke-opacity=\"0.5\"><linearGradient");
 	}
 
 	[VerifyTest]

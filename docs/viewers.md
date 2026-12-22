@@ -193,7 +193,8 @@ viewers be aligned: "I'd like you to align them on what's the best solution".
 | `Collapsible` | For a flowchart with subgraphs, sets the layout `dread.levels` in the site config unless that config or the source names a layout, and gives the drawing's `Groups` from `Mermaid.Groups` |
 | `CollapsedGroups` | With `Collapsible`, sets `RenderOptions.CollapsedGroups` |
 
-The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn and the `Groups`.
+The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn, the `Groups` and the `Options` it was
+rendered with, the first state of a mockup included, so a second render with them draws the same diagram.
 
 Each viewer gives a host the same settings and the same controller names for what the kernel shares:
 
@@ -208,8 +209,8 @@ Each viewer gives a host the same settings and the same controller names for wha
 | Groups | `collapsible`, `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups`, `closeAllGroups` | The same |
 | Icons | `icons.add`, `icons.use`, the `icons` attribute and `bundledIcons` | `StmAssetIcons` and an `IIconProvider`. The owner said on 2026-12-20 that each platform loads icons its own way |
 
-The web column is built. Of the Flutter column, the camera, the playback and `look` are built, and the rest is the
-Flutter viewer's to add.
+Both columns are built. `StmDiagram` passes its settings to the render isolate as a `StmRenderRequest`, which it turns
+into the `ViewerRequest`, and `StmDiagramController` gives `states`, `state` and `endings`.
 
 ### The collapse state
 
@@ -286,7 +287,7 @@ nothing again.
   event of the page's thread. The example does not build for the web yet: dart2js refuses integer literals of
   `splash_the_musical` that JavaScript cannot hold, as ipjohnson/SplashTheMusical#939 records. Several widgets may
   share one renderer, and a widget given none makes its own.
-- **What it gives back.** The render isolate parses with `tryParse` and renders the document with `renderDocument`, as
+- **What it gives back.** The render isolate parses with `tryParse` and draws the document with `ViewerRender.draw`, as
   the web viewer's Worker does. `StmDrawing` holds the SVG, its `viewBox`, a `HitIndex` and the diagnostics of the
   parse and the render. A source that does not render fails with `StmRenderException`, which carries the diagnostics.
 - **Bounds.** The render isolate measures the attribute output, because neither `RenderedSvg` nor `AnimatedSvg` gives
@@ -335,8 +336,8 @@ The first frame of motion comes within 100 ms of a click. A transition of the ca
 
 ## Collapse and expand
 
-The web viewer has it, with the attribute `collapsible`. The Flutter viewer does not yet. Only a flowchart's
-subgraphs collapse, as in the core.
+The web viewer has it with the attribute `collapsible`, and the Flutter viewer with `StmDiagram.collapsible`. Only a
+flowchart's subgraphs collapse, as in the core.
 
 - A click or Enter on a group's title opens the group in place if it is closed, and closes it if it is open. A closed
   group is one node, and the whole node is its title.
@@ -348,12 +349,33 @@ subgraphs collapse, as in the core.
 - The groups inside a group keep their state when it closes and opens. After close all, each group opens to one
   level.
 - The controller has `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups` and
-  `closeAllGroups`, and the element fires `stm-groupschange` with the time the click took.
+  `closeAllGroups`. The web element fires `stm-groupschange` with the time the click took, and the Flutter
+  controller's `closedGroups` is a listenable.
 
 The motion of a click is the plan of [the motion of a collapse](#the-motion-of-a-collapse). The web viewer plays it
 with the Web Animations API in `viewers/web/src/collapse.ts`. A line that keeps its path commands changes shape, and
 the other lines fade, the old ones out and the new ones in. With reduced motion the new drawing replaces the old one
 with no motion, and the camera still holds the title.
+
+The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/src/stm_collapse_painter.dart`:
+
+- The render isolate draws a collapsible flowchart a second time, with `CollapseLayers.Render` of the core and the
+  `ViewerDrawing.Options` of `ViewerRender.Draw`'s drawing. It puts each node and group on a layer of its own, and the
+  edges with their labels in the `static:<n>` layers between. `AnimatedLayer.Box` gives each node's and group's box,
+  and a group's `AnimatedLayer.Shape` cuts its frame out of its title. `StmCollapseParts` measures them as
+  `CollapsePart`s: a node or a closed group by its box, and an open group by its frame with the middle of its title.
+- A node moves from its old box's middle. A frame's rectangle is scaled from its old box to its new one, and its title
+  moves with the middle of the box's top, except the opened group's, which the camera holds. What appears fades in.
+  Copies of what left, and of a closed group's shrinking frame, are drawn over the new drawing as they fade out. Every
+  line fades, the old ones out by `EarlyEnd` and the new ones in from `LateBegin`: the Flutter viewer does not change a
+  line's shape.
+- The easing is `cubic-bezier(0.4, 0, 0.2, 1)`, as in the web viewer.
+- A tap on an open group's title or on a closed group's node toggles it, the smallest box under the tap when several
+  are.
+- `test/stm_collapse_test.dart` measures the time from a toggle to the first frame of motion on a flowchart of 100
+  nodes in 8 groups. It runs in debug mode, where it took 144 ms on a Mac and 447 ms on CI's runner against the budget's
+  100 ms, so it fails above 1000 ms, as the owner chose on 2026-12-22. ipjohnson/SplashTheMusical#1012 tracks the
+  budget and the work to meet it.
 
 ## Testing
 
