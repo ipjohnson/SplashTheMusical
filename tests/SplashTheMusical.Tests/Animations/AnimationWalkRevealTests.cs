@@ -98,6 +98,59 @@ public class AnimationWalkRevealTests
 			Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [A]\n  - travel: A-->B\n    show: [B, S, A-->B]\n  - travel: B-->C\n    show: [C, B-->C]\n  - travel: A-->E\n    show: [E, A-->E]", body)));
 	}
 
+	private const string Release = """
+		flowchart LR
+		  subgraph ci [Continuous integration]
+		    push([Push to main]) --> build[Build and unit tests]
+		    build --> scan[Security scan]
+		  end
+		  subgraph cd [Delivery]
+		    stage[Deploy to staging] --> smoke{Smoke tests pass?}
+		    smoke -->|yes| prod[Deploy to production]
+		    smoke -->|no| rollback[Roll back]
+		  end
+		  scan -->|image signed| stage
+		  prod --> notify([Tell the team])
+		""";
+
+	[VerifyTest]
+	public void ALinkWaitsUntilItsSourceIsOnScreenSoASubgraphIsReachedByTheLinkIntoIt()
+	{
+		Animate("auto", Release).Problems.Should().BeEmpty();
+		Mermaid.Default.ExpandAnimation(Source("auto", Release)).Should().Be(
+			Mermaid.Default.ExpandAnimation(Source("""
+				steps:
+				  - show: [push, ci]
+				  - travel: push-->build
+				    show: [build, push-->build]
+				  - travel: build-->scan
+				    show: [scan, build-->scan]
+				  - travel: scan-->stage
+				    show: [stage, cd, scan-->stage]
+				  - travel: stage-->smoke
+				    show: [smoke, stage-->smoke]
+				  - travel: smoke-->prod
+				    show: [prod, smoke-->prod]
+				  - travel: smoke-->rollback
+				    show: [rollback, smoke-->rollback]
+				  - travel: prod-->notify
+				    show: [notify, prod-->notify]
+				""", Release)));
+
+		var links = new[] { "push-->build", "build-->scan", "scan-->stage", "stage-->smoke", "smoke-->prod", "smoke-->rollback", "prod-->notify" };
+		Mermaid.Default.ExpandAnimation(Source("preset: walk\nreveal: false", Release)).Should().Be(
+			Mermaid.Default.ExpandAnimation(Source("steps:\n" + string.Join('\n', links.Select(l => $"  - travel: {l}")), Release)));
+	}
+
+	[VerifyTest]
+	public void AWalkStartsAtTheFirstRootWhenTheFirstLinkLeavesANodeAnotherLinkEnters()
+	{
+		const string body = "flowchart LR\n  B --> C\n  A --> B\n";
+
+		Mermaid.Default.ExpandAnimation(Source("walk", body)).Should().Be(
+			Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [A]\n  - travel: A-->B\n    show: [B, A-->B]\n  - travel: B-->C\n    show: [C, B-->C]", body)));
+	}
+
 	[VerifyTest]
 	public void ParallelLinksWithoutAnIdTravelTogetherAndALaterLinkShowsBothNewEnds()
 	{
