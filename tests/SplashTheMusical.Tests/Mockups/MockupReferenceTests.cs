@@ -121,7 +121,8 @@ public class MockupReferenceTests
 		foreach (var name in pseudo)
 		{
 			var printed = section.Contains(':' + (name.StartsWith("not(", StringComparison.Ordinal) ? "not(" : name), StringComparison.Ordinal);
-			if (MockupSelector.TryParse("p:" + name, out _, out _) != printed)
+			// A component's style takes every form the source's style takes, and :scope.
+			if (MockupSelector.TryParse("p:" + name, out _, out _, "PlanCard") != printed)
 			{
 				problems.Add($":{name} is {(printed ? "printed and refused" : "taken and not printed")}");
 			}
@@ -158,7 +159,8 @@ public class MockupReferenceTests
 		var problems = new List<string>();
 		foreach (var (_, example) in MockupSelector.Forms)
 		{
-			MockupCssReader.ReadRules($"{example} {{ color: red }}", new MockupTextPlace(1, 1, 0), [], problem => problems.Add($"{example}: {problem}"));
+			var component = example.Contains(":scope", StringComparison.Ordinal) ? "PlanCard" : null;
+			MockupCssReader.ReadRules($"{example} {{ color: red }}", new MockupTextPlace(1, 1, 0), [], problem => problems.Add($"{example}: {problem}"), component);
 		}
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");

@@ -146,6 +146,12 @@ internal sealed class MockupElement
 
 	internal YamlSpan SlotAt { get; set; }
 
+	/// <summary>
+	/// On a drawn element, the names of the components a use of which drew it as its root, the innermost first, whose
+	/// rules reach it and what is under it. <c>null</c> for none.
+	/// </summary>
+	public List<string>? Components { get; set; }
+
 	/// <summary>The props a use of a component gives, each as written, in the order the source writes them. <c>null</c> for none.</summary>
 	public List<MockupRawAttribute>? Props { get; set; }
 
@@ -261,6 +267,12 @@ internal sealed class MockupComponent(string name)
 
 	/// <summary>The one element of <c>body</c>, or <c>null</c> when the body was refused.</summary>
 	public MockupElement? Root { get; set; }
+
+	/// <summary>The rules of its own <c>style</c>, which reach only the root of each use and what is under it.</summary>
+	public List<MockupRule> Rules { get; init; } = [];
+
+	/// <summary>The text of its <c>style</c> as written, which <see cref="Rules"/> were read from, or <c>null</c> without one.</summary>
+	public string? StyleText { get; set; }
 
 	public int Line { get; init; }
 

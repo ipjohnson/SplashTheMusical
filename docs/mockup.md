@@ -13,8 +13,8 @@ and paint, in the presets `wireframe`, `clean` and `none`, in every look and in 
 step takes to read are built, in both outputs, and so are `walk`, `type` and `press`. [Data](#data) is built: lists
 of rows, a set that is one record with `$set.field`, `each`, `if`, `$field`, a set given as a number of rows,
 `value: auto`, `fill`, `RenderOptions.Data` and `stm render --data`. Of [Components](#components), those a source
-defines are built: `components` with props and slots, a use as a tag, `slot`, and their problems. A component's own
-`style`, libraries, `use`, `MockupRegistry` and the built-in components are not. A part of this design that is not
+defines are built: `components` with props, slots and their own `style`, a use as a tag, `slot`, `:scope`, and their
+problems. Libraries, `use`, `MockupRegistry` and the built-in components are not. A part of this design that is not
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
@@ -1204,12 +1204,21 @@ A component may have a `style` of its own, and where a rule is written decides h
 
 - **A component's rule never reaches up or sideways.** It matches no parent of the component, no element beside it
   and no other component that is not under it.
-- **`:scope` is the component's root.** `:scope { gap: 8px }` styles the root of each use.
-- **Only the element a rule styles must be under the component.** The rest of the selector may match above it, so
-  `.state-empty .row` in a component still follows the canvas's state. This is how CSS's `@scope` matches.
+- **`:scope` is the component's root.** `:scope { gap: 8px }` styles the root of each use. It compounds, so
+  `:scope.selected` styles the root of a use with the class `selected`. `:scope` outside a component's `style` is a
+  problem.
+- **A selector without `:scope` matches under the root.** It reads as `:scope` and a space before it, so every part
+  of it matches inside the component and none matches the root. `h3` reaches each `h3` under the root, and `.card`
+  does not reach the root `.card` of its own use. It does reach the root of another component's use under it.
+- **A selector with `:scope` is matched as written.** Only the element it styles must be under the component, and
+  the rest may match above it. So `.state-empty :scope .row` follows the canvas's state, and `.state-empty .row` in a
+  component matches nothing. This is how CSS's `@scope` matches, and Chromium agrees in the corpus case
+  `component-scope-states`.
 - **Which rule wins.** Specificity decides first, as in CSS. Between rules of the same specificity, the rule of the
-  nearest component wins over one written further out, and after that the order is the preset, the libraries in the
-  order of `use`, and the source.
+  nearest component wins over one written further out, as CSS's scope proximity counts the boxes between the
+  element and the root. A rule of the `style` at the top of a source, a library or a preset is the furthest out.
+  After that the order is the preset, the libraries in the order of `use`, the source, and the components in the
+  order of `components`, which decides between two components that share a root.
 - **Custom properties still inherit.** A component that sets `--accent` on `:scope` gives it to everything under it.
 
 ### Libraries
