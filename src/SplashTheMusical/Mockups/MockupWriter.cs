@@ -6,7 +6,7 @@ namespace SplashTheMusical.Mockups;
 
 /// <summary>
 /// Writes a mockup as one canonical source, the inverse of <see cref="MockupParser"/>. The keyword line comes first,
-/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c>, <c>states</c>, <c>data</c> and <c>fill</c> in the order of docs/mockup.md's
+/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c>, <c>states</c>, <c>data</c>, <c>fill</c> and <c>components</c> in the order of docs/mockup.md's
 /// table of the body, each left out where it holds its default. An element without children is one line. A text is
 /// plain where <c>YamlReader</c> reads it back as the same text, and double-quoted otherwise.
 /// </summary>
@@ -78,6 +78,42 @@ internal static class MockupWriter
 		if (document.FillSeed is { } seed)
 		{
 			output.Append(seed == 1 ? "fill: auto\n" : $"fill: {{ seed: {seed.ToString(CultureInfo.InvariantCulture)} }}\n");
+		}
+
+		if (document.Components.Count > 0)
+		{
+			output.Append("components:\n");
+			foreach (var component in document.Components)
+			{
+				WriteComponent(output, component, document);
+			}
+		}
+	}
+
+	/// <summary>A component under <c>components</c>: its name, its props one on each line, and its body.</summary>
+	private static void WriteComponent(StringBuilder output, MockupComponent component, MockupDocument document)
+	{
+		output.Append(Indent).Append(component.Name).Append(":\n");
+		if (component.Props.Count > 0)
+		{
+			output.Append(Indent).Append(Indent).Append("props:\n");
+			foreach (var prop in component.Props)
+			{
+				output.Append(Indent).Append(Indent).Append(Indent).Append(prop.Name).Append(':');
+				if (prop.Default is { } value)
+				{
+					output.Append(' ');
+					WriteText(output, value, flow: false);
+				}
+
+				output.Append('\n');
+			}
+		}
+
+		if (component.Root is { } root)
+		{
+			output.Append(Indent).Append(Indent).Append("body:\n");
+			WriteElement(output, root, document, Indent + Indent + Indent);
 		}
 	}
 
@@ -168,6 +204,12 @@ internal static class MockupWriter
 		output.Append(indent).Append("- ");
 		WriteKey(output, element);
 		output.Append(':');
+		if (element.Tag == "slot")
+		{
+			output.Append(element.Slot is { Length: > 0 } slot ? $" {slot}\n" : "\n");
+			return;
+		}
+
 		var attributes = AttributeCount(element);
 		if (element.Runs is { } runs && attributes == 1 && ReadsAsRuns(element.Tag, runs))
 		{
@@ -186,7 +228,7 @@ internal static class MockupWriter
 			{
 				WriteBlockText(output, lines, indent + Indent + Indent);
 			}
-			else if (attributes == 1 && (element.Text ?? (element.Tag == "icon" ? element.Name : null)) is { } scalar)
+			else if (attributes == 1 && (element.Text ?? (element.Tag == "icon" ? element.Name : null) ?? (element.Props is [{ Name: "text" } text] ? text.Text : null)) is { } scalar)
 			{
 				output.Append(' ');
 				WriteText(output, scalar, flow: false);
@@ -264,6 +306,8 @@ internal static class MockupWriter
 		count += element.Each is null ? 0 : 1;
 		count += element.If is null ? 0 : 1;
 		count += element.Raw?.Count ?? 0;
+		count += element.Props?.Count ?? 0;
+		count += element.Slot is null ? 0 : 1;
 		return count;
 	}
 
@@ -282,6 +326,11 @@ internal static class MockupWriter
 		}
 
 		WriteAttribute(output, "text", element.Text, flow, indent, ref first);
+		foreach (var prop in element.Props ?? [])
+		{
+			WriteAttribute(output, prop.Name, prop.Text, flow, indent, ref first);
+		}
+
 		WriteAttribute(output, "style", RawOr(element, "style", element.StyleText), flow, indent, ref first);
 		WriteAttribute(output, "class", RawOr(element, "class", null), flow, indent, ref first);
 		WriteAttribute(output, "in", RawOr(element, "in", null), flow, indent, ref first);
@@ -309,6 +358,7 @@ internal static class MockupWriter
 
 		WriteAttribute(output, "each", element.Each, flow, indent, ref first);
 		WriteAttribute(output, "if", element.If, flow, indent, ref first);
+		WriteAttribute(output, "slot", element.Slot, flow, indent, ref first);
 		WriteAttribute(output, "colspan", RawOr(element, "colspan", element.ColumnSpan?.ToString(CultureInfo.InvariantCulture)), flow, indent, ref first);
 		WriteAttribute(output, "value", RawOr(element, "value", element.Value), flow, indent, ref first);
 		WriteAttribute(output, "placeholder", element.Placeholder, flow, indent, ref first);

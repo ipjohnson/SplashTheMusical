@@ -166,7 +166,7 @@ internal static class MockupReference
 			A rule may set its own, as ':root { --brand: #6750a4 }', and read it as var(--brand) or var(--brand, #333).
 			""");
 
-		Heading(page, "STATES AND DATA");
+		Heading(page, "STATES, DATA AND COMPONENTS");
 		Lines(page, "  ", """
 			'states: [Empty, List]' names the screen's states, and each puts its class on the canvas: Empty gives
 			.state-empty, so '.state-empty table { display: none }' hides the table in it. 'in: List' on an element draws
@@ -174,6 +174,10 @@ internal static class MockupReference
 			'data' holds rows, a record as 'user: { name: Alex }', or a number of rows made up, each with an id. 'each: plans'
 			draws an element for each row, and $name in its text or any attribute, as 'class: $status', is its value, $user.name
 			a record's. ${name} is $name before a letter, $$ is $. 'if: late' draws it when late is set, 'if: "!late"' when not.
+			'components' names parts, each with props, as 'title:', which a use must give, or 'tone: info', and a body of one
+			element. In it $title reads a prop, 'if: title' tests one, '- slot:' takes a use's children, and '- slot: actions'
+			those with 'slot: actions'. A body has no each and no id. A name starts with a capital or holds a '-', as PlanCard:
+			'- PlanCard.wide: { title: Ship }' uses it with the class wide on its root, and class, style and in go there too.
 			""");
 
 		Heading(page, "EXAMPLE  an icon beside a label");

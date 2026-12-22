@@ -29,6 +29,9 @@ internal sealed class MockupDocument : MermaidDocument
 	/// <summary>The named sets of <c>data</c>, in the order the source writes them.</summary>
 	public List<MockupDataSet> Data { get; init; } = [];
 
+	/// <summary>The components of <c>components</c>, in the order the source writes them.</summary>
+	public List<MockupComponent> Components { get; init; } = [];
+
 	/// <summary>
 	/// The seed of <c>fill</c>, 1 for <c>fill: auto</c>, or <c>null</c> without the key, when no control is filled for it
 	/// and the values STM makes up take the seed 1.
@@ -135,6 +138,20 @@ internal sealed class MockupElement
 
 	internal YamlSpan IfAt { get; set; }
 
+	/// <summary>
+	/// On a <c>slot</c> of a component's body, the slot's name, empty for the default slot. On a child of a use, the slot
+	/// <c>slot</c> sends it to. <c>null</c> otherwise.
+	/// </summary>
+	public string? Slot { get; set; }
+
+	internal YamlSpan SlotAt { get; set; }
+
+	/// <summary>The props a use of a component gives, each as written, in the order the source writes them. <c>null</c> for none.</summary>
+	public List<MockupRawAttribute>? Props { get; set; }
+
+	/// <summary>Whether the element is a use of a component, whose tag is the component's name.</summary>
+	public bool IsUse => MockupComponent.IsName(Tag);
+
 	/// <summary>A cell's <c>colspan</c> as written, or <c>null</c> for one column.</summary>
 	public int? ColumnSpan { get; set; }
 
@@ -230,6 +247,45 @@ internal sealed class MockupRawAttribute(string name, string text)
 
 	internal YamlSpan ValueAt { get; init; }
 }
+
+/// <summary>A component of <c>components</c>: its props, its slots and its root, which each use draws.</summary>
+internal sealed class MockupComponent(string name)
+{
+	public string Name { get; } = name;
+
+	/// <summary>The props in the order the source writes them.</summary>
+	public List<MockupProp> Props { get; init; } = [];
+
+	/// <summary>The names of the slots of its body, in the order they come, with the default slot as the empty name.</summary>
+	public List<string> Slots { get; init; } = [];
+
+	/// <summary>The one element of <c>body</c>, or <c>null</c> when the body was refused.</summary>
+	public MockupElement? Root { get; set; }
+
+	public int Line { get; init; }
+
+	public int Column { get; init; }
+
+	/// <summary>Whether a key's tag names a component: it starts with a capital letter or holds a hyphen, which no tag does.</summary>
+	public static bool IsName(string tag) => tag.Length > 0 && (char.IsAsciiLetterUpper(tag[0]) || tag.Contains('-', StringComparison.Ordinal));
+
+	/// <summary>The prop of that name, or <c>null</c>.</summary>
+	public MockupProp? PropNamed(string name)
+	{
+		foreach (var prop in Props)
+		{
+			if (prop.Name == name)
+			{
+				return prop;
+			}
+		}
+
+		return null;
+	}
+}
+
+/// <summary>A prop of a component, with its default, or <c>null</c> for a prop each use must give.</summary>
+internal sealed record MockupProp(string Name, string? Default);
 
 /// <summary>
 /// A named set of <c>data</c>: its rows in order, one record that <c>$set.field</c> reads, or a number of rows STM makes

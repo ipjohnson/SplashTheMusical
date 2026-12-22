@@ -249,7 +249,7 @@ public class MockupParserTests
 
 	[VerifyTest]
 	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, pre, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th, td, b, i, u, s, mark, kbd, code, blockquote, figure, figcaption, form, thead, tbody, tfoot, fieldset, legend, option, caption, progress, details, summary and dialog.")]
-	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states, data and fill.")]
+	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states, data, fill and components.")]
 	[Row("mockup\nbody:\n  - p: { bold: yes }\n", 3, 10, "UnknownAttribute", null)]
 	[Row("mockup\nbody:\n  - p#a: x\n  - p#a: y\n", 4, 6, "DuplicateId", "The id 'a' is used twice. An id names one element, so use a class for several.")]
 	[Row("mockup\nbody:\n  - div.a#b: x\n", 3, 10, "InvalidElement", null)]
@@ -289,8 +289,7 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - ol:\n      - p: x\n", 4, 9, "InvalidElement", "A list holds only 'li' items, and 'p' is not one. Put it in an item, such as '- li:' with the 'p' under it.")]
 	[Row("mockup\nbody:\n  - ul: Plans\n", 3, 5, "InvalidElement", "A 'ul' holds no text. Put the text in an item, such as '- li: Plans'.")]
 	[Row("mockup\nstyle: |\n  ul { list-style: square }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'list-style: square' is not supported. list-style is disc, decimal or none.")]
-	[Row("mockup\nbody:\n  - PlanCard: x\n", 3, 5, "NotBuilt", "'PlanCard' is a component's name, and components are not built yet.")]
-	[Row("mockup\ncomponents: {}\nbody:\n  - p: x\n", 2, 1, "NotBuilt", null)]
+	[Row("mockup\nuse: [app]\nbody:\n  - p: x\n", 2, 1, "NotBuilt", null)]
 	[Row("mockup\nstates: [A, B]\nbody:\n  - p: { text: x, in: C }\n", 4, 23, "UnknownState", "'C' is not a state. The states are A and B.")]
 	[Row("mockup\nbody:\n  - p: { text: x, in: [A] }\nstates: [B]\n", 3, 24, "UnknownState", "'A' is not a state. The states are B.")]
 	[Row("mockup\nbody:\n  - p: { text: x, in: A }\n", 3, 23, "UnknownState", "'A' is not a state. The source has no states. List them in 'states', such as 'states: [Empty, List]'.")]

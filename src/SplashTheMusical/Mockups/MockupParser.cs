@@ -25,6 +25,7 @@ internal ref partial struct MockupParser
 		("states", "states: [Empty, List]", "The screen's states. The first is the default"),
 		("data", "data: { people: 5 }", "Named sets: rows for 'each', a record for $user.name, or a number of rows made up"),
 		("fill", "fill: auto", "Makes up a value for each empty input, select and textarea. { seed: 2 } gives others"),
+		("components", "components: { Chip: { props: { text: x }, body: [span.chip: $text] } }", "Parts used as tags: '- Chip: Blocked'"),
 	];
 
 	private static readonly string[] BodyKeys = BuildBodyKeys();
@@ -89,6 +90,7 @@ internal ref partial struct MockupParser
 		("in", [], "The states it is drawn in, a name or a list, as 'in: [List, Dialog]'"),
 		("each", [], "Draws it once for each row of a set of data, as 'each: plans'"),
 		("if", [], "Draws it only when the row's field has a value, as 'if: late'"),
+		("slot", [], "The slot of the component's use it goes to, as 'slot: actions'"),
 		("colspan", ["th", "td"], "The number of columns the cell spans"),
 		("value", ["input", "select", "textarea", "progress"], "What it shows, 'auto' to make one up, or a progress bar's number"),
 		("placeholder", ["input", "select", "textarea"], "The text it shows dimmed when it has no value"),
@@ -118,7 +120,7 @@ internal ref partial struct MockupParser
 	/// <summary>The attributes of docs/mockup.md that are not built, which are a problem that says so.</summary>
 	private static readonly string[] NotBuiltAttributes = BuildNotBuiltAttributes();
 
-	private static string[] BuildNotBuiltAttributes() => ["slot"];
+	private static string[] BuildNotBuiltAttributes() => [];
 
 	/// <summary>
 	/// The attributes whose value the parser checks or reads into more than a text, of which <c>value</c> only on a
@@ -168,6 +170,12 @@ internal ref partial struct MockupParser
 
 	/// <summary>What each problem's message starts with, which names the host's set it is in, or <c>null</c> in the source.</summary>
 	private string? _prefix;
+
+	/// <summary>The component whose body is being read, or <c>null</c> outside every body.</summary>
+	private MockupComponent? _reading;
+
+	/// <summary>The use whose component's body is being drawn, the innermost, or <c>null</c> outside every body.</summary>
+	private MockupUseScope? _scope;
 
 	private MockupParser(ReadOnlySpan<char> source, MockupParseContext context)
 	{
@@ -261,7 +269,10 @@ internal ref partial struct MockupParser
 				case "fill":
 					ReadFill(entry, valueSpan, document);
 					break;
-				case "components" or "use":
+				case "components":
+					ReadComponents(entry, valueSpan, document);
+					break;
+				case "use":
 					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads {MockupProblems.List(BodyKeys)}.", keySpan.Line, keySpan.Column);
 					break;
 				default:
@@ -275,6 +286,7 @@ internal ref partial struct MockupParser
 			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
 		}
 
+		CheckUses(document);
 		CheckRepeatIds(document.Body, false);
 		var found = _context.Diagnostics.Count;
 		CheckParents(document.Body, null);
@@ -348,6 +360,7 @@ internal ref partial struct MockupParser
 		var document = written.CopyPreambleTo(new MockupDocument
 		{
 			Body = written.Body,
+			Components = written.Components,
 			Data = data,
 			Rules = written.Rules,
 			States = written.States,
@@ -497,12 +510,20 @@ internal ref partial struct MockupParser
 		{
 			var element = elements[index];
 			var tag = element.Tag;
+
+			// What a use draws, and where its children go, is known only in the drawn tree, which is checked again.
+			if (element.IsUse || parent?.IsUse == true)
+			{
+				CheckParents(element.Children, element);
+				continue;
+			}
+
 			if (FirstChildOf(tag) is { } owner && (parent?.Tag != owner || index != 0))
 			{
 				Fail(MockupProblems.InvalidElement, $"{FirstChildReason(tag)}, so it is the first child of a {owner}, and its parent is {Parent(parent)}. Put it first under a {owner}, such as '- {owner}:' with '- {tag}: {element.Text ?? FirstChildExample(tag)}' under it.", element.Line, element.Column);
 			}
 
-			if (tag == "details" && (element.Children.Count == 0 || element.Children[0].Tag != "summary"))
+			if (tag == "details" && (element.Children.Count == 0 || element.Children[0].Tag != "summary") && element.Children is not [{ IsUse: true }, ..])
 			{
 				Fail(MockupProblems.InvalidElement, "A details needs a 'summary' as its first child, the line it shows when it is closed, such as '- summary: Advanced'. What it shows when it is open comes after.", element.Line, element.Column);
 			}
@@ -748,6 +769,18 @@ internal ref partial struct MockupParser
 		if (ReadKey(key, keySpan) is not { } element)
 		{
 			return null;
+		}
+
+		if (element.Tag == "slot")
+		{
+			ReadSlot(element, value, valueSpan);
+			return element;
+		}
+
+		if (element.IsUse)
+		{
+			ReadUse(element, key, value, valueSpan);
+			return element;
 		}
 
 		switch (value.Kind)
@@ -1108,6 +1141,9 @@ internal ref partial struct MockupParser
 			case "in":
 				ReadIn(element, value, valueSpan);
 				break;
+			case "each" when _reading is not null:
+				Fail(MockupProblems.InvalidElement, $"'each' is in the body of the component {_reading.Name}, and a component sees no data. Put 'each' on the use, such as '- {_reading.Name}: {{ each: plans }}', and give each row's values as props.", keySpan.Line, keySpan.Column);
+				break;
 			case "each":
 				if (Text(value, name, valueSpan) is { } set)
 				{
@@ -1128,6 +1164,22 @@ internal ref partial struct MockupParser
 					else
 					{
 						Fail(MockupProblems.InvalidValue, "'if' names a field of the row, such as 'if: late', or the field with '!' before it to draw the element when the field has no value, as 'if: \"!late\"'.", valueSpan.Line, valueSpan.Column);
+					}
+				}
+
+				break;
+			case "slot":
+				if (Text(value, name, valueSpan) is { } slot)
+				{
+					slot = slot.Trim();
+					if (CssText.IsIdentifier(slot))
+					{
+						element.Slot = slot;
+						element.SlotAt = valueSpan;
+					}
+					else
+					{
+						Fail(MockupProblems.InvalidValue, $"'{slot}' is not a slot's name. 'slot' names a slot of the component, such as 'slot: actions'.", valueSpan.Line, valueSpan.Column);
 					}
 				}
 
@@ -1203,9 +1255,15 @@ internal ref partial struct MockupParser
 			tag = "div";
 		}
 
-		if (tag.Length > 0 && (char.IsAsciiLetterUpper(tag[0]) || tag.Contains('-')))
+		var use = MockupComponent.IsName(tag);
+		if (use && !CssText.IsIdentifier(tag))
 		{
-			return NoElement(MockupProblems.NotBuilt, $"'{tag}' is a component's name, and components are not built yet.", span.Line, span.Column);
+			return NoElement(MockupProblems.InvalidElement, $"'{tag}' is not a component's name. A name is letters, digits, '-' and '_', such as PlanCard or plan-card.", span.Line, span.Column);
+		}
+
+		if (tag == "slot" && _reading is not null && key != "slot")
+		{
+			return NoElement(MockupProblems.InvalidElement, $"'{key}' is not a slot's key. A slot is the key 'slot' alone, as '- slot:' for the default slot or '- slot: actions' for a named one.", span.Line, span.Column);
 		}
 
 		if (tag == "br" && !inLine)
@@ -1213,7 +1271,7 @@ internal ref partial struct MockupParser
 			return NoElement(MockupProblems.InvalidElement, "'br' is a line break inside a paragraph of runs, such as '- p: [First line, br:, Second line]'. Outside one, give each line an element of its own, such as '- p: First line'.", span.Line, span.Column);
 		}
 
-		if (tag != "br" && (tag == "slot" || Array.IndexOf(Tags, tag) < 0))
+		if (tag != "br" && !use && (tag == "slot" ? _reading is null : Array.IndexOf(Tags, tag) < 0))
 		{
 			return tag == "slot"
 				? NoElement(MockupProblems.InvalidElement, "'slot' is only for a component's body.", span.Line, span.Column)
@@ -1239,6 +1297,10 @@ internal ref partial struct MockupParser
 			else if (element.Id is not null || element.Classes.Count > 0)
 			{
 				return NoElement(MockupProblems.InvalidElement, $"'{key}' is not an element's key. The one #id comes before the classes, such as 'div#main.card'.", span.Line, span.Column + at);
+			}
+			else if (_reading is not null)
+			{
+				Fail(MockupProblems.InvalidElement, $"The id '{name}' is in the body of the component {_reading.Name}, which each use draws again, and an id names one element. Write a class, such as '{tag}.{name}', or give the use an id, as '- {_reading.Name}#{name}:'.", span.Line, span.Column + at);
 			}
 			else
 			{
