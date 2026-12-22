@@ -229,4 +229,48 @@ public class CameraTests
 	{
 		CameraTransition.DefaultDuration.Should().BeLessThanOrEqualTo(0.3);
 	}
+
+	[VerifyTest]
+	public void RevealLeavesACameraThatShowsTheBox()
+	{
+		var camera = new Camera(1, 0, 0);
+
+		camera.Reveal(new ViewerRect(100, 100, 200, 200), new ViewerSize(800, 600), 24, CameraLimits.Default).Should().BeSameAs(camera);
+	}
+
+	[VerifyTest]
+	public void RevealMovesByTheLeastThatShowsABoxThatFits()
+	{
+		var camera = new Camera(1, 0, 0);
+		var viewport = new ViewerSize(800, 600);
+
+		// The box ends 100 past the right edge and starts above the top, so it moves 124 left and 44 down, and no more.
+		var revealed = camera.Reveal(new ViewerRect(700, -20, 200, 200), viewport, 24, CameraLimits.Default);
+
+		revealed.Should().Be(new Camera(1, -124, 44));
+		revealed.ToScreen(900, 180).X.Should().Be(776);
+		revealed.ToScreen(700, -20).Y.Should().Be(24);
+	}
+
+	[VerifyTest]
+	public void RevealFitsABoxTooLargeForTheViewer()
+	{
+		var viewport = new ViewerSize(800, 600);
+		var box = new ViewerRect(0, 0, 2000, 300);
+
+		var revealed = new Camera(1, 0, 0).Reveal(box, viewport, 24, CameraLimits.Default);
+
+		revealed.Should().Be(Camera.Fit(box, viewport, 24, CameraLimits.Default));
+	}
+
+	[VerifyTest]
+	public void HoldingKeepsTheScaleAndDrawsTheNewPointAtTheOldPixel()
+	{
+		var camera = new Camera(1.5, 40, -10);
+
+		var held = camera.Holding(new ViewerPoint(120, 80), new ViewerPoint(300, 140));
+
+		held.Scale.Should().Be(1.5);
+		held.ToScreen(300, 140).Should().Be(camera.ToScreen(120, 80));
+	}
 }

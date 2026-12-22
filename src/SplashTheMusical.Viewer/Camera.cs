@@ -101,6 +101,44 @@ public sealed record Camera(double Scale, double OffsetX, double OffsetY)
 	}
 
 	/// <summary>
+	/// The camera that draws the point <paramref name="to"/> of the diagram at the pixel this one draws
+	/// <paramref name="from"/> at, with the same scale. After a new drawing moved an element from one point to the other,
+	/// it keeps the element under the pointer.
+	/// </summary>
+	public Camera Holding(ViewerPoint from, ViewerPoint to) => new(Scale, OffsetX + (from.X - to.X) * Scale, OffsetY + (from.Y - to.Y) * Scale);
+
+	/// <summary>
+	/// The camera that shows the box of the diagram with <paramref name="padding"/> pixels free on each side, moved from
+	/// this one by the least that does. A box that is shown already gives this camera. One that fits at this scale moves
+	/// the camera on each axis only as far as its nearer edge needs. One that does not fit is fitted, as
+	/// <see cref="Fit"/> does.
+	/// </summary>
+	public Camera Reveal(ViewerRect box, ViewerSize viewport, double padding, CameraLimits limits)
+	{
+		var width = Math.Max(box.Width, 0) * Scale;
+		var height = Math.Max(box.Height, 0) * Scale;
+		if (width + 2 * padding > viewport.Width || height + 2 * padding > viewport.Height)
+		{
+			return Fit(box, viewport, padding, limits);
+		}
+
+		var dx = RevealAxis(box.X * Scale + OffsetX, width, viewport.Width, padding);
+		var dy = RevealAxis(box.Y * Scale + OffsetY, height, viewport.Height, padding);
+		return dx == 0 && dy == 0 ? this : new Camera(Scale, OffsetX + dx, OffsetY + dy);
+	}
+
+	private static double RevealAxis(double start, double length, double viewport, double padding)
+	{
+		if (start < padding)
+		{
+			return padding - start;
+		}
+
+		var over = start + length - (viewport - padding);
+		return over > 0 ? -over : 0;
+	}
+
+	/// <summary>
 	/// Holds the camera to the limits over a diagram whose box is <paramref name="diagram"/>. The scale goes between
 	/// <see cref="CameraLimits.MinScale"/>, or the scale that fits the whole diagram when that is less, and
 	/// <see cref="CameraLimits.MaxScale"/>, about the middle of the viewer's box. Then, on each axis, a diagram larger
