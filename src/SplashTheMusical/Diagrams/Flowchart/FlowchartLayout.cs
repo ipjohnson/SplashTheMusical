@@ -511,6 +511,9 @@ internal sealed class FlowchartNodeDrawing
 	/// <summary>The labels of a shape that draws more than one, such as a state's <c>rectWithTitle</c>, each at its top left corner.</summary>
 	public IReadOnlyList<(FlowchartLabelBox Box, double X, double Y)>? Labels { get; init; }
 
+	/// <inheritdoc cref="FlowNode.LabelGroups"/>
+	public IReadOnlyList<FlowLabelGroup>? LabelGroups { get; init; }
+
 	/// <summary>The <c>nodeStyles</c> of <c>styles2String</c>, which mermaid.js writes on the shape's outline.</summary>
 	public string NodeStyles { get; init; } = "";
 

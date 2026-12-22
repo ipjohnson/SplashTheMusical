@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -6,12 +7,14 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// <c>extract.mjs</c>'s class extractor over <see cref="ClassData"/>, the port of <c>ClassDB</c>. A class's name,
-/// annotation and members are the text the class box draws, a lollipop's interface is named <c>()label</c>, and notes
-/// and cardinalities are the db's text decoded.
+/// annotation and members are read from the groups of its node in STM's SVG, a lollipop's interface is named
+/// <c>()label</c>, and notes and cardinalities are the db's text decoded.
 /// </summary>
 internal static class ClassFacts
 {
-	public static void Add(List<string> facts, ClassDocument document, MermaidConfig config)
+	private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
+
+	public static void Add(List<string> facts, ClassDocument document, MermaidConfig config, string svg)
 	{
 		var data = ClassData.From(document);
 		var html = config.HtmlLabels ?? true;
@@ -56,22 +59,24 @@ internal static class ClassFacts
 			facts.Add(ConfigLines.Line("namespace", space.Id, string.Join(',', kids)));
 		}
 
+		var drawn = XDocument.Parse(svg, LoadOptions.PreserveWhitespace).Root!;
 		foreach (var node in data.Classes.Values)
 		{
-			facts.Add(ConfigLines.Line("class", node.Id, Text(node.Text, html)));
-			if (node.Annotations.Count > 0)
+			var box = drawn.Descendants(Svg + "g").FirstOrDefault(g => (string?)g.Attribute("data-id") == node.Id && (HasClass(g, "node") || HasClass(g, "rough-node")));
+			facts.Add(ConfigLines.Line("class", node.Id, DrawnText(box?.Descendants().FirstOrDefault(e => HasClass(e, "label-group")), html)));
+			foreach (var label in Labels(box, "annotation-group"))
 			{
-				facts.Add(ConfigLines.Line("annotation", node.Id, Text($"«{node.Annotations[0]}»", html)));
+				facts.Add(ConfigLines.Line("annotation", node.Id, DrawnText(label, html)));
 			}
 
-			foreach (var member in node.Attributes)
+			foreach (var label in Labels(box, "members-group"))
 			{
-				facts.Add(ConfigLines.Line("attribute", node.Id, Text(member.Text, html)));
+				facts.Add(ConfigLines.Line("attribute", node.Id, DrawnText(label, html)));
 			}
 
-			foreach (var member in node.Methods)
+			foreach (var label in Labels(box, "methods-group"))
 			{
-				facts.Add(ConfigLines.Line("method", node.Id, Text(member.Text, html)));
+				facts.Add(ConfigLines.Line("method", node.Id, DrawnText(label, html)));
 			}
 		}
 
@@ -174,9 +179,49 @@ internal static class ClassFacts
 		return decoded == "none" ? "" : decoded;
 	}
 
-	/// <summary><c>addText</c>: the text a class box draws, with the backslash before an SVG label's visibility left out.</summary>
-	private static string Text(string text, bool html) =>
-		FlowchartLabels.Text(!html && text.StartsWith('\\') ? text[1..] : text, FlowchartLabelType.Markdown, html);
+	/// <summary>The extractor's <c>.&lt;group&gt; .label</c>: each <c>.label</c> inside the node's group of the class.</summary>
+	private static IEnumerable<XElement> Labels(XElement? node, string group) =>
+		node?.Descendants().Where(e => HasClass(e, group)).SelectMany(g => g.Descendants().Where(e => HasClass(e, "label"))) ?? [];
+
+	private static bool HasClass(XElement element, string name) =>
+		((string?)element.Attribute("class") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains(name, StringComparer.Ordinal);
+
+	/// <summary>
+	/// The extractor's <c>text</c> of the element: its text with runs of white space as one space. A tspan with a
+	/// <c>y</c> starts a line, which an HTML label's <c>br</c> parts from the one before with a space and an SVG label's
+	/// lines do not.
+	/// </summary>
+	private static string DrawnText(XElement? element, bool html)
+	{
+		if (element is null)
+		{
+			return "";
+		}
+
+		var text = new System.Text.StringBuilder();
+		foreach (var line in element.Descendants(Svg + "text"))
+		{
+			var first = true;
+			foreach (var node in line.DescendantNodes())
+			{
+				if (node is XElement { Name.LocalName: "tspan" } tspan && tspan.Attribute("y") is not null)
+				{
+					if (!first && html)
+					{
+						text.Append(' ');
+					}
+
+					first = false;
+				}
+				else if (node is XText run)
+				{
+					text.Append(run.Value);
+				}
+			}
+		}
+
+		return string.Join(' ', text.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+	}
 
 	/// <summary>
 	/// The oracle's <c>decode</c>: each <c>&lt;br&gt;</c>, <c>&lt;br/&gt;</c> or <c>&lt;br /&gt;</c> becomes a space, and

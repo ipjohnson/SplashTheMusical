@@ -15,6 +15,8 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class ClassRenderTests
 {
+	private static readonly System.Xml.Linq.XNamespace SvgNamespace = "http://www.w3.org/2000/svg";
+
 	private const string Orders = """
 		classDiagram
 		  class Customer {
@@ -399,6 +401,98 @@ public class ClassRenderTests
 
 		Throws<MermaidParseException>(() => new ClassModule().Layout(document, ElkContext(document))).Message
 			.Should().Contain("Setting A as parent of A would create a cycle");
+	}
+
+	// textHelper writes the annotation, the name, the attributes and the methods each in its group, with a g.label per
+	// text, which extract.mjs and a host's picking read.
+	[VerifyTest]
+	[Row(null, true, false)]
+	[Row("classic", true, false)]
+	[Row("handDrawn", true, false)]
+	[Row("classic", false, false)]
+	[Row(null, true, true)]
+	[Row("classic", true, true)]
+	public void AClassDrawsItsTextsInTheGroupsOfTextHelper(string? look, bool html, bool attributes)
+	{
+		var source = WithConfig(look, html, """
+			classDiagram
+			  class Duck {
+			    <<interface>>
+			    +int age
+			    +String name
+			    +swim()
+			    +quack() bool
+			  }
+			""");
+		var stm = attributes ? new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes }) : Mermaid.Default;
+		var node = ClassNode(SvgDocuments.Checked(stm.RenderSvg(source)), "Duck");
+
+		var groups = node.Elements(SvgNamespace + "g").Where(g => Class(g).EndsWith("-group text", StringComparison.Ordinal)).ToList();
+		groups.Select(Class).ToList().Should().Equal(["annotation-group text", "label-group text", "members-group text", "methods-group text"]);
+		groups.Select(g => string.Join(" | ", LabelTexts(g))).ToList().Should().Equal(["«interface»", "Duck", "+int age | +String name", "+swim() | +quack() : bool"]);
+	}
+
+	[VerifyTest]
+	public void AClassWithoutMembersWritesItsEmptyGroups()
+	{
+		var node = ClassNode(SvgDocuments.Checked(Mermaid.Default.RenderSvg("classDiagram\n  class Duck\n")), "Duck");
+
+		var groups = node.Elements(SvgNamespace + "g").Where(g => Class(g).EndsWith("-group text", StringComparison.Ordinal)).ToList();
+		groups.Select(Class).ToList().Should().Equal(["annotation-group text", "label-group text", "members-group text", "methods-group text"]);
+		groups.Select(g => g.Elements().Count()).ToList().Should().Equal([0, 1, 0, 0]);
+	}
+
+	// The group's translate and the label's add up to the place the flat list of the node's labels gives each text.
+	[VerifyTest]
+	[Row(null)]
+	[Row("classic")]
+	[Row("handDrawn")]
+	public void EachTextOfAClassIsWhereItsLabelIs(string? look)
+	{
+		var source = WithConfig(look, true, "classDiagram\n  class Duck {\n    <<interface>>\n    +int age\n    +swim()\n  }\n");
+		var document = (ClassDocument)Mermaid.Default.Parse(source);
+		var context = new DiagramRenderContext(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		var drawing = new ClassModule().Layout(document, context).Root.Nodes.Single(n => n.Id == "Duck");
+		var expected = NotNull(drawing.Labels).Select(l => (l.X, l.Y)).ToList();
+		var groups = NotNull(drawing.LabelGroups);
+
+		var placed = groups.SelectMany(g => g.Labels.Select(l => (g.X, g.Y + l.Y))).ToList();
+		placed.Should().HaveCount(expected.Count);
+		for (var i = 0; i < expected.Count; i++)
+		{
+			placed[i].X.Should().Be(expected[i].X);
+			placed[i].Item2.Should().BeApproximately(expected[i].Y, 1e-9);
+		}
+
+		var svg = Mermaid.Default.RenderSvg(source);
+		var node = ClassNode(SvgDocuments.Checked(svg), "Duck");
+		var drawn = node.Elements(SvgNamespace + "g").Where(g => Class(g).EndsWith("-group text", StringComparison.Ordinal))
+			.SelectMany(g => g.Elements(SvgNamespace + "g").Select(l => (Translate(g).X + Translate(l).X, Translate(g).Y + Translate(l).Y)))
+			.ToList();
+		drawn.Should().HaveCount(expected.Count);
+		for (var i = 0; i < expected.Count; i++)
+		{
+			drawn[i].Item1.Should().BeApproximately(expected[i].X, 0.001);
+			drawn[i].Item2.Should().BeApproximately(expected[i].Y, 0.001);
+		}
+	}
+
+	private static string WithConfig(string? look, bool html, string diagram) =>
+		$"---\nconfig:\n  htmlLabels: {(html ? "true" : "false")}\n{(look is null ? "" : $"  look: {look}\n")}---\n{diagram}";
+
+	private static System.Xml.Linq.XElement ClassNode(string svg, string id) =>
+		System.Xml.Linq.XDocument.Parse(svg).Descendants(SvgNamespace + "g").Single(g => (string?)g.Attribute("data-id") == id);
+
+	private static string Class(System.Xml.Linq.XElement element) => (string?)element.Attribute("class") ?? "";
+
+	private static string[] LabelTexts(System.Xml.Linq.XElement group) =>
+		[.. group.Elements(SvgNamespace + "g").Where(g => Class(g) == "label").Select(g => string.Concat(g.Descendants(SvgNamespace + "tspan").Select(t => t.Value)))];
+
+	private static (double X, double Y) Translate(System.Xml.Linq.XElement element)
+	{
+		var transform = (string?)element.Attribute("transform") ?? "translate(0, 0)";
+		var parts = transform["translate(".Length..^1].Split(',');
+		return (double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture), double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
 	}
 
 	private static DiagramRenderContext ElkContext(ClassDocument document) =>

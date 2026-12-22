@@ -33,6 +33,9 @@ internal readonly record struct ClassBoxLine(string Text, bool Italic, bool Unde
 /// </summary>
 internal static class ClassBox
 {
+	/// <summary>The classes of <c>textHelper</c>'s groups, which it writes whether they hold a text or not.</summary>
+	private static readonly string[] GroupClasses = ["annotation-group text", "label-group text", "members-group text", "methods-group text"];
+
 	public static void Measure(FlowchartMeasure measure, FlowNode node, ClassBoxContent content)
 	{
 		var html = measure.NodeHtmlLabels;
@@ -150,15 +153,20 @@ internal static class ClassBox
 		var firstLineY = annotationGroupHeight + labelGroupHeight + top + padding;
 		var secondLineY = annotationGroupHeight + labelGroupHeight + membersGroupHeight + top + (gap * 2) + padding;
 		var labels = new List<(FlowchartLabelBox Box, double X, double Y)>();
-		foreach (var (group, x, y) in groups)
+		var labelGroups = new FlowLabelGroup[groups.Count];
+		for (var i = 0; i < groups.Count; i++)
 		{
+			var (group, x, y) = groups[i];
 			foreach (var (box, translateY) in group.Texts)
 			{
 				labels.Add((box, x, y + translateY));
 			}
+
+			labelGroups[i] = new FlowLabelGroup(GroupClasses[i], x, y, group.Texts);
 		}
 
 		node.Labels = labels;
+		node.LabelGroups = labelGroups;
 		if (measure.HandDrawn is { } hand)
 		{
 			var texts = (content.Annotation is null ? 1 : 2) + members + methods;
