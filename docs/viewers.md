@@ -19,7 +19,7 @@ document is the design of ipjohnson/SplashTheMusical#938 and #939, under #942.
 | What the Flutter viewer is | A widget `StmDiagram` with an `StmDiagramController`, in the pub package `splash_the_musical_viewer` under `viewers/flutter` |
 | What draws the diagram | The transpiled packages `splash-the-musical` and `splash_the_musical`, through their entries `renderSvg` and `render` |
 | Where the shared behaviour lives | `src/SplashTheMusical.Viewer`, transpiled as the unit `viewer` beside `layout` and `core` |
-| What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state, the plan of a collapse's motion, and what a viewer draws for a request |
+| What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state, the plan of a collapse's motion, what a viewer draws for a request, and the classifier of a source for an editor |
 | How a collapse moves | The kernel plans each part's motion from the boxes a viewer measures, and each viewer plays the plan. The owner chose this on 2026-12-22 over a motion the core renders as an `AnimatedSvg`: "Keep #1004's kernel" |
 | What each viewer does itself | Input, frame ticks and drawing |
 | Where layout and rendering run | Off the UI thread: in a `Worker` on the web and in an isolate in Flutter |
@@ -126,7 +126,7 @@ regex, no reflection, no `dynamic`, no runtime code generation and no global mut
 reach it through npm and pub.
 
 The viewer probe holds the TypeScript and the Dart to .NET's results. `tools/packages/probe/viewer.txt` lists camera,
-player, hit, collapse and motion cases, one per line. `ViewerProbe` in `tests/SplashTheMusical.Tests/Viewer` runs them in .NET, and
+player, hit, collapse, motion and classify cases, one per line. `ViewerProbe` in `tests/SplashTheMusical.Tests/Viewer` runs them in .NET, and
 `viewer.mjs` and `viewer.dart` beside the file run them through the packages. `mise run transpiled-svg` fails on a line
 that differs from .NET's.
 
@@ -242,6 +242,71 @@ The plan is not an `AnimatedSvg`. Neither render output gives an element's box, 
 what it draws, and the kernel plans from those boxes. Each viewer plays the plan with what it draws with. The kernel
 does not plan the lines, because their shape is the layout's.
 
+### The source classifier
+
+`SourceClassifier.Classify` gives the spans of an STM source for an editor, which colours each by its kind. Each
+`SourceSpan` is a `SourceKind`, a start and a length in UTF-16 code units, so an offset is one of a JavaScript or a
+Dart string. The spans are in source order and no two overlap. A character in no span, such as a space, has no kind.
+Both viewers' editors call it, as ipjohnson/SplashTheMusical#1015 sets out, so the web and Flutter editors colour a
+source the same way.
+
+It runs no parser and reads the source once, so an editor can call it on every keystroke on its UI thread or
+isolate, and it gives spans for a source that does not parse. It keeps the core's rules: no regex, no LINQ, no line
+strings and only static read-only tables.
+
+`SourceClassifier.KindName` gives each kind the name an editor's style uses:
+
+| Kind | Name | What it is |
+|---|---|---|
+| `FrontMatterKey` | `front-matter-key` | A key of the front matter at any depth, those of the `animation:` block included |
+| `FrontMatterValue` | `front-matter-value` | A plain, quoted or block scalar of the front matter |
+| `Directive` | `directive` | A `%%{ }%%` directive, whole, to its `}%%` on any line, or to the end of its line without one |
+| `Comment` | `comment` | A `%%` comment, a YAML `#` comment or a CSS `/* */` comment |
+| `DiagramType` | `diagram-type` | The keyword of the type line, such as `flowchart` or `mockup` |
+| `Keyword` | `keyword` | A word the type gives a meaning, such as `subgraph`, `LR`, a mockup's body key, a tag or a CSS pseudo-class |
+| `Id` | `id` | The id of a node, an edge or an element, such as a mockup's `#main` |
+| `ClassName` | `class-name` | The name after `:::`, a `classDef`'s name, or a mockup's `.card` |
+| `Property` | `property` | The name of a style declaration, a shape block's key or a mockup's attribute |
+| `Text` | `text` | Text that is not quoted, such as a node's label, an edge's text or a style's value |
+| `String` | `string` | A quoted string, its quotes included |
+| `Number` | `number` | A number, with its unit, such as `4px` |
+| `Operator` | `operator` | An edge arrow of any length and form, `:::`, `@{`, `&`, and a CSS combinator |
+| `Punctuation` | `punctuation` | The `---` of the front matter, a shape's brackets, the pipes of an edge label, a YAML dash, and `:`, `;` and `,` |
+
+What it reads, in order:
+
+- **The front matter**, when the source starts with a `---` line. It ends at the first `---` line with the same
+  indent, as `PreambleParser.MatchFrontMatter` has it, or at the end of the source while the closing line is not
+  typed yet. Its YAML is read a line at a time: dashes, keys, plain, quoted and block scalars, flow collections over
+  any number of lines, and comments.
+- **The directives and comments** before the type line, and after it wherever the type reads them.
+- **The type line's keyword**, which chooses the type's table in `SourceTables`, matched as a whole word.
+- **The body**, as the table's `SourceBody` says. `Lines` reads the table's keywords, operators and punctuation, and
+  strings, numbers, comments and directives. `Flowchart` and `Mockup` are readers of their own.
+
+A string runs to its closing quote, on a later line if it closes there, or to the end of its line when no closing
+quote follows it. So a quote that is being typed colours one line, not the rest of the source.
+
+**A flowchart** follows the rules of `FlowchartLexer`. Its keywords are `subgraph`, `end`, `direction`, `classDef`,
+`class`, `style`, `linkStyle`, `click`, `call`, `href`, `default`, `interpolate`, `accTitle`, `accDescr`, the
+directions and the link targets. An arrow is `Link`, `StartLink` or `InvisibleLink` of every length, with its `x`,
+`o` or `<` end, and an edge's text between `--` and `-->` is text. A shape's brackets, from `(((` to `>`, are
+punctuation and its label text or a string. After `style`, `classDef` and `linkStyle` come their targets and then
+declarations, each name a property and each value a number or text. The first word after `click` and `subgraph` is
+an id, and a subgraph's title may be a shape's label. A shape block after `@{` has properties and values, and a word
+before `@` and an arrow is an edge id. Any other word is an id, or a number when it is digits.
+
+**A mockup's** body is YAML. A key at the top is a keyword when it is one of `MockupParser`'s body keys, and a
+property otherwise. Under `body` and `components`, a key after a dash is an element's selector: its tag a keyword,
+its `#id` an id and each `.class` a class name. A component's name under `components`, which starts with a capital
+letter or holds a hyphen, is a selector too. Every other key is a property. A plain value is a number or text, and a
+quoted one a string. A `style` block is CSS: in a selector, a tag and a pseudo-class are keywords, a combinator an
+operator, and an attribute's name a property. Inside a rule, each declaration is read as a flowchart's are.
+
+**Any other type** has the table `SourceTables.Fallback`, which gives its strings, numbers, comments and directives and
+nothing else. A type gets its words from a table of its own in `SourceTables.All`: its type keywords, the reader of
+its body, and the keywords, operators and punctuation that `Lines` reads.
+
 ## Layout and rendering off the UI thread
 
 A layout can take longer than a frame, so neither viewer runs one on its UI thread. The web viewer parses, lays out and
@@ -355,6 +420,9 @@ with no motion, and the camera still holds the title.
 
 - **The kernel:** .NET unit tests hold the camera, the hit index, the player's timing, the collapse state and the plan
   of a collapse's motion, including each limit and each call at the edges of a cycle.
+- **The source classifier:** .NET tests hold the spans of a flowchart, a mockup, a source with front matter, an
+  `animation:` block and a directive, and a type without a table, and hold the spans of every corpus case in order
+  and apart.
 - **The transpiled kernel:** the TypeScript and Dart probes of `tools/packages/probe` drive the same calls as the .NET
   tests and give the same results.
 - **The viewers:** each package's own tests hold its player to `FrameAt(t)` and `FrameAtStep(n)`, as

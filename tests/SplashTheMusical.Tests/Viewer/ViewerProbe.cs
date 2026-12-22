@@ -33,6 +33,10 @@ namespace SplashTheMusical.Tests.Viewer;
 /// add a part of the old and of the new drawing, where kind is <c>g</c> for a group's frame and <c>n</c> for a node,
 /// and two more numbers are the part's title. They print nothing. <c>plan</c> prints the held points as "x y x y", the
 /// opened frame as a box or <c>-</c>, and each motion as "kind id from to begin end", joined by ", ".</item>
+/// <item><c>classify source</c>: the rest of the line is a source, with <c>\n</c> for a line break, <c>\r</c> for a
+/// carriage return, <c>\t</c> for a tab and <c>\\</c> for a backslash, and "; " in it splits nothing. It prints the
+/// spans of <see cref="SourceClassifier.Classify"/>, each as "start length kind" with the kind's
+/// <see cref="SourceClassifier.KindName"/>, joined by ", ", or <c>-</c> for none.</item>
 /// </list>
 /// </remarks>
 internal static class ViewerProbe
@@ -50,6 +54,12 @@ internal static class ViewerProbe
 				continue;
 			}
 
+			if (line.StartsWith("classify ", StringComparison.Ordinal))
+			{
+				lines.Add(line + " | " + ClassifyCase(line["classify ".Length..]));
+				continue;
+			}
+
 			var segments = line.Split("; ");
 			var head = segments[0].Split(' ');
 			var outputs = head[0] switch
@@ -59,7 +69,7 @@ internal static class ViewerProbe
 				"hits" => HitsCase(segments),
 				"collapse" => CollapseCase(head, segments),
 				"motion" => MotionCase(head, segments),
-				_ => throw new FormatException($"A case is camera, player, hits, collapse or motion, and this one is {head[0]}."),
+				_ => throw new FormatException($"A case is camera, player, hits, collapse, motion or classify, and this one is {head[0]}."),
 			};
 			lines.Add(segments[0] + " | " + string.Join(" | ", outputs));
 		}
@@ -322,6 +332,48 @@ internal static class ViewerProbe
 
 		return outputs;
 	}
+
+	private static string ClassifyCase(string escaped)
+	{
+		var spans = SourceClassifier.Classify(Unescape(escaped));
+		var parts = new List<string>();
+		foreach (var span in spans)
+		{
+			parts.Add($"{span.Start} {span.Length} {SourceClassifier.KindName(span.Kind)}");
+		}
+
+		return parts.Count == 0 ? "-" : string.Join(", ", parts);
+	}
+
+	/// <summary>The source a classify case writes: <c>\n</c>, <c>\r</c>, <c>\t</c> and <c>\\</c> stand for a line break, a carriage return, a tab and a backslash.</summary>
+	public static string Unescape(string escaped)
+	{
+		var text = new System.Text.StringBuilder();
+		for (var i = 0; i < escaped.Length; i++)
+		{
+			if (escaped[i] != '\\' || i + 1 == escaped.Length)
+			{
+				text.Append(escaped[i]);
+				continue;
+			}
+
+			i++;
+			text.Append(escaped[i] switch
+			{
+				'n' => '\n',
+				'r' => '\r',
+				't' => '\t',
+				'\\' => '\\',
+				_ => throw new FormatException($"A classify case has no escape \\{escaped[i]}."),
+			});
+		}
+
+		return text.ToString();
+	}
+
+	/// <summary>The line of a classify case for <paramref name="source"/>, which <see cref="Unescape"/> reads back.</summary>
+	public static string Escape(string source) =>
+		"classify " + source.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");
 
 	private static string MotionName(CollapseMotionKind kind) => kind switch
 	{
