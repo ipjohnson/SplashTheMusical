@@ -12,6 +12,7 @@ const goldenTolerance = 0.002;
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   await loadLiberationSans();
+  await loadLiberationMono();
   final comparator = goldenFileComparator;
   if (comparator is LocalFileComparator) {
     goldenFileComparator = _TolerantComparator(comparator.basedir.resolve('golden_test.dart'), goldenTolerance);
@@ -25,6 +26,16 @@ Future<void> loadLiberationSans() async {
   final loader = FontLoader('Liberation Sans');
   for (final face in ['Regular', 'Bold', 'Italic', 'BoldItalic']) {
     final bytes = File('../../tools/oracle/fonts/LiberationSans-$face.ttf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+/// Registers the four Liberation Mono faces of tools/oracle/fonts, the family of StmSourceTheme's style.
+Future<void> loadLiberationMono() async {
+  final loader = FontLoader('Liberation Mono');
+  for (final face in ['Regular', 'Bold', 'Italic', 'BoldItalic']) {
+    final bytes = File('../../tools/oracle/fonts/LiberationMono-$face.ttf').readAsBytesSync();
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await loader.load();

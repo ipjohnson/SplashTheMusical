@@ -28,6 +28,24 @@ const _cases = {
 
 const _size = Size(640, 420);
 
+/// A flowchart with front matter, a comment, shapes, edge labels, a class and a style, so the editor's golden holds
+/// most kinds' colours.
+const _editorSource = '''
+---
+title: Checkout
+config:
+  flowchart:
+    curve: basis
+---
+flowchart LR
+  %% The happy path
+  start([Cart]) --> pay{"Pay?"}
+  pay -->|yes| done[Receipt]:::ok
+  pay -. no .-> start
+  classDef ok fill:#e6ffed,stroke:#1a7f37,stroke-width:2px
+  style start stroke-dasharray: 4 2
+''';
+
 void main() {
   final skip = !Platform.isLinux;
 
@@ -65,6 +83,30 @@ void main() {
   testWidgets('draws the last step of an animated flowchart, paused', (tester) async {
     final source = File('../../tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd').readAsStringSync();
     await golden(tester, 'animated-last-step', source, before: (c) => c.goToStep(c.steps.length - 1));
+  }, skip: skip);
+
+  testWidgets('draws the source editor beside its diagram', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final diagram = StmDiagramController();
+    addTearDown(diagram.dispose);
+    final source = StmSourceController(text: _editorSource);
+    addTearDown(source.dispose);
+    final key = UniqueKey();
+    await pumpApp(
+      tester,
+      StmSourceEditor(controller: source, diagramController: diagram, background: const Color(0xFFFFFFFF)),
+      size: const Size(900, 420),
+      boxKey: key,
+    );
+    final status = await settleRender(tester, diagram);
+    expect(status, isA<StmRenderDone>(), reason: status is StmRenderError ? status.message : null);
+    // A warning of the host's, so the golden holds a wavy underline beside the colours.
+    source.diagnostics = [
+      MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(DiagnosticSeverity.Warning, 'a warning', 9, 3)..length = 5,
+    ];
+    await tester.pump();
+    await expectLater(find.byKey(key), matchesGoldenFile('goldens/editor.png'));
   }, skip: skip);
 
   testWidgets("draws icons of the example's asset set", (tester) async {

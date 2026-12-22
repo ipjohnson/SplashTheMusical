@@ -17,6 +17,7 @@ document is the design of ipjohnson/SplashTheMusical#938 and #939, under #942.
 |---|---|
 | What the web viewer is | A custom element `<stm-diagram>`, in the npm package `splash-the-musical-viewer` under `viewers/web` |
 | What the Flutter viewer is | A widget `StmDiagram` with an `StmDiagramController`, in the pub package `splash_the_musical_viewer` under `viewers/flutter` |
+| What the Flutter source editor is | `StmSourceField` on Flutter's `EditableText`, and `StmSourceEditor`, which pairs it with `StmDiagram`, in `splash_the_musical_viewer`, as [the source editor](#the-source-editor) says |
 | What draws the diagram | The transpiled packages `splash-the-musical` and `splash_the_musical`, through their entries `renderSvg` and `render` |
 | Where the shared behaviour lives | `src/SplashTheMusical.Viewer`, transpiled as the unit `viewer` beside `layout` and `core` |
 | What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state, the plan of a collapse's motion, what a viewer draws for a request, and the classifier of a source for an editor |
@@ -415,14 +416,17 @@ nothing again.
 - **Text.** The labels are sized with STM's width tables of Liberation Sans, `TextMeasurer.Default`, unless the host
   gives an `ITextMeasurer`. The attribute output names one family on every text, and the app registers that font. The
   package bundles no font, so every package STM publishes stays MIT. The example app declares the four Liberation Sans
-  faces, which `viewers/flutter/tool/prepare-example.sh` copies from `tools/oracle/fonts`.
+  faces and the four Liberation Mono faces of the source editor, which `viewers/flutter/tool/prepare-example.sh` copies
+  from `tools/oracle/fonts`.
 - **An animated source.** `StmDrawing.animation` holds the animation of a source with an `animation:` block, and the
   widget plays it with the Dart player of [animation.md](animation.md#the-dart-player) through the controller's
   `play()`, `pause()`, `seek(t)`, `nextStep()` and `previousStep()`.
 
 `viewers/flutter/example` draws the first corpus case of every file of `tools/flutter-svg-probe/cases`, one per type,
 a diagram with icons from its asset set `assets/icons/demo.json` and the animation fixture `request-flow.mmd`, with a
-control bar that steps it and shows each step's caption. Its `android`, `ios`, `linux`, `macos`, `web` and `windows` folders are those `flutter create`
+control bar that steps it and shows each step's caption. The edit button of its app bar opens the drawn source on an
+editor page, `example/lib/editor_page.dart`, in `StmSourceEditor`, with undo and redo buttons, a dark theme and the
+list of the render's diagnostics. Its `android`, `ios`, `linux`, `macos`, `web` and `windows` folders are those `flutter create`
 writes.
 
 `mise run flutter-viewer` checks the Dart's format, runs `flutter analyze` on the package and the example, and runs the
@@ -430,6 +434,49 @@ package's tests. CI's `flutter-viewer` job runs it after `transpiled-packages`, 
 The golden tests of `test/golden_test.dart` hold a set of cases to the drawings of `test/goldens`, which are CI's: Linux x64
 with the Flutter the job pins. Another system draws glyphs with its own rasterizer, so the golden tests run on Linux
 only, and `mise run flutter-viewer-goldens` rewrites the goldens in a Linux x64 Docker container with that Flutter.
+
+### The source editor
+
+`StmSourceField` edits an STM source beside a diagram, as ipjohnson/SplashTheMusical#1018 sets out under #1014. It is
+in `viewers/flutter/lib/src/stm_source_field.dart`, and `StmSourceEditor` of `stm_source_editor.dart` pairs it with
+`StmDiagram`.
+
+It is built on `EditableText` of Flutter's widgets library, which `TextField` wraps, so the cursor, the selection, IME,
+copy and paste and accessibility are Flutter's. `package:flutter/material.dart` is deprecated in Flutter 3.50 for the
+package `material_ui`, so `TextField` would be a new dependency of the package. The field draws no Material or
+Cupertino menu or selection handles itself: a host gives them through `contextMenuBuilder` and `selectionControls`, as
+the example gives `AdaptiveTextSelectionToolbar.editableText` and `materialTextSelectionControls` of `material_ui`.
+
+- **Colours.** `StmSourceController` is a `TextEditingController` whose `buildTextSpan` turns the spans of
+  [the source classifier](#the-source-classifier) into `TextSpan`s, each in the style its kind has in the controller's
+  `StmSourceTheme`. `StmSourceTheme.light` and `StmSourceTheme.dark` are the two the package gives, and a host sets its
+  own, or a `copyWith` of one, on `theme`. The theme's style names Liberation Mono, which the app registers.
+- **Problems.** `diagnostics` takes a list of `MermaidDiagnostic`, and `buildTextSpan` draws a wavy underline in the
+  theme's colour of its severity from its `line` and `column` over its `length`. A diagnostic of length 0 is marked
+  over the one character at its point, or the one before it at the end of its line. One with a line and no column is
+  marked over the line's text, and one of a line the source does not have is not drawn. Where two overlap, the more
+  severe one is drawn. The gutter draws the number of a line with a diagnostic in the same colour.
+- **Cost.** The classification and the span tree are kept until the text, the diagnostics, the theme or the composing
+  range change, so a move of the selection builds nothing. `buildTextSpan` builds the whole tree on each edit. On a
+  flowchart of 1,000 lines, 7,790 spans and 10,789 `TextSpan`s, it took 1.0 ms in a profile build on an Apple silicon
+  Mac, of which classifying took 0.5 ms, and an edit took 35 ms to the end of its frame.
+- **Undo.** An `UndoHistoryController`, which the field makes when the host gives none, as `EditableText` records
+  each edit. Ctrl or cmd and Z undo through the text editing shortcuts of the app.
+- **Gutter.** The line numbers are a column beside the text in the same vertical scroll view, with the same forced
+  strut, so each number keeps to its line as the field scrolls. Lines do not wrap: the text scrolls sideways under a
+  gutter that stays.
+- **Indent.** `Shortcuts` and `Actions` around the field make Tab insert `indent`, two spaces by default, in place of a
+  selection on one line, or before each line with text of a selection over several lines. Shift+Tab takes up to one
+  `indent` of spaces off the start of each line the selection touches. Front matter and mockup are indent-sensitive,
+  which is why Tab is spaces. A read-only field leaves Tab to move the focus.
+- **Pairing.** `StmSourceEditor` puts the field and a `StmDiagram` side by side or one above the other. An edit renders
+  again once the text has stayed the same for `debounce`, 300 ms by default. The diagnostics of the `StmRenderDone` or
+  `StmRenderError` of the source it rendered become the field's underlines, which stay where they are while the reader
+  types until the next render reports. The classifier runs on the UI isolate, and parsing and rendering stay in the
+  render isolate.
+
+It has no completion, folding, search or multiple cursors, which `EditableText` does not have. Completion is
+ipjohnson/SplashTheMusical#1019.
 
 ### Depending on the viewer
 
@@ -521,5 +568,10 @@ The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/sr
   tests and give the same results.
 - **The viewers:** each package's own tests hold its player to `FrameAt(t)` and `FrameAtStep(n)`, as
   [testing](animation.md#testing) says.
+- **The Flutter source editor:** `test/stm_source_field_test.dart` holds the colours of a keyword and a string, a
+  replaced theme, the wavy underline of the token a render refuses, the marks of a point, a line and overlapping
+  problems, undo through the controller and ctrl Z, Tab and Shift+Tab, the gutter's numbers at their lines after a
+  scroll, a long line that does not wrap, and the debounce of `StmSourceEditor`. The golden `goldens/editor.png` holds
+  the editor beside its diagram.
 - **The web viewer's drawing:** the Chromium test of `mise run viewer-web` holds the SVG `<stm-diagram>` draws to .NET's
   for the diagrams of its sample page, as [the web viewer](#the-web-viewer) says.

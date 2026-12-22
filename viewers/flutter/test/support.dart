@@ -82,3 +82,23 @@ final class _CameraMatcher extends Matcher {
     bool verbose,
   ) => mismatchDescription.add(item is Camera ? 'is a camera of ${numbers(item)}' : 'is not a camera');
 }
+
+/// Pumps a widget in a WidgetsApp, which gives an editor its MediaQuery, Overlay and text editing shortcuts, in a box
+/// of the size at the top left of the screen.
+Future<void> pumpApp(WidgetTester tester, Widget child, {Size size = const Size(400, 300), Key? boxKey}) async {
+  await tester.pumpWidget(
+    WidgetsApp(
+      color: const Color(0xFFFFFFFF),
+      debugShowCheckedModeBanner: false,
+      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+          PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context)),
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: RepaintBoundary(
+          key: boxKey,
+          child: SizedBox(width: size.width, height: size.height, child: child),
+        ),
+      ),
+    ),
+  );
+}

@@ -2,7 +2,7 @@
 # Copies what the example app draws and is not committed into viewers/flutter/example: the first corpus case of each
 # file of tools/flutter-svg-probe/cases, one per diagram type STM draws, to assets/generated/cases as
 # <type>__<case>.<extension>, the animated flowchart of the animation fixtures to assets/generated/animated.mmd, and the
-# four Liberation Sans faces of tools/oracle/fonts with their licence to fonts.
+# four Liberation Sans faces and the four Liberation Mono faces of tools/oracle/fonts with their licence to fonts.
 #
 #   viewers/flutter/tool/prepare-example.sh
 set -euo pipefail
@@ -35,7 +35,7 @@ done
 
 cp "$repo/tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd" "$example/assets/generated/animated.mmd"
 for face in Regular Bold Italic BoldItalic; do
-	cp "$repo/tools/oracle/fonts/LiberationSans-$face.ttf" "$example/fonts/"
+	cp "$repo/tools/oracle/fonts/LiberationSans-$face.ttf" "$repo/tools/oracle/fonts/LiberationMono-$face.ttf" "$example/fonts/"
 done
 cp "$repo/tools/oracle/fonts/LICENSE" "$example/fonts/LICENSE"
-echo "prepare-example: copied $count corpus cases, the animated flowchart and Liberation Sans into viewers/flutter/example"
+echo "prepare-example: copied $count corpus cases, the animated flowchart, Liberation Sans and Liberation Mono into viewers/flutter/example"
