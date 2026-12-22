@@ -483,7 +483,7 @@ internal sealed class FlowchartClusterDrawing
 	public string? StyleClass { get; set; }
 
 	/// <summary>The translate of the title's <c>g</c>, its top left corner.</summary>
-	public double LabelX { get; init; }
+	public double LabelX { get; set; }
 
 	/// <inheritdoc cref="LabelX"/>
 	public double LabelY { get; init; }

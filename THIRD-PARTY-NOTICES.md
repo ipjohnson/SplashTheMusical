@@ -504,6 +504,9 @@ their value converters, and the transforms of `abnfParser.ts` and `pegParser.ts`
 `calculateTextProps` of `packages/mermaid/src/diagrams/eventmodeling/db.ts`. Its layout and renderer port the rest of
 `getState`, `calculateTextProps`, `calculateEntityVisualProps`, `calculateX` and `evolveFramePositioned` of that
 `db.ts`, and `draw` of its `renderer.ts`.
+`src/SplashTheMusical/Diagrams/Flowchart/FlowchartTitleClearing.cs` follows `clearTitles` of mermaid 13's
+`packages/core/src/layout/layered/titles.ts` in [mermaid-js/mermaid-v13](https://github.com/mermaid-js/mermaid-v13),
+under the same licence.
 
 ```
 The MIT License (MIT)

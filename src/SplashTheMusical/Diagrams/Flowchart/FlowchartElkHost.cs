@@ -44,7 +44,9 @@ internal sealed partial class FlowchartElk
 		var (nodeCount, groupCount) = (host.Nodes.Count, host.Groups.Count);
 		ResourceGuard.NodesAfterLayout(nodeCount + groupCount + 1, context.Limits);
 		Call(engine, host, context, closed);
-		return DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter);
+		var drawing = DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter);
+		FlowchartTitleClearing.Apply(drawing);
+		return drawing;
 	}
 
 	/// <summary>The engine's call, with the render's token cancelled at its deadline too, and the render's checks before and after it.</summary>

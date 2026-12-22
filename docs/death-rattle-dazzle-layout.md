@@ -23,7 +23,13 @@ move across between two ranks, it takes a track of the channel between them that
 
 Every group gets a frame, at every depth, with its padding and its title. A group that holds no node gets a frame of its
 title's size, or one that holds the frames of its groups. A trace keeps out of the frame of a group that holds neither
-of its ends wherever an order of the ranks allows it.
+of its ends wherever an order of the ranks allows it. A frame keeps half the rank gap from a track, as a node does, so
+the frames of two ranks lie at least a rank gap apart.
+
+After the routes are final, a group's title that a trace runs through moves along its band to the nearest place inside
+the frame's side padding where no trace runs through it. A title with no such place stays. This pass is
+`FlowchartTitleClearing` in `src/SplashTheMusical/Diagrams/Flowchart`, which follows `clearTitles` of mermaid 13's
+`layered` engine. It runs on the drawing of every host `ILayoutEngine`, so it is not part of `DreadLayout.Run`.
 
 An edge's centre label sits on its trace just before its target. A label at an edge's head or tail sits beside the
 trace's last or first segment. Each label keeps clear of the marker STM draws at its end of the trace. A self loop is
