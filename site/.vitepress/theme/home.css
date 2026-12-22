@@ -3,9 +3,9 @@ header, footer, nav, .look-heading { display: flex; align-items: center; justify
 header, footer { padding: 1rem 6vw; }
 header > a { color: #dcff57; font: bold italic 1.4rem Georgia, serif; }
 a:hover { text-decoration: underline; }
-.scene { position: relative; isolation: isolate; display: grid; align-content: center; gap: 2rem; min-height: 85svh; padding: 6vh 6vw; overflow: hidden; }
+.scene { position: sticky; top: 0; isolation: isolate; display: grid; align-content: center; gap: 2rem; min-height: 100svh; padding: 6svh 6vw; overflow: hidden; }
 .scene + .scene { border-radius: 2rem 2rem 0 0; border-top: 1px solid #556476; box-shadow: 0 -15px 55px #02041066; }
-.poster { position: sticky; top: 0; background: radial-gradient(ellipse at 20% 50%, #243357, #081724 65%); }
+.poster { background: radial-gradient(ellipse at 20% 50%, #243357, #081724 65%); }
 .skyline { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 66%; height: 100%; object-fit: cover; object-position: center 28%; mask-image: linear-gradient(90deg, transparent, black 32%); }
 .medium { text-transform: uppercase; letter-spacing: .2em; color: #80ffe4; font: 600 .8rem monospace; }
 h1 { margin: 1.5rem 0; color: #e1ff57; font: italic 1000 clamp(5rem, 14vw, 14rem)/.8 'Arial Black', Arial, sans-serif; letter-spacing: -.1em; text-transform: uppercase; text-shadow: 2px 4px #06564f; }
@@ -20,8 +20,11 @@ h2 { font: italic clamp(2.6rem, 6vw, 6rem)/1.05 Georgia, serif; letter-spacing: 
 .sample { width: 100%; border: 1px solid #624679; border-radius: .7rem; }
 .lighting .looks button, .mockup .looks button, .try .looks button { color: #fff7df; }
 .lighting > a, .animate a, .try p a { color: #80ffe4; }
-.animate, .mockup { grid-template-columns: 1fr 1.6fr; align-items: center; }
-.animate { background: radial-gradient(ellipse at 65% 90%, #263c59, transparent 65%), #091421; }
+.animate .pin, .mockup { grid-template-columns: 1fr 1.6fr; align-items: center; }
+/* The Animate section is 250svh long. Its pin stays on screen for the first 150svh, which drive the diagram, and then the
+   section stays pinned with the pin at its foot while the next section slides over it. */
+.animate { display: block; align-content: normal; height: 250svh; top: -150svh; padding: 0; overflow: visible; background: radial-gradient(ellipse at 65% 90%, #263c59, transparent 65%), #091421; }
+.animate .pin { position: sticky; top: 0; display: grid; align-content: center; gap: 2rem; height: 100svh; padding: 6svh 6vw; box-sizing: border-box; }
 .mockup { background: #161a2d; }
 .animate p, .mockup p { margin: 1rem 0; }
 .mockup .looks { display: inline-flex; }
@@ -37,7 +40,7 @@ h2 { font: italic clamp(2.6rem, 6vw, 6rem)/1.05 Georgia, serif; letter-spacing: 
 .neon-home :deep(.stm-bar-play:hover:not([aria-disabled='true'])) { color: #152320; }
 .neon-home :deep(.stm-bar .stm-bar-caption) { color: #fff7df; }
 .neon-home :deep(.stm-bar-note) { background: #19152a; color: #bd94ff; }
-.try { background: radial-gradient(at bottom left, #23304b, transparent 65%), #0b1020; }
+.try { position: relative; background: radial-gradient(at bottom left, #23304b, transparent 65%), #0b1020; }
 .try-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .try-tools select { margin-left: .5rem; padding: .25rem .5rem; border: 1px solid #876f99; border-radius: .4rem; background: #19152a; color: inherit; }
 .editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1rem; }
@@ -60,10 +63,12 @@ footer { position: relative; background: #090d1a; }
 	header { flex-wrap: wrap; }
 	.skyline { width: 100%; opacity: .5; }
 	.look-heading { align-items: start; flex-direction: column; }
-	.animate, .mockup, .editor { grid-template-columns: 1fr; }
+	.animate .pin, .mockup, .editor { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce), (max-height: 500px) {
 	.scene { position: relative; }
+	.animate { height: auto; top: 0; }
+	.animate .pin { position: relative; height: auto; min-height: 100svh; }
 }
 .skip { position: absolute; z-index: 2; padding: .5em; background: #101725; transform: translateY(-110%); }
 .skip:focus { transform: none; }
