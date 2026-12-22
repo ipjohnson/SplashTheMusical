@@ -29,12 +29,11 @@ abstract interface class StmRenderer {
     ),
   );
 
-  /// The drawing of a Mermaid or mockup source in the attribute output, in the look named or the default. A
-  /// [collapsible] flowchart with subgraphs is drawn with the layout dread.levels unless its source names one, with the
-  /// groups [collapsed] names closed, or those the source closes when it is null, and with its parts measured for the
-  /// motion of a group. It completes with [StmRenderException] when the source does not render, and with [StateError]
-  /// after [dispose].
-  Future<StmDrawing> render(String source, {String? look, bool collapsible = false, List<String>? collapsed});
+  /// The drawing of a Mermaid or mockup source in the attribute output for the request: its look, a mockup's state,
+  /// an animation's ending, and for a collapsible flowchart its closed groups and its parts measured for the motion of
+  /// a group, as the kernel's ViewerRender.draw draws it. It completes with [StmRenderException] when the source does
+  /// not render, and with [StateError] after [dispose].
+  Future<StmDrawing> render(String source, {StmRenderRequest request = const StmRenderRequest()});
 
   /// Stops the isolate. A render still running completes with [StateError].
   void dispose();

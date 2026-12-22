@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:splash_the_musical/splash_the_musical.dart';
-import 'package:splash_the_musical/splash_the_musical.dart' as stm show render;
+import 'package:splash_the_musical/splash_the_musical.dart' as stm show parse;
 
 import 'svg_targets.dart';
 
@@ -17,6 +17,9 @@ final class StmDrawing {
     this.animation,
     this.groups = const [],
     this.parts,
+    this.states = const [],
+    this.state,
+    this.request = const StmRenderRequest(),
   });
 
   /// The Mermaid or mockup source.
@@ -39,6 +42,15 @@ final class StmDrawing {
 
   /// The animation StmDiagram plays, or null for a still drawing.
   final StmAnimation? animation;
+
+  /// The names of a mockup's states, and empty for every other diagram.
+  final List<String> states;
+
+  /// The state drawn, or null when the drawing shows every state or the diagram has none.
+  final String? state;
+
+  /// What the drawing was asked for besides its source.
+  final StmRenderRequest request;
 
   /// A collapsible flowchart's subgraphs, each with whether this drawing shows it closed, and empty otherwise.
   final List<DiagramGroup> groups;
@@ -170,6 +182,62 @@ final class StmAnimation {
   }
 }
 
+/// What a drawing is asked for besides its source, as the kernel's ViewerRequest takes it, so StmDiagram draws what the
+/// web viewer draws for the same settings.
+final class StmRenderRequest {
+  const StmRenderRequest({
+    this.look,
+    this.state,
+    this.allStates = false,
+    this.ending,
+    this.collapsible = false,
+    this.collapsed,
+  });
+
+  /// The look to draw in, such as `calm`, or the default.
+  final String? look;
+
+  /// The state of a mockup to draw. Null draws the first state of a mockup with states, or all of them with
+  /// [allStates].
+  final String? state;
+
+  /// Whether a mockup with states draws every state side by side.
+  final bool allStates;
+
+  /// The ending of an animation with endings to play, or its first.
+  final String? ending;
+
+  /// Whether a flowchart's groups open and close. A flowchart with subgraphs is then drawn with the layout
+  /// dread.levels unless its source names a layout, and with its parts measured for the motion of a group.
+  final bool collapsible;
+
+  /// The ids of the groups to draw closed when [collapsible], or null for those the source closes.
+  final List<String>? collapsed;
+
+  StmRenderRequest copyWith({List<String>? collapsed}) => StmRenderRequest(
+    look: look,
+    state: state,
+    allStates: allStates,
+    ending: ending,
+    collapsible: collapsible,
+    collapsed: collapsed ?? this.collapsed,
+  );
+
+  ViewerRequest _kernel() {
+    final request = ViewerRequest()
+      ..look = look
+      ..state = state
+      ..allStates = allStates
+      ..ending = ending
+      ..collapsible = collapsible;
+    final closed = collapsed;
+    if (closed != null) {
+      request.collapsedGroups = closed;
+    }
+    return request;
+  }
+}
+
 /// A source that did not render, with the problems of its source when it did not parse.
 final class StmRenderException implements Exception {
   const StmRenderException(this.message, this.diagnostics);
@@ -233,42 +301,29 @@ final class StmRendering {
   /// Renders the source in the attribute output and measures it. A [collapsible] flowchart with subgraphs is drawn as
   /// CollapseLayers.collapsible says, with the groups [collapsed] names closed, or those the source closes when it is
   /// null, and with its parts on layers of their own. It throws [StmRenderException].
-  StmDrawing render(String source, {String? look, bool collapsible = false, List<String>? collapsed}) {
+  StmDrawing render(String source, {StmRenderRequest request = const StmRenderRequest()}) {
     final diagnostics = <MermaidDiagnostic>[];
-    var options = RenderOptions()
+    final options = RenderOptions()
       ..output = output
-      ..look = look
       ..diagnostics = diagnostics;
-    String svg;
-    var isAnimated = false;
-    AnimatedSvg? animated;
-    var groups = const <DiagramGroup>[];
+    final ViewerDrawing drawing;
     StmCollapseParts? parts;
     try {
-      if (collapsible && mermaid.groups(source, options).isNotEmpty) {
-        options = CollapseLayers.collapsible(options, collapsed);
-        groups = List.of(mermaid.groups(source, options));
-        final layered = CollapseLayers.render(mermaid, source, options);
+      final document = stm.parse(source, mermaid: mermaid);
+      drawing = ViewerRender.draw(mermaid, source, document, request._kernel(), options);
+      if (drawing.groups.isNotEmpty) {
+        final layered = CollapseLayers.render(mermaid, source, drawing.options);
         if (layered != null) {
-          parts = StmCollapseParts.of(layered, groups, measurer);
+          parts = StmCollapseParts.of(layered, List.of(drawing.groups), measurer);
         }
-      }
-      // The layers draw the still at their end, so a source with no animation of its own is rendered once. Every
-      // animation of a flowchart's source names it with a word that starts with animat.
-      final layers = parts?.animation;
-      if (layers != null && !source.contains('animat')) {
-        svg = layers.frameAt(layers.duration);
-      } else {
-        final rendered = stm.render(source, options: options, mermaid: mermaid);
-        svg = rendered.svg;
-        isAnimated = rendered.isAnimated;
-        animated = rendered.animation;
       }
     } on MermaidParseException catch (e) {
       throw StmRenderException(e.message, List.of(e.diagnostics));
     } on Object catch (e) {
       throw StmRenderException(e.toString(), const []);
     }
+    final rendered = drawing.rendered;
+    final svg = rendered.svg;
     final SvgMeasure measure;
     try {
       measure = measureSvg(svg, measurer);
@@ -281,10 +336,16 @@ final class StmRendering {
       viewBox: measure.viewBox,
       hits: HitIndex(measure.targets),
       diagnostics: diagnostics,
-      isAnimated: isAnimated,
-      animation: animated == null ? null : StmAnimation.of(animated),
-      groups: groups,
+      isAnimated: rendered.isAnimated,
+      animation: switch (rendered.animation) {
+        final animated? => StmAnimation.of(animated),
+        null => null,
+      },
+      groups: List.of(drawing.groups),
       parts: parts,
+      states: List.of(drawing.states),
+      state: drawing.state,
+      request: request,
     );
   }
 }

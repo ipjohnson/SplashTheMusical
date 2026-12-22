@@ -2,7 +2,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
 /// <see cref="CollapseLayers"/>: a flowchart with each node and group on a layer of its own, which a viewer without
-/// a DOM plays the kernel's collapse plan with, and the options a collapsible flowchart is drawn with.
+/// a DOM plays the kernel's collapse plan with.
 /// </summary>
 public class CollapseLayersTests
 {
@@ -68,17 +68,6 @@ public class CollapseLayersTests
 		}
 
 		VerifyEquivalent(ids, new HashSet<string> { "A", "D", "S" });
-	}
-
-	[VerifyTest]
-	public void ACollapsibleFlowchartIsDrawnWithTheLevelsLayoutUnlessItsSourceNamesOne()
-	{
-		var collapsible = CollapseLayers.Collapsible(Attributes, ["S"]);
-		var levels = "---\nconfig:\n  layout: dread.levels\n---\n" + Source;
-
-		Mermaid.Default.RenderSvg(Source, collapsible).Should().Be(Mermaid.Default.RenderSvg(levels, Attributes with { CollapsedGroups = ["S"] }));
-		var dagre = "---\nconfig:\n  layout: dagre\n---\n" + Source;
-		Mermaid.Default.RenderSvg(dagre, collapsible).Should().Be(Mermaid.Default.RenderSvg(dagre, Attributes with { CollapsedGroups = ["S"] }));
 	}
 
 	[VerifyTest]

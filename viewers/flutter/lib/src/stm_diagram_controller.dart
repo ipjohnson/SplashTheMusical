@@ -75,6 +75,7 @@ class StmDiagramController {
   final _time = ValueNotifier<double>(0);
   final _currentStep = ValueNotifier<int>(-1);
   final _isPlaying = ValueNotifier<bool>(false);
+  var _autoplay = true;
   CollapseState? _collapse;
   final _closedGroups = ValueNotifier<List<String>>(const []);
   void Function()? _onGroups;
@@ -225,6 +226,15 @@ class StmDiagramController {
   /// Shows the end of the previous step, paused.
   void previousStep() => _player((timing, now) => timing.previousStep(now));
 
+  /// The names of a mockup's states, and empty for every other diagram and before the first drawing.
+  List<String> get states => _drawing?.states ?? const [];
+
+  /// The state drawn, or null when the drawing shows every state or the diagram has none.
+  String? get state => _drawing?.state;
+
+  /// Every ending of the drawing's animation in source order, and empty for an animation without endings.
+  List<PlayerEnding> get endings => _animation?.timeline.endings.toList() ?? const [];
+
   /// A collapsible flowchart's subgraphs, each with whether the drawing shows it closed, and empty otherwise.
   List<DiagramGroup> get groups => _drawing?.groups ?? const [];
 
@@ -329,12 +339,21 @@ class StmDiagramController {
     }
   }
 
-  void _setAnimation(StmAnimation? animation, {bool atEnd = false}) {
+  void _setAnimation(StmAnimation? animation, {bool atEnd = false, bool sameSource = false}) {
     if (identical(animation, _animation)) {
       return;
     }
+    final last = _timing;
     _animation = animation;
-    _timing = animation == null ? null : PlayerTiming(animation.timeline, _now, !_animations, atEnd ? false : null);
+    if (animation != null && last != null && sameSource) {
+      // Another ending, look or state of the same source goes on from where the last drawing was.
+      last.chooseEnding(animation.timeline, _now);
+      _timing = last;
+    } else {
+      _timing = animation == null
+          ? null
+          : PlayerTiming(animation.timeline, _now, !_animations, atEnd || !_autoplay ? false : null);
+    }
     _frame.value = null;
     _showPlayer();
   }
@@ -433,6 +452,8 @@ extension StmDiagramControllerBinding on StmDiagramController {
 
   void detach() => _dispose();
 
+  set autoplay(bool value) => _autoplay = value;
+
   set animations(bool value) {
     if (value == _animations) {
       return;
@@ -500,6 +521,7 @@ extension StmDiagramControllerBinding on StmDiagramController {
     final before = _drawing;
     _drawing = drawing;
     _setCollapse(drawing);
+    final sameSource = before?.source == drawing.source;
     final toggle = _pendingToggle;
     _pendingToggle = null;
     final from = before?.parts;
@@ -509,7 +531,7 @@ extension StmDiagramControllerBinding on StmDiagramController {
       _playCollapse(from, to, toggle.group);
       return;
     }
-    _setAnimation(drawing.animation);
+    _setAnimation(drawing.animation, sameSource: sameSource);
     final viewport = _viewport;
     if (viewport == null || viewport.width <= 0 || viewport.height <= 0) {
       return;

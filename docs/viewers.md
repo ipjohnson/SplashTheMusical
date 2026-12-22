@@ -191,7 +191,8 @@ viewers be aligned: "I'd like you to align them on what's the best solution".
 | `Collapsible` | For a flowchart with subgraphs, sets the layout `dread.levels` in the site config unless that config or the source names a layout, and gives the drawing's `Groups` from `Mermaid.Groups` |
 | `CollapsedGroups` | With `Collapsible`, sets `RenderOptions.CollapsedGroups` |
 
-The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn and the `Groups`.
+The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn, the `Groups` and the `Options` it was
+rendered with, the first state of a mockup included, so a second render with them draws the same diagram.
 
 Each viewer gives a host the same settings and the same controller names for what the kernel shares:
 
@@ -206,8 +207,8 @@ Each viewer gives a host the same settings and the same controller names for wha
 | Groups | `collapsible`, `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups`, `closeAllGroups` | The same |
 | Icons | `icons.add`, `icons.use`, the `icons` attribute and `bundledIcons` | `StmAssetIcons` and an `IIconProvider`. The owner said on 2026-12-20 that each platform loads icons its own way |
 
-The web column is built. Of the Flutter column, the camera, the playback and `look` are built, and the rest is the
-Flutter viewer's to add.
+Both columns are built. `StmDiagram` passes its settings to the render isolate as a `StmRenderRequest`, which it turns
+into the `ViewerRequest`, and `StmDiagramController` gives `states`, `state` and `endings`.
 
 ### The collapse state
 
@@ -354,12 +355,11 @@ with no motion, and the camera still holds the title.
 
 The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/src/stm_collapse_painter.dart`:
 
-- The render isolate draws a collapsible flowchart a second time with `CollapseLayers.Render` of the core, which puts
-  each node, group and edge on a layer of its own. `AnimatedLayer.Box` gives each node's and group's box, and a group's
-  `AnimatedLayer.Shape` cuts its frame out of its title. `StmCollapseParts` measures them as `CollapsePart`s: a node or
-  a closed group by its box, and an open group by its frame with the middle of its title.
-- `CollapseLayers.Collapsible` gives the options: the site config's layout `dread.levels`, which a source's own layout
-  overrides, and `RenderOptions.CollapsedGroups`.
+- The render isolate draws a collapsible flowchart a second time, with `CollapseLayers.Render` of the core and the
+  `ViewerDrawing.Options` of `ViewerRender.Draw`'s drawing. It puts each node and group on a layer of its own, and the
+  edges with their labels in the `static:<n>` layers between. `AnimatedLayer.Box` gives each node's and group's box,
+  and a group's `AnimatedLayer.Shape` cuts its frame out of its title. `StmCollapseParts` measures them as
+  `CollapsePart`s: a node or a closed group by its box, and an open group by its frame with the middle of its title.
 - A node moves from its old box's middle. A frame's rectangle is scaled from its old box to its new one, and its title
   moves with the middle of the box's top, except the opened group's, which the camera holds. What appears fades in.
   Copies of what left, and of a closed group's shrinking frame, are drawn over the new drawing as they fade out. Every
@@ -367,8 +367,10 @@ The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/sr
   line's shape.
 - The easing is `cubic-bezier(0.4, 0, 0.2, 1)`, as in the web viewer.
 - A tap on an open group's title or on a closed group's node toggles it, the smallest box under the tap when several
-  are. `test/stm_collapse_test.dart` measures the time from a toggle to the first frame of motion on a flowchart of
-  100 nodes in 8 groups.
+  are.
+- `test/stm_collapse_test.dart` measures the time from a toggle to the first frame of motion on a flowchart of 100
+  nodes in 8 groups. It runs in debug mode, where it took 144 ms against the budget's 100 ms, so it fails above 200 ms,
+  as the owner chose on 2026-12-22. ipjohnson/SplashTheMusical#1012 measures the budget in profile mode.
 
 ## Testing
 

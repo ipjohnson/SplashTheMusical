@@ -186,31 +186,34 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('on 100 nodes in 8 groups, motion starts within 100 ms of the toggle and ends within 300 ms', (
-    tester,
-  ) async {
-    final controller = await _pump(tester, renderer, _large());
-    expect(controller.groups, hasLength(8));
-    expect(controller.drawing!.parts!.parts.length, greaterThanOrEqualTo(100));
-    final before = controller.drawing;
+  testWidgets(
+    'on 100 nodes in 8 groups, motion starts within 200 ms of the toggle in debug mode and ends within 300 ms',
+    (tester) async {
+      final controller = await _pump(tester, renderer, _large());
+      expect(controller.groups, hasLength(8));
+      expect(controller.drawing!.parts!.parts.length, greaterThanOrEqualTo(100));
+      final before = controller.drawing;
 
-    final clock = Stopwatch()..start();
-    controller.toggleGroup('g3');
-    await waitForDrawing(tester, controller, before);
-    final firstMotion = clock.elapsedMilliseconds;
-    expect(controller.collapsing, isNotNull);
-    var end = 0.0;
-    for (final motion in controller.collapsing!.plan.motions) {
-      end = end > motion.end ? end : motion.end;
-    }
-    await waitForMotion(tester, controller);
+      final clock = Stopwatch()..start();
+      controller.toggleGroup('g3');
+      await waitForDrawing(tester, controller, before);
+      final firstMotion = clock.elapsedMilliseconds;
+      expect(controller.collapsing, isNotNull);
+      var end = 0.0;
+      for (final motion in controller.collapsing!.plan.motions) {
+        end = end > motion.end ? end : motion.end;
+      }
+      await waitForMotion(tester, controller);
 
-    expect(
-      firstMotion,
-      lessThanOrEqualTo(100),
-      reason: 'the first frame of motion came $firstMotion ms after the toggle',
-    );
-    expect(end, lessThanOrEqualTo(0.3));
-    await tester.pumpWidget(const SizedBox());
-  });
+      // docs/viewers.md sets 100 ms. This test runs in debug mode, where the owner chose on 2026-12-22 to guard 200 ms,
+      // and ipjohnson/SplashTheMusical#1012 measures the budget in profile mode.
+      expect(
+        firstMotion,
+        lessThanOrEqualTo(200),
+        reason: 'the first frame of motion came $firstMotion ms after the toggle',
+      );
+      expect(end, lessThanOrEqualTo(0.3));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

@@ -5,32 +5,11 @@ namespace SplashTheMusical;
 
 /// <summary>
 /// What a viewer that draws pictures rather than a DOM needs to play the viewer kernel's collapse plan: a flowchart drawn
-/// with each node and group on a layer of its own, with its box, and the options a collapsible flowchart is drawn with. docs/viewers.md's "The motion of a collapse" describes the plan.
+/// with each node and group on a layer of its own, with its box. The viewer renders it with the options of the drawing
+/// it shows, the kernel's <c>ViewerDrawing.Options</c>, so both draw the same diagram. docs/viewers.md's "The motion of a collapse" describes the plan.
 /// </summary>
 public static class CollapseLayers
 {
-	/// <summary>The layout a collapsible flowchart is drawn with unless its source names one, so a group opens in place.</summary>
-	public const string Layout = "dread.levels";
-
-	/// <summary>
-	/// <paramref name="options"/> with the site config's layout <see cref="Layout"/>, which a source's own layout
-	/// overrides, and the closed groups <paramref name="collapsed"/>, or the source's when it is <c>null</c>.
-	/// </summary>
-	public static RenderOptions Collapsible(RenderOptions? options, IReadOnlyCollection<string>? collapsed)
-	{
-		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
-		if (options?.SiteConfig is { Entries: { } known })
-		{
-			foreach (var entry in known)
-			{
-				entries[entry.Key] = entry.Value;
-			}
-		}
-
-		entries["layout"] = MermaidValue.FromString(Layout);
-		return (options ?? new RenderOptions()) with { SiteConfig = MermaidValue.FromEntries(entries), CollapsedGroups = collapsed };
-	}
-
 	/// <summary>
 	/// The drawing of <paramref name="source"/> in the attribute output with each node and group of a flowchart on a layer
 	/// of its own. Each layer has its <see cref="AnimatedLayer.Box"/>, and each group's its frame cut out as

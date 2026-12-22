@@ -39,6 +39,10 @@ class StmDiagram extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.collapsible = false,
+    this.state,
+    this.allStates = false,
+    this.ending,
+    this.autoplay = true,
   });
 
   /// The Mermaid or mockup source.
@@ -78,6 +82,20 @@ class StmDiagram extends StatefulWidget {
   /// drawn with the layout dread.levels unless its source names a layout, so a group opens in place.
   final bool collapsible;
 
+  /// The state of a mockup to draw. Null draws the first state of a mockup with states, or all of them with
+  /// [allStates]. An animated mockup moves through its states itself and is given none.
+  final String? state;
+
+  /// Whether a mockup with states draws every state side by side, each with its name under it.
+  final bool allStates;
+
+  /// The ending of an animation with endings to play, or its first. Another ending of the same source plays on from
+  /// where the last one was, as the kernel's PlayerTiming.chooseEnding says.
+  final String? ending;
+
+  /// Whether a new source's animation plays when it first shows. When false it starts paused at its final state.
+  final bool autoplay;
+
   @override
   State<StmDiagram> createState() => StmDiagramState();
 }
@@ -111,6 +129,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     }
     controller.attach(this);
     controller.onGroups = _render;
+    controller.autoplay = widget.autoplay;
     if (widget.renderer == null) {
       _ownRenderer = StmRenderer(icons: widget.icons, textMeasurer: widget.textMeasurer);
     }
@@ -145,7 +164,11 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     var rerender =
         widget.source != oldWidget.source ||
         widget.look != oldWidget.look ||
-        widget.collapsible != oldWidget.collapsible;
+        widget.collapsible != oldWidget.collapsible ||
+        widget.state != oldWidget.state ||
+        widget.allStates != oldWidget.allStates ||
+        widget.ending != oldWidget.ending;
+    controller.autoplay = widget.autoplay;
     if (widget.renderer != oldWidget.renderer ||
         (widget.renderer == null &&
             (widget.icons != oldWidget.icons || widget.textMeasurer != oldWidget.textMeasurer))) {
@@ -184,9 +207,14 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
       final collapsed = _drawing?.source == source ? controller.closedForRender : null;
       final drawing = await renderer.render(
         source,
-        look: widget.look,
-        collapsible: widget.collapsible,
-        collapsed: collapsed,
+        request: StmRenderRequest(
+          look: widget.look,
+          state: widget.state,
+          allStates: widget.allStates,
+          ending: widget.ending,
+          collapsible: widget.collapsible,
+          collapsed: collapsed,
+        ),
       );
       if (!mounted || request != _request) {
         return;

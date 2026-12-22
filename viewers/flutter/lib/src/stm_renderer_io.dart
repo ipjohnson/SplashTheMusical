@@ -20,7 +20,7 @@ final class _IsolateRenderer implements StmRenderer {
   var _disposed = false;
 
   @override
-  Future<StmDrawing> render(String source, {String? look, bool collapsible = false, List<String>? collapsed}) async {
+  Future<StmDrawing> render(String source, {StmRenderRequest request = const StmRenderRequest()}) async {
     if (_disposed) {
       throw StateError('The StmRenderer is disposed.');
     }
@@ -31,7 +31,7 @@ final class _IsolateRenderer implements StmRenderer {
     final id = _next++;
     final completer = Completer<StmDrawing>();
     _pending[id] = completer;
-    port.send(_Request(id, source, look, collapsible, collapsed));
+    port.send(_Request(id, source, request));
     return completer.future;
   }
 
@@ -104,13 +104,11 @@ final class _IsolateRenderer implements StmRenderer {
 }
 
 final class _Request {
-  const _Request(this.id, this.source, this.look, this.collapsible, this.collapsed);
+  const _Request(this.id, this.source, this.request);
 
   final int id;
   final String source;
-  final String? look;
-  final bool collapsible;
-  final List<String>? collapsed;
+  final StmRenderRequest request;
 }
 
 final class _Reply {
@@ -129,12 +127,7 @@ void _main((SendPort, StmRendererParts) start) {
   requests.listen((message) {
     final request = message as _Request;
     try {
-      final drawing = rendering.render(
-        request.source,
-        look: request.look,
-        collapsible: request.collapsible,
-        collapsed: request.collapsed,
-      );
+      final drawing = rendering.render(request.source, request: request.request);
       replies.send(_Reply(request.id, drawing, null));
     } on StmRenderException catch (e) {
       replies.send(_Reply(request.id, null, e));

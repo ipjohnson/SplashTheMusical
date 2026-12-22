@@ -100,9 +100,7 @@ public sealed record AnimationView : IEquatable<AnimationView>
   public double X { get; init; }
   public double Y { get; init; }
 public static class CollapseLayers
-  public const string Layout = "dread.levels"
   public static AnimatedSvg? Render(Mermaid mermaid, string source, RenderOptions? options)
-  public static RenderOptions Collapsible(RenderOptions? options, IReadOnlyCollection<string>? collapsed)
 public enum DiagnosticSeverity : int
   Error = 0
   Info = 2

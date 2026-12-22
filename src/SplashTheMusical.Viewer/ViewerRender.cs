@@ -37,13 +37,21 @@ public sealed record ViewerRequest
 /// <summary>What <see cref="ViewerRender.Draw"/> drew for a <see cref="ViewerRequest"/>.</summary>
 public sealed class ViewerDrawing
 {
-	public ViewerDrawing(RenderedSvg rendered, IReadOnlyList<string> states, string? state, IReadOnlyList<DiagramGroup> groups)
+	public ViewerDrawing(RenderedSvg rendered, IReadOnlyList<string> states, string? state, IReadOnlyList<DiagramGroup> groups, RenderOptions options)
 	{
 		Rendered = rendered;
 		States = states;
 		State = state;
 		Groups = groups;
+		Options = options;
 	}
+
+	/// <summary>
+	/// The options the render was drawn with: the viewer's own with the request's members on them, the first state of a
+	/// mockup included. A second render with them, such as the Flutter viewer's <see cref="CollapseLayers.Render"/>,
+	/// draws the same diagram.
+	/// </summary>
+	public RenderOptions Options { get; }
 
 	/// <summary>The render, in the output of the options given.</summary>
 	public RenderedSvg Rendered { get; }
@@ -95,7 +103,7 @@ public static class ViewerRender
 		}
 
 		IReadOnlyList<DiagramGroup> groups = collapsible ? mermaid.Groups(source, drawn) : new List<DiagramGroup>();
-		return new ViewerDrawing(rendered, rendered.States, state, groups);
+		return new ViewerDrawing(rendered, rendered.States, state, groups, drawn);
 	}
 
 	private static RenderOptions Options(RenderOptions options, ViewerRequest request, bool collapsible)

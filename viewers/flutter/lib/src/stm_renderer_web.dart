@@ -12,14 +12,12 @@ final class _EventRenderer implements StmRenderer {
   var _disposed = false;
 
   @override
-  Future<StmDrawing> render(String source, {String? look, bool collapsible = false, List<String>? collapsed}) async {
+  Future<StmDrawing> render(String source, {StmRenderRequest request = const StmRenderRequest()}) async {
     await Future<void>.delayed(Duration.zero);
     if (_disposed) {
       throw StateError('The StmRenderer is disposed.');
     }
-    return (_rendering ??= StmRendering(
-      _parts,
-    )).render(source, look: look, collapsible: collapsible, collapsed: collapsed);
+    return (_rendering ??= StmRendering(_parts)).render(source, request: request);
   }
 
   @override
