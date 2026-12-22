@@ -590,6 +590,18 @@ run = "bash tools/packages/transpiled-svg.sh"
 description = "Check the Flutter viewer viewers/flutter and its example over the pub package of mise run transpiled: dart format, flutter analyze and the tests. Needs the Flutter SDK on PATH. The golden tests run on Linux only"
 run = "bash viewers/flutter/tool/check.sh"
 
+[tasks.dart-git]
+description = "Write the tree of the branch dart from the pub packages of mise run transpiled and viewers/flutter: splash_the_musical, splash_the_musical_icons and splash_the_musical_viewer, the icons and the viewer depending on splash_the_musical by git at the url and ref given. Writes .artifacts/dart-git"
+usage = '''
+arg "[url]" help="The git url the packages name. https://github.com/ipjohnson/SplashTheMusical when left out" default=""
+arg "[ref]" help="The ref they name. dart-v<version> when left out" default=""
+'''
+run = 'bash tools/packages/dart-git.sh "${usage_url}" "${usage_ref}"'
+
+[tasks.dart-git-check]
+description = "Commit the tree of mise run dart-git to a throwaway git repository, tag it, and resolve and draw StmDiagram through it in an app outside the checkout with flutter pub get and flutter test. Needs flutter on PATH and the pub packages of mise run transpiled"
+run = "bash tools/packages/dart-git-check.sh"
+
 [tasks.flutter-viewer-goldens]
 description = "Rewrite the goldens of viewers/flutter/test/goldens in a Linux x64 Docker container with the Flutter of CI's flutter-viewer job. Needs Docker and the pub package of mise run transpiled"
 run = "bash viewers/flutter/tool/goldens.sh"

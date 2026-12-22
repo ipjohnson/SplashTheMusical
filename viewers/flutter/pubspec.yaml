@@ -4,7 +4,8 @@ version: 0.1.0-alpha
 homepage: https://github.com/ipjohnson/SplashTheMusical
 repository: https://github.com/ipjohnson/SplashTheMusical
 issue_tracker: https://github.com/ipjohnson/SplashTheMusical/issues
-# The package depends on splash_the_musical by path, the pub package mise run transpiled writes, until both are published.
+# In the checkout the package depends on splash_the_musical by path, the pub package mise run transpiled writes.
+# tools/packages/dart-git.sh points it at the tag of the branch dart, as docs/viewers.md says. pub.dev is not used.
 publish_to: none
 
 environment:

@@ -4,6 +4,7 @@ name: Release
 # SplashTheMusical.Layout.Sugiyama, SplashTheMusical.IconPacks and SplashTheMusical.Raster, with the licences
 # tools/packages/pack.sh fails without. The tag must equal the Version of Directory.Build.props, such as v0.0.1-alpha,
 # and its commit must be on main. nuget.org refuses a version it already has, so each release takes a new version.
+# After the push to nuget.org, the job dart commits the Dart packages to the branch dart with the tag dart-v<version>.
 on:
   push:
     tags:
@@ -81,3 +82,64 @@ jobs:
               --api-key "$NUGET_API_KEY" \
               --source https://api.nuget.org/v3/index.json
           done
+
+  # The Dart packages are not on pub.dev. This job commits the tree of tools/packages/dart-git.sh to the branch dart, an
+  # orphan branch at the first release and one commit per release after, and tags it dart-v<version>, so an app depends
+  # on splash_the_musical_viewer by git at that tag. It fails, and moves nothing, when the tag exists. It never
+  # force-pushes, and an atomic push moves the branch and the tag together or neither.
+  dart:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fail when the tag dart-v<version> exists
+        shell: bash
+        run: |
+          tag="dart-${GITHUB_REF_NAME}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "::error::The tag $tag already exists. A release of a version that has its Dart packages moves nothing."
+            exit 1
+          fi
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23"
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
+      - name: Write the pub packages and check them
+        run: bash tools/packages/transpiled.sh
+
+      - name: Write the tree of the branch dart
+        shell: bash
+        run: bash tools/packages/dart-git.sh "https://github.com/${GITHUB_REPOSITORY}" "dart-${GITHUB_REF_NAME}"
+
+      # The token goes only to the push, so transpiled.sh and the package managers it runs never see it.
+      - name: Commit the tree to dart, tag it and push both
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          tag="dart-${GITHUB_REF_NAME}"
+          parent=""
+          if git rev-parse -q --verify refs/remotes/origin/dart >/dev/null; then
+            parent=refs/remotes/origin/dart
+          fi
+          commit=$(bash tools/packages/dart-git-commit.sh .artifacts/dart-git "$tag" $parent)
+          echo "Committed $commit as $tag on dart${parent:+ after $(git rev-parse --short "$parent")}"
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push --atomic origin "$commit:refs/heads/dart" "refs/tags/$tag:refs/tags/$tag"

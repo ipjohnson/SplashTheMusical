@@ -1,0 +1,24 @@
+name: dart_git_app
+description: An app outside the checkout that names the Dart packages by git, as tools/packages/dart-git-check.sh writes it.
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  splash_the_musical_icons:
+    git:
+      url: __URL__
+      ref: __REF__
+      path: splash_the_musical_icons
+  splash_the_musical_viewer:
+    git:
+      url: __URL__
+      ref: __REF__
+      path: splash_the_musical_viewer
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
