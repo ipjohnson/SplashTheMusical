@@ -193,51 +193,51 @@ public class YamlReaderTests
 	public void CrlfLineBreaksAreRead() => Json("a: 1\r\nb:\r\n  - x\r\n").Should().Be("""{"a":1,"b":["x"]}""");
 
 	[VerifyTest]
-	[Row("a: &x 1", "Anchors are not supported.", 1, 4)]
-	[Row("a: *x", "Aliases are not supported.", 1, 4)]
-	[Row("a: [*] -> Idle", "Aliases are not supported. A value that starts with [*], such as a state diagram's route, is quoted: write \"[*] -> Idle\".", 1, 5)]
-	[Row("a: !!str 1", "Tags are not supported.", 1, 4)]
-	[Row("? a\n: b", "Complex mapping keys are not supported.", 1, 1)]
-	[Row("a: {[x]: 1}", "Complex mapping keys are not supported.", 1, 5)]
-	[Row("%YAML 1.2\na: 1", "YAML directives are not supported.", 1, 1)]
-	[Row("---\na: 1", "Document markers are not supported.", 1, 1)]
-	[Row("a: 1\n---\nb: 2", "Document markers are not supported.", 2, 1)]
-	[Row("a: 1\n...", "Document markers are not supported.", 2, 1)]
-	[Row("[a\n b]", "Plain scalars that continue on the next line are not supported.", 2, 2)]
-	[Row("[[a]: 1]", "Complex mapping keys are not supported.", 1, 5)]
-	[Row("a: |2\n  x", "Indentation indicators on block scalars are not supported.", 1, 5)]
-	[Row("a: >-1\n  x", "Indentation indicators on block scalars are not supported.", 1, 6)]
-	public void AnUnsupportedConstructIsAnError(string yaml, string message, int line, int column) =>
-		Error(yaml).Should().Be(new MermaidDiagnostic(DiagnosticSeverity.Error, message, line, column));
+	[Row("a: &x 1", "Anchors are not supported.", 1, 4, 2)]
+	[Row("a: *x", "Aliases are not supported.", 1, 4, 2)]
+	[Row("a: [*] -> Idle", "Aliases are not supported. A value that starts with [*], such as a state diagram's route, is quoted: write \"[*] -> Idle\".", 1, 5, 1)]
+	[Row("a: !!str 1", "Tags are not supported.", 1, 4, 5)]
+	[Row("? a\n: b", "Complex mapping keys are not supported.", 1, 1, 1)]
+	[Row("a: {[x]: 1}", "Complex mapping keys are not supported.", 1, 5, 1)]
+	[Row("%YAML 1.2\na: 1", "YAML directives are not supported.", 1, 1, 9)]
+	[Row("---\na: 1", "Document markers are not supported.", 1, 1, 3)]
+	[Row("a: 1\n---\nb: 2", "Document markers are not supported.", 2, 1, 3)]
+	[Row("a: 1\n...", "Document markers are not supported.", 2, 1, 3)]
+	[Row("[a\n b]", "Plain scalars that continue on the next line are not supported.", 2, 2, 1)]
+	[Row("[[a]: 1]", "Complex mapping keys are not supported.", 1, 5, 0)]
+	[Row("a: |2\n  x", "Indentation indicators on block scalars are not supported.", 1, 5, 1)]
+	[Row("a: >-1\n  x", "Indentation indicators on block scalars are not supported.", 1, 6, 1)]
+	public void AnUnsupportedConstructIsAnError(string yaml, string message, int line, int column, int length) =>
+		Error(yaml).Should().Be(new MermaidDiagnostic(DiagnosticSeverity.Error, message, line, column) { Length = length });
 
 	[VerifyTest]
-	[Row("a: 1\na: 2", "Duplicate mapping key 'a'.", 2, 1)]
-	[Row("{a: 1, a: 2}", "Duplicate mapping key 'a'.", 1, 8)]
-	[Row("a:\n\tb: 1", "Tabs cannot be used for indentation.", 2, 2)]
-	[Row(" \ta: 1", "Tabs cannot be used for indentation.", 1, 3)]
-	[Row("\n\t- a", "Tabs cannot be used for indentation.", 2, 2)]
-	[Row("a: [1, 2", "The flow collection has no closing ']'.", 1, 4)]
-	[Row("a: {b: 1", "The flow collection has no closing '}'.", 1, 4)]
-	[Row("a: [\"1\" 2]", "Expected ',' or ']'.", 1, 9)]
-	[Row("a: [1,,2]", "A plain scalar cannot start with ','.", 1, 7)]
-	[Row("a: \"b", "The quoted scalar has no closing quote.", 1, 4)]
-	[Row("a: \"\\q\"", "Unknown escape sequence '\\q'.", 1, 4)]
-	[Row("a: \"\\x4\"", "The escape sequence '\\x' needs 2 hexadecimal digits of a valid character.", 1, 4)]
-	[Row("a: b: c", "A mapping value is not allowed here.", 1, 5)]
-	[Row("a: \"b\" c", "Unexpected content after the value.", 1, 8)]
-	[Row("a: 1\n  b: 2", "Bad indentation of a mapping entry.", 2, 3)]
-	[Row("a: b # c\n  d", "Bad indentation of a mapping entry.", 2, 3)]
-	[Row("a: - b", "A block sequence cannot start on the line of its key.", 1, 4)]
-	[Row("a: 1\nb", "Expected a mapping entry.", 2, 1)]
-	[Row("- a\nb: 1", "Unexpected content after the document.", 2, 1)]
-	[Row("a: @b", "A plain scalar cannot start with '@'.", 1, 4)]
-	[Row("a: `b", "A plain scalar cannot start with '`'.", 1, 4)]
-	[Row(">-\nx", "Missing indentation for block scalar.", 2, 1)]
-	[Row("|\n\nx", "Missing indentation for block scalar.", 3, 1)]
-	[Row(">-", "Missing indentation for block scalar.", 1, 3)]
-	[Row(">-\n", "Missing indentation for block scalar.", 2, 1)]
-	public void InvalidYamlIsAnError(string yaml, string message, int line, int column) =>
-		Error(yaml).Should().Be(new MermaidDiagnostic(DiagnosticSeverity.Error, message, line, column));
+	[Row("a: 1\na: 2", "Duplicate mapping key 'a'.", 2, 1, 1)]
+	[Row("{a: 1, a: 2}", "Duplicate mapping key 'a'.", 1, 8, 1)]
+	[Row("a:\n\tb: 1", "Tabs cannot be used for indentation.", 2, 2, 0)]
+	[Row(" \ta: 1", "Tabs cannot be used for indentation.", 1, 3, 0)]
+	[Row("\n\t- a", "Tabs cannot be used for indentation.", 2, 2, 0)]
+	[Row("a: [1, 2", "The flow collection has no closing ']'.", 1, 4, 1)]
+	[Row("a: {b: 1", "The flow collection has no closing '}'.", 1, 4, 1)]
+	[Row("a: [\"1\" 2]", "Expected ',' or ']'.", 1, 9, 1)]
+	[Row("a: [1,,2]", "A plain scalar cannot start with ','.", 1, 7, 1)]
+	[Row("a: \"b", "The quoted scalar has no closing quote.", 1, 4, 2)]
+	[Row("a: \"\\q\"", "Unknown escape sequence '\\q'.", 1, 4, 4)]
+	[Row("a: \"\\x4\"", "The escape sequence '\\x' needs 2 hexadecimal digits of a valid character.", 1, 4, 5)]
+	[Row("a: b: c", "A mapping value is not allowed here.", 1, 5, 1)]
+	[Row("a: \"b\" c", "Unexpected content after the value.", 1, 8, 1)]
+	[Row("a: 1\n  b: 2", "Bad indentation of a mapping entry.", 2, 3, 0)]
+	[Row("a: b # c\n  d", "Bad indentation of a mapping entry.", 2, 3, 0)]
+	[Row("a: - b", "A block sequence cannot start on the line of its key.", 1, 4, 1)]
+	[Row("a: 1\nb", "Expected a mapping entry.", 2, 1, 1)]
+	[Row("- a\nb: 1", "Unexpected content after the document.", 2, 1, 4)]
+	[Row("a: @b", "A plain scalar cannot start with '@'.", 1, 4, 1)]
+	[Row("a: `b", "A plain scalar cannot start with '`'.", 1, 4, 1)]
+	[Row(">-\nx", "Missing indentation for block scalar.", 2, 1, 0)]
+	[Row("|\n\nx", "Missing indentation for block scalar.", 3, 1, 0)]
+	[Row(">-", "Missing indentation for block scalar.", 1, 3, 0)]
+	[Row(">-\n", "Missing indentation for block scalar.", 2, 1, 0)]
+	public void InvalidYamlIsAnError(string yaml, string message, int line, int column, int length) =>
+		Error(yaml).Should().Be(new MermaidDiagnostic(DiagnosticSeverity.Error, message, line, column) { Length = length });
 
 	[VerifyTest]
 	public void OnlyTheFirstErrorIsReported()
@@ -252,11 +252,11 @@ public class YamlReaderTests
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
 		YamlReader.Read("{ a: &x }", diagnostics, firstLine: 3, firstColumn: 10);
-		diagnostics.Should().Equal([new MermaidDiagnostic(DiagnosticSeverity.Error, "Anchors are not supported.", 3, 15)]);
+		diagnostics.Should().Equal([new MermaidDiagnostic(DiagnosticSeverity.Error, "Anchors are not supported.", 3, 15) { Length = 2 }]);
 
 		diagnostics.Clear();
 		YamlReader.Read("a: 1\nb: &x", diagnostics, firstLine: 2, firstColumn: 10);
-		diagnostics.Should().Equal([new MermaidDiagnostic(DiagnosticSeverity.Error, "Anchors are not supported.", 3, 4)]);
+		diagnostics.Should().Equal([new MermaidDiagnostic(DiagnosticSeverity.Error, "Anchors are not supported.", 3, 4) { Length = 2 }]);
 	}
 
 	[VerifyTest]

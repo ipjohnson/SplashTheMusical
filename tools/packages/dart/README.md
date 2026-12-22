@@ -40,7 +40,8 @@ flowchart TD
 ```
 
 `renderSvg`, `render`, `parse`, `tryParse`, `write` and `expandAnimation` take a string and optional named `options`, and
-use `Mermaid.default_` unless they are given another `mermaid`. `createMermaid` makes one of the parts it is given, such
+use `Mermaid.default_` unless they are given another `mermaid`. `renderDocument` does the same for a document that
+`tryParse` or `parse` gave. `createMermaid` makes one of the parts it is given, such
 as an `IIconProvider`, an `ITextMeasurer` or `Mockup.module`, and the default of each part left out. A source that does not parse throws
 `MermaidParseException`. The library also exports the public types of the .NET API, such as `RenderOptions`,
 `MermaidDocument` and the documents of each diagram type.

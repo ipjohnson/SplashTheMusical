@@ -284,6 +284,23 @@ void main() {
     expect(c.drawing, isNull);
   });
 
+  testWidgets('reports a refused front matter value with the length of the value', (tester) async {
+    await show(tester, source: '---\ntitle: "a \\q"\n---\npie\n  "A": 1\n');
+    final status = c.status.value! as StmRenderError;
+    expect(status.diagnostics.map((d) => (d.severity, d.line, d.column, d.length)), [
+      (DiagnosticSeverity.Error, 2, 8, 6),
+    ]);
+  });
+
+  testWidgets('reports a warning of a render done with the length of what it is about', (tester) async {
+    const directive = '%%{init: {theme: dark}}%%';
+    await show(tester, source: '$directive\npie\n  "A": 1\n');
+    final status = c.status.value! as StmRenderDone;
+    expect(status.diagnostics.map((d) => (d.severity, d.line, d.column, d.length)), [
+      (DiagnosticSeverity.Warning, 1, 1, directive.length),
+    ]);
+  });
+
   testWidgets('shows the errorBuilder in place of the message', (tester) async {
     await pumpDiagram(
       tester,

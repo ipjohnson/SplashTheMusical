@@ -220,7 +220,7 @@ export function serveRenders(parts: MermaidParts | Mermaid = {}): void {
 
 function diagnostic(d: MermaidDiagnostic): StmDiagnostic {
 	const severity = d.severity === 0 ? 'error' : d.severity === 1 ? 'warning' : 'info';
-	return { severity, message: d.message, line: d.line, column: d.column, code: d.code };
+	return { severity, message: d.message, line: d.line, column: d.column, length: d.length, code: d.code };
 }
 
 function firstError(diagnostics: StmDiagnostic[]): string | null {
