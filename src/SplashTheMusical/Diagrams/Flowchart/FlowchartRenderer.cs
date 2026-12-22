@@ -1416,7 +1416,26 @@ internal static class FlowchartRenderer
 			FlowchartEffects.WriteSheen(svg, geometry, style, svgId);
 		}
 
-		if (node.Labels is { } labels)
+		if (node.LabelGroups is { } groups)
+		{
+			foreach (var group in groups)
+			{
+				svg.StartElement(SvgName.G);
+				svg.WriteAttribute(SvgName.Class, group.Class);
+				svg.WriteAttribute(SvgName.Transform, Translate(group.X, group.Y));
+				foreach (var (box, y) in group.Labels)
+				{
+					svg.StartElement(SvgName.G);
+					svg.WriteAttribute(SvgName.Class, "label");
+					svg.WriteAttribute(SvgName.Transform, Translate(0, y));
+					WriteText(svg, box, style, "nodeLabel");
+					svg.EndElement();
+				}
+
+				svg.EndElement();
+			}
+		}
+		else if (node.Labels is { } labels)
 		{
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "label");

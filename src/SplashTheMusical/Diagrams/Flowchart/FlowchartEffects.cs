@@ -203,7 +203,17 @@ internal static class FlowchartEffects
 			box = box.Union(picture);
 		}
 
-		if (node.Labels is { } labels)
+		if (node.LabelGroups is { } groups)
+		{
+			foreach (var group in groups)
+			{
+				foreach (var (label, y) in group.Labels)
+				{
+					box = box.Union(Text(label, group.X, group.Y + y));
+				}
+			}
+		}
+		else if (node.Labels is { } labels)
 		{
 			foreach (var (label, x, y) in labels)
 			{
