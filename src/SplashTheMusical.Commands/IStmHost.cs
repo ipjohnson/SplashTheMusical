@@ -5,9 +5,8 @@ namespace SplashTheMusical.Commands;
 
 /// <summary>
 /// What <see cref="StmCommand"/> reaches outside InauguralSwim's subset, which each language's <c>stm</c> implements:
-/// the files, stdin, stdout and stderr, the PNG, the icons, and the commands that are not shared yet. A member that
-/// reads or writes a file throws the host's own exception when it cannot, and the host's <c>stm</c> catches it and
-/// prints its message.
+/// the files and folders, stdin, stdout and stderr, the PNG and the icons. A member that reads or writes a file throws
+/// the host's own exception when it cannot, and the host's <c>stm</c> catches it and prints its message.
 /// </summary>
 public interface IStmHost
 {
@@ -29,6 +28,9 @@ public interface IStmHost
 	/// <summary>Writes <paramref name="text"/> to the file at <paramref name="path"/> as UTF-8, replacing what it held.</summary>
 	void WriteText(string path, string text);
 
+	/// <summary>Makes the folder at <paramref name="path"/> and the folders it is in, when they are missing.</summary>
+	void CreateFolder(string path);
+
 	void WriteStdout(string text);
 
 	void WriteStderr(string text);
@@ -46,16 +48,4 @@ public interface IStmHost
 	/// </summary>
 	/// <returns>Null, or the reason the PNG is not drawn, such as its size, when no file is written.</returns>
 	string? WritePng(string path, string svg, double scale, IReadOnlyList<string> fonts);
-
-	/// <summary>
-	/// <c>render --animated</c> and <c>render --bundle</c> of <paramref name="rendered"/>: the files of the animation
-	/// to the folder <paramref name="output"/> names, or with <paramref name="bundle"/> the bundle to the file it names
-	/// or to stdout. <paramref name="name"/> is the input's name in a message.
-	/// </summary>
-	/// <returns>The exit code.</returns>
-	int WriteAnimated(RenderedSvg rendered, string name, string? output, bool bundle);
-
-	/// <summary>A command that the shared command does not run itself, <c>animate</c> or <c>mockup</c>, with all its arguments.</summary>
-	/// <returns>The exit code.</returns>
-	int RunCommand(IReadOnlyList<string> args);
 }

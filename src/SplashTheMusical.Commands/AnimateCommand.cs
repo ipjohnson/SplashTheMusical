@@ -1,83 +1,113 @@
-using System.Globalization;
+using System.Buffers;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using SplashTheMusical.Animations;
 
-namespace SplashTheMusical.Cli;
+namespace SplashTheMusical.Commands;
 
 /// <summary><c>stm animate</c>: the expansion, the resolved model and the problems of a diagram's animation block.</summary>
-public static partial class StmCommand
+internal static class AnimateCommand
 {
-	private static readonly JsonWriterOptions JsonOptions = new()
+	public static readonly JsonWriterOptions JsonOptions = new()
 	{
 		Indented = true,
 		Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
 	};
 
-	private static int Animate(AnimateOptions options, Func<TextReader> stdin, TextWriter stdout, TextWriter stderr)
+	/// <returns>0 on success, 1 when the diagram is refused or the block has an error, and 2 on a usage error.</returns>
+	public static int Run(IReadOnlyList<string> args, IStmHost host)
 	{
+		var error = new string?[1];
+		if (AnimateOptions.Parse(args, error) is not { } options)
+		{
+			return StmCommand.UsageError(host, error[0]);
+		}
+
 		var fromStdin = options.Input is null or "-";
-		var source = fromStdin ? stdin().ReadToEnd() : File.ReadAllText(options.Input!, Utf8);
+		var source = fromStdin ? host.ReadStdin() : host.ReadText(options.Input!);
 		var name = fromStdin ? "<stdin>" : options.Input!;
 		var mermaid = new Mermaid();
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
 		foreach (var diagnostic in diagnostics)
 		{
-			stderr.Write(diagnostic + "\n");
+			host.WriteStderr(diagnostic.ToString() + "\n");
 		}
 
-		if (!parsed)
+		if (!parsed || document is null)
 		{
 			return 1;
 		}
 
-		var problems = document!.Animation?.Problems ?? [];
-		switch (options.Mode)
+		var animation = document.Animation;
+		IReadOnlyList<AnimationProblem> problems = animation is null ? new List<AnimationProblem>() : animation.Problems;
+		if (options.Mode == "--expand")
 		{
-			case "--check" when options.Json:
-				stdout.Write(ProblemsJson(problems) + "\n");
-				break;
-			case "--check":
-				WriteProblems(stdout, name, problems);
-				break;
-			case "--expand":
-				WriteProblems(stderr, name, problems);
-				stdout.Write(mermaid.ExpandAnimation(source));
-				return 0;
-			default:
-				WriteProblems(stderr, name, problems);
-				if (document.Animation is not { } animation)
-				{
-					stderr.Write($"stm: {name} has no animation block\n");
-					return 1;
-				}
-
-				stdout.Write(ResolvedJson(animation) + "\n");
-				return 0;
+			WriteProblems(host, false, name, problems);
+			host.WriteStdout(mermaid.ExpandAnimation(source));
+			return 0;
 		}
 
-		return problems.Any(p => p.Severity == DiagnosticSeverity.Error) ? 1 : 0;
+		if (options.Mode == "--resolve")
+		{
+			WriteProblems(host, false, name, problems);
+			if (animation is null)
+			{
+				host.WriteStderr($"stm: {name} has no animation block\n");
+				return 1;
+			}
+
+			host.WriteStdout(ResolvedJson(animation) + "\n");
+			return 0;
+		}
+
+		if (options.Json)
+		{
+			host.WriteStdout(ProblemsJson(problems) + "\n");
+		}
+		else
+		{
+			WriteProblems(host, true, name, problems);
+		}
+
+		foreach (var problem in problems)
+		{
+			if (problem.Severity == DiagnosticSeverity.Error)
+			{
+				return 1;
+			}
+		}
+
+		return 0;
 	}
 
-	/// <summary>Each problem as a compiler prints it, such as <c>flow.mmd:4:15: error STM-A001: unknown target 'e7' (did you mean 'e2'?)</c>.</summary>
-	private static void WriteProblems(TextWriter writer, string name, IReadOnlyList<AnimationProblem> problems)
+	/// <summary>
+	/// Each problem as a compiler prints it, such as <c>flow.mmd:4:15: error STM-A001: unknown target 'e7' (did you mean
+	/// 'e2'?)</c>, to stdout or to stderr.
+	/// </summary>
+	private static void WriteProblems(IStmHost host, bool toStdout, string name, IReadOnlyList<AnimationProblem> problems)
 	{
 		foreach (var problem in problems)
 		{
-			var place = problem.Line > 0
-				? string.Create(CultureInfo.InvariantCulture, $"{name}:{problem.Line}:{problem.Column}")
-				: name;
+			var place = problem.Line > 0 ? $"{name}:{problem.Line}:{problem.Column}" : name;
 			var severity = problem.Severity == DiagnosticSeverity.Error ? "error" : "warning";
 			var suggestion = problem.Suggestion is null ? "" : $" (did you mean '{problem.Suggestion}'?)";
-			writer.Write($"{place}: {severity} {problem.CodeName}: {problem.Message}{suggestion}\n");
+			var line = $"{place}: {severity} {problem.CodeName}: {problem.Message}{suggestion}\n";
+			if (toStdout)
+			{
+				host.WriteStdout(line);
+			}
+			else
+			{
+				host.WriteStderr(line);
+			}
 		}
 	}
 
 	/// <summary>The problems as a JSON array of the fields of <see cref="AnimationProblem"/>.</summary>
 	private static string ProblemsJson(IReadOnlyList<AnimationProblem> problems)
 	{
-		using var buffer = new MemoryStream();
+		var buffer = new ArrayBufferWriter<byte>(4096);
 		using (var json = new Utf8JsonWriter(buffer, JsonOptions))
 		{
 			json.WriteStartArray();
@@ -99,7 +129,7 @@ public static partial class StmCommand
 			json.WriteEndArray();
 		}
 
-		return Encoding.UTF8.GetString(buffer.ToArray());
+		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
 	/// <summary>
@@ -110,7 +140,7 @@ public static partial class StmCommand
 	/// </summary>
 	private static string ResolvedJson(DiagramAnimation animation)
 	{
-		using var buffer = new MemoryStream();
+		var buffer = new ArrayBufferWriter<byte>(4096);
 		using (var json = new Utf8JsonWriter(buffer, JsonOptions))
 		{
 			json.WriteStartObject();
@@ -140,7 +170,7 @@ public static partial class StmCommand
 			json.WriteEndObject();
 		}
 
-		return Encoding.UTF8.GetString(buffer.ToArray());
+		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
 	/// <summary>The steps and the tracks of <paramref name="animation"/>.</summary>
@@ -227,9 +257,9 @@ public static partial class StmCommand
 
 			Token(json, "token", travel.Token);
 			Token(json, "becomes", travel.Becomes);
-			json.WriteString("ends", travel.Ends.ToString().ToLowerInvariant());
-			NullableString(json, "stream", travel.Stream?.ToString().ToLowerInvariant());
-			NullableString(json, "link", travel.Link?.ToString().ToLowerInvariant());
+			json.WriteString("ends", EndName(travel.Ends));
+			NullableString(json, "stream", travel.Stream is { } stream ? StreamName(stream) : null);
+			NullableString(json, "link", travel.Link is { } link ? LinkName(link) : null);
 			json.WriteEndObject();
 		}
 		else
@@ -328,10 +358,9 @@ public static partial class StmCommand
 				json.WriteStringValue(text.Text);
 				break;
 			case AnimationDate date:
-				// The time is the chart's wall-clock time read as UTC, as JavaScript's Date holds a local date.
-				if (date.Time >= -62_135_596_800_000 && date.Time <= 253_402_300_799_999)
+				if (DateText(date.Time) is { } written)
 				{
-					json.WriteStringValue(DateTime.UnixEpoch.AddMilliseconds(date.Time).ToString("yyyy-MM-dd'T'HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture));
+					json.WriteStringValue(written);
 				}
 				else
 				{
@@ -340,6 +369,46 @@ public static partial class StmCommand
 
 				break;
 		}
+	}
+
+	/// <summary>
+	/// The time in milliseconds from 1970 as <c>yyyy-MM-ddTHH:mm:ss.fff</c>, or null outside the years 1 to 9999. The
+	/// time is the chart's wall-clock time read as UTC, as JavaScript's Date holds a local date.
+	/// </summary>
+	private static string? DateText(double time)
+	{
+		if (!(time >= -62_135_596_800_000 && time <= 253_402_300_799_999))
+		{
+			return null;
+		}
+
+		var day = Math.Floor(time / 86_400_000);
+		var milliseconds = (int)(Math.Floor(time) - day * 86_400_000);
+		// The civil date of the day, counted from 0000-03-01 in eras of 400 years, as Howard Hinnant's civil_from_days
+		// gives it.
+		var days = (int)day + 719_468;
+		var era = (days >= 0 ? days : days - 146_096) / 146_097;
+		var dayOfEra = days - era * 146_097;
+		var yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365;
+		var dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100);
+		var monthFromMarch = (5 * dayOfYear + 2) / 153;
+		var dayOfMonth = dayOfYear - (153 * monthFromMarch + 2) / 5 + 1;
+		var month = monthFromMarch < 10 ? monthFromMarch + 3 : monthFromMarch - 9;
+		var year = yearOfEra + era * 400 + (month <= 2 ? 1 : 0);
+		return Digits(year, 4) + "-" + Digits(month, 2) + "-" + Digits(dayOfMonth, 2) + "T" + Digits(milliseconds / 3_600_000, 2) + ":"
+			+ Digits(milliseconds / 60_000 % 60, 2) + ":" + Digits(milliseconds / 1000 % 60, 2) + "." + Digits(milliseconds % 1000, 3);
+	}
+
+	/// <summary>The digits of <paramref name="value"/>, with zeros before them to make <paramref name="width"/>.</summary>
+	private static string Digits(int value, int width)
+	{
+		var digits = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		while (digits.Length < width)
+		{
+			digits = "0" + digits;
+		}
+
+		return digits;
 	}
 
 	private static void Ease(Utf8JsonWriter json, AnimationEase ease)
@@ -399,6 +468,22 @@ public static partial class StmCommand
 		_ => "info",
 	};
 
+	private static string EndName(AnimationTravelEnd end) => end switch
+	{
+		AnimationTravelEnd.Arrives => "arrives",
+		AnimationTravelEnd.Lost => "lost",
+		_ => "stall",
+	};
+
+	private static string StreamName(AnimationStreamRate rate) => rate switch
+	{
+		AnimationStreamRate.Trickle => "trickle",
+		AnimationStreamRate.Steady => "steady",
+		_ => "busy",
+	};
+
+	private static string LinkName(AnimationLinkChange change) => change == AnimationLinkChange.Draw ? "draw" : "erase";
+
 	private static void Role(Utf8JsonWriter json, AnimationRole? role)
 	{
 		if (role is { } named)
@@ -411,7 +496,7 @@ public static partial class StmCommand
 		}
 	}
 
-	private static void NullableString(Utf8JsonWriter json, string name, string? value)
+	public static void NullableString(Utf8JsonWriter json, string name, string? value)
 	{
 		if (value is null)
 		{
@@ -433,54 +518,62 @@ public static partial class StmCommand
 
 		json.WriteStartObject(name);
 		json.WriteString("text", token.Text);
-		NullableString(json, "as", token.Role?.ToString().ToLowerInvariant());
+		NullableString(json, "as", token.Role is { } role ? RoleName(role) : null);
 		json.WriteEndObject();
 	}
 
 	private static double Seconds(TimeSpan time) => time.Ticks / (double)TimeSpan.TicksPerSecond;
 
-	private sealed record AnimateOptions(string Mode, string? Input, bool Json)
+	/// <summary>The options of animate: one of <c>--expand</c>, <c>--resolve</c> and <c>--check</c>, an input, and <c>--json</c>.</summary>
+	private sealed class AnimateOptions
 	{
-		public static AnimateOptions? Parse(IReadOnlyList<string> args, out string? error)
+		public string Mode { get; private set; } = "";
+
+		public string? Input { get; private set; }
+
+		public bool Json { get; private set; }
+
+		/// <summary>The options of <paramref name="args"/>, or null with the usage error in <paramref name="error"/>'s one element.</summary>
+		public static AnimateOptions? Parse(IReadOnlyList<string> args, string?[] error)
 		{
+			var options = new AnimateOptions();
 			string? mode = null;
-			string? input = null;
-			var json = false;
-			error = null;
-			for (var i = 1; i < args.Count && error is null; i++)
+			string? problem = null;
+			for (var i = 1; i < args.Count && problem is null; i++)
 			{
 				var arg = args[i];
-				switch (arg)
+				if (arg is "--expand" or "--resolve" or "--check")
 				{
-					case "--expand" or "--resolve" or "--check":
-						error = mode is null ? null : "animate takes one of --expand, --resolve and --check";
-						mode = arg;
-						break;
-					case "--json":
-						error = json ? $"{arg} is given twice" : null;
-						json = true;
-						break;
-					case ['-', _, ..]:
-						error = $"animate has no option {arg}";
-						break;
-					default:
-						error = input is null ? null : "animate takes one input";
-						input = arg;
-						break;
+					problem = mode is null ? null : "animate takes one of --expand, --resolve and --check";
+					mode = arg;
+				}
+				else if (arg == "--json")
+				{
+					problem = options.Json ? $"{arg} is given twice" : null;
+					options.Json = true;
+				}
+				else if (arg.Length > 1 && arg[0] == '-')
+				{
+					problem = $"animate has no option {arg}";
+				}
+				else
+				{
+					problem = options.Input is null ? null : "animate takes one input";
+					options.Input = arg;
 				}
 			}
 
-			if (error is null && mode is null)
+			problem ??= mode is null ? "animate needs --expand, --resolve or --check"
+				: options.Json && mode != "--check" ? "--json applies only to animate --check"
+				: null;
+			error[0] = problem;
+			if (problem is not null)
 			{
-				error = "animate needs --expand, --resolve or --check";
+				return null;
 			}
 
-			if (error is null && json && mode != "--check")
-			{
-				error = "--json applies only to animate --check";
-			}
-
-			return error is null ? new AnimateOptions(mode!, input, json) : null;
+			options.Mode = mode!;
+			return options;
 		}
 	}
 }

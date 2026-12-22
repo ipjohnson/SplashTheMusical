@@ -26,6 +26,7 @@ public sealed partial class Mermaid
 	private RenderedSvg Render(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(document);
+		document = WithData(document, ref options, limits, checkpoint);
 		var (svg, animation) = RenderAnimated(document, options, limits, checkpoint);
 		return new RenderedSvg(svg, animation, ModuleFor(document) is DiagramModuleBase module ? module.States(document) : null);
 	}
