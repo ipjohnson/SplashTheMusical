@@ -5,7 +5,9 @@ element, the stylesheet of the diagram's type, theme and look. Browsers, and any
 draws the same source. For a viewer without CSS, such as flutter_svg, write the
 [attribute output](./attribute-output) instead.
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using System.Buffers;
 using SplashTheMusical;
 
@@ -21,7 +23,43 @@ var buffer = new ArrayBufferWriter<byte>();
 mermaid.RenderSvg(document, buffer);
 ```
 
-`stm render diagram.mmd` writes it on the command line.
+```ts [TypeScript]
+import { RenderOptions, parse, renderDocument, renderSvg } from 'splash-the-musical';
+
+function withId(svgId: string): RenderOptions {
+	const options = new RenderOptions();
+	options.svgId = svgId;
+	return options;
+}
+
+// Two diagrams for one HTML page, each with an id of its own.
+const order = renderSvg('flowchart LR\n  a[Order] --> b[Ship]', withId('order-flow'));
+const refund = renderSvg('flowchart LR\n  a[Refund] --> b[Credit]', withId('refund-flow'));
+
+// Or parse once and render the document.
+const document = parse('pie\n  "Cats": 3\n  "Dogs": 2');
+const pie = renderDocument(document).svg;
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  // Two diagrams for one HTML page, each with an id of its own.
+  final order = renderSvg('flowchart LR\n  a[Order] --> b[Ship]', options: RenderOptions()..svgId = 'order-flow');
+  final refund = renderSvg('flowchart LR\n  a[Refund] --> b[Credit]', options: RenderOptions()..svgId = 'refund-flow');
+
+  // Or parse once and render the document.
+  final document = parse('pie\n  "Cats": 3\n  "Dogs": 2');
+  final pie = renderDocument(document).svg;
+  print([order, refund, pie]);
+}
+```
+
+:::
+
+Writing UTF-8 into an `IBufferWriter<byte>` is C#'s alone. TypeScript and Dart render to a string.
+`stm render diagram.mmd` writes the stylesheet output on the command line.
 
 ## What it holds
 
