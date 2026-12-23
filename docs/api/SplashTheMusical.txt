@@ -259,8 +259,19 @@ public static class Mockup
   public static IDiagramModule ModuleWith(MockupRegistry registry)
   public static Mermaid Default { get; }
   public static string Reference { get; }
+public sealed record MockupComponentInfo : IEquatable<MockupComponentInfo>
+  public IReadOnlyList<MockupPropInfo> Props { get; init; }
+  public IReadOnlyList<string> Slots { get; init; }
+  public MockupComponentInfo(string Name, string Library, IReadOnlyList<MockupPropInfo> Props, IReadOnlyList<string> Slots)
+  public string Library { get; init; }
+  public string Name { get; init; }
+public sealed record MockupPropInfo : IEquatable<MockupPropInfo>
+  public MockupPropInfo(string Name, string? Default)
+  public string Name { get; init; }
+  public string? Default { get; init; }
 public sealed class MockupRegistry
   public IReadOnlyList<MermaidDiagnostic> Warnings { get; }
+  public IReadOnlyList<MockupComponentInfo> Components { get; }
   public IReadOnlyList<string> DefaultLibraries { get; }
   public IReadOnlyList<string> Libraries { get; }
   public IReadOnlyList<string> Presets { get; }

@@ -222,7 +222,7 @@ public class SharedStmCommandTests
 		host.Stdout.ToString().Should().Be($"stm 9.8.7\nmermaid.js {MermaidCompatibility.MermaidJsVersion}\n");
 	}
 
-	private sealed class MemoryHost : IStmHost
+	internal sealed class MemoryHost : IStmHost
 	{
 		public string Stdin { get; init; } = "";
 

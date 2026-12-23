@@ -64,6 +64,25 @@ and the npm `stm`, which carries no font, draws in the system's fonts without it
 
 `dotnet publish` puts SkiaSharp's native library, `libSkiaSharp`, beside `stm`, and `stm` needs it to write a PNG.
 
+### A mockup's presets and libraries
+
+A `.mockup` file names its preset with `preset` and its component libraries with `use`. `stm` reads them from files
+and builds a `MockupRegistry` of them, as a host does:
+
+```console
+$ stm render plans.mockup --preset base=design/base.mockup --library app=design/app.mockup --default-preset base
+```
+
+| Option | What it does |
+|---|---|
+| `--preset <name>=<file>` | Gives the preset `name` from the file, once for each name |
+| `--library <name>=<file>` | Gives the library `name` from the file, once for each name |
+| `--default-preset <name>` | The preset of a source that names none, instead of `wireframe` |
+| `--default-library <name>` | A library every source gets without `use`, once for each library |
+
+`render`, `parse`, `format` and `mockup` take them. A problem of one of the files is printed with its path, line and
+column, as `design/app.mockup:5:9: error UnknownTag: ...`, and `stm` exits with 1.
+
 ## parse
 
 `stm parse` prints the diagnostics of the diagram to standard output, one per line in the form
@@ -100,9 +119,20 @@ as an error that names the presets.
 | Mode | What it prints |
 |---|---|
 | `--reference` | The format on one page: the file, the forms of an element, every tag, attribute, selector and property the parser takes with their values, the presets' classes, the defaults and a worked example. A host puts it in an agent's instructions. `Mockup.Reference` is the same text |
-| `--check` | Each problem of the file as a compiler prints it, `<file>:<line>:<column>: <severity> <code>: <message>`, with the warnings of a render of every state after the problems of the parse. It exits with 1 on an error. `--json` prints the problems as a JSON array of their `code`, `severity`, `message`, `line` and `column` instead |
+| `--check` | Each problem of the file as a compiler prints it, `<file>:<line>:<column>: <severity> <code>: <message>`, with the warnings of a render of every state after the problems of the parse. It exits with 1 on an error. `--json` prints the problems as a JSON array of their `code`, `severity`, `message`, `line` and `column` instead, with the `file` of a problem in a preset or a library |
+| `--components` | Each component of the libraries the [file options](#a-mockup-s-presets-and-libraries) give, with its library, its props and their defaults, its named slots, and whether a use's children are drawn. A host hands it to an agent, so the agent writes names and props that exist. `--json` prints them as a JSON array of their `name`, `library`, `props` with each `name` and `default`, `null` for a prop a use must give, `slots` and `children` instead. `MockupRegistry.Components` is the same list |
 
 ```console
 $ stm mockup --check plans.mockup
 plans.mockup:3:8: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.
+```
+
+```console
+$ stm mockup --components --library app=design/app.mockup
+PlanCard, library app
+  prop title, required
+  prop steps = ""
+  prop status = "info"
+  slot actions
+  takes children
 ```
