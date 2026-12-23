@@ -425,14 +425,19 @@ internal sealed partial class MockupFromHtml
 				continue;
 			}
 
-			var flag = prepared.Attribute("selected");
-			if (flag is not null && selected)
+			var flag = -1;
+			for (var i = 0; i < prepared.Attributes.Count && flag < 0; i++)
 			{
-				prepared.Attributes.Remove(flag);
+				flag = prepared.Attributes[i].Name.Equals("selected", StringComparison.OrdinalIgnoreCase) ? i : -1;
+			}
+
+			if (flag >= 0 && selected)
+			{
+				prepared.Attributes.RemoveAt(flag);
 				Warn(MockupProblems.InvalidElement, "'selected' is dropped from a second option, because a select shows one.", option);
 			}
 
-			selected |= flag is not null;
+			selected |= flag >= 0;
 			select.Children.Add(prepared);
 		}
 
@@ -736,7 +741,7 @@ internal sealed partial class MockupFromHtml
 	private static HtmlText Escaped(HtmlText text)
 	{
 		var escaped = Escape(text.Text);
-		return ReferenceEquals(escaped, text.Text) ? text : new HtmlText(escaped, text.Line, text.Column, text.Length);
+		return escaped.Length == text.Text.Length ? text : new HtmlText(escaped, text.Line, text.Column, text.Length);
 	}
 
 	/// <summary>The text with each <c>$</c> that a mockup reads as a field doubled, so it is drawn as written.</summary>
