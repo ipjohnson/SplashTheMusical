@@ -349,6 +349,17 @@ public class MockupFromHtmlTests
 	}
 
 	[VerifyTest]
+	public void AFontStackIsKeptAsItsFirstMeasuredFamilyWithOrWithoutImportant()
+	{
+		var (mockup, warnings) = Convert("<style>.a{font-family:Arial, sans-serif}.b{font-family:Arial, sans-serif !important}</style><div class=\"a\">x</div><div class=\"b\">y</div>");
+
+		Lines(warnings).Should().Equal(
+			["1:11 warning Approximated: 'font-family:Arial, sans-serif' is kept as 'font-family: Arial', the first of its families STM measures, because a mockup's font-family is one family.",
+			"1:44 warning Approximated: 'font-family: Arial, sans-serif !important' is kept as 'font-family: Arial', without '!important' and as the first of its families STM measures, because a mockup's font-family is one family. A rule wins by its selector's specificity or by coming later."]);
+		mockup.Should().Contain("  .a { font-family: Arial }\n  .b { font-family: Arial }\n");
+	}
+
+	[VerifyTest]
 	public void ATagTheSubsetDoesNotHaveIsADivASpanOrAnImg()
 	{
 		var (mockup, warnings) = Convert("<dl><dt>Term</dt><dd>Said <abbr>so</abbr></dd></dl><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-label=\"Logo\"><path d=\"M0 0\"/></svg>");

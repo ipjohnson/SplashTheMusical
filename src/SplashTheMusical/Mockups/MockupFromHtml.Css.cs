@@ -284,7 +284,8 @@ internal sealed partial class MockupFromHtml
 
 	/// <summary>
 	/// Warns of a declaration the reader refused, which it dropped. A <c>font-family</c> of several families is kept as
-	/// the first of them that STM measures, after the declarations before it in <paramref name="into"/>.
+	/// the first of them that STM measures, after the declarations before it in <paramref name="into"/>, with or without
+	/// <c>!important</c>.
 	/// </summary>
 	private void Dropped(MermaidDiagnostic problem, string text, MockupTextPlace place, List<MockupDeclaration> into)
 	{
@@ -303,6 +304,13 @@ internal sealed partial class MockupFromHtml
 			{
 				into.Add(kept);
 				Warn(MockupProblems.InvalidValue, $"'!important' is dropped from '{name}: {written}', and the declaration is kept. A rule wins by its selector's specificity or by coming later.", line, column, kept.Length);
+				return;
+			}
+
+			if (name == "font-family" && MeasuredFamily(value) is { } measured)
+			{
+				into.Add(new MockupDeclaration("font-family", measured, line, column, kept.Length));
+				Warn(MockupProblems.Approximated, $"'{name}: {written}' is kept as 'font-family: {measured}', without '!important' and as the first of its families STM measures, because a mockup's font-family is one family. A rule wins by its selector's specificity or by coming later.", line, column, kept.Length);
 				return;
 			}
 		}
