@@ -16,7 +16,9 @@ namespace SplashTheMusical.Parsing;
 /// comments.
 /// </para>
 /// <para>
-/// Not read yet, with an error: <c>[table]</c> and <c>[[array of tables]]</c> headers.
+/// <c>[table]</c> and <c>[[array of tables]]</c> headers are read with TOML's rules against defining a key or a table
+/// twice: a header may define a table that an earlier header only named, a dotted key may add only to a table that
+/// dotted keys made, and nothing may add to an inline table or to an array that is not an array of tables.
 /// </para>
 /// <para>
 /// A newline is LF or CRLF, as TOML says, and a lone CR is an error. A multi-line string's newlines are LF in its
@@ -65,9 +67,9 @@ internal ref struct TomlReader
 	/// Reads one TOML document into its root table. On an error the result is <c>null</c> and
 	/// <paramref name="diagnostics"/> holds the error. <paramref name="firstLine"/> and <paramref name="firstColumn"/> are
 	/// the position of <paramref name="source"/> in the diagram, for the diagnostics and the values' places.
-	/// <paramref name="checkpoint"/> is checked before each key/value pair and each item of an array.
+	/// <paramref name="checkpoint"/> is checked before each header, each key/value pair and each item of an array.
 	/// </summary>
-	/// <exception cref="MermaidResourceLimitException">Arrays, inline tables and dotted keys nest deeper than <see cref="ResourceLimits.MaxRecursionDepth"/>.</exception>
+	/// <exception cref="MermaidResourceLimitException">Arrays, inline tables, headers and dotted keys nest deeper than <see cref="ResourceLimits.MaxRecursionDepth"/>.</exception>
 	/// <exception cref="OperationCanceledException">The checkpoint's token is cancelled.</exception>
 	public static TomlValue? Read(
 		ReadOnlySpan<char> source,
@@ -103,6 +105,8 @@ internal ref struct TomlReader
 		}
 
 		var root = TomlValue.NewTable(TomlTableOrigin.Root, _firstLine, _firstColumn);
+		var table = root;
+		var depth = 0;
 		while (true)
 		{
 			SkipWhitespace();
@@ -114,24 +118,194 @@ internal ref struct TomlReader
 			var c = Current;
 			if (c == '[')
 			{
-				Fail("Tables and arrays of tables are not read yet.", RestOfLine());
-				return null;
+				CheckEntry();
+				var header = ReadHeader(root, out depth);
+				if (header is null || !EndLine("Only a comment may follow a table header on its line."))
+				{
+					return null;
+				}
+
+				table = header;
+				continue;
 			}
 
 			if (c is not ('#' or '\r' or '\n'))
 			{
 				CheckEntry();
-				if (!ReadKeyValue(root, 0))
+				if (!ReadKeyValue(table, depth))
 				{
 					return null;
 				}
 			}
 
-			if (!EndLine())
+			if (!EndLine("Only a comment may follow a value on its line."))
 			{
 				return null;
 			}
 		}
+	}
+
+	/// <summary>
+	/// Reads a <c>[table]</c> or <c>[[array of tables]]</c> header from its first <c>[</c>, and returns the table the
+	/// key/value lines after it go to. <paramref name="depth"/> is that table's depth below the root.
+	/// </summary>
+	private TomlValue? ReadHeader(TomlValue root, out int depth)
+	{
+		var (line, column) = Position();
+		var isArray = Peek(1) == '[';
+		_position += isArray ? 2 : 1;
+		SkipWhitespace();
+		var nameStart = _position;
+		var parent = root;
+		depth = 0;
+		while (true)
+		{
+			var (keyLine, keyColumn) = Position();
+			var keyStart = _position;
+			var key = ReadKey();
+			if (key is null)
+			{
+				return null;
+			}
+
+			var keyLength = _position - keyStart;
+			var nameEnd = _position;
+			depth++;
+			Enter(depth);
+			SkipWhitespace();
+			if (Current == '.')
+			{
+				_position++;
+				SkipWhitespace();
+				var next = HeaderParent(parent, key, keyLine, keyColumn, keyLength, ref depth);
+				if (next is null)
+				{
+					return null;
+				}
+
+				parent = next;
+				continue;
+			}
+
+			if (Current != ']' || (isArray && Peek(1) != ']'))
+			{
+				if (isArray && Current == ']')
+				{
+					_position++;
+				}
+
+				Fail(
+					isArray
+						? $"Expected ']]' to close the header of the array of tables, but found {Describe()}."
+						: $"Expected ']' to close the table header, but found {Describe()}.",
+					AtNewline || IsAtEnd ? 0 : 1);
+				return null;
+			}
+
+			_position += isArray ? 2 : 1;
+			var name = _source[nameStart..nameEnd].ToString();
+			return isArray
+				? AddArrayTable(parent, key, name, line, column, keyLine, keyColumn, keyLength, ref depth)
+				: DefineTable(parent, key, name, line, column, keyLine, keyColumn, keyLength);
+		}
+	}
+
+	/// <summary>
+	/// The table that a header's key part <paramref name="key"/>, before its last part, names in <paramref name="parent"/>.
+	/// It makes an <see cref="TomlTableOrigin.Implicit"/> table when the key is missing, and goes into the last table of
+	/// an array of tables.
+	/// </summary>
+	private TomlValue? HeaderParent(TomlValue parent, string key, int line, int column, int keyLength, ref int depth)
+	{
+		var existing = parent[key];
+		if (existing is null)
+		{
+			var table = TomlValue.NewTable(TomlTableOrigin.Implicit, line, column);
+			parent.TryAdd(key, table, line, column);
+			return table;
+		}
+
+		if (existing.Kind == TomlValueKind.Table && existing.Origin != TomlTableOrigin.Inline)
+		{
+			return existing;
+		}
+
+		if (existing.Kind == TomlValueKind.Array && existing.IsArrayOfTables)
+		{
+			depth++;
+			Enter(depth);
+			return existing.Items[^1];
+		}
+
+		var message = existing.Kind == TomlValueKind.Table
+			? $"The inline table '{key}' on line {existing.KeyLine} cannot be extended."
+			: existing.Kind == TomlValueKind.Array
+				? $"The array '{key}' on line {existing.KeyLine} is not an array of tables, so a header cannot add a table to it."
+				: $"The value of '{key}' on line {existing.KeyLine} is not a table, so a header cannot add a table to it.";
+		FailAt(line, column, message, keyLength);
+		return null;
+	}
+
+	/// <summary>
+	/// The table a <c>[name]</c> header defines as <paramref name="key"/> in <paramref name="parent"/>. A table that an
+	/// earlier header only named becomes this header's.
+	/// </summary>
+	private TomlValue? DefineTable(TomlValue parent, string key, string name, int line, int column, int keyLine, int keyColumn, int keyLength)
+	{
+		var existing = parent[key];
+		if (existing is null)
+		{
+			var table = TomlValue.NewTable(TomlTableOrigin.Header, line, column);
+			parent.TryAdd(key, table, keyLine, keyColumn);
+			return table;
+		}
+
+		if (existing.Kind == TomlValueKind.Table && existing.Origin == TomlTableOrigin.Implicit)
+		{
+			existing.DefineByHeader(line, column, keyLine, keyColumn);
+			return existing;
+		}
+
+		var message = existing.Kind == TomlValueKind.Table && existing.Origin == TomlTableOrigin.Header
+			? $"The table '{name}' is already defined on line {existing.Line}."
+			: existing.Kind == TomlValueKind.Table && existing.Origin == TomlTableOrigin.Dotted
+				? $"The table '{name}' was made by dotted keys on line {existing.KeyLine}, so a header cannot define it again."
+				: existing.IsArrayOfTables
+					? $"'{name}' is an array of tables from line {existing.KeyLine}, so '[{name}]' cannot define it as a table."
+					: $"The key '{key}' is already defined on line {existing.KeyLine}.";
+		FailAt(keyLine, keyColumn, message, keyLength);
+		return null;
+	}
+
+	/// <summary>
+	/// The new table a <c>[[name]]</c> header adds to the array of tables <paramref name="key"/> in
+	/// <paramref name="parent"/>, which it makes when the key is missing.
+	/// </summary>
+	private TomlValue? AddArrayTable(TomlValue parent, string key, string name, int line, int column, int keyLine, int keyColumn, int keyLength, ref int depth)
+	{
+		var array = parent[key];
+		if (array is null)
+		{
+			array = TomlValue.NewArray(line, column);
+			array.IsArrayOfTables = true;
+			parent.TryAdd(key, array, keyLine, keyColumn);
+		}
+		else if (!array.IsArrayOfTables)
+		{
+			var message = array.Kind == TomlValueKind.Array
+				? $"The array '{name}' on line {array.KeyLine} is not an array of tables, so '[[{name}]]' cannot add to it."
+				: array.Kind == TomlValueKind.Table && array.Origin != TomlTableOrigin.Inline
+					? $"'{name}' is a table from line {array.KeyLine}, so '[[{name}]]' cannot make it an array of tables."
+					: $"The key '{key}' is already defined on line {array.KeyLine}.";
+			FailAt(keyLine, keyColumn, message, keyLength);
+			return null;
+		}
+
+		depth++;
+		Enter(depth);
+		var table = TomlValue.NewTable(TomlTableOrigin.Header, line, column);
+		array.Add(table);
+		return table;
 	}
 
 	/// <summary>
@@ -763,8 +937,8 @@ internal ref struct TomlReader
 		return length < 0 ? _source.Length - start : length;
 	}
 
-	/// <summary>Skips spaces, a comment and the newline that end a line, or fails on anything else.</summary>
-	private bool EndLine()
+	/// <summary>Skips spaces, a comment and the newline that end a line, or fails with <paramref name="message"/> on anything else.</summary>
+	private bool EndLine(string message)
 	{
 		SkipWhitespace();
 		if (Current == '#' && !SkipComment())
@@ -782,7 +956,7 @@ internal ref struct TomlReader
 			return SkipNewline();
 		}
 
-		Fail("Only a comment may follow a value on its line.", RestOfLine());
+		Fail(message, RestOfLine());
 		return false;
 	}
 

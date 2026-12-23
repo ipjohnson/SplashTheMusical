@@ -52,6 +52,56 @@ public class TomlReaderTests
 	}
 
 	[VerifyTest]
+	[Row("[a]\nb = 1\n[c.d]\ne = 2", """{"a":{"b":1},"c":{"d":{"e":2}}}""")]
+	[Row("x = 1\n[a]\nx = 2", """{"x":1,"a":{"x":2}}""")]
+	[Row("[ a . \"b c\" ]\nd = 1", """{"a":{"b c":{"d":1}}}""")]
+	[Row("[a] # c\n\tb = 1\n", """{"a":{"b":1}}""")]
+	[Row("[a.b]\n[a]\nc = 1", """{"a":{"b":{},"c":1}}""")]
+	[Row("[a.b.c]\n[a.b]\nd = 1", """{"a":{"b":{"c":{},"d":1}}}""")]
+	[Row("a.b = 1\n[a.c]\nd = 2", """{"a":{"b":1,"c":{"d":2}}}""")]
+	[Row("[a]\nb.c = 1\n[a.b.d]\ne = 2", """{"a":{"b":{"c":1,"d":{"e":2}}}}""")]
+	[Row("[a]\nb.c = 1\nb.d = 2", """{"a":{"b":{"c":1,"d":2}}}""")]
+	public void ReadsTables(string toml, string shape) => Shape(toml).Should().Be(shape);
+
+	[VerifyTest]
+	[Row("[[a]]\nb = 1\n[[a]]\nb = 2", """{"a":[{"b":1},{"b":2}]}""")]
+	[Row("[[ a ]] # c\n", """{"a":[{}]}""")]
+	[Row("[[a]]\n[a.b]\nc = 1\n[[a]]\n[[a.d]]\ne = 1", """{"a":[{"b":{"c":1}},{"d":[{"e":1}]}]}""")]
+	[Row("[[a.b]]\n[[a.b]]\n[a]\nc = 1", """{"a":{"b":[{},{}],"c":1}}""")]
+	[Row("[[a]]\n[[a.b]]\nc = 1\n[[a.b]]\nc = 2", """{"a":[{"b":[{"c":1},{"c":2}]}]}""")]
+	public void ReadsArraysOfTables(string toml, string shape) => Shape(toml).Should().Be(shape);
+
+	[VerifyTest]
+	public void HeadersGiveTheirTablesOriginsAndPlaces()
+	{
+		var root = Read("[a.b]\nx = 1\n[a]\n[[c]]\n[[c]]");
+
+		var a = NotNull(root["a"]);
+		a.Origin.Should().Be(TomlTableOrigin.Header);
+		(a.KeyLine, a.KeyColumn, a.Line, a.Column).Should().Be((3, 2, 3, 1));
+
+		var b = NotNull(a["b"]);
+		b.Origin.Should().Be(TomlTableOrigin.Header);
+		(b.KeyLine, b.KeyColumn, b.Line, b.Column).Should().Be((1, 4, 1, 1));
+
+		var c = NotNull(root["c"]);
+		c.IsArrayOfTables.Should().BeTrue();
+		c.TypeName.Should().Be("array of tables");
+		(c.KeyLine, c.KeyColumn, c.Line, c.Column).Should().Be((4, 3, 4, 1));
+		c.Items.Should().HaveCount(2);
+		(c.Items[1].Line, c.Items[1].Column).Should().Be((5, 1));
+		c.Items[1].Origin.Should().Be(TomlTableOrigin.Header);
+	}
+
+	[VerifyTest]
+	public void AHeaderOnlyNamesTheTablesBeforeItsLastKey()
+	{
+		var a = NotNull(Read("[a.b]")["a"]);
+		a.Origin.Should().Be(TomlTableOrigin.Implicit);
+		(a.KeyLine, a.KeyColumn).Should().Be((1, 2));
+	}
+
+	[VerifyTest]
 	public void ValuesAndKeysKeepTheirPlaces()
 	{
 		var root = Read("# c\nname = \"x\"\n  list = [\n    1,\n    'two',\n  ]\nt = { a.b = 3 }");
@@ -283,9 +333,45 @@ public class TomlReaderTests
 	[Row("a = {b = 1}\na.c = 2", "The inline table 'a' on line 1 cannot be extended.", 2, 1, 1)]
 	[Row("a = {b = 1, b = 2}", "The key 'b' is already defined on line 1.", 1, 13, 1)]
 	[Row("a = {b = {c = 1}, b.d = 2}", "The inline table 'b' on line 1 cannot be extended.", 1, 19, 1)]
-	[Row("[a]\nb = 1", "Tables and arrays of tables are not read yet.", 1, 1, 3)]
-	[Row("a = 1\n  [[b]]  ", "Tables and arrays of tables are not read yet.", 2, 3, 5)]
 	public void InvalidKeysAreErrors(string toml, string message, int line, int column, int length) =>
+		Error(toml).Should().Be(Problem(message, line, column, length));
+
+	[VerifyTest]
+	[Row("[a]\n[a]", "The table 'a' is already defined on line 1.", 2, 2, 1)]
+	[Row("[a.b]\n[ a . b ]", "The table 'a . b' is already defined on line 1.", 2, 7, 1)]
+	[Row("[a]\nb = 1\n[a.b]", "The key 'b' is already defined on line 2.", 3, 4, 1)]
+	[Row("a.b = 1\n[a.b]", "The key 'b' is already defined on line 1.", 2, 4, 1)]
+	[Row("a.b.c = 1\n[a.b]", "The table 'a.b' was made by dotted keys on line 1, so a header cannot define it again.", 2, 4, 1)]
+	[Row("[a]\nb.c = 1\n[a.b]", "The table 'a.b' was made by dotted keys on line 2, so a header cannot define it again.", 3, 4, 1)]
+	[Row("a = {}\n[a]", "The key 'a' is already defined on line 1.", 2, 2, 1)]
+	[Row("a = {}\n[a.b]", "The inline table 'a' on line 1 cannot be extended.", 2, 2, 1)]
+	[Row("a = {b = {}}\n[a.b.c]", "The inline table 'a' on line 1 cannot be extended.", 2, 2, 1)]
+	[Row("a = 1\n[a.b]", "The value of 'a' on line 1 is not a table, so a header cannot add a table to it.", 2, 2, 1)]
+	[Row("a = [{}]\n[a.b]", "The array 'a' on line 1 is not an array of tables, so a header cannot add a table to it.", 2, 2, 1)]
+	[Row("[[a]]\n[a]", "'a' is an array of tables from line 1, so '[a]' cannot define it as a table.", 2, 2, 1)]
+	[Row("a = []\n[[a]]", "The array 'a' on line 1 is not an array of tables, so '[[a]]' cannot add to it.", 2, 3, 1)]
+	[Row("[a]\n[[a]]", "'a' is a table from line 1, so '[[a]]' cannot make it an array of tables.", 2, 3, 1)]
+	[Row("[a.b]\n[[a]]", "'a' is a table from line 1, so '[[a]]' cannot make it an array of tables.", 2, 3, 1)]
+	[Row("a = 1\n[[a]]", "The key 'a' is already defined on line 1.", 2, 3, 1)]
+	[Row("a = {}\n[[a]]", "The key 'a' is already defined on line 1.", 2, 3, 1)]
+	[Row("[a.b]\n[a]\nb = 1", "The key 'b' is already defined on line 1.", 3, 1, 1)]
+	[Row("[a.b]\n[a]\nb.c = 1", "The table 'b' was made by a header on line 1, so a dotted key cannot add to it.", 3, 1, 1)]
+	[Row("[[a.b]]\n[a]\nb.c = 1", "The value of 'b' on line 1 is not a table, so a dotted key cannot add to it.", 3, 1, 1)]
+	public void RedefiningATableIsAnError(string toml, string message, int line, int column, int length) =>
+		Error(toml).Should().Be(Problem(message, line, column, length));
+
+	[VerifyTest]
+	[Row("[]", "Expected a key, but found ']'.", 1, 2, 1)]
+	[Row("[a.]", "Expected a key, but found ']'.", 1, 4, 1)]
+	[Row("[ [a]]", "Expected a key, but found '['.", 1, 3, 1)]
+	[Row("[a", "Expected ']' to close the table header, but found the end of the document.", 1, 3, 0)]
+	[Row("[a\n]", "Expected ']' to close the table header, but found the end of the line.", 1, 3, 0)]
+	[Row("[a b]", "Expected ']' to close the table header, but found 'b'.", 1, 4, 1)]
+	[Row("[[a]", "Expected ']]' to close the header of the array of tables, but found the end of the document.", 1, 5, 0)]
+	[Row("[[a] ]", "Expected ']]' to close the header of the array of tables, but found ' '.", 1, 5, 1)]
+	[Row("[a]]", "Only a comment may follow a table header on its line.", 1, 4, 1)]
+	[Row("[a] b = 1", "Only a comment may follow a table header on its line.", 1, 5, 5)]
+	public void AMalformedHeaderIsAnError(string toml, string message, int line, int column, int length) =>
 		Error(toml).Should().Be(Problem(message, line, column, length));
 
 	[VerifyTest]
@@ -422,6 +508,23 @@ public class TomlReaderTests
 	}
 
 	[VerifyTest]
+	public void HeadersCountTowardTheNestingLimit()
+	{
+		var limits = new ResourceLimits { MaxRecursionDepth = 3 };
+		Shape("[a.b.c]\nd = 1", limits).Should().Be("""{"a":{"b":{"c":{"d":1}}}}""");
+		Shape("[[a]]\n[a.b]", limits).Should().Be("""{"a":[{"b":{}}]}""");
+
+		Action header = () => TomlReader.Read("[a.b.c.d]", [], limits);
+		header.Should().Throw<MermaidResourceLimitException>();
+
+		Action dotted = () => TomlReader.Read("[a.b.c]\nd.e = 1", [], limits);
+		dotted.Should().Throw<MermaidResourceLimitException>();
+
+		Action arrays = () => TomlReader.Read("[[a]]\n[[a.b]]", [], limits);
+		arrays.Should().Throw<MermaidResourceLimitException>();
+	}
+
+	[VerifyTest]
 	public void DeepNestingThrowsBeforeTheStackOverflows()
 	{
 		var deep = "a = " + new string('[', 100_000) + new string(']', 100_000);
@@ -437,6 +540,8 @@ public class TomlReaderTests
 		var checkpoint = Checkpoint.Start(ResourceLimits.Default, cancellation.Token);
 		Action act = () => TomlReader.Read("a = 1", [], checkpoint: checkpoint);
 		act.Should().Throw<OperationCanceledException>();
+		Action header = () => TomlReader.Read("[a]", [], checkpoint: checkpoint);
+		header.Should().Throw<OperationCanceledException>();
 	}
 
 	[VerifyTest]
