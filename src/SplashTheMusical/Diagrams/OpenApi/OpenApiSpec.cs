@@ -20,7 +20,7 @@ internal sealed class OpenApiSpec(MermaidValue root)
 		mapping is { Kind: MermaidValueKind.Mapping } ? mapping[key] : null;
 
 	/// <summary>The text of a string, number or boolean, or <c>null</c>.</summary>
-	public static string? Text(MermaidValue? value) => value?.Kind switch
+	public static string? Text(MermaidValue? value) => value is null ? null : value.Kind switch
 	{
 		MermaidValueKind.String => value.String,
 		MermaidValueKind.Number => JsNumber.ToString(value.Number),

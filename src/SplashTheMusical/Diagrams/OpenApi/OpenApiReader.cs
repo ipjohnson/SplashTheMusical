@@ -15,7 +15,9 @@ namespace SplashTheMusical.Diagrams.OpenApi;
 internal static class OpenApiReader
 {
 	/// <summary>The fields of a path item that hold an operation, in the order of the OpenAPI specification.</summary>
-	public static readonly string[] Methods = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
+	public static readonly string[] Methods = BuildMethods();
+
+	private static string[] BuildMethods() => ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
 
 	public static OpenApiDocument? Read(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
@@ -147,7 +149,7 @@ internal static class OpenApiReader
 						var index = entries.IndexOf(member.Key);
 						if (index >= 0)
 						{
-							entries.SetAt(index, value);
+							entries[member.Key] = value;
 							places[(2 * index) + 1] = Span(member.Value);
 							continue;
 						}

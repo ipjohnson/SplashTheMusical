@@ -29,9 +29,13 @@ internal static class OpenApiLevels
 {
 	public const string PathsTitle = "Paths";
 
-	private static readonly string[] Locations = ["path", "query", "header", "cookie"];
+	private static readonly string[] Locations = BuildLocations();
 
-	private static readonly string[] Combiners = ["allOf", "oneOf", "anyOf"];
+	private static readonly string[] Combiners = BuildCombiners();
+
+	private static string[] BuildLocations() => ["path", "query", "header", "cookie"];
+
+	private static string[] BuildCombiners() => ["allOf", "oneOf", "anyOf"];
 
 	public static LevelTree Build(OpenApiDocument document)
 	{
