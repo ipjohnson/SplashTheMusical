@@ -1529,16 +1529,51 @@ The engine's design is a document of its own.
 
 ## Cost
 
-These are goals. Nothing is measured, because nothing is built.
+The goal is a load and render of a large mockup in under 5 ms under AOT. Large is 1,000 elements after every component
+and repeat has run, with its registry already built. A screen such as AgentDriver's New chat is 139. The goal is not
+met yet: a local run puts the large mockup at 3.2 to 4.8 ms at its fastest and 6.1 ms at its paired median, as the
+table below gives.
 
-- **A large mockup loads and renders in under 5 ms under AOT.** Large is 1,000 elements after every component and
-  repeat has run, with its registry already built. A screen such as AgentDriver's New chat is 139.
-- **The cost grows in step with the element count.** Box layout has no search, as a graph layout has for the order
-  of its nodes. The cascade looks a rule up by its tag, class and id, so it does not try every rule on every element.
+- **The benchmark set has a small and a large mockup.** `corpus/benchmarks/mockup-small.mockup` is a screen of 140
+  elements and `mockup-large.mockup` one of 1,000, both drawn with the library `standard` and made-up rows, with no
+  warning. `StmBenchmarks.AddMockup` adds them as `StmBenchmarks.Own`, the cases of STM's own types, which the
+  manifest `corpus/benchmarks/cases.txt` does not hold because mermaid.js draws none of them. They are measured in the
+  stages `parse`, `layout`, `render`, `render-attributes` and `write`, through `Mockup.Default`, whose registry
+  `MockupRegistry.Default` is built once before the first measured call. `StmBenchmarksTests` holds their element counts.
+- **The `budget` job holds their render.** Mermaider draws no mockup, so `docs/benchmarks/own-budget.txt` holds each
+  render as the stage `render-own`, which the paired program times against Mermaider's render of `flowchart-large`, a
+  fixed amount of work that no change to STM moves. Each row starts with an `open` line under #847, and a later pull
+  request sets its time and bytes lines from what CI's `budget` job prints, as the `render-dread` rows were set.
+- **The cascade looks a rule up by the key of its selector.** `MockupCascade` puts each rule in one bucket, by the id,
+  else the first class, else the tag of the compound its selector ends in, and tries on an element only the rules of
+  its id, its classes and its tag, and those of none of them. A selector of a moment, such as `:hover`, is in no
+  bucket. The large mockup's elements try about 9 of its 293 rules each, where they tried all 293.
 - **Presets and libraries are parsed once**, when the [registry](#what-a-host-gives-a-render) is built. A render
   then pays for its source alone.
-- **The benchmark set gets a small and a large mockup**, and the `budget` job holds their rows as it holds every
-  row.
+
+Measured on an Apple M3 Pro under native AOT, with `OptimizationPreference` set to `Speed`, at a load average of 26 to
+75 from other work. Each cell is a parse and render of the source with `Mockup.Default`. The fastest call is of about
+100 to 1,800 calls after a warmup of 3 s, in two to four runs of each build, because the load moved the medians by a factor of 3
+between runs. The paired median is the paired program's `render-own` stage, 300 rounds against Mermaider's render of
+`flowchart-large`, which took 1.39 ms. Bytes are exact.
+
+| Mockup | Before, fastest | After, fastest | After, paired median | Before, bytes | After, bytes |
+|---|---:|---:|---:|---:|---:|
+| mockup-small | 1.23 to 1.46 ms | 0.50 to 0.57 ms | 0.80 ms | 939,912 | 898,632 |
+| mockup-large | 7.7 to 11.2 ms | 3.2 to 4.8 ms | 6.12 ms | 6,298,296 | 5,215,512 |
+
+Before the index, 70% of the large render's samples were in the cascade's matching. After it, about a quarter of a
+render is the garbage collector, a third the cascade's application of declarations, a fifth the drawing and a sixth
+the parse. Parsing the large mockup takes 0.47 ms and allocates 985,112 B, where it took 0.57 ms and 1,695,184 B,
+because a made-up value no longer builds a string for each word it tries.
+
+What is not done yet:
+
+- **The goal of 5 ms**, under #847. The next costs are those of the paragraph above.
+- **The budget lines.** The `render-own` rows are `open` until CI's `budget` job has measured them, under #847.
+- **The allocations of a style.** A `MockupStyle` holds eight arrays, and the cascade parses each declaration's value
+  on each element it applies to, so a render of the large mockup allocates 5 MB. The cascade and the layout keep no
+  buffer between calls, so `MermaidBufferPool` holds nothing of theirs yet, under #847.
 
 ## What stays out
 

@@ -991,6 +991,15 @@ allocates none. So a layout with a used `DreadScratch` allocates nothing on `flo
 `flowchart-medium` and 8,064 bytes on `flowchart-large`, counted with `GC.GetAllocatedBytesForCurrentThread` in a
 native AOT build on 2026-12-20. Every other stage sorts with `DreadSort` and allocates nothing.
 
+### Types of STM's own
+
+Mermaider draws no type of STM's own, such as the mockup, so no Mermaider row holds one. `StmBenchmarks.Own` holds
+their cases, `mockup-small` and `mockup-large` of `corpus/benchmarks`, and `docs/benchmarks/own-budget.txt` holds each
+render as the stage `render-own`. The paired program times it against Mermaider's render of `flowchart-large`,
+`Budget.OwnTypeReference`, because the reference must be a fixed amount of work in the same process and no change to
+STM moves Mermaider's. A row's time line is that ratio and its bytes line the bytes of one render. Each row starts with
+an `open` line under #847, and [docs/mockup.md's Cost section](mockup.md#cost) gives the local measurements.
+
 ## Tests
 
 `StyleCacheTests` in `tests/SplashTheMusical.Tests` covers the cache: one resolution per type, shared entries for front
