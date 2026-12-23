@@ -56,7 +56,7 @@ internal sealed class MockupNode
 /// <summary>
 /// CSS's cascade over a mockup's tree: for each element the declarations of the rules that match it, in the order of
 /// specificity, then of how near the root of the component whose rule it is, and then of the tags' defaults, the
-/// preset, the source and the components, then the element's own <c>style</c>. A rule of a component reaches only the
+/// preset, the libraries, the source and the components, then the element's own <c>style</c>. A rule of a component reaches only the
 /// root of each use of it and what is under that root, as CSS's <c>@scope</c> does, and a rule outside a component is
 /// further out than any. Inherited properties and custom properties come from the parent. A declaration drawn as near as the subset can,
 /// and a selector of a moment such as <c>:hover</c>, is the warning <c>Approximated</c> once, however many elements
@@ -64,9 +64,9 @@ internal sealed class MockupNode
 /// </summary>
 internal sealed class MockupCascade
 {
-	private readonly List<(MockupSelector Selector, MockupRule Rule, int Order, string? Component)> _rules = [];
+	private readonly List<(MockupSelector Selector, MockupRule Rule, int Order, MockupComponent? Component)> _rules = [];
 	private readonly List<(int Specificity, int Proximity, int Order, MockupRule Rule)> _matches = [];
-	private readonly HashSet<string> _used = new(StringComparer.Ordinal);
+	private readonly HashSet<MockupComponent> _used = [];
 	private readonly HashSet<MockupDeclaration> _approximated = [];
 	private readonly Action<MermaidDiagnostic> _report;
 	private readonly int _sourceStart;
@@ -80,12 +80,24 @@ internal sealed class MockupCascade
 	{
 		_report = report ?? (static _ => { });
 		Add(MockupPresets.TagRules);
-		Add(MockupPresets.Rules(document.Preset));
+		Add(PresetOf(document).Rules);
+		foreach (var library in document.Libraries)
+		{
+			Add(library.Rules);
+			foreach (var component in library.Components)
+			{
+				if (document.Drawing.Contains(component))
+				{
+					Add(component.Rules, component);
+				}
+			}
+		}
+
 		_sourceStart = _rules.Count;
 		Add(document.Rules);
 		foreach (var component in document.Components)
 		{
-			Add(component.Rules, component.Name);
+			Add(component.Rules, component);
 		}
 
 		_sourceMatched = new bool[_rules.Count - _sourceStart];
@@ -117,7 +129,7 @@ internal sealed class MockupCascade
 			// A selector of a moment is the warning Approximated instead, and a component no tree draws has nothing to match.
 			if (!_sourceMatched[i] && selector.Moment is null && (component is null || _used.Contains(component)))
 			{
-				unmatched.Add((selector, component));
+				unmatched.Add((selector, component?.Name));
 			}
 		}
 
@@ -131,7 +143,7 @@ internal sealed class MockupCascade
 	/// </summary>
 	public MockupNode Root(MockupDocument document, bool dark, MockupState? state = null, IReadOnlyDictionary<string, string>? look = null)
 	{
-		var variables = MockupPresets.Variables(document.Preset, dark);
+		var variables = MockupPresets.Variables(PresetOf(document).Palette, dark);
 		if (look is not null)
 		{
 			foreach (var (name, value) in look)
@@ -153,7 +165,11 @@ internal sealed class MockupCascade
 		return root;
 	}
 
-	private void Add(IReadOnlyList<MockupRule> rules, string? component = null)
+	/// <summary>The preset the document draws in: the registry's it was parsed with, or STM's own of its name.</summary>
+	private static MockupFile PresetOf(MockupDocument document) =>
+		document.PresetFile ?? MockupPresets.Own(document.Preset) ?? MockupPresets.Own(MockupPresets.Default)!;
+
+	private void Add(IReadOnlyList<MockupRule> rules, MockupComponent? component = null)
 	{
 		foreach (var rule in rules)
 		{
@@ -322,11 +338,11 @@ internal sealed class MockupCascade
 					}
 					else if (MockupProperties.Apply(style, declaration.Property, value, out var approximated) is { } problem)
 					{
-						throw new MermaidParseException(MockupProblems.Error(problem.Code, problem.Message, declaration.Line, declaration.Column, declaration.Length));
+						throw new MermaidParseException(MockupProblems.Error(problem.Code, problem.Message, declaration.Line, declaration.Column, declaration.Length) with { File = declaration.File });
 					}
 					else if (approximated is not null && _approximated.Add(declaration))
 					{
-						_report(MockupProblems.Warning(MockupProblems.Approximated, approximated, declaration.Line, declaration.Column, declaration.Length));
+						_report(MockupProblems.Warning(MockupProblems.Approximated, approximated, declaration.Line, declaration.Column, declaration.Length) with { File = declaration.File });
 					}
 					else if (node.IsRun && !RunTakes(declaration.Property, value) && _seen.Add(declaration))
 					{
@@ -341,7 +357,7 @@ internal sealed class MockupCascade
 	/// <see cref="int.MaxValue"/> when a rule outside a component matches the node, the boxes between the node and the
 	/// nearest root of <paramref name="component"/> that a rule of it matches the node from, or <c>null</c> when it does not match.
 	/// </summary>
-	private static int? Proximity(MockupSelector selector, string? component, MockupNode node)
+	private static int? Proximity(MockupSelector selector, MockupComponent? component, MockupNode node)
 	{
 		if (component is null)
 		{
@@ -417,5 +433,5 @@ internal sealed class MockupCascade
 	}
 
 	private static MermaidParseException Problem(MockupDeclaration declaration, string message) =>
-		new(MockupProblems.Error(MockupProblems.InvalidValue, message, declaration.Line, declaration.Column, declaration.Length));
+		new(MockupProblems.Error(MockupProblems.InvalidValue, message, declaration.Line, declaration.Column, declaration.Length) with { File = declaration.File });
 }

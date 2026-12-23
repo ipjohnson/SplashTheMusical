@@ -223,7 +223,26 @@ internal static class MockupPresets
 		return names;
 	}
 
-	public static bool Has(string name) => Array.IndexOf(AllNames, name) >= 0;
+	private static readonly MockupFile[] OwnFiles = BuildOwnFiles();
+
+	private static MockupFile[] BuildOwnFiles()
+	{
+		var files = new MockupFile[AllNames.Length];
+		for (var i = 0; i < files.Length; i++)
+		{
+			var name = AllNames[i];
+			files[i] = new MockupFile(name, Text(name), MockupFileKind.Preset) { Rules = [.. Rules(name)], Palette = name == Clean ? Clean : Default };
+		}
+
+		return files;
+	}
+
+	/// <summary>STM's own preset of the name as a file of a registry, or <c>null</c> for a name that is not one.</summary>
+	public static MockupFile? Own(string name)
+	{
+		var index = Array.IndexOf(AllNames, name);
+		return index < 0 ? null : OwnFiles[index];
+	}
 
 	/// <summary>The rules under every preset.</summary>
 	public static IReadOnlyList<MockupRule> TagRules => Tags;

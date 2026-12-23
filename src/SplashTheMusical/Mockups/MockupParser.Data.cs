@@ -490,6 +490,7 @@ internal ref partial struct MockupParser
 		var copy = new MockupElement
 		{
 			Tag = element.Tag,
+			File = element.File,
 			Id = element.Id,
 			Classes = [.. element.Classes],
 			Style = [.. element.Style],
@@ -568,6 +569,7 @@ internal ref partial struct MockupParser
 			var copy = new MockupElement
 			{
 				Tag = element.Tag,
+				File = element.File,
 				Classes = [.. element.Classes],
 				Line = element.Line,
 				Column = element.Column,

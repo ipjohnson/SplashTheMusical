@@ -40,7 +40,7 @@ internal ref partial struct MockupParser
 				continue;
 			}
 
-			var component = new MockupComponent(name) { Line = keySpan.Line, Column = keySpan.Column };
+			var component = new MockupComponent(name) { Line = keySpan.Line, Column = keySpan.Column, File = _fileName };
 			if (ReadComponent(component, pair.Value, _spans.Value(entry, i)))
 			{
 				document.Components.Add(component);
@@ -287,7 +287,7 @@ internal ref partial struct MockupParser
 	{
 		if (ComponentOf(document, use.Tag) is not { } component)
 		{
-			var names = document.Components.ConvertAll(static c => c.Name);
+			var names = ComponentNames(document);
 			Fail(MockupProblems.UnknownComponent, names.Count == 0
 				? $"'{use.Tag}' is not a component, and the source defines none. Define it under 'components', with its props and a body of one element, such as 'components:' with '  {use.Tag}:' and '    body: [.card: $text]' under it."
 				: $"'{use.Tag}' is not a component. The components are {MockupProblems.List([.. names])}.", use.Line, use.Column);
@@ -347,7 +347,8 @@ internal ref partial struct MockupParser
 		UsesUnder(root, uses);
 		foreach (var use in uses)
 		{
-			if (ComponentOf(document, use.Tag) is not { } used)
+			// A library's component resolves its uses in its library, which a body of this file never reaches back to.
+			if (ComponentOf(document, use.Tag) is not { } used || used.File != _fileName)
 			{
 				continue;
 			}
@@ -387,8 +388,22 @@ internal ref partial struct MockupParser
 		}
 	}
 
-	private static MockupComponent? ComponentOf(MockupDocument document, string name)
+	/// <summary>
+	/// The component a use of <paramref name="name"/> draws where it stands: in a library's body, that library's; else
+	/// the source's own, and then the one of the source's libraries.
+	/// </summary>
+	private readonly MockupComponent? ComponentOf(MockupDocument document, string name)
 	{
+		if (_library is { } library)
+		{
+			return library.Find(name);
+		}
+
+		if (_scope?.Component.File is { } file)
+		{
+			return document.Files?.Library(file)?.Find(name);
+		}
+
 		foreach (var component in document.Components)
 		{
 			if (component.Name == name)
@@ -397,7 +412,27 @@ internal ref partial struct MockupParser
 			}
 		}
 
-		return null;
+		return document.Visible.TryGetValue(name, out var visible) ? visible : null;
+	}
+
+	/// <summary>The names of the components a use where the uses are checked may name.</summary>
+	private readonly List<string> ComponentNames(MockupDocument document)
+	{
+		if (_library is { } library)
+		{
+			return [.. library.Names];
+		}
+
+		var names = document.Components.ConvertAll(static c => c.Name);
+		foreach (var (name, _) in document.Visible)
+		{
+			if (!names.Contains(name))
+			{
+				names.Add(name);
+			}
+		}
+
+		return names;
 	}
 
 	private static MockupRawAttribute? Given(MockupElement use, string prop)
@@ -476,13 +511,21 @@ internal ref partial struct MockupParser
 		}
 
 		var before = into.Count;
+		var file = _fileName;
 		_scope = new MockupUseScope(component, props, use, _scope);
+		_fileName = component.File;
+		if (component.File is not null)
+		{
+			document.Drawing.Add(component);
+		}
+
 		if (Shown(root))
 		{
 			DrawOne(document, root, into);
 		}
 
 		_scope = _scope.Outer;
+		_fileName = file;
 		if (into.Count > before)
 		{
 			OnRoot(component, use, into[^1]);
@@ -492,7 +535,7 @@ internal ref partial struct MockupParser
 	/// <summary>Puts the use's id, classes, <c>style</c> and <c>in</c> on the root it drew, and marks it a root of the component.</summary>
 	private void OnRoot(MockupComponent component, MockupElement use, MockupElement root)
 	{
-		(root.Components ??= []).Add(component.Name);
+		(root.Components ??= []).Add(component);
 		root.Id ??= use.Id;
 		root.Classes.AddRange(use.Classes);
 		root.Style.AddRange(use.Style);
@@ -524,7 +567,9 @@ internal ref partial struct MockupParser
 	{
 		var scope = _scope!;
 		var name = slot.Slot ?? "";
+		var file = _fileName;
 		_scope = scope.Outer;
+		_fileName = scope.Outer?.Component.File;
 		foreach (var child in scope.Use.Children)
 		{
 			if ((child.Slot ?? "") == name)
@@ -534,6 +579,7 @@ internal ref partial struct MockupParser
 		}
 
 		_scope = scope;
+		_fileName = file;
 	}
 }
 

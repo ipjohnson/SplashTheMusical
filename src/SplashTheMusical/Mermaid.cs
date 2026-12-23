@@ -219,13 +219,13 @@ public sealed partial class Mermaid : IMermaid
 	public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
 	{
 		var limits = options?.Limits ?? _options.Limits;
-		return Parse(source, limits, _options.Animation, Checkpoint.Start(limits, cancellationToken));
+		return Parse(source, limits, _options.Animation, Checkpoint.Start(limits, cancellationToken), MockupFilesOf(options));
 	}
 
-	private MermaidDocument Parse(ReadOnlySpan<char> source, ResourceLimits limits, AnimationOptions animation, Checkpoint checkpoint)
+	private MermaidDocument Parse(ReadOnlySpan<char> source, ResourceLimits limits, AnimationOptions animation, Checkpoint checkpoint, Mockups.MockupFiles? mockups = null)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
-		return TryParseCore(source, limits, animation, diagnostics, checkpoint) ?? throw new MermaidParseException(diagnostics);
+		return TryParseCore(source, limits, animation, diagnostics, checkpoint, mockups) ?? throw new MermaidParseException(diagnostics);
 	}
 
 	public bool TryParse(
@@ -240,7 +240,7 @@ public sealed partial class Mermaid : IMermaid
 		try
 		{
 			var limits = options?.Limits ?? _options.Limits;
-			document = TryParseCore(source, limits, _options.Animation, list, Checkpoint.Start(limits, cancellationToken));
+			document = TryParseCore(source, limits, _options.Animation, list, Checkpoint.Start(limits, cancellationToken), MockupFilesOf(options));
 		}
 		catch (MermaidParseException exception)
 		{
@@ -256,7 +256,7 @@ public sealed partial class Mermaid : IMermaid
 	{
 		var limits = options?.Limits ?? _options.Limits;
 		var checkpoint = Checkpoint.Start(limits, cancellationToken);
-		return RenderSvg(Parse(source, limits, options?.Animation ?? _options.Animation, checkpoint), options, limits, checkpoint);
+		return RenderSvg(Parse(source, limits, options?.Animation ?? _options.Animation, checkpoint, MockupFilesOf(options)), options, limits, checkpoint);
 	}
 
 	public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
@@ -342,7 +342,8 @@ public sealed partial class Mermaid : IMermaid
 		ResourceLimits limits,
 		AnimationOptions animation,
 		List<MermaidDiagnostic> diagnostics,
-		Checkpoint checkpoint)
+		Checkpoint checkpoint,
+		Mockups.MockupFiles? mockups = null)
 	{
 		ResourceGuard.Start(source, limits, checkpoint);
 		var preamble = new PreambleDocument();
@@ -377,7 +378,7 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		checkpoint.Check();
-		var document = module.ParseDocument(source, new DiagramParseContext(type, keyword, limits, diagnostics, checkpoint));
+		var document = module.ParseDocument(source, new DiagramParseContext(type, keyword, limits, diagnostics, checkpoint) { MockupFiles = mockups });
 		if (document is null)
 		{
 			if (!diagnostics.Exists(d => d.Severity == DiagnosticSeverity.Error))
@@ -445,7 +446,7 @@ public sealed partial class Mermaid : IMermaid
 	{
 		var limits = options?.Limits ?? _options.Limits;
 		var checkpoint = Checkpoint.Start(limits, cancellationToken);
-		var document = Parse(source, limits, AnimationOptions.Default, checkpoint);
+		var document = Parse(source, limits, AnimationOptions.Default, checkpoint, MockupFilesOf(options));
 		if (document.FrontMatterAnimation is not { } block)
 		{
 			return source.ToString();

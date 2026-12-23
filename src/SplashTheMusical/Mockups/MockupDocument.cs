@@ -11,6 +11,10 @@ internal sealed class MockupDocument : MermaidDocument
 
 	public override string DiagramType => Type;
 
+	/// <summary>Whether the text starts with the keyword <c>mockup</c> and then a space or its end.</summary>
+	public static bool StartsWithType(ReadOnlySpan<char> text) =>
+		text.StartsWith(Type, StringComparison.Ordinal) && (text.Length == Type.Length || char.IsWhiteSpace(text[Type.Length]));
+
 	/// <summary>The element tree of <c>body</c> as written, with each repeat once and each <c>$field</c> as it is.</summary>
 	public List<MockupElement> Body { get; init; } = [];
 
@@ -57,6 +61,36 @@ internal sealed class MockupDocument : MermaidDocument
 
 	public string Preset { get; set; } = MockupPresets.Default;
 
+	/// <summary>The preset of a source that names none, which <see cref="MockupWriter"/> leaves out.</summary>
+	public string DefaultPreset { get; set; } = MockupPresets.Default;
+
+	/// <summary>
+	/// The preset <see cref="Preset"/> names, as the registry the source was parsed with holds it, or <c>null</c> for
+	/// a document no parse made, which takes STM's own preset of that name.
+	/// </summary>
+	internal MockupFile? PresetFile { get; set; }
+
+	/// <summary>The names of <c>use</c>, the libraries the source names, in the order it writes them.</summary>
+	public List<MockupNamed> Uses { get; init; } = [];
+
+	/// <summary>The presets and libraries the source was parsed with, whose components a use in a library's body names.</summary>
+	internal MockupFiles? Files { get; set; }
+
+	/// <summary>
+	/// The libraries whose rules reach the drawing, the libraries a library uses before it, each once: the default
+	/// libraries and then those of <see cref="Uses"/>.
+	/// </summary>
+	internal List<MockupFile> Libraries { get; init; } = [];
+
+	/// <summary>The components of <see cref="Libraries"/> a use in the source names, by name, after the later library wins.</summary>
+	internal Dictionary<string, MockupComponent> Visible { get; init; } = new(StringComparer.Ordinal);
+
+	/// <summary>The warnings of a name two libraries define, which a render gives with its picture.</summary>
+	internal List<MermaidDiagnostic> Shadowed { get; init; } = [];
+
+	/// <summary>The components of <see cref="Libraries"/> the drawn tree holds a use of, whose rules the cascade adds.</summary>
+	internal HashSet<MockupComponent> Drawing { get; init; } = [];
+
 	public double CanvasWidth { get; set; } = DefaultCanvasWidth;
 
 	public double? CanvasHeight { get; set; }
@@ -97,10 +131,16 @@ internal sealed record MockupState(string Name, string Slug)
 	}
 }
 
+/// <summary>A name the source writes in a list, such as a library of <c>use</c>, with its place.</summary>
+internal readonly record struct MockupNamed(string Name, int Line, int Column);
+
 /// <summary>One element of the tree, with the place of its key in the source.</summary>
 internal sealed class MockupElement
 {
 	public required string Tag { get; init; }
+
+	/// <summary>The name of the library whose component's body holds the element, or <c>null</c> for the source.</summary>
+	public string? File { get; init; }
 
 	public string? Id { get; set; }
 
@@ -147,10 +187,10 @@ internal sealed class MockupElement
 	internal YamlSpan SlotAt { get; set; }
 
 	/// <summary>
-	/// On a drawn element, the names of the components a use of which drew it as its root, the innermost first, whose
-	/// rules reach it and what is under it. <c>null</c> for none.
+	/// On a drawn element, the components a use of which drew it as its root, the innermost first, whose rules reach it
+	/// and what is under it. A source's component and a library's of the same name are two. <c>null</c> for none.
 	/// </summary>
-	public List<string>? Components { get; set; }
+	public List<MockupComponent>? Components { get; set; }
 
 	/// <summary>The props a use of a component gives, each as written, in the order the source writes them. <c>null</c> for none.</summary>
 	public List<MockupRawAttribute>? Props { get; set; }
@@ -258,6 +298,9 @@ internal sealed class MockupRawAttribute(string name, string text)
 internal sealed class MockupComponent(string name)
 {
 	public string Name { get; } = name;
+
+	/// <summary>The name of the library that defines it, or <c>null</c> for a component of the source.</summary>
+	public string? File { get; init; }
 
 	/// <summary>The props in the order the source writes them.</summary>
 	public List<MockupProp> Props { get; init; } = [];
@@ -432,7 +475,11 @@ internal sealed record MockupRun(string? Text, MockupElement? Element)
 /// One <c>property: value</c> of a rule or of a <c>style</c> attribute, as written, with its place in the source and
 /// the length of its text there.
 /// </summary>
-internal sealed record MockupDeclaration(string Property, string Value, int Line, int Column, int Length = 0);
+internal sealed record MockupDeclaration(string Property, string Value, int Line, int Column, int Length = 0)
+{
+	/// <summary>The name of the preset or library the declaration is in, or <c>null</c> for the source.</summary>
+	public string? File { get; init; }
+}
 
 /// <summary>One rule of a stylesheet: its selectors and its declarations.</summary>
 internal sealed class MockupRule

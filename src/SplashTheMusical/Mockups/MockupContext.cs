@@ -19,6 +19,9 @@ internal sealed class MockupParseContext(int bodyStart, ResourceLimits limits, C
 	/// <summary>Every diagnostic of the parse, also those found before the mockup's body.</summary>
 	public List<MermaidDiagnostic> Diagnostics { get; } = diagnostics;
 
+	/// <summary>The presets and libraries a source's <c>preset</c> and <c>use</c> name.</summary>
+	public MockupFiles Files { get; init; } = MockupFiles.Own;
+
 	private readonly HashSet<MermaidDiagnostic> _added = [];
 
 	/// <summary>Adds a problem, once: each copy of a repeat reads the same element, and its problem is given once.</summary>

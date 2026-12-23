@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace SplashTheMusical;
 
 /// <summary>
@@ -71,6 +73,13 @@ public sealed record MermaidOptions
 public sealed record ParseOptions
 {
 	public ResourceLimits? Limits { get; init; }
+
+	/// <summary>
+	/// The presets and libraries a mockup's <c>preset</c> and <c>use</c> name for this parse. Default: the registry the
+	/// mockup module was built with. No other diagram type reads it.
+	/// </summary>
+	[Experimental("STM0001")]
+	public MockupRegistry? MockupRegistry { get; init; }
 }
 
 /// <summary>The options of one render. A property left <c>null</c> takes its value from <see cref="MermaidOptions"/>.</summary>
@@ -130,6 +139,14 @@ public sealed record RenderOptions
 	/// </summary>
 	/// <exception cref="MermaidParseException">A render of a mockup with a set that has a problem.</exception>
 	public IReadOnlyDictionary<string, string>? Data { get; init; }
+
+	/// <summary>
+	/// The presets and libraries a mockup's <c>preset</c> and <c>use</c> name, when the render parses its source. A
+	/// render of a <see cref="MermaidDocument"/> draws with the registry its parse read. Default: the registry the
+	/// mockup module was built with. No other diagram type reads it.
+	/// </summary>
+	[Experimental("STM0001")]
+	public MockupRegistry? MockupRegistry { get; init; }
 
 	/// <summary>
 	/// The ids of the groups a flowchart draws collapsed, as a host that lets a person collapse and expand groups gives

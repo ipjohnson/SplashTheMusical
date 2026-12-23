@@ -15,6 +15,8 @@ internal static class MockupProblems
 	public const string UnknownSet = "UnknownSet";
 	public const string UnknownField = "UnknownField";
 	public const string UnknownComponent = "UnknownComponent";
+	public const string UnknownLibrary = "UnknownLibrary";
+	public const string Shadowed = "Shadowed";
 	public const string UnknownProp = "UnknownProp";
 	public const string UnknownSlot = "UnknownSlot";
 	public const string MissingProp = "MissingProp";

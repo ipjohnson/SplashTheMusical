@@ -326,8 +326,9 @@ public class MockupReferenceTests
 	{
 		var source = "mockup\n" + string.Join('\n', MockupParser.BodyKeyTable.Select(row => row.Example)) + "\n";
 		var diagnostics = new List<MermaidDiagnostic>();
+		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string> { ["app"] = "mockup\n" });
 
-		Stm.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics });
+		Stm.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics, MockupRegistry = registry });
 
 		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
 		foreach (var (_, example, _) in MockupParser.BodyKeyTable)

@@ -6,7 +6,7 @@ namespace SplashTheMusical.Mockups;
 
 /// <summary>
 /// Writes a mockup as one canonical source, the inverse of <see cref="MockupParser"/>. The keyword line comes first,
-/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c>, <c>states</c>, <c>data</c>, <c>fill</c> and <c>components</c> in the order of docs/mockup.md's
+/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c>, <c>states</c>, <c>data</c>, <c>fill</c>, <c>components</c> and <c>use</c> in the order of docs/mockup.md's
 /// table of the body, each left out where it holds its default. An element without children is one line. A text is
 /// plain where <c>YamlReader</c> reads it back as the same text, and double-quoted otherwise.
 /// </summary>
@@ -36,7 +36,7 @@ internal static class MockupWriter
 			WriteBlockText(output, document.StyleText, Indent);
 		}
 
-		if (document.Preset != MockupPresets.Default)
+		if (document.Preset != document.DefaultPreset)
 		{
 			output.Append("preset: ");
 			WriteText(output, document.Preset, flow: false);
@@ -87,6 +87,18 @@ internal static class MockupWriter
 			{
 				WriteComponent(output, component, document);
 			}
+		}
+
+		if (document.Uses.Count > 0)
+		{
+			output.Append("use: [");
+			for (var i = 0; i < document.Uses.Count; i++)
+			{
+				output.Append(i == 0 ? "" : ", ");
+				WriteText(output, document.Uses[i].Name, flow: true);
+			}
+
+			output.Append("]\n");
 		}
 	}
 

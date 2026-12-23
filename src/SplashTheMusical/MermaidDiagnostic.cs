@@ -19,10 +19,17 @@ public readonly record struct MermaidDiagnostic(DiagnosticSeverity Severity, str
 	/// </summary>
 	public int Length { get; init; }
 
+	/// <summary>
+	/// The name of the file the problem is in, other than the source: a preset or a library of a mockup's registry, by
+	/// the name the host gave it. It is <c>null</c> for a problem in the source.
+	/// </summary>
+	public string? File { get; init; }
+
 	public override string ToString()
 	{
 		var severity = Severity.ToString().ToLowerInvariant();
 		var kind = Code is null ? severity : $"{severity} {Code}";
-		return Line > 0 ? $"{Line}:{Column}: {kind}: {Message}" : $"{kind}: {Message}";
+		var file = File is null ? "" : File + ":";
+		return Line > 0 ? $"{file}{Line}:{Column}: {kind}: {Message}" : File is null ? $"{kind}: {Message}" : $"{file} {kind}: {Message}";
 	}
 }

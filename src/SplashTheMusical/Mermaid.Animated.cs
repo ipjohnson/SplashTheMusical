@@ -13,7 +13,7 @@ public sealed partial class Mermaid
 	{
 		var limits = options?.Limits ?? _options.Limits;
 		var checkpoint = Checkpoint.Start(limits, cancellationToken);
-		return Render(Parse(source, limits, options?.Animation ?? _options.Animation, checkpoint), options, limits, checkpoint);
+		return Render(Parse(source, limits, options?.Animation ?? _options.Animation, checkpoint, MockupFilesOf(options)), options, limits, checkpoint);
 	}
 
 	/// <inheritdoc cref="IMermaidRenderer.Render(MermaidDocument, RenderOptions?, CancellationToken)"/>

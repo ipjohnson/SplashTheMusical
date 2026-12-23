@@ -215,7 +215,7 @@ internal static class MockupPage
 
 		if (element.Components is { } components)
 		{
-			html.Append(" data-component=\"").AppendJoin(' ', components).Append('"');
+			html.Append(" data-component=\"").AppendJoin(' ', components.ConvertAll(static component => component.Name)).Append('"');
 		}
 
 		if (element.In is { } shown)

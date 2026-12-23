@@ -181,7 +181,7 @@ public class MockupComponentStyleTests
 		(text.Padding[3], text.Padding[0], text.Padding[2], text.Padding[1]).Should().Be((1, 3, 3, 2));
 		(inner.Margin[0], inner.Margin[2]).Should().Be((3, 2));
 		Id(nodes, "frame").Style.Margin[3].Should().Be(5);
-		Id(nodes, "frame").Element!.Components.Should().Equal(["Frame", "Shell"]);
+		Id(nodes, "frame").Element!.Components!.Select(component => component.Name).Should().Equal(["Frame", "Shell"]);
 	}
 
 	[VerifyTest]
