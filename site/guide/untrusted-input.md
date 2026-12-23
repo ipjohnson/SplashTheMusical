@@ -6,7 +6,9 @@ resource into it. STM never fetches an image or a font.
 
 ## Limits and cancellation
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 
 // The default limits: a 5 second RenderDeadline, 5,000 elements, 20,000 nodes after layout and the others below.
@@ -26,13 +28,53 @@ svg = Mermaid.Default.RenderSvg(source, new RenderOptions
 });
 ```
 
+```ts [TypeScript]
+import { MermaidOptions, RenderOptions, ResourceLimits, createMermaid, renderSvg } from 'splash-the-musical';
+
+// The default limits: a 5 second RenderDeadline, 5,000 elements, 20,000 nodes after layout and the others below.
+let svg = renderSvg(source);
+
+// A host's own limits for every call of one instance, here none at all for trusted input.
+const trustedOptions = new MermaidOptions();
+trustedOptions.limits = ResourceLimits.unlimited;
+const trusted = createMermaid({ options: trustedOptions });
+
+// Or for one call: no more than 500 elements and the default limits otherwise.
+const limits = ResourceLimits.default_.copy();
+limits.maxElements = 500;
+const options = new RenderOptions();
+options.limits = limits;
+svg = renderSvg(source, options);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  // The default limits: a 5 second RenderDeadline, 5,000 elements, 20,000 nodes after layout and the others below.
+  var svg = renderSvg(source);
+
+  // A host's own limits for every call of one instance, here none at all for trusted input.
+  final trusted = createMermaid(options: MermaidOptions()..limits = ResourceLimits.unlimited);
+
+  // Or for one call: no more than 500 elements and the default limits otherwise.
+  svg = renderSvg(source, options: RenderOptions()..limits = (ResourceLimits.default_.copy()..maxElements = 500));
+  print('$svg $trusted');
+}
+```
+
+:::
+
+The TypeScript and Dart packages export neither `CancellationToken` nor `TimeSpan`. Their functions take no token, and
+a host there keeps the 5 second `RenderDeadline` or turns it off with `null`, as `ResourceLimits.unlimited` does.
+
 A call that exceeds a limit throws `MermaidResourceLimitException`. Its `LimitName` names the limit, and its
 `ObservedValue` and `LimitValue` give the two numbers. It is a `MermaidParseException`, so a host that catches that
 catches both. `TryParse` reports a limit as an error instead of throwing, as
 [Parsing and diagnostics](/guide/parsing) shows.
 
 `MermaidOptions.Limits` sets the limits of an instance. `RenderOptions.Limits` and `ParseOptions.Limits` replace them
-for one call.
+for one call. TypeScript and Dart have no `with`, so they change a `copy()` of `ResourceLimits.default_`.
 
 ## The limits
 
@@ -58,7 +100,8 @@ reported as the block's other problems are.
 
 ## The deadline
 
-`RenderDeadline` is cooperative. It is checked wherever the call's token is: once per parsed statement, front matter
+`RenderDeadline` is cooperative, in .NET and in the TypeScript and Dart packages alike. It is checked wherever the
+call's token is: once per parsed statement, front matter
 entry and directive, before each node and edge a layout measures, every 1,024 iterations of the dagre port's loops over
 the graph, before each word a label wraps at, and before each element a renderer draws. `RenderSvg` of a source gives
 the parse and the render one deadline. `ResourceLimits.TimeProvider` is the clock it is measured with, which a test
