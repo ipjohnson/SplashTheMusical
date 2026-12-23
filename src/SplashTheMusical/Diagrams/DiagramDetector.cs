@@ -37,6 +37,13 @@ internal static class DiagramDetector
 			return "error";
 		}
 
+		// STM's own type, which no detector of mermaid.js matches but c4's, which finds its keywords anywhere.
+		if (text.Length > 0 && text[0] is 'o' or '{' or '#' or '"' or '\'' or '-' or '﻿'
+			&& OpenApi.OpenApiDetector.IsSpec(text, OpenApi.OpenApiDetector.HasFrontMatter(source[..keyword])))
+		{
+			return OpenApi.OpenApiDocument.Type;
+		}
+
 		if (text.StartsWith("---"))
 		{
 			return "---";
