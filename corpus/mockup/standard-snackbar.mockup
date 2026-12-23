@@ -1,0 +1,12 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .frame { position: relative; height: 80px; border: 1px solid var(--border) }
+body:
+  - .frame:
+      - Snackbar: Plan archived
+  - .frame:
+      - Snackbar: { text: Plan archived, action: Undo }
+  - .frame:
+      - Snackbar: { text: Two steps could not be saved, action: Retry, close_icon: close }

@@ -1,0 +1,21 @@
+mockup
+canvas: { width: 640 }
+style: |
+  :root { padding: 16px; gap: 16px }
+  .row { align-items: flex-start; gap: 16px }
+body:
+  - .row:
+      - TextField: { text: Name, placeholder: Your full name }
+      - TextField: { text: Name, value: Alex Morgan }
+  - .row:
+      - TextField.outlined: { text: Search, leading_icon: search, placeholder: "Plans, people, labels" }
+      - TextField.outlined: { text: Search, leading_icon: search, trailing_icon: close, value: Editor }
+  - .row:
+      - TextField: { placeholder: No label }
+      - TextField.focused: { text: Email, value: alex@example.com, supporting_text: We send the summary here }
+  - .row:
+      - TextField.error: { text: Steps, value: none, trailing_icon: error, supporting_text: A number of steps }
+      - TextField.outlined.focused: { text: Plan, value: Ship the editor }
+  - .row:
+      - TextField.outlined.error: { text: Due, placeholder: dd/mm/yyyy, supporting_text: A date }
+      - TextField.disabled: { text: Owner, value: Alex Morgan }

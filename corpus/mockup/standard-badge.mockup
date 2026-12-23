@@ -1,0 +1,15 @@
+mockup
+canvas: { width: 360 }
+style: |
+  :root { padding: 16px; gap: 12px }
+body:
+  - .row:
+      - Badge: "3"
+      - Badge: "12"
+      - Badge: 999+
+      - Badge.small:
+  - .row:
+      - Badge.ok: New
+      - Badge.warn: "2"
+      - Badge.fail: "!"
+      - Badge.info: Beta

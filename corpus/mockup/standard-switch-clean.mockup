@@ -1,0 +1,14 @@
+mockup
+preset: clean
+canvas: { width: 360 }
+style: |
+  :root { padding: 16px; gap: 10px }
+body:
+  - Switch: Notifications
+  - Switch.selected: Notifications
+  - Switch.selected: { text: Dark theme, icon: check }
+  - Switch: { text: Sounds, icon: close }
+  - Switch.disabled: Sync
+  - .row:
+      - Switch:
+      - Switch.selected:

@@ -2,9 +2,8 @@
 
 Dec 23, 2026 · with facts from the code at `0a68a768`. This is a design of the library `standard`, which
 [The built-in components](mockup.md#the-built-in-components) in docs/mockup.md lists. ipjohnson/SplashTheMusical#847
-tracks the work. STM's registry holds `standard` in `MockupStandard`, with the navigation and containment components,
-Tab, NavigationDestination, IconButton and Badge as defined below, and `wireframe` and `clean` style their classes. The
-rest of Actions, Input and Communication are not built yet.
+tracks the work. STM's registry holds `standard` in `MockupStandard`, with every component as defined below, and
+`wireframe` and `clean` style their classes.
 
 Each component has Material Design 3's name and the parts of Material's anatomy for it, as decision 24 has it. Its look
 is the preset's. For each component this document gives its props with their defaults, its slots, the classes on its
@@ -91,8 +90,8 @@ These hold for every component, so a section below gives only what is its own.
 - **The main text is the prop `text`.** A use's scalar is the prop `text`, so `- Button: Save` and `- ListItem: Inbox`
   read as `- button: Save` does. The part keeps Material's name in its class, such as `list-item-headline`, and the
   prop that fills it is `text`. Each section says which part `text` fills.
-- **An icon is a prop** that holds the icon's whole name, the pack's prefix and the icon's, such as
-  `material-symbols:add`. A component draws it with `- icon: { name: $icon, if: icon }`, so an icon a use does not give
+- **An icon is a prop** that holds the icon's name, such as `material-symbols:add`, or `add`, which an `icon` reads as
+  Material Symbols' when the host has no icon of the bare name. A component draws it with `- icon: { name: $icon, if: icon }`, so an icon a use does not give
   draws nothing and takes no gap.
 - **An optional part is drawn with `if`** on its prop, so a part a use leaves out takes no room. A prop that switches a
   part on, such as Dialog's `divider`, is `"false"` by default and `"true"` on a use.
@@ -1022,7 +1021,6 @@ built.
 
 | Need | Components | What it would give |
 |---|---|---|
-| A bare icon name, such as `add` | Every component with an icon | docs/mockup.md's example `- Button: { icon: add, text: New plan }` draws the unknown icon today, because `IconRegistry` finds an icon by its prefix and a name without one names none. The library `standard` could read a bare name in one pack, such as Material Symbols, when the host has it |
 | `if` on whether a slot is given | Card, Dialog, ListItem and every component with a slot | A slot could have a box with its part's class, drawn only when the use gives the slot something. Today a slot has no box, or a box that stays empty |
 | A text of a control's own child as its label | Button | A target by text, such as `press: New plan`, names the element whose own text it is, which is Button's `span` and not its `button`. A walk's step still reads "Press New plan", because a box without a text takes the first text inside it as its caption |
 | A prop given nothing leaves its attribute unset | TextField | `value: $value` with the default `""` is a written empty value, so `fill: auto` does not fill a TextField. `value: auto` on the use does |

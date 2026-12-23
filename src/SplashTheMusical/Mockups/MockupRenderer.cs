@@ -33,6 +33,9 @@ internal ref struct MockupRenderer
 	/// <summary>The outline of the pointer a walk moves, with its tip at the origin.</summary>
 	private const string PointerPath = "M0 0 L0 17 L4.2 13 L7.2 19.6 L9.9 18.4 L7 11.9 L12.6 11.9 Z";
 
+	/// <summary>The pack whose icon a name without a prefix names: Material Symbols, which the stm command carries.</summary>
+	internal const string BareIconPack = "material-symbols";
+
 	private readonly MockupLayout _layout;
 	private readonly SvgWriter _svg;
 	private readonly MockupRenderContext _context;
@@ -1478,19 +1481,21 @@ internal ref struct MockupRenderer
 
 	/// <summary>
 	/// The host's icon of the element's name, fitted to the box and drawn in the text's colour through
-	/// <c>currentColor</c>. A name the host lacks draws mermaid's unknown icon and gives a warning.
+	/// <c>currentColor</c>. A name without a colon that the host lacks is looked up again under
+	/// <see cref="BareIconPack"/>, so <c>add</c> is <c>material-symbols:add</c>. A name the host lacks draws mermaid's
+	/// unknown icon and gives a warning.
 	/// </summary>
 	private void DrawIcon(MockupElement element, MockupStyle style, double left, double top, double width, double height)
 	{
 		var name = element.Name ?? "";
-		var icon = _context.Icons.GetIcon(name);
+		var icon = _context.Icons.GetIcon(name) ?? (name.Length == 0 || name.Contains(':', StringComparison.Ordinal) ? null : _context.Icons.GetIcon(BareIconPack + ":" + name));
 		if (icon is null)
 		{
 			if (_unknownIcons.Add(element))
 			{
 				_context.Report(new MermaidDiagnostic(
 					DiagnosticSeverity.Warning,
-					$"The icon '{name}' is not one the host gives, so it is drawn as the unknown icon. A name is the pack's prefix and the icon's name, such as mdi:magnify.",
+					$"The icon '{name}' is not one the host gives, so it is drawn as the unknown icon. A name is the pack's prefix and the icon's name, such as mdi:magnify, and a name without a prefix is one of {BareIconPack}, as add is {BareIconPack}:add.",
 					element.Line,
 					element.Column)
 				{ Code = MockupProblems.UnknownIcon, File = element.File });

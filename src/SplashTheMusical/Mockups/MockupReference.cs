@@ -178,9 +178,18 @@ internal static class MockupReference
 			element. In it $title reads a prop, 'if: title' tests one, '- slot:' takes a use's children, and '- slot: actions'
 			those with 'slot: actions'. A body has no each and no id. A name starts with a capital or holds a '-', as PlanCard:
 			'- PlanCard.wide: { title: Ship }' uses it with the class wide on its root, and class, style and in go there too.
-			Built in with no use: AppBar, NavigationRail, NavigationBar, NavigationDrawer, NavigationDestination, Tabs, Tab,
-			Card, List, ListItem, Dialog, Menu, Divider, DataTable, IconButton and Badge. stm mockup --components lists them.
+			The components below are built in with no use, and a component of the same name replaces one.
 			""");
+
+		Heading(page, "BUILT-IN COMPONENTS  name* is a prop a use must give, and name=x one whose default is x and not empty");
+		Lines(page, "  ", """
+			Each takes its props, its slots and the default slot, children, then the classes a use gives it, as
+			'- Button.filled: { icon: add, text: New plan }'. An icon with no prefix is Material Symbols', as add.
+			""");
+		foreach (var component in MockupFiles.Own.Library(MockupStandard.Name)!.File.Components)
+		{
+			Component(page, component);
+		}
 
 		Heading(page, "EXAMPLE  an icon beside a label");
 		Lines(page, "  ", Example);
@@ -189,6 +198,47 @@ internal static class MockupReference
 			carries Material Symbols, as material-symbols:search, and Font Awesome, as fa:house. A host gives its own.
 			""");
 		return page.ToString();
+	}
+
+	/// <summary>A built-in component on lines from the page's column 25: its props, its slots and its classes.</summary>
+	private static void Component(StringBuilder page, MockupComponent component)
+	{
+		var words = new List<string>();
+		var parts = new List<string>();
+		foreach (var prop in component.Props)
+		{
+			parts.Add(prop.Default is null ? prop.Name + "*" : prop.Default.Length == 0 ? prop.Name : $"{prop.Name}={prop.Default}");
+		}
+
+		foreach (var slot in component.Slots)
+		{
+			parts.Add(slot.Length == 0 ? "children" : "slot " + slot);
+		}
+
+		for (var i = 0; i < parts.Count; i++)
+		{
+			words.AddRange((i < parts.Count - 1 ? parts[i] + "," : parts[i]).Split(' '));
+		}
+
+		foreach (var (name, classes) in MockupStandard.UseClasses)
+		{
+			if (name != component.Name)
+			{
+				continue;
+			}
+
+			if (words.Count > 0 && classes.Length > 0)
+			{
+				words[^1] += ";";
+			}
+
+			foreach (var value in classes)
+			{
+				words.Add("." + value);
+			}
+		}
+
+		Wrap(page, "  " + component.Name.PadRight(23), words, " ", new string(' ', 25));
 	}
 
 	private static void Heading(StringBuilder page, string title) => page.Append('\n').Append(title).Append('\n');

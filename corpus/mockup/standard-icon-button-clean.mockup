@@ -1,0 +1,22 @@
+mockup
+preset: clean
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 12px }
+body:
+  - .row:
+      - IconButton: { icon: search }
+      - IconButton.filled: { icon: add }
+      - IconButton.tonal: { icon: material-symbols:notifications, badge: "3" }
+      - IconButton.outlined: { icon: edit, small_badge: "true" }
+      - IconButton.selected: { icon: star }
+      - IconButton.disabled: { icon: delete }
+  - .row:
+      - IconButton.filled.extra-small: { icon: add }
+      - IconButton.filled.small: { icon: add }
+      - IconButton.filled.medium: { icon: add }
+      - IconButton.filled.large: { icon: add }
+      - IconButton.filled.extra-large.square: { icon: add }
+  - .row:
+      - IconButton.tonal.narrow: { icon: more-vert }
+      - IconButton.tonal.wide: { icon: more-vert }

@@ -1,0 +1,12 @@
+mockup
+canvas: { width: 360 }
+style: |
+  :root { padding: 16px; gap: 16px }
+body:
+  - ProgressIndicator:
+  - ProgressIndicator: { value: "0.4" }
+  - ProgressIndicator: { value: "12", max: "14" }
+  - ProgressIndicator: { value: "1" }
+  - .row:
+      - ProgressIndicator.circular:
+      - ProgressIndicator.circular: { value: "0.6" }
