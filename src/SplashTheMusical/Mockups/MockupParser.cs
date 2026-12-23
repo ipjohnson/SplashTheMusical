@@ -1175,16 +1175,18 @@ internal ref partial struct MockupParser
 					if (_fileName is not { } file)
 					{
 						MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, _context.Add);
-						break;
 					}
-
-					// A library's body read again for a use's props: its problems and declarations are in the library.
-					var from = element.Style.Count;
-					var context = _context;
-					MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, problem => context.Add(problem with { File = file }));
-					for (var i = from; i < element.Style.Count; i++)
+					else
 					{
-						element.Style[i] = element.Style[i] with { File = file };
+						// A library's body read again for a use's props: its problems and declarations are in the library.
+						var from = element.Style.Count;
+						var context = _context;
+						MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, problem => context.Add(MockupProblems.InFile(problem, file)));
+						for (var i = from; i < element.Style.Count; i++)
+						{
+							var declaration = element.Style[i];
+							element.Style[i] = declaration.In(file);
+						}
 					}
 				}
 
@@ -1604,7 +1606,7 @@ internal ref partial struct MockupParser
 			return null;
 		}
 
-		_context.Add(MockupProblems.Error(code, _prefix + message, line, column, length) with { File = _fileName });
+		_context.Add(MockupProblems.Error(code, _prefix + message, line, column, length, _fileName));
 		return null;
 	}
 

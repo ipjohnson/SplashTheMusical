@@ -31,11 +31,17 @@ internal static class MockupProblems
 	public const string LowContrast = "LowContrast";
 	public const string HiddenTarget = "HiddenTarget";
 
-	public static MermaidDiagnostic Error(string code, string message, int line, int column, int length = 0) =>
-		new(DiagnosticSeverity.Error, message, line, column) { Code = code, Length = length };
+	/// <param name="file">The library or preset the problem is in, or <c>null</c> for the source.</param>
+	public static MermaidDiagnostic Error(string code, string message, int line, int column, int length = 0, string? file = null) =>
+		new(DiagnosticSeverity.Error, message, line, column) { Code = code, Length = length, File = file };
 
-	public static MermaidDiagnostic Warning(string code, string message, int line, int column, int length = 0) =>
-		new(DiagnosticSeverity.Warning, message, line, column) { Code = code, Length = length };
+	/// <inheritdoc cref="Error"/>
+	public static MermaidDiagnostic Warning(string code, string message, int line, int column, int length = 0, string? file = null) =>
+		new(DiagnosticSeverity.Warning, message, line, column) { Code = code, Length = length, File = file };
+
+	/// <summary><paramref name="diagnostic"/> in the library or preset <paramref name="file"/>.</summary>
+	public static MermaidDiagnostic InFile(MermaidDiagnostic diagnostic, string? file) =>
+		new(diagnostic.Severity, diagnostic.Message, diagnostic.Line, diagnostic.Column) { Code = diagnostic.Code, Length = diagnostic.Length, File = file };
 
 	/// <summary><c>a, b and c</c>, or with <paramref name="conjunction"/> <c>or</c>, <c>a, b or c</c>.</summary>
 	public static string List(ReadOnlySpan<string> names, string conjunction = "and")

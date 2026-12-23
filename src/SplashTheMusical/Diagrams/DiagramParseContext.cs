@@ -52,9 +52,6 @@ public sealed class DiagramParseContext
 	/// <summary>The token and the deadline of the call, which a core parser checks once per statement.</summary>
 	internal Checkpoint Checkpoint { get; }
 
-	/// <summary>The presets and libraries of the registry the call gives a mockup, or <c>null</c> for the module's own.</summary>
-	internal Mockups.MockupFiles? MockupFiles { get; init; }
-
 	public IReadOnlyList<MermaidDiagnostic> Diagnostics => _diagnostics;
 
 	/// <summary>The list <see cref="Diagnostics"/> reads, for a parser that takes a context of its own.</summary>

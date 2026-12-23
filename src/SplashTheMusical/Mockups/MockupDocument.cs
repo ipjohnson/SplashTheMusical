@@ -479,6 +479,9 @@ internal sealed record MockupDeclaration(string Property, string Value, int Line
 {
 	/// <summary>The name of the preset or library the declaration is in, or <c>null</c> for the source.</summary>
 	public string? File { get; init; }
+
+	/// <summary>The declaration in the preset or library <paramref name="file"/>.</summary>
+	public MockupDeclaration In(string file) => new(Property, Value, Line, Column, Length) { File = file };
 }
 
 /// <summary>One rule of a stylesheet: its selectors and its declarations.</summary>

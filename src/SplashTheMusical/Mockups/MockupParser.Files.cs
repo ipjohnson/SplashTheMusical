@@ -102,13 +102,13 @@ internal ref partial struct MockupParser
 			return null;
 		}
 
-		WithFile(file.Rules, name);
+		SetFileOfRules(file.Rules, name);
 		foreach (var component in scratch.Components)
 		{
-			WithFile(component.Rules, name);
+			SetFileOfRules(component.Rules, name);
 			if (component.Root is { } root)
 			{
-				WithFile(root, name);
+				SetFileOfElement(root, name);
 			}
 
 			file.Components.Add(component);
@@ -151,28 +151,29 @@ internal ref partial struct MockupParser
 	}
 
 	/// <summary>The declarations of the rules with the file they are in, so a problem the cascade finds in one names it.</summary>
-	private static void WithFile(List<MockupRule> rules, string name)
+	private static void SetFileOfRules(List<MockupRule> rules, string name)
 	{
 		foreach (var rule in rules)
 		{
-			WithFile(rule.Declarations, name);
+			SetFileOfDeclarations(rule.Declarations, name);
 		}
 	}
 
-	private static void WithFile(List<MockupDeclaration> declarations, string name)
+	private static void SetFileOfDeclarations(List<MockupDeclaration> declarations, string name)
 	{
 		for (var i = 0; i < declarations.Count; i++)
 		{
-			declarations[i] = declarations[i] with { File = name };
+			var declaration = declarations[i];
+			declarations[i] = declaration.In(name);
 		}
 	}
 
-	private static void WithFile(MockupElement element, string name)
+	private static void SetFileOfElement(MockupElement element, string name)
 	{
-		WithFile(element.Style, name);
+		SetFileOfDeclarations(element.Style, name);
 		foreach (var child in element.Children)
 		{
-			WithFile(child, name);
+			SetFileOfElement(child, name);
 		}
 	}
 

@@ -133,7 +133,7 @@ internal sealed class MockupFiles
 			}
 		}
 
-		foreach (var name in Sorted(own.Keys))
+		foreach (var name in Sorted(own))
 		{
 			if (!names.Contains(name))
 			{
@@ -144,9 +144,20 @@ internal sealed class MockupFiles
 		return [.. names];
 	}
 
-	private static string[] Sorted(IEnumerable<string> names)
+	/// <summary>The keys of <paramref name="map"/> in ordinal order, or none for <c>null</c>.</summary>
+	private static string[] Sorted<T>(IReadOnlyDictionary<string, T>? map)
 	{
-		var sorted = new List<string>(names);
+		var sorted = new List<string>();
+		if (map is null)
+		{
+			return [];
+		}
+
+		foreach (var (name, _) in map)
+		{
+			sorted.Add(name);
+		}
+
 		sorted.Sort(StringComparer.Ordinal);
 		return [.. sorted];
 	}
@@ -166,7 +177,7 @@ internal sealed class MockupFiles
 		var problems = new List<MermaidDiagnostic>();
 		var ownPresets = new Dictionary<string, MockupFile>(StringComparer.Ordinal);
 		var ownLibraries = new Dictionary<string, MockupFile>(StringComparer.Ordinal);
-		foreach (var name in Sorted(presets?.Keys ?? []))
+		foreach (var name in Sorted(presets))
 		{
 			if (Parsed(name, presets![name], MockupFileKind.Preset, previous?._ownPresets, limits, checkpoint, problems) is { } file)
 			{
@@ -174,7 +185,7 @@ internal sealed class MockupFiles
 			}
 		}
 
-		foreach (var name in Sorted(libraries?.Keys ?? []))
+		foreach (var name in Sorted(libraries))
 		{
 			if (ownPresets.ContainsKey(name))
 			{
@@ -227,7 +238,7 @@ internal sealed class MockupFiles
 		var resolved = new Dictionary<string, MockupLibrary>(StringComparer.Ordinal);
 		var path = new List<string>();
 		var context = new MockupParseContext(0, limits, checkpoint, problems);
-		foreach (var name in Sorted(libraryFiles.Keys))
+		foreach (var name in Sorted(libraryFiles))
 		{
 			Resolve(name, libraryFiles, resolved, path, previous ?? under, previous is not null, context, warnings);
 		}
@@ -305,7 +316,7 @@ internal sealed class MockupFiles
 		var file = ParseFile(name, text, kind, limits, checkpoint, found);
 		foreach (var problem in found)
 		{
-			problems.Add(problem with { File = name });
+			problems.Add(MockupProblems.InFile(problem, name));
 		}
 
 		return file;
@@ -380,7 +391,7 @@ internal sealed class MockupFiles
 		{
 			if (!files.ContainsKey(use.Name))
 			{
-				context.Diagnostics.Add(Problem(MockupProblems.UnknownLibrary, $"'{use.Name}' is not a library. {LibrariesSentence(Sorted(files.Keys))}", name, use));
+				context.Diagnostics.Add(Problem(MockupProblems.UnknownLibrary, $"'{use.Name}' is not a library. {LibrariesSentence(Sorted(files))}", name, use));
 				continue;
 			}
 
@@ -541,14 +552,14 @@ internal sealed class MockupFiles
 		}
 
 		Add(under?.Version ?? "");
-		foreach (var name in Sorted(presets.Keys))
+		foreach (var name in Sorted(presets))
 		{
 			Add("preset");
 			Add(name);
 			Add(presets[name].Text);
 		}
 
-		foreach (var name in Sorted(libraries.Keys))
+		foreach (var name in Sorted(libraries))
 		{
 			Add("library");
 			Add(name);

@@ -113,13 +113,13 @@ internal sealed class MockupModule(MockupFiles files) : DiagramModule<MockupDocu
 
 	protected override MockupLayout? AsLayout(DiagramLayout layout) => layout as MockupLayout;
 
-	public override MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+	public override MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => Parse(source, context, Files);
+
+	/// <summary>The document, with <paramref name="files"/> the presets and libraries its <c>preset</c> and <c>use</c> name.</summary>
+	internal MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context, MockupFiles files)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return MockupParser.Parse(source, new MockupParseContext(context.BodyStart, context.Limits, context.Checkpoint, context.DiagnosticList)
-		{
-			Files = context.MockupFiles ?? Files,
-		});
+		return MockupParser.Parse(source, new MockupParseContext(context.BodyStart, context.Limits, context.Checkpoint, context.DiagnosticList) { Files = files });
 	}
 
 	public override void Write(MockupDocument document, StringBuilder output)

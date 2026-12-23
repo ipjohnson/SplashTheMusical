@@ -378,7 +378,8 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		checkpoint.Check();
-		var document = module.ParseDocument(source, new DiagramParseContext(type, keyword, limits, diagnostics, checkpoint) { MockupFiles = mockups });
+		var context = new DiagramParseContext(type, keyword, limits, diagnostics, checkpoint);
+		var document = mockups is not null && module is Mockups.MockupModule mockup ? mockup.Parse(source, context, mockups) : module.ParseDocument(source, context);
 		if (document is null)
 		{
 			if (!diagnostics.Exists(d => d.Severity == DiagnosticSeverity.Error))

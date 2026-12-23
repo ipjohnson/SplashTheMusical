@@ -399,9 +399,9 @@ internal ref partial struct MockupParser
 			return library.Find(name);
 		}
 
-		if (_scope?.Component.File is { } file)
+		if (_scope is { Component: { File: { } file } } && document.Files is { } files && files.Library(file) is { } home)
 		{
-			return document.Files?.Library(file)?.Find(name);
+			return home.Find(name);
 		}
 
 		foreach (var component in document.Components)

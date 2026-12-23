@@ -486,8 +486,8 @@ internal static class MockupAnimation
 						MockupProblems.HiddenTarget,
 						$"The animation names {what}, which a rule hides{where}, so its action draws nothing. Show it there, or name a box that is drawn.",
 						element.Line,
-						element.Column) with
-					{ File = element.File });
+						element.Column,
+							file: element.File));
 				}
 			}
 

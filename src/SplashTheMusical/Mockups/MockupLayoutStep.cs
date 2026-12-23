@@ -555,5 +555,5 @@ internal static class MockupLayoutStep
 	}
 
 	private static MermaidParseException Problem(string code, MockupNode node, string message) =>
-		new(MockupProblems.Error(code, message, node.Element?.Line ?? 0, node.Element?.Column ?? 0) with { File = node.Element?.File });
+		new(MockupProblems.Error(code, message, node.Element?.Line ?? 0, node.Element?.Column ?? 0, file: node.Element?.File));
 }
