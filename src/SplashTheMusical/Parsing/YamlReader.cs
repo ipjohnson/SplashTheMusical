@@ -381,7 +381,7 @@ internal ref struct YamlReader
 				return null;
 			}
 
-			Keep(ref marks, items.Count);
+			marks = Keep(marks, items.Count);
 			items.Add(item);
 			spans?.Add(_lastSpan);
 			if (_cursor.IsAtEnd || Indent < indent)
@@ -430,7 +430,7 @@ internal ref struct YamlReader
 				return null;
 			}
 
-			Keep(ref marks, entries.Count);
+			marks = Keep(marks, entries.Count);
 			if (!entries.TryAdd(key, value))
 			{
 				return FailAt(line, column, $"Duplicate mapping key '{key}'.", keyLength);
@@ -726,18 +726,20 @@ internal ref struct YamlReader
 		return alias;
 	}
 
-	/// <summary>Counts an entry of a collection, and gives it the anchor or alias of the node read last.</summary>
-	private void Keep(ref List<YamlMark>? marks, int index)
+	/// <summary>Counts an entry of a collection, and gives it the anchor or alias of the node read last. Returns the collection's marks.</summary>
+	private List<YamlMark>? Keep(List<YamlMark>? marks, int index)
 	{
 		_nodes++;
 		if (_lastMark is null)
 		{
-			return;
+			return marks;
 		}
 
 		_lastMark.Index = index;
-		(marks ??= []).Add(_lastMark);
+		marks ??= [];
+		marks.Add(_lastMark);
 		_lastMark = null;
+		return marks;
 	}
 
 	/// <summary>Fails on the anchor or alias at the cursor, where a mapping key is.</summary>
@@ -932,7 +934,7 @@ internal ref struct YamlReader
 					}
 				}
 
-				Keep(ref marks, entries.Count);
+				marks = Keep(marks, entries.Count);
 				if (!entries.TryAdd(key, value))
 				{
 					return FailAt(keyLine, keyColumn, $"Duplicate mapping key '{key}'.", keyLength);
@@ -998,8 +1000,7 @@ internal ref struct YamlReader
 					var pair = new OrderedDictionary<string, MermaidValue> { [key] = pairValue };
 					value = MermaidValue.FromEntries(pair);
 					_spans?.Add(value, [itemSpan, pairSpan]);
-					List<YamlMark>? pairMarks = null;
-					Keep(ref pairMarks, 0);
+					var pairMarks = Keep(null, 0);
 					if (pairMarks is not null)
 					{
 						_anchors!.Add(value, pairMarks);
@@ -1007,7 +1008,7 @@ internal ref struct YamlReader
 				}
 
 				_lastMark = itemMark;
-				Keep(ref marks, items!.Count);
+				marks = Keep(marks, items!.Count);
 				items.Add(value);
 				spans?.Add(itemSpan);
 			}
