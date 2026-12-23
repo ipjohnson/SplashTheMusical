@@ -158,6 +158,14 @@ public sealed record RenderOptions
 	public IReadOnlyCollection<string>? CollapsedGroups { get; init; }
 
 	/// <summary>
+	/// The level a diagram drawn one level at a time shows, as a trail of row keys from the top level down separated by
+	/// <c>&gt;</c>, such as <c>/plans/{id}/steps &gt; POST &gt; 201 &gt; Step</c>. A <c>&gt;</c> or a <c>\</c> in a key is
+	/// escaped with <c>\</c>. A trail that names no level adds a warning to <see cref="Diagnostics"/>, and the top level is
+	/// drawn. Default: none, and the top level is drawn. No diagram type reads it yet.
+	/// </summary>
+	public string? Focus { get; init; }
+
+	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today
 	/// marker, and the day a gantt date without one resolves against. Its wall-clock time in its offset is the local time
 	/// mermaid.js reads. Default: the <see cref="ResourceLimits.TimeProvider"/>'s current time in UTC.
