@@ -24,8 +24,15 @@ internal sealed class YamlSpans
 
 	public int ColumnShift { get; }
 
+	private readonly List<YamlSpan> _documents = [];
+
 	/// <summary>The place of the document's root node.</summary>
 	public YamlSpan Root { get; internal set; }
+
+	/// <summary>The place of each document's root node, for <see cref="YamlReader.ReadDocuments"/>.</summary>
+	public IReadOnlyList<YamlSpan> Documents => _documents;
+
+	internal void AddDocument(YamlSpan root) => _documents.Add(root);
 
 	internal void Add(MermaidValue collection, List<YamlSpan> spans)
 	{
