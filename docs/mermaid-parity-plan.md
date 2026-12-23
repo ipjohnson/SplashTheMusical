@@ -178,7 +178,8 @@ that generation would have prevented.
 - `MermaidConfig` is generated from mermaid's `packages/mermaid/src/schemas/config.schema.yaml` by
   `tools/SplashTheMusical.Upstream`. The generated C# is committed, so a new config key shows up as a diff.
 - Precedence follows mermaid.js: defaults, then site config from the host, then front matter, then directives.
-- JSON is read with `Utf8JsonReader`, except a directive's arguments, which `DirectiveJson` reads over chars because
+- JSON is read with `Utf8JsonReader`, except a directive's arguments, which `DirectiveJson` reads, and JSON in a
+  diagram's source, such as a usecase `json` statement, which `JsonReader` reads. Both read over chars because
   InauguralSwim does not lower `System.Text.Json`. Front matter and `@{ ... }` node metadata are YAML, read by a small
   hand-written YAML reader for the subset mermaid accepts. Neither uses reflection.
 - The host can lock keys, as mermaid's `secure` list does, so untrusted diagrams cannot change them.
