@@ -1,5 +1,6 @@
 using System.Text;
 using SplashTheMusical.Parsing;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Mockups;
 
@@ -552,7 +553,6 @@ internal sealed partial class MockupFromHtml
 	{
 		_rules.AddRange(_rootRules);
 		AddBrowserDefaults();
-		var mermaid = new Mermaid(modules: [MockupModule.Instance]);
 		var attempts = 1;
 		foreach (var rule in _rules)
 		{
@@ -562,7 +562,7 @@ internal sealed partial class MockupFromHtml
 		while (true)
 		{
 			var text = Write(document);
-			if (Problem(mermaid, text, out var parsed) is not { } problem)
+			if (Problem(text, out var parsed) is not { } problem)
 			{
 				return text;
 			}
@@ -634,27 +634,30 @@ internal sealed partial class MockupFromHtml
 		}
 	}
 
-	/// <summary>The first error of a parse and a render of every state of <paramref name="text"/>, or <c>null</c>.</summary>
-	private static MermaidDiagnostic? Problem(Mermaid mermaid, string text, out MockupDocument? parsed)
+	/// <summary>
+	/// The first error of a parse and a layout of every state of <paramref name="text"/>, with STM's own presets, or
+	/// <c>null</c>. The layout runs the cascade, which refuses what the parse cannot see, such as a <c>var()</c> no rule sets.
+	/// </summary>
+	private MermaidDiagnostic? Problem(string text, out MockupDocument? parsed)
 	{
-		parsed = null;
-		if (!mermaid.TryParse(text, out var document, out var diagnostics))
+		var diagnostics = new List<MermaidDiagnostic>();
+		parsed = MockupParser.Parse(text, new MockupParseContext(0, _limits, Checkpoint.Start(_limits, CancellationToken.None), diagnostics));
+		foreach (var diagnostic in diagnostics)
 		{
-			foreach (var diagnostic in diagnostics)
+			if (diagnostic.Severity == DiagnosticSeverity.Error)
 			{
-				if (diagnostic.Severity == DiagnosticSeverity.Error)
-				{
-					return diagnostic;
-				}
+				return diagnostic;
 			}
-
-			return diagnostics.Count > 0 ? diagnostics[0] : MockupProblems.Error(MockupProblems.Yaml, "The mockup does not parse.", 0, 0);
 		}
 
-		parsed = (MockupDocument)document!;
+		if (parsed is null)
+		{
+			return MockupProblems.Error(MockupProblems.Yaml, "The mockup does not parse.", 0, 0);
+		}
+
 		try
 		{
-			mermaid.Render(parsed, new RenderOptions { Diagnostics = new List<MermaidDiagnostic>() });
+			MockupLayoutStep.Run(parsed, new MockupRenderContext(Checkpoint.Start(_limits, CancellationToken.None), TextMeasurer.Default, "stm", null, null) { Limits = _limits });
 		}
 		catch (MermaidParseException exception)
 		{
