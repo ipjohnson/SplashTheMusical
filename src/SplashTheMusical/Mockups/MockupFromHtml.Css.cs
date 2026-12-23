@@ -282,10 +282,6 @@ internal sealed partial class MockupFromHtml
 		return true;
 	}
 
-	/// <summary>Reads declarations into <paramref name="into"/>, and drops each one the subset refuses with a warning.</summary>
-	private void ReadDeclarations(string text, MockupTextPlace place, List<MockupDeclaration> into) =>
-		MockupCssReader.ReadDeclarations(text, place, into, problem => Dropped(problem, text, place, into));
-
 	/// <summary>
 	/// Warns of a declaration the reader refused, which it dropped. A <c>font-family</c> of several families is kept as
 	/// the first of them that STM measures, after the declarations before it in <paramref name="into"/>.

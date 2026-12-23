@@ -35,6 +35,19 @@ internal ref partial struct MockupParser
 		_htmlIndent = -1;
 	}
 
+	/// <summary>
+	/// Reads the tree of a prototype that <see cref="MockupFromHtml"/> has made into one the html form takes, into
+	/// <paramref name="body"/>. Each problem is a warning, and what it is on is dropped. The converter reads each
+	/// <c>style</c> attribute and gets each box with the element of the tree it is made from.
+	/// </summary>
+	public static void ReadConverted(List<HtmlNode> nodes, List<MockupElement> body, MockupParseContext context, MockupFromHtml converter)
+	{
+		var parser = new MockupParser([], context);
+		parser._converter = converter;
+		parser._htmlIndent = 0;
+		parser.ReadHtmlChildren(nodes, body, keep: false);
+	}
+
 	/// <summary>Adds the rules of each <c>&lt;style&gt;</c> block, in the order they come, after those of <c>style</c>.</summary>
 	private void ReadHtmlStyles(List<HtmlNode> nodes, MockupDocument document)
 	{
@@ -265,6 +278,7 @@ internal ref partial struct MockupParser
 			CheckToggle(element, shown, toggled);
 		}
 
+		_converter?.Mapped(html, element);
 		into.Add(element);
 	}
 

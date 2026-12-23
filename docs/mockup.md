@@ -145,7 +145,6 @@ These issues of ipjohnson/SplashTheMusical add to the design and are not part of
 - Disabled, invalid and mixed controls, #911.
 - A host's images in `img`, #912.
 - A diagram inside a mockup, #913.
-- A body written as HTML, #1053, and `stm mockup --from-html`, #1029.
 
 ## Decisions
 
@@ -1612,7 +1611,10 @@ text. What the reference has to teach is how they are put together here and wher
 
 A person or an agent often builds a screen as one HTML file first, because a browser shows it at once.
 `stm mockup --from-html prototype.html > prototype.mockup` converts that file into a mockup, and
-`Mockup.FromHtml` is the same conversion for a host. `MockupFromHtml` is its code. The mockup is written in
+`Mockup.FromHtml` is the same conversion for a host. `MockupFromHtml` is its code. It makes the prototype's tree into
+one [the html form](#the-html-form) takes, as the parts below give, and reads that tree into elements with the html
+form's own reading, `MockupParser.ReadConverted`. Where the html form gives an error, the converter gives the same
+problem as a warning and drops what it is on. The mockup is written in
 [the canonical form](#the-canonical-form), and `stm mockup --check` passes on it. `--width` sets `canvas.width`, which
 is 800 when it is left out. The mockup names the preset `none`, because a prototype styles itself.
 
@@ -1633,8 +1635,11 @@ for a built site or a framework's app, whose page a script fills in and whose CS
 - **Attributes.** `id`, `class` and `style` are kept, and so are the attributes of the table under
   [Elements](#elements) on the tags that take them. `checked`, `selected` and `open` are true when they are present,
   as in HTML. An input of type `submit`, `button` or `reset` is a `button` with its value as its text. `hidden` is
-  `display: none`. An img's `width` and `height` are its size. Every other attribute, such as `data-*`, `aria-*`,
-  `for` and an event handler, is dropped with the warning `UnknownAttribute`. An id that is not a CSS identifier or
+  `display: none`. An img's `width` and `height` are its size. `in`, `each`, `if` and `slot` are dropped with the
+  warning `UnknownAttribute`, because a converted mockup has no states, data or components, and a `$` in a class or
+  a style is not read as a field. Every other attribute the html form refuses is dropped with its problem: one that is
+  not a mockup's, such as `data-*`, `aria-*`, `for` and an event handler, with `UnknownAttribute`, and one of another
+  tag, such as a button's `type` or an input's `name`, with `InvalidElement`. An id that is not a CSS identifier or
   that an element before it has, and a class that is not a CSS identifier, are dropped too.
 - **Structure.** A table's caption, head, bodies and foot are put where a browser draws them, a details' first
   summary and a fieldset's first legend go first, and a details without a summary gets `summary: Details`, as a

@@ -6,10 +6,11 @@ namespace SplashTheMusical.Mockups;
 
 /// <summary>
 /// Converts a one-file HTML prototype into a mockup, for <see cref="Mockup.FromHtml"/> and <c>stm mockup --from-html</c>.
-/// It reads the HTML with <see cref="HtmlReader"/>, maps its tree onto the tags of <see cref="MockupParser.TagGroups"/>
-/// and the attributes of <see cref="MockupParser.AttributeTable"/>, reads its <c>style</c> blocks and attributes with
-/// <see cref="MockupCssReader"/>, and writes the document with <see cref="MockupWriter"/>. What the subset refuses is
-/// dropped, each with a warning placed in the HTML, where the parser of a mockup gives an error.
+/// It reads the HTML with <see cref="HtmlReader"/>, makes its tree into one the html form takes, with the tags of
+/// <see cref="MockupParser.TagGroups"/> where a browser draws them, and reads that tree into elements with the html
+/// form's own reading, <see cref="MockupParser.ReadConverted"/>. Its <c>style</c> blocks and attributes are read with
+/// <see cref="MockupCssReader"/>, and the document is written with <see cref="MockupWriter"/>. Where the html form
+/// gives an error, the converter drops what it is on and gives a warning placed in the HTML.
 /// </summary>
 internal sealed partial class MockupFromHtml
 {
@@ -27,11 +28,12 @@ internal sealed partial class MockupFromHtml
 	private readonly List<MermaidDiagnostic> _diagnostics = [];
 	private readonly ResourceLimits _limits;
 	private readonly List<MockupElement> _body = [];
-	private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
-	private int _elements;
 
-	/// <summary>The elements made from an element of the HTML, which is 0 for a source with none.</summary>
-	private int _mapped;
+	/// <summary>The declarations an element's attributes give, such as <c>hidden</c>, which come before its style.</summary>
+	private readonly Dictionary<HtmlElement, List<MockupDeclaration>> _hints = [];
+
+	/// <summary>The elements of the HTML that are kept, which is 0 for a source with none.</summary>
+	private int _kept;
 
 	private MockupFromHtml(ResourceLimits limits) => _limits = limits;
 
@@ -65,6 +67,27 @@ internal sealed partial class MockupFromHtml
 		}
 	}
 
+	/// <summary>
+	/// Reads each declaration of a <c>style</c> attribute into <paramref name="into"/> for the html form's reading, and
+	/// drops each one the subset refuses with a warning.
+	/// </summary>
+	internal void ReadDeclarations(string text, MockupTextPlace place, List<MockupDeclaration> into) =>
+		MockupCssReader.ReadDeclarations(text, place, into, problem => Dropped(problem, text, place, into));
+
+	/// <summary>
+	/// Adds the declarations of <paramref name="html"/>'s attributes before those of its style, once the html form's
+	/// reading has made <paramref name="element"/> from it, and drops what a table's row or cell does not take.
+	/// </summary>
+	internal void Mapped(HtmlElement html, MockupElement element)
+	{
+		if (_hints.TryGetValue(html, out var hints))
+		{
+			element.Style.InsertRange(0, hints);
+		}
+
+		DropTableSpacing(element.Tag, element.Style);
+	}
+
 	private string? Run(string html, double canvasWidth)
 	{
 		var read = new List<MermaidDiagnostic>();
@@ -74,15 +97,16 @@ internal sealed partial class MockupFromHtml
 			Warn(MockupProblems.Html, $"{problem.Message} It is read as a browser recovers from it.", problem.Line, problem.Column, problem.Length);
 		}
 
-		var top = new List<HtmlNode>();
-		Expand(nodes, top);
-		MapFlow(null, top);
-		if (_mapped == 0)
+		var tree = new List<HtmlNode>();
+		PrepareFlow(nodes, null, tree);
+		if (_kept == 0)
 		{
 			_diagnostics.Add(MockupProblems.Error(MockupProblems.Html, "The file holds no HTML element to draw. A prototype is HTML with its elements in the body, such as '<main><h1>Plans</h1></main>'.", 0, 0));
 			return null;
 		}
 
+		var context = new MockupParseContext(0, _limits, Checkpoint.Start(_limits, CancellationToken.None), _diagnostics);
+		MockupParser.ReadConverted(tree, _body, context, this);
 		var document = new MockupDocument
 		{
 			Body = _body,
@@ -147,264 +171,36 @@ internal sealed partial class MockupFromHtml
 		}
 	}
 
-	/// <summary>
-	/// The children of <paramref name="owner"/>, or the canvas's for <c>null</c>: the boxes of <paramref name="nodes"/>,
-	/// with each run of text and inline elements beside a box in a <c>span</c>. Without a box, the owner holds the text.
-	/// </summary>
-	private void MapFlow(MockupElement? owner, List<HtmlNode> nodes)
+	/// <summary>Adds what <paramref name="nodes"/> give under a parent of the tag <paramref name="parent"/>, or the canvas for <c>null</c>.</summary>
+	private void PrepareFlow(List<HtmlNode> nodes, string? parent, List<HtmlNode> into)
 	{
-		var children = owner?.Children ?? _body;
-		var boxes = owner is null || owner.Tag == "details";
-		foreach (var node in nodes)
-		{
-			boxes |= node is HtmlElement element && !IsRun(element, nested: false);
-		}
-
-		if (!boxes)
-		{
-			MapLine(owner!, nodes);
-			return;
-		}
-
-		// A details' first summary and a fieldset's first legend are drawn first, wherever they stand.
-		var firstOf = owner?.Tag switch { "details" => "summary", "fieldset" => "legend", _ => null };
-		HtmlElement? first = null;
-		if (firstOf is not null)
-		{
-			foreach (var node in nodes)
-			{
-				if (node is HtmlElement element && element.Is(firstOf))
-				{
-					first = element;
-					break;
-				}
-			}
-		}
-
-		var segment = new List<HtmlNode>();
-		foreach (var node in nodes)
-		{
-			if (node is not HtmlElement element || IsRun(element, nested: false))
-			{
-				segment.Add(node);
-				continue;
-			}
-
-			MapSegment(owner, children, segment);
-			if (!ReferenceEquals(element, first) && MapElement(element, owner?.Tag) is { } child)
-			{
-				children.Add(child);
-			}
-		}
-
-		MapSegment(owner, children, segment);
-		if (first is not null && MapElement(first, owner!.Tag, first: true) is { } leading)
-		{
-			children.Insert(0, leading);
-		}
-		else if (owner?.Tag == "details")
-		{
-			children.Insert(0, Made("summary", owner.Line, owner.Column, "Details"));
-		}
+		var expanded = new List<HtmlNode>();
+		Expand(nodes, expanded);
+		PrepareEach(expanded, parent, into);
 	}
 
-	/// <summary>A run of text and inline elements beside a box: dropped when it is white space, and else a box of its own.</summary>
-	private void MapSegment(MockupElement? owner, List<MockupElement> children, List<HtmlNode> segment)
+	/// <summary>Adds each text and each kept element of nodes that <see cref="Expand"/> has given.</summary>
+	private void PrepareEach(List<HtmlNode> expanded, string? parent, List<HtmlNode> into)
 	{
-		HtmlElement? only = null;
-		var elements = 0;
-		var texts = 0;
-		HtmlElement? lineBreak = null;
-		foreach (var node in segment)
+		foreach (var node in expanded)
 		{
 			if (node is HtmlText text)
 			{
-				texts += IsSpace(text.Text) ? 0 : 1;
+				into.Add(Escaped(text));
 			}
-			else if (node is HtmlElement element && element.Is("br"))
+			else if (Prepared((HtmlElement)node, parent) is { } element)
 			{
-				lineBreak ??= element;
-			}
-			else if (node is HtmlElement inline)
-			{
-				only = inline;
-				elements++;
+				into.Add(element);
 			}
 		}
-
-		if (elements == 0 && texts == 0)
-		{
-			if (lineBreak is not null)
-			{
-				Warn(MockupProblems.InvalidElement, "A '<br>' between boxes is dropped, because each box of a column starts a line of its own.", lineBreak);
-			}
-		}
-		else if (elements == 1 && texts == 0 && lineBreak is null)
-		{
-			if (MapElement(only!, owner?.Tag) is { } box)
-			{
-				children.Add(box);
-			}
-		}
-		else
-		{
-			var place = FirstPlace(segment);
-			var span = Made("span", place.Line, place.Column, null);
-			MapLine(span, segment);
-			children.Add(span);
-		}
-
-		segment.Clear();
 	}
 
 	/// <summary>
-	/// What an element holds when it is only text and inline elements: its text, the one inline element as a box of its
-	/// own, or runs of text inside a line.
+	/// The element the html form takes in place of <paramref name="html"/>, under a parent of the tag
+	/// <paramref name="parent"/>, or <c>null</c> when it is dropped. <paramref name="first"/> is a details' summary or a
+	/// fieldset's legend that is drawn first.
 	/// </summary>
-	private void MapLine(MockupElement owner, List<HtmlNode> nodes)
-	{
-		HtmlElement? only = null;
-		var elements = 0;
-		var texts = 0;
-		var breaks = 0;
-		foreach (var node in nodes)
-		{
-			if (node is HtmlText text)
-			{
-				texts += IsSpace(text.Text) ? 0 : 1;
-			}
-			else if (node is HtmlElement element && element.Is("br"))
-			{
-				breaks++;
-			}
-			else if (node is HtmlElement inline)
-			{
-				only = inline;
-				elements++;
-			}
-		}
-
-		if (elements == 0 && breaks == 0)
-		{
-			var text = Collapse(TextOf(nodes)).Trim();
-			if (text.Length > 0)
-			{
-				owner.Text = Escape(text);
-			}
-
-			return;
-		}
-
-		if (elements == 1 && texts == 0 && breaks == 0)
-		{
-			if (MapElement(only!, owner.Tag) is { } box)
-			{
-				owner.Children.Add(box);
-			}
-
-			return;
-		}
-
-		var runs = new List<MockupRun>();
-		MapRuns(nodes, runs);
-		if (runs.Count > 0)
-		{
-			owner.Runs = runs;
-		}
-	}
-
-	private void MapRuns(List<HtmlNode> nodes, List<MockupRun> runs)
-	{
-		foreach (var node in nodes)
-		{
-			if (node is HtmlText text)
-			{
-				var words = Collapse(text.Text).Trim();
-				if (words.Length > 0)
-				{
-					runs.Add(new MockupRun(Escape(words), null));
-				}
-			}
-			else if (node is HtmlElement element && element.Is("br"))
-			{
-				runs.Add(new MockupRun(null, Made("br", element.Line, element.Column, null)));
-			}
-			else if (node is HtmlElement inline && MapRun(inline) is { } run)
-			{
-				runs.Add(new MockupRun(null, run));
-			}
-		}
-	}
-
-	/// <summary>An inline element as a run: its tag, its classes, and its text or runs. A run has no id and no style.</summary>
-	private MockupElement? MapRun(HtmlElement html)
-	{
-		var name = Lower(html.Name);
-		var inner = new List<HtmlNode>();
-		Expand(html.Children, inner);
-		if (!HasText(inner))
-		{
-			Warn(MockupProblems.InvalidElement, $"'<{html.Name}>' holds no text, and a run inside a line draws only its text, so it is dropped.", html);
-			return null;
-		}
-
-		var tag = name;
-		if (!MockupRun.IsRunTag(name))
-		{
-			tag = "span";
-			Warn(MockupProblems.UnknownTag, $"'<{html.Name}>' is drawn as a span in its line, because a mockup has no tag '{name}'.", html);
-		}
-
-		var run = Made(tag, html.Line, html.Column, null);
-		_mapped++;
-		foreach (var attribute in html.Attributes)
-		{
-			var attributeName = Lower(attribute.Name);
-			if (attributeName == "class")
-			{
-				ReadClasses(attribute, run);
-			}
-			else if (attributeName == "href" && tag == "a")
-			{
-				run.Href = Escape(attribute.Value);
-			}
-			else if (attributeName == "id")
-			{
-				Warn(MockupProblems.InvalidElement, $"The id '{attribute.Value}' of '<{html.Name}>' is dropped, because it is a run inside a line, and an animation's target is a box. Give the text a line of its own to keep the id.", attribute);
-			}
-			else if (attributeName == "style")
-			{
-				Warn(MockupProblems.InvalidElement, $"The style of '<{html.Name}>' is dropped, because it is a run inside a line, which takes no style attribute. Give it a class and put the declarations in a rule for it.", attribute);
-			}
-			else
-			{
-				Warn(MockupProblems.UnknownAttribute, $"The attribute '{attribute.Name}' of '<{html.Name}>' is dropped. A run inside a line takes a class{(tag == "a" ? " and an a's href" : "")}.", attribute);
-			}
-		}
-
-		var elements = false;
-		foreach (var node in inner)
-		{
-			elements |= node is HtmlElement;
-		}
-
-		if (!elements)
-		{
-			run.Text = Escape(Collapse(TextOf(inner)).Trim());
-			return run;
-		}
-
-		var runs = new List<MockupRun>();
-		MapRuns(inner, runs);
-		run.Runs = runs;
-		return run;
-	}
-
-	/// <summary>
-	/// An element as a box, under a parent of the tag <paramref name="parent"/>, or <c>null</c> when it is dropped.
-	/// <paramref name="first"/> is a details' summary or a fieldset's legend that is drawn first.
-	/// </summary>
-	private MockupElement? MapElement(HtmlElement html, string? parent, bool first = false)
+	private HtmlElement? Prepared(HtmlElement html, string? parent, bool first = false)
 	{
 		var name = Lower(html.Name);
 		var tag = TagOf(html, name, parent, first);
@@ -413,53 +209,38 @@ internal sealed partial class MockupFromHtml
 			return null;
 		}
 
-		_mapped++;
-		var element = new MockupElement { Tag = tag, Line = html.Line, Column = html.Column };
-		Count(html.Line, html.Column);
-		var inner = new List<HtmlNode>();
-		Expand(html.Children, inner);
-		MapAttributes(html, name, element);
+		_kept++;
+		var element = new HtmlElement(tag, html.Line, html.Column, html.Length);
+		PrepareAttributes(html, name, element);
 		switch (tag)
 		{
-			case "img":
-				// An svg's or a canvas's content is its picture, which the placeholder stands for.
-				break;
-			case "input" or "hr" or "icon":
+			case "img" or "progress":
+				// An svg's or a canvas's content is its picture, which the placeholder stands for, and what a progress
+				// holds is drawn only by a browser that has no progress bar.
 				break;
 			case "button" when name == "input":
-				break;
-			case "textarea":
-				var value = TextOf(inner);
-				if (value.Length > 0)
-				{
-					element.Value = Escape(value);
-				}
-
-				break;
-			case "progress":
-				// What a progress holds is drawn only by a browser that has no progress bar.
+				ButtonText(html, element);
 				break;
 			case "pre":
-				MapPre(element, inner);
+				PreparePre(html, element);
 				break;
 			case "select":
-				MapOptions(element, inner);
-				break;
-			case "option":
-				var text = Collapse(TextOf(inner)).Trim();
-				element.Text = text.Length > 0 ? Escape(text) : null;
+				PrepareOptions(html, element);
 				break;
 			case "table":
-				MapTable(element, inner);
+				PrepareTable(html, element);
 				break;
 			case "thead" or "tbody" or "tfoot" or "tr":
-				MapRows(element, inner, tag == "tr" ? "td" : "tr");
+				PrepareRows(html, element, tag == "tr" ? "td" : "tr");
 				break;
 			case "ul" or "ol":
-				MapItems(element, inner);
+				PrepareItems(html, element);
+				break;
+			case "details" or "fieldset":
+				PrepareFirst(html, element);
 				break;
 			default:
-				MapFlow(element, inner);
+				PrepareFlow(html.Children, tag, element.Children);
 				break;
 		}
 
@@ -500,7 +281,7 @@ internal sealed partial class MockupFromHtml
 			case "slot":
 				break;
 			default:
-				if (IsTag(name))
+				if (name == "br" || IsTag(name))
 				{
 					return name;
 				}
@@ -527,9 +308,32 @@ internal sealed partial class MockupFromHtml
 		_ => "a table",
 	};
 
-	/// <summary>A pre's text as written, or a code under it with that text, as a pre is written around code.</summary>
-	private void MapPre(MockupElement pre, List<HtmlNode> inner)
+	/// <summary>The text of an input drawn as a button: its value, or what a browser writes on a submit or a reset.</summary>
+	private static void ButtonText(HtmlElement html, HtmlElement button)
 	{
+		if (html.Attribute("value") is { } value)
+		{
+			if (value.Value.Length > 0)
+			{
+				button.Children.Add(new HtmlText(Escape(value.Value), value.ValueLine, value.ValueColumn, value.ValueLength));
+			}
+
+			return;
+		}
+
+		var type = html.Attribute("type")!.Value.Trim().ToLowerInvariant();
+		var text = type == "reset" ? "Reset" : type == "submit" ? "Submit" : null;
+		if (text is not null)
+		{
+			button.Children.Add(new HtmlText(text, html.Line, html.Column, 0));
+		}
+	}
+
+	/// <summary>A pre's text as written, or a code under it with that text, as a pre is written around code.</summary>
+	private void PreparePre(HtmlElement html, HtmlElement pre)
+	{
+		var inner = new List<HtmlNode>();
+		Expand(html.Children, inner);
 		HtmlElement? code = null;
 		var others = false;
 		foreach (var node in inner)
@@ -546,11 +350,11 @@ internal sealed partial class MockupFromHtml
 
 		if (code is not null && !others)
 		{
-			_mapped++;
-			var child = Made("code", code.Line, code.Column, null);
+			_kept++;
+			var child = new HtmlElement("code", code.Line, code.Column, code.Length);
+			PrepareAttributes(code, "code", child);
 			var codeInner = new List<HtmlNode>();
 			Expand(code.Children, codeInner);
-			MapAttributes(code, "code", child);
 			SetPreText(child, codeInner);
 			pre.Children.Add(child);
 			return;
@@ -559,7 +363,7 @@ internal sealed partial class MockupFromHtml
 		SetPreText(pre, inner);
 	}
 
-	private void SetPreText(MockupElement element, List<HtmlNode> inner)
+	private void SetPreText(HtmlElement element, List<HtmlNode> inner)
 	{
 		foreach (var node in inner)
 		{
@@ -570,12 +374,18 @@ internal sealed partial class MockupFromHtml
 		}
 
 		var text = TextOf(inner);
-		element.Text = text.Length > 0 ? Escape(text) : null;
+		if (text.Length > 0)
+		{
+			var place = FirstPlace(inner);
+			element.Children.Add(new HtmlText(Escape(text), place.Line, place.Column, text.Length));
+		}
 	}
 
 	/// <summary>A select's options, with an optgroup's options in their place and one option selected at most.</summary>
-	private void MapOptions(MockupElement select, List<HtmlNode> inner)
+	private void PrepareOptions(HtmlElement html, HtmlElement select)
 	{
+		var inner = new List<HtmlNode>();
+		Expand(html.Children, inner);
 		var options = new List<HtmlElement>();
 		foreach (var node in inner)
 		{
@@ -608,38 +418,47 @@ internal sealed partial class MockupFromHtml
 		}
 
 		var selected = false;
-		foreach (var html in options)
+		foreach (var option in options)
 		{
-			if (MapElement(html, "select") is not { } option)
+			if (Prepared(option, "select") is not { } prepared)
 			{
 				continue;
 			}
 
-			if (option.Selected && selected)
+			var flag = prepared.Attribute("selected");
+			if (flag is not null && selected)
 			{
-				option.Selected = false;
-				Warn(MockupProblems.InvalidElement, "'selected' is dropped from a second option, because a select shows one.", html);
+				prepared.Attributes.Remove(flag);
+				Warn(MockupProblems.InvalidElement, "'selected' is dropped from a second option, because a select shows one.", option);
 			}
 
-			selected |= option.Selected;
-			select.Children.Add(option);
+			selected |= flag is not null;
+			select.Children.Add(prepared);
 		}
 
-		if (select.Children.Count > 0 && (select.Value is not null || select.Placeholder is not null))
+		if (select.Children.Count > 0)
 		{
-			Warn(MockupProblems.InvalidElement, "The select's value and placeholder are dropped, because a select with options shows the selected one.", select.Line, select.Column, 0);
-			select.Value = null;
-			select.Placeholder = null;
+			for (var i = select.Attributes.Count - 1; i >= 0; i--)
+			{
+				var attribute = select.Attributes[i];
+				if (Lower(attribute.Name) is "value" or "placeholder")
+				{
+					select.Attributes.RemoveAt(i);
+					Warn(MockupProblems.InvalidElement, $"The select's {Lower(attribute.Name)} is dropped, because a select with options shows the selected one.", attribute);
+				}
+			}
 		}
 	}
 
 	/// <summary>A table's caption, then its thead, its rows and bodies, and its tfoot, where a browser draws them.</summary>
-	private void MapTable(MockupElement table, List<HtmlNode> inner)
+	private void PrepareTable(HtmlElement html, HtmlElement table)
 	{
-		MockupElement? caption = null;
-		MockupElement? head = null;
-		MockupElement? foot = null;
-		var rows = new List<MockupElement>();
+		var inner = new List<HtmlNode>();
+		Expand(html.Children, inner);
+		HtmlElement? caption = null;
+		HtmlElement? head = null;
+		HtmlElement? foot = null;
+		var rows = new List<HtmlElement>();
 		foreach (var node in inner)
 		{
 			if (node is HtmlText text)
@@ -653,28 +472,27 @@ internal sealed partial class MockupFromHtml
 			}
 
 			var element = (HtmlElement)node;
-			var name = Lower(element.Name);
-			switch (name)
+			switch (Lower(element.Name))
 			{
 				case "caption" when caption is null:
-					caption = MapElement(element, "table");
+					caption = Prepared(element, "table");
 					break;
 				case "thead" when head is null:
-					head = MapElement(element, "table");
+					head = Prepared(element, "table");
 					break;
 				case "tfoot" when foot is null:
-					foot = MapElement(element, "table");
+					foot = Prepared(element, "table");
 					break;
 				case "thead" or "tfoot":
 					// A browser draws a second head or foot among the bodies.
-					if (MapElement(element, "table") is { } group)
+					if (Prepared(element, "table") is { } group)
 					{
-						rows.Add(Retagged(group, "tbody"));
+						rows.Add(Renamed(group, "tbody"));
 					}
 
 					break;
 				case "tbody" or "tr":
-					if (MapElement(element, "table") is { } row)
+					if (Prepared(element, "table") is { } row)
 					{
 						rows.Add(row);
 					}
@@ -707,15 +525,17 @@ internal sealed partial class MockupFromHtml
 	}
 
 	/// <summary>The rows of a row group, or the cells of a row when <paramref name="cell"/> is <c>td</c>.</summary>
-	private void MapRows(MockupElement group, List<HtmlNode> inner, string cell)
+	private void PrepareRows(HtmlElement html, HtmlElement group, string cell)
 	{
+		var inner = new List<HtmlNode>();
+		Expand(html.Children, inner);
 		foreach (var node in inner)
 		{
 			if (node is HtmlText text)
 			{
 				if (!IsSpace(text.Text))
 				{
-					Warn(MockupProblems.InvalidElement, $"Text directly in a {group.Tag} is dropped. Put it in a cell.", text.Line, text.Column, text.Length);
+					Warn(MockupProblems.InvalidElement, $"Text directly in a {group.Name} is dropped. Put it in a cell.", text.Line, text.Column, text.Length);
 				}
 
 				continue;
@@ -724,7 +544,7 @@ internal sealed partial class MockupFromHtml
 			var element = (HtmlElement)node;
 			if (cell == "td" ? element.Is("td") || element.Is("th") : element.Is("tr"))
 			{
-				if (MapElement(element, group.Tag) is { } child)
+				if (Prepared(element, group.Name) is { } child)
 				{
 					group.Children.Add(child);
 				}
@@ -733,21 +553,23 @@ internal sealed partial class MockupFromHtml
 			{
 				Warn(MockupProblems.InvalidElement, cell == "td"
 					? $"'<{element.Name}>' is dropped, because a row holds only th and td cells. Put it in a cell."
-					: $"'<{element.Name}>' is dropped, because a {group.Tag} holds only tr rows. Put it in a cell.", element);
+					: $"'<{element.Name}>' is dropped, because a {group.Name} holds only tr rows. Put it in a cell.", element);
 			}
 		}
 	}
 
 	/// <summary>A list's items, with what a list holds beside its items in an item without a marker, as a browser draws it.</summary>
-	private void MapItems(MockupElement list, List<HtmlNode> inner)
+	private void PrepareItems(HtmlElement html, HtmlElement list)
 	{
+		var inner = new List<HtmlNode>();
+		Expand(html.Children, inner);
 		var segment = new List<HtmlNode>();
 		foreach (var node in inner)
 		{
 			if (node is HtmlElement element && element.Is("li"))
 			{
-				MapLooseItem(list, segment);
-				if (MapElement(element, list.Tag) is { } item)
+				LooseItem(list, segment);
+				if (Prepared(element, list.Name) is { } item)
 				{
 					list.Children.Add(item);
 				}
@@ -758,10 +580,10 @@ internal sealed partial class MockupFromHtml
 			}
 		}
 
-		MapLooseItem(list, segment);
+		LooseItem(list, segment);
 	}
 
-	private void MapLooseItem(MockupElement list, List<HtmlNode> segment)
+	private void LooseItem(HtmlElement list, List<HtmlNode> segment)
 	{
 		var empty = true;
 		foreach (var node in segment)
@@ -772,86 +594,75 @@ internal sealed partial class MockupFromHtml
 		if (!empty)
 		{
 			var place = FirstPlace(segment);
-			var item = Made("li", place.Line, place.Column, null);
-			item.Style.Add(new MockupDeclaration("list-style-type", "none", place.Line, place.Column));
-			MapFlow(item, [.. segment]);
+			var item = new HtmlElement("li", place.Line, place.Column, 0);
+			item.Attributes.Add(new HtmlAttribute("style", "list-style-type: none", place.Line, place.Column, place.Line, place.Column) { HasValue = true });
+			PrepareEach(segment, "li", item.Children);
 			list.Children.Add(item);
 		}
 
 		segment.Clear();
 	}
 
-	/// <summary>A copy of a mapped element with another tag, which is set when it is made.</summary>
-	private static MockupElement Retagged(MockupElement element, string tag)
-	{
-		var copy = new MockupElement
-		{
-			Tag = tag,
-			Line = element.Line,
-			Column = element.Column,
-			Classes = element.Classes,
-			Children = element.Children,
-			Style = element.Style,
-		};
-		copy.Id = element.Id;
-		return copy;
-	}
-
-	/// <summary>An element the converter makes, which the HTML does not write as one.</summary>
-	private MockupElement Made(string tag, int line, int column, string? text)
-	{
-		Count(line, column);
-		return new MockupElement { Tag = tag, Line = line, Column = column, Text = text };
-	}
-
-	private void Count(int line, int column)
-	{
-		if (++_elements > _limits.MaxElements)
-		{
-			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxElements), _elements, _limits.MaxElements, line, column);
-		}
-	}
-
 	/// <summary>
-	/// Whether an element is drawn as a run inside a line: <c>br</c>, or a tag of text inside a line that holds text, at
-	/// any depth when <paramref name="nested"/>, and only text and other such elements.
+	/// What a details or a fieldset holds, with its first summary or legend first, wherever it stands. A details without a
+	/// summary gets the one a browser shows.
 	/// </summary>
-	private static bool IsRun(HtmlElement element, bool nested)
+	private void PrepareFirst(HtmlElement html, HtmlElement owner)
 	{
-		var name = Lower(element.Name);
-		if (name == "br")
+		var firstOf = owner.Name == "details" ? "summary" : "legend";
+		var inner = new List<HtmlNode>();
+		Expand(html.Children, inner);
+		HtmlElement? first = null;
+		foreach (var node in inner)
 		{
-			return true;
-		}
-
-		if (!MockupRun.IsRunTag(name) && Array.IndexOf(InlineTags, name) < 0)
-		{
-			return false;
-		}
-
-		foreach (var child in element.Children)
-		{
-			if (child is HtmlElement inner && !IsRun(inner, nested: true))
+			if (node is HtmlElement element && element.Is(firstOf))
 			{
-				return false;
+				first = element;
+				break;
 			}
 		}
 
-		return nested || HasText(element.Children);
+		if (first is not null && Prepared(first, owner.Name, first: true) is { } leading)
+		{
+			owner.Children.Add(leading);
+		}
+		else if (owner.Name == "details")
+		{
+			var summary = new HtmlElement("summary", owner.Line, owner.Column, 0);
+			summary.Children.Add(new HtmlText("Details", owner.Line, owner.Column, 0));
+			owner.Children.Add(summary);
+		}
+
+		foreach (var node in inner)
+		{
+			if (ReferenceEquals(node, first))
+			{
+				continue;
+			}
+
+			if (node is HtmlText text)
+			{
+				owner.Children.Add(Escaped(text));
+			}
+			else if (Prepared((HtmlElement)node, owner.Name) is { } child)
+			{
+				owner.Children.Add(child);
+			}
+		}
 	}
 
-	/// <summary>Whether a text that is not white space stands in <paramref name="nodes"/> or under them.</summary>
-	private static bool HasText(List<HtmlNode> nodes)
+	/// <summary>A prepared element with another tag, which has the same attributes, declarations and children.</summary>
+	private HtmlElement Renamed(HtmlElement element, string tag)
 	{
-		foreach (var node in nodes)
+		var copy = new HtmlElement(tag, element.Line, element.Column, element.Length);
+		copy.Attributes.AddRange(element.Attributes);
+		copy.Children.AddRange(element.Children);
+		if (_hints.TryGetValue(element, out var hints))
 		{
-			if ((node is HtmlText text && !IsSpace(text.Text)) || (node is HtmlElement element && HasText(element.Children)))
-			{
-				return true;
-			}
+			_hints[copy] = hints;
 		}
 
-		return false;
+		return copy;
 	}
 
 	/// <summary>The text of <paramref name="nodes"/> and of the elements under them, as written, with a <c>br</c> as a line break.</summary>
@@ -881,7 +692,7 @@ internal sealed partial class MockupFromHtml
 		}
 	}
 
-	/// <summary>The text with each run of HTML's white space as one space, as a browser draws it.</summary>
+	/// <summary>The text with each run of HTML's white space as one space, and none at either end.</summary>
 	private static string Collapse(string text)
 	{
 		var collapsed = new StringBuilder(text.Length);
@@ -890,22 +701,17 @@ internal sealed partial class MockupFromHtml
 		{
 			if (IsHtmlSpace(c))
 			{
-				space = true;
+				space = collapsed.Length > 0;
 				continue;
 			}
 
-			if (space && collapsed.Length > 0)
+			if (space)
 			{
 				collapsed.Append(' ');
+				space = false;
 			}
 
-			space = false;
 			collapsed.Append(c);
-		}
-
-		if (space && collapsed.Length > 0)
-		{
-			collapsed.Append(' ');
 		}
 
 		return collapsed.ToString();
@@ -924,6 +730,13 @@ internal sealed partial class MockupFromHtml
 		}
 
 		return true;
+	}
+
+	/// <summary>The text node with each <c>$</c> that a mockup reads as a field doubled, so it is drawn as written.</summary>
+	private static HtmlText Escaped(HtmlText text)
+	{
+		var escaped = Escape(text.Text);
+		return ReferenceEquals(escaped, text.Text) ? text : new HtmlText(escaped, text.Line, text.Column, text.Length);
 	}
 
 	/// <summary>The text with each <c>$</c> that a mockup reads as a field doubled, so it is drawn as written.</summary>

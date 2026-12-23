@@ -198,10 +198,10 @@ public class MockupFromHtmlTests
 
 	private static readonly Dictionary<string, (string Html, string[] Warnings)> Written = new()
 	{
-		[nameof(Dashboard)] = (Dashboard, ["7:3 UnknownTag", "10:5 UnknownSelector", "11:12 Approximated", "17:26 UnknownProperty", "19:10 InvalidValue", "23:5 UnknownSelector", "24:5 UnknownSelector", "31:27 UnknownAttribute", "32:44 UnknownAttribute", "40:13 UnknownAttribute", "41:13 UnknownAttribute", "45:14 UnknownAttribute", "46:60 UnknownAttribute", "51:3 UnknownTag"]),
-		[nameof(SignIn)] = (SignIn, ["5:3 UnknownSelector", "6:21 InvalidValue", "6:118 Approximated", "11:24 UnknownProperty", "18:22 UnknownAttribute", "22:14 UnknownAttribute", "23:68 UnknownAttribute", "26:14 UnknownAttribute", "33:29 UnknownAttribute"]),
-		[nameof(Settings)] = (Settings, ["3:19 Approximated", "4:60 InvalidValue", "7:69 InvalidValue", "12:1 UnknownSelector", "19:30 UnknownAttribute", "27:73 UnknownAttribute", "28:47 UnknownAttribute", "28:94 UnknownAttribute", "31:15 UnknownAttribute", "32:9 UnknownTag", "33:9 UnknownTag", "36:110 UnknownAttribute"]),
-		[nameof(Chat)] = (Chat, ["6:3 UnknownSelector", "7:21 UnknownProperty", "8:50 InvalidValue", "9:24 UnknownProperty", "11:35 InvalidValue", "14:17 InvalidValue", "17:86 InvalidValue", "18:33 UnknownProperty", "19:3 UnknownSelector", "26:27 UnknownAttribute", "28:33 UnknownTag", "28:39 UnknownAttribute", "38:46 UnknownAttribute", "39:13 UnknownAttribute", "39:26 UnknownTag", "42:1 UnknownTag"]),
+		[nameof(Dashboard)] = (Dashboard, ["7:3 UnknownTag", "10:5 UnknownSelector", "11:12 Approximated", "17:26 UnknownProperty", "19:10 InvalidValue", "23:5 UnknownSelector", "24:5 UnknownSelector", "31:27 UnknownAttribute", "32:44 InvalidElement", "40:13 UnknownAttribute", "41:13 UnknownAttribute", "45:14 UnknownAttribute", "46:60 UnknownAttribute", "51:3 UnknownTag"]),
+		[nameof(SignIn)] = (SignIn, ["5:3 UnknownSelector", "6:21 InvalidValue", "6:118 Approximated", "11:24 UnknownProperty", "18:22 UnknownAttribute", "22:14 UnknownAttribute", "23:68 UnknownAttribute", "26:14 UnknownAttribute", "33:29 InvalidElement"]),
+		[nameof(Settings)] = (Settings, ["3:19 Approximated", "4:60 InvalidValue", "7:69 InvalidValue", "12:1 UnknownSelector", "19:30 UnknownAttribute", "27:73 UnknownAttribute", "28:47 InvalidElement", "28:94 InvalidElement", "31:15 UnknownAttribute", "32:9 UnknownTag", "33:9 UnknownTag", "36:110 UnknownAttribute"]),
+		[nameof(Chat)] = (Chat, ["6:3 UnknownSelector", "7:21 UnknownProperty", "8:50 InvalidValue", "9:24 UnknownProperty", "11:35 InvalidValue", "14:17 InvalidValue", "17:86 InvalidValue", "18:33 UnknownProperty", "19:3 UnknownSelector", "26:27 UnknownAttribute", "28:33 UnknownTag", "28:39 InvalidElement", "38:46 UnknownAttribute", "39:13 UnknownAttribute", "39:26 UnknownTag", "42:1 UnknownTag"]),
 	};
 
 	public static IEnumerable<string> Prototypes() => Written.Keys;
@@ -336,14 +336,14 @@ public class MockupFromHtmlTests
 			"3:3 warning UnknownSelector: The selector '.a::after' is dropped. ':' is not supported. A selector is a tag, a .class, an #id, [type=...], [checked], :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>', and in a component's style :scope.",
 			"3:19 warning UnknownProperty: 'float: left' is dropped. 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.",
 			"3:32 warning InvalidValue: '!important' is dropped from 'color: red !important', and the declaration is kept. A rule wins by its selector's specificity or by coming later.",
-			"5:17 warning InvalidValue: The class '2col' is dropped, because a mockup's class is a CSS identifier: letters, digits, '-' and '_', and not a digit first.",
-			"5:23 warning UnknownAttribute: The attribute 'data-x' of '<div>' is dropped. A div takes id, class and style.",
-			"5:34 warning UnknownAttribute: The attribute 'onclick' of '<div>' is dropped. A div takes id, class and style.",
+			"5:13 warning InvalidValue: '2col' is not a class name.",
+			"5:23 warning UnknownAttribute: 'data-x' is not an attribute. The attributes are text, children, style, class, in, each, if, slot, colspan, value, placeholder, type, checked, selected, max, open, name, alt and href.",
+			"5:34 warning UnknownAttribute: 'onclick' is not an attribute. The attributes are text, children, style, class, in, each, if, slot, colspan, value, placeholder, type, checked, selected, max, open, name, alt and href.",
 			"6:1 warning UnknownTag: '<script>' is dropped, because a mockup runs no script. Write the screen as the script would leave it.",
 			"6:22 warning UnknownTag: '<template>' is dropped, because a browser draws it only once a script uses it.",
 			"6:51 warning UnknownTag: '<noscript>' is dropped with what it holds, because a browser that runs scripts does not draw it.",
 			"7:1 warning UnknownTag: '<link>' is dropped, because STM fetches no file. Put the rules in a '<style>' block.",
-			"8:21 warning DuplicateId: The id 'a' is dropped, because an element before it has the id. An id names one element."]);
+			"8:25 warning DuplicateId: The id 'a' is used twice. An id names one element, so use a class for several."]);
 		mockup.Should().Contain("  .b { color: red }\n");
 		mockup.Should().Contain("  - .a.b: x\n");
 	}
@@ -406,7 +406,7 @@ public class MockupFromHtmlTests
 		mockup.Should().Contain("  - progress: { value: 3, max: 10 }\n");
 		mockup.Should().Contain("open: true");
 		mockup.Should().Contain("  - img: { style: \"width: 40px; height: 30px\", alt: Logo }\n");
-		VerifyEquivalent(Codes(warnings), ["1:35 UnknownTag", "1:79 InvalidValue", "2:24 UnknownAttribute", "4:6 UnknownAttribute"]);
+		VerifyEquivalent(Codes(warnings), ["1:35 UnknownTag", "1:79 InvalidValue", "2:24 InvalidElement", "4:6 UnknownAttribute"]);
 	}
 
 	[VerifyTest]
@@ -426,6 +426,43 @@ public class MockupFromHtmlTests
 			"3:12 warning InvalidValue: 'border-bottom: 1px solid red' is dropped, because a table's row draws no border and has no padding or margin. Put it on the row's cells, such as 'tr td { border-bottom: 1px solid red }'."]);
 		mockup.Should().Contain("  .ruled { color: blue }\n");
 		mockup.Should().NotContain(".a {");
+	}
+
+	[VerifyTest]
+	public void WhereTheHtmlFormGivesAnErrorTheConverterGivesItAsAWarningAndDropsWhatItIsOn()
+	{
+		const string Html = "<div data-x=\"1\" class=\"a 2b\">x</div><p>Say <b id=\"k\" style=\"color: red\">hi</b></p><input type=\"checkbox\" placeholder=\"No\" value=\"on\"><span checked>s</span>";
+
+		Mockup.Default.TryParse($"mockup\nhtml: |\n  {Html}\n", out _, out var errors).Should().BeFalse();
+		var (mockup, warnings) = Convert(Html);
+
+		errors.Should().NotBeEmpty();
+		VerifyEquivalent(
+			warnings.ConvertAll(d => $"{d.Line}:{d.Column} {d.Code}: {d.Message}"),
+			[.. errors.Select(d => $"{d.Line - 2}:{d.Column - 2} {d.Code}: {d.Message}")]);
+		LineAssert.Equal(
+			mockup.Split('\n'),
+			"mockup",
+			"body:",
+			"  - .a: x",
+			"  - p:",
+			"      - Say",
+			"      - b: hi",
+			"  - input: { type: checkbox }",
+			"  - span: s",
+			"style: |",
+			"  span, input { display: inline-block }",
+			"preset: none",
+			"");
+	}
+
+	[VerifyTest]
+	public void TheAttributesOfStatesDataAndComponentsAreDroppedAndADollarIsNotAField()
+	{
+		var (mockup, warnings) = Convert("<div in=\"List\" each=\"plans\" if=\"late\" slot=\"a\" class=\"$x b\" style=\"width: 10px\">x</div>");
+
+		mockup.Should().Contain("  - .b: { text: x, style: \"width: 10px\" }\n");
+		VerifyEquivalent(Codes(warnings), ["1:6 UnknownAttribute", "1:16 UnknownAttribute", "1:29 UnknownAttribute", "1:39 UnknownAttribute", "1:55 InvalidValue"]);
 	}
 
 	[VerifyTest]

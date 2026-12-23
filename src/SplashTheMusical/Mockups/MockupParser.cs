@@ -187,6 +187,12 @@ internal ref partial struct MockupParser
 	/// <summary>The columns in front of each line of the html text after its first while its tree is read, or -1.</summary>
 	private int _htmlIndent;
 
+	/// <summary>
+	/// The converter of a prototype whose html tree is being read, or <c>null</c>. While it is set, each problem is a
+	/// warning, and what it is on is dropped.
+	/// </summary>
+	private MockupFromHtml? _converter;
+
 	private MockupParser(ReadOnlySpan<char> source, MockupParseContext context)
 	{
 		_source = source;
@@ -1077,6 +1083,7 @@ internal ref partial struct MockupParser
 		}
 
 		if (value.Kind == MermaidValueKind.String
+			&& _converter is null
 			&& value.String.Contains('$', StringComparison.Ordinal)
 			&& Array.IndexOf(ReadForEachRow, name) >= 0
 			&& (name != "value" || element.Tag == "progress"))
@@ -1095,11 +1102,14 @@ internal ref partial struct MockupParser
 		if (element.IsToggle && shown is { } text)
 		{
 			Fail(MockupProblems.InvalidElement, $"An input of type {element.Type} shows no text. Put its label in an element beside it, such as '- p: Remember me'.", text);
+			element.Value = null;
+			element.Placeholder = null;
 		}
 
 		if (toggled is { } place && !element.IsToggle)
 		{
 			Fail(MockupProblems.InvalidElement, "'checked' is for an input of type checkbox or radio, such as '- input: { type: checkbox, checked: true }'.", place);
+			element.Checked = false;
 		}
 	}
 
@@ -1198,7 +1208,11 @@ internal ref partial struct MockupParser
 				if (Text(value, name, valueSpan) is { } css)
 				{
 					element.StyleText = css;
-					if (_fileName is not { } file)
+					if (_converter is { } converter)
+					{
+						converter.ReadDeclarations(css, TextPlace(valueSpan), element.Style);
+					}
+					else if (_fileName is not { } file)
 					{
 						MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, _context.Add);
 					}
@@ -1631,6 +1645,12 @@ internal ref partial struct MockupParser
 
 	private MockupDocument? Fail(string code, string message, int line, int column, int length = 0)
 	{
+		if (_converter is not null)
+		{
+			_context.Add(MockupProblems.Warning(code, message, line, column, length));
+			return null;
+		}
+
 		_failed = true;
 		if (_onePerPlace is not null && !_onePerPlace.Add((_fileName, line, column)))
 		{
