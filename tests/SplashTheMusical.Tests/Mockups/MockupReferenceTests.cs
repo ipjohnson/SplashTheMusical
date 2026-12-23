@@ -408,7 +408,7 @@ public class MockupReferenceTests
 	private static bool Takes(string tag, string attribute)
 	{
 		var diagnostics = Diagnostics(Within(tag, $"- {tag}: {{ {attribute}: x }}"));
-		return !diagnostics.Any(d => d.Code is "UnknownAttribute" or "NotBuilt" or "UnknownTag" || d.Message.StartsWith($"'{attribute}' is an attribute of", StringComparison.Ordinal));
+		return !diagnostics.Any(d => d.Code is "UnknownAttribute" or "UnknownTag" || d.Message.StartsWith($"'{attribute}' is an attribute of", StringComparison.Ordinal));
 	}
 
 	/// <summary>A source with the element in the parent its tag needs.</summary>

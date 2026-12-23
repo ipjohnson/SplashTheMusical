@@ -27,7 +27,9 @@ internal static class AnimateCommand
 		var fromStdin = options.Input is null or "-";
 		var source = fromStdin ? host.ReadStdin() : host.ReadText(options.Input!);
 		var name = fromStdin ? "<stdin>" : options.Input!;
-		var mermaid = new Mermaid();
+#pragma warning disable STM0001 // swim compiles the unit without the project's NoWarn.
+		var mermaid = !fromStdin && name.EndsWith(".mockup", StringComparison.OrdinalIgnoreCase) ? Mockup.Default : new Mermaid();
+#pragma warning restore STM0001
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
 		foreach (var diagnostic in diagnostics)
 		{
