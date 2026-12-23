@@ -91,6 +91,87 @@ internal static class MockupPresets
 		.badge.warn { background: var(--warn); color: var(--on-accent) }
 		.badge.fail { background: var(--fail); color: var(--on-accent) }
 		.badge.info { background: var(--info); color: var(--on-accent) }
+		.icon-button { position: relative; width: 36px; height: 36px; padding: 0; border-color: transparent; border-radius: 50%; background: transparent; flex: none }
+		.icon-button-badge { position: absolute; top: 2px; right: 2px }
+		.badge.small { width: 6px; height: 6px; padding: 0; border-radius: 3px }
+		.app-bar { min-height: 52px }
+		.app-bar-text { flex: 1; min-width: 0; gap: 2px }
+		.app-bar-headline { font-size: 18px }
+		.app-bar-subtitle { font-size: 12px; color: var(--muted) }
+		.app-bar.center-aligned .app-bar-text { align-items: center; text-align: center }
+		.app-bar.medium-flexible, .app-bar.large-flexible { position: relative; align-items: flex-start; justify-content: flex-end; padding-bottom: 48px }
+		.app-bar.large-flexible { padding-bottom: 72px }
+		.app-bar.medium-flexible .app-bar-leading-button, .app-bar.large-flexible .app-bar-leading-button { margin-right: auto }
+		.app-bar.medium-flexible .app-bar-text, .app-bar.large-flexible .app-bar-text { position: absolute; left: 12px; right: 12px; bottom: 8px }
+		.app-bar.medium-flexible .app-bar-headline { font-size: 22px }
+		.app-bar.large-flexible .app-bar-headline { font-size: 28px }
+		.navigation-rail { width: 80px; padding: 12px 0; gap: 12px; align-items: center; flex: none; background: var(--surface); border-right: 1px solid var(--border) }
+		.navigation-rail > .navigation-destination { align-self: stretch }
+		.navigation-rail.expanded { width: 220px; padding: 12px; gap: 4px; align-items: stretch }
+		.navigation-rail.expanded > .navigation-rail-menu { margin-left: 4px }
+		.navigation-bar { flex-direction: row; padding: 8px 0 12px; background: var(--surface); border-top: 1px solid var(--border) }
+		.navigation-bar > .navigation-destination { flex: 1 }
+		.navigation-drawer { width: 240px; gap: 2px; flex: none }
+		.navigation-drawer.modal { position: absolute; top: 0; bottom: 0; left: 0; border-right: none; box-shadow: 4px 0 rgba(0, 0, 0, 0.15) }
+		.navigation-drawer-headline { padding: 8px 12px; font-size: 14px; color: var(--muted) }
+		.navigation-destination { align-items: center; gap: 4px; font-size: 12px; color: var(--muted) }
+		.navigation-destination.selected { background: transparent; color: var(--text) }
+		.navigation-destination-active-indicator { position: relative; flex-direction: row; align-items: center; justify-content: center; width: 56px; height: 32px; border-radius: 16px }
+		.navigation-destination.selected .navigation-destination-active-indicator { background: var(--border) }
+		.navigation-destination-badge { position: absolute; top: 0; left: 30px; padding: 0 4px; font-size: 10px }
+		.navigation-destination-badge.small { top: 4px; left: 34px; padding: 0 }
+		.navigation-rail.expanded .navigation-destination, .navigation-bar.horizontal .navigation-destination, .navigation-drawer .navigation-destination { flex-direction: row; gap: 8px }
+		.navigation-rail.expanded .navigation-destination, .navigation-drawer .navigation-destination { position: relative; height: 40px; padding: 0 12px; border-radius: 20px; font-size: 14px }
+		.navigation-rail.expanded .navigation-destination .navigation-destination-active-indicator, .navigation-drawer .navigation-destination .navigation-destination-active-indicator { position: static; width: auto; height: auto; background: transparent }
+		.navigation-rail.expanded .navigation-destination.selected, .navigation-drawer .navigation-destination.selected { background: var(--border) }
+		.navigation-drawer .navigation-destination-badge { top: 0; right: 12px; left: auto; padding: 0; background: transparent; color: var(--muted); font-size: 12px; line-height: 40px }
+		.navigation-bar.horizontal .navigation-destination { justify-content: center }
+		.navigation-bar.horizontal .navigation-destination-active-indicator { width: 32px }
+		.tab { position: relative; align-items: center; gap: 2px }
+		.tab-badge { position: absolute; top: 2px; right: -4px; padding: 0 4px; font-size: 10px }
+		.tab-badge.small { top: 6px; right: 4px; padding: 0 }
+		.tabs.secondary .tab { flex-direction: row; gap: 6px }
+		.tabs.secondary .tab.selected { border-bottom-width: 1px }
+		.card-image { width: 100% }
+		.card-headline { font-size: 16px }
+		.card-subhead { font-size: 12px; color: var(--muted) }
+		.card-supporting-text { margin: 0 }
+		.card-buttons { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; column-gap: 8px; margin-top: -6px }
+		.card-buttons > :nth-child(odd), .card-buttons > :nth-child(even) { margin-top: 8px }
+		.card.elevated { border-color: transparent; background: var(--bg); box-shadow: 0 2px rgba(0, 0, 0, 0.15) }
+		.card.filled { border-color: transparent; background: var(--border) }
+		.card.outlined { background: var(--bg) }
+		.list.segmented { gap: 4px; border: none; border-radius: 0; overflow: visible }
+		.list.segmented > .item { border: 1px solid var(--border); border-radius: var(--radius) }
+		.list-item { min-height: 48px }
+		.list-item-text { flex: 1; min-width: 0; gap: 2px }
+		.list-item-supporting-text, .list-item-trailing-supporting-text { font-size: 12px; color: var(--muted) }
+		.list-item-leading-video-thumbnail { width: 80px; height: 56px }
+		.list-item-leading-avatar-container { flex: none }
+		.list-item-leading-icon, .list-item-trailing-icon { color: var(--muted) }
+		.navigation-destination-icon, .tab-icon, .icon-button-icon { flex: none }
+		.navigation-destination-label-text, .tab-label { white-space: nowrap }
+		.list-item-headline { font-weight: normal }
+		.dialog-divider { margin: 0 }
+		.list-item.selected .list-item-supporting-text, .list-item.selected .list-item-trailing-supporting-text, .navigation-drawer .navigation-destination.selected .navigation-destination-badge { color: var(--text) }
+		.dialog-container { width: 320px }
+		.dialog-icon { align-self: center; width: 24px; height: 24px }
+		.dialog-headline { font-size: 18px }
+		.dialog-supporting-text { color: var(--muted) }
+		.dialog-buttons { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; column-gap: 8px; margin-top: -12px }
+		.dialog-buttons > :nth-child(odd), .dialog-buttons > :nth-child(even) { margin-top: 12px }
+		.dialog-scrim.full-screen .dialog-container { flex: 1; align-self: stretch; width: auto; border: none; border-radius: 0; box-shadow: none }
+		.menu { align-self: flex-start; min-width: 160px; padding: 4px 0; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 2px rgba(0, 0, 0, 0.15) }
+		.menu > .item { min-height: 32px; padding: 6px 12px; border-bottom: none }
+		.menu > .divider { margin: 4px 0 }
+		.divider.inset { margin-left: 16px }
+		.divider.middle-inset { margin-left: 16px; margin-right: 16px }
+		.divider.vertical { align-self: stretch; border-top: none; border-left: 1px solid var(--border) }
+		.data-table { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden }
+		.data-table-table { width: 100% }
+		.data-table th, .data-table td { text-align: left }
+		.data-table tr:last-child td { border-bottom: none }
+		.data-table-pagination { padding: 6px 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: right }
 		""";
 
 	/// <summary>A neutral finished interface: white surfaces with soft shadows, rounder corners and a blue accent.</summary>
@@ -139,6 +220,87 @@ internal static class MockupPresets
 		.badge.warn { background: var(--warn); color: var(--on-accent) }
 		.badge.fail { background: var(--fail); color: var(--on-accent) }
 		.badge.info { background: var(--info); color: var(--on-accent) }
+		.icon-button { position: relative; width: 40px; height: 40px; padding: 0; border-color: transparent; border-radius: 50%; background: transparent; flex: none }
+		.icon-button-badge { position: absolute; top: 2px; right: 2px }
+		.badge.small { width: 6px; height: 6px; padding: 0; border-radius: 3px }
+		.app-bar { min-height: 64px }
+		.app-bar-text { flex: 1; min-width: 0; gap: 2px }
+		.app-bar-headline { font-size: 20px }
+		.app-bar-subtitle { font-size: 13px; font-weight: normal; color: var(--muted) }
+		.app-bar.center-aligned .app-bar-text { align-items: center; text-align: center }
+		.app-bar.medium-flexible, .app-bar.large-flexible { position: relative; align-items: flex-start; justify-content: flex-end; padding-bottom: 56px }
+		.app-bar.large-flexible { padding-bottom: 84px }
+		.app-bar.medium-flexible .app-bar-leading-button, .app-bar.large-flexible .app-bar-leading-button { margin-right: auto }
+		.app-bar.medium-flexible .app-bar-text, .app-bar.large-flexible .app-bar-text { position: absolute; left: 16px; right: 16px; bottom: 12px }
+		.app-bar.medium-flexible .app-bar-headline { font-size: 24px }
+		.app-bar.large-flexible .app-bar-headline { font-size: 32px }
+		.navigation-rail { width: 88px; padding: 16px 0; gap: 12px; align-items: center; flex: none; background: var(--bg); border-right: 1px solid var(--border) }
+		.navigation-rail > .navigation-destination { align-self: stretch }
+		.navigation-rail.expanded { width: 240px; padding: 16px 12px; gap: 4px; align-items: stretch }
+		.navigation-rail.expanded > .navigation-rail-menu { margin-left: 4px }
+		.navigation-bar { flex-direction: row; padding: 12px 0 16px; background: var(--surface); border-top: 1px solid var(--border) }
+		.navigation-bar > .navigation-destination { flex: 1 }
+		.navigation-drawer { width: 260px; gap: 2px; flex: none }
+		.navigation-drawer.modal { position: absolute; top: 0; bottom: 0; left: 0; border-right: none; box-shadow: 4px 0 rgba(0, 0, 0, 0.12) }
+		.navigation-drawer-headline { padding: 12px 16px; font-size: 14px; color: var(--muted) }
+		.navigation-destination { align-items: center; gap: 4px; font-size: 12px; font-weight: bold; color: var(--muted) }
+		.navigation-destination.selected { background: transparent; color: var(--text) }
+		.navigation-destination-active-indicator { position: relative; flex-direction: row; align-items: center; justify-content: center; width: 56px; height: 32px; border-radius: 16px }
+		.navigation-destination.selected .navigation-destination-active-indicator { background: var(--surface) }
+		.navigation-destination-badge { position: absolute; top: 0; left: 30px; padding: 0 5px; font-size: 10px }
+		.navigation-destination-badge.small { top: 4px; left: 34px; padding: 0 }
+		.navigation-rail.expanded .navigation-destination, .navigation-bar.horizontal .navigation-destination, .navigation-drawer .navigation-destination { flex-direction: row; gap: 12px }
+		.navigation-rail.expanded .navigation-destination, .navigation-drawer .navigation-destination { position: relative; height: 44px; padding: 0 16px; border-radius: 22px; font-size: 14px }
+		.navigation-rail.expanded .navigation-destination .navigation-destination-active-indicator, .navigation-drawer .navigation-destination .navigation-destination-active-indicator { position: static; width: auto; height: auto; background: transparent }
+		.navigation-rail.expanded .navigation-destination.selected, .navigation-drawer .navigation-destination.selected { background: var(--surface) }
+		.navigation-drawer .navigation-destination-badge { top: 0; right: 16px; left: auto; padding: 0; background: transparent; color: var(--muted); font-size: 12px; line-height: 44px }
+		.navigation-bar.horizontal .navigation-destination { justify-content: center }
+		.navigation-bar.horizontal .navigation-destination-active-indicator { width: 32px }
+		.tab { position: relative; align-items: center; gap: 4px }
+		.tab-badge { position: absolute; top: 4px; right: -12px; padding: 0 5px; font-size: 10px }
+		.tab-badge.small { top: 8px; right: -8px; padding: 0 }
+		.tabs.secondary .tab { flex-direction: row; gap: 8px }
+		.tabs.secondary .tab.selected { border-bottom-width: 1px }
+		.card-image { width: 100% }
+		.card-headline { font-size: 17px }
+		.card-subhead { font-size: 13px; color: var(--muted) }
+		.card-supporting-text { margin: 0 }
+		.card-buttons { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; column-gap: 8px; margin-top: -8px }
+		.card-buttons > :nth-child(odd), .card-buttons > :nth-child(even) { margin-top: 12px }
+		.card.elevated { border-color: transparent; box-shadow: 0 2px rgba(0, 0, 0, 0.12) }
+		.card.filled { border-color: transparent; background: var(--surface); box-shadow: none }
+		.card.outlined { box-shadow: none }
+		.list.segmented { gap: 6px; border: none; border-radius: 0; background: transparent; overflow: visible }
+		.list.segmented > .item { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg) }
+		.list-item { min-height: 56px }
+		.list-item-text { flex: 1; min-width: 0; gap: 2px }
+		.list-item-supporting-text, .list-item-trailing-supporting-text { font-size: 13px; color: var(--muted) }
+		.list-item-leading-video-thumbnail { width: 96px; height: 64px }
+		.list-item-leading-avatar-container { flex: none }
+		.list-item-leading-icon, .list-item-trailing-icon { color: var(--muted) }
+		.navigation-destination-icon, .tab-icon, .icon-button-icon { flex: none }
+		.navigation-destination-label-text, .tab-label { white-space: nowrap }
+		.list-item-headline { font-weight: normal }
+		.dialog-divider { margin: 0 }
+		.list-item.selected { color: var(--text) }
+		.dialog-container { width: 360px }
+		.dialog-icon { align-self: center; width: 24px; height: 24px; color: var(--accent) }
+		.dialog-headline { font-size: 20px }
+		.dialog-supporting-text { color: var(--muted) }
+		.dialog-buttons { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; column-gap: 8px; margin-top: -16px }
+		.dialog-buttons > :nth-child(odd), .dialog-buttons > :nth-child(even) { margin-top: 16px }
+		.dialog-scrim.full-screen .dialog-container { flex: 1; align-self: stretch; width: auto; border-radius: 0; box-shadow: none }
+		.menu { align-self: flex-start; min-width: 180px; padding: 6px 0; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px rgba(0, 0, 0, 0.12) }
+		.menu > .item { min-height: 36px; padding: 8px 16px; border-bottom: none }
+		.menu > .divider { margin: 6px 0 }
+		.divider.inset { margin-left: 16px }
+		.divider.middle-inset { margin-left: 16px; margin-right: 16px }
+		.divider.vertical { align-self: stretch; border-top: none; border-left: 1px solid var(--border) }
+		.data-table { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden }
+		.data-table-table { width: 100% }
+		.data-table th, .data-table td { text-align: left }
+		.data-table tr:last-child td { border-bottom: none }
+		.data-table-pagination { padding: 8px 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: right }
 		""";
 
 	/// <summary>

@@ -1,0 +1,23 @@
+mockup
+canvas: { width: 600 }
+style: |
+  :root { padding: 16px }
+  .screens { flex-direction: row; gap: 16px; align-items: flex-start }
+  .frame { position: relative; flex: 1; height: 280px; padding: 16px; border: 1px solid var(--border) }
+body:
+  - .screens:
+      - NavigationDrawer:
+          text: Mail
+          children:
+            - NavigationDestination.selected: { icon: material-symbols:inbox, text: Inbox, badge: "24" }
+            - NavigationDestination: { icon: material-symbols:send, text: Sent }
+            - Divider:
+            - NavigationDestination: { icon: material-symbols:label, text: Labels }
+      - .frame:
+          - p: The screen under a modal drawer.
+          - .overlay:
+              - NavigationDrawer.modal:
+                  text: Mail
+                  children:
+                    - NavigationDestination: { icon: material-symbols:inbox, text: Inbox }
+                    - NavigationDestination.selected: { icon: material-symbols:send, text: Sent, badge: "2" }

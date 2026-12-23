@@ -1,0 +1,20 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px }
+  .rails { flex-direction: row; gap: 16px; align-items: flex-start }
+body:
+  - .rails:
+      - NavigationRail:
+          menu_icon: material-symbols:menu
+          children:
+            - button: { slot: fab, text: New }
+            - NavigationDestination.selected: { icon: material-symbols:inbox, text: Inbox, badge: "3" }
+            - NavigationDestination: { icon: material-symbols:star, text: Starred, small_badge: "true" }
+            - NavigationDestination: { icon: material-symbols:send, text: Sent }
+      - NavigationRail.expanded:
+          menu_icon: material-symbols:menu
+          children:
+            - NavigationDestination: { icon: material-symbols:inbox, text: Inbox, badge: "3" }
+            - NavigationDestination.selected: { icon: material-symbols:star, text: Starred }
+            - NavigationDestination: { icon: material-symbols:send, text: Sent }

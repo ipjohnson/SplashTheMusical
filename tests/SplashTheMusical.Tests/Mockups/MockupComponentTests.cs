@@ -264,7 +264,7 @@ public class MockupComponentTests
 	[Row("  - PlanCard: { status: ok }\n", 18, 5, "MissingProp", "PlanCard needs the prop 'title', which has no default. Give it on the use, as '- PlanCard: { title: ... }', or give the prop a default.")]
 	[Row("  - Chip:\n      text: x\n      children:\n        - p: y\n", 21, 11, "UnknownSlot", "Chip has no default slot, so a child without 'slot' is drawn nowhere. Chip has no slots, so a use gives it no children. Put '- slot:' in the body of Chip.")]
 	[Row("  - PlanCard:\n      title: x\n      children:\n        - p: { slot: footer, text: y }\n", 21, 22, "UnknownSlot", "'footer' is not a slot of PlanCard. Its slots are 'actions' and the default slot.")]
-	[Row("  - PlanCrd: x\n", 18, 5, "UnknownComponent", "'PlanCrd' is not a component. The components are PlanCard and Chip.")]
+	[Row("  - PlanCrd: x\n", 18, 5, "UnknownComponent", "'PlanCrd' is not a component. The components are PlanCard and Chip. The built-in components are AppBar, NavigationRail, NavigationBar, NavigationDrawer, NavigationDestination, Tabs, Tab, Card, List, ListItem, Dialog, Menu, Divider, DataTable, IconButton and Badge.")]
 	[Row("  - div:\n      - p: { slot: actions, text: x }\n", 19, 20, "InvalidElement", "'slot: actions' sends a child of a component's use to a slot, and its parent is 'div'. Put it under a use, such as '- PlanCard:' with the 'p' under it.")]
 	[Row("  - PlanCard: { title: x, class: \"a b\", wide: y }\n", 18, 41, "UnknownProp", "'wide' is not a prop of PlanCard. Its props are title and status.")]
 	public void AProblemOfAUseHasItsPlaceItsCodeAndWhatToWrite(string body, int line, int column, string code, string message)
@@ -276,7 +276,7 @@ public class MockupComponentTests
 	}
 
 	[VerifyTest]
-	[Row("mockup\nbody:\n  - PlanCard: x\n", 3, 5, "UnknownComponent", "'PlanCard' is not a component, and the source defines none. Define it under 'components', with its props and a body of one element, such as 'components:' with '  PlanCard:' and '    body: [.card: $text]' under it.")]
+	[Row("mockup\nbody:\n  - PlanCard: x\n", 3, 5, "UnknownComponent", "'PlanCard' is not a component, and the source defines none. Define it under 'components', with its props and a body of one element, such as 'components:' with '  PlanCard:' and '    body: [.card: $text]' under it. The built-in components are AppBar, NavigationRail, NavigationBar, NavigationDrawer, NavigationDestination, Tabs, Tab, Card, List, ListItem, Dialog, Menu, Divider, DataTable, IconButton and Badge.")]
 	[Row("mockup\ncomponents:\n  Chip:\n    props: { text: x }\n    body:\n      - span: $txt\nbody:\n  - Chip:\n", 6, 9, "UnknownProp", "'$txt' is not a prop of Chip, and a component sees its props and nothing else. Its props are text.")]
 	[Row("mockup\ndata:\n  user: { name: Alex }\ncomponents:\n  Chip:\n    body:\n      - span: $user.name\nbody:\n  - Chip:\n", 7, 9, "UnknownProp", "'$user.name' reads a set, and a component sees its props and nothing else. Give the value to a prop on the use, as 'title: $user.name'. Chip has no props.")]
 	[Row("mockup\ncomponents:\n  Chip:\n    props: { text: x }\n    body:\n      - span: { if: late, text: $text }\nbody:\n  - Chip:\n", 6, 21, "UnknownProp", "'if: late' names no prop of Chip, and a component's 'if' reads its props. Its props are text.")]

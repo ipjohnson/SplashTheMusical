@@ -2,8 +2,9 @@
 
 Dec 23, 2026 · with facts from the code at `0a68a768`. This is a design of the library `standard`, which
 [The built-in components](mockup.md#the-built-in-components) in docs/mockup.md lists. ipjohnson/SplashTheMusical#847
-tracks the work. Nothing here is built: STM's registry has no library `standard` yet, and the presets have no rules for
-the classes below.
+tracks the work. STM's registry holds `standard` in `MockupStandard`, with the navigation and containment components,
+Tab, NavigationDestination, IconButton and Badge as defined below, and `wireframe` and `clean` style their classes. The
+rest of Actions, Input and Communication are not built yet.
 
 Each component has Material Design 3's name and the parts of Material's anatomy for it, as decision 24 has it. Its look
 is the preset's. For each component this document gives its props with their defaults, its slots, the classes on its

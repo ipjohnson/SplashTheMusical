@@ -287,10 +287,11 @@ internal ref partial struct MockupParser
 	{
 		if (ComponentOf(document, use.Tag) is not { } component)
 		{
-			var names = ComponentNames(document);
+			var (names, builtIn) = ComponentNames(document);
+			var builtInSentence = builtIn.Count == 0 ? "" : $" The built-in components are {MockupProblems.List([.. builtIn])}.";
 			Fail(MockupProblems.UnknownComponent, names.Count == 0
-				? $"'{use.Tag}' is not a component, and the source defines none. Define it under 'components', with its props and a body of one element, such as 'components:' with '  {use.Tag}:' and '    body: [.card: $text]' under it."
-				: $"'{use.Tag}' is not a component. The components are {MockupProblems.List([.. names])}.", use.Line, use.Column);
+				? $"'{use.Tag}' is not a component, and the source defines none. Define it under 'components', with its props and a body of one element, such as 'components:' with '  {use.Tag}:' and '    body: [.card: $text]' under it.{builtInSentence}"
+				: $"'{use.Tag}' is not a component. The components are {MockupProblems.List([.. names])}.{builtInSentence}", use.Line, use.Column);
 			return;
 		}
 
@@ -412,27 +413,51 @@ internal ref partial struct MockupParser
 			}
 		}
 
-		return document.Visible.TryGetValue(name, out var visible) ? visible : null;
-	}
-
-	/// <summary>The names of the components a use where the uses are checked may name.</summary>
-	private readonly List<string> ComponentNames(MockupDocument document)
-	{
-		if (_library is { } library)
+		if (document.Visible.TryGetValue(name, out var visible))
 		{
-			return [.. library.Names];
+			return visible;
 		}
 
-		var names = document.Components.ConvertAll(static c => c.Name);
-		foreach (var (name, _) in document.Visible)
+		return document.Files?.Library(MockupStandard.Name) is { } standard ? standard.Find(name) : null;
+	}
+
+	/// <summary>
+	/// The names of the components a use where the uses are checked may name: those the source or the library defines
+	/// or uses, and then the built-in ones of <c>standard</c> that none of them replaces.
+	/// </summary>
+	private readonly (List<string> Names, List<string> BuiltIn) ComponentNames(MockupDocument document)
+	{
+		List<string> names;
+		MockupLibrary? standard;
+		if (_library is { } library)
+		{
+			names = [.. library.Names];
+			standard = library.BuiltIn;
+		}
+		else
+		{
+			names = document.Components.ConvertAll(static c => c.Name);
+			foreach (var (name, _) in document.Visible)
+			{
+				if (!names.Contains(name))
+				{
+					names.Add(name);
+				}
+			}
+
+			standard = document.Files?.Library(MockupStandard.Name);
+		}
+
+		var builtIn = new List<string>();
+		foreach (var name in standard?.Names ?? [])
 		{
 			if (!names.Contains(name))
 			{
-				names.Add(name);
+				builtIn.Add(name);
 			}
 		}
 
-		return names;
+		return (names, builtIn);
 	}
 
 	private static MockupRawAttribute? Given(MockupElement use, string prop)

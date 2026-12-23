@@ -553,7 +553,6 @@ cascade and inheritance are CSS's.
 | Selector | Example |
 |---|---|
 | A tag, a class, an id, and any compound of them | `td`, `.card`, `#main`, `button.primary` |
-| `*`, every element | `* { box-sizing: border-box }`, `.toolbar > *` |
 | A descendant and a child | `.board .card`, `.toolbar > button` |
 | `:root` | The canvas, which carries the state's class |
 | `:scope` | In a component's `style`, the root of the component. It compounds, so `:scope.selected` is the root of a use with that class |
@@ -568,7 +567,7 @@ problem.
 
 `CssSelector` and `CssMatcher` hold the combinators, `:not()`, `:nth-of-type()` and `:root` today, for the selectors
 STM writes into an SVG. New with this type are a reader of CSS text, `:first-child`, `:last-child`, `:nth-child()`,
-`:scope`, `*`, `[type=...]` and `[checked]`, the table of properties below, `var()` and the rule of a component's reach.
+`:scope`, `[type=...]` and `[checked]`, the table of properties below, `var()` and the rule of a component's reach.
 None of the source's CSS is written to the SVG as text: it is resolved to boxes and paint, so `CssDeclaration`'s
 allowlist stays as it is.
 
@@ -1280,8 +1279,24 @@ and the parts of Material Design 3, which an agent already knows.
 - **A project reskins them.** Its preset sets the custom properties and restyles the components, and defines none.
 - **A project replaces them.** Its library defines a component of the same name, and the later layer of the
   registry wins. Replacing a built-in component is no warning.
+- **Found last.** A use finds a component of `standard` only when the source, its libraries and the library whose
+  body holds the use define none of that name. So `standard` is in no source's `use` and in no registry's
+  `DefaultLibraries`, a host's `defaultLibraries` do not drop it, and its rules, of which it has none, apply before
+  the default libraries'. A host's library named `standard` replaces it, as any file of a registry replaces one of
+  the same name under it.
+- **A problem lists them apart.** A use of a name no component has lists the source's and its libraries' components,
+  and then the built-in ones that none of them replaces.
 - **The classes stay.** `.card`, `.toolbar` and the others are what the components are styled by, and a source
   may still use them on a plain box.
+- **A preset need not style them.** The check of a host's preset asks for the classes of [Presets](#presets) alone,
+  and each built-in component's root carries one of them, so a preset without the components' classes still draws
+  them as those boxes.
+
+As built, `standard` holds the navigation and containment components, the part components `Tab` and
+`NavigationDestination`, and `IconButton` and `Badge`, which AppBar, NavigationRail, NavigationDestination and Tab use.
+`wireframe` and `clean` style each class and variant of these. The corpus case `standard-<component>` and its
+`-clean` copy hold each against Chromium, and `standard-screen` draws a rail, an app bar, a list and a dialog. The other
+actions, the inputs and the communication components are not built yet.
 
 ### What a component is not
 
@@ -1301,7 +1316,7 @@ with the render call. The .NET, Dart and TypeScript packages take the same input
 |---|---|---|
 | Presets | Files of this type by name, each with a `style` that covers the classes of [Presets](#presets) | STM's own: `wireframe`, `clean` and `none` |
 | The default preset | The preset of a source that names none | `wireframe` |
-| Libraries | Files of this type by name, each with `components` and `style` | None |
+| Libraries | Files of this type by name, each with `components` and `style` | STM's own, `standard`, which every source and every library sees without `use` |
 | The default libraries | The names of the libraries every source gets without `use` | None |
 | The look | As for every type: light or dark, the corners, and the colours the custom properties carry | STM's default look |
 | Fonts and icons | `ITextMeasurer` and `IIconProvider`, as for every type | STM's own |
@@ -1351,8 +1366,8 @@ As built, the registry does these too:
 - **A library has no states**, so an `in` in the body of one of its components is a problem that says to give the use
   `in`.
 - **A use resolves where it is written.** A use in a library's body names a component that library sees: its own,
-  then those of the libraries it uses. A source's own components and its libraries' never replace one a library's
-  body names.
+  then those of the libraries it uses, then those of `standard`. A source's own components and its libraries' never
+  replace one a library's body names.
 - **Checked when it is built.** The build checks each library's uses of components, their props and slots, a
   component that uses itself, and each `$name` and `if` its bodies read. A problem that only a source's props or
   place make, such as a `tr` that a source uses outside a table, is found when that source is parsed, and it too has

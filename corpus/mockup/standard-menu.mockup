@@ -1,0 +1,18 @@
+mockup
+canvas: { width: 400 }
+style: |
+  :root { padding: 16px }
+  .frame { position: relative; height: 240px; border: 1px solid var(--border) }
+body:
+  - .frame:
+      - AppBar:
+          text: Plans
+          children:
+            - IconButton: { icon: material-symbols:more-vert }
+      - Menu:
+          style: "position: absolute; top: 56px; right: 8px"
+          children:
+            - ListItem: { text: Rename, leading_icon: material-symbols:edit }
+            - ListItem: { text: Duplicate, leading_icon: material-symbols:content-copy, trailing_supporting_text: Ctrl+D }
+            - Divider:
+            - ListItem: { text: Delete, leading_icon: material-symbols:delete }

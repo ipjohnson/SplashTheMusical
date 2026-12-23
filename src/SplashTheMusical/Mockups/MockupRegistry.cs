@@ -6,7 +6,8 @@ namespace SplashTheMusical;
 /// <summary>
 /// The presets and the component libraries a mockup is drawn with, each parsed and checked once, as docs/mockup.md's
 /// What a host gives a render sets out. A source names them with <c>preset</c> and <c>use</c>. A registry is built on
-/// another, and <see cref="Default"/>, STM's own, holds the presets <c>wireframe</c>, <c>clean</c> and <c>none</c>.
+/// another, and <see cref="Default"/>, STM's own, holds the presets <c>wireframe</c>, <c>clean</c> and <c>none</c> and
+/// the library <c>standard</c> of the built-in components.
 /// </summary>
 /// <remarks>
 /// A built registry never changes, so every thread and every <see cref="Mermaid"/> shares one. STM opens no file: the
@@ -21,7 +22,10 @@ public sealed class MockupRegistry
 		Base = baseRegistry;
 	}
 
-	/// <summary>STM's own registry, with the presets <c>wireframe</c>, the default, <c>clean</c> and <c>none</c>, and no library.</summary>
+	/// <summary>
+	/// STM's own registry, with the presets <c>wireframe</c>, the default, <c>clean</c> and <c>none</c>, and the library
+	/// <c>standard</c>, whose components every source and every library sees without <c>use</c>, after its own.
+	/// </summary>
 	public static MockupRegistry Default { get; } = new(MockupFiles.Own, null);
 
 	internal MockupFiles Files { get; }

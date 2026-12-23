@@ -141,9 +141,9 @@ public class MockupRegistryTests
 
 		var messages = diagnostics.Select(d => (d.Code, d.Line, d.Column, d.Message)).ToList();
 		messages.Should().Contain(("UnknownPreset", 2, 9, "'brand' is not a preset. The presets are wireframe, clean and none."));
-		messages.Should().Contain(("UnknownLibrary", 3, 7, "'app' is not a library. The registry has no libraries. A host gives them by name."));
+		messages.Should().Contain(("UnknownLibrary", 3, 7, "'app' is not a library. The libraries are standard."));
 		With(Registry()).TryParse("mockup\nuse: [ap]\nbody:\n  - p: x\n", out _, out var named).Should().BeFalse();
-		named[0].Message.Should().Be("'ap' is not a library. The libraries are app.");
+		named[0].Message.Should().Be("'ap' is not a library. The libraries are standard and app.");
 		With(Registry()).TryParse("mockup\npreset: brnd\nbody:\n  - p: x\n", out _, out var presets).Should().BeFalse();
 		presets[0].Message.Should().Be("'brnd' is not a preset. The presets are wireframe, clean, none and brand.");
 	}
@@ -153,7 +153,8 @@ public class MockupRegistryTests
 	{
 		With(Registry()).TryParse("mockup\nuse: [app]\nbody:\n  - PlanCrad: { title: x }\n", out _, out var diagnostics).Should().BeFalse();
 
-		(diagnostics[0].Code, diagnostics[0].Message).Should().Be(("UnknownComponent", "'PlanCrad' is not a component. The components are AppShell and PlanCard."));
+		diagnostics[0].Code.Should().Be("UnknownComponent");
+		diagnostics[0].Message.Should().StartWith("'PlanCrad' is not a component. The components are AppShell and PlanCard. The built-in components are AppBar, NavigationRail, ");
 	}
 
 	[VerifyTest]
@@ -225,7 +226,7 @@ public class MockupRegistryTests
 
 		var document = (MockupDocument)With(registry).Parse("mockup\nuse: [cards]\nbody:\n  - Card: { title: Ship }\n  - Chip: Alone\n");
 
-		document.Libraries.Select(file => file.Name).Should().Equal(["chips", "cards"]);
+		document.Libraries.Select(file => file.Name).Should().Equal(["standard", "chips", "cards"]);
 		(document.Drawn[0].Children[0].Text, document.Drawn[1].Text).Should().Be(("Ship", "Alone"));
 		Text(Nodes(document), "Alone").Style.Color.Should().Be(Hex(0xaa0000));
 	}
@@ -235,8 +236,8 @@ public class MockupRegistryTests
 	[Row("mockup\nstyle: |\n  .card { float: left }\n", 3, 11, "UnknownProperty")]
 	[Row("mockup\nbody:\n  - p: x\n", 2, 1, "UnknownKey", "A library draws nothing by itself, so it has no 'body'. A source that names it in 'use' draws its components.")]
 	[Row("mockup\ncanvas: { width: 300 }\n", 2, 1, "UnknownKey", "'canvas' is a key of a source, and a library holds style, components and use.")]
-	[Row("mockup\ncomponents:\n  Card:\n    body:\n      - Missing: x\n", 5, 9, "UnknownComponent", "'Missing' is not a component. The components are Card.")]
-	[Row("mockup\nuse: [nowhere]\n", 2, 7, "UnknownLibrary", "'nowhere' is not a library. The libraries are app.")]
+	[Row("mockup\ncomponents:\n  Card:\n    body:\n      - Missing: x\n", 5, 9, "UnknownComponent")]
+	[Row("mockup\nuse: [nowhere]\n", 2, 7, "UnknownLibrary", "'nowhere' is not a library. The libraries are app and standard.")]
 	[Row("mockup\ncomponents:\n  Card:\n    props: { title: x }\n    body:\n      - h3: $titel\n", 6, 9, "UnknownProp", "'$titel' is not a prop of Card, and a component sees its props and nothing else. Its props are title.")]
 	[Row("mockup\ncomponents:\n  Card:\n    props: { title: x }\n    body:\n      - h3: { if: open, text: $title }\n", 6, 19, "UnknownProp")]
 	[Row("mockup\ncomponents:\n  Card:\n    body:\n      - p: { text: x, in: Dialog }\n", 5, 27, "UnknownState")]
@@ -293,7 +294,7 @@ public class MockupRegistryTests
 		var path = Throws<MermaidParseException>(() => MockupRegistry.Build(libraries: new Dictionary<string, string> { ["design/app.mockup"] = App })).Diagnostics.Single();
 
 		(preset.Code, preset.File, preset.Message).Should().Be(("UnknownPreset", null, "The default preset 'brand' is not a preset of the registry. The presets are wireframe, clean and none."));
-		(library.Code, library.Message).Should().Be(("UnknownLibrary", "The default library 'app' is not a library of the registry. The registry has no libraries. A host gives them by name."));
+		(library.Code, library.Message).Should().Be(("UnknownLibrary", "The default library 'app' is not a library of the registry. The libraries are standard."));
 		(twice.File, twice.Message).Should().Be(("app", "'app' is given as a preset and as a library. Give each file a name of its own."));
 		path.Code.Should().Be("InvalidValue");
 	}
@@ -349,7 +350,7 @@ public class MockupRegistryTests
 		var problem = Throws<MermaidParseException>(() => registry.With("chips", "mockup\n")).Diagnostics.Single();
 
 		(problem.File, problem.Line, problem.Column, problem.Code).Should().Be(("cards", 6, 9, "UnknownComponent"));
-		registry.With("new", Two).Libraries.Should().Equal(["cards", "chips", "new"]);
+		registry.With("new", Two).Libraries.Should().Equal(["standard", "cards", "chips", "new"]);
 		MockupRegistry.Default.With("clean", Brand).Files.Preset("clean")!.Text.Should().Be(Brand);
 	}
 
@@ -366,7 +367,7 @@ public class MockupRegistryTests
 		ReferenceEquals(project.Base, app).Should().BeTrue();
 		ReferenceEquals(app.Base, MockupRegistry.Default).Should().BeTrue();
 		project.Presets.Should().Equal(["wireframe", "clean", "none", "brand"]);
-		project.Libraries.Should().Equal(["app", "screens"]);
+		project.Libraries.Should().Equal(["standard", "app", "screens"]);
 		document.Drawn[0].Children[0].Children[0].Text.Should().Be("Home");
 		var replaced = MockupRegistry.Build(libraries: new Dictionary<string, string> { ["app"] = One }, baseRegistry: app);
 		((MockupDocument)With(replaced).Parse("mockup\nuse: [app]\nbody:\n  - Chip: x\n")).Drawn[0].Classes.Should().Equal(["one"]);
@@ -395,7 +396,7 @@ public class MockupRegistryTests
 	{
 		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string> { ["empty"] = "mockup\n", ["titled"] = "---\ntitle: Parts\n---\nmockup\n" + One["mockup\n".Length..] });
 
-		registry.Libraries.Should().Equal(["empty", "titled"]);
+		registry.Libraries.Should().Equal(["standard", "empty", "titled"]);
 		((MockupDocument)With(registry).Parse("mockup\nuse: [empty, titled]\nbody:\n  - Chip: x\n")).Drawn[0].Classes.Should().Equal(["one"]);
 	}
 
@@ -408,7 +409,7 @@ public class MockupRegistryTests
 			["extra"] = "mockup\nuse: [app]\ncomponents:\n  Panel:\n    body:\n      - section:\n          - slot: header\n          - slot:\n",
 		});
 
-		var components = registry.Components;
+		var components = registry.Components.Where(c => c.Library != MockupStandard.Name).ToList();
 
 		components.Select(c => $"{c.Library}.{c.Name}").Should().Equal(["app.AppShell", "app.PlanCard", "extra.Panel"]);
 		components[1].Props.Should().Equal([new MockupPropInfo("title", null), new MockupPropInfo("steps", "")]);
@@ -416,6 +417,6 @@ public class MockupRegistryTests
 		components[0].Slots.Should().Equal([""]);
 		components[2].Props.Should().BeEmpty();
 		components[2].Slots.Should().Equal(["header", ""]);
-		MockupRegistry.Default.Components.Should().BeEmpty();
+		MockupRegistry.Default.Components.Select(c => c.Library).Distinct().ToList().Should().Equal([MockupStandard.Name]);
 	}
 }

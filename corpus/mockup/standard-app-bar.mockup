@@ -1,0 +1,27 @@
+mockup
+canvas: { width: 480 }
+style: |
+  :root { padding: 16px; gap: 12px }
+body:
+  - AppBar:
+      text: Plans
+      subtitle: 3 open
+      leading_icon: material-symbols:menu
+      children:
+        - IconButton: { icon: material-symbols:search }
+        - IconButton: { icon: material-symbols:more-vert, badge: "2" }
+  - AppBar.center-aligned:
+      text: Settings
+      leading_icon: material-symbols:arrow-back
+      children:
+        - IconButton: { icon: material-symbols:more-vert }
+  - AppBar.medium-flexible:
+      text: Ship the editor
+      subtitle: Due Friday
+      leading_icon: material-symbols:arrow-back
+      children:
+        - IconButton: { icon: material-symbols:edit }
+  - AppBar.large-flexible:
+      text: Inbox
+      children:
+        - IconButton: { icon: material-symbols:search, small_badge: "true" }

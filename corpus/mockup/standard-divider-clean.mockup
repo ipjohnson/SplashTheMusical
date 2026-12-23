@@ -1,0 +1,17 @@
+mockup
+preset: clean
+canvas: { width: 360 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .row { height: 40px }
+body:
+  - p: Full width
+  - Divider:
+  - p: Inset
+  - Divider.inset:
+  - p: Middle inset
+  - Divider.middle-inset:
+  - .row:
+      - span: Left
+      - Divider.vertical:
+      - span: Right

@@ -1,0 +1,241 @@
+using SplashTheMusical.Mockups;
+
+namespace SplashTheMusical.Tests.Mockups;
+
+/// <summary>
+/// docs/mockup.md's built-in components: the library <c>standard</c> of STM's own registry, which every source sees
+/// without <c>use</c>, styled by <c>wireframe</c> and <c>clean</c>, and replaced or restyled by a project.
+/// </summary>
+public class MockupStandardTests
+{
+	private static readonly MermaidOptions Options = new() { Limits = ResourceLimits.Default with { RenderDeadline = null } };
+
+	private static Mermaid With(MockupRegistry registry) => new(Options, [Mockup.ModuleWith(registry)]);
+
+	private const string Screen = """
+		mockup
+		preset: PRESET
+		canvas: { width: 720 }
+		body:
+		  - .shell:
+		      - NavigationRail:
+		          - NavigationDestination.selected: { text: Plans, badge: "3" }
+		          - NavigationDestination: { text: People }
+		      - .main:
+		          - AppBar: { text: Plans, subtitle: 3 open }
+		          - Card: { text: Ship the editor, subhead: Due Friday }
+		          - List:
+		              - ListItem: { text: Alex Morgan, supporting_text: Owns the editor, leading_avatar: AM }
+		          - DataTable:
+		              pagination: 1-2 of 2
+		              children:
+		                - tr:
+		                    - th: Plan
+		                - tr:
+		                    - td: Editor
+		  - Dialog:
+		      text: Delete version 1?
+		      children:
+		        - button: { slot: buttons, text: Delete }
+		""";
+
+	private static List<MockupNode> Nodes(MockupDocument document, bool dark = false)
+	{
+		var nodes = new List<MockupNode>();
+		Walk(new MockupCascade(document).Root(document, dark), nodes);
+		return nodes;
+	}
+
+	private static void Walk(MockupNode node, List<MockupNode> into)
+	{
+		into.Add(node);
+		foreach (var child in node.Children)
+		{
+			Walk(child, into);
+		}
+	}
+
+	private static MockupNode Classed(List<MockupNode> nodes, string name) => nodes.First(node => node.Element?.Classes.Contains(name) == true);
+
+	private static MockupColor Hex(int rgb) => new((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, 1);
+
+	[VerifyTest]
+	[Row("wireframe", 18)]
+	[Row("clean", 20)]
+	public void ASourceWithNoUseDrawsTheBuiltInComponentsInThePresetsLook(string preset, int headline)
+	{
+		var source = Screen.Replace("PRESET", preset, StringComparison.Ordinal);
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var document = (MockupDocument)Mockup.Default.Parse(source);
+		var svg = Mockup.Default.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics });
+
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		var shell = document.Drawn[0];
+		shell.Children[0].Classes.Should().Equal(["navigation-rail"]);
+		var main = shell.Children[1];
+		main.Children.Select(c => string.Join(' ', c.Classes)).Should().Equal(["app-bar toolbar", "card", "list", "data-table"]);
+		main.Children[2].Children[0].Classes.Should().Equal(["list-item", "item"]);
+		document.Drawn[1].Classes.Should().Equal(["dialog-scrim", "overlay"]);
+		document.Drawn[1].Children[0].Classes.Should().Equal(["dialog-container", "dialog"]);
+		var nodes = Nodes(document);
+		Classed(nodes, "app-bar-headline").Style.FontSize.Should().Be(headline);
+		Classed(nodes, "navigation-rail").Style.Width.Should().NotBeNull();
+		svg.Should().Contain(">Ship the editor</text>");
+		svg.Should().Contain(">Delete version 1?</text>");
+	}
+
+	[VerifyTest]
+	public void TheBuiltInLibraryIsInSTMsOwnRegistryWithNoWarning()
+	{
+		var standard = NotNull(MockupRegistry.Default.Files.Library(MockupStandard.Name));
+
+		MockupRegistry.Default.Libraries.Should().Equal([MockupStandard.Name]);
+		MockupRegistry.Default.DefaultLibraries.Should().BeEmpty();
+		MockupRegistry.Default.Warnings.Should().BeEmpty();
+		standard.File.Components.Select(c => c.Name).Take(14).ToList().Should().Equal(["AppBar", "NavigationRail", "NavigationBar", "NavigationDrawer", "NavigationDestination", "Tabs", "Tab", "Card", "List", "ListItem", "Dialog", "Menu", "Divider", "DataTable"]);
+		standard.File.Rules.Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	public void BothPresetsStyleEveryClassAndVariantOfTheBuiltInComponents()
+	{
+		var problems = new List<string>();
+		foreach (var preset in new[] { MockupPresets.Default, MockupPresets.Clean })
+		{
+			var named = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var rule in MockupPresets.Rules(preset))
+			{
+				foreach (var selector in rule.Selectors)
+				{
+					foreach (var compound in selector.Compounds)
+					{
+						named.UnionWith(compound.Classes);
+					}
+				}
+			}
+
+			foreach (var name in BodyClasses().Concat(MockupStandard.Variants).Where(name => !named.Contains(name)))
+			{
+				problems.Add($"{preset} has no rule for .{name}");
+			}
+		}
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	/// <summary>The classes in the bodies of the components of <c>standard</c>.</summary>
+	internal static HashSet<string> BodyClasses()
+	{
+		var classes = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var component in MockupRegistry.Default.Files.Library(MockupStandard.Name)!.File.Components)
+		{
+			Classes(component.Root!, classes);
+		}
+
+		return classes;
+	}
+
+	private static void Classes(MockupElement element, HashSet<string> into)
+	{
+		into.UnionWith(element.Classes);
+		foreach (var child in element.Children)
+		{
+			Classes(child, into);
+		}
+	}
+
+	private const string Cards = """
+		mockup
+		components:
+		  Card:
+		    props:
+		      text: ""
+		    body:
+		      - section.mine: $text
+		""";
+
+	private const string Shell = """
+		mockup
+		components:
+		  AppShell:
+		    props:
+		      title:
+		    body:
+		      - .shell:
+		          - AppBar: { text: $title }
+		          - slot:
+		""";
+
+	[VerifyTest]
+	public void ALibraryThatDefinesCardReplacesTheBuiltInCardWithNoWarning()
+	{
+		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string> { ["cards"] = Cards, ["shell"] = Shell });
+		var source = "mockup\nuse: [cards, shell]\nbody:\n  - AppShell:\n      title: Plans\n      children:\n        - Card: { text: Ship }\n  - ListItem: Inbox\n";
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var document = (MockupDocument)With(registry).Parse(source);
+		With(registry).RenderSvg(source, new RenderOptions { Diagnostics = diagnostics });
+
+		registry.Warnings.Should().BeEmpty();
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		var shell = document.Drawn[0];
+		shell.Children[0].Classes.Should().Equal(["app-bar", "toolbar"]);
+		(shell.Children[1].Tag, shell.Children[1].Classes.Single(), shell.Children[1].Text).Should().Be(("section", "mine", "Ship"));
+		document.Drawn[1].Classes.Should().Equal(["list-item", "item"]);
+	}
+
+	[VerifyTest]
+	public void ADefaultLibraryOrTheSourceThatDefinesCardReplacesTheBuiltInCardWithNoWarning()
+	{
+		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string> { ["cards"] = Cards }, defaultLibraries: ["cards"]);
+		var own = "mockup\ncomponents:\n  Card:\n    body:\n      - p.own: x\nbody:\n  - Card:\n";
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var fromDefault = (MockupDocument)With(registry).Parse("mockup\nbody:\n  - Card: { text: Ship }\n");
+		var fromSource = (MockupDocument)Mockup.Default.Parse(own);
+		With(registry).RenderSvg("mockup\nbody:\n  - Card: { text: Ship }\n", new RenderOptions { Diagnostics = diagnostics });
+		Mockup.Default.RenderSvg(own, new RenderOptions { Diagnostics = diagnostics });
+
+		fromDefault.Drawn[0].Classes.Should().Equal(["mine"]);
+		fromSource.Drawn[0].Classes.Should().Equal(["own"]);
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+	}
+
+	[VerifyTest]
+	public void AHostsLibraryNamedStandardReplacesTheBuiltInLibrary()
+	{
+		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string> { [MockupStandard.Name] = Cards });
+
+		var document = (MockupDocument)With(registry).Parse("mockup\nbody:\n  - Card: { text: Ship }\n");
+
+		document.Drawn[0].Classes.Should().Equal(["mine"]);
+		With(registry).TryParse("mockup\nbody:\n  - AppBar:\n", out _, out var diagnostics).Should().BeFalse();
+		diagnostics[0].Message.Should().Be("'AppBar' is not a component, and the source defines none. Define it under 'components', with its props and a body of one element, such as 'components:' with '  AppBar:' and '    body: [.card: $text]' under it. The built-in components are Card.");
+	}
+
+	[VerifyTest]
+	public void AProjectsPresetRestylesTheBuiltInComponentsWithoutDefiningAny()
+	{
+		var brand = "mockup\nstyle: |\n" + string.Join('\n', MockupPresets.WireframeText.Split('\n').Select(line => "  " + line)) + "\n  .card-headline { color: #aa0000 }\n";
+		var registry = MockupRegistry.Build(presets: new Dictionary<string, string> { ["brand"] = brand });
+		var minimal = MockupRegistry.Build(presets: new Dictionary<string, string> { ["bare"] = "mockup\nstyle: |\n  .row, .grow, .spacer, .window, .panel, .card, .dialog, .overlay, .toolbar, .sidebar, .tabs, .tab, .list, .item, .chip, .badge, .avatar, .selected, .disabled, .primary, .danger, .muted, .ok, .warn, .fail, .info { padding: 0 }\n" });
+
+		var document = (MockupDocument)With(registry).Parse("mockup\npreset: brand\nbody:\n  - Card: { text: Ship }\n");
+		var bare = (MockupDocument)With(minimal).Parse("mockup\npreset: bare\nbody:\n  - Card: { text: Ship }\n");
+
+		Classed(Nodes(document), "card-headline").Style.Color.Should().Be(Hex(0xaa0000));
+		bare.Drawn[0].Classes.Should().Equal(["card"]);
+	}
+
+	[VerifyTest]
+	[Row("wireframe", 0xc2c2c2, 0x5a5a5a)]
+	[Row("clean", 0xf5f7fa, 0x20242b)]
+	public void InADarkLookTheComponentsTakeThePresetsDarkColours(string preset, int light, int dark)
+	{
+		var document = (MockupDocument)Mockup.Default.Parse($"mockup\npreset: {preset}\nbody:\n  - NavigationRail:\n      - NavigationDestination.selected: {{ text: Plans }}\n");
+
+		Classed(Nodes(document), "navigation-destination-active-indicator").Style.Background.Should().Be(Hex(light));
+		Classed(Nodes(document, dark: true), "navigation-destination-active-indicator").Style.Background.Should().Be(Hex(dark));
+	}
+}

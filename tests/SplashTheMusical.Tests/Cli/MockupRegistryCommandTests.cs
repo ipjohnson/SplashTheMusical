@@ -162,8 +162,9 @@ public class MockupRegistryCommandTests
 
 		code.Should().Be(0);
 		host.Stderr.ToString().Should().BeEmpty();
+		var printed = host.Stdout.ToString();
 		LineAssert.Equal(
-			host.Stdout.ToString().Split('\n'),
+			printed[printed.IndexOf("PlanCard, library app", StringComparison.Ordinal)..].Split('\n'),
 			"PlanCard, library app",
 			"  prop title, required",
 			"  prop steps = \"\"",
@@ -185,7 +186,7 @@ public class MockupRegistryCommandTests
 
 		code.Should().Be(0);
 		using var json = JsonDocument.Parse(host.Stdout.ToString());
-		var components = json.RootElement.EnumerateArray().ToList();
+		var components = json.RootElement.EnumerateArray().Where(c => c.GetProperty("library").GetString() != "standard").ToList();
 		components.Select(c => (c.GetProperty("name").GetString(), c.GetProperty("library").GetString())).Should().Equal([("PlanCard", "app"), ("Chip", "app")]);
 		var card = components[0];
 		card.GetProperty("props").EnumerateArray().Select(p => (p.GetProperty("name").GetString(), p.GetProperty("default").ValueKind == JsonValueKind.Null ? null : p.GetProperty("default").GetString()))
@@ -196,13 +197,17 @@ public class MockupRegistryCommandTests
 	}
 
 	[VerifyTest]
-	public void MockupComponentsOfARegistryWithoutLibrariesPrintsNothing()
+	public void MockupComponentsWithoutLibrariesListsTheBuiltInOnes()
 	{
 		var host = Host();
 
 		var code = Commands.StmCommand.Run(["mockup", "--components"], host);
 
-		(code, host.Stdout.ToString(), host.Stderr.ToString()).Should().Be((0, "", ""));
+		(code, host.Stderr.ToString()).Should().Be((0, ""));
+		var printed = host.Stdout.ToString();
+		printed.Should().StartWith("AppBar, library standard\n  prop text = \"\"\n");
+		printed.Should().Contain("\nListItem, library standard\n  prop text, required\n");
+		printed.Should().NotContain("library app");
 	}
 
 	[VerifyTest]

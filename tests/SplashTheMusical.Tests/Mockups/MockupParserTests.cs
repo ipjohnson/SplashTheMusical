@@ -289,7 +289,7 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - ol:\n      - p: x\n", 4, 9, "InvalidElement", "A list holds only 'li' items, and 'p' is not one. Put it in an item, such as '- li:' with the 'p' under it.")]
 	[Row("mockup\nbody:\n  - ul: Plans\n", 3, 5, "InvalidElement", "A 'ul' holds no text. Put the text in an item, such as '- li: Plans'.")]
 	[Row("mockup\nstyle: |\n  ul { list-style: square }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'list-style: square' is not supported. list-style is disc, decimal or none.")]
-	[Row("mockup\nuse: [app]\nbody:\n  - p: x\n", 2, 7, "UnknownLibrary", "'app' is not a library. The registry has no libraries. A host gives them by name.")]
+	[Row("mockup\nuse: [app]\nbody:\n  - p: x\n", 2, 7, "UnknownLibrary", "'app' is not a library. The libraries are standard.")]
 	[Row("mockup\nuse: { app: true }\nbody:\n  - p: x\n", 2, 6, "InvalidValue", "'use' is a list of the names of libraries, such as 'use: [app]'.")]
 	[Row("mockup\nuse: [app, app]\nbody:\n  - p: x\n", 2, 12, "InvalidValue", "'use' names the library 'app' twice. Name each library once.")]
 	[Row("mockup\nuse: [design/app.mockup]\nbody:\n  - p: x\n", 2, 7, "InvalidValue", "'design/app.mockup' is not a library's name. 'use' names libraries the host gives, such as 'use: [app]', and never a path.")]

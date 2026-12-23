@@ -178,6 +178,8 @@ internal static class MockupReference
 			element. In it $title reads a prop, 'if: title' tests one, '- slot:' takes a use's children, and '- slot: actions'
 			those with 'slot: actions'. A body has no each and no id. A name starts with a capital or holds a '-', as PlanCard:
 			'- PlanCard.wide: { title: Ship }' uses it with the class wide on its root, and class, style and in go there too.
+			Built in with no use: AppBar, NavigationRail, NavigationBar, NavigationDrawer, NavigationDestination, Tabs, Tab,
+			Card, List, ListItem, Dialog, Menu, Divider, DataTable, IconButton and Badge. stm mockup --components lists them.
 			""");
 
 		Heading(page, "EXAMPLE  an icon beside a label");
