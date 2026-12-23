@@ -477,7 +477,8 @@ internal sealed partial class MockupFromHtml
 			case "menu":
 				Warn(MockupProblems.UnknownTag, "'<menu>' is drawn as a ul, the list a browser draws it as.", html);
 				return "ul";
-			case "input" when html.Attribute("type")?.Value.Trim().ToLowerInvariant() is { } type:
+			case "input" when html.Attribute("type") is { } typed:
+				var type = typed.Value.Trim().ToLowerInvariant();
 				if (type == "hidden")
 				{
 					Warn(MockupProblems.UnknownTag, "An input of type hidden is dropped, because it draws nothing.", html);

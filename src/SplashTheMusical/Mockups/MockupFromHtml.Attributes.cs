@@ -174,7 +174,8 @@ internal sealed partial class MockupFromHtml
 			}
 		}
 
-		return $"A{(tag[0] is 'a' or 'e' or 'i' or 'o' or 'u' ? "n" : "")} {tag} takes {MockupProblems.List([.. names])}.";
+		var all = names.ToArray();
+		return $"A{(tag[0] is 'a' or 'e' or 'i' or 'o' or 'u' ? "n" : "")} {tag} takes {MockupProblems.List(all)}.";
 	}
 
 	private void ReadId(HtmlAttribute attribute, MockupElement element)
