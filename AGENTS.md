@@ -42,6 +42,7 @@ Build output goes to `.artifacts/`.
 | The design, the conformance levels L0 to L4 and the corpus | [docs/mermaid-parity-plan.md](docs/mermaid-parity-plan.md) |
 | A new diagram type, its shared files and partial hooks | [docs/adding-a-diagram-type.md](docs/adding-a-diagram-type.md) |
 | The mockup diagram type, STM's own, in `src/SplashTheMusical/Mockups` | [docs/mockup.md](docs/mockup.md) |
+| The mockup's built-in components, with Material Design 3's names: their props, slots, classes and variants | [docs/mockup-components.md](docs/mockup-components.md) |
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |
 | The web viewer `<stm-diagram>`, the Flutter viewer `StmDiagram` and their shared kernel `src/SplashTheMusical.Viewer` | [docs/viewers.md](docs/viewers.md) |

@@ -1267,9 +1267,12 @@ and the parts of Material Design 3, which an agent already knows.
 | Communication | `Badge`, `Snackbar`, `ProgressIndicator` |
 
 - **A part is a prop or a slot.** A list item's leading part, headline, supporting text and trailing part are its
-  props and slots. The props and slots of each component are set when the components are designed.
-- **A component that shows an icon takes it as a prop**, as `- Button: { icon: add, text: New plan }`. An icon
-  beside a label then needs no wrapper, which is what four agents in a trial each found verbose.
+  props and slots. [docs/mockup-components.md](mockup-components.md) designs each component: its props, slots,
+  classes, variants and definition. It adds two part components, `Tab` and `NavigationDestination`, for the parts
+  that Tabs and the navigation components repeat.
+- **A component that shows an icon takes it as a prop**, as `- Button: { icon: material-symbols:add, text: New plan }`.
+  An icon beside a label then needs no wrapper, which is what four agents in a trial each found verbose. A bare name,
+  such as `add`, names no icon today, as [What the language lacks](mockup-components.md#what-the-language-lacks) gives.
 - **The look is the preset's.** `wireframe` and `clean` each style every built-in component, as each gives every
   class of [Presets](#presets). So a source changes its look without changing its tree.
 - **The names are Material's and the look is not.** No preset takes Material's colours, shapes or type. A preset
