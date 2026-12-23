@@ -1,0 +1,13 @@
+mockup
+preset: clean
+canvas: { width: 360 }
+style: |
+  :root { padding: 16px; gap: 10px }
+body:
+  - Radio: Daily
+  - Radio: { text: Weekly, checked: "true" }
+  - Radio.disabled: Monthly
+  - Radio.disabled: { text: Never, checked: "true" }
+  - .row:
+      - Radio:
+      - Radio: { checked: "true" }

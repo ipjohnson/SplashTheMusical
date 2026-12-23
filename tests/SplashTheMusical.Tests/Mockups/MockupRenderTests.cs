@@ -402,6 +402,20 @@ public class MockupRenderTests
 	}
 
 	[VerifyTest]
+	public void ANameWithoutAPrefixIsMaterialSymbolsIconWhenTheHostHasNoneOfThatName()
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+		var mermaid = new Mermaid(modules: [Mockup.Module], icons: new Bare());
+
+		var svg = mermaid.RenderSvg("mockup\nbody:\n  - icon: add\n  - icon: more-vert\n  - icon: plain\n", new RenderOptions { Diagnostics = diagnostics });
+
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		(svg.Split("<path d=\"M0 0h16v16H0z\"").Length - 1).Should().Be(2);
+		(svg.Split("<path d=\"M0 0h8v8H0z\"").Length - 1).Should().Be(1);
+		svg.Should().NotContain("#087ebf");
+	}
+
+	[VerifyTest]
 	public void AnIconTheHostLacksIsAWarningOnceAndDrawsTheUnknownIcon()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -842,6 +856,19 @@ public class MockupRenderTests
 		end.Should().BeGreaterThan(0, content);
 		var start = svg.LastIndexOf("<text ", end, StringComparison.Ordinal);
 		return svg[start..end];
+	}
+
+	private sealed class Bare : IIconProvider
+	{
+		private static readonly MermaidIcon Symbol = new("<path d=\"M0 0h16v16H0z\" fill=\"currentColor\"/>");
+		private static readonly MermaidIcon Own = new("<path d=\"M0 0h8v8H0z\" fill=\"currentColor\"/>");
+
+		public MermaidIcon? GetIcon(string name) => name switch
+		{
+			"material-symbols:add" or "material-symbols:more-vert" or "material-symbols:plain" => Symbol,
+			"plain" => Own,
+			_ => null,
+		};
 	}
 
 	private sealed class Square : IIconProvider

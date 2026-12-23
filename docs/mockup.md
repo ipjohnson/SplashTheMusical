@@ -394,8 +394,9 @@ rule may change. Neither its value nor its alt sizes it.
 A control and an img have `min-width: 0` and `min-height: 0`, so a row that is too narrow shrinks them as it shrinks
 a box. `wireframe` gives the fields a border and a padding, a check box and a radio their outline, a checked one the
 accent's fill, and an img the surface's background and the muted colour. An icon's name is the one the host's
-`IIconProvider` knows, such as `mdi:magnify` for an Iconify pack. A name the host lacks draws mermaid's unknown icon,
-and is the warning `UnknownIcon` with the element's line.
+`IIconProvider` knows, such as `mdi:magnify` for an Iconify pack. A name without a colon that the host does not know
+is looked up again in Material Symbols, so `add` is `material-symbols:add`, which the `stm` command carries. A name the
+host lacks either way draws mermaid's unknown icon, and is the warning `UnknownIcon` with the element's line.
 
 **Text in YAML.** A text is shown as it is written in the source, so `1.50` shows `1.50` and `true` shows `true`.
 The body is read in a mode of `YamlReader` that keeps every plain scalar as its text, where the front matter's mode
@@ -1269,9 +1270,9 @@ and the parts of Material Design 3, which an agent already knows.
   props and slots. [docs/mockup-components.md](mockup-components.md) designs each component: its props, slots,
   classes, variants and definition. It adds two part components, `Tab` and `NavigationDestination`, for the parts
   that Tabs and the navigation components repeat.
-- **A component that shows an icon takes it as a prop**, as `- Button: { icon: material-symbols:add, text: New plan }`.
-  An icon beside a label then needs no wrapper, which is what four agents in a trial each found verbose. A bare name,
-  such as `add`, names no icon today, as [What the language lacks](mockup-components.md#what-the-language-lacks) gives.
+- **A component that shows an icon takes it as a prop**, as `- Button: { icon: add, text: New plan }`. An icon beside a
+  label then needs no wrapper, which is what four agents in a trial each found verbose. A bare name, such as `add`, is
+  Material Symbols' icon, as [Controls, images and icons](#elements) gives for every `icon`.
 - **The look is the preset's.** `wireframe` and `clean` each style every built-in component, as each gives every
   class of [Presets](#presets). So a source changes its look without changing its tree.
 - **The names are Material's and the look is not.** No preset takes Material's colours, shapes or type. A preset
@@ -1292,11 +1293,12 @@ and the parts of Material Design 3, which an agent already knows.
   and each built-in component's root carries one of them, so a preset without the components' classes still draws
   them as those boxes.
 
-As built, `standard` holds the navigation and containment components, the part components `Tab` and
-`NavigationDestination`, and `IconButton` and `Badge`, which AppBar, NavigationRail, NavigationDestination and Tab use.
-`wireframe` and `clean` style each class and variant of these. The corpus case `standard-<component>` and its
-`-clean` copy hold each against Chromium, and `standard-screen` draws a rail, an app bar, a list and a dialog. The other
-actions, the inputs and the communication components are not built yet.
+As built, `standard` holds every component of the table and the two part components. `wireframe` and `clean` style each
+class and variant of them, in light and dark through the custom properties. The corpus case `standard-<component>` and
+its `-clean` copy hold each against Chromium, with and without a value where it takes one. `standard-screen` draws a
+rail, an app bar, a list and a dialog, and `standard-chat-screen` a rail with a badge, a list of chats, a text field and
+a row of buttons. `stm mockup --reference` lists each component with its props, its slots and the classes a use gives
+it, from `MockupStandard.UseClasses`.
 
 ### What a component is not
 
@@ -1477,10 +1479,11 @@ An agent has seen Mermaid where it learned to write, and it has not seen this la
 mockup comes from STM, in three forms:
 
 - **A reference of one page.** `stm mockup --reference` prints the tags, the attributes, the selectors, the
-  properties with their values and the preset's classes, and `Mockup.Reference` is the same text for a host. It is
-  written from the tables the parser reads: `MockupParser.TagGroups`, `AttributeTable` and `BodyKeyTable`,
-  `MockupSelector.Forms`, `MockupProperties.Table`, which refuses every property outside it, and
-  `MockupPresets.ClassGroups`. `MockupReferenceTests` probes the parser with the tags, attributes, selectors,
+  properties with their values, the preset's classes and the built-in components with their props, slots and
+  classes, and `Mockup.Reference` is the same text for a host. It is written from the tables the parser reads:
+  `MockupParser.TagGroups`, `AttributeTable` and `BodyKeyTable`, `MockupSelector.Forms`, `MockupProperties.Table`,
+  which refuses every property outside it, `MockupPresets.ClassGroups`, and the library `standard` with
+  `MockupStandard.UseClasses`. `MockupReferenceTests` probes the parser with the tags, attributes, selectors,
   properties and keywords an agent writes by habit, and fails when what the parser takes and what the page prints
   differ. The page lists only what is built. A host puts it in the agent's instructions.
   It also says what an agent cannot see in a table of properties, which four agents in a trial each asked for:

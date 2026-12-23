@@ -188,9 +188,9 @@ public class MockupRegistryTests
 		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
 	}
 
-	private const string One = "mockup\ncomponents:\n  Chip:\n    props: { text: }\n    body:\n      - span.one: $text\n";
+	private const string One = "mockup\ncomponents:\n  Pill:\n    props: { text: }\n    body:\n      - span.one: $text\n";
 
-	private const string Two = "mockup\ncomponents:\n  Chip:\n    props: { text: }\n    body:\n      - span.two: $text\n";
+	private const string Two = "mockup\ncomponents:\n  Pill:\n    props: { text: }\n    body:\n      - span.two: $text\n";
 
 	[VerifyTest]
 	public void ANameTwoLibrariesDefineIsTheLatersWithAWarning()
@@ -201,7 +201,7 @@ public class MockupRegistryTests
 			["two"] = Two,
 			["both"] = "mockup\nuse: [one, two]\n",
 		});
-		var source = "mockup\nuse: [one, two]\nbody:\n  - Chip: Blocked\n";
+		var source = "mockup\nuse: [one, two]\nbody:\n  - Pill: Blocked\n";
 		var diagnostics = new List<MermaidDiagnostic>();
 
 		var document = (MockupDocument)With(registry).Parse(source);
@@ -210,7 +210,7 @@ public class MockupRegistryTests
 		document.Drawn[0].Classes.Should().Equal(["two"]);
 		var warning = Single(diagnostics);
 		(warning.Severity, warning.Code, warning.File, warning.Line, warning.Column).Should().Be((DiagnosticSeverity.Warning, "Shadowed", null, 2, 12));
-		warning.Message.Should().Be("Chip is a component of the libraries 'one' and 'two', and the source draws the one of 'two', the later in 'use'. Rename one, or name only the library whose Chip you mean.");
+		warning.Message.Should().Be("Pill is a component of the libraries 'one' and 'two', and the source draws the one of 'two', the later in 'use'. Rename one, or name only the library whose Pill you mean.");
 		var built = Single(registry.Warnings);
 		(built.Code, built.File, built.Line, built.Column).Should().Be(("Shadowed", "both", 2, 12));
 	}
@@ -221,10 +221,10 @@ public class MockupRegistryTests
 		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string>
 		{
 			["chips"] = One,
-			["cards"] = "mockup\nuse: chips\nstyle: |\n  .one { color: #aa0000 }\ncomponents:\n  Card:\n    props: { title: }\n    body:\n      - .card:\n          - Chip: $title\n",
+			["cards"] = "mockup\nuse: chips\nstyle: |\n  .one { color: #aa0000 }\ncomponents:\n  Card:\n    props: { title: }\n    body:\n      - .card:\n          - Pill: $title\n",
 		});
 
-		var document = (MockupDocument)With(registry).Parse("mockup\nuse: [cards]\nbody:\n  - Card: { title: Ship }\n  - Chip: Alone\n");
+		var document = (MockupDocument)With(registry).Parse("mockup\nuse: [cards]\nbody:\n  - Card: { title: Ship }\n  - Pill: Alone\n");
 
 		document.Libraries.Select(file => file.Name).Should().Equal(["standard", "chips", "cards"]);
 		(document.Drawn[0].Children[0].Text, document.Drawn[1].Text).Should().Be(("Ship", "Alone"));
@@ -275,7 +275,7 @@ public class MockupRegistryTests
 	public void APresetCoversTheClassesOfThePresetsAndDefinesNoComponents()
 	{
 		var partial = Throws<MermaidParseException>(() => MockupRegistry.Build(presets: new Dictionary<string, string> { ["base"] = "mockup\nstyle: |\n  .card { padding: 4px }\n" })).Diagnostics.Single();
-		var components = Throws<MermaidParseException>(() => MockupRegistry.Build(presets: new Dictionary<string, string> { ["base"] = Brand + "components:\n  Chip:\n    body:\n      - span: x\n" })).Diagnostics.Single();
+		var components = Throws<MermaidParseException>(() => MockupRegistry.Build(presets: new Dictionary<string, string> { ["base"] = Brand + "components:\n  Pill:\n    body:\n      - span: x\n" })).Diagnostics.Single();
 
 		(partial.File, partial.Line, partial.Column, partial.Code).Should().Be(("base", 2, 1, "InvalidValue"));
 		partial.Message.Should().StartWith("A preset styles every class a source may use, so a source changes its preset without changing its tree, and this one has no rule for .row, .grow, .spacer, .window, .panel, .dialog,");
@@ -322,7 +322,7 @@ public class MockupRegistryTests
 		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string>
 		{
 			["chips"] = One,
-			["cards"] = "mockup\nuse: [chips]\ncomponents:\n  Card:\n    props: { title: }\n    body:\n      - .card:\n          - Chip: $title\n",
+			["cards"] = "mockup\nuse: [chips]\ncomponents:\n  Card:\n    props: { title: }\n    body:\n      - .card:\n          - Pill: $title\n",
 			["other"] = Two,
 		});
 
@@ -344,7 +344,7 @@ public class MockupRegistryTests
 		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string>
 		{
 			["chips"] = One,
-			["cards"] = "mockup\nuse: [chips]\ncomponents:\n  Card:\n    body:\n      - Chip: x\n",
+			["cards"] = "mockup\nuse: [chips]\ncomponents:\n  Card:\n    body:\n      - Pill: x\n",
 		});
 
 		var problem = Throws<MermaidParseException>(() => registry.With("chips", "mockup\n")).Diagnostics.Single();
@@ -370,7 +370,7 @@ public class MockupRegistryTests
 		project.Libraries.Should().Equal(["standard", "app", "screens"]);
 		document.Drawn[0].Children[0].Children[0].Text.Should().Be("Home");
 		var replaced = MockupRegistry.Build(libraries: new Dictionary<string, string> { ["app"] = One }, baseRegistry: app);
-		((MockupDocument)With(replaced).Parse("mockup\nuse: [app]\nbody:\n  - Chip: x\n")).Drawn[0].Classes.Should().Equal(["one"]);
+		((MockupDocument)With(replaced).Parse("mockup\nuse: [app]\nbody:\n  - Pill: x\n")).Drawn[0].Classes.Should().Equal(["one"]);
 	}
 
 	[VerifyTest]
@@ -397,7 +397,7 @@ public class MockupRegistryTests
 		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string> { ["empty"] = "mockup\n", ["titled"] = "---\ntitle: Parts\n---\nmockup\n" + One["mockup\n".Length..] });
 
 		registry.Libraries.Should().Equal(["standard", "empty", "titled"]);
-		((MockupDocument)With(registry).Parse("mockup\nuse: [empty, titled]\nbody:\n  - Chip: x\n")).Drawn[0].Classes.Should().Equal(["one"]);
+		((MockupDocument)With(registry).Parse("mockup\nuse: [empty, titled]\nbody:\n  - Pill: x\n")).Drawn[0].Classes.Should().Equal(["one"]);
 	}
 
 	[VerifyTest]

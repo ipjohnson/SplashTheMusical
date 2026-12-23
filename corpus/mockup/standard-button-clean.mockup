@@ -1,0 +1,23 @@
+mockup
+preset: clean
+canvas: { width: 520 }
+style: |
+  :root { padding: 16px; gap: 12px }
+body:
+  - .row:
+      - Button: Save
+      - Button.elevated: { icon: add, text: New plan }
+      - Button.filled: { icon: add, text: New plan }
+      - Button.tonal: Tonal
+  - .row:
+      - Button.outlined: { icon: material-symbols:edit, text: Edit }
+      - Button.text: Cancel
+      - Button.selected: Following
+      - Button.disabled: Disabled
+  - .row:
+      - Button.filled.extra-small: Extra small
+      - Button.filled.small: Small
+      - Button.filled.medium: { icon: send, text: Medium }
+  - .row:
+      - Button.tonal.large: Large
+      - Button.outlined.extra-large.square: Square

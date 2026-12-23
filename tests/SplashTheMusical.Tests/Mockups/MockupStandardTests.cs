@@ -1,4 +1,6 @@
+using SplashTheMusical.Icons;
 using SplashTheMusical.Mockups;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Mockups;
 
@@ -93,7 +95,8 @@ public class MockupStandardTests
 		MockupRegistry.Default.Libraries.Should().Equal([MockupStandard.Name]);
 		MockupRegistry.Default.DefaultLibraries.Should().BeEmpty();
 		MockupRegistry.Default.Warnings.Should().BeEmpty();
-		standard.File.Components.Select(c => c.Name).Take(14).ToList().Should().Equal(["AppBar", "NavigationRail", "NavigationBar", "NavigationDrawer", "NavigationDestination", "Tabs", "Tab", "Card", "List", "ListItem", "Dialog", "Menu", "Divider", "DataTable"]);
+		standard.File.Components.Select(c => c.Name).ToList().Should().Equal(["AppBar", "NavigationRail", "NavigationBar", "NavigationDrawer", "NavigationDestination", "Tabs", "Tab", "Card", "List", "ListItem", "Dialog", "Menu", "Divider", "DataTable", "Button", "IconButton", "Chip", "TextField", "Checkbox", "Radio", "Switch", "Badge", "Snackbar", "ProgressIndicator"]);
+		MockupStandard.UseClasses.Select(c => c.Component).ToList().Should().Equal(standard.File.Components.Select(c => c.Name).ToList());
 		standard.File.Rules.Should().BeEmpty();
 	}
 
@@ -237,5 +240,103 @@ public class MockupStandardTests
 
 		Classed(Nodes(document), "navigation-destination-active-indicator").Style.Background.Should().Be(Hex(light));
 		Classed(Nodes(document, dark: true), "navigation-destination-active-indicator").Style.Background.Should().Be(Hex(dark));
+	}
+
+	private sealed class Symbols : IIconProvider
+	{
+		private static readonly MermaidIcon Icon = new("<path d=\"M0 0h16v16H0z\" fill=\"currentColor\"/>");
+
+		public MermaidIcon? GetIcon(string name) => name is "material-symbols:add" or "material-symbols:check" ? Icon : null;
+	}
+
+	private static MockupLayout Layout(string source, IIconProvider icons, bool dark = false)
+	{
+		var document = (MockupDocument)Mockup.Default.Parse(source);
+		var styles = Mockup.Default.ResolveStyles(document);
+		var context = new SplashTheMusical.Diagrams.DiagramRenderContext(styles.Config, "mermaid", TextMeasurer.Default, icons, [], ResourceLimits.Default);
+		return (MockupLayout)Mockup.Module.LayoutDocument(document, context);
+	}
+
+	[VerifyTest]
+	[Row("wireframe")]
+	[Row("clean")]
+	public void AButtonWithABareIconNameDrawsTheIconBesideItsLabel(string preset)
+	{
+		var source = $"mockup\npreset: {preset}\nbody:\n  - Button: {{ icon: add, text: New plan }}\n";
+		var diagnostics = new List<MermaidDiagnostic>();
+		var mermaid = new Mermaid(Options, [Mockup.Module], icons: new Symbols());
+
+		var svg = mermaid.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics });
+		var button = Layout(source, new Symbols()).Root.Children[0];
+
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		svg.Should().Contain("fill=\"currentColor\"");
+		svg.Should().NotContain("#087ebf");
+		var (icon, label) = (button.Children[0], button.Children[1]);
+		(icon.Tag, label.Tag).Should().Be(("icon", "span"));
+		icon.Box.BoxWidth.Should().BeGreaterThan(0);
+		(icon.Box.X + icon.Box.BoxWidth).Should().BeLessThan(label.Box.X);
+		(icon.Box.Y + (icon.Box.BoxHeight / 2)).Should().BeApproximately(label.Box.Y + (label.Box.BoxHeight / 2), 0.5);
+	}
+
+	[VerifyTest]
+	public void ABareIconNameTheHostLacksInEveryPackIsAWarningThatNamesMaterialSymbols()
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var svg = Mockup.Default.RenderSvg("mockup\nbody:\n  - Button: { icon: nothing, text: New plan }\n", new RenderOptions { Diagnostics = diagnostics });
+
+		var warning = Single(diagnostics);
+		(warning.Code, warning.Message).Should().Be(("UnknownIcon", "The icon 'nothing' is not one the host gives, so it is drawn as the unknown icon. A name is the pack's prefix and the icon's name, such as mdi:magnify, and a name without a prefix is one of material-symbols, as add is material-symbols:add."));
+		svg.Should().Contain("#087ebf");
+	}
+
+	private const string Inputs = """
+		mockup
+		preset: PRESET
+		body:
+		  - TextField: { text: Name, placeholder: Your name }
+		  - TextField: { text: Name, value: Alex Morgan }
+		  - Checkbox: Email me
+		  - Checkbox: { text: Email me, checked: "true" }
+		  - Radio: Weekly
+		  - Radio: { text: Weekly, checked: "true" }
+		  - Switch: Alerts
+		  - Switch.selected: Alerts
+		""";
+
+	private static MockupColor Variable(string preset, bool dark, string name) => Hex(Convert.ToInt32(MockupPresets.Variables(preset, dark)[name][1..], 16));
+
+	[VerifyTest]
+	[Row("wireframe", false)]
+	[Row("wireframe", true)]
+	[Row("clean", false)]
+	[Row("clean", true)]
+	public void TheInputsDrawWithAndWithoutAValueInThePresetsLook(string preset, bool dark)
+	{
+		var source = Inputs.Replace("PRESET", preset, StringComparison.Ordinal);
+		var diagnostics = new List<MermaidDiagnostic>();
+		var document = (MockupDocument)Mockup.Default.Parse(source);
+
+		var svg = Mockup.Default.RenderSvg((dark ? "---\nconfig:\n  theme: dark\n---\n" : "") + source, new RenderOptions { Diagnostics = diagnostics });
+		var nodes = Nodes(document, dark);
+		var root = Layout(source, IconRegistry.Default).Root;
+
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		svg.Should().Contain(">Your name</text>");
+		svg.Should().Contain(">Alex Morgan</text>");
+		var (empty, filled) = (root.Children[0].Children[0].Children[0], root.Children[1].Children[0].Children[0]);
+		(empty.Children[1].Element!.Value, filled.Children[1].Element!.Value).Should().Be(("", "Alex Morgan"));
+		filled.Children[0].Box.Y.Should().BeLessThan(filled.Children[1].Box.Y);
+		root.Children.Skip(2).Take(4).Select(box => box.Children[0].Element!.Checked).Should().Equal([false, true, false, true]);
+		var accent = Variable(preset, dark, "--accent");
+		var checks = nodes.Where(node => node.Element?.Classes.Contains("checkbox-container") == true || node.Element?.Classes.Contains("radio-icon") == true).ToList();
+		checks.Select(node => node.Style.Background == accent).Should().Equal([false, true, false, true]);
+		var tracks = nodes.Where(node => node.Element?.Classes.Contains("switch-track") == true).ToList();
+		(tracks[0].Style.Background, tracks[1].Style.Background).Should().Be((Variable(preset, dark, "--surface"), accent));
+		var (off, on) = (root.Children[6].Children[0], root.Children[7].Children[0]);
+		off.Children[0].Box.X.Should().BeLessThan(on.Children[0].Box.X);
+		(on.Children[0].Box.X + on.Children[0].Box.BoxWidth).Should().BeGreaterThan(on.Box.BoxWidth - 4);
+		(off.Children[0].Box.X + off.Children[0].Box.BoxWidth).Should().BeLessThan(on.Box.BoxWidth / 2);
 	}
 }

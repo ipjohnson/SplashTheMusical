@@ -340,12 +340,53 @@ public class MockupReferenceTests
 	}
 
 	[VerifyTest]
+	public void ThePageListsEveryBuiltInComponentWithItsPropsSlotsAndClasses()
+	{
+		var lines = Section("BUILT-IN COMPONENTS").Split('\n');
+		var problems = new List<string>();
+		foreach (var component in MockupRegistry.Default.Components.Where(c => c.Library == MockupStandard.Name))
+		{
+			var first = Array.FindIndex(lines, line => line.StartsWith($"  {component.Name} ", StringComparison.Ordinal) || line == $"  {component.Name}");
+			if (first < 0)
+			{
+				problems.Add($"{component.Name} is not listed");
+				continue;
+			}
+
+			var block = string.Join(' ', lines.Skip(first).Take(1).Concat(lines.Skip(first + 1).TakeWhile(line => line.StartsWith(new string(' ', 25), StringComparison.Ordinal))));
+			var words = block.Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+			var expected = component.Props.Select(prop => prop.Default is null ? prop.Name + "*" : prop.Default.Length == 0 ? prop.Name : $"{prop.Name}={prop.Default}")
+				.Concat(component.Slots.Select(slot => slot.Length == 0 ? "children" : slot))
+				.Concat(MockupStandard.UseClasses.Single(c => c.Component == component.Name).Classes.Select(name => "." + name));
+			problems.AddRange(expected.Where(word => !words.Contains(word)).Select(word => $"{component.Name} lacks {word}"));
+		}
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[VerifyTest]
+	public void TheBuiltInComponentsExampleDrawsItsIconBesideItsLabelWithNoProblem()
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+		var section = Section("BUILT-IN COMPONENTS");
+		var start = section.IndexOf("'- ", StringComparison.Ordinal) + 1;
+		var use = section[start..section.IndexOf('\'', start)];
+
+		var svg = Stm.RenderSvg($"mockup\nbody:\n  {use}\n", new RenderOptions { Diagnostics = diagnostics });
+
+		use.Should().Be("- Button.filled: { icon: add, text: New plan }");
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		svg.Should().NotContain("#087ebf");
+		svg.Should().Contain(">New plan</text>");
+	}
+
+	[VerifyTest]
 	public void ThePageIsOnePageOfLinesNoWiderThanItsWidth()
 	{
 		var lines = Mockup.Reference.TrimEnd('\n').Split('\n');
 
 		lines.Where(line => line.Length > MockupReference.Width).Should().BeEmpty();
-		lines.Length.Should().BeLessThanOrEqualTo(210);
+		lines.Length.Should().BeLessThanOrEqualTo(250);
 		Mockup.Reference.Should().EndWith("\n");
 	}
 

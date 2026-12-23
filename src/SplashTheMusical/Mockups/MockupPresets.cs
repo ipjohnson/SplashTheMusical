@@ -75,7 +75,7 @@ internal static class MockupPresets
 		.list { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden }
 		.item { flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border) }
 		.list > .item:last-child { border-bottom: none }
-		.chip { align-self: flex-start; padding: 2px 8px; border: 1px solid var(--border); border-radius: 10px; font-size: 12px }
+		.chip { flex-direction: row; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 8px; border: 1px solid var(--border); border-radius: 10px; font-size: 12px }
 		.badge { align-self: flex-start; padding: 2px 8px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: bold }
 		.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--border); align-items: center; justify-content: center }
 		.selected { background: var(--border) }
@@ -92,7 +92,7 @@ internal static class MockupPresets
 		.badge.fail { background: var(--fail); color: var(--on-accent) }
 		.badge.info { background: var(--info); color: var(--on-accent) }
 		.icon-button { position: relative; width: 36px; height: 36px; padding: 0; border-color: transparent; border-radius: 50%; background: transparent; flex: none }
-		.icon-button-badge { position: absolute; top: 2px; right: 2px }
+		.icon-button-badge { position: absolute; top: 2px; right: 2px; padding: 0 4px; font-size: 10px }
 		.badge.small { width: 6px; height: 6px; padding: 0; border-radius: 3px }
 		.app-bar { min-height: 52px }
 		.app-bar-text { flex: 1; min-width: 0; gap: 2px }
@@ -172,6 +172,76 @@ internal static class MockupPresets
 		.data-table th, .data-table td { text-align: left }
 		.data-table tr:last-child td { border-bottom: none }
 		.data-table-pagination { padding: 6px 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: right }
+		.button { align-self: flex-start; gap: 6px }
+		.button-icon { width: 18px; height: 18px }
+		.button-label-text { white-space: nowrap }
+		.button.elevated { border-color: transparent; background: var(--bg); box-shadow: 0 2px rgba(0, 0, 0, 0.15) }
+		.button.filled, .button.selected { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
+		.button.tonal { border-color: transparent; background: var(--border) }
+		.button.outlined { background: transparent }
+		.button.text { padding-left: 8px; padding-right: 8px; border-color: transparent; background: transparent }
+		.button.extra-small { padding: 2px 8px; gap: 4px; font-size: 12px }
+		.button.small { padding: 6px 12px }
+		.button.medium { padding: 10px 18px; font-size: 15px }
+		.button.large { padding: 16px 28px; gap: 8px; font-size: 18px }
+		.button.extra-large { padding: 24px 40px; gap: 10px; font-size: 22px }
+		.button.extra-small .button-icon { width: 14px; height: 14px }
+		.button.large .button-icon, .button.extra-large .button-icon { width: 24px; height: 24px }
+		.button.square, .icon-button.square { border-radius: 0 }
+		.icon-button.filled, .icon-button.selected { background: var(--accent); color: var(--on-accent) }
+		.icon-button.tonal { background: var(--border) }
+		.icon-button.outlined { border-color: var(--border) }
+		.icon-button.extra-small { width: 28px; height: 28px }
+		.icon-button.small { width: 36px; height: 36px }
+		.icon-button.medium { width: 48px; height: 48px }
+		.icon-button.large { width: 64px; height: 64px }
+		.icon-button.extra-large { width: 88px; height: 88px }
+		.icon-button.extra-small .icon-button-icon { width: 16px; height: 16px }
+		.icon-button.large .icon-button-icon { width: 28px; height: 28px }
+		.icon-button.extra-large .icon-button-icon { width: 36px; height: 36px }
+		.icon-button.narrow { width: 28px; border-radius: 14px }
+		.icon-button.wide { width: 52px; border-radius: 18px }
+		.chip-leading-icon, .chip-trailing-icon { width: 14px; height: 14px }
+		.chip-label-text { white-space: nowrap }
+		.chip.assist, .chip.filter, .chip.input, .chip.suggestion { padding: 4px 10px; gap: 6px; border-radius: var(--radius); font-size: 13px }
+		.chip.assist .chip-leading-icon, .chip.filter .chip-leading-icon, .chip.input .chip-leading-icon, .chip.input .chip-trailing-icon, .chip.filter .chip-trailing-icon { width: 16px; height: 16px }
+		.chip.elevated { border-color: transparent; background: var(--bg); box-shadow: 0 1px rgba(0, 0, 0, 0.15) }
+		.chip.selected { background: var(--border); border-color: var(--border) }
+		.text-field { width: 240px; min-width: 0; gap: 4px }
+		.text-field-container { flex-direction: row; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px; background: var(--surface); border-bottom: 1px solid var(--muted); border-radius: var(--radius) var(--radius) 0 0 }
+		.text-field-content { flex: 1; min-width: 0; justify-content: center }
+		.text-field-label-text { font-size: 11px; line-height: 1.3; color: var(--muted) }
+		.text-field-input-text { width: auto; height: 20px; padding: 0; border: none; border-radius: 0; background: transparent }
+		.text-field-leading-icon, .text-field-trailing-icon { color: var(--muted) }
+		.text-field-supporting-text { padding: 0 12px; font-size: 12px; color: var(--muted) }
+		.text-field.outlined .text-field-container { position: relative; background: transparent; border: 1px solid var(--border); border-radius: var(--radius) }
+		.text-field.outlined .text-field-label-text { position: absolute; top: -8px; left: 8px; padding: 0 4px; background: var(--bg) }
+		.text-field.focused .text-field-container { border-bottom: 2px solid var(--accent) }
+		.text-field.outlined.focused .text-field-container { border: 2px solid var(--accent) }
+		.text-field.focused .text-field-label-text { color: var(--accent) }
+		.text-field.error .text-field-container { border-color: var(--fail) }
+		.text-field.error .text-field-label-text, .text-field.error .text-field-supporting-text, .text-field.error .text-field-trailing-icon { color: var(--fail) }
+		.checkbox, .radio, .switch { flex-direction: row; align-items: center; gap: 8px }
+		.checkbox-container, .radio-icon { flex: none }
+		.checkbox-label-text, .radio-adjacent-label-text, .switch-label-text { min-width: 0 }
+		.checkbox.error .checkbox-container { border-color: var(--fail) }
+		.checkbox.error input[checked] { background: var(--fail) }
+		.switch.selected { background: transparent }
+		.switch-track { flex-direction: row; align-items: center; flex: none; width: 40px; height: 22px; padding: 0 3px; border: 1px solid var(--muted); border-radius: 11px; background: var(--surface) }
+		.switch-handle { align-items: center; justify-content: center; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); color: var(--surface) }
+		.switch-icon { width: 10px; height: 10px }
+		.switch.selected .switch-track { justify-content: flex-end; padding: 0 1px; border-color: var(--accent); background: var(--accent) }
+		.switch.selected .switch-handle { width: 18px; height: 18px; background: var(--on-accent); color: var(--accent) }
+		.snackbar { position: absolute; left: 12px; right: 12px; bottom: 12px; flex-direction: row; align-items: center; gap: 4px; min-height: 44px; padding: 4px 4px 4px 16px; border-radius: var(--radius); background: var(--text); color: var(--bg); box-shadow: 0 2px rgba(0, 0, 0, 0.2) }
+		.snackbar-supporting-text { flex: 1; min-width: 0; padding: 6px 0 }
+		.snackbar .snackbar-action { color: var(--bg); font-weight: bold }
+		.snackbar .snackbar-close-button { color: var(--bg) }
+		.progress-indicator { position: relative; flex-direction: row; align-items: center }
+		.progress-indicator-track { flex-grow: 1; height: 4px; border-radius: 2px }
+		.progress-indicator-stop-indicator { position: absolute; right: 0; width: 4px; height: 4px; border-radius: 2px; background: var(--accent) }
+		.progress-indicator.circular { align-self: flex-start }
+		.progress-indicator.circular .progress-indicator-track { flex-grow: 0; width: 40px; height: 40px; border: 4px solid var(--border); border-radius: 50%; background: transparent; color: transparent }
+		.progress-indicator.circular .progress-indicator-stop-indicator { display: none }
 		""";
 
 	/// <summary>A neutral finished interface: white surfaces with soft shadows, rounder corners and a blue accent.</summary>
@@ -204,7 +274,7 @@ internal static class MockupPresets
 		.item { flex-direction: row; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border) }
 		.list > .item:last-child { border-bottom: none }
 		.sidebar > .item { padding: 8px 12px; border-bottom: none; border-radius: var(--radius) }
-		.chip { align-self: flex-start; padding: 2px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 12px }
+		.chip { flex-direction: row; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 12px }
 		.badge { align-self: flex-start; padding: 2px 8px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: bold }
 		.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: bold; align-items: center; justify-content: center }
 		.selected { background: var(--surface); color: var(--accent) }
@@ -221,7 +291,7 @@ internal static class MockupPresets
 		.badge.fail { background: var(--fail); color: var(--on-accent) }
 		.badge.info { background: var(--info); color: var(--on-accent) }
 		.icon-button { position: relative; width: 40px; height: 40px; padding: 0; border-color: transparent; border-radius: 50%; background: transparent; flex: none }
-		.icon-button-badge { position: absolute; top: 2px; right: 2px }
+		.icon-button-badge { position: absolute; top: 2px; right: 2px; padding: 0 5px; font-size: 10px }
 		.badge.small { width: 6px; height: 6px; padding: 0; border-radius: 3px }
 		.app-bar { min-height: 64px }
 		.app-bar-text { flex: 1; min-width: 0; gap: 2px }
@@ -301,6 +371,77 @@ internal static class MockupPresets
 		.data-table th, .data-table td { text-align: left }
 		.data-table tr:last-child td { border-bottom: none }
 		.data-table-pagination { padding: 8px 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: right }
+		.button { align-self: flex-start; gap: 8px }
+		.button-icon { width: 18px; height: 18px }
+		.button-label-text { white-space: nowrap }
+		.button.elevated { border-color: transparent; color: var(--accent); box-shadow: 0 2px rgba(0, 0, 0, 0.12) }
+		.button.filled, .button.selected { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
+		.button.tonal { border-color: transparent; background: var(--surface); color: var(--accent) }
+		.button.outlined { background: transparent; color: var(--accent) }
+		.button.text { padding-left: 10px; padding-right: 10px; border-color: transparent; background: transparent; color: var(--accent) }
+		.button.extra-small { padding: 4px 10px; gap: 4px; font-size: 12px }
+		.button.small { padding: 8px 14px }
+		.button.medium { padding: 12px 20px; font-size: 15px }
+		.button.large { padding: 18px 32px; gap: 10px; font-size: 18px }
+		.button.extra-large { padding: 28px 48px; gap: 12px; font-size: 22px }
+		.button.extra-small .button-icon { width: 14px; height: 14px }
+		.button.large .button-icon, .button.extra-large .button-icon { width: 24px; height: 24px }
+		.button.square, .icon-button.square { border-radius: 4px }
+		.icon-button.filled, .icon-button.selected { background: var(--accent); color: var(--on-accent) }
+		.icon-button.tonal { background: var(--surface); color: var(--accent) }
+		.icon-button.outlined { border-color: var(--border) }
+		.icon-button.extra-small { width: 32px; height: 32px }
+		.icon-button.small { width: 40px; height: 40px }
+		.icon-button.medium { width: 56px; height: 56px }
+		.icon-button.large { width: 72px; height: 72px }
+		.icon-button.extra-large { width: 96px; height: 96px }
+		.icon-button.extra-small .icon-button-icon { width: 16px; height: 16px }
+		.icon-button.large .icon-button-icon { width: 28px; height: 28px }
+		.icon-button.extra-large .icon-button-icon { width: 36px; height: 36px }
+		.icon-button.narrow { width: 32px; border-radius: 16px }
+		.icon-button.wide { width: 56px; border-radius: 20px }
+		.chip-leading-icon, .chip-trailing-icon { width: 14px; height: 14px }
+		.chip-label-text { white-space: nowrap }
+		.chip.assist, .chip.filter, .chip.input, .chip.suggestion { padding: 5px 12px; gap: 8px; border-radius: var(--radius); background: var(--bg); font-size: 13px; font-weight: bold }
+		.chip.assist .chip-leading-icon, .chip.filter .chip-leading-icon, .chip.input .chip-leading-icon, .chip.input .chip-trailing-icon, .chip.filter .chip-trailing-icon { width: 16px; height: 16px }
+		.chip.assist .chip-leading-icon { color: var(--accent) }
+		.chip.elevated { border-color: transparent; box-shadow: 0 1px rgba(0, 0, 0, 0.12) }
+		.chip.selected { background: var(--surface); border-color: var(--accent); color: var(--accent) }
+		.text-field { width: 280px; min-width: 0; gap: 4px }
+		.text-field-container { flex-direction: row; align-items: center; gap: 12px; min-height: 56px; padding: 6px 16px; background: var(--surface); border-bottom: 1px solid var(--muted); border-radius: var(--radius) var(--radius) 0 0 }
+		.text-field-content { flex: 1; min-width: 0; justify-content: center }
+		.text-field-label-text { font-size: 12px; line-height: 1.3; color: var(--muted) }
+		.text-field-input-text { width: auto; height: 24px; padding: 0; border: none; border-radius: 0; background: transparent; font-size: 15px }
+		.text-field-leading-icon, .text-field-trailing-icon { color: var(--muted) }
+		.text-field-supporting-text { padding: 0 16px; font-size: 12px; color: var(--muted) }
+		.text-field.outlined .text-field-container { position: relative; background: var(--bg); border: 1px solid var(--muted); border-radius: var(--radius) }
+		.text-field.outlined .text-field-label-text { position: absolute; top: -9px; left: 12px; padding: 0 4px; background: var(--bg) }
+		.text-field.focused .text-field-container { border-bottom: 2px solid var(--accent) }
+		.text-field.outlined.focused .text-field-container { border: 2px solid var(--accent) }
+		.text-field.focused .text-field-label-text { color: var(--accent) }
+		.text-field.error .text-field-container { border-color: var(--fail) }
+		.text-field.error .text-field-label-text, .text-field.error .text-field-supporting-text, .text-field.error .text-field-trailing-icon { color: var(--fail) }
+		.checkbox, .radio, .switch { flex-direction: row; align-items: center; gap: 10px }
+		.checkbox-container, .radio-icon { flex: none; width: 18px; height: 18px }
+		.checkbox-label-text, .radio-adjacent-label-text, .switch-label-text { min-width: 0 }
+		.checkbox.error .checkbox-container { border-color: var(--fail) }
+		.checkbox.error input[checked] { background: var(--fail) }
+		.switch.selected { background: transparent; color: var(--text) }
+		.switch-track { flex-direction: row; align-items: center; flex: none; width: 44px; height: 24px; padding: 0 4px; border: 2px solid var(--muted); border-radius: 12px; background: var(--surface) }
+		.switch-handle { align-items: center; justify-content: center; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); color: var(--surface) }
+		.switch-icon { width: 10px; height: 10px }
+		.switch.selected .switch-track { justify-content: flex-end; padding: 0 1px; border-color: var(--accent); background: var(--accent) }
+		.switch.selected .switch-handle { width: 18px; height: 18px; background: var(--on-accent); color: var(--accent) }
+		.snackbar { position: absolute; left: 16px; right: 16px; bottom: 16px; flex-direction: row; align-items: center; gap: 4px; min-height: 48px; padding: 4px 8px 4px 16px; border-radius: var(--radius); background: var(--text); color: var(--bg); box-shadow: 0 4px rgba(0, 0, 0, 0.2) }
+		.snackbar-supporting-text { flex: 1; min-width: 0; padding: 8px 0 }
+		.snackbar .snackbar-action { color: var(--border); font-weight: bold }
+		.snackbar .snackbar-close-button { color: var(--bg) }
+		.progress-indicator { position: relative; flex-direction: row; align-items: center }
+		.progress-indicator-track { flex-grow: 1; height: 4px; border-radius: 2px }
+		.progress-indicator-stop-indicator { position: absolute; right: 0; width: 4px; height: 4px; border-radius: 2px; background: var(--accent) }
+		.progress-indicator.circular { align-self: flex-start }
+		.progress-indicator.circular .progress-indicator-track { flex-grow: 0; width: 48px; height: 48px; border: 4px solid var(--border); border-radius: 50%; background: transparent; color: transparent }
+		.progress-indicator.circular .progress-indicator-stop-indicator { display: none }
 		""";
 
 	/// <summary>

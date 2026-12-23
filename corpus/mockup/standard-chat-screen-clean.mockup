@@ -1,0 +1,36 @@
+mockup
+preset: clean
+canvas: { width: 760 }
+style: |
+  .shell { flex-direction: row; height: 460px }
+  .main { flex: 1; min-width: 0 }
+  .content { flex: 1; padding: 16px; gap: 12px }
+  .composer { flex-direction: row; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border) }
+body:
+  - .shell:
+      - NavigationRail:
+          menu_icon: menu
+          children:
+            - Button.tonal: { slot: fab, icon: edit, text: New }
+            - NavigationDestination.selected: { icon: chat, text: Chats, badge: "4" }
+            - NavigationDestination: { icon: group, text: People, small_badge: "true" }
+            - NavigationDestination: { icon: settings, text: Settings }
+      - .main:
+          - AppBar:
+              text: Chats
+              subtitle: 4 unread
+              children:
+                - IconButton: { icon: search }
+                - IconButton: { icon: more-vert }
+          - .content:
+              - .row:
+                  - Chip.filter.selected: { text: Unread, leading_icon: check }
+                  - Chip.filter: Mentions
+              - List:
+                  - ListItem: { text: Alex Morgan, supporting_text: The editor ships on Friday, leading_avatar: AM, trailing_supporting_text: 9:41 }
+                  - ListItem.selected: { text: Sam Lee, supporting_text: Can you review step 3?, leading_avatar: SL, trailing_supporting_text: 9:12 }
+                  - ListItem: { text: Release team, supporting_text: "Jo: the notes are ready", leading_avatar: RT, trailing_supporting_text: Mon }
+          - .composer:
+              - TextField.outlined: { text: Message, placeholder: Write to Sam Lee, style: "flex: 1" }
+              - Button.text: Attach
+              - Button.filled: { icon: send, text: Send }

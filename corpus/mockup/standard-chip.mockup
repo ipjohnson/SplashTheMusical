@@ -1,0 +1,17 @@
+mockup
+canvas: { width: 460 }
+style: |
+  :root { padding: 16px; gap: 12px }
+body:
+  - .row:
+      - Chip: Draft
+      - Chip.assist: { text: Add to calendar, leading_icon: event }
+      - Chip.assist.elevated: { text: Share, leading_icon: share }
+  - .row:
+      - Chip.filter: Mine
+      - Chip.filter.selected: { text: Open, leading_icon: check }
+      - Chip.filter.elevated: { text: Late, trailing_icon: arrow-drop-down }
+  - .row:
+      - Chip.input: { text: Alex Morgan, trailing_icon: close }
+      - Chip.suggestion: Ship it
+      - Chip.suggestion.disabled: Later

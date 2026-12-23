@@ -11,11 +11,16 @@ select	Chromium's native select, with no chevron and its text at the top	#887
 select-options	Chromium's native select, with no chevron and its text at the top	#887
 standard-card	Chromium draws the card's image as a broken image where the design draws a crossed placeholder	#887
 standard-card-clean	Chromium draws the card's image as a broken image where the design draws a crossed placeholder	#887
+standard-chip	the page draws no icon of the chips	#887
+standard-chip-clean	the page draws no icon of the chips	#887
+standard-icon-button	the page draws no icon of the icon buttons	#887
+standard-icon-button-clean	the page draws no icon of the icon buttons	#887
 standard-list-item	the page draws no icon, and Chromium draws the video thumbnail as a broken image	#887
 standard-navigation-bar	the page draws no icon of the destinations	#887
 standard-navigation-bar-clean	the page draws no icon of the destinations	#887
 standard-tabs	the page draws no icon of the tabs	#887
 standard-tabs-clean	the page draws no icon of the tabs	#887
+standard-text-field	the page draws no icon of the text fields	#887
 #
 # The page has no look, so Chromium draws straight outlines where the handDrawn look draws rough strokes. Its img, check
 # box and radio also differ as #887 says.

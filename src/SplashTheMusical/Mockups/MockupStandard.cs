@@ -12,14 +12,65 @@ internal static class MockupStandard
 {
 	public const string Name = "standard";
 
-	/// <summary>The classes of the components' variants, which a use gives, as <c>- Card.outlined:</c>, and each preset styles.</summary>
+	/// <summary>
+	/// The classes a use of each component gives, as <c>- Card.outlined:</c>: its variants and its states, as
+	/// docs/mockup-components.md lists them. <see cref="MockupReference"/> prints them.
+	/// </summary>
+	internal static readonly (string Component, string[] Classes)[] UseClasses = BuildUseClasses();
+
+	private static (string Component, string[] Classes)[] BuildUseClasses() =>
+	[
+		("AppBar", ["center-aligned", "medium-flexible", "large-flexible"]),
+		("NavigationRail", ["expanded"]),
+		("NavigationBar", ["horizontal"]),
+		("NavigationDrawer", ["modal"]),
+		("NavigationDestination", ["selected"]),
+		("Tabs", ["secondary"]),
+		("Tab", ["selected"]),
+		("Card", ["elevated", "filled", "outlined"]),
+		("List", ["segmented"]),
+		("ListItem", ["selected", "disabled"]),
+		("Dialog", ["full-screen"]),
+		("Menu", []),
+		("Divider", ["inset", "middle-inset", "vertical"]),
+		("DataTable", []),
+		("Button", ["elevated", "filled", "tonal", "outlined", "text", "extra-small", "small", "medium", "large", "extra-large", "square", "selected", "disabled"]),
+		("IconButton", ["filled", "tonal", "outlined", "extra-small", "small", "medium", "large", "extra-large", "narrow", "wide", "square", "selected", "disabled"]),
+		("Chip", ["assist", "filter", "input", "suggestion", "elevated", "selected", "disabled"]),
+		("TextField", ["outlined", "focused", "error", "disabled"]),
+		("Checkbox", ["error", "disabled"]),
+		("Radio", ["disabled"]),
+		("Switch", ["selected", "disabled"]),
+		("Badge", ["small", "ok", "warn", "fail", "info"]),
+		("Snackbar", []),
+		("ProgressIndicator", ["circular"]),
+	];
+
+	/// <summary>The classes of <see cref="UseClasses"/> that are not the presets' own, which each preset styles too.</summary>
 	internal static readonly string[] Variants = BuildVariants();
 
-	private static string[] BuildVariants() =>
-	[
-		"center-aligned", "medium-flexible", "large-flexible", "expanded", "horizontal", "modal", "secondary", "elevated",
-		"filled", "outlined", "segmented", "full-screen", "inset", "middle-inset", "vertical",
-	];
+	private static string[] BuildVariants()
+	{
+		var own = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var (classes, _) in MockupPresets.ClassGroups)
+		{
+			own.UnionWith(classes);
+		}
+
+		var variants = new List<string>();
+		foreach (var (_, classes) in UseClasses)
+		{
+			foreach (var name in classes)
+			{
+				if (!own.Contains(name) && !variants.Contains(name))
+				{
+					variants.Add(name);
+				}
+			}
+		}
+
+		return [.. variants];
+	}
 
 	internal const string Text = """
 		mockup
@@ -155,6 +206,14 @@ internal static class MockupStandard
 		          - table.data-table-table:
 		              - slot:
 		          - p.data-table-pagination: { text: $pagination, if: pagination }
+		  Button:
+		    props:
+		      text:
+		      icon: ""
+		    body:
+		      - button.button:
+		          - icon.button-icon: { name: $icon, if: icon }
+		          - span.button-label-text: $text
 		  IconButton:
 		    props:
 		      icon:
@@ -165,10 +224,82 @@ internal static class MockupStandard
 		          - icon.icon-button-icon: $icon
 		          - Badge.icon-button-badge: { text: $badge, if: badge }
 		          - Badge.small.icon-button-badge: { if: small_badge }
+		  Chip:
+		    props:
+		      text:
+		      leading_icon: ""
+		      trailing_icon: ""
+		    body:
+		      - .chip:
+		          - icon.chip-leading-icon: { name: $leading_icon, if: leading_icon }
+		          - span.chip-label-text: $text
+		          - icon.chip-trailing-icon: { name: $trailing_icon, if: trailing_icon }
+		  TextField:
+		    props:
+		      text: ""
+		      value: ""
+		      placeholder: ""
+		      type: text
+		      leading_icon: ""
+		      trailing_icon: ""
+		      supporting_text: ""
+		    body:
+		      - .text-field:
+		          - .text-field-container:
+		              - icon.text-field-leading-icon: { name: $leading_icon, if: leading_icon }
+		              - .text-field-content:
+		                  - label.text-field-label-text: { text: $text, if: text }
+		                  - input.text-field-input-text: { type: $type, value: $value, placeholder: $placeholder }
+		              - icon.text-field-trailing-icon: { name: $trailing_icon, if: trailing_icon }
+		          - p.text-field-supporting-text: { text: $supporting_text, if: supporting_text }
+		  Checkbox:
+		    props:
+		      text: ""
+		      checked: "false"
+		    body:
+		      - label.checkbox:
+		          - input.checkbox-container: { type: checkbox, checked: $checked }
+		          - span.checkbox-label-text: { text: $text, if: text }
+		  Radio:
+		    props:
+		      text: ""
+		      checked: "false"
+		    body:
+		      - label.radio:
+		          - input.radio-icon: { type: radio, checked: $checked }
+		          - span.radio-adjacent-label-text: { text: $text, if: text }
+		  Switch:
+		    props:
+		      text: ""
+		      icon: ""
+		    body:
+		      - label.switch:
+		          - .switch-track:
+		              - .switch-handle:
+		                  - icon.switch-icon: { name: $icon, if: icon }
+		          - span.switch-label-text: { text: $text, if: text }
 		  Badge:
 		    props:
 		      text: ""
 		    body:
 		      - span.badge: $text
+		  Snackbar:
+		    props:
+		      text:
+		      action: ""
+		      close_icon: ""
+		    body:
+		      - .snackbar:
+		          - p.snackbar-supporting-text: $text
+		          - Button.text.snackbar-action: { text: $action, if: action }
+		          - IconButton.snackbar-close-button: { icon: $close_icon, if: close_icon }
+		  ProgressIndicator:
+		    props:
+		      value: "0"
+		      max: "1"
+		    body:
+		      - .progress-indicator:
+		          - progress.progress-indicator-track: { value: $value, max: $max }
+		          - .progress-indicator-stop-indicator:
 		""";
 }

@@ -1,0 +1,14 @@
+mockup
+preset: clean
+canvas: { width: 360 }
+style: |
+  :root { padding: 16px; gap: 10px }
+body:
+  - Checkbox: Email me a summary
+  - Checkbox: { text: Email me a summary, checked: "true" }
+  - Checkbox.error: Accept the terms
+  - Checkbox.error: { text: Accept the terms, checked: "true" }
+  - Checkbox.disabled: { text: Archived plans, checked: "true" }
+  - .row:
+      - Checkbox:
+      - Checkbox: { checked: "true" }
