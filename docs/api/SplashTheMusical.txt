@@ -300,6 +300,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public StrictStyling? StrictStyling { get; init; }
   public SvgOutput? Output { get; init; }
   public bool? AllowRemoteImages { get; init; }
+  public string? Focus { get; init; }
   public string? Look { get; init; }
   public string? State { get; init; }
   public string? SvgId { get; init; }

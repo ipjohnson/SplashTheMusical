@@ -1,0 +1,66 @@
+namespace SplashTheMusical.Levels;
+
+/// <summary>
+/// A tree drawn one level at a time: its top level and the named definitions its rows refer to, such as an OpenAPI
+/// document's schemas or a YAML document's anchors. A definition is built on its first use and kept, so references that
+/// form a cycle open the same levels again and the tree never grows without bound.
+/// </summary>
+internal sealed class LevelTree
+{
+	private readonly Dictionary<string, LazyLevel> _definitions = new(StringComparer.Ordinal);
+
+	public LevelTree(Level root)
+	{
+		Root = root;
+	}
+
+	public Level Root { get; }
+
+	/// <summary>Adds the definition of <paramref name="name"/>. A tree is defined in full before a trail reads it.</summary>
+	/// <exception cref="ArgumentException">The tree already defines <paramref name="name"/>.</exception>
+	public void Define(string name, Func<Level> build)
+	{
+		if (!_definitions.TryAdd(name, new LazyLevel(build)))
+		{
+			throw new ArgumentException($"The tree already defines '{name}'.", nameof(name));
+		}
+	}
+
+	public bool Defines(string name) => _definitions.ContainsKey(name);
+
+	/// <summary>The level of the definition of <paramref name="name"/>, built once, or <c>null</c> when it has none.</summary>
+	public Level? Definition(string name) => _definitions.TryGetValue(name, out var definition) ? definition.Level() : null;
+
+	/// <summary>
+	/// The level a drill on <paramref name="row"/> shows: its child level or the definition it refers to. <c>null</c> for
+	/// a leaf, and for a reference to a name the tree does not define.
+	/// </summary>
+	public Level? Open(LevelRow row) => row.Kind switch
+	{
+		LevelRowKind.Child => row.ChildLevel(),
+		LevelRowKind.Reference => Definition(row.Reference!),
+		_ => null,
+	};
+
+	private sealed class LazyLevel
+	{
+		private readonly Func<Level> _build;
+		private Level? _level;
+
+		public LazyLevel(Func<Level> build)
+		{
+			_build = build;
+		}
+
+		public Level Level()
+		{
+			var level = _level;
+			if (level is not null)
+			{
+				return level;
+			}
+			var made = _build();
+			return Interlocked.CompareExchange(ref _level, made, null) ?? made;
+		}
+	}
+}
