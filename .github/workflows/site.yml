@@ -86,6 +86,11 @@ jobs:
           bash tools/packages/transpiled.sh
           bash viewers/web/build.sh
 
+      # tsc type-checks the pages' ts blocks against the tarball that transpiled.sh wrote, and dart analyze their dart
+      # blocks against its pub package. This is mise run site-samples.
+      - name: Check the TypeScript and Dart samples
+        run: node tools/site/samples.mjs
+
       # The parity page adds up the per-type reports, which no commit holds. This is mise run parity: STM draws every
       # corpus case and is compared with the committed oracle output, the ledgers and corpus/l4.
       - name: Write the parity reports
