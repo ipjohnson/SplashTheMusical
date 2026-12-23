@@ -6,12 +6,18 @@ namespace SplashTheMusical.Benchmarks;
 /// <summary>One source of the benchmark set.</summary>
 /// <param name="Type">The corpus folder of the diagram type.</param>
 /// <param name="Size"><c>small</c>, <c>medium</c> or <c>large</c>.</param>
-/// <param name="CorpusCase">The corpus path of the case, without the .mmd extension.</param>
+/// <param name="CorpusCase">The corpus path of the case, without its extension.</param>
 /// <param name="Source">The text of the case.</param>
 public sealed record BenchmarkCase(string Type, string Size, string CorpusCase, string Source)
 {
 	/// <summary>The name a result row carries, such as <c>pie-small</c>.</summary>
 	public string Id => Type + "-" + Size;
+
+	/// <summary>The extension of the case's file: <c>.mmd</c>, or <c>.mockup</c> for a case of <see cref="StmBenchmarks.Own"/>.</summary>
+	public string Extension { get; init; } = ".mmd";
+
+	/// <summary>The case's file, relative to the repository root.</summary>
+	public string File => "corpus/" + CorpusCase + Extension;
 }
 
 /// <summary>
@@ -80,9 +86,18 @@ public static class BenchmarkSet
 	public static bool Measures(string? list, string parameter) =>
 		string.IsNullOrEmpty(list) || list.Split(',').Contains(parameter, StringComparer.Ordinal);
 
-	/// <summary>The case with an id such as <c>pie-small</c>.</summary>
+	/// <summary>The case with an id such as <c>pie-small</c>, of the manifest or of <see cref="StmBenchmarks.Own"/>.</summary>
 	public static BenchmarkCase Find(string id) =>
-		Load().FirstOrDefault(c => c.Id == id) ?? throw new ArgumentException($"{Manifest} has no case {id}", nameof(id));
+		Load().Concat(StmBenchmarks.Own).FirstOrDefault(c => c.Id == id) ?? throw new ArgumentException($"{Manifest} has no case {id}, and neither has StmBenchmarks.Own", nameof(id));
+
+	/// <summary>
+	/// The cases of <see cref="StmBenchmarks.Own"/> a run measures: all of them, or those whose id contains
+	/// <see cref="FilterVariable"/>.
+	/// </summary>
+	public static IEnumerable<BenchmarkCase> SelectedOwn() =>
+		Environment.GetEnvironmentVariable(FilterVariable) is { Length: > 0 } filter
+			? StmBenchmarks.Own.Where(c => c.Id.Contains(filter, StringComparison.Ordinal))
+			: StmBenchmarks.Own;
 
 	/// <summary>The text of a corpus case, decoded as the oracle reads it.</summary>
 	public static string Read(string corpus, string name) =>

@@ -71,10 +71,11 @@ public static class PairedRuns
 					"--rounds", Rounds.ToString(CultureInfo.InvariantCulture),
 					"--round-ms", RoundMilliseconds.ToString(CultureInfo.InvariantCulture),
 					.. bytesOnly ? new[] { "--bytes-only" } : [],
+					.. row.Stage == Budget.OwnTypeStage ? new[] { "--reference", Repository.Resolve(BenchmarkSet.Find(Budget.OwnTypeReference).File) } : [],
 					row.Case + "/" + row.Stage,
-					Repository.Resolve("corpus/" + BenchmarkSet.Find(row.Case).CorpusCase + ".mmd"),
+					Repository.Resolve(BenchmarkSet.Find(row.Case).File),
 				];
-				var environment = job == "JIT" && row.Stage is Budget.OwnStage or Budget.DreadStage ? WithoutDynamicPgo : null;
+				var environment = job == "JIT" && row.Stage is Budget.OwnStage or Budget.DreadStage or Budget.OwnTypeStage ? WithoutDynamicPgo : null;
 				results.AddRange(Execute(program, arguments, environment).Select(line => Parse(job, line)));
 			}
 		}

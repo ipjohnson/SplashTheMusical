@@ -86,6 +86,26 @@ public partial class StmBenchmarks
 
 	static partial void AddEventModeling(HashSet<string> measured);
 
+	/// <summary>
+	/// The cases of the types of STM's own, which <see cref="Mermaid.CoreModules"/> does not list and the manifest of
+	/// <see cref="BenchmarkSet"/> does not hold, because mermaid.js draws none of them. Each type gives its cases and the
+	/// stages that draw them through its hook, in <c>StmBenchmarks.&lt;Type&gt;.cs</c>.
+	/// </summary>
+	public static IReadOnlyList<BenchmarkCase> Own => OwnTypes.Cases;
+
+	// Before Stages, whose initializer reads it.
+	private static readonly (List<BenchmarkCase> Cases, List<StmStage> Stages) OwnTypes = BuildOwn();
+
+	private static (List<BenchmarkCase> Cases, List<StmStage> Stages) BuildOwn()
+	{
+		var cases = new List<BenchmarkCase>();
+		var stages = new List<StmStage>();
+		AddMockup(cases, stages);
+		return (cases, stages);
+	}
+
+	static partial void AddMockup(List<BenchmarkCase> cases, List<StmStage> stages);
+
 	private static readonly RenderOptions AttributeOutput = new() { Output = SvgOutput.Attributes };
 
 	/// <summary>
@@ -93,10 +113,12 @@ public partial class StmBenchmarks
 	/// together. <c>render-attributes</c> is <c>render</c> in <see cref="SvgOutput.Attributes"/>. <c>render-dread</c> is
 	/// <c>render</c> with <c>layout: dread</c>, <see cref="DreadRender"/>, on the flowcharts. <c>write</c> writes the
 	/// document's Mermaid text. <c>write-svg</c> and <c>write-svg-attributes</c> write the SVG of a laid-out diagram in
-	/// each output, so they hold the cost of the attribute output's cascade, markers and text placement alone.
+	/// each output, so they hold the cost of the attribute output's cascade, markers and text placement alone. A type of
+	/// <see cref="Own"/> gives the stages of these names that measure its cases.
 	/// </summary>
 	public static readonly StmStage[] Stages =
 	[
+		.. OwnTypes.Stages,
 		new("parse", Measured, source => source, source => Mermaid.Default.Parse((string)source)),
 		new("layout", Measured, PrepareLayout, layout => ((Func<DiagramLayout>)layout)()),
 		new("render", Measured, source => source, source => Mermaid.Default.RenderSvg((string)source)),
@@ -111,10 +133,13 @@ public partial class StmBenchmarks
 	/// Parses the source and resolves its config, as <c>Mermaid.RenderSvg</c> does before it calls the module's layout.
 	/// Each layout gets a context of its own, as each render does, because the context starts the render's deadline.
 	/// </summary>
-	private static Func<DiagramLayout> PrepareLayout(string source)
+	private static Func<DiagramLayout> PrepareLayout(string source) => PrepareLayout(Mermaid.Default, source);
+
+	/// <inheritdoc cref="PrepareLayout(string)"/>
+	internal static Func<DiagramLayout> PrepareLayout(Mermaid mermaid, string source)
 	{
-		var document = Mermaid.Default.Parse(source);
-		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
+		var document = mermaid.Parse(source);
+		var module = ModuleOf(document);
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
 		return () => module.LayoutDocument(document, new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Default));
 	}
@@ -143,12 +168,16 @@ public partial class StmBenchmarks
 		};
 	}
 
+	/// <summary>The module of the document's type: a core module, or a module of a type of STM's own.</summary>
+	private static IDiagramModule ModuleOf(MermaidDocument document) =>
+		Mermaid.CoreModules.FirstOrDefault(m => m.DiagramType == document.DiagramType) ?? OwnModule;
+
 	private StmStage _stage = null!;
 	private object _input = null!;
 
 	/// <summary>Each case and stage pair, as <c>case/stage</c>.</summary>
 	public static IEnumerable<string> Cases() =>
-		from c in BenchmarkSet.Selected()
+		from c in BenchmarkSet.Selected().Concat(BenchmarkSet.SelectedOwn())
 		from s in Stages
 		where s.Types.Contains(c.Type) && BenchmarkSet.Measures(c.Id + "/" + s.Name)
 		select c.Id + "/" + s.Name;
@@ -161,8 +190,9 @@ public partial class StmBenchmarks
 	public void Setup()
 	{
 		var slash = Case.IndexOf('/', StringComparison.Ordinal);
-		_stage = Stages.Single(s => s.Name == Case[(slash + 1)..]);
-		_input = _stage.Prepare(BenchmarkSet.Find(Case[..slash]).Source);
+		var benchmark = BenchmarkSet.Find(Case[..slash]);
+		_stage = Stages.Single(s => s.Name == Case[(slash + 1)..] && s.Types.Contains(benchmark.Type));
+		_input = _stage.Prepare(benchmark.Source);
 	}
 
 	[Benchmark(Description = "stage")]

@@ -30,7 +30,7 @@ public static class Runs
 	public static (Summary Summary, IReadOnlyList<ResultRow> Rows) Run<T>(IReadOnlyList<string> jobs)
 	{
 		var summary = Execute<T>(jobs);
-		var chars = BenchmarkSet.Load().ToDictionary(c => c.Id, c => c.Source.Length, StringComparer.Ordinal);
+		var chars = BenchmarkSet.Load().Concat(StmBenchmarks.Own).ToDictionary(c => c.Id, c => c.Source.Length, StringComparer.Ordinal);
 		var rows = new List<ResultRow>();
 		foreach (var (benchmark, nanoseconds, bytes) in Results(summary))
 		{
