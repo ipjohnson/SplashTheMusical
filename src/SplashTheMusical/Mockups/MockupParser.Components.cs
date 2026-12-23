@@ -575,6 +575,12 @@ internal ref partial struct MockupParser
 			if (Fill(attribute.Text, attribute.ValueAt.Line, attribute.ValueAt.Column) is { } text)
 			{
 				var style = root.StyleText;
+				if (attribute.Html && attribute.Name == "in")
+				{
+					ReadInWords(root, text, attribute.ValueAt);
+					continue;
+				}
+
 				ReadAttribute(root, use.Tag, attribute.Name, MermaidValue.FromString(text), attribute.KeyAt, attribute.ValueAt);
 				if (attribute.Name == "style")
 				{

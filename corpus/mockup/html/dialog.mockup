@@ -1,0 +1,18 @@
+mockup
+html: |
+  <style>
+  :root { padding: 16px; gap: 12px }
+  </style>
+  <h2>Plans</h2>
+  <dialog open>
+    <h3>Delete the plan?</h3>
+    <p>This cannot be undone.</p>
+    <div class="row">
+      <button>Cancel</button>
+      <button class="danger">Delete</button>
+    </div>
+  </dialog>
+  <dialog>
+    <p>A closed dialog is not drawn.</p>
+  </dialog>
+canvas: { width: 400 }

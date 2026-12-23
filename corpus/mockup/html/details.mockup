@@ -1,0 +1,16 @@
+mockup
+canvas: { width: 360 }
+html: |
+  <style>
+    :root { padding: 16px; gap: 12px }
+    details { gap: 4px }
+  </style>
+  <details>
+    <summary>Shipping</summary>
+    <p>Ships in two days.
+  </details>
+  <DETAILS open>
+    <SUMMARY>Advanced</SUMMARY>
+    <label>Region</label>
+    <P>Europe</P>
+  </DETAILS>

@@ -1,0 +1,23 @@
+mockup
+html: |
+  <style>
+  :root { padding: 16px; gap: 12px }
+  .hero { width: auto; height: 90px }
+  .thumb { width: 48px; height: 48px }
+  </style>
+  <img alt="Logo">
+  <img class="hero" alt="A picture as wide as the canvas">
+  <div class="row">
+    <img class="thumb" alt="Avatar">
+    <div class="grow">
+      <h3>Ada Lovelace</h3>
+      <p class="muted">Wrote the first program</p>
+    </div>
+  </div>
+  <div class="row">
+    <img alt="One">
+    <img alt="Two">
+    <img alt="Three">
+  </div>
+  <img>
+canvas: { width: 420 }

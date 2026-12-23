@@ -1,0 +1,18 @@
+mockup
+html: |
+  <style>
+  :root { line-height: 1.4; gap: 6px }
+  .row { flex-direction: row; gap: 6px }
+  </style>
+  <p>A state-of-the-art, well-known, long-standing, hard-to-break, easy-to-read sentence.</p>
+  <p>Either and/or neither/nor both/and, with slashes between the words.</p>
+  <p>Supercalifragilisticexpialidocious is wider than its box.</p>
+  <p>See https://example.com/a/long/path/to/a/page?with=a&amp;query=string for more.</p>
+  <p>Em—dashes and en–dashes and (parentheses) and [brackets] wrap somewhere.</p>
+  <div class="row">
+    <p>well-known</p>
+    <p>state-of-the-art</p>
+    <p>user-facing copy</p>
+  </div>
+preset: none
+canvas: { width: 200 }

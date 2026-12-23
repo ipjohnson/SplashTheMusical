@@ -1,0 +1,46 @@
+mockup
+canvas: { width: 420 }
+html: |
+  <style>
+    :root { padding: 12px; gap: 10px }
+    li.big { font-size: 18px }
+    li.done { color: var(--muted) }
+    .plain { list-style: none; padding-left: 0 }
+    .steps { list-style-type: decimal; gap: 4px }
+    .wide { padding-left: 32px }
+    li.row { gap: 6px }
+  </style>
+  <h4>Release checklist</h4>
+  <ul>
+    <li>Write the change log
+    <li>Tag the release, push the tag and wait for the publish job to finish before the announcement
+    <li>
+      <p>Announce it</p>
+      <ul>
+        <li>On the forum
+        <li class=done>In the chat
+      </ul>
+    <li class=big>A larger item
+  </ul>
+  <ol class=wide>
+    <li>One
+    <li style="display: none">Not shown
+    <li>Two
+    <li>Three
+    <li>Four
+    <li>Five
+    <li>Six
+    <li>Seven
+    <li>Eight
+    <li>Nine
+    <li>Ten
+    <li>Eleven
+  </ol>
+  <ul class=steps>
+    <li>A ul numbered by its rule
+    <li class=row><strong>Bold</strong> <span>beside a span</span>
+  </ul>
+  <ul class=plain>
+    <li>An item with no marker
+    <li style="list-style-type: disc">A marker of its own
+  </ul>

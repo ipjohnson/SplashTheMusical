@@ -1,0 +1,35 @@
+mockup
+html: |
+  <style>
+  :root { padding: 16px; gap: 16px }
+  .fixed { width: 360px; table-layout: fixed }
+  .total { font-weight: bold }
+  .wide { width: 180px }
+  </style>
+  <table>
+    <tr>
+      <th colspan="2">Quarter</th>
+      <th>Total</th>
+    </tr>
+    <tr>
+      <td>Q1</td>
+      <td>January to March</td>
+      <td>1,204</td>
+    </tr>
+    <tr>
+      <td class="total" colspan="2">All the quarters of the year so far</td>
+      <td>4,810</td>
+    </tr>
+  </table>
+  <table class="fixed">
+    <tr>
+      <th class="wide" colspan="2">Owner and team</th>
+      <th>State</th>
+    </tr>
+    <tr>
+      <td>Ana</td>
+      <td>Core</td>
+      <td>Open</td>
+    </tr>
+  </table>
+canvas: { width: 520 }

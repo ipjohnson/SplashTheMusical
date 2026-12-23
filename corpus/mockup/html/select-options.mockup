@@ -1,0 +1,17 @@
+mockup
+canvas: { width: 420 }
+html: |
+  <style>
+    :root { padding: 16px; gap: 8px }
+  </style>
+  <label>Plan</label>
+  <select>
+    <option>Free
+    <option selected>Team
+    <option>Enterprise
+  </select>
+  <label>Billing</label>
+  <select>
+    <option>Monthly
+    <option>Yearly
+  </select>

@@ -6,6 +6,7 @@ type, so the oracle of a case is Chromium's layout of the same tree as an HTML p
 | File | What it is | Written by |
 |---|---|---|
 | `<case>.mockup` | The source | By hand |
+| `html/<case>.mockup` | The case with its tree in the html form, which docs/mockup.md's "The html form" gives | By hand |
 | `<case>.chromium.txt` | Chromium's boxes of the case's page | `mise run mockup-oracle` |
 | `<case>.chromium.png` | Chromium's picture of the case's page | `mise run mockup-oracle` |
 | `picture-scores.txt` | The picture score of each page: how close STM's raster is to Chromium's picture | `mise run mockup-pictures` |
@@ -28,7 +29,11 @@ break `white-space: pre` keeps. A line that an ellipsis cuts has a second `#text
 the part kept before the ellipsis. An element with `display: none` is `none`, and nothing under it
 is listed.
 
-`MockupWriterTests` in `tests/SplashTheMusical.Tests/Mockups` writes each source back in its canonical form, and fails
+`EachHtmlTwinDrawsTheBoxesOfItsCase` in `MockupCorpusTests` fails when an html twin draws a box or an SVG that its case
+does not. A twin has no Chromium files of its own. The twins write HTML as an author does, with end tags left out,
+unquoted attributes and comments, where the canonical form would not.
+
+`MockupWriterTests` in `tests/SplashTheMusical.Tests/Mockups` writes each source and each html twin back in its canonical form, and fails
 when the written text gives another document or another SVG in any state.
 
 `mise run stm-attribute-svg` writes STM's attribute output of each case to `.artifacts/stm/attribute-svg/mockup` with

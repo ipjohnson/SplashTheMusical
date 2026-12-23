@@ -1,0 +1,15 @@
+mockup
+canvas: { width: 280 }
+html: |
+  <style>
+    :root { padding: 16px; gap: 12px }
+    .big { font-size: 20px }
+  </style>
+  <p>
+    Ship the editor by <strong>Friday</strong>, then read
+    <a href="/notes">the release notes and the plan</a> before the review on Monday.
+  </p>
+  <p class="muted">
+    An <em>italic word,</em> a <a>link with a <strong>bold part</strong></a>
+    and a <span class="big">larger word</span> in one paragraph.
+  </p>

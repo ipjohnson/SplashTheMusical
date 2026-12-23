@@ -68,10 +68,10 @@ internal ref partial struct MockupParser
 				case "use":
 					Fail(MockupProblems.UnknownKey, "A preset styles the tags and the classes, and uses no library. A source names its libraries in 'use'.", keySpan);
 					break;
-				case "body":
+				case "body" or HtmlKey:
 					Fail(MockupProblems.UnknownKey, kind == MockupFileKind.Preset
-						? "A preset styles the tags and the classes, and draws nothing by itself, so it has no 'body'."
-						: "A library draws nothing by itself, so it has no 'body'. A source that names it in 'use' draws its components.", keySpan);
+						? $"A preset styles the tags and the classes, and draws nothing by itself, so it has no '{key}'."
+						: $"A library draws nothing by itself, so it has no '{key}'. A source that names it in 'use' draws its components.", keySpan);
 					break;
 				default:
 					var ofSource = Array.IndexOf(BodyKeys, key) >= 0 ? $"'{key}' is a key of a source" : $"'{key}' is not a key of a mockup";
@@ -80,7 +80,7 @@ internal ref partial struct MockupParser
 			}
 		}
 
-		foreach (var (_, names) in _ins)
+		foreach (var (_, names, _) in _ins)
 		{
 			var (state, inLine, inColumn) = names[0];
 			Fail(MockupProblems.UnknownState, $"'in: {state}' names a state of a source, and a library has no states, so the body of its component takes no 'in'. Give 'in' to the use, as '- PlanCard: {{ in: {state} }}'.", inLine, inColumn);
