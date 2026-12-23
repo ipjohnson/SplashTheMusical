@@ -18,7 +18,8 @@ internal ref partial struct MockupParser
 
 	private static (string Key, string Example, string Holds)[] BuildBodyKeyTable() =>
 	[
-		("body", "body:\n  - p.note: No plans yet.", "The element tree, a list. Needed"),
+		("body", "body:\n  - p.note: No plans yet.", "The element tree, a list. Needed, or html"),
+		(HtmlKey, "html: |\n  <p class=\"note\">No plans yet.</p>", "The element tree as HTML, in place of body"),
 		("style", "style: |\n  .note { color: var(--muted) }", "CSS text, in a '|' block"),
 		("preset", "preset: clean", $"{MockupProblems.List(MockupPresets.Names, "or")}, or the host's own. {MockupPresets.Default} when left out"),
 		("canvas", "canvas: { width: 480 }", "In px. 800 wide, and as tall as the content, when left out"),
@@ -145,7 +146,8 @@ internal ref partial struct MockupParser
 	private readonly MockupParseContext _context;
 	private readonly YamlSpans _spans = new();
 	private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
-	private readonly List<(MockupElement Element, List<(string Name, int Line, int Column)> Names)> _ins = [];
+	/// <summary>The elements with <c>in</c> and the names it holds. A name of the html form may be a state's slug too.</summary>
+	private readonly List<(MockupElement Element, List<(string Name, int Line, int Column)> Names, bool Html)> _ins = [];
 	private int _elements;
 	private bool _failed;
 
@@ -182,10 +184,14 @@ internal ref partial struct MockupParser
 	/// <summary>The library whose bodies are being checked, which resolves the names of their uses, or <c>null</c>.</summary>
 	private MockupLibrary? _library;
 
+	/// <summary>The columns in front of each line of the html text after its first while its tree is read, or -1.</summary>
+	private int _htmlIndent;
+
 	private MockupParser(ReadOnlySpan<char> source, MockupParseContext context)
 	{
 		_source = source;
 		_context = context;
+		_htmlIndent = -1;
 	}
 
 	/// <summary>The document, or <c>null</c> with every problem found in <paramref name="context"/>.</summary>
@@ -204,7 +210,7 @@ internal ref partial struct MockupParser
 
 		if (value.Kind == MermaidValueKind.Null)
 		{
-			return Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
+			return Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements, or 'html' with them as HTML.", line + 1, 1);
 		}
 
 		if (value.Kind != MermaidValueKind.Mapping)
@@ -215,6 +221,8 @@ internal ref partial struct MockupParser
 		var document = new MockupDocument();
 		var hasBody = false;
 		var presetWritten = false;
+		MermaidValue? html = null;
+		var htmlSpan = default(YamlSpan);
 		for (var i = 0; i < value.Entries.Count; i++)
 		{
 			var pair = value.EntryAt(i);
@@ -224,9 +232,18 @@ internal ref partial struct MockupParser
 			var valueSpan = _spans.Value(value, i);
 			switch (key)
 			{
+				case "body" or HtmlKey when hasBody:
+					Fail(MockupProblems.Yaml, "A mockup's element tree is 'body' or 'html', and this one has both. Keep one.", keySpan);
+					break;
 				case "body":
 					hasBody = true;
 					ReadChildren(entry, valueSpan, document.Body, "body");
+					break;
+				case HtmlKey:
+					// Read after the other keys, so the rules of its <style> blocks come after those of 'style'.
+					hasBody = true;
+					html = entry;
+					htmlSpan = valueSpan;
 					break;
 				case "style":
 					if (Text(entry, "style", valueSpan) is { } css)
@@ -264,9 +281,13 @@ internal ref partial struct MockupParser
 			}
 		}
 
-		if (!hasBody)
+		if (html is { } tree)
 		{
-			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
+			ReadHtml(tree, htmlSpan, document);
+		}
+		else if (!hasBody)
+		{
+			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements, or 'html' with them as HTML.", line + 1, 1);
 		}
 
 		ResolveFiles(document, presetWritten);
@@ -398,6 +419,7 @@ internal ref partial struct MockupParser
 		document.CanvasHeight = written.CanvasHeight;
 		document.FillSeed = written.FillSeed;
 		document.Source = written.Source;
+		document.HtmlForm = written.HtmlForm;
 		var parser = new MockupParser(written.Source ?? "", context);
 		parser.DrawAndCheck(document, placed: true);
 		return parser._failed ? null : document;
@@ -435,6 +457,12 @@ internal ref partial struct MockupParser
 	/// <summary>The names an <c>in</c> attribute holds, a name or a list, kept until every state is read.</summary>
 	private void ReadIn(MockupElement element, MermaidValue value, YamlSpan span)
 	{
+		if (_htmlIndent >= 0 && value.Kind == MermaidValueKind.String)
+		{
+			ReadInWords(element, value.String, span);
+			return;
+		}
+
 		var names = new List<(string Name, int Line, int Column)>();
 		if (value.Kind == MermaidValueKind.String)
 		{
@@ -455,7 +483,7 @@ internal ref partial struct MockupParser
 			return;
 		}
 
-		_ins.Add((element, names));
+		_ins.Add((element, names, false));
 	}
 
 	/// <summary>
@@ -486,11 +514,11 @@ internal ref partial struct MockupParser
 			: $"The states are {MockupProblems.List(names)}.";
 		for (var i = from; i < _ins.Count; i++)
 		{
-			var (element, written) = _ins[i];
+			var (element, written, html) = _ins[i];
 			element.In = [];
 			foreach (var (name, line, column) in written)
 			{
-				if (document.States.Find(s => s.Name == name) is { } state)
+				if ((document.States.Find(s => s.Name == name) ?? (html ? document.States.Find(s => s.Slug == name) : null)) is { } state)
 				{
 					element.In.Add(state.Slug);
 				}
@@ -997,40 +1025,7 @@ internal ref partial struct MockupParser
 			var value = pair.Value;
 			var keySpan = _spans.Key(attributes, i);
 			var valueSpan = _spans.Value(attributes, i);
-			var row = Array.IndexOf(Attributes, name);
-			if (row < 0)
-			{
-				if (name == "rowspan")
-				{
-					Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan);
-				}
-				else
-				{
-					Fail(MockupProblems.UnknownAttribute, $"'{name}' is not an attribute. The attributes are {MockupProblems.List(Attributes)}.", keySpan);
-				}
-
-				continue;
-			}
-
-			var owners = AttributeTable[row].On;
-			if (owners.Length > 0 && Array.IndexOf(owners, element.Tag) < 0)
-			{
-				Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {MockupProblems.List(owners)}, and not of '{element.Tag}'.", keySpan);
-				continue;
-			}
-
-			if (value.Kind == MermaidValueKind.String
-				&& value.String.Contains('$', StringComparison.Ordinal)
-				&& Array.IndexOf(ReadForEachRow, name) >= 0
-				&& (name != "value" || element.Tag == "progress"))
-			{
-				var raw = new MockupRawAttribute(name, value.String) { KeyAt = keySpan, ValueAt = valueSpan };
-				element.Raw ??= [];
-				element.Raw.Add(raw);
-				continue;
-			}
-
-			var read = ReadAttribute(element, elementKey, name, value, keySpan, valueSpan);
+			var read = ReadCheckedAttribute(element, elementKey, name, value, keySpan, valueSpan);
 			if (read == AttributeRead.Shown)
 			{
 				shown ??= keySpan;
@@ -1039,7 +1034,6 @@ internal ref partial struct MockupParser
 			{
 				toggled = keySpan;
 			}
-
 		}
 
 		if ((element.Text is not null || element.Runs is not null) && element.Children.Count > 0)
@@ -1052,6 +1046,47 @@ internal ref partial struct MockupParser
 		{
 			CheckToggle(element, shown, toggled);
 		}
+	}
+
+	/// <summary>
+	/// One attribute of an element that is not a use: refused when it is not one of <see cref="AttributeTable"/> or not
+	/// one its tag takes, kept as written when it holds a <c>$</c> and is read for each row, and else read.
+	/// </summary>
+	private AttributeRead ReadCheckedAttribute(MockupElement element, string elementKey, string name, MermaidValue value, YamlSpan keySpan, YamlSpan valueSpan)
+	{
+		var row = Array.IndexOf(Attributes, name);
+		if (row < 0)
+		{
+			if (name == "rowspan")
+			{
+				Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan);
+			}
+			else
+			{
+				Fail(MockupProblems.UnknownAttribute, $"'{name}' is not an attribute. The attributes are {MockupProblems.List(Attributes)}.", keySpan);
+			}
+
+			return AttributeRead.Other;
+		}
+
+		var owners = AttributeTable[row].On;
+		if (owners.Length > 0 && Array.IndexOf(owners, element.Tag) < 0)
+		{
+			Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {MockupProblems.List(owners)}, and not of '{element.Tag}'.", keySpan);
+			return AttributeRead.Other;
+		}
+
+		if (value.Kind == MermaidValueKind.String
+			&& value.String.Contains('$', StringComparison.Ordinal)
+			&& Array.IndexOf(ReadForEachRow, name) >= 0
+			&& (name != "value" || element.Tag == "progress"))
+		{
+			element.Raw ??= [];
+			element.Raw.Add(new MockupRawAttribute(name, value.String) { KeyAt = keySpan, ValueAt = valueSpan, Html = _htmlIndent >= 0 });
+			return AttributeRead.Other;
+		}
+
+		return ReadAttribute(element, elementKey, name, value, keySpan, valueSpan);
 	}
 
 	/// <summary>Refuses a text on a checkbox or a radio, at <paramref name="shown"/>, and <c>checked</c> on another input, at <paramref name="toggled"/>.</summary>
@@ -1526,6 +1561,11 @@ internal ref partial struct MockupParser
 	/// <summary>Where the text of the scalar at <paramref name="span"/> starts: after a quote, or on the line under a block scalar's indicator.</summary>
 	private readonly MockupTextPlace TextPlace(YamlSpan span)
 	{
+		if (_htmlIndent >= 0)
+		{
+			return new(span.Line, span.Column, _htmlIndent);
+		}
+
 		var offset = OffsetOf(span.Line, span.Column);
 		if (offset >= _source.Length)
 		{

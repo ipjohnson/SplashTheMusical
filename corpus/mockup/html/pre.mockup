@@ -1,0 +1,20 @@
+mockup
+html: |
+  <style>
+  :root { padding: 16px; gap: 12px }
+  pre { padding: 8px 12px; border: 1px solid var(--border); background: var(--surface) }
+  </style>
+  <h3>Deploy</h3>
+  <pre>def deploy(plan):
+      if plan.ready:
+          ship(plan)   # now
+
+      return plan
+  </pre>
+  <pre>
+    <code>name      status
+  editor    ok
+  viewer    late
+  </code>
+  </pre>
+canvas: { width: 360 }

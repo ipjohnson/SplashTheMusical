@@ -235,6 +235,7 @@ public class MockupRegistryTests
 	[Row("mockup\ncomponents:\n  Card:\n    body:\n      - blink: x\n", 5, 9, "UnknownTag")]
 	[Row("mockup\nstyle: |\n  .card { float: left }\n", 3, 11, "UnknownProperty")]
 	[Row("mockup\nbody:\n  - p: x\n", 2, 1, "UnknownKey", "A library draws nothing by itself, so it has no 'body'. A source that names it in 'use' draws its components.")]
+	[Row("mockup\nhtml: |\n  <p>x</p>\n", 2, 1, "UnknownKey", "A library draws nothing by itself, so it has no 'html'. A source that names it in 'use' draws its components.")]
 	[Row("mockup\ncanvas: { width: 300 }\n", 2, 1, "UnknownKey", "'canvas' is a key of a source, and a library holds style, components and use.")]
 	[Row("mockup\ncomponents:\n  Card:\n    body:\n      - Missing: x\n", 5, 9, "UnknownComponent")]
 	[Row("mockup\nuse: [nowhere]\n", 2, 7, "UnknownLibrary", "'nowhere' is not a library. The libraries are app and standard.")]

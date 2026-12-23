@@ -1,0 +1,21 @@
+mockup
+html: |
+  <style>
+  :root { padding: 16px; gap: 12px }
+  fieldset { gap: 6px }
+  </style>
+  <form>
+    <fieldset>
+      <legend>Account</legend>
+      <label>Email</label>
+      <input placeholder="you@example.com" type="email">
+      <label>Password</label>
+      <input value="hunter2" type="password">
+    </fieldset>
+  </form>
+  <fieldset>
+    <legend>Notifications</legend>
+    <p>Email me when a plan I follow changes its owner or its due date.</p>
+  </fieldset>
+  <button class="primary">Save</button>
+canvas: { width: 420 }

@@ -85,6 +85,64 @@ public class MockupCorpusTests
 		strays.Should().BeEmpty($"{string.Join('\n', strays)}");
 	}
 
+	/// <summary>
+	/// Each source of <c>corpus/mockup/html</c> is the case of its name with the tree written in <c>html</c>, and draws
+	/// the same boxes on each of the case's pages and the same SVG in each state.
+	/// </summary>
+	[VerifyTest]
+	public void EachHtmlTwinDrawsTheBoxesOfItsCase()
+	{
+		var problems = new List<string>();
+		var twins = Directory.GetFiles(Path.Combine(Corpus, "html"), "*.mockup");
+		Array.Sort(twins, StringComparer.Ordinal);
+		foreach (var file in twins)
+		{
+			var name = Path.GetFileNameWithoutExtension(file);
+			if (!File.Exists(Path.Combine(Corpus, name + ".mockup")))
+			{
+				problems.Add($"{name}: corpus/mockup has no case {name}.mockup");
+				continue;
+			}
+
+			var yaml = Document(name);
+			var html = (MockupDocument)Mockup.Default.Parse(File.ReadAllText(file, Encoding.UTF8));
+			if (!html.HtmlForm || yaml.HtmlForm)
+			{
+				problems.Add($"{name}: the twin is not the html form of a case in the YAML form");
+			}
+
+			foreach (var (page, state) in Pages(name, yaml))
+			{
+				var expected = Boxes(yaml, state);
+				var actual = Boxes(html, state);
+				var line = 0;
+				while (line < expected.Count && line < actual.Count && expected[line] == actual[line])
+				{
+					line++;
+				}
+
+				if (line < expected.Count || line < actual.Count)
+				{
+					problems.Add($"{page}: line {line + 1}: the YAML form has '{(line < expected.Count ? expected[line] : "(none)")}' and the html form '{(line < actual.Count ? actual[line] : "(none)")}'");
+				}
+			}
+
+			var states = new List<string?> { null };
+			states.AddRange(yaml.States.ConvertAll(s => (string?)s.Name));
+			foreach (var state in states)
+			{
+				var options = new RenderOptions { State = state };
+				if (Mockup.Default.RenderSvg(html, options) != Mockup.Default.RenderSvg(yaml, options))
+				{
+					problems.Add($"{name}: the html form draws another SVG in the state {state ?? "(every state)"}");
+				}
+			}
+		}
+
+		twins.Should().NotBeEmpty();
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
 	[VerifyTest]
 	public void ThePresetCasesAreOneTreeInEachPreset()
 	{

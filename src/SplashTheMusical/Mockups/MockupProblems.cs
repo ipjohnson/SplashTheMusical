@@ -4,6 +4,7 @@ namespace SplashTheMusical.Mockups;
 internal static class MockupProblems
 {
 	public const string Yaml = "Yaml";
+	public const string Html = "Html";
 	public const string UnknownKey = "UnknownKey";
 	public const string UnknownTag = "UnknownTag";
 	public const string UnknownAttribute = "UnknownAttribute";

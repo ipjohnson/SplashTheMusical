@@ -1,0 +1,26 @@
+mockup
+canvas: { width: 420 }
+html: |
+  <style>
+    :root { padding: 16px; gap: 12px }
+    .big { width: 40px; height: 40px }
+    .accent { color: var(--accent) }
+  </style>
+  <icon name="mermaid-architecture:cloud" />
+  <div class="row">
+    <icon>mermaid-architecture:database</icon>
+    <p>Databases</p>
+    <div class="spacer"></div>
+    <icon class="big accent" name="mermaid-architecture:server" />
+  </div>
+  <button class="row">
+    <icon name="mermaid-architecture:internet" />
+    <p>Open the site</p>
+  </button>
+  <div class="row">
+    <icon name="mermaid-architecture:disk" />
+    <p>
+      An icon keeps its size in a row too narrow for the text beside it,
+      which wraps.
+    </p>
+  </div>
