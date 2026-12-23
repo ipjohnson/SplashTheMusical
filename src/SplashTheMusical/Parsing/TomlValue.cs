@@ -98,9 +98,9 @@ internal sealed class TomlValue
 
 	public TomlValueKind Kind { get; }
 
-	public int Line { get; }
+	public int Line { get; private set; }
 
-	public int Column { get; }
+	public int Column { get; private set; }
 
 	/// <summary>The line of the key that names the value in its table, or 0 for an item of an array or the root.</summary>
 	public int KeyLine { get; private set; }
@@ -165,6 +165,20 @@ internal sealed class TomlValue
 		value.KeyLine = keyLine;
 		value.KeyColumn = keyColumn;
 		return true;
+	}
+
+	/// <summary>
+	/// Defines an <see cref="TomlTableOrigin.Implicit"/> table by the header at <paramref name="line"/> and
+	/// <paramref name="column"/>, whose key part that names the table is at <paramref name="keyLine"/> and
+	/// <paramref name="keyColumn"/>.
+	/// </summary>
+	internal void DefineByHeader(int line, int column, int keyLine, int keyColumn)
+	{
+		Origin = TomlTableOrigin.Header;
+		Line = line;
+		Column = column;
+		KeyLine = keyLine;
+		KeyColumn = keyColumn;
 	}
 
 	/// <summary>The type's name as TOML gives it, such as <c>offset date-time</c>, or <c>inline table</c> and <c>array of tables</c>.</summary>
