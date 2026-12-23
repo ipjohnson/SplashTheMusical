@@ -233,6 +233,30 @@ public class StmAnimateTests
 		stderr.Should().NotBeEmpty();
 	}
 
+	[VerifyTest]
+	public void AMockupFileIsReadAsAMockup()
+	{
+		const string Source = "---\nanimation: walk\n---\nmockup\nbody:\n  - label: Display name\n  - input: { value: Alex Morgan }\n  - button.primary: Save changes\n";
+		var path = Path.Combine(Path.GetTempPath(), $"stm-animate-{Guid.NewGuid():N}.mockup");
+		File.WriteAllText(path, Source);
+		try
+		{
+			Run("", "animate", "--check", path).Should().Be((0, "", ""));
+
+			var (code, stdout, stderr) = Run("", "animate", "--resolve", path);
+			code.Should().Be(0, stderr);
+			var labels = JsonNode.Parse(stdout)!["steps"]!.AsArray().Select(s => (string?)s!["label"]).ToList();
+			labels.Should().Equal(new[] { "Type Alex Morgan in Display name", "Press Save changes" }, stdout);
+
+			Run("", "animate", "--expand", path).Code.Should().Be(0);
+			Run(Source, "animate", "--check").Code.Should().Be(1);
+		}
+		finally
+		{
+			File.Delete(path);
+		}
+	}
+
 	private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", "Animation", name);
 
 	private static (int Code, string Stdout, string Stderr) Run(string stdin, params string[] args)

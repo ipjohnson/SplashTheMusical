@@ -1,40 +1,22 @@
 # The mockup diagram type
 
-Dec 16, 2026 · with facts from the code at `c8117380`. This is a design. It outlines the syntax. The layout engine,
-the renderer and the rollout each get a design of their own.
+Dec 16, 2026, brought in line with the code at `8311f716` on Dec 23, 2026. This is the type's design: its syntax,
+what its engine lays out and what its renderer draws.
 
-A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset`,
-`canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `header`, `nav`, `main`, `section`, `aside`,
-`footer`, `article`, `ul`, `ol`, `li`, `label`, `span`, `a`, `strong`, `em`, `small`, `button`, `input`, `select`,
-`textarea`, `img`, `icon`, `hr`, `table`, `tr`, `th` and `td` with flex layout, table layout, positioned boxes, text
-and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in`,
-`RenderOptions.State`, `RenderedSvg.States` and `stm render --state` are built. Of [Animation](#animation), the targets, the actions `show`, `hide`, `highlight`,
-`focus`, `callout`, `badge`, `mark`, `clear` and `state`, the presets `build`, `point` and `tour`, and the time a
-step takes to read are built, in both outputs, and so are `walk`, `type` and `press`. [Data](#data) is built: lists
-of rows, a set that is one record with `$set.field`, `each`, `if`, `$field`, a set given as a number of rows,
-`value: auto`, `fill`, `RenderOptions.Data` and `stm render --data`. Of [Components](#components), those a source
-defines are built: `components` with props, slots and their own `style`, a use as a tag, `slot`, `:scope`, and their
-problems. [Libraries](#libraries), `use` and the [registry](#what-a-host-gives-a-render) are built too, with
-`MockupRegistry`, `Mockup.ModuleWith` and the `MockupRegistry` of `ParseOptions` and `RenderOptions`. The built-in
-components and the options of `stm render` that give it presets and libraries are not. A part of this design that is not
-built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
-CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
-[approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
-spread. Runs of text inside a line, `code` and `pre` are built too, with `code` and `pre` measured in Liberation Mono,
-the font STM measures `monospace` with. The attribute output names one family on every text, so it draws a code run
-or a pre in that family at the places measured in Liberation Mono, until ipjohnson/SplashTheMusical#957 gives it a
-monospaced family. The
-warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
-writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints.
-`stm mockup --reference` and `stm mockup --check` of [What an agent is given](#what-an-agent-is-given) are built, and so
-is `stm mockup --components`, the listing of a registry's components. The type is marked experimental, and its syntax and API may change.
+Nearly all of it is built. `Mockup.Default` reads every key of [The body](#the-body) and draws every tag of
+[Elements](#elements) with the selectors and properties of [Styles](#styles), in the presets `wireframe`, `clean` and
+`none`, in every look and in both SVG outputs. States, the animation's actions and presets, data, components, libraries,
+the registry and the built-in components are built, and so are the commands an agent is given. [What is
+built](#what-is-built) goes through the design section by section, and its list [Not built yet](#not-built-yet) names
+each part that is left with its issue. ipjohnson/SplashTheMusical#847 tracks the work. `Mockup` carries
+`[Experimental]` with the id `STM0001`, so its syntax and API may still change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
 tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
 describes the cases and `mise run mockup-oracle`.
 
-The keyword, key, class and option names here are proposals, apart from the ones [Decisions](#decisions) marks as the
-owner's.
+The keyword, key, class and option names here are the ones the code reads. While the type is experimental, any of
+them that [Decisions](#decisions) does not mark as the owner's may change.
 
 ## Summary
 
@@ -69,6 +51,7 @@ as SVG, in both SVG outputs and in every look.
 ## Contents
 
 - [What an author and a host get](#what-an-author-and-a-host-get)
+- [What is built](#what-is-built)
 - [Decisions](#decisions)
 - [An example](#an-example)
 - [The file](#the-file)
@@ -119,6 +102,48 @@ as SVG, in both SVG outputs and in every look.
   what was drawn.
 - The same source gives the same SVG in .NET, Dart and TypeScript, because the type is written in the subset
   InauguralSwim transpiles.
+
+## What is built
+
+Each section of this design and what of it the code does, as of the date above.
+
+| Section | Built |
+|---|---|
+| [The file](#the-file) | The front matter's `title`, `config` and `animation`, the keyword, the file type `.mockup`, and the module that `Mermaid.CoreModules` does not list. `stm render`, `parse`, `format`, `animate` and `mockup` read a file named `.mockup` with it |
+| [The body](#the-body) | Every key of the table |
+| [Elements](#elements) | Every tag and attribute of the tables, the controls, images and icons, text in YAML, a fieldset's legend, text inside a line, kept spaces, and the canonical form, which `MockupWriter` writes |
+| [Styles](#styles) | Every selector and property of the tables, `display`, auto margins, grids, the approximated properties, custom properties from the preset and the look, and tables |
+| [Presets](#presets) | `wireframe`, `clean` and `none`, each with every class, a host's own preset, and the hand-drawn look through `MockupSketch` |
+| [States](#states) | `states`, `in`, `RenderOptions.State`, `RenderedSvg.States` and `stm render --state` |
+| [Animation](#animation) | Every action and preset of its tables, the frames of the states and their crossfade, a walk with its options, the pace, and the drawing of a control's text, caret and focus ring and of the pointer |
+| [Data](#data) | Sets as rows, records and numbers of rows, `each`, `if`, `$field`, `$set.field`, `value: auto`, `fill`, `RenderOptions.Data` and `stm render --data` |
+| [Components](#components) | A source's own components, libraries and `use`, and the library `standard` of every component [docs/mockup-components.md](mockup-components.md) designs, in `wireframe` and `clean` |
+| [What a host gives a render](#what-a-host-gives-a-render) | `MockupRegistry` with `Build`, `With`, `Version` and `Components`, `Mockup.ModuleWith`, the registry of `ParseOptions` and `RenderOptions`, and the command's `--preset`, `--library`, `--default-preset` and `--default-library` |
+| [Problems](#problems) | Every error, warning and limit of the section |
+| [What an agent is given](#what-an-agent-is-given) | `stm mockup --reference`, `Mockup.Reference`, `stm mockup --components` and `stm mockup --check` |
+| [The engine](#the-engine) | PickwickTriplets, with flex layout, tables, simple grids and a fieldset's legend, held to Chromium by `corpus/mockup` and to InauguralSwim's subset by CI's `swim-mockup` job |
+
+### Not built yet
+
+- **The cost.** No mockup is in the benchmark set, and the cascade tries every rule on every element, so [Cost](#cost)
+  is not measured. ipjohnson/SplashTheMusical#1066.
+- **A walk's `type` with `text: auto`.** It is the error `STM-A005`, which says to write the text.
+  ipjohnson/SplashTheMusical#1067.
+- **`wireframe`'s `--warn` on its background.** Its text has a contrast of 4.2 to 1 on white, so a `.warn` text gets
+  the warning `LowContrast`, as the [example](#an-example)'s second row does. ipjohnson/SplashTheMusical#1068.
+- **A monospaced family in the attribute output.** That output names one family on every text, so a `code` run or a
+  `pre` is drawn in it at the places measured in Liberation Mono. ipjohnson/SplashTheMusical#957.
+- **The type's folder in InauguralSwim's subset.** `mise run swim-mockup-core` prints what swim refuses in
+  `src/SplashTheMusical/Mockups` and the core code it reaches, and CI does not run it. ipjohnson/SplashTheMusical#934.
+- **A mockup in mermaid.js**, as [In mermaid.js](#in-mermaidjs) gives. ipjohnson/SplashTheMusical#851.
+
+These issues of ipjohnson/SplashTheMusical add to the design and are not part of it:
+
+- A select drawn open with its options, #910.
+- Disabled, invalid and mixed controls, #911.
+- A host's images in `img`, #912.
+- A diagram inside a mockup, #913.
+- A body written as HTML, #1053, and `stm mockup --from-html`, #1029.
 
 ## Decisions
 
@@ -216,7 +241,9 @@ body:
 The source has three states. The table is hidden in Empty, the note is hidden in the other two, and the overlay with
 its dialog is drawn only in Dialog. The animation plays the three as a tour.
 
-Drawn, the three states are these. Each picture is the canvas at 720 px wide, and all three have the same height.
+Drawn by `stm render --state` in `wireframe`, the three states are these. Each picture is the canvas at 720 px wide,
+drawn at twice its size, and all three have the same height. They are drawn from the body without the front matter,
+as a reader who flips the tabs sees each state.
 
 **Empty**
 
@@ -228,11 +255,10 @@ Drawn, the three states are these. Each picture is the canvas at 720 px wide, an
 
 **List**
 
-![The Plans screen in the state List: the toolbar, and a table of two plans, Ship the editor with 12 of 14 steps and a green bar, and Delete version 1 with 3 of 20 steps and an amber bar](mockup/list.png)
+![The Plans screen in the state List: the toolbar, and a table of two plans, Ship the editor in green with 12 of 14 steps, and Delete version 1 in amber with 3 of 20 steps](mockup/list.png)
 
-The pictures are Chromium's drawing of the example's tree as HTML, with a `wireframe` preset written for them. They
-are not STM's output, and the preset's look is not decided. They were drawn from the tree before the dialog got its
-`.overlay`.
+`stm mockup --check` of the example gives one warning, `LowContrast` on the amber text of Delete version 1, which
+ipjohnson/SplashTheMusical#1068 tracks.
 
 ## The file
 
@@ -252,8 +278,8 @@ Other front matter keys are dropped without an error, as today.
 
 **The file type.** A mockup is not one of Mermaid's diagram types. STM's own entry points refuse a mockup in a
 `mermaid` fence. `Mermaid.Default` refuses the keyword, and `stm render` adds the type's module only for a file named
-`.mockup`. The type has an entry point, a file extension and a fence name of its own. The fence name proposed is
-`mockup`, and the extension `.mockup`.
+`.mockup`. The type has an entry point, `Mockup.Default`, and the file extension `.mockup`. STM reads no Markdown, so
+the fence name is a host's. The name this design gives a host is `mockup`.
 
 **In mermaid.js.** A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence, as
 decision 25 has it. ipjohnson/SplashTheMusical#851 builds the package. It is a second way to draw the same source, so
@@ -644,10 +670,9 @@ A selector with `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` na
 Its rule matches nothing, with the warning `Approximated`. Every other selector, every at-rule and `!important` is a
 problem.
 
-`CssSelector` and `CssMatcher` hold the combinators, `:not()`, `:nth-of-type()` and `:root` today, for the selectors
-STM writes into an SVG. New with this type are a reader of CSS text, `:first-child`, `:last-child`, `:nth-child()`,
-`:scope`, `[type=...]` and `[checked]`, the table of properties below, `var()` and the rule of a component's reach.
-None of the source's CSS is written to the SVG as text: it is resolved to boxes and paint, so `CssDeclaration`'s
+`MockupCssReader` reads the CSS text into rules of `MockupSelector`, and `MockupCascade` matches them, with the rule of
+a component's reach. They are apart from `CssSelector` and `CssMatcher`, which hold the selectors STM writes into an
+SVG. None of the source's CSS is written to the SVG as text: it is resolved to boxes and paint, so `CssDeclaration`'s
 allowlist stays as it is.
 
 ### Properties
@@ -954,7 +979,7 @@ without the element.
 
 | Action | Takes | What plays |
 |---|---|---|
-| `type` | `{ at, text }`, where `at` is an `input` or a `textarea`, and `text` is the value, `auto` or left out for the control's `value` | The pointer moves to the control and clicks it. The control takes the focus ring and a caret, its placeholder goes, and the text appears one character at a time, as [Pace](#pace) times it. A `password` shows a dot for each character |
+| `type` | `{ at, text }`, where `at` is an `input` or a `textarea`, and `text` is the value, `auto` or left out for the control's `value`. `auto` is not built yet, as ipjohnson/SplashTheMusical#1067 gives | The pointer moves to the control and clicks it. The control takes the focus ring and a caret, its placeholder goes, and the text appears one character at a time, as [Pace](#pace) times it. A `password` shows a dot for each character |
 | `press` | A target, which is a `button`, an `a`, a checkbox, a radio or a `select` | The pointer moves to the target and clicks it. A button or a link shows its pressed look for the click. A checkbox or a radio turns on. A `select` shows its `value` after the click, and its list of options is not drawn |
 
 `type` and `press` are drawn and run nothing, as decision 7 has it. A press that should lead to another state is
@@ -1009,8 +1034,8 @@ browser's Tab key would: the `input`, `select`, `textarea`, `button` and `a` ele
 out one with the class `disabled`.
 
 - **An `input` or a `textarea`** with a `value`, or with `value: auto` or `fill: auto`, is a `type` of that value.
-  One with no value is left out, so a field the author leaves empty stays empty. Until
-  [values STM makes up](#values-stm-makes-up) are built, only a written value counts.
+  One with no value is left out, so a field the author leaves empty stays empty. A value STM makes up is typed as
+  [Values STM makes up](#values-stm-makes-up) gives it.
 - **A checkbox or a radio** that is `checked` is a `press`. A `select` with a `value` is a `press`.
 - **One button is pressed, and it ends the walk.** It is the first `button` or `a` with the class `primary`, or
   else the last `button` in document order. It is pressed after every other control the walk visits, wherever it
@@ -1384,8 +1409,7 @@ it, from `MockupStandard.UseClasses`.
 - **Not logic.** It has `if` on a prop, and no computed prop, no condition of another kind and no script. Its body
   has no `each`, because it sees no data set. A use repeats instead, with `each` on the use.
 
-Components come after everything above in the rollout, and the built-in ones come with them. They add no property
-and no layout rule.
+Components add no property and no layout rule.
 
 ## What a host gives a render
 
@@ -1467,7 +1491,7 @@ As built, the registry does these too:
   `MermaidDocument` draws with the registry its parse read, and `RenderOptions.MockupRegistry` is read when a render
   parses its source.
 - **The cascade tries every rule on every element**, as it does for a source's rules. The lookup of a rule by the tag,
-  class or id its selector ends in is not built.
+  class or id its selector ends in is not built, and ipjohnson/SplashTheMusical#1066 builds it.
 
 **What consumers do with them.** These are each consumer's to design, and they are here to show what the inputs are
 for.
@@ -1514,7 +1538,7 @@ A problem has a line, a column, a code and a message that says what to write, as
 
 ```text
 plans.mockup:14:7: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.
-plans.mockup:22:9: error UnknownTag: 'detials' is not a tag. The tags are div, p, h1 to h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, code, button, input, select, textarea, img, icon, hr, table, tr, th and td.
+plans.mockup:22:9: error UnknownTag: 'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, pre, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th, td, b, i, u, s, mark, kbd, code, blockquote, figure, figcaption, form, thead, tbody, tfoot, fieldset, legend, option, caption, progress, details, summary and dialog.
 plans.mockup:9:23: warning Approximated: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)' is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).
 plans.mockup:31:11: warning TextCut: The text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut. Give its box more room, or the text fewer words.
 ```
@@ -1603,11 +1627,13 @@ start with `Dread`. A source still writes `mockup`.
 - **It is written in InauguralSwim's subset from its first commit**, with `swim check` on its folder, as
   `tools/swim/check.sh` holds `src/SplashTheMusical.Layout/DeathRattleDazzle`.
 
-The engine's design is a document of its own.
+The engine has no design of its own. [corpus/mockup/README.md](../corpus/mockup/README.md) describes the cases that
+hold it to Chromium.
 
 ## Cost
 
-These are goals. Nothing is measured, because nothing is built.
+These are goals, and none is measured yet. ipjohnson/SplashTheMusical#1066 adds the benchmarks and the cascade's
+lookup of a rule.
 
 - **A large mockup loads and renders in under 5 ms under AOT.** Large is 1,000 elements after every component and
   repeat has run, with its registry already built. A screen such as AgentDriver's New chat is 139.
