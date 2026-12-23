@@ -20,12 +20,13 @@ internal ref partial struct MockupParser
 	[
 		("body", "body:\n  - p.note: No plans yet.", "The element tree, a list. Needed"),
 		("style", "style: |\n  .note { color: var(--muted) }", "CSS text, in a '|' block"),
-		("preset", "preset: clean", $"{MockupProblems.List(MockupPresets.Names, "or")}. {MockupPresets.Default} when left out"),
+		("preset", "preset: clean", $"{MockupProblems.List(MockupPresets.Names, "or")}, or the host's own. {MockupPresets.Default} when left out"),
 		("canvas", "canvas: { width: 480 }", "In px. 800 wide, and as tall as the content, when left out"),
 		("states", "states: [Empty, List]", "The screen's states. The first is the default"),
 		("data", "data: { people: 5 }", "Named sets: rows for 'each', a record for $user.name, or a number of rows made up"),
 		("fill", "fill: auto", "Makes up a value for each empty input, select and textarea. { seed: 2 } gives others"),
 		("components", "components: { Chip: { props: { text: x }, body: [span.chip: $text] } }", "Parts used as tags: '- Chip: Blocked'"),
+		("use", "use: [app]", "The libraries of components the host gives, by name"),
 	];
 
 	private static readonly string[] BodyKeys = BuildBodyKeys();
@@ -157,7 +158,7 @@ internal ref partial struct MockupParser
 	private readonly List<(MockupDataSet Set, MockupRow Row)> _rows = [];
 
 	/// <summary>When it is not <c>null</c>, a problem is given once for each place, as each copy of a repeat is checked.</summary>
-	private HashSet<(int Line, int Column)>? _onePerPlace;
+	private HashSet<(string? File, int Line, int Column)>? _onePerPlace;
 
 	/// <summary>The elements and runs of the drawn tree so far, which are held to <see cref="ResourceLimits.MaxElements"/>.</summary>
 	private int _drawn;
@@ -177,6 +178,15 @@ internal ref partial struct MockupParser
 	/// <summary>The use whose component's body is being drawn, the innermost, or <c>null</c> outside every body.</summary>
 	private MockupUseScope? _scope;
 
+	/// <summary>
+	/// The name of the library the problems found now are in: the file being read or checked, or while a source is
+	/// drawn, the library whose component's body is being drawn. <c>null</c> in the source.
+	/// </summary>
+	private string? _fileName;
+
+	/// <summary>The library whose bodies are being checked, which resolves the names of their uses, or <c>null</c>.</summary>
+	private MockupLibrary? _library;
+
 	private MockupParser(ReadOnlySpan<char> source, MockupParseContext context)
 	{
 		_source = source;
@@ -192,31 +202,7 @@ internal ref partial struct MockupParser
 
 	private MockupDocument? Read()
 	{
-		var start = _context.BodyStart + MockupDocument.Type.Length;
-		var lineEnd = _source[start..].IndexOf('\n');
-		var yamlStart = lineEnd < 0 ? _source.Length : start + lineEnd + 1;
-		var (line, column) = PlaceOf(start);
-		var rest = _source[start..(lineEnd < 0 ? _source.Length : start + lineEnd)].Trim();
-		if (rest.Length > 0 && rest[0] != '#')
-		{
-			return Fail(MockupProblems.Yaml, "The keyword line holds only 'mockup'. The body starts on the next line.", line, column);
-		}
-
-		var problems = new List<MermaidDiagnostic>();
-		var value = YamlReader.Read(_source[yamlStart..], problems, _context.Limits, line + 1, 1, _context.Checkpoint, _spans, plainText: true);
-		foreach (var problem in problems)
-		{
-			if (Unquoted(problem) is { } unquoted)
-			{
-				_context.Add(unquoted);
-			}
-			else
-			{
-				_context.Add(problem with { Code = MockupProblems.Yaml });
-			}
-		}
-
-		if (value is null)
+		if (ReadYaml(out var line) is not { } value)
 		{
 			return null;
 		}
@@ -233,6 +219,7 @@ internal ref partial struct MockupParser
 
 		var document = new MockupDocument();
 		var hasBody = false;
+		var presetWritten = false;
 		for (var i = 0; i < value.Entries.Count; i++)
 		{
 			var pair = value.EntryAt(i);
@@ -255,6 +242,7 @@ internal ref partial struct MockupParser
 
 					break;
 				case "preset":
+					presetWritten = true;
 					ReadPreset(entry, valueSpan, document);
 					break;
 				case "canvas":
@@ -273,7 +261,7 @@ internal ref partial struct MockupParser
 					ReadComponents(entry, valueSpan, document);
 					break;
 				case "use":
-					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads {MockupProblems.List(BodyKeys)}.", keySpan);
+					ReadUses(entry, valueSpan, document.Uses);
 					break;
 				default:
 					Fail(MockupProblems.UnknownKey, $"'{key}' is not a key of a mockup. The keys are {MockupProblems.List(BodyKeys)}.", keySpan);
@@ -286,6 +274,7 @@ internal ref partial struct MockupParser
 			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
 		}
 
+		ResolveFiles(document, presetWritten);
 		CheckUses(document);
 		CheckRepeatIds(document.Body, false);
 		var found = _context.Diagnostics.Count;
@@ -307,6 +296,42 @@ internal ref partial struct MockupParser
 		}
 
 		return _failed ? null : document;
+	}
+
+	/// <summary>
+	/// The YAML after the keyword line, or <c>null</c> with its problems, and in <paramref name="line"/> the keyword's
+	/// line. The keyword line holds nothing else but a comment.
+	/// </summary>
+	private MermaidValue? ReadYaml(out int line)
+	{
+		var start = _context.BodyStart + MockupDocument.Type.Length;
+		var lineEnd = _source[start..].IndexOf('\n');
+		var yamlStart = lineEnd < 0 ? _source.Length : start + lineEnd + 1;
+		var place = PlaceOf(start);
+		line = place.Line;
+		var column = place.Column;
+		var rest = _source[start..(lineEnd < 0 ? _source.Length : start + lineEnd)].Trim();
+		if (rest.Length > 0 && rest[0] != '#')
+		{
+			Fail(MockupProblems.Yaml, "The keyword line holds only 'mockup'. The body starts on the next line.", line, column);
+			return null;
+		}
+
+		var problems = new List<MermaidDiagnostic>();
+		var value = YamlReader.Read(_source[yamlStart..], problems, _context.Limits, line + 1, 1, _context.Checkpoint, _spans, plainText: true);
+		foreach (var problem in problems)
+		{
+			if (Unquoted(problem) is { } unquoted)
+			{
+				_context.Add(unquoted);
+			}
+			else
+			{
+				_context.Add(problem with { Code = MockupProblems.Yaml });
+			}
+		}
+
+		return value;
 	}
 
 	/// <summary>Draws the tree and checks the drawn copies, with <paramref name="placed"/> when the written tree's parents are right.</summary>
@@ -364,9 +389,16 @@ internal ref partial struct MockupParser
 			Data = data,
 			Rules = written.Rules,
 			States = written.States,
+			Uses = written.Uses,
+			Libraries = written.Libraries,
+			Visible = written.Visible,
+			Shadowed = written.Shadowed,
 		});
 		document.StyleText = written.StyleText;
 		document.Preset = written.Preset;
+		document.DefaultPreset = written.DefaultPreset;
+		document.PresetFile = written.PresetFile;
+		document.Files = written.Files;
 		document.CanvasWidth = written.CanvasWidth;
 		document.CanvasHeight = written.CanvasHeight;
 		document.FillSeed = written.FillSeed;
@@ -506,10 +538,14 @@ internal ref partial struct MockupParser
 	{
 		var rowsSeen = false;
 		var footSeen = false;
+		var file = _fileName;
 		for (var index = 0; index < elements.Count; index++)
 		{
 			var element = elements[index];
 			var tag = element.Tag;
+
+			// A library's component draws elements of its file, and a problem of their place is there.
+			_fileName = element.File;
 
 			// What a use draws, and where its children go, is known only in the drawn tree, which is checked again.
 			if (element.IsUse || parent is { IsUse: true })
@@ -606,6 +642,8 @@ internal ref partial struct MockupParser
 
 			CheckParents(element.Children, element);
 		}
+
+		_fileName = file;
 	}
 
 	/// <summary>The tag whose first child <paramref name="tag"/> is, or <c>null</c> for a tag that may stand anywhere.</summary>
@@ -663,9 +701,9 @@ internal ref partial struct MockupParser
 			return;
 		}
 
-		if (!MockupPresets.Has(name))
+		if (_context.Files.Preset(name) is null)
 		{
-			Fail(MockupProblems.UnknownPreset, $"'{name}' is not a preset. The presets are {MockupProblems.List(MockupPresets.Names)}.", span);
+			Fail(MockupProblems.UnknownPreset, $"'{name}' is not a preset. The presets are {MockupProblems.List(_context.Files.PresetNames())}.", span);
 			return;
 		}
 
@@ -1134,7 +1172,22 @@ internal ref partial struct MockupParser
 				if (Text(value, name, valueSpan) is { } css)
 				{
 					element.StyleText = css;
-					MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, _context.Add);
+					if (_fileName is not { } file)
+					{
+						MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, _context.Add);
+					}
+					else
+					{
+						// A library's body read again for a use's props: its problems and declarations are in the library.
+						var from = element.Style.Count;
+						var context = _context;
+						MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, problem => context.Add(MockupProblems.InFile(problem, file)));
+						for (var i = from; i < element.Style.Count; i++)
+						{
+							var declaration = element.Style[i];
+							element.Style[i] = declaration.In(file);
+						}
+					}
 				}
 
 				break;
@@ -1279,7 +1332,7 @@ internal ref partial struct MockupParser
 				: NoElement(MockupProblems.UnknownTag, $"'{tag}' is not a tag. The tags are {MockupProblems.List(Tags)}.", tagSpan);
 		}
 
-		var element = new MockupElement { Tag = tag, Line = span.Line, Column = span.Column };
+		var element = new MockupElement { Tag = tag, Line = span.Line, Column = span.Column, File = _fileName };
 		var at = tagEnd < 0 ? text.Length : tagEnd;
 		while (at < text.Length)
 		{
@@ -1548,12 +1601,12 @@ internal ref partial struct MockupParser
 	private MockupDocument? Fail(string code, string message, int line, int column, int length = 0)
 	{
 		_failed = true;
-		if (_onePerPlace is not null && !_onePerPlace.Add((line, column)))
+		if (_onePerPlace is not null && !_onePerPlace.Add((_fileName, line, column)))
 		{
 			return null;
 		}
 
-		_context.Add(MockupProblems.Error(code, _prefix + message, line, column, length));
+		_context.Add(MockupProblems.Error(code, _prefix + message, line, column, length, _fileName));
 		return null;
 	}
 

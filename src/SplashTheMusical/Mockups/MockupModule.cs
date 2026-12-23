@@ -9,9 +9,12 @@ namespace SplashTheMusical.Mockups;
 /// The module of the diagram type <c>mockup</c>, STM's own type that docs/mockup.md designs. <see cref="Mermaid.CoreModules"/>
 /// does not list it, so only a <see cref="Mermaid"/> that is given it, as <see cref="Mockup.Default"/> is, reads the keyword.
 /// </summary>
-internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
+internal sealed class MockupModule(MockupFiles files) : DiagramModule<MockupDocument, MockupLayout>
 {
-	internal static MockupModule Instance { get; } = new();
+	internal static MockupModule Instance { get; } = new(MockupFiles.Own);
+
+	/// <summary>The presets and libraries a parse reads its source with, unless its options give others.</summary>
+	internal MockupFiles Files { get; } = files;
 
 	public override string DiagramType => MockupDocument.Type;
 
@@ -104,18 +107,19 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 
 	internal override string? SourceOf(MermaidDocument document) => (document as MockupDocument)?.Source;
 
-	public override bool Detect(ReadOnlySpan<char> text) =>
-		text.StartsWith(MockupDocument.Type, StringComparison.Ordinal)
-		&& (text.Length == MockupDocument.Type.Length || char.IsWhiteSpace(text[MockupDocument.Type.Length]));
+	public override bool Detect(ReadOnlySpan<char> text) => MockupDocument.StartsWithType(text);
 
 	protected override MockupDocument? AsDocument(MermaidDocument document) => document as MockupDocument;
 
 	protected override MockupLayout? AsLayout(DiagramLayout layout) => layout as MockupLayout;
 
-	public override MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+	public override MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => Parse(source, context, Files);
+
+	/// <summary>The document, with <paramref name="files"/> the presets and libraries its <c>preset</c> and <c>use</c> name.</summary>
+	internal MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context, MockupFiles files)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return MockupParser.Parse(source, new MockupParseContext(context.BodyStart, context.Limits, context.Checkpoint, context.DiagnosticList));
+		return MockupParser.Parse(source, new MockupParseContext(context.BodyStart, context.Limits, context.Checkpoint, context.DiagnosticList) { Files = files });
 	}
 
 	public override void Write(MockupDocument document, StringBuilder output)
@@ -142,6 +146,11 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 			}
 
 			(shown, final) = (names, last?.Name);
+		}
+
+		foreach (var warning in document.Shadowed)
+		{
+			context.Report(warning);
 		}
 
 		var layout = MockupLayoutStep.Run(document, RenderContext(context, shown: shown, final: final));

@@ -187,7 +187,8 @@ internal sealed class MockupWarnings
 				MockupProblems.OffCanvas,
 				$"'{Key(element)}' is drawn outside the canvas of {Pixels(canvasWidth)} by {Pixels(canvasHeight)} px: it {MockupProblems.List(crossed)}. Make it smaller or move it{canvas}.",
 				element.Line,
-				element.Column));
+				element.Column,
+					file: element.File));
 		}
 
 		return true;
@@ -254,7 +255,8 @@ internal sealed class MockupWarnings
 				MockupProblems.TextCut,
 				$"The text '{Quote(text)}' {cut}. Give its box more room, or the text fewer words.",
 				owner.Line,
-				owner.Column));
+				owner.Column,
+					file: owner.File));
 		}
 
 		CheckContrast(owner, text, style.Color, background);
@@ -295,7 +297,8 @@ internal sealed class MockupWarnings
 				MockupProblems.TextCut,
 				$"The text '{Quote(text)}' {cut}. Give its box more room, or the text fewer words.",
 				element.Line,
-				element.Column));
+				element.Column,
+					file: element.File));
 		}
 
 		// A placeholder and an alt are drawn dimmed on purpose, so only a value is held to the contrast.
@@ -320,7 +323,8 @@ internal sealed class MockupWarnings
 				MockupProblems.LowContrast,
 				$"The text '{Quote(text)}' is {Rgb(drawn)} on {Rgb(background)}, a contrast of {JsNumber.ToString(Math.Floor(ratio * 10) / 10)} to 1, under {JsNumber.ToString(MinContrast)} to 1. Give it a darker or a lighter color, or its box another background.",
 				element.Line,
-				element.Column));
+				element.Column,
+					file: element.File));
 		}
 	}
 

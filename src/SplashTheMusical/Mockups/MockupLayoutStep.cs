@@ -131,7 +131,7 @@ internal static class MockupLayoutStep
 				$"'{declaration.Property}: {declaration.Value}' is drawn without it on the run '{tag}'. A run is not a box, and takes only color, font-family, font-size, font-weight, font-style, text-decoration and background.",
 				declaration.Line,
 				declaration.Column)
-			{ Code = MockupProblems.Approximated, Length = declaration.Length });
+			{ Code = MockupProblems.Approximated, Length = declaration.Length, File = declaration.File });
 		}
 
 		context.Checkpoint.Check();
@@ -555,5 +555,5 @@ internal static class MockupLayoutStep
 	}
 
 	private static MermaidParseException Problem(string code, MockupNode node, string message) =>
-		new(MockupProblems.Error(code, message, node.Element?.Line ?? 0, node.Element?.Column ?? 0));
+		new(MockupProblems.Error(code, message, node.Element?.Line ?? 0, node.Element?.Column ?? 0, file: node.Element?.File));
 }

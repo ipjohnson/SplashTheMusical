@@ -1493,7 +1493,7 @@ internal ref struct MockupRenderer
 					$"The icon '{name}' is not one the host gives, so it is drawn as the unknown icon. A name is the pack's prefix and the icon's name, such as mdi:magnify.",
 					element.Line,
 					element.Column)
-				{ Code = MockupProblems.UnknownIcon });
+				{ Code = MockupProblems.UnknownIcon, File = element.File });
 			}
 
 			icon = MermaidIcons.Unknown;

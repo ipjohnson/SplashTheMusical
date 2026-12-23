@@ -22,6 +22,16 @@ public static class Mockup
 	/// <summary>The module of the type, for a <see cref="Mermaid"/> a host builds with its own options.</summary>
 	public static IDiagramModule Module => MockupModule.Instance;
 
+	/// <summary>
+	/// A module of the type whose sources take their presets and libraries from <paramref name="registry"/>, unless a
+	/// call's <see cref="ParseOptions.MockupRegistry"/> or <see cref="RenderOptions.MockupRegistry"/> gives another.
+	/// </summary>
+	public static IDiagramModule ModuleWith(MockupRegistry registry)
+	{
+		ArgumentNullException.ThrowIfNull(registry);
+		return ReferenceEquals(registry, MockupRegistry.Default) ? MockupModule.Instance : new MockupModule(registry.Files);
+	}
+
 	/// <summary>An instance with the default options that reads mockups besides every type <see cref="Mermaid.Default"/> reads.</summary>
 	public static Mermaid Default { get; } = new(modules: [MockupModule.Instance]);
 

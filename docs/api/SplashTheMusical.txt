@@ -162,6 +162,7 @@ public readonly record struct MermaidDiagnostic : IEquatable<MermaidDiagnostic>
   public override string ToString()
   public string Message { get; init; }
   public string? Code { get; init; }
+  public string? File { get; init; }
 public sealed record MermaidDirective : IEquatable<MermaidDirective>
   public MermaidDirective(string Type, MermaidValue? Arguments)
   public MermaidValue? Arguments { get; init; }
@@ -255,9 +256,22 @@ public enum MermaidValueKind : byte
 public static class Mockup
   public const string DiagnosticId = "STM0001"
   public static IDiagramModule Module { get; }
+  public static IDiagramModule ModuleWith(MockupRegistry registry)
   public static Mermaid Default { get; }
   public static string Reference { get; }
+public sealed class MockupRegistry
+  public IReadOnlyList<MermaidDiagnostic> Warnings { get; }
+  public IReadOnlyList<string> DefaultLibraries { get; }
+  public IReadOnlyList<string> Libraries { get; }
+  public IReadOnlyList<string> Presets { get; }
+  public MockupRegistry With(string name, string text)
+  public MockupRegistry? Base { get; }
+  public static MockupRegistry Build(IReadOnlyDictionary<string, string>? presets = null, IReadOnlyDictionary<string, string>? libraries = null, string? defaultPreset = null, IReadOnlyList<string>? defaultLibraries = null, MockupRegistry? baseRegistry = null)
+  public static MockupRegistry Default { get; }
+  public string DefaultPreset { get; }
+  public string Version { get; }
 public sealed record ParseOptions : IEquatable<ParseOptions>
+  public MockupRegistry? MockupRegistry { get; init; }
   public ParseOptions()
   public ResourceLimits? Limits { get; init; }
 public sealed record RenderOptions : IEquatable<RenderOptions>
@@ -269,6 +283,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public IReadOnlyDictionary<string, string>? Data { get; init; }
   public MermaidStyles? Styles { get; init; }
   public MermaidValue? SiteConfig { get; init; }
+  public MockupRegistry? MockupRegistry { get; init; }
   public RenderOptions()
   public ResourceLimits? Limits { get; init; }
   public StrictStyling? StrictStyling { get; init; }

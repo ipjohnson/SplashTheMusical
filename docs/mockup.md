@@ -14,7 +14,9 @@ step takes to read are built, in both outputs, and so are `walk`, `type` and `pr
 of rows, a set that is one record with `$set.field`, `each`, `if`, `$field`, a set given as a number of rows,
 `value: auto`, `fill`, `RenderOptions.Data` and `stm render --data`. Of [Components](#components), those a source
 defines are built: `components` with props, slots and their own `style`, a use as a tag, `slot`, `:scope`, and their
-problems. Libraries, `use`, `MockupRegistry` and the built-in components are not. A part of this design that is not
+problems. [Libraries](#libraries), `use` and the [registry](#what-a-host-gives-a-render) are built too, with
+`MockupRegistry`, `Mockup.ModuleWith` and the `MockupRegistry` of `ParseOptions` and `RenderOptions`. The built-in
+components and the options of `stm render` that give it presets and libraries are not. A part of this design that is not
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
@@ -1334,6 +1336,35 @@ gives that to every parse and render.
   `RenderOptions` take one for a single call, as a host with many projects needs. A parse takes it too, because a
   component's name and props are checked when the source is parsed.
 - **Read by tools.** `stm` lists the components and props of a registry, which is what a host hands an agent.
+
+As built, the registry does these too:
+
+- **A name is a CSS identifier**, such as `app` or `design-system`, and never a path. One name is a preset or a
+  library, not both. A file of a registry replaces one of the same name in the registry it is built on.
+- **A preset holds only `style`**, with a rule for each class of [Presets](#presets). Its custom properties start
+  from `wireframe`'s and its `:root` rule sets its own. A library holds `style`, `components` and `use`, and a key of a
+  source, such as `canvas` or `body`, is a problem in either. A file may have front matter, which is read and dropped.
+- **A library has no states**, so an `in` in the body of one of its components is a problem that says to give the use
+  `in`.
+- **A use resolves where it is written.** A use in a library's body names a component that library sees: its own,
+  then those of the libraries it uses. A source's own components and its libraries' never replace one a library's
+  body names.
+- **Checked when it is built.** The build checks each library's uses of components, their props and slots, a
+  component that uses itself, and each `$name` and `if` its bodies read. A problem that only a source's props or
+  place make, such as a `tr` that a source uses outside a table, is found when that source is parsed, and it too has
+  the library's file.
+- **A problem names its file** in `MermaidDiagnostic.File`, the name the host gave, with the line and the column in
+  that file. A warning of the render about a library's element or declaration names it the same way.
+- **Two libraries that define one name.** Of a source's libraries, the default libraries and then those of `use`,
+  the later wins, and the render gives the warning `Shadowed` at the later's name in `use`. A library that uses two
+  such gives it in `MockupRegistry.Warnings` when it is built.
+- **`Version`** is two 32-bit FNV-1a hashes of each file's kind, name and text, of the defaults and of the version of
+  the registry under it, as 16 hexadecimal digits, so it is the same in every process and package.
+- **`With` checks again** only the libraries whose files, or those of the libraries they use, changed. A render of a
+  `MermaidDocument` draws with the registry its parse read, and `RenderOptions.MockupRegistry` is read when a render
+  parses its source.
+- **The cascade tries every rule on every element**, as it does for a source's rules. The lookup of a rule by the tag,
+  class or id its selector ends in is not built.
 
 **What consumers do with them.** These are each consumer's to design, and they are here to show what the inputs are
 for.
