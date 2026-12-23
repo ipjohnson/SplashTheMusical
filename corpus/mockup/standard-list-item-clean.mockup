@@ -1,0 +1,19 @@
+mockup
+preset: clean
+canvas: { width: 400 }
+style: |
+  :root { padding: 16px; gap: 8px }
+body:
+  - ListItem: Inbox
+  - ListItem: { text: Alex Morgan, supporting_text: Owns the editor and the release notes, leading_avatar: AM, trailing_supporting_text: 2h }
+  - ListItem: { text: Launch video, supporting_text: 3 minutes, leading_video_thumbnail: Thumbnail }
+  - ListItem:
+      text: Notifications
+      leading_icon: material-symbols:notifications
+      children:
+        - button: "On"
+  - ListItem:
+      text: Email me a summary
+      children:
+        - input: { slot: leading, type: checkbox, checked: "true" }
+  - ListItem.disabled: { text: Delete the plan, leading_icon: material-symbols:delete, trailing_icon: material-symbols:chevron-right }

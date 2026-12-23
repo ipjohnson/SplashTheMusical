@@ -40,7 +40,7 @@ internal sealed class MockupFile(string name, string text, MockupFileKind kind)
 /// A library as a registry resolves it: the libraries whose rules reach a drawing that uses it, those it uses before
 /// it, and the components a use in its bodies, or in a source that uses it, names.
 /// </summary>
-internal sealed class MockupLibrary(MockupFile file, List<MockupFile> order, Dictionary<string, MockupComponent> components, List<string> names)
+internal sealed class MockupLibrary(MockupFile file, List<MockupFile> order, Dictionary<string, MockupComponent> components, List<string> names, MockupLibrary? builtIn)
 {
 	public MockupFile File { get; } = file;
 
@@ -53,7 +53,10 @@ internal sealed class MockupLibrary(MockupFile file, List<MockupFile> order, Dic
 	/// <summary>The names of <see cref="Components"/> in the order each was first given.</summary>
 	public List<string> Names { get; } = names;
 
-	public MockupComponent? Find(string name) => Components.TryGetValue(name, out var component) ? component : null;
+	/// <summary>The library <c>standard</c> of the registry, whose components a body finds after its own and those it uses, or <c>null</c> in <c>standard</c> itself.</summary>
+	public MockupLibrary? BuiltIn { get; } = builtIn;
+
+	public MockupComponent? Find(string name) => Components.TryGetValue(name, out var component) ? component : BuiltIn?.Find(name);
 }
 
 /// <summary>
@@ -88,7 +91,7 @@ internal sealed class MockupFiles
 		Version = VersionOf(under, ownPresets, ownLibraries, defaultPreset, defaultLibraries);
 	}
 
-	/// <summary>STM's own: the presets <c>wireframe</c>, <c>clean</c> and <c>none</c>, and no library.</summary>
+	/// <summary>STM's own: the presets <c>wireframe</c>, <c>clean</c> and <c>none</c>, and the library <c>standard</c>.</summary>
 	public static MockupFiles Own { get; } = MakeOwn();
 
 	private static MockupFiles MakeOwn()
@@ -99,7 +102,27 @@ internal sealed class MockupFiles
 			presets[name] = MockupPresets.Own(name)!;
 		}
 
-		return new MockupFiles(null, presets, new(StringComparer.Ordinal), new(presets, StringComparer.Ordinal), new(StringComparer.Ordinal), MockupPresets.Default, [], []);
+		var limits = ResourceLimits.Default;
+		var checkpoint = Checkpoint.Start(limits, default);
+		var problems = new List<MermaidDiagnostic>();
+		var libraries = new Dictionary<string, MockupFile>(StringComparer.Ordinal);
+		var resolved = new Dictionary<string, MockupLibrary>(StringComparer.Ordinal);
+		var warnings = new List<MermaidDiagnostic>();
+		if (ParseFile(MockupStandard.Name, MockupStandard.Text, MockupFileKind.Library, limits, checkpoint, problems) is { } standard)
+		{
+			libraries[MockupStandard.Name] = standard;
+			Resolve(MockupStandard.Name, libraries, resolved, [], null, false, new MockupParseContext(0, limits, checkpoint, problems), warnings);
+		}
+
+		foreach (var problem in problems)
+		{
+			if (problem.Severity == DiagnosticSeverity.Error)
+			{
+				throw new InvalidOperationException($"STM's library standard has a problem: {problem}");
+			}
+		}
+
+		return new MockupFiles(null, presets, libraries, new(presets, StringComparer.Ordinal), resolved, MockupPresets.Default, [], warnings);
 	}
 
 	public MockupFiles? Under { get; }
@@ -238,6 +261,11 @@ internal sealed class MockupFiles
 		var resolved = new Dictionary<string, MockupLibrary>(StringComparer.Ordinal);
 		var path = new List<string>();
 		var context = new MockupParseContext(0, limits, checkpoint, problems);
+		if (libraryFiles.ContainsKey(MockupStandard.Name))
+		{
+			Resolve(MockupStandard.Name, libraryFiles, resolved, path, previous ?? under, previous is not null, context, warnings);
+		}
+
 		foreach (var name in Sorted(libraryFiles))
 		{
 			Resolve(name, libraryFiles, resolved, path, previous ?? under, previous is not null, context, warnings);
@@ -431,7 +459,8 @@ internal sealed class MockupFiles
 
 		order.Add(file);
 		path.RemoveAt(path.Count - 1);
-		if (previous?.Library(name) is { } kept && SameFiles(kept.Order, order))
+		var builtIn = name != MockupStandard.Name && resolved.TryGetValue(MockupStandard.Name, out var standard) ? standard : null;
+		if (previous?.Library(name) is { } kept && SameFiles(kept.Order, order) && ReferenceEquals(kept.BuiltIn, builtIn))
 		{
 			resolved[name] = kept;
 			if (sameLayer)
@@ -442,7 +471,7 @@ internal sealed class MockupFiles
 			return kept;
 		}
 
-		var library = new MockupLibrary(file, order, components, names);
+		var library = new MockupLibrary(file, order, components, names, builtIn);
 		MockupParser.CheckLibrary(library, context);
 		warnings.AddRange(found);
 		resolved[name] = library;

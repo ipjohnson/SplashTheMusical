@@ -1,0 +1,33 @@
+mockup
+canvas: { width: 480 }
+style: |
+  :root { padding: 16px; gap: 16px }
+data:
+  plans:
+    - { name: Ship the editor, steps: "14", owner: Alex }
+    - { name: Delete version 1, steps: "20", owner: Sam }
+body:
+  - DataTable:
+      pagination: 1–2 of 2
+      children:
+        - tr:
+            - th:
+                - input: { type: checkbox }
+            - th: Plan
+            - th: Steps
+            - th: Owner
+        - tr:
+            each: plans
+            children:
+              - td:
+                  - input: { type: checkbox }
+              - td: $name
+              - td: $steps
+              - td: $owner
+  - DataTable:
+      - tr:
+          - th: Plan
+          - th: State
+      - tr:
+          - td: Write the guide
+          - td: Draft

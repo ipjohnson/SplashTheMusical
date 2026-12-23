@@ -1,0 +1,24 @@
+mockup
+preset: clean
+canvas: { width: 560 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .cards { flex-direction: row; gap: 12px; align-items: flex-start }
+  .cards > div { flex: 1 }
+body:
+  - Card.outlined:
+      text: Ship the editor
+      subhead: Due Friday
+      supporting_text: Two steps wait for review.
+      image: The editor's new toolbar
+      children:
+        - progress: { value: "0.85" }
+        - button: { slot: buttons, text: Open }
+        - button.primary: { slot: buttons, text: Approve }
+  - .cards:
+      - Card: { text: Default, supporting_text: A card with no variant. }
+      - Card.elevated: { text: Elevated, subhead: A shadow under it }
+      - Card.filled:
+          text: Filled
+          children:
+            - p: Content of the default slot.

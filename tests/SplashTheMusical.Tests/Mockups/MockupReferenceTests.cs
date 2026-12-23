@@ -242,6 +242,7 @@ public class MockupReferenceTests
 	{
 		var printed = MockupPresets.ClassGroups.SelectMany(group => group.Classes).ToHashSet();
 		var section = Section("PRESET CLASSES");
+		var builtIn = MockupStandardTests.BodyClasses().Concat(MockupStandard.Variants).ToHashSet();
 
 		foreach (var preset in new[] { "wireframe", "clean" })
 		{
@@ -250,6 +251,7 @@ public class MockupReferenceTests
 				.SelectMany(selector => selector.Compounds)
 				.SelectMany(compound => compound.Classes.Concat(compound.Not.SelectMany(not => not.Classes)))
 				.ToHashSet();
+			given.ExceptWith(builtIn.Except(printed));
 			VerifyEquivalent(given, printed);
 		}
 

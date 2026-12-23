@@ -1,0 +1,13 @@
+mockup
+preset: clean
+canvas: { width: 400 }
+style: |
+  :root { padding: 16px; gap: 16px }
+body:
+  - List:
+      - ListItem: { text: Alex Morgan, supporting_text: Owns the editor, leading_avatar: AM }
+      - ListItem.selected: { text: Sam Lee, supporting_text: Reviews the plan, leading_avatar: SL }
+      - ListItem: { text: Archive, trailing_icon: material-symbols:chevron-right }
+  - List.segmented:
+      - ListItem: { text: Wi-Fi, leading_icon: material-symbols:wifi, trailing_supporting_text: Home }
+      - ListItem: { text: Bluetooth, leading_icon: material-symbols:bluetooth, trailing_supporting_text: "Off" }

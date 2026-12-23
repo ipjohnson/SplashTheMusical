@@ -9,6 +9,13 @@ img	Chromium draws a broken image where the design draws a crossed placeholder w
 input	Chromium's native check box and radio, where the design draws a tick and a ring	#887
 select	Chromium's native select, with no chevron and its text at the top	#887
 select-options	Chromium's native select, with no chevron and its text at the top	#887
+standard-card	Chromium draws the card's image as a broken image where the design draws a crossed placeholder	#887
+standard-card-clean	Chromium draws the card's image as a broken image where the design draws a crossed placeholder	#887
+standard-list-item	the page draws no icon, and Chromium draws the video thumbnail as a broken image	#887
+standard-navigation-bar	the page draws no icon of the destinations	#887
+standard-navigation-bar-clean	the page draws no icon of the destinations	#887
+standard-tabs	the page draws no icon of the tabs	#887
+standard-tabs-clean	the page draws no icon of the tabs	#887
 #
 # The page has no look, so Chromium draws straight outlines where the handDrawn look draws rough strokes. Its img, check
 # box and radio also differ as #887 says.

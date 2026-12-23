@@ -229,8 +229,10 @@ internal ref partial struct MockupParser
 
 	/// <summary>
 	/// Gives the source the preset and the libraries of the registry it is parsed with: the default preset when it
-	/// names none, and the default libraries and then those of <c>use</c>, whose components a use names where the
-	/// source defines none of that name. A name the registry lacks is a problem that lists what it has.
+	/// names none, and <c>standard</c>, the default libraries and then those of <c>use</c>, whose components a use
+	/// names where the source defines none of that name. <c>standard</c>'s rules come first and its components are
+	/// found last, so a library's component of the same name is no warning. A name the registry lacks is a problem
+	/// that lists what it has.
 	/// </summary>
 	private void ResolveFiles(MockupDocument document, bool presetWritten)
 	{
@@ -244,6 +246,11 @@ internal ref partial struct MockupParser
 
 		document.PresetFile = files.Preset(document.Preset);
 		var names = new List<string>();
+		if (files.Library(MockupStandard.Name) is { } standard)
+		{
+			document.Libraries.Add(standard.File);
+		}
+
 		foreach (var name in files.DefaultLibraries)
 		{
 			if (files.Library(name) is { } library)

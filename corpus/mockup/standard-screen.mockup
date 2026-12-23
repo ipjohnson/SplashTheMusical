@@ -1,0 +1,38 @@
+mockup
+canvas: { width: 760 }
+states: [List, Dialog]
+style: |
+  .shell { flex-direction: row; height: 440px }
+  .main { flex: 1; min-width: 0 }
+  .content { padding: 16px; gap: 12px }
+body:
+  - .shell:
+      - NavigationRail:
+          menu_icon: material-symbols:menu
+          children:
+            - button.primary: { slot: fab, text: New }
+            - NavigationDestination.selected: { icon: material-symbols:list, text: Plans, badge: "3" }
+            - NavigationDestination: { icon: material-symbols:group, text: People }
+            - NavigationDestination: { icon: material-symbols:settings, text: Settings }
+      - .main:
+          - AppBar:
+              text: Plans
+              subtitle: 3 open
+              children:
+                - IconButton: { icon: material-symbols:search }
+                - IconButton: { icon: material-symbols:more-vert }
+          - .content:
+              - List:
+                  - ListItem: { text: Ship the editor, supporting_text: 12 of 14 steps, leading_avatar: SE, trailing_supporting_text: Friday }
+                  - ListItem.selected: { text: Delete version 1, supporting_text: 3 of 20 steps, leading_avatar: DV, trailing_icon: material-symbols:chevron-right }
+                  - ListItem: { text: Write the guide, supporting_text: Not started, leading_avatar: WG }
+              - Card:
+                  text: Two plans are running
+                  supporting_text: A plan is a list of steps that agents work through in order.
+  - Dialog:
+      in: Dialog
+      text: Delete version 1?
+      supporting_text: The plan and its 20 steps are deleted for everyone.
+      children:
+        - button: { slot: buttons, text: Cancel }
+        - button.danger: { slot: buttons, text: Delete }

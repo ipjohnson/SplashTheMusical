@@ -1,0 +1,14 @@
+mockup
+preset: clean
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 16px }
+body:
+  - Tabs:
+      - Tab.selected: { text: Overview, icon: material-symbols:dashboard }
+      - Tab: { text: Activity, icon: material-symbols:history, badge: "2" }
+      - Tab: { text: Settings, icon: material-symbols:settings, small_badge: "true" }
+  - Tabs.secondary:
+      - Tab.selected: { text: Overview, icon: material-symbols:dashboard }
+      - Tab: { text: Activity, badge: "2" }
+      - Tab: Settings

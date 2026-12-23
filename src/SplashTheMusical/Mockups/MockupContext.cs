@@ -20,7 +20,14 @@ internal sealed class MockupParseContext(int bodyStart, ResourceLimits limits, C
 	public List<MermaidDiagnostic> Diagnostics { get; } = diagnostics;
 
 	/// <summary>The presets and libraries a source's <c>preset</c> and <c>use</c> name.</summary>
-	public MockupFiles Files { get; init; } = MockupFiles.Own;
+	public MockupFiles Files
+	{
+		get => _files ?? MockupFiles.Own;
+		init => _files = value;
+	}
+
+	// Read only when a source is parsed, so MockupFiles.Own can check its library before it is set.
+	private readonly MockupFiles? _files;
 
 	private readonly HashSet<MermaidDiagnostic> _added = [];
 

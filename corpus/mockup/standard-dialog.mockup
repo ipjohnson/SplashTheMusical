@@ -1,0 +1,29 @@
+mockup
+canvas: { width: 480 }
+states: [Basic, Full screen]
+style: |
+  :root { padding: 16px; gap: 8px }
+body:
+  - h2: Plans
+  - p: Ship the editor
+  - p: Delete version 1
+  - p: Write the release notes
+  - p: Tell the team
+  - p: Plan the next release
+  - p: Move the old API
+  - p: Archive the board
+  - Dialog:
+      in: Basic
+      text: Delete version 1?
+      icon: material-symbols:delete
+      supporting_text: The plan and its 20 steps are deleted for everyone.
+      divider: "true"
+      children:
+        - button: { slot: buttons, text: Cancel }
+        - button.danger: { slot: buttons, text: Delete }
+  - Dialog.full-screen:
+      in: Full screen
+      text: New plan
+      children:
+        - input: { placeholder: Name }
+        - button.primary: { slot: buttons, text: Save }

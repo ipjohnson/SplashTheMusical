@@ -1,0 +1,15 @@
+mockup
+preset: clean
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 16px }
+body:
+  - NavigationBar:
+      - NavigationDestination.selected: { icon: material-symbols:home, text: Home }
+      - NavigationDestination: { icon: material-symbols:search, text: Search, small_badge: "true" }
+      - NavigationDestination: { icon: material-symbols:notifications, text: Alerts, badge: "12" }
+      - NavigationDestination: { icon: material-symbols:person, text: Profile }
+  - NavigationBar.horizontal:
+      - NavigationDestination.selected: { icon: material-symbols:home, text: Home }
+      - NavigationDestination: { icon: material-symbols:search, text: Search }
+      - NavigationDestination: { icon: material-symbols:person, text: Profile }
