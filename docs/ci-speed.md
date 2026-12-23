@@ -225,10 +225,11 @@ tool from NuGet in place of the build of swim.
 
 ## The swim-mockup job
 
-The `swim-mockup` job runs `tools/swim/check.sh Mockup`, which installs InauguralSwim.Tool and runs `swim check` on
-`tools/swim/mockup.swim.json`. It runs on Linux after the gate, and no job needs it, so it is on no other job's path.
-On a developer's Mac on 2026-12-17, with NuGet's cache warm, the script took 9 seconds, the fetch and build of swim
-included.
+The `swim-mockup` job runs `tools/swim/mockup.sh`, which installs InauguralSwim.Tool, runs `swim check` on
+`tools/swim/mockup.swim.json`, writes its TypeScript with `swim build`, compiles it with tsc, and renders the mockup
+corpus with node. It runs on Linux after the gate, and no job needs it, so it is on no other job's path. On a
+developer's Mac on 2026-12-23, with NuGet's and npm's caches warm, `swim build` of the layout project and the core took
+68 seconds, tsc 2 and node 1.
 
 ## The transpiled-packages and transpiled-svg jobs
 

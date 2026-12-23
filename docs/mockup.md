@@ -132,8 +132,6 @@ Each section of this design and what of it the code does, as of the date above.
   the warning `LowContrast`, as the [example](#an-example)'s second row does. ipjohnson/SplashTheMusical#1068.
 - **A monospaced family in the attribute output.** That output names one family on every text, so a `code` run or a
   `pre` is drawn in it at the places measured in Liberation Mono. ipjohnson/SplashTheMusical#957.
-- **The type's folder in InauguralSwim's subset.** `mise run swim-mockup-core` prints what swim refuses in
-  `src/SplashTheMusical/Mockups` and the core code it reaches, and CI does not run it. ipjohnson/SplashTheMusical#934.
 - **A mockup in mermaid.js**, as [In mermaid.js](#in-mermaidjs) gives. ipjohnson/SplashTheMusical#851.
 
 These issues of ipjohnson/SplashTheMusical add to the design and are not part of it:
@@ -292,16 +290,14 @@ that module, and a host builds its own the same way.
   the drawings it reaches through `DiagramRenderContext`, are internal.
 - `GrammarHeaderTests` reads the parsers under `src/SplashTheMusical/Diagrams` only, so this parser needs no
   upstream grammar line and the test needs no exception.
-- `tools/swim/mockup.swim.json` holds the type to InauguralSwim's subset, and CI's `swim-mockup` job runs `swim check`
-  on it. It holds the engine and the files of `Layout/Paths` and `Layout/Rough` that the type reaches. The folder and
-  the core code it reaches join it once swim takes them, as ipjohnson/SplashTheMusical#851 plans.
-- `tools/swim/mockup-core.swim.json` adds a unit of the folder and the core code it reaches, every other file of the
-  core excluded, and `mise run swim-mockup-core` prints what swim refuses there. CI does not run it. The parser takes a
-  `MockupParseContext` and the layout step and renderer a `MockupRenderContext`, which `MockupModule` makes from the
-  core's contexts. So the unit leaves out `Mockup.cs`, `MockupModule.cs`, the contexts and the modules, which name
-  every diagram type. It leaves out `MockupAnimation.cs`, which builds the animation's scope from the core's
-  `AnimationScope`, and which the renderer reaches through the interface `IMockupMarks`. It leaves out `MockupLook.cs` and `MockupSketch.cs` too, which read the look and draw through
-  roughjs, and which the renderer reaches through `MockupRenderContext.LookVariables` and the interface `IMockupSketch`.
+- `tools/swim/mockup.swim.json` holds the type to InauguralSwim's subset in TypeScript and Dart. Its units are the
+  layout project, the core and the probe `tests/SplashTheMusical.Tests/Transpile/Mockup`. The core is whole because
+  `Mockup.Default` is a `Mermaid`, and `Mermaid.CoreModules` names every diagram type.
+- CI's `swim-mockup` job runs `mise run swim-mockup`, which is `tools/swim/mockup.sh`. It runs `swim check`, writes the
+  TypeScript, compiles it with tsc, and renders each case of `corpus/mockup` and each of its states through the
+  TypeScript with node. Each SVG must be the one in `tests/SplashTheMusical.Tests/Transpile/mockup-probe.txt`, byte
+  for byte. `MockupProbeTests` holds that file to .NET, and `mise run probe` rewrites it. The Dart is checked and not
+  run.
 
 ## The body
 
