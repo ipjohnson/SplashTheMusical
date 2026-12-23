@@ -283,10 +283,14 @@ Each work was checked against the publication: its publisher's record, and its t
 ## Independent work
 
 DeathRattleDazzle is independent work. Every part was written from a published paper or from first principles. No
-session that wrote it read or ported the source of another layout engine, and none compared the drawings of another
-engine with its own. The owner allowed one comparison in the research: the time the dagre port and the `sugiyama`
-package take, and nothing they draw. A change to the engine keeps this rule. Its sources are the works cited in the
-headers, which were checked against the publications themselves.
+session that wrote it read or ported the source of another layout engine. Until 2026-12-23 none compared the drawings
+of another engine with its own either. The owner allowed one comparison in the research: the time the dagre port and
+the `sugiyama` package take, and nothing they draw. Its sources are the works cited in the headers, which were checked
+against the publications themselves.
+
+On 2026-12-23 the owner decided that a session that tunes the engine may look at what mermaid.js 13 draws, as a
+reference for quality, and may not read its source: "Drawings yes, source no". A change to the engine keeps the rule on
+source. A part that takes an idea from such a drawing says so in its header, with the case it was seen in.
 
 `DreadSort` is the one part of the folder taken from code outside STM. It ports the introsort of `ArraySortHelper<T>`
 from dotnet/runtime under the MIT license, as `THIRD-PARTY-NOTICES.md` lists, because the research code sorts with
