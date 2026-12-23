@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace SplashTheMusical.Parsing;
 
 /// <summary>An anchor <c>&amp;name</c> or an alias <c>*name</c>, at its place in the node that holds it.</summary>
@@ -58,7 +60,12 @@ internal sealed class YamlAnchors
 {
 	private readonly List<YamlAnchor> _anchors = [];
 	private readonly List<YamlAlias> _aliases = [];
-	private readonly Dictionary<MermaidValue, List<YamlMark>> _marks = new(ReferenceEqualityComparer.Instance);
+
+	/// <summary>
+	/// The marks of the collections with each identity hash. A collection is found by its reference, because
+	/// <see cref="MermaidValue"/> compares by value and two collections may be equal.
+	/// </summary>
+	private readonly Dictionary<int, List<YamlMark>> _marks = [];
 
 	/// <summary>Every anchor, in the order of the source.</summary>
 	public IReadOnlyList<YamlAnchor> Anchors => _anchors;
@@ -93,24 +100,30 @@ internal sealed class YamlAnchors
 	/// <summary>Gives the marks of <paramref name="collection"/>'s entries, whose indexes are set, their parent.</summary>
 	internal void Add(MermaidValue collection, List<YamlMark> marks)
 	{
+		var hash = RuntimeHelpers.GetHashCode(collection);
+		if (!_marks.TryGetValue(hash, out var kept))
+		{
+			kept = [];
+			_marks[hash] = kept;
+		}
+
 		foreach (var mark in marks)
 		{
 			mark.Parent = collection;
+			kept.Add(mark);
 		}
-
-		_marks[collection] = marks;
 	}
 
 	private YamlMark? Find(MermaidValue collection, int index)
 	{
-		if (!_marks.TryGetValue(collection, out var marks))
+		if (!_marks.TryGetValue(RuntimeHelpers.GetHashCode(collection), out var marks))
 		{
 			return null;
 		}
 
 		foreach (var mark in marks)
 		{
-			if (mark.Index == index)
+			if (ReferenceEquals(mark.Parent, collection) && mark.Index == index)
 			{
 				return mark;
 			}
