@@ -210,7 +210,7 @@ internal static class MockupMadeUp
 		{
 			foreach (var name in names)
 			{
-				if (spaced.Contains(" " + name + " ", StringComparison.Ordinal))
+				if (HasWord(spaced, name))
 				{
 					return kind;
 				}
@@ -218,6 +218,23 @@ internal static class MockupMadeUp
 		}
 
 		return MockupKind.None;
+	}
+
+	/// <summary>Whether <paramref name="spaced"/>, words with a space before and after each, holds <paramref name="name"/> as whole words.</summary>
+	private static bool HasWord(string spaced, string name)
+	{
+		var at = spaced.IndexOf(name, StringComparison.Ordinal);
+		while (at >= 0)
+		{
+			if (spaced[at - 1] == ' ' && at + name.Length < spaced.Length && spaced[at + name.Length] == ' ')
+			{
+				return true;
+			}
+
+			at = spaced.IndexOf(name, at + 1, StringComparison.Ordinal);
+		}
+
+		return false;
 	}
 
 	/// <summary>The value of a field of a made-up row: of the kind its name gives, or the name and the row's number.</summary>

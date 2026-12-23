@@ -105,14 +105,15 @@ internal static class MockupProperties
 	}
 
 	/// <summary>The properties of CSS's grid outside the subset's shape, which are told the shape.</summary>
-	private static readonly string[] GridOutside = BuildGridOutside();
+	private static readonly FrozenSet<string> GridOutside = BuildGridOutside();
 
-	private static string[] BuildGridOutside() =>
-	[
-		"grid-template-rows", "grid-template-areas", "grid-template", "grid", "grid-area", "grid-row", "grid-row-start", "grid-row-end",
-		"grid-column-start", "grid-column-end", "grid-auto-flow", "grid-auto-rows", "grid-auto-columns", "justify-items", "justify-self",
-		"place-items", "place-self",
-	];
+	private static FrozenSet<string> BuildGridOutside() => FrozenSet.Create(
+		StringComparer.Ordinal,
+		[
+			"grid-template-rows", "grid-template-areas", "grid-template", "grid", "grid-area", "grid-row", "grid-row-start", "grid-row-end",
+			"grid-column-start", "grid-column-end", "grid-auto-flow", "grid-auto-rows", "grid-auto-columns", "justify-items", "justify-self",
+			"place-items", "place-self",
+		]);
 
 	private static readonly string[] Sides = BuildSides();
 
@@ -122,14 +123,15 @@ internal static class MockupProperties
 
 	private static string[] BuildCorners() => ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"];
 
-	private static readonly string[] Motion = BuildMotion();
+	private static readonly FrozenSet<string> Motion = BuildMotion();
 
-	private static string[] BuildMotion() =>
-	[
-		"transition", "transition-property", "transition-duration", "transition-timing-function", "transition-delay", "transition-behavior",
-		"animation", "animation-name", "animation-duration", "animation-timing-function", "animation-delay", "animation-iteration-count",
-		"animation-direction", "animation-fill-mode", "animation-play-state", "animation-composition", "will-change",
-	];
+	private static FrozenSet<string> BuildMotion() => FrozenSet.Create(
+		StringComparer.Ordinal,
+		[
+			"transition", "transition-property", "transition-duration", "transition-timing-function", "transition-delay", "transition-behavior",
+			"animation", "animation-name", "animation-duration", "animation-timing-function", "animation-delay", "animation-iteration-count",
+			"animation-direction", "animation-fill-mode", "animation-play-state", "animation-composition", "will-change",
+		]);
 
 	private static readonly string[] Gradients = BuildGradients();
 
@@ -179,7 +181,7 @@ internal static class MockupProperties
 			return (MockupProblems.NotBuilt, $"'{property}' is not built yet.");
 		}
 
-		if (Array.IndexOf(GridOutside, property) >= 0)
+		if (GridOutside.Contains(property))
 		{
 			return (MockupProblems.InvalidValue, value is null ? $"'{property}' is not supported. {GridForm}" : $"'{property}: {value}' is not supported. {GridForm}");
 		}
@@ -596,7 +598,7 @@ internal static class MockupProperties
 		"filter" or "backdrop-filter" => "is not drawn, because flutter_svg draws no filter.",
 		"cursor" or "pointer-events" or "user-select" => "is not drawn, because a picture has no pointer.",
 		"-webkit-font-smoothing" or "-moz-osx-font-smoothing" or "text-rendering" => "is not drawn, because the viewer draws the text its own way.",
-		_ => Array.IndexOf(Motion, property) >= 0 ? "is not drawn. A mockup moves only through its front matter's animation block." : null,
+		_ => Motion.Contains(property) ? "is not drawn. A mockup moves only through its front matter's animation block." : null,
 	};
 
 	/// <summary><c>padding-top</c>, <c>margin-left</c> and the other sides.</summary>
@@ -650,7 +652,7 @@ internal static class MockupProperties
 		var last = 3;
 		foreach (var side in Sides)
 		{
-			if (rest == side || rest.StartsWith(side + "-", StringComparison.Ordinal))
+			if (rest.StartsWith(side, StringComparison.Ordinal) && (rest.Length == side.Length || rest[side.Length] == '-'))
 			{
 				first = last = Array.IndexOf(Sides, side);
 				rest = rest.Length > side.Length ? rest[(side.Length + 1)..] : "";
@@ -1287,6 +1289,11 @@ internal static class MockupProperties
 	/// <summary>The parts of a value that spaces separate, with a function such as <c>rgb(0, 0, 0)</c> as one part.</summary>
 	private static string[] Split(string value)
 	{
+		if (value.Length > 0 && !HasSpace(value))
+		{
+			return [value];
+		}
+
 		var parts = new List<string>();
 		var depth = 0;
 		var start = -1;
@@ -1309,6 +1316,19 @@ internal static class MockupProperties
 		}
 
 		return [.. parts];
+	}
+
+	private static bool HasSpace(string value)
+	{
+		foreach (var c in value)
+		{
+			if (char.IsWhiteSpace(c))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>The parts of a value that commas outside parentheses separate, each trimmed.</summary>
