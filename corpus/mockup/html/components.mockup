@@ -1,0 +1,42 @@
+mockup
+html: |
+  <style>
+  :root { padding: 16px; gap: 12px }
+  .card { gap: 6px }
+  .card h3 { margin: 0 }
+  .wide { border-width: 2px }
+  </style>
+  <div class="toolbar">
+    <h2>Plans</h2>
+    <div class="spacer"></div>
+    <Chip text="Blocked"></Chip>
+  </div>
+  <PlanCard title="Ship the editor" steps="12 of 14" status="ok">
+    <p>Two steps wait for review.</p>
+    <button slot="actions">Open</button>
+  </PlanCard>
+  <PlanCard class="wide" title="Delete version 1" status="warn">
+    <button class="primary" slot="actions">Archive</button>
+  </PlanCard>
+  <PlanCard title="Write the guide" steps="0 of 6"></PlanCard>
+canvas: { width: 560 }
+components:
+  PlanCard:
+    props:
+      title:
+      steps: ""
+      status: info
+    body:
+      - .card:
+          - .row:
+              - h3: $title
+              - span.badge: { text: $status, class: $status }
+              - .spacer:
+              - slot: actions
+          - p.muted: { text: $steps, if: steps }
+          - slot:
+  Chip:
+    props:
+      text:
+    body:
+      - span.chip: $text

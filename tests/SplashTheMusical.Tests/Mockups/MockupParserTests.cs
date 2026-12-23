@@ -249,7 +249,7 @@ public class MockupParserTests
 
 	[VerifyTest]
 	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, pre, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th, td, b, i, u, s, mark, kbd, code, blockquote, figure, figcaption, form, thead, tbody, tfoot, fieldset, legend, option, caption, progress, details, summary and dialog.")]
-	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states, data, fill, components and use.")]
+	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, html, style, preset, canvas, states, data, fill, components and use.")]
 	[Row("mockup\nbody:\n  - p: { bold: yes }\n", 3, 10, "UnknownAttribute", null)]
 	[Row("mockup\nbody:\n  - p#a: x\n  - p#a: y\n", 4, 6, "DuplicateId", "The id 'a' is used twice. An id names one element, so use a class for several.")]
 	[Row("mockup\nbody:\n  - div.a#b: x\n", 3, 10, "InvalidElement", null)]
@@ -323,7 +323,7 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - p: | piped\n", 3, 8, "Yaml", "The text '| piped' starts with '|', which YAML reads as the start of a block of text, so it needs quotes. Write \"| piped\".")]
 	[Row("mockup\nbody:\n  - p: \"Hi\" she said\n", 3, 8, "Yaml", "The text '\"Hi\" she said' starts with a quote, which YAML reads as the start of a quoted text, so it needs quotes. Write '\"Hi\" she said'.")]
 	[Row("mockup\nbody:\n  - p: { text: x\n", 3, 0, "Yaml", "The flow collection has no closing '}'.")]
-	[Row("mockup\n", 2, 1, "Yaml", "A mockup needs the key 'body' with its elements.")]
+	[Row("mockup\n", 2, 1, "Yaml", "A mockup needs the key 'body' with its elements, or 'html' with them as HTML.")]
 	[Row("mockup\nbody:\n  - select:\n      - option: a\n      - p: b\n", 5, 9, "InvalidElement", "A select holds only 'option' children, and 'p' is not one. Put it beside the select.")]
 	[Row("mockup\nbody:\n  - option: Monthly\n", 3, 5, "InvalidElement", "An 'option' is a choice of a select, and its parent is the canvas. Put it under a select, such as '- select:' with '- option: Monthly' under it.")]
 	[Row("mockup\nbody:\n  - select:\n      - option:\n          - p: x\n", 4, 9, "InvalidElement", "An 'option' holds its text alone, which is the value its select shows, such as '- option: Monthly'.")]

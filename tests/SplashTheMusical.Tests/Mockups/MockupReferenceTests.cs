@@ -326,13 +326,18 @@ public class MockupReferenceTests
 	[VerifyTest]
 	public void TheFileThePagePrintsDrawsWithNoProblem()
 	{
-		var source = "mockup\n" + string.Join('\n', MockupParser.BodyKeyTable.Select(row => row.Example)) + "\n";
-		var diagnostics = new List<MermaidDiagnostic>();
 		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string> { ["app"] = "mockup\n" });
+		foreach (var tree in new[] { "body", "html" })
+		{
+			// A source writes its tree in body or in html, and not in both.
+			var source = "mockup\n" + string.Join('\n', MockupParser.BodyKeyTable.Where(row => row.Key is not ("body" or "html") || row.Key == tree).Select(row => row.Example)) + "\n";
+			var diagnostics = new List<MermaidDiagnostic>();
 
-		Stm.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics, MockupRegistry = registry });
+			Stm.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics, MockupRegistry = registry });
 
-		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+			diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		}
+
 		foreach (var (_, example, _) in MockupParser.BodyKeyTable)
 		{
 			Section("FILE").Should().Contain("\n  " + example.Replace("\n", "\n  ", StringComparison.Ordinal).Split('\n')[0]);

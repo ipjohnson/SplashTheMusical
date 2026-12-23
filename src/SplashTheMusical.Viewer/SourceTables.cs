@@ -92,7 +92,7 @@ internal static class SourceTables
 		"interpolate", "accTitle", "accDescr", "TB", "TD", "BT", "RL", "LR", "_self", "_blank", "_parent", "_top",
 	];
 
-	private static string[] BuildMockupBodyKeys() => ["body", "style", "preset", "canvas", "states", "data", "fill", "components", "use"];
+	private static string[] BuildMockupBodyKeys() => ["body", "html", "style", "preset", "canvas", "states", "data", "fill", "components", "use"];
 
 	private static string[] BuildAnimationKeys() =>
 	[

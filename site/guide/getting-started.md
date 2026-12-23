@@ -1,16 +1,41 @@
 # Getting started
 
-STM renders a Mermaid source to SVG through `IMermaid`. `Mermaid.Default` is a ready instance.
+STM renders a Mermaid source to SVG. In C# it does so through `IMermaid`, and `Mermaid.Default` is a ready instance.
+The npm package `splash-the-musical` and the pub package `splash_the_musical` are STM transpiled to TypeScript and
+Dart, and their `renderSvg` draws with `Mermaid.default_`. Pick a language in any tab, and every example on the site
+shows that language.
 
 ## Install
 
-```bash
+::: code-group
+
+```bash [C#]
 dotnet add package SplashTheMusical --prerelease
 ```
 
+```bash [TypeScript]
+npm install splash-the-musical
+```
+
+```yaml [Dart]
+dependencies:
+  splash_the_musical:
+    git:
+      url: https://github.com/ipjohnson/SplashTheMusical
+      ref: dart-v<version>
+      path: splash_the_musical
+```
+
+:::
+
+The Dart package is not on pub.dev. Each release adds a commit to the branch `dart` with the tag `dart-v<version>`,
+and an app depends on the package by git at that tag.
+
 ## Render
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 
 string svg = Mermaid.Default.RenderSvg("""
@@ -21,13 +46,64 @@ string svg = Mermaid.Default.RenderSvg("""
 	""");
 ```
 
+```ts [TypeScript]
+import { renderSvg } from 'splash-the-musical';
+
+const svg = renderSvg(`
+flowchart TD
+  A[Order placed] --> B{In stock?}
+  B -->|yes| C[Ship]
+  B -->|no| D[Back-order]
+`);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final svg = renderSvg('''
+flowchart TD
+  A[Order placed] --> B{In stock?}
+  B -->|yes| C[Ship]
+  B -->|no| D[Back-order]
+''');
+  print(svg);
+}
+```
+
+:::
+
 `RenderOptions` changes one call, such as the look it draws in:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 string calm = Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "calm" });
 ```
 
+```ts [TypeScript]
+import { RenderOptions, renderSvg } from 'splash-the-musical';
+
+const options = new RenderOptions();
+options.look = 'calm';
+const calm = renderSvg(source, options);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final calm = renderSvg(source, options: RenderOptions()..look = 'calm');
+  print(calm);
+}
+```
+
+:::
+
 ## Render through dependency injection
+
+This section is C# only. TypeScript and Dart have no service collection, and their `createMermaid` builds a `Mermaid`
+of the parts it is given.
 
 `AddSplashTheMusical` registers `IMermaid` in a service collection:
 
@@ -39,6 +115,13 @@ services.AddSplashTheMusical();
 ```
 
 A class then takes `IMermaid` in its constructor and calls `RenderSvg` on it.
+
+## Show a diagram in a page or an app
+
+On the web, the custom element `<stm-diagram>` of the npm package `splash-the-musical-viewer` draws a source in a
+Worker. In Flutter, the widget `StmDiagram` of the pub package `splash_the_musical_viewer` draws it. Both pan, zoom and
+fit, and both play an `animation:` block, with no .NET and no server.
+[The viewers' design](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/viewers.md) is their reference.
 
 ## Next
 

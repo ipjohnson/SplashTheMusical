@@ -150,6 +150,10 @@ run = [
   "node tools/oracle/d3-format-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt",
 ]
 
+[tasks.toml-test-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/TomlTest, the TOML 1.0 cases of the toml-test commit tools/toml-test/fixture.sh pins, which TomlTestSuiteTests runs"
+run = "bash tools/toml-test/fixture.sh"
+
 [tasks.parity]
 description = "Write .artifacts/parity/<type>.md for each type from the committed oracle output, the ledgers and corpus/l4"
 env = { STM_WRITE_REPORT = "1" }
@@ -443,8 +447,15 @@ run = [
 ]
 
 [tasks.site-test]
-description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, the playground's mermaid version, the animation controller and the APNG writer"
-run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs tools/site/apng.test.mjs"
+description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, the playground's mermaid version, the animation controller, the APNG writer, the code groups' language choice and the TypeScript and Dart sample check"
+run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs tools/site/apng.test.mjs tools/site/code-groups.test.mjs tools/site/samples.test.mjs"
+
+[tasks.site-samples]
+description = "Type-check every ts block of the site's Markdown with tsc against the tarball of splash-the-musical, and analyze every dart block with dart analyze against the pub package. Runs mise run transpiled when .artifacts/transpiled/pub is missing"
+run = [
+  "test -f .artifacts/transpiled/pub/pubspec.yaml || mise run transpiled",
+  "node tools/site/samples.mjs",
+]
 
 [tasks.site-snapshot]
 description = "Add a snapshot of the local L4 rasters to site/public/data, for mise run site-dev, with the label differences when label-report wrote them. Run raster with STM_RASTER_DIR=.artifacts/stm/raster first"

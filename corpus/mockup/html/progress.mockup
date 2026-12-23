@@ -1,0 +1,13 @@
+mockup
+html: |
+  <style>
+  :root { padding: 16px; gap: 8px }
+  .wide { width: 100% }
+  </style>
+  <label>Uploading</label>
+  <progress value="0.3"></progress>
+  <label>7 of 10 steps</label>
+  <progress value="7" max="10"></progress>
+  <progress class="wide" value="1"></progress>
+  <progress></progress>
+canvas: { width: 320 }

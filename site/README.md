@@ -15,26 +15,78 @@ per-type reports `mise run parity` writes to `.artifacts/parity`, and adds their
 file holds the reports. `mise run site-build` and `mise run site-dev` run `mise run parity` when the folder is missing,
 so run it again after a change to see the current rates, and the site workflow runs it before each build. The compare section has one page per file of `corpus/l4`.
 
-## C# samples
+## Language tabs
 
-`SiteSampleTests` in `tests/SplashTheMusical.Tests/Site` compiles every fenced `csharp` block of a Markdown file under
-`site/` against the built assemblies, so CI fails on a sample that does not compile. The failure names the page, the
-line and the compiler's message.
+An example that STM has in C#, TypeScript and Dart is a `::: code-group` with one block per language, titled `C#`,
+`TypeScript` and `Dart` in that order, as `guide/getting-started.md` writes them:
+
+````md
+::: code-group
+
+```csharp [C#]
+string svg = Mermaid.Default.RenderSvg(source);
+```
+
+```ts [TypeScript]
+import { renderSvg } from 'splash-the-musical';
+
+const svg = renderSvg(source);
+```
+
+:::
+````
+
+A language without the feature has no block, and a section that is one language's only, such as dependency injection
+in C#, says so in its text. `theme/code-groups.js` holds every group of the site on the language the reader picked
+last. A click on a tab titled `C#`, `TypeScript` or `Dart` stores the title in localStorage under
+`stm-code-language` and switches every group of the page. Each page applies the choice when its content mounts, on the
+first load and after each client-side route change, and a group without that language stays on its first tab. A group
+of other titles, such as package managers, behaves as VitePress's own. `theme/code-groups.css` frames a group's tabs
+and block as one, and `tools/site/code-groups.test.mjs` tests the script against a stub of the markup.
+
+## Samples
+
+Every C#, TypeScript and Dart block of a Markdown file under `site/` is compiled, so CI fails on a sample that does not
+compile. The failure names the page, the line and the compiler's message.
+
+A word after the language in the fence, separated by a space, changes how a block is compiled. It works the same in
+all three languages:
+
+| Fence | The block |
+|---|---|
+| ` ```csharp continues ` | Joins the sample of the block of its language before it on the page, so it uses that block's imports, names and types. |
+| ` ```csharp no-compile ` | Is not compiled. Keep it for a fragment that cannot be a program, and say on the page why. |
+
+VitePress drops a word after a space, so the page shows the block as plain code. Write no word after a colon, such as
+`csharp:no-compile`, which VitePress takes as the name of an unknown language. A title in brackets, such as `[C#]`,
+and a highlight in braces are not words.
+
+### C#
+
+`SiteSampleTests` in `tests/SplashTheMusical.Tests/Site` compiles every `csharp` block against the built assemblies.
 
 A block compiles as the top-level statements of a program, after its own `using` directives. It may use the namespaces
 of a .NET 10 web app's implicit usings without a `using`, such as `System.Linq` and
 `Microsoft.Extensions.DependencyInjection`, and the namespace `SplashTheMusical`. It may also use `source`, a Mermaid
 source string, and `services`, the app's `IServiceCollection`. `SiteSamples.Prelude` declares them.
 
-A word after `csharp` in the fence, separated by a space, changes that:
+### TypeScript and Dart
 
-| Fence | The block |
-|---|---|
-| ` ```csharp continues ` | Joins the program of the C# block before it on the page, so it uses that block's usings, names and types. |
-| ` ```csharp no-compile ` | Is not compiled. Keep it for a fragment that cannot be a program, and say on the page why. |
+`tools/site/samples.mjs` checks every `ts` block with `tsc` against the tarball of `splash-the-musical` in
+`.artifacts/transpiled/npm`, and every `dart` block with `dart analyze` against the package in
+`.artifacts/transpiled/pub`. `mise run site-samples` runs it, and runs `mise run transpiled` first when the packages are
+missing. The site workflow runs it after `transpiled.sh`. It works in `.artifacts/site-samples`.
 
-VitePress drops a word after a space, so the page shows the block as plain C#. Write no word after a colon, such as
-`csharp:no-compile`, which VitePress takes as the name of an unknown language.
+A `ts` block is an ES module of its own under `strict`, with the DOM's types and node's. It imports what it uses from
+`splash-the-musical`, and may use `source`, a Mermaid source string, without declaring it. A `dart` block is a library
+of its own, so it imports `package:splash_the_musical/splash_the_musical.dart` and puts its statements in a function,
+such as `main`. It may use `source` too. A continued Dart block's leading imports join those of the blocks before it.
+`dart analyze` fails a block on an error or a warning, not on an info.
+
+The check is a node script rather than a test beside `SiteSampleTests`, because it needs node, `tsc`, Dart and the
+packages of `transpiled.sh`, which the site workflow builds and the .NET test jobs do not.
+`tools/site/samples.test.mjs` tests its reading of the fences and of the compilers' output, and checks one sample of
+each language against the packages when `.artifacts/transpiled` holds them.
 
 ## Playground
 

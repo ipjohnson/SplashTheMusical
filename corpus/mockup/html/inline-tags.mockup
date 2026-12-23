@@ -1,0 +1,8 @@
+mockup
+html: |
+  <style>
+  :root { padding: 16px; gap: 12px }
+  </style>
+  <p>Press <kbd>Ctrl+S</kbd> to save a draft. The <b>bold</b>, <i>italic,</i> <u>underlined</u> and <s>struck</s> words wrap with a <mark>marked phrase across lines</mark> in one paragraph.<br>A break starts this line.</p>
+  <p class="muted">First line<br><br>Third line after an empty one</p>
+canvas: { width: 280 }

@@ -57,6 +57,7 @@ as SVG, in both SVG outputs and in every look.
 - [The file](#the-file)
 - [The body](#the-body)
 - [Elements](#elements)
+- [The html form](#the-html-form)
 - [Styles](#styles)
 - [Presets](#presets)
 - [States](#states)
@@ -77,7 +78,7 @@ as SVG, in both SVG outputs and in every look.
 ## What an author and a host get
 
 - An author writes a screen in about twenty lines, with the tags, classes and CSS properties they already know from
-  HTML.
+  HTML. An author or an agent who thinks in HTML writes the tree as HTML and gets the same picture.
 - A screen with no `style` block still looks finished, because the preset styles every element and a set of classes
   such as `.card`, `.toolbar` and `.selected`.
 - An author names the states of a screen, such as Empty, List and Dialog, and writes one tree for all of them.
@@ -180,6 +181,7 @@ say so. The others are this document's, and a review of it can change any of the
 | 25 | A mockup in mermaid.js | A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence. STM's own entry points still refuse one there, and the `.mockup` file type and the `mockup` fence stay | The owner's, Dec 17: "When the mockup engine is complete, will I be able to emit just that as a library so it can be pulled into mermaid.js and a user that wanted to could use it?", and then "Can you write up an issue for this and queue it." The package is ipjohnson/SplashTheMusical#851 |
 | 26 | What an agent writes by habit | Four kinds of it are part of the language: HTML's semantic tags, familiar CSS (`display: block` and `inline-flex`, `em` and `rem`, `margin: auto` and simple grids), looks-only properties drawn as near as the subset can with a warning, and runs of text inside a line | The owner's, Dec 17, "All four" on a card. A trial of that day wrote two screens from this design, and each drew on the first try, but its agents wrote these four from habit and the subset refused them. `margin: auto` closes the open question of auto margins |
 | 27 | Filling a screen in | `walk` plays the controls in the order a person uses them and types their values, at a person's pace. `value: auto` and a set given as a number of rows make up values, and a host gives data sets by name | The owner's, Dec 20, 2026. Shown that `walk` refused a settings form, 12:26: "It seems like there is a clear flow. Let's chat about how we can make things easy to automate and fill data, or even have it pick values and populate for you", then "All four, folded into the plan" on a card, and after it: "make sure that we have a plan for text entry, navigation and highlighting at human pace not agent speed". The parts of [A walk](#a-walk), [Pace](#pace) and [Values STM makes up](#values-stm-makes-up) are this document's. Decision 7 stands: typing and pressing are drawn, and nothing behaves |
+| 28 | A second way to write the tree | `html`, a block of HTML in place of `body`, read into the same elements, and written back in the form the source chose | The owner's, Dec 23, 2026: "we can write yaml now but we should be able to do raw html". The parts of [The html form](#the-html-form) are this document's, from ipjohnson/SplashTheMusical#1053 |
 
 ## An example
 
@@ -309,7 +311,8 @@ that module, and a host builds its own the same way.
 
 | Key | Holds | Needed |
 |---|---|---|
-| `body` | The element tree, a list of [elements](#elements) | Yes, except in a [library](#libraries) |
+| `body` | The element tree, a list of [elements](#elements) | Yes, or `html`, except in a [library](#libraries) |
+| `html` | The element tree as HTML, usually a `\|` block scalar, as [The html form](#the-html-form) gives. A source has `body` or `html`, and both are a problem | In place of `body` |
 | `style` | CSS text, usually a `\|` block scalar, as [Styles](#styles) gives | No |
 | `preset` | The name of the [preset](#presets). `wireframe` when left out | No |
 | `canvas` | `width` in pixels, 800 when left out, and `height`, which is the content's height when left out | No |
@@ -321,8 +324,8 @@ that module, and a host builds its own the same way.
 
 A key outside this table is a problem.
 
-The root box is the canvas. It is a flex column as wide as `canvas.width`, it holds the elements of `body`, and
-`:root` selects it.
+The root box is the canvas. It is a flex column as wide as `canvas.width`, it holds the elements of `body` or `html`,
+and `:root` selects it.
 
 ## Elements
 
@@ -559,6 +562,8 @@ Chromium gives each kept line break a box of no width, which the oracle does not
 
 - The keyword line, then the body's keys in the order of the table under [The body](#the-body). A key that holds its
   default, such as `preset: wireframe` or a canvas 800 px wide, is left out.
+- A source that wrote `html` is written in the html form, as [The html form](#the-html-form) gives, and one that wrote
+  `body` in the YAML form. A reader of their own source finds the form they chose.
 - `style` is a `|` block scalar, with `|-` or `|+` where the text ends in no line break or in more than one. A text
   that a block scalar would not give back, such as one whose first line starts with a space, is double-quoted.
 - An element without children is one line: `- hr:`, `- p: Text`, `- icon: search`, or its attributes in the flow
@@ -570,6 +575,79 @@ Chromium gives each kept line break a box of no width, which the oracle does not
 - A text is plain where YAML reads it back as written, and double-quoted otherwise. That is the four cases above, a
   text with a space at either end or a control character, and in the flow style a text with `,`, `[`, `]`, `{` or `}`.
 - Comments are not kept.
+
+## The html form
+
+The tree may be written as HTML, under the key `html` in place of `body`, as decision 28 has it. The other keys stay
+YAML. The HTML holds the same elements, attributes and styles as the YAML tree, and draws the same boxes.
+
+```yaml
+mockup
+canvas: { width: 720 }
+states: [Empty, List]
+data:
+  plans:
+    - { name: Ship the editor, steps: 12 of 14, status: ok }
+html: |
+  <style>
+    .board { padding: 16px; gap: 12px }
+  </style>
+  <header class="toolbar">
+    <h2>Plans</h2>
+    <button id="new" class="primary">New plan</button>
+  </header>
+  <main class="board">
+    <p class="empty muted" in="Empty">No plans yet. Start one with <strong>New plan</strong>.</p>
+    <table in="List">
+      <tr><th>Plan</th><th class="num">Steps</th></tr>
+      <tr each="plans" class="$status"><td>$name</td><td class="num">$steps</td></tr>
+    </table>
+  </main>
+```
+
+- **The reader.** `HtmlReader` reads what an author writes by hand: void elements, quoted, unquoted and valueless
+  attributes, the end tags HTML lets an author leave out, such as those of `p`, `li`, `td`, `th`, `tr` and `option`,
+  comments and character references. A problem of the HTML itself, such as an element with no end tag, has the code
+  `Html`.
+- **Tags.** The tags are those of [Elements](#elements). A tag's name is read in any case, so `<DIV>` is a `div`. A
+  name that starts with a capital letter or holds a hyphen is a [component](#components) and keeps its case, as
+  `<PlanCard>`, so `<Button>` is the component Button and `<button>` the tag. A tag written all in capitals, as
+  `<BUTTON>`, is the tag. A name with a `#` or a `.` is a problem, because an id and classes are attributes.
+  `<script>`, `<template>` and `<noscript>` are a problem, because a mockup runs no script, as decision 7 has it.
+- **Attributes.** `id` and `class` give the id and the classes. The others are those of the table under
+  [Elements](#elements), with their names in any case: `style`, `in`, `each`, `if`, `slot`, `value` and the rest. A
+  flag, `checked`, `selected` or `open`, written alone, empty or as its own name, is `true`. `in` holds the names of
+  states separated by spaces, as `in="List Dialog"`. A state whose name has a space is named by the slug of its
+  class, as `in-review` for In review. `text` and `children` are not attributes here, because an element's content
+  is between its tags.
+- **Styles.** Each `<style>` block joins the source's `style`: its rules come after those of the key `style`, in the
+  order the blocks are written. A line break after `<style>` and the spaces before `</style>` are not part of the
+  text. A `style` attribute is read as the YAML form's.
+- **Text.** Each run of white space is one space, and a text has none at either end, as HTML shows it. A `pre` keeps
+  its text as written, but for a line break just after `<pre>`, which HTML drops too. A text beside inline tags,
+  `span`, `strong`, `b`, `em`, `i`, `u`, `s`, `mark`, `a`, `small`, `code`, `kbd` and `br`, is a line of runs, as
+  [Text inside a line](#text-inside-a-line) gives, and so is every tag of a `p` or a heading. Two runs are joined as
+  the YAML form joins them: with one space unless the second starts with punctuation, whether or not the HTML has a
+  space there. A text beside boxes is wrapped in a `span`, with the inline tags beside it. Tags with no text beside
+  them are boxes, so a `.row` of two `span` elements is a row of two boxes.
+- **Controls.** A `textarea`'s text is its value, and an `icon`'s text its name, as `<icon>search</icon>`. A text and
+  the attribute too are a problem. A `select` holds `option` elements, and the others of
+  [Controls, images and icons](#elements) hold nothing.
+- **Components.** A use's attributes are its props, but for `id`, `class`, `style`, `in`, `each`, `if` and `slot`,
+  as in the YAML form. A prop's name keeps its case. A use's text is the prop `text`, as `<Chip>Blocked</Chip>`, and
+  its elements are its children, which `slot` sends to a slot. A component's definition under `components` stays
+  YAML.
+- **Problems** are at their place in the HTML, the line and the column of the `<` of a tag or of the first character
+  of an attribute, its value or a text, with the code the YAML form gives the same problem.
+- **Writing it back.** `Mermaid.Write` writes the html form: `html` as a `|` block with a `<style>` block of the
+  source's `style` first, then each element on a line of its own, its children one step in, and its text or its runs
+  on its line. A `style` whose text holds `</style>` is written as the key `style`. Comments, the case of a tag and
+  the end tags left out are not kept.
+- **Left out.** A whole file of HTML with no YAML around it, with the settings in `<meta>` tags and the data in a
+  `<script type="application/json">` block, is not read.
+
+`corpus/mockup/html` holds the html twin of a set of the corpus's cases, and `MockupCorpusTests` holds each to the
+boxes and the SVG of its case.
 
 ## Styles
 
@@ -1467,7 +1545,7 @@ plans.mockup:9:23: warning Approximated: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0
 plans.mockup:31:11: warning TextCut: The text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut. Give its box more room, or the text fewer words.
 ```
 
-- **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
+- **Errors** refuse the render: YAML the reader refuses, HTML the reader refuses with the code `Html`, an unknown key, tag, attribute, selector, property or
   value, a property that changes layout outside the subset, a grid outside the shape [Grids](#grids) gives, a box
   inside a line of runs, an id used twice, a prop that is missing, and a name that names no state, set, field,
   component, prop, slot or library.
