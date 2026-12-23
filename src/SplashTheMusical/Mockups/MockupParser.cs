@@ -118,11 +118,6 @@ internal ref partial struct MockupParser
 		return names;
 	}
 
-	/// <summary>The attributes of docs/mockup.md that are not built, which are a problem that says so.</summary>
-	private static readonly string[] NotBuiltAttributes = BuildNotBuiltAttributes();
-
-	private static string[] BuildNotBuiltAttributes() => [];
-
 	/// <summary>
 	/// The attributes whose value the parser checks or reads into more than a text, of which <c>value</c> only on a
 	/// progress bar. One whose value holds a <c>$</c> is kept as written in <see cref="MockupElement.Raw"/>, and read for
@@ -1005,11 +1000,7 @@ internal ref partial struct MockupParser
 			var row = Array.IndexOf(Attributes, name);
 			if (row < 0)
 			{
-				if (Array.IndexOf(NotBuiltAttributes, name) >= 0)
-				{
-					Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads {MockupProblems.List(Attributes)}.", keySpan);
-				}
-				else if (name == "rowspan")
+				if (name == "rowspan")
 				{
 					Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan);
 				}
