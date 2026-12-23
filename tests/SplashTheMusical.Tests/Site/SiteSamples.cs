@@ -60,8 +60,10 @@ public static class SiteSamples
 	private static readonly string[] HostAssemblies =
 	[
 		"SplashTheMusical",
+		"SplashTheMusical.IconPacks",
 		"SplashTheMusical.Layout",
 		"SplashTheMusical.Layout.Sugiyama",
+		"SplashTheMusical.Raster",
 		"Sugiyama",
 		"Microsoft.Extensions.DependencyInjection",
 		"Microsoft.Extensions.DependencyInjection.Abstractions",

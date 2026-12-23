@@ -1,9 +1,11 @@
 # Extending STM
 
 A host changes how STM measures, draws and lays out a diagram through six extension points. Each is an interface with
-a default that STM uses when the host gives none.
+a default that STM uses when the host gives none. The interfaces are the same in C#, TypeScript and Dart. TypeScript
+and Dart name their members in camel case, and a name that is a keyword there takes a trailing underscore, so
+`MermaidThemes.Default` is `MermaidThemes.default_`.
 
-| Extension point | What it decides | Default | `Mermaid` parameter |
+| Extension point | What it decides | Default | Parameter |
 |---|---|---|---|
 | [`ITextMeasurer`](./text-measurer) | The width and height of each label | `TextMeasurer.Default`, the widths of Liberation Sans | `textMeasurer` |
 | [`IIconProvider`](./icons) | The icons a diagram names, such as `logos:aws` | `IconRegistry.Default`, mermaid.js's architecture icons | `icons` |
@@ -14,9 +16,13 @@ a default that STM uses when the host gives none.
 
 ## Registering an extension
 
-Without dependency injection, pass each extension to the `Mermaid` constructor by name. Every parameter is optional:
+Pass each extension by its parameter's name: to the `Mermaid` constructor in C#, in the `MermaidParts` of
+`createMermaid` in TypeScript, and to `createMermaid` in Dart. Every parameter is optional. In TypeScript and Dart, the
+functions `renderSvg`, `render`, `parse` and the others take the `Mermaid` to use last:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Looks;
@@ -34,38 +40,59 @@ var mermaid = new Mermaid(
 string svg = mermaid.RenderSvg("flowchart LR\n  a --> b");
 ```
 
-With dependency injection, `AddSplashTheMusical` registers `IMermaid` as a singleton. The `Mermaid` it makes takes
-`ITextMeasurer`, `IIconProvider`, `IThemeProvider` and `IMermaidStyleCache` from the container, and every
-`ILayoutEngine` and every `IDiagramLook`. Each of its registrations is a `TryAdd`, so a host's own registration wins
-whether it comes before or after the call:
+```ts [TypeScript]
+import {
+  ColorScheme,
+  ColorSchemeLook,
+  IconRegistry,
+  MermaidOptions,
+  MermaidStyleCache,
+  MermaidThemes,
+  TextMeasurer,
+  createMermaid,
+  renderSvg,
+} from 'splash-the-musical';
 
-```csharp
-using Microsoft.Extensions.DependencyInjection;
-using SplashTheMusical;
-using SplashTheMusical.Layout.Sugiyama;
-using SplashTheMusical.Looks;
+const options = new MermaidOptions();
+options.look = 'brand';
+const mermaid = createMermaid({
+  options,
+  textMeasurer: TextMeasurer.default_,
+  icons: IconRegistry.default_,
+  themes: MermaidThemes.default_,
+  styleCache: new MermaidStyleCache(16),
+  looks: [new ColorSchemeLook('brand', new ColorScheme('#fdfcf8', '#2b2b2b'))],
+});
 
-var services = new ServiceCollection();
-services.AddSingleton<IMermaidStyleCache>(new MermaidStyleCache(capacity: 16));
-services.AddSingleton<IDiagramLook>(new ColorSchemeLook("brand", new ColorScheme("#fdfcf8", "#2b2b2b")));
-services.AddSplashTheMusical();
-services.AddSugiyamaLayout();
-services.ConfigureMermaid(options => options with { Look = "brand" });
-
-using var provider = services.BuildServiceProvider();
-var mermaid = provider.GetRequiredService<IMermaid>();
-string svg = mermaid.RenderSvg("flowchart LR\n  a --> b");
+const svg = renderSvg('flowchart LR\n  a --> b', undefined, mermaid);
 ```
 
-`ConfigureMermaid` adds a step to the `MermaidOptions` the container gives `Mermaid`. The steps run in the order they
-were added, from `MermaidOptions.Default`. A `MermaidOptions` the host registers itself replaces them.
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
 
-[`samples/SplashTheMusical.Sample`](https://github.com/ipjohnson/SplashTheMusical/tree/main/samples/SplashTheMusical.Sample)
-is a host that registers STM this way, with its own style cache and the layout `sugiyama`. CI publishes it with native
-AOT and runs it.
+void main() {
+  final mermaid = createMermaid(
+    options: MermaidOptions()..look = 'brand',
+    textMeasurer: TextMeasurer.default_,
+    icons: IconRegistry.default_,
+    themes: MermaidThemes.default_,
+    styleCache: MermaidStyleCache(16),
+    looks: [ColorSchemeLook('brand', ColorScheme('#fdfcf8', '#2b2b2b'))],
+  );
+
+  print(renderSvg('flowchart LR\n  a --> b', mermaid: mermaid));
+}
+```
+
+:::
+
+In .NET, `AddSplashTheMusical` registers an `IMermaid` that takes each extension from the service collection.
+[Hosting in .NET](/guide/hosting/dotnet#extensions) shows how to register each one.
 
 ## What every extension point shares
 
-STM calls an extension from many threads at once, because one `Mermaid` serves concurrent renders. Each
-implementation is immutable or thread safe, as its interface's documentation asks. STM calls them through their
-interfaces with no reflection, so a host published with native AOT stays AOT compatible when its extensions are.
+STM calls an extension through its interface with no reflection. In .NET, STM calls an extension from many threads at
+once, because one `Mermaid` serves concurrent renders, so each implementation is immutable or thread safe, as its
+interface's documentation asks. A host published with native AOT stays AOT compatible when its extensions are. In
+TypeScript and Dart, a `Mermaid` runs on the thread, worker or isolate that calls it, and an extension is called from
+there alone.

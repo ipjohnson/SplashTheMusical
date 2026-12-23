@@ -14,7 +14,9 @@ A provider gives `MermaidThemes.Default` its own themes' names and passes every 
 `acme` is mermaid.js's `base` theme with three variables set. `base` derives the rest from them, and a variable of the
 diagram's own `themeVariables` wins:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 using SplashTheMusical.Themes;
 
@@ -60,8 +62,98 @@ sealed class AcmeThemes : IThemeProvider
 }
 ```
 
-With dependency injection, register the provider as the `IThemeProvider`, with
-`services.AddSingleton<IThemeProvider>(new AcmeThemes())`, before or after `AddSplashTheMusical`.
+```ts [TypeScript]
+import {
+  MermaidOptions,
+  MermaidThemes,
+  MermaidValue,
+  MermaidValueKind,
+  createMermaid,
+  mermaidValue,
+  renderSvg,
+  type IThemeProvider,
+} from 'splash-the-musical';
+
+class AcmeThemes implements IThemeProvider {
+  private static readonly acme = new Map<string, MermaidValue>([
+    ['primaryColor', MermaidValue.fromString('#fff7ed')],
+    ['primaryBorderColor', MermaidValue.fromString('#c2410c')],
+    ['lineColor', MermaidValue.fromString('#9a3412')],
+  ]);
+
+  hasTheme(name: string): boolean {
+    return name === 'acme' || MermaidThemes.default_.hasTheme(name);
+  }
+
+  getThemeVariables(name: string, overrides: MermaidValue | null): MermaidValue {
+    if (name !== 'acme') {
+      return MermaidThemes.default_.getThemeVariables(name, overrides);
+    }
+
+    const variables = new Map(AcmeThemes.acme);
+    if (overrides?.kind === MermaidValueKind.Mapping) {
+      for (const [key, value] of overrides.entries) {
+        variables.set(key, value);
+      }
+    }
+
+    return MermaidThemes.default_.getThemeVariables('base', MermaidValue.fromEntries(variables));
+  }
+}
+
+const options = new MermaidOptions();
+options.siteConfig = mermaidValue({ theme: 'acme' });
+const mermaid = createMermaid({ options, themes: new AcmeThemes() });
+const svg = renderSvg('flowchart LR\n  a[Order] --> b[Ship]', undefined, mermaid);
+
+// A diagram can still name another theme.
+const dark = renderSvg('---\nconfig:\n  theme: dark\n---\nflowchart LR\n  a --> b', undefined, mermaid);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final mermaid = createMermaid(
+    options: MermaidOptions()..siteConfig = MermaidValue.fromEntries({'theme': MermaidValue.fromString('acme')}),
+    themes: AcmeThemes(),
+  );
+  print(renderSvg('flowchart LR\n  a[Order] --> b[Ship]', mermaid: mermaid));
+
+  // A diagram can still name another theme.
+  print(renderSvg('---\nconfig:\n  theme: dark\n---\nflowchart LR\n  a --> b', mermaid: mermaid));
+}
+
+class AcmeThemes implements IThemeProvider {
+  static final Map<String, MermaidValue> _acme = {
+    'primaryColor': MermaidValue.fromString('#fff7ed'),
+    'primaryBorderColor': MermaidValue.fromString('#c2410c'),
+    'lineColor': MermaidValue.fromString('#9a3412'),
+  };
+
+  @override
+  bool hasTheme(String name) => name == 'acme' || MermaidThemes.default_.hasTheme(name);
+
+  @override
+  MermaidValue getThemeVariables(String name, MermaidValue? overrides) {
+    if (name != 'acme') {
+      return MermaidThemes.default_.getThemeVariables(name, overrides);
+    }
+
+    final variables = {..._acme};
+    if (overrides != null && overrides.kind == MermaidValueKind.Mapping) {
+      variables.addAll(overrides.entries);
+    }
+
+    return MermaidThemes.default_.getThemeVariables('base', MermaidValue.fromEntries(variables));
+  }
+}
+```
+
+:::
+
+In .NET, a host with dependency injection registers the provider as the `IThemeProvider`, as
+[Hosting in .NET](/guide/hosting/dotnet#extensions) shows.
 
 ## A theme in a look
 

@@ -1,44 +1,21 @@
 # Layout engines
 
 mermaid's `layout` config key names the engine that lays out a flowchart, state, class, ER, requirement, use case or
-agentflow diagram, and a mindmap whose `layout` names `elk`, `dagre` or a host's engine. STM's own is `dagre`, a port of mermaid.js's dagre, which also lays out `elk`, the default, unless the host
-gives an `IElkLayoutEngine`. A host adds an engine by implementing `ILayoutEngine`. STM gives it a `LayoutGraph` of measured nodes, groups and edges, and the
-engine writes where each goes. STM draws the result with its own shapes, markers, labels and looks.
+agentflow diagram, and a mindmap whose `layout` names `elk`, `dagre` or a host's engine. STM's own is `dagre`, a port of
+mermaid.js's dagre, which also lays out `elk`, the default, unless the host gives an `IElkLayoutEngine`. A host adds an
+engine by implementing `ILayoutEngine`. STM gives it a `LayoutGraph` of measured nodes, groups and edges, and the engine
+writes where each goes. STM draws the result with its own shapes, markers, labels and looks.
 
 ## The layout `sugiyama`
 
-The package `SplashTheMusical.Layout.Sugiyama` is an engine STM ships: Mermaider's `Sugiyama` engine, which routes
-edges orthogonally. Add the package and register it next to `AddSplashTheMusical`:
+This section is C# only. The package `SplashTheMusical.Layout.Sugiyama` is an engine STM ships for .NET: Mermaider's
+`Sugiyama` engine, which routes edges orthogonally. It is not transpiled, so the npm and pub packages do not have it.
+Add the package, pass the engine to `Mermaid`, and put `layout` in the site config to make it the default of every
+diagram. A diagram can still ask for `elk` or `dagre`, unless `LockedKeys` holds `layout`:
 
 ```bash
 dotnet add package SplashTheMusical.Layout.Sugiyama --prerelease
 ```
-
-```csharp
-using Microsoft.Extensions.DependencyInjection;
-using SplashTheMusical;
-using SplashTheMusical.Layout.Sugiyama;
-
-var services = new ServiceCollection();
-services.AddSplashTheMusical();
-services.AddSugiyamaLayout();
-
-using var provider = services.BuildServiceProvider();
-var mermaid = provider.GetRequiredService<IMermaid>();
-
-string svg = mermaid.RenderSvg("""
-	---
-	config:
-	  layout: sugiyama
-	---
-	flowchart LR
-	  a[Start] --> b{Choice}
-	  b -->|yes| c[Done]
-	""");
-```
-
-Without dependency injection, pass the engine to `Mermaid`. To make it the default of every diagram, put `layout` in
-the site config. A diagram can still ask for `elk` or `dagre`, unless `LockedKeys` holds `layout`:
 
 ```csharp
 using SplashTheMusical;
@@ -55,6 +32,9 @@ var mermaid = new Mermaid(
 string svg = mermaid.RenderSvg("flowchart TD\n  a --> b --> c");
 ```
 
+With dependency injection, `AddSugiyamaLayout` registers the engine next to `AddSplashTheMusical`, as
+[Hosting in .NET](/guide/hosting/dotnet#extensions) shows.
+
 `sugiyama` does not reproduce dagre or ELK, so a diagram laid out with it does not match mermaid.js. Its
 [README](https://github.com/ipjohnson/SplashTheMusical/blob/main/src/SplashTheMusical.Layout.Sugiyama/README.md)
 lists what of the graph it drops: a group's own direction, the same-rank pairs, room for head and tail labels, padding
@@ -65,9 +45,15 @@ per group and fractional minimum lengths.
 An engine answers to a `Name` and lays out a graph in `Layout`. It sets each node's centre, each group's box by its
 centre, each edge's route and each label's centre, and the graph's `Width` and `Height`. This one puts the nodes on one
 line, across for `LR` and `RL` and down for `TB` and `BT`, boxes each group around its members, and leaves each edge's
-`Points` empty, which STM draws as a straight line:
+`Points` empty, which STM draws as a straight line.
 
-```csharp
+TypeScript and Dart name `Layout` by its parameters, `layoutLayoutGraphCancellationToken`. Neither package exports
+`CancellationToken`, so the TypeScript engine is an object typed `ILayoutEngine`, which gives the method's parameters
+their types, and the Dart engine leaves the token's type to the interface:
+
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 using SplashTheMusical.Diagrams;
 
@@ -142,13 +128,196 @@ sealed class LineLayoutEngine : ILayoutEngine
 }
 ```
 
-A diagram picks the engine with `layout: line` in its front matter or an `%%{init}%%` directive. With dependency
-injection, register each engine as an `ILayoutEngine`, such as with
-`services.AddSingleton<ILayoutEngine>(new LineLayoutEngine())`, before or after `AddSplashTheMusical`.
-`AddSugiyamaLayout` registers its engine with `TryAddEnumerable`, so calling it twice adds one engine.
+```ts [TypeScript]
+import { LayoutDirection, createMermaid, renderSvg, type ILayoutEngine } from 'splash-the-musical';
+
+interface Box { x: number; y: number; width: number; height: number }
+
+const least = (values: number[]) => (values.length === 0 ? 0 : Math.min(...values));
+const greatest = (values: number[]) => (values.length === 0 ? 0 : Math.max(...values));
+
+const lineLayoutEngine: ILayoutEngine = {
+  name: 'line',
+
+  layoutLayoutGraphCancellationToken(graph, cancellationToken) {
+    cancellationToken.throwIfCancellationRequested();
+    const across = graph.direction === LayoutDirection.LeftToRight || graph.direction === LayoutDirection.RightToLeft;
+    const thickness = greatest(graph.nodes.map(node => (across ? node.height : node.width)));
+
+    // The gap between two nodes holds the widest edge label.
+    const labels = graph.edges.flatMap(edge => edge.labels);
+    const gap = graph.rankSpacing + greatest(labels.map(label => (across ? label.width : label.height)));
+    let at = 0;
+    for (const node of graph.nodes) {
+      const length = across ? node.width : node.height;
+      node.x = across ? at + length / 2 : thickness / 2;
+      node.y = across ? thickness / 2 : at + length / 2;
+      at += length + gap;
+    }
+
+    // A group comes before the groups it holds, so the innermost are boxed first, from the end.
+    for (let g = graph.groups.length - 1; g >= 0; g--) {
+      const group = graph.groups[g];
+      const members: Box[] = [...group.nodes.map(n => graph.nodes[n]), ...group.groups.map(c => graph.groups[c])];
+      if (members.length === 0) {
+        members.push({ x: 0, y: 0, width: 0, height: 0 });
+      }
+
+      const left = least(members.map(m => m.x - m.width / 2)) - group.padding;
+      const right = greatest(members.map(m => m.x + m.width / 2)) + group.padding;
+      const top = least(members.map(m => m.y - m.height / 2)) - group.padding - group.labelHeight;
+      const bottom = greatest(members.map(m => m.y + m.height / 2)) + group.padding;
+      group.x = (left + right) / 2;
+      group.y = (top + bottom) / 2;
+      group.width = Math.max(right - left, group.labelWidth + 2 * group.padding);
+      group.height = bottom - top;
+    }
+
+    // A group's title sticks out above the line, so move everything to start at 0, 0, the corner of the graph's box.
+    const boxes: Box[] = [...graph.nodes, ...graph.groups];
+    const minX = least(boxes.map(b => b.x - b.width / 2));
+    const minY = least(boxes.map(b => b.y - b.height / 2));
+    graph.width = greatest(boxes.map(b => b.x + b.width / 2 - minX));
+    graph.height = greatest(boxes.map(b => b.y + b.height / 2 - minY));
+    for (const box of boxes) {
+      box.x -= minX;
+      box.y -= minY;
+    }
+
+    for (const edge of graph.edges) {
+      const from = edge.source >= 0 ? graph.nodes[edge.source] : graph.groups[edge.sourceGroup];
+      const to = edge.target >= 0 ? graph.nodes[edge.target] : graph.groups[edge.targetGroup];
+      for (const label of edge.labels) {
+        label.x = (from.x + to.x) / 2;
+        label.y = (from.y + to.y) / 2;
+      }
+    }
+  },
+};
+
+const mermaid = createMermaid({ layoutEngines: [lineLayoutEngine] });
+const svg = renderSvg(`---
+config:
+  layout: line
+---
+flowchart LR
+  subgraph warehouse [Warehouse]
+    a[Pack] --> b[Ship]
+  end
+  b -->|carrier| c[Deliver]
+`, undefined, mermaid);
+```
+
+```dart [Dart]
+import 'dart:math';
+
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final mermaid = createMermaid(layoutEngines: [LineLayoutEngine()]);
+  print(renderSvg('''
+---
+config:
+  layout: line
+---
+flowchart LR
+  subgraph warehouse [Warehouse]
+    a[Pack] --> b[Ship]
+  end
+  b -->|carrier| c[Deliver]
+''', mermaid: mermaid));
+}
+
+typedef Box = ({double x, double y, double width, double height});
+
+double least(Iterable<double> values) => values.isEmpty ? 0 : values.reduce(min);
+double greatest(Iterable<double> values) => values.isEmpty ? 0 : values.reduce(max);
+
+class LineLayoutEngine implements ILayoutEngine {
+  @override
+  String get name => 'line';
+
+  @override
+  void layoutLayoutGraphCancellationToken(LayoutGraph graph, cancellationToken) {
+    cancellationToken.throwIfCancellationRequested();
+    final across = graph.direction == LayoutDirection.LeftToRight || graph.direction == LayoutDirection.RightToLeft;
+    final thickness = greatest(graph.nodes.map((node) => across ? node.height : node.width));
+
+    // The gap between two nodes holds the widest edge label.
+    final labels = graph.edges.expand((edge) => edge.labels);
+    final gap = graph.rankSpacing + greatest(labels.map((label) => across ? label.width : label.height));
+    var at = 0.0;
+    for (final node in graph.nodes) {
+      final length = across ? node.width : node.height;
+      node.x = across ? at + length / 2 : thickness / 2;
+      node.y = across ? thickness / 2 : at + length / 2;
+      at += length + gap;
+    }
+
+    // A group comes before the groups it holds, so the innermost are boxed first, from the end.
+    for (var g = graph.groups.length - 1; g >= 0; g--) {
+      final group = graph.groups[g];
+      final members = <Box>[
+        for (final n in group.nodes) (x: graph.nodes[n].x, y: graph.nodes[n].y, width: graph.nodes[n].width, height: graph.nodes[n].height),
+        for (final c in group.groups) (x: graph.groups[c].x, y: graph.groups[c].y, width: graph.groups[c].width, height: graph.groups[c].height),
+      ];
+      if (members.isEmpty) {
+        members.add((x: 0, y: 0, width: 0, height: 0));
+      }
+
+      final left = least(members.map((m) => m.x - m.width / 2)) - group.padding;
+      final right = greatest(members.map((m) => m.x + m.width / 2)) + group.padding;
+      final top = least(members.map((m) => m.y - m.height / 2)) - group.padding - group.labelHeight;
+      final bottom = greatest(members.map((m) => m.y + m.height / 2)) + group.padding;
+      group.x = (left + right) / 2;
+      group.y = (top + bottom) / 2;
+      group.width = max(right - left, group.labelWidth + 2 * group.padding);
+      group.height = bottom - top;
+    }
+
+    // A group's title sticks out above the line, so move everything to start at 0, 0, the corner of the graph's box.
+    final boxes = <Box>[
+      for (final n in graph.nodes) (x: n.x, y: n.y, width: n.width, height: n.height),
+      for (final g in graph.groups) (x: g.x, y: g.y, width: g.width, height: g.height),
+    ];
+    final minX = least(boxes.map((b) => b.x - b.width / 2));
+    final minY = least(boxes.map((b) => b.y - b.height / 2));
+    graph.width = greatest(boxes.map((b) => b.x + b.width / 2 - minX));
+    graph.height = greatest(boxes.map((b) => b.y + b.height / 2 - minY));
+    for (final node in graph.nodes) {
+      node.x -= minX;
+      node.y -= minY;
+    }
+    for (final group in graph.groups) {
+      group.x -= minX;
+      group.y -= minY;
+    }
+
+    for (final edge in graph.edges) {
+      final (fromX, fromY) = edge.source >= 0
+          ? (graph.nodes[edge.source].x, graph.nodes[edge.source].y)
+          : (graph.groups[edge.sourceGroup].x, graph.groups[edge.sourceGroup].y);
+      final (toX, toY) = edge.target >= 0
+          ? (graph.nodes[edge.target].x, graph.nodes[edge.target].y)
+          : (graph.groups[edge.targetGroup].x, graph.groups[edge.targetGroup].y);
+      for (final label in edge.labels) {
+        label.x = (fromX + toX) / 2;
+        label.y = (fromY + toY) / 2;
+      }
+    }
+  }
+}
+```
+
+:::
+
+A diagram picks the engine with `layout: line` in its front matter or an `%%{init}%%` directive. In .NET, a host with
+dependency injection registers each engine as an `ILayoutEngine`, as [Hosting in .NET](/guide/hosting/dotnet#extensions)
+shows.
 
 This engine does not reverse `RL` and `BT`, and a node outside a group can fall inside the group's box. An engine for
 real diagrams orders the nodes by rank and keeps each group's members together.
+
 ## What the graph holds
 
 | Member | What it is |

@@ -15,7 +15,9 @@ and a shape. This page is for a look a host writes itself and for colour schemes
 optionally an accent, a line and a muted colour. Label text keeps a contrast of at least 4.5 to 1 on its fill, and the
 classes `idle`, `active`, `done` and `blocked` get colours of the scheme:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 using SplashTheMusical.Looks;
 
@@ -26,6 +28,37 @@ string svg = mermaid.RenderSvg("flowchart LR\n  a[Order] --> b[Ship]\n  class b 
 // The built-in schemes need no registration.
 string nord = mermaid.RenderSvg("flowchart LR\n  a --> b", new RenderOptions { Look = "scheme-nord" });
 ```
+
+```ts [TypeScript]
+import { ColorScheme, ColorSchemeLook, MermaidOptions, RenderOptions, createMermaid, renderSvg } from 'splash-the-musical';
+
+const scheme = new ColorScheme('#fdfcf8', '#2b2b2b');
+scheme.accent = '#c2410c';
+const options = new MermaidOptions();
+options.look = 'brand';
+const mermaid = createMermaid({ options, looks: [new ColorSchemeLook('brand', scheme)] });
+const svg = renderSvg('flowchart LR\n  a[Order] --> b[Ship]\n  class b active', undefined, mermaid);
+
+// The built-in schemes need no registration.
+const nordOptions = new RenderOptions();
+nordOptions.look = 'scheme-nord';
+const nord = renderSvg('flowchart LR\n  a --> b', nordOptions, mermaid);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final brand = ColorSchemeLook('brand', ColorScheme('#fdfcf8', '#2b2b2b')..accent = '#c2410c');
+  final mermaid = createMermaid(options: MermaidOptions()..look = 'brand', looks: [brand]);
+  print(renderSvg('flowchart LR\n  a[Order] --> b[Ship]\n  class b active', mermaid: mermaid));
+
+  // The built-in schemes need no registration.
+  print(renderSvg('flowchart LR\n  a --> b', options: RenderOptions()..look = 'scheme-nord', mermaid: mermaid));
+}
+```
+
+:::
 
 The 15 built-in schemes are the palettes of Mermaider: `scheme-zinc-light`, `scheme-zinc-dark`, `scheme-tokyo-night`,
 `scheme-tokyo-night-storm`, `scheme-tokyo-night-light`, `scheme-catppuccin-mocha`, `scheme-catppuccin-latte`,
@@ -39,9 +72,13 @@ it works in both outputs, and a site config or a diagram that names another `the
 ## A look of your own
 
 A host implements `IDiagramLook` for what a colour scheme does not reach: spacing, fonts, corners, class styles and
-the options below. Only `Name` and `ConfigDefaults` must be written. `Themes`, `Classes` and `Options` have defaults:
+the options below. In C#, only `Name` and `ConfigDefaults` must be written, because `Themes`, `Classes` and `Options`
+have defaults. TypeScript and Dart interfaces have no defaults, so a look there writes all five, with `null` themes,
+an empty list of classes or `LookOptions.default_` where it sets none:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 using SplashTheMusical.Looks;
 
@@ -77,25 +114,90 @@ sealed class RoomyLook : IDiagramLook
 }
 ```
 
-With dependency injection, register each look as an `IDiagramLook`. The `Mermaid` that `AddSplashTheMusical` registers
-knows every one:
+```ts [TypeScript]
+import {
+  LookClass,
+  LookOptions,
+  LookShadow,
+  MermaidOptions,
+  createMermaid,
+  mermaidValue,
+  renderSvg,
+  type IDiagramLook,
+} from 'splash-the-musical';
 
-```csharp
-using Microsoft.Extensions.DependencyInjection;
-using SplashTheMusical;
-using SplashTheMusical.Looks;
+class RoomyLook implements IDiagramLook {
+  readonly name = 'roomy';
 
-var services = new ServiceCollection();
-services.AddSingleton<IDiagramLook>(new ColorSchemeLook("brand", new ColorScheme("#fdfcf8", "#2b2b2b")));
-services.AddSingleton<IDiagramLook>(new ColorSchemeLook("brand-dark", new ColorScheme("#1c1917", "#f5f5f4")));
-services.AddSplashTheMusical();
-services.ConfigureMermaid(options => options with { Look = "brand" });
+  // Under the site config, the front matter and the directives, which override it unless lockedKeys locks a key.
+  readonly configDefaults = mermaidValue({
+    theme: 'neutral',
+    fontFamily: 'Liberation Sans, Arial, sans-serif',
+    flowchart: { nodeSpacing: 80, rankSpacing: 90 },
+  });
 
-using var provider = services.BuildServiceProvider();
-var mermaid = provider.GetRequiredService<IMermaid>();
-string light = mermaid.RenderSvg("flowchart LR\n  a --> b");
-string dark = mermaid.RenderSvg("flowchart LR\n  a --> b", new RenderOptions { Look = "brand-dark" });
+  readonly themes = null;
+
+  readonly classes = [new LookClass('done', ['fill:#dcfce7', 'stroke:#166534'])];
+
+  readonly options = Object.assign(new LookOptions(), {
+    opaqueEdgeLabels: true,
+    separateEdgeLabels: true,
+    compactOutput: true,
+    cornerRadius: 8,
+    shadow: new LookShadow(0, 2, 6, '#334155', 0.2),
+  });
+}
+
+const options = new MermaidOptions();
+options.look = 'roomy';
+const mermaid = createMermaid({ options, looks: [new RoomyLook()] });
+const svg = renderSvg('flowchart LR\n  a[Order] -->|paid| b[Ship]\n  class b done', undefined, mermaid);
 ```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final mermaid = createMermaid(options: MermaidOptions()..look = 'roomy', looks: [RoomyLook()]);
+  print(renderSvg('flowchart LR\n  a[Order] -->|paid| b[Ship]\n  class b done', mermaid: mermaid));
+}
+
+class RoomyLook implements IDiagramLook {
+  @override
+  String get name => 'roomy';
+
+  // Under the site config, the front matter and the directives, which override it unless lockedKeys locks a key.
+  @override
+  final MermaidValue? configDefaults = MermaidValue.fromEntries({
+    'theme': MermaidValue.fromString('neutral'),
+    'fontFamily': MermaidValue.fromString('Liberation Sans, Arial, sans-serif'),
+    'flowchart': MermaidValue.fromEntries({
+      'nodeSpacing': MermaidValue.fromNumber(80),
+      'rankSpacing': MermaidValue.fromNumber(90),
+    }),
+  });
+
+  @override
+  IThemeProvider? get themes => null;
+
+  @override
+  final List<LookClass> classes = [LookClass('done', ['fill:#dcfce7', 'stroke:#166534'])];
+
+  @override
+  final LookOptions options = LookOptions()
+    ..opaqueEdgeLabels = true
+    ..separateEdgeLabels = true
+    ..compactOutput = true
+    ..cornerRadius = 8
+    ..shadow = LookShadow(0, 2, 6, '#334155', 0.2);
+}
+```
+
+:::
+
+In .NET, a host with dependency injection registers each look as an `IDiagramLook`, and the `Mermaid` that
+`AddSplashTheMusical` registers knows every one, as [Hosting in .NET](/guide/hosting/dotnet#extensions) shows.
 
 ## What a look sets
 
@@ -119,7 +221,7 @@ string dark = mermaid.RenderSvg("flowchart LR\n  a --> b", new RenderOptions { L
   on one options record throws `ArgumentException`.
 - A `Mermaid` resolves a look it was passed on its first render and keeps it for the next, so a render in a passed look
   costs what a render in a named look does. It keeps the 64 looks used last.
-- A member a later version of `IDiagramLook` adds has a default, so a host's look compiles unchanged.
+- In C#, a member a later version of `IDiagramLook` adds has a default, so a host's look compiles unchanged.
 - No look draws a `filter`, so the [attribute output](/guide/attribute-output) of every look draws in flutter_svg as
   the stylesheet output draws in a browser, shadows and sheens included.
 - `ColorSchemeLook` keeps the contrast of label text on a node, cluster, note or class fill at 4.5 to 1 or more.
