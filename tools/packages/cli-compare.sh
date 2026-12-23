@@ -259,6 +259,16 @@ run "$cli_folder" mockup-option -- mockup --check --plain
 run "$cli_folder" mockup-no-file -- mockup --check "$cli_folder/missing.mockup"
 run "$cli_folder" mockup-stdin "$stated" -- mockup --check
 run "$cli_folder" mockup-not-mockup -- mockup --check "$sample"
+# A library, a source that uses it and a library with a problem, for a registry's file options.
+printf '%s\n' mockup components: '  Chip:' '    props:' '      text:' '      tone: info' '    body:' '      - .chip:' \
+	'          - slot: lead' '          - span: $text' > "$cli_folder/app.mockup"
+printf '%s\n' mockup 'use: [app]' body: '  - Chip: Blocked' > "$cli_folder/uses.mockup"
+printf '%s\n' mockup components: '  Bad:' '    body:' '      - detials: x' > "$cli_folder/bad-library.mockup"
+run "$cli_folder" mockup-library -- render "$cli_folder/uses.mockup" --library "app=$cli_folder/app.mockup"
+run "$cli_folder" mockup-library-problem -- render "$cli_folder/uses.mockup" --library "app=$cli_folder/bad-library.mockup"
+run "$cli_folder" mockup-check-library -- mockup --check "$cli_folder/uses.mockup" --json --library "app=$cli_folder/bad-library.mockup"
+run "$cli_folder" mockup-components -- mockup --components --library "app=$cli_folder/app.mockup"
+run "$cli_folder" mockup-components-json -- mockup --components --json --library "app=$cli_folder/app.mockup"
 run "$cli_folder" state-unknown -- render "$stated" --state Nowhere
 run "$cli_folder" animated-still -- render --animated "$sample" -o still
 run "$cli_folder" bundle-still -- render --bundle "$sample"

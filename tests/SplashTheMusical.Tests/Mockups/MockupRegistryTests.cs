@@ -398,4 +398,24 @@ public class MockupRegistryTests
 		registry.Libraries.Should().Equal(["empty", "titled"]);
 		((MockupDocument)With(registry).Parse("mockup\nuse: [empty, titled]\nbody:\n  - Chip: x\n")).Drawn[0].Classes.Should().Equal(["one"]);
 	}
+
+	[VerifyTest]
+	public void ComponentsListsEachComponentUnderTheLibraryThatDefinesItWithItsPropsAndSlots()
+	{
+		var registry = MockupRegistry.Build(libraries: new Dictionary<string, string>
+		{
+			["app"] = App,
+			["extra"] = "mockup\nuse: [app]\ncomponents:\n  Panel:\n    body:\n      - section:\n          - slot: header\n          - slot:\n",
+		});
+
+		var components = registry.Components;
+
+		components.Select(c => $"{c.Library}.{c.Name}").Should().Equal(["app.AppShell", "app.PlanCard", "extra.Panel"]);
+		components[1].Props.Should().Equal([new MockupPropInfo("title", null), new MockupPropInfo("steps", "")]);
+		components[1].Slots.Should().BeEmpty();
+		components[0].Slots.Should().Equal([""]);
+		components[2].Props.Should().BeEmpty();
+		components[2].Slots.Should().Equal(["header", ""]);
+		MockupRegistry.Default.Components.Should().BeEmpty();
+	}
 }

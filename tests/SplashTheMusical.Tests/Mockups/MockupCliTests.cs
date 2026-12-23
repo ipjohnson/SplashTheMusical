@@ -232,10 +232,10 @@ public class MockupCliTests
 	}
 
 	[VerifyTest]
-	[Row("mockup needs --reference or --check", "mockup")]
+	[Row("mockup needs --reference, --check or --components", "mockup")]
 	[Row("mockup --reference takes no input", "mockup --reference plans.mockup")]
-	[Row("--json applies only to mockup --check", "mockup --reference --json")]
-	[Row("mockup takes one of --reference and --check", "mockup --reference --check")]
+	[Row("--json applies only to mockup --check and --components", "mockup --reference --json")]
+	[Row("mockup takes one of --reference, --check and --components", "mockup --reference --check")]
 	[Row("mockup has no option --png", "mockup --check --png")]
 	[Row("mockup takes one input", "mockup --check a.mockup b.mockup")]
 	public void MockupRefusesAMistakeInItsArguments(string error, string args)

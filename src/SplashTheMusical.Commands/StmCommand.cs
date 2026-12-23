@@ -17,13 +17,15 @@ public static class StmCommand
 		       stm render [input] -o file.png [--png] [--scale n] [--font file]... [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
+		       stm render input.mockup [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm parse [input]
 		       stm format [input] [-o output]
 		       stm animate --expand [input]
 		       stm animate --resolve [input]
 		       stm animate --check [input] [--json]
 		       stm mockup --reference
-		       stm mockup --check [input] [--json]
+		       stm mockup --check [input] [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
+		       stm mockup --components [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm version
 
 		render  parses the diagram and writes its SVG, or its PNG
@@ -39,6 +41,8 @@ public static class StmCommand
 		mockup  --reference prints the format of a .mockup file on one page, for an agent's instructions
 		        --check prints each problem of a .mockup file, its render's warnings too, as a compiler does, and
 		        exits with 1 on an error. --json prints the problems as a JSON array instead
+		        --components prints each component of the libraries with its props, their defaults and its slots,
+		        for an agent's instructions. --json prints them as a JSON array instead
 		version prints the STM version and the mermaid.js version it was verified against
 
 		input is a .mmd file or a .mockup file, or stdin when it is missing or -. Output goes to stdout unless -o names a
@@ -64,6 +68,10 @@ public static class StmCommand
 		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
 		--data gives the data set name of a .mockup file from a YAML or JSON file, in place of the source's set of that
 		name. It may be given once for each set.
+		--preset gives a .mockup file's preset name from a file, and --library gives its library name from a file, each
+		once for each name. --default-preset names the preset of a source that names none, and --default-library names
+		a library a source gets without use, once for each library. render, parse, format and mockup take them. A
+		problem of one of the files is printed with its path, line and column.
 		""";
 
 	/// <summary>The pixels per unit of a PNG without <c>--scale</c>.</summary>
@@ -175,6 +183,13 @@ public static class StmCommand
 		var source = options.Input is null or "-" ? host.ReadStdin() : host.ReadText(options.Input);
 		// A mockup is not a Mermaid diagram, so only a file of its own type is read as one.
 		var mockup = options.Input is { } path && path.EndsWith(".mockup", StringComparison.OrdinalIgnoreCase);
+#pragma warning disable STM0001 // swim compiles the unit without the project's NoWarn.
+		var registry = mockup ? options.Files.Build(host, null) : null;
+		if (mockup && registry is null)
+		{
+			return 1;
+		}
+
 		var mermaid = new Mermaid(
 			new MermaidOptions
 			{
@@ -183,21 +198,21 @@ public static class StmCommand
 				Output = options.Attributes || options.Animated || options.Bundle || options.Png ? SvgOutput.Attributes : SvgOutput.Stylesheet,
 				Animation = new AnimationOptions { Ending = options.Ending },
 			},
-#pragma warning disable STM0001 // swim compiles the unit without the project's NoWarn.
-			modules: mockup ? [Mockup.Module] : null,
-#pragma warning restore STM0001
+			modules: registry is not null ? [Mockup.ModuleWith(registry)] : null,
 			icons: host.Icons);
+#pragma warning restore STM0001
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
 		var toStdout = command == "parse" && !mockup;
 		foreach (var diagnostic in diagnostics)
 		{
+			var line = options.Files.InPath(diagnostic).ToString() + "\n";
 			if (toStdout)
 			{
-				host.WriteStdout(diagnostic.ToString() + "\n");
+				host.WriteStdout(line);
 			}
 			else
 			{
-				host.WriteStderr(diagnostic.ToString() + "\n");
+				host.WriteStderr(line);
 			}
 		}
 
@@ -223,9 +238,10 @@ public static class StmCommand
 			return 1;
 		}
 
-		if ((options.State is not null || options.DataNames.Count > 0) && !mockup)
+		if ((options.State is not null || options.DataNames.Count > 0 || options.Files.First is not null) && !mockup)
 		{
-			host.WriteStderr($"stm: {name} is not a .mockup file, so {(options.State is not null ? "--state" : "--data")} does not apply\n");
+			var option = options.State is not null ? "--state" : options.DataNames.Count > 0 ? "--data" : options.Files.First;
+			host.WriteStderr($"stm: {name} is not a .mockup file, so {option} does not apply\n");
 			return 1;
 		}
 
@@ -241,7 +257,7 @@ public static class StmCommand
 			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Diagnostics = data.Count == 0 ? null : warnings });
 			foreach (var warning in warnings)
 			{
-				host.WriteStderr(warning.ToString() + "\n");
+				host.WriteStderr(options.Files.InPath(warning).ToString() + "\n");
 			}
 
 			if (options.Animated || options.Bundle)
@@ -484,6 +500,8 @@ public static class StmCommand
 
 		public List<string> DataFiles { get; } = [];
 
+		public MockupFileOptions Files { get; } = new();
+
 		/// <summary>The options of <paramref name="args"/>, or null with the usage error in <paramref name="error"/>'s one element.</summary>
 		public static StmOptions? Parse(string command, IReadOnlyList<string> args, string?[] error)
 		{
@@ -492,10 +510,17 @@ public static class StmCommand
 			var render = command == "render";
 			var value = new string?[1];
 			string? problem = null;
+			var fileError = new string?[1];
 			for (var i = 1; i < args.Count && problem is null; i++)
 			{
 				var arg = args[i];
-				if (arg is "-o" or "--output" && command != "parse")
+				var taken = options.Files.Take(args, i, fileError);
+				if (taken > 0)
+				{
+					problem = fileError[0];
+					i += taken - 1;
+				}
+				else if (arg is "-o" or "--output" && command != "parse")
 				{
 					problem = Next(args, i, options.Output, value);
 					options.Output = value[0];

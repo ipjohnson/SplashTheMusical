@@ -7,7 +7,10 @@ using System.Text.Json;
 
 namespace SplashTheMusical.Commands;
 
-/// <summary><c>stm mockup</c>: the format of a mockup on one page, and the problems of a mockup file.</summary>
+/// <summary>
+/// <c>stm mockup</c>: the format of a mockup on one page, the problems of a mockup file, and the components of a
+/// registry's libraries.
+/// </summary>
 internal static class MockupCommand
 {
 	/// <summary>The code of a problem the core gives without one, such as one of the front matter.</summary>
@@ -31,11 +34,28 @@ internal static class MockupCommand
 			return 0;
 		}
 
+		if (options.Mode == "--components")
+		{
+			if (options.Files.Build(host, null) is not { } registry)
+			{
+				return 1;
+			}
+
+			host.WriteStdout(options.Json ? ComponentsJson(registry.Components) + "\n" : ComponentsText(registry.Components));
+			return 0;
+		}
+
 		var fromStdin = options.Input is null or "-";
 		var source = fromStdin ? host.ReadStdin() : host.ReadText(options.Input!);
 		var name = fromStdin ? "<stdin>" : options.Input!;
+		var problems = new List<MermaidDiagnostic>();
+		var built = options.Files.Build(host, problems);
 		var notMockup = new string?[1];
-		var problems = Check(source, host, notMockup);
+		if (built is not null)
+		{
+			Check(source, host, built, problems, notMockup);
+		}
+
 		if (notMockup[0] is { } type)
 		{
 			host.WriteStderr($"stm: {name} is {type} and not a mockup. A mockup's first line after its front matter is 'mockup'.\n");
@@ -44,13 +64,13 @@ internal static class MockupCommand
 
 		if (options.Json)
 		{
-			host.WriteStdout(ProblemsJson(problems) + "\n");
+			host.WriteStdout(ProblemsJson(problems, options.Files) + "\n");
 		}
 		else
 		{
 			foreach (var problem in problems)
 			{
-				host.WriteStdout(ProblemLine(name, problem) + "\n");
+				host.WriteStdout(ProblemLine(problem.File is { } file ? options.Files.PathOf(file) : name, problem) + "\n");
 			}
 		}
 
@@ -66,14 +86,13 @@ internal static class MockupCommand
 	}
 
 	/// <summary>
-	/// The problems of the parse, and when it parses, the warnings and the problems of a render of every state, as
-	/// <c>stm render</c> draws it. <paramref name="notMockup"/>'s one element is the type of a source that parses as
-	/// another type.
+	/// Adds the problems of the parse to <paramref name="problems"/>, and when it parses, the warnings and the problems
+	/// of a render of every state, as <c>stm render</c> draws it. <paramref name="notMockup"/>'s one element is the type
+	/// of a source that parses as another type.
 	/// </summary>
-	private static List<MermaidDiagnostic> Check(string source, IStmHost host, string?[] notMockup)
+	private static void Check(string source, IStmHost host, MockupRegistry registry, List<MermaidDiagnostic> problems, string?[] notMockup)
 	{
-		var problems = new List<MermaidDiagnostic>();
-		var mermaid = new Mermaid(modules: [Mockup.Module], icons: host.Icons);
+		var mermaid = new Mermaid(modules: [Mockup.ModuleWith(registry)], icons: host.Icons);
 		try
 		{
 			if (mermaid.TryParse(source, out var document, out var diagnostics))
@@ -82,7 +101,7 @@ internal static class MockupCommand
 				if (document!.DiagramType != Mockup.Module.DiagramType)
 				{
 					notMockup[0] = $"the diagram type '{document.DiagramType}'";
-					return problems;
+					return;
 				}
 
 				mermaid.Render(document, new RenderOptions { Diagnostics = problems });
@@ -100,8 +119,6 @@ internal static class MockupCommand
 		{
 			problems.AddRange(e.Diagnostics);
 		}
-
-		return problems;
 	}
 
 	/// <summary>
@@ -137,8 +154,11 @@ internal static class MockupCommand
 		return $"{place}: {SeverityName(problem.Severity)} {problem.Code ?? NoCode}: {problem.Message}";
 	}
 
-	/// <summary>The problems as a JSON array of objects with their code, severity, message, line and column.</summary>
-	private static string ProblemsJson(List<MermaidDiagnostic> problems)
+	/// <summary>
+	/// The problems as a JSON array of objects with their code, severity, message, line and column, and the path of the
+	/// file of a problem in a preset or a library.
+	/// </summary>
+	private static string ProblemsJson(List<MermaidDiagnostic> problems, MockupFileOptions files)
 	{
 		var buffer = new ArrayBufferWriter<byte>(4096);
 		using (var json = new Utf8JsonWriter(buffer, AnimateCommand.JsonOptions))
@@ -152,6 +172,11 @@ internal static class MockupCommand
 				json.WriteString("message", problem.Message);
 				json.WriteNumber("line", problem.Line);
 				json.WriteNumber("column", problem.Column);
+				if (problem.File is { } file)
+				{
+					json.WriteString("file", files.PathOf(file));
+				}
+
 				json.WriteEndObject();
 			}
 
@@ -161,6 +186,118 @@ internal static class MockupCommand
 		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
+	/// <summary>
+	/// Each component with its library, then a line for each prop with its default or <c>required</c>, for each named
+	/// slot, and <c>takes children</c> when it has the default slot, with an empty line between components.
+	/// </summary>
+	private static string ComponentsText(IReadOnlyList<MockupComponentInfo> components)
+	{
+		var text = new StringBuilder();
+		foreach (var component in components)
+		{
+			if (text.Length > 0)
+			{
+				text.Append('\n');
+			}
+
+			text.Append(component.Name).Append(", library ").Append(component.Library).Append('\n');
+			foreach (var prop in component.Props)
+			{
+				text.Append("  prop ").Append(prop.Name);
+				if (prop.Default is { } value)
+				{
+					text.Append(" = \"").Append(value).Append("\"\n");
+				}
+				else
+				{
+					text.Append(", required\n");
+				}
+			}
+
+			foreach (var slot in component.Slots)
+			{
+				if (slot.Length > 0)
+				{
+					text.Append("  slot ").Append(slot).Append('\n');
+				}
+			}
+
+			if (TakesChildren(component))
+			{
+				text.Append("  takes children\n");
+			}
+		}
+
+		return text.ToString();
+	}
+
+	/// <summary>
+	/// The components as a JSON array of objects with their name, library, props with their default, <c>null</c> for
+	/// one a use must give, the names of their named slots, and whether a use's children are drawn.
+	/// </summary>
+	private static string ComponentsJson(IReadOnlyList<MockupComponentInfo> components)
+	{
+		var buffer = new ArrayBufferWriter<byte>(4096);
+		using (var json = new Utf8JsonWriter(buffer, AnimateCommand.JsonOptions))
+		{
+			json.WriteStartArray();
+			foreach (var component in components)
+			{
+				json.WriteStartObject();
+				json.WriteString("name", component.Name);
+				json.WriteString("library", component.Library);
+				json.WriteStartArray("props");
+				foreach (var prop in component.Props)
+				{
+					json.WriteStartObject();
+					json.WriteString("name", prop.Name);
+					if (prop.Default is { } value)
+					{
+						json.WriteString("default", value);
+					}
+					else
+					{
+						json.WriteNull("default");
+					}
+
+					json.WriteEndObject();
+				}
+
+				json.WriteEndArray();
+				json.WriteStartArray("slots");
+				foreach (var slot in component.Slots)
+				{
+					if (slot.Length > 0)
+					{
+						json.WriteStringValue(slot);
+					}
+				}
+
+				json.WriteEndArray();
+				json.WriteBoolean("children", TakesChildren(component));
+				json.WriteEndObject();
+			}
+
+			json.WriteEndArray();
+		}
+
+		return Encoding.UTF8.GetString(buffer.WrittenSpan);
+	}
+
+	/// <summary>Whether the component has the default slot, which a use's children are drawn in.</summary>
+	private static bool TakesChildren(MockupComponentInfo component)
+	{
+		foreach (var slot in component.Slots)
+		{
+			if (slot.Length == 0)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private static string SeverityName(DiagnosticSeverity severity) => severity switch
 	{
 		DiagnosticSeverity.Error => "error",
@@ -168,7 +305,10 @@ internal static class MockupCommand
 		_ => "info",
 	};
 
-	/// <summary>The options of mockup: one of <c>--reference</c> and <c>--check</c>, an input, and <c>--json</c>.</summary>
+	/// <summary>
+	/// The options of mockup: one of <c>--reference</c>, <c>--check</c> and <c>--components</c>, an input, <c>--json</c>,
+	/// and the files of the registry.
+	/// </summary>
 	private sealed class MockupOptions
 	{
 		public string Mode { get; private set; } = "";
@@ -177,18 +317,27 @@ internal static class MockupCommand
 
 		public bool Json { get; private set; }
 
+		public MockupFileOptions Files { get; } = new();
+
 		/// <summary>The options of <paramref name="args"/>, or null with the usage error in <paramref name="error"/>'s one element.</summary>
 		public static MockupOptions? Parse(IReadOnlyList<string> args, string?[] error)
 		{
 			var options = new MockupOptions();
 			string? mode = null;
 			string? problem = null;
+			var fileError = new string?[1];
 			for (var i = 1; i < args.Count && problem is null; i++)
 			{
 				var arg = args[i];
-				if (arg is "--reference" or "--check")
+				var taken = options.Files.Take(args, i, fileError);
+				if (taken > 0)
 				{
-					problem = mode is null ? null : "mockup takes one of --reference and --check";
+					problem = fileError[0];
+					i += taken - 1;
+				}
+				else if (arg is "--reference" or "--check" or "--components")
+				{
+					problem = mode is null ? null : "mockup takes one of --reference, --check and --components";
 					mode = arg;
 				}
 				else if (arg == "--json")
@@ -207,9 +356,10 @@ internal static class MockupCommand
 				}
 			}
 
-			problem ??= mode is null ? "mockup needs --reference or --check"
-				: mode == "--reference" && options.Input is not null ? "mockup --reference takes no input"
-				: options.Json && mode != "--check" ? "--json applies only to mockup --check"
+			problem ??= mode is null ? "mockup needs --reference, --check or --components"
+				: mode != "--check" && options.Input is not null ? $"mockup {mode} takes no input"
+				: options.Json && mode == "--reference" ? "--json applies only to mockup --check and --components"
+				: mode == "--reference" && options.Files.First is { } first ? $"{first} does not apply to mockup --reference"
 				: null;
 			error[0] = problem;
 			if (problem is not null)

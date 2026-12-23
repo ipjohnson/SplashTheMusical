@@ -26,8 +26,8 @@ or a pre in that family at the places measured in Liberation Mono, until ipjohns
 monospaced family. The
 warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
 writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints.
-`stm mockup --reference` and `stm mockup --check` of [What an agent is given](#what-an-agent-is-given) are built, and
-the listing of a library's components is not. The type is marked experimental, and its syntax and API may change.
+`stm mockup --reference` and `stm mockup --check` of [What an agent is given](#what-an-agent-is-given) are built, and so
+is `stm mockup --components`, the listing of a registry's components. The type is marked experimental, and its syntax and API may change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
 tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
@@ -1309,8 +1309,9 @@ with the render call. The .NET, Dart and TypeScript packages take the same input
 - **Light and dark.** In a dark look the canvas has the class `dark`, so a file gives its dark colours in a
   `:root.dark` rule. A file that takes its colours from the look's custom properties needs none.
 - **The command takes files.** `stm render plans.mockup --preset base=design/base.mockup` gives a preset by name,
-  `--library app=design/app.mockup` gives a library by name, and `--default-library app` gives a library to the
-  source without `use`.
+  `--library app=design/app.mockup` gives a library by name, `--default-library app` gives a library to the
+  source without `use`, and `--default-preset base` sets the preset of a source that names none. `render`, `parse`,
+  `format` and `mockup` take them.
 - **The files are part of the input.** A host that keeps drawings keys them by the content of every file it gave.
 
 **The registry.** A host does not hand each render loose files. It builds a `MockupRegistry` from them once, and
@@ -1358,6 +1359,10 @@ As built, the registry does these too:
 - **Two libraries that define one name.** Of a source's libraries, the default libraries and then those of `use`,
   the later wins, and the render gives the warning `Shadowed` at the later's name in `use`. A library that uses two
   such gives it in `MockupRegistry.Warnings` when it is built.
+- **`stm mockup --components`** prints `MockupRegistry.Components`: each component under the library that defines
+  it, with its props and their defaults, its named slots, and whether a use's children are drawn. `--json` prints
+  them as a JSON array. `stm mockup --check` prints a problem of a preset or a library at that file's path, and its
+  `--json` gives the path as `file`.
 - **`Version`** is two 32-bit FNV-1a hashes of each file's kind, name and text, of the defaults and of the version of
   the registry under it, as 16 hexadecimal digits, so it is the same in every process and package.
 - **`With` checks again** only the libraries whose files, or those of the libraries they use, changed. A render of a

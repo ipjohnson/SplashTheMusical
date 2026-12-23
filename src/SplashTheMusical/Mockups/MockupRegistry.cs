@@ -49,6 +49,33 @@ public sealed class MockupRegistry
 	public IReadOnlyList<string> Libraries => Files.LibraryNames();
 
 	/// <summary>
+	/// The components of the libraries, each library's in the order it writes them and the libraries in the order of
+	/// <see cref="Libraries"/>. A component a library has from one it uses is listed under the library that defines it.
+	/// </summary>
+	public IReadOnlyList<MockupComponentInfo> Components
+	{
+		get
+		{
+			var components = new List<MockupComponentInfo>();
+			foreach (var name in Files.LibraryNames())
+			{
+				foreach (var component in Files.Library(name)!.File.Components)
+				{
+					var props = new List<MockupPropInfo>();
+					foreach (var prop in component.Props)
+					{
+						props.Add(new MockupPropInfo(prop.Name, prop.Default));
+					}
+
+					components.Add(new MockupComponentInfo(component.Name, name, props, [.. component.Slots]));
+				}
+			}
+
+			return components;
+		}
+	}
+
+	/// <summary>
 	/// The warnings of the build, each with its <see cref="MermaidDiagnostic.File"/>: a component two libraries that one
 	/// library uses both define, where the later in its <c>use</c> wins.
 	/// </summary>
