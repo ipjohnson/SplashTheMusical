@@ -7,8 +7,8 @@
 // zoom about the pointer, the keys, the controller's calls, the events, a host's layer moved by stm-camerachange, stm-click
 // and stm-dblclick, and the sources of an attribute and of text. Then the editor beside a diagram: its colours, a
 // redraw as it is typed into, and the lint mark of a refused token.
-// Then the animation's playback, a mockup's states, the ways a host gives a renderer icons, and the groups of a
-// collapsible flowchart, with the time a click takes.
+// Then the animation's playback, a mockup's states, the ways a host gives a renderer icons, the groups of a
+// collapsible flowchart and the levels of an OpenAPI spec, with the time a click takes.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,6 +34,8 @@ const endingsCase = 'site/public/animation/flowchart-endings.mmd';
 const statesCase = 'corpus/mockup/states.mockup';
 const shopCase = 'viewers/web/sample/shop.mmd';
 const largeCase = 'collapse: 104 nodes in 8 groups';
+const plansCase = 'corpus/openapi/plans.yaml';
+const longListsCase = 'corpus/openapi/long-lists.yaml';
 
 let browser;
 let server;
@@ -103,8 +105,11 @@ test("each element draws .NET's SVG", async () => {
 		}
 
 		const parsed = await page.evaluate((text) => new XMLSerializer().serializeToString(new DOMParser().parseFromString(text, 'image/svg+xml').documentElement), dotnet);
-		// The element makes each group's title a button, which .NET's SVG does not have.
-		const drawn = (result.drawn ?? '').replace(/ data-stm-group="[^"]*" role="button" tabindex="0" aria-expanded="(?:true|false)" aria-label="[^"]*"/g, '');
+		// The element makes each group's title and each part that moves through levels a button, which .NET's SVG does not
+		// have.
+		const drawn = (result.drawn ?? '')
+			.replace(/ data-stm-group="[^"]*" role="button" tabindex="0" aria-expanded="(?:true|false)" aria-label="[^"]*"/g, '')
+			.replace(/ data-stm-drill="" role="button" tabindex="0"/g, '');
 		if (drawn !== parsed) {
 			problems.push(`${sample.id}: the SVG in the shadow root differs from .NET's as the browser reads it ${difference(parsed, drawn)}`);
 			continue;
@@ -1177,6 +1182,282 @@ test('with reduced motion a group opens with no motion', async () => {
 	assert.deepEqual(detail, { duration: 0, moving: 0, ghosts: 0 });
 });
 
+test('a click on a row drills down two levels, a crumb and Escape go back up, and each level is .NET\'s drawing of its trail', async () => {
+	const sample = cases.find((c) => c.id === plansCase);
+	const diagram = await atTop(plansCase);
+	await diagram.evaluate((e) => {
+		e.stmClicks = [];
+		e.addEventListener('stm-click', (event) => e.stmClicks.push(event.detail.drill));
+	});
+	await atRest(diagram);
+	const top = await diagram.evaluate((e) => ({ svg: e.svg, level: e.controller.level, camera: e.controller.camera, trail: e.controller.trail }));
+	assert.equal(top.trail, '');
+	assert.deepEqual(top.level.crumbs.map((c) => c.text), ['Paths']);
+	const dotnet = (i) => readFileSync(join(expected, sample.levels[i].file + '.svg'), 'utf8');
+
+	const moves = [];
+	const move = async (what, input) => {
+		const next = await levelChange(diagram);
+		await input();
+		const detail = await next();
+		moves.push({ what, ...detail });
+		await atRest(diagram);
+		return detail;
+	};
+	const clickPart = async (id) => {
+		const at = await partCentre(diagram, id);
+		await page.mouse.click(at.x, at.y);
+	};
+
+	let detail = await move('row /plans', () => clickPart(`row-${top.level.rows.findIndex((r) => r.focus === '/plans')}`));
+	assert.deepEqual([detail.kind, detail.focus, detail.crumbs], ['down', '/plans', ['Paths', '/plans']]);
+	assert.equal(await diagram.evaluate((e) => e.svg), dotnet(0));
+
+	const first = await diagram.evaluate((e) => e.controller.level);
+	detail = await move('row /plans/{id}', () => clickPart(`row-${first.rows.findIndex((r) => r.focus === '/plans/{id}')}`));
+	assert.deepEqual([detail.kind, detail.focus, detail.crumbs], ['down', '/plans/{id}', ['Paths', '/plans', '{id}']]);
+	assert.equal(await diagram.evaluate((e) => e.svg), dotnet(1));
+
+	detail = await move('crumb /plans', () => clickPart('crumb-1'));
+	assert.deepEqual([detail.kind, detail.focus], ['up', '/plans']);
+	assert.equal(await diagram.evaluate((e) => e.svg), dotnet(0));
+
+	detail = await move('Escape', () => page.keyboard.press('Escape'));
+	assert.deepEqual([detail.kind, detail.focus], ['up', '']);
+	const back = await diagram.evaluate((e) => ({ svg: e.svg, camera: e.controller.camera, clicks: e.stmClicks }));
+	assert.equal(back.svg, top.svg);
+	// Every level has the same frame, so the camera never moved.
+	assert.deepEqual(cameraOf(back.camera), cameraOf(top.camera));
+	assert.deepEqual(
+		back.clicks.map((d) => d && [d.kind, d.focus]),
+		[
+			['down', '/plans'],
+			['down', '/plans/{id}'],
+			['up', '/plans'],
+		],
+	);
+
+	console.log(moves.map((m) => `${m.what}: first motion after ${m.latency.toFixed(1)} ms, ${m.moving} motions over ${m.longest} ms`).join('\n'));
+	for (const m of moves) {
+		assert.ok(m.moving > 0, `${m.what} moved nothing`);
+		assert.ok(m.duration <= 300 && m.longest <= 300, `the slide of ${m.what} lasts ${m.longest} ms`);
+	}
+
+	const latencies = moves.map((m) => m.latency).sort((a, b) => a - b);
+	const median = latencies[Math.floor(latencies.length / 2)];
+	assert.ok(median <= 100, `the median first motion came after ${median} ms: ${latencies.map((l) => l.toFixed(1)).join(', ')}`);
+});
+
+test('the pager\'s arrows, PageDown and PageUp turn the page, and going up from a row of the second page shows that page again', async () => {
+	const diagram = await atTop(longListsCase);
+	const top = await diagram.evaluate((e) => e.controller.level);
+	assert.deepEqual([top.page, top.pages], [0, 3]);
+
+	let next = await levelChange(diagram);
+	let at = await partCentre(diagram, 'page-next');
+	await page.mouse.click(at.x, at.y);
+	let detail = await next();
+	assert.deepEqual([detail.kind, detail.focus, detail.page], ['next-page', '', 1]);
+	await atRest(diagram);
+
+	next = await levelChange(diagram);
+	await page.keyboard.press('PageDown');
+	detail = await next();
+	assert.deepEqual([detail.kind, detail.page], ['next-page', 2]);
+	assert.equal(await diagram.evaluate((e) => e.controller.hasNextPage), false);
+	await atRest(diagram);
+
+	next = await levelChange(diagram);
+	await page.keyboard.press('PageUp');
+	detail = await next();
+	assert.deepEqual([detail.kind, detail.page], ['previous-page', 1]);
+	await atRest(diagram);
+
+	// A row of the second page, which has the same index in level.rows on every page.
+	const row = top.rowsPerPage;
+	next = await levelChange(diagram);
+	at = await partCentre(diagram, `row-${row}`);
+	await page.mouse.click(at.x, at.y);
+	detail = await next();
+	assert.deepEqual([detail.kind, detail.focus], ['down', top.rows[row].focus]);
+	await atRest(diagram);
+
+	next = await levelChange(diagram);
+	await page.keyboard.press('Backspace');
+	detail = await next();
+	assert.deepEqual([detail.kind, detail.focus, detail.page], ['up', '', 1]);
+	await atRest(diagram);
+});
+
+test('Enter on a focused row drills in, and going up gives the focus back to that row', async () => {
+	const diagram = await atTop(plansCase);
+	const { id, focus } = await diagram.evaluate((e) => {
+		const level = e.controller.level;
+		const part = e.shadowRoot.getElementById(`${level.svgId}-row-1`);
+		part.focus();
+		return { id: e.shadowRoot.activeElement?.id, focus: level.rows[1].focus };
+	});
+	assert.ok(id?.endsWith('-row-1'), `the focused part is ${id}`);
+	let next = await levelChange(diagram);
+	await page.keyboard.press('Enter');
+	let detail = await next();
+	assert.deepEqual([detail.kind, detail.focus], ['down', focus]);
+	await atRest(diagram);
+	const inside = await diagram.evaluate((e) => [e.shadowRoot.activeElement?.getAttribute('role'), e.shadowRoot.activeElement?.id]);
+	assert.equal(inside[0], 'button');
+	assert.ok(inside[1]?.includes('-row-'), `the focused part is ${inside[1]}`);
+
+	next = await levelChange(diagram);
+	await page.keyboard.press('Escape');
+	detail = await next();
+	assert.deepEqual([detail.kind, detail.focus], ['up', '']);
+	await atRest(diagram);
+	assert.equal(await diagram.evaluate((e) => e.shadowRoot.activeElement?.id), id);
+});
+
+test('a host that prevents stm-click on a row stays on its level, and the controller moves by a trail and up', async () => {
+	const diagram = await atTop(plansCase);
+	await diagram.evaluate((e) => {
+		e.stmChanges = 0;
+		e.stmCountChange = () => e.stmChanges++;
+		e.addEventListener('stm-levelchange', e.stmCountChange);
+		e.stmPrevented = [];
+		e.stmPreventClick = (event) => {
+			event.preventDefault();
+			e.stmPrevented.push(event.detail.drill);
+		};
+		e.addEventListener('stm-click', e.stmPreventClick);
+	});
+	const at = await partCentre(diagram, 'row-0');
+	await page.mouse.click(at.x, at.y);
+	await page.waitForFunction((element) => element.stmPrevented.length > 0, { timeout: 5000 }, diagram);
+	await new Promise((resolve) => setTimeout(resolve, 300));
+	const prevented = await diagram.evaluate((e) => {
+		e.removeEventListener('stm-click', e.stmPreventClick);
+		e.removeEventListener('stm-levelchange', e.stmCountChange);
+		return { changes: e.stmChanges, trail: e.controller.trail, drill: e.stmPrevented[0] };
+	});
+	assert.deepEqual(prevented, { changes: 0, trail: '', drill: { kind: 'down', focus: '/plans', page: 0, filter: null, depth: 1 } });
+
+	const result = await diagram.evaluate(async (e) => {
+		const c = e.controller;
+		const changed = () => new Promise((resolve) => e.addEventListener('stm-levelchange', (event) => resolve(event.detail), { once: true }));
+		let next = changed();
+		const set = c.setTrail('/plans/{id}');
+		const down = await next;
+		next = changed();
+		const up = c.goUp();
+		const upDetail = await next;
+		next = changed();
+		c.setTrail('');
+		const top = await next;
+		return {
+			set,
+			down: [down.move.kind, down.level.focus, down.level.crumbs.length],
+			up,
+			upDetail: [upDetail.move.kind, upDetail.level.focus],
+			top: [top.move.kind, top.level.focus],
+			unchanged: c.setTrail(''),
+			atTop: c.goUp(),
+		};
+	});
+	assert.deepEqual(result, {
+		set: true,
+		down: ['down', '/plans/{id}', 3],
+		up: true,
+		upDetail: ['up', '/plans'],
+		top: ['up', ''],
+		unchanged: false,
+		atTop: false,
+	});
+	await atRest(diagram);
+});
+
+test('with reduced motion a row drills in with no motion', async () => {
+	const diagram = await atTop(plansCase);
+	await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+	const detail = await diagram.evaluate(async (e) => {
+		const changed = (resolveWith) => new Promise((resolve) => e.addEventListener('stm-levelchange', (event) => resolve(resolveWith(event.detail)), { once: true }));
+		const measure = (d) => {
+			const drawn = e.shadowRoot.querySelector('.canvas > g > svg > svg');
+			return { duration: d.duration, moving: drawn.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation)).length, ghosts: drawn.querySelectorAll('.stm-drill-ghosts').length };
+		};
+		let next = changed(measure);
+		e.controller.openRow(0);
+		const down = await next;
+		next = changed(measure);
+		e.controller.goUp();
+		return [down, await next];
+	});
+	await page.emulateMediaFeatures([]);
+	assert.deepEqual(detail, [
+		{ duration: 0, moving: 0, ghosts: 0 },
+		{ duration: 0, moving: 0, ghosts: 0 },
+	]);
+});
+
+/**
+ * Listens for the element's next stm-levelchange, and resolves with a function that awaits its detail: the move's kind,
+ * the level's focus, page and crumbs, the latency and duration, and the count and the longest end time of the drawing's
+ * motions when it fired.
+ */
+async function levelChange(diagram) {
+	await diagram.evaluate((e) => {
+		e.stmLevelChange = new Promise((resolve) =>
+			e.addEventListener(
+				'stm-levelchange',
+				(event) => {
+					const d = event.detail;
+					const drawn = e.shadowRoot.querySelector('.canvas > g > svg > svg');
+					const ends = drawn.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation)).map((a) => a.effect.getComputedTiming().endTime);
+					resolve({
+						kind: d.move.kind,
+						focus: d.level.focus,
+						page: d.level.page,
+						crumbs: d.level.crumbs.map((c) => c.text),
+						latency: d.latency,
+						duration: d.duration,
+						moving: ends.length,
+						longest: Math.max(0, ...ends),
+					});
+				},
+				{ once: true },
+			),
+		);
+	});
+	return () =>
+		diagram.evaluate((e) =>
+			Promise.race([e.stmLevelChange, new Promise((_, reject) => setTimeout(() => reject(new Error(`No level changed. The trail is ${JSON.stringify(e.controller.trail)}.`)), 10_000))]),
+		);
+}
+
+/** The element of a case drawn one level at a time, scrolled into view and at rest on the first page of its top level. */
+async function atTop(id) {
+	const diagram = await element(id);
+	await diagram.evaluate(async (e) => {
+		e.scrollIntoView({ block: 'center' });
+		const changed = () => new Promise((resolve) => e.addEventListener('stm-levelchange', resolve, { once: true }));
+		for (const move of [() => e.controller.setTrail(''), () => e.controller.previousPage()]) {
+			while (true) {
+				const next = changed();
+				if (!move()) break;
+				await next;
+			}
+		}
+	});
+	await atRest(diagram);
+	return diagram;
+}
+
+/** The page's pixel at the middle of the drawn part with the id {svgId}-{part}. */
+function partCentre(diagram, part) {
+	return diagram.evaluate((e, name) => {
+		const node = e.shadowRoot.getElementById(`${e.controller.level.svgId}-${name}`);
+		const box = node.getBoundingClientRect();
+		return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+	}, part);
+}
+
 /**
  * Listens for the element's next stm-groupschange, and resolves with a function that awaits its detail. The listener
  * is on before this resolves, so an input sent after it cannot be missed. With motions, the detail has the count and
@@ -1226,7 +1507,10 @@ function atRest(diagram) {
 		const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 		const moving = () => {
 			const drawn = e.shadowRoot.querySelector('.canvas > g > svg > svg');
-			return drawn.getAnimations({ subtree: true }).some((a) => !(a instanceof CSSAnimation) && a.playState !== 'finished' && a.playState !== 'idle') || drawn.querySelector('.stm-ghosts') !== null;
+			return (
+				drawn.getAnimations({ subtree: true }).some((a) => !(a instanceof CSSAnimation) && a.playState !== 'finished' && a.playState !== 'idle') ||
+				drawn.querySelector('.stm-ghosts, .stm-drill-ghosts') !== null
+			);
 		};
 		let last = null;
 		for (let still = 0; still < 3; ) {

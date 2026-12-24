@@ -10,7 +10,7 @@ import sampleIcons from './icons.json';
 
 interface SampleCase {
 	id: string;
-	group: 'editor' | 'animation' | 'mockup' | 'icons' | 'collapse' | 'corpus';
+	group: 'editor' | 'animation' | 'mockup' | 'icons' | 'collapse' | 'level' | 'corpus';
 	renderer: 'default' | 'added' | 'loaded' | 'url' | 'worker' | 'bundled';
 	path: string;
 	source: string;
@@ -85,7 +85,7 @@ for (const sample of cases as SampleCase[]) {
 	diagram.addEventListener('stm-render', (event) => {
 		show();
 		const detail = (event as CustomEvent<StmRenderEventDetail>).detail;
-		bars.replaceChildren(...[animationBar(diagram), stateTabs(diagram, detail), groupsBar(diagram, detail)].filter((bar) => bar !== null));
+		bars.replaceChildren(...[animationBar(diagram), stateTabs(diagram, detail), groupsBar(diagram, detail), levelBar(diagram, detail)].filter((bar) => bar !== null));
 	});
 	diagram.addEventListener('stm-camerachange', show);
 	diagram.addEventListener('stm-render-error', (event) => {
@@ -196,6 +196,33 @@ function groupsBar(diagram: StmDiagramElement, detail: StmRenderEventDetail): HT
 	const closed = detail.groups.filter((group) => group.collapsed).length;
 	count.textContent = `${closed} of ${detail.groups.length} groups closed. Click a group's title to open or close it.`;
 	bar.append(button('Open all', () => diagram.controller.openAllGroups()), button('Close all', () => diagram.controller.closeAllGroups()), count);
+	return bar;
+}
+
+// Back, the trail and the pager of a diagram drawn one level at a time, from the controller alone. A click on a row,
+// a crumb or an arrow in the diagram does the same.
+function levelBar(diagram: StmDiagramElement, detail: StmRenderEventDetail): HTMLElement | null {
+	const level = detail.level;
+	if (level === null) {
+		return null;
+	}
+
+	const c = diagram.controller;
+	const bar = document.createElement('div');
+	bar.className = 'bar level';
+	const back = button('Back', () => c.goUp());
+	back.disabled = !c.canGoUp;
+	const previous = button('‹', () => c.previousPage());
+	previous.title = 'Previous page';
+	previous.disabled = !c.hasPreviousPage;
+	const next = button('›', () => c.nextPage());
+	next.title = 'Next page';
+	next.disabled = !c.hasNextPage;
+	const trail = document.createElement('span');
+	trail.className = 'caption';
+	trail.textContent = level.crumbs.map((crumb) => crumb.text).join(' › ');
+	trail.title = level.focus;
+	bar.append(back, previous, next, trail);
 	return bar;
 }
 
