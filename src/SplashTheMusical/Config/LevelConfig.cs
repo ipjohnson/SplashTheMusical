@@ -1,7 +1,7 @@
 namespace SplashTheMusical.Config;
 
 /// <summary>
-/// The block of a diagram type drawn one level at a time, such as <c>openapi</c>: the level a static drawing shows and
+/// The block of a diagram type drawn one level at a time, such as <c>openapi</c> or <c>data</c>: the level a static drawing shows and
 /// the size of its frame. mermaid.js has no such block and drops it. A host's site config, the front matter, a
 /// directive and <see cref="MermaidOptions.LockedKeys"/> treat it as any other block.
 /// </summary>
@@ -9,6 +9,9 @@ internal sealed class LevelConfig
 {
 	/// <summary>The key of the <c>openapi</c> type's block.</summary>
 	internal const string OpenApiKey = "openapi";
+
+	/// <summary>The key of the <c>data</c> type's block.</summary>
+	internal const string DataKey = "data";
 
 	internal const string FocusKey = "focus";
 
@@ -41,7 +44,7 @@ internal sealed class LevelConfig
 	internal bool SetsFrame => Width is not null || Height is not null || Rows is not null;
 
 	/// <summary>Whether <paramref name="key"/> is the key of a type's block.</summary>
-	internal static bool IsBlock(string key) => key == OpenApiKey;
+	internal static bool IsBlock(string key) => key is OpenApiKey or DataKey;
 
 	/// <summary>
 	/// The block as a diagram may set it: a focus that is a string and the numbers under the keys the block has, and

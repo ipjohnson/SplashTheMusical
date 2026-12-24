@@ -13,7 +13,8 @@ namespace SplashTheMusical.Diagrams;
 /// <remarks>
 /// <c>docs/upstream-map.md</c> lists the detectors. Most are prefix matches with no word boundary, so <c>graphs</c> is a
 /// flowchart. The <c>c4</c> detector is <c>/^\s*C4Context|C4Container|C4Component|C4Dynamic|C4Deployment/</c>, so the last
-/// four keywords match anywhere in the text, ahead of every detector registered after <c>c4</c>.
+/// four keywords match anywhere in the text, ahead of every detector registered after <c>c4</c>. The keywords
+/// <c>json</c>, <c>yaml</c> and <c>toml</c> are STM's own data documents, which no detector of mermaid.js claims.
 /// </remarks>
 internal static class DiagramDetector
 {
@@ -114,6 +115,9 @@ internal static class DiagramDetector
 			'c' when Prefix(text, "cynefin-beta") && EndsOrSpace(body, start + "cynefin-beta".Length, colon: true) => "cynefin",
 			'u' when Prefix(text, "usecase-beta") && EndsOrSpace(body, start + "usecase-beta".Length, colon: false) => "usecase",
 			'z' when Prefix(text, "zenuml") => "zenuml",
+			'j' when Word(body, start, "json") => "data",
+			'y' when Word(body, start, "yaml") => "data",
+			't' when Word(body, start, "toml") => "data",
 			_ => null,
 		};
 	}

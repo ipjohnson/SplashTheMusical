@@ -1,0 +1,17 @@
+yaml
+# An app's settings: mappings, sequences, numbers, booleans, null and a block of text.
+server:
+  host: 0.0.0.0
+  port: 8080
+  tls: false
+logging:
+  level: info
+  sinks: [console, file]
+features:
+  - search
+  - export
+  - share
+retention: ~
+banner: |
+  Welcome to the plans service.
+  Every change is saved as you type, and the history keeps the last thirty days.
