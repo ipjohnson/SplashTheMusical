@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Levels;
 using SplashTheMusical.Rendering;
@@ -18,6 +19,22 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 	public override string DiagramType => OpenApiDocument.Type;
 
 	public override bool Detect(ReadOnlySpan<char> text) => OpenApiDetector.IsSpec(text, allowMarker: false);
+
+	internal override bool Animated => true;
+
+	/// <remarks>A target names a level by its trail, which a step's <c>drill</c> walks.</remarks>
+	internal override AnimationScope AnimationScope(MermaidDocument document) =>
+		Animations.AnimationScope.Drilled(OpenApiDocument.Type, new LevelDrill(OpenApiLevels.Build((OpenApiDocument)document)));
+
+	/// <remarks>A tour shows the Paths level, then drills into each of its rows that opens a level.</remarks>
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "tour";
+
+	/// <remarks>The layout draws the levels the animation shows over each other.</remarks>
+	internal override bool LaysOutPlayed => true;
+
+	/// <remarks>The layers draw each level the animation shows, and the still only the level it ends in.</remarks>
+	internal override bool LayersDrawMore(MermaidDocument document, DiagramAnimation animation) =>
+		document is OpenApiDocument spec && new LevelDrill(OpenApiLevels.Build(spec)).Shown(animation).Shown.Count > 1;
 
 	protected override OpenApiDocument? AsDocument(MermaidDocument document) => document as OpenApiDocument;
 
@@ -45,7 +62,9 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 	/// <summary>
 	/// Lays out the level that <see cref="RenderOptions.Focus"/> names, or else the <c>focus</c> of the config's
 	/// <c>openapi</c> block, in the frame the block's <c>width</c>, <c>height</c> and <c>rows</c> set. A frame that
-	/// cannot be drawn is a warning, and <see cref="LevelFrame.Default"/> is drawn.
+	/// cannot be drawn is a warning, and <see cref="LevelFrame.Default"/> is drawn. A render that plays an animation
+	/// whose steps drill, without <see cref="RenderOptions.Focus"/>, lays out the top level and each level the steps drill
+	/// to, and the level the animation ends in is the one shown.
 	/// </summary>
 	public override OpenApiLayout Layout(OpenApiDocument document, DiagramRenderContext context)
 	{
@@ -66,6 +85,20 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 		}
 
 		var tree = OpenApiLevels.Build(document);
+		if (context.Played is { } played && context.Focus is null)
+		{
+			var (shown, final) = new LevelDrill(tree).Shown(played);
+			if (shown.Count > 1)
+			{
+				return new OpenApiLayout(shown[final], frame)
+				{
+					ViewBox = new SvgViewBox(0, 0, frame.Width, frame.Height),
+					Played = shown,
+					Final = final,
+				};
+			}
+		}
+
 		var warnings = new List<MermaidDiagnostic>();
 		var trail = LevelTrail.Resolve(tree, context.Focus ?? block.Focus, warnings);
 		foreach (var warning in warnings)
@@ -100,7 +133,29 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		LevelRenderer.Render(svg, layout.Trail, layout.Frame, LevelStyle.From(context), context.TextMeasurer, context.SvgId);
+		var style = LevelStyle.From(context);
+		if (layout.Played is not { } played)
+		{
+			LevelRenderer.Render(svg, layout.Trail, layout.Frame, style, context.TextMeasurer, context.SvgId);
+			return;
+		}
+
+		// An output that plays draws each level as a layer. A still output draws the level the animation ends in.
+		var finalOnly = context.Animation is null && !svg.RecordsLayers;
+		for (var i = 0; i < played.Count; i++)
+		{
+			if (finalOnly && i != layout.Final)
+			{
+				continue;
+			}
+
+			var id = LevelDrill.IdOf(played[i]);
+			svg.BeginLayer(id);
+			var grouped = AnimationStylesheet.StartGroup(svg, context.Animation?.ClassOf(id));
+			LevelRenderer.Render(svg, played[i], layout.Frame, style, context.TextMeasurer, i == layout.Final ? context.SvgId : $"{context.SvgId}-level-{i}");
+			AnimationStylesheet.EndGroup(svg, grouped);
+			svg.EndLayer();
+		}
 	}
 }
 
@@ -110,4 +165,13 @@ internal sealed class OpenApiLayout(LevelTrail trail, LevelFrame frame) : Diagra
 	public LevelTrail Trail { get; } = trail;
 
 	public LevelFrame Frame { get; } = frame;
+
+	/// <summary>
+	/// The levels an animation's drill steps show, the top level first, which the render draws as layers, or
+	/// <c>null</c> when it shows one level.
+	/// </summary>
+	public IReadOnlyList<LevelTrail>? Played { get; init; }
+
+	/// <summary>The index in <see cref="Played"/> of the level shown at the end of the cycle, which <see cref="Trail"/> is.</summary>
+	public int Final { get; init; }
 }

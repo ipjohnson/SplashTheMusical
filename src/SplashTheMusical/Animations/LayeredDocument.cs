@@ -811,6 +811,14 @@ internal sealed partial class LayeredDocument
 			}
 		}
 
+		foreach (var level in scope.Drill?.Elements(animation) ?? [])
+		{
+			if (wanted.Remove(level.Element.Id))
+			{
+				names.Add((level.Element.Id, level.Label));
+			}
+		}
+
 		// An id the scope does not hold, which no renderer draws, is named by itself.
 		var unnamed = new List<string>(wanted);
 		unnamed.Sort(StringComparer.Ordinal);
