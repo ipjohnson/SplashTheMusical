@@ -53,6 +53,13 @@ public sealed record OwnBudget(IReadOnlyList<OwnRow> Lines, IReadOnlyDictionary<
 	/// </summary>
 	public IReadOnlyList<string> Dread { get; init; } = [];
 
+	/// <summary>
+	/// Every benchmark case of a type of STM's own, <see cref="StmBenchmarks.Own"/>, whose render the budget holds as the
+	/// stage <see cref="Budget.OwnTypeStage"/>. Each needs a <c>time</c> and a <c>bytes</c> line of that stage per job, or
+	/// an <c>open</c> line, and no other case may have one.
+	/// </summary>
+	public IReadOnlyList<string> OwnTypes { get; init; } = [];
+
 	/// <summary>No lines and no case that needs one.</summary>
 	public static OwnBudget None { get; } = new([], new Dictionary<string, string>());
 }
@@ -86,6 +93,20 @@ public static class Budget
 
 	/// <summary>Why a <see cref="DreadStage"/> row is held to lines of <see cref="OwnPath"/>.</summary>
 	private const string DreadReason = "layout: dread";
+
+	/// <summary>
+	/// The stage of the lines of <see cref="OwnPath"/> and of the paired program that hold STM's render of a case of a type
+	/// of STM's own, such as a mockup. Mermaider draws no such type, so the paired program times the render against
+	/// Mermaider's render of <see cref="OwnTypeReference"/>, a fixed amount of work that no change to STM moves, which the
+	/// row's time line is a ratio to.
+	/// </summary>
+	public const string OwnTypeStage = "render-own";
+
+	/// <summary>The benchmark case whose render by Mermaider is the reference of an <see cref="OwnTypeStage"/> row.</summary>
+	public const string OwnTypeReference = "flowchart-large";
+
+	/// <summary>Why an <see cref="OwnTypeStage"/> row is held to lines of <see cref="OwnPath"/>.</summary>
+	private const string OwnTypeReason = "a type of STM's own, which Mermaider does not draw";
 
 	/// <summary>The kinds of line each job's row of <see cref="OwnBudget"/> needs, unless it has an <see cref="OpenKind"/> line.</summary>
 	private static readonly string[] OwnKinds = ["bytes", "time"];
@@ -189,6 +210,8 @@ public static class Budget
 			var article = line.Kind == OpenKind ? "an" : "a";
 			output.WriteLine(cells[2] == DreadStage
 				? $"{line.Key}: has {article} {line.Kind} line in {OwnPath}, but it is not the render with layout: dread of a benchmark case of {string.Join(", ", DreadRender.Types.Order(StringComparer.Ordinal))}. Remove its line."
+				: cells[2] == OwnTypeStage
+				? $"{line.Key}: has {article} {line.Kind} line in {OwnPath}, but it is not the render of a benchmark case of a type of STM's own. Remove its line."
 				: $"{line.Key}: has {article} {line.Kind} line in {OwnPath}, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
 			failures++;
 		}
@@ -215,6 +238,8 @@ public static class Budget
 				{
 					output.WriteLine(stage == DreadStage
 						? $"{key.Key}: the render with layout: dread is held to its own lines, and {OwnPath} has no {kind} line for it. Add one with the measured value."
+						: stage == OwnTypeStage
+						? $"{key.Key}: the render of {reason}, is held to its own lines, and {OwnPath} has no {kind} line for it. Add one with the measured value."
 						: $"{key.Key}: Mermaider draws it unlike STM ({reason}), and {OwnPath} has no {kind} line for it. Add one with the measured value.");
 					failures++;
 				}
@@ -328,12 +353,12 @@ public static class Budget
 				{
 					var reference = Reference(opened.Row.Stage);
 					output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-						$"{key}: open under {opened.Open.Issue} in {OwnPath}, so not held: allocation {result.StmBytes} B to {result.MermaiderBytes} B {reference}, {result.Ratio:F3} of STM's render {reference}, {detail}"));
+						$"{key}: open under {opened.Open.Issue} in {OwnPath}, so not held: allocation {result.StmBytes} B to {result.MermaiderBytes} B {reference}, {result.Ratio:F3} {RatioOf(opened.Row.Stage)}, {detail}"));
 				}
 				else if (ownByKey.ContainsKey(row.Key))
 				{
 					var reference = Reference(ownRow.Row.Stage);
-					failures += OwnTime(key, result.Ratio, ownRow.Time, reference, output, detail);
+					failures += OwnTime(key, result.Ratio, ownRow.Time, RatioOf(ownRow.Row.Stage), output, detail);
 					failures += OwnBytes(key, result.StmBytes, result.MermaiderBytes, ownRow.Bytes, reference, output);
 				}
 				else
@@ -353,19 +378,33 @@ public static class Budget
 	/// <summary>The rows <see cref="OwnPath"/> may hold: the case, the stage of its lines and why the row has lines of its own.</summary>
 	private static IEnumerable<(string Id, string Stage, string Reason)> Targets(OwnBudget own) =>
 		own.Unlike.Keys.Order(StringComparer.Ordinal).Select(id => (id, "render", own.Unlike[id]))
-			.Concat(own.Dread.Order(StringComparer.Ordinal).Select(id => (id, DreadStage, DreadReason)));
+			.Concat(own.Dread.Order(StringComparer.Ordinal).Select(id => (id, DreadStage, DreadReason)))
+			.Concat(own.OwnTypes.Order(StringComparer.Ordinal).Select(id => (id, OwnTypeStage, OwnTypeReason)));
 
 	/// <summary>The paired program's stage that measures a row with lines of <see cref="OwnPath"/> of <paramref name="stage"/>.</summary>
-	public static string PairedStage(string stage) => stage == DreadStage ? DreadStage : OwnStage;
+	public static string PairedStage(string stage) => stage is DreadStage or OwnTypeStage ? stage : OwnStage;
 
 	/// <summary>The reference a row of <paramref name="stage"/> is measured against, after the words "STM's render".</summary>
-	private static string Reference(string stage) => stage == DreadStage ? "with the default layout" : "in the classic look";
-
-	private static string ReferenceName(string stage) => stage == DreadStage ? "the default layout" : "the classic look";
-
-	private static int OwnTime(string key, double ratio, OwnRow line, string reference, TextWriter output, string detail)
+	private static string Reference(string stage) => stage switch
 	{
-		var of = string.Create(CultureInfo.InvariantCulture, $"{ratio:F3} of STM's render {reference}, {detail}");
+		DreadStage => "with the default layout",
+		OwnTypeStage => $"of Mermaider's render of {OwnTypeReference}",
+		_ => "in the classic look",
+	};
+
+	private static string ReferenceName(string stage) => stage switch
+	{
+		DreadStage => "the default layout",
+		OwnTypeStage => $"Mermaider's render of {OwnTypeReference}",
+		_ => "the classic look",
+	};
+
+	/// <summary>What a row's ratio is of, after the ratio.</summary>
+	private static string RatioOf(string stage) => stage == OwnTypeStage ? Reference(stage) : "of STM's render " + Reference(stage);
+
+	private static int OwnTime(string key, double ratio, OwnRow line, string ratioOf, TextWriter output, string detail)
+	{
+		var of = string.Create(CultureInfo.InvariantCulture, $"{ratio:F3} {ratioOf}, {detail}");
 		if (ratio > line.Limit * (1 + Noise))
 		{
 			output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -541,11 +580,11 @@ public static class Budget
 			var cells = line.Split('\t');
 			if (cells.Length == 6 && cells[3] == OpenKind)
 			{
-				if (cells[2] is not ("render" or DreadStage)
+				if (cells[2] is not ("render" or DreadStage or OwnTypeStage)
 					|| cells[4].Length < 2 || cells[4][0] != '#' || cells[4].AsSpan(1).ContainsAnyExceptInRange('0', '9')
 					|| cells[5].Trim().Length == 0)
 				{
-					throw new FormatException($"{OwnPath}: expected job, case, render or {DreadStage}, open, the issue as #<number> and why, tab-separated, in '{line}'");
+					throw new FormatException($"{OwnPath}: expected job, case, render, {DreadStage} or {OwnTypeStage}, open, the issue as #<number> and why, tab-separated, in '{line}'");
 				}
 
 				var openRow = new OwnRow($"{cells[0]} {cells[1]} {cells[2]}", OpenKind, 0, cells[5], cells[4]);
@@ -559,14 +598,14 @@ public static class Budget
 			}
 
 			if (cells.Length != 6
-				|| cells[2] is not ("render" or DreadStage)
+				|| cells[2] is not ("render" or DreadStage or OwnTypeStage)
 				|| cells[3] is not ("time" or "bytes")
 				|| !double.TryParse(cells[4], NumberStyles.Float, CultureInfo.InvariantCulture, out var limit)
 				|| !(limit > 0)
 				|| (cells[3] == "bytes" && limit != Math.Floor(limit))
 				|| cells[5].Trim().Length == 0)
 			{
-				throw new FormatException($"{OwnPath}: expected job, case, render or {DreadStage}, time or bytes, the limit, a whole number of bytes or a ratio over 0, and why, tab-separated, in '{line}'");
+				throw new FormatException($"{OwnPath}: expected job, case, render, {DreadStage} or {OwnTypeStage}, time or bytes, the limit, a whole number of bytes or a ratio over 0, and why, tab-separated, in '{line}'");
 			}
 
 			var row = new OwnRow($"{cells[0]} {cells[1]} {cells[2]}", cells[3], limit, cells[5]);
@@ -646,6 +685,7 @@ public static class Budget
 			.ToDictionary(c => c.Id, c => c.Reason!, StringComparer.Ordinal))
 	{
 		Dread = [.. BenchmarkSet.Load().Where(c => DreadRender.Types.Contains(c.Type)).Select(c => c.Id)],
+		OwnTypes = [.. StmBenchmarks.Own.Select(c => c.Id)],
 	};
 
 	/// <summary>The corpus folder of a case id such as <c>flowchart-small</c>.</summary>

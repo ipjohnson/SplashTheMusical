@@ -275,10 +275,13 @@ public class BudgetTests
 	{
 		var own = Budget.ReadOwnBudget();
 		var keys = own.Lines.Select(l => $"{l.Key} {l.Kind}").ToHashSet();
-		var rows = own.Unlike.Keys.Select(id => (Id: id, Stage: "render")).Concat(own.Dread.Select(id => (Id: id, Stage: Budget.DreadStage)));
+		var rows = own.Unlike.Keys.Select(id => (Id: id, Stage: "render"))
+			.Concat(own.Dread.Select(id => (Id: id, Stage: Budget.DreadStage)))
+			.Concat(own.OwnTypes.Select(id => (Id: id, Stage: Budget.OwnTypeStage)));
 
 		VerifyEquivalent(own.Unlike.Keys.ToHashSet(), new HashSet<string> { "class-large", "requirement-small", "state-medium", "swimlanes-medium", "venn-large" });
 		VerifyEquivalent(own.Dread.ToHashSet(), new HashSet<string> { "flowchart-small", "flowchart-medium", "flowchart-large" });
+		VerifyEquivalent(own.OwnTypes.ToHashSet(), new HashSet<string> { "mockup-small", "mockup-large" });
 		VerifyEquivalent(keys, (
 			from job in Runs.AllJobs
 			from row in rows
@@ -332,6 +335,42 @@ public class BudgetTests
 		(exit, _, asked) = RunOwn(Dread(new OwnRow("AOT flowchart-medium render-dread", Budget.OpenKind, 0, "why", "#824")), measures: p => p != "flowchart-medium/" + Budget.DreadStage);
 		exit.Should().Be(0);
 		asked.Select(r => r.Stage).Should().NotContain(Budget.DreadStage);
+	}
+
+	[VerifyTest]
+	public void HoldsTheRenderOfATypeOfStmsOwnToItsOwnLinesAgainstMermaidersRenderOfTheReference()
+	{
+		var (exit, lines, asked) = RunOwn(OwnType(new OwnRow(OwnTypeKey, "bytes", 9000, "why"), new OwnRow(OwnTypeKey, "time", 2.0, "why")));
+
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked.Select(r => r.Key).Should().Contain(OwnTypeKey);
+		lines.Should().Contain("AOT mockup-large render-own: allocation 9000 B, its line's 9000 B in docs/benchmarks/own-budget.txt, to 5000 B of Mermaider's render of flowchart-large");
+		lines.Any(l => l.StartsWith("AOT mockup-large render-own: within its line's ratio 2.000 in docs/benchmarks/own-budget.txt, 2.000 of Mermaider's render of flowchart-large,", StringComparison.Ordinal)).Should().BeTrue();
+
+		(exit, lines, _) = RunOwn(OwnType(new OwnRow(OwnTypeKey, "bytes", 9000, "why"), new OwnRow(OwnTypeKey, "time", 2.0, "why")), bytes: 9001, ratio: 2.21);
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT mockup-large render-own: allocation 9001 B is over its line's 9000 B in docs/benchmarks/own-budget.txt");
+		lines.Any(l => l.StartsWith("AOT mockup-large render-own: time is over its line's ratio 2.000 in docs/benchmarks/own-budget.txt and the noise of 10%, 2.210 of Mermaider's render of flowchart-large,", StringComparison.Ordinal)).Should().BeTrue();
+		Budget.PairedStage(Budget.OwnTypeStage).Should().Be(OwnTypePair.Stage);
+	}
+
+	[VerifyTest]
+	public void FailsARenderOfATypeOfStmsOwnWithoutItsLinesAndMeasuresOneWithAnOpenLine()
+	{
+		var (exit, lines, asked) = RunOwn(OwnType(new OwnRow(OwnTypeKey, "time", 2.0, "why")));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT mockup-large render-own: the render of a type of STM's own, which Mermaider does not draw, is held to its own lines, and docs/benchmarks/own-budget.txt has no bytes line for it. Add one with the measured value.");
+		asked.Select(r => r.Stage).Should().NotContain(Budget.OwnTypeStage);
+
+		(exit, lines, asked) = RunOwn(OwnType(new OwnRow(OwnTypeKey, Budget.OpenKind, 0, "why", "#847")), ratio: 0.8, bytes: 5_000_000);
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked.Select(r => r.Key).Should().Contain(OwnTypeKey);
+		lines.Any(l => l.StartsWith("AOT mockup-large render-own: open under #847 in docs/benchmarks/own-budget.txt, so not held: allocation 5000000 B to 5000 B of Mermaider's render of flowchart-large, 0.800 of Mermaider's render of flowchart-large,", StringComparison.Ordinal)).Should().BeTrue();
+
+		(exit, lines, _) = RunOwn(OwnType(new OwnRow(OwnTypeKey, Budget.OpenKind, 0, "why", "#847"), new OwnRow("AOT flowchart-medium render-own", Budget.OpenKind, 0, "why", "#847")));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-medium render-own: has an open line in docs/benchmarks/own-budget.txt, but it is not the render of a benchmark case of a type of STM's own. Remove its line.");
+		Budget.ReadOwn(["AOT\tmockup-large\trender-own\topen\t#847\twhy"]).Single().Key.Should().Be(OwnTypeKey);
 	}
 
 	[VerifyTest]
@@ -645,6 +684,12 @@ public class BudgetTests
 	private static OwnBudget Dread(params OwnRow[] lines) =>
 		new(lines, new Dictionary<string, string>(StringComparer.Ordinal)) { Dread = ["flowchart-medium"] };
 
+	private const string OwnTypeKey = "AOT mockup-large render-own";
+
+	/// <summary>mockup-large as a case of a type of STM's own, with <paramref name="lines"/>.</summary>
+	private static OwnBudget OwnType(params OwnRow[] lines) =>
+		new(lines, new Dictionary<string, string>(StringComparer.Ordinal)) { OwnTypes = ["mockup-large"] };
+
 	private static OwnBudget Own(OwnRow[] lines) =>
 		new(lines, new Dictionary<string, string>(StringComparer.Ordinal) { ["flowchart-medium"] = "look handDrawn" });
 
@@ -663,7 +708,7 @@ public class BudgetTests
 			var exit = Budget.Run(baseline, null, Flowchart, ["flowchart-medium"], [], output, rows =>
 			{
 				asked = rows;
-				return [.. rows.Select(r => r.Stage is Budget.OwnStage or Budget.DreadStage
+				return [.. rows.Select(r => r.Stage is Budget.OwnStage or Budget.DreadStage or Budget.OwnTypeStage
 					? new PairedRow(r.Key, 300, ratio * 1000, 1000, ratio, bytes, 5000)
 					: new PairedRow(r.Key, 300, 500, 1000, 0.5, 1000, 2000))];
 			}, jobs, own, measures);
