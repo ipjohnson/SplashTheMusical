@@ -875,11 +875,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # mise run swim-mockup: swim check of InauguralSwim.Tool on tools/swim/mockup.swim.json, which fails on
-  # any problem. The file holds PickwickTriplets and the files of Layout/Paths and Layout/Rough that the mockup type
-  # reaches. Each unit compiles alone, so a folder joins only once swim takes it and all it reaches. Until then the file
-  # leaves out src/SplashTheMusical/Mockups and the core folders it reaches: Rendering, Config, Themes, Text, Parsing,
-  # Looks, Animations, Writing and the core's root files. ipjohnson/SplashTheMusical#851 adds them. No job needs this one.
+  # mise run swim-mockup: swim check of InauguralSwim.Tool on tools/swim/mockup.swim.json, which fails on any problem.
+  # The file holds the layout project, the core, which holds the mockup type and the Mermaid it renders through, and the
+  # probe of tests/SplashTheMusical.Tests/Transpile/Mockup. swim build writes them in TypeScript, tsc compiles it, and
+  # node renders each mockup case of the corpus and each of its states, which must give the SVG of mockup-probe.txt
+  # byte for byte. The gate's MockupProbeTests holds that file to .NET. No job needs this one.
   swim-mockup:
     name: swim-mockup
     needs: gate
@@ -894,8 +894,25 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Check the mockup type's units with swim
-        run: bash tools/swim/check.sh Mockup
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23"
+
+      - name: Transpile the mockup type and hold its TypeScript's SVG to .NET's
+        run: bash tools/swim/mockup.sh
+
+      - name: Upload the TypeScript and its lines
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: swim-mockup
+          path: |
+            .artifacts/swim-mockup
+            !.artifacts/swim-mockup/ts/node_modules
+            !.artifacts/swim-mockup/ts/dist
+          if-no-files-found: ignore
+          retention-days: 7
 
   # mise run transpiled: InauguralSwim.Tool writes the core and the layout project as the npm package splash-the-musical
   # and the pub package splash_the_musical, at the Version of Directory.Build.props. tsc and dart analyze check them, and
