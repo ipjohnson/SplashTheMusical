@@ -121,14 +121,30 @@ internal sealed class LevelTrail
 	}
 
 	/// <summary>
-	/// The trail a focus names, such as <c>/plans/{id}/steps &gt; POST &gt; 201 &gt; Step</c>. Each segment between
-	/// <c>&gt;</c> names a row of the level reached so far by its key, or a reference row by the definition it refers to,
-	/// and the row's level is the next. A segment that begins with a row's key goes on to the rows of that row's level
-	/// that <see cref="LevelRow.Continues"/>, so one segment can name a path of several levels. An empty focus is the top
-	/// level. A focus that names no level adds a warning to <paramref name="diagnostics"/> and gives the top level.
+	/// The trail a focus names, such as <c>/plans/{id}/steps &gt; POST &gt; 201 &gt; Step</c>, as <see cref="TryResolve"/>
+	/// reads it. A focus that names no level adds a warning to <paramref name="diagnostics"/> and gives the top level.
 	/// </summary>
 	public static LevelTrail Resolve(LevelTree tree, string? focus, ICollection<MermaidDiagnostic>? diagnostics)
 	{
+		if (TryResolve(tree, focus, out var why) is { } trail)
+		{
+			return trail;
+		}
+
+		diagnostics?.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The focus '{focus}' names no level, so the top level is shown. {why}", 0, 0));
+		return Top(tree);
+	}
+
+	/// <summary>
+	/// The trail a focus names. Each segment between <c>&gt;</c> names a row of the level reached so far by its key, or a
+	/// reference row by the definition it refers to, and the row's level is the next. A segment that begins with a row's
+	/// key goes on to the rows of that row's level that <see cref="LevelRow.Continues"/>, so one segment can name a path
+	/// of several levels. An empty focus is the top level. <c>null</c>, with why in <paramref name="why"/>, when the
+	/// focus names no level.
+	/// </summary>
+	public static LevelTrail? TryResolve(LevelTree tree, string? focus, out string? why)
+	{
+		why = null;
 		var top = Top(tree);
 		if (string.IsNullOrWhiteSpace(focus))
 		{
@@ -144,22 +160,24 @@ internal sealed class LevelTrail
 			var continuing = false;
 			if (rest.Length == 0)
 			{
-				return Unresolved(top, focus, $"It has an empty segment after '{from.CrumbText}'.", diagnostics);
+				why = $"It has an empty segment after '{from.CrumbText}'.";
+				return null;
 			}
 			while (rest.Length > 0)
 			{
 				var row = Match(trail.Level, rest, continuing, out var exact);
 				if (row is null)
 				{
-					return Unresolved(top, focus, $"{from.CrumbText} has no row '{segment}'.", diagnostics);
+					why = $"{from.CrumbText} has no row '{segment}'.";
+					return null;
 				}
 				var opened = tree.Open(row);
 				if (opened is null)
 				{
-					var why = row.Kind == LevelRowKind.Reference
+					why = row.Kind == LevelRowKind.Reference
 						? $"The row '{row.TrailKey}' of {trail.Level.CrumbText} refers to '{row.Reference}', which is not defined."
 						: $"The row '{row.TrailKey}' of {trail.Level.CrumbText} opens no level.";
-					return Unresolved(top, focus, why, diagnostics);
+					return null;
 				}
 				trail = trail.Push(row, opened);
 				rest = exact ? "" : rest.Substring(row.TrailKey.Length);
@@ -254,11 +272,5 @@ internal sealed class LevelTrail
 		}
 		segments.Add(current.ToString().Trim());
 		return segments;
-	}
-
-	private static LevelTrail Unresolved(LevelTrail top, string focus, string why, ICollection<MermaidDiagnostic>? diagnostics)
-	{
-		diagnostics?.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The focus '{focus}' names no level, so the top level is shown. {why}", 0, 0));
-		return top;
 	}
 }

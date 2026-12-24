@@ -1,4 +1,5 @@
 using InauguralSwim;
+using SplashTheMusical.Levels;
 
 namespace SplashTheMusical.Animations;
 
@@ -25,7 +26,7 @@ internal sealed partial class AnimationReader
 		"type", "press",
 	];
 
-	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration", "state"];
+	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration", "state", "drill"];
 	private static readonly string[] NoteActionKeys = BuildNoteActionKeys();
 	private static string[] BuildNoteActionKeys() => ["span", "text", "as"];
 	private static readonly string[] BadgeActionKeys = BuildBadgeActionKeys();
@@ -128,6 +129,12 @@ internal sealed partial class AnimationReader
 
 	/// <summary>How far out along its direction a <c>show</c> slides a pie's slice in from, and a <c>hide</c> slides it out to.</summary>
 	internal const double ShowSlide = 40;
+
+	/// <summary>How far a level a <c>drill</c> moves to slides in, and the level before it slides out, in diagram units.</summary>
+	internal const double DrillSlide = 32;
+
+	/// <summary>The levels the steps <c>drill</c> to, the top level first once a step names one, by their index in a step.</summary>
+	private readonly List<LevelTrail> _drills = [];
 
 	private enum ActionKind
 	{
@@ -812,6 +819,14 @@ internal sealed partial class AnimationReader
 				for (var state = 0; state < _screenStates.Count; state++)
 				{
 					steps.Add(new StepDraft(node, null, null, [], state));
+				}
+
+				break;
+			case "tour" when _scope.Drill is not null && path is null && only is null:
+				// A tree drawn one level at a time shows its top level, then drills into each row of it that opens a level.
+				foreach (var level in TourLevels())
+				{
+					steps.Add(new StepDraft(node, null, null, [], Drill: level));
 				}
 
 				break;
@@ -1831,6 +1846,8 @@ internal sealed partial class AnimationReader
 
 			TimeSpan? duration = null;
 			string? label = null;
+			int? drill = null;
+			var drills = false;
 			var actions = new List<ActionDraft>();
 			var acts = false;
 
@@ -1855,6 +1872,14 @@ internal sealed partial class AnimationReader
 			{
 				if (key == "state")
 				{
+					continue;
+				}
+
+				if (key == "drill")
+				{
+					drills = true;
+					drill = ReadDrill(node);
+					acts |= drill is not null;
 					continue;
 				}
 
@@ -2009,13 +2034,23 @@ internal sealed partial class AnimationReader
 				_scope = _screenStates[0].Scope;
 			}
 
+			// A drill that names no level has been reported.
 			if (!acts)
 			{
-				Report(AnimationProblemCode.InvalidValue, item, $"the step does nothing: write {ActionList} and its targets");
+				if (!drills)
+				{
+					Report(
+						AnimationProblemCode.InvalidValue,
+						item,
+						_scope.Drill is null
+							? $"the step does nothing: write {ActionList} and its targets"
+							: "the step does nothing: write drill and the trail of a level, such as drill: '/plans > GET'");
+				}
+
 				continue;
 			}
 
-			steps.Add(new StepDraft(item, duration, label, actions, named));
+			steps.Add(new StepDraft(item, duration, label, actions, named, drill));
 		}
 
 		return steps;
@@ -3555,6 +3590,125 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
+	/// Adds to <paramref name="builders"/> the opacity and the translation of each level <paramref name="steps"/> drill
+	/// to, from the top level. A step that names a level other than the one before slides it in from the step's begin
+	/// over <see cref="StateFade"/>, or the step when it is shorter, from <see cref="DrillSlide"/> to the right as it fades
+	/// in, and slides the level before out to the left as it fades out. A level no deeper than the one before comes in
+	/// from the left, so a step back up slides the other way.
+	/// </summary>
+	private void SlideLevels(List<StepDraft> steps, TimeSpan[] begins, TimeSpan[] durations, List<TrackBuilder> builders)
+	{
+		var opacity = new TrackBuilder?[_drills.Count];
+		var translate = new TrackBuilder?[_drills.Count];
+		var level = 0;
+		for (var i = 0; i < steps.Count; i++)
+		{
+			if (steps[i].Drill is not { } next || next == level)
+			{
+				continue;
+			}
+
+			var begin = begins[i];
+			var end = Add(begin, Min(Scale(StateFade, _pace), durations[i]));
+			var way = _drills[next].Depth > _drills[level].Depth ? 1.0 : -1.0;
+			for (var pass = 0; pass < 2; pass++)
+			{
+				var moving = pass == 0 ? level : next;
+				var element = LevelDrill.ElementOf(_drills[moving]).Element;
+				var fades = opacity[moving] ??= new TrackBuilder(element.Id, AnimationProperty.Opacity, steps[i].Node, [element]);
+				var slides = translate[moving] ??= new TrackBuilder(element.Id, AnimationProperty.Translate, steps[i].Node, [element]);
+				var from = pass == 0 ? 1.0 : 0.0;
+				fades.Key(begin, MermaidValue.FromNumber(from), null);
+				fades.Key(end, MermaidValue.FromNumber(1 - from), "linear");
+				var start = pass == 0 ? 0 : way * DrillSlide;
+				var stop = pass == 0 ? -way * DrillSlide : 0;
+				slides.Key(begin, Point(start, 0), null);
+				slides.Key(end, Point(stop, 0), "ease-out");
+			}
+
+			level = next;
+		}
+
+		for (var i = 0; i < _drills.Count; i++)
+		{
+			if (opacity[i] is { } fades)
+			{
+				builders.Add(fades);
+				builders.Add(translate[i]!);
+			}
+		}
+	}
+
+	/// <summary>
+	/// The index in <see cref="_drills"/> of the level a step's <c>drill</c> names, or <c>null</c> after reporting why it
+	/// names none.
+	/// </summary>
+	private int? ReadDrill(Node node)
+	{
+		if (_scope.Drill is not { } drill)
+		{
+			Report(
+				AnimationProblemCode.PropertyNotApplicable,
+				node,
+				$"drill walks the levels of an OpenAPI spec or a data document, and a {_scope.TypeName} has none: write {(_scope.Screen ? ScreenActionList : ActionList)}",
+				onKey: true);
+			return null;
+		}
+
+		if (Scalar(node.Value) is not { } focus)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a trail: write the trail of a level, its rows' keys with > between them, such as drill: '/plans > GET'");
+			return null;
+		}
+
+		if (drill.Resolve(focus, out var why) is not { } trail)
+		{
+			Report(AnimationProblemCode.UnknownTarget, node, $"'{focus}' names no level of the {_scope.TypeName}: {why}");
+			return null;
+		}
+
+		return DrillIndex(trail);
+	}
+
+	/// <summary>The index in <see cref="_drills"/> of <paramref name="trail"/>'s level, added when it is not there, after the top level.</summary>
+	private int DrillIndex(LevelTrail trail)
+	{
+		if (_drills.Count == 0)
+		{
+			_drills.Add(LevelTrail.Top(_scope.Drill!.Tree));
+		}
+
+		var id = LevelDrill.IdOf(trail);
+		for (var i = 0; i < _drills.Count; i++)
+		{
+			if (LevelDrill.IdOf(_drills[i]) == id)
+			{
+				return i;
+			}
+		}
+
+		_drills.Add(trail);
+		return _drills.Count - 1;
+	}
+
+	/// <summary>The levels a <c>tour</c> of a drilled scope shows: the top level, then the level of each of its rows that opens one.</summary>
+	private List<int> TourLevels()
+	{
+		var top = LevelTrail.Top(_scope.Drill!.Tree);
+		var levels = new List<int> { DrillIndex(top) };
+		foreach (var row in top.Level.Rows)
+		{
+			_checkpoint.Check();
+			if (top.Drill(row) is { } trail)
+			{
+				levels.Add(DrillIndex(trail));
+			}
+		}
+
+		return levels;
+	}
+
+	/// <summary>
 	/// Adds to each <c>show</c> and <c>hide</c> of a screen's <paramref name="steps"/> what its boxes hold, each element
 	/// inside them that no <c>show</c> or <c>hide</c> names itself, so a box fades with its content and a step that shows
 	/// a box's content later still does.
@@ -4157,6 +4311,11 @@ internal sealed partial class AnimationReader
 		if (_screenStates.Count > 1)
 		{
 			Crossfade(steps, begins, durations, builders);
+		}
+
+		if (_drills.Count > 1)
+		{
+			SlideLevels(steps, begins, durations, builders);
 		}
 
 		if (walk is not null)
@@ -5046,6 +5205,11 @@ internal sealed partial class AnimationReader
 			return _screenStates[state].Name;
 		}
 
+		if (step.Drill is { } drill)
+		{
+			return _drills[drill].Level.Title;
+		}
+
 		if (WalkLabel(step) is { } walked)
 		{
 			return walked;
@@ -5296,7 +5460,8 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <param name="State">The index of the state a screen's step names with <c>state</c>, or <c>null</c> when it keeps the state before it.</param>
-	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions, int? State = null);
+	/// <param name="Drill">The index in <see cref="_drills"/> of the level a <c>drill</c> moves to, or <c>null</c>.</param>
+	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions, int? State = null, int? Drill = null);
 
 	/// <summary>
 	/// An action of a step, with at least one target, the state a <c>mark</c>, <c>badge</c>, <c>count</c> or <c>fill</c>

@@ -4,6 +4,7 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Levels;
 
 namespace SplashTheMusical.Animations;
 
@@ -300,6 +301,12 @@ internal sealed class AnimationScope
 
 		return null;
 	}
+
+	/// <summary>
+	/// The levels of a tree drawn one level at a time, which a step's <c>drill</c> walks and a target names by their
+	/// animation ids, or <c>null</c> for a type that draws no levels.
+	/// </summary>
+	public LevelDrill? Drill { get; private init; }
 
 	/// <summary>Whether the diagram is a state diagram, whose links are transitions that <c>run</c> and <c>try</c> follow.</summary>
 	public bool StateMachine { get; private init; }
@@ -860,6 +867,18 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
+	/// The scope of a tree drawn one level at a time, an OpenAPI spec or a data document, whose only targets are the
+	/// levels of <paramref name="drill"/>, named by their animation ids.
+	/// </summary>
+	public static AnimationScope Drilled(string typeName, LevelDrill drill) =>
+		new(typeName)
+		{
+			Drill = drill,
+			_words = new ScopeWords("level", "link", "level"),
+			_hint = $"name a level with drill: and its trail, such as drill: '/plans > GET', or {LevelDrill.Prefix} and its trail",
+		};
+
+	/// <summary>
 	/// The scope of a screen with several states: every state's boxes, then each state's frame, with a
 	/// <see cref="ScreenState"/> for each. A target names a box of the default state by its own id, and every other
 	/// element by its element id. A state's scope finds a name among that state's boxes, and those other elements only
@@ -1049,6 +1068,18 @@ internal sealed class AnimationScope
 		if (!Animated)
 		{
 			return $"the {TypeName} diagram has no animation targets yet";
+		}
+
+		if (Drill is { } drill && target.Trim().StartsWith(LevelDrill.Prefix, StringComparison.Ordinal))
+		{
+			var focus = target.Trim().Substring(LevelDrill.Prefix.Length);
+			if (drill.Resolve(focus, out var why) is { } trail)
+			{
+				elements.Add(LevelDrill.ElementOf(trail));
+				return null;
+			}
+
+			return $"'{target.Trim()}' names no level of the {TypeName}: {why}";
 		}
 
 		if (target == "nodes")

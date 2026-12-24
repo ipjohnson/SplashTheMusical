@@ -50,6 +50,7 @@ public class AnimationAutoTests
 		("user-journey/docs-userJourney-001", "point"),
 		("sankey/docs-sankey-001", "flow"),
 		("wardley/docs-wardley-001", "flow"),
+		("openapi: 3.1.0\ninfo:\n  title: Plans\n  version: 1.0.0\npaths:\n  /plans:\n    get:\n      responses:\n        '200':\n          description: The plans\n", "tour"),
 	];
 
 	public static IEnumerable<(string, string)> Rows() => Table;

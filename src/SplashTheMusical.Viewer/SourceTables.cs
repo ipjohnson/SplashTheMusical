@@ -104,7 +104,7 @@ internal static class SourceTables
 		"cards", "bar", "path", "only", "node", "preset", "reveal", "then", "pointer", "pace", "stepDuration", "loop",
 		"hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights", "opacity", "translate",
 		"stroke", "stroke-width", "dash", "role", "meter", "replicas", "caret", "ease", "begin", "dur", "dot", "r",
-		"width", "until", "pattern", "offset", "name", "state", "id", "target",
+		"width", "until", "pattern", "offset", "name", "state", "drill", "id", "target",
 	];
 
 	private static string[] BuildAnimationValues() =>
