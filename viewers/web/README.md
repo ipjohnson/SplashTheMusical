@@ -4,7 +4,7 @@ The custom element `<stm-diagram>`, which draws a Mermaid or mockup source in a 
 [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) (STM). The reader pans, zooms and fits it. It plays
 an `animation:` block, flips a mockup's states, draws the host's icons and opens and closes a flowchart's groups. The
 npm package `splash-the-musical` parses, lays out and renders the source in a `Worker`, so the page needs no .NET and no
-server, and its main thread stays free while a large diagram renders. It is an alpha, and it is not published yet.
+server, and its main thread stays free while a large diagram renders. It is an alpha.
 
 ## Use
 
