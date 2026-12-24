@@ -500,8 +500,9 @@ nothing again.
   `play()`, `pause()`, `seek(t)`, `nextStep()` and `previousStep()`.
 
 `viewers/flutter/example` draws the first corpus case of every file of `tools/flutter-svg-probe/cases`, one per type,
-a diagram with icons from its asset set `assets/icons/demo.json` and the animation fixture `request-flow.mmd`, with a
-control bar that steps it and shows each step's caption. The edit button of its app bar opens the drawn source on an
+every case of `corpus/openapi`, and every case of `corpus/data` once that folder exists, a diagram with icons from its asset set `assets/icons/demo.json` and the animation fixture `request-flow.mmd`, with a
+control bar that steps it and shows each step's caption. Over a diagram drawn one level at a time it shows a bar with
+Up, the trail, which the reader may type, and the pager. The edit button of its app bar opens the drawn source on an
 editor page, `example/lib/editor_page.dart`, in `StmSourceEditor`, with undo and redo buttons, a dark theme and the
 list of the render's diagnostics. Its `android`, `ios`, `linux`, `macos`, `web` and `windows` folders are those `flutter create`
 writes.

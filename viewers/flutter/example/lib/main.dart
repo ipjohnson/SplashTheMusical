@@ -28,7 +28,8 @@ final class Sample {
   final bool collapsible;
 
   /// The diagram with icons, the animated flowchart, the flowchart whose groups open and close, and the corpus cases
-  /// that tool/prepare-example.sh copied.
+  /// that tool/prepare-example.sh copied. An OpenAPI spec or a data document keeps its extension in its name, so
+  /// plans.yaml and plans.json are told apart.
   static Future<List<Sample>> load(AssetBundle bundle) async {
     final samples = [
       Sample('Icons from assets/icons/demo.json', 'Samples', await bundle.loadString('assets/samples/icons.mmd')),
@@ -44,7 +45,9 @@ final class Sample {
     final cases = manifest.listAssets().where((path) => path.startsWith('assets/generated/cases/')).toList()..sort();
     for (final path in cases) {
       final file = path.substring(path.lastIndexOf('/') + 1);
-      final parts = file.substring(0, file.lastIndexOf('.')).split('__');
+      final extension = file.substring(file.lastIndexOf('.') + 1);
+      final named = extension == 'mmd' || extension == 'mockup' ? file.substring(0, file.lastIndexOf('.')) : file;
+      final parts = named.split('__');
       samples.add(Sample(parts.last, parts.first, await bundle.loadString(path)));
     }
     return samples;
@@ -118,6 +121,7 @@ class _ExamplePageState extends State<ExamplePage> {
       children: [
         _Toolbar(controller: _controller, id: _id, onZoomTo: _zoomTo),
         const Divider(height: 1),
+        _LevelBar(controller: _controller),
         Expanded(
           child: StmDiagram(
             source: sample.source,
@@ -134,7 +138,7 @@ class _ExamplePageState extends State<ExamplePage> {
         _StatusLine(controller: _controller, tapped: _tapped),
       ],
     );
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         title: Text('${sample.group}: ${sample.name}'),
         actions: [
@@ -159,6 +163,101 @@ class _ExamplePageState extends State<ExamplePage> {
               ],
             )
           : body,
+    );
+    // Back goes up a level before it leaves the page.
+    return ValueListenableBuilder<String?>(
+      valueListenable: _controller.trail,
+      builder: (context, trail, child) => PopScope(
+        canPop: trail == null || trail.isEmpty,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped) {
+            _controller.goUp();
+          }
+        },
+        child: child!,
+      ),
+      child: scaffold,
+    );
+  }
+}
+
+/// The host's bar of a diagram drawn one level at a time: Back, the trail, which a host may type, and the pager.
+class _LevelBar extends StatefulWidget {
+  const _LevelBar({required this.controller});
+
+  final StmDiagramController controller;
+
+  @override
+  State<_LevelBar> createState() => _LevelBarState();
+}
+
+class _LevelBarState extends State<_LevelBar> {
+  final _trail = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.trail.addListener(_showTrail);
+    _showTrail();
+  }
+
+  @override
+  void dispose() {
+    widget.controller.trail.removeListener(_showTrail);
+    _trail.dispose();
+    super.dispose();
+  }
+
+  void _showTrail() => _trail.text = widget.controller.trail.value ?? '';
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    // A page or a filter keeps the trail, so the bar also follows each new drawing.
+    return ListenableBuilder(
+      listenable: Listenable.merge([controller.trail, controller.status]),
+      builder: (context, _) {
+        final trail = controller.trail.value;
+        final level = controller.level;
+        if (trail == null || level == null) {
+          return const SizedBox.shrink();
+        }
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Up a level',
+                    icon: const Icon(Icons.arrow_upward),
+                    onPressed: controller.canGoUp ? controller.goUp : null,
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _trail,
+                      decoration: const InputDecoration(isDense: true, hintText: 'Trail, such as /plans > GET'),
+                      onSubmitted: (text) => controller.setTrail(text.trim()),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Previous page',
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: controller.hasPreviousPage ? controller.previousPage : null,
+                  ),
+                  Text('${level.page + 1} of ${level.pages}'),
+                  IconButton(
+                    tooltip: 'Next page',
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: controller.hasNextPage ? controller.nextPage : null,
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+          ],
+        );
+      },
     );
   }
 }
