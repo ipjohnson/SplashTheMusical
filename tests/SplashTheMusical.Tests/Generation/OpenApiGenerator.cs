@@ -58,9 +58,19 @@ internal static class OpenApiGenerator
 		("description", "A problem"),
 		("content", Map(("application/problem+json", Map(("schema", Map(("$ref", "#/components/schemas/Problem"))))))));
 
+	private static readonly object Titled = Map(("type", "object"), ("properties", Map(("title", Map(("type", "string"))))));
+
+	private static readonly object PlanFields = Map(
+		("id", Map(("type", "string"), ("readOnly", true))),
+		("parent", Map(("$ref", "#/components/schemas/Plan"))),
+		("state", Map(("type", "string"), ("nullable", true), ("enum", new List<object> { "open", "closed" }))),
+		("steps", Map(("type", "array"), ("items", Titled))));
+
 	private static readonly object Schemas = Map(
-		("Plan", Map(("type", "object"), ("properties", Map(("id", Map(("type", "string"))))))),
-		("Problem", Map(("type", "object"))));
+		("Plan", Map(("type", "object"), ("required", new List<object> { "id" }), ("properties", PlanFields))),
+		("Problem", Map(
+			("oneOf", new List<object> { Map(("$ref", "#/components/schemas/Plan")), Titled }),
+			("discriminator", Map(("propertyName", "kind"))))));
 
 	private static readonly object Components = Map(("responses", Map(("Problem", Problem))), ("schemas", Schemas));
 

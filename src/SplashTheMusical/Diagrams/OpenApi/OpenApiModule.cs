@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Config;
 using SplashTheMusical.Levels;
 using SplashTheMusical.Rendering;
 
@@ -41,22 +42,57 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 		output.Append(document.Spec);
 	}
 
-	/// <exception cref="ArgumentOutOfRangeException">The frame is too small to draw a level in.</exception>
+	/// <summary>
+	/// Lays out the level that <see cref="RenderOptions.Focus"/> names, or else the <c>focus</c> of the config's
+	/// <c>openapi</c> block, in the frame the block's <c>width</c>, <c>height</c> and <c>rows</c> set. A frame that
+	/// cannot be drawn is a warning, and <see cref="LevelFrame.Default"/> is drawn.
+	/// </summary>
 	public override OpenApiLayout Layout(OpenApiDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
+		var block = context.Config.OpenApi;
 		var frame = LevelFrame.Default;
-		LevelRenderer.Check(frame);
+		if (block.SetsFrame)
+		{
+			if (Frame(block, out var problem) is { } set)
+			{
+				frame = set;
+			}
+			else
+			{
+				context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The frame of the openapi block cannot be drawn, so the frame of 640 by 360 with 8 rows is. {problem}", 0, 0));
+			}
+		}
+
 		var tree = OpenApiLevels.Build(document);
 		var warnings = new List<MermaidDiagnostic>();
-		var trail = LevelTrail.Resolve(tree, context.Focus, warnings);
+		var trail = LevelTrail.Resolve(tree, context.Focus ?? block.Focus, warnings);
 		foreach (var warning in warnings)
 		{
 			context.Report(warning);
 		}
 
 		return new OpenApiLayout(trail, frame) { ViewBox = new SvgViewBox(0, 0, frame.Width, frame.Height) };
+	}
+
+	/// <summary>
+	/// The frame <paramref name="block"/> sets, with <see cref="LevelFrame.Default"/>'s size where it sets none, or
+	/// <c>null</c> with the reason in <paramref name="problem"/> when the frame cannot be drawn.
+	/// </summary>
+	internal static LevelFrame? Frame(LevelConfig block, out string? problem)
+	{
+		var standard = LevelFrame.Default;
+		var rows = block.Rows ?? standard.Rows;
+		if (rows < 1 || rows > int.MaxValue || Math.Floor(rows) != rows)
+		{
+			problem = $"Its rows are {JsNumber.ToString(rows)}, and a page holds a whole number of rows from 1.";
+			return null;
+		}
+
+		var frame = new LevelFrame(block.Width ?? standard.Width, block.Height ?? standard.Height, (int)rows);
+		problem = LevelRenderer.Problem(frame);
+		return problem is null ? frame : null;
 	}
 
 	public override void Render(OpenApiDocument document, OpenApiLayout layout, SvgWriter svg, DiagramRenderContext context)

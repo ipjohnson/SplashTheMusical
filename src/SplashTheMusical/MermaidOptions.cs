@@ -161,7 +161,8 @@ public sealed record RenderOptions
 	/// The level a diagram drawn one level at a time shows, as a trail of row keys from the top level down separated by
 	/// <c>&gt;</c>, such as <c>/plans/{id}/steps &gt; POST &gt; 201 &gt; Step</c>. A <c>&gt;</c> or a <c>\</c> in a key is
 	/// escaped with <c>\</c>. A trail that names no level adds a warning to <see cref="Diagnostics"/>, and the top level is
-	/// drawn. Default: none, and the top level is drawn. The <c>openapi</c> type reads it, and no other.
+	/// drawn. It replaces the <c>focus</c> of the config's <c>openapi</c> block. Default: none, and the block's focus or
+	/// else the top level is drawn. The <c>openapi</c> type reads it, and no other.
 	/// </summary>
 	public string? Focus { get; init; }
 

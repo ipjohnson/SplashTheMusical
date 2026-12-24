@@ -1,0 +1,114 @@
+# A spec whose Step schema has a field of each kind a schema level draws.
+openapi: 3.1.0
+info:
+  title: Steps API
+  version: 2.0.0
+paths:
+  /steps/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Read a step
+      responses:
+        '200':
+          description: The step
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+    patch:
+      summary: Change a step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Step'
+      responses:
+        '200':
+          description: The step
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+components:
+  schemas:
+    Step:
+      description: One step of a plan, with a field of each kind
+      type: object
+      required: [id, title, state]
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Set by the server
+        title:
+          type: string
+          description: What the step does
+        state:
+          $ref: '#/components/schemas/State'
+        priority:
+          type: integer
+          enum: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        owner:
+          description: Who runs the step
+          oneOf:
+            - $ref: '#/components/schemas/User'
+            - type: 'null'
+        secret:
+          type: string
+          writeOnly: true
+          description: A token the server keeps
+        legacyId:
+          type: integer
+          deprecated: true
+          description: The id of version 1
+        due:
+          type: [string, 'null']
+          format: date-time
+        tags:
+          type: array
+          items:
+            type: string
+        checks:
+          type: array
+          description: The checks the step must pass
+          items:
+            type: object
+            required: [name]
+            properties:
+              name:
+                type: string
+              passed:
+                type: boolean
+        meta:
+          type: object
+          description: Free notes on the step
+          properties:
+            source:
+              type: string
+          additionalProperties:
+            type: string
+    State:
+      description: Where a step is
+      type: string
+      enum: [planned, ready, running, blocked, done]
+    User:
+      description: A person who runs steps
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+        email:
+          type: string
+          format: email

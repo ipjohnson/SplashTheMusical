@@ -119,12 +119,21 @@ internal static class LevelRenderer
 	/// <exception cref="ArgumentOutOfRangeException">The frame is narrower than <see cref="MinWidth"/> or its rows are lower than <see cref="MinRowHeight"/>.</exception>
 	public static void Check(LevelFrame frame)
 	{
+		if (Problem(frame) is { } problem)
+		{
+			throw new ArgumentOutOfRangeException(nameof(frame), problem);
+		}
+	}
+
+	/// <summary>Why <paramref name="frame"/> cannot be drawn, or <c>null</c> when it can.</summary>
+	public static string? Problem(LevelFrame frame)
+	{
 		if (frame.Rows < 1 || !(frame.Width >= MinWidth) || !(RowHeight(frame) >= MinRowHeight) || double.IsInfinity(frame.Width) || double.IsInfinity(frame.Height))
 		{
-			throw new ArgumentOutOfRangeException(
-				nameof(frame),
-				$"A frame of {Number(frame.Width)} by {Number(frame.Height)} with {frame.Rows} rows is too small: it needs a width of {Number(MinWidth)} and rows of {Number(MinRowHeight)} under {Number(CrumbHeight + HeadHeight + FooterHeight)} of breadcrumbs, title and pager.");
+			return $"A frame of {Number(frame.Width)} by {Number(frame.Height)} with {frame.Rows} rows is too small: it needs a width of {Number(MinWidth)} and rows of {Number(MinRowHeight)} under {Number(CrumbHeight + HeadHeight + FooterHeight)} of breadcrumbs, title and pager.";
 		}
+
+		return null;
 	}
 
 	private static void WriteFrame(Pen pen, LevelFrame frame)
