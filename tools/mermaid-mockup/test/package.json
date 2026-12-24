@@ -1,0 +1,17 @@
+{
+  "name": "splash-the-musical-mermaid-test",
+  "private": true,
+  "type": "module",
+  "description": "The Chromium test of splash-the-musical-mermaid in the oracle's mermaid.js. tools/mermaid-mockup/build.sh sets each dependency to its tarball.",
+  "dependencies": {
+    "splash-the-musical": "0.0.0",
+    "splash-the-musical-mermaid": "0.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "puppeteer": "26.1.0"
+  },
+  "overrides": {
+    "splash-the-musical": "$splash-the-musical"
+  }
+}

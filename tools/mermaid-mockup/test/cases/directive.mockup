@@ -1,0 +1,7 @@
+%%{init: {"theme": "dark"}}%%
+mockup
+canvas: { width: 360 }
+body:
+  - .card:
+      - h3: Directive
+      - p: A directive names the theme dark.

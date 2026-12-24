@@ -646,6 +646,11 @@ description = "Build the npm package splash-the-musical-editor of viewers/editor
 depends = ["transpiled"]
 run = "bash viewers/editor-web/test.sh"
 
+[tasks.mermaid-mockup]
+description = "Build the npm package splash-the-musical-mermaid of tools/mermaid-mockup, the mockup type for mermaid.js's registerExternalDiagrams, over the package of mise run transpiled, then draw every mockup case of the corpus and the package's own cases in mermaid fences of the oracle's mermaid.js in Chromium and hold each SVG to .NET's. Writes .artifacts/mermaid-mockup"
+depends = ["transpiled"]
+run = "bash tools/mermaid-mockup/test.sh"
+
 [tasks.swim-stm]
 description = "Fetch InauguralSwim at the head of its main and run swim check on tools/swim/stm.swim.json, the layout project and the core. Writes the problems by rule and by folder to .artifacts/swim-stm/report.md and exits 0 whatever it finds. With no problem it also runs swim build, tsc and dart analyze and reports them"
 run = "bash tools/swim/report.sh"

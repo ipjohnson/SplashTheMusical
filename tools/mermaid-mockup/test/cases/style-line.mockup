@@ -1,0 +1,7 @@
+mockup
+canvas: { width: 360 }
+style: |
+  .note { border-style:solid; border-width:1px; border-color:#888888; padding:8px; }
+body:
+  - .note: A rule whose line holds style, a colon and a colour.
+  - p: { text: An element's own style., style: "color:#b00020;" }

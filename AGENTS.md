@@ -77,6 +77,7 @@ Build output goes to `.artifacts/`.
 | `tests/SplashTheMusical.Benchmarks` | BenchmarkDotNet. |
 | `tools/SplashTheMusical.Upstream` | Generates code: the `MermaidConfig` classes from a mermaid checkout's `config.schema.yaml`, and the font width tables from font files. |
 | `tools/oracle` | Node: runs the pinned mermaid.js in headless Chromium and writes the facts STM is compared against. |
+| `tools/mermaid-mockup` | The npm package `splash-the-musical-mermaid`, the mockup type for mermaid.js's `registerExternalDiagrams`, over the npm package of `mise run transpiled`. `mise run mermaid-mockup` builds it and holds what the oracle's mermaid.js draws with it to .NET's SVGs. |
 
 ## Rules
 
