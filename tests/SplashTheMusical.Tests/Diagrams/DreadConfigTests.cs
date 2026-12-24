@@ -166,11 +166,11 @@ public class DreadConfigTests
 			Graphs.Add(graph);
 			if (levels)
 			{
-				DreadLevelsEngine.Instance.Layout(graph, dread, null, cancellationToken);
+				DreadLevelsEngine.Instance.LayoutWith(graph, dread, null, cancellationToken);
 			}
 			else
 			{
-				DreadLayoutEngine.Instance.Layout(graph, null, dread, cancellationToken);
+				DreadLayoutEngine.Instance.LayoutWith(graph, null, dread, cancellationToken);
 			}
 		}
 	}

@@ -144,12 +144,12 @@ string svg = Mermaid.Default.RenderSvg(source, new RenderOptions { DiagramLook =
 ```
 
 ```ts [TypeScript]
-import { LookPaint, LookShadow, LookSheen, MermaidOptions, RenderOptions, StmLook, createMermaid, renderSvg } from 'splash-the-musical';
+import { LookShadow, LookSheen, MermaidOptions, RenderOptions, StmLook, createMermaid, lookPaint, renderSvg } from 'splash-the-musical';
 
 const design = StmLook.lift.design.copy();
 design.name = 'acme';
 design.palette = design.palette.copy();
-design.palette.node = new LookPaint().ofStringString('#fff7ed', '#fdba74');
+design.palette.node = lookPaint('#fff7ed', '#fdba74');
 design.palette.line = '#9a3412';
 design.shadow = new LookShadow(0, 4, 10, '#7c2d12', 0.18);
 design.shadow.activeColor = '#f97316';
@@ -174,7 +174,7 @@ void main() {
   final acme = (lift.copy()
         ..name = 'acme'
         ..palette = (lift.palette.copy()
-          ..node = LookPaint.ofStringString('#fff7ed', '#fdba74')
+          ..node = lookPaint('#fff7ed', '#fdba74')
           ..line = '#9a3412')
         ..shadow = (LookShadow(0, 4, 10, '#7c2d12', 0.18)..activeColor = '#f97316')
         ..sheen = LookSheen(0.7, 0))
@@ -277,10 +277,7 @@ final class CalmLook implements IDiagramLook {
 
   // Under the site config, the front matter and the directives, which override it unless lockedKeys locks a key.
   @override
-  final MermaidValue? configDefaults = MermaidValue.fromEntries({
-    'theme': MermaidValue.fromString('neutral'),
-    'fontFamily': MermaidValue.fromString('Liberation Sans'),
-  });
+  final MermaidValue? configDefaults = mermaidValue({'theme': 'neutral', 'fontFamily': 'Liberation Sans'});
 
   @override
   IThemeProvider? get themes => null;

@@ -110,8 +110,8 @@ void main() {
   }, skip: skip);
 
   testWidgets("draws icons of the example's asset set", (tester) async {
-    final icons = IconRegistry.default_.with_([
-      IconPack.fromIconifyJsonStringString(File('example/assets/icons/demo.json').readAsStringSync(), null),
+    final icons = IconRegistry.default_.withPacks([
+      IconPack.fromIconifyJson(File('example/assets/icons/demo.json').readAsStringSync(), null),
     ]);
     final renderer = StmRenderer(icons: icons);
     addTearDown(renderer.dispose);

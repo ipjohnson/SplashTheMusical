@@ -66,8 +66,7 @@ returns for a key styles that `create` made for an equal key. It may call `creat
 ## Resolve the styles once
 
 `ResolveStyles` resolves a document's styles through the cache. A later render that passes them in
-`RenderOptions.Styles` uses them without asking the cache. TypeScript and Dart name it
-`resolveStylesMermaidDocumentRenderOptions`, and take `null` for the options:
+`RenderOptions.Styles` uses them without asking the cache. In TypeScript and Dart it is the function `resolveStyles`:
 
 ::: code-group
 
@@ -78,20 +77,20 @@ string svg = light.RenderSvg(document, new RenderOptions { Styles = styles });
 ```
 
 ```ts [TypeScript] continues
-import { RenderOptions, parse, renderDocument } from 'splash-the-musical';
+import { RenderOptions, parse, renderDocumentSvg, resolveStyles } from 'splash-the-musical';
 
 const document = parse(source, undefined, light);
-const styles = light.resolveStylesMermaidDocumentRenderOptions(document, null);
+const styles = resolveStyles(document, undefined, light);
 const options = new RenderOptions();
 options.styles = styles;
-const svg = renderDocument(document, options, light).svg;
+const svg = renderDocumentSvg(document, options, light);
 ```
 
 ```dart [Dart] continues
 void main() {
   final document = parse(source, mermaid: light);
-  final styles = light.resolveStylesMermaidDocumentRenderOptions(document, null);
-  final svg = renderDocument(document, options: RenderOptions()..styles = styles, mermaid: light).svg;
+  final styles = resolveStyles(document, mermaid: light);
+  final svg = renderDocumentSvg(document, options: RenderOptions()..styles = styles, mermaid: light);
   print(svg);
 }
 ```

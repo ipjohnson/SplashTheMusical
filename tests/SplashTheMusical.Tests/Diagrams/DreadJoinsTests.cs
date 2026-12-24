@@ -154,7 +154,7 @@ public class DreadJoinsTests
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{
 			Graphs.Add(graph);
-			DreadLayoutEngine.Instance.Layout(graph, null, dread, cancellationToken);
+			DreadLayoutEngine.Instance.LayoutWith(graph, null, dread, cancellationToken);
 		}
 	}
 }

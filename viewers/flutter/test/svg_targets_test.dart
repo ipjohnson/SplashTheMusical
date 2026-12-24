@@ -7,8 +7,7 @@ import 'package:splash_the_musical_viewer/src/svg_targets.dart';
 /// A measurer whose every character is 10 wide, with an ascent of 8 and a descent of 2.
 final class _TenWide implements ITextMeasurer {
   @override
-  TextMetrics measure(Uint16List text, int offset, int length, FontSpec font) =>
-      TextMetrics.ofDoubleDoubleDouble(10.0 * length, 8, 2);
+  TextMetrics measure(Uint16List text, int offset, int length, FontSpec font) => textMetrics(10.0 * length, 8, 2);
 }
 
 SvgMeasure _measure(String body, {String root = 'viewBox="-8 -8 200 100"'}) =>

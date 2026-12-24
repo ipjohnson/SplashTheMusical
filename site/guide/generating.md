@@ -2,7 +2,7 @@
 
 `Write` turns a document back into Mermaid text that mermaid.js reads as the same diagram. A host can parse a diagram,
 change its document, and write it or render it. It can also build a document from nothing. In TypeScript and Dart the
-package's `write` writes a document, and `renderDocument` renders one.
+package's `write` writes a document, and `renderDocumentSvg` renders one.
 
 ## Change a parsed diagram
 
@@ -21,7 +21,7 @@ string svg = Mermaid.Default.RenderSvg(chart);
 ```
 
 ```ts [TypeScript]
-import { FlowchartDocument, FlowchartEdge, FlowchartNode, parse, renderDocument, write } from 'splash-the-musical';
+import { FlowchartDocument, FlowchartEdge, FlowchartNode, parse, renderDocumentSvg, write } from 'splash-the-musical';
 
 const chart = parse('flowchart LR\n  A[Order placed] --> B{In stock?}\n') as FlowchartDocument;
 const ship = new FlowchartNode('C');
@@ -33,7 +33,7 @@ yes.label = 'yes';
 chart.edges.push(yes);
 
 const text = write(chart);
-const svg = renderDocument(chart).svg;
+const svg = renderDocumentSvg(chart);
 ```
 
 ```dart [Dart]
@@ -47,7 +47,7 @@ void main() {
   chart.edges.add(FlowchartEdge('B', 'C', 'B-C')..label = 'yes');
 
   final text = write(chart);
-  final svg = renderDocument(chart).svg;
+  final svg = renderDocumentSvg(chart);
   print('$text$svg');
 }
 ```
@@ -67,9 +67,8 @@ flowchart LR
 
 ## Build a document
 
-A document made with `new` starts empty. In TypeScript a document is made with `new FlowchartDocument().of()`, and in
-Dart with `FlowchartDocument.of()`, which give it the diagram type a C# `new` gives. Its properties have the names of
-mermaid.js's own model, so a node's `Shape` is one of the shapes mermaid.js's parser gives, such as `square` for
+A document made with `new` starts empty, as `new FlowchartDocument()` in TypeScript and `FlowchartDocument()` in Dart.
+Its properties have the names of mermaid.js's own model, so a node's `Shape` is one of the shapes mermaid.js's parser gives, such as `square` for
 `A[...]` and `diamond` for `A{...}`:
 
 ::: code-group
@@ -84,7 +83,7 @@ string written = Mermaid.Default.Write(order);
 ```
 
 ```ts [TypeScript] continues
-const order = new FlowchartDocument().of();
+const order = new FlowchartDocument();
 order.direction = 'TD';
 const placed = new FlowchartNode('A');
 placed.label = 'Order placed';
@@ -100,7 +99,7 @@ const written = write(order);
 
 ```dart [Dart] continues
 FlowchartDocument buildOrder() {
-  final order = FlowchartDocument.of()..direction = 'TD';
+  final order = FlowchartDocument()..direction = 'TD';
   order.nodes.add(FlowchartNode('A')
     ..label = 'Order placed'
     ..shape = 'square');
@@ -145,9 +144,7 @@ order.frontMatterConfig = mermaidValue({ theme: 'forest' });
 void describe(FlowchartDocument order) {
   order.title = 'Orders';
   order.accessibilityDescription = 'How an order is shipped or back-ordered.';
-  order.frontMatterConfig = MermaidValue.fromEntries({
-    'theme': MermaidValue.fromString('forest'),
-  });
+  order.frontMatterConfig = mermaidValue({'theme': 'forest'});
 }
 ```
 

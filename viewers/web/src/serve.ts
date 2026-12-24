@@ -72,7 +72,7 @@ export class ViewerIcons implements IIconProvider {
 
 	/** Adds Iconify JSON icon sets. A later set of a prefix is looked up before an earlier one. */
 	add(sets: StmIconSetText[], loaded: boolean): void {
-		const packs = sets.map((set) => IconPack.fromIconifyJsonStringString(set.json, set.prefix));
+		const packs = sets.map((set) => IconPack.fromIconifyJson(set.json, set.prefix));
 		const map = loaded ? this.#loaded : this.#added;
 		for (const pack of packs) {
 			map.set(pack.prefix, [pack, ...(map.get(pack.prefix) ?? [])]);
