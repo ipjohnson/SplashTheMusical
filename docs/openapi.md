@@ -1,0 +1,200 @@
+# The openapi diagram type
+
+STM draws an OpenAPI 3.0 or 3.1 spec, in YAML or JSON, one level at a time. A drawing is one level of the spec, a list
+in a frame of fixed size under breadcrumbs that show the way down to it. The top level lists the paths. A path's level
+lists the paths below it and its operations, an operation's level lists its parameters, body and responses, and a
+schema's level lists its fields. A field that references a schema opens that schema's level, so a cycle of references
+is one more level and never a larger drawing. `RenderOptions.Focus`, `stm render --focus` and the config's
+`openapi.focus` name the level a static drawing shows.
+
+The type is STM's own. mermaid.js has no such type, so a spec has no oracle, no L-level ledger and no case in the
+conformance harness. Its cases are in [corpus/openapi](../corpus/openapi/README.md). The design is
+ipjohnson/SplashTheMusical#1054, and the level model it draws with is shared with the data documents of #1055.
+
+## Contents
+
+- [What an author and a host get](#what-an-author-and-a-host-get)
+- [The levels](#the-levels)
+- [Schema levels](#schema-levels)
+- [The focus](#the-focus)
+- [The openapi block](#the-openapi-block)
+- [Decisions](#decisions)
+- [What is not built](#what-is-not-built)
+- [Where the code is](#where-the-code-is)
+
+## What an author and a host get
+
+A spec draws unchanged. STM knows it by its first key: YAML whose first key is `openapi`, after any comment lines, or a
+JSON object with an `openapi` key. No keyword line goes before it, and front matter is optional. A YAML spec that starts
+with the document marker `---` needs front matter before it, because Mermaid reads a first `---` as the start of front
+matter. `Mermaid.Write` writes a spec back as it is, and puts the front matter `{}` before a spec that starts with `---`
+when there is none.
+
+```bash
+stm render plans.yaml -o plans.svg
+stm render plans.json --focus '/plans/{id}/steps > POST > 201 > Step' -o step.svg
+stm render plans.yaml --focus '/plans/{id}/steps > POST > 201 > Step > plan' -o plan.png
+```
+
+`stm render` of a `.json`, `.yaml` or `.yml` file with no keyword line draws an OpenAPI spec. A file of other content
+is not a spec, and the data documents of #1055 will draw it. `--focus` applies only to a spec, and `stm render` exits
+with 1 when it is given for another diagram. Each warning of the render, such as a focus that names no level, is
+printed to stderr.
+
+A host gives the focus with `RenderOptions.Focus`:
+
+```csharp
+var svg = Mermaid.Default.RenderSvg(spec, new RenderOptions { Focus = "/plans/{id}/steps > POST > 201 > Step" });
+```
+
+The SVG is the frame's size, 640 by 360 by default, whatever the level holds. It draws in every look, in the stylesheet
+output and in the attribute output for flutter_svg. Each crumb, filter, row and pager arrow has an id, as
+`LevelRenderer`'s remarks list, so a viewer's hit index can find it.
+
+## The levels
+
+`OpenApiLevels` maps a spec onto a `LevelTree` of `src/SplashTheMusical/Levels`, and `LevelRenderer` draws one level.
+
+| Level | Its rows |
+|---|---|
+| Paths | The first segments of the paths, then the operations of `/`. A row shows the segment, each `{param}` as a dark pill, the methods of the path's operations as chips (GET blue, POST green, PUT orange, PATCH teal, DELETE red) and a count such as `2 operations · 8 below`. A segment with no operations and one child merges into its child, so `/teams/{id}/members` is one row. |
+| A path | The segments below it, then a row per operation: its method, its summary and its main response, the first 2xx, else `default`, else the first. |
+| An operation | The parameters, as `1 path, 2 query` with their names as chips, the body with its media types, and a row per response with its status badge: 2xx green, 3xx grey, 4xx amber and 5xx red. Error responses of one class that share one schema fold into one row, such as `4xx  400 404 422, one schema`. |
+| Parameters | A row per parameter of the path item and the operation, the operation's replacing one of the same name and place. |
+| A body or a response | A row per media type, which refers to its schema, or drills to an inline one. |
+| A fold | A row per response the fold holds. |
+| A schema | A row per field, as the next section says. |
+
+A list longer than the frame pages, as in `‹ 1–8 of 16 ›`, and the frame never grows. A static drawing shows the first
+page.
+
+## Schema levels
+
+`OpenApiSchemas` maps a schema onto a level of its fields. A field's row shows:
+
+| Cell | When |
+|---|---|
+| The name, struck through | The field is `deprecated`. |
+| `*` after the name | The schema's `required` lists it. |
+| The type at the right | Always: a referenced schema's name, an array as its items' type and `[]`, such as `Step[]`, a primitive's type with its `format`, such as `string <date-time>`, `object`, or `allOf`, `oneOf` or `anyOf`. |
+| `┃null` after the type | The type is nullable, written as 3.0's `nullable: true`, 3.1's `type: [string, 'null']`, or a `oneOf` or `anyOf` of a schema and `type: 'null'`. |
+| `R` and `W` | The field is `readOnly` or `writeOnly`. |
+| Chips | The values of its `enum`, or of its referenced schema's or items' `enum`, up to 10, then `+n`. A `const` is one chip. |
+| The description | The field's own, or an inline schema's. |
+| `›` | The field opens a level: a referenced schema's, or an inline object's, array of objects' or composition's. |
+
+A field that references a schema of `components.schemas`, or is an array of one, refers to the tree's definition of
+it. Every reference to a name opens the same level, so `Step.plan` to `Plan` to `Plan.steps` to `Step` is one level per
+drill. An inline schema's level is titled with the schema and the field, such as `Step.checks`, and its crumb is the
+field's name. An `additionalProperties` schema is a row of that name.
+
+The members of `allOf`, `oneOf` and `anyOf` are rows before the fields that read `and`, `or` and `and/or`, each with
+its member's type. A member that references a schema refers to it and is named by it in a focus. An inline member is
+named by its word and place, such as `and/or 3`, and drills to a level of its own. An inline member of `allOf` is part
+of the schema it is in, so its fields and its `required` join the level instead.
+
+Under a `discriminator`, each member's row has a teal badge of the value that selects it, such as `kind: circle`, from
+the mapping, or the schema's name when the mapping does not name it. The field the discriminator names has the badge
+`discriminator`.
+
+A level with fields has the switch of four filters: `required`, `all`, `request` and `response`. It shows `all` first.
+`request` leaves out readOnly fields, and `response` leaves out writeOnly ones. The rows of members show under every
+filter. A schema that is not an object lists the values of its `enum`, one row each, or one row `value` of its type.
+
+## The focus
+
+A focus is a trail of row keys from the Paths level down, with `>` between them, such as
+`/plans/{id}/steps > POST > 201 > Step`. A segment names a row of the level reached so far by its key: a path's
+segments, a method, a status, a fold's class such as `4xx`, `parameters`, `body`, a media type or a field's name. A
+reference row is also named by the schema it refers to, so `Step` names the `application/json` row that refers to
+`Step`. One segment names several path levels, so `/plans/{id}/steps` names the level of that path through `/plans`,
+`{id}` and `/steps`. A `>` or a `\` in a key is escaped with `\`.
+
+A focus that names no level is a warning, and the Paths level is drawn. The warning says where the trail stops, such as
+`The focus '/plans > PUT' names no level, so the top level is shown. /plans has no row 'PUT'.`
+
+`LevelTrail.Focus` writes the focus of any level, and `LevelTrail.Resolve` reads it back to the same level.
+
+## The openapi block
+
+The config's `openapi` block sets the level a static drawing shows and the frame's size. A host's site config, the
+front matter's `config:` and a `%%{init}%%` directive set it as they set any block, and `MermaidOptions.LockedKeys`
+keeps a site's value of `openapi`, or of `focus`.
+
+```yaml
+---
+config:
+  openapi:
+    focus: /plans/{id}/steps > POST > 201 > Step
+    width: 800
+    height: 420
+    rows: 10
+---
+openapi: 3.1.0
+info:
+  title: Plans API
+  version: 1.4.0
+paths:
+  ...
+```
+
+| Key | Value | Default |
+|---|---|---|
+| `focus` | A trail, as `RenderOptions.Focus` takes it. `RenderOptions.Focus` and `stm render --focus` replace it. | The Paths level |
+| `width` | The frame's width, from 240. | 640 |
+| `height` | The frame's height, which leaves each row at least 20 under the 100 of breadcrumbs, title and pager. | 360 |
+| `rows` | The rows of a page, a whole number from 1. | 8 |
+
+A frame that cannot be drawn is a warning, and the frame of 640 by 360 with 8 rows is drawn. mermaid.js drops a string
+with `<` or `>` from a diagram's config. The block's `focus` keeps its `>`, because it is matched against the keys of
+rows and is never drawn, and the block keeps nothing else but numbers.
+
+## Decisions
+
+The owner's words are quoted as #1054 gives them, of Dec 23, 2026. The Program Manager's picks are those of the
+plan's brief of the same day, for the choices #1054 left open. The others are this document's, and a review of it can
+change any of them.
+
+| # | Decision | Choice | Whose |
+|---|---|---|---|
+| 1 | The design | Only the paths, drilled one level at a time with breadcrumbs, down to the schemas | The owner's: "Let's try just the paths, where we drill in each level and we show just one level at a time with breadcrumbs. Then when you get to the end you can click into a schema." |
+| 2 | How far to build it | The design of #1054 as it is written | The owner's, of #1054: "open api - we build out with the design we see here" |
+| 3 | The designs it replaces | A path tree beside a graph of schema cards, and a path view that swaps to a schema view, both dropped because their canvas grew | #1054's record of the two tries before the owner's choice |
+| 4 | Where the code is | `src/SplashTheMusical/Diagrams/OpenApi`, over the level model of `src/SplashTheMusical/Levels`, which knows nothing of OpenAPI | The Program Manager's |
+| 5 | How a spec is known | By its first key, YAML's `openapi` or a JSON object's `openapi`, with front matter optional and needed before a spec that starts with `---` | The Program Manager's |
+| 6 | The file types | `stm render` of a `.json`, `.yaml` or `.yml` file with no keyword line draws a spec as OpenAPI, and any other document as a data document | The Program Manager's |
+| 7 | The frame | 640 by 360 with 8 rows by default, set by a config key of the type. A longer list pages, and the frame never grows | The Program Manager's |
+| 8 | The focus | `RenderOptions.Focus`, `stm render --focus` and a `focus` config key, a trail with `>` between crumbs, the root by default, and a warning with the root for an unknown trail | The Program Manager's |
+| 9 | The animation action | `drill`, not `focus` as #1054 wrote, because `focus` is an attention action of docs/animation.md | The Program Manager's |
+| 10 | What is left out | Swagger 2.0, specs across files, webhooks, callbacks, links, security schemes and examples | The Program Manager's, from #1054's list |
+| 11 | The config keys | One block, `openapi`, with `focus`, `width`, `height` and `rows`, as mermaid's types each have a block | This document's |
+| 12 | The order of the focus | `RenderOptions.Focus`, then the block's `focus`, then the Paths level | This document's |
+| 13 | A frame the block sets that cannot be drawn | A warning, and the default frame | This document's |
+| 14 | An inline member of `allOf` | Its fields join the level, since they are fields of the schema it is in. A referenced member is an `and` row | This document's |
+| 15 | The mark of a discriminator | A badge `property: value` on each member's row, and the badge `discriminator` on the field it names | This document's |
+| 16 | The switch | Shown on a level with fields, `all` first. Rows of members show under each filter | This document's |
+| 17 | A primitive's `format` | After its type in a field's row, as `string <uuid>` | This document's |
+| 18 | `--focus` for another diagram | An error with exit code 1, as `--state` is for a file that is not a mockup | This document's |
+
+## What is not built
+
+- The drill in a viewer. A click on a row in `<stm-diagram>` or `StmDiagram` does not open its level yet, and a crumb,
+  Back or Escape does not go up. The viewer kernel gets the drill state in the next phase of the plan.
+- The animation step action `drill`, which walks a trail.
+- A page or a filter for a static drawing. A static drawing shows the first page and the `all` filter.
+- Swagger 2.0, a `$ref` to another file, which is an error that names the file, the top-level `webhooks` of 3.1,
+  callbacks, links, security schemes and examples.
+- JSON, YAML and TOML documents that are not specs, which #1055 draws.
+
+## Where the code is
+
+| File | What it does |
+|---|---|
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiDetector.cs` | Knows a spec by its first key |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiReader.cs` | Reads YAML or JSON into an `OpenApiDocument`, and checks the version, the paths and every `$ref` |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSpec.cs` | Resolves a `$ref` within the spec |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiLevels.cs` | Maps the paths, operations, parameters, bodies and responses onto levels |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSchemas.cs` | Maps a schema onto a level of its fields, and gives a schema's type |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: reads the `openapi` block and the focus, and draws the level |
+| `src/SplashTheMusical/Config/LevelConfig.cs` | The `openapi` block |
+| `src/SplashTheMusical/Levels` | The level model, the trail and its focus, and the drawing |

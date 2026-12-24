@@ -12,11 +12,21 @@ public sealed partial class MermaidConfig
 	/// </summary>
 	public DreadConfig Dread { get; private set; } = DreadConfig.Default;
 
-	/// <summary>The config of a merged value: what config.schema.yaml has, by <see cref="FromValue"/>, and the <c>dread</c> block.</summary>
+	/// <summary>
+	/// The <c>openapi</c> block, which sets the level an OpenAPI spec draws and the size of its frame. A config without
+	/// the block has one that sets nothing.
+	/// </summary>
+	internal LevelConfig OpenApi { get; private set; } = LevelConfig.Default;
+
+	/// <summary>
+	/// The config of a merged value: what config.schema.yaml has, by <see cref="FromValue"/>, the <c>dread</c> block and
+	/// the <c>openapi</c> block.
+	/// </summary>
 	internal static MermaidConfig FromMerged(MermaidValue? value)
 	{
 		var config = FromValue(value);
 		config.Dread = DreadConfig.FromValue(value?[DreadConfig.Key]);
+		config.OpenApi = LevelConfig.FromValue(value?[LevelConfig.OpenApiKey]);
 		return config;
 	}
 
@@ -30,7 +40,7 @@ public sealed partial class MermaidConfig
 	/// <param name="diagramType">The id of mermaid.js's detector for the diagram, such as <c>flowchart-v2</c> or <c>pie</c>.</param>
 	/// <remarks>
 	/// A value whose type does not fit its property reads as <c>null</c>. Keys that config.schema.yaml does not have, such
-	/// as <c>treemap</c>, are dropped, apart from <c>dread</c>, which <see cref="Dread"/> holds. <see cref="ThemeVariables"/> holds the variables the theme computes, as mermaid.js
+	/// as <c>treemap</c>, are dropped, apart from <c>dread</c>, which <see cref="Dread"/> holds, and <c>openapi</c>. <see cref="ThemeVariables"/> holds the variables the theme computes, as mermaid.js
 	/// computes them.
 	/// </remarks>
 	/// <exception cref="MermaidFormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>

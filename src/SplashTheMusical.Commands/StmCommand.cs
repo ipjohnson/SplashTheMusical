@@ -15,6 +15,7 @@ public static class StmCommand
 	public const string Usage = """
 		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name] [--data name=file]
 		       stm render [input] -o file.png [--png] [--scale n] [--font file]... [--look name] [--theme name] [--config file] [--ending name]
+		       stm render spec.yaml [-o output] [--focus trail] [--look name] [--theme name] [--config file] [--attributes]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
 		       stm render input.mockup [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
@@ -49,8 +50,8 @@ public static class StmCommand
 		        drops on stderr as a warning, and exits with 1 when the HTML holds no element
 		version prints the STM version and the mermaid.js version it was verified against
 
-		input is a .mmd file or a .mockup file, or stdin when it is missing or -. Output goes to stdout unless -o names a
-		file.
+		input is a .mmd file, a .mockup file, or an OpenAPI 3.0 or 3.1 spec in a .yaml, .yml or .json file, or stdin
+		when it is missing or -. Output goes to stdout unless -o names a file.
 		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft, soft-dark,
 		lift, studio, midnight or neon.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
@@ -70,6 +71,9 @@ public static class StmCommand
 		the folder ending-<n>, n counting the endings from 0.
 		--ending names the ending of the animation block that plays, instead of the first.
 		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
+		--focus names the level of an OpenAPI spec that render draws, as a trail of rows with > between them, such as
+		'/plans/{id}/steps > POST > 201 > Step'. Without it, render draws the focus of the config's openapi block, or
+		the Paths level. A trail that names no level is a warning, and the Paths level is drawn.
 		--data gives the data set name of a .mockup file from a YAML or JSON file, in place of the source's set of that
 		name. It may be given once for each set.
 		--preset gives a .mockup file's preset name from a file, and --library gives its library name from a file, each
@@ -77,6 +81,9 @@ public static class StmCommand
 		a library a source gets without use, once for each library. render, parse, format and mockup take them. A
 		problem of one of the files is printed with its path, line and column.
 		""";
+
+	/// <summary>The type of an OpenAPI spec, the one type <c>--focus</c> applies to.</summary>
+	private const string OpenApiType = "openapi";
 
 	/// <summary>The pixels per unit of a PNG without <c>--scale</c>.</summary>
 	public const double DefaultScale = 2;
@@ -249,6 +256,13 @@ public static class StmCommand
 			return 1;
 		}
 
+		var leveled = document.DiagramType == OpenApiType;
+		if (options.Focus is not null && !leveled)
+		{
+			host.WriteStderr($"stm: {name} is not an OpenAPI spec, so --focus does not apply\n");
+			return 1;
+		}
+
 		if (command == "render")
 		{
 			var data = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -258,7 +272,7 @@ public static class StmCommand
 			}
 
 			var warnings = new List<MermaidDiagnostic>();
-			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Diagnostics = data.Count == 0 ? null : warnings });
+			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Focus = options.Focus, Diagnostics = data.Count == 0 && !leveled ? null : warnings });
 			foreach (var warning in warnings)
 			{
 				host.WriteStderr(options.Files.InPath(warning).ToString() + "\n");
@@ -487,6 +501,8 @@ public static class StmCommand
 
 		public string? State { get; private set; }
 
+		public string? Focus { get; private set; }
+
 		public bool Attributes { get; private set; }
 
 		public bool Animated { get; private set; }
@@ -530,7 +546,7 @@ public static class StmCommand
 					options.Output = value[0];
 					i++;
 				}
-				else if (render && arg is "--look" or "--theme" or "--config" or "--ending" or "--state" or "--scale")
+				else if (render && arg is "--look" or "--theme" or "--config" or "--ending" or "--state" or "--focus" or "--scale")
 				{
 					var current = arg switch
 					{
@@ -539,6 +555,7 @@ public static class StmCommand
 						"--config" => options.Config,
 						"--ending" => options.Ending,
 						"--state" => options.State,
+						"--focus" => options.Focus,
 						_ => scaleText,
 					};
 					problem = Next(args, i, current, value);
@@ -559,6 +576,9 @@ public static class StmCommand
 							break;
 						case "--state":
 							options.State = value[0];
+							break;
+						case "--focus":
+							options.Focus = value[0];
 							break;
 						default:
 							scaleText = value[0];

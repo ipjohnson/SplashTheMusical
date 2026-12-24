@@ -22,7 +22,41 @@ public class OpenApiCorpusTests
 		"/plans/{id}/steps > POST > 201 > Step",
 		"/search > GET",
 		"/search > GET > parameters",
+		"/plans/{id}/steps > POST > 201 > Step > plan",
+		"/steps/{id} > GET > 200 > Step",
+		"/steps/{id} > GET > 200 > Step > state",
+		"/steps/{id} > GET > 200 > Step > checks",
+		"/steps/{id} > GET > 200 > Step > meta",
+		"/shapes > GET > 200 > Shape",
+		"/shapes > GET > 200 > Shape > Circle",
+		"/shapes > GET > 200 > Shape > Circle > ShapeBase",
+		"/shapes > POST > body > NewShape",
+		"/shapes > POST > body > NewShape > and/or 3",
+		"/plans/{id} > GET > 200 > Plan > steps > plan > team > parent",
 	];
+
+	[VerifyTest]
+	public void EachFocusNamesALevelOfSomeCase()
+	{
+		var unused = new List<string>();
+		foreach (var focus in Focuses)
+		{
+			var named = false;
+			foreach (var name in Cases())
+			{
+				var warnings = new List<MermaidDiagnostic>();
+				Mermaid.Default.RenderSvg(OpenApiCorpus.Source(name), new RenderOptions { Focus = focus, Diagnostics = warnings });
+				named |= warnings.Count == 0;
+			}
+
+			if (!named)
+			{
+				unused.Add(focus ?? "Paths");
+			}
+		}
+
+		unused.Should().BeEmpty($"{string.Join('\n', unused)}");
+	}
 
 	public static IEnumerable<string> Cases() => OpenApiCorpus.Cases();
 

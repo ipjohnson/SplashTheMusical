@@ -1,0 +1,112 @@
+# A 3.0 spec of shapes, whose schemas are made with allOf, oneOf and anyOf, under a discriminator.
+openapi: 3.0.3
+info:
+  title: Shapes API
+  version: 1.0.0
+paths:
+  /shapes:
+    get:
+      summary: List the shapes
+      responses:
+        '200':
+          description: The shapes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Shape'
+    post:
+      summary: Add a shape
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewShape'
+      responses:
+        '201':
+          description: The shape
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shape'
+components:
+  schemas:
+    Shape:
+      description: A shape, told apart by its kind
+      oneOf:
+        - $ref: '#/components/schemas/Circle'
+        - $ref: '#/components/schemas/Square'
+        - $ref: '#/components/schemas/Polygon'
+      discriminator:
+        propertyName: kind
+        mapping:
+          circle: '#/components/schemas/Circle'
+          square: '#/components/schemas/Square'
+    ShapeBase:
+      description: What every shape has
+      type: object
+      required: [kind, id]
+      discriminator:
+        propertyName: kind
+      properties:
+        kind:
+          type: string
+        id:
+          type: string
+          readOnly: true
+        label:
+          type: string
+          nullable: true
+    Circle:
+      description: A circle about its centre
+      allOf:
+        - $ref: '#/components/schemas/ShapeBase'
+        - type: object
+          required: [radius]
+          properties:
+            radius:
+              type: number
+            centre:
+              $ref: '#/components/schemas/Point'
+    Square:
+      allOf:
+        - $ref: '#/components/schemas/ShapeBase'
+        - type: object
+          required: [side]
+          properties:
+            side:
+              type: number
+    Polygon:
+      allOf:
+        - $ref: '#/components/schemas/ShapeBase'
+        - type: object
+          properties:
+            points:
+              type: array
+              items:
+                $ref: '#/components/schemas/Point'
+    Point:
+      type: object
+      required: [x, y]
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+    NewShape:
+      description: A shape to add, with the fields of a circle, a square or both
+      anyOf:
+        - $ref: '#/components/schemas/Circle'
+        - $ref: '#/components/schemas/Square'
+        - type: object
+          description: A style for the shape
+          properties:
+            fill:
+              type: string
+            stroke:
+              type: string
+      properties:
+        name:
+          type: string

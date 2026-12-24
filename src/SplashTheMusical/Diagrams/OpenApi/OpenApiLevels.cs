@@ -22,7 +22,8 @@ namespace SplashTheMusical.Diagrams.OpenApi;
 /// level lists the codes. A body or response drills to its media types, and each media type refers to its schema.
 /// </para>
 /// <para>
-/// A schema's level shows its name and description. Its fields are not drawn yet.
+/// A schema's level lists its fields, as <see cref="OpenApiSchemas"/> maps them. A row that refers to a schema of
+/// <c>components.schemas</c> opens the tree's definition of it, and an inline schema drills to a level of its own.
 /// </para>
 /// </remarks>
 internal static class OpenApiLevels
@@ -31,11 +32,7 @@ internal static class OpenApiLevels
 
 	private static readonly string[] Locations = BuildLocations();
 
-	private static readonly string[] Combiners = BuildCombiners();
-
 	private static string[] BuildLocations() => ["path", "query", "header", "cookie"];
-
-	private static string[] BuildCombiners() => ["allOf", "oneOf", "anyOf"];
 
 	public static LevelTree Build(OpenApiDocument document)
 	{
@@ -48,7 +45,7 @@ internal static class OpenApiLevels
 		{
 			foreach (var (name, schema) in schemas.Entries)
 			{
-				tree.Define(name, () => mapper.SchemaLevel(name, schema));
+				tree.Define(name, () => mapper.Schemas.Named(name, schema));
 			}
 		}
 
@@ -57,7 +54,7 @@ internal static class OpenApiLevels
 
 	private sealed class Mapper(OpenApiSpec spec)
 	{
-		private readonly HashSet<string> _schemas = SchemaNames(spec.Root);
+		public OpenApiSchemas Schemas { get; } = new(spec, SchemaNames(spec.Root));
 
 		private static HashSet<string> SchemaNames(MermaidValue root)
 		{
@@ -233,7 +230,7 @@ internal static class OpenApiLevels
 				Name = operation.Method,
 				Chips = [new LevelMark(operation.Method, LevelTones.OfMethod(operation.Method))],
 				Badges = main is { } response ? [new LevelMark(response.Code, LevelTones.OfStatus(response.Code))] : [],
-				Type = main is { } typed ? TypeOf(FirstSchema(typed.Value)) : null,
+				Type = main is { } typed ? Schemas.TypeOf(FirstSchema(typed.Value)) : null,
 				Preview = Summary(operation.Value),
 				Flags = Deprecated(operation.Value),
 				Child = () => OperationLevel(operation),
@@ -356,6 +353,7 @@ internal static class OpenApiLevels
 			var name = OpenApiSpec.Text(parameter["name"])!;
 			var location = OpenApiSpec.Text(parameter["in"])!;
 			var schema = parameter["schema"] ?? FirstSchema(parameter);
+			var reference = Schemas.SchemaOf(schema);
 			var flags = Deprecated(parameter);
 			if (parameter["required"] is { Kind: MermaidValueKind.Boolean, Boolean: true })
 			{
@@ -366,10 +364,11 @@ internal static class OpenApiLevels
 			{
 				Name = name,
 				Badges = name == location ? [] : [new LevelMark(location)],
-				Type = TypeOf(schema),
+				Type = Schemas.TypeOf(schema),
 				Preview = OpenApiSpec.FirstLine(parameter["description"]),
 				Flags = flags,
-				Reference = SchemaOf(schema),
+				Reference = reference,
+				Child = reference is null && Schemas.IsStructured(schema) ? () => Schemas.Inline(name, null, schema) : null,
 			};
 		}
 
@@ -389,7 +388,7 @@ internal static class OpenApiLevels
 			return new LevelRow
 			{
 				Name = "body",
-				Type = TypeOf(FirstSchema(body)),
+				Type = Schemas.TypeOf(FirstSchema(body)),
 				Preview = media.Length > 0 ? media.ToString() : null,
 				Flags = required ? LevelRowFlags.Required : LevelRowFlags.None,
 				Child = HasContent(body) ? () => new Level
@@ -542,7 +541,7 @@ internal static class OpenApiLevels
 				codes.Append(codes.Length > 0 ? " " : "").Append(member.Code);
 			}
 
-			var type = TypeOf(FirstSchema(members[0].Value));
+			var type = Schemas.TypeOf(FirstSchema(members[0].Value));
 			return new LevelRow
 			{
 				Name = errorClass,
@@ -567,7 +566,7 @@ internal static class OpenApiLevels
 		{
 			Name = response.Code,
 			Badges = [new LevelMark(response.Code, LevelTones.OfStatus(response.Code))],
-			Type = TypeOf(FirstSchema(response.Value)),
+			Type = Schemas.TypeOf(FirstSchema(response.Value)),
 			Preview = OpenApiSpec.FirstLine(response.Value["description"]),
 			Child = HasContent(response.Value) ? () => new Level
 			{
@@ -591,18 +590,14 @@ internal static class OpenApiLevels
 			foreach (var (type, media) in content.Entries)
 			{
 				var schema = OpenApiSpec.Get(media, "schema");
-				var reference = SchemaOf(schema);
-				var typeText = TypeOf(schema);
+				var reference = Schemas.SchemaOf(schema);
+				var typeText = Schemas.TypeOf(schema);
 				rows.Add(new LevelRow
 				{
 					Name = type,
 					Type = typeText,
 					Reference = reference,
-					Child = reference is null && IsStructured(schema) ? () => new Level
-					{
-						Title = typeText ?? "schema",
-						Note = OpenApiSpec.FirstLine(OpenApiSpec.Get(schema, "description")),
-					} : null,
+					Child = reference is null && Schemas.IsStructured(schema) ? () => Schemas.Inline(typeText ?? "schema", null, schema) : null,
 				});
 			}
 
@@ -622,116 +617,6 @@ internal static class OpenApiLevels
 
 			return null;
 		}
-
-		/// <summary>The name of the schema a row refers to: the schema's own, or its items' for an array.</summary>
-		private string? SchemaOf(MermaidValue? schema)
-		{
-			var name = OpenApiSpec.SchemaName(schema);
-			if (name is null && OpenApiSpec.Text(OpenApiSpec.Get(schema, "type")) == "array")
-			{
-				name = OpenApiSpec.SchemaName(OpenApiSpec.Get(schema, "items"));
-			}
-
-			return name is not null && _schemas.Contains(name) ? name : null;
-		}
-
-		private bool IsStructured(MermaidValue? schema)
-		{
-			var resolved = spec.Deref(schema);
-			if (resolved is not { Kind: MermaidValueKind.Mapping })
-			{
-				return false;
-			}
-
-			if (resolved["properties"] is not null || resolved["allOf"] is not null || resolved["oneOf"] is not null || resolved["anyOf"] is not null)
-			{
-				return true;
-			}
-
-			return TypeName(resolved) switch
-			{
-				"object" => true,
-				"array" => IsStructured(resolved["items"]),
-				_ => false,
-			};
-		}
-
-		/// <summary>
-		/// The type a row shows for a schema: a referred schema's name, an array as its items' type and <c>[]</c>, a
-		/// primitive's type, <c>allOf</c>, <c>oneOf</c> or <c>anyOf</c>, or <c>object</c>.
-		/// </summary>
-		public string? TypeOf(MermaidValue? schema) => TypeOf(schema, 0);
-
-		private string? TypeOf(MermaidValue? schema, int depth)
-		{
-			if (schema is null || depth > OpenApiSpec.MaxHops)
-			{
-				return null;
-			}
-
-			if (OpenApiSpec.RefOf(schema) is { } reference)
-			{
-				return OpenApiSpec.SchemaName(schema) ?? LastToken(reference);
-			}
-
-			if (schema.Kind != MermaidValueKind.Mapping)
-			{
-				return null;
-			}
-
-			var type = TypeName(schema);
-			if (type == "array")
-			{
-				return (TypeOf(schema["items"], depth + 1) ?? "any") + "[]";
-			}
-
-			if (type is not null)
-			{
-				return type;
-			}
-
-			foreach (var combiner in Combiners)
-			{
-				if (schema[combiner] is { Kind: MermaidValueKind.Sequence } parts)
-				{
-					return parts.Items.Count == 1 ? TypeOf(parts.Items[0], depth + 1) : combiner;
-				}
-			}
-
-			return schema["properties"] is not null ? "object" : null;
-		}
-
-		// The schema's type, the first that is not null where 3.1 gives a list.
-		private static string? TypeName(MermaidValue schema)
-		{
-			var type = schema["type"];
-			if (type is { Kind: MermaidValueKind.Sequence })
-			{
-				foreach (var item in type.Items)
-				{
-					if (OpenApiSpec.Text(item) is { } name && name != "null")
-					{
-						return name;
-					}
-				}
-
-				return null;
-			}
-
-			return OpenApiSpec.Text(type);
-		}
-
-		private static string LastToken(string reference)
-		{
-			var slash = reference.LastIndexOf('/');
-			return slash >= 0 && slash < reference.Length - 1 ? reference[(slash + 1)..] : reference;
-		}
-
-		public Level SchemaLevel(string name, MermaidValue schema) => new()
-		{
-			Title = name,
-			Note = OpenApiSpec.FirstLine(OpenApiSpec.Get(spec.Deref(schema), "description")),
-		};
 	}
 
 	/// <summary>One segment of the paths, with the segments below it and the operations of the path that ends at it.</summary>

@@ -41,16 +41,32 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 		output.Append(document.Spec);
 	}
 
-	/// <exception cref="ArgumentOutOfRangeException">The frame is too small to draw a level in.</exception>
+	/// <summary>
+	/// Lays out the level that <see cref="RenderOptions.Focus"/> names, or else the <c>focus</c> of the config's
+	/// <c>openapi</c> block, in the frame the block's <c>width</c>, <c>height</c> and <c>rows</c> set. A frame that
+	/// cannot be drawn is a warning, and <see cref="LevelFrame.Default"/> is drawn.
+	/// </summary>
 	public override OpenApiLayout Layout(OpenApiDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
+		var block = context.Config.OpenApi;
 		var frame = LevelFrame.Default;
-		LevelRenderer.Check(frame);
+		if (block.SetsFrame)
+		{
+			if (block.Frame(out var problem) is { } set)
+			{
+				frame = set;
+			}
+			else
+			{
+				context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The frame of the openapi block cannot be drawn, so the frame of 640 by 360 with 8 rows is. {problem}", 0, 0));
+			}
+		}
+
 		var tree = OpenApiLevels.Build(document);
 		var warnings = new List<MermaidDiagnostic>();
-		var trail = LevelTrail.Resolve(tree, context.Focus, warnings);
+		var trail = LevelTrail.Resolve(tree, context.Focus ?? block.Focus, warnings);
 		foreach (var warning in warnings)
 		{
 			context.Report(warning);

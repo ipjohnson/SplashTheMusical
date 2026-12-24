@@ -1,0 +1,66 @@
+# A spec whose schemas refer to each other in cycles: a plan holds steps that refer to their plan, a step refers to
+# the step after it, and a team to the team above it.
+openapi: 3.1.0
+info:
+  title: Cycles API
+  version: 1.0.0
+paths:
+  /plans/{id}:
+    get:
+      summary: Read a plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+components:
+  schemas:
+    Plan:
+      description: A plan of steps, run by a team
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        title:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Step'
+        team:
+          $ref: '#/components/schemas/Team'
+    Step:
+      description: One step of a plan
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        title:
+          type: string
+        plan:
+          $ref: '#/components/schemas/Plan'
+        next:
+          description: The step after this one
+          anyOf:
+            - $ref: '#/components/schemas/Step'
+            - type: 'null'
+    Team:
+      description: A team, inside the team above it
+      type: object
+      properties:
+        name:
+          type: string
+        parent:
+          $ref: '#/components/schemas/Team'
