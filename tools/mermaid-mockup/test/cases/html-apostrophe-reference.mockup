@@ -1,0 +1,5 @@
+mockup
+canvas: { width: 360 }
+html: |
+  <input placeholder="Alex&#39;s name">
+  <p>A placeholder whose apostrophe is a character reference.</p>

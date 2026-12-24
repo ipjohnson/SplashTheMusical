@@ -1,0 +1,11 @@
+---
+config:
+  theme: forest
+---
+mockup
+canvas: { width: 360 }
+body:
+  - .card:
+      - h3: Forest
+      - p: The front matter names mermaid's theme forest.
+      - button.primary: Continue

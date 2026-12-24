@@ -120,6 +120,7 @@ Each section of this design and what of it the code does, as of the date above.
 | [Data](#data) | Sets as rows, records and numbers of rows, `each`, `if`, `$field`, `$set.field`, `value: auto`, `fill`, `RenderOptions.Data` and `stm render --data` |
 | [Components](#components) | A source's own components, libraries and `use`, and the library `standard` of every component [docs/mockup-components.md](mockup-components.md) designs, in `wireframe` and `clean` |
 | [What a host gives a render](#what-a-host-gives-a-render) | `MockupRegistry` with `Build`, `With`, `Version` and `Components`, `Mockup.ModuleWith`, the registry of `ParseOptions` and `RenderOptions`, and the command's `--preset`, `--library`, `--default-preset` and `--default-library` |
+| [In mermaid.js](#in-mermaidjs) | The npm package `splash-the-musical-mermaid` of `tools/mermaid-mockup`, which registers the type with mermaid.js's `registerExternalDiagrams`, held to .NET's SVG of every mockup case of the corpus in a `mermaid` fence of the oracle's mermaid.js by CI's `mermaid-mockup` job |
 | [Problems](#problems) | Every error, warning and limit of the section |
 | [What an agent is given](#what-an-agent-is-given) | `stm mockup --reference`, `Mockup.Reference`, `stm mockup --components` and `stm mockup --check` |
 | [From an HTML prototype](#from-an-html-prototype) | `stm mockup --from-html` and `Mockup.FromHtml` |
@@ -135,7 +136,9 @@ Each section of this design and what of it the code does, as of the date above.
   the warning `LowContrast`, as the [example](#an-example)'s second row does. ipjohnson/SplashTheMusical#1068.
 - **A monospaced family in the attribute output.** That output names one family on every text, so a `code` run or a
   `pre` is drawn in it at the places measured in Liberation Mono. ipjohnson/SplashTheMusical#957.
-- **A mockup in mermaid.js**, as [In mermaid.js](#in-mermaidjs) gives. ipjohnson/SplashTheMusical#851.
+- **`splash-the-musical-mermaid` on npm.** The package of [In mermaid.js](#in-mermaidjs) is built and tested and not
+  published. Publishing needs an npm account, a package name and a token, which the owner sets up.
+  ipjohnson/SplashTheMusical#941.
 
 These issues of ipjohnson/SplashTheMusical add to the design and are not part of it:
 
@@ -280,9 +283,9 @@ Other front matter keys are dropped without an error, as today.
 `.mockup`. The type has an entry point, `Mockup.Default`, and the file extension `.mockup`. STM reads no Markdown, so
 the fence name is a host's. The name this design gives a host is `mockup`.
 
-**In mermaid.js.** A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence, as
-decision 25 has it. ipjohnson/SplashTheMusical#851 builds the package. It is a second way to draw the same source, so
-the `.mockup` file type and the `mockup` fence stay. [In mermaid.js](#in-mermaidjs) says what differs there.
+**In mermaid.js.** A mermaid.js host that registers the npm package `splash-the-musical-mermaid` draws a mockup in a
+`mermaid` fence, as decision 25 has it. It is a second way to draw the same source, so the `.mockup` file type and the
+`mockup` fence stay. [In mermaid.js](#in-mermaidjs) says how a host registers it and what differs there.
 
 **Where the code lives.** The type's parser, styles and renderer are in the core, in a folder of their own outside
 `src/SplashTheMusical/Diagrams`. Its module is an `IDiagramModule` that `Mermaid.CoreModules` does not list, so
@@ -1517,17 +1520,54 @@ table, and a shadow has no blur.
 
 ## In mermaid.js
 
-A mermaid.js host draws a mockup through STM's npm package, which ipjohnson/SplashTheMusical#851 builds. Its adapter
-registers the keyword `mockup` with mermaid's `registerExternalDiagrams`, as `packages/mermaid-zenuml` registers
-ZenUML. It measures text with STM's width tables and not the browser's, so its SVG is the one `stm render` draws.
+A mermaid.js host draws a mockup through the npm package `splash-the-musical-mermaid`, whose source is
+`tools/mermaid-mockup`. It registers the keyword `mockup` with mermaid's `registerExternalDiagrams`, as
+`packages/mermaid-zenuml` registers ZenUML, in one call:
 
-Three inputs differ from a render by STM. Each row is to be confirmed by the adapter's tests.
+```js
+import mermaid from 'mermaid';
+import mockup from 'splash-the-musical-mermaid';
+
+await mermaid.registerExternalDiagrams([mockup]);
+mermaid.initialize({ startOnLoad: true });
+```
+
+Then a `mockup` block in a `mermaid` fence draws the SVG that `stm render` draws of it. The package is not on npm yet,
+as [Not built yet](#not-built-yet) says, and `tools/mermaid-mockup/build.sh` writes its tarball.
+
+- **What it gives STM.** mermaid.js reads the front matter and the directives itself. It hands a diagram the text after
+  them, the front matter's `title`, and the config it merged from `initialize`, the front matter and the directives.
+  The renderer gives STM that text with the title in a front matter of its own, the merged config as
+  `RenderOptions.SiteConfig`, and the svg id mermaid.js chose. It replaces the svg element mermaid.js made with STM's,
+  so mermaid's own stylesheet is not drawn. STM measures text with its width tables and not the browser's.
+- **What a page loads.** The package's entry holds the detector alone. mermaid.js loads the rest, with
+  `splash-the-musical`, the first time it draws a mockup. esbuild writes that part as a chunk of 4.7 MB, 1.2 MB
+  gzipped, because `Mockup.Default` is a `Mermaid` and `Mermaid.CoreModules` names every diagram type.
+- **Problems.** A source STM refuses throws STM's message, with the line and column of the source as it was written,
+  because the front matter the renderer writes takes as many lines as the one mermaid.js took away. `mermaid.parse`
+  throws it, and `mermaid.run` draws mermaid's error diagram. A warning goes to mermaid.js's log, which prints it at
+  `logLevel: 'warn'`.
+- **The security levels.** Under `strict`, mermaid's default, DOMPurify keeps every element and attribute of the SVG.
+  Under `loose` nothing cleans it, and under `sandbox` it is drawn in mermaid's iframe.
+- **The test.** CI's `mermaid-mockup` job runs `mise run mermaid-mockup`, which is `tools/mermaid-mockup/test.sh`. It
+  loads the oracle's pinned mermaid.js and the package as esbuild bundles it into headless Chromium. It draws every
+  case of `corpus/mockup` in a fence of its own, the cases of `tools/mermaid-mockup/test/cases`, corpus cases under
+  other site configs, three fences in one `mermaid.run`, and one `mermaid.render`. `MermaidMockupSvgsTests` writes
+  .NET's SVG of each with the same site config and id. mermaid.js writes the svg element out with `innerHTML`, so a
+  `<rect/>` comes back as `<rect></rect>`. The test reads both with the page's HTML parser, and each must give the same
+  tree.
+
+What the tests showed of the inputs that differ from a render by STM:
 
 | Input | Under STM | Under mermaid.js |
 |---|---|---|
-| The `animation:` block | Plays, as [Animation](#animation) says | mermaid.js reads the front matter itself and probably passes only `title` and `config` on. The block would then not play |
-| `config.layout` | `mockup`, or left out | `mockup` is not in mermaid's schema, so mermaid.js may warn or replace it |
-| The look | The host's, as the table under [What a host gives a render](#what-a-host-gives-a-render) has it | mermaid's theme and `themeVariables`, which the adapter maps to STM's look |
+| The `animation:` block | Plays, as [Animation](#animation) says | mermaid.js hands a diagram only the front matter's `title` and `config`, so the block is dropped. The source draws as STM draws it without the block |
+| `config.layout` | `mockup`, or left out | The same. mermaid.js takes `mockup` from the front matter with no warning, and its default `dagre` in the merged config changes nothing |
+| The look | The host's, as the table under [What a host gives a render](#what-a-host-gives-a-render) has it | mermaid's `theme`, `themeVariables`, `fontFamily` and `look`, from `initialize`, the front matter or a directive, which STM reads as its own config. `dark` takes the preset's dark values, and `base` with `darkMode` and a `background` gives the look's values, as [Custom properties](#custom-properties) has it. STM's own looks and colour schemes cannot be named |
+| The state | `RenderOptions.State` and `stm render --state` draw one state | Every state is drawn in a row with its name under it, as a host that cannot flip draws them |
+| Data, presets and libraries | A host gives them with `RenderOptions.Data`, `MockupRegistry` and the command's options | A host gives none. The source's own sets and components and the built-in library `standard` draw |
+| An HTML attribute in double quotes | Read as written | mermaid.js's `cleanupText` writes each `="…"` inside a `<…>` as `='…'`. A value that holds an apostrophe, as `placeholder="Alex's name"`, then ends at it, and STM refuses the rest. `&#39;` in place of the apostrophe draws as STM draws it. The YAML form is not changed |
+| A long source | Held to `ResourceLimits` | mermaid.js draws a source longer than its `maxTextSize`, 50,000 characters by default, as its own error flowchart, and the package never sees it. A host raises `maxTextSize` for a larger mockup |
 
 ## Problems
 

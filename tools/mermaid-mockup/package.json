@@ -1,0 +1,23 @@
+{
+  "name": "splash-the-musical-mermaid",
+  "version": "0.0.0",
+  "description": "STM's mockup diagram type for mermaid.js: register it with mermaid.registerExternalDiagrams and a mockup in a mermaid fence draws the SVG that SplashTheMusical draws.",
+  "keywords": ["mermaid", "mockup", "diagram", "svg", "wireframe"],
+  "license": "MIT",
+  "homepage": "https://github.com/ipjohnson/SplashTheMusical",
+  "repository": { "type": "git", "url": "git+https://github.com/ipjohnson/SplashTheMusical.git", "directory": "tools/mermaid-mockup" },
+  "bugs": { "url": "https://github.com/ipjohnson/SplashTheMusical/issues" },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc -p ." },
+  "dependencies": {
+    "splash-the-musical": "0.0.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

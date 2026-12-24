@@ -255,6 +255,14 @@ the npm package `splash-the-musical-editor`, measures the bytes it adds to a pag
 node. It needs no .NET and no browser. It runs on Linux, and no other job needs it, so it is on no other job's path. On
 a developer's Mac on 2026-12-22, with npm's cache warm, the script took 16 seconds.
 
+## The mermaid-mockup job
+
+The `mermaid-mockup` job downloads the packages of `transpiled-packages` and runs `tools/mermaid-mockup/test.sh`, which
+builds the npm package `splash-the-musical-mermaid`, builds the tests to write .NET's SVGs with
+`MermaidMockupSvgsTests`, and draws each case in the oracle's mermaid.js in Chromium. It runs on Linux, and no other job
+needs it, so it is on no other job's path. On a developer's Mac on 2026-12-24, with NuGet's and npm's caches warm, the
+script took 1.7 minutes when it built the tests and 37 seconds when they were built.
+
 ## The swim-stm job
 
 The `swim-stm` job runs `tools/swim/report.sh`, which builds InauguralSwim at the head of its main and runs `swim check`
