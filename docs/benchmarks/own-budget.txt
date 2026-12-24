@@ -12,6 +12,12 @@
 # line, for each job, and no other case may have one. Their lines follow the rules below with that reference in place
 # of the classic look.
 #
+# The render-own rows are held here too: STM's render of a case of a type of its own, StmBenchmarks.Own, such as the
+# mockups corpus/benchmarks/mockup-small.mockup and mockup-large.mockup. Mermaider draws none of those types, so the
+# paired program's render-own stage times STM's render against Mermaider's render of flowchart-large, Budget.OwnTypeReference,
+# a fixed amount of work that no change to STM moves. Every case of StmBenchmarks.Own needs a time and a bytes line, or
+# an open line, for each job, and no other case may have one.
+#
 # One row per line, tab-separated: the job (JIT or AOT), the case of corpus/benchmarks/cases.txt, the stage (render),
 # `time` or `bytes`, the limit, and why it is listed. The limit of a time row is the median ratio of STM's render of the
 # case to STM's render of the same source in the classic look, ClassicLook.Mermaid, in alternating rounds of one
@@ -36,6 +42,8 @@ JIT	class-large	render	open	#892	look handDrawn. Mermaider draws plain shapes. I
 JIT	flowchart-large	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 JIT	flowchart-medium	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 JIT	flowchart-small	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+JIT	mockup-large	render-own	open	#847	a type of STM's own, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+JIT	mockup-small	render-own	open	#847	a type of STM's own, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 JIT	requirement-small	render	bytes	211568	look handDrawn. Mermaider draws plain shapes.
 JIT	requirement-small	render	time	12.922	look handDrawn. Mermaider draws plain shapes.
 JIT	state-medium	render	bytes	134264	look handDrawn. Mermaider draws plain shapes.
@@ -48,6 +56,8 @@ AOT	class-large	render	time	48.396	look handDrawn. Mermaider draws plain shapes.
 AOT	flowchart-large	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 AOT	flowchart-medium	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 AOT	flowchart-small	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+AOT	mockup-large	render-own	open	#847	a type of STM's own, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+AOT	mockup-small	render-own	open	#847	a type of STM's own, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 AOT	requirement-small	render	bytes	211424	look handDrawn. Mermaider draws plain shapes.
 AOT	requirement-small	render	time	14.275	look handDrawn. Mermaider draws plain shapes.
 AOT	state-medium	render	bytes	134136	look handDrawn. Mermaider draws plain shapes.

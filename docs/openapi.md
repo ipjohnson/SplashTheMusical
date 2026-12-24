@@ -5,7 +5,8 @@ in a frame of fixed size under breadcrumbs that show the way down to it. The top
 lists the paths below it and its operations, an operation's level lists its parameters, body and responses, and a
 schema's level lists its fields. A field that references a schema opens that schema's level, so a cycle of references
 is one more level and never a larger drawing. `RenderOptions.Focus`, `stm render --focus` and the config's
-`openapi.focus` name the level a static drawing shows.
+`openapi.focus` name the level a static drawing shows, and an animation's `drill` steps walk a trail, a level at a
+step.
 
 The type is STM's own. mermaid.js has no such type, so a spec has no oracle, no L-level ledger and no case in the
 conformance harness. Its cases are in [corpus/openapi](../corpus/openapi/README.md). The design is
@@ -18,6 +19,7 @@ ipjohnson/SplashTheMusical#1054, and the level model it draws with is shared wit
 - [Schema levels](#schema-levels)
 - [The focus](#the-focus)
 - [The openapi block](#the-openapi-block)
+- [Animation](#animation)
 - [Decisions](#decisions)
 - [What is not built](#what-is-not-built)
 - [Where the code is](#where-the-code-is)
@@ -37,8 +39,8 @@ stm render plans.yaml --focus '/plans/{id}/steps > POST > 201 > Step > plan' -o 
 ```
 
 `stm render` of a `.json`, `.yaml` or `.yml` file with no keyword line draws an OpenAPI spec. A file of other content
-is not a spec, and the data documents of #1055 will draw it. `--focus` applies only to a spec, and `stm render` exits
-with 1 when it is given for another diagram. Each warning of the render, such as a focus that names no level, is
+is not a spec, and is drawn as a data document, which [data-documents.md](data-documents.md) describes. `--focus`
+applies to a spec and to a data document, and `stm render` exits with 1 when it is given for another diagram. Each warning of the render, such as a focus that names no level, is
 printed to stderr.
 
 A host gives the focus with `RenderOptions.Focus`:
@@ -155,6 +157,47 @@ A frame that cannot be drawn is a warning, and the frame of 640 by 360 with 8 ro
 with `<` or `>` from a diagram's config. The block's `focus` keeps its `>`, because it is matched against the keys of
 rows and is never drawn, and the block keeps nothing else but numbers.
 
+## Animation
+
+The front matter's `animation:` block is the one [docs/animation.md](animation.md) designs. A step's `drill` names a
+level by its trail, as a focus does, and moves to it:
+
+```yaml
+---
+animation:
+  steps:
+    - drill: /plans
+    - drill: '/plans/{id}/steps > POST'
+    - drill: '/plans/{id}/steps > POST > 201 > Step'
+    - label: Back to the paths
+      drill: ''
+---
+openapi: 3.1.0
+...
+```
+
+- **The levels.** The animation starts at the Paths level, whatever the focus says. A step without `drill` keeps the
+  level of the step before it, and `drill: ''` names the Paths level. A step's label is its `label`, or else the
+  level's title.
+- **The slide.** The level a step names fades in over 0.3 s, or the step when it is shorter, while it slides 32 units
+  from the right into its place, and the level before fades out to the left. A level no deeper than the one before
+  comes in from the left, so a step back up slides the other way.
+- **The layers.** Each level a step names is a layer, and the top level is one too. Its animation id is `level:` and
+  its focus as `LevelTrail.Focus` writes it, such as `level:/plans/{id}/steps > POST`, and `level:` for the Paths
+  level. Two trails of one level are one layer: `> 201 > Step` is written `> 201 > application/json`, the key of the
+  row that refers to `Step`. The manifest names a layer by the level's title. A track of the block names a level by
+  that id, as `stm animate --expand` writes it.
+- **What each output draws.** The stylesheet output and the layers draw every level a step names over each other, and
+  the still attribute output draws the level the animation ends in. The level shown at the end keeps the ids
+  `LevelRenderer` gives, and each other level has `-level-<n>` after the SVG's id, with `n` its place among the levels
+  drawn, so no id repeats. A render with `RenderOptions.Focus`, `stm render --focus` or the animation off draws one
+  level, as a static drawing does.
+- **The presets.** `tour`, which `auto` plays, shows the Paths level, then drills into each of its rows that opens a
+  level, one step each. `build`, `walk`, `point` and `flow` have nothing to play on a spec.
+
+A `drill` that names no level is `UnknownTarget`, with where the trail stops, and a `drill` on another type is
+`PropertyNotApplicable`.
+
 ## Decisions
 
 The owner's words are quoted as #1054 gives them, of Dec 23, 2026. The Program Manager's picks are those of the
@@ -181,13 +224,15 @@ change any of them.
 | 16 | The switch | Shown on a level with fields, `all` first. Rows of members show under each filter | This document's |
 | 17 | A primitive's `format` | After its type in a field's row, as `string <uuid>` | This document's |
 | 18 | `--focus` for another diagram | An error with exit code 1, as `--state` is for a file that is not a mockup | This document's |
+| 19 | How a drill moves | A slide of 32 units with a crossfade of 0.3 s, so the level before and the next stay inside the frame and a player needs no clip | This document's |
+| 20 | Where an animation starts | At the Paths level, so a step's trail reads the same with or without a focus | This document's |
+| 21 | What `tour` and `auto` play | The Paths level, then each of its rows that opens a level | This document's |
 
 ## What is not built
 
 - The drill in a viewer. A click on a row in `<stm-diagram>` or `StmDiagram` does not open its level yet, and a crumb,
   Back or Escape does not go up. The viewer kernel has the drill state, as
   [Drill through levels](viewers.md#drill-through-levels) says, and the viewers do not play it yet.
-- The animation step action `drill`, which walks a trail.
 - A page or a filter for `stm render` and the config. `stm render` and a static drawing without
   `RenderOptions.LevelPage` and `RenderOptions.LevelFilter` show the first page and the filter a level shows first.
 - Swagger 2.0, a `$ref` to another file, which is an error that names the file, the top-level `webhooks` of 3.1,
@@ -203,6 +248,8 @@ change any of them.
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSpec.cs` | Resolves a `$ref` within the spec |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiLevels.cs` | Maps the paths, operations, parameters, bodies and responses onto levels |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSchemas.cs` | Maps a schema onto a level of its fields, and gives a schema's type |
-| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: reads the `openapi` block and the focus, checks the frame, and draws the level |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: reads the `openapi` block and the focus, checks the frame, and draws the level, or each level an animation drills to as a layer |
 | `src/SplashTheMusical/Config/LevelConfig.cs` | The `openapi` block |
 | `src/SplashTheMusical/Levels` | The level model, the trail and its focus, and the drawing |
+| `src/SplashTheMusical/Levels/LevelDrill.cs` | The levels an animation's `drill` steps walk, and their animation ids |
+| `src/SplashTheMusical/Animations/AnimationReader.Basic.cs` | Reads a step's `drill` and writes the slide's tracks, in `SlideLevels` |

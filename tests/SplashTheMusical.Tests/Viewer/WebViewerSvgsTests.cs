@@ -16,9 +16,10 @@ public class WebViewerSvgsTests
 {
 	/// <summary>
 	/// The folder that holds <c>cases.txt</c>, a line of the renderer, a tab and the source's path in the repository for
-	/// each diagram, as <c>viewers/web/sample/cases.mjs</c> writes it. <see cref="WritesTheSvgsWhenAsked"/> writes
-	/// <c>dotnet/&lt;path&gt;.svg</c> beside it for each diagram that draws, and <c>dotnet/&lt;path&gt;.error</c> with the
-	/// first problem for each that does not.
+	/// each diagram, as <c>viewers/web/sample/cases.mjs</c> writes it. A line of a level a case drills to goes on with a
+	/// tab, the level's trail, a tab and the name of its SVG. <see cref="WritesTheSvgsWhenAsked"/> writes
+	/// <c>dotnet/&lt;name&gt;.svg</c> beside it for each diagram that draws, where the name is the path when the line
+	/// gives none, and <c>dotnet/&lt;name&gt;.error</c> with the first problem for each that does not.
 	/// </summary>
 	private const string FolderVariable = "STM_WEB_VIEWER_DIR";
 
@@ -51,17 +52,17 @@ public class WebViewerSvgsTests
 				continue;
 			}
 
-			var tab = line.IndexOf('\t');
-			var renderer = line[..tab] switch
+			var columns = line.Split('\t');
+			var renderer = columns[0] switch
 			{
 				"default" or "collapsible" => DefaultRenderer,
 				"icons" => IconsRenderer,
 				"bundled" => BundledRenderer,
 				var other => throw new FormatException($"There is no renderer {other}."),
 			};
-			var request = new ViewerRequest { Collapsible = line[..tab] == "collapsible" };
-			var source = line[(tab + 1)..];
-			var target = Path.Combine(path, "dotnet", source);
+			var request = new ViewerRequest { Collapsible = columns[0] == "collapsible", Focus = columns.Length > 3 ? columns[2] : null };
+			var source = columns[1];
+			var target = Path.Combine(path, "dotnet", columns.Length > 3 ? columns[3] : source);
 			Directory.CreateDirectory(Path.GetDirectoryName(target)!);
 			var (svg, error) = Draw(renderer, File.ReadAllText(Path.Combine(root, source)), request);
 			File.WriteAllText(svg is null ? target + ".error" : target + ".svg", svg ?? error);

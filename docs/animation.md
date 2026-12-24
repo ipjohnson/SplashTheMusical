@@ -364,13 +364,14 @@ diagram with one word and gets the story that fits it. Anything `auto` plays can
 | Pie, XY, radar, quadrant, treemap, Venn, packet, kanban, journey | `point` |
 | Sankey | `flow` of every flow |
 | Wardley map | `flow` along the longest chain of links |
+| OpenAPI | `tour` of the levels: the Paths level, then a `drill` into each of its rows that opens a level |
 
-`auto` never picks `tour`. When the preset it picks has nothing to play on the diagram, `auto` plays `build`: a
+`auto` picks `tour` only on an OpenAPI spec, whose levels have no other order. When the preset it picks has nothing to play on the diagram, `auto` plays `build`: a
 flowchart without edges builds, and so does an XY chart without bars. The problems of the preset it did not play, such
 as a `from` that `walk` does not take, are not reported. With `path`, `auto` runs its preset along that route.
 
-A diagram module names its auto through `DiagramModuleBase.Auto`, which answers with one of the five names and nothing
-else. What `point` rings comes from `DiagramModuleBase.Point`, apart from the auto, so `point` on a mindmap rings the root
+A diagram module names its auto through `DiagramModuleBase.Auto`, which answers with one of the presets' names and
+nothing else. What `point` rings comes from `DiagramModuleBase.Point`, apart from the auto, so `point` on a mindmap rings the root
 while `auto` builds it. The route `flow` runs along comes from `DiagramModuleBase.FlowPath`.
 
 A Wardley map's longest chain starts at a root, a node no edge enters, or at the first node no pass from the roots
@@ -566,6 +567,20 @@ A step's key `state`, such as `state: Dialog`, is a mockup's action, which
 [docs/mockup.md](mockup.md#animation) designs. It names one of the mockup's `states` and crossfades the screen to it.
 It is not one of the state actions `mark`, `badge`, `count` and `fill`, which set how a target stands, and another
 type's step that names it is `PropertyNotApplicable`.
+
+A step's key `drill`, such as `drill: '/plans/{id}/steps > POST'`, is the action of a tree drawn one level at a time,
+an OpenAPI spec, which [docs/openapi.md](openapi.md#animation) gives. It names a level by its trail, as
+`RenderOptions.Focus` does, and moves to it as `state` moves a mockup to a state: the animation starts at the top level,
+a step without `drill` keeps the level before it, and `drill: ''` names the top level. Each level a step names is a
+layer of the id `level:` and its trail, such as `level:/plans/{id}/steps > POST`. The step fades its level in over
+`StateFade`, 0.3 s, or the step when it is shorter, while it slides `AnimationReader.DrillSlide`, 32 units, from the
+right into place, and fades the level before out to the left. A level no deeper than the one before comes in from the
+left. The slide is `opacity` and `translate` tracks on the two layers, which both players already play, so
+`docs/animation/manifest.schema.json` does not change for it. It was named `focus` in ipjohnson/SplashTheMusical#1054,
+and is `drill` because `focus` is an [attention action](#attention-actions). A trail that names no level is
+`UnknownTarget` with where the trail stops, such as `'/plans > PUT' names no level of the openapi: /plans has no row
+'PUT'.`, a `drill` that is not a text is `InvalidValue`, and another type's step that names `drill` is
+`PropertyNotApplicable`.
 
 The actions `type` and `press` are a mockup's too, and another type's step that names one is `PropertyNotApplicable`.
 `type: { at: Display name, text: Alex Morgan }` types in a field or a textarea, and `press: Save changes` presses a
@@ -1127,6 +1142,7 @@ name. Otherwise it is the default label of its first action:
 | `run` | The event of a run of one transition, or else "from → to" with the labels of the route's first and last states, `[*]` for a start or end state |
 | `try` | Its reason, or "from → to" with the labels of its two states |
 | `hide`, `flow`, `clear`, `focus: all` | "Step n" |
+| `drill` | The title of the level it moves to, such as "POST /plans/{id}/steps", before a route's text or another action's label |
 
 The first target is the first one of the first action that names an element the action applies to.
 
@@ -1258,6 +1274,7 @@ flowchart edges (`A e1@--> B`), so a route is how a target names a sequence mess
 | `B -> A`, where only A has a link to B | The same links, as the reply: a `travel` runs them from B back to A |
 | `A -> B \|text\|`, or `A ->\|text\| B` | The links from A to B whose label or message text is `text` |
 | `A -> B "GET /orders"` | The route, and the text a step that travels it takes as its label |
+| `level:<trail>` | On an OpenAPI spec, the layer of the level the trail names, such as `level:/plans > GET`, and `level:` for the top level, as a step's `drill` writes its tracks |
 
 Each name of a route is a node, subgraph or participant, by its id or else its label. A hop takes the links from its
 first name to its second, and only when there are none the links back, so `B -> A` where both directions have a link

@@ -44,7 +44,7 @@ static int BudgetRun(string baseline, string? run, bool paired, string[]? jobs)
 {
 	var selected = BenchmarkSet.Selected().ToList();
 	var cases = selected.Where(c => StmBenchmarks.Measured.Contains(c.Type)).Select(c => c.Id).ToList();
-	var ids = selected.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+	var ids = selected.Concat(BenchmarkSet.SelectedOwn()).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
 	return Budget.Run(baseline, run, StmBenchmarks.Measured, cases, Budget.ReadList(), Console.Out, paired ? PairedRuns.Measure : null, jobs,
 		Budget.ReadOwnBudget(), p => ids.Contains(p[..p.IndexOf('/', StringComparison.Ordinal)]) && BenchmarkSet.Measures(p));
 }
@@ -70,9 +70,9 @@ static int Usage()
 		                                            exit 1 when the run's parse or render rows are slower or allocate more than
 		                                            Mermaider's, or than their row of docs/benchmarks/over-budget.txt, or a
 		                                            render-attributes row is over its factor of render's time or render's bytes,
-		                                            or the render of a case Mermaider draws unlike STM, or a flowchart's
-		                                            render-dread, is over its lines of docs/benchmarks/own-budget.txt or has
-		                                            none; a row under its line prints the line to set and passes;
+		                                            or the render of a case Mermaider draws unlike STM, a flowchart's
+		                                            render-dread, or the render-own of a case of a type of STM's own, is over
+		                                            its lines of docs/benchmarks/own-budget.txt or has none; a row under its line prints the line to set and passes;
 		                                            --paired times and counts every row against Mermaider in alternating rounds
 		                                            of one process and judges it by the median ratio and exact bytes instead of
 		                                            by the files

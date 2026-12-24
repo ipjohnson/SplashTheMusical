@@ -1,0 +1,87 @@
+mockup
+canvas: { width: 1280 }
+style: |
+  .shell { flex-direction: row }
+  .main { flex: 1; min-width: 0 }
+  .content { padding: 16px; gap: 12px }
+  .columns { flex-direction: row; gap: 12px; align-items: flex-start }
+  .columns > .list, .columns > .data-table { flex: 1; min-width: 0 }
+  .filters { flex-direction: row; gap: 8px; flex-wrap: wrap }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px }
+  .composer { flex-direction: row; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border) }
+data:
+  chats: 40
+  plans: 23
+  steps: 55
+body:
+  - .shell:
+      - NavigationRail:
+          menu_icon: mermaid-architecture:internet
+          children:
+            - Button.tonal: { slot: fab, icon: mermaid-architecture:disk, text: New }
+            - NavigationDestination.selected: { icon: mermaid-architecture:cloud, text: Chats, badge: "40" }
+            - NavigationDestination: { icon: mermaid-architecture:server, text: People, small_badge: "true" }
+            - NavigationDestination: { icon: mermaid-architecture:database, text: Plans }
+            - NavigationDestination: { icon: mermaid-architecture:disk, text: Settings }
+      - .main:
+          - AppBar:
+              text: Plans
+              subtitle: 23 running
+              leading_icon: mermaid-architecture:cloud
+              children:
+                - IconButton: { icon: mermaid-architecture:database }
+                - IconButton: { icon: mermaid-architecture:server, badge: "2" }
+          - .content:
+              - Tabs:
+                  - Tab.selected: { text: Overview, icon: mermaid-architecture:internet }
+                  - Tab: { text: Activity, badge: "12" }
+                  - Tab: Settings
+              - .filters:
+                  - Chip.filter.selected: { text: Running, leading_icon: mermaid-architecture:cloud }
+                  - Chip.filter: Waiting
+                  - Chip.filter: Done
+                  - Chip.assist: { text: Today, leading_icon: mermaid-architecture:server }
+              - .cards:
+                  - Card.outlined:
+                      each: plans
+                      text: $title
+                      subhead: $due
+                      supporting_text: $description
+                      children:
+                        - ProgressIndicator: { value: "0.4" }
+                        - Button.text: { slot: buttons, text: Open }
+              - .columns:
+                  - List:
+                      - ListItem:
+                          each: chats
+                          text: $name
+                          supporting_text: $message
+                          leading_avatar: $id
+                          trailing_supporting_text: $date
+                  - DataTable:
+                      pagination: 1–55 of 55
+                      children:
+                        - tr:
+                            - th:
+                                - input: { type: checkbox }
+                            - th: Step
+                            - th: Owner
+                            - th: Due
+                            - th: State
+                        - tr:
+                            each: steps
+                            children:
+                              - td:
+                                  - input: { type: checkbox }
+                              - td: $title
+                              - td: $name
+                              - td: $due
+                              - td:
+                                  - Badge.info: $status
+              - .filters:
+                  - Checkbox: { text: Notify me, checked: "true" }
+                  - Switch.selected: { text: Agents may run tests }
+          - .composer:
+              - TextField.outlined: { text: Message, placeholder: Write to the team, style: "flex: 1" }
+              - Button.text: Attach
+              - Button.filled: { icon: mermaid-architecture:internet, text: Send }

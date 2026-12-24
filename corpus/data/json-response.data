@@ -1,0 +1,12 @@
+json
+{
+  "id": "plan_8f2c",
+  "title": "Ship the editor",
+  "status": "in-review",
+  "steps": 14,
+  "done": 12,
+  "archived": false,
+  "owner": { "id": "u_17", "name": "Ada", "email": null },
+  "labels": ["editor", "release"],
+  "schema": { "$ref": "#/components/schemas/Plan" }
+}

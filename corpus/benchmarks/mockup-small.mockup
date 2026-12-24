@@ -1,0 +1,82 @@
+mockup
+canvas: { width: 960 }
+style: |
+  .shell { flex-direction: row }
+  .main { flex: 1; min-width: 0 }
+  .content { padding: 16px; gap: 12px }
+  .columns { flex-direction: row; gap: 12px; align-items: flex-start }
+  .columns > .list, .columns > .card { flex: 1; min-width: 0 }
+  .filters { flex-direction: row; gap: 8px; flex-wrap: wrap }
+  .composer { flex-direction: row; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border) }
+data:
+  chats:
+    - { name: Alex Morgan, last: The editor ships on Friday, initials: AM, at: "9:41" }
+    - { name: Sam Lee, last: Can you review step 3?, initials: SL, at: "9:12" }
+    - { name: Release team, last: "Jo: the notes are ready", initials: RT, at: Mon }
+    - { name: Docs, last: The guide needs a new example, initials: DO, at: Sun }
+    - { name: Jo Park, last: The budget job is green, initials: JP, at: Sat }
+    - { name: Agents, last: Two steps wait for review, initials: AG, at: Fri }
+  steps:
+    - { name: Read the parser, owner: Alex, state: Done }
+    - { name: Index the rules, owner: Sam, state: Running }
+    - { name: Pool the buffers, owner: Jo, state: Waiting }
+    - { name: Hold the cost, owner: Alex, state: Waiting }
+body:
+  - .shell:
+      - NavigationRail:
+          menu_icon: mermaid-architecture:internet
+          children:
+            - Button.tonal: { slot: fab, icon: mermaid-architecture:disk, text: New }
+            - NavigationDestination.selected: { icon: mermaid-architecture:cloud, text: Chats, badge: "4" }
+            - NavigationDestination: { icon: mermaid-architecture:server, text: People, small_badge: "true" }
+            - NavigationDestination: { icon: mermaid-architecture:disk, text: Settings }
+      - .main:
+          - AppBar:
+              text: New chat
+              subtitle: 6 unread
+              leading_icon: mermaid-architecture:cloud
+              children:
+                - IconButton: { icon: mermaid-architecture:database }
+                - IconButton: { icon: mermaid-architecture:server, badge: "2" }
+          - .content:
+              - .filters:
+                  - Chip.filter.selected: { text: Unread, leading_icon: mermaid-architecture:cloud }
+                  - Chip.filter: Mentions
+                  - Chip.assist: { text: Today, leading_icon: mermaid-architecture:server }
+              - .columns:
+                  - List:
+                      - ListItem:
+                          each: chats
+                          text: $name
+                          supporting_text: $last
+                          leading_avatar: $initials
+                          trailing_supporting_text: $at
+                  - Card.outlined:
+                      text: Measure a mockup
+                      subhead: 3 steps
+                      supporting_text: A large mockup redraws as its author types.
+                      children:
+                        - ProgressIndicator: { value: "0.4" }
+                        - Button.text: { slot: buttons, text: Open }
+                        - Button.filled: { slot: buttons, icon: mermaid-architecture:cloud, text: Approve }
+              - DataTable:
+                  pagination: 1–4 of 4
+                  children:
+                    - tr:
+                        - th: Step
+                        - th: Owner
+                        - th: State
+                    - tr:
+                        each: steps
+                        children:
+                          - td: $name
+                          - td: $owner
+                          - td:
+                              - Badge.info: $state
+              - .filters:
+                  - Checkbox: { text: Notify me, checked: "true" }
+                  - Switch.selected: { text: Agents may run tests }
+          - .composer:
+              - TextField.outlined: { text: Message, placeholder: Write to Sam Lee, style: "flex: 1" }
+              - Button.text: Attach
+              - Button.filled: { icon: mermaid-architecture:internet, text: Send }

@@ -320,7 +320,9 @@ yet, such as `StmFactsProvider.AddJourneyFacts`, `DocumentGenerators.AddJourney`
 `CancellationTests.AddJourney`, `LookCases.AddGit` and `TestLook.AddGitThemeVariables`. A type implements its hooks in
 files of its own, named `<Class>.<Type>.cs` beside the class, and does not change those six files. A type of STM's
 own, which `Mermaid.CoreModules` does not list, gives its source and its module to `CancellationTests.OwnSources`
-through its hook, as `CancellationTests.AddMockup` does. The core has no
+through its hook, as `CancellationTests.AddMockup` does, and its benchmark cases and the stages that draw them to
+`StmBenchmarks.Own` through `StmBenchmarks.AddMockup`'s kind of hook. Its cases live in `corpus/benchmarks`, outside the
+manifest, and `docs/benchmarks/own-budget.txt` holds their render as the stage `render-own`. The core has no
 partial hook, because InauguralSwim lowers no partial method: a new type adds its module to
 `Mermaid.BuildCoreModules` itself. A partial method with no body compiles to
 nothing. A new type that has no hook, such as one a mermaid upgrade adds, adds its hooks to the six files in a pull

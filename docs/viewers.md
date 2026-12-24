@@ -128,11 +128,28 @@ captures the pointer, so the `click` that follows names only the element, and `s
 clicked. The zoom is stopped through `stm-dblclick` rather than the `dblclick`'s `defaultPrevented`, because the
 element's own `dblclick` listener runs before a host's listener on the element.
 
+**Levels.** The Worker gives the element's level options to `ViewerRender.Draw` as the request's `Focus`, `LevelPage`
+and `LevelFilter`, and its reply carries `ViewerDrawing.Level` as a plain object, which the element turns back into a
+`DiagramLevel` and keeps as a `DrillState`, as [drill through levels](#drill-through-levels) says. It makes each part
+that `DrillState.Click` moves a button. A click, Enter on a focused part, Escape, Backspace, BrowserBack, the mouse's
+back button, PageDown, PageUp and the controller's calls each give a `DrillMove`, whose request the element draws next.
+`stm-click` carries the move as `drill`, and a prevented `stm-click` makes none. When the drawing arrives, `Arrive`
+gives the new state, and `drill.ts` plays `DrillTransition.Plan`: a copy of each drawing's `g.stm-level`, clipped to
+the band's box, slides and fades with the Web Animations API over the new drawing, whose own parts of that band are
+hidden until the copies go. With reduced motion the new drawing replaces the old one with no motion. The element fires
+`stm-levelchange` with the level, the move, the time from the input to the first motion and the slide's length. A move
+by the keyboard gives the focus to the row the trail came up through, the arrow that turned the page, or the new
+level's first row, once the slide ends, because a part hidden under the slide takes no focus. Until then, and after a
+click, the element holds the focus. `setTrail` goes up through `ToCrumb` when the trail is a crumb's, and otherwise
+down to the trail, because a trail's `>` separators do not count its crumbs: `/plans/{id}` is three. A new source
+starts again at the level its config focuses.
+
 `viewers/web/build.sh` builds the package over the tarball of `mise run transpiled` and the sample page, a host of
 both tarballs and of `splash-the-musical-icons` and `splash-the-musical-editor`. The page opens on an editor of
 `stmEditor` beside a diagram, starting on the flowchart `viewers/web/sample/editor.mmd` with subgraphs and edge labels.
 Below it the page draws animated diagrams with a control bar, mockups with state tabs, a diagram given its icons in
-each way, collapsible flowcharts and the first corpus case of each folder. The editor's tarball is the one
+each way, collapsible flowcharts, four OpenAPI specs of `corpus/openapi` with a bar of Back, the pager and the trail,
+and the first corpus case of each folder. The editor's tarball is the one
 `viewers/editor-web/build.sh` writes, and `build.sh` runs that script when `.artifacts/editor-web/npm` has none of the
 library's version. `mise run viewer-web` runs `viewers/web/test.sh`, which builds the editor's package and then runs
 `build.sh`, has `WebViewerSvgsTests` write .NET's SVG of each diagram of the page, and runs the Chromium test
@@ -141,7 +158,10 @@ draws as the browser serializes it, to .NET's, and drives the wheel, the keys, t
 sources. It plays, seeks and steps an animation and checks the drawing at each step end, flips a mockup's states,
 counts the calls of a loader and the requests of the `icons` attribute, and opens and closes groups. On a flowchart
 of 104 nodes in 8 groups it times six clicks, and fails when the median first motion comes after 100 ms or a motion
-lasts over 300 ms. It takes the median because a busy machine can hold one click up. In the editor it finds the
+lasts over 300 ms. It takes the median because a busy machine can hold one click up. In `plans.yaml` it clicks down
+two levels, then a crumb and Escape back up, holds each level's SVG to .NET's render of its trail, and fails on the same
+budgets. It turns the pages of `long-lists.yaml` with the arrows, PageDown and PageUp, drills by Enter and by the
+controller, and checks a prevented click and reduced motion. In the editor it finds the
 classes of the light theme's highlight style on a keyword, an arrow and a string. It types a node and waits for the
 diagram to draw it, types a token the parser refuses and finds the lint mark over the text that `diagnosticRange`
 gives for the diagnostic of `stm-render-error`, and undoes the edit with the keyboard, which clears the mark.
@@ -629,36 +649,6 @@ this out, and [the drill state](#the-drill-state) and [the motion of a drill](#t
   the camera does not move.
 
 The kernel holds these rules, and both viewers play them.
-
-The Flutter viewer plays them in `StmDiagram`, with the drawing's `DiagramLevel` on `StmDrawing.level` and the
-kernel's `DrillState` in `StmDiagramController`:
-
-- **Moves.** A tap gives `DrillState.Click` the id the hit index finds, so a row, a crumb, a segment of the switch and
-  a pager arrow move as the kernel says. With the focus, Escape, Backspace and the platform's Back key go up, as does
-  the mouse's back button, and PageDown and PageUp turn the page. A diagram drawn one level at a time does not zoom on
-  a double-tap, because a double-tap holds each tap back until no second one can follow.
-- **The controller.** `level` is the drawn `DiagramLevel`, and `trail` is a `ValueListenable` of its focus: empty at
-  the top level and null for a diagram of another type. `setTrail` draws the level a trail names: the trail of a
-  crumb goes up to it as `toCrumb` does, and any other trail goes down to its level on its first page, keeping what
-  each level it shares with the trail drawn showed. A trail's `>` are not its crumbs, because a path level's crumbs
-  split a path such as `/plans/{id}`. `openRow`, `toCrumb`, `goUp`, `nextPage`,
-  `previousPage` and `showFilter` make the kernel's moves, and each gives false when the kernel gives none.
-  `canGoUp`, `hasNextPage` and `hasPreviousPage` say which moves there are, and `drillStops` gives the kernel's
-  `Stops`. `StmDiagram.focus` names the level a source shows first, and a new focus moves to it as `setTrail` does.
-  Android's system Back is the app's: the example wraps its page in a `PopScope` that calls `goUp` until the trail is
-  at the top.
-- **Drawing.** Each move renders again in the render isolate with the move's focus, page and filter on the
-  `StmRenderRequest`, which sets them on the kernel's `ViewerRequest`. A new look of the same source draws the same
-  level. The camera does not move, because every level has the frame's size.
-- **The slide.** `StmDrillPainter` in `viewers/flutter/lib/src/stm_drill_painter.dart` plays `DrillTransition.Plan`
-  with the old drawing's picture and the new one's. It clips each to `Bar` and `Body`, moves each band along x and
-  fades it as its `DrillSlide` says, with the easing of a collapse, and draws the new picture outside both boxes.
-  With reduced motion the new level replaces the old with no slide.
-- **Tests.** `test/stm_drill_test.dart` taps down two levels of `corpus/openapi/plans.yaml` and back up with Escape and
-  a crumb, and holds the camera and the viewBox. It turns the pages of `long-lists.yaml`, goes back up to the page the
-  trail went down from, sets a trail and an unknown one, moves by the widget's focus, taps a leaf, drills with no
-  animations, and holds the first frame of the slide within 1000 ms of the tap in debug mode, as the collapse test
-  does, and its end within 300 ms.
 
 ## Testing
 

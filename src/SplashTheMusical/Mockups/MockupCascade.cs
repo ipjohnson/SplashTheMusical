@@ -65,6 +65,13 @@ internal sealed class MockupNode
 internal sealed class MockupCascade
 {
 	private readonly List<(MockupSelector Selector, MockupRule Rule, int Order, MockupComponent? Component)> _rules = [];
+
+	// Each rule is in one of these, by the compound its selector ends in: its id, or else its first class, or else its
+	// tag. An element can match only the rules of its own id, classes and tag and those of none of them.
+	private readonly Dictionary<string, List<int>> _byId = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, List<int>> _byClass = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, List<int>> _byTag = new(StringComparer.Ordinal);
+	private readonly List<int> _unkeyed = [];
 	private readonly List<(int Specificity, int Proximity, int Order, MockupRule Rule)> _matches = [];
 	private readonly HashSet<MockupComponent> _used = [];
 	private readonly HashSet<MockupDeclaration> _approximated = [];
@@ -175,9 +182,48 @@ internal sealed class MockupCascade
 		{
 			foreach (var selector in rule.Selectors)
 			{
+				Index(selector, _rules.Count);
 				_rules.Add((selector, rule, _rules.Count, component));
 			}
 		}
+	}
+
+	/// <summary>Puts the rule in the bucket of the compound its selector ends in. A selector of a moment matches no element, so it is in none.</summary>
+	private void Index(MockupSelector selector, int order)
+	{
+		if (selector.Moment is not null)
+		{
+			return;
+		}
+
+		var last = selector.Compounds[selector.Compounds.Count - 1];
+		if (last.Id is { } id)
+		{
+			Bucket(_byId, id).Add(order);
+		}
+		else if (last.Classes.Count > 0)
+		{
+			Bucket(_byClass, last.Classes[0]).Add(order);
+		}
+		else if (last.Tag is { } tag)
+		{
+			Bucket(_byTag, tag).Add(order);
+		}
+		else
+		{
+			_unkeyed.Add(order);
+		}
+	}
+
+	private static List<int> Bucket(Dictionary<string, List<int>> buckets, string key)
+	{
+		if (!buckets.TryGetValue(key, out var bucket))
+		{
+			bucket = [];
+			buckets[key] = bucket;
+		}
+
+		return bucket;
 	}
 
 	private void AddChildren(MockupNode parent, List<MockupElement> elements, MockupState? state)
@@ -282,19 +328,25 @@ internal sealed class MockupCascade
 	private void Compute(MockupNode node, List<MockupDeclaration> own)
 	{
 		_matches.Clear();
-		foreach (var (selector, rule, order, component) in _rules)
+		Match(node, _unkeyed);
+		if (node.Id is { } id && _byId.TryGetValue(id, out var byId))
 		{
-			if (Proximity(selector, component, node) is not { } proximity)
-			{
-				continue;
-			}
+			Match(node, byId);
+		}
 
-			if (order >= _sourceStart)
+		var classes = node.Classes;
+		for (var i = 0; i < classes.Count; i++)
+		{
+			// A class an element has twice is looked up once, so no rule matches it twice.
+			if (classes.IndexOf(classes[i]) == i && _byClass.TryGetValue(classes[i], out var byClass))
 			{
-				_sourceMatched[order - _sourceStart] = true;
+				Match(node, byClass);
 			}
+		}
 
-			_matches.Add((selector.Specificity, proximity, order, rule));
+		if (node.Tag is { } tag && _byTag.TryGetValue(tag, out var byTag))
+		{
+			Match(node, byTag);
 		}
 
 		// A nearer root wins, so the farther come first, and a rule outside a component is the farthest.
@@ -350,6 +402,26 @@ internal sealed class MockupCascade
 					}
 				}
 			}
+		}
+	}
+
+	/// <summary>Adds the rules of <paramref name="orders"/> that match the node to the matches, and marks each source rule that matches.</summary>
+	private void Match(MockupNode node, List<int> orders)
+	{
+		foreach (var order in orders)
+		{
+			var (selector, rule, _, component) = _rules[order];
+			if (Proximity(selector, component, node) is not { } proximity)
+			{
+				continue;
+			}
+
+			if (order >= _sourceStart)
+			{
+				_sourceMatched[order - _sourceStart] = true;
+			}
+
+			_matches.Add((selector.Specificity, proximity, order, rule));
 		}
 	}
 

@@ -2,6 +2,9 @@ using SplashTheMusical.Benchmarks;
 
 namespace SplashTheMusical.Tests;
 
+// The mockup type is experimental.
+#pragma warning disable STM0001
+
 public class StmBenchmarksTests
 {
 	[VerifyTest]
@@ -56,5 +59,55 @@ public class StmBenchmarksTests
 				benchmark.Run().Should().Be(expected, benchmark.Case);
 			}
 		}
+	}
+
+	[VerifyTest]
+	public void EveryStageRunsOnTheSmallAndTheLargeMockupAndDrawsWhatMockupDefaultDraws()
+	{
+		var cases = StmBenchmarks.Cases().Where(c => c.StartsWith("mockup-", StringComparison.Ordinal)).ToHashSet();
+		string[] stages = ["parse", "layout", "render", "render-attributes", "write"];
+
+		VerifyEquivalent(cases, (from size in new[] { "small", "large" } from stage in stages select $"mockup-{size}/{stage}").ToHashSet());
+		foreach (var id in cases)
+		{
+			var benchmark = new StmBenchmarks { Case = id };
+			benchmark.Setup();
+			benchmark.Run().Should().NotBeNull(id);
+		}
+
+		foreach (var c in StmBenchmarks.Own)
+		{
+			c.File.Should().Be($"corpus/benchmarks/mockup-{c.Size}.mockup");
+			BenchmarkSet.Find(c.Id).Should().Be(c);
+			var render = new StmBenchmarks { Case = c.Id + "/render" };
+			render.Setup();
+			render.Run().Should().Be(Mockup.Default.RenderSvg(c.Source), c.Id);
+			SplashTheMusical.Benchmarks.Paired.OwnTypePair.Mermaid.RenderSvg(c.Source).Should().Be(Mockup.Default.RenderSvg(c.Source), c.Id);
+			var attributes = new StmBenchmarks { Case = c.Id + "/render-attributes" };
+			attributes.Setup();
+			attributes.Run().Should().Be(Mockup.Default.RenderSvg(c.Source, new RenderOptions { Output = SvgOutput.Attributes }), c.Id);
+		}
+	}
+
+	/// <summary>
+	/// The large mockup is 1,000 elements after every component and repeat has run, as docs/mockup.md's Cost section
+	/// sets, and the small one a screen of about 140. Both draw built-in components with no warning, so a render measures
+	/// the drawing and not the messages.
+	/// </summary>
+	[VerifyTest]
+	[Row("mockup-small", 130, 150)]
+	[Row("mockup-large", 1000, 1000)]
+	public void TheMockupsDrawTheirElementsWithBuiltInComponentsAndNoWarning(string id, int least, int most)
+	{
+		var source = BenchmarkSet.Find(id).Source;
+		Mermaid Limited(int elements) => new(new MermaidOptions { Limits = ResourceLimits.Default with { MaxElements = elements } }, modules: [Mockup.Module]);
+
+		Throws<MermaidResourceLimitException>(() => Limited(least - 1).RenderSvg(source));
+		Limited(most).RenderSvg(source).Should().StartWith("<svg");
+		var diagnostics = new List<MermaidDiagnostic>();
+		Mockup.Default.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics });
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		source.Should().NotContain("components:");
+		Mockup.Default.Parse(source).Should().NotBeNull();
 	}
 }
