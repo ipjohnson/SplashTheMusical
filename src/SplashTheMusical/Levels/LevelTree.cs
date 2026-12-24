@@ -42,6 +42,14 @@ internal sealed class LevelTree
 		_ => null,
 	};
 
+	/// <summary>Whether a drill on <paramref name="row"/> shows a level, without building it.</summary>
+	public bool Opens(LevelRow row) => row.Kind switch
+	{
+		LevelRowKind.Child => true,
+		LevelRowKind.Reference => Defines(row.Reference!),
+		_ => false,
+	};
+
 	private sealed class LazyLevel
 	{
 		private readonly Func<Level> _build;

@@ -49,6 +49,12 @@ A host gives the focus with `RenderOptions.Focus`:
 var svg = Mermaid.Default.RenderSvg(spec, new RenderOptions { Focus = "/plans/{id}/steps > POST > 201 > Step" });
 ```
 
+`RenderOptions.LevelPage` names the page of the level's rows, from 0, and a page past either end draws the nearest.
+`RenderOptions.LevelFilter` names a filter of a schema's switch, such as `required`, and a name the level's switch has
+not is a warning. `Mermaid.Level` gives the level a render with the same options draws, as a `DiagramLevel`: its
+trail, its crumbs, its rows with the focus each opens, its switch, its page and the frame's size. A viewer reads it to
+drill, as [Drill through levels](viewers.md#drill-through-levels) says.
+
 The SVG is the frame's size, 640 by 360 by default, whatever the level holds. It draws in every look, in the stylesheet
 output and in the attribute output for flutter_svg. Each crumb, filter, row and pager arrow has an id, as
 `LevelRenderer`'s remarks list, so a viewer's hit index can find it.
@@ -225,8 +231,10 @@ change any of them.
 ## What is not built
 
 - The drill in a viewer. A click on a row in `<stm-diagram>` or `StmDiagram` does not open its level yet, and a crumb,
-  Back or Escape does not go up. The viewer kernel gets the drill state in the next phase of the plan.
-- A page or a filter for a static drawing. A static drawing shows the first page and the `all` filter.
+  Back or Escape does not go up. The viewer kernel has the drill state, as
+  [Drill through levels](viewers.md#drill-through-levels) says, and the viewers do not play it yet.
+- A page or a filter for `stm render` and the config. `stm render` and a static drawing without
+  `RenderOptions.LevelPage` and `RenderOptions.LevelFilter` show the first page and the filter a level shows first.
 - Swagger 2.0, a `$ref` to another file, which is an error that names the file, the top-level `webhooks` of 3.1,
   callbacks, links, security schemes and examples.
 - JSON, YAML and TOML documents that are not specs, which #1055 draws.

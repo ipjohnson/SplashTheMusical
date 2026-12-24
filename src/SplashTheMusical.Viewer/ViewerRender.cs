@@ -32,17 +32,27 @@ public sealed record ViewerRequest
 
 	/// <summary>The ids of the groups to draw closed, as <see cref="RenderOptions.CollapsedGroups"/>, when <see cref="Collapsible"/>. <c>null</c> closes the groups the source closes.</summary>
 	public IReadOnlyCollection<string>? CollapsedGroups { get; init; }
+
+	/// <summary>The level to draw of a diagram drawn one level at a time, as <see cref="RenderOptions.Focus"/>. <c>null</c> keeps the focus of the options.</summary>
+	public string? Focus { get; init; }
+
+	/// <summary>The page of the level's rows to draw, as <see cref="RenderOptions.LevelPage"/>. <c>null</c> keeps the page of the options.</summary>
+	public int? LevelPage { get; init; }
+
+	/// <summary>The filter of the level's switch to draw, as <see cref="RenderOptions.LevelFilter"/>. <c>null</c> keeps the filter of the options.</summary>
+	public string? LevelFilter { get; init; }
 }
 
 /// <summary>What <see cref="ViewerRender.Draw"/> drew for a <see cref="ViewerRequest"/>.</summary>
 public sealed class ViewerDrawing
 {
-	public ViewerDrawing(RenderedSvg rendered, IReadOnlyList<string> states, string? state, IReadOnlyList<DiagramGroup> groups, RenderOptions options)
+	public ViewerDrawing(RenderedSvg rendered, IReadOnlyList<string> states, string? state, IReadOnlyList<DiagramGroup> groups, DiagramLevel? level, RenderOptions options)
 	{
 		Rendered = rendered;
 		States = states;
 		State = state;
 		Groups = groups;
+		Level = level;
 		Options = options;
 	}
 
@@ -68,6 +78,12 @@ public sealed class ViewerDrawing
 	/// flowchart with subgraphs.
 	/// </summary>
 	public IReadOnlyList<DiagramGroup> Groups { get; }
+
+	/// <summary>
+	/// The level drawn of a diagram drawn one level at a time, as <see cref="Mermaid.Level"/> gives it, which
+	/// <see cref="DrillState"/> takes. <c>null</c> for a diagram of another type.
+	/// </summary>
+	public DiagramLevel? Level { get; }
 }
 
 /// <summary>Draws a diagram as a viewer shows it, so the web viewer and the Flutter viewer follow the same rules.</summary>
@@ -103,7 +119,10 @@ public static class ViewerRender
 		}
 
 		IReadOnlyList<DiagramGroup> groups = collapsible ? mermaid.Groups(source, drawn) : new List<DiagramGroup>();
-		return new ViewerDrawing(rendered, rendered.States, state, groups, drawn);
+
+		// The render reported the level's warnings.
+		var level = mermaid.Level(document, drawn with { Diagnostics = null });
+		return new ViewerDrawing(rendered, rendered.States, state, groups, level, drawn);
 	}
 
 	private static RenderOptions Options(RenderOptions options, ViewerRequest request, bool collapsible)
@@ -122,6 +141,21 @@ public static class ViewerRender
 		if (request.Look is not null)
 		{
 			drawn = drawn with { Look = request.Look };
+		}
+
+		if (request.Focus is not null)
+		{
+			drawn = drawn with { Focus = request.Focus };
+		}
+
+		if (request.LevelPage is not null)
+		{
+			drawn = drawn with { LevelPage = request.LevelPage };
+		}
+
+		if (request.LevelFilter is not null)
+		{
+			drawn = drawn with { LevelFilter = request.LevelFilter };
 		}
 
 		if (collapsible)

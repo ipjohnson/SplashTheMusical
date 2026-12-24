@@ -72,6 +72,14 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	internal virtual IReadOnlyList<string>? States(MermaidDocument document) => null;
 
 	/// <summary>
+	/// The level, page and filter a render of <paramref name="document"/> with <paramref name="config"/> and
+	/// <paramref name="choice"/> draws, in the frame it draws them in, for a type drawn one level at a time, which
+	/// <see cref="Mermaid.Level"/> asks for. <c>null</c> for a type that is not. A choice that names no level, and a frame
+	/// that cannot be drawn, add a warning to <paramref name="diagnostics"/>.
+	/// </summary>
+	internal virtual Levels.LevelView? View(MermaidDocument document, MermaidConfig config, Levels.LevelChoice? choice, ICollection<MermaidDiagnostic>? diagnostics) => null;
+
+	/// <summary>
 	/// Whether the layered render of <paramref name="animation"/> draws more than the still attribute output, which then
 	/// takes a render of its own, as a mockup's layers draw each state the animation shows and the still only the last.
 	/// </summary>

@@ -60,17 +60,53 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 	}
 
 	/// <summary>
-	/// Lays out the level that <see cref="RenderOptions.Focus"/> names, or else the <c>focus</c> of the config's
-	/// <c>openapi</c> block, in the frame the block's <c>width</c>, <c>height</c> and <c>rows</c> set. A frame that
-	/// cannot be drawn is a warning, and <see cref="LevelFrame.Default"/> is drawn. A render that plays an animation
-	/// whose steps drill, without <see cref="RenderOptions.Focus"/>, lays out the top level and each level the steps drill
-	/// to, and the level the animation ends in is the one shown.
+	/// Lays out the level, page and filter that <see cref="RenderOptions.Focus"/>, <see cref="RenderOptions.LevelPage"/>
+	/// and <see cref="RenderOptions.LevelFilter"/> name, or else the level the <c>focus</c> of the config's <c>openapi</c>
+	/// block names, in the frame the block's <c>width</c>, <c>height</c> and <c>rows</c> set. A frame that cannot be drawn
+	/// is a warning, and <see cref="LevelFrame.Default"/> is drawn. A render that plays an animation whose steps drill,
+	/// without <see cref="RenderOptions.Focus"/>, lays out the top level and each level the steps drill to, and the level
+	/// the animation ends in is the one shown.
 	/// </summary>
 	public override OpenApiLayout Layout(OpenApiDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		var block = context.Config.OpenApi;
+		var warnings = new List<MermaidDiagnostic>();
+		var view = Resolve(document, context.Config, context.Level, warnings);
+		foreach (var warning in warnings)
+		{
+			context.Report(warning);
+		}
+
+		var viewBox = new SvgViewBox(0, 0, view.Frame.Width, view.Frame.Height);
+		if (context.Played is { } played && context.Focus is null)
+		{
+			var (shown, final) = new LevelDrill(OpenApiLevels.Build(document)).Shown(played);
+			if (shown.Count > 1)
+			{
+				var ended = shown[final];
+				return new OpenApiLayout(new LevelView(ended, view.Frame, 0, ended.Level.DefaultFilter))
+				{
+					ViewBox = viewBox,
+					Played = shown,
+					Final = final,
+				};
+			}
+		}
+
+		return new OpenApiLayout(view) { ViewBox = viewBox };
+	}
+
+	internal override LevelView View(MermaidDocument document, MermaidConfig config, LevelChoice? choice, ICollection<MermaidDiagnostic>? diagnostics)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(config);
+		return Resolve(AsDocument(document) ?? throw new ArgumentException("The openapi module draws an openapi document.", nameof(document)), config, choice, diagnostics);
+	}
+
+	private static LevelView Resolve(OpenApiDocument spec, MermaidConfig config, LevelChoice? choice, ICollection<MermaidDiagnostic>? diagnostics)
+	{
+		var block = config.OpenApi;
 		var frame = LevelFrame.Default;
 		if (block.SetsFrame)
 		{
@@ -80,33 +116,11 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 			}
 			else
 			{
-				context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The frame of the openapi block cannot be drawn, so the frame of 640 by 360 with 8 rows is. {problem}", 0, 0));
+				diagnostics?.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The frame of the openapi block cannot be drawn, so the frame of 640 by 360 with 8 rows is. {problem}", 0, 0));
 			}
 		}
 
-		var tree = OpenApiLevels.Build(document);
-		if (context.Played is { } played && context.Focus is null)
-		{
-			var (shown, final) = new LevelDrill(tree).Shown(played);
-			if (shown.Count > 1)
-			{
-				return new OpenApiLayout(shown[final], frame)
-				{
-					ViewBox = new SvgViewBox(0, 0, frame.Width, frame.Height),
-					Played = shown,
-					Final = final,
-				};
-			}
-		}
-
-		var warnings = new List<MermaidDiagnostic>();
-		var trail = LevelTrail.Resolve(tree, context.Focus ?? block.Focus, warnings);
-		foreach (var warning in warnings)
-		{
-			context.Report(warning);
-		}
-
-		return new OpenApiLayout(trail, frame) { ViewBox = new SvgViewBox(0, 0, frame.Width, frame.Height) };
+		return LevelView.Resolve(OpenApiLevels.Build(spec), frame, choice, block.Focus, diagnostics);
 	}
 
 	/// <summary>
@@ -134,9 +148,10 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
 		var style = LevelStyle.From(context);
+		var view = layout.View;
 		if (layout.Played is not { } played)
 		{
-			LevelRenderer.Render(svg, layout.Trail, layout.Frame, style, context.TextMeasurer, context.SvgId);
+			LevelRenderer.Render(svg, view.Trail, view.Frame, style, context.TextMeasurer, context.SvgId, view.Page, view.Filter);
 			return;
 		}
 
@@ -152,19 +167,21 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 			var id = LevelDrill.IdOf(played[i]);
 			svg.BeginLayer(id);
 			var grouped = AnimationStylesheet.StartGroup(svg, context.Animation?.ClassOf(id));
-			LevelRenderer.Render(svg, played[i], layout.Frame, style, context.TextMeasurer, i == layout.Final ? context.SvgId : $"{context.SvgId}-level-{i}");
+			LevelRenderer.Render(svg, played[i], view.Frame, style, context.TextMeasurer, i == layout.Final ? context.SvgId : $"{context.SvgId}-level-{i}");
 			AnimationStylesheet.EndGroup(svg, grouped);
 			svg.EndLayer();
 		}
 	}
 }
 
-/// <summary>The level a render draws, with the way down to it, and the frame it is drawn in.</summary>
-internal sealed class OpenApiLayout(LevelTrail trail, LevelFrame frame) : DiagramLayout(frame.Width, frame.Height)
+/// <summary>The level a render draws, with the way down to it, its page and filter, and the frame it is drawn in.</summary>
+internal sealed class OpenApiLayout(LevelView view) : DiagramLayout(view.Frame.Width, view.Frame.Height)
 {
-	public LevelTrail Trail { get; } = trail;
+	public LevelView View { get; } = view;
 
-	public LevelFrame Frame { get; } = frame;
+	public LevelTrail Trail => View.Trail;
+
+	public LevelFrame Frame => View.Frame;
 
 	/// <summary>
 	/// The levels an animation's drill steps show, the top level first, which the render draws as layers, or

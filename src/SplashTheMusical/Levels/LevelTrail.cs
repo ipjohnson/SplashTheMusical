@@ -87,21 +87,37 @@ internal sealed class LevelTrail
 		var text = new StringBuilder();
 		for (var i = 0; i < _rows.Length; i++)
 		{
-			if (i > 0 && !_rows[i].Continues)
-			{
-				text.Append(" > ");
-			}
-			var key = _rows[i].TrailKey;
-			for (var c = 0; c < key.Length; c++)
-			{
-				if (key[c] is '>' or '\\')
-				{
-					text.Append('\\');
-				}
-				text.Append(key[c]);
-			}
+			Append(text, _rows[i], i == 0);
 		}
 		return text.ToString();
+	}
+
+	/// <summary>
+	/// The focus of the trail one level down through <paramref name="row"/> of the level shown, without opening its level,
+	/// as <see cref="Drill"/> and then <see cref="Focus"/> give it.
+	/// </summary>
+	public string FocusThrough(LevelRow row)
+	{
+		var text = new StringBuilder(Focus());
+		Append(text, row, _rows.Length == 0);
+		return text.ToString();
+	}
+
+	private static void Append(StringBuilder text, LevelRow row, bool first)
+	{
+		if (!first && !row.Continues)
+		{
+			text.Append(" > ");
+		}
+		var key = row.TrailKey;
+		for (var c = 0; c < key.Length; c++)
+		{
+			if (key[c] is '>' or '\\')
+			{
+				text.Append('\\');
+			}
+			text.Append(key[c]);
+		}
 	}
 
 	/// <summary>
