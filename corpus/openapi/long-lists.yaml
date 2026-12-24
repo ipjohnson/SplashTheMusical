@@ -1,0 +1,371 @@
+# A spec whose lists are longer than the frame: 18 first segments, an operation with 12 parameters and 11 responses.
+openapi: 3.0.3
+info:
+  title: Store API
+  version: 2.0.0
+paths:
+  /accounts:
+    get:
+      summary: List the accounts
+      responses:
+        '200':
+          description: The accounts
+  /accounts/{id}:
+    get:
+      summary: Read one of the accounts
+      responses:
+        '200':
+          description: The account
+        '404':
+          $ref: '#/components/responses/Problem'
+  /addresses:
+    get:
+      summary: List the addresses
+      responses:
+        '200':
+          description: The addresses
+  /addresses/{id}:
+    get:
+      summary: Read one of the addresses
+      responses:
+        '200':
+          description: The address
+        '404':
+          $ref: '#/components/responses/Problem'
+  /baskets:
+    get:
+      summary: List the baskets
+      responses:
+        '200':
+          description: The baskets
+  /baskets/{id}:
+    get:
+      summary: Read one of the baskets
+      responses:
+        '200':
+          description: The basket
+        '404':
+          $ref: '#/components/responses/Problem'
+  /brands:
+    get:
+      summary: List the brands
+      responses:
+        '200':
+          description: The brands
+  /brands/{id}:
+    get:
+      summary: Read one of the brands
+      responses:
+        '200':
+          description: The brand
+        '404':
+          $ref: '#/components/responses/Problem'
+  /carts:
+    get:
+      summary: List the carts
+      responses:
+        '200':
+          description: The carts
+  /carts/{id}:
+    get:
+      summary: Read one of the carts
+      responses:
+        '200':
+          description: The cart
+        '404':
+          $ref: '#/components/responses/Problem'
+  /categories:
+    get:
+      summary: List the categories
+      responses:
+        '200':
+          description: The categories
+  /categories/{id}:
+    get:
+      summary: Read one of the categories
+      responses:
+        '200':
+          description: The category
+        '404':
+          $ref: '#/components/responses/Problem'
+  /coupons:
+    get:
+      summary: List the coupons
+      responses:
+        '200':
+          description: The coupons
+  /coupons/{id}:
+    get:
+      summary: Read one of the coupons
+      responses:
+        '200':
+          description: The coupon
+        '404':
+          $ref: '#/components/responses/Problem'
+  /customers:
+    get:
+      summary: List the customers
+      responses:
+        '200':
+          description: The customers
+  /customers/{id}:
+    get:
+      summary: Read one of the customers
+      responses:
+        '200':
+          description: The customer
+        '404':
+          $ref: '#/components/responses/Problem'
+  /deliveries:
+    get:
+      summary: List the deliveries
+      responses:
+        '200':
+          description: The deliveries
+  /deliveries/{id}:
+    get:
+      summary: Read one of the deliveries
+      responses:
+        '200':
+          description: The delivery
+        '404':
+          $ref: '#/components/responses/Problem'
+  /invoices:
+    get:
+      summary: List the invoices
+      responses:
+        '200':
+          description: The invoices
+  /invoices/{id}:
+    get:
+      summary: Read one of the invoices
+      responses:
+        '200':
+          description: The invoice
+        '404':
+          $ref: '#/components/responses/Problem'
+  /orders:
+    get:
+      summary: List the orders
+      responses:
+        '200':
+          description: The orders
+  /orders/{id}:
+    get:
+      summary: Read one of the orders
+      responses:
+        '200':
+          description: The order
+        '404':
+          $ref: '#/components/responses/Problem'
+  /payments:
+    get:
+      summary: List the payments
+      responses:
+        '200':
+          description: The payments
+  /payments/{id}:
+    get:
+      summary: Read one of the payments
+      responses:
+        '200':
+          description: The payment
+        '404':
+          $ref: '#/components/responses/Problem'
+  /products:
+    get:
+      summary: List the products
+      responses:
+        '200':
+          description: The products
+  /products/{id}:
+    get:
+      summary: Read one of the products
+      responses:
+        '200':
+          description: The product
+        '404':
+          $ref: '#/components/responses/Problem'
+  /refunds:
+    get:
+      summary: List the refunds
+      responses:
+        '200':
+          description: The refunds
+  /refunds/{id}:
+    get:
+      summary: Read one of the refunds
+      responses:
+        '200':
+          description: The refund
+        '404':
+          $ref: '#/components/responses/Problem'
+  /reviews:
+    get:
+      summary: List the reviews
+      responses:
+        '200':
+          description: The reviews
+  /reviews/{id}:
+    get:
+      summary: Read one of the reviews
+      responses:
+        '200':
+          description: The review
+        '404':
+          $ref: '#/components/responses/Problem'
+  /shipments:
+    get:
+      summary: List the shipments
+      responses:
+        '200':
+          description: The shipments
+  /shipments/{id}:
+    get:
+      summary: Read one of the shipments
+      responses:
+        '200':
+          description: The shipment
+        '404':
+          $ref: '#/components/responses/Problem'
+  /stores:
+    get:
+      summary: List the stores
+      responses:
+        '200':
+          description: The stores
+  /stores/{id}:
+    get:
+      summary: Read one of the stores
+      responses:
+        '200':
+          description: The store
+        '404':
+          $ref: '#/components/responses/Problem'
+  /suppliers:
+    get:
+      summary: List the suppliers
+      responses:
+        '200':
+          description: The suppliers
+  /suppliers/{id}:
+    get:
+      summary: Read one of the suppliers
+      responses:
+        '200':
+          description: The supplier
+        '404':
+          $ref: '#/components/responses/Problem'
+  /search:
+    get:
+      summary: Search the store
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: The words to find
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: The page, from 1
+          schema:
+            type: integer
+        - name: size
+          in: query
+          description: The results on a page
+          schema:
+            type: integer
+        - name: sort
+          in: query
+          description: The field to sort by
+          schema:
+            type: string
+        - name: order
+          in: query
+          description: asc or desc
+          schema:
+            type: string
+        - name: brand
+          in: query
+          description: A brand's id
+          schema:
+            type: string
+        - name: category
+          in: query
+          description: A category's id
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          description: The least price
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          description: The greatest price
+          schema:
+            type: number
+        - name: inStock
+          in: query
+          description: Only what is in stock
+          schema:
+            type: boolean
+        - name: X-Request-Id
+          in: header
+          description: An id to trace the request
+          schema:
+            type: string
+        - name: session
+          in: cookie
+          description: The shopper's session
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Results'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '500':
+          description: The server failed
+        '502':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+components:
+  responses:
+    Problem:
+      description: The request has a problem
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Results:
+      description: One page of results
+      type: object
+      properties:
+        total:
+          type: integer
+    Problem:
+      description: An RFC 9457 problem
+      type: object
+      properties:
+        title:
+          type: string

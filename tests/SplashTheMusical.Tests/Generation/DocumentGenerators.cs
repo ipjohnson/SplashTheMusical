@@ -54,6 +54,7 @@ public static partial class DocumentGenerators
 		AddCynefin(all);
 		AddEventModeling(all);
 		AddMockup(all);
+		AddOpenApi(all);
 		return all;
 	}
 
@@ -82,6 +83,8 @@ public static partial class DocumentGenerators
 	static partial void AddEventModeling(List<DocumentGenerator> all);
 
 	static partial void AddMockup(List<DocumentGenerator> all);
+
+	static partial void AddOpenApi(List<DocumentGenerator> all);
 
 	/// <summary>The names of <see cref="All"/>, for <c>[RowSource]</c>.</summary>
 	public static IEnumerable<string> Names() => All.Select(g => g.Name);
