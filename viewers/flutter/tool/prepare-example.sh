@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Copies what the example app draws and is not committed into viewers/flutter/example: the first corpus case of each
 # file of tools/flutter-svg-probe/cases, one per diagram type STM draws, to assets/generated/cases as
-# <type>__<case>.<extension>, the animated flowchart of the animation fixtures to assets/generated/animated.mmd, and the
+# <type>__<case>.<extension>, every case of corpus/openapi and corpus/data, which a reader drills through, the same
+# way, the animated flowchart of the animation fixtures to assets/generated/animated.mmd, and the
 # four Liberation Sans faces and the four Liberation Mono faces of tools/oracle/fonts with their licence to fonts.
 #
 #   viewers/flutter/tool/prepare-example.sh
@@ -31,6 +32,19 @@ for list in "$repo"/tools/flutter-svg-probe/cases/*.txt; do
 		echo "prepare-example: corpus/$name has no .mmd or .mockup file" >&2
 		exit 1
 	fi
+done
+
+# corpus/data comes with the data documents of ipjohnson/SplashTheMusical#1055, and is skipped until then.
+for folder in openapi data; do
+	[ -d "$repo/corpus/$folder" ] || continue
+	for file in "$repo/corpus/$folder"/*; do
+		[ -f "$file" ] || continue
+		case "$file" in
+		*.md) continue ;;
+		esac
+		cp "$file" "$example/assets/generated/cases/${folder}__$(basename "$file")"
+		count=$((count + 1))
+	done
 done
 
 cp "$repo/tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd" "$example/assets/generated/animated.mmd"

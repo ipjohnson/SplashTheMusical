@@ -33,6 +33,9 @@ The labels are sized with the widths of Liberation Sans, and the drawing names t
 font, so an app that wants the text to fit registers Liberation Sans itself. The repository's `docs/viewers.md`
 describes the controller, the input, the icons and the animation player.
 
+An OpenAPI spec is drawn one level at a time. A tap on a row drills into its level, and a tap on a crumb, Escape or
+Back goes up. `StmDiagramController.trail` gives the trail of the level drawn, and `setTrail` moves to another.
+
 ## Edit
 
 ```dart

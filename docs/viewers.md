@@ -239,6 +239,7 @@ Each viewer gives a host the same settings and the same controller names for wha
 | Playback | `play`, `pause`, `toggle`, `seek`, `goToStep`, `nextStep`, `previousStep` | The same |
 | Camera | `fit`, `actualSize`, `zoomTo`, `zoomBy`, `panBy` | The same |
 | Groups | `collapsible`, `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups`, `closeAllGroups` | The same |
+| Levels | `level`, `trail`, `setTrail`, `openRow`, `toCrumb`, `goUp`, `nextPage`, `previousPage`, `showFilter` and `stm-levelchange` | `level`, `trail`, `setTrail`, `openRow`, `toCrumb`, `goUp`, `nextPage`, `previousPage` and `showFilter` |
 | Icons | `icons.add`, `icons.use`, the `icons` attribute and `bundledIcons` | `StmAssetIcons` and an `IIconProvider`. The owner said on 2026-12-20 that each platform loads icons its own way |
 
 Both columns are built. `StmDiagram` passes its settings to the render isolate as a `StmRenderRequest`, which it turns
@@ -479,8 +480,9 @@ nothing again.
   `play()`, `pause()`, `seek(t)`, `nextStep()` and `previousStep()`.
 
 `viewers/flutter/example` draws the first corpus case of every file of `tools/flutter-svg-probe/cases`, one per type,
-a diagram with icons from its asset set `assets/icons/demo.json` and the animation fixture `request-flow.mmd`, with a
-control bar that steps it and shows each step's caption. The edit button of its app bar opens the drawn source on an
+every case of `corpus/openapi`, and every case of `corpus/data` once that folder exists, a diagram with icons from its asset set `assets/icons/demo.json` and the animation fixture `request-flow.mmd`, with a
+control bar that steps it and shows each step's caption. Over a diagram drawn one level at a time it shows a bar with
+Up, the trail, which the reader may type, and the pager. The edit button of its app bar opens the drawn source on an
 editor page, `example/lib/editor_page.dart`, in `StmSourceEditor`, with undo and redo buttons, a dark theme and the
 list of the render's diagnostics. Its `android`, `ios`, `linux`, `macos`, `web` and `windows` folders are those `flutter create`
 writes.
@@ -626,8 +628,37 @@ this out, and [the drill state](#the-drill-state) and [the motion of a drill](#t
 - The new level slides in within 300 ms, with its first motion within 100 ms. The frame keeps its size and place, and
   the camera does not move.
 
-The kernel holds these rules. The web viewer and the Flutter viewer play them in the steps that follow this one, and
-until then neither viewer drills.
+The kernel holds these rules, and both viewers play them.
+
+The Flutter viewer plays them in `StmDiagram`, with the drawing's `DiagramLevel` on `StmDrawing.level` and the
+kernel's `DrillState` in `StmDiagramController`:
+
+- **Moves.** A tap gives `DrillState.Click` the id the hit index finds, so a row, a crumb, a segment of the switch and
+  a pager arrow move as the kernel says. With the focus, Escape, Backspace and the platform's Back key go up, as does
+  the mouse's back button, and PageDown and PageUp turn the page. A diagram drawn one level at a time does not zoom on
+  a double-tap, because a double-tap holds each tap back until no second one can follow.
+- **The controller.** `level` is the drawn `DiagramLevel`, and `trail` is a `ValueListenable` of its focus: empty at
+  the top level and null for a diagram of another type. `setTrail` draws the level a trail names: the trail of a
+  crumb goes up to it as `toCrumb` does, and any other trail goes down to its level on its first page, keeping what
+  each level it shares with the trail drawn showed. A trail's `>` are not its crumbs, because a path level's crumbs
+  split a path such as `/plans/{id}`. `openRow`, `toCrumb`, `goUp`, `nextPage`,
+  `previousPage` and `showFilter` make the kernel's moves, and each gives false when the kernel gives none.
+  `canGoUp`, `hasNextPage` and `hasPreviousPage` say which moves there are, and `drillStops` gives the kernel's
+  `Stops`. `StmDiagram.focus` names the level a source shows first, and a new focus moves to it as `setTrail` does.
+  Android's system Back is the app's: the example wraps its page in a `PopScope` that calls `goUp` until the trail is
+  at the top.
+- **Drawing.** Each move renders again in the render isolate with the move's focus, page and filter on the
+  `StmRenderRequest`, which sets them on the kernel's `ViewerRequest`. A new look of the same source draws the same
+  level. The camera does not move, because every level has the frame's size.
+- **The slide.** `StmDrillPainter` in `viewers/flutter/lib/src/stm_drill_painter.dart` plays `DrillTransition.Plan`
+  with the old drawing's picture and the new one's. It clips each to `Bar` and `Body`, moves each band along x and
+  fades it as its `DrillSlide` says, with the easing of a collapse, and draws the new picture outside both boxes.
+  With reduced motion the new level replaces the old with no slide.
+- **Tests.** `test/stm_drill_test.dart` taps down two levels of `corpus/openapi/plans.yaml` and back up with Escape and
+  a crumb, and holds the camera and the viewBox. It turns the pages of `long-lists.yaml`, goes back up to the page the
+  trail went down from, sets a trail and an unknown one, moves by the widget's focus, taps a leaf, drills with no
+  animations, and holds the first frame of the slide within 1000 ms of the tap in debug mode, as the collapse test
+  does, and its end within 300 ms.
 
 ## Testing
 

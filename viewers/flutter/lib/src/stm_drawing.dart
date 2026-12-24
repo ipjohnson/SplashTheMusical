@@ -19,6 +19,7 @@ final class StmDrawing {
     this.parts,
     this.states = const [],
     this.state,
+    this.level,
     this.request = const StmRenderRequest(),
   });
 
@@ -51,6 +52,10 @@ final class StmDrawing {
 
   /// What the drawing was asked for besides its source.
   final StmRenderRequest request;
+
+  /// The level drawn of a diagram drawn one level at a time, such as an `openapi` spec, as the kernel's
+  /// ViewerDrawing.level gives it: its trail, crumbs, rows, switch and page. Null for a diagram of another type.
+  final DiagramLevel? level;
 
   /// A collapsible flowchart's subgraphs, each with whether this drawing shows it closed, and empty otherwise.
   final List<DiagramGroup> groups;
@@ -192,6 +197,9 @@ final class StmRenderRequest {
     this.ending,
     this.collapsible = false,
     this.collapsed,
+    this.focus,
+    this.levelPage,
+    this.levelFilter,
   });
 
   /// The look to draw in, such as `calm`, or the default.
@@ -214,6 +222,16 @@ final class StmRenderRequest {
   /// The ids of the groups to draw closed when [collapsible], or null for those the source closes.
   final List<String>? collapsed;
 
+  /// The level to draw of a diagram drawn one level at a time, as a trail such as `/plans/{id}/steps > POST`, or null
+  /// for the focus of the source's config, the top level by default.
+  final String? focus;
+
+  /// The page of the level's rows to draw, from 0, or null for the first.
+  final int? levelPage;
+
+  /// The filter of the level's switch to draw, or null for the one the level shows first.
+  final String? levelFilter;
+
   StmRenderRequest copyWith({List<String>? collapsed}) => StmRenderRequest(
     look: look,
     state: state,
@@ -221,6 +239,9 @@ final class StmRenderRequest {
     ending: ending,
     collapsible: collapsible,
     collapsed: collapsed ?? this.collapsed,
+    focus: focus,
+    levelPage: levelPage,
+    levelFilter: levelFilter,
   );
 
   ViewerRequest _kernel() {
@@ -233,6 +254,15 @@ final class StmRenderRequest {
     final closed = collapsed;
     if (closed != null) {
       request.collapsedGroups = closed;
+    }
+    if (focus case final trail?) {
+      request.focus = trail;
+    }
+    if (levelPage case final page?) {
+      request.levelPage = page;
+    }
+    if (levelFilter case final filter?) {
+      request.levelFilter = filter;
     }
     return request;
   }
@@ -356,6 +386,7 @@ final class StmRendering {
       parts: parts,
       states: List.of(drawing.states),
       state: drawing.state,
+      level: drawing.level,
       request: request,
     );
   }
