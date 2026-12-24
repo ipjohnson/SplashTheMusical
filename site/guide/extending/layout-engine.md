@@ -47,9 +47,8 @@ centre, each edge's route and each label's centre, and the graph's `Width` and `
 line, across for `LR` and `RL` and down for `TB` and `BT`, boxes each group around its members, and leaves each edge's
 `Points` empty, which STM draws as a straight line.
 
-TypeScript and Dart name `Layout` by its parameters, `layoutLayoutGraphCancellationToken`. Neither package exports
-`CancellationToken`, so the TypeScript engine is an object typed `ILayoutEngine`, which gives the method's parameters
-their types, and the Dart engine leaves the token's type to the interface:
+In TypeScript and Dart the method is `layout`, which takes the graph and a `CancellationToken`. The TypeScript engine is
+an object typed `ILayoutEngine`, which gives the method's parameters their types:
 
 ::: code-group
 
@@ -139,7 +138,7 @@ const greatest = (values: number[]) => (values.length === 0 ? 0 : Math.max(...va
 const lineLayoutEngine: ILayoutEngine = {
   name: 'line',
 
-  layoutLayoutGraphCancellationToken(graph, cancellationToken) {
+  layout(graph, cancellationToken) {
     cancellationToken.throwIfCancellationRequested();
     const across = graph.direction === LayoutDirection.LeftToRight || graph.direction === LayoutDirection.RightToLeft;
     const thickness = greatest(graph.nodes.map(node => (across ? node.height : node.width)));
@@ -238,7 +237,7 @@ class LineLayoutEngine implements ILayoutEngine {
   String get name => 'line';
 
   @override
-  void layoutLayoutGraphCancellationToken(LayoutGraph graph, cancellationToken) {
+  void layout(LayoutGraph graph, CancellationToken cancellationToken) {
     cancellationToken.throwIfCancellationRequested();
     final across = graph.direction == LayoutDirection.LeftToRight || graph.direction == LayoutDirection.RightToLeft;
     final thickness = greatest(graph.nodes.map((node) => across ? node.height : node.width));

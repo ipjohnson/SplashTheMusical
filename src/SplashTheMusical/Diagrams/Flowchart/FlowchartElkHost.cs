@@ -68,7 +68,7 @@ internal sealed partial class FlowchartElk
 		else if (engine is DreadLayoutEngine dread)
 		{
 			var pool = context.Scratch?.Dagre;
-			CallWithDeadline(checkpoint, token => dread.Layout(graph, pool, token));
+			CallWithDeadline(checkpoint, token => dread.LayoutWith(graph, pool, token));
 		}
 		else
 		{
@@ -79,10 +79,10 @@ internal sealed partial class FlowchartElk
 	}
 
 	private static void CallDread(DreadLayoutEngine engine, LayoutGraph graph, Layout.Dagre.DagreScratch? pool, Config.DreadConfig dread, Checkpoint checkpoint) =>
-		CallWithDeadline(checkpoint, token => engine.Layout(graph, pool, dread, token));
+		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, pool, dread, token));
 
 	private static void CallLevels(DreadLevelsEngine engine, LayoutGraph graph, Config.DreadConfig dread, List<int>? closed, Checkpoint checkpoint) =>
-		CallWithDeadline(checkpoint, token => engine.Layout(graph, dread, closed, token));
+		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, dread, closed, token));
 
 	/// <summary>
 	/// Calls <paramref name="call"/> with the render's token, cancelled at the render's deadline too. A cancellation by the

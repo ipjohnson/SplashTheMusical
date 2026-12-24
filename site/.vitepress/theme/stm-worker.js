@@ -3,12 +3,12 @@
 // colours of home.css for dark pages, from StmLook.Neon's design, and splash-light in VitePress's light colours and
 // brand indigo, from StmLook.Calm's. SiteDiagramTests makes each with ToLook, as this does, so a colour the look
 // checks refuse fails the test before it stops every live diagram.
-import { LookPaint, LookPalette, LookShadow, LookSheen, Mockup, StmLook } from 'splash-the-musical'
+import { lookPaint, LookPalette, LookShadow, LookSheen, Mockup, StmLook } from 'splash-the-musical'
 import { serveRenders } from 'splash-the-musical-viewer/worker'
 import siteLooks from './site-looks.json'
 
 function paint([fill, stroke]) {
-	return new LookPaint().ofStringString(fill, stroke)
+	return lookPaint(fill, stroke)
 }
 
 function design(look) {

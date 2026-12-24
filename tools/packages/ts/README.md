@@ -28,12 +28,18 @@ flowchart TD
 `);
 ```
 
-`renderSvg`, `render`, `renderDocument`, `parse`, `tryParse`, `write` and `expandAnimation` take a string, or a parsed
-document, and optional options, and use `Mermaid.default_` unless they are given another `Mermaid`. `createMermaid`
-builds one from the parts it is given, such as `MermaidOptions`, an `IIconProvider` or `Mockup.module`, and
-`mermaidValue` turns what `JSON.parse` gives into the `MermaidValue` of a site config. A source that does not parse throws
-`MermaidParseException`. The package also exports the public types of the .NET API, such as `RenderOptions`,
-`MermaidDocument` and the documents of each diagram type.
+`renderSvg`, `render`, `renderDocument`, `renderDocumentSvg`, `parse`, `tryParse`, `write` and `expandAnimation` take a
+string, or a parsed document, and optional options, and use `Mermaid.default_` unless they are given another `Mermaid`.
+`resolveStyles` and `resolveTypeStyles` do the same for the styles of a document or of a diagram type, which
+`RenderOptions.styles` takes. `createMermaid` builds a `Mermaid` from the parts it is given, such as `MermaidOptions`, an
+`IIconProvider` or `Mockup.module`, and `mermaidValue` turns what `JSON.parse` gives into the `MermaidValue` of a site
+config. A source that does not parse throws `MermaidParseException`.
+
+`lookPaint(fill, stroke)`, `textMetrics(width, ascent, descent)` and `mermaidIcon(body, { width, height })` make the
+values a look, an `ITextMeasurer` and an `IIconProvider` give. `timeSpanFromSeconds` makes the `TimeSpan` of
+`ResourceLimits.renderDeadline`, and `animationFrameAt` and `animationStateAt` give an `AnimatedSvg` at a time in
+seconds. The package also exports `CancellationToken`, which an `ILayoutEngine` takes, `TimeSpan`, and the public types of
+the .NET API, such as `RenderOptions`, `MermaidDocument` and the documents of each diagram type.
 
 The other members of those types are the transpiled .NET API. A method that .NET overloads is named by its parameter
 types, as `renderSvgMermaidDocumentRenderOptionsCancellationToken`, a span of characters is a `Uint16Array` with an

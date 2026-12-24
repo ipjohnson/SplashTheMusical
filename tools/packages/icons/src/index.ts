@@ -46,7 +46,7 @@ function bundled(name: string): MermaidIcon | null {
 	}
 	let pack = packs.get(file);
 	if (pack === undefined) {
-		pack = IconPack.fromIconifyJsonStringString(readFileSync(new URL(`../packs/${file}`, import.meta.url), 'utf8'), null);
+		pack = IconPack.fromIconifyJson(readFileSync(new URL(`../packs/${file}`, import.meta.url), 'utf8'), null);
 		packs.set(file, pack);
 	}
 	return pack.getIcon(parts[1]);

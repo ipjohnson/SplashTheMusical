@@ -31,13 +31,19 @@ held to the SVGs that the .NET package of the same version draws.
 
 ## The package splash_the_musical
 
-`renderSvg`, `render`, `renderDocument`, `parse`, `tryParse`, `write` and `expandAnimation` take a string, or a parsed
-document, and the named arguments `options` and `mermaid`. They use `Mermaid.default_` when they are given no
-`Mermaid`. `createMermaid` builds one of the parts it is given, as
-[Extending STM](/guide/extending/#registering-an-extension) shows. The library also exports the public types of the
-.NET API, with the members C# gives them. A method that .NET overloads is named by its parameter types, as
-`resolveStylesMermaidDocumentRenderOptions`, a span of characters is a `Uint16List` with an offset and a length, and a
-member named by a keyword takes a trailing underscore, as `Mermaid.default_`.
+`renderSvg`, `render`, `renderDocument`, `renderDocumentSvg`, `parse`, `tryParse`, `write` and `expandAnimation` take a
+string, or a parsed document, and the named arguments `options` and `mermaid`. They use `Mermaid.default_` when they are
+given no `Mermaid`. `createMermaid` builds one of the parts it is given, as
+[Extending STM](/guide/extending/#registering-an-extension) shows, and `mermaidValue` turns what `jsonDecode` gives into
+the `MermaidValue` of a site config. `resolveStyles`, `resolveTypeStyles`, `lookPaint`, `textMetrics`, `mermaidIcon`,
+`timeSpanFromSeconds`, `animationFrameAt` and `animationStateAt` stand in for the C# members that .NET overloads or that
+take a default, and the library exports the `CancellationToken` and `TimeSpan` they and `ILayoutEngine` take. The
+package README lists them.
+
+The library also exports the public types of the .NET API, with the members C# gives them. Another method that .NET
+overloads is named by its parameter types, as `renderSvgMermaidDocumentRenderOptionsCancellationToken`, a span of
+characters is a `Uint16List` with an offset and a length, and a member named by a keyword takes a trailing underscore,
+as `Mermaid.default_`.
 
 A layout can take longer than a frame, so an app renders off its UI isolate. A `Mermaid` holds what it resolved, so an
 isolate that renders many diagrams keeps one, and `Isolate.run` serves a single render:

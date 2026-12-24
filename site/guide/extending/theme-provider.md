@@ -115,7 +115,7 @@ import 'package:splash_the_musical/splash_the_musical.dart';
 
 void main() {
   final mermaid = createMermaid(
-    options: MermaidOptions()..siteConfig = MermaidValue.fromEntries({'theme': MermaidValue.fromString('acme')}),
+    options: MermaidOptions()..siteConfig = mermaidValue({'theme': 'acme'}),
     themes: AcmeThemes(),
   );
   print(renderSvg('flowchart LR\n  a[Order] --> b[Ship]', mermaid: mermaid));

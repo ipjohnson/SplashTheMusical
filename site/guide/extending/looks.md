@@ -169,13 +169,10 @@ class RoomyLook implements IDiagramLook {
 
   // Under the site config, the front matter and the directives, which override it unless lockedKeys locks a key.
   @override
-  final MermaidValue? configDefaults = MermaidValue.fromEntries({
-    'theme': MermaidValue.fromString('neutral'),
-    'fontFamily': MermaidValue.fromString('Liberation Sans, Arial, sans-serif'),
-    'flowchart': MermaidValue.fromEntries({
-      'nodeSpacing': MermaidValue.fromNumber(80),
-      'rankSpacing': MermaidValue.fromNumber(90),
-    }),
+  final MermaidValue? configDefaults = mermaidValue({
+    'theme': 'neutral',
+    'fontFamily': 'Liberation Sans, Arial, sans-serif',
+    'flowchart': {'nodeSpacing': 80, 'rankSpacing': 90},
   });
 
   @override

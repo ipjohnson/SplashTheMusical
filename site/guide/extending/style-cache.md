@@ -82,8 +82,8 @@ void main() {
 ## Resolving styles once
 
 A host that renders many documents of one type and config resolves their styles once and passes them to each render,
-which then skips the cache. TypeScript and Dart name `ResolveStyles` by its parameters,
-`resolveStylesMermaidDocumentRenderOptions`, and `ResolveStyles` of a type's id `resolveStylesStringRenderOptions`:
+which then skips the cache. In TypeScript and Dart, `ResolveStyles` of a document is the function `resolveStyles`, and
+`ResolveStyles` of a type's id is `resolveTypeStyles`:
 
 ::: code-group
 
@@ -98,14 +98,14 @@ string svg = mermaid.RenderSvg(document, new RenderOptions { Styles = styles });
 ```
 
 ```ts [TypeScript]
-import { RenderOptions, createMermaid, parse, renderDocument } from 'splash-the-musical';
+import { RenderOptions, createMermaid, parse, renderDocumentSvg, resolveStyles } from 'splash-the-musical';
 
 const mermaid = createMermaid();
 const document = parse('---\nconfig:\n  theme: dark\n---\npie\n  "a": 1\n  "b": 2', undefined, mermaid);
 const options = new RenderOptions();
-options.styles = mermaid.resolveStylesMermaidDocumentRenderOptions(document, null);
+options.styles = resolveStyles(document, undefined, mermaid);
 
-const svg = renderDocument(document, options, mermaid).svg;
+const svg = renderDocumentSvg(document, options, mermaid);
 ```
 
 ```dart [Dart]
@@ -114,9 +114,9 @@ import 'package:splash_the_musical/splash_the_musical.dart';
 void main() {
   final mermaid = createMermaid();
   final document = parse('---\nconfig:\n  theme: dark\n---\npie\n  "a": 1\n  "b": 2', mermaid: mermaid);
-  final styles = mermaid.resolveStylesMermaidDocumentRenderOptions(document, null);
+  final styles = resolveStyles(document, mermaid: mermaid);
 
-  print(renderDocument(document, options: RenderOptions()..styles = styles, mermaid: mermaid).svg);
+  print(renderDocumentSvg(document, options: RenderOptions()..styles = styles, mermaid: mermaid));
 }
 ```
 

@@ -29,7 +29,7 @@ svg = Mermaid.Default.RenderSvg(source, new RenderOptions
 ```
 
 ```ts [TypeScript]
-import { MermaidOptions, RenderOptions, ResourceLimits, createMermaid, renderSvg } from 'splash-the-musical';
+import { MermaidOptions, RenderOptions, ResourceLimits, createMermaid, renderSvg, timeSpanFromSeconds } from 'splash-the-musical';
 
 // The default limits: a 5 second RenderDeadline, 5,000 elements, 20,000 nodes after layout and the others below.
 let svg = renderSvg(source);
@@ -39,9 +39,9 @@ const trustedOptions = new MermaidOptions();
 trustedOptions.limits = ResourceLimits.unlimited;
 const trusted = createMermaid({ options: trustedOptions });
 
-// Or for one call: no more than 500 elements and the default limits otherwise.
+// Or for one call: a longer deadline and the default limits otherwise.
 const limits = ResourceLimits.default_.copy();
-limits.maxElements = 500;
+limits.renderDeadline = timeSpanFromSeconds(20);
 const options = new RenderOptions();
 options.limits = limits;
 svg = renderSvg(source, options);
@@ -57,16 +57,18 @@ void main() {
   // A host's own limits for every call of one instance, here none at all for trusted input.
   final trusted = createMermaid(options: MermaidOptions()..limits = ResourceLimits.unlimited);
 
-  // Or for one call: no more than 500 elements and the default limits otherwise.
-  svg = renderSvg(source, options: RenderOptions()..limits = (ResourceLimits.default_.copy()..maxElements = 500));
+  // Or for one call: a longer deadline and the default limits otherwise.
+  final limits = ResourceLimits.default_.copy()..renderDeadline = timeSpanFromSeconds(20);
+  svg = renderSvg(source, options: RenderOptions()..limits = limits);
   print('$svg $trusted');
 }
 ```
 
 :::
 
-The TypeScript and Dart packages export neither `CancellationToken` nor `TimeSpan`. Their functions take no token, and
-a host there keeps the 5 second `RenderDeadline` or turns it off with `null`, as `ResourceLimits.unlimited` does.
+The functions of the TypeScript and Dart packages take no token, because a render there runs to its end before it
+returns. A host there bounds a call with `renderDeadline`, the `TimeSpan` that `timeSpanFromSeconds` makes, or turns
+it off with `null`, as `ResourceLimits.unlimited` does.
 
 A call that exceeds a limit throws `MermaidResourceLimitException`. Its `LimitName` names the limit, and its
 `ObservedValue` and `LimitValue` give the two numbers. It is a `MermaidParseException`, so a host that catches that

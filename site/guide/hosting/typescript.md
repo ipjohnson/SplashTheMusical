@@ -14,10 +14,11 @@ package of the same version draws.
 npm install splash-the-musical
 ```
 
-`renderSvg`, `render`, `renderDocument`, `parse`, `tryParse`, `write` and `expandAnimation` take a string, or a parsed
-document, then optional options and a `Mermaid`, and use `Mermaid.default_` when they are given none. `createMermaid`
-builds a `Mermaid` of the parts it is given, as [Extending STM](/guide/extending/#registering-an-extension) shows, and
-`mermaidValue` turns what `JSON.parse` gives into the `MermaidValue` of a site config:
+`renderSvg`, `render`, `renderDocument`, `renderDocumentSvg`, `parse`, `tryParse`, `write` and `expandAnimation` take a
+string, or a parsed document, then optional options and a `Mermaid`, and use `Mermaid.default_` when they are given
+none. `createMermaid` builds a `Mermaid` of the parts it is given, as
+[Extending STM](/guide/extending/#registering-an-extension) shows, and `mermaidValue` turns what `JSON.parse` gives into
+the `MermaidValue` of a site config:
 
 ```ts
 import { MermaidOptions, createMermaid, mermaidValue, renderSvg } from 'splash-the-musical';
@@ -29,11 +30,15 @@ const mermaid = createMermaid({ options });
 const svg = renderSvg(source, undefined, mermaid);
 ```
 
+`resolveStyles`, `resolveTypeStyles`, `lookPaint`, `textMetrics`, `mermaidIcon`, `timeSpanFromSeconds`,
+`animationFrameAt` and `animationStateAt` stand in for the C# members that .NET overloads or that take a default, and
+the package exports the `CancellationToken` and `TimeSpan` they and `ILayoutEngine` take. The package README lists them.
+
 The package also exports the public types of the .NET API, such as `RenderOptions` and the documents of each diagram
-type, with the members C# gives them. A method that .NET overloads is named by its parameter types, as
-`resolveStylesMermaidDocumentRenderOptions`. A span of characters is a `Uint16Array` with an offset and a length, and a
-member named by a keyword takes a trailing underscore, as `Mermaid.default_`. The subpaths `splash-the-musical/core`
-and `splash-the-musical/layout` export every type of the core and of the layout project, and
+type, with the members C# gives them. Another method that .NET overloads is named by its parameter types, as
+`renderSvgMermaidDocumentRenderOptionsCancellationToken`. A span of characters is a `Uint16Array` with an offset and a
+length, and a member named by a keyword takes a trailing underscore, as `Mermaid.default_`. The subpaths
+`splash-the-musical/core` and `splash-the-musical/layout` export every type of the core and of the layout project, and
 `splash-the-musical/viewer` the viewers' shared kernel.
 
 ## Rendering in a worker

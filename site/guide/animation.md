@@ -481,7 +481,7 @@ static void Draw(string svg)
 ```
 
 ```ts [TypeScript]
-import { RenderOptions, SvgOutput, render } from 'splash-the-musical';
+import { RenderOptions, SvgOutput, animationFrameAt, render } from 'splash-the-musical';
 
 const options = new RenderOptions();
 options.output = SvgOutput.attributes;
@@ -499,6 +499,7 @@ if (!rendered.isAnimated) {
 	const manifest = animated.manifest; // The steps, their labels and the tracks.
 	const bundle = animated.writeBundle(); // The manifest with every SVG's text inlined, as one JSON document.
 	const still = animated.frameAtStep(2); // The still at the end of the third step.
+	const frame = animationFrameAt(animated, 1.5); // The still 1.5 seconds into the cycle.
 }
 
 // The host's own drawing, such as an img element's src or a canvas.
@@ -534,8 +535,8 @@ void draw(String svg) {}
 
 :::
 
-TypeScript and Dart name the base `base_`. Dart's `animationFrameAt` and `animationStateAt` take the time in seconds.
-The TypeScript package exports no `TimeSpan`, so its tab leaves `frameAt` and `stateAt` out.
+TypeScript and Dart name the base `base_`. Their functions `animationFrameAt` and `animationStateAt` give `FrameAt` and
+`StateAt` of a time in seconds.
 
 `rendered.Svg` is the SVG of the output the options name, the string `RenderSvg` gives. In the stylesheet output it
 plays the animation with CSS in a browser. The base, the layers and the manifest are always in the attribute output

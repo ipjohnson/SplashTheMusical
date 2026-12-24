@@ -24,7 +24,7 @@ mermaid.RenderSvg(document, buffer);
 ```
 
 ```ts [TypeScript]
-import { RenderOptions, parse, renderDocument, renderSvg } from 'splash-the-musical';
+import { RenderOptions, parse, renderDocumentSvg, renderSvg } from 'splash-the-musical';
 
 function withId(svgId: string): RenderOptions {
 	const options = new RenderOptions();
@@ -38,7 +38,7 @@ const refund = renderSvg('flowchart LR\n  a[Refund] --> b[Credit]', withId('refu
 
 // Or parse once and render the document.
 const document = parse('pie\n  "Cats": 3\n  "Dogs": 2');
-const pie = renderDocument(document).svg;
+const pie = renderDocumentSvg(document);
 ```
 
 ```dart [Dart]
@@ -51,7 +51,7 @@ void main() {
 
   // Or parse once and render the document.
   final document = parse('pie\n  "Cats": 3\n  "Dogs": 2');
-  final pie = renderDocument(document).svg;
+  final pie = renderDocumentSvg(document);
   print([order, refund, pie]);
 }
 ```

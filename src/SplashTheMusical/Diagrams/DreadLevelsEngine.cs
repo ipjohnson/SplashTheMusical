@@ -69,14 +69,14 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 
 	public string Name => GraphLayoutChoice.DreadLevels;
 
-	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => Layout(graph, null, null, cancellationToken);
+	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => LayoutWith(graph, null, null, cancellationToken);
 
 	/// <summary>
 	/// Lays out <paramref name="graph"/> with the settings of the config's <paramref name="dread"/> block, or with none
 	/// of them without it. <paramref name="closedGroups"/> holds the index of each node that stands for a collapsed
 	/// group, which is laid out as a group is, or null for none.
 	/// </summary>
-	public void Layout(LayoutGraph graph, DreadConfig? dread, IReadOnlyList<int>? closedGroups, CancellationToken cancellationToken)
+	public void LayoutWith(LayoutGraph graph, DreadConfig? dread, IReadOnlyList<int>? closedGroups, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(graph);
 		cancellationToken.ThrowIfCancellationRequested();

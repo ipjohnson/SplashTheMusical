@@ -66,7 +66,7 @@ void main() {
 
   final mermaid = createMermaid(
     options: MermaidOptions()
-      ..siteConfig = MermaidValue.fromEntries({'fontFamily': MermaidValue.fromString('IBM Plex Sans')})
+      ..siteConfig = mermaidValue({'fontFamily': 'IBM Plex Sans'})
       ..output = (SvgOutput.attributes.copy()..fontFamily = 'IBM Plex Sans'),
     textMeasurer: measurer,
   );
@@ -112,11 +112,11 @@ sealed class MonospaceMeasurer : ITextMeasurer
 ```
 
 ```ts [TypeScript]
-import { FontSpec, MermaidOptions, SvgOutput, TextMetrics, createMermaid, renderSvg, type ITextMeasurer } from 'splash-the-musical';
+import { FontSpec, MermaidOptions, SvgOutput, createMermaid, renderSvg, textMetrics, type ITextMeasurer, type TextMetrics } from 'splash-the-musical';
 
 class MonospaceMeasurer implements ITextMeasurer {
   measure(text: Uint16Array, offset: number, length: number, font: FontSpec): TextMetrics {
-    const metrics = new TextMetrics().ofDoubleDoubleDouble(length * font.size * 0.6, font.size * 0.8, font.size * 0.2);
+    const metrics = textMetrics(length * font.size * 0.6, font.size * 0.8, font.size * 0.2);
     metrics.xHeight = font.size * 0.5;
     return metrics;
   }
@@ -146,7 +146,7 @@ void main() {
 class MonospaceMeasurer implements ITextMeasurer {
   @override
   TextMetrics measure(Uint16List text, int offset, int length, FontSpec font) =>
-      TextMetrics.ofDoubleDoubleDouble(length * font.size * 0.6, font.size * 0.8, font.size * 0.2)
+      textMetrics(length * font.size * 0.6, font.size * 0.8, font.size * 0.2)
         ..xHeight = font.size * 0.5;
 }
 ```

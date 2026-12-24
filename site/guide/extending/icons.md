@@ -13,8 +13,8 @@ packs.
 
 `IconPack.FromIconifyJson` reads an [Iconify](https://iconify.design/) JSON icon set, such as the `icons.json` of the
 npm package `@iconify-json/logos`. `new IconPack` makes a pack from icons the host writes itself. `With` gives a
-registry of `IconRegistry.Default`'s packs and the new ones. TypeScript and Dart name `FromIconifyJson`,
-`MermaidIcon`'s constructor and `With` by their parameters, and take every argument C# gives a default:
+registry of `IconRegistry.Default`'s packs and the new ones. In TypeScript and Dart, `With` is `withPacks`,
+`FromIconifyJson` takes the prefix or `null`, and the function `mermaidIcon` makes an icon with C#'s defaults:
 
 ::: code-group
 
@@ -38,13 +38,12 @@ string svg = mermaid.RenderSvg("""
 
 ```ts [TypeScript]
 import { readFileSync } from 'node:fs';
-import { IconPack, IconRegistry, MermaidIcon, createMermaid, renderSvg } from 'splash-the-musical';
+import { IconPack, IconRegistry, createMermaid, mermaidIcon, renderSvg } from 'splash-the-musical';
 
-const logos = IconPack.fromIconifyJsonStringString(readFileSync('logos.json', 'utf8'), null);
-const rocket = new MermaidIcon().ofStringDoubleDoubleDoubleDoubleIntBoolBool(
-  '<path fill="currentColor" d="M12 2c3 2 5 6 5 10l-5 5-5-5c0-4 2-8 5-10z"/>', 24, 24, 0, 0, 0, false, false);
+const logos = IconPack.fromIconifyJson(readFileSync('logos.json', 'utf8'), null);
+const rocket = mermaidIcon('<path fill="currentColor" d="M12 2c3 2 5 6 5 10l-5 5-5-5c0-4 2-8 5-10z"/>', { width: 24, height: 24 });
 const brand = new IconPack('brand', [['rocket', rocket]]);
-const icons = IconRegistry.default_.with_([logos, brand]);
+const icons = IconRegistry.default_.withPacks([logos, brand]);
 
 const mermaid = createMermaid({ icons });
 const svg = renderSvg(`
@@ -59,11 +58,10 @@ import 'dart:io';
 import 'package:splash_the_musical/splash_the_musical.dart';
 
 void main() {
-  final logos = IconPack.fromIconifyJsonStringString(File('logos.json').readAsStringSync(), null);
-  final rocket = MermaidIcon.ofStringDoubleDoubleDoubleDoubleIntBoolBool(
-      '<path fill="currentColor" d="M12 2c3 2 5 6 5 10l-5 5-5-5c0-4 2-8 5-10z"/>', 24, 24, 0, 0, 0, false, false);
+  final logos = IconPack.fromIconifyJson(File('logos.json').readAsStringSync(), null);
+  final rocket = mermaidIcon('<path fill="currentColor" d="M12 2c3 2 5 6 5 10l-5 5-5-5c0-4 2-8 5-10z"/>', width: 24, height: 24);
   final brand = IconPack('brand', [('rocket', rocket)]);
-  final icons = IconRegistry.default_.with_([logos, brand]);
+  final icons = IconRegistry.default_.withPacks([logos, brand]);
 
   final mermaid = createMermaid(icons: icons);
   print(renderSvg('''
@@ -108,11 +106,10 @@ sealed class StatusIcons : IIconProvider
 ```
 
 ```ts [TypeScript]
-import { MermaidIcon, createMermaid, renderSvg, type IIconProvider } from 'splash-the-musical';
+import { createMermaid, mermaidIcon, renderSvg, type IIconProvider, type MermaidIcon } from 'splash-the-musical';
 
 function circle(fill: string): MermaidIcon {
-  return new MermaidIcon().ofStringDoubleDoubleDoubleDoubleIntBoolBool(
-    `<circle cx="8" cy="8" r="7" fill="${fill}"/>`, 16, 16, 0, 0, 0, false, false);
+  return mermaidIcon(`<circle cx="8" cy="8" r="7" fill="${fill}"/>`);
 }
 
 class StatusIcons implements IIconProvider {
@@ -138,8 +135,7 @@ void main() {
   print(renderSvg('flowchart LR\n  a@{ icon: "status:ok", label: "Build" }', mermaid: mermaid));
 }
 
-MermaidIcon circle(String fill) => MermaidIcon.ofStringDoubleDoubleDoubleDoubleIntBoolBool(
-    '<circle cx="8" cy="8" r="7" fill="$fill"/>', 16, 16, 0, 0, 0, false, false);
+MermaidIcon circle(String fill) => mermaidIcon('<circle cx="8" cy="8" r="7" fill="$fill"/>');
 
 class StatusIcons implements IIconProvider {
   final Map<String, MermaidIcon> _icons = {

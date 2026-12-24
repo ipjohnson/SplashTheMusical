@@ -40,9 +40,7 @@ A host adds an engine by implementing `ILayoutEngine`. `Layout` gets a `LayoutGr
 edges with their labels. It writes each node's centre, each group's box, each edge's route and each label's centre
 into it. STM then draws the result with its own shapes, markers, labels and looks.
 
-In TypeScript and Dart the interface's method is `layoutLayoutGraphCancellationToken`. The packages do not export
-`CancellationToken`, so a TypeScript engine types the token by the member it calls, and a Dart engine takes it as
-`dynamic`.
+In TypeScript and Dart the method is `layout`, and both packages export the `CancellationToken` it takes.
 
 This engine puts the nodes in one row in the diagram's order and draws each edge straight:
 
@@ -112,14 +110,14 @@ sealed class RowEngine : ILayoutEngine
 ```
 
 ```ts [TypeScript]
-import { type ILayoutEngine, LayoutGraph, LayoutGroup, LayoutNode } from 'splash-the-musical';
+import { CancellationToken, type ILayoutEngine, LayoutGraph, LayoutGroup, LayoutNode } from 'splash-the-musical';
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
 class RowEngine implements ILayoutEngine {
 	readonly name = 'row';
 
-	layoutLayoutGraphCancellationToken(graph: LayoutGraph, cancellationToken: { throwIfCancellationRequested(): void }): void {
+	layout(graph: LayoutGraph, cancellationToken: CancellationToken): void {
 		let x = 0;
 		for (const node of graph.nodes) {
 			cancellationToken.throwIfCancellationRequested();
@@ -186,7 +184,7 @@ final class RowEngine implements ILayoutEngine {
   String get name => 'row';
 
   @override
-  void layoutLayoutGraphCancellationToken(LayoutGraph graph, dynamic cancellationToken) {
+  void layout(LayoutGraph graph, CancellationToken cancellationToken) {
     var x = 0.0;
     for (final node in graph.nodes) {
       cancellationToken.throwIfCancellationRequested();
@@ -283,7 +281,7 @@ final mermaid = createMermaid(layoutEngines: [RowEngine()]);
 
 final rowOnly = createMermaid(
   options: MermaidOptions()
-    ..siteConfig = MermaidValue.fromEntries({'layout': MermaidValue.fromString('row')})
+    ..siteConfig = mermaidValue({'layout': 'row'})
     ..lockedKeys = ['layout'],
   layoutEngines: [RowEngine()],
 );

@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Text;
 using System.Text.Json;
+using InauguralSwim;
 
 namespace SplashTheMusical.Icons;
 
@@ -62,7 +63,7 @@ public sealed class IconPack
 	public static IconPack FromIconifyJson(string json, string? prefix = null)
 	{
 		ArgumentNullException.ThrowIfNull(json);
-		return FromIconifyJson(Encoding.UTF8.GetBytes(json), prefix);
+		return ReadIconifyJson(Encoding.UTF8.GetBytes(json), prefix);
 	}
 
 	/// <summary>
@@ -74,7 +75,10 @@ public sealed class IconPack
 	/// <param name="utf8Json">The icon set as UTF-8 JSON.</param>
 	/// <param name="prefix">The prefix to register the pack under, as <c>registerIconPacks</c>' <c>name</c>. Default: the set's <c>prefix</c>.</param>
 	/// <exception cref="FormatException">The JSON is malformed, is not an icon set, or has no prefix and none is given.</exception>
-	public static IconPack FromIconifyJson(ReadOnlySpan<byte> utf8Json, string? prefix = null)
+	[DotNetOnly]
+	public static IconPack FromIconifyJson(ReadOnlySpan<byte> utf8Json, string? prefix = null) => ReadIconifyJson(utf8Json, prefix);
+
+	private static IconPack ReadIconifyJson(ReadOnlySpan<byte> utf8Json, string? prefix)
 	{
 		IconifySet set;
 		try

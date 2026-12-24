@@ -39,16 +39,16 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 
 	public string Name => GraphLayoutChoice.Dread;
 
-	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => Layout(graph, null, null, cancellationToken);
+	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => LayoutWith(graph, null, null, cancellationToken);
 
 	/// <summary>Lays out <paramref name="graph"/> with the engine buffers <paramref name="pool"/> keeps, or with new ones without it.</summary>
-	public void Layout(LayoutGraph graph, DagreScratch? pool, CancellationToken cancellationToken) => Layout(graph, pool, null, cancellationToken);
+	public void LayoutWith(LayoutGraph graph, DagreScratch? pool, CancellationToken cancellationToken) => LayoutWith(graph, pool, null, cancellationToken);
 
 	/// <summary>
 	/// Lays out <paramref name="graph"/> with the engine buffers <paramref name="pool"/> keeps, or with new ones without
 	/// it, and with the settings of the config's <paramref name="dread"/> block, or with none of them without it.
 	/// </summary>
-	public void Layout(LayoutGraph graph, DagreScratch? pool, DreadConfig? dread, CancellationToken cancellationToken)
+	public void LayoutWith(LayoutGraph graph, DagreScratch? pool, DreadConfig? dread, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(graph);
 		cancellationToken.ThrowIfCancellationRequested();

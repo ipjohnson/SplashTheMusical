@@ -117,7 +117,7 @@ const styled = createMermaid({ options: styledOptions, textMeasurer: measurer })
 
 ```dart [Dart] continues
 Mermaid styled() {
-  final site = MermaidValue.fromEntries({'fontFamily': MermaidValue.fromString('IBM Plex Sans')});
+  final site = mermaidValue({'fontFamily': 'IBM Plex Sans'});
   return createMermaid(options: MermaidOptions()..siteConfig = site, textMeasurer: plexSans());
 }
 ```
