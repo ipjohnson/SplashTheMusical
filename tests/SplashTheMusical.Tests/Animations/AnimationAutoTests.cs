@@ -92,6 +92,19 @@ public class AnimationAutoTests
 	}
 
 	[VerifyTest]
+	[Row("flowchart/docs-flowchart-007")]
+	[Row("pie/docs-pie-001")]
+	public void TrueIsAuto(string corpusCase)
+	{
+		var source = Source("true", corpusCase);
+		var animation = Mermaid.Default.Parse(source).Animation!;
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Tracks.Should().NotBeEmpty();
+
+		Mermaid.Default.ExpandAnimation(source).Should().Be(Mermaid.Default.ExpandAnimation(Source("auto", corpusCase)));
+	}
+
+	[VerifyTest]
 	public void AutoOnTheLoginRequestFlowchartWalksEachEdgeCaptionedByItsLabel()
 	{
 		var auto = Mermaid.Default.Parse($"---\nanimation: auto\n---\n{LoginRequest}").Animation!;
