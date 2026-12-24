@@ -7,9 +7,14 @@ STM a measurer for it, so the boxes fit that font.
 ## Measure with your font's files
 
 `FontFileTextMeasurer` reads one font file per face, such as a regular and a bold one. Name the same family in
-`SvgOutput.FontFamily`, which the [attribute output](/guide/attribute-output) writes as `font-family` on each `text`:
+`SvgOutput.FontFamily`, which the [attribute output](/guide/attribute-output) writes as `font-family` on each `text`.
+The host reads the bytes: C# from a file, a page with `fetch`, node with `readFile`, and a Flutter app from its
+assets with `rootBundle.load`. TypeScript takes each file as an `Int32Array` and Dart as an `Int32List`, one element
+per byte:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 using SplashTheMusical.Text;
 
@@ -20,7 +25,48 @@ var mermaid = new Mermaid(
 	textMeasurer: measurer);
 ```
 
-`FontFileTextMeasurer.FromStreams` reads streams instead, such as a font embedded in an assembly:
+```ts [TypeScript]
+import { FontFileTextMeasurer, MermaidOptions, SvgOutput, createMermaid } from 'splash-the-musical';
+
+// In node, readFile of node:fs/promises gives the same bytes.
+async function fontFile(url: string): Promise<Int32Array> {
+	const response = await fetch(url);
+	return Int32Array.from(new Uint8Array(await response.arrayBuffer()));
+}
+
+const faces = await Promise.all(['/fonts/IBMPlexSans-Regular.ttf', '/fonts/IBMPlexSans-Bold.ttf'].map(fontFile));
+const measurer = FontFileTextMeasurer.fromBytes('IBM Plex Sans', faces);
+const output = SvgOutput.attributes.copy();
+output.fontFamily = 'IBM Plex Sans';
+const options = new MermaidOptions();
+options.output = output;
+const mermaid = createMermaid({ options, textMeasurer: measurer });
+```
+
+```dart [Dart]
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+// A Flutter app reads an asset with rootBundle.load and passes its buffer.asUint8List().
+FontFileTextMeasurer plexSans() {
+  final files = ['IBMPlexSans-Regular.ttf', 'IBMPlexSans-Bold.ttf'].map((name) => File(name).readAsBytesSync());
+  return FontFileTextMeasurer.fromBytes('IBM Plex Sans', [for (final bytes in files) Int32List.fromList(bytes)]);
+}
+
+void main() {
+  final mermaid = createMermaid(
+    options: MermaidOptions()..output = (SvgOutput.attributes.copy()..fontFamily = 'IBM Plex Sans'),
+    textMeasurer: plexSans(),
+  );
+  print(renderSvg(source, mermaid: mermaid));
+}
+```
+
+:::
+
+In C#, `FontFileTextMeasurer.FromStreams` reads streams instead, such as a font embedded in an assembly:
 
 ```csharp continues
 using var regular = typeof(Program).Assembly.GetManifestResourceStream("MyApp.Fonts.IBMPlexSans-Regular.ttf")!;
@@ -35,7 +81,7 @@ The measurer reads `hmtx`, `cmap`, the `GPOS` `kern` feature or the `kern` table
 so TrueType and CFF fonts both work. Built from the Liberation Sans files, it measures what STM's default measurer
 measures.
 
-With dependency injection, register the measurer as the `ITextMeasurer` before or after `AddSplashTheMusical`:
+In C# with dependency injection, register the measurer as the `ITextMeasurer` before or after `AddSplashTheMusical`:
 
 ```csharp continues
 services.AddSingleton<ITextMeasurer>(measurer);
@@ -51,13 +97,32 @@ services.ConfigureMermaid(options => options with
 The stylesheet output names the font of the diagram's config, `fontFamily`, in its stylesheet. Set it in the site
 config so a browser draws every diagram in the font the measurer measured:
 
-```csharp continues
+::: code-group
+
+```csharp [C#] continues
 var site = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
 {
 	["fontFamily"] = MermaidValue.FromString("IBM Plex Sans"),
 });
 var styled = new Mermaid(new MermaidOptions { SiteConfig = site }, textMeasurer: measurer);
 ```
+
+```ts [TypeScript] continues
+import { mermaidValue } from 'splash-the-musical';
+
+const styledOptions = new MermaidOptions();
+styledOptions.siteConfig = mermaidValue({ fontFamily: 'IBM Plex Sans' });
+const styled = createMermaid({ options: styledOptions, textMeasurer: measurer });
+```
+
+```dart [Dart] continues
+Mermaid styled() {
+  final site = MermaidValue.fromEntries({'fontFamily': MermaidValue.fromString('IBM Plex Sans')});
+  return createMermaid(options: MermaidOptions()..siteConfig = site, textMeasurer: plexSans());
+}
+```
+
+:::
 
 A diagram can set its own `fontFamily` in its front matter. [Strict styling](/guide/strict-styling) drops it.
 
@@ -71,5 +136,6 @@ Open Font License 1.1, which lets an app bundle them with the license text. The
 ## Your own measurer
 
 `ITextMeasurer` has one method, `Measure`, which gives the `TextMetrics` of a run of text in a `FontSpec`: its family,
-size, weight and style. A host that measures text another way, such as with its UI toolkit, implements it and passes it
+size, weight and style. In TypeScript and Dart the text is a `Uint16Array` or `Uint16List` of UTF-16 code units with an
+offset and a length. A host that measures text another way, such as with its UI toolkit, implements it and passes it
 as `textMeasurer`. It must give the same result for the same text and font every time, and be safe on any thread.
