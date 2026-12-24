@@ -1,5 +1,3 @@
-using SplashTheMusical.Levels;
-
 namespace SplashTheMusical.Config;
 
 /// <summary>
@@ -29,16 +27,17 @@ internal sealed class LevelConfig
 	/// </summary>
 	public string? Focus { get; init; }
 
-	/// <summary>The frame's width. Null is <see cref="LevelFrame.Default"/>'s, 640.</summary>
+	/// <summary>The frame's width. Null is <c>LevelFrame.Default</c>'s, 640.</summary>
 	public double? Width { get; init; }
 
-	/// <summary>The frame's height. Null is <see cref="LevelFrame.Default"/>'s, 360.</summary>
+	/// <summary>The frame's height. Null is <c>LevelFrame.Default</c>'s, 360.</summary>
 	public double? Height { get; init; }
 
-	/// <summary>The rows of a page. Null is <see cref="LevelFrame.Default"/>'s, 8.</summary>
+	/// <summary>The rows of a page. Null is <c>LevelFrame.Default</c>'s, 8.</summary>
 	public double? Rows { get; init; }
 
 	/// <summary>Whether the block sets any part of the frame.</summary>
+	/// <remarks>The config does not reach <c>SplashTheMusical.Levels</c>, whose drawing reaches the documents that reach the config, so the module checks the frame.</remarks>
 	internal bool SetsFrame => Width is not null || Height is not null || Rows is not null;
 
 	/// <summary>Whether <paramref name="key"/> is the key of a type's block.</summary>
@@ -92,24 +91,5 @@ internal sealed class LevelConfig
 			Height = ConfigValues.ReadNumber(value[HeightKey]),
 			Rows = ConfigValues.ReadNumber(value[RowsKey]),
 		};
-	}
-
-	/// <summary>
-	/// The frame the block sets, with <see cref="LevelFrame.Default"/>'s size where it sets none, or <c>null</c> with
-	/// the reason in <paramref name="problem"/> when the frame cannot be drawn.
-	/// </summary>
-	internal LevelFrame? Frame(out string? problem)
-	{
-		var standard = LevelFrame.Default;
-		var rows = Rows ?? standard.Rows;
-		if (rows < 1 || rows > int.MaxValue || Math.Floor(rows) != rows)
-		{
-			problem = $"Its rows are {JsNumber.ToString(rows)}, and a page holds a whole number of rows from 1.";
-			return null;
-		}
-
-		var frame = new LevelFrame(Width ?? standard.Width, Height ?? standard.Height, (int)rows);
-		problem = LevelRenderer.Problem(frame);
-		return problem is null ? frame : null;
 	}
 }

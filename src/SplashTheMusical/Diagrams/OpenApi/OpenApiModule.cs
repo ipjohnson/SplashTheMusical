@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Config;
 using SplashTheMusical.Levels;
 using SplashTheMusical.Rendering;
 
@@ -54,7 +55,7 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 		var frame = LevelFrame.Default;
 		if (block.SetsFrame)
 		{
-			if (block.Frame(out var problem) is { } set)
+			if (Frame(block, out var problem) is { } set)
 			{
 				frame = set;
 			}
@@ -73,6 +74,25 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 		}
 
 		return new OpenApiLayout(trail, frame) { ViewBox = new SvgViewBox(0, 0, frame.Width, frame.Height) };
+	}
+
+	/// <summary>
+	/// The frame <paramref name="block"/> sets, with <see cref="LevelFrame.Default"/>'s size where it sets none, or
+	/// <c>null</c> with the reason in <paramref name="problem"/> when the frame cannot be drawn.
+	/// </summary>
+	internal static LevelFrame? Frame(LevelConfig block, out string? problem)
+	{
+		var standard = LevelFrame.Default;
+		var rows = block.Rows ?? standard.Rows;
+		if (rows < 1 || rows > int.MaxValue || Math.Floor(rows) != rows)
+		{
+			problem = $"Its rows are {JsNumber.ToString(rows)}, and a page holds a whole number of rows from 1.";
+			return null;
+		}
+
+		var frame = new LevelFrame(block.Width ?? standard.Width, block.Height ?? standard.Height, (int)rows);
+		problem = LevelRenderer.Problem(frame);
+		return problem is null ? frame : null;
 	}
 
 	public override void Render(OpenApiDocument document, OpenApiLayout layout, SvgWriter svg, DiagramRenderContext context)

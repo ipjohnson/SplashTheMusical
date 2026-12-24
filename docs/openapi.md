@@ -195,6 +195,6 @@ change any of them.
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSpec.cs` | Resolves a `$ref` within the spec |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiLevels.cs` | Maps the paths, operations, parameters, bodies and responses onto levels |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSchemas.cs` | Maps a schema onto a level of its fields, and gives a schema's type |
-| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: reads the `openapi` block and the focus, and draws the level |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: reads the `openapi` block and the focus, checks the frame, and draws the level |
 | `src/SplashTheMusical/Config/LevelConfig.cs` | The `openapi` block |
 | `src/SplashTheMusical/Levels` | The level model, the trail and its focus, and the drawing |
