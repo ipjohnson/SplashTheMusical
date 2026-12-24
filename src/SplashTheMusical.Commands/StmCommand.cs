@@ -15,7 +15,7 @@ public static class StmCommand
 	public const string Usage = """
 		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name] [--data name=file]
 		       stm render [input] -o file.png [--png] [--scale n] [--font file]... [--look name] [--theme name] [--config file] [--ending name]
-		       stm render spec.yaml [-o output] [--focus trail] [--look name] [--theme name] [--config file] [--attributes]
+		       stm render spec.yaml|data.toml [-o output] [--focus trail] [--look name] [--theme name] [--config file] [--attributes]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
 		       stm render input.mockup [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
@@ -51,7 +51,9 @@ public static class StmCommand
 		version prints the STM version and the mermaid.js version it was verified against
 
 		input is a .mmd file, a .mockup file, or an OpenAPI 3.0 or 3.1 spec in a .yaml, .yml or .json file, or stdin
-		when it is missing or -. Output goes to stdout unless -o names a file.
+		when it is missing or -. Output goes to stdout unless -o names a file. Any other .json, .yaml, .yml or .toml file
+		is a data document of its format, drawn one level at a time, unless its first line is already json, yaml or
+		toml. format writes it back without that line.
 		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft, soft-dark,
 		lift, studio, midnight or neon.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
@@ -71,9 +73,10 @@ public static class StmCommand
 		the folder ending-<n>, n counting the endings from 0.
 		--ending names the ending of the animation block that plays, instead of the first.
 		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
-		--focus names the level of an OpenAPI spec that render draws, as a trail of rows with > between them, such as
-		'/plans/{id}/steps > POST > 201 > Step'. Without it, render draws the focus of the config's openapi block, or
-		the Paths level. A trail that names no level is a warning, and the Paths level is drawn.
+		--focus names the level of an OpenAPI spec or a data document that render draws, as a trail of rows with >
+		between them, such as '/plans/{id}/steps > POST > 201 > Step' or 'bin > 0'. Without it, render draws the focus
+		of the config's openapi or data block, or the top level. A trail that names no level is a warning, and the top
+		level is drawn.
 		--data gives the data set name of a .mockup file from a YAML or JSON file, in place of the source's set of that
 		name. It may be given once for each set.
 		--preset gives a .mockup file's preset name from a file, and --library gives its library name from a file, each
@@ -82,8 +85,11 @@ public static class StmCommand
 		problem of one of the files is printed with its path, line and column.
 		""";
 
-	/// <summary>The type of an OpenAPI spec, the one type <c>--focus</c> applies to.</summary>
+	/// <summary>The type of an OpenAPI spec, which <c>--focus</c> applies to.</summary>
 	private const string OpenApiType = "openapi";
+
+	/// <summary>The type of a data document, which <c>--focus</c> applies to.</summary>
+	private const string DataType = "data";
 
 	/// <summary>The pixels per unit of a PNG without <c>--scale</c>.</summary>
 	public const double DefaultScale = 2;
@@ -194,6 +200,11 @@ public static class StmCommand
 		var source = options.Input is null or "-" ? host.ReadStdin() : host.ReadText(options.Input);
 		// A mockup is not a Mermaid diagram, so only a file of its own type is read as one.
 		var mockup = options.Input is { } path && path.EndsWith(".mockup", StringComparison.OrdinalIgnoreCase);
+		var keywordLine = options.Input is { } file && file != "-" ? DataFiles.KeywordLine(file, source) : null;
+		if (keywordLine is not null)
+		{
+			source = keywordLine + source;
+		}
 #pragma warning disable STM0001 // swim compiles the unit without the project's NoWarn.
 		var registry = mockup ? options.Files.Build(host, null) : null;
 		if (mockup && registry is null)
@@ -216,7 +227,7 @@ public static class StmCommand
 		var toStdout = command == "parse" && !mockup;
 		foreach (var diagnostic in diagnostics)
 		{
-			var line = options.Files.InPath(diagnostic).ToString() + "\n";
+			var line = options.Files.InPath(keywordLine is null ? diagnostic : DataFiles.InFile(diagnostic)).ToString() + "\n";
 			if (toStdout)
 			{
 				host.WriteStdout(line);
@@ -256,10 +267,10 @@ public static class StmCommand
 			return 1;
 		}
 
-		var leveled = document.DiagramType == OpenApiType;
+		var leveled = document.DiagramType is OpenApiType or DataType;
 		if (options.Focus is not null && !leveled)
 		{
-			host.WriteStderr($"stm: {name} is not an OpenAPI spec, so --focus does not apply\n");
+			host.WriteStderr($"stm: {name} is not an OpenAPI spec or a data document, so --focus does not apply\n");
 			return 1;
 		}
 
@@ -275,7 +286,7 @@ public static class StmCommand
 			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Focus = options.Focus, Diagnostics = data.Count == 0 && !leveled ? null : warnings });
 			foreach (var warning in warnings)
 			{
-				host.WriteStderr(options.Files.InPath(warning).ToString() + "\n");
+				host.WriteStderr(options.Files.InPath(keywordLine is null ? warning : DataFiles.InFile(warning)).ToString() + "\n");
 			}
 
 			if (options.Animated || options.Bundle)
@@ -298,7 +309,8 @@ public static class StmCommand
 			return 0;
 		}
 
-		Write(host, mermaid.Write(document), options.Output);
+		var written = mermaid.Write(document);
+		Write(host, keywordLine is null ? written : DataFiles.WithoutKeywordLine(written), options.Output);
 		return 0;
 	}
 

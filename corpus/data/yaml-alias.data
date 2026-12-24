@@ -1,0 +1,14 @@
+yaml
+# A compose file that reuses one block with an anchor and two aliases.
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m }
+services:
+  web:
+    image: web:1.4
+    settings: *service
+  worker:
+    image: worker:1.4
+    settings: *service

@@ -1,0 +1,23 @@
+toml
+# A crate's manifest, with a table, dotted keys, an inline table and an array of tables.
+[package]
+name = "splash"
+version = "1.2.0"
+edition = "2021"
+description = "Draws Mermaid diagrams in .NET, and draws a document too big for one page one level at a time."
+released = 2026-12-23T10:00:00Z
+nightly = 2026-12-24
+build.jobs = 8
+build.timeout = 1.5
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+toml = "0.8"
+
+[[bin]]
+name = "stm"
+path = "src/main.rs"
+
+[[bin]]
+name = "stm-viewer"
+path = "src/viewer.rs"

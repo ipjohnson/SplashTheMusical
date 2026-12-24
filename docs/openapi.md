@@ -37,8 +37,8 @@ stm render plans.yaml --focus '/plans/{id}/steps > POST > 201 > Step > plan' -o 
 ```
 
 `stm render` of a `.json`, `.yaml` or `.yml` file with no keyword line draws an OpenAPI spec. A file of other content
-is not a spec, and the data documents of #1055 will draw it. `--focus` applies only to a spec, and `stm render` exits
-with 1 when it is given for another diagram. Each warning of the render, such as a focus that names no level, is
+is not a spec, and is drawn as a data document, which [data-documents.md](data-documents.md) describes. `--focus`
+applies to a spec and to a data document, and `stm render` exits with 1 when it is given for another diagram. Each warning of the render, such as a focus that names no level, is
 printed to stderr.
 
 A host gives the focus with `RenderOptions.Focus`:

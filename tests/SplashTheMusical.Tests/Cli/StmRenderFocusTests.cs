@@ -72,7 +72,7 @@ public class StmRenderFocusTests
 
 		code.Should().Be(1);
 		host.Stdout.ToString().Should().BeEmpty();
-		host.Stderr.ToString().Should().Be("stm: flow.mmd is not an OpenAPI spec, so --focus does not apply\n");
+		host.Stderr.ToString().Should().Be("stm: flow.mmd is not an OpenAPI spec or a data document, so --focus does not apply\n");
 	}
 
 	[VerifyTest]

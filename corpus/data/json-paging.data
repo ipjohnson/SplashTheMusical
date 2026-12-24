@@ -1,0 +1,132 @@
+---
+config:
+  data:
+    focus: items
+---
+json
+{
+  "catalog": "spring",
+  "currency": "EUR",
+  "items": [
+    {
+      "sku": "A-100",
+      "name": "Item 1",
+      "price": 4.5,
+      "stock": 0
+    },
+    {
+      "sku": "A-101",
+      "name": "Item 2",
+      "price": 5.75,
+      "stock": 7
+    },
+    {
+      "sku": "A-102",
+      "name": "Item 3",
+      "price": 7.0,
+      "stock": 14
+    },
+    {
+      "sku": "A-103",
+      "name": "Item 4",
+      "price": 8.25,
+      "stock": 21
+    },
+    {
+      "sku": "A-104",
+      "name": "Item 5",
+      "price": 9.5,
+      "stock": 5
+    },
+    {
+      "sku": "A-105",
+      "name": "Item 6",
+      "price": 10.75,
+      "stock": 12
+    },
+    {
+      "sku": "A-106",
+      "name": "Item 7",
+      "price": 12.0,
+      "stock": 19
+    },
+    {
+      "sku": "A-107",
+      "name": "Item 8",
+      "price": 13.25,
+      "stock": 3
+    },
+    {
+      "sku": "A-108",
+      "name": "Item 9",
+      "price": 14.5,
+      "stock": 10
+    },
+    {
+      "sku": "A-109",
+      "name": "Item 10",
+      "price": 15.75,
+      "stock": 17
+    },
+    {
+      "sku": "A-110",
+      "name": "Item 11",
+      "price": 17.0,
+      "stock": 1
+    },
+    {
+      "sku": "A-111",
+      "name": "Item 12",
+      "price": 18.25,
+      "stock": 8
+    },
+    {
+      "sku": "A-112",
+      "name": "Item 13",
+      "price": 19.5,
+      "stock": 15
+    },
+    {
+      "sku": "A-113",
+      "name": "Item 14",
+      "price": 20.75,
+      "stock": 22
+    },
+    {
+      "sku": "A-114",
+      "name": "Item 15",
+      "price": 22.0,
+      "stock": 6
+    },
+    {
+      "sku": "A-115",
+      "name": "Item 16",
+      "price": 23.25,
+      "stock": 13
+    },
+    {
+      "sku": "A-116",
+      "name": "Item 17",
+      "price": 24.5,
+      "stock": 20
+    },
+    {
+      "sku": "A-117",
+      "name": "Item 18",
+      "price": 25.75,
+      "stock": 4
+    },
+    {
+      "sku": "A-118",
+      "name": "Item 19",
+      "price": 27.0,
+      "stock": 11
+    },
+    {
+      "sku": "A-119",
+      "name": "Item 20",
+      "price": 28.25,
+      "stock": 18
+    }
+  ]
+}

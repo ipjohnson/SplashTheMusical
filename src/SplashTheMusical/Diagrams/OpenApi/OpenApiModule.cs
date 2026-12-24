@@ -72,39 +72,8 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 	private static LevelView Resolve(OpenApiDocument spec, MermaidConfig config, LevelChoice? choice, ICollection<MermaidDiagnostic>? diagnostics)
 	{
 		var block = config.OpenApi;
-		var frame = LevelFrame.Default;
-		if (block.SetsFrame)
-		{
-			if (Frame(block, out var problem) is { } set)
-			{
-				frame = set;
-			}
-			else
-			{
-				diagnostics?.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The frame of the openapi block cannot be drawn, so the frame of 640 by 360 with 8 rows is. {problem}", 0, 0));
-			}
-		}
-
+		var frame = LevelBlock.FrameOf(block, LevelConfig.OpenApiKey, diagnostics);
 		return LevelView.Resolve(OpenApiLevels.Build(spec), frame, choice, block.Focus, diagnostics);
-	}
-
-	/// <summary>
-	/// The frame <paramref name="block"/> sets, with <see cref="LevelFrame.Default"/>'s size where it sets none, or
-	/// <c>null</c> with the reason in <paramref name="problem"/> when the frame cannot be drawn.
-	/// </summary>
-	internal static LevelFrame? Frame(LevelConfig block, out string? problem)
-	{
-		var standard = LevelFrame.Default;
-		var rows = block.Rows ?? standard.Rows;
-		if (rows < 1 || rows > int.MaxValue || Math.Floor(rows) != rows)
-		{
-			problem = $"Its rows are {JsNumber.ToString(rows)}, and a page holds a whole number of rows from 1.";
-			return null;
-		}
-
-		var frame = new LevelFrame(block.Width ?? standard.Width, block.Height ?? standard.Height, (int)rows);
-		problem = LevelRenderer.Problem(frame);
-		return problem is null ? frame : null;
 	}
 
 	public override void Render(OpenApiDocument document, OpenApiLayout layout, SvgWriter svg, DiagramRenderContext context)

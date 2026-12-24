@@ -11,6 +11,7 @@ using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Cynefin;
+using SplashTheMusical.Diagrams.Data;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.EventModeling;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -203,6 +204,7 @@ public sealed partial class Mermaid : IMermaid
 			CynefinModule.Instance,
 			EventModelingModule.Instance,
 			OpenApiModule.Instance,
+			DataModule.Instance,
 		];
 		return modules.AsReadOnly();
 	}

@@ -6,6 +6,9 @@ The `.mmd` cases STM is tested on, with the mermaid.js oracle's output for each.
 The folder `mockup` is apart from this: it holds the cases of STM's own diagram type, with Chromium as their oracle,
 and [mockup/README.md](mockup/README.md) describes it.
 
+The folder `data` is apart too: it holds the cases of STM's own type `data`, which have no oracle, and
+[data/README.md](data/README.md) describes it.
+
 ## Layout
 
 A case is `<type>/<source>-<name>.mmd`. `<type>` is the folder of the diagram type under `packages/mermaid/src/diagrams`
