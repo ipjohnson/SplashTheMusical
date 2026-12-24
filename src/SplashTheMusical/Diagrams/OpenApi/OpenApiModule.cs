@@ -43,15 +43,35 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 	}
 
 	/// <summary>
-	/// Lays out the level that <see cref="RenderOptions.Focus"/> names, or else the <c>focus</c> of the config's
-	/// <c>openapi</c> block, in the frame the block's <c>width</c>, <c>height</c> and <c>rows</c> set. A frame that
-	/// cannot be drawn is a warning, and <see cref="LevelFrame.Default"/> is drawn.
+	/// Lays out the level, page and filter that <see cref="RenderOptions.Focus"/>, <see cref="RenderOptions.LevelPage"/>
+	/// and <see cref="RenderOptions.LevelFilter"/> name, or else the level the <c>focus</c> of the config's <c>openapi</c>
+	/// block names, in the frame the block's <c>width</c>, <c>height</c> and <c>rows</c> set. A frame that cannot be drawn
+	/// is a warning, and <see cref="LevelFrame.Default"/> is drawn.
 	/// </summary>
 	public override OpenApiLayout Layout(OpenApiDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		var block = context.Config.OpenApi;
+		var warnings = new List<MermaidDiagnostic>();
+		var view = Resolve(document, context.Config, context.Level, warnings);
+		foreach (var warning in warnings)
+		{
+			context.Report(warning);
+		}
+
+		return new OpenApiLayout(view) { ViewBox = new SvgViewBox(0, 0, view.Frame.Width, view.Frame.Height) };
+	}
+
+	internal override LevelView View(MermaidDocument document, MermaidConfig config, LevelChoice? choice, ICollection<MermaidDiagnostic>? diagnostics)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(config);
+		return Resolve(AsDocument(document) ?? throw new ArgumentException("The openapi module draws an openapi document.", nameof(document)), config, choice, diagnostics);
+	}
+
+	private static LevelView Resolve(OpenApiDocument spec, MermaidConfig config, LevelChoice? choice, ICollection<MermaidDiagnostic>? diagnostics)
+	{
+		var block = config.OpenApi;
 		var frame = LevelFrame.Default;
 		if (block.SetsFrame)
 		{
@@ -61,19 +81,11 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 			}
 			else
 			{
-				context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The frame of the openapi block cannot be drawn, so the frame of 640 by 360 with 8 rows is. {problem}", 0, 0));
+				diagnostics?.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The frame of the openapi block cannot be drawn, so the frame of 640 by 360 with 8 rows is. {problem}", 0, 0));
 			}
 		}
 
-		var tree = OpenApiLevels.Build(document);
-		var warnings = new List<MermaidDiagnostic>();
-		var trail = LevelTrail.Resolve(tree, context.Focus ?? block.Focus, warnings);
-		foreach (var warning in warnings)
-		{
-			context.Report(warning);
-		}
-
-		return new OpenApiLayout(trail, frame) { ViewBox = new SvgViewBox(0, 0, frame.Width, frame.Height) };
+		return LevelView.Resolve(OpenApiLevels.Build(spec), frame, choice, block.Focus, diagnostics);
 	}
 
 	/// <summary>
@@ -100,14 +112,17 @@ internal sealed class OpenApiModule : DiagramModule<OpenApiDocument, OpenApiLayo
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		LevelRenderer.Render(svg, layout.Trail, layout.Frame, LevelStyle.From(context), context.TextMeasurer, context.SvgId);
+		var view = layout.View;
+		LevelRenderer.Render(svg, view.Trail, view.Frame, LevelStyle.From(context), context.TextMeasurer, context.SvgId, view.Page, view.Filter);
 	}
 }
 
-/// <summary>The level a render draws, with the way down to it, and the frame it is drawn in.</summary>
-internal sealed class OpenApiLayout(LevelTrail trail, LevelFrame frame) : DiagramLayout(frame.Width, frame.Height)
+/// <summary>The level a render draws, with the way down to it, its page and filter, and the frame it is drawn in.</summary>
+internal sealed class OpenApiLayout(LevelView view) : DiagramLayout(view.Frame.Width, view.Frame.Height)
 {
-	public LevelTrail Trail { get; } = trail;
+	public LevelView View { get; } = view;
 
-	public LevelFrame Frame { get; } = frame;
+	public LevelTrail Trail => View.Trail;
+
+	public LevelFrame Frame => View.Frame;
 }

@@ -167,6 +167,21 @@ public sealed record RenderOptions
 	public string? Focus { get; init; }
 
 	/// <summary>
+	/// The page of the level's rows that a diagram drawn one level at a time shows, from 0. A page past either end draws
+	/// the first or the last, as a viewer's pager arrows move. Default: none, and the first page is drawn. The
+	/// <c>openapi</c> type reads it, and no other.
+	/// </summary>
+	public int? LevelPage { get; init; }
+
+	/// <summary>
+	/// The name of the filter of the level's switch that a diagram drawn one level at a time shows, such as an OpenAPI
+	/// schema's <c>required</c>. A name the level's switch does not have adds a warning to <see cref="Diagnostics"/>, and the
+	/// filter the level shows first is drawn. Default: none, and the filter the level shows first is drawn, such as a
+	/// schema's <c>all</c>. The <c>openapi</c> type reads it, and no other.
+	/// </summary>
+	public string? LevelFilter { get; init; }
+
+	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today
 	/// marker, and the day a gantt date without one resolves against. Its wall-clock time in its offset is the local time
 	/// mermaid.js reads. Default: the <see cref="ResourceLimits.TimeProvider"/>'s current time in UTC.

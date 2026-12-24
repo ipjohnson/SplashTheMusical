@@ -208,13 +208,13 @@ public sealed class DiagramRenderContext
 	}
 
 	/// <summary>
-	/// <see cref="RenderOptions.Focus"/>, which the layout of a diagram drawn one level at a time reads. It is kept in the
-	/// object of the drawings, as <see cref="State"/> is. A render that names a state or collapsed groups keeps those,
-	/// since no diagram has both.
+	/// <see cref="RenderOptions.Focus"/>, <see cref="RenderOptions.LevelPage"/> and <see cref="RenderOptions.LevelFilter"/>,
+	/// which the layout of a diagram drawn one level at a time reads. They are kept in the object of the drawings, as
+	/// <see cref="State"/> is. A render that names a state or collapsed groups keeps those, since no diagram has both.
 	/// </summary>
-	internal string? Focus
+	internal Levels.LevelChoice? Level
 	{
-		get => (_drawings as FocusedDrawings)?.Focus;
+		get => (_drawings as FocusedDrawings)?.Choice;
 		init
 		{
 			if (value is not null && _drawings is not (StatedDrawings or CollapsedDrawings))
@@ -223,6 +223,9 @@ public sealed class DiagramRenderContext
 			}
 		}
 	}
+
+	/// <summary><see cref="RenderOptions.Focus"/>, the trail of the level to draw.</summary>
+	internal string? Focus => Level?.Focus;
 
 	/// <summary>
 	/// The animation the render plays, given before the layout to a module whose layout reads it, as
@@ -303,10 +306,10 @@ internal sealed class CollapsedDrawings(IReadOnlyCollection<string> groups) : An
 	public IReadOnlyCollection<string> Groups { get; } = groups;
 }
 
-/// <summary>The drawings of a render that names the level to draw, with its focus.</summary>
-internal sealed class FocusedDrawings(string focus) : AnimationDrawings
+/// <summary>The drawings of a render that names the level to draw, its page or its filter.</summary>
+internal sealed class FocusedDrawings(Levels.LevelChoice choice) : AnimationDrawings
 {
-	public string Focus { get; } = focus;
+	public Levels.LevelChoice Choice { get; } = choice;
 }
 
 /// <summary>The drawings of a render that names a state of a mockup, with the state's name.</summary>
