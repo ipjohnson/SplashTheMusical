@@ -550,7 +550,7 @@ public sealed partial class Mermaid : IMermaid
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
 			State = options?.State,
 			CollapsedGroups = options?.CollapsedGroups,
-			Focus = options?.Focus,
+			Level = Levels.LevelChoice.Of(options),
 			Played = animationOptions.Enabled && module is DiagramModuleBase { Animated: true, LaysOutPlayed: true } ? capture?.Source ?? chosen : null,
 		};
 		var layout = module.LayoutDocument(document, context);

@@ -105,6 +105,11 @@ public enum DiagnosticSeverity : int
   Error = 0
   Info = 2
   Warning = 1
+public sealed record DiagramCrumb : IEquatable<DiagramCrumb>
+  public DiagramCrumb(string Text, string Focus, int Page)
+  public int Page { get; init; }
+  public string Focus { get; init; }
+  public string Text { get; init; }
 public sealed record DiagramGroup : IEquatable<DiagramGroup>
   public DiagramGroup(string Id, string Title, string? Parent, int Depth, int Nodes, bool Collapsed)
   public bool Collapsed { get; init; }
@@ -113,6 +118,28 @@ public sealed record DiagramGroup : IEquatable<DiagramGroup>
   public string Id { get; init; }
   public string Title { get; init; }
   public string? Parent { get; init; }
+public sealed record DiagramLevel : IEquatable<DiagramLevel>
+  public DiagramLevel(string SvgId, string Focus, IReadOnlyList<DiagramCrumb> Crumbs, IReadOnlyList<DiagramLevelRow> Rows, IReadOnlyList<DiagramLevelFilter> Filters, int Filter, int Page, int Pages, int RowsPerPage, double Width, double Height, double BarHeight)
+  public IReadOnlyList<DiagramCrumb> Crumbs { get; init; }
+  public IReadOnlyList<DiagramLevelFilter> Filters { get; init; }
+  public IReadOnlyList<DiagramLevelRow> Rows { get; init; }
+  public double BarHeight { get; init; }
+  public double Height { get; init; }
+  public double Width { get; init; }
+  public int Filter { get; init; }
+  public int Page { get; init; }
+  public int Pages { get; init; }
+  public int RowsPerPage { get; init; }
+  public string Focus { get; init; }
+  public string SvgId { get; init; }
+public sealed record DiagramLevelFilter : IEquatable<DiagramLevelFilter>
+  public DiagramLevelFilter(string Name, IReadOnlyList<int> Rows)
+  public IReadOnlyList<int> Rows { get; init; }
+  public string Name { get; init; }
+public sealed record DiagramLevelRow : IEquatable<DiagramLevelRow>
+  public DiagramLevelRow(string Name, string? Focus)
+  public string Name { get; init; }
+  public string? Focus { get; init; }
 public interface IMermaid : IMermaidParser, IMermaidRenderer, IMermaidWriter
   public RenderedSvg Render(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
@@ -129,6 +156,7 @@ public interface IMermaidStyleCache
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
+  public DiagramLevel? Level(MermaidDocument document, RenderOptions? options = null)
   public IReadOnlyList<DiagramGroup> Groups(string source, RenderOptions? options = null)
   public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null, MermaidBufferPool? bufferPool = null, IEnumerable<IDiagramLook>? looks = null, IElkLayoutEngine? elkEngine = null)
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
@@ -301,7 +329,9 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public StrictStyling? StrictStyling { get; init; }
   public SvgOutput? Output { get; init; }
   public bool? AllowRemoteImages { get; init; }
+  public int? LevelPage { get; init; }
   public string? Focus { get; init; }
+  public string? LevelFilter { get; init; }
   public string? Look { get; init; }
   public string? State { get; init; }
   public string? SvgId { get; init; }

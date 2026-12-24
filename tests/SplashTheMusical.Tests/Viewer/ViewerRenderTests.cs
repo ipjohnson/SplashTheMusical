@@ -156,4 +156,24 @@ public class ViewerRenderTests
 
 		Renderer.Render(Renderer.Parse(source), drawing.Options).Svg.Should().Be(drawing.Rendered.Svg);
 	}
+
+	[VerifyTest]
+	public void TheLevelOfTheRequestIsDrawnAndGiven()
+	{
+		var source = Read("corpus/openapi/cells.yaml");
+		var focus = "/steps/{id} > PATCH > 200 > application/json";
+		var request = new ViewerRequest { Focus = focus, LevelPage = 1, LevelFilter = "request" };
+
+		var drawing = Draw(source, request);
+
+		var options = new RenderOptions { Focus = focus, LevelPage = 1, LevelFilter = "request" };
+		drawing.Rendered.Svg.Should().Be(Renderer.Render(source, options).Svg);
+		var level = NotNull(drawing.Level);
+		var expected = NotNull(Renderer.Level(Renderer.Parse(source), options));
+		(level.Focus, level.Page, level.Filter, level.Rows.Count).Should().Be((expected.Focus, expected.Page, expected.Filter, expected.Rows.Count));
+		level.Focus.Should().Be(focus);
+		drawing.Options.LevelFilter.Should().Be("request");
+		Draw(source, new ViewerRequest()).Level!.Focus.Should().Be("");
+		Draw(Shop, new ViewerRequest()).Level.Should().BeNull();
+	}
 }

@@ -20,7 +20,7 @@ document is the design of ipjohnson/SplashTheMusical#938 and #939, under #942.
 | What the Flutter source editor is | `StmSourceField` on Flutter's `EditableText`, and `StmSourceEditor`, which pairs it with `StmDiagram`, in `splash_the_musical_viewer`, as [the source editor](#the-source-editor) says |
 | What draws the diagram | The transpiled packages `splash-the-musical` and `splash_the_musical`, through their entries `renderSvg` and `render` |
 | Where the shared behaviour lives | `src/SplashTheMusical.Viewer`, transpiled as the unit `viewer` beside `layout` and `core` |
-| What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state, the plan of a collapse's motion, what a viewer draws for a request, and the classifier of a source for an editor |
+| What the shared behaviour is | The camera, the hit index, the animation player's timing, the collapse state, the plan of a collapse's motion, the drill state and the plan of a drill's slide, what a viewer draws for a request, and the classifier of a source for an editor |
 | How a collapse moves | The kernel plans each part's motion from the boxes a viewer measures, and each viewer plays the plan. The owner chose this on 2026-12-22 over a motion the core renders as an `AnimatedSvg`: "Keep #1004's kernel" |
 | What each viewer does itself | Input, frame ticks and drawing |
 | Where layout and rendering run | Off the UI thread: in a `Worker` on the web and in an isolate in Flutter |
@@ -157,7 +157,7 @@ regex, no reflection, no `dynamic`, no runtime code generation and no global mut
 reach it through npm and pub.
 
 The viewer probe holds the TypeScript and the Dart to .NET's results. `tools/packages/probe/viewer.txt` lists camera,
-player, hit, collapse, motion and classify cases, one per line. `ViewerProbe` in `tests/SplashTheMusical.Tests/Viewer` runs them in .NET, and
+player, hit, collapse, motion, drill and classify cases, one per line. `ViewerProbe` in `tests/SplashTheMusical.Tests/Viewer` runs them in .NET, and
 `viewer.mjs` and `viewer.dart` beside the file run them through the packages. `mise run transpiled-svg` fails on a line
 that differs from .NET's.
 
@@ -221,9 +221,12 @@ viewers be aligned: "I'd like you to align them on what's the best solution".
 | `Look` | Sets `RenderOptions.Look` |
 | `Collapsible` | For a flowchart with subgraphs, sets the layout `dread.levels` in the site config unless that config or the source names a layout, and gives the drawing's `Groups` from `Mermaid.Groups` |
 | `CollapsedGroups` | With `Collapsible`, sets `RenderOptions.CollapsedGroups` |
+| `Focus` | Sets `RenderOptions.Focus`, the level a diagram drawn one level at a time shows |
+| `LevelPage` | Sets `RenderOptions.LevelPage`, the page of the level's rows |
+| `LevelFilter` | Sets `RenderOptions.LevelFilter`, the filter of the level's switch |
 
-The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn, the `Groups` and the `Options` it was
-rendered with, the first state of a mockup included, so a second render with them draws the same diagram.
+The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn, the `Groups`, the `Level` of a diagram
+drawn one level at a time and the `Options` it was rendered with, the first state of a mockup included, so a second render with them draws the same diagram.
 
 Each viewer gives a host the same settings and the same controller names for what the kernel shares:
 
@@ -273,6 +276,43 @@ measures the nodes and the group frames of both drawings, as it measures for the
 The plan is not an `AnimatedSvg`. Neither render output gives an element's box, so a viewer measures both drawings in
 what it draws, and the kernel plans from those boxes. Each viewer plays the plan with what it draws with. The kernel
 does not plan the lines, because their shape is the layout's.
+
+### The drill state
+
+`DrillState` is the level a viewer shows of a diagram drawn one level at a time, such as an `openapi` spec, and the
+moves a reader makes from it. It is a value. A host makes it with `DrillState.From` from `ViewerDrawing.Level`, the
+`DiagramLevel` that `Mermaid.Level` gives for the render: the level's trail as a focus, its crumbs, its rows with the
+focus each opens, its switch, its page and the frame's size.
+
+- `Click` takes the id the hit index finds and gives a `DrillMove`, or `null` when the part moves nothing. The ids are
+  those `LevelRenderer` in `src/SplashTheMusical/Levels/LevelRenderer.cs` gives the level drawing's parts, after
+  the SVG's id: `row-{i}` opens the row's level, `crumb-{d}` goes up to that crumb's level, `filter-{i}` shows that
+  filter of the switch, and `page-previous` and `page-next` turn the page. A leaf, the last crumb, the filter drawn and
+  an arrow at the end of the pages move nothing.
+- `Open`, `ToCrumb`, `ShowFilter`, `PreviousPage` and `NextPage` make the same moves by index. `Up` goes one level up,
+  which a viewer calls for Back and Escape, and gives `null` at the top level.
+- A move down opens the level on its first page with the filter it shows first. A page keeps the filter, and a switch
+  shows its filter on the first page.
+- A move up shows the page and filter the level showed when the trail went down from it. The state keeps them as
+  `Stops`, one per level above the one drawn. A level the viewer did not go down through, as when the first drawing
+  had a focus, shows the page that holds the row the trail went through, with its first filter.
+- The viewer draws the move with `DrillMove.Request`, which sets the request's `Focus`, `LevelPage` and `LevelFilter`,
+  and `Arrive` gives the state of the new drawing. A move whose focus names no level draws the top level with a
+  warning, and `Arrive` keeps only the stops the new level shares.
+
+### The motion of a drill
+
+`DrillTransition.Plan` gives the slide from one level's drawing to the next. Every level is drawn in the same frame,
+so the camera does not move and the frame keeps its size and place.
+
+- The plan has two boxes inside the frame's outline: `Bar`, the bar of breadcrumbs, and `Body`, everything under it.
+  A viewer clips each drawing's bands to them and plays each `DrillSlide`: an offset along x and an opacity, from a
+  start to an end between two times. What lies outside both boxes is the new drawing's.
+- A move down or to the next page slides the old body out to the left by `Shift` of the frame's width as it fades,
+  and the new body in from the right. A move up or to the previous page slides the other way. A switch fades the
+  bodies in place. The bar fades from the old crumbs to the new when the level changed, and has no slide otherwise.
+- The old bands move from 0 s and have faded by `LeaveEnd`. The new ones start at `EnterBegin`, 0.05 s, and end at
+  `Duration`, 0.25 s, within the budget.
 
 ### The source classifier
 
@@ -524,8 +564,8 @@ throwaway git repository as the release does, and an app outside the checkout re
 
 ## Budgets
 
-The first frame of motion comes within 100 ms of a click. A transition of the camera or of a collapse lasts at most
-300 ms.
+The first frame of motion comes within 100 ms of a click. A transition of the camera, of a collapse or of a drill
+lasts at most 300 ms.
 
 ## Collapse and expand
 
@@ -571,10 +611,30 @@ The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/sr
   100 ms, so it fails above 1000 ms, as the owner chose on 2026-12-22. ipjohnson/SplashTheMusical#1012 tracks the
   budget and the work to meet it.
 
+## Drill through levels
+
+A diagram drawn one level at a time, an `openapi` spec, shows one level in a frame of fixed size, as
+[the OpenAPI type](openapi.md) says. In a viewer the reader drills through it. ipjohnson/SplashTheMusical#1054 sets
+this out, and [the drill state](#the-drill-state) and [the motion of a drill](#the-motion-of-a-drill) are its kernel.
+
+- A click or Enter on a row that opens a level drills into it. A row that opens none does nothing.
+- A click on a crumb goes up to its level. Back and Escape go up one level.
+- The pager's arrows turn the page, and a segment of the switch shows its filter.
+- Going back up shows the page and filter the level showed on the way down.
+- Each move draws the diagram again with `RenderOptions.Focus`, `LevelPage` and `LevelFilter` through
+  `ViewerRender.Draw`, so a static render with the same focus draws the same level.
+- The new level slides in within 300 ms, with its first motion within 100 ms. The frame keeps its size and place, and
+  the camera does not move.
+
+The kernel holds these rules. The web viewer and the Flutter viewer play them in the steps that follow this one, and
+until then neither viewer drills.
+
 ## Testing
 
-- **The kernel:** .NET unit tests hold the camera, the hit index, the player's timing, the collapse state and the plan
-  of a collapse's motion, including each limit and each call at the edges of a cycle.
+- **The kernel:** .NET unit tests hold the camera, the hit index, the player's timing, the collapse state, the plan
+  of a collapse's motion, the drill state and the plan of a drill's slide, including each limit and each call at the
+  edges of a cycle. The drill cases of the viewer probe walk the OpenAPI corpus through `ViewerRender.Draw` in .NET,
+  TypeScript and Dart.
 - **The source classifier:** .NET tests hold the spans of a flowchart, a mockup, a source of every other type, a
   source with front matter, an `animation:` block and a directive, and a type without a table. For every corpus case
   they hold the spans in order, apart and inside the source. Where `DiagramDetector` finds a type, they hold that
