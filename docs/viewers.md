@@ -128,11 +128,28 @@ captures the pointer, so the `click` that follows names only the element, and `s
 clicked. The zoom is stopped through `stm-dblclick` rather than the `dblclick`'s `defaultPrevented`, because the
 element's own `dblclick` listener runs before a host's listener on the element.
 
+**Levels.** The Worker gives the element's level options to `ViewerRender.Draw` as the request's `Focus`, `LevelPage`
+and `LevelFilter`, and its reply carries `ViewerDrawing.Level` as a plain object, which the element turns back into a
+`DiagramLevel` and keeps as a `DrillState`, as [drill through levels](#drill-through-levels) says. It makes each part
+that `DrillState.Click` moves a button. A click, Enter on a focused part, Escape, Backspace, BrowserBack, the mouse's
+back button, PageDown, PageUp and the controller's calls each give a `DrillMove`, whose request the element draws next.
+`stm-click` carries the move as `drill`, and a prevented `stm-click` makes none. When the drawing arrives, `Arrive`
+gives the new state, and `drill.ts` plays `DrillTransition.Plan`: a copy of each drawing's `g.stm-level`, clipped to
+the band's box, slides and fades with the Web Animations API over the new drawing, whose own parts of that band are
+hidden until the copies go. With reduced motion the new drawing replaces the old one with no motion. The element fires
+`stm-levelchange` with the level, the move, the time from the input to the first motion and the slide's length. A move
+by the keyboard gives the focus to the row the trail came up through, the arrow that turned the page, or the new
+level's first row, once the slide ends, because a part hidden under the slide takes no focus. Until then, and after a
+click, the element holds the focus. `setTrail` goes up through `ToCrumb` when the trail is a crumb's, and otherwise
+down to the trail, because a trail's `>` separators do not count its crumbs: `/plans/{id}` is three. A new source
+starts again at the level its config focuses.
+
 `viewers/web/build.sh` builds the package over the tarball of `mise run transpiled` and the sample page, a host of
 both tarballs and of `splash-the-musical-icons` and `splash-the-musical-editor`. The page opens on an editor of
 `stmEditor` beside a diagram, starting on the flowchart `viewers/web/sample/editor.mmd` with subgraphs and edge labels.
 Below it the page draws animated diagrams with a control bar, mockups with state tabs, a diagram given its icons in
-each way, collapsible flowcharts and the first corpus case of each folder. The editor's tarball is the one
+each way, collapsible flowcharts, four OpenAPI specs of `corpus/openapi` with a bar of Back, the pager and the trail,
+and the first corpus case of each folder. The editor's tarball is the one
 `viewers/editor-web/build.sh` writes, and `build.sh` runs that script when `.artifacts/editor-web/npm` has none of the
 library's version. `mise run viewer-web` runs `viewers/web/test.sh`, which builds the editor's package and then runs
 `build.sh`, has `WebViewerSvgsTests` write .NET's SVG of each diagram of the page, and runs the Chromium test
@@ -141,7 +158,10 @@ draws as the browser serializes it, to .NET's, and drives the wheel, the keys, t
 sources. It plays, seeks and steps an animation and checks the drawing at each step end, flips a mockup's states,
 counts the calls of a loader and the requests of the `icons` attribute, and opens and closes groups. On a flowchart
 of 104 nodes in 8 groups it times six clicks, and fails when the median first motion comes after 100 ms or a motion
-lasts over 300 ms. It takes the median because a busy machine can hold one click up. In the editor it finds the
+lasts over 300 ms. It takes the median because a busy machine can hold one click up. In `plans.yaml` it clicks down
+two levels, then a crumb and Escape back up, holds each level's SVG to .NET's render of its trail, and fails on the same
+budgets. It turns the pages of `long-lists.yaml` with the arrows, PageDown and PageUp, drills by Enter and by the
+controller, and checks a prevented click and reduced motion. In the editor it finds the
 classes of the light theme's highlight style on a keyword, an arrow and a string. It types a node and waits for the
 diagram to draw it, types a token the parser refuses and finds the lint mark over the text that `diagnosticRange`
 gives for the diagnostic of `stm-render-error`, and undoes the edit with the keyboard, which clears the mark.
@@ -239,6 +259,7 @@ Each viewer gives a host the same settings and the same controller names for wha
 | Playback | `play`, `pause`, `toggle`, `seek`, `goToStep`, `nextStep`, `previousStep` | The same |
 | Camera | `fit`, `actualSize`, `zoomTo`, `zoomBy`, `panBy` | The same |
 | Groups | `collapsible`, `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups`, `closeAllGroups` | The same |
+| Levels | `level`, `trail`, `setTrail`, `openRow`, `toCrumb`, `goUp`, `nextPage`, `previousPage`, `showFilter` and `stm-levelchange` | `level`, `trail`, `setTrail`, `openRow`, `toCrumb`, `goUp`, `nextPage`, `previousPage` and `showFilter` |
 | Icons | `icons.add`, `icons.use`, the `icons` attribute and `bundledIcons` | `StmAssetIcons` and an `IIconProvider`. The owner said on 2026-12-20 that each platform loads icons its own way |
 
 Both columns are built. `StmDiagram` passes its settings to the render isolate as a `StmRenderRequest`, which it turns
@@ -626,8 +647,7 @@ this out, and [the drill state](#the-drill-state) and [the motion of a drill](#t
 - The new level slides in within 300 ms, with its first motion within 100 ms. The frame keeps its size and place, and
   the camera does not move.
 
-The kernel holds these rules. The web viewer and the Flutter viewer play them in the steps that follow this one, and
-until then neither viewer drills.
+The kernel holds these rules, and both viewers play them.
 
 ## Testing
 

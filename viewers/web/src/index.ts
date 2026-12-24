@@ -8,11 +8,13 @@ export {
 	defineStmDiagram,
 	type StmClickEventDetail,
 	type StmGroupsChangeEventDetail,
+	type StmLevelChangeEventDetail,
 	type StmPoint,
 	type StmRenderErrorEventDetail,
 	type StmRenderEventDetail,
 } from './stm-diagram.ts';
 export { StmRenderer, stmIcons } from './renderer.ts';
+export { type StmDrillKind, type StmDrillMove } from './drill.ts';
 export { StmIcons, type StmIconLoader, type StmIconSet, type StmIconsErrorDetail } from './icons.ts';
 export { stepCaption, type StmAnimationEnding, type StmAnimationMetadata, type StmAnimationState, type StmAnimationStep } from './player.ts';
 export type {
@@ -22,6 +24,10 @@ export type {
 	RenderRequest,
 	StmDiagnostic,
 	StmGroup,
+	StmLevel,
+	StmLevelCrumb,
+	StmLevelFilter,
+	StmLevelRow,
 	StmMissingIcon,
 	StmRenderOptions,
 } from './protocol.ts';

@@ -2,7 +2,8 @@
 
 The custom element `<stm-diagram>`, which draws a Mermaid or mockup source in a web page with
 [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) (STM). The reader pans, zooms and fits it. It plays
-an `animation:` block, flips a mockup's states, draws the host's icons and opens and closes a flowchart's groups. The
+an `animation:` block, flips a mockup's states, draws the host's icons, opens and closes a flowchart's groups, and
+drills through an OpenAPI spec drawn one level at a time. The
 npm package `splash-the-musical` parses, lays out and renders the source in a `Worker`, so the page needs no .NET and no
 server, and its main thread stays free while a large diagram renders. It is an alpha.
 
@@ -150,6 +151,35 @@ does not fit. `view: collapsed` in the source starts a group closed. The flowcha
 `dread.levels` unless its source names one, which is wider than the default layout. Only a flowchart's subgraphs
 collapse.
 
+## Levels
+
+An `openapi` spec is drawn one level at a time in a frame of fixed size, with breadcrumbs across the top:
+
+```html
+<stm-diagram>
+  openapi: 3.1.0
+  info: { title: Plans API, version: 1.0.0 }
+  paths:
+    /plans/{id}:
+      get: { summary: Get a plan, responses: { '200': { description: The plan } } }
+</stm-diagram>
+```
+
+A click or Enter on a row that opens a level drills into it. A click on a crumb goes up to its level, and Escape,
+Backspace or the mouse's back button go up one. The pager's arrows, PageDown and PageUp turn the page, and a segment of
+the switch shows its filter. Going back up shows the page and filter the level showed on the way down. The new level
+slides in over 250 ms, or at once under reduced motion, and the frame and the camera do not move. Each move draws the
+level again in the Worker with the options `focus`, `levelPage` and `levelFilter`, so `stm render --focus` with the
+same trail draws the same level. The moves are the viewer kernel's `DrillState`, which the Flutter viewer shares.
+
+```ts
+backButton.onclick = () => diagram.controller.goUp();
+diagram.addEventListener('stm-render', () => {
+  backButton.disabled = !diagram.controller.canGoUp;
+  trail.textContent = diagram.controller.level?.crumbs.map((c) => c.text).join(' › ') ?? '';
+});
+```
+
 ## Input
 
 | Input | What it does |
@@ -162,6 +192,8 @@ collapse.
 | `+` and `-` | Zoom in and out about the middle, when the diagram is focused |
 | `0` | Fits the diagram, when it is focused |
 | The arrow keys | Pan, and pan further with shift, when the diagram is focused |
+| Escape, Backspace and the mouse's back button | Go up a level, when the diagram is focused |
+| PageDown and PageUp | Turn a level's page, when the diagram is focused |
 
 ## The controller
 
@@ -187,6 +219,11 @@ collapse.
 | `groups`, `closedGroups` | A collapsible flowchart's subgraphs, and the ids of the closed ones |
 | `toggleGroup(id)`, `openGroup(id)`, `closeGroup(id)` | Open or close a group. `openGroup` also opens the groups that hold it |
 | `openAllGroups()`, `closeAllGroups()` | Open or close every group. After close all, each group opens to the groups inside it |
+| `level`, `trail` | The level drawn of a diagram drawn one level at a time: its `svgId`, `focus`, `crumbs`, `rows`, `filters`, `filter`, `page`, `pages`, `rowsPerPage` and the frame's size, and its trail, empty at the top. Both are null for another diagram |
+| `canGoUp`, `hasNextPage`, `hasPreviousPage` | Whether there is a level above, and a page after or before the one drawn |
+| `openRow(index)`, `toCrumb(depth)`, `goUp()` | Drill into the level of a row of `level.rows`, go up to the level of a crumb, or go up one |
+| `nextPage()`, `previousPage()`, `showFilter(index)` | Turn the page, or show a filter of `level.filters` on its first page |
+| `setTrail(trail)` | Draw the level a trail names: a crumb's goes up to it, and any other slides down to its first page |
 
 `fit`, `actualSize` and `zoomTo` move over `CameraTransition.DefaultDuration`, or at once when the reader asks for
 reduced motion, and their promises settle when the camera is there. The camera, its limits and the hit index are the
@@ -196,13 +233,17 @@ viewer kernel of `splash-the-musical/viewer`, which the Flutter viewer shares.
 
 | Event | Detail |
 |---|---|
-| `stm-render` | `svg`, the SVG as the Worker wrote it, `diagnostics`, the warnings of the source, `animated`, `states`, a mockup's states, `state`, the one drawn, and `groups` |
+| `stm-render` | `svg`, the SVG as the Worker wrote it, `diagnostics`, the warnings of the source, `animated`, `states`, a mockup's states, `state`, the one drawn, `groups`, and `level`, the controller's `level` |
 | `stm-render-error` | `message` and `diagnostics`, the problems of a source that does not draw. The element keeps its last drawing and shows the message in its `error` part |
 | `stm-stepchange`, `stm-playstatechange`, `stm-animationchange` | The controller's `animation`, when the step, the playing flag or any member of it changes |
 | `stm-groupschange` | `groups`, `closed`, `group`, the id that was opened or closed, and `latency` and `duration`, the milliseconds to the first motion and of the motion |
+| `stm-levelchange` | `level`, the level drawn, whose `focus` is its trail, `move`, the move asked for, and `latency` and `duration`, the milliseconds to the first motion and of the slide. It fires before the `stm-render` of the same drawing |
 | `stm-camerachange` | The `Camera` of `splash-the-musical/viewer` that the `camera` part's transform shows, each time the element writes a new one: each step of a drag, a pinch, a wheel or a key, each frame of a transition, the first fit and each resize fit |
-| `stm-click` | `point`, the pixel of the element's box, `diagramPoint`, that point in the drawing's viewBox units, `id`, what `idAt` answers there, and `originalEvent`, the `pointerup`. It fires when a press and its release are within 4 pixels, and not for a drag. `preventDefault()` keeps a group's title from opening or closing the group |
+| `stm-click` | `point`, the pixel of the element's box, `diagramPoint`, that point in the drawing's viewBox units, `id`, what `idAt` answers there, `drill`, the move through levels the click makes or null, and `originalEvent`, the `pointerup`. It fires when a press and its release are within 4 pixels, and not for a drag. `preventDefault()` keeps a group's title from opening or closing the group, and a row, a crumb or an arrow from moving |
 | `stm-dblclick` | The detail of `stm-click`, with the `dblclick` as `originalEvent`. `preventDefault()` keeps the element from zooming in |
+
+A move, as `drill` and `move` give it, has a `kind` of `down`, `up`, `next-page`, `previous-page` or `switch`, the
+`focus`, `page` and `filter` it draws, with null for the level's first filter, and its `depth`, the levels above it.
 
 Each diagnostic has a `severity` of `error`, `warning` or `info`, a `message`, a 1-based `line` and `column`, 0 when
 unknown, a `length`, the UTF-16 code units of the source the problem is about from that point on, 0 when unknown, and a

@@ -3,6 +3,7 @@
 // worker module that calls serveRenders with those parts, and gives the element a StmRenderer of that Worker.
 import {
 	AnimationOptions,
+	DiagramLevel,
 	IconPack,
 	IconRegistry,
 	Mermaid,
@@ -23,6 +24,7 @@ import type {
 	RenderRequest,
 	StmDiagnostic,
 	StmIconSetText,
+	StmLevel,
 	StmMissingIcon,
 	StmRenderOptions,
 	WorkerReply,
@@ -39,6 +41,10 @@ export type {
 	StmDiagnostic,
 	StmGroup,
 	StmIconSetText,
+	StmLevel,
+	StmLevelCrumb,
+	StmLevelFilter,
+	StmLevelRow,
 	StmMissingIcon,
 	StmRenderOptions,
 	WorkerReply,
@@ -142,6 +148,9 @@ export function viewerRequest(options: StmRenderOptions = {}): ViewerRequest {
 	request.look = options.look ?? null;
 	request.collapsible = options.collapsible === true;
 	request.collapsedGroups = options.collapsedGroups === undefined ? null : [...options.collapsedGroups];
+	request.focus = options.focus ?? null;
+	request.levelPage = options.levelPage ?? null;
+	request.levelFilter = options.levelFilter ?? null;
 	return request;
 }
 
@@ -171,6 +180,7 @@ export function renderForViewer(request: RenderRequest, renderer: ViewerRenderer
 			states: [...drawing.states],
 			state: drawing.state,
 			groups: drawing.groups.map((g) => ({ id: g.id, title: g.title, parent: g.parent, depth: g.depth, nodes: g.nodes, collapsed: g.collapsed })),
+			level: drawing.level === null ? null : levelOf(drawing.level),
 			missingIcons: icons?.takeMissing() ?? [],
 		};
 	} catch (error) {
@@ -215,6 +225,23 @@ export function serveRenders(parts: MermaidParts | Mermaid = {}): void {
 	scope.onmessage = (event) => {
 		const request = event.data;
 		scope.postMessage(request.kind === 'icons' ? addIconsForViewer(request, renderer) : renderForViewer(request, renderer));
+	};
+}
+
+function levelOf(level: DiagramLevel): StmLevel {
+	return {
+		svgId: level.svgId,
+		focus: level.focus,
+		crumbs: level.crumbs.map((c) => ({ text: c.text, focus: c.focus, page: c.page })),
+		rows: level.rows.map((r) => ({ name: r.name, focus: r.focus })),
+		filters: level.filters.map((f) => ({ name: f.name, rows: [...f.rows] })),
+		filter: level.filter,
+		page: level.page,
+		pages: level.pages,
+		rowsPerPage: level.rowsPerPage,
+		width: level.width,
+		height: level.height,
+		barHeight: level.barHeight,
 	};
 }
 

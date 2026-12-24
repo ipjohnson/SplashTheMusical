@@ -1,6 +1,8 @@
 // Writes the diagrams of the sample page: the first case of each folder of corpus, as tools/packages/cli-compare.sh
-// picks them, the editor's first source, the animated diagrams, the mockups, the diagrams with icons and the collapsible flowcharts. cases.json holds each with its source for
-// the page, and cases.txt holds .NET's renderer and the path of each for WebViewerSvgsTests, which writes .NET's SVGs.
+// picks them, the editor's first source, the animated diagrams, the mockups, the diagrams with icons, the collapsible
+// flowcharts and the OpenAPI specs drawn one level at a time. cases.json holds each with its source for the page, and
+// cases.txt holds .NET's renderer and the path of each for WebViewerSvgsTests, which writes .NET's SVGs. A level a
+// case drills to has a line of its own with its trail and the name of its SVG.
 //
 //   node viewers/web/sample/cases.mjs <repo> <out>
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -15,7 +17,11 @@ if (!repo || !out) {
 // Each case has an id of its own, the group of the page it is shown in, the page's renderer, .NET's renderer of the
 // same icons, and its source's path.
 const cases = [];
-const add = (group, path, renderer = 'default', dotnet = 'default', id = path) => cases.push({ id, group, renderer, dotnet, path });
+const add = (group, path, renderer = 'default', dotnet = 'default', id = path) => {
+	const c = { id, group, renderer, dotnet, path };
+	cases.push(c);
+	return c;
+};
 
 add('editor', 'viewers/web/sample/editor.mmd');
 add('animation', 'site/public/animation/flow.mmd');
@@ -46,6 +52,14 @@ mkdirSync(join(out, 'generated'), { recursive: true });
 writeFileSync(join(out, 'generated', 'large.mmd'), large.join('\n') + '\n');
 add('collapse', relative(repo, join(out, 'generated', 'large.mmd')), 'default', 'collapsible', 'collapse: 104 nodes in 8 groups');
 
+// The specs a reader drills through: paths and operations, a Paths level of three pages, and schemas whose levels have
+// a switch. The Chromium test drills plans.yaml down to each of its levels and holds the drawing to .NET's of the same
+// trail.
+add('level', 'corpus/openapi/plans.yaml').levels = ['/plans', '/plans/{id}'].map((focus, i) => ({ focus, file: `corpus/openapi/plans.yaml.level-${i + 1}` }));
+add('level', 'corpus/openapi/long-lists.yaml');
+add('level', 'corpus/openapi/cells.yaml');
+add('level', 'corpus/openapi/plans.json');
+
 const corpus = join(repo, 'corpus');
 for (const folder of readdirSync(corpus).sort()) {
 	if (!statSync(join(corpus, folder)).isDirectory()) continue;
@@ -59,5 +73,6 @@ for (const c of cases) {
 	c.source = readFileSync(join(repo, c.path), 'utf8');
 }
 writeFileSync(join(out, 'cases.json'), JSON.stringify(cases, null, '\t') + '\n');
-writeFileSync(join(out, 'cases.txt'), [...new Set(cases.map((c) => `${c.dotnet}\t${c.path}\n`))].join(''));
+const lines = cases.flatMap((c) => [`${c.dotnet}\t${c.path}\n`, ...(c.levels ?? []).map((l) => `${c.dotnet}\t${c.path}\t${l.focus}\t${l.file}\n`)]);
+writeFileSync(join(out, 'cases.txt'), [...new Set(lines)].join(''));
 console.log(`${cases.length} diagrams, ${cases.filter((c) => c.group === 'corpus').length} of them corpus cases`);

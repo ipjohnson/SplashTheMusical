@@ -70,6 +70,13 @@
 			place. The title stays under the pointer, and the camera moves only when the opened group does not fit.
 		</p>
 		<div id="collapse" class="wide"></div>
+		<h2>Drill through levels</h2>
+		<p>
+			An OpenAPI spec is drawn one level at a time in a frame of fixed size. A click or Enter on a row drills into its
+			level, a crumb goes up to its level, and Escape or Backspace goes up one. The pager's arrows, PageDown and PageUp
+			turn the page. The bar under each is the page's own, built on <code>element.controller</code>.
+		</p>
+		<div id="level" class="grid two"></div>
 		<h2>A corpus case of each type</h2>
 		<div id="corpus" class="grid"></div>
 		<script type="module" src="./main.js"></script>

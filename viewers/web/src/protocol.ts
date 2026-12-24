@@ -29,6 +29,15 @@ export interface StmRenderOptions {
 	collapsible?: boolean;
 	/** The ids of the subgraphs a flowchart draws collapsed, in place of what its source says. */
 	collapsedGroups?: string[];
+	/**
+	 * The level to draw of a diagram drawn one level at a time, such as an openapi spec, by its trail with > between
+	 * crumbs. Left out, the focus the source's config names, else the top level.
+	 */
+	focus?: string;
+	/** The page of the level's rows to draw, from 0. */
+	levelPage?: number;
+	/** The filter of the level's switch to draw, by its name. Left out, the filter the level shows first. */
+	levelFilter?: string;
 }
 
 /** What the page asks the Worker to draw. */
@@ -70,6 +79,54 @@ export interface StmGroup {
 	collapsed: boolean;
 }
 
+/** One breadcrumb of a level, as DiagramCrumb gives it. */
+export interface StmLevelCrumb {
+	text: string;
+	/** The trail of the crumb's level. */
+	focus: string;
+	/** The page of the crumb's level that holds the row the trail went down through. */
+	page: number;
+}
+
+/** One row of a level, as DiagramLevelRow gives it. */
+export interface StmLevelRow {
+	name: string;
+	/** The trail of the level the row opens, or null for a row that opens none. */
+	focus: string | null;
+}
+
+/** One filter of a level's switch, as DiagramLevelFilter gives it. */
+export interface StmLevelFilter {
+	name: string;
+	/** The indexes in the level's rows of the rows the filter shows. */
+	rows: number[];
+}
+
+/**
+ * The level drawn of a diagram drawn one level at a time, as DiagramLevel gives it. A crumb, a row, a segment of the
+ * switch and a pager arrow have the ids svgId-crumb-{depth}, svgId-row-{index}, svgId-filter-{index},
+ * svgId-page-previous and svgId-page-next.
+ */
+export interface StmLevel {
+	svgId: string;
+	/** The trail of the level, which the focus option takes. Empty at the top level. */
+	focus: string;
+	crumbs: StmLevelCrumb[];
+	/** Every row of the level, whichever filter and page show it. */
+	rows: StmLevelRow[];
+	filters: StmLevelFilter[];
+	/** The index in filters of the filter drawn, or -1 for a level with no switch. */
+	filter: number;
+	/** The page drawn, from 0. */
+	page: number;
+	pages: number;
+	rowsPerPage: number;
+	/** The frame's size and the height of its bar of breadcrumbs, the same for every level. */
+	width: number;
+	height: number;
+	barHeight: number;
+}
+
 /** An icon a drawing named that the Worker's icons lack, split as IconRegistry splits a name. */
 export interface StmMissingIcon {
 	prefix: string;
@@ -90,6 +147,8 @@ export interface RenderDone {
 	state: string | null;
 	/** A flowchart's subgraphs when the request was collapsible, and empty otherwise. */
 	groups: StmGroup[];
+	/** The level drawn of a diagram drawn one level at a time, and null for every other diagram. */
+	level: StmLevel | null;
 	/** The icons the drawing named that the Worker's icons lack. */
 	missingIcons: StmMissingIcon[];
 }
