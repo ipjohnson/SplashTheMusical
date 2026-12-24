@@ -18,8 +18,14 @@ namespace SplashTheMusical.Parsing;
 /// indicators, and comments.
 /// </para>
 /// <para>
-/// Not supported, each with an error: anchors, aliases, tags, complex keys, YAML directives, document markers, plain
-/// scalars that continue on the next line inside a flow collection, and indentation indicators on block scalars.
+/// Anchors and aliases are read when the caller gives a <see cref="YamlAnchors"/>, and document markers when it calls
+/// <see cref="ReadDocuments"/>. Front matter, node metadata and mockups ask for neither, so they refuse both. An
+/// alias's value is its anchored node, the same instance, and the reader never copies it.
+/// </para>
+/// <para>
+/// Not supported, each with an error: tags, complex keys, anchors on mapping keys, aliases as mapping keys, YAML
+/// directives, plain scalars that continue on the next line inside a flow collection, and indentation indicators on block
+/// scalars.
 /// </para>
 /// <para>
 /// js-yaml stops at the first error, and so does the reader. Mapping keys are the key's text, where JavaScript would
@@ -41,30 +47,55 @@ internal ref struct YamlReader
 	private readonly Checkpoint _checkpoint;
 	private readonly YamlSpans? _spans;
 	private readonly bool _plainText;
+	private readonly YamlAnchors? _anchors;
+	private readonly bool _documents;
+	private readonly int _maxElements;
 	private SourceCursor _cursor;
 	private bool _failed;
 
 	/// <summary>The place of the node read last, which a collection records for its entry when <see cref="_spans"/> is set.</summary>
 	private YamlSpan _lastSpan;
 
+	/// <summary>The anchors of the current document by name. A name's anchor has no node while the reader is inside it.</summary>
+	private Dictionary<string, YamlAnchor>? _names;
+
+	/// <summary>The anchor or alias of the node read last, which the collection that holds the node takes.</summary>
+	private YamlMark? _lastMark;
+
+	private int _document;
+
+	/// <summary>The deepest collection entered since the anchor read last started, for <see cref="YamlAnchor.Height"/>.</summary>
+	private int _deepest;
+
+	/// <summary>The collection entries read, with those that aliases repeat, for <see cref="YamlAnchor.Size"/>.</summary>
+	private long _nodes;
+
+	/// <summary>The nodes that aliases repeat, which may not pass <see cref="ResourceLimits.MaxElements"/>.</summary>
+	private long _repeated;
+
 	private YamlReader(
 		ReadOnlySpan<char> source,
 		List<MermaidDiagnostic> diagnostics,
-		int maxDepth,
+		ResourceLimits limits,
 		int firstLine,
 		int firstColumn,
 		Checkpoint checkpoint,
 		YamlSpans? spans,
-		bool plainText)
+		bool plainText,
+		YamlAnchors? anchors,
+		bool documents)
 	{
 		_cursor = new SourceCursor(source);
 		_diagnostics = diagnostics;
-		_maxDepth = maxDepth;
+		_maxDepth = limits.MaxRecursionDepth;
+		_maxElements = limits.MaxElements;
 		_firstLine = firstLine;
 		_firstColumn = firstColumn;
 		_checkpoint = checkpoint;
 		_spans = spans;
 		_plainText = plainText;
+		_anchors = anchors;
+		_documents = documents;
 	}
 
 	/// <summary>
@@ -74,8 +105,12 @@ internal ref struct YamlReader
 	/// <paramref name="checkpoint"/> is checked before each entry of a collection. <paramref name="spans"/>, when given,
 	/// gets the place of every node. With <paramref name="plainText"/>, a plain scalar is its text, so <c>1.50</c>,
 	/// <c>true</c>, <c>null</c> and <c>~</c> are strings, and only a missing value is <see cref="MermaidValue.Null"/>.
+	/// <paramref name="anchors"/>, when given, lets the document hold anchors and aliases and gets them.
 	/// </summary>
-	/// <exception cref="MermaidResourceLimitException">The collections nest deeper than <see cref="ResourceLimits.MaxRecursionDepth"/>.</exception>
+	/// <exception cref="MermaidResourceLimitException">
+	/// The collections nest deeper than <see cref="ResourceLimits.MaxRecursionDepth"/>, counted through aliases, or the
+	/// aliases repeat more nodes than <see cref="ResourceLimits.MaxElements"/>.
+	/// </exception>
 	/// <exception cref="OperationCanceledException">The checkpoint's token is cancelled.</exception>
 	public static MermaidValue? Read(
 		ReadOnlySpan<char> source,
@@ -85,10 +120,34 @@ internal ref struct YamlReader
 		int firstColumn = 1,
 		Checkpoint checkpoint = default,
 		YamlSpans? spans = null,
-		bool plainText = false)
+		bool plainText = false,
+		YamlAnchors? anchors = null)
 	{
-		var reader = new YamlReader(source, diagnostics, (limits ?? ResourceLimits.Default).MaxRecursionDepth, firstLine, firstColumn, checkpoint, spans, plainText);
+		var reader = new YamlReader(source, diagnostics, limits ?? ResourceLimits.Default, firstLine, firstColumn, checkpoint, spans, plainText, anchors, documents: false);
 		return reader.ReadDocument();
+	}
+
+	/// <summary>
+	/// Reads a stream of YAML documents, which <c>---</c> starts and <c>...</c> ends, as <see cref="Read"/> reads one.
+	/// The first document needs no <c>---</c>. An empty stream has no documents, and a <c>---</c> with nothing after it
+	/// is a document of <see cref="MermaidValue.Null"/>. An anchor names a node only in its own document.
+	/// <paramref name="spans"/>, when given, gets the place of each document's root in <see cref="YamlSpans.Documents"/>.
+	/// </summary>
+	/// <exception cref="MermaidResourceLimitException">As <see cref="Read"/>, with the aliases of every document counted together.</exception>
+	/// <exception cref="OperationCanceledException">The checkpoint's token is cancelled.</exception>
+	public static List<MermaidValue>? ReadDocuments(
+		ReadOnlySpan<char> source,
+		List<MermaidDiagnostic> diagnostics,
+		ResourceLimits? limits = null,
+		int firstLine = 1,
+		int firstColumn = 1,
+		Checkpoint checkpoint = default,
+		YamlSpans? spans = null,
+		bool plainText = false,
+		YamlAnchors? anchors = null)
+	{
+		var reader = new YamlReader(source, diagnostics, limits ?? ResourceLimits.Default, firstLine, firstColumn, checkpoint, spans, plainText, anchors, documents: true);
+		return reader.ReadStream();
 	}
 
 	private readonly char Current => _cursor.Current;
@@ -97,6 +156,8 @@ internal ref struct YamlReader
 
 	private MermaidValue? ReadDocument()
 	{
+		StartDocument();
+
 		// js-yaml refuses a tab in the indentation only before the entry of a block mapping or sequence, so a document
 		// that is a scalar or a flow collection may have one.
 		if (!SkipBlankLines(allowTab: true))
@@ -104,17 +165,7 @@ internal ref struct YamlReader
 			return _failed ? null : MermaidValue.Null;
 		}
 
-		if (Current == '%' && _cursor.Column == 1)
-		{
-			return Fail("YAML directives are not supported.", RestOfLine());
-		}
-
-		if (IndentHoldsATab() && (IsSequenceEntry() || IsMappingEntry()))
-		{
-			return Fail("Tabs cannot be used for indentation.");
-		}
-
-		var value = ParseBlockNode(-1, 0);
+		var value = ParseBareDocument();
 		if (!_failed && !_cursor.IsAtEnd)
 		{
 			FailUnexpected("Unexpected content after the document.");
@@ -128,12 +179,175 @@ internal ref struct YamlReader
 		return _failed ? null : value;
 	}
 
+	private List<MermaidValue>? ReadStream()
+	{
+		var documents = new List<MermaidValue>();
+		while (SkipBlankLines(allowTab: true))
+		{
+			CheckEntry();
+			MermaidValue? value;
+			if (IsDocumentMarker() && Current == '.')
+			{
+				// An end marker with no document before it.
+				_cursor.Advance(3);
+				if (!FinishLine())
+				{
+					return null;
+				}
+
+				continue;
+			}
+
+			StartDocument();
+			if (IsDocumentMarker())
+			{
+				_cursor.Advance(3);
+				value = ParseExplicitDocument();
+			}
+			else
+			{
+				value = ParseBareDocument();
+			}
+
+			if (value is null)
+			{
+				return null;
+			}
+
+			documents.Add(value);
+			_spans?.AddDocument(_lastSpan);
+			if (_cursor.IsAtEnd)
+			{
+				break;
+			}
+
+			if (!IsDocumentMarker())
+			{
+				FailUnexpected("Unexpected content after the document.");
+				return null;
+			}
+
+			if (Current == '.')
+			{
+				_cursor.Advance(3);
+				if (!FinishLine())
+				{
+					return null;
+				}
+			}
+		}
+
+		return _failed ? null : documents;
+	}
+
+	/// <summary>Starts a document: its anchors are its own, and the node read before it is not in a collection.</summary>
+	private void StartDocument()
+	{
+		if (_documents && _spans is not null)
+		{
+			_lastSpan = Here(0);
+		}
+
+		if (_anchors is null)
+		{
+			return;
+		}
+
+		if (_names is null)
+		{
+			_names = [];
+		}
+		else
+		{
+			_names.Clear();
+			_document++;
+		}
+
+		_lastMark = null;
+	}
+
+	/// <summary>A document without a <c>---</c>, whose root is at the cursor.</summary>
+	private MermaidValue? ParseBareDocument()
+	{
+		if (Current == '%' && _cursor.Column == 1)
+		{
+			return Fail("YAML directives are not supported.", RestOfLine());
+		}
+
+		if (IndentHoldsATab() && (IsSequenceEntry() || IsMappingEntry()))
+		{
+			return Fail("Tabs cannot be used for indentation.");
+		}
+
+		var value = ParseBlockNode(-1, 0);
+		_lastMark = null;
+		return value;
+	}
+
+	/// <summary>A document after its <c>---</c>. Its root is a scalar or a flow collection on the marker's line, or on the lines below.</summary>
+	private MermaidValue? ParseExplicitDocument()
+	{
+		_cursor.SkipWhitespace();
+		MermaidValue? value;
+		if (_cursor.IsAtEnd || Current is '\r' or '\n' or '#')
+		{
+			_lastSpan = Here(0);
+			if (!FinishLine())
+			{
+				return null;
+			}
+
+			if (!SkipBlankLines(allowTab: true))
+			{
+				return _failed ? null : MermaidValue.Null;
+			}
+
+			return IsDocumentMarker() ? MermaidValue.Null : ParseBareDocument();
+		}
+
+		if (_anchors is not null && Current == '&')
+		{
+			value = ParseAnchoredBlock(-1, sameIndentSequence: false, 0);
+		}
+		else if (_anchors is not null && Current == '*')
+		{
+			value = ParseBlockAlias(0);
+		}
+		else if (IsSequenceEntry() || IsMappingEntry())
+		{
+			return Fail("A block collection cannot start on the line of '---'.", IsSequenceEntry() ? 1 : RestOfLine());
+		}
+		else
+		{
+			value = ParseScalarLine(-1, 0);
+		}
+
+		_lastMark = null;
+		return value;
+	}
+
 	/// <summary>A node whose first character is at the cursor, at the start of its line's content.</summary>
 	private MermaidValue? ParseBlockNode(int parentIndent, int depth)
 	{
 		if (IsDocumentMarker())
 		{
+			if (_documents)
+			{
+				_lastSpan = Here(0);
+				return MermaidValue.Null;
+			}
+
 			return Fail("Document markers are not supported.", 3);
+		}
+
+		if (_anchors is not null && Current == '&')
+		{
+			return ParseAnchoredBlock(parentIndent, sameIndentSequence: false, depth);
+		}
+
+		if (_anchors is not null && Current == '*')
+		{
+			return ParseBlockAlias(depth);
 		}
 
 		if (IsSequenceEntry())
@@ -156,6 +370,7 @@ internal ref struct YamlReader
 		var start = Here(1);
 		var items = new List<MermaidValue>();
 		var spans = _spans is null ? null : new List<YamlSpan>();
+		List<YamlMark>? marks = null;
 		while (true)
 		{
 			CheckEntry();
@@ -166,6 +381,7 @@ internal ref struct YamlReader
 				return null;
 			}
 
+			marks = Keep(marks, items.Count);
 			items.Add(item);
 			spans?.Add(_lastSpan);
 			if (_cursor.IsAtEnd || Indent < indent)
@@ -184,7 +400,7 @@ internal ref struct YamlReader
 			}
 		}
 
-		return Recorded(MermaidValue.FromItems(items), spans, start);
+		return Recorded(MermaidValue.FromItems(items), spans, marks, start);
 	}
 
 	private MermaidValue? ParseBlockMapping(int depth)
@@ -194,6 +410,7 @@ internal ref struct YamlReader
 		var start = Here(1);
 		var entries = new OrderedDictionary<string, MermaidValue>();
 		var spans = _spans is null ? null : new List<YamlSpan>();
+		List<YamlMark>? marks = null;
 		while (true)
 		{
 			CheckEntry();
@@ -213,6 +430,7 @@ internal ref struct YamlReader
 				return null;
 			}
 
+			marks = Keep(marks, entries.Count);
 			if (!entries.TryAdd(key, value))
 			{
 				return FailAt(line, column, $"Duplicate mapping key '{key}'.", keyLength);
@@ -221,7 +439,7 @@ internal ref struct YamlReader
 			spans?.Add(keySpan);
 			spans?.Add(_lastSpan);
 
-			if (_cursor.IsAtEnd || Indent < indent)
+			if (_cursor.IsAtEnd || Indent < indent || (_documents && IsDocumentMarker()))
 			{
 				break;
 			}
@@ -233,11 +451,11 @@ internal ref struct YamlReader
 
 			if (!IsMappingEntry())
 			{
-				return FailUnexpected("Expected a mapping entry.");
+				return _anchors is not null && Current is '&' or '*' ? FailKeyMark() : FailUnexpected("Expected a mapping entry.");
 			}
 		}
 
-		return Recorded(MermaidValue.FromEntries(entries), spans, start);
+		return Recorded(MermaidValue.FromEntries(entries), spans, marks, start);
 	}
 
 	/// <summary>
@@ -247,6 +465,16 @@ internal ref struct YamlReader
 	private MermaidValue? ParseEntryValue(int parentIndent, bool sameIndentSequence, bool compact, int depth)
 	{
 		_cursor.SkipWhitespace();
+		if (_anchors is not null && Current == '&')
+		{
+			return ParseAnchoredBlock(parentIndent, sameIndentSequence, depth);
+		}
+
+		if (_anchors is not null && Current == '*')
+		{
+			return ParseBlockAlias(depth);
+		}
+
 		if (_cursor.IsAtEnd || Current is '\r' or '\n' or '#')
 		{
 			_lastSpan = Here(0);
@@ -280,6 +508,243 @@ internal ref struct YamlReader
 
 		return ParseScalarLine(parentIndent, depth);
 	}
+
+	/// <summary>
+	/// An anchor in a block and its node, which is on the anchor's line, or on the lines below as the value of an entry
+	/// is.
+	/// </summary>
+	private MermaidValue? ParseAnchoredBlock(int parentIndent, bool sameIndentSequence, int depth)
+	{
+		var anchor = ReadAnchor();
+		if (anchor is null)
+		{
+			return null;
+		}
+
+		_cursor.SkipWhitespace();
+		if (FailMarkAfterAnchor())
+		{
+			return null;
+		}
+
+		var below = _cursor.IsAtEnd || Current is '\r' or '\n' or '#';
+		if (!below && IsSequenceEntry())
+		{
+			return Fail("A block sequence cannot start on the line of its anchor.", 1);
+		}
+
+		if (!below && IsMappingEntry())
+		{
+			return FailAt(anchor.Span.Line, anchor.Span.Column, "Anchors on mapping keys are not supported.", anchor.Span.Length);
+		}
+
+		var (nodes, deepest) = Open(anchor, depth);
+		var value = below
+			? ParseEntryValue(parentIndent, sameIndentSequence, compact: false, depth)
+			: ParseScalarLine(parentIndent, depth);
+		if (value is null)
+		{
+			return null;
+		}
+
+		if (_lastMark is not null)
+		{
+			// The node below has an anchor or is an alias of its own.
+			return FailAt(
+				_lastMark.Span.Line,
+				_lastMark.Span.Column,
+				_lastMark is YamlAlias ? "An alias cannot have an anchor." : "A node cannot have two anchors.",
+				_lastMark.Span.Length);
+		}
+
+		return Close(anchor, value, nodes, deepest, depth);
+	}
+
+	/// <summary>An anchor in a flow collection, or in a block before a flow collection or a quoted scalar, and its node.</summary>
+	private MermaidValue? ParseAnchoredInline(int depth, bool flow)
+	{
+		var anchor = ReadAnchor();
+		if (anchor is null)
+		{
+			return null;
+		}
+
+		if (flow)
+		{
+			SkipFlowSpace();
+		}
+		else
+		{
+			_cursor.SkipWhitespace();
+		}
+
+		if (FailMarkAfterAnchor())
+		{
+			return null;
+		}
+
+		var (nodes, deepest) = Open(anchor, depth);
+		MermaidValue? value = MermaidValue.Null;
+		if (!_cursor.IsAtEnd && Current is not (',' or ']' or '}' or '\r' or '\n' or '#'))
+		{
+			value = ParseInlineNode(depth, flow);
+			if (value is null)
+			{
+				return null;
+			}
+		}
+
+		return Close(anchor, value, nodes, deepest, depth);
+	}
+
+	/// <summary>Fails on an anchor or an alias that follows an anchor.</summary>
+	private bool FailMarkAfterAnchor()
+	{
+		switch (Current)
+		{
+			case '&':
+				Fail("A node cannot have two anchors.", NameLength());
+				return true;
+			case '*':
+				Fail("An alias cannot have an anchor.", NameLength());
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	/// <summary>Reads the <c>&amp;name</c> at the cursor.</summary>
+	private YamlAnchor? ReadAnchor()
+	{
+		var (line, column) = Position();
+		var length = NameLength();
+		if (length == 1)
+		{
+			Fail("An anchor needs a name.", 1);
+			return null;
+		}
+
+		var anchor = new YamlAnchor(_cursor.Remaining[1..length].ToString(), _document, new YamlSpan(line, column, length));
+		_cursor.Advance(length);
+		_anchors!.Add(anchor);
+		return anchor;
+	}
+
+	/// <summary>
+	/// Makes <paramref name="anchor"/> the anchor of its name while its node is read, and starts counting the node's
+	/// size and height. Returns what <see cref="Close"/> needs to restore.
+	/// </summary>
+	private (long Nodes, int Deepest) Open(YamlAnchor anchor, int depth)
+	{
+		_names![anchor.Name] = anchor;
+		var saved = (_nodes, _deepest);
+		_deepest = depth;
+		return saved;
+	}
+
+	/// <summary>Gives <paramref name="anchor"/> its node, which aliases after it now name, and leaves it for the collection that holds it.</summary>
+	private MermaidValue Close(YamlAnchor anchor, MermaidValue value, long nodes, int deepest, int depth)
+	{
+		anchor.Node = value;
+		anchor.Size = _nodes - nodes + 1;
+		anchor.Height = _deepest - depth;
+		_deepest = Math.Max(deepest, _deepest);
+		_names![anchor.Name] = anchor;
+		_lastMark = anchor;
+		return value;
+	}
+
+	/// <summary>An alias in a block, which ends its line.</summary>
+	private MermaidValue? ParseBlockAlias(int depth)
+	{
+		var alias = ReadAlias(depth);
+		if (alias is null)
+		{
+			return null;
+		}
+
+		_cursor.SkipWhitespace();
+		if (Current == ':' && IsSpaceOrEnd(_cursor.Peek(1)))
+		{
+			return FailAt(alias.Span.Line, alias.Span.Column, "Aliases as mapping keys are not supported.", alias.Span.Length);
+		}
+
+		if (!FinishLine())
+		{
+			return null;
+		}
+
+		return SkipBlankLines() || !_failed ? alias.Anchor.Node : null;
+	}
+
+	/// <summary>
+	/// Reads the <c>*name</c> at the cursor, at <paramref name="depth"/>. Its anchor must come before it, and its node
+	/// must be complete. The nodes it repeats count toward <see cref="ResourceLimits.MaxElements"/>, and its node's
+	/// collections toward <see cref="ResourceLimits.MaxRecursionDepth"/> from where the alias is.
+	/// </summary>
+	private YamlAlias? ReadAlias(int depth)
+	{
+		var (line, column) = Position();
+		var length = NameLength();
+		var span = Here(length);
+		if (length == 1)
+		{
+			Fail("An alias needs a name.", 1);
+			return null;
+		}
+
+		var name = _cursor.Remaining[1..length].ToString();
+		if (!_names!.TryGetValue(name, out var anchor))
+		{
+			Fail($"No anchor '&{name}' comes before the alias '*{name}'.", length);
+			return null;
+		}
+
+		if (anchor.Node is null)
+		{
+			Fail($"The alias '*{name}' is inside the node of its own anchor '&{name}'.", length);
+			return null;
+		}
+
+		if (anchor.Height > 0)
+		{
+			Enter(depth + anchor.Height);
+		}
+
+		_repeated += anchor.Size;
+		_nodes += anchor.Size - 1;
+		if (_repeated > _maxElements)
+		{
+			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxElements), _repeated, _maxElements, line, column);
+		}
+
+		_cursor.Advance(length);
+		var alias = new YamlAlias(anchor, new YamlSpan(line, column, length));
+		_anchors!.Add(alias);
+		_lastSpan = span;
+		_lastMark = alias;
+		return alias;
+	}
+
+	/// <summary>Counts an entry of a collection, and gives it the anchor or alias of the node read last. Returns the collection's marks.</summary>
+	private List<YamlMark>? Keep(List<YamlMark>? marks, int index)
+	{
+		_nodes++;
+		if (_lastMark is null)
+		{
+			return marks;
+		}
+
+		_lastMark.Index = index;
+		marks ??= [];
+		marks.Add(_lastMark);
+		_lastMark = null;
+		return marks;
+	}
+
+	/// <summary>Fails on the anchor or alias at the cursor, where a mapping key is.</summary>
+	private MermaidValue? FailKeyMark() =>
+		Fail(Current == '&' ? "Anchors on mapping keys are not supported." : "Aliases as mapping keys are not supported.", NameLength());
 
 	/// <summary>A block scalar, or a scalar or flow collection followed by the end of its line.</summary>
 	private MermaidValue? ParseScalarLine(int parentIndent, int depth)
@@ -379,6 +844,10 @@ internal ref struct YamlReader
 				return ReadDoubleQuoted();
 			case '\'':
 				return ReadSingleQuoted();
+			case '&' when _anchors is not null:
+				return ParseAnchoredInline(depth, flow);
+			case '*' when _anchors is not null:
+				return ReadAlias(depth)?.Anchor.Node;
 			case '&':
 				return Fail("Anchors are not supported.", NameLength());
 			case '*' when _cursor.Remaining.StartsWith("*]", StringComparison.Ordinal):
@@ -413,6 +882,7 @@ internal ref struct YamlReader
 		var items = mapping ? null : new List<MermaidValue>();
 		var entries = mapping ? new OrderedDictionary<string, MermaidValue>() : null;
 		var spans = _spans is null ? null : new List<YamlSpan>();
+		List<YamlMark>? marks = null;
 		_cursor.Advance(1);
 		while (true)
 		{
@@ -464,6 +934,7 @@ internal ref struct YamlReader
 					}
 				}
 
+				marks = Keep(marks, entries.Count);
 				if (!entries.TryAdd(key, value))
 				{
 					return FailAt(keyLine, keyColumn, $"Duplicate mapping key '{key}'.", keyLength);
@@ -482,6 +953,8 @@ internal ref struct YamlReader
 				}
 
 				var itemSpan = _lastSpan;
+				var itemMark = _lastMark;
+				_lastMark = null;
 				var itemEnd = _cursor.Position;
 				while (Current is ' ' or '\t')
 				{
@@ -494,6 +967,15 @@ internal ref struct YamlReader
 					if (value.Kind is MermaidValueKind.Sequence or MermaidValueKind.Mapping)
 					{
 						return Fail("Complex mapping keys are not supported.");
+					}
+
+					if (itemMark is not null)
+					{
+						return FailAt(
+							itemMark.Span.Line,
+							itemMark.Span.Column,
+							itemMark is YamlAlias ? "Aliases as mapping keys are not supported." : "Anchors on mapping keys are not supported.",
+							itemMark.Span.Length);
 					}
 
 					var key = plain ? _cursor.Source[itemStart..itemEnd].ToString() : value.String;
@@ -518,9 +1000,16 @@ internal ref struct YamlReader
 					var pair = new OrderedDictionary<string, MermaidValue> { [key] = pairValue };
 					value = MermaidValue.FromEntries(pair);
 					_spans?.Add(value, [itemSpan, pairSpan]);
+					var pairMarks = Keep(null, 0);
+					if (pairMarks is not null)
+					{
+						_anchors!.Add(value, pairMarks);
+					}
 				}
 
-				items!.Add(value);
+				_lastMark = itemMark;
+				marks = Keep(marks, items!.Count);
+				items.Add(value);
 				spans?.Add(itemSpan);
 			}
 
@@ -553,6 +1042,11 @@ internal ref struct YamlReader
 			_spans!.Add(collection, spans);
 		}
 
+		if (marks is not null)
+		{
+			_anchors!.Add(collection, marks);
+		}
+
 		return collection;
 	}
 
@@ -574,6 +1068,9 @@ internal ref struct YamlReader
 			case ':' when !IsPlainStart(_cursor.Remaining, flow: true):
 				// js-yaml reads a missing key as null, which JavaScript converts to the key "null".
 				return "null";
+			case '&' or '*' when _anchors is not null:
+				FailKeyMark();
+				return null;
 		}
 
 		if (!IsPlainStart(_cursor.Remaining, flow: true))
@@ -1108,12 +1605,20 @@ internal ref struct YamlReader
 		return length;
 	}
 
-	/// <summary>Keeps the places of <paramref name="collection"/>'s entries, and makes <paramref name="start"/> the place read last.</summary>
-	private MermaidValue Recorded(MermaidValue collection, List<YamlSpan>? spans, YamlSpan start)
+	/// <summary>
+	/// Keeps the places, anchors and aliases of <paramref name="collection"/>'s entries, and makes <paramref name="start"/>
+	/// the place read last.
+	/// </summary>
+	private MermaidValue Recorded(MermaidValue collection, List<YamlSpan>? spans, List<YamlMark>? marks, YamlSpan start)
 	{
 		if (spans is not null)
 		{
 			_spans!.Add(collection, spans);
+		}
+
+		if (marks is not null)
+		{
+			_anchors!.Add(collection, marks);
 		}
 
 		_lastSpan = start;
@@ -1126,13 +1631,15 @@ internal ref struct YamlReader
 		_checkpoint.Check(line, column);
 	}
 
-	private readonly void Enter(int depth)
+	private void Enter(int depth)
 	{
 		if (depth > _maxDepth)
 		{
 			var (line, column) = Position();
 			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxRecursionDepth), depth, _maxDepth, line, column);
 		}
+
+		_deepest = Math.Max(_deepest, depth);
 	}
 
 	/// <summary>Fails on the rest of the line, or on the document marker that starts it.</summary>

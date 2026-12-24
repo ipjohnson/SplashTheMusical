@@ -1,0 +1,4 @@
+mockup
+canvas: { width: 360 }
+html: |
+  <input placeholder="Alex's name">

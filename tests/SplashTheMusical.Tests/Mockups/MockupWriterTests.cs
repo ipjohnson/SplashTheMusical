@@ -5,18 +5,18 @@ using SplashTheMusical.Tests.Generation;
 
 namespace SplashTheMusical.Tests.Mockups;
 
-/// <summary><see cref="MockupWriter"/>'s canonical form, and the round trip of every source of <c>corpus/mockup</c>.</summary>
+/// <summary><see cref="MockupWriter"/>'s canonical form, and the round trip of every source of <c>corpus/mockup</c> and its html twins.</summary>
 public class MockupWriterTests
 {
 	[VerifyTest]
 	public void EveryCorpusSourceRoundTripsWithTheSamePicture()
 	{
 		var problems = new List<string>();
-		var sources = Directory.GetFiles(Repository.Resolve("corpus/mockup"), "*.mockup");
+		string[] sources = [.. Directory.GetFiles(Repository.Resolve("corpus/mockup"), "*.mockup"), .. Directory.GetFiles(Repository.Resolve("corpus/mockup/html"), "*.mockup")];
 		Array.Sort(sources, StringComparer.Ordinal);
 		foreach (var file in sources)
 		{
-			var name = Path.GetFileName(file);
+			var name = Path.GetRelativePath(Repository.Resolve("corpus/mockup"), file);
 			var document = (MockupDocument)Mockup.Default.Parse(File.ReadAllText(file));
 			var written = Mockup.Default.Write(document);
 			if (!Mockup.Default.TryParse(written, out var parsed, out var diagnostics))

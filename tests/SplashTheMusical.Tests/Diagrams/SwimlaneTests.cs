@@ -85,6 +85,21 @@ public class SwimlaneTests
 	}
 
 	[VerifyTest]
+	[Row(FlowchartModule.FlowchartV2)]
+	[Row(FlowchartModule.FlowchartElk)]
+	[Row(FlowchartModule.Swimlane)]
+	public void TheFactoryMakesTheDocumentTheConstructorMakes(string diagramType)
+	{
+		var made = FlowchartDocument.OfType(diagramType);
+		var constructed = new FlowchartDocument(diagramType);
+
+		made.DiagramType.Should().Be(constructed.DiagramType);
+		made.Keyword.Should().Be(constructed.Keyword);
+		new FlowchartDocument().DiagramType.Should().Be(FlowchartModule.FlowchartV2);
+		Throws<ArgumentNullException>(() => FlowchartDocument.OfType(null!));
+	}
+
+	[VerifyTest]
 	public void TheSwimlaneSectionSetsTheThemeLookAndLayout()
 	{
 		var document = Mermaid.Default.Parse(Source);

@@ -2,6 +2,7 @@
 # Writes the npm package splash-the-musical and the pub package splash_the_musical, the core, the layout project, the
 # viewer kernel and the stm command of src/SplashTheMusical.Commands in TypeScript and Dart, and the npm package
 # splash-the-musical-cli, the node host of that command, at the Version of Directory.Build.props.
+# tools/packages/ts/check.mjs and tools/packages/dart/check.dart run the functions of the two entry files.
 # tools/packages/transpiled-svg.sh holds the libraries to .NET's SVGs, and tools/packages/cli-compare.sh the command to
 # .NET's stm.
 #
@@ -60,6 +61,7 @@ if ! (cd "$out/ts" && npx --no-install tsc -p .) > "$out/tsc.txt" 2>&1; then
 	exit 1
 fi
 echo "tsc: no error"
+node "$here/ts/check.mjs" "$out/ts"
 (cd "$out/ts" && npm pack --pack-destination "$out/npm" --loglevel=error) > "$out/npm-pack.txt"
 tarball="$out/npm/$(tail -n 1 "$out/npm-pack.txt")"
 echo "npm pack: $(basename "$tarball"), $(du -k "$tarball" | cut -f1) KB"
@@ -134,6 +136,23 @@ if ! (cd "$out/dart" && dart analyze --fatal-infos) > "$out/analyze.txt" 2>&1; t
 	exit 1
 fi
 echo "dart analyze: no issue"
+# tools/packages/dart/check.dart runs the functions of the entry from a package of its own, so the pub package does not
+# hold it.
+rm -rf "$out/dart-check"
+mkdir -p "$out/dart-check/bin"
+cp "$here/dart/check.dart" "$out/dart-check/bin/check.dart"
+printf 'name: entry_check\npublish_to: none\nenvironment:\n  sdk: ^3.0.0\ndependencies:\n  splash_the_musical:\n    path: ../dart\n' > "$out/dart-check/pubspec.yaml"
+(cd "$out/dart-check" && dart pub get) > "$out/dart-check-get.txt" 2>&1 || {
+	cat "$out/dart-check-get.txt" >&2
+	echo "dart pub get in .artifacts/transpiled/dart-check failed." >&2
+	exit 1
+}
+if ! (cd "$out/dart-check" && dart analyze --fatal-infos) > "$out/dart-check-analyze.txt" 2>&1; then
+	cat "$out/dart-check-analyze.txt" >&2
+	echo "dart analyze found issues in tools/packages/dart/check.dart." >&2
+	exit 1
+fi
+(cd "$out/dart-check" && dart run bin/check.dart)
 copy="$(mktemp -d)"
 trap 'rm -rf "$copy"' EXIT
 cp -R "$out/dart/." "$copy"

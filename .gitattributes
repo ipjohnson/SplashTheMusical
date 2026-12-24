@@ -21,3 +21,5 @@ THIRD-PARTY-NOTICES.md merge=union
 *.ttf binary
 *.woff binary
 *.woff2 binary
+# toml-test's cases keep their bytes, including carriage returns and text that is not UTF-8.
+tests/SplashTheMusical.Tests/Fixtures/TomlTest/** -text

@@ -770,7 +770,7 @@ jobs:
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 
       - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the third-party cases and their manifest, the ELK probe, the curve names, L4's scores, caches and comparison with the committed outcomes and the site's scripts
-        run: node --test tools/oracle/raster.test.mjs tools/oracle/l4-compare.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/corpus/third-party.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/apng.test.mjs
+        run: node --test tools/oracle/raster.test.mjs tools/oracle/l4-compare.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/corpus/third-party.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/apng.test.mjs tools/site/code-groups.test.mjs tools/site/samples.test.mjs
 
       - name: Write STM's text of every accepted case and of random documents
         run: |
@@ -875,11 +875,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # mise run swim-mockup: swim check of InauguralSwim.Tool on tools/swim/mockup.swim.json, which fails on
-  # any problem. The file holds PickwickTriplets and the files of Layout/Paths and Layout/Rough that the mockup type
-  # reaches. Each unit compiles alone, so a folder joins only once swim takes it and all it reaches. Until then the file
-  # leaves out src/SplashTheMusical/Mockups and the core folders it reaches: Rendering, Config, Themes, Text, Parsing,
-  # Looks, Animations, Writing and the core's root files. ipjohnson/SplashTheMusical#851 adds them. No job needs this one.
+  # mise run swim-mockup: swim check of InauguralSwim.Tool on tools/swim/mockup.swim.json, which fails on any problem.
+  # The file holds the layout project, the core, which holds the mockup type and the Mermaid it renders through, and the
+  # probe of tests/SplashTheMusical.Tests/Transpile/Mockup. swim build writes them in TypeScript, tsc compiles it, and
+  # node renders each mockup case of the corpus and each of its states, which must give the SVG of mockup-probe.txt
+  # byte for byte. The gate's MockupProbeTests holds that file to .NET. No job needs this one.
   swim-mockup:
     name: swim-mockup
     needs: gate
@@ -894,8 +894,25 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Check the mockup type's units with swim
-        run: bash tools/swim/check.sh Mockup
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23"
+
+      - name: Transpile the mockup type and hold its TypeScript's SVG to .NET's
+        run: bash tools/swim/mockup.sh
+
+      - name: Upload the TypeScript and its lines
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: swim-mockup
+          path: |
+            .artifacts/swim-mockup
+            !.artifacts/swim-mockup/ts/node_modules
+            !.artifacts/swim-mockup/ts/dist
+          if-no-files-found: ignore
+          retention-days: 7
 
   # mise run transpiled: InauguralSwim.Tool writes the core and the layout project as the npm package splash-the-musical
   # and the pub package splash_the_musical, at the Version of Directory.Build.props. tsc and dart analyze check them, and
@@ -1135,6 +1152,57 @@ jobs:
             .artifacts/editor-web/npm
             .artifacts/editor-web/size.md
             .artifacts/editor-web/*.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # mise run mermaid-mockup: builds the npm package splash-the-musical-mermaid of tools/mermaid-mockup over the tarball of
+  # transpiled-packages. MermaidMockupSvgsTests writes .NET's SVG of each mockup case of the corpus and of the package's
+  # own cases, and the Chromium test draws each in a mermaid fence of the oracle's pinned mermaid.js with the package
+  # registered and fails on any SVG that differs from .NET's.
+  mermaid-mockup:
+    name: mermaid-mockup
+    needs: transpiled-packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23"
+
+      - name: Download the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: transpiled-packages
+          path: .artifacts/transpiled
+
+      # Ubuntu's AppArmor refuses the user namespaces of Chromium's sandbox.
+      - name: Let Chromium start its sandbox
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+
+      - name: Build the package, and hold what mermaid.js draws with it to .NET's SVGs
+        run: bash tools/mermaid-mockup/test.sh
+
+      - name: Upload the package, the drawings and the logs
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mermaid-mockup
+          path: |
+            .artifacts/mermaid-mockup/npm
+            .artifacts/mermaid-mockup/*.txt
+            .artifacts/mermaid-mockup/test/*.txt
+            .artifacts/mermaid-mockup/test/cases.json
+            .artifacts/mermaid-mockup/test/dotnet
+            .artifacts/mermaid-mockup/test/mermaid
           if-no-files-found: ignore
           retention-days: 7
 

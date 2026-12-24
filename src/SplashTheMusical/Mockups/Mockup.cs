@@ -41,4 +41,28 @@ public static class Mockup
 	/// It is the text <c>stm mockup --reference</c> prints, with a line break after each line.
 	/// </summary>
 	public static string Reference => MockupReference.Text;
+
+	/// <summary>
+	/// Converts a one-file HTML prototype into a mockup's source in the canonical form, which is what
+	/// <c>stm mockup --from-html</c> writes. The tags, attributes, selectors and properties of the subset are kept, and
+	/// each one outside it is dropped with a warning in <paramref name="diagnostics"/> at its line and column in the
+	/// HTML. The source names the preset <c>none</c>, because a prototype styles itself.
+	/// </summary>
+	/// <param name="html">The prototype: one file with its <c>style</c> blocks. STM fetches no stylesheet and runs no script.</param>
+	/// <param name="diagnostics">Gets each warning, and an error when the HTML has no element or the source has a problem the converter cannot drop.</param>
+	/// <param name="canvasWidth">The canvas's width in pixels, above 0 and at most 100,000.</param>
+	/// <returns>The source, or <c>null</c> when the HTML holds no element.</returns>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="canvasWidth"/> is not above 0 and at most 100,000.</exception>
+	/// <exception cref="MermaidResourceLimitException">The HTML has more elements than <see cref="ResourceLimits.MaxElements"/>, or nests deeper than <see cref="ResourceLimits.MaxRecursionDepth"/>.</exception>
+	public static string? FromHtml(string html, ICollection<MermaidDiagnostic> diagnostics, double canvasWidth = MockupDocument.DefaultCanvasWidth)
+	{
+		ArgumentNullException.ThrowIfNull(html);
+		ArgumentNullException.ThrowIfNull(diagnostics);
+		if (!(canvasWidth > 0 && canvasWidth <= 100_000))
+		{
+			throw new ArgumentOutOfRangeException(nameof(canvasWidth), canvasWidth, "The canvas's width is a number of pixels above 0 and at most 100,000.");
+		}
+
+		return MockupFromHtml.Convert(html, canvasWidth, diagnostics, ResourceLimits.Default);
+	}
 }

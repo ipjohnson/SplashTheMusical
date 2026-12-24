@@ -1,0 +1,19 @@
+---
+config:
+  theme: base
+  themeVariables:
+    background: '#14161a'
+    primaryColor: '#2f6f4f'
+    darkMode: true
+  fontFamily: Arial, sans-serif
+---
+mockup
+preset: clean
+canvas: { width: 360 }
+body:
+  - .card:
+      - h3: Base
+      - p: The front matter gives the theme base dark variables.
+      - .row:
+          - button: Cancel
+          - button.primary: Save

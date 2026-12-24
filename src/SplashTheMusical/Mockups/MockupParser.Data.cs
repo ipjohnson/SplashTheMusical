@@ -524,7 +524,16 @@ internal ref partial struct MockupParser
 			{
 				if (Fill(attribute.Text, attribute.ValueAt.Line, attribute.ValueAt.Column) is { } text)
 				{
-					var read = ReadAttribute(copy, element.Tag, attribute.Name, MermaidValue.FromString(text), attribute.KeyAt, attribute.ValueAt);
+					var read = AttributeRead.Other;
+					if (attribute.Html && attribute.Name == "in")
+					{
+						ReadInWords(copy, text, attribute.ValueAt);
+					}
+					else
+					{
+						read = ReadAttribute(copy, element.Tag, attribute.Name, MermaidValue.FromString(text), attribute.KeyAt, attribute.ValueAt);
+					}
+
 					if (read == AttributeRead.Shown)
 					{
 						shown ??= attribute.KeyAt;

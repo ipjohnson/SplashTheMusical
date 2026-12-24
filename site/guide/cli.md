@@ -1,10 +1,10 @@
 # The `stm` command
 
-`stm` renders, checks and formats Mermaid files from a shell. It is a native AOT build of `src/SplashTheMusical.Cli`, so
-it starts at once and needs no .NET runtime. The command itself is `src/SplashTheMusical.Commands`, which InauguralSwim
-transpiles too, so the npm package `splash-the-musical-cli` runs the same commands in node, with the same output,
-messages, exit codes and files. It draws the icons of .NET's `stm` from the npm package `splash-the-musical-icons`,
-which holds the packs of `SplashTheMusical.IconPacks`.
+`stm` renders, checks and formats Mermaid files from a shell. It comes in two builds that run one command. .NET's `stm`
+is a native AOT build of `src/SplashTheMusical.Cli`, so it starts at once and needs no .NET runtime. The npm package
+`splash-the-musical-cli` runs it in node. The command itself is `src/SplashTheMusical.Commands`, which InauguralSwim
+transpiles, so both builds take the same options and give the same output, messages, exit codes and files. Both draw
+the icons of `SplashTheMusical.IconPacks`, which the npm `stm` takes from the npm package `splash-the-musical-icons`.
 
 ```console
 $ stm render diagram.mmd -o diagram.svg --theme dark
@@ -16,22 +16,33 @@ $ stm render --animated diagram.mmd -o diagram
 $ stm mockup --check plans.mockup
 ```
 
-## Build it
+## Install
 
-No package ships `stm` yet. Publish it from a clone of the repository:
+No package ships .NET's `stm` yet, so publish it from a clone of the repository. npm installs the node build, which
+needs node 22:
 
-```console
+::: code-group
+
+```console [C#]
 $ dotnet publish src/SplashTheMusical.Cli
 $ .artifacts/publish/SplashTheMusical.Cli/release/stm version
 ```
 
-`stm version` prints the STM version and the mermaid.js version STM is checked against.
+```console [TypeScript]
+$ npm install --global splash-the-musical-cli
+$ stm version
+```
+
+:::
+
+`stm version` prints the STM version and the mermaid.js version STM is checked against. `npx splash-the-musical-cli`
+runs the node build without installing it. Dart has no `stm`.
 
 ## Input and output
 
 Each command reads one `.mmd` or `.mockup` file, or standard input when the file is missing or `-`. `render` and
-`format` write to standard output unless `-o` names a file. `stm` exits with 0 on success, 1 when the diagram or a file is refused, and 2
-on a usage error, after which it prints its usage. `stm help` prints the usage.
+`format` write to standard output unless `-o` names a file. `stm` exits with 0 on success, 1 when the diagram or a file
+is refused, and 2 on a usage error, after which it prints its usage. `stm help` prints the usage.
 
 ## render
 
@@ -48,21 +59,23 @@ on a usage error, after which it prints its usage. `stm help` prints the usage.
 | `--ending <name>` | Plays the named ending of the animation block instead of the first |
 | `--png` | Writes a PNG to the file `-o` names. An `-o` that ends in `.png` writes one without it |
 | `--scale <n>` | The pixels of the PNG per unit of the SVG, 2 by default |
-| `--font <file>` | A font file to draw the PNG's text in, given once for each face. Without it, `stm` draws in the Liberation Sans it carries |
+| `--font <file>` | A font file to draw the PNG's text in, given once for each face. Without it, .NET's `stm` draws in the Liberation Sans it carries and the npm `stm` in the system's fonts |
 
 `--animated` and `--bundle` write the attribute output, and exit with 1 when the diagram does not animate.
 
 ### A PNG
 
 `stm render plans.mockup -o plans.png` writes a PNG of a mockup, and an `-o` of a Mermaid diagram that ends in `.png`
-writes its PNG. `stm` draws it with the package `SplashTheMusical.Raster`, which needs no browser. It draws the attribute
-output, whether `--attributes` is given or not, and sets the text in Liberation Sans, the font STM measures every label
-with, so each line sits where the SVG puts it. `stm` carries the font's regular and bold faces. The PNG is the SVG's
-viewBox times `--scale`. `stm` exits with 1 when the PNG would have more than 64 megapixels, and a smaller scale then
-fits. A PNG is not written with `--animated` or `--bundle`. `--font` draws the text in the font files it names instead,
-and the npm `stm`, which carries no font, draws in the system's fonts without it.
+writes its PNG. It draws the attribute output, whether `--attributes` is given or not, and needs no browser. The PNG is
+the SVG's viewBox times `--scale`. `stm` exits with 1 when the PNG would have more than 64 megapixels, and a smaller
+scale then fits. A PNG is not written with `--animated` or `--bundle`.
 
-`dotnet publish` puts SkiaSharp's native library, `libSkiaSharp`, beside `stm`, and `stm` needs it to write a PNG.
+.NET's `stm` draws the PNG with the package `SplashTheMusical.Raster` and SkiaSharp. It sets the text in Liberation
+Sans, the font STM measures every label with, so each line sits where the SVG puts it, and it carries the font's
+regular and bold faces. `dotnet publish` puts SkiaSharp's native library, `libSkiaSharp`, beside `stm`, which needs it
+to write a PNG. The npm `stm` draws the PNG with resvg and carries no font, so without `--font` it draws in the
+system's fonts, whose widths can differ from those STM measured. In both, `--font` draws the text in the font files it
+names instead.
 
 ### A mockup's presets and libraries
 
@@ -121,10 +134,16 @@ as an error that names the presets.
 | `--reference` | The format on one page: the file, the forms of an element, every tag, attribute, selector and property the parser takes with their values, the presets' classes, the defaults and a worked example. A host puts it in an agent's instructions. `Mockup.Reference` is the same text |
 | `--check` | Each problem of the file as a compiler prints it, `<file>:<line>:<column>: <severity> <code>: <message>`, with the warnings of a render of every state after the problems of the parse. It exits with 1 on an error. `--json` prints the problems as a JSON array of their `code`, `severity`, `message`, `line` and `column` instead, with the `file` of a problem in a preset or a library |
 | `--components` | Each component of the libraries the [file options](#a-mockup-s-presets-and-libraries) give, with its library, its props and their defaults, its named slots, and whether a use's children are drawn. A host hands it to an agent, so the agent writes names and props that exist. `--json` prints them as a JSON array of their `name`, `library`, `props` with each `name` and `default`, `null` for a prop a use must give, `slots` and `children` instead. `MockupRegistry.Components` is the same list |
+| `--from-html` | The mockup a one-file HTML prototype converts to, with `--width` as its canvas's width, 800 when left out. Each tag, attribute, rule, selector or declaration outside the subset is dropped, and printed on standard error as a warning with its line and column in the HTML. It exits with 1 when the HTML holds no element. `Mockup.FromHtml` is the same conversion |
 
 ```console
 $ stm mockup --check plans.mockup
 plans.mockup:3:8: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.
+```
+
+```console
+$ stm mockup --from-html prototype.html > prototype.mockup
+prototype.html:12:5: warning UnknownSelector: The at-rule '@media' is dropped with what it holds. A mockup draws one canvas of one size, so it takes no media query, and STM fetches no import or font.
 ```
 
 ```console

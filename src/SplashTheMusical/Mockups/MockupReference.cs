@@ -91,6 +91,14 @@ internal static class MockupReference
 			that has ': ' or ' #' in it, ends in ':', or starts with [ ] { } , * & ! | > % @ ` '- ' '? ' or a quote.
 			""");
 
+		Heading(page, "HTML  'html: |' with the tree as HTML under it, in place of body");
+		Lines(page, "  ", """
+			The tags, attributes and CSS are those of this page. id and class are attributes, and checked, selected or open
+			alone is true. in="List in-review" names states by name or slug. <style> joins style. Text beside inline tags is
+			runs, and beside boxes a span. A textarea's text is its value. A use keeps its case, as <PlanCard title="Ship">,
+			and its text is the prop text. End tags HTML lets an author leave out may be left out. No script or template.
+			""");
+
 		Heading(page, "TAGS");
 		foreach (var (tags, what) in MockupParser.TagGroups)
 		{

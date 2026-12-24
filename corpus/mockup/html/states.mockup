@@ -1,0 +1,28 @@
+mockup
+preset: none
+canvas: { width: 360 }
+states: [Empty, List, In Review]
+style: |
+  :root { line-height: 1.4; gap: 8px; padding: 12px }
+  .state-empty .rows { display: none }
+  .state-list .note, .state-in-review .note { display: none }
+html: |
+  <style>
+    .state-in-review .rows p { padding-left: 16px }
+    .rows { gap: 4px }
+    .bar { flex-direction: row; gap: 8px }
+    .spacer { flex: 1 }
+  </style>
+  <div class="bar">
+    <h3>Plans</h3>
+    <div class="spacer"></div>
+    <button in="in-review">Approve all</button>
+    <button>New plan</button>
+  </div>
+  <p class="note">No plans yet. Start one with New plan.</p>
+  <div class="rows">
+    <p>Ship the editor</p>
+    <p>Delete version 1</p>
+    <p in=in-review>Waiting for a reviewer</p>
+  </div>
+  <p in="List in-review">Two plans</p>

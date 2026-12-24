@@ -13,8 +13,8 @@
 # --expand, --resolve, --check and --check --json, render --animated -o animated and render --bundle. The animated cases
 # are the corpus cases that name an animation, such as a flowchart's edge animation, and the files with an animation:
 # block of tests/SplashTheMusical.Tests/Fixtures/Animation and of the site's examples. A mockup case, `mockup:<case>` of
-# corpus/mockup, is run as mockup --check, mockup --check --json, and render --state of each state its states: line
-# names.
+# corpus/mockup, or `mockup:html/<case>` of its html twins, is run as mockup --check, mockup --check --json, and render
+# --state of each state its states: line names.
 #
 # The corpus cases of icon_cases name icons of the packs of SplashTheMusical.IconPacks, which the npm stm draws from
 # splash-the-musical-icons, and the check `icons` of `cli` names one of each prefix in each form and names that neither
@@ -110,8 +110,9 @@ else
 				"$repo"/site/.vitepress/theme/examples/*.mmd "$repo"/site/.vitepress/theme/examples/*.mockup
 		} | sort
 	)
-	for file in "$repo"/corpus/mockup/*.mockup; do
-		cases+=("mockup:$(basename "${file%.*}")")
+	for file in "$repo"/corpus/mockup/*.mockup "$repo"/corpus/mockup/html/*.mockup; do
+		file="${file#"$repo"/corpus/mockup/}"
+		cases+=("mockup:${file%.*}")
 	done
 	# The known differences too, so a fix of one shows.
 	while IFS=$'\t' read -r name _; do

@@ -219,6 +219,80 @@ List<String> _motionCase(List<String> head, List<String> segments) {
   return outputs;
 }
 
+const _moves = {
+  DrillMoveKind.Down: 'down',
+  DrillMoveKind.Up: 'up',
+  DrillMoveKind.NextPage: 'next',
+  DrillMoveKind.PreviousPage: 'prev',
+  DrillMoveKind.Switch: 'switch',
+};
+
+String _drillState(DrillState state) {
+  final level = state.level;
+  var opening = 0;
+  for (var i = 0; i < level.rows.length; i++) {
+    if (state.opens(i)) {
+      opening++;
+    }
+  }
+  return '[${level.focus}] ${state.depth} ${level.page}/${level.pages} ${state.filter ?? '-'} $opening/${level.rows.length}';
+}
+
+List<String> _drillCase(String script, List<String> head, List<String> segments) {
+  final source = File.fromUri(File(script).absolute.uri.resolve('../../../${head[1]}')).readAsStringSync();
+  final mermaid = Mermaid.default_;
+  final document = parse(source);
+  final request = ViewerRequest();
+  final options = RenderOptions();
+  var state = DrillState.from(ViewerRender.draw(mermaid, source, document, request, options).level!);
+  DrillMove? last;
+  DiagramLevel? before;
+  final outputs = <String>[];
+  for (final segment in segments.skip(1)) {
+    final t = segment.split(' ');
+    DrillMove? move;
+    switch (t[0]) {
+      case 'state':
+        outputs.add(_drillState(state));
+        continue;
+      case 'slide':
+        final plan = DrillTransition.plan(last!.kind, before!, state.level);
+        final parts = <String>[_rect(plan.bar), _rect(plan.body)];
+        for (final s in plan.slides) {
+          parts.add('${s.band == DrillBand.Bar ? 'bar' : 'body'} ${_flag(s.leaving)} ${_n(s.fromX)} ${_n(s.toX)} ${_n(s.fromOpacity)} ${_n(s.toOpacity)} ${_n(s.begin)} ${_n(s.end)}');
+        }
+        outputs.add(parts.join(', '));
+        continue;
+      case 'click':
+        move = state.click('${state.level.svgId}-${t[1]}');
+      case 'row':
+        move = state.open(int.parse(t[1]));
+      case 'crumb':
+        move = state.toCrumb(int.parse(t[1]));
+      case 'filter':
+        move = state.showFilter(int.parse(t[1]));
+      case 'back':
+        move = state.up();
+      case 'next':
+        move = state.nextPage();
+      case 'prev':
+        move = state.previousPage();
+      default:
+        throw FormatException('A drill case has no segment ${t[0]}.');
+    }
+    if (move == null) {
+      outputs.add('-');
+      continue;
+    }
+    final level = ViewerRender.draw(mermaid, source, document, move.request(request), options).level!;
+    before = state.level;
+    last = move;
+    state = state.arrive(move, level);
+    outputs.add('${_moves[move.kind]} [${move.focus}] ${move.page} ${move.filter ?? '-'} ${move.depth} => ${_drillState(state)}');
+  }
+  return outputs;
+}
+
 const _escapes = {'n': '\n', 'r': '\r', 't': '\t', '\\': '\\'};
 
 String _unescape(String escaped) {
@@ -257,7 +331,8 @@ void main(List<String> arguments) {
       'hits' => _hitsCase(segments),
       'collapse' => _collapseCase(head, segments),
       'motion' => _motionCase(head, segments),
-      _ => throw FormatException('A case is camera, player, hits, collapse, motion or classify, and this one is ${head[0]}.'),
+      'drill' => _drillCase(arguments[0], head, segments),
+      _ => throw FormatException('A case is camera, player, hits, collapse, motion, drill or classify, and this one is ${head[0]}.'),
     };
     output.writeln('${segments[0]} | ${outputs.join(' | ')}');
   }

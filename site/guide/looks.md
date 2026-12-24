@@ -4,15 +4,45 @@ A look decides how STM draws every diagram: its colours, line weights, corners, 
 names. With no look named, STM draws mermaid.js's own look. Every `Mermaid` also knows ten looks of STM's own: three
 looks each in a light and a dark palette, and four that draw shadows, glows and sheens:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 var mermaid = new Mermaid(new MermaidOptions { Look = "calm" });
 
 // Or per render, such as when the app switches to dark mode.
 string svg = mermaid.RenderSvg(source, new RenderOptions { Look = "calm-dark" });
 ```
 
+```ts [TypeScript]
+import { MermaidOptions, RenderOptions, createMermaid, renderSvg } from 'splash-the-musical';
+
+const options = new MermaidOptions();
+options.look = 'calm';
+const mermaid = createMermaid({ options });
+
+// Or per render, such as when the app switches to dark mode.
+const dark = new RenderOptions();
+dark.look = 'calm-dark';
+const svg = renderSvg(source, dark, mermaid);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final mermaid = createMermaid(options: MermaidOptions()..look = 'calm');
+
+  // Or per render, such as when the app switches to dark mode.
+  final svg = renderSvg(source, options: RenderOptions()..look = 'calm-dark', mermaid: mermaid);
+  print(svg);
+}
+```
+
+:::
+
 `stm render --look calm` does the same on the command line. The SVG has no background of its own, so paint the look's
-`StmLook.Background` behind it, such as `StmLook.CalmDark.Background`.
+`StmLook.Background` behind it, such as `StmLook.CalmDark.Background`, which TypeScript and Dart spell
+`StmLook.calmDark.background`.
 
 ## What every look gives
 
@@ -90,9 +120,12 @@ Violet outlines and cyan lines on black, with a violet glow under each node and 
 
 A `LookDesign` describes a look as STM's own are described: a name, a `LookPalette`, a `LookShape`, a `Dark` flag, and
 a `LookShadow` and a `LookSheen`, which may be `null`. `ToLook` makes the look, and the host writes no theme variable and
-no CSS. Each of STM's looks gives its design, as a starting point:
+no CSS. Each of STM's looks gives its design, as a starting point. C# changes a copy with `with`, and TypeScript and
+Dart change the `copy()` of the design and of its palette:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical.Looks;
 
 var lift = StmLook.Lift.Design;
@@ -110,9 +143,57 @@ var mermaid = new Mermaid(new MermaidOptions { Look = "acme" }, looks: [acme]);
 string svg = Mermaid.Default.RenderSvg(source, new RenderOptions { DiagramLook = acme });
 ```
 
-`DiagramLook` takes a look object where `Look` takes a name, and setting both throws `ArgumentException`. A `Mermaid`
-keeps a look it was passed for its next renders, and compares a look from a design by its design, so calling `ToLook`
-on an equal design per render costs what naming the look does.
+```ts [TypeScript]
+import { LookShadow, LookSheen, MermaidOptions, RenderOptions, StmLook, createMermaid, lookPaint, renderSvg } from 'splash-the-musical';
+
+const design = StmLook.lift.design.copy();
+design.name = 'acme';
+design.palette = design.palette.copy();
+design.palette.node = lookPaint('#fff7ed', '#fdba74');
+design.palette.line = '#9a3412';
+design.shadow = new LookShadow(0, 4, 10, '#7c2d12', 0.18);
+design.shadow.activeColor = '#f97316';
+design.sheen = new LookSheen(0.7, 0);
+const acme = design.toLook();
+
+const options = new MermaidOptions();
+options.look = 'acme';
+const mermaid = createMermaid({ options, looks: [acme] });
+
+// Or pass the look on the render, to an instance that was never given it.
+const once = new RenderOptions();
+once.diagramLook = acme;
+const svg = renderSvg(source, once);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final lift = StmLook.lift.design;
+  final acme = (lift.copy()
+        ..name = 'acme'
+        ..palette = (lift.palette.copy()
+          ..node = lookPaint('#fff7ed', '#fdba74')
+          ..line = '#9a3412')
+        ..shadow = (LookShadow(0, 4, 10, '#7c2d12', 0.18)..activeColor = '#f97316')
+        ..sheen = LookSheen(0.7, 0))
+      .toLook();
+
+  final mermaid = createMermaid(options: MermaidOptions()..look = 'acme', looks: [acme]);
+  print(renderSvg(source, mermaid: mermaid));
+
+  // Or pass the look on the render, to an instance that was never given it.
+  final svg = renderSvg(source, options: RenderOptions()..diagramLook = acme);
+  print(svg);
+}
+```
+
+:::
+
+`DiagramLook` takes a look object where `Look` takes a name, and setting both throws `ArgumentException`, which Dart
+throws as an `ArgumentError`. A `Mermaid` keeps a look it was passed for its next renders, and compares a look from a
+design by its design, so calling `ToLook` on an equal design per render costs what naming the look does.
 
 A colour STM does not read or that is not opaque, and an opacity or length out of range, throw `ArgumentException`.
 
@@ -127,9 +208,13 @@ outlines and wide spacing take more room than an app's panels give.
 
 A host implements `IDiagramLook`, gives its looks to `Mermaid`, and names one in `MermaidOptions.Look` or
 `RenderOptions.Look`. Or it passes the object in `DiagramLook`, where the cache compares it by reference. A look gives
-config defaults, themes, styles for class names and options. Each but the name has a default.
+config defaults, themes, styles for class names and options. In C# each but the name has a default. In TypeScript and
+Dart the interface has no defaults, so a look gives all five, and `null`, an empty list or a new `LookOptions` where it
+has nothing to say.
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 using SplashTheMusical.Looks;
 
@@ -153,8 +238,73 @@ sealed class CalmLook : IDiagramLook
 }
 ```
 
+```ts [TypeScript]
+import { LookClass, LookOptions, MermaidOptions, createMermaid, mermaidValue, type IDiagramLook } from 'splash-the-musical';
+
+class CalmLook implements IDiagramLook {
+	readonly name = 'my-calm';
+
+	// Under the site config, the front matter and the directives, which override it unless lockedKeys locks a key.
+	readonly configDefaults = mermaidValue({ theme: 'neutral', fontFamily: 'Liberation Sans' });
+
+	readonly themes = null;
+
+	readonly classes = [new LookClass('done', ['fill:#2e7d32', 'stroke:#1b5e20'])];
+
+	// Opaque boxes behind edge labels, no edge label on another label or a node, and a smaller SVG.
+	readonly options = calmOptions();
+}
+
+function calmOptions(): LookOptions {
+	const options = new LookOptions();
+	options.opaqueEdgeLabels = true;
+	options.separateEdgeLabels = true;
+	options.compactOutput = true;
+	return options;
+}
+
+const options = new MermaidOptions();
+options.look = 'my-calm';
+const mermaid = createMermaid({ options, looks: [new CalmLook()] });
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+final class CalmLook implements IDiagramLook {
+  @override
+  String get name => 'my-calm';
+
+  // Under the site config, the front matter and the directives, which override it unless lockedKeys locks a key.
+  @override
+  final MermaidValue? configDefaults = mermaidValue({'theme': 'neutral', 'fontFamily': 'Liberation Sans'});
+
+  @override
+  IThemeProvider? get themes => null;
+
+  @override
+  final List<LookClass> classes = [
+    LookClass('done', ['fill:#2e7d32', 'stroke:#1b5e20']),
+  ];
+
+  // Opaque boxes behind edge labels, no edge label on another label or a node, and a smaller SVG.
+  @override
+  final LookOptions options = LookOptions()
+    ..opaqueEdgeLabels = true
+    ..separateEdgeLabels = true
+    ..compactOutput = true;
+}
+
+void main() {
+  final mermaid = createMermaid(options: MermaidOptions()..look = 'my-calm', looks: [CalmLook()]);
+  print(renderSvg(source, mermaid: mermaid));
+}
+```
+
+:::
+
 A `classDef done` in a diagram wins over the look's class `done`. A look of the same name as one of STM's own replaces
-it. With dependency injection, every `IDiagramLook` the container holds is given to the `Mermaid` it registers.
+it. In C# with dependency injection, every `IDiagramLook` the container holds is given to the `Mermaid` it registers.
 `LookOptions` can hold a `Shadow` and a `Sheen` too.
 [docs/looks-and-svg-writers.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/looks-and-svg-writers.md)
 is the design.
@@ -167,7 +317,9 @@ The large benchmark flowchart is 21% smaller in the stylesheet output and 30% sm
 looks turn it on, and mermaid.js's look leaves it off. A look that changes nothing else draws mermaid.js's diagrams
 smaller:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical.Looks;
 
 var compact = new Mermaid(new MermaidOptions { Look = "compact" }, looks: [new CompactLook()]);
@@ -182,6 +334,54 @@ sealed class CompactLook : IDiagramLook
 }
 ```
 
+```ts [TypeScript]
+import { LookOptions, MermaidOptions, createMermaid, type IDiagramLook } from 'splash-the-musical';
+
+class CompactLook implements IDiagramLook {
+	readonly name = 'compact';
+	readonly configDefaults = null;
+	readonly themes = null;
+	readonly classes = [];
+	readonly options = new LookOptions();
+
+	constructor() {
+		this.options.compactOutput = true;
+	}
+}
+
+const options = new MermaidOptions();
+options.look = 'compact';
+const compact = createMermaid({ options, looks: [new CompactLook()] });
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+final class CompactLook implements IDiagramLook {
+  @override
+  String get name => 'compact';
+
+  @override
+  MermaidValue? get configDefaults => null;
+
+  @override
+  IThemeProvider? get themes => null;
+
+  @override
+  List<LookClass> get classes => const [];
+
+  @override
+  final LookOptions options = LookOptions()..compactOutput = true;
+}
+
+void main() {
+  final compact = createMermaid(options: MermaidOptions()..look = 'compact', looks: [CompactLook()]);
+  print(renderSvg(source, mermaid: compact));
+}
+```
+
+:::
+
 ## Light handDrawn drawing
 
 A diagram in the `handDrawn` look draws each roughjs stroke as mermaid.js does, so it matches mermaid.js exactly. That
@@ -193,7 +393,9 @@ render allocates fewer bytes and takes less time. A diagram whose text outweighs
 drawing is STM's own, so it is not held to mermaid.js, and a node can be a little smaller. Both outputs draw it the
 same. The default, `HandDrawnDetail.Exact`, is mermaid.js's drawing:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical.Looks;
 
 var light = new Mermaid(new MermaidOptions { Look = "light-sketch" }, looks: [new LightSketchLook()]);
@@ -208,31 +410,129 @@ sealed class LightSketchLook : IDiagramLook
 }
 ```
 
+```ts [TypeScript]
+import { HandDrawnDetail, LookOptions, MermaidOptions, createMermaid, type IDiagramLook } from 'splash-the-musical';
+
+class LightSketchLook implements IDiagramLook {
+	readonly name = 'light-sketch';
+	readonly configDefaults = null;
+	readonly themes = null;
+	readonly classes = [];
+	readonly options = new LookOptions();
+
+	constructor() {
+		this.options.handDrawnDetail = HandDrawnDetail.Light;
+	}
+}
+
+const options = new MermaidOptions();
+options.look = 'light-sketch';
+const light = createMermaid({ options, looks: [new LightSketchLook()] });
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+final class LightSketchLook implements IDiagramLook {
+  @override
+  String get name => 'light-sketch';
+
+  @override
+  MermaidValue? get configDefaults => null;
+
+  @override
+  IThemeProvider? get themes => null;
+
+  @override
+  List<LookClass> get classes => const [];
+
+  @override
+  final LookOptions options = LookOptions()..handDrawnDetail = HandDrawnDetail.Light;
+}
+
+void main() {
+  final light = createMermaid(options: MermaidOptions()..look = 'light-sketch', looks: [LightSketchLook()]);
+  print(renderSvg(source, mermaid: light));
+}
+```
+
+:::
+
 ## Colour schemes
 
 `ColorSchemeLook` draws every diagram type in colours derived from a background and a foreground colour, and
 optionally an accent, a line and a muted colour. Label text has a contrast of at least 4.5 to 1 on its fill, and the
 classes `idle`, `active`, `done` and `blocked` get colours of the scheme. Give two colours:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical.Looks;
 
 var brand = new ColorSchemeLook("brand", new ColorScheme("#fdfcf8", "#2b2b2b"));
 var branded = new Mermaid(new MermaidOptions { Look = "brand" }, looks: [brand]);
 ```
 
+```ts [TypeScript]
+import { ColorScheme, ColorSchemeLook, MermaidOptions, createMermaid } from 'splash-the-musical';
+
+const brand = new ColorSchemeLook('brand', new ColorScheme('#fdfcf8', '#2b2b2b'));
+const options = new MermaidOptions();
+options.look = 'brand';
+const branded = createMermaid({ options, looks: [brand] });
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final brand = ColorSchemeLook('brand', ColorScheme('#fdfcf8', '#2b2b2b'));
+  final branded = createMermaid(options: MermaidOptions()..look = 'brand', looks: [brand]);
+  print(renderSvg(source, mermaid: branded));
+}
+```
+
+:::
+
 Or name one of the 15 built-in schemes, the palettes of Mermaider, which every `Mermaid` knows: `scheme-zinc-light`,
 `scheme-zinc-dark`, `scheme-tokyo-night`, `scheme-tokyo-night-storm`, `scheme-tokyo-night-light`,
 `scheme-catppuccin-mocha`, `scheme-catppuccin-latte`, `scheme-nord`, `scheme-nord-light`, `scheme-dracula`,
 `scheme-github-light`, `scheme-github-dark`, `scheme-solarized-light`, `scheme-solarized-dark` and `scheme-one-dark`.
 
-```csharp
+::: code-group
+
+```csharp [C#]
 var nord = new Mermaid(new MermaidOptions { Look = "scheme-nord" });
 string dark = nord.RenderSvg(source);
 string light = nord.RenderSvg(source, new RenderOptions { Look = "scheme-nord-light" });
 ```
 
+```ts [TypeScript]
+import { MermaidOptions, RenderOptions, createMermaid, renderSvg } from 'splash-the-musical';
+
+const options = new MermaidOptions();
+options.look = 'scheme-nord';
+const nord = createMermaid({ options });
+const dark = renderSvg(source, undefined, nord);
+const lightOptions = new RenderOptions();
+lightOptions.look = 'scheme-nord-light';
+const light = renderSvg(source, lightOptions, nord);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final nord = createMermaid(options: MermaidOptions()..look = 'scheme-nord');
+  final dark = renderSvg(source, mermaid: nord);
+  final light = renderSvg(source, options: RenderOptions()..look = 'scheme-nord-light', mermaid: nord);
+  print([dark, light]);
+}
+```
+
+:::
+
 STM draws no background, so paint the scheme's `ColorScheme.Background` behind the SVG. `ColorSchemeLook.BuiltIn`
 gives the colours of each built-in scheme. A colour the scheme refuses, such as one that is not opaque, throws
-`ArgumentException` when the look is made. The scheme is a theme, so it works in both SVG outputs, and a site config or
+`ArgumentException`, or Dart's `ArgumentError`, when the look is made. The scheme is a theme, so it works in both SVG outputs, and a site config or
 a diagram that names another `theme` draws in that theme.

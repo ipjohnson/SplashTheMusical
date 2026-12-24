@@ -17,6 +17,12 @@ public class RoundTripTests
 	/// <summary>The cases whose written text does not round trip, with the issue of the cause.</summary>
 	private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal);
 
+	/// <summary>
+	/// STM's own types of <see cref="Mermaid.CoreModules"/>, which mermaid.js has no cases of. Their corpus folders hold
+	/// specs, not <c>.mmd</c> cases, and their own tests round trip them.
+	/// </summary>
+	private static readonly HashSet<string> OwnTypes = new(StringComparer.Ordinal) { "openapi" };
+
 	[VerifyTest]
 	public void EveryAcceptedCaseOfEveryModuleRoundTrips()
 	{
@@ -27,7 +33,7 @@ public class RoundTripTests
 			.Concat(Known.Keys.Where(k => !failing.Contains(k)).Select(k => $"{k} round trips now, so its entry for {Known[k]} can go"))
 			.ToList();
 		problems.Should().BeEmpty($"{string.Join("\n\n", problems)}");
-		var missing = Mermaid.CoreModules.Select(m => m.DiagramType).Where(t => result.Checked.GetValueOrDefault(t) == 0).ToList();
+		var missing = Mermaid.CoreModules.Select(m => m.DiagramType).Where(t => !OwnTypes.Contains(t) && result.Checked.GetValueOrDefault(t) == 0).ToList();
 		missing.Should().BeEmpty($"{string.Join(", ", missing)}");
 	}
 

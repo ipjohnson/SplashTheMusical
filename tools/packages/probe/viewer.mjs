@@ -2,6 +2,7 @@
 // package, and prints a line for each, as ViewerProbe.Lines in tests/SplashTheMusical.Tests/Viewer does in .NET, whose
 // remarks say what each segment does and prints.
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import {
 	Camera,
 	CameraEasing,
@@ -12,7 +13,13 @@ import {
 	CollapsePart,
 	CollapseState,
 	CollapseTransition,
+	DrillBand,
+	DrillMoveKind,
+	DrillState,
+	DrillTransition,
 	HitIndex,
+	Mermaid,
+	RenderOptions,
 	HitTarget,
 	PlayerStep,
 	PlayerTimeline,
@@ -20,7 +27,10 @@ import {
 	SourceClassifier,
 	ViewerPoint,
 	ViewerRect,
+	ViewerRender,
+	ViewerRequest,
 	ViewerSize,
+	parse,
 } from 'splash-the-musical';
 
 const easings = { linear: CameraEasing.Linear, easeout: CameraEasing.EaseOut, easeinout: CameraEasing.EaseInOut };
@@ -269,6 +279,84 @@ function motionCase(head, segments) {
 	return outputs;
 }
 
+const moves = {
+	[DrillMoveKind.Down]: 'down',
+	[DrillMoveKind.Up]: 'up',
+	[DrillMoveKind.NextPage]: 'next',
+	[DrillMoveKind.PreviousPage]: 'prev',
+	[DrillMoveKind.Switch]: 'switch',
+};
+
+function drillState(state) {
+	const level = state.level;
+	let opening = 0;
+	for (let i = 0; i < level.rows.length; i++) if (state.opens(i)) opening++;
+	return `[${level.focus}] ${state.depth} ${level.page}/${level.pages} ${state.filter ?? '-'} ${opening}/${level.rows.length}`;
+}
+
+function drillCase(head, segments) {
+	const source = readFileSync(resolve(dirname(process.argv[2]), '../../..', head[1]), 'utf8');
+	const mermaid = Mermaid.default_;
+	const document = parse(source);
+	const request = new ViewerRequest();
+	const options = new RenderOptions();
+	let state = DrillState.from(ViewerRender.draw(mermaid, source, document, request, options).level);
+	let last = null;
+	let before = null;
+	const outputs = [];
+	for (const segment of segments.slice(1)) {
+		const t = segment.split(' ');
+		let move;
+		switch (t[0]) {
+			case 'state':
+				outputs.push(drillState(state));
+				continue;
+			case 'slide': {
+				const plan = DrillTransition.plan(last.kind, before, state.level);
+				const parts = [rect(plan.bar), rect(plan.body)];
+				for (const s of plan.slides) {
+					parts.push(`${s.band === DrillBand.Bar ? 'bar' : 'body'} ${flag(s.leaving)} ${s.fromX} ${s.toX} ${s.fromOpacity} ${s.toOpacity} ${s.begin} ${s.end}`);
+				}
+				outputs.push(parts.join(', '));
+				continue;
+			}
+			case 'click':
+				move = state.click(`${state.level.svgId}-${t[1]}`);
+				break;
+			case 'row':
+				move = state.open(Number.parseInt(t[1], 10));
+				break;
+			case 'crumb':
+				move = state.toCrumb(Number.parseInt(t[1], 10));
+				break;
+			case 'filter':
+				move = state.showFilter(Number.parseInt(t[1], 10));
+				break;
+			case 'back':
+				move = state.up();
+				break;
+			case 'next':
+				move = state.nextPage();
+				break;
+			case 'prev':
+				move = state.previousPage();
+				break;
+			default:
+				throw new Error(`A drill case has no segment ${t[0]}.`);
+		}
+		if (move === null) {
+			outputs.push('-');
+			continue;
+		}
+		const level = ViewerRender.draw(mermaid, source, document, move.request(request), options).level;
+		before = state.level;
+		last = move;
+		state = state.arrive(move, level);
+		outputs.push(`${moves[move.kind]} [${move.focus}] ${move.page} ${move.filter ?? '-'} ${move.depth} => ${drillState(state)}`);
+	}
+	return outputs;
+}
+
 const escapes = { n: '\n', r: '\r', t: '\t', '\\': '\\' };
 function unescape(escaped) {
 	let text = '';
@@ -289,7 +377,7 @@ function classifyCase(escaped) {
 	return spans.length === 0 ? '-' : spans.map((s) => `${s.start} ${s.length} ${SourceClassifier.kindName(s.kind)}`).join(', ');
 }
 
-const cases = { camera: (head, segments) => cameraCase(segments), player: playerCase, hits: (head, segments) => hitsCase(segments), collapse: collapseCase, motion: motionCase };
+const cases = { camera: (head, segments) => cameraCase(segments), player: playerCase, hits: (head, segments) => hitsCase(segments), collapse: collapseCase, motion: motionCase, drill: drillCase };
 const lines = [];
 for (const raw of readFileSync(process.argv[2], 'utf8').split('\n')) {
 	const line = raw.replace(/\r$/, '');
@@ -300,7 +388,7 @@ for (const raw of readFileSync(process.argv[2], 'utf8').split('\n')) {
 	}
 	const segments = line.split('; ');
 	const head = segments[0].split(' ');
-	if (!Object.hasOwn(cases, head[0])) throw new Error(`A case is camera, player, hits, collapse, motion or classify, and this one is ${head[0]}.`);
+	if (!Object.hasOwn(cases, head[0])) throw new Error(`A case is camera, player, hits, collapse, motion, drill or classify, and this one is ${head[0]}.`);
 	const outputs = cases[head[0]](head, segments);
 	lines.push(`${segments[0]} | ${outputs.join(' | ')}`);
 }

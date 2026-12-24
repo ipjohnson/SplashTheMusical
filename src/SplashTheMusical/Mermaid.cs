@@ -21,6 +21,7 @@ using SplashTheMusical.Diagrams.Ishikawa;
 using SplashTheMusical.Diagrams.Journey;
 using SplashTheMusical.Diagrams.Kanban;
 using SplashTheMusical.Diagrams.Mindmap;
+using SplashTheMusical.Diagrams.OpenApi;
 using SplashTheMusical.Diagrams.Packet;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
@@ -201,6 +202,7 @@ public sealed partial class Mermaid : IMermaid
 			WardleyModule.Instance,
 			CynefinModule.Instance,
 			EventModelingModule.Instance,
+			OpenApiModule.Instance,
 		];
 		return modules.AsReadOnly();
 	}
@@ -365,7 +367,9 @@ public sealed partial class Mermaid : IMermaid
 		if (type == "---")
 		{
 			diagnostics.Add(Error(
-				"Diagrams beginning with --- are not valid. If you were trying to use a YAML front-matter, please ensure that you've correctly opened and closed the YAML front-matter with un-indented `---` blocks",
+				OpenApiDetector.StartsWithMarker(source[keyword..])
+					? "An OpenAPI spec that starts with --- needs front matter before it, because a first --- starts the front matter. Put ---, {} and --- on three lines before the spec."
+					: "Diagrams beginning with --- are not valid. If you were trying to use a YAML front-matter, please ensure that you've correctly opened and closed the YAML front-matter with un-indented `---` blocks",
 				source,
 				keyword));
 			return null;
@@ -546,6 +550,7 @@ public sealed partial class Mermaid : IMermaid
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
 			State = options?.State,
 			CollapsedGroups = options?.CollapsedGroups,
+			Level = Levels.LevelChoice.Of(options),
 			Played = animationOptions.Enabled && module is DiagramModuleBase { Animated: true, LaysOutPlayed: true } ? capture?.Source ?? chosen : null,
 		};
 		var layout = module.LayoutDocument(document, context);

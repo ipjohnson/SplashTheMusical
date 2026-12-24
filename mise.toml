@@ -150,6 +150,10 @@ run = [
   "node tools/oracle/d3-format-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt",
 ]
 
+[tasks.toml-test-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/TomlTest, the TOML 1.0 cases of the toml-test commit tools/toml-test/fixture.sh pins, which TomlTestSuiteTests runs"
+run = "bash tools/toml-test/fixture.sh"
+
 [tasks.parity]
 description = "Write .artifacts/parity/<type>.md for each type from the committed oracle output, the ledgers and corpus/l4"
 env = { STM_WRITE_REPORT = "1" }
@@ -196,9 +200,9 @@ env = { STM_WRITE_API = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.PublicApiTests."'
 
 [tasks.probe]
-description = "Rewrite tests/SplashTheMusical.Tests/Transpile/layout-probe.txt, the lines of the layout project's transpile probe, which LayoutProbeTests checks"
+description = "Rewrite tests/SplashTheMusical.Tests/Transpile/layout-probe.txt and mockup-probe.txt, the lines of the transpile probes of the layout project and the mockup type, which LayoutProbeTests and MockupProbeTests check"
 env = { STM_WRITE_PROBE = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Transpile.LayoutProbeTests."'
+run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Transpile.LayoutProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.MockupProbeTests."'
 
 [tasks.stm-svg]
 description = "Write the SVG STM draws for each corpus case to .artifacts/stm/svg"
@@ -443,8 +447,15 @@ run = [
 ]
 
 [tasks.site-test]
-description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, the playground's mermaid version, the animation controller and the APNG writer"
-run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs tools/site/apng.test.mjs"
+description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, the playground's mermaid version, the animation controller, the APNG writer, the code groups' language choice and the TypeScript and Dart sample check"
+run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs tools/site/apng.test.mjs tools/site/code-groups.test.mjs tools/site/samples.test.mjs"
+
+[tasks.site-samples]
+description = "Type-check every ts block of the site's Markdown with tsc against the tarball of splash-the-musical, and analyze every dart block with dart analyze against the pub package. Runs mise run transpiled when .artifacts/transpiled/pub is missing"
+run = [
+  "test -f .artifacts/transpiled/pub/pubspec.yaml || mise run transpiled",
+  "node tools/site/samples.mjs",
+]
 
 [tasks.site-snapshot]
 description = "Add a snapshot of the local L4 rasters to site/public/data, for mise run site-dev, with the label differences when label-report wrote them. Run raster with STM_RASTER_DIR=.artifacts/stm/raster first"
@@ -577,12 +588,8 @@ description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools
 run = "bash tools/swim/check.sh PickwickTriplets"
 
 [tasks.swim-mockup]
-description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json and run swim check on the units of tools/swim/mockup.swim.json, the mockup type and the code it reaches, failing on any problem"
-run = "bash tools/swim/check.sh Mockup"
-
-[tasks.swim-mockup-core]
-description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json and run swim check on tools/swim/mockup-core.swim.json, the mockup type with the core code it reaches, printing what swim refuses there and failing only when a unit does not compile"
-run = "bash tools/swim/check.sh MockupCore refusals"
+description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json, swim check and swim build tools/swim/mockup.swim.json, the layout project, the core and the mockup probe, compile the TypeScript with tsc, and run the probe with node on each mockup case of the corpus, failing on any SVG that differs from .NET's lines in mockup-probe.txt"
+run = "bash tools/swim/mockup.sh"
 
 [tasks.transpiled]
 description = "Write the npm package splash-the-musical and the pub package splash_the_musical from the core, the layout project and the stm command with InauguralSwim.Tool, the npm package splash-the-musical-icons from the packs of SplashTheMusical.IconPacks, and the npm package splash-the-musical-cli, and check them with tsc, dart analyze, npm pack and dart pub publish --dry-run. Writes .artifacts/transpiled, with the tarballs in npm and the pub package in pub"
@@ -638,6 +645,11 @@ run = [
 description = "Build the npm package splash-the-musical-editor of viewers/editor-web over the package of mise run transpiled, measure the bytes it adds to a page, minified and gzipped, and run its tests of the language, the lint marks and the pairing with <stm-diagram>. Writes .artifacts/editor-web, with the bytes in size.md"
 depends = ["transpiled"]
 run = "bash viewers/editor-web/test.sh"
+
+[tasks.mermaid-mockup]
+description = "Build the npm package splash-the-musical-mermaid of tools/mermaid-mockup, the mockup type for mermaid.js's registerExternalDiagrams, over the package of mise run transpiled, then draw every mockup case of the corpus and the package's own cases in mermaid fences of the oracle's mermaid.js in Chromium and hold each SVG to .NET's. Writes .artifacts/mermaid-mockup"
+depends = ["transpiled"]
+run = "bash tools/mermaid-mockup/test.sh"
 
 [tasks.swim-stm]
 description = "Fetch InauguralSwim at the head of its main and run swim check on tools/swim/stm.swim.json, the layout project and the core. Writes the problems by rule and by folder to .artifacts/swim-stm/report.md and exits 0 whatever it finds. With no problem it also runs swim build, tsc and dart analyze and reports them"

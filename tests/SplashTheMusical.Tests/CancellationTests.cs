@@ -91,8 +91,8 @@ public partial class CancellationTests
 	static partial void AddEventModeling(Dictionary<string, string> sources);
 
 	/// <summary>
-	/// A small diagram of each of STM's own types, which <see cref="Mermaid.CoreModules"/> does not list, with the module
-	/// that reads it.
+	/// A small diagram of each of STM's own types, which mermaid.js does not have, with the module that reads it. A type
+	/// that <see cref="Mermaid.CoreModules"/> lists, such as <c>openapi</c>, needs no entry in <see cref="Sources"/>.
 	/// </summary>
 	internal static readonly List<(IDiagramModule Module, string Source)> OwnSources = BuildOwnSources();
 
@@ -100,10 +100,13 @@ public partial class CancellationTests
 	{
 		var sources = new List<(IDiagramModule Module, string Source)>();
 		AddMockup(sources);
+		AddOpenApi(sources);
 		return sources;
 	}
 
 	static partial void AddMockup(List<(IDiagramModule Module, string Source)> sources);
+
+	static partial void AddOpenApi(List<(IDiagramModule Module, string Source)> sources);
 
 	private static object? Sink;
 
@@ -111,7 +114,8 @@ public partial class CancellationTests
 	public void EveryCoreModuleHasASource()
 	{
 		var types = string.Join(',', Mermaid.CoreModules.Select(m => m.DiagramType).Order(StringComparer.Ordinal));
-		var sources = string.Join(',', Sources.Keys.Order(StringComparer.Ordinal));
+		var own = OwnSources.Select(s => s.Module.DiagramType).Where(t => Mermaid.CoreModules.Any(m => m.DiagramType == t));
+		var sources = string.Join(',', Sources.Keys.Union(own).Order(StringComparer.Ordinal));
 
 		types.Should().Be(sources);
 		foreach (var (type, source) in Sources)

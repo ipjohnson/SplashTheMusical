@@ -97,3 +97,11 @@ classify railroad-abnf-beta\n  rule = "a" / 2*3 other ; a comment
 classify railroad-peg-beta\n  Sum <- Term ('+' Term)* # sums
 classify eventmodeling\n  tf 01 cmd Order ->> evt Placed\n  // a comment\n  data Order { "id": 1 }
 classify swimlane-beta LR\n  subgraph Lane\n    A --> B\n  end
+
+# Drill through plans.yaml: down a path, an operation, a response and its schema, up by a crumb and by Back, and clicks
+# that move nothing.
+drill corpus/openapi/plans.yaml; state; row 0; slide; click row-2; click row-2; click row-0; state; crumb 1; slide; back; back; back; click crumb-0; click page-next; click filter-0; click nothing; click row-99; click row-x; click row-
+# Paging long-lists.yaml's Paths level: down from its second page, and back up to that page.
+drill corpus/openapi/long-lists.yaml; state; click page-next; slide; next; next; prev; click page-previous; prev; click page-next; click row-9; back; slide
+# The switch of a schema of cells.yaml: a filter, the filter drawn, one outside the switch, down from a filter and back up to it.
+drill corpus/openapi/cells.yaml; state; row 0; row 1; row 2; row 0; click filter-0; slide; filter 0; filter 9; click filter-2; next; row 8; row 9; back; slide; click crumb-0; back

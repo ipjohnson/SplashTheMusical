@@ -15,7 +15,9 @@ dropped with the rest of the `linkStyle`, and a flowchart edge keeps the curve o
 
 ## Drop and report
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 
 var mermaid = new Mermaid(new MermaidOptions { Look = "calm" });
@@ -34,6 +36,52 @@ foreach (var dropped in diagnostics)
 }
 ```
 
+```ts [TypeScript]
+import { MermaidDiagnostic, MermaidOptions, RenderOptions, StrictStyling, createMermaid, renderSvg } from 'splash-the-musical';
+
+const mermaidOptions = new MermaidOptions();
+mermaidOptions.look = 'calm';
+const mermaid = createMermaid({ options: mermaidOptions });
+
+const strictStyling = new StrictStyling();
+strictStyling.allowedClasses = ['idle', 'active', 'done', 'blocked'];
+const diagnostics: MermaidDiagnostic[] = [];
+const options = new RenderOptions();
+options.strictStyling = strictStyling;
+options.diagnostics = diagnostics;
+const svg = renderSvg(source, options, mermaid);
+
+for (const dropped of diagnostics) {
+	// Such as "warning: Strict styling dropped classDef hot." or "warning: Strict styling dropped class hot on A."
+	console.log(dropped.toString());
+}
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final mermaid = createMermaid(options: MermaidOptions()..look = 'calm');
+
+  final diagnostics = <MermaidDiagnostic>[];
+  final svg = renderSvg(
+    source,
+    options: RenderOptions()
+      ..strictStyling = (StrictStyling()..allowedClasses = ['idle', 'active', 'done', 'blocked'])
+      ..diagnostics = diagnostics,
+    mermaid: mermaid,
+  );
+
+  for (final dropped in diagnostics) {
+    // Such as "warning: Strict styling dropped classDef hot." or "warning: Strict styling dropped class hot on A."
+    print(dropped);
+  }
+  print(svg.length);
+}
+```
+
+:::
+
 `StrictStylingMode.Strip`, the default, draws the diagram without those items and adds a warning per item to
 `RenderOptions.Diagnostics`. The classes `idle`, `active`, `done` and `blocked` are the ones every one of
 [STM's looks](/guide/looks) colours.
@@ -43,12 +91,34 @@ foreach (var dropped in diagnostics)
 `StrictStylingMode.Refuse` throws a `MermaidParseException` that names the first item instead, such as
 `error: Strict styling refuses classDef hot.`:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 var strict = new Mermaid(new MermaidOptions
 {
 	StrictStyling = new StrictStyling { Mode = StrictStylingMode.Refuse },
 });
 ```
+
+```ts [TypeScript]
+import { MermaidOptions, StrictStyling, StrictStylingMode, createMermaid } from 'splash-the-musical';
+
+const refuse = new StrictStyling();
+refuse.mode = StrictStylingMode.Refuse;
+const options = new MermaidOptions();
+options.strictStyling = refuse;
+const strict = createMermaid({ options });
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+final strict = createMermaid(
+  options: MermaidOptions()..strictStyling = (StrictStyling()..mode = StrictStylingMode.Refuse),
+);
+```
+
+:::
 
 A `click` keeps its `clickable` class. Strict styling is about uniform output, not safety: the SVG is written through
 the same allowlist either way, as [Limits for untrusted input](/guide/untrusted-input) says.
@@ -63,7 +133,9 @@ for keys such as `securityLevel` or `maxTextSize`, and strict styling for the au
 `LockedKeys` replaces mermaid's own list, `secure`, `securityLevel`, `startOnLoad`, `maxTextSize`,
 `suppressErrorRendering` and `maxEdges`, so a host that adds a key lists those too:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 var host = new Mermaid(new MermaidOptions
 {
 	Look = "calm",
@@ -71,3 +143,28 @@ var host = new Mermaid(new MermaidOptions
 	StrictStyling = new StrictStyling { AllowedClasses = ["idle", "active", "done", "blocked"] },
 });
 ```
+
+```ts [TypeScript]
+import { MermaidOptions, StrictStyling, createMermaid } from 'splash-the-musical';
+
+const strictStyling = new StrictStyling();
+strictStyling.allowedClasses = ['idle', 'active', 'done', 'blocked'];
+const options = new MermaidOptions();
+options.look = 'calm';
+options.lockedKeys = ['secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges', 'layout'];
+options.strictStyling = strictStyling;
+const host = createMermaid({ options });
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+final host = createMermaid(
+  options: MermaidOptions()
+    ..look = 'calm'
+    ..lockedKeys = ['secure', 'securityLevel', 'startOnLoad', 'maxTextSize', 'suppressErrorRendering', 'maxEdges', 'layout']
+    ..strictStyling = (StrictStyling()..allowedClasses = ['idle', 'active', 'done', 'blocked']),
+);
+```
+
+:::

@@ -4,6 +4,7 @@ namespace SplashTheMusical.Mockups;
 internal static class MockupProblems
 {
 	public const string Yaml = "Yaml";
+	public const string Html = "Html";
 	public const string UnknownKey = "UnknownKey";
 	public const string UnknownTag = "UnknownTag";
 	public const string UnknownAttribute = "UnknownAttribute";
@@ -23,7 +24,6 @@ internal static class MockupProblems
 	public const string InvalidValue = "InvalidValue";
 	public const string InvalidElement = "InvalidElement";
 	public const string DuplicateId = "DuplicateId";
-	public const string NotBuilt = "NotBuilt";
 	public const string Approximated = "Approximated";
 	public const string TextCut = "TextCut";
 	public const string OffCanvas = "OffCanvas";

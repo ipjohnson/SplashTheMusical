@@ -80,8 +80,8 @@ for (const [name, known] of [
 	check((icons.getIcon(name) !== null) === known, `${name} is ${known ? 'not ' : ''}an icon.`);
 }
 
-const host = IconRegistry.default_.with_([
-	IconPack.fromIconifyJsonStringString('{ "prefix": "logos", "icons": { "aws-lambda": { "body": "<rect width=\\"7\\" height=\\"7\\"/>" } } }', null),
+const host = IconRegistry.default_.withPacks([
+	IconPack.fromIconifyJson('{ "prefix": "logos", "icons": { "aws-lambda": { "body": "<rect width=\\"7\\" height=\\"7\\"/>" } } }', null),
 ]);
 const wrapped = new BundledIcons(host);
 check(wrapped.fallback === host, 'fallback is not the provider given.');

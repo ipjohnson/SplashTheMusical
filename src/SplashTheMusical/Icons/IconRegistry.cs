@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using InauguralSwim;
 
 namespace SplashTheMusical.Icons;
 
@@ -33,6 +34,7 @@ public sealed class IconRegistry : IIconProvider
 	public IReadOnlyCollection<string> Prefixes => _packs.Keys;
 
 	/// <summary>A registry of this one's packs and <paramref name="packs"/>, which replace packs of the same prefix.</summary>
+	[TargetName("withPacks")]
 	public IconRegistry With(params IEnumerable<IconPack> packs)
 	{
 		ArgumentNullException.ThrowIfNull(packs);

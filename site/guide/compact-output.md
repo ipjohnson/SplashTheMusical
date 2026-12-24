@@ -7,7 +7,9 @@ writes what mermaid.js writes.
 
 A look that turns it on and changes nothing else draws mermaid.js's diagrams smaller:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 using SplashTheMusical;
 using SplashTheMusical.Looks;
 
@@ -25,6 +27,59 @@ sealed class CompactLook : IDiagramLook
 	public LookOptions Options { get; } = new() { CompactOutput = true };
 }
 ```
+
+```ts [TypeScript]
+import { LookOptions, MermaidOptions, createMermaid, renderSvg, type IDiagramLook } from 'splash-the-musical';
+
+class CompactLook implements IDiagramLook {
+	readonly name = 'compact';
+	readonly configDefaults = null;
+	readonly themes = null;
+	readonly classes = [];
+	readonly options = new LookOptions();
+
+	constructor() {
+		this.options.compactOutput = true;
+	}
+}
+
+const options = new MermaidOptions();
+options.look = 'compact';
+const mermaid = createMermaid({ options, looks: [new CompactLook()] });
+const small = renderSvg('flowchart LR\n  a[Order] --> b[Ship]', undefined, mermaid);
+const full = renderSvg('flowchart LR\n  a[Order] --> b[Ship]');
+console.log(`${small.length} characters, against ${full.length}`);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+final class CompactLook implements IDiagramLook {
+  @override
+  String get name => 'compact';
+
+  @override
+  MermaidValue? get configDefaults => null;
+
+  @override
+  IThemeProvider? get themes => null;
+
+  @override
+  List<LookClass> get classes => const [];
+
+  @override
+  final LookOptions options = LookOptions()..compactOutput = true;
+}
+
+void main() {
+  final mermaid = createMermaid(options: MermaidOptions()..look = 'compact', looks: [CompactLook()]);
+  final small = renderSvg('flowchart LR\n  a[Order] --> b[Ship]', mermaid: mermaid);
+  final full = renderSvg('flowchart LR\n  a[Order] --> b[Ship]');
+  print('${small.length} characters, against ${full.length}');
+}
+```
+
+:::
 
 A look of your own turns it on beside its other options, as [Looks and colour schemes](./extending/looks) shows.
 

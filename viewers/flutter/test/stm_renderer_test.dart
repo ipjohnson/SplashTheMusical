@@ -11,18 +11,8 @@ import 'support.dart';
 /// Gives every icon one rect of a colour no theme has, so the SVG shows the provider reached the isolate.
 final class _MarkedIcons implements IIconProvider {
   @override
-  MermaidIcon? getIcon(String name) => name == 'test:mark'
-      ? MermaidIcon.ofStringDoubleDoubleDoubleDoubleIntBoolBool(
-          '<rect width="24" height="24" fill="#123456"/>',
-          24,
-          24,
-          0,
-          0,
-          0,
-          false,
-          false,
-        )
-      : null;
+  MermaidIcon? getIcon(String name) =>
+      name == 'test:mark' ? mermaidIcon('<rect width="24" height="24" fill="#123456"/>', width: 24, height: 24) : null;
 }
 
 final class _Bundle extends CachingAssetBundle {

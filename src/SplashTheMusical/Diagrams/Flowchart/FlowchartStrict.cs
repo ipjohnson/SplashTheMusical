@@ -12,11 +12,10 @@ internal static class FlowchartStrict
 
 	public static FlowchartDocument Strip(FlowchartDocument document, StrictStyler styler)
 	{
-		var copy = document.CopyPreambleTo(new FlowchartDocument(document.DiagramType)
-		{
-			Keyword = document.Keyword,
-			Direction = document.Direction,
-		});
+		var stripped = FlowchartDocument.OfType(document.DiagramType);
+		stripped.Keyword = document.Keyword;
+		stripped.Direction = document.Direction;
+		var copy = document.CopyPreambleTo(stripped);
 		foreach (var definition in document.Classes)
 		{
 			styler.Drop("classDef " + definition.Id);

@@ -1,0 +1,185 @@
+# A small spec of plans, their steps and the teams that run them.
+openapi: 3.1.0
+info:
+  title: Plans API
+  version: 1.4.0
+paths:
+  /plans:
+    get:
+      summary: List the plans
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Plan'
+    post:
+      summary: Start a plan
+      requestBody:
+        $ref: '#/components/requestBodies/NewPlan'
+      responses:
+        '201':
+          description: The plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /plans/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Read a plan
+      responses:
+        '200':
+          description: The plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '404':
+          $ref: '#/components/responses/Problem'
+    delete:
+      summary: Close a plan
+      deprecated: true
+      responses:
+        '204':
+          description: The plan is closed
+  /plans/{id}/steps:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: List the steps
+      responses:
+        '200':
+          description: The steps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Step'
+    post:
+      summary: Add a step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewStep'
+      responses:
+        '201':
+          description: The step
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '500':
+          description: The server failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /teams/{id}/members:
+    get:
+      summary: List a team's members
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The members
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  members:
+                    type: array
+                    items:
+                      type: string
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+  requestBodies:
+    NewPlan:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NewPlan'
+  responses:
+    Problem:
+      description: The request has a problem
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Plan:
+      description: A plan of steps
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        title:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Step'
+    NewPlan:
+      type: object
+      properties:
+        title:
+          type: string
+    Step:
+      description: One step of a plan
+      type: object
+      properties:
+        id:
+          type: string
+        plan:
+          $ref: '#/components/schemas/Plan'
+    NewStep:
+      type: object
+      properties:
+        title:
+          type: string
+    Problem:
+      description: An RFC 9457 problem
+      type: object
+      properties:
+        title:
+          type: string
+        status:
+          type: integer

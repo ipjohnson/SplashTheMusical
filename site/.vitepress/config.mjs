@@ -72,6 +72,14 @@ export default defineConfig({
 					],
 				},
 				{
+					text: 'Hosting',
+					items: [
+						{ text: '.NET', link: '/guide/hosting/dotnet' },
+						{ text: 'TypeScript', link: '/guide/hosting/typescript' },
+						{ text: 'Dart and Flutter', link: '/guide/hosting/dart' },
+					],
+				},
+				{
 					text: 'Drawing',
 					items: [
 						{ text: 'Looks', link: '/guide/looks' },

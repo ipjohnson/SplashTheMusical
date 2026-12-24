@@ -1,3 +1,5 @@
+using InauguralSwim;
+
 namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>
@@ -7,8 +9,13 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// </summary>
 public sealed class FlowchartDocument : MermaidDocument
 {
+	private string _diagramType;
+
 	public FlowchartDocument()
-		: this("flowchart-v2") { }
+	{
+		_diagramType = FlowchartModule.FlowchartV2;
+		Keyword = "flowchart";
+	}
 
 	/// <summary>The header keyword of a <c>swimlane</c> diagram.</summary>
 	public const string SwimlaneKeyword = "swimlane-beta";
@@ -18,19 +25,35 @@ public sealed class FlowchartDocument : MermaidDocument
 	/// <c>swimlane</c> for one that starts with <c>swimlane-beta</c>. <see cref="Keyword"/> starts as the keyword the
 	/// type's detector reads.
 	/// </param>
+	[DotNetOnly]
 	public FlowchartDocument(string diagramType)
 	{
 		ArgumentNullException.ThrowIfNull(diagramType);
-		DiagramType = diagramType;
-		Keyword = diagramType switch
-		{
-			"flowchart-elk" => "flowchart-elk",
-			"swimlane" => SwimlaneKeyword,
-			_ => "flowchart",
-		};
+		_diagramType = diagramType;
+		Keyword = KeywordOf(diagramType);
 	}
 
-	public override string DiagramType { get; }
+	/// <summary>
+	/// The document <see cref="FlowchartDocument(string)"/> makes, for the parser and the code InauguralSwim transpiles,
+	/// whose targets have only the parameterless constructor.
+	/// </summary>
+	internal static FlowchartDocument OfType(string diagramType)
+	{
+		ArgumentNullException.ThrowIfNull(diagramType);
+		var document = new FlowchartDocument();
+		document._diagramType = diagramType;
+		document.Keyword = KeywordOf(diagramType);
+		return document;
+	}
+
+	private static string KeywordOf(string diagramType) => diagramType switch
+	{
+		"flowchart-elk" => "flowchart-elk",
+		"swimlane" => SwimlaneKeyword,
+		_ => "flowchart",
+	};
+
+	public override string DiagramType => _diagramType;
 
 	/// <summary>The header keyword: <c>graph</c>, <c>flowchart</c>, <c>flowchart-elk</c> or <c>swimlane-beta</c>.</summary>
 	public string Keyword { get; set; }

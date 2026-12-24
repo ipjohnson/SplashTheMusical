@@ -161,9 +161,25 @@ public sealed record RenderOptions
 	/// The level a diagram drawn one level at a time shows, as a trail of row keys from the top level down separated by
 	/// <c>&gt;</c>, such as <c>/plans/{id}/steps &gt; POST &gt; 201 &gt; Step</c>. A <c>&gt;</c> or a <c>\</c> in a key is
 	/// escaped with <c>\</c>. A trail that names no level adds a warning to <see cref="Diagnostics"/>, and the top level is
-	/// drawn. Default: none, and the top level is drawn. No diagram type reads it yet.
+	/// drawn. It replaces the <c>focus</c> of the config's <c>openapi</c> block. Default: none, and the block's focus or
+	/// else the top level is drawn. The <c>openapi</c> type reads it, and no other.
 	/// </summary>
 	public string? Focus { get; init; }
+
+	/// <summary>
+	/// The page of the level's rows that a diagram drawn one level at a time shows, from 0. A page past either end draws
+	/// the first or the last, as a viewer's pager arrows move. Default: none, and the first page is drawn. The
+	/// <c>openapi</c> type reads it, and no other.
+	/// </summary>
+	public int? LevelPage { get; init; }
+
+	/// <summary>
+	/// The name of the filter of the level's switch that a diagram drawn one level at a time shows, such as an OpenAPI
+	/// schema's <c>required</c>. A name the level's switch does not have adds a warning to <see cref="Diagnostics"/>, and the
+	/// filter the level shows first is drawn. Default: none, and the filter the level shows first is drawn, such as a
+	/// schema's <c>all</c>. The <c>openapi</c> type reads it, and no other.
+	/// </summary>
+	public string? LevelFilter { get; init; }
 
 	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today

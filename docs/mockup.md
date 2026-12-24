@@ -1,40 +1,22 @@
 # The mockup diagram type
 
-Dec 16, 2026 · with facts from the code at `c8117380`. This is a design. It outlines the syntax. The layout engine,
-the renderer and the rollout each get a design of their own.
+Dec 16, 2026, brought in line with the code at `8311f716` on Dec 23, 2026. This is the type's design: its syntax,
+what its engine lays out and what its renderer draws.
 
-A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset`,
-`canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `header`, `nav`, `main`, `section`, `aside`,
-`footer`, `article`, `ul`, `ol`, `li`, `label`, `span`, `a`, `strong`, `em`, `small`, `button`, `input`, `select`,
-`textarea`, `img`, `icon`, `hr`, `table`, `tr`, `th` and `td` with flex layout, table layout, positioned boxes, text
-and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in`,
-`RenderOptions.State`, `RenderedSvg.States` and `stm render --state` are built. Of [Animation](#animation), the targets, the actions `show`, `hide`, `highlight`,
-`focus`, `callout`, `badge`, `mark`, `clear` and `state`, the presets `build`, `point` and `tour`, and the time a
-step takes to read are built, in both outputs, and so are `walk`, `type` and `press`. [Data](#data) is built: lists
-of rows, a set that is one record with `$set.field`, `each`, `if`, `$field`, a set given as a number of rows,
-`value: auto`, `fill`, `RenderOptions.Data` and `stm render --data`. Of [Components](#components), those a source
-defines are built: `components` with props, slots and their own `style`, a use as a tag, `slot`, `:scope`, and their
-problems. [Libraries](#libraries), `use` and the [registry](#what-a-host-gives-a-render) are built too, with
-`MockupRegistry`, `Mockup.ModuleWith` and the `MockupRegistry` of `ParseOptions` and `RenderOptions`. The built-in
-components and the options of `stm render` that give it presets and libraries are not. A part of this design that is not
-built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
-CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
-[approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
-spread. Runs of text inside a line, `code` and `pre` are built too, with `code` and `pre` measured in Liberation Mono,
-the font STM measures `monospace` with. The attribute output names one family on every text, so it draws a code run
-or a pre in that family at the places measured in Liberation Mono, until ipjohnson/SplashTheMusical#957 gives it a
-monospaced family. The
-warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
-writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints.
-`stm mockup --reference` and `stm mockup --check` of [What an agent is given](#what-an-agent-is-given) are built, and so
-is `stm mockup --components`, the listing of a registry's components. The type is marked experimental, and its syntax and API may change.
+Nearly all of it is built. `Mockup.Default` reads every key of [The body](#the-body) and draws every tag of
+[Elements](#elements) with the selectors and properties of [Styles](#styles), in the presets `wireframe`, `clean` and
+`none`, in every look and in both SVG outputs. States, the animation's actions and presets, data, components, libraries,
+the registry and the built-in components are built, and so are the commands an agent is given. [What is
+built](#what-is-built) goes through the design section by section, and its list [Not built yet](#not-built-yet) names
+each part that is left with its issue. ipjohnson/SplashTheMusical#847 tracks the work. `Mockup` carries
+`[Experimental]` with the id `STM0001`, so its syntax and API may still change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
 tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
 describes the cases and `mise run mockup-oracle`.
 
-The keyword, key, class and option names here are proposals, apart from the ones [Decisions](#decisions) marks as the
-owner's.
+The keyword, key, class and option names here are the ones the code reads. While the type is experimental, any of
+them that [Decisions](#decisions) does not mark as the owner's may change.
 
 ## Summary
 
@@ -69,11 +51,13 @@ as SVG, in both SVG outputs and in every look.
 ## Contents
 
 - [What an author and a host get](#what-an-author-and-a-host-get)
+- [What is built](#what-is-built)
 - [Decisions](#decisions)
 - [An example](#an-example)
 - [The file](#the-file)
 - [The body](#the-body)
 - [Elements](#elements)
+- [The html form](#the-html-form)
 - [Styles](#styles)
 - [Presets](#presets)
 - [States](#states)
@@ -84,6 +68,7 @@ as SVG, in both SVG outputs and in every look.
 - [In mermaid.js](#in-mermaidjs)
 - [Problems](#problems)
 - [What an agent is given](#what-an-agent-is-given)
+- [From an HTML prototype](#from-an-html-prototype)
 - [The engine](#the-engine)
 - [Cost](#cost)
 - [What stays out](#what-stays-out)
@@ -93,7 +78,7 @@ as SVG, in both SVG outputs and in every look.
 ## What an author and a host get
 
 - An author writes a screen in about twenty lines, with the tags, classes and CSS properties they already know from
-  HTML.
+  HTML. An author or an agent who thinks in HTML writes the tree as HTML and gets the same picture.
 - A screen with no `style` block still looks finished, because the preset styles every element and a set of classes
   such as `.card`, `.toolbar` and `.selected`.
 - An author names the states of a screen, such as Empty, List and Dialog, and writes one tree for all of them.
@@ -118,6 +103,49 @@ as SVG, in both SVG outputs and in every look.
   what was drawn.
 - The same source gives the same SVG in .NET, Dart and TypeScript, because the type is written in the subset
   InauguralSwim transpiles.
+
+## What is built
+
+Each section of this design and what of it the code does, as of the date above.
+
+| Section | Built |
+|---|---|
+| [The file](#the-file) | The front matter's `title`, `config` and `animation`, the keyword, the file type `.mockup`, and the module that `Mermaid.CoreModules` does not list. `stm render`, `parse`, `format`, `animate` and `mockup` read a file named `.mockup` with it |
+| [The body](#the-body) | Every key of the table |
+| [Elements](#elements) | Every tag and attribute of the tables, the controls, images and icons, text in YAML, a fieldset's legend, text inside a line, kept spaces, and the canonical form, which `MockupWriter` writes |
+| [Styles](#styles) | Every selector and property of the tables, `display`, auto margins, grids, the approximated properties, custom properties from the preset and the look, and tables |
+| [Presets](#presets) | `wireframe`, `clean` and `none`, each with every class, a host's own preset, and the hand-drawn look through `MockupSketch` |
+| [States](#states) | `states`, `in`, `RenderOptions.State`, `RenderedSvg.States` and `stm render --state` |
+| [Animation](#animation) | Every action and preset of its tables, the frames of the states and their crossfade, a walk with its options, the pace, and the drawing of a control's text, caret and focus ring and of the pointer |
+| [Data](#data) | Sets as rows, records and numbers of rows, `each`, `if`, `$field`, `$set.field`, `value: auto`, `fill`, `RenderOptions.Data` and `stm render --data` |
+| [Components](#components) | A source's own components, libraries and `use`, and the library `standard` of every component [docs/mockup-components.md](mockup-components.md) designs, in `wireframe` and `clean` |
+| [What a host gives a render](#what-a-host-gives-a-render) | `MockupRegistry` with `Build`, `With`, `Version` and `Components`, `Mockup.ModuleWith`, the registry of `ParseOptions` and `RenderOptions`, and the command's `--preset`, `--library`, `--default-preset` and `--default-library` |
+| [In mermaid.js](#in-mermaidjs) | The npm package `splash-the-musical-mermaid` of `tools/mermaid-mockup`, which registers the type with mermaid.js's `registerExternalDiagrams`, held to .NET's SVG of every mockup case of the corpus in a `mermaid` fence of the oracle's mermaid.js by CI's `mermaid-mockup` job |
+| [Problems](#problems) | Every error, warning and limit of the section |
+| [What an agent is given](#what-an-agent-is-given) | `stm mockup --reference`, `Mockup.Reference`, `stm mockup --components` and `stm mockup --check` |
+| [From an HTML prototype](#from-an-html-prototype) | `stm mockup --from-html` and `Mockup.FromHtml` |
+| [The engine](#the-engine) | PickwickTriplets, with flex layout, tables, simple grids and a fieldset's legend, held to Chromium by `corpus/mockup` and to InauguralSwim's subset by CI's `swim-mockup` job |
+
+### Not built yet
+
+- **The cost goal.** A large mockup does not load and render in under 5 ms under AOT yet, as [Cost](#cost) gives.
+  ipjohnson/SplashTheMusical#847.
+- **A walk's `type` with `text: auto`.** It is the error `STM-A005`, which says to write the text.
+  ipjohnson/SplashTheMusical#1067.
+- **`wireframe`'s `--warn` on its background.** Its text has a contrast of 4.2 to 1 on white, so a `.warn` text gets
+  the warning `LowContrast`, as the [example](#an-example)'s second row does. ipjohnson/SplashTheMusical#1068.
+- **A monospaced family in the attribute output.** That output names one family on every text, so a `code` run or a
+  `pre` is drawn in it at the places measured in Liberation Mono. ipjohnson/SplashTheMusical#957.
+- **`splash-the-musical-mermaid` on npm.** The package of [In mermaid.js](#in-mermaidjs) is built and tested and not
+  published. Publishing needs an npm account, a package name and a token, which the owner sets up.
+  ipjohnson/SplashTheMusical#941.
+
+These issues of ipjohnson/SplashTheMusical add to the design and are not part of it:
+
+- A select drawn open with its options, #910.
+- Disabled, invalid and mixed controls, #911.
+- A host's images in `img`, #912.
+- A diagram inside a mockup, #913.
 
 ## Decisions
 
@@ -153,6 +181,7 @@ say so. The others are this document's, and a review of it can change any of the
 | 25 | A mockup in mermaid.js | A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence. STM's own entry points still refuse one there, and the `.mockup` file type and the `mockup` fence stay | The owner's, Dec 17: "When the mockup engine is complete, will I be able to emit just that as a library so it can be pulled into mermaid.js and a user that wanted to could use it?", and then "Can you write up an issue for this and queue it." The package is ipjohnson/SplashTheMusical#851 |
 | 26 | What an agent writes by habit | Four kinds of it are part of the language: HTML's semantic tags, familiar CSS (`display: block` and `inline-flex`, `em` and `rem`, `margin: auto` and simple grids), looks-only properties drawn as near as the subset can with a warning, and runs of text inside a line | The owner's, Dec 17, "All four" on a card. A trial of that day wrote two screens from this design, and each drew on the first try, but its agents wrote these four from habit and the subset refused them. `margin: auto` closes the open question of auto margins |
 | 27 | Filling a screen in | `walk` plays the controls in the order a person uses them and types their values, at a person's pace. `value: auto` and a set given as a number of rows make up values, and a host gives data sets by name | The owner's, Dec 20, 2026. Shown that `walk` refused a settings form, 12:26: "It seems like there is a clear flow. Let's chat about how we can make things easy to automate and fill data, or even have it pick values and populate for you", then "All four, folded into the plan" on a card, and after it: "make sure that we have a plan for text entry, navigation and highlighting at human pace not agent speed". The parts of [A walk](#a-walk), [Pace](#pace) and [Values STM makes up](#values-stm-makes-up) are this document's. Decision 7 stands: typing and pressing are drawn, and nothing behaves |
+| 28 | A second way to write the tree | `html`, a block of HTML in place of `body`, read into the same elements, and written back in the form the source chose | The owner's, Dec 23, 2026: "we can write yaml now but we should be able to do raw html". The parts of [The html form](#the-html-form) are this document's, from ipjohnson/SplashTheMusical#1053 |
 
 ## An example
 
@@ -214,7 +243,9 @@ body:
 The source has three states. The table is hidden in Empty, the note is hidden in the other two, and the overlay with
 its dialog is drawn only in Dialog. The animation plays the three as a tour.
 
-Drawn, the three states are these. Each picture is the canvas at 720 px wide, and all three have the same height.
+Drawn by `stm render --state` in `wireframe`, the three states are these. Each picture is the canvas at 720 px wide,
+drawn at twice its size, and all three have the same height. They are drawn from the body without the front matter,
+as a reader who flips the tabs sees each state.
 
 **Empty**
 
@@ -226,11 +257,10 @@ Drawn, the three states are these. Each picture is the canvas at 720 px wide, an
 
 **List**
 
-![The Plans screen in the state List: the toolbar, and a table of two plans, Ship the editor with 12 of 14 steps and a green bar, and Delete version 1 with 3 of 20 steps and an amber bar](mockup/list.png)
+![The Plans screen in the state List: the toolbar, and a table of two plans, Ship the editor in green with 12 of 14 steps, and Delete version 1 in amber with 3 of 20 steps](mockup/list.png)
 
-The pictures are Chromium's drawing of the example's tree as HTML, with a `wireframe` preset written for them. They
-are not STM's output, and the preset's look is not decided. They were drawn from the tree before the dialog got its
-`.overlay`.
+`stm mockup --check` of the example gives one warning, `LowContrast` on the amber text of Delete version 1, which
+ipjohnson/SplashTheMusical#1068 tracks.
 
 ## The file
 
@@ -250,12 +280,12 @@ Other front matter keys are dropped without an error, as today.
 
 **The file type.** A mockup is not one of Mermaid's diagram types. STM's own entry points refuse a mockup in a
 `mermaid` fence. `Mermaid.Default` refuses the keyword, and `stm render` adds the type's module only for a file named
-`.mockup`. The type has an entry point, a file extension and a fence name of its own. The fence name proposed is
-`mockup`, and the extension `.mockup`.
+`.mockup`. The type has an entry point, `Mockup.Default`, and the file extension `.mockup`. STM reads no Markdown, so
+the fence name is a host's. The name this design gives a host is `mockup`.
 
-**In mermaid.js.** A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence, as
-decision 25 has it. ipjohnson/SplashTheMusical#851 builds the package. It is a second way to draw the same source, so
-the `.mockup` file type and the `mockup` fence stay. [In mermaid.js](#in-mermaidjs) says what differs there.
+**In mermaid.js.** A mermaid.js host that registers the npm package `splash-the-musical-mermaid` draws a mockup in a
+`mermaid` fence, as decision 25 has it. It is a second way to draw the same source, so the `.mockup` file type and the
+`mockup` fence stay. [In mermaid.js](#in-mermaidjs) says how a host registers it and what differs there.
 
 **Where the code lives.** The type's parser, styles and renderer are in the core, in a folder of their own outside
 `src/SplashTheMusical/Diagrams`. Its module is an `IDiagramModule` that `Mermaid.CoreModules` does not list, so
@@ -266,22 +296,21 @@ that module, and a host builds its own the same way.
   the drawings it reaches through `DiagramRenderContext`, are internal.
 - `GrammarHeaderTests` reads the parsers under `src/SplashTheMusical/Diagrams` only, so this parser needs no
   upstream grammar line and the test needs no exception.
-- `tools/swim/mockup.swim.json` holds the type to InauguralSwim's subset, and CI's `swim-mockup` job runs `swim check`
-  on it. It holds the engine and the files of `Layout/Paths` and `Layout/Rough` that the type reaches. The folder and
-  the core code it reaches join it once swim takes them, as ipjohnson/SplashTheMusical#851 plans.
-- `tools/swim/mockup-core.swim.json` adds a unit of the folder and the core code it reaches, every other file of the
-  core excluded, and `mise run swim-mockup-core` prints what swim refuses there. CI does not run it. The parser takes a
-  `MockupParseContext` and the layout step and renderer a `MockupRenderContext`, which `MockupModule` makes from the
-  core's contexts. So the unit leaves out `Mockup.cs`, `MockupModule.cs`, the contexts and the modules, which name
-  every diagram type. It leaves out `MockupAnimation.cs`, which builds the animation's scope from the core's
-  `AnimationScope`, and which the renderer reaches through the interface `IMockupMarks`. It leaves out `MockupLook.cs` and `MockupSketch.cs` too, which read the look and draw through
-  roughjs, and which the renderer reaches through `MockupRenderContext.LookVariables` and the interface `IMockupSketch`.
+- `tools/swim/mockup.swim.json` holds the type to InauguralSwim's subset in TypeScript and Dart. Its units are the
+  layout project, the core and the probe `tests/SplashTheMusical.Tests/Transpile/Mockup`. The core is whole because
+  `Mockup.Default` is a `Mermaid`, and `Mermaid.CoreModules` names every diagram type.
+- CI's `swim-mockup` job runs `mise run swim-mockup`, which is `tools/swim/mockup.sh`. It runs `swim check`, writes the
+  TypeScript, compiles it with tsc, and renders each case of `corpus/mockup` and each of its states through the
+  TypeScript with node. Each SVG must be the one in `tests/SplashTheMusical.Tests/Transpile/mockup-probe.txt`, byte
+  for byte. `MockupProbeTests` holds that file to .NET, and `mise run probe` rewrites it. The Dart is checked and not
+  run.
 
 ## The body
 
 | Key | Holds | Needed |
 |---|---|---|
-| `body` | The element tree, a list of [elements](#elements) | Yes, except in a [library](#libraries) |
+| `body` | The element tree, a list of [elements](#elements) | Yes, or `html`, except in a [library](#libraries) |
+| `html` | The element tree as HTML, usually a `\|` block scalar, as [The html form](#the-html-form) gives. A source has `body` or `html`, and both are a problem | In place of `body` |
 | `style` | CSS text, usually a `\|` block scalar, as [Styles](#styles) gives | No |
 | `preset` | The name of the [preset](#presets). `wireframe` when left out | No |
 | `canvas` | `width` in pixels, 800 when left out, and `height`, which is the content's height when left out | No |
@@ -293,8 +322,8 @@ that module, and a host builds its own the same way.
 
 A key outside this table is a problem.
 
-The root box is the canvas. It is a flex column as wide as `canvas.width`, it holds the elements of `body`, and
-`:root` selects it.
+The root box is the canvas. It is a flex column as wide as `canvas.width`, it holds the elements of `body` or `html`,
+and `:root` selects it.
 
 ## Elements
 
@@ -531,6 +560,8 @@ Chromium gives each kept line break a box of no width, which the oracle does not
 
 - The keyword line, then the body's keys in the order of the table under [The body](#the-body). A key that holds its
   default, such as `preset: wireframe` or a canvas 800 px wide, is left out.
+- A source that wrote `html` is written in the html form, as [The html form](#the-html-form) gives, and one that wrote
+  `body` in the YAML form. A reader of their own source finds the form they chose.
 - `style` is a `|` block scalar, with `|-` or `|+` where the text ends in no line break or in more than one. A text
   that a block scalar would not give back, such as one whose first line starts with a space, is double-quoted.
 - An element without children is one line: `- hr:`, `- p: Text`, `- icon: search`, or its attributes in the flow
@@ -542,6 +573,79 @@ Chromium gives each kept line break a box of no width, which the oracle does not
 - A text is plain where YAML reads it back as written, and double-quoted otherwise. That is the four cases above, a
   text with a space at either end or a control character, and in the flow style a text with `,`, `[`, `]`, `{` or `}`.
 - Comments are not kept.
+
+## The html form
+
+The tree may be written as HTML, under the key `html` in place of `body`, as decision 28 has it. The other keys stay
+YAML. The HTML holds the same elements, attributes and styles as the YAML tree, and draws the same boxes.
+
+```yaml
+mockup
+canvas: { width: 720 }
+states: [Empty, List]
+data:
+  plans:
+    - { name: Ship the editor, steps: 12 of 14, status: ok }
+html: |
+  <style>
+    .board { padding: 16px; gap: 12px }
+  </style>
+  <header class="toolbar">
+    <h2>Plans</h2>
+    <button id="new" class="primary">New plan</button>
+  </header>
+  <main class="board">
+    <p class="empty muted" in="Empty">No plans yet. Start one with <strong>New plan</strong>.</p>
+    <table in="List">
+      <tr><th>Plan</th><th class="num">Steps</th></tr>
+      <tr each="plans" class="$status"><td>$name</td><td class="num">$steps</td></tr>
+    </table>
+  </main>
+```
+
+- **The reader.** `HtmlReader` reads what an author writes by hand: void elements, quoted, unquoted and valueless
+  attributes, the end tags HTML lets an author leave out, such as those of `p`, `li`, `td`, `th`, `tr` and `option`,
+  comments and character references. A problem of the HTML itself, such as an element with no end tag, has the code
+  `Html`.
+- **Tags.** The tags are those of [Elements](#elements). A tag's name is read in any case, so `<DIV>` is a `div`. A
+  name that starts with a capital letter or holds a hyphen is a [component](#components) and keeps its case, as
+  `<PlanCard>`, so `<Button>` is the component Button and `<button>` the tag. A tag written all in capitals, as
+  `<BUTTON>`, is the tag. A name with a `#` or a `.` is a problem, because an id and classes are attributes.
+  `<script>`, `<template>` and `<noscript>` are a problem, because a mockup runs no script, as decision 7 has it.
+- **Attributes.** `id` and `class` give the id and the classes. The others are those of the table under
+  [Elements](#elements), with their names in any case: `style`, `in`, `each`, `if`, `slot`, `value` and the rest. A
+  flag, `checked`, `selected` or `open`, written alone, empty or as its own name, is `true`. `in` holds the names of
+  states separated by spaces, as `in="List Dialog"`. A state whose name has a space is named by the slug of its
+  class, as `in-review` for In review. `text` and `children` are not attributes here, because an element's content
+  is between its tags.
+- **Styles.** Each `<style>` block joins the source's `style`: its rules come after those of the key `style`, in the
+  order the blocks are written. A line break after `<style>` and the spaces before `</style>` are not part of the
+  text. A `style` attribute is read as the YAML form's.
+- **Text.** Each run of white space is one space, and a text has none at either end, as HTML shows it. A `pre` keeps
+  its text as written, but for a line break just after `<pre>`, which HTML drops too. A text beside inline tags,
+  `span`, `strong`, `b`, `em`, `i`, `u`, `s`, `mark`, `a`, `small`, `code`, `kbd` and `br`, is a line of runs, as
+  [Text inside a line](#text-inside-a-line) gives, and so is every tag of a `p` or a heading. Two runs are joined as
+  the YAML form joins them: with one space unless the second starts with punctuation, whether or not the HTML has a
+  space there. A text beside boxes is wrapped in a `span`, with the inline tags beside it. Tags with no text beside
+  them are boxes, so a `.row` of two `span` elements is a row of two boxes.
+- **Controls.** A `textarea`'s text is its value, and an `icon`'s text its name, as `<icon>search</icon>`. A text and
+  the attribute too are a problem. A `select` holds `option` elements, and the others of
+  [Controls, images and icons](#elements) hold nothing.
+- **Components.** A use's attributes are its props, but for `id`, `class`, `style`, `in`, `each`, `if` and `slot`,
+  as in the YAML form. A prop's name keeps its case. A use's text is the prop `text`, as `<Chip>Blocked</Chip>`, and
+  its elements are its children, which `slot` sends to a slot. A component's definition under `components` stays
+  YAML.
+- **Problems** are at their place in the HTML, the line and the column of the `<` of a tag or of the first character
+  of an attribute, its value or a text, with the code the YAML form gives the same problem.
+- **Writing it back.** `Mermaid.Write` writes the html form: `html` as a `|` block with a `<style>` block of the
+  source's `style` first, then each element on a line of its own, its children one step in, and its text or its runs
+  on its line. A `style` whose text holds `</style>` is written as the key `style`. Comments, the case of a tag and
+  the end tags left out are not kept.
+- **Left out.** A whole file of HTML with no YAML around it, with the settings in `<meta>` tags and the data in a
+  `<script type="application/json">` block, is not read.
+
+`corpus/mockup/html` holds the html twin of a set of the corpus's cases, and `MockupCorpusTests` holds each to the
+boxes and the SVG of its case.
 
 ## Styles
 
@@ -566,10 +670,9 @@ A selector with `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` na
 Its rule matches nothing, with the warning `Approximated`. Every other selector, every at-rule and `!important` is a
 problem.
 
-`CssSelector` and `CssMatcher` hold the combinators, `:not()`, `:nth-of-type()` and `:root` today, for the selectors
-STM writes into an SVG. New with this type are a reader of CSS text, `:first-child`, `:last-child`, `:nth-child()`,
-`:scope`, `[type=...]` and `[checked]`, the table of properties below, `var()` and the rule of a component's reach.
-None of the source's CSS is written to the SVG as text: it is resolved to boxes and paint, so `CssDeclaration`'s
+`MockupCssReader` reads the CSS text into rules of `MockupSelector`, and `MockupCascade` matches them, with the rule of
+a component's reach. They are apart from `CssSelector` and `CssMatcher`, which hold the selectors STM writes into an
+SVG. None of the source's CSS is written to the SVG as text: it is resolved to boxes and paint, so `CssDeclaration`'s
 allowlist stays as it is.
 
 ### Properties
@@ -876,7 +979,7 @@ without the element.
 
 | Action | Takes | What plays |
 |---|---|---|
-| `type` | `{ at, text }`, where `at` is an `input` or a `textarea`, and `text` is the value, `auto` or left out for the control's `value` | The pointer moves to the control and clicks it. The control takes the focus ring and a caret, its placeholder goes, and the text appears one character at a time, as [Pace](#pace) times it. A `password` shows a dot for each character |
+| `type` | `{ at, text }`, where `at` is an `input` or a `textarea`, and `text` is the value, `auto` or left out for the control's `value`. `auto` is not built yet, as ipjohnson/SplashTheMusical#1067 gives | The pointer moves to the control and clicks it. The control takes the focus ring and a caret, its placeholder goes, and the text appears one character at a time, as [Pace](#pace) times it. A `password` shows a dot for each character |
 | `press` | A target, which is a `button`, an `a`, a checkbox, a radio or a `select` | The pointer moves to the target and clicks it. A button or a link shows its pressed look for the click. A checkbox or a radio turns on. A `select` shows its `value` after the click, and its list of options is not drawn |
 
 `type` and `press` are drawn and run nothing, as decision 7 has it. A press that should lead to another state is
@@ -931,8 +1034,8 @@ browser's Tab key would: the `input`, `select`, `textarea`, `button` and `a` ele
 out one with the class `disabled`.
 
 - **An `input` or a `textarea`** with a `value`, or with `value: auto` or `fill: auto`, is a `type` of that value.
-  One with no value is left out, so a field the author leaves empty stays empty. Until
-  [values STM makes up](#values-stm-makes-up) are built, only a written value counts.
+  One with no value is left out, so a field the author leaves empty stays empty. A value STM makes up is typed as
+  [Values STM makes up](#values-stm-makes-up) gives it.
 - **A checkbox or a radio** that is `checked` is a `press`. A `select` with a `value` is a `press`.
 - **One button is pressed, and it ends the walk.** It is the first `button` or `a` with the class `primary`, or
   else the last `button` in document order. It is pressed after every other control the walk visits, wherever it
@@ -1306,8 +1409,7 @@ it, from `MockupStandard.UseClasses`.
 - **Not logic.** It has `if` on a prop, and no computed prop, no condition of another kind and no script. Its body
   has no `each`, because it sees no data set. A use repeats instead, with `each` on the use.
 
-Components come after everything above in the rollout, and the built-in ones come with them. They add no property
-and no layout rule.
+Components add no property and no layout rule.
 
 ## What a host gives a render
 
@@ -1388,8 +1490,6 @@ As built, the registry does these too:
 - **`With` checks again** only the libraries whose files, or those of the libraries they use, changed. A render of a
   `MermaidDocument` draws with the registry its parse read, and `RenderOptions.MockupRegistry` is read when a render
   parses its source.
-- **The cascade tries every rule on every element**, as it does for a source's rules. The lookup of a rule by the tag,
-  class or id its selector ends in is not built.
 
 **What consumers do with them.** These are each consumer's to design, and they are here to show what the inputs are
 for.
@@ -1418,17 +1518,54 @@ table, and a shadow has no blur.
 
 ## In mermaid.js
 
-A mermaid.js host draws a mockup through STM's npm package, which ipjohnson/SplashTheMusical#851 builds. Its adapter
-registers the keyword `mockup` with mermaid's `registerExternalDiagrams`, as `packages/mermaid-zenuml` registers
-ZenUML. It measures text with STM's width tables and not the browser's, so its SVG is the one `stm render` draws.
+A mermaid.js host draws a mockup through the npm package `splash-the-musical-mermaid`, whose source is
+`tools/mermaid-mockup`. It registers the keyword `mockup` with mermaid's `registerExternalDiagrams`, as
+`packages/mermaid-zenuml` registers ZenUML, in one call:
 
-Three inputs differ from a render by STM. Each row is to be confirmed by the adapter's tests.
+```js
+import mermaid from 'mermaid';
+import mockup from 'splash-the-musical-mermaid';
+
+await mermaid.registerExternalDiagrams([mockup]);
+mermaid.initialize({ startOnLoad: true });
+```
+
+Then a `mockup` block in a `mermaid` fence draws the SVG that `stm render` draws of it. The package is not on npm yet,
+as [Not built yet](#not-built-yet) says, and `tools/mermaid-mockup/build.sh` writes its tarball.
+
+- **What it gives STM.** mermaid.js reads the front matter and the directives itself. It hands a diagram the text after
+  them, the front matter's `title`, and the config it merged from `initialize`, the front matter and the directives.
+  The renderer gives STM that text with the title in a front matter of its own, the merged config as
+  `RenderOptions.SiteConfig`, and the svg id mermaid.js chose. It replaces the svg element mermaid.js made with STM's,
+  so mermaid's own stylesheet is not drawn. STM measures text with its width tables and not the browser's.
+- **What a page loads.** The package's entry holds the detector alone. mermaid.js loads the rest, with
+  `splash-the-musical`, the first time it draws a mockup. esbuild writes that part as a chunk of 4.7 MB, 1.2 MB
+  gzipped, because `Mockup.Default` is a `Mermaid` and `Mermaid.CoreModules` names every diagram type.
+- **Problems.** A source STM refuses throws STM's message, with the line and column of the source as it was written,
+  because the front matter the renderer writes takes as many lines as the one mermaid.js took away. `mermaid.parse`
+  throws it, and `mermaid.run` draws mermaid's error diagram. A warning goes to mermaid.js's log, which prints it at
+  `logLevel: 'warn'`.
+- **The security levels.** Under `strict`, mermaid's default, DOMPurify keeps every element and attribute of the SVG.
+  Under `loose` nothing cleans it, and under `sandbox` it is drawn in mermaid's iframe.
+- **The test.** CI's `mermaid-mockup` job runs `mise run mermaid-mockup`, which is `tools/mermaid-mockup/test.sh`. It
+  loads the oracle's pinned mermaid.js and the package as esbuild bundles it into headless Chromium. It draws every
+  case of `corpus/mockup` in a fence of its own, the cases of `tools/mermaid-mockup/test/cases`, corpus cases under
+  other site configs, three fences in one `mermaid.run`, and one `mermaid.render`. `MermaidMockupSvgsTests` writes
+  .NET's SVG of each with the same site config and id. mermaid.js writes the svg element out with `innerHTML`, so a
+  `<rect/>` comes back as `<rect></rect>`. The test reads both with the page's HTML parser, and each must give the same
+  tree.
+
+What the tests showed of the inputs that differ from a render by STM:
 
 | Input | Under STM | Under mermaid.js |
 |---|---|---|
-| The `animation:` block | Plays, as [Animation](#animation) says | mermaid.js reads the front matter itself and probably passes only `title` and `config` on. The block would then not play |
-| `config.layout` | `mockup`, or left out | `mockup` is not in mermaid's schema, so mermaid.js may warn or replace it |
-| The look | The host's, as the table under [What a host gives a render](#what-a-host-gives-a-render) has it | mermaid's theme and `themeVariables`, which the adapter maps to STM's look |
+| The `animation:` block | Plays, as [Animation](#animation) says | mermaid.js hands a diagram only the front matter's `title` and `config`, so the block is dropped. The source draws as STM draws it without the block |
+| `config.layout` | `mockup`, or left out | The same. mermaid.js takes `mockup` from the front matter with no warning, and its default `dagre` in the merged config changes nothing |
+| The look | The host's, as the table under [What a host gives a render](#what-a-host-gives-a-render) has it | mermaid's `theme`, `themeVariables`, `fontFamily` and `look`, from `initialize`, the front matter or a directive, which STM reads as its own config. `dark` takes the preset's dark values, and `base` with `darkMode` and a `background` gives the look's values, as [Custom properties](#custom-properties) has it. STM's own looks and colour schemes cannot be named |
+| The state | `RenderOptions.State` and `stm render --state` draw one state | Every state is drawn in a row with its name under it, as a host that cannot flip draws them |
+| Data, presets and libraries | A host gives them with `RenderOptions.Data`, `MockupRegistry` and the command's options | A host gives none. The source's own sets and components and the built-in library `standard` draw |
+| An HTML attribute in double quotes | Read as written | mermaid.js's `cleanupText` writes each `="…"` inside a `<…>` as `='…'`. A value that holds an apostrophe, as `placeholder="Alex's name"`, then ends at it, and STM refuses the rest. `&#39;` in place of the apostrophe draws as STM draws it. The YAML form is not changed |
+| A long source | Held to `ResourceLimits` | mermaid.js draws a source longer than its `maxTextSize`, 50,000 characters by default, as its own error flowchart, and the package never sees it. A host raises `maxTextSize` for a larger mockup |
 
 ## Problems
 
@@ -1436,12 +1573,12 @@ A problem has a line, a column, a code and a message that says what to write, as
 
 ```text
 plans.mockup:14:7: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.
-plans.mockup:22:9: error UnknownTag: 'detials' is not a tag. The tags are div, p, h1 to h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, code, button, input, select, textarea, img, icon, hr, table, tr, th and td.
+plans.mockup:22:9: error UnknownTag: 'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, pre, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th, td, b, i, u, s, mark, kbd, code, blockquote, figure, figcaption, form, thead, tbody, tfoot, fieldset, legend, option, caption, progress, details, summary and dialog.
 plans.mockup:9:23: warning Approximated: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)' is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).
 plans.mockup:31:11: warning TextCut: The text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut. Give its box more room, or the text fewer words.
 ```
 
-- **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
+- **Errors** refuse the render: YAML the reader refuses, HTML the reader refuses with the code `Html`, an unknown key, tag, attribute, selector, property or
   value, a property that changes layout outside the subset, a grid outside the shape [Grids](#grids) gives, a box
   inside a line of runs, an id used twice, a prop that is missing, and a name that names no state, set, field,
   component, prop, slot or library.
@@ -1504,6 +1641,67 @@ mockup comes from STM, in three forms:
 The parts of the syntax are ones an agent knows: YAML, HTML's tag names, a CSS selector as an element's key, and CSS
 text. What the reference has to teach is how they are put together here and where the subset ends.
 
+## From an HTML prototype
+
+A person or an agent often builds a screen as one HTML file first, because a browser shows it at once.
+`stm mockup --from-html prototype.html > prototype.mockup` converts that file into a mockup, and
+`Mockup.FromHtml` is the same conversion for a host. `MockupFromHtml` is its code. It makes the prototype's tree into
+one [the html form](#the-html-form) takes, as the parts below give, and reads that tree into elements with the html
+form's own reading, `MockupParser.ReadConverted`. Where the html form gives an error, the converter gives the same
+problem as a warning and drops what it is on. The mockup is written in
+[the canonical form](#the-canonical-form), and `stm mockup --check` passes on it. `--width` sets `canvas.width`, which
+is 800 when it is left out. The mockup names the preset `none`, because a prototype styles itself.
+
+It is for a prototype a person or an agent writes: one file, `<style>` blocks, flexbox and semantic tags. It is not
+for a built site or a framework's app, whose page a script fills in and whose CSS STM does not fetch.
+
+- **The tree.** `HtmlReader` reads the HTML as a browser recovers from it, and each problem it finds is the warning
+  `Html`. `html`, `head` and `body` give their content to the canvas, and `meta`, `title` and `base` draw nothing.
+  The tags of [Elements](#elements) map one to one. `svg` and `canvas` are an `img` placeholder, with the `alt` of
+  their `aria-label` and the size of their `width` and `height`. `menu` is a `ul`. Another tag of text inside a line,
+  such as `time` or `abbr`, is a `span`, and any other tag is a `div`, each with the warning `UnknownTag`. `script`,
+  `template`, `noscript`, `link`, `datalist` and an input of type `hidden` are dropped with the same warning.
+- **Text.** White space collapses as a browser collapses it, except in a `pre`, which keeps its text as written, and
+  a `code` under it. An element of text alone holds its text. A line with a bold word, a link or code in it is
+  [runs](#text-inside-a-line), and a run keeps its classes and an `a`'s `href` and drops its id and style. An element
+  that holds one inline element and no text holds it as a box. Text beside a box is wrapped in a `span`. A `$` that a
+  mockup would read as a field is written `$$`, so it draws as written.
+- **Attributes.** `id`, `class` and `style` are kept, and so are the attributes of the table under
+  [Elements](#elements) on the tags that take them. `checked`, `selected` and `open` are true when they are present,
+  as in HTML. An input of type `submit`, `button` or `reset` is a `button` with its value as its text. `hidden` is
+  `display: none`. An img's `width` and `height` are its size. `in`, `each`, `if` and `slot` are dropped with the
+  warning `UnknownAttribute`, because a converted mockup has no states, data or components, and a `$` in a class or
+  a style is not read as a field. Every other attribute the html form refuses is dropped with its problem: one that is
+  not a mockup's, such as `data-*`, `aria-*`, `for` and an event handler, with `UnknownAttribute`, and one of another
+  tag, such as a button's `type` or an input's `name`, with `InvalidElement`. An id that is not a CSS identifier or
+  that an element before it has, and a class that is not a CSS identifier, are dropped too.
+- **Structure.** A table's caption, head, bodies and foot are put where a browser draws them, a details' first
+  summary and a fieldset's first legend go first, and a details without a summary gets `summary: Details`, as a
+  browser shows it. An `optgroup` gives its options to its select. What a list holds beside its items is in an item
+  with `list-style-type: none`. A row, a cell, a row group, an item or an option outside its parent is a `div`, and
+  text or an element a table, a row or a select cannot hold is dropped, each with the warning `InvalidElement`.
+- **CSS.** Each `<style>` block is read with `MockupCssReader` into the body's `style`, and each `style` attribute
+  into the element's. An at-rule, such as `@media` or `@import`, is dropped with what it holds. A selector outside
+  [Selectors](#selectors), such as `*` or one with a pseudo-element, or one that names a `state-` class, is dropped,
+  and a rule loses only that selector. A selector that starts with `html` or `body` is `:root`, and the body's
+  `style` attribute is a rule for `:root`. A declaration the subset refuses is dropped with its code, and one the
+  subset [approximates](#approximated-properties) is kept. `!important` is dropped and its declaration kept. A
+  `font-family` of several families is kept as the first STM measures, with the warning `Approximated`. A row's
+  border, padding and margin and a cell's margin are dropped, because a table does not take them.
+- **A browser's defaults.** A mockup's box is a flex column, where a browser's `display: flex` is a row and its inline
+  elements share a line. So each rule and style attribute that makes a box `display: flex` without a direction gets
+  `flex-direction: row`, and the tags a browser lays out inside a line that the tree has as boxes, such as `button`,
+  `input` and `span`, are `display: inline-block`. A tag the tree also has as a run is left out, because a run takes
+  no `display`. These rules come first, so every rule of the HTML wins over them. A browser's default margins and
+  its controls' borders are not carried, as the preset `none` has neither.
+- **The check.** The converter parses and renders the mockup it writes. A declaration the cascade refuses, such as a
+  `var()` of a custom property no rule sets, is dropped with the cascade's message at its place in the HTML, and the
+  mockup is written again. A problem it cannot drop is an error at the element.
+
+Each warning is printed on standard error as `<file>:<line>:<column>: warning <code>: <message>`, with what was
+dropped and what the subset takes in its place, so an agent fixes the HTML and converts it again. HTML that holds no
+element, such as a text or a YAML file, is the error `Html`, and the command exits with 1. A usage error exits with 2.
+
 ## The engine
 
 `config.layout` is `mockup`, an engine in `SplashTheMusical.Layout` that lays out a tree of boxes. It is not an
@@ -1525,7 +1723,8 @@ start with `Dread`. A source still writes `mockup`.
 - **It is written in InauguralSwim's subset from its first commit**, with `swim check` on its folder, as
   `tools/swim/check.sh` holds `src/SplashTheMusical.Layout/DeathRattleDazzle`.
 
-The engine's design is a document of its own.
+The engine has no design of its own. [corpus/mockup/README.md](../corpus/mockup/README.md) describes the cases that
+hold it to Chromium.
 
 ## Cost
 

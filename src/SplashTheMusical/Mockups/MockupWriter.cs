@@ -6,34 +6,24 @@ namespace SplashTheMusical.Mockups;
 
 /// <summary>
 /// Writes a mockup as one canonical source, the inverse of <see cref="MockupParser"/>. The keyword line comes first,
-/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c>, <c>states</c>, <c>data</c>, <c>fill</c>, <c>components</c> and <c>use</c> in the order of docs/mockup.md's
+/// then <c>body</c>, or <c>html</c> for a source that wrote its tree as HTML, <c>style</c>, <c>preset</c>, <c>canvas</c>, <c>states</c>, <c>data</c>, <c>fill</c>, <c>components</c> and <c>use</c> in the order of docs/mockup.md's
 /// table of the body, each left out where it holds its default. An element without children is one line. A text is
 /// plain where <c>YamlReader</c> reads it back as the same text, and double-quoted otherwise.
 /// </summary>
-internal static class MockupWriter
+internal static partial class MockupWriter
 {
 	private const string Indent = "  ";
 
 	public static void Write(MockupDocument document, StringBuilder output)
 	{
 		output.Append(MockupDocument.Type).Append('\n');
-		if (document.Body.Count == 0)
+		if (document.HtmlForm)
 		{
-			output.Append("body: []\n");
+			WriteHtml(output, document);
 		}
 		else
 		{
-			output.Append("body:\n");
-			foreach (var element in document.Body)
-			{
-				WriteElement(output, element, document, Indent);
-			}
-		}
-
-		if (document.StyleText.Length > 0)
-		{
-			output.Append("style:");
-			WriteBlockText(output, document.StyleText, Indent);
+			WriteBody(output, document);
 		}
 
 		if (document.Preset != document.DefaultPreset)
@@ -99,6 +89,29 @@ internal static class MockupWriter
 			}
 
 			output.Append("]\n");
+		}
+	}
+
+	/// <summary><c>body</c>, a list of elements, and <c>style</c>.</summary>
+	private static void WriteBody(StringBuilder output, MockupDocument document)
+	{
+		if (document.Body.Count == 0)
+		{
+			output.Append("body: []\n");
+		}
+		else
+		{
+			output.Append("body:\n");
+			foreach (var element in document.Body)
+			{
+				WriteElement(output, element, document, Indent);
+			}
+		}
+
+		if (document.StyleText.Length > 0)
+		{
+			output.Append("style:");
+			WriteBlockText(output, document.StyleText, Indent);
 		}
 	}
 

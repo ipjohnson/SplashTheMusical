@@ -12,10 +12,6 @@ namespace SplashTheMusical.Mockups;
 /// </summary>
 internal static class MockupProperties
 {
-	private static readonly string[] NotBuilt = BuildNotBuilt();
-
-	private static string[] BuildNotBuilt() => [];
-
 	/// <summary>
 	/// The properties of the subset in their groups, each with its values and a note. A value is a choice of forms
 	/// separated by <c> | </c>, each a keyword, a literal or a placeholder such as <c>&lt;length&gt;</c>, and <c>{1,4}</c>
@@ -176,11 +172,6 @@ internal static class MockupProperties
 	public static (string Code, string Message)? Apply(MockupStyle style, string property, string? value, out string? approximated)
 	{
 		approximated = null;
-		if (Array.IndexOf(NotBuilt, property) >= 0)
-		{
-			return (MockupProblems.NotBuilt, $"'{property}' is not built yet.");
-		}
-
 		if (GridOutside.Contains(property))
 		{
 			return (MockupProblems.InvalidValue, value is null ? $"'{property}' is not supported. {GridForm}" : $"'{property}: {value}' is not supported. {GridForm}");

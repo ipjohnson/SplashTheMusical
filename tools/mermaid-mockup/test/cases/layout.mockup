@@ -1,0 +1,11 @@
+---
+config:
+  layout: mockup
+---
+mockup
+canvas: { width: 360 }
+body:
+  - .toolbar:
+      - h3: Layout
+      - button.primary: Save
+  - p: The front matter names the layout mockup.

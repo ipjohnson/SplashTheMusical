@@ -18,8 +18,8 @@ abstract final class StmAssetIcons {
     final packs = <IconPack>[];
     for (final asset in assets) {
       final json = await from.loadString(asset, cache: false);
-      packs.add(IconPack.fromIconifyJsonStringString(json, prefixes[asset]));
+      packs.add(IconPack.fromIconifyJson(json, prefixes[asset]));
     }
-    return withDefault ? IconRegistry.default_.with_(packs) : IconRegistry(packs);
+    return withDefault ? IconRegistry.default_.withPacks(packs) : IconRegistry(packs);
   }
 }

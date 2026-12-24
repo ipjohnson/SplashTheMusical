@@ -398,13 +398,41 @@ and how to check the block.
 
 `RenderSvg` writes the animation into the default output, the stylesheet output, with no option set:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 var mermaid = new Mermaid(new MermaidOptions
 {
 	Animation = new AnimationOptions { OnProblem = AnimationProblemMode.Refuse },
 });
 string svg = mermaid.RenderSvg(source, new RenderOptions { SvgId = "login-flow" });
 ```
+
+```ts [TypeScript]
+import { AnimationOptions, AnimationProblemMode, MermaidOptions, RenderOptions, createMermaid, renderSvg } from 'splash-the-musical';
+
+const options = new MermaidOptions();
+options.animation = new AnimationOptions();
+options.animation.onProblem = AnimationProblemMode.Refuse;
+const mermaid = createMermaid({ options });
+const once = new RenderOptions();
+once.svgId = 'login-flow';
+const svg = renderSvg(source, once, mermaid);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final mermaid = createMermaid(
+    options: MermaidOptions()..animation = (AnimationOptions()..onProblem = AnimationProblemMode.Refuse),
+  );
+  final svg = renderSvg(source, options: RenderOptions()..svgId = 'login-flow', mermaid: mermaid);
+  print(svg);
+}
+```
+
+:::
 
 `AnimationOptions.Enabled = false` draws the final state with no animation. By default the animation plays on load,
 so a page without a controller still moves through the cycle once, and a controller loops it. `Autoplay = false`
@@ -422,7 +450,9 @@ The [attribute output](/guide/attribute-output), for viewers without CSS such as
 player without CSS gets the animation from `Render`, which takes every diagram, and whose result says whether it
 animates:
 
-```csharp
+::: code-group
+
+```csharp [C#]
 var options = new RenderOptions { Output = SvgOutput.Attributes };
 RenderedSvg rendered = Mermaid.Default.Render(source, options);
 
@@ -449,6 +479,64 @@ static void Draw(string svg)
 {
 }
 ```
+
+```ts [TypeScript]
+import { RenderOptions, SvgOutput, animationFrameAt, render } from 'splash-the-musical';
+
+const options = new RenderOptions();
+options.output = SvgOutput.attributes;
+const rendered = render(source, options);
+
+if (!rendered.isAnimated) {
+	draw(rendered.svg); // What renderSvg writes, and all a still diagram allocates.
+} else {
+	const animated = rendered.animation!;
+	draw(animated.base_); // The untouched elements the still draws first.
+	for (const layer of animated.layers) {
+		draw(layer.svg); // The rest of the still in its order, drawn over the base. layer.id names its element.
+	}
+
+	const manifest = animated.manifest; // The steps, their labels and the tracks.
+	const bundle = animated.writeBundle(); // The manifest with every SVG's text inlined, as one JSON document.
+	const still = animated.frameAtStep(2); // The still at the end of the third step.
+	const frame = animationFrameAt(animated, 1.5); // The still 1.5 seconds into the cycle.
+}
+
+// The host's own drawing, such as an img element's src or a canvas.
+function draw(svg: string): void {}
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final rendered = render(source, options: RenderOptions()..output = SvgOutput.attributes);
+
+  if (!rendered.isAnimated) {
+    draw(rendered.svg); // What renderSvg writes, and all a still diagram allocates.
+    return;
+  }
+
+  final animated = rendered.animation!;
+  draw(animated.base_); // The untouched elements the still draws first.
+  for (final layer in animated.layers) {
+    draw(layer.svg); // The rest of the still in its order, drawn over the base. layer.id names its element.
+  }
+
+  print(animated.manifest); // The steps, their labels and the tracks.
+  print(animated.writeBundle()); // The manifest with every SVG's text inlined, as one JSON document.
+  draw(animated.frameAtStep(2)); // The still at the end of the third step.
+  draw(animationFrameAt(animated, 1.5)); // The still 1.5 seconds into the cycle.
+}
+
+// The host's own drawing, such as flutter_svg's SvgPicture.string.
+void draw(String svg) {}
+```
+
+:::
+
+TypeScript and Dart name the base `base_`. Their functions `animationFrameAt` and `animationStateAt` give `FrameAt` and
+`StateAt` of a time in seconds.
 
 `rendered.Svg` is the SVG of the output the options name, the string `RenderSvg` gives. In the stylesheet output it
 plays the animation with CSS in a browser. The base, the layers and the manifest are always in the attribute output

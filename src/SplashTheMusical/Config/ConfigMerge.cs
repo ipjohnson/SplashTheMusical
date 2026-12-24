@@ -334,7 +334,7 @@ internal static class ConfigMerge
 	/// <c>sanitizeDirective</c> in <c>packages/mermaid/src/utils/sanitizeDirective.ts</c>. It drops keys that are not
 	/// config key names, look like prototype keys or hold null, checks the values of the dictionary keys, balances the
 	/// braces of CSS keys and empties a theme variable with characters outside its safe set. It keeps the numbers of
-	/// STM's own <c>dread</c> block, which mermaid.js drops.
+	/// STM's own <c>dread</c> block, and the focus and numbers of its <c>openapi</c> block, which mermaid.js drops.
 	/// </summary>
 	public static MermaidValue SanitizeDirective(MermaidValue value)
 	{
@@ -361,6 +361,12 @@ internal static class ConfigMerge
 			if (key == DreadConfig.Key && item.Kind == MermaidValueKind.Mapping)
 			{
 				entries[key] = DreadConfig.Sanitize(item);
+				continue;
+			}
+
+			if (LevelConfig.IsBlock(key) && item.Kind == MermaidValueKind.Mapping)
+			{
+				entries[key] = LevelConfig.Sanitize(item);
 				continue;
 			}
 
@@ -403,7 +409,7 @@ internal static class ConfigMerge
 	/// <summary>
 	/// <c>sanitize</c> in config.ts: at every depth it drops the locked keys, which are <c>secure</c> and the site
 	/// config's <c>secure</c> list, keys that start with <c>__</c>, and strings with <c>&lt;</c>, <c>&gt;</c> or
-	/// <c>url(data:</c>.
+	/// <c>url(data:</c>. The focus of STM's own <c>openapi</c> block keeps its <c>&gt;</c>.
 	/// </summary>
 	public static MermaidValue Sanitize(MermaidValue options, IReadOnlyList<string> secure)
 	{
@@ -431,6 +437,14 @@ internal static class ConfigMerge
 		{
 			if (key == "secure" || IsSecure(secure, key) || key.StartsWith("__", StringComparison.Ordinal) || IsUnsafeString(item))
 			{
+				continue;
+			}
+
+			// A focus names its crumbs with '>', and LevelConfig.Sanitize has kept only it and numbers.
+			if (LevelConfig.IsBlock(key) && item.Kind == MermaidValueKind.Mapping)
+			{
+				var block = LevelConfig.Sanitize(item);
+				entries[key] = IsSecure(secure, LevelConfig.FocusKey) ? Without(block, LevelConfig.FocusKey) : block;
 				continue;
 			}
 

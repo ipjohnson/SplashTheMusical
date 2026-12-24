@@ -40,11 +40,17 @@ flowchart TD
 ```
 
 `renderSvg`, `render`, `parse`, `tryParse`, `write` and `expandAnimation` take a string and optional named `options`, and
-use `Mermaid.default_` unless they are given another `mermaid`. `renderDocument` does the same for a document that
-`tryParse` or `parse` gave. `createMermaid` makes one of the parts it is given, such
-as an `IIconProvider`, an `ITextMeasurer` or `Mockup.module`, and the default of each part left out. A source that does not parse throws
-`MermaidParseException`. The library also exports the public types of the .NET API, such as `RenderOptions`,
-`MermaidDocument` and the documents of each diagram type.
+use `Mermaid.default_` unless they are given another `mermaid`. `renderDocument` and `renderDocumentSvg` do the same for a
+document that `tryParse` or `parse` gave, and `resolveStyles` and `resolveTypeStyles` for the styles of a document or of a
+diagram type, which `RenderOptions.styles` takes. `createMermaid` makes a `Mermaid` of the parts it is given, such as an
+`IIconProvider`, an `ITextMeasurer` or `Mockup.module`, and the default of each part left out. `mermaidValue` turns what
+`jsonDecode` gives into the `MermaidValue` of a site config. A source that does not parse throws `MermaidParseException`.
+
+`lookPaint(fill, stroke)`, `textMetrics(width, ascent, descent)` and `mermaidIcon(body, width: 24, height: 24)` make the
+values a look, an `ITextMeasurer` and an `IIconProvider` give. `timeSpanFromSeconds` makes the `TimeSpan` of
+`ResourceLimits.renderDeadline`, and `animationFrameAt` and `animationStateAt` give an `AnimatedSvg` at a time in
+seconds. The library also exports `CancellationToken`, which an `ILayoutEngine` takes, `TimeSpan`, and the public types of
+the .NET API, such as `RenderOptions`, `MermaidDocument` and the documents of each diagram type.
 
 The other members of those types are the transpiled .NET API. A method that .NET overloads is named by its parameter
 types, as `renderSvgMermaidDocumentRenderOptionsCancellationToken`, a span of characters is a `Uint16List` with an

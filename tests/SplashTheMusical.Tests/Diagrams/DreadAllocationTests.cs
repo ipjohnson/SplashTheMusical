@@ -42,7 +42,7 @@ public class DreadAllocationTests
 		{
 			for (var i = 0; i < graphs.Count; i++)
 			{
-				DreadLayoutEngine.Instance.Layout(graphs[i], pool, default);
+				DreadLayoutEngine.Instance.LayoutWith(graphs[i], pool, default);
 			}
 		});
 		var input = Allocations.Measure(() =>
@@ -80,6 +80,6 @@ public class DreadAllocationTests
 
 		public string Name => GraphLayoutChoice.Dread;
 
-		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => DreadLayoutEngine.Instance.Layout(graph, _scratch, cancellationToken);
+		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => DreadLayoutEngine.Instance.LayoutWith(graph, _scratch, cancellationToken);
 	}
 }

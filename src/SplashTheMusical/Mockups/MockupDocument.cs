@@ -56,6 +56,9 @@ internal sealed class MockupDocument : MermaidDocument
 	/// <summary>The text of <c>style</c> as written, which <see cref="Rules"/> were read from.</summary>
 	public string StyleText { get; set; } = "";
 
+	/// <summary>Whether the source wrote the element tree as HTML in <c>html</c>, which <see cref="MockupWriter"/> writes back.</summary>
+	public bool HtmlForm { get; set; }
+
 	/// <summary>The states of <c>states</c>, in tab order. A source without the key has none, and is drawn once.</summary>
 	public List<MockupState> States { get; init; } = [];
 
@@ -292,6 +295,9 @@ internal sealed class MockupRawAttribute(string name, string text)
 	internal YamlSpan KeyAt { get; init; }
 
 	internal YamlSpan ValueAt { get; init; }
+
+	/// <summary>Whether the attribute is of the html form, whose <c>in</c> holds names separated by spaces.</summary>
+	internal bool Html { get; init; }
 }
 
 /// <summary>A component of <c>components</c>: its props, its slots and its root, which each use draws.</summary>

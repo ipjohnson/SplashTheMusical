@@ -225,10 +225,11 @@ tool from NuGet in place of the build of swim.
 
 ## The swim-mockup job
 
-The `swim-mockup` job runs `tools/swim/check.sh Mockup`, which installs InauguralSwim.Tool and runs `swim check` on
-`tools/swim/mockup.swim.json`. It runs on Linux after the gate, and no job needs it, so it is on no other job's path.
-On a developer's Mac on 2026-12-17, with NuGet's cache warm, the script took 9 seconds, the fetch and build of swim
-included.
+The `swim-mockup` job runs `tools/swim/mockup.sh`, which installs InauguralSwim.Tool, runs `swim check` on
+`tools/swim/mockup.swim.json`, writes its TypeScript with `swim build`, compiles it with tsc, and renders the mockup
+corpus with node. It runs on Linux after the gate, and no job needs it, so it is on no other job's path. On a
+developer's Mac on 2026-12-23, with NuGet's and npm's caches warm, `swim build` of the layout project and the core took
+68 seconds, tsc 2 and node 1.
 
 ## The transpiled-packages and transpiled-svg jobs
 
@@ -253,6 +254,14 @@ The `editor-web` job downloads the packages of `transpiled-packages` and runs `v
 the npm package `splash-the-musical-editor`, measures the bytes it adds to a page with esbuild, and runs its tests in
 node. It needs no .NET and no browser. It runs on Linux, and no other job needs it, so it is on no other job's path. On
 a developer's Mac on 2026-12-22, with npm's cache warm, the script took 16 seconds.
+
+## The mermaid-mockup job
+
+The `mermaid-mockup` job downloads the packages of `transpiled-packages` and runs `tools/mermaid-mockup/test.sh`, which
+builds the npm package `splash-the-musical-mermaid`, builds the tests to write .NET's SVGs with
+`MermaidMockupSvgsTests`, and draws each case in the oracle's mermaid.js in Chromium. It runs on Linux, and no other job
+needs it, so it is on no other job's path. On a developer's Mac on 2026-12-24, with NuGet's and npm's caches warm, the
+script took 1.7 minutes when it built the tests and 37 seconds when they were built.
 
 ## The swim-stm job
 

@@ -33,6 +33,16 @@ namespace SplashTheMusical.Tests.Viewer;
 /// add a part of the old and of the new drawing, where kind is <c>g</c> for a group's frame and <c>n</c> for a node,
 /// and two more numbers are the part's title. They print nothing. <c>plan</c> prints the held points as "x y x y", the
 /// opened frame as a box or <c>-</c>, and each motion as "kind id from to begin end", joined by ", ".</item>
+/// <item><c>drill path</c>: the spec at the path from the repository's root, drawn with <see cref="ViewerRender.Draw"/>
+/// and <see cref="Mermaid.Default"/> for a <see cref="ViewerRequest"/> with nothing set, and its
+/// <see cref="DrillState.From"/>. <c>state</c> prints the state. <c>click suffix</c> clicks the id of the SVG's id, a
+/// <c>-</c> and the suffix, and <c>row i</c>, <c>crumb d</c>, <c>filter i</c>, <c>back</c>, <c>next</c> and <c>prev</c>
+/// call <see cref="DrillState.Open"/>, <see cref="DrillState.ToCrumb"/>, <see cref="DrillState.ShowFilter"/>,
+/// <see cref="DrillState.Up"/>, <see cref="DrillState.NextPage"/> and <see cref="DrillState.PreviousPage"/>. Each prints
+/// the move as "kind [focus] page filter depth", or <c>-</c> for none, and then draws the move's request, arrives and
+/// prints " => " and the state. <c>slide</c> prints the plan of the last move as its bar's and body's boxes and each
+/// slide as "band leaving fromX toX fromOpacity toOpacity begin end", joined by ", ". The state is "[focus] depth
+/// page/pages filter opening/rows", with the filter's name or <c>-</c>, the rows that open a level and all rows.</item>
 /// <item><c>classify source</c>: the rest of the line is a source, with <c>\n</c> for a line break, <c>\r</c> for a
 /// carriage return, <c>\t</c> for a tab and <c>\\</c> for a backslash, and "; " in it splits nothing. It prints the
 /// spans of <see cref="SourceClassifier.Classify"/>, each as "start length kind" with the kind's
@@ -69,7 +79,8 @@ internal static class ViewerProbe
 				"hits" => HitsCase(segments),
 				"collapse" => CollapseCase(head, segments),
 				"motion" => MotionCase(head, segments),
-				_ => throw new FormatException($"A case is camera, player, hits, collapse, motion or classify, and this one is {head[0]}."),
+				"drill" => DrillCase(head, segments),
+				_ => throw new FormatException($"A case is camera, player, hits, collapse, motion, drill or classify, and this one is {head[0]}."),
 			};
 			lines.Add(segments[0] + " | " + string.Join(" | ", outputs));
 		}
@@ -332,6 +343,102 @@ internal static class ViewerProbe
 
 		return outputs;
 	}
+
+	private static List<string> DrillCase(string[] head, string[] segments)
+	{
+		var source = File.ReadAllText(Path.Combine(Repository.Root(), head[1]));
+		var mermaid = Mermaid.Default;
+		var document = mermaid.Parse(source);
+		var request = new ViewerRequest();
+		var options = new RenderOptions();
+		var state = DrillState.From(NotNull(ViewerRender.Draw(mermaid, source, document, request, options).Level));
+		DrillMove? last = null;
+		DiagramLevel? before = null;
+		var outputs = new List<string>();
+		for (var i = 1; i < segments.Length; i++)
+		{
+			var t = segments[i].Split(' ');
+			DrillMove? move;
+			switch (t[0])
+			{
+				case "state":
+					outputs.Add(StateText(state));
+					continue;
+				case "slide":
+					var plan = DrillTransition.Plan(NotNull(last).Kind, NotNull(before), state.Level);
+					var parts = new List<string> { Text(plan.Bar), Text(plan.Body) };
+					foreach (var slide in plan.Slides)
+					{
+						parts.Add($"{(slide.Band == DrillBand.Bar ? "bar" : "body")} {Flag(slide.Leaving)} {N(slide.FromX)} {N(slide.ToX)} {N(slide.FromOpacity)} {N(slide.ToOpacity)} {N(slide.Begin)} {N(slide.End)}");
+					}
+
+					outputs.Add(string.Join(", ", parts));
+					continue;
+				case "click":
+					move = state.Click(state.Level.SvgId + "-" + t[1]);
+					break;
+				case "row":
+					move = state.Open(int.Parse(t[1], CultureInfo.InvariantCulture));
+					break;
+				case "crumb":
+					move = state.ToCrumb(int.Parse(t[1], CultureInfo.InvariantCulture));
+					break;
+				case "filter":
+					move = state.ShowFilter(int.Parse(t[1], CultureInfo.InvariantCulture));
+					break;
+				case "back":
+					move = state.Up();
+					break;
+				case "next":
+					move = state.NextPage();
+					break;
+				case "prev":
+					move = state.PreviousPage();
+					break;
+				default:
+					throw new FormatException($"A drill case has no segment {t[0]}.");
+			}
+
+			if (move is null)
+			{
+				outputs.Add("-");
+				continue;
+			}
+
+			var level = NotNull(ViewerRender.Draw(mermaid, source, document, move.Request(request), options).Level);
+			before = state.Level;
+			last = move;
+			state = state.Arrive(move, level);
+			outputs.Add($"{MoveName(move.Kind)} [{move.Focus}] {move.Page} {move.Filter ?? "-"} {move.Depth} => {StateText(state)}");
+		}
+
+		return outputs;
+	}
+
+	private static string StateText(DrillState state)
+	{
+		var level = state.Level;
+		var opening = 0;
+		for (var i = 0; i < level.Rows.Count; i++)
+		{
+			if (state.Opens(i))
+			{
+				opening++;
+			}
+		}
+
+		return $"[{level.Focus}] {state.Depth} {level.Page}/{level.Pages} {state.Filter ?? "-"} {opening}/{level.Rows.Count}";
+	}
+
+	private static string MoveName(DrillMoveKind kind) => kind switch
+	{
+		DrillMoveKind.Down => "down",
+		DrillMoveKind.Up => "up",
+		DrillMoveKind.NextPage => "next",
+		DrillMoveKind.PreviousPage => "prev",
+		DrillMoveKind.Switch => "switch",
+		_ => throw new FormatException($"There is no move {kind}."),
+	};
 
 	private static string ClassifyCase(string escaped)
 	{

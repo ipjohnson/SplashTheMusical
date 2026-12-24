@@ -324,7 +324,7 @@ public class DreadLevelsTests
 				}
 			}
 
-			DreadLevelsEngine.Instance.Layout(graph, null, closed, cancellationToken);
+			DreadLevelsEngine.Instance.LayoutWith(graph, null, closed, cancellationToken);
 		}
 	}
 }

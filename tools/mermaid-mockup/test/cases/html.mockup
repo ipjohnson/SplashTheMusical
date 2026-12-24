@@ -1,0 +1,22 @@
+mockup
+canvas: { width: 420 }
+data:
+  plans:
+    - { name: Ship the editor, status: ok }
+    - { name: Delete version 1, status: warn }
+html: |
+  <style>
+    .board { padding: 16px; gap: 8px }
+    .ok { color: #1b7f3a; }
+  </style>
+  <header class="toolbar">
+    <h3>Plans</h3>
+    <button id="new" class="primary">New plan</button>
+  </header>
+  <main class="board">
+    <p class="muted" style="color:#555555;">Two plans, written as <strong>HTML</strong>.</p>
+    <table>
+      <tr><th>Plan</th><th>Status</th></tr>
+      <tr each="plans" class="$status"><td>$name</td><td>$status</td></tr>
+    </table>
+  </main>
