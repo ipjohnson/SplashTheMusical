@@ -8,8 +8,8 @@ using System.Text.Json;
 namespace SplashTheMusical.Commands;
 
 /// <summary>
-/// <c>stm mockup</c>: the format of a mockup on one page, the problems of a mockup file, and the components of a
-/// registry's libraries.
+/// <c>stm mockup</c>: the format of a mockup on one page, the problems of a mockup file, the components of a
+/// registry's libraries, and the mockup an HTML prototype converts to.
 /// </summary>
 internal static class MockupCommand
 {
@@ -48,6 +48,11 @@ internal static class MockupCommand
 		var fromStdin = options.Input is null or "-";
 		var source = fromStdin ? host.ReadStdin() : host.ReadText(options.Input!);
 		var name = fromStdin ? "<stdin>" : options.Input!;
+		if (options.Mode == "--from-html")
+		{
+			return FromHtml(source, name, options.Width, host);
+		}
+
 		var problems = new List<MermaidDiagnostic>();
 		var built = options.Files.Build(host, problems);
 		var notMockup = new string?[1];
@@ -83,6 +88,40 @@ internal static class MockupCommand
 		}
 
 		return 0;
+	}
+
+	/// <summary>
+	/// Writes the mockup <paramref name="html"/> converts to on stdout, and each tag, attribute, rule, selector or
+	/// declaration it drops on stderr as a warning with its place in the HTML.
+	/// </summary>
+	/// <returns>0, or 1 when the HTML holds no element or the mockup has an error.</returns>
+	private static int FromHtml(string html, string name, double width, IStmHost host)
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+		string? mockup;
+		try
+		{
+			mockup = Mockup.FromHtml(html, diagnostics, width);
+		}
+		catch (MermaidResourceLimitException e)
+		{
+			diagnostics.Add(e.Diagnostics[0] with { Code = LimitExceeded });
+			mockup = null;
+		}
+
+		var failed = mockup is null;
+		foreach (var diagnostic in diagnostics)
+		{
+			host.WriteStderr(ProblemLine(name, diagnostic) + "\n");
+			failed |= diagnostic.Severity == DiagnosticSeverity.Error;
+		}
+
+		if (mockup is not null)
+		{
+			host.WriteStdout(mockup);
+		}
+
+		return failed ? 1 : 0;
 	}
 
 	/// <summary>
@@ -306,8 +345,8 @@ internal static class MockupCommand
 	};
 
 	/// <summary>
-	/// The options of mockup: one of <c>--reference</c>, <c>--check</c> and <c>--components</c>, an input, <c>--json</c>,
-	/// and the files of the registry.
+	/// The options of mockup: one of <c>--reference</c>, <c>--check</c>, <c>--components</c> and <c>--from-html</c>, an
+	/// input, <c>--json</c>, the files of the registry, and the canvas's width of <c>--from-html</c>.
 	/// </summary>
 	private sealed class MockupOptions
 	{
@@ -317,6 +356,9 @@ internal static class MockupCommand
 
 		public bool Json { get; private set; }
 
+		/// <summary>The canvas's width <c>--width</c> gives <c>--from-html</c>, 800 when it is left out.</summary>
+		public double Width { get; private set; } = 800;
+
 		public MockupFileOptions Files { get; } = new();
 
 		/// <summary>The options of <paramref name="args"/>, or null with the usage error in <paramref name="error"/>'s one element.</summary>
@@ -325,6 +367,7 @@ internal static class MockupCommand
 			var options = new MockupOptions();
 			string? mode = null;
 			string? problem = null;
+			string? width = null;
 			var fileError = new string?[1];
 			for (var i = 1; i < args.Count && problem is null; i++)
 			{
@@ -335,10 +378,15 @@ internal static class MockupCommand
 					problem = fileError[0];
 					i += taken - 1;
 				}
-				else if (arg is "--reference" or "--check" or "--components")
+				else if (arg is "--reference" or "--check" or "--components" or "--from-html")
 				{
-					problem = mode is null ? null : "mockup takes one of --reference, --check and --components";
+					problem = mode is null ? null : "mockup takes one of --reference, --check, --components and --from-html";
 					mode = arg;
+				}
+				else if (arg == "--width")
+				{
+					problem = width is not null ? $"{arg} is given twice" : i + 1 >= args.Count ? $"{arg} needs a value" : null;
+					width = i + 1 < args.Count ? args[++i] : "";
 				}
 				else if (arg == "--json")
 				{
@@ -356,10 +404,12 @@ internal static class MockupCommand
 				}
 			}
 
-			problem ??= mode is null ? "mockup needs --reference, --check or --components"
-				: mode != "--check" && options.Input is not null ? $"mockup {mode} takes no input"
-				: options.Json && mode == "--reference" ? "--json applies only to mockup --check and --components"
-				: mode == "--reference" && options.Files.First is { } first ? $"{first} does not apply to mockup --reference"
+			problem ??= mode is null ? "mockup needs --reference, --check, --components or --from-html"
+				: mode is not ("--check" or "--from-html") && options.Input is not null ? $"mockup {mode} takes no input"
+				: options.Json && mode is "--reference" or "--from-html" ? "--json applies only to mockup --check and --components"
+				: mode is "--reference" or "--from-html" && options.Files.First is { } first ? $"{first} does not apply to mockup {mode}"
+				: width is not null && mode != "--from-html" ? "--width applies only to mockup --from-html"
+				: width is not null && !TryWidth(width, out _) ? $"--width needs a number of pixels above 0 and at most 100000, not '{width}'"
 				: null;
 			error[0] = problem;
 			if (problem is not null)
@@ -368,7 +418,17 @@ internal static class MockupCommand
 			}
 
 			options.Mode = mode!;
+			if (width is not null && TryWidth(width, out var given))
+			{
+				options.Width = given;
+			}
+
 			return options;
 		}
+
+		private static bool TryWidth(string text, out double pixels) =>
+			double.TryParse(text, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out pixels)
+			&& pixels > 0
+			&& pixels <= 100_000;
 	}
 }

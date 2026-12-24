@@ -26,6 +26,7 @@ public static class StmCommand
 		       stm mockup --reference
 		       stm mockup --check [input] [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --components [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
+		       stm mockup --from-html [input] [--width px]
 		       stm version
 
 		render  parses the diagram and writes its SVG, or its PNG
@@ -43,6 +44,9 @@ public static class StmCommand
 		        exits with 1 on an error. --json prints the problems as a JSON array instead
 		        --components prints each component of the libraries with its props, their defaults and its slots,
 		        for an agent's instructions. --json prints them as a JSON array instead
+		        --from-html converts a one-file HTML prototype into a .mockup source on stdout, with --width as its
+		        canvas's width, 800 when left out. It prints each tag, attribute, rule, selector or declaration it
+		        drops on stderr as a warning, and exits with 1 when the HTML holds no element
 		version prints the STM version and the mermaid.js version it was verified against
 
 		input is a .mmd file or a .mockup file, or stdin when it is missing or -. Output goes to stdout unless -o names a

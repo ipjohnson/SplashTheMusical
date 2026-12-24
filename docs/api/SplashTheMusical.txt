@@ -259,6 +259,7 @@ public static class Mockup
   public static IDiagramModule ModuleWith(MockupRegistry registry)
   public static Mermaid Default { get; }
   public static string Reference { get; }
+  public static string? FromHtml(string html, ICollection<MermaidDiagnostic> diagnostics, double canvasWidth = 800)
 public sealed record MockupComponentInfo : IEquatable<MockupComponentInfo>
   public IReadOnlyList<MockupPropInfo> Props { get; init; }
   public IReadOnlyList<string> Slots { get; init; }

@@ -121,10 +121,16 @@ as an error that names the presets.
 | `--reference` | The format on one page: the file, the forms of an element, every tag, attribute, selector and property the parser takes with their values, the presets' classes, the defaults and a worked example. A host puts it in an agent's instructions. `Mockup.Reference` is the same text |
 | `--check` | Each problem of the file as a compiler prints it, `<file>:<line>:<column>: <severity> <code>: <message>`, with the warnings of a render of every state after the problems of the parse. It exits with 1 on an error. `--json` prints the problems as a JSON array of their `code`, `severity`, `message`, `line` and `column` instead, with the `file` of a problem in a preset or a library |
 | `--components` | Each component of the libraries the [file options](#a-mockup-s-presets-and-libraries) give, with its library, its props and their defaults, its named slots, and whether a use's children are drawn. A host hands it to an agent, so the agent writes names and props that exist. `--json` prints them as a JSON array of their `name`, `library`, `props` with each `name` and `default`, `null` for a prop a use must give, `slots` and `children` instead. `MockupRegistry.Components` is the same list |
+| `--from-html` | The mockup a one-file HTML prototype converts to, with `--width` as its canvas's width, 800 when left out. Each tag, attribute, rule, selector or declaration outside the subset is dropped, and printed on standard error as a warning with its line and column in the HTML. It exits with 1 when the HTML holds no element. `Mockup.FromHtml` is the same conversion |
 
 ```console
 $ stm mockup --check plans.mockup
 plans.mockup:3:8: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.
+```
+
+```console
+$ stm mockup --from-html prototype.html > prototype.mockup
+prototype.html:12:5: warning UnknownSelector: The at-rule '@media' is dropped with what it holds. A mockup draws one canvas of one size, so it takes no media query, and STM fetches no import or font.
 ```
 
 ```console

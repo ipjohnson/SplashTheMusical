@@ -240,8 +240,8 @@ public class MockupRegistryCommandTests
 	[Row("mockup --components plans.mockup", "mockup --components takes no input")]
 	[Row("mockup --reference --library app=a.mockup", "--library does not apply to mockup --reference")]
 	[Row("mockup --reference --json", "--json applies only to mockup --check and --components")]
-	[Row("mockup --components --check", "mockup takes one of --reference, --check and --components")]
-	[Row("mockup", "mockup needs --reference, --check or --components")]
+	[Row("mockup --components --check", "mockup takes one of --reference, --check, --components and --from-html")]
+	[Row("mockup", "mockup needs --reference, --check, --components or --from-html")]
 	public void AMistakeInTheFileOptionsIsAUsageError(string args, string message)
 	{
 		var host = Host();

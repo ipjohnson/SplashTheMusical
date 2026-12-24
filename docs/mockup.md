@@ -68,6 +68,7 @@ as SVG, in both SVG outputs and in every look.
 - [In mermaid.js](#in-mermaidjs)
 - [Problems](#problems)
 - [What an agent is given](#what-an-agent-is-given)
+- [From an HTML prototype](#from-an-html-prototype)
 - [The engine](#the-engine)
 - [Cost](#cost)
 - [What stays out](#what-stays-out)
@@ -121,6 +122,7 @@ Each section of this design and what of it the code does, as of the date above.
 | [What a host gives a render](#what-a-host-gives-a-render) | `MockupRegistry` with `Build`, `With`, `Version` and `Components`, `Mockup.ModuleWith`, the registry of `ParseOptions` and `RenderOptions`, and the command's `--preset`, `--library`, `--default-preset` and `--default-library` |
 | [Problems](#problems) | Every error, warning and limit of the section |
 | [What an agent is given](#what-an-agent-is-given) | `stm mockup --reference`, `Mockup.Reference`, `stm mockup --components` and `stm mockup --check` |
+| [From an HTML prototype](#from-an-html-prototype) | `stm mockup --from-html` and `Mockup.FromHtml` |
 | [The engine](#the-engine) | PickwickTriplets, with flex layout, tables, simple grids and a fieldset's legend, held to Chromium by `corpus/mockup` and to InauguralSwim's subset by CI's `swim-mockup` job |
 
 ### Not built yet
@@ -143,7 +145,6 @@ These issues of ipjohnson/SplashTheMusical add to the design and are not part of
 - Disabled, invalid and mixed controls, #911.
 - A host's images in `img`, #912.
 - A diagram inside a mockup, #913.
-- A body written as HTML, #1053, and `stm mockup --from-html`, #1029.
 
 ## Decisions
 
@@ -1605,6 +1606,67 @@ mockup comes from STM, in three forms:
 
 The parts of the syntax are ones an agent knows: YAML, HTML's tag names, a CSS selector as an element's key, and CSS
 text. What the reference has to teach is how they are put together here and where the subset ends.
+
+## From an HTML prototype
+
+A person or an agent often builds a screen as one HTML file first, because a browser shows it at once.
+`stm mockup --from-html prototype.html > prototype.mockup` converts that file into a mockup, and
+`Mockup.FromHtml` is the same conversion for a host. `MockupFromHtml` is its code. It makes the prototype's tree into
+one [the html form](#the-html-form) takes, as the parts below give, and reads that tree into elements with the html
+form's own reading, `MockupParser.ReadConverted`. Where the html form gives an error, the converter gives the same
+problem as a warning and drops what it is on. The mockup is written in
+[the canonical form](#the-canonical-form), and `stm mockup --check` passes on it. `--width` sets `canvas.width`, which
+is 800 when it is left out. The mockup names the preset `none`, because a prototype styles itself.
+
+It is for a prototype a person or an agent writes: one file, `<style>` blocks, flexbox and semantic tags. It is not
+for a built site or a framework's app, whose page a script fills in and whose CSS STM does not fetch.
+
+- **The tree.** `HtmlReader` reads the HTML as a browser recovers from it, and each problem it finds is the warning
+  `Html`. `html`, `head` and `body` give their content to the canvas, and `meta`, `title` and `base` draw nothing.
+  The tags of [Elements](#elements) map one to one. `svg` and `canvas` are an `img` placeholder, with the `alt` of
+  their `aria-label` and the size of their `width` and `height`. `menu` is a `ul`. Another tag of text inside a line,
+  such as `time` or `abbr`, is a `span`, and any other tag is a `div`, each with the warning `UnknownTag`. `script`,
+  `template`, `noscript`, `link`, `datalist` and an input of type `hidden` are dropped with the same warning.
+- **Text.** White space collapses as a browser collapses it, except in a `pre`, which keeps its text as written, and
+  a `code` under it. An element of text alone holds its text. A line with a bold word, a link or code in it is
+  [runs](#text-inside-a-line), and a run keeps its classes and an `a`'s `href` and drops its id and style. An element
+  that holds one inline element and no text holds it as a box. Text beside a box is wrapped in a `span`. A `$` that a
+  mockup would read as a field is written `$$`, so it draws as written.
+- **Attributes.** `id`, `class` and `style` are kept, and so are the attributes of the table under
+  [Elements](#elements) on the tags that take them. `checked`, `selected` and `open` are true when they are present,
+  as in HTML. An input of type `submit`, `button` or `reset` is a `button` with its value as its text. `hidden` is
+  `display: none`. An img's `width` and `height` are its size. `in`, `each`, `if` and `slot` are dropped with the
+  warning `UnknownAttribute`, because a converted mockup has no states, data or components, and a `$` in a class or
+  a style is not read as a field. Every other attribute the html form refuses is dropped with its problem: one that is
+  not a mockup's, such as `data-*`, `aria-*`, `for` and an event handler, with `UnknownAttribute`, and one of another
+  tag, such as a button's `type` or an input's `name`, with `InvalidElement`. An id that is not a CSS identifier or
+  that an element before it has, and a class that is not a CSS identifier, are dropped too.
+- **Structure.** A table's caption, head, bodies and foot are put where a browser draws them, a details' first
+  summary and a fieldset's first legend go first, and a details without a summary gets `summary: Details`, as a
+  browser shows it. An `optgroup` gives its options to its select. What a list holds beside its items is in an item
+  with `list-style-type: none`. A row, a cell, a row group, an item or an option outside its parent is a `div`, and
+  text or an element a table, a row or a select cannot hold is dropped, each with the warning `InvalidElement`.
+- **CSS.** Each `<style>` block is read with `MockupCssReader` into the body's `style`, and each `style` attribute
+  into the element's. An at-rule, such as `@media` or `@import`, is dropped with what it holds. A selector outside
+  [Selectors](#selectors), such as `*` or one with a pseudo-element, or one that names a `state-` class, is dropped,
+  and a rule loses only that selector. A selector that starts with `html` or `body` is `:root`, and the body's
+  `style` attribute is a rule for `:root`. A declaration the subset refuses is dropped with its code, and one the
+  subset [approximates](#approximated-properties) is kept. `!important` is dropped and its declaration kept. A
+  `font-family` of several families is kept as the first STM measures, with the warning `Approximated`. A row's
+  border, padding and margin and a cell's margin are dropped, because a table does not take them.
+- **A browser's defaults.** A mockup's box is a flex column, where a browser's `display: flex` is a row and its inline
+  elements share a line. So each rule and style attribute that makes a box `display: flex` without a direction gets
+  `flex-direction: row`, and the tags a browser lays out inside a line that the tree has as boxes, such as `button`,
+  `input` and `span`, are `display: inline-block`. A tag the tree also has as a run is left out, because a run takes
+  no `display`. These rules come first, so every rule of the HTML wins over them. A browser's default margins and
+  its controls' borders are not carried, as the preset `none` has neither.
+- **The check.** The converter parses and renders the mockup it writes. A declaration the cascade refuses, such as a
+  `var()` of a custom property no rule sets, is dropped with the cascade's message at its place in the HTML, and the
+  mockup is written again. A problem it cannot drop is an error at the element.
+
+Each warning is printed on standard error as `<file>:<line>:<column>: warning <code>: <message>`, with what was
+dropped and what the subset takes in its place, so an agent fixes the HTML and converts it again. HTML that holds no
+element, such as a text or a YAML file, is the error `Html`, and the command exits with 1. A usage error exits with 2.
 
 ## The engine
 
