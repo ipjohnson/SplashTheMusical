@@ -201,7 +201,7 @@ one step.
 | `point` | Where should I look? | No | A standing highlight on what the block names with `only` or `path`, or else on what the type's data picks, which its module's `DiagramModuleBase.Point` gives: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. On a pie, the biggest slice and its legend entry move out and back together, and nothing rings the slice. A type without data, such as a flowchart or a sequence diagram, has nothing to pick, so there the author names the target, as [point's targets](#points-targets) gives it. |
 | `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. On a Wardley map, along its longest chain of links, which its module's `DiagramModuleBase.FlowPath` gives. |
 
-`auto` plays the one of `walk`, `build`, `point` and `flow` that fits the diagram's type, as [auto](#auto) gives it.
+`auto` plays the one of `walk`, `build`, `point` and `flow` that fits the diagram's type, as [auto](#auto) gives it. `animation: true` is `animation: auto`.
 
 ```yaml
 animation:

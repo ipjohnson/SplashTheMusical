@@ -129,7 +129,7 @@ internal sealed partial class AnimationReader
 		Checkpoint checkpoint = default)
 	{
 		ArgumentNullException.ThrowIfNull(value);
-		return new AnimationReader(spans, scope, order, limits, checkpoint).ReadBlock(new Node(value, span, ""));
+		return new AnimationReader(spans, scope, order, limits, checkpoint).ReadBlock(new Node(Alias(value), span, ""));
 	}
 
 	/// <summary>
@@ -145,8 +145,12 @@ internal sealed partial class AnimationReader
 		Checkpoint checkpoint = default)
 	{
 		ArgumentNullException.ThrowIfNull(value);
-		return new AnimationReader(null, scope, order, limits, checkpoint).ExpandBlock(new Node(value, default, ""));
+		return new AnimationReader(null, scope, order, limits, checkpoint).ExpandBlock(new Node(Alias(value), default, ""));
 	}
+
+	/// <summary><c>animation: true</c> is <c>animation: auto</c>.</summary>
+	private static MermaidValue Alias(MermaidValue value) =>
+		value is { Kind: MermaidValueKind.Boolean, Boolean: true } ? MermaidValue.FromString("auto") : value;
 
 	private DiagramAnimation ReadBlock(Node root)
 	{
