@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d79a95b789b0b9da
+accept	yes
+drawn	yes
+event	3	domainsQuarterly
+label	3
+period		3
+type	timeline

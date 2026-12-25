@@ -37,7 +37,11 @@ c4/e2e-c4-pr-check-dynamic-diagram	pass
 c4/e2e-c4-pr-check-update-element-style-colors	pass
 c4/e2e-c4-visual-check-update-layout-config-2-shapes-per-row	pass
 c4/e2e-c4-visual-check-update-layout-config-4-shapes-per-row	pass
+c4/fuzz-2671614f8431c5ad	pass
 c4/fuzz-446b08c9a18dbd93	n/a
+c4/fuzz-67f996ebfb4f75fb	fail
+c4/fuzz-71e71f3a556855ed	fail
+c4/fuzz-f1c9421b68a359e3	pass
 c4/gh-alphagov-frontend-1	pass
 c4/gh-chrisswanson-archer-2	pass
 c4/gh-cosmikwolf-sazid-1	n/a

@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4f1f36210909b906
+accept	yes
+actor	UserDB	UserDB	participant
+actor-rect	UserDB	actor-bottom
+actor-rect	UserDB	actor-top
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+note	right	UserDB	datadecryption
+type	sequence

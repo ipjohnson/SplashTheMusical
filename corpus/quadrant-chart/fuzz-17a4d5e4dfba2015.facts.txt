@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 17a4d5e4dfba2015
+accept	yes
+config	quadrantChart.xAxisPosition	""
+drawn	yes
+preamble-config	quadrantChart.xAxisPosition	""
+type	quadrantChart

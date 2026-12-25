@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4dd8aaa995653805
+box	actor	Owner	0	10	150	73
+box	actor	Users	200	10	150	73
+box	actor-bottom	Owner	0	164	150	73
+box	actor-bottom	Users	200	164	150	73
+box	message	Owner --> Users	76	144	192	0
+box	message-text	Owner --> Users	146.648	121.219	50.703	17.016
+canvas	-50	-10	450	298
+font	Liberation Sans	60

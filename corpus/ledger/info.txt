@@ -1,4 +1,13 @@
 # The parity ledger of info. corpus/ledger/README.md describes it.
+bug #286
+fuzz-4d5f93b7d25b854c	L0
+fuzz-4d5f93b7d25b854c	L1
+fuzz-4d5f93b7d25b854c	L2
+fuzz-4d5f93b7d25b854c	L3
+fuzz-6f4e0a9f5386546f	L0
+fuzz-6f4e0a9f5386546f	L1
+fuzz-6f4e0a9f5386546f	L2
+fuzz-6f4e0a9f5386546f	L3
 bug #359
 fuzz-15c3823f07d2ad09	L0
 fuzz-15c3823f07d2ad09	L1

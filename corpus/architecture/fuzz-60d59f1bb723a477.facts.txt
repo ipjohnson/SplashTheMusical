@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 60d59f1bb723a477
+accept	yes
+drawn	yes
+edge	staff	R	gateway	L	none	arrow
+group	cell	Pooled
+icon	cell	cloud
+icon	gateway	gateway
+icon	staff	users
+label	Hotel
+label	Pooled
+label	Tenant
+service	gateway	Tenant	cell
+service	staff	Hotel
+type	architecture

@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4bdb2085b6e012f0
+accept	no
+# error No diagram type detected matching given configuration for text: %

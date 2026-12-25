@@ -1,1 +1,13 @@
 # The parity ledger of packet. corpus/ledger/README.md describes it.
+bug #286
+fuzz-469a7bcfe2853e32	L0
+fuzz-469a7bcfe2853e32	L1
+fuzz-469a7bcfe2853e32	L2
+fuzz-469a7bcfe2853e32	L3
+fuzz-845de5e3c5e71d79	L0
+fuzz-845de5e3c5e71d79	L1
+fuzz-845de5e3c5e71d79	L2
+fuzz-845de5e3c5e71d79	L3
+fuzz-ab027cb59d5cac5d	L1
+fuzz-ab027cb59d5cac5d	L2
+fuzz-ab027cb59d5cac5d	L3

@@ -1,0 +1,7 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b2f31a482f172eac
+box	message	zenuml --> zenuml	1.313	107	59.688	17.25
+box	participant	zenuml	22	63	78	38
+canvas	0	0	122	179
+font	Liberation Sans	14

@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 44f3463f2fbc8e68
+accept	yes
+config	theme	"base"
+drawn	yes
+preamble-config		""
+preamble-config	theme	"base"
+type	quadrantChart

@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee5864333e27d8ed
+accept	yes
+actor	User	User	normal
+config	look	"neo"
+config	theme	"redux-color"
+direction	LR
+drawn	yes
+label	User
+type	usecase

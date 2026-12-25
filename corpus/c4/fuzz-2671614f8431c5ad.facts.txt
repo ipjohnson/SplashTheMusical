@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2671614f8431c5ad
+accept	yes
+boundary	hub	system
+drawn	yes
+element	ecommerce	system	internal				hub
+element	retailSystems	system	external	APIs
+label	APIs
+rel	ecommerce	retailSystems	one	inventory,pricing
+type	c4

@@ -546,9 +546,12 @@ flowchart/fuzz-75d7e945c1eecdd2	pass
 flowchart/fuzz-773a730b60ccee16	pass
 flowchart/fuzz-774f1754aad38777	fail
 flowchart/fuzz-7c6bf18b31bb8551	fail
+flowchart/fuzz-85be34e7ae6b487f	fail
+flowchart/fuzz-92b79276c14453f2	fail
 flowchart/fuzz-9e0eea67a8ef592d	pass
 flowchart/fuzz-9ff2cf73b3e1d0b4	fail
 flowchart/fuzz-9ffa165993514084	fail
+flowchart/fuzz-a7584934f2d9347d	pass
 flowchart/fuzz-ae4d99093ef709d2	fail
 flowchart/fuzz-afa31c09f8559554	fail
 flowchart/fuzz-b50db184648950de	pass

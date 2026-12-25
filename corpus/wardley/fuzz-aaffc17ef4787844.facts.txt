@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source aaffc17ef4787844
+accept	yes
+boundaries	62.5
+drawn	yes
+label	_Gp
+stage	0	_Gp
+stage	1
+type	wardley

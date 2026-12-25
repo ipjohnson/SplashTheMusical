@@ -1,4 +1,13 @@
 # The parity ledger of agentflow. corpus/ledger/README.md describes it.
+bug #286
+fuzz-73d22be1391309ae	L0
+fuzz-73d22be1391309ae	L1
+fuzz-73d22be1391309ae	L2
+fuzz-73d22be1391309ae	L3
+fuzz-ce604fb3a19f1838	L0
+fuzz-ce604fb3a19f1838	L1
+fuzz-ce604fb3a19f1838	L2
+fuzz-ce604fb3a19f1838	L3
 bug #687
 # docs-agentflow-012 asks for the container algorithm elk.rectpacking, which the engine leaves out.
 docs-agentflow-012	L3

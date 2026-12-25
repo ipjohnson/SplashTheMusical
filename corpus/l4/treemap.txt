@@ -33,6 +33,9 @@ treemap/e2e-treemap-pr-check-5-should-render-with-a-forest-theme	pass
 treemap/e2e-treemap-pr-check-7-should-handle-classdef-with-multiple-styles	pass
 treemap/e2e-treemap-pr-check-8d-should-handle-dollar-sign-with-thousands-separator-and-decimal-places	pass
 treemap/e2e-treemap-pr-check-9-should-handle-a-complex-example-with-multiple-features	pass
+treemap/fuzz-17ef3510456c4fc7	fail
+treemap/fuzz-a415c5dcb26c50f2	fail
+treemap/fuzz-ff94e364b746ea86	pass
 treemap/gh-breatheco-de-geekchart-1	pass
 treemap/gh-enhapu-afk-omaspec-2	pass
 treemap/gh-ghazalialshafi-nimaid-2	pass

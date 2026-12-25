@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cabfad29938226ca
+accept	yes
+config	theme	"base"
+drawn	no
+preamble-config		""
+preamble-config	theme	"base"
+type	mindmap

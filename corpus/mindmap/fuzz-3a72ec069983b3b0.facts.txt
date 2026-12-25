@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3a72ec069983b3b0
+accept	yes
+config	flowchart.padding	12
+drawn	no
+preamble-config		""
+preamble-config	flowchart.curve	"basis"
+preamble-config	flowchart.padding	12
+preamble-config	fontFamily	""
+preamble-config	lineColorsecondaryColor	"#fff3e0"
+type	mindmap

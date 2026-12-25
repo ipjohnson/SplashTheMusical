@@ -1,3 +1,12 @@
 # The parity ledger of kanban. corpus/ledger/README.md describes it.
+bug #286
+fuzz-716136e49a6e27fa	L0
+fuzz-716136e49a6e27fa	L1
+fuzz-716136e49a6e27fa	L2
+fuzz-716136e49a6e27fa	L3
+fuzz-c141ff61c1d2001e	L0
+fuzz-c141ff61c1d2001e	L1
+fuzz-c141ff61c1d2001e	L2
+fuzz-c141ff61c1d2001e	L3
 bug #644
 gh-prasanth595-drawio-skill-2	L3

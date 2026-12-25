@@ -1,4 +1,10 @@
 # The parity ledger of usecase. corpus/ledger/README.md describes it.
+bug #286
+fuzz-5474c0c507d7112c	L0
+fuzz-5474c0c507d7112c	L1
+fuzz-5474c0c507d7112c	L2
+fuzz-5474c0c507d7112c	L3
+fuzz-ee5864333e27d8ed	L1
 bug ipjohnson/ReindeerRenderingKernal#11
 docs-usecase-001	L3
 docs-usecase-002	L3

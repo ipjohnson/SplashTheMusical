@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 60d59f1bb723a477
+box	edge	staff --> gateway	-39.976	57	121.452	0
+box	group	cell	38.976	-25.5	165	182
+box	service	gateway	81.476	17	80	103.219
+box	service	staff	-119.976	17	80	103.219
+canvas	-159.976	-65.5	403.952	262
+font	Liberation Sans	38

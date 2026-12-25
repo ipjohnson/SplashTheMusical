@@ -47,6 +47,11 @@ mindmap/e2e-mindmap-pr-check-6-should-centre-svg-text-labels-in-all-node-shapes-
 mindmap/e2e-mindmap-pr-check-depth-colors	report
 mindmap/e2e-mindmap-pr-check-formatted-label-with-linebreak-and-a-wrapping-label-and-emojis	report
 mindmap/e2e-mindmap-pr-check-simple-mindmap	report
+mindmap/fuzz-3a72ec069983b3b0	report
+mindmap/fuzz-4bdb2085b6e012f0	report
+mindmap/fuzz-8187a8e6426d66cd	report
+mindmap/fuzz-cabfad29938226ca	report
+mindmap/fuzz-f39e42e45e10aa59	report
 mindmap/gh-arcasen-markdown-utilities-1	report
 mindmap/gh-btucker-selkie-1	report
 mindmap/gh-bvolpato-mermaid-go-renderer-2	report

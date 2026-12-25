@@ -313,6 +313,7 @@ class/e2e-class-diagram-visual-check-generic-classes-neo-look-redux-dark-color-t
 class/e2e-class-diagram-visual-check-generic-classes-neo-look-redux-dark-theme	fail
 class/e2e-class-diagram-visual-check-generic-classes-neo-look-redux-theme	fail
 class/e2e-class-diagram-visual-check-neutral-theme	fail
+class/fuzz-0069b99c96ea2265	pass
 class/fuzz-00e7de886c1cdc10	fail
 class/fuzz-019339636c9d2c78	pass
 class/fuzz-115741e3e18acb8d	pass
@@ -324,13 +325,19 @@ class/fuzz-21afb6d6987d8a0b	pass
 class/fuzz-282d5877766fe737	pass
 class/fuzz-2c62df4ff148c197	fail
 class/fuzz-37729ca8665972d4	pass
+class/fuzz-379d0643e422ded2	fail
 class/fuzz-3dbbd9b961186c27	pass
+class/fuzz-406fe0cff070967d	fail
+class/fuzz-43a3dbd30d619b5a	fail
 class/fuzz-47c5685bbbc1348e	fail
+class/fuzz-48256ceb229bcf33	fail
+class/fuzz-4ab802cf15bad0de	pass
 class/fuzz-5a7f71bf82b2b02d	pass
 class/fuzz-5af21efbc43b06bc	pass
 class/fuzz-65ae97014bbd3f29	fail
 class/fuzz-667f8d9fa2db3605	fail
 class/fuzz-675600aab11f528a	pass
+class/fuzz-67f7170ec8ea4476	fail
 class/fuzz-6e9ce76ea2fddc7a	pass
 class/fuzz-6f220ee96d5de966	fail
 class/fuzz-741df04e5d01b413	pass
@@ -338,9 +345,11 @@ class/fuzz-76fdb31d9e8f7429	pass
 class/fuzz-7802683d55328116	n/a
 class/fuzz-7955d90ad30f19cd	fail
 class/fuzz-7d3fbe19f0df6bed	fail
+class/fuzz-7ed8334323de53b5	pass
 class/fuzz-884d6ba6b9a3007e	fail
 class/fuzz-90190dfec573d601	pass
 class/fuzz-94ba939d0f24c676	pass
+class/fuzz-9591a5ff3bb96810	fail
 class/fuzz-95ab20e11f6296b6	pass
 class/fuzz-a301189b8bcc078b	fail
 class/fuzz-a44ee0fcaefa5fb3	n/a
@@ -351,6 +360,7 @@ class/fuzz-ccf07391c8fd42a2	fail
 class/fuzz-cf54d9ecab54b7fd	pass
 class/fuzz-d1834efe2283b3fb	fail
 class/fuzz-f0516acedb5e55fc	pass
+class/fuzz-f2c93f114c7a3f77	fail
 class/fuzz-f3c5b0e74de71636	pass
 class/fuzz-f6e8a3ba9f6e4885	pass
 class/fuzz-f883949112ebdbcf	fail
