@@ -1,0 +1,13 @@
+---
+title: An order is placed
+animation: auto
+---
+flowchart LR
+  Shopper([Shopper]) --> Storefront[Storefront]
+  Storefront --> Orders[Order service]
+  Orders --> Inventory[(Inventory)]
+  Orders --> Payments[Payment provider]
+  Orders --> Warehouse[Warehouse]
+  Orders --> Email[Email service]
+  Orders -.-> Storefront
+  Storefront -.-> Shopper

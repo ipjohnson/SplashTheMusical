@@ -18,7 +18,7 @@ public class SiteDiagramTests
 	public static IEnumerable<string> Files() =>
 		new[] { Animation, Diagrams }
 			.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(SiteSamples.Repository(), folder))
-				.Where(f => Path.GetExtension(f) is ".mmd" or ".mockup")
+				.Where(f => Path.GetExtension(f) is ".mmd" or ".mockup" or ".yaml")
 				.Select(f => $"{folder}/{Path.GetFileName(f)}"))
 			.Order(StringComparer.Ordinal);
 
@@ -29,6 +29,37 @@ public class SiteDiagramTests
 		var problems = PlaygroundExampleTests.Problems(File.ReadAllText(Path.Combine(SiteSamples.Repository(), file)));
 
 		problems.Should().BeEmpty($"{file}:\n{string.Join('\n', problems)}");
+	}
+
+	public static IEnumerable<string> HtmlTwins() =>
+		Directory.EnumerateFiles(Path.Combine(SiteSamples.Repository(), Diagrams), "*-html.mockup")
+			.Select(f => Path.GetFileName(f))
+			.Order(StringComparer.Ordinal);
+
+	/// <summary>
+	/// The home page's YAML and HTML switch shows <c>name-html.mockup</c> beside <c>name.mockup</c>, of the diagrams or of
+	/// the playground's examples, so the twin draws the same SVG in each state.
+	/// </summary>
+	[VerifyTest]
+	[RowSource(nameof(HtmlTwins))]
+	public void TheHtmlTwinDrawsItsYamlMockup(string file)
+	{
+		var repository = SiteSamples.Repository();
+		var name = file[..^"-html.mockup".Length] + ".mockup";
+		var yamlFile = new[] { Diagrams, "site/.vitepress/theme/examples" }
+			.Select(folder => Path.Combine(repository, folder, name))
+			.FirstOrDefault(File.Exists);
+		NotNull(yamlFile);
+		var html = PlaygroundExampleTests.Stm.Parse(File.ReadAllText(Path.Combine(repository, Diagrams, file)));
+		var yaml = PlaygroundExampleTests.Stm.Parse(File.ReadAllText(yamlFile));
+		var states = new List<string?> { null };
+		states.AddRange(PlaygroundExampleTests.Stm.Render(yaml).States);
+
+		foreach (var state in states)
+		{
+			var options = new RenderOptions { State = state };
+			PlaygroundExampleTests.Stm.RenderSvg(html, options).Should().Be(PlaygroundExampleTests.Stm.RenderSvg(yaml, options), $"state {state ?? "(none)"}");
+		}
 	}
 
 	[VerifyTest]

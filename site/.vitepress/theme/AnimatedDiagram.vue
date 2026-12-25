@@ -16,6 +16,9 @@ const loaded = ref('')
 const failed = ref(false)
 const diagram = shallowRef(null)
 const renders = ref(0)
+const showing = ref(false)
+const canvas = ref(null)
+const sourceHeight = ref(null)
 
 const text = computed(() => props.source ?? loaded.value)
 const sourceUrl = computed(() => props.name && withBase(`/animation/${props.name}.mmd`))
@@ -31,6 +34,12 @@ onMounted(async () => {
 	loaded.value = response?.ok ? await response.text() : ''
 })
 
+// The source shows in place of the drawing, at the drawing's height, and the drawing stays mounted to keep its step.
+function toggle() {
+	if (!showing.value) sourceHeight.value = canvas.value?.offsetHeight ?? null
+	showing.value = !showing.value
+}
+
 function drawn(_, element) {
 	diagram.value = element
 	renders.value++
@@ -39,13 +48,16 @@ function drawn(_, element) {
 
 <template>
 	<figure class="stm-example">
-		<div class="stm-example-canvas">
-			<p v-if="failed" class="stm-example-missing">The example's source did not load.</p>
-			<StmDiagram v-else-if="text" :source="text" :look="look" :height="height" :max-height="560" @render="drawn" />
+		<div v-show="!showing" ref="canvas">
+			<div class="stm-example-canvas">
+				<p v-if="failed" class="stm-example-missing">The example's source did not load.</p>
+				<StmDiagram v-else-if="text" :source="text" :look="look" :height="height" :max-height="560" @render="drawn" />
+			</div>
+			<AnimationBar :key="renders" :diagram="diagram" />
 		</div>
-		<AnimationBar :key="renders" :diagram="diagram" />
+		<pre v-if="showing" class="stm-example-source" tabindex="0" :style="{ height: sourceHeight ? `${sourceHeight}px` : null }"><code>{{ text }}</code></pre>
 		<figcaption class="stm-example-foot">
-			<a v-if="sourceUrl" :href="sourceUrl" target="_blank" rel="noopener">Source</a>
+			<button v-if="text" type="button" class="stm-example-switch" :aria-pressed="showing" @click="toggle">{{ showing ? 'Diagram' : 'Source' }}</button>
 			<span>Drag to pan, pinch or ctrl and the wheel to zoom, 0 to fit</span>
 			<a v-if="playground" :href="playground">Open in the playground</a>
 		</figcaption>

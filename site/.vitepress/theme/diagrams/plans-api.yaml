@@ -1,0 +1,87 @@
+openapi: 3.1.0
+info:
+  title: Plans API
+  version: 1.4.0
+paths:
+  /plans:
+    get:
+      summary: List the plans
+      responses:
+        '200':
+          description: The plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Plan'
+  /plans/{id}/steps:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: List the steps
+      responses:
+        '200':
+          description: The steps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Step'
+    post:
+      summary: Add a step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Step'
+      responses:
+        '201':
+          description: The step
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+        '404':
+          description: No such plan
+  /teams:
+    get:
+      summary: List the teams
+      responses:
+        '200':
+          description: The teams
+components:
+  schemas:
+    Plan:
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        title:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Step'
+    Step:
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          type: string
+          readOnly: true
+        title:
+          type: string
+        state:
+          type: string
+          enum: [todo, doing, done]
+        plan:
+          $ref: '#/components/schemas/Plan'

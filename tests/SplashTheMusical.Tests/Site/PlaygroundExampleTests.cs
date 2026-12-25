@@ -9,7 +9,7 @@ public class PlaygroundExampleTests
 	private const string Folder = "site/.vitepress/theme/examples";
 	private const string List = "site/.vitepress/theme/playground-examples.js";
 
-	private static readonly Mermaid Stm = new(
+	internal static readonly Mermaid Stm = new(
 		new MermaidOptions { Limits = ResourceLimits.Default with { RenderDeadline = null } },
 		modules: [Mockup.Module]);
 
