@@ -17,7 +17,7 @@
 
   <!-- The version of every package. .github/workflows/release.yml publishes only a tag v$(Version). -->
   <PropertyGroup>
-    <VersionPrefix>0.5.0</VersionPrefix>
+    <VersionPrefix>0.6.0</VersionPrefix>
   </PropertyGroup>
 
   <!-- src/ projects: the trim, AOT and single-file analyzers, and the packages. SplashTheMusical.Cli sets IsPackable
