@@ -52,7 +52,10 @@ internal sealed class PeleOptions
 	/// </summary>
 	public bool Pack { get; set; }
 
-	/// <summary>Whether the nodes of each rank keep the order of their <see cref="PeleLevel.NodeKey"/>, whatever the order stage finds. Bends and labels keep the places it gave them.</summary>
+	/// <summary>
+	/// Whether the nodes of each rank keep the order of their <see cref="PeleLevel.NodeKey"/>. The order stage is
+	/// given the keys, <see cref="PeleOrder.Keys"/>, and orders the bends and labels for the nodes as they stand.
+	/// </summary>
 	public bool KeepOrder { get; set; }
 
 	/// <summary>

@@ -207,6 +207,7 @@ internal static class PeleLayout
 		g.EdgeCount = m;
 		if (g.Segments > 0 && g.MaxRank > 0)
 		{
+			scratch.Order.Keys = options.KeepOrder ? level.NodeKey : null;
 			scratch.Order.Run(level, g);
 			PeleItems.SetPositions(g);
 		}

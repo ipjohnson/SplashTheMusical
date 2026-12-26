@@ -26,6 +26,15 @@ internal sealed class PeleOrder
 	private const int SwapPasses = 8;
 
 	private PeleGraph _g = new();
+	private int[] _keyed = [];
+	private int[] _keySpare = [];
+
+	/// <summary>
+	/// The key of each node whose rank keeps the order of its nodes' keys, or null. With keys the sweeps and the swaps
+	/// leave the nodes of a rank in that order and move only the bends and the labels between them, so the edges are
+	/// ordered for the nodes as they stand.
+	/// </summary>
+	public double[]? Keys { get; set; }
 	private int[] _pin = [];
 	private bool _places;
 	private int[] _place = [];
@@ -101,6 +110,14 @@ internal sealed class PeleOrder
 		_initial = PeleScratch.Ints(_initial, n);
 		_found = PeleScratch.Ints(_found, n);
 		_chosen = PeleScratch.Ints(_chosen, n);
+		if (Keys is not null)
+		{
+			for (var r = 0; r <= maxRank; r++)
+			{
+				KeepKeys(r);
+			}
+		}
+
 		var declared = Count();
 		g.Declared = declared;
 		if (g.HasGroups)
@@ -219,7 +236,7 @@ internal sealed class PeleOrder
 			}
 		}
 
-		if (chosenOut == 0 || g.Fixed[0] == 1 || g.Fixed[maxRank] == 1)
+		if (chosenOut == 0 || g.Fixed[0] == 1 || g.Fixed[maxRank] == 1 || Keys is not null)
 		{
 			return;
 		}
@@ -522,10 +539,62 @@ internal sealed class PeleOrder
 				}
 			}
 
+			if (Keys is not null)
+			{
+				KeepKeys(r);
+			}
+
 			for (var i = s; i < e; i++)
 			{
 				pos[order[i]] = i - s;
 			}
+		}
+	}
+
+	// Puts the nodes of rank r in the order of their keys, in the places of the rank that nodes hold. A rank with a
+	// node that has no key is left as it is.
+	private void KeepKeys(int r)
+	{
+		var g = _g;
+		var keys = Keys!;
+		var s = g.LayerStart[r];
+		var e = g.LayerStart[r + 1];
+		_keyed = PeleScratch.Ints(_keyed, e - s);
+		_keySpare = PeleScratch.Ints(_keySpare, g.N);
+		var count = 0;
+		for (var i = s; i < e; i++)
+		{
+			var v = g.Order[i];
+			if (v < g.Real && g.Kind[v] == PeleKind.Node)
+			{
+				if (double.IsNaN(keys[v]))
+				{
+					return;
+				}
+
+				_keyed[count++] = v;
+			}
+		}
+
+		if (count < 2)
+		{
+			return;
+		}
+
+		PeleSort.StableByKey(_keyed, 0, count, keys, _keySpare);
+		var next = 0;
+		for (var i = s; i < e; i++)
+		{
+			var v = g.Order[i];
+			if (v < g.Real && g.Kind[v] == PeleKind.Node)
+			{
+				g.Order[i] = _keyed[next++];
+			}
+		}
+
+		for (var i = s; i < e; i++)
+		{
+			g.Pos[g.Order[i]] = i - s;
 		}
 	}
 
@@ -688,6 +757,12 @@ internal sealed class PeleOrder
 					var pinA = a < g.Real ? _pin[a] : 0;
 					var pinB = b < g.Real ? _pin[b] : 0;
 					if (pinA != pinB || (g.HasGroups && g.Group[a] != g.Group[b]))
+					{
+						continue;
+					}
+
+					// Two nodes of a rank that keeps its keys' order stay as they are.
+					if (Keys is not null && a < g.Real && b < g.Real && g.Kind[a] == PeleKind.Node && g.Kind[b] == PeleKind.Node)
 					{
 						continue;
 					}

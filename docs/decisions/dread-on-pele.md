@@ -457,6 +457,19 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   sets either key, and three tests of `DreadConfigTests` do. Whether they stay is still the owner's.
   `LayoutGraph.SameRank` is not read: its pairs ask for the entry of a cycle with no source to stand first, and the
   cycle stage already starts such a cycle from its node declared first.
+- **By levels, the edges are ordered for the nodes as their keys stand them.** The sized layout first ordered a level
+  freely and then put its nodes in the order of their keys, in the places of the rank that nodes held, and left each
+  bend and label where the free order had it. So a long edge wove round nodes that had since moved. On 2026-12-26 the
+  owner sent three drawings of the page of levels and collapse where the new engine was worse than today's
+  `dread.levels`: `flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-3` with every group closed,
+  `flowchart/ms-microsoft-hve-core-7` with its first group closed and `flowchart/ms-azure-pod-nsg-controller-1` with its
+  first group closed. `PeleOrder.Keys` now gives the order stage the keys: it starts from the nodes in their keys'
+  order, puts them back in it after each rank of a sweep, swaps no two nodes, and takes no mirror image, so the sweeps
+  and the swaps move the bends and labels to where they cross least with the nodes as they stand. Of 18 drawings of six
+  grouped flowcharts it moves 8, and the three the owner sent are 13%, 22% and 27% smaller in area. With every group
+  closed the new engine's drawing is still wider than today's on all six, 2,151 px against 282 on
+  `flowchart/ms-microsoft-hve-core-7`: each of the labelled edges between two closed groups keeps a place and a label of
+  its own, where today's engine draws their labels over each other. That is not changed.
 - **A parent is centred over its children where that costs no straight edge and no room.** `PelePlaces.Centre` runs
   after the place stage, deepest rank first, and `dread.centre` switches it off. A parent is a node whose every edge
   down ends on a node of the next rank of nodes that no other edge reaches. It moves the parent alone and places its
