@@ -382,9 +382,16 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
 - **The engine's buffers are kept between renders.** `PeleLayoutEngine.PeleBuffers` holds a `PeleScratch` in the
   render's pooled scratch, as today's engine keeps its own, and a test holds that a second render reuses it. The
   group layout still makes its arrays new for each layout.
-- **The new engine takes 1.6 times today's time on the corpus.** Measured on 2026-12-26 in a debug build, best of
-  four: 56 ms for the 1,205 graphs against 35 ms, and 38 ms for a tree of 5,000 nodes. It allocates 18 KB a graph on
-  average, where today's `dread` reuses its buffers, so the byte budgets of the swap will not hold as they are.
+- **The new engine takes 2.2 times today's time on the corpus's flowcharts.** Measured on 2026-12-26 in a release build,
+  the best of 60 rounds over the 1,205 graphs of `graphs.txt`, the engine alone with packing on: 17.2 ms against 7.9 ms
+  for today's `dread`. On the 984 graphs without a group it is 7.3 ms against 4.5 ms, 1.65 times, and on the 221 with
+  one about 9.9 ms against 3.4 ms. A graph with groups has its levels laid out 8.6 times on average, because the order
+  is chosen over several rounds and each round lays every level out again, and a level's choice between our rules lays
+  it out 1.28 times on average. Inside the layout of a level the time is 29% the places, 21% the order, 19% the routes,
+  16% the lines and ends, 10% the items and 6% the cycles and ranks. It allocates 13.8 KB a graph on average, 9.1 KB
+  without groups, where today's `dread` reuses its buffers, so the byte budgets of the swap will not hold as they are.
+  An earlier measurement of 1.6 times was a debug build of four rounds, before the runtime had finished optimising
+  either engine.
 - **A level with a held end chooses whether to pull towards it.** mermaid 13 added `pullToHeld` to pele, and it is not
   better on every graph. With `PeleOptions.ChoosePull` such a level is laid out with it and without it and keeps the
   layout with more straight edges, or as many in less room. Measured on 2026-12-26 on the corpus's flowcharts, it
@@ -529,9 +536,17 @@ Decided:
 
 Still the owner's. Nothing is asked of them until the stage named is built:
 
-1. **Which remedy a cycle that only the boxes have gets**, at stage 9. The owner is shown the corpus's 32 cases drawn
-   both ways, with the group opened into a band and with the box kept and the loop shortened, and picks the one
-   `layout: dread` uses by default. The other stays a switch.
+1. **Whether a cycle that only the boxes have gets a remedy at all.** Measured on 2026-12-26 on the corpus's 10
+   flowcharts with such a cycle, the new engine, which keeps each group as one box and draws one edge back, has lines 8%
+   longer than today's `dread` at the median and drawings 19% smaller. Two of the 10 have lines more than 1.3 times as
+   long. Of four looked at, three read better with the box kept, `flowchart/mermaider-agentdriver-mcp-1`,
+   `flowchart/ms-azure-fleet-networking-1` and `flowchart/ms-microsoft-hve-core-7`, where today's `dread` stretches the
+   opened group across its parent's ranks, and `flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-3`
+   reads better opened. So opening the group, the first remedy, is not better on most of them, and it needs frame
+   borders through the order and place stages, which is the largest piece of work left. The second remedy has no cheap
+   form on that case: every shorter way back crosses four or five edges, and the order stage counts crossings first. The
+   Program Manager's recommendation is to keep the box and build neither before the swap. The owner has a blind page of
+   the 10 cases, the new engine against today's `dread`, and their picks decide it.
 2. **Whether `dread.levels.margin` and `dread.levels.strip` are mapped or dropped**, at stage 7. The owner said on
    2026-12-25: "Let’s get some data to back up the decision on way or the other. That said can we make the decision
    later when we have a system more built?" The data is: which corpus cases, site pages, tests and viewer code set
