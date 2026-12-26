@@ -384,14 +384,17 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   group layout still makes its arrays new for each layout.
 - **The new engine takes 2.2 times today's time on the corpus's flowcharts.** Measured on 2026-12-26 in a release build,
   the best of 60 rounds over the 1,205 graphs of `graphs.txt`, the engine alone with packing on: 17.2 ms against 7.9 ms
-  for today's `dread`. On the 984 graphs without a group it is 7.3 ms against 4.5 ms, 1.65 times, and on the 221 with
-  one about 9.9 ms against 3.4 ms. A graph with groups has its levels laid out 8.6 times on average, because the order
-  is chosen over several rounds and each round lays every level out again, and a level's choice between our rules lays
-  it out 1.28 times on average. Inside the layout of a level the time is 29% the places, 21% the order, 19% the routes,
-  16% the lines and ends, 10% the items and 6% the cycles and ranks. It allocates 13.8 KB a graph on average, 9.1 KB
-  without groups, where today's `dread` reuses its buffers, so the byte budgets of the swap will not hold as they are.
-  An earlier measurement of 1.6 times was a debug build of four rounds, before the runtime had finished optimising
-  either engine.
+  for today's `dread`, which is 14 µs a graph against 7. On the 984 graphs without a group it is 7.3 ms against 4.5 ms,
+  1.65 times. On the 221 with one it is 9.4 ms against 3.0 ms, 3.1 times: such a graph has 4.2 levels on average, a
+  level's choice between our rules lays it out 1.47 times, and a quarter of the time is outside the layout of a level,
+  in the group layout and its count of crossings. Inside the layout of a level the time is 29% the places, 21% the
+  order, 19% the routes, 16% the lines and ends, 10% the items and 6% the cycles and ranks, so no one stage holds it. It
+  allocates 13.8 KB a graph on average, 9.1 KB without groups and 34.6 KB with them, where today's `dread` reuses its
+  buffers, so the byte budgets of the swap will not hold as they are. Keeping the layout of a level whose inputs have
+  not changed between the rounds of one layout, as mermaid does, was tried and taken out: 0.7% of level layouts were
+  repeats. Two cuts are known and not made: the stages up to the order give the same answer for every layout a level's
+  choice tries and are run again for each, about a tenth of the time, and the allocations. An earlier measurement of 1.6
+  times was a debug build of four rounds, before the runtime had finished optimising either engine.
 - **A level with a held end chooses whether to pull towards it.** mermaid 13 added `pullToHeld` to pele, and it is not
   better on every graph. With `PeleOptions.ChoosePull` such a level is laid out with it and without it and keeps the
   layout with more straight edges, or as many in less room. Measured on 2026-12-26 on the corpus's flowcharts, it
@@ -473,8 +476,7 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   there is brought in as a rule with a switch at stage 8, and judged on a pick page of these graphs.
 
 Not built: centres on a grid of lanes, a lane owned by one trace, a node that grows for its ends, the label rules
-and the remedies for a cycle only the boxes have. The group layout makes its arrays new for each layout. mermaid keeps
-the layout of a level whose inputs have not changed between the rounds of one layout, and this lays it out again.
+and the remedies for a cycle only the boxes have. The group layout makes its arrays new for each layout.
 
 ## The swap
 
