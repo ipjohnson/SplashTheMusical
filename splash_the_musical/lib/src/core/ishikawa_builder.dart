@@ -11,9 +11,9 @@ final class IshikawaBuilder {
 			throw ArgumentError("ArgumentNullException: effect");
 		}
 		IshikawaNode root = IshikawaNode(effect);
-		IshikawaDocument t12524_new = IshikawaDocument();
-		t12524_new.root = root;
-		this._document = t12524_new;
+		IshikawaDocument t12416_new = IshikawaDocument();
+		t12416_new.root = root;
+		this._document = t12416_new;
 		this._path.push(root);
 	}
 

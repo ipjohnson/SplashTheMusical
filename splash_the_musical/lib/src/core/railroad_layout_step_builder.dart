@@ -52,26 +52,26 @@ final class RailroadLayoutStepBuilder {
 	}
 
 	static RailroadTerminal newTerminal(String value) {
-		RailroadTerminal t13935_new = RailroadTerminal();
-		t13935_new.value = value;
-		return t13935_new;
+		RailroadTerminal t14104_new = RailroadTerminal();
+		t14104_new.value = value;
+		return t14104_new;
 	}
 
 	static RailroadSpecial newSpecial(String text) {
-		RailroadSpecial t13936_new = RailroadSpecial();
-		t13936_new.text = text;
-		return t13936_new;
+		RailroadSpecial t14105_new = RailroadSpecial();
+		t14105_new.text = text;
+		return t14105_new;
 	}
 
 	RailroadItem box(int kind, String shown, String measured) {
-		(double, double) t13937_t = this.measureText(measured);
-		double textWidth = t13937_t.$1;
-		double textHeight = t13937_t.$2;
+		(double, double) t14106_t = this.measureText(measured);
+		double textWidth = t14106_t.$1;
+		double textHeight = t14106_t.$2;
 		double width = textWidth + (this.options.padding * 2.0);
 		double height = textHeight + (this.options.padding * 2.0);
-		RailroadItem t13938_new = RailroadItem(kind, width, height, height / 2.0, height / 2.0);
-		t13938_new.text = shown;
-		return t13938_new;
+		RailroadItem t14107_new = RailroadItem(kind, width, height, height / 2.0, height / 2.0);
+		t14107_new.text = shown;
+		return t14107_new;
 	}
 
 	RailroadItem sequence(List<RailroadExpression> elements) {
@@ -83,11 +83,11 @@ final class RailroadLayoutStepBuilder {
 		double totalWidth = 0.0;
 		double maxUp = 0.0;
 		double maxDown = 0.0;
-		List<RailroadItem?> t13939_a = rendered;
-		int t13940_o = 0;
-		int t13941_n = rendered.length;
-		for (int t13942_i = 0; t13942_i < t13941_n; t13942_i++) {
-			RailroadItem r = t13939_a[t13940_o + t13942_i]!;
+		List<RailroadItem?> t14108_a = rendered;
+		int t14109_o = 0;
+		int t14110_n = rendered.length;
+		for (int t14111_i = 0; t14111_i < t14110_n; t14111_i++) {
+			RailroadItem r = t14108_a[t14109_o + t14111_i]!;
 			{
 				totalWidth += r.width;
 				maxUp = math.max(maxUp, r.up);
@@ -95,7 +95,7 @@ final class RailroadLayoutStepBuilder {
 			}
 		}
 		totalWidth += ((rendered.length - 1).toDouble()) * this.options.horizontalSeparation;
-		int t13943_c = math.max(0, rendered.length - 1);
+		int t14112_c = math.max(0, rendered.length - 1);
 		List<RailroadPath> paths = <RailroadPath>[];
 		double x = 0.0;
 		for (int i = 0; i < rendered.length; i++) {
@@ -108,10 +108,10 @@ final class RailroadLayoutStepBuilder {
 			}
 			x += r!.width + this.options.horizontalSeparation;
 		}
-		RailroadItem t13944_new = RailroadItem(3, totalWidth, maxUp + maxDown, maxUp, maxDown);
-		t13944_new.children = rendered.cast<RailroadItem>();
-		t13944_new.paths = paths;
-		return t13944_new;
+		RailroadItem t14113_new = RailroadItem(3, totalWidth, maxUp + maxDown, maxUp, maxDown);
+		t14113_new.children = rendered.cast<RailroadItem>();
+		t14113_new.paths = paths;
+		return t14113_new;
 	}
 
 	RailroadItem choice(List<RailroadExpression> alternatives) {
@@ -122,11 +122,11 @@ final class RailroadLayoutStepBuilder {
 		}
 		double maxWidth = 0.0;
 		double totalHeight = 0.0;
-		List<RailroadItem?> t13945_a = rendered;
-		int t13946_o = 0;
-		int t13947_n = rendered.length;
-		for (int t13948_i = 0; t13948_i < t13947_n; t13948_i++) {
-			RailroadItem r = t13945_a[t13946_o + t13948_i]!;
+		List<RailroadItem?> t14114_a = rendered;
+		int t14115_o = 0;
+		int t14116_n = rendered.length;
+		for (int t14117_i = 0; t14117_i < t14116_n; t14117_i++) {
+			RailroadItem r = t14114_a[t14115_o + t14117_i]!;
 			{
 				maxWidth = math.max(maxWidth, r.width);
 				totalHeight += r.height;
@@ -163,10 +163,10 @@ final class RailroadLayoutStepBuilder {
 			paths.add(RailroadPath.ofIntRailroadPathData(i, right.build()));
 			y += r!.height + this.options.verticalSeparation;
 		}
-		RailroadItem t13949_new = RailroadItem(4, totalWidth, totalHeight, centerY, totalHeight - centerY);
-		t13949_new.children = rendered.cast<RailroadItem>();
-		t13949_new.paths = paths;
-		return t13949_new;
+		RailroadItem t14118_new = RailroadItem(4, totalWidth, totalHeight, centerY, totalHeight - centerY);
+		t14118_new.children = rendered.cast<RailroadItem>();
+		t14118_new.paths = paths;
+		return t14118_new;
 	}
 
 	RailroadItem optional(RailroadExpression element) {
@@ -181,10 +181,10 @@ final class RailroadLayoutStepBuilder {
 		RailroadLayoutStepBuilder.place(inner, elemX, elemY);
 		double centerY = elemY + inner.up;
 		List<RailroadPath?> paths = <RailroadPath?>[RailroadPath.ofIntRailroadPathData(0, (RailroadLayoutStepPathBuilder()).moveTo(0.0, centerY).lineTo(arcRadius * 2.0, centerY).build()), RailroadPath.ofIntRailroadPathData(0, (RailroadLayoutStepPathBuilder()).moveTo(elemX + inner.width, centerY).lineTo(totalWidth, centerY).build()), RailroadPath.ofIntRailroadPathData(0, RailroadLayoutStepBuilder.bypass(arcRadius, centerY, totalWidth))];
-		RailroadItem t13950_new = RailroadItem(5, totalWidth, totalHeight, centerY, totalHeight - centerY);
-		t13950_new.children = <RailroadItem>[inner];
-		t13950_new.paths = paths.cast<RailroadPath>();
-		return t13950_new;
+		RailroadItem t14119_new = RailroadItem(5, totalWidth, totalHeight, centerY, totalHeight - centerY);
+		t14119_new.children = <RailroadItem>[inner];
+		t14119_new.paths = paths.cast<RailroadPath>();
+		return t14119_new;
 	}
 
 	RailroadItem repetition(RailroadExpression element, int min) {
@@ -206,10 +206,10 @@ final class RailroadLayoutStepBuilder {
 		if (hasBypass) {
 			paths.add(RailroadPath.ofIntRailroadPathData(0, RailroadLayoutStepBuilder.bypass(arcRadius, centerY, totalWidth)));
 		}
-		RailroadItem t13951_new = RailroadItem(6, totalWidth, totalHeight, centerY, totalHeight - centerY);
-		t13951_new.children = <RailroadItem>[inner];
-		t13951_new.paths = paths;
-		return t13951_new;
+		RailroadItem t14120_new = RailroadItem(6, totalWidth, totalHeight, centerY, totalHeight - centerY);
+		t14120_new.children = <RailroadItem>[inner];
+		t14120_new.paths = paths;
+		return t14120_new;
 	}
 
 	static RailroadPathData bypass(double arcRadius, double centerY, double totalWidth) {

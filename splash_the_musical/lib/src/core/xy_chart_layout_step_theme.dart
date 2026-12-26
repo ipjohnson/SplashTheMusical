@@ -35,7 +35,7 @@ final class XyChartLayoutStepTheme {
 		if (value == null) {
 			return null;
 		}
-		int t17846_s;
-		return ((t17846_s = value!.kind) == 3) ? value!.string : ((t17846_s == 2) ? JsNumber.toString_(value!.number) : null);
+		int t18013_s;
+		return ((t18013_s = value!.kind) == 3) ? value!.string : ((t18013_s == 2) ? JsNumber.toString_(value!.number) : null);
 	}
 }

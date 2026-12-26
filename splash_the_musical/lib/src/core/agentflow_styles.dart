@@ -73,10 +73,10 @@ abstract final class AgentflowStyles {
 			throw ArgumentError("ArgumentNullException: document");
 		}
 		List<StyleClass> classes = <StyleClass>[];
-		List<AgentflowClass> t6530_l = document.classes;
-		int t6531_n = t6530_l.length;
-		for (int t6532_i = 0; t6532_i < t6531_n; t6532_i++) {
-			AgentflowClass c = t6530_l[t6532_i];
+		List<AgentflowClass> t6582_l = document.classes;
+		int t6583_n = t6582_l.length;
+		for (int t6584_i = 0; t6584_i < t6583_n; t6584_i++) {
+			AgentflowClass c = t6582_l[t6584_i];
 			{
 				classes.add(StyleClass(c.id, c.styles, AgentflowData.textStyles(c)));
 			}
@@ -111,8 +111,8 @@ abstract final class AgentflowStyles {
 	static CssDeclaration? fade(String color) {
 		try {
 			return CssDeclaration.fromThemeStringStringBool("background-color", Khroma.fade(color, 0.5), false);
-		} catch (t6537_e) {
-			if (t6537_e is MermaidFormatException) {
+		} catch (t6589_e) {
+			if (t6589_e is MermaidFormatException) {
 				return null;
 			} else {
 				rethrow;
@@ -121,10 +121,10 @@ abstract final class AgentflowStyles {
 	}
 
 	static bool isLookName(String name) {
-		String t6538_l = name;
-		int t6539_n = t6538_l.length;
-		for (int t6540_i = 0; t6540_i < t6539_n; t6540_i++) {
-			int c = t6538_l.codeUnitAt(t6540_i);
+		String t6590_l = name;
+		int t6591_n = t6590_l.length;
+		for (int t6592_i = 0; t6592_i < t6591_n; t6592_i++) {
+			int c = t6590_l.codeUnitAt(t6592_i);
 			{
 				if ((!CharIsAscii.isAsciiLetterOrDigit(c)) && (!((c == 95) || (c == 45)))) {
 					return false;

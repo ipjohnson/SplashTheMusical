@@ -42,7 +42,7 @@ final class BundledIcons implements IIconProvider {
     if (file == null) {
       return null;
     }
-    final pack = _parsed[file] ??= IconPack.fromIconifyJsonStringString(packJson[file]!, null);
+    final pack = _parsed[file] ??= IconPack.fromIconifyJson(packJson[file]!, null);
     return pack.getIcon(parts.$2);
   }
 

@@ -32,10 +32,10 @@ abstract final class PieWriter {
 			}
 		}
 		PreambleWriter.writeAccessibility(body, document, "    ");
-		List<PieSection> t13469_l = document.sections;
-		int t13470_n = t13469_l.length;
-		for (int t13471_i = 0; t13471_i < t13470_n; t13471_i++) {
-			PieSection section = t13469_l[t13471_i];
+		List<PieSection> t13638_l = document.sections;
+		int t13639_n = t13638_l.length;
+		for (int t13640_i = 0; t13640_i < t13639_n; t13640_i++) {
+			PieSection section = t13638_l[t13640_i];
 			{
 				(body..write("    " ?? ""));
 				PieWriter.writeLabel(body, section.label);
@@ -94,10 +94,10 @@ abstract final class PieWriter {
 		final text_ma = text_a;
 		final text_mo = text_o;
 		try {
-			int t13472_s = JsNumber.format(value, text_a, text_o, text_n);
+			int t13641_s = JsNumber.format(value, text_a, text_o, text_n);
 			Uint16List js_a = text_a;
 			int js_o = text_o;
-			int js_n = t13472_s;
+			int js_n = t13641_s;
 			int e = SpanIndexOf.indexOfCharSpanChar(js_a, js_o, js_n, 101);
 			if (e < 0) {
 				(output..write((String.fromCharCodes(js_a, js_o, js_o + js_n)) ?? ""));
@@ -114,11 +114,11 @@ abstract final class PieWriter {
 			final digits_mo = digits_o;
 			try {
 				int count = 0;
-				Uint16List t13473_a = mantissa_a;
-				int t13474_o = mantissa_o;
-				int t13475_n = mantissa_n;
-				for (int t13476_i = 0; t13476_i < t13475_n; t13476_i++) {
-					int c = t13473_a[t13474_o + t13476_i];
+				Uint16List t13642_a = mantissa_a;
+				int t13643_o = mantissa_o;
+				int t13644_n = mantissa_n;
+				for (int t13645_i = 0; t13645_i < t13644_n; t13645_i++) {
+					int c = t13642_a[t13643_o + t13645_i];
 					{
 						if (c != 46) {
 							digits_a[digits_o + (count++)] = c;
@@ -151,15 +151,15 @@ abstract final class PieWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t13482_b = length != statement.length;
-			if (!t13482_b) {
-				int t13481_p = read.asSpan();
-				Uint16List t13478_a = read._items ?? emptyU16;
-				int t13479_o = t13481_p ~/ 67108864;
-				int t13480_n = t13481_p % 67108864;
-				t13482_b = !CharSpan.sequenceEqual(t13478_a, t13479_o, t13480_n, chars(value), 0, value.length);
+			bool t13651_b = length != statement.length;
+			if (!t13651_b) {
+				int t13650_p = read.asSpan();
+				Uint16List t13647_a = read._items ?? emptyU16;
+				int t13648_o = t13650_p ~/ 67108864;
+				int t13649_n = t13650_p % 67108864;
+				t13651_b = !CharSpan.sequenceEqual(t13647_a, t13648_o, t13649_n, chars(value), 0, value.length);
 			}
-			if (t13482_b) {
+			if (t13651_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {
@@ -172,16 +172,16 @@ abstract final class PieWriter {
 		PooledChars restored = PooledChars.ofInt(text.length + 1);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t13487_p = prepared.asSpan();
-			Uint16List t13484_a = prepared._items ?? emptyU16;
-			int t13485_o = t13487_p ~/ 67108864;
-			int t13486_n = t13487_p % 67108864;
-			FlowchartText.restore(t13484_a, t13485_o, t13486_n, restored);
-			int t13491_p = restored.asSpan();
-			Uint16List t13488_a = restored._items ?? emptyU16;
-			int t13489_o = t13491_p ~/ 67108864;
-			int t13490_n = t13491_p % 67108864;
-			return CharSpan.sequenceEqual(t13488_a, t13489_o, t13490_n, chars("${text}\n"), 0, "${text}\n".length);
+			int t13656_p = prepared.asSpan();
+			Uint16List t13653_a = prepared._items ?? emptyU16;
+			int t13654_o = t13656_p ~/ 67108864;
+			int t13655_n = t13656_p % 67108864;
+			FlowchartText.restore(t13653_a, t13654_o, t13655_n, restored);
+			int t13660_p = restored.asSpan();
+			Uint16List t13657_a = restored._items ?? emptyU16;
+			int t13658_o = t13660_p ~/ 67108864;
+			int t13659_n = t13660_p % 67108864;
+			return CharSpan.sequenceEqual(t13657_a, t13658_o, t13659_n, chars("${text}\n"), 0, "${text}\n".length);
 		} finally {
 			prepared.dispose();
 			restored.dispose();

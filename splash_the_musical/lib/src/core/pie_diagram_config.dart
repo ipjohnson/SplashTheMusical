@@ -29,16 +29,16 @@ final class PieDiagramConfig {
 
 	static PieDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		PieDiagramConfig t6003_new = PieDiagramConfig();
-		t6003_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6003_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6003_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6003_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6003_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6003_new.textPosition = ConfigValues.readNumber(mapping.getItem("textPosition"));
-		t6003_new.donutHole = ConfigValues.readNumber(mapping.getItem("donutHole"));
-		t6003_new.legendPosition = ConfigValues.readString(mapping.getItem("legendPosition"));
-		t6003_new.highlightSlice = ConfigValues.readString(mapping.getItem("highlightSlice"));
-		return t6003_new;
+		PieDiagramConfig t6043_new = PieDiagramConfig();
+		t6043_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6043_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6043_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6043_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6043_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6043_new.textPosition = ConfigValues.readNumber(mapping.getItem("textPosition"));
+		t6043_new.donutHole = ConfigValues.readNumber(mapping.getItem("donutHole"));
+		t6043_new.legendPosition = ConfigValues.readString(mapping.getItem("legendPosition"));
+		t6043_new.highlightSlice = ConfigValues.readString(mapping.getItem("highlightSlice"));
+		return t6043_new;
 	}
 }

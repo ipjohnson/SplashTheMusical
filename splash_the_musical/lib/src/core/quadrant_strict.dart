@@ -5,20 +5,20 @@ part of '../../core.dart';
 abstract final class QuadrantStrict {
 
 	static QuadrantDocument strip(QuadrantDocument document, StrictStyler styler) {
-		QuadrantDocument t13703_new = QuadrantDocument();
-		t13703_new.diagramTitle = document.diagramTitle;
-		QuadrantDocument copy = document.copyPreambleTo<QuadrantDocument>(t13703_new);
-		List<QuadrantStatement> t13704_l = document.statements;
-		int t13705_n = t13704_l.length;
-		for (int t13706_i = 0; t13706_i < t13705_n; t13706_i++) {
-			QuadrantStatement statement = t13704_l[t13706_i];
+		QuadrantDocument t13872_new = QuadrantDocument();
+		t13872_new.diagramTitle = document.diagramTitle;
+		QuadrantDocument copy = document.copyPreambleTo<QuadrantDocument>(t13872_new);
+		List<QuadrantStatement> t13873_l = document.statements;
+		int t13874_n = t13873_l.length;
+		for (int t13875_i = 0; t13875_i < t13874_n; t13875_i++) {
+			QuadrantStatement statement = t13873_l[t13875_i];
 			{
 				QuadrantClassDef? definition = null;
 				QuadrantPoint? point = null;
-				QuadrantStatement t13707_s = statement;
-				if ((definition = t13707_s is QuadrantClassDef ? t13707_s as QuadrantClassDef : null) != null) {
+				QuadrantStatement t13876_s = statement;
+				if ((definition = t13876_s is QuadrantClassDef ? t13876_s as QuadrantClassDef : null) != null) {
 					styler.drop("classDef ${definition!.name}");
-				} else if ((point = t13707_s is QuadrantPoint ? t13707_s as QuadrantPoint : null) != null) {
+				} else if ((point = t13876_s is QuadrantPoint ? t13876_s as QuadrantPoint : null) != null) {
 					if (point!.styles.length > 0) {
 						styler.drop("style on ${point!.text}");
 					}

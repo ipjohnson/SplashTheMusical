@@ -46,16 +46,16 @@ final class AgentflowParser {
 	static const int MaxTextSize = 50000;
 
 	AgentflowParser.ofCharSpanAgentflowTokenSpanDiagramParseContextAgentflowDocument(Uint16List text_a, int text_o, int text_n, List<AgentflowToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, AgentflowDocument document) {
-		int t6166_o = text_o;
-		int t6167_n = text_n;
+		int t6218_o = text_o;
+		int t6219_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t6166_o;
-		this._text_n = t6167_n;
-		int t6168_o = tokens_o;
-		int t6169_n = tokens_n;
+		this._text_o = t6218_o;
+		this._text_n = t6219_n;
+		int t6220_o = tokens_o;
+		int t6221_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t6168_o;
-		this._tokens_n = t6169_n;
+		this._tokens_o = t6220_o;
+		this._tokens_n = t6221_n;
 		this._context = context;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanDiagramParseContext(text_a, text_o, text_n, context);
@@ -117,25 +117,25 @@ final class AgentflowParser {
 		PooledList<AgentflowToken> tokens = PooledList<AgentflowToken>.ofInt(64);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, true, body_n <= 50000);
-			int t6174_p = text.asSpan();
-			Uint16List t6171_a = text._items ?? emptyU16;
-			int t6172_o = t6174_p ~/ 67108864;
-			int t6173_n = t6174_p % 67108864;
-			int lexError = AgentflowLexer.lex(t6171_a, t6172_o, t6173_n, tokens);
+			int t6226_p = text.asSpan();
+			Uint16List t6223_a = text._items ?? emptyU16;
+			int t6224_o = t6226_p ~/ 67108864;
+			int t6225_n = t6226_p % 67108864;
+			int lexError = AgentflowLexer.lex(t6223_a, t6224_o, t6225_n, tokens);
 			if (lexError >= 0) {
 				tokens.add(AgentflowToken.ofAgentflowTokenKindIntInt(1, lexError, 0));
 				tokens.add(AgentflowToken.ofAgentflowTokenKindIntInt(0, text.count, 0));
 			}
 			AgentflowDocument document = AgentflowDocument();
-			int t6178_p = text.asSpan();
-			Uint16List t6175_a = text._items ?? emptyU16;
-			int t6176_o = t6178_p ~/ 67108864;
-			int t6177_n = t6178_p % 67108864;
-			int t6182_p = tokens.asSpan();
-			List<AgentflowToken?> t6179_a = tokens._items ?? (const <AgentflowToken?>[]);
-			int t6180_o = t6182_p ~/ 67108864;
-			int t6181_n = t6182_p % 67108864;
-			AgentflowParser parser = AgentflowParser.ofCharSpanAgentflowTokenSpanDiagramParseContextAgentflowDocument(t6175_a, t6176_o, t6177_n, t6179_a, t6180_o, t6181_n, context, document);
+			int t6230_p = text.asSpan();
+			Uint16List t6227_a = text._items ?? emptyU16;
+			int t6228_o = t6230_p ~/ 67108864;
+			int t6229_n = t6230_p % 67108864;
+			int t6234_p = tokens.asSpan();
+			List<AgentflowToken?> t6231_a = tokens._items ?? (const <AgentflowToken?>[]);
+			int t6232_o = t6234_p ~/ 67108864;
+			int t6233_n = t6234_p % 67108864;
+			AgentflowParser parser = AgentflowParser.ofCharSpanAgentflowTokenSpanDiagramParseContextAgentflowDocument(t6227_a, t6228_o, t6229_n, t6231_a, t6232_o, t6233_n, context, document);
 			try {
 				if (parser.parseStart() && parser.finish()) {
 					return document;
@@ -185,13 +185,13 @@ final class AgentflowParser {
 	}
 
 	int textOf(AgentflowToken token) {
-		int t6184_s = math.max(token.length, 0);
-		return (this._text_o + token.start) * 67108864 + t6184_s;
+		int t6236_s = math.max(token.length, 0);
+		return (this._text_o + token.start) * 67108864 + t6236_s;
 	}
 
 	bool parseStart() {
-		int t6185_p;
-		while ((((t6185_p = this.peek) == 81) || (t6185_p == 80)) || (t6185_p == 69)) {
+		int t6237_p;
+		while ((((t6237_p = this.peek) == 81) || (t6237_p == 80)) || (t6237_p == 69)) {
 			this._at++;
 		}
 		if (this.peek != 23) {
@@ -207,8 +207,8 @@ final class AgentflowParser {
 			int direction_o = direction_p ~/ 67108864;
 			int direction_n = direction_p % 67108864;
 			this._at++;
-			int t6186_p;
-			if ((((t6186_p = this.peek) == 42) || (t6186_p == 80)) || (t6186_p == 69)) {
+			int t6238_p;
+			if ((((t6238_p = this.peek) == 42) || (t6238_p == 80)) || (t6238_p == 69)) {
 				this._at++;
 			} else if (this.peek == 81) {
 				this.skipSpaces();
@@ -231,16 +231,16 @@ final class AgentflowParser {
 
 	bool parseDocument(int depth) {
 		while (true) {
-			int t6187_s = this.peek;
-			if (t6187_s == 0) {
+			int t6239_s = this.peek;
+			if (t6239_s == 0) {
 				return (depth == 0) || this.fail("'end'", null);
-			} else if (t6187_s == 27) {
+			} else if (t6239_s == 27) {
 				return (depth > 0) || this.fail("a statement", null);
-			} else if (t6187_s == 42) {
+			} else if (t6239_s == 42) {
 				this.addMember(";", depth);
 				this._at++;
 				continue;
-			} else if ((((t6187_s == 80) || (t6187_s == 81)) || (t6187_s == 2)) || (t6187_s == 69)) {
+			} else if ((((t6239_s == 80) || (t6239_s == 81)) || (t6239_s == 2)) || (t6239_s == 69)) {
 				this._at++;
 				continue;
 			}
@@ -253,74 +253,74 @@ final class AgentflowParser {
 	}
 
 	bool parseStatement(int depth) {
-		int t6188_s = this.peek;
-		if (t6188_s == 15) {
+		int t6240_s = this.peek;
+		if (t6240_s == 15) {
 			return this.parseStyle() && this.separator();
-		} else if (t6188_s == 17) {
+		} else if (t6240_s == 17) {
 			return this.parseLinkStyle() && this.separator();
-		} else if (t6188_s == 19) {
+		} else if (t6240_s == 19) {
 			return this.parseClassDef() && this.separator();
-		} else if (t6188_s == 20) {
+		} else if (t6240_s == 20) {
 			return this.parseClass() && this.separator();
-		} else if (t6188_s == 22) {
+		} else if (t6240_s == 22) {
 			return this.parseClick() && this.separator();
-		} else if (t6188_s == 24) {
+		} else if (t6240_s == 24) {
 			return this.parseFlow(depth);
-		} else if (t6188_s == 26) {
+		} else if (t6240_s == 26) {
 			return this.parseGlobal(depth);
-		} else if (t6188_s == 25) {
+		} else if (t6240_s == 25) {
 			return this.parseConnector(depth);
-		} else if (((((t6188_s == 31) || (t6188_s == 32)) || (t6188_s == 33)) || (t6188_s == 34)) || (t6188_s == 35)) {
+		} else if (((((t6240_s == 31) || (t6240_s == 32)) || (t6240_s == 33)) || (t6240_s == 34)) || (t6240_s == 35)) {
 			if (depth > 0) {
-				int t6189_s;
-				this._frameDirections.setItem(this._frameDirections.count - 1, ((t6189_s = this.peek) == 31) ? "TB" : ((t6189_s == 32) ? "BT" : ((t6189_s == 33) ? "RL" : ((t6189_s == 34) ? "LR" : "TD"))));
+				int t6241_s;
+				this._frameDirections.setItem(this._frameDirections.count - 1, ((t6241_s = this.peek) == 31) ? "TB" : ((t6241_s == 32) ? "BT" : ((t6241_s == 33) ? "RL" : ((t6241_s == 34) ? "LR" : "TD"))));
 			}
 			this._at++;
 			return true;
-		} else if (t6188_s == 3) {
+		} else if (t6240_s == 3) {
 			this._at++;
 			if (this.peek != 4) {
 				return this.fail("'acc_title_value'", null);
 			}
-			int t6193_p = this.textOf(this.token);
-			Uint16List t6190_a = this.text_a;
-			int t6191_o = t6193_p ~/ 67108864;
-			int t6192_n = t6193_p % 67108864;
-			int t6197_p = AgentflowParser.trimJs(t6190_a, t6191_o, t6192_n);
-			Uint16List t6194_a = t6190_a;
-			int t6195_o = t6197_p ~/ 67108864;
-			int t6196_n = t6197_p % 67108864;
-			this._document.accessibilityTitle = this.makeString(t6194_a, t6195_o, t6196_n);
+			int t6245_p = this.textOf(this.token);
+			Uint16List t6242_a = this.text_a;
+			int t6243_o = t6245_p ~/ 67108864;
+			int t6244_n = t6245_p % 67108864;
+			int t6249_p = AgentflowParser.trimJs(t6242_a, t6243_o, t6244_n);
+			Uint16List t6246_a = t6242_a;
+			int t6247_o = t6249_p ~/ 67108864;
+			int t6248_n = t6249_p % 67108864;
+			this._document.accessibilityTitle = this.makeString(t6246_a, t6247_o, t6248_n);
 			this.addMember(this._document.accessibilityTitle!, depth);
 			this._at++;
 			return true;
-		} else if (t6188_s == 5) {
+		} else if (t6240_s == 5) {
 			this._at++;
 			if (this.peek != 6) {
 				return this.fail("'acc_descr_value'", null);
 			}
-			int t6201_p = this.textOf(this.token);
-			Uint16List t6198_a = this.text_a;
-			int t6199_o = t6201_p ~/ 67108864;
-			int t6200_n = t6201_p % 67108864;
-			int t6205_p = AgentflowParser.trimJs(t6198_a, t6199_o, t6200_n);
-			Uint16List t6202_a = t6198_a;
-			int t6203_o = t6205_p ~/ 67108864;
-			int t6204_n = t6205_p % 67108864;
-			this._document.accessibilityDescription = this.makeString(t6202_a, t6203_o, t6204_n);
+			int t6253_p = this.textOf(this.token);
+			Uint16List t6250_a = this.text_a;
+			int t6251_o = t6253_p ~/ 67108864;
+			int t6252_n = t6253_p % 67108864;
+			int t6257_p = AgentflowParser.trimJs(t6250_a, t6251_o, t6252_n);
+			Uint16List t6254_a = t6250_a;
+			int t6255_o = t6257_p ~/ 67108864;
+			int t6256_n = t6257_p % 67108864;
+			this._document.accessibilityDescription = this.makeString(t6254_a, t6255_o, t6256_n);
 			this.addMember(this._document.accessibilityDescription!, depth);
 			this._at++;
 			return true;
-		} else if (t6188_s == 7) {
-			int t6209_p = this.textOf(this.token);
-			Uint16List t6206_a = this.text_a;
-			int t6207_o = t6209_p ~/ 67108864;
-			int t6208_n = t6209_p % 67108864;
-			int t6213_p = AgentflowParser.trimJs(t6206_a, t6207_o, t6208_n);
-			Uint16List t6210_a = t6206_a;
-			int t6211_o = t6213_p ~/ 67108864;
-			int t6212_n = t6213_p % 67108864;
-			this._document.accessibilityDescription = this.makeString(t6210_a, t6211_o, t6212_n);
+		} else if (t6240_s == 7) {
+			int t6261_p = this.textOf(this.token);
+			Uint16List t6258_a = this.text_a;
+			int t6259_o = t6261_p ~/ 67108864;
+			int t6260_n = t6261_p % 67108864;
+			int t6265_p = AgentflowParser.trimJs(t6258_a, t6259_o, t6260_n);
+			Uint16List t6262_a = t6258_a;
+			int t6263_o = t6265_p ~/ 67108864;
+			int t6264_n = t6265_p % 67108864;
+			this._document.accessibilityDescription = this.makeString(t6262_a, t6263_o, t6264_n);
 			this.addMember(this._document.accessibilityDescription!, depth);
 			this._at++;
 			return true;
@@ -330,8 +330,8 @@ final class AgentflowParser {
 	}
 
 	bool separator() {
-		int t6214_p;
-		if (((((t6214_p = this.peek) == 80) || (t6214_p == 42)) || (t6214_p == 2)) || (t6214_p == 69)) {
+		int t6266_p;
+		if (((((t6266_p = this.peek) == 80) || (t6266_p == 42)) || (t6266_p == 2)) || (t6266_p == 69)) {
 			this._at++;
 			return true;
 		}
@@ -409,9 +409,9 @@ final class AgentflowParser {
 			int shapeData_1 = -1;
 			int shapeData_2 = -1;
 			if (AgentflowParser.isShapeData(this.peek)) {
-				(int, int) t6215_t = this.readShapeDataRange();
-				shapeData_1 = t6215_t.$1;
-				shapeData_2 = t6215_t.$2;
+				(int, int) t6267_t = this.readShapeDataRange();
+				shapeData_1 = t6267_t.$1;
+				shapeData_2 = t6267_t.$2;
 			}
 			if (this.peek != 81) {
 				this._at = save;
@@ -459,49 +459,49 @@ final class AgentflowParser {
 		}
 		String shape;
 		int close;
-		int t6216_s = this.peek;
-		if (t6216_s == 76) {
+		int t6268_s = this.peek;
+		if (t6268_s == 76) {
 			shape = "square";
 			close = 77;
-		} else if (t6216_s == 59) {
+		} else if (t6268_s == 59) {
 			shape = "doublecircle";
 			close = 60;
-		} else if ((t6216_s == 74) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 74)) {
+		} else if ((t6268_s == 74) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 74)) {
 			this._at++;
 			shape = "circle";
 			close = 75;
-		} else if (t6216_s == 74) {
+		} else if (t6268_s == 74) {
 			shape = "round";
 			close = 75;
-		} else if (t6216_s == 48) {
+		} else if (t6268_s == 48) {
 			shape = "ellipse";
 			close = 49;
-		} else if (t6216_s == 51) {
+		} else if (t6268_s == 51) {
 			shape = "stadium";
 			close = 52;
-		} else if (t6216_s == 53) {
+		} else if (t6268_s == 53) {
 			shape = "subroutine";
 			close = 54;
-		} else if (t6216_s == 57) {
+		} else if (t6268_s == 57) {
 			shape = "cylinder";
 			close = 58;
-		} else if ((t6216_s == 78) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 78)) {
+		} else if ((t6268_s == 78) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 78)) {
 			this._at++;
 			shape = "hexagon";
 			close = 79;
-		} else if (t6216_s == 78) {
+		} else if (t6268_s == 78) {
 			shape = "diamond";
 			close = 79;
-		} else if (t6216_s == 56) {
+		} else if (t6268_s == 56) {
 			shape = "odd";
 			close = 77;
-		} else if (t6216_s == 61) {
+		} else if (t6268_s == 61) {
 			shape = "trapezoid";
 			close = 62;
-		} else if (t6216_s == 63) {
+		} else if (t6268_s == 63) {
 			shape = "inv_trapezoid";
 			close = 64;
-		} else if (t6216_s == 55) {
+		} else if (t6268_s == 55) {
 			this._at++;
 			if (this.peek != 70) {
 				return this.fail("'NODE_STRING'", null);
@@ -530,20 +530,20 @@ final class AgentflowParser {
 		if (!this.parseText(label, labelType)) {
 			return false;
 		}
-		String t6217_p;
-		if (((t6217_p = shape) == "trapezoid") || (t6217_p == "inv_trapezoid")) {
+		String t6269_p;
+		if (((t6269_p = shape) == "trapezoid") || (t6269_p == "inv_trapezoid")) {
 			if (this.peek == ((shape == "trapezoid") ? 64 : 62)) {
-				(String, int) t6218_t = (shape == "trapezoid") ? ("lean_right", 64) : ("lean_left", 62);
-				shape = t6218_t.$1;
-				close = t6218_t.$2;
+				(String, int) t6270_t = (shape == "trapezoid") ? ("lean_right", 64) : ("lean_left", 62);
+				shape = t6270_t.$1;
+				close = t6270_t.$2;
 			}
 		}
 		if (this.peek != close) {
 			return this.fail("'${AgentflowParser.name(close)}'", null);
 		}
 		this._at++;
-		String t6219_p;
-		if (((t6219_p = shape) == "circle") || (t6219_p == "hexagon")) {
+		String t6271_p;
+		if (((t6271_p = shape) == "circle") || (t6271_p == "hexagon")) {
 			if (this.peek != close) {
 				return this.fail("'${AgentflowParser.name(close)}'", null);
 			}
@@ -601,29 +601,29 @@ final class AgentflowParser {
 
 	bool readText(bool Function(int) allowed, int stringType, Int32List type) {
 		this._scratch.truncate(0);
-		int t6220_s = this.peek;
-		if (t6220_s == 14) {
+		int t6272_s = this.peek;
+		if (t6272_s == 14) {
 			type[0] = stringType;
-		} else if (t6220_s == 13) {
+		} else if (t6272_s == 13) {
 			type[0] = 2;
-		} else if (allowed(t6220_s)) {
+		} else if (allowed(t6272_s)) {
 			type[0] = 0;
 		} else {
 			type[0] = 0;
 			return this.fail("text", null);
 		}
-		int t6224_p = this.textOf(this.token);
-		Uint16List t6221_a = this.text_a;
-		int t6222_o = t6224_p ~/ 67108864;
-		int t6223_n = t6224_p % 67108864;
-		this._scratch.addRange(t6221_a, t6222_o, t6223_n);
+		int t6276_p = this.textOf(this.token);
+		Uint16List t6273_a = this.text_a;
+		int t6274_o = t6276_p ~/ 67108864;
+		int t6275_n = t6276_p % 67108864;
+		this._scratch.addRange(t6273_a, t6274_o, t6275_n);
 		this._at++;
 		while (allowed(this.peek)) {
-			int t6228_p = this.textOf(this.token);
-			Uint16List t6225_a = this.text_a;
-			int t6226_o = t6228_p ~/ 67108864;
-			int t6227_n = t6228_p % 67108864;
-			this._scratch.addRange(t6225_a, t6226_o, t6227_n);
+			int t6280_p = this.textOf(this.token);
+			Uint16List t6277_a = this.text_a;
+			int t6278_o = t6280_p ~/ 67108864;
+			int t6279_n = t6280_p % 67108864;
+			this._scratch.addRange(t6277_a, t6278_o, t6279_n);
 			this._at++;
 		}
 		return true;
@@ -634,11 +634,11 @@ final class AgentflowParser {
 		if (!this.readText(AgentflowParser.isTextToken, 1, type)) {
 			return false;
 		}
-		int t6232_p = this._scratch.asSpan();
-		Uint16List t6229_a = this._scratch._items ?? emptyU16;
-		int t6230_o = t6232_p ~/ 67108864;
-		int t6231_n = t6232_p % 67108864;
-		text[0] = this.label(t6229_a, t6230_o, t6231_n);
+		int t6284_p = this._scratch.asSpan();
+		Uint16List t6281_a = this._scratch._items ?? emptyU16;
+		int t6282_o = t6284_p ~/ 67108864;
+		int t6283_n = t6284_p % 67108864;
+		text[0] = this.label(t6281_a, t6282_o, t6283_n);
 		return true;
 	}
 
@@ -646,21 +646,21 @@ final class AgentflowParser {
 		link[0] = AgentflowParserLinkInfo();
 		String? id = null;
 		if (this.peek == 36) {
-			int t6236_p = this.textOf(this.token);
-			Uint16List t6233_a = this.text_a;
-			int t6234_o = t6236_p ~/ 67108864;
-			int t6235_n = t6236_p % 67108864;
-			id = String.fromCharCodes(t6233_a, t6234_o, t6234_o + t6235_n);
+			int t6288_p = this.textOf(this.token);
+			Uint16List t6285_a = this.text_a;
+			int t6286_o = t6288_p ~/ 67108864;
+			int t6287_n = t6288_p % 67108864;
+			id = String.fromCharCodes(t6285_a, t6286_o, t6286_o + t6287_n);
 			this._at++;
 		}
 		if (this.peek == 45) {
-			int t6240_p = this.textOf(this.token);
-			Uint16List t6237_a = this.text_a;
-			int t6238_o = t6240_p ~/ 67108864;
-			int t6239_n = t6240_p % 67108864;
-			AgentflowParserLinkInfo t6241_new = AgentflowParser.destructLink(t6237_a, t6238_o, t6239_n).copy();
-			t6241_new.id = id;
-			link[0] = t6241_new;
+			int t6292_p = this.textOf(this.token);
+			Uint16List t6289_a = this.text_a;
+			int t6290_o = t6292_p ~/ 67108864;
+			int t6291_n = t6292_p % 67108864;
+			AgentflowParserLinkInfo t6293_new = AgentflowParser.destructLink(t6289_a, t6290_o, t6291_n).copy();
+			t6293_new.id = id;
+			link[0] = t6293_new;
 			this._at++;
 			if (this.peek == 73) {
 				this._at++;
@@ -673,10 +673,10 @@ final class AgentflowParser {
 					return this.fail("'PIPE'", null);
 				}
 				this._at++;
-				AgentflowParserLinkInfo t6242_new = link[0].copy();
-				t6242_new.label = label[0]!;
-				t6242_new.labelType = type[0];
-				link[0] = t6242_new;
+				AgentflowParserLinkInfo t6294_new = link[0].copy();
+				t6294_new.label = label[0]!;
+				t6294_new.labelType = type[0];
+				link[0] = t6294_new;
 				if (this.peek == 81) {
 					this._at++;
 				}
@@ -691,23 +691,23 @@ final class AgentflowParser {
 		if (!this.readText(AgentflowParser.isEdgeTextToken, 1, edgeType)) {
 			return false;
 		}
-		int t6246_p = this._scratch.asSpan();
-		Uint16List t6243_a = this._scratch._items ?? emptyU16;
-		int t6244_o = t6246_p ~/ 67108864;
-		int t6245_n = t6246_p % 67108864;
-		String edgeLabel = this.label(t6243_a, t6244_o, t6245_n);
+		int t6298_p = this._scratch.asSpan();
+		Uint16List t6295_a = this._scratch._items ?? emptyU16;
+		int t6296_o = t6298_p ~/ 67108864;
+		int t6297_n = t6298_p % 67108864;
+		String edgeLabel = this.label(t6295_a, t6296_o, t6297_n);
 		if (this.peek != 45) {
 			return this.fail("'LINK'", null);
 		}
-		int t6250_p = this.textOf(this.token);
-		Uint16List t6247_a = this.text_a;
-		int t6248_o = t6250_p ~/ 67108864;
-		int t6249_n = t6250_p % 67108864;
-		AgentflowParserLinkInfo t6251_new = AgentflowParser.destructLink(t6247_a, t6248_o, t6249_n).copy();
-		t6251_new.id = id;
-		t6251_new.label = edgeLabel;
-		t6251_new.labelType = edgeType[0];
-		link[0] = t6251_new;
+		int t6302_p = this.textOf(this.token);
+		Uint16List t6299_a = this.text_a;
+		int t6300_o = t6302_p ~/ 67108864;
+		int t6301_n = t6302_p % 67108864;
+		AgentflowParserLinkInfo t6303_new = AgentflowParser.destructLink(t6299_a, t6300_o, t6301_n).copy();
+		t6303_new.id = id;
+		t6303_new.label = edgeLabel;
+		t6303_new.labelType = edgeType[0];
+		link[0] = t6303_new;
 		this._at++;
 		return true;
 	}
@@ -717,8 +717,8 @@ final class AgentflowParser {
 		Uint16List text_a = link_a;
 		int text_o = text_p ~/ 67108864;
 		int text_n = text_p % 67108864;
-		int t6252_s;
-		return ((t6252_s = text_a[text_o + (text_n - 1)]) == 62) ? (AgentflowParserLinkInfo.ofAgentflowEdgeKindIntStringStringAgentflowLabelType(0, text_n - 2, null, null, 0)) : ((t6252_s == 120) ? (AgentflowParserLinkInfo.ofAgentflowEdgeKindIntStringStringAgentflowLabelType(1, text_n - 2, null, null, 0)) : (AgentflowParserLinkInfo.ofAgentflowEdgeKindIntStringStringAgentflowLabelType(2, CharSpan.countCharSpanChar(text_a, text_o, text_n, 46), null, null, 0)));
+		int t6304_s;
+		return ((t6304_s = text_a[text_o + (text_n - 1)]) == 62) ? (AgentflowParserLinkInfo.ofAgentflowEdgeKindIntStringStringAgentflowLabelType(0, text_n - 2, null, null, 0)) : ((t6304_s == 120) ? (AgentflowParserLinkInfo.ofAgentflowEdgeKindIntStringStringAgentflowLabelType(1, text_n - 2, null, null, 0)) : (AgentflowParserLinkInfo.ofAgentflowEdgeKindIntStringStringAgentflowLabelType(2, CharSpan.countCharSpanChar(text_a, text_o, text_n, 46), null, null, 0)));
 	}
 
 	(int, int) readShapeDataRange() {
@@ -750,15 +750,15 @@ final class AgentflowParser {
 			}
 			int index = this.addVertexString(id[0]!);
 			if (index >= 0) {
-				int t6257_p = styles.asSpan();
-				List<String?> t6254_a = styles._items ?? (const <String?>[]);
-				int t6255_o = t6257_p ~/ 67108864;
-				int t6256_n = t6257_p % 67108864;
-				List<String?> t6258_a = t6254_a;
-				int t6259_o = t6255_o;
-				int t6260_n = t6256_n;
-				for (int t6261_i = 0; t6261_i < t6260_n; t6261_i++) {
-					String style = t6258_a[t6259_o + t6261_i]!;
+				int t6309_p = styles.asSpan();
+				List<String?> t6306_a = styles._items ?? (const <String?>[]);
+				int t6307_o = t6309_p ~/ 67108864;
+				int t6308_n = t6309_p % 67108864;
+				List<String?> t6310_a = t6306_a;
+				int t6311_o = t6307_o;
+				int t6312_n = t6308_n;
+				for (int t6313_i = 0; t6313_i < t6312_n; t6313_i++) {
+					String style = t6310_a[t6311_o + t6313_i]!;
 					{
 						this._nodes.getItem(index).styles.add(this.restored(style));
 					}
@@ -808,11 +808,11 @@ final class AgentflowParser {
 					if (this.peek != 37) {
 						return this.fail("'NUM'", null);
 					}
-					int t6266_p = this.textOf(this.token);
-					Uint16List t6263_a = this.text_a;
-					int t6264_o = t6266_p ~/ 67108864;
-					int t6265_n = t6266_p % 67108864;
-					positions.add(AgentflowParser.edgeIndex(t6263_a, t6264_o, t6265_n));
+					int t6318_p = this.textOf(this.token);
+					Uint16List t6315_a = this.text_a;
+					int t6316_o = t6318_p ~/ 67108864;
+					int t6317_n = t6318_p % 67108864;
+					positions.add(AgentflowParser.edgeIndex(t6315_a, t6316_o, t6317_n));
 					this._at++;
 					if (this.peek != 43) {
 						break;
@@ -834,11 +834,11 @@ final class AgentflowParser {
 				if (!this.parseAlphaNum(curve)) {
 					return false;
 				}
-				int t6270_p = positions.asSpan();
-				Int32List t6267_a = positions._items ?? emptyI32;
-				int t6268_o = t6270_p ~/ 67108864;
-				int t6269_n = t6270_p % 67108864;
-				if (!this.updateInterpolate(t6267_a, t6268_o, t6269_n, curve[0]!)) {
+				int t6322_p = positions.asSpan();
+				Int32List t6319_a = positions._items ?? emptyI32;
+				int t6320_o = t6322_p ~/ 67108864;
+				int t6321_n = t6322_p % 67108864;
+				if (!this.updateInterpolate(t6319_a, t6320_o, t6321_n, curve[0]!)) {
 					return false;
 				}
 				if (this.peek != 81) {
@@ -846,19 +846,19 @@ final class AgentflowParser {
 				}
 				this._at++;
 			}
-			bool t6279_b = this.parseStyles(styles);
-			if (t6279_b) {
-				int t6274_p = positions.asSpan();
-				Int32List t6271_a = positions._items ?? emptyI32;
-				int t6272_o = t6274_p ~/ 67108864;
-				int t6273_n = t6274_p % 67108864;
-				int t6278_p = styles.asSpan();
-				List<String?> t6275_a = styles._items ?? (const <String?>[]);
-				int t6276_o = t6278_p ~/ 67108864;
-				int t6277_n = t6278_p % 67108864;
-				t6279_b = this.updateEdgeStyles(t6271_a, t6272_o, t6273_n, t6275_a, t6276_o, t6277_n);
+			bool t6331_b = this.parseStyles(styles);
+			if (t6331_b) {
+				int t6326_p = positions.asSpan();
+				Int32List t6323_a = positions._items ?? emptyI32;
+				int t6324_o = t6326_p ~/ 67108864;
+				int t6325_n = t6326_p % 67108864;
+				int t6330_p = styles.asSpan();
+				List<String?> t6327_a = styles._items ?? (const <String?>[]);
+				int t6328_o = t6330_p ~/ 67108864;
+				int t6329_n = t6330_p % 67108864;
+				t6331_b = this.updateEdgeStyles(t6323_a, t6324_o, t6325_n, t6327_a, t6328_o, t6329_n);
 			}
-			return t6279_b;
+			return t6331_b;
 		} finally {
 			positions.dispose();
 			styles.dispose();
@@ -884,11 +884,11 @@ final class AgentflowParser {
 			if (!this.parseStyles(styles)) {
 				return false;
 			}
-			int t6284_p = styles.asSpan();
-			List<String?> t6281_a = styles._items ?? (const <String?>[]);
-			int t6282_o = t6284_p ~/ 67108864;
-			int t6283_n = t6284_p % 67108864;
-			this.addClass(ids[0]!, t6281_a, t6282_o, t6283_n);
+			int t6336_p = styles.asSpan();
+			List<String?> t6333_a = styles._items ?? (const <String?>[]);
+			int t6334_o = t6336_p ~/ 67108864;
+			int t6335_n = t6336_p % 67108864;
+			this.addClass(ids[0]!, t6333_a, t6334_o, t6335_n);
 			return true;
 		} finally {
 			styles.dispose();
@@ -924,49 +924,49 @@ final class AgentflowParser {
 		int ids_n = ids_p % 67108864;
 		this._at++;
 		String? tooltip = null;
-		int t6285_s = this.peek;
-		if (t6285_s == 11) {
+		int t6337_s = this.peek;
+		if (t6337_s == 11) {
 			this._at++;
 			if (this.peek == 12) {
 				this._at++;
 			}
 			if ((this.peek == 81) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 14)) {
-				int t6289_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
-				Uint16List t6286_a = this.text_a;
-				int t6287_o = t6289_p ~/ 67108864;
-				int t6288_n = t6289_p % 67108864;
-				tooltip = String.fromCharCodes(t6286_a, t6287_o, t6287_o + t6288_n);
+				int t6341_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
+				Uint16List t6338_a = this.text_a;
+				int t6339_o = t6341_p ~/ 67108864;
+				int t6340_n = t6341_p % 67108864;
+				tooltip = String.fromCharCodes(t6338_a, t6339_o, t6339_o + t6340_n);
 				this._at += 2;
 			}
 			this.setClass(String.fromCharCodes(ids_a, ids_o, ids_o + ids_n), "clickable");
-		} else if ((t6285_s == 21) || (t6285_s == 14)) {
+		} else if ((t6337_s == 21) || (t6337_s == 14)) {
 			if (this.peek == 21) {
 				this._at++;
 				if (this.peek != 14) {
 					return this.fail("'STR'", null);
 				}
 			}
-			int t6293_p = this.textOf(this.token);
-			Uint16List t6290_a = this.text_a;
-			int t6291_o = t6293_p ~/ 67108864;
-			int t6292_n = t6293_p % 67108864;
-			String link = String.fromCharCodes(t6290_a, t6291_o, t6291_o + t6292_n);
+			int t6345_p = this.textOf(this.token);
+			Uint16List t6342_a = this.text_a;
+			int t6343_o = t6345_p ~/ 67108864;
+			int t6344_n = t6345_p % 67108864;
+			String link = String.fromCharCodes(t6342_a, t6343_o, t6343_o + t6344_n);
 			this._at++;
 			String? target = null;
 			if ((this.peek == 81) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 14)) {
-				int t6297_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
-				Uint16List t6294_a = this.text_a;
-				int t6295_o = t6297_p ~/ 67108864;
-				int t6296_n = t6297_p % 67108864;
-				tooltip = String.fromCharCodes(t6294_a, t6295_o, t6295_o + t6296_n);
+				int t6349_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
+				Uint16List t6346_a = this.text_a;
+				int t6347_o = t6349_p ~/ 67108864;
+				int t6348_n = t6349_p % 67108864;
+				tooltip = String.fromCharCodes(t6346_a, t6347_o, t6347_o + t6348_n);
 				this._at += 2;
 			}
 			if ((this.peek == 81) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 28)) {
-				int t6301_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
-				Uint16List t6298_a = this.text_a;
-				int t6299_o = t6301_p ~/ 67108864;
-				int t6300_n = t6301_p % 67108864;
-				target = String.fromCharCodes(t6298_a, t6299_o, t6299_o + t6300_n);
+				int t6353_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
+				Uint16List t6350_a = this.text_a;
+				int t6351_o = t6353_p ~/ 67108864;
+				int t6352_n = t6353_p % 67108864;
+				target = String.fromCharCodes(t6350_a, t6351_o, t6351_o + t6352_n);
 				this._at += 2;
 			}
 			this.setLink(ids_a, ids_o, ids_n, link, target);
@@ -975,25 +975,25 @@ final class AgentflowParser {
 				return false;
 			}
 			if ((this.peek == 81) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 14)) {
-				int t6305_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
-				Uint16List t6302_a = this.text_a;
-				int t6303_o = t6305_p ~/ 67108864;
-				int t6304_n = t6305_p % 67108864;
-				tooltip = String.fromCharCodes(t6302_a, t6303_o, t6303_o + t6304_n);
+				int t6357_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
+				Uint16List t6354_a = this.text_a;
+				int t6355_o = t6357_p ~/ 67108864;
+				int t6356_n = t6357_p % 67108864;
+				tooltip = String.fromCharCodes(t6354_a, t6355_o, t6355_o + t6356_n);
 				this._at += 2;
 			}
 			this.setClass(String.fromCharCodes(ids_a, ids_o, ids_o + ids_n), "clickable");
 		}
 		if (tooltip != null) {
-			Uint16List t6306_a = ids_a;
-			int t6307_o = ids_o;
-			int t6308_n = ids_n;
-			int t6309_c = 44;
-			int t6310_s = 0;
-			int t6311_e = CharSpan.splitEnd(t6306_a, t6307_o, t6308_n, t6310_s, t6309_c);
-			for (; t6310_s <= t6308_n; t6310_s = t6311_e + 1, t6311_e = CharSpan.splitEnd(t6306_a, t6307_o, t6308_n, t6310_s, t6309_c)) {
+			Uint16List t6358_a = ids_a;
+			int t6359_o = ids_o;
+			int t6360_n = ids_n;
+			int t6361_c = 44;
+			int t6362_s = 0;
+			int t6363_e = CharSpan.splitEnd(t6358_a, t6359_o, t6360_n, t6362_s, t6361_c);
+			for (; t6362_s <= t6360_n; t6362_s = t6363_e + 1, t6363_e = CharSpan.splitEnd(t6358_a, t6359_o, t6360_n, t6362_s, t6361_c)) {
 				{
-					this._tooltips.add((this.internCharSpan(ids_a, ids_o + t6310_s, t6311_e - t6310_s), tooltip!));
+					this._tooltips.add((this.internCharSpan(ids_a, ids_o + t6362_s, t6363_e - t6362_s), tooltip!));
 				}
 			}
 		}
@@ -1013,39 +1013,39 @@ final class AgentflowParser {
 			if (!this.readText(AgentflowParser.isTextNoTagsToken, 0, Int32List(1))) {
 				return false;
 			}
-			int t6315_p = this._scratch.asSpan();
-			Uint16List t6312_a = this._scratch._items ?? emptyU16;
-			int t6313_o = t6315_p ~/ 67108864;
-			int t6314_n = t6315_p % 67108864;
-			int t6319_p = AgentflowParser.trimJs(t6312_a, t6313_o, t6314_n);
-			Uint16List t6316_a = t6312_a;
-			int t6317_o = t6319_p ~/ 67108864;
-			int t6318_n = t6319_p % 67108864;
-			id = this.makeString(t6316_a, t6317_o, t6318_n);
+			int t6367_p = this._scratch.asSpan();
+			Uint16List t6364_a = this._scratch._items ?? emptyU16;
+			int t6365_o = t6367_p ~/ 67108864;
+			int t6366_n = t6367_p % 67108864;
+			int t6371_p = AgentflowParser.trimJs(t6364_a, t6365_o, t6366_n);
+			Uint16List t6368_a = t6364_a;
+			int t6369_o = t6371_p ~/ 67108864;
+			int t6370_n = t6371_p % 67108864;
+			id = this.makeString(t6368_a, t6369_o, t6370_n);
 			titleType[0] = 0;
 			if (this.peek == 76) {
 				this._at++;
 				if (!this.readText(AgentflowParser.isTextToken, 1, titleType)) {
 					return false;
 				}
-				int t6323_p = this._scratch.asSpan();
-				Uint16List t6320_a = this._scratch._items ?? emptyU16;
-				int t6321_o = t6323_p ~/ 67108864;
-				int t6322_n = t6323_p % 67108864;
-				int t6327_p = AgentflowParser.trimJs(t6320_a, t6321_o, t6322_n);
-				Uint16List t6324_a = t6320_a;
-				int t6325_o = t6327_p ~/ 67108864;
-				int t6326_n = t6327_p % 67108864;
-				title = this.makeString(t6324_a, t6325_o, t6326_n);
+				int t6375_p = this._scratch.asSpan();
+				Uint16List t6372_a = this._scratch._items ?? emptyU16;
+				int t6373_o = t6375_p ~/ 67108864;
+				int t6374_n = t6375_p % 67108864;
+				int t6379_p = AgentflowParser.trimJs(t6372_a, t6373_o, t6374_n);
+				Uint16List t6376_a = t6372_a;
+				int t6377_o = t6379_p ~/ 67108864;
+				int t6378_n = t6379_p % 67108864;
+				title = this.makeString(t6376_a, t6377_o, t6378_n);
 				if (this.peek != 77) {
 					return this.fail("'SQE'", null);
 				}
 				this._at++;
 			}
 			if (AgentflowParser.isShapeData(this.peek)) {
-				(int, int) t6328_t = this.readShapeDataRange();
-				shapeData_1 = t6328_t.$1;
-				shapeData_2 = t6328_t.$2;
+				(int, int) t6380_t = this.readShapeDataRange();
+				shapeData_1 = t6380_t.$1;
+				shapeData_2 = t6380_t.$2;
 			}
 		}
 		if ((!this.separator()) || (!this.parseBlock(depth))) {
@@ -1068,15 +1068,15 @@ final class AgentflowParser {
 			return false;
 		}
 		int frame = this._frames.getItem(this._frames.count - 1);
-		int t6332_p = this._members.asSpan();
-		List<String?> t6329_a = this._members._items ?? (const <String?>[]);
-		int t6330_o = t6332_p ~/ 67108864;
-		int t6331_n = t6332_p % 67108864;
-		List<String?> t6333_a = t6329_a;
-		int t6334_o = t6330_o + frame;
-		int t6335_n = t6331_n - frame;
-		for (int t6336_i = 0; t6336_i < t6335_n; t6336_i++) {
-			String member = t6333_a[t6334_o + t6336_i]!;
+		int t6384_p = this._members.asSpan();
+		List<String?> t6381_a = this._members._items ?? (const <String?>[]);
+		int t6382_o = t6384_p ~/ 67108864;
+		int t6383_n = t6384_p % 67108864;
+		List<String?> t6385_a = t6381_a;
+		int t6386_o = t6382_o + frame;
+		int t6387_n = t6383_n - frame;
+		for (int t6388_i = 0; t6388_i < t6387_n; t6388_i++) {
+			String member = t6385_a[t6386_o + t6388_i]!;
 			{
 				int index = this.idIndex(member);
 				if (!this._global.getItem(index)) {
@@ -1085,15 +1085,15 @@ final class AgentflowParser {
 				}
 			}
 		}
-		int t6340_p = this._flows.asSpan();
-		List<AgentflowFlow?> t6337_a = this._flows._items ?? (const <AgentflowFlow?>[]);
-		int t6338_o = t6340_p ~/ 67108864;
-		int t6339_n = t6340_p % 67108864;
-		List<AgentflowFlow?> t6341_a = t6337_a;
-		int t6342_o = t6338_o;
-		int t6343_n = t6339_n;
-		for (int t6344_i = 0; t6344_i < t6343_n; t6344_i++) {
-			AgentflowFlow flow = t6341_a[t6342_o + t6344_i]!;
+		int t6392_p = this._flows.asSpan();
+		List<AgentflowFlow?> t6389_a = this._flows._items ?? (const <AgentflowFlow?>[]);
+		int t6390_o = t6392_p ~/ 67108864;
+		int t6391_n = t6392_p % 67108864;
+		List<AgentflowFlow?> t6393_a = t6389_a;
+		int t6394_o = t6390_o;
+		int t6395_n = t6391_n;
+		for (int t6396_i = 0; t6396_i < t6395_n; t6396_i++) {
+			AgentflowFlow flow = t6393_a[t6394_o + t6396_i]!;
 			{
 				for (int i = flow.nodes.length - 1; i >= 0; i--) {
 					if (this.lookupFlag(chars(flow.nodes[i]), 0, flow.nodes[i].length, this._global)) {
@@ -1136,30 +1136,30 @@ final class AgentflowParser {
 		if (!this.readText(AgentflowParser.isTextNoTagsToken, 0, Int32List(1))) {
 			return false;
 		}
-		int t6348_p = this._scratch.asSpan();
-		Uint16List t6345_a = this._scratch._items ?? emptyU16;
-		int t6346_o = t6348_p ~/ 67108864;
-		int t6347_n = t6348_p % 67108864;
-		int t6352_p = AgentflowParser.trimJs(t6345_a, t6346_o, t6347_n);
-		Uint16List t6349_a = t6345_a;
-		int t6350_o = t6352_p ~/ 67108864;
-		int t6351_n = t6352_p % 67108864;
-		String id = this.makeString(t6349_a, t6350_o, t6351_n);
+		int t6400_p = this._scratch.asSpan();
+		Uint16List t6397_a = this._scratch._items ?? emptyU16;
+		int t6398_o = t6400_p ~/ 67108864;
+		int t6399_n = t6400_p % 67108864;
+		int t6404_p = AgentflowParser.trimJs(t6397_a, t6398_o, t6399_n);
+		Uint16List t6401_a = t6397_a;
+		int t6402_o = t6404_p ~/ 67108864;
+		int t6403_n = t6404_p % 67108864;
+		String id = this.makeString(t6401_a, t6402_o, t6403_n);
 		String title = "";
 		if (this.peek == 76) {
 			this._at++;
 			if (!this.readText(AgentflowParser.isTextToken, 1, Int32List(1))) {
 				return false;
 			}
-			int t6356_p = this._scratch.asSpan();
-			Uint16List t6353_a = this._scratch._items ?? emptyU16;
-			int t6354_o = t6356_p ~/ 67108864;
-			int t6355_n = t6356_p % 67108864;
-			int t6360_p = AgentflowParser.trimJs(t6353_a, t6354_o, t6355_n);
-			Uint16List t6357_a = t6353_a;
-			int t6358_o = t6360_p ~/ 67108864;
-			int t6359_n = t6360_p % 67108864;
-			title = this.makeString(t6357_a, t6358_o, t6359_n);
+			int t6408_p = this._scratch.asSpan();
+			Uint16List t6405_a = this._scratch._items ?? emptyU16;
+			int t6406_o = t6408_p ~/ 67108864;
+			int t6407_n = t6408_p % 67108864;
+			int t6412_p = AgentflowParser.trimJs(t6405_a, t6406_o, t6407_n);
+			Uint16List t6409_a = t6405_a;
+			int t6410_o = t6412_p ~/ 67108864;
+			int t6411_n = t6412_p % 67108864;
+			title = this.makeString(t6409_a, t6410_o, t6411_n);
 			if (this.peek != 77) {
 				return this.fail("'SQE'", null);
 			}
@@ -1283,8 +1283,8 @@ final class AgentflowParser {
 			return false;
 		}
 		value[0] = AgentflowParser.withoutPrototypeKeys(value[0]!);
-		int t6361_p;
-		bool truthy = (((t6361_p = value[0]!.kind) == 5) || (t6361_p == 4)) || PreambleParser.isTruthy(value[0]!);
+		int t6413_p;
+		bool truthy = (((t6413_p = value[0]!.kind) == 5) || (t6413_p == 4)) || PreambleParser.isTruthy(value[0]!);
 		MermaidValue? shapeText = null;
 		String? authored = ((value[0]!.kind == 5) && (((shapeText = value[0]!.getItem("shape")) != null) && (shapeText!.kind == 3))) ? shapeText!.string : null;
 		int flow = this.lookupIndex(chars(id), 0, id.length, this._flowOf);
@@ -1339,8 +1339,8 @@ final class AgentflowParser {
 		if (((label = value[0]!.getItem("label")) != null) && PreambleParser.isTruthy(label!)) {
 			node.label = this.restored(PreambleParser.toJsString(label!));
 			MermaidValue? labelType = null;
-			String t6369_s;
-			node.labelType = (((labelType = value[0]!.getItem("labelType")) != null) && (labelType!.kind == 3)) ? (((t6369_s = labelType!.string) == "string") ? 1 : ((t6369_s == "text") ? 0 : 2)) : 2;
+			String t6421_s;
+			node.labelType = (((labelType = value[0]!.getItem("labelType")) != null) && (labelType!.kind == 3)) ? (((t6421_s = labelType!.string) == "string") ? 1 : ((t6421_s == "text") ? 0 : 2)) : 2;
 		}
 		return true;
 	}
@@ -1361,24 +1361,24 @@ final class AgentflowParser {
 				yaml.addRange(chars("\n}"), 0, 2);
 			}
 			List<MermaidDiagnostic> diagnostics = <MermaidDiagnostic>[];
-			int t6374_p = yaml.asSpan();
-			Uint16List t6371_a = yaml._items ?? emptyU16;
-			int t6372_o = t6374_p ~/ 67108864;
-			int t6373_n = t6374_p % 67108864;
-			if (this.tryReadYaml(t6371_a, t6372_o, t6373_n, diagnostics, value)) {
+			int t6426_p = yaml.asSpan();
+			Uint16List t6423_a = yaml._items ?? emptyU16;
+			int t6424_o = t6426_p ~/ 67108864;
+			int t6425_n = t6426_p % 67108864;
+			if (this.tryReadYaml(t6423_a, t6424_o, t6425_n, diagnostics, value)) {
 				return true;
 			}
 			if (multiline) {
 				yaml.truncate(0);
-				bool t6379_b = AgentflowMetadata.stripLineTrailingCommas(data_a, data_o, data_n, yaml);
-				if (t6379_b) {
-					int t6378_p = yaml.asSpan();
-					Uint16List t6375_a = yaml._items ?? emptyU16;
-					int t6376_o = t6378_p ~/ 67108864;
-					int t6377_n = t6378_p % 67108864;
-					t6379_b = this.tryReadYaml(t6375_a, t6376_o, t6377_n, <MermaidDiagnostic>[], value);
+				bool t6431_b = AgentflowMetadata.stripLineTrailingCommas(data_a, data_o, data_n, yaml);
+				if (t6431_b) {
+					int t6430_p = yaml.asSpan();
+					Uint16List t6427_a = yaml._items ?? emptyU16;
+					int t6428_o = t6430_p ~/ 67108864;
+					int t6429_n = t6430_p % 67108864;
+					t6431_b = this.tryReadYaml(t6427_a, t6428_o, t6429_n, <MermaidDiagnostic>[], value);
 				}
-				if (t6379_b) {
+				if (t6431_b) {
 					return true;
 				}
 			}
@@ -1393,7 +1393,7 @@ final class AgentflowParser {
 		if (AgentflowParser.isEmptyYaml(yaml_a, yaml_o, yaml_n)) {
 			return true;
 		}
-		MermaidValue? read = YamlReader.read(yaml_a, yaml_o, yaml_n, diagnostics, this._context.limits, 1, 1, this._guard.checkpoint, null, false);
+		MermaidValue? read = YamlReader.read(yaml_a, yaml_o, yaml_n, diagnostics, this._context.limits, 1, 1, this._guard.checkpoint, null, false, null);
 		if (read == null) {
 			return false;
 		}
@@ -1412,25 +1412,25 @@ final class AgentflowParser {
 			while ((next < piece_n) && PreambleParser.isSpace(piece_a[piece_o + next])) {
 				next++;
 			}
-			int t6380_o = piece_o + next;
-			int t6381_n = piece_n - next;
+			int t6432_o = piece_o + next;
+			int t6433_n = piece_n - next;
 			piece_a = piece_a;
-			piece_o = t6380_o;
-			piece_n = t6381_n;
+			piece_o = t6432_o;
+			piece_n = t6433_n;
 		}
 		this._scratch.addRange(piece_a, piece_o, piece_n);
 	}
 
 	static bool isEmptyYaml(Uint16List yaml_a, int yaml_o, int yaml_n) {
-		Uint16List t6382_a = yaml_a;
-		int t6383_o = yaml_o;
-		int t6384_n = yaml_n;
-		int t6385_c = 10;
-		int t6386_s = 0;
-		int t6387_e = CharSpan.splitEnd(t6382_a, t6383_o, t6384_n, t6386_s, t6385_c);
-		for (; t6386_s <= t6384_n; t6386_s = t6387_e + 1, t6387_e = CharSpan.splitEnd(t6382_a, t6383_o, t6384_n, t6386_s, t6385_c)) {
+		Uint16List t6434_a = yaml_a;
+		int t6435_o = yaml_o;
+		int t6436_n = yaml_n;
+		int t6437_c = 10;
+		int t6438_s = 0;
+		int t6439_e = CharSpan.splitEnd(t6434_a, t6435_o, t6436_n, t6438_s, t6437_c);
+		for (; t6438_s <= t6436_n; t6438_s = t6439_e + 1, t6439_e = CharSpan.splitEnd(t6434_a, t6435_o, t6436_n, t6438_s, t6437_c)) {
 			{
-				int line_p = AgentflowParser.trimJs(yaml_a, yaml_o + t6386_s, t6387_e - t6386_s);
+				int line_p = AgentflowParser.trimJs(yaml_a, yaml_o + t6438_s, t6439_e - t6438_s);
 				Uint16List line_a = yaml_a;
 				int line_o = line_p ~/ 67108864;
 				int line_n = line_p % 67108864;
@@ -1443,8 +1443,8 @@ final class AgentflowParser {
 	}
 
 	static MermaidValue withoutPrototypeKeys(MermaidValue value) {
-		int t6388_s = value.kind;
-		if (t6388_s == 5) {
+		int t6440_s = value.kind;
+		if (t6440_s == 5) {
 			if (!AgentflowParser.holdsPrototypeKey(value)) {
 				return value;
 			}
@@ -1457,13 +1457,13 @@ final class AgentflowParser {
 				}
 			}
 			return MermaidValue.fromEntries(kept);
-		} else if (t6388_s == 4) {
+		} else if (t6440_s == 4) {
 			List<MermaidValue> items = <MermaidValue>[];
 			bool any = false;
-			List<MermaidValue> t6390_l = value.items;
-			int t6391_n = t6390_l.length;
-			for (int t6392_i = 0; t6392_i < t6391_n; t6392_i++) {
-				MermaidValue item = t6390_l[t6392_i];
+			List<MermaidValue> t6442_l = value.items;
+			int t6443_n = t6442_l.length;
+			for (int t6444_i = 0; t6444_i < t6443_n; t6444_i++) {
+				MermaidValue item = t6442_l[t6444_i];
 				{
 					MermaidValue clean = AgentflowParser.withoutPrototypeKeys(item);
 					any |= !(identical(clean, item));
@@ -1584,11 +1584,11 @@ final class AgentflowParser {
 	}
 
 	bool updateInterpolate(Int32List positions_a, int positions_o, int positions_n, String curve) {
-		Int32List t6397_a = positions_a;
-		int t6398_o = positions_o;
-		int t6399_n = positions_n;
-		for (int t6400_i = 0; t6400_i < t6399_n; t6400_i++) {
-			int position = t6397_a[t6398_o + t6400_i];
+		Int32List t6449_a = positions_a;
+		int t6450_o = positions_o;
+		int t6451_n = positions_n;
+		for (int t6452_i = 0; t6452_i < t6451_n; t6452_i++) {
+			int position = t6449_a[t6450_o + t6452_i];
 			{
 				if (position == (-1)) {
 					this._document.defaultInterpolate = curve;
@@ -1603,19 +1603,19 @@ final class AgentflowParser {
 	}
 
 	bool updateEdgeStyles(Int32List positions_a, int positions_o, int positions_n, List<String?> styles_a, int styles_o, int styles_n) {
-		Int32List t6401_a = positions_a;
-		int t6402_o = positions_o;
-		int t6403_n = positions_n;
-		for (int t6404_i = 0; t6404_i < t6403_n; t6404_i++) {
-			int position = t6401_a[t6402_o + t6404_i];
+		Int32List t6453_a = positions_a;
+		int t6454_o = positions_o;
+		int t6455_n = positions_n;
+		for (int t6456_i = 0; t6456_i < t6455_n; t6456_i++) {
+			int position = t6453_a[t6454_o + t6456_i];
 			{
 				if (position == (-1)) {
 					this._document.defaultEdgeStyles = <String>[];
-					List<String?> t6405_a = styles_a;
-					int t6406_o = styles_o;
-					int t6407_n = styles_n;
-					for (int t6408_i = 0; t6408_i < t6407_n; t6408_i++) {
-						String style = t6405_a[t6406_o + t6408_i]!;
+					List<String?> t6457_a = styles_a;
+					int t6458_o = styles_o;
+					int t6459_n = styles_n;
+					for (int t6460_i = 0; t6460_i < t6459_n; t6460_i++) {
+						String style = t6457_a[t6458_o + t6460_i]!;
 						{
 							this._document.defaultEdgeStyles!.add(this.restored(style));
 						}
@@ -1627,11 +1627,11 @@ final class AgentflowParser {
 				}
 				List<String> edgeStyles = <String>[];
 				bool hasFill = false;
-				List<String?> t6409_a = styles_a;
-				int t6410_o = styles_o;
-				int t6411_n = styles_n;
-				for (int t6412_i = 0; t6412_i < t6411_n; t6412_i++) {
-					String style = t6409_a[t6410_o + t6412_i]!;
+				List<String?> t6461_a = styles_a;
+				int t6462_o = styles_o;
+				int t6463_n = styles_n;
+				for (int t6464_i = 0; t6464_i < t6463_n; t6464_i++) {
+					String style = t6461_a[t6462_o + t6464_i]!;
 					{
 						edgeStyles.add(this.restored(style));
 						hasFill |= style.startsWith("fill");
@@ -1650,17 +1650,17 @@ final class AgentflowParser {
 		PooledList<String> pieces = PooledList<String>.ofInt(styles_n + 2);
 		try {
 			this.splitClassStyles(styles_a, styles_o, styles_n, pieces);
-			Uint16List t6414_a = chars(ids);
-			int t6415_o = 0;
-			int t6416_n = ids.length;
-			int t6417_c = 44;
-			int t6418_s = 0;
-			int t6419_e = CharSpan.splitEnd(t6414_a, t6415_o, t6416_n, t6418_s, t6417_c);
-			for (; t6418_s <= t6416_n; t6418_s = t6419_e + 1, t6419_e = CharSpan.splitEnd(t6414_a, t6415_o, t6416_n, t6418_s, t6417_c)) {
+			Uint16List t6466_a = chars(ids);
+			int t6467_o = 0;
+			int t6468_n = ids.length;
+			int t6469_c = 44;
+			int t6470_s = 0;
+			int t6471_e = CharSpan.splitEnd(t6466_a, t6467_o, t6468_n, t6470_s, t6469_c);
+			for (; t6470_s <= t6468_n; t6470_s = t6471_e + 1, t6471_e = CharSpan.splitEnd(t6466_a, t6467_o, t6468_n, t6470_s, t6469_c)) {
 				{
 					Uint16List classId_a = chars(ids);
-					int classId_o = t6418_s;
-					int classId_n = t6419_e - t6418_s;
+					int classId_o = t6470_s;
+					int classId_n = t6471_e - t6470_s;
 					AgentflowClass target;
 					Int32List index = Int32List(1);
 					if (this._classIds.tryGetIndex(classId_a, classId_o, classId_n, index)) {
@@ -1669,13 +1669,13 @@ final class AgentflowParser {
 						target = AgentflowClass(this._classIds.getItem(this._classIds.getOrAddCharSpan(classId_a, classId_o, classId_n)));
 						this._classes.add(target);
 					}
-					List<String> t6420_l = target.styles;
-					int t6424_p = pieces.asSpan();
-					List<String?> t6421_a = pieces._items ?? (const <String?>[]);
-					int t6422_o = t6424_p ~/ 67108864;
-					int t6423_n = t6424_p % 67108864;
-					for (int t6425_i = 0; t6425_i < t6423_n; t6425_i++) {
-						t6420_l.add(t6421_a[t6422_o + t6425_i]!);
+					List<String> t6472_l = target.styles;
+					int t6476_p = pieces.asSpan();
+					List<String?> t6473_a = pieces._items ?? (const <String?>[]);
+					int t6474_o = t6476_p ~/ 67108864;
+					int t6475_n = t6476_p % 67108864;
+					for (int t6477_i = 0; t6477_i < t6475_n; t6477_i++) {
+						t6472_l.add(t6473_a[t6474_o + t6477_i]!);
 					}
 				}
 			}
@@ -1703,11 +1703,11 @@ final class AgentflowParser {
 			while ((found = CharSpan.indexOf(rest_a, rest_o, rest_n, chars("\\,"), 0, 2)) >= 0) {
 				escaped.addRange(rest_a, rest_o, found);
 				escaped.addRange(chars("\u00a7\u00a7\u00a7"), 0, 3);
-				int t6427_o = rest_o + (found + 2);
-				int t6428_n = rest_n - (found + 2);
+				int t6479_o = rest_o + (found + 2);
+				int t6480_n = rest_n - (found + 2);
 				rest_a = rest_a;
-				rest_o = t6427_o;
-				rest_n = t6428_n;
+				rest_o = t6479_o;
+				rest_n = t6480_n;
 			}
 			escaped.addRange(rest_a, rest_o, rest_n);
 			this._scratch.truncate(0);
@@ -1720,24 +1720,24 @@ final class AgentflowParser {
 					this._scratch.add(44);
 					at += "\u00a7\u00a7\u00a7".length - 1;
 				} else {
-					int t6429_p;
-					if (((t6429_p = text_a[text_o + at]) == 44) || (t6429_p == 59)) {
-						int t6433_p = this._scratch.asSpan();
-						Uint16List t6430_a = this._scratch._items ?? emptyU16;
-						int t6431_o = t6433_p ~/ 67108864;
-						int t6432_n = t6433_p % 67108864;
-						pieces.add(this.makeString(t6430_a, t6431_o, t6432_n));
+					int t6481_p;
+					if (((t6481_p = text_a[text_o + at]) == 44) || (t6481_p == 59)) {
+						int t6485_p = this._scratch.asSpan();
+						Uint16List t6482_a = this._scratch._items ?? emptyU16;
+						int t6483_o = t6485_p ~/ 67108864;
+						int t6484_n = t6485_p % 67108864;
+						pieces.add(this.makeString(t6482_a, t6483_o, t6484_n));
 						this._scratch.truncate(0);
 					} else {
 						this._scratch.add(text_a[text_o + at]);
 					}
 				}
 			}
-			int t6437_p = this._scratch.asSpan();
-			Uint16List t6434_a = this._scratch._items ?? emptyU16;
-			int t6435_o = t6437_p ~/ 67108864;
-			int t6436_n = t6437_p % 67108864;
-			pieces.add(this.makeString(t6434_a, t6435_o, t6436_n));
+			int t6489_p = this._scratch.asSpan();
+			Uint16List t6486_a = this._scratch._items ?? emptyU16;
+			int t6487_o = t6489_p ~/ 67108864;
+			int t6488_n = t6489_p % 67108864;
+			pieces.add(this.makeString(t6486_a, t6487_o, t6488_n));
 		} finally {
 			joined.dispose();
 			escaped.dispose();
@@ -1745,46 +1745,46 @@ final class AgentflowParser {
 	}
 
 	void setClass(String ids, String className) {
-		Uint16List t6438_a = chars(ids);
-		int t6439_o = 0;
-		int t6440_n = ids.length;
-		int t6441_c = 44;
-		int t6442_s = 0;
-		int t6443_e = CharSpan.splitEnd(t6438_a, t6439_o, t6440_n, t6442_s, t6441_c);
-		for (; t6442_s <= t6440_n; t6442_s = t6443_e + 1, t6443_e = CharSpan.splitEnd(t6438_a, t6439_o, t6440_n, t6442_s, t6441_c)) {
+		Uint16List t6490_a = chars(ids);
+		int t6491_o = 0;
+		int t6492_n = ids.length;
+		int t6493_c = 44;
+		int t6494_s = 0;
+		int t6495_e = CharSpan.splitEnd(t6490_a, t6491_o, t6492_n, t6494_s, t6493_c);
+		for (; t6494_s <= t6492_n; t6494_s = t6495_e + 1, t6495_e = CharSpan.splitEnd(t6490_a, t6491_o, t6492_n, t6494_s, t6493_c)) {
 			{
 				Uint16List id_a = chars(ids);
-				int id_o = t6442_s;
-				int id_n = t6443_e - t6442_s;
-				int t6444_p;
-				if ((t6444_p = this.lookupIndex(id_a, id_o, id_n, this._nodeOf)) >= 0) {
-					this._nodes.getItem(t6444_p).classes.add(className);
+				int id_o = t6494_s;
+				int id_n = t6495_e - t6494_s;
+				int t6496_p;
+				if ((t6496_p = this.lookupIndex(id_a, id_o, id_n, this._nodeOf)) >= 0) {
+					this._nodes.getItem(t6496_p).classes.add(className);
 				}
-				int t6445_p;
-				if ((t6445_p = this.lookupIndex(id_a, id_o, id_n, this._edgeOf)) >= 0) {
-					this._edges.getItem(t6445_p).classes.add(className);
+				int t6497_p;
+				if ((t6497_p = this.lookupIndex(id_a, id_o, id_n, this._edgeOf)) >= 0) {
+					this._edges.getItem(t6497_p).classes.add(className);
 				}
-				int t6446_p;
-				if ((t6446_p = this.lookupIndex(id_a, id_o, id_n, this._flowOf)) >= 0) {
-					this._flows.getItem(t6446_p).classes.add(className);
+				int t6498_p;
+				if ((t6498_p = this.lookupIndex(id_a, id_o, id_n, this._flowOf)) >= 0) {
+					this._flows.getItem(t6498_p).classes.add(className);
 				}
 			}
 		}
 	}
 
 	void setLink(Uint16List ids_a, int ids_o, int ids_n, String link, String? target) {
-		Uint16List t6447_a = ids_a;
-		int t6448_o = ids_o;
-		int t6449_n = ids_n;
-		int t6450_c = 44;
-		int t6451_s = 0;
-		int t6452_e = CharSpan.splitEnd(t6447_a, t6448_o, t6449_n, t6451_s, t6450_c);
-		for (; t6451_s <= t6449_n; t6451_s = t6452_e + 1, t6452_e = CharSpan.splitEnd(t6447_a, t6448_o, t6449_n, t6451_s, t6450_c)) {
+		Uint16List t6499_a = ids_a;
+		int t6500_o = ids_o;
+		int t6501_n = ids_n;
+		int t6502_c = 44;
+		int t6503_s = 0;
+		int t6504_e = CharSpan.splitEnd(t6499_a, t6500_o, t6501_n, t6503_s, t6502_c);
+		for (; t6503_s <= t6501_n; t6503_s = t6504_e + 1, t6504_e = CharSpan.splitEnd(t6499_a, t6500_o, t6501_n, t6503_s, t6502_c)) {
 			{
-				int t6453_p;
-				if ((t6453_p = this.lookupIndex(ids_a, ids_o + t6451_s, t6452_e - t6451_s, this._nodeOf)) >= 0) {
-					this._nodes.getItem(t6453_p).link = link;
-					this._nodes.getItem(t6453_p).linkTarget = target;
+				int t6505_p;
+				if ((t6505_p = this.lookupIndex(ids_a, ids_o + t6503_s, t6504_e - t6503_s, this._nodeOf)) >= 0) {
+					this._nodes.getItem(t6505_p).link = link;
+					this._nodes.getItem(t6505_p).linkTarget = target;
 				}
 			}
 		}
@@ -1819,11 +1819,11 @@ final class AgentflowParser {
 		int existing = this._flowOf.getItem(idIndex);
 		AgentflowFlow flow;
 		if (existing < 0) {
-			AgentflowFlow t6454_new = AgentflowFlow(id!);
-			t6454_new.title = title;
-			t6454_new.labelType = titleType;
-			t6454_new.direction = direction;
-			flow = t6454_new;
+			AgentflowFlow t6506_new = AgentflowFlow(id!);
+			t6506_new.title = title;
+			t6506_new.labelType = titleType;
+			t6506_new.direction = direction;
+			flow = t6506_new;
 		} else {
 			flow = this._flows.getItem(existing);
 			if (title.length > 0) {
@@ -1835,13 +1835,13 @@ final class AgentflowParser {
 		}
 		int target = (existing >= 0) ? existing : this._flows.count;
 		this._stamp++;
-		int t6458_p = this._members.asSpan();
-		List<String?> t6455_a = this._members._items ?? (const <String?>[]);
-		int t6456_o = t6458_p ~/ 67108864;
-		int t6457_n = t6458_p % 67108864;
-		List<String?> members_a = t6455_a;
-		int members_o = t6456_o + frame;
-		int members_n = t6457_n - frame;
+		int t6510_p = this._members.asSpan();
+		List<String?> t6507_a = this._members._items ?? (const <String?>[]);
+		int t6508_o = t6510_p ~/ 67108864;
+		int t6509_n = t6510_p % 67108864;
+		List<String?> members_a = t6507_a;
+		int members_o = t6508_o + frame;
+		int members_n = t6509_n - frame;
 		for (int i = 0; i < members_n; i++) {
 			int member = this.idIndex(members_a[members_o + i]!);
 			if (this._seenIn.getItem(member) == this._stamp) {
@@ -1853,10 +1853,10 @@ final class AgentflowParser {
 			}
 			flow.nodes.add(this._ids.getItem(member));
 		}
-		List<String> t6459_l = flow.nodes;
-		int t6460_n = t6459_l.length;
-		for (int t6461_i = 0; t6461_i < t6460_n; t6461_i++) {
-			String member = t6459_l[t6461_i];
+		List<String> t6511_l = flow.nodes;
+		int t6512_n = t6511_l.length;
+		for (int t6513_i = 0; t6513_i < t6512_n; t6513_i++) {
+			String member = t6511_l[t6513_i];
 			{
 				int index = this.idIndex(member);
 				if (this._memberOf.getItem(index) < 0) {
@@ -1877,71 +1877,71 @@ final class AgentflowParser {
 	}
 
 	bool finish() {
-		int t6465_p = this._tooltips.asSpan();
-		List<(String, String)?> t6462_a = this._tooltips._items ?? (List<(String, String)?>.empty());
-		int t6463_o = t6465_p ~/ 67108864;
-		int t6464_n = t6465_p % 67108864;
-		List<(String, String)?> t6466_a = t6462_a;
-		int t6467_o = t6463_o;
-		int t6468_n = t6464_n;
-		for (int t6469_i = 0; t6469_i < t6468_n; t6469_i++) {
-			(String, String) tooltip = t6466_a[t6467_o + t6469_i]!;
+		int t6517_p = this._tooltips.asSpan();
+		List<(String, String)?> t6514_a = this._tooltips._items ?? (List<(String, String)?>.empty());
+		int t6515_o = t6517_p ~/ 67108864;
+		int t6516_n = t6517_p % 67108864;
+		List<(String, String)?> t6518_a = t6514_a;
+		int t6519_o = t6515_o;
+		int t6520_n = t6516_n;
+		for (int t6521_i = 0; t6521_i < t6520_n; t6521_i++) {
+			(String, String) tooltip = t6518_a[t6519_o + t6521_i]!;
 			{
-				int t6470_p;
-				if ((t6470_p = this.lookupIndex(chars(tooltip.$1), 0, tooltip.$1.length, this._nodeOf)) >= 0) {
-					this._nodes.getItem(t6470_p).tooltip = tooltip.$2;
+				int t6522_p;
+				if ((t6522_p = this.lookupIndex(chars(tooltip.$1), 0, tooltip.$1.length, this._nodeOf)) >= 0) {
+					this._nodes.getItem(t6522_p).tooltip = tooltip.$2;
 				}
 			}
 		}
-		List<AgentflowNode> t6471_l = this._document.nodes;
-		int t6475_p = this._nodes.asSpan();
-		List<AgentflowNode?> t6472_a = this._nodes._items ?? (const <AgentflowNode?>[]);
-		int t6473_o = t6475_p ~/ 67108864;
-		int t6474_n = t6475_p % 67108864;
-		for (int t6476_i = 0; t6476_i < t6474_n; t6476_i++) {
-			t6471_l.add(t6472_a[t6473_o + t6476_i]!);
+		List<AgentflowNode> t6523_l = this._document.nodes;
+		int t6527_p = this._nodes.asSpan();
+		List<AgentflowNode?> t6524_a = this._nodes._items ?? (const <AgentflowNode?>[]);
+		int t6525_o = t6527_p ~/ 67108864;
+		int t6526_n = t6527_p % 67108864;
+		for (int t6528_i = 0; t6528_i < t6526_n; t6528_i++) {
+			t6523_l.add(t6524_a[t6525_o + t6528_i]!);
 		}
-		List<AgentflowEdge> t6477_l = this._document.edges;
-		int t6481_p = this._edges.asSpan();
-		List<AgentflowEdge?> t6478_a = this._edges._items ?? (const <AgentflowEdge?>[]);
-		int t6479_o = t6481_p ~/ 67108864;
-		int t6480_n = t6481_p % 67108864;
-		for (int t6482_i = 0; t6482_i < t6480_n; t6482_i++) {
-			t6477_l.add(t6478_a[t6479_o + t6482_i]!);
+		List<AgentflowEdge> t6529_l = this._document.edges;
+		int t6533_p = this._edges.asSpan();
+		List<AgentflowEdge?> t6530_a = this._edges._items ?? (const <AgentflowEdge?>[]);
+		int t6531_o = t6533_p ~/ 67108864;
+		int t6532_n = t6533_p % 67108864;
+		for (int t6534_i = 0; t6534_i < t6532_n; t6534_i++) {
+			t6529_l.add(t6530_a[t6531_o + t6534_i]!);
 		}
-		List<AgentflowFlow> t6483_l = this._document.flows;
-		int t6487_p = this._flows.asSpan();
-		List<AgentflowFlow?> t6484_a = this._flows._items ?? (const <AgentflowFlow?>[]);
-		int t6485_o = t6487_p ~/ 67108864;
-		int t6486_n = t6487_p % 67108864;
-		for (int t6488_i = 0; t6488_i < t6486_n; t6488_i++) {
-			t6483_l.add(t6484_a[t6485_o + t6488_i]!);
+		List<AgentflowFlow> t6535_l = this._document.flows;
+		int t6539_p = this._flows.asSpan();
+		List<AgentflowFlow?> t6536_a = this._flows._items ?? (const <AgentflowFlow?>[]);
+		int t6537_o = t6539_p ~/ 67108864;
+		int t6538_n = t6539_p % 67108864;
+		for (int t6540_i = 0; t6540_i < t6538_n; t6540_i++) {
+			t6535_l.add(t6536_a[t6537_o + t6540_i]!);
 		}
-		List<AgentflowClass> t6489_l = this._document.classes;
-		int t6493_p = this._classes.asSpan();
-		List<AgentflowClass?> t6490_a = this._classes._items ?? (const <AgentflowClass?>[]);
-		int t6491_o = t6493_p ~/ 67108864;
-		int t6492_n = t6493_p % 67108864;
-		for (int t6494_i = 0; t6494_i < t6492_n; t6494_i++) {
-			t6489_l.add(t6490_a[t6491_o + t6494_i]!);
+		List<AgentflowClass> t6541_l = this._document.classes;
+		int t6545_p = this._classes.asSpan();
+		List<AgentflowClass?> t6542_a = this._classes._items ?? (const <AgentflowClass?>[]);
+		int t6543_o = t6545_p ~/ 67108864;
+		int t6544_n = t6545_p % 67108864;
+		for (int t6546_i = 0; t6546_i < t6544_n; t6546_i++) {
+			t6541_l.add(t6542_a[t6543_o + t6546_i]!);
 		}
 		return true;
 	}
 
 	String label(Uint16List text_a, int text_o, int text_n) {
-		int t6498_p = AgentflowParser.trimJs(text_a, text_o, text_n);
-		Uint16List t6495_a = text_a;
-		int t6496_o = t6498_p ~/ 67108864;
-		int t6497_n = t6498_p % 67108864;
-		text_a = t6495_a;
-		text_o = t6496_o;
-		text_n = t6497_n;
+		int t6550_p = AgentflowParser.trimJs(text_a, text_o, text_n);
+		Uint16List t6547_a = text_a;
+		int t6548_o = t6550_p ~/ 67108864;
+		int t6549_n = t6550_p % 67108864;
+		text_a = t6547_a;
+		text_o = t6548_o;
+		text_n = t6549_n;
 		if (((text_n >= 2) && (text_a[text_o] == 34)) && (text_a[text_o + (text_n - 1)] == 34)) {
-			int t6499_o = text_o + 1;
-			int t6500_n = (text_n - 1) - 1;
+			int t6551_o = text_o + 1;
+			int t6552_n = (text_n - 1) - 1;
 			text_a = text_a;
-			text_o = t6499_o;
-			text_n = t6500_n;
+			text_o = t6551_o;
+			text_n = t6552_n;
 		}
 		return this.makeString(text_a, text_o, text_n);
 	}
@@ -1953,11 +1953,11 @@ final class AgentflowParser {
 		PooledChars restored = PooledChars.ofInt(text_n);
 		try {
 			FlowchartText.restore(text_a, text_o, text_n, restored);
-			int t6505_p = restored.asSpan();
-			Uint16List t6502_a = restored._items ?? emptyU16;
-			int t6503_o = t6505_p ~/ 67108864;
-			int t6504_n = t6505_p % 67108864;
-			return String.fromCharCodes(t6502_a, t6503_o, t6503_o + t6504_n);
+			int t6557_p = restored.asSpan();
+			Uint16List t6554_a = restored._items ?? emptyU16;
+			int t6555_o = t6557_p ~/ 67108864;
+			int t6556_n = t6557_p % 67108864;
+			return String.fromCharCodes(t6554_a, t6555_o, t6555_o + t6556_n);
 		} finally {
 			restored.dispose();
 		}
@@ -1976,11 +1976,11 @@ final class AgentflowParser {
 	}
 
 	static bool isBlank(Uint16List text_a, int text_o, int text_n) {
-		int t6509_p = AgentflowParser.trimJs(text_a, text_o, text_n);
-		Uint16List t6506_a = text_a;
-		int t6507_o = t6509_p ~/ 67108864;
-		int t6508_n = t6509_p % 67108864;
-		return t6508_n == 0;
+		int t6561_p = AgentflowParser.trimJs(text_a, text_o, text_n);
+		Uint16List t6558_a = text_a;
+		int t6559_o = t6561_p ~/ 67108864;
+		int t6560_n = t6561_p % 67108864;
+		return t6560_n == 0;
 	}
 
 	static String normalizeDirection(Uint16List direction_a, int direction_o, int direction_n) {
@@ -2003,11 +2003,11 @@ final class AgentflowParser {
 	void report(Uint16List source_a, int source_o, int source_n, int bodyStart) {
 		AgentflowToken token = this.tokens_a[this._tokens_o + math.min(this._errorAt, this._tokens_n - 1)]!;
 		int offset = math.min(token.start, this._text_n);
-		(int, int) t6510_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
-		int line = t6510_t.$1;
-		int column = t6510_t.$2;
-		(int, int) t6511_t = TextPosition.of(source_a, source_o, source_n, bodyStart);
-		int bodyLine = t6511_t.$1;
+		(int, int) t6562_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
+		int line = t6562_t.$1;
+		int column = t6562_t.$2;
+		(int, int) t6563_t = TextPosition.of(source_a, source_o, source_n, bodyStart);
+		int bodyLine = t6563_t.$1;
 		int sourceLine = (line + bodyLine) - 1;
 		String message;
 		if (token.kind == 1) {
@@ -2023,10 +2023,10 @@ final class AgentflowParser {
 	String excerpt(int offset) {
 		int lineStart = CharSpan.lastIndexOfCharSpanChar(this.text_a, this._text_o, offset, 10) + 1;
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.text_a, this._text_o + offset, this._text_n - offset, 10);
-		int t6512_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
+		int t6564_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
 		Uint16List line_a = this.text_a;
 		int line_o = this._text_o + lineStart;
-		int line_n = t6512_s - lineStart;
+		int line_n = t6564_s - lineStart;
 		return "${String.fromCharCodes(line_a, line_o, line_o + line_n)}\n${StringRepeat.repeat(45, offset - lineStart)}^";
 	}
 

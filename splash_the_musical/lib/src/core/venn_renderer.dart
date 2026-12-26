@@ -27,10 +27,10 @@ abstract final class VennRenderer {
 		svg.startElementString("g");
 		svg.writeAttributeStringT<SvgTranslate>("transform", SvgTranslate.ofDoubleDoubleString(0.0, layout.offsetY, ", "));
 		bool animates = (svg.recordsLayers || (animation != null)) || (states != null);
-		List<VennAreaDrawing> t17316_l = layout.areas;
-		int t17317_n = t17316_l.length;
-		for (int t17318_i = 0; t17318_i < t17317_n; t17318_i++) {
-			VennAreaDrawing area = t17316_l[t17318_i];
+		List<VennAreaDrawing> t17483_l = layout.areas;
+		int t17484_n = t17483_l.length;
+		for (int t17485_i = 0; t17485_i < t17484_n; t17485_i++) {
+			VennAreaDrawing area = t17483_l[t17485_i];
 			{
 				String? id = animates ? VennAnimation.id(area.sets) : null;
 				if (((id != null) && (area.sets.length > 1)) && (states != null)) {
@@ -75,10 +75,10 @@ abstract final class VennRenderer {
 		if (layout.hasTextNodes) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "venn-text-nodes");
-			List<VennTextAreaDrawing> t17322_l = layout.textAreas;
-			int t17323_n = t17322_l.length;
-			for (int t17324_i = 0; t17324_i < t17323_n; t17324_i++) {
-				VennTextAreaDrawing textArea = t17322_l[t17324_i];
+			List<VennTextAreaDrawing> t17489_l = layout.textAreas;
+			int t17490_n = t17489_l.length;
+			for (int t17491_i = 0; t17491_i < t17490_n; t17491_i++) {
+				VennTextAreaDrawing textArea = t17489_l[t17491_i];
 				{
 					String? id = animates ? VennRenderer.textAreaId(layout, textArea) : null;
 					bool animated = VennRenderer.begin(svg, id, animation);
@@ -114,10 +114,10 @@ abstract final class VennRenderer {
 	}
 
 	static String? textAreaId(VennLayout layout, VennTextAreaDrawing textArea) {
-		List<VennAreaDrawing> t17325_l = layout.areas;
-		int t17326_n = t17325_l.length;
-		for (int t17327_i = 0; t17327_i < t17326_n; t17327_i++) {
-			VennAreaDrawing area = t17325_l[t17327_i];
+		List<VennAreaDrawing> t17492_l = layout.areas;
+		int t17493_n = t17492_l.length;
+		for (int t17494_i = 0; t17494_i < t17493_n; t17494_i++) {
+			VennAreaDrawing area = t17492_l[t17494_i];
 			{
 				if (VennWriter.sameIds(area.sets, textArea.sets)) {
 					return VennAnimation.id(textArea.sets);
@@ -128,14 +128,14 @@ abstract final class VennRenderer {
 	}
 
 	static VennAreaDrawing? circle(VennLayout layout, String set) {
-		List<VennAreaDrawing> t17328_l = layout.areas;
-		int t17329_n = t17328_l.length;
-		for (int t17330_i = 0; t17330_i < t17329_n; t17330_i++) {
-			VennAreaDrawing area = t17328_l[t17330_i];
+		List<VennAreaDrawing> t17495_l = layout.areas;
+		int t17496_n = t17495_l.length;
+		for (int t17497_i = 0; t17497_i < t17496_n; t17497_i++) {
+			VennAreaDrawing area = t17495_l[t17497_i];
 			{
-				String t17332_p;
-				List<String> t17331_p;
-				if ((((t17331_p = area.sets) != null) && ((t17331_p.length == 1) && ((identical(t17332_p = t17331_p[0], t17332_p)) || true))) && (t17332_p == set)) {
+				String t17499_p;
+				List<String> t17498_p;
+				if ((((t17498_p = area.sets) != null) && ((t17498_p.length == 1) && ((identical(t17499_p = t17498_p[0], t17499_p)) || true))) && (t17499_p == set)) {
 					return area;
 				}
 			}
@@ -144,10 +144,10 @@ abstract final class VennRenderer {
 	}
 
 	static void writeRegionSvgWriterVennLayoutVennAreaDrawing(SvgWriter svg, VennLayout layout, VennAreaDrawing area) {
-		List<String> t17333_l = area.sets;
-		int t17334_n = t17333_l.length;
-		for (int t17335_i = 0; t17335_i < t17334_n; t17335_i++) {
-			String set = t17333_l[t17335_i];
+		List<String> t17500_l = area.sets;
+		int t17501_n = t17500_l.length;
+		for (int t17502_i = 0; t17502_i < t17501_n; t17502_i++) {
+			String set = t17500_l[t17502_i];
 			{
 				VennAreaDrawing? circle = null;
 				if ((!(((circle = VennRenderer.circle(layout, set)) != null) && (circle!.fill != null))) || (!SvgValues.isAllowedPaint(chars(circle!.fill!), 0, circle!.fill!.length))) {
@@ -165,15 +165,15 @@ abstract final class VennRenderer {
 
 	static void writeStates(VennLayout layout, SvgWriter svg, StateDrawing states) {
 		List<(String, ShapeBounds)> drawn = <(String, ShapeBounds)>[];
-		List<VennAreaDrawing> t17338_l = layout.areas;
-		int t17339_n = t17338_l.length;
-		for (int t17340_i = 0; t17340_i < t17339_n; t17340_i++) {
-			VennAreaDrawing area = t17338_l[t17340_i];
+		List<VennAreaDrawing> t17505_l = layout.areas;
+		int t17506_n = t17505_l.length;
+		for (int t17507_i = 0; t17507_i < t17506_n; t17507_i++) {
+			VennAreaDrawing area = t17505_l[t17507_i];
 			{
 				String id = VennAnimation.id(area.sets);
-				ShapeBounds? t17341_p = null;
-				if (states.drawsString(id) && ((t17341_p = VennAnimation.box(area)) != null)) {
-					drawn.add((id, t17341_p!));
+				ShapeBounds? t17508_p = null;
+				if (states.drawsString(id) && ((t17508_p = VennAnimation.box(area)) != null)) {
+					drawn.add((id, t17508_p!));
 				}
 			}
 		}
@@ -182,12 +182,12 @@ abstract final class VennRenderer {
 		}
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "stm-states");
-		List<(String, ShapeBounds)> t17342_l = drawn;
-		int t17343_n = t17342_l.length;
-		for (int t17344_i = 0; t17344_i < t17343_n; t17344_i++) {
-			(String, ShapeBounds) t17345_e = t17342_l[t17344_i];
-			String id = t17345_e.$1;
-			ShapeBounds box = t17345_e.$2;
+		List<(String, ShapeBounds)> t17509_l = drawn;
+		int t17510_n = t17509_l.length;
+		for (int t17511_i = 0; t17511_i < t17510_n; t17511_i++) {
+			(String, ShapeBounds) t17512_e = t17509_l[t17511_i];
+			String id = t17512_e.$1;
+			ShapeBounds box = t17512_e.$2;
 			{
 				states.writeOn(svg, id!, (box.minX + box.maxX) / 2.0, (box.minY + box.maxY) / 2.0, box.width, box.height);
 			}
@@ -209,17 +209,17 @@ abstract final class VennRenderer {
 			svg.writeAttributeStringString("fill", "none");
 			svg.writeAttributeStringString("stroke", "purple");
 			svg.writeAttributeStringDouble("stroke-width", 1.5 * circle!.scale);
-			SvgValueHandler t17347_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
-			t17347_h.appendFormattedDouble(6.0 * circle!.scale);
-			t17347_h.appendLiteral(" ");
-			t17347_h.appendFormattedDouble(4.0 * circle!.scale);
-			svg.writeAttributeStringSvgValueHandler("stroke-dasharray", t17347_h);
+			SvgValueHandler t17514_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
+			t17514_h.appendFormattedDouble(6.0 * circle!.scale);
+			t17514_h.appendLiteral(" ");
+			t17514_h.appendFormattedDouble(4.0 * circle!.scale);
+			svg.writeAttributeStringSvgValueHandler("stroke-dasharray", t17514_h);
 			svg.endElement();
 		}
-		List<VennTextNodeDrawing> t17348_l = area.nodes;
-		int t17349_n = t17348_l.length;
-		for (int t17350_i = 0; t17350_i < t17349_n; t17350_i++) {
-			VennTextNodeDrawing node = t17348_l[t17350_i];
+		List<VennTextNodeDrawing> t17515_l = area.nodes;
+		int t17516_n = t17515_l.length;
+		for (int t17517_i = 0; t17517_i < t17516_n; t17517_i++) {
+			VennTextNodeDrawing node = t17515_l[t17517_i];
 			{
 				VennDebugCell? cell = null;
 				if ((cell = node.debug) != null) {
@@ -232,11 +232,11 @@ abstract final class VennRenderer {
 					svg.writeAttributeStringString("fill", "none");
 					svg.writeAttributeStringString("stroke", "teal");
 					svg.writeAttributeStringDouble("stroke-width", cell!.scale);
-					SvgValueHandler t17352_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
-					t17352_h.appendFormattedDouble(4.0 * cell!.scale);
-					t17352_h.appendLiteral(" ");
-					t17352_h.appendFormattedDouble(3.0 * cell!.scale);
-					svg.writeAttributeStringSvgValueHandler("stroke-dasharray", t17352_h);
+					SvgValueHandler t17519_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
+					t17519_h.appendFormattedDouble(4.0 * cell!.scale);
+					t17519_h.appendLiteral(" ");
+					t17519_h.appendFormattedDouble(3.0 * cell!.scale);
+					svg.writeAttributeStringSvgValueHandler("stroke-dasharray", t17519_h);
 					svg.endElement();
 				}
 				double centre = node.x + (node.width / 2.0);
@@ -244,12 +244,12 @@ abstract final class VennRenderer {
 				String? nodeClass = null;
 				svg.writeAttributeStringString("class", ((nodeClass = node.styleClass) != null) ? "venn-text-node ${nodeClass!}" : "venn-text-node");
 				svg.writeAttributeStringString("text-anchor", "middle");
-				List<(String, double)> t17354_l = node.lines;
-				int t17355_n = t17354_l.length;
-				for (int t17356_i = 0; t17356_i < t17355_n; t17356_i++) {
-					(String, double) t17357_e = t17354_l[t17356_i];
-					String text = t17357_e.$1;
-					double baseline = t17357_e.$2;
+				List<(String, double)> t17521_l = node.lines;
+				int t17522_n = t17521_l.length;
+				for (int t17523_i = 0; t17523_i < t17522_n; t17523_i++) {
+					(String, double) t17524_e = t17521_l[t17523_i];
+					String text = t17524_e.$1;
+					double baseline = t17524_e.$2;
 					{
 						svg.startElementString("tspan");
 						svg.writeAttributeStringDouble("x", centre);

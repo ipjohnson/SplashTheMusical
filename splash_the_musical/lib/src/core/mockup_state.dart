@@ -38,10 +38,10 @@ final class MockupState {
 
 	static String slugOf(String name) {
 		StringBuffer slug = StringBuffer();
-		String t19318_l = StringTrim.trimString(name);
-		int t19319_n = t19318_l.length;
-		for (int t19320_i = 0; t19320_i < t19319_n; t19320_i++) {
-			int c = t19318_l.codeUnitAt(t19320_i);
+		String t19552_l = StringTrim.trimString(name);
+		int t19553_n = t19552_l.length;
+		for (int t19554_i = 0; t19554_i < t19553_n; t19554_i++) {
+			int c = t19552_l.codeUnitAt(t19554_i);
 			{
 				if (CharCategory.isLetterOrDigit(c)) {
 					(slug..writeCharCode(InvariantCase.toLowerInvariantChar(c)));

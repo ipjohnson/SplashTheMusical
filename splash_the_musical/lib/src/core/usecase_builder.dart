@@ -7,9 +7,9 @@ final class UsecaseBuilder {
 
 	UsecaseBuilder(int? direction) {
 		if (direction != null) {
-			UsecaseDirectionStatement t16534_new = UsecaseDirectionStatement();
-			t16534_new.direction = direction!;
-			this._document.statements.add(t16534_new);
+			UsecaseDirectionStatement t16703_new = UsecaseDirectionStatement();
+			t16703_new.direction = direction!;
+			this._document.statements.add(t16703_new);
 		}
 	}
 
@@ -41,10 +41,10 @@ final class UsecaseBuilder {
 		UsecaseRelation relation = UsecaseRelation();
 		relation.label = (label == null) ? null : (UsecaseText(label!, false));
 		relation.target = UsecaseBuilder.node(target, null);
-		UsecaseNodeStatement t16535_new = UsecaseNodeStatement();
-		t16535_new.node = sourceNode;
-		t16535_new.relation = relation;
-		this._document.statements.add(t16535_new);
+		UsecaseNodeStatement t16704_new = UsecaseNodeStatement();
+		t16704_new.node = sourceNode;
+		t16704_new.relation = relation;
+		this._document.statements.add(t16704_new);
 		return this;
 	}
 
@@ -64,18 +64,18 @@ final class UsecaseBuilder {
 		}
 		UsecaseNode node = UsecaseBuilder.node(id, label);
 		node.square = rectangle;
-		UsecaseNodeStatement t16536_new = UsecaseNodeStatement();
-		t16536_new.node = node;
-		return t16536_new;
+		UsecaseNodeStatement t16705_new = UsecaseNodeStatement();
+		t16705_new.node = node;
+		return t16705_new;
 	}
 
 	static UsecaseNode node(String id, String? label) {
 		if (id == null) {
 			throw ArgumentError("ArgumentNullException: id");
 		}
-		UsecaseNode t16537_new = UsecaseNode();
-		t16537_new.id = id;
-		t16537_new.label = (label == null) ? null : (UsecaseText(label!, false));
-		return t16537_new;
+		UsecaseNode t16706_new = UsecaseNode();
+		t16706_new.id = id;
+		t16706_new.label = (label == null) ? null : (UsecaseText(label!, false));
+		return t16706_new;
 	}
 }

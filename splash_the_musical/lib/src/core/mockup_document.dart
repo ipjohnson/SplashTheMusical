@@ -13,14 +13,27 @@ final class MockupDocument extends MermaidDocument {
 	String? source = null;
 	List<MockupRule> rules = <MockupRule>[];
 	String styleText = "";
+	bool htmlForm = false;
 	List<MockupState> states = <MockupState>[];
 	String preset = "wireframe";
+	String defaultPreset = "wireframe";
+	MockupFile? presetFile = null;
+	List<MockupNamed> uses = <MockupNamed>[];
+	MockupFiles? files = null;
+	List<MockupFile> libraries = <MockupFile>[];
+	Map<String, MockupComponent> visible = <String, MockupComponent>{};
+	List<MermaidDiagnostic> shadowed = <MermaidDiagnostic>[];
+	Set<MockupComponent> drawing = <MockupComponent>{};
 	double canvasWidth = 800.0;
 	double? canvasHeight = null;
 
 	@override
 	String get diagramType {
 		return "mockup";
+	}
+
+	static bool startsWithType(Uint16List text_a, int text_o, int text_n) {
+		return CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("mockup"), 0, 6) && ((text_n == "mockup".length) || CharIsWhiteSpace.isWhiteSpace(text_a[text_o + "mockup".length]));
 	}
 
 	List<MockupElement> get drawn {

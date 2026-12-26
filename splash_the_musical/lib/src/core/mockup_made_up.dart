@@ -72,14 +72,14 @@ abstract final class MockupMadeUp {
 		if (text_n == 0) {
 			return 0;
 		}
-		int t19469_b = text_n + 2;
+		int t19998_b = text_n + 2;
 		StringBuffer words = (StringBuffer()..writeCharCode(32));
 		int previous = 0;
-		Uint16List t19470_a = text_a;
-		int t19471_o = text_o;
-		int t19472_n = text_n;
-		for (int t19473_i = 0; t19473_i < t19472_n; t19473_i++) {
-			int c = t19470_a[t19471_o + t19473_i];
+		Uint16List t19999_a = text_a;
+		int t20000_o = text_o;
+		int t20001_n = text_n;
+		for (int t20002_i = 0; t20002_i < t20001_n; t20002_i++) {
+			int c = t19999_a[t20000_o + t20002_i];
 			{
 				if (!CharCategory.isLetterOrDigit(c)) {
 					if (words.toString().codeUnitAt(words.length - 1) != 32) {
@@ -98,20 +98,20 @@ abstract final class MockupMadeUp {
 			(words..writeCharCode(32));
 		}
 		String spaced = words.toString();
-		List<(int, List<String?>)?> t19474_l = MockupMadeUp.KindWords;
-		int t19475_n = t19474_l.length;
-		for (int t19476_i = 0; t19476_i < t19475_n; t19476_i++) {
-			(int, List<String?>) t19477_e = t19474_l[t19476_i]!;
-			int kind = t19477_e.$1;
-			List<String?> names = t19477_e.$2;
+		List<(int, List<String?>)?> t20003_l = MockupMadeUp.KindWords;
+		int t20004_n = t20003_l.length;
+		for (int t20005_i = 0; t20005_i < t20004_n; t20005_i++) {
+			(int, List<String?>) t20006_e = t20003_l[t20005_i]!;
+			int kind = t20006_e.$1;
+			List<String?> names = t20006_e.$2;
 			{
-				List<String?> t19478_a = names!;
-				int t19479_o = 0;
-				int t19480_n = names!.length;
-				for (int t19481_i = 0; t19481_i < t19480_n; t19481_i++) {
-					String name = t19478_a[t19479_o + t19481_i]!;
+				List<String?> t20007_a = names!;
+				int t20008_o = 0;
+				int t20009_n = names!.length;
+				for (int t20010_i = 0; t20010_i < t20009_n; t20010_i++) {
+					String name = t20007_a[t20008_o + t20010_i]!;
 					{
-						if (spaced.contains(" ${name} ")) {
+						if (MockupMadeUp.hasWord(spaced, name)) {
 							return kind;
 						}
 					}
@@ -119,6 +119,17 @@ abstract final class MockupMadeUp {
 			}
 		}
 		return 0;
+	}
+
+	static bool hasWord(String spaced, String name) {
+		int at = spaced.indexOf(name);
+		while (at >= 0) {
+			if (((spaced.codeUnitAt(at - 1) == 32) && ((at + name.length) < spaced.length)) && (spaced.codeUnitAt(at + name.length) == 32)) {
+				return true;
+			}
+			at = spaced.indexOf(name, at + 1);
+		}
+		return false;
 	}
 
 	static String field(Uint16List field_a, int field_o, int field_n, int person, int seed) {
@@ -132,11 +143,11 @@ abstract final class MockupMadeUp {
 
 	static String caption(Uint16List field_a, int field_o, int field_n) {
 		StringBuffer caption = StringBuffer();
-		Uint16List t19482_a = field_a;
-		int t19483_o = field_o;
-		int t19484_n = field_n;
-		for (int t19485_i = 0; t19485_i < t19484_n; t19485_i++) {
-			int c = t19482_a[t19483_o + t19485_i];
+		Uint16List t20011_a = field_a;
+		int t20012_o = field_o;
+		int t20013_n = field_n;
+		for (int t20014_i = 0; t20014_i < t20013_n; t20014_i++) {
+			int c = t20011_a[t20012_o + t20014_i];
 			{
 				(caption..writeCharCode((c == 95) ? 32 : c));
 			}

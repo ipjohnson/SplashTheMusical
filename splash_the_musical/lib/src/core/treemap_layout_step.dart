@@ -59,10 +59,10 @@ abstract final class TreemapLayoutStep {
 		Map<String, List<String>> classStyles = TreemapLayoutStep.classStyles(document);
 		TreemapLayoutStepBounds bounds = TreemapLayoutStepBounds();
 		List<layout$.TreemapNode> branches = <layout$.TreemapNode>[];
-		List<layout$.TreemapNode> t16292_l = Treemap.descendants(root);
-		int t16293_n = t16292_l.length;
-		for (int t16294_i = 0; t16294_i < t16293_n; t16294_i++) {
-			layout$.TreemapNode node = t16292_l[t16294_i];
+		List<layout$.TreemapNode> t16461_l = Treemap.descendants(root);
+		int t16462_n = t16461_l.length;
+		for (int t16463_i = 0; t16463_i < t16462_n; t16463_i++) {
+			layout$.TreemapNode node = t16461_l[t16463_i];
 			{
 				if (node.hasChildren) {
 					branches.add(node);
@@ -94,10 +94,10 @@ abstract final class TreemapLayoutStep {
 			}
 			TreemapNode source = dictionaryGet<layout$.TreemapNode, TreemapNode>(names, branch);
 			String? cls = null;
-			(String, String, String) t16296_t = TreemapLayoutStep.styles2String(((cls = source.className) != null) ? (classStyles[cls!]) : null);
-			String styles_1 = t16296_t.$1;
-			String styles_2 = t16296_t.$2;
-			String styles_3 = t16296_t.$3;
+			(String, String, String) t16465_t = TreemapLayoutStep.styles2String(((cls = source.className) != null) ? (classStyles[cls!]) : null);
+			String styles_1 = t16465_t.$1;
+			String styles_2 = t16465_t.$2;
+			String styles_3 = t16465_t.$3;
 			String? rectClass = (styles_1.length > 0) ? rules.forStringBoolBool("${styles_1};${styles_3}", true, false) : null;
 			String? labelClass = (styles_2.length > 0) ? rules.forStringBoolBool(styles_2, true, true) : null;
 			bounds.addRect(box.x, box.y, box.width, 25.0);
@@ -141,16 +141,16 @@ abstract final class TreemapLayoutStep {
 			String? selector = null;
 			String groupClass = "treemapNode treemapLeafGroup leaf${i.toString()}${(((selector = (source[0] == null) ? null : source[0]!.className) != null) && (selector!.length > 0)) ? " ${selector!}" : ""}x";
 			String? cls = null;
-			(String, String, String) t16301_t = TreemapLayoutStep.styles2String(((cls = (source[0] == null) ? null : source[0]!.className) != null) ? (classStyles[cls!]) : null);
-			String styles_1 = t16301_t.$1;
-			String styles_2 = t16301_t.$2;
-			String styles_3 = t16301_t.$3;
+			(String, String, String) t16470_t = TreemapLayoutStep.styles2String(((cls = (source[0] == null) ? null : source[0]!.className) != null) ? (classStyles[cls!]) : null);
+			String styles_1 = t16470_t.$1;
+			String styles_2 = t16470_t.$2;
+			String styles_3 = t16470_t.$3;
 			String? rectClass = (styles_1.length > 0) ? rules.forStringBoolBool(styles_1, true, false) : null;
 			bounds.addRect(box.x, box.y, box.width, box.height);
 			String text = TreemapLayoutStep.collapse(name);
-			(double, bool) t16302_t = TreemapLayoutStep.fitLabel(measurer, text, family, box, TreemapLayoutStep.fontSizeOf(styles_2) ?? sizes.label, sizes);
-			double labelSize = t16302_t.$1;
-			bool shown = t16302_t.$2;
+			(double, bool) t16471_t = TreemapLayoutStep.fitLabel(measurer, text, family, box, TreemapLayoutStep.fontSizeOf(styles_2) ?? sizes.label, sizes);
+			double labelSize = t16471_t.$1;
+			bool shown = t16471_t.$2;
 			TreemapText? label = null;
 			TreemapText? value = null;
 			String labelStyles = TreemapLayoutStep.withoutFontSize(styles_2);
@@ -163,8 +163,8 @@ abstract final class TreemapLayoutStep {
 					String valueText = TreemapLayoutStep.truthy(leaf.value) ? format.format(leaf.value) : "";
 					double valueTop = ((box.height / 2.0) + (labelSize / 2.0)) + sizes.spacing;
 					FontSpec valueFont = FontSpec.ofStringDoubleIntFontStyle(family, valueSize, 400, 0);
-					Uint16List t16303_a = chars(TreemapLayoutStep.collapse(valueText));
-					bool fits = !(((measurer.measure(t16303_a, 0, t16303_a.length, valueFont).width > (box.width - (2.0 * sizes.padding))) || ((valueTop + valueSize) > (box.height - 4.0))) || (valueSize < sizes.minValue));
+					Uint16List t16472_a = chars(TreemapLayoutStep.collapse(valueText));
+					bool fits = !(((measurer.measure(t16472_a, 0, t16472_a.length, valueFont).width > (box.width - (2.0 * sizes.padding))) || ((valueTop + valueSize) > (box.height - 4.0))) || (valueSize < sizes.minValue));
 					if (fits) {
 						value = TreemapText(valueText, valueTop, valueSize, leafLabelFills[i], rules.forDoubleStringString(valueSize, leafLabelFills[i], labelStyles));
 						bounds.addText(measurer, TreemapLayoutStep.collapse(valueText), valueFont, box.x + (box.width / 2.0), box.y + valueTop, 1, 1);
@@ -188,30 +188,30 @@ abstract final class TreemapLayoutStep {
 			}
 		}
 		double padding = treemap.diagramPadding;
-		(double, double, double, double) t16304_t = bounds.isEmpty ? (0.0, 0.0, 0.0, 0.0) : (bounds.minX, bounds.minY + (titleHeight.toDouble()), bounds.maxX, bounds.maxY + (titleHeight.toDouble()));
-		double minX = t16304_t.$1;
-		double minY = t16304_t.$2;
-		double maxX = t16304_t.$3;
-		double maxY = t16304_t.$4;
+		(double, double, double, double) t16473_t = bounds.isEmpty ? (0.0, 0.0, 0.0, 0.0) : (bounds.minX, bounds.minY + (titleHeight.toDouble()), bounds.maxX, bounds.maxY + (titleHeight.toDouble()));
+		double minX = t16473_t.$1;
+		double minY = t16473_t.$2;
+		double maxX = t16473_t.$3;
+		double maxY = t16473_t.$4;
 		double viewWidth = (maxX - minX) + (padding * 2.0);
 		double viewHeight = (maxY - minY) + (padding * 2.0);
-		TreemapLayout t16305_new = TreemapLayout(viewWidth, treemap.useMaxWidth ? null : viewHeight, SvgViewBox.ofDoubleDoubleDoubleDouble(minX - padding, minY - padding, viewWidth, viewHeight));
-		t16305_new.title = (titleHeight > 0) ? title : null;
-		t16305_new.titleX = titleX ?? 0.0;
-		t16305_new.titleHeight = titleHeight.toDouble();
-		t16305_new.sections = sections;
-		t16305_new.leaves = leaves;
-		t16305_new.titleBox = titleBox;
-		t16305_new.styleClasses = TreemapLayoutStep.classes(document);
-		t16305_new.rules = rules.rules;
-		return t16305_new;
+		TreemapLayout t16474_new = TreemapLayout(viewWidth, treemap.useMaxWidth ? null : viewHeight, SvgViewBox.ofDoubleDoubleDoubleDouble(minX - padding, minY - padding, viewWidth, viewHeight));
+		t16474_new.title = (titleHeight > 0) ? title : null;
+		t16474_new.titleX = titleX ?? 0.0;
+		t16474_new.titleHeight = titleHeight.toDouble();
+		t16474_new.sections = sections;
+		t16474_new.leaves = leaves;
+		t16474_new.titleBox = titleBox;
+		t16474_new.styleClasses = TreemapLayoutStep.classes(document);
+		t16474_new.rules = rules.rules;
+		return t16474_new;
 	}
 
 	static void build(List<TreemapNode> nodes, layout$.TreemapNode parent, Map<layout$.TreemapNode, TreemapNode> names, DiagramRenderContext context) {
-		List<TreemapNode> t16306_l = nodes;
-		int t16307_n = t16306_l.length;
-		for (int t16308_i = 0; t16308_i < t16307_n; t16308_i++) {
-			TreemapNode node = t16306_l[t16308_i];
+		List<TreemapNode> t16475_l = nodes;
+		int t16476_n = t16475_l.length;
+		for (int t16477_i = 0; t16477_i < t16476_n; t16477_i++) {
+			TreemapNode node = t16475_l[t16477_i];
 			{
 				context.checkpoint.check(0, 0);
 				layout$.TreemapNode child = layout$.TreemapNode(node.value ?? 0.0);
@@ -227,10 +227,10 @@ abstract final class TreemapLayoutStep {
 		for (final MapEntry(key: name, value: styles) in TreemapLayoutStep.classStyles(document).entries) {
 			{
 				List<String> labelStyles = <String>[];
-				List<String> t16309_l = styles;
-				int t16310_n = t16309_l.length;
-				for (int t16311_i = 0; t16311_i < t16310_n; t16311_i++) {
-					String style = t16309_l[t16311_i];
+				List<String> t16478_l = styles;
+				int t16479_n = t16478_l.length;
+				for (int t16480_i = 0; t16480_i < t16479_n; t16480_i++) {
+					String style = t16478_l[t16480_i];
 					{
 						if (TreemapLayoutStep.isLabelStyle(style)) {
 							labelStyles.add(style);
@@ -245,10 +245,10 @@ abstract final class TreemapLayoutStep {
 
 	static Map<String, List<String>> classStyles(TreemapDocument document) {
 		Map<String, List<String>> classes = <String, List<String>>{};
-		List<TreemapClassDef> t16313_l = document.classDefs;
-		int t16314_n = t16313_l.length;
-		for (int t16315_i = 0; t16315_i < t16314_n; t16315_i++) {
-			TreemapClassDef classDef = t16313_l[t16315_i];
+		List<TreemapClassDef> t16482_l = document.classDefs;
+		int t16483_n = t16482_l.length;
+		for (int t16484_i = 0; t16484_i < t16483_n; t16484_i++) {
+			TreemapClassDef classDef = t16482_l[t16484_i];
 			{
 				List<List<String>?> styles = List<List<String>?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, List<String>>(classes, classDef.name, styles, null))) {
@@ -265,10 +265,10 @@ abstract final class TreemapLayoutStep {
 			return ("", "", "");
 		}
 		Map<String, String?> map = <String, String?>{};
-		List<String> t16317_l = styles!;
-		int t16318_n = t16317_l.length;
-		for (int t16319_i = 0; t16319_i < t16318_n; t16319_i++) {
-			String style = t16317_l[t16319_i];
+		List<String> t16486_l = styles!;
+		int t16487_n = t16486_l.length;
+		for (int t16488_i = 0; t16488_i < t16487_n; t16488_i++) {
+			String style = t16486_l[t16488_i];
 			{
 				List<String?> parts = style.split(String.fromCharCode(58));
 				map[StringTrim.trimString(parts[0]!)] = (parts.length > 1) ? StringTrim.trimString(parts[1]!) : null;
@@ -295,43 +295,43 @@ abstract final class TreemapLayoutStep {
 
 	static double? fontSizeOf(String labelStyles) {
 		double? size = null;
-		Uint16List t16321_a = chars(labelStyles);
-		int t16322_o = 0;
-		int t16323_n = labelStyles.length;
-		int t16324_c = 59;
-		int t16325_s = 0;
-		int t16326_e = CharSpan.splitEnd(t16321_a, t16322_o, t16323_n, t16325_s, t16324_c);
-		for (; t16325_s <= t16323_n; t16325_s = t16326_e + 1, t16326_e = CharSpan.splitEnd(t16321_a, t16322_o, t16323_n, t16325_s, t16324_c)) {
+		Uint16List t16490_a = chars(labelStyles);
+		int t16491_o = 0;
+		int t16492_n = labelStyles.length;
+		int t16493_c = 59;
+		int t16494_s = 0;
+		int t16495_e = CharSpan.splitEnd(t16490_a, t16491_o, t16492_n, t16494_s, t16493_c);
+		for (; t16494_s <= t16492_n; t16494_s = t16495_e + 1, t16495_e = CharSpan.splitEnd(t16490_a, t16491_o, t16492_n, t16494_s, t16493_c)) {
 			{
 				Uint16List style_a = chars(labelStyles);
-				int style_o = t16325_s;
-				int style_n = t16326_e - t16325_s;
+				int style_o = t16494_s;
+				int style_n = t16495_e - t16494_s;
 				int colon = SpanIndexOf.indexOfCharSpanChar(style_a, style_o, style_n, 58);
-				bool t16330_b = colon < 0;
-				if (!t16330_b) {
-					int t16327_p = CharSpan.trimCharSpan(style_a, style_o, colon);
-					int t16328_o = t16327_p ~/ 67108864;
-					int t16329_n = t16327_p % 67108864;
-					t16330_b = !CharSpan.sequenceEqual(style_a, t16328_o, t16329_n, chars("font-size"), 0, 9);
+				bool t16499_b = colon < 0;
+				if (!t16499_b) {
+					int t16496_p = CharSpan.trimCharSpan(style_a, style_o, colon);
+					int t16497_o = t16496_p ~/ 67108864;
+					int t16498_n = t16496_p % 67108864;
+					t16499_b = !CharSpan.sequenceEqual(style_a, t16497_o, t16498_n, chars("font-size"), 0, 9);
 				}
-				if (t16330_b) {
+				if (t16499_b) {
 					continue;
 				}
-				int t16331_p = CharSpan.trimCharSpan(style_a, style_o + (colon + 1), style_n - (colon + 1));
-				int t16332_o = t16331_p ~/ 67108864;
-				int t16333_n = t16331_p % 67108864;
+				int t16500_p = CharSpan.trimCharSpan(style_a, style_o + (colon + 1), style_n - (colon + 1));
+				int t16501_o = t16500_p ~/ 67108864;
+				int t16502_n = t16500_p % 67108864;
 				Uint16List value_a = style_a;
-				int value_o = t16332_o;
-				int value_n = t16333_n;
+				int value_o = t16501_o;
+				int value_n = t16502_n;
 				if (CharSpan.endsWithCharSpanCharSpan(value_a, value_o, value_n, chars("!important"), 0, 10)) {
-					int t16334_p = CharSpan.trimEndCharSpan(value_a, value_o, value_n - "!important".length);
-					int t16335_o = t16334_p ~/ 67108864;
-					int t16336_n = t16334_p % 67108864;
-					int t16337_o = t16335_o;
-					int t16338_n = t16336_n;
+					int t16503_p = CharSpan.trimEndCharSpan(value_a, value_o, value_n - "!important".length);
+					int t16504_o = t16503_p ~/ 67108864;
+					int t16505_n = t16503_p % 67108864;
+					int t16506_o = t16504_o;
+					int t16507_n = t16505_n;
 					value_a = value_a;
-					value_o = t16337_o;
-					value_n = t16338_n;
+					value_o = t16506_o;
+					value_n = t16507_n;
 				}
 				Float64List pixels = Float64List(1);
 				if ((CharSpan.endsWithCharSpanCharSpan(value_a, value_o, value_n, chars("px"), 0, 2) && (doubleTryParseSpan(value_a, value_o, value_n - 2, 32, pixels))) && (pixels[0] > 0.0)) {
@@ -347,11 +347,11 @@ abstract final class TreemapLayoutStep {
 			return labelStyles;
 		}
 		List<String> kept = <String>[];
-		List<String?> t16339_a = labelStyles.split(String.fromCharCode(59));
-		int t16340_o = 0;
-		int t16341_n = t16339_a.length;
-		for (int t16342_i = 0; t16342_i < t16341_n; t16342_i++) {
-			String style = t16339_a[t16340_o + t16342_i]!;
+		List<String?> t16508_a = labelStyles.split(String.fromCharCode(59));
+		int t16509_o = 0;
+		int t16510_n = t16508_a.length;
+		for (int t16511_i = 0; t16511_i < t16510_n; t16511_i++) {
+			String style = t16508_a[t16509_o + t16511_i]!;
 			{
 				if (StringTrim.trimString(style.split(String.fromCharCode(58))[0]!) != "font-size") {
 					kept.add(style);
@@ -434,9 +434,9 @@ abstract final class TreemapLayoutStep {
 
 	static TextMetrics measure(ITextMeasurer measurer, String text, FontSpec font) {
 		TextMetrics metrics = measurer.measure(chars(text), 0, text.length, font);
-		TextMetrics t16344_new = TextMetrics.ofDoubleDoubleDouble(metrics.width, (metrics.ascent + 0.5).floorToDouble(), (metrics.descent + 0.5).floorToDouble());
-		t16344_new.xHeight = metrics.xHeight;
-		return t16344_new;
+		TextMetrics t16513_new = TextMetrics.ofDoubleDoubleDouble(metrics.width, (metrics.ascent + 0.5).floorToDouble(), (metrics.descent + 0.5).floorToDouble());
+		t16513_new.xHeight = metrics.xHeight;
+		return t16513_new;
 	}
 
 	static double textShift(ITextMeasurer measurer, FontSpec font, int baseline) {

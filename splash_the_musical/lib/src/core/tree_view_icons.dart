@@ -31,11 +31,11 @@ abstract final class TreeViewIcons {
 		if (identical(icon, TreeViewIcons.pack.getIcon("file"))) {
 			return (4.0, 2.0, 16.0, 20.0);
 		}
-		(double, double, double, double, String?) t16033_t = icon.drawing();
-		double left = t16033_t.$1;
-		double top = t16033_t.$2;
-		double width = t16033_t.$3;
-		double height = t16033_t.$4;
+		(double, double, double, double, String?) t16202_t = icon.drawing();
+		double left = t16202_t.$1;
+		double top = t16202_t.$2;
+		double width = t16202_t.$3;
+		double height = t16202_t.$4;
 		return (left, top, width, height);
 	}
 

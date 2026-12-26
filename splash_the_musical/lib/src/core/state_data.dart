@@ -59,10 +59,10 @@ final class StateData {
 	}
 
 	void extract(List<StateStatement> statements) {
-		List<StateStatement> t15190_l = statements;
-		int t15191_n = t15190_l.length;
-		for (int t15192_i = 0; t15192_i < t15191_n; t15192_i++) {
-			StateStatement statement = t15190_l[t15192_i];
+		List<StateStatement> t15359_l = statements;
+		int t15360_n = t15359_l.length;
+		for (int t15361_i = 0; t15361_i < t15360_n; t15361_i++) {
+			StateStatement statement = t15359_l[t15361_i];
 			{
 				StateDeclaration? declaration = null;
 				StateBlock? block = null;
@@ -71,44 +71,44 @@ final class StateData {
 				StateClassDefinition? definition = null;
 				StateStyle? style = null;
 				StateClassAssignment? assignment = null;
-				StateStatement t15193_s = statement;
-				if ((declaration = t15193_s is StateDeclaration ? t15193_s as StateDeclaration : null) != null) {
+				StateStatement t15362_s = statement;
+				if ((declaration = t15362_s is StateDeclaration ? t15362_s as StateDeclaration : null) != null) {
 					this.addState(declaration!.state.id);
-				} else if ((block = t15193_s is StateBlock ? t15193_s as StateBlock : null) != null) {
+				} else if ((block = t15362_s is StateBlock ? t15362_s as StateBlock : null) != null) {
 					this.addState(block!.id);
-				} else if ((note = t15193_s is StateNote ? t15193_s as StateNote : null) != null) {
+				} else if ((note = t15362_s is StateNote ? t15362_s as StateNote : null) != null) {
 					this.addState(note!.id);
-				} else if ((transition = t15193_s is StateTransition ? t15193_s as StateTransition : null) != null) {
+				} else if ((transition = t15362_s is StateTransition ? t15362_s as StateTransition : null) != null) {
 					this.addRelationEnd(transition!.from);
 					this.addRelationEnd(transition!.to);
-				} else if ((definition = t15193_s is StateClassDefinition ? t15193_s as StateClassDefinition : null) != null) {
+				} else if ((definition = t15362_s is StateClassDefinition ? t15362_s as StateClassDefinition : null) != null) {
 					this.addStyleClass(StringTrim.trimString(definition!.name), definition!.styles);
-				} else if ((style = t15193_s is StateStyle ? t15193_s as StateStyle : null) != null) {
-					List<String?> t15194_a = StringTrim.trimString(style!.ids).split(String.fromCharCode(44));
-					int t15195_o = 0;
-					int t15196_n = t15194_a.length;
-					for (int t15197_i = 0; t15197_i < t15196_n; t15197_i++) {
-						String id = t15194_a[t15195_o + t15197_i]!;
+				} else if ((style = t15362_s is StateStyle ? t15362_s as StateStyle : null) != null) {
+					List<String?> t15363_a = StringTrim.trimString(style!.ids).split(String.fromCharCode(44));
+					int t15364_o = 0;
+					int t15365_n = t15363_a.length;
+					for (int t15366_i = 0; t15366_i < t15365_n; t15366_i++) {
+						String id = t15363_a[t15364_o + t15366_i]!;
 						{
 							StateDataDbState state = this.addState(id);
 							state.styles.clear();
-							List<String?> t15198_a = style!.styles.split(String.fromCharCode(44));
-							int t15199_o = 0;
-							int t15200_n = t15198_a.length;
-							for (int t15201_i = 0; t15201_i < t15200_n; t15201_i++) {
-								String declaration = t15198_a[t15199_o + t15201_i]!;
+							List<String?> t15367_a = style!.styles.split(String.fromCharCode(44));
+							int t15368_o = 0;
+							int t15369_n = t15367_a.length;
+							for (int t15370_i = 0; t15370_i < t15369_n; t15370_i++) {
+								String declaration = t15367_a[t15368_o + t15370_i]!;
 								{
 									state.styles.add(StringTrim.trimString(StringReplace.replaceStringStringString(declaration, ";", "")));
 								}
 							}
 						}
 					}
-				} else if ((assignment = t15193_s is StateClassAssignment ? t15193_s as StateClassAssignment : null) != null) {
-					List<String?> t15202_a = StringTrim.trimString(assignment!.ids).split(String.fromCharCode(44));
-					int t15203_o = 0;
-					int t15204_n = t15202_a.length;
-					for (int t15205_i = 0; t15205_i < t15204_n; t15205_i++) {
-						String id = t15202_a[t15203_o + t15205_i]!;
+				} else if ((assignment = t15362_s is StateClassAssignment ? t15362_s as StateClassAssignment : null) != null) {
+					List<String?> t15371_a = StringTrim.trimString(assignment!.ids).split(String.fromCharCode(44));
+					int t15372_o = 0;
+					int t15373_n = t15371_a.length;
+					for (int t15374_i = 0; t15374_i < t15373_n; t15374_i++) {
+						String id = t15371_a[t15372_o + t15374_i]!;
 						{
 							this.addState(id).classes.add(StringTrim.trimString(assignment!.className));
 						}
@@ -130,11 +130,11 @@ final class StateData {
 	}
 
 	StateDataDbState addState(String id) {
-		int t15210_p = StateLexer.trim(chars(id), 0, id.length);
-		Uint16List t15207_a = chars(id);
-		int t15208_o = t15210_p ~/ 67108864;
-		int t15209_n = t15210_p % 67108864;
-		String trimmed = String.fromCharCodes(t15207_a, t15208_o, t15208_o + t15209_n);
+		int t15379_p = StateLexer.trim(chars(id), 0, id.length);
+		Uint16List t15376_a = chars(id);
+		int t15377_o = t15379_p ~/ 67108864;
+		int t15378_n = t15379_p % 67108864;
+		String trimmed = String.fromCharCodes(t15376_a, t15377_o, t15377_o + t15378_n);
 		List<StateDataDbState?> state = List<StateDataDbState?>.filled(1, null);
 		if (!(dictionaryTryGetValue<String, StateDataDbState>(this._states, trimmed, state, null))) {
 			this._states[trimmed] = state[0] = StateDataDbState();
@@ -150,11 +150,11 @@ final class StateData {
 		if (attributes.length == 0) {
 			return;
 		}
-		List<String?> t15211_a = attributes.split(String.fromCharCode(44));
-		int t15212_o = 0;
-		int t15213_n = t15211_a.length;
-		for (int t15214_i = 0; t15214_i < t15213_n; t15214_i++) {
-			String attribute = t15211_a[t15212_o + t15214_i]!;
+		List<String?> t15380_a = attributes.split(String.fromCharCode(44));
+		int t15381_o = 0;
+		int t15382_n = t15380_a.length;
+		for (int t15383_i = 0; t15383_i < t15382_n; t15383_i++) {
+			String attribute = t15380_a[t15381_o + t15383_i]!;
 			{
 				int semicolon = attribute.indexOf(String.fromCharCode(59));
 				String fixedAttribute = StringTrim.trimString((semicolon < 0) ? attribute : StringRemove.removeStringIntInt(attribute, semicolon, 1));
@@ -173,16 +173,16 @@ final class StateData {
 
 	static bool mayFail(StateDocument document) {
 		void scan(List<StateStatement> statements, List<bool> composite, List<bool> description) {
-			List<StateStatement> t15215_l = statements;
-			int t15216_n = t15215_l.length;
-			for (int t15217_i = 0; t15217_i < t15216_n; t15217_i++) {
-				StateStatement statement = t15215_l[t15217_i];
+			List<StateStatement> t15384_l = statements;
+			int t15385_n = t15384_l.length;
+			for (int t15386_i = 0; t15386_i < t15385_n; t15386_i++) {
+				StateStatement statement = t15384_l[t15386_i];
 				{
 					StateBlock? block = null;
-					StateStatement t15218_s = statement;
-					if ((t15218_s is StateDeclaration) && ((t15218_s as StateDeclaration).description != null)) {
+					StateStatement t15387_s = statement;
+					if ((t15387_s is StateDeclaration) && ((t15387_s as StateDeclaration).description != null)) {
 						description[0] = true;
-					} else if ((block = t15218_s is StateBlock ? t15218_s as StateBlock : null) != null) {
+					} else if ((block = t15387_s is StateBlock ? t15387_s as StateBlock : null) != null) {
 						description[0] |= block!.description != null;
 						List<StateStatement>? children = null;
 						if ((children = block!.statements) != null) {
@@ -206,10 +206,10 @@ final class StateData {
 
 	List<StateDataStmt> statements(List<StateStatement> statements) {
 		List<StateDataStmt> result = <StateDataStmt>[];
-		List<StateStatement> t15221_l = statements;
-		int t15222_n = t15221_l.length;
-		for (int t15223_i = 0; t15223_i < t15222_n; t15223_i++) {
-			StateStatement statement = t15221_l[t15223_i];
+		List<StateStatement> t15390_l = statements;
+		int t15391_n = t15390_l.length;
+		for (int t15392_i = 0; t15392_i < t15391_n; t15392_i++) {
+			StateStatement statement = t15390_l[t15392_i];
 			{
 				StateDataStmt stmt;
 				StateDeclaration? declaration = null;
@@ -217,44 +217,44 @@ final class StateData {
 				StateBlock? block = null;
 				StateNote? note = null;
 				StateDirection? direction = null;
-				StateStatement t15224_s = statement;
-				if ((declaration = t15224_s is StateDeclaration ? t15224_s as StateDeclaration : null) != null) {
+				StateStatement t15393_s = statement;
+				if ((declaration = t15393_s is StateDeclaration ? t15393_s as StateDeclaration : null) != null) {
 					stmt = StateData.state(declaration!.state.id, declaration!.description ?? "");
-				} else if ((transition = t15224_s is StateTransition ? t15224_s as StateTransition : null) != null) {
-					StateDataStmt t15225_new = StateDataStmt();
-					t15225_new.Kind = 2;
-					t15225_new.State1 = StateData.state(transition!.from.id, "");
-					t15225_new.State2 = StateData.state(transition!.to.id, "");
-					t15225_new.Description = transition!.label;
-					stmt = t15225_new;
-				} else if ((block = t15224_s is StateBlock ? t15224_s as StateBlock : null) != null) {
+				} else if ((transition = t15393_s is StateTransition ? t15393_s as StateTransition : null) != null) {
+					StateDataStmt t15394_new = StateDataStmt();
+					t15394_new.Kind = 2;
+					t15394_new.State1 = StateData.state(transition!.from.id, "");
+					t15394_new.State2 = StateData.state(transition!.to.id, "");
+					t15394_new.Description = transition!.label;
+					stmt = t15394_new;
+				} else if ((block = t15393_s is StateBlock ? t15393_s as StateBlock : null) != null) {
 					stmt = this.block(block!);
-				} else if (t15224_s is StateDivider) {
-					StateDataStmt t15226_new = StateDataStmt();
-					t15226_new.Kind = 1;
-					t15226_new.Id = "divider-id-${++this._dividers}";
-					t15226_new.Type = "divider";
-					stmt = t15226_new;
-				} else if ((note = t15224_s is StateNote ? t15224_s as StateNote : null) != null) {
-					StateDataStmt t15227_new = StateDataStmt();
-					t15227_new.Kind = 1;
-					int t15231_p = StateLexer.trim(chars(note!.id), 0, note!.id.length);
-					Uint16List t15228_a = chars(note!.id);
-					int t15229_o = t15231_p ~/ 67108864;
-					int t15230_n = t15231_p % 67108864;
-					t15227_new.Id = String.fromCharCodes(t15228_a, t15229_o, t15229_o + t15230_n);
-					t15227_new.Type = null;
-					t15227_new.Note = note!;
-					stmt = t15227_new;
-				} else if ((direction = t15224_s is StateDirection ? t15224_s as StateDirection : null) != null) {
-					StateDataStmt t15232_new = StateDataStmt();
-					t15232_new.Kind = 3;
-					t15232_new.Id = direction!.direction;
-					stmt = t15232_new;
+				} else if (t15393_s is StateDivider) {
+					StateDataStmt t15395_new = StateDataStmt();
+					t15395_new.Kind = 1;
+					t15395_new.Id = "divider-id-${++this._dividers}";
+					t15395_new.Type = "divider";
+					stmt = t15395_new;
+				} else if ((note = t15393_s is StateNote ? t15393_s as StateNote : null) != null) {
+					StateDataStmt t15396_new = StateDataStmt();
+					t15396_new.Kind = 1;
+					int t15400_p = StateLexer.trim(chars(note!.id), 0, note!.id.length);
+					Uint16List t15397_a = chars(note!.id);
+					int t15398_o = t15400_p ~/ 67108864;
+					int t15399_n = t15400_p % 67108864;
+					t15396_new.Id = String.fromCharCodes(t15397_a, t15398_o, t15398_o + t15399_n);
+					t15396_new.Type = null;
+					t15396_new.Note = note!;
+					stmt = t15396_new;
+				} else if ((direction = t15393_s is StateDirection ? t15393_s as StateDirection : null) != null) {
+					StateDataStmt t15401_new = StateDataStmt();
+					t15401_new.Kind = 3;
+					t15401_new.Id = direction!.direction;
+					stmt = t15401_new;
 				} else {
-					StateDataStmt t15233_new = StateDataStmt();
-					t15233_new.Kind = 4;
-					stmt = t15233_new;
+					StateDataStmt t15402_new = StateDataStmt();
+					t15402_new.Kind = 4;
+					stmt = t15402_new;
 				}
 				result.add(stmt);
 			}
@@ -263,68 +263,68 @@ final class StateData {
 	}
 
 	static StateDataStmt state(String id, String description) {
-		StateDataStmt t15234_new = StateDataStmt();
-		t15234_new.Kind = 1;
-		int t15238_p = StateLexer.trim(chars(id), 0, id.length);
-		Uint16List t15235_a = chars(id);
-		int t15236_o = t15238_p ~/ 67108864;
-		int t15237_n = t15238_p % 67108864;
-		t15234_new.Id = String.fromCharCodes(t15235_a, t15236_o, t15236_o + t15237_n);
-		t15234_new.Type = "default";
-		t15234_new.Description = description;
-		return t15234_new;
+		StateDataStmt t15403_new = StateDataStmt();
+		t15403_new.Kind = 1;
+		int t15407_p = StateLexer.trim(chars(id), 0, id.length);
+		Uint16List t15404_a = chars(id);
+		int t15405_o = t15407_p ~/ 67108864;
+		int t15406_n = t15407_p % 67108864;
+		t15403_new.Id = String.fromCharCodes(t15404_a, t15405_o, t15405_o + t15406_n);
+		t15403_new.Type = "default";
+		t15403_new.Description = description;
+		return t15403_new;
 	}
 
 	StateDataStmt block(StateBlock block) {
 		if (block.kind != 0) {
-			int t15239_s;
-			String type = ((t15239_s = block.kind) == 1) ? "fork" : ((t15239_s == 2) ? "join" : "choice");
-			StateDataStmt t15240_new = StateDataStmt();
-			t15240_new.Kind = 1;
-			t15240_new.Id = block.id;
-			t15240_new.Type = type;
-			return t15240_new;
+			int t15408_s;
+			String type = ((t15408_s = block.kind) == 1) ? "fork" : ((t15408_s == 2) ? "join" : "choice");
+			StateDataStmt t15409_new = StateDataStmt();
+			t15409_new.Kind = 1;
+			t15409_new.Id = block.id;
+			t15409_new.Type = type;
+			return t15409_new;
 		}
 		List<StateStatement>? children = null;
 		if ((children = block.statements) != null) {
-			StateDataStmt t15242_new = StateDataStmt();
-			t15242_new.Kind = 1;
-			t15242_new.Id = block.id;
-			t15242_new.Type = "default";
-			t15242_new.Description = block.description ?? "";
-			t15242_new.Doc = this.statements(children!);
-			return t15242_new;
+			StateDataStmt t15411_new = StateDataStmt();
+			t15411_new.Kind = 1;
+			t15411_new.Id = block.id;
+			t15411_new.Type = "default";
+			t15411_new.Description = block.description ?? "";
+			t15411_new.Doc = this.statements(children!);
+			return t15411_new;
 		}
 		String? description = null;
 		if ((description = block.description) == null) {
-			StateDataStmt t15244_new = StateDataStmt();
-			t15244_new.Kind = 4;
-			return t15244_new;
+			StateDataStmt t15413_new = StateDataStmt();
+			t15413_new.Kind = 4;
+			return t15413_new;
 		}
 		int colon = block.id.indexOf(String.fromCharCode(58));
 		if (colon < 0) {
-			StateDataStmt t15245_new = StateDataStmt();
-			t15245_new.Kind = 1;
-			t15245_new.Id = block.id;
-			t15245_new.Type = "default";
-			int t15249_p = StateLexer.trim(chars(description!), 0, description!.length);
-			Uint16List t15246_a = chars(description!);
-			int t15247_o = t15249_p ~/ 67108864;
-			int t15248_n = t15249_p % 67108864;
-			t15245_new.Description = String.fromCharCodes(t15246_a, t15247_o, t15247_o + t15248_n);
-			return t15245_new;
+			StateDataStmt t15414_new = StateDataStmt();
+			t15414_new.Kind = 1;
+			t15414_new.Id = block.id;
+			t15414_new.Type = "default";
+			int t15418_p = StateLexer.trim(chars(description!), 0, description!.length);
+			Uint16List t15415_a = chars(description!);
+			int t15416_o = t15418_p ~/ 67108864;
+			int t15417_n = t15418_p % 67108864;
+			t15414_new.Description = String.fromCharCodes(t15415_a, t15416_o, t15416_o + t15417_n);
+			return t15414_new;
 		}
 		int next = block.id.indexOf(String.fromCharCode(58), colon + 1);
-		StateDataStmt t15250_new = StateDataStmt();
-		t15250_new.Kind = 1;
-		t15250_new.Id = block.id.substring(0, colon);
-		t15250_new.Type = "default";
-		int t15254_p = StateLexer.trim(chars(description!), 0, description!.length);
-		Uint16List t15251_a = chars(description!);
-		int t15252_o = t15254_p ~/ 67108864;
-		int t15253_n = t15254_p % 67108864;
-		t15250_new.Descriptions = <String?>[String.fromCharCodes(t15251_a, t15252_o, t15252_o + t15253_n), (next < 0) ? block.id.substring(colon + 1, block.id.length) : block.id.substring(colon + 1, next)];
-		return t15250_new;
+		StateDataStmt t15419_new = StateDataStmt();
+		t15419_new.Kind = 1;
+		t15419_new.Id = block.id.substring(0, colon);
+		t15419_new.Type = "default";
+		int t15423_p = StateLexer.trim(chars(description!), 0, description!.length);
+		Uint16List t15420_a = chars(description!);
+		int t15421_o = t15423_p ~/ 67108864;
+		int t15422_n = t15423_p % 67108864;
+		t15419_new.Descriptions = <String?>[String.fromCharCodes(t15420_a, t15421_o, t15421_o + t15422_n), (next < 0) ? block.id.substring(colon + 1, block.id.length) : block.id.substring(colon + 1, next)];
+		return t15419_new;
 	}
 
 	void translate(StateDataStmt parent, StateDataStmt node, bool first) {
@@ -338,11 +338,11 @@ final class StateData {
 				node.Id = "${parent.Id}${first ? "_start" : "_end"}";
 				node.Start = first;
 			} else {
-				int t15258_p = StateLexer.trim(chars(node.Id), 0, node.Id.length);
-				Uint16List t15255_a = chars(node.Id);
-				int t15256_o = t15258_p ~/ 67108864;
-				int t15257_n = t15258_p % 67108864;
-				node.Id = String.fromCharCodes(t15255_a, t15256_o, t15256_o + t15257_n);
+				int t15427_p = StateLexer.trim(chars(node.Id), 0, node.Id.length);
+				Uint16List t15424_a = chars(node.Id);
+				int t15425_o = t15427_p ~/ 67108864;
+				int t15426_n = t15427_p % 67108864;
+				node.Id = String.fromCharCodes(t15424_a, t15425_o, t15425_o + t15426_n);
 			}
 		}
 		if (((node.Kind != 0) && (node.Kind != 1)) || (node.Doc == null)) {
@@ -350,10 +350,10 @@ final class StateData {
 		}
 		List<StateDataStmt> doc = <StateDataStmt>[];
 		List<StateDataStmt> current = <StateDataStmt>[];
-		List<StateDataStmt> t15259_l = node.Doc!;
-		int t15260_n = t15259_l.length;
-		for (int t15261_i = 0; t15261_i < t15260_n; t15261_i++) {
-			StateDataStmt statement = t15259_l[t15261_i];
+		List<StateDataStmt> t15428_l = node.Doc!;
+		int t15429_n = t15428_l.length;
+		for (int t15430_i = 0; t15430_i < t15429_n; t15430_i++) {
+			StateDataStmt statement = t15428_l[t15430_i];
 			{
 				if (statement.Type == "divider") {
 					StateDataStmt region = statement.clone();
@@ -367,18 +367,18 @@ final class StateData {
 		}
 		if ((doc.length > 0) && (current.length > 0)) {
 			this._generated++;
-			StateDataStmt t15262_new = StateDataStmt();
-			t15262_new.Kind = 1;
-			t15262_new.Id = "id-stm-${this._dividers + this._generated}";
-			t15262_new.Type = "divider";
-			t15262_new.Doc = StateData.clone(current);
-			doc.add(t15262_new);
+			StateDataStmt t15431_new = StateDataStmt();
+			t15431_new.Kind = 1;
+			t15431_new.Id = "id-stm-${this._dividers + this._generated}";
+			t15431_new.Type = "divider";
+			t15431_new.Doc = StateData.clone(current);
+			doc.add(t15431_new);
 			node.Doc = doc;
 		}
-		List<StateDataStmt> t15263_l = node.Doc!;
-		int t15264_n = t15263_l.length;
-		for (int t15265_i = 0; t15265_i < t15264_n; t15265_i++) {
-			StateDataStmt child = t15263_l[t15265_i];
+		List<StateDataStmt> t15432_l = node.Doc!;
+		int t15433_n = t15432_l.length;
+		for (int t15434_i = 0; t15434_i < t15433_n; t15434_i++) {
+			StateDataStmt child = t15432_l[t15434_i];
 			{
 				this.translate(node, child, true);
 			}
@@ -387,10 +387,10 @@ final class StateData {
 
 	static List<StateDataStmt> clone(List<StateDataStmt> statements) {
 		List<StateDataStmt> clones = <StateDataStmt>[];
-		List<StateDataStmt> t15266_l = statements;
-		int t15267_n = t15266_l.length;
-		for (int t15268_i = 0; t15268_i < t15267_n; t15268_i++) {
-			StateDataStmt statement = t15266_l[t15268_i];
+		List<StateDataStmt> t15435_l = statements;
+		int t15436_n = t15435_l.length;
+		for (int t15437_i = 0; t15437_i < t15436_n; t15437_i++) {
+			StateDataStmt statement = t15435_l[t15437_i];
 			{
 				clones.add(statement.clone());
 			}
@@ -416,12 +416,12 @@ final class StateData {
 			}
 			List<StateDataDbNode?> node = List<StateDataDbNode?>.filled(1, null);
 			if (!(dictionaryTryGetValue<String, StateDataDbNode>(this._nodeDb, itemId, node, null))) {
-				StateDataDbNode t15269_new = StateDataDbNode();
-				t15269_new.Shape = shape;
-				t15269_new.Description = itemId;
-				t15269_new.CssClasses = "${classStr} statediagram-state";
-				t15269_new.CssStyles = style;
-				this._nodeDb[itemId] = node[0] = t15269_new;
+				StateDataDbNode t15438_new = StateDataDbNode();
+				t15438_new.Shape = shape;
+				t15438_new.Description = itemId;
+				t15438_new.CssClasses = "${classStr} statediagram-state";
+				t15438_new.CssStyles = style;
+				this._nodeDb[itemId] = node[0] = t15438_new;
 			}
 			if ((item.Descriptions != null) || (!((item.Description ?? "").isEmpty))) {
 				List<String>? list = null;
@@ -443,8 +443,8 @@ final class StateData {
 					}
 				}
 			}
-			List<String>? t15274_p;
-			if ((((t15274_p = node[0]!.Descriptions) != null) && (t15274_p!.length == 1)) && (node[0]!.Shape == "rectWithTitle")) {
+			List<String>? t15443_p;
+			if ((((t15443_p = node[0]!.Descriptions) != null) && (t15443_p!.length == 1)) && (node[0]!.Shape == "rectWithTitle")) {
 				node[0]!.Shape = (node[0]!.Type == "group") ? "roundedWithTitle" : "rect";
 			}
 			if ((node[0]!.Type == null) && (item.Doc != null)) {
@@ -474,48 +474,48 @@ final class StateData {
 				String groupId = "${itemId}----parent";
 				this._graphItemCount++;
 				String position = (note!.position == 0) ? "left of" : "right of";
-				StateDataNode t15278_new = StateDataNode(groupId);
-				t15278_new.shape = "noteGroup";
-				t15278_new.label = <String>[note!.text];
-				t15278_new.isGroup = true;
-				t15278_new.type = "group";
-				t15278_new.domId = "state-${itemId}----parent-${count}";
-				t15278_new.cssClasses = node[0]!.CssClasses;
-				t15278_new.padding = 16.0;
-				t15278_new.position = position;
-				this.insert(t15278_new);
-				StateDataNode t15279_new = StateDataNode(noteId);
-				t15279_new.shape = "note";
-				int t15283_p = StateLexer.trim(chars(note!.text), 0, note!.text.length);
-				Uint16List t15280_a = chars(note!.text);
-				int t15281_o = t15283_p ~/ 67108864;
-				int t15282_n = t15283_p % 67108864;
-				t15279_new.label = <String>[String.fromCharCodes(t15280_a, t15281_o, t15281_o + t15282_n)];
-				t15279_new.parentId = groupId;
-				t15279_new.noteOf = itemId;
-				t15279_new.type = "node";
-				t15279_new.domId = "state-${itemId}----note-${count}";
-				t15279_new.cssClasses = "statediagram-note";
-				t15279_new.padding = null;
-				t15279_new.position = position;
-				this.insert(t15279_new);
+				StateDataNode t15447_new = StateDataNode(groupId);
+				t15447_new.shape = "noteGroup";
+				t15447_new.label = <String>[note!.text];
+				t15447_new.isGroup = true;
+				t15447_new.type = "group";
+				t15447_new.domId = "state-${itemId}----parent-${count}";
+				t15447_new.cssClasses = node[0]!.CssClasses;
+				t15447_new.padding = 16.0;
+				t15447_new.position = position;
+				this.insert(t15447_new);
+				StateDataNode t15448_new = StateDataNode(noteId);
+				t15448_new.shape = "note";
+				int t15452_p = StateLexer.trim(chars(note!.text), 0, note!.text.length);
+				Uint16List t15449_a = chars(note!.text);
+				int t15450_o = t15452_p ~/ 67108864;
+				int t15451_n = t15452_p % 67108864;
+				t15448_new.label = <String>[String.fromCharCodes(t15449_a, t15450_o, t15450_o + t15451_n)];
+				t15448_new.parentId = groupId;
+				t15448_new.noteOf = itemId;
+				t15448_new.type = "node";
+				t15448_new.domId = "state-${itemId}----note-${count}";
+				t15448_new.cssClasses = "statediagram-note";
+				t15448_new.padding = null;
+				t15448_new.position = position;
+				this.insert(t15448_new);
 				this.insert(data);
 				bool leftOf = note!.position == 0;
 				String from = leftOf ? noteId : itemId;
 				String to = leftOf ? itemId : noteId;
-				StateDataEdge t15284_new = StateDataEdge("${from}-${to}", from, to, "");
-				t15284_new.isNoteEdge = true;
-				this.edges.add(t15284_new);
+				StateDataEdge t15453_new = StateDataEdge("${from}-${to}", from, to, "");
+				t15453_new.isNoteEdge = true;
+				this.edges.add(t15453_new);
 			} else {
 				this.insert(data);
 			}
 		}
 		List<StateDataStmt>? doc = null;
 		if ((doc = item.Doc) != null) {
-			List<StateDataStmt> t15286_l = doc!;
-			int t15287_n = t15286_l.length;
-			for (int t15288_i = 0; t15288_i < t15287_n; t15288_i++) {
-				StateDataStmt child = t15286_l[t15288_i];
+			List<StateDataStmt> t15455_l = doc!;
+			int t15456_n = t15455_l.length;
+			for (int t15457_i = 0; t15457_i < t15456_n; t15457_i++) {
+				StateDataStmt child = t15455_l[t15457_i];
 				{
 					if (child.Kind == 1) {
 						this.fetch(item, child, !altFlag);
@@ -523,9 +523,9 @@ final class StateData {
 						this.fetch(item, child.State1!, !altFlag);
 						this.fetch(item, child.State2!, !altFlag);
 						String arrow = (this._look == "neo") ? "arrow_barb_neo" : "arrow_barb";
-						StateDataEdge t15289_new = StateDataEdge("edge${this._graphItemCount}", child.State1!.Id, child.State2!.Id, arrow);
-						t15289_new.label = child.Description ?? "";
-						this.edges.add(t15289_new);
+						StateDataEdge t15458_new = StateDataEdge("edge${this._graphItemCount}", child.State1!.Id, child.State2!.Id, arrow);
+						t15458_new.label = child.Description ?? "";
+						this.edges.add(t15458_new);
 						this._graphItemCount++;
 					}
 				}
@@ -544,10 +544,10 @@ final class StateData {
 
 	static String direction(StateDataStmt item) {
 		String direction = "TB";
-		List<StateDataStmt> t15291_l = item.Doc!;
-		int t15292_n = t15291_l.length;
-		for (int t15293_i = 0; t15293_i < t15292_n; t15293_i++) {
-			StateDataStmt statement = t15291_l[t15293_i];
+		List<StateDataStmt> t15460_l = item.Doc!;
+		int t15461_n = t15460_l.length;
+		for (int t15462_i = 0; t15462_i < t15461_n; t15462_i++) {
+			StateDataStmt statement = t15460_l[t15462_i];
 			{
 				if (statement.Kind == 3) {
 					direction = statement.Id;
@@ -570,17 +570,17 @@ final class StateData {
 	}
 
 	void insert(StateDataNode node) {
-		String t15294_p;
-		if ((node.id.length == 0) || (((t15294_p = node.id) == "</join></fork>") || (t15294_p == "</choice>"))) {
+		String t15463_p;
+		if ((node.id.length == 0) || (((t15463_p = node.id) == "</join></fork>") || (t15463_p == "</choice>"))) {
 			return;
 		}
 		if (node.cssClasses.length > 0) {
 			List<String> compiled = <String>[];
-			List<String?> t15295_a = node.cssClasses.split(String.fromCharCode(32));
-			int t15296_o = 0;
-			int t15297_n = t15295_a.length;
-			for (int t15298_i = 0; t15298_i < t15297_n; t15298_i++) {
-				String name = t15295_a[t15296_o + t15298_i]!;
+			List<String?> t15464_a = node.cssClasses.split(String.fromCharCode(32));
+			int t15465_o = 0;
+			int t15466_n = t15464_a.length;
+			for (int t15467_i = 0; t15467_i < t15466_n; t15467_i++) {
+				String name = t15464_a[t15465_o + t15467_i]!;
 				{
 					List<StateStyleClass?> definition = List<StateStyleClass?>.filled(1, null);
 					if (dictionaryTryGetValue<String, StateStyleClass>(this._classes, name, definition, null)) {
@@ -602,10 +602,10 @@ final class StateData {
 	}
 
 	void labels() {
-		List<StateDataNode> t15299_l = this.nodes;
-		int t15300_n = t15299_l.length;
-		for (int t15301_i = 0; t15301_i < t15300_n; t15301_i++) {
-			StateDataNode node = t15299_l[t15301_i];
+		List<StateDataNode> t15468_l = this.nodes;
+		int t15469_n = t15468_l.length;
+		for (int t15470_i = 0; t15470_i < t15469_n; t15470_i++) {
+			StateDataNode node = t15468_l[t15470_i];
 			{
 				if ((node.label.length > 1) && node.isGroup) {
 					this.error = this.error ?? "Group nodes can only have label. Remove the additional description for node [${node.id}]";

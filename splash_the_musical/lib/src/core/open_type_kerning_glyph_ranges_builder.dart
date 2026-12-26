@@ -12,10 +12,10 @@ final class OpenTypeKerningGlyphRangesBuilder {
 			return;
 		}
 		if (this._ranges.length > 0) {
-			(int, int, int) t21763_t = this._ranges[this._ranges.length - 1];
-			int lastStart = t21763_t.$1;
-			int lastEnd = t21763_t.$2;
-			int lastValue = t21763_t.$3;
+			(int, int, int) t22709_t = this._ranges[this._ranges.length - 1];
+			int lastStart = t22709_t.$1;
+			int lastEnd = t22709_t.$2;
+			int lastValue = t22709_t.$3;
 			bool follows = consecutive ? (value == (lastValue + (start - lastStart))) : (value == lastValue);
 			if ((start == (lastEnd + 1)) && follows) {
 				this._ranges[this._ranges.length - 1] = (lastStart, end, lastValue);
@@ -31,10 +31,10 @@ final class OpenTypeKerningGlyphRangesBuilder {
 		Int32List ends = Int32List(this._ranges.length);
 		Int32List values = Int32List(this._ranges.length);
 		for (int i = 0; i < this._ranges.length; i++) {
-			(int, int, int) t21764_t = this._ranges[i];
-			starts[i] = t21764_t.$1;
-			ends[i] = t21764_t.$2;
-			values[i] = t21764_t.$3;
+			(int, int, int) t22710_t = this._ranges[i];
+			starts[i] = t22710_t.$1;
+			ends[i] = t22710_t.$2;
+			values[i] = t22710_t.$3;
 		}
 		return OpenTypeKerningGlyphRanges(starts, ends, values, this._consecutive);
 	}

@@ -61,8 +61,8 @@ final class Range {
 
 	String sliceOf(String text) {
 		int start = this.offset(text.length);
-		int t22108_b = this._end.getOffset(text.length) - start;
-		return text.substring(start, start + t22108_b);
+		int t23113_b = this._end.getOffset(text.length) - start;
+		return text.substring(start, start + t23113_b);
 	}
 
 	CharMemory memoryOf(String text) {

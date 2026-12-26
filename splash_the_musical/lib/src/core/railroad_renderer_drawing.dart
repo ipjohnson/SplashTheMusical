@@ -31,8 +31,8 @@ final class RailroadRendererDrawing {
 	}
 
 	void writeItem(RailroadItem item, double x, double y) {
-		int t14098_p;
-		bool box = (((t14098_p = item.kind) == 0) || (t14098_p == 1)) || (t14098_p == 2);
+		int t14267_p;
+		bool box = (((t14267_p = item.kind) == 0) || (t14267_p == 1)) || (t14267_p == 2);
 		bool classed = box && this.begin(item.owner);
 		RailroadRenderer.writeItem(this.svg, item, this.cornerRadius, this, x, y);
 		if (box) {

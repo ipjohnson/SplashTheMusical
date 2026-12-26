@@ -39,8 +39,8 @@ abstract final class FlowchartWriter {
 	}
 
 	static bool isPlainTextStringBool(String label, bool trapezoid) {
-		int t11475_p = 0;
-		if ((((((((label.length == 0) || PreambleParser.isSpace(label.codeUnitAt(0))) || PreambleParser.isSpace(label.codeUnitAt(label.length - 1))) || ((((((t11475_p = label.codeUnitAt(0)) == 45) || (t11475_p == 47)) || (t11475_p == 92)) || (t11475_p == 62)) || (t11475_p == 60))) || (CharSpan.indexOfAnyCharSpanCharSpan(chars(label), 0, label.length, chars("[](){}|\"\r"), 0, 9) >= 0)) || label.contains(String.fromCharCode(64258))) || label.contains("~~")) || (trapezoid && (CharSpan.indexOfAnyCharSpanCharChar(chars(label), 0, label.length, 47, 92) >= 0))) {
+		int t11368_p = 0;
+		if ((((((((label.length == 0) || PreambleParser.isSpace(label.codeUnitAt(0))) || PreambleParser.isSpace(label.codeUnitAt(label.length - 1))) || ((((((t11368_p = label.codeUnitAt(0)) == 45) || (t11368_p == 47)) || (t11368_p == 92)) || (t11368_p == 62)) || (t11368_p == 60))) || (CharSpan.indexOfAnyCharSpanCharSpan(chars(label), 0, label.length, chars("[](){}|\"\r"), 0, 9) >= 0)) || label.contains(String.fromCharCode(64258))) || label.contains("~~")) || (trapezoid && (CharSpan.indexOfAnyCharSpanCharChar(chars(label), 0, label.length, 47, 92) >= 0))) {
 			return false;
 		}
 		return FlowchartWriter.survivesPreparation(label);
@@ -85,10 +85,10 @@ abstract final class FlowchartWriter {
 		if (id.length == 0) {
 			return false;
 		}
-		String t11476_l = id;
-		int t11477_n = t11476_l.length;
-		for (int t11478_i = 0; t11478_i < t11477_n; t11478_i++) {
-			int c = t11476_l.codeUnitAt(t11478_i);
+		String t11369_l = id;
+		int t11370_n = t11369_l.length;
+		for (int t11371_i = 0; t11371_i < t11370_n; t11371_i++) {
+			int c = t11369_l.codeUnitAt(t11371_i);
 			{
 				if ((!CharIsAscii.isAsciiLetterOrDigit(c)) && ((!(c == 95)) && (!(c == 45)))) {
 					return false;
@@ -138,17 +138,17 @@ abstract final class FlowchartWriter {
 	}
 
 	static void appendYamlValue(StringBuffer output, MermaidValue value) {
-		int t11479_s = value.kind;
-		if (t11479_s == 0) {
+		int t11372_s = value.kind;
+		if (t11372_s == 0) {
 			(output..write("null" ?? ""));
-		} else if (t11479_s == 1) {
+		} else if (t11372_s == 1) {
 			(output..write((value.boolean_ ? "true" : "false") ?? ""));
-		} else if (t11479_s == 2) {
+		} else if (t11372_s == 2) {
 			double number = value.number;
 			(output..write((number.isNaN ? ".nan" : ((number == double.infinity) ? ".inf" : ((number == double.negativeInfinity) ? "-.inf" : JsNumber.toString_(number)))) ?? ""));
-		} else if (t11479_s == 3) {
+		} else if (t11372_s == 3) {
 			FlowchartWriter.appendYamlString(output, value.string);
-		} else if (t11479_s == 4) {
+		} else if (t11372_s == 4) {
 			(output..writeCharCode(91));
 			for (int i = 0; i < value.items.length; i++) {
 				(output..write(((i > 0) ? ", " : "") ?? ""));
@@ -173,9 +173,9 @@ abstract final class FlowchartWriter {
 
 	static String linkText(int type, int stroke, int? length) {
 		int count = (length ?? 1).clamp(1, 10);
-		(String, String) t11481_t = (type == 1) ? ("", ">") : ((type == 2) ? ("", "o") : ((type == 3) ? ("", "x") : ((type == 4) ? ("<", ">") : ((type == 5) ? ("o", "o") : ((type == 6) ? ("x", "x") : ("", ""))))));
-		String? start = t11481_t.$1;
-		String? end = t11481_t.$2;
+		(String, String) t11374_t = (type == 1) ? ("", ">") : ((type == 2) ? ("", "o") : ((type == 3) ? ("", "x") : ((type == 4) ? ("<", ">") : ((type == 5) ? ("o", "o") : ((type == 6) ? ("x", "x") : ("", ""))))));
+		String? start = t11374_t.$1;
+		String? end = t11374_t.$2;
 		return (stroke == 1) ? "${start!}${StringRepeat.repeat(61, count + 1)}${(end!.length > 0) ? end! : "="}" : ((stroke == 2) ? "${start!}-${StringRepeat.repeat(46, count)}-${end!}" : ((stroke == 3) ? StringRepeat.repeat(126, count + 2) : "${start!}${StringRepeat.repeat(45, count + 1)}${(end!.length > 0) ? end! : "-"}"));
 	}
 

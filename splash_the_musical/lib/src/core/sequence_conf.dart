@@ -30,31 +30,31 @@ final class SequenceConf {
 	static SequenceConf from(MermaidConfig config) {
 		FontSpec font(String? family, MermaidValue? size, MermaidValue? weight) => FontSpec.ofStringDoubleIntFontStyle(StringTrim.trimEndStringChar(config.fontFamily ?? (family ?? "sans-serif"), 59), config.fontSize ?? (SequenceConf.size(size) ?? 16.0), SequenceConf.weight(weight), 0);
 		SequenceDiagramConfig sequence = config.sequence;
-		SequenceConf t14808_new = SequenceConf();
-		t14808_new.look = config.look ?? "classic";
-		t14808_new.width = sequence.width ?? 150.0;
-		t14808_new.height = sequence.height ?? 65.0;
-		t14808_new.actorMargin = sequence.actorMargin ?? 50.0;
-		t14808_new.boxMargin = sequence.boxMargin ?? 10.0;
-		t14808_new.boxTextMargin = sequence.boxTextMargin ?? 5.0;
-		t14808_new.noteMargin = sequence.noteMargin ?? 10.0;
-		t14808_new.wrapPadding = sequence.wrapPadding ?? 10.0;
-		t14808_new.activationWidth = sequence.activationWidth ?? 10.0;
-		t14808_new.diagramMarginX = sequence.diagramMarginX ?? 50.0;
-		t14808_new.diagramMarginY = sequence.diagramMarginY ?? 10.0;
-		t14808_new.mirrorActors = sequence.mirrorActors ?? true;
-		t14808_new.bottomMarginAdj = sequence.bottomMarginAdj ?? 1.0;
-		t14808_new.rightAngles = sequence.rightAngles ?? false;
-		t14808_new.showSequenceNumbers = sequence.showSequenceNumbers ?? false;
-		t14808_new.hideUnusedParticipants = sequence.hideUnusedParticipants ?? false;
-		t14808_new.messageAlign = sequence.messageAlign ?? "center";
-		t14808_new.labelBoxHeight = sequence.labelBoxHeight ?? 20.0;
-		t14808_new.labelBoxWidth = sequence.labelBoxWidth ?? 50.0;
-		t14808_new.noteAlign = sequence.noteAlign ?? "center";
-		t14808_new.actorFont = font(sequence.actorFontFamily, sequence.actorFontSize, sequence.actorFontWeight);
-		t14808_new.noteFont = font(sequence.noteFontFamily, sequence.noteFontSize, sequence.noteFontWeight);
-		t14808_new.messageFont = font(sequence.messageFontFamily, sequence.messageFontSize, sequence.messageFontWeight);
-		return t14808_new;
+		SequenceConf t14977_new = SequenceConf();
+		t14977_new.look = config.look ?? "classic";
+		t14977_new.width = sequence.width ?? 150.0;
+		t14977_new.height = sequence.height ?? 65.0;
+		t14977_new.actorMargin = sequence.actorMargin ?? 50.0;
+		t14977_new.boxMargin = sequence.boxMargin ?? 10.0;
+		t14977_new.boxTextMargin = sequence.boxTextMargin ?? 5.0;
+		t14977_new.noteMargin = sequence.noteMargin ?? 10.0;
+		t14977_new.wrapPadding = sequence.wrapPadding ?? 10.0;
+		t14977_new.activationWidth = sequence.activationWidth ?? 10.0;
+		t14977_new.diagramMarginX = sequence.diagramMarginX ?? 50.0;
+		t14977_new.diagramMarginY = sequence.diagramMarginY ?? 10.0;
+		t14977_new.mirrorActors = sequence.mirrorActors ?? true;
+		t14977_new.bottomMarginAdj = sequence.bottomMarginAdj ?? 1.0;
+		t14977_new.rightAngles = sequence.rightAngles ?? false;
+		t14977_new.showSequenceNumbers = sequence.showSequenceNumbers ?? false;
+		t14977_new.hideUnusedParticipants = sequence.hideUnusedParticipants ?? false;
+		t14977_new.messageAlign = sequence.messageAlign ?? "center";
+		t14977_new.labelBoxHeight = sequence.labelBoxHeight ?? 20.0;
+		t14977_new.labelBoxWidth = sequence.labelBoxWidth ?? 50.0;
+		t14977_new.noteAlign = sequence.noteAlign ?? "center";
+		t14977_new.actorFont = font(sequence.actorFontFamily, sequence.actorFontSize, sequence.actorFontWeight);
+		t14977_new.noteFont = font(sequence.noteFontFamily, sequence.noteFontSize, sequence.noteFontWeight);
+		t14977_new.messageFont = font(sequence.messageFontFamily, sequence.messageFontSize, sequence.messageFontWeight);
+		return t14977_new;
 	}
 
 	static double? size(MermaidValue? value) {
@@ -87,8 +87,8 @@ final class SequenceConf {
 		}
 		if (value!.kind == 3) {
 			Int32List weight = Int32List(1);
-			String t14809_s;
-			return (((t14809_s = value!.string) == "bold") || (t14809_s == "bolder")) ? 700 : (IntParse.tryParseStringOutInt(value!.string, weight) ? weight[0].clamp(1, 1000) : 400);
+			String t14978_s;
+			return (((t14978_s = value!.string) == "bold") || (t14978_s == "bolder")) ? 700 : (IntParse.tryParseStringOutInt(value!.string, weight) ? weight[0].clamp(1, 1000) : 400);
 		}
 		return 400;
 	}

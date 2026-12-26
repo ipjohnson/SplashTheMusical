@@ -28,10 +28,10 @@ abstract final class SequenceWriter {
 	}
 
 	static void writeStatements(List<SequenceStatement> statements, StringBuffer output, int depth, bool inBox) {
-		List<SequenceStatement> t15110_l = statements;
-		int t15111_n = t15110_l.length;
-		for (int t15112_i = 0; t15112_i < t15111_n; t15112_i++) {
-			SequenceStatement statement = t15110_l[t15112_i];
+		List<SequenceStatement> t15279_l = statements;
+		int t15280_n = t15279_l.length;
+		for (int t15281_i = 0; t15281_i < t15280_n; t15281_i++) {
+			SequenceStatement statement = t15279_l[t15281_i];
 			{
 				StringBuilderAppend.append(output, 32, depth * 2);
 				if (inBox && (!(((statement is SequenceParticipant) && ((statement as SequenceParticipant).created == false)) || (statement is SequenceDestroy)))) {
@@ -52,20 +52,20 @@ abstract final class SequenceWriter {
 		SequenceAutonumber? autonumber = null;
 		SequenceActorData? data = null;
 		SequenceBlock? block = null;
-		SequenceStatement t15114_s = statement;
-		if ((participant = t15114_s is SequenceParticipant ? t15114_s as SequenceParticipant : null) != null) {
+		SequenceStatement t15283_s = statement;
+		if ((participant = t15283_s is SequenceParticipant ? t15283_s as SequenceParticipant : null) != null) {
 			SequenceWriter.writeParticipant(participant!, output);
-		} else if ((destroy = t15114_s is SequenceDestroy ? t15114_s as SequenceDestroy : null) != null) {
+		} else if ((destroy = t15283_s is SequenceDestroy ? t15283_s as SequenceDestroy : null) != null) {
 			(output..write("destroy " ?? ""));
 			SequenceWriter.writeId(destroy!.id, "\n", 3, output);
 			(output..writeCharCode(10));
-		} else if ((box = t15114_s is SequenceBox ? t15114_s as SequenceBox : null) != null) {
+		} else if ((box = t15283_s is SequenceBox ? t15283_s as SequenceBox : null) != null) {
 			SequenceWriter.writeBox(box!, output, depth);
-		} else if ((message = t15114_s is SequenceMessage ? t15114_s as SequenceMessage : null) != null) {
+		} else if ((message = t15283_s is SequenceMessage ? t15283_s as SequenceMessage : null) != null) {
 			SequenceWriter.writeMessage(message!, output);
-		} else if ((note = t15114_s is SequenceNote ? t15114_s as SequenceNote : null) != null) {
-			int t15115_s;
-			(((output..write("Note " ?? "")))..write((((t15115_s = note!.placement) == 0) ? "left of " : ((t15115_s == 1) ? "right of " : ((t15115_s == 2) ? "over " : (throw ArgumentError("ArgumentOutOfRangeException: statement"))))) ?? ""));
+		} else if ((note = t15283_s is SequenceNote ? t15283_s as SequenceNote : null) != null) {
+			int t15284_s;
+			(((output..write("Note " ?? "")))..write((((t15284_s = note!.placement) == 0) ? "left of " : ((t15284_s == 1) ? "right of " : ((t15284_s == 2) ? "over " : (throw ArgumentError("ArgumentOutOfRangeException: statement"))))) ?? ""));
 			SequenceWriter.writeActor(note!.actor, (note!.secondActor == null) ? ":" : ",", output);
 			String? second = null;
 			if ((second = note!.secondActor) != null) {
@@ -73,18 +73,18 @@ abstract final class SequenceWriter {
 				SequenceWriter.writeActor(second!, ":", output);
 			}
 			SequenceWriter.writeText(note!.text, note!.wrap, output);
-		} else if ((activation = t15114_s is SequenceActivation ? t15114_s as SequenceActivation : null) != null) {
+		} else if ((activation = t15283_s is SequenceActivation ? t15283_s as SequenceActivation : null) != null) {
 			(output..write((activation!.active ? "activate " : "deactivate ") ?? ""));
 			SequenceWriter.writeId(activation!.id, "\n", 3, output);
 			(output..writeCharCode(10));
-		} else if ((autonumber = t15114_s is SequenceAutonumber ? t15114_s as SequenceAutonumber : null) != null) {
+		} else if ((autonumber = t15283_s is SequenceAutonumber ? t15283_s as SequenceAutonumber : null) != null) {
 			SequenceWriter.writeAutonumber(autonumber!, output);
-		} else if ((data = t15114_s is SequenceActorData ? t15114_s as SequenceActorData : null) != null) {
-			int t15117_s;
-			(output..write((((t15117_s = data!.kind) == 0) ? "links " : ((t15117_s == 1) ? "link " : ((t15117_s == 2) ? "properties " : ((t15117_s == 3) ? "details " : (throw ArgumentError("ArgumentOutOfRangeException: statement")))))) ?? ""));
+		} else if ((data = t15283_s is SequenceActorData ? t15283_s as SequenceActorData : null) != null) {
+			int t15286_s;
+			(output..write((((t15286_s = data!.kind) == 0) ? "links " : ((t15286_s == 1) ? "link " : ((t15286_s == 2) ? "properties " : ((t15286_s == 3) ? "details " : (throw ArgumentError("ArgumentOutOfRangeException: statement")))))) ?? ""));
 			SequenceWriter.writeActor(data!.actor, ":", output);
 			SequenceWriter.writeText(data!.text, null, output);
-		} else if ((block = t15114_s is SequenceBlock ? t15114_s as SequenceBlock : null) != null) {
+		} else if ((block = t15283_s is SequenceBlock ? t15283_s as SequenceBlock : null) != null) {
 			SequenceWriter.writeBlock(block!, output, depth);
 		} else {
 			throw ArgumentError("ArgumentException");
@@ -98,15 +98,15 @@ abstract final class SequenceWriter {
 		(output..write(((participant.kind == 1) ? "actor " : "participant ") ?? ""));
 		String? metadata = null;
 		if ((metadata = participant.metadata) != null) {
-			bool t15123_b = metadata!.contains(String.fromCharCode(125));
-			if (!t15123_b) {
-				int t15122_p = StateLexer.trim(chars(metadata!), 0, metadata!.length);
-				Uint16List t15119_a = chars(metadata!);
-				int t15120_o = t15122_p ~/ 67108864;
-				int t15121_n = t15122_p % 67108864;
-				t15123_b = t15121_n != metadata!.length;
+			bool t15292_b = metadata!.contains(String.fromCharCode(125));
+			if (!t15292_b) {
+				int t15291_p = StateLexer.trim(chars(metadata!), 0, metadata!.length);
+				Uint16List t15288_a = chars(metadata!);
+				int t15289_o = t15291_p ~/ 67108864;
+				int t15290_n = t15291_p % 67108864;
+				t15292_b = t15290_n != metadata!.length;
 			}
-			if (t15123_b) {
+			if (t15292_b) {
 				throw ArgumentError("ArgumentException");
 			}
 			SequenceWriter.checkText(metadata!);
@@ -128,11 +128,11 @@ abstract final class SequenceWriter {
 	}
 
 	static void writeBox(SequenceBox box, StringBuffer output, int depth) {
-		String t15125_b = box.color;
-		if (t15125_b == null) {
+		String t15294_b = box.color;
+		if (t15294_b == null) {
 			throw ArgumentError("ArgumentNullException: box.Color");
 		}
-		if ((t15125_b ?? "").isEmpty) {
+		if ((t15294_b ?? "").isEmpty) {
 			throw ArgumentError("ArgumentException: box.Color");
 		}
 		StringBuffer line = StringBuffer(box.color ?? "");
@@ -148,8 +148,8 @@ abstract final class SequenceWriter {
 		Int32List title_o = Int32List(1);
 		Int32List title_n = Int32List(1);
 		List<bool?> wrap = List<bool?>.filled(1, null);
-		Uint16List t15126_a = chars(SequenceWriter.encode(text));
-		SequenceBoxData.parse(t15126_a, 0, t15126_a.length, color_a, color_o, color_n, title_a, title_o, title_n, wrap);
+		Uint16List t15295_a = chars(SequenceWriter.encode(text));
+		SequenceBoxData.parse(t15295_a, 0, t15295_a.length, color_a, color_o, color_n, title_a, title_o, title_n, wrap);
 		String readColor = (color_n[0] == 0) ? "transparent" : SequenceWriter.restore(color_a[0]!, color_o[0], color_n[0]);
 		String? readTitle = (title_n[0] == 0) ? null : SequenceWriter.restore(title_a[0]!, title_o[0], title_n[0]);
 		if (((readColor != box.color) || (readTitle != box.title)) || (!SequenceWriter.sameWrap(wrap[0], box.wrap))) {
@@ -161,24 +161,24 @@ abstract final class SequenceWriter {
 	}
 
 	static void writeMessage(SequenceMessage message, StringBuffer output) {
-		int t15127_p;
-		bool reverse = ((t15127_p = message.modifier) == 4) || (t15127_p == 5);
+		int t15296_p;
+		bool reverse = ((t15296_p = message.modifier) == 4) || (t15296_p == 5);
 		String arrow = SequenceWriter.arrow(message.arrow);
 		SequenceWriter.writeActor(message.from, reverse ? "()" : arrow, output);
 		if (reverse) {
 			(output..write("()" ?? ""));
 		}
 		(output..write(arrow ?? ""));
-		int t15128_s = message.modifier;
-		if (t15128_s == 1) {
+		int t15297_s = message.modifier;
+		if (t15297_s == 1) {
 			(output..writeCharCode(43));
-		} else if (t15128_s == 2) {
+		} else if (t15297_s == 2) {
 			(output..write(((arrow.codeUnitAt(arrow.length - 1) == 45) ? " -" : "-") ?? ""));
-			int t15129_p;
-			if ((((t15129_p = message.to.codeUnitAt(0)) == 120) || (t15129_p == 88)) || (t15129_p == 124)) {
+			int t15298_p;
+			if ((((t15298_p = message.to.codeUnitAt(0)) == 120) || (t15298_p == 88)) || (t15298_p == 124)) {
 				(output..writeCharCode(32));
 			}
-		} else if ((t15128_s == 3) || (t15128_s == 5)) {
+		} else if ((t15297_s == 3) || (t15297_s == 5)) {
 			(output..write("()" ?? ""));
 		}
 		SequenceWriter.writeActor(message.to, ":", output);
@@ -194,12 +194,12 @@ abstract final class SequenceWriter {
 			(output..write(" off\n" ?? ""));
 			return;
 		}
-		double? t15130_p;
-		if ((t15130_p = autonumber.start) != null) {
-			((output..writeCharCode(32))..write(SequenceWriter.number(t15130_p!) ?? ""));
-			double? t15131_p;
-			if ((t15131_p = autonumber.step) != null) {
-				((output..writeCharCode(32))..write(SequenceWriter.number(t15131_p!) ?? ""));
+		double? t15299_p;
+		if ((t15299_p = autonumber.start) != null) {
+			((output..writeCharCode(32))..write(SequenceWriter.number(t15299_p!) ?? ""));
+			double? t15300_p;
+			if ((t15300_p = autonumber.step) != null) {
+				((output..writeCharCode(32))..write(SequenceWriter.number(t15300_p!) ?? ""));
 			}
 		} else if (autonumber.step != null) {
 			throw ArgumentError("ArgumentException: An autonumber step needs a start.");
@@ -216,10 +216,10 @@ abstract final class SequenceWriter {
 	}
 
 	static void writeBlock(SequenceBlock block, StringBuffer output, int depth) {
-		int t15132_s;
-		String keyword = ((t15132_s = block.kind) == 0) ? "loop" : ((t15132_s == 1) ? "rect" : ((t15132_s == 2) ? "opt" : ((t15132_s == 3) ? "alt" : ((t15132_s == 4) ? "par" : ((t15132_s == 5) ? "par_over" : ((t15132_s == 6) ? "critical" : ((t15132_s == 7) ? "break" : (throw ArgumentError("ArgumentOutOfRangeException: block")))))))));
-		int t15133_s;
-		String? separator = ((t15133_s = block.kind) == 3) ? "else" : (((t15133_s == 4) || (t15133_s == 5)) ? "and" : ((t15133_s == 6) ? "option" : null));
+		int t15301_s;
+		String keyword = ((t15301_s = block.kind) == 0) ? "loop" : ((t15301_s == 1) ? "rect" : ((t15301_s == 2) ? "opt" : ((t15301_s == 3) ? "alt" : ((t15301_s == 4) ? "par" : ((t15301_s == 5) ? "par_over" : ((t15301_s == 6) ? "critical" : ((t15301_s == 7) ? "break" : (throw ArgumentError("ArgumentOutOfRangeException: block")))))))));
+		int t15302_s;
+		String? separator = ((t15302_s = block.kind) == 3) ? "else" : (((t15302_s == 4) || (t15302_s == 5)) ? "and" : ((t15302_s == 6) ? "option" : null));
 		if ((separator == null) && (block.sections.length > 0)) {
 			throw ArgumentError("ArgumentException");
 		}
@@ -227,10 +227,10 @@ abstract final class SequenceWriter {
 		SequenceWriter.writeRestOfLine(block.text, block.wrap, output);
 		(output..writeCharCode(10));
 		SequenceWriter.writeStatements(block.statements, output, depth + 1, false);
-		List<SequenceBlockSection> t15134_l = block.sections;
-		int t15135_n = t15134_l.length;
-		for (int t15136_i = 0; t15136_i < t15135_n; t15136_i++) {
-			SequenceBlockSection section = t15134_l[t15136_i];
+		List<SequenceBlockSection> t15303_l = block.sections;
+		int t15304_n = t15303_l.length;
+		for (int t15305_i = 0; t15305_i < t15304_n; t15305_i++) {
+			SequenceBlockSection section = t15303_l[t15305_i];
 			{
 				(StringBuilderAppend.append(output, 32, depth * 2)..write(separator ?? ""));
 				SequenceWriter.writeRestOfLine(section.text, section.wrap, output);
@@ -252,11 +252,11 @@ abstract final class SequenceWriter {
 		SequenceWriter.checkText(id);
 		String encoded = SequenceWriter.encode(id);
 		Int32List length = Int32List(1);
-		int t15140_p = StateLexer.trim(chars(id), 0, id.length);
-		Uint16List t15137_a = chars(id);
-		int t15138_o = t15140_p ~/ 67108864;
-		int t15139_n = t15140_p % 67108864;
-		if (((t15139_n != id.length) || (SequenceLexer.matchInitial(chars("${encoded}${follow}"), 0, "${encoded}${follow}".length, 0, length, Int32List(1)) != 46)) || (length[0] != encoded.length)) {
+		int t15309_p = StateLexer.trim(chars(id), 0, id.length);
+		Uint16List t15306_a = chars(id);
+		int t15307_o = t15309_p ~/ 67108864;
+		int t15308_n = t15309_p % 67108864;
+		if (((t15308_n != id.length) || (SequenceLexer.matchInitial(chars("${encoded}${follow}"), 0, "${encoded}${follow}".length, 0, length, Int32List(1)) != 46)) || (length[0] != encoded.length)) {
 			throw ArgumentError("ArgumentException");
 		}
 		(output..write(id ?? ""));
@@ -274,19 +274,19 @@ abstract final class SequenceWriter {
 		String text = "${encoded}${follow}";
 		Int32List length = Int32List(1);
 		Int32List read = Int32List(1);
-		int t15144_p = StateLexer.trim(chars(id), 0, id.length);
-		Uint16List t15141_a = chars(id);
-		int t15142_o = t15144_p ~/ 67108864;
-		int t15143_n = t15144_p % 67108864;
-		bool t15149_b = ((t15143_n != id.length) || (SequenceLexer.matchId(chars(text), 0, text.length, 0, length, read) != 46)) || (read[0] != next);
-		if (!t15149_b) {
-			int t15148_p = StateLexer.trim(chars(text), 0, length[0]);
-			Uint16List t15145_a = chars(text);
-			int t15146_o = t15148_p ~/ 67108864;
-			int t15147_n = t15148_p % 67108864;
-			t15149_b = t15147_n != encoded.length;
+		int t15313_p = StateLexer.trim(chars(id), 0, id.length);
+		Uint16List t15310_a = chars(id);
+		int t15311_o = t15313_p ~/ 67108864;
+		int t15312_n = t15313_p % 67108864;
+		bool t15318_b = ((t15312_n != id.length) || (SequenceLexer.matchId(chars(text), 0, text.length, 0, length, read) != 46)) || (read[0] != next);
+		if (!t15318_b) {
+			int t15317_p = StateLexer.trim(chars(text), 0, length[0]);
+			Uint16List t15314_a = chars(text);
+			int t15315_o = t15317_p ~/ 67108864;
+			int t15316_n = t15317_p % 67108864;
+			t15318_b = t15316_n != encoded.length;
 		}
-		if (t15149_b) {
+		if (t15318_b) {
 			throw ArgumentError("ArgumentException");
 		}
 		(output..write(id ?? ""));
@@ -331,24 +331,24 @@ abstract final class SequenceWriter {
 
 	static void checkLine(String text, bool trimmed) {
 		SequenceWriter.checkText(text);
-		bool t15155_b = text.contains(String.fromCharCode(10));
-		if (!t15155_b) {
-			bool t15154_b = trimmed;
-			if (t15154_b) {
-				int t15153_p = StateLexer.trim(chars(text), 0, text.length);
-				Uint16List t15150_a = chars(text);
-				int t15151_o = t15153_p ~/ 67108864;
-				int t15152_n = t15153_p % 67108864;
-				t15154_b = t15152_n != text.length;
+		bool t15324_b = text.contains(String.fromCharCode(10));
+		if (!t15324_b) {
+			bool t15323_b = trimmed;
+			if (t15323_b) {
+				int t15322_p = StateLexer.trim(chars(text), 0, text.length);
+				Uint16List t15319_a = chars(text);
+				int t15320_o = t15322_p ~/ 67108864;
+				int t15321_n = t15322_p % 67108864;
+				t15323_b = t15321_n != text.length;
 			}
-			t15155_b = t15154_b;
+			t15324_b = t15323_b;
 		}
-		bool t15157_b = t15155_b;
-		if (!t15157_b) {
-			Uint16List t15156_a = chars(SequenceWriter.encode(text));
-			t15157_b = CharSpan.indexOfAnyCharSpanCharChar(t15156_a, 0, t15156_a.length, 35, 59) >= 0;
+		bool t15326_b = t15324_b;
+		if (!t15326_b) {
+			Uint16List t15325_a = chars(SequenceWriter.encode(text));
+			t15326_b = CharSpan.indexOfAnyCharSpanCharChar(t15325_a, 0, t15325_a.length, 35, 59) >= 0;
 		}
-		if (t15157_b) {
+		if (t15326_b) {
 			throw ArgumentError("ArgumentException");
 		}
 	}
@@ -357,26 +357,26 @@ abstract final class SequenceWriter {
 		String? title = null;
 		if ((title = document.accessibilityTitle) != null) {
 			SequenceWriter.checkText(title!);
-			bool t15163_b = title!.contains(String.fromCharCode(10));
-			if (!t15163_b) {
-				int t15162_p = StateLexer.trim(chars(title!), 0, title!.length);
-				Uint16List t15159_a = chars(title!);
-				int t15160_o = t15162_p ~/ 67108864;
-				int t15161_n = t15162_p % 67108864;
-				t15163_b = t15161_n != title!.length;
+			bool t15332_b = title!.contains(String.fromCharCode(10));
+			if (!t15332_b) {
+				int t15331_p = StateLexer.trim(chars(title!), 0, title!.length);
+				Uint16List t15328_a = chars(title!);
+				int t15329_o = t15331_p ~/ 67108864;
+				int t15330_n = t15331_p % 67108864;
+				t15332_b = t15330_n != title!.length;
 			}
-			if (t15163_b) {
+			if (t15332_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		}
 		String? description = null;
 		if ((description = document.accessibilityDescription) != null) {
 			SequenceWriter.checkText(description!);
-			int t15168_p = StateLexer.trim(chars(description!), 0, description!.length);
-			Uint16List t15165_a = chars(description!);
-			int t15166_o = t15168_p ~/ 67108864;
-			int t15167_n = t15168_p % 67108864;
-			if ((t15167_n != description!.length) || (description!.contains(String.fromCharCode(10)) && description!.contains(String.fromCharCode(125)))) {
+			int t15337_p = StateLexer.trim(chars(description!), 0, description!.length);
+			Uint16List t15334_a = chars(description!);
+			int t15335_o = t15337_p ~/ 67108864;
+			int t15336_n = t15337_p % 67108864;
+			if ((t15336_n != description!.length) || (description!.contains(String.fromCharCode(10)) && description!.contains(String.fromCharCode(125)))) {
 				throw ArgumentError("ArgumentException");
 			}
 		}
@@ -405,17 +405,17 @@ abstract final class SequenceWriter {
 	}
 
 	static void checkSemicolons(String text) {
-		Uint16List t15169_a = chars(text);
-		int t15170_o = 0;
-		int t15171_n = text.length;
-		int t15172_c = 10;
-		int t15173_s = 0;
-		int t15174_e = CharSpan.splitEnd(t15169_a, t15170_o, t15171_n, t15173_s, t15172_c);
-		for (; t15173_s <= t15171_n; t15173_s = t15174_e + 1, t15174_e = CharSpan.splitEnd(t15169_a, t15170_o, t15171_n, t15173_s, t15172_c)) {
+		Uint16List t15338_a = chars(text);
+		int t15339_o = 0;
+		int t15340_n = text.length;
+		int t15341_c = 10;
+		int t15342_s = 0;
+		int t15343_e = CharSpan.splitEnd(t15338_a, t15339_o, t15340_n, t15342_s, t15341_c);
+		for (; t15342_s <= t15340_n; t15342_s = t15343_e + 1, t15343_e = CharSpan.splitEnd(t15338_a, t15339_o, t15340_n, t15342_s, t15341_c)) {
 			{
 				Uint16List line_a = chars(text);
-				int line_o = t15173_s;
-				int line_n = t15174_e - t15173_s;
+				int line_o = t15342_s;
+				int line_n = t15343_e - t15342_s;
 				if (SequenceWriter.dropsSemicolon(line_a, line_o, line_n, "style") || SequenceWriter.dropsSemicolon(line_a, line_o, line_n, "classDef")) {
 					throw ArgumentError("ArgumentException");
 				}
@@ -431,8 +431,8 @@ abstract final class SequenceWriter {
 		Uint16List rest_a = line_a;
 		int rest_o = line_o + (at + keyword.length);
 		int rest_n = line_n - (at + keyword.length);
-		int t15175_p;
-		for (int colon = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, rest_n, 58); colon >= 0; colon = ((t15175_p = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o + (colon + 1), rest_n - (colon + 1), 58)) >= 0) ? ((colon + 1) + t15175_p) : (-1)) {
+		int t15344_p;
+		for (int colon = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, rest_n, 58); colon >= 0; colon = ((t15344_p = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o + (colon + 1), rest_n - (colon + 1), 58)) >= 0) ? ((colon + 1) + t15344_p) : (-1)) {
 			int hash = colon + 1;
 			while (((hash < rest_n) && (rest_a[rest_o + hash] != 35)) && (!PreambleParser.isSpace(rest_a[rest_o + hash]))) {
 				hash++;
@@ -448,7 +448,7 @@ abstract final class SequenceWriter {
 		if (!text.contains(String.fromCharCode(35))) {
 			return text;
 		}
-		int t15176_b = text.length + 8;
+		int t15345_b = text.length + 8;
 		StringBuffer output = StringBuffer();
 		int at = 0;
 		while (at < text.length) {
@@ -474,23 +474,23 @@ abstract final class SequenceWriter {
 		PooledChars output = PooledChars.ofInt(text_n);
 		try {
 			FlowchartText.restore(text_a, text_o, text_n, output);
-			int t15181_p = output.asSpan();
-			Uint16List t15178_a = output._items ?? emptyU16;
-			int t15179_o = t15181_p ~/ 67108864;
-			int t15180_n = t15181_p % 67108864;
-			return String.fromCharCodes(t15178_a, t15179_o, t15179_o + t15180_n);
+			int t15350_p = output.asSpan();
+			Uint16List t15347_a = output._items ?? emptyU16;
+			int t15348_o = t15350_p ~/ 67108864;
+			int t15349_n = t15350_p % 67108864;
+			return String.fromCharCodes(t15347_a, t15348_o, t15348_o + t15349_n);
 		} finally {
 			output.dispose();
 		}
 	}
 
 	static String arrow(int arrow) {
-		List<(String, int)?> t15182_l = SequenceLexer.Arrows;
-		int t15183_n = t15182_l.length;
-		for (int t15184_i = 0; t15184_i < t15183_n; t15184_i++) {
-			(String, int) t15185_e = t15182_l[t15184_i]!;
-			String pattern = t15185_e.$1;
-			int value = t15185_e.$2;
+		List<(String, int)?> t15351_l = SequenceLexer.Arrows;
+		int t15352_n = t15351_l.length;
+		for (int t15353_i = 0; t15353_i < t15352_n; t15353_i++) {
+			(String, int) t15354_e = t15351_l[t15353_i]!;
+			String pattern = t15354_e.$1;
+			int value = t15354_e.$2;
 			{
 				if (value == arrow) {
 					return pattern!;

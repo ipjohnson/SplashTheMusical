@@ -21,18 +21,18 @@ final class MockupMarks implements IMockupMarks {
 	Map<String, double> get ends {
 		if (this._ends == null) {
 			this._ends = <String, double>{};
-			List<AnimationTrack> t19207_l = (this.played == null) ? (<AnimationTrack>[]) : this.played!.tracks;
-			int t19208_n = t19207_l.length;
-			for (int t19209_i = 0; t19209_i < t19208_n; t19209_i++) {
-				AnimationTrack track = t19207_l[t19209_i];
+			List<AnimationTrack> t19431_l = (this.played == null) ? (<AnimationTrack>[]) : this.played!.tracks;
+			int t19432_n = t19431_l.length;
+			for (int t19433_i = 0; t19433_i < t19432_n; t19433_i++) {
+				AnimationTrack track = t19431_l[t19433_i];
 				{
 					AnimationNumber? end = null;
-					AnimationValue t19210_p;
-					if (((track.property == 0) && (track.keyframes.length > 0)) && ((end = ((t19210_p = track.keyframes[track.keyframes.length - 1].value) is AnimationNumber) ? (t19210_p as AnimationNumber?) : null) != null)) {
-						List<AnimationElement> t19211_l = track.elements;
-						int t19212_n = t19211_l.length;
-						for (int t19213_i = 0; t19213_i < t19212_n; t19213_i++) {
-							AnimationElement element = t19211_l[t19213_i];
+					AnimationValue t19434_p;
+					if (((track.property == 0) && (track.keyframes.length > 0)) && ((end = ((t19434_p = track.keyframes[track.keyframes.length - 1].value) is AnimationNumber) ? (t19434_p as AnimationNumber?) : null) != null)) {
+						List<AnimationElement> t19435_l = track.elements;
+						int t19436_n = t19435_l.length;
+						for (int t19437_i = 0; t19437_i < t19436_n; t19437_i++) {
+							AnimationElement element = t19435_l[t19437_i];
 							{
 								this._ends![element.id] = end!.value;
 							}
@@ -57,10 +57,10 @@ final class MockupMarks implements IMockupMarks {
 		if (this.states == null) {
 			return false;
 		}
-		List<StateOverlay> t19214_l = this.states!.inElementOverlays(MockupAnimation.idOf(node, frame.prefix));
-		int t19215_n = t19214_l.length;
-		for (int t19216_i = 0; t19216_i < t19215_n; t19216_i++) {
-			StateOverlay overlay = t19214_l[t19216_i];
+		List<StateOverlay> t19438_l = this.states!.inElementOverlays(MockupAnimation.idOf(node, frame.prefix));
+		int t19439_n = t19438_l.length;
+		for (int t19440_i = 0; t19440_i < t19439_n; t19440_i++) {
+			StateOverlay overlay = t19438_l[t19440_i];
 			{
 				if (overlay.kind == 15) {
 					return true;
@@ -76,38 +76,38 @@ final class MockupMarks implements IMockupMarks {
 		if (this.states != null) {
 			List<StateOverlay> overlays = this.states!.inElementOverlays(id);
 			String? end = null;
-			List<StateOverlay> t19217_l = overlays;
-			int t19218_n = t19217_l.length;
-			for (int t19219_i = 0; t19219_i < t19218_n; t19219_i++) {
-				StateOverlay overlay = t19217_l[t19219_i];
+			List<StateOverlay> t19441_l = overlays;
+			int t19442_n = t19441_l.length;
+			for (int t19443_i = 0; t19443_i < t19442_n; t19443_i++) {
+				StateOverlay overlay = t19441_l[t19443_i];
 				{
 					if ((overlay.kind == 15) && ((end == null) || overlay.shownAtEnd)) {
 						end = overlay.text;
 					}
 				}
 			}
-			Int32List t19220_a = Int32List.fromList([15, 16]);
-			int t19221_o = 0;
-			int t19222_n = 2;
-			for (int t19223_i = 0; t19223_i < t19222_n; t19223_i++) {
-				int kind = t19220_a[t19221_o + t19223_i];
+			Int32List t19444_a = Int32List.fromList([15, 16]);
+			int t19445_o = 0;
+			int t19446_n = 2;
+			for (int t19447_i = 0; t19447_i < t19446_n; t19447_i++) {
+				int kind = t19444_a[t19445_o + t19447_i];
 				{
-					List<StateOverlay> t19224_l = overlays;
-					int t19225_n = t19224_l.length;
-					for (int t19226_i = 0; t19226_i < t19225_n; t19226_i++) {
-						StateOverlay overlay = t19224_l[t19226_i];
+					List<StateOverlay> t19448_l = overlays;
+					int t19449_n = t19448_l.length;
+					for (int t19450_i = 0; t19450_i < t19449_n; t19450_i++) {
+						StateOverlay overlay = t19448_l[t19450_i];
 						{
 							if ((overlay.kind != kind) || (!this.states!.shows(overlay))) {
 								continue;
 							}
-							String t19228_c;
+							String t19452_c;
 							if (kind == 15) {
-								t19228_c = overlay.text;
+								t19452_c = overlay.text;
 							} else {
-								int t19227_s = math.min(overlay.characters, (end ?? "").length);
-								t19228_c = (end ?? "").substring(0, t19227_s);
+								int t19451_s = math.min(overlay.characters, (end ?? "").length);
+								t19452_c = (end ?? "").substring(0, t19451_s);
 							}
-							String text = t19228_c;
+							String text = t19452_c;
 							layers.add(MockupWalkLayer.ofStringMockupWalkKindString(overlay.id, (kind == 15) ? 0 : 1, text));
 						}
 					}
@@ -148,30 +148,30 @@ final class MockupMarks implements IMockupMarks {
 			}
 			if (node.element != null) {
 				String id = MockupAnimation.idOf(node, prefix);
-				AttentionPlace? t19229_p = null;
-				if (this.states!.drawsString(id) && ((t19229_p = MockupAnimation.place(layout, AnimationElement.ofStringAnimationElementKind(id, 0))) != null)) {
+				AttentionPlace? t19453_p = null;
+				if (this.states!.drawsString(id) && ((t19453_p = MockupAnimation.place(layout, AnimationElement.ofStringAnimationElementKind(id, 0))) != null)) {
 					if (!started) {
 						this.svg.startElementString("g");
 						this.svg.writeAttributeStringString("class", "stm-states");
 						started = true;
 					}
-					ShapeBounds box = t19229_p!.box;
+					ShapeBounds box = t19453_p!.box;
 					this.states!.writeOn(this.svg, id, (box.minX + box.maxX) / 2.0, (box.minY + box.maxY) / 2.0, box.maxX - box.minX, box.maxY - box.minY);
 				}
 			}
-			List<MockupNode> t19230_l = node.children;
-			int t19231_n = t19230_l.length;
-			for (int t19232_i = 0; t19232_i < t19231_n; t19232_i++) {
-				MockupNode child = t19230_l[t19232_i];
+			List<MockupNode> t19454_l = node.children;
+			int t19455_n = t19454_l.length;
+			for (int t19456_i = 0; t19456_i < t19455_n; t19456_i++) {
+				MockupNode child = t19454_l[t19456_i];
 				{
 					write(child, prefix);
 				}
 			}
 		}
-		List<MockupFrame> t19233_l = frames;
-		int t19234_n = t19233_l.length;
-		for (int t19235_i = 0; t19235_i < t19234_n; t19235_i++) {
-			MockupFrame frame = t19233_l[t19235_i];
+		List<MockupFrame> t19457_l = frames;
+		int t19458_n = t19457_l.length;
+		for (int t19459_i = 0; t19459_i < t19458_n; t19459_i++) {
+			MockupFrame frame = t19457_l[t19459_i];
 			{
 				write(frame.root, frame.prefix);
 			}

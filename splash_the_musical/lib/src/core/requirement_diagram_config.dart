@@ -39,21 +39,21 @@ final class RequirementDiagramConfig {
 
 	static RequirementDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		RequirementDiagramConfig t6007_new = RequirementDiagramConfig();
-		t6007_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6007_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6007_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6007_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6007_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6007_new.rectFill = ConfigValues.readString(mapping.getItem("rect_fill"));
-		t6007_new.textColor = ConfigValues.readString(mapping.getItem("text_color"));
-		t6007_new.rectBorderSize = ConfigValues.readString(mapping.getItem("rect_border_size"));
-		t6007_new.rectBorderColor = ConfigValues.readString(mapping.getItem("rect_border_color"));
-		t6007_new.rectMinWidth = ConfigValues.readNumber(mapping.getItem("rect_min_width"));
-		t6007_new.rectMinHeight = ConfigValues.readNumber(mapping.getItem("rect_min_height"));
-		t6007_new.fontSize = ConfigValues.readNumber(mapping.getItem("fontSize"));
-		t6007_new.rectPadding = ConfigValues.readNumber(mapping.getItem("rect_padding"));
-		t6007_new.lineHeight = ConfigValues.readNumber(mapping.getItem("line_height"));
-		return t6007_new;
+		RequirementDiagramConfig t6047_new = RequirementDiagramConfig();
+		t6047_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6047_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6047_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6047_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6047_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6047_new.rectFill = ConfigValues.readString(mapping.getItem("rect_fill"));
+		t6047_new.textColor = ConfigValues.readString(mapping.getItem("text_color"));
+		t6047_new.rectBorderSize = ConfigValues.readString(mapping.getItem("rect_border_size"));
+		t6047_new.rectBorderColor = ConfigValues.readString(mapping.getItem("rect_border_color"));
+		t6047_new.rectMinWidth = ConfigValues.readNumber(mapping.getItem("rect_min_width"));
+		t6047_new.rectMinHeight = ConfigValues.readNumber(mapping.getItem("rect_min_height"));
+		t6047_new.fontSize = ConfigValues.readNumber(mapping.getItem("fontSize"));
+		t6047_new.rectPadding = ConfigValues.readNumber(mapping.getItem("rect_padding"));
+		t6047_new.lineHeight = ConfigValues.readNumber(mapping.getItem("line_height"));
+		return t6047_new;
 	}
 }

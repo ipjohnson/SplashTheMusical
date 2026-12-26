@@ -38,10 +38,10 @@ abstract final class TreeViewAnimation {
 		void walk(ScopeElement parent, List<TreeViewNode> children) {
 			List<ScopeBranch> list = <ScopeBranch>[];
 			branches[parent.element.id] = list;
-			List<TreeViewNode> t15973_l = children;
-			int t15974_n = t15973_l.length;
-			for (int t15975_i = 0; t15975_i < t15974_n; t15975_i++) {
-				TreeViewNode child = t15973_l[t15975_i];
+			List<TreeViewNode> t16142_l = children;
+			int t16143_n = t16142_l.length;
+			for (int t16144_i = 0; t16144_i < t16143_n; t16144_i++) {
+				TreeViewNode child = t16142_l[t16144_i];
 				{
 					String id = dictionaryGet<TreeViewNode, String>(ids, child);
 					List<String?> classes = (child.cssClass == null) ? (<String?>[]) : StringSplit.splitStringCharArrayBoolBool(child.cssClass!, null, true, false);
@@ -57,10 +57,10 @@ abstract final class TreeViewAnimation {
 	}
 
 	static AttentionPlace? place(TreeViewLayout layout, AnimationElement element) {
-		List<TreeViewPart> t15976_l = layout.parts;
-		int t15977_n = t15976_l.length;
-		for (int t15978_i = 0; t15978_i < t15977_n; t15978_i++) {
-			TreeViewPart part_ = t15976_l[t15978_i];
+		List<TreeViewPart> t16145_l = layout.parts;
+		int t16146_n = t16145_l.length;
+		for (int t16147_i = 0; t16147_i < t16146_n; t16147_i++) {
+			TreeViewPart part_ = t16145_l[t16147_i];
 			{
 				TreeViewRow? row = null;
 				if (((row = part_ is TreeViewRow ? part_ as TreeViewRow : null) != null) && (row!.owner == element.id)) {

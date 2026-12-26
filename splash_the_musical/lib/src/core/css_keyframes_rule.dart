@@ -16,22 +16,22 @@ final class CssKeyframesRule extends CssRule {
 		if (!CssText.isIdentifier(chars(name), 0, name.length)) {
 			throw ArgumentError("ArgumentException");
 		}
-		List<(String, List<CssDeclaration?>)> t20940_l = frames;
-		int t20941_n = t20940_l.length;
-		for (int t20942_i = 0; t20942_i < t20941_n; t20942_i++) {
-			(String, List<CssDeclaration?>) t20943_e = t20940_l[t20942_i];
-			String frame = t20943_e.$1;
+		List<(String, List<CssDeclaration?>)> t21886_l = frames;
+		int t21887_n = t21886_l.length;
+		for (int t21888_i = 0; t21888_i < t21887_n; t21888_i++) {
+			(String, List<CssDeclaration?>) t21889_e = t21886_l[t21888_i];
+			String frame = t21889_e.$1;
 			{
-				bool t20946_b = !((frame! == "from") || (frame! == "to"));
-				if (t20946_b) {
-					bool t20945_b = frame!.endsWith(String.fromCharCode(37));
-					if (t20945_b) {
-						int t20944_b = frame!.length - 1;
-						t20945_b = doubleTryParse(frame!.substring(0, 0 + t20944_b), 231, Float64List(1));
+				bool t21892_b = !((frame! == "from") || (frame! == "to"));
+				if (t21892_b) {
+					bool t21891_b = frame!.endsWith(String.fromCharCode(37));
+					if (t21891_b) {
+						int t21890_b = frame!.length - 1;
+						t21891_b = doubleTryParse(frame!.substring(0, 0 + t21890_b), 231, Float64List(1));
 					}
-					t20946_b = !t20945_b;
+					t21892_b = !t21891_b;
 				}
-				if (t20946_b) {
+				if (t21892_b) {
 					throw ArgumentError("ArgumentException");
 				}
 			}
@@ -40,11 +40,11 @@ final class CssKeyframesRule extends CssRule {
 		List<(String, List<CssDeclaration>)?> kept = List<(String, List<CssDeclaration>)?>.filled(frames.length, null);
 		for (int i = 0; i < frames.length; i++) {
 			List<CssDeclaration> declarations = <CssDeclaration>[];
-			List<CssDeclaration?> t20947_a = frames[i].$2;
-			int t20948_o = 0;
-			int t20949_n = frames[i].$2.length;
-			for (int t20950_i = 0; t20950_i < t20949_n; t20950_i++) {
-				CssDeclaration? declaration = t20947_a[t20948_o + t20950_i];
+			List<CssDeclaration?> t21893_a = frames[i].$2;
+			int t21894_o = 0;
+			int t21895_n = frames[i].$2.length;
+			for (int t21896_i = 0; t21896_i < t21895_n; t21896_i++) {
+				CssDeclaration? declaration = t21893_a[t21894_o + t21896_i];
 				{
 					if (declaration != null) {
 						declarations.add(declaration!);

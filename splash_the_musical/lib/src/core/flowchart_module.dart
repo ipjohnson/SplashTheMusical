@@ -36,10 +36,10 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 	@override
 	AnimationOrder naturalOrder(MermaidDocument document, AnimationScope scope, String? from) {
 		Map<String, List<String>> children = <String, List<String>>{};
-		List<FlowchartSubgraph> t10565_l = (document as FlowchartDocument).subgraphs;
-		int t10566_n = t10565_l.length;
-		for (int t10567_i = 0; t10567_i < t10566_n; t10567_i++) {
-			FlowchartSubgraph subgraph = t10565_l[t10567_i];
+		List<FlowchartSubgraph> t10437_l = (document as FlowchartDocument).subgraphs;
+		int t10438_n = t10437_l.length;
+		for (int t10439_i = 0; t10439_i < t10438_n; t10439_i++) {
+			FlowchartSubgraph subgraph = t10437_l[t10439_i];
 			{
 				dictionaryTryAdd(children, subgraph.id, subgraph.nodes);
 			}
@@ -82,7 +82,7 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 	}
 
 	@override
-	FlowchartDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	FlowchartDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
@@ -105,17 +105,7 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 		String? layout = (this.diagramType == "flowchart-elk") ? "elk" : context.config.layout;
 		ILayoutEngine? host = null;
 		if ((host = GraphLayoutChoice.hostEngine(layout, context)) != null) {
-			try {
-				return this.layoutWithHost(document, context, host!, GraphLayoutChoice.isElkFallback(layout, host!));
-			} catch (t10569_e) {
-				if (t10569_e is DreadTooLargeException) {
-					DreadTooLargeException e = t10569_e;
-					context.report(DreadLayoutEngine.tooLarge(e));
-					return this.layoutWithDagre(document, context);
-				} else {
-					rethrow;
-				}
-			}
+			return this.layoutWithHost(document, context, host!, GraphLayoutChoice.isElkFallback(layout, host!));
 		}
 		if ((layout == "swimlane") && document.edges.any((FlowchartEdge e) => e.start == e.end)) {
 			throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, "Cannot read properties of undefined (reading 'filter')", 0, 0));
@@ -130,18 +120,18 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 	FlowchartLayout layoutWithDagre(FlowchartDocument document, DiagramRenderContext context) {
 		MermaidConfig config = context.config;
 		FlowchartDiagramConfig flowchart = config.flowchart;
-		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10570_t = this.data(document, context);
-		FlowchartMeasure? measure = t10570_t.$1;
-		List<FlowNode>? nodes = t10570_t.$2;
-		List<FlowEdge>? edges = t10570_t.$3;
-		String? direction = t10570_t.$4;
+		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10441_t = this.data(document, context);
+		FlowchartMeasure? measure = t10441_t.$1;
+		List<FlowNode>? nodes = t10441_t.$2;
+		List<FlowEdge>? edges = t10441_t.$3;
+		String? direction = t10441_t.$4;
 		FlowchartDagre dagre = FlowchartDagre(measure!, this.diagramType, flowchart.subGraphTitleMargin.top ?? 0.0, flowchart.subGraphTitleMargin.bottom ?? 0.0, context);
 		FlowchartDrawing root;
 		try {
 			root = dagre.render(nodes!, edges!, direction!, FlowchartModule.spacing(flowchart.nodeSpacing), FlowchartModule.spacing(flowchart.rankSpacing));
-		} catch (t10571_e) {
-			if (t10571_e is DagreException) {
-				DagreException e = t10571_e;
+		} catch (t10442_e) {
+			if (t10442_e is DagreException) {
+				DagreException e = t10442_e;
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, e.message, 0, 0));
 			} else {
 				rethrow;
@@ -162,11 +152,11 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 		}
 		MermaidConfig config = context.config;
 		FlowchartDiagramConfig flowchart = config.flowchart;
-		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10572_t = this.data(document, context);
-		FlowchartMeasure? measure = t10572_t.$1;
-		List<FlowNode>? nodes = t10572_t.$2;
-		List<FlowEdge>? edges = t10572_t.$3;
-		String? direction = t10572_t.$4;
+		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10443_t = this.data(document, context);
+		FlowchartMeasure? measure = t10443_t.$1;
+		List<FlowNode>? nodes = t10443_t.$2;
+		List<FlowEdge>? edges = t10443_t.$3;
+		String? direction = t10443_t.$4;
 		if (GraphDrawing.hasParentCycle(nodes!)) {
 			return this.layoutWithDagre(document, context);
 		}
@@ -178,11 +168,11 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 
 	FlowchartLayout layoutWithSwimlane(FlowchartDocument document, DiagramRenderContext context) {
 		FlowchartDiagramConfig flowchart = context.config.flowchart;
-		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10573_t = this.data(document, context);
-		FlowchartMeasure? measure = t10573_t.$1;
-		List<FlowNode>? nodes = t10573_t.$2;
-		List<FlowEdge>? edges = t10573_t.$3;
-		String? direction = t10573_t.$4;
+		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10444_t = this.data(document, context);
+		FlowchartMeasure? measure = t10444_t.$1;
+		List<FlowNode>? nodes = t10444_t.$2;
+		List<FlowEdge>? edges = t10444_t.$3;
+		String? direction = t10444_t.$4;
 		if (GraphDrawing.hasParentCycle(nodes!)) {
 			return this.layoutWithDagre(document, context);
 		}
@@ -193,11 +183,11 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 
 	FlowchartLayout layoutWithHost(FlowchartDocument document, DiagramRenderContext context, ILayoutEngine engine, bool elkFallback) {
 		FlowchartDiagramConfig flowchart = context.config.flowchart;
-		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10574_t = this.data(document, context);
-		FlowchartMeasure? measure = t10574_t.$1;
-		List<FlowNode>? nodes = t10574_t.$2;
-		List<FlowEdge>? edges = t10574_t.$3;
-		String? direction = t10574_t.$4;
+		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10445_t = this.data(document, context);
+		FlowchartMeasure? measure = t10445_t.$1;
+		List<FlowNode>? nodes = t10445_t.$2;
+		List<FlowEdge>? edges = t10445_t.$3;
+		String? direction = t10445_t.$4;
 		if (elkFallback && GraphDrawing.edgeClimbsParentCycle(nodes!, edges!)) {
 			return this.layoutWithDagre(document, context);
 		}
@@ -237,12 +227,12 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 	static FlowchartStyle style(String diagramType, MermaidConfig config, FlowchartMeasure measure) {
 		MermaidValue? variables = null;
 		MermaidValue? useGradient = null;
-		FlowchartStyle t10575_new = FlowchartStyle(diagramType, measure.look, FlowchartModule.themeMermaidConfigString(config, "mainBkg"), FlowchartModule.themeMermaidConfigString(config, "nodeBorder"), FlowchartModule.themeMermaidConfigString(config, "clusterBkg"), FlowchartModule.themeMermaidConfigString(config, "clusterBorder"), FlowchartModule.themeMermaidConfigString(config, "lineColor"), FlowchartModule.themeMermaidConfigString(config, "nodeTextColor") ?? FlowchartModule.themeMermaidConfigString(config, "textColor"), measure.font.size);
-		t10575_new.theme = config.theme;
-		t10575_new.edgeLabelBackground = EdgeLabelBackground.of(FlowchartModule.themeMermaidConfigString(config, "edgeLabelBackground"), FlowchartModule.themeMermaidConfigString(config, "edgeLabelBackground"), measure.edgeHtmlLabels, 1);
-		t10575_new.pictureLabelBackground = PictureLabelBackground.of(FlowchartModule.themeMermaidConfigString(config, "edgeLabelBackground"));
-		t10575_new.gradient = (((((variables = config.themeVariables) != null) && (variables!.kind == 5)) && ((useGradient = variables!.getItem("useGradient")) != null)) && PreambleParser.isTruthy(useGradient!)) ? (FlowchartModule.themeMermaidConfigString(config, "gradientStart"), FlowchartModule.themeMermaidConfigString(config, "gradientStop")) : null;
-		return t10575_new;
+		FlowchartStyle t10446_new = FlowchartStyle(diagramType, measure.look, FlowchartModule.themeMermaidConfigString(config, "mainBkg"), FlowchartModule.themeMermaidConfigString(config, "nodeBorder"), FlowchartModule.themeMermaidConfigString(config, "clusterBkg"), FlowchartModule.themeMermaidConfigString(config, "clusterBorder"), FlowchartModule.themeMermaidConfigString(config, "lineColor"), FlowchartModule.themeMermaidConfigString(config, "nodeTextColor") ?? FlowchartModule.themeMermaidConfigString(config, "textColor"), measure.font.size);
+		t10446_new.theme = config.theme;
+		t10446_new.edgeLabelBackground = EdgeLabelBackground.of(FlowchartModule.themeMermaidConfigString(config, "edgeLabelBackground"), FlowchartModule.themeMermaidConfigString(config, "edgeLabelBackground"), measure.edgeHtmlLabels, 1);
+		t10446_new.pictureLabelBackground = PictureLabelBackground.of(FlowchartModule.themeMermaidConfigString(config, "edgeLabelBackground"));
+		t10446_new.gradient = (((((variables = config.themeVariables) != null) && (variables!.kind == 5)) && ((useGradient = variables!.getItem("useGradient")) != null)) && PreambleParser.isTruthy(useGradient!)) ? (FlowchartModule.themeMermaidConfigString(config, "gradientStart"), FlowchartModule.themeMermaidConfigString(config, "gradientStop")) : null;
+		return t10446_new;
 	}
 
 	@override
@@ -256,7 +246,7 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
-		FlowchartRenderer.renderFlowchartDrawingFlowchartTitleFlowchartStyleSvgWriterStringCheckpointFlowchartPicturesMermaidStylesAnimationStylesheetStateDrawingMessageDrawing(layout.root, layout.title, EdgeLabelBackground.inLook(layout.style, context), svg, context.svgId, context.checkpoint, FlowchartPictures(context), context.styles, context.animation, context.states, context.messages);
+		FlowchartRenderer.renderFlowchartDrawingFlowchartTitleFlowchartStyleSvgWriterStringCheckpointFlowchartPicturesMermaidStylesAnimationStylesheetStateDrawingMessageDrawing(layout.root, layout.title, EdgeLabelBackground.inLook(layout.style, context, layout.root), svg, context.svgId, context.checkpoint, FlowchartPictures(context), context.styles, context.animation, context.states, context.messages);
 	}
 
 	@override
@@ -280,11 +270,11 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 	}
 
 	ElkGraph elkInput(FlowchartDocument document, DiagramRenderContext context) {
-		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10579_t = this.data(document, context);
-		FlowchartMeasure? measure = t10579_t.$1;
-		List<FlowNode>? nodes = t10579_t.$2;
-		List<FlowEdge>? edges = t10579_t.$3;
-		String? direction = t10579_t.$4;
+		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>, String) t10450_t = this.data(document, context);
+		FlowchartMeasure? measure = t10450_t.$1;
+		List<FlowNode>? nodes = t10450_t.$2;
+		List<FlowEdge>? edges = t10450_t.$3;
+		String? direction = t10450_t.$4;
 		return (FlowchartElk(measure!)).input(nodes!, edges!, direction!, context.config, null);
 	}
 
@@ -294,16 +284,16 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 		FlowchartMeasure measure = FlowchartMeasure(config, context.svgId, this.diagramType, context.textMeasurer, document.classes, null, context.checkpoint);
 		measure.handDrawn = HandDrawn.for_(config, context);
 		Set<String>? closed = FlowchartCollapse.closed(document, config.dread.collapse, context.collapsedGroups);
-		(List<FlowNode>, List<FlowEdge>) t10580_t = FlowchartData.get(document, measure.padding, flowchart.curve, flowchart.stepDuration, flowchart.stepNumbers ?? false, closed);
-		List<FlowNode>? nodes = t10580_t.$1;
-		List<FlowEdge>? edges = t10580_t.$2;
+		(List<FlowNode>, List<FlowEdge>) t10451_t = FlowchartData.get(document, measure.padding, flowchart.curve, flowchart.stepDuration, flowchart.stepNumbers ?? false, closed);
+		List<FlowNode>? nodes = t10451_t.$1;
+		List<FlowEdge>? edges = t10451_t.$2;
 		String direction = FlowchartModule.direction(document.direction);
 		if (flowchart.inheritDir ?? false) {
 			List<FlowNode> directed = <FlowNode>[];
-			List<FlowNode> t10581_l = nodes!;
-			int t10582_n = t10581_l.length;
-			for (int t10583_i = 0; t10583_i < t10582_n; t10583_i++) {
-				FlowNode n = t10581_l[t10583_i];
+			List<FlowNode> t10452_l = nodes!;
+			int t10453_n = t10452_l.length;
+			for (int t10454_i = 0; t10454_i < t10453_n; t10454_i++) {
+				FlowNode n = t10452_l[t10454_i];
 				{
 					directed.add((n.isGroup && (n.dir == null)) ? FlowchartModule.withDir(n, direction) : n);
 				}
@@ -326,22 +316,22 @@ final class FlowchartModule extends DiagramModule<FlowchartDocument, FlowchartLa
 	}
 
 	static FlowNode withDir(FlowNode node, String dir) {
-		FlowNode t10584_new = FlowNode();
-		t10584_new.id = node.id;
-		t10584_new.isGroup = node.isGroup;
-		t10584_new.label = node.label;
-		t10584_new.labelType = node.labelType;
-		t10584_new.parentId = node.parentId;
-		t10584_new.shape = node.shape;
-		t10584_new.dir = dir;
-		t10584_new.padding = node.padding;
-		t10584_new.domId = node.domId;
-		t10584_new.classes = node.classes;
-		t10584_new.cssStyles = node.cssStyles;
-		t10584_new.cssCompiledStyles = node.cssCompiledStyles;
-		t10584_new.colorIndex = node.colorIndex;
-		t10584_new.isSubgraph = node.isSubgraph;
-		return t10584_new;
+		FlowNode t10455_new = FlowNode();
+		t10455_new.id = node.id;
+		t10455_new.isGroup = node.isGroup;
+		t10455_new.label = node.label;
+		t10455_new.labelType = node.labelType;
+		t10455_new.parentId = node.parentId;
+		t10455_new.shape = node.shape;
+		t10455_new.dir = dir;
+		t10455_new.padding = node.padding;
+		t10455_new.domId = node.domId;
+		t10455_new.classes = node.classes;
+		t10455_new.cssStyles = node.cssStyles;
+		t10455_new.cssCompiledStyles = node.cssCompiledStyles;
+		t10455_new.colorIndex = node.colorIndex;
+		t10455_new.isSubgraph = node.isSubgraph;
+		return t10455_new;
 	}
 
 	static String? themeMermaidConfigString(MermaidConfig config, String name) {

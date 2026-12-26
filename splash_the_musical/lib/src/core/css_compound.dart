@@ -14,11 +14,11 @@ final class CssCompound {
 
 	int get specificity {
 		int specificity = (((this.ids.length + this.svgIdSuffixes.length) << 16) + ((((this.classes.length + this.attributes.length) + this.nthOfType.length) + (this.never ? 1 : 0)) << 8)) + ((this.type == null) ? 0 : 1);
-		List<CssCompound?> t20885_a = this.negations;
-		int t20886_o = 0;
-		int t20887_n = this.negations.length;
-		for (int t20888_i = 0; t20888_i < t20887_n; t20888_i++) {
-			CssCompound negation = t20885_a[t20886_o + t20888_i]!;
+		List<CssCompound?> t21831_a = this.negations;
+		int t21832_o = 0;
+		int t21833_n = this.negations.length;
+		for (int t21834_i = 0; t21834_i < t21833_n; t21834_i++) {
+			CssCompound negation = t21831_a[t21832_o + t21834_i]!;
 			{
 				specificity += negation.specificity;
 			}
@@ -30,66 +30,66 @@ final class CssCompound {
 		if (this.never || ((this.type != null) && (!(this.type! == element.name)))) {
 			return false;
 		}
-		List<String?> t20889_a = this.ids;
-		int t20890_o = 0;
-		int t20891_n = this.ids.length;
-		for (int t20892_i = 0; t20892_i < t20891_n; t20892_i++) {
-			String id = t20889_a[t20890_o + t20892_i]!;
+		List<String?> t21835_a = this.ids;
+		int t21836_o = 0;
+		int t21837_n = this.ids.length;
+		for (int t21838_i = 0; t21838_i < t21837_n; t21838_i++) {
+			String id = t21835_a[t21836_o + t21838_i]!;
 			{
-				bool t20897_b = !element.hasId;
-				if (!t20897_b) {
-					(Uint16List, int, int) t20896_r = element.id;
-					Uint16List t20893_a = t20896_r.$1;
-					int t20894_o = t20896_r.$2;
-					int t20895_n = t20896_r.$3;
-					t20897_b = !CharSpan.sequenceEqual(t20893_a, t20894_o, t20895_n, chars(id), 0, id.length);
+				bool t21843_b = !element.hasId;
+				if (!t21843_b) {
+					(Uint16List, int, int) t21842_r = element.id;
+					Uint16List t21839_a = t21842_r.$1;
+					int t21840_o = t21842_r.$2;
+					int t21841_n = t21842_r.$3;
+					t21843_b = !CharSpan.sequenceEqual(t21839_a, t21840_o, t21841_n, chars(id), 0, id.length);
 				}
-				if (t20897_b) {
+				if (t21843_b) {
 					return false;
 				}
 			}
 		}
-		List<String?> t20898_a = this.svgIdSuffixes;
-		int t20899_o = 0;
-		int t20900_n = this.svgIdSuffixes.length;
-		for (int t20901_i = 0; t20901_i < t20900_n; t20901_i++) {
-			String suffix = t20898_a[t20899_o + t20901_i]!;
+		List<String?> t21844_a = this.svgIdSuffixes;
+		int t21845_o = 0;
+		int t21846_n = this.svgIdSuffixes.length;
+		for (int t21847_i = 0; t21847_i < t21846_n; t21847_i++) {
+			String suffix = t21844_a[t21845_o + t21847_i]!;
 			{
 				(Uint16List, int, int) elementId_r = element.id;
 				Uint16List elementId_a = elementId_r.$1;
 				int elementId_o = elementId_r.$2;
 				int elementId_n = elementId_r.$3;
-				bool t20906_b = (!element.hasId) || (!CharSpan.endsWithCharSpanCharSpan(elementId_a, elementId_o, elementId_n, chars(suffix), 0, suffix.length));
-				if (!t20906_b) {
-					(Uint16List, int, int) t20905_r = element.rootId;
-					Uint16List t20902_a = t20905_r.$1;
-					int t20903_o = t20905_r.$2;
-					int t20904_n = t20905_r.$3;
-					t20906_b = !CharSpan.sequenceEqual(elementId_a, elementId_o, elementId_n - suffix.length, t20902_a, t20903_o, t20904_n);
+				bool t21852_b = (!element.hasId) || (!CharSpan.endsWithCharSpanCharSpan(elementId_a, elementId_o, elementId_n, chars(suffix), 0, suffix.length));
+				if (!t21852_b) {
+					(Uint16List, int, int) t21851_r = element.rootId;
+					Uint16List t21848_a = t21851_r.$1;
+					int t21849_o = t21851_r.$2;
+					int t21850_n = t21851_r.$3;
+					t21852_b = !CharSpan.sequenceEqual(elementId_a, elementId_o, elementId_n - suffix.length, t21848_a, t21849_o, t21850_n);
 				}
-				if (t20906_b) {
+				if (t21852_b) {
 					return false;
 				}
 			}
 		}
-		List<String?> t20907_a = this.classes;
-		int t20908_o = 0;
-		int t20909_n = this.classes.length;
-		for (int t20910_i = 0; t20910_i < t20909_n; t20910_i++) {
-			String name = t20907_a[t20908_o + t20910_i]!;
+		List<String?> t21853_a = this.classes;
+		int t21854_o = 0;
+		int t21855_n = this.classes.length;
+		for (int t21856_i = 0; t21856_i < t21855_n; t21856_i++) {
+			String name = t21853_a[t21854_o + t21856_i]!;
 			{
 				if (!element.hasClass(name)) {
 					return false;
 				}
 			}
 		}
-		List<(String, int, String?)?> t20911_l = this.attributes;
-		int t20912_n = t20911_l.length;
-		for (int t20913_i = 0; t20913_i < t20912_n; t20913_i++) {
-			(String, int, String?) t20914_e = t20911_l[t20913_i]!;
-			String name = t20914_e.$1;
-			int op = t20914_e.$2;
-			String? value = t20914_e.$3;
+		List<(String, int, String?)?> t21857_l = this.attributes;
+		int t21858_n = t21857_l.length;
+		for (int t21859_i = 0; t21859_i < t21858_n; t21859_i++) {
+			(String, int, String?) t21860_e = t21857_l[t21859_i]!;
+			String name = t21860_e.$1;
+			int op = t21860_e.$2;
+			String? value = t21860_e.$3;
 			{
 				List<Uint16List?> actual_a = List<Uint16List?>.filled(1, null);
 				Int32List actual_o = Int32List(1);
@@ -99,12 +99,12 @@ final class CssCompound {
 				}
 			}
 		}
-		List<(int, int)?> t20915_l = this.nthOfType;
-		int t20916_n = t20915_l.length;
-		for (int t20917_i = 0; t20917_i < t20916_n; t20917_i++) {
-			(int, int) t20918_e = t20915_l[t20917_i]!;
-			int a = t20918_e.$1;
-			int b = t20918_e.$2;
+		List<(int, int)?> t21861_l = this.nthOfType;
+		int t21862_n = t21861_l.length;
+		for (int t21863_i = 0; t21863_i < t21862_n; t21863_i++) {
+			(int, int) t21864_e = t21861_l[t21863_i]!;
+			int a = t21864_e.$1;
+			int b = t21864_e.$2;
 			{
 				int offset = element.typeIndex - b;
 				if ((a == 0) ? (offset != 0) : (((offset.remainder(a)) != 0) || ((offset ~/ a) < 0))) {
@@ -112,11 +112,11 @@ final class CssCompound {
 				}
 			}
 		}
-		List<CssCompound?> t20919_a = this.negations;
-		int t20920_o = 0;
-		int t20921_n = this.negations.length;
-		for (int t20922_i = 0; t20922_i < t20921_n; t20922_i++) {
-			CssCompound negation = t20919_a[t20920_o + t20922_i]!;
+		List<CssCompound?> t21865_a = this.negations;
+		int t21866_o = 0;
+		int t21867_n = this.negations.length;
+		for (int t21868_i = 0; t21868_i < t21867_n; t21868_i++) {
+			CssCompound negation = t21865_a[t21866_o + t21868_i]!;
 			{
 				if (negation.matches(element)) {
 					return false;

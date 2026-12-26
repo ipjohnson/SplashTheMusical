@@ -27,8 +27,8 @@ final class CssDeclaration {
 
 	static CssDeclaration? fromThemeStringStringBool(String property, String value, bool important) {
 		List<String?> text = List<String?>.filled(1, null);
-		int? t20710_p;
-		return ((((t20710_p = CssDeclaration.kind(property)) != null) && (t20710_p! != 12)) && CssDeclaration.tryThemeValue(value, text)) ? (CssDeclaration(property, text[0]!, null, "", important)) : null;
+		int? t21656_p;
+		return ((((t21656_p = CssDeclaration.kind(property)) != null) && (t21656_p! != 12)) && CssDeclaration.tryThemeValue(value, text)) ? (CssDeclaration(property, text[0]!, null, "", important)) : null;
 	}
 
 	static CssDeclaration? animated(String property, String value, bool important) {
@@ -41,38 +41,38 @@ final class CssDeclaration {
 	}
 
 	static CssDeclaration? withReference(String property, String before, String referenceSuffix, String after, bool important) {
-		bool t20715_b = ((CssDeclaration.kind(property) == null) || (referenceSuffix.length == 0)) || (!CssDeclaration.isNames(chars(referenceSuffix), 0, referenceSuffix.length));
-		if (!t20715_b) {
-			Uint16List t20711_a = chars(before);
-			int t20712_p = CharSpan.trimCharSpan(t20711_a, 0, before.length);
-			int t20713_o = t20712_p ~/ 67108864;
-			int t20714_n = t20712_p % 67108864;
-			t20715_b = (!(t20714_n == 0)) && (before.contains(String.fromCharCode(59)) || (!CssDeclaration.tryThemeValue(before, List<String?>.filled(1, null))));
+		bool t21661_b = ((CssDeclaration.kind(property) == null) || (referenceSuffix.length == 0)) || (!CssDeclaration.isNames(chars(referenceSuffix), 0, referenceSuffix.length));
+		if (!t21661_b) {
+			Uint16List t21657_a = chars(before);
+			int t21658_p = CharSpan.trimCharSpan(t21657_a, 0, before.length);
+			int t21659_o = t21658_p ~/ 67108864;
+			int t21660_n = t21658_p % 67108864;
+			t21661_b = (!(t21660_n == 0)) && (before.contains(String.fromCharCode(59)) || (!CssDeclaration.tryThemeValue(before, List<String?>.filled(1, null))));
 		}
-		bool t20723_b = t20715_b;
-		if (!t20723_b) {
-			Uint16List t20716_a = chars(after);
-			int t20717_p = CharSpan.trimCharSpan(t20716_a, 0, after.length);
-			int t20718_o = t20717_p ~/ 67108864;
-			int t20719_n = t20717_p % 67108864;
-			int t20720_p = CharSpan.trimEndCharSpanChar(t20716_a, t20718_o, t20719_n, 59);
-			int t20721_o = t20720_p ~/ 67108864;
-			int t20722_n = t20720_p % 67108864;
-			t20723_b = (!(t20722_n == 0)) && (!CssDeclaration.tryThemeValue(after, List<String?>.filled(1, null)));
+		bool t21669_b = t21661_b;
+		if (!t21669_b) {
+			Uint16List t21662_a = chars(after);
+			int t21663_p = CharSpan.trimCharSpan(t21662_a, 0, after.length);
+			int t21664_o = t21663_p ~/ 67108864;
+			int t21665_n = t21663_p % 67108864;
+			int t21666_p = CharSpan.trimEndCharSpanChar(t21662_a, t21664_o, t21665_n, 59);
+			int t21667_o = t21666_p ~/ 67108864;
+			int t21668_n = t21666_p % 67108864;
+			t21669_b = (!(t21668_n == 0)) && (!CssDeclaration.tryThemeValue(after, List<String?>.filled(1, null)));
 		}
-		if (t20723_b) {
+		if (t21669_b) {
 			return null;
 		}
 		String Placeholder = "url(#)";
 		StringBuffer builder = StringBuffer();
-		Uint16List t20724_a = chars("${before}url(#)${after}");
-		int t20725_p = CharSpan.trimCharSpan(t20724_a, 0, "${before}url(#)${after}".length);
-		int t20726_o = t20725_p ~/ 67108864;
-		int t20727_n = t20725_p % 67108864;
-		int t20728_p = CharSpan.trimEndCharSpanChar(t20724_a, t20726_o, t20727_n, 59);
-		int t20729_o = t20728_p ~/ 67108864;
-		int t20730_n = t20728_p % 67108864;
-		CssText.appendStylis(builder, t20724_a, t20729_o, t20730_n);
+		Uint16List t21670_a = chars("${before}url(#)${after}");
+		int t21671_p = CharSpan.trimCharSpan(t21670_a, 0, "${before}url(#)${after}".length);
+		int t21672_o = t21671_p ~/ 67108864;
+		int t21673_n = t21671_p % 67108864;
+		int t21674_p = CharSpan.trimEndCharSpanChar(t21670_a, t21672_o, t21673_n, 59);
+		int t21675_o = t21674_p ~/ 67108864;
+		int t21676_n = t21674_p % 67108864;
+		CssText.appendStylis(builder, t21670_a, t21675_o, t21676_n);
 		String text = builder.toString();
 		int at = text.indexOf("url(#)");
 		return CssDeclaration(property, text.substring(0, at), referenceSuffix, text.substring(at + "url(#)".length, text.length), important);
@@ -83,76 +83,76 @@ final class CssDeclaration {
 		if (colon < 0) {
 			return null;
 		}
-		int t20731_p = CharSpan.trimCharSpan(declaration_a, declaration_o, colon);
-		int t20732_o = t20731_p ~/ 67108864;
-		int t20733_n = t20731_p % 67108864;
-		String name = InvariantCase.toLowerInvariantString(String.fromCharCodes(declaration_a, t20732_o, t20732_o + t20733_n));
-		int t20734_p = CharSpan.trimCharSpan(declaration_a, declaration_o + (colon + 1), declaration_n - (colon + 1));
-		int t20735_o = t20734_p ~/ 67108864;
-		int t20736_n = t20734_p % 67108864;
+		int t21677_p = CharSpan.trimCharSpan(declaration_a, declaration_o, colon);
+		int t21678_o = t21677_p ~/ 67108864;
+		int t21679_n = t21677_p % 67108864;
+		String name = InvariantCase.toLowerInvariantString(String.fromCharCodes(declaration_a, t21678_o, t21678_o + t21679_n));
+		int t21680_p = CharSpan.trimCharSpan(declaration_a, declaration_o + (colon + 1), declaration_n - (colon + 1));
+		int t21681_o = t21680_p ~/ 67108864;
+		int t21682_n = t21680_p % 67108864;
 		Uint16List value_a = declaration_a;
-		int value_o = t20735_o;
-		int value_n = t20736_n;
-		int? t20737_p;
-		if (((((t20737_p = CssDeclaration.kind(name)) == null) || ((t20737_p! == 11) || (t20737_p! == 12))) || (value_n == 0)) || SearchValues.containsAny(value_a, value_o, value_n, CssDeclaration.SourceForbidden)) {
+		int value_o = t21681_o;
+		int value_n = t21682_n;
+		int? t21683_p;
+		if (((((t21683_p = CssDeclaration.kind(name)) == null) || ((t21683_p! == 11) || (t21683_p! == 12))) || (value_n == 0)) || SearchValues.containsAny(value_a, value_o, value_n, CssDeclaration.SourceForbidden)) {
 			return null;
 		}
-		String? text = (CharSpan.containsAnyCharSpanCharChar(value_a, value_o, value_n, 34, 39) && (t20737_p! != 7)) ? null : (CssDeclaration.cssWideKeyword(value_a, value_o, value_n) ?? ((t20737_p! == 0) ? CssDeclaration.paint(value_a, value_o, value_n, false) : ((t20737_p! == 1) ? CssDeclaration.paint(value_a, value_o, value_n, true) : ((t20737_p! == 2) ? CssDeclaration.length(value_a, value_o, value_n, true, false) : ((t20737_p! == 3) ? CssDeclaration.length(value_a, value_o, value_n, true, true) : ((t20737_p! == 4) ? CssDeclaration.fontSize(value_a, value_o, value_n) : ((t20737_p! == 5) ? CssDeclaration.alpha(value_a, value_o, value_n) : ((t20737_p! == 6) ? CssDeclaration.dasharray(value_a, value_o, value_n) : ((t20737_p! == 7) ? CssDeclaration.fontFamily(value_a, value_o, value_n) : ((t20737_p! == 8) ? CssDeclaration.fontWeight(value_a, value_o, value_n) : ((t20737_p! == 10) ? CssDeclaration.animation(value_a, value_o, value_n) : CssDeclaration.keyword(name, value_a, value_o, value_n))))))))))));
+		String? text = (CharSpan.containsAnyCharSpanCharChar(value_a, value_o, value_n, 34, 39) && (t21683_p! != 7)) ? null : (CssDeclaration.cssWideKeyword(value_a, value_o, value_n) ?? ((t21683_p! == 0) ? CssDeclaration.paint(value_a, value_o, value_n, false) : ((t21683_p! == 1) ? CssDeclaration.paint(value_a, value_o, value_n, true) : ((t21683_p! == 2) ? CssDeclaration.length(value_a, value_o, value_n, true, false) : ((t21683_p! == 3) ? CssDeclaration.length(value_a, value_o, value_n, true, true) : ((t21683_p! == 4) ? CssDeclaration.fontSize(value_a, value_o, value_n) : ((t21683_p! == 5) ? CssDeclaration.alpha(value_a, value_o, value_n) : ((t21683_p! == 6) ? CssDeclaration.dasharray(value_a, value_o, value_n) : ((t21683_p! == 7) ? CssDeclaration.fontFamily(value_a, value_o, value_n) : ((t21683_p! == 8) ? CssDeclaration.fontWeight(value_a, value_o, value_n) : ((t21683_p! == 10) ? CssDeclaration.animation(value_a, value_o, value_n) : CssDeclaration.keyword(name, value_a, value_o, value_n))))))))))));
 		return (text == null) ? null : (CssDeclaration(name, text!, null, "", important));
 	}
 
 	static bool isAllowedText(Uint16List declaration_a, int declaration_o, int declaration_n, String svgId) {
 		int colon = SpanIndexOf.indexOfCharSpanChar(declaration_a, declaration_o, declaration_n, 58);
 		String? property = (colon <= 0) ? null : (String.fromCharCodes(declaration_a, declaration_o, declaration_o + colon));
-		int? t20738_p = null;
-		if ((property == null) || ((t20738_p = CssDeclaration.kind(property!)) == null)) {
+		int? t21684_p = null;
+		if ((property == null) || ((t21684_p = CssDeclaration.kind(property!)) == null)) {
 			return false;
 		}
 		Uint16List value_a = declaration_a;
 		int value_o = declaration_o + (colon + 1);
 		int value_n = declaration_n - (colon + 1);
 		if (CharSpan.endsWithCharSpanCharSpan(value_a, value_o, value_n, chars("!important"), 0, 10)) {
-			int t20739_o = value_o;
-			int t20740_n = value_n - "!important".length;
+			int t21685_o = value_o;
+			int t21686_n = value_n - "!important".length;
 			value_a = value_a;
-			value_o = t20739_o;
-			value_n = t20740_n;
+			value_o = t21685_o;
+			value_n = t21686_n;
 		}
-		if (t20738_p! == 12) {
+		if (t21684_p! == 12) {
 			return CssDeclaration.isAnimationValue(property!, value_a, value_o, value_n, svgId);
 		}
 		String prefix = "url(#${svgId}";
 		StringBuffer text = StringBuffer();
 		int references = 0;
-		int t20741_p;
-		while ((t20741_p = CharSpan.indexOf(value_a, value_o, value_n, chars("url("), 0, 4)) >= 0) {
-			int end = SpanIndexOf.indexOfCharSpanChar(value_a, value_o + t20741_p, value_n - t20741_p, 41);
-			if (((end < 0) || (!CharSpan.startsWithCharSpanCharSpan(value_a, value_o + t20741_p, value_n - t20741_p, chars(prefix), 0, prefix.length))) || (!CssDeclaration.isNames(value_a, value_o + (t20741_p + prefix.length), (t20741_p + end) - (t20741_p + prefix.length)))) {
+		int t21687_p;
+		while ((t21687_p = CharSpan.indexOf(value_a, value_o, value_n, chars("url("), 0, 4)) >= 0) {
+			int end = SpanIndexOf.indexOfCharSpanChar(value_a, value_o + t21687_p, value_n - t21687_p, 41);
+			if (((end < 0) || (!CharSpan.startsWithCharSpanCharSpan(value_a, value_o + t21687_p, value_n - t21687_p, chars(prefix), 0, prefix.length))) || (!CssDeclaration.isNames(value_a, value_o + (t21687_p + prefix.length), (t21687_p + end) - (t21687_p + prefix.length)))) {
 				return false;
 			}
-			(((text..write((String.fromCharCodes(value_a, value_o, value_o + t20741_p)) ?? "")))..writeCharCode(32));
-			int t20742_o = value_o + ((t20741_p + end) + 1);
-			int t20743_n = value_n - ((t20741_p + end) + 1);
+			(((text..write((String.fromCharCodes(value_a, value_o, value_o + t21687_p)) ?? "")))..writeCharCode(32));
+			int t21688_o = value_o + ((t21687_p + end) + 1);
+			int t21689_n = value_n - ((t21687_p + end) + 1);
 			value_a = value_a;
-			value_o = t20742_o;
-			value_n = t20743_n;
+			value_o = t21688_o;
+			value_n = t21689_n;
 			references++;
 		}
 		(text..write((String.fromCharCodes(value_a, value_o, value_o + value_n)) ?? ""));
 		String rest = text.toString();
-		bool t20749_b = CssDeclaration.tryThemeValue(rest, List<String?>.filled(1, null));
-		if (!t20749_b) {
-			bool t20748_b = references > 0;
-			if (t20748_b) {
-				Uint16List t20744_a = chars(rest);
-				int t20745_p = CharSpan.trimCharSpan(t20744_a, 0, rest.length);
-				int t20746_o = t20745_p ~/ 67108864;
-				int t20747_n = t20745_p % 67108864;
-				t20748_b = t20747_n == 0;
+		bool t21695_b = CssDeclaration.tryThemeValue(rest, List<String?>.filled(1, null));
+		if (!t21695_b) {
+			bool t21694_b = references > 0;
+			if (t21694_b) {
+				Uint16List t21690_a = chars(rest);
+				int t21691_p = CharSpan.trimCharSpan(t21690_a, 0, rest.length);
+				int t21692_o = t21691_p ~/ 67108864;
+				int t21693_n = t21691_p % 67108864;
+				t21694_b = t21693_n == 0;
 			}
-			t20749_b = t20748_b;
+			t21695_b = t21694_b;
 		}
-		return t20749_b;
+		return t21695_b;
 	}
 
 	static int? kind(String property) {
@@ -160,8 +160,8 @@ final class CssDeclaration {
 	}
 
 	static bool isAnimationValue(String property, Uint16List value_a, int value_o, int value_n, String? svgId) {
-		int t20750_p = 0;
-		return (property == "animation-name") ? CssDeclaration.isList(value_a, value_o, value_n, svgId) : ((property == "animation-duration") ? CssDeclaration.isTime(value_a, value_o, value_n, false) : ((property == "animation-delay") ? CssDeclaration.isTime(value_a, value_o, value_n, true) : ((property == "animation-timing-function") ? ((CharSpan.isText(value_a, value_o, value_n, "linear") || CharSpan.isText(value_a, value_o, value_n, "step-end")) || CssDeclaration.isCubicBezier(value_a, value_o, value_n)) : ((property == "animation-iteration-count") ? (CharSpan.isText(value_a, value_o, value_n, "1") || CharSpan.isText(value_a, value_o, value_n, "infinite")) : ((property == "animation-fill-mode") ? CharSpan.isText(value_a, value_o, value_n, "both") : ((property == "animation-play-state") ? (CharSpan.isText(value_a, value_o, value_n, "paused") || CharSpan.isText(value_a, value_o, value_n, "running")) : ((property == "offset-path") ? CssDeclaration.isPathFunction(value_a, value_o, value_n) : ((property == "offset-distance") ? (CharSpan.endsWithCharSpanChar(value_a, value_o, value_n, 37) && CssDeclaration.isPlainNumber(value_a, value_o, value_n - 1, false)) : ((property == "transform-box") ? (CharSpan.isText(value_a, value_o, value_n, "fill-box") || CharSpan.isText(value_a, value_o, value_n, "view-box")) : ((property == "transform-origin") ? (CharSpan.isText(value_a, value_o, value_n, "50% 50%") || CharSpan.isText(value_a, value_o, value_n, "0 0")) : ((property == "translate") ? ((((t20750_p = SpanIndexOf.indexOfCharSpanChar(value_a, value_o, value_n, 32)) > 0) && CssDeclaration.isPixels(value_a, value_o, t20750_p)) && CssDeclaration.isPixels(value_a, value_o + (t20750_p + 1), value_n - (t20750_p + 1))) : ((property == "scale") ? CssDeclaration.isPlainNumber(value_a, value_o, value_n, true) : false))))))))))));
+		int t21696_p = 0;
+		return (property == "animation-name") ? CssDeclaration.isList(value_a, value_o, value_n, svgId) : ((property == "animation-duration") ? CssDeclaration.isTime(value_a, value_o, value_n, false) : ((property == "animation-delay") ? CssDeclaration.isTime(value_a, value_o, value_n, true) : ((property == "animation-timing-function") ? ((CharSpan.isText(value_a, value_o, value_n, "linear") || CharSpan.isText(value_a, value_o, value_n, "step-end")) || CssDeclaration.isCubicBezier(value_a, value_o, value_n)) : ((property == "animation-iteration-count") ? (CharSpan.isText(value_a, value_o, value_n, "1") || CharSpan.isText(value_a, value_o, value_n, "infinite")) : ((property == "animation-fill-mode") ? CharSpan.isText(value_a, value_o, value_n, "both") : ((property == "animation-play-state") ? (CharSpan.isText(value_a, value_o, value_n, "paused") || CharSpan.isText(value_a, value_o, value_n, "running")) : ((property == "offset-path") ? CssDeclaration.isPathFunction(value_a, value_o, value_n) : ((property == "offset-distance") ? (CharSpan.endsWithCharSpanChar(value_a, value_o, value_n, 37) && CssDeclaration.isPlainNumber(value_a, value_o, value_n - 1, false)) : ((property == "transform-box") ? (CharSpan.isText(value_a, value_o, value_n, "fill-box") || CharSpan.isText(value_a, value_o, value_n, "view-box")) : ((property == "transform-origin") ? (CharSpan.isText(value_a, value_o, value_n, "50% 50%") || CharSpan.isText(value_a, value_o, value_n, "0 0")) : ((property == "translate") ? ((((t21696_p = SpanIndexOf.indexOfCharSpanChar(value_a, value_o, value_n, 32)) > 0) && CssDeclaration.isPixels(value_a, value_o, t21696_p)) && CssDeclaration.isPixels(value_a, value_o + (t21696_p + 1), value_n - (t21696_p + 1))) : ((property == "scale") ? CssDeclaration.isPlainNumber(value_a, value_o, value_n, true) : false))))))))))));
 	}
 
 	static bool isPixels(Uint16List value_a, int value_o, int value_n) {
@@ -169,17 +169,17 @@ final class CssDeclaration {
 	}
 
 	static bool isList(Uint16List value_a, int value_o, int value_n, String? svgId) {
-		Uint16List t20751_a = value_a;
-		int t20752_o = value_o;
-		int t20753_n = value_n;
-		int t20754_c = 44;
-		int t20755_s = 0;
-		int t20756_e = CharSpan.splitEnd(t20751_a, t20752_o, t20753_n, t20755_s, t20754_c);
-		for (; t20755_s <= t20753_n; t20755_s = t20756_e + 1, t20756_e = CharSpan.splitEnd(t20751_a, t20752_o, t20753_n, t20755_s, t20754_c)) {
+		Uint16List t21697_a = value_a;
+		int t21698_o = value_o;
+		int t21699_n = value_n;
+		int t21700_c = 44;
+		int t21701_s = 0;
+		int t21702_e = CharSpan.splitEnd(t21697_a, t21698_o, t21699_n, t21701_s, t21700_c);
+		for (; t21701_s <= t21699_n; t21701_s = t21702_e + 1, t21702_e = CharSpan.splitEnd(t21697_a, t21698_o, t21699_n, t21701_s, t21700_c)) {
 			{
 				Uint16List name_a = value_a;
-				int name_o = value_o + t20755_s;
-				int name_n = t20756_e - t20755_s;
+				int name_o = value_o + t21701_s;
+				int name_n = t21702_e - t21701_s;
 				int prefix = (svgId == null) ? CharSpan.indexOf(name_a, name_o, name_n, chars("-stm-anim-"), 0, 10) : svgId!.length;
 				if (((((!CssText.isIdentifier(name_a, name_o, name_n)) || (prefix <= 0)) || (name_n <= (prefix + "-stm-anim-".length))) || (!CharSpan.startsWithCharSpanCharSpan(name_a, name_o + prefix, name_n - prefix, chars("-stm-anim-"), 0, 10))) || ((svgId != null) && (!CharSpan.startsWithCharSpanCharSpan(name_a, name_o, name_n, chars(svgId!), 0, svgId!.length)))) {
 					return false;
@@ -201,15 +201,15 @@ final class CssDeclaration {
 		int arguments__o = value_o + "cubic-bezier(".length;
 		int arguments__n = (value_n - 1) - "cubic-bezier(".length;
 		int count = 0;
-		Uint16List t20757_a = arguments__a;
-		int t20758_o = arguments__o;
-		int t20759_n = arguments__n;
-		int t20760_c = 44;
-		int t20761_s = 0;
-		int t20762_e = CharSpan.splitEnd(t20757_a, t20758_o, t20759_n, t20761_s, t20760_c);
-		for (; t20761_s <= t20759_n; t20761_s = t20762_e + 1, t20762_e = CharSpan.splitEnd(t20757_a, t20758_o, t20759_n, t20761_s, t20760_c)) {
+		Uint16List t21703_a = arguments__a;
+		int t21704_o = arguments__o;
+		int t21705_n = arguments__n;
+		int t21706_c = 44;
+		int t21707_s = 0;
+		int t21708_e = CharSpan.splitEnd(t21703_a, t21704_o, t21705_n, t21707_s, t21706_c);
+		for (; t21707_s <= t21705_n; t21707_s = t21708_e + 1, t21708_e = CharSpan.splitEnd(t21703_a, t21704_o, t21705_n, t21707_s, t21706_c)) {
 			{
-				if (!CssDeclaration.isPlainNumber(arguments__a, arguments__o + t20761_s, t20762_e - t20761_s, true)) {
+				if (!CssDeclaration.isPlainNumber(arguments__a, arguments__o + t21707_s, t21708_e - t21707_s, true)) {
 					return false;
 				}
 				count++;
@@ -224,11 +224,11 @@ final class CssDeclaration {
 
 	static bool isPlainNumber(Uint16List value_a, int value_o, int value_n, bool negative) {
 		if (negative && CharSpan.startsWithCharSpanChar(value_a, value_o, value_n, 45)) {
-			int t20763_o = value_o + 1;
-			int t20764_n = value_n - 1;
+			int t21709_o = value_o + 1;
+			int t21710_n = value_n - 1;
 			value_a = value_a;
-			value_o = t20763_o;
-			value_n = t20764_n;
+			value_o = t21709_o;
+			value_n = t21710_n;
 		}
 		int point = SpanIndexOf.indexOfCharSpanChar(value_a, value_o, value_n, 46);
 		Uint16List whole_a = value_a;
@@ -245,11 +245,11 @@ final class CssDeclaration {
 	}
 
 	static bool isNames(Uint16List text_a, int text_o, int text_n) {
-		Uint16List t20765_a = text_a;
-		int t20766_o = text_o;
-		int t20767_n = text_n;
-		for (int t20768_i = 0; t20768_i < t20767_n; t20768_i++) {
-			int c = t20765_a[t20766_o + t20768_i];
+		Uint16List t21711_a = text_a;
+		int t21712_o = text_o;
+		int t21713_n = text_n;
+		for (int t21714_i = 0; t21714_i < t21713_n; t21714_i++) {
+			int c = t21711_a[t21712_o + t21714_i];
 			{
 				if (!CssText.isNameChar(c)) {
 					return false;
@@ -261,31 +261,31 @@ final class CssDeclaration {
 
 	static bool tryThemeValue(String value, List<String?> text) {
 		text[0] = "";
-		Uint16List t20769_a = chars(value);
-		int t20770_p = CharSpan.trimEndCharSpan(t20769_a, 0, value.length);
-		int t20771_o = t20770_p ~/ 67108864;
-		int t20772_n = t20770_p % 67108864;
-		Uint16List span_a = t20769_a;
-		int span_o = t20771_o;
-		int span_n = t20772_n;
+		Uint16List t21715_a = chars(value);
+		int t21716_p = CharSpan.trimEndCharSpan(t21715_a, 0, value.length);
+		int t21717_o = t21716_p ~/ 67108864;
+		int t21718_n = t21716_p % 67108864;
+		Uint16List span_a = t21715_a;
+		int span_o = t21717_o;
+		int span_n = t21718_n;
 		while ((span_n > 0) && (span_a[span_o + (span_n - 1)] == 59)) {
-			int t20773_p = CharSpan.trimEndCharSpan(span_a, span_o, span_n - 1);
-			int t20774_o = t20773_p ~/ 67108864;
-			int t20775_n = t20773_p % 67108864;
-			int t20776_o = t20774_o;
-			int t20777_n = t20775_n;
+			int t21719_p = CharSpan.trimEndCharSpan(span_a, span_o, span_n - 1);
+			int t21720_o = t21719_p ~/ 67108864;
+			int t21721_n = t21719_p % 67108864;
+			int t21722_o = t21720_o;
+			int t21723_n = t21721_n;
 			span_a = span_a;
-			span_o = t20776_o;
-			span_n = t20777_n;
+			span_o = t21722_o;
+			span_n = t21723_n;
 		}
-		int t20778_p = CharSpan.trimStartCharSpan(span_a, span_o, span_n);
-		int t20779_o = t20778_p ~/ 67108864;
-		int t20780_n = t20778_p % 67108864;
-		int t20781_o = t20779_o;
-		int t20782_n = t20780_n;
+		int t21724_p = CharSpan.trimStartCharSpan(span_a, span_o, span_n);
+		int t21725_o = t21724_p ~/ 67108864;
+		int t21726_n = t21724_p % 67108864;
+		int t21727_o = t21725_o;
+		int t21728_n = t21726_n;
 		span_a = span_a;
-		span_o = t20781_o;
-		span_n = t20782_n;
+		span_o = t21727_o;
+		span_n = t21728_n;
 		if (span_n == 0) {
 			return false;
 		}
@@ -338,8 +338,8 @@ final class CssDeclaration {
 
 	static String? hexColor(Uint16List hex_a, int hex_o, int hex_n) {
 		List<int> bits = List<int>.filled(1, 0);
-		int t20783_p;
-		if ((!(((((t20783_p = hex_n) == 3) || (t20783_p == 4)) || (t20783_p == 6)) || (t20783_p == 8))) || (!IntParse.tryParseUIntCharSpanIntOutUInt(hex_a, hex_o, hex_n, 512, bits))) {
+		int t21729_p;
+		if ((!(((((t21729_p = hex_n) == 3) || (t21729_p == 4)) || (t21729_p == 6)) || (t21729_p == 8))) || (!IntParse.tryParseUIntCharSpanIntOutUInt(hex_a, hex_o, hex_n, 512, bits))) {
 			return null;
 		}
 		int digit = (hex_n <= 4) ? 4 : 8;
@@ -363,10 +363,10 @@ final class CssDeclaration {
 
 	static bool tryNumber(Uint16List token_a, int token_o, int token_n, Float64List number, List<String?> unit) {
 		int end = 0;
-		int t20784_p;
-		int t20785_p;
-		int t20786_p;
-		while ((end < token_n) && ((CharIsAscii.isAsciiDigit(token_a[token_o + end]) || ((((t20784_p = token_a[token_o + end]) == 46) || (t20784_p == 43)) || (t20784_p == 45))) || (((((t20785_p = token_a[token_o + end]) == 101) || (t20785_p == 69)) && ((end + 1) < token_n)) && (CharIsAscii.isAsciiDigit(token_a[token_o + (end + 1)]) || (((t20786_p = token_a[token_o + (end + 1)]) == 43) || (t20786_p == 45)))))) {
+		int t21730_p;
+		int t21731_p;
+		int t21732_p;
+		while ((end < token_n) && ((CharIsAscii.isAsciiDigit(token_a[token_o + end]) || ((((t21730_p = token_a[token_o + end]) == 46) || (t21730_p == 43)) || (t21730_p == 45))) || (((((t21731_p = token_a[token_o + end]) == 101) || (t21731_p == 69)) && ((end + 1) < token_n)) && (CharIsAscii.isAsciiDigit(token_a[token_o + (end + 1)]) || (((t21732_p = token_a[token_o + (end + 1)]) == 43) || (t21732_p == 45)))))) {
 			end++;
 		}
 		unit[0] = InvariantCase.toLowerInvariantString(String.fromCharCodes(token_a, token_o + end, (token_o + end) + (token_n - end)));
@@ -394,8 +394,8 @@ final class CssDeclaration {
 	static String? alpha(Uint16List value_a, int value_o, int value_n) {
 		Float64List number = Float64List(1);
 		List<String?> unit = List<String?>.filled(1, null);
-		String t20787_p;
-		if ((!CssDeclaration.tryNumber(value_a, value_o, value_n, number, unit)) || (!(((t20787_p = unit[0]!) == "") || (t20787_p == "%")))) {
+		String t21733_p;
+		if ((!CssDeclaration.tryNumber(value_a, value_o, value_n, number, unit)) || (!(((t21733_p = unit[0]!) == "") || (t21733_p == "%")))) {
 			return null;
 		}
 		return CssText.number((unit[0]!.length == 0) ? number[0] : (number[0] / 100.0));
@@ -406,21 +406,21 @@ final class CssDeclaration {
 			return "none";
 		}
 		StringBuffer builder = StringBuffer();
-		Uint16List t20788_a = value_a;
-		int t20789_o = value_o;
-		int t20790_n = value_n;
-		Uint16List t20791_a = chars(" \t\n\r\u000c,");
-		int t20792_o = 0;
-		int t20793_n = 6;
-		int t20794_s = 0;
-		int t20795_e = CharSpan.splitAnyEnd(t20788_a, t20789_o, t20790_n, t20794_s, t20791_a, t20792_o, t20793_n);
-		for (; t20794_s <= t20790_n; t20794_s = t20795_e + 1, t20795_e = CharSpan.splitAnyEnd(t20788_a, t20789_o, t20790_n, t20794_s, t20791_a, t20792_o, t20793_n)) {
+		Uint16List t21734_a = value_a;
+		int t21735_o = value_o;
+		int t21736_n = value_n;
+		Uint16List t21737_a = chars(" \t\n\r\u000c,");
+		int t21738_o = 0;
+		int t21739_n = 6;
+		int t21740_s = 0;
+		int t21741_e = CharSpan.splitAnyEnd(t21734_a, t21735_o, t21736_n, t21740_s, t21737_a, t21738_o, t21739_n);
+		for (; t21740_s <= t21736_n; t21740_s = t21741_e + 1, t21741_e = CharSpan.splitAnyEnd(t21734_a, t21735_o, t21736_n, t21740_s, t21737_a, t21738_o, t21739_n)) {
 			{
-				if ((t20795_e - t20794_s) == 0) {
+				if ((t21741_e - t21740_s) == 0) {
 					continue;
 				}
 				String? length = null;
-				if ((length = CssDeclaration.length(value_a, value_o + t20794_s, t20795_e - t20794_s, true, false)) == null) {
+				if ((length = CssDeclaration.length(value_a, value_o + t21740_s, t21741_e - t21740_s, true, false)) == null) {
 					return null;
 				}
 				(((builder..write(((builder.length == 0) ? "" : ",") ?? "")))..write(length! ?? ""));
@@ -436,8 +436,8 @@ final class CssDeclaration {
 		}
 		Float64List number = Float64List(1);
 		List<String?> unit = List<String?>.filled(1, null);
-		double t20797_p = 0.0;
-		return ((CssDeclaration.tryNumber(value_a, value_o, value_n, number, unit) && (unit[0]!.length == 0)) && (((t20797_p = number[0]) >= 1.0) && (t20797_p <= 1000.0))) ? CssText.number(number[0]) : null;
+		double t21743_p = 0.0;
+		return ((CssDeclaration.tryNumber(value_a, value_o, value_n, number, unit) && (unit[0]!.length == 0)) && (((t21743_p = number[0]) >= 1.0) && (t21743_p <= 1000.0))) ? CssText.number(number[0]) : null;
 	}
 
 	static String? animation(Uint16List value_a, int value_o, int value_n) {
@@ -445,19 +445,19 @@ final class CssDeclaration {
 		String? duration = null;
 		String? timing = null;
 		String? count = null;
-		Uint16List t20798_a = value_a;
-		int t20799_o = value_o;
-		int t20800_n = value_n;
-		Uint16List t20801_a = chars(" \t\n\r\u000c");
-		int t20802_o = 0;
-		int t20803_n = 5;
-		int t20804_s = 0;
-		int t20805_e = CharSpan.splitAnyEnd(t20798_a, t20799_o, t20800_n, t20804_s, t20801_a, t20802_o, t20803_n);
-		for (; t20804_s <= t20800_n; t20804_s = t20805_e + 1, t20805_e = CharSpan.splitAnyEnd(t20798_a, t20799_o, t20800_n, t20804_s, t20801_a, t20802_o, t20803_n)) {
+		Uint16List t21744_a = value_a;
+		int t21745_o = value_o;
+		int t21746_n = value_n;
+		Uint16List t21747_a = chars(" \t\n\r\u000c");
+		int t21748_o = 0;
+		int t21749_n = 5;
+		int t21750_s = 0;
+		int t21751_e = CharSpan.splitAnyEnd(t21744_a, t21745_o, t21746_n, t21750_s, t21747_a, t21748_o, t21749_n);
+		for (; t21750_s <= t21746_n; t21750_s = t21751_e + 1, t21751_e = CharSpan.splitAnyEnd(t21744_a, t21745_o, t21746_n, t21750_s, t21747_a, t21748_o, t21749_n)) {
 			{
 				Uint16List token_a = value_a;
-				int token_o = value_o + t20804_s;
-				int token_n = t20805_e - t20804_s;
+				int token_o = value_o + t21750_s;
+				int token_n = t21751_e - t21750_s;
 				if (token_n == 0) {
 					continue;
 				}
@@ -473,15 +473,15 @@ final class CssDeclaration {
 					}
 					count = lower;
 				} else {
-					int t20806_p = 0;
-					if (CharIsAscii.isAsciiDigit(token_a[token_o]) || (((t20806_p = token_a[token_o]) == 46) || (t20806_p == 43))) {
+					int t21752_p = 0;
+					if (CharIsAscii.isAsciiDigit(token_a[token_o]) || (((t21752_p = token_a[token_o]) == 46) || (t21752_p == 43))) {
 						Float64List number = Float64List(1);
 						List<String?> unit = List<String?>.filled(1, null);
 						if ((!CssDeclaration.tryNumber(token_a, token_o, token_n, number, unit)) || (number[0] < 0.0)) {
 							return null;
 						}
-						String t20807_p;
-						if ((((t20807_p = unit[0]!) == "s") || (t20807_p == "ms")) && (duration == null)) {
+						String t21753_p;
+						if ((((t21753_p = unit[0]!) == "s") || (t21753_p == "ms")) && (duration == null)) {
 							duration = "${CssText.number(number[0])}${unit[0]!}";
 						} else if ((unit[0]!.length == 0) && (count == null)) {
 							count = CssText.number(number[0]);
@@ -501,26 +501,26 @@ final class CssDeclaration {
 
 	static String? fontFamily(Uint16List value_a, int value_o, int value_n) {
 		StringBuffer builder = StringBuffer();
-		Uint16List t20808_a = value_a;
-		int t20809_o = value_o;
-		int t20810_n = value_n;
-		int t20811_c = 44;
-		int t20812_s = 0;
-		int t20813_e = CharSpan.splitEnd(t20808_a, t20809_o, t20810_n, t20812_s, t20811_c);
-		for (; t20812_s <= t20810_n; t20812_s = t20813_e + 1, t20813_e = CharSpan.splitEnd(t20808_a, t20809_o, t20810_n, t20812_s, t20811_c)) {
+		Uint16List t21754_a = value_a;
+		int t21755_o = value_o;
+		int t21756_n = value_n;
+		int t21757_c = 44;
+		int t21758_s = 0;
+		int t21759_e = CharSpan.splitEnd(t21754_a, t21755_o, t21756_n, t21758_s, t21757_c);
+		for (; t21758_s <= t21756_n; t21758_s = t21759_e + 1, t21759_e = CharSpan.splitEnd(t21754_a, t21755_o, t21756_n, t21758_s, t21757_c)) {
 			{
-				int t20814_p = CharSpan.trimCharSpan(value_a, value_o + t20812_s, t20813_e - t20812_s);
-				int t20815_o = t20814_p ~/ 67108864;
-				int t20816_n = t20814_p % 67108864;
+				int t21760_p = CharSpan.trimCharSpan(value_a, value_o + t21758_s, t21759_e - t21758_s);
+				int t21761_o = t21760_p ~/ 67108864;
+				int t21762_n = t21760_p % 67108864;
 				Uint16List family_a = value_a;
-				int family_o = t20815_o;
-				int family_n = t20816_n;
+				int family_o = t21761_o;
+				int family_n = t21762_n;
 				if (family_n == 0) {
 					return null;
 				}
 				(builder..write(((builder.length == 0) ? "" : ",") ?? ""));
-				int t20817_p;
-				if (((t20817_p = family_a[family_o]) == 34) || (t20817_p == 39)) {
+				int t21763_p;
+				if (((t21763_p = family_a[family_o]) == 34) || (t21763_p == 39)) {
 					if ((((family_n < 2) || (family_a[family_o + (family_n - 1)] != family_a[family_o])) || CharSpan.containsAnyCharSpanCharChar(family_a, family_o + 1, (family_n - 1) - 1, 34, 39)) || CharSpan.containsAnyCharSpanCharCharChar(family_a, family_o + 1, (family_n - 1) - 1, 10, 13, 12)) {
 						return null;
 					}
@@ -529,23 +529,23 @@ final class CssDeclaration {
 				}
 				int names = 0;
 				StringBuffer words = StringBuffer();
-				Uint16List t20818_a = family_a;
-				int t20819_o = family_o;
-				int t20820_n = family_n;
-				Uint16List t20821_a = chars(" \t\n\r\u000c");
-				int t20822_o = 0;
-				int t20823_n = 5;
-				int t20824_s = 0;
-				int t20825_e = CharSpan.splitAnyEnd(t20818_a, t20819_o, t20820_n, t20824_s, t20821_a, t20822_o, t20823_n);
-				for (; t20824_s <= t20820_n; t20824_s = t20825_e + 1, t20825_e = CharSpan.splitAnyEnd(t20818_a, t20819_o, t20820_n, t20824_s, t20821_a, t20822_o, t20823_n)) {
+				Uint16List t21764_a = family_a;
+				int t21765_o = family_o;
+				int t21766_n = family_n;
+				Uint16List t21767_a = chars(" \t\n\r\u000c");
+				int t21768_o = 0;
+				int t21769_n = 5;
+				int t21770_s = 0;
+				int t21771_e = CharSpan.splitAnyEnd(t21764_a, t21765_o, t21766_n, t21770_s, t21767_a, t21768_o, t21769_n);
+				for (; t21770_s <= t21766_n; t21770_s = t21771_e + 1, t21771_e = CharSpan.splitAnyEnd(t21764_a, t21765_o, t21766_n, t21770_s, t21767_a, t21768_o, t21769_n)) {
 					{
-						if ((t20825_e - t20824_s) == 0) {
+						if ((t21771_e - t21770_s) == 0) {
 							continue;
 						}
-						if (!CssText.isIdentifier(family_a, family_o + t20824_s, t20825_e - t20824_s)) {
+						if (!CssText.isIdentifier(family_a, family_o + t21770_s, t21771_e - t21770_s)) {
 							return null;
 						}
-						(((words..write((((names++) == 0) ? "" : " ") ?? "")))..write((String.fromCharCodes(family_a, family_o + t20824_s, (family_o + t20824_s) + (t20825_e - t20824_s))) ?? ""));
+						(((words..write((((names++) == 0) ? "" : " ") ?? "")))..write((String.fromCharCodes(family_a, family_o + t21770_s, (family_o + t21770_s) + (t21771_e - t21770_s))) ?? ""));
 					}
 				}
 				String lower = InvariantCase.toLowerInvariantString(words.toString());

@@ -23,16 +23,16 @@ final class BlockParser {
 	PooledChars _scratch = PooledChars();
 
 	BlockParser.ofCharSpanBlockTokenSpanDiagramParseContext(Uint16List text_a, int text_o, int text_n, List<BlockToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context) {
-		int t7296_o = text_o;
-		int t7297_n = text_n;
+		int t7348_o = text_o;
+		int t7349_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t7296_o;
-		this._text_n = t7297_n;
-		int t7298_o = tokens_o;
-		int t7299_n = tokens_n;
+		this._text_o = t7348_o;
+		this._text_n = t7349_n;
+		int t7350_o = tokens_o;
+		int t7351_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t7298_o;
-		this._tokens_n = t7299_n;
+		this._tokens_o = t7350_o;
+		this._tokens_n = t7351_n;
 		this._guard = ResourceGuard.startCharSpanDiagramParseContext(text_a, text_o, text_n, context);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
 	}
@@ -72,20 +72,20 @@ final class BlockParser {
 		PooledList<BlockToken> tokens = PooledList<BlockToken>.ofInt(64);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t7304_p = text.asSpan();
-			Uint16List t7301_a = text._items ?? emptyU16;
-			int t7302_o = t7304_p ~/ 67108864;
-			int t7303_n = t7304_p % 67108864;
-			BlockLexer.lex(t7301_a, t7302_o, t7303_n, tokens);
-			int t7308_p = text.asSpan();
-			Uint16List t7305_a = text._items ?? emptyU16;
-			int t7306_o = t7308_p ~/ 67108864;
-			int t7307_n = t7308_p % 67108864;
-			int t7312_p = tokens.asSpan();
-			List<BlockToken?> t7309_a = tokens._items ?? (const <BlockToken?>[]);
-			int t7310_o = t7312_p ~/ 67108864;
-			int t7311_n = t7312_p % 67108864;
-			BlockParser parser = BlockParser.ofCharSpanBlockTokenSpanDiagramParseContext(t7305_a, t7306_o, t7307_n, t7309_a, t7310_o, t7311_n, context);
+			int t7356_p = text.asSpan();
+			Uint16List t7353_a = text._items ?? emptyU16;
+			int t7354_o = t7356_p ~/ 67108864;
+			int t7355_n = t7356_p % 67108864;
+			BlockLexer.lex(t7353_a, t7354_o, t7355_n, tokens);
+			int t7360_p = text.asSpan();
+			Uint16List t7357_a = text._items ?? emptyU16;
+			int t7358_o = t7360_p ~/ 67108864;
+			int t7359_n = t7360_p % 67108864;
+			int t7364_p = tokens.asSpan();
+			List<BlockToken?> t7361_a = tokens._items ?? (const <BlockToken?>[]);
+			int t7362_o = t7364_p ~/ 67108864;
+			int t7363_n = t7364_p % 67108864;
+			BlockParser parser = BlockParser.ofCharSpanBlockTokenSpanDiagramParseContext(t7357_a, t7358_o, t7359_n, t7361_a, t7362_o, t7363_n, context);
 			try {
 				if (!parser.parseStart()) {
 					parser.report(source_a, source_o, source_n, context);
@@ -96,15 +96,15 @@ final class BlockParser {
 				int statements_o = statements_p ~/ 67108864;
 				int statements_n = statements_p % 67108864;
 				if (BlockDb.findUndefinedStyleBlockStatementSpan(statements_a, statements_o, statements_n) != null) {
-					(int, int) t7314_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-					int bodyLine = t7314_t.$1;
+					(int, int) t7366_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+					int bodyLine = t7366_t.$1;
 					context.addErrorStringIntInt("Cannot set properties of undefined (setting 'styles')", bodyLine, 1);
 					return null;
 				}
 				BlockDocument document = BlockDocument();
-				List<BlockStatement> t7315_l = document.statements;
-				for (int t7316_i = 0; t7316_i < statements_n; t7316_i++) {
-					t7315_l.add(statements_a[statements_o + t7316_i]!);
+				List<BlockStatement> t7367_l = document.statements;
+				for (int t7368_i = 0; t7368_i < statements_n; t7368_i++) {
+					t7367_l.add(statements_a[statements_o + t7368_i]!);
 				}
 				return document;
 			} finally {
@@ -167,48 +167,48 @@ final class BlockParser {
 
 	bool parseStatement(int depth) {
 		BlockToken token = this.current;
-		int t7317_s = token.kind;
-		if (t7317_s == 10) {
+		int t7369_s = token.kind;
+		if (t7369_s == 10) {
 			List<BlockStatement?> statement = List<BlockStatement?>.filled(1, null);
 			if (!this.parseNodeStatement(statement)) {
 				return false;
 			}
 			this._statements.add(statement[0]!);
 			return true;
-		} else if (t7317_s == 6) {
+		} else if (t7369_s == 6) {
 			this.take();
-			int t7321_p = token.text(this.text_a, this._text_o, this._text_n);
-			Uint16List t7318_a = this.text_a;
-			int t7319_o = t7321_p ~/ 67108864;
-			int t7320_n = t7321_p % 67108864;
-			this._statements.add(BlockColumns(BlockParser.number(t7318_a, t7319_o, t7320_n)));
+			int t7373_p = token.text(this.text_a, this._text_o, this._text_n);
+			Uint16List t7370_a = this.text_a;
+			int t7371_o = t7373_p ~/ 67108864;
+			int t7372_n = t7373_p % 67108864;
+			this._statements.add(BlockColumns(BlockParser.number(t7370_a, t7371_o, t7372_n)));
 			return true;
-		} else if (t7317_s == 7) {
+		} else if (t7369_s == 7) {
 			this.take();
 			this._statements.add(BlockColumns(null));
 			return true;
-		} else if (t7317_s == 8) {
+		} else if (t7369_s == 8) {
 			this.take();
 			this.count(1);
-			int t7326_c;
+			int t7378_c;
 			if (token.length == 0) {
-				t7326_c = 1;
+				t7378_c = 1;
 			} else {
-				int t7325_p = token.text(this.text_a, this._text_o, this._text_n);
-				Uint16List t7322_a = this.text_a;
-				int t7323_o = t7325_p ~/ 67108864;
-				int t7324_n = t7325_p % 67108864;
-				t7326_c = BlockParser.number(t7322_a, t7323_o, t7324_n);
+				int t7377_p = token.text(this.text_a, this._text_o, this._text_n);
+				Uint16List t7374_a = this.text_a;
+				int t7375_o = t7377_p ~/ 67108864;
+				int t7376_n = t7377_p % 67108864;
+				t7378_c = BlockParser.number(t7374_a, t7375_o, t7376_n);
 			}
-			this._statements.add(BlockSpace(t7326_c));
+			this._statements.add(BlockSpace(t7378_c));
 			return true;
-		} else if ((t7317_s == 5) || (t7317_s == 4)) {
+		} else if ((t7369_s == 5) || (t7369_s == 4)) {
 			return this.parseComposite(depth);
-		} else if (t7317_s == 21) {
+		} else if (t7369_s == 21) {
 			return this.parseClassDefinition();
-		} else if (t7317_s == 24) {
+		} else if (t7369_s == 24) {
 			return this.parseClassAssignment();
-		} else if (t7317_s == 27) {
+		} else if (t7369_s == 27) {
 			return this.parseStyle();
 		} else {
 			return this.fail("'SPACE_BLOCK', 'BLOCK_DIAGRAM_KEY', 'id-block', 'COLUMNS', 'classDef', 'class', 'style', 'NODE_ID'");
@@ -232,21 +232,21 @@ final class BlockParser {
 			return false;
 		}
 		this.take();
-		int t7330_p = this._statements.asSpan();
-		List<BlockStatement?> t7327_a = this._statements._items ?? (const <BlockStatement?>[]);
-		int t7328_o = t7330_p ~/ 67108864;
-		int t7329_n = t7330_p % 67108864;
-		List<BlockStatement?> children_a = t7327_a;
-		int children_o = t7328_o + from;
-		int children_n = t7329_n - from;
+		int t7382_p = this._statements.asSpan();
+		List<BlockStatement?> t7379_a = this._statements._items ?? (const <BlockStatement?>[]);
+		int t7380_o = t7382_p ~/ 67108864;
+		int t7381_n = t7382_p % 67108864;
+		List<BlockStatement?> children_a = t7379_a;
+		int children_o = t7380_o + from;
+		int children_n = t7381_n - from;
 		List<BlockStatement> list = <BlockStatement>[];
-		for (int t7331_i = 0; t7331_i < children_n; t7331_i++) {
-			list.add(children_a[children_o + t7331_i]!);
+		for (int t7383_i = 0; t7383_i < children_n; t7383_i++) {
+			list.add(children_a[children_o + t7383_i]!);
 		}
 		this._statements.truncate(from);
-		BlockComposite t7332_new = BlockComposite(list);
-		t7332_new.header = header[0];
-		this._statements.add(t7332_new);
+		BlockComposite t7384_new = BlockComposite(list);
+		t7384_new.header = header[0];
+		this._statements.add(t7384_new);
 		return true;
 	}
 
@@ -257,22 +257,22 @@ final class BlockParser {
 			return false;
 		}
 		if (this.peek == 20) {
-			int t7336_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t7333_a = this.text_a;
-			int t7334_o = t7336_p ~/ 67108864;
-			int t7335_n = t7336_p % 67108864;
-			first[0]!.width = BlockParser.number(t7333_a, t7334_o, t7335_n);
+			int t7388_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t7385_a = this.text_a;
+			int t7386_o = t7388_p ~/ 67108864;
+			int t7387_n = t7388_p % 67108864;
+			first[0]!.width = BlockParser.number(t7385_a, t7386_o, t7387_n);
 		}
-		int t7337_p;
-		if (!(((t7337_p = this.peek) == 17) || (t7337_p == 18))) {
+		int t7389_p;
+		if (!(((t7389_p = this.peek) == 17) || (t7389_p == 18))) {
 			statement[0] = first[0]!;
 			return true;
 		}
 		int nodesFrom = this._nodes.count;
 		int linksFrom = this._links.count;
 		this._nodes.add(first[0]!);
-		int t7338_p;
-		while (((t7338_p = this.peek) == 17) || (t7338_p == 18)) {
+		int t7390_p;
+		while (((t7390_p = this.peek) == 17) || (t7390_p == 18)) {
 			List<BlockLink?> link = List<BlockLink?>.filled(1, null);
 			if (!this.parseLink(link)) {
 				return false;
@@ -289,24 +289,24 @@ final class BlockParser {
 			this.count(1);
 		}
 		List<BlockNode> nodes = <BlockNode>[];
-		int t7342_p = this._nodes.asSpan();
-		List<BlockNode?> t7339_a = this._nodes._items ?? (const <BlockNode?>[]);
-		int t7340_o = t7342_p ~/ 67108864;
-		int t7341_n = t7342_p % 67108864;
-		int t7343_o = t7340_o + nodesFrom;
-		int t7344_n = t7341_n - nodesFrom;
-		for (int t7345_i = 0; t7345_i < t7344_n; t7345_i++) {
-			nodes.add(t7339_a[t7343_o + t7345_i]!);
+		int t7394_p = this._nodes.asSpan();
+		List<BlockNode?> t7391_a = this._nodes._items ?? (const <BlockNode?>[]);
+		int t7392_o = t7394_p ~/ 67108864;
+		int t7393_n = t7394_p % 67108864;
+		int t7395_o = t7392_o + nodesFrom;
+		int t7396_n = t7393_n - nodesFrom;
+		for (int t7397_i = 0; t7397_i < t7396_n; t7397_i++) {
+			nodes.add(t7391_a[t7395_o + t7397_i]!);
 		}
 		List<BlockLink> links = <BlockLink>[];
-		int t7349_p = this._links.asSpan();
-		List<BlockLink?> t7346_a = this._links._items ?? (const <BlockLink?>[]);
-		int t7347_o = t7349_p ~/ 67108864;
-		int t7348_n = t7349_p % 67108864;
-		int t7350_o = t7347_o + linksFrom;
-		int t7351_n = t7348_n - linksFrom;
-		for (int t7352_i = 0; t7352_i < t7351_n; t7352_i++) {
-			links.add(t7346_a[t7350_o + t7352_i]!);
+		int t7401_p = this._links.asSpan();
+		List<BlockLink?> t7398_a = this._links._items ?? (const <BlockLink?>[]);
+		int t7399_o = t7401_p ~/ 67108864;
+		int t7400_n = t7401_p % 67108864;
+		int t7402_o = t7399_o + linksFrom;
+		int t7403_n = t7400_n - linksFrom;
+		for (int t7404_i = 0; t7404_i < t7403_n; t7404_i++) {
+			links.add(t7398_a[t7402_o + t7404_i]!);
 		}
 		this._nodes.truncate(nodesFrom);
 		this._links.truncate(linksFrom);
@@ -316,14 +316,14 @@ final class BlockParser {
 
 	bool parseNode(List<BlockNode?> node) {
 		node[0] = null;
-		int t7356_p = this.take().text(this.text_a, this._text_o, this._text_n);
-		Uint16List t7353_a = this.text_a;
-		int t7354_o = t7356_p ~/ 67108864;
-		int t7355_n = t7356_p % 67108864;
-		String id = this.id(t7353_a, t7354_o, t7355_n);
+		int t7408_p = this.take().text(this.text_a, this._text_o, this._text_n);
+		Uint16List t7405_a = this.text_a;
+		int t7406_o = t7408_p ~/ 67108864;
+		int t7407_n = t7408_p % 67108864;
+		String id = this.id(t7405_a, t7406_o, t7407_n);
 		this.count(1);
-		int t7357_s = this.peek;
-		if (t7357_s == 11) {
+		int t7409_s = this.peek;
+		if (t7409_s == 11) {
 			{
 				int start_p = this.take().text(this.text_a, this._text_o, this._text_n);
 				Uint16List start_a = this.text_a;
@@ -332,56 +332,56 @@ final class BlockParser {
 				if (this.peek != 16) {
 					return this.fail("'STR'");
 				}
-				int t7361_p = this.take().text(this.text_a, this._text_o, this._text_n);
-				Uint16List t7358_a = this.text_a;
-				int t7359_o = t7361_p ~/ 67108864;
-				int t7360_n = t7361_p % 67108864;
-				String label = this.plain(t7358_a, t7359_o, t7360_n);
+				int t7413_p = this.take().text(this.text_a, this._text_o, this._text_n);
+				Uint16List t7410_a = this.text_a;
+				int t7411_o = t7413_p ~/ 67108864;
+				int t7412_n = t7413_p % 67108864;
+				String label = this.plain(t7410_a, t7411_o, t7412_n);
 				if (this.peek != 12) {
 					return this.fail("'NODE_DEND'");
 				}
-				BlockNode t7362_new = BlockNode(id);
-				t7362_new.label = label;
-				int t7366_p = this.take().text(this.text_a, this._text_o, this._text_n);
-				Uint16List t7363_a = this.text_a;
-				int t7364_o = t7366_p ~/ 67108864;
-				int t7365_n = t7366_p % 67108864;
-				t7362_new.shape = BlockParser.shapeOf(start_a, start_o, start_n, t7363_a, t7364_o, t7365_n);
-				node[0] = t7362_new;
+				BlockNode t7414_new = BlockNode(id);
+				t7414_new.label = label;
+				int t7418_p = this.take().text(this.text_a, this._text_o, this._text_n);
+				Uint16List t7415_a = this.text_a;
+				int t7416_o = t7418_p ~/ 67108864;
+				int t7417_n = t7418_p % 67108864;
+				t7414_new.shape = BlockParser.shapeOf(start_a, start_o, start_n, t7415_a, t7416_o, t7417_n);
+				node[0] = t7414_new;
 				return true;
 			}
-		} else if (t7357_s == 13) {
+		} else if (t7409_s == 13) {
 			{
 				this.take();
 				if (this.peek != 16) {
 					return this.fail("'STR'");
 				}
-				int t7370_p = this.take().text(this.text_a, this._text_o, this._text_n);
-				Uint16List t7367_a = this.text_a;
-				int t7368_o = t7370_p ~/ 67108864;
-				int t7369_n = t7370_p % 67108864;
-				String label = this.plain(t7367_a, t7368_o, t7369_n);
+				int t7422_p = this.take().text(this.text_a, this._text_o, this._text_n);
+				Uint16List t7419_a = this.text_a;
+				int t7420_o = t7422_p ~/ 67108864;
+				int t7421_n = t7422_p % 67108864;
+				String label = this.plain(t7419_a, t7420_o, t7421_n);
 				if (this.peek != 15) {
 					return this.fail("'DIR'");
 				}
 				int from = this._list.count;
 				while (this.peek == 15) {
-					int t7374_p = this.take().text(this.text_a, this._text_o, this._text_n);
-					Uint16List t7371_a = this.text_a;
-					int t7372_o = t7374_p ~/ 67108864;
-					int t7373_n = t7374_p % 67108864;
-					this._list.add(this.direction(t7371_a, t7372_o, t7373_n));
+					int t7426_p = this.take().text(this.text_a, this._text_o, this._text_n);
+					Uint16List t7423_a = this.text_a;
+					int t7424_o = t7426_p ~/ 67108864;
+					int t7425_n = t7426_p % 67108864;
+					this._list.add(this.direction(t7423_a, t7424_o, t7425_n));
 				}
 				if (this.peek != 14) {
 					this._list.truncate(from);
 					return this.fail("'DIR', 'BLOCK_ARROW_END'");
 				}
 				this.take();
-				BlockNode t7375_new = BlockNode(id);
-				t7375_new.label = label;
-				t7375_new.shape = 15;
-				t7375_new.directions = this.list(from);
-				node[0] = t7375_new;
+				BlockNode t7427_new = BlockNode(id);
+				t7427_new.label = label;
+				t7427_new.shape = 15;
+				t7427_new.directions = this.list(from);
+				node[0] = t7427_new;
 				return true;
 			}
 		} else {
@@ -402,11 +402,11 @@ final class BlockParser {
 			if (this.peek != 16) {
 				return this.fail("'STR'");
 			}
-			int t7379_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t7376_a = this.text_a;
-			int t7377_o = t7379_p ~/ 67108864;
-			int t7378_n = t7379_p % 67108864;
-			label = this.plain(t7376_a, t7377_o, t7378_n);
+			int t7431_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t7428_a = this.text_a;
+			int t7429_o = t7431_p ~/ 67108864;
+			int t7430_n = t7431_p % 67108864;
+			label = this.plain(t7428_a, t7429_o, t7430_n);
 			if (this.peek != 17) {
 				return this.fail("'LINK'");
 			}
@@ -420,14 +420,14 @@ final class BlockParser {
 		Uint16List trimmed_a = text_a;
 		int trimmed_o = trimmed_p ~/ 67108864;
 		int trimmed_n = trimmed_p % 67108864;
-		BlockLink t7380_new = BlockLink();
-		t7380_new.label = label;
-		int t7381_s;
-		t7380_new.start = ((t7381_s = trimmed_a[trimmed_o]) == 120) ? 3 : ((t7381_s == 111) ? 2 : ((t7381_s == 60) ? 1 : 0));
-		int t7382_s;
-		t7380_new.end = ((t7382_s = trimmed_a[trimmed_o + (trimmed_n - 1)]) == 120) ? 3 : ((t7382_s == 111) ? 2 : ((t7382_s == 62) ? 1 : 0));
-		t7380_new.stroke = CharSpan.containsCharSpanCharSpan(text_a, text_o, text_n, chars("=="), 0, 2) ? 1 : (CharSpan.containsCharSpanCharSpan(text_a, text_o, text_n, chars(".-"), 0, 2) ? 2 : 0);
-		link[0] = t7380_new;
+		BlockLink t7432_new = BlockLink();
+		t7432_new.label = label;
+		int t7433_s;
+		t7432_new.start = ((t7433_s = trimmed_a[trimmed_o]) == 120) ? 3 : ((t7433_s == 111) ? 2 : ((t7433_s == 60) ? 1 : 0));
+		int t7434_s;
+		t7432_new.end = ((t7434_s = trimmed_a[trimmed_o + (trimmed_n - 1)]) == 120) ? 3 : ((t7434_s == 111) ? 2 : ((t7434_s == 62) ? 1 : 0));
+		t7432_new.stroke = CharSpan.containsCharSpanCharSpan(text_a, text_o, text_n, chars("=="), 0, 2) ? 1 : (CharSpan.containsCharSpanCharSpan(text_a, text_o, text_n, chars(".-"), 0, 2) ? 2 : 0);
+		link[0] = t7432_new;
 		return true;
 	}
 
@@ -436,23 +436,23 @@ final class BlockParser {
 		if (this.peek != 22) {
 			return this.fail("'CLASSDEF_ID', 'DEFAULT'");
 		}
-		int t7386_p = this.take().text(this.text_a, this._text_o, this._text_n);
-		Uint16List t7383_a = this.text_a;
-		int t7384_o = t7386_p ~/ 67108864;
-		int t7385_n = t7386_p % 67108864;
-		int t7390_p = StateLexer.trim(t7383_a, t7384_o, t7385_n);
-		Uint16List t7387_a = t7383_a;
-		int t7388_o = t7390_p ~/ 67108864;
-		int t7389_n = t7390_p % 67108864;
-		String name = this.id(t7387_a, t7388_o, t7389_n);
+		int t7438_p = this.take().text(this.text_a, this._text_o, this._text_n);
+		Uint16List t7435_a = this.text_a;
+		int t7436_o = t7438_p ~/ 67108864;
+		int t7437_n = t7438_p % 67108864;
+		int t7442_p = StateLexer.trim(t7435_a, t7436_o, t7437_n);
+		Uint16List t7439_a = t7435_a;
+		int t7440_o = t7442_p ~/ 67108864;
+		int t7441_n = t7442_p % 67108864;
+		String name = this.id(t7439_a, t7440_o, t7441_n);
 		if (this.peek != 23) {
 			return this.fail("'CLASSDEF_STYLEOPTS'");
 		}
-		int t7394_p = this.take().text(this.text_a, this._text_o, this._text_n);
-		Uint16List t7391_a = this.text_a;
-		int t7392_o = t7394_p ~/ 67108864;
-		int t7393_n = t7394_p % 67108864;
-		this._statements.add(BlockClassDefinition(name, this.styles(t7391_a, t7392_o, t7393_n)));
+		int t7446_p = this.take().text(this.text_a, this._text_o, this._text_n);
+		Uint16List t7443_a = this.text_a;
+		int t7444_o = t7446_p ~/ 67108864;
+		int t7445_n = t7446_p % 67108864;
+		this._statements.add(BlockClassDefinition(name, this.styles(t7443_a, t7444_o, t7445_n)));
 		return true;
 	}
 
@@ -469,27 +469,27 @@ final class BlockParser {
 			return this.fail("'STYLECLASS'");
 		}
 		int from = this._list.count;
-		Uint16List t7395_a = ids_a;
-		int t7396_o = ids_o;
-		int t7397_n = ids_n;
-		int t7398_c = 44;
-		int t7399_s = 0;
-		int t7400_e = CharSpan.splitEnd(t7395_a, t7396_o, t7397_n, t7399_s, t7398_c);
-		for (; t7399_s <= t7397_n; t7399_s = t7400_e + 1, t7400_e = CharSpan.splitEnd(t7395_a, t7396_o, t7397_n, t7399_s, t7398_c)) {
+		Uint16List t7447_a = ids_a;
+		int t7448_o = ids_o;
+		int t7449_n = ids_n;
+		int t7450_c = 44;
+		int t7451_s = 0;
+		int t7452_e = CharSpan.splitEnd(t7447_a, t7448_o, t7449_n, t7451_s, t7450_c);
+		for (; t7451_s <= t7449_n; t7451_s = t7452_e + 1, t7452_e = CharSpan.splitEnd(t7447_a, t7448_o, t7449_n, t7451_s, t7450_c)) {
 			{
-				this._list.add(this.id(ids_a, ids_o + t7399_s, t7400_e - t7399_s));
+				this._list.add(this.id(ids_a, ids_o + t7451_s, t7452_e - t7451_s));
 			}
 		}
 		List<String> list = this.list(from);
-		int t7404_p = this.take().text(this.text_a, this._text_o, this._text_n);
-		Uint16List t7401_a = this.text_a;
-		int t7402_o = t7404_p ~/ 67108864;
-		int t7403_n = t7404_p % 67108864;
-		int t7408_p = StateLexer.trim(t7401_a, t7402_o, t7403_n);
-		Uint16List t7405_a = t7401_a;
-		int t7406_o = t7408_p ~/ 67108864;
-		int t7407_n = t7408_p % 67108864;
-		this._statements.add(BlockClassAssignment(list, this.plain(t7405_a, t7406_o, t7407_n)));
+		int t7456_p = this.take().text(this.text_a, this._text_o, this._text_n);
+		Uint16List t7453_a = this.text_a;
+		int t7454_o = t7456_p ~/ 67108864;
+		int t7455_n = t7456_p % 67108864;
+		int t7460_p = StateLexer.trim(t7453_a, t7454_o, t7455_n);
+		Uint16List t7457_a = t7453_a;
+		int t7458_o = t7460_p ~/ 67108864;
+		int t7459_n = t7460_p % 67108864;
+		this._statements.add(BlockClassAssignment(list, this.plain(t7457_a, t7458_o, t7459_n)));
 		return true;
 	}
 
@@ -498,19 +498,19 @@ final class BlockParser {
 		if (this.peek != 28) {
 			return this.fail("'STYLE_ENTITY_IDS'");
 		}
-		int t7412_p = this.take().text(this.text_a, this._text_o, this._text_n);
-		Uint16List t7409_a = this.text_a;
-		int t7410_o = t7412_p ~/ 67108864;
-		int t7411_n = t7412_p % 67108864;
-		String id = this.id(t7409_a, t7410_o, t7411_n);
+		int t7464_p = this.take().text(this.text_a, this._text_o, this._text_n);
+		Uint16List t7461_a = this.text_a;
+		int t7462_o = t7464_p ~/ 67108864;
+		int t7463_n = t7464_p % 67108864;
+		String id = this.id(t7461_a, t7462_o, t7463_n);
 		if (this.peek != 29) {
 			return this.fail("'STYLE_DEFINITION_DATA'");
 		}
-		int t7416_p = this.take().text(this.text_a, this._text_o, this._text_n);
-		Uint16List t7413_a = this.text_a;
-		int t7414_o = t7416_p ~/ 67108864;
-		int t7415_n = t7416_p % 67108864;
-		this._statements.add(BlockStyle(id, this.styles(t7413_a, t7414_o, t7415_n)));
+		int t7468_p = this.take().text(this.text_a, this._text_o, this._text_n);
+		Uint16List t7465_a = this.text_a;
+		int t7466_o = t7468_p ~/ 67108864;
+		int t7467_n = t7468_p % 67108864;
+		this._statements.add(BlockStyle(id, this.styles(t7465_a, t7466_o, t7467_n)));
 		return true;
 	}
 
@@ -520,15 +520,15 @@ final class BlockParser {
 		int trimmed_o = trimmed_p ~/ 67108864;
 		int trimmed_n = trimmed_p % 67108864;
 		int from = this._list.count;
-		Uint16List t7417_a = trimmed_a;
-		int t7418_o = trimmed_o;
-		int t7419_n = trimmed_n;
-		int t7420_c = 44;
-		int t7421_s = 0;
-		int t7422_e = CharSpan.splitEnd(t7417_a, t7418_o, t7419_n, t7421_s, t7420_c);
-		for (; t7421_s <= t7419_n; t7421_s = t7422_e + 1, t7422_e = CharSpan.splitEnd(t7417_a, t7418_o, t7419_n, t7421_s, t7420_c)) {
+		Uint16List t7469_a = trimmed_a;
+		int t7470_o = trimmed_o;
+		int t7471_n = trimmed_n;
+		int t7472_c = 44;
+		int t7473_s = 0;
+		int t7474_e = CharSpan.splitEnd(t7469_a, t7470_o, t7471_n, t7473_s, t7472_c);
+		for (; t7473_s <= t7471_n; t7473_s = t7474_e + 1, t7474_e = CharSpan.splitEnd(t7469_a, t7470_o, t7471_n, t7473_s, t7472_c)) {
 			{
-				this._list.add(this.plain(trimmed_a, trimmed_o + t7421_s, t7422_e - t7421_s));
+				this._list.add(this.plain(trimmed_a, trimmed_o + t7473_s, t7474_e - t7473_s));
 			}
 		}
 		return this.list(from);
@@ -553,16 +553,16 @@ final class BlockParser {
 	}
 
 	List<String> list(int from) {
-		int t7426_p = this._list.asSpan();
-		List<String?> t7423_a = this._list._items ?? (const <String?>[]);
-		int t7424_o = t7426_p ~/ 67108864;
-		int t7425_n = t7426_p % 67108864;
-		List<String?> items_a = t7423_a;
-		int items_o = t7424_o + from;
-		int items_n = t7425_n - from;
+		int t7478_p = this._list.asSpan();
+		List<String?> t7475_a = this._list._items ?? (const <String?>[]);
+		int t7476_o = t7478_p ~/ 67108864;
+		int t7477_n = t7478_p % 67108864;
+		List<String?> items_a = t7475_a;
+		int items_o = t7476_o + from;
+		int items_n = t7477_n - from;
 		List<String> list = <String>[];
-		for (int t7427_i = 0; t7427_i < items_n; t7427_i++) {
-			list.add(items_a[items_o + t7427_i]!);
+		for (int t7479_i = 0; t7479_i < items_n; t7479_i++) {
+			list.add(items_a[items_o + t7479_i]!);
 		}
 		this._list.truncate(from);
 		return list;
@@ -574,11 +574,11 @@ final class BlockParser {
 		}
 		this._scratch.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._scratch);
-		int t7431_p = this._scratch.asSpan();
-		Uint16List t7428_a = this._scratch._items ?? emptyU16;
-		int t7429_o = t7431_p ~/ 67108864;
-		int t7430_n = t7431_p % 67108864;
-		return this._ids.getItem(this._ids.getOrAddCharSpan(t7428_a, t7429_o, t7430_n));
+		int t7483_p = this._scratch.asSpan();
+		Uint16List t7480_a = this._scratch._items ?? emptyU16;
+		int t7481_o = t7483_p ~/ 67108864;
+		int t7482_n = t7483_p % 67108864;
+		return this._ids.getItem(this._ids.getOrAddCharSpan(t7480_a, t7481_o, t7482_n));
 	}
 
 	String plain(Uint16List text_a, int text_o, int text_n) {
@@ -587,11 +587,11 @@ final class BlockParser {
 		}
 		this._scratch.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._scratch);
-		int t7435_p = this._scratch.asSpan();
-		Uint16List t7432_a = this._scratch._items ?? emptyU16;
-		int t7433_o = t7435_p ~/ 67108864;
-		int t7434_n = t7435_p % 67108864;
-		return String.fromCharCodes(t7432_a, t7433_o, t7433_o + t7434_n);
+		int t7487_p = this._scratch.asSpan();
+		Uint16List t7484_a = this._scratch._items ?? emptyU16;
+		int t7485_o = t7487_p ~/ 67108864;
+		int t7486_n = t7487_p % 67108864;
+		return String.fromCharCodes(t7484_a, t7485_o, t7485_o + t7486_n);
 	}
 
 	bool fail(String? expected) {
@@ -605,23 +605,23 @@ final class BlockParser {
 	void report(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		BlockToken token = this.tokens_a[this._tokens_o + math.min(this._errorAt, this._tokens_n - 1)]!;
 		int offset = math.min(token.start, this._text_n);
-		(int, int) t7436_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
-		int line = t7436_t.$1;
-		int column = t7436_t.$2;
-		(int, int) t7437_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-		int bodyLine = t7437_t.$1;
-		String? t7438_p = null;
-		String message = (token.kind == 1) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${(((t7438_p = this._expected) != null) && (t7438_p!.length > 0)) ? this._expected! : "a statement"}, got '${EnumText.name(token.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]), <String?>["End", "Error", "Unread", "Eof", "BlockDiagramKey", "IdBlock", "Columns", "ColumnsAuto", "SpaceBlock", "EndKeyword", "NodeId", "NodeDstart", "NodeDend", "BlockArrowStart", "BlockArrowEnd", "Dir", "Str", "Link", "StartLink", "LinkLabel", "Size", "ClassDef", "ClassDefId", "ClassDefStyleOpts", "Class", "ClassEntityIds", "StyleClass", "Style", "StyleEntityIds", "StyleDefinitionData"])}'";
+		(int, int) t7488_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
+		int line = t7488_t.$1;
+		int column = t7488_t.$2;
+		(int, int) t7489_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+		int bodyLine = t7489_t.$1;
+		String? t7490_p = null;
+		String message = (token.kind == 1) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${(((t7490_p = this._expected) != null) && (t7490_p!.length > 0)) ? this._expected! : "a statement"}, got '${EnumText.name(token.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]), <String?>["End", "Error", "Unread", "Eof", "BlockDiagramKey", "IdBlock", "Columns", "ColumnsAuto", "SpaceBlock", "EndKeyword", "NodeId", "NodeDstart", "NodeDend", "BlockArrowStart", "BlockArrowEnd", "Dir", "Str", "Link", "StartLink", "LinkLabel", "Size", "ClassDef", "ClassDefId", "ClassDefStyleOpts", "Class", "ClassEntityIds", "StyleClass", "Style", "StyleEntityIds", "StyleDefinitionData"])}'";
 		context.addErrorStringIntIntInt(message, (line + bodyLine) - 1, column, DiagramParseContext.tokenLength(this.text_a, this._text_o, this._text_n, offset, token.length));
 	}
 
 	String excerpt(int offset) {
 		int lineStart = CharSpan.lastIndexOfCharSpanChar(this.text_a, this._text_o, offset, 10) + 1;
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.text_a, this._text_o + offset, this._text_n - offset, 10);
-		int t7440_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
+		int t7492_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
 		Uint16List line_a = this.text_a;
 		int line_o = this._text_o + lineStart;
-		int line_n = t7440_s - lineStart;
+		int line_n = t7492_s - lineStart;
 		return "${String.fromCharCodes(line_a, line_o, line_o + line_n)}\n${StringRepeat.repeat(45, offset - lineStart)}^";
 	}
 }

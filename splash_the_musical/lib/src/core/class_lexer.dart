@@ -17,16 +17,16 @@ final class ClassLexer {
 
 	ClassLexer.ofCharSpanIntSpan(Uint16List text_a, int text_o, int text_n, Int32List directions_a, int directions_o, int directions_n) {
 		this._directionLineEnd = -1;
-		int t8007_o = text_o;
-		int t8008_n = text_n;
+		int t8059_o = text_o;
+		int t8060_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t8007_o;
-		this._text_n = t8008_n;
-		int t8009_o = directions_o;
-		int t8010_n = directions_n;
+		this._text_o = t8059_o;
+		this._text_n = t8060_n;
+		int t8061_o = directions_o;
+		int t8062_n = directions_n;
 		this.directions_a = directions_a;
-		this._directions_o = t8009_o;
-		this._directions_n = t8010_n;
+		this._directions_o = t8061_o;
+		this._directions_n = t8062_n;
 		this._conditions = PooledBytes.ofInt(8);
 		this._conditions.add(0);
 	}
@@ -52,14 +52,14 @@ final class ClassLexer {
 	}
 
 	static void lex(Uint16List text_a, int text_o, int text_n, PooledList<ClassToken> tokens) {
-		Int32List t8011_a = Int32List(8);
-		ClassLexer lexer = ClassLexer.ofCharSpanIntSpan(text_a, text_o, text_n, t8011_a, 0, t8011_a.length);
+		Int32List t8063_a = Int32List(8);
+		ClassLexer lexer = ClassLexer.ofCharSpanIntSpan(text_a, text_o, text_n, t8063_a, 0, t8063_a.length);
 		try {
 			while (true) {
 				ClassToken token = lexer.next();
 				tokens.add(token);
-				int t8013_p;
-				if (((t8013_p = token.kind) == 0) || (t8013_p == 1)) {
+				int t8065_p;
+				if (((t8065_p = token.kind) == 0) || (t8065_p == 1)) {
 					if (token.kind != 0) {
 						tokens.add(ClassToken.ofClassTokenKindIntIntByte(0, text_n, 0, 0));
 					}
@@ -103,8 +103,8 @@ final class ClassLexer {
 			for (int i = 0; i < count; i++) {
 				ClassToken token = span_a[span_o + i]!;
 				bool isDot = token.kind == 46;
-				int t8015_p = 0;
-				if (((token.start != length) || (isDot && (((i == 0) || (i == (count - 1))) || (span_a[span_o + (i - 1)]!.kind == 46)))) || ((!isDot) && (!((((t8015_p = token.kind) == 53) || (t8015_p == 45)) || (t8015_p == 57))))) {
+				int t8067_p = 0;
+				if (((token.start != length) || (isDot && (((i == 0) || (i == (count - 1))) || (span_a[span_o + (i - 1)]!.kind == 46)))) || ((!isDot) && (!((((t8067_p = token.kind) == 53) || (t8067_p == 45)) || (t8067_p == 57))))) {
 					return false;
 				}
 				length = token.end;
@@ -159,16 +159,16 @@ final class ClassLexer {
 		Uint16List rest_a = this.text_a;
 		int rest_o = this._text_o + this._at;
 		int rest_n = this._text_n - this._at;
-		int t8017_s = this.condition;
-		if (t8017_s == 0) {
+		int t8069_s = this.condition;
+		if (t8069_s == 0) {
 			return this.initialRule(rest_a, rest_o, rest_n, matched);
-		} else if (t8017_s == 1) {
+		} else if (t8069_s == 1) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 34)) {
 				this.pop();
 				return this.skip(1);
 			}
 			return this.token(14, ClassLexer.notAny(rest_a, rest_o, rest_n, 34));
-		} else if (t8017_s == 4) {
+		} else if (t8069_s == 4) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 40)) {
 				int close = 1;
 				while ((close < rest_n) && ClassLexer.isSpace(rest_a[rest_o + close])) {
@@ -182,25 +182,25 @@ final class ClassLexer {
 				return this.skip(1);
 			}
 			return this.token(12, ClassLexer.notAny(rest_a, rest_o, rest_n, 40));
-		} else if (t8017_s == 5) {
+		} else if (t8069_s == 5) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 41)) {
 				this.pop();
 				return this.skip(1);
 			}
 			return this.token(13, ClassLexer.notAny(rest_a, rest_o, rest_n, 41));
-		} else if (t8017_s == 6) {
+		} else if (t8069_s == 6) {
 			this.pop();
 			return this.token(7, ClassLexer.notAny(rest_a, rest_o, rest_n, 10));
-		} else if (t8017_s == 7) {
+		} else if (t8069_s == 7) {
 			this.pop();
 			return this.token(9, ClassLexer.notAny(rest_a, rest_o, rest_n, 10));
-		} else if (t8017_s == 8) {
+		} else if (t8069_s == 8) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 125)) {
 				this.pop();
 				return this.skip(1);
 			}
 			return this.token(10, ClassLexer.notAny(rest_a, rest_o, rest_n, 125));
-		} else if (t8017_s == 10) {
+		} else if (t8069_s == 10) {
 			return this.classBodyRule(rest_a, rest_o, rest_n);
 		} else {
 			return this.stateRule(rest_a, rest_o, rest_n, matched);
@@ -216,34 +216,34 @@ final class ClassLexer {
 		}
 		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("%%"), 0, 2)) {
 			int end = ClassLexer.notAny(rest_a, rest_o, rest_n, 10);
-			int t8018_p;
-			while ((end < rest_n) && (((t8018_p = rest_a[rest_o + end]) == 13) || (t8018_p == 10))) {
+			int t8070_p;
+			while ((end < rest_n) && (((t8070_p = rest_a[rest_o + end]) == 13) || (t8070_p == 10))) {
 				end++;
 			}
 			return this.skip(end);
 		}
-		int t8019_p;
-		if ((t8019_p = ClassLexer.accessibilityKeyword(rest_a, rest_o, rest_n, "accTitle", 58)) > 0) {
+		int t8071_p;
+		if ((t8071_p = ClassLexer.accessibilityKeyword(rest_a, rest_o, rest_n, "accTitle", 58)) > 0) {
 			this.push(6);
-			return this.token(6, t8019_p);
+			return this.token(6, t8071_p);
 		}
-		int t8020_p;
-		if ((t8020_p = ClassLexer.accessibilityKeyword(rest_a, rest_o, rest_n, "accDescr", 58)) > 0) {
+		int t8072_p;
+		if ((t8072_p = ClassLexer.accessibilityKeyword(rest_a, rest_o, rest_n, "accDescr", 58)) > 0) {
 			this.push(7);
-			return this.token(8, t8020_p);
+			return this.token(8, t8072_p);
 		}
-		int t8021_p;
-		if ((t8021_p = ClassLexer.accessibilityKeyword(rest_a, rest_o, rest_n, "accDescr", 123)) > 0) {
+		int t8073_p;
+		if ((t8073_p = ClassLexer.accessibilityKeyword(rest_a, rest_o, rest_n, "accDescr", 123)) > 0) {
 			this.push(8);
-			return this.skip(t8021_p);
+			return this.skip(t8073_p);
 		}
-		int t8022_p;
-		if ((t8022_p = ClassLexer.newlineRule(rest_a, rest_o, rest_n)) > 0) {
-			return this.token(3, t8022_p);
+		int t8074_p;
+		if ((t8074_p = ClassLexer.newlineRule(rest_a, rest_o, rest_n)) > 0) {
+			return this.token(3, t8074_p);
 		}
-		int t8023_p;
-		if ((t8023_p = ClassLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t8023_p);
+		int t8075_p;
+		if ((t8075_p = ClassLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t8075_p);
 		}
 		if (ClassLexer.keyword(rest_a, rest_o, rest_n, "classDiagram-v2")) {
 			return this.token(4, 15);
@@ -254,10 +254,10 @@ final class ClassLexer {
 		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("[*]"), 0, 3)) {
 			return this.token(11, 3);
 		}
-		int t8024_p = 0;
-		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("call"), 0, 4) && ((t8024_p = ClassLexer.spaces(rest_a, rest_o + 4, rest_n - 4)) > 0)) {
+		int t8076_p = 0;
+		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("call"), 0, 4) && ((t8076_p = ClassLexer.spaces(rest_a, rest_o + 4, rest_n - 4)) > 0)) {
 			this.push(4);
-			return this.skip(4 + t8024_p);
+			return this.skip(4 + t8076_p);
 		}
 		if ((rest_n > 0) && (rest_a[rest_o] == 34)) {
 			this.push(1);
@@ -292,14 +292,14 @@ final class ClassLexer {
 				this.push(11);
 				return this.token(17, 9);
 			}
-			int t8025_p;
-			if ((t8025_p = ClassLexer.newlineRule(rest_a, rest_o, rest_n)) > 0) {
+			int t8077_p;
+			if ((t8077_p = ClassLexer.newlineRule(rest_a, rest_o, rest_n)) > 0) {
 				this.pop();
-				return this.token(3, t8025_p);
+				return this.token(3, t8077_p);
 			}
-			int t8026_p;
-			if ((t8026_p = ClassLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
-				return this.skip(t8026_p);
+			int t8078_p;
+			if ((t8078_p = ClassLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
+				return this.skip(t8078_p);
 			}
 			if ((rest_n > 0) && (rest_a[rest_o] == 123)) {
 				this.push(12);
@@ -321,13 +321,13 @@ final class ClassLexer {
 			if (rest_n == 0) {
 				return this.token(20, 0);
 			}
-			int t8027_p;
-			if ((t8027_p = ClassLexer.newlineRule(rest_a, rest_o, rest_n)) > 0) {
-				return this.token(3, t8027_p);
+			int t8079_p;
+			if ((t8079_p = ClassLexer.newlineRule(rest_a, rest_o, rest_n)) > 0) {
+				return this.token(3, t8079_p);
 			}
-			int t8028_p;
-			if ((t8028_p = ClassLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
-				return this.skip(t8028_p);
+			int t8080_p;
+			if ((t8080_p = ClassLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
+				return this.skip(t8080_p);
 			}
 			if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("[*]"), 0, 3)) {
 				return this.token(11, 3);
@@ -337,14 +337,14 @@ final class ClassLexer {
 				return this.token(21, 5);
 			}
 		} else if (condition == 9) {
-			int t8029_p;
-			if ((t8029_p = ClassLexer.newlineRule(rest_a, rest_o, rest_n)) > 0) {
+			int t8081_p;
+			if ((t8081_p = ClassLexer.newlineRule(rest_a, rest_o, rest_n)) > 0) {
 				this.pop();
-				return this.token(3, t8029_p);
+				return this.token(3, t8081_p);
 			}
-			int t8030_p;
-			if ((t8030_p = ClassLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
-				return this.skip(t8030_p);
+			int t8082_p;
+			if ((t8082_p = ClassLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
+				return this.skip(t8082_p);
 			}
 			if ((rest_n > 0) && (rest_a[rest_o] == 125)) {
 				this.pop();
@@ -363,16 +363,16 @@ final class ClassLexer {
 		if (rest_n == 0) {
 			return this.token(20, 0);
 		}
-		int t8031_s = rest_a[rest_o];
-		if (t8031_s == 34) {
+		int t8083_s = rest_a[rest_o];
+		if (t8083_s == 34) {
 			this.push(1);
 			return this.skip(1);
-		} else if (t8031_s == 125) {
+		} else if (t8083_s == 125) {
 			this.pop();
 			return this.token(19, 1);
-		} else if (t8031_s == 123) {
+		} else if (t8083_s == 123) {
 			return this.token(22, 1);
-		} else if (t8031_s == 10) {
+		} else if (t8083_s == 10) {
 			return this.skip(1);
 		}
 		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("[*]"), 0, 3)) {
@@ -427,9 +427,9 @@ final class ClassLexer {
 				this.pop();
 				return this.skip(1);
 			}
-			int t8032_p;
-			if ((t8032_p = ClassLexer.notAny(rest_a, rest_o, rest_n, 96)) > 0) {
-				return this.token(34, t8032_p);
+			int t8084_p;
+			if ((t8084_p = ClassLexer.notAny(rest_a, rest_o, rest_n, 96)) > 0) {
+				return this.token(34, t8084_p);
 			}
 		}
 		if ((rest_n > 0) && (rest_a[rest_o] == 96)) {
@@ -443,29 +443,29 @@ final class ClassLexer {
 			return this.token(2, 0);
 		}
 		int next = (rest_n > 1) ? rest_a[rest_o + 1] : 0;
-		int t8033_s = rest_a[rest_o];
-		if ((t8033_s == 60) && (next == 124)) {
+		int t8085_s = rest_a[rest_o];
+		if ((t8085_s == 60) && (next == 124)) {
 			return this.token(36, 2);
-		} else if ((t8033_s == 124) && (next == 62)) {
+		} else if ((t8085_s == 124) && (next == 62)) {
 			return this.token(36, 2);
-		} else if (t8033_s == 62) {
+		} else if (t8085_s == 62) {
 			return this.token(37, 1);
-		} else if (t8033_s == 60) {
+		} else if (t8085_s == 60) {
 			return this.token(37, 1);
-		} else if (t8033_s == 42) {
+		} else if (t8085_s == 42) {
 			return this.token(38, 1);
-		} else if ((t8033_s == 111) && ((rest_n == 1) || (!ClassLexer.isWordChar(next)))) {
+		} else if ((t8085_s == 111) && ((rest_n == 1) || (!ClassLexer.isWordChar(next)))) {
 			return this.token(39, 1);
-		} else if ((t8033_s == 40) && (next == 41)) {
+		} else if ((t8085_s == 40) && (next == 41)) {
 			return this.token(40, 2);
-		} else if ((t8033_s == 45) && (next == 45)) {
+		} else if ((t8085_s == 45) && (next == 45)) {
 			return this.token(41, 2);
-		} else if ((t8033_s == 46) && (next == 46)) {
+		} else if ((t8085_s == 46) && (next == 46)) {
 			return this.token(42, 2);
-		} else if (t8033_s == 58) {
+		} else if (t8085_s == 58) {
 			int label = 1;
-			int t8034_p;
-			while ((label < rest_n) && (!((((t8034_p = rest_a[rest_o + label]) == 58) || (t8034_p == 10)) || (t8034_p == 59)))) {
+			int t8086_p;
+			while ((label < rest_n) && (!((((t8086_p = rest_a[rest_o + label]) == 58) || (t8086_p == 10)) || (t8086_p == 59)))) {
 				label++;
 			}
 			if (label > 1) {
@@ -477,31 +477,31 @@ final class ClassLexer {
 			if (condition == 0) {
 				return this.token(48, 1);
 			}
-		} else if (t8033_s == 45) {
+		} else if (t8085_s == 45) {
 			return this.token(45, 1);
-		} else if (t8033_s == 46) {
+		} else if (t8085_s == 46) {
 			return this.token(46, 1);
-		} else if (t8033_s == 43) {
+		} else if (t8085_s == 43) {
 			return this.token(47, 1);
-		} else if ((t8033_s == 44) && (condition == 0)) {
+		} else if ((t8085_s == 44) && (condition == 0)) {
 			return this.token(49, 1);
-		} else if ((t8033_s == 35) && (condition == 0)) {
+		} else if ((t8085_s == 35) && (condition == 0)) {
 			return this.token(50, 1);
-		} else if (t8033_s == 37) {
+		} else if (t8085_s == 37) {
 			return this.token(51, 1);
-		} else if (t8033_s == 61) {
+		} else if (t8085_s == 61) {
 			return this.token(52, 1);
-		} else if (t8033_s == 91) {
+		} else if (t8085_s == 91) {
 			return this.token(54, 1);
-		} else if (t8033_s == 93) {
+		} else if (t8085_s == 93) {
 			return this.token(55, 1);
 		}
-		int t8035_p;
-		if ((t8035_p = ClassLexer.wordLength(rest_a, rest_o, rest_n)) > 0) {
-			return this.token(53, t8035_p);
+		int t8087_p;
+		if ((t8087_p = ClassLexer.wordLength(rest_a, rest_o, rest_n)) > 0) {
+			return this.token(53, t8087_p);
 		}
-		int t8036_s = rest_a[rest_o];
-		if ((((((((((((((((t8036_s == 33) || (t8036_s == 34)) || (t8036_s == 35)) || (t8036_s == 36)) || (t8036_s == 37)) || (t8036_s == 38)) || (t8036_s == 39)) || (t8036_s == 42)) || (t8036_s == 43)) || (t8036_s == 44)) || (t8036_s == 45)) || (t8036_s == 46)) || (t8036_s == 96)) || (t8036_s == 63)) || (t8036_s == 92)) || (t8036_s == 47)) {
+		int t8088_s = rest_a[rest_o];
+		if ((((((((((((((((t8088_s == 33) || (t8088_s == 34)) || (t8088_s == 35)) || (t8088_s == 36)) || (t8088_s == 37)) || (t8088_s == 38)) || (t8088_s == 39)) || (t8088_s == 42)) || (t8088_s == 43)) || (t8088_s == 44)) || (t8088_s == 45)) || (t8088_s == 46)) || (t8088_s == 96)) || (t8088_s == 63)) || (t8088_s == 92)) || (t8088_s == 47)) {
 			return this.token(56, 1);
 		}
 		if (ClassLexer.isUnicodeText(rest_a[rest_o])) {
@@ -536,8 +536,8 @@ final class ClassLexer {
 		this._directionLineStart = this._at;
 		this._directionLineEnd = lineEnd;
 		for (int direction = 0; direction < 4; direction++) {
-			int t8037_s;
-			String name = ((t8037_s = direction) == 0) ? "TB" : ((t8037_s == 1) ? "BT" : ((t8037_s == 2) ? "RL" : "LR"));
+			int t8089_s;
+			String name = ((t8089_s = direction) == 0) ? "TB" : ((t8089_s == 1) ? "BT" : ((t8089_s == 2) ? "RL" : "LR"));
 			this.directions_a[this._directions_o + (direction * 2)] = -1;
 			Uint16List search_a = this.text_a;
 			int search_o = this._text_o + this._at;
@@ -552,11 +552,11 @@ final class ClassLexer {
 					this.directions_a[this._directions_o + ((direction * 2) + 1)] = end + ClassLexer.notAny(this.text_a, this._text_o + end, this._text_n - end, 10);
 					break;
 				}
-				int t8038_o = search_o;
-				int t8039_n = at;
+				int t8090_o = search_o;
+				int t8091_n = at;
 				search_a = search_a;
-				search_o = t8038_o;
-				search_n = t8039_n;
+				search_o = t8090_o;
+				search_n = t8091_n;
 			}
 		}
 	}

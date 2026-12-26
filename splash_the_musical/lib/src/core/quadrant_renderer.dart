@@ -15,10 +15,10 @@ abstract final class QuadrantRenderer {
 		svg.writeAttributeStringString("class", "main");
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "quadrants");
-		List<QuadrantArea> t13692_l = layout.quadrants;
-		int t13693_n = t13692_l.length;
-		for (int t13694_i = 0; t13694_i < t13693_n; t13694_i++) {
-			QuadrantArea quadrant = t13692_l[t13694_i];
+		List<QuadrantArea> t13861_l = layout.quadrants;
+		int t13862_n = t13861_l.length;
+		for (int t13863_i = 0; t13863_i < t13862_n; t13863_i++) {
+			QuadrantArea quadrant = t13861_l[t13863_i];
 			{
 				svg.startElementString("g");
 				svg.writeAttributeStringString("class", "quadrant");
@@ -36,10 +36,10 @@ abstract final class QuadrantRenderer {
 		svg.endElement();
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "border");
-		List<QuadrantLine> t13695_l = layout.borderLines;
-		int t13696_n = t13695_l.length;
-		for (int t13697_i = 0; t13697_i < t13696_n; t13697_i++) {
-			QuadrantLine line = t13695_l[t13697_i];
+		List<QuadrantLine> t13864_l = layout.borderLines;
+		int t13865_n = t13864_l.length;
+		for (int t13866_i = 0; t13866_i < t13865_n; t13866_i++) {
+			QuadrantLine line = t13864_l[t13866_i];
 			{
 				svg.startElementString("line");
 				svg.writeAttributeStringDouble("x1", line.x1);
@@ -81,10 +81,10 @@ abstract final class QuadrantRenderer {
 		svg.endElement();
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "labels");
-		List<QuadrantText> t13698_l = layout.axisLabels;
-		int t13699_n = t13698_l.length;
-		for (int t13700_i = 0; t13700_i < t13699_n; t13700_i++) {
-			QuadrantText label = t13698_l[t13700_i];
+		List<QuadrantText> t13867_l = layout.axisLabels;
+		int t13868_n = t13867_l.length;
+		for (int t13869_i = 0; t13869_i < t13868_n; t13869_i++) {
+			QuadrantText label = t13867_l[t13869_i];
 			{
 				svg.startElementString("g");
 				svg.writeAttributeStringString("class", "label");
@@ -120,15 +120,15 @@ abstract final class QuadrantRenderer {
 		svg.writeAttributeStringDouble("font-size", text.fontSize);
 		svg.writeAttributeStringString("dominant-baseline", text.hanging ? "hanging" : "middle");
 		svg.writeAttributeStringString("text-anchor", text.start ? "start" : "middle");
-		SvgValueHandler t13702_h = SvgValueHandler.ofIntIntSvgWriter(22, 3, svg);
-		t13702_h.appendLiteral("translate(");
-		t13702_h.appendFormattedDouble(text.x);
-		t13702_h.appendLiteral(", ");
-		t13702_h.appendFormattedDouble(text.y);
-		t13702_h.appendLiteral(") rotate(");
-		t13702_h.appendFormattedDouble(text.rotation);
-		t13702_h.appendLiteral(")");
-		svg.writeAttributeStringSvgValueHandler("transform", t13702_h);
+		SvgValueHandler t13871_h = SvgValueHandler.ofIntIntSvgWriter(22, 3, svg);
+		t13871_h.appendLiteral("translate(");
+		t13871_h.appendFormattedDouble(text.x);
+		t13871_h.appendLiteral(", ");
+		t13871_h.appendFormattedDouble(text.y);
+		t13871_h.appendLiteral(") rotate(");
+		t13871_h.appendFormattedDouble(text.rotation);
+		t13871_h.appendLiteral(")");
+		svg.writeAttributeStringSvgValueHandler("transform", t13871_h);
 		svg.writeText(chars(text.text), 0, text.text.length);
 		svg.endElement();
 	}

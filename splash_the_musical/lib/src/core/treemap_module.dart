@@ -66,7 +66,7 @@ final class TreemapModule extends DiagramModule<TreemapDocument, TreemapLayout> 
 	}
 
 	@override
-	TreemapDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	TreemapDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

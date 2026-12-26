@@ -60,11 +60,11 @@ final class C4Module extends DiagramModule<C4Document, C4Layout> {
 		if (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("C4Context"), 0, 9)) {
 			return true;
 		}
-		List<String?> t7680_a = C4Module.AnywhereKeywords;
-		int t7681_o = 0;
-		int t7682_n = C4Module.AnywhereKeywords.length;
-		for (int t7683_i = 0; t7683_i < t7682_n; t7683_i++) {
-			String keyword = t7680_a[t7681_o + t7683_i]!;
+		List<String?> t7732_a = C4Module.AnywhereKeywords;
+		int t7733_o = 0;
+		int t7734_n = C4Module.AnywhereKeywords.length;
+		for (int t7735_i = 0; t7735_i < t7734_n; t7735_i++) {
+			String keyword = t7732_a[t7733_o + t7735_i]!;
 			{
 				if (CharSpan.containsCharSpanCharSpan(text_a, text_o, text_n, chars(keyword), 0, keyword.length)) {
 					return true;
@@ -85,7 +85,7 @@ final class C4Module extends DiagramModule<C4Document, C4Layout> {
 	}
 
 	@override
-	C4Document? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	C4Document? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

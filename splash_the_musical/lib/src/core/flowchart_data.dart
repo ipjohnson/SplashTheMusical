@@ -11,13 +11,13 @@ abstract final class FlowchartData {
 			List<FlowchartSubgraph?> s = List<FlowchartSubgraph?>.filled(1, null);
 			List<MermaidValue?> view = List<MermaidValue?>.filled(1, null);
 			MermaidValue? metadata = null;
-			MermaidValue t9648_p;
-			return (closed != null) ? closed!.contains(id) : ((((dictionaryTryGetValue<String, FlowchartSubgraph>(lookup, id, s, null)) && (((metadata = s[0]!.metadata) != null) && (metadata!.kind == 5))) && (dictionaryTryGetValue<String, MermaidValue>(metadata!.entries, "view", view, null))) && ((((t9648_p = view[0]!) != null) && (t9648_p.kind == 3)) && (t9648_p.string == "collapsed")));
+			MermaidValue t9514_p;
+			return (closed != null) ? closed!.contains(id) : ((((dictionaryTryGetValue<String, FlowchartSubgraph>(lookup, id, s, null)) && (((metadata = s[0]!.metadata) != null) && (metadata!.kind == 5))) && (dictionaryTryGetValue<String, MermaidValue>(metadata!.entries, "view", view, null))) && ((((t9514_p = view[0]!) != null) && (t9514_p.kind == 3)) && (t9514_p.string == "collapsed")));
 		}
-		List<FlowchartSubgraph> t9651_l = subgraphs;
-		int t9652_n = t9651_l.length;
-		for (int t9653_i = 0; t9653_i < t9652_n; t9653_i++) {
-			FlowchartSubgraph subgraph = t9651_l[t9653_i];
+		List<FlowchartSubgraph> t9517_l = subgraphs;
+		int t9518_n = t9517_l.length;
+		for (int t9519_i = 0; t9519_i < t9518_n; t9519_i++) {
+			FlowchartSubgraph subgraph = t9517_l[t9519_i];
 			{
 				lookup[subgraph.id] = subgraph;
 			}
@@ -33,15 +33,15 @@ abstract final class FlowchartData {
 			}
 			return result;
 		}
-		List<FlowchartSubgraph> t9654_l = subgraphs;
-		int t9655_n = t9654_l.length;
-		for (int t9656_i = 0; t9656_i < t9655_n; t9656_i++) {
-			FlowchartSubgraph subgraph = t9654_l[t9656_i];
+		List<FlowchartSubgraph> t9520_l = subgraphs;
+		int t9521_n = t9520_l.length;
+		for (int t9522_i = 0; t9522_i < t9521_n; t9522_i++) {
+			FlowchartSubgraph subgraph = t9520_l[t9522_i];
 			{
-				List<String> t9657_l = subgraph.nodes;
-				int t9658_n = t9657_l.length;
-				for (int t9659_i = 0; t9659_i < t9658_n; t9659_i++) {
-					String child = t9657_l[t9659_i];
+				List<String> t9523_l = subgraph.nodes;
+				int t9524_n = t9523_l.length;
+				for (int t9525_i = 0; t9525_i < t9524_n; t9525_i++) {
+					String child = t9523_l[t9525_i];
 					{
 						if (lookup.containsKey(child)) {
 							subgraphParent[child] = subgraph.id;
@@ -52,10 +52,10 @@ abstract final class FlowchartData {
 		}
 		Set<String> hidden = <String>{};
 		Map<String, String> collapsedAncestor = <String, String>{};
-		List<FlowchartSubgraph> t9660_l = subgraphs;
-		int t9661_n = t9660_l.length;
-		for (int t9662_i = 0; t9662_i < t9661_n; t9662_i++) {
-			FlowchartSubgraph subgraph = t9660_l[t9662_i];
+		List<FlowchartSubgraph> t9526_l = subgraphs;
+		int t9527_n = t9526_l.length;
+		for (int t9528_i = 0; t9528_i < t9527_n; t9528_i++) {
+			FlowchartSubgraph subgraph = t9526_l[t9528_i];
 			{
 				String? ancestor = null;
 				if ((ancestor = outermostCollapsed(subgraph.id)) == null) {
@@ -65,10 +65,10 @@ abstract final class FlowchartData {
 					hidden.add(subgraph.id);
 					collapsedAncestor[subgraph.id] = ancestor!;
 				}
-				List<String> t9664_l = subgraph.nodes;
-				int t9665_n = t9664_l.length;
-				for (int t9666_i = 0; t9666_i < t9665_n; t9666_i++) {
-					String child = t9664_l[t9666_i];
+				List<String> t9530_l = subgraph.nodes;
+				int t9531_n = t9530_l.length;
+				for (int t9532_i = 0; t9532_i < t9531_n; t9532_i++) {
+					String child = t9530_l[t9532_i];
 					{
 						if (child != ancestor!) {
 							hidden.add(child);
@@ -79,10 +79,10 @@ abstract final class FlowchartData {
 			}
 		}
 		Map<String, List<String>> childrenOf = <String, List<String>>{};
-		List<FlowchartSubgraph> t9667_l = subgraphs;
-		int t9668_n = t9667_l.length;
-		for (int t9669_i = 0; t9669_i < t9668_n; t9669_i++) {
-			FlowchartSubgraph subgraph = t9667_l[t9669_i];
+		List<FlowchartSubgraph> t9533_l = subgraphs;
+		int t9534_n = t9533_l.length;
+		for (int t9535_i = 0; t9535_i < t9534_n; t9535_i++) {
+			FlowchartSubgraph subgraph = t9533_l[t9535_i];
 			{
 				List<String?> parent = List<String?>.filled(1, null);
 				if (dictionaryTryGetValue<String, String>(subgraphParent, subgraph.id, parent, null)) {
@@ -99,19 +99,19 @@ abstract final class FlowchartData {
 			if (!dictionaryTryAdd(declarationIndex, id, declarationIndex.length)) {
 				return;
 			}
-			List<String> t9670_l = (childrenOf[id]) ?? (<String>[]);
-			int t9671_n = t9670_l.length;
-			for (int t9672_i = 0; t9672_i < t9671_n; t9672_i++) {
-				String child = t9670_l[t9672_i];
+			List<String> t9536_l = (childrenOf[id]) ?? (<String>[]);
+			int t9537_n = t9536_l.length;
+			for (int t9538_i = 0; t9538_i < t9537_n; t9538_i++) {
+				String child = t9536_l[t9538_i];
 				{
 					walk(child);
 				}
 			}
 		}
-		List<FlowchartSubgraph> t9673_l = subgraphs;
-		int t9674_n = t9673_l.length;
-		for (int t9675_i = 0; t9675_i < t9674_n; t9675_i++) {
-			FlowchartSubgraph subgraph = t9673_l[t9675_i];
+		List<FlowchartSubgraph> t9539_l = subgraphs;
+		int t9540_n = t9539_l.length;
+		for (int t9541_i = 0; t9541_i < t9540_n; t9541_i++) {
+			FlowchartSubgraph subgraph = t9539_l[t9541_i];
 			{
 				if (!subgraphParent.containsKey(subgraph.id)) {
 					walk(subgraph.id);
@@ -119,10 +119,10 @@ abstract final class FlowchartData {
 			}
 		}
 		Map<String, FlowchartClass> classes = <String, FlowchartClass>{};
-		List<FlowchartClass> t9676_l = document.classes;
-		int t9677_n = t9676_l.length;
-		for (int t9678_i = 0; t9678_i < t9677_n; t9678_i++) {
-			FlowchartClass cls = t9676_l[t9678_i];
+		List<FlowchartClass> t9542_l = document.classes;
+		int t9543_n = t9542_l.length;
+		for (int t9544_i = 0; t9544_i < t9543_n; t9544_i++) {
+			FlowchartClass cls = t9542_l[t9544_i];
 			{
 				classes[cls.id] = cls;
 			}
@@ -137,10 +137,10 @@ abstract final class FlowchartData {
 			if (subgraph.nodes.length > 0) {
 				groups.add(subgraph.id);
 			}
-			List<String> t9679_l = subgraph.nodes;
-			int t9680_n = t9679_l.length;
-			for (int t9681_i = 0; t9681_i < t9680_n; t9681_i++) {
-				String id = t9679_l[t9681_i];
+			List<String> t9545_l = subgraph.nodes;
+			int t9546_n = t9545_l.length;
+			for (int t9547_i = 0; t9547_i < t9546_n; t9547_i++) {
+				String id = t9545_l[t9547_i];
 				{
 					parents[id] = subgraph.id;
 				}
@@ -165,23 +165,23 @@ abstract final class FlowchartData {
 			ids.add(subgraph.id);
 			Int32List colorIndex = Int32List(1);
 			Int32List first = Int32List(1);
-			FlowNode t9682_new = FlowNode();
-			t9682_new.id = subgraph.id;
-			t9682_new.label = FlowchartLabels.subgraphTitle(subgraph.title);
-			t9682_new.labelType = subgraph.labelType;
-			t9682_new.parentId = parents[subgraph.id];
-			t9682_new.padding = 8.0;
-			t9682_new.classes = StringJoin.joinCharIEnumerable(32, subgraph.classes);
-			t9682_new.cssCompiledStyles = FlowchartData.compiledStyles(classes, subgraph.classes);
-			t9682_new.colorIndex = (dictionaryTryGetValue<String, int>(declarationIndex, subgraph.id, colorIndex, 0)) ? colorIndex[0] : null;
-			t9682_new.shape = collapsed ? "collapsedGroup" : "rect";
-			t9682_new.dir = subgraph.direction;
-			t9682_new.isGroup = !collapsed;
-			t9682_new.isSubgraph = true;
-			t9682_new.domId = subgraph.id;
-			t9682_new.containerAlgorithm = collapsed ? 0 : FlowchartElk.containerAlgorithmOf(FlowchartData.metadataString(subgraph.metadata, "algorithm"));
-			t9682_new.declared = ((collapsed && (firstHidden != null)) && (dictionaryTryGetValue<String, int>(firstHidden!, subgraph.id, first, 0))) ? FlowNode.declaredAt(first[0]) : (-1);
-			nodes.add(t9682_new);
+			FlowNode t9548_new = FlowNode();
+			t9548_new.id = subgraph.id;
+			t9548_new.label = FlowchartLabels.subgraphTitle(subgraph.title);
+			t9548_new.labelType = subgraph.labelType;
+			t9548_new.parentId = parents[subgraph.id];
+			t9548_new.padding = 8.0;
+			t9548_new.classes = StringJoin.joinCharIEnumerable(32, subgraph.classes);
+			t9548_new.cssCompiledStyles = FlowchartData.compiledStyles(classes, subgraph.classes);
+			t9548_new.colorIndex = (dictionaryTryGetValue<String, int>(declarationIndex, subgraph.id, colorIndex, 0)) ? colorIndex[0] : null;
+			t9548_new.shape = collapsed ? "collapsedGroup" : "rect";
+			t9548_new.dir = subgraph.direction;
+			t9548_new.isGroup = !collapsed;
+			t9548_new.isSubgraph = true;
+			t9548_new.domId = subgraph.id;
+			t9548_new.containerAlgorithm = collapsed ? 0 : FlowchartElk.containerAlgorithmOf(FlowchartData.metadataString(subgraph.metadata, "algorithm"));
+			t9548_new.declared = ((collapsed && (firstHidden != null)) && (dictionaryTryGetValue<String, int>(firstHidden!, subgraph.id, first, 0))) ? FlowNode.declaredAt(first[0]) : (-1);
+			nodes.add(t9548_new);
 		}
 		for (int i = 0; i < document.nodes.length; i++) {
 			FlowchartNode vertex = document.nodes[i];
@@ -195,28 +195,28 @@ abstract final class FlowchartData {
 				existing.classes = StringJoin.joinCharIEnumerable(32, vertex.classes);
 				continue;
 			}
-			FlowNode t9683_new = FlowNode();
-			t9683_new.id = vertex.id;
-			t9683_new.label = FlowchartLabels.sanitizedString(vertex.label);
-			t9683_new.labelType = vertex.labelType;
-			t9683_new.parentId = parents[vertex.id];
-			t9683_new.padding = padding;
-			t9683_new.classes = "default ${StringJoin.joinCharIEnumerable(32, vertex.classes)}";
-			t9683_new.cssStyles = vertex.styles;
-			t9683_new.cssCompiledStyles = FlowchartData.compiledStyles(classes, <String>["default", "node", ...vertex.classes]);
-			t9683_new.declared = FlowNode.declaredAt(i);
-			t9683_new.shape = FlowchartShapes.drawn(vertex);
-			t9683_new.vertex = vertex;
-			t9683_new.isGroup = groups.contains(vertex.id);
-			t9683_new.domId = "flowchart-${vertex.id}-${i.toString()}";
-			nodes.add(t9683_new);
+			FlowNode t9549_new = FlowNode();
+			t9549_new.id = vertex.id;
+			t9549_new.label = FlowchartLabels.sanitizedString(vertex.label);
+			t9549_new.labelType = vertex.labelType;
+			t9549_new.parentId = parents[vertex.id];
+			t9549_new.padding = padding;
+			t9549_new.classes = "default ${StringJoin.joinCharIEnumerable(32, vertex.classes)}";
+			t9549_new.cssStyles = vertex.styles;
+			t9549_new.cssCompiledStyles = FlowchartData.compiledStyles(classes, <String>["default", "node", ...vertex.classes]);
+			t9549_new.declared = FlowNode.declaredAt(i);
+			t9549_new.shape = FlowchartShapes.drawn(vertex);
+			t9549_new.vertex = vertex;
+			t9549_new.isGroup = groups.contains(vertex.id);
+			t9549_new.domId = "flowchart-${vertex.id}-${i.toString()}";
+			nodes.add(t9549_new);
 		}
 		List<FlowEdge> edges = <FlowEdge>[];
 		int stepCount = 0;
-		List<FlowchartEdge> t9684_l = document.edges;
-		int t9685_n = t9684_l.length;
-		for (int t9686_i = 0; t9686_i < t9685_n; t9686_i++) {
-			FlowchartEdge raw = t9684_l[t9686_i];
+		List<FlowchartEdge> t9550_l = document.edges;
+		int t9551_n = t9550_l.length;
+		for (int t9552_i = 0; t9552_i < t9551_n; t9552_i++) {
+			FlowchartEdge raw = t9550_l[t9552_i];
 			{
 				stepCount = math.max(stepCount, raw.step ?? 0);
 			}
@@ -229,37 +229,37 @@ abstract final class FlowchartData {
 			if ((start == end) && (collapsedAncestor.containsKey(raw.start) || collapsedAncestor.containsKey(raw.end))) {
 				continue;
 			}
-			int t9687_s;
-			(String, String) t9688_t = ((t9687_s = raw.type) == 2) ? ("none", "arrow_circle") : ((t9687_s == 3) ? ("none", "arrow_cross") : ((t9687_s == 4) ? ("arrow_point", "arrow_point") : ((t9687_s == 5) ? ("arrow_circle", "arrow_circle") : ((t9687_s == 6) ? ("arrow_cross", "arrow_cross") : ("none", "arrow_point")))));
-			String? arrowStart = t9688_t.$1;
-			String? arrowEnd = t9688_t.$2;
+			int t9553_s;
+			(String, String) t9554_t = ((t9553_s = raw.type) == 2) ? ("none", "arrow_circle") : ((t9553_s == 3) ? ("none", "arrow_cross") : ((t9553_s == 4) ? ("arrow_point", "arrow_point") : ((t9553_s == 5) ? ("arrow_circle", "arrow_circle") : ((t9553_s == 6) ? ("arrow_cross", "arrow_cross") : ("none", "arrow_point")))));
+			String? arrowStart = t9554_t.$1;
+			String? arrowEnd = t9554_t.$2;
 			if ((raw.stroke == 3) || (raw.type == 0)) {
 				arrowStart = "none";
 				arrowEnd = "none";
 			}
 			List<String> compiled = FlowchartData.compiledStyles(classes, raw.classes);
 			String? animation = null;
-			FlowEdge t9689_new = FlowEdge();
-			t9689_new.id = raw.id;
-			t9689_new.index = index;
-			t9689_new.start = start;
-			t9689_new.end = end;
-			t9689_new.label = FlowchartLabels.sanitizedString(raw.label);
-			t9689_new.labelType = raw.labelType;
-			t9689_new.minLen = (raw.length ?? 1).toDouble();
-			t9689_new.arrowTypeStart = arrowStart!;
-			t9689_new.arrowTypeEnd = arrowEnd!;
-			t9689_new.stroke = raw.stroke;
-			t9689_new.curve = raw.interpolate ?? (document.defaultInterpolate ?? defaultCurve);
-			t9689_new.classes = (raw.stroke == 3) ? "" : "edge-thickness-normal edge-pattern-solid flowchart-link";
-			t9689_new.styles = <String>[...(document.defaultEdgeStyles ?? (<String>[])), ...(raw.styles ?? (<String>[]))];
-			t9689_new.cssCompiledStyles = compiled;
-			t9689_new.animated = ((raw.animate ?? false) || (raw.animation != null)) || compiled.any((String s) => s.contains("animation"));
-			t9689_new.animationClass = ((animation = raw.animation) != null) ? "edge-animation-${animation!}" : ((raw.animate ?? false) ? "edge-animation-fast" : null);
-			int? t9691_p;
-			t9689_new.step = ((t9691_p = raw.step) != null) ? (FlowEdgeStep(t9691_p!, stepCount, duration, stepNumbers)) : null;
-			t9689_new.keepsPoints = stepNumbers && (stepCount > 0);
-			edges.add(t9689_new);
+			FlowEdge t9555_new = FlowEdge();
+			t9555_new.id = raw.id;
+			t9555_new.index = index;
+			t9555_new.start = start;
+			t9555_new.end = end;
+			t9555_new.label = FlowchartLabels.sanitizedString(raw.label);
+			t9555_new.labelType = raw.labelType;
+			t9555_new.minLen = (raw.length ?? 1).toDouble();
+			t9555_new.arrowTypeStart = arrowStart!;
+			t9555_new.arrowTypeEnd = arrowEnd!;
+			t9555_new.stroke = raw.stroke;
+			t9555_new.curve = raw.interpolate ?? (document.defaultInterpolate ?? defaultCurve);
+			t9555_new.classes = (raw.stroke == 3) ? "" : "edge-thickness-normal edge-pattern-solid flowchart-link";
+			t9555_new.styles = <String>[...(document.defaultEdgeStyles ?? (<String>[])), ...(raw.styles ?? (<String>[]))];
+			t9555_new.cssCompiledStyles = compiled;
+			t9555_new.animated = ((raw.animate ?? false) || (raw.animation != null)) || compiled.any((String s) => s.contains("animation"));
+			t9555_new.animationClass = ((animation = raw.animation) != null) ? "edge-animation-${animation!}" : ((raw.animate ?? false) ? "edge-animation-fast" : null);
+			int? t9557_p;
+			t9555_new.step = ((t9557_p = raw.step) != null) ? (FlowEdgeStep(t9557_p!, stepCount, duration, stepNumbers)) : null;
+			t9555_new.keepsPoints = stepNumbers && (stepCount > 0);
+			edges.add(t9555_new);
 		}
 		return (nodes, edges);
 	}
@@ -267,31 +267,31 @@ abstract final class FlowchartData {
 	static String? metadataString(MermaidValue? metadata, String key) {
 		List<MermaidValue?> value = List<MermaidValue?>.filled(1, null);
 		MermaidValue? mapping = null;
-		MermaidValue t9693_p;
-		return (((((mapping = metadata) != null) && (mapping!.kind == 5)) && (dictionaryTryGetValue<String, MermaidValue>(mapping!.entries, key, value, null))) && (((t9693_p = value[0]!) != null) && (t9693_p.kind == 3))) ? value[0]!.string : null;
+		MermaidValue t9559_p;
+		return (((((mapping = metadata) != null) && (mapping!.kind == 5)) && (dictionaryTryGetValue<String, MermaidValue>(mapping!.entries, key, value, null))) && (((t9559_p = value[0]!) != null) && (t9559_p.kind == 3))) ? value[0]!.string : null;
 	}
 
 	static List<String> compiledStyles(Map<String, FlowchartClass> classes, List<String> names) {
 		List<String> compiled = <String>[];
-		List<String> t9695_l = names;
-		int t9696_n = t9695_l.length;
-		for (int t9697_i = 0; t9697_i < t9696_n; t9697_i++) {
-			String name = t9695_l[t9697_i];
+		List<String> t9561_l = names;
+		int t9562_n = t9561_l.length;
+		for (int t9563_i = 0; t9563_i < t9562_n; t9563_i++) {
+			String name = t9561_l[t9563_i];
 			{
 				List<FlowchartClass?> cls = List<FlowchartClass?>.filled(1, null);
 				if (dictionaryTryGetValue<String, FlowchartClass>(classes, name, cls, null)) {
-					List<String> t9698_l = cls[0]!.styles;
-					int t9699_n = t9698_l.length;
-					for (int t9700_i = 0; t9700_i < t9699_n; t9700_i++) {
-						String style = t9698_l[t9700_i];
+					List<String> t9564_l = cls[0]!.styles;
+					int t9565_n = t9564_l.length;
+					for (int t9566_i = 0; t9566_i < t9565_n; t9566_i++) {
+						String style = t9564_l[t9566_i];
 						{
 							compiled.add(StringTrim.trimString(style));
 						}
 					}
-					List<String> t9701_l = cls[0]!.textStyles;
-					int t9702_n = t9701_l.length;
-					for (int t9703_i = 0; t9703_i < t9702_n; t9703_i++) {
-						String style = t9701_l[t9703_i];
+					List<String> t9567_l = cls[0]!.textStyles;
+					int t9568_n = t9567_l.length;
+					for (int t9569_i = 0; t9569_i < t9568_n; t9569_i++) {
+						String style = t9567_l[t9569_i];
 						{
 							compiled.add(StringTrim.trimString(style));
 						}

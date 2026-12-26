@@ -30,8 +30,8 @@ final class TreemapValueFormat {
 		}
 		try {
 			return TreemapValueFormat(D3Format.create(text!, maxLength), null, maxLength);
-		} catch (t16475_e) {
-			if (t16475_e is MermaidFormatException) {
+		} catch (t16644_e) {
+			if (t16644_e is MermaidFormatException) {
 				return TreemapValueFormat(D3Format.create(",", maxLength), null, maxLength);
 			} else {
 				rethrow;
@@ -49,9 +49,9 @@ final class TreemapValueFormat {
 		if (this._lazyFormat == null) {
 			try {
 				this._lazyFormat = D3Format.create(this._lazy!, this._maxLength);
-			} catch (t16476_e) {
-				if (t16476_e is MermaidFormatException) {
-					MermaidFormatException e = t16476_e;
+			} catch (t16645_e) {
+				if (t16645_e is MermaidFormatException) {
+					MermaidFormatException e = t16645_e;
 					throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, e.message, 0, 0));
 				} else {
 					rethrow;

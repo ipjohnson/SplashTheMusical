@@ -23,13 +23,13 @@ final class IshikawaDiagramConfig {
 
 	static IshikawaDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		IshikawaDiagramConfig t5996_new = IshikawaDiagramConfig();
-		t5996_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5996_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5996_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5996_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5996_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5996_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
-		return t5996_new;
+		IshikawaDiagramConfig t6036_new = IshikawaDiagramConfig();
+		t6036_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6036_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6036_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6036_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6036_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6036_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
+		return t6036_new;
 	}
 }

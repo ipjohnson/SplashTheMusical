@@ -16,10 +16,10 @@ abstract final class MindmapLayoutStep {
 		MermaidConfig config = context.config;
 		MindmapDiagramConfig mindmap = config.mindmap;
 		FlowchartMeasure measure = MindmapLayoutStep.measure(context);
-		FlowchartStyle style = EdgeLabelBackground.inLook(MindmapLayoutStep.style(config, measure), context);
-		(List<MindmapLayoutNode>, List<FlowEdge>) t13120_t = MindmapData.get(document, config);
-		List<MindmapLayoutNode>? nodes = t13120_t.$1;
-		List<FlowEdge>? edges = t13120_t.$2;
+		FlowchartStyle style = EdgeLabelBackground.inLook(MindmapLayoutStep.style(config, measure), context, null);
+		(List<MindmapLayoutNode>, List<FlowEdge>) t13013_t = MindmapData.get(document, config);
+		List<MindmapLayoutNode>? nodes = t13013_t.$1;
+		List<FlowEdge>? edges = t13013_t.$2;
 		if (nodes!.length == 0) {
 			return MindmapLayout(0.0, null, null, style);
 		}
@@ -32,9 +32,9 @@ abstract final class MindmapLayoutStep {
 		double padding = mindmap.padding ?? 10.0;
 		double width = bounds.width + (padding * 2.0);
 		double height = bounds.height + (padding * 2.0);
-		MindmapLayout t13121_new = MindmapLayout(width, (!(mindmap.useMaxWidth ?? true)) ? height : null, root, style);
-		t13121_new.viewBox = SvgViewBox.ofDoubleDoubleDoubleDouble(bounds.minX - padding, bounds.minY - padding, width, height);
-		return t13121_new;
+		MindmapLayout t13014_new = MindmapLayout(width, (!(mindmap.useMaxWidth ?? true)) ? height : null, root, style);
+		t13014_new.viewBox = SvgViewBox.ofDoubleDoubleDoubleDouble(bounds.minX - padding, bounds.minY - padding, width, height);
+		return t13014_new;
 	}
 
 	static String layoutName(DiagramRenderContext context) {
@@ -50,10 +50,10 @@ abstract final class MindmapLayoutStep {
 		if (layout != "cose-bilkent") {
 			if ((GraphLayoutChoice.hostEngine(layout, context) != null) || ((layout == "dagre") || (layout == "elk"))) {
 				List<FlowNode> flowNodes = <FlowNode>[];
-				List<MindmapLayoutNode> t13123_l = nodes;
-				int t13124_n = t13123_l.length;
-				for (int t13125_i = 0; t13125_i < t13124_n; t13125_i++) {
-					MindmapLayoutNode node = t13123_l[t13125_i];
+				List<MindmapLayoutNode> t13016_l = nodes;
+				int t13017_n = t13016_l.length;
+				for (int t13018_i = 0; t13018_i < t13017_n; t13018_i++) {
+					MindmapLayoutNode node = t13016_l[t13018_i];
 					{
 						flowNodes.add(node.node);
 					}
@@ -66,16 +66,16 @@ abstract final class MindmapLayoutStep {
 	}
 
 	static (List<CoseLayoutNode?>, List<CoseLayoutEdge?>) coseInputMindmapDocumentDiagramRenderContext(MindmapDocument document, DiagramRenderContext context) {
-		(List<MindmapLayoutNode>, List<FlowEdge>) t13126_t = MindmapData.get(document, context.config);
-		List<MindmapLayoutNode>? nodes = t13126_t.$1;
-		List<FlowEdge>? edges = t13126_t.$2;
+		(List<MindmapLayoutNode>, List<FlowEdge>) t13019_t = MindmapData.get(document, context.config);
+		List<MindmapLayoutNode>? nodes = t13019_t.$1;
+		List<FlowEdge>? edges = t13019_t.$2;
 		return MindmapLayoutStep.coseInputFlowchartMeasureListListDiagramRenderContext(MindmapLayoutStep.measure(context), nodes!, edges!, context);
 	}
 
 	static FlowchartMeasure measure(DiagramRenderContext context) {
-		FlowchartMeasure t13128_new = FlowchartMeasure(context.config, context.svgId, "mindmap", context.textMeasurer, null, (context.config.flowchart.wrappingWidth, 0.0), context.checkpoint);
-		t13128_new.svgLabelsStartAnchored = true;
-		return t13128_new;
+		FlowchartMeasure t13021_new = FlowchartMeasure(context.config, context.svgId, "mindmap", context.textMeasurer, null, (context.config.flowchart.wrappingWidth, 0.0), context.checkpoint);
+		t13021_new.svgLabelsStartAnchored = true;
+		return t13021_new;
 	}
 
 	static (List<CoseLayoutNode?>, List<CoseLayoutEdge?>) coseInputFlowchartMeasureListListDiagramRenderContext(FlowchartMeasure measure, List<MindmapLayoutNode> nodes, List<FlowEdge> edges, DiagramRenderContext context) {
@@ -95,12 +95,12 @@ abstract final class MindmapLayoutStep {
 	}
 
 	static FlowchartDrawing cose(FlowchartMeasure measure, FlowchartDagre painter, List<MindmapLayoutNode> nodes, List<FlowEdge> edges, DiagramRenderContext context) {
-		(List<CoseLayoutNode?>, List<CoseLayoutEdge?>) t13129_t = MindmapLayoutStep.coseInputFlowchartMeasureListListDiagramRenderContext(measure, nodes, edges, context);
-		List<CoseLayoutNode?>? input = t13129_t.$1;
-		List<CoseLayoutEdge?>? links = t13129_t.$2;
-		(List<CosePositionedNode?>, List<CosePositionedEdge?>) t13130_t = CoseBilkentLayout.execute(input!.cast<CoseLayoutNode>(), links!.cast<CoseLayoutEdge>(), CoseRandom(1, null), context.layoutCheck());
-		List<CosePositionedNode?>? placed = t13130_t.$1;
-		List<CosePositionedEdge?>? routes = t13130_t.$2;
+		(List<CoseLayoutNode?>, List<CoseLayoutEdge?>) t13022_t = MindmapLayoutStep.coseInputFlowchartMeasureListListDiagramRenderContext(measure, nodes, edges, context);
+		List<CoseLayoutNode?>? input = t13022_t.$1;
+		List<CoseLayoutEdge?>? links = t13022_t.$2;
+		(List<CosePositionedNode?>, List<CosePositionedEdge?>) t13023_t = CoseBilkentLayout.execute(input!.cast<CoseLayoutNode>(), links!.cast<CoseLayoutEdge>(), CoseRandom(1, null), context.layoutCheck());
+		List<CosePositionedNode?>? placed = t13023_t.$1;
+		List<CosePositionedEdge?>? routes = t13023_t.$2;
 		context.checkpoint.check(0, 0);
 		FlowchartDrawing drawing = FlowchartDrawing();
 		for (int i = 0; i < nodes.length; i++) {
@@ -121,11 +121,11 @@ abstract final class MindmapLayoutStep {
 	static FlowchartStyle style(MermaidConfig config, FlowchartMeasure measure) {
 		MermaidValue? variables = null;
 		MermaidValue? useGradient = null;
-		FlowchartStyle t13131_new = FlowchartStyle("mindmap", measure.look, null, null, null, null, null, null, measure.font.size);
-		t13131_new.theme = config.theme;
-		t13131_new.markers = 7;
-		t13131_new.gradient = (((((variables = config.themeVariables) != null) && (variables!.kind == 5)) && ((useGradient = variables!.getItem("useGradient")) != null)) && PreambleParser.isTruthy(useGradient!)) ? (MindmapLayoutStep.theme(config, "gradientStart"), MindmapLayoutStep.theme(config, "gradientStop")) : null;
-		return t13131_new;
+		FlowchartStyle t13024_new = FlowchartStyle("mindmap", measure.look, null, null, null, null, null, null, measure.font.size);
+		t13024_new.theme = config.theme;
+		t13024_new.markers = 7;
+		t13024_new.gradient = (((((variables = config.themeVariables) != null) && (variables!.kind == 5)) && ((useGradient = variables!.getItem("useGradient")) != null)) && PreambleParser.isTruthy(useGradient!)) ? (MindmapLayoutStep.theme(config, "gradientStart"), MindmapLayoutStep.theme(config, "gradientStop")) : null;
+		return t13024_new;
 	}
 
 	static String? theme(MermaidConfig config, String name) {

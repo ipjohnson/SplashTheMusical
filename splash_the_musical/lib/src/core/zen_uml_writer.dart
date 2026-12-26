@@ -18,8 +18,8 @@ abstract final class ZenUmlWriter {
 		String? title = null;
 		if ((title = document.diagramTitle) != null) {
 			ZenUmlWriter.line(title!, "document");
-			int t18767_p = 0;
-			if ((title!.length > 0) && (((((t18767_p = title!.codeUnitAt(0)) == 46) || (t18767_p == 61)) || (t18767_p == 40)) || (StringTrim.trimString(title!).length != title!.length))) {
+			int t18934_p = 0;
+			if ((title!.length > 0) && (((((t18934_p = title!.codeUnitAt(0)) == 46) || (t18934_p == 61)) || (t18934_p == 40)) || (StringTrim.trimString(title!).length != title!.length))) {
 				throw ArgumentError("ArgumentException");
 			}
 			(output..write("  title" ?? ""));
@@ -28,10 +28,10 @@ abstract final class ZenUmlWriter {
 			}
 			(output..writeCharCode(10));
 		}
-		List<ZenUmlDeclaration> t18768_l = document.declarations;
-		int t18769_n = t18768_l.length;
-		for (int t18770_i = 0; t18770_i < t18769_n; t18770_i++) {
-			ZenUmlDeclaration declaration = t18768_l[t18770_i];
+		List<ZenUmlDeclaration> t18935_l = document.declarations;
+		int t18936_n = t18935_l.length;
+		for (int t18937_i = 0; t18937_i < t18936_n; t18937_i++) {
+			ZenUmlDeclaration declaration = t18935_l[t18937_i];
 			{
 				(output..write("  " ?? ""));
 				ZenUmlGroup? group = null;
@@ -67,10 +67,10 @@ abstract final class ZenUmlWriter {
 		List<ZenUmlParticipant>? participants = null;
 		if ((participants = group.participants) != null) {
 			(output..write(" {" ?? ""));
-			List<ZenUmlParticipant> t18775_l = participants!;
-			int t18776_n = t18775_l.length;
-			for (int t18777_i = 0; t18777_i < t18776_n; t18777_i++) {
-				ZenUmlParticipant participant = t18775_l[t18777_i];
+			List<ZenUmlParticipant> t18942_l = participants!;
+			int t18943_n = t18942_l.length;
+			for (int t18944_i = 0; t18944_i < t18943_n; t18944_i++) {
+				ZenUmlParticipant participant = t18942_l[t18944_i];
 				{
 					(output..writeCharCode(32));
 					ZenUmlWriter.writeParticipant(participant, output);
@@ -129,18 +129,18 @@ abstract final class ZenUmlWriter {
 	}
 
 	static void writeStatements(List<ZenUmlStatement> statements, StringBuffer output, int depth) {
-		List<ZenUmlStatement> t18785_l = statements;
-		int t18786_n = t18785_l.length;
-		for (int t18787_i = 0; t18787_i < t18786_n; t18787_i++) {
-			ZenUmlStatement statement = t18785_l[t18787_i];
+		List<ZenUmlStatement> t18952_l = statements;
+		int t18953_n = t18952_l.length;
+		for (int t18954_i = 0; t18954_i < t18953_n; t18954_i++) {
+			ZenUmlStatement statement = t18952_l[t18954_i];
 			{
 				String? comment = null;
 				if ((comment = statement.comment) != null) {
-					List<String?> t18789_a = comment!.split(String.fromCharCode(10));
-					int t18790_o = 0;
-					int t18791_n = t18789_a.length;
-					for (int t18792_i = 0; t18792_i < t18791_n; t18792_i++) {
-						String line = t18789_a[t18790_o + t18792_i]!;
+					List<String?> t18956_a = comment!.split(String.fromCharCode(10));
+					int t18957_o = 0;
+					int t18958_n = t18956_a.length;
+					for (int t18959_i = 0; t18959_i < t18958_n; t18959_i++) {
+						String line = t18956_a[t18957_o + t18959_i]!;
 						{
 							ZenUmlWriter.line(line, "statements");
 							(((((StringBuilderAppend.append(output, 32, depth * 2)..write("//" ?? "")))..write(line ?? "")))..writeCharCode(10));
@@ -165,10 +165,10 @@ abstract final class ZenUmlWriter {
 		ZenUmlAlt? alt = null;
 		ZenUmlTry? try_ = null;
 		ZenUmlRef? ref_ = null;
-		ZenUmlStatement t18793_s = statement;
-		if (((((t18793_s is ZenUmlMessage) && ((t18793_s as ZenUmlMessage).assignment == null)) && ((t18793_s as ZenUmlMessage).to == null)) && ((t18793_s as ZenUmlMessage).signature == null)) && ((t18793_s as ZenUmlMessage).statements == null)) {
+		ZenUmlStatement t18960_s = statement;
+		if (((((t18960_s is ZenUmlMessage) && ((t18960_s as ZenUmlMessage).assignment == null)) && ((t18960_s as ZenUmlMessage).to == null)) && ((t18960_s as ZenUmlMessage).signature == null)) && ((t18960_s as ZenUmlMessage).statements == null)) {
 			(output..write("\"\"" ?? ""));
-		} else if ((message = t18793_s is ZenUmlMessage ? t18793_s as ZenUmlMessage : null) != null) {
+		} else if ((message = t18960_s is ZenUmlMessage ? t18960_s as ZenUmlMessage : null) != null) {
 			ZenUmlWriter.assignment(message!.assignment, output);
 			String? to = null;
 			if ((to = message!.to) != null) {
@@ -185,14 +185,14 @@ abstract final class ZenUmlWriter {
 				(output..write(signature! ?? ""));
 			}
 			ZenUmlWriter.body(message!.statements, message!.signature == null, output, depth);
-		} else if ((async_ = t18793_s is ZenUmlAsyncMessage ? t18793_s as ZenUmlAsyncMessage : null) != null) {
+		} else if ((async_ = t18960_s is ZenUmlAsyncMessage ? t18960_s as ZenUmlAsyncMessage : null) != null) {
 			if (async_!.reply) {
 				(output..write("@return " ?? ""));
 			}
 			ZenUmlWriter.writeAsync(async_!.from, async_!.fromEmoji, "->", async_!.to, async_!.toEmoji, async_!.content, output);
-		} else if ((reply = t18793_s is ZenUmlReturnMessage ? t18793_s as ZenUmlReturnMessage : null) != null) {
+		} else if ((reply = t18960_s is ZenUmlReturnMessage ? t18960_s as ZenUmlReturnMessage : null) != null) {
 			ZenUmlWriter.writeAsync(reply!.from, reply!.fromEmoji, " --> ", reply!.to, reply!.toEmoji, reply!.content, output);
-		} else if ((return_ = t18793_s is ZenUmlReturn ? t18793_s as ZenUmlReturn : null) != null) {
+		} else if ((return_ = t18960_s is ZenUmlReturn ? t18960_s as ZenUmlReturn : null) != null) {
 			(output..write("return" ?? ""));
 			String? expression = null;
 			if ((expression = return_!.expression) != null) {
@@ -200,7 +200,7 @@ abstract final class ZenUmlWriter {
 			} else {
 				(output..writeCharCode(59));
 			}
-		} else if ((creation = t18793_s is ZenUmlCreation ? t18793_s as ZenUmlCreation : null) != null) {
+		} else if ((creation = t18960_s is ZenUmlCreation ? t18960_s as ZenUmlCreation : null) != null) {
 			ZenUmlWriter.assignment(creation!.assignment, output);
 			(output..write("new" ?? ""));
 			String? constructor_ = null;
@@ -213,23 +213,23 @@ abstract final class ZenUmlWriter {
 				}
 			}
 			ZenUmlWriter.body(creation!.statements, creation!.constructor_ == null, output, depth);
-		} else if ((divider = t18793_s is ZenUmlDivider ? t18793_s as ZenUmlDivider : null) != null) {
+		} else if ((divider = t18960_s is ZenUmlDivider ? t18960_s as ZenUmlDivider : null) != null) {
 			(output..write(divider!.text ?? ""));
-		} else if ((fragment = t18793_s is ZenUmlFragment ? t18793_s as ZenUmlFragment : null) != null) {
-			int t18804_s;
-			(output..write((((t18804_s = fragment!.kind) == 0) ? "while" : ((t18804_s == 1) ? "opt" : ((t18804_s == 2) ? "par" : ((t18804_s == 3) ? "critical" : "section")))) ?? ""));
+		} else if ((fragment = t18960_s is ZenUmlFragment ? t18960_s as ZenUmlFragment : null) != null) {
+			int t18971_s;
+			(output..write((((t18971_s = fragment!.kind) == 0) ? "while" : ((t18971_s == 1) ? "opt" : ((t18971_s == 2) ? "par" : ((t18971_s == 3) ? "critical" : "section")))) ?? ""));
 			String? condition = null;
 			if ((condition = fragment!.condition) != null) {
 				((((output..writeCharCode(40))..write(condition! ?? "")))..writeCharCode(41));
 			}
 			ZenUmlWriter.body(fragment!.statements, false, output, depth);
-		} else if ((alt = t18793_s is ZenUmlAlt ? t18793_s as ZenUmlAlt : null) != null) {
+		} else if ((alt = t18960_s is ZenUmlAlt ? t18960_s as ZenUmlAlt : null) != null) {
 			(((((output..write("if(" ?? "")))..write(alt!.condition ?? "")))..writeCharCode(41));
 			ZenUmlWriter.body(alt!.statements, false, output, depth);
-			List<ZenUmlBranch> t18806_l = alt!.elseIfs;
-			int t18807_n = t18806_l.length;
-			for (int t18808_i = 0; t18808_i < t18807_n; t18808_i++) {
-				ZenUmlBranch branch = t18806_l[t18808_i];
+			List<ZenUmlBranch> t18973_l = alt!.elseIfs;
+			int t18974_n = t18973_l.length;
+			for (int t18975_i = 0; t18975_i < t18974_n; t18975_i++) {
+				ZenUmlBranch branch = t18973_l[t18975_i];
 				{
 					ZenUmlWriter.continue_(alt!.statements != null, output, depth);
 					(((((output..write("else if(" ?? "")))..write(branch.condition ?? "")))..writeCharCode(41));
@@ -242,13 +242,13 @@ abstract final class ZenUmlWriter {
 				(output..write("else" ?? ""));
 				ZenUmlWriter.body(otherwise!.statements, false, output, depth);
 			}
-		} else if ((try_ = t18793_s is ZenUmlTry ? t18793_s as ZenUmlTry : null) != null) {
+		} else if ((try_ = t18960_s is ZenUmlTry ? t18960_s as ZenUmlTry : null) != null) {
 			(output..write("try" ?? ""));
 			ZenUmlWriter.body(try_!.statements, false, output, depth);
-			List<ZenUmlBranch> t18810_l = try_!.catches;
-			int t18811_n = t18810_l.length;
-			for (int t18812_i = 0; t18812_i < t18811_n; t18812_i++) {
-				ZenUmlBranch catch_ = t18810_l[t18812_i];
+			List<ZenUmlBranch> t18977_l = try_!.catches;
+			int t18978_n = t18977_l.length;
+			for (int t18979_i = 0; t18979_i < t18978_n; t18979_i++) {
+				ZenUmlBranch catch_ = t18977_l[t18979_i];
 				{
 					(output..write(" catch" ?? ""));
 					String? parameters = null;
@@ -263,7 +263,7 @@ abstract final class ZenUmlWriter {
 				(output..write(" finally" ?? ""));
 				ZenUmlWriter.body(finally_!, false, output, depth);
 			}
-		} else if ((ref_ = t18793_s is ZenUmlRef ? t18793_s as ZenUmlRef : null) != null) {
+		} else if ((ref_ = t18960_s is ZenUmlRef ? t18960_s as ZenUmlRef : null) != null) {
 			(((((output..write("ref(" ?? "")))..write(ref_!.text ?? "")))..writeCharCode(41));
 		} else {
 			throw ArgumentError("ArgumentException");

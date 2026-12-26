@@ -34,10 +34,10 @@ abstract final class ErBox {
 		double maxKeys = 0.0;
 		double maxComment = 0.0;
 		double yOffset = 0.0;
-		List<ErAttribute> t8791_l = attributes;
-		int t8792_n = t8791_l.length;
-		for (int t8793_i = 0; t8793_i < t8792_n; t8793_i++) {
-			ErAttribute attribute = t8791_l[t8793_i];
+		List<ErAttribute> t8657_l = attributes;
+		int t8658_n = t8657_l.length;
+		for (int t8659_i = 0; t8659_i < t8658_n; t8659_i++) {
+			ErAttribute attribute = t8657_l[t8659_i];
 			{
 				FlowchartLabelBox type = ErBox.text(measure, attribute.type, html);
 				FlowchartLabelBox attributeName = ErBox.text(measure, attribute.name, html);
@@ -84,11 +84,11 @@ abstract final class ErBox {
 		List<(FlowchartLabelBox, double, double)> labels = <(FlowchartLabelBox, double, double)>[(name, (-name.width) / 2.0, y + (textPadding / 2.0))];
 		double top = (y + nameHeight) + (textPadding / 2.0);
 		for (int i = 0; i < cells.length; i++) {
-			(FlowchartLabelBox, FlowchartLabelBox, FlowchartLabelBox, FlowchartLabelBox) t8794_t = cells[i];
-			FlowchartLabelBox? type = t8794_t.$1;
-			FlowchartLabelBox? attributeName = t8794_t.$2;
-			FlowchartLabelBox? keys = t8794_t.$3;
-			FlowchartLabelBox? comment = t8794_t.$4;
+			(FlowchartLabelBox, FlowchartLabelBox, FlowchartLabelBox, FlowchartLabelBox) t8660_t = cells[i];
+			FlowchartLabelBox? type = t8660_t.$1;
+			FlowchartLabelBox? attributeName = t8660_t.$2;
+			FlowchartLabelBox? keys = t8660_t.$3;
+			FlowchartLabelBox? comment = t8660_t.$4;
 			double rowY = rows[i].$1 + top;
 			double left = x + (padding / 2.0);
 			labels.add((type!, left, rowY));
@@ -98,12 +98,12 @@ abstract final class ErBox {
 		}
 		double right = x + w;
 		if (!html) {
-			List<(FlowchartLabelBox, double, double)> t8795_l = labels;
-			int t8796_n = t8795_l.length;
-			for (int t8797_i = 0; t8797_i < t8796_n; t8797_i++) {
-				(FlowchartLabelBox, double, double) t8798_e = t8795_l[t8797_i];
-				FlowchartLabelBox box = t8798_e.$1;
-				double labelX = t8798_e.$2;
+			List<(FlowchartLabelBox, double, double)> t8661_l = labels;
+			int t8662_n = t8661_l.length;
+			for (int t8663_i = 0; t8663_i < t8662_n; t8663_i++) {
+				(FlowchartLabelBox, double, double) t8664_e = t8661_l[t8663_i];
+				FlowchartLabelBox box = t8664_e.$1;
+				double labelX = t8664_e.$2;
 				{
 					if ((box!.lines.length == 0) || (box!.width == 0.0)) {
 						right = math.max(right, labelX);
@@ -128,9 +128,9 @@ abstract final class ErBox {
 			hand!.queue(2 * texts, () {
 				List<ShapeElement> elements = ErBox.roughBox(settings, hand!.nodeOverrides(node.cssCompiledStyles, node.cssStyles), columns, rows);
 				ShapeBounds drawn = ShapeDrawings.boundsOf(elements, null, ShapePoint());
-				ShapeBounds t8800_new = drawn.copy();
-				t8800_new.maxX = math.max(drawn.maxX, right);
-				ErBox.place(node, ErBox.geometry(t8800_new, elements));
+				ShapeBounds t8666_new = drawn.copy();
+				t8666_new.maxX = math.max(drawn.maxX, right);
+				ErBox.place(node, ErBox.geometry(t8666_new, elements));
 			});
 			return;
 		}
@@ -142,13 +142,13 @@ abstract final class ErBox {
 	}
 
 	static ShapeGeometry geometry(ShapeBounds bounds, List<ShapeElement> elements) {
-		ShapeGeometry t8801_new = ShapeGeometry();
-		t8801_new.width = bounds.width;
-		t8801_new.height = bounds.height;
-		t8801_new.bounds = bounds;
-		t8801_new.elements = elements;
-		t8801_new.intersect = ShapeIntersect.rect;
-		return t8801_new;
+		ShapeGeometry t8667_new = ShapeGeometry();
+		t8667_new.width = bounds.width;
+		t8667_new.height = bounds.height;
+		t8667_new.bounds = bounds;
+		t8667_new.elements = elements;
+		t8667_new.intersect = ShapeIntersect.rect;
+		return t8667_new;
 	}
 
 	static void place(FlowNode node, ShapeGeometry geometry) {
@@ -164,48 +164,48 @@ abstract final class ErBox {
 			for (int i = 0; i < points.length; i++) {
 				roughPoints[i] = RoughPoint.ofDoubleDouble(points[i]!.x, points[i]!.y);
 			}
-			ShapeElement t8802_new = ShapeElement();
-			t8802_new.kind = 1;
-			t8802_new.class_ = "divider";
-			t8802_new.rough = true;
-			t8802_new.points = points.cast<ShapePoint>();
-			t8802_new.drawable = RoughGenerator.polygon(roughPoints.cast<RoughPoint>(), options);
-			return t8802_new;
+			ShapeElement t8668_new = ShapeElement();
+			t8668_new.kind = 1;
+			t8668_new.class_ = "divider";
+			t8668_new.rough = true;
+			t8668_new.points = points.cast<ShapePoint>();
+			t8668_new.drawable = RoughGenerator.polygon(roughPoints.cast<RoughPoint>(), options);
+			return t8668_new;
 		}
 		double x = c.x;
 		double y = c.y;
 		double w = c.w;
 		double h = c.h;
-		ShapeElement t8803_new = ShapeElement();
-		t8803_new.kind = 0;
-		t8803_new.class_ = "outer-path";
-		t8803_new.rough = true;
-		t8803_new.x = x;
-		t8803_new.y = y;
-		t8803_new.width = w;
-		t8803_new.height = h;
-		t8803_new.drawable = RoughGenerator.rectangle(x, y, w, h, options);
-		List<ShapeElement> elements = <ShapeElement>[t8803_new];
+		ShapeElement t8669_new = ShapeElement();
+		t8669_new.kind = 0;
+		t8669_new.class_ = "outer-path";
+		t8669_new.rough = true;
+		t8669_new.x = x;
+		t8669_new.y = y;
+		t8669_new.width = w;
+		t8669_new.height = h;
+		t8669_new.drawable = RoughGenerator.rectangle(x, y, w, h, options);
+		List<ShapeElement> elements = <ShapeElement>[t8669_new];
 		for (int i = 0; i < rows.length; i++) {
-			(double, double) t8804_t = rows[i];
-			double rowY = t8804_t.$1;
-			double rowHeight = t8804_t.$2;
+			(double, double) t8670_t = rows[i];
+			double rowY = t8670_t.$1;
+			double rowHeight = t8670_t.$2;
 			bool even = (((i + 1).remainder(2)) == 0) && (rowY != 0.0);
 			String? fill = even ? settings.rowEven : settings.rowOdd;
 			RoughOptions rowOptions = options.copy();
 			rowOptions.fill = ((fill ?? "").isEmpty) ? null : fill!;
 			rowOptions.stroke = settings.nodeBorder ?? "undefined";
 			double top = (c.nameHeight + y) + rowY;
-			ShapeElement t8805_new = ShapeElement();
-			t8805_new.kind = 0;
-			t8805_new.class_ = even ? "row-rect-even" : "row-rect-odd";
-			t8805_new.rough = true;
-			t8805_new.x = x;
-			t8805_new.y = top;
-			t8805_new.width = w;
-			t8805_new.height = rowHeight;
-			t8805_new.drawable = RoughGenerator.rectangle(x, top, w, rowHeight, rowOptions);
-			elements.add(t8805_new);
+			ShapeElement t8671_new = ShapeElement();
+			t8671_new.kind = 0;
+			t8671_new.class_ = even ? "row-rect-even" : "row-rect-odd";
+			t8671_new.rough = true;
+			t8671_new.x = x;
+			t8671_new.y = top;
+			t8671_new.width = w;
+			t8671_new.height = rowHeight;
+			t8671_new.drawable = RoughGenerator.rectangle(x, top, w, rowHeight, rowOptions);
+			elements.add(t8671_new);
 		}
 		double bottom = h + y;
 		double nameLine = c.nameHeight + y;
@@ -237,20 +237,20 @@ abstract final class ErBox {
 		bool keysPresent = c.keysPresent;
 		bool commentPresent = c.commentPresent;
 		RoughPaint paint = RoughOutline.paint(node);
-		ShapeElement t8806_new = ShapeElement();
-		t8806_new.kind = 0;
-		t8806_new.class_ = "outer-path";
-		t8806_new.rough = true;
-		t8806_new.x = x;
-		t8806_new.y = y;
-		t8806_new.width = w;
-		t8806_new.height = h;
-		t8806_new.roughjs = paint;
-		List<ShapeElement> elements = <ShapeElement>[t8806_new];
+		ShapeElement t8672_new = ShapeElement();
+		t8672_new.kind = 0;
+		t8672_new.class_ = "outer-path";
+		t8672_new.rough = true;
+		t8672_new.x = x;
+		t8672_new.y = y;
+		t8672_new.width = w;
+		t8672_new.height = h;
+		t8672_new.roughjs = paint;
+		List<ShapeElement> elements = <ShapeElement>[t8672_new];
 		for (int i = 0; i < rows.length; i++) {
-			(double, double) t8807_t = rows[i];
-			double rowY = t8807_t.$1;
-			double rowHeight = t8807_t.$2;
+			(double, double) t8673_t = rows[i];
+			double rowY = t8673_t.$1;
+			double rowHeight = t8673_t.$2;
 			bool even = (((i + 1).remainder(2)) == 0) && (rowY != 0.0);
 			String? fill = even ? settings.rowEven : settings.rowOdd;
 			String? border = null;
@@ -259,16 +259,16 @@ abstract final class ErBox {
 			rowPaint.fill = ((fill != null) && SvgValues.isAllowedPaint(chars(fill!), 0, fill!.length)) ? fill! : null;
 			rowPaint.stroke = stroke;
 			rowPaint.filled = !((fill ?? "").isEmpty);
-			ShapeElement t8809_new = ShapeElement();
-			t8809_new.kind = 0;
-			t8809_new.class_ = even ? "row-rect-even" : "row-rect-odd";
-			t8809_new.rough = true;
-			t8809_new.x = x;
-			t8809_new.y = (nameHeight + y) + rowY;
-			t8809_new.width = w;
-			t8809_new.height = rowHeight;
-			t8809_new.roughjs = rowPaint;
-			elements.add(t8809_new);
+			ShapeElement t8675_new = ShapeElement();
+			t8675_new.kind = 0;
+			t8675_new.class_ = even ? "row-rect-even" : "row-rect-odd";
+			t8675_new.rough = true;
+			t8675_new.x = x;
+			t8675_new.y = (nameHeight + y) + rowY;
+			t8675_new.width = w;
+			t8675_new.height = rowHeight;
+			t8675_new.roughjs = rowPaint;
+			elements.add(t8675_new);
 		}
 		double bottom = h + y;
 		double nameLine = nameHeight + y;
@@ -288,11 +288,11 @@ abstract final class ErBox {
 		double paddingY = padding * 1.5;
 		double minimum = ((MermaidText.calculateTextWidth(chars(node.label), 0, node.label.length, settings.configFont, measure.font.measurer) + (padding * 2.0)) < settings.minEntityWidth) ? settings.minEntityWidth : 0.0;
 		FlowchartFont? font = null;
-		double? t8810_p;
-		if ((t8810_p = FlowchartStyles.labelFontSize(node.cssCompiledStyles, node.cssStyles)) != null) {
-			FlowchartFont t8811_new = FlowchartFont(measure.font.measurer, measure.font.family, t8810_p!);
-			t8811_new.checkpoint = measure.font.checkpoint;
-			font = t8811_new;
+		double? t8676_p;
+		if ((t8676_p = FlowchartStyles.labelFontSize(node.cssCompiledStyles, node.cssStyles)) != null) {
+			FlowchartFont t8677_new = FlowchartFont(measure.font.measurer, measure.font.family, t8676_p!);
+			t8677_new.checkpoint = measure.font.checkpoint;
+			font = t8677_new;
 		}
 		FlowchartLabelBox label = measure.text(node.label, node.labelType, (minimum > 0.0) ? minimum : measure.wrappingWidth, html, font);
 		label.fontSize = (font == null) ? null : font!.size;
@@ -326,11 +326,11 @@ abstract final class ErBox {
 	}
 
 	static void refuseBlankLine(String? text) {
-		MermaidTextLineEnumerator t8813_e = MermaidText.splitBreaks(chars(text ?? ""), 0, (text ?? "").length).getEnumerator();
-		while (t8813_e.moveNext()) {
-			Uint16List line_a = t8813_e.current_a;
-			int line_o = t8813_e.current_o;
-			int line_n = t8813_e.current_n;
+		MermaidTextLineEnumerator t8679_e = MermaidText.splitBreaks(chars(text ?? ""), 0, (text ?? "").length).getEnumerator();
+		while (t8679_e.moveNext()) {
+			Uint16List line_a = t8679_e.current_a;
+			int line_o = t8679_e.current_o;
+			int line_n = t8679_e.current_n;
 			{
 				if ((!(line_n == 0)) && (CharSpan.indexOfAnyExceptCharSpanCharSpan(line_a, line_o, line_n, chars(" \t\n\r"), 0, 4) < 0)) {
 					throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, "svg element not in render tree", 0, 0));
@@ -354,15 +354,15 @@ abstract final class ErBox {
 		if (html) {
 			List<List<LabelRun>> lines = FlowchartLabelText.lines(escaped, 2, true, measure.markdownAutoWrap);
 			StringBuffer joined = StringBuffer();
-			List<List<LabelRun>> t8814_l = lines;
-			int t8815_n = t8814_l.length;
-			for (int t8816_i = 0; t8816_i < t8815_n; t8816_i++) {
-				List<LabelRun> line = t8814_l[t8816_i];
+			List<List<LabelRun>> t8680_l = lines;
+			int t8681_n = t8680_l.length;
+			for (int t8682_i = 0; t8682_i < t8681_n; t8682_i++) {
+				List<LabelRun> line = t8680_l[t8682_i];
 				{
-					List<LabelRun> t8817_l = line;
-					int t8818_n = t8817_l.length;
-					for (int t8819_i = 0; t8819_i < t8818_n; t8819_i++) {
-						LabelRun run = t8817_l[t8819_i];
+					List<LabelRun> t8683_l = line;
+					int t8684_n = t8683_l.length;
+					for (int t8685_i = 0; t8685_i < t8684_n; t8685_i++) {
+						LabelRun run = t8683_l[t8685_i];
 						{
 							(joined..write(run.text ?? ""));
 						}
@@ -377,10 +377,10 @@ abstract final class ErBox {
 		List<List<LabelRun>> svgLines = FlowchartLabels.svgLines(escaped, 2);
 		if (svgLines.length > 0) {
 			StringBuffer joined = StringBuffer();
-			List<LabelRun> t8820_l = svgLines[0];
-			int t8821_n = t8820_l.length;
-			for (int t8822_i = 0; t8822_i < t8821_n; t8822_i++) {
-				LabelRun run = t8820_l[t8822_i];
+			List<LabelRun> t8686_l = svgLines[0];
+			int t8687_n = t8686_l.length;
+			for (int t8688_i = 0; t8688_i < t8687_n; t8688_i++) {
+				LabelRun run = t8686_l[t8688_i];
 				{
 					(joined..write(run.text ?? ""));
 				}
@@ -394,11 +394,11 @@ abstract final class ErBox {
 	}
 
 	static ShapeElement divider(double x1, double y1, double x2, double y2, RoughPaint paint) {
-		ShapeElement t8823_new = ShapeElement();
-		t8823_new.kind = 1;
-		t8823_new.class_ = "divider";
-		t8823_new.points = RoughOutline.thick(x1, y1, x2, y2, 0.02).cast<ShapePoint>();
-		t8823_new.roughjs = paint;
-		return t8823_new;
+		ShapeElement t8689_new = ShapeElement();
+		t8689_new.kind = 1;
+		t8689_new.class_ = "divider";
+		t8689_new.points = RoughOutline.thick(x1, y1, x2, y2, 0.02).cast<ShapePoint>();
+		t8689_new.roughjs = paint;
+		return t8689_new;
 	}
 }

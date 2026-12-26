@@ -33,14 +33,14 @@ final class JourneyLayoutStepCollapsedWidth {
 	}
 
 	void append(String text) {
-		String t12769_t = text;
-		int t12770_i = 0;
-		while (t12770_i < t12769_t.length) {
-			Rune rune = Rune.enumeratedAt(t12769_t, t12770_i);
-			t12770_i = t12770_i + rune.utf16SequenceLength;
+		String t12661_t = text;
+		int t12662_i = 0;
+		while (t12662_i < t12661_t.length) {
+			Rune rune = Rune.enumeratedAt(t12661_t, t12662_i);
+			t12662_i = t12662_i + rune.utf16SequenceLength;
 			{
-				int t12771_p;
-				if (((((t12771_p = rune.value) == 32) || (t12771_p == 9)) || (t12771_p == 10)) || (t12771_p == 13)) {
+				int t12663_p;
+				if (((((t12663_p = rune.value) == 32) || (t12663_p == 9)) || (t12663_p == 10)) || (t12663_p == 13)) {
 					this._space = this._last != null;
 					continue;
 				}

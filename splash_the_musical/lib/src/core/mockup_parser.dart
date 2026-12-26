@@ -6,13 +6,13 @@ final class MockupParser {
 	static final List<String?> UseAttributes = MockupParser.buildUseAttributes();
 	static const String Auto = "auto";
 	static const int MaxSeed = 1000000;
+	static const String HtmlKey = "html";
 	static final List<(String, String, String)?> BodyKeyTable = MockupParser.buildBodyKeyTable();
 	static final List<String?> BodyKeys = MockupParser.buildBodyKeys();
 	static final List<(List<String?>, String)?> TagGroups = MockupParser.buildTagGroups();
 	static final List<String?> Tags = MockupParser.flatten(MockupParser.TagGroups);
 	static final List<(String, List<String?>, String)?> AttributeTable = MockupParser.buildAttributeTable();
 	static final List<String?> Attributes = MockupParser.buildAttributes();
-	static final List<String?> NotBuiltAttributes = MockupParser.buildNotBuiltAttributes();
 	static final List<String?> ReadForEachRow = MockupParser.buildReadForEachRow();
 	static const int MaxColumnSpan = 1000;
 	late Uint16List source_a;
@@ -21,31 +21,36 @@ final class MockupParser {
 	late MockupParseContext _context;
 	late YamlSpans _spans;
 	late Set<String> _ids;
-	late List<(MockupElement, List<(String, int, int)>)> _ins;
+	late List<(MockupElement, List<(String, int, int)>, bool)> _ins;
 	int _elements = 0;
 	bool _failed = false;
 	late List<(MockupDataSet, MockupRow)> _rows;
-	Set<(int, int)>? _onePerPlace = null;
+	Set<(String?, int, int)>? _onePerPlace = null;
 	int _drawn = 0;
 	MockupDocument? _document = null;
 	late List<MockupElement> _ancestors;
 	String? _prefix = null;
 	MockupComponent? _reading = null;
 	MockupUseScope? _scope = null;
+	String? _fileName = null;
+	MockupLibrary? _library = null;
+	int _htmlIndent = 0;
+	MockupFromHtml? _converter = null;
 	static const String SelectText = "'select' holds no text. It shows its value, such as '- select: { value: Monthly }', or its options, such as '- select:' with '- option: Monthly' under it.";
 
 	MockupParser.ofCharSpanMockupParseContext(Uint16List source_a, int source_o, int source_n, MockupParseContext context) {
 		this._spans = YamlSpans(0);
 		this._ids = <String>{};
-		this._ins = <(MockupElement, List<(String, int, int)>)>[];
+		this._ins = <(MockupElement, List<(String, int, int)>, bool)>[];
 		this._rows = <(MockupDataSet, MockupRow)>[];
 		this._ancestors = <MockupElement>[];
-		int t19663_o = source_o;
-		int t19664_n = source_n;
+		int t20340_o = source_o;
+		int t20341_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t19663_o;
-		this._source_n = t19664_n;
+		this._source_o = t20340_o;
+		this._source_n = t20341_n;
 		this._context = context;
+		this._htmlIndent = -1;
 	}
 
 	MockupParser();
@@ -68,6 +73,10 @@ final class MockupParser {
 		this._prefix = other._prefix;
 		this._reading = other._reading;
 		this._scope = other._scope;
+		this._fileName = other._fileName;
+		this._library = other._library;
+		this._htmlIndent = other._htmlIndent;
+		this._converter = other._converter;
 	}
 
 	MockupParser copy() {
@@ -98,6 +107,7 @@ final class MockupParser {
 			MockupComponent component = MockupComponent(name);
 			component.line = keySpan.line;
 			component.column = keySpan.column;
+			component.file = this._fileName;
 			if (this.readComponent(component, pair.$2, this._spans.value(entry, i))) {
 				document.components.add(component);
 			}
@@ -114,14 +124,18 @@ final class MockupParser {
 			(String, MermaidValue) pair = definition.entryAt(i);
 			YamlSpan keySpan = this._spans.key(definition, i);
 			YamlSpan valueSpan = this._spans.value(definition, i);
-			String t19506_s = pair.$1;
-			if (t19506_s == "props") {
+			String t20039_s = pair.$1;
+			if (t20039_s == "props") {
 				this.readProps(component, pair.$2, valueSpan);
-			} else if (t19506_s == "body") {
+			} else if (t20039_s == "body") {
 				hasBody = true;
 				this.readComponentBody(component, pair.$2, valueSpan);
-			} else if (t19506_s == "style") {
-				this.failStringStringIntIntInt("NotBuilt", "A component's own 'style' is not built yet. Style ${component.name} from the source's 'style', such as '.card h3 { font-size: 15px }'.", keySpan.line, keySpan.column, 0);
+			} else if (t20039_s == "style") {
+				String? css = null;
+				if ((css = this.text(pair.$2, "style", valueSpan)) != null) {
+					component.styleText = css!;
+					MockupCssReader.readRules(chars(css!), 0, css!.length, this.textPlace(valueSpan), component.rules, this._context.add, component.name);
+				}
 			} else {
 				this.failStringStringIntIntInt("UnknownKey", "'${pair.$1}' is not a key of a component. The keys are props, style and body.", keySpan.line, keySpan.column, 0);
 			}
@@ -152,8 +166,8 @@ final class MockupParser {
 				this.failStringStringIntIntInt("InvalidValue", "The prop '${name}' cannot be read as \$${name}. A prop's name is letters, digits and '_', and starts with a letter or '_', such as 'due_date'.", keySpan.line, keySpan.column, 0);
 				continue;
 			}
-			int t19507_p;
-			if (!(((t19507_p = pair.$2.kind) == 3) || (t19507_p == 0))) {
+			int t20041_p;
+			if (!(((t20041_p = pair.$2.kind) == 3) || (t20041_p == 0))) {
 				YamlSpan valueSpan = this._spans.value(props, i);
 				this.failStringStringIntIntInt("InvalidValue", "A prop's default is a text, such as '${name}: info', or nothing for a prop each use gives, as '${name}:'.", valueSpan.line, valueSpan.column, 0);
 				continue;
@@ -204,39 +218,39 @@ final class MockupParser {
 	}
 
 	void readUse(MockupElement use, String key, MermaidValue value, YamlSpan span) {
-		int t19508_s = value.kind;
-		if (t19508_s == 3) {
-			MockupRawAttribute t19509_new = MockupRawAttribute("text", value.string);
-			t19509_new.keyAt = span;
-			t19509_new.valueAt = span;
-			use.props = <MockupRawAttribute>[t19509_new];
-		} else if (t19508_s == 4) {
+		int t20042_s = value.kind;
+		if (t20042_s == 3) {
+			MockupRawAttribute t20043_new = MockupRawAttribute("text", value.string);
+			t20043_new.keyAt = span;
+			t20043_new.valueAt = span;
+			use.props = <MockupRawAttribute>[t20043_new];
+		} else if (t20042_s == 4) {
 			this.readChildren(value, span, use.children, key);
-		} else if (t19508_s == 5) {
+		} else if (t20042_s == 5) {
 			for (int i = 0; i < value.entries.length; i++) {
 				(String, MermaidValue) pair = value.entryAt(i);
 				String name = pair.$1;
 				YamlSpan keySpan = this._spans.key(value, i);
 				YamlSpan valueSpan = this._spans.value(value, i);
 				if (ArrayIndexOf.indexOfStringArrayString(MockupParser.UseAttributes, name) < 0) {
-					int t19510_p;
-					if (!(((t19510_p = pair.$2.kind) == 3) || (t19510_p == 0))) {
+					int t20044_p;
+					if (!(((t20044_p = pair.$2.kind) == 3) || (t20044_p == 0))) {
 						this.failStringStringIntIntInt("InvalidValue", "A prop's value is a text, such as '${name}: Ship the editor'.", valueSpan.line, valueSpan.column, 0);
 						continue;
 					}
 					use.props = use.props ?? (<MockupRawAttribute>[]);
-					MockupRawAttribute t19511_new = MockupRawAttribute(name, (pair.$2.kind == 3) ? pair.$2.string : "");
-					t19511_new.keyAt = keySpan;
-					t19511_new.valueAt = valueSpan;
-					use.props!.add(t19511_new);
+					MockupRawAttribute t20045_new = MockupRawAttribute(name, (pair.$2.kind == 3) ? pair.$2.string : "");
+					t20045_new.keyAt = keySpan;
+					t20045_new.valueAt = valueSpan;
+					use.props!.add(t20045_new);
 					continue;
 				}
 				if (((pair.$2.kind == 3) && pair.$2.string.contains(String.fromCharCode(36))) && (((name == "class") || (name == "style")) || (name == "in"))) {
 					use.raw = use.raw ?? (<MockupRawAttribute>[]);
-					MockupRawAttribute t19512_new = MockupRawAttribute(name, pair.$2.string);
-					t19512_new.keyAt = keySpan;
-					t19512_new.valueAt = valueSpan;
-					use.raw!.add(t19512_new);
+					MockupRawAttribute t20046_new = MockupRawAttribute(name, pair.$2.string);
+					t20046_new.keyAt = keySpan;
+					t20046_new.valueAt = valueSpan;
+					use.raw!.add(t20046_new);
 					continue;
 				}
 				this.readAttribute(use, key, name, pair.$2, keySpan, valueSpan);
@@ -246,10 +260,10 @@ final class MockupParser {
 
 	void checkUsesMockupDocument(MockupDocument document) {
 		this.checkUsesMockupDocumentListMockupElement(document, document.body, null);
-		List<MockupComponent> t19513_l = document.components;
-		int t19514_n = t19513_l.length;
-		for (int t19515_i = 0; t19515_i < t19514_n; t19515_i++) {
-			MockupComponent component = t19513_l[t19515_i];
+		List<MockupComponent> t20047_l = document.components;
+		int t20048_n = t20047_l.length;
+		for (int t20049_i = 0; t20049_i < t20048_n; t20049_i++) {
+			MockupComponent component = t20047_l[t20049_i];
 			{
 				MockupElement? root = null;
 				if ((root = component.root) != null) {
@@ -259,10 +273,10 @@ final class MockupParser {
 		}
 		Set<String> done = <String>{};
 		List<MockupComponent> path = <MockupComponent>[];
-		List<MockupComponent> t19517_l = document.components;
-		int t19518_n = t19517_l.length;
-		for (int t19519_i = 0; t19519_i < t19518_n; t19519_i++) {
-			MockupComponent component = t19517_l[t19519_i];
+		List<MockupComponent> t20051_l = document.components;
+		int t20052_n = t20051_l.length;
+		for (int t20053_i = 0; t20053_i < t20052_n; t20053_i++) {
+			MockupComponent component = t20051_l[t20053_i];
 			{
 				this.checkCycles(document, component, path, done);
 			}
@@ -270,10 +284,10 @@ final class MockupParser {
 	}
 
 	void checkUsesMockupDocumentListMockupElement(MockupDocument document, List<MockupElement> elements, MockupElement? parent) {
-		List<MockupElement> t19520_l = elements;
-		int t19521_n = t19520_l.length;
-		for (int t19522_i = 0; t19522_i < t19521_n; t19522_i++) {
-			MockupElement element = t19520_l[t19522_i];
+		List<MockupElement> t20054_l = elements;
+		int t20055_n = t20054_l.length;
+		for (int t20056_i = 0; t20056_i < t20055_n; t20056_i++) {
+			MockupElement element = t20054_l[t20056_i];
 			{
 				String? slot = null;
 				if ((((slot = element.slot) != null) && (element.tag != "slot")) && (!((parent != null) && (parent!.isUse == true)))) {
@@ -289,22 +303,32 @@ final class MockupParser {
 
 	void checkUse(MockupDocument document, MockupElement use) {
 		MockupComponent? component = null;
-		if ((component = MockupParser.componentOf(document, use.tag)) == null) {
-			List<String> names = document.components.map((MockupComponent c) => c.name).toList();
-			String t19527_c;
-			if (names.length == 0) {
-				t19527_c = "'${use.tag}' is not a component, and the source defines none. Define it under 'components', with its props and a body of one element, such as 'components:' with '  ${use.tag}:' and '    body: [.card: \$text]' under it.";
+		if ((component = this.componentOf(document, use.tag)) == null) {
+			(List<String>, List<String>) t20060_t = this.componentNames(document);
+			List<String>? names = t20060_t.$1;
+			List<String>? builtIn = t20060_t.$2;
+			String t20062_c;
+			if (builtIn!.length == 0) {
+				t20062_c = "";
 			} else {
-				List<String?> t19526_a = List<String?>.of(<String?>[...names], growable: false);
-				t19527_c = "'${use.tag}' is not a component. The components are ${MockupProblems.list(t19526_a, 0, t19526_a.length, "and")}.";
+				List<String?> t20061_a = List<String?>.of(<String?>[...builtIn!], growable: false);
+				t20062_c = " The built-in components are ${MockupProblems.list(t20061_a, 0, t20061_a.length, "and")}.";
 			}
-			this.failStringStringIntIntInt("UnknownComponent", t19527_c, use.line, use.column, 0);
+			String builtInSentence = t20062_c;
+			String t20064_c;
+			if (names!.length == 0) {
+				t20064_c = "'${use.tag}' is not a component, and the source defines none. Define it under 'components', with its props and a body of one element, such as 'components:' with '  ${use.tag}:' and '    body: [.card: \$text]' under it.${builtInSentence}";
+			} else {
+				List<String?> t20063_a = List<String?>.of(<String?>[...names!], growable: false);
+				t20064_c = "'${use.tag}' is not a component. The components are ${MockupProblems.list(t20063_a, 0, t20063_a.length, "and")}.${builtInSentence}";
+			}
+			this.failStringStringIntIntInt("UnknownComponent", t20064_c, use.line, use.column, 0);
 			return;
 		}
-		List<MockupRawAttribute> t19528_l = use.props ?? (<MockupRawAttribute>[]);
-		int t19529_n = t19528_l.length;
-		for (int t19530_i = 0; t19530_i < t19529_n; t19530_i++) {
-			MockupRawAttribute given = t19528_l[t19530_i];
+		List<MockupRawAttribute> t20065_l = use.props ?? (<MockupRawAttribute>[]);
+		int t20066_n = t20065_l.length;
+		for (int t20067_i = 0; t20067_i < t20066_n; t20067_i++) {
+			MockupRawAttribute given = t20065_l[t20067_i];
 			{
 				if (component!.propNamed(given.name) == null) {
 					String scalar = (given.keyAt == given.valueAt) ? " The text after '${use.tag}:' gives the prop text." : "";
@@ -312,10 +336,10 @@ final class MockupParser {
 				}
 			}
 		}
-		List<MockupProp> t19531_l = component!.props;
-		int t19532_n = t19531_l.length;
-		for (int t19533_i = 0; t19533_i < t19532_n; t19533_i++) {
-			MockupProp prop = t19531_l[t19533_i];
+		List<MockupProp> t20068_l = component!.props;
+		int t20069_n = t20068_l.length;
+		for (int t20070_i = 0; t20070_i < t20069_n; t20070_i++) {
+			MockupProp prop = t20068_l[t20070_i];
 			{
 				if ((prop.default_ == null) && (MockupParser.given(use, prop.name) == null)) {
 					this.failStringStringIntIntInt("MissingProp", "${component!.name} needs the prop '${prop.name}', which has no default. Give it on the use, as '- ${use.tag}: { ${prop.name}: ... }', or give the prop a default.", use.line, use.column, 0);
@@ -325,10 +349,10 @@ final class MockupParser {
 		if (component!.root == null) {
 			return;
 		}
-		List<MockupElement> t19534_l = use.children;
-		int t19535_n = t19534_l.length;
-		for (int t19536_i = 0; t19536_i < t19535_n; t19536_i++) {
-			MockupElement child = t19534_l[t19536_i];
+		List<MockupElement> t20071_l = use.children;
+		int t20072_n = t20071_l.length;
+		for (int t20073_i = 0; t20073_i < t20072_n; t20073_i++) {
+			MockupElement child = t20071_l[t20073_i];
 			{
 				String slot = child.slot ?? "";
 				if (!component!.slots.contains(slot)) {
@@ -351,13 +375,13 @@ final class MockupParser {
 		path.add(component);
 		List<MockupElement> uses = <MockupElement>[];
 		MockupParser.usesUnder(root!, uses);
-		List<MockupElement> t19538_l = uses;
-		int t19539_n = t19538_l.length;
-		for (int t19540_i = 0; t19540_i < t19539_n; t19540_i++) {
-			MockupElement use = t19538_l[t19540_i];
+		List<MockupElement> t20075_l = uses;
+		int t20076_n = t20075_l.length;
+		for (int t20077_i = 0; t20077_i < t20076_n; t20077_i++) {
+			MockupElement use = t20075_l[t20077_i];
 			{
 				MockupComponent? used = null;
-				if ((used = MockupParser.componentOf(document, use.tag)) == null) {
+				if (((used = this.componentOf(document, use.tag)) == null) || (used!.file != this._fileName)) {
 					continue;
 				}
 				int at = path.indexOf(used!);
@@ -369,14 +393,14 @@ final class MockupParser {
 				for (int i = at + 1; i < path.length; i++) {
 					through.add(path[i].name);
 				}
-				String t19543_c;
+				String t20080_c;
 				if (through.length == 0) {
-					t19543_c = "${used!.name} uses itself, and a component may not, because its drawing would never end. Draw the inner part with its own elements, or with another component.";
+					t20080_c = "${used!.name} uses itself, and a component may not, because its drawing would never end. Draw the inner part with its own elements, or with another component.";
 				} else {
-					List<String?> t19542_a = List<String?>.of(<String?>[...through], growable: false);
-					t19543_c = "${used!.name} uses itself through ${MockupProblems.list(t19542_a, 0, t19542_a.length, "and")}, and a component may not, because its drawing would never end. Draw the inner part with its own elements, or with another component.";
+					List<String?> t20079_a = List<String?>.of(<String?>[...through], growable: false);
+					t20080_c = "${used!.name} uses itself through ${MockupProblems.list(t20079_a, 0, t20079_a.length, "and")}, and a component may not, because its drawing would never end. Draw the inner part with its own elements, or with another component.";
 				}
-				this.failStringStringIntIntInt("InvalidElement", t19543_c, use.line, use.column, 0);
+				this.failStringStringIntIntInt("InvalidElement", t20080_c, use.line, use.column, 0);
 			}
 		}
 		path.removeAt(path.length - 1);
@@ -387,35 +411,84 @@ final class MockupParser {
 		if (element.isUse) {
 			into.add(element);
 		}
-		List<MockupElement> t19544_l = element.children;
-		int t19545_n = t19544_l.length;
-		for (int t19546_i = 0; t19546_i < t19545_n; t19546_i++) {
-			MockupElement child = t19544_l[t19546_i];
+		List<MockupElement> t20081_l = element.children;
+		int t20082_n = t20081_l.length;
+		for (int t20083_i = 0; t20083_i < t20082_n; t20083_i++) {
+			MockupElement child = t20081_l[t20083_i];
 			{
 				MockupParser.usesUnder(child, into);
 			}
 		}
 	}
 
-	static MockupComponent? componentOf(MockupDocument document, String name) {
-		List<MockupComponent> t19547_l = document.components;
-		int t19548_n = t19547_l.length;
-		for (int t19549_i = 0; t19549_i < t19548_n; t19549_i++) {
-			MockupComponent component = t19547_l[t19549_i];
+	MockupComponent? componentOf(MockupDocument document, String name) {
+		MockupLibrary? library_ = null;
+		if ((library_ = this._library) != null) {
+			return library_!.find(name);
+		}
+		String? file = null;
+		MockupFiles? files = null;
+		MockupLibrary? home = null;
+		MockupComponent t20086_p;
+		MockupUseScope? t20085_p;
+		if (((((t20085_p = this._scope) != null) && (((t20086_p = t20085_p!.component) != null) && ((file = t20086_p.file) != null))) && ((files = document.files) != null)) && ((home = files!.library(file!)) != null)) {
+			return home!.find(name);
+		}
+		List<MockupComponent> t20090_l = document.components;
+		int t20091_n = t20090_l.length;
+		for (int t20092_i = 0; t20092_i < t20091_n; t20092_i++) {
+			MockupComponent component = t20090_l[t20092_i];
 			{
 				if (component.name == name) {
 					return component;
 				}
 			}
 		}
-		return null;
+		List<MockupComponent?> visible = List<MockupComponent?>.filled(1, null);
+		if (dictionaryTryGetValue<String, MockupComponent>(document.visible, name, visible, null)) {
+			return visible[0]!;
+		}
+		MockupLibrary? standard = null;
+		return ((standard = (document.files == null) ? null : document.files!.library("standard")) != null) ? standard!.find(name) : null;
+	}
+
+	(List<String>, List<String>) componentNames(MockupDocument document) {
+		List<String> names;
+		MockupLibrary? standard;
+		MockupLibrary? library_ = null;
+		if ((library_ = this._library) != null) {
+			names = <String>[...library_!.names];
+			standard = library_!.builtIn;
+		} else {
+			names = document.components.map((MockupComponent c) => c.name).toList();
+			for (final MapEntry(key: name) in document.visible.entries) {
+				{
+					if (!names.contains(name)) {
+						names.add(name);
+					}
+				}
+			}
+			standard = (document.files == null) ? null : document.files!.library("standard");
+		}
+		List<String> builtIn = <String>[];
+		List<String> t20096_l = (standard == null) ? (<String>[]) : standard!.names;
+		int t20097_n = t20096_l.length;
+		for (int t20098_i = 0; t20098_i < t20097_n; t20098_i++) {
+			String name = t20096_l[t20098_i];
+			{
+				if (!names.contains(name)) {
+					builtIn.add(name);
+				}
+			}
+		}
+		return (names, builtIn);
 	}
 
 	static MockupRawAttribute? given(MockupElement use, String prop) {
-		List<MockupRawAttribute> t19550_l = use.props ?? (<MockupRawAttribute>[]);
-		int t19551_n = t19550_l.length;
-		for (int t19552_i = 0; t19552_i < t19551_n; t19552_i++) {
-			MockupRawAttribute given = t19550_l[t19552_i];
+		List<MockupRawAttribute> t20099_l = use.props ?? (<MockupRawAttribute>[]);
+		int t20100_n = t20099_l.length;
+		for (int t20101_i = 0; t20101_i < t20100_n; t20101_i++) {
+			MockupRawAttribute given = t20099_l[t20101_i];
 			{
 				if (given.name == prop) {
 					return given;
@@ -454,7 +527,7 @@ final class MockupParser {
 	void drawUse(MockupDocument document, MockupElement use, List<MockupElement> into) {
 		MockupElement? root = null;
 		MockupComponent? component = null;
-		if (!(((component = MockupParser.componentOf(document, use.tag)) != null) && ((root = component!.root) != null))) {
+		if (!(((component = this.componentOf(document, use.tag)) != null) && ((root = component!.root) != null))) {
 			return;
 		}
 		for (MockupUseScope? scope = this._scope; scope != null; scope = scope!.outer) {
@@ -463,10 +536,10 @@ final class MockupParser {
 			}
 		}
 		MockupRow props = MockupRow();
-		List<MockupProp> t19555_l = component!.props;
-		int t19556_n = t19555_l.length;
-		for (int t19557_i = 0; t19557_i < t19556_n; t19557_i++) {
-			MockupProp prop = t19555_l[t19557_i];
+		List<MockupProp> t20104_l = component!.props;
+		int t20105_n = t20104_l.length;
+		for (int t20106_i = 0; t20106_i < t20105_n; t20106_i++) {
+			MockupProp prop = t20104_l[t20106_i];
 			{
 				props.fields.add(prop.name);
 				MockupRawAttribute? given = null;
@@ -474,17 +547,24 @@ final class MockupParser {
 			}
 		}
 		int before = into.length;
+		String? file = this._fileName;
 		this._scope = MockupUseScope(component!, props, use, this._scope);
+		this._fileName = component!.file;
+		if (component!.file != null) {
+			document.drawing.add(component!);
+		}
 		if (this.shown(root!)) {
 			this.drawOne(document, root!, into);
 		}
 		this._scope = this._scope!.outer;
+		this._fileName = file;
 		if (into.length > before) {
-			this.onRoot(use, into[into.length - 1]);
+			this.onRoot(component!, use, into[into.length - 1]);
 		}
 	}
 
-	void onRoot(MockupElement use, MockupElement root) {
+	void onRoot(MockupComponent component, MockupElement use, MockupElement root) {
+		(root.components = root.components ?? (<MockupComponent>[])).add(component);
 		root.id = root.id ?? use.id;
 		listAddRange(root.classes, use.classes);
 		listAddRange(root.style, use.style);
@@ -492,16 +572,20 @@ final class MockupParser {
 		List<String>? states = null;
 		if ((states = use.in_) != null) {
 			List<String>? own = null;
-			root.in_ = ((own = root.in_) != null) ? own!.where((String t19561_v) => states!.contains(t19561_v)).toList() : states!;
+			root.in_ = ((own = root.in_) != null) ? own!.where((String t20110_v) => states!.contains(t20110_v)).toList() : states!;
 		}
-		List<MockupRawAttribute> t19562_l = use.raw ?? (<MockupRawAttribute>[]);
-		int t19563_n = t19562_l.length;
-		for (int t19564_i = 0; t19564_i < t19563_n; t19564_i++) {
-			MockupRawAttribute attribute = t19562_l[t19564_i];
+		List<MockupRawAttribute> t20111_l = use.raw ?? (<MockupRawAttribute>[]);
+		int t20112_n = t20111_l.length;
+		for (int t20113_i = 0; t20113_i < t20112_n; t20113_i++) {
+			MockupRawAttribute attribute = t20111_l[t20113_i];
 			{
 				String? text = null;
 				if ((text = this.fill(attribute.text, attribute.valueAt.line, attribute.valueAt.column)) != null) {
 					String? style = root.styleText;
+					if (attribute.html && (attribute.name == "in")) {
+						this.readInWords(root, text!, attribute.valueAt);
+						continue;
+					}
 					this.readAttribute(root, use.tag, attribute.name, MermaidValue.fromString(text!), attribute.keyAt, attribute.valueAt);
 					if (attribute.name == "style") {
 						root.styleText = MockupParser.joined(style, text!);
@@ -518,11 +602,13 @@ final class MockupParser {
 	void drawSlot(MockupDocument document, MockupElement slot, List<MockupElement> into) {
 		MockupUseScope scope = this._scope!;
 		String name = slot.slot ?? "";
+		String? file = this._fileName;
 		this._scope = scope.outer;
-		List<MockupElement> t19566_l = scope.use.children;
-		int t19567_n = t19566_l.length;
-		for (int t19568_i = 0; t19568_i < t19567_n; t19568_i++) {
-			MockupElement child = t19566_l[t19568_i];
+		this._fileName = (scope.outer == null) ? null : scope.outer!.component.file;
+		List<MockupElement> t20115_l = scope.use.children;
+		int t20116_n = t20115_l.length;
+		for (int t20117_i = 0; t20117_i < t20116_n; t20117_i++) {
+			MockupElement child = t20115_l[t20117_i];
 			{
 				if ((child.slot ?? "") == name) {
 					this.drawElement(document, child, into);
@@ -530,6 +616,7 @@ final class MockupParser {
 			}
 		}
 		this._scope = scope;
+		this._fileName = file;
 	}
 
 	void readData(MermaidValue entry, YamlSpan span, MockupDocument document) {
@@ -551,11 +638,11 @@ final class MockupParser {
 
 	MockupDataSet? readSet(String name, MermaidValue rows, YamlSpan valueSpan) {
 		MockupDataSet set = MockupDataSet(name);
-		int t19570_s = rows.kind;
-		if (t19570_s == 0) {
+		int t20119_s = rows.kind;
+		if (t20119_s == 0) {
 			return set;
-		} else if (t19570_s == 4) {
-		} else if (t19570_s == 5) {
+		} else if (t20119_s == 4) {
+		} else if (t20119_s == 5) {
 			set.record = this.readRow(rows, 1);
 			return set;
 		} else {
@@ -605,8 +692,8 @@ final class MockupParser {
 			}
 			YamlSpan valueSpan = this._spans.value(entry, i);
 			Int32List seed = Int32List(1);
-			int t19571_p = 0;
-			if (((pair.$2.kind != 3) || (!IntParse.tryParseStringIntOutInt(pair.$2.string, 0, seed))) || (((t19571_p = seed[0]) < 1) || (t19571_p > 1000000))) {
+			int t20120_p = 0;
+			if (((pair.$2.kind != 3) || (!IntParse.tryParseStringIntOutInt(pair.$2.string, 0, seed))) || (((t20120_p = seed[0]) < 1) || (t20120_p > 1000000))) {
 				this.failStringStringYamlSpan("InvalidValue", "A seed is a whole number from 1 to 1000000, such as 'fill: { seed: 2 }'.", valueSpan);
 				continue;
 			}
@@ -624,8 +711,8 @@ final class MockupParser {
 				this.failStringStringYamlSpan("InvalidValue", "The field '${field.$1}' cannot be read as \$field. A field's name is letters, digits and '_', and starts with a letter or '_', such as 'due_date'.", keySpan);
 				continue;
 			}
-			int t19572_p;
-			if (!(((t19572_p = field.$2.kind) == 3) || (t19572_p == 0))) {
+			int t20121_p;
+			if (!(((t20121_p = field.$2.kind) == 3) || (t20121_p == 0))) {
 				YamlSpan valueSpan = this._spans.value(item, f);
 				this.failStringStringYamlSpan("InvalidValue", "A row's values are texts, and the field '${field.$1}' holds a ${(field.$2.kind == 4) ? "list" : "mapping"}. Write it as a text, such as '${field.$1}: 12 of 14'.", valueSpan);
 				continue;
@@ -640,11 +727,11 @@ final class MockupParser {
 		if ((name_n == 0) || (!MockupParser.isFieldStart(name_a[name_o]))) {
 			return false;
 		}
-		Uint16List t19573_a = name_a;
-		int t19574_o = name_o;
-		int t19575_n = name_n;
-		for (int t19576_i = 0; t19576_i < t19575_n; t19576_i++) {
-			int c = t19573_a[t19574_o + t19576_i];
+		Uint16List t20122_a = name_a;
+		int t20123_o = name_o;
+		int t20124_n = name_n;
+		for (int t20125_i = 0; t20125_i < t20124_n; t20125_i++) {
+			int c = t20122_a[t20123_o + t20125_i];
 			{
 				if (!MockupParser.isFieldPart(c)) {
 					return false;
@@ -663,10 +750,10 @@ final class MockupParser {
 	}
 
 	void checkRepeatIds(List<MockupElement> elements, bool repeated) {
-		List<MockupElement> t19577_l = elements;
-		int t19578_n = t19577_l.length;
-		for (int t19579_i = 0; t19579_i < t19578_n; t19579_i++) {
-			MockupElement element = t19577_l[t19579_i];
+		List<MockupElement> t20126_l = elements;
+		int t20127_n = t20126_l.length;
+		for (int t20128_i = 0; t20128_i < t20127_n; t20128_i++) {
+			MockupElement element = t20126_l[t20128_i];
 			{
 				bool under = repeated || (element.each != null);
 				String? id = null;
@@ -689,10 +776,10 @@ final class MockupParser {
 	}
 
 	static bool needsDrawing(List<MockupElement> elements) {
-		List<MockupElement> t19581_l = elements;
-		int t19582_n = t19581_l.length;
-		for (int t19583_i = 0; t19583_i < t19582_n; t19583_i++) {
-			MockupElement element = t19581_l[t19583_i];
+		List<MockupElement> t20130_l = elements;
+		int t20131_n = t20130_l.length;
+		for (int t20132_i = 0; t20132_i < t20131_n; t20132_i++) {
+			MockupElement element = t20130_l[t20132_i];
 			{
 				List<MockupRun>? runs = null;
 				if (((((((((((((element.each != null) || element.isUse) || (element.if_ != null)) || (element.raw != null)) || MockupParser.hasDollar(element.text)) || MockupParser.hasDollar(element.value)) || (element.value == "auto")) || MockupParser.hasDollar(element.placeholder)) || MockupParser.hasDollar(element.name)) || MockupParser.hasDollar(element.alt)) || MockupParser.hasDollar(element.href)) || (((runs = element.runs) != null) && MockupParser.runsHaveDollar(runs!))) || MockupParser.needsDrawing(element.children)) {
@@ -708,10 +795,10 @@ final class MockupParser {
 	}
 
 	static bool runsHaveDollar(List<MockupRun> runs) {
-		List<MockupRun> t19585_l = runs;
-		int t19586_n = t19585_l.length;
-		for (int t19587_i = 0; t19587_i < t19586_n; t19587_i++) {
-			MockupRun run = t19585_l[t19587_i];
+		List<MockupRun> t20134_l = runs;
+		int t20135_n = t20134_l.length;
+		for (int t20136_i = 0; t20136_i < t20135_n; t20136_i++) {
+			MockupRun run = t20134_l[t20136_i];
 			{
 				MockupElement? element = null;
 				List<MockupRun>? inner = null;
@@ -724,10 +811,10 @@ final class MockupParser {
 	}
 
 	void drawAll(MockupDocument document, List<MockupElement> elements, List<MockupElement> into) {
-		List<MockupElement> t19590_l = elements;
-		int t19591_n = t19590_l.length;
-		for (int t19592_i = 0; t19592_i < t19591_n; t19592_i++) {
-			MockupElement element = t19590_l[t19592_i];
+		List<MockupElement> t20139_l = elements;
+		int t20140_n = t20139_l.length;
+		for (int t20141_i = 0; t20141_i < t20140_n; t20141_i++) {
+			MockupElement element = t20139_l[t20141_i];
 			{
 				this.drawElement(document, element, into);
 			}
@@ -748,14 +835,14 @@ final class MockupParser {
 		MockupDataSet? set = null;
 		if ((set = ListMembers.find<MockupDataSet>(document.data, (MockupDataSet set) => set.name == name!)) == null) {
 			List<String> sets = document.data.map((MockupDataSet set) => set.name).toList();
-			String t19596_c;
+			String t20145_c;
 			if (sets.length == 0) {
-				t19596_c = "'${name!}' is not a set, and the source has no 'data'. Write its rows under 'data', such as 'data:' with '  ${name!}:' and '    - { name: Ship the editor }' under it.";
+				t20145_c = "'${name!}' is not a set, and the source has no 'data'. Write its rows under 'data', such as 'data:' with '  ${name!}:' and '    - { name: Ship the editor }' under it.";
 			} else {
-				List<String?> t19595_a = List<String?>.of(<String?>[...sets], growable: false);
-				t19596_c = "'${name!}' is not a set of 'data'. The sets are ${MockupProblems.list(t19595_a, 0, t19595_a.length, "and")}.";
+				List<String?> t20144_a = List<String?>.of(<String?>[...sets], growable: false);
+				t20145_c = "'${name!}' is not a set of 'data'. The sets are ${MockupProblems.list(t20144_a, 0, t20144_a.length, "and")}.";
 			}
-			this.failStringStringIntIntInt("UnknownSet", t19596_c, element.eachAt.line, element.eachAt.column, 0);
+			this.failStringStringIntIntInt("UnknownSet", t20145_c, element.eachAt.line, element.eachAt.column, 0);
 			return;
 		}
 		if (set!.record != null) {
@@ -764,16 +851,16 @@ final class MockupParser {
 		}
 		int count = set!.count ?? set!.rows.length;
 		for (int r = 0; r < count; r++) {
-			MockupRow t19597_c;
+			MockupRow t20146_c;
 			if (set!.count == null) {
-				t19597_c = set!.rows[r];
+				t20146_c = set!.rows[r];
 			} else {
-				MockupRow t19598_new = MockupRow();
-				t19598_new.number = r + 1;
-				t19598_new.seed = document.seed;
-				t19597_c = t19598_new;
+				MockupRow t20147_new = MockupRow();
+				t20147_new.number = r + 1;
+				t20147_new.seed = document.seed;
+				t20146_c = t20147_new;
 			}
-			MockupRow row = t19597_c;
+			MockupRow row = t20146_c;
 			this._rows.add((set!, row));
 			if (this.shown(element)) {
 				this.drawOne(document, element, into);
@@ -793,8 +880,8 @@ final class MockupParser {
 	}
 
 	void add(MockupElement copy, List<MockupElement> into) {
-		String t19599_p;
-		if ((((((t19599_p = copy.tag) == "input") || (t19599_p == "select")) || (t19599_p == "textarea")) && (!copy.isToggle)) && ((copy.value == "auto") || (((this._document!.fillSeed != null) && (copy.value == null)) && (!((copy.tag == "select") && (copy.children.length > 0)))))) {
+		String t20148_p;
+		if ((((((t20148_p = copy.tag) == "input") || (t20148_p == "select")) || (t20148_p == "textarea")) && (!copy.isToggle)) && ((copy.value == "auto") || (((this._document!.fillSeed != null) && (copy.value == null)) && (!((copy.tag == "select") && (copy.children.length > 0)))))) {
 			copy.value = this.madeUp(copy, into);
 		}
 		into.add(copy);
@@ -807,16 +894,16 @@ final class MockupParser {
 		int kind = MockupMadeUp.ofType((control.tag == "input") ? control.type : null);
 		if (kind == 0) {
 			StringBuffer words = StringBuffer((control.id ?? "") ?? "");
-			List<String> t19600_l = control.classes;
-			int t19601_n = t19600_l.length;
-			for (int t19602_i = 0; t19602_i < t19601_n; t19602_i++) {
-				String name = t19600_l[t19602_i];
+			List<String> t20149_l = control.classes;
+			int t20150_n = t20149_l.length;
+			for (int t20151_i = 0; t20151_i < t20150_n; t20151_i++) {
+				String name = t20149_l[t20151_i];
 				{
 					((words..writeCharCode(32))..write(name ?? ""));
 				}
 			}
-			Uint16List t19603_a = chars(words.toString());
-			kind = MockupMadeUp.ofWords(t19603_a, 0, t19603_a.length);
+			Uint16List t20152_a = chars(words.toString());
+			kind = MockupMadeUp.ofWords(t20152_a, 0, t20152_a.length);
 		}
 		if ((kind == 0) && (label != null)) {
 			kind = MockupMadeUp.ofWords(chars(label!), 0, label!.length);
@@ -834,8 +921,8 @@ final class MockupParser {
 			if (sibling.tag == "label") {
 				return MockupParser.textOf(sibling);
 			}
-			String t19605_p;
-			if ((((t19605_p = sibling.tag) == "input") || (t19605_p == "select")) || (t19605_p == "textarea")) {
+			String t20154_p;
+			if ((((t20154_p = sibling.tag) == "input") || (t20154_p == "select")) || (t20154_p == "textarea")) {
 				break;
 			}
 		}
@@ -858,10 +945,10 @@ final class MockupParser {
 			MockupParser.appendRuns(runs!, joined);
 			return joined.toString();
 		}
-		List<MockupElement> t19608_l = element.children;
-		int t19609_n = t19608_l.length;
-		for (int t19610_i = 0; t19610_i < t19609_n; t19610_i++) {
-			MockupElement child = t19608_l[t19610_i];
+		List<MockupElement> t20157_l = element.children;
+		int t20158_n = t20157_l.length;
+		for (int t20159_i = 0; t20159_i < t20158_n; t20159_i++) {
+			MockupElement child = t20157_l[t20159_i];
 			{
 				String? inner = null;
 				if ((inner = MockupParser.textOf(child)) != null) {
@@ -873,23 +960,23 @@ final class MockupParser {
 	}
 
 	static void appendRuns(List<MockupRun> runs, StringBuffer into) {
-		List<MockupRun> t19612_l = runs;
-		int t19613_n = t19612_l.length;
-		for (int t19614_i = 0; t19614_i < t19613_n; t19614_i++) {
-			MockupRun run = t19612_l[t19614_i];
+		List<MockupRun> t20161_l = runs;
+		int t20162_n = t20161_l.length;
+		for (int t20163_i = 0; t20163_i < t20162_n; t20163_i++) {
+			MockupRun run = t20161_l[t20163_i];
 			{
 				String? text = null;
 				if ((text = run.text) != null) {
 					(((into..write(((into.length == 0) ? "" : " ") ?? "")))..write(text! ?? ""));
 				} else {
 					String? inner = null;
-					MockupElement? t19616_p;
-					if (((t19616_p = run.element) != null) && ((inner = t19616_p!.text) != null)) {
+					MockupElement? t20165_p;
+					if (((t20165_p = run.element) != null) && ((inner = t20165_p!.text) != null)) {
 						(((into..write(((into.length == 0) ? "" : " ") ?? "")))..write(inner! ?? ""));
 					} else {
 						List<MockupRun>? nested = null;
-						MockupElement? t19618_p;
-						if (((t19618_p = run.element) != null) && ((nested = t19618_p!.runs) != null)) {
+						MockupElement? t20167_p;
+						if (((t20167_p = run.element) != null) && ((nested = t20167_p!.runs) != null)) {
 							MockupParser.appendRuns(nested!, into);
 						}
 					}
@@ -914,8 +1001,8 @@ final class MockupParser {
 				this.failStringStringIntIntInt("UnknownProp", "'if: ${written!}' names no prop of ${scope!.component.name}, and a component's 'if' reads its props. ${MockupParser.propsOf(scope!.component)}", element.ifAt.line, element.ifAt.column, 0);
 				return false;
 			}
-			String? t19622_p;
-			return (!((((t19622_p = prop[0]) == null) || (t19622_p == "")) || (t19622_p == "false"))) != negated;
+			String? t20171_p;
+			return (!((((t20171_p = prop[0]) == null) || (t20171_p == "")) || (t20171_p == "false"))) != negated;
 		}
 		if (this._rows.length == 0) {
 			this.failStringStringIntIntInt("UnknownField", "'if: ${written!}' reads a field of a row, and the element is under no repeat. Put it under an element with 'each', such as 'each: plans'.", element.ifAt.line, element.ifAt.column, 0);
@@ -926,8 +1013,8 @@ final class MockupParser {
 			this.failStringStringIntIntInt("UnknownField", "'if: ${written!}' names no field of the row. ${this.rowFields()}", element.ifAt.line, element.ifAt.column, 0);
 			return false;
 		}
-		String? t19623_p;
-		return (!((((t19623_p = value[0]) == null) || (t19623_p == "")) || (t19623_p == "false"))) != negated;
+		String? t20172_p;
+		return (!((((t20172_p = value[0]) == null) || (t20172_p == "")) || (t20172_p == "false"))) != negated;
 	}
 
 	MockupElement copyOf(MockupDocument document, MockupElement element) {
@@ -935,6 +1022,7 @@ final class MockupParser {
 		this.count(element);
 		MockupElement copy = MockupElement();
 		copy.tag = element.tag;
+		copy.file = element.file;
 		copy.id = element.id;
 		copy.classes = <String>[...element.classes];
 		copy.style = <MockupDeclaration>[...element.style];
@@ -962,14 +1050,19 @@ final class MockupParser {
 		if ((raw = element.raw) != null) {
 			YamlSpan? shown = null;
 			YamlSpan? toggled = null;
-			List<MockupRawAttribute> t19626_l = raw!;
-			int t19627_n = t19626_l.length;
-			for (int t19628_i = 0; t19628_i < t19627_n; t19628_i++) {
-				MockupRawAttribute attribute = t19626_l[t19628_i];
+			List<MockupRawAttribute> t20175_l = raw!;
+			int t20176_n = t20175_l.length;
+			for (int t20177_i = 0; t20177_i < t20176_n; t20177_i++) {
+				MockupRawAttribute attribute = t20175_l[t20177_i];
 				{
 					String? text = null;
 					if ((text = this.fill(attribute.text, attribute.valueAt.line, attribute.valueAt.column)) != null) {
-						int read = this.readAttribute(copy, element.tag, attribute.name, MermaidValue.fromString(text!), attribute.keyAt, attribute.valueAt);
+						int read = 0;
+						if (attribute.html && (attribute.name == "in")) {
+							this.readInWords(copy, text!, attribute.valueAt);
+						} else {
+							read = this.readAttribute(copy, element.tag, attribute.name, MermaidValue.fromString(text!), attribute.keyAt, attribute.valueAt);
+						}
 						if (read == 1) {
 							shown = shown ?? attribute.keyAt;
 						} else if (read == 2) {
@@ -995,10 +1088,10 @@ final class MockupParser {
 
 	List<MockupRun> fillRuns(List<MockupRun> runs, MockupElement owner) {
 		List<MockupRun> filled = <MockupRun>[];
-		List<MockupRun> t19630_l = runs;
-		int t19631_n = t19630_l.length;
-		for (int t19632_i = 0; t19632_i < t19631_n; t19632_i++) {
-			MockupRun run = t19630_l[t19632_i];
+		List<MockupRun> t20179_l = runs;
+		int t20180_n = t20179_l.length;
+		for (int t20181_i = 0; t20181_i < t20180_n; t20181_i++) {
+			MockupRun run = t20179_l[t20181_i];
 			{
 				MockupElement? element = null;
 				if ((element = run.element) == null) {
@@ -1008,6 +1101,7 @@ final class MockupParser {
 				this.count(element!);
 				MockupElement copy = MockupElement();
 				copy.tag = element!.tag;
+				copy.file = element!.file;
 				copy.classes = <String>[...element!.classes];
 				copy.line = element!.line;
 				copy.column = element!.column;
@@ -1027,7 +1121,7 @@ final class MockupParser {
 		if ((text == null) || (!text!.contains(String.fromCharCode(36)))) {
 			return text;
 		}
-		int t19635_b = text!.length;
+		int t20184_b = text!.length;
 		StringBuffer filled = StringBuffer();
 		for (int i = 0; i < text!.length; i++) {
 			int c = text!.codeUnitAt(i);
@@ -1066,21 +1160,21 @@ final class MockupParser {
 					(filled..writeCharCode(c));
 					continue;
 				}
-				int t19636_o = inside_o;
-				int t19637_n = inside_n;
+				int t20185_o = inside_o;
+				int t20186_n = inside_n;
 				field_a = inside_a;
-				field_o = t19636_o;
-				field_n = t19637_n;
+				field_o = t20185_o;
+				field_n = t20186_n;
 				end = close + 1;
 			} else {
 				while ((end < text!.length) && MockupParser.isFieldPart(text!.codeUnitAt(end))) {
 					end++;
 				}
-				int t19638_o = i + 1;
-				int t19639_n = (end - i) - 1;
+				int t20187_o = i + 1;
+				int t20188_n = (end - i) - 1;
 				field_a = chars(text!);
-				field_o = t19638_o;
-				field_n = t19639_n;
+				field_o = t20187_o;
+				field_n = t20188_n;
 				if (((((end + 1) < text!.length) && (text!.codeUnitAt(end) == 46)) && MockupParser.isFieldStart(text!.codeUnitAt(end + 1))) && this.isSet(field_a, field_o, field_n)) {
 					int memberEnd = end + 1;
 					while ((memberEnd < text!.length) && MockupParser.isFieldPart(text!.codeUnitAt(memberEnd))) {
@@ -1106,10 +1200,10 @@ final class MockupParser {
 		if ((this._document == null) || (this._scope != null)) {
 			return false;
 		}
-		List<MockupDataSet> t19640_l = this._document!.data;
-		int t19641_n = t19640_l.length;
-		for (int t19642_i = 0; t19642_i < t19641_n; t19642_i++) {
-			MockupDataSet set = t19640_l[t19642_i];
+		List<MockupDataSet> t20189_l = this._document!.data;
+		int t20190_n = t20189_l.length;
+		for (int t20191_i = 0; t20191_i < t20190_n; t20191_i++) {
+			MockupDataSet set = t20189_l[t20191_i];
 			{
 				if (CharSpan.sequenceEqual(name_a, name_o, name_n, chars(set.name), 0, set.name.length)) {
 					return true;
@@ -1123,10 +1217,10 @@ final class MockupParser {
 		String written = "\$${String.fromCharCodes(name_a, name_o, name_o + name_n)}.${String.fromCharCodes(field_a, field_o, field_o + field_n)}";
 		MockupDataSet? set = null;
 		List<String> records = <String>[];
-		List<MockupDataSet> t19643_l = this._document!.data;
-		int t19644_n = t19643_l.length;
-		for (int t19645_i = 0; t19645_i < t19644_n; t19645_i++) {
-			MockupDataSet each = t19643_l[t19645_i];
+		List<MockupDataSet> t20192_l = this._document!.data;
+		int t20193_n = t20192_l.length;
+		for (int t20194_i = 0; t20194_i < t20193_n; t20194_i++) {
+			MockupDataSet each = t20192_l[t20194_i];
 			{
 				if (CharSpan.sequenceEqual(name_a, name_o, name_n, chars(each.name), 0, each.name.length)) {
 					set = each;
@@ -1145,26 +1239,26 @@ final class MockupParser {
 		if (record!.tryGet(field_a, field_o, field_n, value)) {
 			return value[0];
 		}
-		String t19648_c;
+		String t20197_c;
 		if (record!.fields.length == 0) {
-			t19648_c = "It has no fields.";
+			t20197_c = "It has no fields.";
 		} else {
-			List<String?> t19647_a = List<String?>.of(<String?>[...record!.fields], growable: false);
-			t19648_c = "Its fields are ${MockupProblems.list(t19647_a, 0, t19647_a.length, "and")}.";
+			List<String?> t20196_a = List<String?>.of(<String?>[...record!.fields], growable: false);
+			t20197_c = "Its fields are ${MockupProblems.list(t20196_a, 0, t20196_a.length, "and")}.";
 		}
-		this.failStringStringIntIntInt("UnknownField", "'${written}' is not a field of the set '${set!.name}'. ${t19648_c}", line, column, 0);
+		this.failStringStringIntIntInt("UnknownField", "'${written}' is not a field of the set '${set!.name}'. ${t20197_c}", line, column, 0);
 		return null;
 	}
 
 	static String records(List<String> records) {
-		String t19650_c;
+		String t20199_c;
 		if (records.length == 0) {
-			t19650_c = "The source has no set that is one record.";
+			t20199_c = "The source has no set that is one record.";
 		} else {
-			List<String?> t19649_a = List<String?>.of(<String?>[...records], growable: false);
-			t19650_c = "The sets that are one record are ${MockupProblems.list(t19649_a, 0, t19649_a.length, "and")}.";
+			List<String?> t20198_a = List<String?>.of(<String?>[...records], growable: false);
+			t20199_c = "The sets that are one record are ${MockupProblems.list(t20198_a, 0, t20198_a.length, "and")}.";
 		}
-		return t19650_c;
+		return t20199_c;
 	}
 
 	bool tryField(Uint16List field_a, int field_o, int field_n, List<String?> value) {
@@ -1196,10 +1290,10 @@ final class MockupParser {
 			this.failStringStringIntIntInt("UnknownProp", "${read} ${MockupParser.propsOf(scope!.component)}", line, column, 0);
 		} else if (member > 0) {
 			List<String> records = <String>[];
-			List<MockupDataSet> t19653_l = (this._document == null) ? (<MockupDataSet>[]) : this._document!.data;
-			int t19654_n = t19653_l.length;
-			for (int t19655_i = 0; t19655_i < t19654_n; t19655_i++) {
-				MockupDataSet set = t19653_l[t19655_i];
+			List<MockupDataSet> t20202_l = (this._document == null) ? (<MockupDataSet>[]) : this._document!.data;
+			int t20203_n = t20202_l.length;
+			for (int t20204_i = 0; t20204_i < t20203_n; t20204_i++) {
+				MockupDataSet set = t20202_l[t20204_i];
 				{
 					if (set.record != null) {
 						records.add(set.name);
@@ -1217,24 +1311,932 @@ final class MockupParser {
 	String rowFields() {
 		StringBuffer text = StringBuffer();
 		for (int i = this._rows.length - 1; i >= 0; i--) {
-			(MockupDataSet, MockupRow) t19656_t = this._rows[i];
-			MockupDataSet? set = t19656_t.$1;
-			MockupRow? row = t19656_t.$2;
+			(MockupDataSet, MockupRow) t20205_t = this._rows[i];
+			MockupDataSet? set = t20205_t.$1;
+			MockupRow? row = t20205_t.$2;
 			(((((text..write(((i == (this._rows.length - 1)) ? "The row of '" : ((i == 0) ? ", and the row of '" : ", the row of '")) ?? "")))..write(set!.name ?? "")))..write("' has " ?? ""));
-			String t19658_c;
+			String t20207_c;
 			if (row!.fields.length == 0) {
-				t19658_c = "no fields";
+				t20207_c = "no fields";
 			} else {
-				List<String?> t19657_a = List<String?>.of(<String?>[...row!.fields], growable: false);
-				t19658_c = MockupProblems.list(t19657_a, 0, t19657_a.length, "and");
+				List<String?> t20206_a = List<String?>.of(<String?>[...row!.fields], growable: false);
+				t20207_c = MockupProblems.list(t20206_a, 0, t20206_a.length, "and");
 			}
-			(text..write(t19658_c ?? ""));
+			(text..write(t20207_c ?? ""));
 		}
 		return (text..writeCharCode(46)).toString();
 	}
 
+	static MockupFile? parseFile(String name, String text, int kind, MockupParseContext context) {
+		MockupParser parser = MockupParser.ofCharSpanMockupParseContext(chars(text), 0, text.length, context);
+		parser._fileName = name;
+		return parser.readFile(name, text, kind);
+	}
+
+	MockupFile? readFile(String name, String text, int kind) {
+		Int32List line = Int32List(1);
+		MermaidValue? value = null;
+		if ((value = this.readYaml(line)) == null) {
+			return null;
+		}
+		String kindName = MockupFiles.kindName(kind);
+		String keys = (kind == 0) ? "style" : "style, components and use";
+		int t20209_p;
+		if (!(((t20209_p = value!.kind) == 0) || (t20209_p == 5))) {
+			this.failStringStringIntIntInt("Yaml", "A ${kindName}'s body is a mapping of ${keys}, such as 'style: |' with '  .card { padding: 16px }' under it.", line[0] + 1, 1, 0);
+			return null;
+		}
+		MockupFile file = MockupFile(name, text, kind);
+		file.palette = "wireframe";
+		MockupDocument scratch = MockupDocument();
+		int styleLine = line[0];
+		int styleColumn = 1;
+		for (int i = 0; (value!.kind == 5) && (i < value!.entries.length); i++) {
+			(String, MermaidValue) pair = value!.entryAt(i);
+			String key = pair.$1;
+			MermaidValue entry = pair.$2;
+			YamlSpan keySpan = this._spans.key(value!, i);
+			YamlSpan valueSpan = this._spans.value(value!, i);
+			if (key == "style") {
+				int t20210_d = keySpan.line;
+				int t20211_d = keySpan.column;
+				styleLine = t20210_d;
+				styleColumn = t20211_d;
+				String? css = null;
+				if ((css = this.text(entry, "style", valueSpan)) != null) {
+					MockupCssReader.readRules(chars(css!), 0, css!.length, this.textPlace(valueSpan), file.rules, this._context.add, null);
+				}
+			} else if ((key == "components") && (kind == 1)) {
+				this.readComponents(entry, valueSpan, scratch);
+			} else if ((key == "use") && (kind == 1)) {
+				this.readUses(entry, valueSpan, file.uses);
+			} else if (key == "components") {
+				this.failStringStringYamlSpan("UnknownKey", "A preset styles the tags and the classes, and defines no components. Put them in a library, which a source names in 'use'.", keySpan);
+			} else if (key == "use") {
+				this.failStringStringYamlSpan("UnknownKey", "A preset styles the tags and the classes, and uses no library. A source names its libraries in 'use'.", keySpan);
+			} else if ((key == "body") || (key == "html")) {
+				this.failStringStringYamlSpan("UnknownKey", (kind == 0) ? "A preset styles the tags and the classes, and draws nothing by itself, so it has no '${key}'." : "A library draws nothing by itself, so it has no '${key}'. A source that names it in 'use' draws its components.", keySpan);
+			} else {
+				String ofSource = (ArrayIndexOf.indexOfStringArrayString(MockupParser.BodyKeys, key) >= 0) ? "'${key}' is a key of a source" : "'${key}' is not a key of a mockup";
+				this.failStringStringYamlSpan("UnknownKey", "${ofSource}, and a ${kindName} holds ${keys}.", keySpan);
+			}
+		}
+		List<(MockupElement, List<(String, int, int)>, bool)> t20213_l = this._ins;
+		int t20214_n = t20213_l.length;
+		for (int t20215_i = 0; t20215_i < t20214_n; t20215_i++) {
+			(MockupElement, List<(String, int, int)>, bool) t20216_e = t20213_l[t20215_i];
+			List<(String, int, int)> names = t20216_e.$2;
+			{
+				(String, int, int) t20217_t = names![0];
+				String? state = t20217_t.$1;
+				int inLine = t20217_t.$2;
+				int inColumn = t20217_t.$3;
+				this.failStringStringIntIntInt("UnknownState", "'in: ${state!}' names a state of a source, and a library has no states, so the body of its component takes no 'in'. Give 'in' to the use, as '- PlanCard: { in: ${state!} }'.", inLine, inColumn, 0);
+			}
+		}
+		if (kind == 0) {
+			this.checkClasses(file, styleLine, styleColumn);
+		}
+		bool problem = this._failed;
+		List<MermaidDiagnostic> t20218_l = this._context.diagnostics;
+		int t20219_n = t20218_l.length;
+		for (int t20220_i = 0; t20220_i < t20219_n; t20220_i++) {
+			MermaidDiagnostic diagnostic = t20218_l[t20220_i];
+			{
+				problem |= diagnostic.severity == 0;
+			}
+		}
+		if (problem) {
+			return null;
+		}
+		MockupParser.setFileOfRules(file.rules, name);
+		List<MockupComponent> t20221_l = scratch.components;
+		int t20222_n = t20221_l.length;
+		for (int t20223_i = 0; t20223_i < t20222_n; t20223_i++) {
+			MockupComponent component = t20221_l[t20223_i];
+			{
+				MockupParser.setFileOfRules(component.rules, name);
+				MockupElement? root = null;
+				if ((root = component.root) != null) {
+					MockupParser.setFileOfElement(root!, name);
+				}
+				file.components.add(component);
+			}
+		}
+		return file;
+	}
+
+	void checkClasses(MockupFile file, int line, int column) {
+		Set<String> named = <String>{};
+		List<MockupRule> t20225_l = file.rules;
+		int t20226_n = t20225_l.length;
+		for (int t20227_i = 0; t20227_i < t20226_n; t20227_i++) {
+			MockupRule rule = t20225_l[t20227_i];
+			{
+				List<MockupSelector> t20228_l = rule.selectors;
+				int t20229_n = t20228_l.length;
+				for (int t20230_i = 0; t20230_i < t20229_n; t20230_i++) {
+					MockupSelector selector = t20228_l[t20230_i];
+					{
+						List<MockupCompound> t20231_l = selector.compounds;
+						int t20232_n = t20231_l.length;
+						for (int t20233_i = 0; t20233_i < t20232_n; t20233_i++) {
+							MockupCompound compound = t20231_l[t20233_i];
+							{
+								List<String> t20234_b = compound.classes;
+								named.addAll(t20234_b);
+							}
+						}
+					}
+				}
+			}
+		}
+		List<String> missing = <String>[];
+		List<(List<String?>, String)?> t20235_l = MockupPresets.ClassGroups;
+		int t20236_n = t20235_l.length;
+		for (int t20237_i = 0; t20237_i < t20236_n; t20237_i++) {
+			(List<String?>, String) t20238_e = t20235_l[t20237_i]!;
+			List<String?> classes = t20238_e.$1;
+			{
+				List<String?> t20239_a = classes!;
+				int t20240_o = 0;
+				int t20241_n = classes!.length;
+				for (int t20242_i = 0; t20242_i < t20241_n; t20242_i++) {
+					String name = t20239_a[t20240_o + t20242_i]!;
+					{
+						if (!named.contains(name)) {
+							missing.add(".${name}");
+						}
+					}
+				}
+			}
+		}
+		if (missing.length > 0) {
+			List<String?> t20243_a = List<String?>.of(<String?>[...missing], growable: false);
+			this.failStringStringIntIntInt("InvalidValue", "A preset styles every class a source may use, so a source changes its preset without changing its tree, and this one has no rule for ${MockupProblems.list(t20243_a, 0, t20243_a.length, "and")}. Give each a rule in 'style', such as '${missing[0]} { padding: 4px }'.", line, column, 0);
+		}
+	}
+
+	static void setFileOfRules(List<MockupRule> rules, String name) {
+		List<MockupRule> t20244_l = rules;
+		int t20245_n = t20244_l.length;
+		for (int t20246_i = 0; t20246_i < t20245_n; t20246_i++) {
+			MockupRule rule = t20244_l[t20246_i];
+			{
+				MockupParser.setFileOfDeclarations(rule.declarations, name);
+			}
+		}
+	}
+
+	static void setFileOfDeclarations(List<MockupDeclaration> declarations, String name) {
+		for (int i = 0; i < declarations.length; i++) {
+			MockupDeclaration declaration = declarations[i];
+			declarations[i] = declaration.in_(name);
+		}
+	}
+
+	static void setFileOfElement(MockupElement element, String name) {
+		MockupParser.setFileOfDeclarations(element.style, name);
+		List<MockupElement> t20247_l = element.children;
+		int t20248_n = t20247_l.length;
+		for (int t20249_i = 0; t20249_i < t20248_n; t20249_i++) {
+			MockupElement child = t20247_l[t20249_i];
+			{
+				MockupParser.setFileOfElement(child, name);
+			}
+		}
+	}
+
+	void readUses(MermaidValue entry, YamlSpan span, List<MockupNamed> into) {
+		if (entry.kind == 3) {
+			this.addUse(StringTrim.trimString(entry.string), span, into);
+			return;
+		}
+		if (entry.kind == 0) {
+			return;
+		}
+		if (entry.kind != 4) {
+			this.failStringStringYamlSpan("InvalidValue", "'use' is a list of the names of libraries, such as 'use: [app]'.", span);
+			return;
+		}
+		for (int i = 0; i < entry.items.length; i++) {
+			YamlSpan place = this._spans.item(entry, i);
+			if (entry.items[i].kind != 3) {
+				this.failStringStringYamlSpan("InvalidValue", "A library of 'use' is a name, such as 'app'.", place);
+				continue;
+			}
+			this.addUse(StringTrim.trimString(entry.items[i].string), place, into);
+		}
+	}
+
+	void addUse(String name, YamlSpan place, List<MockupNamed> into) {
+		if (!CssText.isIdentifier(chars(name), 0, name.length)) {
+			this.failStringStringYamlSpan("InvalidValue", "'${name}' is not a library's name. 'use' names libraries the host gives, such as 'use: [app]', and never a path.", place);
+			return;
+		}
+		if (into.any((MockupNamed use) => use.name == name)) {
+			this.failStringStringYamlSpan("InvalidValue", "'use' names the library '${name}' twice. Name each library once.", place);
+			return;
+		}
+		into.add(MockupNamed.ofStringIntInt(name, place.line, place.column));
+	}
+
+	void resolveFiles(MockupDocument document, bool presetWritten) {
+		MockupFiles files = this._context.files;
+		document.files = files;
+		document.defaultPreset = files.defaultPreset;
+		if (!presetWritten) {
+			document.preset = files.defaultPreset;
+		}
+		document.presetFile = files.preset(document.preset);
+		List<String> names = <String>[];
+		MockupLibrary? standard = null;
+		if ((standard = files.library("standard")) != null) {
+			document.libraries.add(standard!.file);
+		}
+		List<String?> t20251_a = files.defaultLibraries;
+		int t20252_o = 0;
+		int t20253_n = files.defaultLibraries.length;
+		for (int t20254_i = 0; t20254_i < t20253_n; t20254_i++) {
+			String name = t20251_a[t20252_o + t20254_i]!;
+			{
+				MockupLibrary? library_ = null;
+				if ((library_ = files.library(name)) != null) {
+					MockupFiles.merge(library_!, document.libraries, document.visible, names, null, MockupNamed(), document.shadowed);
+				}
+			}
+		}
+		List<MockupNamed> t20256_l = document.uses;
+		int t20257_n = t20256_l.length;
+		for (int t20258_i = 0; t20258_i < t20257_n; t20258_i++) {
+			MockupNamed use = t20256_l[t20258_i];
+			{
+				if (ArrayIndexOf.indexOfStringArrayString(files.defaultLibraries, use.name) >= 0) {
+					continue;
+				}
+				MockupLibrary? library_ = null;
+				if ((library_ = files.library(use.name)) == null) {
+					this.failStringStringIntIntInt("UnknownLibrary", "'${use.name}' is not a library. ${MockupFiles.librariesSentence(files.libraryNames())}", use.line, use.column, 0);
+					continue;
+				}
+				MockupFiles.merge(library_!, document.libraries, document.visible, names, null, use, document.shadowed);
+			}
+		}
+	}
+
+	static void checkLibrary(MockupLibrary library_, MockupParseContext context) {
+		MockupParser parser = MockupParser.ofCharSpanMockupParseContext(chars(library_.file.text), 0, library_.file.text.length, context);
+		parser._fileName = library_.file.name;
+		parser._library = library_;
+		parser.checkFile(library_.file);
+	}
+
+	void checkFile(MockupFile file) {
+		MockupDocument document = MockupDocument();
+		document.components = file.components;
+		this.checkUsesMockupDocument(document);
+		List<MockupComponent> t20260_l = file.components;
+		int t20261_n = t20260_l.length;
+		for (int t20262_i = 0; t20262_i < t20261_n; t20262_i++) {
+			MockupComponent component = t20260_l[t20262_i];
+			{
+				MockupElement? root = null;
+				if ((root = component.root) == null) {
+					continue;
+				}
+				MockupRow props = MockupRow();
+				List<MockupProp> t20264_l = component.props;
+				int t20265_n = t20264_l.length;
+				for (int t20266_i = 0; t20266_i < t20265_n; t20266_i++) {
+					MockupProp prop = t20264_l[t20266_i];
+					{
+						props.fields.add(prop.name);
+						props.values.add("");
+					}
+				}
+				this._scope = MockupUseScope(component, props, root!, null);
+				this.checkReadsMockupElement(root!);
+				this._scope = null;
+			}
+		}
+	}
+
+	void checkReadsMockupElement(MockupElement element) {
+		this._context.checkpoint.check(0, 0);
+		this.shown(element);
+		this.fill(element.text, element.line, element.column);
+		this.fill(element.value, element.line, element.column);
+		this.fill(element.placeholder, element.line, element.column);
+		this.fill(element.name, element.line, element.column);
+		this.fill(element.alt, element.line, element.column);
+		this.fill(element.href, element.line, element.column);
+		List<MockupRawAttribute> t20267_l = element.raw ?? (<MockupRawAttribute>[]);
+		int t20268_n = t20267_l.length;
+		for (int t20269_i = 0; t20269_i < t20268_n; t20269_i++) {
+			MockupRawAttribute attribute = t20267_l[t20269_i];
+			{
+				this.fill(attribute.text, attribute.valueAt.line, attribute.valueAt.column);
+			}
+		}
+		List<MockupRawAttribute> t20270_l = element.props ?? (<MockupRawAttribute>[]);
+		int t20271_n = t20270_l.length;
+		for (int t20272_i = 0; t20272_i < t20271_n; t20272_i++) {
+			MockupRawAttribute given = t20270_l[t20272_i];
+			{
+				this.fill(given.text, given.valueAt.line, given.valueAt.column);
+			}
+		}
+		List<MockupRun>? runs = null;
+		if ((runs = element.runs) != null) {
+			this.checkReadsListMockupElement(runs!, element);
+		}
+		List<MockupElement> t20274_l = element.children;
+		int t20275_n = t20274_l.length;
+		for (int t20276_i = 0; t20276_i < t20275_n; t20276_i++) {
+			MockupElement child = t20274_l[t20276_i];
+			{
+				this.checkReadsMockupElement(child);
+			}
+		}
+	}
+
+	void checkReadsListMockupElement(List<MockupRun> runs, MockupElement owner) {
+		List<MockupRun> t20277_l = runs;
+		int t20278_n = t20277_l.length;
+		for (int t20279_i = 0; t20279_i < t20278_n; t20279_i++) {
+			MockupRun run = t20277_l[t20279_i];
+			{
+				MockupElement? element = null;
+				if ((element = run.element) == null) {
+					this.fill(run.text, owner.line, owner.column);
+					continue;
+				}
+				this.fill(element!.text, element!.line, element!.column);
+				this.fill(element!.href, element!.line, element!.column);
+				List<MockupRun>? inner = null;
+				if ((inner = element!.runs) != null) {
+					this.checkReadsListMockupElement(inner!, element!);
+				}
+			}
+		}
+	}
+
+	void readHtml(MermaidValue entry, YamlSpan span, MockupDocument document) {
+		if (entry.kind != 3) {
+			this.failStringStringYamlSpan("InvalidValue", "'html' is the element tree as HTML text, in a '|' block, such as 'html: |' with '  <h1>Plans</h1>' under it.", span);
+			return;
+		}
+		document.htmlForm = true;
+		MockupTextPlace place = this.textPlace(span);
+		List<MermaidDiagnostic> problems = <MermaidDiagnostic>[];
+		List<HtmlNode> nodes = HtmlReader.read(chars(entry.string), 0, entry.string.length, problems, this._context.limits, place.line, place.column, place.indent, this._context.checkpoint);
+		List<MermaidDiagnostic> t20282_l = problems;
+		int t20283_n = t20282_l.length;
+		for (int t20284_i = 0; t20284_i < t20283_n; t20284_i++) {
+			MermaidDiagnostic problem = t20282_l[t20284_i];
+			{
+				MermaidDiagnostic t20285_new = problem.copy();
+				t20285_new.code = "Html";
+				this._context.add(t20285_new);
+			}
+		}
+		this._htmlIndent = place.indent;
+		this.readHtmlStyles(nodes, document);
+		this.readHtmlChildren(this.visible(nodes), document.body, false);
+		this._htmlIndent = -1;
+	}
+
+	static void readConverted(List<HtmlNode> nodes, List<MockupElement> body, MockupParseContext context, MockupFromHtml converter) {
+		MockupParser parser = MockupParser.ofCharSpanMockupParseContext(Uint16List.fromList([]), 0, 0, context);
+		parser._converter = converter;
+		parser._htmlIndent = 0;
+		parser.readHtmlChildren(nodes, body, false);
+	}
+
+	void readHtmlStyles(List<HtmlNode> nodes, MockupDocument document) {
+		List<HtmlNode> t20286_l = nodes;
+		int t20287_n = t20286_l.length;
+		for (int t20288_i = 0; t20288_i < t20287_n; t20288_i++) {
+			HtmlNode node = t20286_l[t20288_i];
+			{
+				HtmlElement? element = null;
+				if ((element = node is HtmlElement ? node as HtmlElement : null) == null) {
+					continue;
+				}
+				if (!element!.is_("style")) {
+					this.readHtmlStyles(element!.children, document);
+					continue;
+				}
+				if (element!.attributes.length > 0) {
+					HtmlAttribute attribute = element!.attributes[0];
+					this.failStringStringYamlSpan("UnknownAttribute", "A <style> block takes no attribute, and '${attribute.name}' is one. Write its rules alone between <style> and </style>.", MockupParser.keyOf(attribute));
+				}
+				HtmlText? text = null;
+				HtmlNode t20290_p;
+				List<HtmlNode> t20289_p;
+				if (!(((t20289_p = element!.children) != null) && ((t20289_p.length == 1) && ((text = ((t20290_p = t20289_p[0]) is HtmlText) ? (t20290_p as HtmlText?) : null) != null)))) {
+					continue;
+				}
+				String css = text!.text;
+				int line = text!.line;
+				int column = text!.column;
+				int lineBreak = css.startsWith("\r\n") ? 2 : (css.startsWith(String.fromCharCode(10)) ? 1 : 0);
+				if (lineBreak > 0) {
+					css = css.substring(lineBreak, css.length);
+					line++;
+					column = this._htmlIndent + 1;
+				}
+				int end = css.length;
+				int t20291_p;
+				while ((end > 0) && (((t20291_p = css.codeUnitAt(end - 1)) == 32) || (t20291_p == 9))) {
+					end--;
+				}
+				if ((end == 0) || (css.codeUnitAt(end - 1) == 10)) {
+					css = css.substring(0, end);
+				}
+				if (css.length == 0) {
+					continue;
+				}
+				MockupCssReader.readRules(chars(css), 0, css.length, MockupTextPlace.ofIntIntInt(line, column, this._htmlIndent), document.rules, this._context.add, null);
+				document.styleText = ((document.styleText.length == 0) || document.styleText.endsWith(String.fromCharCode(10))) ? "${document.styleText}${css}" : "${document.styleText}\n${css}";
+			}
+		}
+	}
+
+	List<HtmlNode> visible(List<HtmlNode> nodes) {
+		List<HtmlNode> visible = <HtmlNode>[];
+		List<HtmlNode> t20292_l = nodes;
+		int t20293_n = t20292_l.length;
+		for (int t20294_i = 0; t20294_i < t20293_n; t20294_i++) {
+			HtmlNode node = t20292_l[t20294_i];
+			{
+				HtmlElement? element = null;
+				if (((element = node is HtmlElement ? node as HtmlElement : null) != null) && (((element!.is_("style") || element!.is_("script")) || element!.is_("template")) || element!.is_("noscript"))) {
+					if (!element!.is_("style")) {
+						this.failStringStringYamlSpan("UnknownTag", "'<${element!.name}>' is not drawn, because a mockup runs no script. Write what the screen shows as elements, and each state it can be in in 'states'.", MockupParser.tagSpan(element!));
+					}
+					continue;
+				}
+				visible.add(node);
+			}
+		}
+		return visible;
+	}
+
+	void readHtmlChildren(List<HtmlNode> nodes, List<MockupElement> into, bool keep) {
+		int start = -1;
+		bool hasText = false;
+		for (int i = 0; i < nodes.length; i++) {
+			HtmlNode node = nodes[i];
+			HtmlText? text = null;
+			if ((text = node is HtmlText ? node as HtmlText : null) != null) {
+				start = (start < 0) ? i : start;
+				hasText |= !MockupParser.isBlank(text!.text);
+				continue;
+			}
+			HtmlElement element = node as HtmlElement;
+			if (MockupParser.isInline(element)) {
+				start = (start < 0) ? i : start;
+				continue;
+			}
+			this.readHtmlGroup(nodes, start, i, hasText, into, keep);
+			start = -1;
+			hasText = false;
+			this.readHtmlElement(element, into, keep);
+		}
+		this.readHtmlGroup(nodes, start, nodes.length, hasText, into, keep);
+	}
+
+	void readHtmlGroup(List<HtmlNode> nodes, int start, int end, bool hasText, List<MockupElement> into, bool keep) {
+		if (start < 0) {
+			return;
+		}
+		if (!hasText) {
+			for (int i = start; i < end; i++) {
+				HtmlElement? element = null;
+				HtmlNode t20295_p;
+				if ((element = ((t20295_p = nodes[i]) is HtmlElement) ? (t20295_p as HtmlElement?) : null) != null) {
+					this.readHtmlElement(element!, into, keep);
+				}
+			}
+			return;
+		}
+		int first = start;
+		HtmlText? blank = null;
+		HtmlNode t20296_p;
+		while (((blank = ((t20296_p = nodes[first]) is HtmlText) ? (t20296_p as HtmlText?) : null) != null) && MockupParser.isBlank(blank!.text)) {
+			first++;
+		}
+		HtmlNode place = nodes[first];
+		this.countHtmlElement(place.line, place.column);
+		MockupElement span = MockupElement();
+		span.tag = "span";
+		span.line = place.line;
+		span.column = place.column;
+		span.file = this._fileName;
+		bool inline = false;
+		for (int i = start; i < end; i++) {
+			inline |= nodes[i] is HtmlElement;
+		}
+		if (inline) {
+			span.runs = this.readHtmlRuns(nodes, start, end);
+		} else {
+			span.text = MockupParser.collapse(MockupParser.joinedText(ListMembers.getRange<HtmlNode>(nodes, start, end - start)));
+		}
+		into.add(span);
+	}
+
+	void readHtmlElement(HtmlElement html, List<MockupElement> into, bool keep) {
+		this._context.checkpoint.check(0, 0);
+		this.countHtmlElement(html.line, html.column);
+		YamlSpan tagSpan = MockupParser.tagSpan(html);
+		MockupElement? element = null;
+		if ((element = this.readHtmlKey(html, false)) == null) {
+			return;
+		}
+		List<HtmlNode> nodes = this.visible(html.children);
+		if (element!.isUse) {
+			this.readHtmlUse(html, element!, nodes, keep);
+			into.add(element!);
+			return;
+		}
+		YamlSpan? shown = null;
+		YamlSpan? toggled = null;
+		List<HtmlAttribute> t20299_l = html.attributes;
+		int t20300_n = t20299_l.length;
+		for (int t20301_i = 0; t20301_i < t20300_n; t20301_i++) {
+			HtmlAttribute attribute = t20299_l[t20301_i];
+			{
+				String name = InvariantCase.toLowerInvariantString(attribute.name);
+				YamlSpan keySpan = MockupParser.keyOf(attribute);
+				if (name == "id") {
+					this.readHtmlId(element!, attribute);
+					continue;
+				}
+				if ((name == "text") || (name == "children")) {
+					this.failStringStringYamlSpan("UnknownAttribute", "'${name}' is not an attribute of the html form. Write the element's ${name} between its start tag and its end tag.", keySpan);
+					continue;
+				}
+				int read = this.readCheckedAttribute(element!, element!.tag, name, MermaidValue.fromString(MockupParser.htmlValue(name, attribute)), keySpan, MockupParser.valueOf(attribute));
+				if (read == 1) {
+					shown = shown ?? keySpan;
+				} else if (read == 2) {
+					toggled = keySpan;
+				}
+			}
+		}
+		this.readHtmlContent(element!, nodes, keep || (element!.tag == "pre"));
+		if ((element!.tag == "icon") && CharIsWhiteSpace.isNullOrWhiteSpace(element!.name)) {
+			this.failStringStringYamlSpan("InvalidElement", "An icon needs its name, such as '<icon name=\"search\"></icon>'.", tagSpan);
+		}
+		if (element!.raw == null) {
+			this.checkToggle(element!, shown, toggled);
+		}
+		if (this._converter != null) {
+			this._converter!.mapped(html, element!);
+		}
+		into.add(element!);
+	}
+
+	void readHtmlContent(MockupElement element, List<HtmlNode> nodes, bool keep) {
+		bool hasText = false;
+		bool hasElement = false;
+		bool hasBlock = false;
+		HtmlNode? place = null;
+		List<HtmlNode> t20302_l = nodes;
+		int t20303_n = t20302_l.length;
+		for (int t20304_i = 0; t20304_i < t20303_n; t20304_i++) {
+			HtmlNode node = t20302_l[t20304_i];
+			{
+				HtmlText? text = null;
+				if ((text = node is HtmlText ? node as HtmlText : null) != null) {
+					if (!MockupParser.isBlank(text!.text)) {
+						hasText = true;
+						place = place ?? node;
+					}
+					continue;
+				}
+				hasElement = true;
+				hasBlock |= !MockupParser.isInline(node as HtmlElement);
+				place = place ?? node;
+			}
+		}
+		if (place == null) {
+			return;
+		}
+		YamlSpan at = YamlSpan.ofIntIntInt(place!.line, place!.column, 0);
+		if ((element.tag == "textarea") && (!hasElement)) {
+			if (element.value != null) {
+				this.failStringStringYamlSpan("InvalidElement", "A textarea's value is its text or its 'value' attribute, and this one has both. Keep one.", at);
+				return;
+			}
+			this.readAttribute(element, element.tag, "value", MermaidValue.fromString(MockupParser.joinedText(nodes)), at, at);
+			return;
+		}
+		if ((element.tag == "icon") && (!hasElement)) {
+			if (element.name != null) {
+				this.failStringStringYamlSpan("InvalidElement", "An icon's name is its text or its 'name' attribute, and this one has both. Keep one.", at);
+				return;
+			}
+			element.name = MockupParser.collapse(MockupParser.joinedText(nodes));
+			return;
+		}
+		if ((element.tag == "select") && hasText) {
+			this.failStringStringYamlSpan("InvalidElement", "'select' holds no text. It shows its value, such as '<select value=\"Monthly\"></select>', or its options, such as '<select><option>Monthly</option></select>'.", at);
+			return;
+		}
+		if (element.holdsNothing) {
+			this.failStringStringYamlSpan("InvalidElement", MockupParser.htmlHoldsNothing(element.tag), at);
+			return;
+		}
+		if (!hasElement) {
+			String text = keep ? MockupParser.joinedText(nodes) : MockupParser.collapse(MockupParser.joinedText(nodes));
+			element.text = (text.length == 0) ? null : text;
+		} else {
+			String t20305_p;
+			if ((!hasBlock) && (hasText || ((((((((t20305_p = element.tag) == "p") || (t20305_p == "h1")) || (t20305_p == "h2")) || (t20305_p == "h3")) || (t20305_p == "h4")) || (t20305_p == "h5")) || (t20305_p == "h6")))) {
+				element.runs = this.readHtmlRuns(nodes, 0, nodes.length);
+			} else {
+				this.readHtmlChildren(nodes, element.children, keep);
+			}
+		}
+	}
+
+	static String htmlHoldsNothing(String tag) {
+		return (tag == "input") ? "'input' holds no text and no children. It shows its value or its placeholder, such as '<input placeholder=\"Name\">'." : ((tag == "img") ? "'img' holds no text and no children. It shows its alt, such as '<img alt=\"Logo\">'." : ((tag == "progress") ? "'progress' holds no text and no children. It is filled to its value over its max, such as '<progress value=\"3\" max=\"10\"></progress>'." : "'${tag}' holds no text and no children."));
+	}
+
+	void readHtmlUse(HtmlElement html, MockupElement use, List<HtmlNode> nodes, bool keep) {
+		List<HtmlAttribute> t20306_l = html.attributes;
+		int t20307_n = t20306_l.length;
+		for (int t20308_i = 0; t20308_i < t20307_n; t20308_i++) {
+			HtmlAttribute attribute = t20306_l[t20308_i];
+			{
+				String name = InvariantCase.toLowerInvariantString(attribute.name);
+				YamlSpan keySpan = MockupParser.keyOf(attribute);
+				YamlSpan valueSpan = MockupParser.valueOf(attribute);
+				if (name == "id") {
+					this.readHtmlId(use, attribute);
+					continue;
+				}
+				if (name == "children") {
+					this.failStringStringYamlSpan("UnknownAttribute", "'children' is not an attribute of the html form. Write the use's children between its start tag and its end tag.", keySpan);
+					continue;
+				}
+				if (ArrayIndexOf.indexOfStringArrayString(MockupParser.UseAttributes, name) < 0) {
+					use.props = use.props ?? (<MockupRawAttribute>[]);
+					MockupRawAttribute t20309_new = MockupRawAttribute(attribute.name, attribute.value);
+					t20309_new.keyAt = keySpan;
+					t20309_new.valueAt = valueSpan;
+					use.props!.add(t20309_new);
+					continue;
+				}
+				if (attribute.value.contains(String.fromCharCode(36)) && (((name == "class") || (name == "style")) || (name == "in"))) {
+					use.raw = use.raw ?? (<MockupRawAttribute>[]);
+					MockupRawAttribute t20310_new = MockupRawAttribute(name, attribute.value);
+					t20310_new.keyAt = keySpan;
+					t20310_new.valueAt = valueSpan;
+					t20310_new.html = true;
+					use.raw!.add(t20310_new);
+					continue;
+				}
+				this.readAttribute(use, use.tag, name, MermaidValue.fromString(attribute.value), keySpan, valueSpan);
+			}
+		}
+		HtmlNode? text = null;
+		List<HtmlNode> t20311_l = nodes;
+		int t20312_n = t20311_l.length;
+		for (int t20313_i = 0; t20313_i < t20312_n; t20313_i++) {
+			HtmlNode node = t20311_l[t20313_i];
+			{
+				if (node is HtmlElement) {
+					this.readHtmlChildren(nodes, use.children, keep);
+					return;
+				}
+				text = text ?? (MockupParser.isBlank((node as HtmlText).text) ? null : node);
+			}
+		}
+		if (text == null) {
+			return;
+		}
+		YamlSpan at = YamlSpan.ofIntIntInt(text!.line, text!.column, 0);
+		if (MockupParser.given(use, "text") != null) {
+			this.failStringStringYamlSpan("InvalidElement", "The use of ${use.tag} gives the prop 'text' twice, as an attribute and as its text. Keep one.", at);
+			return;
+		}
+		use.props = use.props ?? (<MockupRawAttribute>[]);
+		MockupRawAttribute t20314_new = MockupRawAttribute("text", MockupParser.collapse(MockupParser.joinedText(nodes)));
+		t20314_new.keyAt = at;
+		t20314_new.valueAt = at;
+		use.props!.add(t20314_new);
+	}
+
+	List<MockupRun> readHtmlRuns(List<HtmlNode> nodes, int start, int end) {
+		List<MockupRun> runs = <MockupRun>[];
+		for (int i = start; i < end; i++) {
+			HtmlText? text = null;
+			HtmlNode t20315_p;
+			if ((text = ((t20315_p = nodes[i]) is HtmlText) ? (t20315_p as HtmlText?) : null) != null) {
+				String words = MockupParser.collapse(text!.text);
+				if (words.length > 0) {
+					runs.add(MockupRun(words, null));
+				}
+			} else {
+				MockupElement? run = null;
+				if ((run = this.readHtmlRun(nodes[i] as HtmlElement)) != null) {
+					runs.add(MockupRun(null, run!));
+				}
+			}
+		}
+		return runs;
+	}
+
+	MockupElement? readHtmlRun(HtmlElement html) {
+		this.countHtmlElement(html.line, html.column);
+		YamlSpan tagSpan = MockupParser.tagSpan(html);
+		MockupElement? run = null;
+		if ((run = this.readHtmlKey(html, true)) == null) {
+			return null;
+		}
+		if ((run!.tag != "br") && (!MockupRun.isRunTag(run!.tag))) {
+			return this.noElementStringStringYamlSpan("InvalidElement", "'${run!.tag}' is a box, and a box is not drawn inside a line of text. A run is span, strong, b, em, i, u, s, mark, a, small, code or kbd, and br breaks the line. Give the '${run!.tag}' a line of its own, or make the parent a '.row' to put boxes side by side.", tagSpan);
+		}
+		List<HtmlAttribute> t20318_l = html.attributes;
+		int t20319_n = t20318_l.length;
+		for (int t20320_i = 0; t20320_i < t20319_n; t20320_i++) {
+			HtmlAttribute attribute = t20318_l[t20320_i];
+			{
+				String name = InvariantCase.toLowerInvariantString(attribute.name);
+				YamlSpan keySpan = MockupParser.keyOf(attribute);
+				if (name == "class") {
+					this.readAttribute(run!, run!.tag, name, MermaidValue.fromString(attribute.value), keySpan, MockupParser.valueOf(attribute));
+				} else if ((name == "href") && (run!.tag == "a")) {
+					run!.href = attribute.value;
+				} else if (name == "id") {
+					this.failStringStringYamlSpan("InvalidElement", "A run has no id, because an animation's target is a box. Give it a class, such as '<${run!.tag} class=\"${attribute.value}\">'.", keySpan);
+				} else {
+					this.failStringStringYamlSpan("InvalidElement", (run!.tag == "a") ? "A run takes no attribute but class and an a's href, and '${name}' is not one. Style a run with a rule, such as 'p a { color: red }'." : "A run takes no attribute but class, and '${name}' is one. Style it with a rule, such as 'p ${run!.tag} { color: red }'.", keySpan);
+				}
+			}
+		}
+		List<HtmlNode> nodes = this.visible(html.children);
+		bool inline = false;
+		List<HtmlNode> t20321_l = nodes;
+		int t20322_n = t20321_l.length;
+		for (int t20323_i = 0; t20323_i < t20322_n; t20323_i++) {
+			HtmlNode node = t20321_l[t20323_i];
+			{
+				inline |= node is HtmlElement;
+			}
+		}
+		if (inline) {
+			run!.runs = this.readHtmlRuns(nodes, 0, nodes.length);
+		} else {
+			String? text = null;
+			if (((text = MockupParser.collapse(MockupParser.joinedText(nodes))) != null) && (text!.length > 0)) {
+				run!.text = text!;
+			}
+		}
+		return run!;
+	}
+
+	MockupElement? readHtmlKey(HtmlElement html, bool inLine) {
+		YamlSpan span = MockupParser.tagSpan(html);
+		if (CharSpan.indexOfAnyCharSpanCharChar(chars(html.name), 0, html.name.length, 35, 46) >= 0) {
+			return this.noElementStringStringYamlSpan("UnknownTag", "'${html.name}' is not a tag. In HTML an id and classes are attributes, such as '<div id=\"main\" class=\"card\">'.", span);
+		}
+		return this.readKey(MockupParser.tagOf(html.name), span, inLine);
+	}
+
+	void readHtmlId(MockupElement element, HtmlAttribute attribute) {
+		YamlSpan span = MockupParser.valueOf(attribute);
+		if (!CssText.isIdentifier(chars(attribute.value), 0, attribute.value.length)) {
+			this.failStringStringYamlSpan("InvalidValue", "'${attribute.value}' is not an id. An id is a CSS identifier, such as 'main'.", span);
+			return;
+		}
+		if (!this._ids.add(attribute.value)) {
+			this.failStringStringYamlSpan("DuplicateId", "The id '${attribute.value}' is used twice. An id names one element, so use a class for several.", span);
+			return;
+		}
+		element.id = attribute.value;
+	}
+
+	void readInWords(MockupElement element, String text, YamlSpan span) {
+		List<(String, int, int)> names = <(String, int, int)>[];
+		int at = 0;
+		while (at < text.length) {
+			if (MockupParser.isHtmlSpace(text.codeUnitAt(at))) {
+				at++;
+				continue;
+			}
+			int end = at;
+			while ((end < text.length) && (!MockupParser.isHtmlSpace(text.codeUnitAt(end)))) {
+				end++;
+			}
+			names.add((text.substring(at, end), span.line, span.column + at));
+			at = end;
+		}
+		if (names.length == 0) {
+			this.failStringStringYamlSpan("InvalidValue", "'in' is the names of the states the element is drawn in, separated by spaces, such as in=\"List Dialog\".", span);
+			return;
+		}
+		this._ins.add((element, names, true));
+	}
+
+	static String tagOf(String name) {
+		String lower = InvariantCase.toLowerInvariantString(name);
+		if (!MockupComponent.isName(name)) {
+			return lower;
+		}
+		return ((name == InvariantCase.toUpperInvariantString(name)) && ((ArrayIndexOf.indexOfStringArrayString(MockupParser.Tags, lower) >= 0) || ((lower == "br") || (lower == "slot")))) ? lower : name;
+	}
+
+	static bool isInline(HtmlElement element) {
+		String tag = MockupParser.tagOf(element.name);
+		return (tag == "br") || MockupRun.isRunTag(tag);
+	}
+
+	static String htmlValue(String name, HtmlAttribute attribute) {
+		return ((((name == "checked") || (name == "selected")) || (name == "open")) && (((!attribute.hasValue) || (attribute.value.length == 0)) || StringIgnoreCase.equalsIgnoreCase(attribute.value, name))) ? "true" : attribute.value;
+	}
+
+	void countHtmlElement(int line, int column) {
+		if ((++this._elements) > this._context.limits.maxElements) {
+			throw MermaidResourceLimitException("MaxElements", this._elements, this._context.limits.maxElements, line, column);
+		}
+	}
+
+	static String joinedText(List<HtmlNode> nodes) {
+		String joined = "";
+		List<HtmlNode> t20326_l = nodes;
+		int t20327_n = t20326_l.length;
+		for (int t20328_i = 0; t20328_i < t20327_n; t20328_i++) {
+			HtmlNode node = t20326_l[t20328_i];
+			{
+				HtmlText? text = null;
+				if ((text = node is HtmlText ? node as HtmlText : null) != null) {
+					joined = "${joined}${text!.text}";
+				}
+			}
+		}
+		return joined;
+	}
+
+	static String collapse(String text) {
+		int t20329_b = text.length;
+		StringBuffer builder = StringBuffer();
+		bool space = false;
+		String t20330_l = text;
+		int t20331_n = t20330_l.length;
+		for (int t20332_i = 0; t20332_i < t20331_n; t20332_i++) {
+			int c = t20330_l.codeUnitAt(t20332_i);
+			{
+				if (MockupParser.isHtmlSpace(c)) {
+					space = builder.length > 0;
+					continue;
+				}
+				if (space) {
+					(builder..writeCharCode(32));
+					space = false;
+				}
+				(builder..writeCharCode(c));
+			}
+		}
+		return builder.toString();
+	}
+
+	static bool isBlank(String text) {
+		String t20333_l = text;
+		int t20334_n = t20333_l.length;
+		for (int t20335_i = 0; t20335_i < t20334_n; t20335_i++) {
+			int c = t20333_l.codeUnitAt(t20335_i);
+			{
+				if (!MockupParser.isHtmlSpace(c)) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	static bool isHtmlSpace(int c) {
+		return ((((c == 32) || (c == 9)) || (c == 10)) || (c == 13)) || (c == 12);
+	}
+
+	static YamlSpan tagSpan(HtmlElement element) {
+		return YamlSpan.ofIntIntInt(element.line, element.column, element.name.length + 1);
+	}
+
+	static YamlSpan keyOf(HtmlAttribute attribute) {
+		return YamlSpan.ofIntIntInt(attribute.line, attribute.column, attribute.name.length);
+	}
+
+	static YamlSpan valueOf(HtmlAttribute attribute) {
+		return YamlSpan.ofIntIntInt(attribute.valueLine, attribute.valueColumn, attribute.valueLength);
+	}
+
 	static List<(String, String, String)?> buildBodyKeyTable() {
-		return <(String, String, String)?>[("body", "body:\n  - p.note: No plans yet.", "The element tree, a list. Needed"), ("style", "style: |\n  .note { color: var(--muted) }", "CSS text, in a '|' block"), ("preset", "preset: clean", "${MockupProblems.list(MockupPresets.names.$1, MockupPresets.names.$2, MockupPresets.names.$3, "or")}. wireframe when left out"), ("canvas", "canvas: { width: 480 }", "In px. 800 wide, and as tall as the content, when left out"), ("states", "states: [Empty, List]", "The screen's states. The first is the default"), ("data", "data: { people: 5 }", "Named sets: rows for 'each', a record for \$user.name, or a number of rows made up"), ("fill", "fill: auto", "Makes up a value for each empty input, select and textarea. { seed: 2 } gives others"), ("components", "components: { Chip: { props: { text: x }, body: [span.chip: \$text] } }", "Parts used as tags: '- Chip: Blocked'")];
+		return <(String, String, String)?>[("body", "body:\n  - p.note: No plans yet.", "The element tree, a list. Needed, or html"), ("html", "html: |\n  <p class=\"note\">No plans yet.</p>", "The element tree as HTML, in place of body"), ("style", "style: |\n  .note { color: var(--muted) }", "CSS text, in a '|' block"), ("preset", "preset: clean", "${MockupProblems.list(MockupPresets.names.$1, MockupPresets.names.$2, MockupPresets.names.$3, "or")}, or the host's own. wireframe when left out"), ("canvas", "canvas: { width: 480 }", "In px. 800 wide, and as tall as the content, when left out"), ("states", "states: [Empty, List]", "The screen's states. The first is the default"), ("data", "data: { people: 5 }", "Named sets: rows for 'each', a record for \$user.name, or a number of rows made up"), ("fill", "fill: auto", "Makes up a value for each empty input, select and textarea. { seed: 2 } gives others"), ("components", "components: { Chip: { props: { text: x }, body: [span.chip: \$text] } }", "Parts used as tags: '- Chip: Blocked'"), ("use", "use: [app]", "The libraries of components the host gives, by name")];
 	}
 
 	static List<String?> buildBodyKeys() {
@@ -1261,21 +2263,17 @@ final class MockupParser {
 		return names;
 	}
 
-	static List<String?> buildNotBuiltAttributes() {
-		return <String?>[];
-	}
-
 	static List<String?> buildReadForEachRow() {
 		return <String?>["style", "class", "in", "colspan", "value", "type", "checked", "selected", "max", "open"];
 	}
 
 	static List<String?> flatten(List<(List<String?>, String)?> groups) {
 		List<String> all = <String>[];
-		List<(List<String?>, String)?> t19659_l = groups;
-		int t19660_n = t19659_l.length;
-		for (int t19661_i = 0; t19661_i < t19660_n; t19661_i++) {
-			(List<String?>, String) t19662_e = t19659_l[t19661_i]!;
-			List<String?> tags = t19662_e.$1;
+		List<(List<String?>, String)?> t20336_l = groups;
+		int t20337_n = t20336_l.length;
+		for (int t20338_i = 0; t20338_i < t20337_n; t20338_i++) {
+			(List<String?>, String) t20339_e = t20336_l[t20338_i]!;
+			List<String?> tags = t20339_e.$1;
 			{
 				listAddRange(all, tags!.cast<String>());
 			}
@@ -1289,66 +2287,45 @@ final class MockupParser {
 	}
 
 	MockupDocument? read() {
-		int start = this._context.bodyStart + "mockup".length;
-		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.source_a, this._source_o + start, this._source_n - start, 10);
-		int yamlStart = (lineEnd < 0) ? this._source_n : ((start + lineEnd) + 1);
-		(int, int) t19665_t = this.placeOf(start);
-		int line = t19665_t.$1;
-		int column = t19665_t.$2;
-		int t19666_s = (lineEnd < 0) ? this._source_n : (start + lineEnd);
-		int t19667_p = CharSpan.trimCharSpan(this.source_a, this._source_o + start, t19666_s - start);
-		int t19668_o = t19667_p ~/ 67108864;
-		int t19669_n = t19667_p % 67108864;
-		Uint16List rest_a = this.source_a;
-		int rest_o = t19668_o;
-		int rest_n = t19669_n;
-		if ((rest_n > 0) && (rest_a[rest_o] != 35)) {
-			return this.failStringStringIntIntInt("Yaml", "The keyword line holds only 'mockup'. The body starts on the next line.", line, column, 0);
-		}
-		List<MermaidDiagnostic> problems = <MermaidDiagnostic>[];
-		MermaidValue? value = YamlReader.read(this.source_a, this._source_o + yamlStart, this._source_n - yamlStart, problems, this._context.limits, line + 1, 1, this._context.checkpoint, this._spans, true);
-		List<MermaidDiagnostic> t19670_l = problems;
-		int t19671_n = t19670_l.length;
-		for (int t19672_i = 0; t19672_i < t19671_n; t19672_i++) {
-			MermaidDiagnostic problem = t19670_l[t19672_i];
-			{
-				MermaidDiagnostic? t19673_p;
-				if ((t19673_p = this.unquoted(problem)) != null) {
-					this._context.add(t19673_p!);
-				} else {
-					MermaidDiagnostic t19674_new = problem.copy();
-					t19674_new.code = "Yaml";
-					this._context.add(t19674_new);
-				}
-			}
-		}
-		if (value == null) {
+		Int32List line = Int32List(1);
+		MermaidValue? value = null;
+		if ((value = this.readYaml(line)) == null) {
 			return null;
 		}
 		if (value!.kind == 0) {
-			return this.failStringStringIntIntInt("Yaml", "A mockup needs the key 'body' with its elements.", line + 1, 1, 0);
+			return this.failStringStringIntIntInt("Yaml", "A mockup needs the key 'body' with its elements, or 'html' with them as HTML.", line[0] + 1, 1, 0);
 		}
 		if (value!.kind != 5) {
-			return this.failStringStringIntIntInt("Yaml", "A mockup's body is a mapping with the key 'body', such as 'body:' and under it '  - h1: Plans'.", line + 1, 1, 0);
+			return this.failStringStringIntIntInt("Yaml", "A mockup's body is a mapping with the key 'body', such as 'body:' and under it '  - h1: Plans'.", line[0] + 1, 1, 0);
 		}
 		MockupDocument document = MockupDocument();
 		bool hasBody = false;
+		bool presetWritten = false;
+		MermaidValue? html = null;
+		YamlSpan htmlSpan = YamlSpan();
 		for (int i = 0; i < value!.entries.length; i++) {
 			(String, MermaidValue) pair = value!.entryAt(i);
 			String key = pair.$1;
 			MermaidValue entry = pair.$2;
 			YamlSpan keySpan = this._spans.key(value!, i);
 			YamlSpan valueSpan = this._spans.value(value!, i);
-			if (key == "body") {
+			if (((key == "body") || (key == "html")) && hasBody) {
+				this.failStringStringYamlSpan("Yaml", "A mockup's element tree is 'body' or 'html', and this one has both. Keep one.", keySpan);
+			} else if (key == "body") {
 				hasBody = true;
 				this.readChildren(entry, valueSpan, document.body, "body");
+			} else if (key == "html") {
+				hasBody = true;
+				html = entry;
+				htmlSpan = valueSpan;
 			} else if (key == "style") {
 				String? css = null;
 				if ((css = this.text(entry, "style", valueSpan)) != null) {
 					document.styleText = css!;
-					MockupCssReader.readRules(chars(css!), 0, css!.length, this.textPlace(valueSpan), document.rules, this._context.add);
+					MockupCssReader.readRules(chars(css!), 0, css!.length, this.textPlace(valueSpan), document.rules, this._context.add, null);
 				}
 			} else if (key == "preset") {
+				presetWritten = true;
 				this.readPreset(entry, valueSpan, document);
 			} else if (key == "canvas") {
 				this.readCanvas(entry, valueSpan, document);
@@ -1361,14 +2338,18 @@ final class MockupParser {
 			} else if (key == "components") {
 				this.readComponents(entry, valueSpan, document);
 			} else if (key == "use") {
-				this.failStringStringYamlSpan("NotBuilt", "'${key}' is not built yet. This version reads ${MockupProblems.list(MockupParser.BodyKeys, 0, MockupParser.BodyKeys.length, "and")}.", keySpan);
+				this.readUses(entry, valueSpan, document.uses);
 			} else {
 				this.failStringStringYamlSpan("UnknownKey", "'${key}' is not a key of a mockup. The keys are ${MockupProblems.list(MockupParser.BodyKeys, 0, MockupParser.BodyKeys.length, "and")}.", keySpan);
 			}
 		}
-		if (!hasBody) {
-			this.failStringStringIntIntInt("Yaml", "A mockup needs the key 'body' with its elements.", line + 1, 1, 0);
+		MermaidValue? tree = null;
+		if ((tree = html) != null) {
+			this.readHtml(tree!, htmlSpan, document);
+		} else if (!hasBody) {
+			this.failStringStringIntIntInt("Yaml", "A mockup needs the key 'body' with its elements, or 'html' with them as HTML.", line[0] + 1, 1, 0);
 		}
+		this.resolveFiles(document, presetWritten);
 		this.checkUsesMockupDocument(document);
 		this.checkRepeatIds(document.body, false);
 		int found = this._context.diagnostics.length;
@@ -1379,10 +2360,10 @@ final class MockupParser {
 		if (document.data.length > 0) {
 			document.source = String.fromCharCodes(this.source_a, this._source_o, this._source_o + this._source_n);
 		}
-		List<MermaidDiagnostic> t19676_l = this._context.diagnostics;
-		int t19677_n = t19676_l.length;
-		for (int t19678_i = 0; t19678_i < t19677_n; t19678_i++) {
-			MermaidDiagnostic diagnostic = t19676_l[t19678_i];
+		List<MermaidDiagnostic> t20345_l = this._context.diagnostics;
+		int t20346_n = t20345_l.length;
+		for (int t20347_i = 0; t20347_i < t20346_n; t20347_i++) {
+			MermaidDiagnostic diagnostic = t20345_l[t20347_i];
 			{
 				if (diagnostic.severity == 0) {
 					return null;
@@ -1392,12 +2373,52 @@ final class MockupParser {
 		return this._failed ? null : document;
 	}
 
+	MermaidValue? readYaml(Int32List line) {
+		int start = this._context.bodyStart + "mockup".length;
+		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.source_a, this._source_o + start, this._source_n - start, 10);
+		int yamlStart = (lineEnd < 0) ? this._source_n : ((start + lineEnd) + 1);
+		(int, int) t20348_t = this.placeOf(start);
+		int place_1 = t20348_t.$1;
+		int place_2 = t20348_t.$2;
+		line[0] = place_1;
+		int column = place_2;
+		int t20349_s = (lineEnd < 0) ? this._source_n : (start + lineEnd);
+		int t20350_p = CharSpan.trimCharSpan(this.source_a, this._source_o + start, t20349_s - start);
+		int t20351_o = t20350_p ~/ 67108864;
+		int t20352_n = t20350_p % 67108864;
+		Uint16List rest_a = this.source_a;
+		int rest_o = t20351_o;
+		int rest_n = t20352_n;
+		if ((rest_n > 0) && (rest_a[rest_o] != 35)) {
+			this.failStringStringIntIntInt("Yaml", "The keyword line holds only 'mockup'. The body starts on the next line.", line[0], column, 0);
+			return null;
+		}
+		List<MermaidDiagnostic> problems = <MermaidDiagnostic>[];
+		MermaidValue? value = YamlReader.read(this.source_a, this._source_o + yamlStart, this._source_n - yamlStart, problems, this._context.limits, line[0] + 1, 1, this._context.checkpoint, this._spans, true, null);
+		List<MermaidDiagnostic> t20353_l = problems;
+		int t20354_n = t20353_l.length;
+		for (int t20355_i = 0; t20355_i < t20354_n; t20355_i++) {
+			MermaidDiagnostic problem = t20353_l[t20355_i];
+			{
+				MermaidDiagnostic? t20356_p;
+				if ((t20356_p = this.unquoted(problem)) != null) {
+					this._context.add(t20356_p!);
+				} else {
+					MermaidDiagnostic t20357_new = problem.copy();
+					t20357_new.code = "Yaml";
+					this._context.add(t20357_new);
+				}
+			}
+		}
+		return value;
+	}
+
 	void drawAndCheck(MockupDocument document, bool placed) {
 		int resolved = this._ins.length;
 		this.draw(document);
 		if (!(identical(document.drawn, document.body))) {
 			if (placed) {
-				this._onePerPlace = <(int, int)>{};
+				this._onePerPlace = <(String?, int, int)>{};
 				this.checkParents(document.drawn, null);
 				this._onePerPlace = null;
 			}
@@ -1413,11 +2434,11 @@ final class MockupParser {
 
 	MockupDataSet? readGivenSet(String name) {
 		List<MermaidDiagnostic> problems = <MermaidDiagnostic>[];
-		MermaidValue? value = YamlReader.read(this.source_a, this._source_o, this._source_n, problems, this._context.limits, 1, 1, this._context.checkpoint, this._spans, true);
-		List<MermaidDiagnostic> t19679_l = problems;
-		int t19680_n = t19679_l.length;
-		for (int t19681_i = 0; t19681_i < t19680_n; t19681_i++) {
-			MermaidDiagnostic problem = t19679_l[t19681_i];
+		MermaidValue? value = YamlReader.read(this.source_a, this._source_o, this._source_n, problems, this._context.limits, 1, 1, this._context.checkpoint, this._spans, true, null);
+		List<MermaidDiagnostic> t20358_l = problems;
+		int t20359_n = t20358_l.length;
+		for (int t20360_i = 0; t20360_i < t20359_n; t20360_i++) {
+			MermaidDiagnostic problem = t20358_l[t20360_i];
 			{
 				this.failStringStringIntIntInt("Yaml", problem.message, problem.line, problem.column, problem.length);
 			}
@@ -1427,19 +2448,27 @@ final class MockupParser {
 	}
 
 	static MockupDocument? redraw(MockupDocument written, List<MockupDataSet> data, MockupParseContext context) {
-		MockupDocument t19682_new = MockupDocument();
-		t19682_new.body = written.body;
-		t19682_new.components = written.components;
-		t19682_new.data = data;
-		t19682_new.rules = written.rules;
-		t19682_new.states = written.states;
-		MockupDocument document = written.copyPreambleTo<MockupDocument>(t19682_new);
+		MockupDocument t20361_new = MockupDocument();
+		t20361_new.body = written.body;
+		t20361_new.components = written.components;
+		t20361_new.data = data;
+		t20361_new.rules = written.rules;
+		t20361_new.states = written.states;
+		t20361_new.uses = written.uses;
+		t20361_new.libraries = written.libraries;
+		t20361_new.visible = written.visible;
+		t20361_new.shadowed = written.shadowed;
+		MockupDocument document = written.copyPreambleTo<MockupDocument>(t20361_new);
 		document.styleText = written.styleText;
 		document.preset = written.preset;
+		document.defaultPreset = written.defaultPreset;
+		document.presetFile = written.presetFile;
+		document.files = written.files;
 		document.canvasWidth = written.canvasWidth;
 		document.canvasHeight = written.canvasHeight;
 		document.fillSeed = written.fillSeed;
 		document.source = written.source;
+		document.htmlForm = written.htmlForm;
 		MockupParser parser = MockupParser.ofCharSpanMockupParseContext(chars(written.source ?? ""), 0, (written.source ?? "").length, context);
 		parser.drawAndCheck(document, true);
 		return parser._failed ? null : document;
@@ -1468,6 +2497,10 @@ final class MockupParser {
 	}
 
 	void readIn(MockupElement element, MermaidValue value, YamlSpan span) {
+		if ((this._htmlIndent >= 0) && (value.kind == 3)) {
+			this.readInWords(element, value.string, span);
+			return;
+		}
 		List<(String, int, int)> names = <(String, int, int)>[];
 		if (value.kind == 3) {
 			names.add((StringTrim.trimString(value.string), span.line, span.column));
@@ -1481,25 +2514,25 @@ final class MockupParser {
 			this.failStringStringYamlSpan("InvalidValue", "'in' is a state's name or a list of them, such as 'in: Dialog' or 'in: [List, Dialog]'.", span);
 			return;
 		}
-		this._ins.add((element, names));
+		this._ins.add((element, names, false));
 	}
 
 	void resolveStates(MockupDocument document) {
 		String states = this.resolveIns(document, 0);
-		List<MockupRule> t19684_l = document.rules;
-		int t19685_n = t19684_l.length;
-		for (int t19686_i = 0; t19686_i < t19685_n; t19686_i++) {
-			MockupRule rule = t19684_l[t19686_i];
+		List<MockupRule> t20363_l = document.rules;
+		int t20364_n = t20363_l.length;
+		for (int t20365_i = 0; t20365_i < t20364_n; t20365_i++) {
+			MockupRule rule = t20363_l[t20365_i];
 			{
-				List<MockupSelector> t19687_l = rule.selectors;
-				int t19688_n = t19687_l.length;
-				for (int t19689_i = 0; t19689_i < t19688_n; t19689_i++) {
-					MockupSelector selector = t19687_l[t19689_i];
+				List<MockupSelector> t20366_l = rule.selectors;
+				int t20367_n = t20366_l.length;
+				for (int t20368_i = 0; t20368_i < t20367_n; t20368_i++) {
+					MockupSelector selector = t20366_l[t20368_i];
 					{
-						List<MockupCompound> t19690_l = selector.compounds;
-						int t19691_n = t19690_l.length;
-						for (int t19692_i = 0; t19692_i < t19691_n; t19692_i++) {
-							MockupCompound compound = t19690_l[t19692_i];
+						List<MockupCompound> t20369_l = selector.compounds;
+						int t20370_n = t20369_l.length;
+						for (int t20371_i = 0; t20371_i < t20370_n; t20371_i++) {
+							MockupCompound compound = t20369_l[t20371_i];
 							{
 								this.checkStateClasses(compound, document, rule, states);
 							}
@@ -1514,20 +2547,21 @@ final class MockupParser {
 		List<String?> names = List<String?>.of(<String?>[...document.states.map((MockupState s) => s.name).toList()], growable: false);
 		String states = (names.length == 0) ? "The source has no states. List them in 'states', such as 'states: [Empty, List]'." : "The states are ${MockupProblems.list(names, 0, names.length, "and")}.";
 		for (int i = from; i < this._ins.length; i++) {
-			(MockupElement, List<(String, int, int)>) t19693_t = this._ins[i];
-			MockupElement? element = t19693_t.$1;
-			List<(String, int, int)>? written = t19693_t.$2;
+			(MockupElement, List<(String, int, int)>, bool) t20372_t = this._ins[i];
+			MockupElement? element = t20372_t.$1;
+			List<(String, int, int)>? written = t20372_t.$2;
+			bool html = t20372_t.$3;
 			element!.in_ = <String>[];
-			List<(String, int, int)> t19694_l = written!;
-			int t19695_n = t19694_l.length;
-			for (int t19696_i = 0; t19696_i < t19695_n; t19696_i++) {
-				(String, int, int) t19697_e = t19694_l[t19696_i];
-				String name = t19697_e.$1;
-				int line = t19697_e.$2;
-				int column = t19697_e.$3;
+			List<(String, int, int)> t20373_l = written!;
+			int t20374_n = t20373_l.length;
+			for (int t20375_i = 0; t20375_i < t20374_n; t20375_i++) {
+				(String, int, int) t20376_e = t20373_l[t20375_i];
+				String name = t20376_e.$1;
+				int line = t20376_e.$2;
+				int column = t20376_e.$3;
 				{
 					MockupState? state = null;
-					if ((state = ListMembers.find<MockupState>(document.states, (MockupState s) => s.name == name!)) != null) {
+					if ((state = ListMembers.find<MockupState>(document.states, (MockupState s) => s.name == name!) ?? (html ? ListMembers.find<MockupState>(document.states, (MockupState s) => s.slug == name!) : null)) != null) {
 						element!.in_!.add(state!.slug);
 					} else {
 						this.failStringStringIntIntInt("UnknownState", "'${name!}' is not a state. ${states}", line, column, 0);
@@ -1539,20 +2573,20 @@ final class MockupParser {
 	}
 
 	void checkStateClasses(MockupCompound compound, MockupDocument document, MockupRule rule, String states) {
-		List<String> t19699_l = compound.classes;
-		int t19700_n = t19699_l.length;
-		for (int t19701_i = 0; t19701_i < t19700_n; t19701_i++) {
-			String name = t19699_l[t19701_i];
+		List<String> t20378_l = compound.classes;
+		int t20379_n = t20378_l.length;
+		for (int t20380_i = 0; t20380_i < t20379_n; t20380_i++) {
+			String name = t20378_l[t20380_i];
 			{
 				if (name.startsWith("state-") && (ListMembers.find<MockupState>(document.states, (MockupState s) => s.class_ == name) == null)) {
 					this.failStringStringIntIntInt("UnknownState", "The class '.${name}' names no state. ${states}", rule.line, rule.column, 0);
 				}
 			}
 		}
-		List<MockupCompound> t19702_l = compound.not;
-		int t19703_n = t19702_l.length;
-		for (int t19704_i = 0; t19704_i < t19703_n; t19704_i++) {
-			MockupCompound not = t19702_l[t19704_i];
+		List<MockupCompound> t20381_l = compound.not;
+		int t20382_n = t20381_l.length;
+		for (int t20383_i = 0; t20383_i < t20382_n; t20383_i++) {
+			MockupCompound not = t20381_l[t20383_i];
 			{
 				this.checkStateClasses(not, document, rule, states);
 			}
@@ -1562,9 +2596,11 @@ final class MockupParser {
 	void checkParents(List<MockupElement> elements, MockupElement? parent) {
 		bool rowsSeen = false;
 		bool footSeen = false;
+		String? file = this._fileName;
 		for (int index = 0; index < elements.length; index++) {
 			MockupElement element = elements[index];
 			String tag = element.tag;
+			this._fileName = element.file;
 			if (element.isUse || ((parent != null) && (parent!.isUse == true))) {
 				this.checkParents(element.children, element);
 				continue;
@@ -1573,9 +2609,9 @@ final class MockupParser {
 			if (((owner = MockupParser.firstChildOf(tag)) != null) && ((((parent == null) ? null : parent!.tag) != owner!) || (index != 0))) {
 				this.failStringStringIntIntInt("InvalidElement", "${MockupParser.firstChildReason(tag)}, so it is the first child of a ${owner!}, and its parent is ${MockupParser.parent(parent)}. Put it first under a ${owner!}, such as '- ${owner!}:' with '- ${tag}: ${element.text ?? MockupParser.firstChildExample(tag)}' under it.", element.line, element.column, 0);
 			}
-			MockupElement t19708_p;
-			List<MockupElement> t19707_p;
-			if (((tag == "details") && ((element.children.length == 0) || (element.children[0].tag != "summary"))) && (!(((t19707_p = element.children) != null) && ((t19707_p.length >= 1) && (((t19708_p = t19707_p[0]) != null) && (t19708_p.isUse == true)))))) {
+			MockupElement t20387_p;
+			List<MockupElement> t20386_p;
+			if (((tag == "details") && ((element.children.length == 0) || (element.children[0].tag != "summary"))) && (!(((t20386_p = element.children) != null) && ((t20386_p.length >= 1) && (((t20387_p = t20386_p[0]) != null) && (t20387_p.isUse == true)))))) {
 				this.failStringStringIntIntInt("InvalidElement", "A details needs a 'summary' as its first child, the line it shows when it is closed, such as '- summary: Advanced'. What it shows when it is open comes after.", element.line, element.column, 0);
 			}
 			if ((tag == "option") && (((parent == null) ? null : parent!.tag) != "select")) {
@@ -1589,8 +2625,8 @@ final class MockupParser {
 			if ((tag == "select") && (element.children.length > 0)) {
 				this.checkOptions(element);
 			}
-			String? t19710_p = null;
-			if ((tag == "tr") && (!(((((t19710_p = (parent == null) ? null : parent!.tag) == "table") || (t19710_p == "thead")) || (t19710_p == "tbody")) || (t19710_p == "tfoot")))) {
+			String? t20389_p = null;
+			if ((tag == "tr") && (!(((((t20389_p = (parent == null) ? null : parent!.tag) == "table") || (t20389_p == "thead")) || (t20389_p == "tbody")) || (t20389_p == "tfoot")))) {
 				this.failStringStringIntIntInt("InvalidElement", "A 'tr' is a row of a table, and its parent is ${MockupParser.parent(parent)}. Put it under a table, such as '- table:' with '- tr:' under it.", element.line, element.column, 0);
 			} else if (MockupParser.isRowGroup(tag) && (((parent == null) ? null : parent!.tag) != "table")) {
 				this.failStringStringIntIntInt("InvalidElement", "A '${tag}' groups the rows of a table, and its parent is ${MockupParser.parent(parent)}. Put it under a table, such as '- table:' with '- ${tag}:' under it.", element.line, element.column, 0);
@@ -1611,12 +2647,12 @@ final class MockupParser {
 				rowsSeen = true;
 				footSeen |= tag == "tfoot";
 			}
-			String? t19711_p = null;
-			if ((tag == "li") && (!(((t19711_p = (parent == null) ? null : parent!.tag) == "ul") || (t19711_p == "ol")))) {
+			String? t20390_p = null;
+			if ((tag == "li") && (!(((t20390_p = (parent == null) ? null : parent!.tag) == "ul") || (t20390_p == "ol")))) {
 				this.failStringStringIntIntInt("InvalidElement", "An 'li' is an item of a list, and its parent is ${MockupParser.parent(parent)}. Put it under a list, such as '- ul:' with '- li: ${element.text ?? "Plan"}' under it.", element.line, element.column, 0);
 			} else {
-				String? t19712_p;
-				if ((((t19712_p = (parent == null) ? null : parent!.tag) == "ul") || (t19712_p == "ol")) && (tag != "li")) {
+				String? t20391_p;
+				if ((((t20391_p = (parent == null) ? null : parent!.tag) == "ul") || (t20391_p == "ol")) && (tag != "li")) {
 					this.failStringStringIntIntInt("InvalidElement", "A list holds only 'li' items, and '${tag}' is not one. Put it in an item, such as '- li:' with the '${tag}' under it.", element.line, element.column, 0);
 				}
 			}
@@ -1627,6 +2663,7 @@ final class MockupParser {
 			}
 			this.checkParents(element.children, element);
 		}
+		this._fileName = file;
 	}
 
 	static String? firstChildOf(String tag) {
@@ -1647,10 +2684,10 @@ final class MockupParser {
 			this.failStringStringIntIntInt("InvalidElement", "A select with options shows the selected one, and this one has a ${attribute} too. Pick one: drop the ${attribute} and write 'selected: true' on the option to show, or drop the options.", select.line, select.column, 0);
 		}
 		bool selected = false;
-		List<MockupElement> t19713_l = select.children;
-		int t19714_n = t19713_l.length;
-		for (int t19715_i = 0; t19715_i < t19714_n; t19715_i++) {
-			MockupElement option = t19713_l[t19715_i];
+		List<MockupElement> t20392_l = select.children;
+		int t20393_n = t20392_l.length;
+		for (int t20394_i = 0; t20394_i < t20393_n; t20394_i++) {
+			MockupElement option = t20392_l[t20394_i];
 			{
 				if (option.selected && selected) {
 					this.failStringStringIntIntInt("InvalidElement", "A select shows one option, and a second one is selected. Write 'selected: true' on one option only.", option.line, option.column, 0);
@@ -1673,12 +2710,9 @@ final class MockupParser {
 		if ((name = this.text(entry, "preset", span)) == null) {
 			return;
 		}
-		if (!MockupPresets.has(name!)) {
-			(List<String?>, int, int) t19720_r = MockupPresets.names;
-			List<String?> t19717_a = t19720_r.$1;
-			int t19718_o = t19720_r.$2;
-			int t19719_n = t19720_r.$3;
-			this.failStringStringYamlSpan("UnknownPreset", "'${name!}' is not a preset. The presets are ${MockupProblems.list(t19717_a, t19718_o, t19719_n, "and")}.", span);
+		if (this._context.files.preset(name!) == null) {
+			List<String?> t20396_a = this._context.files.presetNames();
+			this.failStringStringYamlSpan("UnknownPreset", "'${name!}' is not a preset. The presets are ${MockupProblems.list(t20396_a, 0, t20396_a.length, "and")}.", span);
 			return;
 		}
 		document.preset = name!;
@@ -1761,22 +2795,22 @@ final class MockupParser {
 			this.readUse(element!, key, value, valueSpan);
 			return element!;
 		}
-		int t19724_s = value.kind;
-		if (t19724_s == 0) {
-		} else if ((t19724_s == 3) && (element!.tag == "icon")) {
+		int t20400_s = value.kind;
+		if (t20400_s == 0) {
+		} else if ((t20400_s == 3) && (element!.tag == "icon")) {
 			element!.name = value.string;
-		} else if ((t19724_s == 3) && (element!.tag == "select")) {
+		} else if ((t20400_s == 3) && (element!.tag == "select")) {
 			this.failStringStringYamlSpan("InvalidElement", "'select' holds no text. It shows its value, such as '- select: { value: Monthly }', or its options, such as '- select:' with '- option: Monthly' under it.", valueSpan);
-		} else if (((t19724_s == 3) && element!.holdsNothing) || ((t19724_s == 4) && element!.holdsNothing)) {
+		} else if (((t20400_s == 3) && element!.holdsNothing) || ((t20400_s == 4) && element!.holdsNothing)) {
 			this.failStringStringYamlSpan("InvalidElement", MockupParser.holdsNothing(element!.tag), valueSpan);
-		} else if (t19724_s == 3) {
+		} else if (t20400_s == 3) {
 			element!.text = value.string;
-		} else if ((t19724_s == 4) && MockupParser.isRuns(element!.tag, value)) {
+		} else if ((t20400_s == 4) && MockupParser.isRuns(element!.tag, value)) {
 			element!.runs = <MockupRun>[];
 			this.readRuns(value, valueSpan, element!.runs!);
-		} else if (t19724_s == 4) {
+		} else if (t20400_s == 4) {
 			this.readChildren(value, valueSpan, element!.children, key);
-		} else if (t19724_s == 5) {
+		} else if (t20400_s == 5) {
 			this.readAttributes(element!, key, value);
 		}
 		if ((element!.tag == "icon") && CharIsWhiteSpace.isNullOrWhiteSpace(element!.name)) {
@@ -1789,10 +2823,10 @@ final class MockupParser {
 		if (((((((tag == "p") || (tag == "h1")) || (tag == "h2")) || (tag == "h3")) || (tag == "h4")) || (tag == "h5")) || (tag == "h6")) {
 			return true;
 		}
-		List<MermaidValue> t19725_l = list.items;
-		int t19726_n = t19725_l.length;
-		for (int t19727_i = 0; t19727_i < t19726_n; t19727_i++) {
-			MermaidValue item = t19725_l[t19727_i];
+		List<MermaidValue> t20401_l = list.items;
+		int t20402_n = t20401_l.length;
+		for (int t20403_i = 0; t20403_i < t20402_n; t20403_i++) {
+			MermaidValue item = t20401_l[t20403_i];
 			{
 				if (item.kind == 3) {
 					return true;
@@ -1843,19 +2877,19 @@ final class MockupParser {
 			}
 			return run!;
 		}
-		int t19730_s = value.kind;
-		if (t19730_s == 3) {
+		int t20406_s = value.kind;
+		if (t20406_s == 3) {
 			run!.text = value.string;
-		} else if (t19730_s == 4) {
+		} else if (t20406_s == 4) {
 			run!.runs = <MockupRun>[];
 			this.readRuns(value, valueSpan, run!.runs!);
-		} else if (t19730_s == 5) {
+		} else if (t20406_s == 5) {
 			for (int i = 0; i < value.entries.length; i++) {
 				(String, MermaidValue) pair = value.entryAt(i);
 				YamlSpan place = this._spans.key(value, i);
 				YamlSpan span = this._spans.value(value, i);
-				String t19731_p;
-				if ((run!.tag != "a") || (!(((t19731_p = pair.$1) == "text") || (t19731_p == "href")))) {
+				String t20407_p;
+				if ((run!.tag != "a") || (!(((t20407_p = pair.$1) == "text") || (t20407_p == "href")))) {
 					this.failStringStringYamlSpan("InvalidElement", (run!.tag == "a") ? "A run takes no attribute but an a's text and href, and '${pair.$1}' is not one. Style a run with a rule, such as 'p a { color: red }'." : "A run takes no attribute, and '${pair.$1}' is one. Write its text after its key, such as '- ${run!.tag}: Friday', and style it with a rule, such as 'p ${run!.tag} { color: red }'.", place);
 				} else if (pair.$1 == "href") {
 					run!.href = this.text(pair.$2, "href", span);
@@ -1883,31 +2917,7 @@ final class MockupParser {
 			MermaidValue value = pair.$2;
 			YamlSpan keySpan = this._spans.key(attributes, i);
 			YamlSpan valueSpan = this._spans.value(attributes, i);
-			int row = ArrayIndexOf.indexOfStringArrayString(MockupParser.Attributes, name);
-			if (row < 0) {
-				if (ArrayIndexOf.indexOfStringArrayString(MockupParser.NotBuiltAttributes, name) >= 0) {
-					this.failStringStringYamlSpan("NotBuilt", "The attribute '${name}' is not built yet. This version reads ${MockupProblems.list(MockupParser.Attributes, 0, MockupParser.Attributes.length, "and")}.", keySpan);
-				} else if (name == "rowspan") {
-					this.failStringStringYamlSpan("UnknownAttribute", "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan);
-				} else {
-					this.failStringStringYamlSpan("UnknownAttribute", "'${name}' is not an attribute. The attributes are ${MockupProblems.list(MockupParser.Attributes, 0, MockupParser.Attributes.length, "and")}.", keySpan);
-				}
-				continue;
-			}
-			List<String?> owners = MockupParser.AttributeTable[row]!.$2;
-			if ((owners.length > 0) && (ArrayIndexOf.indexOfStringArrayString(owners, element.tag) < 0)) {
-				this.failStringStringYamlSpan("InvalidElement", "'${name}' is an attribute of ${MockupProblems.list(owners, 0, owners.length, "and")}, and not of '${element.tag}'.", keySpan);
-				continue;
-			}
-			if ((((value.kind == 3) && value.string.contains(String.fromCharCode(36))) && (ArrayIndexOf.indexOfStringArrayString(MockupParser.ReadForEachRow, name) >= 0)) && ((name != "value") || (element.tag == "progress"))) {
-				MockupRawAttribute raw = MockupRawAttribute(name, value.string);
-				raw.keyAt = keySpan;
-				raw.valueAt = valueSpan;
-				element.raw = element.raw ?? (<MockupRawAttribute>[]);
-				element.raw!.add(raw);
-				continue;
-			}
-			int read = this.readAttribute(element, elementKey, name, value, keySpan, valueSpan);
+			int read = this.readCheckedAttribute(element, elementKey, name, value, keySpan, valueSpan);
 			if (read == 1) {
 				shown = shown ?? keySpan;
 			} else if (read == 2) {
@@ -1922,12 +2932,42 @@ final class MockupParser {
 		}
 	}
 
+	int readCheckedAttribute(MockupElement element, String elementKey, String name, MermaidValue value, YamlSpan keySpan, YamlSpan valueSpan) {
+		int row = ArrayIndexOf.indexOfStringArrayString(MockupParser.Attributes, name);
+		if (row < 0) {
+			if (name == "rowspan") {
+				this.failStringStringYamlSpan("UnknownAttribute", "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan);
+			} else {
+				this.failStringStringYamlSpan("UnknownAttribute", "'${name}' is not an attribute. The attributes are ${MockupProblems.list(MockupParser.Attributes, 0, MockupParser.Attributes.length, "and")}.", keySpan);
+			}
+			return 0;
+		}
+		List<String?> owners = MockupParser.AttributeTable[row]!.$2;
+		if ((owners.length > 0) && (ArrayIndexOf.indexOfStringArrayString(owners, element.tag) < 0)) {
+			this.failStringStringYamlSpan("InvalidElement", "'${name}' is an attribute of ${MockupProblems.list(owners, 0, owners.length, "and")}, and not of '${element.tag}'.", keySpan);
+			return 0;
+		}
+		if (((((value.kind == 3) && (this._converter == null)) && value.string.contains(String.fromCharCode(36))) && (ArrayIndexOf.indexOfStringArrayString(MockupParser.ReadForEachRow, name) >= 0)) && ((name != "value") || (element.tag == "progress"))) {
+			element.raw = element.raw ?? (<MockupRawAttribute>[]);
+			MockupRawAttribute t20408_new = MockupRawAttribute(name, value.string);
+			t20408_new.keyAt = keySpan;
+			t20408_new.valueAt = valueSpan;
+			t20408_new.html = this._htmlIndent >= 0;
+			element.raw!.add(t20408_new);
+			return 0;
+		}
+		return this.readAttribute(element, elementKey, name, value, keySpan, valueSpan);
+	}
+
 	void checkToggle(MockupElement element, YamlSpan? shown, YamlSpan? toggled) {
 		if (element.isToggle && (shown != null)) {
 			this.failStringStringYamlSpan("InvalidElement", "An input of type ${element.type ?? ""} shows no text. Put its label in an element beside it, such as '- p: Remember me'.", shown!);
+			element.value = null;
+			element.placeholder = null;
 		}
 		if ((toggled != null) && (!element.isToggle)) {
 			this.failStringStringYamlSpan("InvalidElement", "'checked' is for an input of type checkbox or radio, such as '- input: { type: checkbox, checked: true }'.", toggled!);
+			element.checked_ = false;
 		}
 	}
 
@@ -1973,8 +3013,8 @@ final class MockupParser {
 			String? span = null;
 			if ((span = this.text(value, name, valueSpan)) != null) {
 				Int32List columns = Int32List(1);
-				int t19734_p = 0;
-				if (IntParse.tryParseStringIntOutInt(span!, 0, columns) && (((t19734_p = columns[0]) >= 1) && (t19734_p <= 1000))) {
+				int t20411_p = 0;
+				if (IntParse.tryParseStringIntOutInt(span!, 0, columns) && (((t20411_p = columns[0]) >= 1) && (t20411_p <= 1000))) {
 					element.columnSpan = columns[0];
 				} else {
 					this.failStringStringYamlSpan("InvalidValue", "'colspan' is a whole number of columns from 1 to 1000, such as 'colspan: 2'.", valueSpan);
@@ -1991,7 +3031,23 @@ final class MockupParser {
 			String? css = null;
 			if ((css = this.text(value, name, valueSpan)) != null) {
 				element.styleText = css!;
-				MockupCssReader.readDeclarations(chars(css!), 0, css!.length, this.textPlace(valueSpan), element.style, this._context.add);
+				MockupFromHtml? converter = null;
+				if ((converter = this._converter) != null) {
+					converter!.readDeclarations(css!, this.textPlace(valueSpan), element.style);
+				} else {
+					String? file = null;
+					if ((file = this._fileName) == null) {
+						MockupCssReader.readDeclarations(chars(css!), 0, css!.length, this.textPlace(valueSpan), element.style, this._context.add);
+					} else {
+						int from = element.style.length;
+						MockupParseContext context = this._context;
+						MockupCssReader.readDeclarations(chars(css!), 0, css!.length, this.textPlace(valueSpan), element.style, (MermaidDiagnostic problem) => context.add(MockupProblems.inFile(problem, file!)));
+						for (int i = from; i < element.style.length; i++) {
+							MockupDeclaration declaration = element.style[i];
+							element.style[i] = declaration.in_(file!);
+						}
+					}
+				}
 			}
 		} else if (name == "in") {
 			this.readIn(element, value, valueSpan);
@@ -2007,8 +3063,8 @@ final class MockupParser {
 			String? field = null;
 			if ((field = this.text(value, name, valueSpan)) != null) {
 				field = StringTrim.trimString(field!);
-				int t19738_s = field!.startsWith(String.fromCharCode(33)) ? 1 : 0;
-				if (MockupParser.isField(chars(field!), t19738_s, field!.length - t19738_s)) {
+				int t20417_s = field!.startsWith(String.fromCharCode(33)) ? 1 : 0;
+				if (MockupParser.isField(chars(field!), t20417_s, field!.length - t20417_s)) {
 					element.if_ = field!;
 					element.ifAt = valueSpan;
 				} else {
@@ -2029,17 +3085,17 @@ final class MockupParser {
 		} else if (name == "class") {
 			String? classes = null;
 			if ((classes = this.text(value, name, valueSpan)) != null) {
-				Uint16List t19741_a = chars(classes!);
-				int t19742_o = 0;
-				int t19743_n = classes!.length;
-				int t19744_c = 32;
-				int t19745_s = 0;
-				int t19746_e = CharSpan.splitEnd(t19741_a, t19742_o, t19743_n, t19745_s, t19744_c);
-				for (; t19745_s <= t19743_n; t19745_s = t19746_e + 1, t19746_e = CharSpan.splitEnd(t19741_a, t19742_o, t19743_n, t19745_s, t19744_c)) {
+				Uint16List t20420_a = chars(classes!);
+				int t20421_o = 0;
+				int t20422_n = classes!.length;
+				int t20423_c = 32;
+				int t20424_s = 0;
+				int t20425_e = CharSpan.splitEnd(t20420_a, t20421_o, t20422_n, t20424_s, t20423_c);
+				for (; t20424_s <= t20422_n; t20424_s = t20425_e + 1, t20425_e = CharSpan.splitEnd(t20420_a, t20421_o, t20422_n, t20424_s, t20423_c)) {
 					{
 						Uint16List one_a = chars(classes!);
-						int one_o = t19745_s;
-						int one_n = t19746_e - t19745_s;
+						int one_o = t20424_s;
+						int one_n = t20425_e - t20424_s;
 						if (one_n == 0) {
 							continue;
 						}
@@ -2107,6 +3163,7 @@ final class MockupParser {
 		element.tag = tag;
 		element.line = span.line;
 		element.column = span.column;
+		element.file = this._fileName;
 		int at = (tagEnd < 0) ? text_n : tagEnd;
 		while (at < text_n) {
 			int mark = text_a[text_o + at];
@@ -2140,12 +3197,12 @@ final class MockupParser {
 		int rest_o = this._source_o + lineStart;
 		int rest_n = this._source_n - lineStart;
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, rest_n, 10);
-		int t19749_p = CharSpan.trimEndCharSpan(rest_a, rest_o, (lineEnd < 0) ? rest_n : lineEnd);
-		int t19750_o = t19749_p ~/ 67108864;
-		int t19751_n = t19749_p % 67108864;
+		int t20428_p = CharSpan.trimEndCharSpan(rest_a, rest_o, (lineEnd < 0) ? rest_n : lineEnd);
+		int t20429_o = t20428_p ~/ 67108864;
+		int t20430_n = t20428_p % 67108864;
 		Uint16List line_a = rest_a;
-		int line_o = t19750_o;
-		int line_n = t19751_n;
+		int line_o = t20429_o;
+		int line_n = t20430_n;
 		int at = 0;
 		bool item = false;
 		while (true) {
@@ -2170,8 +3227,8 @@ final class MockupParser {
 				start++;
 			}
 		} else {
-			int t19752_p = 0;
-			if ((item && (at < line_n)) && ((((((((t19752_p = line_a[line_o + at]) == 44) || (t19752_p == 33)) || (t19752_p == 37)) || (t19752_p == 64)) || (t19752_p == 96)) || (t19752_p == 38)) || (t19752_p == 42))) {
+			int t20431_p = 0;
+			if ((item && (at < line_n)) && ((((((((t20431_p = line_a[line_o + at]) == 44) || (t20431_p == 33)) || (t20431_p == 37)) || (t20431_p == 64)) || (t20431_p == 96)) || (t20431_p == 38)) || (t20431_p == 42))) {
 				start = at;
 			} else {
 				return null;
@@ -2181,20 +3238,20 @@ final class MockupParser {
 		int value_o = line_o + start;
 		int value_n = line_n - start;
 		int comment = CharSpan.indexOf(value_a, value_o, value_n, chars(" #"), 0, 2);
-		int t19753_p = CharSpan.trimEndCharSpan(value_a, value_o, (comment < 0) ? value_n : comment);
-		int t19754_o = t19753_p ~/ 67108864;
-		int t19755_n = t19753_p % 67108864;
-		int t19756_o = t19754_o;
-		int t19757_n = t19755_n;
+		int t20432_p = CharSpan.trimEndCharSpan(value_a, value_o, (comment < 0) ? value_n : comment);
+		int t20433_o = t20432_p ~/ 67108864;
+		int t20434_n = t20432_p % 67108864;
+		int t20435_o = t20433_o;
+		int t20436_n = t20434_n;
 		value_a = value_a;
-		value_o = t19756_o;
-		value_n = t19757_n;
+		value_o = t20435_o;
+		value_n = t20436_n;
 		if ((value_n == 0) || (problem.column < (start + 1))) {
 			return null;
 		}
 		String text = String.fromCharCodes(value_a, value_o, value_o + value_n);
 		String? reason = MockupParser.unquotedReason(value_a, value_o, value_n);
-		return (reason == null) ? null : MockupProblems.error("Yaml", "The text '${text}' ${reason!}, so it needs quotes. Write ${MockupParser.quoted(text)}.", problem.line, start + 1, text.length);
+		return (reason == null) ? null : MockupProblems.error("Yaml", "The text '${text}' ${reason!}, so it needs quotes. Write ${MockupParser.quoted(text)}.", problem.line, start + 1, text.length, null);
 	}
 
 	static String? unquotedReason(Uint16List value_a, int value_o, int value_n) {
@@ -2206,8 +3263,8 @@ final class MockupParser {
 			return MockupParser.closes(value_a, value_o, value_n) ? null : "starts with '${String.fromCharCode(first)}', which YAML reads as the start of a ${(first == 91) ? "list" : "mapping"}";
 		} else if ((first == 124) || (first == 62)) {
 			int header = 1;
-			int t19758_p;
-			while ((header < value_n) && ((((t19758_p = value_a[value_o + header]) == 43) || (t19758_p == 45)) || CharIsAscii.isAsciiDigit(value_a[value_o + header]))) {
+			int t20437_p;
+			while ((header < value_n) && ((((t20437_p = value_a[value_o + header]) == 43) || (t20437_p == 45)) || CharIsAscii.isAsciiDigit(value_a[value_o + header]))) {
 				header++;
 			}
 			return (header == value_n) ? null : "starts with '${String.fromCharCode(first)}', which YAML reads as the start of a block of text";
@@ -2260,16 +3317,19 @@ final class MockupParser {
 	}
 
 	MockupTextPlace textPlace(YamlSpan span) {
+		if (this._htmlIndent >= 0) {
+			return MockupTextPlace.ofIntIntInt(span.line, span.column, this._htmlIndent);
+		}
 		int offset = this.offsetOf(span.line, span.column);
 		if (offset >= this._source_n) {
 			return MockupTextPlace.ofIntIntInt(span.line, span.column, 0);
 		}
-		int t19759_p;
-		if (((t19759_p = this.source_a[this._source_o + offset]) == 34) || (t19759_p == 39)) {
+		int t20438_p;
+		if (((t20438_p = this.source_a[this._source_o + offset]) == 34) || (t20438_p == 39)) {
 			return MockupTextPlace.ofIntIntInt(span.line, span.column + 1, 0);
 		}
-		int t19760_p;
-		if (!(((t19760_p = this.source_a[this._source_o + offset]) == 124) || (t19760_p == 62))) {
+		int t20439_p;
+		if (!(((t20439_p = this.source_a[this._source_o + offset]) == 124) || (t20439_p == 62))) {
 			return MockupTextPlace.ofIntIntInt(span.line, span.column, 0);
 		}
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.source_a, this._source_o + offset, this._source_n - offset, 10);
@@ -2310,11 +3370,15 @@ final class MockupParser {
 	}
 
 	MockupDocument? failStringStringIntIntInt(String code, String message, int line, int column, int length) {
-		this._failed = true;
-		if ((this._onePerPlace != null) && (!this._onePerPlace!.add((line, column)))) {
+		if (this._converter != null) {
+			this._context.add(MockupProblems.warning(code, message, line, column, length, null));
 			return null;
 		}
-		this._context.add(MockupProblems.error(code, "${this._prefix ?? ""}${message}", line, column, length));
+		this._failed = true;
+		if ((this._onePerPlace != null) && (!this._onePerPlace!.add((this._fileName, line, column)))) {
+			return null;
+		}
+		this._context.add(MockupProblems.error(code, "${this._prefix ?? ""}${message}", line, column, length, this._fileName));
 		return null;
 	}
 

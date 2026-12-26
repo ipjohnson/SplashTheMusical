@@ -17,9 +17,9 @@ final class XyChartLayoutStepChartTitle {
 	}
 
 	(double, double) calculateSpace(double width, double height) {
-		(double, double) t17832_t = this.measure.max(<String>[this.chart.title], this.chart.titleFontSize);
-		double dimension_1 = t17832_t.$1;
-		double dimension_2 = t17832_t.$2;
+		(double, double) t17999_t = this.measure.max(<String>[this.chart.title], this.chart.titleFontSize);
+		double dimension_1 = t17999_t.$1;
+		double dimension_2 = t17999_t.$2;
 		double widthRequired = math.max(dimension_1, width);
 		double heightRequired = dimension_2 + (2.0 * this.chart.titlePadding);
 		if (((heightRequired <= height) && this.chart.showTitle) && (this.chart.title.length > 0)) {

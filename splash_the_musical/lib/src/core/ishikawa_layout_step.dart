@@ -32,8 +32,8 @@ abstract final class IshikawaLayoutStep {
 		TextMetrics metrics = measurer.measure(chars("x"), 0, 1, font);
 		double ascent = ((metrics.ascent * scale) + 0.5).floorToDouble() / scale;
 		double descent = ((metrics.descent * scale) + 0.5).floorToDouble() / scale;
-		String? t12526_s;
-		double shift = ((t12526_s = text.baseline) == "middle") ? (((metrics.xHeight > 0.0) ? metrics.xHeight : (font.size / 2.0)) / 2.0) : ((t12526_s == "hanging") ? (0.8 * ascent) : 0.0);
+		String? t12418_s;
+		double shift = ((t12418_s = text.baseline) == "middle") ? (((metrics.xHeight > 0.0) ? metrics.xHeight : (font.size / 2.0)) / 2.0) : ((t12418_s == "hanging") ? (0.8 * ascent) : 0.0);
 		IshikawaBox? box = null;
 		for (int i = 0; i < text.measured.length; i++) {
 			String line = IshikawaLayoutStep.collapsed(text.measured[i], i == 0, i == (text.measured.length - 1));
@@ -41,11 +41,11 @@ abstract final class IshikawaLayoutStep {
 				continue;
 			}
 			double width = measurer.measure(chars(line), 0, line.length, font).width;
-			String t12527_s;
-			double left = ((t12527_s = text.boxAnchor) == "middle") ? (text.x - (width / 2.0)) : ((t12527_s == "end") ? (text.x - width) : text.x);
+			String t12419_s;
+			double left = ((t12419_s = text.boxAnchor) == "middle") ? (text.x - (width / 2.0)) : ((t12419_s == "end") ? (text.x - width) : text.x);
 			IshikawaBox lineBox = IshikawaBox.ofDoubleDoubleDoubleDouble(left, ((text.y + ((i.toDouble()) * text.lineHeight)) + shift) - ascent, width, ascent + descent);
-			IshikawaBox? t12528_p;
-			box = ((t12528_p = box) != null) ? t12528_p!.union(lineBox) : lineBox;
+			IshikawaBox? t12420_p;
+			box = ((t12420_p = box) != null) ? t12420_p!.union(lineBox) : lineBox;
 		}
 		return box ?? (IshikawaBox.ofDoubleDoubleDoubleDouble(text.x, text.y, 0.0, 0.0));
 	}
@@ -54,12 +54,12 @@ abstract final class IshikawaLayoutStep {
 		if (!CharSpan.containsAnyCharSpanCharSpan(chars(line), 0, line.length, chars(" \t\n\r"), 0, 4)) {
 			return line;
 		}
-		int t12529_b = line.length;
+		int t12421_b = line.length;
 		StringBuffer output = StringBuffer();
-		String t12530_l = line;
-		int t12531_n = t12530_l.length;
-		for (int t12532_i = 0; t12532_i < t12531_n; t12532_i++) {
-			int c = t12530_l.codeUnitAt(t12532_i);
+		String t12422_l = line;
+		int t12423_n = t12422_l.length;
+		for (int t12424_i = 0; t12424_i < t12423_n; t12424_i++) {
+			int c = t12422_l.codeUnitAt(t12424_i);
 			{
 				bool space = (((c == 32) || (c == 9)) || (c == 10)) || (c == 13);
 				if (!space) {
@@ -92,10 +92,10 @@ abstract final class IshikawaLayoutStep {
 		stack_.push(node);
 		List<IshikawaNode?> next = List<IshikawaNode?>.filled(1, null);
 		while (stack_.tryPop(next, null)) {
-			List<IshikawaNode> t12533_l = next[0]!.children;
-			int t12534_n = t12533_l.length;
-			for (int t12535_i = 0; t12535_i < t12534_n; t12535_i++) {
-				IshikawaNode child = t12533_l[t12535_i];
+			List<IshikawaNode> t12425_l = next[0]!.children;
+			int t12426_n = t12425_l.length;
+			for (int t12427_i = 0; t12427_i < t12426_n; t12427_i++) {
+				IshikawaNode child = t12425_l[t12427_i];
 				{
 					count++;
 					stack_.push(child);
@@ -113,7 +113,7 @@ abstract final class IshikawaLayoutStep {
 		if (!text.contains(String.fromCharCode(35))) {
 			return FlowchartLabels.sanitizedString(text);
 		}
-		int t12536_b = text.length + 8;
+		int t12428_b = text.length + 8;
 		StringBuffer output = StringBuffer();
 		int i = 0;
 		while (i < text.length) {
@@ -142,23 +142,23 @@ abstract final class IshikawaLayoutStep {
 		if (at < 0) {
 			return text;
 		}
-		int t12537_b = text.length;
+		int t12429_b = text.length;
 		StringBuffer output = StringBuffer();
 		int i = 0;
 		while (at >= 0) {
 			int start = at + 1;
 			int end = text.indexOf("\u00b6\u00df", start);
 			if (((start < text.length) && (text.codeUnitAt(start) == 176)) && (end > start)) {
-				Uint16List t12538_a = chars(text);
-				int t12539_p = CharSpan.trimStartCharSpanChar(t12538_a, start, end - start, 176);
-				int t12540_o = t12539_p ~/ 67108864;
-				int t12541_n = t12539_p % 67108864;
-				Uint16List inner_a = t12538_a;
-				int inner_o = t12540_o;
-				int inner_n = t12541_n;
+				Uint16List t12430_a = chars(text);
+				int t12431_p = CharSpan.trimStartCharSpanChar(t12430_a, start, end - start, 176);
+				int t12432_o = t12431_p ~/ 67108864;
+				int t12433_n = t12431_p % 67108864;
+				Uint16List inner_a = t12430_a;
+				int inner_o = t12432_o;
+				int inner_n = t12433_n;
 				StringBuilderMembers.append(output, text, i, at - i);
-				Uint16List t12542_a = chars("#${String.fromCharCodes(inner_a, inner_o, inner_o + inner_n)};");
-				(output..write(EntityCodes.decodeCharSpan(t12542_a, 0, t12542_a.length) ?? ""));
+				Uint16List t12434_a = chars("#${String.fromCharCodes(inner_a, inner_o, inner_o + inner_n)};");
+				(output..write(EntityCodes.decodeCharSpan(t12434_a, 0, t12434_a.length) ?? ""));
 				i = end + 2;
 			}
 			at = text.indexOf(String.fromCharCode(64258), math.max(i, at + 1));
@@ -171,10 +171,10 @@ abstract final class IshikawaLayoutStep {
 			return text;
 		}
 		List<StringBuffer> lines = <StringBuffer>[];
-		List<String> t12543_l = IshikawaLayoutStep.jsSpaceSplit(text);
-		int t12544_n = t12543_l.length;
-		for (int t12545_i = 0; t12545_i < t12544_n; t12545_i++) {
-			String word = t12543_l[t12545_i];
+		List<String> t12435_l = IshikawaLayoutStep.jsSpaceSplit(text);
+		int t12436_n = t12435_l.length;
+		for (int t12437_i = 0; t12437_i < t12436_n; t12437_i++) {
+			String word = t12435_l[t12437_i];
 			{
 				if ((lines.length > 0) && ((((lines[lines.length - 1].length + 1) + word.length).toDouble()) <= maxChars)) {
 					((lines[lines.length - 1]..writeCharCode(32))..write(word ?? ""));
@@ -245,13 +245,13 @@ abstract final class IshikawaLayoutStep {
 	}
 
 	static double labelFontSize(MermaidConfig config) {
-		Uint16List t12546_a = chars(IshikawaLayoutStep.themeString(config, "fontSize") ?? "");
-		int t12547_p = CharSpan.trimCharSpan(t12546_a, 0, t12546_a.length);
-		int t12548_o = t12547_p ~/ 67108864;
-		int t12549_n = t12547_p % 67108864;
-		Uint16List text_a = t12546_a;
-		int text_o = t12548_o;
-		int text_n = t12549_n;
+		Uint16List t12438_a = chars(IshikawaLayoutStep.themeString(config, "fontSize") ?? "");
+		int t12439_p = CharSpan.trimCharSpan(t12438_a, 0, t12438_a.length);
+		int t12440_o = t12439_p ~/ 67108864;
+		int t12441_n = t12439_p % 67108864;
+		Uint16List text_a = t12438_a;
+		int text_o = t12440_o;
+		int text_n = t12441_n;
 		Float64List pixels = Float64List(1);
 		return (CharSpan.endsWithCharSpanCharSpan(text_a, text_o, text_n, chars("px"), 0, 2) && (doubleTryParseSpan(text_a, text_o, text_n - 2, 32, pixels))) ? pixels[0] : 16.0;
 	}

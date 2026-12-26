@@ -4,9 +4,12 @@ part of '../../core.dart';
 
 final class MockupComponent {
 	late final String name;
+	String? file = null;
 	List<MockupProp> props = <MockupProp>[];
 	List<String> slots = <String>[];
 	MockupElement? root = null;
+	List<MockupRule> rules = <MockupRule>[];
+	String? styleText = null;
 	int line = 0;
 	int column = 0;
 
@@ -19,10 +22,10 @@ final class MockupComponent {
 	}
 
 	MockupProp? propNamed(String name) {
-		List<MockupProp> t19324_l = this.props;
-		int t19325_n = t19324_l.length;
-		for (int t19326_i = 0; t19326_i < t19325_n; t19326_i++) {
-			MockupProp prop = t19324_l[t19326_i];
+		List<MockupProp> t19558_l = this.props;
+		int t19559_n = t19558_l.length;
+		for (int t19560_i = 0; t19560_i < t19559_n; t19560_i++) {
+			MockupProp prop = t19558_l[t19560_i];
 			{
 				if (prop.name == name) {
 					return prop;

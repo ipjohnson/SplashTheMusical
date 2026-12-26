@@ -20,17 +20,17 @@ abstract final class KanbanLayoutStep {
 		MermaidConfig config = context.config;
 		List<KanbanDataNode> nodes = KanbanData.from(document).nodes;
 		FlowchartMeasure measure = FlowchartMeasure(config, context.svgId, "kanban", context.textMeasurer, null, null, context.checkpoint);
-		double? t12958_p;
-		double width = ((((t12958_p = config.kanban.sectionWidth) != null) && (t12958_p! != 0.0)) && (!t12958_p!.isNaN)) ? t12958_p! : 200.0;
+		double? t12850_p;
+		double width = ((((t12850_p = config.kanban.sectionWidth) != null) && (t12850_p! != 0.0)) && (!t12850_p!.isNaN)) ? t12850_p! : 200.0;
 		double titleTop = config.flowchart.subGraphTitleMargin.top ?? 0.0;
-		String? t12959_p;
-		bool linked = ((t12959_p = config.kanban.ticketBaseUrl) != null) && (t12959_p!.length > 0);
+		String? t12851_p;
+		bool linked = ((t12851_p = config.kanban.ticketBaseUrl) != null) && (t12851_p!.length > 0);
 		List<(KanbanDataNode, double, FlowchartLabelBox)> titles = <(KanbanDataNode, double, FlowchartLabelBox)>[];
 		double maxLabelHeight = 25.0;
-		List<KanbanDataNode> t12961_l = nodes;
-		int t12962_n = t12961_l.length;
-		for (int t12963_i = 0; t12963_i < t12962_n; t12963_i++) {
-			KanbanDataNode node = t12961_l[t12963_i];
+		List<KanbanDataNode> t12853_l = nodes;
+		int t12854_n = t12853_l.length;
+		for (int t12855_i = 0; t12855_i < t12854_n; t12855_i++) {
+			KanbanDataNode node = t12853_l[t12855_i];
 			{
 				if (!node.isGroup) {
 					continue;
@@ -49,10 +49,10 @@ abstract final class KanbanLayoutStep {
 		Float64List heights = Float64List(nodes.length);
 		double top = (((-width) * 3.0) / 2.0) + maxLabelHeight;
 		for (int i = 0; i < titles.length; i++) {
-			(KanbanDataNode, double, FlowchartLabelBox) t12964_t = titles[i];
-			KanbanDataNode? section = t12964_t.$1;
-			double x = t12964_t.$2;
-			FlowchartLabelBox? label = t12964_t.$3;
+			(KanbanDataNode, double, FlowchartLabelBox) t12856_t = titles[i];
+			KanbanDataNode? section = t12856_t.$1;
+			double x = t12856_t.$2;
+			FlowchartLabelBox? label = t12856_t.$3;
 			double y = top;
 			for (int j = 0; j < nodes.length; j++) {
 				KanbanDataNode? item = null;
@@ -60,25 +60,25 @@ abstract final class KanbanLayoutStep {
 					continue;
 				}
 				context.checkpoint.check(0, 0);
-				Float64List t12967_r = Float64List(1);
-				t12967_r[0] = heights[j];
-				(KanbanCardDrawing, double, double) t12968_v;
+				Float64List t12859_r = Float64List(1);
+				t12859_r[0] = heights[j];
+				(KanbanCardDrawing, double, double) t12860_v;
 				try {
-					t12968_v = KanbanLayoutStep.card(measure, item!, width - 15.0, linked, t12967_r);
+					t12860_v = KanbanLayoutStep.card(measure, item!, width - 15.0, linked, t12859_r);
 				} finally {
-					heights[j] = t12967_r[0];
+					heights[j] = t12859_r[0];
 				}
-				(KanbanCardDrawing, double, double) t12970_t = t12968_v;
-				KanbanCardDrawing? card = t12970_t.$1;
-				double boxTop = t12970_t.$2;
-				double boxHeight = t12970_t.$3;
+				(KanbanCardDrawing, double, double) t12862_t = t12860_v;
+				KanbanCardDrawing? card = t12862_t.$1;
+				double boxTop = t12862_t.$2;
+				double boxHeight = t12862_t.$3;
 				double centre = y + (boxHeight / 2.0);
-				KanbanCardDrawing t12971_new = card!.copy();
-				t12971_new.x = x;
-				t12971_new.y = centre;
-				t12971_new.column = section!.id;
-				t12971_new.stack_ = boxHeight;
-				card = t12971_new;
+				KanbanCardDrawing t12863_new = card!.copy();
+				t12863_new.x = x;
+				t12863_new.y = centre;
+				t12863_new.column = section!.id;
+				t12863_new.stack_ = boxHeight;
+				card = t12863_new;
 				cards.add(card!);
 				bounds.addCard(card!, boxTop + centre, boxHeight);
 				y = (centre + (boxHeight / 2.0)) + 5.0;
@@ -92,22 +92,22 @@ abstract final class KanbanLayoutStep {
 			bounds.addLabel(title, 0.0, 0.0);
 		}
 		double padding = config.mindmap.padding ?? (config.kanban.padding ?? 10.0);
-		(double, double, double, double) t12972_t = bounds.box();
-		double minX = t12972_t.$1;
-		double minY = t12972_t.$2;
-		double drawnWidth = t12972_t.$3;
-		double drawnHeight = t12972_t.$4;
+		(double, double, double, double) t12864_t = bounds.box();
+		double minX = t12864_t.$1;
+		double minY = t12864_t.$2;
+		double drawnWidth = t12864_t.$3;
+		double drawnHeight = t12864_t.$4;
 		double svgWidth = drawnWidth + (padding * 2.0);
 		double svgHeight = drawnHeight + (padding * 2.0);
 		bool useMaxWidth = config.mindmap.useMaxWidth ?? (config.kanban.useMaxWidth ?? true);
-		KanbanLayout t12973_new = KanbanLayout(svgWidth, useMaxWidth ? null : svgHeight, sections, cards);
-		t12973_new.viewBox = SvgViewBox.ofDoubleDoubleDoubleDouble(minX - padding, minY - padding, svgWidth, svgHeight);
-		t12973_new.look = config.look ?? "classic";
-		t12973_new.fontSize = measure.font.size;
-		t12973_new.cardsTop = top;
-		t12973_new.titleExtra = maxLabelHeight - 25.0;
-		t12973_new.padding = padding;
-		return t12973_new;
+		KanbanLayout t12865_new = KanbanLayout(svgWidth, useMaxWidth ? null : svgHeight, sections, cards);
+		t12865_new.viewBox = SvgViewBox.ofDoubleDoubleDoubleDouble(minX - padding, minY - padding, svgWidth, svgHeight);
+		t12865_new.look = config.look ?? "classic";
+		t12865_new.fontSize = measure.font.size;
+		t12865_new.cardsTop = top;
+		t12865_new.titleExtra = maxLabelHeight - 25.0;
+		t12865_new.padding = padding;
+		return t12865_new;
 	}
 
 	static double columnHeight(double stack_, double titleExtra) {
@@ -126,15 +126,15 @@ abstract final class KanbanLayoutStep {
 		double y = (-totalHeight) / 2.0;
 		double lineY = 2.5.floorToDouble();
 		String? priority = null;
-		String? t12974_p;
-		KanbanCardDrawing card = KanbanCardDrawing(item.id, 0.0, 0.0, width, totalHeight, KanbanLayoutStep.placed(title, 10.0 - (width / 2.0), (-heightAdjust) - (title.height / 2.0)), KanbanLayoutStep.placed(ticket, 10.0 - (width / 2.0), (-heightAdjust) + (title.height / 2.0)), linked && (((t12974_p = item.ticket) != null) && (t12974_p!.length > 0)), KanbanLayoutStep.placed(assigned, ((10.0 + (width / 2.0)) - assigned.width) - 20.0, (-heightAdjust) + (title.height / 2.0)), (((priority = item.priority) != null) && (priority!.length > 0)) ? (KanbanPriorityLine.ofDoubleDoubleDoubleString(x + 2.0, y + lineY, (y + totalHeight) - lineY, KanbanLayoutStep.stroke(priority!))) : null);
+		String? t12866_p;
+		KanbanCardDrawing card = KanbanCardDrawing(item.id, 0.0, 0.0, width, totalHeight, KanbanLayoutStep.placed(title, 10.0 - (width / 2.0), (-heightAdjust) - (title.height / 2.0)), KanbanLayoutStep.placed(ticket, 10.0 - (width / 2.0), (-heightAdjust) + (title.height / 2.0)), linked && (((t12866_p = item.ticket) != null) && (t12866_p!.length > 0)), KanbanLayoutStep.placed(assigned, ((10.0 + (width / 2.0)) - assigned.width) - 20.0, (-heightAdjust) + (title.height / 2.0)), (((priority = item.priority) != null) && (priority!.length > 0)) ? (KanbanPriorityLine.ofDoubleDoubleDoubleString(x + 2.0, y + lineY, (y + totalHeight) - lineY, KanbanLayoutStep.stroke(priority!))) : null);
 		double boxTop = y;
 		double boxBottom = y + totalHeight;
-		List<KanbanLabel?> t12978_a = <KanbanLabel?>[card.title, card.ticket, card.assigned];
-		int t12979_o = 0;
-		int t12980_n = 3;
-		for (int t12981_i = 0; t12981_i < t12980_n; t12981_i++) {
-			KanbanLabel label = t12978_a[t12979_o + t12981_i]!;
+		List<KanbanLabel?> t12870_a = <KanbanLabel?>[card.title, card.ticket, card.assigned];
+		int t12871_o = 0;
+		int t12872_n = 3;
+		for (int t12873_i = 0; t12873_i < t12872_n; t12873_i++) {
+			KanbanLabel label = t12870_a[t12871_o + t12873_i]!;
 			{
 				if (label.box.hasText) {
 					boxTop = math.min(boxTop, label.y);

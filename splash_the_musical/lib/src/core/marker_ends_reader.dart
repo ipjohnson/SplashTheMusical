@@ -10,11 +10,11 @@ final class MarkerEndsReader {
 	bool failed = false;
 
 	MarkerEndsReader.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t21046_o = text_o;
-		int t21047_n = text_n;
+		int t21992_o = text_o;
+		int t21993_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t21046_o;
-		this._text_n = t21047_n;
+		this._text_o = t21992_o;
+		this._text_n = t21993_n;
 	}
 
 	MarkerEndsReader();
@@ -40,12 +40,12 @@ final class MarkerEndsReader {
 		if (!this.more()) {
 			return false;
 		}
-		int t21048_p = 0;
-		if (CharIsAscii.isAsciiLetter(this.text_a[this._text_o + this._at]) && (!(((((t21048_p = this.text_a[this._text_o + this._at]) == 101) || (t21048_p == 69)) || (t21048_p == 78)) || (t21048_p == 73)))) {
+		int t21994_p = 0;
+		if (CharIsAscii.isAsciiLetter(this.text_a[this._text_o + this._at]) && (!(((((t21994_p = this.text_a[this._text_o + this._at]) == 101) || (t21994_p == 69)) || (t21994_p == 78)) || (t21994_p == 73)))) {
 			command[0] = this.text_a[this._text_o + (this._at++)];
 		} else {
-			int t21049_p;
-			if ((((t21049_p = command[0]) == 0) || (t21049_p == 90)) || (t21049_p == 122)) {
+			int t21995_p;
+			if ((((t21995_p = command[0]) == 0) || (t21995_p == 90)) || (t21995_p == 122)) {
 				return false;
 			}
 		}
@@ -58,8 +58,8 @@ final class MarkerEndsReader {
 			return double.nan;
 		}
 		int start = this._at;
-		int t21050_p = 0;
-		if ((this._at < this._text_n) && (((t21050_p = this.text_a[this._text_o + this._at]) == 45) || (t21050_p == 43))) {
+		int t21996_p = 0;
+		if ((this._at < this._text_n) && (((t21996_p = this.text_a[this._text_o + this._at]) == 45) || (t21996_p == 43))) {
 			this._at++;
 		}
 		bool dot = false;
@@ -67,11 +67,11 @@ final class MarkerEndsReader {
 			dot |= this.text_a[this._text_o + this._at] == 46;
 			this._at++;
 		}
-		int t21051_p = 0;
-		if ((this._at < this._text_n) && (((t21051_p = this.text_a[this._text_o + this._at]) == 101) || (t21051_p == 69))) {
+		int t21997_p = 0;
+		if ((this._at < this._text_n) && (((t21997_p = this.text_a[this._text_o + this._at]) == 101) || (t21997_p == 69))) {
 			this._at++;
-			int t21052_p = 0;
-			if ((this._at < this._text_n) && (((t21052_p = this.text_a[this._text_o + this._at]) == 45) || (t21052_p == 43))) {
+			int t21998_p = 0;
+			if ((this._at < this._text_n) && (((t21998_p = this.text_a[this._text_o + this._at]) == 45) || (t21998_p == 43))) {
 				this._at++;
 			}
 			while ((this._at < this._text_n) && CharIsAscii.isAsciiDigit(this.text_a[this._text_o + this._at])) {

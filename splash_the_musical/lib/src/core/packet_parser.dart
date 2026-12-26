@@ -20,16 +20,16 @@ final class PacketParser {
 	PooledChars _restored = PooledChars();
 
 	PacketParser.ofCharSpanPacketTokenSpanDiagramParseContextPacketDocument(Uint16List text_a, int text_o, int text_n, List<PacketToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, PacketDocument document) {
-		int t13270_o = text_o;
-		int t13271_n = text_n;
+		int t13415_o = text_o;
+		int t13416_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t13270_o;
-		this._text_n = t13271_n;
-		int t13272_o = tokens_o;
-		int t13273_n = tokens_n;
+		this._text_o = t13415_o;
+		this._text_n = t13416_n;
+		int t13417_o = tokens_o;
+		int t13418_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t13272_o;
-		this._tokens_n = t13273_n;
+		this._tokens_o = t13417_o;
+		this._tokens_n = t13418_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanResourceLimits(text_a, text_o, text_n, context.limits);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -67,21 +67,21 @@ final class PacketParser {
 		PooledList<PacketToken> tokens = PooledList<PacketToken>.ofInt(32);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t13278_p = text.asSpan();
-			Uint16List t13275_a = text._items ?? emptyU16;
-			int t13276_o = t13278_p ~/ 67108864;
-			int t13277_n = t13278_p % 67108864;
-			String? lexerError = PacketLexer.lex(t13275_a, t13276_o, t13277_n, 0, tokens);
+			int t13423_p = text.asSpan();
+			Uint16List t13420_a = text._items ?? emptyU16;
+			int t13421_o = t13423_p ~/ 67108864;
+			int t13422_n = t13423_p % 67108864;
+			String? lexerError = PacketLexer.lex(t13420_a, t13421_o, t13422_n, 0, tokens);
 			PacketDocument document = PacketDocument();
-			int t13282_p = text.asSpan();
-			Uint16List t13279_a = text._items ?? emptyU16;
-			int t13280_o = t13282_p ~/ 67108864;
-			int t13281_n = t13282_p % 67108864;
-			int t13286_p = tokens.asSpan();
-			List<PacketToken?> t13283_a = tokens._items ?? (const <PacketToken?>[]);
-			int t13284_o = t13286_p ~/ 67108864;
-			int t13285_n = t13286_p % 67108864;
-			PacketParser parser = PacketParser.ofCharSpanPacketTokenSpanDiagramParseContextPacketDocument(t13279_a, t13280_o, t13281_n, t13283_a, t13284_o, t13285_n, context, document);
+			int t13427_p = text.asSpan();
+			Uint16List t13424_a = text._items ?? emptyU16;
+			int t13425_o = t13427_p ~/ 67108864;
+			int t13426_n = t13427_p % 67108864;
+			int t13431_p = tokens.asSpan();
+			List<PacketToken?> t13428_a = tokens._items ?? (const <PacketToken?>[]);
+			int t13429_o = t13431_p ~/ 67108864;
+			int t13430_n = t13431_p % 67108864;
+			PacketParser parser = PacketParser.ofCharSpanPacketTokenSpanDiagramParseContextPacketDocument(t13424_a, t13425_o, t13426_n, t13428_a, t13429_o, t13430_n, context, document);
 			try {
 				bool parsed = parser.parsePacket();
 				if ((lexerError != null) || (!parsed)) {
@@ -94,14 +94,14 @@ final class PacketParser {
 				int blocks_n = blocks_p % 67108864;
 				String? error = null;
 				if ((error = PacketParser.blockError(blocks_a, blocks_o, blocks_n)) != null) {
-					(int, int) t13289_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-					int line = t13289_t.$1;
+					(int, int) t13434_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+					int line = t13434_t.$1;
 					context.addErrorStringIntInt(error!, line, 1);
 					return null;
 				}
-				List<PacketBlock> t13290_l = document.blocks;
-				for (int t13291_i = 0; t13291_i < blocks_n; t13291_i++) {
-					t13290_l.add(blocks_a[blocks_o + t13291_i]!);
+				List<PacketBlock> t13435_l = document.blocks;
+				for (int t13436_i = 0; t13436_i < blocks_n; t13436_i++) {
+					t13435_l.add(blocks_a[blocks_o + t13436_i]!);
 				}
 				return document;
 			} finally {
@@ -115,23 +115,23 @@ final class PacketParser {
 
 	static String? blockError(List<PacketBlock?> blocks_a, int blocks_o, int blocks_n) {
 		double lastBit = -1.0;
-		List<PacketBlock?> t13292_a = blocks_a;
-		int t13293_o = blocks_o;
-		int t13294_n = blocks_n;
-		for (int t13295_i = 0; t13295_i < t13294_n; t13295_i++) {
-			PacketBlock block = t13292_a[t13293_o + t13295_i]!;
+		List<PacketBlock?> t13437_a = blocks_a;
+		int t13438_o = blocks_o;
+		int t13439_n = blocks_n;
+		for (int t13440_i = 0; t13440_i < t13439_n; t13440_i++) {
+			PacketBlock block = t13437_a[t13438_o + t13440_i]!;
 			{
-				double? t13296_p;
-				double? t13297_p = null;
-				if ((((t13296_p = block.start) != null) && ((t13297_p = block.end) != null)) && (t13297_p! < t13296_p!)) {
-					return "Packet block ${PacketParser.number(t13296_p!)} - ${PacketParser.number(t13297_p!)} is invalid. End must be greater than start.";
+				double? t13441_p;
+				double? t13442_p = null;
+				if ((((t13441_p = block.start) != null) && ((t13442_p = block.end) != null)) && (t13442_p! < t13441_p!)) {
+					return "Packet block ${PacketParser.number(t13441_p!)} - ${PacketParser.number(t13442_p!)} is invalid. End must be greater than start.";
 				}
 				double start = block.start ?? (lastBit + 1.0);
 				if (start != (lastBit + 1.0)) {
 					return "Packet block ${PacketParser.number(start)} - ${PacketParser.number(block.end ?? start)} is not contiguous. It should start from ${PacketParser.number(lastBit + 1.0)}.";
 				}
-				double? t13298_p;
-				if (((t13298_p = block.bits) != null) && (t13298_p! == 0.0)) {
+				double? t13443_p;
+				if (((t13443_p = block.bits) != null) && (t13443_p! == 0.0)) {
 					return "Packet block ${PacketParser.number(start)} is invalid. Cannot have a zero bit field.";
 				}
 				lastBit = block.end ?? ((start + (block.bits ?? 1.0)) - 1.0);
@@ -166,25 +166,25 @@ final class PacketParser {
 
 	bool parsePacket() {
 		this.skipNewLines();
-		int t13299_p;
-		if (!(((t13299_p = this.peek) == 1) || (t13299_p == 0))) {
+		int t13444_p;
+		if (!(((t13444_p = this.peek) == 1) || (t13444_p == 0))) {
 			return this.fail("Expecting: one of these possible Token sequences:\n  1. [packet]\n  2. [packet-beta]\nbut found:");
 		}
 		this.take();
 		while (true) {
-			int t13300_s = this.peek;
-			if (t13300_s == 10) {
+			int t13445_s = this.peek;
+			if (t13445_s == 10) {
 				this.take();
 				continue;
-			} else if (((t13300_s == 5) || (t13300_s == 6)) || (t13300_s == 7)) {
+			} else if (((t13445_s == 5) || (t13445_s == 6)) || (t13445_s == 7)) {
 				if (!this.parseTitleOrAccessibility()) {
 					return false;
 				}
-			} else if ((t13300_s == 8) || (t13300_s == 3)) {
+			} else if ((t13445_s == 8) || (t13445_s == 3)) {
 				if (!this.parseBlock()) {
 					return false;
 				}
-			} else if (t13300_s == 11) {
+			} else if (t13445_s == 11) {
 				return true;
 			} else {
 				return this.fail("Expecting token of type 'EOF' but found");
@@ -200,11 +200,11 @@ final class PacketParser {
 		int text_o = this._text_o + token.start;
 		int text_n = token.length;
 		this._value.truncate(0);
-		int t13301_s = token.kind;
-		if (t13301_s == 5) {
+		int t13446_s = token.kind;
+		if (t13446_s == 5) {
 			CommonTerminals.accDescrValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityDescription = this.store();
-		} else if (t13301_s == 6) {
+		} else if (t13446_s == 6) {
 			CommonTerminals.accTitleValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityTitle = this.store();
 		} else {
@@ -247,12 +247,12 @@ final class PacketParser {
 		}
 		this._value.truncate(0);
 		CommonTerminals.stringValue(this.text_a, this._text_o + label.start, label.length, this._value);
-		PacketBlock t13302_new = PacketBlock();
-		t13302_new.start = start;
-		t13302_new.end = end;
-		t13302_new.bits = bits;
-		t13302_new.label = this.store();
-		this._blocks.add(t13302_new);
+		PacketBlock t13447_new = PacketBlock();
+		t13447_new.start = start;
+		t13447_new.end = end;
+		t13447_new.bits = bits;
+		t13447_new.label = this.store();
+		this._blocks.add(t13447_new);
 		this._guard.elements(this._blocks.count, this._cursor);
 		return true;
 	}
@@ -288,11 +288,11 @@ final class PacketParser {
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(value_a, value_o, value_n, this._restored);
-		int t13306_p = this._restored.asSpan();
-		Uint16List t13303_a = this._restored._items ?? emptyU16;
-		int t13304_o = t13306_p ~/ 67108864;
-		int t13305_n = t13306_p % 67108864;
-		return String.fromCharCodes(t13303_a, t13304_o, t13304_o + t13305_n);
+		int t13451_p = this._restored.asSpan();
+		Uint16List t13448_a = this._restored._items ?? emptyU16;
+		int t13449_o = t13451_p ~/ 67108864;
+		int t13450_n = t13451_p % 67108864;
+		return String.fromCharCodes(t13448_a, t13449_o, t13449_o + t13450_n);
 	}
 
 	bool fail(String message) {
@@ -307,9 +307,9 @@ final class PacketParser {
 		String? parserError = null;
 		if (this._error != null) {
 			PacketToken token = this.tokens_a[this._tokens_o + this._errorAt]!;
-			(int, int) t13307_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
-			int line = t13307_t.$1;
-			int column = t13307_t.$2;
+			(int, int) t13452_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
+			int line = t13452_t.$1;
+			int column = t13452_t.$2;
 			String image = (token.kind == 11) ? "EOF" : (String.fromCharCodes(this.text_a, this._text_o + token.start, (this._text_o + token.start) + token.length));
 			parserError = "Parse error on line ${line}, column ${column}: ${this._error!} `${image}`.";
 		}

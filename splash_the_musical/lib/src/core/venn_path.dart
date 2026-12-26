@@ -47,17 +47,17 @@ final class VennPath implements ISvgValue {
 			text.appendDouble(this.arcs[0].p2X);
 			text.appendCharSpan(chars(" "), 0, 1);
 			text.appendDouble(this.arcs[0].p2Y);
-			List<VennArc> t17104_l = this.arcs;
-			int t17105_n = t17104_l.length;
-			for (int t17106_i = 0; t17106_i < t17105_n; t17106_i++) {
-				VennArc arc = t17104_l[t17106_i];
+			List<VennArc> t17271_l = this.arcs;
+			int t17272_n = t17271_l.length;
+			for (int t17273_i = 0; t17273_i < t17272_n; t17273_i++) {
+				VennArc arc = t17271_l[t17273_i];
 				{
 					text.appendCharSpan(chars(" A "), 0, 3);
 					VennPath.radii(text, arc.circle.Radius);
-					Uint16List t17107_a = chars(arc.large ? " 0 1 " : " 0 0 ");
-					text.appendCharSpan(t17107_a, 0, t17107_a.length);
-					Uint16List t17108_a = chars(arc.sweep ? "1 " : "0 ");
-					text.appendCharSpan(t17108_a, 0, t17108_a.length);
+					Uint16List t17274_a = chars(arc.large ? " 0 1 " : " 0 0 ");
+					text.appendCharSpan(t17274_a, 0, t17274_a.length);
+					Uint16List t17275_a = chars(arc.sweep ? "1 " : "0 ");
+					text.appendCharSpan(t17275_a, 0, t17275_a.length);
 					text.appendDouble(arc.p1X);
 					text.appendCharSpan(chars(" "), 0, 1);
 					text.appendDouble(arc.p1Y);

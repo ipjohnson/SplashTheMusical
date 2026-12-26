@@ -6,10 +6,19 @@ final class YamlSpans {
 	final Map<int, int> _last = <int, int>{};
 	final List<YamlSpansChild> _children = <YamlSpansChild>[];
 	int columnShift = 0;
+	final List<YamlSpan> _documents = <YamlSpan>[];
 	YamlSpan root = YamlSpan();
 
 	YamlSpans(int columnShift) {
 		this.columnShift = columnShift;
+	}
+
+	List<YamlSpan> get documents {
+		return this._documents;
+	}
+
+	void addDocument(YamlSpan root) {
+		this._documents.add(root);
 	}
 
 	void add(MermaidValue collection, List<YamlSpan> spans) {
@@ -40,17 +49,17 @@ final class YamlSpans {
 	}
 
 	YamlSpan item(MermaidValue sequence, int index) {
-		List<YamlSpan?> t20573_p;
-		return (((identical(t20573_p = this.spansOf(sequence), t20573_p)) || true) && (index < t20573_p.length)) ? t20573_p[index]! : (YamlSpan());
+		List<YamlSpan?> t21519_p;
+		return (((identical(t21519_p = this.spansOf(sequence), t21519_p)) || true) && (index < t21519_p.length)) ? t21519_p[index]! : (YamlSpan());
 	}
 
 	YamlSpan key(MermaidValue mapping, int index) {
-		List<YamlSpan?> t20574_p;
-		return (((identical(t20574_p = this.spansOf(mapping), t20574_p)) || true) && ((2 * index) < t20574_p.length)) ? t20574_p[2 * index]! : (YamlSpan());
+		List<YamlSpan?> t21520_p;
+		return (((identical(t21520_p = this.spansOf(mapping), t21520_p)) || true) && ((2 * index) < t21520_p.length)) ? t21520_p[2 * index]! : (YamlSpan());
 	}
 
 	YamlSpan value(MermaidValue mapping, int index) {
-		List<YamlSpan?> t20575_p;
-		return (((identical(t20575_p = this.spansOf(mapping), t20575_p)) || true) && (((2 * index) + 1) < t20575_p.length)) ? t20575_p[(2 * index) + 1]! : (YamlSpan());
+		List<YamlSpan?> t21521_p;
+		return (((identical(t21521_p = this.spansOf(mapping), t21521_p)) || true) && (((2 * index) + 1) < t21521_p.length)) ? t21521_p[(2 * index) + 1]! : (YamlSpan());
 	}
 }

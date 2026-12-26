@@ -186,11 +186,11 @@ abstract final class JsMath {
 		}
 		if (ix == 2146435072) {
 			if (iy == 2146435072) {
-				int t22095_s;
-				return ((t22095_s = m) == 0) ? 0.7853981633974483 : ((t22095_s == 1) ? (-0.7853981633974483) : ((t22095_s == 2) ? 2.356194490192345 : (-2.356194490192345)));
+				int t23100_s;
+				return ((t23100_s = m) == 0) ? 0.7853981633974483 : ((t23100_s == 1) ? (-0.7853981633974483) : ((t23100_s == 2) ? 2.356194490192345 : (-2.356194490192345)));
 			}
-			int t22096_s;
-			return ((t22096_s = m) == 0) ? 0.0 : ((t22096_s == 1) ? (-0.0) : ((t22096_s == 2) ? 3.141592653589793 : (-3.141592653589793)));
+			int t23101_s;
+			return ((t23101_s = m) == 0) ? 0.0 : ((t23101_s == 1) ? (-0.0) : ((t23101_s == 2) ? 3.141592653589793 : (-3.141592653589793)));
 		}
 		if (iy == 2146435072) {
 			return (hy < 0) ? (-1.5707963267948966) : 1.5707963267948966;
@@ -205,8 +205,8 @@ abstract final class JsMath {
 		} else {
 			z = JsMath.atan((y / x).abs());
 		}
-		int t22097_s;
-		return ((t22097_s = m) == 0) ? z : ((t22097_s == 1) ? (-z) : ((t22097_s == 2) ? (3.141592653589793 - (z - 1.2246467991473532E-16)) : ((z - 1.2246467991473532E-16) - 3.141592653589793)));
+		int t23102_s;
+		return ((t23102_s = m) == 0) ? z : ((t23102_s == 1) ? (-z) : ((t23102_s == 2) ? (3.141592653589793 - (z - 1.2246467991473532E-16)) : ((z - 1.2246467991473532E-16) - 3.141592653589793)));
 	}
 
 	static double log(double x) {
@@ -512,8 +512,8 @@ abstract final class JsMath {
 		Float64List y0 = Float64List(1);
 		Float64List y1 = Float64List(1);
 		int n = JsMath.remPio2(x, y0, y1);
-		int t22098_s;
-		return ((t22098_s = n & 3) == 0) ? JsMath.kernelSin(y0[0], y1[0], 1) : ((t22098_s == 1) ? JsMath.kernelCos(y0[0], y1[0]) : ((t22098_s == 2) ? (-JsMath.kernelSin(y0[0], y1[0], 1)) : (-JsMath.kernelCos(y0[0], y1[0]))));
+		int t23103_s;
+		return ((t23103_s = n & 3) == 0) ? JsMath.kernelSin(y0[0], y1[0], 1) : ((t23103_s == 1) ? JsMath.kernelCos(y0[0], y1[0]) : ((t23103_s == 2) ? (-JsMath.kernelSin(y0[0], y1[0], 1)) : (-JsMath.kernelCos(y0[0], y1[0]))));
 	}
 
 	static double cos(double x) {
@@ -527,8 +527,8 @@ abstract final class JsMath {
 		Float64List y0 = Float64List(1);
 		Float64List y1 = Float64List(1);
 		int n = JsMath.remPio2(x, y0, y1);
-		int t22099_s;
-		return ((t22099_s = n & 3) == 0) ? JsMath.kernelCos(y0[0], y1[0]) : ((t22099_s == 1) ? (-JsMath.kernelSin(y0[0], y1[0], 1)) : ((t22099_s == 2) ? (-JsMath.kernelCos(y0[0], y1[0])) : JsMath.kernelSin(y0[0], y1[0], 1)));
+		int t23104_s;
+		return ((t23104_s = n & 3) == 0) ? JsMath.kernelCos(y0[0], y1[0]) : ((t23104_s == 1) ? (-JsMath.kernelSin(y0[0], y1[0], 1)) : ((t23104_s == 2) ? (-JsMath.kernelCos(y0[0], y1[0])) : JsMath.kernelSin(y0[0], y1[0], 1)));
 	}
 
 	static double kernelSin(double x, double y, int iy) {
@@ -1139,11 +1139,11 @@ abstract final class JsMath {
 		final expansion_mo = expansion_o;
 		try {
 			int length = JsMath.grow(expansion_a, expansion_o, expansion_n, 0, x);
-			Float64List t22100_a = JsMath.HalfPiParts;
-			int t22101_o = 0;
-			int t22102_n = JsMath.HalfPiParts.length;
-			for (int t22103_i = 0; t22103_i < t22102_n; t22103_i++) {
-				double part_ = t22100_a[t22101_o + t22103_i];
+			Float64List t23105_a = JsMath.HalfPiParts;
+			int t23106_o = 0;
+			int t23107_n = JsMath.HalfPiParts.length;
+			for (int t23108_i = 0; t23108_i < t23107_n; t23108_i++) {
+				double part_ = t23105_a[t23106_o + t23108_i];
 				{
 					double product = (-n) * part_;
 					length = JsMath.grow(expansion_a, expansion_o, expansion_n, length, product);

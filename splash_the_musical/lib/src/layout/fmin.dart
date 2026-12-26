@@ -86,7 +86,7 @@ abstract final class Fmin {
 		Float64List contracted = x0.sublist(0);
 		Float64List expanded = x0.sublist(0);
 		for (int iteration = 0; iteration < maxIterations; ++iteration) {
-			JsSort.sort<FminVertex>(simplex, (FminVertex t2956_v, FminVertex t2957_v) => sortOrder(t2956_v, t2957_v));
+			JsSort.sort<FminVertex>(simplex, (FminVertex t2957_v, FminVertex t2958_v) => sortOrder(t2957_v, t2958_v));
 			double maxDiff = 0.0;
 			for (int i = 0; i < n; ++i) {
 				maxDiff = math.max(maxDiff, (simplex[0].X[i] - simplex[1].X[i]).abs());
@@ -141,7 +141,7 @@ abstract final class Fmin {
 				updateSimplex(reflected, reflectedFx);
 			}
 		}
-		JsSort.sort<FminVertex>(simplex, (FminVertex t2958_v, FminVertex t2959_v) => sortOrder(t2958_v, t2959_v));
+		JsSort.sort<FminVertex>(simplex, (FminVertex t2959_v, FminVertex t2960_v) => sortOrder(t2959_v, t2960_v));
 		return (simplex[0].Fx, simplex[0].X);
 	}
 
@@ -213,10 +213,10 @@ abstract final class Fmin {
 				double deltaK = Fmin.dot(current.FxPrime, current.FxPrime);
 				double betaK = math.max(0.0, Fmin.dot(yk, next.FxPrime) / deltaK);
 				Fmin.weightedSum(pk, betaK, pk, -1.0, next.FxPrime);
-				FminLineState t2961_d = next;
-				FminLineState t2962_d = current;
-				current = t2961_d;
-				next = t2962_d;
+				FminLineState t2962_d = next;
+				FminLineState t2963_d = current;
+				current = t2962_d;
+				next = t2963_d;
 			}
 			if (Fmin.norm2(current.FxPrime) <= 1E-05) {
 				break;

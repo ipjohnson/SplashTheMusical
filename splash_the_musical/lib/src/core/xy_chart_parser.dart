@@ -23,16 +23,16 @@ final class XyChartParser {
 	PooledChars _scratch = PooledChars();
 
 	XyChartParser.ofCharSpanXyChartTokenSpanDiagramParseContextXyChartDocument(Uint16List text_a, int text_o, int text_n, List<XyChartToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, XyChartDocument document) {
-		int t17863_o = text_o;
-		int t17864_n = text_n;
+		int t18030_o = text_o;
+		int t18031_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t17863_o;
-		this._text_n = t17864_n;
-		int t17865_o = tokens_o;
-		int t17866_n = tokens_n;
+		this._text_o = t18030_o;
+		this._text_n = t18031_n;
+		int t18032_o = tokens_o;
+		int t18033_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t17865_o;
-		this._tokens_n = t17866_n;
+		this._tokens_o = t18032_o;
+		this._tokens_n = t18033_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanResourceLimits(text_a, text_o, text_n, context.limits);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -73,33 +73,33 @@ final class XyChartParser {
 		PooledList<XyChartToken> tokens = PooledList<XyChartToken>.ofInt(64);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t17871_p = text.asSpan();
-			Uint16List t17868_a = text._items ?? emptyU16;
-			int t17869_o = t17871_p ~/ 67108864;
-			int t17870_n = t17871_p % 67108864;
-			XyChartLexer.lex(t17868_a, t17869_o, t17870_n, tokens);
+			int t18038_p = text.asSpan();
+			Uint16List t18035_a = text._items ?? emptyU16;
+			int t18036_o = t18038_p ~/ 67108864;
+			int t18037_n = t18038_p % 67108864;
+			XyChartLexer.lex(t18035_a, t18036_o, t18037_n, tokens);
 			XyChartDocument document = XyChartDocument();
-			int t17875_p = text.asSpan();
-			Uint16List t17872_a = text._items ?? emptyU16;
-			int t17873_o = t17875_p ~/ 67108864;
-			int t17874_n = t17875_p % 67108864;
-			int t17879_p = tokens.asSpan();
-			List<XyChartToken?> t17876_a = tokens._items ?? (const <XyChartToken?>[]);
-			int t17877_o = t17879_p ~/ 67108864;
-			int t17878_n = t17879_p % 67108864;
-			XyChartParser parser = XyChartParser.ofCharSpanXyChartTokenSpanDiagramParseContextXyChartDocument(t17872_a, t17873_o, t17874_n, t17876_a, t17877_o, t17878_n, context, document);
+			int t18042_p = text.asSpan();
+			Uint16List t18039_a = text._items ?? emptyU16;
+			int t18040_o = t18042_p ~/ 67108864;
+			int t18041_n = t18042_p % 67108864;
+			int t18046_p = tokens.asSpan();
+			List<XyChartToken?> t18043_a = tokens._items ?? (const <XyChartToken?>[]);
+			int t18044_o = t18046_p ~/ 67108864;
+			int t18045_n = t18046_p % 67108864;
+			XyChartParser parser = XyChartParser.ofCharSpanXyChartTokenSpanDiagramParseContextXyChartDocument(t18039_a, t18040_o, t18041_n, t18043_a, t18044_o, t18045_n, context, document);
 			try {
 				if (!parser.parseStart()) {
 					parser.report(source_a, source_o, source_n, context);
 					return null;
 				}
-				List<XyChartStatement> t17881_l = document.statements;
-				int t17885_p = parser._statements.asSpan();
-				List<XyChartStatement?> t17882_a = parser._statements._items ?? (const <XyChartStatement?>[]);
-				int t17883_o = t17885_p ~/ 67108864;
-				int t17884_n = t17885_p % 67108864;
-				for (int t17886_i = 0; t17886_i < t17884_n; t17886_i++) {
-					t17881_l.add(t17882_a[t17883_o + t17886_i]!);
+				List<XyChartStatement> t18048_l = document.statements;
+				int t18052_p = parser._statements.asSpan();
+				List<XyChartStatement?> t18049_a = parser._statements._items ?? (const <XyChartStatement?>[]);
+				int t18050_o = t18052_p ~/ 67108864;
+				int t18051_n = t18052_p % 67108864;
+				for (int t18053_i = 0; t18053_i < t18051_n; t18053_i++) {
+					t18048_l.add(t18049_a[t18050_o + t18053_i]!);
 				}
 				return document;
 			} finally {
@@ -127,8 +127,8 @@ final class XyChartParser {
 	}
 
 	bool get atEol {
-		int t17887_p;
-		return (((t17887_p = this.peek) == 3) || (t17887_p == 4)) || (t17887_p == 2);
+		int t18054_p;
+		return (((t18054_p = this.peek) == 3) || (t18054_p == 4)) || (t18054_p == 2);
 	}
 
 	XyChartToken take() {
@@ -148,11 +148,11 @@ final class XyChartParser {
 					this._document.beta = header.length == "xychart-beta".length;
 				}
 				if (this.peek == 6) {
-					int t17891_p = this.take().text(this.text_a, this._text_o, this._text_n);
-					Uint16List t17888_a = this.text_a;
-					int t17889_o = t17891_p ~/ 67108864;
-					int t17890_n = t17891_p % 67108864;
-					this._document.orientation = CharSpan.sequenceEqual(t17888_a, t17889_o, t17890_n, chars("horizontal"), 0, 10) ? 1 : 0;
+					int t18058_p = this.take().text(this.text_a, this._text_o, this._text_n);
+					Uint16List t18055_a = this.text_a;
+					int t18056_o = t18058_p ~/ 67108864;
+					int t18057_n = t18058_p % 67108864;
+					this._document.orientation = CharSpan.sequenceEqual(t18055_a, t18056_o, t18057_n, chars("horizontal"), 0, 10) ? 1 : 0;
 				}
 			} else {
 				break;
@@ -172,8 +172,8 @@ final class XyChartParser {
 	}
 
 	bool parseStatement() {
-		int t17892_s = this.peek;
-		if (t17892_s == 7) {
+		int t18059_s = this.peek;
+		if (t18059_s == 7) {
 			this.take();
 			List<String?> title = List<String?>.filled(1, null);
 			if (!this.parseText(title)) {
@@ -181,50 +181,50 @@ final class XyChartParser {
 			}
 			this._document.diagramTitle = title[0]!;
 			return true;
-		} else if ((t17892_s == 13) || (t17892_s == 14)) {
+		} else if ((t18059_s == 13) || (t18059_s == 14)) {
 			return this.parseAxis((this.take().kind == 13) ? 0 : 1);
-		} else if ((t17892_s == 15) || (t17892_s == 16)) {
+		} else if ((t18059_s == 15) || (t18059_s == 16)) {
 			return this.parsePlot((this.take().kind == 15) ? 0 : 1);
-		} else if (t17892_s == 8) {
+		} else if (t18059_s == 8) {
 			this.take();
 			if (this.peek != 9) {
 				return this.fail("'acc_title_value'");
 			}
-			int t17896_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t17893_a = this.text_a;
-			int t17894_o = t17896_p ~/ 67108864;
-			int t17895_n = t17896_p % 67108864;
-			int t17900_p = StateLexer.trim(t17893_a, t17894_o, t17895_n);
-			Uint16List t17897_a = t17893_a;
-			int t17898_o = t17900_p ~/ 67108864;
-			int t17899_n = t17900_p % 67108864;
-			this._document.accessibilityTitle = this.plain(t17897_a, t17898_o, t17899_n);
+			int t18063_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t18060_a = this.text_a;
+			int t18061_o = t18063_p ~/ 67108864;
+			int t18062_n = t18063_p % 67108864;
+			int t18067_p = StateLexer.trim(t18060_a, t18061_o, t18062_n);
+			Uint16List t18064_a = t18060_a;
+			int t18065_o = t18067_p ~/ 67108864;
+			int t18066_n = t18067_p % 67108864;
+			this._document.accessibilityTitle = this.plain(t18064_a, t18065_o, t18066_n);
 			return true;
-		} else if (t17892_s == 10) {
+		} else if (t18059_s == 10) {
 			this.take();
 			if (this.peek != 11) {
 				return this.fail("'acc_descr_value'");
 			}
-			int t17904_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t17901_a = this.text_a;
-			int t17902_o = t17904_p ~/ 67108864;
-			int t17903_n = t17904_p % 67108864;
-			int t17908_p = StateLexer.trim(t17901_a, t17902_o, t17903_n);
-			Uint16List t17905_a = t17901_a;
-			int t17906_o = t17908_p ~/ 67108864;
-			int t17907_n = t17908_p % 67108864;
-			this._document.accessibilityDescription = this.plain(t17905_a, t17906_o, t17907_n);
+			int t18071_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t18068_a = this.text_a;
+			int t18069_o = t18071_p ~/ 67108864;
+			int t18070_n = t18071_p % 67108864;
+			int t18075_p = StateLexer.trim(t18068_a, t18069_o, t18070_n);
+			Uint16List t18072_a = t18068_a;
+			int t18073_o = t18075_p ~/ 67108864;
+			int t18074_n = t18075_p % 67108864;
+			this._document.accessibilityDescription = this.plain(t18072_a, t18073_o, t18074_n);
 			return true;
-		} else if (t17892_s == 12) {
-			int t17912_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t17909_a = this.text_a;
-			int t17910_o = t17912_p ~/ 67108864;
-			int t17911_n = t17912_p % 67108864;
-			int t17916_p = StateLexer.trim(t17909_a, t17910_o, t17911_n);
-			Uint16List t17913_a = t17909_a;
-			int t17914_o = t17916_p ~/ 67108864;
-			int t17915_n = t17916_p % 67108864;
-			this._document.accessibilityDescription = this.plain(t17913_a, t17914_o, t17915_n);
+		} else if (t18059_s == 12) {
+			int t18079_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t18076_a = this.text_a;
+			int t18077_o = t18079_p ~/ 67108864;
+			int t18078_n = t18079_p % 67108864;
+			int t18083_p = StateLexer.trim(t18076_a, t18077_o, t18078_n);
+			Uint16List t18080_a = t18076_a;
+			int t18081_o = t18083_p ~/ 67108864;
+			int t18082_n = t18083_p % 67108864;
+			this._document.accessibilityDescription = this.plain(t18080_a, t18081_o, t18082_n);
 			return true;
 		} else {
 			return this.fail("'title', 'X_AXIS', 'Y_AXIS', 'LINE', 'BAR', 'acc_title', 'acc_descr', 'acc_descr_multiline_value'");
@@ -258,17 +258,17 @@ final class XyChartParser {
 				this.take();
 				break;
 			}
-			int t17920_p = this._texts.asSpan();
-			List<String?> t17917_a = this._texts._items ?? (const <String?>[]);
-			int t17918_o = t17920_p ~/ 67108864;
-			int t17919_n = t17920_p % 67108864;
-			List<String?> categories_a = t17917_a;
-			int categories_o = t17918_o + first;
-			int categories_n = t17919_n - first;
+			int t18087_p = this._texts.asSpan();
+			List<String?> t18084_a = this._texts._items ?? (const <String?>[]);
+			int t18085_o = t18087_p ~/ 67108864;
+			int t18086_n = t18087_p % 67108864;
+			List<String?> categories_a = t18084_a;
+			int categories_o = t18085_o + first;
+			int categories_n = t18086_n - first;
 			axis.categories = <String>[];
-			List<String> t17921_l = axis.categories!;
-			for (int t17922_i = 0; t17922_i < categories_n; t17922_i++) {
-				t17921_l.add(categories_a[categories_o + t17922_i]!);
+			List<String> t18088_l = axis.categories!;
+			for (int t18089_i = 0; t18089_i < categories_n; t18089_i++) {
+				t18088_l.add(categories_a[categories_o + t18089_i]!);
 			}
 			this._texts.truncate(first);
 		} else if (this.peek == 20) {
@@ -304,11 +304,11 @@ final class XyChartParser {
 			double value = this.number(this.take());
 			String? label = null;
 			if (this.peek == 21) {
-				int t17926_p = this.take().text(this.text_a, this._text_o, this._text_n);
-				Uint16List t17923_a = this.text_a;
-				int t17924_o = t17926_p ~/ 67108864;
-				int t17925_n = t17926_p % 67108864;
-				label = this.plain(t17923_a, t17924_o, t17925_n);
+				int t18093_p = this.take().text(this.text_a, this._text_o, this._text_n);
+				Uint16List t18090_a = this.text_a;
+				int t18091_o = t18093_p ~/ 67108864;
+				int t18092_n = t18093_p % 67108864;
+				label = this.plain(t18090_a, t18091_o, t18092_n);
 			}
 			this._points.add(XyChartPoint.ofDoubleString(value, label));
 			this.count(1);
@@ -322,33 +322,33 @@ final class XyChartParser {
 			this.take();
 			break;
 		}
-		int t17930_p = this._points.asSpan();
-		List<XyChartPoint?> t17927_a = this._points._items ?? (const <XyChartPoint?>[]);
-		int t17928_o = t17930_p ~/ 67108864;
-		int t17929_n = t17930_p % 67108864;
-		List<XyChartPoint?> points_a = t17927_a;
-		int points_o = t17928_o + first;
-		int points_n = t17929_n - first;
+		int t18097_p = this._points.asSpan();
+		List<XyChartPoint?> t18094_a = this._points._items ?? (const <XyChartPoint?>[]);
+		int t18095_o = t18097_p ~/ 67108864;
+		int t18096_n = t18097_p % 67108864;
+		List<XyChartPoint?> points_a = t18094_a;
+		int points_o = t18095_o + first;
+		int points_n = t18096_n - first;
 		List<XyChartPoint> list = <XyChartPoint>[];
-		for (int t17931_i = 0; t17931_i < points_n; t17931_i++) {
-			list.add(points_a[points_o + t17931_i]!);
+		for (int t18098_i = 0; t18098_i < points_n; t18098_i++) {
+			list.add(points_a[points_o + t18098_i]!);
 		}
 		this._points.truncate(first);
 		this.count(1);
-		XyChartPlot t17932_new = XyChartPlot(kind);
-		t17932_new.title = titled ? title[0]! : null;
-		t17932_new.points = list;
-		this._statements.add(t17932_new);
+		XyChartPlot t18099_new = XyChartPlot(kind);
+		t18099_new.title = titled ? title[0]! : null;
+		t18099_new.points = list;
+		this._statements.add(t18099_new);
 		return true;
 	}
 
 	bool parseText(List<String?> text) {
 		if (this.peek == 21) {
-			int t17936_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t17933_a = this.text_a;
-			int t17934_o = t17936_p ~/ 67108864;
-			int t17935_n = t17936_p % 67108864;
-			text[0] = this.plain(t17933_a, t17934_o, t17935_n);
+			int t18103_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t18100_a = this.text_a;
+			int t18101_o = t18103_p ~/ 67108864;
+			int t18102_n = t18103_p % 67108864;
+			text[0] = this.plain(t18100_a, t18101_o, t18102_n);
 			return true;
 		}
 		if (!this.current.isAlphaNum) {
@@ -357,40 +357,40 @@ final class XyChartParser {
 		}
 		XyChartToken token = this.take();
 		if (!this.current.isAlphaNum) {
-			int t17940_p = token.text(this.text_a, this._text_o, this._text_n);
-			Uint16List t17937_a = this.text_a;
-			int t17938_o = t17940_p ~/ 67108864;
-			int t17939_n = t17940_p % 67108864;
-			text[0] = String.fromCharCodes(t17937_a, t17938_o, t17938_o + t17939_n);
+			int t18107_p = token.text(this.text_a, this._text_o, this._text_n);
+			Uint16List t18104_a = this.text_a;
+			int t18105_o = t18107_p ~/ 67108864;
+			int t18106_n = t18107_p % 67108864;
+			text[0] = String.fromCharCodes(t18104_a, t18105_o, t18105_o + t18106_n);
 			return true;
 		}
 		this._scratch.truncate(0);
-		int t17944_p = token.text(this.text_a, this._text_o, this._text_n);
-		Uint16List t17941_a = this.text_a;
-		int t17942_o = t17944_p ~/ 67108864;
-		int t17943_n = t17944_p % 67108864;
-		this._scratch.addRange(t17941_a, t17942_o, t17943_n);
+		int t18111_p = token.text(this.text_a, this._text_o, this._text_n);
+		Uint16List t18108_a = this.text_a;
+		int t18109_o = t18111_p ~/ 67108864;
+		int t18110_n = t18111_p % 67108864;
+		this._scratch.addRange(t18108_a, t18109_o, t18110_n);
 		while (this.current.isAlphaNum) {
-			int t17948_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t17945_a = this.text_a;
-			int t17946_o = t17948_p ~/ 67108864;
-			int t17947_n = t17948_p % 67108864;
-			this._scratch.addRange(t17945_a, t17946_o, t17947_n);
+			int t18115_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t18112_a = this.text_a;
+			int t18113_o = t18115_p ~/ 67108864;
+			int t18114_n = t18115_p % 67108864;
+			this._scratch.addRange(t18112_a, t18113_o, t18114_n);
 		}
-		int t17952_p = this._scratch.asSpan();
-		Uint16List t17949_a = this._scratch._items ?? emptyU16;
-		int t17950_o = t17952_p ~/ 67108864;
-		int t17951_n = t17952_p % 67108864;
-		text[0] = String.fromCharCodes(t17949_a, t17950_o, t17950_o + t17951_n);
+		int t18119_p = this._scratch.asSpan();
+		Uint16List t18116_a = this._scratch._items ?? emptyU16;
+		int t18117_o = t18119_p ~/ 67108864;
+		int t18118_n = t18119_p % 67108864;
+		text[0] = String.fromCharCodes(t18116_a, t18117_o, t18117_o + t18118_n);
 		return true;
 	}
 
 	double number(XyChartToken token) {
-		int t17956_p = token.text(this.text_a, this._text_o, this._text_n);
-		Uint16List t17953_a = this.text_a;
-		int t17954_o = t17956_p ~/ 67108864;
-		int t17955_n = t17956_p % 67108864;
-		return doubleParseSpan(t17953_a, t17954_o, t17955_n, 36);
+		int t18123_p = token.text(this.text_a, this._text_o, this._text_n);
+		Uint16List t18120_a = this.text_a;
+		int t18121_o = t18123_p ~/ 67108864;
+		int t18122_n = t18123_p % 67108864;
+		return doubleParseSpan(t18120_a, t18121_o, t18122_n, 36);
 	}
 
 	void count(int elements) {
@@ -404,11 +404,11 @@ final class XyChartParser {
 		}
 		this._scratch.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._scratch);
-		int t17960_p = this._scratch.asSpan();
-		Uint16List t17957_a = this._scratch._items ?? emptyU16;
-		int t17958_o = t17960_p ~/ 67108864;
-		int t17959_n = t17960_p % 67108864;
-		return String.fromCharCodes(t17957_a, t17958_o, t17958_o + t17959_n);
+		int t18127_p = this._scratch.asSpan();
+		Uint16List t18124_a = this._scratch._items ?? emptyU16;
+		int t18125_o = t18127_p ~/ 67108864;
+		int t18126_n = t18127_p % 67108864;
+		return String.fromCharCodes(t18124_a, t18125_o, t18125_o + t18126_n);
 	}
 
 	bool fail(String expected) {
@@ -422,11 +422,11 @@ final class XyChartParser {
 	void report(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		XyChartToken token = this.tokens_a[this._tokens_o + math.min(this._errorAt, this._tokens_n - 1)]!;
 		int offset = math.min(token.start, this._text_n);
-		(int, int) t17961_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
-		int line = t17961_t.$1;
-		int column = t17961_t.$2;
-		(int, int) t17962_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-		int bodyLine = t17962_t.$1;
+		(int, int) t18128_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
+		int line = t18128_t.$1;
+		int column = t18128_t.$2;
+		(int, int) t18129_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+		int bodyLine = t18129_t.$1;
 		String message = (token.kind == 1) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${this._expected ?? ""}, got '${EnumText.name(token.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]), <String?>["End", "Error", "Eof", "Newline", "Semi", "XyChart", "ChartOrientation", "Title", "AccTitle", "AccTitleValue", "AccDescr", "AccDescrValue", "AccDescrMultilineValue", "XAxis", "YAxis", "Line", "Bar", "SquareBracesStart", "SquareBracesEnd", "ArrowDelimiter", "Number", "Str", "Comma", "Colon", "Alpha", "Num", "Plus", "EqualsSign", "Mult", "Brkt", "Underscore", "Dot", "Amp", "Minus"])}'";
 		context.addErrorStringIntIntInt(message, (line + bodyLine) - 1, column, DiagramParseContext.tokenLength(this.text_a, this._text_o, this._text_n, offset, token.length));
 	}
@@ -434,10 +434,10 @@ final class XyChartParser {
 	String excerpt(int offset) {
 		int lineStart = CharSpan.lastIndexOfCharSpanChar(this.text_a, this._text_o, offset, 10) + 1;
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.text_a, this._text_o + offset, this._text_n - offset, 10);
-		int t17963_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
+		int t18130_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
 		Uint16List line_a = this.text_a;
 		int line_o = this._text_o + lineStart;
-		int line_n = t17963_s - lineStart;
+		int line_n = t18130_s - lineStart;
 		return "${String.fromCharCodes(line_a, line_o, line_o + line_n)}\n${StringRepeat.repeat(45, offset - lineStart)}^";
 	}
 }

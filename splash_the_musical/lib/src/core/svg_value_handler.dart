@@ -32,11 +32,11 @@ final class SvgValueHandler {
 	}
 
 	void appendFormattedCharSpan(Uint16List text_a, int text_o, int text_n) {
-		(Uint16List, int, int) t21350_r = this.room(text_n);
-		Uint16List t21347_a = t21350_r.$1;
-		int t21348_o = t21350_r.$2;
-		int t21349_n = t21350_r.$3;
-		t21347_a.setRange(t21348_o, t21348_o + text_n, text_a, text_o);
+		(Uint16List, int, int) t22296_r = this.room(text_n);
+		Uint16List t22293_a = t22296_r.$1;
+		int t22294_o = t22296_r.$2;
+		int t22295_n = t22296_r.$3;
+		t22293_a.setRange(t22294_o, t22294_o + text_n, text_a, text_o);
 		this._length += text_n;
 	}
 
@@ -45,34 +45,34 @@ final class SvgValueHandler {
 	}
 
 	void appendFormattedChar(int c) {
-		(Uint16List, int, int) t21354_r = this.room(1);
-		Uint16List t21351_a = t21354_r.$1;
-		int t21352_o = t21354_r.$2;
-		int t21353_n = t21354_r.$3;
-		t21351_a[t21352_o] = c;
+		(Uint16List, int, int) t22300_r = this.room(1);
+		Uint16List t22297_a = t22300_r.$1;
+		int t22298_o = t22300_r.$2;
+		int t22299_n = t22300_r.$3;
+		t22297_a[t22298_o] = c;
 		this._length++;
 	}
 
 	void appendFormattedDouble(double value) {
-		(Uint16List, int, int) t21358_r = this.room(32);
-		Uint16List t21355_a = t21358_r.$1;
-		int t21356_o = t21358_r.$2;
-		int t21357_n = t21358_r.$3;
-		this._length += JsNumber.format(value, t21355_a, t21356_o, t21357_n);
+		(Uint16List, int, int) t22304_r = this.room(32);
+		Uint16List t22301_a = t22304_r.$1;
+		int t22302_o = t22304_r.$2;
+		int t22303_n = t22304_r.$3;
+		this._length += JsNumber.format(value, t22301_a, t22302_o, t22303_n);
 	}
 
 	void appendFormattedInt(int value) {
 		Int32List written = Int32List(1);
-		(Uint16List, int, int) t21362_r = this.room(11);
-		Uint16List t21359_a = t21362_r.$1;
-		int t21360_o = t21362_r.$2;
-		int t21361_n = t21362_r.$3;
-		NumberFormat.tryFormatIntCharSpanOutInt(value, t21359_a, t21360_o, t21361_n, written);
+		(Uint16List, int, int) t22308_r = this.room(11);
+		Uint16List t22305_a = t22308_r.$1;
+		int t22306_o = t22308_r.$2;
+		int t22307_n = t22308_r.$3;
+		NumberFormat.tryFormatIntCharSpanOutInt(value, t22305_a, t22306_o, t22307_n, written);
 		this._length += written[0];
 	}
 
 	(Uint16List, int, int) room(int count) {
-		Uint16List t21363_a = this._writer.valueBuffer(this._length + count);
-		return (t21363_a, this._length, t21363_a.length - this._length);
+		Uint16List t22309_a = this._writer.valueBuffer(this._length + count);
+		return (t22309_a, this._length, t22309_a.length - this._length);
 	}
 }

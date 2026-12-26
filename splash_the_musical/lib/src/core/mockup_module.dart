@@ -3,7 +3,12 @@
 part of '../../core.dart';
 
 final class MockupModule extends DiagramModule<MockupDocument, MockupLayout> {
-	static final MockupModule instance = MockupModule();
+	static final MockupModule instance = MockupModule(MockupFiles.own);
+	late final MockupFiles files;
+
+	MockupModule(MockupFiles files) {
+		this.files = files;
+	}
 
 	@override
 	String get diagramType {
@@ -54,22 +59,22 @@ final class MockupModule extends DiagramModule<MockupDocument, MockupLayout> {
 	@override
 	List<String>? states(MermaidDocument document) {
 		MockupDocument? mockup = null;
-		List<MockupState> t19486_p;
-		return (((mockup = document is MockupDocument ? document as MockupDocument : null) != null) && (((t19486_p = mockup!.states) != null) && (t19486_p.length > 0))) ? mockup!.states.map((MockupState state) => state.name).toList() : null;
+		List<MockupState> t20015_p;
+		return (((mockup = document is MockupDocument ? document as MockupDocument : null) != null) && (((t20015_p = mockup!.states) != null) && (t20015_p.length > 0))) ? mockup!.states.map((MockupState state) => state.name).toList() : null;
 	}
 
 	@override
 	bool layersDrawMore(MermaidDocument document, DiagramAnimation animation) {
 		MockupDocument? mockup = null;
-		List<MockupState> t19488_p;
-		return (((mockup = document is MockupDocument ? document as MockupDocument : null) != null) && (((t19488_p = mockup!.states) != null) && (t19488_p.length > 1))) && (ScreenStateLowering.shown(animation, MockupAnimation.scope(mockup!)).$1.length > 1);
+		List<MockupState> t20017_p;
+		return (((mockup = document is MockupDocument ? document as MockupDocument : null) != null) && (((t20017_p = mockup!.states) != null) && (t20017_p.length > 1))) && (ScreenStateLowering.shown(animation, MockupAnimation.scope(mockup!)).$1.length > 1);
 	}
 
 	@override
 	DiagramAnimation lowerPlayed(MermaidDocument document, DiagramAnimation lowered, AnimationStates? states) {
 		MockupDocument? mockup = null;
-		List<MockupState> t19490_p;
-		return (((mockup = document is MockupDocument ? document as MockupDocument : null) != null) && (((t19490_p = mockup!.states) != null) && (t19490_p.length > 1))) ? ScreenStateLowering.lower(lowered, MockupAnimation.scope(mockup!), (states == null) ? null : states!.overlays) : lowered;
+		List<MockupState> t20019_p;
+		return (((mockup = document is MockupDocument ? document as MockupDocument : null) != null) && (((t20019_p = mockup!.states) != null) && (t20019_p.length > 1))) ? ScreenStateLowering.lower(lowered, MockupAnimation.scope(mockup!), (states == null) ? null : states!.overlays) : lowered;
 	}
 
 	@override
@@ -87,19 +92,19 @@ final class MockupModule extends DiagramModule<MockupDocument, MockupLayout> {
 				names.add(name);
 			}
 		}
-		names.sort((String t19493_a, String t19494_b) => StringCompareOrdinal.compareOrdinalStringString(t19493_a, t19494_b));
+		names.sort((String t20022_a, String t20023_b) => StringCompareOrdinal.compareOrdinalStringString(t20022_a, t20023_b));
 		List<MermaidDiagnostic> diagnostics = <MermaidDiagnostic>[];
 		MockupParseContext context = MockupParseContext(0, limits, checkpoint, diagnostics);
 		List<MockupDataSet>? sets = null;
-		List<String> t19495_l = names;
-		int t19496_n = t19495_l.length;
-		for (int t19497_i = 0; t19497_i < t19496_n; t19497_i++) {
-			String name = t19495_l[t19497_i];
+		List<String> t20024_l = names;
+		int t20025_n = t20024_l.length;
+		for (int t20026_i = 0; t20026_i < t20025_n; t20026_i++) {
+			String name = t20024_l[t20026_i];
 			{
 				int index = mockup!.data.indexWhere((MockupDataSet set) => set.name == name);
 				if (index < 0) {
 					List<String?> defined = List<String?>.of(<String?>[...mockup!.data.map((MockupDataSet set) => set.name).toList()], growable: false);
-					report(MockupProblems.warning("UnknownSet", (defined.length == 0) ? "The host gives the set '${name}', and the source has no 'data', so the set draws nothing." : "The host gives the set '${name}', and the source has no set of that name, so it draws nothing. The sets are ${MockupProblems.list(defined, 0, defined.length, "and")}.", 0, 0, 0));
+					report(MockupProblems.warning("UnknownSet", (defined.length == 0) ? "The host gives the set '${name}', and the source has no 'data', so the set draws nothing." : "The host gives the set '${name}', and the source has no set of that name, so it draws nothing. The sets are ${MockupProblems.list(defined, 0, defined.length, "and")}.", 0, 0, 0, null));
 					continue;
 				}
 				MockupDataSet? given = null;
@@ -122,7 +127,7 @@ final class MockupModule extends DiagramModule<MockupDocument, MockupLayout> {
 
 	@override
 	bool detect(Uint16List text_a, int text_o, int text_n) {
-		return CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("mockup"), 0, 6) && ((text_n == "mockup".length) || CharIsWhiteSpace.isWhiteSpace(text_a[text_o + "mockup".length]));
+		return MockupDocument.startsWithType(text_a, text_o, text_n);
 	}
 
 	@override
@@ -136,11 +141,17 @@ final class MockupModule extends DiagramModule<MockupDocument, MockupLayout> {
 	}
 
 	@override
-	MockupDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	MockupDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+		return this.parseCharSpanDiagramParseContextMockupFiles(source_a, source_o, source_n, context, this.files);
+	}
+
+	MockupDocument? parseCharSpanDiagramParseContextMockupFiles(Uint16List source_a, int source_o, int source_n, DiagramParseContext context, MockupFiles files) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
-		return MockupParser.parse(source_a, source_o, source_n, MockupParseContext(context.bodyStart, context.limits, context.checkpoint, context.diagnosticList));
+		MockupParseContext t20028_new = MockupParseContext(context.bodyStart, context.limits, context.checkpoint, context.diagnosticList);
+		t20028_new.files = files;
+		return MockupParser.parse(source_a, source_o, source_n, t20028_new);
 	}
 
 	@override
@@ -166,22 +177,30 @@ final class MockupModule extends DiagramModule<MockupDocument, MockupLayout> {
 		Set<String>? shown = null;
 		String? final_ = null;
 		if (((played != null) && (context.state == null)) && (document.states.length > 0)) {
-			(List<ScreenState>, ScreenState?) t19499_t = ScreenStateLowering.shown(played!, MockupAnimation.scope(document));
-			List<ScreenState>? states = t19499_t.$1;
-			ScreenState? last = t19499_t.$2;
+			(List<ScreenState>, ScreenState?) t20029_t = ScreenStateLowering.shown(played!, MockupAnimation.scope(document));
+			List<ScreenState>? states = t20029_t.$1;
+			ScreenState? last = t20029_t.$2;
 			Set<String> names = <String>{};
-			List<ScreenState> t19500_l = states!;
-			int t19501_n = t19500_l.length;
-			for (int t19502_i = 0; t19502_i < t19501_n; t19502_i++) {
-				ScreenState state = t19500_l[t19502_i];
+			List<ScreenState> t20030_l = states!;
+			int t20031_n = t20030_l.length;
+			for (int t20032_i = 0; t20032_i < t20031_n; t20032_i++) {
+				ScreenState state = t20030_l[t20032_i];
 				{
 					names.add(state.name);
 				}
 			}
-			Set<String> t19503_d = names;
-			String? t19504_d = (last == null) ? null : last!.name;
-			shown = t19503_d;
-			final_ = t19504_d;
+			Set<String> t20033_d = names;
+			String? t20034_d = (last == null) ? null : last!.name;
+			shown = t20033_d;
+			final_ = t20034_d;
+		}
+		List<MermaidDiagnostic> t20035_l = document.shadowed;
+		int t20036_n = t20035_l.length;
+		for (int t20037_i = 0; t20037_i < t20036_n; t20037_i++) {
+			MermaidDiagnostic warning = t20035_l[t20037_i];
+			{
+				context.report(warning);
+			}
 		}
 		MockupLayout layout = MockupLayoutStep.run(document, MockupModule.renderContext(context, false, null, shown, final_, false));
 		if (played != null) {
@@ -207,16 +226,16 @@ final class MockupModule extends DiagramModule<MockupDocument, MockupLayout> {
 	}
 
 	static MockupRenderContext renderContext(DiagramRenderContext context, bool sketch, IMockupMarks? marks, Set<String>? shown, String? final_, bool finalOnly) {
-		MockupRenderContext t19505_new = MockupRenderContext(context.checkpoint, context.textMeasurer, context.svgId, context.state, context.config.themeVariables);
-		t19505_new.icons = context.icons;
-		t19505_new.limits = context.limits;
-		t19505_new.report = context.report;
-		t19505_new.lookVariables = sketch ? null : MockupLook.variables(context);
-		t19505_new.sketch = sketch ? MockupSketch.for_(context) : null;
-		t19505_new.marks = marks;
-		t19505_new.shown = shown;
-		t19505_new.final_ = final_;
-		t19505_new.finalOnly = finalOnly;
-		return t19505_new;
+		MockupRenderContext t20038_new = MockupRenderContext(context.checkpoint, context.textMeasurer, context.svgId, context.state, context.config.themeVariables);
+		t20038_new.icons = context.icons;
+		t20038_new.limits = context.limits;
+		t20038_new.report = context.report;
+		t20038_new.lookVariables = sketch ? null : MockupLook.variables(context);
+		t20038_new.sketch = sketch ? MockupSketch.for_(context) : null;
+		t20038_new.marks = marks;
+		t20038_new.shown = shown;
+		t20038_new.final_ = final_;
+		t20038_new.finalOnly = finalOnly;
+		return t20038_new;
 	}
 }

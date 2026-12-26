@@ -15,10 +15,10 @@ abstract final class SwimlaneDetourSimplification {
 			List<SwimlaneSegment> pathSegments = SwimlaneGeometry.orthogonalSegmentsForPoints(path, 0.001);
 			String? currentStart = currentEdge.start;
 			String? currentEnd = currentEdge.end;
-			List<SwimlaneEdge> t1606_l = edges;
-			int t1607_n = t1606_l.length;
-			for (int t1608_i = 0; t1608_i < t1607_n; t1608_i++) {
-				SwimlaneEdge other = t1606_l[t1608_i];
+			List<SwimlaneEdge> t1607_l = edges;
+			int t1608_n = t1607_l.length;
+			for (int t1609_i = 0; t1609_i < t1608_n; t1609_i++) {
+				SwimlaneEdge other = t1607_l[t1609_i];
 				{
 					if ((identical(other, currentEdge)) || other.isLayoutOnly) {
 						continue;
@@ -32,15 +32,15 @@ abstract final class SwimlaneDetourSimplification {
 					if (!(((otherPts = other.points) != null) && (otherPts!.length >= 2))) {
 						continue;
 					}
-					List<SwimlaneSegment> t1611_l = pathSegments;
-					int t1612_n = t1611_l.length;
-					for (int t1613_i = 0; t1613_i < t1612_n; t1613_i++) {
-						SwimlaneSegment pathSegment = t1611_l[t1613_i];
+					List<SwimlaneSegment> t1612_l = pathSegments;
+					int t1613_n = t1612_l.length;
+					for (int t1614_i = 0; t1614_i < t1613_n; t1614_i++) {
+						SwimlaneSegment pathSegment = t1612_l[t1614_i];
 						{
-							List<SwimlaneSegment> t1614_l = SwimlaneGeometry.orthogonalSegmentsForPoints(otherPts!, 0.001);
-							int t1615_n = t1614_l.length;
-							for (int t1616_i = 0; t1616_i < t1615_n; t1616_i++) {
-								SwimlaneSegment otherSegment = t1614_l[t1616_i];
+							List<SwimlaneSegment> t1615_l = SwimlaneGeometry.orthogonalSegmentsForPoints(otherPts!, 0.001);
+							int t1616_n = t1615_l.length;
+							for (int t1617_i = 0; t1617_i < t1616_n; t1617_i++) {
+								SwimlaneSegment otherSegment = t1615_l[t1617_i];
 								{
 									if (SwimlaneGeometry.orthogonalSegmentsCross(pathSegment.a, pathSegment.b, otherSegment.a, otherSegment.b, 0.001, 0.001)) {
 										conflicts++;
@@ -77,9 +77,9 @@ abstract final class SwimlaneDetourSimplification {
 			}
 			return best;
 		}
-		(Map<String, SwimlaneNodeBounds>, List<SwimlaneRectEntry>) t1617_t = SwimlaneGeometry.collectRealNodeBounds(nodes);
-		Map<String, SwimlaneNodeBounds>? nodeInfoById = t1617_t.$1;
-		List<SwimlaneRectEntry>? realNodeRects = t1617_t.$2;
+		(Map<String, SwimlaneNodeBounds>, List<SwimlaneRectEntry>) t1618_t = SwimlaneGeometry.collectRealNodeBounds(nodes);
+		Map<String, SwimlaneNodeBounds>? nodeInfoById = t1618_t.$1;
+		List<SwimlaneRectEntry>? realNodeRects = t1618_t.$2;
 		bool pathHitsNode(List<SwimlanePoint> pts, List<String?> excludeIds) {
 			for (int i = 0; i < (pts.length - 1); i++) {
 				if (SwimlaneGeometry.segmentHitsAnyRect(pts[i], pts[i + 1], realNodeRects!, excludeIds.cast<String>(), 1.0)) {
@@ -104,10 +104,10 @@ abstract final class SwimlaneDetourSimplification {
 			}
 			return paths;
 		}
-		List<SwimlaneRectEntry> t1619_l = realNodeRects!;
-		int t1620_n = t1619_l.length;
-		for (int t1621_i = 0; t1621_i < t1620_n; t1621_i++) {
-			SwimlaneRectEntry node = t1619_l[t1621_i];
+		List<SwimlaneRectEntry> t1620_l = realNodeRects!;
+		int t1621_n = t1620_l.length;
+		for (int t1622_i = 0; t1622_i < t1621_n; t1622_i++) {
+			SwimlaneRectEntry node = t1620_l[t1622_i];
 			{
 				outsideTop = math.min(outsideTop, node.rect.top);
 				outsideBottom = math.max(outsideBottom, node.rect.bottom);
@@ -132,10 +132,10 @@ abstract final class SwimlaneDetourSimplification {
 			List<List<SwimlaneDetourSimplificationFaceClaim>?> claims = List<List<SwimlaneDetourSimplificationFaceClaim>?>.filled(1, null);
 			return (dictionaryTryGetValue<String, List<SwimlaneDetourSimplificationFaceClaim>>(faceClaims, nodeId, claims, null)) && claims[0]!.any((SwimlaneDetourSimplificationFaceClaim c) => (c.edgeId != ignoreEdgeId) && (c.side == side));
 		}
-		List<SwimlaneEdge> t1622_l = edges;
-		int t1623_n = t1622_l.length;
-		for (int t1624_i = 0; t1624_i < t1623_n; t1624_i++) {
-			SwimlaneEdge e = t1622_l[t1624_i];
+		List<SwimlaneEdge> t1623_l = edges;
+		int t1624_n = t1623_l.length;
+		for (int t1625_i = 0; t1625_i < t1624_n; t1625_i++) {
+			SwimlaneEdge e = t1623_l[t1625_i];
 			{
 				if (e.isLayoutOnly) {
 					continue;
@@ -155,10 +155,10 @@ abstract final class SwimlaneDetourSimplification {
 				}
 			}
 		}
-		List<SwimlaneEdge> t1625_l = edges;
-		int t1626_n = t1625_l.length;
-		for (int t1627_i = 0; t1627_i < t1626_n; t1627_i++) {
-			SwimlaneEdge edge = t1625_l[t1627_i];
+		List<SwimlaneEdge> t1626_l = edges;
+		int t1627_n = t1626_l.length;
+		for (int t1628_i = 0; t1628_i < t1627_n; t1628_i++) {
+			SwimlaneEdge edge = t1626_l[t1628_i];
 			{
 				List<SwimlanePoint>? pts = null;
 				if (edge.isLayoutOnly || (!(((pts = edge.points) != null) && (pts!.length >= 2)))) {
@@ -181,30 +181,30 @@ abstract final class SwimlaneDetourSimplification {
 				List<SwimlanePoint>? bestPath = null;
 				int bestCrossingConflicts = currentCrossingConflicts;
 				int bestBends = currentBends;
-				Int32List t1630_a = SwimlaneDetourSimplification.Sides;
-				int t1631_o = 0;
-				int t1632_n = SwimlaneDetourSimplification.Sides.length;
-				for (int t1633_i = 0; t1633_i < t1632_n; t1633_i++) {
-					int srcSide = t1630_a[t1631_o + t1633_i];
+				Int32List t1631_a = SwimlaneDetourSimplification.Sides;
+				int t1632_o = 0;
+				int t1633_n = SwimlaneDetourSimplification.Sides.length;
+				for (int t1634_i = 0; t1634_i < t1633_n; t1634_i++) {
+					int srcSide = t1631_a[t1632_o + t1634_i];
 					{
 						if (faceIsClaimed(srcId!, srcSide, edgeId)) {
 							continue;
 						}
 						SwimlanePoint srcPort = SwimlaneGeometry.portForRectSide(srcInfo[0]!, srcSide);
-						Int32List t1634_a = SwimlaneDetourSimplification.Sides;
-						int t1635_o = 0;
-						int t1636_n = SwimlaneDetourSimplification.Sides.length;
-						for (int t1637_i = 0; t1637_i < t1636_n; t1637_i++) {
-							int dstSide = t1634_a[t1635_o + t1637_i];
+						Int32List t1635_a = SwimlaneDetourSimplification.Sides;
+						int t1636_o = 0;
+						int t1637_n = SwimlaneDetourSimplification.Sides.length;
+						for (int t1638_i = 0; t1638_i < t1637_n; t1638_i++) {
+							int dstSide = t1635_a[t1636_o + t1638_i];
 							{
 								if (faceIsClaimed(dstId!, dstSide, edgeId)) {
 									continue;
 								}
 								SwimlanePoint dstPort = SwimlaneGeometry.portForRectSide(dstInfo[0]!, dstSide);
-								List<List<SwimlanePoint>> t1638_l = buildOrthogonalPathCandidates(srcPort, srcSide, dstPort, dstSide);
-								int t1639_n = t1638_l.length;
-								for (int t1640_i = 0; t1640_i < t1639_n; t1640_i++) {
-									List<SwimlanePoint> path = t1638_l[t1640_i];
+								List<List<SwimlanePoint>> t1639_l = buildOrthogonalPathCandidates(srcPort, srcSide, dstPort, dstSide);
+								int t1640_n = t1639_l.length;
+								for (int t1641_i = 0; t1641_i < t1640_n; t1641_i++) {
+									List<SwimlanePoint> path = t1639_l[t1641_i];
 									{
 										if (pathHitsNode(path, <String?>[srcId!, dstId!])) {
 											continue;

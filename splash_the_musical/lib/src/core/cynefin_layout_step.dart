@@ -30,38 +30,38 @@ abstract final class CynefinLayoutStep {
 		double seed = CynefinBoundaries.resolveSeed(cynefin.seed, context.svgId);
 		List<CynefinRect?> quadrants = List<CynefinRect?>.filled(CynefinLayoutStep.QuadrantDomains.length, null);
 		List<CynefinText> labels = <CynefinText>[];
-		int t8371_c = show_ ? 9 : 0;
+		int t8423_c = show_ ? 9 : 0;
 		List<CynefinText> subtitles = <CynefinText>[];
 		for (int i = 0; i < CynefinLayoutStep.QuadrantDomains.length; i++) {
 			int domain = CynefinLayoutStep.QuadrantDomains[i];
-			(double, double, double, double, double, double) t8372_t = CynefinLayoutStep.place(domain, width, height);
-			double box_1 = t8372_t.$1;
-			double box_2 = t8372_t.$2;
-			double box_3 = t8372_t.$3;
-			double box_4 = t8372_t.$4;
-			double box_5 = t8372_t.$5;
-			double box_6 = t8372_t.$6;
+			(double, double, double, double, double, double) t8424_t = CynefinLayoutStep.place(domain, width, height);
+			double box_1 = t8424_t.$1;
+			double box_2 = t8424_t.$2;
+			double box_3 = t8424_t.$3;
+			double box_4 = t8424_t.$4;
+			double box_5 = t8424_t.$5;
+			double box_6 = t8424_t.$6;
 			quadrants[i] = CynefinRect.ofDoubleDoubleDoubleDoubleString(box_3, box_4, box_5, box_6, CynefinLayoutStep.background(theme, domain));
 			labels.add(CynefinText.ofStringDoubleDoubleString(CynefinLayoutStep.domainLabel(domain), box_1, show_ ? (box_2 - 30.0) : box_2, CynefinAnimation.domainId(domain)));
 		}
 		labels.add(CynefinText.ofStringDoubleDoubleString("Confusion", width / 2.0, show_ ? ((height / 2.0) - 10.0) : (height / 2.0), CynefinAnimation.domainId(4)));
 		if (show_) {
-			Int32List t8373_a = CynefinLayoutStep.QuadrantDomains;
-			int t8374_o = 0;
-			int t8375_n = CynefinLayoutStep.QuadrantDomains.length;
-			for (int t8376_i = 0; t8376_i < t8375_n; t8376_i++) {
-				int domain = t8373_a[t8374_o + t8376_i];
+			Int32List t8425_a = CynefinLayoutStep.QuadrantDomains;
+			int t8426_o = 0;
+			int t8427_n = CynefinLayoutStep.QuadrantDomains.length;
+			for (int t8428_i = 0; t8428_i < t8427_n; t8428_i++) {
+				int domain = t8425_a[t8426_o + t8428_i];
 				{
-					(double, double, double, double, double, double) t8377_t = CynefinLayoutStep.place(domain, width, height);
-					double box_1 = t8377_t.$1;
-					double box_2 = t8377_t.$2;
-					double box_3 = t8377_t.$3;
-					double box_4 = t8377_t.$4;
-					double box_5 = t8377_t.$5;
-					double box_6 = t8377_t.$6;
-					(String, String) t8378_t = CynefinLayoutStep.meta(domain);
-					String? model = t8378_t.$1;
-					String? practice = t8378_t.$2;
+					(double, double, double, double, double, double) t8429_t = CynefinLayoutStep.place(domain, width, height);
+					double box_1 = t8429_t.$1;
+					double box_2 = t8429_t.$2;
+					double box_3 = t8429_t.$3;
+					double box_4 = t8429_t.$4;
+					double box_5 = t8429_t.$5;
+					double box_6 = t8429_t.$6;
+					(String, String) t8430_t = CynefinLayoutStep.meta(domain);
+					String? model = t8430_t.$1;
+					String? practice = t8430_t.$2;
 					subtitles.add(CynefinText.ofStringDoubleDoubleString(model!, box_1, box_2 - 10.0, CynefinAnimation.domainId(domain)));
 					subtitles.add(CynefinText.ofStringDoubleDoubleString(practice!, box_1, box_2 + 5.0, CynefinAnimation.domainId(domain)));
 				}
@@ -70,36 +70,36 @@ abstract final class CynefinLayoutStep {
 		}
 		List<CynefinDomainBlock> domains = CynefinLayoutStep.domains(document);
 		Map<int, List<(String, String)>> owners = <int, List<(String, String)>>{};
-		List<(int, List<(String, String)>, String?)> t8379_l = CynefinAnimation.items(document);
-		int t8380_n = t8379_l.length;
-		for (int t8381_i = 0; t8381_i < t8380_n; t8381_i++) {
-			(int, List<(String, String)>, String?) t8382_e = t8379_l[t8381_i];
-			int domain = t8382_e.$1;
-			List<(String, String)> blockItems = t8382_e.$2;
+		List<(int, List<(String, String)>, String?)> t8431_l = CynefinAnimation.items(document);
+		int t8432_n = t8431_l.length;
+		for (int t8433_i = 0; t8433_i < t8432_n; t8433_i++) {
+			(int, List<(String, String)>, String?) t8434_e = t8431_l[t8433_i];
+			int domain = t8434_e.$1;
+			List<(String, String)> blockItems = t8434_e.$2;
 			{
 				dictionaryAdd(owners, domain, blockItems!);
 			}
 		}
 		List<CynefinItemDrawing> items = <CynefinItemDrawing>[];
 		FontSpec font = FontSpec.ofStringDoubleIntFontStyle(family, itemFontSize, 400, 0);
-		Int32List t8383_a = CynefinLayoutStep.AllDomains;
-		int t8384_o = 0;
-		int t8385_n = CynefinLayoutStep.AllDomains.length;
-		for (int t8386_i = 0; t8386_i < t8385_n; t8386_i++) {
-			int domain = t8383_a[t8384_o + t8386_i];
+		Int32List t8435_a = CynefinLayoutStep.AllDomains;
+		int t8436_o = 0;
+		int t8437_n = CynefinLayoutStep.AllDomains.length;
+		for (int t8438_i = 0; t8438_i < t8437_n; t8438_i++) {
+			int domain = t8435_a[t8436_o + t8438_i];
 			{
 				context.checkpoint.check(0, 0);
 				CynefinDomainBlock? block = ListMembers.find<CynefinDomainBlock>(domains, (CynefinDomainBlock d) => d.domain == domain);
 				if ((block == null) || (block!.items.length == 0)) {
 					continue;
 				}
-				(double, double, double, double, double, double) t8387_t = CynefinLayoutStep.place(domain, width, height);
-				double box_1 = t8387_t.$1;
-				double box_2 = t8387_t.$2;
-				double box_3 = t8387_t.$3;
-				double box_4 = t8387_t.$4;
-				double box_5 = t8387_t.$5;
-				double box_6 = t8387_t.$6;
+				(double, double, double, double, double, double) t8439_t = CynefinLayoutStep.place(domain, width, height);
+				double box_1 = t8439_t.$1;
+				double box_2 = t8439_t.$2;
+				double box_3 = t8439_t.$3;
+				double box_4 = t8439_t.$4;
+				double box_5 = t8439_t.$5;
+				double box_6 = t8439_t.$6;
 				bool isConfusion = domain == 4;
 				int shown = isConfusion ? math.min(block!.items.length, 3) : block!.items.length;
 				int overflowCount = block!.items.length - shown;
@@ -107,41 +107,41 @@ abstract final class CynefinLayoutStep {
 				String? fill = CynefinLayoutStep.background(theme, domain);
 				for (int i = 0; i < shown; i++) {
 					String label = block!.items[i];
-					CynefinItemDrawing t8388_new = CynefinLayoutStep.badge(context.textMeasurer, font, domain, CynefinLayoutStep.encoded(label), EntityCodes.decodeCharSpan(chars(label), 0, label.length), box_1, startY + ((i.toDouble()) * 30.0), fill, false).copy();
-					t8388_new.owner = (dictionaryGet<int, List<(String, String)>>(owners, domain))[i].$1;
-					items.add(t8388_new);
+					CynefinItemDrawing t8440_new = CynefinLayoutStep.badge(context.textMeasurer, font, domain, CynefinLayoutStep.encoded(label), EntityCodes.decodeCharSpan(chars(label), 0, label.length), box_1, startY + ((i.toDouble()) * 30.0), fill, false).copy();
+					t8440_new.owner = (dictionaryGet<int, List<(String, String)>>(owners, domain))[i].$1;
+					items.add(t8440_new);
 				}
 				if (overflowCount > 0) {
 					String overflow = CynefinLayoutStep.overflowText(overflowCount);
-					CynefinItemDrawing t8389_new = CynefinLayoutStep.badge(context.textMeasurer, font, domain, overflow, overflow, box_1, startY + ((shown.toDouble()) * 30.0), fill, true).copy();
-					t8389_new.owner = "confusion/more";
-					items.add(t8389_new);
+					CynefinItemDrawing t8441_new = CynefinLayoutStep.badge(context.textMeasurer, font, domain, overflow, overflow, box_1, startY + ((shown.toDouble()) * 30.0), fill, true).copy();
+					t8441_new.owner = "confusion/more";
+					items.add(t8441_new);
 				}
 			}
 		}
 		List<CynefinArrow> arrows = <CynefinArrow>[];
-		List<CynefinTransition> t8390_l = document.transitions;
-		int t8391_n = t8390_l.length;
-		for (int t8392_i = 0; t8392_i < t8391_n; t8392_i++) {
-			CynefinTransition transition = t8390_l[t8392_i];
+		List<CynefinTransition> t8442_l = document.transitions;
+		int t8443_n = t8442_l.length;
+		for (int t8444_i = 0; t8444_i < t8443_n; t8444_i++) {
+			CynefinTransition transition = t8442_l[t8444_i];
 			{
 				if (transition.from == transition.to) {
 					continue;
 				}
-				(double, double, double, double, double, double) t8393_t = CynefinLayoutStep.place(transition.from, width, height);
-				double from_1 = t8393_t.$1;
-				double from_2 = t8393_t.$2;
-				double from_3 = t8393_t.$3;
-				double from_4 = t8393_t.$4;
-				double from_5 = t8393_t.$5;
-				double from_6 = t8393_t.$6;
-				(double, double, double, double, double, double) t8394_t = CynefinLayoutStep.place(transition.to, width, height);
-				double to_1 = t8394_t.$1;
-				double to_2 = t8394_t.$2;
-				double to_3 = t8394_t.$3;
-				double to_4 = t8394_t.$4;
-				double to_5 = t8394_t.$5;
-				double to_6 = t8394_t.$6;
+				(double, double, double, double, double, double) t8445_t = CynefinLayoutStep.place(transition.from, width, height);
+				double from_1 = t8445_t.$1;
+				double from_2 = t8445_t.$2;
+				double from_3 = t8445_t.$3;
+				double from_4 = t8445_t.$4;
+				double from_5 = t8445_t.$5;
+				double from_6 = t8445_t.$6;
+				(double, double, double, double, double, double) t8446_t = CynefinLayoutStep.place(transition.to, width, height);
+				double to_1 = t8446_t.$1;
+				double to_2 = t8446_t.$2;
+				double to_3 = t8446_t.$3;
+				double to_4 = t8446_t.$4;
+				double to_5 = t8446_t.$5;
+				double to_6 = t8446_t.$6;
 				double x1 = from_1;
 				double y1 = from_2;
 				double x2 = to_1;
@@ -155,9 +155,9 @@ abstract final class CynefinLayoutStep {
 				double nx = (-dy) / len;
 				double ny = dx / len;
 				String? label = ((transition.label ?? "").isEmpty) ? null : EntityCodes.decodeCharSpan(chars(transition.label!), 0, transition.label!.length);
-				CynefinArrow t8395_new = CynefinArrow(transition.from, transition.to, x1, y1, mx + (nx * offsetAmount), my + (ny * offsetAmount), x2, y2, label);
-				t8395_new.owner = CynefinAnimation.transitionId(arrows.length + 1);
-				arrows.add(t8395_new);
+				CynefinArrow t8447_new = CynefinArrow(transition.from, transition.to, x1, y1, mx + (nx * offsetAmount), my + (ny * offsetAmount), x2, y2, label);
+				t8447_new.owner = CynefinAnimation.transitionId(arrows.length + 1);
+				arrows.add(t8447_new);
 			}
 		}
 		String title = CynefinLayoutStep.title(document);
@@ -165,27 +165,27 @@ abstract final class CynefinLayoutStep {
 		double labelFontSize = CynefinStyles.fontSize(CynefinStyles.minus((theme == null) ? null : theme!.getItem("itemFontSize"), 1.0));
 		String? accTitle = null;
 		String? accDescription = null;
-		CynefinLayout t8396_new = CynefinLayout(totalWidth, (cynefin.useMaxWidth ?? true) ? null : totalHeight, SvgViewBox.ofDoubleDoubleDoubleDouble(0.0, 0.0, totalWidth, totalHeight));
-		t8396_new.padding = padding;
-		t8396_new.accessibilityTitle = (((accTitle = document.accessibilityTitle) != null) && (accTitle!.length > 0)) ? accTitle! : null;
-		t8396_new.accessibilityDescription = (((accDescription = document.accessibilityDescription) != null) && (accDescription!.length > 0)) ? accDescription! : null;
-		t8396_new.quadrants = quadrants.cast<CynefinRect>();
-		t8396_new.boundaries = <CynefinCurve>[CynefinBoundaries.foldPath(width, height, seed, amplitude), CynefinBoundaries.horizontalBoundary(width, height, seed + 100.0, amplitude)];
-		t8396_new.cliff = CynefinBoundaries.cliffPath(width, height);
-		t8396_new.confusion = CynefinEllipse.ofDoubleDoubleDoubleDoubleString(width / 2.0, height / 2.0, width * 0.15, height * 0.15, CynefinLayoutStep.background(theme, 4));
-		t8396_new.domainLabels = labels;
-		t8396_new.subtitles = subtitles;
-		t8396_new.items = items;
-		t8396_new.arrows = arrows;
-		t8396_new.markerId = "cynefin-arrow-${context.svgId}";
-		t8396_new.title = (title.length > 0) ? (CynefinText.ofStringDoubleDoubleString(title, width / 2.0, (-padding) / 2.0, null)) : null;
-		t8396_new.domainFontSize = domainFontSize;
-		t8396_new.itemFontSize = itemFontSize;
-		t8396_new.labelFontSize = labelFontSize;
-		t8396_new.titleFontSize = CynefinStyles.fontSize(CynefinStyles.plus((theme == null) ? null : theme!.getItem("domainFontSize"), 2.0));
-		t8396_new.fontFamily = family;
-		t8396_new.domainExtents = CynefinLayoutStep.extents(context.textMeasurer, labels, FontSpec.ofStringDoubleIntFontStyle(family, domainFontSize, 700, 0), subtitles, FontSpec.ofStringDoubleIntFontStyle(family, labelFontSize, 400, 1));
-		return t8396_new;
+		CynefinLayout t8448_new = CynefinLayout(totalWidth, (cynefin.useMaxWidth ?? true) ? null : totalHeight, SvgViewBox.ofDoubleDoubleDoubleDouble(0.0, 0.0, totalWidth, totalHeight));
+		t8448_new.padding = padding;
+		t8448_new.accessibilityTitle = (((accTitle = document.accessibilityTitle) != null) && (accTitle!.length > 0)) ? accTitle! : null;
+		t8448_new.accessibilityDescription = (((accDescription = document.accessibilityDescription) != null) && (accDescription!.length > 0)) ? accDescription! : null;
+		t8448_new.quadrants = quadrants.cast<CynefinRect>();
+		t8448_new.boundaries = <CynefinCurve>[CynefinBoundaries.foldPath(width, height, seed, amplitude), CynefinBoundaries.horizontalBoundary(width, height, seed + 100.0, amplitude)];
+		t8448_new.cliff = CynefinBoundaries.cliffPath(width, height);
+		t8448_new.confusion = CynefinEllipse.ofDoubleDoubleDoubleDoubleString(width / 2.0, height / 2.0, width * 0.15, height * 0.15, CynefinLayoutStep.background(theme, 4));
+		t8448_new.domainLabels = labels;
+		t8448_new.subtitles = subtitles;
+		t8448_new.items = items;
+		t8448_new.arrows = arrows;
+		t8448_new.markerId = "cynefin-arrow-${context.svgId}";
+		t8448_new.title = (title.length > 0) ? (CynefinText.ofStringDoubleDoubleString(title, width / 2.0, (-padding) / 2.0, null)) : null;
+		t8448_new.domainFontSize = domainFontSize;
+		t8448_new.itemFontSize = itemFontSize;
+		t8448_new.labelFontSize = labelFontSize;
+		t8448_new.titleFontSize = CynefinStyles.fontSize(CynefinStyles.plus((theme == null) ? null : theme!.getItem("domainFontSize"), 2.0));
+		t8448_new.fontFamily = family;
+		t8448_new.domainExtents = CynefinLayoutStep.extents(context.textMeasurer, labels, FontSpec.ofStringDoubleIntFontStyle(family, domainFontSize, 700, 0), subtitles, FontSpec.ofStringDoubleIntFontStyle(family, labelFontSize, 400, 1));
+		return t8448_new;
 	}
 
 	static String overflowText(int count) {
@@ -200,10 +200,10 @@ abstract final class CynefinLayoutStep {
 	}
 
 	static void addExtents(Map<String, ShapeBounds> extents, ITextMeasurer measurer, List<CynefinText> texts, FontSpec font) {
-		List<CynefinText> t8401_l = texts;
-		int t8402_n = t8401_l.length;
-		for (int t8403_i = 0; t8403_i < t8402_n; t8403_i++) {
-			CynefinText text = t8401_l[t8403_i];
+		List<CynefinText> t8453_l = texts;
+		int t8454_n = t8453_l.length;
+		for (int t8455_i = 0; t8455_i < t8454_n; t8455_i++) {
+			CynefinText text = t8453_l[t8455_i];
 			{
 				double width = measurer.measure(chars(text.text), 0, text.text.length, font).width;
 				ShapeBounds box = ShapeBounds.ofDoubleDoubleDoubleDouble(text.x - (width / 2.0), text.y - (font.size / 2.0), text.x + (width / 2.0), text.y + (font.size / 2.0));
@@ -215,10 +215,10 @@ abstract final class CynefinLayoutStep {
 
 	static List<CynefinDomainBlock> domains(CynefinDocument document) {
 		List<CynefinDomainBlock> domains = <CynefinDomainBlock>[];
-		List<CynefinDomainBlock> t8404_l = document.domains;
-		int t8405_n = t8404_l.length;
-		for (int t8406_i = 0; t8406_i < t8405_n; t8406_i++) {
-			CynefinDomainBlock block = t8404_l[t8406_i];
+		List<CynefinDomainBlock> t8456_l = document.domains;
+		int t8457_n = t8456_l.length;
+		for (int t8458_i = 0; t8458_i < t8457_n; t8458_i++) {
+			CynefinDomainBlock block = t8456_l[t8458_i];
 			{
 				int at = domains.indexWhere((CynefinDomainBlock d) => d.domain == block.domain);
 				if (at < 0) {
@@ -233,14 +233,14 @@ abstract final class CynefinLayoutStep {
 
 	static String title(CynefinDocument document) {
 		String? title = (!((document.diagramTitle ?? "").isEmpty)) ? document.diagramTitle! : document.title;
-		String t8408_c;
+		String t8460_c;
 		if ((title ?? "").isEmpty) {
-			t8408_c = "";
+			t8460_c = "";
 		} else {
-			Uint16List t8407_a = chars(FlowchartLabels.sanitizedString(title!));
-			t8408_c = EntityCodes.decodeCharSpan(t8407_a, 0, t8407_a.length);
+			Uint16List t8459_a = chars(FlowchartLabels.sanitizedString(title!));
+			t8460_c = EntityCodes.decodeCharSpan(t8459_a, 0, t8459_a.length);
 		}
-		return t8408_c;
+		return t8460_c;
 	}
 
 	static String domainLabel(int domain) {
@@ -273,7 +273,7 @@ abstract final class CynefinLayoutStep {
 		if (!text.contains(String.fromCharCode(35))) {
 			return text;
 		}
-		int t8411_b = text.length + 8;
+		int t8463_b = text.length + 8;
 		StringBuffer builder = StringBuffer();
 		int i = 0;
 		while (i < text.length) {
@@ -300,11 +300,11 @@ abstract final class CynefinLayoutStep {
 	}
 
 	static bool isInteger(Uint16List text_a, int text_o, int text_n) {
-		Uint16List t8412_a = text_a;
-		int t8413_o = text_o;
-		int t8414_n = text_n;
-		for (int t8415_i = 0; t8415_i < t8414_n; t8415_i++) {
-			int c = t8412_a[t8413_o + t8415_i];
+		Uint16List t8464_a = text_a;
+		int t8465_o = text_o;
+		int t8466_n = text_n;
+		for (int t8467_i = 0; t8467_i < t8466_n; t8467_i++) {
+			int c = t8464_a[t8465_o + t8467_i];
 			{
 				if (!CharIsAscii.isAsciiDigit(c)) {
 					return false;

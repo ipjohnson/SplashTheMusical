@@ -7,21 +7,21 @@ abstract final class ErLayoutStep {
 	static ErLayout run(ErDocument document, DiagramRenderContext context, ElkResult Function(ElkGraph)? elk) {
 		MermaidConfig config = context.config;
 		FlowchartDiagramConfig flowchart = config.flowchart;
-		(FlowchartMeasure, ErDb, List<FlowNode>, List<FlowEdge>) t8882_t = ErLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t8882_t.$1;
-		ErDb? db = t8882_t.$2;
-		List<FlowNode>? nodes = t8882_t.$3;
-		List<FlowEdge>? edges = t8882_t.$4;
+		(FlowchartMeasure, ErDb, List<FlowNode>, List<FlowEdge>) t8748_t = ErLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t8748_t.$1;
+		ErDb? db = t8748_t.$2;
+		List<FlowNode>? nodes = t8748_t.$3;
+		List<FlowEdge>? edges = t8748_t.$4;
 		FlowchartDagre dagre = FlowchartDagre(measure!, "er", flowchart.subGraphTitleMargin.top ?? 0.0, flowchart.subGraphTitleMargin.bottom ?? 0.0, context);
 		return ErLayoutStep.finish(document, context, measure!, db!, dagre, nodes!, edges!, elk);
 	}
 
 	static ElkGraph elkInput(ErDocument document, DiagramRenderContext context) {
-		(FlowchartMeasure, ErDb, List<FlowNode>, List<FlowEdge>) t8883_t = ErLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t8883_t.$1;
-		ErDb? db = t8883_t.$2;
-		List<FlowNode>? nodes = t8883_t.$3;
-		List<FlowEdge>? edges = t8883_t.$4;
+		(FlowchartMeasure, ErDb, List<FlowNode>, List<FlowEdge>) t8749_t = ErLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t8749_t.$1;
+		ErDb? db = t8749_t.$2;
+		List<FlowNode>? nodes = t8749_t.$3;
+		List<FlowEdge>? edges = t8749_t.$4;
 		return (FlowchartElk(measure!)).input(nodes!, edges!, db!.direction, context.config, null);
 	}
 
@@ -33,9 +33,9 @@ abstract final class ErLayoutStep {
 		measure.erBox = ErBoxSettings(er.diagramPadding ?? 10.0, er.entityPadding ?? 6.0, er.minEntityWidth ?? 0.0, ErLayoutStep.theme(config, "rowOdd"), ErLayoutStep.theme(config, "rowEven"), ErLayoutStep.theme(config, "nodeBorder"), !(config.htmlLabels ?? false), FontSpec.ofStringDoubleIntFontStyle(StringTrim.trimEndStringChar(config.fontFamily ?? "Arial", 59), config.fontSize ?? 12.0, 400, 0));
 		measure.edgeLabelFontSize = 14.0;
 		ErDb db = ErDb.from(document);
-		(List<FlowNode>, List<FlowEdge>) t8884_t = ErData.get(db);
-		List<FlowNode>? nodes = t8884_t.$1;
-		List<FlowEdge>? edges = t8884_t.$2;
+		(List<FlowNode>, List<FlowEdge>) t8750_t = ErData.get(db);
+		List<FlowNode>? nodes = t8750_t.$1;
+		List<FlowEdge>? edges = t8750_t.$2;
 		return (measure, db, nodes!, edges!);
 	}
 

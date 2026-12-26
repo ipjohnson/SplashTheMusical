@@ -11,10 +11,10 @@ abstract final class Base64 {
 		}
 		Uint16List chars_ = Uint16List(s.length);
 		int count = 0;
-		String t22080_l = s;
-		int t22081_n = t22080_l.length;
-		for (int t22082_i = 0; t22082_i < t22081_n; t22082_i++) {
-			int c = t22080_l.codeUnitAt(t22082_i);
+		String t23085_l = s;
+		int t23086_n = t23085_l.length;
+		for (int t23087_i = 0; t23087_i < t23086_n; t23087_i++) {
+			int c = t23085_l.codeUnitAt(t23087_i);
 			{
 				if ((((c != 32) && (c != 9)) && (c != 13)) && (c != 10)) {
 					chars_[count++] = c;

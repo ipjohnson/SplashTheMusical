@@ -8,11 +8,11 @@ final class CynefinLexer {
 	int _source_n = 0;
 
 	CynefinLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t8420_o = source_o;
-		int t8421_n = source_n;
+		int t8472_o = source_o;
+		int t8473_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t8420_o;
-		this._source_n = t8421_n;
+		this._source_o = t8472_o;
+		this._source_n = t8473_n;
 	}
 
 	CynefinLexer();
@@ -35,9 +35,9 @@ final class CynefinLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t8422_p;
-				if ((t8422_p = kind[0]) != null) {
-					tokens.add(CynefinToken.ofCynefinTokenKindIntInt(t8422_p!, at, length[0]));
+				int? t8474_p;
+				if ((t8474_p = kind[0]) != null) {
+					tokens.add(CynefinToken.ofCynefinTokenKindIntInt(t8474_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -47,9 +47,9 @@ final class CynefinLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t8423_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t8423_t.$1;
-				int column = t8423_t.$2;
+				(int, int) t8475_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t8475_t.$1;
+				int column = t8475_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -125,8 +125,8 @@ final class CynefinLexer {
 			kind[0] = 8;
 			return true;
 		}
-		int t8424_p;
-		if (((t8424_p = text_a[text_o]) == 10) || (t8424_p == 13)) {
+		int t8476_p;
+		if (((t8476_p = text_a[text_o]) == 10) || (t8476_p == 13)) {
 			kind[0] = 9;
 			length[0] = CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("\r\n"), 0, 2) ? 2 : 1;
 			return true;
@@ -142,11 +142,11 @@ final class CynefinLexer {
 		if (text_a[text_o] != 99) {
 			return 0;
 		}
-		List<String?> t8425_a = <String?>["complex", "complicated", "clear", "chaotic", "confusion"];
-		int t8426_o = 0;
-		int t8427_n = 5;
-		for (int t8428_i = 0; t8428_i < t8427_n; t8428_i++) {
-			String name = t8425_a[t8426_o + t8428_i]!;
+		List<String?> t8477_a = <String?>["complex", "complicated", "clear", "chaotic", "confusion"];
+		int t8478_o = 0;
+		int t8479_n = 5;
+		for (int t8480_i = 0; t8480_i < t8479_n; t8480_i++) {
+			String name = t8477_a[t8478_o + t8480_i]!;
 			{
 				if (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars(name), 0, name.length)) {
 					return name.length;
@@ -158,8 +158,8 @@ final class CynefinLexer {
 
 	static int indent(Uint16List text_a, int text_o, int text_n) {
 		int indent = 0;
-		int t8429_p;
-		while ((indent < text_n) && (((t8429_p = text_a[text_o + indent]) == 32) || (t8429_p == 9))) {
+		int t8481_p;
+		while ((indent < text_n) && (((t8481_p = text_a[text_o + indent]) == 32) || (t8481_p == 9))) {
 			indent++;
 		}
 		return indent;

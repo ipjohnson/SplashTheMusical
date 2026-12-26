@@ -6,10 +6,10 @@ final class RailroadBuilder {
 	late final RailroadDocument _document;
 
 	RailroadBuilder(int notation, String? title) {
-		RailroadDocument t13902_new = RailroadDocument();
-		t13902_new.notation = notation;
-		t13902_new.diagramTitle = title;
-		this._document = t13902_new;
+		RailroadDocument t14071_new = RailroadDocument();
+		t14071_new.notation = notation;
+		t14071_new.diagramTitle = title;
+		this._document = t14071_new;
 	}
 
 	RailroadBuilder rule(String name, RailroadExpression definition) {
@@ -19,10 +19,10 @@ final class RailroadBuilder {
 		if (definition == null) {
 			throw ArgumentError("ArgumentNullException: definition");
 		}
-		RailroadRule t13903_new = RailroadRule();
-		t13903_new.name = name;
-		t13903_new.definition = definition;
-		this._document.rules.add(t13903_new);
+		RailroadRule t14072_new = RailroadRule();
+		t14072_new.name = name;
+		t14072_new.definition = definition;
+		this._document.rules.add(t14072_new);
 		return this;
 	}
 
@@ -31,21 +31,21 @@ final class RailroadBuilder {
 	}
 
 	static RailroadTerminal terminal(String value) {
-		RailroadTerminal t13904_new = RailroadTerminal();
-		t13904_new.value = value ?? (throw ArgumentError("ArgumentNullException: value"));
-		return t13904_new;
+		RailroadTerminal t14073_new = RailroadTerminal();
+		t14073_new.value = value ?? (throw ArgumentError("ArgumentNullException: value"));
+		return t14073_new;
 	}
 
 	static RailroadNonterminal nonterminal(String name) {
-		RailroadNonterminal t13905_new = RailroadNonterminal();
-		t13905_new.name = name ?? (throw ArgumentError("ArgumentNullException: name"));
-		return t13905_new;
+		RailroadNonterminal t14074_new = RailroadNonterminal();
+		t14074_new.name = name ?? (throw ArgumentError("ArgumentNullException: name"));
+		return t14074_new;
 	}
 
 	static RailroadSpecial special(String text) {
-		RailroadSpecial t13906_new = RailroadSpecial();
-		t13906_new.text = text ?? (throw ArgumentError("ArgumentNullException: text"));
-		return t13906_new;
+		RailroadSpecial t14075_new = RailroadSpecial();
+		t14075_new.text = text ?? (throw ArgumentError("ArgumentNullException: text"));
+		return t14075_new;
 	}
 
 	static RailroadSequence sequence(List<RailroadExpression?> elements) {
@@ -61,62 +61,62 @@ final class RailroadBuilder {
 	}
 
 	static RailroadOptional optional(RailroadExpression element) {
-		RailroadOptional t13907_new = RailroadOptional();
-		t13907_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
-		return t13907_new;
+		RailroadOptional t14076_new = RailroadOptional();
+		t14076_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
+		return t14076_new;
 	}
 
 	static RailroadRepetition zeroOrMore(RailroadExpression element) {
-		RailroadRepetition t13908_new = RailroadRepetition();
-		t13908_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
-		t13908_new.min = 0;
-		return t13908_new;
+		RailroadRepetition t14077_new = RailroadRepetition();
+		t14077_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
+		t14077_new.min = 0;
+		return t14077_new;
 	}
 
 	static RailroadRepetition oneOrMore(RailroadExpression element) {
-		RailroadRepetition t13909_new = RailroadRepetition();
-		t13909_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
-		t13909_new.min = 1;
-		return t13909_new;
+		RailroadRepetition t14078_new = RailroadRepetition();
+		t14078_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
+		t14078_new.min = 1;
+		return t14078_new;
 	}
 
 	static RailroadRepetition repeat(RailroadExpression element, int min, int? max) {
-		RailroadRepetition t13910_new = RailroadRepetition();
-		t13910_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
-		t13910_new.min = min;
-		t13910_new.max = max;
-		return t13910_new;
+		RailroadRepetition t14079_new = RailroadRepetition();
+		t14079_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
+		t14079_new.min = min;
+		t14079_new.max = max;
+		return t14079_new;
 	}
 
 	static RailroadLookahead and(RailroadExpression element) {
-		RailroadLookahead t13911_new = RailroadLookahead();
-		t13911_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
-		return t13911_new;
+		RailroadLookahead t14080_new = RailroadLookahead();
+		t14080_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
+		return t14080_new;
 	}
 
 	static RailroadLookahead not(RailroadExpression element) {
-		RailroadLookahead t13912_new = RailroadLookahead();
-		t13912_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
-		t13912_new.negative = true;
-		return t13912_new;
+		RailroadLookahead t14081_new = RailroadLookahead();
+		t14081_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
+		t14081_new.negative = true;
+		return t14081_new;
 	}
 
 	static RailroadExclusion except(RailroadExpression element, RailroadExpression except) {
-		RailroadExclusion t13913_new = RailroadExclusion();
-		t13913_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
-		t13913_new.except = except ?? (throw ArgumentError("ArgumentNullException: except"));
-		return t13913_new;
+		RailroadExclusion t14082_new = RailroadExclusion();
+		t14082_new.element = element ?? (throw ArgumentError("ArgumentNullException: element"));
+		t14082_new.except = except ?? (throw ArgumentError("ArgumentNullException: except"));
+		return t14082_new;
 	}
 
 	static List<RailroadExpression?> checked(List<RailroadExpression?> items) {
 		if (items == null) {
 			throw ArgumentError("ArgumentNullException: items");
 		}
-		List<RailroadExpression?> t13914_a = items;
-		int t13915_o = 0;
-		int t13916_n = items.length;
-		for (int t13917_i = 0; t13917_i < t13916_n; t13917_i++) {
-			RailroadExpression item = t13914_a[t13915_o + t13917_i]!;
+		List<RailroadExpression?> t14083_a = items;
+		int t14084_o = 0;
+		int t14085_n = items.length;
+		for (int t14086_i = 0; t14086_i < t14085_n; t14086_i++) {
+			RailroadExpression item = t14083_a[t14084_o + t14086_i]!;
 			{
 				if (item == null) {
 					throw ArgumentError("ArgumentNullException: items");

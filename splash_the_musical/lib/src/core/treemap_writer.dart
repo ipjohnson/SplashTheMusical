@@ -28,18 +28,18 @@ abstract final class TreemapWriter {
 			TreemapWriter.checkLine((CharSpan.indexOfAnyCharSpanCharChar(chars(accDescr!), 0, accDescr!.length, 13, 10) < 0) ? "accDescr: ${accDescr!}" : "accDescr {\n${accDescr!}\n}", accDescr!, 0);
 		}
 		PreambleWriter.writeAccessibility(body, document, "");
-		List<TreemapNode> t16480_l = document.nodes;
-		int t16481_n = t16480_l.length;
-		for (int t16482_i = 0; t16482_i < t16481_n; t16482_i++) {
-			TreemapNode node = t16480_l[t16482_i];
+		List<TreemapNode> t16649_l = document.nodes;
+		int t16650_n = t16649_l.length;
+		for (int t16651_i = 0; t16651_i < t16650_n; t16651_i++) {
+			TreemapNode node = t16649_l[t16651_i];
 			{
 				TreemapWriter.writeNode(body, node, 0);
 			}
 		}
-		List<TreemapClassDef> t16483_l = document.classDefs;
-		int t16484_n = t16483_l.length;
-		for (int t16485_i = 0; t16485_i < t16484_n; t16485_i++) {
-			TreemapClassDef classDef = t16483_l[t16485_i];
+		List<TreemapClassDef> t16652_l = document.classDefs;
+		int t16653_n = t16652_l.length;
+		for (int t16654_i = 0; t16654_i < t16653_n; t16654_i++) {
+			TreemapClassDef classDef = t16652_l[t16654_i];
 			{
 				TreemapWriter.writeClassDef(body, classDef);
 			}
@@ -55,20 +55,20 @@ abstract final class TreemapWriter {
 		if (node == null) {
 			throw ArgumentError("ArgumentNullException: node");
 		}
-		String t16486_b = node.name;
-		if (t16486_b == null) {
+		String t16655_b = node.name;
+		if (t16655_b == null) {
 			throw ArgumentError("ArgumentNullException: node.Name");
 		}
 		StringBuilderAppend.append(output, 32, depth * 2);
 		int quote = (!node.name.contains(String.fromCharCode(34))) ? 34 : ((!node.name.contains(String.fromCharCode(39))) ? 39 : (throw ArgumentError("ArgumentException")));
 		((((output..writeCharCode(quote))..write(node.name ?? "")))..writeCharCode(quote));
-		double? t16487_p;
-		if ((t16487_p = node.value) != null) {
+		double? t16656_p;
+		if ((t16656_p = node.value) != null) {
 			if (node.children.length > 0) {
 				throw ArgumentError("ArgumentException");
 			}
 			(output..write(": " ?? ""));
-			TreemapWriter.writeNumber(output, t16487_p!);
+			TreemapWriter.writeNumber(output, t16656_p!);
 		}
 		String? className = null;
 		if ((className = node.className) != null) {
@@ -78,10 +78,10 @@ abstract final class TreemapWriter {
 			(((output..write(":::" ?? "")))..write(className! ?? ""));
 		}
 		(output..writeCharCode(10));
-		List<TreemapNode> t16489_l = node.children;
-		int t16490_n = t16489_l.length;
-		for (int t16491_i = 0; t16491_i < t16490_n; t16491_i++) {
-			TreemapNode child = t16489_l[t16491_i];
+		List<TreemapNode> t16658_l = node.children;
+		int t16659_n = t16658_l.length;
+		for (int t16660_i = 0; t16660_i < t16659_n; t16660_i++) {
+			TreemapNode child = t16658_l[t16660_i];
 			{
 				TreemapWriter.writeNode(output, child, depth + 1);
 			}
@@ -133,15 +133,15 @@ abstract final class TreemapWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t16497_b = length != statement.length;
-			if (!t16497_b) {
-				int t16496_p = read.asSpan();
-				Uint16List t16493_a = read._items ?? emptyU16;
-				int t16494_o = t16496_p ~/ 67108864;
-				int t16495_n = t16496_p % 67108864;
-				t16497_b = !CharSpan.sequenceEqual(t16493_a, t16494_o, t16495_n, chars(value), 0, value.length);
+			bool t16666_b = length != statement.length;
+			if (!t16666_b) {
+				int t16665_p = read.asSpan();
+				Uint16List t16662_a = read._items ?? emptyU16;
+				int t16663_o = t16665_p ~/ 67108864;
+				int t16664_n = t16665_p % 67108864;
+				t16666_b = !CharSpan.sequenceEqual(t16662_a, t16663_o, t16664_n, chars(value), 0, value.length);
 			}
-			if (t16497_b) {
+			if (t16666_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {
@@ -154,16 +154,16 @@ abstract final class TreemapWriter {
 		PooledChars restored = PooledChars.ofInt(text.length + 1);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t16502_p = prepared.asSpan();
-			Uint16List t16499_a = prepared._items ?? emptyU16;
-			int t16500_o = t16502_p ~/ 67108864;
-			int t16501_n = t16502_p % 67108864;
-			FlowchartText.restore(t16499_a, t16500_o, t16501_n, restored);
-			int t16506_p = restored.asSpan();
-			Uint16List t16503_a = restored._items ?? emptyU16;
-			int t16504_o = t16506_p ~/ 67108864;
-			int t16505_n = t16506_p % 67108864;
-			return CharSpan.sequenceEqual(t16503_a, t16504_o, t16505_n, chars("${text}\n"), 0, "${text}\n".length);
+			int t16671_p = prepared.asSpan();
+			Uint16List t16668_a = prepared._items ?? emptyU16;
+			int t16669_o = t16671_p ~/ 67108864;
+			int t16670_n = t16671_p % 67108864;
+			FlowchartText.restore(t16668_a, t16669_o, t16670_n, restored);
+			int t16675_p = restored.asSpan();
+			Uint16List t16672_a = restored._items ?? emptyU16;
+			int t16673_o = t16675_p ~/ 67108864;
+			int t16674_n = t16675_p % 67108864;
+			return CharSpan.sequenceEqual(t16672_a, t16673_o, t16674_n, chars("${text}\n"), 0, "${text}\n".length);
 		} finally {
 			prepared.dispose();
 			restored.dispose();

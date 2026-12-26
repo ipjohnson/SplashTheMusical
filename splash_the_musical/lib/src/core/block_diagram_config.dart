@@ -23,13 +23,13 @@ final class BlockDiagramConfig {
 
 	static BlockDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		BlockDiagramConfig t5986_new = BlockDiagramConfig();
-		t5986_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5986_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5986_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5986_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5986_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5986_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
-		return t5986_new;
+		BlockDiagramConfig t6026_new = BlockDiagramConfig();
+		t6026_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6026_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6026_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6026_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6026_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6026_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
+		return t6026_new;
 	}
 }

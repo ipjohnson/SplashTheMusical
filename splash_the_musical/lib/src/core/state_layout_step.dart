@@ -8,11 +8,11 @@ abstract final class StateLayoutStep {
 		MermaidConfig config = context.config;
 		StateDiagramConfig state = config.state;
 		FlowchartDiagramConfig flowchart = config.flowchart;
-		(FlowchartMeasure, StateData, List<FlowNode>, List<FlowEdge>) t15303_t = StateLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t15303_t.$1;
-		StateData? data = t15303_t.$2;
-		List<FlowNode>? nodes = t15303_t.$3;
-		List<FlowEdge>? edges = t15303_t.$4;
+		(FlowchartMeasure, StateData, List<FlowNode>, List<FlowEdge>) t15472_t = StateLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t15472_t.$1;
+		StateData? data = t15472_t.$2;
+		List<FlowNode>? nodes = t15472_t.$3;
+		List<FlowEdge>? edges = t15472_t.$4;
 		if (data!.nodes.any((StateDataNode n) => n.shape == null)) {
 			throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, "No such shape: undefined. Please check your syntax.", 0, 0));
 		}
@@ -42,11 +42,11 @@ abstract final class StateLayoutStep {
 	}
 
 	static ElkGraph elkInput(StateDocument document, DiagramRenderContext context) {
-		(FlowchartMeasure, StateData, List<FlowNode>, List<FlowEdge>) t15304_t = StateLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t15304_t.$1;
-		StateData? data = t15304_t.$2;
-		List<FlowNode>? nodes = t15304_t.$3;
-		List<FlowEdge>? edges = t15304_t.$4;
+		(FlowchartMeasure, StateData, List<FlowNode>, List<FlowEdge>) t15473_t = StateLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t15473_t.$1;
+		StateData? data = t15473_t.$2;
+		List<FlowNode>? nodes = t15473_t.$3;
+		List<FlowEdge>? edges = t15473_t.$4;
 		return (FlowchartElk(measure!)).input(nodes!, edges!, data!.rootDirection, context.config, null);
 	}
 
@@ -59,56 +59,56 @@ abstract final class StateLayoutStep {
 		if (measure.handDrawn != null) {
 			measure.handDrawn!.skip(2 * data.generatedIds);
 		}
-		(List<FlowNode>, List<FlowEdge>) t15305_t = StateLayoutStep.get(data, config.flowchart.padding, config.flowchart.curve);
-		List<FlowNode>? nodes = t15305_t.$1;
-		List<FlowEdge>? edges = t15305_t.$2;
+		(List<FlowNode>, List<FlowEdge>) t15474_t = StateLayoutStep.get(data, config.flowchart.padding, config.flowchart.curve);
+		List<FlowNode>? nodes = t15474_t.$1;
+		List<FlowEdge>? edges = t15474_t.$2;
 		return (measure, data, nodes!, edges!);
 	}
 
 	static (List<FlowNode>, List<FlowEdge>) get(StateData data, double? flowchartPadding, String? curve) {
 		List<FlowNode> nodes = <FlowNode>[];
-		List<StateDataNode> t15306_l = data.nodes;
-		int t15307_n = t15306_l.length;
-		for (int t15308_i = 0; t15308_i < t15307_n; t15308_i++) {
-			StateDataNode node = t15306_l[t15308_i];
+		List<StateDataNode> t15475_l = data.nodes;
+		int t15476_n = t15475_l.length;
+		for (int t15477_i = 0; t15477_i < t15476_n; t15477_i++) {
+			StateDataNode node = t15475_l[t15477_i];
 			{
-				FlowNode t15309_new = FlowNode();
-				t15309_new.id = node.id;
-				t15309_new.isGroup = node.isGroup;
-				t15309_new.label = node.label[0];
-				t15309_new.description = StateLayoutStep.description(node.label).cast<String>();
-				t15309_new.labelType = (node.shape == "noteGroup") ? 1 : 2;
-				t15309_new.parentId = node.parentId;
-				String? t15310_p;
-				t15309_new.shape = (((t15310_p = node.shape) == null) || (t15310_p == "rect")) ? "roundedRect" : node.shape!;
-				t15309_new.dir = (node.isGroup && (node.shape != "noteGroup")) ? (node.direction ?? "TB") : null;
-				t15309_new.padding = node.padding ?? (flowchartPadding ?? 0.0);
-				t15309_new.domId = node.domId;
-				t15309_new.classes = node.cssClasses;
-				t15309_new.cssStyles = node.cssStyles;
-				t15309_new.cssCompiledStyles = node.cssCompiledStyles;
-				t15309_new.colorIndex = node.colorIndex;
-				t15309_new.isSubgraph = node.isGroup;
-				nodes.add(t15309_new);
+				FlowNode t15478_new = FlowNode();
+				t15478_new.id = node.id;
+				t15478_new.isGroup = node.isGroup;
+				t15478_new.label = node.label[0];
+				t15478_new.description = StateLayoutStep.description(node.label).cast<String>();
+				t15478_new.labelType = (node.shape == "noteGroup") ? 1 : 2;
+				t15478_new.parentId = node.parentId;
+				String? t15479_p;
+				t15478_new.shape = (((t15479_p = node.shape) == null) || (t15479_p == "rect")) ? "roundedRect" : node.shape!;
+				t15478_new.dir = (node.isGroup && (node.shape != "noteGroup")) ? (node.direction ?? "TB") : null;
+				t15478_new.padding = node.padding ?? (flowchartPadding ?? 0.0);
+				t15478_new.domId = node.domId;
+				t15478_new.classes = node.cssClasses;
+				t15478_new.cssStyles = node.cssStyles;
+				t15478_new.cssCompiledStyles = node.cssCompiledStyles;
+				t15478_new.colorIndex = node.colorIndex;
+				t15478_new.isSubgraph = node.isGroup;
+				nodes.add(t15478_new);
 			}
 		}
 		List<FlowEdge> edges = <FlowEdge>[];
 		for (int i = 0; i < data.edges.length; i++) {
 			StateDataEdge edge = data.edges[i];
-			FlowEdge t15311_new = FlowEdge();
-			t15311_new.id = edge.id;
-			t15311_new.index = i;
-			t15311_new.start = edge.start;
-			t15311_new.end = edge.end;
-			t15311_new.label = edge.label;
-			t15311_new.labelType = 2;
-			t15311_new.arrowTypeStart = "none";
-			t15311_new.arrowTypeEnd = edge.arrowTypeEnd;
-			t15311_new.curve = curve;
-			t15311_new.classes = edge.isNoteEdge ? "transition note-edge" : "transition";
-			t15311_new.styles = <String>["fill:none"];
-			t15311_new.pattern = edge.isNoteEdge ? "dashed" : null;
-			edges.add(t15311_new);
+			FlowEdge t15480_new = FlowEdge();
+			t15480_new.id = edge.id;
+			t15480_new.index = i;
+			t15480_new.start = edge.start;
+			t15480_new.end = edge.end;
+			t15480_new.label = edge.label;
+			t15480_new.labelType = 2;
+			t15480_new.arrowTypeStart = "none";
+			t15480_new.arrowTypeEnd = edge.arrowTypeEnd;
+			t15480_new.curve = curve;
+			t15480_new.classes = edge.isNoteEdge ? "transition note-edge" : "transition";
+			t15480_new.styles = <String>["fill:none"];
+			t15480_new.pattern = edge.isNoteEdge ? "dashed" : null;
+			edges.add(t15480_new);
 		}
 		return (nodes, edges);
 	}

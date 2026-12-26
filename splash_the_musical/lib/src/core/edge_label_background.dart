@@ -2,7 +2,7 @@
 // ignore_for_file: non_constant_identifier_names, unused_local_variable, unnecessary_this, constant_identifier_names, unnecessary_non_null_assertion, unnecessary_cast, dead_null_aware_expression, unnecessary_null_comparison, invalid_null_aware_operator, equal_elements_in_set
 part of '../../core.dart';
 
-final class EdgeLabelBackground {
+base class EdgeLabelBackground {
 	late String paint;
 	bool html = false;
 	int layers = 0;
@@ -27,7 +27,7 @@ final class EdgeLabelBackground {
 
 	@override
 	bool operator ==(Object other) {
-		return other is EdgeLabelBackground && this.paint == other.paint && this.html == other.html && this.layers == other.layers && this.opaque == other.opaque;
+		return other.runtimeType == runtimeType && other is EdgeLabelBackground && this.paint == other.paint && this.html == other.html && this.layers == other.layers && this.opaque == other.opaque;
 	}
 
 	@override
@@ -38,40 +38,49 @@ final class EdgeLabelBackground {
 		return ((paint = htmlLabels ? html : svg) != null) ? (EdgeLabelBackground(paint!, htmlLabels, htmlLabels ? htmlLayers : 1)) : null;
 	}
 
-	static FlowchartStyle inLook(FlowchartStyle style, DiagramRenderContext context) {
+	static FlowchartStyle inLook(FlowchartStyle style, DiagramRenderContext context, FlowchartDrawing? drawing) {
 		LookOptions look = context.look;
-		double? t10402_p;
-		if ((t10402_p = look.cornerRadius) != null) {
-			FlowchartStyle t10403_new = style.copy();
-			t10403_new.cornerRadius = t10402_p!;
-			style = t10403_new;
+		double? t10271_p;
+		if ((t10271_p = look.cornerRadius) != null) {
+			FlowchartStyle t10272_new = style.copy();
+			t10272_new.cornerRadius = t10271_p!;
+			style = t10272_new;
 		}
 		if ((look.shadow != null) || (look.sheen != null)) {
-			FlowchartStyle t10404_new = style.copy();
-			t10404_new.shadow = look.shadow;
-			t10404_new.sheen = look.sheen;
-			style = t10404_new;
+			FlowchartStyle t10273_new = style.copy();
+			t10273_new.shadow = look.shadow;
+			t10273_new.sheen = look.sheen;
+			style = t10273_new;
+		}
+		if ((drawing != null) && (drawing!.labelTags == true)) {
+			String fill = EdgeLabelBackground.theme(context.config, "background") ?? "#ffffff";
+			String paint = look.opaqueEdgeLabels ? EdgeLabelBackground.opaquePaint(context.config, (style.edgeLabelBackground == null) ? null : style.edgeLabelBackground!.paint) : fill;
+			FlowchartStyle t10275_new = style.copy();
+			EdgeLabelTag t10276_new = EdgeLabelTag(fill, style.lineColor, paint, look.opaqueEdgeLabels);
+			t10276_new.opaque = look.opaqueEdgeLabels;
+			t10275_new.edgeLabelBackground = t10276_new;
+			return t10275_new;
 		}
 		if (!look.opaqueEdgeLabels) {
 			return style;
 		}
 		EdgeLabelBackground background = EdgeLabelBackground(EdgeLabelBackground.opaquePaint(context.config, (style.edgeLabelBackground == null) ? null : style.edgeLabelBackground!.paint), true, 1);
 		background.opaque = true;
-		FlowchartStyle t10405_new = style.copy();
-		t10405_new.edgeLabelBackground = background;
-		return t10405_new;
+		FlowchartStyle t10277_new = style.copy();
+		t10277_new.edgeLabelBackground = background;
+		return t10277_new;
 	}
 
 	static String opaquePaint(MermaidConfig config, String? paint) {
-		(int, int, int) t10406_t = EdgeLabelBackground.over(EdgeLabelBackground.theme(config, "background"), 255, 255, 255);
-		int under_1 = t10406_t.$1;
-		int under_2 = t10406_t.$2;
-		int under_3 = t10406_t.$3;
+		(int, int, int) t10278_t = EdgeLabelBackground.over(EdgeLabelBackground.theme(config, "background"), 255, 255, 255);
+		int under_1 = t10278_t.$1;
+		int under_2 = t10278_t.$2;
+		int under_3 = t10278_t.$3;
 		paint = paint ?? EdgeLabelBackground.theme(config, "edgeLabelBackground");
-		(int, int, int) t10407_t = (paint == null) ? (under_1, under_2, under_3) : EdgeLabelBackground.over(paint!, under_1, under_2, under_3);
-		int color_1 = t10407_t.$1;
-		int color_2 = t10407_t.$2;
-		int color_3 = t10407_t.$3;
+		(int, int, int) t10279_t = (paint == null) ? (under_1, under_2, under_3) : EdgeLabelBackground.over(paint!, under_1, under_2, under_3);
+		int color_1 = t10279_t.$1;
+		int color_2 = t10279_t.$2;
+		int color_3 = t10279_t.$3;
 		return "#${NumberFormat.toHex(color_1, 2, false)}${NumberFormat.toHex(color_2, 2, false)}${NumberFormat.toHex(color_3, 2, false)}";
 	}
 

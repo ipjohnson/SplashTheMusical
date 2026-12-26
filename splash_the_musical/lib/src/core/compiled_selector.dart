@@ -13,11 +13,11 @@ final class CompiledSelector {
 		this.combinators = combinators;
 		this.isRoot = isRoot;
 		int specificity = 65536;
-		List<CssCompound?> t20923_a = compounds;
-		int t20924_o = 0;
-		int t20925_n = compounds.length;
-		for (int t20926_i = 0; t20926_i < t20925_n; t20926_i++) {
-			CssCompound compound = t20923_a[t20924_o + t20926_i]!;
+		List<CssCompound?> t21869_a = compounds;
+		int t21870_o = 0;
+		int t21871_n = compounds.length;
+		for (int t21872_i = 0; t21872_i < t21871_n; t21872_i++) {
+			CssCompound compound = t21869_a[t21870_o + t21872_i]!;
 			{
 				specificity += compound.specificity;
 			}
@@ -45,8 +45,8 @@ final class CompiledSelector {
 			if (at[0] == text.length) {
 				break;
 			}
-			int t20927_p;
-			int combinator = ((((t20927_p = text.codeUnitAt(at[0])) == 62) || (t20927_p == 43)) || (t20927_p == 126)) ? text.codeUnitAt(at[0]++) : ((at[0] > spaces) ? 32 : (throw CompiledSelector.unsupported(text)));
+			int t21873_p;
+			int combinator = ((((t21873_p = text.codeUnitAt(at[0])) == 62) || (t21873_p == 43)) || (t21873_p == 126)) ? text.codeUnitAt(at[0]++) : ((at[0] > spaces) ? 32 : (throw CompiledSelector.unsupported(text)));
 			CompiledSelector.skipSpaces(text, at);
 			combinators.add(combinator);
 		}
@@ -64,14 +64,14 @@ final class CompiledSelector {
 		if (index == 0) {
 			return true;
 		}
-		int t20928_s = this.combinators[index - 1];
-		if (t20928_s == 62) {
+		int t21874_s = this.combinators[index - 1];
+		if (t21874_s == 62) {
 			CssElement? parent = null;
 			return ((parent = element.parent!) != null) && this.matchesIntCssElement(index - 1, parent!);
-		} else if (t20928_s == 43) {
+		} else if (t21874_s == 43) {
 			CssElement? previous = null;
 			return ((previous = element.previousSibling(1)) != null) && this.matchesIntCssElement(index - 1, previous!);
-		} else if (t20928_s == 126) {
+		} else if (t21874_s == 126) {
 			CssElement? sibling = null;
 			for (int steps = 1; (sibling = element.previousSibling(steps)) != null; steps++) {
 				if (this.matchesIntCssElement(index - 1, sibling!)) {
@@ -153,16 +153,16 @@ final class CompiledSelector {
 		if (at[0] == start) {
 			throw CompiledSelector.unsupported(text);
 		}
-		CssCompound t20932_new = CssCompound();
-		t20932_new.type = type;
-		t20932_new.ids = (ids == null) ? (<String?>[]) : (List<String?>.of(<String?>[...ids!], growable: false));
-		t20932_new.svgIdSuffixes = (svgIdSuffixes == null) ? (<String?>[]) : (List<String?>.of(<String?>[...svgIdSuffixes!], growable: false));
-		t20932_new.classes = (classes == null) ? (<String?>[]) : (List<String?>.of(<String?>[...classes!], growable: false));
-		t20932_new.attributes = (attributes == null) ? (<(String, int, String?)?>[]) : (List<(String, int, String?)?>.of(<(String, int, String?)?>[...attributes!], growable: false));
-		t20932_new.negations = (negations == null) ? (<CssCompound?>[]) : (List<CssCompound?>.of(<CssCompound?>[...negations!], growable: false));
-		t20932_new.nthOfType = (nth == null) ? (<(int, int)?>[]) : (List<(int, int)?>.of(<(int, int)?>[...nth!], growable: false));
-		t20932_new.never = never;
-		return t20932_new;
+		CssCompound t21878_new = CssCompound();
+		t21878_new.type = type;
+		t21878_new.ids = (ids == null) ? (<String?>[]) : (List<String?>.of(<String?>[...ids!], growable: false));
+		t21878_new.svgIdSuffixes = (svgIdSuffixes == null) ? (<String?>[]) : (List<String?>.of(<String?>[...svgIdSuffixes!], growable: false));
+		t21878_new.classes = (classes == null) ? (<String?>[]) : (List<String?>.of(<String?>[...classes!], growable: false));
+		t21878_new.attributes = (attributes == null) ? (<(String, int, String?)?>[]) : (List<(String, int, String?)?>.of(<(String, int, String?)?>[...attributes!], growable: false));
+		t21878_new.negations = (negations == null) ? (<CssCompound?>[]) : (List<CssCompound?>.of(<CssCompound?>[...negations!], growable: false));
+		t21878_new.nthOfType = (nth == null) ? (<(int, int)?>[]) : (List<(int, int)?>.of(<(int, int)?>[...nth!], growable: false));
+		t21878_new.never = never;
+		return t21878_new;
 	}
 
 	static String readName(String text, Int32List at) {
@@ -179,10 +179,10 @@ final class CompiledSelector {
 			return (String.fromCharCodes(attribute_a, attribute_o, attribute_o + attribute_n), 0, null);
 		}
 		bool suffix = (equals > 0) && (attribute_a[attribute_o + (equals - 1)] == 36);
-		int t20933_s = suffix ? (equals - 1) : equals;
+		int t21879_s = suffix ? (equals - 1) : equals;
 		Uint16List name_a = attribute_a;
 		int name_o = attribute_o;
-		int name_n = t20933_s;
+		int name_n = t21879_s;
 		return (String.fromCharCodes(name_a, name_o, name_o + name_n), suffix ? 36 : 61, String.fromCharCodes(attribute_a, attribute_o + (equals + 2), (attribute_o + (equals + 2)) + ((attribute_n - 1) - (equals + 2))));
 	}
 
@@ -206,8 +206,8 @@ final class CompiledSelector {
 			return (a[0], 0);
 		}
 		Int32List b = Int32List(1);
-		int t20934_p;
-		return ((((t20934_p = after.codeUnitAt(0)) == 43) || (t20934_p == 45)) && IntParse.tryParseStringIntOutInt(after, 4, b)) ? (a[0], b[0]) : null;
+		int t21880_p;
+		return ((((t21880_p = after.codeUnitAt(0)) == 43) || (t21880_p == 45)) && IntParse.tryParseStringIntOutInt(after, 4, b)) ? (a[0], b[0]) : null;
 	}
 
 	static void skipSpaces(String text, Int32List at) {

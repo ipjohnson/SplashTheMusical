@@ -56,7 +56,7 @@ final class WardleyLayoutStepTheme {
 	}
 
 	static String? text(MermaidValue? value) {
-		int t17538_s = 0;
-		return (value == null) ? null : (((t17538_s = value!.kind) == 3) ? value!.string : ((t17538_s == 2) ? JsNumber.toString_(value!.number) : null));
+		int t17705_s = 0;
+		return (value == null) ? null : (((t17705_s = value!.kind) == 3) ? value!.string : ((t17705_s == 2) ? JsNumber.toString_(value!.number) : null));
 	}
 }

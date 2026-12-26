@@ -191,8 +191,8 @@ final class SourceScan {
 					at = after;
 					continue;
 				}
-				int t21993_p = 0;
-				if (((this.at(wordEnd) == 64) && ((wordEnd + 1) < end)) && ((!((t21993_p = this._text.codeUnitAt(wordEnd + 1)) == 123)) && (!(t21993_p == 34)))) {
+				int t22994_p = 0;
+				if (((this.at(wordEnd) == 64) && ((wordEnd + 1) < end)) && ((!((t22994_p = this._text.codeUnitAt(wordEnd + 1)) == 123)) && (!(t22994_p == 34)))) {
 					this.add(6, at, wordEnd);
 					this.add(12, wordEnd, wordEnd + 1);
 					at = wordEnd + 1;
@@ -355,8 +355,8 @@ final class SourceScan {
 	}
 
 	int prefixedLink(int at, int line) {
-		int t21994_p;
-		if ((((t21994_p = this.at(at)) == 120) || (t21994_p == 111)) || (t21994_p == 60)) {
+		int t22995_p;
+		if ((((t22995_p = this.at(at)) == 120) || (t22995_p == 111)) || (t22995_p == 60)) {
 			int length = this.linkBody(at + 1, line);
 			if (length > 0) {
 				return length + 1;
@@ -376,8 +376,8 @@ final class SourceScan {
 				return 0;
 			}
 			dotsEnd++;
-			int t21995_p;
-			if ((((t21995_p = this.at(dotsEnd)) == 120) || (t21995_p == 111)) || (t21995_p == 62)) {
+			int t22996_p;
+			if ((((t22996_p = this.at(dotsEnd)) == 120) || (t22996_p == 111)) || (t22996_p == 62)) {
 				dotsEnd++;
 			}
 			return dotsEnd - at;
@@ -387,16 +387,16 @@ final class SourceScan {
 			end++;
 		}
 		int run = end - at;
-		int t21996_p = 0;
-		if ((run >= 2) && ((((t21996_p = this.at(end)) == 120) || (t21996_p == 111)) || (t21996_p == 62))) {
+		int t22997_p = 0;
+		if ((run >= 2) && ((((t22997_p = this.at(end)) == 120) || (t22997_p == 111)) || (t22997_p == 62))) {
 			return run + 1;
 		}
 		return (run >= 3) ? run : 0;
 	}
 
 	int flowStartLink(int at, Uint16List line) {
-		int t21997_p;
-		int prefix = ((((t21997_p = this.at(at)) == 120) || (t21997_p == 111)) || (t21997_p == 60)) ? 1 : 0;
+		int t22998_p;
+		int prefix = ((((t22998_p = this.at(at)) == 120) || (t22998_p == 111)) || (t22998_p == 60)) ? 1 : 0;
 		String forms = "-=.";
 		for (int i = 0; i < forms.length; i++) {
 			int each = forms.codeUnitAt(i);
@@ -524,8 +524,8 @@ final class SourceScan {
 				continue;
 			}
 			int runEnd = at;
-			int t21998_p;
-			while (((runEnd < end) && (((!((t21998_p = this._text.codeUnitAt(runEnd)) == 44)) && (!(t21998_p == 125))) && (!(t21998_p == 10)))) && (inValue || (this._text.codeUnitAt(runEnd) != 58))) {
+			int t22999_p;
+			while (((runEnd < end) && (((!((t22999_p = this._text.codeUnitAt(runEnd)) == 44)) && (!(t22999_p == 125))) && (!(t22999_p == 10)))) && (inValue || (this._text.codeUnitAt(runEnd) != 58))) {
 				runEnd++;
 			}
 			if ((!inValue) && (this.at(runEnd) == 58)) {
@@ -544,8 +544,8 @@ final class SourceScan {
 
 	int frontMatter() {
 		int indent = 0;
-		int t21999_p;
-		while ((indent < this._text.length) && (((t21999_p = this._text.codeUnitAt(indent)) == 32) || (t21999_p == 9))) {
+		int t23000_p;
+		while ((indent < this._text.length) && (((t23000_p = this._text.codeUnitAt(indent)) == 32) || (t23000_p == 9))) {
 			indent++;
 		}
 		int after = this.skipSpaces(indent + 3, this._text.length);
@@ -557,8 +557,8 @@ final class SourceScan {
 		while (line < this._text.length) {
 			int lineEnd = this.lineEnd(line);
 			int fence = line;
-			int t22000_p;
-			while ((fence < lineEnd) && (((t22000_p = this._text.codeUnitAt(fence)) == 32) || (t22000_p == 9))) {
+			int t23001_p;
+			while ((fence < lineEnd) && (((t23001_p = this._text.codeUnitAt(fence)) == 32) || (t23001_p == 9))) {
 				fence++;
 			}
 			if ((((fence - line) == indent) && this.matches(fence, "---")) && (this.skipSpaces(fence + 3, lineEnd) == lineEnd)) {
@@ -675,8 +675,8 @@ final class SourceScan {
 	}
 
 	bool isComponentName(int at, int end) {
-		int t22001_p;
-		if (((t22001_p = this._text.codeUnitAt(at)) >= 65) && (t22001_p <= 90)) {
+		int t23002_p;
+		if (((t23002_p = this._text.codeUnitAt(at)) >= 65) && (t23002_p <= 90)) {
 			return true;
 		}
 		for (int i = at; i < end; i++) {
@@ -688,8 +688,8 @@ final class SourceScan {
 	}
 
 	void selector(int at, int end) {
-		int t22002_p;
-		if ((!((t22002_p = this._text.codeUnitAt(at)) == 46)) && (!(t22002_p == 35))) {
+		int t23003_p;
+		if ((!((t23003_p = this._text.codeUnitAt(at)) == 46)) && (!(t23003_p == 35))) {
 			int tagEnd = this.nameEnd(at, end);
 			this.add(5, at, tagEnd);
 			at = tagEnd;
@@ -883,11 +883,11 @@ final class SourceScan {
 	}
 
 	static bool isAny(String text, int start, int length, List<String?> words) {
-		List<String?> t22003_a = words;
-		int t22004_o = 0;
-		int t22005_n = words.length;
-		for (int t22006_i = 0; t22006_i < t22005_n; t22006_i++) {
-			String word = t22003_a[t22004_o + t22006_i]!;
+		List<String?> t23004_a = words;
+		int t23005_o = 0;
+		int t23006_n = words.length;
+		for (int t23007_i = 0; t23007_i < t23006_n; t23007_i++) {
+			String word = t23004_a[t23005_o + t23007_i]!;
 			{
 				if (word.length != length) {
 					continue;
@@ -968,8 +968,8 @@ final class SourceScan {
 
 	bool isNumeric(int start, int end) {
 		int at = start;
-		int t22007_p = 0;
-		if ((at < end) && (((t22007_p = this._text.codeUnitAt(at)) == 45) || (t22007_p == 43))) {
+		int t23008_p = 0;
+		if ((at < end) && (((t23008_p = this._text.codeUnitAt(at)) == 45) || (t23008_p == 43))) {
 			at++;
 		}
 		int digits = 0;
@@ -1125,11 +1125,11 @@ final class SourceScan {
 	}
 
 	static bool isAnyIgnoreCase(String text, int start, int length, List<String?> words) {
-		List<String?> t22008_a = words;
-		int t22009_o = 0;
-		int t22010_n = words.length;
-		for (int t22011_i = 0; t22011_i < t22010_n; t22011_i++) {
-			String word = t22008_a[t22009_o + t22011_i]!;
+		List<String?> t23009_a = words;
+		int t23010_o = 0;
+		int t23011_n = words.length;
+		for (int t23012_i = 0; t23012_i < t23011_n; t23012_i++) {
+			String word = t23009_a[t23010_o + t23012_i]!;
 			{
 				if (word.length != length) {
 					continue;
@@ -1176,11 +1176,11 @@ final class SourceScan {
 	}
 
 	int operatorLength(int at, List<String?> operators) {
-		List<String?> t22012_a = operators;
-		int t22013_o = 0;
-		int t22014_n = operators.length;
-		for (int t22015_i = 0; t22015_i < t22014_n; t22015_i++) {
-			String op = t22012_a[t22013_o + t22015_i]!;
+		List<String?> t23013_a = operators;
+		int t23014_o = 0;
+		int t23015_n = operators.length;
+		for (int t23016_i = 0; t23016_i < t23015_n; t23016_i++) {
+			String op = t23013_a[t23014_o + t23016_i]!;
 			{
 				if (this.matches(at, op)) {
 					return op.length;

@@ -29,10 +29,10 @@ final class VennModule extends DiagramModule<VennDocument, VennLayout> {
 	@override
 	PointPick? point(MermaidDocument document, AnimationScope scope) {
 		List<ScopeElement> labelled = <ScopeElement>[];
-		List<ScopeElement> t17214_l = scope.regions;
-		int t17215_n = t17214_l.length;
-		for (int t17216_i = 0; t17216_i < t17215_n; t17216_i++) {
-			ScopeElement region = t17214_l[t17216_i];
+		List<ScopeElement> t17381_l = scope.regions;
+		int t17382_n = t17381_l.length;
+		for (int t17383_i = 0; t17383_i < t17382_n; t17383_i++) {
+			ScopeElement region = t17381_l[t17383_i];
 			{
 				if (region.label.length > 0) {
 					labelled.add(region);
@@ -78,7 +78,7 @@ final class VennModule extends DiagramModule<VennDocument, VennLayout> {
 	}
 
 	@override
-	VennDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	VennDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

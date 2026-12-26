@@ -18,17 +18,17 @@ final class MockupTexts implements IPwtContent {
 
 	int addListMockupStyle(List<MockupPiece> pieces, MockupStyle style) {
 		FontSpec font = MockupTexts.fontOf(style);
-		(double, double) t20057_t = this.inlineBox(font, this.lineHeightOf(style, font));
-		double strutAbove = t20057_t.$1;
-		double strutBelow = t20057_t.$2;
+		(double, double) t20781_t = this.inlineBox(font, this.lineHeightOf(style, font));
+		double strutAbove = t20781_t.$1;
+		double strutBelow = t20781_t.$2;
 		StringBuffer text = StringBuffer();
 		List<MockupSegment> segments = <MockupSegment>[];
 		bool keeps = style.keepsSpaces;
 		bool space = true;
-		List<MockupPiece> t20058_l = pieces;
-		int t20059_n = t20058_l.length;
-		for (int t20060_i = 0; t20060_i < t20059_n; t20060_i++) {
-			MockupPiece piece = t20058_l[t20060_i];
+		List<MockupPiece> t20782_l = pieces;
+		int t20783_n = t20782_l.length;
+		for (int t20784_i = 0; t20784_i < t20783_n; t20784_i++) {
+			MockupPiece piece = t20782_l[t20784_i];
 			{
 				if (piece.break_) {
 					if (!keeps) {
@@ -39,10 +39,10 @@ final class MockupTexts implements IPwtContent {
 					continue;
 				}
 				int start = text.length;
-				String t20061_l = piece.text;
-				int t20062_n = t20061_l.length;
-				for (int t20063_i = 0; t20063_i < t20062_n; t20063_i++) {
-					int c = t20061_l.codeUnitAt(t20063_i);
+				String t20785_l = piece.text;
+				int t20786_n = t20785_l.length;
+				for (int t20787_i = 0; t20787_i < t20786_n; t20787_i++) {
+					int c = t20785_l.codeUnitAt(t20787_i);
 					{
 						if (keeps) {
 							MockupTexts.keep(text, c);
@@ -62,23 +62,23 @@ final class MockupTexts implements IPwtContent {
 				}
 				MockupSegment? last = null;
 				if (((((segments.length > 0) && ((last = segments[segments.length - 1]) != null)) && (last!.end == start)) && (identical(last!.owner, piece.owner))) && (identical(last!.style, piece.style))) {
-					MockupSegment t20065_new = last!.copy();
-					t20065_new.length = text.length - last!.start;
-					segments[segments.length - 1] = t20065_new;
+					MockupSegment t20789_new = last!.copy();
+					t20789_new.length = text.length - last!.start;
+					segments[segments.length - 1] = t20789_new;
 					continue;
 				}
 				double above = strutAbove;
 				double below = strutBelow;
-				MockupNode? t20066_p;
-				for (MockupNode? owner = piece.owner; ((t20066_p = owner) != null) && (t20066_p!.isRun == true); owner = owner!.parent) {
+				MockupNode? t20790_p;
+				for (MockupNode? owner = piece.owner; ((t20790_p = owner) != null) && (t20790_p!.isRun == true); owner = owner!.parent) {
 					FontSpec ownerFont = MockupTexts.fontOf(owner!.style);
-					(double, double) t20068_t = this.inlineBox(ownerFont, this.lineHeightOf(owner!.style, ownerFont));
-					double a = t20068_t.$1;
-					double b = t20068_t.$2;
-					double t20069_d = math.max(above, a);
-					double t20070_d = math.max(below, b);
-					above = t20069_d;
-					below = t20070_d;
+					(double, double) t20792_t = this.inlineBox(ownerFont, this.lineHeightOf(owner!.style, ownerFont));
+					double a = t20792_t.$1;
+					double b = t20792_t.$2;
+					double t20793_d = math.max(above, a);
+					double t20794_d = math.max(below, b);
+					above = t20793_d;
+					below = t20794_d;
 				}
 				segments.add(MockupSegment(start, text.length - start, piece.style, MockupTexts.fontOf(piece.style), piece.owner, above, below));
 			}
@@ -122,9 +122,9 @@ final class MockupTexts implements IPwtContent {
 		if (last.start >= end) {
 			segments.removeAt(segments.length - 1);
 		} else {
-			MockupSegment t20071_new = last.copy();
-			t20071_new.length = end - last.start;
-			segments[segments.length - 1] = t20071_new;
+			MockupSegment t20795_new = last.copy();
+			t20795_new.length = end - last.start;
+			segments[segments.length - 1] = t20795_new;
 		}
 	}
 
@@ -164,9 +164,9 @@ final class MockupTexts implements IPwtContent {
 
 	(double, double, double) lineBox(int index) {
 		MockupTextsEntry entry = this._entries[index];
-		(double, double) t20072_t = this.glyphs(entry.font);
-		double ascent = t20072_t.$1;
-		double height = t20072_t.$2;
+		(double, double) t20796_t = this.glyphs(entry.font);
+		double ascent = t20796_t.$1;
+		double height = t20796_t.$2;
 		return (entry.strutAbove - ascent, ascent, height);
 	}
 
@@ -206,11 +206,11 @@ final class MockupTexts implements IPwtContent {
 
 	static int characters(Uint16List text_a, int text_o, int text_n) {
 		int count = 0;
-		Uint16List t20073_a = text_a;
-		int t20074_o = text_o;
-		int t20075_n = text_n;
-		for (int t20076_i = 0; t20076_i < t20075_n; t20076_i++) {
-			int c = t20073_a[t20074_o + t20076_i];
+		Uint16List t20797_a = text_a;
+		int t20798_o = text_o;
+		int t20799_n = text_n;
+		for (int t20800_i = 0; t20800_i < t20799_n; t20800_i++) {
+			int c = t20797_a[t20798_o + t20800_i];
 			{
 				count += CharSurrogate.isLowSurrogate(c) ? 0 : 1;
 			}
@@ -229,9 +229,9 @@ final class MockupTexts implements IPwtContent {
 		int text_n = text_a.length;
 		int at = 0;
 		while (at < text_n) {
-			(int, int) t20077_t = MockupTexts.nextBreak(text_a, text_o, text_n, at);
-			int end = t20077_t.$1;
-			int next = t20077_t.$2;
+			(int, int) t20801_t = MockupTexts.nextBreak(text_a, text_o, text_n, at);
+			int end = t20801_t.$1;
+			int next = t20801_t.$2;
 			widest = math.max(widest, this.rangeWidth(entry, at, end));
 			at = next;
 		}
@@ -301,9 +301,9 @@ final class MockupTexts implements IPwtContent {
 		double lineWidth = 0.0;
 		int at = from;
 		while (at < to) {
-			(int, int) t20078_t = MockupTexts.nextBreak(text_a, text_o, text_n, at);
-			int pieceEnd = t20078_t.$1;
-			int next = t20078_t.$2;
+			(int, int) t20802_t = MockupTexts.nextBreak(text_a, text_o, text_n, at);
+			int pieceEnd = t20802_t.$1;
+			int next = t20802_t.$2;
 			double candidate = this.rangeWidth(entry, start, pieceEnd);
 			if ((end >= 0) && (candidate > (width + 0.01))) {
 				MockupTexts.addLine(entry, lines, start, end, lineWidth);
@@ -320,11 +320,11 @@ final class MockupTexts implements IPwtContent {
 	void fragments(int index, MockupLine line, List<MockupFragment> into) {
 		MockupTextsEntry entry = this._entries[index];
 		int end = line.start + line.length;
-		List<MockupSegment?> t20079_a = entry.segments;
-		int t20080_o = 0;
-		int t20081_n = entry.segments.length;
-		for (int t20082_i = 0; t20082_i < t20081_n; t20082_i++) {
-			MockupSegment segment = t20079_a[t20080_o + t20082_i]!;
+		List<MockupSegment?> t20803_a = entry.segments;
+		int t20804_o = 0;
+		int t20805_n = entry.segments.length;
+		for (int t20806_i = 0; t20806_i < t20805_n; t20806_i++) {
+			MockupSegment segment = t20803_a[t20804_o + t20806_i]!;
 			{
 				int from = math.max(line.start, segment.start);
 				int to = math.min(end, segment.end);
@@ -338,11 +338,11 @@ final class MockupTexts implements IPwtContent {
 	static void addLine(MockupTextsEntry entry, List<MockupLine> lines, int start, int end, double width) {
 		double above = entry.strutAbove;
 		double below = entry.lineHeight - entry.strutAbove;
-		List<MockupSegment?> t20083_a = entry.segments;
-		int t20084_o = 0;
-		int t20085_n = entry.segments.length;
-		for (int t20086_i = 0; t20086_i < t20085_n; t20086_i++) {
-			MockupSegment segment = t20083_a[t20084_o + t20086_i]!;
+		List<MockupSegment?> t20807_a = entry.segments;
+		int t20808_o = 0;
+		int t20809_n = entry.segments.length;
+		for (int t20810_i = 0; t20810_i < t20809_n; t20810_i++) {
+			MockupSegment segment = t20807_a[t20808_o + t20810_i]!;
 			{
 				if ((segment.start < end) && (segment.end > start)) {
 					above = math.max(above, segment.above);
@@ -362,11 +362,11 @@ final class MockupTexts implements IPwtContent {
 		int text_o = 0;
 		int text_n = text_a.length;
 		double width = 0.0;
-		List<MockupSegment?> t20087_a = entry.segments;
-		int t20088_o = 0;
-		int t20089_n = entry.segments.length;
-		for (int t20090_i = 0; t20090_i < t20089_n; t20090_i++) {
-			MockupSegment segment = t20087_a[t20088_o + t20090_i]!;
+		List<MockupSegment?> t20811_a = entry.segments;
+		int t20812_o = 0;
+		int t20813_n = entry.segments.length;
+		for (int t20814_i = 0; t20814_i < t20813_n; t20814_i++) {
+			MockupSegment segment = t20811_a[t20812_o + t20814_i]!;
 			{
 				int from = math.max(start, segment.start);
 				int to = math.min(end, segment.end);
@@ -391,9 +391,9 @@ final class MockupTexts implements IPwtContent {
 	}
 
 	(double, double) inlineBox(FontSpec font, double lineHeight) {
-		(double, double) t20091_t = this.glyphs(font);
-		double ascent = t20091_t.$1;
-		double height = t20091_t.$2;
+		(double, double) t20815_t = this.glyphs(font);
+		double ascent = t20815_t.$1;
+		double height = t20815_t.$2;
 		double above = ((lineHeight - height) / 2.0).floorToDouble() + ascent;
 		return (above, lineHeight - above);
 	}

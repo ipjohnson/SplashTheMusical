@@ -57,14 +57,14 @@ final class SvgWriter {
 
 	Uint16List valueBuffer(int length) {
 		if (this._value.length < length) {
-			int t21386_b = math.max(length, math.max(64, this._value.length * 2));
-			if (t21386_b < 0) {
+			int t22332_b = math.max(length, math.max(64, this._value.length * 2));
+			if (t22332_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (this._value.length != t21386_b) {
-				Uint16List t21387_resized = Uint16List(t21386_b);
-				t21387_resized.setRange(0, (t21386_b < this._value.length) ? t21386_b : this._value.length, this._value, 0);
-				this._value = t21387_resized;
+			if (this._value.length != t22332_b) {
+				Uint16List t22333_resized = Uint16List(t22332_b);
+				t22333_resized.setRange(0, (t22332_b < this._value.length) ? t22332_b : this._value.length, this._value, 0);
+				this._value = t22333_resized;
 			}
 		}
 		return this._value;
@@ -93,11 +93,11 @@ final class SvgWriter {
 		if (!writer.isComplete) {
 			throw StateError("The document has an element that was not ended.");
 		}
-		int t21391_p = buffer.writtenSpan;
-		Int32List t21388_a = buffer._buffer;
-		int t21389_o = t21391_p ~/ 67108864;
-		int t21390_n = t21391_p % 67108864;
-		return Utf8Encoding.uTF8.getStringByteSpan(t21388_a, t21389_o, t21390_n);
+		int t22337_p = buffer.writtenSpan;
+		Int32List t22334_a = buffer._buffer;
+		int t22335_o = t22337_p ~/ 67108864;
+		int t22336_n = t22337_p % 67108864;
+		return Utf8Encoding.uTF8.getStringByteSpan(t22334_a, t22335_o, t22336_n);
 	}
 
 	bool get writesFragments {
@@ -109,8 +109,8 @@ final class SvgWriter {
 	}
 
 	bool get recordsLayers {
-		SvgWriterOutputMode? t21394_p;
-		return ((t21394_p = this._mode) is SvgWriterAttributeOutput) && ((t21394_p as SvgWriterAttributeOutput).Layers != null);
+		SvgWriterOutputMode? t22340_p;
+		return ((t22340_p = this._mode) is SvgWriterAttributeOutput) && ((t22340_p as SvgWriterAttributeOutput).Layers != null);
 	}
 
 	bool takesAttribute(String name) {
@@ -121,8 +121,8 @@ final class SvgWriter {
 	void beginLayer(String id) {
 		SvgWriterAttributeOutput? styles = null;
 		LayerRecording? layers = null;
-		SvgWriterOutputMode? t21397_p;
-		if (((styles = ((t21397_p = this._mode) is SvgWriterAttributeOutput) ? (t21397_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
+		SvgWriterOutputMode? t22343_p;
+		if (((styles = ((t22343_p = this._mode) is SvgWriterAttributeOutput) ? (t22343_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
 			layers!.begin(id);
 		}
 	}
@@ -134,8 +134,8 @@ final class SvgWriter {
 	void beginNumberedLayer(String prefix, int number) {
 		SvgWriterAttributeOutput? styles = null;
 		LayerRecording? layers = null;
-		SvgWriterOutputMode? t21399_p;
-		if (((styles = ((t21399_p = this._mode) is SvgWriterAttributeOutput) ? (t21399_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
+		SvgWriterOutputMode? t22345_p;
+		if (((styles = ((t22345_p = this._mode) is SvgWriterAttributeOutput) ? (t22345_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
 			layers!.begin("${prefix}${number.toString()}");
 		}
 	}
@@ -143,8 +143,8 @@ final class SvgWriter {
 	void endLayer() {
 		SvgWriterAttributeOutput? styles = null;
 		LayerRecording? layers = null;
-		SvgWriterOutputMode? t21401_p;
-		if (((styles = ((t21401_p = this._mode) is SvgWriterAttributeOutput) ? (t21401_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
+		SvgWriterOutputMode? t22347_p;
+		if (((styles = ((t22347_p = this._mode) is SvgWriterAttributeOutput) ? (t22347_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
 			layers!.end();
 		}
 	}
@@ -152,8 +152,8 @@ final class SvgWriter {
 	void beginEffect(bool apart) {
 		SvgWriterAttributeOutput? styles = null;
 		LayerRecording? layers = null;
-		SvgWriterOutputMode? t21403_p;
-		if (((styles = ((t21403_p = this._mode) is SvgWriterAttributeOutput) ? (t21403_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
+		SvgWriterOutputMode? t22349_p;
+		if (((styles = ((t22349_p = this._mode) is SvgWriterAttributeOutput) ? (t22349_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
 			layers!.beginEffect(apart);
 		}
 	}
@@ -161,8 +161,8 @@ final class SvgWriter {
 	void endEffect(bool apart) {
 		SvgWriterAttributeOutput? styles = null;
 		LayerRecording? layers = null;
-		SvgWriterOutputMode? t21405_p;
-		if (((styles = ((t21405_p = this._mode) is SvgWriterAttributeOutput) ? (t21405_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
+		SvgWriterOutputMode? t22351_p;
+		if (((styles = ((t22351_p = this._mode) is SvgWriterAttributeOutput) ? (t22351_p as SvgWriterAttributeOutput?) : null) != null) && ((layers = styles!.Layers) != null)) {
 			layers!.endEffect(apart);
 		}
 	}
@@ -189,11 +189,11 @@ final class SvgWriter {
 		for (int i = 0; i < holes.length; i++) {
 			offsets[i] = holes[i] - start;
 		}
-		int t21410_p = buffer.writtenSpan;
-		Int32List t21407_a = buffer._buffer;
-		int t21408_o = t21410_p ~/ 67108864;
-		int t21409_n = t21410_p % 67108864;
-		return ScopedMarkup(t21407_a.sublist(t21408_o + start, (t21408_o + start) + (t21409_n - start)), offsets);
+		int t22356_p = buffer.writtenSpan;
+		Int32List t22353_a = buffer._buffer;
+		int t22354_o = t22356_p ~/ 67108864;
+		int t22355_n = t22356_p % 67108864;
+		return ScopedMarkup(t22353_a.sublist(t22354_o + start, (t22354_o + start) + (t22355_n - start)), offsets);
 	}
 
 	void writeFragment(ScopedMarkup fragment, String svgId) {
@@ -203,8 +203,8 @@ final class SvgWriter {
 		if (svgId == null) {
 			throw ArgumentError("ArgumentNullException: svgId");
 		}
-		String t21411_p;
-		if (((!this.writesFragments) || (this._depth == 0)) || (((t21411_p = this._elements[this._depth - 1]!.text) == "title") || (t21411_p == "desc"))) {
+		String t22357_p;
+		if (((!this.writesFragments) || (this._depth == 0)) || (((t22357_p = this._elements[this._depth - 1]!.text) == "title") || (t22357_p == "desc"))) {
 			throw StateError("A fragment is written as children of an element of the stylesheet output.");
 		}
 		this.closeStartTag();
@@ -216,19 +216,19 @@ final class SvgWriter {
 		int text_o = 0;
 		int text_n = markup.text.length;
 		int start = 0;
-		SvgWriterOutputMode? t21412_p;
-		if (((!(((t21412_p = this._mode) is SvgWriterFragmentRecording) && ((t21412_p as SvgWriterFragmentRecording).holes != null))) && (!SearchValues.containsAny(chars(svgId), 0, svgId.length, escapes))) && Ascii.isValidCharSpan(chars(svgId), 0, svgId.length)) {
+		SvgWriterOutputMode? t22358_p;
+		if (((!(((t22358_p = this._mode) is SvgWriterFragmentRecording) && ((t22358_p as SvgWriterFragmentRecording).holes != null))) && (!SearchValues.containsAny(chars(svgId), 0, svgId.length, escapes))) && Ascii.isValidCharSpan(chars(svgId), 0, svgId.length)) {
 			int length = text_n + (markup.holes.length * svgId.length);
 			int destination_p = this._output.getSpan(length);
 			Int32List destination_a = this._output._buffer;
 			int destination_o = destination_p ~/ 67108864;
 			int destination_n = destination_p % 67108864;
 			int at = 0;
-			Int32List t21414_a = markup.holes;
-			int t21415_o = 0;
-			int t21416_n = markup.holes.length;
-			for (int t21417_i = 0; t21417_i < t21416_n; t21417_i++) {
-				int offset = t21414_a[t21415_o + t21417_i];
+			Int32List t22360_a = markup.holes;
+			int t22361_o = 0;
+			int t22362_n = markup.holes.length;
+			for (int t22363_i = 0; t22363_i < t22362_n; t22363_i++) {
+				int offset = t22360_a[t22361_o + t22363_i];
 				{
 					destination_a.setRange(destination_o + at, (destination_o + at) + (offset - start), text_a, text_o + start);
 					at += offset - start;
@@ -241,11 +241,11 @@ final class SvgWriter {
 			this._output.advance(length);
 			return;
 		}
-		Int32List t21418_a = markup.holes;
-		int t21419_o = 0;
-		int t21420_n = markup.holes.length;
-		for (int t21421_i = 0; t21421_i < t21420_n; t21421_i++) {
-			int offset = t21418_a[t21419_o + t21421_i];
+		Int32List t22364_a = markup.holes;
+		int t22365_o = 0;
+		int t22366_n = markup.holes.length;
+		for (int t22367_i = 0; t22367_i < t22366_n; t22367_i++) {
+			int offset = t22364_a[t22365_o + t22367_i];
 			{
 				this.writeByteSpan(text_a, text_o + start, offset - start);
 				this.writeEscaped(chars(svgId), 0, svgId.length, escapes);
@@ -269,13 +269,13 @@ final class SvgWriter {
 		if ((this._depth == 0) && (name.text != "svg")) {
 			throw ArgumentError("ArgumentException");
 		}
-		String t21422_p;
-		if ((this._depth > 0) && (((t21422_p = this._elements[this._depth - 1]!.text) == "title") || (t21422_p == "desc"))) {
+		String t22368_p;
+		if ((this._depth > 0) && (((t22368_p = this._elements[this._depth - 1]!.text) == "title") || (t22368_p == "desc"))) {
 			throw StateError("<${this._elements[this._depth - 1]!.toString()}> holds only text.");
 		}
 		SvgWriterAttributeOutput? styles = null;
-		SvgWriterOutputMode? t21423_p;
-		if ((styles = ((t21423_p = this._mode) is SvgWriterAttributeOutput) ? (t21423_p as SvgWriterAttributeOutput?) : null) != null) {
+		SvgWriterOutputMode? t22369_p;
+		if ((styles = ((t22369_p = this._mode) is SvgWriterAttributeOutput) ? (t22369_p as SvgWriterAttributeOutput?) : null) != null) {
 			this.startStyledElement(styles!, name);
 			return;
 		}
@@ -294,14 +294,14 @@ final class SvgWriter {
 			this._styleWritten = false;
 		}
 		if (this._depth == this._elements.length) {
-			int t21424_b = this._depth * 2;
-			if (t21424_b < 0) {
+			int t22370_b = this._depth * 2;
+			if (t22370_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (this._elements.length != t21424_b) {
-				List<SvgName?> t21425_resized = List<SvgName?>.filled(t21424_b, null);
-				t21425_resized.setRange(0, (t21424_b < this._elements.length) ? t21424_b : this._elements.length, this._elements, 0);
-				this._elements = t21425_resized;
+			if (this._elements.length != t22370_b) {
+				List<SvgName?> t22371_resized = List<SvgName?>.filled(t22370_b, null);
+				t22371_resized.setRange(0, (t22370_b < this._elements.length) ? t22370_b : this._elements.length, this._elements, 0);
+				this._elements = t22371_resized;
 			}
 		}
 		this._elements[this._depth++] = name;
@@ -334,12 +334,12 @@ final class SvgWriter {
 		if (name == null) {
 			throw ArgumentError("ArgumentNullException: name");
 		}
-		SvgName t21426_b = SvgName.of(name);
-		(Uint16List, int, int) t21430_r = value.text;
-		Uint16List t21427_a = t21430_r.$1;
-		int t21428_o = t21430_r.$2;
-		int t21429_n = t21430_r.$3;
-		this.writeAttributeSvgNameCharSpan(t21426_b, t21427_a, t21428_o, t21429_n);
+		SvgName t22372_b = SvgName.of(name);
+		(Uint16List, int, int) t22376_r = value.text;
+		Uint16List t22373_a = t22376_r.$1;
+		int t22374_o = t22376_r.$2;
+		int t22375_n = t22376_r.$3;
+		this.writeAttributeSvgNameCharSpan(t22372_b, t22373_a, t22374_o, t22375_n);
 	}
 
 	void writeAttributeStringT<T extends ISvgValue>(String name, T value) {
@@ -352,20 +352,20 @@ final class SvgWriter {
 	void writeAttributeSvgNameTInt<T extends ISvgValue>(SvgName name, T value, int length) {
 		Int32List written = Int32List(1);
 		SvgWriterAttributeOutput? styles = null;
-		SvgWriterOutputMode? t21431_p;
-		if ((styles = ((t21431_p = this._mode) is SvgWriterAttributeOutput) ? (t21431_p as SvgWriterAttributeOutput?) : null) != null) {
+		SvgWriterOutputMode? t22377_p;
+		if ((styles = ((t22377_p = this._mode) is SvgWriterAttributeOutput) ? (t22377_p as SvgWriterAttributeOutput?) : null) != null) {
 			int room_p = styles!.Elements.room(math.max(length, 64));
 			Uint16List room_a = styles!.Elements._chars;
 			int room_o = room_p ~/ 67108864;
 			int room_n = room_p % 67108864;
 			while (!value.tryFormat(room_a, room_o, room_n, written)) {
-				int t21435_p = styles!.Elements.room(room_n + 64);
-				Uint16List t21432_a = styles!.Elements._chars;
-				int t21433_o = t21435_p ~/ 67108864;
-				int t21434_n = t21435_p % 67108864;
-				room_a = t21432_a;
-				room_o = t21433_o;
-				room_n = t21434_n;
+				int t22381_p = styles!.Elements.room(room_n + 64);
+				Uint16List t22378_a = styles!.Elements._chars;
+				int t22379_o = t22381_p ~/ 67108864;
+				int t22380_n = t22381_p % 67108864;
+				room_a = t22378_a;
+				room_o = t22379_o;
+				room_n = t22380_n;
 			}
 			this.writeAttributeSvgNameCharSpan(name, room_a, room_o, written[0]);
 			return;
@@ -399,19 +399,19 @@ final class SvgWriter {
 		final text_ma = text_a;
 		final text_mo = text_o;
 		try {
-			int t21436_s = JsNumber.format(value, text_a, text_o, text_n);
-			this.writeAttributeSvgNameCharSpan(name, text_a, text_o, t21436_s);
+			int t22382_s = JsNumber.format(value, text_a, text_o, text_n);
+			this.writeAttributeSvgNameCharSpan(name, text_a, text_o, t22382_s);
 		} finally {
 			stack.freeU16(text_ma, text_mo);
 		}
 	}
 
 	void writeAttributeSvgNameSvgValueHandler(SvgName name, SvgValueHandler value) {
-		(Uint16List, int, int) t21440_r = value.text;
-		Uint16List t21437_a = t21440_r.$1;
-		int t21438_o = t21440_r.$2;
-		int t21439_n = t21440_r.$3;
-		this.writeAttributeSvgNameCharSpan(name, t21437_a, t21438_o, t21439_n);
+		(Uint16List, int, int) t22386_r = value.text;
+		Uint16List t22383_a = t22386_r.$1;
+		int t22384_o = t22386_r.$2;
+		int t22385_n = t22386_r.$3;
+		this.writeAttributeSvgNameCharSpan(name, t22383_a, t22384_o, t22385_n);
 	}
 
 	void writeImage(String href, bool allowRemote, double width, double height, String transform) {
@@ -428,8 +428,8 @@ final class SvgWriter {
 			throw ArgumentError("ArgumentException: The image is not a data URI the sanitizer keeps, or an allowed remote URL.");
 		}
 		SvgWriterAttributeOutput? styles = null;
-		SvgWriterOutputMode? t21441_p;
-		if ((styles = ((t21441_p = this._mode) is SvgWriterAttributeOutput) ? (t21441_p as SvgWriterAttributeOutput?) : null) != null) {
+		SvgWriterOutputMode? t22387_p;
+		if ((styles = ((t22387_p = this._mode) is SvgWriterAttributeOutput) ? (t22387_p as SvgWriterAttributeOutput?) : null) != null) {
 			this.writeStyledImage(styles!, href, width, height, transform);
 			return;
 		}
@@ -441,14 +441,14 @@ final class SvgWriter {
 		this.writeEscaped(chars(href), 0, href.length, SvgWriter.AttributeEscapes);
 		this.writeByteSpan(Int32List.fromList([34]), 0, 1);
 		if (this._depth == this._elements.length) {
-			int t21442_b = this._depth * 2;
-			if (t21442_b < 0) {
+			int t22388_b = this._depth * 2;
+			if (t22388_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (this._elements.length != t21442_b) {
-				List<SvgName?> t21443_resized = List<SvgName?>.filled(t21442_b, null);
-				t21443_resized.setRange(0, (t21442_b < this._elements.length) ? t21442_b : this._elements.length, this._elements, 0);
-				this._elements = t21443_resized;
+			if (this._elements.length != t22388_b) {
+				List<SvgName?> t22389_resized = List<SvgName?>.filled(t22388_b, null);
+				t22389_resized.setRange(0, (t22388_b < this._elements.length) ? t22388_b : this._elements.length, this._elements, 0);
+				this._elements = t22389_resized;
 			}
 		}
 		this._elements[this._depth++] = SvgWriter.image;
@@ -469,22 +469,22 @@ final class SvgWriter {
 		if (((href.length > 2048) || CharSpan.containsAnyCharSpanCharSpan(chars(href), 0, href.length, chars(" \t\r\n\"'<>\\`{}|^"), 0, 14)) || SvgWriter.hasControl(href)) {
 			return false;
 		}
-		Uint16List t21445_a;
-		int t21446_o;
-		int t21447_n;
+		Uint16List t22391_a;
+		int t22392_o;
+		int t22393_n;
 		if (StringIgnoreCase.startsWithIgnoreCase(href, "http://")) {
-			t21445_a = chars(href);
-			t21446_o = 7;
-			t21447_n = href.length - 7;
+			t22391_a = chars(href);
+			t22392_o = 7;
+			t22393_n = href.length - 7;
 		} else {
-			bool t21444_t = StringIgnoreCase.startsWithIgnoreCase(href, "https://");
-			t21445_a = t21444_t ? chars(href) : (Uint16List.fromList([]));
-			t21446_o = t21444_t ? 8 : 0;
-			t21447_n = t21444_t ? (href.length - 8) : 0;
+			bool t22390_t = StringIgnoreCase.startsWithIgnoreCase(href, "https://");
+			t22391_a = t22390_t ? chars(href) : (Uint16List.fromList([]));
+			t22392_o = t22390_t ? 8 : 0;
+			t22393_n = t22390_t ? (href.length - 8) : 0;
 		}
-		Uint16List rest_a = t21445_a;
-		int rest_o = t21446_o;
-		int rest_n = t21447_n;
+		Uint16List rest_a = t22391_a;
+		int rest_o = t22392_o;
+		int rest_n = t22393_n;
 		int end = CharSpan.indexOfAnyCharSpanCharSpan(rest_a, rest_o, rest_n, chars("/?#"), 0, 3);
 		Uint16List authority_a = rest_a;
 		int authority_o = rest_o;
@@ -505,10 +505,10 @@ final class SvgWriter {
 	}
 
 	static bool hasControl(String text) {
-		String t21448_l = text;
-		int t21449_n = t21448_l.length;
-		for (int t21450_i = 0; t21450_i < t21449_n; t21450_i++) {
-			int c = t21448_l.codeUnitAt(t21450_i);
+		String t22394_l = text;
+		int t22395_n = t22394_l.length;
+		for (int t22396_i = 0; t22396_i < t22395_n; t22396_i++) {
+			int c = t22394_l.codeUnitAt(t22396_i);
 			{
 				if (CharCategory.isControl(c)) {
 					return true;
@@ -523,8 +523,8 @@ final class SvgWriter {
 			throw StateError("Text must be inside an element.");
 		}
 		SvgWriterAttributeOutput? styles = null;
-		SvgWriterOutputMode? t21451_p;
-		if ((styles = ((t21451_p = this._mode) is SvgWriterAttributeOutput) ? (t21451_p as SvgWriterAttributeOutput?) : null) != null) {
+		SvgWriterOutputMode? t22397_p;
+		if ((styles = ((t22397_p = this._mode) is SvgWriterAttributeOutput) ? (t22397_p as SvgWriterAttributeOutput?) : null) != null) {
 			if (this._depth == 1) {
 				this.releaseRoot(styles!);
 			}
@@ -553,8 +553,8 @@ final class SvgWriter {
 			throw StateError("No element is open.");
 		}
 		SvgWriterAttributeOutput? styles = null;
-		SvgWriterOutputMode? t21452_p;
-		if ((styles = ((t21452_p = this._mode) is SvgWriterAttributeOutput) ? (t21452_p as SvgWriterAttributeOutput?) : null) != null) {
+		SvgWriterOutputMode? t22398_p;
+		if ((styles = ((t22398_p = this._mode) is SvgWriterAttributeOutput) ? (t22398_p as SvgWriterAttributeOutput?) : null) != null) {
 			this.endStyledElement(styles!);
 			return;
 		}
@@ -578,8 +578,8 @@ final class SvgWriter {
 			}
 		}
 		SvgWriterDocumentCopy? document = null;
-		SvgWriterOutputMode? t21453_p = null;
-		if ((this._depth == 0) && ((document = ((t21453_p = this._mode) is SvgWriterDocumentCopy) ? (t21453_p as SvgWriterDocumentCopy?) : null) != null)) {
+		SvgWriterOutputMode? t22399_p = null;
+		if ((this._depth == 0) && ((document = ((t22399_p = this._mode) is SvgWriterDocumentCopy) ? (t22399_p as SvgWriterDocumentCopy?) : null) != null)) {
 			document!.copy();
 		}
 	}
@@ -590,8 +590,8 @@ final class SvgWriter {
 		}
 		this.checkStyle();
 		SvgWriterAttributeOutput? styles = null;
-		SvgWriterOutputMode? t21454_p;
-		if ((styles = ((t21454_p = this._mode) is SvgWriterAttributeOutput) ? (t21454_p as SvgWriterAttributeOutput?) : null) != null) {
+		SvgWriterOutputMode? t22400_p;
+		if ((styles = ((t22400_p = this._mode) is SvgWriterAttributeOutput) ? (t22400_p as SvgWriterAttributeOutput?) : null) != null) {
 			this.endAttributeStyle(styles!, <AttributeStylesCompiledRules?>[], rules);
 			return;
 		}
@@ -612,8 +612,8 @@ final class SvgWriter {
 		}
 		this.checkStyle();
 		SvgWriterAttributeOutput? attributes = null;
-		SvgWriterOutputMode? t21455_p;
-		if ((attributes = ((t21455_p = this._mode) is SvgWriterAttributeOutput) ? (t21455_p as SvgWriterAttributeOutput?) : null) != null) {
+		SvgWriterOutputMode? t22401_p;
+		if ((attributes = ((t22401_p = this._mode) is SvgWriterAttributeOutput) ? (t22401_p as SvgWriterAttributeOutput?) : null) != null) {
 			this.endAttributeStyle(attributes!, styles.compiledRules, own);
 			return;
 		}
@@ -624,18 +624,18 @@ final class SvgWriter {
 		ScopedStylesheet sheet = styles.stylesheet;
 		this.closeStartTag();
 		this.writeByteSpan(Int32List.fromList([60, 115, 116, 121, 108, 101, 62]), 0, 7);
-		List<ScopedMarkup?> t21456_a = sheet.parts;
-		int t21457_o = 0;
-		int t21458_n = sheet.parts.length;
-		for (int t21459_i = 0; t21459_i < t21458_n; t21459_i++) {
-			ScopedMarkup part_ = t21456_a[t21457_o + t21459_i]!;
+		List<ScopedMarkup?> t22402_a = sheet.parts;
+		int t22403_o = 0;
+		int t22404_n = sheet.parts.length;
+		for (int t22405_i = 0; t22405_i < t22404_n; t22405_i++) {
+			ScopedMarkup part_ = t22402_a[t22403_o + t22405_i]!;
 			{
 				this.writeScoped(part_, id, SvgWriter.TextEscapes);
 			}
 		}
 		if (own.length > 0) {
-			Uint16List t21460_a = chars(SvgWriter.styleText(id, own));
-			this.writeEscaped(t21460_a, 0, t21460_a.length, SvgWriter.TextEscapes);
+			Uint16List t22406_a = chars(SvgWriter.styleText(id, own));
+			this.writeEscaped(t22406_a, 0, t22406_a.length, SvgWriter.TextEscapes);
 		}
 		this.writeByteSpan(Int32List.fromList([60, 47, 115, 116, 121, 108, 101, 62]), 0, 8);
 		this._styleWritten = true;
@@ -697,18 +697,18 @@ final class SvgWriter {
 			from = holes[i];
 		}
 		writer.writeEscaped(chars(text), from, text.length - from, SvgWriter.TextEscapes);
-		int t21464_p = buffer.writtenSpan;
-		Int32List t21461_a = buffer._buffer;
-		int t21462_o = t21464_p ~/ 67108864;
-		int t21463_n = t21464_p % 67108864;
-		return ScopedMarkup(t21461_a.sublist(t21462_o, t21462_o + t21463_n), offsets);
+		int t22410_p = buffer.writtenSpan;
+		Int32List t22407_a = buffer._buffer;
+		int t22408_o = t22410_p ~/ 67108864;
+		int t22409_n = t22410_p % 67108864;
+		return ScopedMarkup(t22407_a.sublist(t22408_o, t22408_o + t22409_n), offsets);
 	}
 
 	static bool hasDeclarations(List<CssStyleRule> rules) {
-		List<CssStyleRule> t21465_l = rules;
-		int t21466_n = t21465_l.length;
-		for (int t21467_i = 0; t21467_i < t21466_n; t21467_i++) {
-			CssStyleRule rule = t21465_l[t21467_i];
+		List<CssStyleRule> t22411_l = rules;
+		int t22412_n = t22411_l.length;
+		for (int t22413_i = 0; t22413_i < t22412_n; t22413_i++) {
+			CssStyleRule rule = t22411_l[t22413_i];
 			{
 				if (rule.declarations.length > 0) {
 					return true;
@@ -719,23 +719,23 @@ final class SvgWriter {
 	}
 
 	static void appendStyle(StringBuffer css, String svgId, List<CssRule> rules, List<int>? holes) {
-		List<CssRule> t21468_l = rules;
-		int t21469_n = t21468_l.length;
-		for (int t21470_i = 0; t21470_i < t21469_n; t21470_i++) {
-			CssRule rule = t21468_l[t21470_i];
+		List<CssRule> t22414_l = rules;
+		int t22415_n = t22414_l.length;
+		for (int t22416_i = 0; t22416_i < t22415_n; t22416_i++) {
+			CssRule rule = t22414_l[t22416_i];
 			{
 				CssStyleRule? style = null;
 				CssMediaRule? media = null;
 				CssKeyframesRule? keyframes = null;
-				CssRule t21471_s = rule;
-				if (((style = t21471_s is CssStyleRule ? t21471_s as CssStyleRule : null) != null) && (style!.declarations.length > 0)) {
+				CssRule t22417_s = rule;
+				if (((style = t22417_s is CssStyleRule ? t22417_s as CssStyleRule : null) != null) && (style!.declarations.length > 0)) {
 					SvgWriter.appendStyleRule(css, svgId, style!, holes);
-				} else if (((media = t21471_s is CssMediaRule ? t21471_s as CssMediaRule : null) != null) && SvgWriter.hasDeclarations(media!.rules)) {
+				} else if (((media = t22417_s is CssMediaRule ? t22417_s as CssMediaRule : null) != null) && SvgWriter.hasDeclarations(media!.rules)) {
 					(((css..write(media!.prelude ?? "")))..writeCharCode(123));
-					List<CssStyleRule> t21472_l = media!.rules;
-					int t21473_n = t21472_l.length;
-					for (int t21474_i = 0; t21474_i < t21473_n; t21474_i++) {
-						CssStyleRule style = t21472_l[t21474_i];
+					List<CssStyleRule> t22418_l = media!.rules;
+					int t22419_n = t22418_l.length;
+					for (int t22420_i = 0; t22420_i < t22419_n; t22420_i++) {
+						CssStyleRule style = t22418_l[t22420_i];
 						{
 							if (style.declarations.length > 0) {
 								SvgWriter.appendStyleRule(css, svgId, style, holes);
@@ -743,14 +743,14 @@ final class SvgWriter {
 						}
 					}
 					(css..writeCharCode(125));
-				} else if ((keyframes = t21471_s is CssKeyframesRule ? t21471_s as CssKeyframesRule : null) != null) {
+				} else if ((keyframes = t22417_s is CssKeyframesRule ? t22417_s as CssKeyframesRule : null) != null) {
 					(((((css..write("@keyframes " ?? "")))..write(keyframes!.name ?? "")))..writeCharCode(123));
-					List<(String, List<CssDeclaration>)> t21475_l = keyframes!.frames;
-					int t21476_n = t21475_l.length;
-					for (int t21477_i = 0; t21477_i < t21476_n; t21477_i++) {
-						(String, List<CssDeclaration>) t21478_e = t21475_l[t21477_i];
-						String frame = t21478_e.$1;
-						List<CssDeclaration> declarations = t21478_e.$2;
+					List<(String, List<CssDeclaration>)> t22421_l = keyframes!.frames;
+					int t22422_n = t22421_l.length;
+					for (int t22423_i = 0; t22423_i < t22422_n; t22423_i++) {
+						(String, List<CssDeclaration>) t22424_e = t22421_l[t22423_i];
+						String frame = t22424_e.$1;
+						List<CssDeclaration> declarations = t22424_e.$2;
 						{
 							(css..write(frame! ?? ""));
 							SvgWriter.appendBlock(css, svgId, declarations!, holes);
@@ -774,11 +774,11 @@ final class SvgWriter {
 				for (int at = SpanIndexOf.indexOfCharSpanChar(text_a, text_o, text_n, "\u0001".codeUnitAt(0)); at >= 0; at = SpanIndexOf.indexOfCharSpanChar(text_a, text_o, text_n, "\u0001".codeUnitAt(0))) {
 					(css..write((String.fromCharCodes(text_a, text_o, text_o + at)) ?? ""));
 					SvgWriter.appendId(css, svgId, holes);
-					int t21479_o = text_o + (at + 1);
-					int t21480_n = text_n - (at + 1);
+					int t22425_o = text_o + (at + 1);
+					int t22426_n = text_n - (at + 1);
 					text_a = text_a;
-					text_o = t21479_o;
-					text_n = t21480_n;
+					text_o = t22425_o;
+					text_n = t22426_n;
 				}
 				(css..write((String.fromCharCodes(text_a, text_o, text_o + text_n)) ?? ""));
 			}
@@ -796,10 +796,10 @@ final class SvgWriter {
 
 	static void appendBlock(StringBuffer css, String svgId, List<CssDeclaration> declarations, List<int>? holes) {
 		(css..writeCharCode(123));
-		List<CssDeclaration> t21481_l = declarations;
-		int t21482_n = t21481_l.length;
-		for (int t21483_i = 0; t21483_i < t21482_n; t21483_i++) {
-			CssDeclaration declaration = t21481_l[t21483_i];
+		List<CssDeclaration> t22427_l = declarations;
+		int t22428_n = t22427_l.length;
+		for (int t22429_i = 0; t22429_i < t22428_n; t22429_i++) {
+			CssDeclaration declaration = t22427_l[t22429_i];
 			{
 				((((css..write(declaration.property ?? "")))..writeCharCode(58))..write(declaration.value ?? ""));
 				if (declaration.referenceSuffix != null) {
@@ -832,14 +832,14 @@ final class SvgWriter {
 			throw ArgumentError("ArgumentException");
 		}
 		if (this._attributeCount == this._attributes.length) {
-			int t21484_b = this._attributeCount * 2;
-			if (t21484_b < 0) {
+			int t22430_b = this._attributeCount * 2;
+			if (t22430_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (this._attributes.length != t21484_b) {
-				List<SvgName?> t21485_resized = List<SvgName?>.filled(t21484_b, null);
-				t21485_resized.setRange(0, (t21484_b < this._attributes.length) ? t21484_b : this._attributes.length, this._attributes, 0);
-				this._attributes = t21485_resized;
+			if (this._attributes.length != t22430_b) {
+				List<SvgName?> t22431_resized = List<SvgName?>.filled(t22430_b, null);
+				t22431_resized.setRange(0, (t22430_b < this._attributes.length) ? t22430_b : this._attributes.length, this._attributes, 0);
+				this._attributes = t22431_resized;
 			}
 		}
 		this._attributes[this._attributeCount++] = name;
@@ -847,8 +847,8 @@ final class SvgWriter {
 			this._compact!.setId(this._depth - 1, value_a, value_o, value_n);
 		}
 		SvgWriterAttributeOutput? styles = null;
-		SvgWriterOutputMode? t21486_p;
-		if ((styles = ((t21486_p = this._mode) is SvgWriterAttributeOutput) ? (t21486_p as SvgWriterAttributeOutput?) : null) != null) {
+		SvgWriterOutputMode? t22432_p;
+		if ((styles = ((t22432_p = this._mode) is SvgWriterAttributeOutput) ? (t22432_p as SvgWriterAttributeOutput?) : null) != null) {
 			if (name.text == "marker-mid") {
 				throw ArgumentError("ArgumentException: The attribute output does not draw marker-mid.");
 			}
@@ -861,23 +861,23 @@ final class SvgWriter {
 		this.writeByteSpan(Int32List.fromList([32]), 0, 1);
 		this.writeByteSpan(name.utf8, 0, name.utf8.length);
 		this.writeByteSpan(Int32List.fromList([61, 34]), 0, 2);
-		Uint16List t21491_a;
-		int t21492_o;
-		int t21493_n;
+		Uint16List t22437_a;
+		int t22438_o;
+		int t22439_n;
 		if (this._compact == null) {
-			t21491_a = value_a;
-			t21492_o = value_o;
-			t21493_n = value_n;
+			t22437_a = value_a;
+			t22438_o = value_o;
+			t22439_n = value_n;
 		} else {
-			(Uint16List, int, int) t21490_r = this._compact!.value(name.text, value_a, value_o, value_n, false);
-			Uint16List t21487_a = t21490_r.$1;
-			int t21488_o = t21490_r.$2;
-			int t21489_n = t21490_r.$3;
-			t21491_a = t21487_a;
-			t21492_o = t21488_o;
-			t21493_n = t21489_n;
+			(Uint16List, int, int) t22436_r = this._compact!.value(name.text, value_a, value_o, value_n, false);
+			Uint16List t22433_a = t22436_r.$1;
+			int t22434_o = t22436_r.$2;
+			int t22435_n = t22436_r.$3;
+			t22437_a = t22433_a;
+			t22438_o = t22434_o;
+			t22439_n = t22435_n;
 		}
-		this.writeEscaped(t21491_a, t21492_o, t21493_n, SvgWriter.AttributeEscapes);
+		this.writeEscaped(t22437_a, t22438_o, t22439_n, SvgWriter.AttributeEscapes);
 		this.writeByteSpan(Int32List.fromList([34]), 0, 1);
 		return (this._depth == 1) && (name.text == "id");
 	}
@@ -886,8 +886,8 @@ final class SvgWriter {
 		if (this._startTagOpen) {
 			this._startTagOpen = false;
 			SvgWriterAttributeOutput? styles = null;
-			SvgWriterOutputMode? t21494_p;
-			if ((styles = ((t21494_p = this._mode) is SvgWriterAttributeOutput) ? (t21494_p as SvgWriterAttributeOutput?) : null) != null) {
+			SvgWriterOutputMode? t22440_p;
+			if ((styles = ((t22440_p = this._mode) is SvgWriterAttributeOutput) ? (t22440_p as SvgWriterAttributeOutput?) : null) != null) {
 				this.writeStyledStartTag(styles!, this._depth - 1, false);
 			} else {
 				this.writeByteSpan(Int32List.fromList([62]), 0, 1);
@@ -935,61 +935,61 @@ final class SvgWriter {
 			this._compact!.open(this._depth, name, tracked);
 		}
 		if (this._depth == this._elements.length) {
-			int t21495_b = this._depth * 2;
-			if (t21495_b < 0) {
+			int t22441_b = this._depth * 2;
+			if (t22441_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (this._elements.length != t21495_b) {
-				List<SvgName?> t21496_resized = List<SvgName?>.filled(t21495_b, null);
-				t21496_resized.setRange(0, (t21495_b < this._elements.length) ? t21495_b : this._elements.length, this._elements, 0);
-				this._elements = t21496_resized;
+			if (this._elements.length != t22441_b) {
+				List<SvgName?> t22442_resized = List<SvgName?>.filled(t22441_b, null);
+				t22442_resized.setRange(0, (t22441_b < this._elements.length) ? t22441_b : this._elements.length, this._elements, 0);
+				this._elements = t22442_resized;
 			}
 		}
 		if (this._depth == styles.Nodes.length) {
-			int t21497_b = this._depth * 2;
-			if (t21497_b < 0) {
+			int t22443_b = this._depth * 2;
+			if (t22443_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (styles.Nodes.length != t21497_b) {
-				List<CssElement?> t21498_resized = List<CssElement?>.filled(t21497_b, null);
-				t21498_resized.setRange(0, (t21497_b < styles.Nodes.length) ? t21497_b : styles.Nodes.length, styles.Nodes, 0);
-				styles.Nodes = t21498_resized;
+			if (styles.Nodes.length != t22443_b) {
+				List<CssElement?> t22444_resized = List<CssElement?>.filled(t22443_b, null);
+				t22444_resized.setRange(0, (t22443_b < styles.Nodes.length) ? t22443_b : styles.Nodes.length, styles.Nodes, 0);
+				styles.Nodes = t22444_resized;
 			}
-			int t21499_b = this._depth * 2;
-			if (t21499_b < 0) {
+			int t22445_b = this._depth * 2;
+			if (t22445_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (styles.OutputNames.length != t21499_b) {
-				List<String?> t21500_resized = List<String?>.filled(t21499_b, null);
-				t21500_resized.setRange(0, (t21499_b < styles.OutputNames.length) ? t21499_b : styles.OutputNames.length, styles.OutputNames, 0);
-				styles.OutputNames = t21500_resized;
+			if (styles.OutputNames.length != t22445_b) {
+				List<String?> t22446_resized = List<String?>.filled(t22445_b, null);
+				t22446_resized.setRange(0, (t22445_b < styles.OutputNames.length) ? t22445_b : styles.OutputNames.length, styles.OutputNames, 0);
+				styles.OutputNames = t22446_resized;
 			}
-			int t21501_b = this._depth * 2;
-			if (t21501_b < 0) {
+			int t22447_b = this._depth * 2;
+			if (t22447_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (styles.Uses.length != t21501_b) {
-				List<SvgWriterMarkerUse?> t21502_resized = List<SvgWriterMarkerUse?>.filled(t21501_b, null);
-				t21502_resized.setRange(0, (t21501_b < styles.Uses.length) ? t21501_b : styles.Uses.length, styles.Uses, 0);
-				styles.Uses = t21502_resized;
+			if (styles.Uses.length != t22447_b) {
+				List<SvgWriterMarkerUse?> t22448_resized = List<SvgWriterMarkerUse?>.filled(t22447_b, null);
+				t22448_resized.setRange(0, (t22447_b < styles.Uses.length) ? t22447_b : styles.Uses.length, styles.Uses, 0);
+				styles.Uses = t22448_resized;
 			}
-			int t21503_b = this._depth * 2;
-			if (t21503_b < 0) {
+			int t22449_b = this._depth * 2;
+			if (t22449_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (styles.Matrices.length != t21503_b) {
-				List<Affine?> t21504_resized = List<Affine?>.filled(t21503_b, null);
-				t21504_resized.setRange(0, (t21503_b < styles.Matrices.length) ? t21503_b : styles.Matrices.length, styles.Matrices, 0);
-				styles.Matrices = t21504_resized;
+			if (styles.Matrices.length != t22449_b) {
+				List<Affine?> t22450_resized = List<Affine?>.filled(t22449_b, null);
+				t22450_resized.setRange(0, (t22449_b < styles.Matrices.length) ? t22449_b : styles.Matrices.length, styles.Matrices, 0);
+				styles.Matrices = t22450_resized;
 			}
-			int t21505_b = this._depth * 2;
-			if (t21505_b < 0) {
+			int t22451_b = this._depth * 2;
+			if (t22451_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (styles.Isolates.length != t21505_b) {
-				List<bool> t21506_resized = List<bool>.filled(t21505_b, false);
-				t21506_resized.setRange(0, (t21505_b < styles.Isolates.length) ? t21505_b : styles.Isolates.length, styles.Isolates, 0);
-				styles.Isolates = t21506_resized;
+			if (styles.Isolates.length != t22451_b) {
+				List<bool> t22452_resized = List<bool>.filled(t22451_b, false);
+				t22452_resized.setRange(0, (t22451_b < styles.Isolates.length) ? t22451_b : styles.Isolates.length, styles.Isolates, 0);
+				styles.Isolates = t22452_resized;
 			}
 		}
 		styles.Nodes[this._depth] = styles.Elements.element(name, (this._depth == 0) ? null : styles.Nodes[this._depth - 1]!);
@@ -1023,11 +1023,11 @@ final class SvgWriter {
 			styles.RecordingTarget = null;
 			styles.RecordingDepth = -1;
 		} else {
-			SvgWriterMarkerUse? t21507_p;
-			if ((t21507_p = styles.Uses[depth]) != null) {
+			SvgWriterMarkerUse? t22453_p;
+			if ((t22453_p = styles.Uses[depth]) != null) {
 				styles.Uses[depth] = null;
-				this.writeMarkerShapes(styles, t21507_p!, true);
-				this.writeMarkerShapes(styles, t21507_p!, false);
+				this.writeMarkerShapes(styles, t22453_p!, true);
+				this.writeMarkerShapes(styles, t22453_p!, false);
 			}
 		}
 		if (styles.Layers != null) {
@@ -1084,8 +1084,8 @@ final class SvgWriter {
 		}
 		bool isolates = (node.hasAttribute("clip-path") || ((depth > 0) && (node.name == "svg"))) || (((!selfClosing) && ((name == "g") || (name == "svg"))) && SvgWriter.drawnInLayer(styles.Resolved));
 		styles.Isolates[depth] = isolates;
-		ComputedStyle? t21509_p = null;
-		bool draws = (((((((name == "rect") || (name == "circle")) || (name == "ellipse")) || (name == "line")) || (name == "polyline")) || (name == "polygon")) || (name == "path")) && (!((((t21509_p = node.style) != null) && (t21509_p!.writtenFill == "none")) && (t21509_p!.writtenStroke == "none")));
+		ComputedStyle? t22455_p = null;
+		bool draws = (((((((name == "rect") || (name == "circle")) || (name == "ellipse")) || (name == "line")) || (name == "polyline")) || (name == "polygon")) || (name == "path")) && (!((((t22455_p = node.style) != null) && (t22455_p!.writtenFill == "none")) && (t22455_p!.writtenStroke == "none")));
 		if (styles.TextPending && (isolates || draws)) {
 			this.writeByteSpan(Int32List.fromList([60, 116, 101, 120, 116, 62, 60, 47, 116, 101, 120, 116, 62]), 0, 13);
 			styles.TextPending = false;
@@ -1101,8 +1101,8 @@ final class SvgWriter {
 			return ((resolved.tryGet(name, text_a, text_o, text_n) && (doubleTryParseSpan(text_a[0]!, text_o[0], text_n[0], 167, value))) && value[0].isFinite) ? MathClamp.clampDoubleDoubleDouble(value[0], 0.0, 1.0) : null;
 		}
 		double? opacity = opacityFn(resolved, "opacity");
-		double? t21512_p;
-		double? layer = ((t21512_p = opacityFn(resolved, "fill-opacity")) != null) ? (t21512_p! * (opacity ?? 1.0)) : opacity;
+		double? t22458_p;
+		double? layer = ((t22458_p = opacityFn(resolved, "fill-opacity")) != null) ? (t22458_p! * (opacity ?? 1.0)) : opacity;
 		return ((layer != null) && (layer! > 0.0)) && (layer! < 1.0);
 	}
 
@@ -1111,10 +1111,10 @@ final class SvgWriter {
 		List<Uint16List?> transform_a = List<Uint16List?>.filled(1, null);
 		Int32List transform_o = Int32List(1);
 		Int32List transform_n = Int32List(1);
-		Affine? t21513_p = null;
-		Affine own = (resolved.tryGet("transform", transform_a, transform_o, transform_n) && ((t21513_p = Affine.parse(transform_a[0]!, transform_o[0], transform_n[0])) != null)) ? t21513_p! : Affine.identity;
-		(double, double, double, double)? t21514_p = null;
-		styles.Matrices[depth] = (depth > 0) ? styles.Matrices[depth - 1]!.then(own) : (((t21514_p = resolved.viewBox()) != null) ? Affine.translate(-t21514_p!.$1, -t21514_p!.$2) : Affine.identity);
+		Affine? t22459_p = null;
+		Affine own = (resolved.tryGet("transform", transform_a, transform_o, transform_n) && ((t22459_p = Affine.parse(transform_a[0]!, transform_o[0], transform_n[0])) != null)) ? t22459_p! : Affine.identity;
+		(double, double, double, double)? t22460_p = null;
+		styles.Matrices[depth] = (depth > 0) ? styles.Matrices[depth - 1]!.then(own) : (((t22460_p = resolved.viewBox()) != null) ? Affine.translate(-t22460_p!.$1, -t22460_p!.$2) : Affine.identity);
 		if (name == "marker") {
 			RecordedMarker marker = styles.readMarker(node);
 			if (node.ownsStyle) {
@@ -1143,8 +1143,8 @@ final class SvgWriter {
 			}
 		}
 		if ((name == "text") || (name == "tspan")) {
-			String t21515_p;
-			bool inner = ((name == "tspan") && (depth > 0)) && (((t21515_p = styles.OutputNames[depth - 1]!) == "tspan") || (t21515_p == ""));
+			String t22461_p;
+			bool inner = ((name == "tspan") && (depth > 0)) && (((t22461_p = styles.OutputNames[depth - 1]!) == "tspan") || (t22461_p == ""));
 			styles.text.place(node, resolved, styles.HoldsText, inner ? Affine.identity : styles.Matrices[depth]!);
 			if (inner) {
 				for (int i = 0; i < resolved.count; i++) {
@@ -1204,11 +1204,11 @@ final class SvgWriter {
 			int id_o = reference_o[0] + 5;
 			int id_n = (reference_n[0] - 1) - 5;
 			List<String?> actual = List<String?>.filled(1, null);
-			Map<String, RecordedMarker> t21516_c = styles.Markers;
-			String t21517_k = String.fromCharCodes(id_a, id_o, id_o + id_n);
-			bool t21518_f = dictionaryTryGetValue<String, RecordedMarker>(t21516_c, t21517_k, List<RecordedMarker?>.filled(1, null), null);
-			actual[0] = t21518_f ? t21517_k : null;
-			return t21518_f ? actual[0]! : (String.fromCharCodes(id_a, id_o, id_o + id_n));
+			Map<String, RecordedMarker> t22462_c = styles.Markers;
+			String t22463_k = String.fromCharCodes(id_a, id_o, id_o + id_n);
+			bool t22464_f = dictionaryTryGetValue<String, RecordedMarker>(t22462_c, t22463_k, List<RecordedMarker?>.filled(1, null), null);
+			actual[0] = t22464_f ? t22463_k : null;
+			return t22464_f ? actual[0]! : (String.fromCharCodes(id_a, id_o, id_o + id_n));
 		}
 		double coordinate(CssElement node, String name) {
 			List<Uint16List?> text_a = List<Uint16List?>.filled(1, null);
@@ -1228,35 +1228,35 @@ final class SvgWriter {
 		List<Uint16List?> points_a = List<Uint16List?>.filled(1, null);
 		Int32List points_o = Int32List(1);
 		Int32List points_n = Int32List(1);
-		String t21519_s;
-		MarkerEnds? ends = ((t21519_s = node.name) == "path") ? (node.tryAttribute("d", d_a, d_o, d_n) ? MarkerEnds.path(d_a[0]!, d_o[0], d_n[0]) : null) : ((t21519_s == "line") ? MarkerEnds.line(coordinate(node, "x1"), coordinate(node, "y1"), coordinate(node, "x2"), coordinate(node, "y2")) : ((t21519_s == "polyline") ? (node.tryAttribute("points", points_a, points_o, points_n) ? MarkerEnds.polyline(points_a[0]!, points_o[0], points_n[0]) : null) : (throw StateError("The attribute output draws the markers of a path, line or polyline, not of <${node.name}>."))));
+		String t22465_s;
+		MarkerEnds? ends = ((t22465_s = node.name) == "path") ? (node.tryAttribute("d", d_a, d_o, d_n) ? MarkerEnds.path(d_a[0]!, d_o[0], d_n[0]) : null) : ((t22465_s == "line") ? MarkerEnds.line(coordinate(node, "x1"), coordinate(node, "y1"), coordinate(node, "x2"), coordinate(node, "y2")) : ((t22465_s == "polyline") ? (node.tryAttribute("points", points_a, points_o, points_n) ? MarkerEnds.polyline(points_a[0]!, points_o[0], points_n[0]) : null) : (throw StateError("The attribute output draws the markers of a path, line or polyline, not of <${node.name}>."))));
 		String? opacity = null;
 		for (int i = 0; i < resolved.count; i++) {
 			String attribute = resolved.name(i);
-			bool t21524_b = attribute == "display";
-			if (t21524_b) {
-				(Uint16List, int, int) t21523_r = resolved.value(i);
-				Uint16List t21520_a = t21523_r.$1;
-				int t21521_o = t21523_r.$2;
-				int t21522_n = t21523_r.$3;
-				t21524_b = CharSpan.sequenceEqual(t21520_a, t21521_o, t21522_n, chars("none"), 0, 4);
+			bool t22470_b = attribute == "display";
+			if (t22470_b) {
+				(Uint16List, int, int) t22469_r = resolved.value(i);
+				Uint16List t22466_a = t22469_r.$1;
+				int t22467_o = t22469_r.$2;
+				int t22468_n = t22469_r.$3;
+				t22470_b = CharSpan.sequenceEqual(t22466_a, t22467_o, t22468_n, chars("none"), 0, 4);
 			}
-			if (t21524_b) {
+			if (t22470_b) {
 				return null;
 			}
 			if (attribute == "opacity") {
-				(Uint16List, int, int) t21528_r = resolved.value(i);
-				Uint16List t21525_a = t21528_r.$1;
-				int t21526_o = t21528_r.$2;
-				int t21527_n = t21528_r.$3;
-				opacity = String.fromCharCodes(t21525_a, t21526_o, t21526_o + t21527_n);
+				(Uint16List, int, int) t22474_r = resolved.value(i);
+				Uint16List t22471_a = t22474_r.$1;
+				int t22472_o = t22474_r.$2;
+				int t22473_n = t22474_r.$3;
+				opacity = String.fromCharCodes(t22471_a, t22472_o, t22472_o + t22473_n);
 			}
 		}
-		List<String?> t21529_a = <String?>[start, end];
-		int t21530_o = 0;
-		int t21531_n = 2;
-		for (int t21532_i = 0; t21532_i < t21531_n; t21532_i++) {
-			String? id = t21529_a[t21530_o + t21532_i];
+		List<String?> t22475_a = <String?>[start, end];
+		int t22476_o = 0;
+		int t22477_n = 2;
+		for (int t22478_i = 0; t22478_i < t22477_n; t22478_i++) {
+			String? id = t22475_a[t22476_o + t22478_i];
 			{
 				if ((id != null) && (!styles.Markers.containsKey(id!))) {
 					styles.Unresolved.add(id!);
@@ -1308,11 +1308,11 @@ final class SvgWriter {
 			int clip_2 = values.length - clipStart;
 			if (!written) {
 				this.writeByteSpan(Int32List.fromList([60, 99, 108, 105, 112, 80, 97, 116, 104]), 0, 9);
-				int t21537_p = values.span(clipStart + "url(#".length, clip_2 - "url(#)".length);
-				Uint16List t21534_a = values._chars;
-				int t21535_o = t21537_p ~/ 67108864;
-				int t21536_n = t21537_p % 67108864;
-				this.writeRawAttribute("id", t21534_a, t21535_o, t21536_n, false);
+				int t22483_p = values.span(clipStart + "url(#".length, clip_2 - "url(#)".length);
+				Uint16List t22480_a = values._chars;
+				int t22481_o = t22483_p ~/ 67108864;
+				int t22482_n = t22483_p % 67108864;
+				this.writeRawAttribute("id", t22480_a, t22481_o, t22482_n, false);
 				this.writeByteSpan(Int32List.fromList([62, 60, 114, 101, 99, 116]), 0, 6);
 				this.writeRawNumber("x", marker[0]!.clip.x);
 				this.writeRawNumber("y", marker[0]!.clip.y);
@@ -1342,11 +1342,11 @@ final class SvgWriter {
 				this.writeRawAttribute(attribute, value_a, value_o, value_n, false);
 			}
 			this.writeByteSpan(Int32List.fromList([62]), 0, 1);
-			int t21542_p = marker[0]!.content.writtenSpan;
-			Int32List t21539_a = marker[0]!.content._buffer;
-			int t21540_o = t21542_p ~/ 67108864;
-			int t21541_n = t21542_p % 67108864;
-			this.writeByteSpan(t21539_a, t21540_o, t21541_n);
+			int t22488_p = marker[0]!.content.writtenSpan;
+			Int32List t22485_a = marker[0]!.content._buffer;
+			int t22486_o = t22488_p ~/ 67108864;
+			int t22487_n = t22488_p % 67108864;
+			this.writeByteSpan(t22485_a, t22486_o, t22487_n);
 			this.writeByteSpan(Int32List.fromList([60, 47, 103, 62]), 0, 4);
 			values.truncate(mark);
 		} finally {
@@ -1361,8 +1361,8 @@ final class SvgWriter {
 		final text_ma = text_a;
 		final text_mo = text_o;
 		try {
-			int t21543_s = JsNumber.format(value, text_a, text_o, text_n);
-			this.writeRawAttribute(name, text_a, text_o, t21543_s, false);
+			int t22489_s = JsNumber.format(value, text_a, text_o, text_n);
+			this.writeRawAttribute(name, text_a, text_o, t22489_s, false);
 		} finally {
 			stack.freeU16(text_ma, text_mo);
 		}
@@ -1375,11 +1375,11 @@ final class SvgWriter {
 		styles.RootWaiting = false;
 		this.retarget(styles, styles.document);
 		this.writeStyledStartTag(styles, 0, false);
-		int t21547_p = styles.Waiting!.writtenSpan;
-		Int32List t21544_a = styles.Waiting!._buffer;
-		int t21545_o = t21547_p ~/ 67108864;
-		int t21546_n = t21547_p % 67108864;
-		styles.document.write(t21544_a, t21545_o, t21546_n);
+		int t22493_p = styles.Waiting!.writtenSpan;
+		Int32List t22490_a = styles.Waiting!._buffer;
+		int t22491_o = t22493_p ~/ 67108864;
+		int t22492_n = t22493_p % 67108864;
+		styles.document.write(t22490_a, t22491_o, t22492_n);
 		styles.Waiting!.reset();
 	}
 
@@ -1413,23 +1413,23 @@ final class SvgWriter {
 		this.writeByteSpan(Int32List.fromList([32]), 0, 1);
 		this.writeAscii(name);
 		this.writeByteSpan(Int32List.fromList([61, 34]), 0, 2);
-		Uint16List t21552_a;
-		int t21553_o;
-		int t21554_n;
+		Uint16List t22498_a;
+		int t22499_o;
+		int t22500_n;
 		if (this._compact == null) {
-			t21552_a = value_a;
-			t21553_o = value_o;
-			t21554_n = value_n;
+			t22498_a = value_a;
+			t22499_o = value_o;
+			t22500_n = value_n;
 		} else {
-			(Uint16List, int, int) t21551_r = this._compact!.value(name, value_a, value_o, value_n, root);
-			Uint16List t21548_a = t21551_r.$1;
-			int t21549_o = t21551_r.$2;
-			int t21550_n = t21551_r.$3;
-			t21552_a = t21548_a;
-			t21553_o = t21549_o;
-			t21554_n = t21550_n;
+			(Uint16List, int, int) t22497_r = this._compact!.value(name, value_a, value_o, value_n, root);
+			Uint16List t22494_a = t22497_r.$1;
+			int t22495_o = t22497_r.$2;
+			int t22496_n = t22497_r.$3;
+			t22498_a = t22494_a;
+			t22499_o = t22495_o;
+			t22500_n = t22496_n;
 		}
-		this.writeEscaped(t21552_a, t21553_o, t21554_n, SvgWriter.AttributeEscapes);
+		this.writeEscaped(t22498_a, t22499_o, t22500_n, SvgWriter.AttributeEscapes);
 		this.writeByteSpan(Int32List.fromList([34]), 0, 1);
 	}
 
@@ -1456,21 +1456,21 @@ final class SvgWriter {
 				return;
 			}
 			SvgWriterFragmentRecording? recording = null;
-			SvgWriterOutputMode? t21555_p;
-			if ((((recording = ((t21555_p = this._mode) is SvgWriterFragmentRecording) ? (t21555_p as SvgWriterFragmentRecording?) : null) != null) && (recording!.holes != null)) && (text_a[text_o + at] == "\u0001".codeUnitAt(0))) {
+			SvgWriterOutputMode? t22501_p;
+			if ((((recording = ((t22501_p = this._mode) is SvgWriterFragmentRecording) ? (t22501_p as SvgWriterFragmentRecording?) : null) != null) && (recording!.holes != null)) && (text_a[text_o + at] == "\u0001".codeUnitAt(0))) {
 				recording!.holes!.add(this._output.writtenCount);
 			} else {
-				(Int32List, int, int) t21559_r = SvgWriter.entity(text_a[text_o + at]);
-				Int32List t21556_a = t21559_r.$1;
-				int t21557_o = t21559_r.$2;
-				int t21558_n = t21559_r.$3;
-				this.writeByteSpan(t21556_a, t21557_o, t21558_n);
+				(Int32List, int, int) t22505_r = SvgWriter.entity(text_a[text_o + at]);
+				Int32List t22502_a = t22505_r.$1;
+				int t22503_o = t22505_r.$2;
+				int t22504_n = t22505_r.$3;
+				this.writeByteSpan(t22502_a, t22503_o, t22504_n);
 			}
-			int t21560_o = text_o + (at + 1);
-			int t21561_n = text_n - (at + 1);
+			int t22506_o = text_o + (at + 1);
+			int t22507_n = text_n - (at + 1);
 			text_a = text_a;
-			text_o = t21560_o;
-			text_n = t21561_n;
+			text_o = t22506_o;
+			text_n = t22507_n;
 		}
 	}
 
@@ -1491,8 +1491,8 @@ final class SvgWriter {
 	static String escapes(String markup) {
 		StringBuffer builder = StringBuffer(markup ?? "");
 		for (int c = 0; c < 32; c++) {
-			int t21562_p;
-			if (!((((t21562_p = c) == 9) || (t21562_p == 10)) || (t21562_p == 13))) {
+			int t22508_p;
+			if (!((((t22508_p = c) == 9) || (t22508_p == 10)) || (t22508_p == 13))) {
 				(builder..writeCharCode(c));
 			}
 		}

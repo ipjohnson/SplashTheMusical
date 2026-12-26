@@ -13,10 +13,10 @@ final class ShapeIntersectPolygonIntersect extends ShapeIntersect {
 	ShapePoint find(ShapePoint center, double width, double height, ShapePoint point) {
 		double minX = double.infinity;
 		double minY = double.infinity;
-		List<ShapePoint> t21261_l = this.points;
-		int t21262_n = t21261_l.length;
-		for (int t21263_i = 0; t21263_i < t21262_n; t21263_i++) {
-			ShapePoint entry = t21261_l[t21263_i];
+		List<ShapePoint> t22207_l = this.points;
+		int t22208_n = t22207_l.length;
+		for (int t22209_i = 0; t22209_i < t22208_n; t22209_i++) {
+			ShapePoint entry = t22207_l[t22209_i];
 			{
 				minX = math.min(minX, entry.x);
 				minY = math.min(minY, entry.y);

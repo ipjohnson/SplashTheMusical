@@ -29,10 +29,10 @@ final class TimelineText {
 		List<String> words = TimelineText.words(text);
 		List<String> raw = <String>[""];
 		List<String> line = <String>[];
-		List<String> t15945_l = words;
-		int t15946_n = t15945_l.length;
-		for (int t15947_i = 0; t15947_i < t15946_n; t15947_i++) {
-			String word = t15945_l[t15947_i];
+		List<String> t16114_l = words;
+		int t16115_n = t16114_l.length;
+		for (int t16116_i = 0; t16116_i < t16115_n; t16116_i++) {
+			String word = t16114_l[t16116_i];
 			{
 				checkpoint.check(0, 0);
 				line.add(word);
@@ -71,20 +71,20 @@ final class TimelineText {
 			lastText = collapsed;
 			half = math.max(half, TimelineText.width(collapsed, measurer, font) / 2.0);
 		}
-		double? t15948_p;
-		if (((t15948_p = first) == null) || (lastText == null)) {
+		double? t16117_p;
+		if (((t16117_p = first) == null) || (lastText == null)) {
 			return TimelineText(lines.cast<String>(), 0.0, 0.0, 0.0, 0.0);
 		}
 		double ink = 0.0;
-		String t15949_l = lastText!;
-		int t15950_n = t15949_l.length;
-		for (int t15951_i = 0; t15951_i < t15950_n; t15951_i++) {
-			int c = t15949_l.codeUnitAt(t15951_i);
+		String t16118_l = lastText!;
+		int t16119_n = t16118_l.length;
+		for (int t16120_i = 0; t16120_i < t16119_n; t16120_i++) {
+			int c = t16118_l.codeUnitAt(t16120_i);
 			{
 				ink = math.max(ink, TimelineText.inkDescent(c) * font.size);
 			}
 		}
-		return TimelineText(lines.cast<String>(), -half, (t15948_p! + shift) - ascent, half, (last + shift) + math.max(descent, ink));
+		return TimelineText(lines.cast<String>(), -half, (t16117_p! + shift) - ascent, half, (last + shift) + math.max(descent, ink));
 	}
 
 	static double width(String line, ITextMeasurer measurer, FontSpec font) {
@@ -148,13 +148,13 @@ final class TimelineText {
 	}
 
 	static String collapsed(String line) {
-		int t15952_b = line.length;
+		int t16121_b = line.length;
 		StringBuffer builder = StringBuffer();
 		bool space = false;
-		String t15953_l = line;
-		int t15954_n = t15953_l.length;
-		for (int t15955_i = 0; t15955_i < t15954_n; t15955_i++) {
-			int c = t15953_l.codeUnitAt(t15955_i);
+		String t16122_l = line;
+		int t16123_n = t16122_l.length;
+		for (int t16124_i = 0; t16124_i < t16123_n; t16124_i++) {
+			int c = t16122_l.codeUnitAt(t16124_i);
 			{
 				if ((((c == 32) || (c == 9)) || (c == 10)) || (c == 13)) {
 					space = builder.length > 0;

@@ -14,10 +14,10 @@ final class LinkedList<T> {
 	}
 
 	LinkedList.ofIEnumerable(List<T> collection) {
-		List<T> t22105_l = collection;
-		int t22106_n = t22105_l.length;
-		for (int t22107_i = 0; t22107_i < t22106_n; t22107_i++) {
-			T item = t22105_l[t22107_i];
+		List<T> t23110_l = collection;
+		int t23111_n = t23110_l.length;
+		for (int t23112_i = 0; t23112_i < t23111_n; t23112_i++) {
+			T item = t23110_l[t23112_i];
 			this.addLast(item);
 		}
 	}

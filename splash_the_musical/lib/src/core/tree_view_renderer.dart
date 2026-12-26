@@ -25,10 +25,10 @@ abstract final class TreeViewRenderer {
 				animated = false;
 			}
 		}
-		List<TreeViewPart> t16123_l = layout.parts;
-		int t16124_n = t16123_l.length;
-		for (int t16125_i = 0; t16125_i < t16124_n; t16125_i++) {
-			TreeViewPart part_ = t16123_l[t16125_i];
+		List<TreeViewPart> t16292_l = layout.parts;
+		int t16293_n = t16292_l.length;
+		for (int t16294_i = 0; t16294_i < t16293_n; t16294_i++) {
+			TreeViewPart part_ = t16292_l[t16294_i];
 			{
 				if (part_.owner != open) {
 					close();
@@ -41,10 +41,10 @@ abstract final class TreeViewRenderer {
 				}
 				TreeViewRow? row = null;
 				TreeViewLine? line = null;
-				TreeViewPart t16127_s = part_;
-				if ((row = t16127_s is TreeViewRow ? t16127_s as TreeViewRow : null) != null) {
+				TreeViewPart t16296_s = part_;
+				if ((row = t16296_s is TreeViewRow ? t16296_s as TreeViewRow : null) != null) {
 					TreeViewRenderer.row(row!, svg, svgId, icons);
-				} else if ((line = t16127_s is TreeViewLine ? t16127_s as TreeViewLine : null) != null) {
+				} else if ((line = t16296_s is TreeViewLine ? t16296_s as TreeViewLine : null) != null) {
 					svg.startElementString("line");
 					svg.writeAttributeStringDouble("x1", line!.x1);
 					svg.writeAttributeStringDouble("y1", line!.y1);
@@ -59,10 +59,10 @@ abstract final class TreeViewRenderer {
 		close();
 		svg.endElement();
 		List<TreeViewRow> rows = <TreeViewRow>[];
-		List<TreeViewPart> t16128_l = layout.parts;
-		int t16129_n = t16128_l.length;
-		for (int t16130_i = 0; t16130_i < t16129_n; t16130_i++) {
-			TreeViewPart part_ = t16128_l[t16130_i];
+		List<TreeViewPart> t16297_l = layout.parts;
+		int t16298_n = t16297_l.length;
+		for (int t16299_i = 0; t16299_i < t16298_n; t16299_i++) {
+			TreeViewPart part_ = t16297_l[t16299_i];
 			{
 				TreeViewRow? row = null;
 				if (((row = part_ is TreeViewRow ? part_ as TreeViewRow : null) != null) && (row!.owner != null)) {
@@ -73,10 +73,10 @@ abstract final class TreeViewRenderer {
 		if ((states != null) && rows.any((TreeViewRow r) => states!.drawsString(r.owner!))) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "stm-states");
-			List<TreeViewRow> t16132_l = rows;
-			int t16133_n = t16132_l.length;
-			for (int t16134_i = 0; t16134_i < t16133_n; t16134_i++) {
-				TreeViewRow row = t16132_l[t16134_i];
+			List<TreeViewRow> t16301_l = rows;
+			int t16302_n = t16301_l.length;
+			for (int t16303_i = 0; t16303_i < t16302_n; t16303_i++) {
+				TreeViewRow row = t16301_l[t16303_i];
 				{
 					TreeViewBox box = row.drawn ?? row.box;
 					states!.writeOn(svg, row.owner!, box.x + (box.width / 2.0), box.y + (box.height / 2.0), box.width, box.height);
@@ -88,13 +88,13 @@ abstract final class TreeViewRenderer {
 
 	static void row(TreeViewRow row, SvgWriter svg, String svgId, Int32List icons) {
 		svg.startElementString("g");
-		TreeViewBox? t16135_p;
-		if ((t16135_p = row.highlight) != null) {
+		TreeViewBox? t16304_p;
+		if ((t16304_p = row.highlight) != null) {
 			svg.startElementString("rect");
-			svg.writeAttributeStringDouble("x", t16135_p!.x);
-			svg.writeAttributeStringDouble("y", t16135_p!.y);
-			svg.writeAttributeStringDouble("width", t16135_p!.width);
-			svg.writeAttributeStringDouble("height", t16135_p!.height);
+			svg.writeAttributeStringDouble("x", t16304_p!.x);
+			svg.writeAttributeStringDouble("y", t16304_p!.y);
+			svg.writeAttributeStringDouble("width", t16304_p!.width);
+			svg.writeAttributeStringDouble("height", t16304_p!.height);
 			svg.writeAttributeStringDouble("rx", 3.0);
 			svg.writeAttributeStringString("class", "treeView-highlight-bg");
 			svg.endElement();
@@ -126,32 +126,32 @@ abstract final class TreeViewRenderer {
 	}
 
 	static void icon(SvgWriter svg, MermaidIcon icon, String idPrefix) {
-		(double, double, double, double, String?) t16138_t = icon.drawing();
-		double left = t16138_t.$1;
-		double top = t16138_t.$2;
-		double width = t16138_t.$3;
-		double height = t16138_t.$4;
-		String? transform = t16138_t.$5;
+		(double, double, double, double, String?) t16307_t = icon.drawing();
+		double left = t16307_t.$1;
+		double top = t16307_t.$2;
+		double width = t16307_t.$3;
+		double height = t16307_t.$4;
+		String? transform = t16307_t.$5;
 		svg.startElementString("svg");
 		svg.writeAttributeStringDouble("width", 14.0);
 		svg.writeAttributeStringDouble("height", 14.0);
-		SvgValueHandler t16139_h = SvgValueHandler.ofIntIntSvgWriter(3, 4, svg);
-		t16139_h.appendFormattedDouble(left);
-		t16139_h.appendLiteral(" ");
-		t16139_h.appendFormattedDouble(top);
-		t16139_h.appendLiteral(" ");
-		t16139_h.appendFormattedDouble(width);
-		t16139_h.appendLiteral(" ");
-		t16139_h.appendFormattedDouble(height);
-		svg.writeAttributeStringSvgValueHandler("viewBox", t16139_h);
+		SvgValueHandler t16308_h = SvgValueHandler.ofIntIntSvgWriter(3, 4, svg);
+		t16308_h.appendFormattedDouble(left);
+		t16308_h.appendLiteral(" ");
+		t16308_h.appendFormattedDouble(top);
+		t16308_h.appendLiteral(" ");
+		t16308_h.appendFormattedDouble(width);
+		t16308_h.appendLiteral(" ");
+		t16308_h.appendFormattedDouble(height);
+		svg.writeAttributeStringSvgValueHandler("viewBox", t16308_h);
 		if (transform != null) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("transform", transform!);
 		}
-		List<IconElement> t16140_l = icon.content;
-		int t16141_n = t16140_l.length;
-		for (int t16142_i = 0; t16142_i < t16141_n; t16142_i++) {
-			IconElement element = t16140_l[t16142_i];
+		List<IconElement> t16309_l = icon.content;
+		int t16310_n = t16309_l.length;
+		for (int t16311_i = 0; t16311_i < t16310_n; t16311_i++) {
+			IconElement element = t16309_l[t16311_i];
 			{
 				FlowchartPictures.writeContent(svg, element, idPrefix);
 			}

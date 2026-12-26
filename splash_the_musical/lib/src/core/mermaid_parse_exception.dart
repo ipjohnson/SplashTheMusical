@@ -16,10 +16,10 @@ base class MermaidParseException implements Exception {
 		if (diagnostics == null) {
 			throw ArgumentError("ArgumentNullException: diagnostics");
 		}
-		List<MermaidDiagnostic> t19110_l = diagnostics;
-		int t19111_n = t19110_l.length;
-		for (int t19112_i = 0; t19112_i < t19111_n; t19112_i++) {
-			MermaidDiagnostic diagnostic = t19110_l[t19112_i];
+		List<MermaidDiagnostic> t19334_l = diagnostics;
+		int t19335_n = t19334_l.length;
+		for (int t19336_i = 0; t19336_i < t19335_n; t19336_i++) {
+			MermaidDiagnostic diagnostic = t19334_l[t19336_i];
 			{
 				if (diagnostic.severity == 0) {
 					return diagnostic.toString();

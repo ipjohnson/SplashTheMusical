@@ -11,36 +11,36 @@ final class SequenceBuilder {
 	}
 
 	SequenceBuilder participant(String id, String? description, String? type) {
-		SequenceParticipant t14583_new = SequenceParticipant(id, 0);
-		t14583_new.description = description;
-		t14583_new.metadata = SequenceBuilder.metadata(type);
-		return this.add(t14583_new);
+		SequenceParticipant t14752_new = SequenceParticipant(id, 0);
+		t14752_new.description = description;
+		t14752_new.metadata = SequenceBuilder.metadata(type);
+		return this.add(t14752_new);
 	}
 
 	SequenceBuilder actor(String id, String? description) {
-		SequenceParticipant t14584_new = SequenceParticipant(id, 1);
-		t14584_new.description = description;
-		return this.add(t14584_new);
+		SequenceParticipant t14753_new = SequenceParticipant(id, 1);
+		t14753_new.description = description;
+		return this.add(t14753_new);
 	}
 
 	SequenceBuilder message(String from, String to, String text, int arrow, int modifier) {
-		SequenceMessage t14585_new = SequenceMessage(from, to, arrow);
-		t14585_new.text = text;
-		t14585_new.modifier = modifier;
-		return this.add(t14585_new);
+		SequenceMessage t14754_new = SequenceMessage(from, to, arrow);
+		t14754_new.text = text;
+		t14754_new.modifier = modifier;
+		return this.add(t14754_new);
 	}
 
 	SequenceBuilder note(String actor, String text, int placement, String? secondActor) {
-		SequenceNote t14586_new = SequenceNote(placement, actor, secondActor);
-		t14586_new.text = text;
-		return this.add(t14586_new);
+		SequenceNote t14755_new = SequenceNote(placement, actor, secondActor);
+		t14755_new.text = text;
+		return this.add(t14755_new);
 	}
 
 	SequenceBuilder autonumber(double? start, double? step) {
-		SequenceAutonumber t14587_new = SequenceAutonumber();
-		t14587_new.start = start;
-		t14587_new.step = step;
-		return this.add(t14587_new);
+		SequenceAutonumber t14756_new = SequenceAutonumber();
+		t14756_new.start = start;
+		t14756_new.step = step;
+		return this.add(t14756_new);
 	}
 
 	SequenceDocument build() {

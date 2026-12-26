@@ -25,14 +25,14 @@ final class EventModelingDiagramConfig {
 
 	static EventModelingDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		EventModelingDiagramConfig t5992_new = EventModelingDiagramConfig();
-		t5992_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5992_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5992_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5992_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5992_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5992_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
-		t5992_new.rowHeight = ConfigValues.readNumber(mapping.getItem("rowHeight"));
-		return t5992_new;
+		EventModelingDiagramConfig t6032_new = EventModelingDiagramConfig();
+		t6032_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6032_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6032_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6032_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6032_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6032_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
+		t6032_new.rowHeight = ConfigValues.readNumber(mapping.getItem("rowHeight"));
+		return t6032_new;
 	}
 }

@@ -8,11 +8,11 @@ final class WardleyLexer {
 	int _source_n = 0;
 
 	WardleyLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t17539_o = source_o;
-		int t17540_n = source_n;
+		int t17706_o = source_o;
+		int t17707_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t17539_o;
-		this._source_n = t17540_n;
+		this._source_o = t17706_o;
+		this._source_n = t17707_n;
 	}
 
 	WardleyLexer();
@@ -35,9 +35,9 @@ final class WardleyLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t17541_p;
-				if ((t17541_p = kind[0]) != null) {
-					tokens.add(WardleyToken.ofWardleyTokenKindIntInt(t17541_p!, at, length[0]));
+				int? t17708_p;
+				if ((t17708_p = kind[0]) != null) {
+					tokens.add(WardleyToken.ofWardleyTokenKindIntInt(t17708_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -47,9 +47,9 @@ final class WardleyLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t17542_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t17542_t.$1;
-				int column = t17542_t.$2;
+				(int, int) t17709_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t17709_t.$1;
+				int column = t17709_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -63,8 +63,8 @@ final class WardleyLexer {
 		int text_o = this._source_o + at;
 		int text_n = this._source_n - at;
 		length[0] = 1;
-		int t17543_s;
-		kind[0] = ((t17543_s = text_a[text_o]) == 91) ? 0 : ((t17543_s == 44) ? 1 : ((t17543_s == 93) ? 2 : ((t17543_s == 64) ? 3 : ((t17543_s == 47) ? 4 : ((t17543_s == 40) ? 5 : ((t17543_s == 41) ? 6 : ((t17543_s == 123) ? 8 : ((t17543_s == 125) ? 9 : null))))))));
+		int t17710_s;
+		kind[0] = ((t17710_s = text_a[text_o]) == 91) ? 0 : ((t17710_s == 44) ? 1 : ((t17710_s == 93) ? 2 : ((t17710_s == 64) ? 3 : ((t17710_s == 47) ? 4 : ((t17710_s == 40) ? 5 : ((t17710_s == 41) ? 6 : ((t17710_s == 123) ? 8 : ((t17710_s == 125) ? 9 : null))))))));
 		if (kind[0] != null) {
 			return true;
 		}
@@ -83,8 +83,8 @@ final class WardleyLexer {
 			kind[0] = 13;
 			return true;
 		}
-		int t17544_p = 0;
-		if (((text_a[text_o] == 59) && (text_n > 1)) && (!(((t17544_p = text_a[text_o + 1]) == 10) || (t17544_p == 13)))) {
+		int t17711_p = 0;
+		if (((text_a[text_o] == 59) && (text_n > 1)) && (!(((t17711_p = text_a[text_o + 1]) == 10) || (t17711_p == 13)))) {
 			int lineEnd = CharSpan.indexOfAnyCharSpanCharChar(text_a, text_o, text_n, 10, 13);
 			length[0] = (lineEnd < 0) ? text_n : lineEnd;
 			kind[0] = 14;
@@ -95,21 +95,21 @@ final class WardleyLexer {
 			return true;
 		}
 		Int32List keyword = Int32List(1);
-		int t17545_p;
-		if ((t17545_p = WardleyLexer.keyword(text_a, text_o, text_n, keyword)) > 0) {
+		int t17712_p;
+		if ((t17712_p = WardleyLexer.keyword(text_a, text_o, text_n, keyword)) > 0) {
 			kind[0] = keyword[0];
-			length[0] = t17545_p;
+			length[0] = t17712_p;
 			return true;
 		}
 		if ((length[0] = WardleyLexer.name(text_a, text_o, text_n)) > 0) {
 			kind[0] = 30;
 			return true;
 		}
-		int t17546_p;
-		if (((t17546_p = text_a[text_o]) == 32) || (t17546_p == 9)) {
+		int t17713_p;
+		if (((t17713_p = text_a[text_o]) == 32) || (t17713_p == 9)) {
 			length[0] = 1;
-			int t17547_p;
-			while ((length[0] < text_n) && (((t17547_p = text_a[text_o + length[0]]) == 32) || (t17547_p == 9))) {
+			int t17714_p;
+			while ((length[0] < text_n) && (((t17714_p = text_a[text_o + length[0]]) == 32) || (t17714_p == 9))) {
 				length[0]++;
 			}
 			return true;
@@ -157,10 +157,10 @@ final class WardleyLexer {
 			length[0] = (text_a[text_o + 1] == 45) ? 3 : 4;
 			return true;
 		}
-		int t17548_p = 0;
-		if (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("---"), 0, 3) && ((t17548_p = CommonTerminals.yaml(text_a, text_o, text_n)) > 0)) {
+		int t17715_p = 0;
+		if (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("---"), 0, 3) && ((t17715_p = CommonTerminals.yaml(text_a, text_o, text_n)) > 0)) {
 			kind[0] = null;
-			length[0] = t17548_p;
+			length[0] = t17715_p;
 			return true;
 		}
 		kind[0] = 7;
@@ -199,16 +199,16 @@ final class WardleyLexer {
 			return 0;
 		}
 		int end = close + 3;
-		int t17549_p = 0;
-		return CharSpan.startsWithCharSpanCharSpan(text_a, text_o + end, text_n - end, chars("<>"), 0, 2) ? (end + 2) : (((end < text_n) && (((t17549_p = text_a[text_o + end]) == 60) || (t17549_p == 62))) ? (end + 1) : 0);
+		int t17716_p = 0;
+		return CharSpan.startsWithCharSpanCharSpan(text_a, text_o + end, text_n - end, chars("<>"), 0, 2) ? (end + 2) : (((end < text_n) && (((t17716_p = text_a[text_o + end]) == 60) || (t17716_p == 62))) ? (end + 1) : 0);
 	}
 
 	static int strategy(Uint16List text_a, int text_o, int text_n) {
-		List<String?> t17550_a = <String?>["build", "buy", "outsource", "market"];
-		int t17551_o = 0;
-		int t17552_n = 4;
-		for (int t17553_i = 0; t17553_i < t17552_n; t17553_i++) {
-			String word = t17550_a[t17551_o + t17553_i]!;
+		List<String?> t17717_a = <String?>["build", "buy", "outsource", "market"];
+		int t17718_o = 0;
+		int t17719_n = 4;
+		for (int t17720_i = 0; t17720_i < t17719_n; t17720_i++) {
+			String word = t17717_a[t17718_o + t17720_i]!;
 			{
 				if (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars(word), 0, word.length)) {
 					return word.length;
@@ -223,17 +223,17 @@ final class WardleyLexer {
 		int keywords_o = 0;
 		int keywords_n = 14;
 		kind[0] = 0;
-		int t17554_p = 0;
-		if ((text_n == 0) || (!(((((((((((t17554_p = text_a[text_o]) == 119) || (t17554_p == 115)) || (t17554_p == 101)) || (t17554_p == 97)) || (t17554_p == 99)) || (t17554_p == 108)) || (t17554_p == 105)) || (t17554_p == 112)) || (t17554_p == 110)) || (t17554_p == 100)))) {
+		int t17721_p = 0;
+		if ((text_n == 0) || (!(((((((((((t17721_p = text_a[text_o]) == 119) || (t17721_p == 115)) || (t17721_p == 101)) || (t17721_p == 97)) || (t17721_p == 99)) || (t17721_p == 108)) || (t17721_p == 105)) || (t17721_p == 112)) || (t17721_p == 110)) || (t17721_p == 100)))) {
 			return 0;
 		}
-		List<(String, int)?> t17555_a = keywords_a;
-		int t17556_o = keywords_o;
-		int t17557_n = keywords_n;
-		for (int t17558_i = 0; t17558_i < t17557_n; t17558_i++) {
-			(String, int) t17559_e = t17555_a[t17556_o + t17558_i]!;
-			String keyword_1 = t17559_e.$1;
-			int keyword_2 = t17559_e.$2;
+		List<(String, int)?> t17722_a = keywords_a;
+		int t17723_o = keywords_o;
+		int t17724_n = keywords_n;
+		for (int t17725_i = 0; t17725_i < t17724_n; t17725_i++) {
+			(String, int) t17726_e = t17722_a[t17723_o + t17725_i]!;
+			String keyword_1 = t17726_e.$1;
+			int keyword_2 = t17726_e.$2;
 			{
 				String word = keyword_1;
 				int wordKind = keyword_2;
@@ -253,8 +253,8 @@ final class WardleyLexer {
 		int end = WardleyLexer.word(text_a, text_o, text_n, 1);
 		while (true) {
 			int next = end;
-			int t17560_p;
-			while ((next < text_n) && (((t17560_p = text_a[text_o + next]) == 32) || (t17560_p == 9))) {
+			int t17727_p;
+			while ((next < text_n) && (((t17727_p = text_a[text_o + next]) == 32) || (t17727_p == 9))) {
 				next++;
 			}
 			if (((next == end) || (next == text_n)) || (!(CharIsAscii.isAsciiLetter(text_a[text_o + next]) || (text_a[text_o + next] == 40)))) {

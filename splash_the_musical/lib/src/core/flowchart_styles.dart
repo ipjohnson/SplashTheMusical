@@ -112,10 +112,10 @@ abstract final class FlowchartStyles {
 			throw ArgumentError("ArgumentNullException: document");
 		}
 		List<StyleClass> classes = <StyleClass>[];
-		List<FlowchartClass> t11323_l = document.classes;
-		int t11324_n = t11323_l.length;
-		for (int t11325_i = 0; t11325_i < t11324_n; t11325_i++) {
-			FlowchartClass c = t11323_l[t11325_i];
+		List<FlowchartClass> t11195_l = document.classes;
+		int t11196_n = t11195_l.length;
+		for (int t11197_i = 0; t11197_i < t11196_n; t11197_i++) {
+			FlowchartClass c = t11195_l[t11197_i];
 			{
 				classes.add(StyleClass(c.id, c.styles, c.textStyles));
 			}
@@ -145,13 +145,13 @@ abstract final class FlowchartStyles {
 			}
 		}
 		Float64List px = Float64List(1);
-		String? t11326_p;
-		bool t11329_b = (((t11326_p = size) != null) && (t11326_p!.length > 2)) && size!.endsWith("px");
-		if (t11329_b) {
-			int t11328_b = size!.length - 2;
-			t11329_b = doubleTryParse(size!.substring(0, 0 + t11328_b), 167, px);
+		String? t11198_p;
+		bool t11201_b = (((t11198_p = size) != null) && (t11198_p!.length > 2)) && size!.endsWith("px");
+		if (t11201_b) {
+			int t11200_b = size!.length - 2;
+			t11201_b = doubleTryParse(size!.substring(0, 0 + t11200_b), 167, px);
 		}
-		return (t11329_b && (px[0] > 0.0)) ? px[0] : null;
+		return (t11201_b && (px[0] > 0.0)) ? px[0] : null;
 	}
 
 	static (String, String) nodeStyles(List<String> compiled, List<String> own) {
@@ -195,10 +195,10 @@ abstract final class FlowchartStyles {
 			return "";
 		}
 		StringBuffer text = StringBuffer();
-		List<String> t11331_l = styles;
-		int t11332_n = t11331_l.length;
-		for (int t11333_i = 0; t11333_i < t11332_n; t11333_i++) {
-			String style = t11331_l[t11333_i];
+		List<String> t11203_l = styles;
+		int t11204_n = t11203_l.length;
+		for (int t11205_i = 0; t11205_i < t11204_n; t11205_i++) {
+			String style = t11203_l[t11205_i];
 			{
 				(((((text..write(before ?? "")))..write(style ?? "")))..write(after ?? ""));
 			}
@@ -226,44 +226,44 @@ abstract final class FlowchartStyles {
 			throw ArgumentError("ArgumentNullException: styles");
 		}
 		List<CssDeclaration?> declarations = <CssDeclaration?>[];
-		Uint16List t11334_a = chars(styles);
-		int t11335_o = 0;
-		int t11336_n = styles.length;
-		int t11337_c = 59;
-		int t11338_s = 0;
-		int t11339_e = CharSpan.splitEnd(t11334_a, t11335_o, t11336_n, t11338_s, t11337_c);
-		for (; t11338_s <= t11336_n; t11338_s = t11339_e + 1, t11339_e = CharSpan.splitEnd(t11334_a, t11335_o, t11336_n, t11338_s, t11337_c)) {
+		Uint16List t11206_a = chars(styles);
+		int t11207_o = 0;
+		int t11208_n = styles.length;
+		int t11209_c = 59;
+		int t11210_s = 0;
+		int t11211_e = CharSpan.splitEnd(t11206_a, t11207_o, t11208_n, t11210_s, t11209_c);
+		for (; t11210_s <= t11208_n; t11210_s = t11211_e + 1, t11211_e = CharSpan.splitEnd(t11206_a, t11207_o, t11208_n, t11210_s, t11209_c)) {
 			{
-				Uint16List t11340_a = chars(styles);
-				int t11341_p = CharSpan.trimCharSpan(t11340_a, t11338_s, t11339_e - t11338_s);
-				int t11342_o = t11341_p ~/ 67108864;
-				int t11343_n = t11341_p % 67108864;
-				Uint16List style_a = t11340_a;
-				int style_o = t11342_o;
-				int style_n = t11343_n;
+				Uint16List t11212_a = chars(styles);
+				int t11213_p = CharSpan.trimCharSpan(t11212_a, t11210_s, t11211_e - t11210_s);
+				int t11214_o = t11213_p ~/ 67108864;
+				int t11215_n = t11213_p % 67108864;
+				Uint16List style_a = t11212_a;
+				int style_o = t11214_o;
+				int style_n = t11215_n;
 				if (CharSpan.endsWithCharSpanCharSpan(style_a, style_o, style_n, chars("!important"), 0, 10)) {
-					int t11344_p = CharSpan.trimEndCharSpan(style_a, style_o, style_n - "!important".length);
-					int t11345_o = t11344_p ~/ 67108864;
-					int t11346_n = t11344_p % 67108864;
-					int t11347_o = t11345_o;
-					int t11348_n = t11346_n;
+					int t11216_p = CharSpan.trimEndCharSpan(style_a, style_o, style_n - "!important".length);
+					int t11217_o = t11216_p ~/ 67108864;
+					int t11218_n = t11216_p % 67108864;
+					int t11219_o = t11217_o;
+					int t11220_n = t11218_n;
 					style_a = style_a;
-					style_o = t11347_o;
-					style_n = t11348_n;
+					style_o = t11219_o;
+					style_n = t11220_n;
 				}
 				if (style_n == 0) {
 					continue;
 				}
-				bool t11352_b = colorAsFill && CharSpan.startsWithCharSpanCharSpan(style_a, style_o, style_n, chars("color"), 0, 5);
-				if (t11352_b) {
-					int t11349_p = CharSpan.trimStartCharSpan(style_a, style_o + 5, style_n - 5);
-					int t11350_o = t11349_p ~/ 67108864;
-					int t11351_n = t11349_p % 67108864;
-					t11352_b = CharSpan.startsWithCharSpanChar(style_a, t11350_o, t11351_n, 58);
+				bool t11224_b = colorAsFill && CharSpan.startsWithCharSpanCharSpan(style_a, style_o, style_n, chars("color"), 0, 5);
+				if (t11224_b) {
+					int t11221_p = CharSpan.trimStartCharSpan(style_a, style_o + 5, style_n - 5);
+					int t11222_o = t11221_p ~/ 67108864;
+					int t11223_n = t11221_p % 67108864;
+					t11224_b = CharSpan.startsWithCharSpanChar(style_a, t11222_o, t11223_n, 58);
 				}
-				if (t11352_b) {
-					Uint16List t11353_a = chars("fill${String.fromCharCodes(style_a, style_o + 5, (style_o + 5) + (style_n - 5))}");
-					declarations.add(CssDeclaration.fromSource(t11353_a, 0, t11353_a.length, important));
+				if (t11224_b) {
+					Uint16List t11225_a = chars("fill${String.fromCharCodes(style_a, style_o + 5, (style_o + 5) + (style_n - 5))}");
+					declarations.add(CssDeclaration.fromSource(t11225_a, 0, t11225_a.length, important));
 				} else {
 					declarations.add(CssDeclaration.fromSource(style_a, style_o, style_n, important));
 				}
@@ -278,46 +278,46 @@ abstract final class FlowchartStyles {
 		}
 		List<CssRule> rules = <CssRule>[];
 		void add(String cls, List<String?> selectors, String styles, bool important, bool colorAsFill) {
-			List<CssSelector> t11354_b = FlowchartStyles.selectors(".${cls}", selectors).cast<CssSelector>();
-			List<CssDeclaration?> t11355_a = FlowchartStyles.declarations(styles, important, colorAsFill);
-			rules.add(CssStyleRule.ofIReadOnlyListCssDeclarationSpan(t11354_b, t11355_a, 0, t11355_a.length));
+			List<CssSelector> t11226_b = FlowchartStyles.selectors(".${cls}", selectors).cast<CssSelector>();
+			List<CssDeclaration?> t11227_a = FlowchartStyles.declarations(styles, important, colorAsFill);
+			rules.add(CssStyleRule.ofIReadOnlyListCssDeclarationSpan(t11226_b, t11227_a, 0, t11227_a.length));
 		}
 		int count = 0;
 		String next() => "stm-style-${(count++).toString()}";
 		bool steps = false;
 		void walk(FlowchartDrawing drawing) {
-			List<FlowchartClusterDrawing> t11356_l = drawing.clusters;
-			int t11357_n = t11356_l.length;
-			for (int t11358_i = 0; t11358_i < t11357_n; t11358_i++) {
-				FlowchartClusterDrawing cluster = t11356_l[t11358_i];
+			List<FlowchartClusterDrawing> t11228_l = drawing.clusters;
+			int t11229_n = t11228_l.length;
+			for (int t11230_i = 0; t11230_i < t11229_n; t11230_i++) {
+				FlowchartClusterDrawing cluster = t11228_l[t11230_i];
 				{
 					if ((cluster.nodeStyles.length > 0) || (cluster.labelStyles.length > 0)) {
 						String cls = cluster.styleClass = next();
 						add(cls, <String?>[">rect"], cluster.nodeStyles, true, false);
 						add(cls, <String?>[">.cluster-label text"], cluster.labelStyles, true, true);
-						String t11360_p;
-						if (((cluster != null) && (cluster.rough != null)) && (((t11360_p = cluster.shape) == "rect") || (t11360_p == "swimlane"))) {
+						String t11232_p;
+						if (((cluster != null) && (cluster.rough != null)) && (((t11232_p = cluster.shape) == "rect") || (t11232_p == "swimlane"))) {
 							String frame = (cluster.shape == "swimlane") ? ">.swimlane-title>path" : ">g>path";
 							List<String?> styles = StringSplit.splitStringCharBoolBool(cluster.nodeStyles, 59, true, true);
 							List<String> fills = <String>[];
 							List<String> strokes = <String>[];
-							List<String?> t11361_a = styles;
-							int t11362_o = 0;
-							int t11363_n = styles.length;
-							for (int t11364_i = 0; t11364_i < t11363_n; t11364_i++) {
-								String s = t11361_a[t11362_o + t11364_i]!;
+							List<String?> t11233_a = styles;
+							int t11234_o = 0;
+							int t11235_n = styles.length;
+							for (int t11236_i = 0; t11236_i < t11235_n; t11236_i++) {
+								String s = t11233_a[t11234_o + t11236_i]!;
 								{
 									if (StringTrim.trimString(s.split(String.fromCharCode(58))[0]!) == "fill") {
-										int t11365_s = s.indexOf(String.fromCharCode(58));
-										fills.add("stroke${s.substring(t11365_s, s.length)}");
+										int t11237_s = s.indexOf(String.fromCharCode(58));
+										fills.add("stroke${s.substring(t11237_s, s.length)}");
 									}
 								}
 							}
-							List<String?> t11366_a = styles;
-							int t11367_o = 0;
-							int t11368_n = styles.length;
-							for (int t11369_i = 0; t11369_i < t11368_n; t11369_i++) {
-								String s = t11366_a[t11367_o + t11369_i]!;
+							List<String?> t11238_a = styles;
+							int t11239_o = 0;
+							int t11240_n = styles.length;
+							for (int t11241_i = 0; t11241_i < t11240_n; t11241_i++) {
+								String s = t11238_a[t11239_o + t11241_i]!;
 								{
 									if (s.split(String.fromCharCode(58))[0]!.contains("stroke")) {
 										strokes.add(s);
@@ -336,10 +336,10 @@ abstract final class FlowchartStyles {
 					}
 				}
 			}
-			List<FlowchartEdgeDrawing> t11370_l = drawing.edges;
-			int t11371_n = t11370_l.length;
-			for (int t11372_i = 0; t11372_i < t11371_n; t11372_i++) {
-				FlowchartEdgeDrawing edge = t11370_l[t11372_i];
+			List<FlowchartEdgeDrawing> t11242_l = drawing.edges;
+			int t11243_n = t11242_l.length;
+			for (int t11244_i = 0; t11244_i < t11243_n; t11244_i++) {
+				FlowchartEdgeDrawing edge = t11242_l[t11244_i];
 				{
 					FlowchartEdgeStep? edgeStep = null;
 					steps |= ((edgeStep = edge.step) != null) && (edgeStep!.motionPath.length > 0);
@@ -347,11 +347,11 @@ abstract final class FlowchartStyles {
 						add(edge.styleClass = next(), <String?>[""], edge.pathStyle, false, false);
 					}
 					List<String> labelStyles = <String>[];
-					List<String?> t11374_a = edge.labelStyles.split(String.fromCharCode(59));
-					int t11375_o = 0;
-					int t11376_n = t11374_a.length;
-					for (int t11377_i = 0; t11377_i < t11376_n; t11377_i++) {
-						String s = t11374_a[t11375_o + t11377_i]!;
+					List<String?> t11246_a = edge.labelStyles.split(String.fromCharCode(59));
+					int t11247_o = 0;
+					int t11248_n = t11246_a.length;
+					for (int t11249_i = 0; t11249_i < t11248_n; t11249_i++) {
+						String s = t11246_a[t11247_o + t11249_i]!;
 						{
 							if (FlowchartStyles.isLabelStyle(StringTrim.trimString(s.split(String.fromCharCode(58))[0]!))) {
 								labelStyles.add(s);
@@ -359,26 +359,26 @@ abstract final class FlowchartStyles {
 						}
 					}
 					String label = StringJoin.joinCharIEnumerable(59, labelStyles);
-					FlowchartLabelBox? t11378_p = null;
-					if ((label.length > 0) && (((t11378_p = edge.label) != null) && (t11378_p!.hasText == true))) {
+					FlowchartLabelBox? t11250_p = null;
+					if ((label.length > 0) && (((t11250_p = edge.label) != null) && (t11250_p!.hasText == true))) {
 						add(edge.labelStyleClass = next(), <String?>[" text"], label, false, true);
 					}
 				}
 			}
-			List<FlowchartNodeDrawing> t11380_l = drawing.backgrounds;
-			int t11381_n = t11380_l.length;
-			for (int t11382_i = 0; t11382_i < t11381_n; t11382_i++) {
-				FlowchartNodeDrawing background = t11380_l[t11382_i];
+			List<FlowchartNodeDrawing> t11252_l = drawing.backgrounds;
+			int t11253_n = t11252_l.length;
+			for (int t11254_i = 0; t11254_i < t11253_n; t11254_i++) {
+				FlowchartNodeDrawing background = t11252_l[t11254_i];
 				{
 					if (background.nodeStyles.length > 0) {
 						add(background.styleClass = next(), <String?>[">:not(.label)", ">:not(.label) *"], background.nodeStyles, true, false);
 					}
 				}
 			}
-			List<FlowchartNodeDrawing> t11383_l = drawing.nodes;
-			int t11384_n = t11383_l.length;
-			for (int t11385_i = 0; t11385_i < t11384_n; t11385_i++) {
-				FlowchartNodeDrawing node = t11383_l[t11385_i];
+			List<FlowchartNodeDrawing> t11255_l = drawing.nodes;
+			int t11256_n = t11255_l.length;
+			for (int t11257_i = 0; t11257_i < t11256_n; t11257_i++) {
+				FlowchartNodeDrawing node = t11255_l[t11257_i];
 				{
 					FlowchartDrawing? subgraph = null;
 					if ((subgraph = node.subgraph) != null) {
@@ -403,10 +403,10 @@ abstract final class FlowchartStyles {
 	}
 
 	static bool hasDrawable(List<ShapeElement> elements) {
-		List<ShapeElement> t11388_l = elements;
-		int t11389_n = t11388_l.length;
-		for (int t11390_i = 0; t11390_i < t11389_n; t11390_i++) {
-			ShapeElement element = t11388_l[t11390_i];
+		List<ShapeElement> t11260_l = elements;
+		int t11261_n = t11260_l.length;
+		for (int t11262_i = 0; t11262_i < t11261_n; t11262_i++) {
+			ShapeElement element = t11260_l[t11262_i];
 			{
 				if (element.drawable != null) {
 					return true;
@@ -451,10 +451,10 @@ abstract final class FlowchartStyles {
 	}
 
 	static bool isLookName(String name) {
-		String t11395_l = name;
-		int t11396_n = t11395_l.length;
-		for (int t11397_i = 0; t11397_i < t11396_n; t11397_i++) {
-			int c = t11395_l.codeUnitAt(t11397_i);
+		String t11267_l = name;
+		int t11268_n = t11267_l.length;
+		for (int t11269_i = 0; t11269_i < t11268_n; t11269_i++) {
+			int c = t11267_l.codeUnitAt(t11269_i);
 			{
 				if ((!CharIsAscii.isAsciiLetterOrDigit(c)) && (!((c == 95) || (c == 45)))) {
 					return false;
@@ -467,8 +467,8 @@ abstract final class FlowchartStyles {
 	static CssDeclaration? fade(String color) {
 		try {
 			return CssDeclaration.fromThemeStringStringBool("background-color", Khroma.fade(color, 0.5), false);
-		} catch (t11398_e) {
-			if (t11398_e is MermaidFormatException) {
+		} catch (t11270_e) {
+			if (t11270_e is MermaidFormatException) {
 				return null;
 			} else {
 				rethrow;

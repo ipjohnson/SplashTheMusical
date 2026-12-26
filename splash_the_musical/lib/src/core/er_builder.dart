@@ -31,11 +31,11 @@ final class ErBuilder {
 	}
 
 	ErBuilder relationship(String entityA, int cardinalityA, String entityB, int cardinalityB, String role, bool identifying) {
-		ErRelationship t8824_new = ErRelationship(entityA, entityB, role);
-		t8824_new.cardinalityA = cardinalityA;
-		t8824_new.cardinalityB = cardinalityB;
-		t8824_new.identifying = identifying;
-		this._statements.add(t8824_new);
+		ErRelationship t8690_new = ErRelationship(entityA, entityB, role);
+		t8690_new.cardinalityA = cardinalityA;
+		t8690_new.cardinalityB = cardinalityB;
+		t8690_new.identifying = identifying;
+		this._statements.add(t8690_new);
 		return this;
 	}
 

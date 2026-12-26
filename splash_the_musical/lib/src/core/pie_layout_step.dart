@@ -22,18 +22,18 @@ abstract final class PieLayoutStep {
 		MermaidValue? option(String name) => ((variables != null) && (variables!.kind == 5)) ? variables!.getItem(name) : null;
 		double outerStrokeWidth = PieLayoutStep.parseFontSize(option("pieOuterStrokeWidth")) ?? 2.0;
 		double textPosition = pieConfig.textPosition ?? 0.75;
-		double? t13371_p;
-		double innerHole = ((((t13371_p = pieConfig.donutHole) != null) && (t13371_p! > 0.0)) && (t13371_p! <= 0.9)) ? pieConfig.donutHole! : 0.0;
+		double? t13540_p;
+		double innerHole = ((((t13540_p = pieConfig.donutHole) != null) && (t13540_p! > 0.0)) && (t13540_p! <= 0.9)) ? pieConfig.donutHole! : 0.0;
 		double radius = (math.min(450.0, 450.0) / 2.0) - 40.0;
 		double innerRadius = innerHole * radius;
 		double labelRadius = radius * textPosition;
 		List<(String, double)> sections = PieLayoutStep.sections(document);
 		double sum = 0.0;
-		List<(String, double)> t13372_l = sections;
-		int t13373_n = t13372_l.length;
-		for (int t13374_i = 0; t13374_i < t13373_n; t13374_i++) {
-			(String, double) t13375_e = t13372_l[t13374_i];
-			double value = t13375_e.$2;
+		List<(String, double)> t13541_l = sections;
+		int t13542_n = t13541_l.length;
+		for (int t13543_i = 0; t13543_i < t13542_n; t13543_i++) {
+			(String, double) t13544_e = t13541_l[t13543_i];
+			double value = t13544_e.$2;
 			{
 				sum += value;
 			}
@@ -50,16 +50,16 @@ abstract final class PieLayoutStep {
 		FontSpec legendFont = FontSpec.ofStringDoubleIntFontStyle(family, PieLayoutStep.cssPixels(option("pieLegendTextSize")) ?? rootSize, 400, 0);
 		String? highlight = pieConfig.highlightSlice;
 		List<(int, PieAngles, bool, String)> slices = <(int, PieAngles, bool, String)>[];
-		List<(int, PieAngles)> t13380_l = PieLayoutStep.drawnSlices(sections);
-		int t13381_n = t13380_l.length;
-		for (int t13382_i = 0; t13382_i < t13381_n; t13382_i++) {
-			(int, PieAngles) t13383_e = t13380_l[t13382_i];
-			int index = t13383_e.$1;
-			PieAngles angles = t13383_e.$2;
+		List<(int, PieAngles)> t13549_l = PieLayoutStep.drawnSlices(sections);
+		int t13550_n = t13549_l.length;
+		for (int t13551_i = 0; t13551_i < t13550_n; t13551_i++) {
+			(int, PieAngles) t13552_e = t13549_l[t13551_i];
+			int index = t13552_e.$1;
+			PieAngles angles = t13552_e.$2;
 			{
-				(String, double) t13384_t = sections[index];
-				String section_1 = t13384_t.$1;
-				double section_2 = t13384_t.$2;
+				(String, double) t13553_t = sections[index];
+				String section_1 = t13553_t.$1;
+				double section_2 = t13553_t.$2;
 				String className = "pieCircle";
 				bool highlighted = false;
 				if (highlight == "hover") {
@@ -77,9 +77,9 @@ abstract final class PieLayoutStep {
 		List<TextMetrics?> metrics = List<TextMetrics?>.filled(sections.length, null);
 		double longestTextWidth = (sections.length == 0) ? double.negativeInfinity : 0.0;
 		for (int i = 0; i < sections.length; i++) {
-			(String, double) t13385_t = sections[i];
-			String? label = t13385_t.$1;
-			double value = t13385_t.$2;
+			(String, double) t13554_t = sections[i];
+			String? label = t13554_t.$1;
+			double value = t13554_t.$2;
 			texts[i] = document.showData ? "${label!} [${JsNumber.toString_(value)}]" : label!;
 			metrics[i] = PieLayoutStep.drawn(context.textMeasurer, texts[i]!, legendFont);
 			longestTextWidth = (i == 0) ? metrics[i]!.width : math.max(longestTextWidth, metrics[i]!.width);
@@ -102,9 +102,9 @@ abstract final class PieLayoutStep {
 			spaced = true;
 			legendNudge_1 = 0.0;
 			legendNudge_2 = 1.0;
-			double t13386_d = totalLegendHeight + legendHeight;
+			double t13555_d = totalLegendHeight + legendHeight;
 			pieOffset_1 = 0.0;
-			pieOffset_2 = t13386_d;
+			pieOffset_2 = t13555_d;
 			pieTransform = "translate(0, ${PieLayoutStep.n(pieOffset_2)})";
 		} else if (legendPosition == "bottom") {
 			chartAndLegendHeight += totalLegendHeight;
@@ -114,8 +114,8 @@ abstract final class PieLayoutStep {
 		} else if (legendPosition == "left") {
 			chartAndLegendWidth += 22.0 + longestTextWidth;
 			legendAt = (int i) => ((-radius) - 22.0, ((i.toDouble()) * legendHeight) - ((legendHeight * (sections.length.toDouble())) / 2.0));
-			double t13387_d = (longestTextWidth + 18.0) + 4.0;
-			pieOffset_1 = t13387_d;
+			double t13556_d = (longestTextWidth + 18.0) + 4.0;
+			pieOffset_1 = t13556_d;
 			pieOffset_2 = 0.0;
 			pieTransform = "translate(${PieLayoutStep.n(pieOffset_1)}, 0)";
 			legendNudge_1 = 1.0;
@@ -130,33 +130,33 @@ abstract final class PieLayoutStep {
 			domain[sections[i].$1] = i;
 		}
 		List<PieSliceDrawing> slicesDrawn = <PieSliceDrawing>[];
-		List<(int, PieAngles, bool, String)> t13388_l = slices;
-		int t13389_n = t13388_l.length;
-		for (int t13390_i = 0; t13390_i < t13389_n; t13390_i++) {
-			(int, PieAngles, bool, String) t13391_e = t13388_l[t13390_i];
-			int index = t13391_e.$1;
-			PieAngles arc = t13391_e.$2;
-			bool highlighted = t13391_e.$3;
-			String className = t13391_e.$4;
+		List<(int, PieAngles, bool, String)> t13557_l = slices;
+		int t13558_n = t13557_l.length;
+		for (int t13559_i = 0; t13559_i < t13558_n; t13559_i++) {
+			(int, PieAngles, bool, String) t13560_e = t13557_l[t13559_i];
+			int index = t13560_e.$1;
+			PieAngles arc = t13560_e.$2;
+			bool highlighted = t13560_e.$3;
+			String className = t13560_e.$4;
 			{
-				(String, double) t13392_t = sections[index];
-				String? label = t13392_t.$1;
-				double value = t13392_t.$2;
-				(double, double) t13393_t = PieArc.centroid(labelRadius, labelRadius, arc);
-				double cx = t13393_t.$1;
-				double cy = t13393_t.$2;
-				(double, double, double, double) t13394_t = PieArc.bounds(innerRadius, radius, arc);
-				double minX = t13394_t.$1;
-				double minY = t13394_t.$2;
-				double maxX = t13394_t.$3;
-				double maxY = t13394_t.$4;
+				(String, double) t13561_t = sections[index];
+				String? label = t13561_t.$1;
+				double value = t13561_t.$2;
+				(double, double) t13562_t = PieArc.centroid(labelRadius, labelRadius, arc);
+				double cx = t13562_t.$1;
+				double cy = t13562_t.$2;
+				(double, double, double, double) t13563_t = PieArc.bounds(innerRadius, radius, arc);
+				double minX = t13563_t.$1;
+				double minY = t13563_t.$2;
+				double maxX = t13563_t.$3;
+				double maxY = t13563_t.$4;
 				double scale = highlighted ? 1.05 : 1.0;
 				double originX = 225.0 + pieOffset_1;
 				double originY = 225.0 + pieOffset_2;
 				PieBox box = PieBox.ofDoubleDoubleDoubleDouble(originX + (minX * scale), originY + (minY * scale), (maxX - minX) * scale, (maxY - minY) * scale);
-				PieSliceDrawing t13395_new = PieSliceDrawing(label!, PieArc.path(innerRadius, radius, arc), colorFn(label!), className!, highlighted, "${PieLayoutStep.percent(value, sum)}%", "translate(${PieLayoutStep.n(cx)},${PieLayoutStep.n(cy)})", box);
-				t13395_new.bisector = PieAnimation.bisector(arc);
-				slicesDrawn.add(t13395_new);
+				PieSliceDrawing t13564_new = PieSliceDrawing(label!, PieArc.path(innerRadius, radius, arc), colorFn(label!), className!, highlighted, "${PieLayoutStep.percent(value, sum)}%", "translate(${PieLayoutStep.n(cx)},${PieLayoutStep.n(cy)})", box);
+				t13564_new.bisector = PieAnimation.bisector(arc);
+				slicesDrawn.add(t13564_new);
 			}
 		}
 		Int32List drawnAt = Int32List(sections.length);
@@ -166,9 +166,9 @@ abstract final class PieLayoutStep {
 		}
 		List<PieLegendDrawing> legend = <PieLegendDrawing>[];
 		for (int i = 0; i < sections.length; i++) {
-			(double, double) t13396_t = legendAt(i);
-			double x = t13396_t.$1;
-			double y = t13396_t.$2;
+			(double, double) t13565_t = legendAt(i);
+			double x = t13565_t.$1;
+			double y = t13565_t.$2;
 			double left = 225.0 + x;
 			double top = 225.0 + y;
 			TextMetrics textBox = metrics[i]!;
@@ -176,9 +176,9 @@ abstract final class PieLayoutStep {
 			double maxY = math.max(top + 18.0, ((top + 18.0) - 4.0) + textBox.descent);
 			double maxX = math.max(left + 18.0, ((left + 18.0) + 4.0) + textBox.width);
 			String transform = spaced ? "translate(${PieLayoutStep.n(x)}, ${PieLayoutStep.n(y)})" : "translate(${PieLayoutStep.n(x)},${PieLayoutStep.n(y)})";
-			PieLegendDrawing t13397_new = PieLegendDrawing(sections[i].$1, texts[i]!, colorFn(sections[i].$1), transform, PieBox.ofDoubleDoubleDoubleDouble(left, minY, maxX - left, maxY - minY));
-			t13397_new.slice = (drawnAt[i] < 0) ? null : drawnAt[i];
-			legend.add(t13397_new);
+			PieLegendDrawing t13566_new = PieLegendDrawing(sections[i].$1, texts[i]!, colorFn(sections[i].$1), transform, PieBox.ofDoubleDoubleDoubleDouble(left, minY, maxX - left, maxY - minY));
+			t13566_new.slice = (drawnAt[i] < 0) ? null : drawnAt[i];
+			legend.add(t13566_new);
 		}
 		String title = document.diagramTitle ?? "";
 		TextMetrics titleMetrics = PieLayoutStep.drawn(context.textMeasurer, title, titleFont);
@@ -190,25 +190,25 @@ abstract final class PieLayoutStep {
 		double viewBoxX = math.min(0.0, titleLeft);
 		double viewBoxRight = math.max(chartAndLegendWidth, titleRight);
 		double totalWidth = viewBoxRight - viewBoxX;
-		PieLayout t13398_new = PieLayout(totalWidth, (!(pieConfig.useMaxWidth ?? true)) ? chartAndLegendHeight : null, SvgViewBox.ofDoubleDoubleDoubleDouble(viewBoxX, 0.0, totalWidth, chartAndLegendHeight));
-		t13398_new.pieTransform = pieTransform;
-		t13398_new.pieOffset = (pieOffset_1, pieOffset_2);
-		t13398_new.outerCircleRadius = radius + (outerStrokeWidth / 2.0);
-		t13398_new.slices = slicesDrawn;
-		t13398_new.legend = legend;
-		t13398_new.legendNudge = (legendNudge_1, legendNudge_2);
-		t13398_new.title = title;
-		t13398_new.titleBox = titleBox;
-		return t13398_new;
+		PieLayout t13567_new = PieLayout(totalWidth, (!(pieConfig.useMaxWidth ?? true)) ? chartAndLegendHeight : null, SvgViewBox.ofDoubleDoubleDoubleDouble(viewBoxX, 0.0, totalWidth, chartAndLegendHeight));
+		t13567_new.pieTransform = pieTransform;
+		t13567_new.pieOffset = (pieOffset_1, pieOffset_2);
+		t13567_new.outerCircleRadius = radius + (outerStrokeWidth / 2.0);
+		t13567_new.slices = slicesDrawn;
+		t13567_new.legend = legend;
+		t13567_new.legendNudge = (legendNudge_1, legendNudge_2);
+		t13567_new.title = title;
+		t13567_new.titleBox = titleBox;
+		return t13567_new;
 	}
 
 	static List<(int, PieAngles)> drawnSlices(List<(String, double)> sections) {
 		double sum = 0.0;
-		List<(String, double)> t13399_l = sections;
-		int t13400_n = t13399_l.length;
-		for (int t13401_i = 0; t13401_i < t13400_n; t13401_i++) {
-			(String, double) t13402_e = t13399_l[t13401_i];
-			double value = t13402_e.$2;
+		List<(String, double)> t13568_l = sections;
+		int t13569_n = t13568_l.length;
+		for (int t13570_i = 0; t13570_i < t13569_n; t13570_i++) {
+			(String, double) t13571_e = t13568_l[t13570_i];
+			double value = t13571_e.$2;
 			{
 				sum += value;
 			}
@@ -236,10 +236,10 @@ abstract final class PieLayoutStep {
 	static List<(String, double)> sections(PieDocument document) {
 		Set<String> seen = <String>{};
 		List<(String, double)> sections = <(String, double)>[];
-		List<PieSection> t13403_l = document.sections;
-		int t13404_n = t13403_l.length;
-		for (int t13405_i = 0; t13405_i < t13404_n; t13405_i++) {
-			PieSection section = t13403_l[t13405_i];
+		List<PieSection> t13572_l = document.sections;
+		int t13573_n = t13572_l.length;
+		for (int t13574_i = 0; t13574_i < t13573_n; t13574_i++) {
+			PieSection section = t13572_l[t13574_i];
 			{
 				if (seen.add(section.label)) {
 					sections.add((section.label, section.value));
@@ -261,15 +261,15 @@ abstract final class PieLayoutStep {
 		if (!((value != null) && (value!.kind == 3))) {
 			return null;
 		}
-		Uint16List t13408_a = chars(value!.string);
-		int t13409_p = CharSpan.trimStartCharSpan(t13408_a, 0, value!.string.length);
-		int t13410_o = t13409_p ~/ 67108864;
-		int t13411_n = t13409_p % 67108864;
-		Uint16List span_a = t13408_a;
-		int span_o = t13410_o;
-		int span_n = t13411_n;
-		int t13412_p = 0;
-		int end = ((span_n > 0) && (((t13412_p = span_a[span_o]) == 43) || (t13412_p == 45))) ? 1 : 0;
+		Uint16List t13577_a = chars(value!.string);
+		int t13578_p = CharSpan.trimStartCharSpan(t13577_a, 0, value!.string.length);
+		int t13579_o = t13578_p ~/ 67108864;
+		int t13580_n = t13578_p % 67108864;
+		Uint16List span_a = t13577_a;
+		int span_o = t13579_o;
+		int span_n = t13580_n;
+		int t13581_p = 0;
+		int end = ((span_n > 0) && (((t13581_p = span_a[span_o]) == 43) || (t13581_p == 45))) ? 1 : 0;
 		int digits = end;
 		while ((end < span_n) && CharIsAscii.isAsciiDigit(span_a[span_o + end])) {
 			end++;
@@ -282,20 +282,20 @@ abstract final class PieLayoutStep {
 		if (!((value != null) && (value!.kind == 3))) {
 			return null;
 		}
-		Uint16List t13414_a = chars(value!.string);
-		int t13415_p = CharSpan.trimCharSpan(t13414_a, 0, value!.string.length);
-		int t13416_o = t13415_p ~/ 67108864;
-		int t13417_n = t13415_p % 67108864;
-		Uint16List text_a = t13414_a;
-		int text_o = t13416_o;
-		int text_n = t13417_n;
+		Uint16List t13583_a = chars(value!.string);
+		int t13584_p = CharSpan.trimCharSpan(t13583_a, 0, value!.string.length);
+		int t13585_o = t13584_p ~/ 67108864;
+		int t13586_n = t13584_p % 67108864;
+		Uint16List text_a = t13583_a;
+		int text_o = t13585_o;
+		int text_n = t13586_n;
 		Float64List pixels = Float64List(1);
 		return (CharSpan.endsWithCharSpanCharSpan(text_a, text_o, text_n, chars("px"), 0, 2) && (doubleTryParseSpan(text_a, text_o, text_n - 2, 32, pixels))) ? pixels[0] : null;
 	}
 
 	static TextMetrics drawn(ITextMeasurer measurer, String text, FontSpec font) {
-		Uint16List t13418_a = chars(PieLayoutStep.collapse(text));
-		TextMetrics metrics = measurer.measure(t13418_a, 0, t13418_a.length, font);
+		Uint16List t13587_a = chars(PieLayoutStep.collapse(text));
+		TextMetrics metrics = measurer.measure(t13587_a, 0, t13587_a.length, font);
 		return TextMetrics.ofDoubleDoubleDouble((metrics.width * 64.0).ceilToDouble() / 64.0, JsMath.round(metrics.ascent), JsMath.round(metrics.descent));
 	}
 

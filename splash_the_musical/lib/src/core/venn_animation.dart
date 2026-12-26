@@ -15,12 +15,12 @@ abstract final class VennAnimation {
 		List<(ScopeElement, double)> sizes = <(ScopeElement, double)>[];
 		List<ScopeElement> sized(double? size) {
 			List<ScopeElement> picked = <ScopeElement>[];
-			List<(ScopeElement, double)> t17064_l = sizes;
-			int t17065_n = t17064_l.length;
-			for (int t17066_i = 0; t17066_i < t17065_n; t17066_i++) {
-				(ScopeElement, double) t17067_e = t17064_l[t17066_i];
-				ScopeElement set = t17067_e.$1;
-				double setSize = t17067_e.$2;
+			List<(ScopeElement, double)> t17231_l = sizes;
+			int t17232_n = t17231_l.length;
+			for (int t17233_i = 0; t17233_i < t17232_n; t17233_i++) {
+				(ScopeElement, double) t17234_e = t17231_l[t17233_i];
+				ScopeElement set = t17234_e.$1;
+				double setSize = t17234_e.$2;
 				{
 					if ((size != null) && (setSize == size!)) {
 						picked.add(set!);
@@ -31,14 +31,14 @@ abstract final class VennAnimation {
 		}
 		List<ScopeElement> overlaps = <ScopeElement>[];
 		Set<String> seen = <String>{};
-		List<(List<String>, String?, double, bool)> t17068_l = VennAnimation.drawn(document);
-		int t17069_n = t17068_l.length;
-		for (int t17070_i = 0; t17070_i < t17069_n; t17070_i++) {
-			(List<String>, String?, double, bool) t17071_e = t17068_l[t17070_i];
-			List<String> area_1 = t17071_e.$1;
-			String? area_2 = t17071_e.$2;
-			double area_3 = t17071_e.$3;
-			bool area_4 = t17071_e.$4;
+		List<(List<String>, String?, double, bool)> t17235_l = VennAnimation.drawn(document);
+		int t17236_n = t17235_l.length;
+		for (int t17237_i = 0; t17237_i < t17236_n; t17237_i++) {
+			(List<String>, String?, double, bool) t17238_e = t17235_l[t17237_i];
+			List<String> area_1 = t17238_e.$1;
+			String? area_2 = t17238_e.$2;
+			double area_3 = t17238_e.$3;
+			bool area_4 = t17238_e.$4;
 			{
 				String id = VennAnimation.id(area_1);
 				if (!seen.add(id)) {
@@ -81,10 +81,10 @@ abstract final class VennAnimation {
 
 	static AnimationOrder order(VennDocument document, AnimationScope scope) {
 		Map<String, ScopeElement> byId = <String, ScopeElement>{};
-		List<ScopeElement> t17072_l = scope.elements;
-		int t17073_n = t17072_l.length;
-		for (int t17074_i = 0; t17074_i < t17073_n; t17074_i++) {
-			ScopeElement e = t17072_l[t17074_i];
+		List<ScopeElement> t17239_l = scope.elements;
+		int t17240_n = t17239_l.length;
+		for (int t17241_i = 0; t17241_i < t17240_n; t17241_i++) {
+			ScopeElement e = t17239_l[t17241_i];
 			{
 				dictionaryAdd(byId, e.element.id, e);
 			}
@@ -92,14 +92,14 @@ abstract final class VennAnimation {
 		List<List<ScopeElement>> positions = <List<ScopeElement>>[];
 		Set<String> placed = <String>{};
 		List<(List<String>, List<ScopeElement>)> unions = <(List<String>, List<ScopeElement>)>[];
-		List<(List<String>, String?, double, bool)> t17075_l = VennAnimation.drawn(document);
-		int t17076_n = t17075_l.length;
-		for (int t17077_i = 0; t17077_i < t17076_n; t17077_i++) {
-			(List<String>, String?, double, bool) t17078_e = t17075_l[t17077_i];
-			List<String> area_1 = t17078_e.$1;
-			String? area_2 = t17078_e.$2;
-			double area_3 = t17078_e.$3;
-			bool area_4 = t17078_e.$4;
+		List<(List<String>, String?, double, bool)> t17242_l = VennAnimation.drawn(document);
+		int t17243_n = t17242_l.length;
+		for (int t17244_i = 0; t17244_i < t17243_n; t17244_i++) {
+			(List<String>, String?, double, bool) t17245_e = t17242_l[t17244_i];
+			List<String> area_1 = t17245_e.$1;
+			String? area_2 = t17245_e.$2;
+			double area_3 = t17245_e.$3;
+			bool area_4 = t17245_e.$4;
 			{
 				String id = VennAnimation.id(area_1);
 				List<ScopeElement?> element = List<ScopeElement?>.filled(1, null);
@@ -124,10 +124,10 @@ abstract final class VennAnimation {
 	}
 
 	static AnimationTarget target(VennLayout layout, AnimationElement element) {
-		List<VennAreaDrawing> t17079_l = layout.areas;
-		int t17080_n = t17079_l.length;
-		for (int t17081_i = 0; t17081_i < t17080_n; t17081_i++) {
-			VennAreaDrawing area = t17079_l[t17081_i];
+		List<VennAreaDrawing> t17246_l = layout.areas;
+		int t17247_n = t17246_l.length;
+		for (int t17248_i = 0; t17248_i < t17247_n; t17248_i++) {
+			VennAreaDrawing area = t17246_l[t17248_i];
 			{
 				String? fill = null;
 				if (((fill = area.fill) != null) && (VennAnimation.id(area.sets) == element.id)) {
@@ -139,14 +139,14 @@ abstract final class VennAnimation {
 	}
 
 	static AttentionPlace? place(VennLayout layout, AnimationElement element) {
-		List<VennAreaDrawing> t17083_l = layout.areas;
-		int t17084_n = t17083_l.length;
-		for (int t17085_i = 0; t17085_i < t17084_n; t17085_i++) {
-			VennAreaDrawing area = t17083_l[t17085_i];
+		List<VennAreaDrawing> t17250_l = layout.areas;
+		int t17251_n = t17250_l.length;
+		for (int t17252_i = 0; t17252_i < t17251_n; t17252_i++) {
+			VennAreaDrawing area = t17250_l[t17252_i];
 			{
-				ShapeBounds? t17086_p = null;
-				if ((VennAnimation.id(area.sets) == element.id) && ((t17086_p = VennAnimation.box(area)) != null)) {
-					ShapeBounds placed = t17086_p!.offset(ShapePoint.ofDoubleDouble(0.0, layout.offsetY));
+				ShapeBounds? t17253_p = null;
+				if ((VennAnimation.id(area.sets) == element.id) && ((t17253_p = VennAnimation.box(area)) != null)) {
+					ShapeBounds placed = t17253_p!.offset(ShapePoint.ofDoubleDouble(0.0, layout.offsetY));
 					return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(placed, placed, null);
 				}
 			}
@@ -172,16 +172,16 @@ abstract final class VennAnimation {
 		double maxX = double.negativeInfinity;
 		double maxY = double.negativeInfinity;
 		for (int i = 0; i <= 64; i++) {
-			PathPoint? t17089_p;
-			if ((t17089_p = sampler!.pointAtLength((sampler!.totalLength * (i.toDouble())) / 64.0)) != null) {
-				double t17090_d = math.min(minX, t17089_p!.x);
-				double t17091_d = math.min(minY, t17089_p!.y);
-				double t17092_d = math.max(maxX, t17089_p!.x);
-				double t17093_d = math.max(maxY, t17089_p!.y);
-				minX = t17090_d;
-				minY = t17091_d;
-				maxX = t17092_d;
-				maxY = t17093_d;
+			PathPoint? t17256_p;
+			if ((t17256_p = sampler!.pointAtLength((sampler!.totalLength * (i.toDouble())) / 64.0)) != null) {
+				double t17257_d = math.min(minX, t17256_p!.x);
+				double t17258_d = math.min(minY, t17256_p!.y);
+				double t17259_d = math.max(maxX, t17256_p!.x);
+				double t17260_d = math.max(maxY, t17256_p!.y);
+				minX = t17257_d;
+				minY = t17258_d;
+				maxX = t17259_d;
+				maxY = t17260_d;
 			}
 		}
 		return minX.isFinite ? (ShapeBounds.ofDoubleDoubleDoubleDouble(minX, minY, maxX, maxY)) : null;
@@ -206,16 +206,16 @@ abstract final class VennAnimation {
 	}
 
 	static bool within(List<String> sets, List<String> union) {
-		List<String> t17094_l = sets;
-		int t17095_n = t17094_l.length;
-		for (int t17096_i = 0; t17096_i < t17095_n; t17096_i++) {
-			String set = t17094_l[t17096_i];
+		List<String> t17261_l = sets;
+		int t17262_n = t17261_l.length;
+		for (int t17263_i = 0; t17263_i < t17262_n; t17263_i++) {
+			String set = t17261_l[t17263_i];
 			{
 				bool found = false;
-				List<String> t17097_l = union;
-				int t17098_n = t17097_l.length;
-				for (int t17099_i = 0; t17099_i < t17098_n; t17099_i++) {
-					String member = t17097_l[t17099_i];
+				List<String> t17264_l = union;
+				int t17265_n = t17264_l.length;
+				for (int t17266_i = 0; t17266_i < t17265_n; t17266_i++) {
+					String member = t17264_l[t17266_i];
 					{
 						if (member == set) {
 							found = true;

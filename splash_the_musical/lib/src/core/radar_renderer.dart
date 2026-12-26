@@ -14,11 +14,11 @@ abstract final class RadarRenderer {
 		svg.startElementString("g");
 		svg.writeAttributeStringT<SvgTranslate>("transform", SvgTranslate.ofDoubleDoubleString(layout.center.x, layout.center.y, ", "));
 		bool polygon = layout.graticule == 1;
-		Float64List t13828_a = (polygon && (layout.ringDirections.length == 0)) ? (Float64List.fromList([])) : layout.rings;
-		int t13829_o = 0;
-		int t13830_n = t13828_a.length;
-		for (int t13831_i = 0; t13831_i < t13830_n; t13831_i++) {
-			double ring = t13828_a[t13829_o + t13831_i];
+		Float64List t13997_a = (polygon && (layout.ringDirections.length == 0)) ? (Float64List.fromList([])) : layout.rings;
+		int t13998_o = 0;
+		int t13999_n = t13997_a.length;
+		for (int t14000_i = 0; t14000_i < t13999_n; t14000_i++) {
+			double ring = t13997_a[t13998_o + t14000_i];
 			{
 				if (polygon) {
 					svg.startElementString("polygon");
@@ -31,11 +31,11 @@ abstract final class RadarRenderer {
 				svg.endElement();
 			}
 		}
-		List<RadarAxisDrawing?> t13832_a = layout.axes;
-		int t13833_o = 0;
-		int t13834_n = layout.axes.length;
-		for (int t13835_i = 0; t13835_i < t13834_n; t13835_i++) {
-			RadarAxisDrawing axis = t13832_a[t13833_o + t13835_i]!;
+		List<RadarAxisDrawing?> t14001_a = layout.axes;
+		int t14002_o = 0;
+		int t14003_n = layout.axes.length;
+		for (int t14004_i = 0; t14004_i < t14003_n; t14004_i++) {
+			RadarAxisDrawing axis = t14001_a[t14002_o + t14004_i]!;
 			{
 				svg.startElementString("line");
 				svg.writeAttributeStringDouble("x1", 0.0);
@@ -66,29 +66,29 @@ abstract final class RadarRenderer {
 				svg.startElementString("path");
 				svg.writeAttributeStringT<RadarCurvePath>("d", RadarCurvePath.ofShapePointArrayDouble(curve.points, layout.curveTension));
 			}
-			SvgValueHandler t13836_h = SvgValueHandler.ofIntIntSvgWriter(11, 1, svg);
-			t13836_h.appendLiteral("radarCurve-");
-			t13836_h.appendFormattedInt(curve.index);
-			svg.writeAttributeStringSvgValueHandler("class", t13836_h);
+			SvgValueHandler t14005_h = SvgValueHandler.ofIntIntSvgWriter(11, 1, svg);
+			t14005_h.appendLiteral("radarCurve-");
+			t14005_h.appendFormattedInt(curve.index);
+			svg.writeAttributeStringSvgValueHandler("class", t14005_h);
 			svg.endElement();
 			AnimationStylesheet.endGroup(svg, animated);
 			svg.endLayer();
 		}
-		List<RadarLegendDrawing?> t13837_a = layout.legend;
-		int t13838_o = 0;
-		int t13839_n = layout.legend.length;
-		for (int t13840_i = 0; t13840_i < t13839_n; t13840_i++) {
-			RadarLegendDrawing entry = t13837_a[t13838_o + t13840_i]!;
+		List<RadarLegendDrawing?> t14006_a = layout.legend;
+		int t14007_o = 0;
+		int t14008_n = layout.legend.length;
+		for (int t14009_i = 0; t14009_i < t14008_n; t14009_i++) {
+			RadarLegendDrawing entry = t14006_a[t14007_o + t14009_i]!;
 			{
 				svg.startElementString("g");
 				svg.writeAttributeStringT<SvgTranslate>("transform", SvgTranslate.ofDoubleDoubleString(entry.at.x, entry.at.y, ", "));
 				svg.startElementString("rect");
 				svg.writeAttributeStringDouble("width", 12.0);
 				svg.writeAttributeStringDouble("height", 12.0);
-				SvgValueHandler t13841_h = SvgValueHandler.ofIntIntSvgWriter(15, 1, svg);
-				t13841_h.appendLiteral("radarLegendBox-");
-				t13841_h.appendFormattedInt(entry.index);
-				svg.writeAttributeStringSvgValueHandler("class", t13841_h);
+				SvgValueHandler t14010_h = SvgValueHandler.ofIntIntSvgWriter(15, 1, svg);
+				t14010_h.appendLiteral("radarLegendBox-");
+				t14010_h.appendFormattedInt(entry.index);
+				svg.writeAttributeStringSvgValueHandler("class", t14010_h);
 				svg.endElement();
 				svg.startElementString("text");
 				svg.writeAttributeStringDouble("x", 16.0);

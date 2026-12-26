@@ -24,10 +24,10 @@ final class FontFileTextMeasurer implements ITextMeasurer {
 			throw ArgumentError("ArgumentNullException: fontFiles");
 		}
 		List<OpenTypeFont> faces = <OpenTypeFont>[];
-		List<Int32List> t21667_l = fontFiles;
-		int t21668_n = t21667_l.length;
-		for (int t21669_i = 0; t21669_i < t21668_n; t21669_i++) {
-			Int32List file = t21667_l[t21669_i];
+		List<Int32List> t22613_l = fontFiles;
+		int t22614_n = t22613_l.length;
+		for (int t22615_i = 0; t22615_i < t22614_n; t22615_i++) {
+			Int32List file = t22613_l[t22615_i];
 			{
 				if (file == null) {
 					throw ArgumentError("ArgumentNullException: fontFiles");
@@ -49,10 +49,10 @@ final class FontFileTextMeasurer implements ITextMeasurer {
 			throw ArgumentError("ArgumentNullException: fontFiles");
 		}
 		List<OpenTypeFont> faces = <OpenTypeFont>[];
-		List<MemoryStream> t21670_l = fontFiles;
-		int t21671_n = t21670_l.length;
-		for (int t21672_i = 0; t21672_i < t21671_n; t21672_i++) {
-			MemoryStream stream = t21670_l[t21672_i];
+		List<MemoryStream> t22616_l = fontFiles;
+		int t22617_n = t22616_l.length;
+		for (int t22618_i = 0; t22618_i < t22617_n; t22618_i++) {
+			MemoryStream stream = t22616_l[t22618_i];
 			{
 				if (stream == null) {
 					throw ArgumentError("ArgumentNullException: fontFiles");
@@ -60,8 +60,8 @@ final class FontFileTextMeasurer implements ITextMeasurer {
 				MemoryStream copy = MemoryStream.of();
 				try {
 					stream.copyTo(copy);
-					Int32List t21673_a = copy.getBuffer();
-					faces.add(FontFileTextMeasurer.read(family, faces.length, t21673_a, 0, copy.length.toSigned(32)));
+					Int32List t22619_a = copy.getBuffer();
+					faces.add(FontFileTextMeasurer.read(family, faces.length, t22619_a, 0, copy.length.toSigned(32)));
 				} finally {
 					copy.dispose();
 				}
@@ -105,20 +105,20 @@ final class FontFileTextMeasurer implements ITextMeasurer {
 			}
 		}
 		double scale = font.size / (face!.unitsPerEm.toDouble());
-		TextMetrics t21675_new = TextMetrics.ofDoubleDoubleDouble((units.toDouble()) * scale, (face!.ascent.toDouble()) * scale, (face!.descent.toDouble()) * scale);
-		t21675_new.xHeight = (face!.xHeight.toDouble()) * scale;
-		return t21675_new;
+		TextMetrics t22621_new = TextMetrics.ofDoubleDoubleDouble((units.toDouble()) * scale, (face!.ascent.toDouble()) * scale, (face!.descent.toDouble()) * scale);
+		t22621_new.xHeight = (face!.xHeight.toDouble()) * scale;
+		return t22621_new;
 	}
 
 	int faceIndexIntFontStyle(int weight, int style) {
 		Int32List order_a = (style == 1) ? (Int32List.fromList([1, 2, 0])) : ((style == 2) ? (Int32List.fromList([2, 1, 0])) : (Int32List.fromList([0, 2, 1])));
 		int order_o = 0;
 		int order_n = 3;
-		Int32List t21676_a = order_a;
-		int t21677_o = order_o;
-		int t21678_n = order_n;
-		for (int t21679_i = 0; t21679_i < t21678_n; t21679_i++) {
-			int wanted = t21676_a[t21677_o + t21679_i];
+		Int32List t22622_a = order_a;
+		int t22623_o = order_o;
+		int t22624_n = order_n;
+		for (int t22625_i = 0; t22625_i < t22624_n; t22625_i++) {
+			int wanted = t22622_a[t22623_o + t22625_i];
 			{
 				int best = -1;
 				for (int i = 0; i < this._faces.length; i++) {
@@ -157,9 +157,9 @@ final class FontFileTextMeasurer implements ITextMeasurer {
 	static OpenTypeFont read(String family, int index, Int32List file_a, int file_o, int file_n) {
 		try {
 			return OpenTypeFont.read(file_a, file_o, file_n);
-		} catch (t21680_e) {
-			if (t21680_e is InvalidDataException) {
-				InvalidDataException exception = t21680_e;
+		} catch (t22626_e) {
+			if (t22626_e is InvalidDataException) {
+				InvalidDataException exception = t22626_e;
 				throw InvalidDataException("InvalidDataException");
 			} else {
 				rethrow;

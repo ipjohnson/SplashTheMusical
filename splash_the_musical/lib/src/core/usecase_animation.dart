@@ -11,43 +11,43 @@ abstract final class UsecaseAnimation {
 		if ((db = UsecaseModelBuilder.build(document)) == null) {
 			return AnimationScope.graph("use case diagram", elements, children, null, false, null, null, null, null);
 		}
-		List<UsecaseDbActor> t16508_l = db!.actors;
-		int t16509_n = t16508_l.length;
-		for (int t16510_i = 0; t16510_i < t16509_n; t16510_i++) {
-			UsecaseDbActor actor = t16508_l[t16510_i];
+		List<UsecaseDbActor> t16677_l = db!.actors;
+		int t16678_n = t16677_l.length;
+		for (int t16679_i = 0; t16679_i < t16678_n; t16679_i++) {
+			UsecaseDbActor actor = t16677_l[t16679_i];
 			{
 				elements.add(UsecaseAnimation.element(actor.id, 0, actor.label.text, actor.classes));
 			}
 		}
-		List<UsecaseDbUseCase> t16511_l = db!.useCases;
-		int t16512_n = t16511_l.length;
-		for (int t16513_i = 0; t16513_i < t16512_n; t16513_i++) {
-			UsecaseDbUseCase useCase = t16511_l[t16513_i];
+		List<UsecaseDbUseCase> t16680_l = db!.useCases;
+		int t16681_n = t16680_l.length;
+		for (int t16682_i = 0; t16682_i < t16681_n; t16682_i++) {
+			UsecaseDbUseCase useCase = t16680_l[t16682_i];
 			{
 				elements.add(UsecaseAnimation.element(useCase.id, 0, useCase.label.text, useCase.classes));
 			}
 		}
-		List<UsecaseDbJson> t16514_l = db!.jsonNodes;
-		int t16515_n = t16514_l.length;
-		for (int t16516_i = 0; t16516_i < t16515_n; t16516_i++) {
-			UsecaseDbJson json = t16514_l[t16516_i];
+		List<UsecaseDbJson> t16683_l = db!.jsonNodes;
+		int t16684_n = t16683_l.length;
+		for (int t16685_i = 0; t16685_i < t16684_n; t16685_i++) {
+			UsecaseDbJson json = t16683_l[t16685_i];
 			{
 				elements.add(UsecaseAnimation.element(json.id, 0, json.id, json.classes));
 			}
 		}
-		List<UsecaseDbBoundary> t16517_l = db!.boundaries;
-		int t16518_n = t16517_l.length;
-		for (int t16519_i = 0; t16519_i < t16518_n; t16519_i++) {
-			UsecaseDbBoundary boundary = t16517_l[t16519_i];
+		List<UsecaseDbBoundary> t16686_l = db!.boundaries;
+		int t16687_n = t16686_l.length;
+		for (int t16688_i = 0; t16688_i < t16687_n; t16688_i++) {
+			UsecaseDbBoundary boundary = t16686_l[t16688_i];
 			{
 				elements.add(UsecaseAnimation.element(boundary.id, 1, boundary.label.text, boundary.classes));
 				dictionaryTryAdd(children, boundary.id, boundary.members);
 			}
 		}
-		List<UsecaseDbRelationship> t16520_l = db!.relationships;
-		int t16521_n = t16520_l.length;
-		for (int t16522_i = 0; t16522_i < t16521_n; t16522_i++) {
-			UsecaseDbRelationship relationship = t16520_l[t16522_i];
+		List<UsecaseDbRelationship> t16689_l = db!.relationships;
+		int t16690_n = t16689_l.length;
+		for (int t16691_i = 0; t16691_i < t16690_n; t16691_i++) {
+			UsecaseDbRelationship relationship = t16689_l[t16691_i];
 			{
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(relationship.id, 2), relationship.explicitId ? relationship.id : null, (relationship.label == null) ? "" : relationship.label!.text, relationship.source, relationship.target, relationship.classes));
 			}
@@ -57,15 +57,15 @@ abstract final class UsecaseAnimation {
 
 	static AnimationTarget target(UsecaseLayout layout, MermaidConfig config, AnimationElement element) {
 		bool hasClass(String classes, String name) {
-			Uint16List t16523_a = chars(classes);
-			int t16524_o = 0;
-			int t16525_n = classes.length;
-			int t16526_c = 32;
-			int t16527_s = 0;
-			int t16528_e = CharSpan.splitEnd(t16523_a, t16524_o, t16525_n, t16527_s, t16526_c);
-			for (; t16527_s <= t16525_n; t16527_s = t16528_e + 1, t16528_e = CharSpan.splitEnd(t16523_a, t16524_o, t16525_n, t16527_s, t16526_c)) {
+			Uint16List t16692_a = chars(classes);
+			int t16693_o = 0;
+			int t16694_n = classes.length;
+			int t16695_c = 32;
+			int t16696_s = 0;
+			int t16697_e = CharSpan.splitEnd(t16692_a, t16693_o, t16694_n, t16696_s, t16695_c);
+			for (; t16696_s <= t16694_n; t16696_s = t16697_e + 1, t16697_e = CharSpan.splitEnd(t16692_a, t16693_o, t16694_n, t16696_s, t16695_c)) {
 				{
-					if (CharSpan.sequenceEqual(chars(classes), t16527_s, t16528_e - t16527_s, chars(name), 0, name.length)) {
+					if (CharSpan.sequenceEqual(chars(classes), t16696_s, t16697_e - t16696_s, chars(name), 0, name.length)) {
 						return true;
 					}
 				}
@@ -85,9 +85,9 @@ abstract final class UsecaseAnimation {
 		String? variable = hasClass(edge!.classes, "relationship-include") ? "usecaseIncludeLine" : (hasClass(edge!.classes, "relationship-extend") ? "usecaseExtendLine" : null);
 		String? stroke = null;
 		if ((variable != null) && ((stroke = theme(config, variable!)) != null)) {
-			AnimationTarget t16533_new = target.copy();
-			t16533_new.stroke = stroke!;
-			return t16533_new;
+			AnimationTarget t16702_new = target.copy();
+			t16702_new.stroke = stroke!;
+			return t16702_new;
 		}
 		return target;
 	}

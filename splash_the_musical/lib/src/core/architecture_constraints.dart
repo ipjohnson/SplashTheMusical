@@ -6,43 +6,43 @@ abstract final class ArchitectureConstraints {
 
 	static FcoseConstraints of(ArchitectureDocument document, double gap) {
 		Map<String, (String?, List<ArchitectureEdge>)> nodes = ArchitectureConstraints.nodes(document);
-		(List<Map<String, (int, int)>>, Map<(String, String), String>) t6655_t = ArchitectureConstraints.dataStructures(nodes);
-		List<Map<String, (int, int)>>? spatialMaps = t6655_t.$1;
-		Map<(String, String), String>? groupAlignments = t6655_t.$2;
-		(List<List<String>>, List<List<String>>) t6656_t = ArchitectureConstraints.alignments(nodes, spatialMaps!, groupAlignments!, document.alignments);
-		List<List<String>>? horizontal = t6656_t.$1;
-		List<List<String>>? vertical = t6656_t.$2;
+		(List<Map<String, (int, int)>>, Map<(String, String), String>) t6707_t = ArchitectureConstraints.dataStructures(nodes);
+		List<Map<String, (int, int)>>? spatialMaps = t6707_t.$1;
+		Map<(String, String), String>? groupAlignments = t6707_t.$2;
+		(List<List<String>>, List<List<String>>) t6708_t = ArchitectureConstraints.alignments(nodes, spatialMaps!, groupAlignments!, document.alignments);
+		List<List<String>>? horizontal = t6708_t.$1;
+		List<List<String>>? vertical = t6708_t.$2;
 		List<FcoseRelativeConstraint> relative = <FcoseRelativeConstraint>[];
 		ArchitectureConstraints.addRelativeConstraints(relative, spatialMaps!, document.alignments, gap);
-		FcoseConstraints t6657_new = FcoseConstraints();
-		t6657_new.horizontal = horizontal!;
-		t6657_new.vertical = vertical!;
-		t6657_new.relative = relative;
-		return t6657_new;
+		FcoseConstraints t6709_new = FcoseConstraints();
+		t6709_new.horizontal = horizontal!;
+		t6709_new.vertical = vertical!;
+		t6709_new.relative = relative;
+		return t6709_new;
 	}
 
 	static Map<String, (String?, List<ArchitectureEdge>)> nodes(ArchitectureDocument document) {
 		Map<String, (String?, List<ArchitectureEdge>)> nodes = <String, (String?, List<ArchitectureEdge>)>{};
-		List<ArchitectureService> t6658_l = document.services;
-		int t6659_n = t6658_l.length;
-		for (int t6660_i = 0; t6660_i < t6659_n; t6660_i++) {
-			ArchitectureService service = t6658_l[t6660_i];
+		List<ArchitectureService> t6710_l = document.services;
+		int t6711_n = t6710_l.length;
+		for (int t6712_i = 0; t6712_i < t6711_n; t6712_i++) {
+			ArchitectureService service = t6710_l[t6712_i];
 			{
 				nodes[service.id] = (service.parent, <ArchitectureEdge>[]);
 			}
 		}
-		List<ArchitectureJunction> t6661_l = document.junctions;
-		int t6662_n = t6661_l.length;
-		for (int t6663_i = 0; t6663_i < t6662_n; t6663_i++) {
-			ArchitectureJunction junction = t6661_l[t6663_i];
+		List<ArchitectureJunction> t6713_l = document.junctions;
+		int t6714_n = t6713_l.length;
+		for (int t6715_i = 0; t6715_i < t6714_n; t6715_i++) {
+			ArchitectureJunction junction = t6713_l[t6715_i];
 			{
 				nodes[junction.id] = (junction.parent, <ArchitectureEdge>[]);
 			}
 		}
-		List<ArchitectureEdge> t6664_l = document.edges;
-		int t6665_n = t6664_l.length;
-		for (int t6666_i = 0; t6666_i < t6665_n; t6666_i++) {
-			ArchitectureEdge edge = t6664_l[t6666_i];
+		List<ArchitectureEdge> t6716_l = document.edges;
+		int t6717_n = t6716_l.length;
+		for (int t6718_i = 0; t6718_i < t6717_n; t6718_i++) {
+			ArchitectureEdge edge = t6716_l[t6718_i];
 			{
 				List<(String?, List<ArchitectureEdge>)?> lhs = List<(String?, List<ArchitectureEdge>)?>.filled(1, null);
 				List<(String?, List<ArchitectureEdge>)?> rhs = List<(String?, List<ArchitectureEdge>)?>.filled(1, null);
@@ -58,15 +58,15 @@ abstract final class ArchitectureConstraints {
 	static (List<Map<String, (int, int)>>, Map<(String, String), String>) dataStructures(Map<String, (String?, List<ArchitectureEdge>)> nodes) {
 		Map<(String, String), String> groupAlignments = <(String, String), String>{};
 		Map<String, Map<String, String>> adjacency = <String, Map<String, String>>{};
-		for (final MapEntry(key: id, value: t6667_k) in nodes.entries) {
-			String? node_1 = t6667_k.$1;
-			List<ArchitectureEdge> node_2 = t6667_k.$2;
+		for (final MapEntry(key: id, value: t6719_k) in nodes.entries) {
+			String? node_1 = t6719_k.$1;
+			List<ArchitectureEdge> node_2 = t6719_k.$2;
 			{
 				Map<String, String> directions = <String, String>{};
-				List<ArchitectureEdge> t6668_l = node_2;
-				int t6669_n = t6668_l.length;
-				for (int t6670_i = 0; t6670_i < t6669_n; t6670_i++) {
-					ArchitectureEdge edge = t6668_l[t6670_i];
+				List<ArchitectureEdge> t6720_l = node_2;
+				int t6721_n = t6720_l.length;
+				for (int t6722_i = 0; t6722_i < t6721_n; t6722_i++) {
+					ArchitectureEdge edge = t6720_l[t6722_i];
 					{
 						List<(String?, List<ArchitectureEdge>)?> l = List<(String?, List<ArchitectureEdge>)?>.filled(1, null);
 						String? lhsGroup = (dictionaryTryGetValue<String, (String?, List<ArchitectureEdge>)>(nodes, edge.lhsId, l, null)) ? l[0]!.$1 : null;
@@ -112,9 +112,9 @@ abstract final class ArchitectureConstraints {
 				String id = queue.dequeue();
 				visited.add(id);
 				dictionaryRemove(notVisited, id);
-				(int, int) t6676_t = dictionaryGet<String, (int, int)>(spatialMap, id);
-				int position_1 = t6676_t.$1;
-				int position_2 = t6676_t.$2;
+				(int, int) t6728_t = dictionaryGet<String, (int, int)>(spatialMap, id);
+				int position_1 = t6728_t.$1;
+				int position_2 = t6728_t.$2;
 				for (final MapEntry(key: pair, value: other) in (dictionaryGet<String, Map<String, String>>(adjacency, id)).entries) {
 					{
 						if (!visited.contains(other)) {
@@ -132,25 +132,25 @@ abstract final class ArchitectureConstraints {
 	static (List<List<String>>, List<List<String>>) alignments(Map<String, (String?, List<ArchitectureEdge>)> nodes, List<Map<String, (int, int)>> spatialMaps, Map<(String, String), String> groupAlignments, List<ArchitectureAlignment> hints) {
 		List<List<String>> horizontalRaw = <List<String>>[];
 		List<List<String>> verticalRaw = <List<String>>[];
-		List<Map<String, (int, int)>> t6678_l = spatialMaps;
-		int t6679_n = t6678_l.length;
-		for (int t6680_i = 0; t6680_i < t6679_n; t6680_i++) {
-			Map<String, (int, int)> spatialMap = t6678_l[t6680_i];
+		List<Map<String, (int, int)>> t6730_l = spatialMaps;
+		int t6731_n = t6730_l.length;
+		for (int t6732_i = 0; t6732_i < t6731_n; t6732_i++) {
+			Map<String, (int, int)> spatialMap = t6730_l[t6732_i];
 			{
 				Map<int, Map<String, List<String>>> horizontalAlignments = <int, Map<String, List<String>>>{};
 				Map<int, Map<String, List<String>>> verticalAlignments = <int, Map<String, List<String>>>{};
-				for (final MapEntry(key: id, value: t6681_k) in spatialMap.entries) {
-					int x = t6681_k.$1;
-					int y = t6681_k.$2;
+				for (final MapEntry(key: id, value: t6733_k) in spatialMap.entries) {
+					int x = t6733_k.$1;
+					int y = t6733_k.$2;
 					{
 						List<(String?, List<ArchitectureEdge>)?> node = List<(String?, List<ArchitectureEdge>)?>.filled(1, null);
 						String? parent = null;
 						String group = ((dictionaryTryGetValue<String, (String?, List<ArchitectureEdge>)>(nodes, id, node, null)) && ((parent = node[0]!.$1) != null)) ? parent! : "default";
-						List<Map<String, List<String>>?> t6683_a = <Map<String, List<String>>?>[ArchitectureConstraints.getOrAdd(horizontalAlignments, y), ArchitectureConstraints.getOrAdd(verticalAlignments, x)];
-						int t6684_o = 0;
-						int t6685_n = 2;
-						for (int t6686_i = 0; t6686_i < t6685_n; t6686_i++) {
-							Map<String, List<String>> alignment = t6683_a[t6684_o + t6686_i]!;
+						List<Map<String, List<String>>?> t6735_a = <Map<String, List<String>>?>[ArchitectureConstraints.getOrAdd(horizontalAlignments, y), ArchitectureConstraints.getOrAdd(verticalAlignments, x)];
+						int t6736_o = 0;
+						int t6737_n = 2;
+						for (int t6738_i = 0; t6738_i < t6737_n; t6738_i++) {
+							Map<String, List<String>> alignment = t6735_a[t6736_o + t6738_i]!;
 							{
 								List<List<String>?> list = List<List<String>?>.filled(1, null);
 								if (!(dictionaryTryGetValue<String, List<String>>(alignment, group, list, null))) {
@@ -167,21 +167,21 @@ abstract final class ArchitectureConstraints {
 			}
 		}
 		Set<String> declared = <String>{};
-		List<ArchitectureAlignment> t6688_l = hints;
-		int t6689_n = t6688_l.length;
-		for (int t6690_i = 0; t6690_i < t6689_n; t6690_i++) {
-			ArchitectureAlignment hint = t6688_l[t6690_i];
+		List<ArchitectureAlignment> t6740_l = hints;
+		int t6741_n = t6740_l.length;
+		for (int t6742_i = 0; t6742_i < t6741_n; t6742_i++) {
+			ArchitectureAlignment hint = t6740_l[t6742_i];
 			{
-				List<String> t6691_b = hint.members;
-				declared.addAll(t6691_b);
+				List<String> t6743_b = hint.members;
+				declared.addAll(t6743_b);
 			}
 		}
 		List<List<String>> horizontal = ArchitectureConstraints.undeclared(horizontalRaw, declared);
 		List<List<String>> vertical = ArchitectureConstraints.undeclared(verticalRaw, declared);
-		List<ArchitectureAlignment> t6692_l = hints;
-		int t6693_n = t6692_l.length;
-		for (int t6694_i = 0; t6694_i < t6693_n; t6694_i++) {
-			ArchitectureAlignment hint = t6692_l[t6694_i];
+		List<ArchitectureAlignment> t6744_l = hints;
+		int t6745_n = t6744_l.length;
+		for (int t6746_i = 0; t6746_i < t6745_n; t6746_i++) {
+			ArchitectureAlignment hint = t6744_l[t6746_i];
 			{
 				if (hint.members.length < 2) {
 					continue;
@@ -202,10 +202,10 @@ abstract final class ArchitectureConstraints {
 	}
 
 	static void addAligned(List<List<String>> raw, List<List<String>> flattened) {
-		List<List<String>> t6695_l = flattened;
-		int t6696_n = t6695_l.length;
-		for (int t6697_i = 0; t6697_i < t6696_n; t6697_i++) {
-			List<String> ids = t6695_l[t6697_i];
+		List<List<String>> t6747_l = flattened;
+		int t6748_n = t6747_l.length;
+		for (int t6749_i = 0; t6749_i < t6748_n; t6749_i++) {
+			List<String> ids = t6747_l[t6749_i];
 			{
 				if (ids.length > 1) {
 					raw.add(ids);
@@ -216,16 +216,16 @@ abstract final class ArchitectureConstraints {
 
 	static List<List<String>> undeclared(List<List<String>> raw, Set<String> declared) {
 		List<List<String>> kept = <List<String>>[];
-		List<List<String>> t6698_l = raw;
-		int t6699_n = t6698_l.length;
-		for (int t6700_i = 0; t6700_i < t6699_n; t6700_i++) {
-			List<String> ids = t6698_l[t6700_i];
+		List<List<String>> t6750_l = raw;
+		int t6751_n = t6750_l.length;
+		for (int t6752_i = 0; t6752_i < t6751_n; t6752_i++) {
+			List<String> ids = t6750_l[t6752_i];
 			{
 				bool any = false;
-				List<String> t6701_l = ids;
-				int t6702_n = t6701_l.length;
-				for (int t6703_i = 0; t6703_i < t6702_n; t6703_i++) {
-					String id = t6701_l[t6703_i];
+				List<String> t6753_l = ids;
+				int t6754_n = t6753_l.length;
+				for (int t6755_i = 0; t6755_i < t6754_n; t6755_i++) {
+					String id = t6753_l[t6755_i];
 					{
 						if (declared.contains(id)) {
 							any = true;
@@ -276,10 +276,10 @@ abstract final class ArchitectureConstraints {
 
 	static void addRelativeConstraints(List<FcoseRelativeConstraint> constraints, List<Map<String, (int, int)>> spatialMaps, List<ArchitectureAlignment> hints, double gap) {
 		Set<(String, String)> declaredPairs = <(String, String)>{};
-		List<ArchitectureAlignment> t6705_l = hints;
-		int t6706_n = t6705_l.length;
-		for (int t6707_i = 0; t6707_i < t6706_n; t6707_i++) {
-			ArchitectureAlignment hint = t6705_l[t6707_i];
+		List<ArchitectureAlignment> t6757_l = hints;
+		int t6758_n = t6757_l.length;
+		for (int t6759_i = 0; t6759_i < t6758_n; t6759_i++) {
+			ArchitectureAlignment hint = t6757_l[t6759_i];
 			{
 				for (int i = 0; i < (hint.members.length - 1); i++) {
 					String? a = hint.members[i];
@@ -293,15 +293,15 @@ abstract final class ArchitectureConstraints {
 		List<(int, int, int)?> directions_a = <(int, int, int)?>[(76, -1, 0), (82, 1, 0), (84, 0, 1), (66, 0, -1)];
 		int directions_o = 0;
 		int directions_n = 4;
-		List<Map<String, (int, int)>> t6708_l = spatialMaps;
-		int t6709_n = t6708_l.length;
-		for (int t6710_i = 0; t6710_i < t6709_n; t6710_i++) {
-			Map<String, (int, int)> spatialMap = t6708_l[t6710_i];
+		List<Map<String, (int, int)>> t6760_l = spatialMaps;
+		int t6761_n = t6760_l.length;
+		for (int t6762_i = 0; t6762_i < t6761_n; t6762_i++) {
+			Map<String, (int, int)> spatialMap = t6760_l[t6762_i];
 			{
 				Map<(int, int), String> inverse = <(int, int), String>{};
-				for (final MapEntry(key: id, value: t6711_k) in spatialMap.entries) {
-					int position_1 = t6711_k.$1;
-					int position_2 = t6711_k.$2;
+				for (final MapEntry(key: id, value: t6763_k) in spatialMap.entries) {
+					int position_1 = t6763_k.$1;
+					int position_2 = t6763_k.$2;
 					{
 						inverse[(position_1, position_2)] = id;
 					}
@@ -310,22 +310,22 @@ abstract final class ArchitectureConstraints {
 				queue.enqueue((0, 0));
 				Set<(int, int)> visited = <(int, int)>{};
 				while (queue.count > 0) {
-					(int, int) t6713_t = queue.dequeue();
-					int current_1 = t6713_t.$1;
-					int current_2 = t6713_t.$2;
+					(int, int) t6765_t = queue.dequeue();
+					int current_1 = t6765_t.$1;
+					int current_2 = t6765_t.$2;
 					visited.add((current_1, current_2));
 					List<String?> currentId = List<String?>.filled(1, null);
 					if (!(dictionaryTryGetValue<(int, int), String>(inverse, (current_1, current_2), currentId, null))) {
 						continue;
 					}
-					List<(int, int, int)?> t6714_a = directions_a;
-					int t6715_o = directions_o;
-					int t6716_n = directions_n;
-					for (int t6717_i = 0; t6717_i < t6716_n; t6717_i++) {
-						(int, int, int) t6718_e = t6714_a[t6715_o + t6717_i]!;
-						int direction_1 = t6718_e.$1;
-						int direction_2 = t6718_e.$2;
-						int direction_3 = t6718_e.$3;
+					List<(int, int, int)?> t6766_a = directions_a;
+					int t6767_o = directions_o;
+					int t6768_n = directions_n;
+					for (int t6769_i = 0; t6769_i < t6768_n; t6769_i++) {
+						(int, int, int) t6770_e = t6766_a[t6767_o + t6769_i]!;
+						int direction_1 = t6770_e.$1;
+						int direction_2 = t6770_e.$2;
+						int direction_3 = t6770_e.$3;
 						{
 							int dir = direction_1;
 							int next_1 = current_1 + direction_2;
@@ -359,9 +359,9 @@ abstract final class ArchitectureConstraints {
 	}
 
 	static (int, int) shift((int, int) position, String pair) {
-		(int, int) t6720_t = position;
-		int x = t6720_t.$1;
-		int y = t6720_t.$2;
+		(int, int) t6772_t = position;
+		int x = t6772_t.$1;
+		int y = t6772_t.$2;
 		int lhs = pair.codeUnitAt(0);
 		int rhs = pair.codeUnitAt(1);
 		if ((lhs == 76) || (lhs == 82)) {

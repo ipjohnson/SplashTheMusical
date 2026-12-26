@@ -10,10 +10,10 @@ abstract final class PieArc {
 
 	static List<PieAngles?> pie(List<double> values) {
 		double sum = 0.0;
-		List<double> t13364_l = values;
-		int t13365_n = t13364_l.length;
-		for (int t13366_i = 0; t13366_i < t13365_n; t13366_i++) {
-			double value = t13364_l[t13366_i];
+		List<double> t13533_l = values;
+		int t13534_n = t13533_l.length;
+		for (int t13535_i = 0; t13535_i < t13534_n; t13535_i++) {
+			double value = t13533_l[t13535_i];
 			{
 				if (value > 0.0) {
 					sum += value;
@@ -41,10 +41,10 @@ abstract final class PieArc {
 		double da = (a1 - a0).abs();
 		bool cw = a1 > a0;
 		if (r1 < r0) {
-			double t13367_d = r1;
-			double t13368_d = r0;
-			r0 = t13367_d;
-			r1 = t13368_d;
+			double t13536_d = r1;
+			double t13537_d = r0;
+			r0 = t13536_d;
+			r1 = t13537_d;
 		}
 		if (!(r1 > 1E-12)) {
 			path.moveTo(0.0, 0.0);

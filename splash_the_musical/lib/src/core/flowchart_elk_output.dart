@@ -19,18 +19,18 @@ final class FlowchartElkOutput {
 				this.vertices[id] = vertex;
 			}
 		}
-		List<FlowNode> t10134_l = graph.layoutNodes;
-		int t10135_n = t10134_l.length;
-		for (int t10136_i = 0; t10136_i < t10135_n; t10136_i++) {
-			FlowNode node = t10134_l[t10136_i];
+		List<FlowNode> t10003_l = graph.layoutNodes;
+		int t10004_n = t10003_l.length;
+		for (int t10005_i = 0; t10005_i < t10004_n; t10005_i++) {
+			FlowNode node = t10003_l[t10005_i];
 			{
 				this.nodeById[node.id] = node;
 			}
 		}
-		List<FlowEdge> t10137_l = graph.layoutEdges;
-		int t10138_n = t10137_l.length;
-		for (int t10139_i = 0; t10139_i < t10138_n; t10139_i++) {
-			FlowEdge edge = t10137_l[t10139_i];
+		List<FlowEdge> t10006_l = graph.layoutEdges;
+		int t10007_n = t10006_l.length;
+		for (int t10008_i = 0; t10008_i < t10007_n; t10008_i++) {
+			FlowEdge edge = t10006_l[t10008_i];
 			{
 				this.edgeById[edge.id] = edge;
 			}

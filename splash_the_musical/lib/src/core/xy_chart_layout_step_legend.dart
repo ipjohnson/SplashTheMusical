@@ -44,9 +44,9 @@ final class XyChartLayoutStepLegend {
 		for (int i = 0; i < this._visible.length; i++) {
 			titles[i] = this._visible[i].data.title;
 		}
-		(double, double) t17833_t = this.measure.max(titles.cast<String>(), fontSize);
-		double text_1 = t17833_t.$1;
-		double text_2 = t17833_t.$2;
+		(double, double) t18000_t = this.measure.max(titles.cast<String>(), fontSize);
+		double text_1 = t18000_t.$1;
+		double text_2 = t18000_t.$2;
 		double widthRequired = (((this.chart.legendPadding * 2.0) + this.markerSize) + this.markerSpacing) + text_1;
 		double heightRequired = ((this.chart.legendPadding * 2.0) + ((this._visible.length.toDouble()) * fontSize)) + (((this._visible.length - 1).toDouble()) * this.itemSpacing);
 		if ((widthRequired <= width) && (heightRequired <= height)) {

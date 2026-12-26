@@ -43,23 +43,23 @@ final class ErDiagramConfig {
 
 	static ErDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		ErDiagramConfig t5991_new = ErDiagramConfig();
-		t5991_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5991_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5991_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5991_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5991_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5991_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
-		t5991_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
-		t5991_new.layoutDirection = ConfigValues.readString(mapping.getItem("layoutDirection"));
-		t5991_new.minEntityWidth = ConfigValues.readNumber(mapping.getItem("minEntityWidth"));
-		t5991_new.minEntityHeight = ConfigValues.readNumber(mapping.getItem("minEntityHeight"));
-		t5991_new.entityPadding = ConfigValues.readNumber(mapping.getItem("entityPadding"));
-		t5991_new.nodeSpacing = ConfigValues.readNumber(mapping.getItem("nodeSpacing"));
-		t5991_new.rankSpacing = ConfigValues.readNumber(mapping.getItem("rankSpacing"));
-		t5991_new.stroke = ConfigValues.readString(mapping.getItem("stroke"));
-		t5991_new.fill = ConfigValues.readString(mapping.getItem("fill"));
-		t5991_new.fontSize = ConfigValues.readNumber(mapping.getItem("fontSize"));
-		return t5991_new;
+		ErDiagramConfig t6031_new = ErDiagramConfig();
+		t6031_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6031_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6031_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6031_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6031_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6031_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
+		t6031_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
+		t6031_new.layoutDirection = ConfigValues.readString(mapping.getItem("layoutDirection"));
+		t6031_new.minEntityWidth = ConfigValues.readNumber(mapping.getItem("minEntityWidth"));
+		t6031_new.minEntityHeight = ConfigValues.readNumber(mapping.getItem("minEntityHeight"));
+		t6031_new.entityPadding = ConfigValues.readNumber(mapping.getItem("entityPadding"));
+		t6031_new.nodeSpacing = ConfigValues.readNumber(mapping.getItem("nodeSpacing"));
+		t6031_new.rankSpacing = ConfigValues.readNumber(mapping.getItem("rankSpacing"));
+		t6031_new.stroke = ConfigValues.readString(mapping.getItem("stroke"));
+		t6031_new.fill = ConfigValues.readString(mapping.getItem("fill"));
+		t6031_new.fontSize = ConfigValues.readNumber(mapping.getItem("fontSize"));
+		return t6031_new;
 	}
 }

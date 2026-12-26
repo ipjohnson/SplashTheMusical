@@ -16,10 +16,10 @@ abstract final class RadarDb {
 		Float64List byAxis = Float64List(document.axes.length);
 		for (int i = 0; i < byAxis.length; i++) {
 			byAxis[i] = double.nan;
-			List<RadarEntry> t13756_l = entries;
-			int t13757_n = t13756_l.length;
-			for (int t13758_i = 0; t13758_i < t13757_n; t13758_i++) {
-				RadarEntry entry = t13756_l[t13758_i];
+			List<RadarEntry> t13925_l = entries;
+			int t13926_n = t13925_l.length;
+			for (int t13927_i = 0; t13927_i < t13926_n; t13927_i++) {
+				RadarEntry entry = t13925_l[t13927_i];
 				{
 					if (entry.axis == document.axes[i].name) {
 						byAxis[i] = entry.value;

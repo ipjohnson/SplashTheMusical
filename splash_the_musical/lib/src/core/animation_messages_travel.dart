@@ -44,22 +44,22 @@ final class AnimationMessagesTravel {
 	}
 
 	double get reach {
-		int t3229_s;
-		return ((t3229_s = this.travel.ends) == 1) ? 0.5 : ((t3229_s == 2) ? 0.7 : 1.0);
+		int t3230_s;
+		return ((t3230_s = this.travel.ends) == 1) ? 0.5 : ((t3230_s == 2) ? 0.7 : 1.0);
 	}
 
 	void lower() {
-		int? t3230_p;
-		if ((t3230_p = this.travel.link) != null) {
-			this.lowerLink(t3230_p!);
+		int? t3231_p;
+		if ((t3231_p = this.travel.link) != null) {
+			this.lowerLink(t3231_p!);
 		}
 		AnimationHighlight? highlight = null;
 		if ((highlight = this.travel.highlight) != null) {
 			this.lowerTrail(highlight!);
 		}
-		int? t3232_p;
-		if ((t3232_p = this.travel.stream) != null) {
-			this.lowerStream(t3232_p!);
+		int? t3233_p;
+		if ((t3233_p = this.travel.stream) != null) {
+			this.lowerStream(t3233_p!);
 		}
 		if (((this.travel.token != null) || (this.travel.becomes != null)) || (this.travel.dot != null)) {
 			this.lowerTokens();
@@ -67,16 +67,16 @@ final class AnimationMessagesTravel {
 	}
 
 	void lowerLink(int change) {
-		MessageOverlay t3233_new = MessageOverlay(this.name(this.link, "draw"), this.link, 3);
-		t3233_new.path = this.directed;
-		t3233_new.width = (this.target.strokeWidth > 0.0) ? this.target.strokeWidth : 1.0;
-		t3233_new.stroke = this.target.stroke;
-		MessageOverlay overlay = this.add(t3233_new);
+		MessageOverlay t3234_new = MessageOverlay(this.name(this.link, "draw"), this.link, 3);
+		t3234_new.path = this.directed;
+		t3234_new.width = (this.target.strokeWidth > 0.0) ? this.target.strokeWidth : 1.0;
+		t3234_new.stroke = this.target.stroke;
+		MessageOverlay overlay = this.add(t3234_new);
 		double cover = this.cover;
 		this.keys(overlay, 0, this.shown(this._begin, this._end));
-		(double, double) t3234_t = (change == 0) ? (cover, 0.0) : (0.0, cover);
-		double from = t3234_t.$1;
-		double to = t3234_t.$2;
+		(double, double) t3235_t = (change == 0) ? (cover, 0.0) : (0.0, cover);
+		double from = t3235_t.$1;
+		double to = t3235_t.$2;
 		this.keys(overlay, 6, <AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(this._begin, AnimationMessagesTravel.dash(cover, from), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(this._end, AnimationMessagesTravel.dash(cover, to), this.travel.ease)]);
 		List<AnimationKeyframe> linkKeys = (change == 0) ? (<AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(AnimationMessagesTravel.later(TimeSpan.subtraction(this._end, AnimationMessages.Step), this._begin), AnimationMessagesTravel.number(0.0), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(this._end, AnimationMessagesTravel.number(1.0), AnimationEase.linear)]) : (<AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(this._begin, AnimationMessagesTravel.number(1.0), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(TimeSpan.addition(this._begin, AnimationMessages.Step), AnimationMessagesTravel.number(0.0), AnimationEase.linear)]);
 		this.tracks.add(AnimationMessagesTravel.track(this._track.target, this.link, 0, linkKeys));
@@ -84,23 +84,23 @@ final class AnimationMessagesTravel {
 
 	void lowerTrail(AnimationHighlight highlight) {
 		AnimationToken? carried = this.travel.token ?? this.travel.becomes;
-		MessageOverlay t3235_new = MessageOverlay(this.name(this.link, "trail"), this.link, 1);
-		t3235_new.path = this.directed;
-		t3235_new.width = highlight.width;
-		t3235_new.opacity = highlight.opacity;
-		t3235_new.stroke = this.target.stroke;
-		t3235_new.token = AnimationToken("", (carried == null) ? null : carried!.role);
-		MessageOverlay overlay = this.add(t3235_new);
+		MessageOverlay t3236_new = MessageOverlay(this.name(this.link, "trail"), this.link, 1);
+		t3236_new.path = this.directed;
+		t3236_new.width = highlight.width;
+		t3236_new.opacity = highlight.opacity;
+		t3236_new.stroke = this.target.stroke;
+		t3236_new.token = AnimationToken("", (carried == null) ? null : carried!.role);
+		MessageOverlay overlay = this.add(t3236_new);
 		double cover = this.cover;
 		this.keys(overlay, 0, this.shown(this._begin, highlight.until));
 		List<(TimeSpan, double)> motion = this.motion();
 		List<AnimationKeyframe> dashes = <AnimationKeyframe>[];
-		List<(TimeSpan, double)> t3236_l = motion;
-		int t3237_n = t3236_l.length;
-		for (int t3238_i = 0; t3238_i < t3237_n; t3238_i++) {
-			(TimeSpan, double) t3239_e = t3236_l[t3238_i];
-			TimeSpan at = t3239_e.$1;
-			double along = t3239_e.$2;
+		List<(TimeSpan, double)> t3237_l = motion;
+		int t3238_n = t3237_l.length;
+		for (int t3239_i = 0; t3239_i < t3238_n; t3239_i++) {
+			(TimeSpan, double) t3240_e = t3237_l[t3239_i];
+			TimeSpan at = t3240_e.$1;
+			double along = t3240_e.$2;
 			{
 				dashes.add(AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(at, AnimationMessagesTravel.dash(cover, cover - along), AnimationEase.linear));
 			}
@@ -109,11 +109,11 @@ final class AnimationMessagesTravel {
 	}
 
 	void lowerStream(int rate) {
-		MessageOverlay t3240_new = MessageOverlay(this.name(this.link, "stream"), this.link, 2);
-		t3240_new.path = this.directed;
-		t3240_new.width = 4.0;
-		t3240_new.stroke = this.target.stroke;
-		MessageOverlay overlay = this.add(t3240_new);
+		MessageOverlay t3241_new = MessageOverlay(this.name(this.link, "stream"), this.link, 2);
+		t3241_new.path = this.directed;
+		t3241_new.width = 4.0;
+		t3241_new.stroke = this.target.stroke;
+		MessageOverlay overlay = this.add(t3241_new);
 		double spacing = AnimationMessagesTravel.spacing(rate);
 		List<AnimationKeyframe> keys = TimeSpan.greaterThan(this._begin, TimeSpan.zero) ? this.shown(this._begin, this._end) : (TimeSpan.lessThanOrEqual(TimeSpan.addition(this._end, AnimationMessages.Step), this.duration) ? (<AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(this._end, AnimationMessagesTravel.number(1.0), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(TimeSpan.addition(this._end, AnimationMessages.Step), AnimationMessagesTravel.number(0.0), AnimationEase.linear)]) : (<AnimationKeyframe>[]));
 		if (keys.length > 0) {
@@ -124,28 +124,28 @@ final class AnimationMessagesTravel {
 	}
 
 	void lowerTokens() {
-		(double, double) t3241_t = this.at(0.0);
-		double start_1 = t3241_t.$1;
-		double start_2 = t3241_t.$2;
+		(double, double) t3242_t = this.at(0.0);
+		double start_1 = t3242_t.$1;
+		double start_2 = t3242_t.$2;
 		List<(TimeSpan, double)> motion = this.motion();
-		(TimeSpan, double) t3242_t = motion[motion.length - 1];
-		TimeSpan arrived_1 = t3242_t.$1;
-		double arrived_2 = t3242_t.$2;
+		(TimeSpan, double) t3243_t = motion[motion.length - 1];
+		TimeSpan arrived_1 = t3243_t.$1;
+		double arrived_2 = t3243_t.$2;
 		List<AnimationKeyframe> translate = <AnimationKeyframe>[];
-		List<(TimeSpan, double)> t3243_l = motion;
-		int t3244_n = t3243_l.length;
-		for (int t3245_i = 0; t3245_i < t3244_n; t3245_i++) {
-			(TimeSpan, double) t3246_e = t3243_l[t3245_i];
-			TimeSpan at = t3246_e.$1;
-			double along = t3246_e.$2;
+		List<(TimeSpan, double)> t3244_l = motion;
+		int t3245_n = t3244_l.length;
+		for (int t3246_i = 0; t3246_i < t3245_n; t3246_i++) {
+			(TimeSpan, double) t3247_e = t3244_l[t3246_i];
+			TimeSpan at = t3247_e.$1;
+			double along = t3247_e.$2;
 			{
 				translate.add(AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(at, AnimationMessagesTravel.offset(this.at(along), (start_1, start_2)), AnimationEase.linear));
 			}
 		}
 		TimeSpan fallen = AnimationMessagesTravel.later(TimeSpan.addition(this._begin, AnimationMessagesTravel.scale(this.travel.duration, 0.75)), TimeSpan.addition(arrived_1, AnimationMessages.Step));
 		List<AnimationKeyframe> ending(TimeSpan shown) {
-			int t3247_s;
-			return ((t3247_s = this.travel.ends) == 1) ? (<AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(AnimationMessagesTravel.later(arrived_1, shown), AnimationMessagesTravel.number(1.0), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(fallen, AnimationMessagesTravel.number(0.0), AnimationEase.easeIn)]) : ((t3247_s == 2) ? this.hidden(AnimationMessagesTravel.later((this.travel.highlight == null) ? this._end : this.travel.highlight!.until, shown)) : (<AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(AnimationMessagesTravel.later(TimeSpan.subtraction(this._end, AnimationMessages.Step), shown), AnimationMessagesTravel.number(1.0), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(this._end, AnimationMessagesTravel.number(0.0), AnimationEase.linear)]));
+			int t3248_s;
+			return ((t3248_s = this.travel.ends) == 1) ? (<AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(AnimationMessagesTravel.later(arrived_1, shown), AnimationMessagesTravel.number(1.0), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(fallen, AnimationMessagesTravel.number(0.0), AnimationEase.easeIn)]) : ((t3248_s == 2) ? this.hidden(AnimationMessagesTravel.later((this.travel.highlight == null) ? this._end : this.travel.highlight!.until, shown)) : (<AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(AnimationMessagesTravel.later(TimeSpan.subtraction(this._end, AnimationMessages.Step), shown), AnimationMessagesTravel.number(1.0), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(this._end, AnimationMessagesTravel.number(0.0), AnimationEase.linear)]));
 		}
 		if (this.travel.ends == 1) {
 			AnimationPoint dropped = AnimationMessagesTravel.offset(this.at(arrived_2), (start_1, start_2));
@@ -169,13 +169,13 @@ final class AnimationMessagesTravel {
 	}
 
 	MessageOverlay tokenOverlay(AnimationToken token, (double, double) start) {
-		MessageOverlay t3249_new = MessageOverlay(this.name(this.link, "token"), this.link, 0);
-		t3249_new.token = token;
-		t3249_new.radius = (this.travel.dot == null) ? AnimationDot.default_.radius : this.travel.dot!.radius;
-		t3249_new.fill = (this.travel.dot == null) ? null : this.travel.dot!.fill;
-		t3249_new.start = start;
-		t3249_new.stroke = this.target.stroke;
-		return t3249_new;
+		MessageOverlay t3250_new = MessageOverlay(this.name(this.link, "token"), this.link, 0);
+		t3250_new.token = token;
+		t3250_new.radius = (this.travel.dot == null) ? AnimationDot.default_.radius : this.travel.dot!.radius;
+		t3250_new.fill = (this.travel.dot == null) ? null : this.travel.dot!.fill;
+		t3250_new.start = start;
+		t3250_new.stroke = this.target.stroke;
+		return t3250_new;
 	}
 
 	List<(TimeSpan, double)> motion() {
@@ -221,10 +221,10 @@ final class AnimationMessagesTravel {
 
 	void keys(MessageOverlay overlay, int property, List<AnimationKeyframe> keys) {
 		List<AnimationKeyframe> kept = <AnimationKeyframe>[];
-		List<AnimationKeyframe> t3250_l = keys;
-		int t3251_n = t3250_l.length;
-		for (int t3252_i = 0; t3252_i < t3251_n; t3252_i++) {
-			AnimationKeyframe key = t3250_l[t3252_i];
+		List<AnimationKeyframe> t3251_l = keys;
+		int t3252_n = t3251_l.length;
+		for (int t3253_i = 0; t3253_i < t3252_n; t3253_i++) {
+			AnimationKeyframe key = t3251_l[t3253_i];
 			{
 				if ((kept.length > 0) && TimeSpan.lessThanOrEqual(key.at, kept[kept.length - 1].at)) {
 					AnimationKeyframe merged = kept[kept.length - 1].copy();
@@ -274,13 +274,13 @@ final class AnimationMessagesTravel {
 	}
 
 	static AnimationTrack track(String target, AnimationElement element, int property, List<AnimationKeyframe> keys) {
-		AnimationTrack t3253_new = AnimationTrack();
-		t3253_new.target = target;
-		t3253_new.elements = <AnimationElement>[element];
-		t3253_new.property = property;
-		t3253_new.keyframes = keys;
-		t3253_new.begin = keys[0].at;
-		t3253_new.end = keys[keys.length - 1].at;
-		return t3253_new;
+		AnimationTrack t3254_new = AnimationTrack();
+		t3254_new.target = target;
+		t3254_new.elements = <AnimationElement>[element];
+		t3254_new.property = property;
+		t3254_new.keyframes = keys;
+		t3254_new.begin = keys[0].at;
+		t3254_new.end = keys[keys.length - 1].at;
+		return t3254_new;
 	}
 }

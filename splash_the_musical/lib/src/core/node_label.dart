@@ -19,11 +19,11 @@ final class NodeLabel {
 
 	static NodeLabel fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		NodeLabel t6001_new = NodeLabel();
-		t6001_new.width = ConfigValues.readNumber(mapping.getItem("width"));
-		t6001_new.height = ConfigValues.readNumber(mapping.getItem("height"));
-		t6001_new.x = ConfigValues.readNumber(mapping.getItem("x"));
-		t6001_new.y = ConfigValues.readNumber(mapping.getItem("y"));
-		return t6001_new;
+		NodeLabel t6041_new = NodeLabel();
+		t6041_new.width = ConfigValues.readNumber(mapping.getItem("width"));
+		t6041_new.height = ConfigValues.readNumber(mapping.getItem("height"));
+		t6041_new.x = ConfigValues.readNumber(mapping.getItem("x"));
+		t6041_new.y = ConfigValues.readNumber(mapping.getItem("y"));
+		return t6041_new;
 	}
 }

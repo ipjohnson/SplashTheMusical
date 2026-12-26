@@ -10,14 +10,14 @@ abstract final class UsecaseShapes {
 	}
 
 	static void draw(FlowchartMeasure measure, UsecaseNodeContent content, FlowNode node) {
-		int t17005_s = content.kind;
-		if (t17005_s == 0) {
+		int t17172_s = content.kind;
+		if (t17172_s == 0) {
 			UsecaseShapes.actor(measure, content, node);
-		} else if (t17005_s == 1) {
+		} else if (t17172_s == 1) {
 			UsecaseShapes.ellipse(measure, node);
-		} else if (t17005_s == 2) {
+		} else if (t17172_s == 2) {
 			UsecaseShapes.business(measure, content, node);
-		} else if (t17005_s == 3) {
+		} else if (t17172_s == 3) {
 			UsecaseShapes.jsonTable(measure, content, node);
 		} else {
 			throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, "No such shape: usecaseSystemBoundary. Please check your syntax.", 0, 0));
@@ -47,35 +47,35 @@ abstract final class UsecaseShapes {
 		List<ShapeElement> glyph = <ShapeElement>[];
 		ShapeBounds? picture = null;
 		String variantClass;
-		String t17007_s = content.actorType;
-		if (t17007_s == "hollow") {
+		String t17174_s = content.actorType;
+		if (t17174_s == "hollow") {
 			variantClass = "usecase-actor-hollow";
-			ShapeElement t17008_new = ShapeElement();
-			t17008_new.kind = 3;
-			t17008_new.class_ = "usecase-actor-hollow-head";
-			t17008_new.x = 0.0;
-			t17008_new.y = -23.0;
-			t17008_new.rx = 9.0;
-			t17008_new.unpainted = true;
-			t17008_new.attributes = UsecaseShapes.NoFill.cast<(String, String)>();
-			glyph.add(t17008_new);
+			ShapeElement t17175_new = ShapeElement();
+			t17175_new.kind = 3;
+			t17175_new.class_ = "usecase-actor-hollow-head";
+			t17175_new.x = 0.0;
+			t17175_new.y = -23.0;
+			t17175_new.rx = 9.0;
+			t17175_new.unpainted = true;
+			t17175_new.attributes = UsecaseShapes.NoFill.cast<(String, String)>();
+			glyph.add(t17175_new);
 			glyph.add(UsecaseShapes.path("M -22 -10 H 22 V 0 H 6 L 22 17 L 13 28 L 0 13 L -13 28 L -22 17 L -6 0 H -22 Z", "usecase-actor-hollow-body", UsecaseShapes.NoFill));
-		} else if (t17007_s == "awesome") {
+		} else if (t17174_s == "awesome") {
 			variantClass = "usecase-actor-awesome";
 			glyph.add(UsecaseShapes.path("M 0 -34 C 7.18 -34 13 -28.18 13 -21 C 13 -13.82 7.18 -8 0 -8 C -7.18 -8 -13 -13.82 -13 -21 C -13 -28.18 -7.18 -34 0 -34 Z M -24 25 C -24 7 -14 -3 0 -3 C 14 -3 24 7 24 25 C 24 28 21 30 18 30 H -18 C -21 30 -24 28 -24 25 Z", "usecase-actor-awesome-silhouette", null));
-		} else if (t17007_s == "icon") {
+		} else if (t17174_s == "icon") {
 			variantClass = "usecase-actor-icon";
-			ShapeElement t17009_new = ShapeElement();
-			t17009_new.kind = 0;
-			t17009_new.class_ = "usecase-actor-icon-frame";
-			t17009_new.x = -26.0;
-			t17009_new.y = -28.0;
-			t17009_new.width = 52.0;
-			t17009_new.height = 52.0;
-			t17009_new.rx = 4.0;
-			t17009_new.ry = 4.0;
-			t17009_new.unpainted = true;
-			glyph.add(t17009_new);
+			ShapeElement t17176_new = ShapeElement();
+			t17176_new.kind = 0;
+			t17176_new.class_ = "usecase-actor-icon-frame";
+			t17176_new.x = -26.0;
+			t17176_new.y = -28.0;
+			t17176_new.width = 52.0;
+			t17176_new.height = 52.0;
+			t17176_new.rx = 4.0;
+			t17176_new.ry = 4.0;
+			t17176_new.unpainted = true;
+			glyph.add(t17176_new);
 			double top = (glyphY + (-2.0)) - 21.0;
 			picture = ShapeBounds.ofDoubleDoubleDoubleDouble(-21.0, top, 21.0, top + 42.0);
 		} else {
@@ -115,9 +115,9 @@ abstract final class UsecaseShapes {
 		if (actorType == "icon") {
 			return "M 12 -8 L 26 -26";
 		}
-		(double, double) t17010_t = (actorType == "hollow") ? (-23.0, 9.0) : ((actorType == "awesome") ? (-21.0, 13.0) : (-24.0, 12.0));
-		double centerY = t17010_t.$1;
-		double radius = t17010_t.$2;
+		(double, double) t17177_t = (actorType == "hollow") ? (-23.0, 9.0) : ((actorType == "awesome") ? (-21.0, 13.0) : (-24.0, 12.0));
+		double centerY = t17177_t.$1;
+		double radius = t17177_t.$2;
 		double Angle = 1.0471975511965976;
 		double Ratio = 0.6;
 		double centerOffset = radius * 0.6;
@@ -203,22 +203,22 @@ abstract final class UsecaseShapes {
 		FlowchartLabelBox title = UsecaseShapes.nodeLabel(measure, node);
 		List<(FlowchartLabelBox, FlowchartLabelBox)> rows = <(FlowchartLabelBox, FlowchartLabelBox)>[];
 		double wrap = content.cellWrapWidth;
-		List<UsecaseJsonRow> t17012_l = content.rows ?? (<UsecaseJsonRow>[]);
-		int t17013_n = t17012_l.length;
-		for (int t17014_i = 0; t17014_i < t17013_n; t17014_i++) {
-			UsecaseJsonRow row = t17012_l[t17014_i];
+		List<UsecaseJsonRow> t17179_l = content.rows ?? (<UsecaseJsonRow>[]);
+		int t17180_n = t17179_l.length;
+		for (int t17181_i = 0; t17181_i < t17180_n; t17181_i++) {
+			UsecaseJsonRow row = t17179_l[t17181_i];
 			{
 				rows.add((UsecaseShapes.text(measure, row.key, 1, measure.font, wrap, 0.0), UsecaseShapes.text(measure, row.value, 1, measure.font, wrap, 0.0)));
 			}
 		}
 		double widestKey = 0.0;
 		double widestValue = 0.0;
-		List<(FlowchartLabelBox, FlowchartLabelBox)> t17015_l = rows;
-		int t17016_n = t17015_l.length;
-		for (int t17017_i = 0; t17017_i < t17016_n; t17017_i++) {
-			(FlowchartLabelBox, FlowchartLabelBox) t17018_e = t17015_l[t17017_i];
-			FlowchartLabelBox row_1 = t17018_e.$1;
-			FlowchartLabelBox row_2 = t17018_e.$2;
+		List<(FlowchartLabelBox, FlowchartLabelBox)> t17182_l = rows;
+		int t17183_n = t17182_l.length;
+		for (int t17184_i = 0; t17184_i < t17183_n; t17184_i++) {
+			(FlowchartLabelBox, FlowchartLabelBox) t17185_e = t17182_l[t17184_i];
+			FlowchartLabelBox row_1 = t17185_e.$1;
+			FlowchartLabelBox row_2 = t17185_e.$2;
 			{
 				if (row_1.width > widestKey) {
 					widestKey = row_1.width;
@@ -236,12 +236,12 @@ abstract final class UsecaseShapes {
 		double titleHeight = title.height + 8.0;
 		List<double> rowHeights = <double>[];
 		double rowsHeight = 0.0;
-		List<(FlowchartLabelBox, FlowchartLabelBox)> t17019_l = rows;
-		int t17020_n = t17019_l.length;
-		for (int t17021_i = 0; t17021_i < t17020_n; t17021_i++) {
-			(FlowchartLabelBox, FlowchartLabelBox) t17022_e = t17019_l[t17021_i];
-			FlowchartLabelBox row_1 = t17022_e.$1;
-			FlowchartLabelBox row_2 = t17022_e.$2;
+		List<(FlowchartLabelBox, FlowchartLabelBox)> t17186_l = rows;
+		int t17187_n = t17186_l.length;
+		for (int t17188_i = 0; t17188_i < t17187_n; t17188_i++) {
+			(FlowchartLabelBox, FlowchartLabelBox) t17189_e = t17186_l[t17188_i];
+			FlowchartLabelBox row_1 = t17189_e.$1;
+			FlowchartLabelBox row_2 = t17189_e.$2;
 			{
 				double rowHeight = math.max(row_1.height, row_2.height) + 8.0;
 				rowHeights.add(rowHeight);
@@ -258,16 +258,16 @@ abstract final class UsecaseShapes {
 		List<(FlowchartLabelBox, double, double)> labels = <(FlowchartLabelBox, double, double)>[(title, (-title.width) / 2.0, (top + (titleHeight / 2.0)) - (title.height / 2.0))];
 		double rowTop = top + titleHeight;
 		for (int i = 0; i < rows.length; i++) {
-			(FlowchartLabelBox, FlowchartLabelBox) t17023_t = rows[i];
-			FlowchartLabelBox? key = t17023_t.$1;
-			FlowchartLabelBox? value = t17023_t.$2;
+			(FlowchartLabelBox, FlowchartLabelBox) t17190_t = rows[i];
+			FlowchartLabelBox? key = t17190_t.$1;
+			FlowchartLabelBox? value = t17190_t.$2;
 			double rowHeight = rowHeights[i];
-			ShapeElement t17024_new = ShapeElement();
-			t17024_new.kind = 7;
-			t17024_new.class_ = "usecase-json-row";
-			t17024_new.translate = ShapePoint.ofDoubleDouble(0.0, rowTop);
-			t17024_new.children = <ShapeElement>[UsecaseShapes.cell("usecase-json-cell usecase-json-key-cell", left, 0.0, keyWidth, rowHeight), UsecaseShapes.cell("usecase-json-cell usecase-json-value-cell", left + keyWidth, 0.0, valueWidth, rowHeight)];
-			grid.add(t17024_new);
+			ShapeElement t17191_new = ShapeElement();
+			t17191_new.kind = 7;
+			t17191_new.class_ = "usecase-json-row";
+			t17191_new.translate = ShapePoint.ofDoubleDouble(0.0, rowTop);
+			t17191_new.children = <ShapeElement>[UsecaseShapes.cell("usecase-json-cell usecase-json-key-cell", left, 0.0, keyWidth, rowHeight), UsecaseShapes.cell("usecase-json-cell usecase-json-value-cell", left + keyWidth, 0.0, valueWidth, rowHeight)];
+			grid.add(t17191_new);
 			labels.add((key!, (left + (keyWidth / 2.0)) - (key!.width / 2.0), (rowTop + (rowHeight / 2.0)) - (key!.height / 2.0)));
 			labels.add((value!, ((left + keyWidth) + (valueWidth / 2.0)) - (value!.width / 2.0), (rowTop + (rowHeight / 2.0)) - (value!.height / 2.0)));
 			rowTop += rowHeight;
@@ -296,8 +296,8 @@ abstract final class UsecaseShapes {
 			return 1.0;
 		}
 		int end = 0;
-		int t17025_p;
-		while ((end < value!.length) && (CharIsAscii.isAsciiDigit(value!.codeUnitAt(end)) || ((((((t17025_p = value!.codeUnitAt(end)) == 46) || (t17025_p == 45)) || (t17025_p == 43)) || (t17025_p == 101)) || (t17025_p == 69)))) {
+		int t17192_p;
+		while ((end < value!.length) && (CharIsAscii.isAsciiDigit(value!.codeUnitAt(end)) || ((((((t17192_p = value!.codeUnitAt(end)) == 46) || (t17192_p == 45)) || (t17192_p == 43)) || (t17192_p == 101)) || (t17192_p == 69)))) {
 			end++;
 		}
 		Float64List width = Float64List(1);
@@ -305,24 +305,24 @@ abstract final class UsecaseShapes {
 	}
 
 	static ShapeElement cell(String cls, double x, double y, double width, double height) {
-		ShapeElement t17026_new = ShapeElement();
-		t17026_new.kind = 0;
-		t17026_new.class_ = cls;
-		t17026_new.x = x;
-		t17026_new.y = y;
-		t17026_new.width = width;
-		t17026_new.height = height;
-		return t17026_new;
+		ShapeElement t17193_new = ShapeElement();
+		t17193_new.kind = 0;
+		t17193_new.class_ = cls;
+		t17193_new.x = x;
+		t17193_new.y = y;
+		t17193_new.width = width;
+		t17193_new.height = height;
+		return t17193_new;
 	}
 
 	static ShapeElement path(String data, String cls, List<(String, String)?>? attributes) {
-		ShapeElement t17027_new = ShapeElement();
-		t17027_new.kind = 2;
-		t17027_new.class_ = cls;
-		t17027_new.pathData = data;
-		t17027_new.unpainted = true;
-		t17027_new.attributes = attributes?.cast<(String, String)>();
-		return t17027_new;
+		ShapeElement t17194_new = ShapeElement();
+		t17194_new.kind = 2;
+		t17194_new.class_ = cls;
+		t17194_new.pathData = data;
+		t17194_new.unpainted = true;
+		t17194_new.attributes = attributes?.cast<(String, String)>();
+		return t17194_new;
 	}
 
 	static FlowchartLabelBox nodeLabel(FlowchartMeasure measure, FlowNode node) {

@@ -34,8 +34,8 @@ abstract final class ErStyles {
 		try {
 			String? tertiary = null;
 			return ((tertiary = option("tertiaryColor")) != null) ? Khroma.fade(tertiary!, 0.5) : null;
-		} catch (t9069_e) {
-			if (t9069_e is MermaidFormatException) {
+		} catch (t8935_e) {
+			if (t8935_e is MermaidFormatException) {
 				return null;
 			} else {
 				rethrow;
@@ -103,10 +103,10 @@ abstract final class ErStyles {
 	}
 
 	static bool isLookName(String name) {
-		String t9080_l = name;
-		int t9081_n = t9080_l.length;
-		for (int t9082_i = 0; t9082_i < t9081_n; t9082_i++) {
-			int c = t9080_l.codeUnitAt(t9082_i);
+		String t8946_l = name;
+		int t8947_n = t8946_l.length;
+		for (int t8948_i = 0; t8948_i < t8947_n; t8948_i++) {
+			int c = t8946_l.codeUnitAt(t8948_i);
 			{
 				if ((!CharIsAscii.isAsciiLetterOrDigit(c)) && (!((c == 95) || (c == 45)))) {
 					return false;

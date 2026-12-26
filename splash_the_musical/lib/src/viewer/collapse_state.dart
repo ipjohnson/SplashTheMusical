@@ -22,10 +22,10 @@ final class CollapseState {
 		}
 		this._index = index;
 		this._closed = List<bool>.filled(this._groups.length, false);
-		List<String> t21979_l = closed;
-		int t21980_n = t21979_l.length;
-		for (int t21981_i = 0; t21981_i < t21980_n; t21981_i++) {
-			String id = t21979_l[t21981_i];
+		List<String> t22979_l = closed;
+		int t22980_n = t22979_l.length;
+		for (int t22981_i = 0; t22981_i < t22980_n; t22981_i++) {
+			String id = t22979_l[t22981_i];
 			{
 				Int32List at = Int32List(1);
 				if (dictionaryTryGetValue<String, int>(index, id, at, 0)) {

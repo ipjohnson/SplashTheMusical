@@ -36,10 +36,10 @@ abstract final class SankeyLayout {
 	}
 
 	static void computeNodeValues(SankeyGraph graph, LayoutCheck check) {
-		List<SankeyNode> t1418_l = graph.nodes;
-		int t1419_n = t1418_l.length;
-		for (int t1420_i = 0; t1420_i < t1419_n; t1420_i++) {
-			SankeyNode node = t1418_l[t1420_i];
+		List<SankeyNode> t1419_l = graph.nodes;
+		int t1420_n = t1419_l.length;
+		for (int t1421_i = 0; t1421_i < t1420_n; t1421_i++) {
+			SankeyNode node = t1419_l[t1421_i];
 			{
 				check.tick();
 				node.value = math.max(SankeyLayout.sumLinkValues(node.sourceLinks), SankeyLayout.sumLinkValues(node.targetLinks));
@@ -54,17 +54,17 @@ abstract final class SankeyLayout {
 		List<SankeyNode> next = <SankeyNode>[];
 		int x = 0;
 		while (current.length > 0) {
-			List<SankeyNode> t1421_l = current;
-			int t1422_n = t1421_l.length;
-			for (int t1423_i = 0; t1423_i < t1422_n; t1423_i++) {
-				SankeyNode node = t1421_l[t1423_i];
+			List<SankeyNode> t1422_l = current;
+			int t1423_n = t1422_l.length;
+			for (int t1424_i = 0; t1424_i < t1423_n; t1424_i++) {
+				SankeyNode node = t1422_l[t1424_i];
 				{
 					check.tick();
 					node.depth = x;
-					List<SankeyLink> t1424_l = node.sourceLinks;
-					int t1425_n = t1424_l.length;
-					for (int t1426_i = 0; t1426_i < t1425_n; t1426_i++) {
-						SankeyLink link = t1424_l[t1426_i];
+					List<SankeyLink> t1425_l = node.sourceLinks;
+					int t1426_n = t1425_l.length;
+					for (int t1427_i = 0; t1427_i < t1426_n; t1427_i++) {
+						SankeyLink link = t1425_l[t1427_i];
 						{
 							SankeyNode target = link.target;
 							if (marks[target.index] != (x + 1)) {
@@ -78,10 +78,10 @@ abstract final class SankeyLayout {
 			if ((++x) > n) {
 				throw SankeyException("circular link");
 			}
-			List<SankeyNode> t1427_d = next;
-			List<SankeyNode> t1428_d = current;
-			current = t1427_d;
-			next = t1428_d;
+			List<SankeyNode> t1428_d = next;
+			List<SankeyNode> t1429_d = current;
+			current = t1428_d;
+			next = t1429_d;
 			next.clear();
 		}
 	}
@@ -93,17 +93,17 @@ abstract final class SankeyLayout {
 		List<SankeyNode> next = <SankeyNode>[];
 		int x = 0;
 		while (current.length > 0) {
-			List<SankeyNode> t1429_l = current;
-			int t1430_n = t1429_l.length;
-			for (int t1431_i = 0; t1431_i < t1430_n; t1431_i++) {
-				SankeyNode node = t1429_l[t1431_i];
+			List<SankeyNode> t1430_l = current;
+			int t1431_n = t1430_l.length;
+			for (int t1432_i = 0; t1432_i < t1431_n; t1432_i++) {
+				SankeyNode node = t1430_l[t1432_i];
 				{
 					check.tick();
 					node.height = x;
-					List<SankeyLink> t1432_l = node.targetLinks;
-					int t1433_n = t1432_l.length;
-					for (int t1434_i = 0; t1434_i < t1433_n; t1434_i++) {
-						SankeyLink link = t1432_l[t1434_i];
+					List<SankeyLink> t1433_l = node.targetLinks;
+					int t1434_n = t1433_l.length;
+					for (int t1435_i = 0; t1435_i < t1434_n; t1435_i++) {
+						SankeyLink link = t1433_l[t1435_i];
 						{
 							SankeyNode source = link.source;
 							if (marks[source.index] != (x + 1)) {
@@ -117,10 +117,10 @@ abstract final class SankeyLayout {
 			if ((++x) > n) {
 				throw SankeyException("circular link");
 			}
-			List<SankeyNode> t1435_d = next;
-			List<SankeyNode> t1436_d = current;
-			current = t1435_d;
-			next = t1436_d;
+			List<SankeyNode> t1436_d = next;
+			List<SankeyNode> t1437_d = current;
+			current = t1436_d;
+			next = t1437_d;
 			next.clear();
 		}
 	}
@@ -131,10 +131,10 @@ abstract final class SankeyLayout {
 			throw SankeyException("Invalid array length");
 		}
 		int x = 0;
-		List<SankeyNode> t1437_l = nodes;
-		int t1438_n = t1437_l.length;
-		for (int t1439_i = 0; t1439_i < t1438_n; t1439_i++) {
-			SankeyNode node = t1437_l[t1439_i];
+		List<SankeyNode> t1438_l = nodes;
+		int t1439_n = t1438_l.length;
+		for (int t1440_i = 0; t1440_i < t1439_n; t1440_i++) {
+			SankeyNode node = t1438_l[t1440_i];
 			{
 				x = math.max(x, node.depth);
 			}
@@ -145,10 +145,10 @@ abstract final class SankeyLayout {
 		for (int i = 0; i < x; i++) {
 			columns.add(<SankeyNode>[]);
 		}
-		List<SankeyNode> t1440_l = nodes;
-		int t1441_n = t1440_l.length;
-		for (int t1442_i = 0; t1442_i < t1441_n; t1442_i++) {
-			SankeyNode node = t1440_l[t1442_i];
+		List<SankeyNode> t1441_l = nodes;
+		int t1442_n = t1441_l.length;
+		for (int t1443_i = 0; t1443_i < t1442_n; t1443_i++) {
+			SankeyNode node = t1441_l[t1443_i];
 			{
 				int i = math.max(0, math.min(x - 1, SankeyLayout.align(options.align, node, x)));
 				node.layer = i;
@@ -157,10 +157,10 @@ abstract final class SankeyLayout {
 				columns[i].add(node);
 			}
 		}
-		List<List<SankeyNode>> t1443_l = columns;
-		int t1444_n = t1443_l.length;
-		for (int t1445_i = 0; t1445_i < t1444_n; t1445_i++) {
-			List<SankeyNode> column = t1443_l[t1445_i];
+		List<List<SankeyNode>> t1444_l = columns;
+		int t1445_n = t1444_l.length;
+		for (int t1446_i = 0; t1446_i < t1445_n; t1446_i++) {
+			List<SankeyNode> column = t1444_l[t1446_i];
 			{
 				if (column.length == 0) {
 					throw SankeyException("Cannot read properties of undefined (reading 'length')");
@@ -176,10 +176,10 @@ abstract final class SankeyLayout {
 
 	static int minTargetDepth(SankeyNode node) {
 		int min = 2147483647;
-		List<SankeyLink> t1446_l = node.sourceLinks;
-		int t1447_n = t1446_l.length;
-		for (int t1448_i = 0; t1448_i < t1447_n; t1448_i++) {
-			SankeyLink link = t1446_l[t1448_i];
+		List<SankeyLink> t1447_l = node.sourceLinks;
+		int t1448_n = t1447_l.length;
+		for (int t1449_i = 0; t1449_i < t1448_n; t1449_i++) {
+			SankeyLink link = t1447_l[t1449_i];
 			{
 				min = math.min(min, link.target.depth);
 			}
@@ -190,10 +190,10 @@ abstract final class SankeyLayout {
 	static void computeNodeBreadths(SankeyGraph graph, SankeyOptions options, LayoutCheck check) {
 		List<List<SankeyNode>> columns = SankeyLayout.computeNodeLayers(graph, options);
 		int longest = 0;
-		List<List<SankeyNode>> t1449_l = columns;
-		int t1450_n = t1449_l.length;
-		for (int t1451_i = 0; t1451_i < t1450_n; t1451_i++) {
-			List<SankeyNode> column = t1449_l[t1451_i];
+		List<List<SankeyNode>> t1450_l = columns;
+		int t1451_n = t1450_l.length;
+		for (int t1452_i = 0; t1452_i < t1451_n; t1452_i++) {
+			List<SankeyNode> column = t1450_l[t1452_i];
 			{
 				longest = math.max(longest, column.length);
 			}
@@ -211,10 +211,10 @@ abstract final class SankeyLayout {
 
 	static void initializeNodeBreadths(List<List<SankeyNode>> columns, SankeyOptions options, double py, LayoutCheck check) {
 		double ky = double.nan;
-		List<List<SankeyNode>> t1452_l = columns;
-		int t1453_n = t1452_l.length;
-		for (int t1454_i = 0; t1454_i < t1453_n; t1454_i++) {
-			List<SankeyNode> column = t1452_l[t1454_i];
+		List<List<SankeyNode>> t1453_l = columns;
+		int t1454_n = t1453_l.length;
+		for (int t1455_i = 0; t1455_i < t1454_n; t1455_i++) {
+			List<SankeyNode> column = t1453_l[t1455_i];
 			{
 				double k = ((options.y1 - options.y0) - (((column.length - 1).toDouble()) * py)) / SankeyLayout.sumNodeValues(column);
 				if ((!k.isNaN) && (ky.isNaN || (ky > k))) {
@@ -222,25 +222,25 @@ abstract final class SankeyLayout {
 				}
 			}
 		}
-		List<List<SankeyNode>> t1455_l = columns;
-		int t1456_n = t1455_l.length;
-		for (int t1457_i = 0; t1457_i < t1456_n; t1457_i++) {
-			List<SankeyNode> nodes = t1455_l[t1457_i];
+		List<List<SankeyNode>> t1456_l = columns;
+		int t1457_n = t1456_l.length;
+		for (int t1458_i = 0; t1458_i < t1457_n; t1458_i++) {
+			List<SankeyNode> nodes = t1456_l[t1458_i];
 			{
 				double y = options.y0;
-				List<SankeyNode> t1458_l = nodes;
-				int t1459_n = t1458_l.length;
-				for (int t1460_i = 0; t1460_i < t1459_n; t1460_i++) {
-					SankeyNode node = t1458_l[t1460_i];
+				List<SankeyNode> t1459_l = nodes;
+				int t1460_n = t1459_l.length;
+				for (int t1461_i = 0; t1461_i < t1460_n; t1461_i++) {
+					SankeyNode node = t1459_l[t1461_i];
 					{
 						check.tick();
 						node.y0 = y;
 						node.y1 = y + (node.value * ky);
 						y = node.y1 + py;
-						List<SankeyLink> t1461_l = node.sourceLinks;
-						int t1462_n = t1461_l.length;
-						for (int t1463_i = 0; t1463_i < t1462_n; t1463_i++) {
-							SankeyLink link = t1461_l[t1463_i];
+						List<SankeyLink> t1462_l = node.sourceLinks;
+						int t1463_n = t1462_l.length;
+						for (int t1464_i = 0; t1464_i < t1463_n; t1464_i++) {
+							SankeyLink link = t1462_l[t1464_i];
 							{
 								link.width = link.value * ky;
 							}
@@ -261,17 +261,17 @@ abstract final class SankeyLayout {
 	static void relaxLeftToRight(List<List<SankeyNode>> columns, SankeyOptions options, double py, double alpha, double beta, LayoutCheck check) {
 		for (int i = 1; i < columns.length; ++i) {
 			List<SankeyNode> column = columns[i];
-			List<SankeyNode> t1464_l = column;
-			int t1465_n = t1464_l.length;
-			for (int t1466_i = 0; t1466_i < t1465_n; t1466_i++) {
-				SankeyNode target = t1464_l[t1466_i];
+			List<SankeyNode> t1465_l = column;
+			int t1466_n = t1465_l.length;
+			for (int t1467_i = 0; t1467_i < t1466_n; t1467_i++) {
+				SankeyNode target = t1465_l[t1467_i];
 				{
 					double y = 0.0;
 					double w = 0.0;
-					List<SankeyLink> t1467_l = target.targetLinks;
-					int t1468_n = t1467_l.length;
-					for (int t1469_i = 0; t1469_i < t1468_n; t1469_i++) {
-						SankeyLink link = t1467_l[t1469_i];
+					List<SankeyLink> t1468_l = target.targetLinks;
+					int t1469_n = t1468_l.length;
+					for (int t1470_i = 0; t1470_i < t1469_n; t1470_i++) {
+						SankeyLink link = t1468_l[t1470_i];
 						{
 							check.tick();
 							SankeyNode source = link.source;
@@ -297,17 +297,17 @@ abstract final class SankeyLayout {
 	static void relaxRightToLeft(List<List<SankeyNode>> columns, SankeyOptions options, double py, double alpha, double beta, LayoutCheck check) {
 		for (int i = columns.length - 2; i >= 0; --i) {
 			List<SankeyNode> column = columns[i];
-			List<SankeyNode> t1470_l = column;
-			int t1471_n = t1470_l.length;
-			for (int t1472_i = 0; t1472_i < t1471_n; t1472_i++) {
-				SankeyNode source = t1470_l[t1472_i];
+			List<SankeyNode> t1471_l = column;
+			int t1472_n = t1471_l.length;
+			for (int t1473_i = 0; t1473_i < t1472_n; t1473_i++) {
+				SankeyNode source = t1471_l[t1473_i];
 				{
 					double y = 0.0;
 					double w = 0.0;
-					List<SankeyLink> t1473_l = source.sourceLinks;
-					int t1474_n = t1473_l.length;
-					for (int t1475_i = 0; t1475_i < t1474_n; t1475_i++) {
-						SankeyLink link = t1473_l[t1475_i];
+					List<SankeyLink> t1474_l = source.sourceLinks;
+					int t1475_n = t1474_l.length;
+					for (int t1476_i = 0; t1476_i < t1475_n; t1476_i++) {
+						SankeyLink link = t1474_l[t1476_i];
 						{
 							check.tick();
 							SankeyNode target = link.target;
@@ -366,19 +366,19 @@ abstract final class SankeyLayout {
 	}
 
 	static void reorderNodeLinks(SankeyNode node, LayoutCheck check) {
-		List<SankeyLink> t1476_l = node.targetLinks;
-		int t1477_n = t1476_l.length;
-		for (int t1478_i = 0; t1478_i < t1477_n; t1478_i++) {
-			SankeyLink link = t1476_l[t1478_i];
+		List<SankeyLink> t1477_l = node.targetLinks;
+		int t1478_n = t1477_l.length;
+		for (int t1479_i = 0; t1479_i < t1478_n; t1479_i++) {
+			SankeyLink link = t1477_l[t1479_i];
 			{
 				check.tick();
 				JsSort.sort<SankeyLink>(link.source.sourceLinks, SankeyLayout.ascendingTargetBreadth);
 			}
 		}
-		List<SankeyLink> t1479_l = node.sourceLinks;
-		int t1480_n = t1479_l.length;
-		for (int t1481_i = 0; t1481_i < t1480_n; t1481_i++) {
-			SankeyLink link = t1479_l[t1481_i];
+		List<SankeyLink> t1480_l = node.sourceLinks;
+		int t1481_n = t1480_l.length;
+		for (int t1482_i = 0; t1482_i < t1481_n; t1482_i++) {
+			SankeyLink link = t1480_l[t1482_i];
 			{
 				check.tick();
 				JsSort.sort<SankeyLink>(link.target.targetLinks, SankeyLayout.ascendingSourceBreadth);
@@ -387,10 +387,10 @@ abstract final class SankeyLayout {
 	}
 
 	static void reorderLinks(List<SankeyNode> nodes, LayoutCheck check) {
-		List<SankeyNode> t1482_l = nodes;
-		int t1483_n = t1482_l.length;
-		for (int t1484_i = 0; t1484_i < t1483_n; t1484_i++) {
-			SankeyNode node = t1482_l[t1484_i];
+		List<SankeyNode> t1483_l = nodes;
+		int t1484_n = t1483_l.length;
+		for (int t1485_i = 0; t1485_i < t1484_n; t1485_i++) {
+			SankeyNode node = t1483_l[t1485_i];
 			{
 				check.tick();
 				JsSort.sort<SankeyLink>(node.sourceLinks, SankeyLayout.ascendingTargetBreadth);
@@ -401,10 +401,10 @@ abstract final class SankeyLayout {
 
 	static double targetTop(SankeyNode source, SankeyNode target, double py) {
 		double y = source.y0 - ((((source.sourceLinks.length - 1).toDouble()) * py) / 2.0);
-		List<SankeyLink> t1485_l = source.sourceLinks;
-		int t1486_n = t1485_l.length;
-		for (int t1487_i = 0; t1487_i < t1486_n; t1487_i++) {
-			SankeyLink link = t1485_l[t1487_i];
+		List<SankeyLink> t1486_l = source.sourceLinks;
+		int t1487_n = t1486_l.length;
+		for (int t1488_i = 0; t1488_i < t1487_n; t1488_i++) {
+			SankeyLink link = t1486_l[t1488_i];
 			{
 				if (link.target == target) {
 					break;
@@ -412,10 +412,10 @@ abstract final class SankeyLayout {
 				y += link.width + py;
 			}
 		}
-		List<SankeyLink> t1488_l = target.targetLinks;
-		int t1489_n = t1488_l.length;
-		for (int t1490_i = 0; t1490_i < t1489_n; t1490_i++) {
-			SankeyLink link = t1488_l[t1490_i];
+		List<SankeyLink> t1489_l = target.targetLinks;
+		int t1490_n = t1489_l.length;
+		for (int t1491_i = 0; t1491_i < t1490_n; t1491_i++) {
+			SankeyLink link = t1489_l[t1491_i];
 			{
 				if (link.source == source) {
 					break;
@@ -428,10 +428,10 @@ abstract final class SankeyLayout {
 
 	static double sourceTop(SankeyNode source, SankeyNode target, double py) {
 		double y = target.y0 - ((((target.targetLinks.length - 1).toDouble()) * py) / 2.0);
-		List<SankeyLink> t1491_l = target.targetLinks;
-		int t1492_n = t1491_l.length;
-		for (int t1493_i = 0; t1493_i < t1492_n; t1493_i++) {
-			SankeyLink link = t1491_l[t1493_i];
+		List<SankeyLink> t1492_l = target.targetLinks;
+		int t1493_n = t1492_l.length;
+		for (int t1494_i = 0; t1494_i < t1493_n; t1494_i++) {
+			SankeyLink link = t1492_l[t1494_i];
 			{
 				if (link.source == source) {
 					break;
@@ -439,10 +439,10 @@ abstract final class SankeyLayout {
 				y += link.width + py;
 			}
 		}
-		List<SankeyLink> t1494_l = source.sourceLinks;
-		int t1495_n = t1494_l.length;
-		for (int t1496_i = 0; t1496_i < t1495_n; t1496_i++) {
-			SankeyLink link = t1494_l[t1496_i];
+		List<SankeyLink> t1495_l = source.sourceLinks;
+		int t1496_n = t1495_l.length;
+		for (int t1497_i = 0; t1497_i < t1496_n; t1497_i++) {
+			SankeyLink link = t1495_l[t1497_i];
 			{
 				if (link.target == target) {
 					break;
@@ -454,27 +454,27 @@ abstract final class SankeyLayout {
 	}
 
 	static void computeLinkBreadths(SankeyGraph graph, LayoutCheck check) {
-		List<SankeyNode> t1497_l = graph.nodes;
-		int t1498_n = t1497_l.length;
-		for (int t1499_i = 0; t1499_i < t1498_n; t1499_i++) {
-			SankeyNode node = t1497_l[t1499_i];
+		List<SankeyNode> t1498_l = graph.nodes;
+		int t1499_n = t1498_l.length;
+		for (int t1500_i = 0; t1500_i < t1499_n; t1500_i++) {
+			SankeyNode node = t1498_l[t1500_i];
 			{
 				double y0 = node.y0;
 				double y1 = y0;
-				List<SankeyLink> t1500_l = node.sourceLinks;
-				int t1501_n = t1500_l.length;
-				for (int t1502_i = 0; t1502_i < t1501_n; t1502_i++) {
-					SankeyLink link = t1500_l[t1502_i];
+				List<SankeyLink> t1501_l = node.sourceLinks;
+				int t1502_n = t1501_l.length;
+				for (int t1503_i = 0; t1503_i < t1502_n; t1503_i++) {
+					SankeyLink link = t1501_l[t1503_i];
 					{
 						check.tick();
 						link.y0 = y0 + (link.width / 2.0);
 						y0 += link.width;
 					}
 				}
-				List<SankeyLink> t1503_l = node.targetLinks;
-				int t1504_n = t1503_l.length;
-				for (int t1505_i = 0; t1505_i < t1504_n; t1505_i++) {
-					SankeyLink link = t1503_l[t1505_i];
+				List<SankeyLink> t1504_l = node.targetLinks;
+				int t1505_n = t1504_l.length;
+				for (int t1506_i = 0; t1506_i < t1505_n; t1506_i++) {
+					SankeyLink link = t1504_l[t1506_i];
 					{
 						check.tick();
 						link.y1 = y1 + (link.width / 2.0);
@@ -503,10 +503,10 @@ abstract final class SankeyLayout {
 
 	static double sumLinkValues(List<SankeyLink> links) {
 		double sum = 0.0;
-		List<SankeyLink> t1506_l = links;
-		int t1507_n = t1506_l.length;
-		for (int t1508_i = 0; t1508_i < t1507_n; t1508_i++) {
-			SankeyLink link = t1506_l[t1508_i];
+		List<SankeyLink> t1507_l = links;
+		int t1508_n = t1507_l.length;
+		for (int t1509_i = 0; t1509_i < t1508_n; t1509_i++) {
+			SankeyLink link = t1507_l[t1509_i];
 			{
 				double value = link.value;
 				if ((value != 0.0) && (!value.isNaN)) {
@@ -519,10 +519,10 @@ abstract final class SankeyLayout {
 
 	static double sumNodeValues(List<SankeyNode> nodes) {
 		double sum = 0.0;
-		List<SankeyNode> t1509_l = nodes;
-		int t1510_n = t1509_l.length;
-		for (int t1511_i = 0; t1511_i < t1510_n; t1511_i++) {
-			SankeyNode node = t1509_l[t1511_i];
+		List<SankeyNode> t1510_l = nodes;
+		int t1511_n = t1510_l.length;
+		for (int t1512_i = 0; t1512_i < t1511_n; t1512_i++) {
+			SankeyNode node = t1510_l[t1512_i];
 			{
 				double value = node.value;
 				if ((value != 0.0) && (!value.isNaN)) {

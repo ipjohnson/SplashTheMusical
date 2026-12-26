@@ -31,10 +31,10 @@ abstract final class PacketLayoutStep {
 			List<PacketPiece> word = words[rowNumber];
 			double wordY = ((rowNumber.toDouble()) * (rowHeight + paddingY)) + paddingY;
 			List<PacketBlockDrawing> blocks = <PacketBlockDrawing>[];
-			List<PacketPiece> t13256_l = word;
-			int t13257_n = t13256_l.length;
-			for (int t13258_i = 0; t13258_i < t13257_n; t13258_i++) {
-				PacketPiece block = t13256_l[t13258_i];
+			List<PacketPiece> t13401_l = word;
+			int t13402_n = t13401_l.length;
+			for (int t13403_i = 0; t13403_i < t13402_n; t13403_i++) {
+				PacketPiece block = t13401_l[t13403_i];
 				{
 					double bits = (block.end - block.start) + 1.0;
 					double firstColumn = block.start.remainder(bitsPerRow);
@@ -45,9 +45,9 @@ abstract final class PacketLayoutStep {
 					PacketText? leading = null;
 					PacketText? trailing = null;
 					if (showBits) {
-						(double, double) t13259_t = descending ? (block.end, block.start) : (block.start, block.end);
-						double leadingBit = t13259_t.$1;
-						double trailingBit = t13259_t.$2;
+						(double, double) t13404_t = descending ? (block.end, block.start) : (block.start, block.end);
+						double leadingBit = t13404_t.$1;
+						double trailingBit = t13404_t.$2;
 						bool isSingleBlock = bits == 1.0;
 						double bitNumberY = wordY - 2.0;
 						leading = PacketText.ofStringDoubleDoubleStringBool(JsNumber.toString_(leadingBit), blockX + (isSingleBlock ? (width / 2.0) : 0.0), bitNumberY, isSingleBlock ? "middle" : "start", false);
@@ -60,15 +60,15 @@ abstract final class PacketLayoutStep {
 			}
 			drawn.add(blocks);
 		}
-		bool? t13260_p;
-		PacketLayout t13261_new = PacketLayout(svgWidth, (((t13260_p = packet.useMaxWidth) != null) && (t13260_p! == false)) ? svgHeight : null, SvgViewBox.ofDoubleDoubleDoubleDouble(0.0, 0.0, svgWidth, svgHeight));
-		t13261_new.words = drawn;
-		t13261_new.title = PacketText.ofStringDoubleDoubleStringBool(title, svgWidth / 2.0, svgHeight - (totalRowHeight / 2.0), "middle", true);
-		t13261_new.cornerRadius = context.look.cornerRadius;
-		t13261_new.labelFontSize = PacketStyles.fontSize(config, "labelFontSize", 12.0);
-		t13261_new.byteFontSize = PacketStyles.fontSize(config, "byteFontSize", 10.0);
-		t13261_new.titleFontSize = PacketStyles.fontSize(config, "titleFontSize", 14.0);
-		return t13261_new;
+		bool? t13405_p;
+		PacketLayout t13406_new = PacketLayout(svgWidth, (((t13405_p = packet.useMaxWidth) != null) && (t13405_p! == false)) ? svgHeight : null, SvgViewBox.ofDoubleDoubleDoubleDouble(0.0, 0.0, svgWidth, svgHeight));
+		t13406_new.words = drawn;
+		t13406_new.title = PacketText.ofStringDoubleDoubleStringBool(title, svgWidth / 2.0, svgHeight - (totalRowHeight / 2.0), "middle", true);
+		t13406_new.cornerRadius = context.look.cornerRadius;
+		t13406_new.labelFontSize = PacketStyles.fontSize(config, "labelFontSize", 12.0);
+		t13406_new.byteFontSize = PacketStyles.fontSize(config, "byteFontSize", 10.0);
+		t13406_new.titleFontSize = PacketStyles.fontSize(config, "titleFontSize", 14.0);
+		return t13406_new;
 	}
 
 	static String title(PacketDocument document) {

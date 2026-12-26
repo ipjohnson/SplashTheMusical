@@ -49,7 +49,7 @@ final class SwimlaneMaterializedGeometryCrossingSegment {
 	}
 
 	static List<SwimlaneMaterializedGeometryCrossingSegment?> ofPoints(List<SwimlanePoint> points) {
-		int t2391_c = math.max(0, points.length - 1);
+		int t2392_c = math.max(0, points.length - 1);
 		List<SwimlaneMaterializedGeometryCrossingSegment> result = <SwimlaneMaterializedGeometryCrossingSegment>[];
 		for (int i = 0; i < (points.length - 1); i++) {
 			SwimlanePoint a = points[i];
@@ -65,11 +65,11 @@ final class SwimlaneMaterializedGeometryCrossingSegment {
 
 	static List<SwimlaneMaterializedGeometryCrossingSegment?> ofDirection(List<SwimlaneMaterializedGeometryCrossingSegment?> segments, bool horizontal) {
 		List<SwimlaneMaterializedGeometryCrossingSegment> result = <SwimlaneMaterializedGeometryCrossingSegment>[];
-		List<SwimlaneMaterializedGeometryCrossingSegment?> t2392_a = segments;
-		int t2393_o = 0;
-		int t2394_n = segments.length;
-		for (int t2395_i = 0; t2395_i < t2394_n; t2395_i++) {
-			SwimlaneMaterializedGeometryCrossingSegment segment = t2392_a[t2393_o + t2395_i]!;
+		List<SwimlaneMaterializedGeometryCrossingSegment?> t2393_a = segments;
+		int t2394_o = 0;
+		int t2395_n = segments.length;
+		for (int t2396_i = 0; t2396_i < t2395_n; t2396_i++) {
+			SwimlaneMaterializedGeometryCrossingSegment segment = t2393_a[t2394_o + t2396_i]!;
 			{
 				if (segment.Horizontal == horizontal) {
 					result.add(segment);
@@ -84,19 +84,19 @@ final class SwimlaneMaterializedGeometryCrossingSegment {
 	}
 
 	static int countCrossings(List<SwimlaneMaterializedGeometryCrossingSegment?> horizontal, List<SwimlaneMaterializedGeometryCrossingSegment?> vertical, int count, int max, double epsilon) {
-		List<SwimlaneMaterializedGeometryCrossingSegment?> t2396_a = horizontal;
-		int t2397_o = 0;
-		int t2398_n = horizontal.length;
-		for (int t2399_i = 0; t2399_i < t2398_n; t2399_i++) {
-			SwimlaneMaterializedGeometryCrossingSegment h = t2396_a[t2397_o + t2399_i]!;
+		List<SwimlaneMaterializedGeometryCrossingSegment?> t2397_a = horizontal;
+		int t2398_o = 0;
+		int t2399_n = horizontal.length;
+		for (int t2400_i = 0; t2400_i < t2399_n; t2400_i++) {
+			SwimlaneMaterializedGeometryCrossingSegment h = t2397_a[t2398_o + t2400_i]!;
 			{
 				double low = h.Min + epsilon;
 				double high = h.Max - epsilon;
-				List<SwimlaneMaterializedGeometryCrossingSegment?> t2400_a = vertical;
-				int t2401_o = 0;
-				int t2402_n = vertical.length;
-				for (int t2403_i = 0; t2403_i < t2402_n; t2403_i++) {
-					SwimlaneMaterializedGeometryCrossingSegment v = t2400_a[t2401_o + t2403_i]!;
+				List<SwimlaneMaterializedGeometryCrossingSegment?> t2401_a = vertical;
+				int t2402_o = 0;
+				int t2403_n = vertical.length;
+				for (int t2404_i = 0; t2404_i < t2403_n; t2404_i++) {
+					SwimlaneMaterializedGeometryCrossingSegment v = t2401_a[t2402_o + t2404_i]!;
 					{
 						if (((((v.At > low) && (v.At < high)) && (h.At > (v.Min + epsilon))) && (h.At < (v.Max - epsilon))) && ((++count) > max)) {
 							return count;

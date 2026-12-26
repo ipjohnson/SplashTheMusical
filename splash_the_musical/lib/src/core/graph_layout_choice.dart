@@ -65,11 +65,11 @@ final class GraphLayoutChoice {
 		if (layout == null) {
 			return null;
 		}
-		return context.layoutEngine(layout!) ?? ((layout! == "dread.levels") ? DreadLevelsEngine.instance : (((layout! == "dread") || ((((layout! == "elk") || (layout! == "elk.box")) && (context.elkEngine == null)) && (!context.dagreForElk))) ? DreadLayoutEngine.instance : null));
+		return context.layoutEngine(layout!) ?? ((layout! == "dread.levels") ? PeleLayoutEngine.levels : (((layout! == "dread") || ((((layout! == "elk") || (layout! == "elk.box")) && (context.elkEngine == null)) && (!context.dagreForElk))) ? PeleLayoutEngine.instance : null));
 	}
 
 	static bool isElkFallback(String? layout, ILayoutEngine host) {
-		return (host == DreadLayoutEngine.instance) && (layout != "dread");
+		return (host == PeleLayoutEngine.instance) && ((layout == "elk") || (layout == "elk.box"));
 	}
 
 	static GraphLayoutChoice forStringElkConfig(String? layout, ElkConfig elk) {

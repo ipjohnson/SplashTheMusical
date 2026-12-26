@@ -35,8 +35,8 @@ final class PictureLabelBackground {
 		String? faded;
 		try {
 			faded = Khroma.fade(edgeLabelBackground!, 0.5);
-		} catch (t10410_e) {
-			if (t10410_e is MermaidFormatException) {
+		} catch (t10282_e) {
+			if (t10282_e is MermaidFormatException) {
 				faded = null;
 			} else {
 				rethrow;

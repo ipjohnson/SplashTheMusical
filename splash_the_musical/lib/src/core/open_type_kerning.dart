@@ -23,17 +23,17 @@ final class OpenTypeKerning {
 
 	int kerning(int left, int right) {
 		int total = 0;
-		List<List<OpenTypeKerningPairAdjustment?>?> t21736_a = this._lookups;
-		int t21737_o = 0;
-		int t21738_n = this._lookups.length;
-		for (int t21739_i = 0; t21739_i < t21738_n; t21739_i++) {
-			List<OpenTypeKerningPairAdjustment?> lookup = t21736_a[t21737_o + t21739_i]!;
+		List<List<OpenTypeKerningPairAdjustment?>?> t22682_a = this._lookups;
+		int t22683_o = 0;
+		int t22684_n = this._lookups.length;
+		for (int t22685_i = 0; t22685_i < t22684_n; t22685_i++) {
+			List<OpenTypeKerningPairAdjustment?> lookup = t22682_a[t22683_o + t22685_i]!;
 			{
-				List<OpenTypeKerningPairAdjustment?> t21740_a = lookup;
-				int t21741_o = 0;
-				int t21742_n = lookup.length;
-				for (int t21743_i = 0; t21743_i < t21742_n; t21743_i++) {
-					OpenTypeKerningPairAdjustment subtable = t21740_a[t21741_o + t21743_i]!;
+				List<OpenTypeKerningPairAdjustment?> t22686_a = lookup;
+				int t22687_o = 0;
+				int t22688_n = lookup.length;
+				for (int t22689_i = 0; t22689_i < t22688_n; t22689_i++) {
+					OpenTypeKerningPairAdjustment subtable = t22686_a[t22687_o + t22689_i]!;
 					{
 						Int32List value = Int32List(1);
 						if (subtable.tryAdjust(left, right, value)) {
@@ -68,10 +68,10 @@ final class OpenTypeKerning {
 		FontData lookupList = gpos.from(gpos.u16(8));
 		int lookupCount = lookupList.u16(0);
 		List<List<OpenTypeKerningPairAdjustment?>> lookups = <List<OpenTypeKerningPairAdjustment?>>[];
-		SortedSet<int> t21744_q = lookupIndices;
-		int t21745_n = t21744_q.count;
-		for (int t21746_i = 0; t21746_i < t21745_n; t21746_i++) {
-			int index = t21744_q.at(t21746_i);
+		SortedSet<int> t22690_q = lookupIndices;
+		int t22691_n = t22690_q.count;
+		for (int t22692_i = 0; t22692_i < t22691_n; t22692_i++) {
+			int index = t22690_q.at(t22692_i);
 			{
 				if (index >= lookupCount) {
 					throw gpos.invalid("names lookup ${index} of ${lookupCount}");
@@ -103,12 +103,12 @@ final class OpenTypeKerning {
 	}
 
 	static SortedDictionary<(int, int), int> kernTablePairs(FontData kern) {
-		SortedDictionary<(int, int), int> pairs = SortedDictionary<(int, int), int>(((int, int) t21747_a, (int, int) t21748_b) {
-			int t21749_c = (t21747_a.$1 < t21748_b.$1) ? (-1) : ((t21747_a.$1 > t21748_b.$1) ? 1 : 0);
-			if (t21749_c != 0) {
-				return t21749_c;
+		SortedDictionary<(int, int), int> pairs = SortedDictionary<(int, int), int>(((int, int) t22693_a, (int, int) t22694_b) {
+			int t22695_c = (t22693_a.$1 < t22694_b.$1) ? (-1) : ((t22693_a.$1 > t22694_b.$1) ? 1 : 0);
+			if (t22695_c != 0) {
+				return t22695_c;
 			}
-			return (t21747_a.$2 < t21748_b.$2) ? (-1) : ((t21747_a.$2 > t21748_b.$2) ? 1 : 0);
+			return (t22693_a.$2 < t22694_b.$2) ? (-1) : ((t22693_a.$2 > t22694_b.$2) ? 1 : 0);
 		});
 		if (kern.u16(0) != 0) {
 			return pairs;
@@ -143,14 +143,14 @@ final class OpenTypeKerning {
 		Uint32List keys = Uint32List(pairs.count);
 		Int32List values = Int32List(pairs.count);
 		int i = 0;
-		SortedDictionary<(int, int), int> t21752_d = pairs;
-		int t21753_n = t21752_d.count;
-		for (int t21754_i = 0; t21754_i < t21753_n; t21754_i++) {
-			(int, int) t21750_k = t21752_d.keyAt(t21754_i);
-			int t21751_v = t21752_d.valueAt(t21754_i);
+		SortedDictionary<(int, int), int> t22698_d = pairs;
+		int t22699_n = t22698_d.count;
+		for (int t22700_i = 0; t22700_i < t22699_n; t22700_i++) {
+			(int, int) t22696_k = t22698_d.keyAt(t22700_i);
+			int t22697_v = t22698_d.valueAt(t22700_i);
 			{
-				keys[i] = (((t21750_k.$1.toUnsigned(32)) << 16).toUnsigned(32)) | (t21750_k.$2.toUnsigned(32));
-				values[i] = t21751_v.toSigned(16);
+				keys[i] = (((t22696_k.$1.toUnsigned(32)) << 16).toUnsigned(32)) | (t22696_k.$2.toUnsigned(32));
+				values[i] = t22697_v.toSigned(16);
 				i++;
 			}
 		}
@@ -158,7 +158,7 @@ final class OpenTypeKerning {
 	}
 
 	static SortedSet<int> kernLookups(FontData gpos) {
-		SortedSet<int> result = SortedSet<int>((int t21755_a, int t21756_b) => (t21755_a < t21756_b) ? (-1) : ((t21755_a > t21756_b) ? 1 : 0));
+		SortedSet<int> result = SortedSet<int>((int t22701_a, int t22702_b) => (t22701_a < t22702_b) ? (-1) : ((t22701_a > t22702_b) ? 1 : 0));
 		FontData scripts = gpos.from(gpos.u16(4));
 		int scriptCount = scripts.u16(0);
 		scripts.require(2, scriptCount, 6);

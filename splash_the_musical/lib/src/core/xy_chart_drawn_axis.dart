@@ -24,8 +24,8 @@ abstract base class XyChartDrawnAxis {
 		this._theme = theme;
 		this._title = title;
 		this.measure = measure;
-		double t17781_p;
-		this._rotation = (((t17781_p = settings.labelRotation) >= (-90.0)) && (t17781_p <= 90.0)) ? ((settings.labelRotation * 3.141592653589793) / 180.0) : 0.0;
+		double t17948_p;
+		this._rotation = (((t17948_p = settings.labelRotation) >= (-90.0)) && (t17948_p <= 90.0)) ? ((settings.labelRotation * 3.141592653589793) / 180.0) : 0.0;
 	}
 
 	List<String> get tickTexts;
@@ -41,8 +41,8 @@ abstract base class XyChartDrawnAxis {
 	void setRange(double start, double end) {
 		this.rangeStart = start;
 		this.rangeEnd = end;
-		String t17782_p;
-		if (((t17782_p = this.position) == "left") || (t17782_p == "right")) {
+		String t17949_p;
+		if (((t17949_p = this.position) == "left") || (t17949_p == "right")) {
 			this._rect.Height = end - start;
 		} else {
 			this._rect.Width = end - start;
@@ -60,9 +60,9 @@ abstract base class XyChartDrawnAxis {
 	}
 
 	double tickDistance() {
-		(double, double) t17783_t = this.getRange();
-		double start = t17783_t.$1;
-		double end = t17783_t.$2;
+		(double, double) t17950_t = this.getRange();
+		double start = t17950_t.$1;
+		double end = t17950_t.$2;
 		return (start - end).abs() / (this.tickTexts.length.toDouble());
 	}
 
@@ -84,9 +84,9 @@ abstract base class XyChartDrawnAxis {
 			this._showAxisLine = true;
 		}
 		if (this.settings.showLabel) {
-			(double, double) t17785_t = this.labelDimension();
-			double spaceRequired_1 = t17785_t.$1;
-			double spaceRequired_2 = t17785_t.$2;
+			(double, double) t17952_t = this.labelDimension();
+			double spaceRequired_1 = t17952_t.$1;
+			double spaceRequired_2 = t17952_t.$2;
 			this.outerPadding = math.min(spaceRequired_1 / 2.0, 0.2 * width);
 			double heightRequired = spaceRequired_2;
 			if ((this.position == "bottom") && (this._rotation != 0.0)) {
@@ -103,9 +103,9 @@ abstract base class XyChartDrawnAxis {
 			availableHeight -= this.settings.tickLength;
 		}
 		if (this.settings.showTitle && (this._title.length > 0)) {
-			(double, double) t17786_t = this.measure.max(<String>[this._title], this.settings.titleFontSize);
-			double spaceRequired_1 = t17786_t.$1;
-			double spaceRequired_2 = t17786_t.$2;
+			(double, double) t17953_t = this.measure.max(<String>[this._title], this.settings.titleFontSize);
+			double spaceRequired_1 = t17953_t.$1;
+			double spaceRequired_2 = t17953_t.$2;
 			double heightRequired = spaceRequired_2 + (this.settings.titlePadding * 2.0);
 			this._titleTextHeight = spaceRequired_2;
 			if (heightRequired <= availableHeight) {
@@ -124,9 +124,9 @@ abstract base class XyChartDrawnAxis {
 			this._showAxisLine = true;
 		}
 		if (this.settings.showLabel) {
-			(double, double) t17787_t = this.labelDimension();
-			double spaceRequired_1 = t17787_t.$1;
-			double spaceRequired_2 = t17787_t.$2;
+			(double, double) t17954_t = this.labelDimension();
+			double spaceRequired_1 = t17954_t.$1;
+			double spaceRequired_2 = t17954_t.$2;
 			this.outerPadding = math.min(spaceRequired_2 / 2.0, 0.2 * height);
 			double widthRequired = spaceRequired_1 + (this.settings.labelPadding * 2.0);
 			if (widthRequired <= availableWidth) {
@@ -139,9 +139,9 @@ abstract base class XyChartDrawnAxis {
 			availableWidth -= this.settings.tickLength;
 		}
 		if (this.settings.showTitle && (this._title.length > 0)) {
-			(double, double) t17788_t = this.measure.max(<String>[this._title], this.settings.titleFontSize);
-			double spaceRequired_1 = t17788_t.$1;
-			double spaceRequired_2 = t17788_t.$2;
+			(double, double) t17955_t = this.measure.max(<String>[this._title], this.settings.titleFontSize);
+			double spaceRequired_1 = t17955_t.$1;
+			double spaceRequired_2 = t17955_t.$2;
 			double widthRequired = spaceRequired_2 + (this.settings.titlePadding * 2.0);
 			this._titleTextHeight = spaceRequired_2;
 			if (widthRequired <= availableWidth) {
@@ -154,8 +154,8 @@ abstract base class XyChartDrawnAxis {
 	}
 
 	(double, double) calculateSpace(double width, double height) {
-		String t17789_p;
-		if (((t17789_p = this.position) == "left") || (t17789_p == "right")) {
+		String t17956_p;
+		if (((t17956_p = this.position) == "left") || (t17956_p == "right")) {
 			this.calculateSpaceIfDrawnVertical(width, height);
 		} else {
 			this.calculateSpaceIfDrawnHorizontally(width, height);
@@ -173,15 +173,15 @@ abstract base class XyChartDrawnAxis {
 		if (this._rotation == 0.0) {
 			return 0.0;
 		}
-		(double, double) t17790_t = this.labelDimension();
-		double dimension_1 = t17790_t.$1;
-		double dimension_2 = t17790_t.$2;
+		(double, double) t17957_t = this.labelDimension();
+		double dimension_1 = t17957_t.$1;
+		double dimension_2 = t17957_t.$2;
 		return (JsMath.sin(this._rotation) * (height ? dimension_2 : dimension_1)) / 2.0;
 	}
 
 	List<XyChartShape> drawables() {
-		String t17791_s;
-		return ((t17791_s = this.position) == "left") ? this.leftAxis() : ((t17791_s == "bottom") ? this.bottomAxis() : ((t17791_s == "top") ? this.topAxis() : (<XyChartShape>[])));
+		String t17958_s;
+		return ((t17958_s = this.position) == "left") ? this.leftAxis() : ((t17958_s == "bottom") ? this.bottomAxis() : ((t17958_s == "top") ? this.topAxis() : (<XyChartShape>[])));
 	}
 
 	List<XyChartShape> leftAxis() {

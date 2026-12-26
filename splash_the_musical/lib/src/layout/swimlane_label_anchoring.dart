@@ -52,10 +52,10 @@ abstract final class SwimlaneLabelAnchoring {
 		List<SwimlaneLabelAnchoringSegmentLite> allEdgeSegments = <SwimlaneLabelAnchoringSegmentLite>[];
 		bool labelOverlapsForeignEdge(String edgeId, SwimlaneRect rect) {
 			SwimlaneRect buffered = SwimlaneGeometry.inflateRect(rect, 3.0);
-			List<SwimlaneLabelAnchoringSegmentLite> t1777_l = allEdgeSegments;
-			int t1778_n = t1777_l.length;
-			for (int t1779_i = 0; t1779_i < t1778_n; t1779_i++) {
-				SwimlaneLabelAnchoringSegmentLite s = t1777_l[t1779_i];
+			List<SwimlaneLabelAnchoringSegmentLite> t1778_l = allEdgeSegments;
+			int t1779_n = t1778_l.length;
+			for (int t1780_i = 0; t1780_i < t1779_n; t1780_i++) {
+				SwimlaneLabelAnchoringSegmentLite s = t1778_l[t1780_i];
 				{
 					if (s.edgeId == edgeId) {
 						continue;
@@ -67,10 +67,10 @@ abstract final class SwimlaneLabelAnchoring {
 			}
 			return false;
 		}
-		List<SwimlaneEdge> t1780_l = edges;
-		int t1781_n = t1780_l.length;
-		for (int t1782_i = 0; t1782_i < t1781_n; t1782_i++) {
-			SwimlaneEdge other = t1780_l[t1782_i];
+		List<SwimlaneEdge> t1781_l = edges;
+		int t1782_n = t1781_l.length;
+		for (int t1783_i = 0; t1783_i < t1782_n; t1783_i++) {
+			SwimlaneEdge other = t1781_l[t1783_i];
 			{
 				List<SwimlanePoint>? otherPts = null;
 				if (other.isLayoutOnly || (!(((otherPts = other.points) != null) && (otherPts!.length >= 2)))) {
@@ -84,12 +84,12 @@ abstract final class SwimlaneLabelAnchoring {
 		List<SwimlaneLabelAnchoringNamedRect> foreignNodeRects = <SwimlaneLabelAnchoringNamedRect>[];
 		bool labelOverlapsForeignNode(String labelId, SwimlaneRect rect) {
 			SwimlaneRect buffered = SwimlaneGeometry.inflateRect(rect, 3.0);
-			List<SwimlaneLabelAnchoringNamedRect> t1785_l = foreignNodeRects;
-			int t1786_n = t1785_l.length;
-			for (int t1787_i = 0; t1787_i < t1786_n; t1787_i++) {
-				SwimlaneLabelAnchoringNamedRect t1788_e = t1785_l[t1787_i];
-				String? nodeId = t1788_e.id;
-				SwimlaneRect nr = t1788_e.rect;
+			List<SwimlaneLabelAnchoringNamedRect> t1786_l = foreignNodeRects;
+			int t1787_n = t1786_l.length;
+			for (int t1788_i = 0; t1788_i < t1787_n; t1788_i++) {
+				SwimlaneLabelAnchoringNamedRect t1789_e = t1786_l[t1788_i];
+				String? nodeId = t1789_e.id;
+				SwimlaneRect nr = t1789_e.rect;
 				{
 					if (nodeId! == labelId) {
 						continue;
@@ -104,12 +104,12 @@ abstract final class SwimlaneLabelAnchoring {
 		bool labelOverlapsAnything(String labelId, String edgeId, SwimlaneRect rect) => labelOverlapsForeignNode(labelId, rect) || labelOverlapsForeignEdge(edgeId, rect);
 		List<SwimlaneLabelAnchoringNamedRect> laneGroups = <SwimlaneLabelAnchoringNamedRect>[];
 		String? findContainingLane(SwimlaneRect rect) {
-			List<SwimlaneLabelAnchoringNamedRect> t1789_l = laneGroups;
-			int t1790_n = t1789_l.length;
-			for (int t1791_i = 0; t1791_i < t1790_n; t1791_i++) {
-				SwimlaneLabelAnchoringNamedRect t1792_e = t1789_l[t1791_i];
-				String? id = t1792_e.id;
-				SwimlaneRect laneRect = t1792_e.rect;
+			List<SwimlaneLabelAnchoringNamedRect> t1790_l = laneGroups;
+			int t1791_n = t1790_l.length;
+			for (int t1792_i = 0; t1792_i < t1791_n; t1792_i++) {
+				SwimlaneLabelAnchoringNamedRect t1793_e = t1790_l[t1792_i];
+				String? id = t1793_e.id;
+				SwimlaneRect laneRect = t1793_e.rect;
 				{
 					if (SwimlaneGeometry.rectContainsRect(laneRect, rect)) {
 						return id!;
@@ -119,31 +119,31 @@ abstract final class SwimlaneLabelAnchoring {
 			return null;
 		}
 		SwimlaneLanes laneModel = SwimlaneLanes(nodeByIdMap.values);
-		List<SwimlaneNode> t1793_l = nodeByIdMap.values;
-		int t1794_n = t1793_l.length;
-		for (int t1795_i = 0; t1795_i < t1794_n; t1795_i++) {
-			SwimlaneNode n = t1793_l[t1795_i];
+		List<SwimlaneNode> t1794_l = nodeByIdMap.values;
+		int t1795_n = t1794_l.length;
+		for (int t1796_i = 0; t1796_i < t1795_n; t1796_i++) {
+			SwimlaneNode n = t1794_l[t1796_i];
 			{
 				if (laneModel.isLane(n.id)) {
-					SwimlaneRect? t1796_p;
-					if ((t1796_p = SwimlaneGeometry.rectOfNodeBounds(n)) != null) {
-						laneGroups.add(SwimlaneLabelAnchoringNamedRect(n.id, t1796_p!));
+					SwimlaneRect? t1797_p;
+					if ((t1797_p = SwimlaneGeometry.rectOfNodeBounds(n)) != null) {
+						laneGroups.add(SwimlaneLabelAnchoringNamedRect(n.id, t1797_p!));
 					}
 					continue;
 				}
-				SwimlaneRect? t1797_p = null;
-				if ((n.isGroup || n.isEdgeLabel) || ((t1797_p = SwimlaneGeometry.rectOfNodeBounds(n)) == null)) {
+				SwimlaneRect? t1798_p = null;
+				if ((n.isGroup || n.isEdgeLabel) || ((t1798_p = SwimlaneGeometry.rectOfNodeBounds(n)) == null)) {
 					continue;
 				}
-				foreignNodeRects.add(SwimlaneLabelAnchoringNamedRect(n.id, t1797_p!));
+				foreignNodeRects.add(SwimlaneLabelAnchoringNamedRect(n.id, t1798_p!));
 			}
 		}
 		List<SwimlaneLabelAnchoringPlacedLabel> placedLabelRects = <SwimlaneLabelAnchoringPlacedLabel>[];
 		bool overlapsPlacedLabel(String labelId, SwimlaneRect rect) => placedLabelRects.any((SwimlaneLabelAnchoringPlacedLabel placed) => (placed.labelId != labelId) && SwimlaneGeometry.rectsOverlap(rect, placed.rect));
-		List<SwimlaneEdge> t1798_l = edges;
-		int t1799_n = t1798_l.length;
-		for (int t1800_i = 0; t1800_i < t1799_n; t1800_i++) {
-			SwimlaneEdge edge = t1798_l[t1800_i];
+		List<SwimlaneEdge> t1799_l = edges;
+		int t1800_n = t1799_l.length;
+		for (int t1801_i = 0; t1801_i < t1800_n; t1801_i++) {
+			SwimlaneEdge edge = t1799_l[t1801_i];
 			{
 				double clamp(double value, double min, double max) => math.min(max, math.max(min, value));
 				bool pointInsideRectInclusive(SwimlaneLabelAnchoringAnchor point, SwimlaneRect rect) => (((point.midX >= (rect.left - 0.001)) && (point.midX <= (rect.right + 0.001))) && (point.midY >= (rect.top - 0.001))) && (point.midY <= (rect.bottom + 0.001));
@@ -242,16 +242,16 @@ abstract final class SwimlaneLabelAnchoring {
 					return true;
 				}
 				(String, SwimlaneLabelAnchoringAnchor)? tryPool(List<SwimlaneLabelAnchoringSegmentCandidate> pool) {
-					List<SwimlaneLabelAnchoringSegmentCandidate> t1805_l = rankSegments(pool);
-					int t1806_n = t1805_l.length;
-					for (int t1807_i = 0; t1807_i < t1806_n; t1807_i++) {
-						SwimlaneLabelAnchoringSegmentCandidate seg = t1805_l[t1807_i];
+					List<SwimlaneLabelAnchoringSegmentCandidate> t1806_l = rankSegments(pool);
+					int t1807_n = t1806_l.length;
+					for (int t1808_i = 0; t1808_i < t1807_n; t1808_i++) {
+						SwimlaneLabelAnchoringSegmentCandidate seg = t1806_l[t1808_i];
 						{
-							Float64List t1808_a = SwimlaneLabelAnchoring.AlongSegmentTs;
-							int t1809_o = 0;
-							int t1810_n = SwimlaneLabelAnchoring.AlongSegmentTs.length;
-							for (int t1811_i = 0; t1811_i < t1810_n; t1811_i++) {
-								double t = t1808_a[t1809_o + t1811_i];
+							Float64List t1809_a = SwimlaneLabelAnchoring.AlongSegmentTs;
+							int t1810_o = 0;
+							int t1811_n = SwimlaneLabelAnchoring.AlongSegmentTs.length;
+							for (int t1812_i = 0; t1812_i < t1811_n; t1812_i++) {
+								double t = t1809_a[t1810_o + t1812_i];
 								{
 									SwimlaneLabelAnchoringAnchor anchor = anchorAtT(seg, t);
 									if (!labelClearsTerminalEndpoints(seg, anchor)) {
@@ -277,10 +277,10 @@ abstract final class SwimlaneLabelAnchoring {
 					return null;
 				}
 				(String, SwimlaneLabelAnchoringAnchor)? findLaneContainingFallback(List<SwimlaneLabelAnchoringSegmentCandidate> pool, bool requireEndpointClearance, bool allowForeignEdgeOverlap) {
-					List<SwimlaneLabelAnchoringSegmentCandidate> t1813_l = rankSegments(pool);
-					int t1814_n = t1813_l.length;
-					for (int t1815_i = 0; t1815_i < t1814_n; t1815_i++) {
-						SwimlaneLabelAnchoringSegmentCandidate seg = t1813_l[t1815_i];
+					List<SwimlaneLabelAnchoringSegmentCandidate> t1814_l = rankSegments(pool);
+					int t1815_n = t1814_l.length;
+					for (int t1816_i = 0; t1816_i < t1815_n; t1816_i++) {
+						SwimlaneLabelAnchoringSegmentCandidate seg = t1814_l[t1816_i];
 						{
 							SwimlaneLabelAnchoringAnchor anchor = SwimlaneLabelAnchoringAnchor.ofDoubleDouble(seg.midX, seg.midY);
 							if (requireEndpointClearance && (!labelClearsTerminalEndpoints(seg, anchor))) {
@@ -307,14 +307,14 @@ abstract final class SwimlaneLabelAnchoring {
 				if (chosen == null) {
 					chosen = findLaneContainingFallback(segments, false, true);
 				}
-				(String, SwimlaneLabelAnchoringAnchor)? t1816_p;
-				if ((t1816_p = chosen) == null) {
+				(String, SwimlaneLabelAnchoringAnchor)? t1817_p;
+				if ((t1817_p = chosen) == null) {
 					continue;
 				}
-				labelNode!.x = t1816_p!.$2.midX;
-				labelNode!.y = t1816_p!.$2.midY;
-				labelNode!.parentId = t1816_p!.$1;
-				SwimlaneRect chosenRect = SwimlaneGeometry.rectFromCenterSize(t1816_p!.$2.midX, t1816_p!.$2.midY, lw, lh);
+				labelNode!.x = t1817_p!.$2.midX;
+				labelNode!.y = t1817_p!.$2.midY;
+				labelNode!.parentId = t1817_p!.$1;
+				SwimlaneRect chosenRect = SwimlaneGeometry.rectFromCenterSize(t1817_p!.$2.midX, t1817_p!.$2.midY, lw, lh);
 				int priorIdx = placedLabelRects.indexWhere((SwimlaneLabelAnchoringPlacedLabel placed) => placed.labelId == labelId!);
 				if (priorIdx >= 0) {
 					placedLabelRects[priorIdx] = SwimlaneLabelAnchoringPlacedLabel(labelId!, chosenRect);

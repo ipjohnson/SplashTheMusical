@@ -44,8 +44,8 @@ final class JsObject<T> {
 			return;
 		}
 		int at = 0;
-		int t2963_p;
-		while (((at < this._keys.length) && ((t2963_p = JsKeys.arrayIndex(this._keys[at])) >= 0)) && (t2963_p < index)) {
+		int t2964_p;
+		while (((at < this._keys.length) && ((t2964_p = JsKeys.arrayIndex(this._keys[at])) >= 0)) && (t2964_p < index)) {
 			at++;
 		}
 		this._keys.insert(at, key);

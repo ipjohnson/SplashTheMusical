@@ -7,10 +7,10 @@ final class C4Builder {
 	late final List<C4Statement> _statements;
 
 	C4Builder.ofC4DiagramKindString(int kind, String? title) {
-		C4Document t7533_new = C4Document();
-		t7533_new.kind = kind;
-		t7533_new.diagramTitle = title;
-		this._document = t7533_new;
+		C4Document t7585_new = C4Document();
+		t7585_new.kind = kind;
+		t7585_new.diagramTitle = title;
+		this._document = t7585_new;
 		this._statements = this._document.statements;
 	}
 
@@ -48,11 +48,11 @@ final class C4Builder {
 			throw ArgumentError("ArgumentNullException: rest");
 		}
 		List<C4Argument> arguments_ = <C4Argument>[C4Argument.ofString(first)];
-		List<String?> t7534_a = rest;
-		int t7535_o = 0;
-		int t7536_n = rest.length;
-		for (int t7537_i = 0; t7537_i < t7536_n; t7537_i++) {
-			String value = t7534_a[t7535_o + t7537_i]!;
+		List<String?> t7586_a = rest;
+		int t7587_o = 0;
+		int t7588_n = rest.length;
+		for (int t7589_i = 0; t7589_i < t7588_n; t7589_i++) {
+			String value = t7586_a[t7587_o + t7589_i]!;
 			{
 				arguments_.add(C4Argument.ofString(value));
 			}

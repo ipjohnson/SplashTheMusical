@@ -16,12 +16,12 @@ abstract final class TreeViewStyles {
 	static double fontSize(MermaidConfig config) {
 		String size = StringTrim.trimString(TreeViewStyles.option(config, "labelFontSize") ?? "16px");
 		Float64List pixels = Float64List(1);
-		bool t16144_b = size.endsWith("px");
-		if (t16144_b) {
-			int t16143_b = size.length - 2;
-			t16144_b = doubleTryParse(size.substring(0, 0 + t16143_b), 32, pixels);
+		bool t16313_b = size.endsWith("px");
+		if (t16313_b) {
+			int t16312_b = size.length - 2;
+			t16313_b = doubleTryParse(size.substring(0, 0 + t16312_b), 32, pixels);
 		}
-		return (t16144_b && (pixels[0] > 0.0)) ? pixels[0] : 16.0;
+		return (t16313_b && (pixels[0] > 0.0)) ? pixels[0] : 16.0;
 	}
 
 	static String fontFamily(MermaidConfig config) {

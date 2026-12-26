@@ -22,7 +22,7 @@ abstract final class SwimlaneMaterializedGeometry {
 	}
 
 	static String crossingPathKey(List<SwimlanePoint> points) {
-		int t2004_b = points.length * 20;
+		int t2005_b = points.length * 20;
 		StringBuffer key = StringBuffer();
 		for (int i = 0; i < points.length; i++) {
 			if (i > 0) {
@@ -40,15 +40,15 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		int pairCrossings(List<SwimlaneSegment> firstSegments, List<SwimlaneSegment> secondSegments) {
 			int count = 0;
-			List<SwimlaneSegment> t2005_l = firstSegments;
-			int t2006_n = t2005_l.length;
-			for (int t2007_i = 0; t2007_i < t2006_n; t2007_i++) {
-				SwimlaneSegment firstSegment = t2005_l[t2007_i];
+			List<SwimlaneSegment> t2006_l = firstSegments;
+			int t2007_n = t2006_l.length;
+			for (int t2008_i = 0; t2008_i < t2007_n; t2008_i++) {
+				SwimlaneSegment firstSegment = t2006_l[t2008_i];
 				{
-					List<SwimlaneSegment> t2008_l = secondSegments;
-					int t2009_n = t2008_l.length;
-					for (int t2010_i = 0; t2010_i < t2009_n; t2010_i++) {
-						SwimlaneSegment secondSegment = t2008_l[t2010_i];
+					List<SwimlaneSegment> t2009_l = secondSegments;
+					int t2010_n = t2009_l.length;
+					for (int t2011_i = 0; t2011_i < t2010_n; t2011_i++) {
+						SwimlaneSegment secondSegment = t2009_l[t2011_i];
 						{
 							if (SwimlaneGeometry.orthogonalSegmentsStrictlyCross(firstSegment.a, firstSegment.b, secondSegment.a, secondSegment.b, 0.001)) {
 								count++;
@@ -70,34 +70,15 @@ abstract final class SwimlaneMaterializedGeometry {
 			if ((segment.index <= 0) || ((segment.index + 1) >= (points.length - 1))) {
 				return null;
 			}
-			(SwimlaneRect, SwimlaneRect)? t2011_p;
-			if ((t2011_p = endpointRectsFor(edge)) == null) {
+			(SwimlaneRect, SwimlaneRect)? t2012_p;
+			if ((t2012_p = endpointRectsFor(edge)) == null) {
 				return null;
 			}
 			if (segment.vertical) {
 				double coord = segment.a.x;
-				double leftBound = math.min(t2011_p!.$1.left, t2011_p!.$2.left);
-				double rightBound = math.max(t2011_p!.$1.right, t2011_p!.$2.right);
+				double leftBound = math.min(t2012_p!.$1.left, t2012_p!.$2.left);
+				double rightBound = math.max(t2012_p!.$1.right, t2012_p!.$2.right);
 				int? side = (coord < (leftBound - 0.001)) ? 2 : ((coord > (rightBound + 0.001)) ? 3 : null);
-				if (side == null) {
-					return null;
-				}
-				SwimlaneMaterializedGeometryCrossingExternalRail t2012_new = SwimlaneMaterializedGeometryCrossingExternalRail();
-				t2012_new.edge = edge;
-				t2012_new.points = points;
-				t2012_new.segmentIndex = segment.index;
-				t2012_new.vertical = true;
-				t2012_new.side = side!;
-				t2012_new.coord = coord;
-				t2012_new.min = math.min(segment.a.y, segment.b.y);
-				t2012_new.max = math.max(segment.a.y, segment.b.y);
-				return t2012_new;
-			}
-			if (segment.horizontal) {
-				double coord = segment.a.y;
-				double topBound = math.min(t2011_p!.$1.top, t2011_p!.$2.top);
-				double bottomBound = math.max(t2011_p!.$1.bottom, t2011_p!.$2.bottom);
-				int? side = (coord < (topBound - 0.001)) ? 0 : ((coord > (bottomBound + 0.001)) ? 1 : null);
 				if (side == null) {
 					return null;
 				}
@@ -105,12 +86,31 @@ abstract final class SwimlaneMaterializedGeometry {
 				t2013_new.edge = edge;
 				t2013_new.points = points;
 				t2013_new.segmentIndex = segment.index;
-				t2013_new.vertical = false;
+				t2013_new.vertical = true;
 				t2013_new.side = side!;
 				t2013_new.coord = coord;
-				t2013_new.min = math.min(segment.a.x, segment.b.x);
-				t2013_new.max = math.max(segment.a.x, segment.b.x);
+				t2013_new.min = math.min(segment.a.y, segment.b.y);
+				t2013_new.max = math.max(segment.a.y, segment.b.y);
 				return t2013_new;
+			}
+			if (segment.horizontal) {
+				double coord = segment.a.y;
+				double topBound = math.min(t2012_p!.$1.top, t2012_p!.$2.top);
+				double bottomBound = math.max(t2012_p!.$1.bottom, t2012_p!.$2.bottom);
+				int? side = (coord < (topBound - 0.001)) ? 0 : ((coord > (bottomBound + 0.001)) ? 1 : null);
+				if (side == null) {
+					return null;
+				}
+				SwimlaneMaterializedGeometryCrossingExternalRail t2014_new = SwimlaneMaterializedGeometryCrossingExternalRail();
+				t2014_new.edge = edge;
+				t2014_new.points = points;
+				t2014_new.segmentIndex = segment.index;
+				t2014_new.vertical = false;
+				t2014_new.side = side!;
+				t2014_new.coord = coord;
+				t2014_new.min = math.min(segment.a.x, segment.b.x);
+				t2014_new.max = math.max(segment.a.x, segment.b.x);
+				return t2014_new;
 			}
 			return null;
 		}
@@ -118,10 +118,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		List<List<SwimlaneMaterializedGeometryCrossingExternalRail>> connectedComponents(List<SwimlaneMaterializedGeometryCrossingExternalRail> rails) {
 			List<List<SwimlaneMaterializedGeometryCrossingExternalRail>> result = <List<SwimlaneMaterializedGeometryCrossingExternalRail>>[];
 			Set<SwimlaneMaterializedGeometryCrossingExternalRail> seen = <SwimlaneMaterializedGeometryCrossingExternalRail>{};
-			List<SwimlaneMaterializedGeometryCrossingExternalRail> t2014_l = rails;
-			int t2015_n = t2014_l.length;
-			for (int t2016_i = 0; t2016_i < t2015_n; t2016_i++) {
-				SwimlaneMaterializedGeometryCrossingExternalRail rail = t2014_l[t2016_i];
+			List<SwimlaneMaterializedGeometryCrossingExternalRail> t2015_l = rails;
+			int t2016_n = t2015_l.length;
+			for (int t2017_i = 0; t2017_i < t2016_n; t2017_i++) {
+				SwimlaneMaterializedGeometryCrossingExternalRail rail = t2015_l[t2017_i];
 				{
 					if (seen.contains(rail)) {
 						continue;
@@ -133,10 +133,10 @@ abstract final class SwimlaneMaterializedGeometry {
 						SwimlaneMaterializedGeometryCrossingExternalRail current = queue[queue.length - 1];
 						queue.removeAt(queue.length - 1);
 						component.add(current);
-						List<SwimlaneMaterializedGeometryCrossingExternalRail> t2017_l = rails;
-						int t2018_n = t2017_l.length;
-						for (int t2019_i = 0; t2019_i < t2018_n; t2019_i++) {
-							SwimlaneMaterializedGeometryCrossingExternalRail next = t2017_l[t2019_i];
+						List<SwimlaneMaterializedGeometryCrossingExternalRail> t2018_l = rails;
+						int t2019_n = t2018_l.length;
+						for (int t2020_i = 0; t2020_i < t2019_n; t2020_i++) {
+							SwimlaneMaterializedGeometryCrossingExternalRail next = t2018_l[t2020_i];
 							{
 								if ((!seen.contains(next)) && railsInteract(current, next)) {
 									seen.add(next);
@@ -160,10 +160,10 @@ abstract final class SwimlaneMaterializedGeometry {
 				List<List<SwimlanePoint>?> points = List<List<SwimlanePoint>?>.filled(1, null);
 				if (!(dictionaryTryGetValue<SwimlaneEdge, List<SwimlanePoint>>(draftByEdge, rail.edge, points, null))) {
 					points[0] = <SwimlanePoint>[];
-					List<SwimlanePoint> t2020_l = rail.points;
-					int t2021_n = t2020_l.length;
-					for (int t2022_i = 0; t2022_i < t2021_n; t2022_i++) {
-						SwimlanePoint point = t2020_l[t2022_i];
+					List<SwimlanePoint> t2021_l = rail.points;
+					int t2022_n = t2021_l.length;
+					for (int t2023_i = 0; t2023_i < t2022_n; t2023_i++) {
+						SwimlanePoint point = t2021_l[t2023_i];
 						{
 							points[0]!.add(SwimlanePoint(point.x, point.y));
 						}
@@ -194,10 +194,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		double RailChannelGap = 12.0;
 		List<double> uniqueCoordsFor(List<SwimlaneMaterializedGeometryCrossingExternalRail> component) {
 			List<double> coords = <double>[];
-			List<SwimlaneMaterializedGeometryCrossingExternalRail> t2024_l = component;
-			int t2025_n = t2024_l.length;
-			for (int t2026_i = 0; t2026_i < t2025_n; t2026_i++) {
-				SwimlaneMaterializedGeometryCrossingExternalRail rail = t2024_l[t2026_i];
+			List<SwimlaneMaterializedGeometryCrossingExternalRail> t2025_l = component;
+			int t2026_n = t2025_l.length;
+			for (int t2027_i = 0; t2027_i < t2026_n; t2027_i++) {
+				SwimlaneMaterializedGeometryCrossingExternalRail rail = t2025_l[t2027_i];
 				{
 					if (!coords.any((double coord) => (coord - rail.coord).abs() < 0.001)) {
 						coords.add(rail.coord);
@@ -207,10 +207,10 @@ abstract final class SwimlaneMaterializedGeometry {
 			while (coords.length < component.length) {
 				double min = double.infinity;
 				double max = double.negativeInfinity;
-				List<double> t2027_l = coords;
-				int t2028_n = t2027_l.length;
-				for (int t2029_i = 0; t2029_i < t2028_n; t2029_i++) {
-					double coord = t2027_l[t2029_i];
+				List<double> t2028_l = coords;
+				int t2029_n = t2028_l.length;
+				for (int t2030_i = 0; t2030_i < t2029_n; t2030_i++) {
+					double coord = t2028_l[t2030_i];
 					{
 						min = math.min(min, coord);
 						max = math.max(max, coord);
@@ -225,10 +225,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		int MaxExhaustiveComponent = 6;
 		List<List<double>> coordinateAssignmentsFor(List<SwimlaneMaterializedGeometryCrossingExternalRail> component) {
 			List<double> current = <double>[];
-			List<SwimlaneMaterializedGeometryCrossingExternalRail> t2030_l = component;
-			int t2031_n = t2030_l.length;
-			for (int t2032_i = 0; t2032_i < t2031_n; t2032_i++) {
-				SwimlaneMaterializedGeometryCrossingExternalRail rail = t2030_l[t2032_i];
+			List<SwimlaneMaterializedGeometryCrossingExternalRail> t2031_l = component;
+			int t2032_n = t2031_l.length;
+			for (int t2033_i = 0; t2033_i < t2032_n; t2033_i++) {
+				SwimlaneMaterializedGeometryCrossingExternalRail rail = t2031_l[t2033_i];
 				{
 					current.add(rail.coord);
 				}
@@ -269,25 +269,25 @@ abstract final class SwimlaneMaterializedGeometry {
 			for (int i = 0; i < current.length; i++) {
 				for (int j = i + 1; j < current.length; j++) {
 					List<double> assignment = List.of(current);
-					double t2033_d = assignment[j];
-					double t2034_d = assignment[i];
-					assignment[i] = t2033_d;
-					assignment[j] = t2034_d;
+					double t2034_d = assignment[j];
+					double t2035_d = assignment[i];
+					assignment[i] = t2034_d;
+					assignment[j] = t2035_d;
 					assignments.add(assignment);
 				}
 			}
 			return assignments;
 		}
-		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2035_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
-		List<SwimlaneRectEntry>? realNodeRects = t2035_t.$1;
-		List<SwimlaneRectEntry>? labelRects = t2035_t.$2;
+		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2036_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
+		List<SwimlaneRectEntry>? realNodeRects = t2036_t.$1;
+		List<SwimlaneRectEntry>? labelRects = t2036_t.$2;
 		List<SwimlaneEdge> visibleEdges = SwimlaneMaterializedGeometry.visibleEdges(edges);
 		int totalBends(Map<SwimlaneEdge, List<SwimlanePoint>>? replacements) {
 			int sum = 0;
-			List<SwimlaneEdge> t2036_l = visibleEdges;
-			int t2037_n = t2036_l.length;
-			for (int t2038_i = 0; t2038_i < t2037_n; t2038_i++) {
-				SwimlaneEdge edge = t2036_l[t2038_i];
+			List<SwimlaneEdge> t2037_l = visibleEdges;
+			int t2038_n = t2037_l.length;
+			for (int t2039_i = 0; t2039_i < t2038_n; t2039_i++) {
+				SwimlaneEdge edge = t2037_l[t2039_i];
 				{
 					sum += SwimlaneGeometry.countOrthogonalBends(replacementPointsFor(edge, replacements), 0.001);
 				}
@@ -296,16 +296,16 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		List<SwimlaneMaterializedGeometryCrossingExternalRail> collectCrossingExternalRails() {
 			List<SwimlaneMaterializedGeometryCrossingExternalRail> rails = <SwimlaneMaterializedGeometryCrossingExternalRail>[];
-			List<SwimlaneEdge> t2039_l = visibleEdges;
-			int t2040_n = t2039_l.length;
-			for (int t2041_i = 0; t2041_i < t2040_n; t2041_i++) {
-				SwimlaneEdge edge = t2039_l[t2041_i];
+			List<SwimlaneEdge> t2040_l = visibleEdges;
+			int t2041_n = t2040_l.length;
+			for (int t2042_i = 0; t2042_i < t2041_n; t2042_i++) {
+				SwimlaneEdge edge = t2040_l[t2042_i];
 				{
 					List<SwimlanePoint> points = replacementPointsFor(edge, null);
-					List<SwimlaneSegment> t2042_l = SwimlaneMaterializedGeometry.segmentsFor(points);
-					int t2043_n = t2042_l.length;
-					for (int t2044_i = 0; t2044_i < t2043_n; t2044_i++) {
-						SwimlaneSegment segment = t2042_l[t2044_i];
+					List<SwimlaneSegment> t2043_l = SwimlaneMaterializedGeometry.segmentsFor(points);
+					int t2044_n = t2043_l.length;
+					for (int t2045_i = 0; t2045_i < t2044_n; t2045_i++) {
+						SwimlaneSegment segment = t2043_l[t2045_i];
 						{
 							SwimlaneMaterializedGeometryCrossingExternalRail? rail = null;
 							if ((rail = crossingExternalRailForSegment(edge, points, segment)) != null) {
@@ -321,10 +321,10 @@ abstract final class SwimlaneMaterializedGeometry {
 			for (final MapEntry(key: edge, value: points) in replacements.entries) {
 				{
 					List<String> endpointIds = SwimlaneMaterializedGeometry.crossingEndpointIds(edge);
-					List<SwimlaneSegment> t2046_l = SwimlaneMaterializedGeometry.segmentsFor(points);
-					int t2047_n = t2046_l.length;
-					for (int t2048_i = 0; t2048_i < t2047_n; t2048_i++) {
-						SwimlaneSegment segment = t2046_l[t2048_i];
+					List<SwimlaneSegment> t2047_l = SwimlaneMaterializedGeometry.segmentsFor(points);
+					int t2048_n = t2047_l.length;
+					for (int t2049_i = 0; t2049_i < t2048_n; t2049_i++) {
+						SwimlaneSegment segment = t2047_l[t2049_i];
 						{
 							if (SwimlaneGeometry.segmentHitsAnyRect(segment.a, segment.b, realNodeRects!, endpointIds, -2.0)) {
 								return false;
@@ -346,15 +346,15 @@ abstract final class SwimlaneMaterializedGeometry {
 						continue;
 					}
 					List<SwimlaneSegment> secondSegments = SwimlaneMaterializedGeometry.segmentsFor(replacementPointsFor(second, replacements));
-					List<SwimlaneSegment> t2050_l = firstSegments;
-					int t2051_n = t2050_l.length;
-					for (int t2052_i = 0; t2052_i < t2051_n; t2052_i++) {
-						SwimlaneSegment firstSegment = t2050_l[t2052_i];
+					List<SwimlaneSegment> t2051_l = firstSegments;
+					int t2052_n = t2051_l.length;
+					for (int t2053_i = 0; t2053_i < t2052_n; t2053_i++) {
+						SwimlaneSegment firstSegment = t2051_l[t2053_i];
 						{
-							List<SwimlaneSegment> t2053_l = secondSegments;
-							int t2054_n = t2053_l.length;
-							for (int t2055_i = 0; t2055_i < t2054_n; t2055_i++) {
-								SwimlaneSegment secondSegment = t2053_l[t2055_i];
+							List<SwimlaneSegment> t2054_l = secondSegments;
+							int t2055_n = t2054_l.length;
+							for (int t2056_i = 0; t2056_i < t2055_n; t2056_i++) {
+								SwimlaneSegment secondSegment = t2054_l[t2056_i];
 								{
 									if (SwimlaneGeometry.sameAxisSegmentOverlapLength(firstSegment, secondSegment, 0.5) >= 8.0) {
 										return false;
@@ -409,15 +409,15 @@ abstract final class SwimlaneMaterializedGeometry {
 			int bestCrossings = currentCrossings;
 			int bestBends = totalBends(null);
 			double bestDisplacement = double.infinity;
-			List<List<SwimlaneMaterializedGeometryCrossingExternalRail>> t2056_l = connectedComponents(collectCrossingExternalRails());
-			int t2057_n = t2056_l.length;
-			for (int t2058_i = 0; t2058_i < t2057_n; t2058_i++) {
-				List<SwimlaneMaterializedGeometryCrossingExternalRail> component = t2056_l[t2058_i];
+			List<List<SwimlaneMaterializedGeometryCrossingExternalRail>> t2057_l = connectedComponents(collectCrossingExternalRails());
+			int t2058_n = t2057_l.length;
+			for (int t2059_i = 0; t2059_i < t2058_n; t2059_i++) {
+				List<SwimlaneMaterializedGeometryCrossingExternalRail> component = t2057_l[t2059_i];
 				{
-					List<List<double>> t2059_l = coordinateAssignmentsFor(component);
-					int t2060_n = t2059_l.length;
-					for (int t2061_i = 0; t2061_i < t2060_n; t2061_i++) {
-						List<double> assignment = t2059_l[t2061_i];
+					List<List<double>> t2060_l = coordinateAssignmentsFor(component);
+					int t2061_n = t2060_l.length;
+					for (int t2062_i = 0; t2062_i < t2061_n; t2062_i++) {
+						List<double> assignment = t2060_l[t2062_i];
 						{
 							Map<SwimlaneEdge, List<SwimlanePoint>>? replacements = replacementsForAssignment(component, assignment);
 							if ((replacements == null) || (!candidateIsSafe(replacements!))) {
@@ -458,10 +458,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		List<SwimlanePoint> pointsFor(SwimlaneEdge edge, SwimlaneEdge? replacementEdge, List<SwimlanePoint>? replacement) => SwimlaneGeometry.dedupeConsecutivePoints(((replacementEdge != null) && (identical(edge, replacementEdge!))) ? (replacement ?? (<SwimlanePoint>[])) : (edge.points ?? (<SwimlanePoint>[])), 0.001);
 		double pathLength(List<SwimlanePoint> points) {
 			double sum = 0.0;
-			List<SwimlaneSegment> t2063_l = SwimlaneMaterializedGeometry.segmentsFor(points);
-			int t2064_n = t2063_l.length;
-			for (int t2065_i = 0; t2065_i < t2064_n; t2065_i++) {
-				SwimlaneSegment segment = t2063_l[t2065_i];
+			List<SwimlaneSegment> t2064_l = SwimlaneMaterializedGeometry.segmentsFor(points);
+			int t2065_n = t2064_l.length;
+			for (int t2066_i = 0; t2066_i < t2065_n; t2066_i++) {
+				SwimlaneSegment segment = t2064_l[t2066_i];
 				{
 					sum += JsMath.hypot(segment.a.x - segment.b.x, segment.a.y - segment.b.y);
 				}
@@ -483,15 +483,15 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		List<SwimlaneRect> endpointRectsFor(SwimlaneEdge edge) {
 			List<SwimlaneRect> rects = <SwimlaneRect>[];
-			List<String> t2066_l = SwimlaneMaterializedGeometry.crossingEndpointIds(edge);
-			int t2067_n = t2066_l.length;
-			for (int t2068_i = 0; t2068_i < t2067_n; t2068_i++) {
-				String id = t2066_l[t2068_i];
+			List<String> t2067_l = SwimlaneMaterializedGeometry.crossingEndpointIds(edge);
+			int t2068_n = t2067_l.length;
+			for (int t2069_i = 0; t2069_i < t2068_n; t2069_i++) {
+				String id = t2067_l[t2069_i];
 				{
 					SwimlaneNode? node = nodeByIdMap.get(id);
-					SwimlaneRect? t2069_p = null;
-					if ((node != null) && ((t2069_p = SwimlaneGeometry.rectOfNodeBounds(node!)) != null)) {
-						rects.add(t2069_p!);
+					SwimlaneRect? t2070_p = null;
+					if ((node != null) && ((t2070_p = SwimlaneGeometry.rectOfNodeBounds(node!)) != null)) {
+						rects.add(t2070_p!);
 					}
 				}
 			}
@@ -520,11 +520,11 @@ abstract final class SwimlaneMaterializedGeometry {
 			if (SwimlaneGeometry.sameX(p0, p3, 0.001) || SwimlaneGeometry.sameY(p0, p3, 0.001)) {
 				rawCandidates.add(<SwimlanePoint>[...head, ...tail]);
 			} else {
-				List<SwimlanePoint?> t2070_a = <SwimlanePoint?>[SwimlanePoint(p0.x, p3.y), SwimlanePoint(p3.x, p0.y)];
-				int t2071_o = 0;
-				int t2072_n = t2070_a.length;
-				for (int t2073_i = 0; t2073_i < t2072_n; t2073_i++) {
-					SwimlanePoint corner = t2070_a[t2071_o + t2073_i]!;
+				List<SwimlanePoint?> t2071_a = <SwimlanePoint?>[SwimlanePoint(p0.x, p3.y), SwimlanePoint(p3.x, p0.y)];
+				int t2072_o = 0;
+				int t2073_n = t2071_a.length;
+				for (int t2074_i = 0; t2074_i < t2073_n; t2074_i++) {
+					SwimlanePoint corner = t2071_a[t2072_o + t2074_i]!;
 					{
 						rawCandidates.add(<SwimlanePoint>[...head, corner, ...tail]);
 					}
@@ -532,10 +532,10 @@ abstract final class SwimlaneMaterializedGeometry {
 			}
 			Set<String> seen = <String>{};
 			List<List<SwimlanePoint>> result = <List<SwimlanePoint>>[];
-			List<List<SwimlanePoint>> t2074_l = rawCandidates;
-			int t2075_n = t2074_l.length;
-			for (int t2076_i = 0; t2076_i < t2075_n; t2076_i++) {
-				List<SwimlanePoint> raw = t2074_l[t2076_i];
+			List<List<SwimlanePoint>> t2075_l = rawCandidates;
+			int t2076_n = t2075_l.length;
+			for (int t2077_i = 0; t2077_i < t2076_n; t2077_i++) {
+				List<SwimlanePoint> raw = t2075_l[t2077_i];
 				{
 					List<SwimlanePoint> candidate = SwimlaneGeometry.simplifyPolyline(SwimlaneGeometry.dedupeConsecutivePoints(raw, 0.001));
 					if (SwimlaneMaterializedGeometry.segmentsFor(candidate).length != (candidate.length - 1)) {
@@ -554,9 +554,9 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		double Buffer = 2.0;
 		int MaxIterations = 8;
-		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2077_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
-		List<SwimlaneRectEntry>? realNodeRects = t2077_t.$1;
-		List<SwimlaneRectEntry>? labelRects = t2077_t.$2;
+		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2078_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
+		List<SwimlaneRectEntry>? realNodeRects = t2078_t.$1;
+		List<SwimlaneRectEntry>? labelRects = t2078_t.$2;
 		List<SwimlaneEdge> visibleEdges = SwimlaneMaterializedGeometry.visibleEdges(edges);
 		int strictCrossingCount(SwimlaneEdge? replacementEdge, List<SwimlanePoint>? replacement) {
 			List<List<SwimlaneSegment>?> segmentsByEdge = List<List<SwimlaneSegment>?>.filled(visibleEdges.length, null);
@@ -568,15 +568,15 @@ abstract final class SwimlaneMaterializedGeometry {
 				List<SwimlaneSegment>? firstSegments = segmentsByEdge[i];
 				for (int j = i + 1; j < visibleEdges.length; j++) {
 					List<SwimlaneSegment>? secondSegments = segmentsByEdge[j];
-					List<SwimlaneSegment> t2078_l = firstSegments!;
-					int t2079_n = t2078_l.length;
-					for (int t2080_i = 0; t2080_i < t2079_n; t2080_i++) {
-						SwimlaneSegment firstSegment = t2078_l[t2080_i];
+					List<SwimlaneSegment> t2079_l = firstSegments!;
+					int t2080_n = t2079_l.length;
+					for (int t2081_i = 0; t2081_i < t2080_n; t2081_i++) {
+						SwimlaneSegment firstSegment = t2079_l[t2081_i];
 						{
-							List<SwimlaneSegment> t2081_l = secondSegments!;
-							int t2082_n = t2081_l.length;
-							for (int t2083_i = 0; t2083_i < t2082_n; t2083_i++) {
-								SwimlaneSegment secondSegment = t2081_l[t2083_i];
+							List<SwimlaneSegment> t2082_l = secondSegments!;
+							int t2083_n = t2082_l.length;
+							for (int t2084_i = 0; t2084_i < t2083_n; t2084_i++) {
+								SwimlaneSegment secondSegment = t2082_l[t2084_i];
 								{
 									if (SwimlaneGeometry.orthogonalSegmentsStrictlyCross(firstSegment.a, firstSegment.b, secondSegment.a, secondSegment.b, 0.001)) {
 										count++;
@@ -592,10 +592,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		bool candidateIsSafe(SwimlaneEdge edge, List<SwimlanePoint> candidate, int currentCrossings) {
 			List<String> endpointIds = SwimlaneMaterializedGeometry.crossingEndpointIds(edge);
 			List<SwimlaneRect> endpointRects = endpointRectsFor(edge);
-			List<SwimlaneSegment> t2084_l = SwimlaneMaterializedGeometry.segmentsFor(candidate);
-			int t2085_n = t2084_l.length;
-			for (int t2086_i = 0; t2086_i < t2085_n; t2086_i++) {
-				SwimlaneSegment segment = t2084_l[t2086_i];
+			List<SwimlaneSegment> t2085_l = SwimlaneMaterializedGeometry.segmentsFor(candidate);
+			int t2086_n = t2085_l.length;
+			for (int t2087_i = 0; t2087_i < t2086_n; t2087_i++) {
+				SwimlaneSegment segment = t2085_l[t2087_i];
 				{
 					if (SwimlaneGeometry.segmentHitsAnyRect(segment.a, segment.b, realNodeRects!, endpointIds, -2.0)) {
 						return false;
@@ -608,23 +608,23 @@ abstract final class SwimlaneMaterializedGeometry {
 					}
 				}
 			}
-			List<SwimlaneEdge> t2087_l = visibleEdges;
-			int t2088_n = t2087_l.length;
-			for (int t2089_i = 0; t2089_i < t2088_n; t2089_i++) {
-				SwimlaneEdge other = t2087_l[t2089_i];
+			List<SwimlaneEdge> t2088_l = visibleEdges;
+			int t2089_n = t2088_l.length;
+			for (int t2090_i = 0; t2090_i < t2089_n; t2090_i++) {
+				SwimlaneEdge other = t2088_l[t2090_i];
 				{
 					if (identical(other, edge)) {
 						continue;
 					}
-					List<SwimlaneSegment> t2090_l = SwimlaneMaterializedGeometry.segmentsFor(candidate);
-					int t2091_n = t2090_l.length;
-					for (int t2092_i = 0; t2092_i < t2091_n; t2092_i++) {
-						SwimlaneSegment candidateSegment = t2090_l[t2092_i];
+					List<SwimlaneSegment> t2091_l = SwimlaneMaterializedGeometry.segmentsFor(candidate);
+					int t2092_n = t2091_l.length;
+					for (int t2093_i = 0; t2093_i < t2092_n; t2093_i++) {
+						SwimlaneSegment candidateSegment = t2091_l[t2093_i];
 						{
-							List<SwimlaneSegment> t2093_l = SwimlaneMaterializedGeometry.segmentsFor(pointsFor(other, null, null));
-							int t2094_n = t2093_l.length;
-							for (int t2095_i = 0; t2095_i < t2094_n; t2095_i++) {
-								SwimlaneSegment otherSegment = t2093_l[t2095_i];
+							List<SwimlaneSegment> t2094_l = SwimlaneMaterializedGeometry.segmentsFor(pointsFor(other, null, null));
+							int t2095_n = t2094_l.length;
+							for (int t2096_i = 0; t2096_i < t2095_n; t2096_i++) {
+								SwimlaneSegment otherSegment = t2094_l[t2096_i];
 								{
 									if (SwimlaneGeometry.sameAxisSegmentOverlapLength(candidateSegment, otherSegment, 0.5) >= 8.0) {
 										return false;
@@ -644,19 +644,19 @@ abstract final class SwimlaneMaterializedGeometry {
 			int bestCrossings = currentCrossings;
 			double bestBends = double.infinity;
 			double bestLength = double.infinity;
-			List<SwimlaneEdge> t2096_l = visibleEdges;
-			int t2097_n = t2096_l.length;
-			for (int t2098_i = 0; t2098_i < t2097_n; t2098_i++) {
-				SwimlaneEdge edge = t2096_l[t2098_i];
+			List<SwimlaneEdge> t2097_l = visibleEdges;
+			int t2098_n = t2097_l.length;
+			for (int t2099_i = 0; t2099_i < t2098_n; t2099_i++) {
+				SwimlaneEdge edge = t2097_l[t2099_i];
 				{
 					List<SwimlanePoint> currentPoints = pointsFor(edge, null, null);
 					int currentBends = SwimlaneGeometry.countOrthogonalBends(currentPoints, 0.001);
 					double currentLength = pathLength(currentPoints);
 					for (int index = 0; index <= (currentPoints.length - 4); index++) {
-						List<List<SwimlanePoint>> t2099_l = shortcutCandidatesAt(currentPoints, index);
-						int t2100_n = t2099_l.length;
-						for (int t2101_i = 0; t2101_i < t2100_n; t2101_i++) {
-							List<SwimlanePoint> candidate = t2099_l[t2101_i];
+						List<List<SwimlanePoint>> t2100_l = shortcutCandidatesAt(currentPoints, index);
+						int t2101_n = t2100_l.length;
+						for (int t2102_i = 0; t2102_i < t2101_n; t2102_i++) {
+							List<SwimlanePoint> candidate = t2100_l[t2102_i];
 							{
 								int candidateBends = SwimlaneGeometry.countOrthogonalBends(candidate, 0.001);
 								double candidateLength = pathLength(candidate);
@@ -692,17 +692,17 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		int crossingCountBetweenSegments(List<SwimlaneMaterializedGeometryCrossingSegment?> firstSegments, List<SwimlaneMaterializedGeometryCrossingSegment?> secondSegments) {
 			int count = 0;
-			List<SwimlaneMaterializedGeometryCrossingSegment?> t2102_a = firstSegments;
-			int t2103_o = 0;
-			int t2104_n = firstSegments.length;
-			for (int t2105_i = 0; t2105_i < t2104_n; t2105_i++) {
-				SwimlaneMaterializedGeometryCrossingSegment firstSegment = t2102_a[t2103_o + t2105_i]!;
+			List<SwimlaneMaterializedGeometryCrossingSegment?> t2103_a = firstSegments;
+			int t2104_o = 0;
+			int t2105_n = firstSegments.length;
+			for (int t2106_i = 0; t2106_i < t2105_n; t2106_i++) {
+				SwimlaneMaterializedGeometryCrossingSegment firstSegment = t2103_a[t2104_o + t2106_i]!;
 				{
-					List<SwimlaneMaterializedGeometryCrossingSegment?> t2106_a = secondSegments;
-					int t2107_o = 0;
-					int t2108_n = secondSegments.length;
-					for (int t2109_i = 0; t2109_i < t2108_n; t2109_i++) {
-						SwimlaneMaterializedGeometryCrossingSegment secondSegment = t2106_a[t2107_o + t2109_i]!;
+					List<SwimlaneMaterializedGeometryCrossingSegment?> t2107_a = secondSegments;
+					int t2108_o = 0;
+					int t2109_n = secondSegments.length;
+					for (int t2110_i = 0; t2110_i < t2109_n; t2110_i++) {
+						SwimlaneMaterializedGeometryCrossingSegment secondSegment = t2107_a[t2108_o + t2110_i]!;
 						{
 							if (firstSegment.strictlyCrosses(secondSegment, 0.001)) {
 								count++;
@@ -715,10 +715,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		Map<SwimlaneEdge, int> currentCrossingsByEdge(SwimlaneMaterializedGeometryCrossingSnapshot current) {
 			Map<SwimlaneEdge, int> result = <SwimlaneEdge, int>{};
-			List<SwimlaneMaterializedGeometryCrossingEdgePair> t2110_l = current.pairs;
-			int t2111_n = t2110_l.length;
-			for (int t2112_i = 0; t2112_i < t2111_n; t2112_i++) {
-				SwimlaneMaterializedGeometryCrossingEdgePair pair = t2110_l[t2112_i];
+			List<SwimlaneMaterializedGeometryCrossingEdgePair> t2111_l = current.pairs;
+			int t2112_n = t2111_l.length;
+			for (int t2113_i = 0; t2113_i < t2112_n; t2113_i++) {
+				SwimlaneMaterializedGeometryCrossingEdgePair pair = t2111_l[t2113_i];
 				{
 					result[pair.first] = (dictionaryGetValueOrDefault<SwimlaneEdge, int>(result, pair.first, 0)) + pair.count;
 					result[pair.second] = (dictionaryGetValueOrDefault<SwimlaneEdge, int>(result, pair.second, 0)) + pair.count;
@@ -747,7 +747,7 @@ abstract final class SwimlaneMaterializedGeometry {
 			candidates.add(candidate);
 		}
 		String pathKey(List<SwimlanePoint> points) {
-			int t2113_b = points.length * 20;
+			int t2114_b = points.length * 20;
 			StringBuffer key = StringBuffer();
 			for (int i = 0; i < points.length; i++) {
 				if (i > 0) {
@@ -760,10 +760,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		List<List<SwimlanePoint>> dedupeCandidatePaths(List<List<SwimlanePoint>> candidates) {
 			Set<String> seen = <String>{};
 			List<List<SwimlanePoint>> result = <List<SwimlanePoint>>[];
-			List<List<SwimlanePoint>> t2114_l = candidates;
-			int t2115_n = t2114_l.length;
-			for (int t2116_i = 0; t2116_i < t2115_n; t2116_i++) {
-				List<SwimlanePoint> raw = t2114_l[t2116_i];
+			List<List<SwimlanePoint>> t2115_l = candidates;
+			int t2116_n = t2115_l.length;
+			for (int t2117_i = 0; t2117_i < t2116_n; t2117_i++) {
+				List<SwimlanePoint> raw = t2115_l[t2117_i];
 				{
 					List<SwimlanePoint> candidate = SwimlaneGeometry.hasNoConsecutiveRepeats(raw, 0.001) ? raw : SwimlaneGeometry.dedupeConsecutivePoints(raw, 0.001);
 					String key = pathKey(candidate);
@@ -778,15 +778,15 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		SwimlaneRouteShape shapeOf(SwimlaneMaterializedGeometryCrossingPairCandidate candidate) => candidate.facts.shape = candidate.facts.shape ?? SwimlaneGeometry.routeShape(candidate.path);
 		bool segmentsShareTrack(List<SwimlaneSegment> firstSegments, List<SwimlaneSegment> secondSegments) {
-			List<SwimlaneSegment> t2117_l = firstSegments;
-			int t2118_n = t2117_l.length;
-			for (int t2119_i = 0; t2119_i < t2118_n; t2119_i++) {
-				SwimlaneSegment firstSegment = t2117_l[t2119_i];
+			List<SwimlaneSegment> t2118_l = firstSegments;
+			int t2119_n = t2118_l.length;
+			for (int t2120_i = 0; t2120_i < t2119_n; t2120_i++) {
+				SwimlaneSegment firstSegment = t2118_l[t2120_i];
 				{
-					List<SwimlaneSegment> t2120_l = secondSegments;
-					int t2121_n = t2120_l.length;
-					for (int t2122_i = 0; t2122_i < t2121_n; t2122_i++) {
-						SwimlaneSegment secondSegment = t2120_l[t2122_i];
+					List<SwimlaneSegment> t2121_l = secondSegments;
+					int t2122_n = t2121_l.length;
+					for (int t2123_i = 0; t2123_i < t2122_n; t2123_i++) {
+						SwimlaneSegment secondSegment = t2121_l[t2123_i];
 						{
 							if (SwimlaneGeometry.sameAxisSegmentOverlapLength(firstSegment, secondSegment, 0.5) >= 8.0) {
 								return true;
@@ -799,10 +799,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		int currentPairAffected(SwimlaneMaterializedGeometryCrossingSnapshot current, SwimlaneEdge firstEdge, SwimlaneEdge secondEdge) {
 			int currentAffected = 0;
-			List<SwimlaneMaterializedGeometryCrossingEdgePair> t2123_l = current.pairs;
-			int t2124_n = t2123_l.length;
-			for (int t2125_i = 0; t2125_i < t2124_n; t2125_i++) {
-				SwimlaneMaterializedGeometryCrossingEdgePair pair = t2123_l[t2125_i];
+			List<SwimlaneMaterializedGeometryCrossingEdgePair> t2124_l = current.pairs;
+			int t2125_n = t2124_l.length;
+			for (int t2126_i = 0; t2126_i < t2125_n; t2126_i++) {
+				SwimlaneMaterializedGeometryCrossingEdgePair pair = t2124_l[t2126_i];
 				{
 					if ((((identical(pair.first, firstEdge)) || (identical(pair.second, firstEdge))) || (identical(pair.first, secondEdge))) || (identical(pair.second, secondEdge))) {
 						currentAffected += pair.count;
@@ -820,31 +820,31 @@ abstract final class SwimlaneMaterializedGeometry {
 		bool touchesAtBend(SwimlaneRouteShape first, SwimlaneRouteShape second) => SwimlaneGeometry.routesTouchAtBendSwimlaneRouteShapeSwimlaneRouteShapeDouble(first, second, 6.0);
 		bool candidatesShareTrack(SwimlaneMaterializedGeometryCrossingPairCandidate firstCandidate, SwimlaneMaterializedGeometryCrossingPairCandidate secondCandidate) => segmentsShareTrack(firstCandidate.facts.segments, secondCandidate.facts.segments) || touchesAtBend(shapeOf(firstCandidate), shapeOf(secondCandidate));
 		List<SwimlaneNodeBounds> realNodes = <SwimlaneNodeBounds>[];
-		List<SwimlaneNode> t2126_l = nodeByIdMap.values;
-		int t2127_n = t2126_l.length;
-		for (int t2128_i = 0; t2128_i < t2127_n; t2128_i++) {
-			SwimlaneNode node = t2126_l[t2128_i];
+		List<SwimlaneNode> t2127_l = nodeByIdMap.values;
+		int t2128_n = t2127_l.length;
+		for (int t2129_i = 0; t2129_i < t2128_n; t2129_i++) {
+			SwimlaneNode node = t2127_l[t2129_i];
 			{
 				if (node.isGroup || node.isEdgeLabel) {
 					continue;
 				}
 				double cx = node.x ?? 0.0;
 				double cy = node.y ?? 0.0;
-				SwimlaneRect? t2129_p;
-				if ((t2129_p = SwimlaneGeometry.rectOfNodeBounds(node)) == null) {
+				SwimlaneRect? t2130_p;
+				if ((t2130_p = SwimlaneGeometry.rectOfNodeBounds(node)) == null) {
 					continue;
 				}
-				realNodes.add(SwimlaneNodeBounds(node.id, cx, cy, t2129_p!));
+				realNodes.add(SwimlaneNodeBounds(node.id, cx, cy, t2130_p!));
 			}
 		}
 		if (realNodes.length == 0) {
 			return;
 		}
 		Map<String, SwimlaneNodeBounds> nodeInfoById = <String, SwimlaneNodeBounds>{};
-		List<SwimlaneNodeBounds> t2130_l = realNodes;
-		int t2131_n = t2130_l.length;
-		for (int t2132_i = 0; t2132_i < t2131_n; t2132_i++) {
-			SwimlaneNodeBounds node = t2130_l[t2132_i];
+		List<SwimlaneNodeBounds> t2131_l = realNodes;
+		int t2132_n = t2131_l.length;
+		for (int t2133_i = 0; t2133_i < t2132_n; t2133_i++) {
+			SwimlaneNodeBounds node = t2131_l[t2133_i];
 			{
 				nodeInfoById[node.id] = node;
 			}
@@ -854,10 +854,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		double maxBottom = double.negativeInfinity;
 		double minLeft = double.infinity;
 		double maxRight = double.negativeInfinity;
-		List<SwimlaneNodeBounds> t2133_l = realNodes;
-		int t2134_n = t2133_l.length;
-		for (int t2135_i = 0; t2135_i < t2134_n; t2135_i++) {
-			SwimlaneNodeBounds node = t2133_l[t2135_i];
+		List<SwimlaneNodeBounds> t2134_l = realNodes;
+		int t2135_n = t2134_l.length;
+		for (int t2136_i = 0; t2136_i < t2135_n; t2136_i++) {
+			SwimlaneNodeBounds node = t2134_l[t2136_i];
 			{
 				realNodeRects.add(SwimlaneRectEntry(node.id, node.rect));
 				minTop = math.min(minTop, node.rect.top);
@@ -883,11 +883,11 @@ abstract final class SwimlaneMaterializedGeometry {
 		void addSameSideCandidates(List<List<SwimlanePoint>> candidates, SwimlanePoint src, int srcSide, SwimlanePoint dst) {
 			int outward = ((srcSide == 2) || (srcSide == 0)) ? (-1) : 1;
 			Float64List trackSeeds = Float64List.fromList([localTrackForSameSide(src, srcSide, dst), outsideTrack(srcSide)]);
-			Float64List t2136_a = trackSeeds;
-			int t2137_o = 0;
-			int t2138_n = trackSeeds.length;
-			for (int t2139_i = 0; t2139_i < t2138_n; t2139_i++) {
-				double seed = t2136_a[t2137_o + t2139_i];
+			Float64List t2137_a = trackSeeds;
+			int t2138_o = 0;
+			int t2139_n = trackSeeds.length;
+			for (int t2140_i = 0; t2140_i < t2139_n; t2140_i++) {
+				double seed = t2137_a[t2138_o + t2140_i];
 				{
 					for (int channel = 0; channel <= 2; channel++) {
 						pushOrthogonalCandidate(candidates, SwimlaneGeometry.buildSameSideTrackPath(src, srcSide, dst, seed + (((outward.toDouble()) * 20.0) * (channel.toDouble()))));
@@ -896,15 +896,15 @@ abstract final class SwimlaneMaterializedGeometry {
 			}
 		}
 		void addHorizontalToVerticalCandidates(List<List<SwimlanePoint>> candidates, SwimlanePoint src, int srcSide, SwimlanePoint dst, int dstSide) {
-			List<double> t2140_l = outwardTracksForSide(srcSide);
-			int t2141_n = t2140_l.length;
-			for (int t2142_i = 0; t2142_i < t2141_n; t2142_i++) {
-				double xTrack = t2140_l[t2142_i];
+			List<double> t2141_l = outwardTracksForSide(srcSide);
+			int t2142_n = t2141_l.length;
+			for (int t2143_i = 0; t2143_i < t2142_n; t2143_i++) {
+				double xTrack = t2141_l[t2143_i];
 				{
-					List<double> t2143_l = outwardTracksForSide(dstSide);
-					int t2144_n = t2143_l.length;
-					for (int t2145_i = 0; t2145_i < t2144_n; t2145_i++) {
-						double yTrack = t2143_l[t2145_i];
+					List<double> t2144_l = outwardTracksForSide(dstSide);
+					int t2145_n = t2144_l.length;
+					for (int t2146_i = 0; t2146_i < t2145_n; t2146_i++) {
+						double yTrack = t2144_l[t2146_i];
 						{
 							pushOrthogonalCandidate(candidates, <SwimlanePoint>[src, SwimlanePoint(xTrack, src.y), SwimlanePoint(xTrack, yTrack), SwimlanePoint(dst.x, yTrack), dst]);
 						}
@@ -913,15 +913,15 @@ abstract final class SwimlaneMaterializedGeometry {
 			}
 		}
 		void addVerticalToHorizontalCandidates(List<List<SwimlanePoint>> candidates, SwimlanePoint src, int srcSide, SwimlanePoint dst, int dstSide) {
-			List<double> t2146_l = outwardTracksForSide(srcSide);
-			int t2147_n = t2146_l.length;
-			for (int t2148_i = 0; t2148_i < t2147_n; t2148_i++) {
-				double yTrack = t2146_l[t2148_i];
+			List<double> t2147_l = outwardTracksForSide(srcSide);
+			int t2148_n = t2147_l.length;
+			for (int t2149_i = 0; t2149_i < t2148_n; t2149_i++) {
+				double yTrack = t2147_l[t2149_i];
 				{
-					List<double> t2149_l = outwardTracksForSide(dstSide);
-					int t2150_n = t2149_l.length;
-					for (int t2151_i = 0; t2151_i < t2150_n; t2151_i++) {
-						double xTrack = t2149_l[t2151_i];
+					List<double> t2150_l = outwardTracksForSide(dstSide);
+					int t2151_n = t2150_l.length;
+					for (int t2152_i = 0; t2152_i < t2151_n; t2152_i++) {
+						double xTrack = t2150_l[t2152_i];
 						{
 							pushOrthogonalCandidate(candidates, <SwimlanePoint>[src, SwimlanePoint(src.x, yTrack), SwimlanePoint(xTrack, yTrack), SwimlanePoint(xTrack, dst.y), dst]);
 						}
@@ -931,20 +931,20 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		void addHorizontalCrossingPairCandidates(List<List<SwimlanePoint>> candidates, SwimlanePoint src, int srcSide, SwimlanePoint dst, int dstSide) {
 			List<double> yTracks = <double>[...outwardTracksForSide(0), ...outwardTracksForSide(1)];
-			List<double> t2152_l = outwardTracksForSide(srcSide);
-			int t2153_n = t2152_l.length;
-			for (int t2154_i = 0; t2154_i < t2153_n; t2154_i++) {
-				double srcTrack = t2152_l[t2154_i];
+			List<double> t2153_l = outwardTracksForSide(srcSide);
+			int t2154_n = t2153_l.length;
+			for (int t2155_i = 0; t2155_i < t2154_n; t2155_i++) {
+				double srcTrack = t2153_l[t2155_i];
 				{
-					List<double> t2155_l = outwardTracksForSide(dstSide);
-					int t2156_n = t2155_l.length;
-					for (int t2157_i = 0; t2157_i < t2156_n; t2157_i++) {
-						double dstTrack = t2155_l[t2157_i];
+					List<double> t2156_l = outwardTracksForSide(dstSide);
+					int t2157_n = t2156_l.length;
+					for (int t2158_i = 0; t2158_i < t2157_n; t2158_i++) {
+						double dstTrack = t2156_l[t2158_i];
 						{
-							List<double> t2158_l = yTracks;
-							int t2159_n = t2158_l.length;
-							for (int t2160_i = 0; t2160_i < t2159_n; t2160_i++) {
-								double yTrack = t2158_l[t2160_i];
+							List<double> t2159_l = yTracks;
+							int t2160_n = t2159_l.length;
+							for (int t2161_i = 0; t2161_i < t2160_n; t2161_i++) {
+								double yTrack = t2159_l[t2161_i];
 								{
 									pushOrthogonalCandidate(candidates, <SwimlanePoint>[src, SwimlanePoint(srcTrack, src.y), SwimlanePoint(srcTrack, yTrack), SwimlanePoint(dstTrack, yTrack), SwimlanePoint(dstTrack, dst.y), dst]);
 								}
@@ -956,20 +956,20 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		void addVerticalCrossingPairCandidates(List<List<SwimlanePoint>> candidates, SwimlanePoint src, int srcSide, SwimlanePoint dst, int dstSide) {
 			List<double> xTracks = <double>[...outwardTracksForSide(2), ...outwardTracksForSide(3)];
-			List<double> t2161_l = outwardTracksForSide(srcSide);
-			int t2162_n = t2161_l.length;
-			for (int t2163_i = 0; t2163_i < t2162_n; t2163_i++) {
-				double srcTrack = t2161_l[t2163_i];
+			List<double> t2162_l = outwardTracksForSide(srcSide);
+			int t2163_n = t2162_l.length;
+			for (int t2164_i = 0; t2164_i < t2163_n; t2164_i++) {
+				double srcTrack = t2162_l[t2164_i];
 				{
-					List<double> t2164_l = outwardTracksForSide(dstSide);
-					int t2165_n = t2164_l.length;
-					for (int t2166_i = 0; t2166_i < t2165_n; t2166_i++) {
-						double dstTrack = t2164_l[t2166_i];
+					List<double> t2165_l = outwardTracksForSide(dstSide);
+					int t2166_n = t2165_l.length;
+					for (int t2167_i = 0; t2167_i < t2166_n; t2167_i++) {
+						double dstTrack = t2165_l[t2167_i];
 						{
-							List<double> t2167_l = xTracks;
-							int t2168_n = t2167_l.length;
-							for (int t2169_i = 0; t2169_i < t2168_n; t2169_i++) {
-								double xTrack = t2167_l[t2169_i];
+							List<double> t2168_l = xTracks;
+							int t2169_n = t2168_l.length;
+							for (int t2170_i = 0; t2170_i < t2169_n; t2170_i++) {
+								double xTrack = t2168_l[t2170_i];
 								{
 									pushOrthogonalCandidate(candidates, <SwimlanePoint>[src, SwimlanePoint(src.x, srcTrack), SwimlanePoint(xTrack, srcTrack), SwimlanePoint(xTrack, dstTrack), SwimlanePoint(dst.x, dstTrack), dst]);
 								}
@@ -1004,26 +1004,26 @@ abstract final class SwimlaneMaterializedGeometry {
 		void addVerticalDepartureOuterTrackCandidates(List<List<SwimlanePoint>> candidates, SwimlanePoint first, SwimlanePoint departure, SwimlaneNodeBounds dstNode) {
 			List<double> externalXTracks = <double>[...outwardTracksForSide(2), ...outwardTracksForSide(3)];
 			List<double> externalYTracks = <double>[...outwardTracksForSide(0), ...outwardTracksForSide(1)];
-			Int32List t2171_a = sides;
-			int t2172_o = 0;
-			int t2173_n = sides.length;
-			for (int t2174_i = 0; t2174_i < t2173_n; t2174_i++) {
-				int side = t2171_a[t2172_o + t2174_i];
+			Int32List t2172_a = sides;
+			int t2173_o = 0;
+			int t2174_n = sides.length;
+			for (int t2175_i = 0; t2175_i < t2174_n; t2175_i++) {
+				int side = t2172_a[t2173_o + t2175_i];
 				{
 					SwimlanePoint dst = SwimlaneGeometry.portForRectSide(dstNode, side);
 					List<double> targetYTracks = ((side == 0) || (side == 1)) ? outwardTracksForSide(side) : externalYTracks;
-					List<double> t2175_l = externalXTracks;
-					int t2176_n = t2175_l.length;
-					for (int t2177_i = 0; t2177_i < t2176_n; t2177_i++) {
-						double track = t2175_l[t2177_i];
+					List<double> t2176_l = externalXTracks;
+					int t2177_n = t2176_l.length;
+					for (int t2178_i = 0; t2178_i < t2177_n; t2178_i++) {
+						double track = t2176_l[t2178_i];
 						{
 							if (SwimlaneGeometry.isHorizontalSide(side)) {
 								pushOrthogonalCandidate(candidates, <SwimlanePoint>[first, departure, SwimlanePoint(track, departure.y), SwimlanePoint(track, dst.y), dst]);
 							}
-							List<double> t2178_l = targetYTracks;
-							int t2179_n = t2178_l.length;
-							for (int t2180_i = 0; t2180_i < t2179_n; t2180_i++) {
-								double targetTrack = t2178_l[t2180_i];
+							List<double> t2179_l = targetYTracks;
+							int t2180_n = t2179_l.length;
+							for (int t2181_i = 0; t2181_i < t2180_n; t2181_i++) {
+								double targetTrack = t2179_l[t2181_i];
 								{
 									pushOrthogonalCandidate(candidates, <SwimlanePoint>[first, departure, SwimlanePoint(track, departure.y), SwimlanePoint(track, targetTrack), SwimlanePoint(dst.x, targetTrack), dst]);
 								}
@@ -1036,26 +1036,26 @@ abstract final class SwimlaneMaterializedGeometry {
 		void addHorizontalDepartureOuterTrackCandidates(List<List<SwimlanePoint>> candidates, SwimlanePoint first, SwimlanePoint departure, SwimlaneNodeBounds dstNode) {
 			List<double> externalXTracks = <double>[...outwardTracksForSide(2), ...outwardTracksForSide(3)];
 			List<double> externalYTracks = <double>[...outwardTracksForSide(0), ...outwardTracksForSide(1)];
-			Int32List t2181_a = sides;
-			int t2182_o = 0;
-			int t2183_n = sides.length;
-			for (int t2184_i = 0; t2184_i < t2183_n; t2184_i++) {
-				int side = t2181_a[t2182_o + t2184_i];
+			Int32List t2182_a = sides;
+			int t2183_o = 0;
+			int t2184_n = sides.length;
+			for (int t2185_i = 0; t2185_i < t2184_n; t2185_i++) {
+				int side = t2182_a[t2183_o + t2185_i];
 				{
 					SwimlanePoint dst = SwimlaneGeometry.portForRectSide(dstNode, side);
 					List<double> targetXTracks = ((side == 2) || (side == 3)) ? outwardTracksForSide(side) : externalXTracks;
-					List<double> t2185_l = externalYTracks;
-					int t2186_n = t2185_l.length;
-					for (int t2187_i = 0; t2187_i < t2186_n; t2187_i++) {
-						double track = t2185_l[t2187_i];
+					List<double> t2186_l = externalYTracks;
+					int t2187_n = t2186_l.length;
+					for (int t2188_i = 0; t2188_i < t2187_n; t2188_i++) {
+						double track = t2186_l[t2188_i];
 						{
 							if (!SwimlaneGeometry.isHorizontalSide(side)) {
 								pushOrthogonalCandidate(candidates, <SwimlanePoint>[first, departure, SwimlanePoint(departure.x, track), SwimlanePoint(dst.x, track), dst]);
 							}
-							List<double> t2188_l = targetXTracks;
-							int t2189_n = t2188_l.length;
-							for (int t2190_i = 0; t2190_i < t2189_n; t2190_i++) {
-								double targetTrack = t2188_l[t2190_i];
+							List<double> t2189_l = targetXTracks;
+							int t2190_n = t2189_l.length;
+							for (int t2191_i = 0; t2191_i < t2190_n; t2191_i++) {
+								double targetTrack = t2189_l[t2191_i];
 								{
 									pushOrthogonalCandidate(candidates, <SwimlanePoint>[first, departure, SwimlanePoint(departure.x, track), SwimlanePoint(targetTrack, track), SwimlanePoint(targetTrack, dst.y), dst]);
 								}
@@ -1101,10 +1101,10 @@ abstract final class SwimlaneMaterializedGeometry {
 					list[0]!.add(neighbor);
 				}
 			}
-			List<SwimlaneMaterializedGeometryCrossingEdgePair> t2191_l = snapshot.pairs;
-			int t2192_n = t2191_l.length;
-			for (int t2193_i = 0; t2193_i < t2192_n; t2193_i++) {
-				SwimlaneMaterializedGeometryCrossingEdgePair pair = t2191_l[t2193_i];
+			List<SwimlaneMaterializedGeometryCrossingEdgePair> t2192_l = snapshot.pairs;
+			int t2193_n = t2192_l.length;
+			for (int t2194_i = 0; t2194_i < t2193_n; t2194_i++) {
+				SwimlaneMaterializedGeometryCrossingEdgePair pair = t2192_l[t2194_i];
 				{
 					addNeighbor(pair.first, pair.second);
 					addNeighbor(pair.second, pair.first);
@@ -1112,10 +1112,10 @@ abstract final class SwimlaneMaterializedGeometry {
 			}
 			List<List<SwimlaneEdge>> components = <List<SwimlaneEdge>>[];
 			Set<SwimlaneEdge> seen = <SwimlaneEdge>{};
-			List<SwimlaneEdge> t2194_l = snapshot.edges;
-			int t2195_n = t2194_l.length;
-			for (int t2196_i = 0; t2196_i < t2195_n; t2196_i++) {
-				SwimlaneEdge edge = t2194_l[t2196_i];
+			List<SwimlaneEdge> t2195_l = snapshot.edges;
+			int t2196_n = t2195_l.length;
+			for (int t2197_i = 0; t2197_i < t2196_n; t2197_i++) {
+				SwimlaneEdge edge = t2195_l[t2197_i];
 				{
 					if (seen.contains(edge)) {
 						continue;
@@ -1127,10 +1127,10 @@ abstract final class SwimlaneMaterializedGeometry {
 						SwimlaneEdge current = queue[queue.length - 1];
 						queue.removeAt(queue.length - 1);
 						component.add(current);
-						List<SwimlaneEdge> t2197_l = (neighbors[current]) ?? (<SwimlaneEdge>[]);
-						int t2198_n = t2197_l.length;
-						for (int t2199_i = 0; t2199_i < t2198_n; t2199_i++) {
-							SwimlaneEdge next = t2197_l[t2199_i];
+						List<SwimlaneEdge> t2198_l = (neighbors[current]) ?? (<SwimlaneEdge>[]);
+						int t2199_n = t2198_l.length;
+						for (int t2200_i = 0; t2200_i < t2199_n; t2200_i++) {
+							SwimlaneEdge next = t2198_l[t2200_i];
 							{
 								if (seen.add(next)) {
 									queue.add(next);
@@ -1148,32 +1148,32 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		List<List<SwimlaneEdge>> pairSearchGroups(SwimlaneMaterializedGeometryCrossingSnapshot snapshot) {
 			List<List<SwimlaneEdge>> groups = <List<SwimlaneEdge>>[];
-			List<List<SwimlaneEdge>> t2200_l = crossingComponents(snapshot);
-			int t2201_n = t2200_l.length;
-			for (int t2202_i = 0; t2202_i < t2201_n; t2202_i++) {
-				List<SwimlaneEdge> component = t2200_l[t2202_i];
+			List<List<SwimlaneEdge>> t2201_l = crossingComponents(snapshot);
+			int t2202_n = t2201_l.length;
+			for (int t2203_i = 0; t2203_i < t2202_n; t2203_i++) {
+				List<SwimlaneEdge> component = t2201_l[t2203_i];
 				{
 					Set<SwimlaneEdge> componentSet = Set.of(component);
 					Set<String> componentEndpointIds = <String>{};
-					List<SwimlaneEdge> t2203_l = component;
-					int t2204_n = t2203_l.length;
-					for (int t2205_i = 0; t2205_i < t2204_n; t2205_i++) {
-						SwimlaneEdge edge = t2203_l[t2205_i];
+					List<SwimlaneEdge> t2204_l = component;
+					int t2205_n = t2204_l.length;
+					for (int t2206_i = 0; t2206_i < t2205_n; t2206_i++) {
+						SwimlaneEdge edge = t2204_l[t2206_i];
 						{
-							List<String> t2206_b = SwimlaneMaterializedGeometry.crossingEndpointIds(edge);
-							componentEndpointIds.addAll(t2206_b);
+							List<String> t2207_b = SwimlaneMaterializedGeometry.crossingEndpointIds(edge);
+							componentEndpointIds.addAll(t2207_b);
 						}
 					}
 					List<SwimlaneEdge> group = List.of(component);
-					List<SwimlaneEdge> t2207_l = visibleEdges;
-					int t2208_n = t2207_l.length;
-					for (int t2209_i = 0; t2209_i < t2208_n; t2209_i++) {
-						SwimlaneEdge edge = t2207_l[t2209_i];
+					List<SwimlaneEdge> t2208_l = visibleEdges;
+					int t2209_n = t2208_l.length;
+					for (int t2210_i = 0; t2210_i < t2209_n; t2210_i++) {
+						SwimlaneEdge edge = t2208_l[t2210_i];
 						{
 							if (componentSet.contains(edge)) {
 								continue;
 							}
-							if (SwimlaneMaterializedGeometry.crossingEndpointIds(edge).any((String t2210_v) => componentEndpointIds.contains(t2210_v))) {
+							if (SwimlaneMaterializedGeometry.crossingEndpointIds(edge).any((String t2211_v) => componentEndpointIds.contains(t2211_v))) {
 								group.add(edge);
 							}
 						}
@@ -1190,10 +1190,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		Map<SwimlaneEdge, List<SwimlanePoint>> basePoints = <SwimlaneEdge, List<SwimlanePoint>>{};
 		int totalBends() {
 			int sum = 0;
-			List<SwimlaneEdge> t2211_l = visibleEdges;
-			int t2212_n = t2211_l.length;
-			for (int t2213_i = 0; t2213_i < t2212_n; t2213_i++) {
-				SwimlaneEdge edge = t2211_l[t2213_i];
+			List<SwimlaneEdge> t2212_l = visibleEdges;
+			int t2213_n = t2212_l.length;
+			for (int t2214_i = 0; t2214_i < t2213_n; t2214_i++) {
+				SwimlaneEdge edge = t2212_l[t2214_i];
 				{
 					sum += SwimlaneGeometry.countOrthogonalBends(dictionaryGet<SwimlaneEdge, List<SwimlanePoint>>(basePoints, edge), 0.001);
 				}
@@ -1202,10 +1202,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		double totalLength() {
 			double sum = 0.0;
-			List<SwimlaneEdge> t2214_l = visibleEdges;
-			int t2215_n = t2214_l.length;
-			for (int t2216_i = 0; t2216_i < t2215_n; t2216_i++) {
-				SwimlaneEdge edge = t2214_l[t2216_i];
+			List<SwimlaneEdge> t2215_l = visibleEdges;
+			int t2216_n = t2215_l.length;
+			for (int t2217_i = 0; t2217_i < t2216_n; t2217_i++) {
+				SwimlaneEdge edge = t2215_l[t2217_i];
 				{
 					sum += pathLength(dictionaryGet<SwimlaneEdge, List<SwimlanePoint>>(basePoints, edge));
 				}
@@ -1254,15 +1254,15 @@ abstract final class SwimlaneMaterializedGeometry {
 		Map<SwimlaneEdge, SwimlaneRouteShape> baseShapes = <SwimlaneEdge, SwimlaneRouteShape>{};
 		bool conflictsWithRoute(SwimlaneMaterializedGeometryCrossingCandidate candidate, SwimlaneEdge other) {
 			List<SwimlaneSegment> otherSegments = dictionaryGet<SwimlaneEdge, List<SwimlaneSegment>>(baseSegmentsOf, other);
-			List<SwimlaneSegment> t2217_l = candidate.pathSegments;
-			int t2218_n = t2217_l.length;
-			for (int t2219_i = 0; t2219_i < t2218_n; t2219_i++) {
-				SwimlaneSegment candidateSegment = t2217_l[t2219_i];
+			List<SwimlaneSegment> t2218_l = candidate.pathSegments;
+			int t2219_n = t2218_l.length;
+			for (int t2220_i = 0; t2220_i < t2219_n; t2220_i++) {
+				SwimlaneSegment candidateSegment = t2218_l[t2220_i];
 				{
-					List<SwimlaneSegment> t2220_l = otherSegments;
-					int t2221_n = t2220_l.length;
-					for (int t2222_i = 0; t2222_i < t2221_n; t2222_i++) {
-						SwimlaneSegment otherSegment = t2220_l[t2222_i];
+					List<SwimlaneSegment> t2221_l = otherSegments;
+					int t2222_n = t2221_l.length;
+					for (int t2223_i = 0; t2223_i < t2222_n; t2223_i++) {
+						SwimlaneSegment otherSegment = t2221_l[t2223_i];
 						{
 							if (SwimlaneGeometry.sameAxisSegmentOverlapLength(candidateSegment, otherSegment, 0.5) >= 8.0) {
 								return true;
@@ -1278,10 +1278,10 @@ abstract final class SwimlaneMaterializedGeometry {
 			if (((last = candidate.lastConflict) != null) && conflictsWithRoute(candidate, last!)) {
 				return true;
 			}
-			List<SwimlaneEdge> t2224_l = visibleEdges;
-			int t2225_n = t2224_l.length;
-			for (int t2226_i = 0; t2226_i < t2225_n; t2226_i++) {
-				SwimlaneEdge other = t2224_l[t2226_i];
+			List<SwimlaneEdge> t2225_l = visibleEdges;
+			int t2226_n = t2225_l.length;
+			for (int t2227_i = 0; t2227_i < t2226_n; t2227_i++) {
+				SwimlaneEdge other = t2225_l[t2227_i];
 				{
 					if ((identical(other, edge)) || (identical(other, candidate.lastConflict))) {
 						continue;
@@ -1303,21 +1303,21 @@ abstract final class SwimlaneMaterializedGeometry {
 			SwimlaneEdge? remembered_2 = facts.secondConflict;
 			List<SwimlaneEdge?> found = List<SwimlaneEdge?>.filled(2, null);
 			int count = 0;
-			List<SwimlaneEdge?> t2227_a = <SwimlaneEdge?>[remembered_1, remembered_2];
-			int t2228_o = 0;
-			int t2229_n = t2227_a.length;
-			for (int t2230_i = 0; t2230_i < t2229_n; t2230_i++) {
-				SwimlaneEdge? known = t2227_a[t2228_o + t2230_i];
+			List<SwimlaneEdge?> t2228_a = <SwimlaneEdge?>[remembered_1, remembered_2];
+			int t2229_o = 0;
+			int t2230_n = t2228_a.length;
+			for (int t2231_i = 0; t2231_i < t2230_n; t2231_i++) {
+				SwimlaneEdge? known = t2228_a[t2229_o + t2231_i];
 				{
 					if (((known != null) && (count < 2)) && conflicts(known!)) {
 						found[count++] = known!;
 					}
 				}
 			}
-			List<SwimlaneEdge> t2231_l = visibleEdges;
-			int t2232_n = t2231_l.length;
-			for (int t2233_i = 0; t2233_i < t2232_n; t2233_i++) {
-				SwimlaneEdge other = t2231_l[t2233_i];
+			List<SwimlaneEdge> t2232_l = visibleEdges;
+			int t2233_n = t2232_l.length;
+			for (int t2234_i = 0; t2234_i < t2233_n; t2234_i++) {
+				SwimlaneEdge other = t2232_l[t2234_i];
 				{
 					if (count == 2) {
 						break;
@@ -1330,10 +1330,10 @@ abstract final class SwimlaneMaterializedGeometry {
 					}
 				}
 			}
-			SwimlaneEdge? t2234_d = found[0];
-			SwimlaneEdge? t2235_d = found[1];
-			facts.firstConflict = t2234_d;
-			facts.secondConflict = t2235_d;
+			SwimlaneEdge? t2235_d = found[0];
+			SwimlaneEdge? t2236_d = found[1];
+			facts.firstConflict = t2235_d;
+			facts.secondConflict = t2236_d;
 			candidate.sharedTrackConflictCount = count;
 			candidate.sharedTrackConflict = found[0];
 		}
@@ -1362,10 +1362,10 @@ abstract final class SwimlaneMaterializedGeometry {
 				fewestSecondOthers = math.min(fewestSecondOthers, secondOthers[index]);
 			}
 			Int32List secondConflictsOnlyWithFirst = Int32List(secondOthers.length);
-			List<SwimlaneMaterializedGeometryCrossingPairCandidate> t2236_l = first.candidates;
-			int t2237_n = t2236_l.length;
-			for (int t2238_i = 0; t2238_i < t2237_n; t2238_i++) {
-				SwimlaneMaterializedGeometryCrossingPairCandidate firstCandidate = t2236_l[t2238_i];
+			List<SwimlaneMaterializedGeometryCrossingPairCandidate> t2237_l = first.candidates;
+			int t2238_n = t2237_l.length;
+			for (int t2239_i = 0; t2239_i < t2238_n; t2239_i++) {
+				SwimlaneMaterializedGeometryCrossingPairCandidate firstCandidate = t2237_l[t2239_i];
 				{
 					int firstConflictsOnlyWithSecond = 0;
 					int rowWithoutBetween = ((currentCount - currentAffected) + firstCandidate.otherCrossings) - firstCandidate.crossingsWith[secondIndex];
@@ -1433,10 +1433,10 @@ abstract final class SwimlaneMaterializedGeometry {
 			if (!(dictionaryTryGetValue<SwimlaneEdge, List<String>>(endpointIdsByEdge, edge, endpointIds, null))) {
 				endpointIdsByEdge[edge] = endpointIds[0] = SwimlaneMaterializedGeometry.crossingEndpointIds(edge);
 			}
-			List<SwimlaneSegment> t2239_l = segments;
-			int t2240_n = t2239_l.length;
-			for (int t2241_i = 0; t2241_i < t2240_n; t2241_i++) {
-				SwimlaneSegment segment = t2239_l[t2241_i];
+			List<SwimlaneSegment> t2240_l = segments;
+			int t2241_n = t2240_l.length;
+			for (int t2242_i = 0; t2242_i < t2241_n; t2242_i++) {
+				SwimlaneSegment segment = t2240_l[t2242_i];
 				{
 					if (SwimlaneGeometry.segmentHitsAnyRect(segment.a, segment.b, realNodeRects, endpointIds[0]!, -2.0)) {
 						return true;
@@ -1455,24 +1455,24 @@ abstract final class SwimlaneMaterializedGeometry {
 			List<SwimlanePoint> candidate = (SwimlaneGeometry.hasNoConsecutiveRepeats(points, 0.001) && SwimlaneGeometry.isSimplified(points)) ? points.map((SwimlanePoint point) => point.copy()).toList() : SwimlaneGeometry.simplifyPolyline(SwimlaneGeometry.dedupeConsecutivePoints(points, 0.001));
 			List<SwimlaneSegment> segments = SwimlaneMaterializedGeometry.segmentsFor(candidate);
 			if (segmentsHitNode(edge, segments)) {
-				SwimlaneMaterializedGeometryCrossingPairFacts t2243_new = SwimlaneMaterializedGeometryCrossingPairFacts();
-				t2243_new.hitsNode = true;
-				t2243_new.path = candidate;
-				return raw.paired = t2243_new;
+				SwimlaneMaterializedGeometryCrossingPairFacts t2244_new = SwimlaneMaterializedGeometryCrossingPairFacts();
+				t2244_new.hitsNode = true;
+				t2244_new.path = candidate;
+				return raw.paired = t2244_new;
 			}
 			List<SwimlaneMaterializedGeometryCrossingSegment?> crossingSegments = SwimlaneMaterializedGeometryCrossingSegment.ofList(segments);
-			SwimlaneMaterializedGeometryCrossingPairFacts t2244_new = SwimlaneMaterializedGeometryCrossingPairFacts();
-			t2244_new.hitsNode = false;
-			t2244_new.path = candidate;
-			t2244_new.key = pathKey(candidate);
-			t2244_new.segments = segments;
-			t2244_new.crossingSegments = crossingSegments;
-			t2244_new.horizontal = SwimlaneMaterializedGeometryCrossingSegment.ofDirection(crossingSegments, true);
-			t2244_new.vertical = SwimlaneMaterializedGeometryCrossingSegment.ofDirection(crossingSegments, false);
-			t2244_new.bends = SwimlaneGeometry.countOrthogonalBends(candidate, 0.001);
-			t2244_new.totalBends = SwimlaneGeometry.countOrthogonalBends(candidate, 0.001);
-			t2244_new.length = pathLength(candidate);
-			return raw.paired = t2244_new;
+			SwimlaneMaterializedGeometryCrossingPairFacts t2245_new = SwimlaneMaterializedGeometryCrossingPairFacts();
+			t2245_new.hitsNode = false;
+			t2245_new.path = candidate;
+			t2245_new.key = pathKey(candidate);
+			t2245_new.segments = segments;
+			t2245_new.crossingSegments = crossingSegments;
+			t2245_new.horizontal = SwimlaneMaterializedGeometryCrossingSegment.ofDirection(crossingSegments, true);
+			t2245_new.vertical = SwimlaneMaterializedGeometryCrossingSegment.ofDirection(crossingSegments, false);
+			t2245_new.bends = SwimlaneGeometry.countOrthogonalBends(candidate, 0.001);
+			t2245_new.totalBends = SwimlaneGeometry.countOrthogonalBends(candidate, 0.001);
+			t2245_new.length = pathLength(candidate);
+			return raw.paired = t2245_new;
 		}
 		Map<SwimlaneEdge, List<SwimlaneMaterializedGeometryCrossingCandidate>> sideCandidatePaths = <SwimlaneEdge, List<SwimlaneMaterializedGeometryCrossingCandidate>>{};
 		Map<SwimlaneEdge, (List<SwimlanePoint>?, List<SwimlaneMaterializedGeometryCrossingCandidate>)> terminalCandidatePaths = <SwimlaneEdge, (List<SwimlanePoint>?, List<SwimlaneMaterializedGeometryCrossingCandidate>)>{};
@@ -1485,23 +1485,23 @@ abstract final class SwimlaneMaterializedGeometry {
 			List<List<SwimlaneMaterializedGeometryCrossingCandidate>?> sidePaths = List<List<SwimlaneMaterializedGeometryCrossingCandidate>?>.filled(1, null);
 			if (!(dictionaryTryGetValue<SwimlaneEdge, List<SwimlaneMaterializedGeometryCrossingCandidate>>(sideCandidatePaths, edge, sidePaths, null))) {
 				sidePaths[0] = <SwimlaneMaterializedGeometryCrossingCandidate>[];
-				Int32List t2245_a = sides;
-				int t2246_o = 0;
-				int t2247_n = sides.length;
-				for (int t2248_i = 0; t2248_i < t2247_n; t2248_i++) {
-					int srcSide = t2245_a[t2246_o + t2248_i];
+				Int32List t2246_a = sides;
+				int t2247_o = 0;
+				int t2248_n = sides.length;
+				for (int t2249_i = 0; t2249_i < t2248_n; t2249_i++) {
+					int srcSide = t2246_a[t2247_o + t2249_i];
 					{
 						SwimlanePoint srcPort = SwimlaneGeometry.portForRectSide(srcNode!, srcSide);
-						Int32List t2249_a = sides;
-						int t2250_o = 0;
-						int t2251_n = sides.length;
-						for (int t2252_i = 0; t2252_i < t2251_n; t2252_i++) {
-							int dstSide = t2249_a[t2250_o + t2252_i];
+						Int32List t2250_a = sides;
+						int t2251_o = 0;
+						int t2252_n = sides.length;
+						for (int t2253_i = 0; t2253_i < t2252_n; t2253_i++) {
+							int dstSide = t2250_a[t2251_o + t2253_i];
 							{
-								List<List<SwimlanePoint>> t2253_l = buildCandidatesForSides(srcPort, srcSide, SwimlaneGeometry.portForRectSide(dstNode!, dstSide), dstSide);
-								int t2254_n = t2253_l.length;
-								for (int t2255_i = 0; t2255_i < t2254_n; t2255_i++) {
-									List<SwimlanePoint> path = t2253_l[t2255_i];
+								List<List<SwimlanePoint>> t2254_l = buildCandidatesForSides(srcPort, srcSide, SwimlaneGeometry.portForRectSide(dstNode!, dstSide), dstSide);
+								int t2255_n = t2254_l.length;
+								for (int t2256_i = 0; t2256_i < t2255_n; t2256_i++) {
+									List<SwimlanePoint> path = t2254_l[t2256_i];
 									{
 										sidePaths[0]!.add(SwimlaneMaterializedGeometryCrossingCandidate(path));
 									}
@@ -1530,10 +1530,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		List<SwimlaneMaterializedGeometryCrossingPairCandidate> crossingPairCandidatesFor(SwimlaneEdge edge, SwimlaneMaterializedGeometryCrossingSnapshot current, Map<SwimlaneEdge, int> crossingCountByEdge) {
 			Set<String> seen = <String>{};
 			List<(SwimlaneMaterializedGeometryCrossingPairFacts, Int32List, int, int)> scored = <(SwimlaneMaterializedGeometryCrossingPairFacts, Int32List, int, int)>[];
-			List<SwimlaneMaterializedGeometryCrossingCandidate> t2256_l = candidatePathsFor(edge);
-			int t2257_n = t2256_l.length;
-			for (int t2258_i = 0; t2258_i < t2257_n; t2258_i++) {
-				SwimlaneMaterializedGeometryCrossingCandidate raw = t2256_l[t2258_i];
+			List<SwimlaneMaterializedGeometryCrossingCandidate> t2257_l = candidatePathsFor(edge);
+			int t2258_n = t2257_l.length;
+			for (int t2259_i = 0; t2259_i < t2258_n; t2259_i++) {
+				SwimlaneMaterializedGeometryCrossingCandidate raw = t2257_l[t2259_i];
 				{
 					SwimlaneMaterializedGeometryCrossingPairFacts facts = pairFactsOf(edge, raw);
 					if (facts.hitsNode) {
@@ -1563,11 +1563,11 @@ abstract final class SwimlaneMaterializedGeometry {
 			});
 			List<SwimlaneMaterializedGeometryCrossingPairCandidate> result = <SwimlaneMaterializedGeometryCrossingPairCandidate>[];
 			for (int i = 0; (i < scored.length) && (i < 48); i++) {
-				(SwimlaneMaterializedGeometryCrossingPairFacts, Int32List, int, int) t2259_t = scored[i];
-				SwimlaneMaterializedGeometryCrossingPairFacts candidate_1 = t2259_t.$1;
-				Int32List candidate_2 = t2259_t.$2;
-				int candidate_3 = t2259_t.$3;
-				int candidate_4 = t2259_t.$4;
+				(SwimlaneMaterializedGeometryCrossingPairFacts, Int32List, int, int) t2260_t = scored[i];
+				SwimlaneMaterializedGeometryCrossingPairFacts candidate_1 = t2260_t.$1;
+				Int32List candidate_2 = t2260_t.$2;
+				int candidate_3 = t2260_t.$3;
+				int candidate_4 = t2260_t.$4;
 				SwimlaneMaterializedGeometryCrossingPairFacts facts = candidate_1;
 				result.add(SwimlaneMaterializedGeometryCrossingPairCandidate(facts, facts.horizontal, facts.vertical, facts.totalBends, facts.length, candidate_2, candidate_3));
 			}
@@ -1579,33 +1579,33 @@ abstract final class SwimlaneMaterializedGeometry {
 			Map<SwimlaneEdge, int> crossingCountByEdge = currentCrossingsByEdge(current);
 			Map<SwimlaneEdge, int> baseBendsByEdge = <SwimlaneEdge, int>{};
 			Map<SwimlaneEdge, double> baseLengthByEdge = <SwimlaneEdge, double>{};
-			List<SwimlaneEdge> t2260_l = visibleEdges;
-			int t2261_n = t2260_l.length;
-			for (int t2262_i = 0; t2262_i < t2261_n; t2262_i++) {
-				SwimlaneEdge edge = t2260_l[t2262_i];
+			List<SwimlaneEdge> t2261_l = visibleEdges;
+			int t2262_n = t2261_l.length;
+			for (int t2263_i = 0; t2263_i < t2262_n; t2263_i++) {
+				SwimlaneEdge edge = t2261_l[t2263_i];
 				{
 					baseBendsByEdge[edge] = SwimlaneGeometry.countOrthogonalBends(dictionaryGet<SwimlaneEdge, List<SwimlanePoint>>(basePoints, edge), 0.001);
 				}
 			}
-			List<SwimlaneEdge> t2263_l = visibleEdges;
-			int t2264_n = t2263_l.length;
-			for (int t2265_i = 0; t2265_i < t2264_n; t2265_i++) {
-				SwimlaneEdge edge = t2263_l[t2265_i];
+			List<SwimlaneEdge> t2264_l = visibleEdges;
+			int t2265_n = t2264_l.length;
+			for (int t2266_i = 0; t2266_i < t2265_n; t2266_i++) {
+				SwimlaneEdge edge = t2264_l[t2266_i];
 				{
 					baseLengthByEdge[edge] = pathLength(dictionaryGet<SwimlaneEdge, List<SwimlanePoint>>(basePoints, edge));
 				}
 			}
 			Map<SwimlaneEdge, SwimlaneMaterializedGeometryCrossingPairOption> optionsByEdge = <SwimlaneEdge, SwimlaneMaterializedGeometryCrossingPairOption>{};
 			List<List<SwimlaneEdge>> groups = pairSearchGroups(current);
-			List<List<SwimlaneEdge>> t2266_l = groups;
-			int t2267_n = t2266_l.length;
-			for (int t2268_i = 0; t2268_i < t2267_n; t2268_i++) {
-				List<SwimlaneEdge> group = t2266_l[t2268_i];
+			List<List<SwimlaneEdge>> t2267_l = groups;
+			int t2268_n = t2267_l.length;
+			for (int t2269_i = 0; t2269_i < t2268_n; t2269_i++) {
+				List<SwimlaneEdge> group = t2267_l[t2269_i];
 				{
-					List<SwimlaneEdge> t2269_l = group;
-					int t2270_n = t2269_l.length;
-					for (int t2271_i = 0; t2271_i < t2270_n; t2271_i++) {
-						SwimlaneEdge edge = t2269_l[t2271_i];
+					List<SwimlaneEdge> t2270_l = group;
+					int t2271_n = t2270_l.length;
+					for (int t2272_i = 0; t2272_i < t2271_n; t2272_i++) {
+						SwimlaneEdge edge = t2270_l[t2272_i];
 						{
 							if (optionsByEdge.containsKey(edge)) {
 								continue;
@@ -1620,16 +1620,16 @@ abstract final class SwimlaneMaterializedGeometry {
 			}
 			SwimlaneMaterializedGeometryCrossingPairScore best = SwimlaneMaterializedGeometryCrossingPairScore(SwimlaneMaterializedGeometry.newCrossingReplacements(), current.count, currentBends, currentLength);
 			SwimlaneMaterializedGeometryCrossingPairScoring scoringContext = SwimlaneMaterializedGeometryCrossingPairScoring(current, currentBends, currentLength, baseBendsByEdge, baseLengthByEdge);
-			List<List<SwimlaneEdge>> t2272_l = groups;
-			int t2273_n = t2272_l.length;
-			for (int t2274_i = 0; t2274_i < t2273_n; t2274_i++) {
-				List<SwimlaneEdge> group = t2272_l[t2274_i];
+			List<List<SwimlaneEdge>> t2273_l = groups;
+			int t2274_n = t2273_l.length;
+			for (int t2275_i = 0; t2275_i < t2274_n; t2275_i++) {
+				List<SwimlaneEdge> group = t2273_l[t2275_i];
 				{
 					Set<SwimlaneEdge> crossingEdgeSet = <SwimlaneEdge>{};
-					List<SwimlaneEdge> t2275_l = group;
-					int t2276_n = t2275_l.length;
-					for (int t2277_i = 0; t2277_i < t2276_n; t2277_i++) {
-						SwimlaneEdge edge = t2275_l[t2277_i];
+					List<SwimlaneEdge> t2276_l = group;
+					int t2277_n = t2276_l.length;
+					for (int t2278_i = 0; t2278_i < t2277_n; t2278_i++) {
+						SwimlaneEdge edge = t2276_l[t2278_i];
 						{
 							if (current.edgeSet.contains(edge)) {
 								crossingEdgeSet.add(edge);
@@ -1637,10 +1637,10 @@ abstract final class SwimlaneMaterializedGeometry {
 						}
 					}
 					List<SwimlaneMaterializedGeometryCrossingPairOption> options = <SwimlaneMaterializedGeometryCrossingPairOption>[];
-					List<SwimlaneEdge> t2278_l = group;
-					int t2279_n = t2278_l.length;
-					for (int t2280_i = 0; t2280_i < t2279_n; t2280_i++) {
-						SwimlaneEdge edge = t2278_l[t2280_i];
+					List<SwimlaneEdge> t2279_l = group;
+					int t2280_n = t2279_l.length;
+					for (int t2281_i = 0; t2281_i < t2280_n; t2281_i++) {
+						SwimlaneEdge edge = t2279_l[t2281_i];
 						{
 							List<SwimlaneMaterializedGeometryCrossingPairOption?> option = List<SwimlaneMaterializedGeometryCrossingPairOption?>.filled(1, null);
 							if (dictionaryTryGetValue<SwimlaneEdge, SwimlaneMaterializedGeometryCrossingPairOption>(optionsByEdge, edge, option, null)) {
@@ -1671,17 +1671,17 @@ abstract final class SwimlaneMaterializedGeometry {
 			}
 			List<(SwimlaneEdge, SwimlaneMaterializedGeometryCrossingCandidate, int, int)> improving = <(SwimlaneEdge, SwimlaneMaterializedGeometryCrossingCandidate, int, int)>[];
 			Map<SwimlaneEdge, int> crossingsByEdge = currentCrossingsByEdge(current);
-			List<SwimlaneEdge> t2281_l = current.edges;
-			int t2282_n = t2281_l.length;
-			for (int t2283_i = 0; t2283_i < t2282_n; t2283_i++) {
-				SwimlaneEdge edge = t2281_l[t2283_i];
+			List<SwimlaneEdge> t2282_l = current.edges;
+			int t2283_n = t2282_l.length;
+			for (int t2284_i = 0; t2284_i < t2283_n; t2284_i++) {
+				SwimlaneEdge edge = t2282_l[t2284_i];
 				{
 					int currentEdgeBends = SwimlaneGeometry.countOrthogonalBends(dictionaryGet<SwimlaneEdge, List<SwimlanePoint>>(basePoints, edge), 0.001);
 					int currentAffected = dictionaryGetValueOrDefault<SwimlaneEdge, int>(crossingsByEdge, edge, 0);
-					List<SwimlaneMaterializedGeometryCrossingCandidate> t2284_l = candidatePathsFor(edge);
-					int t2285_n = t2284_l.length;
-					for (int t2286_i = 0; t2286_i < t2285_n; t2286_i++) {
-						SwimlaneMaterializedGeometryCrossingCandidate candidate = t2284_l[t2286_i];
+					List<SwimlaneMaterializedGeometryCrossingCandidate> t2285_l = candidatePathsFor(edge);
+					int t2286_n = t2285_l.length;
+					for (int t2287_i = 0; t2287_i < t2286_n; t2287_i++) {
+						SwimlaneMaterializedGeometryCrossingCandidate candidate = t2285_l[t2287_i];
 						{
 							int maxCrossings = (candidate.bends < currentEdgeBends) ? currentCrossings : (currentCrossings - 1);
 							int candidateCrossings = crossingCountWithSingleReplacement(current, currentAffected, edge, candidate, maxCrossings);
@@ -1695,12 +1695,12 @@ abstract final class SwimlaneMaterializedGeometry {
 			improving.sort(((SwimlaneEdge, SwimlaneMaterializedGeometryCrossingCandidate, int, int) a, (SwimlaneEdge, SwimlaneMaterializedGeometryCrossingCandidate, int, int) b) => (a.$3 != b.$3) ? a.$3.compareTo(b.$3) : ((a.$2.bends != b.$2.bends) ? a.$2.bends.compareTo(b.$2.bends) : a.$4.compareTo(b.$4)));
 			SwimlaneEdge? bestEdge = null;
 			List<SwimlanePoint>? bestPath = null;
-			List<(SwimlaneEdge, SwimlaneMaterializedGeometryCrossingCandidate, int, int)> t2287_l = improving;
-			int t2288_n = t2287_l.length;
-			for (int t2289_i = 0; t2289_i < t2288_n; t2289_i++) {
-				(SwimlaneEdge, SwimlaneMaterializedGeometryCrossingCandidate, int, int) t2290_e = t2287_l[t2289_i];
-				SwimlaneEdge edge = t2290_e.$1;
-				SwimlaneMaterializedGeometryCrossingCandidate candidate = t2290_e.$2;
+			List<(SwimlaneEdge, SwimlaneMaterializedGeometryCrossingCandidate, int, int)> t2288_l = improving;
+			int t2289_n = t2288_l.length;
+			for (int t2290_i = 0; t2290_i < t2289_n; t2290_i++) {
+				(SwimlaneEdge, SwimlaneMaterializedGeometryCrossingCandidate, int, int) t2291_e = t2288_l[t2290_i];
+				SwimlaneEdge edge = t2291_e.$1;
+				SwimlaneMaterializedGeometryCrossingCandidate candidate = t2291_e.$2;
 				{
 					if ((!candidateHitsNode(edge!, candidate!)) && (!candidateHasSegmentConflict(edge!, candidate!))) {
 						bestEdge = edge!;
@@ -1735,10 +1735,10 @@ abstract final class SwimlaneMaterializedGeometry {
 
 	static List<SwimlaneEdge> visibleEdges(List<SwimlaneEdge> edges) {
 		List<SwimlaneEdge> visible = <SwimlaneEdge>[];
-		List<SwimlaneEdge> t2293_l = edges;
-		int t2294_n = t2293_l.length;
-		for (int t2295_i = 0; t2295_i < t2294_n; t2295_i++) {
-			SwimlaneEdge edge = t2293_l[t2295_i];
+		List<SwimlaneEdge> t2294_l = edges;
+		int t2295_n = t2294_l.length;
+		for (int t2296_i = 0; t2296_i < t2295_n; t2296_i++) {
+			SwimlaneEdge edge = t2294_l[t2296_i];
 			{
 				if (!edge.isLayoutOnly) {
 					visible.add(edge);
@@ -1750,10 +1750,10 @@ abstract final class SwimlaneMaterializedGeometry {
 
 	static List<SwimlanePoint> copyPoints(List<SwimlanePoint> points) {
 		List<SwimlanePoint> copy = <SwimlanePoint>[];
-		List<SwimlanePoint> t2296_l = points;
-		int t2297_n = t2296_l.length;
-		for (int t2298_i = 0; t2298_i < t2297_n; t2298_i++) {
-			SwimlanePoint point = t2296_l[t2298_i];
+		List<SwimlanePoint> t2297_l = points;
+		int t2298_n = t2297_l.length;
+		for (int t2299_i = 0; t2299_i < t2298_n; t2299_i++) {
+			SwimlanePoint point = t2297_l[t2299_i];
 			{
 				copy.add(point.copy());
 			}
@@ -1925,10 +1925,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		Float64List shifts = Float64List.fromList([-7.0, 7.0, -14.0, 14.0, -21.0, 21.0]);
 		for (int iteration = 0; iteration < 8; iteration++) {
 			List<SwimlaneMaterializedGeometryTerminalLane> lanes = <SwimlaneMaterializedGeometryTerminalLane>[];
-			List<SwimlaneEdge> t2299_l = edges;
-			int t2300_n = t2299_l.length;
-			for (int t2301_i = 0; t2301_i < t2300_n; t2301_i++) {
-				SwimlaneEdge edge = t2299_l[t2301_i];
+			List<SwimlaneEdge> t2300_l = edges;
+			int t2301_n = t2300_l.length;
+			for (int t2302_i = 0; t2302_i < t2301_n; t2302_i++) {
+				SwimlaneEdge edge = t2300_l[t2302_i];
 				{
 					if (edge.isLayoutOnly) {
 						continue;
@@ -1961,16 +1961,16 @@ abstract final class SwimlaneMaterializedGeometry {
 						}
 						return (((!b.atStart) ? 1 : 0) - ((!a.atStart) ? 1 : 0)).toDouble();
 					});
-					List<SwimlaneMaterializedGeometryTerminalLane> t2304_l = candidates;
-					int t2305_n = t2304_l.length;
-					for (int t2306_i = 0; t2306_i < t2305_n; t2306_i++) {
-						SwimlaneMaterializedGeometryTerminalLane lane = t2304_l[t2306_i];
+					List<SwimlaneMaterializedGeometryTerminalLane> t2305_l = candidates;
+					int t2306_n = t2305_l.length;
+					for (int t2307_i = 0; t2307_i < t2306_n; t2307_i++) {
+						SwimlaneMaterializedGeometryTerminalLane lane = t2305_l[t2307_i];
 						{
-							Float64List t2307_a = shifts;
-							int t2308_o = 0;
-							int t2309_n = shifts.length;
-							for (int t2310_i = 0; t2310_i < t2309_n; t2310_i++) {
-								double shift = t2307_a[t2308_o + t2310_i];
+							Float64List t2308_a = shifts;
+							int t2309_o = 0;
+							int t2310_n = shifts.length;
+							for (int t2311_i = 0; t2311_i < t2310_n; t2311_i++) {
+								double shift = t2308_a[t2309_o + t2311_i];
 								{
 									List<SwimlanePoint>? candidate = shiftedCandidate(lane, shift);
 									if (candidate == null) {
@@ -2026,19 +2026,19 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		double buffer = 2.0;
 		int maxIterations = 8;
-		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2311_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
-		List<SwimlaneRectEntry>? realNodeRects = t2311_t.$1;
-		List<SwimlaneRectEntry>? labelRects = t2311_t.$2;
+		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2312_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
+		List<SwimlaneRectEntry>? realNodeRects = t2312_t.$1;
+		List<SwimlaneRectEntry>? labelRects = t2312_t.$2;
 		bool candidateIsSafe(SwimlaneEdge edge, List<SwimlanePoint> candidate) {
 			List<SwimlaneSegment> candidateSegments = SwimlaneMaterializedGeometry.segmentsFor(candidate);
 			if (candidateSegments.length != (candidate.length - 1)) {
 				return false;
 			}
 			List<String> endpointIds = SwimlaneMaterializedGeometry.endpointIds(edge);
-			List<SwimlaneSegment> t2312_l = candidateSegments;
-			int t2313_n = t2312_l.length;
-			for (int t2314_i = 0; t2314_i < t2313_n; t2314_i++) {
-				SwimlaneSegment segment = t2312_l[t2314_i];
+			List<SwimlaneSegment> t2313_l = candidateSegments;
+			int t2314_n = t2313_l.length;
+			for (int t2315_i = 0; t2315_i < t2314_n; t2315_i++) {
+				SwimlaneSegment segment = t2313_l[t2315_i];
 				{
 					if (SwimlaneGeometry.segmentHitsAnyRect(segment.a, segment.b, realNodeRects!, endpointIds, -2.0)) {
 						return false;
@@ -2048,24 +2048,24 @@ abstract final class SwimlaneMaterializedGeometry {
 					}
 				}
 			}
-			List<SwimlaneEdge> t2315_l = edges;
-			int t2316_n = t2315_l.length;
-			for (int t2317_i = 0; t2317_i < t2316_n; t2317_i++) {
-				SwimlaneEdge other = t2315_l[t2317_i];
+			List<SwimlaneEdge> t2316_l = edges;
+			int t2317_n = t2316_l.length;
+			for (int t2318_i = 0; t2318_i < t2317_n; t2318_i++) {
+				SwimlaneEdge other = t2316_l[t2318_i];
 				{
 					List<SwimlanePoint>? otherPoints = null;
 					if (((identical(other, edge)) || other.isLayoutOnly) || (!(((otherPoints = other.points) != null) && (otherPoints!.length >= 2)))) {
 						continue;
 					}
-					List<SwimlaneSegment> t2320_l = candidateSegments;
-					int t2321_n = t2320_l.length;
-					for (int t2322_i = 0; t2322_i < t2321_n; t2322_i++) {
-						SwimlaneSegment candidateSegment = t2320_l[t2322_i];
+					List<SwimlaneSegment> t2321_l = candidateSegments;
+					int t2322_n = t2321_l.length;
+					for (int t2323_i = 0; t2323_i < t2322_n; t2323_i++) {
+						SwimlaneSegment candidateSegment = t2321_l[t2323_i];
 						{
-							List<SwimlaneSegment> t2323_l = SwimlaneMaterializedGeometry.segmentsFor(SwimlaneGeometry.dedupeConsecutivePoints(otherPoints!, 0.001));
-							int t2324_n = t2323_l.length;
-							for (int t2325_i = 0; t2325_i < t2324_n; t2325_i++) {
-								SwimlaneSegment otherSegment = t2323_l[t2325_i];
+							List<SwimlaneSegment> t2324_l = SwimlaneMaterializedGeometry.segmentsFor(SwimlaneGeometry.dedupeConsecutivePoints(otherPoints!, 0.001));
+							int t2325_n = t2324_l.length;
+							for (int t2326_i = 0; t2326_i < t2325_n; t2326_i++) {
+								SwimlaneSegment otherSegment = t2324_l[t2326_i];
 								{
 									if (SwimlaneGeometry.sameAxisSegmentOverlapLength(candidateSegment, otherSegment, 0.5) >= 8.0) {
 										return false;
@@ -2083,10 +2083,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		for (int iteration = 0; iteration < 8; iteration++) {
 			bool fixedOne = false;
-			List<SwimlaneEdge> t2326_l = edges;
-			int t2327_n = t2326_l.length;
-			for (int t2328_i = 0; t2328_i < t2327_n; t2328_i++) {
-				SwimlaneEdge edge = t2326_l[t2328_i];
+			List<SwimlaneEdge> t2327_l = edges;
+			int t2328_n = t2327_l.length;
+			for (int t2329_i = 0; t2329_i < t2328_n; t2329_i++) {
+				SwimlaneEdge edge = t2327_l[t2329_i];
 				{
 					if (edge.isLayoutOnly) {
 						continue;
@@ -2142,16 +2142,16 @@ abstract final class SwimlaneMaterializedGeometry {
 		double buffer = 2.0;
 		double clearance = 20.0;
 		int maxIterations = 8;
-		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2329_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
-		List<SwimlaneRectEntry>? realNodeRects = t2329_t.$1;
-		List<SwimlaneRectEntry>? labelRects = t2329_t.$2;
+		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2330_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
+		List<SwimlaneRectEntry>? realNodeRects = t2330_t.$1;
+		List<SwimlaneRectEntry>? labelRects = t2330_t.$2;
 		List<SwimlaneRectEntry> blockingRectsFor(SwimlaneEdge edge, SwimlaneSegment rail) {
 			List<String> endpointIds = SwimlaneMaterializedGeometry.endpointIds(edge);
 			List<SwimlaneRectEntry> blocking = <SwimlaneRectEntry>[];
-			List<SwimlaneRectEntry> t2330_l = realNodeRects!;
-			int t2331_n = t2330_l.length;
-			for (int t2332_i = 0; t2332_i < t2331_n; t2332_i++) {
-				SwimlaneRectEntry entry = t2330_l[t2332_i];
+			List<SwimlaneRectEntry> t2331_l = realNodeRects!;
+			int t2332_n = t2331_l.length;
+			for (int t2333_i = 0; t2333_i < t2332_n; t2333_i++) {
+				SwimlaneRectEntry entry = t2331_l[t2333_i];
 				{
 					if (endpointIds.contains(entry.id)) {
 						continue;
@@ -2176,15 +2176,15 @@ abstract final class SwimlaneMaterializedGeometry {
 				List<SwimlaneSegment>? firstSegments = segmentsByEdge[i];
 				for (int j = i + 1; j < visibleEdges.length; j++) {
 					List<SwimlaneSegment>? secondSegments = segmentsByEdge[j];
-					List<SwimlaneSegment> t2333_l = firstSegments!;
-					int t2334_n = t2333_l.length;
-					for (int t2335_i = 0; t2335_i < t2334_n; t2335_i++) {
-						SwimlaneSegment firstSegment = t2333_l[t2335_i];
+					List<SwimlaneSegment> t2334_l = firstSegments!;
+					int t2335_n = t2334_l.length;
+					for (int t2336_i = 0; t2336_i < t2335_n; t2336_i++) {
+						SwimlaneSegment firstSegment = t2334_l[t2336_i];
 						{
-							List<SwimlaneSegment> t2336_l = secondSegments!;
-							int t2337_n = t2336_l.length;
-							for (int t2338_i = 0; t2338_i < t2337_n; t2338_i++) {
-								SwimlaneSegment secondSegment = t2336_l[t2338_i];
+							List<SwimlaneSegment> t2337_l = secondSegments!;
+							int t2338_n = t2337_l.length;
+							for (int t2339_i = 0; t2339_i < t2338_n; t2339_i++) {
+								SwimlaneSegment secondSegment = t2337_l[t2339_i];
 								{
 									if (SwimlaneGeometry.orthogonalSegmentsStrictlyCross(firstSegment.a, firstSegment.b, secondSegment.a, secondSegment.b, 0.001)) {
 										count++;
@@ -2203,10 +2203,10 @@ abstract final class SwimlaneMaterializedGeometry {
 			if (candidateSegments.length != (candidate.length - 1)) {
 				return false;
 			}
-			List<SwimlaneSegment> t2339_l = candidateSegments;
-			int t2340_n = t2339_l.length;
-			for (int t2341_i = 0; t2341_i < t2340_n; t2341_i++) {
-				SwimlaneSegment segment = t2339_l[t2341_i];
+			List<SwimlaneSegment> t2340_l = candidateSegments;
+			int t2341_n = t2340_l.length;
+			for (int t2342_i = 0; t2342_i < t2341_n; t2342_i++) {
+				SwimlaneSegment segment = t2340_l[t2342_i];
 				{
 					if (SwimlaneGeometry.segmentHitsAnyRect(segment.a, segment.b, realNodeRects!, endpointIds, -2.0)) {
 						return false;
@@ -2216,23 +2216,23 @@ abstract final class SwimlaneMaterializedGeometry {
 					}
 				}
 			}
-			List<SwimlaneEdge> t2342_l = visibleEdges;
-			int t2343_n = t2342_l.length;
-			for (int t2344_i = 0; t2344_i < t2343_n; t2344_i++) {
-				SwimlaneEdge other = t2342_l[t2344_i];
+			List<SwimlaneEdge> t2343_l = visibleEdges;
+			int t2344_n = t2343_l.length;
+			for (int t2345_i = 0; t2345_i < t2344_n; t2345_i++) {
+				SwimlaneEdge other = t2343_l[t2345_i];
 				{
 					if (identical(other, edge)) {
 						continue;
 					}
-					List<SwimlaneSegment> t2345_l = candidateSegments;
-					int t2346_n = t2345_l.length;
-					for (int t2347_i = 0; t2347_i < t2346_n; t2347_i++) {
-						SwimlaneSegment candidateSegment = t2345_l[t2347_i];
+					List<SwimlaneSegment> t2346_l = candidateSegments;
+					int t2347_n = t2346_l.length;
+					for (int t2348_i = 0; t2348_i < t2347_n; t2348_i++) {
+						SwimlaneSegment candidateSegment = t2346_l[t2348_i];
 						{
-							List<SwimlaneSegment> t2348_l = SwimlaneMaterializedGeometry.segmentsFor(pointsFor(other, null, null));
-							int t2349_n = t2348_l.length;
-							for (int t2350_i = 0; t2350_i < t2349_n; t2350_i++) {
-								SwimlaneSegment otherSegment = t2348_l[t2350_i];
+							List<SwimlaneSegment> t2349_l = SwimlaneMaterializedGeometry.segmentsFor(pointsFor(other, null, null));
+							int t2350_n = t2349_l.length;
+							for (int t2351_i = 0; t2351_i < t2350_n; t2351_i++) {
+								SwimlaneSegment otherSegment = t2349_l[t2351_i];
 								{
 									if (SwimlaneGeometry.sameAxisSegmentOverlapLength(candidateSegment, otherSegment, 0.5) >= 8.0) {
 										return false;
@@ -2248,31 +2248,31 @@ abstract final class SwimlaneMaterializedGeometry {
 		for (int iteration = 0; iteration < 8; iteration++) {
 			int currentCrossings = strictCrossingCount(null, null);
 			bool fixedOne = false;
-			List<SwimlaneEdge> t2351_l = visibleEdges;
-			int t2352_n = t2351_l.length;
-			for (int t2353_i = 0; t2353_i < t2352_n; t2353_i++) {
-				SwimlaneEdge edge = t2351_l[t2353_i];
+			List<SwimlaneEdge> t2352_l = visibleEdges;
+			int t2353_n = t2352_l.length;
+			for (int t2354_i = 0; t2354_i < t2353_n; t2354_i++) {
+				SwimlaneEdge edge = t2352_l[t2354_i];
 				{
 					List<SwimlanePoint> points = pointsFor(edge, null, null);
-					SwimlaneSegment? t2354_p;
-					if ((t2354_p = middleRail(points)) == null) {
+					SwimlaneSegment? t2355_p;
+					if ((t2355_p = middleRail(points)) == null) {
 						continue;
 					}
-					List<SwimlaneRectEntry> blockers = blockingRectsFor(edge, t2354_p!);
+					List<SwimlaneRectEntry> blockers = blockingRectsFor(edge, t2355_p!);
 					if (blockers.length == 0) {
 						continue;
 					}
-					(double, double) t2355_t = SwimlaneMaterializedGeometry.extent(blockers, t2354_p!.horizontal);
-					double low = t2355_t.$1;
-					double high = t2355_t.$2;
+					(double, double) t2356_t = SwimlaneMaterializedGeometry.extent(blockers, t2355_p!.horizontal);
+					double low = t2356_t.$1;
+					double high = t2356_t.$2;
 					Float64List coords = Float64List.fromList([low - 20.0, high + 20.0]);
-					Float64List t2356_a = coords;
-					int t2357_o = 0;
-					int t2358_n = coords.length;
-					for (int t2359_i = 0; t2359_i < t2358_n; t2359_i++) {
-						double coord = t2356_a[t2357_o + t2359_i];
+					Float64List t2357_a = coords;
+					int t2358_o = 0;
+					int t2359_n = coords.length;
+					for (int t2360_i = 0; t2360_i < t2359_n; t2360_i++) {
+						double coord = t2357_a[t2358_o + t2360_i];
 						{
-							List<SwimlanePoint>? candidate = candidateByMovingRail(points, t2354_p!, coord);
+							List<SwimlanePoint>? candidate = candidateByMovingRail(points, t2355_p!, coord);
 							if ((candidate == null) || (!candidateIsSafe(edge, candidate!, currentCrossings))) {
 								continue;
 							}
@@ -2299,14 +2299,14 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		double buffer = 2.0;
 		int maxIterations = 4;
-		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2360_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
-		List<SwimlaneRectEntry>? realNodeRects = t2360_t.$1;
+		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2361_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
+		List<SwimlaneRectEntry>? realNodeRects = t2361_t.$1;
 		bool pathHasNodeHit(SwimlaneEdge edge, List<SwimlanePoint> path) {
 			List<String> endpointIds = SwimlaneMaterializedGeometry.endpointIds(edge);
-			List<SwimlaneSegment> t2361_l = SwimlaneMaterializedGeometry.segmentsFor(path);
-			int t2362_n = t2361_l.length;
-			for (int t2363_i = 0; t2363_i < t2362_n; t2363_i++) {
-				SwimlaneSegment segment = t2361_l[t2363_i];
+			List<SwimlaneSegment> t2362_l = SwimlaneMaterializedGeometry.segmentsFor(path);
+			int t2363_n = t2362_l.length;
+			for (int t2364_i = 0; t2364_i < t2363_n; t2364_i++) {
+				SwimlaneSegment segment = t2362_l[t2364_i];
 				{
 					if (SwimlaneGeometry.segmentHitsAnyRect(segment.a, segment.b, realNodeRects!, endpointIds, -2.0)) {
 						return true;
@@ -2326,15 +2326,15 @@ abstract final class SwimlaneMaterializedGeometry {
 				List<SwimlaneSegment>? firstSegments = segmentsByEdge[i];
 				for (int j = i + 1; j < visibleEdges.length; j++) {
 					List<SwimlaneSegment>? secondSegments = segmentsByEdge[j];
-					List<SwimlaneSegment> t2364_l = firstSegments!;
-					int t2365_n = t2364_l.length;
-					for (int t2366_i = 0; t2366_i < t2365_n; t2366_i++) {
-						SwimlaneSegment firstSegment = t2364_l[t2366_i];
+					List<SwimlaneSegment> t2365_l = firstSegments!;
+					int t2366_n = t2365_l.length;
+					for (int t2367_i = 0; t2367_i < t2366_n; t2367_i++) {
+						SwimlaneSegment firstSegment = t2365_l[t2367_i];
 						{
-							List<SwimlaneSegment> t2367_l = secondSegments!;
-							int t2368_n = t2367_l.length;
-							for (int t2369_i = 0; t2369_i < t2368_n; t2369_i++) {
-								SwimlaneSegment secondSegment = t2367_l[t2369_i];
+							List<SwimlaneSegment> t2368_l = secondSegments!;
+							int t2369_n = t2368_l.length;
+							for (int t2370_i = 0; t2370_i < t2369_n; t2370_i++) {
+								SwimlaneSegment secondSegment = t2368_l[t2370_i];
 								{
 									if (SwimlaneGeometry.orthogonalSegmentsStrictlyCross(firstSegment.a, firstSegment.b, secondSegment.a, secondSegment.b, 0.001)) {
 										count++;
@@ -2349,10 +2349,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		}
 		int totalBends(Map<SwimlaneEdge, List<SwimlanePoint>> replacements) {
 			int sum = 0;
-			List<SwimlaneEdge> t2370_l = visibleEdges;
-			int t2371_n = t2370_l.length;
-			for (int t2372_i = 0; t2372_i < t2371_n; t2372_i++) {
-				SwimlaneEdge edge = t2370_l[t2372_i];
+			List<SwimlaneEdge> t2371_l = visibleEdges;
+			int t2372_n = t2371_l.length;
+			for (int t2373_i = 0; t2373_i < t2372_n; t2373_i++) {
+				SwimlaneEdge edge = t2371_l[t2373_i];
 				{
 					sum += SwimlaneGeometry.countOrthogonalBends(replacementPointsFor(edge, replacements), 0.001);
 				}
@@ -2360,23 +2360,23 @@ abstract final class SwimlaneMaterializedGeometry {
 			return sum;
 		}
 		bool pathHasSharedTrack(SwimlaneEdge edge, List<SwimlanePoint> path, Map<SwimlaneEdge, List<SwimlanePoint>> replacements) {
-			List<SwimlaneEdge> t2373_l = visibleEdges;
-			int t2374_n = t2373_l.length;
-			for (int t2375_i = 0; t2375_i < t2374_n; t2375_i++) {
-				SwimlaneEdge other = t2373_l[t2375_i];
+			List<SwimlaneEdge> t2374_l = visibleEdges;
+			int t2375_n = t2374_l.length;
+			for (int t2376_i = 0; t2376_i < t2375_n; t2376_i++) {
+				SwimlaneEdge other = t2374_l[t2376_i];
 				{
 					if (identical(other, edge)) {
 						continue;
 					}
-					List<SwimlaneSegment> t2376_l = SwimlaneMaterializedGeometry.segmentsFor(path);
-					int t2377_n = t2376_l.length;
-					for (int t2378_i = 0; t2378_i < t2377_n; t2378_i++) {
-						SwimlaneSegment candidateSegment = t2376_l[t2378_i];
+					List<SwimlaneSegment> t2377_l = SwimlaneMaterializedGeometry.segmentsFor(path);
+					int t2378_n = t2377_l.length;
+					for (int t2379_i = 0; t2379_i < t2378_n; t2379_i++) {
+						SwimlaneSegment candidateSegment = t2377_l[t2379_i];
 						{
-							List<SwimlaneSegment> t2379_l = SwimlaneMaterializedGeometry.segmentsFor(replacementPointsFor(other, replacements));
-							int t2380_n = t2379_l.length;
-							for (int t2381_i = 0; t2381_i < t2380_n; t2381_i++) {
-								SwimlaneSegment otherSegment = t2379_l[t2381_i];
+							List<SwimlaneSegment> t2380_l = SwimlaneMaterializedGeometry.segmentsFor(replacementPointsFor(other, replacements));
+							int t2381_n = t2380_l.length;
+							for (int t2382_i = 0; t2382_i < t2381_n; t2382_i++) {
+								SwimlaneSegment otherSegment = t2380_l[t2382_i];
 								{
 									if (SwimlaneGeometry.sameAxisSegmentOverlapLength(candidateSegment, otherSegment, 0.5) >= 8.0) {
 										return true;
@@ -2424,10 +2424,10 @@ abstract final class SwimlaneMaterializedGeometry {
 		List<List<SwimlaneEdge>> edgesByDestination() {
 			List<List<SwimlaneEdge>> result = <List<SwimlaneEdge>>[];
 			Map<String, List<SwimlaneEdge>> byId = <String, List<SwimlaneEdge>>{};
-			List<SwimlaneEdge> t2382_l = visibleEdges;
-			int t2383_n = t2382_l.length;
-			for (int t2384_i = 0; t2384_i < t2383_n; t2384_i++) {
-				SwimlaneEdge edge = t2382_l[t2384_i];
+			List<SwimlaneEdge> t2383_l = visibleEdges;
+			int t2384_n = t2383_l.length;
+			for (int t2385_i = 0; t2385_i < t2384_n; t2385_i++) {
+				SwimlaneEdge edge = t2383_l[t2385_i];
 				{
 					String? dstId = edge.end;
 					if (((dstId ?? "").isEmpty) || (nodeByIdMap.get(dstId!) == null)) {
@@ -2456,22 +2456,22 @@ abstract final class SwimlaneMaterializedGeometry {
 			Map<SwimlaneEdge, List<SwimlanePoint>>? bestReplacements = null;
 			int bestCrossings = currentCrossings;
 			int bestBends = currentBends;
-			List<List<SwimlaneEdge>> t2385_l = edgesByDestination();
-			int t2386_n = t2385_l.length;
-			for (int t2387_i = 0; t2387_i < t2386_n; t2387_i++) {
-				List<SwimlaneEdge> destinationEdges = t2385_l[t2387_i];
+			List<List<SwimlaneEdge>> t2386_l = edgesByDestination();
+			int t2387_n = t2386_l.length;
+			for (int t2388_i = 0; t2388_i < t2387_n; t2388_i++) {
+				List<SwimlaneEdge> destinationEdges = t2386_l[t2388_i];
 				{
 					for (int i = 0; i < destinationEdges.length; i++) {
 						for (int j = i + 1; j < destinationEdges.length; j++) {
 							SwimlaneEdge first = destinationEdges[i];
 							SwimlaneEdge second = destinationEdges[j];
-							(SwimlanePoint, SwimlanePoint)? t2388_p;
-							(SwimlanePoint, SwimlanePoint)? t2389_p = null;
-							if (((t2388_p = terminalTailFor(first)) == null) || ((t2389_p = terminalTailFor(second)) == null)) {
+							(SwimlanePoint, SwimlanePoint)? t2389_p;
+							(SwimlanePoint, SwimlanePoint)? t2390_p = null;
+							if (((t2389_p = terminalTailFor(first)) == null) || ((t2390_p = terminalTailFor(second)) == null)) {
 								continue;
 							}
-							List<SwimlanePoint>? firstCandidate = candidateWithDestinationTail(first, t2389_p!);
-							List<SwimlanePoint>? secondCandidate = candidateWithDestinationTail(second, t2388_p!);
+							List<SwimlanePoint>? firstCandidate = candidateWithDestinationTail(first, t2390_p!);
+							List<SwimlanePoint>? secondCandidate = candidateWithDestinationTail(second, t2389_p!);
 							if ((firstCandidate == null) || (secondCandidate == null)) {
 								continue;
 							}

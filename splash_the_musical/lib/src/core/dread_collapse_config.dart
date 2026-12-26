@@ -28,9 +28,9 @@ final class DreadCollapseConfig {
 		if (!((value != null) && (value!.kind == 5))) {
 			return DreadCollapseConfig.default_;
 		}
-		DreadCollapseConfig t5983_new = DreadCollapseConfig();
-		t5983_new.depth = ConfigValues.readNumber(value!.getItem("depth"));
-		t5983_new.over = ConfigValues.readNumber(value!.getItem("over"));
-		return t5983_new;
+		DreadCollapseConfig t6023_new = DreadCollapseConfig();
+		t6023_new.depth = ConfigValues.readNumber(value!.getItem("depth"));
+		t6023_new.over = ConfigValues.readNumber(value!.getItem("over"));
+		return t6023_new;
 	}
 }

@@ -41,7 +41,7 @@ final class RequirementToken {
 	}
 
 	bool get isString {
-		int t14240_p;
-		return ((t14240_p = this.kind) == 34) || (t14240_p == 33);
+		int t14409_p;
+		return ((t14409_p = this.kind) == 34) || (t14409_p == 33);
 	}
 }

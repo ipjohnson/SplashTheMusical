@@ -49,10 +49,10 @@ final class GanttLayoutStepStep {
 		this._width = this._conf.useWidth ?? 784.0;
 		List<GanttDbTask> tasks = List.of(this._db.tasks);
 		List<GanttDbTask> withoutVert = GanttLayoutStepStep.withoutVert(tasks);
-		List<GanttDbTask> t11731_l = withoutVert;
-		int t11732_n = t11731_l.length;
-		for (int t11733_i = 0; t11733_i < t11732_n; t11733_i++) {
-			GanttDbTask task = t11731_l[t11733_i];
+		List<GanttDbTask> t11624_l = withoutVert;
+		int t11625_n = t11624_l.length;
+		for (int t11626_i = 0; t11626_i < t11625_n; t11626_i++) {
+			GanttDbTask task = t11624_l[t11626_i];
 			{
 				if (!this._categories.contains(task.section)) {
 					this._categories.add(task.section);
@@ -62,10 +62,10 @@ final class GanttLayoutStepStep {
 		this._height = 2.0 * this._topPadding;
 		if ((this._document.displayMode == "compact") || (this._conf.displayMode == "compact")) {
 			List<(String, List<GanttDbTask>)> bySection = <(String, List<GanttDbTask>)>[];
-			List<GanttDbTask> t11734_l = withoutVert;
-			int t11735_n = t11734_l.length;
-			for (int t11736_i = 0; t11736_i < t11735_n; t11736_i++) {
-				GanttDbTask task = t11734_l[t11736_i];
+			List<GanttDbTask> t11627_l = withoutVert;
+			int t11628_n = t11627_l.length;
+			for (int t11629_i = 0; t11629_i < t11628_n; t11629_i++) {
+				GanttDbTask task = t11627_l[t11629_i];
 				{
 					int index = bySection.indexWhere(((String, List<GanttDbTask>) s) => s.$1 == task.section);
 					if (index < 0) {
@@ -76,12 +76,12 @@ final class GanttLayoutStepStep {
 				}
 			}
 			int intersections = 0;
-			List<(String, List<GanttDbTask>)> t11737_l = GanttLayoutStep.jsKeyOrder<(String, List<GanttDbTask>)>(bySection, ((String, List<GanttDbTask>) s) => s.$1);
-			int t11738_n = t11737_l.length;
-			for (int t11739_i = 0; t11739_i < t11738_n; t11739_i++) {
-				(String, List<GanttDbTask>) t11740_e = t11737_l[t11739_i];
-				String section = t11740_e.$1;
-				List<GanttDbTask> list = t11740_e.$2;
+			List<(String, List<GanttDbTask>)> t11630_l = GanttLayoutStep.jsKeyOrder<(String, List<GanttDbTask>)>(bySection, ((String, List<GanttDbTask>) s) => s.$1);
+			int t11631_n = t11630_l.length;
+			for (int t11632_i = 0; t11632_i < t11631_n; t11632_i++) {
+				(String, List<GanttDbTask>) t11633_e = t11630_l[t11632_i];
+				String section = t11633_e.$1;
+				List<GanttDbTask> list = t11633_e.$2;
 				{
 					int categoryHeight = GanttLayoutStepStep.maxIntersections(list!, intersections) + 1;
 					intersections += categoryHeight;
@@ -91,16 +91,16 @@ final class GanttLayoutStepStep {
 			}
 		} else {
 			this._height += (withoutVert.length.toDouble()) * this._gap;
-			List<String> t11741_l = this._categories;
-			int t11742_n = t11741_l.length;
-			for (int t11743_i = 0; t11743_i < t11742_n; t11743_i++) {
-				String category = t11741_l[t11743_i];
+			List<String> t11634_l = this._categories;
+			int t11635_n = t11634_l.length;
+			for (int t11636_i = 0; t11636_i < t11635_n; t11636_i++) {
+				String category = t11634_l[t11636_i];
 				{
 					int count = 0;
-					List<GanttDbTask> t11744_l = withoutVert;
-					int t11745_n = t11744_l.length;
-					for (int t11746_i = 0; t11746_i < t11745_n; t11746_i++) {
-						GanttDbTask task = t11744_l[t11746_i];
+					List<GanttDbTask> t11637_l = withoutVert;
+					int t11638_n = t11637_l.length;
+					for (int t11639_i = 0; t11639_i < t11638_n; t11639_i++) {
+						GanttDbTask task = t11637_l[t11639_i];
 						{
 							if (task.section == category) {
 								count++;
@@ -115,14 +115,14 @@ final class GanttLayoutStepStep {
 		this._scale = GanttTimeScale(GanttLayoutStepStep.min(tasks, (GanttDbTask t) => t.startTime), GanttLayoutStepStep.max(tasks, (GanttDbTask t) => t.endTime), 0.0, (this._width - this._leftPadding) - this._rightPadding);
 		List<GanttDbTask> sorted = GanttLayoutStepStep.stableSorted(tasks, GanttLayoutStepStep.taskCompare);
 		List<GanttExcludeRange> excludes = this.excludeDays(sorted);
-		(GanttAxis, GanttAxis?) t11747_t = this.grid();
-		GanttAxis? bottom = t11747_t.$1;
-		GanttAxis? top = t11747_t.$2;
+		(GanttAxis, GanttAxis?) t11640_t = this.grid();
+		GanttAxis? bottom = t11640_t.$1;
+		GanttAxis? top = t11640_t.$2;
 		List<GanttDbTask> vertLast = GanttLayoutStepStep.withoutVert(sorted);
-		List<GanttDbTask> t11748_l = sorted;
-		int t11749_n = t11748_l.length;
-		for (int t11750_i = 0; t11750_i < t11749_n; t11750_i++) {
-			GanttDbTask task = t11748_l[t11750_i];
+		List<GanttDbTask> t11641_l = sorted;
+		int t11642_n = t11641_l.length;
+		for (int t11643_i = 0; t11643_i < t11642_n; t11643_i++) {
+			GanttDbTask task = t11641_l[t11643_i];
 			{
 				if (task.vert) {
 					vertLast.add(task);
@@ -130,18 +130,18 @@ final class GanttLayoutStepStep {
 			}
 		}
 		sorted = vertLast;
-		(List<GanttBand>, List<GanttBar>) t11751_t = this.rects(sorted);
-		List<GanttBand>? bands = t11751_t.$1;
-		List<GanttBar>? bars = t11751_t.$2;
+		(List<GanttBand>, List<GanttBar>) t11644_t = this.rects(sorted);
+		List<GanttBand>? bands = t11644_t.$1;
+		List<GanttBar>? bars = t11644_t.$2;
 		List<GanttSectionTitle> titles = this.sectionTitles();
 		List<List<CssRule>?> todayRules = List<List<CssRule>?>.filled(1, null);
 		GanttTodayLine? today = this.today(todayRules);
 		GanttTitle title = this.title();
 		GanttDrawing drawing = GanttDrawing(excludes, bottom!, top, bands!, bars!, titles, today, title);
-		GanttLayout t11752_new = GanttLayout(this._width, (!(this._conf.useMaxWidth ?? true)) ? this._height : null, SvgViewBox.ofDoubleDoubleDoubleDouble(0.0, 0.0, this._width, this._height), drawing, todayRules[0]!);
-		t11752_new.time = GanttTimeAxis(this._scale, this._leftPadding, this._titleTopMargin, this._height - this._titleTopMargin);
-		t11752_new.sections = this._db.sections;
-		return t11752_new;
+		GanttLayout t11645_new = GanttLayout(this._width, (!(this._conf.useMaxWidth ?? true)) ? this._height : null, SvgViewBox.ofDoubleDoubleDoubleDouble(0.0, 0.0, this._width, this._height), drawing, todayRules[0]!);
+		t11645_new.time = GanttTimeAxis(this._scale, this._leftPadding, this._titleTopMargin, this._height - this._titleTopMargin);
+		t11645_new.sections = this._db.sections;
+		return t11645_new;
 	}
 
 	void setHeight(String name, double height) {
@@ -162,10 +162,10 @@ final class GanttLayoutStepStep {
 			return (compare < 0.0) ? (-1) : ((compare > 0.0) ? 1 : 0);
 		});
 		int max = 0;
-		List<GanttDbTask> t11753_l = sorted;
-		int t11754_n = t11753_l.length;
-		for (int t11755_i = 0; t11755_i < t11754_n; t11755_i++) {
-			GanttDbTask task = t11753_l[t11755_i];
+		List<GanttDbTask> t11646_l = sorted;
+		int t11647_n = t11646_l.length;
+		for (int t11648_i = 0; t11648_i < t11647_n; t11648_i++) {
+			GanttDbTask task = t11646_l[t11648_i];
 			{
 				for (int j = 0; j < timeline.length; j++) {
 					if ((task.startTime ?? double.nan) >= timeline[j]) {
@@ -190,11 +190,11 @@ final class GanttLayoutStepStep {
 			return (c != 0) ? c : (a - b);
 		});
 		List<GanttDbTask> sorted = <GanttDbTask>[];
-		Int32List t11756_a = order;
-		int t11757_o = 0;
-		int t11758_n = order.length;
-		for (int t11759_i = 0; t11759_i < t11758_n; t11759_i++) {
-			int i = t11756_a[t11757_o + t11759_i];
+		Int32List t11649_a = order;
+		int t11650_o = 0;
+		int t11651_n = order.length;
+		for (int t11652_i = 0; t11652_i < t11651_n; t11652_i++) {
+			int i = t11649_a[t11650_o + t11652_i];
 			{
 				sorted.add(tasks[i]);
 			}
@@ -204,10 +204,10 @@ final class GanttLayoutStepStep {
 
 	static List<GanttDbTask> withoutVert(List<GanttDbTask> tasks) {
 		List<GanttDbTask> without = <GanttDbTask>[];
-		List<GanttDbTask> t11760_l = tasks;
-		int t11761_n = t11760_l.length;
-		for (int t11762_i = 0; t11762_i < t11761_n; t11762_i++) {
-			GanttDbTask task = t11760_l[t11762_i];
+		List<GanttDbTask> t11653_l = tasks;
+		int t11654_n = t11653_l.length;
+		for (int t11655_i = 0; t11655_i < t11654_n; t11655_i++) {
+			GanttDbTask task = t11653_l[t11655_i];
 			{
 				if (!task.vert) {
 					without.add(task);
@@ -219,10 +219,10 @@ final class GanttLayoutStepStep {
 
 	static int countWithoutVert(List<GanttDbTask> tasks) {
 		int count = 0;
-		List<GanttDbTask> t11763_l = tasks;
-		int t11764_n = t11763_l.length;
-		for (int t11765_i = 0; t11765_i < t11764_n; t11765_i++) {
-			GanttDbTask task = t11763_l[t11765_i];
+		List<GanttDbTask> t11656_l = tasks;
+		int t11657_n = t11656_l.length;
+		for (int t11658_i = 0; t11658_i < t11657_n; t11658_i++) {
+			GanttDbTask task = t11656_l[t11658_i];
 			{
 				if (!task.vert) {
 					count++;
@@ -240,14 +240,14 @@ final class GanttLayoutStepStep {
 
 	static double min(List<GanttDbTask> tasks, double? Function(GanttDbTask) value) {
 		double min = double.nan;
-		List<GanttDbTask> t11766_l = tasks;
-		int t11767_n = t11766_l.length;
-		for (int t11768_i = 0; t11768_i < t11767_n; t11768_i++) {
-			GanttDbTask task = t11766_l[t11768_i];
+		List<GanttDbTask> t11659_l = tasks;
+		int t11660_n = t11659_l.length;
+		for (int t11661_i = 0; t11661_i < t11660_n; t11661_i++) {
+			GanttDbTask task = t11659_l[t11661_i];
 			{
-				double? t11769_p;
-				if ((((t11769_p = value(task)) != null) && (!t11769_p!.isNaN)) && (min.isNaN || (t11769_p! < min))) {
-					min = t11769_p!;
+				double? t11662_p;
+				if ((((t11662_p = value(task)) != null) && (!t11662_p!.isNaN)) && (min.isNaN || (t11662_p! < min))) {
+					min = t11662_p!;
 				}
 			}
 		}
@@ -256,14 +256,14 @@ final class GanttLayoutStepStep {
 
 	static double max(List<GanttDbTask> tasks, double? Function(GanttDbTask) value) {
 		double max = double.nan;
-		List<GanttDbTask> t11770_l = tasks;
-		int t11771_n = t11770_l.length;
-		for (int t11772_i = 0; t11772_i < t11771_n; t11772_i++) {
-			GanttDbTask task = t11770_l[t11772_i];
+		List<GanttDbTask> t11663_l = tasks;
+		int t11664_n = t11663_l.length;
+		for (int t11665_i = 0; t11665_i < t11664_n; t11665_i++) {
+			GanttDbTask task = t11663_l[t11665_i];
 			{
-				double? t11773_p;
-				if ((((t11773_p = value(task)) != null) && (!t11773_p!.isNaN)) && (max.isNaN || (t11773_p! > max))) {
-					max = t11773_p!;
+				double? t11666_p;
+				if ((((t11666_p = value(task)) != null) && (!t11666_p!.isNaN)) && (max.isNaN || (t11666_p! > max))) {
+					max = t11666_p!;
 				}
 			}
 		}
@@ -277,10 +277,10 @@ final class GanttLayoutStepStep {
 		}
 		double? minTime = null;
 		double? maxTime = null;
-		List<GanttDbTask> t11774_l = tasks;
-		int t11775_n = t11774_l.length;
-		for (int t11776_i = 0; t11776_i < t11775_n; t11776_i++) {
-			GanttDbTask task = t11774_l[t11776_i];
+		List<GanttDbTask> t11667_l = tasks;
+		int t11668_n = t11667_l.length;
+		for (int t11669_i = 0; t11669_i < t11668_n; t11669_i++) {
+			GanttDbTask task = t11667_l[t11669_i];
 			{
 				double start = task.startTime ?? double.nan;
 				double end = task.endTime ?? double.nan;
@@ -292,33 +292,33 @@ final class GanttLayoutStepStep {
 				}
 			}
 		}
-		double? t11777_p;
-		double? t11778_p = null;
-		if ((((t11777_p = minTime) == null) || ((t11778_p = maxTime) == null)) || (GanttLayoutStepStep.yearDiff(t11778_p!, t11777_p!) > 5.0)) {
+		double? t11670_p;
+		double? t11671_p = null;
+		if ((((t11670_p = minTime) == null) || ((t11671_p = maxTime) == null)) || (GanttLayoutStepStep.yearDiff(t11671_p!, t11670_p!) > 5.0)) {
 			return ranges;
 		}
 		(double, double)? range = null;
 		List<(double, double)> runs = <(double, double)>[];
-		for (double d = t11777_p!; d <= t11778_p!; d = GanttDayjs.add(d, 1.0, "d")) {
+		for (double d = t11670_p!; d <= t11671_p!; d = GanttDayjs.add(d, 1.0, "d")) {
 			if (this._db.isInvalidDate(d)) {
-				(double, double)? t11779_p;
-				range = ((t11779_p = range) != null) ? (t11779_p!.$1, d) : (d, d);
+				(double, double)? t11672_p;
+				range = ((t11672_p = range) != null) ? (t11672_p!.$1, d) : (d, d);
 			} else {
-				(double, double)? t11780_p;
-				if ((t11780_p = range) != null) {
-					runs.add(t11780_p!);
+				(double, double)? t11673_p;
+				if ((t11673_p = range) != null) {
+					runs.add(t11673_p!);
 					range = null;
 				}
 			}
 		}
 		double y = this._gridLineStartPadding;
 		double height = (this._height - this._topPadding) - this._gridLineStartPadding;
-		List<(double, double)> t11781_l = runs;
-		int t11782_n = t11781_l.length;
-		for (int t11783_i = 0; t11783_i < t11782_n; t11783_i++) {
-			(double, double) t11784_e = t11781_l[t11783_i];
-			double start = t11784_e.$1;
-			double end = t11784_e.$2;
+		List<(double, double)> t11674_l = runs;
+		int t11675_n = t11674_l.length;
+		for (int t11676_i = 0; t11676_i < t11675_n; t11676_i++) {
+			(double, double) t11677_e = t11674_l[t11676_i];
+			double start = t11677_e.$1;
+			double end = t11677_e.$2;
 			{
 				double dayStart = GanttLayoutStepStep.startOfDay(start);
 				double dayEnd = (GanttLayoutStepStep.startOfDay(end) + 86400000.0) - 1.0;
@@ -363,8 +363,8 @@ final class GanttLayoutStepStep {
 	}
 
 	GanttTimeInterval? tickInterval(String? text) {
-		int t11789_p = 0;
-		if (((text == null) || (text!.length == 0)) || (((t11789_p = text!.codeUnitAt(0)) < 49) || (t11789_p > 57))) {
+		int t11682_p = 0;
+		if (((text == null) || (text!.length == 0)) || (((t11682_p = text!.codeUnitAt(0)) < 49) || (t11682_p > 57))) {
 			return null;
 		}
 		int digits = 1;
@@ -394,10 +394,10 @@ final class GanttLayoutStepStep {
 		String outer = JsNumber.toString_((k.toDouble()) * tickSize);
 		String domain = (tickSize != 0.0) ? "M${range0},${outer}V${JsNumber.toString_(0.5)}H${range1}V${outer}" : "M${range0},${JsNumber.toString_(0.5)}H${range1}";
 		List<GanttTick> list = <GanttTick>[];
-		List<double> t11790_l = ticks;
-		int t11791_n = t11790_l.length;
-		for (int t11792_i = 0; t11792_i < t11791_n; t11792_i++) {
-			double tick = t11790_l[t11792_i];
+		List<double> t11683_l = ticks;
+		int t11684_n = t11683_l.length;
+		for (int t11685_i = 0; t11685_i < t11684_n; t11685_i++) {
+			double tick = t11683_l[t11685_i];
 			{
 				list.add(GanttTick(this._scale.getItem(tick) + 0.5, GanttTimeFormat.format(format, tick)));
 			}
@@ -409,10 +409,10 @@ final class GanttLayoutStepStep {
 		List<GanttDbTask> withoutVert = GanttLayoutStepStep.withoutVert(tasks);
 		List<GanttBand> bands = <GanttBand>[];
 		Set<int> seen = <int>{};
-		List<GanttDbTask> t11793_l = withoutVert;
-		int t11794_n = t11793_l.length;
-		for (int t11795_i = 0; t11795_i < t11794_n; t11795_i++) {
-			GanttDbTask task = t11793_l[t11795_i];
+		List<GanttDbTask> t11686_l = withoutVert;
+		int t11687_n = t11686_l.length;
+		for (int t11688_i = 0; t11688_i < t11687_n; t11688_i++) {
+			GanttDbTask task = t11686_l[t11688_i];
 			{
 				if (!seen.add(task.order)) {
 					continue;
@@ -424,10 +424,10 @@ final class GanttLayoutStepStep {
 		}
 		List<GanttBar> bars = <GanttBar>[];
 		FontSpec measureFont = FontSpec.ofStringDoubleIntFontStyle(this._family, this._fontSize, 400, 0);
-		List<GanttDbTask> t11796_l = tasks;
-		int t11797_n = t11796_l.length;
-		for (int t11798_i = 0; t11798_i < t11797_n; t11798_i++) {
-			GanttDbTask task = t11796_l[t11798_i];
+		List<GanttDbTask> t11689_l = tasks;
+		int t11690_n = t11689_l.length;
+		for (int t11691_i = 0; t11691_i < t11690_n; t11691_i++) {
+			GanttDbTask task = t11689_l[t11691_i];
 			{
 				double start = this._scale.getItem(task.startTime ?? double.nan);
 				double end = this._scale.getItem(task.endTime ?? double.nan);
@@ -441,8 +441,8 @@ final class GanttLayoutStepStep {
 				double secNum = this.sectionNumber(task.section);
 				String id = "${this._context.svgId}-${task.id ?? "undefined"}";
 				String text = EntityCodes.decodeCharSpan(chars(task.name), 0, task.name.length);
-				Uint16List t11799_a = chars(GanttLayoutStepStep.collapse(text));
-				double textWidth = this._measurer.measure(t11799_a, 0, t11799_a.length, measureFont).width;
+				Uint16List t11692_a = chars(GanttLayoutStepStep.collapse(text));
+				double textWidth = this._measurer.measure(t11692_a, 0, t11692_a.length, measureFont).width;
 				bars.add(GanttBar(task, id, x, y, width, height, centerX, centerY, GanttLayoutStepStep.barClass(task, secNum), this.text(task, id, text, textWidth, secNum, start, end, renderEnd)));
 			}
 		}
@@ -554,9 +554,9 @@ final class GanttLayoutStepStep {
 		FontSpec font = FontSpec.ofStringDoubleIntFontStyle(this._family, (size.isFinite && (size > 0.0)) ? size : 16.0, 400, 0);
 		double prevGap = 0.0;
 		for (int i = 0; i < ordered.length; i++) {
-			(String, double) t11800_t = ordered[i];
-			String? name = t11800_t.$1;
-			double rows = t11800_t.$2;
+			(String, double) t11693_t = ordered[i];
+			String? name = t11693_t.$1;
+			double rows = t11693_t.$2;
 			double y;
 			if (i > 0) {
 				prevGap += ordered[i - 1].$2;
@@ -576,10 +576,10 @@ final class GanttLayoutStepStep {
 	GanttBox titleBox(List<String> lines, FontSpec font, double y, double dy) {
 		double width = 0.0;
 		bool anyText = false;
-		List<String> t11801_l = lines;
-		int t11802_n = t11801_l.length;
-		for (int t11803_i = 0; t11803_i < t11802_n; t11803_i++) {
-			String line = t11801_l[t11803_i];
+		List<String> t11694_l = lines;
+		int t11695_n = t11694_l.length;
+		for (int t11696_i = 0; t11696_i < t11695_n; t11696_i++) {
+			String line = t11694_l[t11696_i];
 			{
 				String collapsed = GanttLayoutStepStep.collapse(line);
 				anyText |= collapsed.length > 0;
@@ -653,13 +653,13 @@ final class GanttLayoutStepStep {
 	}
 
 	static String collapse(String text) {
-		int t11804_b = text.length;
+		int t11697_b = text.length;
 		StringBuffer builder = StringBuffer();
 		bool space = false;
-		String t11805_l = text;
-		int t11806_n = t11805_l.length;
-		for (int t11807_i = 0; t11807_i < t11806_n; t11807_i++) {
-			int c = t11805_l.codeUnitAt(t11807_i);
+		String t11698_l = text;
+		int t11699_n = t11698_l.length;
+		for (int t11700_i = 0; t11700_i < t11699_n; t11700_i++) {
+			int c = t11698_l.codeUnitAt(t11700_i);
 			{
 				if ((((c == 32) || (c == 9)) || (c == 10)) || (c == 13)) {
 					space = builder.length > 0;

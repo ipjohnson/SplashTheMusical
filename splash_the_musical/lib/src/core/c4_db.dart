@@ -44,10 +44,10 @@ final class C4Db {
 	}
 
 	C4DbItem? relWithUnknownEnd() {
-		List<C4DbItem> t7538_l = this.rels;
-		int t7539_n = t7538_l.length;
-		for (int t7540_i = 0; t7540_i < t7539_n; t7540_i++) {
-			C4DbItem rel = t7538_l[t7540_i];
+		List<C4DbItem> t7590_l = this.rels;
+		int t7591_n = t7590_l.length;
+		for (int t7592_i = 0; t7592_i < t7591_n; t7592_i++) {
+			C4DbItem rel = t7590_l[t7592_i];
 			{
 				if ((this.shape(rel.getItem("from") ?? (C4Value())) == null) || (this.shape(rel.getItem("to") ?? (C4Value())) == null)) {
 					return rel;
@@ -58,32 +58,32 @@ final class C4Db {
 	}
 
 	void run(List<C4Statement> statements) {
-		List<C4Statement> t7541_l = statements;
-		int t7542_n = t7541_l.length;
-		for (int t7543_i = 0; t7543_i < t7542_n; t7543_i++) {
-			C4Statement statement = t7541_l[t7543_i];
+		List<C4Statement> t7593_l = statements;
+		int t7594_n = t7593_l.length;
+		for (int t7595_i = 0; t7595_i < t7594_n; t7595_i++) {
+			C4Statement statement = t7593_l[t7595_i];
 			{
 				List<C4Value?> args = C4Db.arguments(statement.arguments_);
 				C4Element? element = null;
 				C4Boundary? boundary = null;
 				C4Relation? relation = null;
-				C4Statement t7544_s = statement;
-				if ((element = t7544_s is C4Element ? t7544_s as C4Element : null) != null) {
+				C4Statement t7596_s = statement;
+				if ((element = t7596_s is C4Element ? t7596_s as C4Element : null) != null) {
 					this.addElement(element!.kind, args);
-				} else if ((boundary = t7544_s is C4Boundary ? t7544_s as C4Boundary : null) != null) {
+				} else if ((boundary = t7596_s is C4Boundary ? t7596_s as C4Boundary : null) != null) {
 					this.addBoundary(boundary!.kind, args);
 					this.run(boundary!.statements);
 					this.popBoundaryParseStack();
-				} else if ((relation = t7544_s is C4Relation ? t7544_s as C4Relation : null) != null) {
+				} else if ((relation = t7596_s is C4Relation ? t7596_s as C4Relation : null) != null) {
 					if ((relation!.kind == 11) && (args.length > 0)) {
 						args.removeAt(0);
 					}
 					this.addRel(C4Db.relType(relation!.kind), args);
-				} else if ((t7544_s is C4Update) && ((t7544_s as C4Update).kind == 0)) {
+				} else if ((t7596_s is C4Update) && ((t7596_s as C4Update).kind == 0)) {
 					this.updateElStyle(args);
-				} else if ((t7544_s is C4Update) && ((t7544_s as C4Update).kind == 1)) {
+				} else if ((t7596_s is C4Update) && ((t7596_s as C4Update).kind == 1)) {
 					this.updateRelStyle(args);
-				} else if (t7544_s is C4Update) {
+				} else if (t7596_s is C4Update) {
 					this.updateLayoutConfig(args);
 				}
 			}
@@ -92,10 +92,10 @@ final class C4Db {
 
 	static List<C4Value?> arguments(List<C4Argument> arguments_) {
 		List<C4Value?> values = <C4Value?>[];
-		List<C4Argument> t7547_l = arguments_;
-		int t7548_n = t7547_l.length;
-		for (int t7549_i = 0; t7549_i < t7548_n; t7549_i++) {
-			C4Argument argument = t7547_l[t7549_i];
+		List<C4Argument> t7599_l = arguments_;
+		int t7600_n = t7599_l.length;
+		for (int t7601_i = 0; t7601_i < t7600_n; t7601_i++) {
+			C4Argument argument = t7599_l[t7601_i];
 			{
 				values.add((argument.name == null) ? C4Value.string(argument.value) : C4Value.object(argument));
 			}
@@ -189,19 +189,19 @@ final class C4Db {
 	}
 
 	void addRel(String type, List<C4Value?> args) {
-		C4Value? t7550_p;
-		C4Value? t7551_p = null;
-		C4Value? t7552_p = null;
-		if ((((t7550_p = C4Db.at(args, 0)) == null) || ((t7551_p = C4Db.at(args, 1)) == null)) || ((t7552_p = C4Db.at(args, 2)) == null)) {
+		C4Value? t7602_p;
+		C4Value? t7603_p = null;
+		C4Value? t7604_p = null;
+		if ((((t7602_p = C4Db.at(args, 0)) == null) || ((t7603_p = C4Db.at(args, 1)) == null)) || ((t7604_p = C4Db.at(args, 2)) == null)) {
 			return;
 		}
 		C4DbItem? rel = null;
-		List<C4DbItem> t7553_l = this.rels;
-		int t7554_n = t7553_l.length;
-		for (int t7555_i = 0; t7555_i < t7554_n; t7555_i++) {
-			C4DbItem old = t7553_l[t7555_i];
+		List<C4DbItem> t7605_l = this.rels;
+		int t7606_n = t7605_l.length;
+		for (int t7607_i = 0; t7607_i < t7606_n; t7607_i++) {
+			C4DbItem old = t7605_l[t7607_i];
 			{
-				if (C4Value.same(old.getItem("from"), t7550_p!) && C4Value.same(old.getItem("to"), t7551_p!)) {
+				if (C4Value.same(old.getItem("from"), t7602_p!) && C4Value.same(old.getItem("to"), t7603_p!)) {
 					rel = old;
 					break;
 				}
@@ -212,9 +212,9 @@ final class C4Db {
 			this.rels.add(rel!);
 		}
 		rel!.setItem("type", C4Value.string(type));
-		rel!.setItem("from", t7550_p!);
-		rel!.setItem("to", t7551_p!);
-		rel!.setItem("label", C4Value.wrap(t7552_p!));
+		rel!.setItem("from", t7602_p!);
+		rel!.setItem("to", t7603_p!);
+		rel!.setItem("label", C4Value.wrap(t7604_p!));
 		C4Db.setText(rel!, "techn", C4Db.at(args, 3));
 		C4Db.setText(rel!, "descr", C4Db.at(args, 4));
 		C4Db.assignAttribute(rel!, "sprite", C4Db.at(args, 5));
@@ -233,9 +233,9 @@ final class C4Db {
 			return;
 		}
 		for (int i = 0; i < C4Db.ElementStyleFields.length; i++) {
-			C4Value? t7556_p;
-			if ((t7556_p = C4Db.at(args, i + 1)) != null) {
-				C4Db.setRaw(item!, C4Db.ElementStyleFields[i]!, t7556_p!, false);
+			C4Value? t7608_p;
+			if ((t7608_p = C4Db.at(args, i + 1)) != null) {
+				C4Db.setRaw(item!, C4Db.ElementStyleFields[i]!, t7608_p!, false);
 			}
 		}
 	}
@@ -244,10 +244,10 @@ final class C4Db {
 		C4Value from = C4Db.at(args, 0) ?? (C4Value());
 		C4Value to = C4Db.at(args, 1) ?? (C4Value());
 		C4DbItem? rel = null;
-		List<C4DbItem> t7557_l = this.rels;
-		int t7558_n = t7557_l.length;
-		for (int t7559_i = 0; t7559_i < t7558_n; t7559_i++) {
-			C4DbItem old = t7557_l[t7559_i];
+		List<C4DbItem> t7609_l = this.rels;
+		int t7610_n = t7609_l.length;
+		for (int t7611_i = 0; t7611_i < t7610_n; t7611_i++) {
+			C4DbItem old = t7609_l[t7611_i];
 			{
 				if (C4Value.same(old.getItem("from"), from) && C4Value.same(old.getItem("to"), to)) {
 					rel = old;
@@ -258,21 +258,21 @@ final class C4Db {
 		if (rel == null) {
 			return;
 		}
-		C4Value? t7560_p;
-		if ((t7560_p = C4Db.at(args, 2)) != null) {
-			C4Db.setRaw(rel!, "textColor", t7560_p!, false);
+		C4Value? t7612_p;
+		if ((t7612_p = C4Db.at(args, 2)) != null) {
+			C4Db.setRaw(rel!, "textColor", t7612_p!, false);
 		}
-		C4Value? t7561_p;
-		if ((t7561_p = C4Db.at(args, 3)) != null) {
-			C4Db.setRaw(rel!, "lineColor", t7561_p!, false);
+		C4Value? t7613_p;
+		if ((t7613_p = C4Db.at(args, 3)) != null) {
+			C4Db.setRaw(rel!, "lineColor", t7613_p!, false);
 		}
-		C4Value? t7562_p;
-		if ((t7562_p = C4Db.at(args, 4)) != null) {
-			C4Db.setRaw(rel!, "offsetX", t7562_p!, true);
+		C4Value? t7614_p;
+		if ((t7614_p = C4Db.at(args, 4)) != null) {
+			C4Db.setRaw(rel!, "offsetX", t7614_p!, true);
 		}
-		C4Value? t7563_p;
-		if ((t7563_p = C4Db.at(args, 5)) != null) {
-			C4Db.setRaw(rel!, "offsetY", t7563_p!, true);
+		C4Value? t7615_p;
+		if ((t7615_p = C4Db.at(args, 5)) != null) {
+			C4Db.setRaw(rel!, "offsetY", t7615_p!, true);
 		}
 	}
 
@@ -336,10 +336,10 @@ final class C4Db {
 	}
 
 	static C4DbItem? find(List<C4DbItem> items, C4Value alias) {
-		List<C4DbItem> t7566_l = items;
-		int t7567_n = t7566_l.length;
-		for (int t7568_i = 0; t7568_i < t7567_n; t7568_i++) {
-			C4DbItem item = t7566_l[t7568_i];
+		List<C4DbItem> t7618_l = items;
+		int t7619_n = t7618_l.length;
+		for (int t7620_i = 0; t7620_i < t7619_n; t7620_i++) {
+			C4DbItem item = t7618_l[t7620_i];
 			{
 				if (C4Value.same(item.getItem("alias"), alias)) {
 					return item;
@@ -355,13 +355,13 @@ final class C4Db {
 			at++;
 		}
 		double sign = 1.0;
-		int t7569_p = 0;
-		if ((at < text.length) && (((t7569_p = text.codeUnitAt(at)) == 43) || (t7569_p == 45))) {
+		int t7621_p = 0;
+		if ((at < text.length) && (((t7621_p = text.codeUnitAt(at)) == 43) || (t7621_p == 45))) {
 			sign = ((text.codeUnitAt(at) == 45) ? (-1) : 1).toDouble();
 			at++;
 		}
-		int t7570_p = 0;
-		if ((((at + 1) < text.length) && (text.codeUnitAt(at) == 48)) && (((t7570_p = text.codeUnitAt(at + 1)) == 120) || (t7570_p == 88))) {
+		int t7622_p = 0;
+		if ((((at + 1) < text.length) && (text.codeUnitAt(at) == 48)) && (((t7622_p = text.codeUnitAt(at + 1)) == 120) || (t7622_p == 88))) {
 			at += 2;
 			int start = at;
 			double hex = 0.0;
@@ -375,13 +375,13 @@ final class C4Db {
 		while ((digits < text.length) && CharIsAscii.isAsciiDigit(text.codeUnitAt(digits))) {
 			digits++;
 		}
-		double t7572_c;
+		double t7624_c;
 		if (digits == at) {
-			t7572_c = double.nan;
+			t7624_c = double.nan;
 		} else {
-			int t7571_b = digits - at;
-			t7572_c = sign * (doubleParse(text.substring(at, at + t7571_b), 0));
+			int t7623_b = digits - at;
+			t7624_c = sign * (doubleParse(text.substring(at, at + t7623_b), 0));
 		}
-		return t7572_c;
+		return t7624_c;
 	}
 }

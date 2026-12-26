@@ -20,10 +20,10 @@ abstract final class IconContent {
 			return (<IconElement>[], "", <SvgViolation>[SvgViolation.ofStringStringString("document", "malformed-xml", null)]);
 		}
 		MarkupNode root = document!.root;
-		List<MarkupNode> t18825_l = root.descendantsAndSelf();
-		int t18826_n = t18825_l.length;
-		for (int t18827_i = 0; t18827_i < t18826_n; t18827_i++) {
-			MarkupNode element = t18825_l[t18827_i];
+		List<MarkupNode> t18992_l = root.descendantsAndSelf();
+		int t18993_n = t18992_l.length;
+		for (int t18994_i = 0; t18994_i < t18993_n; t18994_i++) {
+			MarkupNode element = t18992_l[t18994_i];
 			{
 				MarkupAttribute? style = null;
 				if ((!(identical(element, root))) && ((style = element.attribute("style")) != null)) {
@@ -31,9 +31,9 @@ abstract final class IconContent {
 				}
 			}
 		}
-		(List<SvgViolation>, bool) t18829_t = SvgSanitizer.sanitizeMarkupDocumentFrozenSetFrozenSetBoolInt(document!, SvgValues.WriterElements, SvgValues.WriterAttributes, false, 0);
-		List<SvgViolation>? violations = t18829_t.$1;
-		bool rejected = t18829_t.$2;
+		(List<SvgViolation>, bool) t18996_t = SvgSanitizer.sanitizeMarkupDocumentFrozenSetFrozenSetBoolInt(document!, SvgValues.WriterElements, SvgValues.WriterAttributes, false, 0);
+		List<SvgViolation>? violations = t18996_t.$1;
+		bool rejected = t18996_t.$2;
 		List<SvgViolation> removed = violations!.where((SvgViolation v) => !((v.kind == "attribute") && (v.name == "style"))).toList();
 		if (rejected) {
 			return (<IconElement>[], "", removed);
@@ -43,11 +43,11 @@ abstract final class IconContent {
 	}
 
 	static void applyStyle(MarkupNode element, String style) {
-		List<String?> t18830_a = style.split(String.fromCharCode(59));
-		int t18831_o = 0;
-		int t18832_n = t18830_a.length;
-		for (int t18833_i = 0; t18833_i < t18832_n; t18833_i++) {
-			String declaration = t18830_a[t18831_o + t18833_i]!;
+		List<String?> t18997_a = style.split(String.fromCharCode(59));
+		int t18998_o = 0;
+		int t18999_n = t18997_a.length;
+		for (int t19000_i = 0; t19000_i < t18999_n; t19000_i++) {
+			String declaration = t18997_a[t18998_o + t19000_i]!;
 			{
 				int colon = declaration.indexOf(String.fromCharCode(58));
 				if (colon <= 0) {
@@ -66,16 +66,16 @@ abstract final class IconContent {
 	}
 
 	static bool isSafeValue(String value) {
-		int t18834_p;
-		return ((((t18834_p = value.length) > 0) && (t18834_p <= 256)) && (StringSearch.indexOfAny(value, Uint16List.fromList([123, 125, 92, 60, 62, 64])) < 0)) && ((!value.contains(String.fromCharCode(40))) || SvgValues.isAllowedPaint(chars(value), 0, value.length));
+		int t19001_p;
+		return ((((t19001_p = value.length) > 0) && (t19001_p <= 256)) && (StringSearch.indexOfAny(value, Uint16List.fromList([123, 125, 92, 60, 62, 64])) < 0)) && ((!value.contains(String.fromCharCode(40))) || SvgValues.isAllowedPaint(chars(value), 0, value.length));
 	}
 
 	static List<IconElement> convertList(List<MarkupNode> nodes) {
 		List<IconElement> list = <IconElement>[];
-		List<MarkupNode> t18835_l = nodes;
-		int t18836_n = t18835_l.length;
-		for (int t18837_i = 0; t18837_i < t18836_n; t18837_i++) {
-			MarkupNode node = t18835_l[t18837_i];
+		List<MarkupNode> t19002_l = nodes;
+		int t19003_n = t19002_l.length;
+		for (int t19004_i = 0; t19004_i < t19003_n; t19004_i++) {
+			MarkupNode node = t19002_l[t19004_i];
 			{
 				if (node.kind == 0) {
 					list.add(IconContent.convertMarkupNode(node));
@@ -89,10 +89,10 @@ abstract final class IconContent {
 
 	static IconElement convertMarkupNode(MarkupNode element) {
 		List<IconAttribute> attributes = <IconAttribute>[];
-		List<MarkupAttribute> t18838_l = element.attributes;
-		int t18839_n = t18838_l.length;
-		for (int t18840_i = 0; t18840_i < t18839_n; t18840_i++) {
-			MarkupAttribute attribute = t18838_l[t18840_i];
+		List<MarkupAttribute> t19005_l = element.attributes;
+		int t19006_n = t19005_l.length;
+		for (int t19007_i = 0; t19007_i < t19006_n; t19007_i++) {
+			MarkupAttribute attribute = t19005_l[t19007_i];
 			{
 				if (attribute.isNamespaceDeclaration || (attribute.namespaceName.length > 0)) {
 					continue;
@@ -113,10 +113,10 @@ abstract final class IconContent {
 
 	static String writeImmutableArray(List<IconElement> content) {
 		StringBuffer builder = StringBuffer();
-		List<IconElement> t18841_l = content;
-		int t18842_n = t18841_l.length;
-		for (int t18843_i = 0; t18843_i < t18842_n; t18843_i++) {
-			IconElement element = t18841_l[t18843_i];
+		List<IconElement> t19008_l = content;
+		int t19009_n = t19008_l.length;
+		for (int t19010_i = 0; t19010_i < t19009_n; t19010_i++) {
+			IconElement element = t19008_l[t19010_i];
 			{
 				IconContent.writeStringBuilderIconElement(builder, element);
 			}
@@ -130,10 +130,10 @@ abstract final class IconContent {
 			return;
 		}
 		((builder..writeCharCode(60))..write(element.name! ?? ""));
-		List<IconAttribute> t18844_l = element.attributes;
-		int t18845_n = t18844_l.length;
-		for (int t18846_i = 0; t18846_i < t18845_n; t18846_i++) {
-			IconAttribute attribute = t18844_l[t18846_i];
+		List<IconAttribute> t19011_l = element.attributes;
+		int t19012_n = t19011_l.length;
+		for (int t19013_i = 0; t19013_i < t19012_n; t19013_i++) {
+			IconAttribute attribute = t19011_l[t19013_i];
 			{
 				String value = (attribute.isIdReference && (attribute.name != "id")) ? "url(#${attribute.value})" : attribute.value;
 				((((builder..writeCharCode(32))..write(attribute.name ?? "")))..write("=\"" ?? ""));
@@ -146,10 +146,10 @@ abstract final class IconContent {
 			return;
 		}
 		(builder..writeCharCode(62));
-		List<IconElement> t18847_l = element.children;
-		int t18848_n = t18847_l.length;
-		for (int t18849_i = 0; t18849_i < t18848_n; t18849_i++) {
-			IconElement child = t18847_l[t18849_i];
+		List<IconElement> t19014_l = element.children;
+		int t19015_n = t19014_l.length;
+		for (int t19016_i = 0; t19016_i < t19015_n; t19016_i++) {
+			IconElement child = t19014_l[t19016_i];
 			{
 				IconContent.writeStringBuilderIconElement(builder, child);
 			}

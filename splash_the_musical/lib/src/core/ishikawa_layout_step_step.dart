@@ -28,12 +28,12 @@ final class IshikawaLayoutStepStep {
 		List<IshikawaPair> pairs = <IshikawaPair>[];
 		if (causes.length > 0) {
 			spineX -= 20.0;
-			(int, int) t12554_t = IshikawaLayoutStep.sideStats(causes, 0);
-			int upperTotal = t12554_t.$1;
-			int upperMax = t12554_t.$2;
-			(int, int) t12555_t = IshikawaLayoutStep.sideStats(causes, 1);
-			int lowerTotal = t12555_t.$1;
-			int lowerMax = t12555_t.$2;
+			(int, int) t12446_t = IshikawaLayoutStep.sideStats(causes, 0);
+			int upperTotal = t12446_t.$1;
+			int upperMax = t12446_t.$2;
+			(int, int) t12447_t = IshikawaLayoutStep.sideStats(causes, 1);
+			int lowerTotal = t12447_t.$1;
+			int lowerMax = t12447_t.$2;
 			int descendantTotal = upperTotal + lowerTotal;
 			double upperLen = 250.0;
 			double lowerLen = 250.0;
@@ -56,16 +56,16 @@ final class IshikawaLayoutStepStep {
 					branches.add(this.branch(causes[(p * 2) + 1], spineX, spineY, 1, lowerLen));
 				}
 				double left = double.infinity;
-				List<IshikawaBranch> t12556_l = branches;
-				int t12557_n = t12556_l.length;
-				for (int t12558_i = 0; t12558_i < t12557_n; t12558_i++) {
-					IshikawaBranch branch = t12556_l[t12558_i];
+				List<IshikawaBranch> t12448_l = branches;
+				int t12449_n = t12448_l.length;
+				for (int t12450_i = 0; t12450_i < t12449_n; t12450_i++) {
+					IshikawaBranch branch = t12448_l[t12450_i];
 					{
 						left = math.min(left, branch.label.box.x);
-						List<IshikawaBone> t12559_l = branch.bones;
-						int t12560_n = t12559_l.length;
-						for (int t12561_i = 0; t12561_i < t12560_n; t12561_i++) {
-							IshikawaBone bone = t12559_l[t12561_i];
+						List<IshikawaBone> t12451_l = branch.bones;
+						int t12452_n = t12451_l.length;
+						for (int t12453_i = 0; t12453_i < t12452_n; t12453_i++) {
+							IshikawaBone bone = t12451_l[t12453_i];
 							{
 								left = math.min(left, bone.label.box.x);
 							}
@@ -78,27 +78,27 @@ final class IshikawaLayoutStepStep {
 		}
 		IshikawaBox headBox = head.box.copy();
 		headBox.y = head.box.y + spineY;
-		IshikawaHead t12562_new = head.copy();
-		t12562_new.y = spineY;
-		t12562_new.box = headBox;
-		head = t12562_new;
+		IshikawaHead t12454_new = head.copy();
+		t12454_new.y = spineY;
+		t12454_new.box = headBox;
+		head = t12454_new;
 		IshikawaLine spine = IshikawaLine.ofDoubleDoubleDoubleDouble(spineX, spineY, 0.0, spineY);
 		IshikawaBox bounds = IshikawaBox.of(spine).union(head.box);
-		List<IshikawaPair> t12563_l = pairs;
-		int t12564_n = t12563_l.length;
-		for (int t12565_i = 0; t12565_i < t12564_n; t12565_i++) {
-			IshikawaPair pair = t12563_l[t12565_i];
+		List<IshikawaPair> t12455_l = pairs;
+		int t12456_n = t12455_l.length;
+		for (int t12457_i = 0; t12457_i < t12456_n; t12457_i++) {
+			IshikawaPair pair = t12455_l[t12457_i];
 			{
-				List<IshikawaBranch> t12566_l = pair.branches;
-				int t12567_n = t12566_l.length;
-				for (int t12568_i = 0; t12568_i < t12567_n; t12568_i++) {
-					IshikawaBranch branch = t12566_l[t12568_i];
+				List<IshikawaBranch> t12458_l = pair.branches;
+				int t12459_n = t12458_l.length;
+				for (int t12460_i = 0; t12460_i < t12459_n; t12460_i++) {
+					IshikawaBranch branch = t12458_l[t12460_i];
 					{
 						bounds = bounds.union(IshikawaBox.of(branch.line)).union(branch.labelBox).union(branch.label.box);
-						List<IshikawaBone> t12569_l = branch.bones;
-						int t12570_n = t12569_l.length;
-						for (int t12571_i = 0; t12571_i < t12570_n; t12571_i++) {
-							IshikawaBone bone = t12569_l[t12571_i];
+						List<IshikawaBone> t12461_l = branch.bones;
+						int t12462_n = t12461_l.length;
+						for (int t12463_i = 0; t12463_i < t12462_n; t12463_i++) {
+							IshikawaBone bone = t12461_l[t12463_i];
 							{
 								bounds = bounds.union(IshikawaBox.of(bone.line)).union(bone.label.box);
 							}
@@ -109,11 +109,11 @@ final class IshikawaLayoutStepStep {
 		}
 		double width = bounds.width + (padding * 2.0);
 		double height = bounds.height + (padding * 2.0);
-		IshikawaLayout t12572_new = IshikawaLayout(width, useMaxWidth ? null : height);
-		t12572_new.viewBox = SvgViewBox.ofDoubleDoubleDoubleDouble(bounds.x - padding, bounds.y - padding, width, height);
-		t12572_new.drawing = IshikawaDrawing("ishikawa-arrow-${this.context.svgId}", spine, head, pairs);
-		t12572_new.root = root;
-		return t12572_new;
+		IshikawaLayout t12464_new = IshikawaLayout(width, useMaxWidth ? null : height);
+		t12464_new.viewBox = SvgViewBox.ofDoubleDoubleDoubleDouble(bounds.x - padding, bounds.y - padding, width, height);
+		t12464_new.drawing = IshikawaDrawing("ishikawa-arrow-${this.context.svgId}", spine, head, pairs);
+		t12464_new.root = root;
+		return t12464_new;
 	}
 
 	IshikawaHead head(String text, IshikawaNode node) {
@@ -125,13 +125,13 @@ final class IshikawaLayoutStepStep {
 		double dx = (((w - tb.width) / 2.0) - tb.x) + 3.0;
 		double dy = (-tb.y) - (tb.height / 2.0);
 		IshikawaBox path = IshikawaBox.ofDoubleDoubleDoubleDouble(0.0, (-h) / 2.0, (w * 2.4) / 2.0, h);
-		IshikawaBox t12573_new = tb.copy();
-		t12573_new.x = tb.x + dx;
-		t12573_new.y = tb.y + dy;
-		IshikawaBox box = path.union(t12573_new);
-		IshikawaHead t12574_new = IshikawaHead(0.0, w, h, label, dx, dy, box);
-		t12574_new.node = node;
-		return t12574_new;
+		IshikawaBox t12465_new = tb.copy();
+		t12465_new.x = tb.x + dx;
+		t12465_new.y = tb.y + dy;
+		IshikawaBox box = path.union(t12465_new);
+		IshikawaHead t12466_new = IshikawaHead(0.0, w, h, label, dx, dy, box);
+		t12466_new.node = node;
+		return t12466_new;
 	}
 
 	IshikawaBranch branch(IshikawaNode node, double startX, double startY, int direction, double length) {
@@ -146,13 +146,13 @@ final class IshikawaLayoutStepStep {
 		IshikawaBox tb = label.box;
 		IshikawaBox labelBox = IshikawaBox.ofDoubleDoubleDoubleDouble(tb.x - 20.0, tb.y - 2.0, tb.width + 40.0, tb.height + 4.0);
 		if (children.length == 0) {
-			IshikawaBranch t12575_new = IshikawaBranch(line, labelBox, label, <IshikawaBone>[]);
-			t12575_new.node = node;
-			return t12575_new;
+			IshikawaBranch t12467_new = IshikawaBranch(line, labelBox, label, <IshikawaBone>[]);
+			t12467_new.node = node;
+			return t12467_new;
 		}
-		(List<IshikawaLayoutStepEntry>, List<int>) t12576_t = IshikawaLayoutStepStep.flattenTree(children, direction);
-		List<IshikawaLayoutStepEntry>? entries = t12576_t.$1;
-		List<int>? yOrder = t12576_t.$2;
+		(List<IshikawaLayoutStepEntry>, List<int>) t12468_t = IshikawaLayoutStepStep.flattenTree(children, direction);
+		List<IshikawaLayoutStepEntry>? entries = t12468_t.$1;
+		List<int>? yOrder = t12468_t.$2;
 		int entryCount = entries!.length;
 		Float64List ys = Float64List(entryCount);
 		for (int slot = 0; slot < yOrder!.length; slot++) {
@@ -180,26 +180,26 @@ final class IshikawaLayoutStepStep {
 				by0 = y;
 				bx1 = bx0 - ((e.childCount > 0) ? (60.0 + ((e.childCount.toDouble()) * 5.0)) : 30.0);
 				text = this.text("ishikawa-label align", "end", "end", "middle", bx1, y, e.text, this._labelFont);
-				IshikawaBone t12577_new = IshikawaBone(IshikawaLine.ofDoubleDoubleDoubleDouble(bx0, y, bx1, y), text);
-				t12577_new.node = e.node;
-				drawn.add(t12577_new);
+				IshikawaBone t12469_new = IshikawaBone(IshikawaLine.ofDoubleDoubleDoubleDouble(bx0, y, bx1, y), text);
+				t12469_new.node = e.node;
+				drawn.add(t12469_new);
 			} else {
 				int k = par.childrenDrawn++;
 				bx0 = IshikawaLayoutStep.lerp(par.x0, par.x1, ((par.childCount - k).toDouble()) / ((par.childCount + 1).toDouble()));
 				by0 = par.y0;
 				bx1 = bx0 + (diagonalX * ((y - by0) / diagonalY));
 				text = this.text(oddClass, "end", "end", oddBaseline, bx1, y, e.text, this._labelFont);
-				IshikawaBone t12578_new = IshikawaBone(IshikawaLine.ofDoubleDoubleDoubleDouble(bx0, by0, bx1, y), text);
-				t12578_new.node = e.node;
-				drawn.add(t12578_new);
+				IshikawaBone t12470_new = IshikawaBone(IshikawaLine.ofDoubleDoubleDoubleDouble(bx0, by0, bx1, y), text);
+				t12470_new.node = e.node;
+				drawn.add(t12470_new);
 			}
 			if (e.childCount > 0) {
 				bones[i] = IshikawaLayoutStepBone(bx0, by0, bx1, y, e.childCount);
 			}
 		}
-		IshikawaBranch t12579_new = IshikawaBranch(line, labelBox, label, drawn);
-		t12579_new.node = node;
-		return t12579_new;
+		IshikawaBranch t12471_new = IshikawaBranch(line, labelBox, label, drawn);
+		t12471_new.node = node;
+		return t12471_new;
 	}
 
 	static (List<IshikawaLayoutStepEntry>, List<int>) flattenTree(List<IshikawaNode> children, int direction) {
@@ -209,12 +209,12 @@ final class IshikawaLayoutStepStep {
 		stack_.push((children, 0, -1, 2, -1));
 		List<(List<IshikawaNode>, int, int, int, int)?> frame = List<(List<IshikawaNode>, int, int, int, int)?>.filled(1, null);
 		while (stack_.tryPop(frame, null)) {
-			(List<IshikawaNode>, int, int, int, int) t12580_t = frame[0]!;
-			List<IshikawaNode>? nodes = t12580_t.$1;
-			int next = t12580_t.$2;
-			int parentIndex = t12580_t.$3;
-			int depth = t12580_t.$4;
-			int after = t12580_t.$5;
+			(List<IshikawaNode>, int, int, int, int) t12472_t = frame[0]!;
+			List<IshikawaNode>? nodes = t12472_t.$1;
+			int next = t12472_t.$2;
+			int parentIndex = t12472_t.$3;
+			int depth = t12472_t.$4;
+			int after = t12472_t.$5;
 			if (next >= nodes!.length) {
 				if (after >= 0) {
 					yOrder.add(after);
@@ -245,17 +245,17 @@ final class IshikawaLayoutStepStep {
 		double lh = this._fontSize * 1.05;
 		double top = y - ((((lines.length - 1).toDouble()) * lh) / 2.0);
 		List<String> shown = <String>[];
-		List<String> t12581_l = lines;
-		int t12582_n = t12581_l.length;
-		for (int t12583_i = 0; t12583_i < t12582_n; t12583_i++) {
-			String line = t12581_l[t12583_i];
+		List<String> t12473_l = lines;
+		int t12474_n = t12473_l.length;
+		for (int t12475_i = 0; t12475_i < t12474_n; t12475_i++) {
+			String line = t12473_l[t12475_i];
 			{
 				shown.add(IshikawaLayoutStep.shown(line));
 			}
 		}
 		IshikawaText drawn = IshikawaText(className, attributeAnchor, anchor, baseline, x, top, lh, shown, lines, font, IshikawaBox());
-		IshikawaText t12584_new = drawn.copy();
-		t12584_new.box = IshikawaLayoutStep.box(drawn, this._measurer, 1.0);
-		return t12584_new;
+		IshikawaText t12476_new = drawn.copy();
+		t12476_new.box = IshikawaLayoutStep.box(drawn, this._measurer, 1.0);
+		return t12476_new;
 	}
 }

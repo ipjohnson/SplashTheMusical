@@ -38,10 +38,10 @@ abstract final class CynefinRenderer {
 		svg.writeAttributeStringT<SvgTranslate>("transform", SvgTranslate.ofDoubleDoubleString(layout.padding, layout.padding, ", "));
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "cynefin-backgrounds");
-		List<CynefinRect> t8457_l = layout.quadrants;
-		int t8458_n = t8457_l.length;
-		for (int t8459_i = 0; t8459_i < t8458_n; t8459_i++) {
-			CynefinRect quadrant = t8457_l[t8459_i];
+		List<CynefinRect> t8509_l = layout.quadrants;
+		int t8510_n = t8509_l.length;
+		for (int t8511_i = 0; t8511_i < t8510_n; t8511_i++) {
+			CynefinRect quadrant = t8509_l[t8511_i];
 			{
 				svg.startElementString("rect");
 				svg.writeAttributeStringString("class", "cynefinDomain");
@@ -58,10 +58,10 @@ abstract final class CynefinRenderer {
 		svg.endElement();
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "cynefin-boundaries");
-		List<CynefinCurve> t8460_l = layout.boundaries;
-		int t8461_n = t8460_l.length;
-		for (int t8462_i = 0; t8462_i < t8461_n; t8462_i++) {
-			CynefinCurve boundary = t8460_l[t8462_i];
+		List<CynefinCurve> t8512_l = layout.boundaries;
+		int t8513_n = t8512_l.length;
+		for (int t8514_i = 0; t8514_i < t8513_n; t8514_i++) {
+			CynefinCurve boundary = t8512_l[t8514_i];
 			{
 				CynefinRenderer.writeCurve(svg, "cynefinBoundary", boundary);
 			}
@@ -73,38 +73,38 @@ abstract final class CynefinRenderer {
 		double right = confusion.x + confusion.radiusX;
 		svg.startElementString("path");
 		svg.writeAttributeStringString("class", "cynefinConfusion");
-		SvgValueHandler t8463_h = SvgValueHandler.ofIntIntSvgWriter(26, 10, svg);
-		t8463_h.appendLiteral("M");
-		t8463_h.appendFormattedDouble(left);
-		t8463_h.appendLiteral(",");
-		t8463_h.appendFormattedDouble(confusion.y);
-		t8463_h.appendLiteral(" A");
-		t8463_h.appendFormattedDouble(confusion.radiusX);
-		t8463_h.appendLiteral(",");
-		t8463_h.appendFormattedDouble(confusion.radiusY);
-		t8463_h.appendLiteral(" 0 1,1 ");
-		t8463_h.appendFormattedDouble(right);
-		t8463_h.appendLiteral(",");
-		t8463_h.appendFormattedDouble(confusion.y);
-		t8463_h.appendLiteral(" A");
-		t8463_h.appendFormattedDouble(confusion.radiusX);
-		t8463_h.appendLiteral(",");
-		t8463_h.appendFormattedDouble(confusion.radiusY);
-		t8463_h.appendLiteral(" 0 1,1 ");
-		t8463_h.appendFormattedDouble(left);
-		t8463_h.appendLiteral(",");
-		t8463_h.appendFormattedDouble(confusion.y);
-		t8463_h.appendLiteral(" Z");
-		svg.writeAttributeStringSvgValueHandler("d", t8463_h);
+		SvgValueHandler t8515_h = SvgValueHandler.ofIntIntSvgWriter(26, 10, svg);
+		t8515_h.appendLiteral("M");
+		t8515_h.appendFormattedDouble(left);
+		t8515_h.appendLiteral(",");
+		t8515_h.appendFormattedDouble(confusion.y);
+		t8515_h.appendLiteral(" A");
+		t8515_h.appendFormattedDouble(confusion.radiusX);
+		t8515_h.appendLiteral(",");
+		t8515_h.appendFormattedDouble(confusion.radiusY);
+		t8515_h.appendLiteral(" 0 1,1 ");
+		t8515_h.appendFormattedDouble(right);
+		t8515_h.appendLiteral(",");
+		t8515_h.appendFormattedDouble(confusion.y);
+		t8515_h.appendLiteral(" A");
+		t8515_h.appendFormattedDouble(confusion.radiusX);
+		t8515_h.appendLiteral(",");
+		t8515_h.appendFormattedDouble(confusion.radiusY);
+		t8515_h.appendLiteral(" 0 1,1 ");
+		t8515_h.appendFormattedDouble(left);
+		t8515_h.appendLiteral(",");
+		t8515_h.appendFormattedDouble(confusion.y);
+		t8515_h.appendLiteral(" Z");
+		svg.writeAttributeStringSvgValueHandler("d", t8515_h);
 		CynefinRenderer.writeFill(svg, confusion.fill);
 		svg.writeAttributeStringDouble("fill-opacity", 0.5);
 		svg.endElement();
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "cynefin-labels");
-		List<CynefinText> t8464_l = layout.domainLabels;
-		int t8465_n = t8464_l.length;
-		for (int t8466_i = 0; t8466_i < t8465_n; t8466_i++) {
-			CynefinText label = t8464_l[t8466_i];
+		List<CynefinText> t8516_l = layout.domainLabels;
+		int t8517_n = t8516_l.length;
+		for (int t8518_i = 0; t8518_i < t8517_n; t8518_i++) {
+			CynefinText label = t8516_l[t8518_i];
 			{
 				bool classed = CynefinRenderer.begin(svg, label.owner, animation);
 				CynefinRenderer.writeTextSvgWriterStringCynefinTextString(svg, "cynefinDomainLabel", label, "middle");
@@ -133,10 +133,10 @@ abstract final class CynefinRenderer {
 		}
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "cynefin-items");
-		List<CynefinItemDrawing> t8467_l = layout.items;
-		int t8468_n = t8467_l.length;
-		for (int t8469_i = 0; t8469_i < t8468_n; t8469_i++) {
-			CynefinItemDrawing item = t8467_l[t8469_i];
+		List<CynefinItemDrawing> t8519_l = layout.items;
+		int t8520_n = t8519_l.length;
+		for (int t8521_i = 0; t8521_i < t8520_n; t8521_i++) {
+			CynefinItemDrawing item = t8519_l[t8521_i];
 			{
 				bool classed = CynefinRenderer.begin(svg, item.owner, animation);
 				svg.startElementString("g");
@@ -163,28 +163,28 @@ abstract final class CynefinRenderer {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "cynefin-arrows");
 			String marker = "url(#${layout.markerId})";
-			List<CynefinArrow> t8470_l = layout.arrows;
-			int t8471_n = t8470_l.length;
-			for (int t8472_i = 0; t8472_i < t8471_n; t8472_i++) {
-				CynefinArrow arrow = t8470_l[t8472_i];
+			List<CynefinArrow> t8522_l = layout.arrows;
+			int t8523_n = t8522_l.length;
+			for (int t8524_i = 0; t8524_i < t8523_n; t8524_i++) {
+				CynefinArrow arrow = t8522_l[t8524_i];
 				{
 					bool classed = CynefinRenderer.begin(svg, arrow.owner, animation);
 					svg.startElementString("path");
 					svg.writeAttributeStringString("class", "cynefinArrowLine");
-					SvgValueHandler t8473_h = SvgValueHandler.ofIntIntSvgWriter(7, 6, svg);
-					t8473_h.appendLiteral("M");
-					t8473_h.appendFormattedDouble(arrow.x1);
-					t8473_h.appendLiteral(",");
-					t8473_h.appendFormattedDouble(arrow.y1);
-					t8473_h.appendLiteral(" Q");
-					t8473_h.appendFormattedDouble(arrow.controlX);
-					t8473_h.appendLiteral(",");
-					t8473_h.appendFormattedDouble(arrow.controlY);
-					t8473_h.appendLiteral(" ");
-					t8473_h.appendFormattedDouble(arrow.x2);
-					t8473_h.appendLiteral(",");
-					t8473_h.appendFormattedDouble(arrow.y2);
-					svg.writeAttributeStringSvgValueHandler("d", t8473_h);
+					SvgValueHandler t8525_h = SvgValueHandler.ofIntIntSvgWriter(7, 6, svg);
+					t8525_h.appendLiteral("M");
+					t8525_h.appendFormattedDouble(arrow.x1);
+					t8525_h.appendLiteral(",");
+					t8525_h.appendFormattedDouble(arrow.y1);
+					t8525_h.appendLiteral(" Q");
+					t8525_h.appendFormattedDouble(arrow.controlX);
+					t8525_h.appendLiteral(",");
+					t8525_h.appendFormattedDouble(arrow.controlY);
+					t8525_h.appendLiteral(" ");
+					t8525_h.appendFormattedDouble(arrow.x2);
+					t8525_h.appendLiteral(",");
+					t8525_h.appendFormattedDouble(arrow.y2);
+					svg.writeAttributeStringSvgValueHandler("d", t8525_h);
 					svg.writeAttributeStringString("fill", "none");
 					svg.writeAttributeStringString("marker-end", marker);
 					if (classed) {
@@ -214,19 +214,19 @@ abstract final class CynefinRenderer {
 		if ((messages != null) && CynefinRenderer.drawsTokens(layout, messages!)) {
 			svg.startElementSvgName(SvgName.G);
 			svg.writeAttributeSvgNameString(SvgName.Class, "stm-tokens");
-			List<CynefinArrow> t8475_l = layout.arrows;
-			int t8476_n = t8475_l.length;
-			for (int t8477_i = 0; t8477_i < t8476_n; t8477_i++) {
-				CynefinArrow arrow = t8475_l[t8477_i];
+			List<CynefinArrow> t8527_l = layout.arrows;
+			int t8528_n = t8527_l.length;
+			for (int t8529_i = 0; t8529_i < t8528_n; t8529_i++) {
+				CynefinArrow arrow = t8527_l[t8529_i];
 				{
 					messages!.writeTokens(svg, arrow.owner);
 				}
 			}
 			svg.endElement();
 		}
-		CynefinText? t8478_p;
-		if ((t8478_p = layout.title) != null) {
-			CynefinRenderer.writeTextSvgWriterStringCynefinTextString(svg, "cynefinTitle", t8478_p!, "middle");
+		CynefinText? t8530_p;
+		if ((t8530_p = layout.title) != null) {
+			CynefinRenderer.writeTextSvgWriterStringCynefinTextString(svg, "cynefinTitle", t8530_p!, "middle");
 		}
 		svg.endElement();
 	}
@@ -262,10 +262,10 @@ abstract final class CynefinRenderer {
 				states!.writeOn(svg, id, (box.minX + box.maxX) / 2.0, (box.minY + box.maxY) / 2.0, box.width, box.height);
 			}
 		}
-		List<CynefinItemDrawing> t8480_l = layout.items;
-		int t8481_n = t8480_l.length;
-		for (int t8482_i = 0; t8482_i < t8481_n; t8482_i++) {
-			CynefinItemDrawing item = t8480_l[t8482_i];
+		List<CynefinItemDrawing> t8532_l = layout.items;
+		int t8533_n = t8532_l.length;
+		for (int t8534_i = 0; t8534_i < t8533_n; t8534_i++) {
+			CynefinItemDrawing item = t8532_l[t8534_i];
 			{
 				ShapeBounds box = CynefinAnimation.badge(item);
 				states!.writeOn(svg, item.owner, (box.minX + box.maxX) / 2.0, (box.minY + box.maxY) / 2.0, box.width, box.height);
@@ -275,10 +275,10 @@ abstract final class CynefinRenderer {
 	}
 
 	static bool drawsTokens(CynefinLayout layout, MessageDrawing messages) {
-		List<CynefinArrow> t8483_l = layout.arrows;
-		int t8484_n = t8483_l.length;
-		for (int t8485_i = 0; t8485_i < t8484_n; t8485_i++) {
-			CynefinArrow arrow = t8483_l[t8485_i];
+		List<CynefinArrow> t8535_l = layout.arrows;
+		int t8536_n = t8535_l.length;
+		for (int t8537_i = 0; t8537_i < t8536_n; t8537_i++) {
+			CynefinArrow arrow = t8535_l[t8537_i];
 			{
 				if (messages.drawsTokens(arrow.owner)) {
 					return true;
@@ -296,10 +296,10 @@ abstract final class CynefinRenderer {
 				}
 			}
 		}
-		List<CynefinItemDrawing> t8486_l = layout.items;
-		int t8487_n = t8486_l.length;
-		for (int t8488_i = 0; t8488_i < t8487_n; t8488_i++) {
-			CynefinItemDrawing item = t8486_l[t8488_i];
+		List<CynefinItemDrawing> t8538_l = layout.items;
+		int t8539_n = t8538_l.length;
+		for (int t8540_i = 0; t8540_i < t8539_n; t8540_i++) {
+			CynefinItemDrawing item = t8538_l[t8540_i];
 			{
 				if (states.drawsString(item.owner)) {
 					return true;

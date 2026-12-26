@@ -9,9 +9,9 @@ final class KanbanBuilder {
 		if (text == null) {
 			throw ArgumentError("ArgumentNullException: text");
 		}
-		KanbanNode t12943_new = KanbanNode(2, id, text);
-		t12943_new.shape = 2;
-		this._document.nodes.add(t12943_new);
+		KanbanNode t12835_new = KanbanNode(2, id, text);
+		t12835_new.shape = 2;
+		this._document.nodes.add(t12835_new);
 		return this;
 	}
 
@@ -24,16 +24,16 @@ final class KanbanBuilder {
 		}
 		KanbanMetadata? metadata = null;
 		if (((assigned != null) || (ticket != null)) || (priority != null)) {
-			KanbanMetadata t12944_new = KanbanMetadata();
-			t12944_new.assigned = assigned;
-			t12944_new.ticket = ticket;
-			t12944_new.priority = priority;
-			metadata = t12944_new;
+			KanbanMetadata t12836_new = KanbanMetadata();
+			t12836_new.assigned = assigned;
+			t12836_new.ticket = ticket;
+			t12836_new.priority = priority;
+			metadata = t12836_new;
 		}
-		KanbanNode t12945_new = KanbanNode(4, id, text);
-		t12945_new.shape = 2;
-		t12945_new.metadata = metadata;
-		this._document.nodes.add(t12945_new);
+		KanbanNode t12837_new = KanbanNode(4, id, text);
+		t12837_new.shape = 2;
+		t12837_new.metadata = metadata;
+		this._document.nodes.add(t12837_new);
 		return this;
 	}
 

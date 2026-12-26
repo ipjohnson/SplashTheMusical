@@ -67,9 +67,9 @@ final class MockupCorners {
 				MockupLength length = style.radii[corner]!;
 				double x = (length.unit == 2) ? ((length.value * width) / 100.0) : length.value;
 				double y = (length.unit == 2) ? ((length.value * height) / 100.0) : length.value;
-				(double, double) t20040_t = ((x > 0.0) && (y > 0.0)) ? (x, y) : (0.0, 0.0);
-				radii_a[radii_o + (2 * corner)] = t20040_t.$1;
-				radii_a[radii_o + ((2 * corner) + 1)] = t20040_t.$2;
+				(double, double) t20751_t = ((x > 0.0) && (y > 0.0)) ? (x, y) : (0.0, 0.0);
+				radii_a[radii_o + (2 * corner)] = t20751_t.$1;
+				radii_a[radii_o + ((2 * corner) + 1)] = t20751_t.$2;
 			}
 			double scale = 1.0;
 			scale = MockupCorners.fit(scale, width, radii_a[radii_o] + radii_a[radii_o + 2]);
@@ -95,9 +95,9 @@ final class MockupCorners {
 	}
 
 	(double, double) radius(int corner) {
-		(double, double) t20041_t = (corner == 0) ? (this.topLeftX, this.topLeftY) : ((corner == 1) ? (this.topRightX, this.topRightY) : ((corner == 2) ? (this.bottomRightX, this.bottomRightY) : (this.bottomLeftX, this.bottomLeftY)));
-		double x = t20041_t.$1;
-		double y = t20041_t.$2;
+		(double, double) t20752_t = (corner == 0) ? (this.topLeftX, this.topLeftY) : ((corner == 1) ? (this.topRightX, this.topRightY) : ((corner == 2) ? (this.bottomRightX, this.bottomRightY) : (this.bottomLeftX, this.bottomLeftY)));
+		double x = t20752_t.$1;
+		double y = t20752_t.$2;
 		return ((x > 0.0) && (y > 0.0)) ? (x, y) : (0.0, 0.0);
 	}
 

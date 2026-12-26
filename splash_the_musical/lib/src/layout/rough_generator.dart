@@ -36,9 +36,9 @@ abstract final class RoughGenerator {
 	}
 
 	static RoughDrawable circle(double x, double y, double diameter, RoughOptions o) {
-		RoughDrawable t1340_new = RoughGenerator.ellipse(x, y, diameter, diameter, o).copy();
-		t1340_new.shape = "circle";
-		return t1340_new;
+		RoughDrawable t1341_new = RoughGenerator.ellipse(x, y, diameter, diameter, o).copy();
+		t1341_new.shape = "circle";
+		return t1341_new;
 	}
 
 	static RoughDrawable linearPath(List<RoughPoint> points, RoughOptions o) {
@@ -61,9 +61,9 @@ abstract final class RoughGenerator {
 			if (RoughGenerator.solid(o)) {
 				RoughOptions fillOptions = o.copy();
 				fillOptions.disableMultiStroke = true;
-				RoughOpSet t1341_new = RoughRenderer.arc(x, y, width, height, start, stop, true, false, fillOptions).copy();
-				t1341_new.type = 1;
-				paths.add(t1341_new);
+				RoughOpSet t1342_new = RoughRenderer.arc(x, y, width, height, start, stop, true, false, fillOptions).copy();
+				t1342_new.type = 1;
+				paths.add(t1342_new);
 			} else {
 				paths.add(RoughRenderer.patternFillArc(x, y, width, height, start, stop, o));
 			}
@@ -82,10 +82,10 @@ abstract final class RoughGenerator {
 			if (!RoughGenerator.solid(o)) {
 				throw Exception("NotSupportedException");
 			}
-			RoughOptions t1342_new = o.copy();
-			t1342_new.disableMultiStroke = true;
-			t1342_new.roughness = (o.roughness != 0.0) ? (o.roughness + o.fillShapeRoughnessGain) : 0.0;
-			RoughOpSet fillShape = RoughRenderer.curves(pointsList, t1342_new);
+			RoughOptions t1343_new = o.copy();
+			t1343_new.disableMultiStroke = true;
+			t1343_new.roughness = (o.roughness != 0.0) ? (o.roughness + o.fillShapeRoughnessGain) : 0.0;
+			RoughOpSet fillShape = RoughRenderer.curves(pointsList, t1343_new);
 			paths.add(RoughOpSet(1, RoughGenerator.mergedShape(fillShape.ops)));
 		}
 		return RoughGenerator.outlined("curve", paths, outline, o);
@@ -107,10 +107,10 @@ abstract final class RoughGenerator {
 			if (!RoughGenerator.solid(o)) {
 				paths.add(RoughRenderer.patternFillPolygons(<List<RoughPoint>>[...sets], o));
 			} else if (sets.length == 1) {
-				RoughOptions t1343_new = o.copy();
-				t1343_new.disableMultiStroke = true;
-				t1343_new.roughness = ((o.roughness != 0.0) && (!o.roughness.isNaN)) ? (o.roughness + o.fillShapeRoughnessGain) : 0.0;
-				RoughOpSet fillShape = RoughRenderer.svgPathListRoughOptions(normalized, t1343_new);
+				RoughOptions t1344_new = o.copy();
+				t1344_new.disableMultiStroke = true;
+				t1344_new.roughness = ((o.roughness != 0.0) && (!o.roughness.isNaN)) ? (o.roughness + o.fillShapeRoughnessGain) : 0.0;
+				RoughOpSet fillShape = RoughRenderer.svgPathListRoughOptions(normalized, t1344_new);
 				paths.add(RoughOpSet(1, RoughGenerator.mergedShape(fillShape.ops)));
 			} else {
 				paths.add(RoughRenderer.solidFillPolygon(<List<RoughPoint>>[...sets], o));
@@ -118,10 +118,10 @@ abstract final class RoughGenerator {
 		}
 		if (hasStroke) {
 			if (simplified) {
-				List<List<RoughPoint>> t1344_l = sets;
-				int t1345_n = t1344_l.length;
-				for (int t1346_i = 0; t1346_i < t1345_n; t1346_i++) {
-					List<RoughPoint> set = t1344_l[t1346_i];
+				List<List<RoughPoint>> t1345_l = sets;
+				int t1346_n = t1345_l.length;
+				for (int t1347_i = 0; t1347_i < t1346_n; t1347_i++) {
+					List<RoughPoint> set = t1345_l[t1347_i];
 					{
 						paths.add(RoughRenderer.linearPath(set, false, o));
 					}
@@ -134,7 +134,7 @@ abstract final class RoughGenerator {
 	}
 
 	static String cleanPath(String d) {
-		int t1347_b = d.length;
+		int t1348_b = d.length;
 		StringBuffer text = StringBuffer();
 		for (int i = 0; i < d.length; i++) {
 			int c = (d.codeUnitAt(i) == 10) ? 32 : d.codeUnitAt(i);
@@ -150,8 +150,8 @@ abstract final class RoughGenerator {
 	}
 
 	static bool isJsWhiteSpace(int c) {
-		int t1348_p;
-		return ((((((((((((t1348_p = c) >= 9) && (t1348_p <= 13)) || (t1348_p == 32)) || (t1348_p == 160)) || (t1348_p == 5760)) || ((t1348_p >= 8192) && (t1348_p <= 8202))) || (t1348_p == 8232)) || (t1348_p == 8233)) || (t1348_p == 8239)) || (t1348_p == 8287)) || (t1348_p == 12288)) || (t1348_p == 65279);
+		int t1349_p;
+		return ((((((((((((t1349_p = c) >= 9) && (t1349_p <= 13)) || (t1349_p == 32)) || (t1349_p == 160)) || (t1349_p == 5760)) || ((t1349_p >= 8192) && (t1349_p <= 8202))) || (t1349_p == 8232)) || (t1349_p == 8233)) || (t1349_p == 8239)) || (t1349_p == 8287)) || (t1349_p == 12288)) || (t1349_p == 65279);
 	}
 
 	static RoughDrawable outlined(String shape, List<RoughOpSet> paths, RoughOpSet outline, RoughOptions o) {

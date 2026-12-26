@@ -10,6 +10,7 @@ final class StmCommandStmOptions {
 	String? config = null;
 	String? ending = null;
 	String? state = null;
+	String? focus = null;
 	bool attributes = false;
 	bool animated = false;
 	bool bundle = false;
@@ -18,6 +19,7 @@ final class StmCommandStmOptions {
 	final List<String> fonts = <String>[];
 	final List<String> dataNames = <String>[];
 	final List<String> dataFiles = <String>[];
+	final MockupFileOptions files = MockupFileOptions();
 
 	static StmCommandStmOptions? parse(String command, List<String> args, List<String?> error) {
 		StmCommandStmOptions options = StmCommandStmOptions();
@@ -25,14 +27,19 @@ final class StmCommandStmOptions {
 		bool render = command == "render";
 		List<String?> value = List<String?>.filled(1, null);
 		String? problem = null;
+		List<String?> fileError = List<String?>.filled(1, null);
 		for (int i = 1; (i < args.length) && (problem == null); i++) {
 			String arg = args[i];
-			if (((arg == "-o") || (arg == "--output")) && (command != "parse")) {
+			int taken = options.files.take(args, i, fileError);
+			if (taken > 0) {
+				problem = fileError[0];
+				i += taken - 1;
+			} else if (((arg == "-o") || (arg == "--output")) && (command != "parse")) {
 				problem = StmCommandStmOptions.next(args, i, options.output, value);
 				options.output = value[0];
 				i++;
-			} else if (render && ((((((arg == "--look") || (arg == "--theme")) || (arg == "--config")) || (arg == "--ending")) || (arg == "--state")) || (arg == "--scale"))) {
-				String? current = (arg == "--look") ? options.look : ((arg == "--theme") ? options.theme : ((arg == "--config") ? options.config : ((arg == "--ending") ? options.ending : ((arg == "--state") ? options.state : scaleText))));
+			} else if (render && (((((((arg == "--look") || (arg == "--theme")) || (arg == "--config")) || (arg == "--ending")) || (arg == "--state")) || (arg == "--focus")) || (arg == "--scale"))) {
+				String? current = (arg == "--look") ? options.look : ((arg == "--theme") ? options.theme : ((arg == "--config") ? options.config : ((arg == "--ending") ? options.ending : ((arg == "--state") ? options.state : ((arg == "--focus") ? options.focus : scaleText)))));
 				problem = StmCommandStmOptions.next(args, i, current, value);
 				i++;
 				if (arg == "--look") {
@@ -45,6 +52,8 @@ final class StmCommandStmOptions {
 					options.ending = value[0];
 				} else if (arg == "--state") {
 					options.state = value[0];
+				} else if (arg == "--focus") {
+					options.focus = value[0];
 				} else {
 					scaleText = value[0];
 				}

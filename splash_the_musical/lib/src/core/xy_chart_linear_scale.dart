@@ -67,10 +67,10 @@ final class XyChartLinearScale {
 			return <double>[start];
 		}
 		bool reverse = stop < start;
-		(double, double, double) t17991_t = reverse ? XyChartLinearScale.tickSpec(stop, start, count) : XyChartLinearScale.tickSpec(start, stop, count);
-		double i1 = t17991_t.$1;
-		double i2 = t17991_t.$2;
-		double inc = t17991_t.$3;
+		(double, double, double) t18158_t = reverse ? XyChartLinearScale.tickSpec(stop, start, count) : XyChartLinearScale.tickSpec(start, stop, count);
+		double i1 = t18158_t.$1;
+		double i2 = t18158_t.$2;
+		double inc = t18158_t.$3;
 		if (!(i2 >= i1)) {
 			return <double>[];
 		}

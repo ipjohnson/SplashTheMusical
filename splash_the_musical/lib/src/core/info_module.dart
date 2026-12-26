@@ -26,7 +26,7 @@ final class InfoModule extends DiagramModule<InfoDocument, InfoLayout> {
 	}
 
 	@override
-	InfoDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	InfoDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

@@ -29,9 +29,9 @@ final class ColorSchemeLook implements IDiagramLook {
 		this._name = name;
 		this.colors = colors;
 		this._theme = ColorSchemeTheme(name, palette);
-		Map<String, MermaidValue> t18918_new = <String, MermaidValue>{};
-		t18918_new["theme"] = MermaidValue.fromString(name);
-		this._configDefaults = MermaidValue.fromEntries(t18918_new);
+		Map<String, MermaidValue> t19139_new = <String, MermaidValue>{};
+		t19139_new["theme"] = MermaidValue.fromString(name);
+		this._configDefaults = MermaidValue.fromEntries(t19139_new);
 		this._classes = StatusClasses.for_(palette);
 		this._roles = RoleColors.ofStringStringStringString(palette.done.hex, palette.blocked.hex, AnimationRoles.warn(palette.dark), palette.accent.hex);
 	}
@@ -86,10 +86,10 @@ final class ColorSchemeLook implements IDiagramLook {
 	}
 
 	static ColorSchemeLook scheme(String name, String background, String foreground, String accent, String? muted, String line) {
-		ColorScheme t18919_new = ColorScheme(background, foreground);
-		t18919_new.accent = accent;
-		t18919_new.muted = muted;
-		t18919_new.line = line;
-		return ColorSchemeLook("scheme-${name}", t18919_new);
+		ColorScheme t19140_new = ColorScheme(background, foreground);
+		t19140_new.accent = accent;
+		t19140_new.muted = muted;
+		t19140_new.line = line;
+		return ColorSchemeLook("scheme-${name}", t19140_new);
 	}
 }

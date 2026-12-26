@@ -38,10 +38,10 @@ final class MermaidBufferPool {
 		for (int i = 0; i < this._retained.length; i++) {
 			RenderScratch? scratch = null;
 			if ((scratch = (() {
-				List<RenderScratch?> t6_atomic = this._retained;
-				RenderScratch? t7_atomic = t6_atomic[i];
-				t6_atomic[i] = null;
-				return t7_atomic;
+				List<RenderScratch?> t8_atomic = this._retained;
+				RenderScratch? t9_atomic = t8_atomic[i];
+				t8_atomic[i] = null;
+				return t9_atomic;
 			})()) != null) {
 				return scratch!;
 			}
@@ -59,12 +59,12 @@ final class MermaidBufferPool {
 		}
 		for (int i = 0; i < this._retained.length; i++) {
 			if ((() {
-				List<RenderScratch?> t8_atomic = this._retained;
-				RenderScratch? t9_atomic = t8_atomic[i];
-				if (identical(t9_atomic, null)) {
-					t8_atomic[i] = scratch;
+				List<RenderScratch?> t10_atomic = this._retained;
+				RenderScratch? t11_atomic = t10_atomic[i];
+				if (identical(t11_atomic, null)) {
+					t10_atomic[i] = scratch;
 				}
-				return t9_atomic;
+				return t11_atomic;
 			})() == null) {
 				return;
 			}

@@ -48,18 +48,18 @@ final class ResourceLimits {
 	int get hashCode => Object.hash(this.maxInputLength, this.maxLines, this.maxLineLength, this.maxElements, this.maxNodesAfterLayout, this.maxRecursionDepth, this.maxOutputLength, this.maxAnimationTracks, this.maxAnimationKeyframes, this.maxAnimationDuration, this.renderDeadline, this.timeProvider);
 
 	static ResourceLimits buildUnlimited() {
-		ResourceLimits t21608_new = ResourceLimits();
-		t21608_new.maxInputLength = 2147483647;
-		t21608_new.maxLines = 2147483647;
-		t21608_new.maxLineLength = 2147483647;
-		t21608_new.maxElements = 2147483647;
-		t21608_new.maxNodesAfterLayout = 2147483647;
-		t21608_new.maxRecursionDepth = 2147483647;
-		t21608_new.maxOutputLength = 2147483647;
-		t21608_new.maxAnimationTracks = 2147483647;
-		t21608_new.maxAnimationKeyframes = 2147483647;
-		t21608_new.maxAnimationDuration = TimeSpan.maxValue;
-		t21608_new.renderDeadline = null;
-		return t21608_new;
+		ResourceLimits t22554_new = ResourceLimits();
+		t22554_new.maxInputLength = 2147483647;
+		t22554_new.maxLines = 2147483647;
+		t22554_new.maxLineLength = 2147483647;
+		t22554_new.maxElements = 2147483647;
+		t22554_new.maxNodesAfterLayout = 2147483647;
+		t22554_new.maxRecursionDepth = 2147483647;
+		t22554_new.maxOutputLength = 2147483647;
+		t22554_new.maxAnimationTracks = 2147483647;
+		t22554_new.maxAnimationKeyframes = 2147483647;
+		t22554_new.maxAnimationDuration = TimeSpan.maxValue;
+		t22554_new.renderDeadline = null;
+		return t22554_new;
 	}
 }

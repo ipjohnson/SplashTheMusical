@@ -16,8 +16,8 @@ abstract final class StatusClasses {
 			styles.add(outline!);
 		}
 		styles.add(text);
-		LookClass t18956_new = LookClass(name, styles);
-		t18956_new.textStyles = <String>[text];
-		return t18956_new;
+		LookClass t19177_new = LookClass(name, styles);
+		t19177_new.textStyles = <String>[text];
+		return t19177_new;
 	}
 }

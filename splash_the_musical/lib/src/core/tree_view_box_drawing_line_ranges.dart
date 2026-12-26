@@ -8,11 +8,11 @@ final class TreeViewBoxDrawingLineRanges {
 	int _text_n = 0;
 
 	TreeViewBoxDrawingLineRanges.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t16029_o = text_o;
-		int t16030_n = text_n;
+		int t16198_o = text_o;
+		int t16199_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t16029_o;
-		this._text_n = t16030_n;
+		this._text_o = t16198_o;
+		this._text_n = t16199_n;
 	}
 
 	TreeViewBoxDrawingLineRanges();

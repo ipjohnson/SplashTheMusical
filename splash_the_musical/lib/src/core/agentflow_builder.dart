@@ -18,19 +18,19 @@ final class AgentflowBuilder {
 		node.shape = "square";
 		if (shape != null) {
 			node.shape = AgentflowShapes.resolve(shape!);
-			Map<String, MermaidValue> t6047_new = <String, MermaidValue>{};
-			t6047_new["shape"] = MermaidValue.fromString(shape!);
-			node.metadata = MermaidValue.fromEntries(t6047_new);
+			Map<String, MermaidValue> t6099_new = <String, MermaidValue>{};
+			t6099_new["shape"] = MermaidValue.fromString(shape!);
+			node.metadata = MermaidValue.fromEntries(t6099_new);
 		}
 		this._document.nodes.add(node);
 		return this;
 	}
 
 	AgentflowBuilder connector(String id, String? title) {
-		AgentflowNode t6048_new = AgentflowNode(id);
-		t6048_new.isConnector = true;
-		t6048_new.label = title ?? id;
-		this._document.nodes.add(t6048_new);
+		AgentflowNode t6100_new = AgentflowNode(id);
+		t6100_new.isConnector = true;
+		t6100_new.label = title ?? id;
+		this._document.nodes.add(t6100_new);
 		return this;
 	}
 

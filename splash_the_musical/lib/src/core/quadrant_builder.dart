@@ -36,10 +36,10 @@ final class QuadrantBuilder {
 		if (styles == null) {
 			throw ArgumentError("ArgumentNullException: styles");
 		}
-		QuadrantPoint t13502_new = QuadrantPoint(text, QuadrantBuilder.position(x, "x"), QuadrantBuilder.position(y, "y"));
-		t13502_new.className = className;
-		t13502_new.styles = <String>[...styles.cast<String>()];
-		this._document.statements.add(t13502_new);
+		QuadrantPoint t13671_new = QuadrantPoint(text, QuadrantBuilder.position(x, "x"), QuadrantBuilder.position(y, "y"));
+		t13671_new.className = className;
+		t13671_new.styles = <String>[...styles.cast<String>()];
+		this._document.statements.add(t13671_new);
 		return this;
 	}
 
@@ -48,10 +48,10 @@ final class QuadrantBuilder {
 	}
 
 	QuadrantBuilder axis(int axis, String start, String? end) {
-		QuadrantAxis t13503_new = QuadrantAxis(axis, start);
-		t13503_new.arrow = end != null;
-		t13503_new.end = end;
-		this._document.statements.add(t13503_new);
+		QuadrantAxis t13672_new = QuadrantAxis(axis, start);
+		t13672_new.arrow = end != null;
+		t13672_new.end = end;
+		this._document.statements.add(t13672_new);
 		return this;
 	}
 

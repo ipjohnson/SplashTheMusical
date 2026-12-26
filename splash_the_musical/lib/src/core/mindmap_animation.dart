@@ -14,9 +14,9 @@ abstract final class MindmapAnimation {
 			stack_.push((root!, null));
 			List<(MindmapNode, ScopeElement?)?> item = List<(MindmapNode, ScopeElement?)?>.filled(1, null);
 			while (stack_.tryPop(item, null)) {
-				(MindmapNode, ScopeElement?) t13114_t = item[0]!;
-				MindmapNode? node = t13114_t.$1;
-				ScopeElement? parent = t13114_t.$2;
+				(MindmapNode, ScopeElement?) t13007_t = item[0]!;
+				MindmapNode? node = t13007_t.$1;
+				ScopeElement? parent = t13007_t.$2;
 				String id = nodes.length.toString();
 				List<String?> classes = (node!.class_ == null) ? (<String?>[]) : StringSplit.splitStringCharBoolBool(node!.class_!, 32, true, false);
 				ScopeElement element = ScopeElement(AnimationElement.ofStringAnimationElementKind(id, 0), node!.id, node!.label, null, null, classes.cast<String>());

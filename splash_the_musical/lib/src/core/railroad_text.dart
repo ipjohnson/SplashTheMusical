@@ -5,8 +5,8 @@ part of '../../core.dart';
 abstract final class RailroadText {
 
 	static bool isQuoted(Uint16List title_a, int title_o, int title_n) {
-		int t14126_p = 0;
-		return ((!(title_n == 0)) && (((t14126_p = title_a[title_o]) == 34) || (t14126_p == 39))) && (title_a[title_o + (title_n - 1)] == title_a[title_o]);
+		int t14295_p = 0;
+		return ((!(title_n == 0)) && (((t14295_p = title_a[title_o]) == 34) || (t14295_p == 39))) && (title_a[title_o + (title_n - 1)] == title_a[title_o]);
 	}
 
 	static void unquote(Uint16List quoted_a, int quoted_o, int quoted_n, int notation, PooledChars output) {
@@ -25,8 +25,8 @@ abstract final class RailroadText {
 		RailroadNonterminal? nonterminal = null;
 		RailroadSpecial? special = null;
 		RailroadLookahead? inner = null;
-		RailroadExpression t14127_s;
-		String label = ((terminal = ((t14127_s = lookahead.element) is RailroadTerminal) ? (t14127_s as RailroadTerminal?) : null) != null) ? "\"${terminal!.value}\"" : (((nonterminal = t14127_s is RailroadNonterminal ? t14127_s as RailroadNonterminal : null) != null) ? nonterminal!.name : (((special = t14127_s is RailroadSpecial ? t14127_s as RailroadSpecial : null) != null) ? special!.text : (((inner = t14127_s is RailroadLookahead ? t14127_s as RailroadLookahead : null) != null) ? RailroadText.lookaheadText(inner!) : "(...)")));
+		RailroadExpression t14296_s;
+		String label = ((terminal = ((t14296_s = lookahead.element) is RailroadTerminal) ? (t14296_s as RailroadTerminal?) : null) != null) ? "\"${terminal!.value}\"" : (((nonterminal = t14296_s is RailroadNonterminal ? t14296_s as RailroadNonterminal : null) != null) ? nonterminal!.name : (((special = t14296_s is RailroadSpecial ? t14296_s as RailroadSpecial : null) != null) ? special!.text : (((inner = t14296_s is RailroadLookahead ? t14296_s as RailroadLookahead : null) != null) ? RailroadText.lookaheadText(inner!) : "(...)")));
 		return "${lookahead.negative ? "!" : "&"}${label}";
 	}
 

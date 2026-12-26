@@ -12,17 +12,17 @@ abstract final class DashedFiller {
 		double offset = (o.dashOffset < 0.0) ? ((o.hachureGap < 0.0) ? (o.strokeWidth * 4.0) : o.hachureGap) : o.dashOffset;
 		double gap = (o.dashGap < 0.0) ? ((o.hachureGap < 0.0) ? (o.strokeWidth * 4.0) : o.hachureGap) : o.dashGap;
 		List<RoughOp> ops = <RoughOp>[];
-		List<RoughLine> t1257_l = lines;
-		int t1258_n = t1257_l.length;
-		for (int t1259_i = 0; t1259_i < t1258_n; t1259_i++) {
-			RoughLine line = t1257_l[t1259_i];
+		List<RoughLine> t1258_l = lines;
+		int t1259_n = t1258_l.length;
+		for (int t1260_i = 0; t1260_i < t1259_n; t1260_i++) {
+			RoughLine line = t1258_l[t1260_i];
 			{
 				double length = line.length;
 				double count = (length / (offset + gap)).floorToDouble();
 				double startOffset = ((length + gap) - (count * (offset + gap))) / 2.0;
-				(RoughPoint, RoughPoint) t1260_t = (line.start.x > line.end.x) ? (line.end, line.start) : (line.start, line.end);
-				RoughPoint p1 = t1260_t.$1;
-				RoughPoint p2 = t1260_t.$2;
+				(RoughPoint, RoughPoint) t1261_t = (line.start.x > line.end.x) ? (line.end, line.start) : (line.start, line.end);
+				RoughPoint p1 = t1261_t.$1;
+				RoughPoint p2 = t1261_t.$2;
 				double alpha = FillMath.atan((p2.y - p1.y) / (p2.x - p1.x));
 				double cos = FillMath.cos(alpha, o.nodeMath);
 				double sin = FillMath.sin(alpha, o.nodeMath);

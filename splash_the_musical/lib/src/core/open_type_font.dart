@@ -21,10 +21,10 @@ final class OpenTypeFont {
 		this.unitsPerEm = unitsPerEm;
 		this.hheaAscender = hheaAscender;
 		this.hheaDescender = hheaDescender;
-		(int, int, int) t21731_t = lineBox;
-		this.ascent = t21731_t.$1;
-		this.descent = t21731_t.$2;
-		this.lineGap = t21731_t.$3;
+		(int, int, int) t22677_t = lineBox;
+		this.ascent = t22677_t.$1;
+		this.descent = t22677_t.$2;
+		this.lineGap = t22677_t.$3;
 		this.xHeight = xHeight;
 		this.weight = weight;
 		this.style = style;
@@ -89,17 +89,17 @@ final class OpenTypeFont {
 			int typo_2 = -os2.s16(70);
 			int typo_3 = os2.s16(72);
 			if ((selection & 128) != 0) {
-				int t21732_d = typo_1;
-				int t21733_d = typo_2;
-				int t21734_d = typo_3;
-				lineBox_1 = t21732_d;
-				lineBox_2 = t21733_d;
-				lineBox_3 = t21734_d;
+				int t22678_d = typo_1;
+				int t22679_d = typo_2;
+				int t22680_d = typo_3;
+				lineBox_1 = t22678_d;
+				lineBox_2 = t22679_d;
+				lineBox_3 = t22680_d;
 			} else if ((ascender == 0) && (descender == 0)) {
-				(int, int, int) t21735_t = ((typo_1 != 0) || (typo_2 != 0)) ? (typo_1, typo_2, typo_3) : (os2.u16(74), os2.u16(76), 0);
-				lineBox_1 = t21735_t.$1;
-				lineBox_2 = t21735_t.$2;
-				lineBox_3 = t21735_t.$3;
+				(int, int, int) t22681_t = ((typo_1 != 0) || (typo_2 != 0)) ? (typo_1, typo_2, typo_3) : (os2.u16(74), os2.u16(76), 0);
+				lineBox_1 = t22681_t.$1;
+				lineBox_2 = t22681_t.$2;
+				lineBox_3 = t22681_t.$3;
 			}
 			if ((os2.u16(0) >= 2) && (os2.length >= 88)) {
 				xHeight = os2.s16(86);

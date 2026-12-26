@@ -8,11 +8,11 @@ final class ArchitectureLexer {
 	int _source_n = 0;
 
 	ArchitectureLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t6838_o = source_o;
-		int t6839_n = source_n;
+		int t6890_o = source_o;
+		int t6891_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t6838_o;
-		this._source_n = t6839_n;
+		this._source_o = t6890_o;
+		this._source_n = t6891_n;
 	}
 
 	ArchitectureLexer();
@@ -35,9 +35,9 @@ final class ArchitectureLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.matchIntOutNullableArchitectureTokenKindOutInt(at, kind, length)) {
-				int? t6840_p;
-				if ((t6840_p = kind[0]) != null) {
-					tokens.add(ArchitectureToken.ofArchitectureTokenKindIntInt(t6840_p!, at, length[0]));
+				int? t6892_p;
+				if ((t6892_p = kind[0]) != null) {
+					tokens.add(ArchitectureToken.ofArchitectureTokenKindIntInt(t6892_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -47,9 +47,9 @@ final class ArchitectureLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t6841_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t6841_t.$1;
-				int column = t6841_t.$2;
+				(int, int) t6893_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t6893_t.$1;
+				int column = t6893_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -72,16 +72,16 @@ final class ArchitectureLexer {
 			return false;
 		}
 		int id = ArchitectureLexer.id(text_a, text_o, text_n);
-		int? t6842_p;
-		if ((t6842_p = ArchitectureLexer.keyword(text_a, text_o, text_n, id)) != null) {
-			if (((t6842_p! == 7) || (t6842_p! == 10)) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("---"), 0, 3)) {
+		int? t6894_p;
+		if ((t6894_p = ArchitectureLexer.keyword(text_a, text_o, text_n, id)) != null) {
+			if (((t6894_p! == 7) || (t6894_p! == 10)) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("---"), 0, 3)) {
 				length[0] = CommonTerminals.hidden(text_a, text_o, text_n);
 				if (length[0] > 0) {
 					return true;
 				}
 			}
-			kind[0] = t6842_p!;
-			length[0] = (t6842_p! == 7) ? 2 : (((t6842_p! == 9) || (t6842_p! == 10)) ? 1 : id);
+			kind[0] = t6894_p!;
+			length[0] = (t6894_p! == 7) ? 2 : (((t6894_p! == 9) || (t6894_p! == 10)) ? 1 : id);
 			return true;
 		}
 		int first = text_a[text_o];
@@ -158,8 +158,8 @@ final class ArchitectureLexer {
 			int word_n = id;
 			return CharSpan.isText(word_a, word_o, word_n, "architecture-beta") ? 0 : (CharSpan.isText(word_a, word_o, word_n, "junction") ? 1 : (CharSpan.isText(word_a, word_o, word_n, "service") ? 2 : (CharSpan.isText(word_a, word_o, word_n, "column") ? 3 : (CharSpan.isText(word_a, word_o, word_n, "group") ? 4 : (CharSpan.isText(word_a, word_o, word_n, "align") ? 5 : (CharSpan.isText(word_a, word_o, word_n, "row") ? 6 : (CharSpan.isText(word_a, word_o, word_n, "in") ? 8 : null)))))));
 		}
-		int t6843_s;
-		return ((t6843_s = text_a[text_o]) == 45) ? (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("--"), 0, 2) ? 7 : 10) : ((t6843_s == 58) ? 9 : null);
+		int t6895_s;
+		return ((t6895_s = text_a[text_o]) == 45) ? (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("--"), 0, 2) ? 7 : 10) : ((t6895_s == 58) ? 9 : null);
 	}
 
 	static int id(Uint16List text_a, int text_o, int text_n) {
@@ -182,8 +182,8 @@ final class ArchitectureLexer {
 			return 0;
 		}
 		int end = 1;
-		int t6844_p;
-		while ((end < text_n) && (ArchitectureLexer.isWord(text_a[text_o + end]) || (((t6844_p = text_a[text_o + end]) == 45) || (t6844_p == 58)))) {
+		int t6896_p;
+		while ((end < text_n) && (ArchitectureLexer.isWord(text_a[text_o + end]) || (((t6896_p = text_a[text_o + end]) == 45) || (t6896_p == 58)))) {
 			end++;
 		}
 		return (((end > 1) && (end < text_n)) && (text_a[text_o + end] == 41)) ? (end + 1) : 0;
@@ -198,8 +198,8 @@ final class ArchitectureLexer {
 			return quoted + 2;
 		}
 		int end = 1;
-		int t6845_p;
-		while ((end < text_n) && (!(((((t6845_p = text_a[text_o + end]) == 91) || (t6845_p == 93)) || (t6845_p == 13)) || (t6845_p == 10)))) {
+		int t6897_p;
+		while ((end < text_n) && (!(((((t6897_p = text_a[text_o + end]) == 91) || (t6897_p == 93)) || (t6897_p == 13)) || (t6897_p == 10)))) {
 			end++;
 		}
 		return (((end > 1) && (end < text_n)) && (text_a[text_o + end] == 93)) ? (end + 1) : 0;
@@ -207,8 +207,8 @@ final class ArchitectureLexer {
 
 	static int indent(Uint16List text_a, int text_o, int text_n) {
 		int indent = 0;
-		int t6846_p;
-		while ((indent < text_n) && (((t6846_p = text_a[text_o + indent]) == 32) || (t6846_p == 9))) {
+		int t6898_p;
+		while ((indent < text_n) && (((t6898_p = text_a[text_o + indent]) == 32) || (t6898_p == 9))) {
 			indent++;
 		}
 		return indent;

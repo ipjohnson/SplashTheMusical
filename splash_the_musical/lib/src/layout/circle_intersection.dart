@@ -7,10 +7,10 @@ abstract final class CircleIntersection {
 	static double intersectionArea(List<VennCircleState> circles, List<VennArc>? arcs) {
 		List<IntersectionPoint> intersectionPoints = CircleIntersection.getIntersectionPoints(circles);
 		List<IntersectionPoint> innerPoints = <IntersectionPoint>[];
-		List<IntersectionPoint> t2936_l = intersectionPoints;
-		int t2937_n = t2936_l.length;
-		for (int t2938_i = 0; t2938_i < t2937_n; t2938_i++) {
-			IntersectionPoint point = t2936_l[t2938_i];
+		List<IntersectionPoint> t2937_l = intersectionPoints;
+		int t2938_n = t2937_l.length;
+		for (int t2939_i = 0; t2939_i < t2938_n; t2939_i++) {
+			IntersectionPoint point = t2937_l[t2939_i];
 			{
 				if (CircleIntersection.containedInCircles(point.X, point.Y, circles)) {
 					innerPoints.add(point);
@@ -23,23 +23,23 @@ abstract final class CircleIntersection {
 			arcs!.clear();
 		}
 		if (innerPoints.length > 1) {
-			(double, double) t2939_t = CircleIntersection.getCenter(innerPoints);
-			double centerX = t2939_t.$1;
-			double centerY = t2939_t.$2;
-			List<IntersectionPoint> t2940_l = innerPoints;
-			int t2941_n = t2940_l.length;
-			for (int t2942_i = 0; t2942_i < t2941_n; t2942_i++) {
-				IntersectionPoint p = t2940_l[t2942_i];
+			(double, double) t2940_t = CircleIntersection.getCenter(innerPoints);
+			double centerX = t2940_t.$1;
+			double centerY = t2940_t.$2;
+			List<IntersectionPoint> t2941_l = innerPoints;
+			int t2942_n = t2941_l.length;
+			for (int t2943_i = 0; t2943_i < t2942_n; t2943_i++) {
+				IntersectionPoint p = t2941_l[t2943_i];
 				{
 					p.Angle = JsMath.atan2(p.X - centerX, p.Y - centerY);
 				}
 			}
 			JsSort.sort<IntersectionPoint>(innerPoints, (IntersectionPoint a, IntersectionPoint b) => b.Angle - a.Angle);
 			IntersectionPoint p2 = innerPoints[innerPoints.length - 1];
-			List<IntersectionPoint> t2943_l = innerPoints;
-			int t2944_n = t2943_l.length;
-			for (int t2945_i = 0; t2945_i < t2944_n; t2945_i++) {
-				IntersectionPoint p1 = t2943_l[t2945_i];
+			List<IntersectionPoint> t2944_l = innerPoints;
+			int t2945_n = t2944_l.length;
+			for (int t2946_i = 0; t2946_i < t2945_n; t2946_i++) {
+				IntersectionPoint p1 = t2944_l[t2946_i];
 				{
 					polygonArea += (p2.X + p1.X) * (p1.Y - p2.Y);
 					double midX = (p1.X + p2.X) / 2.0;
@@ -66,12 +66,12 @@ abstract final class CircleIntersection {
 							arc = VennArc.ofVennCircleStateDoubleDoubleDoubleDoubleDoubleBoolBool(circle, width, p1.X, p1.Y, p2.X, p2.Y, width > circle.Radius, true);
 						}
 					}
-					VennArc? t2946_p;
-					if ((t2946_p = arc) != null) {
+					VennArc? t2947_p;
+					if ((t2947_p = arc) != null) {
 						if (arcs != null) {
-							arcs!.add(t2946_p!);
+							arcs!.add(t2947_p!);
 						}
-						arcArea += CircleIntersection.circleArea(t2946_p!.circle.Radius, t2946_p!.width);
+						arcArea += CircleIntersection.circleArea(t2947_p!.circle.Radius, t2947_p!.width);
 						p2 = p1;
 					}
 				}
@@ -104,10 +104,10 @@ abstract final class CircleIntersection {
 	}
 
 	static bool containedInCircles(double x, double y, List<VennCircleState> circles) {
-		List<VennCircleState> t2947_l = circles;
-		int t2948_n = t2947_l.length;
-		for (int t2949_i = 0; t2949_i < t2948_n; t2949_i++) {
-			VennCircleState circle = t2947_l[t2949_i];
+		List<VennCircleState> t2948_l = circles;
+		int t2949_n = t2948_l.length;
+		for (int t2950_i = 0; t2950_i < t2949_n; t2950_i++) {
+			VennCircleState circle = t2948_l[t2950_i];
 			{
 				if (!(CircleIntersection.distanceDoubleDoubleDoubleDouble(x, y, circle.X, circle.Y) < (circle.Radius + 1E-10))) {
 					return false;
@@ -123,16 +123,16 @@ abstract final class CircleIntersection {
 			for (int j = i + 1; j < circles.length; ++j) {
 				VennCircleState a = circles[i];
 				VennCircleState b = circles[j];
-				(double, double, double, double)? t2950_p;
-				if ((t2950_p = CircleIntersection.circleCircleIntersection(a.X, a.Y, a.Radius, b.X, b.Y, b.Radius)) != null) {
-					IntersectionPoint t2951_new = IntersectionPoint(t2950_p!.$1, t2950_p!.$2);
-					t2951_new.Parent0 = i;
-					t2951_new.Parent1 = j;
-					result.add(t2951_new);
-					IntersectionPoint t2952_new = IntersectionPoint(t2950_p!.$3, t2950_p!.$4);
+				(double, double, double, double)? t2951_p;
+				if ((t2951_p = CircleIntersection.circleCircleIntersection(a.X, a.Y, a.Radius, b.X, b.Y, b.Radius)) != null) {
+					IntersectionPoint t2952_new = IntersectionPoint(t2951_p!.$1, t2951_p!.$2);
 					t2952_new.Parent0 = i;
 					t2952_new.Parent1 = j;
 					result.add(t2952_new);
+					IntersectionPoint t2953_new = IntersectionPoint(t2951_p!.$3, t2951_p!.$4);
+					t2953_new.Parent0 = i;
+					t2953_new.Parent1 = j;
+					result.add(t2953_new);
 				}
 			}
 		}
@@ -180,10 +180,10 @@ abstract final class CircleIntersection {
 	static (double, double) getCenter(List<IntersectionPoint> points) {
 		double x = 0.0;
 		double y = 0.0;
-		List<IntersectionPoint> t2953_l = points;
-		int t2954_n = t2953_l.length;
-		for (int t2955_i = 0; t2955_i < t2954_n; t2955_i++) {
-			IntersectionPoint point = t2953_l[t2955_i];
+		List<IntersectionPoint> t2954_l = points;
+		int t2955_n = t2954_l.length;
+		for (int t2956_i = 0; t2956_i < t2955_n; t2956_i++) {
+			IntersectionPoint point = t2954_l[t2956_i];
 			{
 				x += point.X;
 				y += point.Y;

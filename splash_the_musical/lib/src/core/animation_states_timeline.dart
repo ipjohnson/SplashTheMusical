@@ -30,12 +30,12 @@ final class AnimationStatesTimeline {
 
 	AnimationValue at(TimeSpan time) {
 		AnimationValue value = this.initial;
-		List<(TimeSpan, AnimationValue)> t5158_l = this.changes;
-		int t5159_n = t5158_l.length;
-		for (int t5160_i = 0; t5160_i < t5159_n; t5160_i++) {
-			(TimeSpan, AnimationValue) t5161_e = t5158_l[t5160_i];
-			TimeSpan at = t5161_e.$1;
-			AnimationValue changed = t5161_e.$2;
+		List<(TimeSpan, AnimationValue)> t5177_l = this.changes;
+		int t5178_n = t5177_l.length;
+		for (int t5179_i = 0; t5179_i < t5178_n; t5179_i++) {
+			(TimeSpan, AnimationValue) t5180_e = t5177_l[t5179_i];
+			TimeSpan at = t5180_e.$1;
+			AnimationValue changed = t5180_e.$2;
 			{
 				if (TimeSpan.greaterThanOrEqual(at, time)) {
 					break;

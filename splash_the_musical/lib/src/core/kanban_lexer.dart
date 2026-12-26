@@ -12,11 +12,11 @@ final class KanbanLexer {
 	int _state = 0;
 
 	KanbanLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t12983_o = text_o;
-		int t12984_n = text_n;
+		int t12875_o = text_o;
+		int t12876_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t12983_o;
-		this._text_n = t12984_n;
+		this._text_o = t12875_o;
+		this._text_n = t12876_n;
 	}
 
 	KanbanLexer();
@@ -41,8 +41,8 @@ final class KanbanLexer {
 				continue;
 			}
 			tokens.add(token!);
-			int t12985_p;
-			if (((t12985_p = token!.kind) == 0) || (t12985_p == 1)) {
+			int t12877_p;
+			if (((t12877_p = token!.kind) == 0) || (t12877_p == 1)) {
 				return;
 			}
 			if (token!.kind == 2) {
@@ -57,8 +57,8 @@ final class KanbanLexer {
 	}
 
 	KanbanToken? next() {
-		int t12986_s;
-		return ((t12986_s = this._state) == 0) ? this.initial() : ((t12986_s == 1) ? this.node() : ((t12986_s == 2) ? this.string() : ((t12986_s == 3) ? this.markdownString() : ((t12986_s == 4) ? this.class_() : ((t12986_s == 5) ? this.icon() : ((t12986_s == 6) ? this.shapeData() : this.shapeDataString()))))));
+		int t12878_s;
+		return ((t12878_s = this._state) == 0) ? this.initial() : ((t12878_s == 1) ? this.node() : ((t12878_s == 2) ? this.string() : ((t12878_s == 3) ? this.markdownString() : ((t12878_s == 4) ? this.class_() : ((t12878_s == 5) ? this.icon() : ((t12878_s == 6) ? this.shapeData() : this.shapeDataString()))))));
 	}
 
 	KanbanToken? initial() {
@@ -90,9 +90,9 @@ final class KanbanLexer {
 			this._state = 5;
 			return null;
 		}
-		int t12987_p = 0;
-		if ((space > 1) && ((t12987_p = CharSpan.lastIndexOfCharSpanChar(rest_a, rest_o + 1, space - 1, 10)) >= 0)) {
-			return this.token(3, t12987_p + 2);
+		int t12879_p = 0;
+		if ((space > 1) && ((t12879_p = CharSpan.lastIndexOfCharSpanChar(rest_a, rest_o + 1, space - 1, 10)) >= 0)) {
+			return this.token(3, t12879_p + 2);
 		}
 		if (rest_a[rest_o] == 10) {
 			int end = 1;

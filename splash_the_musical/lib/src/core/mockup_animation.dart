@@ -48,10 +48,10 @@ abstract final class MockupAnimation {
 			return AnimationScope.boxes("mockup", MockupAnimation.elements(document, null, where, captions, branches, layers), branches, ScreenWords(where, captions)).withLayers(layers);
 		}
 		List<ScreenStateDraft> drafts = <ScreenStateDraft>[];
-		List<MockupState> t19131_l = document.states;
-		int t19132_n = t19131_l.length;
-		for (int t19133_i = 0; t19133_i < t19132_n; t19133_i++) {
-			MockupState state = t19131_l[t19133_i];
+		List<MockupState> t19355_l = document.states;
+		int t19356_n = t19355_l.length;
+		for (int t19357_i = 0; t19357_i < t19356_n; t19357_i++) {
+			MockupState state = t19355_l[t19357_i];
 			{
 				String id = state.frameId;
 				ScopeElement frame = ScopeElement(AnimationElement.ofStringAnimationElementKind(id, 1), id, state.name, null, null, <String>[]);
@@ -88,10 +88,10 @@ abstract final class MockupAnimation {
 		MockupAnimation.label(items);
 		MockupAnimation.caption(items);
 		List<ScopeElement> elements = <ScopeElement>[];
-		List<MockupAnimationBox> t19137_l = items;
-		int t19138_n = t19137_l.length;
-		for (int t19139_i = 0; t19139_i < t19138_n; t19139_i++) {
-			MockupAnimationBox item = t19137_l[t19139_i];
+		List<MockupAnimationBox> t19361_l = items;
+		int t19362_n = t19361_l.length;
+		for (int t19363_i = 0; t19363_i < t19362_n; t19363_i++) {
+			MockupAnimationBox item = t19361_l[t19363_i];
 			{
 				MockupElement element = item.element;
 				String id = "${prefix}${item.id}";
@@ -111,21 +111,21 @@ abstract final class MockupAnimation {
 		}
 		for (int i = 0; i < items.length; i++) {
 			List<ScopeBranch> list = <ScopeBranch>[];
-			List<int> t19141_l = items[i].children;
-			int t19142_n = t19141_l.length;
-			for (int t19143_i = 0; t19143_i < t19142_n; t19143_i++) {
-				int child = t19141_l[t19143_i];
+			List<int> t19365_l = items[i].children;
+			int t19366_n = t19365_l.length;
+			for (int t19367_i = 0; t19367_i < t19366_n; t19367_i++) {
+				int child = t19365_l[t19367_i];
 				{
 					ScopeElement held = elements[child];
-					ScopeElement t19144_c;
+					ScopeElement t19368_c;
 					if (prefix.length == 0) {
-						t19144_c = held;
+						t19368_c = held;
 					} else {
-						ScopeElement t19145_new = held.copy();
-						t19145_new.sourceId = held.element.id;
-						t19144_c = t19145_new;
+						ScopeElement t19369_new = held.copy();
+						t19369_new.sourceId = held.element.id;
+						t19368_c = t19369_new;
 					}
-					list.add(ScopeBranch(null, t19144_c));
+					list.add(ScopeBranch(null, t19368_c));
 				}
 			}
 			branches[elements[i].element.id] = list;
@@ -154,17 +154,17 @@ abstract final class MockupAnimation {
 				given.add(holder);
 				MockupAnimation.texts(items, holder, given);
 			} else {
-				int? t19146_p;
-				if (((t19146_p = MockupAnimation.before(items, tops, i)) != null) && (items[t19146_p!].element.tag == "label")) {
-					given.add(t19146_p!);
-					MockupAnimation.texts(items, t19146_p!, given);
+				int? t19370_p;
+				if (((t19370_p = MockupAnimation.before(items, tops, i)) != null) && (items[t19370_p!].element.tag == "label")) {
+					given.add(t19370_p!);
+					MockupAnimation.texts(items, t19370_p!, given);
 				}
 			}
 			StringBuffer text = StringBuffer();
-			List<int> t19147_l = given;
-			int t19148_n = t19147_l.length;
-			for (int t19149_i = 0; t19149_i < t19148_n; t19149_i++) {
-				int g = t19147_l[t19149_i];
+			List<int> t19371_l = given;
+			int t19372_n = t19371_l.length;
+			for (int t19373_i = 0; t19373_i < t19372_n; t19373_i++) {
+				int g = t19371_l[t19373_i];
 				{
 					if (items[g].label.length > 0) {
 						(((text..write(((text.length > 0) ? " " : "") ?? "")))..write(items[g].label ?? ""));
@@ -175,10 +175,10 @@ abstract final class MockupAnimation {
 				continue;
 			}
 			control.label = text.toString();
-			List<int> t19150_l = given;
-			int t19151_n = t19150_l.length;
-			for (int t19152_i = 0; t19152_i < t19151_n; t19152_i++) {
-				int g = t19150_l[t19152_i];
+			List<int> t19374_l = given;
+			int t19375_n = t19374_l.length;
+			for (int t19376_i = 0; t19376_i < t19375_n; t19376_i++) {
+				int g = t19374_l[t19376_i];
 				{
 					items[g].caption = items[g].caption ?? ((items[g].label.length > 0) ? items[g].label : null);
 					items[g].label = "";
@@ -188,10 +188,10 @@ abstract final class MockupAnimation {
 	}
 
 	static void texts(List<MockupAnimationBox> items, int label, List<int> given) {
-		List<int> t19153_l = items[label].children;
-		int t19154_n = t19153_l.length;
-		for (int t19155_i = 0; t19155_i < t19154_n; t19155_i++) {
-			int child = t19153_l[t19155_i];
+		List<int> t19377_l = items[label].children;
+		int t19378_n = t19377_l.length;
+		for (int t19379_i = 0; t19379_i < t19378_n; t19379_i++) {
+			int child = t19377_l[t19379_i];
 			{
 				if (MockupAnimation.isControl(items[child].element.tag)) {
 					continue;
@@ -214,10 +214,10 @@ abstract final class MockupAnimation {
 			if ((item.label.length > 0) || (item.caption != null)) {
 				continue;
 			}
-			List<int> t19156_l = item.children;
-			int t19157_n = t19156_l.length;
-			for (int t19158_i = 0; t19158_i < t19157_n; t19158_i++) {
-				int child = t19156_l[t19158_i];
+			List<int> t19380_l = item.children;
+			int t19381_n = t19380_l.length;
+			for (int t19382_i = 0; t19382_i < t19381_n; t19382_i++) {
+				int child = t19380_l[t19382_i];
 				{
 					String? text = (items[child].label.length > 0) ? items[child].label : items[child].caption;
 					if (text != null) {
@@ -232,10 +232,10 @@ abstract final class MockupAnimation {
 	static String ownText(MockupElement element) {
 		void append(List<MockupRun> runs, StringBuffer joined) {
 			MockupRun? previous = null;
-			List<MockupRun> t19159_l = runs;
-			int t19160_n = t19159_l.length;
-			for (int t19161_i = 0; t19161_i < t19160_n; t19161_i++) {
-				MockupRun run = t19159_l[t19161_i];
+			List<MockupRun> t19383_l = runs;
+			int t19384_n = t19383_l.length;
+			for (int t19385_i = 0; t19385_i < t19384_n; t19385_i++) {
+				MockupRun run = t19383_l[t19385_i];
 				{
 					if (run.isBreak) {
 						(joined..writeCharCode(32));
@@ -246,8 +246,8 @@ abstract final class MockupAnimation {
 						(joined..writeCharCode(32));
 					}
 					List<MockupRun>? inner = null;
-					MockupElement? t19162_p;
-					if (((t19162_p = run.element) != null) && ((inner = t19162_p!.runs) != null)) {
+					MockupElement? t19386_p;
+					if (((t19386_p = run.element) != null) && ((inner = t19386_p!.runs) != null)) {
 						append(inner!, joined);
 					} else {
 						(joined..write(StringTrim.trimString(((run.element == null) ? null : run.element!.text) ?? (run.text ?? "")) ?? ""));
@@ -284,20 +284,20 @@ abstract final class MockupAnimation {
 			Set<String> inside = <String>{};
 			for (final List<ScopeBranch> branches in scope.branches.values) {
 				{
-					List<ScopeBranch> t19167_l = branches;
-					int t19168_n = t19167_l.length;
-					for (int t19169_i = 0; t19169_i < t19168_n; t19169_i++) {
-						ScopeBranch branch = t19167_l[t19169_i];
+					List<ScopeBranch> t19391_l = branches;
+					int t19392_n = t19391_l.length;
+					for (int t19393_i = 0; t19393_i < t19392_n; t19393_i++) {
+						ScopeBranch branch = t19391_l[t19393_i];
 						{
 							inside.add(branch.child.element.id);
 						}
 					}
 				}
 			}
-			List<ScopeElement> t19170_l = scope.elements;
-			int t19171_n = t19170_l.length;
-			for (int t19172_i = 0; t19172_i < t19171_n; t19172_i++) {
-				ScopeElement element = t19170_l[t19172_i];
+			List<ScopeElement> t19394_l = scope.elements;
+			int t19395_n = t19394_l.length;
+			for (int t19396_i = 0; t19396_i < t19395_n; t19396_i++) {
+				ScopeElement element = t19394_l[t19396_i];
 				{
 					if (!inside.contains(element.element.id)) {
 						tops.add(element);
@@ -306,29 +306,29 @@ abstract final class MockupAnimation {
 			}
 		}
 		List<List<ScopeElement>> positions = <List<ScopeElement>>[];
-		List<ScopeElement> t19173_l = tops;
-		int t19174_n = t19173_l.length;
-		for (int t19175_i = 0; t19175_i < t19174_n; t19175_i++) {
-			ScopeElement top = t19173_l[t19175_i];
+		List<ScopeElement> t19397_l = tops;
+		int t19398_n = t19397_l.length;
+		for (int t19399_i = 0; t19399_i < t19398_n; t19399_i++) {
+			ScopeElement top = t19397_l[t19399_i];
 			{
 				positions.add(<ScopeElement>[top]);
 			}
 		}
-		List<ScopeElement> t19176_l = tops;
-		int t19177_n = t19176_l.length;
-		for (int t19178_i = 0; t19178_i < t19177_n; t19178_i++) {
-			ScopeElement top = t19176_l[t19178_i];
+		List<ScopeElement> t19400_l = tops;
+		int t19401_n = t19400_l.length;
+		for (int t19402_i = 0; t19402_i < t19401_n; t19402_i++) {
+			ScopeElement top = t19400_l[t19402_i];
 			{
-				List<ScopeBranch> t19179_l = (scope.branches[top.element.id]) ?? (<ScopeBranch>[]);
-				int t19180_n = t19179_l.length;
-				for (int t19181_i = 0; t19181_i < t19180_n; t19181_i++) {
-					ScopeBranch branch = t19179_l[t19181_i];
+				List<ScopeBranch> t19403_l = (scope.branches[top.element.id]) ?? (<ScopeBranch>[]);
+				int t19404_n = t19403_l.length;
+				for (int t19405_i = 0; t19405_i < t19404_n; t19405_i++) {
+					ScopeBranch branch = t19403_l[t19405_i];
 					{
 						List<ScopeElement> position = <ScopeElement>[branch.child];
-						List<List<ScopeElement>> t19182_l = scope.levels(branch.child, null);
-						int t19183_n = t19182_l.length;
-						for (int t19184_i = 0; t19184_i < t19183_n; t19184_i++) {
-							List<ScopeElement> level = t19182_l[t19184_i];
+						List<List<ScopeElement>> t19406_l = scope.levels(branch.child, null);
+						int t19407_n = t19406_l.length;
+						for (int t19408_i = 0; t19408_i < t19407_n; t19408_i++) {
+							List<ScopeElement> level = t19406_l[t19408_i];
 							{
 								listAddRange(position, level);
 							}
@@ -347,10 +347,10 @@ abstract final class MockupAnimation {
 		}
 		if (layout.places == null) {
 			Map<String, ShapeBounds> places = <String, ShapeBounds>{};
-			List<MockupFrame> t19185_l = layout.frames;
-			int t19186_n = t19185_l.length;
-			for (int t19187_i = 0; t19187_i < t19186_n; t19187_i++) {
-				MockupFrame frame = t19185_l[t19187_i];
+			List<MockupFrame> t19409_l = layout.frames;
+			int t19410_n = t19409_l.length;
+			for (int t19411_i = 0; t19411_i < t19410_n; t19411_i++) {
+				MockupFrame frame = t19409_l[t19411_i];
 				{
 					MockupAnimation.placed(frame.root, frame.x, 0.0, frame.prefix, places);
 				}
@@ -366,16 +366,16 @@ abstract final class MockupAnimation {
 		if (box.hidden || (node.run >= 0)) {
 			return;
 		}
-		(double, double) t19188_t = (node.element == null) ? (originX, originY) : MockupRenderer.origin(node, originX, originY);
-		double x = t19188_t.$1;
-		double y = t19188_t.$2;
+		(double, double) t19412_t = (node.element == null) ? (originX, originY) : MockupRenderer.origin(node, originX, originY);
+		double x = t19412_t.$1;
+		double y = t19412_t.$2;
 		if (node.element != null) {
 			dictionaryTryAdd(places, MockupAnimation.idOf(node, prefix), ShapeBounds.ofDoubleDoubleDoubleDouble(x, y, x + box.boxWidth, y + box.boxHeight));
 		}
-		List<MockupNode> t19189_l = node.children;
-		int t19190_n = t19189_l.length;
-		for (int t19191_i = 0; t19191_i < t19190_n; t19191_i++) {
-			MockupNode child = t19189_l[t19191_i];
+		List<MockupNode> t19413_l = node.children;
+		int t19414_n = t19413_l.length;
+		for (int t19415_i = 0; t19415_i < t19414_n; t19415_i++) {
+			MockupNode child = t19413_l[t19415_i];
 			{
 				MockupAnimation.placed(child, x, y, prefix, places);
 			}
@@ -393,15 +393,15 @@ abstract final class MockupAnimation {
 			throw ArgumentError("ArgumentNullException: report");
 		}
 		Set<String> named = <String>{};
-		List<AnimationTrack> t19192_l = played.tracks;
-		int t19193_n = t19192_l.length;
-		for (int t19194_i = 0; t19194_i < t19193_n; t19194_i++) {
-			AnimationTrack track = t19192_l[t19194_i];
+		List<AnimationTrack> t19416_l = played.tracks;
+		int t19417_n = t19416_l.length;
+		for (int t19418_i = 0; t19418_i < t19417_n; t19418_i++) {
+			AnimationTrack track = t19416_l[t19418_i];
 			{
-				List<AnimationElement> t19195_l = track.elements;
-				int t19196_n = t19195_l.length;
-				for (int t19197_i = 0; t19197_i < t19196_n; t19197_i++) {
-					AnimationElement element = t19195_l[t19197_i];
+				List<AnimationElement> t19419_l = track.elements;
+				int t19420_n = t19419_l.length;
+				for (int t19421_i = 0; t19421_i < t19420_n; t19421_i++) {
+					AnimationElement element = t19419_l[t19421_i];
 					{
 						named.add(element.id);
 					}
@@ -424,22 +424,22 @@ abstract final class MockupAnimation {
 					String what = ((id = element!.id) != null) ? "'${id!}'" : ((text.length > 0) ? "the ${element!.tag} '${text}'" : "the ${element!.tag} at line ${element!.line.toString()}");
 					MockupState? state = null;
 					String where = ((state = frame.state) != null) ? " in the state ${state!.name}" : "";
-					report(MockupProblems.warning("HiddenTarget", "The animation names ${what}, which a rule hides${where}, so its action draws nothing. Show it there, or name a box that is drawn.", element!.line, element!.column, 0));
+					report(MockupProblems.warning("HiddenTarget", "The animation names ${what}, which a rule hides${where}, so its action draws nothing. Show it there, or name a box that is drawn.", element!.line, element!.column, 0, element!.file));
 				}
 			}
-			List<MockupNode> t19201_l = node.children;
-			int t19202_n = t19201_l.length;
-			for (int t19203_i = 0; t19203_i < t19202_n; t19203_i++) {
-				MockupNode child = t19201_l[t19203_i];
+			List<MockupNode> t19425_l = node.children;
+			int t19426_n = t19425_l.length;
+			for (int t19427_i = 0; t19427_i < t19426_n; t19427_i++) {
+				MockupNode child = t19425_l[t19427_i];
 				{
 					walk(child, frame, hidden, isNamed);
 				}
 			}
 		}
-		List<MockupFrame> t19204_l = layout.frames;
-		int t19205_n = t19204_l.length;
-		for (int t19206_i = 0; t19206_i < t19205_n; t19206_i++) {
-			MockupFrame frame = t19204_l[t19206_i];
+		List<MockupFrame> t19428_l = layout.frames;
+		int t19429_n = t19428_l.length;
+		for (int t19430_i = 0; t19430_i < t19429_n; t19430_i++) {
+			MockupFrame frame = t19428_l[t19430_i];
 			{
 				walk(frame.root, frame, false, false);
 			}

@@ -28,10 +28,10 @@ abstract final class StringJoin {
 	static String joinStringIEnumerable(String? separator, List<String?> values) {
 		StringBuffer text = StringBuffer();
 		bool first = true;
-		List<String?> t22118_l = values;
-		int t22119_n = t22118_l.length;
-		for (int t22120_i = 0; t22120_i < t22119_n; t22120_i++) {
-			String? value = t22118_l[t22120_i];
+		List<String?> t23123_l = values;
+		int t23124_n = t23123_l.length;
+		for (int t23125_i = 0; t23125_i < t23124_n; t23125_i++) {
+			String? value = t23123_l[t23125_i];
 			{
 				if (!first) {
 					(text..write(separator ?? ""));
@@ -46,10 +46,10 @@ abstract final class StringJoin {
 	static String joinCharIEnumerable(int separator, List<String?> values) {
 		StringBuffer text = StringBuffer();
 		bool first = true;
-		List<String?> t22121_l = values;
-		int t22122_n = t22121_l.length;
-		for (int t22123_i = 0; t22123_i < t22122_n; t22123_i++) {
-			String? value = t22121_l[t22123_i];
+		List<String?> t23126_l = values;
+		int t23127_n = t23126_l.length;
+		for (int t23128_i = 0; t23128_i < t23127_n; t23128_i++) {
+			String? value = t23126_l[t23128_i];
 			{
 				if (!first) {
 					(text..writeCharCode(separator));
@@ -64,10 +64,10 @@ abstract final class StringJoin {
 	static String joinBuilders(int separator, List<StringBuffer?> values) {
 		StringBuffer text = StringBuffer();
 		bool first = true;
-		List<StringBuffer?> t22124_l = values;
-		int t22125_n = t22124_l.length;
-		for (int t22126_i = 0; t22126_i < t22125_n; t22126_i++) {
-			StringBuffer? value = t22124_l[t22126_i];
+		List<StringBuffer?> t23129_l = values;
+		int t23130_n = t23129_l.length;
+		for (int t23131_i = 0; t23131_i < t23130_n; t23131_i++) {
+			StringBuffer? value = t23129_l[t23131_i];
 			{
 				if (!first) {
 					(text..writeCharCode(separator));

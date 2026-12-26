@@ -16,52 +16,52 @@ abstract final class FlowchartText {
 		PooledChars second = PooledChars.ofInt(body_n + 1);
 		try {
 			FlowchartText.foldLineBreaks(body_a, body_o, body_n, first);
-			int t11403_p = first.asSpan();
-			Uint16List t11400_a = first._items ?? emptyU16;
-			int t11401_o = t11403_p ~/ 67108864;
-			int t11402_n = t11403_p % 67108864;
-			FlowchartText.quoteTagAttributes(t11400_a, t11401_o, t11402_n, second);
+			int t11275_p = first.asSpan();
+			Uint16List t11272_a = first._items ?? emptyU16;
+			int t11273_o = t11275_p ~/ 67108864;
+			int t11274_n = t11275_p % 67108864;
+			FlowchartText.quoteTagAttributes(t11272_a, t11273_o, t11274_n, second);
 			first.truncate(0);
-			int t11407_p = second.asSpan();
-			Uint16List t11404_a = second._items ?? emptyU16;
-			int t11405_o = t11407_p ~/ 67108864;
-			int t11406_n = t11407_p % 67108864;
-			FlowchartText.removeDirectives(t11404_a, t11405_o, t11406_n, first);
+			int t11279_p = second.asSpan();
+			Uint16List t11276_a = second._items ?? emptyU16;
+			int t11277_o = t11279_p ~/ 67108864;
+			int t11278_n = t11279_p % 67108864;
+			FlowchartText.removeDirectives(t11276_a, t11277_o, t11278_n, first);
 			second.truncate(0);
 			if (keepComments) {
-				int t11411_p = first.asSpan();
-				Uint16List t11408_a = first._items ?? emptyU16;
-				int t11409_o = t11411_p ~/ 67108864;
-				int t11410_n = t11411_p % 67108864;
-				second.addRange(t11408_a, t11409_o, t11410_n);
+				int t11283_p = first.asSpan();
+				Uint16List t11280_a = first._items ?? emptyU16;
+				int t11281_o = t11283_p ~/ 67108864;
+				int t11282_n = t11283_p % 67108864;
+				second.addRange(t11280_a, t11281_o, t11282_n);
 			} else {
-				int t11415_p = first.asSpan();
-				Uint16List t11412_a = first._items ?? emptyU16;
-				int t11413_o = t11415_p ~/ 67108864;
-				int t11414_n = t11415_p % 67108864;
-				FlowchartText.cleanupComments(t11412_a, t11413_o, t11414_n, second);
+				int t11287_p = first.asSpan();
+				Uint16List t11284_a = first._items ?? emptyU16;
+				int t11285_o = t11287_p ~/ 67108864;
+				int t11286_n = t11287_p % 67108864;
+				FlowchartText.cleanupComments(t11284_a, t11285_o, t11286_n, second);
 			}
 			if (!foldSpaceAfterBraces) {
-				int t11419_p = second.asSpan();
-				Uint16List t11416_a = second._items ?? emptyU16;
-				int t11417_o = t11419_p ~/ 67108864;
-				int t11418_n = t11419_p % 67108864;
-				FlowchartText.encodeEntities(t11416_a, t11417_o, t11418_n, output);
+				int t11291_p = second.asSpan();
+				Uint16List t11288_a = second._items ?? emptyU16;
+				int t11289_o = t11291_p ~/ 67108864;
+				int t11290_n = t11291_p % 67108864;
+				FlowchartText.encodeEntities(t11288_a, t11289_o, t11290_n, output);
 				output.add(10);
 				return;
 			}
 			first.truncate(0);
-			int t11423_p = second.asSpan();
-			Uint16List t11420_a = second._items ?? emptyU16;
-			int t11421_o = t11423_p ~/ 67108864;
-			int t11422_n = t11423_p % 67108864;
-			FlowchartText.encodeEntities(t11420_a, t11421_o, t11422_n, first);
+			int t11295_p = second.asSpan();
+			Uint16List t11292_a = second._items ?? emptyU16;
+			int t11293_o = t11295_p ~/ 67108864;
+			int t11294_n = t11295_p % 67108864;
+			FlowchartText.encodeEntities(t11292_a, t11293_o, t11294_n, first);
 			first.add(10);
-			int t11427_p = first.asSpan();
-			Uint16List t11424_a = first._items ?? emptyU16;
-			int t11425_o = t11427_p ~/ 67108864;
-			int t11426_n = t11427_p % 67108864;
-			FlowchartText.foldSpaceAfterBraces(t11424_a, t11425_o, t11426_n, output, keepComments);
+			int t11299_p = first.asSpan();
+			Uint16List t11296_a = first._items ?? emptyU16;
+			int t11297_o = t11299_p ~/ 67108864;
+			int t11298_n = t11299_p % 67108864;
+			FlowchartText.foldSpaceAfterBraces(t11296_a, t11297_o, t11298_n, output, keepComments);
 		} finally {
 			first.dispose();
 			second.dispose();
@@ -81,32 +81,32 @@ abstract final class FlowchartText {
 			int rest_n = text_n - at;
 			if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("\ufb02\u00b0\u00b0"), 0, 3)) {
 				output.add(35);
-				int t11428_o = rest_o + "\ufb02\u00b0\u00b0".length;
-				int t11429_n = rest_n - "\ufb02\u00b0\u00b0".length;
+				int t11300_o = rest_o + "\ufb02\u00b0\u00b0".length;
+				int t11301_n = rest_n - "\ufb02\u00b0\u00b0".length;
 				text_a = rest_a;
-				text_o = t11428_o;
-				text_n = t11429_n;
+				text_o = t11300_o;
+				text_n = t11301_n;
 			} else if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("\ufb02\u00b0"), 0, 2)) {
 				output.add(35);
-				int t11430_o = rest_o + "\ufb02\u00b0".length;
-				int t11431_n = rest_n - "\ufb02\u00b0".length;
+				int t11302_o = rest_o + "\ufb02\u00b0".length;
+				int t11303_n = rest_n - "\ufb02\u00b0".length;
 				text_a = rest_a;
-				text_o = t11430_o;
-				text_n = t11431_n;
+				text_o = t11302_o;
+				text_n = t11303_n;
 			} else if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("\u00b6\u00df"), 0, 2)) {
 				output.add(59);
-				int t11432_o = rest_o + "\u00b6\u00df".length;
-				int t11433_n = rest_n - "\u00b6\u00df".length;
+				int t11304_o = rest_o + "\u00b6\u00df".length;
+				int t11305_n = rest_n - "\u00b6\u00df".length;
 				text_a = rest_a;
-				text_o = t11432_o;
-				text_n = t11433_n;
+				text_o = t11304_o;
+				text_n = t11305_n;
 			} else {
 				output.add(rest_a[rest_o]);
-				int t11434_o = rest_o + 1;
-				int t11435_n = rest_n - 1;
+				int t11306_o = rest_o + 1;
+				int t11307_n = rest_n - 1;
 				text_a = rest_a;
-				text_o = t11434_o;
-				text_n = t11435_n;
+				text_o = t11306_o;
+				text_n = t11307_n;
 			}
 		}
 		output.addRange(text_a, text_o, text_n);
@@ -121,17 +121,17 @@ abstract final class FlowchartText {
 		while ((at = SpanIndexOf.indexOfCharSpanChar(text_a, text_o, text_n, 13)) >= 0) {
 			output.addRange(text_a, text_o, at);
 			output.add(10);
-			int t11436_o = text_o + (at + 1);
-			int t11437_n = text_n - (at + 1);
+			int t11308_o = text_o + (at + 1);
+			int t11309_n = text_n - (at + 1);
 			text_a = text_a;
-			text_o = t11436_o;
-			text_n = t11437_n;
+			text_o = t11308_o;
+			text_n = t11309_n;
 			if ((!(text_n == 0)) && (text_a[text_o] == 10)) {
-				int t11438_o = text_o + 1;
-				int t11439_n = text_n - 1;
+				int t11310_o = text_o + 1;
+				int t11311_n = text_n - 1;
 				text_a = text_a;
-				text_o = t11438_o;
-				text_n = t11439_n;
+				text_o = t11310_o;
+				text_n = t11311_n;
 			}
 		}
 		output.addRange(text_a, text_o, text_n);
@@ -165,11 +165,11 @@ abstract final class FlowchartText {
 				int end = SpanIndexOf.indexOfCharSpanChar(attributes_a, attributes_o + (quote + 2), attributes_n - (quote + 2), 34);
 				if (end < 0) {
 					output.addRange(attributes_a, attributes_o, quote + 1);
-					int t11440_o = attributes_o + (quote + 1);
-					int t11441_n = attributes_n - (quote + 1);
+					int t11312_o = attributes_o + (quote + 1);
+					int t11313_n = attributes_n - (quote + 1);
 					attributes_a = attributes_a;
-					attributes_o = t11440_o;
-					attributes_n = t11441_n;
+					attributes_o = t11312_o;
+					attributes_n = t11313_n;
 					continue;
 				}
 				output.addRange(attributes_a, attributes_o, quote);
@@ -177,11 +177,11 @@ abstract final class FlowchartText {
 				output.add(39);
 				output.addRange(attributes_a, attributes_o + (quote + 2), end);
 				output.add(39);
-				int t11442_o = attributes_o + (((quote + 2) + end) + 1);
-				int t11443_n = attributes_n - (((quote + 2) + end) + 1);
+				int t11314_o = attributes_o + (((quote + 2) + end) + 1);
+				int t11315_n = attributes_n - (((quote + 2) + end) + 1);
 				attributes_a = attributes_a;
-				attributes_o = t11442_o;
-				attributes_n = t11443_n;
+				attributes_o = t11314_o;
+				attributes_n = t11315_n;
 			}
 			output.addRange(attributes_a, attributes_o, attributes_n);
 			output.add(62);
@@ -199,11 +199,11 @@ abstract final class FlowchartText {
 				output.add(37);
 				length = 1;
 			}
-			int t11444_o = text_o + (at + length);
-			int t11445_n = text_n - (at + length);
+			int t11316_o = text_o + (at + length);
+			int t11317_n = text_n - (at + length);
 			text_a = text_a;
-			text_o = t11444_o;
-			text_n = t11445_n;
+			text_o = t11316_o;
+			text_n = t11317_n;
 		}
 		output.addRange(text_a, text_o, text_n);
 	}
@@ -217,8 +217,8 @@ abstract final class FlowchartText {
 			}
 			int lineEnd = SpanIndexOf.indexOfCharSpanChar(text_a, text_o + content, text_n - content, 10);
 			int next = (lineEnd < 0) ? text_n : ((content + lineEnd) + 1);
-			int t11446_p = 0;
-			bool isComment = (CharSpan.startsWithCharSpanCharSpan(text_a, text_o + content, text_n - content, chars("%%"), 0, 2) && ((content + 2) < text_n)) && ((!((t11446_p = text_a[text_o + (content + 2)]) == 123)) && (!(t11446_p == 10)));
+			int t11318_p = 0;
+			bool isComment = (CharSpan.startsWithCharSpanCharSpan(text_a, text_o + content, text_n - content, chars("%%"), 0, 2) && ((content + 2) < text_n)) && ((!((t11318_p = text_a[text_o + (content + 2)]) == 123)) && (!(t11318_p == 10)));
 			if (!isComment) {
 				output.addRange(text_a, text_o + lineStart, next - lineStart);
 			}
@@ -229,18 +229,18 @@ abstract final class FlowchartText {
 			start++;
 		}
 		if (start > 0) {
-			int t11450_p = output.asSpan();
-			Uint16List t11447_a = output._items ?? emptyU16;
-			int t11448_o = t11450_p ~/ 67108864;
-			int t11449_n = t11450_p % 67108864;
-			Uint16List kept_a = t11447_a;
-			int kept_o = t11448_o + start;
-			int kept_n = t11449_n - start;
-			int t11454_p = output.asSpan();
-			Uint16List t11451_a = output._items ?? emptyU16;
-			int t11452_o = t11454_p ~/ 67108864;
-			int t11453_n = t11454_p % 67108864;
-			t11451_a.setRange(t11452_o, t11452_o + kept_n, kept_a, kept_o);
+			int t11322_p = output.asSpan();
+			Uint16List t11319_a = output._items ?? emptyU16;
+			int t11320_o = t11322_p ~/ 67108864;
+			int t11321_n = t11322_p % 67108864;
+			Uint16List kept_a = t11319_a;
+			int kept_o = t11320_o + start;
+			int kept_n = t11321_n - start;
+			int t11326_p = output.asSpan();
+			Uint16List t11323_a = output._items ?? emptyU16;
+			int t11324_o = t11326_p ~/ 67108864;
+			int t11325_n = t11326_p % 67108864;
+			t11323_a.setRange(t11324_o, t11324_o + kept_n, kept_a, kept_o);
 			output.truncate(kept_n);
 		}
 	}
@@ -262,11 +262,11 @@ abstract final class FlowchartText {
 					line.addRange(segment_a, segment_o, segment_n);
 					FlowchartText.dropSemicolon(line, "style");
 					FlowchartText.dropSemicolon(line, "classDef");
-					int t11459_p = line.asSpan();
-					Uint16List t11456_a = line._items ?? emptyU16;
-					int t11457_o = t11459_p ~/ 67108864;
-					int t11458_n = t11459_p % 67108864;
-					FlowchartText.replaceEntities(t11456_a, t11457_o, t11458_n, output);
+					int t11331_p = line.asSpan();
+					Uint16List t11328_a = line._items ?? emptyU16;
+					int t11329_o = t11331_p ~/ 67108864;
+					int t11330_n = t11331_p % 67108864;
+					FlowchartText.replaceEntities(t11328_a, t11329_o, t11330_n, output);
 				} else {
 					output.addRange(segment_a, segment_o, segment_n);
 				}
@@ -274,11 +274,11 @@ abstract final class FlowchartText {
 					return;
 				}
 				output.add(text_a[text_o + end]);
-				int t11460_o = text_o + (end + 1);
-				int t11461_n = text_n - (end + 1);
+				int t11332_o = text_o + (end + 1);
+				int t11333_n = text_n - (end + 1);
 				text_a = text_a;
-				text_o = t11460_o;
-				text_n = t11461_n;
+				text_o = t11332_o;
+				text_n = t11333_n;
 			}
 		} finally {
 			line.dispose();
@@ -320,35 +320,35 @@ abstract final class FlowchartText {
 			}
 			if (((nameEnd == (at + 1)) || (nameEnd == text_n)) || (text_a[text_o + nameEnd] != 59)) {
 				output.add(35);
-				int t11462_o = text_o + (at + 1);
-				int t11463_n = text_n - (at + 1);
+				int t11334_o = text_o + (at + 1);
+				int t11335_n = text_n - (at + 1);
 				text_a = text_a;
-				text_o = t11462_o;
-				text_n = t11463_n;
+				text_o = t11334_o;
+				text_n = t11335_n;
 				continue;
 			}
 			Uint16List name_a = text_a;
 			int name_o = text_o + (at + 1);
 			int name_n = nameEnd - (at + 1);
-			Uint16List t11464_a = chars(FlowchartText.isDigits(name_a, name_o, name_n) ? "\ufb02\u00b0\u00b0" : "\ufb02\u00b0");
-			output.addRange(t11464_a, 0, t11464_a.length);
+			Uint16List t11336_a = chars(FlowchartText.isDigits(name_a, name_o, name_n) ? "\ufb02\u00b0\u00b0" : "\ufb02\u00b0");
+			output.addRange(t11336_a, 0, t11336_a.length);
 			output.addRange(name_a, name_o, name_n);
 			output.addRange(chars("\u00b6\u00df"), 0, 2);
-			int t11465_o = text_o + (nameEnd + 1);
-			int t11466_n = text_n - (nameEnd + 1);
+			int t11337_o = text_o + (nameEnd + 1);
+			int t11338_n = text_n - (nameEnd + 1);
 			text_a = text_a;
-			text_o = t11465_o;
-			text_n = t11466_n;
+			text_o = t11337_o;
+			text_n = t11338_n;
 		}
 		output.addRange(text_a, text_o, text_n);
 	}
 
 	static bool isDigits(Uint16List text_a, int text_o, int text_n) {
-		Uint16List t11467_a = text_a;
-		int t11468_o = text_o;
-		int t11469_n = text_n;
-		for (int t11470_i = 0; t11470_i < t11469_n; t11470_i++) {
-			int c = t11467_a[t11468_o + t11470_i];
+		Uint16List t11339_a = text_a;
+		int t11340_o = text_o;
+		int t11341_n = text_n;
+		for (int t11342_i = 0; t11342_i < t11341_n; t11342_i++) {
+			int c = t11339_a[t11340_o + t11342_i];
 			{
 				if (!CharIsAscii.isAsciiDigit(c)) {
 					return false;
@@ -374,19 +374,19 @@ abstract final class FlowchartText {
 				spaceEnd++;
 			}
 			if (lastBreak < 0) {
-				int t11471_o = text_o + (at + 1);
-				int t11472_n = text_n - (at + 1);
+				int t11343_o = text_o + (at + 1);
+				int t11344_n = text_n - (at + 1);
 				text_a = text_a;
-				text_o = t11471_o;
-				text_n = t11472_n;
+				text_o = t11343_o;
+				text_n = t11344_n;
 				continue;
 			}
 			output.add(10);
-			int t11473_o = text_o + (lastBreak + 1);
-			int t11474_n = text_n - (lastBreak + 1);
+			int t11345_o = text_o + (lastBreak + 1);
+			int t11346_n = text_n - (lastBreak + 1);
 			text_a = text_a;
-			text_o = t11473_o;
-			text_n = t11474_n;
+			text_o = t11345_o;
+			text_n = t11346_n;
 		}
 		output.addRange(text_a, text_o, text_n);
 	}

@@ -20,10 +20,10 @@ final class ClassData {
 
 	static bool mayFail(ClassDocument document) {
 		bool mayFail(List<ClassStatement> statements) {
-			List<ClassStatement> t7896_l = statements;
-			int t7897_n = t7896_l.length;
-			for (int t7898_i = 0; t7898_i < t7897_n; t7898_i++) {
-				ClassStatement statement = t7896_l[t7898_i];
+			List<ClassStatement> t7948_l = statements;
+			int t7949_n = t7948_l.length;
+			for (int t7950_i = 0; t7950_i < t7949_n; t7950_i++) {
+				ClassStatement statement = t7948_l[t7950_i];
 				{
 					ClassMemberStatement? unreadable = null;
 					ClassDefinition? definition = null;
@@ -31,29 +31,29 @@ final class ClassData {
 					ClassMemberStatement? member = null;
 					ClassDefinition? withMembers = null;
 					ClassNamespace? space = null;
-					ClassStatement t7899_s = statement;
-					if (t7899_s is ClassAnnotation) {
+					ClassStatement t7951_s = statement;
+					if (t7951_s is ClassAnnotation) {
 						return true;
-					} else if ((((unreadable = t7899_s is ClassMemberStatement ? t7899_s as ClassMemberStatement : null) != null) && (unreadable!.member != null)) && ClassMemberText.isUnreadableMethod(FlowchartLabels.sanitizedString(unreadable!.member!))) {
+					} else if ((((unreadable = t7951_s is ClassMemberStatement ? t7951_s as ClassMemberStatement : null) != null) && (unreadable!.member != null)) && ClassMemberText.isUnreadableMethod(FlowchartLabels.sanitizedString(unreadable!.member!))) {
 						return true;
-					} else if (((definition = t7899_s is ClassDefinition ? t7899_s as ClassDefinition : null) != null) && (ClassData.isBlank(definition!.label) || ClassData.isBlank(definition!.name))) {
+					} else if (((definition = t7951_s is ClassDefinition ? t7951_s as ClassDefinition : null) != null) && (ClassData.isBlank(definition!.label) || ClassData.isBlank(definition!.name))) {
 						return true;
-					} else if (((relation = t7899_s is ClassRelation ? t7899_s as ClassRelation : null) != null) && (ClassData.isBlank(relation!.from) || ClassData.isBlank(relation!.to))) {
+					} else if (((relation = t7951_s is ClassRelation ? t7951_s as ClassRelation : null) != null) && (ClassData.isBlank(relation!.from) || ClassData.isBlank(relation!.to))) {
 						return true;
-					} else if (((member = t7899_s is ClassMemberStatement ? t7899_s as ClassMemberStatement : null) != null) && ClassData.isBlank(member!.className)) {
+					} else if (((member = t7951_s is ClassMemberStatement ? t7951_s as ClassMemberStatement : null) != null) && ClassData.isBlank(member!.className)) {
 						return true;
-					} else if (((withMembers = t7899_s is ClassDefinition ? t7899_s as ClassDefinition : null) != null) && (withMembers!.members != null)) {
-						List<String> t7902_l = withMembers!.members!;
-						int t7903_n = t7902_l.length;
-						for (int t7904_i = 0; t7904_i < t7903_n; t7904_i++) {
-							String member = t7902_l[t7904_i];
+					} else if (((withMembers = t7951_s is ClassDefinition ? t7951_s as ClassDefinition : null) != null) && (withMembers!.members != null)) {
+						List<String> t7954_l = withMembers!.members!;
+						int t7955_n = t7954_l.length;
+						for (int t7956_i = 0; t7956_i < t7955_n; t7956_i++) {
+							String member = t7954_l[t7956_i];
 							{
 								if (ClassMemberText.isUnreadableMethod(member)) {
 									return true;
 								}
 							}
 						}
-					} else if (((space = t7899_s is ClassNamespace ? t7899_s as ClassNamespace : null) != null) && mayFail(space!.statements)) {
+					} else if (((space = t7951_s is ClassNamespace ? t7951_s as ClassNamespace : null) != null) && mayFail(space!.statements)) {
 						return true;
 					}
 				}
@@ -74,11 +74,11 @@ final class ClassData {
 		if (data.readList(document.statements)) {
 			for (final ClassDataNode node in data.classes.values) {
 				{
-					int t7908_p = ClassLexer.trim(chars(node.text), 0, node.text.length);
-					Uint16List t7905_a = chars(node.text);
-					int t7906_o = t7908_p ~/ 67108864;
-					int t7907_n = t7908_p % 67108864;
-					if (t7907_n == 0) {
+					int t7960_p = ClassLexer.trim(chars(node.text), 0, node.text.length);
+					Uint16List t7957_a = chars(node.text);
+					int t7958_o = t7960_p ~/ 67108864;
+					int t7959_n = t7960_p % 67108864;
+					if (t7959_n == 0) {
 						data.error = "The class ${node.id} has a blank name, which mermaid.js cannot draw.";
 						break;
 					}
@@ -89,22 +89,22 @@ final class ClassData {
 	}
 
 	static bool isBlank(String? text) {
-		bool t7913_b = text != null;
-		if (t7913_b) {
-			int t7912_p = ClassLexer.trim(chars(text!), 0, text!.length);
-			Uint16List t7909_a = chars(text!);
-			int t7910_o = t7912_p ~/ 67108864;
-			int t7911_n = t7912_p % 67108864;
-			t7913_b = t7911_n == 0;
+		bool t7965_b = text != null;
+		if (t7965_b) {
+			int t7964_p = ClassLexer.trim(chars(text!), 0, text!.length);
+			Uint16List t7961_a = chars(text!);
+			int t7962_o = t7964_p ~/ 67108864;
+			int t7963_n = t7964_p % 67108864;
+			t7965_b = t7963_n == 0;
 		}
-		return t7913_b;
+		return t7965_b;
 	}
 
 	bool readList(List<ClassStatement> statements) {
-		List<ClassStatement> t7914_l = statements;
-		int t7915_n = t7914_l.length;
-		for (int t7916_i = 0; t7916_i < t7915_n; t7916_i++) {
-			ClassStatement statement = t7914_l[t7916_i];
+		List<ClassStatement> t7966_l = statements;
+		int t7967_n = t7966_l.length;
+		for (int t7968_i = 0; t7968_i < t7967_n; t7968_i++) {
+			ClassStatement statement = t7966_l[t7968_i];
 			{
 				if (!this.readClassStatement(statement)) {
 					return false;
@@ -126,21 +126,21 @@ final class ClassData {
 		ClassStyleDefinition? definition_2 = null;
 		ClassCssClass? cssClass = null;
 		ClassDirection? direction = null;
-		ClassStatement t7917_s = statement;
-		if ((relation = t7917_s is ClassRelation ? t7917_s as ClassRelation : null) != null) {
+		ClassStatement t7969_s = statement;
+		if ((relation = t7969_s is ClassRelation ? t7969_s as ClassRelation : null) != null) {
 			this.addRelation(relation!);
 			return true;
-		} else if ((definition = t7917_s is ClassDefinition ? t7917_s as ClassDefinition : null) != null) {
+		} else if ((definition = t7969_s is ClassDefinition ? t7969_s as ClassDefinition : null) != null) {
 			return this.readDefinition(definition!);
-		} else if (((memberStatement = t7917_s is ClassMemberStatement ? t7917_s as ClassMemberStatement : null) != null) && (memberStatement!.member != null)) {
-			(int, int) t7919_t = ClassMemberPosition.ofNullableClassMemberPositionString(memberStatement!.memberPosition, memberStatement!.member!);
-			int position_1 = t7919_t.$1;
-			int position_2 = t7919_t.$2;
+		} else if (((memberStatement = t7969_s is ClassMemberStatement ? t7969_s as ClassMemberStatement : null) != null) && (memberStatement!.member != null)) {
+			(int, int) t7971_t = ClassMemberPosition.ofNullableClassMemberPositionString(memberStatement!.memberPosition, memberStatement!.member!);
+			int position_1 = t7971_t.$1;
+			int position_2 = t7971_t.$2;
 			String cleaned = this.sanitizedMember(memberStatement!.member!, ClassData.splitClassName(memberStatement!.className).$1, (position_1, position_2));
 			return this.addMember(memberStatement!.className, cleaned, null);
-		} else if (t7917_s is ClassMemberStatement) {
+		} else if (t7969_s is ClassMemberStatement) {
 			return true;
-		} else if ((annotation = t7917_s is ClassAnnotation ? t7917_s as ClassAnnotation : null) != null) {
+		} else if ((annotation = t7969_s is ClassAnnotation ? t7969_s as ClassAnnotation : null) != null) {
 			List<ClassDataNode?> annotated = List<ClassDataNode?>.filled(1, null);
 			if (!(dictionaryTryGetValue<String, ClassDataNode>(this.classes, ClassData.splitClassName(annotation!.className).$1, annotated, null))) {
 				this.error = "Cannot read properties of undefined (reading 'annotations')";
@@ -148,34 +148,34 @@ final class ClassData {
 			}
 			annotated[0]!.annotations.add(annotation!.annotation);
 			return true;
-		} else if ((space = t7917_s is ClassNamespace ? t7917_s as ClassNamespace : null) != null) {
+		} else if ((space = t7969_s is ClassNamespace ? t7969_s as ClassNamespace : null) != null) {
 			return this.readNamespace(space!);
-		} else if ((note = t7917_s is ClassNote ? t7917_s as ClassNote : null) != null) {
+		} else if ((note = t7969_s is ClassNote ? t7969_s as ClassNote : null) != null) {
 			this.addNote(note!);
 			return true;
-		} else if ((interaction = t7917_s is ClassInteraction ? t7917_s as ClassInteraction : null) != null) {
+		} else if ((interaction = t7969_s is ClassInteraction ? t7969_s as ClassInteraction : null) != null) {
 			this.readInteraction(interaction!);
 			return true;
-		} else if ((style = t7917_s is ClassStyle ? t7917_s as ClassStyle : null) != null) {
+		} else if ((style = t7969_s is ClassStyle ? t7969_s as ClassStyle : null) != null) {
 			List<ClassDataNode?> styled = List<ClassDataNode?>.filled(1, null);
 			if (dictionaryTryGetValue<String, ClassDataNode>(this.classes, style!.id, styled, null)) {
-				List<String> t7920_l = style!.styles;
-				int t7921_n = t7920_l.length;
-				for (int t7922_i = 0; t7922_i < t7921_n; t7922_i++) {
-					String s = t7920_l[t7922_i];
+				List<String> t7972_l = style!.styles;
+				int t7973_n = t7972_l.length;
+				for (int t7974_i = 0; t7974_i < t7973_n; t7974_i++) {
+					String s = t7972_l[t7974_i];
 					{
 						listAddRange(styled[0]!.styles, s.split(String.fromCharCode(44)).cast<String>());
 					}
 				}
 			}
 			return true;
-		} else if ((definition_2 = t7917_s is ClassStyleDefinition ? t7917_s as ClassStyleDefinition : null) != null) {
+		} else if ((definition_2 = t7969_s is ClassStyleDefinition ? t7969_s as ClassStyleDefinition : null) != null) {
 			this.defineClass(definition_2!);
 			return true;
-		} else if ((cssClass = t7917_s is ClassCssClass ? t7917_s as ClassCssClass : null) != null) {
+		} else if ((cssClass = t7969_s is ClassCssClass ? t7969_s as ClassCssClass : null) != null) {
 			this.setCssClass(cssClass!.ids, cssClass!.className);
 			return true;
-		} else if ((direction = t7917_s is ClassDirection ? t7917_s as ClassDirection : null) != null) {
+		} else if ((direction = t7969_s is ClassDirection ? t7969_s as ClassDirection : null) != null) {
 			this.direction = direction!.direction;
 			return true;
 		} else {
@@ -214,39 +214,39 @@ final class ClassData {
 		String id = this.addNamespace(space.name, space.label);
 		List<String> classes = <String>[];
 		List<String> notes = <String>[];
-		List<ClassStatement> t7928_l = space.statements;
-		int t7929_n = t7928_l.length;
-		for (int t7930_i = 0; t7930_i < t7929_n; t7930_i++) {
-			ClassStatement statement = t7928_l[t7930_i];
+		List<ClassStatement> t7980_l = space.statements;
+		int t7981_n = t7980_l.length;
+		for (int t7982_i = 0; t7982_i < t7981_n; t7982_i++) {
+			ClassStatement statement = t7980_l[t7982_i];
 			{
 				int noteCount = this.notes.length;
 				if (!this.readClassStatement(statement)) {
 					return false;
 				}
 				ClassDefinition? definition = null;
-				ClassStatement t7931_s = statement;
-				if ((definition = t7931_s is ClassDefinition ? t7931_s as ClassDefinition : null) != null) {
+				ClassStatement t7983_s = statement;
+				if ((definition = t7983_s is ClassDefinition ? t7983_s as ClassDefinition : null) != null) {
 					classes.add(definition!.name);
-				} else if ((t7931_s is ClassNote) && (this.notes.length > noteCount)) {
+				} else if ((t7983_s is ClassNote) && (this.notes.length > noteCount)) {
 					notes.add(this.notes[this.notes.length - 1].id);
 				}
 			}
 		}
 		ClassDataNamespace target = dictionaryGet<String, ClassDataNamespace>(this.namespaces, id);
-		List<String> t7932_l = classes;
-		int t7933_n = t7932_l.length;
-		for (int t7934_i = 0; t7934_i < t7933_n; t7934_i++) {
-			String name = t7932_l[t7934_i];
+		List<String> t7984_l = classes;
+		int t7985_n = t7984_l.length;
+		for (int t7986_i = 0; t7986_i < t7985_n; t7986_i++) {
+			String name = t7984_l[t7986_i];
 			{
 				ClassDataNode node = dictionaryGet<String, ClassDataNode>(this.classes, ClassData.splitClassName(name).$1);
 				node.parent = id;
 				target.classes.add(node.id);
 			}
 		}
-		List<String> t7935_l = notes;
-		int t7936_n = t7935_l.length;
-		for (int t7937_i = 0; t7937_i < t7936_n; t7937_i++) {
-			String noteId = t7935_l[t7937_i];
+		List<String> t7987_l = notes;
+		int t7988_n = t7987_l.length;
+		for (int t7989_i = 0; t7989_i < t7988_n; t7989_i++) {
+			String noteId = t7987_l[t7989_i];
 			{
 				ClassDataNote note = ListMembers.find<ClassDataNote>(this.notes, (ClassDataNote n) => n.id == noteId)!;
 				note.parent = id;
@@ -267,9 +267,9 @@ final class ClassData {
 	}
 
 	void addClass(String id) {
-		(String, String) t7938_t = ClassData.splitClassName(id);
-		String? name = t7938_t.$1;
-		String? type = t7938_t.$2;
+		(String, String) t7990_t = ClassData.splitClassName(id);
+		String? name = t7990_t.$1;
+		String? type = t7990_t.$2;
 		if (this.classes.containsKey(name!)) {
 			return;
 		}
@@ -306,10 +306,10 @@ final class ClassData {
 		}
 		List<Range> removed = <Range>[];
 		String sanitized = FlowchartLabels.sanitizedStringList(text, removed);
-		List<Range> t7940_l = removed;
-		int t7941_n = t7940_l.length;
-		for (int t7942_i = 0; t7942_i < t7941_n; t7942_i++) {
-			Range range = t7940_l[t7942_i];
+		List<Range> t7992_l = removed;
+		int t7993_n = t7992_l.length;
+		for (int t7994_i = 0; t7994_i < t7993_n; t7994_i++) {
+			Range range = t7992_l[t7994_i];
 			{
 				this._context!.report(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(1, ClassData.removedWarning(text, range, className), position.$1, position.$2));
 			}
@@ -329,8 +329,8 @@ final class ClassData {
 			return null;
 		}
 		int word = start;
-		int t7944_p;
-		while ((word > 0) && (CharCategory.isLetterOrDigit(text.codeUnitAt(word - 1)) || (((t7944_p = text.codeUnitAt(word - 1)) == 95) || (t7944_p == 46)))) {
+		int t7996_p;
+		while ((word > 0) && (CharCategory.isLetterOrDigit(text.codeUnitAt(word - 1)) || (((t7996_p = text.codeUnitAt(word - 1)) == 95) || (t7996_p == 46)))) {
 			word--;
 		}
 		if (word == start) {
@@ -367,31 +367,31 @@ final class ClassData {
 		String? from = null;
 		String? to = null;
 		String? label = null;
-		ClassDataRelation t7945_new = ClassDataRelation(ClassData.splitClassName(id1).$1, ClassData.splitClassName(id2).$1);
-		t7945_new.title1 = ((from = relation.fromCardinality) != null) ? ClassMemberText.trim(from!) : "none";
-		t7945_new.title2 = ((to = relation.toCardinality) != null) ? ClassMemberText.trim(to!) : "none";
-		t7945_new.type1 = type1;
-		t7945_new.type2 = type2;
-		t7945_new.line = relation.line;
-		t7945_new.title = ((label = relation.label) != null) ? FlowchartLabels.sanitizedString(label!) : null;
-		this.relations.add(t7945_new);
+		ClassDataRelation t7997_new = ClassDataRelation(ClassData.splitClassName(id1).$1, ClassData.splitClassName(id2).$1);
+		t7997_new.title1 = ((from = relation.fromCardinality) != null) ? ClassMemberText.trim(from!) : "none";
+		t7997_new.title2 = ((to = relation.toCardinality) != null) ? ClassMemberText.trim(to!) : "none";
+		t7997_new.type1 = type1;
+		t7997_new.type2 = type2;
+		t7997_new.line = relation.line;
+		t7997_new.title = ((label = relation.label) != null) ? FlowchartLabels.sanitizedString(label!) : null;
+		this.relations.add(t7997_new);
 	}
 
 	void addNote(ClassNote note) {
 		int index = this.notes.length;
-		ClassDataNote t7949_new = ClassDataNote("note${index}", note.text, index);
-		t7949_new.class_ = note.className;
-		this.notes.add(t7949_new);
+		ClassDataNote t8001_new = ClassDataNote("note${index}", note.text, index);
+		t8001_new.class_ = note.className;
+		this.notes.add(t8001_new);
 	}
 
 	void readInteraction(ClassInteraction interaction) {
-		int t7950_s = interaction.kind;
-		if ((t7950_s == 0) || (t7950_s == 2)) {
-			List<String?> t7951_a = interaction.className.split(String.fromCharCode(44));
-			int t7952_o = 0;
-			int t7953_n = t7951_a.length;
-			for (int t7954_i = 0; t7954_i < t7953_n; t7954_i++) {
-				String id = t7951_a[t7952_o + t7954_i]!;
+		int t8002_s = interaction.kind;
+		if ((t8002_s == 0) || (t8002_s == 2)) {
+			List<String?> t8003_a = interaction.className.split(String.fromCharCode(44));
+			int t8004_o = 0;
+			int t8005_n = t8003_a.length;
+			for (int t8006_i = 0; t8006_i < t8005_n; t8006_i++) {
+				String id = t8003_a[t8004_o + t8006_i]!;
 				{
 					List<ClassDataNode?> node = List<ClassDataNode?>.filled(1, null);
 					if (dictionaryTryGetValue<String, ClassDataNode>(this.classes, ClassData.splitClassName(id).$1, node, null)) {
@@ -401,11 +401,11 @@ final class ClassData {
 			}
 			this.setCssClass(interaction.className, "clickable");
 		} else {
-			List<String?> t7955_a = interaction.className.split(String.fromCharCode(44));
-			int t7956_o = 0;
-			int t7957_n = t7955_a.length;
-			for (int t7958_i = 0; t7958_i < t7957_n; t7958_i++) {
-				String id = t7955_a[t7956_o + t7958_i]!;
+			List<String?> t8007_a = interaction.className.split(String.fromCharCode(44));
+			int t8008_o = 0;
+			int t8009_n = t8007_a.length;
+			for (int t8010_i = 0; t8010_i < t8009_n; t8010_i++) {
+				String id = t8007_a[t8008_o + t8010_i]!;
 				{
 					List<ClassDataNode?> node = List<ClassDataNode?>.filled(1, null);
 					if (dictionaryTryGetValue<String, ClassDataNode>(this.classes, ClassData.splitClassName(ClassData.digitPrefixed(id)).$1, node, null)) {
@@ -418,11 +418,11 @@ final class ClassData {
 		}
 		String? tooltip = null;
 		if ((tooltip = interaction.tooltip) != null) {
-			List<String?> t7960_a = interaction.className.split(String.fromCharCode(44));
-			int t7961_o = 0;
-			int t7962_n = t7960_a.length;
-			for (int t7963_i = 0; t7963_i < t7962_n; t7963_i++) {
-				String id = t7960_a[t7961_o + t7963_i]!;
+			List<String?> t8012_a = interaction.className.split(String.fromCharCode(44));
+			int t8013_o = 0;
+			int t8014_n = t8012_a.length;
+			for (int t8015_i = 0; t8015_i < t8014_n; t8015_i++) {
+				String id = t8012_a[t8013_o + t8015_i]!;
 				{
 					List<ClassDataNode?> node = List<ClassDataNode?>.filled(1, null);
 					if (dictionaryTryGetValue<String, ClassDataNode>(this.classes, ClassData.splitClassName(id).$1, node, null)) {
@@ -438,11 +438,11 @@ final class ClassData {
 	}
 
 	void setCssClass(String ids, String className) {
-		List<String?> t7964_a = ids.split(String.fromCharCode(44));
-		int t7965_o = 0;
-		int t7966_n = t7964_a.length;
-		for (int t7967_i = 0; t7967_i < t7966_n; t7967_i++) {
-			String id = t7964_a[t7965_o + t7967_i]!;
+		List<String?> t8016_a = ids.split(String.fromCharCode(44));
+		int t8017_o = 0;
+		int t8018_n = t8016_a.length;
+		for (int t8019_i = 0; t8019_i < t8018_n; t8019_i++) {
+			String id = t8016_a[t8017_o + t8019_i]!;
 			{
 				List<ClassDataNode?> node = List<ClassDataNode?>.filled(1, null);
 				if (dictionaryTryGetValue<String, ClassDataNode>(this.classes, ClassData.splitClassName(ClassData.digitPrefixed(id)).$1, node, null)) {
@@ -453,19 +453,19 @@ final class ClassData {
 	}
 
 	void defineClass(ClassStyleDefinition definition) {
-		List<String> t7968_l = definition.names;
-		int t7969_n = t7968_l.length;
-		for (int t7970_i = 0; t7970_i < t7969_n; t7970_i++) {
-			String id = t7968_l[t7970_i];
+		List<String> t8020_l = definition.names;
+		int t8021_n = t8020_l.length;
+		for (int t8022_i = 0; t8022_i < t8021_n; t8022_i++) {
+			String id = t8020_l[t8022_i];
 			{
 				List<ClassDataStyleClass?> styleClass = List<ClassDataStyleClass?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, ClassDataStyleClass>(this.styleClasses, id, styleClass, null))) {
 					this.styleClasses[id] = styleClass[0] = ClassDataStyleClass(id);
 				}
-				List<String> t7971_l = definition.styles;
-				int t7972_n = t7971_l.length;
-				for (int t7973_i = 0; t7973_i < t7972_n; t7973_i++) {
-					String style = t7971_l[t7973_i];
+				List<String> t8023_l = definition.styles;
+				int t8024_n = t8023_l.length;
+				for (int t8025_i = 0; t8025_i < t8024_n; t8025_i++) {
+					String style = t8023_l[t8025_i];
 					{
 						if (style.contains("color")) {
 							int at = style.indexOf("fill");
@@ -477,10 +477,10 @@ final class ClassData {
 				for (final ClassDataNode node in this.classes.values) {
 					{
 						if (node.cssClasses.contains(id)) {
-							List<String> t7974_l = definition.styles;
-							int t7975_n = t7974_l.length;
-							for (int t7976_i = 0; t7976_i < t7975_n; t7976_i++) {
-								String style = t7974_l[t7976_i];
+							List<String> t8026_l = definition.styles;
+							int t8027_n = t8026_l.length;
+							for (int t8028_i = 0; t8028_i < t8027_n; t8028_i++) {
+								String style = t8026_l[t8028_i];
 								{
 									listAddRange(node.styles, style.split(String.fromCharCode(44)).cast<String>());
 								}
@@ -514,10 +514,10 @@ final class ClassData {
 			bool leaf = i == (parts.length - 1);
 			List<ClassDataNamespace?> node = List<ClassDataNamespace?>.filled(1, null);
 			if (!(dictionaryTryGetValue<String, ClassDataNamespace>(this.namespaces, ancestor!, node, null))) {
-				ClassDataNamespace t7977_new = ClassDataNamespace(ancestor!, (leaf && (!((label ?? "").isEmpty))) ? label! : parts[i]!);
-				t7977_new.parent = parent;
-				t7977_new.explicit_ = leaf;
-				this.namespaces[ancestor!] = node[0] = t7977_new;
+				ClassDataNamespace t8029_new = ClassDataNamespace(ancestor!, (leaf && (!((label ?? "").isEmpty))) ? label! : parts[i]!);
+				t8029_new.parent = parent;
+				t8029_new.explicit_ = leaf;
+				this.namespaces[ancestor!] = node[0] = t8029_new;
 			} else if (leaf) {
 				node[0]!.explicit_ = true;
 			}

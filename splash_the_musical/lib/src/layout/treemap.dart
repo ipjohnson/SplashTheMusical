@@ -19,10 +19,10 @@ abstract final class Treemap {
 	}
 
 	static void sortByValue(TreemapNode root) {
-		List<TreemapNode> t2917_l = Treemap.preOrder(root);
-		int t2918_n = t2917_l.length;
-		for (int t2919_i = 0; t2919_i < t2918_n; t2919_i++) {
-			TreemapNode node = t2917_l[t2919_i];
+		List<TreemapNode> t2918_l = Treemap.preOrder(root);
+		int t2919_n = t2918_l.length;
+		for (int t2920_i = 0; t2920_i < t2919_n; t2920_i++) {
+			TreemapNode node = t2918_l[t2920_i];
 			{
 				if (node.hasChildren) {
 					JsSort.sort<TreemapNode>(node.childList, (TreemapNode a, TreemapNode b) => b.value - a.value);
@@ -41,10 +41,10 @@ abstract final class Treemap {
 
 	static List<TreemapNode> leaves(TreemapNode root) {
 		List<TreemapNode> leaves = <TreemapNode>[];
-		List<TreemapNode> t2920_l = Treemap.preOrder(root);
-		int t2921_n = t2920_l.length;
-		for (int t2922_i = 0; t2922_i < t2921_n; t2922_i++) {
-			TreemapNode node = t2920_l[t2922_i];
+		List<TreemapNode> t2921_l = Treemap.preOrder(root);
+		int t2922_n = t2921_l.length;
+		for (int t2923_i = 0; t2923_i < t2922_n; t2923_i++) {
+			TreemapNode node = t2921_l[t2923_i];
 			{
 				if (!node.hasChildren) {
 					leaves.add(node);
@@ -64,19 +64,19 @@ abstract final class Treemap {
 		root.x1 = width;
 		root.y1 = height;
 		List<TreemapNode> nodes = Treemap.preOrder(root);
-		List<TreemapNode> t2923_l = nodes;
-		int t2924_n = t2923_l.length;
-		for (int t2925_i = 0; t2925_i < t2924_n; t2925_i++) {
-			TreemapNode node = t2923_l[t2925_i];
+		List<TreemapNode> t2924_l = nodes;
+		int t2925_n = t2924_l.length;
+		for (int t2926_i = 0; t2926_i < t2925_n; t2926_i++) {
+			TreemapNode node = t2924_l[t2926_i];
 			{
 				Treemap.position(node, (node == root) ? 0.0 : (padding.inner / 2.0), padding, tileRatio);
 			}
 		}
 		if (round) {
-			List<TreemapNode> t2926_l = nodes;
-			int t2927_n = t2926_l.length;
-			for (int t2928_i = 0; t2928_i < t2927_n; t2928_i++) {
-				TreemapNode node = t2926_l[t2928_i];
+			List<TreemapNode> t2927_l = nodes;
+			int t2928_n = t2927_l.length;
+			for (int t2929_i = 0; t2929_i < t2928_n; t2929_i++) {
+				TreemapNode node = t2927_l[t2929_i];
 				{
 					node.x0 = JsMath.round(node.x0);
 					node.y0 = JsMath.round(node.y0);

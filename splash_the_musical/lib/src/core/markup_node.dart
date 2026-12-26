@@ -19,13 +19,13 @@ final class MarkupNode {
 	}
 
 	bool get isText {
-		int t21292_p;
-		return ((t21292_p = this.kind) == 1) || (t21292_p == 2);
+		int t22238_p;
+		return ((t22238_p = this.kind) == 1) || (t22238_p == 2);
 	}
 
 	String get nodeTypeName {
-		int t21293_s;
-		return ((t21293_s = this.kind) == 0) ? "Element" : ((t21293_s == 1) ? "Text" : ((t21293_s == 2) ? "CDATA" : ((t21293_s == 3) ? "Comment" : "ProcessingInstruction")));
+		int t22239_s;
+		return ((t22239_s = this.kind) == 0) ? "Element" : ((t22239_s == 1) ? "Text" : ((t22239_s == 2) ? "CDATA" : ((t22239_s == 3) ? "Comment" : "ProcessingInstruction")));
 	}
 
 	static MarkupNode element(String localName, String namespaceName) {
@@ -50,10 +50,10 @@ final class MarkupNode {
 	}
 
 	MarkupAttribute? attribute(String localName) {
-		List<MarkupAttribute> t21295_l = this.attributes;
-		int t21296_n = t21295_l.length;
-		for (int t21297_i = 0; t21297_i < t21296_n; t21297_i++) {
-			MarkupAttribute attribute = t21295_l[t21297_i];
+		List<MarkupAttribute> t22241_l = this.attributes;
+		int t22242_n = t22241_l.length;
+		for (int t22243_i = 0; t22243_i < t22242_n; t22243_i++) {
+			MarkupAttribute attribute = t22241_l[t22243_i];
 			{
 				if (((!attribute.isNamespaceDeclaration) && (attribute.namespaceName.length == 0)) && (attribute.localName == localName)) {
 					return attribute;
@@ -74,10 +74,10 @@ final class MarkupNode {
 
 	String textValue() {
 		StringBuffer builder = StringBuffer();
-		List<MarkupNode> t21299_l = this.descendantNodesAndSelf();
-		int t21300_n = t21299_l.length;
-		for (int t21301_i = 0; t21301_i < t21300_n; t21301_i++) {
-			MarkupNode node = t21299_l[t21301_i];
+		List<MarkupNode> t22245_l = this.descendantNodesAndSelf();
+		int t22246_n = t22245_l.length;
+		for (int t22247_i = 0; t22247_i < t22246_n; t22247_i++) {
+			MarkupNode node = t22245_l[t22247_i];
 			{
 				if (node.isText) {
 					(builder..write(node.value ?? ""));

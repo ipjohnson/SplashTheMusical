@@ -8,11 +8,11 @@ final class GitLexer {
 	int _source_n = 0;
 
 	GitLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t12308_o = source_o;
-		int t12309_n = source_n;
+		int t12201_o = source_o;
+		int t12202_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t12308_o;
-		this._source_n = t12309_n;
+		this._source_o = t12201_o;
+		this._source_n = t12202_n;
 	}
 
 	GitLexer();
@@ -39,9 +39,9 @@ final class GitLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t12310_p;
-				if ((t12310_p = kind[0]) != null) {
-					tokens.add(GitToken.ofGitTokenKindIntInt(t12310_p!, at, length[0]));
+				int? t12203_p;
+				if ((t12203_p = kind[0]) != null) {
+					tokens.add(GitToken.ofGitTokenKindIntInt(t12203_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -51,9 +51,9 @@ final class GitLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t12311_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t12311_t.$1;
-				int column = t12311_t.$2;
+				(int, int) t12204_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t12204_t.$1;
+				int column = t12204_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -78,17 +78,17 @@ final class GitLexer {
 		int text_n = this._source_n - at;
 		kind[0] = null;
 		length[0] = 0;
-		int t12312_p;
-		while ((length[0] < text_n) && (((t12312_p = text_a[text_o + length[0]]) == 32) || (t12312_p == 9))) {
+		int t12205_p;
+		while ((length[0] < text_n) && (((t12205_p = text_a[text_o + length[0]]) == 32) || (t12205_p == 9))) {
 			length[0]++;
 		}
 		if (length[0] > 0) {
 			return true;
 		}
 		for (int index = 0; index < 21; index++) {
-			(String, int) t12313_t = GitLexer.keyword(index);
-			String? keyword = t12313_t.$1;
-			int keywordKind = t12313_t.$2;
+			(String, int) t12206_t = GitLexer.keyword(index);
+			String? keyword = t12206_t.$1;
+			int keywordKind = t12206_t.$2;
 			if (!CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars(keyword!), 0, keyword!.length)) {
 				continue;
 			}
@@ -128,8 +128,8 @@ final class GitLexer {
 			kind[0] = 25;
 			return true;
 		}
-		int t12314_p;
-		if (((t12314_p = text_a[text_o]) == 10) || (t12314_p == 13)) {
+		int t12207_p;
+		if (((t12207_p = text_a[text_o]) == 10) || (t12207_p == 13)) {
 			kind[0] = 26;
 			length[0] = CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("\r\n"), 0, 2) ? 2 : 1;
 			return true;
@@ -149,10 +149,10 @@ final class GitLexer {
 			return 0;
 		}
 		int length = 1;
-		int t12315_p;
-		for (int at = 1; (at < text_n) && (GitLexer.isWord(text_a[text_o + at]) || ((((t12315_p = text_a[text_o + at]) == 45) || (t12315_p == 46)) || (t12315_p == 47))); at++) {
-			int t12316_p;
-			if (!(((t12316_p = text_a[text_o + at]) == 46) || (t12316_p == 47))) {
+		int t12208_p;
+		for (int at = 1; (at < text_n) && (GitLexer.isWord(text_a[text_o + at]) || ((((t12208_p = text_a[text_o + at]) == 45) || (t12208_p == 46)) || (t12208_p == 47))); at++) {
+			int t12209_p;
+			if (!(((t12209_p = text_a[text_o + at]) == 46) || (t12209_p == 47))) {
 				length = at + 1;
 			}
 		}

@@ -34,10 +34,10 @@ abstract final class RoughLightPath {
 			final relative_ma = relative_a;
 			final relative_mo = relative_o;
 			try {
-				List<int> t1349_a = List<int>.filled(6, 0);
-				List<int> numbers_a = t1349_a;
+				List<int> t1350_a = List<int>.filled(6, 0);
+				List<int> numbers_a = t1350_a;
 				int numbers_o = 0;
-				int numbers_n = t1349_a.length;
+				int numbers_n = t1350_a.length;
 				RoughLightPathPathState state = RoughLightPathPathState();
 				List<RoughOp> ops = drawing.ops;
 				for (int i = 0; i < ops.length; i++) {
@@ -76,111 +76,111 @@ abstract final class RoughLightPath {
 
 	static bool write(RoughOp item, bool curve, Uint16List destination_a, int destination_o, int destination_n, RoughLightPathPathState state, Uint16List absolute_a, int absolute_o, int absolute_n, Uint16List relative_a, int relative_o, int relative_n, List<int> numbers_a, int numbers_o, int numbers_n) {
 		int count = curve ? 6 : 2;
-		int t1350_s;
-		int letter = ((t1350_s = item.kind) == 0) ? 77 : (curve ? 67 : 76);
-		bool t1381_c;
+		int t1351_s;
+		int letter = ((t1351_s = item.kind) == 0) ? 77 : (curve ? 67 : 76);
+		bool t1382_c;
 		if (curve) {
-			List<int> t1351_r = List<int>.filled(1, 0);
-			t1351_r[0] = numbers_a[numbers_o];
-			bool t1352_v;
+			List<int> t1352_r = List<int>.filled(1, 0);
+			t1352_r[0] = numbers_a[numbers_o];
+			bool t1353_v;
 			try {
-				t1352_v = RoughLightPath.hundredths(item.x1, t1351_r);
+				t1353_v = RoughLightPath.hundredths(item.x1, t1352_r);
 			} finally {
-				numbers_a[numbers_o] = t1351_r[0];
+				numbers_a[numbers_o] = t1352_r[0];
 			}
-			int t1354_b = numbers_o + 1;
-			List<int> t1355_r = List<int>.filled(1, 0);
-			t1355_r[0] = numbers_a[t1354_b];
-			bool t1356_v;
+			int t1355_b = numbers_o + 1;
+			List<int> t1356_r = List<int>.filled(1, 0);
+			t1356_r[0] = numbers_a[t1355_b];
+			bool t1357_v;
 			try {
-				t1356_v = RoughLightPath.hundredths(item.y1, t1355_r);
+				t1357_v = RoughLightPath.hundredths(item.y1, t1356_r);
 			} finally {
-				numbers_a[t1354_b] = t1355_r[0];
+				numbers_a[t1355_b] = t1356_r[0];
 			}
-			int t1358_b = numbers_o + 2;
-			List<int> t1359_r = List<int>.filled(1, 0);
-			t1359_r[0] = numbers_a[t1358_b];
-			bool t1360_v;
+			int t1359_b = numbers_o + 2;
+			List<int> t1360_r = List<int>.filled(1, 0);
+			t1360_r[0] = numbers_a[t1359_b];
+			bool t1361_v;
 			try {
-				t1360_v = RoughLightPath.hundredths(item.x2, t1359_r);
+				t1361_v = RoughLightPath.hundredths(item.x2, t1360_r);
 			} finally {
-				numbers_a[t1358_b] = t1359_r[0];
+				numbers_a[t1359_b] = t1360_r[0];
 			}
-			int t1362_b = numbers_o + 3;
-			List<int> t1363_r = List<int>.filled(1, 0);
-			t1363_r[0] = numbers_a[t1362_b];
-			bool t1364_v;
+			int t1363_b = numbers_o + 3;
+			List<int> t1364_r = List<int>.filled(1, 0);
+			t1364_r[0] = numbers_a[t1363_b];
+			bool t1365_v;
 			try {
-				t1364_v = RoughLightPath.hundredths(item.y2, t1363_r);
+				t1365_v = RoughLightPath.hundredths(item.y2, t1364_r);
 			} finally {
-				numbers_a[t1362_b] = t1363_r[0];
+				numbers_a[t1363_b] = t1364_r[0];
 			}
-			int t1366_b = numbers_o + 4;
-			List<int> t1367_r = List<int>.filled(1, 0);
-			t1367_r[0] = numbers_a[t1366_b];
-			bool t1368_v;
+			int t1367_b = numbers_o + 4;
+			List<int> t1368_r = List<int>.filled(1, 0);
+			t1368_r[0] = numbers_a[t1367_b];
+			bool t1369_v;
 			try {
-				t1368_v = RoughLightPath.hundredths(item.x, t1367_r);
+				t1369_v = RoughLightPath.hundredths(item.x, t1368_r);
 			} finally {
-				numbers_a[t1366_b] = t1367_r[0];
+				numbers_a[t1367_b] = t1368_r[0];
 			}
-			int t1370_b = numbers_o + 5;
-			List<int> t1371_r = List<int>.filled(1, 0);
-			t1371_r[0] = numbers_a[t1370_b];
-			bool t1372_v;
+			int t1371_b = numbers_o + 5;
+			List<int> t1372_r = List<int>.filled(1, 0);
+			t1372_r[0] = numbers_a[t1371_b];
+			bool t1373_v;
 			try {
-				t1372_v = RoughLightPath.hundredths(item.y, t1371_r);
+				t1373_v = RoughLightPath.hundredths(item.y, t1372_r);
 			} finally {
-				numbers_a[t1370_b] = t1371_r[0];
+				numbers_a[t1371_b] = t1372_r[0];
 			}
-			t1381_c = ((((t1352_v & t1356_v) & t1360_v) & t1364_v) & t1368_v) & t1372_v;
+			t1382_c = ((((t1353_v & t1357_v) & t1361_v) & t1365_v) & t1369_v) & t1373_v;
 		} else {
-			List<int> t1374_r = List<int>.filled(1, 0);
-			t1374_r[0] = numbers_a[numbers_o];
-			bool t1375_v;
+			List<int> t1375_r = List<int>.filled(1, 0);
+			t1375_r[0] = numbers_a[numbers_o];
+			bool t1376_v;
 			try {
-				t1375_v = RoughLightPath.hundredths(item.x, t1374_r);
+				t1376_v = RoughLightPath.hundredths(item.x, t1375_r);
 			} finally {
-				numbers_a[numbers_o] = t1374_r[0];
+				numbers_a[numbers_o] = t1375_r[0];
 			}
-			int t1377_b = numbers_o + 1;
-			List<int> t1378_r = List<int>.filled(1, 0);
-			t1378_r[0] = numbers_a[t1377_b];
-			bool t1379_v;
+			int t1378_b = numbers_o + 1;
+			List<int> t1379_r = List<int>.filled(1, 0);
+			t1379_r[0] = numbers_a[t1378_b];
+			bool t1380_v;
 			try {
-				t1379_v = RoughLightPath.hundredths(item.y, t1378_r);
+				t1380_v = RoughLightPath.hundredths(item.y, t1379_r);
 			} finally {
-				numbers_a[t1377_b] = t1378_r[0];
+				numbers_a[t1378_b] = t1379_r[0];
 			}
-			t1381_c = t1375_v & t1379_v;
+			t1382_c = t1376_v & t1380_v;
 		}
-		bool rounded = t1381_c;
+		bool rounded = t1382_c;
 		Uint16List command_a = emptyU16;
 		int command_o = 0;
 		int command_n = 0;
 		if (!rounded) {
-			int t1382_s = RoughLightPath.unrounded(item, curve, letter, absolute_a, absolute_o, absolute_n);
-			int t1383_o = absolute_o;
-			int t1384_n = t1382_s;
+			int t1383_s = RoughLightPath.unrounded(item, curve, letter, absolute_a, absolute_o, absolute_n);
+			int t1384_o = absolute_o;
+			int t1385_n = t1383_s;
 			command_a = absolute_a;
-			command_o = t1383_o;
-			command_n = t1384_n;
+			command_o = t1384_o;
+			command_n = t1385_n;
 			state.Known = false;
 		} else {
 			int absoluteLength = RoughLightPath.command(letter, numbers_a, numbers_o, count, 0, 0, absolute_a, absolute_o, absolute_n);
-			int t1385_o = absolute_o;
-			int t1386_n = absoluteLength;
+			int t1386_o = absolute_o;
+			int t1387_n = absoluteLength;
 			command_a = absolute_a;
-			command_o = t1385_o;
-			command_n = t1386_n;
+			command_o = t1386_o;
+			command_n = t1387_n;
 			if (state.Known) {
 				int relativeLength = RoughLightPath.command(InvariantCase.toLowerInvariantChar(letter), numbers_a, numbers_o, count, state.X, state.Y, relative_a, relative_o, relative_n);
 				if (relativeLength < absoluteLength) {
-					int t1387_o = relative_o;
-					int t1388_n = relativeLength;
+					int t1388_o = relative_o;
+					int t1389_n = relativeLength;
 					command_a = relative_a;
-					command_o = t1387_o;
-					command_n = t1388_n;
+					command_o = t1388_o;
+					command_n = t1389_n;
 				}
 			}
 			state.X = numbers_a[numbers_o + (count - 2)];

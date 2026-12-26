@@ -35,19 +35,19 @@ final class XYChartAxisConfig {
 
 	static XYChartAxisConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		XYChartAxisConfig t6018_new = XYChartAxisConfig();
-		t6018_new.showLabel = ConfigValues.readBoolean(mapping.getItem("showLabel"));
-		t6018_new.labelFontSize = ConfigValues.readNumber(mapping.getItem("labelFontSize"));
-		t6018_new.labelPadding = ConfigValues.readNumber(mapping.getItem("labelPadding"));
-		t6018_new.showTitle = ConfigValues.readBoolean(mapping.getItem("showTitle"));
-		t6018_new.titleFontSize = ConfigValues.readNumber(mapping.getItem("titleFontSize"));
-		t6018_new.titlePadding = ConfigValues.readNumber(mapping.getItem("titlePadding"));
-		t6018_new.showTick = ConfigValues.readBoolean(mapping.getItem("showTick"));
-		t6018_new.tickLength = ConfigValues.readNumber(mapping.getItem("tickLength"));
-		t6018_new.tickWidth = ConfigValues.readNumber(mapping.getItem("tickWidth"));
-		t6018_new.showAxisLine = ConfigValues.readBoolean(mapping.getItem("showAxisLine"));
-		t6018_new.axisLineWidth = ConfigValues.readNumber(mapping.getItem("axisLineWidth"));
-		t6018_new.labelRotation = ConfigValues.readNumber(mapping.getItem("labelRotation"));
-		return t6018_new;
+		XYChartAxisConfig t6058_new = XYChartAxisConfig();
+		t6058_new.showLabel = ConfigValues.readBoolean(mapping.getItem("showLabel"));
+		t6058_new.labelFontSize = ConfigValues.readNumber(mapping.getItem("labelFontSize"));
+		t6058_new.labelPadding = ConfigValues.readNumber(mapping.getItem("labelPadding"));
+		t6058_new.showTitle = ConfigValues.readBoolean(mapping.getItem("showTitle"));
+		t6058_new.titleFontSize = ConfigValues.readNumber(mapping.getItem("titleFontSize"));
+		t6058_new.titlePadding = ConfigValues.readNumber(mapping.getItem("titlePadding"));
+		t6058_new.showTick = ConfigValues.readBoolean(mapping.getItem("showTick"));
+		t6058_new.tickLength = ConfigValues.readNumber(mapping.getItem("tickLength"));
+		t6058_new.tickWidth = ConfigValues.readNumber(mapping.getItem("tickWidth"));
+		t6058_new.showAxisLine = ConfigValues.readBoolean(mapping.getItem("showAxisLine"));
+		t6058_new.axisLineWidth = ConfigValues.readNumber(mapping.getItem("axisLineWidth"));
+		t6058_new.labelRotation = ConfigValues.readNumber(mapping.getItem("labelRotation"));
+		return t6058_new;
 	}
 }

@@ -5,8 +5,8 @@ part of '../../layout.dart';
 abstract final class RoughFiller {
 
 	static RoughOpSet fillPolygons(List<List<RoughPoint?>?> polygonList, RoughOptions o) {
-		String t1281_s;
-		return ((t1281_s = o.fillStyle) == "zigzag") ? ZigZagFiller.fillPolygons(polygonList, o) : ((t1281_s == "cross-hatch") ? RoughFiller.hatchFillPolygons(polygonList, o) : ((t1281_s == "dots") ? DotFiller.fillPolygons(polygonList, o) : ((t1281_s == "dashed") ? DashedFiller.fillPolygons(polygonList, o) : ((t1281_s == "zigzag-line") ? ZigZagLineFiller.fillPolygons(polygonList, o) : RoughFiller.hachureFillPolygons(polygonList, o)))));
+		String t1282_s;
+		return ((t1282_s = o.fillStyle) == "zigzag") ? ZigZagFiller.fillPolygons(polygonList, o) : ((t1282_s == "cross-hatch") ? RoughFiller.hatchFillPolygons(polygonList, o) : ((t1282_s == "dots") ? DotFiller.fillPolygons(polygonList, o) : ((t1282_s == "dashed") ? DashedFiller.fillPolygons(polygonList, o) : ((t1282_s == "zigzag-line") ? ZigZagLineFiller.fillPolygons(polygonList, o) : RoughFiller.hachureFillPolygons(polygonList, o)))));
 	}
 
 	static List<RoughLine> polygonHachureLines(List<List<RoughPoint?>?> polygonList, RoughOptions o) {
@@ -31,12 +31,12 @@ abstract final class RoughFiller {
 
 	static List<RoughOp> renderLines(List<RoughLine> lines, RoughOptions o) {
 		o.budget.add((lines.length * RoughFiller.strokesPerLine(o)).toDouble());
-		int t1282_c = (lines.length * RoughFiller.strokesPerLine(o)) * 2;
+		int t1283_c = (lines.length * RoughFiller.strokesPerLine(o)) * 2;
 		List<RoughOp> ops = <RoughOp>[];
-		List<RoughLine> t1283_l = lines;
-		int t1284_n = t1283_l.length;
-		for (int t1285_i = 0; t1285_i < t1284_n; t1285_i++) {
-			RoughLine line = t1283_l[t1285_i];
+		List<RoughLine> t1284_l = lines;
+		int t1285_n = t1284_l.length;
+		for (int t1286_i = 0; t1286_i < t1285_n; t1286_i++) {
+			RoughLine line = t1284_l[t1286_i];
 			{
 				o.check.tick();
 				RoughRenderer.doubleLineFillOps(line.start.x, line.start.y, line.end.x, line.end.y, o, ops);
@@ -55,9 +55,9 @@ abstract final class RoughFiller {
 
 	static RoughOpSet hatchFillPolygons(List<List<RoughPoint?>?> polygonList, RoughOptions o) {
 		RoughOpSet set = RoughFiller.hachureFillPolygons(polygonList, o);
-		RoughOptions t1286_new = o.copy();
-		t1286_new.hachureAngle = o.hachureAngle + 90.0;
-		RoughOpSet set2 = RoughFiller.hachureFillPolygons(polygonList, t1286_new);
+		RoughOptions t1287_new = o.copy();
+		t1287_new.hachureAngle = o.hachureAngle + 90.0;
+		RoughOpSet set2 = RoughFiller.hachureFillPolygons(polygonList, t1287_new);
 		listAddRange(set.ops, set2.ops);
 		return set;
 	}

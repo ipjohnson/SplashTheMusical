@@ -10,10 +10,10 @@ final class ZenUmlAnimationIds {
 		if (layout == null) {
 			throw ArgumentError("ArgumentNullException: layout");
 		}
-		List<ZenUmlSent> t18043_l = layout.sent;
-		int t18044_n = t18043_l.length;
-		for (int t18045_i = 0; t18045_i < t18044_n; t18045_i++) {
-			ZenUmlSent message = t18043_l[t18045_i];
+		List<ZenUmlSent> t18210_l = layout.sent;
+		int t18211_n = t18210_l.length;
+		for (int t18212_i = 0; t18212_i < t18211_n; t18212_i++) {
+			ZenUmlSent message = t18210_l[t18212_i];
 			{
 				dictionaryTryAdd(this._messages, message.number, this._messages.length);
 				if (message.occurs) {

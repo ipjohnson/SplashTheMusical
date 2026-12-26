@@ -43,10 +43,10 @@ abstract final class GanttTimeFormat {
 			StringBuilderMembers.append(output, specifier, j, i - j);
 			int c = ((++i) < n) ? specifier.codeUnitAt(i) : 0;
 			String pad;
-			int t12051_p;
-			if ((((t12051_p = c) == 45) || (t12051_p == 95)) || (t12051_p == 48)) {
-				int t12052_s;
-				pad = ((t12052_s = c) == 45) ? "" : ((t12052_s == 95) ? " " : "0");
+			int t11944_p;
+			if ((((t11944_p = c) == 45) || (t11944_p == 95)) || (t11944_p == 48)) {
+				int t11945_s;
+				pad = ((t11945_s = c) == 45) ? "" : ((t11945_s == 95) ? " " : "0");
 				c = ((++i) < n) ? specifier.codeUnitAt(i) : 0;
 			} else {
 				pad = (c == 101) ? " " : "0";

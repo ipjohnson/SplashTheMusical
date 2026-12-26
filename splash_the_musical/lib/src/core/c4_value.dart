@@ -56,9 +56,9 @@ final class C4Value {
 	}
 
 	static C4Value wrap(C4Value value) {
-		C4Value t7573_new = value.copy();
-		t7573_new.wrapped = true;
-		return t7573_new;
+		C4Value t7625_new = value.copy();
+		t7625_new.wrapped = true;
+		return t7625_new;
 	}
 
 	String get text {

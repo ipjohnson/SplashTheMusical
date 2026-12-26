@@ -6,11 +6,11 @@ abstract final class RequirementLayoutStep {
 	static const String DiagramType = "requirement";
 
 	static ElkGraph elkInput(RequirementDocument document, DiagramRenderContext context) {
-		(FlowchartMeasure, RequirementDb, List<FlowNode>, List<FlowEdge>) t14235_t = RequirementLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t14235_t.$1;
-		RequirementDb? db = t14235_t.$2;
-		List<FlowNode>? nodes = t14235_t.$3;
-		List<FlowEdge>? edges = t14235_t.$4;
+		(FlowchartMeasure, RequirementDb, List<FlowNode>, List<FlowEdge>) t14404_t = RequirementLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t14404_t.$1;
+		RequirementDb? db = t14404_t.$2;
+		List<FlowNode>? nodes = t14404_t.$3;
+		List<FlowEdge>? edges = t14404_t.$4;
 		return (FlowchartElk(measure!)).input(nodes!, edges!, db!.direction, context.config, null);
 	}
 
@@ -20,9 +20,9 @@ abstract final class RequirementLayoutStep {
 		measure.handDrawn = HandDrawn.for_(config, context);
 		RequirementDb db = RequirementDb.from(document);
 		FontSpec configFont = FontSpec.ofStringDoubleIntFontStyle(StringTrim.trimEndStringChar(config.fontFamily ?? "Arial", 59), config.fontSize ?? 12.0, 400, 0);
-		(List<FlowNode>, List<FlowEdge>) t14236_t = RequirementData.get(db, config.flowchart.curve, configFont);
-		List<FlowNode>? nodes = t14236_t.$1;
-		List<FlowEdge>? edges = t14236_t.$2;
+		(List<FlowNode>, List<FlowEdge>) t14405_t = RequirementData.get(db, config.flowchart.curve, configFont);
+		List<FlowNode>? nodes = t14405_t.$1;
+		List<FlowEdge>? edges = t14405_t.$2;
 		return (measure, db, nodes!, edges!);
 	}
 
@@ -30,11 +30,11 @@ abstract final class RequirementLayoutStep {
 		MermaidConfig config = context.config;
 		StateDiagramConfig state = config.state;
 		FlowchartDiagramConfig flowchart = config.flowchart;
-		(FlowchartMeasure, RequirementDb, List<FlowNode>, List<FlowEdge>) t14237_t = RequirementLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t14237_t.$1;
-		RequirementDb? db = t14237_t.$2;
-		List<FlowNode>? nodes = t14237_t.$3;
-		List<FlowEdge>? edges = t14237_t.$4;
+		(FlowchartMeasure, RequirementDb, List<FlowNode>, List<FlowEdge>) t14406_t = RequirementLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t14406_t.$1;
+		RequirementDb? db = t14406_t.$2;
+		List<FlowNode>? nodes = t14406_t.$3;
+		List<FlowEdge>? edges = t14406_t.$4;
 		FlowchartDagre dagre = FlowchartDagre(measure!, "requirement", flowchart.subGraphTitleMargin.top ?? 0.0, flowchart.subGraphTitleMargin.bottom ?? 0.0, context);
 		FlowchartDrawing root = GraphDrawing.draw(measure!, dagre, nodes!, edges!, db!.direction, state.nodeSpacing ?? 50.0, state.rankSpacing ?? 50.0, context, elk);
 		ShapeBounds bounds = root.bounds();

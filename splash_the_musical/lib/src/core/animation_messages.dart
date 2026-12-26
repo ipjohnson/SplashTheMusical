@@ -19,10 +19,10 @@ final class AnimationMessages {
 		this.overlays = overlays;
 		this.below = below;
 		this._byOwner = <String, List<MessageOverlay>>{};
-		List<MessageOverlay> t3198_l = overlays;
-		int t3199_n = t3198_l.length;
-		for (int t3200_i = 0; t3200_i < t3199_n; t3200_i++) {
-			MessageOverlay overlay = t3198_l[t3200_i];
+		List<MessageOverlay> t3199_l = overlays;
+		int t3200_n = t3199_l.length;
+		for (int t3201_i = 0; t3201_i < t3200_n; t3201_i++) {
+			MessageOverlay overlay = t3199_l[t3201_i];
 			{
 				List<List<MessageOverlay>?> list = List<List<MessageOverlay>?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, List<MessageOverlay>>(this._byOwner, overlay.owner.id, list, null))) {
@@ -46,14 +46,14 @@ final class AnimationMessages {
 		if (animation == null) {
 			throw ArgumentError("ArgumentNullException: animation");
 		}
-		List<AnimationTrack> t3201_l = animation.tracks;
-		int t3202_n = t3201_l.length;
-		for (int t3203_i = 0; t3203_i < t3202_n; t3203_i++) {
-			AnimationTrack track = t3201_l[t3203_i];
+		List<AnimationTrack> t3202_l = animation.tracks;
+		int t3203_n = t3202_l.length;
+		for (int t3204_i = 0; t3204_i < t3203_n; t3204_i++) {
+			AnimationTrack track = t3202_l[t3204_i];
 			{
 				AnimationTravel? travel = null;
-				int t3205_p = 0;
-				if ((((travel = track.travel) != null) && AnimationMessages.lowers(travel!)) || ((((t3205_p = track.property) == 20) || (t3205_p == 21)) || (t3205_p == 22))) {
+				int t3206_p = 0;
+				if ((((travel = track.travel) != null) && AnimationMessages.lowers(travel!)) || ((((t3206_p = track.property) == 20) || (t3206_p == 21)) || (t3206_p == 22))) {
 					return true;
 				}
 			}
@@ -78,33 +78,33 @@ final class AnimationMessages {
 			return "${key}-${number.toString()}";
 		}
 		List<AnimationTrack> moves = <AnimationTrack>[];
-		List<AnimationTrack> t3206_l = animation.tracks;
-		int t3207_n = t3206_l.length;
-		for (int t3208_i = 0; t3208_i < t3207_n; t3208_i++) {
-			AnimationTrack track = t3206_l[t3208_i];
+		List<AnimationTrack> t3207_l = animation.tracks;
+		int t3208_n = t3207_l.length;
+		for (int t3209_i = 0; t3209_i < t3208_n; t3209_i++) {
+			AnimationTrack track = t3207_l[t3209_i];
 			{
 				if (track.property == 21) {
 					moves.add(track);
 				}
 			}
 		}
-		List<AnimationTrack> t3209_l = animation.tracks;
-		int t3210_n = t3209_l.length;
-		for (int t3211_i = 0; t3211_i < t3210_n; t3211_i++) {
-			AnimationTrack track = t3209_l[t3211_i];
+		List<AnimationTrack> t3210_l = animation.tracks;
+		int t3211_n = t3210_l.length;
+		for (int t3212_i = 0; t3212_i < t3211_n; t3212_i++) {
+			AnimationTrack track = t3210_l[t3212_i];
 			{
 				if (track.property == 21) {
 					continue;
 				}
 				if (track.property == 20) {
 					if (sweep != null) {
-						AnimationSweeps.lower(track, sweep!, tracks, overlays, (AnimationElement t3212_v, String t3213_v) => name(t3212_v, t3213_v));
+						AnimationSweeps.lower(track, sweep!, tracks, overlays, (AnimationElement t3213_v, String t3214_v) => name(t3213_v, t3214_v));
 					}
 					continue;
 				}
 				if (track.property == 22) {
 					if (bars != null) {
-						AnimationBars.lower(track, bars!, tracks, overlays, (AnimationElement t3214_v, String t3215_v) => name(t3214_v, t3215_v));
+						AnimationBars.lower(track, bars!, tracks, overlays, (AnimationElement t3215_v, String t3216_v) => name(t3215_v, t3216_v));
 					}
 					continue;
 				}
@@ -113,10 +113,10 @@ final class AnimationMessages {
 					tracks.add(track);
 					continue;
 				}
-				List<AnimationElement> t3217_l = track.elements;
-				int t3218_n = t3217_l.length;
-				for (int t3219_i = 0; t3219_i < t3218_n; t3219_i++) {
-					AnimationElement element = t3217_l[t3219_i];
+				List<AnimationElement> t3218_l = track.elements;
+				int t3219_n = t3218_l.length;
+				for (int t3220_i = 0; t3220_i < t3219_n; t3220_i++) {
+					AnimationElement element = t3218_l[t3220_i];
 					{
 						AnimationTarget target = targets(element);
 						String? path = null;
@@ -124,15 +124,15 @@ final class AnimationMessages {
 						if ((!(((path = target.path) != null) && (path!.length > 0))) || (!(((sampler = PathSampler.read(path!)) != null) && (sampler!.totalLength > 0.0)))) {
 							continue;
 						}
-						(AnimationMessagesTravel(track, travel!, element, target, path!, sampler!, animation.duration, tracks, overlays, (AnimationElement t3224_v, String t3225_v) => name(t3224_v, t3225_v))).lower();
+						(AnimationMessagesTravel(track, travel!, element, target, path!, sampler!, animation.duration, tracks, overlays, (AnimationElement t3225_v, String t3226_v) => name(t3225_v, t3226_v))).lower();
 					}
 				}
 			}
 		}
-		double below = ((moves.length > 0) && (board != null)) ? AnimationMoves.lower(moves, board!, tracks, overlays, (AnimationElement t3226_v, String t3227_v) => name(t3226_v, t3227_v)) : 0.0;
-		DiagramAnimation t3228_new = animation.copy();
-		t3228_new.tracks = tracks;
-		return AnimationMessages(t3228_new, overlays, below);
+		double below = ((moves.length > 0) && (board != null)) ? AnimationMoves.lower(moves, board!, tracks, overlays, (AnimationElement t3227_v, String t3228_v) => name(t3227_v, t3228_v)) : 0.0;
+		DiagramAnimation t3229_new = animation.copy();
+		t3229_new.tracks = tracks;
+		return AnimationMessages(t3229_new, overlays, below);
 	}
 
 	static bool holds(List<AnimationElement> elements, AnimationElement element) {

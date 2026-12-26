@@ -28,14 +28,14 @@ final class CssDocument {
 
 	int room(int length) {
 		if ((this.length + length) > this._chars.length) {
-			int t20826_b = math.max(this._chars.length * 2, this.length + length);
-			if (t20826_b < 0) {
+			int t21772_b = math.max(this._chars.length * 2, this.length + length);
+			if (t21772_b < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
-			if (this._chars.length != t20826_b) {
-				Uint16List t20827_resized = Uint16List(t20826_b);
-				t20827_resized.setRange(0, (t20826_b < this._chars.length) ? t20826_b : this._chars.length, this._chars, 0);
-				this._chars = t20827_resized;
+			if (this._chars.length != t21772_b) {
+				Uint16List t21773_resized = Uint16List(t21772_b);
+				t21773_resized.setRange(0, (t21772_b < this._chars.length) ? t21772_b : this._chars.length, this._chars, 0);
+				this._chars = t21773_resized;
 			}
 		}
 		return this.length * 67108864 + (this._chars.length - this.length);
@@ -48,8 +48,8 @@ final class CssDocument {
 		final text_ma = text_a;
 		final text_mo = text_o;
 		try {
-			int t20828_s = JsNumber.format(value, text_a, text_o, text_n);
-			return this.append(text_a, text_o, t20828_s);
+			int t21774_s = JsNumber.format(value, text_a, text_o, text_n);
+			return this.append(text_a, text_o, t21774_s);
 		} finally {
 			stack.freeU16(text_ma, text_mo);
 		}

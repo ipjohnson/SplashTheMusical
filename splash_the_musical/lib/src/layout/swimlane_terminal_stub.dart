@@ -5,13 +5,13 @@ part of '../../layout.dart';
 abstract final class SwimlaneTerminalStub {
 
 	static void collapseShortTerminalStub(List<SwimlaneEdge> edges, SwimlaneNodeMap nodeByIdMap) {
-		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2848_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
-		List<SwimlaneRectEntry>? realNodeRects = t2848_t.$1;
-		List<SwimlaneRectEntry>? labelRects = t2848_t.$2;
-		List<SwimlaneEdge> t2849_l = edges;
-		int t2850_n = t2849_l.length;
-		for (int t2851_i = 0; t2851_i < t2850_n; t2851_i++) {
-			SwimlaneEdge edge = t2849_l[t2851_i];
+		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2849_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
+		List<SwimlaneRectEntry>? realNodeRects = t2849_t.$1;
+		List<SwimlaneRectEntry>? labelRects = t2849_t.$2;
+		List<SwimlaneEdge> t2850_l = edges;
+		int t2851_n = t2850_l.length;
+		for (int t2852_i = 0; t2852_i < t2851_n; t2852_i++) {
+			SwimlaneEdge edge = t2850_l[t2852_i];
 			{
 				String ownSegmentKey(SwimlanePoint a, SwimlanePoint b) => "${SwimlaneGeometry.toFixed(a.x, 3)},${SwimlaneGeometry.toFixed(a.y, 3)}|${SwimlaneGeometry.toFixed(b.x, 3)},${SwimlaneGeometry.toFixed(b.y, 3)}";
 				if (edge.isLayoutOnly) {
@@ -54,8 +54,8 @@ abstract final class SwimlaneTerminalStub {
 				}
 				double dstCx = dst!.x ?? 0.0;
 				double dstCy = dst!.y ?? 0.0;
-				SwimlaneRect? t2854_p;
-				if ((t2854_p = SwimlaneGeometry.rectOfNodeBounds(dst!)) == null) {
+				SwimlaneRect? t2855_p;
+				if ((t2855_p = SwimlaneGeometry.rectOfNodeBounds(dst!)) == null) {
 					continue;
 				}
 				SwimlanePoint newPrev;
@@ -63,11 +63,11 @@ abstract final class SwimlaneTerminalStub {
 				if (penultIsVert) {
 					bool approachFromBelow = penultDy < 0.0;
 					newPrev = SwimlanePoint(dstCx, prevPt.y);
-					newEnd = SwimlanePoint(dstCx, approachFromBelow ? t2854_p!.bottom : t2854_p!.top);
+					newEnd = SwimlanePoint(dstCx, approachFromBelow ? t2855_p!.bottom : t2855_p!.top);
 				} else {
 					bool approachFromLeft = penultDx > 0.0;
 					newPrev = SwimlanePoint(prevPt.x, dstCy);
-					newEnd = SwimlanePoint(approachFromLeft ? t2854_p!.right : t2854_p!.left, dstCy);
+					newEnd = SwimlanePoint(approachFromLeft ? t2855_p!.right : t2855_p!.left, dstCy);
 				}
 				if (SwimlaneGeometry.segmentHitsAnyRect(newPrev, newEnd, realNodeRects!, (!((dstId ?? "").isEmpty)) ? (<String>[dstId!]) : (<String>[]), -2.0)) {
 					continue;
@@ -84,10 +84,10 @@ abstract final class SwimlaneTerminalStub {
 				}
 				Set<String> selfSegments = <String>{};
 				bool segmentCrossesOtherEdge(SwimlanePoint from, SwimlanePoint to) {
-					List<SwimlaneEdge> t2855_l = edges;
-					int t2856_n = t2855_l.length;
-					for (int t2857_i = 0; t2857_i < t2856_n; t2857_i++) {
-						SwimlaneEdge other = t2855_l[t2857_i];
+					List<SwimlaneEdge> t2856_l = edges;
+					int t2857_n = t2856_l.length;
+					for (int t2858_i = 0; t2858_i < t2857_n; t2858_i++) {
+						SwimlaneEdge other = t2856_l[t2858_i];
 						{
 							if ((identical(other, edge)) || other.isLayoutOnly) {
 								continue;
@@ -119,11 +119,11 @@ abstract final class SwimlaneTerminalStub {
 				if ((nLast - 3) >= 0) {
 					SwimlanePoint beforePrev = pts[nLast - 3];
 					List<String> endpointIds = <String>[];
-					List<String?> t2860_a = <String?>[srcId, dstId];
-					int t2861_o = 0;
-					int t2862_n = t2860_a.length;
-					for (int t2863_i = 0; t2863_i < t2862_n; t2863_i++) {
-						String? id = t2860_a[t2861_o + t2863_i];
+					List<String?> t2861_a = <String?>[srcId, dstId];
+					int t2862_o = 0;
+					int t2863_n = t2861_a.length;
+					for (int t2864_i = 0; t2864_i < t2863_n; t2864_i++) {
+						String? id = t2861_a[t2862_o + t2864_i];
 						{
 							if (!((id ?? "").isEmpty)) {
 								endpointIds.add(id!);
@@ -169,11 +169,11 @@ abstract final class SwimlaneTerminalStub {
 						bestMidY = (a.y + b.y) / 2.0;
 					}
 				}
-				double? t2865_p;
-				double? t2866_p = null;
-				if (((t2865_p = bestMidX) != null) && ((t2866_p = bestMidY) != null)) {
-					labelNode!.x = t2865_p!;
-					labelNode!.y = t2866_p!;
+				double? t2866_p;
+				double? t2867_p = null;
+				if (((t2866_p = bestMidX) != null) && ((t2867_p = bestMidY) != null)) {
+					labelNode!.x = t2866_p!;
+					labelNode!.y = t2867_p!;
 				}
 			}
 		}

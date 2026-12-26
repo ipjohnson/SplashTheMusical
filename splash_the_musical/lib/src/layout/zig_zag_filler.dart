@@ -10,17 +10,17 @@ abstract final class ZigZagFiller {
 			gap = o.strokeWidth * 4.0;
 		}
 		gap = math.max(gap, 0.1);
-		RoughOptions t1287_new = o.copy();
-		t1287_new.hachureGap = gap;
-		List<RoughLine> lines = RoughFiller.polygonHachureLines(polygonList, t1287_new);
+		RoughOptions t1288_new = o.copy();
+		t1288_new.hachureGap = gap;
+		List<RoughLine> lines = RoughFiller.polygonHachureLines(polygonList, t1288_new);
 		double zigZagAngle = 0.017453292519943295 * o.hachureAngle;
 		List<RoughLine> zigzagLines = <RoughLine>[];
 		double dgx = (gap * 0.5) * FillMath.cos(zigZagAngle, o.nodeMath);
 		double dgy = (gap * 0.5) * FillMath.sin(zigZagAngle, o.nodeMath);
-		List<RoughLine> t1288_l = lines;
-		int t1289_n = t1288_l.length;
-		for (int t1290_i = 0; t1290_i < t1289_n; t1290_i++) {
-			RoughLine line = t1288_l[t1290_i];
+		List<RoughLine> t1289_l = lines;
+		int t1290_n = t1289_l.length;
+		for (int t1291_i = 0; t1291_i < t1290_n; t1291_i++) {
+			RoughLine line = t1289_l[t1291_i];
 			{
 				double length = line.length;
 				if ((length != 0.0) && (!length.isNaN)) {

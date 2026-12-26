@@ -22,15 +22,15 @@ abstract final class QuadrantWriter {
 		String? description = null;
 		if ((description = document.accessibilityDescription) != null) {
 			if (description!.contains(String.fromCharCode(10))) {
-				bool t13714_b = description!.contains(String.fromCharCode(125));
-				if (!t13714_b) {
-					int t13713_p = StateLexer.trim(chars(description!), 0, description!.length);
-					Uint16List t13710_a = chars(description!);
-					int t13711_o = t13713_p ~/ 67108864;
-					int t13712_n = t13713_p % 67108864;
-					t13714_b = t13712_n != description!.length;
+				bool t13883_b = description!.contains(String.fromCharCode(125));
+				if (!t13883_b) {
+					int t13882_p = StateLexer.trim(chars(description!), 0, description!.length);
+					Uint16List t13879_a = chars(description!);
+					int t13880_o = t13882_p ~/ 67108864;
+					int t13881_n = t13882_p % 67108864;
+					t13883_b = t13881_n != description!.length;
 				}
-				if (t13714_b) {
+				if (t13883_b) {
 					throw ArgumentError("ArgumentException");
 				}
 				(((((((body..write("    " ?? "")))..write("accDescr {\n" ?? "")))..write(description! ?? "")))..write("\n}\n" ?? ""));
@@ -48,10 +48,10 @@ abstract final class QuadrantWriter {
 			}
 			(body..writeCharCode(10));
 		}
-		List<QuadrantStatement> t13716_l = document.statements;
-		int t13717_n = t13716_l.length;
-		for (int t13718_i = 0; t13718_i < t13717_n; t13718_i++) {
-			QuadrantStatement statement = t13716_l[t13718_i];
+		List<QuadrantStatement> t13885_l = document.statements;
+		int t13886_n = t13885_l.length;
+		for (int t13887_i = 0; t13887_i < t13886_n; t13887_i++) {
+			QuadrantStatement statement = t13885_l[t13887_i];
 			{
 				(body..write("    " ?? ""));
 				QuadrantWriter.writeStatement(statement, body);
@@ -68,8 +68,8 @@ abstract final class QuadrantWriter {
 		QuadrantLabel? label = null;
 		QuadrantPoint? point = null;
 		QuadrantClassDef? classDef = null;
-		QuadrantStatement t13719_s = statement;
-		if ((axis = t13719_s is QuadrantAxis ? t13719_s as QuadrantAxis : null) != null) {
+		QuadrantStatement t13888_s = statement;
+		if ((axis = t13888_s is QuadrantAxis ? t13888_s as QuadrantAxis : null) != null) {
 			(output..write(((axis!.axis == 0) ? "x-axis " : "y-axis ") ?? ""));
 			QuadrantWriter.text(axis!.start, output);
 			if ((axis!.end != null) && (!axis!.arrow)) {
@@ -83,14 +83,14 @@ abstract final class QuadrantWriter {
 				(output..writeCharCode(32));
 				QuadrantWriter.text(end!, output);
 			}
-		} else if ((label = t13719_s is QuadrantLabel ? t13719_s as QuadrantLabel : null) != null) {
-			int t13721_p;
-			if (((t13721_p = label!.quadrant) < 1) || (t13721_p > 4)) {
+		} else if ((label = t13888_s is QuadrantLabel ? t13888_s as QuadrantLabel : null) != null) {
+			int t13890_p;
+			if (((t13890_p = label!.quadrant) < 1) || (t13890_p > 4)) {
 				throw ArgumentError("ArgumentException");
 			}
 			((((output..write("quadrant-" ?? "")))..writeCharCode((48 + label!.quadrant) & 0xFFFF))..writeCharCode(32));
 			QuadrantWriter.text(label!.text, output);
-		} else if ((point = t13719_s is QuadrantPoint ? t13719_s as QuadrantPoint : null) != null) {
+		} else if ((point = t13888_s is QuadrantPoint ? t13888_s as QuadrantPoint : null) != null) {
 			QuadrantWriter.text(point!.text, output);
 			String? className = null;
 			if ((className = point!.className) != null) {
@@ -108,7 +108,7 @@ abstract final class QuadrantWriter {
 				(output..writeCharCode(32));
 				QuadrantWriter.styles(point!.styles, output);
 			}
-		} else if ((classDef = t13719_s is QuadrantClassDef ? t13719_s as QuadrantClassDef : null) != null) {
+		} else if ((classDef = t13888_s is QuadrantClassDef ? t13888_s as QuadrantClassDef : null) != null) {
 			if (!QuadrantLexer.isRunOf(chars(classDef!.name), 0, classDef!.name.length, (QuadrantToken t) => t.isIdStringToken, (QuadrantToken t) => t.isIdStringToken)) {
 				throw ArgumentError("ArgumentException");
 			}
@@ -123,11 +123,11 @@ abstract final class QuadrantWriter {
 	}
 
 	static void text(String text, StringBuffer output) {
-		int t13726_p = StateLexer.trim(chars(text), 0, text.length);
-		Uint16List t13723_a = chars(text);
-		int t13724_o = t13726_p ~/ 67108864;
-		int t13725_n = t13726_p % 67108864;
-		if (t13725_n != text.length) {
+		int t13895_p = StateLexer.trim(chars(text), 0, text.length);
+		Uint16List t13892_a = chars(text);
+		int t13893_o = t13895_p ~/ 67108864;
+		int t13894_n = t13895_p % 67108864;
+		if (t13894_n != text.length) {
 			throw ArgumentError("ArgumentException");
 		}
 		if (text.length == 0) {
@@ -154,15 +154,15 @@ abstract final class QuadrantWriter {
 	static void styles(List<String> styles, StringBuffer output) {
 		for (int i = 0; i < styles.length; i++) {
 			String style = styles[i];
-			bool t13731_b = style.length == 0;
-			if (!t13731_b) {
-				int t13730_p = StateLexer.trim(chars(style), 0, style.length);
-				Uint16List t13727_a = chars(style);
-				int t13728_o = t13730_p ~/ 67108864;
-				int t13729_n = t13730_p % 67108864;
-				t13731_b = t13729_n != style.length;
+			bool t13900_b = style.length == 0;
+			if (!t13900_b) {
+				int t13899_p = StateLexer.trim(chars(style), 0, style.length);
+				Uint16List t13896_a = chars(style);
+				int t13897_o = t13899_p ~/ 67108864;
+				int t13898_n = t13899_p % 67108864;
+				t13900_b = t13898_n != style.length;
 			}
-			if ((t13731_b || (!QuadrantLexer.isRunOf(chars(style), 0, style.length, (QuadrantToken t) => t.isStyleComponent, (QuadrantToken t) => t.isStyleComponent))) || (QuadrantDb.styleError(chars(style), 0, style.length) != null)) {
+			if ((t13900_b || (!QuadrantLexer.isRunOf(chars(style), 0, style.length, (QuadrantToken t) => t.isStyleComponent, (QuadrantToken t) => t.isStyleComponent))) || (QuadrantDb.styleError(chars(style), 0, style.length) != null)) {
 				throw ArgumentError("ArgumentException");
 			}
 			if (i > 0) {
@@ -173,15 +173,15 @@ abstract final class QuadrantWriter {
 	}
 
 	static void checkLine(String text, String what, bool allowEmpty) {
-		bool t13736_b = ((!allowEmpty) && (text.length == 0)) || text.contains(String.fromCharCode(10));
-		if (!t13736_b) {
-			int t13735_p = StateLexer.trim(chars(text), 0, text.length);
-			Uint16List t13732_a = chars(text);
-			int t13733_o = t13735_p ~/ 67108864;
-			int t13734_n = t13735_p % 67108864;
-			t13736_b = t13734_n != text.length;
+		bool t13905_b = ((!allowEmpty) && (text.length == 0)) || text.contains(String.fromCharCode(10));
+		if (!t13905_b) {
+			int t13904_p = StateLexer.trim(chars(text), 0, text.length);
+			Uint16List t13901_a = chars(text);
+			int t13902_o = t13904_p ~/ 67108864;
+			int t13903_n = t13904_p % 67108864;
+			t13905_b = t13903_n != text.length;
 		}
-		if (t13736_b) {
+		if (t13905_b) {
 			throw ArgumentError("ArgumentException");
 		}
 	}
@@ -191,11 +191,11 @@ abstract final class QuadrantWriter {
 		PooledChars restored = PooledChars.ofInt(text.length + 16);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t13741_p = prepared.asSpan();
-			Uint16List t13738_a = prepared._items ?? emptyU16;
-			int t13739_o = t13741_p ~/ 67108864;
-			int t13740_n = t13741_p % 67108864;
-			FlowchartText.restore(t13738_a, t13739_o, t13740_n, restored);
+			int t13910_p = prepared.asSpan();
+			Uint16List t13907_a = prepared._items ?? emptyU16;
+			int t13908_o = t13910_p ~/ 67108864;
+			int t13909_n = t13910_p % 67108864;
+			FlowchartText.restore(t13907_a, t13908_o, t13909_n, restored);
 			int same_p = restored.asSpan();
 			Uint16List same_a = restored._items ?? emptyU16;
 			int same_o = same_p ~/ 67108864;

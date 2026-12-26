@@ -65,10 +65,10 @@ final class AnimationReaderTrackBuilder {
 		if ((this.travel == null) && (this.keys.length == 0)) {
 			return null;
 		}
-		Map<String, MermaidValue> t4730_new = <String, MermaidValue>{};
-		t4730_new["target"] = this.targetValue ?? MermaidValue.fromString(this.target);
-		t4730_new[AnimationReader.PropertyNames[this._property]!] = this.travel ?? MermaidValue.fromItems(this.keys);
-		MermaidValue track = MermaidValue.fromEntries(t4730_new);
+		Map<String, MermaidValue> t4746_new = <String, MermaidValue>{};
+		t4746_new["target"] = this.targetValue ?? MermaidValue.fromString(this.target);
+		t4746_new[AnimationReader.PropertyNames[this._property]!] = this.travel ?? MermaidValue.fromItems(this.keys);
+		MermaidValue track = MermaidValue.fromEntries(t4746_new);
 		return AnimationReaderGeneratedTrack(AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(track, this.origin.span, this.origin.path, YamlSpan()), this._property, this.elements);
 	}
 }

@@ -37,10 +37,10 @@ final class ErDb {
 	}
 
 	void run(List<ErStatement> statements, List<String>? members) {
-		List<ErStatement> t8848_l = statements;
-		int t8849_n = t8848_l.length;
-		for (int t8850_i = 0; t8850_i < t8849_n; t8850_i++) {
-			ErStatement statement = t8848_l[t8850_i];
+		List<ErStatement> t8714_l = statements;
+		int t8715_n = t8714_l.length;
+		for (int t8716_i = 0; t8716_i < t8715_n; t8716_i++) {
+			ErStatement statement = t8714_l[t8716_i];
 			{
 				ErEntity? entity = null;
 				ErRelationship? relationship = null;
@@ -49,8 +49,8 @@ final class ErDb {
 				ErClassAssignment? assignment = null;
 				ErDirection? direction = null;
 				ErSubgraph? subgraph = null;
-				ErStatement t8851_s = statement;
-				if ((entity = t8851_s is ErEntity ? t8851_s as ErEntity : null) != null) {
+				ErStatement t8717_s = statement;
+				if ((entity = t8717_s is ErEntity ? t8717_s as ErEntity : null) != null) {
 					this.addEntity(entity!.name, entity!.alias ?? "");
 					List<ErAttribute>? attributes = null;
 					if ((attributes = entity!.attributes) != null) {
@@ -63,7 +63,7 @@ final class ErDb {
 					if (members != null) {
 						members!.add(entity!.name);
 					}
-				} else if ((relationship = t8851_s is ErRelationship ? t8851_s as ErRelationship : null) != null) {
+				} else if ((relationship = t8717_s is ErRelationship ? t8717_s as ErRelationship : null) != null) {
 					this.addEntity(relationship!.entityA, "");
 					this.addEntity(relationship!.entityB, "");
 					this.addRelationship(relationship!);
@@ -81,22 +81,22 @@ final class ErDb {
 					if (members != null) {
 						members!.add(relationship!.entityB);
 					}
-				} else if ((definition = t8851_s is ErClassDefinition ? t8851_s as ErClassDefinition : null) != null) {
+				} else if ((definition = t8717_s is ErClassDefinition ? t8717_s as ErClassDefinition : null) != null) {
 					this.addClass(definition!.names, definition!.styles);
-				} else if ((style = t8851_s is ErStyle ? t8851_s as ErStyle : null) != null) {
+				} else if ((style = t8717_s is ErStyle ? t8717_s as ErStyle : null) != null) {
 					this.addCssStyles(style!.ids, style!.styles);
-				} else if ((assignment = t8851_s is ErClassAssignment ? t8851_s as ErClassAssignment : null) != null) {
-					List<String> t8856_l = assignment!.ids;
-					int t8857_n = t8856_l.length;
-					for (int t8858_i = 0; t8858_i < t8857_n; t8858_i++) {
-						String id = t8856_l[t8858_i];
+				} else if ((assignment = t8717_s is ErClassAssignment ? t8717_s as ErClassAssignment : null) != null) {
+					List<String> t8722_l = assignment!.ids;
+					int t8723_n = t8722_l.length;
+					for (int t8724_i = 0; t8724_i < t8723_n; t8724_i++) {
+						String id = t8722_l[t8724_i];
 						{
 							this.setClass(id, assignment!.classes);
 						}
 					}
-				} else if (((direction = t8851_s is ErDirection ? t8851_s as ErDirection : null) != null) && (members == null)) {
+				} else if (((direction = t8717_s is ErDirection ? t8717_s as ErDirection : null) != null) && (members == null)) {
 					this.direction = direction!.direction;
-				} else if ((subgraph = t8851_s is ErSubgraph ? t8851_s as ErSubgraph : null) != null) {
+				} else if ((subgraph = t8717_s is ErSubgraph ? t8717_s as ErSubgraph : null) != null) {
 					String subgraphId = this.addSubgraph(subgraph!);
 					if (members != null) {
 						members!.add(subgraphId);
@@ -114,9 +114,9 @@ final class ErDb {
 			}
 			return entity[0]!;
 		}
-		ErDbEntity t8859_new = ErDbEntity(name, "entity-${name}-${this.entities.length}");
-		t8859_new.alias = alias;
-		entity[0] = t8859_new;
+		ErDbEntity t8725_new = ErDbEntity(name, "entity-${name}-${this.entities.length}");
+		t8725_new.alias = alias;
+		entity[0] = t8725_new;
 		this.entities.add(entity[0]!);
 		this._entityLookup[name] = entity[0]!;
 		return entity[0]!;
@@ -131,10 +131,10 @@ final class ErDb {
 	void setClass(String id, List<String> classes) {
 		List<ErDbEntity?> entity = List<ErDbEntity?>.filled(1, null);
 		if (dictionaryTryGetValue<String, ErDbEntity>(this._entityLookup, id, entity, null)) {
-			List<String> t8860_l = classes;
-			int t8861_n = t8860_l.length;
-			for (int t8862_i = 0; t8862_i < t8861_n; t8862_i++) {
-				String name = t8860_l[t8862_i];
+			List<String> t8726_l = classes;
+			int t8727_n = t8726_l.length;
+			for (int t8728_i = 0; t8728_i < t8727_n; t8728_i++) {
+				String name = t8726_l[t8728_i];
 				{
 					entity[0]!.cssClasses = "${entity[0]!.cssClasses}${" ${name}"}";
 				}
@@ -147,10 +147,10 @@ final class ErDb {
 	}
 
 	void addCssStyles(List<String> ids, List<String> styles) {
-		List<String> t8863_l = ids;
-		int t8864_n = t8863_l.length;
-		for (int t8865_i = 0; t8865_i < t8864_n; t8865_i++) {
-			String id = t8863_l[t8865_i];
+		List<String> t8729_l = ids;
+		int t8730_n = t8729_l.length;
+		for (int t8731_i = 0; t8731_i < t8730_n; t8731_i++) {
+			String id = t8729_l[t8731_i];
 			{
 				List<ErDbEntity?> entity = List<ErDbEntity?>.filled(1, null);
 				if (dictionaryTryGetValue<String, ErDbEntity>(this._entityLookup, id, entity, null)) {
@@ -165,10 +165,10 @@ final class ErDb {
 	}
 
 	void addClass(List<String> ids, List<String> styles) {
-		List<String> t8866_l = ids;
-		int t8867_n = t8866_l.length;
-		for (int t8868_i = 0; t8868_i < t8867_n; t8868_i++) {
-			String id = t8866_l[t8868_i];
+		List<String> t8732_l = ids;
+		int t8733_n = t8732_l.length;
+		for (int t8734_i = 0; t8734_i < t8733_n; t8734_i++) {
+			String id = t8732_l[t8734_i];
 			{
 				List<ErDbClass?> definition = List<ErDbClass?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, ErDbClass>(this._classLookup, id, definition, null))) {
@@ -176,10 +176,10 @@ final class ErDb {
 					this.classes.add(definition[0]!);
 					this._classLookup[id] = definition[0]!;
 				}
-				List<String> t8869_l = styles;
-				int t8870_n = t8869_l.length;
-				for (int t8871_i = 0; t8871_i < t8870_n; t8871_i++) {
-					String style = t8869_l[t8871_i];
+				List<String> t8735_l = styles;
+				int t8736_n = t8735_l.length;
+				for (int t8737_i = 0; t8737_i < t8736_n; t8737_i++) {
+					String style = t8735_l[t8737_i];
 					{
 						if (style.contains("color")) {
 							int fill = style.indexOf("fill");
@@ -198,20 +198,20 @@ final class ErDb {
 		String id = StringTrim.trimString(subgraph.id);
 		Set<String> seen = <String>{};
 		Set<String> held = <String>{};
-		List<ErDbSubgraph> t8872_l = this.subgraphs;
-		int t8873_n = t8872_l.length;
-		for (int t8874_i = 0; t8874_i < t8873_n; t8874_i++) {
-			ErDbSubgraph earlier = t8872_l[t8874_i];
+		List<ErDbSubgraph> t8738_l = this.subgraphs;
+		int t8739_n = t8738_l.length;
+		for (int t8740_i = 0; t8740_i < t8739_n; t8740_i++) {
+			ErDbSubgraph earlier = t8738_l[t8740_i];
 			{
-				List<String> t8875_b = earlier.nodes;
-				held.addAll(t8875_b);
+				List<String> t8741_b = earlier.nodes;
+				held.addAll(t8741_b);
 			}
 		}
 		ErDbSubgraph result = ErDbSubgraph(id, StringTrim.trimString(subgraph.title ?? subgraph.id));
-		List<String> t8876_l = list;
-		int t8877_n = t8876_l.length;
-		for (int t8878_i = 0; t8878_i < t8877_n; t8878_i++) {
-			String item = t8876_l[t8878_i];
+		List<String> t8742_l = list;
+		int t8743_n = t8742_l.length;
+		for (int t8744_i = 0; t8744_i < t8743_n; t8744_i++) {
+			String item = t8742_l[t8744_i];
 			{
 				String trimmed = StringTrim.trimString(item);
 				if (((trimmed.length > 0) && seen.add(trimmed)) && (!held.contains(item))) {
@@ -219,10 +219,10 @@ final class ErDb {
 				}
 			}
 		}
-		List<ErStatement> t8879_l = subgraph.statements;
-		int t8880_n = t8879_l.length;
-		for (int t8881_i = 0; t8881_i < t8880_n; t8881_i++) {
-			ErStatement statement = t8879_l[t8881_i];
+		List<ErStatement> t8745_l = subgraph.statements;
+		int t8746_n = t8745_l.length;
+		for (int t8747_i = 0; t8747_i < t8746_n; t8747_i++) {
+			ErStatement statement = t8745_l[t8747_i];
 			{
 				ErDirection? direction = null;
 				if ((direction = statement is ErDirection ? statement as ErDirection : null) != null) {

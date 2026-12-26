@@ -20,10 +20,10 @@ final class EventModelingBuilder {
 		if (block == null) {
 			throw ArgumentError("ArgumentNullException: block");
 		}
-		EventModelingData t9136_new = EventModelingData();
-		t9136_new.name = name;
-		t9136_new.block = block;
-		this._document.data.add(t9136_new);
+		EventModelingData t9002_new = EventModelingData();
+		t9002_new.name = name;
+		t9002_new.block = block;
+		this._document.data.add(t9002_new);
 		return this;
 	}
 
@@ -46,11 +46,11 @@ final class EventModelingBuilder {
 		frame.name = name;
 		frame.entityType = type;
 		frame.entityIdentifier = entity;
-		List<String?> t9137_a = sources;
-		int t9138_o = 0;
-		int t9139_n = sources.length;
-		for (int t9140_i = 0; t9140_i < t9139_n; t9140_i++) {
-			String source = t9137_a[t9138_o + t9140_i]!;
+		List<String?> t9003_a = sources;
+		int t9004_o = 0;
+		int t9005_n = sources.length;
+		for (int t9006_i = 0; t9006_i < t9005_n; t9006_i++) {
+			String source = t9003_a[t9004_o + t9006_i]!;
 			{
 				if (source == null) {
 					throw ArgumentError("ArgumentNullException: sources");

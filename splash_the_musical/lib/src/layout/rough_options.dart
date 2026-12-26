@@ -92,10 +92,10 @@ final class RoughOptions {
 	}
 
 	RoughOptions alterSeed() {
-		RoughOptions t1389_new = this.copy();
-		t1389_new.randomizer = null;
-		t1389_new.seed = (this.seed != 0) ? ((this.seed + 1).toSigned(32)) : 0;
-		return t1389_new;
+		RoughOptions t1390_new = this.copy();
+		t1390_new.randomizer = null;
+		t1390_new.seed = (this.seed != 0) ? ((this.seed + 1).toSigned(32)) : 0;
+		return t1390_new;
 	}
 
 	double random() {

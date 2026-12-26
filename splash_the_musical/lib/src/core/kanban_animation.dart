@@ -8,8 +8,8 @@ abstract final class KanbanAnimation {
 		List<KanbanDataNode> nodes;
 		try {
 			nodes = KanbanData.from(document).nodes;
-		} catch (t12912_e) {
-			if (t12912_e is MermaidParseException) {
+		} catch (t12804_e) {
+			if (t12804_e is MermaidParseException) {
 				return AnimationScope.none("kanban");
 			} else {
 				rethrow;
@@ -20,10 +20,10 @@ abstract final class KanbanAnimation {
 		List<ScopeElement> columns = <ScopeElement>[];
 		Map<String, List<ScopeElement>> cards = <String, List<ScopeElement>>{};
 		List<ScopeElement>? stack_ = null;
-		List<KanbanDataNode> t12913_l = nodes;
-		int t12914_n = t12913_l.length;
-		for (int t12915_i = 0; t12915_i < t12914_n; t12915_i++) {
-			KanbanDataNode node = t12913_l[t12915_i];
+		List<KanbanDataNode> t12805_l = nodes;
+		int t12806_n = t12805_l.length;
+		for (int t12807_i = 0; t12807_i < t12806_n; t12807_i++) {
+			KanbanDataNode node = t12805_l[t12807_i];
 			{
 				if (node.isGroup) {
 					stack_ = null;
@@ -48,10 +48,10 @@ abstract final class KanbanAnimation {
 		}
 		ScopeElement? busiest = null;
 		int most = 0;
-		List<ScopeElement> t12916_l = columns;
-		int t12917_n = t12916_l.length;
-		for (int t12918_i = 0; t12918_i < t12917_n; t12918_i++) {
-			ScopeElement column = t12916_l[t12918_i];
+		List<ScopeElement> t12808_l = columns;
+		int t12809_n = t12808_l.length;
+		for (int t12810_i = 0; t12810_i < t12809_n; t12810_i++) {
+			ScopeElement column = t12808_l[t12810_i];
 			{
 				int count = (dictionaryGet<String, List<ScopeElement>>(cards, column.element.id)).length;
 				if ((busiest == null) || (count > most)) {
@@ -69,10 +69,10 @@ abstract final class KanbanAnimation {
 		if ((board = scope.board) == null) {
 			return AnimationOrder(<List<ScopeElement>>[], <ScopeElement>[]);
 		}
-		List<ScopeElement> t12920_l = board!.columns;
-		int t12921_n = t12920_l.length;
-		for (int t12922_i = 0; t12922_i < t12921_n; t12922_i++) {
-			ScopeElement column = t12920_l[t12922_i];
+		List<ScopeElement> t12812_l = board!.columns;
+		int t12813_n = t12812_l.length;
+		for (int t12814_i = 0; t12814_i < t12813_n; t12814_i++) {
+			ScopeElement column = t12812_l[t12814_i];
 			{
 				List<ScopeElement> cards = dictionaryGet<String, List<ScopeElement>>(board!.cards, column.element.id);
 				positions.add((cards.length > 0) ? (<ScopeElement>[column, cards[0]]) : (<ScopeElement>[column]));
@@ -85,9 +85,9 @@ abstract final class KanbanAnimation {
 	}
 
 	static PointPick? point(AnimationScope scope) {
-		ScopeElement t12924_p;
-		List<ScopeElement> t12923_p;
-		return (((t12923_p = scope.biggest) != null) && ((t12923_p.length == 1) && ((identical(t12924_p = t12923_p[0], t12924_p)) || true))) ? PointPick.of(<ScopeElement>[t12924_p]) : null;
+		ScopeElement t12816_p;
+		List<ScopeElement> t12815_p;
+		return (((t12815_p = scope.biggest) != null) && ((t12815_p.length == 1) && ((identical(t12816_p = t12815_p[0], t12816_p)) || true))) ? PointPick.of(<ScopeElement>[t12816_p]) : null;
 	}
 
 	static AttentionPlace? place(KanbanLayout layout, AnimationElement element) {
@@ -96,10 +96,10 @@ abstract final class KanbanAnimation {
 			return ((section = KanbanAnimation.sectionWithId(layout, element.id)) != null) ? (AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(ShapeBounds.ofDoubleDoubleDoubleDouble(section!.x, section!.y, section!.x + section!.width, section!.y + section!.height), ShapeBounds.ofDoubleDoubleDoubleDouble(section!.x, section!.y, section!.x + section!.width, layout.cardsTop), null)) : null;
 		}
 		KanbanCardDrawing? card = null;
-		List<KanbanCardDrawing> t12926_l = layout.cards;
-		int t12927_n = t12926_l.length;
-		for (int t12928_i = 0; t12928_i < t12927_n; t12928_i++) {
-			KanbanCardDrawing drawn = t12926_l[t12928_i];
+		List<KanbanCardDrawing> t12818_l = layout.cards;
+		int t12819_n = t12818_l.length;
+		for (int t12820_i = 0; t12820_i < t12819_n; t12820_i++) {
+			KanbanCardDrawing drawn = t12818_l[t12820_i];
 			{
 				if (drawn.id == element.id) {
 					card = drawn;
@@ -115,10 +115,10 @@ abstract final class KanbanAnimation {
 	}
 
 	static KanbanSectionDrawing? sectionWithId(KanbanLayout layout, String id) {
-		List<KanbanSectionDrawing> t12929_l = layout.sections;
-		int t12930_n = t12929_l.length;
-		for (int t12931_i = 0; t12931_i < t12930_n; t12931_i++) {
-			KanbanSectionDrawing section = t12929_l[t12931_i];
+		List<KanbanSectionDrawing> t12821_l = layout.sections;
+		int t12822_n = t12821_l.length;
+		for (int t12823_i = 0; t12823_i < t12822_n; t12823_i++) {
+			KanbanSectionDrawing section = t12821_l[t12823_i];
 			{
 				if (section.id == id) {
 					return section;
@@ -131,10 +131,10 @@ abstract final class KanbanAnimation {
 	static BoardGeometry board(KanbanLayout layout) {
 		List<BoardColumn> columns = <BoardColumn>[];
 		Set<String> seen = <String>{};
-		List<KanbanSectionDrawing> t12932_l = layout.sections;
-		int t12933_n = t12932_l.length;
-		for (int t12934_i = 0; t12934_i < t12933_n; t12934_i++) {
-			KanbanSectionDrawing section = t12932_l[t12934_i];
+		List<KanbanSectionDrawing> t12824_l = layout.sections;
+		int t12825_n = t12824_l.length;
+		for (int t12826_i = 0; t12826_i < t12825_n; t12826_i++) {
+			KanbanSectionDrawing section = t12824_l[t12826_i];
 			{
 				if (seen.add(section.id)) {
 					KanbanLabel title = section.label;
@@ -145,18 +145,18 @@ abstract final class KanbanAnimation {
 		}
 		Map<String, BoardCard> cards = <String, BoardCard>{};
 		Map<String, List<String>> stacks = <String, List<String>>{};
-		List<BoardColumn> t12935_l = columns;
-		int t12936_n = t12935_l.length;
-		for (int t12937_i = 0; t12937_i < t12936_n; t12937_i++) {
-			BoardColumn column = t12935_l[t12937_i];
+		List<BoardColumn> t12827_l = columns;
+		int t12828_n = t12827_l.length;
+		for (int t12829_i = 0; t12829_i < t12828_n; t12829_i++) {
+			BoardColumn column = t12827_l[t12829_i];
 			{
 				dictionaryAdd(stacks, column.id, <String>[]);
 			}
 		}
-		List<KanbanCardDrawing> t12938_l = layout.cards;
-		int t12939_n = t12938_l.length;
-		for (int t12940_i = 0; t12940_i < t12939_n; t12940_i++) {
-			KanbanCardDrawing card = t12938_l[t12940_i];
+		List<KanbanCardDrawing> t12830_l = layout.cards;
+		int t12831_n = t12830_l.length;
+		for (int t12832_i = 0; t12832_i < t12831_n; t12832_i++) {
+			KanbanCardDrawing card = t12830_l[t12832_i];
 			{
 				List<List<String>?> stack_ = List<List<String>?>.filled(1, null);
 				if ((dictionaryTryGetValue<String, List<String>>(stacks, card.column, stack_, null)) && dictionaryTryAdd(cards, card.id, BoardCard(card.x, card.y, card.stack_))) {
@@ -165,8 +165,8 @@ abstract final class KanbanAnimation {
 			}
 		}
 		double extra = layout.titleExtra;
-		SvgViewBox? t12941_p;
-		double bottom = ((t12941_p = layout.viewBox) != null) ? (t12941_p!.y + t12941_p!.height) : 0.0;
+		SvgViewBox? t12833_p;
+		double bottom = ((t12833_p = layout.viewBox) != null) ? (t12833_p!.y + t12833_p!.height) : 0.0;
 		Map<String, List<String>> stackLists = <String, List<String>>{};
 		for (final MapEntry(key: id, value: stack_) in stacks.entries) {
 			{

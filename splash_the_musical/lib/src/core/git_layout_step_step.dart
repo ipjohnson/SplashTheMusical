@@ -32,8 +32,8 @@ final class GitLayoutStepStep {
 		this._measurer = context.textMeasurer;
 		this._data = GitData.build(document);
 		this._dir = document.direction ?? 0;
-		int t12215_p;
-		this._vertical = ((t12215_p = this._dir) == 1) || (t12215_p == 2);
+		int t12108_p;
+		this._vertical = ((t12108_p = this._dir) == 1) || (t12108_p == 2);
 		String? theme = this._config.theme;
 		this._redux = GitLayoutStep.isRedux(theme);
 		this._colorTheme = GitLayoutStep.isColorTheme(theme);
@@ -71,41 +71,41 @@ final class GitLayoutStepStep {
 		List<GitArrow> arrows = this.arrows();
 		this.commits(true);
 		GitBounds bounds = GitBounds();
-		List<GitBranchPart> t12216_l = drawnBranches;
-		int t12217_n = t12216_l.length;
-		for (int t12218_i = 0; t12218_i < t12217_n; t12218_i++) {
-			GitBranchPart branch = t12216_l[t12218_i];
+		List<GitBranchPart> t12109_l = drawnBranches;
+		int t12110_n = t12109_l.length;
+		for (int t12111_i = 0; t12111_i < t12110_n; t12111_i++) {
+			GitBranchPart branch = t12109_l[t12111_i];
 			{
 				bounds.add(branch.lineBox);
 				bounds.add(branch.labelBox);
 			}
 		}
-		List<GitArrow> t12219_l = arrows;
-		int t12220_n = t12219_l.length;
-		for (int t12221_i = 0; t12221_i < t12220_n; t12221_i++) {
-			GitArrow arrow = t12219_l[t12221_i];
+		List<GitArrow> t12112_l = arrows;
+		int t12113_n = t12112_l.length;
+		for (int t12114_i = 0; t12114_i < t12113_n; t12114_i++) {
+			GitArrow arrow = t12112_l[t12114_i];
 			{
 				bounds.add(arrow.box);
 			}
 		}
-		List<GitCommitPart> t12222_l = this._drawn;
-		int t12223_n = t12222_l.length;
-		for (int t12224_i = 0; t12224_i < t12223_n; t12224_i++) {
-			GitCommitPart commit = t12222_l[t12224_i];
+		List<GitCommitPart> t12115_l = this._drawn;
+		int t12116_n = t12115_l.length;
+		for (int t12117_i = 0; t12117_i < t12116_n; t12117_i++) {
+			GitCommitPart commit = t12115_l[t12117_i];
 			{
-				List<GitShape> t12225_l = commit.bullet;
-				int t12226_n = t12225_l.length;
-				for (int t12227_i = 0; t12227_i < t12226_n; t12227_i++) {
-					GitShape shape = t12225_l[t12227_i];
+				List<GitShape> t12118_l = commit.bullet;
+				int t12119_n = t12118_l.length;
+				for (int t12120_i = 0; t12120_i < t12119_n; t12120_i++) {
+					GitShape shape = t12118_l[t12120_i];
 					{
 						bounds.add(shape.box);
 					}
 				}
 				bounds.add((commit.label == null) ? null : commit.label!.box);
-				List<GitTag> t12228_l = commit.tags;
-				int t12229_n = t12228_l.length;
-				for (int t12230_i = 0; t12230_i < t12229_n; t12230_i++) {
-					GitTag tag = t12228_l[t12230_i];
+				List<GitTag> t12121_l = commit.tags;
+				int t12122_n = t12121_l.length;
+				for (int t12123_i = 0; t12123_i < t12122_n; t12123_i++) {
+					GitTag tag = t12121_l[t12123_i];
 					{
 						bounds.add(tag.box);
 						bounds.add(tag.holeBox);
@@ -121,14 +121,14 @@ final class GitLayoutStepStep {
 		double height = box.height + (padding * 2.0);
 		MermaidValue? gradient = null;
 		bool useGradient = ((gradient = GitLayoutStep.themeValue(this._config, "useGradient")) != null) && PreambleParser.isTruthy(gradient!);
-		GitLayout t12232_new = GitLayout(width, (this._git.useMaxWidth ?? false) ? null : height, SvgViewBox.ofDoubleDoubleDoubleDouble(box.x - padding, box.y - padding, width, height));
-		t12232_new.gradient = useGradient ? (GitLayoutStep.themeString(this._config, "gradientStart") ?? "undefined", GitLayoutStep.themeString(this._config, "gradientStop") ?? "undefined") : null;
-		t12232_new.dropShadow = ((this._config.look == "neo") && this._redux) ? (GitLayoutStep.themeString(this._config, "filterColor") ?? "undefined") : null;
-		t12232_new.branches = drawnBranches;
-		t12232_new.arrows = arrows;
-		t12232_new.commits = this._drawn;
-		t12232_new.title = title;
-		return t12232_new;
+		GitLayout t12125_new = GitLayout(width, (this._git.useMaxWidth ?? false) ? null : height, SvgViewBox.ofDoubleDoubleDoubleDouble(box.x - padding, box.y - padding, width, height));
+		t12125_new.gradient = useGradient ? (GitLayoutStep.themeString(this._config, "gradientStart") ?? "undefined", GitLayoutStep.themeString(this._config, "gradientStop") ?? "undefined") : null;
+		t12125_new.dropShadow = ((this._config.look == "neo") && this._redux) ? (GitLayoutStep.themeString(this._config, "filterColor") ?? "undefined") : null;
+		t12125_new.branches = drawnBranches;
+		t12125_new.arrows = arrows;
+		t12125_new.commits = this._drawn;
+		t12125_new.title = title;
+		return t12125_new;
 	}
 
 	List<String> branches() {
@@ -143,13 +143,13 @@ final class GitLayoutStepStep {
 			return (c != 0) ? c : (a.$3 - b.$3);
 		});
 		List<String> names = <String>[];
-		List<(String, double, int)> t12233_l = ordered;
-		int t12234_n = t12233_l.length;
-		for (int t12235_i = 0; t12235_i < t12234_n; t12235_i++) {
-			(String, double, int) t12236_e = t12233_l[t12235_i];
-			String b_1 = t12236_e.$1;
-			double b_2 = t12236_e.$2;
-			int b_3 = t12236_e.$3;
+		List<(String, double, int)> t12126_l = ordered;
+		int t12127_n = t12126_l.length;
+		for (int t12128_i = 0; t12128_i < t12127_n; t12128_i++) {
+			(String, double, int) t12129_e = t12126_l[t12128_i];
+			String b_1 = t12129_e.$1;
+			double b_2 = t12129_e.$2;
+			int b_3 = t12129_e.$3;
 			{
 				names.add(b_1);
 			}
@@ -169,10 +169,10 @@ final class GitLayoutStepStep {
 			if (this._parallel) {
 				pos = this.calculatePosition(commit.data);
 			}
-			(double, double, double) t12237_t = this.commitPosition(commit.data, pos);
-			double x = t12237_t.$1;
-			double y = t12237_t.$2;
-			double posWithOffset = t12237_t.$3;
+			(double, double, double) t12130_t = this.commitPosition(commit.data, pos);
+			double x = t12130_t.$1;
+			double y = t12130_t.$2;
+			double posWithOffset = t12130_t.$3;
 			if (draw) {
 				this.drawCommit(commit, x, y, posWithOffset, pos);
 			}
@@ -196,26 +196,26 @@ final class GitLayoutStepStep {
 		if (commit.parents.length > 0) {
 			String? closest = null;
 			if ((closest = this.closestParent(commit.parents)) != null) {
-				(double, double) t12239_t = dictionaryGetValueOrDefault<String, (double, double)>(this._commitPos, closest!, (0.0, 0.0));
-				double parent_1 = t12239_t.$1;
-				double parent_2 = t12239_t.$2;
-				int t12240_s;
-				return ((t12240_s = this._dir) == 1) ? (parent_2 + 40.0) : ((t12240_s == 2) ? ((dictionaryGetValueOrDefault<String, (double, double)>(this._commitPos, commit.drawnId, (0.0, 0.0))).$2 - 40.0) : (parent_1 + 40.0));
+				(double, double) t12132_t = dictionaryGetValueOrDefault<String, (double, double)>(this._commitPos, closest!, (0.0, 0.0));
+				double parent_1 = t12132_t.$1;
+				double parent_2 = t12132_t.$2;
+				int t12133_s;
+				return ((t12133_s = this._dir) == 1) ? (parent_2 + 40.0) : ((t12133_s == 2) ? ((dictionaryGetValueOrDefault<String, (double, double)>(this._commitPos, commit.drawnId, (0.0, 0.0))).$2 - 40.0) : (parent_1 + 40.0));
 			}
 			return 0.0;
 		}
-		int t12241_s;
-		return ((t12241_s = this._dir) == 1) ? 30.0 : ((t12241_s == 2) ? ((dictionaryGetValueOrDefault<String, (double, double)>(this._commitPos, commit.drawnId, (0.0, 0.0))).$2 - 40.0) : 0.0);
+		int t12134_s;
+		return ((t12134_s = this._dir) == 1) ? 30.0 : ((t12134_s == 2) ? ((dictionaryGetValueOrDefault<String, (double, double)>(this._commitPos, commit.drawnId, (0.0, 0.0))).$2 - 40.0) : 0.0);
 	}
 
 	String? closestParent(List<String> parents) {
 		String? closest = null;
 		bool bottomToTop = this._dir == 2;
 		double target = bottomToTop ? double.infinity : 0.0;
-		List<String> t12242_l = parents;
-		int t12243_n = t12242_l.length;
-		for (int t12244_i = 0; t12244_i < t12243_n; t12244_i++) {
-			String parent = t12242_l[t12244_i];
+		List<String> t12135_l = parents;
+		int t12136_n = t12135_l.length;
+		for (int t12137_i = 0; t12137_i < t12136_n; t12137_i++) {
+			String parent = t12135_l[t12137_i];
 			{
 				List<(double, double)?> position = List<(double, double)?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, (double, double)>(this._commitPos, parent, position, (0.0, 0.0)))) {
@@ -235,11 +235,11 @@ final class GitLayoutStepStep {
 		double curPos = defaultPos;
 		double maxPosition = defaultPos;
 		List<GitDataCommit> roots = <GitDataCommit>[];
-		List<GitLayoutStepCommit> t12245_l = this._sorted;
-		int t12246_n = t12245_l.length;
-		for (int t12247_i = 0; t12247_i < t12246_n; t12247_i++) {
-			GitLayoutStepCommit t12248_e = t12245_l[t12247_i];
-			GitDataCommit? commit = t12248_e.data;
+		List<GitLayoutStepCommit> t12138_l = this._sorted;
+		int t12139_n = t12138_l.length;
+		for (int t12140_i = 0; t12140_i < t12139_n; t12140_i++) {
+			GitLayoutStepCommit t12141_e = t12138_l[t12140_i];
+			GitDataCommit? commit = t12141_e.data;
 			{
 				if (commit!.parents.length > 0) {
 					String? closest = this.closestParent(commit!.parents);
@@ -252,29 +252,29 @@ final class GitLayoutStepStep {
 			}
 		}
 		curPos = maxPosition;
-		List<GitDataCommit> t12249_l = roots;
-		int t12250_n = t12249_l.length;
-		for (int t12251_i = 0; t12251_i < t12250_n; t12251_i++) {
-			GitDataCommit root = t12249_l[t12251_i];
+		List<GitDataCommit> t12142_l = roots;
+		int t12143_n = t12142_l.length;
+		for (int t12144_i = 0; t12144_i < t12143_n; t12144_i++) {
+			GitDataCommit root = t12142_l[t12144_i];
 			{
 				this._commitPos[root.drawnId] = ((dictionaryGet<String, (double, int)>(this._branchPos, root.branch)).$1, curPos + defaultPos);
 			}
 		}
-		List<GitLayoutStepCommit> t12252_l = this._sorted;
-		int t12253_n = t12252_l.length;
-		for (int t12254_i = 0; t12254_i < t12253_n; t12254_i++) {
-			GitLayoutStepCommit t12255_e = t12252_l[t12254_i];
-			GitDataCommit? commit = t12255_e.data;
+		List<GitLayoutStepCommit> t12145_l = this._sorted;
+		int t12146_n = t12145_l.length;
+		for (int t12147_i = 0; t12147_i < t12146_n; t12147_i++) {
+			GitLayoutStepCommit t12148_e = t12145_l[t12147_i];
+			GitDataCommit? commit = t12148_e.data;
 			{
 				if (commit!.parents.length == 0) {
 					continue;
 				}
 				String? closest = null;
 				double maxY = double.infinity;
-				List<String> t12256_l = commit!.parents;
-				int t12257_n = t12256_l.length;
-				for (int t12258_i = 0; t12258_i < t12257_n; t12258_i++) {
-					String parent = t12256_l[t12258_i];
+				List<String> t12149_l = commit!.parents;
+				int t12150_n = t12149_l.length;
+				for (int t12151_i = 0; t12151_i < t12150_n; t12151_i++) {
+					String parent = t12149_l[t12151_i];
 					{
 						List<(double, double)?> position = List<(double, double)?>.filled(1, null);
 						double parentY = (dictionaryTryGetValue<String, (double, double)>(this._commitPos, parent, position, (0.0, 0.0))) ? position[0]!.$2 : double.nan;
@@ -295,18 +295,18 @@ final class GitLayoutStepStep {
 
 	void drawCommit(GitLayoutStepCommit commit, double x, double y, double posWithOffset, double pos) {
 		GitDataCommit data = commit.data;
-		int? t12259_s;
-		int kind = (((t12259_s = data.customType) != null) && (t12259_s! == 0)) ? 0 : (((t12259_s != null) && (t12259_s! == 1)) ? 1 : (((t12259_s != null) && (t12259_s! == 2)) ? 2 : data.kind));
+		int? t12152_s;
+		int kind = (((t12152_s = data.customType) != null) && (t12152_s! == 0)) ? 0 : (((t12152_s != null) && (t12152_s! == 1)) ? 1 : (((t12152_s != null) && (t12152_s! == 2)) ? 2 : data.kind));
 		String typeClass = (kind == 1) ? "commit-reverse" : ((kind == 2) ? "commit-highlight" : ((kind == 3) ? "commit-merge" : ((kind == 4) ? "commit-cherry-pick" : "commit-normal")));
 		int branchIndex = (dictionaryGet<String, (double, int)>(this._branchPos, data.branch)).$2;
-		GitCommitPart t12260_new = GitCommitPart();
-		t12260_new.index = commit.index;
-		t12260_new.id = data.drawnId;
-		t12260_new.color = JsNumber.toString_(GitLayoutStep.colorIndex(branchIndex.toDouble(), 8.0, this._colorTheme));
-		t12260_new.bullet = this.bullet(data.drawnId, x, y, typeClass, branchIndex, kind);
-		t12260_new.label = this.label(data, x, y, posWithOffset, pos);
-		t12260_new.tags = this.tags(data, x, y, posWithOffset, pos);
-		this._drawn.add(t12260_new);
+		GitCommitPart t12153_new = GitCommitPart();
+		t12153_new.index = commit.index;
+		t12153_new.id = data.drawnId;
+		t12153_new.color = JsNumber.toString_(GitLayoutStep.colorIndex(branchIndex.toDouble(), 8.0, this._colorTheme));
+		t12153_new.bullet = this.bullet(data.drawnId, x, y, typeClass, branchIndex, kind);
+		t12153_new.label = this.label(data, x, y, posWithOffset, pos);
+		t12153_new.tags = this.tags(data, x, y, posWithOffset, pos);
+		this._drawn.add(t12153_new);
 	}
 
 	List<GitShape> bullet(String id, double x, double y, String typeClass, int branchIndex, int kind) {
@@ -320,18 +320,18 @@ final class GitLayoutStepStep {
 			String paint = this._dark ? "#000000" : "#fff";
 			double small = this._redux ? 2.5 : 2.75;
 			shapes.add(GitShape(0, cls, x, y, (this._redux ? 7 : 10).toDouble(), 0.0, 0.0));
-			GitShape t12261_new = GitShape(0, cls, x - 3.0, y + 2.0, small, 0.0, 0.0);
-			t12261_new.paint = paint;
-			shapes.add(t12261_new);
-			GitShape t12262_new = GitShape(0, cls, x + 3.0, y + 2.0, small, 0.0, 0.0);
-			t12262_new.paint = paint;
-			shapes.add(t12262_new);
-			GitShape t12263_new = GitShape(2, cls, x + 3.0, y + 1.0, 0.0, x, y - 5.0);
-			t12263_new.paint = paint;
-			shapes.add(t12263_new);
-			GitShape t12264_new = GitShape(2, cls, x - 3.0, y + 1.0, 0.0, x, y - 5.0);
-			t12264_new.paint = paint;
-			shapes.add(t12264_new);
+			GitShape t12154_new = GitShape(0, cls, x - 3.0, y + 2.0, small, 0.0, 0.0);
+			t12154_new.paint = paint;
+			shapes.add(t12154_new);
+			GitShape t12155_new = GitShape(0, cls, x + 3.0, y + 2.0, small, 0.0, 0.0);
+			t12155_new.paint = paint;
+			shapes.add(t12155_new);
+			GitShape t12156_new = GitShape(2, cls, x + 3.0, y + 1.0, 0.0, x, y - 5.0);
+			t12156_new.paint = paint;
+			shapes.add(t12156_new);
+			GitShape t12157_new = GitShape(2, cls, x - 3.0, y + 1.0, 0.0, x, y - 5.0);
+			t12157_new.paint = paint;
+			shapes.add(t12157_new);
 		} else {
 			shapes.add(GitShape(0, "commit ${id} commit${color}", x, y, (this._redux ? 7 : 10).toDouble(), 0.0, 0.0));
 			if (kind == 3) {
@@ -350,12 +350,12 @@ final class GitLayoutStepStep {
 		}
 		FontSpec font = this.commitLabelFont();
 		String text = GitLayoutStep.collapsed(commit.drawnId);
-		GitBox? t12265_p;
-		if ((t12265_p = this.textBox(text, font, 0.0, 0.0, false)) == null) {
+		GitBox? t12158_p;
+		if ((t12158_p = this.textBox(text, font, 0.0, 0.0, false)) == null) {
 			return null;
 		}
-		double w = t12265_p!.width;
-		double h = t12265_p!.height;
+		double w = t12158_p!.width;
+		double h = t12158_p!.height;
 		double textX;
 		double textY;
 		GitBox background = GitBox();
@@ -381,17 +381,17 @@ final class GitLayoutStepStep {
 		}
 		GitBounds local = GitBounds();
 		local.add(children.apply(background));
-		GitBox? t12266_p;
-		local.add(((t12266_p = this.textBox(text, font, textX, textY, false)) != null) ? children.apply(t12266_p!) : null);
-		GitCommitLabel t12267_new = GitCommitLabel();
-		t12267_new.text = GitLayoutStep.shownString(text);
-		t12267_new.textX = textX;
-		t12267_new.textY = textY;
-		t12267_new.background = background;
-		t12267_new.wrapper = wrapper;
-		t12267_new.children = children;
-		t12267_new.box = wrapper.apply(local.box!);
-		return t12267_new;
+		GitBox? t12159_p;
+		local.add(((t12159_p = this.textBox(text, font, textX, textY, false)) != null) ? children.apply(t12159_p!) : null);
+		GitCommitLabel t12160_new = GitCommitLabel();
+		t12160_new.text = GitLayoutStep.shownString(text);
+		t12160_new.textX = textX;
+		t12160_new.textY = textY;
+		t12160_new.background = background;
+		t12160_new.wrapper = wrapper;
+		t12160_new.children = children;
+		t12160_new.box = wrapper.apply(local.box!);
+		return t12160_new;
 	}
 
 	List<GitTag> tags(GitDataCommit commit, double x, double y, double posWithOffset, double pos) {
@@ -412,13 +412,13 @@ final class GitLayoutStepStep {
 			measured.add((text, box, yOffset));
 			yOffset += 20.0;
 		}
-		List<(String, GitBox?, double)> t12268_l = measured;
-		int t12269_n = t12268_l.length;
-		for (int t12270_i = 0; t12270_i < t12269_n; t12270_i++) {
-			(String, GitBox?, double) t12271_e = t12268_l[t12270_i];
-			String text = t12271_e.$1;
-			GitBox? box = t12271_e.$2;
-			double offset = t12271_e.$3;
+		List<(String, GitBox?, double)> t12161_l = measured;
+		int t12162_n = t12161_l.length;
+		for (int t12163_i = 0; t12163_i < t12162_n; t12163_i++) {
+			(String, GitBox?, double) t12164_e = t12161_l[t12163_i];
+			String text = t12164_e.$1;
+			GitBox? box = t12164_e.$2;
+			double offset = t12164_e.$3;
 			{
 				double h2 = maxHeight / 2.0;
 				double ly = (y - 19.2) - offset;
@@ -446,32 +446,32 @@ final class GitLayoutStepStep {
 					textY = (y - 16.0) - offset;
 				}
 				GitBounds polygon = GitBounds();
-				List<ShapePoint?> t12272_l = points;
-				int t12273_n = t12272_l.length;
-				for (int t12274_i = 0; t12274_i < t12273_n; t12274_i++) {
-					ShapePoint t12275_e = t12272_l[t12274_i]!;
-					double px = t12275_e.x;
-					double py = t12275_e.y;
+				List<ShapePoint?> t12165_l = points;
+				int t12166_n = t12165_l.length;
+				for (int t12167_i = 0; t12167_i < t12166_n; t12167_i++) {
+					ShapePoint t12168_e = t12165_l[t12167_i]!;
+					double px = t12168_e.x;
+					double py = t12168_e.y;
 					{
 						polygon.add(GitBox.ofDoubleDoubleDoubleDouble(px, py, 0.0, 0.0));
 					}
 				}
 				GitBounds union = GitBounds();
 				union.add(shape.apply(polygon.box!));
-				GitBox? t12276_p;
-				union.add(((t12276_p = this.textBox(text!, font, textX, textY, false)) != null) ? textTransform.apply(t12276_p!) : null);
-				GitTag t12277_new = GitTag();
-				t12277_new.text = GitLayoutStep.shownString(text!);
-				t12277_new.points = points.cast<ShapePoint>();
-				t12277_new.holeX = holeX;
-				t12277_new.holeY = holeY;
-				t12277_new.textX = textX;
-				t12277_new.textY = textY;
-				t12277_new.shape = shape;
-				t12277_new.textTransform = textTransform;
-				t12277_new.box = union.box!;
-				t12277_new.holeBox = shape.apply(GitBox.ofDoubleDoubleDoubleDouble(holeX - 1.5, holeY - 1.5, 3.0, 3.0));
-				tags.add(t12277_new);
+				GitBox? t12169_p;
+				union.add(((t12169_p = this.textBox(text!, font, textX, textY, false)) != null) ? textTransform.apply(t12169_p!) : null);
+				GitTag t12170_new = GitTag();
+				t12170_new.text = GitLayoutStep.shownString(text!);
+				t12170_new.points = points.cast<ShapePoint>();
+				t12170_new.holeX = holeX;
+				t12170_new.holeY = holeY;
+				t12170_new.textX = textX;
+				t12170_new.textY = textY;
+				t12170_new.shape = shape;
+				t12170_new.textTransform = textTransform;
+				t12170_new.box = union.box!;
+				t12170_new.holeBox = shape.apply(GitBox.ofDoubleDoubleDoubleDouble(holeX - 1.5, holeY - 1.5, 3.0, 3.0));
+				tags.add(t12170_new);
 			}
 		}
 		return tags;
@@ -483,21 +483,21 @@ final class GitLayoutStepStep {
 		bool neo = this._config.look == "neo";
 		FontSpec font = this._font;
 		if (this._redux) {
-			FontSpec t12278_new = this._font.copy();
-			t12278_new.weight = GitLayoutStep.fontWeight(GitLayoutStep.themeValue(this._config, "noteFontWeight"));
-			font = t12278_new;
+			FontSpec t12171_new = this._font.copy();
+			t12171_new.weight = GitLayoutStep.fontWeight(GitLayoutStep.themeValue(this._config, "noteFontWeight"));
+			font = t12171_new;
 		}
 		for (int index = 0; index < branches.length; index++) {
 			String name = branches[index];
 			double color = GitLayoutStep.colorIndex(index.toDouble(), limit, this._colorTheme);
 			double pos = (dictionaryGet<String, (double, int)>(this._branchPos, name)).$1;
 			double spineY = this._vertical ? pos : (this._redux ? ((pos + 6.0) + 1.0) : (pos - 2.0));
-			int t12279_s;
-			(double, double, double, double) t12280_t = ((t12279_s = this._dir) == 1) ? (pos, 30.0, pos, this._maxPos) : ((t12279_s == 2) ? (pos, this._maxPos, pos, 30.0) : (0.0, spineY, this._maxPos, spineY));
-			double x1 = t12280_t.$1;
-			double y1 = t12280_t.$2;
-			double x2 = t12280_t.$3;
-			double y2 = t12280_t.$4;
+			int t12172_s;
+			(double, double, double, double) t12173_t = ((t12172_s = this._dir) == 1) ? (pos, 30.0, pos, this._maxPos) : ((t12172_s == 2) ? (pos, this._maxPos, pos, 30.0) : (0.0, spineY, this._maxPos, spineY));
+			double x1 = t12173_t.$1;
+			double y1 = t12173_t.$2;
+			double x2 = t12173_t.$3;
+			double y2 = t12173_t.$4;
 			this._lanes.add(spineY);
 			List<String> rows = GitLayoutStep.rows(name);
 			GitBox? text = this.rowsBox(rows, font);
@@ -511,28 +511,28 @@ final class GitLayoutStepStep {
 			double labelX = (((-w) - 14.0) - (turn.toDouble())) + ((padX ~/ 2).toDouble());
 			double labelY = (spineY - (h / 2.0)) - 2.0;
 			(double, double)? move = null;
-			int t12281_s = this._dir;
-			if (t12281_s == 1) {
-				GitBox t12282_new = background.copy();
-				t12282_new.x = (pos - (w / 2.0)) - 10.0;
-				t12282_new.y = 0.0;
-				background = t12282_new;
-				double t12283_d = (pos - (w / 2.0)) - 5.0;
-				labelX = t12283_d;
+			int t12174_s = this._dir;
+			if (t12174_s == 1) {
+				GitBox t12175_new = background.copy();
+				t12175_new.x = (pos - (w / 2.0)) - 10.0;
+				t12175_new.y = 0.0;
+				background = t12175_new;
+				double t12176_d = (pos - (w / 2.0)) - 5.0;
+				labelX = t12176_d;
 				labelY = 0.0;
 				if (this._redux) {
 					move = ((((-padX) ~/ 2) - 3).toDouble(), (-padY) - 10.0);
 					labelY = ((-padY) * 2.0) + 7.0;
 				}
-			} else if (t12281_s == 2) {
-				GitBox t12284_new = background.copy();
-				t12284_new.x = (pos - (w / 2.0)) - 10.0;
-				t12284_new.y = this._maxPos;
-				background = t12284_new;
-				double t12285_d = (pos - (w / 2.0)) - 5.0;
-				double t12286_d = this._maxPos;
-				labelX = t12285_d;
-				labelY = t12286_d;
+			} else if (t12174_s == 2) {
+				GitBox t12177_new = background.copy();
+				t12177_new.x = (pos - (w / 2.0)) - 10.0;
+				t12177_new.y = this._maxPos;
+				background = t12177_new;
+				double t12178_d = (pos - (w / 2.0)) - 5.0;
+				double t12179_d = this._maxPos;
+				labelX = t12178_d;
+				labelY = t12179_d;
 				if (this._redux) {
 					move = ((((-padX) ~/ 2) - 3).toDouble(), padY + 10.0);
 					labelY = (this._maxPos + (padY * 2.0)) + 4.0;
@@ -541,40 +541,40 @@ final class GitLayoutStepStep {
 				move = (-19.0, (spineY - 12.0) - (padY / 2.0));
 			}
 			GitBounds labelBox = GitBounds();
-			(double, double)? t12287_p;
-			labelBox.add(((t12287_p = move) != null) ? background.offset(t12287_p!.$1, t12287_p!.$2) : background);
+			(double, double)? t12180_p;
+			labelBox.add(((t12180_p = move) != null) ? background.offset(t12180_p!.$1, t12180_p!.$2) : background);
 			labelBox.add((text == null) ? null : text!.offset(labelX, labelY));
-			GitBranchPart t12288_new = GitBranchPart();
-			t12288_new.name = name;
-			t12288_new.color = color;
-			t12288_new.x1 = x1;
-			t12288_new.y1 = y1;
-			t12288_new.x2 = x2;
-			t12288_new.y2 = y2;
-			t12288_new.background = background;
-			t12288_new.radius = radius.toDouble();
-			t12288_new.backgroundMove = move;
-			t12288_new.neo = neo;
-			t12288_new.labelX = labelX;
-			t12288_new.labelY = labelY;
-			t12288_new.rows = GitLayoutStep.shownList(rows).cast<String>();
-			t12288_new.labelBox = labelBox.box!;
-			parts.add(t12288_new);
+			GitBranchPart t12181_new = GitBranchPart();
+			t12181_new.name = name;
+			t12181_new.color = color;
+			t12181_new.x1 = x1;
+			t12181_new.y1 = y1;
+			t12181_new.x2 = x2;
+			t12181_new.y2 = y2;
+			t12181_new.background = background;
+			t12181_new.radius = radius.toDouble();
+			t12181_new.backgroundMove = move;
+			t12181_new.neo = neo;
+			t12181_new.labelX = labelX;
+			t12181_new.labelY = labelY;
+			t12181_new.rows = GitLayoutStep.shownList(rows).cast<String>();
+			t12181_new.labelBox = labelBox.box!;
+			parts.add(t12181_new);
 		}
 		return parts;
 	}
 
 	List<GitArrow> arrows() {
 		List<GitArrow> arrows = <GitArrow>[];
-		List<GitDataCommit> t12289_l = this._data.mapOrder;
-		int t12290_n = t12289_l.length;
-		for (int t12291_i = 0; t12291_i < t12290_n; t12291_i++) {
-			GitDataCommit commit = t12289_l[t12291_i];
+		List<GitDataCommit> t12182_l = this._data.mapOrder;
+		int t12183_n = t12182_l.length;
+		for (int t12184_i = 0; t12184_i < t12183_n; t12184_i++) {
+			GitDataCommit commit = t12182_l[t12184_i];
 			{
-				List<String> t12292_l = commit.parents;
-				int t12293_n = t12292_l.length;
-				for (int t12294_i = 0; t12294_i < t12293_n; t12294_i++) {
-					String parent = t12292_l[t12294_i];
+				List<String> t12185_l = commit.parents;
+				int t12186_n = t12185_l.length;
+				for (int t12187_i = 0; t12187_i < t12186_n; t12187_i++) {
+					String parent = t12185_l[t12187_i];
 					{
 						this._context.checkpoint.check(0, 0);
 						List<GitLayoutStepCommit?> from = List<GitLayoutStepCommit?>.filled(1, null);
@@ -676,24 +676,24 @@ final class GitLayoutStepStep {
 				points = <(double, double)?>[p1[0]!, (p1[0]!.$1, p2[0]!.$2 + radius), (p1[0]!.$1 + 20.0, p2[0]!.$2), p2[0]!];
 			}
 		}
-		GitArrow t12296_new = GitArrow();
-		t12296_new.points = points.cast<(double, double)>();
-		t12296_new.radius = radius;
-		t12296_new.sweep1 = sweep1;
-		t12296_new.sweep2 = sweep2;
-		t12296_new.color = GitLayoutStep.colorIndex(color.toDouble(), 8.0, this._colorTheme).toInt();
-		t12296_new.from = a.drawnId;
-		t12296_new.to = b.drawnId;
-		return t12296_new;
+		GitArrow t12189_new = GitArrow();
+		t12189_new.points = points.cast<(double, double)>();
+		t12189_new.radius = radius;
+		t12189_new.sweep1 = sweep1;
+		t12189_new.sweep2 = sweep2;
+		t12189_new.color = GitLayoutStep.colorIndex(color.toDouble(), 8.0, this._colorTheme).toInt();
+		t12189_new.from = a.drawnId;
+		t12189_new.to = b.drawnId;
+		return t12189_new;
 	}
 
 	bool shouldReroute(GitDataCommit a, GitDataCommit b, (double, double) p1, (double, double) p2) {
 		bool bIsFurthest = this._vertical ? (p1.$1 < p2.$1) : (p1.$2 < p2.$2);
 		String branch = bIsFurthest ? b.branch : a.branch;
-		List<GitDataCommit> t12297_l = this._data.mapOrder;
-		int t12298_n = t12297_l.length;
-		for (int t12299_i = 0; t12299_i < t12298_n; t12299_i++) {
-			GitDataCommit commit = t12297_l[t12299_i];
+		List<GitDataCommit> t12190_l = this._data.mapOrder;
+		int t12191_n = t12190_l.length;
+		for (int t12192_i = 0; t12192_i < t12191_n; t12192_i++) {
+			GitDataCommit commit = t12190_l[t12192_i];
 			{
 				if (((commit.seq > a.seq) && (commit.seq < b.seq)) && (commit.branch == branch)) {
 					return true;
@@ -738,17 +738,17 @@ final class GitLayoutStepStep {
 		FontSpec font = this._font.copy();
 		font.size = GitLayoutStep.cssPixels(GitLayoutStep.themeString(this._config, "commitLabelFontSize")) ?? this._font.size;
 		if (GitLayoutStep.neoColors(this._config.theme)) {
-			FontSpec t12300_new = font.copy();
-			t12300_new.weight = GitLayoutStep.fontWeight(GitLayoutStep.themeValue(this._config, "noteFontWeight"));
-			return t12300_new;
+			FontSpec t12193_new = font.copy();
+			t12193_new.weight = GitLayoutStep.fontWeight(GitLayoutStep.themeValue(this._config, "noteFontWeight"));
+			return t12193_new;
 		}
 		return font;
 	}
 
 	FontSpec tagFont() {
-		FontSpec t12301_new = this._font.copy();
-		t12301_new.size = GitLayoutStep.cssPixels(GitLayoutStep.themeString(this._config, "tagLabelFontSize")) ?? this._font.size;
-		return t12301_new;
+		FontSpec t12194_new = this._font.copy();
+		t12194_new.size = GitLayoutStep.cssPixels(GitLayoutStep.themeString(this._config, "tagLabelFontSize")) ?? this._font.size;
+		return t12194_new;
 	}
 
 	GitBox? textBox(String text, FontSpec font, double x, double y, bool middle) {
@@ -764,14 +764,14 @@ final class GitLayoutStepStep {
 		double top = ((y - (metrics.ascent + 0.5).floorToDouble()) * 64.0).floorToDouble() / 64.0;
 		double bottom = ((y + (metrics.descent + 0.5).floorToDouble()) * 64.0).ceilToDouble() / 64.0;
 		FontTableTextMeasurer? inkMeasurer = null;
-		ITextMeasurer t12302_p;
-		TextInk? t12303_p = null;
-		if (((inkMeasurer = ((t12302_p = this._measurer) is FontTableTextMeasurer) ? (t12302_p as FontTableTextMeasurer?) : null) != null) && ((t12303_p = inkMeasurer!.ink(chars(measured), 0, measured.length, font)) != null)) {
+		ITextMeasurer t12195_p;
+		TextInk? t12196_p = null;
+		if (((inkMeasurer = ((t12195_p = this._measurer) is FontTableTextMeasurer) ? (t12195_p as FontTableTextMeasurer?) : null) != null) && ((t12196_p = inkMeasurer!.ink(chars(measured), 0, measured.length, font)) != null)) {
 			double line = (y * 64.0).floorToDouble() / 64.0;
-			left = math.min(left, start + t12303_p!.left);
-			right = math.max(right, start + t12303_p!.right);
-			top = math.min(top, line + t12303_p!.top);
-			bottom = math.max(bottom, line + t12303_p!.bottom);
+			left = math.min(left, start + t12196_p!.left);
+			right = math.max(right, start + t12196_p!.right);
+			top = math.min(top, line + t12196_p!.top);
+			bottom = math.max(bottom, line + t12196_p!.bottom);
 		}
 		return GitBox.ofDoubleDoubleDoubleDouble(left, top, right - left, bottom - top);
 	}
@@ -779,10 +779,10 @@ final class GitLayoutStepStep {
 	GitBox? rowsBox(List<String> rows, FontSpec font) {
 		GitBounds bounds = GitBounds();
 		double baseline = 0.0;
-		List<String> t12304_l = rows;
-		int t12305_n = t12304_l.length;
-		for (int t12306_i = 0; t12306_i < t12305_n; t12306_i++) {
-			String row = t12304_l[t12306_i];
+		List<String> t12197_l = rows;
+		int t12198_n = t12197_l.length;
+		for (int t12199_i = 0; t12199_i < t12198_n; t12199_i++) {
+			String row = t12197_l[t12199_i];
 			{
 				if (row.length == 0) {
 					continue;

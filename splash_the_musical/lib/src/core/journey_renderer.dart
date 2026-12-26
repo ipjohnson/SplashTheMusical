@@ -25,16 +25,16 @@ abstract final class JourneyRenderer {
 		svg.endElement();
 		svg.endElement();
 		svg.endElement();
-		List<JourneyLegendEntry> t12875_l = drawing.legend;
-		int t12876_n = t12875_l.length;
-		for (int t12877_i = 0; t12877_i < t12876_n; t12877_i++) {
-			JourneyLegendEntry entry = t12875_l[t12877_i];
+		List<JourneyLegendEntry> t12767_l = drawing.legend;
+		int t12768_n = t12767_l.length;
+		for (int t12769_i = 0; t12769_i < t12768_n; t12769_i++) {
+			JourneyLegendEntry entry = t12767_l[t12769_i];
 			{
 				JourneyRenderer.actor(svg, entry.circle);
-				List<JourneyLegendLine> t12878_l = entry.lines;
-				int t12879_n = t12878_l.length;
-				for (int t12880_i = 0; t12880_i < t12879_n; t12880_i++) {
-					JourneyLegendLine line = t12878_l[t12880_i];
+				List<JourneyLegendLine> t12770_l = entry.lines;
+				int t12771_n = t12770_l.length;
+				for (int t12772_i = 0; t12772_i < t12771_n; t12772_i++) {
+					JourneyLegendLine line = t12770_l[t12772_i];
 					{
 						svg.startElementString("text");
 						svg.writeAttributeStringDouble("x", line.x);
@@ -50,10 +50,10 @@ abstract final class JourneyRenderer {
 			}
 		}
 		int tasks = 0;
-		List<IJourneyPart> t12881_l = drawing.parts;
-		int t12882_n = t12881_l.length;
-		for (int t12883_i = 0; t12883_i < t12882_n; t12883_i++) {
-			IJourneyPart part_ = t12881_l[t12883_i];
+		List<IJourneyPart> t12773_l = drawing.parts;
+		int t12774_n = t12773_l.length;
+		for (int t12775_i = 0; t12775_i < t12774_n; t12775_i++) {
+			IJourneyPart part_ = t12773_l[t12775_i];
 			{
 				JourneySectionPart? header = null;
 				String? id = (part_ is JourneyTaskPart) ? JourneyAnimation.taskId(tasks++) : (((header = part_ is JourneySectionPart ? part_ as JourneySectionPart : null) != null) ? JourneyAnimation.sectionId(sections ?? (<String>[]), header!.name) : null);
@@ -80,10 +80,10 @@ abstract final class JourneyRenderer {
 			}
 		}
 		List<JourneyTaskPart> faces = <JourneyTaskPart>[];
-		List<IJourneyPart> t12884_l = drawing.parts;
-		int t12885_n = t12884_l.length;
-		for (int t12886_i = 0; t12886_i < t12885_n; t12886_i++) {
-			IJourneyPart part_ = t12884_l[t12886_i];
+		List<IJourneyPart> t12776_l = drawing.parts;
+		int t12777_n = t12776_l.length;
+		for (int t12778_i = 0; t12778_i < t12777_n; t12778_i++) {
+			IJourneyPart part_ = t12776_l[t12778_i];
 			{
 				JourneyTaskPart? face = null;
 				if ((face = part_ is JourneyTaskPart ? part_ as JourneyTaskPart : null) != null) {
@@ -144,10 +144,10 @@ abstract final class JourneyRenderer {
 		svg.endElement();
 		JourneyRenderer.face(svg, task.face);
 		JourneyRenderer.rect(svg, task.rect);
-		List<JourneyActor> t12890_l = task.people;
-		int t12891_n = t12890_l.length;
-		for (int t12892_i = 0; t12892_i < t12891_n; t12892_i++) {
-			JourneyActor person = t12890_l[t12892_i];
+		List<JourneyActor> t12782_l = task.people;
+		int t12783_n = t12782_l.length;
+		for (int t12784_i = 0; t12784_i < t12783_n; t12784_i++) {
+			JourneyActor person = t12782_l[t12784_i];
 			{
 				JourneyRenderer.actor(svg, person);
 			}
@@ -240,20 +240,20 @@ abstract final class JourneyRenderer {
 	}
 
 	static void label(SvgWriter svg, JourneyLabel label, JourneyDrawing drawing) {
-		List<JourneyLabelLine> t12896_l = label.lines;
-		int t12897_n = t12896_l.length;
-		for (int t12898_i = 0; t12898_i < t12897_n; t12898_i++) {
-			JourneyLabelLine line = t12896_l[t12898_i];
+		List<JourneyLabelLine> t12788_l = label.lines;
+		int t12789_n = t12788_l.length;
+		for (int t12790_i = 0; t12790_i < t12789_n; t12790_i++) {
+			JourneyLabelLine line = t12788_l[t12790_i];
 			{
 				svg.startElementString("text");
 				svg.writeAttributeStringDouble("x", label.x);
 				svg.writeAttributeStringDouble("y", line.y);
-				int t12899_s = drawing.placement;
-				if (t12899_s == 0) {
+				int t12791_s = drawing.placement;
+				if (t12791_s == 0) {
 					svg.writeAttributeStringString("class", "label");
 					svg.writeAttributeStringString("text-anchor", "middle");
 					svg.writeText(chars(line.text), 0, line.text.length);
-				} else if (t12899_s == 2) {
+				} else if (t12791_s == 2) {
 					svg.writeAttributeStringString("text-anchor", "middle");
 					svg.writeAttributeStringString("class", label.class_);
 					svg.writeText(chars(line.text), 0, line.text.length);

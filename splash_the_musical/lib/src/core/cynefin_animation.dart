@@ -20,10 +20,10 @@ abstract final class CynefinAnimation {
 
 	static List<(int, List<(String, String)>, String?)> items(CynefinDocument document) {
 		List<(int, List<(String, String)>, String?)> blocks = <(int, List<(String, String)>, String?)>[];
-		List<CynefinDomainBlock> t8317_l = CynefinLayoutStep.domains(document);
-		int t8318_n = t8317_l.length;
-		for (int t8319_i = 0; t8319_i < t8318_n; t8319_i++) {
-			CynefinDomainBlock block = t8317_l[t8319_i];
+		List<CynefinDomainBlock> t8369_l = CynefinLayoutStep.domains(document);
+		int t8370_n = t8369_l.length;
+		for (int t8371_i = 0; t8371_i < t8370_n; t8371_i++) {
+			CynefinDomainBlock block = t8369_l[t8371_i];
 			{
 				int shown = (block.domain == 4) ? math.min(block.items.length, 3) : block.items.length;
 				Set<String> taken = <String>{};
@@ -45,29 +45,29 @@ abstract final class CynefinAnimation {
 
 	static AnimationScope scope(CynefinDocument document) {
 		List<ScopeElement> elements = <ScopeElement>[];
-		Int32List t8320_a = CynefinAnimation.DrawnDomains;
-		int t8321_o = 0;
-		int t8322_n = CynefinAnimation.DrawnDomains.length;
-		for (int t8323_i = 0; t8323_i < t8322_n; t8323_i++) {
-			int domain = t8320_a[t8321_o + t8323_i];
+		Int32List t8372_a = CynefinAnimation.DrawnDomains;
+		int t8373_o = 0;
+		int t8374_n = CynefinAnimation.DrawnDomains.length;
+		for (int t8375_i = 0; t8375_i < t8374_n; t8375_i++) {
+			int domain = t8372_a[t8373_o + t8375_i];
 			{
 				String id = CynefinAnimation.domainId(domain);
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(id, 0), id, CynefinLayoutStep.domainLabel(domain), null, null, <String>[]));
 			}
 		}
-		List<(int, List<(String, String)>, String?)> t8324_l = CynefinAnimation.items(document);
-		int t8325_n = t8324_l.length;
-		for (int t8326_i = 0; t8326_i < t8325_n; t8326_i++) {
-			(int, List<(String, String)>, String?) t8327_e = t8324_l[t8326_i];
-			List<(String, String)> items = t8327_e.$2;
-			String? overflow = t8327_e.$3;
+		List<(int, List<(String, String)>, String?)> t8376_l = CynefinAnimation.items(document);
+		int t8377_n = t8376_l.length;
+		for (int t8378_i = 0; t8378_i < t8377_n; t8378_i++) {
+			(int, List<(String, String)>, String?) t8379_e = t8376_l[t8378_i];
+			List<(String, String)> items = t8379_e.$2;
+			String? overflow = t8379_e.$3;
 			{
-				List<(String, String)> t8328_l = items!;
-				int t8329_n = t8328_l.length;
-				for (int t8330_i = 0; t8330_i < t8329_n; t8330_i++) {
-					(String, String) t8331_e = t8328_l[t8330_i];
-					String id = t8331_e.$1;
-					String text = t8331_e.$2;
+				List<(String, String)> t8380_l = items!;
+				int t8381_n = t8380_l.length;
+				for (int t8382_i = 0; t8382_i < t8381_n; t8382_i++) {
+					(String, String) t8383_e = t8380_l[t8382_i];
+					String id = t8383_e.$1;
+					String text = t8383_e.$2;
 					{
 						elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(id!, 0), id!, text!, null, null, <String>[]));
 					}
@@ -78,10 +78,10 @@ abstract final class CynefinAnimation {
 			}
 		}
 		int number = 0;
-		List<CynefinTransition> t8332_l = document.transitions;
-		int t8333_n = t8332_l.length;
-		for (int t8334_i = 0; t8334_i < t8333_n; t8334_i++) {
-			CynefinTransition transition = t8332_l[t8334_i];
+		List<CynefinTransition> t8384_l = document.transitions;
+		int t8385_n = t8384_l.length;
+		for (int t8386_i = 0; t8386_i < t8385_n; t8386_i++) {
+			CynefinTransition transition = t8384_l[t8386_i];
 			{
 				if (transition.from != transition.to) {
 					elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(CynefinAnimation.transitionId(++number), 2), null, transition.label ?? "", CynefinAnimation.domainId(transition.from), CynefinAnimation.domainId(transition.to), <String>[]));
@@ -93,19 +93,19 @@ abstract final class CynefinAnimation {
 
 	static AnimationOrder order(CynefinDocument document, AnimationScope scope) {
 		List<List<ScopeElement>> positions = <List<ScopeElement>>[];
-		List<(int, List<(String, String)>, String?)> t8335_l = CynefinAnimation.items(document);
-		int t8336_n = t8335_l.length;
-		for (int t8337_i = 0; t8337_i < t8336_n; t8337_i++) {
-			(int, List<(String, String)>, String?) t8338_e = t8335_l[t8337_i];
-			List<(String, String)> items = t8338_e.$2;
-			String? overflow = t8338_e.$3;
+		List<(int, List<(String, String)>, String?)> t8387_l = CynefinAnimation.items(document);
+		int t8388_n = t8387_l.length;
+		for (int t8389_i = 0; t8389_i < t8388_n; t8389_i++) {
+			(int, List<(String, String)>, String?) t8390_e = t8387_l[t8389_i];
+			List<(String, String)> items = t8390_e.$2;
+			String? overflow = t8390_e.$3;
 			{
 				List<ScopeElement> position = <ScopeElement>[];
-				List<(String, String)> t8339_l = items!;
-				int t8340_n = t8339_l.length;
-				for (int t8341_i = 0; t8341_i < t8340_n; t8341_i++) {
-					(String, String) t8342_e = t8339_l[t8341_i];
-					String id = t8342_e.$1;
+				List<(String, String)> t8391_l = items!;
+				int t8392_n = t8391_l.length;
+				for (int t8393_i = 0; t8393_i < t8392_n; t8393_i++) {
+					(String, String) t8394_e = t8391_l[t8393_i];
+					String id = t8394_e.$1;
 					{
 						ScopeElement? element = null;
 						if ((element = scope.find(id!)) != null) {
@@ -123,10 +123,10 @@ abstract final class CynefinAnimation {
 			}
 		}
 		List<ScopeElement> edges = <ScopeElement>[];
-		List<ScopeElement> t8345_l = scope.elements;
-		int t8346_n = t8345_l.length;
-		for (int t8347_i = 0; t8347_i < t8346_n; t8347_i++) {
-			ScopeElement element = t8345_l[t8347_i];
+		List<ScopeElement> t8397_l = scope.elements;
+		int t8398_n = t8397_l.length;
+		for (int t8399_i = 0; t8399_i < t8398_n; t8399_i++) {
+			ScopeElement element = t8397_l[t8399_i];
 			{
 				if (element.element.kind == 2) {
 					edges.add(element);
@@ -179,10 +179,10 @@ abstract final class CynefinAnimation {
 	}
 
 	static CynefinArrow? arrowOf(CynefinLayout layout, String id) {
-		List<CynefinArrow> t8351_l = layout.arrows;
-		int t8352_n = t8351_l.length;
-		for (int t8353_i = 0; t8353_i < t8352_n; t8353_i++) {
-			CynefinArrow arrow = t8351_l[t8353_i];
+		List<CynefinArrow> t8403_l = layout.arrows;
+		int t8404_n = t8403_l.length;
+		for (int t8405_i = 0; t8405_i < t8404_n; t8405_i++) {
+			CynefinArrow arrow = t8403_l[t8405_i];
 			{
 				if (arrow.owner == id) {
 					return arrow;
@@ -193,10 +193,10 @@ abstract final class CynefinAnimation {
 	}
 
 	static CynefinItemDrawing? itemOf(CynefinLayout layout, String id) {
-		List<CynefinItemDrawing> t8354_l = layout.items;
-		int t8355_n = t8354_l.length;
-		for (int t8356_i = 0; t8356_i < t8355_n; t8356_i++) {
-			CynefinItemDrawing item = t8354_l[t8356_i];
+		List<CynefinItemDrawing> t8406_l = layout.items;
+		int t8407_n = t8406_l.length;
+		for (int t8408_i = 0; t8408_i < t8407_n; t8408_i++) {
+			CynefinItemDrawing item = t8406_l[t8408_i];
 			{
 				if (item.owner == id) {
 					return item;

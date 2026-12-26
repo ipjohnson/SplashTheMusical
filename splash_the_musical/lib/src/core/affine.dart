@@ -122,20 +122,20 @@ final class Affine {
 					if (position[0] >= arguments__n) {
 						break;
 					}
-					bool t3094_b = count == numbers_n;
-					if (!t3094_b) {
-						int t3090_b = numbers_o + count;
-						Float64List t3091_r = Float64List(1);
-						t3091_r[0] = numbers_a[t3090_b];
-						bool t3092_v;
+					bool t3095_b = count == numbers_n;
+					if (!t3095_b) {
+						int t3091_b = numbers_o + count;
+						Float64List t3092_r = Float64List(1);
+						t3092_r[0] = numbers_a[t3091_b];
+						bool t3093_v;
 						try {
-							t3092_v = Affine.tryNumber(arguments__a, arguments__o, arguments__n, position, t3091_r);
+							t3093_v = Affine.tryNumber(arguments__a, arguments__o, arguments__n, position, t3092_r);
 						} finally {
-							numbers_a[t3090_b] = t3091_r[0];
+							numbers_a[t3091_b] = t3092_r[0];
 						}
-						t3094_b = !t3092_v;
+						t3095_b = !t3093_v;
 					}
-					if (t3094_b) {
+					if (t3095_b) {
 						return null;
 					}
 					count++;
@@ -168,8 +168,8 @@ final class Affine {
 
 	static bool tryNumber(Uint16List text_a, int text_o, int text_n, Int32List at, Float64List value) {
 		int start = at[0];
-		int t3095_p = 0;
-		if ((at[0] < text_n) && (((t3095_p = text_a[text_o + at[0]]) == 43) || (t3095_p == 45))) {
+		int t3096_p = 0;
+		if ((at[0] < text_n) && (((t3096_p = text_a[text_o + at[0]]) == 43) || (t3096_p == 45))) {
 			at[0]++;
 		}
 		bool digits = false;
@@ -184,11 +184,11 @@ final class Affine {
 				digits = true;
 			}
 		}
-		int t3096_p = 0;
-		if ((digits && (at[0] < text_n)) && (((t3096_p = text_a[text_o + at[0]]) == 101) || (t3096_p == 69))) {
+		int t3097_p = 0;
+		if ((digits && (at[0] < text_n)) && (((t3097_p = text_a[text_o + at[0]]) == 101) || (t3097_p == 69))) {
 			int exponent = at[0] + 1;
-			int t3097_p = 0;
-			if ((exponent < text_n) && (((t3097_p = text_a[text_o + exponent]) == 43) || (t3097_p == 45))) {
+			int t3098_p = 0;
+			if ((exponent < text_n) && (((t3098_p = text_a[text_o + exponent]) == 43) || (t3098_p == 45))) {
 				exponent++;
 			}
 			if ((exponent < text_n) && CharIsAscii.isAsciiDigit(text_a[text_o + exponent])) {

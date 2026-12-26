@@ -22,16 +22,16 @@ final class GitParser {
 	PooledChars _restored = PooledChars();
 
 	GitParser.ofCharSpanGitTokenSpanDiagramParseContextGitDocument(Uint16List text_a, int text_o, int text_n, List<GitToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, GitDocument document) {
-		int t12317_o = text_o;
-		int t12318_n = text_n;
+		int t12210_o = text_o;
+		int t12211_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t12317_o;
-		this._text_n = t12318_n;
-		int t12319_o = tokens_o;
-		int t12320_n = tokens_n;
+		this._text_o = t12210_o;
+		this._text_n = t12211_n;
+		int t12212_o = tokens_o;
+		int t12213_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t12319_o;
-		this._tokens_n = t12320_n;
+		this._tokens_o = t12212_o;
+		this._tokens_n = t12213_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanDiagramParseContext(text_a, text_o, text_n, context);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -72,21 +72,21 @@ final class GitParser {
 		PooledList<GitToken> tokens = PooledList<GitToken>.ofInt(32);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t12325_p = text.asSpan();
-			Uint16List t12322_a = text._items ?? emptyU16;
-			int t12323_o = t12325_p ~/ 67108864;
-			int t12324_n = t12325_p % 67108864;
-			String? lexerError = GitLexer.lex(t12322_a, t12323_o, t12324_n, 0, tokens);
+			int t12218_p = text.asSpan();
+			Uint16List t12215_a = text._items ?? emptyU16;
+			int t12216_o = t12218_p ~/ 67108864;
+			int t12217_n = t12218_p % 67108864;
+			String? lexerError = GitLexer.lex(t12215_a, t12216_o, t12217_n, 0, tokens);
 			GitDocument document = GitDocument();
-			int t12329_p = text.asSpan();
-			Uint16List t12326_a = text._items ?? emptyU16;
-			int t12327_o = t12329_p ~/ 67108864;
-			int t12328_n = t12329_p % 67108864;
-			int t12333_p = tokens.asSpan();
-			List<GitToken?> t12330_a = tokens._items ?? (const <GitToken?>[]);
-			int t12331_o = t12333_p ~/ 67108864;
-			int t12332_n = t12333_p % 67108864;
-			GitParser parser = GitParser.ofCharSpanGitTokenSpanDiagramParseContextGitDocument(t12326_a, t12327_o, t12328_n, t12330_a, t12331_o, t12332_n, context, document);
+			int t12222_p = text.asSpan();
+			Uint16List t12219_a = text._items ?? emptyU16;
+			int t12220_o = t12222_p ~/ 67108864;
+			int t12221_n = t12222_p % 67108864;
+			int t12226_p = tokens.asSpan();
+			List<GitToken?> t12223_a = tokens._items ?? (const <GitToken?>[]);
+			int t12224_o = t12226_p ~/ 67108864;
+			int t12225_n = t12226_p % 67108864;
+			GitParser parser = GitParser.ofCharSpanGitTokenSpanDiagramParseContextGitDocument(t12219_a, t12220_o, t12221_n, t12223_a, t12224_o, t12225_n, context, document);
 			try {
 				bool parsed = parser.parseGitGraph();
 				if ((lexerError != null) || (!parsed)) {
@@ -95,9 +95,9 @@ final class GitParser {
 				}
 				String? error = null;
 				if ((error = parser._dbError) != null) {
-					(int, int) t12336_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-					int line = t12336_t.$1;
-					int column = t12336_t.$2;
+					(int, int) t12229_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+					int line = t12229_t.$1;
+					int column = t12229_t.$2;
 					context.addErrorStringIntInt(error!, line, column);
 					return null;
 				}
@@ -138,15 +138,15 @@ final class GitParser {
 			return false;
 		}
 		while (true) {
-			int t12337_s = this.peek;
-			if (t12337_s == 26) {
+			int t12230_s = this.peek;
+			if (t12230_s == 26) {
 				this.take();
 				continue;
-			} else if (((t12337_s == 21) || (t12337_s == 22)) || (t12337_s == 23)) {
+			} else if (((t12230_s == 21) || (t12230_s == 22)) || (t12230_s == 23)) {
 				if (!this.parseTitleOrAccessibility()) {
 					return false;
 				}
-			} else if ((((((t12337_s == 7) || (t12337_s == 8)) || (t12337_s == 12)) || (t12337_s == 2)) || (t12337_s == 9)) || (t12337_s == 0)) {
+			} else if ((((((t12230_s == 7) || (t12230_s == 8)) || (t12230_s == 12)) || (t12230_s == 2)) || (t12230_s == 9)) || (t12230_s == 0)) {
 				GitStatement? statement = null;
 				if ((statement = this.parseStatement()) == null) {
 					return false;
@@ -156,7 +156,7 @@ final class GitParser {
 				if (this._dbError == null) {
 					this._dbError = this._db.apply(statement!, this._document.statements.length - 1);
 				}
-			} else if (t12337_s == 28) {
+			} else if (t12230_s == 28) {
 				return true;
 			} else {
 				return this.fail("Expecting token of type 'EOF' but found");
@@ -179,8 +179,8 @@ final class GitParser {
 			this.take();
 			return true;
 		}
-		int t12339_p;
-		if ((((t12339_p = this.peek) == 17) || (t12339_p == 18)) || (t12339_p == 19)) {
+		int t12232_p;
+		if ((((t12232_p = this.peek) == 17) || (t12232_p == 18)) || (t12232_p == 19)) {
 			int direction = this.take().kind;
 			this._document.direction = (direction == 18) ? 1 : ((direction == 19) ? 2 : 0);
 			if (this.peek != 20) {
@@ -197,11 +197,11 @@ final class GitParser {
 		int text_o = this._text_o + token.start;
 		int text_n = token.length;
 		this._value.truncate(0);
-		int t12340_s = token.kind;
-		if (t12340_s == 21) {
+		int t12233_s = token.kind;
+		if (t12233_s == 21) {
 			CommonTerminals.accDescrValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityDescription = this.store();
-		} else if (t12340_s == 22) {
+		} else if (t12233_s == 22) {
 			CommonTerminals.accTitleValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityTitle = this.store();
 		} else {
@@ -221,33 +221,33 @@ final class GitParser {
 	GitCommit? parseCommit() {
 		GitCommit commit = GitCommit();
 		while (true) {
-			int t12342_s = this.peek;
-			if (t12342_s == 16) {
+			int t12235_s = this.peek;
+			if (t12235_s == 16) {
 				this.take();
 				if ((commit.id = this.parseString(true)) == null) {
 					return null;
 				}
-			} else if (t12342_s == 14) {
+			} else if (t12235_s == 14) {
 				this.take();
 				if ((commit.message = this.parseString(false)) == null) {
 					return null;
 				}
-			} else if (t12342_s == 25) {
+			} else if (t12235_s == 25) {
 				commit.message = this.parseString(false);
-			} else if (t12342_s == 15) {
+			} else if (t12235_s == 15) {
 				this.take();
 				String? tag = null;
 				if ((tag = this.parseString(false)) == null) {
 					return null;
 				}
 				commit.tags.add(tag!);
-			} else if (t12342_s == 13) {
+			} else if (t12235_s == 13) {
 				this.take();
-				int? t12344_p;
-				if ((t12344_p = this.parseType()) == null) {
+				int? t12237_p;
+				if ((t12237_p = this.parseType()) == null) {
 					return null;
 				}
-				commit.type = t12344_p!;
+				commit.type = t12237_p!;
 			} else {
 				return commit;
 			}
@@ -279,26 +279,26 @@ final class GitParser {
 		}
 		GitMerge merge = GitMerge(name!);
 		while (true) {
-			int t12347_s = this.peek;
-			if (t12347_s == 16) {
+			int t12240_s = this.peek;
+			if (t12240_s == 16) {
 				this.take();
 				if ((merge.id = this.parseString(true)) == null) {
 					return null;
 				}
-			} else if (t12347_s == 15) {
+			} else if (t12240_s == 15) {
 				this.take();
 				String? tag = null;
 				if ((tag = this.parseString(false)) == null) {
 					return null;
 				}
 				merge.tags.add(tag!);
-			} else if (t12347_s == 13) {
+			} else if (t12240_s == 13) {
 				this.take();
-				int? t12349_p;
-				if ((t12349_p = this.parseType()) == null) {
+				int? t12242_p;
+				if ((t12242_p = this.parseType()) == null) {
 					return null;
 				}
-				merge.type = t12349_p!;
+				merge.type = t12242_p!;
 			} else {
 				return merge;
 			}
@@ -308,20 +308,20 @@ final class GitParser {
 	GitCherryPick? parseCherryPick() {
 		GitCherryPick cherryPick = GitCherryPick();
 		while (true) {
-			int t12350_s = this.peek;
-			if (t12350_s == 16) {
+			int t12243_s = this.peek;
+			if (t12243_s == 16) {
 				this.take();
 				if ((cherryPick.id = this.parseString(true)) == null) {
 					return null;
 				}
-			} else if (t12350_s == 15) {
+			} else if (t12243_s == 15) {
 				this.take();
 				String? tag = null;
 				if ((tag = this.parseString(false)) == null) {
 					return null;
 				}
 				cherryPick.tags.add(tag!);
-			} else if (t12350_s == 6) {
+			} else if (t12243_s == 6) {
 				this.take();
 				if ((cherryPick.parent = this.parseString(true)) == null) {
 					return null;
@@ -362,26 +362,26 @@ final class GitParser {
 		if (FlowchartText.hasPlaceholder(value_a, value_o, value_n)) {
 			this._restored.truncate(0);
 			FlowchartText.restore(value_a, value_o, value_n, this._restored);
-			int t12355_p = this._restored.asSpan();
-			Uint16List t12352_a = this._restored._items ?? emptyU16;
-			int t12353_o = t12355_p ~/ 67108864;
-			int t12354_n = t12355_p % 67108864;
-			value_a = t12352_a;
-			value_o = t12353_o;
-			value_n = t12354_n;
+			int t12248_p = this._restored.asSpan();
+			Uint16List t12245_a = this._restored._items ?? emptyU16;
+			int t12246_o = t12248_p ~/ 67108864;
+			int t12247_n = t12248_p % 67108864;
+			value_a = t12245_a;
+			value_o = t12246_o;
+			value_n = t12247_n;
 		}
 		return this._names.getItem(this._names.getOrAddCharSpan(value_a, value_o, value_n));
 	}
 
 	int? parseType() {
-		int t12356_s = this.peek;
-		if (t12356_s == 10) {
+		int t12249_s = this.peek;
+		if (t12249_s == 10) {
 			this.take();
 			return 0;
-		} else if (t12356_s == 5) {
+		} else if (t12249_s == 5) {
 			this.take();
 			return 1;
-		} else if (t12356_s == 4) {
+		} else if (t12249_s == 4) {
 			this.take();
 			return 2;
 		} else {
@@ -417,11 +417,11 @@ final class GitParser {
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(value_a, value_o, value_n, this._restored);
-		int t12360_p = this._restored.asSpan();
-		Uint16List t12357_a = this._restored._items ?? emptyU16;
-		int t12358_o = t12360_p ~/ 67108864;
-		int t12359_n = t12360_p % 67108864;
-		return String.fromCharCodes(t12357_a, t12358_o, t12358_o + t12359_n);
+		int t12253_p = this._restored.asSpan();
+		Uint16List t12250_a = this._restored._items ?? emptyU16;
+		int t12251_o = t12253_p ~/ 67108864;
+		int t12252_n = t12253_p % 67108864;
+		return String.fromCharCodes(t12250_a, t12251_o, t12251_o + t12252_n);
 	}
 
 	bool fail(String message) {
@@ -436,9 +436,9 @@ final class GitParser {
 		String? parserError = null;
 		if (this._error != null) {
 			GitToken token = this.tokens_a[this._tokens_o + this._errorAt]!;
-			(int, int) t12361_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
-			int line = t12361_t.$1;
-			int column = t12361_t.$2;
+			(int, int) t12254_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
+			int line = t12254_t.$1;
+			int column = t12254_t.$2;
 			String image = (token.kind == 28) ? "EOF" : (String.fromCharCodes(this.text_a, this._text_o + token.start, (this._text_o + token.start) + token.length));
 			parserError = "Parse error on line ${line}, column ${column}: ${this._error!} `${image}`.";
 		}

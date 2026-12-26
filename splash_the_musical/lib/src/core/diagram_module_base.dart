@@ -52,6 +52,10 @@ abstract base class DiagramModuleBase implements IDiagramModule, IDiagramStyleRu
 		return null;
 	}
 
+	LevelView? view(MermaidDocument document, MermaidConfig config, LevelChoice? choice, List<MermaidDiagnostic>? diagnostics) {
+		return null;
+	}
+
 	bool layersDrawMore(MermaidDocument document, DiagramAnimation animation) {
 		return false;
 	}

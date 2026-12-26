@@ -18,10 +18,10 @@ final class SankeyDb {
 		Map<String, int> indexes = <String, int>{};
 		List<String> nodes = <String>[];
 		List<SankeyDbLink> links = <SankeyDbLink>[];
-		List<SankeyLink> t14429_l = document.links;
-		int t14430_n = t14429_l.length;
-		for (int t14431_i = 0; t14431_i < t14430_n; t14431_i++) {
-			SankeyLink link = t14429_l[t14431_i];
+		List<SankeyLink> t14598_l = document.links;
+		int t14599_n = t14598_l.length;
+		for (int t14600_i = 0; t14600_i < t14599_n; t14600_i++) {
+			SankeyLink link = t14598_l[t14600_i];
 			{
 				int source = SankeyDb.node(link.source, indexes, nodes);
 				int target = SankeyDb.node(link.target, indexes, nodes);
@@ -34,10 +34,10 @@ final class SankeyDb {
 	bool hasCircularLink() {
 		Int32List incoming = Int32List(this.nodes.length);
 		List<List<int>?> outgoing = List<List<int>?>.filled(this.nodes.length, null);
-		List<SankeyDbLink> t14432_l = this.links;
-		int t14433_n = t14432_l.length;
-		for (int t14434_i = 0; t14434_i < t14433_n; t14434_i++) {
-			SankeyDbLink link = t14432_l[t14434_i];
+		List<SankeyDbLink> t14601_l = this.links;
+		int t14602_n = t14601_l.length;
+		for (int t14603_i = 0; t14603_i < t14602_n; t14603_i++) {
+			SankeyDbLink link = t14601_l[t14603_i];
 			{
 				incoming[link.target]++;
 				(outgoing[link.source] = outgoing[link.source] ?? (<int>[])).add(link.target);
@@ -53,10 +53,10 @@ final class SankeyDb {
 		List<int> node = List<int>.filled(1, 0);
 		while (ready.tryPop(node, 0)) {
 			placed++;
-			List<int> t14435_l = outgoing[node[0]]! ?? (<int>[]);
-			int t14436_n = t14435_l.length;
-			for (int t14437_i = 0; t14437_i < t14436_n; t14437_i++) {
-				int target = t14435_l[t14437_i];
+			List<int> t14604_l = outgoing[node[0]]! ?? (<int>[]);
+			int t14605_n = t14604_l.length;
+			for (int t14606_i = 0; t14606_i < t14605_n; t14606_i++) {
+				int target = t14604_l[t14606_i];
 				{
 					if ((--incoming[target]) == 0) {
 						ready.push(target);

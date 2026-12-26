@@ -41,8 +41,8 @@ final class PooledList<T> {
 	}
 
 	int asSpan() {
-		bool t20279_t = this._items == null;
-		return 0 * 67108864 + (t20279_t ? 0 : this._count);
+		bool t21152_t = this._items == null;
+		return 0 * 67108864 + (t21152_t ? 0 : this._count);
 	}
 
 	void add(T item) {
@@ -61,22 +61,22 @@ final class PooledList<T> {
 	}
 
 	void truncate(int count) {
-		int t20283_p = this.asSpan();
-		List<T?> t20280_a = this._items ?? List<T?>.empty();
-		int t20281_o = t20283_p ~/ 67108864;
-		int t20282_n = t20283_p % 67108864;
-		t20280_a.fillRange(t20281_o + count, (t20281_o + count) + (t20282_n - count), null);
+		int t21156_p = this.asSpan();
+		List<T?> t21153_a = this._items ?? List<T?>.empty();
+		int t21154_o = t21156_p ~/ 67108864;
+		int t21155_n = t21156_p % 67108864;
+		t21153_a.fillRange(t21154_o + count, (t21154_o + count) + (t21155_n - count), null);
 		this._count = count;
 	}
 
 	List<T> toList() {
 		List<T> list = <T>[];
-		int t20287_p = this.asSpan();
-		List<T?> t20284_a = this._items ?? List<T?>.empty();
-		int t20285_o = t20287_p ~/ 67108864;
-		int t20286_n = t20287_p % 67108864;
-		for (int t20288_i = 0; t20288_i < t20286_n; t20288_i++) {
-			list.add(copyValue((t20284_a[t20285_o + t20288_i] as T)));
+		int t21160_p = this.asSpan();
+		List<T?> t21157_a = this._items ?? List<T?>.empty();
+		int t21158_o = t21160_p ~/ 67108864;
+		int t21159_n = t21160_p % 67108864;
+		for (int t21161_i = 0; t21161_i < t21159_n; t21161_i++) {
+			list.add(copyValue((t21157_a[t21158_o + t21161_i] as T)));
 		}
 		return list;
 	}

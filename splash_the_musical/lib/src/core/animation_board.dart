@@ -31,10 +31,10 @@ final class AnimationBoard {
 	String? columnOf(String cardId) {
 		for (final MapEntry(key: column, value: cards) in this.cards.entries) {
 			{
-				List<ScopeElement> t4749_l = cards;
-				int t4750_n = t4749_l.length;
-				for (int t4751_i = 0; t4751_i < t4750_n; t4751_i++) {
-					ScopeElement card = t4749_l[t4751_i];
+				List<ScopeElement> t4765_l = cards;
+				int t4766_n = t4765_l.length;
+				for (int t4767_i = 0; t4767_i < t4766_n; t4767_i++) {
+					ScopeElement card = t4765_l[t4767_i];
 					{
 						if (card.element.id == cardId) {
 							return column;

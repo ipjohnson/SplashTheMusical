@@ -19,11 +19,11 @@ final class FlowchartLexer {
 	static final Uint16List UnicodeTextRanges = chars("\u00aa\u00aa\u00b5\u00b5\u00ba\u00ba\u00c0\u00d6\u00d8\u00f6\u00f8\u02c1\u02c6\u02d1\u02e0\u02e4\u02ec\u02ec\u02ee\u02ee\u0370\u0374\u0376\u0377\u037a\u037d\u0386\u0386\u0388\u038a\u038c\u038c\u038e\u03a1\u03a3\u03f5\u03f7\u0481\u048a\u0527\u0531\u0556\u0559\u0559\u0561\u0587\u05d0\u05ea\u05f0\u05f2\u0620\u064a\u066e\u066f\u0671\u06d3\u06d5\u06d5\u06e5\u06e6\u06ee\u06ef\u06fa\u06fc\u06ff\u06ff\u0710\u0710\u0712\u072f\u074d\u07a5\u07b1\u07b1\u07ca\u07ea\u07f4\u07f5\u07fa\u07fa\u0800\u0815\u081a\u081a\u0824\u0824\u0828\u0828\u0840\u0858\u08a0\u08a0\u08a2\u08ac\u0904\u0939\u093d\u093d\u0950\u0950\u0958\u0961\u0971\u0977\u0979\u097f\u0985\u098c\u098f\u0990\u0993\u09a8\u09aa\u09b0\u09b2\u09b2\u09b6\u09b9\u09bd\u09bd\u09ce\u09ce\u09dc\u09dd\u09df\u09e1\u09f0\u09f1\u0a05\u0a0a\u0a0f\u0a10\u0a13\u0a28\u0a2a\u0a30\u0a32\u0a33\u0a35\u0a36\u0a38\u0a39\u0a59\u0a5c\u0a5e\u0a5e\u0a72\u0a74\u0a85\u0a8d\u0a8f\u0a91\u0a93\u0aa8\u0aaa\u0ab0\u0ab2\u0ab3\u0ab5\u0ab9\u0abd\u0abd\u0ad0\u0ad0\u0ae0\u0ae1\u0b05\u0b0c\u0b0f\u0b10\u0b13\u0b28\u0b2a\u0b30\u0b32\u0b33\u0b35\u0b39\u0b3d\u0b3d\u0b5c\u0b5d\u0b5f\u0b61\u0b71\u0b71\u0b83\u0b83\u0b85\u0b8a\u0b8e\u0b90\u0b92\u0b95\u0b99\u0b9a\u0b9c\u0b9c\u0b9e\u0b9f\u0ba3\u0ba4\u0ba8\u0baa\u0bae\u0bb9\u0bd0\u0bd0\u0c05\u0c0c\u0c0e\u0c10\u0c12\u0c28\u0c2a\u0c33\u0c35\u0c39\u0c3d\u0c3d\u0c58\u0c59\u0c60\u0c61\u0c85\u0c8c\u0c8e\u0c90\u0c92\u0ca8\u0caa\u0cb3\u0cb5\u0cb9\u0cbd\u0cbd\u0cde\u0cde\u0ce0\u0ce1\u0cf1\u0cf2\u0d05\u0d0c\u0d0e\u0d10\u0d12\u0d3a\u0d3d\u0d3d\u0d4e\u0d4e\u0d60\u0d61\u0d7a\u0d7f\u0d85\u0d96\u0d9a\u0db1\u0db3\u0dbb\u0dbd\u0dbd\u0dc0\u0dc6\u0e01\u0e30\u0e32\u0e33\u0e40\u0e46\u0e81\u0e82\u0e84\u0e84\u0e87\u0e88\u0e8a\u0e8a\u0e8d\u0e8d\u0e94\u0e97\u0e99\u0e9f\u0ea1\u0ea3\u0ea5\u0ea5\u0ea7\u0ea7\u0eaa\u0eab\u0ead\u0eb0\u0eb2\u0eb3\u0ebd\u0ebd\u0ec0\u0ec4\u0ec6\u0ec6\u0edc\u0edf\u0f00\u0f00\u0f40\u0f47\u0f49\u0f6c\u0f88\u0f8c\u1000\u102a\u103f\u103f\u1050\u1055\u105a\u105d\u1061\u1061\u1065\u1066\u106e\u1070\u1075\u1081\u108e\u108e\u10a0\u10c5\u10c7\u10c7\u10cd\u10cd\u10d0\u10fa\u10fc\u1248\u124a\u124d\u1250\u1256\u1258\u1258\u125a\u125d\u1260\u1288\u128a\u128d\u1290\u12b0\u12b2\u12b5\u12b8\u12be\u12c0\u12c0\u12c2\u12c5\u12c8\u12d6\u12d8\u1310\u1312\u1315\u1318\u135a\u1380\u138f\u13a0\u13f4\u1401\u166c\u166f\u167f\u1681\u169a\u16a0\u16ea\u1700\u170c\u170e\u1711\u1720\u1731\u1740\u1751\u1760\u176c\u176e\u1770\u1780\u17b3\u17d7\u17d7\u17dc\u17dc\u1820\u1877\u1880\u18a8\u18aa\u18aa\u18b0\u18f5\u1900\u191c\u1950\u196d\u1970\u1974\u1980\u19ab\u19c1\u19c7\u1a00\u1a16\u1a20\u1a54\u1aa7\u1aa7\u1b05\u1b33\u1b45\u1b4b\u1b83\u1ba0\u1bae\u1baf\u1bba\u1be5\u1c00\u1c23\u1c4d\u1c4f\u1c5a\u1c7d\u1ce9\u1cec\u1cee\u1cf1\u1cf5\u1cf6\u1d00\u1dbf\u1e00\u1f15\u1f18\u1f1d\u1f20\u1f45\u1f48\u1f4d\u1f50\u1f57\u1f59\u1f59\u1f5b\u1f5b\u1f5d\u1f5d\u1f5f\u1f7d\u1f80\u1fb4\u1fb6\u1fbc\u1fbe\u1fbe\u1fc2\u1fc4\u1fc6\u1fcc\u1fd0\u1fd3\u1fd6\u1fdb\u1fe0\u1fec\u1ff2\u1ff4\u1ff6\u1ffc\u2071\u2071\u207f\u207f\u2090\u209c\u2102\u2102\u2107\u2107\u210a\u2113\u2115\u2115\u2119\u211d\u2124\u2124\u2126\u2126\u2128\u2128\u212a\u212d\u212f\u2139\u213c\u213f\u2145\u2149\u214e\u214e\u2183\u2184\u2c00\u2c2e\u2c30\u2c5e\u2c60\u2ce4\u2ceb\u2cee\u2cf2\u2cf3\u2d00\u2d25\u2d27\u2d27\u2d2d\u2d2d\u2d30\u2d67\u2d6f\u2d6f\u2d80\u2d96\u2da0\u2da6\u2da8\u2dae\u2db0\u2db6\u2db8\u2dbe\u2dc0\u2dc6\u2dc8\u2dce\u2dd0\u2dd6\u2dd8\u2dde\u2e2f\u2e2f\u3005\u3006\u3031\u3035\u303b\u303c\u3041\u3096\u309d\u309f\u30a1\u30fa\u30fc\u30ff\u3105\u312d\u3131\u318e\u31a0\u31ba\u31f0\u31ff\u3400\u4db5\u4e00\u9fcc\ua000\ua48c\ua4d0\ua4fd\ua500\ua60c\ua610\ua61f\ua62a\ua62b\ua640\ua66e\ua67f\ua697\ua6a0\ua6e5\ua717\ua71f\ua722\ua788\ua78b\ua78e\ua790\ua793\ua7a0\ua7aa\ua7f8\ua801\ua803\ua805\ua807\ua80a\ua80c\ua822\ua840\ua873\ua882\ua8b3\ua8f2\ua8f7\ua8fb\ua8fb\ua90a\ua925\ua930\ua946\ua960\ua97c\ua984\ua9b2\ua9cf\ua9cf\uaa00\uaa28\uaa40\uaa42\uaa44\uaa4b\uaa60\uaa76\uaa7a\uaa7a\uaa80\uaaaf\uaab1\uaab1\uaab5\uaab6\uaab9\uaabd\uaac0\uaac0\uaac2\uaac2\uaadb\uaadd\uaae0\uaaea\uaaf2\uaaf4\uab01\uab06\uab09\uab0e\uab11\uab16\uab20\uab26\uab28\uab2e\uabc0\uabe2\uac00\ud7a3\ud7b0\ud7c6\ud7cb\ud7fb\uf900\ufa6d\ufa70\ufad9\ufb00\ufb06\ufb13\ufb17\ufb1d\ufb1d\ufb1f\ufb28\ufb2a\ufb36\ufb38\ufb3c\ufb3e\ufb3e\ufb40\ufb41\ufb43\ufb44\ufb46\ufbb1\ufbd3\ufd3d\ufd50\ufd8f\ufd92\ufdc7\ufdf0\ufdfb\ufe70\ufe74\ufe76\ufefc\uff21\uff3a\uff41\uff5a\uff66\uffbe\uffc2\uffc7\uffca\uffcf\uffd2\uffd7\uffda\uffdc");
 
 	FlowchartLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t10437_o = text_o;
-		int t10438_n = text_n;
+		int t10309_o = text_o;
+		int t10310_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t10437_o;
-		this._text_n = t10438_n;
+		this._text_o = t10309_o;
+		this._text_n = t10310_n;
 		this._states = PooledList<int>.ofInt(8);
 		this._states.add(0);
 		this._firstGraph = true;
@@ -84,8 +84,8 @@ final class FlowchartLexer {
 				this._done = true;
 			}
 			int start = this._position;
-			int t10440_s;
-			bool matched = ((t10440_s = this.current) == 0) ? this.matchInitial(token) : ((t10440_s == 1) ? this.matchString(token) : ((t10440_s == 2) ? this.matchMdString(token) : ((t10440_s == 3) ? this.matchLineValue(4, token) : ((t10440_s == 4) ? this.matchLineValue(6, token) : ((t10440_s == 5) ? this.matchAccDescrMultiline(token) : ((t10440_s == 6) ? this.matchDir(token) : ((t10440_s == 7) ? this.matchText(token) : ((t10440_s == 8) ? this.matchEllipseText(token) : ((t10440_s == 9) ? this.matchTrapText(token) : ((t10440_s == 10) ? this.matchEdgeText(45, token) : ((t10440_s == 11) ? this.matchEdgeText(61, token) : ((t10440_s == 12) ? this.matchEdgeText(46, token) : ((t10440_s == 13) ? this.matchClick(token) : ((t10440_s == 14) ? this.matchCallbackName(token) : ((t10440_s == 15) ? this.matchCallbackArgs(token) : ((t10440_s == 16) ? this.matchShapeData(token) : this.matchShapeDataString(token)))))))))))))))));
+			int t10312_s;
+			bool matched = ((t10312_s = this.current) == 0) ? this.matchInitial(token) : ((t10312_s == 1) ? this.matchString(token) : ((t10312_s == 2) ? this.matchMdString(token) : ((t10312_s == 3) ? this.matchLineValue(4, token) : ((t10312_s == 4) ? this.matchLineValue(6, token) : ((t10312_s == 5) ? this.matchAccDescrMultiline(token) : ((t10312_s == 6) ? this.matchDir(token) : ((t10312_s == 7) ? this.matchText(token) : ((t10312_s == 8) ? this.matchEllipseText(token) : ((t10312_s == 9) ? this.matchTrapText(token) : ((t10312_s == 10) ? this.matchEdgeText(45, token) : ((t10312_s == 11) ? this.matchEdgeText(61, token) : ((t10312_s == 12) ? this.matchEdgeText(46, token) : ((t10312_s == 13) ? this.matchClick(token) : ((t10312_s == 14) ? this.matchCallbackName(token) : ((t10312_s == 15) ? this.matchCallbackArgs(token) : ((t10312_s == 16) ? this.matchShapeData(token) : this.matchShapeDataString(token)))))))))))))))));
 			if (!matched) {
 				if (start >= this._text_n) {
 					token[0] = FlowchartToken.ofFlowchartTokenKindIntInt(0, this._text_n, 0);
@@ -155,8 +155,8 @@ final class FlowchartLexer {
 		if (this.matchQuote(rest_a, rest_o, rest_n, token)) {
 			return true;
 		}
-		int t10441_s;
-		int keyword = (((t10441_s = rest_a[rest_o]) == 115) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "style")) ? 15 : (((t10441_s == 100) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "default")) ? 16 : (((t10441_s == 108) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "linkStyle")) ? 17 : (((t10441_s == 105) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "interpolate")) ? 18 : (((t10441_s == 99) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "classDef")) ? 19 : (((t10441_s == 99) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "class")) ? 20 : 0)))));
+		int t10313_s;
+		int keyword = (((t10313_s = rest_a[rest_o]) == 115) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "style")) ? 15 : (((t10313_s == 100) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "default")) ? 16 : (((t10313_s == 108) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "linkStyle")) ? 17 : (((t10313_s == 105) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "interpolate")) ? 18 : (((t10313_s == 99) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "classDef")) ? 19 : (((t10313_s == 99) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "class")) ? 20 : 0)))));
 		if (keyword != 0) {
 			return this.emit(keyword, FlowchartLexer.keywordLength(keyword), token);
 		}
@@ -181,11 +181,11 @@ final class FlowchartLexer {
 		if (FlowchartLexer.keyword(rest_a, rest_o, rest_n, "end")) {
 			return this.emit(25, FlowchartLexer.spaceRun(rest_a, rest_o, rest_n, 3), token);
 		}
-		List<String?> t10442_a = <String?>["_self", "_blank", "_parent", "_top"];
-		int t10443_o = 0;
-		int t10444_n = 4;
-		for (int t10445_i = 0; t10445_i < t10444_n; t10445_i++) {
-			String target = t10442_a[t10443_o + t10445_i]!;
+		List<String?> t10314_a = <String?>["_self", "_blank", "_parent", "_top"];
+		int t10315_o = 0;
+		int t10316_n = 4;
+		for (int t10317_i = 0; t10317_i < t10316_n; t10317_i++) {
+			String target = t10314_a[t10315_o + t10317_i]!;
 			{
 				if (FlowchartLexer.keyword(rest_a, rest_o, rest_n, target)) {
 					return this.emit(26, target.length, token);
@@ -203,18 +203,18 @@ final class FlowchartLexer {
 			length[0] = CharSpan.indexOfAnyExceptInRange(rest_a, rest_o, rest_n, 48, 57);
 			return this.emit(35, (length[0] < 0) ? rest_n : length[0], token);
 		}
-		int t10446_s = rest_a[rest_o];
-		if (t10446_s == 35) {
+		int t10318_s = rest_a[rest_o];
+		if (t10318_s == 35) {
 			return this.emit(36, 1, token);
-		} else if (t10446_s == 58) {
+		} else if (t10318_s == 58) {
 			return this.emit(CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars(":::"), 0, 3) ? 37 : 38, CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars(":::"), 0, 3) ? 3 : 1, token);
-		} else if (t10446_s == 38) {
+		} else if (t10318_s == 38) {
 			return this.emit(39, 1, token);
-		} else if (t10446_s == 59) {
+		} else if (t10318_s == 59) {
 			return this.emit(40, 1, token);
-		} else if (t10446_s == 44) {
+		} else if (t10318_s == 44) {
 			return this.emit(41, 1, token);
-		} else if (t10446_s == 42) {
+		} else if (t10318_s == 42) {
 			return this.emit(42, 1, token);
 		}
 		if ((length[0] = FlowchartLexer.link(rest_a, rest_o, rest_n, 45)) > 0) {
@@ -260,14 +260,14 @@ final class FlowchartLexer {
 		if (this.matchOpeningBrackets(rest_a, rest_o, rest_n, token)) {
 			return true;
 		}
-		int t10447_s = rest_a[rest_o];
-		if (t10447_s == 60) {
+		int t10319_s = rest_a[rest_o];
+		if (t10319_s == 60) {
 			return this.emit(63, 1, token);
-		} else if (t10447_s == 94) {
+		} else if (t10319_s == 94) {
 			return this.emit(64, 1, token);
-		} else if ((t10447_s == 92) && ((rest_n > 1) && (rest_a[rest_o + 1] == 124))) {
+		} else if ((t10319_s == 92) && ((rest_n > 1) && (rest_a[rest_o + 1] == 124))) {
 			return this.emit(65, 2, token);
-		} else if ((t10447_s == 118) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "v")) {
+		} else if ((t10319_s == 118) && FlowchartLexer.keyword(rest_a, rest_o, rest_n, "v")) {
 			return this.emit(66, 1, token);
 		}
 		if ((length[0] = FlowchartLexer.nodeString(rest_a, rest_o, rest_n)) > 0) {
@@ -279,21 +279,21 @@ final class FlowchartLexer {
 		if (FlowchartLexer.isUnicodeText(rest_a[rest_o])) {
 			return this.emit(69, 1, token);
 		}
-		int t10448_s = rest_a[rest_o];
-		if (t10448_s == 124) {
+		int t10320_s = rest_a[rest_o];
+		if (t10320_s == 124) {
 			return this.pushText(70, 1, token);
-		} else if (t10448_s == 40) {
+		} else if (t10320_s == 40) {
 			return this.pushText(71, 1, token);
-		} else if (t10448_s == 91) {
+		} else if (t10320_s == 91) {
 			return this.pushText(73, 1, token);
-		} else if (t10448_s == 123) {
+		} else if (t10320_s == 123) {
 			return this.pushText(75, 1, token);
-		} else if (t10448_s == 10) {
+		} else if (t10320_s == 10) {
 			return this.emit(77, FlowchartLexer.newLineRun(rest_a, rest_o, rest_n), token);
 		}
 		length[0] = 0;
-		int t10449_p;
-		while (((length[0] < rest_n) && ((!((t10449_p = rest_a[rest_o + length[0]]) == 10)) && (!(t10449_p == 13)))) && PreambleParser.isSpace(rest_a[rest_o + length[0]])) {
+		int t10321_p;
+		while (((length[0] < rest_n) && ((!((t10321_p = rest_a[rest_o + length[0]]) == 10)) && (!(t10321_p == 13)))) && PreambleParser.isSpace(rest_a[rest_o + length[0]])) {
 			length[0]++;
 		}
 		if (length[0] > 0) {
@@ -382,26 +382,26 @@ final class FlowchartLexer {
 			this.push(9);
 			return this.emit(61, 2, token);
 		}
-		int t10450_s = rest_a[rest_o];
-		if ((t10450_s == 124) && text) {
+		int t10322_s = rest_a[rest_o];
+		if ((t10322_s == 124) && text) {
 			this.pop();
 			return this.emit(70, 1, token);
-		} else if (t10450_s == 124) {
+		} else if (t10322_s == 124) {
 			return this.pushText(70, 1, token);
-		} else if ((t10450_s == 41) && text) {
+		} else if ((t10322_s == 41) && text) {
 			this.pop();
 			return this.emit(72, 1, token);
-		} else if (t10450_s == 40) {
+		} else if (t10322_s == 40) {
 			return this.pushText(71, 1, token);
-		} else if ((t10450_s == 93) && text) {
+		} else if ((t10322_s == 93) && text) {
 			this.pop();
 			return this.emit(74, 1, token);
-		} else if (t10450_s == 91) {
+		} else if (t10322_s == 91) {
 			return this.pushText(73, 1, token);
-		} else if ((t10450_s == 125) && text) {
+		} else if ((t10322_s == 125) && text) {
 			this.pop();
 			return this.emit(76, 1, token);
-		} else if (t10450_s == 123) {
+		} else if (t10322_s == 123) {
 			return this.pushText(75, 1, token);
 		}
 		token[0] = FlowchartToken();
@@ -462,23 +462,23 @@ final class FlowchartLexer {
 	}
 
 	bool matchLineValue(int kind, List<FlowchartToken?> token) {
-		int t10454_p = this.rest;
-		Uint16List t10451_a = this.text_a;
-		int t10452_o = t10454_p ~/ 67108864;
-		int t10453_n = t10454_p % 67108864;
-		int length = SpanIndexOf.indexOfCharSpanChar(t10451_a, t10452_o, t10453_n, 10);
+		int t10326_p = this.rest;
+		Uint16List t10323_a = this.text_a;
+		int t10324_o = t10326_p ~/ 67108864;
+		int t10325_n = t10326_p % 67108864;
+		int length = SpanIndexOf.indexOfCharSpanChar(t10323_a, t10324_o, t10325_n, 10);
 		this.pop();
-		int t10459_c;
+		int t10331_c;
 		if (length < 0) {
-			int t10458_p = this.rest;
-			Uint16List t10455_a = this.text_a;
-			int t10456_o = t10458_p ~/ 67108864;
-			int t10457_n = t10458_p % 67108864;
-			t10459_c = t10457_n;
+			int t10330_p = this.rest;
+			Uint16List t10327_a = this.text_a;
+			int t10328_o = t10330_p ~/ 67108864;
+			int t10329_n = t10330_p % 67108864;
+			t10331_c = t10329_n;
 		} else {
-			t10459_c = length;
+			t10331_c = length;
 		}
-		return this.emit(kind, t10459_c, token);
+		return this.emit(kind, t10331_c, token);
 	}
 
 	bool matchAccDescrMultiline(List<FlowchartToken?> token) {
@@ -559,13 +559,13 @@ final class FlowchartLexer {
 		if (link > 0) {
 			return this.emit(43, link, token);
 		}
-		int t10460_p = 0;
-		if (((rest_n > 1) && ((((t10460_p = rest_a[rest_o]) == 45) || (t10460_p == 47)) || (t10460_p == 41))) && (rest_a[rest_o + 1] == 41)) {
+		int t10332_p = 0;
+		if (((rest_n > 1) && ((((t10332_p = rest_a[rest_o]) == 45) || (t10332_p == 47)) || (t10332_p == 41))) && (rest_a[rest_o + 1] == 41)) {
 			this.pop();
 			return this.emit(47, 2, token);
 		}
-		int t10461_p;
-		if ((((((!((t10461_p = rest_a[rest_o]) == 40)) && (!(t10461_p == 41))) && (!(t10461_p == 91))) && (!(t10461_p == 93))) && (!(t10461_p == 123))) && (!(t10461_p == 125))) {
+		int t10333_p;
+		if ((((((!((t10333_p = rest_a[rest_o]) == 40)) && (!(t10333_p == 41))) && (!(t10333_p == 91))) && (!(t10333_p == 93))) && (!(t10333_p == 123))) && (!(t10333_p == 125))) {
 			return this.emit(48, 1, token);
 		}
 		return this.matchSharedRules(rest_a, rest_o, rest_n, false, token) || this.matchLastSharedRules(rest_a, rest_o, rest_n, false, token);
@@ -583,8 +583,8 @@ final class FlowchartLexer {
 		if (this.matchQuote(rest_a, rest_o, rest_n, token) || this.matchSharedRules(rest_a, rest_o, rest_n, false, token)) {
 			return true;
 		}
-		int t10462_p = 0;
-		if (((rest_n > 1) && (((((((t10462_p = rest_a[rest_o]) == 92) || (t10462_p == 40)) || (t10462_p == 63)) || (t10462_p == 61)) || (t10462_p == 93)) || (t10462_p == 41))) && (rest_a[rest_o + 1] == 93)) {
+		int t10334_p = 0;
+		if (((rest_n > 1) && (((((((t10334_p = rest_a[rest_o]) == 92) || (t10334_p == 40)) || (t10334_p == 63)) || (t10334_p == 61)) || (t10334_p == 93)) || (t10334_p == 41))) && (rest_a[rest_o + 1] == 93)) {
 			this.pop();
 			return this.emit(60, 2, token);
 		}
@@ -592,8 +592,8 @@ final class FlowchartLexer {
 			this.pop();
 			return this.emit(62, 2, token);
 		}
-		int t10463_p;
-		if (((t10463_p = rest_a[rest_o]) == 47) || (t10463_p == 92)) {
+		int t10335_p;
+		if (((t10335_p = rest_a[rest_o]) == 47) || (t10335_p == 92)) {
 			return this.emit(48, 1, token);
 		}
 		int run = CharSpan.indexOfAnyCharSpanCharSpan(rest_a, rest_o, rest_n, FlowchartLexer.TrapTextStops, 0, FlowchartLexer.TrapTextStops.length);
@@ -705,15 +705,15 @@ final class FlowchartLexer {
 			token[0] = FlowchartToken();
 			return false;
 		}
-		int t10464_s = rest_a[rest_o];
-		if (t10464_s == 34) {
+		int t10336_s = rest_a[rest_o];
+		if (t10336_s == 34) {
 			this.push(17);
 			return this.emit(9, 1, token);
-		} else if (t10464_s == 125) {
+		} else if (t10336_s == 125) {
 			this._position++;
 			this.pop();
 			return this.noToken(token);
-		} else if (t10464_s == 94) {
+		} else if (t10336_s == 94) {
 			token[0] = FlowchartToken();
 			return false;
 		}
@@ -742,11 +742,11 @@ final class FlowchartLexer {
 		kind[0] = 0;
 		length[0] = 0;
 		if (this._position > this._directionLineEnd) {
-			int t10468_p = this.rest;
-			Uint16List t10465_a = this.text_a;
-			int t10466_o = t10468_p ~/ 67108864;
-			int t10467_n = t10468_p % 67108864;
-			int lineEnd = CharSpan.indexOfAnyCharSpanCharSpan(t10465_a, t10466_o, t10467_n, FlowchartLexer.LineTerminators, 0, FlowchartLexer.LineTerminators.length);
+			int t10340_p = this.rest;
+			Uint16List t10337_a = this.text_a;
+			int t10338_o = t10340_p ~/ 67108864;
+			int t10339_n = t10340_p % 67108864;
+			int lineEnd = CharSpan.indexOfAnyCharSpanCharSpan(t10337_a, t10338_o, t10339_n, FlowchartLexer.LineTerminators, 0, FlowchartLexer.LineTerminators.length);
 			this._directionLineEnd = (lineEnd < 0) ? this._text_n : (this._position + lineEnd);
 			int last = CharSpan.lastIndexOfCharSpanCharSpan(this.text_a, this._text_o + this._position, this._directionLineEnd - this._position, chars("direction"), 0, 9);
 			this._lastDirection = (last < 0) ? (-1) : (this._position + last);
@@ -805,11 +805,11 @@ final class FlowchartLexer {
 	}
 
 	static int graphKeyword(Uint16List rest_a, int rest_o, int rest_n) {
-		List<String?> t10469_a = <String?>["flowchart-elk", "swimlane-beta", "graph", "flowchart"];
-		int t10470_o = 0;
-		int t10471_n = 4;
-		for (int t10472_i = 0; t10472_i < t10471_n; t10472_i++) {
-			String keyword = t10469_a[t10470_o + t10472_i]!;
+		List<String?> t10341_a = <String?>["flowchart-elk", "swimlane-beta", "graph", "flowchart"];
+		int t10342_o = 0;
+		int t10343_n = 4;
+		for (int t10344_i = 0; t10344_i < t10343_n; t10344_i++) {
+			String keyword = t10341_a[t10342_o + t10344_i]!;
 			{
 				if (FlowchartLexer.keyword(rest_a, rest_o, rest_n, keyword)) {
 					return keyword.length;
@@ -821,13 +821,13 @@ final class FlowchartLexer {
 
 	static int linkId(Uint16List rest_a, int rest_o, int rest_n) {
 		int run = 0;
-		int t10473_p;
-		while (((run < rest_n) && (!PreambleParser.isSpace(rest_a[rest_o + run]))) && ((((((((!((t10473_p = rest_a[rest_o + run]) == 34)) && (!(t10473_p == 91))) && (!(t10473_p == 93))) && (!(t10473_p == 40))) && (!(t10473_p == 41))) && (!(t10473_p == 123))) && (!(t10473_p == 125))) && (!(t10473_p == 124)))) {
+		int t10345_p;
+		while (((run < rest_n) && (!PreambleParser.isSpace(rest_a[rest_o + run]))) && ((((((((!((t10345_p = rest_a[rest_o + run]) == 34)) && (!(t10345_p == 91))) && (!(t10345_p == 93))) && (!(t10345_p == 40))) && (!(t10345_p == 41))) && (!(t10345_p == 123))) && (!(t10345_p == 125))) && (!(t10345_p == 124)))) {
 			run++;
 		}
 		for (int at = run - 1; at >= 1; at--) {
-			int t10474_p = 0;
-			if (((rest_a[rest_o + at] == 64) && ((at + 1) < rest_n)) && ((!((t10474_p = rest_a[rest_o + (at + 1)]) == 123)) && (!(t10474_p == 34)))) {
+			int t10346_p = 0;
+			if (((rest_a[rest_o + at] == 64) && ((at + 1) < rest_n)) && ((!((t10346_p = rest_a[rest_o + (at + 1)]) == 123)) && (!(t10346_p == 34)))) {
 				return at + 1;
 			}
 		}
@@ -836,8 +836,8 @@ final class FlowchartLexer {
 
 	static int link(Uint16List rest_a, int rest_o, int rest_n, int line) {
 		int at = FlowchartLexer.spaceRun(rest_a, rest_o, rest_n, 0);
-		int t10475_p = 0;
-		if ((at < rest_n) && ((((t10475_p = rest_a[rest_o + at]) == 120) || (t10475_p == 111)) || (t10475_p == 60))) {
+		int t10347_p = 0;
+		if ((at < rest_n) && ((((t10347_p = rest_a[rest_o + at]) == 120) || (t10347_p == 111)) || (t10347_p == 60))) {
 			int length = FlowchartLexer.linkBody(rest_a, rest_o, rest_n, at + 1, line);
 			if (length > 0) {
 				return length;
@@ -858,8 +858,8 @@ final class FlowchartLexer {
 				return 0;
 			}
 			end++;
-			int t10476_p = 0;
-			if ((end < rest_n) && ((((t10476_p = rest_a[rest_o + end]) == 120) || (t10476_p == 111)) || (t10476_p == 62))) {
+			int t10348_p = 0;
+			if ((end < rest_n) && ((((t10348_p = rest_a[rest_o + end]) == 120) || (t10348_p == 111)) || (t10348_p == 62))) {
 				end++;
 			}
 			return FlowchartLexer.spaceRun(rest_a, rest_o, rest_n, end);
@@ -869,8 +869,8 @@ final class FlowchartLexer {
 			end++;
 		}
 		int run = end - at;
-		int t10477_p = 0;
-		if (((run >= 2) && (end < rest_n)) && ((((t10477_p = rest_a[rest_o + end]) == 120) || (t10477_p == 111)) || (t10477_p == 62))) {
+		int t10349_p = 0;
+		if (((run >= 2) && (end < rest_n)) && ((((t10349_p = rest_a[rest_o + end]) == 120) || (t10349_p == 111)) || (t10349_p == 62))) {
 			return FlowchartLexer.spaceRun(rest_a, rest_o, rest_n, end + 1);
 		}
 		return (run >= 3) ? FlowchartLexer.spaceRun(rest_a, rest_o, rest_n, end) : 0;
@@ -878,8 +878,8 @@ final class FlowchartLexer {
 
 	static int startLink(Uint16List rest_a, int rest_o, int rest_n, int line) {
 		int at = FlowchartLexer.spaceRun(rest_a, rest_o, rest_n, 0);
-		int t10478_p = 0;
-		if ((at < rest_n) && ((((t10478_p = rest_a[rest_o + at]) == 120) || (t10478_p == 111)) || (t10478_p == 60))) {
+		int t10350_p = 0;
+		if ((at < rest_n) && ((((t10350_p = rest_a[rest_o + at]) == 120) || (t10350_p == 111)) || (t10350_p == 60))) {
 			int length = FlowchartLexer.startLinkBody(rest_a, rest_o, rest_n, at + 1, line);
 			if (length > 0) {
 				return length;
@@ -910,8 +910,8 @@ final class FlowchartLexer {
 			if (CharIsAscii.isAsciiLetterOrDigit(c) || CharSpan.containsCharSpanChar(FlowchartLexer.NodeStringChars, 0, FlowchartLexer.NodeStringChars.length, c)) {
 				length++;
 			} else {
-				int t10479_p = 0;
-				if (((c == 45) && ((length + 1) < rest_n)) && (((!((t10479_p = rest_a[rest_o + (length + 1)]) == 62)) && (!(t10479_p == 45))) && (!(t10479_p == 46)))) {
+				int t10351_p = 0;
+				if (((c == 45) && ((length + 1) < rest_n)) && (((!((t10351_p = rest_a[rest_o + (length + 1)]) == 62)) && (!(t10351_p == 45))) && (!(t10351_p == 46)))) {
 					length++;
 				} else if ((c == 61) && (((length + 1) >= rest_n) || (rest_a[rest_o + (length + 1)] != 61))) {
 					length++;

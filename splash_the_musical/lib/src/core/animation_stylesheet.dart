@@ -95,10 +95,10 @@ final class AnimationStylesheet {
 	}
 
 	void writeTravels(SvgWriter svg, String elementId) {
-		List<AnimationTravelMark> t5162_l = this.travels(elementId);
-		int t5163_n = t5162_l.length;
-		for (int t5164_i = 0; t5164_i < t5163_n; t5164_i++) {
-			AnimationTravelMark mark = t5162_l[t5164_i];
+		List<AnimationTravelMark> t5181_l = this.travels(elementId);
+		int t5182_n = t5181_l.length;
+		for (int t5183_i = 0; t5183_i < t5182_n; t5183_i++) {
+			AnimationTravelMark mark = t5181_l[t5183_i];
 			{
 				String? stroke = null;
 				String? paint = (((stroke = mark.stroke) != null) && SvgValues.isAllowedPaint(chars(stroke!), 0, stroke!.length)) ? stroke! : null;
@@ -177,56 +177,64 @@ final class AnimationStylesheet {
 		List<CssDeclaration?> timing = this.timing(autoplay);
 		int index = 0;
 		List<AnimationElement> elements = <AnimationElement>[];
-		List<ScopeElement> t5169_l = scope.elements;
-		int t5170_n = t5169_l.length;
-		for (int t5171_i = 0; t5171_i < t5170_n; t5171_i++) {
-			ScopeElement element = t5169_l[t5171_i];
+		List<ScopeElement> t5188_l = scope.elements;
+		int t5189_n = t5188_l.length;
+		for (int t5190_i = 0; t5190_i < t5189_n; t5190_i++) {
+			ScopeElement element = t5188_l[t5190_i];
 			{
 				elements.add(element.element);
 			}
 		}
-		List<ScopeFollower> t5172_l = scope.followers;
-		int t5173_n = t5172_l.length;
-		for (int t5174_i = 0; t5174_i < t5173_n; t5174_i++) {
-			ScopeFollower follower = t5172_l[t5174_i];
+		List<ScopeFollower> t5191_l = scope.followers;
+		int t5192_n = t5191_l.length;
+		for (int t5193_i = 0; t5193_i < t5192_n; t5193_i++) {
+			ScopeFollower follower = t5191_l[t5193_i];
 			{
 				elements.add(follower.element);
 			}
 		}
-		List<ScopeElement> t5175_l = scope.layers;
-		int t5176_n = t5175_l.length;
-		for (int t5177_i = 0; t5177_i < t5176_n; t5177_i++) {
-			ScopeElement layer = t5175_l[t5177_i];
+		List<ScopeElement> t5194_l = scope.layers;
+		int t5195_n = t5194_l.length;
+		for (int t5196_i = 0; t5196_i < t5195_n; t5196_i++) {
+			ScopeElement layer = t5194_l[t5196_i];
 			{
 				elements.add(layer.element);
 			}
 		}
-		List<StateOverlay> t5178_l = (states == null) ? (<StateOverlay>[]) : states!.overlays;
-		int t5179_n = t5178_l.length;
-		for (int t5180_i = 0; t5180_i < t5179_n; t5180_i++) {
-			StateOverlay overlay = t5178_l[t5180_i];
+		List<ScopeElement> t5197_l = (scope.drill == null) ? (<ScopeElement>[]) : scope.drill!.elements(animation);
+		int t5198_n = t5197_l.length;
+		for (int t5199_i = 0; t5199_i < t5198_n; t5199_i++) {
+			ScopeElement level = t5197_l[t5199_i];
+			{
+				elements.add(level.element);
+			}
+		}
+		List<StateOverlay> t5200_l = (states == null) ? (<StateOverlay>[]) : states!.overlays;
+		int t5201_n = t5200_l.length;
+		for (int t5202_i = 0; t5202_i < t5201_n; t5202_i++) {
+			StateOverlay overlay = t5200_l[t5202_i];
 			{
 				elements.add(AnimationElement.ofStringAnimationElementKind(overlay.id, 5));
 			}
 		}
-		List<MessageOverlay> t5181_l = (messages == null) ? (<MessageOverlay>[]) : messages!.overlays;
-		int t5182_n = t5181_l.length;
-		for (int t5183_i = 0; t5183_i < t5182_n; t5183_i++) {
-			MessageOverlay overlay = t5181_l[t5183_i];
+		List<MessageOverlay> t5203_l = (messages == null) ? (<MessageOverlay>[]) : messages!.overlays;
+		int t5204_n = t5203_l.length;
+		for (int t5205_i = 0; t5205_i < t5204_n; t5205_i++) {
+			MessageOverlay overlay = t5203_l[t5205_i];
 			{
 				elements.add(AnimationElement.ofStringAnimationElementKind(overlay.id, 5));
 			}
 		}
-		List<AnimationElement> t5184_l = elements;
-		int t5185_n = t5184_l.length;
-		for (int t5186_i = 0; t5186_i < t5185_n; t5186_i++) {
-			AnimationElement element = t5184_l[t5186_i];
+		List<AnimationElement> t5206_l = elements;
+		int t5207_n = t5206_l.length;
+		for (int t5208_i = 0; t5208_i < t5207_n; t5208_i++) {
+			AnimationElement element = t5206_l[t5208_i];
 			{
 				List<AnimationTrack> tracks = <AnimationTrack>[];
-				List<AnimationTrack> t5187_l = animation.tracks;
-				int t5188_n = t5187_l.length;
-				for (int t5189_i = 0; t5189_i < t5188_n; t5189_i++) {
-					AnimationTrack track = t5187_l[t5189_i];
+				List<AnimationTrack> t5209_l = animation.tracks;
+				int t5210_n = t5209_l.length;
+				for (int t5211_i = 0; t5211_i < t5210_n; t5211_i++) {
+					AnimationTrack track = t5209_l[t5211_i];
 					{
 						if (AnimationStylesheet.holds(track.elements, element)) {
 							tracks.add(track);
@@ -241,17 +249,17 @@ final class AnimationStylesheet {
 				List<String> body = <String>[];
 				List<String> fade = <String>[];
 				List<String> paint = <String>[];
-				Int32List t5190_a = Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]);
-				int t5191_o = 0;
-				int t5192_n = t5190_a.length;
-				for (int t5193_i = 0; t5193_i < t5192_n; t5193_i++) {
-					int property = t5190_a[t5191_o + t5193_i];
+				Int32List t5212_a = Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]);
+				int t5213_o = 0;
+				int t5214_n = t5212_a.length;
+				for (int t5215_i = 0; t5215_i < t5214_n; t5215_i++) {
+					int property = t5212_a[t5213_o + t5215_i];
 					{
 						List<AnimationTrack> keyed = <AnimationTrack>[];
-						List<AnimationTrack> t5194_l = tracks;
-						int t5195_n = t5194_l.length;
-						for (int t5196_i = 0; t5196_i < t5195_n; t5196_i++) {
-							AnimationTrack track = t5194_l[t5196_i];
+						List<AnimationTrack> t5216_l = tracks;
+						int t5217_n = t5216_l.length;
+						for (int t5218_i = 0; t5218_i < t5217_n; t5218_i++) {
+							AnimationTrack track = t5216_l[t5218_i];
 							{
 								if ((track.property == property) && (property != 7)) {
 									keyed.add(track);
@@ -275,10 +283,10 @@ final class AnimationStylesheet {
 					}
 				}
 				int travels = 0;
-				List<AnimationTrack> t5198_l = tracks;
-				int t5199_n = t5198_l.length;
-				for (int t5200_i = 0; t5200_i < t5199_n; t5200_i++) {
-					AnimationTrack track = t5198_l[t5200_i];
+				List<AnimationTrack> t5220_l = tracks;
+				int t5221_n = t5220_l.length;
+				for (int t5222_i = 0; t5222_i < t5221_n; t5222_i++) {
+					AnimationTrack track = t5220_l[t5222_i];
 					{
 						if (track.property == 7) {
 							this.addTravel(element.id, cls, travels++, track.travel!, AnimationStylesheet.holds(track.reversed, element), target, timing);
@@ -286,8 +294,8 @@ final class AnimationStylesheet {
 					}
 				}
 				bool transforms = tracks.any((AnimationTrack t) {
-					int t5201_p;
-					return ((t5201_p = t.property) == 1) || (t5201_p == 2);
+					int t5223_p;
+					return ((t5223_p = t.property) == 1) || (t5223_p == 2);
 				});
 				this.addRule(<CssSelector?>[CssSelector.parse(".${cls}")], body, timing, transforms ? (<CssDeclaration?>[CssDeclaration.animated("transform-box", "fill-box", false), CssDeclaration.animated("transform-origin", "50% 50%", false)]) : (<CssDeclaration?>[]));
 				this.addRule(<CssSelector?>[CssSelector.parse(".${cls}-fade")], fade, timing, <CssDeclaration?>[]);
@@ -377,8 +385,8 @@ final class AnimationStylesheet {
 		}
 		List<CssDeclaration?> all = <CssDeclaration?>[...declarations, CssDeclaration.animated("animation-name", StringJoin.joinCharIEnumerable(44, names), false)];
 		listAddRange(all, timing);
-		List<CssDeclaration?> t5206_a = List<CssDeclaration?>.of(<CssDeclaration?>[...all], growable: false);
-		this._rules.add(CssStyleRule.ofIReadOnlyListCssDeclarationSpan(selectors.cast<CssSelector>(), t5206_a, 0, t5206_a.length));
+		List<CssDeclaration?> t5228_a = List<CssDeclaration?>.of(<CssDeclaration?>[...all], growable: false);
+		this._rules.add(CssStyleRule.ofIReadOnlyListCssDeclarationSpan(selectors.cast<CssSelector>(), t5228_a, 0, t5228_a.length));
 	}
 
 	List<CssDeclaration?> timing(bool autoplay) {
@@ -396,11 +404,11 @@ final class AnimationStylesheet {
 		}
 		order.sort(((AnimationTrack, int) a, (AnimationTrack, int) b) => (!(a.$1.begin == b.$1.begin)) ? a.$1.begin.compareTo(b.$1.begin) : a.$2.compareTo(b.$2));
 		List<AnimationStylesheetKey> keys = <AnimationStylesheetKey>[];
-		List<(AnimationTrack, int)> t5207_l = order;
-		int t5208_n = t5207_l.length;
-		for (int t5209_i = 0; t5209_i < t5208_n; t5209_i++) {
-			(AnimationTrack, int) t5210_e = t5207_l[t5209_i];
-			AnimationTrack track = t5210_e.$1;
+		List<(AnimationTrack, int)> t5229_l = order;
+		int t5230_n = t5229_l.length;
+		for (int t5231_i = 0; t5231_i < t5230_n; t5231_i++) {
+			(AnimationTrack, int) t5232_e = t5229_l[t5231_i];
+			AnimationTrack track = t5232_e.$1;
 			{
 				for (int i = 0; i < track!.keyframes.length; i++) {
 					AnimationKeyframe keyframe = track!.keyframes[i];
@@ -425,11 +433,11 @@ final class AnimationStylesheet {
 		AnimationDash? dash = null;
 		List<CssDeclaration?> declarations = ((property == 0) && ((number = value is AnimationNumber ? value as AnimationNumber : null) != null)) ? (<CssDeclaration?>[CssDeclaration.fromThemeStringStringBool("opacity", AnimationStylesheet.number(number!.value), false)]) : (((property == 1) && ((point = value is AnimationPoint ? value as AnimationPoint : null) != null)) ? (<CssDeclaration?>[CssDeclaration.animated("translate", "${AnimationStylesheet.number(point!.x)}px ${AnimationStylesheet.number(point!.y)}px", false)]) : (((property == 2) && ((number_2 = value is AnimationNumber ? value as AnimationNumber : null) != null)) ? (<CssDeclaration?>[CssDeclaration.animated("scale", AnimationStylesheet.number(number_2!.value), false)]) : (((property == 3) && ((color = value is AnimationColor ? value as AnimationColor : null) != null)) ? (<CssDeclaration?>[AnimationStylesheet.paint("fill", color!, target.fill)]) : (((property == 4) && ((color_2 = value is AnimationColor ? value as AnimationColor : null) != null)) ? (<CssDeclaration?>[AnimationStylesheet.paint("stroke", color_2!, target.stroke)]) : (((property == 5) && ((number_3 = value is AnimationNumber ? value as AnimationNumber : null) != null)) ? (<CssDeclaration?>[CssDeclaration.fromThemeStringStringBool("stroke-width", "${AnimationStylesheet.number(number_3!.value)}px", false)]) : (((property == 6) && ((dash = value is AnimationDash ? value as AnimationDash : null) != null)) ? (<CssDeclaration?>[CssDeclaration.fromThemeStringStringBool("stroke-dasharray", AnimationStylesheet.dashArray(dash!.pattern), false), CssDeclaration.fromThemeStringStringBool("stroke-dashoffset", AnimationStylesheet.number(dash!.offset), false)]) : (<CssDeclaration?>[])))))));
 		List<CssDeclaration> kept = <CssDeclaration>[];
-		List<CssDeclaration?> t5211_a = declarations;
-		int t5212_o = 0;
-		int t5213_n = declarations.length;
-		for (int t5214_i = 0; t5214_i < t5213_n; t5214_i++) {
-			CssDeclaration? declaration = t5211_a[t5212_o + t5214_i];
+		List<CssDeclaration?> t5233_a = declarations;
+		int t5234_o = 0;
+		int t5235_n = declarations.length;
+		for (int t5236_i = 0; t5236_i < t5235_n; t5236_i++) {
+			CssDeclaration? declaration = t5233_a[t5234_o + t5236_i];
 			{
 				if (declaration != null) {
 					kept.add(declaration!);
@@ -510,15 +518,15 @@ final class AnimationStylesheet {
 				named.add(step.to!);
 			}
 		}
-		List<AnimationTrack> t5215_l = animation.tracks;
-		int t5216_n = t5215_l.length;
-		for (int t5217_i = 0; t5217_i < t5216_n; t5217_i++) {
-			AnimationTrack track = t5215_l[t5217_i];
+		List<AnimationTrack> t5237_l = animation.tracks;
+		int t5238_n = t5237_l.length;
+		for (int t5239_i = 0; t5239_i < t5238_n; t5239_i++) {
+			AnimationTrack track = t5237_l[t5239_i];
 			{
-				List<AnimationElement> t5218_l = track.elements;
-				int t5219_n = t5218_l.length;
-				for (int t5220_i = 0; t5220_i < t5219_n; t5220_i++) {
-					AnimationElement element = t5218_l[t5220_i];
+				List<AnimationElement> t5240_l = track.elements;
+				int t5241_n = t5240_l.length;
+				for (int t5242_i = 0; t5242_i < t5241_n; t5242_i++) {
+					AnimationElement element = t5240_l[t5242_i];
 					{
 						named.add(element.id);
 					}
@@ -527,10 +535,10 @@ final class AnimationStylesheet {
 		}
 		(json..write("],\"names\":{" ?? ""));
 		bool first = true;
-		List<ScopeElement> t5221_l = scope.elements;
-		int t5222_n = t5221_l.length;
-		for (int t5223_i = 0; t5223_i < t5222_n; t5223_i++) {
-			ScopeElement element = t5221_l[t5223_i];
+		List<ScopeElement> t5243_l = scope.elements;
+		int t5244_n = t5243_l.length;
+		for (int t5245_i = 0; t5245_i < t5244_n; t5245_i++) {
+			ScopeElement element = t5243_l[t5245_i];
 			{
 				if (!named.remove(element.element.id)) {
 					continue;
@@ -542,10 +550,10 @@ final class AnimationStylesheet {
 				AnimationStylesheet.string(json, AnimationStylesheet.label(element, scope));
 			}
 		}
-		List<ScopeElement> t5224_l = scope.layers;
-		int t5225_n = t5224_l.length;
-		for (int t5226_i = 0; t5226_i < t5225_n; t5226_i++) {
-			ScopeElement layer = t5224_l[t5226_i];
+		List<ScopeElement> t5246_l = scope.layers;
+		int t5247_n = t5246_l.length;
+		for (int t5248_i = 0; t5248_i < t5247_n; t5248_i++) {
+			ScopeElement layer = t5246_l[t5248_i];
 			{
 				if (!named.remove(layer.element.id)) {
 					continue;
@@ -557,10 +565,25 @@ final class AnimationStylesheet {
 				AnimationStylesheet.string(json, layer.label);
 			}
 		}
-		List<StateOverlay> t5227_l = (states == null) ? (<StateOverlay>[]) : states!.overlays;
-		int t5228_n = t5227_l.length;
-		for (int t5229_i = 0; t5229_i < t5228_n; t5229_i++) {
-			StateOverlay overlay = t5227_l[t5229_i];
+		List<ScopeElement> t5249_l = (scope.drill == null) ? (<ScopeElement>[]) : scope.drill!.elements(animation);
+		int t5250_n = t5249_l.length;
+		for (int t5251_i = 0; t5251_i < t5250_n; t5251_i++) {
+			ScopeElement level = t5249_l[t5251_i];
+			{
+				if (!named.remove(level.element.id)) {
+					continue;
+				}
+				(json..write((first ? "" : ",") ?? ""));
+				first = false;
+				AnimationStylesheet.string(json, level.element.id);
+				(json..writeCharCode(58));
+				AnimationStylesheet.string(json, level.label);
+			}
+		}
+		List<StateOverlay> t5252_l = (states == null) ? (<StateOverlay>[]) : states!.overlays;
+		int t5253_n = t5252_l.length;
+		for (int t5254_i = 0; t5254_i < t5253_n; t5254_i++) {
+			StateOverlay overlay = t5252_l[t5254_i];
 			{
 				if (!named.remove(overlay.id)) {
 					continue;
@@ -572,10 +595,10 @@ final class AnimationStylesheet {
 				AnimationStylesheet.string(json, LayeredDocument.stateName(scope, overlay));
 			}
 		}
-		List<MessageOverlay> t5230_l = (messages == null) ? (<MessageOverlay>[]) : messages!.overlays;
-		int t5231_n = t5230_l.length;
-		for (int t5232_i = 0; t5232_i < t5231_n; t5232_i++) {
-			MessageOverlay overlay = t5230_l[t5232_i];
+		List<MessageOverlay> t5255_l = (messages == null) ? (<MessageOverlay>[]) : messages!.overlays;
+		int t5256_n = t5255_l.length;
+		for (int t5257_i = 0; t5257_i < t5256_n; t5257_i++) {
+			MessageOverlay overlay = t5255_l[t5257_i];
 			{
 				if (!named.remove(overlay.id)) {
 					continue;
@@ -595,8 +618,8 @@ final class AnimationStylesheet {
 				(((json..write(((i == 0) ? "{" : ",{") ?? "")))..write("\"name\":" ?? ""));
 				AnimationStylesheet.string(json, ending.name);
 				(json..write(",\"as\":" ?? ""));
-				int? t5233_p;
-				AnimationStylesheet.string(json, ((t5233_p = ending.role) != null) ? AnimationRoles.name(t5233_p!) : null);
+				int? t5258_p;
+				AnimationStylesheet.string(json, ((t5258_p = ending.role) != null) ? AnimationRoles.name(t5258_p!) : null);
 				(((((json..write(",\"begin\":" ?? "")))..write(JsNumber.toString_(AnimationStylesheet.seconds(ending.begin)) ?? "")))..writeCharCode(125));
 			}
 			(json..writeCharCode(93));
@@ -614,10 +637,10 @@ final class AnimationStylesheet {
 			return;
 		}
 		(json..writeCharCode(34));
-		String t5234_l = value!;
-		int t5235_n = t5234_l.length;
-		for (int t5236_i = 0; t5236_i < t5235_n; t5236_i++) {
-			int c = t5234_l.codeUnitAt(t5236_i);
+		String t5259_l = value!;
+		int t5260_n = t5259_l.length;
+		for (int t5261_i = 0; t5261_i < t5260_n; t5261_i++) {
+			int c = t5259_l.codeUnitAt(t5261_i);
 			{
 				if (c == 34) {
 					(json..write("\\\"" ?? ""));

@@ -14,10 +14,10 @@ final class C4Layout extends DiagramLayout {
 		this.rels = rels;
 		this.title = title;
 		List<CssRule> rules = <CssRule>[];
-		List<C4Drawing> t7596_l = drawings;
-		int t7597_n = t7596_l.length;
-		for (int t7598_i = 0; t7598_i < t7597_n; t7598_i++) {
-			C4Drawing drawing = t7596_l[t7598_i];
+		List<C4Drawing> t7648_l = drawings;
+		int t7649_n = t7648_l.length;
+		for (int t7650_i = 0; t7650_i < t7649_n; t7650_i++) {
+			C4Drawing drawing = t7648_l[t7650_i];
 			{
 				C4ShapeDrawing? shape = null;
 				CssDeclaration? color = null;

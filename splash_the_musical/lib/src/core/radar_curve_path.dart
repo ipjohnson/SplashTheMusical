@@ -38,10 +38,10 @@ final class RadarCurvePath implements ISvgValue {
 		text.appendCharSpan(chars(","), 0, 1);
 		text.appendDouble(this.points[0]!.y);
 		for (int i = 0; i < n; i++) {
-			(ShapePoint, ShapePoint, ShapePoint) t13759_t = this.segment(i);
-			ShapePoint c1 = t13759_t.$1;
-			ShapePoint c2 = t13759_t.$2;
-			ShapePoint end = t13759_t.$3;
+			(ShapePoint, ShapePoint, ShapePoint) t13928_t = this.segment(i);
+			ShapePoint c1 = t13928_t.$1;
+			ShapePoint c2 = t13928_t.$2;
+			ShapePoint end = t13928_t.$3;
 			text.appendCharSpan(chars(" C"), 0, 2);
 			text.appendDouble(c1.x);
 			text.appendCharSpan(chars(","), 0, 1);

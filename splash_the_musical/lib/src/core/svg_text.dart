@@ -10,11 +10,11 @@ final class SvgText {
 	bool overflowed = false;
 
 	SvgText.ofCharSpan(Uint16List destination_a, int destination_o, int destination_n) {
-		int t21290_o = destination_o;
-		int t21291_n = destination_n;
+		int t22236_o = destination_o;
+		int t22237_n = destination_n;
 		this.destination_a = destination_a;
-		this._destination_o = t21290_o;
-		this._destination_n = t21291_n;
+		this._destination_o = t22236_o;
+		this._destination_n = t22237_n;
 	}
 
 	SvgText();

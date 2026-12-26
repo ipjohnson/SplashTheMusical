@@ -19,16 +19,16 @@ final class StateBuilder {
 	}
 
 	StateBuilder state(String id, String? description) {
-		StateDeclaration t15186_new = StateDeclaration(StateBuilder.ref(id));
-		t15186_new.description = description;
-		this._statements.add(t15186_new);
+		StateDeclaration t15355_new = StateDeclaration(StateBuilder.ref(id));
+		t15355_new.description = description;
+		this._statements.add(t15355_new);
 		return this;
 	}
 
 	StateBuilder transition(String from, String to, String? label) {
-		StateTransition t15187_new = StateTransition(StateBuilder.ref(from), StateBuilder.ref(to));
-		t15187_new.label = label;
-		this._statements.add(t15187_new);
+		StateTransition t15356_new = StateTransition(StateBuilder.ref(from), StateBuilder.ref(to));
+		t15356_new.label = label;
+		this._statements.add(t15356_new);
 		return this;
 	}
 
@@ -38,10 +38,10 @@ final class StateBuilder {
 		}
 		List<StateStatement> statements = <StateStatement>[];
 		body(StateBuilder.ofList(statements));
-		StateBlock t15188_new = StateBlock(StateBuilder.id(id));
-		t15188_new.description = title;
-		t15188_new.statements = statements;
-		this._statements.add(t15188_new);
+		StateBlock t15357_new = StateBlock(StateBuilder.id(id));
+		t15357_new.description = title;
+		t15357_new.statements = statements;
+		this._statements.add(t15357_new);
 		return this;
 	}
 
@@ -104,9 +104,9 @@ final class StateBuilder {
 	}
 
 	StateBuilder pseudostate(String id, int kind) {
-		StateBlock t15189_new = StateBlock(StateBuilder.id(id));
-		t15189_new.kind = kind;
-		this._statements.add(t15189_new);
+		StateBlock t15358_new = StateBlock(StateBuilder.id(id));
+		t15358_new.kind = kind;
+		this._statements.add(t15358_new);
 		return this;
 	}
 

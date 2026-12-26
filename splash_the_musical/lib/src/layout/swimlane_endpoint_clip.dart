@@ -48,23 +48,23 @@ abstract final class SwimlaneEndpointClip {
 	}
 
 	static void clipEdgeEndpointsToNodeBoundaries(List<SwimlaneEdge> edges, SwimlaneNodeMap nodeByIdMap) {
-		List<SwimlaneEdge> t1716_l = edges;
-		int t1717_n = t1716_l.length;
-		for (int t1718_i = 0; t1718_i < t1717_n; t1718_i++) {
-			SwimlaneEdge edge = t1716_l[t1718_i];
+		List<SwimlaneEdge> t1717_l = edges;
+		int t1718_n = t1717_l.length;
+		for (int t1719_i = 0; t1719_i < t1718_n; t1719_i++) {
+			SwimlaneEdge edge = t1717_l[t1719_i];
 			{
 				SwimlaneEndpointClipEndpointContext? context = null;
 				if ((context = SwimlaneEndpointClip.endpointContextFor(edge, nodeByIdMap, 2)) == null) {
 					continue;
 				}
 				List<SwimlanePoint> next = List.of(context!.points);
-				SwimlaneRect? t1720_p;
-				if ((t1720_p = context!.srcRect) != null) {
-					next = SwimlaneEndpointClip.clipEndpoint(next, t1720_p!, true);
-				}
 				SwimlaneRect? t1721_p;
-				if ((t1721_p = context!.dstRect) != null) {
-					next = SwimlaneEndpointClip.clipEndpoint(next, t1721_p!, false);
+				if ((t1721_p = context!.srcRect) != null) {
+					next = SwimlaneEndpointClip.clipEndpoint(next, t1721_p!, true);
+				}
+				SwimlaneRect? t1722_p;
+				if ((t1722_p = context!.dstRect) != null) {
+					next = SwimlaneEndpointClip.clipEndpoint(next, t1722_p!, false);
 				}
 				next = SwimlaneGeometry.simplifyPolyline(SwimlaneGeometry.orthogonalizePolyline(next));
 				next = SwimlaneEndpointClip.clearStraightEndpointCornerConnections(next, context!.srcRect, context!.dstRect);
@@ -133,18 +133,18 @@ abstract final class SwimlaneEndpointClip {
 	static SwimlaneEndpointClipRange? intersectRanges(List<SwimlaneEndpointClipRange> ranges) {
 		double lo = double.negativeInfinity;
 		double hi = double.infinity;
-		List<SwimlaneEndpointClipRange> t1722_l = ranges;
-		int t1723_n = t1722_l.length;
-		for (int t1724_i = 0; t1724_i < t1723_n; t1724_i++) {
-			SwimlaneEndpointClipRange range = t1722_l[t1724_i];
+		List<SwimlaneEndpointClipRange> t1723_l = ranges;
+		int t1724_n = t1723_l.length;
+		for (int t1725_i = 0; t1725_i < t1724_n; t1725_i++) {
+			SwimlaneEndpointClipRange range = t1723_l[t1725_i];
 			{
 				lo = math.max(lo, range.lo);
 			}
 		}
-		List<SwimlaneEndpointClipRange> t1725_l = ranges;
-		int t1726_n = t1725_l.length;
-		for (int t1727_i = 0; t1727_i < t1726_n; t1727_i++) {
-			SwimlaneEndpointClipRange range = t1725_l[t1727_i];
+		List<SwimlaneEndpointClipRange> t1726_l = ranges;
+		int t1727_n = t1726_l.length;
+		for (int t1728_i = 0; t1728_i < t1727_n; t1728_i++) {
+			SwimlaneEndpointClipRange range = t1726_l[t1728_i];
 			{
 				hi = math.min(hi, range.hi);
 			}
@@ -195,12 +195,12 @@ abstract final class SwimlaneEndpointClip {
 	}
 
 	static List<SwimlanePoint>? clearStraightEndpointCornerAxis(SwimlanePoint start, SwimlanePoint end, SwimlaneRect? srcRect, SwimlaneRect? dstRect, bool horizontal) {
-		SwimlaneEndpointClipRange? t1728_p;
-		if ((t1728_p = SwimlaneEndpointClip.straightClearanceRange(start, end, srcRect, dstRect, horizontal)) == null) {
+		SwimlaneEndpointClipRange? t1729_p;
+		if ((t1729_p = SwimlaneEndpointClip.straightClearanceRange(start, end, srcRect, dstRect, horizontal)) == null) {
 			return null;
 		}
 		double current = horizontal ? start.y : start.x;
-		double next = math.min(t1728_p!.hi, math.max(t1728_p!.lo, current));
+		double next = math.min(t1729_p!.hi, math.max(t1729_p!.lo, current));
 		if ((next - current).abs() < 0.001) {
 			return null;
 		}
@@ -256,12 +256,12 @@ abstract final class SwimlaneEndpointClip {
 		if ((adjacent = SwimlaneEndpointClip.firstDistinctAdjacent(points, endpointIndex, step)) == null) {
 			return points;
 		}
-		int? t1730_p;
-		if ((t1730_p = SwimlaneEndpointClip.terminalSideForSegment(endpoint, adjacent!, r)) == null) {
+		int? t1731_p;
+		if ((t1731_p = SwimlaneEndpointClip.terminalSideForSegment(endpoint, adjacent!, r)) == null) {
 			return points;
 		}
-		bool horizontalTerminal = SwimlaneGeometry.isHorizontalSide(t1730_p!);
-		SwimlanePoint adjusted = SwimlaneEndpointClip.cornerClearedEndpoint(endpoint, r, t1730_p!);
+		bool horizontalTerminal = SwimlaneGeometry.isHorizontalSide(t1731_p!);
+		SwimlanePoint adjusted = SwimlaneEndpointClip.cornerClearedEndpoint(endpoint, r, t1731_p!);
 		if (SwimlaneGeometry.samePoint(endpoint, adjusted, 0.001)) {
 			return points;
 		}
@@ -346,10 +346,10 @@ abstract final class SwimlaneEndpointClip {
 	}
 
 	static void prepareEdgeEndpointsForRenderer(List<SwimlaneEdge> edges, SwimlaneNodeMap nodeByIdMap) {
-		List<SwimlaneEdge> t1733_l = edges;
-		int t1734_n = t1733_l.length;
-		for (int t1735_i = 0; t1735_i < t1734_n; t1735_i++) {
-			SwimlaneEdge edge = t1733_l[t1735_i];
+		List<SwimlaneEdge> t1734_l = edges;
+		int t1735_n = t1734_l.length;
+		for (int t1736_i = 0; t1736_i < t1735_n; t1736_i++) {
+			SwimlaneEdge edge = t1734_l[t1736_i];
 			{
 				SwimlaneEndpointClipEndpointContext? context = null;
 				if ((context = SwimlaneEndpointClip.endpointContextFor(edge, nodeByIdMap, 2)) == null) {

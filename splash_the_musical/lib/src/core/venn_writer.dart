@@ -21,18 +21,18 @@ abstract final class VennWriter {
 			(((((((body..write("    " ?? "")))..write("title " ?? "")))..write(title! ?? "")))..writeCharCode(10));
 		}
 		int next = 0;
-		List<VennSubset> t17360_l = document.subsets;
-		int t17361_n = t17360_l.length;
-		for (int t17362_i = 0; t17362_i < t17361_n; t17362_i++) {
-			VennSubset subset = t17360_l[t17362_i];
+		List<VennSubset> t17527_l = document.subsets;
+		int t17528_n = t17527_l.length;
+		for (int t17529_i = 0; t17529_i < t17528_n; t17529_i++) {
+			VennSubset subset = t17527_l[t17529_i];
 			{
 				(((body..write("    " ?? "")))..write(((subset.sets.length == 1) ? "set " : "union ") ?? ""));
 				VennWriter.writeIds(body, subset.sets);
 				VennWriter.writeLabel(body, subset.label);
-				double? t17363_p;
-				if ((t17363_p = subset.size) != null) {
+				double? t17530_p;
+				if ((t17530_p = subset.size) != null) {
 					(body..writeCharCode(58));
-					VennWriter.writeNumber(body, t17363_p!);
+					VennWriter.writeNumber(body, t17530_p!);
 				}
 				(body..writeCharCode(10));
 				while ((next < document.texts.length) && VennWriter.sameIds(document.texts[next].sets, subset.sets)) {
@@ -49,10 +49,10 @@ abstract final class VennWriter {
 			(body..writeCharCode(32));
 			VennWriter.writeTextTail(body, text);
 		}
-		List<VennStyle> t17364_l = document.styles;
-		int t17365_n = t17364_l.length;
-		for (int t17366_i = 0; t17366_i < t17365_n; t17366_i++) {
-			VennStyle style = t17364_l[t17366_i];
+		List<VennStyle> t17531_l = document.styles;
+		int t17532_n = t17531_l.length;
+		for (int t17533_i = 0; t17533_i < t17532_n; t17533_i++) {
+			VennStyle style = t17531_l[t17533_i];
 			{
 				(((body..write("    " ?? "")))..write("style " ?? ""));
 				VennWriter.writeIds(body, style.targets);
@@ -108,11 +108,11 @@ abstract final class VennWriter {
 	}
 
 	static bool eachWordIsToken(String value) {
-		List<String?> t17367_a = value.split(String.fromCharCode(32));
-		int t17368_o = 0;
-		int t17369_n = t17367_a.length;
-		for (int t17370_i = 0; t17370_i < t17369_n; t17370_i++) {
-			String word = t17367_a[t17368_o + t17370_i]!;
+		List<String?> t17534_a = value.split(String.fromCharCode(32));
+		int t17535_o = 0;
+		int t17536_n = t17534_a.length;
+		for (int t17537_i = 0; t17537_i < t17536_n; t17537_i++) {
+			String word = t17534_a[t17535_o + t17537_i]!;
 			{
 				if (!VennWriter.isToken(word, false)) {
 					return false;
@@ -126,9 +126,9 @@ abstract final class VennWriter {
 		if (((word.length == 0) || (VennLexer.keyword(chars(word), 0, word.length, "title") > 0)) || CharSpan.startsWithCharSpanCharSpan(chars(word), 1, word.length - 1, chars("%%"), 0, 2)) {
 			return false;
 		}
-		(int, int) t17371_t = VennLexer.match(chars(word), 0, word.length);
-		int kind = t17371_t.$1;
-		int length = t17371_t.$2;
+		(int, int) t17538_t = VennLexer.match(chars(word), 0, word.length);
+		int kind = t17538_t.$1;
+		int length = t17538_t.$2;
 		VennToken token = VennToken.ofVennTokenKindIntInt(kind, 0, length);
 		return (length == word.length) && (identifierOnly ? (kind == 15) : token.isValueToken);
 	}
@@ -167,8 +167,8 @@ abstract final class VennWriter {
 		for (int i = 0; i < document.subsets.length; i++) {
 			VennSubset? a = document.subsets[i];
 			VennSubset? b = read.subsets[i];
-			double? t17373_p = null;
-			if ((((!VennWriter.sameIds(a!.sets, b!.sets)) || (!VennWriter.same(a!.label, b!.label))) || ((a!.size != null) != (b!.size != null))) || (((t17373_p = a!.size) != null) && (doubleToInt64Bits(t17373_p!) != doubleToInt64Bits(b!.size!)))) {
+			double? t17540_p = null;
+			if ((((!VennWriter.sameIds(a!.sets, b!.sets)) || (!VennWriter.same(a!.label, b!.label))) || ((a!.size != null) != (b!.size != null))) || (((t17540_p = a!.size) != null) && (doubleToInt64Bits(t17540_p!) != doubleToInt64Bits(b!.size!)))) {
 				return "subset ${i + 1} reads as another";
 			}
 		}

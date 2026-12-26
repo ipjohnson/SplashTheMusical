@@ -6,9 +6,9 @@ final class WardleyBuilder {
 	late final WardleyDocument _document;
 
 	WardleyBuilder(String? title) {
-		WardleyDocument t17393_new = WardleyDocument();
-		t17393_new.diagramTitle = title;
-		this._document = t17393_new;
+		WardleyDocument t17560_new = WardleyDocument();
+		t17560_new.diagramTitle = title;
+		this._document = t17560_new;
 	}
 
 	WardleyBuilder stages(List<String?> names) {
@@ -16,11 +16,11 @@ final class WardleyBuilder {
 			throw ArgumentError("ArgumentNullException: names");
 		}
 		this._document.stages.clear();
-		List<String?> t17394_a = names;
-		int t17395_o = 0;
-		int t17396_n = names.length;
-		for (int t17397_i = 0; t17397_i < t17396_n; t17397_i++) {
-			String name = t17394_a[t17395_o + t17397_i]!;
+		List<String?> t17561_a = names;
+		int t17562_o = 0;
+		int t17563_n = names.length;
+		for (int t17564_i = 0; t17564_i < t17563_n; t17564_i++) {
+			String name = t17561_a[t17562_o + t17564_i]!;
 			{
 				this._document.stages.add(WardleyStage(name));
 			}
@@ -34,18 +34,18 @@ final class WardleyBuilder {
 	}
 
 	WardleyBuilder component(String name, double visibility, double evolution, int? strategy, bool inertia) {
-		WardleyComponent t17398_new = WardleyComponent(name, visibility, evolution);
-		t17398_new.strategy = strategy;
-		t17398_new.inertia = inertia;
-		this._document.components.add(t17398_new);
+		WardleyComponent t17565_new = WardleyComponent(name, visibility, evolution);
+		t17565_new.strategy = strategy;
+		t17565_new.inertia = inertia;
+		this._document.components.add(t17565_new);
 		return this;
 	}
 
 	WardleyBuilder link(String from, String to, String? label) {
-		WardleyLink t17399_new = WardleyLink(from, to);
-		t17399_new.arrow = 0;
-		t17399_new.label = label;
-		this._document.links.add(t17399_new);
+		WardleyLink t17566_new = WardleyLink(from, to);
+		t17566_new.arrow = 0;
+		t17566_new.label = label;
+		this._document.links.add(t17566_new);
 		return this;
 	}
 
@@ -54,12 +54,12 @@ final class WardleyBuilder {
 			throw ArgumentError("ArgumentNullException: components");
 		}
 		WardleyPipeline pipeline = WardleyPipeline(parent);
-		List<(String, double)?> t17400_l = components;
-		int t17401_n = t17400_l.length;
-		for (int t17402_i = 0; t17402_i < t17401_n; t17402_i++) {
-			(String, double) t17403_e = t17400_l[t17402_i]!;
-			String name = t17403_e.$1;
-			double evolution = t17403_e.$2;
+		List<(String, double)?> t17567_l = components;
+		int t17568_n = t17567_l.length;
+		for (int t17569_i = 0; t17569_i < t17568_n; t17569_i++) {
+			(String, double) t17570_e = t17567_l[t17569_i]!;
+			String name = t17570_e.$1;
+			double evolution = t17570_e.$2;
 			{
 				pipeline.components.add(WardleyPipelineComponent(name!, evolution));
 			}

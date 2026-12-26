@@ -77,7 +77,7 @@ final class PieModule extends DiagramModule<PieDocument, PieLayout> {
 	}
 
 	@override
-	PieDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	PieDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

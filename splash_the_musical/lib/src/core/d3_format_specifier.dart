@@ -62,22 +62,22 @@ final class D3FormatSpecifier {
 		int symbol = 0;
 		int type = 0;
 		if (((s.length >= 2) && D3FormatSpecifier.isAlign(s.codeUnitAt(1))) && (!D3FormatSpecifier.isLineTerminator(s.codeUnitAt(0)))) {
-			int t16226_d = s.codeUnitAt(0);
-			int t16227_d = s.codeUnitAt(1);
-			fill = t16226_d;
-			align = t16227_d;
+			int t16395_d = s.codeUnitAt(0);
+			int t16396_d = s.codeUnitAt(1);
+			fill = t16395_d;
+			align = t16396_d;
 			i = 2;
 		} else if ((s.length >= 1) && D3FormatSpecifier.isAlign(s.codeUnitAt(0))) {
-			int t16228_d = s.codeUnitAt(0);
-			align = t16228_d;
+			int t16397_d = s.codeUnitAt(0);
+			align = t16397_d;
 			i = 1;
 		}
-		int t16229_p = 0;
-		if ((i < s.length) && (((((t16229_p = s.codeUnitAt(i)) == 43) || (t16229_p == 45)) || (t16229_p == 40)) || (t16229_p == 32))) {
+		int t16398_p = 0;
+		if ((i < s.length) && (((((t16398_p = s.codeUnitAt(i)) == 43) || (t16398_p == 45)) || (t16398_p == 40)) || (t16398_p == 32))) {
 			sign = s.codeUnitAt(i++);
 		}
-		int t16230_p = 0;
-		if ((i < s.length) && (((t16230_p = s.codeUnitAt(i)) == 36) || (t16230_p == 35))) {
+		int t16399_p = 0;
+		if ((i < s.length) && (((t16399_p = s.codeUnitAt(i)) == 36) || (t16399_p == 35))) {
 			symbol = s.codeUnitAt(i++);
 		}
 		bool zero = (i < s.length) && (s.codeUnitAt(i) == 48);
@@ -90,8 +90,8 @@ final class D3FormatSpecifier {
 			i++;
 		}
 		if (i > start) {
-			int t16231_b = i - start;
-			width = doubleParse(s.substring(start, start + t16231_b), 0);
+			int t16400_b = i - start;
+			width = doubleParse(s.substring(start, start + t16400_b), 0);
 		}
 		bool comma = (i < s.length) && (s.codeUnitAt(i) == 44);
 		if (comma) {
@@ -103,8 +103,8 @@ final class D3FormatSpecifier {
 			while ((i < s.length) && CharIsAscii.isAsciiDigit(s.codeUnitAt(i))) {
 				i++;
 			}
-			int t16232_b = i - start;
-			precision = doubleParse(s.substring(start, start + t16232_b), 0);
+			int t16401_b = i - start;
+			precision = doubleParse(s.substring(start, start + t16401_b), 0);
 		}
 		bool trim = (i < s.length) && (s.codeUnitAt(i) == 126);
 		if (trim) {

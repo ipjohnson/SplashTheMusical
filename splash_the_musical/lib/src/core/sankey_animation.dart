@@ -16,10 +16,10 @@ abstract final class SankeyAnimation {
 	static AnimationScope scope(SankeyDocument document) {
 		SankeyDb db = SankeyDb.from(document);
 		List<ScopeElement> elements = <ScopeElement>[];
-		List<String> t14401_l = db.nodes;
-		int t14402_n = t14401_l.length;
-		for (int t14403_i = 0; t14403_i < t14402_n; t14403_i++) {
-			String id = t14401_l[t14403_i];
+		List<String> t14570_l = db.nodes;
+		int t14571_n = t14570_l.length;
+		for (int t14572_i = 0; t14572_i < t14571_n; t14572_i++) {
+			String id = t14570_l[t14572_i];
 			{
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(id, 0), id, id, null, null, <String>[]));
 			}
@@ -27,12 +27,12 @@ abstract final class SankeyAnimation {
 		List<(ScopeElement, double)> values = <(ScopeElement, double)>[];
 		List<ScopeElement> valuedFn(double? value) {
 			List<ScopeElement> valued = <ScopeElement>[];
-			List<(ScopeElement, double)> t14404_l = values;
-			int t14405_n = t14404_l.length;
-			for (int t14406_i = 0; t14406_i < t14405_n; t14406_i++) {
-				(ScopeElement, double) t14407_e = t14404_l[t14406_i];
-				ScopeElement flow = t14407_e.$1;
-				double flowValue = t14407_e.$2;
+			List<(ScopeElement, double)> t14573_l = values;
+			int t14574_n = t14573_l.length;
+			for (int t14575_i = 0; t14575_i < t14574_n; t14575_i++) {
+				(ScopeElement, double) t14576_e = t14573_l[t14575_i];
+				ScopeElement flow = t14576_e.$1;
+				double flowValue = t14576_e.$2;
 				{
 					if ((value != null) && (flowValue == value!)) {
 						valued.add(flow!);
@@ -51,24 +51,24 @@ abstract final class SankeyAnimation {
 		}
 		double? lowest = null;
 		double? biggest = null;
-		List<(ScopeElement, double)> t14408_l = values;
-		int t14409_n = t14408_l.length;
-		for (int t14410_i = 0; t14410_i < t14409_n; t14410_i++) {
-			(ScopeElement, double) t14411_e = t14408_l[t14410_i];
-			double flowValue = t14411_e.$2;
+		List<(ScopeElement, double)> t14577_l = values;
+		int t14578_n = t14577_l.length;
+		for (int t14579_i = 0; t14579_i < t14578_n; t14579_i++) {
+			(ScopeElement, double) t14580_e = t14577_l[t14579_i];
+			double flowValue = t14580_e.$2;
 			{
-				double? t14412_p;
-				lowest = (((t14412_p = lowest) != null) && (t14412_p! <= flowValue)) ? t14412_p! : flowValue;
-				double? t14413_p;
-				biggest = (((t14413_p = biggest) != null) && (t14413_p! >= flowValue)) ? t14413_p! : flowValue;
+				double? t14581_p;
+				lowest = (((t14581_p = lowest) != null) && (t14581_p! <= flowValue)) ? t14581_p! : flowValue;
+				double? t14582_p;
+				biggest = (((t14582_p = biggest) != null) && (t14582_p! >= flowValue)) ? t14582_p! : flowValue;
 			}
 		}
-		List<ScopeElement> t14414_arg = elements;
-		Map<String, List<String>> t14415_arg = <String, List<String>>{};
-		ScopeWords t14416_arg = SankeyAnimation.words;
-		List<ScopeElement> t14417_arg = valuedFn(lowest);
-		List<ScopeElement> t14418_arg = valuedFn(biggest);
-		return AnimationScope.graph("sankey diagram", t14414_arg, t14415_arg, t14416_arg, false, null, null, t14418_arg, t14417_arg);
+		List<ScopeElement> t14583_arg = elements;
+		Map<String, List<String>> t14584_arg = <String, List<String>>{};
+		ScopeWords t14585_arg = SankeyAnimation.words;
+		List<ScopeElement> t14586_arg = valuedFn(lowest);
+		List<ScopeElement> t14587_arg = valuedFn(biggest);
+		return AnimationScope.graph("sankey diagram", t14583_arg, t14584_arg, t14585_arg, false, null, null, t14587_arg, t14586_arg);
 	}
 
 	static AnimationTarget target(SankeyLayout layout, AnimationElement element) {
@@ -87,8 +87,8 @@ abstract final class SankeyAnimation {
 		if ((link = SankeyAnimation.link(layout, element)) != null) {
 			ShapeBounds box = ShapeBounds.ofDoubleDoubleDoubleDouble(link!.box.x, link!.box.y - (link!.strokeWidth / 2.0), link!.box.x + link!.box.width, (link!.box.y + link!.box.height) + (link!.strokeWidth / 2.0));
 			PathSampler? sampler = null;
-			PathPoint? t14425_p = null;
-			ShapeBounds anchor = ((((sampler = PathSampler.read(link!.path)) != null) && (sampler!.totalLength > 0.0)) && ((t14425_p = sampler!.pointAtLength(sampler!.totalLength / 2.0)) != null)) ? (ShapeBounds.ofDoubleDoubleDoubleDouble(t14425_p!.x, t14425_p!.y, t14425_p!.x, t14425_p!.y)) : box;
+			PathPoint? t14594_p = null;
+			ShapeBounds anchor = ((((sampler = PathSampler.read(link!.path)) != null) && (sampler!.totalLength > 0.0)) && ((t14594_p = sampler!.pointAtLength(sampler!.totalLength / 2.0)) != null)) ? (ShapeBounds.ofDoubleDoubleDoubleDouble(t14594_p!.x, t14594_p!.y, t14594_p!.x, t14594_p!.y)) : box;
 			return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(box, anchor, null);
 		}
 		for (int i = 0; i < layout.nodes.length; i++) {
@@ -118,10 +118,10 @@ abstract final class SankeyAnimation {
 		if (element.kind != 0) {
 			return null;
 		}
-		List<SankeyNodeDrawing> t14426_l = layout.nodes;
-		int t14427_n = t14426_l.length;
-		for (int t14428_i = 0; t14428_i < t14427_n; t14428_i++) {
-			SankeyNodeDrawing node = t14426_l[t14428_i];
+		List<SankeyNodeDrawing> t14595_l = layout.nodes;
+		int t14596_n = t14595_l.length;
+		for (int t14597_i = 0; t14597_i < t14596_n; t14597_i++) {
+			SankeyNodeDrawing node = t14595_l[t14597_i];
 			{
 				if (node.id == element.id) {
 					return node;

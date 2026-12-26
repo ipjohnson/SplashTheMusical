@@ -92,27 +92,27 @@ final class SchemePalette {
 		SchemeColor rowOdd = SchemeColor.mix(muted, background, 0.04);
 		SchemeColor rowEven = SchemeColor.mix(muted, background, 0.1);
 		SchemeColor text = SchemeColor.readable(foreground, <SchemeColor?>[background, surface, cluster, secondary, note, rowOdd, rowEven], 0, 7, 4.5);
-		SchemePalette t18955_new = SchemePalette();
-		t18955_new.dark = dark;
-		t18955_new.background = background;
-		t18955_new.foreground = foreground;
-		t18955_new.muted = muted;
-		t18955_new.line = line;
-		t18955_new.accent = accent;
-		t18955_new.surface = surface;
-		t18955_new.cluster = cluster;
-		t18955_new.clusterBorder = SchemeColor.mix(muted, background, 0.42);
-		t18955_new.secondary = secondary;
-		t18955_new.note = note;
-		t18955_new.noteBorder = SchemeColor.mix(accent, background, 0.5);
-		t18955_new.rowOdd = rowOdd;
-		t18955_new.rowEven = rowEven;
-		t18955_new.text = text;
-		t18955_new.border = SchemeColor.readable(line, <SchemeColor?>[background, surface, rowOdd, rowEven], 0, 4, 4.5);
-		t18955_new.done = dark ? SchemePalette.brighter(SchemePalette.green) : SchemePalette.green;
-		t18955_new.blocked = dark ? SchemePalette.brighter(SchemePalette.red) : SchemePalette.red;
-		t18955_new.series = SchemePalette.seriesColors(dark);
-		return t18955_new;
+		SchemePalette t19176_new = SchemePalette();
+		t19176_new.dark = dark;
+		t19176_new.background = background;
+		t19176_new.foreground = foreground;
+		t19176_new.muted = muted;
+		t19176_new.line = line;
+		t19176_new.accent = accent;
+		t19176_new.surface = surface;
+		t19176_new.cluster = cluster;
+		t19176_new.clusterBorder = SchemeColor.mix(muted, background, 0.42);
+		t19176_new.secondary = secondary;
+		t19176_new.note = note;
+		t19176_new.noteBorder = SchemeColor.mix(accent, background, 0.5);
+		t19176_new.rowOdd = rowOdd;
+		t19176_new.rowEven = rowEven;
+		t19176_new.text = text;
+		t19176_new.border = SchemeColor.readable(line, <SchemeColor?>[background, surface, rowOdd, rowEven], 0, 4, 4.5);
+		t19176_new.done = dark ? SchemePalette.brighter(SchemePalette.green) : SchemePalette.green;
+		t19176_new.blocked = dark ? SchemePalette.brighter(SchemePalette.red) : SchemePalette.red;
+		t19176_new.series = SchemePalette.seriesColors(dark);
+		return t19176_new;
 	}
 
 	static List<SchemeColor?> seriesColors(bool dark) {

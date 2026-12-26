@@ -9,11 +9,11 @@ abstract final class NodeShapes {
 	}
 
 	static NodeShape? forHandler(Uint16List handler_a, int handler_o, int handler_n) {
-		List<NodeShape?> t21175_a = NodeShape.Known;
-		int t21176_o = 0;
-		int t21177_n = NodeShape.Known.length;
-		for (int t21178_i = 0; t21178_i < t21177_n; t21178_i++) {
-			NodeShape shape = t21175_a[t21176_o + t21178_i]!;
+		List<NodeShape?> t22121_a = NodeShape.Known;
+		int t22122_o = 0;
+		int t22123_n = NodeShape.Known.length;
+		for (int t22124_i = 0; t22124_i < t22123_n; t22124_i++) {
+			NodeShape shape = t22121_a[t22122_o + t22124_i]!;
 			{
 				if (CharSpan.sequenceEqual(handler_a, handler_o, handler_n, chars(shape.handler), 0, shape.handler.length)) {
 					return shape;

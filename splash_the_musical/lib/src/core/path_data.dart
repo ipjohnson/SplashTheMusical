@@ -35,16 +35,16 @@ abstract final class PathData {
 		if (segments.length == 0) {
 			return null;
 		}
-		int t5723_b = absolute!.length;
+		int t5751_b = absolute!.length;
 		StringBuffer output = StringBuffer();
 		Float64List end_a = segments[segments.length - 1].$2;
 		int end_o = segments[segments.length - 1].$2.length - 2;
 		int end_n = segments[segments.length - 1].$2.length - (segments[segments.length - 1].$2.length - 2);
 		PathData.pair(output, 77, end_a[end_o], end_a[end_o + 1]);
 		for (int i = segments.length - 1; i > 0; i--) {
-			(int, Float64List) t5724_t = segments[i];
-			int command = t5724_t.$1;
-			Float64List? n = t5724_t.$2;
+			(int, Float64List) t5752_t = segments[i];
+			int command = t5752_t.$1;
+			Float64List? n = t5752_t.$2;
 			Float64List start_a = segments[i - 1].$2;
 			int start_o = segments[i - 1].$2.length - 2;
 			int start_n = segments[i - 1].$2.length - (segments[i - 1].$2.length - 2);
@@ -75,7 +75,7 @@ abstract final class PathData {
 		Uint16List text_a = chars(data);
 		int text_o = 0;
 		int text_n = text_a.length;
-		int t5725_b = data.length + 32;
+		int t5753_b = data.length + 32;
 		StringBuffer output = StringBuffer();
 		double x = 0.0;
 		double y = 0.0;
@@ -100,122 +100,122 @@ abstract final class PathData {
 				}
 				if (CharIsAscii.isAsciiLetter(text_a[text_o + at[0]])) {
 					command = text_a[text_o + (at[0]++)];
-					int t5726_p;
-					if (((t5726_p = command) == 90) || (t5726_p == 122)) {
+					int t5754_p;
+					if (((t5754_p = command) == 90) || (t5754_p == 122)) {
 						(output..writeCharCode(90));
-						double t5727_d = startX;
-						double t5728_d = startY;
-						x = t5727_d;
-						y = t5728_d;
+						double t5755_d = startX;
+						double t5756_d = startY;
+						x = t5755_d;
+						y = t5756_d;
 						previous = 90;
 						continue;
 					}
 				} else {
-					int t5729_p;
-					if ((((t5729_p = command) == 0) || (t5729_p == 90)) || (t5729_p == 122)) {
+					int t5757_p;
+					if ((((t5757_p = command) == 0) || (t5757_p == 90)) || (t5757_p == 122)) {
 						return null;
 					}
 				}
 				bool relative = CharIsAscii.isAsciiLetterLower(command);
-				(double, double) t5730_t = relative ? (x, y) : (0.0, 0.0);
-				double baseX = t5730_t.$1;
-				double baseY = t5730_t.$2;
-				int t5731_s = InvariantCase.toUpperInvariantChar(command);
-				if (t5731_s == 77) {
+				(double, double) t5758_t = relative ? (x, y) : (0.0, 0.0);
+				double baseX = t5758_t.$1;
+				double baseY = t5758_t.$2;
+				int t5759_s = InvariantCase.toUpperInvariantChar(command);
+				if (t5759_s == 77) {
 					if (!PathData.read(text_a, text_o, text_n, at, n_a, n_o, 2)) {
 						return null;
 					}
-					double t5732_d = n_a[n_o] + baseX;
-					double t5733_d = n_a[n_o + 1] + baseY;
-					x = t5732_d;
-					y = t5733_d;
-					double t5734_d = x;
-					double t5735_d = y;
-					startX = t5734_d;
-					startY = t5735_d;
+					double t5760_d = n_a[n_o] + baseX;
+					double t5761_d = n_a[n_o + 1] + baseY;
+					x = t5760_d;
+					y = t5761_d;
+					double t5762_d = x;
+					double t5763_d = y;
+					startX = t5762_d;
+					startY = t5763_d;
 					PathData.point(output, 77, transform, x, y);
 					command = relative ? 108 : 76;
 					previous = 77;
-				} else if (((t5731_s == 76) || (t5731_s == 72)) || (t5731_s == 86)) {
+				} else if (((t5759_s == 76) || (t5759_s == 72)) || (t5759_s == 86)) {
 					int upper = InvariantCase.toUpperInvariantChar(command);
-					int t5736_s = (upper == 76) ? 2 : 1;
-					if (!PathData.read(text_a, text_o, text_n, at, n_a, n_o, t5736_s)) {
+					int t5764_s = (upper == 76) ? 2 : 1;
+					if (!PathData.read(text_a, text_o, text_n, at, n_a, n_o, t5764_s)) {
 						return null;
 					}
-					(double, double) t5737_t = (upper == 76) ? (n_a[n_o] + baseX, n_a[n_o + 1] + baseY) : ((upper == 72) ? (n_a[n_o] + baseX, y) : (x, n_a[n_o] + (relative ? y : 0.0)));
-					x = t5737_t.$1;
-					y = t5737_t.$2;
+					(double, double) t5765_t = (upper == 76) ? (n_a[n_o] + baseX, n_a[n_o + 1] + baseY) : ((upper == 72) ? (n_a[n_o] + baseX, y) : (x, n_a[n_o] + (relative ? y : 0.0)));
+					x = t5765_t.$1;
+					y = t5765_t.$2;
 					PathData.point(output, 76, transform, x, y);
 					previous = 76;
-				} else if ((t5731_s == 67) || (t5731_s == 83)) {
+				} else if ((t5759_s == 67) || (t5759_s == 83)) {
 					bool smooth = InvariantCase.toUpperInvariantChar(command) == 83;
-					int t5738_s = smooth ? 4 : 6;
-					if (!PathData.read(text_a, text_o, text_n, at, n_a, n_o, t5738_s)) {
+					int t5766_s = smooth ? 4 : 6;
+					if (!PathData.read(text_a, text_o, text_n, at, n_a, n_o, t5766_s)) {
 						return null;
 					}
 					double x1;
 					double y1;
 					if (smooth) {
-						(double, double) t5740_t = (previous == 67) ? ((2.0 * x) - controlX, (2.0 * y) - controlY) : (x, y);
-						x1 = t5740_t.$1;
-						y1 = t5740_t.$2;
+						(double, double) t5768_t = (previous == 67) ? ((2.0 * x) - controlX, (2.0 * y) - controlY) : (x, y);
+						x1 = t5768_t.$1;
+						y1 = t5768_t.$2;
 						n_a.setRange(n_o + 2, (n_o + 2) + 4, n_a, n_o);
 					} else {
-						double t5741_d = n_a[n_o] + baseX;
-						double t5742_d = n_a[n_o + 1] + baseY;
-						x1 = t5741_d;
-						y1 = t5742_d;
+						double t5769_d = n_a[n_o] + baseX;
+						double t5770_d = n_a[n_o + 1] + baseY;
+						x1 = t5769_d;
+						y1 = t5770_d;
 					}
-					double t5743_d = n_a[n_o + 2] + baseX;
-					double t5744_d = n_a[n_o + 3] + baseY;
-					controlX = t5743_d;
-					controlY = t5744_d;
-					double t5745_d = n_a[n_o + 4] + baseX;
-					double t5746_d = n_a[n_o + 5] + baseY;
-					x = t5745_d;
-					y = t5746_d;
+					double t5771_d = n_a[n_o + 2] + baseX;
+					double t5772_d = n_a[n_o + 3] + baseY;
+					controlX = t5771_d;
+					controlY = t5772_d;
+					double t5773_d = n_a[n_o + 4] + baseX;
+					double t5774_d = n_a[n_o + 5] + baseY;
+					x = t5773_d;
+					y = t5774_d;
 					PathData.point(output, 67, transform, x1, y1);
 					PathData.point(output, 44, transform, controlX, controlY);
 					PathData.point(output, 44, transform, x, y);
 					previous = 67;
-				} else if ((t5731_s == 81) || (t5731_s == 84)) {
+				} else if ((t5759_s == 81) || (t5759_s == 84)) {
 					bool quadratic = InvariantCase.toUpperInvariantChar(command) == 84;
-					int t5747_s = quadratic ? 2 : 4;
-					if (!PathData.read(text_a, text_o, text_n, at, n_a, n_o, t5747_s)) {
+					int t5775_s = quadratic ? 2 : 4;
+					if (!PathData.read(text_a, text_o, text_n, at, n_a, n_o, t5775_s)) {
 						return null;
 					}
 					if (quadratic) {
-						(double, double) t5749_t = (previous == 81) ? ((2.0 * x) - controlX, (2.0 * y) - controlY) : (x, y);
-						controlX = t5749_t.$1;
-						controlY = t5749_t.$2;
-						double t5750_d = n_a[n_o] + baseX;
-						double t5751_d = n_a[n_o + 1] + baseY;
-						x = t5750_d;
-						y = t5751_d;
+						(double, double) t5777_t = (previous == 81) ? ((2.0 * x) - controlX, (2.0 * y) - controlY) : (x, y);
+						controlX = t5777_t.$1;
+						controlY = t5777_t.$2;
+						double t5778_d = n_a[n_o] + baseX;
+						double t5779_d = n_a[n_o + 1] + baseY;
+						x = t5778_d;
+						y = t5779_d;
 					} else {
-						double t5752_d = n_a[n_o] + baseX;
-						double t5753_d = n_a[n_o + 1] + baseY;
-						controlX = t5752_d;
-						controlY = t5753_d;
-						double t5754_d = n_a[n_o + 2] + baseX;
-						double t5755_d = n_a[n_o + 3] + baseY;
-						x = t5754_d;
-						y = t5755_d;
+						double t5780_d = n_a[n_o] + baseX;
+						double t5781_d = n_a[n_o + 1] + baseY;
+						controlX = t5780_d;
+						controlY = t5781_d;
+						double t5782_d = n_a[n_o + 2] + baseX;
+						double t5783_d = n_a[n_o + 3] + baseY;
+						x = t5782_d;
+						y = t5783_d;
 					}
 					PathData.point(output, 81, transform, controlX, controlY);
 					PathData.point(output, 44, transform, x, y);
 					previous = 81;
-				} else if (t5731_s == 65) {
+				} else if (t5759_s == 65) {
 					if ((!transform.isSimilarity) || (!PathData.readArc(text_a, text_o, text_n, at, n_a, n_o, n_n))) {
 						return null;
 					}
 					double scale = math.sqrt(transform.determinant.abs());
 					double rotation = n_a[n_o + 2] + ((JsMath.atan2(transform.b, transform.a) * 180.0) / 3.141592653589793);
 					double sweep = (transform.determinant < 0.0) ? (1.0 - n_a[n_o + 4]) : n_a[n_o + 4];
-					double t5756_d = n_a[n_o + 5] + baseX;
-					double t5757_d = n_a[n_o + 6] + baseY;
-					x = t5756_d;
-					y = t5757_d;
+					double t5784_d = n_a[n_o + 5] + baseX;
+					double t5785_d = n_a[n_o + 6] + baseY;
+					x = t5784_d;
+					y = t5785_d;
 					(output..writeCharCode(65));
 					PathData.number(output, n_a[n_o].abs() * scale);
 					(output..writeCharCode(44));
@@ -346,19 +346,19 @@ abstract final class PathData {
 	}
 
 	static double coordinate(String? Function(String) attribute, String name) {
-		Uint16List t5760_a = chars(attribute(name) ?? "");
-		int t5761_p = CharSpan.trimCharSpan(t5760_a, 0, t5760_a.length);
-		int t5762_o = t5761_p ~/ 67108864;
-		int t5763_n = t5761_p % 67108864;
-		Uint16List text_a = t5760_a;
-		int text_o = t5762_o;
-		int text_n = t5763_n;
+		Uint16List t5788_a = chars(attribute(name) ?? "");
+		int t5789_p = CharSpan.trimCharSpan(t5788_a, 0, t5788_a.length);
+		int t5790_o = t5789_p ~/ 67108864;
+		int t5791_n = t5789_p % 67108864;
+		Uint16List text_a = t5788_a;
+		int text_o = t5790_o;
+		int text_n = t5791_n;
 		if (CharSpan.endsWithCharSpanCharSpan(text_a, text_o, text_n, chars("px"), 0, 2)) {
-			int t5764_o = text_o;
-			int t5765_n = text_n - 2;
+			int t5792_o = text_o;
+			int t5793_n = text_n - 2;
 			text_a = text_a;
-			text_o = t5764_o;
-			text_n = t5765_n;
+			text_o = t5792_o;
+			text_n = t5793_n;
 		}
 		Int32List at = Int32List(1);
 		at[0] = 0;
@@ -367,9 +367,9 @@ abstract final class PathData {
 	}
 
 	static void point(StringBuffer output, int command, Affine transform, double x, double y) {
-		(double, double) t5766_t = transform.apply(x, y);
-		double px = t5766_t.$1;
-		double py = t5766_t.$2;
+		(double, double) t5794_t = transform.apply(x, y);
+		double px = t5794_t.$1;
+		double py = t5794_t.$2;
 		PathData.pair(output, command, px, py);
 	}
 
@@ -393,8 +393,8 @@ abstract final class PathData {
 		final buffer_mo = buffer_o;
 		try {
 			double rounded = MathRound.roundIn(value, 3, 1);
-			int t5767_s = JsNumber.format((rounded == 0.0) ? 0.0 : rounded, buffer_a, buffer_o, buffer_n);
-			(output..write((String.fromCharCodes(buffer_a, buffer_o, buffer_o + t5767_s)) ?? ""));
+			int t5795_s = JsNumber.format((rounded == 0.0) ? 0.0 : rounded, buffer_a, buffer_o, buffer_n);
+			(output..write((String.fromCharCodes(buffer_a, buffer_o, buffer_o + t5795_s)) ?? ""));
 		} finally {
 			stack.freeU16(buffer_ma, buffer_mo);
 		}
@@ -403,16 +403,16 @@ abstract final class PathData {
 	static bool read(Uint16List text_a, int text_o, int text_n, Int32List at, Float64List numbers_a, int numbers_o, int numbers_n) {
 		for (int i = 0; i < numbers_n; i++) {
 			at[0] = PathData.skip(text_a, text_o, text_n, at[0]);
-			int t5768_b = numbers_o + i;
-			Float64List t5769_r = Float64List(1);
-			t5769_r[0] = numbers_a[t5768_b];
-			bool t5770_v;
+			int t5796_b = numbers_o + i;
+			Float64List t5797_r = Float64List(1);
+			t5797_r[0] = numbers_a[t5796_b];
+			bool t5798_v;
 			try {
-				t5770_v = Affine.tryNumber(text_a, text_o, text_n, at, t5769_r);
+				t5798_v = Affine.tryNumber(text_a, text_o, text_n, at, t5797_r);
 			} finally {
-				numbers_a[t5768_b] = t5769_r[0];
+				numbers_a[t5796_b] = t5797_r[0];
 			}
-			if (!t5770_v) {
+			if (!t5798_v) {
 				return false;
 			}
 		}
@@ -425,8 +425,8 @@ abstract final class PathData {
 		}
 		for (int i = 3; i < 5; i++) {
 			at[0] = PathData.skip(text_a, text_o, text_n, at[0]);
-			int t5772_p = 0;
-			if ((at[0] >= text_n) || (!(((t5772_p = text_a[text_o + at[0]]) == 48) || (t5772_p == 49)))) {
+			int t5800_p = 0;
+			if ((at[0] >= text_n) || (!(((t5800_p = text_a[text_o + at[0]]) == 48) || (t5800_p == 49)))) {
 				return false;
 			}
 			numbers_a[numbers_o + i] = (text_a[text_o + (at[0]++)] - 48).toDouble();

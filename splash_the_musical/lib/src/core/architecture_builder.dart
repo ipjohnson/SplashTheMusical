@@ -13,11 +13,11 @@ final class ArchitectureBuilder {
 		if (id == null) {
 			throw ArgumentError("ArgumentNullException: id");
 		}
-		ArchitectureGroup t6651_new = ArchitectureGroup(id);
-		t6651_new.icon = icon;
-		t6651_new.title = title;
-		t6651_new.parent = parent;
-		this._document.groups.add(t6651_new);
+		ArchitectureGroup t6703_new = ArchitectureGroup(id);
+		t6703_new.icon = icon;
+		t6703_new.title = title;
+		t6703_new.parent = parent;
+		this._document.groups.add(t6703_new);
 		return this;
 	}
 
@@ -25,11 +25,11 @@ final class ArchitectureBuilder {
 		if (id == null) {
 			throw ArgumentError("ArgumentNullException: id");
 		}
-		ArchitectureService t6652_new = ArchitectureService(id);
-		t6652_new.icon = icon;
-		t6652_new.title = title;
-		t6652_new.parent = parent;
-		this._document.services.add(t6652_new);
+		ArchitectureService t6704_new = ArchitectureService(id);
+		t6704_new.icon = icon;
+		t6704_new.title = title;
+		t6704_new.parent = parent;
+		this._document.services.add(t6704_new);
 		return this;
 	}
 
@@ -37,9 +37,9 @@ final class ArchitectureBuilder {
 		if (id == null) {
 			throw ArgumentError("ArgumentNullException: id");
 		}
-		ArchitectureJunction t6653_new = ArchitectureJunction(id);
-		t6653_new.parent = parent;
-		this._document.junctions.add(t6653_new);
+		ArchitectureJunction t6705_new = ArchitectureJunction(id);
+		t6705_new.parent = parent;
+		this._document.junctions.add(t6705_new);
 		return this;
 	}
 
@@ -50,10 +50,10 @@ final class ArchitectureBuilder {
 		if (rhsId == null) {
 			throw ArgumentError("ArgumentNullException: rhsId");
 		}
-		ArchitectureEdge t6654_new = ArchitectureEdge(lhsId, lhsDir, rhsId, rhsDir);
-		t6654_new.title = title;
-		t6654_new.rhsInto = arrow;
-		this._document.edges.add(t6654_new);
+		ArchitectureEdge t6706_new = ArchitectureEdge(lhsId, lhsDir, rhsId, rhsDir);
+		t6706_new.title = title;
+		t6706_new.rhsInto = arrow;
+		this._document.edges.add(t6706_new);
 		return this;
 	}
 

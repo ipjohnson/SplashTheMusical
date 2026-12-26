@@ -41,10 +41,10 @@ final class ScreenWalk {
 	}
 
 	ScreenControl? of(AnimationElement element) {
-		List<ScreenControl> t4746_l = this.controls;
-		int t4747_n = t4746_l.length;
-		for (int t4748_i = 0; t4748_i < t4747_n; t4748_i++) {
-			ScreenControl control = t4746_l[t4748_i];
+		List<ScreenControl> t4762_l = this.controls;
+		int t4763_n = t4762_l.length;
+		for (int t4764_i = 0; t4764_i < t4763_n; t4764_i++) {
+			ScreenControl control = t4762_l[t4764_i];
 			{
 				if (control.element.element == element) {
 					return control;

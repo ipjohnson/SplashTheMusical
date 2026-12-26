@@ -13,12 +13,12 @@ final class FlowchartLabelsDelimiterRun {
 	static FlowchartLabelsDelimiterRun of(int c, int length, int before, int after) {
 		bool left = FlowchartLabels.isLeftFlanking(before, after);
 		bool right = FlowchartLabels.isRightFlanking(before, after);
-		FlowchartLabelsDelimiterRun t10381_new = FlowchartLabelsDelimiterRun();
-		t10381_new.char_ = c;
-		t10381_new.count = length;
-		t10381_new.length = length;
-		t10381_new.canOpen = (c == 42) ? left : (left && ((!right) || FlowchartLabels.isMarkdownPunctuation(before)));
-		t10381_new.canClose = (c == 42) ? right : (right && ((!left) || FlowchartLabels.isMarkdownPunctuation(after)));
-		return t10381_new;
+		FlowchartLabelsDelimiterRun t10250_new = FlowchartLabelsDelimiterRun();
+		t10250_new.char_ = c;
+		t10250_new.count = length;
+		t10250_new.length = length;
+		t10250_new.canOpen = (c == 42) ? left : (left && ((!right) || FlowchartLabels.isMarkdownPunctuation(before)));
+		t10250_new.canClose = (c == 42) ? right : (right && ((!left) || FlowchartLabels.isMarkdownPunctuation(after)));
+		return t10250_new;
 	}
 }

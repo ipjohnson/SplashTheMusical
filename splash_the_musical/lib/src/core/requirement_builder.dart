@@ -12,20 +12,20 @@ final class RequirementBuilder {
 	}
 
 	RequirementBuilder requirement(String name, int kind, String? id, String? text, int? risk, int? verifyMethod) {
-		RequirementDefinition t14184_new = RequirementDefinition(name, kind);
-		t14184_new.id = id;
-		t14184_new.text = text;
-		t14184_new.risk = risk;
-		t14184_new.verifyMethod = verifyMethod;
-		this._document.statements.add(t14184_new);
+		RequirementDefinition t14353_new = RequirementDefinition(name, kind);
+		t14353_new.id = id;
+		t14353_new.text = text;
+		t14353_new.risk = risk;
+		t14353_new.verifyMethod = verifyMethod;
+		this._document.statements.add(t14353_new);
 		return this;
 	}
 
 	RequirementBuilder element(String name, String? type, String? docRef) {
-		RequirementElement t14185_new = RequirementElement(name);
-		t14185_new.type = type;
-		t14185_new.docRef = docRef;
-		this._document.statements.add(t14185_new);
+		RequirementElement t14354_new = RequirementElement(name);
+		t14354_new.type = type;
+		t14354_new.docRef = docRef;
+		this._document.statements.add(t14354_new);
 		return this;
 	}
 

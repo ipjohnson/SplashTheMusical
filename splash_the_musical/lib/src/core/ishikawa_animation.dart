@@ -50,10 +50,10 @@ abstract final class IshikawaAnimation {
 		void walk(ScopeElement parent, List<IshikawaNode> children) {
 			List<ScopeBranch> list = <ScopeBranch>[];
 			branches[parent.element.id] = list;
-			List<IshikawaNode> t12500_l = children;
-			int t12501_n = t12500_l.length;
-			for (int t12502_i = 0; t12502_i < t12501_n; t12502_i++) {
-				IshikawaNode child = t12500_l[t12502_i];
+			List<IshikawaNode> t12392_l = children;
+			int t12393_n = t12392_l.length;
+			for (int t12394_i = 0; t12394_i < t12393_n; t12394_i++) {
+				IshikawaNode child = t12392_l[t12394_i];
 				{
 					ScopeElement element = elementFn(child);
 					elements.add(element);
@@ -80,16 +80,16 @@ abstract final class IshikawaAnimation {
 		List<List<ScopeElement>> positions = <List<ScopeElement>>[(<ScopeElement?>[start!]).cast<ScopeElement>()];
 		List<List<ScopeBranch>?> causes = List<List<ScopeBranch>?>.filled(1, null);
 		if (dictionaryTryGetValue<String, List<ScopeBranch>>(scope.branches, start!.element.id, causes, null)) {
-			List<ScopeBranch> t12505_l = causes[0]!;
-			int t12506_n = t12505_l.length;
-			for (int t12507_i = 0; t12507_i < t12506_n; t12507_i++) {
-				ScopeBranch cause = t12505_l[t12507_i];
+			List<ScopeBranch> t12397_l = causes[0]!;
+			int t12398_n = t12397_l.length;
+			for (int t12399_i = 0; t12399_i < t12398_n; t12399_i++) {
+				ScopeBranch cause = t12397_l[t12399_i];
 				{
 					List<ScopeElement> position = <ScopeElement>[cause.child];
-					List<List<ScopeElement>> t12508_l = scope.levels(cause.child, null);
-					int t12509_n = t12508_l.length;
-					for (int t12510_i = 0; t12510_i < t12509_n; t12510_i++) {
-						List<ScopeElement> level = t12508_l[t12510_i];
+					List<List<ScopeElement>> t12400_l = scope.levels(cause.child, null);
+					int t12401_n = t12400_l.length;
+					for (int t12402_i = 0; t12402_i < t12401_n; t12402_i++) {
+						List<ScopeElement> level = t12400_l[t12402_i];
 						{
 							listAddRange(position, level);
 						}
@@ -110,23 +110,23 @@ abstract final class IshikawaAnimation {
 			ShapeBounds head = IshikawaAnimation.bounds(drawing!.head.box);
 			return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(head, head, null);
 		}
-		List<IshikawaPair> t12512_l = drawing!.pairs;
-		int t12513_n = t12512_l.length;
-		for (int t12514_i = 0; t12514_i < t12513_n; t12514_i++) {
-			IshikawaPair pair = t12512_l[t12514_i];
+		List<IshikawaPair> t12404_l = drawing!.pairs;
+		int t12405_n = t12404_l.length;
+		for (int t12406_i = 0; t12406_i < t12405_n; t12406_i++) {
+			IshikawaPair pair = t12404_l[t12406_i];
 			{
-				List<IshikawaBranch> t12515_l = pair.branches;
-				int t12516_n = t12515_l.length;
-				for (int t12517_i = 0; t12517_i < t12516_n; t12517_i++) {
-					IshikawaBranch branch = t12515_l[t12517_i];
+				List<IshikawaBranch> t12407_l = pair.branches;
+				int t12408_n = t12407_l.length;
+				for (int t12409_i = 0; t12409_i < t12408_n; t12409_i++) {
+					IshikawaBranch branch = t12407_l[t12409_i];
 					{
 						if (layout.idOf(branch.node) == element.id) {
 							return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(IshikawaAnimation.bounds(branch.extent), IshikawaAnimation.bounds(branch.labelBox), null);
 						}
-						List<IshikawaBone> t12518_l = branch.bones;
-						int t12519_n = t12518_l.length;
-						for (int t12520_i = 0; t12520_i < t12519_n; t12520_i++) {
-							IshikawaBone bone = t12518_l[t12520_i];
+						List<IshikawaBone> t12410_l = branch.bones;
+						int t12411_n = t12410_l.length;
+						for (int t12412_i = 0; t12412_i < t12411_n; t12412_i++) {
+							IshikawaBone bone = t12410_l[t12412_i];
 							{
 								if (layout.idOf(bone.node) == element.id) {
 									return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(IshikawaAnimation.bounds(bone.extent), IshikawaAnimation.bounds(bone.label.box), null);
@@ -145,10 +145,10 @@ abstract final class IshikawaAnimation {
 	}
 
 	static ScopeElement? firstNode(AnimationScope scope) {
-		List<ScopeElement> t12521_l = scope.elements;
-		int t12522_n = t12521_l.length;
-		for (int t12523_i = 0; t12523_i < t12522_n; t12523_i++) {
-			ScopeElement element = t12521_l[t12523_i];
+		List<ScopeElement> t12413_l = scope.elements;
+		int t12414_n = t12413_l.length;
+		for (int t12415_i = 0; t12415_i < t12414_n; t12415_i++) {
+			ScopeElement element = t12413_l[t12415_i];
 			{
 				if (element.element.kind == 0) {
 					return element;

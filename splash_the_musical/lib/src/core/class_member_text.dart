@@ -29,8 +29,8 @@ final class ClassMemberText {
 		}
 		ClassMemberText member = ClassMemberText(true);
 		int nameStart = 0;
-		int t8040_p = 0;
-		if ((open >= 2) && (((((t8040_p = input.codeUnitAt(0)) == 35) || (t8040_p == 43)) || (t8040_p == 126)) || (t8040_p == 45))) {
+		int t8092_p = 0;
+		if ((open >= 2) && (((((t8092_p = input.codeUnitAt(0)) == 35) || (t8092_p == 43)) || (t8092_p == 126)) || (t8092_p == 45))) {
 			member.visibility = input.substring(0, 1);
 			nameStart = 1;
 		}
@@ -38,14 +38,14 @@ final class ClassMemberText {
 		member.parameters = ClassMemberText.trim(input.substring(open + 1, close));
 		String rest = input.substring(close + 1, input.length);
 		String classifier = "";
-		int t8041_p = 0;
-		if ((rest.length > 0) && (ClassLexer.isSpace(rest.codeUnitAt(0)) || (((t8041_p = rest.codeUnitAt(0)) == 36) || (t8041_p == 42)))) {
+		int t8093_p = 0;
+		if ((rest.length > 0) && (ClassLexer.isSpace(rest.codeUnitAt(0)) || (((t8093_p = rest.codeUnitAt(0)) == 36) || (t8093_p == 42)))) {
 			classifier = ClassMemberText.trim(rest.substring(0, 1));
 			rest = rest.substring(1, rest.length);
 		}
 		member.returnType = ClassMemberText.trim(rest);
-		int t8042_p = 0;
-		if (((classifier.length == 0) && (member.returnType.length > 0)) && (((t8042_p = member.returnType.codeUnitAt(member.returnType.length - 1)) == 36) || (t8042_p == 42))) {
+		int t8094_p = 0;
+		if (((classifier.length == 0) && (member.returnType.length > 0)) && (((t8094_p = member.returnType.codeUnitAt(member.returnType.length - 1)) == 36) || (t8094_p == 42))) {
 			classifier = member.returnType.substring(member.returnType.length - 1, member.returnType.length);
 			member.returnType = member.returnType.substring(0, member.returnType.length - 1);
 		}
@@ -56,12 +56,12 @@ final class ClassMemberText {
 
 	static ClassMemberText attribute(String input) {
 		ClassMemberText member = ClassMemberText(false);
-		int t8043_p = 0;
-		if ((input.length > 0) && (((((t8043_p = input.codeUnitAt(0)) == 35) || (t8043_p == 43)) || (t8043_p == 126)) || (t8043_p == 45))) {
+		int t8095_p = 0;
+		if ((input.length > 0) && (((((t8095_p = input.codeUnitAt(0)) == 35) || (t8095_p == 43)) || (t8095_p == 126)) || (t8095_p == 45))) {
 			member.visibility = input.substring(0, 1);
 		}
-		int t8044_p = 0;
-		if ((input.length > 0) && (((t8044_p = input.codeUnitAt(input.length - 1)) == 36) || (t8044_p == 42))) {
+		int t8096_p = 0;
+		if ((input.length > 0) && (((t8096_p = input.codeUnitAt(input.length - 1)) == 36) || (t8096_p == 42))) {
 			member.classifier = input.substring(input.length - 1, input.length);
 		}
 		int start = member.visibility.length;
@@ -142,8 +142,8 @@ final class ClassMemberText {
 	}
 
 	String get classifierStyle {
-		String t8045_s;
-		return ((t8045_s = this.classifier) == "*") ? "font-style:italic;" : ((t8045_s == "\$") ? "text-decoration:underline;" : "");
+		String t8097_s;
+		return ((t8097_s = this.classifier) == "*") ? "font-style:italic;" : ((t8097_s == "\$") ? "text-decoration:underline;" : "");
 	}
 
 	static String trim(String text) {

@@ -38,10 +38,10 @@ final class ClassMemberPosition {
 
 	static (int, int) ofListInt(List<ClassMemberPosition>? positions, int index) {
 		if (positions != null) {
-			List<ClassMemberPosition> t7978_l = positions!;
-			int t7979_n = t7978_l.length;
-			for (int t7980_i = 0; t7980_i < t7979_n; t7980_i++) {
-				ClassMemberPosition position = t7978_l[t7980_i];
+			List<ClassMemberPosition> t8030_l = positions!;
+			int t8031_n = t8030_l.length;
+			for (int t8032_i = 0; t8032_i < t8031_n; t8032_i++) {
+				ClassMemberPosition position = t8030_l[t8032_i];
 				{
 					if (position.index == index) {
 						return (position.line, position.column);

@@ -84,6 +84,13 @@ class StmDiagramController {
   final _collapseTime = ValueNotifier<double?>(null);
   final _flown = <String, ({double scale, double x, double y, int moves})>{};
   var _moves = 0;
+  DrillState? _drill;
+  final _trail = ValueNotifier<String?>(null);
+  void Function()? _onDrill;
+  ({String focus, int page, String? filter})? _drillTarget;
+  DrillMove? _pendingMove;
+  StmDrill? _drilling;
+  final _drillTime = ValueNotifier<double?>(null);
 
   /// The controller of the nearest StmDiagram above the context.
   static StmDiagramController? of(BuildContext context) =>
@@ -259,6 +266,90 @@ class StmDiagramController {
   /// Closes every group, so the drawing shows the groups at the top and each opens to the groups inside it.
   bool closeAllGroups() => _changeGroups((state) => state.closeAll(), null);
 
+  /// The level drawn of a diagram drawn one level at a time, such as an `openapi` spec: its trail, crumbs, rows, switch
+  /// and page. Null for a diagram of another type and before the first drawing.
+  DiagramLevel? get level => _drill?.level;
+
+  /// The trail of the level drawn, such as `/plans/{id}/steps > POST`, as RenderOptions.Focus and `stm render --focus`
+  /// read it. Empty at the top level, and null for a diagram not drawn one level at a time.
+  ValueListenable<String?> get trail => _trail;
+
+  /// What each level above the one drawn showed when the trail went down from it, from the top, which a move up shows
+  /// again.
+  List<DrillStop> get drillStops => _drill?.stops ?? const [];
+
+  /// Whether a level is above the one drawn, so [goUp] moves.
+  bool get canGoUp => _drill?.canGoUp ?? false;
+
+  /// Whether the level drawn has a page after the one drawn, so [nextPage] moves.
+  bool get hasNextPage => _drill?.hasNextPage ?? false;
+
+  /// Whether the level drawn has a page before the one drawn, so [previousPage] moves.
+  bool get hasPreviousPage => _drill?.hasPreviousPage ?? false;
+
+  /// Draws the level the trail names, such as `/plans/{id}/steps > POST`. The trail of a crumb above the level drawn
+  /// goes up to it as [toCrumb] does, and any other trail goes down to its level on its first page. A trail that names
+  /// no level draws the top level with a warning in the drawing's diagnostics. False when the diagram is not drawn one
+  /// level at a time or the trail is the one drawn.
+  bool setTrail(String trail) {
+    final state = _drill;
+    if (state == null || trail == state.level.focus) {
+      return false;
+    }
+    for (var depth = 0; depth < state.depth; depth++) {
+      if (state.level.crumbs[depth].focus == trail) {
+        return _drillMove(state.toCrumb(depth));
+      }
+    }
+    return _drillMove(DrillMove(DrillMoveKind.Down, trail, 0, null, state.depth + 1));
+  }
+
+  /// Drills into the level the row at the index of [level]'s rows opens, as a tap on the row does. False for a row
+  /// that opens none.
+  bool openRow(int row) => _drillMove(_drill?.open(row));
+
+  /// Goes up one level, as Back and Escape do, to the page and filter it showed on the way down. False at the top level.
+  bool goUp() => _drillMove(_drill?.up());
+
+  /// Goes up to the level of the crumb at the depth, from 0 for the top level, as a tap on the crumb does. False for the
+  /// level drawn and a depth outside the crumbs.
+  bool toCrumb(int depth) => _drillMove(_drill?.toCrumb(depth));
+
+  /// Shows the next page of the level's rows, as the pager's right arrow does. False on the last page.
+  bool nextPage() => _drillMove(_drill?.nextPage());
+
+  /// Shows the previous page of the level's rows, as the pager's left arrow does. False on the first page.
+  bool previousPage() => _drillMove(_drill?.previousPage());
+
+  /// Shows the filter at the index of [level]'s filters on its first page, as a tap on the switch's segment does. False
+  /// for the filter drawn and an index outside the switch.
+  bool showFilter(int filter) => _drillMove(_drill?.showFilter(filter));
+
+  bool _drillMove(DrillMove? move) {
+    if (move == null || _drill == null) {
+      return false;
+    }
+    _pendingMove = move;
+    _drillTarget = (focus: move.focus, page: move.page, filter: move.filter);
+    _onDrill?.call();
+    return true;
+  }
+
+  void _showDrill() {
+    final drilling = _drilling;
+    if (drilling == null) {
+      _drillTime.value = null;
+      return;
+    }
+    final t = _now - drilling.start;
+    if (t >= DrillTransition.Duration) {
+      _drilling = null;
+      _drillTime.value = null;
+      return;
+    }
+    _drillTime.value = t;
+  }
+
   bool _changeGroups(CollapseState Function(CollapseState state) change, String? group) {
     final state = _collapse;
     if (state == null) {
@@ -302,13 +393,14 @@ class StmDiagramController {
   }
 
   void _showPlayer() {
-    if (_collapsing != null) {
+    if (_collapsing != null || _drilling != null) {
       _showCollapse();
+      _showDrill();
       final ticker = _playerTicker;
       if (ticker != null && !ticker.isActive) {
         ticker.start();
       }
-      if (_collapsing != null && (_timing == null || !_timing!.isPlaying)) {
+      if ((_collapsing != null || _drilling != null) && (_timing == null || !_timing!.isPlaying)) {
         return;
       }
     }
@@ -424,6 +516,8 @@ class StmDiagramController {
     _playerTicker = null;
     _collapsing = null;
     _onGroups = null;
+    _drilling = null;
+    _onDrill = null;
   }
 
   /// Releases the listenables. A controller the host made is the host's to dispose, after its widget is gone.
@@ -437,6 +531,8 @@ class StmDiagramController {
     _isPlaying.dispose();
     _closedGroups.dispose();
     _collapseTime.dispose();
+    _trail.dispose();
+    _drillTime.dispose();
   }
 }
 
@@ -481,6 +577,30 @@ extension StmDiagramControllerBinding on StmDiagramController {
   /// Where the widget asks for a new drawing when the closed groups change.
   set onGroups(void Function()? value) => _onGroups = value;
 
+  /// Where the widget asks for a new drawing when a move changes the level, page or filter to draw.
+  set onDrill(void Function()? value) => _onDrill = value;
+
+  /// The slide from one level to the next, null while none plays.
+  StmDrill? get drilling => _drilling;
+
+  /// The seconds since the slide started, null while none plays.
+  ValueListenable<double?> get drillTime => _drillTime;
+
+  /// The level, page and filter the next render of the same source draws: the last move's, or else the drawn ones.
+  /// Null for a diagram not drawn one level at a time.
+  ({String focus, int page, String? filter})? get drillForRender {
+    final target = _drillTarget;
+    if (target != null) {
+      return target;
+    }
+    final state = _drill;
+    return state == null ? null : (focus: state.level.focus, page: state.level.page, filter: state.filter);
+  }
+
+  /// Makes the move of a tap on the part with the id, as the hit index finds it: a row, a crumb, a segment of the
+  /// switch or a pager arrow. False when the part moves nothing.
+  bool clickLevel(String id) => _drillMove(_drill?.click(id));
+
   /// The camera of this frame. It is [camera]'s value apart from the frame of a resize, whose camera [camera] gets
   /// after the frame.
   Camera get shown => _shown;
@@ -488,6 +608,9 @@ extension StmDiagramControllerBinding on StmDiagramController {
   set renderStatus(StmRenderStatus status) {
     if (status is StmRenderDone) {
       _setDrawing(status.drawing);
+    } else if (status is StmRenderError) {
+      _pendingMove = null;
+      _drillTarget = null;
     }
     _status.value = status;
   }
@@ -524,6 +647,10 @@ extension StmDiagramControllerBinding on StmDiagramController {
     final sameSource = before?.source == drawing.source;
     final toggle = _pendingToggle;
     _pendingToggle = null;
+    if (_setDrill(before, drawing, sameSource)) {
+      _setAnimation(drawing.animation, sameSource: sameSource);
+      return;
+    }
     final from = before?.parts;
     final to = drawing.parts;
     if (toggle != null && from != null && to != null && _viewport != null) {
@@ -610,6 +737,53 @@ extension on StmDiagramController {
     if (target != camera) {
       _go(target, true);
     }
+  }
+}
+
+/// A slide from one level to the next that plays: the plan and when it started.
+final class StmDrill {
+  StmDrill(this.plan, this.start);
+
+  final DrillPlan plan;
+  final double start;
+}
+
+extension on StmDiagramController {
+  /// Takes the level of a new drawing. True when the drawing is a move through the levels of the drawing before, whose
+  /// frame keeps its size and place, so the camera stays.
+  bool _setDrill(StmDrawing? before, StmDrawing drawing, bool sameSource) {
+    final move = _pendingMove;
+    _pendingMove = null;
+    _drillTarget = null;
+    final level = drawing.level;
+    final last = _drill;
+    _drilling = null;
+    if (level == null) {
+      _drill = null;
+      _trail.value = null;
+      return false;
+    }
+    if (last == null || !sameSource || before == null) {
+      _drill = DrillState.from(level);
+      _trail.value = level.focus;
+      return false;
+    }
+    if (move == null) {
+      // Another look or state of the same source keeps the way down.
+      _drill = DrillState(level, last.stops);
+      _trail.value = level.focus;
+      return false;
+    }
+    _drill = last.arrive(move, level);
+    _trail.value = level.focus;
+    if (_animations && _viewport != null) {
+      final plan = DrillTransition.plan(move.kind, last.level, level);
+      if (plan.slides.isNotEmpty) {
+        _drilling = StmDrill(plan, _now);
+      }
+    }
+    _showPlayer();
+    return true;
   }
 }
 

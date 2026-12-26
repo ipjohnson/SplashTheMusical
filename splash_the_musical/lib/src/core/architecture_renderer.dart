@@ -12,10 +12,10 @@ abstract final class ArchitectureRenderer {
 		double edgeWidth = (states == null) ? 0.0 : ArchitectureAnimation.edgeWidth(context.config);
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "architecture-edges");
-		List<ArchitectureEdgeDrawing> t7010_l = layout.edges;
-		int t7011_n = t7010_l.length;
-		for (int t7012_i = 0; t7012_i < t7011_n; t7012_i++) {
-			ArchitectureEdgeDrawing edge = t7010_l[t7012_i];
+		List<ArchitectureEdgeDrawing> t7062_l = layout.edges;
+		int t7063_n = t7062_l.length;
+		for (int t7064_i = 0; t7064_i < t7063_n; t7064_i++) {
+			ArchitectureEdgeDrawing edge = t7062_l[t7064_i];
 			{
 				String id = ArchitectureAnimation.edgeId(edge.source, edge.target);
 				svg.beginLayer(id);
@@ -37,10 +37,10 @@ abstract final class ArchitectureRenderer {
 		if ((states != null) && ArchitectureRenderer.anyService(layout, states!.drawsBehind)) {
 			svg.startElementSvgName(SvgName.G);
 			svg.writeAttributeSvgNameString(SvgName.Class, "stm-replicas");
-			List<ArchitectureServiceDrawing> t7013_l = layout.services;
-			int t7014_n = t7013_l.length;
-			for (int t7015_i = 0; t7015_i < t7014_n; t7015_i++) {
-				ArchitectureServiceDrawing service = t7013_l[t7015_i];
+			List<ArchitectureServiceDrawing> t7065_l = layout.services;
+			int t7066_n = t7065_l.length;
+			for (int t7067_i = 0; t7067_i < t7066_n; t7067_i++) {
+				ArchitectureServiceDrawing service = t7065_l[t7067_i];
 				{
 					ShapeBounds icon = ArchitectureAnimation.icon(service);
 					states!.writeBehind(svg, service.id, (icon.minX + icon.maxX) / 2.0, (icon.minY + icon.maxY) / 2.0, icon.width, icon.height);
@@ -48,10 +48,10 @@ abstract final class ArchitectureRenderer {
 			}
 			svg.endElement();
 		}
-		List<ArchitectureServiceDrawing> t7016_l = layout.services;
-		int t7017_n = t7016_l.length;
-		for (int t7018_i = 0; t7018_i < t7017_n; t7018_i++) {
-			ArchitectureServiceDrawing service = t7016_l[t7018_i];
+		List<ArchitectureServiceDrawing> t7068_l = layout.services;
+		int t7069_n = t7068_l.length;
+		for (int t7070_i = 0; t7070_i < t7069_n; t7070_i++) {
+			ArchitectureServiceDrawing service = t7068_l[t7070_i];
 			{
 				svg.beginLayer(service.id);
 				bool animated = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(service.id, 0));
@@ -63,22 +63,22 @@ abstract final class ArchitectureRenderer {
 				svg.endLayer();
 			}
 		}
-		List<ArchitectureJunctionDrawing> t7019_l = layout.junctions;
-		int t7020_n = t7019_l.length;
-		for (int t7021_i = 0; t7021_i < t7020_n; t7021_i++) {
-			ArchitectureJunctionDrawing junction = t7019_l[t7021_i];
+		List<ArchitectureJunctionDrawing> t7071_l = layout.junctions;
+		int t7072_n = t7071_l.length;
+		for (int t7073_i = 0; t7073_i < t7072_n; t7073_i++) {
+			ArchitectureJunctionDrawing junction = t7071_l[t7073_i];
 			{
 				svg.beginLayer(junction.id);
 				bool animated = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(junction.id, 0));
 				svg.startElementString("g");
 				svg.writeAttributeStringString("class", "architecture-junction");
-				SvgValueHandler t7022_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
-				t7022_h.appendLiteral("translate(");
-				t7022_h.appendFormattedDouble(junction.x);
-				t7022_h.appendLiteral(",");
-				t7022_h.appendFormattedDouble(junction.y);
-				t7022_h.appendLiteral(")");
-				svg.writeAttributeStringSvgValueHandler("transform", t7022_h);
+				SvgValueHandler t7074_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
+				t7074_h.appendLiteral("translate(");
+				t7074_h.appendFormattedDouble(junction.x);
+				t7074_h.appendLiteral(",");
+				t7074_h.appendFormattedDouble(junction.y);
+				t7074_h.appendLiteral(")");
+				svg.writeAttributeStringSvgValueHandler("transform", t7074_h);
 				svg.startElementString("g");
 				svg.startElementString("rect");
 				svg.writeAttributeStringString("id", "${idPrefix}node-${junction.id}");
@@ -95,10 +95,10 @@ abstract final class ArchitectureRenderer {
 		svg.endElement();
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "architecture-groups");
-		List<ArchitectureGroupDrawing> t7023_l = layout.groups;
-		int t7024_n = t7023_l.length;
-		for (int t7025_i = 0; t7025_i < t7024_n; t7025_i++) {
-			ArchitectureGroupDrawing group = t7023_l[t7025_i];
+		List<ArchitectureGroupDrawing> t7075_l = layout.groups;
+		int t7076_n = t7075_l.length;
+		for (int t7077_i = 0; t7077_i < t7076_n; t7077_i++) {
+			ArchitectureGroupDrawing group = t7075_l[t7077_i];
 			{
 				svg.beginLayer(group.id);
 				bool animated = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(group.id, 0));
@@ -118,10 +118,10 @@ abstract final class ArchitectureRenderer {
 		if ((messages != null) && ArchitectureRenderer.anyEdge(layout, messages!.drawsTokens)) {
 			svg.startElementSvgName(SvgName.G);
 			svg.writeAttributeSvgNameString(SvgName.Class, "stm-tokens");
-			List<ArchitectureEdgeDrawing> t7026_l = layout.edges;
-			int t7027_n = t7026_l.length;
-			for (int t7028_i = 0; t7028_i < t7027_n; t7028_i++) {
-				ArchitectureEdgeDrawing edge = t7026_l[t7028_i];
+			List<ArchitectureEdgeDrawing> t7078_l = layout.edges;
+			int t7079_n = t7078_l.length;
+			for (int t7080_i = 0; t7080_i < t7079_n; t7080_i++) {
+				ArchitectureEdgeDrawing edge = t7078_l[t7080_i];
 				{
 					messages!.writeTokens(svg, ArchitectureAnimation.edgeId(edge.source, edge.target));
 				}
@@ -131,10 +131,10 @@ abstract final class ArchitectureRenderer {
 	}
 
 	static bool anyService(ArchitectureLayout layout, bool Function(String) test) {
-		List<ArchitectureServiceDrawing> t7029_l = layout.services;
-		int t7030_n = t7029_l.length;
-		for (int t7031_i = 0; t7031_i < t7030_n; t7031_i++) {
-			ArchitectureServiceDrawing service = t7029_l[t7031_i];
+		List<ArchitectureServiceDrawing> t7081_l = layout.services;
+		int t7082_n = t7081_l.length;
+		for (int t7083_i = 0; t7083_i < t7082_n; t7083_i++) {
+			ArchitectureServiceDrawing service = t7081_l[t7083_i];
 			{
 				if (test(service.id)) {
 					return true;
@@ -145,10 +145,10 @@ abstract final class ArchitectureRenderer {
 	}
 
 	static bool anyJunction(ArchitectureLayout layout, bool Function(String) test) {
-		List<ArchitectureJunctionDrawing> t7032_l = layout.junctions;
-		int t7033_n = t7032_l.length;
-		for (int t7034_i = 0; t7034_i < t7033_n; t7034_i++) {
-			ArchitectureJunctionDrawing junction = t7032_l[t7034_i];
+		List<ArchitectureJunctionDrawing> t7084_l = layout.junctions;
+		int t7085_n = t7084_l.length;
+		for (int t7086_i = 0; t7086_i < t7085_n; t7086_i++) {
+			ArchitectureJunctionDrawing junction = t7084_l[t7086_i];
 			{
 				if (test(junction.id)) {
 					return true;
@@ -159,10 +159,10 @@ abstract final class ArchitectureRenderer {
 	}
 
 	static bool anyEdge(ArchitectureLayout layout, bool Function(String) test) {
-		List<ArchitectureEdgeDrawing> t7035_l = layout.edges;
-		int t7036_n = t7035_l.length;
-		for (int t7037_i = 0; t7037_i < t7036_n; t7037_i++) {
-			ArchitectureEdgeDrawing edge = t7035_l[t7037_i];
+		List<ArchitectureEdgeDrawing> t7087_l = layout.edges;
+		int t7088_n = t7087_l.length;
+		for (int t7089_i = 0; t7089_i < t7088_n; t7089_i++) {
+			ArchitectureEdgeDrawing edge = t7087_l[t7089_i];
 			{
 				if (test(ArchitectureAnimation.edgeId(edge.source, edge.target))) {
 					return true;
@@ -190,19 +190,19 @@ abstract final class ArchitectureRenderer {
 		}
 		svg.startElementSvgName(SvgName.G);
 		svg.writeAttributeSvgNameString(SvgName.Class, "stm-states");
-		List<ArchitectureServiceDrawing> t7038_l = layout.services;
-		int t7039_n = t7038_l.length;
-		for (int t7040_i = 0; t7040_i < t7039_n; t7040_i++) {
-			ArchitectureServiceDrawing service = t7038_l[t7040_i];
+		List<ArchitectureServiceDrawing> t7090_l = layout.services;
+		int t7091_n = t7090_l.length;
+		for (int t7092_i = 0; t7092_i < t7091_n; t7092_i++) {
+			ArchitectureServiceDrawing service = t7090_l[t7092_i];
 			{
 				ShapeBounds icon = ArchitectureAnimation.icon(service);
 				states!.writeOn(svg, service.id, (icon.minX + icon.maxX) / 2.0, (icon.minY + icon.maxY) / 2.0, icon.width, icon.height);
 			}
 		}
-		List<ArchitectureJunctionDrawing> t7041_l = layout.junctions;
-		int t7042_n = t7041_l.length;
-		for (int t7043_i = 0; t7043_i < t7042_n; t7043_i++) {
-			ArchitectureJunctionDrawing junction = t7041_l[t7043_i];
+		List<ArchitectureJunctionDrawing> t7093_l = layout.junctions;
+		int t7094_n = t7093_l.length;
+		for (int t7095_i = 0; t7095_i < t7094_n; t7095_i++) {
+			ArchitectureJunctionDrawing junction = t7093_l[t7095_i];
 			{
 				states!.writeOn(svg, junction.id, junction.x + (junction.size / 2.0), junction.y + (junction.size / 2.0), junction.size, junction.size);
 			}
@@ -217,20 +217,20 @@ abstract final class ArchitectureRenderer {
 			svg.writeAttributeStringString("class", classes!);
 		}
 		svg.startElementString("path");
-		SvgValueHandler t7044_h = SvgValueHandler.ofIntIntSvgWriter(10, 6, svg);
-		t7044_h.appendLiteral("M ");
-		t7044_h.appendFormattedDouble(edge.start.x);
-		t7044_h.appendLiteral(",");
-		t7044_h.appendFormattedDouble(edge.start.y);
-		t7044_h.appendLiteral(" L ");
-		t7044_h.appendFormattedDouble(edge.middle.x);
-		t7044_h.appendLiteral(",");
-		t7044_h.appendFormattedDouble(edge.middle.y);
-		t7044_h.appendLiteral(" L");
-		t7044_h.appendFormattedDouble(edge.end.x);
-		t7044_h.appendLiteral(",");
-		t7044_h.appendFormattedDouble(edge.end.y);
-		svg.writeAttributeStringSvgValueHandler("d", t7044_h);
+		SvgValueHandler t7096_h = SvgValueHandler.ofIntIntSvgWriter(10, 6, svg);
+		t7096_h.appendLiteral("M ");
+		t7096_h.appendFormattedDouble(edge.start.x);
+		t7096_h.appendLiteral(",");
+		t7096_h.appendFormattedDouble(edge.start.y);
+		t7096_h.appendLiteral(" L ");
+		t7096_h.appendFormattedDouble(edge.middle.x);
+		t7096_h.appendLiteral(",");
+		t7096_h.appendFormattedDouble(edge.middle.y);
+		t7096_h.appendLiteral(" L");
+		t7096_h.appendFormattedDouble(edge.end.x);
+		t7096_h.appendLiteral(",");
+		t7096_h.appendFormattedDouble(edge.end.y);
+		svg.writeAttributeStringSvgValueHandler("d", t7096_h);
 		svg.writeAttributeStringString("class", "edge");
 		svg.writeAttributeStringString("id", "${idPrefix}L_${edge.source}_${edge.target}_0");
 		if (classes != null) {
@@ -240,22 +240,22 @@ abstract final class ArchitectureRenderer {
 		if (classes != null) {
 			animation!.writeTravels(svg, id);
 		}
-		List<ArchitectureArrow?> t7045_a = <ArchitectureArrow?>[edge.sourceArrow, edge.targetArrow];
-		int t7046_o = 0;
-		int t7047_n = 2;
-		for (int t7048_i = 0; t7048_i < t7047_n; t7048_i++) {
-			ArchitectureArrow? arrow = t7045_a[t7046_o + t7048_i];
+		List<ArchitectureArrow?> t7097_a = <ArchitectureArrow?>[edge.sourceArrow, edge.targetArrow];
+		int t7098_o = 0;
+		int t7099_n = 2;
+		for (int t7100_i = 0; t7100_i < t7099_n; t7100_i++) {
+			ArchitectureArrow? arrow = t7097_a[t7098_o + t7100_i];
 			{
 				if (arrow != null) {
 					svg.startElementString("polygon");
 					svg.writeAttributeStringString("points", arrow!.points);
-					SvgValueHandler t7049_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
-					t7049_h.appendLiteral("translate(");
-					t7049_h.appendFormattedDouble(arrow!.x);
-					t7049_h.appendLiteral(",");
-					t7049_h.appendFormattedDouble(arrow!.y);
-					t7049_h.appendLiteral(")");
-					svg.writeAttributeStringSvgValueHandler("transform", t7049_h);
+					SvgValueHandler t7101_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
+					t7101_h.appendLiteral("translate(");
+					t7101_h.appendFormattedDouble(arrow!.x);
+					t7101_h.appendLiteral(",");
+					t7101_h.appendFormattedDouble(arrow!.y);
+					t7101_h.appendLiteral(")");
+					svg.writeAttributeStringSvgValueHandler("transform", t7101_h);
 					svg.writeAttributeStringString("class", "arrow");
 					svg.endElement();
 				}
@@ -272,13 +272,13 @@ abstract final class ArchitectureRenderer {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("id", "${idPrefix}service-${service.id}");
 		svg.writeAttributeStringString("class", "architecture-service");
-		SvgValueHandler t7051_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
-		t7051_h.appendLiteral("translate(");
-		t7051_h.appendFormattedDouble(service.x);
-		t7051_h.appendLiteral(",");
-		t7051_h.appendFormattedDouble(service.y);
-		t7051_h.appendLiteral(")");
-		svg.writeAttributeStringSvgValueHandler("transform", t7051_h);
+		SvgValueHandler t7103_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
+		t7103_h.appendLiteral("translate(");
+		t7103_h.appendFormattedDouble(service.x);
+		t7103_h.appendLiteral(",");
+		t7103_h.appendFormattedDouble(service.y);
+		t7103_h.appendLiteral(")");
+		svg.writeAttributeStringSvgValueHandler("transform", t7103_h);
 		ArchitectureLabel? title = null;
 		if ((title = service.title) != null) {
 			ArchitectureRenderer.writeLabel(svg, title!, fontSize);
@@ -296,19 +296,19 @@ abstract final class ArchitectureRenderer {
 			svg.startElementString("path");
 			svg.writeAttributeStringString("class", "node-bkg");
 			svg.writeAttributeStringString("id", "${idPrefix}node-${service.id}");
-			SvgValueHandler t7055_h = SvgValueHandler.ofIntIntSvgWriter(28, 5, svg);
-			t7055_h.appendLiteral("M0,");
-			t7055_h.appendFormattedDouble(size);
-			t7055_h.appendLiteral(" V5 Q0,0 5,0 H");
-			t7055_h.appendFormattedDouble(size - 5.0);
-			t7055_h.appendLiteral(" Q");
-			t7055_h.appendFormattedDouble(size);
-			t7055_h.appendLiteral(",0 ");
-			t7055_h.appendFormattedDouble(size);
-			t7055_h.appendLiteral(",5 V");
-			t7055_h.appendFormattedDouble(size);
-			t7055_h.appendLiteral(" Z");
-			svg.writeAttributeStringSvgValueHandler("d", t7055_h);
+			SvgValueHandler t7107_h = SvgValueHandler.ofIntIntSvgWriter(28, 5, svg);
+			t7107_h.appendLiteral("M0,");
+			t7107_h.appendFormattedDouble(size);
+			t7107_h.appendLiteral(" V5 Q0,0 5,0 H");
+			t7107_h.appendFormattedDouble(size - 5.0);
+			t7107_h.appendLiteral(" Q");
+			t7107_h.appendFormattedDouble(size);
+			t7107_h.appendLiteral(",0 ");
+			t7107_h.appendFormattedDouble(size);
+			t7107_h.appendLiteral(",5 V");
+			t7107_h.appendFormattedDouble(size);
+			t7107_h.appendLiteral(" Z");
+			svg.writeAttributeStringSvgValueHandler("d", t7107_h);
 			svg.endElement();
 		}
 		svg.endElement();
@@ -332,13 +332,13 @@ abstract final class ArchitectureRenderer {
 		MermaidIcon? icon = null;
 		if ((icon = group.icon) != null) {
 			svg.startElementString("g");
-			SvgValueHandler t7057_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
-			t7057_h.appendLiteral("translate(");
-			t7057_h.appendFormattedDouble(group.iconX);
-			t7057_h.appendLiteral(", ");
-			t7057_h.appendFormattedDouble(group.iconY);
-			t7057_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("transform", t7057_h);
+			SvgValueHandler t7109_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
+			t7109_h.appendLiteral("translate(");
+			t7109_h.appendFormattedDouble(group.iconX);
+			t7109_h.appendLiteral(", ");
+			t7109_h.appendFormattedDouble(group.iconY);
+			t7109_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("transform", t7109_h);
 			ArchitectureRenderer.writeIcon(svg, icon!, group.iconSize, "${idPrefix}icon${(icons[0]++).toString()}-");
 			svg.endElement();
 		}
@@ -350,33 +350,33 @@ abstract final class ArchitectureRenderer {
 	}
 
 	static void writeIcon(SvgWriter svg, MermaidIcon icon, double size, String idPrefix) {
-		(double, double, double, double, String?) t7059_t = icon.drawing();
-		double left = t7059_t.$1;
-		double top = t7059_t.$2;
-		double width = t7059_t.$3;
-		double height = t7059_t.$4;
-		String? transform = t7059_t.$5;
+		(double, double, double, double, String?) t7111_t = icon.drawing();
+		double left = t7111_t.$1;
+		double top = t7111_t.$2;
+		double width = t7111_t.$3;
+		double height = t7111_t.$4;
+		String? transform = t7111_t.$5;
 		svg.startElementString("g");
 		svg.startElementString("svg");
 		svg.writeAttributeStringDouble("width", size);
 		svg.writeAttributeStringDouble("height", size);
-		SvgValueHandler t7060_h = SvgValueHandler.ofIntIntSvgWriter(3, 4, svg);
-		t7060_h.appendFormattedDouble(left);
-		t7060_h.appendLiteral(" ");
-		t7060_h.appendFormattedDouble(top);
-		t7060_h.appendLiteral(" ");
-		t7060_h.appendFormattedDouble(width);
-		t7060_h.appendLiteral(" ");
-		t7060_h.appendFormattedDouble(height);
-		svg.writeAttributeStringSvgValueHandler("viewBox", t7060_h);
+		SvgValueHandler t7112_h = SvgValueHandler.ofIntIntSvgWriter(3, 4, svg);
+		t7112_h.appendFormattedDouble(left);
+		t7112_h.appendLiteral(" ");
+		t7112_h.appendFormattedDouble(top);
+		t7112_h.appendLiteral(" ");
+		t7112_h.appendFormattedDouble(width);
+		t7112_h.appendLiteral(" ");
+		t7112_h.appendFormattedDouble(height);
+		svg.writeAttributeStringSvgValueHandler("viewBox", t7112_h);
 		if (transform != null) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("transform", transform!);
 		}
-		List<IconElement> t7061_l = icon.content;
-		int t7062_n = t7061_l.length;
-		for (int t7063_i = 0; t7063_i < t7062_n; t7063_i++) {
-			IconElement element = t7061_l[t7063_i];
+		List<IconElement> t7113_l = icon.content;
+		int t7114_n = t7113_l.length;
+		for (int t7115_i = 0; t7115_i < t7114_n; t7115_i++) {
+			IconElement element = t7113_l[t7115_i];
 			{
 				FlowchartPictures.writeContent(svg, element, idPrefix);
 			}
@@ -425,10 +425,10 @@ abstract final class ArchitectureRenderer {
 			svg.writeAttributeStringDouble("x", 0.0);
 			svg.writeAttributeStringDouble("y", (((i.toDouble()) * 1.1) - 0.1) * fontSize);
 			svg.writeAttributeStringDouble("dy", 1.1 * fontSize);
-			List<LabelRun> t7064_l = lines[i];
-			int t7065_n = t7064_l.length;
-			for (int t7066_i = 0; t7066_i < t7065_n; t7066_i++) {
-				LabelRun word = t7064_l[t7066_i];
+			List<LabelRun> t7116_l = lines[i];
+			int t7117_n = t7116_l.length;
+			for (int t7118_i = 0; t7118_i < t7117_n; t7118_i++) {
+				LabelRun word = t7116_l[t7118_i];
 				{
 					svg.startElementString("tspan");
 					svg.writeAttributeStringString("class", "text-inner-tspan");

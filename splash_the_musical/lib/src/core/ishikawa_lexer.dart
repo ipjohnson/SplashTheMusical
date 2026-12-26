@@ -11,11 +11,11 @@ final class IshikawaLexer {
 	bool _done = false;
 
 	IshikawaLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t12585_o = text_o;
-		int t12586_n = text_n;
+		int t12477_o = text_o;
+		int t12478_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t12585_o;
-		this._text_n = t12586_n;
+		this._text_o = t12477_o;
+		this._text_n = t12478_n;
 	}
 
 	IshikawaLexer();
@@ -79,18 +79,18 @@ final class IshikawaLexer {
 			this._done = true;
 			return IshikawaToken.ofIshikawaTokenKindIntInt(1, this._at, 0);
 		}
-		int t12587_p;
-		if ((t12587_p = IshikawaLexer.commentLength(rest_a, rest_o, rest_n)) > 0) {
-			return this.token(3, t12587_p);
+		int t12479_p;
+		if ((t12479_p = IshikawaLexer.commentLength(rest_a, rest_o, rest_n)) > 0) {
+			return this.token(3, t12479_p);
 		}
-		int t12588_p;
-		if ((t12588_p = IshikawaLexer.keywordLength(rest_a, rest_o, rest_n)) > 0) {
-			return this.token(2, t12588_p);
+		int t12480_p;
+		if ((t12480_p = IshikawaLexer.keywordLength(rest_a, rest_o, rest_n)) > 0) {
+			return this.token(2, t12480_p);
 		}
 		int space = IshikawaLexer.spaceLength(rest_a, rest_o, rest_n);
-		int t12589_p = 0;
-		if ((space > 1) && ((t12589_p = CharSpan.lastIndexOfCharSpanChar(rest_a, rest_o + 1, space - 1, 10)) >= 0)) {
-			return this.token(3, t12589_p + 2);
+		int t12481_p = 0;
+		if ((space > 1) && ((t12481_p = CharSpan.lastIndexOfCharSpanChar(rest_a, rest_o + 1, space - 1, 10)) >= 0)) {
+			return this.token(3, t12481_p + 2);
 		}
 		if (rest_a[rest_o] == 10) {
 			int newlines = CharSpan.indexOfAnyExceptCharSpanChar(rest_a, rest_o, rest_n, 10);

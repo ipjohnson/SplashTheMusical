@@ -365,14 +365,14 @@ abstract final class CharSpan {
 
 	static int trimCharSpan(Uint16List span_a, int span_o, int span_n) {
 		int start = CharSpan.start(span_a, span_o, span_n, 0, span_n);
-		int t22083_s = CharSpan.end(span_a, span_o, span_n, start, span_n) - start;
-		return (span_o + start) * 67108864 + t22083_s;
+		int t23088_s = CharSpan.end(span_a, span_o, span_n, start, span_n) - start;
+		return (span_o + start) * 67108864 + t23088_s;
 	}
 
 	static int trimCharSpanChar(Uint16List span_a, int span_o, int span_n, int trimChar) {
 		int start = CharSpan.startOfCharSpanChar(span_a, span_o, span_n, trimChar);
-		int t22084_s = CharSpan.endOfCharSpanIntChar(span_a, span_o, span_n, start, trimChar) - start;
-		return (span_o + start) * 67108864 + t22084_s;
+		int t23089_s = CharSpan.endOfCharSpanIntChar(span_a, span_o, span_n, start, trimChar) - start;
+		return (span_o + start) * 67108864 + t23089_s;
 	}
 
 	static int trimCharSpanCharSpan(Uint16List span_a, int span_o, int span_n, Uint16List trimChars_a, int trimChars_o, int trimChars_n) {
@@ -382,33 +382,33 @@ abstract final class CharSpan {
 	}
 
 	static int trimStartCharSpan(Uint16List span_a, int span_o, int span_n) {
-		int t22085_s = CharSpan.start(span_a, span_o, span_n, 0, span_n);
-		return (span_o + t22085_s) * 67108864 + (span_n - t22085_s);
+		int t23090_s = CharSpan.start(span_a, span_o, span_n, 0, span_n);
+		return (span_o + t23090_s) * 67108864 + (span_n - t23090_s);
 	}
 
 	static int trimStartCharSpanChar(Uint16List span_a, int span_o, int span_n, int trimChar) {
-		int t22086_s = CharSpan.startOfCharSpanChar(span_a, span_o, span_n, trimChar);
-		return (span_o + t22086_s) * 67108864 + (span_n - t22086_s);
+		int t23091_s = CharSpan.startOfCharSpanChar(span_a, span_o, span_n, trimChar);
+		return (span_o + t23091_s) * 67108864 + (span_n - t23091_s);
 	}
 
 	static int trimStartCharSpanCharSpan(Uint16List span_a, int span_o, int span_n, Uint16List trimChars_a, int trimChars_o, int trimChars_n) {
-		int t22087_s = (trimChars_n == 0) ? CharSpan.start(span_a, span_o, span_n, 0, span_n) : CharSpan.startOfCharSpanCharSpan(span_a, span_o, span_n, trimChars_a, trimChars_o, trimChars_n);
-		return (span_o + t22087_s) * 67108864 + (span_n - t22087_s);
+		int t23092_s = (trimChars_n == 0) ? CharSpan.start(span_a, span_o, span_n, 0, span_n) : CharSpan.startOfCharSpanCharSpan(span_a, span_o, span_n, trimChars_a, trimChars_o, trimChars_n);
+		return (span_o + t23092_s) * 67108864 + (span_n - t23092_s);
 	}
 
 	static int trimEndCharSpan(Uint16List span_a, int span_o, int span_n) {
-		int t22088_s = CharSpan.end(span_a, span_o, span_n, 0, span_n);
-		return span_o * 67108864 + t22088_s;
+		int t23093_s = CharSpan.end(span_a, span_o, span_n, 0, span_n);
+		return span_o * 67108864 + t23093_s;
 	}
 
 	static int trimEndCharSpanChar(Uint16List span_a, int span_o, int span_n, int trimChar) {
-		int t22089_s = CharSpan.endOfCharSpanIntChar(span_a, span_o, span_n, 0, trimChar);
-		return span_o * 67108864 + t22089_s;
+		int t23094_s = CharSpan.endOfCharSpanIntChar(span_a, span_o, span_n, 0, trimChar);
+		return span_o * 67108864 + t23094_s;
 	}
 
 	static int trimEndCharSpanCharSpan(Uint16List span_a, int span_o, int span_n, Uint16List trimChars_a, int trimChars_o, int trimChars_n) {
-		int t22090_s = (trimChars_n == 0) ? CharSpan.end(span_a, span_o, span_n, 0, span_n) : CharSpan.endOfCharSpanIntCharSpan(span_a, span_o, span_n, 0, trimChars_a, trimChars_o, trimChars_n);
-		return span_o * 67108864 + t22090_s;
+		int t23095_s = (trimChars_n == 0) ? CharSpan.end(span_a, span_o, span_n, 0, span_n) : CharSpan.endOfCharSpanIntCharSpan(span_a, span_o, span_n, 0, trimChars_a, trimChars_o, trimChars_n);
+		return span_o * 67108864 + t23095_s;
 	}
 
 	static bool isText(Uint16List span_a, int span_o, int span_n, String text) {

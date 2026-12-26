@@ -30,10 +30,10 @@ abstract final class GanttStyles {
 	static List<String?> outsideSelectors(String prefix) {
 		List<String?> selectors = List<String?>.filled(8, null);
 		int at = 0;
-		String t12038_l = "0123";
-		int t12039_n = t12038_l.length;
-		for (int t12040_i = 0; t12040_i < t12039_n; t12040_i++) {
-			int i = t12038_l.codeUnitAt(t12040_i);
+		String t11931_l = "0123";
+		int t11932_n = t11931_l.length;
+		for (int t11933_i = 0; t11933_i < t11932_n; t11933_i++) {
+			int i = t11931_l.codeUnitAt(t11933_i);
 			{
 				selectors[at++] = ".${prefix}${String.fromCharCode(i)}.taskTextOutsideLeft";
 				selectors[at++] = ".${prefix}${String.fromCharCode(i)}.taskTextOutsideRight";

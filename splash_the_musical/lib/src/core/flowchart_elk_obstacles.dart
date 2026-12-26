@@ -10,10 +10,10 @@ final class FlowchartElkObstacles {
 
 	FlowchartElkObstacles(List<FlowEdge> edges, List<FlowNode> nodes) {
 		this._edges = edges;
-		List<FlowNode> t10140_l = nodes;
-		int t10141_n = t10140_l.length;
-		for (int t10142_i = 0; t10142_i < t10141_n; t10142_i++) {
-			FlowNode node = t10140_l[t10142_i];
+		List<FlowNode> t10009_l = nodes;
+		int t10010_n = t10009_l.length;
+		for (int t10011_i = 0; t10011_i < t10010_n; t10011_i++) {
+			FlowNode node = t10009_l[t10011_i];
 			{
 				FlowchartElkBox box = FlowchartElk.labelBox(PathPoint.ofDoubleDouble(node.x, node.y), node.width, node.height);
 				if (!node.isGroup) {
@@ -30,10 +30,10 @@ final class FlowchartElkObstacles {
 				this._frameSegments.add(FlowchartElkFrameSegment.ofPathPointPathPoint(bottomLeft, topLeft));
 			}
 		}
-		List<FlowEdge> t10143_l = edges;
-		int t10144_n = t10143_l.length;
-		for (int t10145_i = 0; t10145_i < t10144_n; t10145_i++) {
-			FlowEdge edge = t10143_l[t10145_i];
+		List<FlowEdge> t10012_l = edges;
+		int t10013_n = t10012_l.length;
+		for (int t10014_i = 0; t10014_i < t10013_n; t10014_i++) {
+			FlowEdge edge = t10012_l[t10014_i];
 			{
 				if ((((edge.label.length > 0) && FlowchartElk.truthy(edge.width)) && FlowchartElk.truthy(edge.height)) && edge.hasPosition) {
 					this._centreLabelBoxes.add(FlowchartElk.labelBox(PathPoint.ofDoubleDouble(edge.x, edge.y), edge.width, edge.height));
@@ -55,10 +55,10 @@ final class FlowchartElkObstacles {
 		if ((this._nodeBoxes.any((FlowchartElkBox node) => FlowchartElkObstacles.overlap(box, node)) || this._centreLabelBoxes.any((FlowchartElkBox label) => FlowchartElkObstacles.overlap(box, label))) || this.hitsFrame(box, clearance)) {
 			return true;
 		}
-		List<FlowEdge> t10146_l = this._edges;
-		int t10147_n = t10146_l.length;
-		for (int t10148_i = 0; t10148_i < t10147_n; t10148_i++) {
-			FlowEdge other = t10146_l[t10148_i];
+		List<FlowEdge> t10015_l = this._edges;
+		int t10016_n = t10015_l.length;
+		for (int t10017_i = 0; t10017_i < t10016_n; t10017_i++) {
+			FlowEdge other = t10015_l[t10017_i];
 			{
 				List<PathPoint> points = other.points ?? (<PathPoint>[]);
 				for (int i = 0; i < (points.length - 1); i++) {
@@ -68,15 +68,15 @@ final class FlowchartElkObstacles {
 				}
 			}
 		}
-		List<FlowEdge> t10149_l = this._edges;
-		int t10150_n = t10149_l.length;
-		for (int t10151_i = 0; t10151_i < t10150_n; t10151_i++) {
-			FlowEdge other = t10149_l[t10151_i];
+		List<FlowEdge> t10018_l = this._edges;
+		int t10019_n = t10018_l.length;
+		for (int t10020_i = 0; t10020_i < t10019_n; t10020_i++) {
+			FlowEdge other = t10018_l[t10020_i];
 			{
 				for (final MapEntry(key: otherKey, value: otherCenter) in (other.terminalLabelCenters ?? (<String, PathPoint>{})).entries) {
 					{
-						(double, double)? t10152_p = null;
-						if (((!((identical(other, edge)) && (otherKey == key))) && ((t10152_p = FlowchartElk.terminalSizeFlowEdgeString(other, otherKey)) != null)) && FlowchartElkObstacles.overlap(box, FlowchartElk.labelBox(otherCenter, t10152_p!.$1, t10152_p!.$2))) {
+						(double, double)? t10021_p = null;
+						if (((!((identical(other, edge)) && (otherKey == key))) && ((t10021_p = FlowchartElk.terminalSizeFlowEdgeString(other, otherKey)) != null)) && FlowchartElkObstacles.overlap(box, FlowchartElk.labelBox(otherCenter, t10021_p!.$1, t10021_p!.$2))) {
 							return true;
 						}
 					}

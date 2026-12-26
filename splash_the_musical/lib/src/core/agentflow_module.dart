@@ -66,7 +66,7 @@ final class AgentflowModule extends DiagramModule<AgentflowDocument, AgentflowLa
 	}
 
 	@override
-	AgentflowDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	AgentflowDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
@@ -87,26 +87,26 @@ final class AgentflowModule extends DiagramModule<AgentflowDocument, AgentflowLa
 			throw ArgumentError("ArgumentNullException: context");
 		}
 		Set<String> ids = <String>{};
-		List<AgentflowNode> t6157_l = document.nodes;
-		int t6158_n = t6157_l.length;
-		for (int t6159_i = 0; t6159_i < t6158_n; t6159_i++) {
-			AgentflowNode node = t6157_l[t6159_i];
+		List<AgentflowNode> t6209_l = document.nodes;
+		int t6210_n = t6209_l.length;
+		for (int t6211_i = 0; t6211_i < t6210_n; t6211_i++) {
+			AgentflowNode node = t6209_l[t6211_i];
 			{
 				ids.add(node.id);
 			}
 		}
-		List<AgentflowFlow> t6160_l = document.flows;
-		int t6161_n = t6160_l.length;
-		for (int t6162_i = 0; t6162_i < t6161_n; t6162_i++) {
-			AgentflowFlow flow = t6160_l[t6162_i];
+		List<AgentflowFlow> t6212_l = document.flows;
+		int t6213_n = t6212_l.length;
+		for (int t6214_i = 0; t6214_i < t6213_n; t6214_i++) {
+			AgentflowFlow flow = t6212_l[t6214_i];
 			{
 				ids.add(flow.id);
 			}
 		}
-		List<AgentflowEdge> t6163_l = document.edges;
-		int t6164_n = t6163_l.length;
-		for (int t6165_i = 0; t6165_i < t6164_n; t6165_i++) {
-			AgentflowEdge edge = t6163_l[t6165_i];
+		List<AgentflowEdge> t6215_l = document.edges;
+		int t6216_n = t6215_l.length;
+		for (int t6217_i = 0; t6217_i < t6216_n; t6217_i++) {
+			AgentflowEdge edge = t6215_l[t6217_i];
 			{
 				String? missing = (!ids.contains(edge.start)) ? edge.start : ((!ids.contains(edge.end)) ? edge.end : null);
 				if (missing != null) {
@@ -128,6 +128,6 @@ final class AgentflowModule extends DiagramModule<AgentflowDocument, AgentflowLa
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
-		FlowchartRenderer.renderFlowchartDrawingFlowchartTitleFlowchartStyleSvgWriterStringCheckpointFlowchartPicturesMermaidStylesAnimationStylesheetStateDrawingMessageDrawing(layout.root, layout.title, EdgeLabelBackground.inLook(layout.style, context), svg, context.svgId, context.checkpoint, null, context.styles, context.animation, context.states, context.messages);
+		FlowchartRenderer.renderFlowchartDrawingFlowchartTitleFlowchartStyleSvgWriterStringCheckpointFlowchartPicturesMermaidStylesAnimationStylesheetStateDrawingMessageDrawing(layout.root, layout.title, EdgeLabelBackground.inLook(layout.style, context, layout.root), svg, context.svgId, context.checkpoint, null, context.styles, context.animation, context.states, context.messages);
 	}
 }

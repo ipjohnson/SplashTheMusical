@@ -41,7 +41,7 @@ final class C4Token {
 	}
 
 	bool get isAttribute {
-		int t7663_p;
-		return (((t7663_p = this.kind) == 19) || (t7663_p == 20)) || (t7663_p == 18);
+		int t7715_p;
+		return (((t7715_p = this.kind) == 19) || (t7715_p == 20)) || (t7715_p == 18);
 	}
 }

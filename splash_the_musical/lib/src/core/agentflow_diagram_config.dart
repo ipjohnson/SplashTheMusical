@@ -33,18 +33,18 @@ final class AgentflowDiagramConfig {
 
 	static AgentflowDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		AgentflowDiagramConfig t5984_new = AgentflowDiagramConfig();
-		t5984_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5984_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5984_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5984_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5984_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5984_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
-		t5984_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
-		t5984_new.nodeSpacing = ConfigValues.readNumber(mapping.getItem("nodeSpacing"));
-		t5984_new.rankSpacing = ConfigValues.readNumber(mapping.getItem("rankSpacing"));
-		t5984_new.wrappingWidth = ConfigValues.readNumber(mapping.getItem("wrappingWidth"));
-		t5984_new.minNodeWidth = ConfigValues.readNumber(mapping.getItem("minNodeWidth"));
-		return t5984_new;
+		AgentflowDiagramConfig t6024_new = AgentflowDiagramConfig();
+		t6024_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6024_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6024_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6024_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6024_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6024_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
+		t6024_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
+		t6024_new.nodeSpacing = ConfigValues.readNumber(mapping.getItem("nodeSpacing"));
+		t6024_new.rankSpacing = ConfigValues.readNumber(mapping.getItem("rankSpacing"));
+		t6024_new.wrappingWidth = ConfigValues.readNumber(mapping.getItem("wrappingWidth"));
+		t6024_new.minNodeWidth = ConfigValues.readNumber(mapping.getItem("minNodeWidth"));
+		return t6024_new;
 	}
 }

@@ -15,24 +15,24 @@ abstract final class ConfigHash {
 
 	static void add(HashCode hash, MermaidValue value) {
 		hash.add(value.kind);
-		int t5945_s = value.kind;
-		if (t5945_s == 1) {
+		int t5973_s = value.kind;
+		if (t5973_s == 1) {
 			hash.add(value.boolean_ ? 1 : 0);
-		} else if (t5945_s == 2) {
+		} else if (t5973_s == 2) {
 			hash.add(HashCodeCombine.hashDouble(value.number));
-		} else if (t5945_s == 3) {
+		} else if (t5973_s == 3) {
 			hash.add(HashCodeCombine.hashString(value.string));
-		} else if (t5945_s == 4) {
+		} else if (t5973_s == 4) {
 			hash.add(value.items.length);
-			List<MermaidValue> t5946_l = value.items;
-			int t5947_n = t5946_l.length;
-			for (int t5948_i = 0; t5948_i < t5947_n; t5948_i++) {
-				MermaidValue item = t5946_l[t5948_i];
+			List<MermaidValue> t5974_l = value.items;
+			int t5975_n = t5974_l.length;
+			for (int t5976_i = 0; t5976_i < t5975_n; t5976_i++) {
+				MermaidValue item = t5974_l[t5976_i];
 				{
 					ConfigHash.add(hash, item);
 				}
 			}
-		} else if (t5945_s == 5) {
+		} else if (t5973_s == 5) {
 			hash.add(value.entries.length);
 			for (final MapEntry(key: key, value: item) in value.entries.entries) {
 				{

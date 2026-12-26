@@ -93,14 +93,14 @@ abstract final class PreambleParser {
 	}
 
 	static bool readFrontMatter(Uint16List yaml_a, int yaml_o, int yaml_n, Uint16List indent_a, int indent_o, int indent_n, MermaidDocument document, List<MermaidDiagnostic> diagnostics, ResourceLimits limits, int firstLine, Checkpoint checkpoint) {
-		MermaidValue? t20321_c;
+		MermaidValue? t21194_c;
 		if (indent_n == 0) {
-			t20321_c = YamlReader.read(yaml_a, yaml_o, yaml_n, diagnostics, limits, firstLine, 1, checkpoint, null, false);
+			t21194_c = YamlReader.read(yaml_a, yaml_o, yaml_n, diagnostics, limits, firstLine, 1, checkpoint, null, false, null);
 		} else {
-			Uint16List t20320_a = chars(PreambleParser.unindent(yaml_a, yaml_o, yaml_n, indent_a, indent_o, indent_n));
-			t20321_c = YamlReader.read(t20320_a, 0, t20320_a.length, diagnostics, limits, firstLine, 1, checkpoint, null, false);
+			Uint16List t21193_a = chars(PreambleParser.unindent(yaml_a, yaml_o, yaml_n, indent_a, indent_o, indent_n));
+			t21194_c = YamlReader.read(t21193_a, 0, t21193_a.length, diagnostics, limits, firstLine, 1, checkpoint, null, false, null);
 		}
-		MermaidValue? value = t20321_c;
+		MermaidValue? value = t21194_c;
 		if (value == null) {
 			return false;
 		}
@@ -119,9 +119,9 @@ abstract final class PreambleParser {
 				document.frontMatterConfig = config!;
 			} else {
 				YamlSpan place = PreambleParser.configPlace(yaml_a, yaml_o, yaml_n, indent_a, indent_o, indent_n, limits, firstLine, checkpoint);
-				MermaidDiagnostic t20324_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(1, "The front matter config is ignored because it is a ${EnumText.name(config!.kind, Int32List.fromList([0, 1, 2, 3, 4, 5]), <String?>["Null", "Boolean", "Number", "String", "Sequence", "Mapping"])}, not a mapping.", place.line, place.column);
-				t20324_new.length = place.length;
-				diagnostics.add(t20324_new);
+				MermaidDiagnostic t21197_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(1, "The front matter config is ignored because it is a ${EnumText.name(config!.kind, Int32List.fromList([0, 1, 2, 3, 4, 5]), <String?>["Null", "Boolean", "Number", "String", "Sequence", "Mapping"])}, not a mapping.", place.line, place.column);
+				t21197_new.length = place.length;
+				diagnostics.add(t21197_new);
 			}
 		}
 		return true;
@@ -129,14 +129,14 @@ abstract final class PreambleParser {
 
 	static YamlSpan configPlace(Uint16List yaml_a, int yaml_o, int yaml_n, Uint16List indent_a, int indent_o, int indent_n, ResourceLimits limits, int firstLine, Checkpoint checkpoint) {
 		YamlSpans spans = YamlSpans(indent_n);
-		MermaidValue? t20326_c;
+		MermaidValue? t21199_c;
 		if (indent_n == 0) {
-			t20326_c = YamlReader.read(yaml_a, yaml_o, yaml_n, <MermaidDiagnostic>[], limits, firstLine, 1, checkpoint, spans, false);
+			t21199_c = YamlReader.read(yaml_a, yaml_o, yaml_n, <MermaidDiagnostic>[], limits, firstLine, 1, checkpoint, spans, false, null);
 		} else {
-			Uint16List t20325_a = chars(PreambleParser.unindent(yaml_a, yaml_o, yaml_n, indent_a, indent_o, indent_n));
-			t20326_c = YamlReader.read(t20325_a, 0, t20325_a.length, <MermaidDiagnostic>[], limits, firstLine, 1, checkpoint, spans, false);
+			Uint16List t21198_a = chars(PreambleParser.unindent(yaml_a, yaml_o, yaml_n, indent_a, indent_o, indent_n));
+			t21199_c = YamlReader.read(t21198_a, 0, t21198_a.length, <MermaidDiagnostic>[], limits, firstLine, 1, checkpoint, spans, false, null);
 		}
-		MermaidValue? root = t20326_c;
+		MermaidValue? root = t21199_c;
 		int index = ((root != null) && (root!.kind == 5)) ? root!.indexOfKey("config") : (-1);
 		YamlSpan place = (index < 0) ? (YamlSpan()) : spans.value(root!, index);
 		return (place.line > 0) ? place : (YamlSpan.ofIntIntInt(firstLine, 1, 0));
@@ -204,14 +204,14 @@ abstract final class PreambleParser {
 		Uint16List yaml_a = source_a;
 		int yaml_o = source_o + yamlStart[0];
 		int yaml_n = yamlEnd[0] - yamlStart[0];
-		MermaidValue? t20331_c;
+		MermaidValue? t21204_c;
 		if (indentLength[0] == 0) {
-			t20331_c = YamlReader.read(yaml_a, yaml_o, yaml_n, <MermaidDiagnostic>[], limits, cursor.line, 1, checkpoint, spans, false);
+			t21204_c = YamlReader.read(yaml_a, yaml_o, yaml_n, <MermaidDiagnostic>[], limits, cursor.line, 1, checkpoint, spans, false, null);
 		} else {
-			Uint16List t20330_a = chars(PreambleParser.unindent(yaml_a, yaml_o, yaml_n, source_a, source_o, indentLength[0]));
-			t20331_c = YamlReader.read(t20330_a, 0, t20330_a.length, <MermaidDiagnostic>[], limits, cursor.line, 1, checkpoint, spans, false);
+			Uint16List t21203_a = chars(PreambleParser.unindent(yaml_a, yaml_o, yaml_n, source_a, source_o, indentLength[0]));
+			t21204_c = YamlReader.read(t21203_a, 0, t21203_a.length, <MermaidDiagnostic>[], limits, cursor.line, 1, checkpoint, spans, false, null);
 		}
-		MermaidValue? root = t20331_c;
+		MermaidValue? root = t21204_c;
 		return ((root != null) && (root!.kind == 5)) ? (PreambleParserFrontMatterSpans(root!, spans, indentLength[0], yamlStart[0], yamlEnd[0])) : null;
 	}
 
@@ -233,12 +233,12 @@ abstract final class PreambleParser {
 			while ((lineEnd < end) && (source_a[source_o + lineEnd] != 10)) {
 				lineEnd++;
 			}
-			int t20333_p = CharSpan.trimCharSpanCharSpan(source_a, source_o + lineStart, lineEnd - lineStart, chars(" \t\r"), 0, 3);
-			int t20334_o = t20333_p ~/ 67108864;
-			int t20335_n = t20333_p % 67108864;
+			int t21206_p = CharSpan.trimCharSpanCharSpan(source_a, source_o + lineStart, lineEnd - lineStart, chars(" \t\r"), 0, 3);
+			int t21207_o = t21206_p ~/ 67108864;
+			int t21208_n = t21206_p % 67108864;
 			Uint16List text_a = source_a;
-			int text_o = t20334_o;
-			int text_n = t20335_n;
+			int text_o = t21207_o;
+			int text_n = t21208_n;
 			if ((!(text_n == 0)) && (text_a[text_o] != 35)) {
 				kept = math.min(end, lineEnd + 1);
 			}
@@ -267,16 +267,16 @@ abstract final class PreambleParser {
 			Uint16List line_a = yaml_a;
 			int line_o = yaml_o;
 			int line_n = (lineEnd < 0) ? yaml_n : (lineEnd + 1);
-			bool t20336_t = CharSpan.startsWithCharSpanCharSpan(line_a, line_o, line_n, indent_a, indent_o, indent_n);
-			(builder..write((String.fromCharCodes(line_a, t20336_t ? (line_o + indent_n) : line_o, (t20336_t ? (line_o + indent_n) : line_o) + (t20336_t ? (line_n - indent_n) : line_n))) ?? ""));
+			bool t21209_t = CharSpan.startsWithCharSpanCharSpan(line_a, line_o, line_n, indent_a, indent_o, indent_n);
+			(builder..write((String.fromCharCodes(line_a, t21209_t ? (line_o + indent_n) : line_o, (t21209_t ? (line_o + indent_n) : line_o) + (t21209_t ? (line_n - indent_n) : line_n))) ?? ""));
 			if (lineEnd < 0) {
 				return builder.toString();
 			}
-			int t20337_o = yaml_o + (lineEnd + 1);
-			int t20338_n = yaml_n - (lineEnd + 1);
+			int t21210_o = yaml_o + (lineEnd + 1);
+			int t21211_n = yaml_n - (lineEnd + 1);
 			yaml_a = yaml_a;
-			yaml_o = t20337_o;
-			yaml_n = t20338_n;
+			yaml_o = t21210_o;
+			yaml_n = t21211_n;
 		}
 	}
 
@@ -304,32 +304,32 @@ abstract final class PreambleParser {
 				document.directives.add(directive[0]!);
 				continue;
 			}
-			int t20342_p = cursor.remaining;
-			Uint16List t20339_a = cursor.source_a;
-			int t20340_o = t20342_p ~/ 67108864;
-			int t20341_n = t20342_p % 67108864;
-			int lineEnd = CharSpan.indexOfAnyCharSpanCharChar(t20339_a, t20340_o, t20341_n, 13, 10);
-			int t20347_c;
+			int t21215_p = cursor.remaining;
+			Uint16List t21212_a = cursor.source_a;
+			int t21213_o = t21215_p ~/ 67108864;
+			int t21214_n = t21215_p % 67108864;
+			int lineEnd = CharSpan.indexOfAnyCharSpanCharChar(t21212_a, t21213_o, t21214_n, 13, 10);
+			int t21220_c;
 			if (lineEnd < 0) {
-				int t20346_p = cursor.remaining;
-				Uint16List t20343_a = cursor.source_a;
-				int t20344_o = t20346_p ~/ 67108864;
-				int t20345_n = t20346_p % 67108864;
-				t20347_c = t20345_n;
+				int t21219_p = cursor.remaining;
+				Uint16List t21216_a = cursor.source_a;
+				int t21217_o = t21219_p ~/ 67108864;
+				int t21218_n = t21219_p % 67108864;
+				t21220_c = t21218_n;
 			} else {
-				t20347_c = lineEnd;
+				t21220_c = lineEnd;
 			}
-			cursor.advance(t20347_c);
+			cursor.advance(t21220_c);
 		}
 	}
 
 	static void readDirectives(SourceCursor cursor, MermaidDocument document, List<MermaidDiagnostic> diagnostics, ResourceLimits limits, Checkpoint checkpoint) {
 		while (true) {
-			int t20351_p = cursor.remaining;
-			Uint16List t20348_a = cursor.source_a;
-			int t20349_o = t20351_p ~/ 67108864;
-			int t20350_n = t20351_p % 67108864;
-			int next = CharSpan.indexOf(t20348_a, t20349_o, t20350_n, chars("%%{"), 0, 3);
+			int t21224_p = cursor.remaining;
+			Uint16List t21221_a = cursor.source_a;
+			int t21222_o = t21224_p ~/ 67108864;
+			int t21223_n = t21224_p % 67108864;
+			int next = CharSpan.indexOf(t21221_a, t21222_o, t21223_n, chars("%%{"), 0, 3);
 			if (next < 0) {
 				return;
 			}
@@ -349,21 +349,21 @@ abstract final class PreambleParser {
 	}
 
 	static bool isTruthy(MermaidValue value) {
-		int t20352_s;
-		return ((t20352_s = value.kind) == 0) ? false : ((t20352_s == 1) ? value.boolean_ : ((t20352_s == 2) ? ((value.number != 0.0) && (!value.number.isNaN)) : ((t20352_s == 3) ? (value.string.length > 0) : true)));
+		int t21225_s;
+		return ((t21225_s = value.kind) == 0) ? false : ((t21225_s == 1) ? value.boolean_ : ((t21225_s == 2) ? ((value.number != 0.0) && (!value.number.isNaN)) : ((t21225_s == 3) ? (value.string.length > 0) : true)));
 	}
 
 	static String toJsString(MermaidValue value) {
-		int t20353_s = value.kind;
-		if (t20353_s == 0) {
+		int t21226_s = value.kind;
+		if (t21226_s == 0) {
 			return "null";
-		} else if (t20353_s == 1) {
+		} else if (t21226_s == 1) {
 			return value.boolean_ ? "true" : "false";
-		} else if (t20353_s == 2) {
+		} else if (t21226_s == 2) {
 			return JsNumber.toString_(value.number);
-		} else if (t20353_s == 3) {
+		} else if (t21226_s == 3) {
 			return value.string;
-		} else if (t20353_s == 4) {
+		} else if (t21226_s == 4) {
 			StringBuffer builder = StringBuffer();
 			for (int i = 0; i < value.items.length; i++) {
 				if (i > 0) {

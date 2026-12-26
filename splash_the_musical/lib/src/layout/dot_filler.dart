@@ -5,9 +5,9 @@ part of '../../layout.dart';
 abstract final class DotFiller {
 
 	static RoughOpSet fillPolygons(List<List<RoughPoint?>?> polygonList, RoughOptions o) {
-		RoughOptions t1261_new = o.copy();
-		t1261_new.hachureAngle = 0.0;
-		o = t1261_new;
+		RoughOptions t1262_new = o.copy();
+		t1262_new.hachureAngle = 0.0;
+		o = t1262_new;
 		List<RoughLine> lines = RoughFiller.polygonHachureLines(polygonList, o);
 		return DotFiller.dotsOnLines(lines, o);
 	}
@@ -24,10 +24,10 @@ abstract final class DotFiller {
 			fweight = o.strokeWidth / 2.0;
 		}
 		double ro = gap / 4.0;
-		List<RoughLine> t1262_l = lines;
-		int t1263_n = t1262_l.length;
-		for (int t1264_i = 0; t1264_i < t1263_n; t1264_i++) {
-			RoughLine line = t1262_l[t1264_i];
+		List<RoughLine> t1263_l = lines;
+		int t1264_n = t1263_l.length;
+		for (int t1265_i = 0; t1265_i < t1264_n; t1265_i++) {
+			RoughLine line = t1263_l[t1265_i];
 			{
 				double length = line.length;
 				double dl = length / gap;

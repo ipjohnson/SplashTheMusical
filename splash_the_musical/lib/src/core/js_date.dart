@@ -122,24 +122,24 @@ abstract final class JsDate {
 		while ((end > start) && PreambleParser.isSpace(text_a[text_o + (end - 1)])) {
 			end--;
 		}
-		int t18870_o = text_o + start;
-		int t18871_n = end - start;
+		int t19037_o = text_o + start;
+		int t19038_n = end - start;
 		text_a = text_a;
-		text_o = t18870_o;
-		text_n = t18871_n;
+		text_o = t19037_o;
+		text_n = t19038_n;
 		if (text_n == 0) {
 			return 0.0;
 		}
-		int t18872_p = 0;
-		if (((text_n > 2) && (text_a[text_o] == 48)) && ((((t18872_p = text_a[text_o + 1] | 32) == 120) || (t18872_p == 111)) || (t18872_p == 98))) {
-			int t18873_s;
-			int radix = ((t18873_s = text_a[text_o + 1] | 32) == 120) ? 16 : ((t18873_s == 111) ? 8 : 2);
+		int t19039_p = 0;
+		if (((text_n > 2) && (text_a[text_o] == 48)) && ((((t19039_p = text_a[text_o + 1] | 32) == 120) || (t19039_p == 111)) || (t19039_p == 98))) {
+			int t19040_s;
+			int radix = ((t19040_s = text_a[text_o + 1] | 32) == 120) ? 16 : ((t19040_s == 111) ? 8 : 2);
 			double value = 0.0;
-			Uint16List t18874_a = text_a;
-			int t18875_o = text_o + 2;
-			int t18876_n = text_n - 2;
-			for (int t18877_i = 0; t18877_i < t18876_n; t18877_i++) {
-				int c = t18874_a[t18875_o + t18877_i];
+			Uint16List t19041_a = text_a;
+			int t19042_o = text_o + 2;
+			int t19043_n = text_n - 2;
+			for (int t19044_i = 0; t19044_i < t19043_n; t19044_i++) {
+				int c = t19041_a[t19042_o + t19044_i];
 				{
 					int digit = CharIsAscii.isAsciiDigit(c) ? (c - 48) : (CharIsAscii.isAsciiLetter(c) ? (((c | 32) - 97) + 10) : 99);
 					if (digit >= radix) {
@@ -154,14 +154,14 @@ abstract final class JsDate {
 		Uint16List body_a = text_a;
 		int body_o = text_o;
 		int body_n = text_n;
-		int t18878_p;
-		if (((t18878_p = body_a[body_o]) == 43) || (t18878_p == 45)) {
+		int t19045_p;
+		if (((t19045_p = body_a[body_o]) == 43) || (t19045_p == 45)) {
 			sign = ((body_a[body_o] == 45) ? (-1) : 1).toDouble();
-			int t18879_o = body_o + 1;
-			int t18880_n = body_n - 1;
+			int t19046_o = body_o + 1;
+			int t19047_n = body_n - 1;
 			body_a = body_a;
-			body_o = t18879_o;
-			body_n = t18880_n;
+			body_o = t19046_o;
+			body_n = t19047_n;
 		}
 		if (CharSpan.sequenceEqual(body_a, body_o, body_n, chars("Infinity"), 0, 8)) {
 			return sign * double.infinity;
@@ -189,8 +189,8 @@ abstract final class JsDate {
 		}
 		if ((at < text_n) && ((text_a[text_o + at] | 32) == 101)) {
 			at++;
-			int t18881_p = 0;
-			if ((at < text_n) && (((t18881_p = text_a[text_o + at]) == 43) || (t18881_p == 45))) {
+			int t19048_p = 0;
+			if ((at < text_n) && (((t19048_p = text_a[text_o + at]) == 43) || (t19048_p == 45))) {
 				at++;
 			}
 			int exponent = at;

@@ -23,16 +23,16 @@ final class RadarParser {
 	PooledChars _restored = PooledChars();
 
 	RadarParser.ofCharSpanRadarTokenSpanDiagramParseContextRadarDocument(Uint16List text_a, int text_o, int text_n, List<RadarToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, RadarDocument document) {
-		int t13777_o = text_o;
-		int t13778_n = text_n;
+		int t13946_o = text_o;
+		int t13947_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t13777_o;
-		this._text_n = t13778_n;
-		int t13779_o = tokens_o;
-		int t13780_n = tokens_n;
+		this._text_o = t13946_o;
+		this._text_n = t13947_n;
+		int t13948_o = tokens_o;
+		int t13949_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t13779_o;
-		this._tokens_n = t13780_n;
+		this._tokens_o = t13948_o;
+		this._tokens_n = t13949_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanResourceLimits(text_a, text_o, text_n, context.limits);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -73,21 +73,21 @@ final class RadarParser {
 		PooledList<RadarToken> tokens = PooledList<RadarToken>.ofInt(32);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t13785_p = text.asSpan();
-			Uint16List t13782_a = text._items ?? emptyU16;
-			int t13783_o = t13785_p ~/ 67108864;
-			int t13784_n = t13785_p % 67108864;
-			String? lexerError = RadarLexer.lex(t13782_a, t13783_o, t13784_n, 0, tokens);
+			int t13954_p = text.asSpan();
+			Uint16List t13951_a = text._items ?? emptyU16;
+			int t13952_o = t13954_p ~/ 67108864;
+			int t13953_n = t13954_p % 67108864;
+			String? lexerError = RadarLexer.lex(t13951_a, t13952_o, t13953_n, 0, tokens);
 			RadarDocument document = RadarDocument();
-			int t13789_p = text.asSpan();
-			Uint16List t13786_a = text._items ?? emptyU16;
-			int t13787_o = t13789_p ~/ 67108864;
-			int t13788_n = t13789_p % 67108864;
-			int t13793_p = tokens.asSpan();
-			List<RadarToken?> t13790_a = tokens._items ?? (const <RadarToken?>[]);
-			int t13791_o = t13793_p ~/ 67108864;
-			int t13792_n = t13793_p % 67108864;
-			RadarParser parser = RadarParser.ofCharSpanRadarTokenSpanDiagramParseContextRadarDocument(t13786_a, t13787_o, t13788_n, t13790_a, t13791_o, t13792_n, context, document);
+			int t13958_p = text.asSpan();
+			Uint16List t13955_a = text._items ?? emptyU16;
+			int t13956_o = t13958_p ~/ 67108864;
+			int t13957_n = t13958_p % 67108864;
+			int t13962_p = tokens.asSpan();
+			List<RadarToken?> t13959_a = tokens._items ?? (const <RadarToken?>[]);
+			int t13960_o = t13962_p ~/ 67108864;
+			int t13961_n = t13962_p % 67108864;
+			RadarParser parser = RadarParser.ofCharSpanRadarTokenSpanDiagramParseContextRadarDocument(t13955_a, t13956_o, t13957_n, t13959_a, t13960_o, t13961_n, context, document);
 			try {
 				bool parsed = parser.parseRadar();
 				if ((lexerError != null) || (!parsed)) {
@@ -104,18 +104,18 @@ final class RadarParser {
 				int curves_n = curves_p % 67108864;
 				String? entriesError = null;
 				if ((entriesError = RadarParser.entriesError(axes_a, axes_o, axes_n, curves_a, curves_o, curves_n)) != null) {
-					(int, int) t13796_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-					int line = t13796_t.$1;
+					(int, int) t13965_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+					int line = t13965_t.$1;
 					context.addErrorStringIntInt(entriesError!, line, 1);
 					return null;
 				}
-				List<RadarAxis> t13797_l = document.axes;
-				for (int t13798_i = 0; t13798_i < axes_n; t13798_i++) {
-					t13797_l.add(axes_a[axes_o + t13798_i]!);
+				List<RadarAxis> t13966_l = document.axes;
+				for (int t13967_i = 0; t13967_i < axes_n; t13967_i++) {
+					t13966_l.add(axes_a[axes_o + t13967_i]!);
 				}
-				List<RadarCurve> t13799_l = document.curves;
-				for (int t13800_i = 0; t13800_i < curves_n; t13800_i++) {
-					t13799_l.add(curves_a[curves_o + t13800_i]!);
+				List<RadarCurve> t13968_l = document.curves;
+				for (int t13969_i = 0; t13969_i < curves_n; t13969_i++) {
+					t13968_l.add(curves_a[curves_o + t13969_i]!);
 				}
 				return document;
 			} finally {
@@ -128,11 +128,11 @@ final class RadarParser {
 	}
 
 	static String? entriesError(List<RadarAxis?> axes_a, int axes_o, int axes_n, List<RadarCurve?> curves_a, int curves_o, int curves_n) {
-		List<RadarCurve?> t13801_a = curves_a;
-		int t13802_o = curves_o;
-		int t13803_n = curves_n;
-		for (int t13804_i = 0; t13804_i < t13803_n; t13804_i++) {
-			RadarCurve curve = t13801_a[t13802_o + t13804_i]!;
+		List<RadarCurve?> t13970_a = curves_a;
+		int t13971_o = curves_o;
+		int t13972_n = curves_n;
+		for (int t13973_i = 0; t13973_i < t13972_n; t13973_i++) {
+			RadarCurve curve = t13970_a[t13971_o + t13973_i]!;
 			{
 				if ((curve.entries.length == 0) || (curve.entries[0].axis == null)) {
 					continue;
@@ -140,11 +140,11 @@ final class RadarParser {
 				if (axes_n == 0) {
 					return "Axes must be populated before curves for reference entries";
 				}
-				List<RadarAxis?> t13805_a = axes_a;
-				int t13806_o = axes_o;
-				int t13807_n = axes_n;
-				for (int t13808_i = 0; t13808_i < t13807_n; t13808_i++) {
-					RadarAxis axis = t13805_a[t13806_o + t13808_i]!;
+				List<RadarAxis?> t13974_a = axes_a;
+				int t13975_o = axes_o;
+				int t13976_n = axes_n;
+				for (int t13977_i = 0; t13977_i < t13976_n; t13977_i++) {
+					RadarAxis axis = t13974_a[t13975_o + t13977_i]!;
 					{
 						if (!RadarParser.names(curve.entries, axis.name)) {
 							return "Missing entry for axis ${axis.label ?? axis.name}";
@@ -157,10 +157,10 @@ final class RadarParser {
 	}
 
 	static bool names(List<RadarEntry> entries, String axis) {
-		List<RadarEntry> t13809_l = entries;
-		int t13810_n = t13809_l.length;
-		for (int t13811_i = 0; t13811_i < t13810_n; t13811_i++) {
-			RadarEntry entry = t13809_l[t13811_i];
+		List<RadarEntry> t13978_l = entries;
+		int t13979_n = t13978_l.length;
+		for (int t13980_i = 0; t13980_i < t13979_n; t13980_i++) {
+			RadarEntry entry = t13978_l[t13980_i];
 			{
 				if (entry.axis == axis) {
 					return true;
@@ -195,10 +195,10 @@ final class RadarParser {
 
 	bool parseRadar() {
 		this.skipNewLines();
-		int t13812_s = this.peek;
-		if (t13812_s == 0) {
+		int t13981_s = this.peek;
+		if (t13981_s == 0) {
 			this.take();
-		} else if (t13812_s == 1) {
+		} else if (t13981_s == 1) {
 			this.take();
 			if (this.peek == 9) {
 				this.take();
@@ -207,35 +207,35 @@ final class RadarParser {
 			return this.fail("Expecting token of type 'radar-beta' but found");
 		}
 		while (true) {
-			int t13813_s = this.peek;
-			if (t13813_s == 23) {
+			int t13982_s = this.peek;
+			if (t13982_s == 23) {
 				this.take();
 				continue;
-			} else if (((t13813_s == 17) || (t13813_s == 18)) || (t13813_s == 19)) {
+			} else if (((t13982_s == 17) || (t13982_s == 18)) || (t13982_s == 19)) {
 				if (!this.parseTitleOrAccessibility()) {
 					return false;
 				}
-			} else if (t13813_s == 6) {
+			} else if (t13982_s == 6) {
 				this.take();
 				do {
 					if (!this.parseAxis()) {
 						return false;
 					}
 				} while (this.takeComma());
-			} else if (t13813_s == 4) {
+			} else if (t13982_s == 4) {
 				this.take();
 				do {
 					if (!this.parseCurve()) {
 						return false;
 					}
 				} while (this.takeComma());
-			} else if (((((t13813_s == 2) || (t13813_s == 5)) || (t13813_s == 7)) || (t13813_s == 8)) || (t13813_s == 3)) {
+			} else if (((((t13982_s == 2) || (t13982_s == 5)) || (t13982_s == 7)) || (t13982_s == 8)) || (t13982_s == 3)) {
 				do {
 					if (!this.parseOption()) {
 						return false;
 					}
 				} while (this.takeComma());
-			} else if (t13813_s == 24) {
+			} else if (t13982_s == 24) {
 				return true;
 			} else {
 				return this.fail("Expecting token of type 'EOF' but found");
@@ -259,11 +259,11 @@ final class RadarParser {
 		int text_o = this._text_o + token.start;
 		int text_n = token.length;
 		this._value.truncate(0);
-		int t13814_s = token.kind;
-		if (t13814_s == 17) {
+		int t13983_s = token.kind;
+		if (t13983_s == 17) {
 			CommonTerminals.accDescrValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityDescription = this.store();
-		} else if (t13814_s == 18) {
+		} else if (t13983_s == 18) {
 			CommonTerminals.accTitleValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityTitle = this.store();
 		} else {
@@ -309,13 +309,13 @@ final class RadarParser {
 		}
 		this.take();
 		RadarCurve curve = RadarCurve(name, label[0]);
-		List<RadarEntry> t13815_l = curve.entries;
-		int t13819_p = this._entries.asSpan();
-		List<RadarEntry?> t13816_a = this._entries._items ?? (const <RadarEntry?>[]);
-		int t13817_o = t13819_p ~/ 67108864;
-		int t13818_n = t13819_p % 67108864;
-		for (int t13820_i = 0; t13820_i < t13818_n; t13820_i++) {
-			t13815_l.add(t13816_a[t13817_o + t13820_i]!);
+		List<RadarEntry> t13984_l = curve.entries;
+		int t13988_p = this._entries.asSpan();
+		List<RadarEntry?> t13985_a = this._entries._items ?? (const <RadarEntry?>[]);
+		int t13986_o = t13988_p ~/ 67108864;
+		int t13987_n = t13988_p % 67108864;
+		for (int t13989_i = 0; t13989_i < t13987_n; t13989_i++) {
+			t13984_l.add(t13985_a[t13986_o + t13989_i]!);
 		}
 		this._curves.add(curve);
 		this._guard.elements(this._axes.count + this._curves.count, this._cursor);
@@ -371,20 +371,20 @@ final class RadarParser {
 
 	bool parseOption() {
 		RadarToken option = this.take();
-		int t13821_s;
-		int expected = ((t13821_s = option.kind) == 2) ? 16 : ((t13821_s == 3) ? 15 : 20);
+		int t13990_s;
+		int expected = ((t13990_s = option.kind) == 2) ? 16 : ((t13990_s == 3) ? 15 : 20);
 		if (this.peek != expected) {
 			return this.fail((expected == 16) ? "Expecting token of type 'BOOLEAN' but found" : ((expected == 15) ? "Expecting token of type 'GRATICULE' but found" : "Expecting token of type 'NUMBER' but found"));
 		}
 		RadarToken value = this.take();
-		int t13822_s = option.kind;
-		if (t13822_s == 2) {
+		int t13991_s = option.kind;
+		if (t13991_s == 2) {
 			this._document.showLegend = this.text_a[this._text_o + value.start] == 116;
-		} else if (t13822_s == 3) {
+		} else if (t13991_s == 3) {
 			this._document.graticule = (this.text_a[this._text_o + value.start] == 99) ? 0 : 1;
-		} else if (t13822_s == 5) {
+		} else if (t13991_s == 5) {
 			this._document.ticks = this.number(value);
-		} else if (t13822_s == 7) {
+		} else if (t13991_s == 7) {
 			this._document.max = this.number(value);
 		} else {
 			this._document.min = this.number(value);
@@ -427,11 +427,11 @@ final class RadarParser {
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(value_a, value_o, value_n, this._restored);
-		int t13826_p = this._restored.asSpan();
-		Uint16List t13823_a = this._restored._items ?? emptyU16;
-		int t13824_o = t13826_p ~/ 67108864;
-		int t13825_n = t13826_p % 67108864;
-		return String.fromCharCodes(t13823_a, t13824_o, t13824_o + t13825_n);
+		int t13995_p = this._restored.asSpan();
+		Uint16List t13992_a = this._restored._items ?? emptyU16;
+		int t13993_o = t13995_p ~/ 67108864;
+		int t13994_n = t13995_p % 67108864;
+		return String.fromCharCodes(t13992_a, t13993_o, t13993_o + t13994_n);
 	}
 
 	bool fail(String message) {
@@ -446,9 +446,9 @@ final class RadarParser {
 		String? parserError = null;
 		if (this._error != null) {
 			RadarToken token = this.tokens_a[this._tokens_o + this._errorAt]!;
-			(int, int) t13827_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
-			int line = t13827_t.$1;
-			int column = t13827_t.$2;
+			(int, int) t13996_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
+			int line = t13996_t.$1;
+			int column = t13996_t.$2;
 			String image = (token.kind == 24) ? "EOF" : (String.fromCharCodes(this.text_a, this._text_o + token.start, (this._text_o + token.start) + token.length));
 			parserError = "Parse error on line ${line}, column ${column}: ${this._error!} `${image}`.";
 		}

@@ -22,11 +22,11 @@ final class UsecaseModelBuilderIdMap {
 	}
 
 	(Uint16List, int, int) getItem(int index) {
-		int t16832_p = this._chars.asSpan();
-		Uint16List t16829_a = this._chars._items ?? emptyU16;
-		int t16830_o = t16832_p ~/ 67108864;
-		int t16831_n = t16832_p % 67108864;
-		return (t16829_a, t16830_o + this._keys.getItem(index).$1, this._keys.getItem(index).$2);
+		int t16999_p = this._chars.asSpan();
+		Uint16List t16996_a = this._chars._items ?? emptyU16;
+		int t16997_o = t16999_p ~/ 67108864;
+		int t16998_n = t16999_p % 67108864;
+		return (t16996_a, t16997_o + this._keys.getItem(index).$1, this._keys.getItem(index).$2);
 	}
 
 	int getOrAdd(Uint16List id_a, int id_o, int id_n) {
@@ -37,11 +37,11 @@ final class UsecaseModelBuilderIdMap {
 
 	int getOrAddGenerated(Uint16List label_a, int label_o, int label_n) {
 		int start = this._chars.count;
-		Uint16List t16833_a = label_a;
-		int t16834_o = label_o;
-		int t16835_n = label_n;
-		for (int t16836_i = 0; t16836_i < t16835_n; t16836_i++) {
-			int c = t16833_a[t16834_o + t16836_i];
+		Uint16List t17000_a = label_a;
+		int t17001_o = label_o;
+		int t17002_n = label_n;
+		for (int t17003_i = 0; t17003_i < t17002_n; t17003_i++) {
+			int c = t17000_a[t17001_o + t17003_i];
 			{
 				this._chars.add(UsecaseLexer.isWordChar(c) ? c : 95);
 			}
@@ -63,13 +63,13 @@ final class UsecaseModelBuilderIdMap {
 	}
 
 	int commit(int start) {
-		int t16840_p = this._chars.asSpan();
-		Uint16List t16837_a = this._chars._items ?? emptyU16;
-		int t16838_o = t16840_p ~/ 67108864;
-		int t16839_n = t16840_p % 67108864;
-		Uint16List key_a = t16837_a;
-		int key_o = t16838_o + start;
-		int key_n = t16839_n - start;
+		int t17007_p = this._chars.asSpan();
+		Uint16List t17004_a = this._chars._items ?? emptyU16;
+		int t17005_o = t17007_p ~/ 67108864;
+		int t17006_n = t17007_p % 67108864;
+		Uint16List key_a = t17004_a;
+		int key_o = t17005_o + start;
+		int key_n = t17006_n - start;
 		Int32List bucket = Int32List(1);
 		int index = this.find(key_a, key_o, key_n, bucket);
 		if (index >= 0) {
@@ -94,11 +94,11 @@ final class UsecaseModelBuilderIdMap {
 		bucket[0] = HashCodeCombine.hashString(String.fromCharCodes(key_a, key_o, key_o + key_n)) & this._mask;
 		while (this._buckets![bucket[0]] != 0) {
 			int index = this._buckets![bucket[0]] - 1;
-			(Uint16List, int, int) t16844_r = this.getItem(index);
-			Uint16List t16841_a = t16844_r.$1;
-			int t16842_o = t16844_r.$2;
-			int t16843_n = t16844_r.$3;
-			if (CharSpan.sequenceEqual(t16841_a, t16842_o, t16843_n, key_a, key_o, key_n)) {
+			(Uint16List, int, int) t17011_r = this.getItem(index);
+			Uint16List t17008_a = t17011_r.$1;
+			int t17009_o = t17011_r.$2;
+			int t17010_n = t17011_r.$3;
+			if (CharSpan.sequenceEqual(t17008_a, t17009_o, t17010_n, key_a, key_o, key_n)) {
 				return index;
 			}
 			bucket[0] = (bucket[0] + 1) & this._mask;
@@ -118,11 +118,11 @@ final class UsecaseModelBuilderIdMap {
 		this._buckets!.fillRange(0, size, 0);
 		this._mask = size - 1;
 		for (int index = 0; index < this._keys.count; index++) {
-			(Uint16List, int, int) t16848_r = this.getItem(index);
-			Uint16List t16845_a = t16848_r.$1;
-			int t16846_o = t16848_r.$2;
-			int t16847_n = t16848_r.$3;
-			int bucket = HashCodeCombine.hashString(String.fromCharCodes(t16845_a, t16846_o, t16846_o + t16847_n)) & this._mask;
+			(Uint16List, int, int) t17015_r = this.getItem(index);
+			Uint16List t17012_a = t17015_r.$1;
+			int t17013_o = t17015_r.$2;
+			int t17014_n = t17015_r.$3;
+			int bucket = HashCodeCombine.hashString(String.fromCharCodes(t17012_a, t17013_o, t17013_o + t17014_n)) & this._mask;
 			while (this._buckets![bucket] != 0) {
 				bucket = (bucket + 1) & this._mask;
 			}

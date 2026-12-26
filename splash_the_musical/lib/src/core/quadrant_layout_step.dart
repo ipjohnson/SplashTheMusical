@@ -54,10 +54,10 @@ abstract final class QuadrantLayoutStep {
 		double halfWidth = width / 2.0;
 		double halfHeight = height / 2.0;
 		List<QuadrantDot> points = <QuadrantDot>[];
-		List<QuadrantDbPoint> t13539_l = db.points;
-		int t13540_n = t13539_l.length;
-		for (int t13541_i = 0; t13541_i < t13540_n; t13541_i++) {
-			QuadrantDbPoint point = t13539_l[t13541_i];
+		List<QuadrantDbPoint> t13708_l = db.points;
+		int t13709_n = t13708_l.length;
+		for (int t13710_i = 0; t13710_i < t13709_n; t13710_i++) {
+			QuadrantDbPoint point = t13708_l[t13710_i];
 			{
 				QuadrantStyles styles = point.styles;
 				QuadrantStyles? classStyles = db.classes[point.className];
@@ -70,9 +70,9 @@ abstract final class QuadrantLayoutStep {
 		List<QuadrantArea> quadrants = <QuadrantArea>[];
 		List<(double, double)?> corners = <(double, double)?>[(left + halfWidth, top), (left, top), (left, top + halfHeight), (left + halfWidth, top + halfHeight)];
 		for (int i = 0; i < 4; i++) {
-			(double, double) t13542_t = corners[i]!;
-			double x = t13542_t.$1;
-			double y = t13542_t.$2;
+			(double, double) t13711_t = corners[i]!;
+			double x = t13711_t.$1;
+			double y = t13711_t.$2;
 			String number = (i + 1).toString();
 			bool hanging = db.points.length > 0;
 			QuadrantText text = QuadrantText(QuadrantLayoutStep.shown(db.quadrants[i]!), theme.get("quadrant${number}TextFill"), x + (halfWidth / 2.0), hanging ? (y + quadrantTextTopPadding) : (y + (halfHeight / 2.0)), quadrantLabelFontSize, false, hanging, 0.0);
@@ -106,14 +106,14 @@ abstract final class QuadrantLayoutStep {
 	}
 
 	static String shown(String text) {
-		String t13544_c;
+		String t13713_c;
 		if (text.length == 0) {
-			t13544_c = text;
+			t13713_c = text;
 		} else {
-			Uint16List t13543_a = chars(FlowchartLabels.sanitizedString(text));
-			t13544_c = EntityCodes.decodeCharSpan(t13543_a, 0, t13543_a.length);
+			Uint16List t13712_a = chars(FlowchartLabels.sanitizedString(text));
+			t13713_c = EntityCodes.decodeCharSpan(t13712_a, 0, t13712_a.length);
 		}
-		return t13544_c;
+		return t13713_c;
 	}
 
 	static double scale(double from, double to, double t) {

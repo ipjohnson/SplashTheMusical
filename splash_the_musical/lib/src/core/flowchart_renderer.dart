@@ -41,13 +41,13 @@ abstract final class FlowchartRenderer {
 	static void writeLookDefsSvgWriterStringFlowchartStyle(SvgWriter svg, String svgId, FlowchartStyle style) {
 		String? theme = null;
 		String flood = (((theme = style.theme) != null) && theme!.contains("dark")) ? "#FFFFFF" : "#000000";
-		List<(String, String, int)?> t10981_l = <(String, String, int)?>[("-drop-shadow", "130%", 4), ("-drop-shadow-small", "150%", 2)];
-		int t10982_n = t10981_l.length;
-		for (int t10983_i = 0; t10983_i < t10982_n; t10983_i++) {
-			(String, String, int) t10984_e = t10981_l[t10983_i]!;
-			String suffix = t10984_e.$1;
-			String size = t10984_e.$2;
-			int offset = t10984_e.$3;
+		List<(String, String, int)?> t10852_l = <(String, String, int)?>[("-drop-shadow", "130%", 4), ("-drop-shadow-small", "150%", 2)];
+		int t10853_n = t10852_l.length;
+		for (int t10854_i = 0; t10854_i < t10853_n; t10854_i++) {
+			(String, String, int) t10855_e = t10852_l[t10854_i]!;
+			String suffix = t10855_e.$1;
+			String size = t10855_e.$2;
+			int offset = t10855_e.$3;
 			{
 				svg.startElementString("defs");
 				svg.startElementString("filter");
@@ -65,8 +65,8 @@ abstract final class FlowchartRenderer {
 				svg.endElement();
 			}
 		}
-		(String?, String?)? t10985_p;
-		if ((t10985_p = style.gradient) == null) {
+		(String?, String?)? t10856_p;
+		if ((t10856_p = style.gradient) == null) {
 			return;
 		}
 		svg.startElementString("linearGradient");
@@ -76,12 +76,12 @@ abstract final class FlowchartRenderer {
 		svg.writeAttributeStringString("y1", "0%");
 		svg.writeAttributeStringString("x2", "100%");
 		svg.writeAttributeStringString("y2", "0%");
-		List<(String, String?)?> t10986_l = <(String, String?)?>[("0%", t10985_p!.$1), ("100%", t10985_p!.$2)];
-		int t10987_n = t10986_l.length;
-		for (int t10988_i = 0; t10988_i < t10987_n; t10988_i++) {
-			(String, String?) t10989_e = t10986_l[t10988_i]!;
-			String offset = t10989_e.$1;
-			String? color = t10989_e.$2;
+		List<(String, String?)?> t10857_l = <(String, String?)?>[("0%", t10856_p!.$1), ("100%", t10856_p!.$2)];
+		int t10858_n = t10857_l.length;
+		for (int t10859_i = 0; t10859_i < t10858_n; t10859_i++) {
+			(String, String?) t10860_e = t10857_l[t10859_i]!;
+			String offset = t10860_e.$1;
+			String? color = t10860_e.$2;
 			{
 				svg.startElementString("stop");
 				svg.writeAttributeStringString("offset", offset!);
@@ -95,10 +95,10 @@ abstract final class FlowchartRenderer {
 
 	static List<ColoredMarker> coloredMarkers(FlowchartDrawing root) {
 		void walk(FlowchartDrawing drawing, List<ColoredMarker> markers, List<Set<String>?> seen) {
-			List<FlowchartEdgeDrawing> t10990_l = drawing.edges;
-			int t10991_n = t10990_l.length;
-			for (int t10992_i = 0; t10992_i < t10991_n; t10992_i++) {
-				FlowchartEdgeDrawing edge = t10990_l[t10992_i];
+			List<FlowchartEdgeDrawing> t10861_l = drawing.edges;
+			int t10862_n = t10861_l.length;
+			for (int t10863_i = 0; t10863_i < t10862_n; t10863_i++) {
+				FlowchartEdgeDrawing edge = t10861_l[t10863_i];
 				{
 					List<ColoredMarker> colored = edge.coloredMarkers;
 					for (int i = 0; i < colored.length; i++) {
@@ -108,10 +108,10 @@ abstract final class FlowchartRenderer {
 					}
 				}
 			}
-			List<FlowchartNodeDrawing> t10993_l = drawing.nodes;
-			int t10994_n = t10993_l.length;
-			for (int t10995_i = 0; t10995_i < t10994_n; t10995_i++) {
-				FlowchartNodeDrawing node = t10993_l[t10995_i];
+			List<FlowchartNodeDrawing> t10864_l = drawing.nodes;
+			int t10865_n = t10864_l.length;
+			for (int t10866_i = 0; t10866_i < t10865_n; t10866_i++) {
+				FlowchartNodeDrawing node = t10864_l[t10866_i];
 				{
 					FlowchartDrawing? subgraph = null;
 					if ((subgraph = node.subgraph) != null) {
@@ -137,18 +137,18 @@ abstract final class FlowchartRenderer {
 			return;
 		}
 		Map<String, MarkerDefinition> definitions = <String, MarkerDefinition>{};
-		List<MarkerDefinition> t10997_l = FlowchartRenderer.setMarkers(style);
-		int t10998_n = t10997_l.length;
-		for (int t10999_i = 0; t10999_i < t10998_n; t10999_i++) {
-			MarkerDefinition marker = t10997_l[t10999_i];
+		List<MarkerDefinition> t10868_l = FlowchartRenderer.setMarkers(style);
+		int t10869_n = t10868_l.length;
+		for (int t10870_i = 0; t10870_i < t10869_n; t10870_i++) {
+			MarkerDefinition marker = t10868_l[t10870_i];
 			{
 				definitions[EdgeMarkers.id(svgId, style.diagramType, marker)] = marker;
 			}
 		}
-		List<ColoredMarker> t11000_l = colored;
-		int t11001_n = t11000_l.length;
-		for (int t11002_i = 0; t11002_i < t11001_n; t11002_i++) {
-			ColoredMarker copy = t11000_l[t11002_i];
+		List<ColoredMarker> t10871_l = colored;
+		int t10872_n = t10871_l.length;
+		for (int t10873_i = 0; t10873_i < t10872_n; t10873_i++) {
+			ColoredMarker copy = t10871_l[t10873_i];
 			{
 				List<MarkerDefinition?> marker = List<MarkerDefinition?>.filled(1, null);
 				if (dictionaryTryGetValue<String, MarkerDefinition>(definitions, copy.baseId, marker, null)) {
@@ -159,10 +159,10 @@ abstract final class FlowchartRenderer {
 	}
 
 	static void writeSetMarkers(SvgWriter svg, String svgId, FlowchartStyle style) {
-		List<MarkerDefinition> t11003_l = FlowchartRenderer.setMarkers(style);
-		int t11004_n = t11003_l.length;
-		for (int t11005_i = 0; t11005_i < t11004_n; t11005_i++) {
-			MarkerDefinition marker = t11003_l[t11005_i];
+		List<MarkerDefinition> t10874_l = FlowchartRenderer.setMarkers(style);
+		int t10875_n = t10874_l.length;
+		for (int t10876_i = 0; t10876_i < t10875_n; t10876_i++) {
+			MarkerDefinition marker = t10874_l[t10876_i];
 			{
 				FlowchartRenderer.writeMarker(svg, marker, EdgeMarkers.id(svgId, style.diagramType, marker), style, null);
 			}
@@ -171,17 +171,17 @@ abstract final class FlowchartRenderer {
 
 	static List<MarkerDefinition> setMarkers(FlowchartStyle style) {
 		List<MarkerDefinition> markers = <MarkerDefinition>[];
-		List<String> t11006_l = EdgeMarkers.setsFor(style.markers, style.look == "neo");
-		int t11007_n = t11006_l.length;
-		for (int t11008_i = 0; t11008_i < t11007_n; t11008_i++) {
-			String name = t11006_l[t11008_i];
+		List<String> t10877_l = EdgeMarkers.setsFor(style.markers, style.look == "neo");
+		int t10878_n = t10877_l.length;
+		for (int t10879_i = 0; t10879_i < t10878_n; t10879_i++) {
+			String name = t10877_l[t10879_i];
 			{
 				MarkerSet? set = null;
 				if ((set = EdgeMarkers.findSet(name)) != null) {
-					List<MarkerDefinition> t11010_l = set!.markers;
-					int t11011_n = t11010_l.length;
-					for (int t11012_i = 0; t11012_i < t11011_n; t11012_i++) {
-						MarkerDefinition marker = t11010_l[t11012_i];
+					List<MarkerDefinition> t10881_l = set!.markers;
+					int t10882_n = t10881_l.length;
+					for (int t10883_i = 0; t10883_i < t10882_n; t10883_i++) {
+						MarkerDefinition marker = t10881_l[t10883_i];
 						{
 							markers.add(marker);
 						}
@@ -203,10 +203,10 @@ abstract final class FlowchartRenderer {
 			svg.writeAttributeStringString("class", "${cls!} ${style.diagramType}");
 		}
 		FlowchartRenderer.writeMarkerAttributes(svg, marker.attributes, style, null);
-		List<MarkerElement> t11014_l = marker.children;
-		int t11015_n = t11014_l.length;
-		for (int t11016_i = 0; t11016_i < t11015_n; t11016_i++) {
-			MarkerElement child = t11014_l[t11016_i];
+		List<MarkerElement> t10885_l = marker.children;
+		int t10886_n = t10885_l.length;
+		for (int t10887_i = 0; t10887_i < t10886_n; t10887_i++) {
+			MarkerElement child = t10885_l[t10887_i];
 			{
 				FlowchartRenderer.writeMarkerElement(svg, child, style, color);
 			}
@@ -222,12 +222,12 @@ abstract final class FlowchartRenderer {
 			return;
 		}
 		svg.startElementString(element.tag);
-		String t11017_p;
-		FlowchartRenderer.writeMarkerAttributes(svg, element.attributes, style, ((((t11017_p = element.tag) == "path") || (t11017_p == "circle")) || (t11017_p == "line")) ? color : null);
-		List<MarkerElement> t11018_l = element.children;
-		int t11019_n = t11018_l.length;
-		for (int t11020_i = 0; t11020_i < t11019_n; t11020_i++) {
-			MarkerElement child = t11018_l[t11020_i];
+		String t10888_p;
+		FlowchartRenderer.writeMarkerAttributes(svg, element.attributes, style, ((((t10888_p = element.tag) == "path") || (t10888_p == "circle")) || (t10888_p == "line")) ? color : null);
+		List<MarkerElement> t10889_l = element.children;
+		int t10890_n = t10889_l.length;
+		for (int t10891_i = 0; t10891_i < t10890_n; t10891_i++) {
+			MarkerElement child = t10889_l[t10891_i];
 			{
 				FlowchartRenderer.writeMarkerElement(svg, child, style, color);
 			}
@@ -247,10 +247,10 @@ abstract final class FlowchartRenderer {
 			return false;
 		}
 		bool has(List<MarkerAttribute> attributes, String name, ColoredMarker color) {
-			List<MarkerAttribute> t11021_l = attributes;
-			int t11022_n = t11021_l.length;
-			for (int t11023_i = 0; t11023_i < t11022_n; t11023_i++) {
-				MarkerAttribute attribute = t11021_l[t11023_i];
+			List<MarkerAttribute> t10892_l = attributes;
+			int t10893_n = t10892_l.length;
+			for (int t10894_i = 0; t10894_i < t10893_n; t10894_i++) {
+				MarkerAttribute attribute = t10892_l[t10894_i];
 				{
 					if ((attribute.name == name) && (attribute.isStyle || (!((attribute.name == "stroke") || (color.fill && (attribute.name == "fill")))))) {
 						return true;
@@ -259,19 +259,19 @@ abstract final class FlowchartRenderer {
 			}
 			return false;
 		}
-		List<bool> t11024_a = List<bool>.of([true, false], growable: false);
-		int t11025_o = 0;
-		int t11026_n = 2;
-		for (int t11027_i = 0; t11027_i < t11026_n; t11027_i++) {
-			bool styles = t11024_a[t11025_o + t11027_i];
+		List<bool> t10895_a = List<bool>.of([true, false], growable: false);
+		int t10896_o = 0;
+		int t10897_n = 2;
+		for (int t10898_i = 0; t10898_i < t10897_n; t10898_i++) {
+			bool styles = t10895_a[t10896_o + t10898_i];
 			{
 				for (int i = 0; i < attributes.length; i++) {
 					MarkerAttribute attribute = attributes[i];
 					if (((attribute.isStyle != styles) || written(attributes, i, styles)) || (((!attribute.isStyle) && (color != null)) && ((attribute.name == "stroke") || (color!.fill && (attribute.name == "fill"))))) {
 						continue;
 					}
-					int t11028_s;
-					String value = ((t11028_s = attribute.theme) == 2) ? (style.nodeFill ?? attribute.value) : ((t11028_s == 3) ? (style.lineColor ?? attribute.value) : ((t11028_s == 1) ? (style.markerStrokeWidth ?? attribute.value) : attribute.value));
+					int t10899_s;
+					String value = ((t10899_s = attribute.theme) == 2) ? (style.nodeFill ?? attribute.value) : ((t10899_s == 3) ? (style.lineColor ?? attribute.value) : ((t10899_s == 1) ? (style.markerStrokeWidth ?? attribute.value) : attribute.value));
 					FlowchartRenderer.writeChecked(svg, attribute.name, value);
 				}
 			}
@@ -291,10 +291,10 @@ abstract final class FlowchartRenderer {
 		svg.writeAttributeStringString("class", "root");
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "clusters");
-		List<FlowchartClusterDrawing> t11029_l = drawing.clusters;
-		int t11030_n = t11029_l.length;
-		for (int t11031_i = 0; t11031_i < t11030_n; t11031_i++) {
-			FlowchartClusterDrawing cluster = t11029_l[t11031_i];
+		List<FlowchartClusterDrawing> t10900_l = drawing.clusters;
+		int t10901_n = t10900_l.length;
+		for (int t10902_i = 0; t10902_i < t10901_n; t10902_i++) {
+			FlowchartClusterDrawing cluster = t10900_l[t10902_i];
 			{
 				checkpoint.check(0, 0);
 				svg.beginLayer(cluster.id);
@@ -307,10 +307,10 @@ abstract final class FlowchartRenderer {
 		svg.endElement();
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "edgePaths");
-		List<FlowchartEdgeDrawing> t11032_l = drawing.edges;
-		int t11033_n = t11032_l.length;
-		for (int t11034_i = 0; t11034_i < t11033_n; t11034_i++) {
-			FlowchartEdgeDrawing edge = t11032_l[t11034_i];
+		List<FlowchartEdgeDrawing> t10903_l = drawing.edges;
+		int t10904_n = t10903_l.length;
+		for (int t10905_i = 0; t10905_i < t10904_n; t10905_i++) {
+			FlowchartEdgeDrawing edge = t10903_l[t10905_i];
 			{
 				checkpoint.check(0, 0);
 				bool animated = (edge.pathData.length > 0) && FlowchartRenderer.startAnimated(svg, (animation == null) ? null : animation!.classOf(edge.id, 0));
@@ -327,14 +327,14 @@ abstract final class FlowchartRenderer {
 		svg.endElement();
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "edgeLabels");
-		List<FlowchartEdgeDrawing> t11035_l = drawing.edges;
-		int t11036_n = t11035_l.length;
-		for (int t11037_i = 0; t11037_i < t11036_n; t11037_i++) {
-			FlowchartEdgeDrawing edge = t11035_l[t11037_i];
+		List<FlowchartEdgeDrawing> t10906_l = drawing.edges;
+		int t10907_n = t10906_l.length;
+		for (int t10908_i = 0; t10908_i < t10907_n; t10908_i++) {
+			FlowchartEdgeDrawing edge = t10906_l[t10908_i];
 			{
 				checkpoint.check(0, 0);
-				FlowchartLabelBox? t11038_p;
-				bool animated = ((((t11038_p = edge.label) != null) && (t11038_p!.hasText == true)) || FlowchartRenderer.terminalHasText(edge)) && FlowchartRenderer.startAnimated(svg, (animation == null) ? null : animation!.classOf(edge.id, 0));
+				FlowchartLabelBox? t10909_p;
+				bool animated = ((((t10909_p = edge.label) != null) && (t10909_p!.hasText == true)) || FlowchartRenderer.terminalHasText(edge)) && FlowchartRenderer.startAnimated(svg, (animation == null) ? null : animation!.classOf(edge.id, 0));
 				FlowchartRenderer.writeEdgeLabel(svg, edge, style, null);
 				FlowchartRenderer.endAnimated(svg, animated);
 			}
@@ -349,18 +349,18 @@ abstract final class FlowchartRenderer {
 		FlowchartRenderer.writeReplicas(svg, drawing, states);
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "nodes");
-		List<FlowchartNodeDrawing> t11041_l = drawing.backgrounds;
-		int t11042_n = t11041_l.length;
-		for (int t11043_i = 0; t11043_i < t11042_n; t11043_i++) {
-			FlowchartNodeDrawing background = t11041_l[t11043_i];
+		List<FlowchartNodeDrawing> t10912_l = drawing.backgrounds;
+		int t10913_n = t10912_l.length;
+		for (int t10914_i = 0; t10914_i < t10913_n; t10914_i++) {
+			FlowchartNodeDrawing background = t10912_l[t10914_i];
 			{
 				FlowchartRenderer.writeNode(svg, background, svgId, style, pictures, checkpoint, null, null, null, null);
 			}
 		}
-		List<FlowchartNodeDrawing> t11044_l = drawing.nodes;
-		int t11045_n = t11044_l.length;
-		for (int t11046_i = 0; t11046_i < t11045_n; t11046_i++) {
-			FlowchartNodeDrawing node = t11044_l[t11046_i];
+		List<FlowchartNodeDrawing> t10915_l = drawing.nodes;
+		int t10916_n = t10915_l.length;
+		for (int t10917_i = 0; t10917_i < t10916_n; t10917_i++) {
+			FlowchartNodeDrawing node = t10915_l[t10917_i];
 			{
 				checkpoint.check(0, 0);
 				bool animated = ((((node != null) && (node.subgraph == null)) && (node.isDummy == false)) && (node.geometry != null)) && FlowchartRenderer.startAnimated(svg, (animation == null) ? null : animation!.classOf(node.id, 0));
@@ -381,10 +381,10 @@ abstract final class FlowchartRenderer {
 		}
 		svg.startElementSvgName(SvgName.G);
 		svg.writeAttributeSvgNameString(SvgName.Class, "stm-states");
-		List<FlowchartNodeDrawing> t11053_l = drawing.nodes;
-		int t11054_n = t11053_l.length;
-		for (int t11055_i = 0; t11055_i < t11054_n; t11055_i++) {
-			FlowchartNodeDrawing node = t11053_l[t11055_i];
+		List<FlowchartNodeDrawing> t10924_l = drawing.nodes;
+		int t10925_n = t10924_l.length;
+		for (int t10926_i = 0; t10926_i < t10925_n; t10926_i++) {
+			FlowchartNodeDrawing node = t10924_l[t10926_i];
 			{
 				ShapeGeometry? geometry = null;
 				if ((((node != null) && (node.subgraph == null)) && (node.isDummy == false)) && ((geometry = node.geometry) != null)) {
@@ -400,10 +400,10 @@ abstract final class FlowchartRenderer {
 			return;
 		}
 		bool draws = false;
-		List<FlowchartEdgeDrawing> t11059_l = drawing.edges;
-		int t11060_n = t11059_l.length;
-		for (int t11061_i = 0; t11061_i < t11060_n; t11061_i++) {
-			FlowchartEdgeDrawing edge = t11059_l[t11061_i];
+		List<FlowchartEdgeDrawing> t10930_l = drawing.edges;
+		int t10931_n = t10930_l.length;
+		for (int t10932_i = 0; t10932_i < t10931_n; t10932_i++) {
+			FlowchartEdgeDrawing edge = t10930_l[t10932_i];
 			{
 				if (messages!.drawsTokens(FlowchartRenderer.elementId(edge, edgeIdPrefix))) {
 					draws = true;
@@ -416,10 +416,10 @@ abstract final class FlowchartRenderer {
 		}
 		svg.startElementSvgName(SvgName.G);
 		svg.writeAttributeSvgNameString(SvgName.Class, "stm-tokens");
-		List<FlowchartEdgeDrawing> t11062_l = drawing.edges;
-		int t11063_n = t11062_l.length;
-		for (int t11064_i = 0; t11064_i < t11063_n; t11064_i++) {
-			FlowchartEdgeDrawing edge = t11062_l[t11064_i];
+		List<FlowchartEdgeDrawing> t10933_l = drawing.edges;
+		int t10934_n = t10933_l.length;
+		for (int t10935_i = 0; t10935_i < t10934_n; t10935_i++) {
+			FlowchartEdgeDrawing edge = t10933_l[t10935_i];
 			{
 				messages!.writeTokens(svg, FlowchartRenderer.elementId(edge, edgeIdPrefix));
 			}
@@ -433,10 +433,10 @@ abstract final class FlowchartRenderer {
 		}
 		svg.startElementSvgName(SvgName.G);
 		svg.writeAttributeSvgNameString(SvgName.Class, "stm-replicas");
-		List<FlowchartNodeDrawing> t11068_l = drawing.nodes;
-		int t11069_n = t11068_l.length;
-		for (int t11070_i = 0; t11070_i < t11069_n; t11070_i++) {
-			FlowchartNodeDrawing node = t11068_l[t11070_i];
+		List<FlowchartNodeDrawing> t10939_l = drawing.nodes;
+		int t10940_n = t10939_l.length;
+		for (int t10941_i = 0; t10941_i < t10940_n; t10941_i++) {
+			FlowchartNodeDrawing node = t10939_l[t10941_i];
 			{
 				ShapeGeometry? geometry = null;
 				if ((((node != null) && (node.subgraph == null)) && (node.isDummy == false)) && ((geometry = node.geometry) != null)) {
@@ -448,10 +448,10 @@ abstract final class FlowchartRenderer {
 	}
 
 	static bool terminalHasText(FlowchartEdgeDrawing edge) {
-		List<FlowchartTerminalLabel> t11074_l = edge.terminals;
-		int t11075_n = t11074_l.length;
-		for (int t11076_i = 0; t11076_i < t11075_n; t11076_i++) {
-			FlowchartTerminalLabel terminal = t11074_l[t11076_i];
+		List<FlowchartTerminalLabel> t10945_l = edge.terminals;
+		int t10946_n = t10945_l.length;
+		for (int t10947_i = 0; t10947_i < t10946_n; t10947_i++) {
+			FlowchartTerminalLabel terminal = t10945_l[t10947_i];
 			{
 				if (terminal.label.hasText) {
 					return true;
@@ -471,25 +471,25 @@ abstract final class FlowchartRenderer {
 
 	static AnimationTarget targetOf(FlowchartDrawing root, FlowchartStyle style, AnimationElement element) {
 		FlowchartEdgeDrawing? edge = null;
-		int t11077_s;
-		return ((t11077_s = element.kind) == 0) ? (AnimationTarget.ofStringStringStringDouble(style.nodeFill, style.nodeStroke, null, 1.0)) : ((t11077_s == 1) ? (AnimationTarget.ofStringStringStringDouble(style.clusterFill, style.clusterStroke, null, 1.0)) : (((edge = FlowchartRenderer.edgeOf(root, element.id)) != null) ? (AnimationTarget.ofStringStringStringDouble(null, edge!.strokePaint ?? style.lineColor, edge!.pathData, edge!.invisible ? 0.0 : (edge!.thick ? 3.5 : 1.0))) : (AnimationTarget.ofStringStringStringDouble(null, style.lineColor, null, 1.0))));
+		int t10948_s;
+		return ((t10948_s = element.kind) == 0) ? (AnimationTarget.ofStringStringStringDouble(style.nodeFill, style.nodeStroke, null, 1.0)) : ((t10948_s == 1) ? (AnimationTarget.ofStringStringStringDouble(style.clusterFill, style.clusterStroke, null, 1.0)) : (((edge = FlowchartRenderer.edgeOf(root, element.id)) != null) ? (AnimationTarget.ofStringStringStringDouble(null, edge!.strokePaint ?? style.lineColor, edge!.pathData, edge!.invisible ? 0.0 : (edge!.thick ? 3.5 : 1.0))) : (AnimationTarget.ofStringStringStringDouble(null, style.lineColor, null, 1.0))));
 	}
 
 	static FlowchartEdgeDrawing? edgeOf(FlowchartDrawing drawing, String id) {
-		List<FlowchartEdgeDrawing> t11079_l = drawing.edges;
-		int t11080_n = t11079_l.length;
-		for (int t11081_i = 0; t11081_i < t11080_n; t11081_i++) {
-			FlowchartEdgeDrawing edge = t11079_l[t11081_i];
+		List<FlowchartEdgeDrawing> t10950_l = drawing.edges;
+		int t10951_n = t10950_l.length;
+		for (int t10952_i = 0; t10952_i < t10951_n; t10952_i++) {
+			FlowchartEdgeDrawing edge = t10950_l[t10952_i];
 			{
 				if (edge.id == id) {
 					return edge;
 				}
 			}
 		}
-		List<FlowchartNodeDrawing> t11082_l = drawing.nodes;
-		int t11083_n = t11082_l.length;
-		for (int t11084_i = 0; t11084_i < t11083_n; t11084_i++) {
-			FlowchartNodeDrawing node = t11082_l[t11084_i];
+		List<FlowchartNodeDrawing> t10953_l = drawing.nodes;
+		int t10954_n = t10953_l.length;
+		for (int t10955_i = 0; t10955_i < t10954_n; t10955_i++) {
+			FlowchartNodeDrawing node = t10953_l[t10955_i];
 			{
 				FlowchartDrawing? subgraph = null;
 				FlowchartEdgeDrawing? found = null;
@@ -503,12 +503,12 @@ abstract final class FlowchartRenderer {
 
 	static AttentionPlace? placeOf(FlowchartDrawing drawing, AnimationElement element, double dx, double dy) {
 		ShapePoint offset = ShapePoint.ofDoubleDouble(dx, dy);
-		int t11087_s = element.kind;
-		if (t11087_s == 0) {
-			List<FlowchartNodeDrawing> t11088_l = drawing.nodes;
-			int t11089_n = t11088_l.length;
-			for (int t11090_i = 0; t11090_i < t11089_n; t11090_i++) {
-				FlowchartNodeDrawing node = t11088_l[t11090_i];
+		int t10958_s = element.kind;
+		if (t10958_s == 0) {
+			List<FlowchartNodeDrawing> t10959_l = drawing.nodes;
+			int t10960_n = t10959_l.length;
+			for (int t10961_i = 0; t10961_i < t10960_n; t10961_i++) {
+				FlowchartNodeDrawing node = t10959_l[t10961_i];
 				{
 					ShapeGeometry? geometry = null;
 					if (((((node != null) && (node.subgraph == null)) && (node.isDummy == false)) && ((geometry = node.geometry) != null)) && (node.id == element.id)) {
@@ -517,11 +517,11 @@ abstract final class FlowchartRenderer {
 					}
 				}
 			}
-		} else if (t11087_s == 1) {
-			List<FlowchartClusterDrawing> t11094_l = drawing.clusters;
-			int t11095_n = t11094_l.length;
-			for (int t11096_i = 0; t11096_i < t11095_n; t11096_i++) {
-				FlowchartClusterDrawing cluster = t11094_l[t11096_i];
+		} else if (t10958_s == 1) {
+			List<FlowchartClusterDrawing> t10965_l = drawing.clusters;
+			int t10966_n = t10965_l.length;
+			for (int t10967_i = 0; t10967_i < t10966_n; t10967_i++) {
+				FlowchartClusterDrawing cluster = t10965_l[t10967_i];
 				{
 					if (cluster.id == element.id) {
 						ShapeBounds box = (ShapeBounds.ofDoubleDoubleDoubleDouble(cluster.x, cluster.y, cluster.x + cluster.width, cluster.y + cluster.height)).offset(offset);
@@ -529,24 +529,24 @@ abstract final class FlowchartRenderer {
 					}
 				}
 			}
-			List<FlowchartNodeDrawing> t11097_l = drawing.nodes;
-			int t11098_n = t11097_l.length;
-			for (int t11099_i = 0; t11099_i < t11098_n; t11099_i++) {
-				FlowchartNodeDrawing node = t11097_l[t11099_i];
+			List<FlowchartNodeDrawing> t10968_l = drawing.nodes;
+			int t10969_n = t10968_l.length;
+			for (int t10970_i = 0; t10970_i < t10969_n; t10970_i++) {
+				FlowchartNodeDrawing node = t10968_l[t10970_i];
 				{
 					FlowchartDrawing? extracted = null;
-					ShapeBounds t11101_p = ShapeBounds();
-					if ((((extracted = node.subgraph) != null) && (node.id == element.id)) && ((t11101_p = extracted!.bounds()).isEmpty == false)) {
-						ShapeBounds box = t11101_p.offset(ShapePoint.ofDoubleDouble(node.x + dx, node.y + dy));
+					ShapeBounds t10972_p = ShapeBounds();
+					if ((((extracted = node.subgraph) != null) && (node.id == element.id)) && ((t10972_p = extracted!.bounds()).isEmpty == false)) {
+						ShapeBounds box = t10972_p.offset(ShapePoint.ofDoubleDouble(node.x + dx, node.y + dy));
 						return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(box, box, null);
 					}
 				}
 			}
 		} else {
-			List<FlowchartEdgeDrawing> t11103_l = drawing.edges;
-			int t11104_n = t11103_l.length;
-			for (int t11105_i = 0; t11105_i < t11104_n; t11105_i++) {
-				FlowchartEdgeDrawing edge = t11103_l[t11105_i];
+			List<FlowchartEdgeDrawing> t10974_l = drawing.edges;
+			int t10975_n = t10974_l.length;
+			for (int t10976_i = 0; t10976_i < t10975_n; t10976_i++) {
+				FlowchartEdgeDrawing edge = t10974_l[t10976_i];
 				{
 					if ((edge.id != element.id) || edge.invisible) {
 						continue;
@@ -560,9 +560,9 @@ abstract final class FlowchartRenderer {
 						anchor = ShapeBounds.ofDoubleDoubleDoubleDouble(edge.labelX, edge.labelY, edge.labelX, edge.labelY);
 					} else {
 						PathSampler? sampler = null;
-						PathPoint? t11109_p = null;
-						if (((sampler = PathSampler.read(edge.pathData)) != null) && ((t11109_p = sampler!.pointAtLength(sampler!.totalLength / 2.0)) != null)) {
-							anchor = ShapeBounds.ofDoubleDoubleDoubleDouble(t11109_p!.x, t11109_p!.y, t11109_p!.x, t11109_p!.y);
+						PathPoint? t10980_p = null;
+						if (((sampler = PathSampler.read(edge.pathData)) != null) && ((t10980_p = sampler!.pointAtLength(sampler!.totalLength / 2.0)) != null)) {
+							anchor = ShapeBounds.ofDoubleDoubleDoubleDouble(t10980_p!.x, t10980_p!.y, t10980_p!.x, t10980_p!.y);
 						} else {
 							anchor = box;
 						}
@@ -571,15 +571,15 @@ abstract final class FlowchartRenderer {
 				}
 			}
 		}
-		List<FlowchartNodeDrawing> t11110_l = drawing.nodes;
-		int t11111_n = t11110_l.length;
-		for (int t11112_i = 0; t11112_i < t11111_n; t11112_i++) {
-			FlowchartNodeDrawing node = t11110_l[t11112_i];
+		List<FlowchartNodeDrawing> t10981_l = drawing.nodes;
+		int t10982_n = t10981_l.length;
+		for (int t10983_i = 0; t10983_i < t10982_n; t10983_i++) {
+			FlowchartNodeDrawing node = t10981_l[t10983_i];
 			{
 				FlowchartDrawing? subgraph = null;
-				AttentionPlace? t11114_p = null;
-				if (((subgraph = node.subgraph) != null) && ((t11114_p = FlowchartRenderer.placeOf(subgraph!, element, dx + node.x, dy + node.y)) != null)) {
-					return t11114_p!;
+				AttentionPlace? t10985_p = null;
+				if (((subgraph = node.subgraph) != null) && ((t10985_p = FlowchartRenderer.placeOf(subgraph!, element, dx + node.x, dy + node.y)) != null)) {
+					return t10985_p!;
 				}
 			}
 		}
@@ -588,8 +588,8 @@ abstract final class FlowchartRenderer {
 
 	static void renderBlock(FlowchartDrawing drawing, FlowchartStyle style, SvgWriter svg, String svgId, Checkpoint checkpoint, MermaidStyles? styles, String edgeIdPrefix, AnimationStylesheet? animation, StateDrawing? states, MessageDrawing? messages) {
 		void writeBlockEdgeLabel(FlowchartEdgeDrawing edge, String id) {
-			FlowchartLabelBox? t11115_p = null;
-			bool animated = ((animation != null) && ((((t11115_p = edge.label) != null) && (t11115_p!.hasText == true)) || FlowchartRenderer.terminalHasText(edge))) && FlowchartRenderer.startAnimated(svg, animation!.classOf(id, 0));
+			FlowchartLabelBox? t10986_p = null;
+			bool animated = ((animation != null) && ((((t10986_p = edge.label) != null) && (t10986_p!.hasText == true)) || FlowchartRenderer.terminalHasText(edge))) && FlowchartRenderer.startAnimated(svg, animation!.classOf(id, 0));
 			FlowchartRenderer.writeEdgeLabel(svg, edge, style, id);
 			FlowchartRenderer.endAnimated(svg, animated);
 		}
@@ -608,10 +608,10 @@ abstract final class FlowchartRenderer {
 		if (states != null) {
 			FlowchartRenderer.writeReplicas(svg, drawing, states!);
 		}
-		List<FlowchartNodeDrawing> t11119_l = drawing.nodes;
-		int t11120_n = t11119_l.length;
-		for (int t11121_i = 0; t11121_i < t11120_n; t11121_i++) {
-			FlowchartNodeDrawing node = t11119_l[t11121_i];
+		List<FlowchartNodeDrawing> t10990_l = drawing.nodes;
+		int t10991_n = t10990_l.length;
+		for (int t10992_i = 0; t10992_i < t10991_n; t10992_i++) {
+			FlowchartNodeDrawing node = t10990_l[t10992_i];
 			{
 				checkpoint.check(0, 0);
 				bool animated = ((((node != null) && (node.subgraph == null)) && (node.isDummy == false)) && (node.geometry != null)) && FlowchartRenderer.startAnimated(svg, (animation == null) ? null : animation!.classOf(node.id, 0));
@@ -619,13 +619,13 @@ abstract final class FlowchartRenderer {
 				FlowchartRenderer.endAnimated(svg, animated);
 			}
 		}
-		EdgeLabelBackground? t11125_p;
-		bool labelsLast = ((t11125_p = style.edgeLabelBackground) != null) && (t11125_p!.opaque == true);
+		EdgeLabelBackground? t10996_p;
+		bool labelsLast = (((t10996_p = style.edgeLabelBackground) != null) && (t10996_p!.opaque == true)) || (t10996_p is EdgeLabelTag);
 		bool named = (((animation != null) || (states != null)) || (messages != null)) || svg.recordsLayers;
-		List<FlowchartEdgeDrawing> t11127_l = drawing.edges;
-		int t11128_n = t11127_l.length;
-		for (int t11129_i = 0; t11129_i < t11128_n; t11129_i++) {
-			FlowchartEdgeDrawing edge = t11127_l[t11129_i];
+		List<FlowchartEdgeDrawing> t10998_l = drawing.edges;
+		int t10999_n = t10998_l.length;
+		for (int t11000_i = 0; t11000_i < t10999_n; t11000_i++) {
+			FlowchartEdgeDrawing edge = t10998_l[t11000_i];
 			{
 				checkpoint.check(0, 0);
 				String id = named ? FlowchartRenderer.elementId(edge, edgeIdPrefix) : edge.id;
@@ -644,10 +644,10 @@ abstract final class FlowchartRenderer {
 			}
 		}
 		if (labelsLast) {
-			List<FlowchartEdgeDrawing> t11130_l = drawing.edges;
-			int t11131_n = t11130_l.length;
-			for (int t11132_i = 0; t11132_i < t11131_n; t11132_i++) {
-				FlowchartEdgeDrawing edge = t11130_l[t11132_i];
+			List<FlowchartEdgeDrawing> t11001_l = drawing.edges;
+			int t11002_n = t11001_l.length;
+			for (int t11003_i = 0; t11003_i < t11002_n; t11003_i++) {
+				FlowchartEdgeDrawing edge = t11001_l[t11003_i];
 				{
 					checkpoint.check(0, 0);
 					writeBlockEdgeLabel(edge, named ? FlowchartRenderer.elementId(edge, edgeIdPrefix) : edge.id);
@@ -668,10 +668,10 @@ abstract final class FlowchartRenderer {
 	static void writeEdgeLabel(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartStyle style, String? layer) {
 		svg.beginLayer(layer ?? edge.id);
 		FlowchartRenderer.writeCentreLabel(svg, edge, style);
-		List<FlowchartTerminalLabel> t11133_l = edge.terminals;
-		int t11134_n = t11133_l.length;
-		for (int t11135_i = 0; t11135_i < t11134_n; t11135_i++) {
-			FlowchartTerminalLabel terminal = t11133_l[t11135_i];
+		List<FlowchartTerminalLabel> t11004_l = edge.terminals;
+		int t11005_n = t11004_l.length;
+		for (int t11006_i = 0; t11006_i < t11005_n; t11006_i++) {
+			FlowchartTerminalLabel terminal = t11004_l[t11006_i];
 			{
 				if (!terminal.label.hasText) {
 					continue;
@@ -706,20 +706,26 @@ abstract final class FlowchartRenderer {
 		svg.writeAttributeSvgNameString(SvgName.Class, "label");
 		svg.writeAttributeSvgNameString(SvgName.DataId, edge.id);
 		svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate((-label!.width) / 2.0, (-label!.height) / 2.0), 0);
-		EdgeLabelBackground? html = null;
-		if (((html = style.edgeLabelBackground) != null) && (html!.html == true)) {
-			for (int layer = 0; layer < html!.layers; layer++) {
-				FlowchartRenderer.writeLabelBox(svg, label!, html!.paint);
-			}
+		EdgeLabelTag? tag = null;
+		EdgeLabelBackground? t11011_p;
+		if ((tag = ((t11011_p = style.edgeLabelBackground) is EdgeLabelTag) ? (t11011_p as EdgeLabelTag?) : null) != null) {
+			FlowchartRenderer.writeLabelTag(svg, label!, tag!);
 		} else {
-			EdgeLabelBackground? background = null;
-			if ((background = style.edgeLabelBackground) != null) {
-				svg.startElementString("rect");
-				svg.writeAttributeStringString("class", "background");
-				svg.writeAttributeStringDouble("width", label!.width);
-				svg.writeAttributeStringDouble("height", label!.height);
-				FlowchartRenderer.paintSvgWriterStringString(svg, "fill", background!.paint);
-				svg.endElement();
+			EdgeLabelBackground? html = null;
+			if (((html = style.edgeLabelBackground) != null) && (html!.html == true)) {
+				for (int layer = 0; layer < html!.layers; layer++) {
+					FlowchartRenderer.writeLabelBox(svg, label!, html!.paint);
+				}
+			} else {
+				EdgeLabelBackground? background = null;
+				if ((background = style.edgeLabelBackground) != null) {
+					svg.startElementString("rect");
+					svg.writeAttributeStringString("class", "background");
+					svg.writeAttributeStringDouble("width", label!.width);
+					svg.writeAttributeStringDouble("height", label!.height);
+					FlowchartRenderer.paintSvgWriterStringString(svg, "fill", background!.paint);
+					svg.endElement();
+				}
 			}
 		}
 		FlowchartRenderer.writeText(svg, label!, style, "edgeLabel", style.edgeLabelFontSize, false);
@@ -746,16 +752,77 @@ abstract final class FlowchartRenderer {
 		svg.endElement();
 	}
 
+	static void writeLabelTag(SvgWriter svg, FlowchartLabelBox label, EdgeLabelTag tag) {
+		double left = -8.0;
+		double top = -4.0;
+		double right = label.width + 8.0;
+		double bottom = label.height + 4.0;
+		double r = math.min(6.0, math.min(right - left, bottom - top) / 2.0);
+		svg.startElementString("path");
+		svg.writeAttributeStringString("class", "labelTag");
+		SvgValueHandler t11016_h = SvgValueHandler.ofIntIntSvgWriter(47, 22, svg);
+		t11016_h.appendLiteral("M");
+		t11016_h.appendFormattedDouble(left + r);
+		t11016_h.appendLiteral(",");
+		t11016_h.appendFormattedDouble(top);
+		t11016_h.appendLiteral("H");
+		t11016_h.appendFormattedDouble(right - r);
+		t11016_h.appendLiteral("A");
+		t11016_h.appendFormattedDouble(r);
+		t11016_h.appendLiteral(",");
+		t11016_h.appendFormattedDouble(r);
+		t11016_h.appendLiteral(" 0 0 1 ");
+		t11016_h.appendFormattedDouble(right);
+		t11016_h.appendLiteral(",");
+		t11016_h.appendFormattedDouble(top + r);
+		t11016_h.appendLiteral("V");
+		t11016_h.appendFormattedDouble(bottom - r);
+		t11016_h.appendLiteral("A");
+		t11016_h.appendFormattedDouble(r);
+		t11016_h.appendLiteral(",");
+		t11016_h.appendFormattedDouble(r);
+		t11016_h.appendLiteral(" 0 0 1 ");
+		t11016_h.appendFormattedDouble(right - r);
+		t11016_h.appendLiteral(",");
+		t11016_h.appendFormattedDouble(bottom);
+		t11016_h.appendLiteral("H");
+		t11016_h.appendFormattedDouble(left + r);
+		t11016_h.appendLiteral("A");
+		t11016_h.appendFormattedDouble(r);
+		t11016_h.appendLiteral(",");
+		t11016_h.appendFormattedDouble(r);
+		t11016_h.appendLiteral(" 0 0 1 ");
+		t11016_h.appendFormattedDouble(left);
+		t11016_h.appendLiteral(",");
+		t11016_h.appendFormattedDouble(bottom - r);
+		t11016_h.appendLiteral("V");
+		t11016_h.appendFormattedDouble(top + r);
+		t11016_h.appendLiteral("A");
+		t11016_h.appendFormattedDouble(r);
+		t11016_h.appendLiteral(",");
+		t11016_h.appendFormattedDouble(r);
+		t11016_h.appendLiteral(" 0 0 1 ");
+		t11016_h.appendFormattedDouble(left + r);
+		t11016_h.appendLiteral(",");
+		t11016_h.appendFormattedDouble(top);
+		t11016_h.appendLiteral("Z");
+		svg.writeAttributeStringSvgValueHandler("d", t11016_h);
+		FlowchartRenderer.paintSvgWriterStringString(svg, "fill", tag.fill);
+		FlowchartRenderer.paintSvgWriterStringString(svg, "stroke", tag.stroke);
+		svg.writeAttributeStringDouble("stroke-width", 1.0);
+		svg.endElement();
+	}
+
 	static void writeLabelBox(SvgWriter svg, FlowchartLabelBox label, String paint) {
 		svg.startElementString("path");
 		svg.writeAttributeStringString("class", "labelBkg");
-		SvgValueHandler t11144_h = SvgValueHandler.ofIntIntSvgWriter(9, 2, svg);
-		t11144_h.appendLiteral("M0,0H");
-		t11144_h.appendFormattedDouble(label.width);
-		t11144_h.appendLiteral("V");
-		t11144_h.appendFormattedDouble(label.height);
-		t11144_h.appendLiteral("H0Z");
-		svg.writeAttributeStringSvgValueHandler("d", t11144_h);
+		SvgValueHandler t11017_h = SvgValueHandler.ofIntIntSvgWriter(9, 2, svg);
+		t11017_h.appendLiteral("M0,0H");
+		t11017_h.appendFormattedDouble(label.width);
+		t11017_h.appendLiteral("V");
+		t11017_h.appendFormattedDouble(label.height);
+		t11017_h.appendLiteral("H0Z");
+		svg.writeAttributeStringSvgValueHandler("d", t11017_h);
 		FlowchartRenderer.paintSvgWriterStringString(svg, "fill", paint);
 		svg.endElement();
 	}
@@ -763,13 +830,13 @@ abstract final class FlowchartRenderer {
 	static void writeCluster(SvgWriter svg, FlowchartClusterDrawing cluster, String svgId, FlowchartStyle style) {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", FlowchartRenderer.withStyleClass(cluster.classes, cluster.styleClass));
-		SvgValueHandler t11145_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
-		t11145_h.appendFormattedString(svgId);
-		t11145_h.appendLiteral("-");
-		t11145_h.appendFormattedString(cluster.domId);
-		svg.writeAttributeStringSvgValueHandler("id", t11145_h);
-		String t11146_p;
-		if ((((t11146_p = cluster.shape) == "rect") || (t11146_p == "roundedWithTitle")) || (t11146_p == "swimlane")) {
+		SvgValueHandler t11018_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
+		t11018_h.appendFormattedString(svgId);
+		t11018_h.appendLiteral("-");
+		t11018_h.appendFormattedString(cluster.domId);
+		svg.writeAttributeStringSvgValueHandler("id", t11018_h);
+		String t11019_p;
+		if ((((t11019_p = cluster.shape) == "rect") || (t11019_p == "roundedWithTitle")) || (t11019_p == "swimlane")) {
 			svg.writeAttributeStringString("data-id", cluster.id);
 		}
 		if (cluster.shape != "noteGroup") {
@@ -835,17 +902,17 @@ abstract final class FlowchartRenderer {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", (cluster.shape == "swimlane") ? "cluster-label swimlane-label" : "cluster-label");
 		if (cluster.labelTurned) {
-			SvgValueHandler t11149_h = SvgValueHandler.ofIntIntSvgWriter(39, 4, svg);
-			t11149_h.appendLiteral("translate(");
-			t11149_h.appendFormattedDouble(cluster.labelX);
-			t11149_h.appendLiteral(", ");
-			t11149_h.appendFormattedDouble(cluster.labelY);
-			t11149_h.appendLiteral(") rotate(-90) translate(");
-			t11149_h.appendFormattedDouble((-cluster.label.width) / 2.0);
-			t11149_h.appendLiteral(", ");
-			t11149_h.appendFormattedDouble((-cluster.label.height) / 2.0);
-			t11149_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("transform", t11149_h);
+			SvgValueHandler t11022_h = SvgValueHandler.ofIntIntSvgWriter(39, 4, svg);
+			t11022_h.appendLiteral("translate(");
+			t11022_h.appendFormattedDouble(cluster.labelX);
+			t11022_h.appendLiteral(", ");
+			t11022_h.appendFormattedDouble(cluster.labelY);
+			t11022_h.appendLiteral(") rotate(-90) translate(");
+			t11022_h.appendFormattedDouble((-cluster.label.width) / 2.0);
+			t11022_h.appendLiteral(", ");
+			t11022_h.appendFormattedDouble((-cluster.label.height) / 2.0);
+			t11022_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("transform", t11022_h);
 		} else {
 			svg.writeAttributeStringT<SvgTranslate>("transform", FlowchartRenderer.translate(cluster.labelX, cluster.labelY));
 		}
@@ -898,26 +965,26 @@ abstract final class FlowchartRenderer {
 	}
 
 	static void writeLane(SvgWriter svg, FlowchartClusterDrawing cluster, FlowchartStyle style) {
-		SwimlaneBand? t11150_p;
-		if ((t11150_p = cluster.laneBody) != null) {
+		SwimlaneBand? t11023_p;
+		if ((t11023_p = cluster.laneBody) != null) {
 			svg.startElementString("rect");
 			svg.writeAttributeStringString("class", "swimlane-body");
-			svg.writeAttributeStringDouble("x", t11150_p!.x);
-			svg.writeAttributeStringDouble("y", t11150_p!.y);
-			svg.writeAttributeStringDouble("width", t11150_p!.width);
-			svg.writeAttributeStringDouble("height", t11150_p!.height);
+			svg.writeAttributeStringDouble("x", t11023_p!.x);
+			svg.writeAttributeStringDouble("y", t11023_p!.y);
+			svg.writeAttributeStringDouble("width", t11023_p!.width);
+			svg.writeAttributeStringDouble("height", t11023_p!.height);
 			svg.writeAttributeStringString("fill", "none");
 			FlowchartRenderer.paintSvgWriterStringString(svg, "stroke", style.clusterStroke);
 			svg.endElement();
 		}
-		SwimlaneBand? t11151_p;
-		if ((t11151_p = cluster.laneTitle) != null) {
+		SwimlaneBand? t11024_p;
+		if ((t11024_p = cluster.laneTitle) != null) {
 			svg.startElementString("rect");
 			svg.writeAttributeStringString("class", "swimlane-title");
-			svg.writeAttributeStringDouble("x", t11151_p!.x);
-			svg.writeAttributeStringDouble("y", t11151_p!.y);
-			svg.writeAttributeStringDouble("width", t11151_p!.width);
-			svg.writeAttributeStringDouble("height", t11151_p!.height);
+			svg.writeAttributeStringDouble("x", t11024_p!.x);
+			svg.writeAttributeStringDouble("y", t11024_p!.y);
+			svg.writeAttributeStringDouble("width", t11024_p!.width);
+			svg.writeAttributeStringDouble("height", t11024_p!.height);
 			FlowchartRenderer.paintSvgWriterStringString(svg, "fill", style.clusterFill);
 			FlowchartRenderer.paintSvgWriterStringString(svg, "stroke", style.clusterStroke);
 			svg.endElement();
@@ -925,17 +992,17 @@ abstract final class FlowchartRenderer {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "cluster-label swimlane-label");
 		if (cluster.labelTurned) {
-			SvgValueHandler t11152_h = SvgValueHandler.ofIntIntSvgWriter(39, 4, svg);
-			t11152_h.appendLiteral("translate(");
-			t11152_h.appendFormattedDouble(cluster.labelX);
-			t11152_h.appendLiteral(", ");
-			t11152_h.appendFormattedDouble(cluster.labelY);
-			t11152_h.appendLiteral(") rotate(-90) translate(");
-			t11152_h.appendFormattedDouble((-cluster.label.width) / 2.0);
-			t11152_h.appendLiteral(", ");
-			t11152_h.appendFormattedDouble((-cluster.label.height) / 2.0);
-			t11152_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("transform", t11152_h);
+			SvgValueHandler t11025_h = SvgValueHandler.ofIntIntSvgWriter(39, 4, svg);
+			t11025_h.appendLiteral("translate(");
+			t11025_h.appendFormattedDouble(cluster.labelX);
+			t11025_h.appendLiteral(", ");
+			t11025_h.appendFormattedDouble(cluster.labelY);
+			t11025_h.appendLiteral(") rotate(-90) translate(");
+			t11025_h.appendFormattedDouble((-cluster.label.width) / 2.0);
+			t11025_h.appendLiteral(", ");
+			t11025_h.appendFormattedDouble((-cluster.label.height) / 2.0);
+			t11025_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("transform", t11025_h);
 		} else {
 			svg.writeAttributeStringT<SvgTranslate>("transform", FlowchartRenderer.translate(cluster.labelX, cluster.labelY));
 		}
@@ -981,14 +1048,14 @@ abstract final class FlowchartRenderer {
 		svg.writeAttributeStringT<SvgTranslate>("transform", FlowchartRenderer.translate(cluster.labelX, cluster.labelY));
 		FlowchartRenderer.writeText(svg, cluster.label, style, "nodeLabel", null, false);
 		svg.endElement();
-		(double, double)? t11153_p;
-		if ((t11153_p = cluster.inner) != null) {
+		(double, double)? t11026_p;
+		if ((t11026_p = cluster.inner) != null) {
 			svg.startElementString("rect");
 			svg.writeAttributeStringString("class", "inner");
 			svg.writeAttributeStringDouble("x", cluster.x);
-			svg.writeAttributeStringDouble("y", t11153_p!.$1);
+			svg.writeAttributeStringDouble("y", t11026_p!.$1);
 			svg.writeAttributeStringDouble("width", cluster.width);
-			svg.writeAttributeStringDouble("height", t11153_p!.$2);
+			svg.writeAttributeStringDouble("height", t11026_p!.$2);
 			FlowchartRenderer.writeCorners(svg, style.cornerRadius);
 			FlowchartRenderer.paintSvgWriterStringString(svg, "fill", style.nodeFill);
 			FlowchartRenderer.paintSvgWriterStringString(svg, "stroke", style.nodeStroke);
@@ -1010,11 +1077,11 @@ abstract final class FlowchartRenderer {
 		svg.beginLayer(layer ?? edge.id);
 		svg.startElementSvgName(SvgName.Path);
 		svg.writeAttributeSvgNameString(SvgName.D, edge.pathData);
-		SvgValueHandler t11154_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
-		t11154_h.appendFormattedString(svgId);
-		t11154_h.appendLiteral("-");
-		t11154_h.appendFormattedString(edge.id);
-		svg.writeAttributeSvgNameSvgValueHandler(SvgName.Id, t11154_h);
+		SvgValueHandler t11027_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
+		t11027_h.appendFormattedString(svgId);
+		t11027_h.appendLiteral("-");
+		t11027_h.appendFormattedString(edge.id);
+		svg.writeAttributeSvgNameSvgValueHandler(SvgName.Id, t11027_h);
 		svg.writeAttributeSvgNameString(SvgName.Class, FlowchartRenderer.withStyleClass(edge.classes, edge.styleClass));
 		svg.writeAttributeSvgNameString(SvgName.Fill, "none");
 		if (edge.invisible) {
@@ -1080,18 +1147,18 @@ abstract final class FlowchartRenderer {
 		svg.startElementString("animateMotion");
 		svg.writeAttributeSvgNameString(SvgName.Id, motionId);
 		svg.writeAttributeStringString("path", step.motionPath);
-		SvgValueHandler t11159_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
-		t11159_h.appendFormattedDouble(step.duration);
-		t11159_h.appendLiteral("s");
-		svg.writeAttributeStringSvgValueHandler("dur", t11159_h);
-		SvgValueHandler t11160_h = SvgValueHandler.ofIntIntSvgWriter(8, 3, svg);
-		t11160_h.appendFormattedDouble(step.begin);
-		t11160_h.appendLiteral("s;");
-		t11160_h.appendFormattedString(motionId);
-		t11160_h.appendLiteral(".end+");
-		t11160_h.appendFormattedDouble(step.gap);
-		t11160_h.appendLiteral("s");
-		svg.writeAttributeStringSvgValueHandler("begin", t11160_h);
+		SvgValueHandler t11032_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
+		t11032_h.appendFormattedDouble(step.duration);
+		t11032_h.appendLiteral("s");
+		svg.writeAttributeStringSvgValueHandler("dur", t11032_h);
+		SvgValueHandler t11033_h = SvgValueHandler.ofIntIntSvgWriter(8, 3, svg);
+		t11033_h.appendFormattedDouble(step.begin);
+		t11033_h.appendLiteral("s;");
+		t11033_h.appendFormattedString(motionId);
+		t11033_h.appendLiteral(".end+");
+		t11033_h.appendFormattedDouble(step.gap);
+		t11033_h.appendLiteral("s");
+		svg.writeAttributeStringSvgValueHandler("begin", t11033_h);
 		svg.writeAttributeSvgNameString(SvgName.Fill, "remove");
 		svg.endElement();
 		FlowchartRenderer.writeShowWhilePlaying(svg, motionId, step.duration);
@@ -1103,23 +1170,23 @@ abstract final class FlowchartRenderer {
 		svg.writeAttributeStringString("attributeName", "transform");
 		svg.writeAttributeStringString("type", "scale");
 		svg.writeAttributeStringString("values", "1;1");
-		SvgValueHandler t11161_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
-		t11161_h.appendFormattedDouble(duration);
-		t11161_h.appendLiteral("s");
-		svg.writeAttributeStringSvgValueHandler("dur", t11161_h);
+		SvgValueHandler t11034_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
+		t11034_h.appendFormattedDouble(duration);
+		t11034_h.appendLiteral("s");
+		svg.writeAttributeStringSvgValueHandler("dur", t11034_h);
 		svg.writeAttributeStringString("begin", "${motionId}.begin");
 		svg.writeAttributeSvgNameString(SvgName.Fill, "remove");
 		svg.endElement();
 	}
 
 	static String animationId(String value) {
-		int t11162_b = value.length + 5;
+		int t11035_b = value.length + 5;
 		StringBuffer id = StringBuffer("step_" ?? "");
-		String t11163_t = value;
-		int t11164_i = 0;
-		while (t11164_i < t11163_t.length) {
-			Rune rune = Rune.enumeratedAt(t11163_t, t11164_i);
-			t11164_i = t11164_i + rune.utf16SequenceLength;
+		String t11036_t = value;
+		int t11037_i = 0;
+		while (t11037_i < t11036_t.length) {
+			Rune rune = Rune.enumeratedAt(t11036_t, t11037_i);
+			t11037_i = t11037_i + rune.utf16SequenceLength;
 			{
 				if (rune.isAscii && CharIsAscii.isAsciiLetterOrDigit(rune.value & 0xFFFF)) {
 					(id..writeCharCode(rune.value & 0xFFFF));
@@ -1138,21 +1205,21 @@ abstract final class FlowchartRenderer {
 				at[0]++;
 			}
 			int digits = at[0];
-			int t11165_p;
-			while ((at[0] < text_n) && (CharIsAscii.isAsciiDigit(text_a[text_o + at[0]]) || ((((t11165_p = text_a[text_o + at[0]]) == 46) || (t11165_p == 101)) || (t11165_p == 69)))) {
+			int t11038_p;
+			while ((at[0] < text_n) && (CharIsAscii.isAsciiDigit(text_a[text_o + at[0]]) || ((((t11038_p = text_a[text_o + at[0]]) == 46) || (t11038_p == 101)) || (t11038_p == 69)))) {
 				at[0]++;
 			}
 			return ((at[0] == digits) ? 0 : (text_o + start)) * 67108864 + ((at[0] == digits) ? 0 : (at[0] - start));
 		}
-		Uint16List t11166_a = chars(pathData);
-		int t11167_p = CharSpan.trimCharSpan(t11166_a, 0, pathData.length);
-		int t11168_o = t11167_p ~/ 67108864;
-		int t11169_n = t11167_p % 67108864;
-		Uint16List data_a = t11166_a;
-		int data_o = t11168_o;
-		int data_n = t11169_n;
-		int t11170_p = 0;
-		if ((data_n == 0) || (!(((t11170_p = data_a[data_o]) == 77) || (t11170_p == 109)))) {
+		Uint16List t11039_a = chars(pathData);
+		int t11040_p = CharSpan.trimCharSpan(t11039_a, 0, pathData.length);
+		int t11041_o = t11040_p ~/ 67108864;
+		int t11042_n = t11040_p % 67108864;
+		Uint16List data_a = t11039_a;
+		int data_o = t11041_o;
+		int data_n = t11042_n;
+		int t11043_p = 0;
+		if ((data_n == 0) || (!(((t11043_p = data_a[data_o]) == 77) || (t11043_p == 109)))) {
 			return "scale(0)";
 		}
 		Int32List at = Int32List(1);
@@ -1184,10 +1251,10 @@ abstract final class FlowchartRenderer {
 		}
 		svg.startElementSvgName(SvgName.G);
 		svg.writeAttributeSvgNameString(SvgName.Class, "edge-step-badges");
-		List<FlowchartEdgeDrawing> t11171_l = drawing.edges;
-		int t11172_n = t11171_l.length;
-		for (int t11173_i = 0; t11173_i < t11172_n; t11173_i++) {
-			FlowchartEdgeDrawing edge = t11171_l[t11173_i];
+		List<FlowchartEdgeDrawing> t11044_l = drawing.edges;
+		int t11045_n = t11044_l.length;
+		for (int t11046_i = 0; t11046_i < t11045_n; t11046_i++) {
+			FlowchartEdgeDrawing edge = t11044_l[t11046_i];
 			{
 				FlowchartStepBadge? badge = null;
 				FlowchartEdgeStep? step = null;
@@ -1196,13 +1263,13 @@ abstract final class FlowchartRenderer {
 				}
 				svg.startElementSvgName(SvgName.G);
 				svg.writeAttributeSvgNameString(SvgName.Class, "edge-step-badge");
-				SvgValueHandler t11176_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
-				t11176_h.appendLiteral("translate(");
-				t11176_h.appendFormattedDouble(badge!.x);
-				t11176_h.appendLiteral(",");
-				t11176_h.appendFormattedDouble(badge!.y);
-				t11176_h.appendLiteral(")");
-				svg.writeAttributeSvgNameSvgValueHandler(SvgName.Transform, t11176_h);
+				SvgValueHandler t11049_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
+				t11049_h.appendLiteral("translate(");
+				t11049_h.appendFormattedDouble(badge!.x);
+				t11049_h.appendLiteral(",");
+				t11049_h.appendFormattedDouble(badge!.y);
+				t11049_h.appendLiteral(")");
+				svg.writeAttributeSvgNameSvgValueHandler(SvgName.Transform, t11049_h);
 				if (svg.writesAnimation) {
 					svg.writeAttributeStringString("pointer-events", "none");
 				}
@@ -1216,8 +1283,8 @@ abstract final class FlowchartRenderer {
 				svg.writeAttributeStringString("dominant-baseline", "central");
 				svg.writeAttributeSvgNameDouble(SvgName.FontSize, 11.0);
 				FlowchartRenderer.paintSvgWriterSvgNameString(svg, SvgName.Fill, step!.badgeText);
-				Uint16List t11177_a = chars(step!.step.toString());
-				svg.writeText(t11177_a, 0, t11177_a.length);
+				Uint16List t11050_a = chars(step!.step.toString());
+				svg.writeText(t11050_a, 0, t11050_a.length);
 				svg.endElement();
 				svg.endElement();
 			}
@@ -1230,11 +1297,11 @@ abstract final class FlowchartRenderer {
 		if ((subgraph = node.subgraph) != null) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "root");
-			SvgValueHandler t11179_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
-			t11179_h.appendFormattedString(svgId);
-			t11179_h.appendLiteral("-");
-			t11179_h.appendFormattedString(node.domId);
-			svg.writeAttributeStringSvgValueHandler("id", t11179_h);
+			SvgValueHandler t11052_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
+			t11052_h.appendFormattedString(svgId);
+			t11052_h.appendLiteral("-");
+			t11052_h.appendFormattedString(node.domId);
+			svg.writeAttributeStringSvgValueHandler("id", t11052_h);
 			svg.writeAttributeStringT<SvgTranslate>("transform", FlowchartRenderer.translate(node.x, node.y));
 			FlowchartRenderer.writeRoot(svg, subgraph!, svgId, style, pictures, checkpoint, animation, states, messages);
 			svg.endElement();
@@ -1252,11 +1319,11 @@ abstract final class FlowchartRenderer {
 		}
 		svg.startElementSvgName(SvgName.G);
 		svg.writeAttributeSvgNameString(SvgName.Class, FlowchartRenderer.withStyleClass(node.classes, node.styleClass));
-		SvgValueHandler t11181_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
-		t11181_h.appendFormattedString(svgId);
-		t11181_h.appendLiteral("-");
-		t11181_h.appendFormattedString(node.domId);
-		svg.writeAttributeSvgNameSvgValueHandler(SvgName.Id, t11181_h);
+		SvgValueHandler t11054_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
+		t11054_h.appendFormattedString(svgId);
+		t11054_h.appendLiteral("-");
+		t11054_h.appendFormattedString(node.domId);
+		svg.writeAttributeSvgNameSvgValueHandler(SvgName.Id, t11054_h);
 		if (!node.isBackground) {
 			svg.writeAttributeSvgNameString(SvgName.DataId, node.id);
 		}
@@ -1268,8 +1335,8 @@ abstract final class FlowchartRenderer {
 			svg.writeAttributeStringString("data-color-id", colorId!);
 		}
 		svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate(node.x, node.y), 0);
-		StateCorners? t11183_p = null;
-		double? stateRadius = (((style.cornerRadius == null) && ((t11183_p = style.stateCorners) != null)) && FlowchartRenderer.hasClass(node.classes, "statediagram-state")) ? t11183_p!.state : null;
+		StateCorners? t11056_p = null;
+		double? stateRadius = (((style.cornerRadius == null) && ((t11056_p = style.stateCorners) != null)) && FlowchartRenderer.hasClass(node.classes, "statediagram-state")) ? t11056_p!.state : null;
 		for (int i = 0; i < geometry!.elements.length; i++) {
 			FlowchartRenderer.writeShapeElement(svg, geometry!.elements[i], style, style.cornerRadius, stateRadius);
 		}
@@ -1278,20 +1345,20 @@ abstract final class FlowchartRenderer {
 		}
 		List<FlowLabelGroup>? groups = null;
 		if ((groups = node.labelGroups) != null) {
-			List<FlowLabelGroup> t11185_l = groups!;
-			int t11186_n = t11185_l.length;
-			for (int t11187_i = 0; t11187_i < t11186_n; t11187_i++) {
-				FlowLabelGroup group = t11185_l[t11187_i];
+			List<FlowLabelGroup> t11058_l = groups!;
+			int t11059_n = t11058_l.length;
+			for (int t11060_i = 0; t11060_i < t11059_n; t11060_i++) {
+				FlowLabelGroup group = t11058_l[t11060_i];
 				{
 					svg.startElementSvgName(SvgName.G);
 					svg.writeAttributeSvgNameString(SvgName.Class, group.class_);
 					svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate(group.x, group.y), 0);
-					List<(FlowchartLabelBox, double)> t11188_l = group.labels;
-					int t11189_n = t11188_l.length;
-					for (int t11190_i = 0; t11190_i < t11189_n; t11190_i++) {
-						(FlowchartLabelBox, double) t11191_e = t11188_l[t11190_i];
-						FlowchartLabelBox box = t11191_e.$1;
-						double y = t11191_e.$2;
+					List<(FlowchartLabelBox, double)> t11061_l = group.labels;
+					int t11062_n = t11061_l.length;
+					for (int t11063_i = 0; t11063_i < t11062_n; t11063_i++) {
+						(FlowchartLabelBox, double) t11064_e = t11061_l[t11063_i];
+						FlowchartLabelBox box = t11064_e.$1;
+						double y = t11064_e.$2;
 						{
 							svg.startElementSvgName(SvgName.G);
 							svg.writeAttributeSvgNameString(SvgName.Class, "label");
@@ -1309,10 +1376,10 @@ abstract final class FlowchartRenderer {
 				svg.startElementSvgName(SvgName.G);
 				svg.writeAttributeSvgNameString(SvgName.Class, "label");
 				for (int i = 0; i < labels!.length; i++) {
-					(FlowchartLabelBox, double, double) t11193_t = labels![i];
-					FlowchartLabelBox? box = t11193_t.$1;
-					double x = t11193_t.$2;
-					double y = t11193_t.$3;
+					(FlowchartLabelBox, double, double) t11066_t = labels![i];
+					FlowchartLabelBox? box = t11066_t.$1;
+					double x = t11066_t.$2;
+					double y = t11066_t.$3;
 					svg.startElementSvgName(SvgName.G);
 					svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate(x, y), 0);
 					FlowchartRenderer.writeText(svg, box!, style, "nodeLabel", null, false);
@@ -1334,10 +1401,10 @@ abstract final class FlowchartRenderer {
 				}
 			}
 		}
-		ShapeBounds? t11197_p;
-		if ((t11197_p = geometry!.picture) != null) {
+		ShapeBounds? t11070_p;
+		if ((t11070_p = geometry!.picture) != null) {
 			if (pictures != null) {
-				pictures!.write(svg, node, t11197_p!, style);
+				pictures!.write(svg, node, t11070_p!, style);
 			}
 		}
 		svg.endElement();
@@ -1351,15 +1418,15 @@ abstract final class FlowchartRenderer {
 	}
 
 	static bool hasClass(String? classes, String name) {
-		Uint16List t11198_a = chars(classes ?? "");
-		int t11199_o = 0;
-		int t11200_n = (classes ?? "").length;
-		int t11201_c = 32;
-		int t11202_s = 0;
-		int t11203_e = CharSpan.splitEnd(t11198_a, t11199_o, t11200_n, t11202_s, t11201_c);
-		for (; t11202_s <= t11200_n; t11202_s = t11203_e + 1, t11203_e = CharSpan.splitEnd(t11198_a, t11199_o, t11200_n, t11202_s, t11201_c)) {
+		Uint16List t11071_a = chars(classes ?? "");
+		int t11072_o = 0;
+		int t11073_n = (classes ?? "").length;
+		int t11074_c = 32;
+		int t11075_s = 0;
+		int t11076_e = CharSpan.splitEnd(t11071_a, t11072_o, t11073_n, t11075_s, t11074_c);
+		for (; t11075_s <= t11073_n; t11075_s = t11076_e + 1, t11076_e = CharSpan.splitEnd(t11071_a, t11072_o, t11073_n, t11075_s, t11074_c)) {
 			{
-				if (CharSpan.sequenceEqual(chars(classes ?? ""), t11202_s, t11203_e - t11202_s, chars(name), 0, name.length)) {
+				if (CharSpan.sequenceEqual(chars(classes ?? ""), t11075_s, t11076_e - t11075_s, chars(name), 0, name.length)) {
 					return true;
 				}
 			}
@@ -1375,14 +1442,14 @@ abstract final class FlowchartRenderer {
 			if ((roughClass = element.class_) != null) {
 				svg.writeAttributeSvgNameString(SvgName.Class, roughClass!);
 			}
-			ShapePoint? t11206_p;
-			if ((t11206_p = element.translate) != null) {
-				svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate(t11206_p!.x, t11206_p!.y), 0);
+			ShapePoint? t11079_p;
+			if ((t11079_p = element.translate) != null) {
+				svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate(t11079_p!.x, t11079_p!.y), 0);
 			}
-			List<(String, String)> t11207_l = element.attributes ?? (<(String, String)>[]);
-			int t11208_n = t11207_l.length;
-			for (int t11209_i = 0; t11209_i < t11208_n; t11209_i++) {
-				(String, String) attribute = t11207_l[t11209_i];
+			List<(String, String)> t11080_l = element.attributes ?? (<(String, String)>[]);
+			int t11081_n = t11080_l.length;
+			for (int t11082_i = 0; t11082_i < t11081_n; t11082_i++) {
+				(String, String) attribute = t11080_l[t11082_i];
 				{
 					String key = attribute.$1;
 					String value = attribute.$2;
@@ -1392,10 +1459,10 @@ abstract final class FlowchartRenderer {
 				}
 			}
 			RoughElements.writePaths(svg, drawable!);
-			List<ShapeElement> t11210_l = element.children ?? (<ShapeElement>[]);
-			int t11211_n = t11210_l.length;
-			for (int t11212_i = 0; t11212_i < t11211_n; t11212_i++) {
-				ShapeElement child = t11210_l[t11212_i];
+			List<ShapeElement> t11083_l = element.children ?? (<ShapeElement>[]);
+			int t11084_n = t11083_l.length;
+			for (int t11085_i = 0; t11085_i < t11084_n; t11085_i++) {
+				ShapeElement child = t11083_l[t11085_i];
 				{
 					FlowchartRenderer.writeShapeElement(svg, child, style, null, null);
 				}
@@ -1410,14 +1477,14 @@ abstract final class FlowchartRenderer {
 			if ((groupClass = element.class_) != null) {
 				svg.writeAttributeSvgNameString(SvgName.Class, groupClass!);
 			}
-			ShapePoint? t11215_p;
-			if ((t11215_p = element.translate) != null) {
-				svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate(t11215_p!.x, t11215_p!.y), 0);
+			ShapePoint? t11088_p;
+			if ((t11088_p = element.translate) != null) {
+				svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate(t11088_p!.x, t11088_p!.y), 0);
 			}
-			List<ShapeElement> t11216_l = RoughOutline.paths(element, paint!);
-			int t11217_n = t11216_l.length;
-			for (int t11218_i = 0; t11218_i < t11217_n; t11218_i++) {
-				ShapeElement path = t11216_l[t11218_i];
+			List<ShapeElement> t11089_l = RoughOutline.paths(element, paint!);
+			int t11090_n = t11089_l.length;
+			for (int t11091_i = 0; t11091_i < t11090_n; t11091_i++) {
+				ShapeElement path = t11089_l[t11091_i];
 				{
 					FlowchartRenderer.writeShapeElement(svg, path, style, null, null);
 				}
@@ -1425,8 +1492,8 @@ abstract final class FlowchartRenderer {
 			svg.endElement();
 			return;
 		}
-		int t11219_s = element.kind;
-		if (t11219_s == 0) {
+		int t11092_s = element.kind;
+		if (t11092_s == 0) {
 			svg.startElementSvgName(SvgName.Rect);
 			svg.writeAttributeSvgNameDouble(SvgName.X, element.x);
 			svg.writeAttributeSvgNameDouble(SvgName.Y, element.y);
@@ -1442,34 +1509,34 @@ abstract final class FlowchartRenderer {
 				svg.writeAttributeStringDouble("rx", cornerRadius!);
 				svg.writeAttributeStringDouble("ry", cornerRadius!);
 			}
-		} else if (t11219_s == 1) {
+		} else if (t11092_s == 1) {
 			svg.startElementString("polygon");
 			svg.writeAttributeStringT<SvgPoints>("points", SvgPoints.ofIReadOnlyList(element.points!));
-		} else if (t11219_s == 2) {
+		} else if (t11092_s == 2) {
 			svg.startElementSvgName(SvgName.Path);
 			svg.writeAttributeSvgNameString(SvgName.D, element.pathData!);
-		} else if (t11219_s == 3) {
+		} else if (t11092_s == 3) {
 			svg.startElementString("circle");
 			svg.writeAttributeStringDouble("cx", element.x);
 			svg.writeAttributeStringDouble("cy", element.y);
 			svg.writeAttributeStringDouble("r", element.rx);
-		} else if (t11219_s == 4) {
+		} else if (t11092_s == 4) {
 			svg.startElementString("ellipse");
 			svg.writeAttributeStringDouble("cx", element.x);
 			svg.writeAttributeStringDouble("cy", element.y);
 			svg.writeAttributeStringDouble("rx", element.rx);
 			svg.writeAttributeStringDouble("ry", element.ry);
-		} else if (t11219_s == 5) {
+		} else if (t11092_s == 5) {
 			svg.startElementString("line");
 			svg.writeAttributeStringDouble("x1", element.x);
 			svg.writeAttributeStringDouble("y1", element.y);
 			svg.writeAttributeStringDouble("x2", element.width);
 			svg.writeAttributeStringDouble("y2", element.height);
-		} else if (t11219_s == 6) {
+		} else if (t11092_s == 6) {
 			svg.startElementString("text");
 			svg.writeAttributeStringDouble("x", element.x);
 			svg.writeAttributeStringDouble("y", element.y);
-		} else if (t11219_s == 7) {
+		} else if (t11092_s == 7) {
 			svg.startElementString("g");
 		} else {
 			return;
@@ -1478,12 +1545,12 @@ abstract final class FlowchartRenderer {
 		if ((cls = element.class_) != null) {
 			svg.writeAttributeSvgNameString(SvgName.Class, cls!);
 		}
-		ShapePoint? t11221_p;
-		if ((t11221_p = element.translate) != null) {
-			svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate(t11221_p!.x, t11221_p!.y), 0);
+		ShapePoint? t11094_p;
+		if ((t11094_p = element.translate) != null) {
+			svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, FlowchartRenderer.translate(t11094_p!.x, t11094_p!.y), 0);
 		}
-		int t11222_p;
-		if (((!((t11222_p = element.kind) == 7)) && (!(t11222_p == 6))) && (!element.unpainted)) {
+		int t11095_p;
+		if (((!((t11095_p = element.kind) == 7)) && (!(t11095_p == 6))) && (!element.unpainted)) {
 			if (!FlowchartRenderer.sets(element, "fill")) {
 				FlowchartRenderer.paintSvgWriterSvgNameString(svg, SvgName.Fill, style.nodeFill);
 			}
@@ -1501,10 +1568,10 @@ abstract final class FlowchartRenderer {
 		if ((element.kind == 6) && ((text = element.text) != null)) {
 			svg.writeText(chars(text!), 0, text!.length);
 		}
-		List<ShapeElement> t11225_l = element.children ?? (<ShapeElement>[]);
-		int t11226_n = t11225_l.length;
-		for (int t11227_i = 0; t11227_i < t11226_n; t11227_i++) {
-			ShapeElement child = t11225_l[t11227_i];
+		List<ShapeElement> t11098_l = element.children ?? (<ShapeElement>[]);
+		int t11099_n = t11098_l.length;
+		for (int t11100_i = 0; t11100_i < t11099_n; t11100_i++) {
+			ShapeElement child = t11098_l[t11100_i];
 			{
 				FlowchartRenderer.writeShapeElement(svg, child, style, null, stateRadius);
 			}

@@ -12,10 +12,10 @@ abstract final class MockupLayoutStep {
 		String? name = null;
 		if ((name = context.state) != null) {
 			List<String?> names = List<String?>.of(<String?>[...document.states.map((MockupState s) => s.name).toList()], growable: false);
-			chosen = ListMembers.find<MockupState>(document.states, (MockupState s) => s.name == name!) ?? (throw MermaidParseException.ofMermaidDiagnostic(MockupProblems.error("UnknownState", (names.length == 0) ? "'${name!}' is not a state. The source has no states." : "'${name!}' is not a state. The states are ${MockupProblems.list(names, 0, names.length, "and")}.", 0, 0, 0)));
+			chosen = ListMembers.find<MockupState>(document.states, (MockupState s) => s.name == name!) ?? (throw MermaidParseException.ofMermaidDiagnostic(MockupProblems.error("UnknownState", (names.length == 0) ? "'${name!}' is not a state. The source has no states." : "'${name!}' is not a state. The states are ${MockupProblems.list(names, 0, names.length, "and")}.", 0, 0, 0, null)));
 		}
-		Set<String>? t19348_p = null;
-		bool stacked = ((chosen == null) && (((t19348_p = context.shown) != null) && (t19348_p!.length > 0))) && (document.states.length > 0);
+		Set<String>? t19877_p = null;
+		bool stacked = ((chosen == null) && (((t19877_p = context.shown) != null) && (t19877_p!.length > 0))) && (document.states.length > 0);
 		MockupCascade cascade = MockupCascade(document, context.report);
 		List<MockupFrame> all = <MockupFrame>[];
 		Int32List drawn = Int32List(1);
@@ -23,10 +23,10 @@ abstract final class MockupLayoutStep {
 		if (document.states.length == 0) {
 			all.add(MockupLayoutStep.frameMockupDocumentMockupCascadeMockupStateMockupRenderContextRefInt(document, cascade, null, context, drawn));
 		}
-		List<MockupState> t19350_l = document.states;
-		int t19351_n = t19350_l.length;
-		for (int t19352_i = 0; t19352_i < t19351_n; t19352_i++) {
-			MockupState state = t19350_l[t19352_i];
+		List<MockupState> t19879_l = document.states;
+		int t19880_n = t19879_l.length;
+		for (int t19881_i = 0; t19881_i < t19880_n; t19881_i++) {
+			MockupState state = t19879_l[t19881_i];
 			{
 				bool draws = (chosen == null) ? ((!stacked) || context.shown!.contains(state.name)) : (state == chosen!);
 				if (draws) {
@@ -37,19 +37,19 @@ abstract final class MockupLayoutStep {
 			}
 		}
 		double canvasHeight = 0.0;
-		List<MockupFrame> t19353_l = all;
-		int t19354_n = t19353_l.length;
-		for (int t19355_i = 0; t19355_i < t19354_n; t19355_i++) {
-			MockupFrame frame = t19353_l[t19355_i];
+		List<MockupFrame> t19882_l = all;
+		int t19883_n = t19882_l.length;
+		for (int t19884_i = 0; t19884_i < t19883_n; t19884_i++) {
+			MockupFrame frame = t19882_l[t19884_i];
 			{
 				canvasHeight = math.max(canvasHeight, frame.root.box.boxHeight);
 			}
 		}
 		List<MockupFrame> frames = <MockupFrame>[];
-		List<MockupFrame> t19356_l = all;
-		int t19357_n = t19356_l.length;
-		for (int t19358_i = 0; t19358_i < t19357_n; t19358_i++) {
-			MockupFrame frame = t19356_l[t19358_i];
+		List<MockupFrame> t19885_l = all;
+		int t19886_n = t19885_l.length;
+		for (int t19887_i = 0; t19887_i < t19886_n; t19887_i++) {
+			MockupFrame frame = t19885_l[t19887_i];
 			{
 				if ((chosen != null) && ((frame.state == null) || (!(frame.state! == chosen!)))) {
 					continue;
@@ -60,22 +60,23 @@ abstract final class MockupLayoutStep {
 				if (frame.root.box.boxHeight != canvasHeight) {
 					PwtLayout.run(frame.root.box, document.canvasWidth, canvasHeight, true, frame.texts);
 				}
-				MockupFrame t19359_new = frame.copy();
-				t19359_new.x = stacked ? 0.0 : ((frames.length.toDouble()) * (document.canvasWidth + 24.0));
-				frames.add(t19359_new);
+				MockupFrame t19888_new = frame.copy();
+				t19888_new.x = stacked ? 0.0 : ((frames.length.toDouble()) * (document.canvasWidth + 24.0));
+				frames.add(t19888_new);
 			}
 		}
-		List<(MockupDeclaration, String)> t19360_l = cascade.runApproximations;
-		int t19361_n = t19360_l.length;
-		for (int t19362_i = 0; t19362_i < t19361_n; t19362_i++) {
-			(MockupDeclaration, String) t19363_e = t19360_l[t19362_i];
-			MockupDeclaration declaration = t19363_e.$1;
-			String tag = t19363_e.$2;
+		List<(MockupDeclaration, String)> t19889_l = cascade.runApproximations;
+		int t19890_n = t19889_l.length;
+		for (int t19891_i = 0; t19891_i < t19890_n; t19891_i++) {
+			(MockupDeclaration, String) t19892_e = t19889_l[t19891_i];
+			MockupDeclaration declaration = t19892_e.$1;
+			String tag = t19892_e.$2;
 			{
-				MermaidDiagnostic t19364_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(1, "'${declaration!.property}: ${declaration!.value}' is drawn without it on the run '${tag!}'. A run is not a box, and takes only color, font-family, font-size, font-weight, font-style, text-decoration and background.", declaration!.line, declaration!.column);
-				t19364_new.code = "Approximated";
-				t19364_new.length = declaration!.length;
-				context.report(t19364_new);
+				MermaidDiagnostic t19893_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(1, "'${declaration!.property}: ${declaration!.value}' is drawn without it on the run '${tag!}'. A run is not a box, and takes only color, font-family, font-size, font-weight, font-style, text-decoration and background.", declaration!.line, declaration!.column);
+				t19893_new.code = "Approximated";
+				t19893_new.length = declaration!.length;
+				t19893_new.file = declaration!.file;
+				context.report(t19893_new);
 			}
 		}
 		context.checkpoint.check(0, 0);
@@ -105,9 +106,9 @@ abstract final class MockupLayoutStep {
 		MockupLayoutStep.build(root, texts, context, elements);
 		MockupLayoutStep.checkTables(root);
 		PwtLayout.run(root.box, document.canvasWidth, document.canvasHeight ?? 0.0, document.canvasHeight != null, texts);
-		MockupFrame t19365_new = MockupFrame(root, texts, state, 0.0);
-		t19365_new.prefix = document.prefixOf(state);
-		return t19365_new;
+		MockupFrame t19894_new = MockupFrame(root, texts, state, 0.0);
+		t19894_new.prefix = document.prefixOf(state);
+		return t19894_new;
 	}
 
 	static bool isDark(MermaidValue? theme) {
@@ -138,26 +139,26 @@ abstract final class MockupLayoutStep {
 		box.hidden = style.displayNone;
 		box.row = style.directionSet ? style.row : style.inline;
 		box.inline = style.inline;
-		int t19371_p;
-		box.inlineLines = ((t19371_p = style.display) == 0) || (t19371_p == 2);
-		String? t19372_p = null;
-		box.grid = (style.display == 5) && (!((((((t19372_p = node.tag) == "table") || (t19372_p == "tr")) || (t19372_p == "thead")) || (t19372_p == "tbody")) || (t19372_p == "tfoot")));
+		int t19900_p;
+		box.inlineLines = ((t19900_p = style.display) == 0) || (t19900_p == 2);
+		String? t19901_p = null;
+		box.grid = (style.display == 5) && (!((((((t19901_p = node.tag) == "table") || (t19901_p == "tr")) || (t19901_p == "thead")) || (t19901_p == "tbody")) || (t19901_p == "tfoot")));
 		box.gridColumnUnits = Int32List(style.gridColumns.length);
 		box.gridColumnValues = Float64List(style.gridColumns.length);
 		for (int i = 0; i < style.gridColumns.length; i++) {
-			Int32List t19373_p = box.gridColumnUnits;
-			Float64List t19374_p = box.gridColumnValues;
-			int t19375_d = style.gridColumns[i]!.unit;
-			double t19376_d = style.gridColumns[i]!.value;
-			t19373_p[i] = t19375_d;
-			t19374_p[i] = t19376_d;
+			Int32List t19902_p = box.gridColumnUnits;
+			Float64List t19903_p = box.gridColumnValues;
+			int t19904_d = style.gridColumns[i]!.unit;
+			double t19905_d = style.gridColumns[i]!.value;
+			t19902_p[i] = t19904_d;
+			t19903_p[i] = t19905_d;
 		}
 		box.gridColumnSpan = style.gridColumnSpan;
 		box.wrap = style.wrap;
 		box.clips = style.overflowHidden;
 		box.table = node.tag == "table";
-		String? t19377_p;
-		box.rowGroup = (((t19377_p = node.tag) == "thead") || (t19377_p == "tbody")) || (t19377_p == "tfoot");
+		String? t19906_p;
+		box.rowGroup = (((t19906_p = node.tag) == "thead") || (t19906_p == "tbody")) || (t19906_p == "tfoot");
 		box.caption = node.tag == "caption";
 		box.legend = node.tag == "legend";
 		box.fixedLayout = style.fixedLayout;
@@ -170,86 +171,86 @@ abstract final class MockupLayoutStep {
 		box.columnGap = style.columnGap;
 		box.grow = style.grow;
 		box.shrink = style.shrink;
-		int t19378_d = style.basis.unit;
-		double t19379_d = style.basis.value;
-		box.basisUnit = t19378_d;
-		box.basisValue = t19379_d;
-		int t19380_d = style.width.unit;
-		double t19381_d = style.width.value;
-		box.widthUnit = t19380_d;
-		box.widthValue = t19381_d;
-		int t19382_d = style.height.unit;
-		double t19383_d = style.height.value;
-		box.heightUnit = t19382_d;
-		box.heightValue = t19383_d;
-		int t19384_d = style.minWidth.unit;
-		double t19385_d = style.minWidth.value;
-		box.minWidthUnit = t19384_d;
-		box.minWidthValue = t19385_d;
-		int t19386_d = style.minHeight.unit;
-		double t19387_d = style.minHeight.value;
-		box.minHeightUnit = t19386_d;
-		box.minHeightValue = t19387_d;
-		int t19388_d = style.maxWidth.unit;
-		double t19389_d = style.maxWidth.value;
-		box.maxWidthUnit = t19388_d;
-		box.maxWidthValue = t19389_d;
-		int t19390_d = style.maxHeight.unit;
-		double t19391_d = style.maxHeight.value;
-		box.maxHeightUnit = t19390_d;
-		box.maxHeightValue = t19391_d;
+		int t19907_d = style.basis.unit;
+		double t19908_d = style.basis.value;
+		box.basisUnit = t19907_d;
+		box.basisValue = t19908_d;
+		int t19909_d = style.width.unit;
+		double t19910_d = style.width.value;
+		box.widthUnit = t19909_d;
+		box.widthValue = t19910_d;
+		int t19911_d = style.height.unit;
+		double t19912_d = style.height.value;
+		box.heightUnit = t19911_d;
+		box.heightValue = t19912_d;
+		int t19913_d = style.minWidth.unit;
+		double t19914_d = style.minWidth.value;
+		box.minWidthUnit = t19913_d;
+		box.minWidthValue = t19914_d;
+		int t19915_d = style.minHeight.unit;
+		double t19916_d = style.minHeight.value;
+		box.minHeightUnit = t19915_d;
+		box.minHeightValue = t19916_d;
+		int t19917_d = style.maxWidth.unit;
+		double t19918_d = style.maxWidth.value;
+		box.maxWidthUnit = t19917_d;
+		box.maxWidthValue = t19918_d;
+		int t19919_d = style.maxHeight.unit;
+		double t19920_d = style.maxHeight.value;
+		box.maxHeightUnit = t19919_d;
+		box.maxHeightValue = t19920_d;
 		box.position = style.position;
-		int t19392_d = style.offsets[0]!.unit;
-		double t19393_d = style.offsets[0]!.value;
-		box.topUnit = t19392_d;
-		box.topValue = t19393_d;
-		int t19394_d = style.offsets[1]!.unit;
-		double t19395_d = style.offsets[1]!.value;
-		box.rightUnit = t19394_d;
-		box.rightValue = t19395_d;
-		int t19396_d = style.offsets[2]!.unit;
-		double t19397_d = style.offsets[2]!.value;
-		box.bottomUnit = t19396_d;
-		box.bottomValue = t19397_d;
-		int t19398_d = style.offsets[3]!.unit;
-		double t19399_d = style.offsets[3]!.value;
-		box.leftUnit = t19398_d;
-		box.leftValue = t19399_d;
-		double t19400_d = style.padding[0];
-		double t19401_d = style.padding[1];
-		double t19402_d = style.padding[2];
-		double t19403_d = style.padding[3];
-		box.paddingTop = t19400_d;
-		box.paddingRight = t19401_d;
-		box.paddingBottom = t19402_d;
-		box.paddingLeft = t19403_d;
-		double t19404_d = style.margin[0];
-		double t19405_d = style.margin[1];
-		double t19406_d = style.margin[2];
-		double t19407_d = style.margin[3];
-		box.marginTop = t19404_d;
-		box.marginRight = t19405_d;
-		box.marginBottom = t19406_d;
-		box.marginLeft = t19407_d;
-		bool t19408_d = style.marginAuto[0];
-		bool t19409_d = style.marginAuto[1];
-		bool t19410_d = style.marginAuto[2];
-		bool t19411_d = style.marginAuto[3];
-		box.marginTopAuto = t19408_d;
-		box.marginRightAuto = t19409_d;
-		box.marginBottomAuto = t19410_d;
-		box.marginLeftAuto = t19411_d;
+		int t19921_d = style.offsets[0]!.unit;
+		double t19922_d = style.offsets[0]!.value;
+		box.topUnit = t19921_d;
+		box.topValue = t19922_d;
+		int t19923_d = style.offsets[1]!.unit;
+		double t19924_d = style.offsets[1]!.value;
+		box.rightUnit = t19923_d;
+		box.rightValue = t19924_d;
+		int t19925_d = style.offsets[2]!.unit;
+		double t19926_d = style.offsets[2]!.value;
+		box.bottomUnit = t19925_d;
+		box.bottomValue = t19926_d;
+		int t19927_d = style.offsets[3]!.unit;
+		double t19928_d = style.offsets[3]!.value;
+		box.leftUnit = t19927_d;
+		box.leftValue = t19928_d;
+		double t19929_d = style.padding[0];
+		double t19930_d = style.padding[1];
+		double t19931_d = style.padding[2];
+		double t19932_d = style.padding[3];
+		box.paddingTop = t19929_d;
+		box.paddingRight = t19930_d;
+		box.paddingBottom = t19931_d;
+		box.paddingLeft = t19932_d;
+		double t19933_d = style.margin[0];
+		double t19934_d = style.margin[1];
+		double t19935_d = style.margin[2];
+		double t19936_d = style.margin[3];
+		box.marginTop = t19933_d;
+		box.marginRight = t19934_d;
+		box.marginBottom = t19935_d;
+		box.marginLeft = t19936_d;
+		bool t19937_d = style.marginAuto[0];
+		bool t19938_d = style.marginAuto[1];
+		bool t19939_d = style.marginAuto[2];
+		bool t19940_d = style.marginAuto[3];
+		box.marginTopAuto = t19937_d;
+		box.marginRightAuto = t19938_d;
+		box.marginBottomAuto = t19939_d;
+		box.marginLeftAuto = t19940_d;
 		if (((!box.hidden) && (style.position == 2)) && (ArrayIndexOf.indexOfBoolArrayBool(style.marginAuto, true) >= 0)) {
 			throw MockupLayoutStep.problem("InvalidValue", node, "A box with 'position: absolute' takes no auto margin. Place it with its offsets, such as 'top: 0; right: 0'.");
 		}
-		double t19412_d = style.borderUsed(0);
-		double t19413_d = style.borderUsed(1);
-		double t19414_d = style.borderUsed(2);
-		double t19415_d = style.borderUsed(3);
-		box.borderTop = t19412_d;
-		box.borderRight = t19413_d;
-		box.borderBottom = t19414_d;
-		box.borderLeft = t19415_d;
+		double t19941_d = style.borderUsed(0);
+		double t19942_d = style.borderUsed(1);
+		double t19943_d = style.borderUsed(2);
+		double t19944_d = style.borderUsed(3);
+		box.borderTop = t19941_d;
+		box.borderRight = t19942_d;
+		box.borderBottom = t19943_d;
+		box.borderLeft = t19944_d;
 		MockupElement? element = null;
 		String? shown = null;
 		if (((element = node.element) != null) && (((shown = MockupRenderer.shownText(element!)) != null) && (shown!.length > 0))) {
@@ -257,22 +258,22 @@ abstract final class MockupLayoutStep {
 		}
 		String? text = null;
 		if (((text = (node.element == null) ? null : node.element!.text) != null) && (text!.length > 0)) {
-			MockupNode t19421_new = MockupNode();
-			t19421_new.parent = node;
-			t19421_new.style = style;
-			t19421_new.run = texts.addStringMockupStyle(text!, style);
-			node.children.add(t19421_new);
+			MockupNode t19950_new = MockupNode();
+			t19950_new.parent = node;
+			t19950_new.style = style;
+			t19950_new.run = texts.addStringMockupStyle(text!, style);
+			node.children.add(t19950_new);
 		} else {
 			List<MockupRun>? runs = null;
 			if ((runs = (node.element == null) ? null : node.element!.runs) != null) {
 				List<MockupPiece> pieces = <MockupPiece>[];
 				MockupLayoutStep.pieces(node, runs!, pieces);
 				if (pieces.length > 0) {
-					MockupNode t19423_new = MockupNode();
-					t19423_new.parent = node;
-					t19423_new.style = style;
-					t19423_new.run = texts.addListMockupStyle(pieces, style);
-					node.children.add(t19423_new);
+					MockupNode t19952_new = MockupNode();
+					t19952_new.parent = node;
+					t19952_new.style = style;
+					t19952_new.run = texts.addListMockupStyle(pieces, style);
+					node.children.add(t19952_new);
 				}
 			}
 		}
@@ -310,10 +311,10 @@ abstract final class MockupLayoutStep {
 		MockupNode? owner = holder.isRun ? holder : null;
 		int inline = 0;
 		MockupRun? previous = null;
-		List<MockupRun> t19425_l = runs;
-		int t19426_n = t19425_l.length;
-		for (int t19427_i = 0; t19427_i < t19426_n; t19427_i++) {
-			MockupRun run = t19425_l[t19427_i];
+		List<MockupRun> t19954_l = runs;
+		int t19955_n = t19954_l.length;
+		for (int t19956_i = 0; t19956_i < t19955_n; t19956_i++) {
+			MockupRun run = t19954_l[t19956_i];
 			{
 				MockupNode? node = (run.element == null) ? null : holder.inlines[inline++];
 				if (run.isBreak) {
@@ -349,10 +350,10 @@ abstract final class MockupLayoutStep {
 		if (node.tag == "table") {
 			MockupLayoutStep.checkTable(node);
 		}
-		List<MockupNode> t19429_l = node.children;
-		int t19430_n = t19429_l.length;
-		for (int t19431_i = 0; t19431_i < t19430_n; t19431_i++) {
-			MockupNode child = t19429_l[t19431_i];
+		List<MockupNode> t19958_l = node.children;
+		int t19959_n = t19958_l.length;
+		for (int t19960_i = 0; t19960_i < t19959_n; t19960_i++) {
+			MockupNode child = t19958_l[t19960_i];
 			{
 				MockupLayoutStep.checkTables(child);
 			}
@@ -362,10 +363,10 @@ abstract final class MockupLayoutStep {
 	static void checkTable(MockupNode table) {
 		int columns = 0;
 		List<List<(MockupNode, int, int)>> rows = <List<(MockupNode, int, int)>>[];
-		List<MockupNode> t19432_l = MockupLayoutStep.rows(table);
-		int t19433_n = t19432_l.length;
-		for (int t19434_i = 0; t19434_i < t19433_n; t19434_i++) {
-			MockupNode row = t19432_l[t19434_i];
+		List<MockupNode> t19961_l = MockupLayoutStep.rows(table);
+		int t19962_n = t19961_l.length;
+		for (int t19963_i = 0; t19963_i < t19962_n; t19963_i++) {
+			MockupNode row = t19961_l[t19963_i];
 			{
 				MockupStyle style = row.style;
 				for (int side = 0; side < 4; side++) {
@@ -375,10 +376,10 @@ abstract final class MockupLayoutStep {
 				}
 				List<(MockupNode, int, int)> cells = <(MockupNode, int, int)>[];
 				int column = 0;
-				List<MockupNode> t19435_l = row.children;
-				int t19436_n = t19435_l.length;
-				for (int t19437_i = 0; t19437_i < t19436_n; t19437_i++) {
-					MockupNode cell = t19435_l[t19437_i];
+				List<MockupNode> t19964_l = row.children;
+				int t19965_n = t19964_l.length;
+				for (int t19966_i = 0; t19966_i < t19965_n; t19966_i++) {
+					MockupNode cell = t19964_l[t19966_i];
 					{
 						if (!cell.box.inFlow) {
 							continue;
@@ -402,13 +403,13 @@ abstract final class MockupLayoutStep {
 		List<bool> percents = List<bool>.filled(columns, false);
 		MockupNode? percent = null;
 		for (int r = 0; (r < rows.length) && ((r == 0) || (!isFixed)); r++) {
-			List<(MockupNode, int, int)> t19438_l = rows[r];
-			int t19439_n = t19438_l.length;
-			for (int t19440_i = 0; t19440_i < t19439_n; t19440_i++) {
-				(MockupNode, int, int) t19441_e = t19438_l[t19440_i];
-				MockupNode cell = t19441_e.$1;
-				int start = t19441_e.$2;
-				int span = t19441_e.$3;
+			List<(MockupNode, int, int)> t19967_l = rows[r];
+			int t19968_n = t19967_l.length;
+			for (int t19969_i = 0; t19969_i < t19968_n; t19969_i++) {
+				(MockupNode, int, int) t19970_e = t19967_l[t19969_i];
+				MockupNode cell = t19970_e.$1;
+				int start = t19970_e.$2;
+				int span = t19970_e.$3;
 				{
 					int width = cell!.style.width.unit;
 					if (((width == 2) && (span > 1)) && (!isFixed)) {
@@ -432,18 +433,18 @@ abstract final class MockupLayoutStep {
 		if (isFixed) {
 			return;
 		}
-		List<List<(MockupNode, int, int)>> t19442_l = rows;
-		int t19443_n = t19442_l.length;
-		for (int t19444_i = 0; t19444_i < t19443_n; t19444_i++) {
-			List<(MockupNode, int, int)> cells = t19442_l[t19444_i];
+		List<List<(MockupNode, int, int)>> t19971_l = rows;
+		int t19972_n = t19971_l.length;
+		for (int t19973_i = 0; t19973_i < t19972_n; t19973_i++) {
+			List<(MockupNode, int, int)> cells = t19971_l[t19973_i];
 			{
-				List<(MockupNode, int, int)> t19445_l = cells;
-				int t19446_n = t19445_l.length;
-				for (int t19447_i = 0; t19447_i < t19446_n; t19447_i++) {
-					(MockupNode, int, int) t19448_e = t19445_l[t19447_i];
-					MockupNode cell = t19448_e.$1;
-					int start = t19448_e.$2;
-					int span = t19448_e.$3;
+				List<(MockupNode, int, int)> t19974_l = cells;
+				int t19975_n = t19974_l.length;
+				for (int t19976_i = 0; t19976_i < t19975_n; t19976_i++) {
+					(MockupNode, int, int) t19977_e = t19974_l[t19976_i];
+					MockupNode cell = t19977_e.$1;
+					int start = t19977_e.$2;
+					int span = t19977_e.$3;
 					{
 						bool automatic = false;
 						for (int i = start; i < (start + span); i++) {
@@ -461,10 +462,10 @@ abstract final class MockupLayoutStep {
 
 	static List<MockupNode> rows(MockupNode table) {
 		List<MockupNode> rows = <MockupNode>[];
-		List<MockupNode> t19450_l = table.children;
-		int t19451_n = t19450_l.length;
-		for (int t19452_i = 0; t19452_i < t19451_n; t19452_i++) {
-			MockupNode child = t19450_l[t19452_i];
+		List<MockupNode> t19979_l = table.children;
+		int t19980_n = t19979_l.length;
+		for (int t19981_i = 0; t19981_i < t19980_n; t19981_i++) {
+			MockupNode child = t19979_l[t19981_i];
 			{
 				if (!child.box.inFlow) {
 					continue;
@@ -478,10 +479,10 @@ abstract final class MockupLayoutStep {
 						throw MockupLayoutStep.problem("InvalidValue", child, "A '${child.tag ?? ""}' draws no border and has no padding or margin. Put them on its cells, such as '${child.tag ?? ""} th { border-bottom: 1px solid #ccc }'.");
 					}
 				}
-				List<MockupNode> t19453_l = child.children;
-				int t19454_n = t19453_l.length;
-				for (int t19455_i = 0; t19455_i < t19454_n; t19455_i++) {
-					MockupNode row = t19453_l[t19455_i];
+				List<MockupNode> t19982_l = child.children;
+				int t19983_n = t19982_l.length;
+				for (int t19984_i = 0; t19984_i < t19983_n; t19984_i++) {
+					MockupNode row = t19982_l[t19984_i];
 					{
 						if (row.box.inFlow) {
 							rows.add(row);
@@ -494,10 +495,10 @@ abstract final class MockupLayoutStep {
 	}
 
 	static MockupNode? innerTable(MockupNode node) {
-		List<MockupNode> t19456_l = node.children;
-		int t19457_n = t19456_l.length;
-		for (int t19458_i = 0; t19458_i < t19457_n; t19458_i++) {
-			MockupNode child = t19456_l[t19458_i];
+		List<MockupNode> t19985_l = node.children;
+		int t19986_n = t19985_l.length;
+		for (int t19987_i = 0; t19987_i < t19986_n; t19987_i++) {
+			MockupNode child = t19985_l[t19987_i];
 			{
 				if (child.box.hidden || (child.run >= 0)) {
 					continue;
@@ -515,6 +516,6 @@ abstract final class MockupLayoutStep {
 	}
 
 	static MermaidParseException problem(String code, MockupNode node, String message) {
-		return MermaidParseException.ofMermaidDiagnostic(MockupProblems.error(code, message, (node.element == null) ? 0 : node.element!.line, (node.element == null) ? 0 : node.element!.column, 0));
+		return MermaidParseException.ofMermaidDiagnostic(MockupProblems.error(code, message, (node.element == null) ? 0 : node.element!.line, (node.element == null) ? 0 : node.element!.column, 0, (node.element == null) ? null : node.element!.file));
 	}
 }

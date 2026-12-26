@@ -28,10 +28,10 @@ final class MermaidIcon {
 		if ((!left.isFinite) || (!top.isFinite)) {
 			throw ArgumentError("ArgumentOutOfRangeException");
 		}
-		(List<IconElement>, String, List<SvgViolation>) t18816_t = IconContent.sanitize(body);
-		this.content = t18816_t.$1;
-		this.body = t18816_t.$2;
-		this.removed = t18816_t.$3;
+		(List<IconElement>, String, List<SvgViolation>) t18983_t = IconContent.sanitize(body);
+		this.content = t18983_t.$1;
+		this.body = t18983_t.$2;
+		this.removed = t18983_t.$3;
 		this.width = width;
 		this.height = height;
 		this.left = left;
@@ -42,12 +42,12 @@ final class MermaidIcon {
 	}
 
 	MermaidIcon.ofMermaidIconDoubleDoubleDoubleDoubleIntBoolBool(MermaidIcon content, double width, double height, double left, double top, int rotate, bool horizontalFlip, bool verticalFlip) {
-		List<IconElement> t18817_d = content.content;
-		String t18818_d = content.body;
-		List<SvgViolation> t18819_d = content.removed;
-		this.content = t18817_d;
-		this.body = t18818_d;
-		this.removed = t18819_d;
+		List<IconElement> t18984_d = content.content;
+		String t18985_d = content.body;
+		List<SvgViolation> t18986_d = content.removed;
+		this.content = t18984_d;
+		this.body = t18985_d;
+		this.removed = t18986_d;
 		this.width = width;
 		this.height = height;
 		this.left = left;
@@ -88,14 +88,14 @@ final class MermaidIcon {
 			transforms.insert(0, "rotate(-90 ${MermaidIcon.n(threeQuarters)} ${MermaidIcon.n(threeQuarters)})");
 		}
 		if ((rotation.remainder(2)) == 1) {
-			double t18820_d = top;
-			double t18821_d = left;
-			left = t18820_d;
-			top = t18821_d;
-			double t18822_d = height;
-			double t18823_d = width;
-			width = t18822_d;
-			height = t18823_d;
+			double t18987_d = top;
+			double t18988_d = left;
+			left = t18987_d;
+			top = t18988_d;
+			double t18989_d = height;
+			double t18990_d = width;
+			width = t18989_d;
+			height = t18990_d;
 		}
 		return (left, top, width, height, (transforms.length == 0) ? null : StringJoin.joinCharIEnumerable(32, transforms));
 	}

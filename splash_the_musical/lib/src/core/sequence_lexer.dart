@@ -20,11 +20,11 @@ final class SequenceLexer {
 	static final List<(String, int)?> Arrows = SequenceLexer.buildArrows();
 
 	SequenceLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t14810_o = text_o;
-		int t14811_n = text_n;
+		int t14979_o = text_o;
+		int t14980_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t14810_o;
-		this._text_n = t14811_n;
+		this._text_o = t14979_o;
+		this._text_n = t14980_n;
 		this._conditions = PooledBytes.ofInt(8);
 		this._conditions.add(0);
 	}
@@ -50,8 +50,8 @@ final class SequenceLexer {
 			while (true) {
 				SequenceToken token = lexer.next();
 				tokens.add(token);
-				int t14813_p;
-				if (((t14813_p = token.kind) == 0) || (t14813_p == 1)) {
+				int t14982_p;
+				if (((t14982_p = token.kind) == 0) || (t14982_p == 1)) {
 					if (token.kind != 0) {
 						tokens.add(SequenceToken.ofSequenceTokenKindIntIntByte(0, text_n, 0, 0));
 					}
@@ -85,13 +85,13 @@ final class SequenceLexer {
 			if (this._at >= this._text_n) {
 				this._done = true;
 			}
-			int t14814_s;
-			SequenceToken token = ((t14814_s = this.condition) == 0) ? this.initialRule() : ((t14814_s == 1) ? this.idRule() : ((t14814_s == 2) ? this.aliasRule() : ((t14814_s == 3) ? this.lineRule() : ((t14814_s == 4) ? this.configRule() : (((t14814_s == 5) || (t14814_s == 6)) ? this.accValueRule() : this.accDescrMultilineRule())))));
+			int t14983_s;
+			SequenceToken token = ((t14983_s = this.condition) == 0) ? this.initialRule() : ((t14983_s == 1) ? this.idRule() : ((t14983_s == 2) ? this.aliasRule() : ((t14983_s == 3) ? this.lineRule() : ((t14983_s == 4) ? this.configRule() : (((t14983_s == 5) || (t14983_s == 6)) ? this.accValueRule() : this.accDescrMultilineRule())))));
 			if (token.kind == 0) {
 				return (this._at >= this._text_n) ? (SequenceToken.ofSequenceTokenKindIntIntByte(0, this._text_n, 0, 0)) : (SequenceToken.ofSequenceTokenKindIntIntByte(1, this._at, 0, 0));
 			}
-			int t14815_p;
-			if (!(((t14815_p = token.kind) == 2) || (t14815_p == 3))) {
+			int t14984_p;
+			if (!(((t14984_p = token.kind) == 2) || (t14984_p == 3))) {
 				return token;
 			}
 		}
@@ -125,11 +125,11 @@ final class SequenceLexer {
 				Uint16List trimmed_a = this.text_a;
 				int trimmed_o = trimmed_p ~/ 67108864;
 				int trimmed_n = trimmed_p % 67108864;
-				int t14819_p = StateLexer.trimStart(this.text_a, this._text_o + start, length[0]);
-				Uint16List t14816_a = this.text_a;
-				int t14817_o = t14819_p ~/ 67108864;
-				int t14818_n = t14819_p % 67108864;
-				int lead = t14818_n;
+				int t14988_p = StateLexer.trimStart(this.text_a, this._text_o + start, length[0]);
+				Uint16List t14985_a = this.text_a;
+				int t14986_o = t14988_p ~/ 67108864;
+				int t14987_n = t14988_p % 67108864;
+				int lead = t14987_n;
 				return SequenceToken.ofSequenceTokenKindIntIntByte(46, start + (length[0] - lead), trimmed_n, 0);
 			}
 		}
@@ -186,8 +186,8 @@ final class SequenceLexer {
 		}
 		if (c == 58) {
 			int end = at + 1;
-			int t14820_p;
-			while ((end < text_n) && (!((((t14820_p = text_a[text_o + end]) == 35) || (t14820_p == 10)) || (t14820_p == 59)))) {
+			int t14989_p;
+			while ((end < text_n) && (!((((t14989_p = text_a[text_o + end]) == 35) || (t14989_p == 10)) || (t14989_p == 59)))) {
 				end++;
 			}
 			length[0] = end - at;
@@ -215,11 +215,11 @@ final class SequenceLexer {
 			wordLength++;
 		}
 		length[0] = wordLength;
-		int t14821_o = word_o;
-		int t14822_n = wordLength;
+		int t14990_o = word_o;
+		int t14991_n = wordLength;
 		word_a = word_a;
-		word_o = t14821_o;
-		word_n = t14822_n;
+		word_o = t14990_o;
+		word_n = t14991_n;
 		if ((wordLength == 3) && SequenceLexer.is_(word_a, word_o, word_n, "box")) {
 			return 11;
 		} else if ((wordLength == 3) && SequenceLexer.is_(word_a, word_o, word_n, "opt")) {
@@ -299,12 +299,12 @@ final class SequenceLexer {
 
 	static bool linkFollows(Uint16List text_a, int text_o, int text_n, int at) {
 		int end = at;
-		int t14823_p;
-		while ((end < text_n) && (((t14823_p = text_a[text_o + end]) == 32) || (t14823_p == 9))) {
+		int t14992_p;
+		while ((end < text_n) && (((t14992_p = text_a[text_o + end]) == 32) || (t14992_p == 9))) {
 			end++;
 		}
-		int t14824_p = 0;
-		return (((end > at) && (end < text_n)) && (!(((((((((((((t14824_p = text_a[text_o + end]) == 47) || (t14824_p == 92)) || (t14824_p == 43)) || (t14824_p == 40)) || (t14824_p == 41)) || (t14824_p == 60)) || (t14824_p == 62)) || (t14824_p == 58)) || (t14824_p == 10)) || (t14824_p == 44)) || (t14824_p == 59)) || (t14824_p == 45)))) && (!PreambleParser.isSpace(text_a[text_o + end]));
+		int t14993_p = 0;
+		return (((end > at) && (end < text_n)) && (!(((((((((((((t14993_p = text_a[text_o + end]) == 47) || (t14993_p == 92)) || (t14993_p == 43)) || (t14993_p == 40)) || (t14993_p == 41)) || (t14993_p == 60)) || (t14993_p == 62)) || (t14993_p == 58)) || (t14993_p == 10)) || (t14993_p == 44)) || (t14993_p == 59)) || (t14993_p == 45)))) && (!PreambleParser.isSpace(text_a[text_o + end]));
 	}
 
 	static int titleRule(Uint16List text_a, int text_o, int text_n, int at, Int32List length) {
@@ -319,8 +319,8 @@ final class SequenceLexer {
 			return 0;
 		}
 		int end = after + 1;
-		int t14825_p;
-		while ((end < text_n) && (!((((t14825_p = text_a[text_o + end]) == 35) || (t14825_p == 10)) || (t14825_p == 59)))) {
+		int t14994_p;
+		while ((end < text_n) && (!((((t14994_p = text_a[text_o + end]) == 35) || (t14994_p == 10)) || (t14994_p == 59)))) {
 			end++;
 		}
 		if (end == (after + 1)) {
@@ -365,8 +365,8 @@ final class SequenceLexer {
 	}
 
 	static bool numberEnds(Uint16List text_a, int text_o, int text_n, int at) {
-		int t14826_p = 0;
-		return (at < text_n) && (((t14826_p = text_a[text_o + at]) == 32) || (t14826_p == 10));
+		int t14995_p = 0;
+		return (at < text_n) && (((t14995_p = text_a[text_o + at]) == 32) || (t14995_p == 10));
 	}
 
 	static int actorLength(Uint16List text_a, int text_o, int text_n, int at) {
@@ -410,12 +410,12 @@ final class SequenceLexer {
 		Uint16List rest_a = text_a;
 		int rest_o = text_o + at;
 		int rest_n = text_n - at;
-		List<(String, int)?> t14827_l = SequenceLexer.Arrows;
-		int t14828_n = t14827_l.length;
-		for (int t14829_i = 0; t14829_i < t14828_n; t14829_i++) {
-			(String, int) t14830_e = t14827_l[t14829_i]!;
-			String pattern = t14830_e.$1;
-			int value = t14830_e.$2;
+		List<(String, int)?> t14996_l = SequenceLexer.Arrows;
+		int t14997_n = t14996_l.length;
+		for (int t14998_i = 0; t14998_i < t14997_n; t14998_i++) {
+			(String, int) t14999_e = t14996_l[t14998_i]!;
+			String pattern = t14999_e.$1;
+			int value = t14999_e.$2;
 			{
 				if (SequenceLexer.startsWithFolded(rest_a, rest_o, rest_n, pattern!)) {
 					arrow[0] = value;
@@ -435,12 +435,12 @@ final class SequenceLexer {
 		Int32List length = Int32List(1);
 		Int32List next = Int32List(1);
 		int kind = SequenceLexer.matchId(this.text_a, this._text_o, this._text_n, this._at, length, next);
-		int t14831_s = next[0];
-		if (t14831_s == 1) {
+		int t15000_s = next[0];
+		if (t15000_s == 1) {
 			this.push(4);
-		} else if (t14831_s == 2) {
+		} else if (t15000_s == 2) {
 			this.push(2);
-		} else if (t14831_s == 3) {
+		} else if (t15000_s == 3) {
 			this.pop();
 		}
 		if ((kind == 46) || (kind == 5)) {
@@ -449,16 +449,16 @@ final class SequenceLexer {
 			Uint16List match_a = this.text_a;
 			int match_o = this._text_o + start;
 			int match_n = length[0];
-			int t14835_p = StateLexer.trimStart(match_a, match_o, match_n);
-			Uint16List t14832_a = match_a;
-			int t14833_o = t14835_p ~/ 67108864;
-			int t14834_n = t14835_p % 67108864;
-			int lead = match_n - t14834_n;
-			int t14839_p = StateLexer.trim(match_a, match_o, match_n);
-			Uint16List t14836_a = match_a;
-			int t14837_o = t14839_p ~/ 67108864;
-			int t14838_n = t14839_p % 67108864;
-			return SequenceToken.ofSequenceTokenKindIntIntByte(kind, start + lead, t14838_n, 0);
+			int t15004_p = StateLexer.trimStart(match_a, match_o, match_n);
+			Uint16List t15001_a = match_a;
+			int t15002_o = t15004_p ~/ 67108864;
+			int t15003_n = t15004_p % 67108864;
+			int lead = match_n - t15003_n;
+			int t15008_p = StateLexer.trim(match_a, match_o, match_n);
+			Uint16List t15005_a = match_a;
+			int t15006_o = t15008_p ~/ 67108864;
+			int t15007_n = t15008_p % 67108864;
+			return SequenceToken.ofSequenceTokenKindIntIntByte(kind, start + lead, t15007_n, 0);
 		}
 		return this.take(kind, length[0], 0);
 	}
@@ -504,8 +504,8 @@ final class SequenceLexer {
 			run++;
 		}
 		if (run > at) {
-			int t14840_p = 0;
-			bool follows = (run >= text_n) || (((t14840_p = text_a[text_o + run]) == 10) || (t14840_p == 59));
+			int t15009_p = 0;
+			bool follows = (run >= text_n) || (((t15009_p = text_a[text_o + run]) == 10) || (t15009_p == 59));
 			if (run >= text_n) {
 				length[0] = run - at;
 				next[0] = 3;
@@ -570,8 +570,8 @@ final class SequenceLexer {
 			return this.take(2, SequenceLexer.lineLength(this.text_a, this._text_o, this._text_n, this._at), 0);
 		}
 		int end = this._at;
-		int t14841_p;
-		while ((end < this._text_n) && (!((((t14841_p = this.text_a[this._text_o + end]) == 35) || (t14841_p == 10)) || (t14841_p == 59)))) {
+		int t15010_p;
+		while ((end < this._text_n) && (!((((t15010_p = this.text_a[this._text_o + end]) == 35) || (t15010_p == 10)) || (t15010_p == 59)))) {
 			end++;
 		}
 		this.pop();

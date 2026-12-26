@@ -12,11 +12,11 @@ final class BlockBuilder {
 	}
 
 	BlockBuilder block(String id, String? label, int shape, int width) {
-		BlockNode t7126_new = BlockNode(id);
-		t7126_new.label = label;
-		t7126_new.shape = (label == null) ? 0 : shape;
-		t7126_new.width = width;
-		this._document.statements.add(t7126_new);
+		BlockNode t7178_new = BlockNode(id);
+		t7178_new.label = label;
+		t7178_new.shape = (label == null) ? 0 : shape;
+		t7178_new.width = width;
+		this._document.statements.add(t7178_new);
 		return this;
 	}
 

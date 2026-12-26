@@ -27,66 +27,66 @@ abstract final class ArchitectureLayoutStep {
 		double fontSize = ArchitectureLayoutStep.parseFontSize(ArchitectureLayoutStep.themeString(config, "fontSize")) ?? (config.fontSize ?? 16.0);
 		FlowchartFont font = FlowchartFont(context.textMeasurer, family, fontSize);
 		font.checkpoint = context.checkpoint;
-		(Map<String, (double, double)>, Map<String, (double, double)>) t6725_t = ArchitectureLayoutStep.layOut(document, context, padding, iconSize);
-		Map<String, (double, double)>? first = t6725_t.$1;
-		Map<String, (double, double)>? positions = t6725_t.$2;
+		(Map<String, (double, double)>, Map<String, (double, double)>) t6777_t = ArchitectureLayoutStep.layOut(document, context, padding, iconSize);
+		Map<String, (double, double)>? first = t6777_t.$1;
+		Map<String, (double, double)>? positions = t6777_t.$2;
 		Set<String> junctionIds = <String>{};
-		List<ArchitectureJunction> t6726_l = document.junctions;
-		int t6727_n = t6726_l.length;
-		for (int t6728_i = 0; t6728_i < t6727_n; t6728_i++) {
-			ArchitectureJunction junction = t6726_l[t6728_i];
+		List<ArchitectureJunction> t6778_l = document.junctions;
+		int t6779_n = t6778_l.length;
+		for (int t6780_i = 0; t6780_i < t6779_n; t6780_i++) {
+			ArchitectureJunction junction = t6778_l[t6780_i];
 			{
 				junctionIds.add(junction.id);
 			}
 		}
 		List<ArchitectureEdgeDrawing> edges = <ArchitectureEdgeDrawing>[];
-		List<ArchitectureEdge> t6729_l = document.edges;
-		int t6730_n = t6729_l.length;
-		for (int t6731_i = 0; t6731_i < t6730_n; t6731_i++) {
-			ArchitectureEdge edge = t6729_l[t6731_i];
+		List<ArchitectureEdge> t6781_l = document.edges;
+		int t6782_n = t6781_l.length;
+		for (int t6783_i = 0; t6783_i < t6782_n; t6783_i++) {
+			ArchitectureEdge edge = t6781_l[t6783_i];
 			{
 				context.checkpoint.check(0, 0);
-				(double, double) t6732_t = ArchitectureLayoutStep.segmentWeights(edge, at(first!, edge.lhsId), at(first!, edge.rhsId), iconSize);
-				double weight = t6732_t.$1;
-				double distance = t6732_t.$2;
+				(double, double) t6784_t = ArchitectureLayoutStep.segmentWeights(edge, at(first!, edge.lhsId), at(first!, edge.rhsId), iconSize);
+				double weight = t6784_t.$1;
+				double distance = t6784_t.$2;
 				edges.add(ArchitectureLayoutStep.edge(edge, at(positions!, edge.lhsId), at(positions!, edge.rhsId), weight, distance, padding, iconSize, junctionIds, font));
 			}
 		}
 		List<ArchitectureServiceDrawing> services = <ArchitectureServiceDrawing>[];
-		List<ArchitectureService> t6733_l = document.services;
-		int t6734_n = t6733_l.length;
-		for (int t6735_i = 0; t6735_i < t6734_n; t6735_i++) {
-			ArchitectureService service = t6733_l[t6735_i];
+		List<ArchitectureService> t6785_l = document.services;
+		int t6786_n = t6785_l.length;
+		for (int t6787_i = 0; t6787_i < t6786_n; t6787_i++) {
+			ArchitectureService service = t6785_l[t6787_i];
 			{
 				context.checkpoint.check(0, 0);
 				services.add(ArchitectureLayoutStep.service(service, at(positions!, service.id), iconSize, font, context));
 			}
 		}
 		List<ArchitectureJunctionDrawing> junctions = <ArchitectureJunctionDrawing>[];
-		List<ArchitectureJunction> t6736_l = document.junctions;
-		int t6737_n = t6736_l.length;
-		for (int t6738_i = 0; t6738_i < t6737_n; t6738_i++) {
-			ArchitectureJunction junction = t6736_l[t6738_i];
+		List<ArchitectureJunction> t6788_l = document.junctions;
+		int t6789_n = t6788_l.length;
+		for (int t6790_i = 0; t6790_i < t6789_n; t6790_i++) {
+			ArchitectureJunction junction = t6788_l[t6790_i];
 			{
-				(double, double) t6739_t = at(positions!, junction.id);
-				double center_1 = t6739_t.$1;
-				double center_2 = t6739_t.$2;
+				(double, double) t6791_t = at(positions!, junction.id);
+				double center_1 = t6791_t.$1;
+				double center_2 = t6791_t.$2;
 				junctions.add(ArchitectureJunctionDrawing(junction.id, center_1, center_2, iconSize));
 			}
 		}
 		List<ArchitectureGroupDrawing> groups = ArchitectureLayoutStep.groups(document, (String id) => at(positions!, id), padding, iconSize, architecture.fontSize ?? 16.0, font, context);
 		ArchitectureBox bounds = ArchitectureLayoutStep.bounds(edges, services, junctions, groups);
 		SvgViewBox viewBox = SvgViewBox.ofDoubleDoubleDoubleDouble(bounds.x - padding, bounds.y - padding, bounds.width + (2.0 * padding), bounds.height + (2.0 * padding));
-		bool? t6740_p;
-		return ArchitectureLayout(viewBox.width, (((t6740_p = architecture.useMaxWidth) != null) && (t6740_p! == false)) ? viewBox.height : null, viewBox, edges, services, junctions, groups, fontSize);
+		bool? t6792_p;
+		return ArchitectureLayout(viewBox.width, (((t6792_p = architecture.useMaxWidth) != null) && (t6792_p! == false)) ? viewBox.height : null, viewBox, edges, services, junctions, groups, fontSize);
 	}
 
 	static (Map<String, (double, double)>, Map<String, (double, double)>) layOut(ArchitectureDocument document, DiagramRenderContext context, double padding, double iconSize) {
 		Set<String> parents = <String>{};
-		List<ArchitectureGroup> t6741_l = document.groups;
-		int t6742_n = t6741_l.length;
-		for (int t6743_i = 0; t6743_i < t6742_n; t6743_i++) {
-			ArchitectureGroup group = t6741_l[t6743_i];
+		List<ArchitectureGroup> t6793_l = document.groups;
+		int t6794_n = t6793_l.length;
+		for (int t6795_i = 0; t6795_i < t6794_n; t6795_i++) {
+			ArchitectureGroup group = t6793_l[t6795_i];
 			{
 				String? parent = null;
 				if ((parent = group.parent) != null) {
@@ -94,10 +94,10 @@ abstract final class ArchitectureLayoutStep {
 				}
 			}
 		}
-		List<ArchitectureService> t6745_l = document.services;
-		int t6746_n = t6745_l.length;
-		for (int t6747_i = 0; t6747_i < t6746_n; t6747_i++) {
-			ArchitectureService service = t6745_l[t6747_i];
+		List<ArchitectureService> t6797_l = document.services;
+		int t6798_n = t6797_l.length;
+		for (int t6799_i = 0; t6799_i < t6798_n; t6799_i++) {
+			ArchitectureService service = t6797_l[t6799_i];
 			{
 				String? parent = null;
 				if ((parent = service.parent) != null) {
@@ -105,10 +105,10 @@ abstract final class ArchitectureLayoutStep {
 				}
 			}
 		}
-		List<ArchitectureJunction> t6749_l = document.junctions;
-		int t6750_n = t6749_l.length;
-		for (int t6751_i = 0; t6751_i < t6750_n; t6751_i++) {
-			ArchitectureJunction junction = t6749_l[t6751_i];
+		List<ArchitectureJunction> t6801_l = document.junctions;
+		int t6802_n = t6801_l.length;
+		for (int t6803_i = 0; t6803_i < t6802_n; t6803_i++) {
+			ArchitectureJunction junction = t6801_l[t6803_i];
 			{
 				String? parent = null;
 				if ((parent = junction.parent) != null) {
@@ -120,28 +120,28 @@ abstract final class ArchitectureLayoutStep {
 		Map<String, String?> parentOf = <String, String?>{};
 		double cssPadding = padding.truncateToDouble();
 		double emptyGroupSize = 30.0 + (2.0 * padding);
-		List<ArchitectureGroup> t6753_l = document.groups;
-		int t6754_n = t6753_l.length;
-		for (int t6755_i = 0; t6755_i < t6754_n; t6755_i++) {
-			ArchitectureGroup group = t6753_l[t6755_i];
+		List<ArchitectureGroup> t6805_l = document.groups;
+		int t6806_n = t6805_l.length;
+		for (int t6807_i = 0; t6807_i < t6806_n; t6807_i++) {
+			ArchitectureGroup group = t6805_l[t6807_i];
 			{
 				nodes.add(FcoseNode(group.id, group.parent, emptyGroupSize, 0.0, 0.0, emptyGroupSize, cssPadding.isFinite ? cssPadding : 0.0));
 				parentOf[group.id] = group.parent;
 			}
 		}
-		List<ArchitectureService> t6756_l = document.services;
-		int t6757_n = t6756_l.length;
-		for (int t6758_i = 0; t6758_i < t6757_n; t6758_i++) {
-			ArchitectureService service = t6756_l[t6758_i];
+		List<ArchitectureService> t6808_l = document.services;
+		int t6809_n = t6808_l.length;
+		for (int t6810_i = 0; t6810_i < t6809_n; t6810_i++) {
+			ArchitectureService service = t6808_l[t6810_i];
 			{
 				nodes.add(FcoseNode(service.id, service.parent, iconSize, 0.0, 0.0, null, 0.0));
 				parentOf[service.id] = service.parent;
 			}
 		}
-		List<ArchitectureJunction> t6759_l = document.junctions;
-		int t6760_n = t6759_l.length;
-		for (int t6761_i = 0; t6761_i < t6760_n; t6761_i++) {
-			ArchitectureJunction junction = t6759_l[t6761_i];
+		List<ArchitectureJunction> t6811_l = document.junctions;
+		int t6812_n = t6811_l.length;
+		for (int t6813_i = 0; t6813_i < t6812_n; t6813_i++) {
+			ArchitectureJunction junction = t6811_l[t6813_i];
 			{
 				nodes.add(FcoseNode(junction.id, junction.parent, iconSize, 0.0, 0.0, null, 0.0));
 				parentOf[junction.id] = junction.parent;
@@ -155,14 +155,14 @@ abstract final class ArchitectureLayoutStep {
 		double multiplier = architecture.idealEdgeLengthMultiplier ?? 1.5;
 		double elasticity = architecture.edgeElasticity ?? 0.45;
 		List<FcoseEdge> edges = <FcoseEdge>[];
-		List<ArchitectureEdge> t6762_l = document.edges;
-		int t6763_n = t6762_l.length;
-		for (int t6764_i = 0; t6764_i < t6763_n; t6764_i++) {
-			ArchitectureEdge e = t6762_l[t6764_i];
+		List<ArchitectureEdge> t6814_l = document.edges;
+		int t6815_n = t6814_l.length;
+		for (int t6816_i = 0; t6816_i < t6815_n; t6816_i++) {
+			ArchitectureEdge e = t6814_l[t6816_i];
 			{
-				(double, double) t6765_t = FcoseLayout.mermaidEdge(parentOf[e.lhsId], parentOf[e.rhsId], iconSize, multiplier, elasticity);
-				double ideal = t6765_t.$1;
-				double edgeElasticity = t6765_t.$2;
+				(double, double) t6817_t = FcoseLayout.mermaidEdge(parentOf[e.lhsId], parentOf[e.rhsId], iconSize, multiplier, elasticity);
+				double ideal = t6817_t.$1;
+				double edgeElasticity = t6817_t.$2;
 				edges.add(FcoseEdge.ofStringStringDoubleDouble(e.lhsId, e.rhsId, ideal, edgeElasticity));
 			}
 		}
@@ -184,10 +184,10 @@ abstract final class ArchitectureLayoutStep {
 		}
 		List<FcoseNode> secondStart = <FcoseNode>[];
 		for (int i = 0; i < nodes.length; i++) {
-			FcoseNode t6766_new = nodes[i].copy();
-			t6766_new.x = firstRun[i]!.x;
-			t6766_new.y = firstRun[i]!.y;
-			secondStart.add(t6766_new);
+			FcoseNode t6818_new = nodes[i].copy();
+			t6818_new.x = firstRun[i]!.x;
+			t6818_new.y = firstRun[i]!.y;
+			secondStart.add(t6818_new);
 		}
 		List<FcoseCenter?> secondRun = ArchitectureLayoutStep.runFcoseGraphFcoseConstraintsFcoseLayoutOptionsDoubleLayoutCheck(FcoseGraph(secondStart, edges), constraints, options, seed, check);
 		for (int i = 0; i < nodes.length; i++) {
@@ -203,9 +203,9 @@ abstract final class ArchitectureLayoutStep {
 		double Function() random = FcoseSpectral.mermaidRandom(seed) ?? FcoseSpectral.mermaidRandom(1.0)!;
 		try {
 			return FcoseLayout.run(graph, constraints, options, random, 0.0, 0.0, check);
-		} catch (t6767_e) {
-			if (t6767_e is FcoseException) {
-				FcoseException e = t6767_e;
+		} catch (t6819_e) {
+			if (t6819_e is FcoseException) {
+				FcoseException e = t6819_e;
 				String message = e.message.contains("Invalid array length") ? "Architecture layout failed: a declared `align row|column` directive likely contradicts the edge directions, or two declared alignments overlap on a shared node. Check that the order of members in each `align` chain is consistent with the edges between them, and that no node appears in two `align` directives along the same axis." : e.message;
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, message, 0, 0));
 			} else {
@@ -220,15 +220,15 @@ abstract final class ArchitectureLayoutStep {
 		if ((source.$1 == target.$1) || (source.$2 == target.$2)) {
 			return (weight, distance);
 		}
-		(double, double) t6768_t = ArchitectureLayoutStep.endpoint(source, edge.lhsDir, size);
-		double sX = t6768_t.$1;
-		double sY = t6768_t.$2;
-		(double, double) t6769_t = ArchitectureLayoutStep.endpoint(target, edge.rhsDir, size);
-		double tX = t6769_t.$1;
-		double tY = t6769_t.$2;
-		(double, double) t6770_t = ArchitectureConstraints.isX(edge.lhsDir) ? (tX, sY) : (sX, tY);
-		double pointX = t6770_t.$1;
-		double pointY = t6770_t.$2;
+		(double, double) t6820_t = ArchitectureLayoutStep.endpoint(source, edge.lhsDir, size);
+		double sX = t6820_t.$1;
+		double sY = t6820_t.$2;
+		(double, double) t6821_t = ArchitectureLayoutStep.endpoint(target, edge.rhsDir, size);
+		double tX = t6821_t.$1;
+		double tY = t6821_t.$2;
+		(double, double) t6822_t = ArchitectureConstraints.isX(edge.lhsDir) ? (tX, sY) : (sX, tY);
+		double pointX = t6822_t.$1;
+		double pointY = t6822_t.$2;
 		double d = ((pointY - sY) + (((sX - pointX) * (sY - tY)) / (sX - tX))) / math.sqrt(1.0 + JsMath.pow((sY - tY) / (sX - tX), 2.0));
 		double w = math.sqrt((JsMath.pow(pointY - sY, 2.0) + JsMath.pow(pointX - sX, 2.0)) - JsMath.pow(d, 2.0));
 		double distAB = math.sqrt(JsMath.pow(tX - sX, 2.0) + JsMath.pow(tY - sY, 2.0));
@@ -251,12 +251,12 @@ abstract final class ArchitectureLayoutStep {
 	static ArchitectureEdgeDrawing edge(ArchitectureEdge edge, (double, double) source, (double, double) target, double weight, double distance, double padding, double iconSize, Set<String> junctions, FlowchartFont font) {
 		int sourceDir = edge.lhsDir;
 		int targetDir = edge.rhsDir;
-		(double, double) t6772_t = ArchitectureLayoutStep.endpoint(source, sourceDir, iconSize);
-		double startX = t6772_t.$1;
-		double startY = t6772_t.$2;
-		(double, double) t6773_t = ArchitectureLayoutStep.endpoint(target, targetDir, iconSize);
-		double endX = t6773_t.$1;
-		double endY = t6773_t.$2;
+		(double, double) t6824_t = ArchitectureLayoutStep.endpoint(source, sourceDir, iconSize);
+		double startX = t6824_t.$1;
+		double startY = t6824_t.$2;
+		(double, double) t6825_t = ArchitectureLayoutStep.endpoint(target, targetDir, iconSize);
+		double endX = t6825_t.$1;
+		double endY = t6825_t.$2;
 		double midX;
 		double midY;
 		if (ArchitectureConstraints.isX(sourceDir) != ArchitectureConstraints.isX(targetDir)) {
@@ -266,10 +266,10 @@ abstract final class ArchitectureLayoutStep {
 			midX = ((startX * (1.0 - weight)) + (endX * weight)) + (((-dy) / length) * distance);
 			midY = ((startY * (1.0 - weight)) + (endY * weight)) + ((dx / length) * distance);
 			if ((!midX.isFinite) || (!midY.isFinite)) {
-				double t6774_d = (startX + endX) / 2.0;
-				double t6775_d = (startY + endY) / 2.0;
-				midX = t6774_d;
-				midY = t6775_d;
+				double t6826_d = (startX + endX) / 2.0;
+				double t6827_d = (startY + endY) / 2.0;
+				midX = t6826_d;
+				midY = t6827_d;
 			}
 		} else {
 			midX = (((startX + endX) + startX) + endX) / 4.0;
@@ -340,9 +340,9 @@ abstract final class ArchitectureLayoutStep {
 			return ArchitectureLabel(text, "translate(${ArchitectureLayoutStep.n(mid.$1)}, ${ArchitectureLayoutStep.n(mid.$2)}) rotate(-90)", "middle", "middle", ArchitectureLayoutStep.translate(ArchitectureLayoutStep.rotate(local, -90.0, 0.0, 0.0), mid.$1, mid.$2));
 		}
 		String pair = "${String.fromCharCode(ArchitectureConstraints.letter(sourceDir))}${String.fromCharCode(ArchitectureConstraints.letter(targetDir))}";
-		(int, int) t6776_t = ((pair == "LT") || (pair == "TL")) ? (1, 1) : (((pair == "BL") || (pair == "LB")) ? (1, -1) : (((pair == "BR") || (pair == "RB")) ? (-1, -1) : (-1, 1)));
-		int x = t6776_t.$1;
-		int y = t6776_t.$2;
+		(int, int) t6828_t = ((pair == "LT") || (pair == "TL")) ? (1, 1) : (((pair == "BL") || (pair == "LB")) ? (1, -1) : (((pair == "BR") || (pair == "RB")) ? (-1, -1) : (-1, 1)));
+		int x = t6828_t.$1;
+		int y = t6828_t.$2;
 		int angle = (((-1) * x) * y) * 45;
 		ArchitectureBox alphabetic = ArchitectureBox.ofDoubleDoubleDoubleDouble(text.x, text.y, text.width, text.height);
 		ArchitectureBox turned = ArchitectureLayoutStep.rotate(alphabetic, angle.toDouble(), 0.0, 0.0);
@@ -398,9 +398,9 @@ abstract final class ArchitectureLayoutStep {
 	}
 
 	static MermaidIcon icon(String name, String kind, String id, DiagramRenderContext context) {
-		(String, String) t6777_t = IconRegistry.split(name) ?? ("mermaid-architecture", name);
-		String? prefix = t6777_t.$1;
-		String? icon = t6777_t.$2;
+		(String, String) t6829_t = IconRegistry.split(name) ?? ("mermaid-architecture", name);
+		String? prefix = t6829_t.$1;
+		String? icon = t6829_t.$2;
 		MermaidIcon? found = context.icons.getIcon("${prefix!}:${icon!}") ?? ((prefix! == "mermaid-architecture") ? MermaidIcons.architecture.getIcon(icon!) : null);
 		if (found != null) {
 			return found!;
@@ -422,44 +422,44 @@ abstract final class ArchitectureLayoutStep {
 			}
 			list[0]!.add(child);
 		}
-		List<ArchitectureGroup> t6778_l = document.groups;
-		int t6779_n = t6778_l.length;
-		for (int t6780_i = 0; t6780_i < t6779_n; t6780_i++) {
-			ArchitectureGroup group = t6778_l[t6780_i];
+		List<ArchitectureGroup> t6830_l = document.groups;
+		int t6831_n = t6830_l.length;
+		for (int t6832_i = 0; t6832_i < t6831_n; t6832_i++) {
+			ArchitectureGroup group = t6830_l[t6832_i];
 			{
 				addChild(group.parent, group.id);
 			}
 		}
-		List<ArchitectureService> t6781_l = document.services;
-		int t6782_n = t6781_l.length;
-		for (int t6783_i = 0; t6783_i < t6782_n; t6783_i++) {
-			ArchitectureService service = t6781_l[t6783_i];
+		List<ArchitectureService> t6833_l = document.services;
+		int t6834_n = t6833_l.length;
+		for (int t6835_i = 0; t6835_i < t6834_n; t6835_i++) {
+			ArchitectureService service = t6833_l[t6835_i];
 			{
 				addChild(service.parent, service.id);
 			}
 		}
-		List<ArchitectureJunction> t6784_l = document.junctions;
-		int t6785_n = t6784_l.length;
-		for (int t6786_i = 0; t6786_i < t6785_n; t6786_i++) {
-			ArchitectureJunction junction = t6784_l[t6786_i];
+		List<ArchitectureJunction> t6836_l = document.junctions;
+		int t6837_n = t6836_l.length;
+		for (int t6838_i = 0; t6838_i < t6837_n; t6838_i++) {
+			ArchitectureJunction junction = t6836_l[t6838_i];
 			{
 				addChild(junction.parent, junction.id);
 			}
 		}
 		Map<String, ArchitectureService> services = <String, ArchitectureService>{};
-		List<ArchitectureService> t6787_l = document.services;
-		int t6788_n = t6787_l.length;
-		for (int t6789_i = 0; t6789_i < t6788_n; t6789_i++) {
-			ArchitectureService service = t6787_l[t6789_i];
+		List<ArchitectureService> t6839_l = document.services;
+		int t6840_n = t6839_l.length;
+		for (int t6841_i = 0; t6841_i < t6840_n; t6841_i++) {
+			ArchitectureService service = t6839_l[t6841_i];
 			{
 				dictionaryAdd(services, service.id, service);
 			}
 		}
 		Set<String> groupIds = <String>{};
-		List<ArchitectureGroup> t6790_l = document.groups;
-		int t6791_n = t6790_l.length;
-		for (int t6792_i = 0; t6792_i < t6791_n; t6792_i++) {
-			ArchitectureGroup group = t6790_l[t6792_i];
+		List<ArchitectureGroup> t6842_l = document.groups;
+		int t6843_n = t6842_l.length;
+		for (int t6844_i = 0; t6844_i < t6843_n; t6844_i++) {
+			ArchitectureGroup group = t6842_l[t6844_i];
 			{
 				groupIds.add(group.id);
 			}
@@ -473,9 +473,9 @@ abstract final class ArchitectureLayoutStep {
 			}
 			context.checkpoint.check(0, 0);
 			ArchitectureBox box = ArchitectureBox();
-			(double, double) t6793_t = at(id);
-			double x = t6793_t.$1;
-			double y = t6793_t.$2;
+			(double, double) t6845_t = at(id);
+			double x = t6845_t.$1;
+			double y = t6845_t.$2;
 			if (groupIds.contains(id)) {
 				List<List<String>?> list = List<List<String>?>.filled(1, null);
 				if (dictionaryTryGetValue<String, List<String>>(children, id, list, null)) {
@@ -494,11 +494,11 @@ abstract final class ArchitectureLayoutStep {
 				if ((dictionaryTryGetValue<String, ArchitectureService>(services, id, service, null)) && (!((service[0]!.title ?? "").isEmpty))) {
 					List<String?> lines = service[0]!.title!.split(String.fromCharCode(10));
 					double width = 0.0;
-					List<String?> t6794_a = lines;
-					int t6795_o = 0;
-					int t6796_n = lines.length;
-					for (int t6797_i = 0; t6797_i < t6796_n; t6797_i++) {
-						String line = t6794_a[t6795_o + t6797_i]!;
+					List<String?> t6846_a = lines;
+					int t6847_o = 0;
+					int t6848_n = lines.length;
+					for (int t6849_i = 0; t6849_i < t6848_n; t6849_i++) {
+						String line = t6846_a[t6847_o + t6849_i]!;
 						{
 							width = math.max(width, context.textMeasurer.measure(chars(line), 0, line.length, FontSpec.ofStringDoubleIntFontStyle("Helvetica", cytoscapeFontSize, 400, 0)).width.ceilToDouble());
 						}
@@ -515,10 +515,10 @@ abstract final class ArchitectureLayoutStep {
 		double groupIconSize = padding * 0.75;
 		double fontSize = cytoscapeFontSize;
 		List<ArchitectureGroupDrawing> drawings = <ArchitectureGroupDrawing>[];
-		List<ArchitectureGroup> t6798_l = document.groups;
-		int t6799_n = t6798_l.length;
-		for (int t6800_i = 0; t6800_i < t6799_n; t6800_i++) {
-			ArchitectureGroup group = t6798_l[t6800_i];
+		List<ArchitectureGroup> t6850_l = document.groups;
+		int t6851_n = t6850_l.length;
+		for (int t6852_i = 0; t6852_i < t6851_n; t6852_i++) {
+			ArchitectureGroup group = t6850_l[t6852_i];
 			{
 				ArchitectureBox box = boxFn(group.id);
 				double shiftedX1 = box.x;
@@ -539,10 +539,10 @@ abstract final class ArchitectureLayoutStep {
 					ArchitectureBox local = ArchitectureBox.ofDoubleDoubleDoubleDouble(0.0, text.y, text.width, text.height);
 					title = ArchitectureLabel(text, "translate(${ArchitectureLayoutStep.n(x)}, ${ArchitectureLayoutStep.n(y)})", "start", "start", ArchitectureLayoutStep.translate(local, x, y));
 				}
-				ArchitectureBox t6801_new = box.copy();
-				t6801_new.x = box.x + halfIconSize;
-				t6801_new.y = box.y + halfIconSize;
-				drawings.add(ArchitectureGroupDrawing(group.id, t6801_new, icon, iconX, iconY, groupIconSize, title));
+				ArchitectureBox t6853_new = box.copy();
+				t6853_new.x = box.x + halfIconSize;
+				t6853_new.y = box.y + halfIconSize;
+				drawings.add(ArchitectureGroupDrawing(group.id, t6853_new, icon, iconX, iconY, groupIconSize, title));
 			}
 		}
 		return drawings;
@@ -551,20 +551,20 @@ abstract final class ArchitectureLayoutStep {
 	static ArchitectureBox bounds(List<ArchitectureEdgeDrawing> edges, List<ArchitectureServiceDrawing> services, List<ArchitectureJunctionDrawing> junctions, List<ArchitectureGroupDrawing> groups) {
 		ArchitectureBox? bounds = null;
 		void add(ArchitectureBox box) {
-			ArchitectureBox? t6802_p;
-			bounds = ((t6802_p = bounds) != null) ? t6802_p!.union(box) : box;
+			ArchitectureBox? t6854_p;
+			bounds = ((t6854_p = bounds) != null) ? t6854_p!.union(box) : box;
 		}
-		List<ArchitectureEdgeDrawing> t6803_l = edges;
-		int t6804_n = t6803_l.length;
-		for (int t6805_i = 0; t6805_i < t6804_n; t6805_i++) {
-			ArchitectureEdgeDrawing edge = t6803_l[t6805_i];
+		List<ArchitectureEdgeDrawing> t6855_l = edges;
+		int t6856_n = t6855_l.length;
+		for (int t6857_i = 0; t6857_i < t6856_n; t6857_i++) {
+			ArchitectureEdgeDrawing edge = t6855_l[t6857_i];
 			{
 				add(edge.box);
-				List<ArchitectureArrow?> t6806_a = <ArchitectureArrow?>[edge.sourceArrow, edge.targetArrow];
-				int t6807_o = 0;
-				int t6808_n = 2;
-				for (int t6809_i = 0; t6809_i < t6808_n; t6809_i++) {
-					ArchitectureArrow? arrow = t6806_a[t6807_o + t6809_i];
+				List<ArchitectureArrow?> t6858_a = <ArchitectureArrow?>[edge.sourceArrow, edge.targetArrow];
+				int t6859_o = 0;
+				int t6860_n = 2;
+				for (int t6861_i = 0; t6861_i < t6860_n; t6861_i++) {
+					ArchitectureArrow? arrow = t6858_a[t6859_o + t6861_i];
 					{
 						if (arrow != null) {
 							add(ArchitectureBox.ofDoubleDoubleDoubleDouble(arrow!.x, arrow!.y, arrow!.size, arrow!.size));
@@ -577,26 +577,26 @@ abstract final class ArchitectureLayoutStep {
 				}
 			}
 		}
-		List<ArchitectureServiceDrawing> t6811_l = services;
-		int t6812_n = t6811_l.length;
-		for (int t6813_i = 0; t6813_i < t6812_n; t6813_i++) {
-			ArchitectureServiceDrawing service = t6811_l[t6813_i];
+		List<ArchitectureServiceDrawing> t6863_l = services;
+		int t6864_n = t6863_l.length;
+		for (int t6865_i = 0; t6865_i < t6864_n; t6865_i++) {
+			ArchitectureServiceDrawing service = t6863_l[t6865_i];
 			{
 				add(service.box);
 			}
 		}
-		List<ArchitectureJunctionDrawing> t6814_l = junctions;
-		int t6815_n = t6814_l.length;
-		for (int t6816_i = 0; t6816_i < t6815_n; t6816_i++) {
-			ArchitectureJunctionDrawing junction = t6814_l[t6816_i];
+		List<ArchitectureJunctionDrawing> t6866_l = junctions;
+		int t6867_n = t6866_l.length;
+		for (int t6868_i = 0; t6868_i < t6867_n; t6868_i++) {
+			ArchitectureJunctionDrawing junction = t6866_l[t6868_i];
 			{
 				add(junction.box);
 			}
 		}
-		List<ArchitectureGroupDrawing> t6817_l = groups;
-		int t6818_n = t6817_l.length;
-		for (int t6819_i = 0; t6819_i < t6818_n; t6819_i++) {
-			ArchitectureGroupDrawing group = t6817_l[t6819_i];
+		List<ArchitectureGroupDrawing> t6869_l = groups;
+		int t6870_n = t6869_l.length;
+		for (int t6871_i = 0; t6871_i < t6870_n; t6871_i++) {
+			ArchitectureGroupDrawing group = t6869_l[t6871_i];
 			{
 				add(group.box);
 				if (group.icon != null) {
@@ -625,10 +625,10 @@ abstract final class ArchitectureLayoutStep {
 	}
 
 	static ArchitectureBox translate(ArchitectureBox box, double x, double y) {
-		ArchitectureBox t6821_new = box.copy();
-		t6821_new.x = box.x + x;
-		t6821_new.y = box.y + y;
-		return t6821_new;
+		ArchitectureBox t6873_new = box.copy();
+		t6873_new.x = box.x + x;
+		t6873_new.y = box.y + y;
+		return t6873_new;
 	}
 
 	static ArchitectureBox rotate(ArchitectureBox box, double degrees, double cx, double cy) {
@@ -639,26 +639,26 @@ abstract final class ArchitectureLayoutStep {
 		double y1 = double.infinity;
 		double x2 = double.negativeInfinity;
 		double y2 = double.negativeInfinity;
-		List<(double, double)?> t6822_a = <(double, double)?>[(box.x, box.y), (box.right, box.y), (box.x, box.bottom), (box.right, box.bottom)];
-		int t6823_o = 0;
-		int t6824_n = 4;
-		for (int t6825_i = 0; t6825_i < t6824_n; t6825_i++) {
-			(double, double) t6826_e = t6822_a[t6823_o + t6825_i]!;
-			double corner_1 = t6826_e.$1;
-			double corner_2 = t6826_e.$2;
+		List<(double, double)?> t6874_a = <(double, double)?>[(box.x, box.y), (box.right, box.y), (box.x, box.bottom), (box.right, box.bottom)];
+		int t6875_o = 0;
+		int t6876_n = 4;
+		for (int t6877_i = 0; t6877_i < t6876_n; t6877_i++) {
+			(double, double) t6878_e = t6874_a[t6875_o + t6877_i]!;
+			double corner_1 = t6878_e.$1;
+			double corner_2 = t6878_e.$2;
 			{
 				double px = corner_1;
 				double py = corner_2;
 				double x = (cx + ((px - cx) * cos)) - ((py - cy) * sin);
 				double y = (cy + ((px - cx) * sin)) + ((py - cy) * cos);
-				double t6827_d = math.min(x1, x);
-				double t6828_d = math.min(y1, y);
-				double t6829_d = math.max(x2, x);
-				double t6830_d = math.max(y2, y);
-				x1 = t6827_d;
-				y1 = t6828_d;
-				x2 = t6829_d;
-				y2 = t6830_d;
+				double t6879_d = math.min(x1, x);
+				double t6880_d = math.min(y1, y);
+				double t6881_d = math.max(x2, x);
+				double t6882_d = math.max(y2, y);
+				x1 = t6879_d;
+				y1 = t6880_d;
+				x2 = t6881_d;
+				y2 = t6882_d;
 			}
 		}
 		return ArchitectureBox.fromEdges(x1, y1, x2, y2);
@@ -675,21 +675,21 @@ abstract final class ArchitectureLayoutStep {
 	static String? themeString(MermaidConfig config, String name) {
 		List<MermaidValue?> value = List<MermaidValue?>.filled(1, null);
 		MermaidValue? variables = null;
-		int t6833_s = 0;
-		return ((((variables = config.themeVariables) != null) && (variables!.kind == 5)) && (dictionaryTryGetValue<String, MermaidValue>(variables!.entries, name, value, null))) ? (((t6833_s = value[0]!.kind) == 3) ? value[0]!.string : ((t6833_s == 2) ? JsNumber.toString_(value[0]!.number) : null)) : null;
+		int t6885_s = 0;
+		return ((((variables = config.themeVariables) != null) && (variables!.kind == 5)) && (dictionaryTryGetValue<String, MermaidValue>(variables!.entries, name, value, null))) ? (((t6885_s = value[0]!.kind) == 3) ? value[0]!.string : ((t6885_s == 2) ? JsNumber.toString_(value[0]!.number) : null)) : null;
 	}
 
 	static double? parseFontSize(String? text) {
 		if (text == null) {
 			return null;
 		}
-		Uint16List t6834_a = chars(text!);
-		int t6835_p = CharSpan.trimCharSpan(t6834_a, 0, text!.length);
-		int t6836_o = t6835_p ~/ 67108864;
-		int t6837_n = t6835_p % 67108864;
-		Uint16List span_a = t6834_a;
-		int span_o = t6836_o;
-		int span_n = t6837_n;
+		Uint16List t6886_a = chars(text!);
+		int t6887_p = CharSpan.trimCharSpan(t6886_a, 0, text!.length);
+		int t6888_o = t6887_p ~/ 67108864;
+		int t6889_n = t6887_p % 67108864;
+		Uint16List span_a = t6886_a;
+		int span_o = t6888_o;
+		int span_n = t6889_n;
 		int end = 0;
 		while ((end < span_n) && (CharIsAscii.isAsciiDigit(span_a[span_o + end]) || (span_a[span_o + end] == 46))) {
 			end++;

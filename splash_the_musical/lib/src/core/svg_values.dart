@@ -41,11 +41,11 @@ abstract final class SvgValues {
 		if ((!(CharSpan.startsWithCharSpanCharSpan(name_a, name_o, name_n, chars("data-"), 0, 5) || CharSpan.startsWithCharSpanCharSpan(name_a, name_o, name_n, chars("aria-"), 0, 5))) || (name_n == 5)) {
 			return false;
 		}
-		Uint16List t21364_a = name_a;
-		int t21365_o = name_o + 5;
-		int t21366_n = name_n - 5;
-		for (int t21367_i = 0; t21367_i < t21366_n; t21367_i++) {
-			int c = t21364_a[t21365_o + t21367_i];
+		Uint16List t22310_a = name_a;
+		int t22311_o = name_o + 5;
+		int t22312_n = name_n - 5;
+		for (int t22313_i = 0; t22313_i < t22312_n; t22313_i++) {
+			int c = t22310_a[t22311_o + t22313_i];
 			{
 				if (!(CharIsAscii.isAsciiLetterOrDigit(c) || (((c == 45) || (c == 95)) || (c == 46)))) {
 					return false;
@@ -60,14 +60,14 @@ abstract final class SvgValues {
 	}
 
 	static bool isAllowedPaint(Uint16List value_a, int value_o, int value_n) {
-		int t21368_p = CharSpan.trimCharSpan(value_a, value_o, value_n);
-		int t21369_o = t21368_p ~/ 67108864;
-		int t21370_n = t21368_p % 67108864;
+		int t22314_p = CharSpan.trimCharSpan(value_a, value_o, value_n);
+		int t22315_o = t22314_p ~/ 67108864;
+		int t22316_n = t22314_p % 67108864;
 		Uint16List trimmed_a = value_a;
-		int trimmed_o = t21369_o;
-		int trimmed_n = t21370_n;
-		int t21371_p;
-		return (((t21371_p = trimmed_n) > 0) && (t21371_p <= 512)) && (((SvgValues.isLocalUrl(trimmed_a, trimmed_o, trimmed_n) || SvgValues.isHexColor(trimmed_a, trimmed_o, trimmed_n)) || SvgValues.isNamedColor(trimmed_a, trimmed_o, trimmed_n)) || SvgValues.isColorFunction(trimmed_a, trimmed_o, trimmed_n));
+		int trimmed_o = t22315_o;
+		int trimmed_n = t22316_n;
+		int t22317_p;
+		return (((t22317_p = trimmed_n) > 0) && (t22317_p <= 512)) && (((SvgValues.isLocalUrl(trimmed_a, trimmed_o, trimmed_n) || SvgValues.isHexColor(trimmed_a, trimmed_o, trimmed_n)) || SvgValues.isNamedColor(trimmed_a, trimmed_o, trimmed_n)) || SvgValues.isColorFunction(trimmed_a, trimmed_o, trimmed_n));
 	}
 
 	static bool isLocalUrl(Uint16List value_a, int value_o, int value_n) {
@@ -80,11 +80,11 @@ abstract final class SvgValues {
 		if (!(CharIsAscii.isAsciiLetter(id_a[id_o]) || (id_a[id_o] == 95))) {
 			return false;
 		}
-		Uint16List t21372_a = id_a;
-		int t21373_o = id_o;
-		int t21374_n = id_n;
-		for (int t21375_i = 0; t21375_i < t21374_n; t21375_i++) {
-			int c = t21372_a[t21373_o + t21375_i];
+		Uint16List t22318_a = id_a;
+		int t22319_o = id_o;
+		int t22320_n = id_n;
+		for (int t22321_i = 0; t22321_i < t22320_n; t22321_i++) {
+			int c = t22318_a[t22319_o + t22321_i];
 			{
 				if (!(CharIsAscii.isAsciiLetterOrDigit(c) || ((((c == 95) || (c == 46)) || (c == 58)) || (c == 45)))) {
 					return false;
@@ -95,19 +95,19 @@ abstract final class SvgValues {
 	}
 
 	static bool isHexColor(Uint16List value_a, int value_o, int value_n) {
-		int t21376_p;
-		return ((((((t21376_p = value_n) == 4) || (t21376_p == 5)) || (t21376_p == 7)) || (t21376_p == 9)) && (value_a[value_o] == 35)) && (!SearchValues.containsAnyExcept(value_a, value_o + 1, value_n - 1, SvgValues.HexDigits));
+		int t22322_p;
+		return ((((((t22322_p = value_n) == 4) || (t22322_p == 5)) || (t22322_p == 7)) || (t22322_p == 9)) && (value_a[value_o] == 35)) && (!SearchValues.containsAnyExcept(value_a, value_o + 1, value_n - 1, SvgValues.HexDigits));
 	}
 
 	static bool isNamedColor(Uint16List value_a, int value_o, int value_n) {
 		if (!CharIsAscii.isAsciiLetter(value_a[value_o])) {
 			return false;
 		}
-		Uint16List t21377_a = value_a;
-		int t21378_o = value_o;
-		int t21379_n = value_n;
-		for (int t21380_i = 0; t21380_i < t21379_n; t21380_i++) {
-			int c = t21377_a[t21378_o + t21380_i];
+		Uint16List t22323_a = value_a;
+		int t22324_o = value_o;
+		int t22325_n = value_n;
+		for (int t22326_i = 0; t22326_i < t22325_n; t22326_i++) {
+			int c = t22323_a[t22324_o + t22326_i];
 			{
 				if (!(CharIsAscii.isAsciiLetter(c) || (c == 45))) {
 					return false;
@@ -135,16 +135,16 @@ abstract final class SvgValues {
 		if ((!isPng) && (!value.startsWith("data:image/svg+xml;base64,"))) {
 			return null;
 		}
-		int t21381_s = isPng ? "data:image/png;base64,".length : "data:image/svg+xml;base64,".length;
+		int t22327_s = isPng ? "data:image/png;base64,".length : "data:image/svg+xml;base64,".length;
 		Uint16List payload_a = chars(value);
-		int payload_o = t21381_s;
-		int payload_n = value.length - t21381_s;
-		int t21382_p = CharSpan.trimEndCharSpanChar(payload_a, payload_o, payload_n, 61);
-		int t21383_o = t21382_p ~/ 67108864;
-		int t21384_n = t21382_p % 67108864;
+		int payload_o = t22327_s;
+		int payload_n = value.length - t22327_s;
+		int t22328_p = CharSpan.trimEndCharSpanChar(payload_a, payload_o, payload_n, 61);
+		int t22329_o = t22328_p ~/ 67108864;
+		int t22330_n = t22328_p % 67108864;
 		Uint16List data_a = payload_a;
-		int data_o = t21383_o;
-		int data_n = t21384_n;
+		int data_o = t22329_o;
+		int data_n = t22330_n;
 		if ((((payload_n == 0) || ((payload_n.remainder(4)) != 0)) || ((payload_n - data_n) > 2)) || SearchValues.containsAnyExcept(data_a, data_o, data_n, SvgValues.Base64Characters)) {
 			return null;
 		}
@@ -158,8 +158,8 @@ abstract final class SvgValues {
 		String svg;
 		try {
 			svg = (Utf8Encoding.ofBoolBool(false, true)).getStringByteArray(bytes);
-		} catch (t21385_e) {
-			if (t21385_e is DecoderFallbackException) {
+		} catch (t22331_e) {
+			if (t22331_e is DecoderFallbackException) {
 				return null;
 			} else {
 				rethrow;

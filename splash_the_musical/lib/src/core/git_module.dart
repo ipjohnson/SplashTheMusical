@@ -61,7 +61,7 @@ final class GitModule extends DiagramModule<GitDocument, GitLayout> {
 	}
 
 	@override
-	GitDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	GitDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

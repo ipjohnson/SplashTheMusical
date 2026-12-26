@@ -64,10 +64,10 @@ final class SvgWriterAttributeOutput extends SvgWriterOutputMode {
 
 	int recordedBytes() {
 		int bytes = 0;
-		List<RecordedMarker> t21563_l = this._recorded;
-		int t21564_n = t21563_l.length;
-		for (int t21565_i = 0; t21565_i < t21564_n; t21565_i++) {
-			RecordedMarker recorded = t21563_l[t21565_i];
+		List<RecordedMarker> t22509_l = this._recorded;
+		int t22510_n = t22509_l.length;
+		for (int t22511_i = 0; t22511_i < t22510_n; t22511_i++) {
+			RecordedMarker recorded = t22509_l[t22511_i];
 			{
 				bytes = CheckedMath.addLongLong(CheckedMath.addLongLong(bytes, recorded.content.capacity), 128);
 			}
@@ -77,11 +77,11 @@ final class SvgWriterAttributeOutput extends SvgWriterOutputMode {
 
 	RecordedMarker readMarker(CssElement node) {
 		RecordedMarker? reuse = (this._recordedUsed < this._recorded.length) ? this._recorded[this._recordedUsed] : null;
-		(Uint16List, int, int) t21569_r = node.id;
-		Uint16List t21566_a = t21569_r.$1;
-		int t21567_o = t21569_r.$2;
-		int t21568_n = t21569_r.$3;
-		RecordedMarker marker = RecordedMarker.read(node, this.Styles.intern(t21566_a, t21567_o, t21568_n), reuse);
+		(Uint16List, int, int) t22515_r = node.id;
+		Uint16List t22512_a = t22515_r.$1;
+		int t22513_o = t22515_r.$2;
+		int t22514_n = t22515_r.$3;
+		RecordedMarker marker = RecordedMarker.read(node, this.Styles.intern(t22512_a, t22513_o, t22514_n), reuse);
 		if (reuse == null) {
 			this._recorded.add(marker);
 		}
@@ -111,10 +111,10 @@ final class SvgWriterAttributeOutput extends SvgWriterOutputMode {
 	}
 
 	void clearMarkers() {
-		List<ComputedStyle> t21570_l = this.MarkerStyles;
-		int t21571_n = t21570_l.length;
-		for (int t21572_i = 0; t21572_i < t21571_n; t21572_i++) {
-			ComputedStyle style = t21570_l[t21572_i];
+		List<ComputedStyle> t22516_l = this.MarkerStyles;
+		int t22517_n = t22516_l.length;
+		for (int t22518_i = 0; t22518_i < t22517_n; t22518_i++) {
+			ComputedStyle style = t22516_l[t22518_i];
 			{
 				this.Elements.freeComputedStyle(style);
 			}

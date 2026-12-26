@@ -337,10 +337,10 @@ final class DefaultTheme extends Theme {
 
 	@override
 	void beforeCalculate() {
-		List<String> t21765_l = List.of(this.names);
-		int t21766_n = t21765_l.length;
-		for (int t21767_i = 0; t21767_i < t21766_n; t21767_i++) {
-			String name = t21765_l[t21767_i];
+		List<String> t22711_l = List.of(this.names);
+		int t22712_n = t22711_l.length;
+		for (int t22713_i = 0; t22713_i < t22712_n; t22713_i++) {
+			String name = t22711_l[t22713_i];
 			{
 				if (Theme.strictEquals(this.get(name), Theme.str("calculated"))) {
 					this.set(name, null);

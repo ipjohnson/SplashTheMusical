@@ -12,11 +12,11 @@ final class VennLexer {
 	bool indentMode = false;
 
 	VennLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t17200_o = text_o;
-		int t17201_n = text_n;
+		int t17367_o = text_o;
+		int t17368_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t17200_o;
-		this._text_n = t17201_n;
+		this._text_o = t17367_o;
+		this._text_n = t17368_n;
 	}
 
 	VennLexer();
@@ -59,8 +59,8 @@ final class VennLexer {
 					int after_o = rest_o + indent;
 					int after_n = rest_n - indent;
 					this._at += indent;
-					int t17202_p = 0;
-					if ((!(after_n == 0)) && (((t17202_p = after_a[after_o]) == 10) || (t17202_p == 13))) {
+					int t17369_p = 0;
+					if ((!(after_n == 0)) && (((t17369_p = after_a[after_o]) == 10) || (t17369_p == 13))) {
 						continue;
 					}
 					if ((VennLexer.keyword(after_a, after_o, after_n, "text") > 0) && this.indentMode) {
@@ -70,18 +70,18 @@ final class VennLexer {
 					}
 					continue;
 				}
-				int t17203_p;
-				if (!(((t17203_p = rest_a[rest_o]) == 10) || (t17203_p == 13))) {
+				int t17370_p;
+				if (!(((t17370_p = rest_a[rest_o]) == 10) || (t17370_p == 13))) {
 					this.indentMode = false;
 					this._bol = false;
 					continue;
 				}
 			}
-			int t17204_p;
-			if (((t17204_p = rest_a[rest_o]) == 10) || (t17204_p == 13)) {
+			int t17371_p;
+			if (((t17371_p = rest_a[rest_o]) == 10) || (t17371_p == 13)) {
 				int length = 1;
-				int t17205_p;
-				while ((length < rest_n) && (((t17205_p = rest_a[rest_o + length]) == 10) || (t17205_p == 13))) {
+				int t17372_p;
+				while ((length < rest_n) && (((t17372_p = rest_a[rest_o + length]) == 10) || (t17372_p == 13))) {
 					length++;
 				}
 				this._at += length;
@@ -92,14 +92,14 @@ final class VennLexer {
 				this._at += VennLexer.lineLength(rest_a, rest_o, rest_n);
 				continue;
 			}
-			int t17206_p;
-			if (((t17206_p = rest_a[rest_o]) == 32) || (t17206_p == 9)) {
+			int t17373_p;
+			if (((t17373_p = rest_a[rest_o]) == 32) || (t17373_p == 9)) {
 				this._at += VennLexer.spacesAndTabs(rest_a, rest_o, rest_n);
 				continue;
 			}
-			(int, int) t17207_t = VennLexer.match(rest_a, rest_o, rest_n);
-			int kind = t17207_t.$1;
-			int matched = t17207_t.$2;
+			(int, int) t17374_t = VennLexer.match(rest_a, rest_o, rest_n);
+			int kind = t17374_t.$1;
+			int matched = t17374_t.$2;
 			if ((kind == 7) && this._consumeIndentText) {
 				this._consumeIndentText = false;
 				this._at += matched;
@@ -154,8 +154,8 @@ final class VennLexer {
 				return (16, close + 2);
 			}
 		}
-		int t17208_s;
-		return ((t17208_s = text_a[text_o]) == 44) ? (17, 1) : ((t17208_s == 58) ? (18, 1) : (0, 0));
+		int t17375_s;
+		return ((t17375_s = text_a[text_o]) == 44) ? (17, 1) : ((t17375_s == 58) ? (18, 1) : (0, 0));
 	}
 
 	static int titleLength(Uint16List text_a, int text_o, int text_n) {
@@ -163,8 +163,8 @@ final class VennLexer {
 			return 0;
 		}
 		int length = 6;
-		int t17210_p;
-		while ((length < text_n) && (!((((t17210_p = text_a[text_o + length]) == 35) || (t17210_p == 10)) || (t17210_p == 59)))) {
+		int t17377_p;
+		while ((length < text_n) && (!((((t17377_p = text_a[text_o + length]) == 35) || (t17377_p == 10)) || (t17377_p == 59)))) {
 			length++;
 		}
 		return (length > 6) ? length : 0;
@@ -185,16 +185,16 @@ final class VennLexer {
 			}
 		}
 		int end = 1;
-		int t17211_p;
-		while ((end < text_n) && (!(((t17211_p = text_a[text_o + end]) == 93) || (t17211_p == 34)))) {
+		int t17378_p;
+		while ((end < text_n) && (!(((t17378_p = text_a[text_o + end]) == 93) || (t17378_p == 34)))) {
 			end++;
 		}
 		return (((end > 1) && (end < text_n)) && (text_a[text_o + end] == 93)) ? (end + 1) : 0;
 	}
 
 	static int numeric(Uint16List text_a, int text_o, int text_n) {
-		int t17212_p;
-		int sign = (((t17212_p = text_a[text_o]) == 43) || (t17212_p == 45)) ? 1 : 0;
+		int t17379_p;
+		int sign = (((t17379_p = text_a[text_o]) == 43) || (t17379_p == 45)) ? 1 : 0;
 		int digits = VennLexer.digits(text_a, text_o + sign, text_n - sign);
 		if (digits > 0) {
 			int end = sign + digits;
@@ -276,8 +276,8 @@ final class VennLexer {
 
 	static int spacesAndTabs(Uint16List text_a, int text_o, int text_n) {
 		int count = 0;
-		int t17213_p;
-		while ((count < text_n) && (((t17213_p = text_a[text_o + count]) == 32) || (t17213_p == 9))) {
+		int t17380_p;
+		while ((count < text_n) && (((t17380_p = text_a[text_o + count]) == 32) || (t17380_p == 9))) {
 			count++;
 		}
 		return count;

@@ -24,9 +24,9 @@ final class DreadLevelsConfig {
 		if (!((value != null) && (value!.kind == 5))) {
 			return DreadLevelsConfig.default_;
 		}
-		DreadLevelsConfig t5977_new = DreadLevelsConfig();
-		t5977_new.margin = ConfigValues.readNumber(value!.getItem("margin"));
-		t5977_new.strip = ConfigValues.readNumber(value!.getItem("strip"));
-		return t5977_new;
+		DreadLevelsConfig t6017_new = DreadLevelsConfig();
+		t6017_new.margin = ConfigValues.readNumber(value!.getItem("margin"));
+		t6017_new.strip = ConfigValues.readNumber(value!.getItem("strip"));
+		return t6017_new;
 	}
 }

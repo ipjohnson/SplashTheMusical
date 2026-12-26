@@ -10,10 +10,10 @@ abstract final class BlockAnimation {
 		Map<String, List<String>> children = <String, List<String>>{};
 		Set<String> drawn = <String>{};
 		void walk(List<BlockDbBlock> blocks, List<String>? members, int depth) {
-			List<BlockDbBlock> t7111_l = blocks;
-			int t7112_n = t7111_l.length;
-			for (int t7113_i = 0; t7113_i < t7112_n; t7113_i++) {
-				BlockDbBlock block = t7111_l[t7113_i];
+			List<BlockDbBlock> t7163_l = blocks;
+			int t7164_n = t7163_l.length;
+			for (int t7165_i = 0; t7165_i < t7164_n; t7165_i++) {
+				BlockDbBlock block = t7163_l[t7165_i];
 				{
 					String? id = null;
 					BlockDbBlock? registered = null;
@@ -39,10 +39,10 @@ abstract final class BlockAnimation {
 			}
 		}
 		walk(db.blocks, null, 0);
-		List<BlockDbBlock> t7118_l = db.edges;
-		int t7119_n = t7118_l.length;
-		for (int t7120_i = 0; t7120_i < t7119_n; t7120_i++) {
-			BlockDbBlock edge = t7118_l[t7120_i];
+		List<BlockDbBlock> t7170_l = db.edges;
+		int t7171_n = t7170_l.length;
+		for (int t7172_i = 0; t7172_i < t7171_n; t7172_i++) {
+			BlockDbBlock edge = t7170_l[t7172_i];
 			{
 				if ((((((edge != null) && (edge.id != null)) && (edge.start != null)) && (edge.end != null)) && drawn.contains(edge.start!)) && drawn.contains(edge.end!)) {
 					elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(edge.id!, 2), null, edge.label ?? "", edge.start!, edge.end!, <String>[]));
@@ -54,14 +54,14 @@ abstract final class BlockAnimation {
 
 	static AnimationElement drawn(BlockLayout layout, AnimationElement element, bool asNode) {
 		if (element.kind == 2) {
-			AnimationElement t7124_new = element.copy();
-			t7124_new.id = "${layout.edgeIdPrefix}${element.id}";
-			return t7124_new;
+			AnimationElement t7176_new = element.copy();
+			t7176_new.id = "${layout.edgeIdPrefix}${element.id}";
+			return t7176_new;
 		}
 		if ((element.kind == 1) && asNode) {
-			AnimationElement t7125_new = element.copy();
-			t7125_new.kind = 0;
-			return t7125_new;
+			AnimationElement t7177_new = element.copy();
+			t7177_new.kind = 0;
+			return t7177_new;
 		}
 		return element;
 	}

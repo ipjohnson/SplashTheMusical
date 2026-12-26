@@ -41,16 +41,16 @@ final class LayeredDocument {
 				(double, double)? center = null;
 				(double, double, double, double)? bounds = recording.bounds[span.layer];
 				if (bounds != null) {
-					(double, double, double, double) t5575_t = bounds!;
-					double box_1 = t5575_t.$1;
-					double box_2 = t5575_t.$2;
-					double box_3 = t5575_t.$3;
-					double box_4 = t5575_t.$4;
+					(double, double, double, double) t5600_t = bounds!;
+					double box_1 = t5600_t.$1;
+					double box_2 = t5600_t.$2;
+					double box_3 = t5600_t.$3;
+					double box_4 = t5600_t.$4;
 					center = ((box_1 + box_3) / 2.0, (box_2 + box_4) / 2.0);
 				}
-				LayeredDocumentLayer t5576_new = LayeredDocumentLayer(element.id, element.kind, layers.length, recording.painted[span.layer] ? recording.geometry[span.layer] : null, center);
-				t5576_new.box = bounds;
-				layers.add(t5576_new);
+				LayeredDocumentLayer t5601_new = LayeredDocumentLayer(element.id, element.kind, layers.length, recording.painted[span.layer] ? recording.geometry[span.layer] : null, center);
+				t5601_new.box = bounds;
+				layers.add(t5601_new);
 			}
 			this._spanOwners[i] = bySlot[span.layer];
 			layers[bySlot[span.layer]].spans.add(span);
@@ -59,23 +59,23 @@ final class LayeredDocument {
 		checkpoint.check(0, 0);
 		this.parts = this.cut(LayeredDocumentSvgElement.scan(still, 0, still.length));
 		Map<String, LayeredDocumentLayer> byId = <String, LayeredDocumentLayer>{};
-		List<LayeredDocumentLayer> t5577_l = layers;
-		int t5578_n = t5577_l.length;
-		for (int t5579_i = 0; t5579_i < t5578_n; t5579_i++) {
-			LayeredDocumentLayer layer = t5577_l[t5579_i];
+		List<LayeredDocumentLayer> t5602_l = layers;
+		int t5603_n = t5602_l.length;
+		for (int t5604_i = 0; t5604_i < t5603_n; t5604_i++) {
+			LayeredDocumentLayer layer = t5602_l[t5604_i];
 			{
 				dictionaryAdd(byId, layer.id, layer);
 			}
 		}
-		List<AnimationTrack> t5580_l = animation.tracks;
-		int t5581_n = t5580_l.length;
-		for (int t5582_i = 0; t5582_i < t5581_n; t5582_i++) {
-			AnimationTrack track = t5580_l[t5582_i];
+		List<AnimationTrack> t5605_l = animation.tracks;
+		int t5606_n = t5605_l.length;
+		for (int t5607_i = 0; t5607_i < t5606_n; t5607_i++) {
+			AnimationTrack track = t5605_l[t5607_i];
 			{
-				List<AnimationElement> t5583_l = track.elements;
-				int t5584_n = t5583_l.length;
-				for (int t5585_i = 0; t5585_i < t5584_n; t5585_i++) {
-					AnimationElement element = t5583_l[t5585_i];
+				List<AnimationElement> t5608_l = track.elements;
+				int t5609_n = t5608_l.length;
+				for (int t5610_i = 0; t5610_i < t5609_n; t5610_i++) {
+					AnimationElement element = t5608_l[t5610_i];
 					{
 						List<LayeredDocumentLayer?> layer = List<LayeredDocumentLayer?>.filled(1, null);
 						if (dictionaryTryGetValue<String, LayeredDocumentLayer>(byId, element.id, layer, null)) {
@@ -96,10 +96,10 @@ final class LayeredDocument {
 			states[i] = this.state(this.layers[i], time);
 			LayeredDocumentLayer layer = this.layers[i];
 			if (states[i]!.wraps) {
-				List<LayerSpan> t5504_l = layer.spans;
-				int t5505_n = t5504_l.length;
-				for (int t5506_i = 0; t5506_i < t5505_n; t5506_i++) {
-					LayerSpan span = t5504_l[t5506_i];
+				List<LayerSpan> t5529_l = layer.spans;
+				int t5530_n = t5529_l.length;
+				for (int t5531_i = 0; t5531_i < t5530_n; t5531_i++) {
+					LayerSpan span = t5529_l[t5531_i];
 					{
 						events.add((span.start, 2, i, span));
 						events.add((span.end, 1, i, span));
@@ -117,23 +117,23 @@ final class LayeredDocument {
 			}
 		}
 		events.sort(((int, int, int, LayerSpan) a, (int, int, int, LayerSpan) b) => (a.$1 != b.$1) ? a.$1.compareTo(b.$1) : ((a.$2 != b.$2) ? a.$2.compareTo(b.$2) : a.$3.compareTo(b.$3)));
-		int t5508_b = this._still.length + (events.length * 64);
+		int t5533_b = this._still.length + (events.length * 64);
 		StringBuffer output = StringBuffer();
 		int at = 0;
-		(double, double, double)? t5509_p;
-		if ((t5509_p = this.viewAt(time)) != null) {
+		(double, double, double)? t5534_p;
+		if ((t5534_p = this.viewAt(time)) != null) {
 			LayeredDocumentSvgElement root = this.parts[0].root;
-			(output..write(LayeredDocument.movedRoot(Utf8Encoding.uTF8.getStringOfRun(this._still, root.start, root.tagEnd - root.start), t5509_p!) ?? ""));
+			(output..write(LayeredDocument.movedRoot(Utf8Encoding.uTF8.getStringOfRun(this._still, root.start, root.tagEnd - root.start), t5534_p!) ?? ""));
 			at = root.tagEnd;
 		}
-		List<(int, int, int, LayerSpan)> t5510_l = events;
-		int t5511_n = t5510_l.length;
-		for (int t5512_i = 0; t5512_i < t5511_n; t5512_i++) {
-			(int, int, int, LayerSpan) t5513_e = t5510_l[t5512_i];
-			int position = t5513_e.$1;
-			int order = t5513_e.$2;
-			int index = t5513_e.$3;
-			LayerSpan span = t5513_e.$4;
+		List<(int, int, int, LayerSpan)> t5535_l = events;
+		int t5536_n = t5535_l.length;
+		for (int t5537_i = 0; t5537_i < t5536_n; t5537_i++) {
+			(int, int, int, LayerSpan) t5538_e = t5535_l[t5537_i];
+			int position = t5538_e.$1;
+			int order = t5538_e.$2;
+			int index = t5538_e.$3;
+			LayerSpan span = t5538_e.$4;
 			{
 				this.append(output, at, position);
 				at = position;
@@ -170,19 +170,19 @@ final class LayeredDocument {
 				continue;
 			}
 			LayeredDocumentLayerState? state = states[layer!.index];
-			Affine? t5516_p;
-			AnimationMatrix? transform = ((t5516_p = state!.transform(layer!)) != null) ? (AnimationMatrix(t5516_p!.a, t5516_p!.b, t5516_p!.c, t5516_p!.d, t5516_p!.e, t5516_p!.f)) : null;
+			Affine? t5541_p;
+			AnimationMatrix? transform = ((t5541_p = state!.transform(layer!)) != null) ? (AnimationMatrix(t5541_p!.a, t5541_p!.b, t5541_p!.c, t5541_p!.d, t5541_p!.e, t5541_p!.f)) : null;
 			AnimationShapePaint? paint = null;
 			List<AnimationMark> marks = <AnimationMark>[];
 			LayerGeometry? geometry = null;
 			if ((part_.painter && ((geometry = layer!.geometry) != null)) && (geometry!.end > 0)) {
 				if (state!.paint.length > 0) {
-					(String?, double) t5518_t = split(state!.fill);
-					String? fill = t5518_t.$1;
-					double fillOpacity = t5518_t.$2;
-					(String?, double) t5519_t = split(state!.stroke);
-					String? stroke = t5519_t.$1;
-					double strokeOpacity = t5519_t.$2;
+					(String?, double) t5543_t = split(state!.fill);
+					String? fill = t5543_t.$1;
+					double fillOpacity = t5543_t.$2;
+					(String?, double) t5544_t = split(state!.stroke);
+					String? stroke = t5544_t.$1;
+					double strokeOpacity = t5544_t.$2;
 					paint = AnimationShapePaint(fill, fillOpacity, stroke, strokeOpacity, state!.width, state!.dashes, state!.dashOffset);
 				}
 				if (state!.marks.length > 0) {
@@ -191,8 +191,8 @@ final class LayeredDocument {
 			}
 			frames[p - 1] = AnimationLayerFrame(state!.opacity, transform, paint, marks);
 		}
-		(double, double, double)? t5520_p;
-		AnimationView? view = ((t5520_p = this.viewAt(time)) != null) ? (AnimationView(t5520_p!.$1, t5520_p!.$2, t5520_p!.$3)) : null;
+		(double, double, double)? t5545_p;
+		AnimationView? view = ((t5545_p = this.viewAt(time)) != null) ? (AnimationView(t5545_p!.$1, t5545_p!.$2, t5545_p!.$3)) : null;
 		return AnimationFrame(view, frames.cast<AnimationLayerFrame>());
 	}
 
@@ -205,15 +205,15 @@ final class LayeredDocument {
 			return marks;
 		}
 		String color = state.stroke;
-		List<(AnimationTravel, bool, bool, double, bool)> t5521_l = state.marks;
-		int t5522_n = t5521_l.length;
-		for (int t5523_i = 0; t5523_i < t5522_n; t5523_i++) {
-			(AnimationTravel, bool, bool, double, bool) t5524_e = t5521_l[t5523_i];
-			AnimationTravel travel = t5524_e.$1;
-			bool dot = t5524_e.$2;
-			bool highlight = t5524_e.$3;
-			double progress = t5524_e.$4;
-			bool reverse = t5524_e.$5;
+		List<(AnimationTravel, bool, bool, double, bool)> t5546_l = state.marks;
+		int t5547_n = t5546_l.length;
+		for (int t5548_i = 0; t5548_i < t5547_n; t5548_i++) {
+			(AnimationTravel, bool, bool, double, bool) t5549_e = t5546_l[t5548_i];
+			AnimationTravel travel = t5549_e.$1;
+			bool dot = t5549_e.$2;
+			bool highlight = t5549_e.$3;
+			double progress = t5549_e.$4;
+			bool reverse = t5549_e.$5;
 			{
 				AnimationHighlightStroke? stroke = null;
 				AnimationHighlight? h = null;
@@ -235,10 +235,10 @@ final class LayeredDocument {
 				AnimationDotFill? circle = null;
 				double along = reverse ? (1.0 - progress) : progress;
 				AnimationDot? d = null;
-				PathPoint? t5528_p = null;
-				if ((dot && ((d = travel!.dot) != null)) && ((t5528_p = sampler!.pointAtLength(along * sampler!.totalLength)) != null)) {
+				PathPoint? t5553_p = null;
+				if ((dot && ((d = travel!.dot) != null)) && ((t5553_p = sampler!.pointAtLength(along * sampler!.totalLength)) != null)) {
 					String fill = d!.fill ?? color;
-					circle = AnimationDotFill(t5528_p!.x, t5528_p!.y, d!.radius, fill.substring(0, 7), LayeredDocument.alpha(fill));
+					circle = AnimationDotFill(t5553_p!.x, t5553_p!.y, d!.radius, fill.substring(0, 7), LayeredDocument.alpha(fill));
 				}
 				marks.add(AnimationMark(stroke, circle));
 			}
@@ -254,12 +254,12 @@ final class LayeredDocument {
 		double y = this.view[this.view.length - 1].y;
 		double scale = this.view[this.view.length - 1].scale;
 		if (TimeSpan.lessThanOrEqual(time, this.view[0].at)) {
-			double t5529_d = this.view[0].x;
-			double t5530_d = this.view[0].y;
-			double t5531_d = this.view[0].scale;
-			x = t5529_d;
-			y = t5530_d;
-			scale = t5531_d;
+			double t5554_d = this.view[0].x;
+			double t5555_d = this.view[0].y;
+			double t5556_d = this.view[0].scale;
+			x = t5554_d;
+			y = t5555_d;
+			scale = t5556_d;
 		} else {
 			for (int i = 1; i < this.view.length; i++) {
 				if (TimeSpan.lessThan(time, this.view[i].at)) {
@@ -267,12 +267,12 @@ final class LayeredDocument {
 					ViewKey to = this.view[i];
 					int length = TimeSpan.subtraction(to.at, from.at).ticks;
 					double p = LayeredDocument.easeAnimationEaseDouble(to.ease, (length == 0) ? 1.0 : ((TimeSpan.subtraction(time, from.at).ticks.toDouble()) / (length.toDouble())));
-					double t5532_d = LayeredDocument.lerp(from.x, to.x, p);
-					double t5533_d = LayeredDocument.lerp(from.y, to.y, p);
-					double t5534_d = LayeredDocument.lerp(from.scale, to.scale, p);
-					x = t5532_d;
-					y = t5533_d;
-					scale = t5534_d;
+					double t5557_d = LayeredDocument.lerp(from.x, to.x, p);
+					double t5558_d = LayeredDocument.lerp(from.y, to.y, p);
+					double t5559_d = LayeredDocument.lerp(from.scale, to.scale, p);
+					x = t5557_d;
+					y = t5558_d;
+					scale = t5559_d;
 					break;
 				}
 			}
@@ -308,26 +308,26 @@ final class LayeredDocument {
 
 	LayeredDocumentLayerState state(LayeredDocumentLayer layer, TimeSpan time) {
 		LayeredDocumentLayerState state = LayeredDocumentLayerState();
-		AnimationValue? t5535_b = LayeredDocument.valueAt(layer, 0, time);
-		AnimationNumber? opacity = t5535_b is AnimationNumber ? t5535_b as AnimationNumber : null;
+		AnimationValue? t5560_b = LayeredDocument.valueAt(layer, 0, time);
+		AnimationNumber? opacity = t5560_b is AnimationNumber ? t5560_b as AnimationNumber : null;
 		state.opacity = MathClamp.clampDoubleDoubleDouble((opacity == null) ? 1.0 : opacity!.value, 0.0, 1.0);
 		AnimationPoint? point = null;
-		AnimationValue? t5536_p;
-		if ((point = ((t5536_p = LayeredDocument.valueAt(layer, 1, time)) is AnimationPoint) ? (t5536_p as AnimationPoint?) : null) != null) {
+		AnimationValue? t5561_p;
+		if ((point = ((t5561_p = LayeredDocument.valueAt(layer, 1, time)) is AnimationPoint) ? (t5561_p as AnimationPoint?) : null) != null) {
 			state.translate = (point!.x, point!.y);
 		}
 		AnimationNumber? scale = null;
-		AnimationValue? t5537_p;
-		if ((scale = ((t5537_p = LayeredDocument.valueAt(layer, 2, time)) is AnimationNumber) ? (t5537_p as AnimationNumber?) : null) != null) {
+		AnimationValue? t5562_p;
+		if ((scale = ((t5562_p = LayeredDocument.valueAt(layer, 2, time)) is AnimationNumber) ? (t5562_p as AnimationNumber?) : null) != null) {
 			state.scale = scale!.value;
 		}
 		LayerGeometry? geometry = null;
 		if ((geometry = layer.geometry) != null) {
 			this.paint(state, layer, geometry!, time);
-			List<AnimationTrack> t5539_l = layer.tracks;
-			int t5540_n = t5539_l.length;
-			for (int t5541_i = 0; t5541_i < t5540_n; t5541_i++) {
-				AnimationTrack track = t5539_l[t5541_i];
+			List<AnimationTrack> t5564_l = layer.tracks;
+			int t5565_n = t5564_l.length;
+			for (int t5566_i = 0; t5566_i < t5565_n; t5566_i++) {
+				AnimationTrack track = t5564_l[t5566_i];
 				{
 					AnimationTravel? travel = null;
 					if ((travel = track.travel) == null) {
@@ -355,8 +355,8 @@ final class LayeredDocument {
 		state.dashes = geometry.dashes;
 		state.dashOffset = geometry.dashOffset;
 		AnimationColor? fill = null;
-		AnimationValue? t5544_p;
-		if ((fill = ((t5544_p = LayeredDocument.valueAt(layer, 3, time)) is AnimationColor) ? (t5544_p as AnimationColor?) : null) != null) {
+		AnimationValue? t5569_p;
+		if ((fill = ((t5569_p = LayeredDocument.valueAt(layer, 3, time)) is AnimationColor) ? (t5569_p as AnimationColor?) : null) != null) {
 			String own = layer.ownColor(3);
 			String value = fill!.isInherit ? own : fill!.value;
 			if (!StringIgnoreCase.equalsIgnoreCase(value, own)) {
@@ -365,8 +365,8 @@ final class LayeredDocument {
 			}
 		}
 		AnimationColor? strokeValue = null;
-		AnimationValue? t5545_p;
-		if ((strokeValue = ((t5545_p = LayeredDocument.valueAt(layer, 4, time)) is AnimationColor) ? (t5545_p as AnimationColor?) : null) != null) {
+		AnimationValue? t5570_p;
+		if ((strokeValue = ((t5570_p = LayeredDocument.valueAt(layer, 4, time)) is AnimationColor) ? (t5570_p as AnimationColor?) : null) != null) {
 			String value = strokeValue!.isInherit ? stroke : strokeValue!.value;
 			if (!StringIgnoreCase.equalsIgnoreCase(value, stroke)) {
 				LayeredDocument.addPaint(state, "stroke", "stroke-opacity", value);
@@ -374,24 +374,24 @@ final class LayeredDocument {
 			}
 		}
 		AnimationNumber? width = null;
-		AnimationValue? t5546_p;
-		if (((width = ((t5546_p = LayeredDocument.valueAt(layer, 5, time)) is AnimationNumber) ? (t5546_p as AnimationNumber?) : null) != null) && (width!.value != geometry.strokeWidth)) {
+		AnimationValue? t5571_p;
+		if (((width = ((t5571_p = LayeredDocument.valueAt(layer, 5, time)) is AnimationNumber) ? (t5571_p as AnimationNumber?) : null) != null) && (width!.value != geometry.strokeWidth)) {
 			state.paint.add(("stroke-width", LayeredDocument.number(math.max(width!.value, 0.0))));
 			state.width = math.max(width!.value, 0.0);
 		}
 		AnimationDash? dash = null;
 		Float64List? ownDashes = null;
-		AnimationValue? t5547_p;
-		bool t5551_b = (dash = ((t5547_p = LayeredDocument.valueAt(layer, 6, time)) is AnimationDash) ? (t5547_p as AnimationDash?) : null) != null;
-		if (t5551_b) {
-			bool t5550_b = (ownDashes = geometry.dashes) != null;
-			if (t5550_b) {
-				Float64List t5549_a = Float64List.fromList(<double>[...dash!.pattern]);
-				t5550_b = SpanSequence.sequenceEqualDoubleSpanDoubleSpan(ownDashes!, 0, ownDashes!.length, t5549_a, 0, t5549_a.length);
+		AnimationValue? t5572_p;
+		bool t5576_b = (dash = ((t5572_p = LayeredDocument.valueAt(layer, 6, time)) is AnimationDash) ? (t5572_p as AnimationDash?) : null) != null;
+		if (t5576_b) {
+			bool t5575_b = (ownDashes = geometry.dashes) != null;
+			if (t5575_b) {
+				Float64List t5574_a = Float64List.fromList(<double>[...dash!.pattern]);
+				t5575_b = SpanSequence.sequenceEqualDoubleSpanDoubleSpan(ownDashes!, 0, ownDashes!.length, t5574_a, 0, t5574_a.length);
 			}
-			t5551_b = !(t5550_b && (geometry.dashOffset == dash!.offset));
+			t5576_b = !(t5575_b && (geometry.dashOffset == dash!.offset));
 		}
-		if (t5551_b) {
+		if (t5576_b) {
 			state.paint.add(("stroke-dasharray", AttributeStyles.foldDashes(Float64List.fromList(<double>[...dash!.pattern]), dash!.offset)));
 			state.dashes = Float64List.fromList(<double>[...dash!.pattern]);
 			state.dashOffset = dash!.offset;
@@ -409,10 +409,10 @@ final class LayeredDocument {
 		AnimationTrack? spanning = null;
 		AnimationTrack? ended = null;
 		AnimationTrack? first = null;
-		List<AnimationTrack> t5552_l = layer.tracks;
-		int t5553_n = t5552_l.length;
-		for (int t5554_i = 0; t5554_i < t5553_n; t5554_i++) {
-			AnimationTrack track = t5552_l[t5554_i];
+		List<AnimationTrack> t5577_l = layer.tracks;
+		int t5578_n = t5577_l.length;
+		for (int t5579_i = 0; t5579_i < t5578_n; t5579_i++) {
+			AnimationTrack track = t5577_l[t5579_i];
 			{
 				if ((track.property != property) || (track.keyframes.length == 0)) {
 					continue;
@@ -560,9 +560,9 @@ final class LayeredDocument {
 				(output..write(" display=\"none\"" ?? ""));
 			}
 		}
-		Affine? t5556_p;
-		if ((t5556_p = state.transform(layer)) != null) {
-			Affine local = span.parent.invert().then(t5556_p!).then(span.parent);
+		Affine? t5581_p;
+		if ((t5581_p = state.transform(layer)) != null) {
+			Affine local = span.parent.invert().then(t5581_p!).then(span.parent);
 			(((((output..write(" transform=\"" ?? "")))..write(LayeredDocument.transformText(local) ?? "")))..writeCharCode(34));
 		}
 		(output..writeCharCode(62));
@@ -580,15 +580,15 @@ final class LayeredDocument {
 		if ((own = geometry.ownTransform) != null) {
 			(((((output..write("<g transform=\"" ?? "")))..write(LayeredDocument.escape(own!) ?? "")))..write("\">" ?? ""));
 		}
-		List<(AnimationTravel, bool, bool, double, bool)> t5558_l = state.marks;
-		int t5559_n = t5558_l.length;
-		for (int t5560_i = 0; t5560_i < t5559_n; t5560_i++) {
-			(AnimationTravel, bool, bool, double, bool) t5561_e = t5558_l[t5560_i];
-			AnimationTravel travel = t5561_e.$1;
-			bool dot = t5561_e.$2;
-			bool highlight = t5561_e.$3;
-			double progress = t5561_e.$4;
-			bool reverse = t5561_e.$5;
+		List<(AnimationTravel, bool, bool, double, bool)> t5583_l = state.marks;
+		int t5584_n = t5583_l.length;
+		for (int t5585_i = 0; t5585_i < t5584_n; t5585_i++) {
+			(AnimationTravel, bool, bool, double, bool) t5586_e = t5583_l[t5585_i];
+			AnimationTravel travel = t5586_e.$1;
+			bool dot = t5586_e.$2;
+			bool highlight = t5586_e.$3;
+			double progress = t5586_e.$4;
+			bool reverse = t5586_e.$5;
 			{
 				AnimationHighlight? h = null;
 				if (highlight && ((h = travel!.highlight) != null)) {
@@ -611,10 +611,10 @@ final class LayeredDocument {
 				}
 				double along = reverse ? (1.0 - progress) : progress;
 				AnimationDot? d = null;
-				PathPoint? t5565_p = null;
-				if ((dot && ((d = travel!.dot) != null)) && ((t5565_p = sampler!.pointAtLength(along * sampler!.totalLength)) != null)) {
+				PathPoint? t5590_p = null;
+				if ((dot && ((d = travel!.dot) != null)) && ((t5590_p = sampler!.pointAtLength(along * sampler!.totalLength)) != null)) {
 					String fill = d!.fill ?? color;
-					(((((((((((((((((output..write("<circle cx=\"" ?? "")))..write(LayeredDocument.number(t5565_p!.x) ?? "")))..write("\" cy=\"" ?? "")))..write(LayeredDocument.number(t5565_p!.y) ?? "")))..write("\" r=\"" ?? "")))..write(LayeredDocument.number(d!.radius) ?? "")))..write("\" fill=\"" ?? "")))..write(fill.substring(0, 7) ?? "")))..writeCharCode(34));
+					(((((((((((((((((output..write("<circle cx=\"" ?? "")))..write(LayeredDocument.number(t5590_p!.x) ?? "")))..write("\" cy=\"" ?? "")))..write(LayeredDocument.number(t5590_p!.y) ?? "")))..write("\" r=\"" ?? "")))..write(LayeredDocument.number(d!.radius) ?? "")))..write("\" fill=\"" ?? "")))..write(fill.substring(0, 7) ?? "")))..writeCharCode(34));
 					if (LayeredDocument.alpha(fill) < 1.0) {
 						(((((output..write(" fill-opacity=\"" ?? "")))..write(LayeredDocument.number(LayeredDocument.alpha(fill)) ?? "")))..writeCharCode(34));
 					}
@@ -649,11 +649,11 @@ final class LayeredDocument {
 			int valueStart = (at + equals) + 2;
 			int valueEnd = valueStart + SpanIndexOf.indexOfCharSpanChar(text_a, text_o + valueStart, text_n - valueStart, 34);
 			bool replaced = false;
-			List<(String, String)> t5566_l = paint;
-			int t5567_n = t5566_l.length;
-			for (int t5568_i = 0; t5568_i < t5567_n; t5568_i++) {
-				(String, String) t5569_e = t5566_l[t5568_i];
-				String paintName = t5569_e.$1;
+			List<(String, String)> t5591_l = paint;
+			int t5592_n = t5591_l.length;
+			for (int t5593_i = 0; t5593_i < t5592_n; t5593_i++) {
+				(String, String) t5594_e = t5591_l[t5593_i];
+				String paintName = t5594_e.$1;
 				{
 					replaced |= CharSpan.sequenceEqual(name_a, name_o, name_n, chars(paintName!), 0, paintName!.length);
 				}
@@ -663,12 +663,12 @@ final class LayeredDocument {
 			}
 			at = valueEnd + 1;
 		}
-		List<(String, String)> t5570_l = paint;
-		int t5571_n = t5570_l.length;
-		for (int t5572_i = 0; t5572_i < t5571_n; t5572_i++) {
-			(String, String) t5573_e = t5570_l[t5572_i];
-			String name = t5573_e.$1;
-			String value = t5573_e.$2;
+		List<(String, String)> t5595_l = paint;
+		int t5596_n = t5595_l.length;
+		for (int t5597_i = 0; t5597_i < t5596_n; t5597_i++) {
+			(String, String) t5598_e = t5595_l[t5597_i];
+			String name = t5598_e.$1;
+			String value = t5598_e.$2;
 			{
 				((((((((output..writeCharCode(32))..write(name! ?? "")))..write("=\"" ?? "")))..write(value! ?? "")))..writeCharCode(34));
 			}
@@ -696,8 +696,8 @@ final class LayeredDocument {
 		final buffer_mo = buffer_o;
 		try {
 			double rounded = MathRound.roundIn(value, 6, 1);
-			int t5574_s = JsNumber.format((rounded == 0.0) ? 0.0 : rounded, buffer_a, buffer_o, buffer_n);
-			return String.fromCharCodes(buffer_a, buffer_o, buffer_o + t5574_s);
+			int t5599_s = JsNumber.format((rounded == 0.0) ? 0.0 : rounded, buffer_a, buffer_o, buffer_n);
+			return String.fromCharCodes(buffer_a, buffer_o, buffer_o + t5599_s);
 		} finally {
 			stack.freeU16(buffer_ma, buffer_mo);
 		}
@@ -722,10 +722,10 @@ final class LayeredDocument {
 				return;
 			}
 			output.write(this._still, element.start, element.tagEnd - element.start);
-			List<LayeredDocumentSvgElement> t5586_l = element.children;
-			int t5587_n = t5586_l.length;
-			for (int t5588_i = 0; t5588_i < t5587_n; t5588_i++) {
-				LayeredDocumentSvgElement child = t5586_l[t5588_i];
+			List<LayeredDocumentSvgElement> t5611_l = element.children;
+			int t5612_n = t5611_l.length;
+			for (int t5613_i = 0; t5613_i < t5612_n; t5613_i++) {
+				LayeredDocumentSvgElement child = t5611_l[t5613_i];
 				{
 					if ((child.end > from) && (child.start < to)) {
 						clipped(output, child, from, to);
@@ -733,15 +733,15 @@ final class LayeredDocument {
 				}
 			}
 			output.write(Int32List.fromList([60, 47]), 0, 2);
-			Int32List t5589_a = Utf8Encoding.aSCII.getBytesString(element.name);
-			output.write(t5589_a, 0, t5589_a.length);
+			Int32List t5614_a = Utf8Encoding.aSCII.getBytesString(element.name);
+			output.write(t5614_a, 0, t5614_a.length);
 			output.write(Int32List.fromList([62]), 0, 1);
 		}
 		void close(ArrayBufferWriter output, List<LayeredDocumentSvgElement> open, int keep) {
 			for (int i = open.length - 1; i >= keep; i--) {
 				output.write(Int32List.fromList([60, 47]), 0, 2);
-				Int32List t5590_a = Utf8Encoding.aSCII.getBytesString(open[i].name);
-				output.write(t5590_a, 0, t5590_a.length);
+				Int32List t5615_a = Utf8Encoding.aSCII.getBytesString(open[i].name);
+				output.write(t5615_a, 0, t5615_a.length);
 				output.write(Int32List.fromList([62]), 0, 1);
 				open.removeAt(i);
 			}
@@ -750,12 +750,12 @@ final class LayeredDocument {
 		LayeredDocumentSvgElement root = part_.root;
 		output.write(this._still, root.start, root.tagEnd - root.start);
 		List<LayeredDocumentSvgElement> open = <LayeredDocumentSvgElement>[];
-		List<(LayeredDocumentSvgElement, List<LayeredDocumentSvgElement>)> t5591_l = part_.units;
-		int t5592_n = t5591_l.length;
-		for (int t5593_i = 0; t5593_i < t5592_n; t5593_i++) {
-			(LayeredDocumentSvgElement, List<LayeredDocumentSvgElement>) t5594_e = t5591_l[t5593_i];
-			LayeredDocumentSvgElement element = t5594_e.$1;
-			List<LayeredDocumentSvgElement> groups = t5594_e.$2;
+		List<(LayeredDocumentSvgElement, List<LayeredDocumentSvgElement>)> t5616_l = part_.units;
+		int t5617_n = t5616_l.length;
+		for (int t5618_i = 0; t5618_i < t5617_n; t5618_i++) {
+			(LayeredDocumentSvgElement, List<LayeredDocumentSvgElement>) t5619_e = t5616_l[t5618_i];
+			LayeredDocumentSvgElement element = t5619_e.$1;
+			List<LayeredDocumentSvgElement> groups = t5619_e.$2;
 			{
 				if ((element!.end <= from) || (element!.start >= to)) {
 					continue;
@@ -774,20 +774,20 @@ final class LayeredDocument {
 		}
 		close(output, open, 0);
 		output.write(Int32List.fromList([60, 47]), 0, 2);
-		Int32List t5595_a = Utf8Encoding.aSCII.getBytesString(root.name);
-		output.write(t5595_a, 0, t5595_a.length);
+		Int32List t5620_a = Utf8Encoding.aSCII.getBytesString(root.name);
+		output.write(t5620_a, 0, t5620_a.length);
 		output.write(Int32List.fromList([62]), 0, 1);
-		int t5599_p = output.writtenSpan;
-		Int32List t5596_a = output.Buffer;
-		int t5597_o = t5599_p ~/ 67108864;
-		int t5598_n = t5599_p % 67108864;
-		return Utf8Encoding.uTF8.getStringByteSpan(t5596_a, t5597_o, t5598_n);
+		int t5624_p = output.writtenSpan;
+		Int32List t5621_a = output.Buffer;
+		int t5622_o = t5624_p ~/ 67108864;
+		int t5623_n = t5624_p % 67108864;
+		return Utf8Encoding.uTF8.getStringByteSpan(t5621_a, t5622_o, t5623_n);
 	}
 
 	AnimationBox? box(LayeredDocumentPart part_) {
 		LayeredDocumentLayer? layer = null;
-		(double, double, double, double)? t5601_p = null;
-		return ((part_.painter && (((layer = part_.layer) != null) && ((t5601_p = layer!.box) != null))) && layer!.tracks.any((AnimationTrack t) => t.property == 2)) ? (AnimationBox(t5601_p!.$1, t5601_p!.$2, t5601_p!.$3 - t5601_p!.$1, t5601_p!.$4 - t5601_p!.$2)) : null;
+		(double, double, double, double)? t5626_p = null;
+		return ((part_.painter && (((layer = part_.layer) != null) && ((t5626_p = layer!.box) != null))) && layer!.tracks.any((AnimationTrack t) => t.property == 2)) ? (AnimationBox(t5626_p!.$1, t5626_p!.$2, t5626_p!.$3 - t5626_p!.$1, t5626_p!.$4 - t5626_p!.$2)) : null;
 	}
 
 	AnimatedShape? shape(LayeredDocumentPart part_) {
@@ -798,10 +798,10 @@ final class LayeredDocument {
 			if ((start < element.tagEnd) || (start >= element.end)) {
 				return null;
 			}
-			List<LayeredDocumentSvgElement> t5602_l = element.children;
-			int t5603_n = t5602_l.length;
-			for (int t5604_i = 0; t5604_i < t5603_n; t5604_i++) {
-				LayeredDocumentSvgElement child = t5602_l[t5604_i];
+			List<LayeredDocumentSvgElement> t5627_l = element.children;
+			int t5628_n = t5627_l.length;
+			for (int t5629_i = 0; t5629_i < t5628_n; t5629_i++) {
+				LayeredDocumentSvgElement child = t5627_l[t5629_i];
 				{
 					LayeredDocumentSvgElement? found = null;
 					if ((found = find(child, start)) != null) {
@@ -816,11 +816,11 @@ final class LayeredDocument {
 			return null;
 		}
 		LayeredDocumentSvgElement? shape = null;
-		List<(LayeredDocumentSvgElement, List<LayeredDocumentSvgElement>)> t5607_l = part_.units;
-		int t5608_n = t5607_l.length;
-		for (int t5609_i = 0; t5609_i < t5608_n; t5609_i++) {
-			(LayeredDocumentSvgElement, List<LayeredDocumentSvgElement>) t5610_e = t5607_l[t5609_i];
-			LayeredDocumentSvgElement element = t5610_e.$1;
+		List<(LayeredDocumentSvgElement, List<LayeredDocumentSvgElement>)> t5632_l = part_.units;
+		int t5633_n = t5632_l.length;
+		for (int t5634_i = 0; t5634_i < t5633_n; t5634_i++) {
+			(LayeredDocumentSvgElement, List<LayeredDocumentSvgElement>) t5635_e = t5632_l[t5634_i];
+			LayeredDocumentSvgElement element = t5635_e.$1;
 			{
 				shape = shape ?? find(element!, geometry!.tagStart);
 			}
@@ -837,10 +837,10 @@ final class LayeredDocument {
 		List<LayeredDocumentPart> parts = <LayeredDocumentPart>[LayeredDocumentPart("base", null, root, -1)];
 		int statics = 0;
 		void walk(LayeredDocumentSvgElement group, List<LayeredDocumentSvgElement> groups) {
-			List<LayeredDocumentSvgElement> t5611_l = group.children;
-			int t5612_n = t5611_l.length;
-			for (int t5613_i = 0; t5613_i < t5612_n; t5613_i++) {
-				LayeredDocumentSvgElement child = t5611_l[t5613_i];
+			List<LayeredDocumentSvgElement> t5636_l = group.children;
+			int t5637_n = t5636_l.length;
+			for (int t5638_i = 0; t5638_i < t5637_n; t5638_i++) {
+				LayeredDocumentSvgElement child = t5636_l[t5638_i];
 				{
 					int owner = this.owner(child);
 					if ((owner < 0) && this.containsSpan(child)) {
@@ -863,10 +863,10 @@ final class LayeredDocument {
 			}
 		}
 		walk(root, <LayeredDocumentSvgElement>[]);
-		List<LayeredDocumentLayer> t5614_l = this.layers;
-		int t5615_n = t5614_l.length;
-		for (int t5616_i = 0; t5616_i < t5615_n; t5616_i++) {
-			LayeredDocumentLayer layer = t5614_l[t5616_i];
+		List<LayeredDocumentLayer> t5639_l = this.layers;
+		int t5640_n = t5639_l.length;
+		for (int t5641_i = 0; t5641_i < t5640_n; t5641_i++) {
+			LayeredDocumentLayer layer = t5639_l[t5641_i];
 			{
 				LayerGeometry? geometry = null;
 				LayeredDocumentPart? painter = ((geometry = layer.geometry) != null) ? ListMembers.find<LayeredDocumentPart>(parts, (LayeredDocumentPart p) => (p.layer == layer) && p.units.any(((LayeredDocumentSvgElement, List<LayeredDocumentSvgElement>) u) => (u.$1.start <= geometry!.tagStart) && (geometry!.tagStart < u.$1.end))) : null;
@@ -911,11 +911,11 @@ final class LayeredDocument {
 		} finally {
 			json.dispose();
 		}
-		int t5622_p = buffer.writtenSpan;
-		Int32List t5619_a = buffer.Buffer;
-		int t5620_o = t5622_p ~/ 67108864;
-		int t5621_n = t5622_p % 67108864;
-		return Utf8Encoding.uTF8.getStringByteSpan(t5619_a, t5620_o, t5621_n);
+		int t5647_p = buffer.writtenSpan;
+		Int32List t5644_a = buffer.Buffer;
+		int t5645_o = t5647_p ~/ 67108864;
+		int t5646_n = t5647_p % 67108864;
+		return Utf8Encoding.uTF8.getStringByteSpan(t5644_a, t5645_o, t5646_n);
 	}
 
 	void writeManifest(Utf8JsonWriter json, String? baseText, List<String>? layerTexts, String folder, List<AnimatedSvg?>? others) {
@@ -940,10 +940,10 @@ final class LayeredDocument {
 		json.writeNumberStringDouble("hold", LayeredDocument.seconds(this.animation.hold));
 		json.writeNumberStringDouble("intro", LayeredDocument.seconds(this.animation.intro));
 		json.writeStartArrayString("steps");
-		List<AnimationStep> t5623_l = this.animation.steps;
-		int t5624_n = t5623_l.length;
-		for (int t5625_i = 0; t5625_i < t5624_n; t5625_i++) {
-			AnimationStep step = t5623_l[t5625_i];
+		List<AnimationStep> t5648_l = this.animation.steps;
+		int t5649_n = t5648_l.length;
+		for (int t5650_i = 0; t5650_i < t5649_n; t5650_i++) {
+			AnimationStep step = t5648_l[t5650_i];
 			{
 				json.writeStartObject();
 				json.writeNumberStringDouble("begin", LayeredDocument.seconds(step.begin));
@@ -956,22 +956,22 @@ final class LayeredDocument {
 		}
 		json.writeEndArray();
 		json.writeStartObjectString("names");
-		List<(String, String)> t5626_l = this._names;
-		int t5627_n = t5626_l.length;
-		for (int t5628_i = 0; t5628_i < t5627_n; t5628_i++) {
-			(String, String) t5629_e = t5626_l[t5628_i];
-			String id = t5629_e.$1;
-			String label = t5629_e.$2;
+		List<(String, String)> t5651_l = this._names;
+		int t5652_n = t5651_l.length;
+		for (int t5653_i = 0; t5653_i < t5652_n; t5653_i++) {
+			(String, String) t5654_e = t5651_l[t5653_i];
+			String id = t5654_e.$1;
+			String label = t5654_e.$2;
 			{
 				json.writeString(id!, label!);
 			}
 		}
 		json.writeEndObject();
 		json.writeStartArrayString("layers");
-		List<LayeredDocumentPart> t5630_l = this.parts;
-		int t5631_n = t5630_l.length;
-		for (int t5632_i = 0; t5632_i < t5631_n; t5632_i++) {
-			LayeredDocumentPart part_ = t5630_l[t5632_i];
+		List<LayeredDocumentPart> t5655_l = this.parts;
+		int t5656_n = t5655_l.length;
+		for (int t5657_i = 0; t5657_i < t5656_n; t5657_i++) {
+			LayeredDocumentPart part_ = t5655_l[t5657_i];
 			{
 				if (part_.index >= 0) {
 					LayeredDocument.writeLayer(json, part_, (layerTexts == null) ? null : layerTexts![part_.index], folder);
@@ -980,12 +980,12 @@ final class LayeredDocument {
 		}
 		json.writeEndArray();
 		json.writeStartArrayString("tracks");
-		List<(LayeredDocumentLayer, AnimationTrack)> t5633_l = this.tracks;
-		int t5634_n = t5633_l.length;
-		for (int t5635_i = 0; t5635_i < t5634_n; t5635_i++) {
-			(LayeredDocumentLayer, AnimationTrack) t5636_e = t5633_l[t5635_i];
-			LayeredDocumentLayer layer = t5636_e.$1;
-			AnimationTrack track = t5636_e.$2;
+		List<(LayeredDocumentLayer, AnimationTrack)> t5658_l = this.tracks;
+		int t5659_n = t5658_l.length;
+		for (int t5660_i = 0; t5660_i < t5659_n; t5660_i++) {
+			(LayeredDocumentLayer, AnimationTrack) t5661_e = t5658_l[t5660_i];
+			LayeredDocumentLayer layer = t5661_e.$1;
+			AnimationTrack track = t5661_e.$2;
 			{
 				LayeredDocument.writeTrack(json, layer!, track!);
 			}
@@ -1007,8 +1007,8 @@ final class LayeredDocument {
 			AnimationEnding ending = this.model.endings[i];
 			json.writeStartObject();
 			json.writeString("name", ending.name);
-			int? t5637_p;
-			LayeredDocument.nullableString(json, "as", ((t5637_p = ending.role) != null) ? AnimationRoles.name(t5637_p!) : null);
+			int? t5662_p;
+			LayeredDocument.nullableString(json, "as", ((t5662_p = ending.role) != null) ? AnimationRoles.name(t5662_p!) : null);
 			json.writeNumberStringDouble("begin", LayeredDocument.seconds(ending.begin));
 			AnimatedSvg? other = null;
 			if (((others != null) && (i < others!.length)) && ((other = others![i]) != null)) {
@@ -1053,11 +1053,11 @@ final class LayeredDocument {
 				LayeredDocument.dash(json, dashes!, geometry!.dashOffset);
 			}
 		}
-		(double, double)? t5645_p;
-		if (((t5645_p = layer!.center) != null) && layer!.tracks.any((AnimationTrack t) => t.property == 2)) {
+		(double, double)? t5670_p;
+		if (((t5670_p = layer!.center) != null) && layer!.tracks.any((AnimationTrack t) => t.property == 2)) {
 			json.writeStartArrayString("center");
-			json.writeNumberValueDouble(t5645_p!.$1);
-			json.writeNumberValueDouble(t5645_p!.$2);
+			json.writeNumberValueDouble(t5670_p!.$1);
+			json.writeNumberValueDouble(t5670_p!.$2);
 			json.writeEndArray();
 		}
 		json.writeEndObject();
@@ -1134,17 +1134,17 @@ final class LayeredDocument {
 		AnimationPoint? point = null;
 		AnimationColor? color = null;
 		AnimationDash? dash = null;
-		AnimationValue t5649_s = value;
-		if ((number = t5649_s is AnimationNumber ? t5649_s as AnimationNumber : null) != null) {
+		AnimationValue t5674_s = value;
+		if ((number = t5674_s is AnimationNumber ? t5674_s as AnimationNumber : null) != null) {
 			json.writeNumberValueDouble(number!.value);
-		} else if ((point = t5649_s is AnimationPoint ? t5649_s as AnimationPoint : null) != null) {
+		} else if ((point = t5674_s is AnimationPoint ? t5674_s as AnimationPoint : null) != null) {
 			json.writeStartArray();
 			json.writeNumberValueDouble(point!.x);
 			json.writeNumberValueDouble(point!.y);
 			json.writeEndArray();
-		} else if ((color = t5649_s is AnimationColor ? t5649_s as AnimationColor : null) != null) {
+		} else if ((color = t5674_s is AnimationColor ? t5674_s as AnimationColor : null) != null) {
 			json.writeStringValue(color!.isInherit ? layer.ownColor(property) : color!.value);
-		} else if ((dash = t5649_s is AnimationDash ? t5649_s as AnimationDash : null) != null) {
+		} else if ((dash = t5674_s is AnimationDash ? t5674_s as AnimationDash : null) != null) {
 			LayeredDocument.dash(json, dash!.pattern, dash!.offset);
 		}
 	}
@@ -1152,10 +1152,10 @@ final class LayeredDocument {
 	static void dash(Utf8JsonWriter json, List<double> pattern, double offset) {
 		json.writeStartObject();
 		json.writeStartArrayString("pattern");
-		List<double> t5650_l = pattern;
-		int t5651_n = t5650_l.length;
-		for (int t5652_i = 0; t5652_i < t5651_n; t5652_i++) {
-			double length = t5650_l[t5652_i];
+		List<double> t5675_l = pattern;
+		int t5676_n = t5675_l.length;
+		for (int t5677_i = 0; t5677_i < t5676_n; t5677_i++) {
+			double length = t5675_l[t5677_i];
 			{
 				json.writeNumberValueDouble(length);
 			}
@@ -1191,10 +1191,10 @@ final class LayeredDocument {
 	}
 
 	static bool reverses(AnimationTrack track, LayeredDocumentLayer layer) {
-		List<AnimationElement> t5653_l = track.reversed;
-		int t5654_n = t5653_l.length;
-		for (int t5655_i = 0; t5655_i < t5654_n; t5655_i++) {
-			AnimationElement element = t5653_l[t5655_i];
+		List<AnimationElement> t5678_l = track.reversed;
+		int t5679_n = t5678_l.length;
+		for (int t5680_i = 0; t5680_i < t5679_n; t5680_i++) {
+			AnimationElement element = t5678_l[t5680_i];
 			{
 				if (element.id == layer.id) {
 					return true;
@@ -1205,16 +1205,16 @@ final class LayeredDocument {
 	}
 
 	static String stateName(AnimationScope scope, StateOverlay overlay) {
-		int t5656_p;
-		return ((((t5656_p = overlay.kind) == 7) || (t5656_p == 8)) || (t5656_p == 13)) ? AttentionDrawing.name(scope, overlay) : LayeredDocument.ownerName(scope, overlay.owner);
+		int t5681_p;
+		return ((((t5681_p = overlay.kind) == 7) || (t5681_p == 8)) || (t5681_p == 13)) ? AttentionDrawing.name(scope, overlay) : LayeredDocument.ownerName(scope, overlay.owner);
 	}
 
 	static String ownerName(AnimationScope scope, AnimationElement owner) {
 		ScopeElement? element = null;
-		List<ScopeElement> t5657_l = scope.elements;
-		int t5658_n = t5657_l.length;
-		for (int t5659_i = 0; t5659_i < t5658_n; t5659_i++) {
-			ScopeElement candidate = t5657_l[t5659_i];
+		List<ScopeElement> t5682_l = scope.elements;
+		int t5683_n = t5682_l.length;
+		for (int t5684_i = 0; t5684_i < t5683_n; t5684_i++) {
+			ScopeElement candidate = t5682_l[t5684_i];
 			{
 				if (candidate.element == owner) {
 					element = candidate;
@@ -1240,10 +1240,10 @@ final class LayeredDocument {
 	static List<(String, String)> names(AnimationScope scope, DiagramAnimation animation, Map<String, LayeredDocumentLayer> layers, AnimationStates? states, AnimationMessages? messages) {
 		String labelFn(String id) => scope.labelOf(id);
 		Set<String> wanted = Set.of(<String>[...(layers.keys)]);
-		List<AnimationStep> t5660_l = animation.steps;
-		int t5661_n = t5660_l.length;
-		for (int t5662_i = 0; t5662_i < t5661_n; t5662_i++) {
-			AnimationStep step = t5660_l[t5662_i];
+		List<AnimationStep> t5685_l = animation.steps;
+		int t5686_n = t5685_l.length;
+		for (int t5687_i = 0; t5687_i < t5686_n; t5687_i++) {
+			AnimationStep step = t5685_l[t5687_i];
 			{
 				if (step.from != null) {
 					wanted.add(step.from!);
@@ -1254,10 +1254,10 @@ final class LayeredDocument {
 			}
 		}
 		List<(String, String)> names = <(String, String)>[];
-		List<ScopeElement> t5663_l = scope.elements;
-		int t5664_n = t5663_l.length;
-		for (int t5665_i = 0; t5665_i < t5664_n; t5665_i++) {
-			ScopeElement element = t5663_l[t5665_i];
+		List<ScopeElement> t5688_l = scope.elements;
+		int t5689_n = t5688_l.length;
+		for (int t5690_i = 0; t5690_i < t5689_n; t5690_i++) {
+			ScopeElement element = t5688_l[t5690_i];
 			{
 				String id = element.element.id;
 				if (!wanted.remove(id)) {
@@ -1267,52 +1267,62 @@ final class LayeredDocument {
 				names.add((id, label));
 			}
 		}
-		List<ScopeFollower> t5666_l = scope.followers;
-		int t5667_n = t5666_l.length;
-		for (int t5668_i = 0; t5668_i < t5667_n; t5668_i++) {
-			ScopeFollower follower = t5666_l[t5668_i];
+		List<ScopeFollower> t5691_l = scope.followers;
+		int t5692_n = t5691_l.length;
+		for (int t5693_i = 0; t5693_i < t5692_n; t5693_i++) {
+			ScopeFollower follower = t5691_l[t5693_i];
 			{
 				if (wanted.remove(follower.element.id)) {
 					names.add((follower.element.id, follower.leader.label));
 				}
 			}
 		}
-		List<ScopeElement> t5669_l = scope.layers;
-		int t5670_n = t5669_l.length;
-		for (int t5671_i = 0; t5671_i < t5670_n; t5671_i++) {
-			ScopeElement layer = t5669_l[t5671_i];
+		List<ScopeElement> t5694_l = scope.layers;
+		int t5695_n = t5694_l.length;
+		for (int t5696_i = 0; t5696_i < t5695_n; t5696_i++) {
+			ScopeElement layer = t5694_l[t5696_i];
 			{
 				if (wanted.remove(layer.element.id)) {
 					names.add((layer.element.id, layer.label));
 				}
 			}
 		}
-		List<StateOverlay> t5672_l = (states == null) ? (<StateOverlay>[]) : states!.overlays;
-		int t5673_n = t5672_l.length;
-		for (int t5674_i = 0; t5674_i < t5673_n; t5674_i++) {
-			StateOverlay overlay = t5672_l[t5674_i];
+		List<StateOverlay> t5697_l = (states == null) ? (<StateOverlay>[]) : states!.overlays;
+		int t5698_n = t5697_l.length;
+		for (int t5699_i = 0; t5699_i < t5698_n; t5699_i++) {
+			StateOverlay overlay = t5697_l[t5699_i];
 			{
 				if (wanted.remove(overlay.id)) {
 					names.add((overlay.id, LayeredDocument.stateName(scope, overlay)));
 				}
 			}
 		}
-		List<MessageOverlay> t5675_l = (messages == null) ? (<MessageOverlay>[]) : messages!.overlays;
-		int t5676_n = t5675_l.length;
-		for (int t5677_i = 0; t5677_i < t5676_n; t5677_i++) {
-			MessageOverlay overlay = t5675_l[t5677_i];
+		List<MessageOverlay> t5700_l = (messages == null) ? (<MessageOverlay>[]) : messages!.overlays;
+		int t5701_n = t5700_l.length;
+		for (int t5702_i = 0; t5702_i < t5701_n; t5702_i++) {
+			MessageOverlay overlay = t5700_l[t5702_i];
 			{
 				if (wanted.remove(overlay.id)) {
 					names.add((overlay.id, LayeredDocument.ownerName(scope, overlay.owner)));
 				}
 			}
 		}
+		List<ScopeElement> t5703_l = (scope.drill == null) ? (<ScopeElement>[]) : scope.drill!.elements(animation);
+		int t5704_n = t5703_l.length;
+		for (int t5705_i = 0; t5705_i < t5704_n; t5705_i++) {
+			ScopeElement level = t5703_l[t5705_i];
+			{
+				if (wanted.remove(level.element.id)) {
+					names.add((level.element.id, level.label));
+				}
+			}
+		}
 		List<String> unnamed = List.of(<String>[...wanted]);
-		unnamed.sort((String t5678_a, String t5679_b) => StringCompareOrdinal.compareOrdinalStringString(t5678_a, t5679_b));
-		List<String> t5680_l = unnamed;
-		int t5681_n = t5680_l.length;
-		for (int t5682_i = 0; t5682_i < t5681_n; t5682_i++) {
-			String id = t5680_l[t5682_i];
+		unnamed.sort((String t5706_a, String t5707_b) => StringCompareOrdinal.compareOrdinalStringString(t5706_a, t5707_b));
+		List<String> t5708_l = unnamed;
+		int t5709_n = t5708_l.length;
+		for (int t5710_i = 0; t5710_i < t5709_n; t5710_i++) {
+			String id = t5708_l[t5710_i];
 			{
 				names.add((id, id));
 			}

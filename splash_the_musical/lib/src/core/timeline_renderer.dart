@@ -27,10 +27,10 @@ abstract final class TimelineRenderer {
 			bool animated = AnimationStylesheet.startGroup(svg, ((id = part_.owner) != null) ? ((animation == null) ? null : animation!.classOf(id!, 0)) : null);
 			TimelineNode? node = null;
 			TimelineLine? line = null;
-			TimelinePart t15923_s = part_;
-			if ((node = t15923_s is TimelineNode ? t15923_s as TimelineNode : null) != null) {
+			TimelinePart t16092_s = part_;
+			if ((node = t16092_s is TimelineNode ? t16092_s as TimelineNode : null) != null) {
 				TimelineRenderer.writeNode(node!, svg, svgId);
-			} else if ((line = t15923_s is TimelineLine ? t15923_s as TimelineLine : null) != null) {
+			} else if ((line = t16092_s is TimelineLine ? t16092_s as TimelineLine : null) != null) {
 				TimelineRenderer.writeLine(line!, svg, svgId);
 			}
 			AnimationStylesheet.endGroup(svg, animated);
@@ -45,10 +45,10 @@ abstract final class TimelineRenderer {
 		if ((states != null) && owners.any((TimelineNode n) => states!.drawsString(n.owner!))) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "stm-states");
-			List<TimelineNode> t15924_l = owners;
-			int t15925_n = t15924_l.length;
-			for (int t15926_i = 0; t15926_i < t15925_n; t15926_i++) {
-				TimelineNode node = t15924_l[t15926_i];
+			List<TimelineNode> t16093_l = owners;
+			int t16094_n = t16093_l.length;
+			for (int t16095_i = 0; t16095_i < t16094_n; t16095_i++) {
+				TimelineNode node = t16093_l[t16095_i];
 				{
 					states!.writeOn(svg, node.owner!, node.x + (node.width / 2.0), node.y + (node.height / 2.0), node.width, node.height);
 				}
@@ -72,8 +72,8 @@ abstract final class TimelineRenderer {
 			svg.endElement();
 			svg.endElement();
 		}
-		(String, String)? t15927_p;
-		if ((t15927_p = layout.dropShadow) != null) {
+		(String, String)? t16096_p;
+		if ((t16096_p = layout.dropShadow) != null) {
 			svg.startElementString("filter");
 			svg.writeAttributeStringString("id", "${svgId}-drop-shadow");
 			svg.writeAttributeStringString("height", "130%");
@@ -82,13 +82,13 @@ abstract final class TimelineRenderer {
 			svg.writeAttributeStringDouble("dx", 4.0);
 			svg.writeAttributeStringDouble("dy", 4.0);
 			svg.writeAttributeStringDouble("stdDeviation", 0.0);
-			svg.writeAttributeStringString("flood-opacity", t15927_p!.$2);
-			svg.writeAttributeStringString("flood-color", t15927_p!.$1);
+			svg.writeAttributeStringString("flood-opacity", t16096_p!.$2);
+			svg.writeAttributeStringString("flood-color", t16096_p!.$1);
 			svg.endElement();
 			svg.endElement();
 		}
-		(String, String)? t15928_p;
-		if ((t15928_p = layout.gradient) != null) {
+		(String, String)? t16097_p;
+		if ((t16097_p = layout.gradient) != null) {
 			svg.startElementString("linearGradient");
 			svg.writeAttributeStringString("id", "${svgId}-gradient");
 			svg.writeAttributeStringString("gradientUnits", "objectBoundingBox");
@@ -96,12 +96,12 @@ abstract final class TimelineRenderer {
 			svg.writeAttributeStringString("y1", "0%");
 			svg.writeAttributeStringString("x2", "100%");
 			svg.writeAttributeStringString("y2", "0%");
-			List<(String, String)?> t15929_l = <(String, String)?>[("0%", t15928_p!.$1), ("100%", t15928_p!.$2)];
-			int t15930_n = t15929_l.length;
-			for (int t15931_i = 0; t15931_i < t15930_n; t15931_i++) {
-				(String, String) t15932_e = t15929_l[t15931_i]!;
-				String offset = t15932_e.$1;
-				String color = t15932_e.$2;
+			List<(String, String)?> t16098_l = <(String, String)?>[("0%", t16097_p!.$1), ("100%", t16097_p!.$2)];
+			int t16099_n = t16098_l.length;
+			for (int t16100_i = 0; t16100_i < t16099_n; t16100_i++) {
+				(String, String) t16101_e = t16098_l[t16100_i]!;
+				String offset = t16101_e.$1;
+				String color = t16101_e.$2;
 				{
 					svg.startElementString("stop");
 					svg.writeAttributeStringString("offset", offset!);
@@ -136,29 +136,29 @@ abstract final class TimelineRenderer {
 		double w = node.width;
 		double h = node.height;
 		if (node.square) {
-			SvgValueHandler t15934_h = SvgValueHandler.ofIntIntSvgWriter(14, 4, svg);
-			t15934_h.appendLiteral("M0 ");
-			t15934_h.appendFormattedDouble(h - 5.0);
-			t15934_h.appendLiteral(" v");
-			t15934_h.appendFormattedDouble(-(h - 5.0));
-			t15934_h.appendLiteral(" h");
-			t15934_h.appendFormattedDouble(w);
-			t15934_h.appendLiteral(" v");
-			t15934_h.appendFormattedDouble(h);
-			t15934_h.appendLiteral(" H0 Z");
-			svg.writeAttributeStringSvgValueHandler("d", t15934_h);
+			SvgValueHandler t16103_h = SvgValueHandler.ofIntIntSvgWriter(14, 4, svg);
+			t16103_h.appendLiteral("M0 ");
+			t16103_h.appendFormattedDouble(h - 5.0);
+			t16103_h.appendLiteral(" v");
+			t16103_h.appendFormattedDouble(-(h - 5.0));
+			t16103_h.appendLiteral(" h");
+			t16103_h.appendFormattedDouble(w);
+			t16103_h.appendLiteral(" v");
+			t16103_h.appendFormattedDouble(h);
+			t16103_h.appendLiteral(" H0 Z");
+			svg.writeAttributeStringSvgValueHandler("d", t16103_h);
 		} else {
-			SvgValueHandler t15935_h = SvgValueHandler.ofIntIntSvgWriter(34, 4, svg);
-			t15935_h.appendLiteral("M0 ");
-			t15935_h.appendFormattedDouble(h - 5.0);
-			t15935_h.appendLiteral(" v");
-			t15935_h.appendFormattedDouble((-h) + 10.0);
-			t15935_h.appendLiteral(" q0,-5,5,-5 h");
-			t15935_h.appendFormattedDouble(w - 10.0);
-			t15935_h.appendLiteral(" q5,0,5,5 v");
-			t15935_h.appendFormattedDouble(h - 5.0);
-			t15935_h.appendLiteral(" H0 Z");
-			svg.writeAttributeStringSvgValueHandler("d", t15935_h);
+			SvgValueHandler t16104_h = SvgValueHandler.ofIntIntSvgWriter(34, 4, svg);
+			t16104_h.appendLiteral("M0 ");
+			t16104_h.appendFormattedDouble(h - 5.0);
+			t16104_h.appendLiteral(" v");
+			t16104_h.appendFormattedDouble((-h) + 10.0);
+			t16104_h.appendLiteral(" q0,-5,5,-5 h");
+			t16104_h.appendFormattedDouble(w - 10.0);
+			t16104_h.appendLiteral(" q5,0,5,5 v");
+			t16104_h.appendFormattedDouble(h - 5.0);
+			t16104_h.appendLiteral(" H0 Z");
+			svg.writeAttributeStringSvgValueHandler("d", t16104_h);
 		}
 		svg.endElement();
 		if (!node.square) {

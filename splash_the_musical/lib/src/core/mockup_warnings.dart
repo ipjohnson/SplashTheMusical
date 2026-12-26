@@ -20,33 +20,35 @@ final class MockupWarnings {
 
 	static void report(MockupLayout layout, MockupCascade cascade, MockupRenderContext context) {
 		MockupWarnings warnings = MockupWarnings(layout, context);
-		List<MockupFrame> t20115_l = layout.frames;
-		int t20116_n = t20115_l.length;
-		for (int t20117_i = 0; t20117_i < t20116_n; t20117_i++) {
-			MockupFrame frame = t20115_l[t20117_i];
+		List<MockupFrame> t20839_l = layout.frames;
+		int t20840_n = t20839_l.length;
+		for (int t20841_i = 0; t20841_i < t20840_n; t20841_i++) {
+			MockupFrame frame = t20839_l[t20841_i];
 			{
 				warnings._texts = frame.texts;
 				warnings.visit(frame.root, 0.0, 0.0, false, false, false, MockupWarnings.Paper);
 			}
 		}
-		List<MockupSelector> t20118_l = cascade.unmatched();
-		int t20119_n = t20118_l.length;
-		for (int t20120_i = 0; t20120_i < t20119_n; t20120_i++) {
-			MockupSelector selector = t20118_l[t20120_i];
+		List<(MockupSelector, String?)> t20842_l = cascade.unmatched();
+		int t20843_n = t20842_l.length;
+		for (int t20844_i = 0; t20844_i < t20843_n; t20844_i++) {
+			(MockupSelector, String?) t20845_e = t20842_l[t20844_i];
+			MockupSelector selector = t20845_e.$1;
+			String? component = t20845_e.$2;
 			{
-				if (MockupWarnings.namesDark(selector)) {
+				if (MockupWarnings.namesDark(selector!)) {
 					continue;
 				}
-				context.report(MockupProblems.warning("UnmatchedRule", "The selector '${selector.text}' matches no element, so its rule draws nothing. Check its tags, classes and ids against the elements of body.", selector.line, selector.column, 0));
+				context.report(MockupProblems.warning("UnmatchedRule", (component == null) ? "The selector '${selector!.text}' matches no element, so its rule draws nothing. Check its tags, classes and ids against the elements of body." : "The selector '${selector!.text}' of ${component!}'s style matches no element, so its rule draws nothing. It reaches only the root of each use of ${component!}, which ':scope' selects, and what is under it, so check its tags, classes and ids against the body of ${component!} and what its uses give its slots.", selector!.line, selector!.column, 0, null));
 			}
 		}
 	}
 
 	static bool namesDark(MockupSelector selector) {
-		List<MockupCompound> t20121_l = selector.compounds;
-		int t20122_n = t20121_l.length;
-		for (int t20123_i = 0; t20123_i < t20122_n; t20123_i++) {
-			MockupCompound compound = t20121_l[t20123_i];
+		List<MockupCompound> t20846_l = selector.compounds;
+		int t20847_n = t20846_l.length;
+		for (int t20848_i = 0; t20848_i < t20847_n; t20848_i++) {
+			MockupCompound compound = t20846_l[t20848_i];
 			{
 				if (compound.classes.contains("dark")) {
 					return true;
@@ -97,10 +99,10 @@ final class MockupWarnings {
 		if (positioned || (node.parent == null)) {
 			blockClipped = clipped;
 		}
-		List<MockupNode> t20127_l = node.children;
-		int t20128_n = t20127_l.length;
-		for (int t20129_i = 0; t20129_i < t20128_n; t20129_i++) {
-			MockupNode child = t20127_l[t20129_i];
+		List<MockupNode> t20852_l = node.children;
+		int t20853_n = t20852_l.length;
+		for (int t20854_i = 0; t20854_i < t20853_n; t20854_i++) {
+			MockupNode child = t20852_l[t20854_i];
 			{
 				this.visit(child, x, y, clipped, blockClipped, outside, background);
 			}
@@ -129,7 +131,7 @@ final class MockupWarnings {
 		if (this._outside.add(element)) {
 			String canvas = ((x + width) > (canvasWidth + 1.0)) ? ", or give the canvas room for it, such as 'canvas: { width: ${MockupWarnings.pixels((x + width).ceilToDouble())} }'" : "";
 			List<String?> crossed = List<String?>.of(edges, growable: false);
-			this._context.report(MockupProblems.warning("OffCanvas", "'${MockupWarnings.key(element)}' is drawn outside the canvas of ${MockupWarnings.pixels(canvasWidth)} by ${MockupWarnings.pixels(canvasHeight)} px: it ${MockupProblems.list(crossed, 0, crossed.length, "and")}. Make it smaller or move it${canvas}.", element.line, element.column, 0));
+			this._context.report(MockupProblems.warning("OffCanvas", "'${MockupWarnings.key(element)}' is drawn outside the canvas of ${MockupWarnings.pixels(canvasWidth)} by ${MockupWarnings.pixels(canvasHeight)} px: it ${MockupProblems.list(crossed, 0, crossed.length, "and")}. Make it smaller or move it${canvas}.", element.line, element.column, 0, element.file));
 		}
 		return true;
 	}
@@ -146,8 +148,8 @@ final class MockupWarnings {
 		for (int i = 0; i < lines.length; i++) {
 			double width = lines[i].width;
 			widest = math.max(widest, width);
-			int t20130_s = 0;
-			double left = (width > (box.boxWidth + 0.01)) ? x : (((t20130_s = style.textAlign) == 1) ? (x + ((box.boxWidth - width) / 2.0)) : ((t20130_s == 2) ? ((x + box.boxWidth) - width) : x));
+			int t20855_s = 0;
+			double left = (width > (box.boxWidth + 0.01)) ? x : (((t20855_s = style.textAlign) == 1) ? (x + ((box.boxWidth - width) / 2.0)) : ((t20855_s == 2) ? ((x + box.boxWidth) - width) : x));
 			drawnLeft = math.min(drawnLeft, left);
 			drawnRight = math.max(drawnRight, left + width);
 		}
@@ -170,7 +172,7 @@ final class MockupWarnings {
 			cut = "is ${lines.length} ${(lines.length == 1) ? "line" : "lines"}, ${MockupWarnings.pixels(height)} px tall, in a box ${MockupWarnings.pixels(contentHeight)} px tall, and ${how}";
 		}
 		if ((cut != null) && this._cut.add(owner)) {
-			this._context.report(MockupProblems.warning("TextCut", "The text '${MockupWarnings.quote(text)}' ${cut!}. Give its box more room, or the text fewer words.", owner.line, owner.column, 0));
+			this._context.report(MockupProblems.warning("TextCut", "The text '${MockupWarnings.quote(text)}' ${cut!}. Give its box more room, or the text fewer words.", owner.line, owner.column, 0, owner.file));
 		}
 		this.checkContrast(owner, text, style.color, background);
 	}
@@ -197,7 +199,7 @@ final class MockupWarnings {
 			}
 		}
 		if ((cut != null) && this._cut.add(element)) {
-			this._context.report(MockupProblems.warning("TextCut", "The text '${MockupWarnings.quote(text)}' ${cut!}. Give its box more room, or the text fewer words.", element.line, element.column, 0));
+			this._context.report(MockupProblems.warning("TextCut", "The text '${MockupWarnings.quote(text)}' ${cut!}. Give its box more room, or the text fewer words.", element.line, element.column, 0, element.file));
 		}
 		if ((element.tag != "img") && element.showsValue) {
 			this.checkContrast(element, text, node.style.color, background);
@@ -211,7 +213,7 @@ final class MockupWarnings {
 		MockupColor drawn = MockupWarnings.over(color, background);
 		double ratio = MockupWarnings.contrast(drawn, background);
 		if ((ratio < 4.5) && this._faint.add(element)) {
-			this._context.report(MockupProblems.warning("LowContrast", "The text '${MockupWarnings.quote(text)}' is ${MockupWarnings.rgb(drawn)} on ${MockupWarnings.rgb(background)}, a contrast of ${JsNumber.toString_((ratio * 10.0).floorToDouble() / 10.0)} to 1, under ${JsNumber.toString_(4.5)} to 1. Give it a darker or a lighter color, or its box another background.", element.line, element.column, 0));
+			this._context.report(MockupProblems.warning("LowContrast", "The text '${MockupWarnings.quote(text)}' is ${MockupWarnings.rgb(drawn)} on ${MockupWarnings.rgb(background)}, a contrast of ${JsNumber.toString_((ratio * 10.0).floorToDouble() / 10.0)} to 1, under ${JsNumber.toString_(4.5)} to 1. Give it a darker or a lighter color, or its box another background.", element.line, element.column, 0, element.file));
 		}
 	}
 
@@ -223,9 +225,9 @@ final class MockupWarnings {
 	static double contrast(MockupColor a, MockupColor b) {
 		double first = MockupWarnings.luminance(a);
 		double second = MockupWarnings.luminance(b);
-		(double, double) t20131_t = (first >= second) ? (first, second) : (second, first);
-		double light = t20131_t.$1;
-		double dark = t20131_t.$2;
+		(double, double) t20856_t = (first >= second) ? (first, second) : (second, first);
+		double light = t20856_t.$1;
+		double dark = t20856_t.$2;
 		return (light + 0.05) / (dark + 0.05);
 	}
 

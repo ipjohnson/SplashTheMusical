@@ -13,11 +13,11 @@ abstract final class UsecaseStyles {
 		MermaidValue? options = config.themeVariables;
 		MermaidValue? option(String name) => ((options != null) && (options!.kind == 5)) ? options!.getItem(name) : null;
 		MermaidValue? first(List<String?> names) {
-			List<String?> t17029_a = names;
-			int t17030_o = 0;
-			int t17031_n = names.length;
-			for (int t17032_i = 0; t17032_i < t17031_n; t17032_i++) {
-				String name = t17029_a[t17030_o + t17032_i]!;
+			List<String?> t17196_a = names;
+			int t17197_o = 0;
+			int t17198_n = names.length;
+			for (int t17199_i = 0; t17199_i < t17198_n; t17199_i++) {
+				String name = t17196_a[t17197_o + t17199_i]!;
 				{
 					MermaidValue? value = null;
 					if (((value = option(name)) != null) && (!(value!.kind == 0))) {
@@ -112,10 +112,10 @@ abstract final class UsecaseStyles {
 	}
 
 	static bool isLookName(String name) {
-		String t17038_l = name;
-		int t17039_n = t17038_l.length;
-		for (int t17040_i = 0; t17040_i < t17039_n; t17040_i++) {
-			int c = t17038_l.codeUnitAt(t17040_i);
+		String t17205_l = name;
+		int t17206_n = t17205_l.length;
+		for (int t17207_i = 0; t17207_i < t17206_n; t17207_i++) {
+			int c = t17205_l.codeUnitAt(t17207_i);
 			{
 				if ((!CharIsAscii.isAsciiLetterOrDigit(c)) && (!((c == 95) || (c == 45)))) {
 					return false;

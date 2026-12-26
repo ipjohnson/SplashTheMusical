@@ -27,13 +27,13 @@ abstract final class MindmapData {
 		stack_.push((root!, 0, 0, null, -1, 0));
 		List<(MindmapNode, int, int, int?, int, int)?> item = List<(MindmapNode, int, int, int?, int, int)?>.filled(1, null);
 		while (stack_.tryPop(item, null)) {
-			(MindmapNode, int, int, int?, int, int) t13116_t = item[0]!;
-			MindmapNode? node = t13116_t.$1;
-			int level = t13116_t.$2;
-			int depth = t13116_t.$3;
-			int? section = t13116_t.$4;
-			int parent = t13116_t.$5;
-			int parentLevel = t13116_t.$6;
+			(MindmapNode, int, int, int?, int, int) t13009_t = item[0]!;
+			MindmapNode? node = t13009_t.$1;
+			int level = t13009_t.$2;
+			int depth = t13009_t.$3;
+			int? section = t13009_t.$4;
+			int parent = t13009_t.$5;
+			int parentLevel = t13009_t.$6;
 			int id = nodes.length;
 			nodes.add(MindmapData.node(node!, id, level == 0, section, basePadding, maxNodeWidth, redux));
 			if (parent >= 0) {
@@ -53,12 +53,12 @@ abstract final class MindmapData {
 	}
 
 	static MindmapLayoutNode node(MindmapNode node, int id, bool isRoot, int? section, double basePadding, double maxNodeWidth, bool redux) {
-		int t13117_p;
-		double padding = ((((t13117_p = node.shape) == 1) || (t13117_p == 2)) || (t13117_p == 6)) ? (basePadding * 2.0) : basePadding;
+		int t13010_p;
+		double padding = ((((t13010_p = node.shape) == 1) || (t13010_p == 2)) || (t13010_p == 6)) ? (basePadding * 2.0) : basePadding;
 		double? width = maxNodeWidth;
 		double? height = null;
-		int t13118_s;
-		String shape = ((t13118_s = node.shape) == 3) ? "mindmapCircle" : ((t13118_s == 2) ? "rect" : ((t13118_s == 1) ? "rounded" : ((t13118_s == 4) ? "cloud" : ((t13118_s == 5) ? "bang" : ((t13118_s == 6) ? "hexagon" : (redux ? "rounded" : "defaultMindmapNode"))))));
+		int t13011_s;
+		String shape = ((t13011_s = node.shape) == 3) ? "mindmapCircle" : ((t13011_s == 2) ? "rect" : ((t13011_s == 1) ? "rounded" : ((t13011_s == 4) ? "cloud" : ((t13011_s == 5) ? "bang" : ((t13011_s == 6) ? "hexagon" : (redux ? "rounded" : "defaultMindmapNode"))))));
 		if (shape == "rounded") {
 			width = null;
 			padding = 15.0;
@@ -89,17 +89,17 @@ abstract final class MindmapData {
 
 	static FlowEdge edge(int parent, int child, int? section, int parentLevel, int index) {
 		String classes = "edge${(section != null) ? " section-edge-${MindmapData.number(section!)}" : ""} edge-depth-${MindmapData.number(parentLevel + 1)}";
-		FlowEdge t13119_new = FlowEdge();
-		t13119_new.id = "edge_${MindmapData.number(parent)}_${MindmapData.number(child)}";
-		t13119_new.index = index;
-		t13119_new.start = MindmapData.number(parent);
-		t13119_new.end = MindmapData.number(child);
-		t13119_new.labelType = 2;
-		t13119_new.arrowTypeStart = "none";
-		t13119_new.arrowTypeEnd = "none";
-		t13119_new.curve = "basis";
-		t13119_new.classes = classes;
-		return t13119_new;
+		FlowEdge t13012_new = FlowEdge();
+		t13012_new.id = "edge_${MindmapData.number(parent)}_${MindmapData.number(child)}";
+		t13012_new.index = index;
+		t13012_new.start = MindmapData.number(parent);
+		t13012_new.end = MindmapData.number(child);
+		t13012_new.labelType = 2;
+		t13012_new.arrowTypeStart = "none";
+		t13012_new.arrowTypeEnd = "none";
+		t13012_new.curve = "basis";
+		t13012_new.classes = classes;
+		return t13012_new;
 	}
 
 	static int typeNumber(int shape) {

@@ -47,8 +47,8 @@ final class C4LayoutStep {
 		this._nextLinePaddingX = c4.nextLinePaddingX ?? 0.0;
 		this._c4Wrap = c4.wrap ?? true;
 		this._textWrap = (this._config.wrap ?? false) && this._c4Wrap;
-		String t7600_s;
-		this._look = ((t7600_s = this._config.look ?? "classic") == "neo") ? 1 : ((t7600_s == "handDrawn") ? 2 : 0);
+		String t7652_s;
+		this._look = ((t7652_s = this._config.look ?? "classic") == "neo") ? 1 : ((t7652_s == "handDrawn") ? 2 : 0);
 		this._boundaryFont = this.configFont("boundary", "\"Open Sans\", sans-serif", 14.0);
 		this._messageFont = this.configFont("message", "\"Open Sans\", sans-serif", 12.0);
 	}
@@ -106,10 +106,10 @@ final class C4LayoutStep {
 
 	static List<C4DbItem> inBoundary(List<C4DbItem> items, C4Value? parent) {
 		List<C4DbItem> found = <C4DbItem>[];
-		List<C4DbItem> t7601_l = items;
-		int t7602_n = t7601_l.length;
-		for (int t7603_i = 0; t7603_i < t7602_n; t7603_i++) {
-			C4DbItem item = t7601_l[t7603_i];
+		List<C4DbItem> t7653_l = items;
+		int t7654_n = t7653_l.length;
+		for (int t7655_i = 0; t7655_i < t7654_n; t7655_i++) {
+			C4DbItem item = t7653_l[t7655_i];
 			{
 				if (C4Value.same(item.getItem("parentBoundary"), parent)) {
 					found.add(item);
@@ -144,9 +144,9 @@ final class C4LayoutStep {
 			}
 			String? descr = null;
 			if (((descr = C4LayoutStep.text(boundary, "descr")) != null) && (descr!.length > 0)) {
-				FontSpec t7608_new = this._boundaryFont.copy();
-				t7608_new.size = this._boundaryFont.size - 2.0;
-				C4LayoutStepMeasured measured = this.measure(boundary, "descr", descr!, this._textWrap, t7608_new, currentBounds.widthLimit);
+				FontSpec t7660_new = this._boundaryFont.copy();
+				t7660_new.size = this._boundaryFont.size - 2.0;
+				C4LayoutStepMeasured measured = this.measure(boundary, "descr", descr!, this._textWrap, t7660_new, currentBounds.widthLimit);
 				measured.y = y + 20.0;
 				y = measured.y + measured.height;
 			}
@@ -184,30 +184,30 @@ final class C4LayoutStep {
 
 	void drawShapes(C4LayoutStepBounds bounds, List<C4DbItem> shapes) {
 		List<(C4DbItem, C4LayoutStepBuilt)> built = <(C4DbItem, C4LayoutStepBuilt)>[];
-		List<C4DbItem> t7609_l = shapes;
-		int t7610_n = t7609_l.length;
-		for (int t7611_i = 0; t7611_i < t7610_n; t7611_i++) {
-			C4DbItem shape = t7609_l[t7611_i];
+		List<C4DbItem> t7661_l = shapes;
+		int t7662_n = t7661_l.length;
+		for (int t7663_i = 0; t7663_i < t7662_n; t7663_i++) {
+			C4DbItem shape = t7661_l[t7663_i];
 			{
 				this._checkpoint.check(0, 0);
 				built.add((shape, this.build(shape)));
 			}
 		}
 		List<(double, double)> places = <(double, double)>[];
-		List<(C4DbItem, C4LayoutStepBuilt)> t7612_l = built;
-		int t7613_n = t7612_l.length;
-		for (int t7614_i = 0; t7614_i < t7613_n; t7614_i++) {
-			(C4DbItem, C4LayoutStepBuilt) t7615_e = t7612_l[t7614_i];
-			C4LayoutStepBuilt node = t7615_e.$2;
+		List<(C4DbItem, C4LayoutStepBuilt)> t7664_l = built;
+		int t7665_n = t7664_l.length;
+		for (int t7666_i = 0; t7666_i < t7665_n; t7666_i++) {
+			(C4DbItem, C4LayoutStepBuilt) t7667_e = t7664_l[t7666_i];
+			C4LayoutStepBuilt node = t7667_e.$2;
 			{
 				places.add(bounds.insert(node!.width, node!.height, this._shapeMargin, this._db.shapeInRow, this._nextLinePaddingX));
 			}
 		}
 		for (int i = 0; i < built.length; i++) {
 			this._checkpoint.check(0, 0);
-			(C4DbItem, C4LayoutStepBuilt) t7616_t = built[i];
-			C4DbItem? item = t7616_t.$1;
-			C4LayoutStepBuilt? node = t7616_t.$2;
+			(C4DbItem, C4LayoutStepBuilt) t7668_t = built[i];
+			C4DbItem? item = t7668_t.$1;
+			C4LayoutStepBuilt? node = t7668_t.$2;
 			C4ShapeDrawing drawing = C4ShapeDrawing();
 			drawing.alias = item!.stringOf("alias") ?? "";
 			drawing.classes = node!.classes;
@@ -232,10 +232,10 @@ final class C4LayoutStep {
 		String classes = "node c4-shape c4-${type}${external ? " c4-external" : ""}";
 		String shapeName = C4LayoutStep.resolveShape(shape, type);
 		bool known = ArrayIndexOf.indexOfStringArrayString(C4Styles.ElementTypes, type) >= 0;
-		C4Value? t7617_p;
-		String? fill = ((t7617_p = shape.getItem("bgColor")) != null) ? t7617_p!.text : (known ? this.configString("${type}_bg_color") : null);
-		C4Value? t7618_p;
-		String? stroke = ((t7618_p = shape.getItem("borderColor")) != null) ? t7618_p!.text : (known ? this.configString("${type}_border_color") : null);
+		C4Value? t7669_p;
+		String? fill = ((t7669_p = shape.getItem("bgColor")) != null) ? t7669_p!.text : (known ? this.configString("${type}_bg_color") : null);
+		C4Value? t7670_p;
+		String? stroke = ((t7670_p = shape.getItem("borderColor")) != null) ? t7670_p!.text : (known ? this.configString("${type}_border_color") : null);
 		String fontColor = (shape.getItem("fontColor") == null) ? "#FFFFFF" : shape.getItem("fontColor")!.text;
 		FontSpec elementFont = known ? this.configFont(type, StringTrim.trimEndStringChar(this._config.fontFamily ?? "", 59), this._config.fontSize ?? 16.0) : this.rootFont();
 		List<C4SectionText> sections = <C4SectionText>[];
@@ -244,8 +244,8 @@ final class C4LayoutStep {
 				sections.add(C4SectionText(cls, text!, sectionFont));
 			}
 		}
-		C4Value? t7619_p;
-		String? nameText = (((t7619_p = shape.getItem("label")) != null) && (t7619_p!.argument != null)) ? null : C4LayoutStep.text(shape, "label");
+		C4Value? t7671_p;
+		String? nameText = (((t7671_p = shape.getItem("label")) != null) && (t7671_p!.argument != null)) ? null : C4LayoutStep.text(shape, "label");
 		FontSpec nameFont = elementFont.copy();
 		nameFont.weight = 700;
 		add("c4-name", nameText, nameFont);
@@ -271,29 +271,29 @@ final class C4LayoutStep {
 				ShapeElement e = geometry.elements[i];
 				ShapeElement rounded = e;
 				if (e.kind == 0) {
-					ShapeElement t7621_new = e.copy();
-					t7621_new.rx = 12.0;
-					t7621_new.ry = 12.0;
-					rounded = t7621_new;
+					ShapeElement t7673_new = e.copy();
+					t7673_new.rx = 12.0;
+					t7673_new.ry = 12.0;
+					rounded = t7673_new;
 				}
 				elements[i] = rounded;
 			}
-			ShapeGeometry t7622_new = ShapeGeometry();
-			t7622_new.width = geometry.width;
-			t7622_new.height = geometry.height;
-			t7622_new.bounds = geometry.bounds;
-			t7622_new.elements = elements.cast<ShapeElement>();
-			t7622_new.label = geometry.label;
-			t7622_new.labelTranslate = geometry.labelTranslate;
-			t7622_new.intersect = geometry.intersect;
-			t7622_new.picture = geometry.picture;
-			geometry = t7622_new;
+			ShapeGeometry t7674_new = ShapeGeometry();
+			t7674_new.width = geometry.width;
+			t7674_new.height = geometry.height;
+			t7674_new.bounds = geometry.bounds;
+			t7674_new.elements = elements.cast<ShapeElement>();
+			t7674_new.label = geometry.label;
+			t7674_new.labelTranslate = geometry.labelTranslate;
+			t7674_new.intersect = geometry.intersect;
+			t7674_new.picture = geometry.picture;
+			geometry = t7674_new;
 		}
 		ShapeBounds outline = ShapeBounds.none;
-		List<ShapeElement> t7623_l = geometry.elements;
-		int t7624_n = t7623_l.length;
-		for (int t7625_i = 0; t7625_i < t7624_n; t7625_i++) {
-			ShapeElement element = t7623_l[t7625_i];
+		List<ShapeElement> t7675_l = geometry.elements;
+		int t7676_n = t7675_l.length;
+		for (int t7677_i = 0; t7677_i < t7676_n; t7677_i++) {
+			ShapeElement element = t7675_l[t7677_i];
 			{
 				outline = outline.union(element.bounds().offset(element.translate));
 			}
@@ -310,11 +310,11 @@ final class C4LayoutStep {
 		}
 		String? tags = null;
 		if (((tags = shape.stringOf("tags")) != null) && (tags!.length > 0)) {
-			List<String?> t7629_a = tags!.split(String.fromCharCode(44));
-			int t7630_o = 0;
-			int t7631_n = t7629_a.length;
-			for (int t7632_i = 0; t7632_i < t7631_n; t7632_i++) {
-				String tag = t7629_a[t7630_o + t7632_i]!;
+			List<String?> t7681_a = tags!.split(String.fromCharCode(44));
+			int t7682_o = 0;
+			int t7683_n = t7681_a.length;
+			for (int t7684_i = 0; t7684_i < t7683_n; t7684_i++) {
+				String tag = t7681_a[t7682_o + t7684_i]!;
 				{
 					String? tagged = null;
 					if ((tagged = C4LayoutStep.keyword(StringTrim.trimString(tag))) != null) {
@@ -338,8 +338,8 @@ final class C4LayoutStep {
 		} else if (name.endsWith("_queue")) {
 			name = name.substring(0, name.length - 6);
 		}
-		String t7634_s;
-		String stereotype = ((t7634_s = name) == "person") ? "Person" : ((t7634_s == "system") ? "Software System" : ((t7634_s == "container") ? "Container" : ((t7634_s == "component") ? "Component" : StringReplace.replaceStringCharChar(name, 95, 32))));
+		String t7686_s;
+		String stereotype = ((t7686_s = name) == "person") ? "Person" : ((t7686_s == "system") ? "Software System" : ((t7686_s == "container") ? "Container" : ((t7686_s == "component") ? "Component" : StringReplace.replaceStringCharChar(name, 95, 32))));
 		return ((techn ?? "").isEmpty) ? "[${stereotype}]" : "[${stereotype}: ${techn!}]";
 	}
 
@@ -360,11 +360,11 @@ final class C4LayoutStep {
 			C4LayoutStep.addLines(texts, type[0]!.text, x, y + type[0]!.y, width, this._boundaryFont, "#444444", false);
 		}
 		List<C4LayoutStepMeasured?> descr = List<C4LayoutStepMeasured?>.filled(1, null);
-		String? t7635_p;
-		if ((((t7635_p = C4LayoutStep.text(boundary, "descr")) != null) && (t7635_p!.length > 0)) && (dictionaryTryGetValue<(C4DbItem, String), C4LayoutStepMeasured>(this._measured, (boundary, "descr"), descr, null))) {
-			FontSpec t7637_new = this._boundaryFont.copy();
-			t7637_new.size = this._boundaryFont.size - 2.0;
-			C4LayoutStep.addLines(texts, descr[0]!.text, x, y + descr[0]!.y, width, t7637_new, "#444444", false);
+		String? t7687_p;
+		if ((((t7687_p = C4LayoutStep.text(boundary, "descr")) != null) && (t7687_p!.length > 0)) && (dictionaryTryGetValue<(C4DbItem, String), C4LayoutStepMeasured>(this._measured, (boundary, "descr"), descr, null))) {
+			FontSpec t7689_new = this._boundaryFont.copy();
+			t7689_new.size = this._boundaryFont.size - 2.0;
+			C4LayoutStep.addLines(texts, descr[0]!.text, x, y + descr[0]!.y, width, t7689_new, "#444444", false);
 		}
 		C4BoundaryDrawing drawing = C4BoundaryDrawing();
 		drawing.alias = boundary.stringOf("alias") ?? "";
@@ -383,10 +383,10 @@ final class C4LayoutStep {
 	List<C4RelDrawing> drawRels() {
 		List<C4RelDrawing> drawings = <C4RelDrawing>[];
 		int i = 0;
-		List<C4DbItem> t7638_l = this._db.rels;
-		int t7639_n = t7638_l.length;
-		for (int t7640_i = 0; t7640_i < t7639_n; t7640_i++) {
-			C4DbItem rel = t7638_l[t7640_i];
+		List<C4DbItem> t7690_l = this._db.rels;
+		int t7691_n = t7690_l.length;
+		for (int t7692_i = 0; t7692_i < t7691_n; t7692_i++) {
+			C4DbItem rel = t7690_l[t7692_i];
 			{
 				this._checkpoint.check(0, 0);
 				i++;
@@ -420,17 +420,17 @@ final class C4LayoutStep {
 					C4LayoutStep.addLines(texts, "[${techn!.text}]", x, (y + this._messageFont.size) + 5.0, math.max(label.width, techn!.width), this._messageFont, textColor, true);
 				}
 				String? type = rel.stringOf("type");
-				C4RelDrawing t7643_new = C4RelDrawing();
-				t7643_new.from = rel.stringOf("from") ?? "";
-				t7643_new.to = rel.stringOf("to") ?? "";
-				t7643_new.start = start;
-				t7643_new.end = end;
-				t7643_new.isLine = i == 1;
-				t7643_new.stroke = C4LayoutStep.paint(C4LayoutStep.truthyString(rel, "lineColor")) ?? "#444444";
-				t7643_new.arrowEnd = type != "rel_b";
-				t7643_new.arrowStart = (type == "birel") || (type == "rel_b");
-				t7643_new.texts = texts;
-				drawings.add(t7643_new);
+				C4RelDrawing t7695_new = C4RelDrawing();
+				t7695_new.from = rel.stringOf("from") ?? "";
+				t7695_new.to = rel.stringOf("to") ?? "";
+				t7695_new.start = start;
+				t7695_new.end = end;
+				t7695_new.isLine = i == 1;
+				t7695_new.stroke = C4LayoutStep.paint(C4LayoutStep.truthyString(rel, "lineColor")) ?? "#444444";
+				t7695_new.arrowEnd = type != "rel_b";
+				t7695_new.arrowStart = (type == "birel") || (type == "rel_b");
+				t7695_new.texts = texts;
+				drawings.add(t7695_new);
 			}
 		}
 		return drawings;
@@ -465,11 +465,11 @@ final class C4LayoutStep {
 
 	static void addLines(List<C4TextLine> texts, String content, double x, double y, double width, FontSpec font, String fill, bool italic) {
 		List<String> lines = <String>[];
-		MermaidTextLineEnumerator t7644_e = MermaidText.splitBreaks(chars(content), 0, content.length).getEnumerator();
-		while (t7644_e.moveNext()) {
-			Uint16List line_a = t7644_e.current_a;
-			int line_o = t7644_e.current_o;
-			int line_n = t7644_e.current_n;
+		MermaidTextLineEnumerator t7696_e = MermaidText.splitBreaks(chars(content), 0, content.length).getEnumerator();
+		while (t7696_e.moveNext()) {
+			Uint16List line_a = t7696_e.current_a;
+			int line_o = t7696_e.current_o;
+			int line_n = t7696_e.current_n;
 			{
 				lines.add(String.fromCharCodes(line_a, line_o, line_o + line_n));
 			}
@@ -493,11 +493,11 @@ final class C4LayoutStep {
 		} else {
 			double width = 0.0;
 			double height = 0.0;
-			MermaidTextLineEnumerator t7645_e = MermaidText.splitBreaks(chars(text), 0, text.length).getEnumerator();
-			while (t7645_e.moveNext()) {
-				Uint16List line_a = t7645_e.current_a;
-				int line_o = t7645_e.current_o;
-				int line_n = t7645_e.current_n;
+			MermaidTextLineEnumerator t7697_e = MermaidText.splitBreaks(chars(text), 0, text.length).getEnumerator();
+			while (t7697_e.moveNext()) {
+				Uint16List line_a = t7697_e.current_a;
+				int line_o = t7697_e.current_o;
+				int line_n = t7697_e.current_n;
 				{
 					width = math.max(MermaidText.calculateTextWidth(line_a, line_o, line_n, font, this._measurer), width);
 					height += this.textHeight(String.fromCharCodes(line_a, line_o, line_o + line_n), font);
@@ -515,11 +515,11 @@ final class C4LayoutStep {
 			double width = 0.0;
 			double height = 0.0;
 			double lineHeight = 0.0;
-			MermaidTextLineEnumerator t7646_e = MermaidText.splitBreaks(chars(text), 0, text.length).getEnumerator();
-			while (t7646_e.moveNext()) {
-				Uint16List line_a = t7646_e.current_a;
-				int line_o = t7646_e.current_o;
-				int line_n = t7646_e.current_n;
+			MermaidTextLineEnumerator t7698_e = MermaidText.splitBreaks(chars(text), 0, text.length).getEnumerator();
+			while (t7698_e.moveNext()) {
+				Uint16List line_a = t7698_e.current_a;
+				int line_o = t7698_e.current_o;
+				int line_n = t7698_e.current_n;
 				{
 					TextMetrics metrics = this._measurer.measure(line_a, line_o, line_n, spec);
 					width = MathRound.roundIn(math.max(width, metrics.width), 0, 1);
@@ -533,16 +533,16 @@ final class C4LayoutStep {
 		if (text.length == 0) {
 			return 0.0;
 		}
-		FontSpec t7647_new = font.copy();
-		t7647_new.family = "sans-serif";
-		(double, double, double) t7648_t = dimensions(t7647_new);
-		double sansSerif_1 = t7648_t.$1;
-		double sansSerif_2 = t7648_t.$2;
-		double sansSerif_3 = t7648_t.$3;
-		(double, double, double) t7649_t = dimensions(font);
-		double family_1 = t7649_t.$1;
-		double family_2 = t7649_t.$2;
-		double family_3 = t7649_t.$3;
+		FontSpec t7699_new = font.copy();
+		t7699_new.family = "sans-serif";
+		(double, double, double) t7700_t = dimensions(t7699_new);
+		double sansSerif_1 = t7700_t.$1;
+		double sansSerif_2 = t7700_t.$2;
+		double sansSerif_3 = t7700_t.$3;
+		(double, double, double) t7701_t = dimensions(font);
+		double family_1 = t7701_t.$1;
+		double family_2 = t7701_t.$2;
+		double family_3 = t7701_t.$3;
 		return (((sansSerif_2 > family_2) && (sansSerif_1 > family_1)) && (sansSerif_3 > family_3)) ? sansSerif_2 : family_2;
 	}
 
@@ -592,19 +592,19 @@ final class C4LayoutStep {
 			return value!.number;
 		}
 		if ((value != null) && (value!.kind == 3)) {
-			Uint16List t7655_a = chars(value!.string);
-			int t7656_p = CharSpan.trimCharSpan(t7655_a, 0, value!.string.length);
-			int t7657_o = t7656_p ~/ 67108864;
-			int t7658_n = t7656_p % 67108864;
-			Uint16List text_a = t7655_a;
-			int text_o = t7657_o;
-			int text_n = t7658_n;
+			Uint16List t7707_a = chars(value!.string);
+			int t7708_p = CharSpan.trimCharSpan(t7707_a, 0, value!.string.length);
+			int t7709_o = t7708_p ~/ 67108864;
+			int t7710_n = t7708_p % 67108864;
+			Uint16List text_a = t7707_a;
+			int text_o = t7709_o;
+			int text_n = t7710_n;
 			if (CharSpan.endsWithCharSpanCharSpan(text_a, text_o, text_n, chars("px"), 0, 2)) {
-				int t7659_o = text_o;
-				int t7660_n = text_n - 2;
+				int t7711_o = text_o;
+				int t7712_n = text_n - 2;
 				text_a = text_a;
-				text_o = t7659_o;
-				text_n = t7660_n;
+				text_o = t7711_o;
+				text_n = t7712_n;
 			}
 			Float64List number = Float64List(1);
 			if ((doubleTryParseSpan(text_a, text_o, text_n, 167, number)) && (number[0] > 0.0)) {

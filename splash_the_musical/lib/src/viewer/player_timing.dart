@@ -143,15 +143,15 @@ final class PlayerTiming {
 		}
 		double restarted = double.nan;
 		while (true) {
-			int t21991_s = this._phase;
-			if (t21991_s == 1) {
+			int t22992_s = this._phase;
+			if (t22992_s == 1) {
 				double time = this._from + (this._now - this._since);
 				if (time < this._timeline.duration) {
 					this._time = time;
 					return;
 				}
 				this.finish(this._since + (this._timeline.duration - this._from));
-			} else if (t21991_s == 2) {
+			} else if (t22992_s == 2) {
 				if (this._now < this._until) {
 					return;
 				}
@@ -160,7 +160,7 @@ final class PlayerTiming {
 				} else {
 					this.finish(this._until);
 				}
-			} else if (t21991_s == 3) {
+			} else if (t22992_s == 3) {
 				if ((this._now < this._until) || (this._until == restarted)) {
 					return;
 				}

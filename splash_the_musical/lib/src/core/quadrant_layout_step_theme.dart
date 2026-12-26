@@ -30,7 +30,7 @@ final class QuadrantLayoutStepTheme {
 	String? get(String name) {
 		List<MermaidValue?> value = List<MermaidValue?>.filled(1, null);
 		MermaidValue? variables = null;
-		int t13547_s = 0;
-		return ((((variables = this.config.themeVariables) != null) && (variables!.kind == 5)) && (dictionaryTryGetValue<String, MermaidValue>(variables!.entries, name, value, null))) ? (((t13547_s = value[0]!.kind) == 3) ? value[0]!.string : ((t13547_s == 2) ? JsNumber.toString_(value[0]!.number) : null)) : null;
+		int t13716_s = 0;
+		return ((((variables = this.config.themeVariables) != null) && (variables!.kind == 5)) && (dictionaryTryGetValue<String, MermaidValue>(variables!.entries, name, value, null))) ? (((t13716_s = value[0]!.kind) == 3) ? value[0]!.string : ((t13716_s == 2) ? JsNumber.toString_(value[0]!.number) : null)) : null;
 	}
 }

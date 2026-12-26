@@ -19,10 +19,10 @@ abstract final class SankeyWriter {
 		}
 		int start = output.length;
 		(((output..write((document.beta ? "sankey-beta" : "sankey") ?? "")))..writeCharCode(10));
-		List<SankeyLink> t14536_l = document.links;
-		int t14537_n = t14536_l.length;
-		for (int t14538_i = 0; t14538_i < t14537_n; t14538_i++) {
-			SankeyLink link = t14536_l[t14538_i];
+		List<SankeyLink> t14705_l = document.links;
+		int t14706_n = t14705_l.length;
+		for (int t14707_i = 0; t14707_i < t14706_n; t14707_i++) {
+			SankeyLink link = t14705_l[t14707_i];
 			{
 				SankeyWriter.field(link.source, output);
 				(output..writeCharCode(44));
@@ -45,10 +45,10 @@ abstract final class SankeyWriter {
 			throw ArgumentError("ArgumentException");
 		}
 		bool bare = true;
-		String t14539_l = text;
-		int t14540_n = t14539_l.length;
-		for (int t14541_i = 0; t14541_i < t14540_n; t14541_i++) {
-			int c = t14539_l.codeUnitAt(t14541_i);
+		String t14708_l = text;
+		int t14709_n = t14708_l.length;
+		for (int t14710_i = 0; t14710_i < t14709_n; t14710_i++) {
+			int c = t14708_l.codeUnitAt(t14710_i);
 			{
 				if (!SankeyLexer.isTextData(c)) {
 					bare = false;
@@ -70,16 +70,16 @@ abstract final class SankeyWriter {
 		PooledChars parsed = PooledChars.ofInt(text.length + 16);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t14546_p = prepared.asSpan();
-			Uint16List t14543_a = prepared._items ?? emptyU16;
-			int t14544_o = t14546_p ~/ 67108864;
-			int t14545_n = t14546_p % 67108864;
-			SankeyParser.prepareForParsing(t14543_a, t14544_o, t14545_n, parsed);
-			int t14550_p = parsed.asSpan();
-			Uint16List t14547_a = parsed._items ?? emptyU16;
-			int t14548_o = t14550_p ~/ 67108864;
-			int t14549_n = t14550_p % 67108864;
-			if (!CharSpan.sequenceEqual(t14547_a, t14548_o, t14549_n, chars(text), 0, text.length - 1)) {
+			int t14715_p = prepared.asSpan();
+			Uint16List t14712_a = prepared._items ?? emptyU16;
+			int t14713_o = t14715_p ~/ 67108864;
+			int t14714_n = t14715_p % 67108864;
+			SankeyParser.prepareForParsing(t14712_a, t14713_o, t14714_n, parsed);
+			int t14719_p = parsed.asSpan();
+			Uint16List t14716_a = parsed._items ?? emptyU16;
+			int t14717_o = t14719_p ~/ 67108864;
+			int t14718_n = t14719_p % 67108864;
+			if (!CharSpan.sequenceEqual(t14716_a, t14717_o, t14718_n, chars(text), 0, text.length - 1)) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {

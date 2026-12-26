@@ -22,11 +22,11 @@ final class QuadrantLexer {
 	bool _done = false;
 
 	QuadrantLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t13552_o = text_o;
-		int t13553_n = text_n;
+		int t13721_o = text_o;
+		int t13722_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t13552_o;
-		this._text_n = t13553_n;
+		this._text_o = t13721_o;
+		this._text_n = t13722_n;
 		this._conditions = PooledBytes.ofInt(4);
 		this._conditions.add(0);
 	}
@@ -52,8 +52,8 @@ final class QuadrantLexer {
 			while (true) {
 				QuadrantToken token = lexer.next();
 				tokens.add(token);
-				int t13555_p;
-				if (((t13555_p = token.kind) == 0) || (t13555_p == 1)) {
+				int t13724_p;
+				if (((t13724_p = token.kind) == 0) || (t13724_p == 1)) {
 					if (token.kind == 1) {
 						tokens.add(QuadrantToken.ofQuadrantTokenKindIntIntByte(0, text_n, 0, 0));
 					}
@@ -77,11 +77,11 @@ final class QuadrantLexer {
 				return false;
 			}
 			int at = 0;
-			List<QuadrantToken?> t13557_a = all_a;
-			int t13558_o = all_o;
-			int t13559_n = all_n - 2;
-			for (int t13560_i = 0; t13560_i < t13559_n; t13560_i++) {
-				QuadrantToken token = t13557_a[t13558_o + t13560_i]!;
+			List<QuadrantToken?> t13726_a = all_a;
+			int t13727_o = all_o;
+			int t13728_n = all_n - 2;
+			for (int t13729_i = 0; t13729_i < t13728_n; t13729_i++) {
+				QuadrantToken token = t13726_a[t13727_o + t13729_i]!;
 				{
 					if ((token.start != at) || (!accepts(token))) {
 						return false;
@@ -138,12 +138,12 @@ final class QuadrantLexer {
 			int start = this._at;
 			Int32List token = Int32List(1);
 			Int32List value = Int32List(1);
-			int t13561_s;
-			QuadrantLexerResult matched = ((t13561_s = this.condition) == 0) ? (this.initialRules(token, value) ? this.token(token[0], start, value[0]) : QuadrantLexer.fail()) : ((t13561_s == 1) ? this.line(8) : ((t13561_s == 2) ? this.line(10) : ((t13561_s == 3) ? this.line(12) : ((t13561_s == 4) ? this.multilineRules() : ((t13561_s == 5) ? this.markdownRules() : ((t13561_s == 6) ? this.stringRules() : ((t13561_s == 7) ? this.classNameRules() : ((t13561_s == 8) ? this.pointStartRules() : ((t13561_s == 9) ? this.pointXRules() : this.pointYRules())))))))));
-			int t13562_s = matched.kind;
-			if (t13562_s == 2) {
+			int t13730_s;
+			QuadrantLexerResult matched = ((t13730_s = this.condition) == 0) ? (this.initialRules(token, value) ? this.token(token[0], start, value[0]) : QuadrantLexer.fail()) : ((t13730_s == 1) ? this.line(8) : ((t13730_s == 2) ? this.line(10) : ((t13730_s == 3) ? this.line(12) : ((t13730_s == 4) ? this.multilineRules() : ((t13730_s == 5) ? this.markdownRules() : ((t13730_s == 6) ? this.stringRules() : ((t13730_s == 7) ? this.classNameRules() : ((t13730_s == 8) ? this.pointStartRules() : ((t13730_s == 9) ? this.pointXRules() : this.pointYRules())))))))));
+			int t13731_s = matched.kind;
+			if (t13731_s == 2) {
 				return matched.value;
-			} else if (t13562_s == 1) {
+			} else if (t13731_s == 1) {
 				continue;
 			} else {
 				return (this._at >= this._text_n) ? (QuadrantToken.ofQuadrantTokenKindIntIntByte(0, this._text_n, 0, 0)) : (QuadrantToken.ofQuadrantTokenKindIntIntByte(1, this._at, 0, 0));
@@ -178,11 +178,11 @@ final class QuadrantLexer {
 			this._at += 3 + QuadrantLexer.lineLength(rest_a, rest_o + 3, rest_n - 3);
 			return true;
 		}
-		int t13563_p = 0;
-		if ((rest_n > 0) && (((t13563_p = rest_a[rest_o]) == 10) || (t13563_p == 13))) {
+		int t13732_p = 0;
+		if ((rest_n > 0) && (((t13732_p = rest_a[rest_o]) == 10) || (t13732_p == 13))) {
 			int end = 1;
-			int t13564_p;
-			while ((end < rest_n) && (((t13564_p = rest_a[rest_o + end]) == 10) || (t13564_p == 13))) {
+			int t13733_p;
+			while ((end < rest_n) && (((t13733_p = rest_a[rest_o + end]) == 10) || (t13733_p == 13))) {
 				end++;
 			}
 			this._at += end;
@@ -199,23 +199,23 @@ final class QuadrantLexer {
 			kind[0] = 7;
 			return true;
 		}
-		int t13565_p;
-		if ((t13565_p = QuadrantLexer.accessibilityRule(rest_a, rest_o, rest_n, "accTitle", 58)) > 0) {
-			this._at += t13565_p;
+		int t13734_p;
+		if ((t13734_p = QuadrantLexer.accessibilityRule(rest_a, rest_o, rest_n, "accTitle", 58)) > 0) {
+			this._at += t13734_p;
 			this.begin(2);
 			kind[0] = 9;
 			return true;
 		}
-		int t13566_p;
-		if ((t13566_p = QuadrantLexer.accessibilityRule(rest_a, rest_o, rest_n, "accDescr", 58)) > 0) {
-			this._at += t13566_p;
+		int t13735_p;
+		if ((t13735_p = QuadrantLexer.accessibilityRule(rest_a, rest_o, rest_n, "accDescr", 58)) > 0) {
+			this._at += t13735_p;
 			this.begin(3);
 			kind[0] = 11;
 			return true;
 		}
-		int t13567_p;
-		if ((t13567_p = QuadrantLexer.accessibilityRule(rest_a, rest_o, rest_n, "accDescr", 123)) > 0) {
-			this._at += t13567_p;
+		int t13736_p;
+		if ((t13736_p = QuadrantLexer.accessibilityRule(rest_a, rest_o, rest_n, "accDescr", 123)) > 0) {
+			this._at += t13736_p;
 			this.begin(4);
 			return true;
 		}
@@ -235,8 +235,8 @@ final class QuadrantLexer {
 				return true;
 			}
 		}
-		int t13568_p = 0;
-		if (((word_n >= 10) && QuadrantLexer.keyword(word_a, word_o, word_n, "quadrant-")) && (((t13568_p = word_a[word_o + 9]) >= 49) && (t13568_p <= 52))) {
+		int t13737_p = 0;
+		if (((word_n >= 10) && QuadrantLexer.keyword(word_a, word_o, word_n, "quadrant-")) && (((t13737_p = word_a[word_o + 9]) >= 49) && (t13737_p <= 52))) {
 			value[0] = (word_a[word_o + 9] - 48) & 0xFF;
 			this._at += spaces + 10;
 			this.skipSpaces();
@@ -311,11 +311,11 @@ final class QuadrantLexer {
 
 	QuadrantLexerResult line(int kind) {
 		int start = this._at;
-		int t13572_p = this.rest;
-		Uint16List t13569_a = this.text_a;
-		int t13570_o = t13572_p ~/ 67108864;
-		int t13571_n = t13572_p % 67108864;
-		this._at += QuadrantLexer.lineLength(t13569_a, t13570_o, t13571_n);
+		int t13741_p = this.rest;
+		Uint16List t13738_a = this.text_a;
+		int t13739_o = t13741_p ~/ 67108864;
+		int t13740_n = t13741_p % 67108864;
+		this._at += QuadrantLexer.lineLength(t13738_a, t13739_o, t13740_n);
 		this.pop();
 		return this.token(kind, start, 0);
 	}
@@ -427,11 +427,11 @@ final class QuadrantLexer {
 	}
 
 	QuadrantLexerResult pointYRules() {
-		int t13576_p = this.rest;
-		Uint16List t13573_a = this.text_a;
-		int t13574_o = t13576_p ~/ 67108864;
-		int t13575_n = t13576_p % 67108864;
-		int number = QuadrantLexer.coordinate(t13573_a, t13574_o, t13575_n);
+		int t13745_p = this.rest;
+		Uint16List t13742_a = this.text_a;
+		int t13743_o = t13745_p ~/ 67108864;
+		int t13744_n = t13745_p % 67108864;
+		int number = QuadrantLexer.coordinate(t13742_a, t13743_o, t13744_n);
 		if (number == 0) {
 			return QuadrantLexer.fail();
 		}

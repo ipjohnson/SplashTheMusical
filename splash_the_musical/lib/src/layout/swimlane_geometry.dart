@@ -26,11 +26,11 @@ abstract final class SwimlaneGeometry {
 	}
 
 	static SwimlaneNodeBounds? nodeBoundsInfoFor(SwimlaneNode node) {
-		(double, double, SwimlaneRect)? t1737_p = null;
-		if (node.isGroup || ((t1737_p = SwimlaneGeometry.measuredNodeRect(node)) == null)) {
+		(double, double, SwimlaneRect)? t1738_p = null;
+		if (node.isGroup || ((t1738_p = SwimlaneGeometry.measuredNodeRect(node)) == null)) {
 			return null;
 		}
-		return SwimlaneNodeBounds(node.id, t1737_p!.$1, t1737_p!.$2, t1737_p!.$3);
+		return SwimlaneNodeBounds(node.id, t1738_p!.$1, t1738_p!.$2, t1738_p!.$3);
 	}
 
 	static bool samePoint(SwimlanePoint a, SwimlanePoint b, double epsilon) {
@@ -68,7 +68,7 @@ abstract final class SwimlaneGeometry {
 	}
 
 	static List<SwimlaneSegment> orthogonalSegmentsForPoints(List<SwimlanePoint> points, double epsilon) {
-		int t1738_c = math.max(0, points.length - 1);
+		int t1739_c = math.max(0, points.length - 1);
 		List<SwimlaneSegment> result = <SwimlaneSegment>[];
 		for (int i = 0; i < (points.length - 1); i++) {
 			SwimlanePoint a = points[i];
@@ -90,8 +90,8 @@ abstract final class SwimlaneGeometry {
 			if ((!horizontal) && (!SwimlaneGeometry.isVerticalSegment(points[i], points[i + 1], epsilon))) {
 				continue;
 			}
-			bool? t1739_p;
-			if (((t1739_p = previousHorizontal) != null) && (t1739_p! != horizontal)) {
+			bool? t1740_p;
+			if (((t1740_p = previousHorizontal) != null) && (t1740_p! != horizontal)) {
 				bends++;
 			}
 			previousHorizontal = horizontal;
@@ -126,15 +126,15 @@ abstract final class SwimlaneGeometry {
 
 	static bool routesTouchAtBendSwimlaneRouteShapeSwimlaneRouteShapeDouble(SwimlaneRouteShape first, SwimlaneRouteShape second, double tolerance) {
 		bool touches(SwimlaneRouteShape bendsOf, SwimlaneRouteShape path, double tolerance) {
-			List<SwimlanePoint> t1740_l = bendsOf.bends;
-			int t1741_n = t1740_l.length;
-			for (int t1742_i = 0; t1742_i < t1741_n; t1742_i++) {
-				SwimlanePoint bend = t1740_l[t1742_i];
+			List<SwimlanePoint> t1741_l = bendsOf.bends;
+			int t1742_n = t1741_l.length;
+			for (int t1743_i = 0; t1743_i < t1742_n; t1743_i++) {
+				SwimlanePoint bend = t1741_l[t1743_i];
 				{
-					List<SwimlaneSegment> t1743_l = path.segments;
-					int t1744_n = t1743_l.length;
-					for (int t1745_i = 0; t1745_i < t1744_n; t1745_i++) {
-						SwimlaneSegment segment = t1743_l[t1745_i];
+					List<SwimlaneSegment> t1744_l = path.segments;
+					int t1745_n = t1744_l.length;
+					for (int t1746_i = 0; t1746_i < t1745_n; t1746_i++) {
+						SwimlaneSegment segment = t1744_l[t1746_i];
 						{
 							if (SwimlaneGeometry.distanceToSegmentIsBelow(bend, segment, tolerance)) {
 								return true;
@@ -159,10 +159,10 @@ abstract final class SwimlaneGeometry {
 
 	static List<SwimlanePoint> dedupeConsecutivePoints(List<SwimlanePoint> points, double epsilon) {
 		List<SwimlanePoint> result = <SwimlanePoint>[];
-		List<SwimlanePoint> t1746_l = points;
-		int t1747_n = t1746_l.length;
-		for (int t1748_i = 0; t1748_i < t1747_n; t1748_i++) {
-			SwimlanePoint point = t1746_l[t1748_i];
+		List<SwimlanePoint> t1747_l = points;
+		int t1748_n = t1747_l.length;
+		for (int t1749_i = 0; t1749_i < t1748_n; t1749_i++) {
+			SwimlanePoint point = t1747_l[t1749_i];
 			{
 				if ((result.length == 0) || (!SwimlaneGeometry.samePoint(result[result.length - 1], point, epsilon))) {
 					result.add(point.copy());
@@ -279,10 +279,10 @@ abstract final class SwimlaneGeometry {
 	static (Map<String, SwimlaneNodeBounds>, List<SwimlaneRectEntry>) collectRealNodeBounds(List<SwimlaneNode> nodes) {
 		Map<String, SwimlaneNodeBounds> nodeInfoById = <String, SwimlaneNodeBounds>{};
 		List<SwimlaneRectEntry> realNodeRects = <SwimlaneRectEntry>[];
-		List<SwimlaneNode> t1750_l = nodes;
-		int t1751_n = t1750_l.length;
-		for (int t1752_i = 0; t1752_i < t1751_n; t1752_i++) {
-			SwimlaneNode node = t1750_l[t1752_i];
+		List<SwimlaneNode> t1751_l = nodes;
+		int t1752_n = t1751_l.length;
+		for (int t1753_i = 0; t1753_i < t1752_n; t1753_i++) {
+			SwimlaneNode node = t1751_l[t1753_i];
 			{
 				SwimlaneNodeBounds? info = null;
 				if (node.isEdgeLabel || ((info = SwimlaneGeometry.nodeBoundsInfoFor(node)) == null)) {
@@ -298,10 +298,10 @@ abstract final class SwimlaneGeometry {
 	static (List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) collectNodeRectEntries(List<SwimlaneNode> nodes) {
 		List<SwimlaneRectEntry> realNodeRects = <SwimlaneRectEntry>[];
 		List<SwimlaneRectEntry> labelNodeRects = <SwimlaneRectEntry>[];
-		List<SwimlaneNode> t1754_l = nodes;
-		int t1755_n = t1754_l.length;
-		for (int t1756_i = 0; t1756_i < t1755_n; t1756_i++) {
-			SwimlaneNode node = t1754_l[t1756_i];
+		List<SwimlaneNode> t1755_l = nodes;
+		int t1756_n = t1755_l.length;
+		for (int t1757_i = 0; t1757_i < t1756_n; t1757_i++) {
+			SwimlaneNode node = t1755_l[t1757_i];
 			{
 				SwimlaneNodeBounds? info = null;
 				if ((info = SwimlaneGeometry.nodeBoundsInfoFor(node)) == null) {
@@ -315,10 +315,10 @@ abstract final class SwimlaneGeometry {
 
 	static List<SwimlaneLayoutNodeRect> collectLayoutNodeRects(List<SwimlaneNode> nodes, bool includeEdgeLabels) {
 		List<SwimlaneLayoutNodeRect> result = <SwimlaneLayoutNodeRect>[];
-		List<SwimlaneNode> t1758_l = nodes;
-		int t1759_n = t1758_l.length;
-		for (int t1760_i = 0; t1760_i < t1759_n; t1760_i++) {
-			SwimlaneNode node = t1758_l[t1760_i];
+		List<SwimlaneNode> t1759_l = nodes;
+		int t1760_n = t1759_l.length;
+		for (int t1761_i = 0; t1761_i < t1760_n; t1761_i++) {
+			SwimlaneNode node = t1759_l[t1761_i];
 			{
 				if (node.isGroup || ((!includeEdgeLabels) && node.isEdgeLabel)) {
 					continue;
@@ -348,10 +348,10 @@ abstract final class SwimlaneGeometry {
 	}
 
 	static bool segmentHitsAnyRect(SwimlanePoint a, SwimlanePoint b, List<SwimlaneRectEntry> rects, List<String>? excludeIds, double shrink) {
-		List<SwimlaneRectEntry> t1761_l = rects;
-		int t1762_n = t1761_l.length;
-		for (int t1763_i = 0; t1763_i < t1762_n; t1763_i++) {
-			SwimlaneRectEntry entry = t1761_l[t1763_i];
+		List<SwimlaneRectEntry> t1762_l = rects;
+		int t1763_n = t1762_l.length;
+		for (int t1764_i = 0; t1764_i < t1763_n; t1764_i++) {
+			SwimlaneRectEntry entry = t1762_l[t1764_i];
 			{
 				if ((excludeIds != null) && SwimlaneGeometry.includes(excludeIds!, entry.id)) {
 					continue;
@@ -375,12 +375,12 @@ abstract final class SwimlaneGeometry {
 		if ((!(s1H || s1V)) || (!(s2H || s2V))) {
 			return false;
 		}
-		(SwimlanePoint, SwimlanePoint) t1764_t = s1H ? (a1, b1) : (a2, b2);
-		SwimlanePoint? ha = t1764_t.$1;
-		SwimlanePoint? hb = t1764_t.$2;
-		(SwimlanePoint, SwimlanePoint) t1765_t = s1V ? (a1, b1) : (a2, b2);
-		SwimlanePoint? va = t1765_t.$1;
-		SwimlanePoint? vb = t1765_t.$2;
+		(SwimlanePoint, SwimlanePoint) t1765_t = s1H ? (a1, b1) : (a2, b2);
+		SwimlanePoint? ha = t1765_t.$1;
+		SwimlanePoint? hb = t1765_t.$2;
+		(SwimlanePoint, SwimlanePoint) t1766_t = s1V ? (a1, b1) : (a2, b2);
+		SwimlanePoint? va = t1766_t.$1;
+		SwimlanePoint? vb = t1766_t.$2;
 		double hY = ha!.y;
 		double hX1 = math.min(ha!.x, hb!.x);
 		double hX2 = math.max(ha!.x, hb!.x);
@@ -410,10 +410,10 @@ abstract final class SwimlaneGeometry {
 	}
 
 	static bool segmentConflictsWithAnyEdge(SwimlanePoint a, SwimlanePoint b, List<SwimlaneEdge> edges, SwimlaneEdge? excludeEdge, double epsilon, bool skipDegenerateOther) {
-		List<SwimlaneEdge> t1766_l = edges;
-		int t1767_n = t1766_l.length;
-		for (int t1768_i = 0; t1768_i < t1767_n; t1768_i++) {
-			SwimlaneEdge other = t1766_l[t1768_i];
+		List<SwimlaneEdge> t1767_l = edges;
+		int t1768_n = t1767_l.length;
+		for (int t1769_i = 0; t1769_i < t1768_n; t1769_i++) {
+			SwimlaneEdge other = t1767_l[t1769_i];
 			{
 				List<SwimlanePoint>? points = null;
 				if (((identical(other, excludeEdge)) || other.isLayoutOnly) || (!(((points = other.points) != null) && (points!.length >= 2)))) {
@@ -442,12 +442,12 @@ abstract final class SwimlaneGeometry {
 		if (!((aHoriz && bVert) || (aVert && bHoriz))) {
 			return false;
 		}
-		(SwimlanePoint, SwimlanePoint) t1771_t = aHoriz ? (a1, b1) : (a2, b2);
-		SwimlanePoint? ha = t1771_t.$1;
-		SwimlanePoint? hb = t1771_t.$2;
-		(SwimlanePoint, SwimlanePoint) t1772_t = aHoriz ? (a2, b2) : (a1, b1);
-		SwimlanePoint? va = t1772_t.$1;
-		SwimlanePoint? vb = t1772_t.$2;
+		(SwimlanePoint, SwimlanePoint) t1772_t = aHoriz ? (a1, b1) : (a2, b2);
+		SwimlanePoint? ha = t1772_t.$1;
+		SwimlanePoint? hb = t1772_t.$2;
+		(SwimlanePoint, SwimlanePoint) t1773_t = aHoriz ? (a2, b2) : (a1, b1);
+		SwimlanePoint? va = t1773_t.$1;
+		SwimlanePoint? vb = t1773_t.$2;
 		double hY = ha!.y;
 		double hXmin = math.min(ha!.x, hb!.x);
 		double hXmax = math.max(ha!.x, hb!.x);
@@ -508,10 +508,10 @@ abstract final class SwimlaneGeometry {
 			cleaned.add(curr);
 		}
 		List<SwimlanePoint> deduped = <SwimlanePoint>[];
-		List<SwimlanePoint> t1773_l = cleaned;
-		int t1774_n = t1773_l.length;
-		for (int t1775_i = 0; t1775_i < t1774_n; t1775_i++) {
-			SwimlanePoint p = t1773_l[t1775_i];
+		List<SwimlanePoint> t1774_l = cleaned;
+		int t1775_n = t1774_l.length;
+		for (int t1776_i = 0; t1776_i < t1775_n; t1776_i++) {
+			SwimlanePoint p = t1774_l[t1776_i];
 			{
 				if ((deduped.length == 0) || (!SwimlaneGeometry.samePoint(deduped[deduped.length - 1], p, 0.001))) {
 					deduped.add(p);
@@ -536,9 +536,9 @@ abstract final class SwimlaneGeometry {
 		}
 		List<SwimlanePoint> work = List.of(pts);
 		for (int guard = 0; guard < 32; guard++) {
-			(List<SwimlanePoint>, bool) t1776_t = SwimlaneGeometry.simplifyPolylineOnce(work);
-			List<SwimlanePoint>? points = t1776_t.$1;
-			bool changed = t1776_t.$2;
+			(List<SwimlanePoint>, bool) t1777_t = SwimlaneGeometry.simplifyPolylineOnce(work);
+			List<SwimlanePoint>? points = t1777_t.$1;
+			bool changed = t1777_t.$2;
 			work = points!;
 			if (!changed) {
 				break;

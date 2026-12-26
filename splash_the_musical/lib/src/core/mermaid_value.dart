@@ -110,14 +110,14 @@ final class MermaidValue {
 		if ((other == null) || (other!.kind != this.kind)) {
 			return false;
 		}
-		int t19127_s = this.kind;
-		if (t19127_s == 1) {
+		int t19351_s = this.kind;
+		if (t19351_s == 1) {
 			return this._boolean == other!._boolean;
-		} else if (t19127_s == 2) {
+		} else if (t19351_s == 2) {
 			return DoubleTests.equals(this._number, other!._number);
-		} else if (t19127_s == 3) {
+		} else if (t19351_s == 3) {
 			return this._string == other!._string;
-		} else if (t19127_s == 4) {
+		} else if (t19351_s == 4) {
 			if (this._items!.length != other!._items!.length) {
 				return false;
 			}
@@ -127,7 +127,7 @@ final class MermaidValue {
 				}
 			}
 			return true;
-		} else if (t19127_s == 5) {
+		} else if (t19351_s == 5) {
 			if (this._entries!.length != other!._entries!.length) {
 				return false;
 			}
@@ -153,8 +153,8 @@ final class MermaidValue {
 	bool operator ==(Object other) => equals(other);
 
 	int getHashCode() {
-		int t19128_s;
-		return ((t19128_s = this.kind) == 1) ? HashCodeCombine.combineIntInt(this.kind, this._boolean ? 1 : 0) : ((t19128_s == 2) ? HashCodeCombine.combineIntInt(this.kind, HashCodeCombine.hashDouble(this._number)) : ((t19128_s == 3) ? HashCodeCombine.combineIntInt(this.kind, HashCodeCombine.hashString(this._string!)) : ((t19128_s == 4) ? HashCodeCombine.combineIntInt(this.kind, this._items!.length) : ((t19128_s == 5) ? HashCodeCombine.combineIntInt(this.kind, this._entries!.length) : this.kind))));
+		int t19352_s;
+		return ((t19352_s = this.kind) == 1) ? HashCodeCombine.combineIntInt(this.kind, this._boolean ? 1 : 0) : ((t19352_s == 2) ? HashCodeCombine.combineIntInt(this.kind, HashCodeCombine.hashDouble(this._number)) : ((t19352_s == 3) ? HashCodeCombine.combineIntInt(this.kind, HashCodeCombine.hashString(this._string!)) : ((t19352_s == 4) ? HashCodeCombine.combineIntInt(this.kind, this._items!.length) : ((t19352_s == 5) ? HashCodeCombine.combineIntInt(this.kind, this._entries!.length) : this.kind))));
 	}
 
 	@override

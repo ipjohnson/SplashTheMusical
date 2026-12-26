@@ -13,11 +13,11 @@ final class DirectiveJson {
 	String? _error = null;
 
 	DirectiveJson.ofCharSpanIntIntInt(Uint16List json_a, int json_o, int json_n, int maxDepth, int line, int column) {
-		int t20229_o = json_o;
-		int t20230_n = json_n;
+		int t20981_o = json_o;
+		int t20982_n = json_n;
 		this.json_a = json_a;
-		this._json_o = t20229_o;
-		this._json_n = t20230_n;
+		this._json_o = t20981_o;
+		this._json_n = t20982_n;
 		this._maxDepth = maxDepth;
 		this._line = line;
 		this._column = column;
@@ -61,23 +61,23 @@ final class DirectiveJson {
 	}
 
 	MermaidValue? readValue(int depth) {
-		int t20231_s = DirectiveJson.quote(this.json_a[this._json_o + this._at]);
-		if (t20231_s == 123) {
+		int t20983_s = DirectiveJson.quote(this.json_a[this._json_o + this._at]);
+		if (t20983_s == 123) {
 			this.enter(depth + 1);
 			return this.readObject(depth + 1);
-		} else if (t20231_s == 91) {
+		} else if (t20983_s == 91) {
 			this.enter(depth + 1);
 			return this.readArray(depth + 1);
-		} else if (t20231_s == 34) {
+		} else if (t20983_s == 34) {
 			String? text = this.readString();
 			return (text == null) ? null : MermaidValue.fromString(text!);
-		} else if (t20231_s == 116) {
+		} else if (t20983_s == 116) {
 			return this.readLiteral("true") ? MermaidValue.true_ : null;
-		} else if (t20231_s == 102) {
+		} else if (t20983_s == 102) {
 			return this.readLiteral("false") ? MermaidValue.false_ : null;
-		} else if (t20231_s == 110) {
+		} else if (t20983_s == 110) {
 			return this.readLiteral("null") ? MermaidValue.null_ : null;
-		} else if ((t20231_s == 45) || ((t20231_s >= 48) && (t20231_s <= 57))) {
+		} else if ((t20983_s == 45) || ((t20983_s >= 48) && (t20983_s <= 57))) {
 			return this.readNumber();
 		} else {
 			return this.fail("a value");
@@ -190,8 +190,8 @@ final class DirectiveJson {
 			if (c < 32) {
 				return this.controlCharacter(i);
 			}
-			int t20232_p = 0;
-			if ((((c >= 55296) && (c <= 56319)) && ((i + 1) < this._json_n)) && (((t20232_p = this.json_a[this._json_o + (i + 1)]) >= 56320) && (t20232_p <= 57343))) {
+			int t20984_p = 0;
+			if ((((c >= 55296) && (c <= 56319)) && ((i + 1) < this._json_n)) && (((t20984_p = this.json_a[this._json_o + (i + 1)]) >= 56320) && (t20984_p <= 57343))) {
 				((text..writeCharCode(c))..writeCharCode(this.json_a[this._json_o + (i + 1)]));
 				i += 2;
 				continue;
@@ -283,11 +283,11 @@ final class DirectiveJson {
 			valid = fraction > (i + 1);
 			i = fraction;
 		}
-		int t20233_p = 0;
-		if ((valid && (i < this._json_n)) && (((t20233_p = this.json_a[this._json_o + i]) == 101) || (t20233_p == 69))) {
+		int t20985_p = 0;
+		if ((valid && (i < this._json_n)) && (((t20985_p = this.json_a[this._json_o + i]) == 101) || (t20985_p == 69))) {
 			i++;
-			int t20234_p = 0;
-			if ((i < this._json_n) && (((t20234_p = this.json_a[this._json_o + i]) == 43) || (t20234_p == 45))) {
+			int t20986_p = 0;
+			if ((i < this._json_n) && (((t20986_p = this.json_a[this._json_o + i]) == 43) || (t20986_p == 45))) {
 				i++;
 			}
 			int exponent = this.digits(i);
@@ -310,8 +310,8 @@ final class DirectiveJson {
 	}
 
 	void skipSpace() {
-		int t20235_p;
-		while ((this._at < this._json_n) && (((((t20235_p = this.json_a[this._json_o + this._at]) == 32) || (t20235_p == 9)) || (t20235_p == 10)) || (t20235_p == 13))) {
+		int t20987_p;
+		while ((this._at < this._json_n) && (((((t20987_p = this.json_a[this._json_o + this._at]) == 32) || (t20987_p == 9)) || (t20987_p == 10)) || (t20987_p == 13))) {
 			this._at++;
 		}
 	}

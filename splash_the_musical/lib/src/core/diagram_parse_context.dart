@@ -38,25 +38,25 @@ final class DiagramParseContext {
 	}
 
 	void addErrorStringIntIntInt(String message, int line, int column, int length) {
-		MermaidDiagnostic t8535_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, message, line, column);
-		t8535_new.length = length;
-		this._diagnostics.add(t8535_new);
+		MermaidDiagnostic t8641_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, message, line, column);
+		t8641_new.length = length;
+		this._diagnostics.add(t8641_new);
 	}
 
 	static int tokenLength(Uint16List text_a, int text_o, int text_n, int start, int length) {
 		if (start >= text_n) {
 			return 0;
 		}
-		int t8536_s = length.clamp(0, text_n - start);
+		int t8642_s = length.clamp(0, text_n - start);
 		Uint16List token_a = text_a;
 		int token_o = text_o + start;
-		int token_n = t8536_s;
-		int t8537_p = CharSpan.trimEndCharSpan(token_a, token_o, token_n);
-		int t8538_o = t8537_p ~/ 67108864;
-		int t8539_n = t8537_p % 67108864;
+		int token_n = t8642_s;
+		int t8643_p = CharSpan.trimEndCharSpan(token_a, token_o, token_n);
+		int t8644_o = t8643_p ~/ 67108864;
+		int t8645_n = t8643_p % 67108864;
 		Uint16List trimmed_a = token_a;
-		int trimmed_o = t8538_o;
-		int trimmed_n = t8539_n;
+		int trimmed_o = t8644_o;
+		int trimmed_n = t8645_n;
 		return (trimmed_n == 0) ? token_n : trimmed_n;
 	}
 

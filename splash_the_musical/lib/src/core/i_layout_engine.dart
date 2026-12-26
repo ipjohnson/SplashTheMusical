@@ -6,5 +6,5 @@ abstract interface class ILayoutEngine {
 
 	String get name;
 
-	void layoutLayoutGraphCancellationToken(LayoutGraph graph, CancellationToken cancellationToken);
+	void layout(LayoutGraph graph, CancellationToken cancellationToken);
 }

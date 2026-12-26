@@ -61,7 +61,7 @@ final class ZenUmlModule extends DiagramModule<ZenUmlDocument, ZenUmlLayout> {
 	}
 
 	@override
-	ZenUmlDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	ZenUmlDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

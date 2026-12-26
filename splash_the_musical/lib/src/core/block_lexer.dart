@@ -14,11 +14,11 @@ final class BlockLexer {
 	bool _done = false;
 
 	BlockLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t7273_o = text_o;
-		int t7274_n = text_n;
+		int t7325_o = text_o;
+		int t7326_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t7273_o;
-		this._text_n = t7274_n;
+		this._text_o = t7325_o;
+		this._text_n = t7326_n;
 		this._conditions = PooledBytes.ofInt(8);
 		this._conditions.add(0);
 	}
@@ -56,8 +56,8 @@ final class BlockLexer {
 			while (true) {
 				BlockToken token = lexer.next();
 				tokens.add(token);
-				int t7276_p;
-				if ((((t7276_p = token.kind) == 0) || (t7276_p == 1)) || (t7276_p == 2)) {
+				int t7328_p;
+				if ((((t7328_p = token.kind) == 0) || (t7328_p == 1)) || (t7328_p == 2)) {
 					if (token.kind != 0) {
 						tokens.add(BlockToken.ofBlockTokenKindIntInt(0, text_n, 0));
 					}
@@ -119,8 +119,8 @@ final class BlockLexer {
 			}
 			Int32List start = Int32List(1);
 			start[0] = this._at;
-			int t7277_s;
-			int? kind = ((t7277_s = this.condition) == 0) ? this.initialRule() : ((t7277_s == 1) ? this.stringRule() : ((t7277_s == 2) ? this.markdownRule() : ((t7277_s == 3) ? this.nodeRule() : ((t7277_s == 4) ? this.blockArrowRule() : ((t7277_s == 5) ? this.directionRule(start) : ((t7277_s == 6) ? this.linkLabelRule() : ((t7277_s == 7) ? this.classDefRule() : ((((t7277_s == 8) || (t7277_s == 10)) || (t7277_s == 12)) ? this.restOfLine() : ((t7277_s == 9) ? this.entityIds(25, 10) : ((t7277_s == 11) ? this.entityIds(28, 12) : this.accDescrRule()))))))))));
+			int t7329_s;
+			int? kind = ((t7329_s = this.condition) == 0) ? this.initialRule() : ((t7329_s == 1) ? this.stringRule() : ((t7329_s == 2) ? this.markdownRule() : ((t7329_s == 3) ? this.nodeRule() : ((t7329_s == 4) ? this.blockArrowRule() : ((t7329_s == 5) ? this.directionRule(start) : ((t7329_s == 6) ? this.linkLabelRule() : ((t7329_s == 7) ? this.classDefRule() : ((((t7329_s == 8) || (t7329_s == 10)) || (t7329_s == 12)) ? this.restOfLine() : ((t7329_s == 9) ? this.entityIds(25, 10) : ((t7329_s == 11) ? this.entityIds(28, 12) : this.accDescrRule()))))))))));
 			if (kind == null) {
 				continue;
 			}
@@ -186,9 +186,9 @@ final class BlockLexer {
 			this.push(1);
 			return null;
 		}
-		int t7278_p = 0;
-		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("space:"), 0, 6) && ((t7278_p = BlockLexer.digitLength(rest_a, rest_o + 6, rest_n - 6)) > 0)) {
-			this._at += 6 + t7278_p;
+		int t7330_p = 0;
+		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("space:"), 0, 6) && ((t7330_p = BlockLexer.digitLength(rest_a, rest_o + 6, rest_n - 6)) > 0)) {
+			this._at += 6 + t7330_p;
 			return 8;
 		}
 		if (BlockLexer.keyword(rest_a, rest_o, rest_n, "space")) {
@@ -224,9 +224,9 @@ final class BlockLexer {
 			this._at = BlockLexer.spaceEnd(this.text_a, this._text_o, this._text_n, this._at + 3);
 			return 9;
 		}
-		int t7279_p;
-		if ((t7279_p = BlockLexer.match(rest_a, rest_o, rest_n, BlockLexer.NodeStarts)) > 0) {
-			this._at += t7279_p;
+		int t7331_p;
+		if ((t7331_p = BlockLexer.match(rest_a, rest_o, rest_n, BlockLexer.NodeStarts)) > 0) {
+			this._at += t7331_p;
 			this.push(3);
 			return 11;
 		}
@@ -247,18 +247,18 @@ final class BlockLexer {
 			return 3;
 		}
 		List<bool> startsLabel = List<bool>.filled(1, false);
-		int t7280_p;
-		if ((t7280_p = BlockLexer.linkLength(this.text_a, this._text_o, this._text_n, this._at, true, startsLabel)) > 0) {
-			this._at += t7280_p;
+		int t7332_p;
+		if ((t7332_p = BlockLexer.linkLength(this.text_a, this._text_o, this._text_n, this._at, true, startsLabel)) > 0) {
+			this._at += t7332_p;
 			if (startsLabel[0]) {
 				this.push(6);
 				return 18;
 			}
 			return 17;
 		}
-		int t7281_p = 0;
-		if ((rest_a[rest_o] == 58) && ((t7281_p = BlockLexer.digitLength(rest_a, rest_o + 1, rest_n - 1)) > 0)) {
-			this._at += 1 + t7281_p;
+		int t7333_p = 0;
+		if ((rest_a[rest_o] == 58) && ((t7333_p = BlockLexer.digitLength(rest_a, rest_o + 1, rest_n - 1)) > 0)) {
+			this._at += 1 + t7333_p;
 			return 20;
 		}
 		return 1;
@@ -307,8 +307,8 @@ final class BlockLexer {
 		Uint16List rest_a = this.text_a;
 		int rest_o = this._text_o + this._at;
 		int rest_n = this._text_n - this._at;
-		int t7282_p = 0;
-		if ((!(rest_n == 0)) && (!(((t7282_p = rest_a[rest_o]) == 96) || (t7282_p == 34)))) {
+		int t7334_p = 0;
+		if ((!(rest_n == 0)) && (!(((t7334_p = rest_a[rest_o]) == 96) || (t7334_p == 34)))) {
 			return 2;
 		}
 		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("`\""), 0, 2)) {
@@ -323,9 +323,9 @@ final class BlockLexer {
 		Uint16List rest_a = this.text_a;
 		int rest_o = this._text_o + this._at;
 		int rest_n = this._text_n - this._at;
-		int t7283_p;
-		if ((t7283_p = BlockLexer.match(rest_a, rest_o, rest_n, BlockLexer.NodeEnds)) > 0) {
-			this._at += t7283_p;
+		int t7335_p;
+		if ((t7335_p = BlockLexer.match(rest_a, rest_o, rest_n, BlockLexer.NodeEnds)) > 0) {
+			this._at += t7335_p;
 			this.pop();
 			return 12;
 		}
@@ -370,11 +370,11 @@ final class BlockLexer {
 			at++;
 		}
 		int word = BlockLexer.spaceEnd(this.text_a, this._text_o, this._text_n, at);
-		List<String?> t7284_a = BlockLexer.Directions;
-		int t7285_o = 0;
-		int t7286_n = BlockLexer.Directions.length;
-		for (int t7287_i = 0; t7287_i < t7286_n; t7287_i++) {
-			String direction = t7284_a[t7285_o + t7287_i]!;
+		List<String?> t7336_a = BlockLexer.Directions;
+		int t7337_o = 0;
+		int t7338_n = BlockLexer.Directions.length;
+		for (int t7339_i = 0; t7339_i < t7338_n; t7339_i++) {
+			String direction = t7336_a[t7337_o + t7339_i]!;
 			{
 				if (CharSpan.startsWithCharSpanCharSpan(this.text_a, this._text_o + word, this._text_n - word, chars(direction), 0, direction.length)) {
 					if (this.text_a[this._text_o + this._at] == 44) {
@@ -408,9 +408,9 @@ final class BlockLexer {
 			this.push(1);
 			return 19;
 		}
-		int t7288_p;
-		if ((t7288_p = BlockLexer.linkLength(this.text_a, this._text_o, this._text_n, this._at, false, List<bool>.filled(1, false))) > 0) {
-			this._at += t7288_p;
+		int t7340_p;
+		if ((t7340_p = BlockLexer.linkLength(this.text_a, this._text_o, this._text_n, this._at, false, List<bool>.filled(1, false))) > 0) {
+			this._at += t7340_p;
 			this.pop();
 			return 17;
 		}
@@ -457,8 +457,8 @@ final class BlockLexer {
 	static int linkLength(Uint16List text_a, int text_o, int text_n, int at, bool initial, List<bool> startsLabel) {
 		startsLabel[0] = false;
 		int head = BlockLexer.spaceEnd(text_a, text_o, text_n, at);
-		int t7289_p = 0;
-		int body = ((head < text_n) && ((((t7289_p = text_a[text_o + head]) == 120) || (t7289_p == 111)) || (t7289_p == 60))) ? (head + 1) : head;
+		int t7341_p = 0;
+		int body = ((head < text_n) && ((((t7341_p = text_a[text_o + head]) == 120) || (t7341_p == 111)) || (t7341_p == 60))) ? (head + 1) : head;
 		int end;
 		if ((((end = BlockLexer.repeated(text_a, text_o, text_n, body, 45)) > 0) || ((end = BlockLexer.repeated(text_a, text_o, text_n, body, 61)) > 0)) || ((end = BlockLexer.dotted(text_a, text_o, text_n, body)) > 0)) {
 			return BlockLexer.spaceEnd(text_a, text_o, text_n, end) - at;
@@ -489,8 +489,8 @@ final class BlockLexer {
 			end++;
 		}
 		int run = end - at;
-		int t7290_p = 0;
-		if (((run >= 2) && (end < text_n)) && ((((t7290_p = text_a[text_o + end]) == 120) || (t7290_p == 111)) || (t7290_p == 62))) {
+		int t7342_p = 0;
+		if (((run >= 2) && (end < text_n)) && ((((t7342_p = text_a[text_o + end]) == 120) || (t7342_p == 111)) || (t7342_p == 62))) {
 			return end + 1;
 		}
 		return (run >= 3) ? end : 0;
@@ -506,8 +506,8 @@ final class BlockLexer {
 			return 0;
 		}
 		end++;
-		int t7291_p = 0;
-		return ((end < text_n) && ((((t7291_p = text_a[text_o + end]) == 120) || (t7291_p == 111)) || (t7291_p == 62))) ? (end + 1) : end;
+		int t7343_p = 0;
+		return ((end < text_n) && ((((t7343_p = text_a[text_o + end]) == 120) || (t7343_p == 111)) || (t7343_p == 62))) ? (end + 1) : end;
 	}
 
 	static bool keyword(Uint16List text_a, int text_o, int text_n, String word) {
@@ -528,11 +528,11 @@ final class BlockLexer {
 	}
 
 	static int match(Uint16List text_a, int text_o, int text_n, List<String?> options) {
-		List<String?> t7292_a = options;
-		int t7293_o = 0;
-		int t7294_n = options.length;
-		for (int t7295_i = 0; t7295_i < t7294_n; t7295_i++) {
-			String option = t7292_a[t7293_o + t7295_i]!;
+		List<String?> t7344_a = options;
+		int t7345_o = 0;
+		int t7346_n = options.length;
+		for (int t7347_i = 0; t7347_i < t7346_n; t7347_i++) {
+			String option = t7344_a[t7345_o + t7347_i]!;
 			{
 				if (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars(option), 0, option.length)) {
 					return option.length;

@@ -13,10 +13,10 @@ abstract final class XyChartRenderer {
 		}
 		XyChartRendererGroup main = XyChartRendererGroup("main");
 		Map<String, XyChartRendererGroup> groups = <String, XyChartRendererGroup>{};
-		List<XyChartShape> t17964_l = layout.shapes;
-		int t17965_n = t17964_l.length;
-		for (int t17966_i = 0; t17966_i < t17965_n; t17966_i++) {
-			XyChartShape shape = t17964_l[t17966_i];
+		List<XyChartShape> t18131_l = layout.shapes;
+		int t18132_n = t18131_l.length;
+		for (int t18133_i = 0; t18133_i < t18132_n; t18133_i++) {
+			XyChartShape shape = t18131_l[t18133_i];
 			{
 				if (shape.isEmpty) {
 					continue;
@@ -35,15 +35,15 @@ abstract final class XyChartRenderer {
 		XyChartRenderer.writeChildren(svg, main, animation, messages);
 		List<String> owners = <String>[];
 		Set<String> seen = <String>{};
-		List<XyChartShape> t17967_l = layout.shapes;
-		int t17968_n = t17967_l.length;
-		for (int t17969_i = 0; t17969_i < t17968_n; t17969_i++) {
-			XyChartShape shape = t17967_l[t17969_i];
+		List<XyChartShape> t18134_l = layout.shapes;
+		int t18135_n = t18134_l.length;
+		for (int t18136_i = 0; t18136_i < t18135_n; t18136_i++) {
+			XyChartShape shape = t18134_l[t18136_i];
 			{
-				List<String> t17970_l = shape.owners;
-				int t17971_n = t17970_l.length;
-				for (int t17972_i = 0; t17972_i < t17971_n; t17972_i++) {
-					String owner = t17970_l[t17972_i];
+				List<String> t18137_l = shape.owners;
+				int t18138_n = t18137_l.length;
+				for (int t18139_i = 0; t18139_i < t18138_n; t18139_i++) {
+					String owner = t18137_l[t18139_i];
 					{
 						if (seen.add(owner)) {
 							owners.add(owner);
@@ -53,10 +53,10 @@ abstract final class XyChartRenderer {
 			}
 		}
 		if (messages != null) {
-			List<String> t17973_l = owners;
-			int t17974_n = t17973_l.length;
-			for (int t17975_i = 0; t17975_i < t17974_n; t17975_i++) {
-				String owner = t17973_l[t17975_i];
+			List<String> t18140_l = owners;
+			int t18141_n = t18140_l.length;
+			for (int t18142_i = 0; t18142_i < t18141_n; t18142_i++) {
+				String owner = t18140_l[t18142_i];
 				{
 					messages!.writeValues(svg, owner);
 				}
@@ -65,10 +65,10 @@ abstract final class XyChartRenderer {
 		if ((states != null) && owners.any(states!.drawsString)) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "stm-states");
-			List<String> t17976_l = owners;
-			int t17977_n = t17976_l.length;
-			for (int t17978_i = 0; t17978_i < t17977_n; t17978_i++) {
-				String owner = t17976_l[t17978_i];
+			List<String> t18143_l = owners;
+			int t18144_n = t18143_l.length;
+			for (int t18145_i = 0; t18145_i < t18144_n; t18145_i++) {
+				String owner = t18143_l[t18145_i];
 				{
 					ShapeBounds box = XyChartAnimation.box(layout, owner);
 					if (!box.isEmpty) {
@@ -102,10 +102,10 @@ abstract final class XyChartRenderer {
 	}
 
 	static void writeChildren(SvgWriter svg, XyChartRendererGroup group, AnimationStylesheet? animation, MessageDrawing? messages) {
-		List<Object> t17979_l = group.children;
-		int t17980_n = t17979_l.length;
-		for (int t17981_i = 0; t17981_i < t17980_n; t17981_i++) {
-			Object child = t17979_l[t17981_i];
+		List<Object> t18146_l = group.children;
+		int t18147_n = t18146_l.length;
+		for (int t18148_i = 0; t18148_i < t18147_n; t18148_i++) {
+			Object child = t18146_l[t18148_i];
 			{
 				XyChartRendererGroup? inner = null;
 				if ((inner = child is XyChartRendererGroup ? child as XyChartRendererGroup : null) != null) {
@@ -158,20 +158,20 @@ abstract final class XyChartRenderer {
 			svg.writeAttributeStringString("dominant-baseline", label.baseline);
 			XyChartRenderer.paint(svg, "fill", label.fill);
 			if (label.fontSize >= 0.0) {
-				SvgValueHandler t17982_h = SvgValueHandler.ofIntIntSvgWriter(2, 1, svg);
-				t17982_h.appendFormattedDouble(label.fontSize);
-				t17982_h.appendLiteral("px");
-				svg.writeAttributeStringSvgValueHandler("font-size", t17982_h);
+				SvgValueHandler t18149_h = SvgValueHandler.ofIntIntSvgWriter(2, 1, svg);
+				t18149_h.appendFormattedDouble(label.fontSize);
+				t18149_h.appendLiteral("px");
+				svg.writeAttributeStringSvgValueHandler("font-size", t18149_h);
 			}
 			svg.writeText(chars(label.text), 0, label.text.length);
 			svg.endElement();
 			XyChartRenderer.end(svg, owner, animated);
 		}
 		bool plotted = XyChartRenderer.begin(svg, whole, animation);
-		List<XyChartText> t17983_l = shape.texts;
-		int t17984_n = t17983_l.length;
-		for (int t17985_i = 0; t17985_i < t17984_n; t17985_i++) {
-			XyChartText text = t17983_l[t17985_i];
+		List<XyChartText> t18150_l = shape.texts;
+		int t18151_n = t18150_l.length;
+		for (int t18152_i = 0; t18152_i < t18151_n; t18152_i++) {
+			XyChartText text = t18150_l[t18152_i];
 			{
 				svg.startElementString("text");
 				svg.writeAttributeStringDouble("x", 0.0);
@@ -179,25 +179,25 @@ abstract final class XyChartRenderer {
 				XyChartRenderer.paint(svg, "fill", text.fill);
 				svg.writeAttributeStringDouble("font-size", text.fontSize);
 				svg.writeAttributeStringString("dominant-baseline", (text.verticalPos == "top") ? "text-before-edge" : "middle");
-				String t17986_s;
-				svg.writeAttributeStringString("text-anchor", ((t17986_s = text.horizontalPos) == "left") ? "start" : ((t17986_s == "right") ? "end" : "middle"));
-				SvgValueHandler t17987_h = SvgValueHandler.ofIntIntSvgWriter(22, 3, svg);
-				t17987_h.appendLiteral("translate(");
-				t17987_h.appendFormattedDouble(text.x);
-				t17987_h.appendLiteral(", ");
-				t17987_h.appendFormattedDouble(text.y);
-				t17987_h.appendLiteral(") rotate(");
-				t17987_h.appendFormattedDouble(text.rotation);
-				t17987_h.appendLiteral(")");
-				svg.writeAttributeStringSvgValueHandler("transform", t17987_h);
+				String t18153_s;
+				svg.writeAttributeStringString("text-anchor", ((t18153_s = text.horizontalPos) == "left") ? "start" : ((t18153_s == "right") ? "end" : "middle"));
+				SvgValueHandler t18154_h = SvgValueHandler.ofIntIntSvgWriter(22, 3, svg);
+				t18154_h.appendLiteral("translate(");
+				t18154_h.appendFormattedDouble(text.x);
+				t18154_h.appendLiteral(", ");
+				t18154_h.appendFormattedDouble(text.y);
+				t18154_h.appendLiteral(") rotate(");
+				t18154_h.appendFormattedDouble(text.rotation);
+				t18154_h.appendLiteral(")");
+				svg.writeAttributeStringSvgValueHandler("transform", t18154_h);
 				svg.writeText(chars(text.shown), 0, text.shown.length);
 				svg.endElement();
 			}
 		}
-		List<XyChartPath> t17988_l = shape.paths;
-		int t17989_n = t17988_l.length;
-		for (int t17990_i = 0; t17990_i < t17989_n; t17990_i++) {
-			XyChartPath path = t17988_l[t17990_i];
+		List<XyChartPath> t18155_l = shape.paths;
+		int t18156_n = t18155_l.length;
+		for (int t18157_i = 0; t18157_i < t18156_n; t18157_i++) {
+			XyChartPath path = t18155_l[t18157_i];
 			{
 				svg.startElementString("path");
 				if (path.d.length > 0) {

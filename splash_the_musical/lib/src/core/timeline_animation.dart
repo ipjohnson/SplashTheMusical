@@ -16,10 +16,10 @@ abstract final class TimelineAnimation {
 
 	static AnimationScope scope(TimelineDocument document) {
 		List<(String, ScopeElement)> elements = <(String, ScopeElement)>[];
-		List<TimelinePeriod> t15734_l = TimelineAnimation.drawnPeriods(document);
-		int t15735_n = t15734_l.length;
-		for (int t15736_i = 0; t15736_i < t15735_n; t15736_i++) {
-			TimelinePeriod period = t15734_l[t15736_i];
+		List<TimelinePeriod> t15903_l = TimelineAnimation.drawnPeriods(document);
+		int t15904_n = t15903_l.length;
+		for (int t15905_i = 0; t15905_i < t15904_n; t15905_i++) {
+			TimelinePeriod period = t15903_l[t15905_i];
 			{
 				elements.add(("period:", ScopeElement(AnimationElement.ofStringAnimationElementKind(TimelineAnimation.periodId(elements.length), 0), null, StringTrim.trimString(period.text), null, null, <String>[])));
 			}
@@ -32,10 +32,10 @@ abstract final class TimelineAnimation {
 
 	static AnimationOrder order(TimelineDocument document, AnimationScope scope) {
 		List<List<ScopeElement>> positions = <List<ScopeElement>>[];
-		List<ScopeElement> t15737_l = scope.elements;
-		int t15738_n = t15737_l.length;
-		for (int t15739_i = 0; t15739_i < t15738_n; t15739_i++) {
-			ScopeElement element = t15737_l[t15739_i];
+		List<ScopeElement> t15906_l = scope.elements;
+		int t15907_n = t15906_l.length;
+		for (int t15908_i = 0; t15908_i < t15907_n; t15908_i++) {
+			ScopeElement element = t15906_l[t15908_i];
 			{
 				if (element.element.kind == 0) {
 					positions.add(<ScopeElement>[element]);
@@ -56,24 +56,24 @@ abstract final class TimelineAnimation {
 	static AttentionPlace? place(TimelineLayout layout, AnimationElement element) {
 		ShapeBounds box = ShapeBounds.none;
 		ShapeBounds anchor = ShapeBounds.none;
-		List<TimelinePart> t15741_l = layout.parts;
-		int t15742_n = t15741_l.length;
-		for (int t15743_i = 0; t15743_i < t15742_n; t15743_i++) {
-			TimelinePart part_ = t15741_l[t15743_i];
+		List<TimelinePart> t15910_l = layout.parts;
+		int t15911_n = t15910_l.length;
+		for (int t15912_i = 0; t15912_i < t15911_n; t15912_i++) {
+			TimelinePart part_ = t15910_l[t15912_i];
 			{
 				if (part_.owner != element.id) {
 					continue;
 				}
 				TimelineNode? node = null;
 				TimelineLine? line = null;
-				TimelinePart t15744_s = part_;
-				if ((node = t15744_s is TimelineNode ? t15744_s as TimelineNode : null) != null) {
+				TimelinePart t15913_s = part_;
+				if ((node = t15913_s is TimelineNode ? t15913_s as TimelineNode : null) != null) {
 					ShapeBounds bounds = ShapeBounds.ofDoubleDoubleDoubleDouble(node!.x, node!.y, node!.x + node!.width, node!.y + node!.height);
 					box = box.union(bounds);
 					if (node!.kind != 2) {
 						anchor = anchor.union(bounds);
 					}
-				} else if ((line = t15744_s is TimelineLine ? t15744_s as TimelineLine : null) != null) {
+				} else if ((line = t15913_s is TimelineLine ? t15913_s as TimelineLine : null) != null) {
 					box = box.union(ShapeBounds.ofDoubleDoubleDoubleDouble(math.min(line!.x1, line!.x2), math.min(line!.y1, line!.y2), math.max(line!.x1, line!.x2), math.max(line!.y1, line!.y2)));
 				}
 			}
@@ -90,10 +90,10 @@ abstract final class TimelineAnimation {
 			return document.periods;
 		}
 		List<TimelinePeriod> periods = <TimelinePeriod>[];
-		List<TimelineSection> t15745_l = document.sections;
-		int t15746_n = t15745_l.length;
-		for (int t15747_i = 0; t15747_i < t15746_n; t15747_i++) {
-			TimelineSection section = t15745_l[t15747_i];
+		List<TimelineSection> t15914_l = document.sections;
+		int t15915_n = t15914_l.length;
+		for (int t15916_i = 0; t15916_i < t15915_n; t15916_i++) {
+			TimelineSection section = t15914_l[t15916_i];
 			{
 				listAddRange(periods, section.periods);
 			}
@@ -102,10 +102,10 @@ abstract final class TimelineAnimation {
 	}
 
 	static ScopeElement? firstWithId(List<ScopeElement> elements, String id) {
-		List<ScopeElement> t15748_l = elements;
-		int t15749_n = t15748_l.length;
-		for (int t15750_i = 0; t15750_i < t15749_n; t15750_i++) {
-			ScopeElement element = t15748_l[t15750_i];
+		List<ScopeElement> t15917_l = elements;
+		int t15918_n = t15917_l.length;
+		for (int t15919_i = 0; t15919_i < t15918_n; t15919_i++) {
+			ScopeElement element = t15917_l[t15919_i];
 			{
 				if (element.element.id == id) {
 					return element;

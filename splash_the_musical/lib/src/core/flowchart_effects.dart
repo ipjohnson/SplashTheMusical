@@ -15,13 +15,13 @@ abstract final class FlowchartEffects {
 		svg.writeAttributeStringString("y1", "0%");
 		svg.writeAttributeStringString("x2", "0%");
 		svg.writeAttributeStringString("y2", "100%");
-		List<(String, String, double)?> t9735_l = <(String, String, double)?>[("0%", sheen.color, sheen.topOpacity), ("100%", sheen.bottomColor ?? sheen.color, sheen.bottomOpacity)];
-		int t9736_n = t9735_l.length;
-		for (int t9737_i = 0; t9737_i < t9736_n; t9737_i++) {
-			(String, String, double) t9738_e = t9735_l[t9737_i]!;
-			String offset = t9738_e.$1;
-			String color = t9738_e.$2;
-			double opacity = t9738_e.$3;
+		List<(String, String, double)?> t9601_l = <(String, String, double)?>[("0%", sheen.color, sheen.topOpacity), ("100%", sheen.bottomColor ?? sheen.color, sheen.bottomOpacity)];
+		int t9602_n = t9601_l.length;
+		for (int t9603_i = 0; t9603_i < t9602_n; t9603_i++) {
+			(String, String, double) t9604_e = t9601_l[t9603_i]!;
+			String offset = t9604_e.$1;
+			String color = t9604_e.$2;
+			double opacity = t9604_e.$3;
 			{
 				svg.startElementString("stop");
 				svg.writeAttributeStringString("offset", offset!);
@@ -36,10 +36,10 @@ abstract final class FlowchartEffects {
 	static void writeShadows(SvgWriter svg, FlowchartDrawing drawing, FlowchartStyle style, LookShadow shadow, AnimationStylesheet? animation) {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "stm-shadows");
-		List<FlowchartNodeDrawing> t9739_l = drawing.nodes;
-		int t9740_n = t9739_l.length;
-		for (int t9741_i = 0; t9741_i < t9740_n; t9741_i++) {
-			FlowchartNodeDrawing node = t9739_l[t9741_i];
+		List<FlowchartNodeDrawing> t9605_l = drawing.nodes;
+		int t9606_n = t9605_l.length;
+		for (int t9607_i = 0; t9607_i < t9606_n; t9607_i++) {
+			FlowchartNodeDrawing node = t9605_l[t9607_i];
 			{
 				if (((node.subgraph != null) || node.isDummy) || (node.geometry == null)) {
 					continue;
@@ -65,9 +65,9 @@ abstract final class FlowchartEffects {
 		}
 		bool glow = (shadow.activeColor != null) && FlowchartEffects.hasClass(node.classes, "active");
 		if (centred && (!geometry!.bounds.isEmpty)) {
-			(double, double) t9743_t = glow ? (0.0, 0.0) : (shadow.offsetX.abs(), shadow.offsetY.abs());
-			double dx = t9743_t.$1;
-			double dy = t9743_t.$2;
+			(double, double) t9609_t = glow ? (0.0, 0.0) : (shadow.offsetX.abs(), shadow.offsetY.abs());
+			double dx = t9609_t.$1;
+			double dy = t9609_t.$2;
 			svg.startElementSvgName(SvgName.Rect);
 			svg.writeAttributeSvgNameDouble(SvgName.X, (node.x + geometry!.bounds.minX) - dx);
 			svg.writeAttributeSvgNameDouble(SvgName.Y, (node.y + geometry!.bounds.minY) - dy);
@@ -88,8 +88,8 @@ abstract final class FlowchartEffects {
 		List<FlowchartNodeDrawing> nodes = drawing.nodes;
 		List<ShapeBounds?>? earlier = null;
 		for (int k = 0; k < nodes.length; k++) {
-			ShapeBounds? t9744_p;
-			if (!(((t9744_p = FlowchartEffects.cast(nodes[k], shadow)) != null) && (t9744_p!.isEmpty == false))) {
+			ShapeBounds? t9610_p;
+			if (!(((t9610_p = FlowchartEffects.cast(nodes[k], shadow)) != null) && (t9610_p!.isEmpty == false))) {
 				continue;
 			}
 			if (earlier == null) {
@@ -99,7 +99,7 @@ abstract final class FlowchartEffects {
 				}
 			}
 			for (int j = 0; j < k; j++) {
-				if (FlowchartEffects.overlap(t9744_p!, earlier![j]!)) {
+				if (FlowchartEffects.overlap(t9610_p!, earlier![j]!)) {
 					return true;
 				}
 			}
@@ -130,23 +130,23 @@ abstract final class FlowchartEffects {
 			return ShapeBounds.none;
 		}
 		ShapeBounds box = FlowchartEffects.grow(geometry!.bounds, 4.0, 4.0);
-		ShapeBounds? t9751_p;
-		if ((t9751_p = geometry!.picture) != null) {
-			box = box.union(t9751_p!);
+		ShapeBounds? t9617_p;
+		if ((t9617_p = geometry!.picture) != null) {
+			box = box.union(t9617_p!);
 		}
 		List<FlowLabelGroup>? groups = null;
 		if ((groups = node.labelGroups) != null) {
-			List<FlowLabelGroup> t9753_l = groups!;
-			int t9754_n = t9753_l.length;
-			for (int t9755_i = 0; t9755_i < t9754_n; t9755_i++) {
-				FlowLabelGroup group = t9753_l[t9755_i];
+			List<FlowLabelGroup> t9619_l = groups!;
+			int t9620_n = t9619_l.length;
+			for (int t9621_i = 0; t9621_i < t9620_n; t9621_i++) {
+				FlowLabelGroup group = t9619_l[t9621_i];
 				{
-					List<(FlowchartLabelBox, double)> t9756_l = group.labels;
-					int t9757_n = t9756_l.length;
-					for (int t9758_i = 0; t9758_i < t9757_n; t9758_i++) {
-						(FlowchartLabelBox, double) t9759_e = t9756_l[t9758_i];
-						FlowchartLabelBox label = t9759_e.$1;
-						double y = t9759_e.$2;
+					List<(FlowchartLabelBox, double)> t9622_l = group.labels;
+					int t9623_n = t9622_l.length;
+					for (int t9624_i = 0; t9624_i < t9623_n; t9624_i++) {
+						(FlowchartLabelBox, double) t9625_e = t9622_l[t9624_i];
+						FlowchartLabelBox label = t9625_e.$1;
+						double y = t9625_e.$2;
 						{
 							box = box.union(FlowchartEffects.text(label!, group.x, group.y + y));
 						}
@@ -156,13 +156,13 @@ abstract final class FlowchartEffects {
 		} else {
 			List<(FlowchartLabelBox, double, double)>? labels = null;
 			if ((labels = node.labels) != null) {
-				List<(FlowchartLabelBox, double, double)> t9761_l = labels!;
-				int t9762_n = t9761_l.length;
-				for (int t9763_i = 0; t9763_i < t9762_n; t9763_i++) {
-					(FlowchartLabelBox, double, double) t9764_e = t9761_l[t9763_i];
-					FlowchartLabelBox label = t9764_e.$1;
-					double x = t9764_e.$2;
-					double y = t9764_e.$3;
+				List<(FlowchartLabelBox, double, double)> t9627_l = labels!;
+				int t9628_n = t9627_l.length;
+				for (int t9629_i = 0; t9629_i < t9628_n; t9629_i++) {
+					(FlowchartLabelBox, double, double) t9630_e = t9627_l[t9629_i];
+					FlowchartLabelBox label = t9630_e.$1;
+					double x = t9630_e.$2;
+					double y = t9630_e.$3;
 					{
 						box = box.union(FlowchartEffects.text(label!, x, y));
 					}
@@ -179,19 +179,19 @@ abstract final class FlowchartEffects {
 
 	static ShapeBounds drawn(FlowchartDrawing drawing, LookShadow shadow) {
 		ShapeBounds box = drawing.bounds();
-		List<FlowchartClusterDrawing> t9766_l = drawing.clusters;
-		int t9767_n = t9766_l.length;
-		for (int t9768_i = 0; t9768_i < t9767_n; t9768_i++) {
-			FlowchartClusterDrawing cluster = t9766_l[t9768_i];
+		List<FlowchartClusterDrawing> t9632_l = drawing.clusters;
+		int t9633_n = t9632_l.length;
+		for (int t9634_i = 0; t9634_i < t9633_n; t9634_i++) {
+			FlowchartClusterDrawing cluster = t9632_l[t9634_i];
 			{
 				box = box.union(FlowchartEffects.grow(ShapeBounds.ofDoubleDoubleDoubleDouble(cluster.x, cluster.y, cluster.x + cluster.width, cluster.y + cluster.height), 4.0, 4.0));
 				box = box.union(FlowchartEffects.text(cluster.label, cluster.labelX, cluster.labelY));
 			}
 		}
-		List<FlowchartEdgeDrawing> t9769_l = drawing.edges;
-		int t9770_n = t9769_l.length;
-		for (int t9771_i = 0; t9771_i < t9770_n; t9771_i++) {
-			FlowchartEdgeDrawing edge = t9769_l[t9771_i];
+		List<FlowchartEdgeDrawing> t9635_l = drawing.edges;
+		int t9636_n = t9635_l.length;
+		for (int t9637_i = 0; t9637_i < t9636_n; t9637_i++) {
+			FlowchartEdgeDrawing edge = t9635_l[t9637_i];
 			{
 				if (!edge.pathBounds.isEmpty) {
 					box = box.union(FlowchartEffects.grow(edge.pathBounds, 12.0, 12.0));
@@ -200,25 +200,25 @@ abstract final class FlowchartEffects {
 				if ((label = edge.label) != null) {
 					box = box.union(FlowchartEffects.text(label!, edge.labelX - (label!.width / 2.0), edge.labelY - (label!.height / 2.0)));
 				}
-				List<FlowchartTerminalLabel> t9773_l = edge.terminals;
-				int t9774_n = t9773_l.length;
-				for (int t9775_i = 0; t9775_i < t9774_n; t9775_i++) {
-					FlowchartTerminalLabel terminal = t9773_l[t9775_i];
+				List<FlowchartTerminalLabel> t9639_l = edge.terminals;
+				int t9640_n = t9639_l.length;
+				for (int t9641_i = 0; t9641_i < t9640_n; t9641_i++) {
+					FlowchartTerminalLabel terminal = t9639_l[t9641_i];
 					{
 						box = box.union(FlowchartEffects.text(terminal.label, terminal.x - (terminal.label.width / 2.0), terminal.y - (terminal.label.height / 2.0)));
 					}
 				}
 			}
 		}
-		List<FlowchartNodeDrawing> t9776_l = drawing.nodes;
-		int t9777_n = t9776_l.length;
-		for (int t9778_i = 0; t9778_i < t9777_n; t9778_i++) {
-			FlowchartNodeDrawing node = t9776_l[t9778_i];
+		List<FlowchartNodeDrawing> t9642_l = drawing.nodes;
+		int t9643_n = t9642_l.length;
+		for (int t9644_i = 0; t9644_i < t9643_n; t9644_i++) {
+			FlowchartNodeDrawing node = t9642_l[t9644_i];
 			{
 				box = box.union(FlowchartEffects.extent(node, shadow));
-				ShapeBounds? t9779_p;
-				if ((t9779_p = FlowchartEffects.cast(node, shadow)) != null) {
-					box = box.union(t9779_p!);
+				ShapeBounds? t9645_p;
+				if ((t9645_p = FlowchartEffects.cast(node, shadow)) != null) {
+					box = box.union(t9645_p!);
 				}
 			}
 		}
@@ -231,9 +231,9 @@ abstract final class FlowchartEffects {
 		}
 		double spread = label.width * 1.0;
 		double line = label.height / (math.max(1, label.lines.length).toDouble());
-		(double, double) t9780_t = label.alignStart ? (0.0, spread) : (spread / 2.0, spread / 2.0);
-		double left = t9780_t.$1;
-		double right = t9780_t.$2;
+		(double, double) t9646_t = label.alignStart ? (0.0, spread) : (spread / 2.0, spread / 2.0);
+		double left = t9646_t.$1;
+		double right = t9646_t.$2;
 		return ShapeBounds.ofDoubleDoubleDoubleDouble(x - left, y - (line / 2.0), (x + label.width) + right, (y + label.height) + (line / 2.0));
 	}
 
@@ -253,10 +253,10 @@ abstract final class FlowchartEffects {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "stm-sheen");
 		String fill = "url(#${svgId}-stm-sheen)";
-		List<ShapeElement> t9781_l = outlines;
-		int t9782_n = t9781_l.length;
-		for (int t9783_i = 0; t9783_i < t9782_n; t9783_i++) {
-			ShapeElement element = t9781_l[t9783_i];
+		List<ShapeElement> t9647_l = outlines;
+		int t9648_n = t9647_l.length;
+		for (int t9649_i = 0; t9649_i < t9648_n; t9649_i++) {
+			ShapeElement element = t9647_l[t9649_i];
 			{
 				FlowchartEffects.writeCopy(svg, element, style.cornerRadius, fill, null, 0.0, 1.0);
 			}
@@ -300,10 +300,10 @@ abstract final class FlowchartEffects {
 		svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, SvgTranslate.ofDoubleDoubleString(dx, dy, ", "), 0);
 		for (int i = 0; i < layers; i++) {
 			double spread = (layers == 1) ? 0.0 : ((blur * ((i + 1).toDouble())) / (layers.toDouble()));
-			List<ShapeElement> t9784_l = outlines;
-			int t9785_n = t9784_l.length;
-			for (int t9786_i = 0; t9786_i < t9785_n; t9786_i++) {
-				ShapeElement element = t9784_l[t9786_i];
+			List<ShapeElement> t9650_l = outlines;
+			int t9651_n = t9650_l.length;
+			for (int t9652_i = 0; t9652_i < t9651_n; t9652_i++) {
+				ShapeElement element = t9650_l[t9652_i];
 				{
 					FlowchartEffects.writeCopy(svg, element, cornerRadius, color, color, spread * 2.0, each);
 				}
@@ -314,8 +314,8 @@ abstract final class FlowchartEffects {
 	}
 
 	static void writeCopy(SvgWriter svg, ShapeElement element, double? cornerRadius, String fill, String? stroke, double strokeWidth, double opacity) {
-		int t9787_s = element.kind;
-		if (t9787_s == 0) {
+		int t9653_s = element.kind;
+		if (t9653_s == 0) {
 			svg.startElementSvgName(SvgName.Rect);
 			svg.writeAttributeSvgNameDouble(SvgName.X, element.x);
 			svg.writeAttributeSvgNameDouble(SvgName.Y, element.y);
@@ -326,18 +326,18 @@ abstract final class FlowchartEffects {
 				svg.writeAttributeStringDouble("rx", radius);
 				svg.writeAttributeStringDouble("ry", (element.rx != 0.0) ? element.ry : radius);
 			}
-		} else if (t9787_s == 1) {
+		} else if (t9653_s == 1) {
 			svg.startElementString("polygon");
 			svg.writeAttributeStringT<SvgPoints>("points", SvgPoints.ofIReadOnlyList(element.points!));
-		} else if (t9787_s == 2) {
+		} else if (t9653_s == 2) {
 			svg.startElementSvgName(SvgName.Path);
 			svg.writeAttributeSvgNameString(SvgName.D, element.pathData!);
-		} else if (t9787_s == 3) {
+		} else if (t9653_s == 3) {
 			svg.startElementString("circle");
 			svg.writeAttributeStringDouble("cx", element.x);
 			svg.writeAttributeStringDouble("cy", element.y);
 			svg.writeAttributeStringDouble("r", element.rx);
-		} else if (t9787_s == 4) {
+		} else if (t9653_s == 4) {
 			svg.startElementString("ellipse");
 			svg.writeAttributeStringDouble("cx", element.x);
 			svg.writeAttributeStringDouble("cy", element.y);
@@ -346,9 +346,9 @@ abstract final class FlowchartEffects {
 		} else {
 			return;
 		}
-		ShapePoint? t9788_p;
-		if ((t9788_p = element.translate) != null) {
-			svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, SvgTranslate.ofDoubleDoubleString(t9788_p!.x, t9788_p!.y, ", "), 0);
+		ShapePoint? t9654_p;
+		if ((t9654_p = element.translate) != null) {
+			svg.writeAttributeSvgNameTInt<SvgTranslate>(SvgName.Transform, SvgTranslate.ofDoubleDoubleString(t9654_p!.x, t9654_p!.y, ", "), 0);
 		}
 		svg.writeAttributeSvgNameString(SvgName.Fill, fill);
 		if ((stroke != null) && (strokeWidth > 0.0)) {
@@ -366,10 +366,10 @@ abstract final class FlowchartEffects {
 
 	static List<ShapeElement> outlines(ShapeGeometry geometry) {
 		void collect(List<ShapeElement> elements, List<ShapeElement> outlines) {
-			List<ShapeElement> t9789_l = elements;
-			int t9790_n = t9789_l.length;
-			for (int t9791_i = 0; t9791_i < t9790_n; t9791_i++) {
-				ShapeElement element = t9789_l[t9791_i];
+			List<ShapeElement> t9655_l = elements;
+			int t9656_n = t9655_l.length;
+			for (int t9657_i = 0; t9657_i < t9656_n; t9657_i++) {
+				ShapeElement element = t9655_l[t9657_i];
 				{
 					if (element.kind == 7) {
 						if (element.translate == null) {
@@ -384,13 +384,13 @@ abstract final class FlowchartEffects {
 		List<ShapeElement> outlines = <ShapeElement>[];
 		collect(geometry.elements, outlines);
 		if (outlines.length == 0) {
-			List<ShapeElement> t9792_l = geometry.elements;
-			int t9793_n = t9792_l.length;
-			for (int t9794_i = 0; t9794_i < t9793_n; t9794_i++) {
-				ShapeElement element = t9792_l[t9794_i];
+			List<ShapeElement> t9658_l = geometry.elements;
+			int t9659_n = t9658_l.length;
+			for (int t9660_i = 0; t9660_i < t9659_n; t9660_i++) {
+				ShapeElement element = t9658_l[t9660_i];
 				{
-					int t9795_p;
-					if (((((((t9795_p = element.kind) == 0) || (t9795_p == 1)) || (t9795_p == 2)) || (t9795_p == 3)) || (t9795_p == 4)) && (!FlowchartEffects.isUnfilled(element))) {
+					int t9661_p;
+					if (((((((t9661_p = element.kind) == 0) || (t9661_p == 1)) || (t9661_p == 2)) || (t9661_p == 3)) || (t9661_p == 4)) && (!FlowchartEffects.isUnfilled(element))) {
 						outlines.add(element);
 						break;
 					}
@@ -405,10 +405,10 @@ abstract final class FlowchartEffects {
 		if ((attributes = element.attributes) == null) {
 			return false;
 		}
-		List<(String, String)> t9797_l = attributes!;
-		int t9798_n = t9797_l.length;
-		for (int t9799_i = 0; t9799_i < t9798_n; t9799_i++) {
-			(String, String) attribute = t9797_l[t9799_i];
+		List<(String, String)> t9663_l = attributes!;
+		int t9664_n = t9663_l.length;
+		for (int t9665_i = 0; t9665_i < t9664_n; t9665_i++) {
+			(String, String) attribute = t9663_l[t9665_i];
 			{
 				if ((attribute.$1 == "fill") && (attribute.$2 == "none")) {
 					return true;
@@ -419,15 +419,15 @@ abstract final class FlowchartEffects {
 	}
 
 	static bool hasClass(String? classes, String name) {
-		Uint16List t9800_a = chars(classes ?? "");
-		int t9801_o = 0;
-		int t9802_n = (classes ?? "").length;
-		int t9803_c = 32;
-		int t9804_s = 0;
-		int t9805_e = CharSpan.splitEnd(t9800_a, t9801_o, t9802_n, t9804_s, t9803_c);
-		for (; t9804_s <= t9802_n; t9804_s = t9805_e + 1, t9805_e = CharSpan.splitEnd(t9800_a, t9801_o, t9802_n, t9804_s, t9803_c)) {
+		Uint16List t9666_a = chars(classes ?? "");
+		int t9667_o = 0;
+		int t9668_n = (classes ?? "").length;
+		int t9669_c = 32;
+		int t9670_s = 0;
+		int t9671_e = CharSpan.splitEnd(t9666_a, t9667_o, t9668_n, t9670_s, t9669_c);
+		for (; t9670_s <= t9668_n; t9670_s = t9671_e + 1, t9671_e = CharSpan.splitEnd(t9666_a, t9667_o, t9668_n, t9670_s, t9669_c)) {
 			{
-				if (CharSpan.sequenceEqual(chars(classes ?? ""), t9804_s, t9805_e - t9804_s, chars(name), 0, name.length)) {
+				if (CharSpan.sequenceEqual(chars(classes ?? ""), t9670_s, t9671_e - t9670_s, chars(name), 0, name.length)) {
 					return true;
 				}
 			}

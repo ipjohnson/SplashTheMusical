@@ -14,14 +14,14 @@ final class XyChartTextMeasure {
 	(double, double) max(List<String> texts, double fontSize) {
 		double width = 0.0;
 		double height = 0.0;
-		List<String> t17797_l = texts;
-		int t17798_n = t17797_l.length;
-		for (int t17799_i = 0; t17799_i < t17798_n; t17799_i++) {
-			String text = t17797_l[t17799_i];
+		List<String> t17964_l = texts;
+		int t17965_n = t17964_l.length;
+		for (int t17966_i = 0; t17966_i < t17965_n; t17966_i++) {
+			String text = t17964_l[t17966_i];
 			{
-				(double, double) t17800_t = this.one(text, fontSize);
-				double w = t17800_t.$1;
-				double h = t17800_t.$2;
+				(double, double) t17967_t = this.one(text, fontSize);
+				double w = t17967_t.$1;
+				double h = t17967_t.$2;
 				width = math.max(width, w);
 				height = math.max(height, h);
 			}

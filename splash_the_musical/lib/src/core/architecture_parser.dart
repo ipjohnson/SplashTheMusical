@@ -26,16 +26,16 @@ final class ArchitectureParser {
 	PooledChars _restored = PooledChars();
 
 	ArchitectureParser.ofCharSpanArchitectureTokenSpanDiagramParseContextArchitectureDocument(Uint16List text_a, int text_o, int text_n, List<ArchitectureToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, ArchitectureDocument document) {
-		int t6859_o = text_o;
-		int t6860_n = text_n;
+		int t6911_o = text_o;
+		int t6912_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t6859_o;
-		this._text_n = t6860_n;
-		int t6861_o = tokens_o;
-		int t6862_n = tokens_n;
+		this._text_o = t6911_o;
+		this._text_n = t6912_n;
+		int t6913_o = tokens_o;
+		int t6914_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t6861_o;
-		this._tokens_n = t6862_n;
+		this._tokens_o = t6913_o;
+		this._tokens_n = t6914_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanDiagramParseContext(text_a, text_o, text_n, context);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -79,21 +79,21 @@ final class ArchitectureParser {
 		PooledList<ArchitectureToken> tokens = PooledList<ArchitectureToken>.ofInt(64);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t6867_p = text.asSpan();
-			Uint16List t6864_a = text._items ?? emptyU16;
-			int t6865_o = t6867_p ~/ 67108864;
-			int t6866_n = t6867_p % 67108864;
-			String? lexerError = ArchitectureLexer.lex(t6864_a, t6865_o, t6866_n, 0, tokens);
+			int t6919_p = text.asSpan();
+			Uint16List t6916_a = text._items ?? emptyU16;
+			int t6917_o = t6919_p ~/ 67108864;
+			int t6918_n = t6919_p % 67108864;
+			String? lexerError = ArchitectureLexer.lex(t6916_a, t6917_o, t6918_n, 0, tokens);
 			ArchitectureDocument document = ArchitectureDocument();
-			int t6871_p = text.asSpan();
-			Uint16List t6868_a = text._items ?? emptyU16;
-			int t6869_o = t6871_p ~/ 67108864;
-			int t6870_n = t6871_p % 67108864;
-			int t6875_p = tokens.asSpan();
-			List<ArchitectureToken?> t6872_a = tokens._items ?? (const <ArchitectureToken?>[]);
-			int t6873_o = t6875_p ~/ 67108864;
-			int t6874_n = t6875_p % 67108864;
-			ArchitectureParser parser = ArchitectureParser.ofCharSpanArchitectureTokenSpanDiagramParseContextArchitectureDocument(t6868_a, t6869_o, t6870_n, t6872_a, t6873_o, t6874_n, context, document);
+			int t6923_p = text.asSpan();
+			Uint16List t6920_a = text._items ?? emptyU16;
+			int t6921_o = t6923_p ~/ 67108864;
+			int t6922_n = t6923_p % 67108864;
+			int t6927_p = tokens.asSpan();
+			List<ArchitectureToken?> t6924_a = tokens._items ?? (const <ArchitectureToken?>[]);
+			int t6925_o = t6927_p ~/ 67108864;
+			int t6926_n = t6927_p % 67108864;
+			ArchitectureParser parser = ArchitectureParser.ofCharSpanArchitectureTokenSpanDiagramParseContextArchitectureDocument(t6920_a, t6921_o, t6922_n, t6924_a, t6925_o, t6926_n, context, document);
 			try {
 				bool parsed = parser.parseArchitecture();
 				if ((lexerError != null) || (!parsed)) {
@@ -102,50 +102,50 @@ final class ArchitectureParser {
 				}
 				String? dbError = null;
 				if ((dbError = parser.dbError()) != null) {
-					(int, int) t6878_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-					int line = t6878_t.$1;
+					(int, int) t6930_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+					int line = t6930_t.$1;
 					context.addErrorStringIntInt(dbError!, line, 1);
 					return null;
 				}
-				List<ArchitectureGroup> t6879_l = document.groups;
-				int t6883_p = parser._groups.asSpan();
-				List<ArchitectureGroup?> t6880_a = parser._groups._items ?? (const <ArchitectureGroup?>[]);
-				int t6881_o = t6883_p ~/ 67108864;
-				int t6882_n = t6883_p % 67108864;
-				for (int t6884_i = 0; t6884_i < t6882_n; t6884_i++) {
-					t6879_l.add(t6880_a[t6881_o + t6884_i]!);
+				List<ArchitectureGroup> t6931_l = document.groups;
+				int t6935_p = parser._groups.asSpan();
+				List<ArchitectureGroup?> t6932_a = parser._groups._items ?? (const <ArchitectureGroup?>[]);
+				int t6933_o = t6935_p ~/ 67108864;
+				int t6934_n = t6935_p % 67108864;
+				for (int t6936_i = 0; t6936_i < t6934_n; t6936_i++) {
+					t6931_l.add(t6932_a[t6933_o + t6936_i]!);
 				}
-				List<ArchitectureService> t6885_l = document.services;
-				int t6889_p = parser._services.asSpan();
-				List<ArchitectureService?> t6886_a = parser._services._items ?? (const <ArchitectureService?>[]);
-				int t6887_o = t6889_p ~/ 67108864;
-				int t6888_n = t6889_p % 67108864;
-				for (int t6890_i = 0; t6890_i < t6888_n; t6890_i++) {
-					t6885_l.add(t6886_a[t6887_o + t6890_i]!);
+				List<ArchitectureService> t6937_l = document.services;
+				int t6941_p = parser._services.asSpan();
+				List<ArchitectureService?> t6938_a = parser._services._items ?? (const <ArchitectureService?>[]);
+				int t6939_o = t6941_p ~/ 67108864;
+				int t6940_n = t6941_p % 67108864;
+				for (int t6942_i = 0; t6942_i < t6940_n; t6942_i++) {
+					t6937_l.add(t6938_a[t6939_o + t6942_i]!);
 				}
-				List<ArchitectureJunction> t6891_l = document.junctions;
-				int t6895_p = parser._junctions.asSpan();
-				List<ArchitectureJunction?> t6892_a = parser._junctions._items ?? (const <ArchitectureJunction?>[]);
-				int t6893_o = t6895_p ~/ 67108864;
-				int t6894_n = t6895_p % 67108864;
-				for (int t6896_i = 0; t6896_i < t6894_n; t6896_i++) {
-					t6891_l.add(t6892_a[t6893_o + t6896_i]!);
+				List<ArchitectureJunction> t6943_l = document.junctions;
+				int t6947_p = parser._junctions.asSpan();
+				List<ArchitectureJunction?> t6944_a = parser._junctions._items ?? (const <ArchitectureJunction?>[]);
+				int t6945_o = t6947_p ~/ 67108864;
+				int t6946_n = t6947_p % 67108864;
+				for (int t6948_i = 0; t6948_i < t6946_n; t6948_i++) {
+					t6943_l.add(t6944_a[t6945_o + t6948_i]!);
 				}
-				List<ArchitectureEdge> t6897_l = document.edges;
-				int t6901_p = parser._edges.asSpan();
-				List<ArchitectureEdge?> t6898_a = parser._edges._items ?? (const <ArchitectureEdge?>[]);
-				int t6899_o = t6901_p ~/ 67108864;
-				int t6900_n = t6901_p % 67108864;
-				for (int t6902_i = 0; t6902_i < t6900_n; t6902_i++) {
-					t6897_l.add(t6898_a[t6899_o + t6902_i]!);
+				List<ArchitectureEdge> t6949_l = document.edges;
+				int t6953_p = parser._edges.asSpan();
+				List<ArchitectureEdge?> t6950_a = parser._edges._items ?? (const <ArchitectureEdge?>[]);
+				int t6951_o = t6953_p ~/ 67108864;
+				int t6952_n = t6953_p % 67108864;
+				for (int t6954_i = 0; t6954_i < t6952_n; t6954_i++) {
+					t6949_l.add(t6950_a[t6951_o + t6954_i]!);
 				}
-				List<ArchitectureAlignment> t6903_l = document.alignments;
-				int t6907_p = parser._alignments.asSpan();
-				List<ArchitectureAlignment?> t6904_a = parser._alignments._items ?? (const <ArchitectureAlignment?>[]);
-				int t6905_o = t6907_p ~/ 67108864;
-				int t6906_n = t6907_p % 67108864;
-				for (int t6908_i = 0; t6908_i < t6906_n; t6908_i++) {
-					t6903_l.add(t6904_a[t6905_o + t6908_i]!);
+				List<ArchitectureAlignment> t6955_l = document.alignments;
+				int t6959_p = parser._alignments.asSpan();
+				List<ArchitectureAlignment?> t6956_a = parser._alignments._items ?? (const <ArchitectureAlignment?>[]);
+				int t6957_o = t6959_p ~/ 67108864;
+				int t6958_n = t6959_p % 67108864;
+				for (int t6960_i = 0; t6960_i < t6958_n; t6960_i++) {
+					t6955_l.add(t6956_a[t6957_o + t6960_i]!);
 				}
 				return document;
 			} finally {
@@ -190,8 +190,8 @@ final class ArchitectureParser {
 		}
 		this.take();
 		while (true) {
-			int t6909_s;
-			bool parsed = ((t6909_s = this.peek) == 19) ? this.skip() : ((((t6909_s == 14) || (t6909_s == 15)) || (t6909_s == 16)) ? this.parseTitleOrAccessibility() : ((t6909_s == 4) ? this.parseGroup() : ((t6909_s == 2) ? this.parseService() : ((t6909_s == 1) ? this.parseJunction() : ((t6909_s == 18) ? this.parseEdge() : ((t6909_s == 5) ? this.parseAlignment() : ((t6909_s == 22) ? true : this.fail("Expecting token of type 'EOF' but found"))))))));
+			int t6961_s;
+			bool parsed = ((t6961_s = this.peek) == 19) ? this.skip() : ((((t6961_s == 14) || (t6961_s == 15)) || (t6961_s == 16)) ? this.parseTitleOrAccessibility() : ((t6961_s == 4) ? this.parseGroup() : ((t6961_s == 2) ? this.parseService() : ((t6961_s == 1) ? this.parseJunction() : ((t6961_s == 18) ? this.parseEdge() : ((t6961_s == 5) ? this.parseAlignment() : ((t6961_s == 22) ? true : this.fail("Expecting token of type 'EOF' but found"))))))));
 			if ((!parsed) || (this.peek == 22)) {
 				return parsed;
 			}
@@ -211,11 +211,11 @@ final class ArchitectureParser {
 		int text_o = this._text_o + token.start;
 		int text_n = token.length;
 		this._value.truncate(0);
-		int t6910_s = token.kind;
-		if (t6910_s == 14) {
+		int t6962_s = token.kind;
+		if (t6962_s == 14) {
 			CommonTerminals.accDescrValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityDescription = this.store();
-		} else if (t6910_s == 15) {
+		} else if (t6962_s == 15) {
 			CommonTerminals.accTitleValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityTitle = this.store();
 		} else {
@@ -283,9 +283,9 @@ final class ArchitectureParser {
 		if (((!this.takeId(id)) || (!this.parseParent(parent))) || (!this.parseEndOfLine())) {
 			return false;
 		}
-		ArchitectureJunction t6911_new = ArchitectureJunction(id[0]!);
-		t6911_new.parent = parent[0];
-		this._junctions.add(t6911_new);
+		ArchitectureJunction t6963_new = ArchitectureJunction(id[0]!);
+		t6963_new.parent = parent[0];
+		this._junctions.add(t6963_new);
 		this._guard.elements((this._groups.count + this._services.count) + this._junctions.count, this._cursor);
 		return true;
 	}
@@ -322,13 +322,13 @@ final class ArchitectureParser {
 		if (!this.parseEndOfLine()) {
 			return false;
 		}
-		ArchitectureEdge t6912_new = ArchitectureEdge(lhsId[0]!, lhsDir[0], rhsId[0]!, rhsDir[0]);
-		t6912_new.lhsInto = lhsInto;
-		t6912_new.lhsGroup = lhsGroup;
-		t6912_new.rhsInto = rhsInto;
-		t6912_new.rhsGroup = rhsGroup;
-		t6912_new.title = title;
-		this._edges.add(t6912_new);
+		ArchitectureEdge t6964_new = ArchitectureEdge(lhsId[0]!, lhsDir[0], rhsId[0]!, rhsDir[0]);
+		t6964_new.lhsInto = lhsInto;
+		t6964_new.lhsGroup = lhsGroup;
+		t6964_new.rhsInto = rhsInto;
+		t6964_new.rhsGroup = rhsGroup;
+		t6964_new.title = title;
+		this._edges.add(t6964_new);
 		this._guard.elements(this._edges.count, this._cursor);
 		return true;
 	}
@@ -357,13 +357,13 @@ final class ArchitectureParser {
 			return false;
 		}
 		ArchitectureAlignment alignment = ArchitectureAlignment(direction);
-		List<String> t6913_l = alignment.members;
-		int t6917_p = this._members.asSpan();
-		List<String?> t6914_a = this._members._items ?? (const <String?>[]);
-		int t6915_o = t6917_p ~/ 67108864;
-		int t6916_n = t6917_p % 67108864;
-		for (int t6918_i = 0; t6918_i < t6916_n; t6918_i++) {
-			t6913_l.add(t6914_a[t6915_o + t6918_i]!);
+		List<String> t6965_l = alignment.members;
+		int t6969_p = this._members.asSpan();
+		List<String?> t6966_a = this._members._items ?? (const <String?>[]);
+		int t6967_o = t6969_p ~/ 67108864;
+		int t6968_n = t6969_p % 67108864;
+		for (int t6970_i = 0; t6970_i < t6968_n; t6970_i++) {
+			t6965_l.add(t6966_a[t6967_o + t6970_i]!);
 		}
 		this._alignments.add(alignment);
 		this._guard.elements(this._alignments.count, this._cursor);
@@ -447,8 +447,8 @@ final class ArchitectureParser {
 		Uint16List title_a = token_a;
 		int title_o = title_p ~/ 67108864;
 		int title_n = title_p % 67108864;
-		int t6919_p = 0;
-		if (((title_n == 0) || (!(((t6919_p = title_a[title_o]) == 34) || (t6919_p == 39)))) || (title_a[title_o + (title_n - 1)] != title_a[title_o])) {
+		int t6971_p = 0;
+		if (((title_n == 0) || (!(((t6971_p = title_a[title_o]) == 34) || (t6971_p == 39)))) || (title_a[title_o + (title_n - 1)] != title_a[title_o])) {
 			output.addRange(title_a, title_o, title_n);
 			return;
 		}
@@ -457,19 +457,19 @@ final class ArchitectureParser {
 		int inner_o = (title_n > 1) ? (title_o + 1) : 0;
 		int inner_n = (title_n > 1) ? ((title_n - 1) - 1) : 0;
 		for (int i = 0; i < inner_n; i++) {
-			int t6920_p = 0;
-			if (((inner_a[inner_o + i] == 92) && ((i + 1) < inner_n)) && (((t6920_p = inner_a[inner_o + (i + 1)]) == 34) || (t6920_p == 39))) {
+			int t6972_p = 0;
+			if (((inner_a[inner_o + i] == 92) && ((i + 1) < inner_n)) && (((t6972_p = inner_a[inner_o + (i + 1)]) == 34) || (t6972_p == 39))) {
 				i++;
 			}
 			output.add(inner_a[inner_o + i]);
 		}
-		int t6924_p = output.asSpan();
-		Uint16List t6921_a = output._items ?? emptyU16;
-		int t6922_o = t6924_p ~/ 67108864;
-		int t6923_n = t6924_p % 67108864;
-		Uint16List unescaped_a = t6921_a;
-		int unescaped_o = t6922_o + start;
-		int unescaped_n = t6923_n - start;
+		int t6976_p = output.asSpan();
+		Uint16List t6973_a = output._items ?? emptyU16;
+		int t6974_o = t6976_p ~/ 67108864;
+		int t6975_n = t6976_p % 67108864;
+		Uint16List unescaped_a = t6973_a;
+		int unescaped_o = t6974_o + start;
+		int unescaped_n = t6975_n - start;
 		int trimmed_p = ArchitectureParser.trim(unescaped_a, unescaped_o, unescaped_n);
 		Uint16List trimmed_a = unescaped_a;
 		int trimmed_o = trimmed_p ~/ 67108864;
@@ -503,120 +503,120 @@ final class ArchitectureParser {
 				parents.add(-1);
 				seen.add(false);
 			}
-			int t6929_p = this._groups.asSpan();
-			List<ArchitectureGroup?> t6926_a = this._groups._items ?? (const <ArchitectureGroup?>[]);
-			int t6927_o = t6929_p ~/ 67108864;
-			int t6928_n = t6929_p % 67108864;
-			List<ArchitectureGroup?> t6930_a = t6926_a;
-			int t6931_o = t6927_o;
-			int t6932_n = t6928_n;
-			for (int t6933_i = 0; t6933_i < t6932_n; t6933_i++) {
-				ArchitectureGroup group = t6930_a[t6931_o + t6933_i]!;
+			int t6981_p = this._groups.asSpan();
+			List<ArchitectureGroup?> t6978_a = this._groups._items ?? (const <ArchitectureGroup?>[]);
+			int t6979_o = t6981_p ~/ 67108864;
+			int t6980_n = t6981_p % 67108864;
+			List<ArchitectureGroup?> t6982_a = t6978_a;
+			int t6983_o = t6979_o;
+			int t6984_n = t6980_n;
+			for (int t6985_i = 0; t6985_i < t6984_n; t6985_i++) {
+				ArchitectureGroup group = t6982_a[t6983_o + t6985_i]!;
 				{
 					String? error = null;
-					int t6937_p = registered.asSpan();
-					Int32List t6934_a = registered._items ?? emptyI32;
-					int t6935_o = t6937_p ~/ 67108864;
-					int t6936_n = t6937_p % 67108864;
-					int t6941_p = parents.asSpan();
-					Int32List t6938_a = parents._items ?? emptyI32;
-					int t6939_o = t6941_p ~/ 67108864;
-					int t6940_n = t6941_p % 67108864;
-					if ((error = this.addError("group", group.id, group.parent, 1, t6934_a, t6935_o, t6936_n, t6938_a, t6939_o, t6940_n)) != null) {
+					int t6989_p = registered.asSpan();
+					Int32List t6986_a = registered._items ?? emptyI32;
+					int t6987_o = t6989_p ~/ 67108864;
+					int t6988_n = t6989_p % 67108864;
+					int t6993_p = parents.asSpan();
+					Int32List t6990_a = parents._items ?? emptyI32;
+					int t6991_o = t6993_p ~/ 67108864;
+					int t6992_n = t6993_p % 67108864;
+					if ((error = this.addError("group", group.id, group.parent, 1, t6986_a, t6987_o, t6988_n, t6990_a, t6991_o, t6992_n)) != null) {
 						return error!;
 					}
 				}
 			}
-			int t6946_p = this._services.asSpan();
-			List<ArchitectureService?> t6943_a = this._services._items ?? (const <ArchitectureService?>[]);
-			int t6944_o = t6946_p ~/ 67108864;
-			int t6945_n = t6946_p % 67108864;
-			List<ArchitectureService?> t6947_a = t6943_a;
-			int t6948_o = t6944_o;
-			int t6949_n = t6945_n;
-			for (int t6950_i = 0; t6950_i < t6949_n; t6950_i++) {
-				ArchitectureService service = t6947_a[t6948_o + t6950_i]!;
+			int t6998_p = this._services.asSpan();
+			List<ArchitectureService?> t6995_a = this._services._items ?? (const <ArchitectureService?>[]);
+			int t6996_o = t6998_p ~/ 67108864;
+			int t6997_n = t6998_p % 67108864;
+			List<ArchitectureService?> t6999_a = t6995_a;
+			int t7000_o = t6996_o;
+			int t7001_n = t6997_n;
+			for (int t7002_i = 0; t7002_i < t7001_n; t7002_i++) {
+				ArchitectureService service = t6999_a[t7000_o + t7002_i]!;
 				{
 					String? error = null;
-					int t6954_p = registered.asSpan();
-					Int32List t6951_a = registered._items ?? emptyI32;
-					int t6952_o = t6954_p ~/ 67108864;
-					int t6953_n = t6954_p % 67108864;
-					int t6958_p = parents.asSpan();
-					Int32List t6955_a = parents._items ?? emptyI32;
-					int t6956_o = t6958_p ~/ 67108864;
-					int t6957_n = t6958_p % 67108864;
-					if ((error = this.addError("service", service.id, service.parent, 2, t6951_a, t6952_o, t6953_n, t6955_a, t6956_o, t6957_n)) != null) {
+					int t7006_p = registered.asSpan();
+					Int32List t7003_a = registered._items ?? emptyI32;
+					int t7004_o = t7006_p ~/ 67108864;
+					int t7005_n = t7006_p % 67108864;
+					int t7010_p = parents.asSpan();
+					Int32List t7007_a = parents._items ?? emptyI32;
+					int t7008_o = t7010_p ~/ 67108864;
+					int t7009_n = t7010_p % 67108864;
+					if ((error = this.addError("service", service.id, service.parent, 2, t7003_a, t7004_o, t7005_n, t7007_a, t7008_o, t7009_n)) != null) {
 						return error!;
 					}
 				}
 			}
-			int t6963_p = this._junctions.asSpan();
-			List<ArchitectureJunction?> t6960_a = this._junctions._items ?? (const <ArchitectureJunction?>[]);
-			int t6961_o = t6963_p ~/ 67108864;
-			int t6962_n = t6963_p % 67108864;
-			List<ArchitectureJunction?> t6964_a = t6960_a;
-			int t6965_o = t6961_o;
-			int t6966_n = t6962_n;
-			for (int t6967_i = 0; t6967_i < t6966_n; t6967_i++) {
-				ArchitectureJunction junction = t6964_a[t6965_o + t6967_i]!;
+			int t7015_p = this._junctions.asSpan();
+			List<ArchitectureJunction?> t7012_a = this._junctions._items ?? (const <ArchitectureJunction?>[]);
+			int t7013_o = t7015_p ~/ 67108864;
+			int t7014_n = t7015_p % 67108864;
+			List<ArchitectureJunction?> t7016_a = t7012_a;
+			int t7017_o = t7013_o;
+			int t7018_n = t7014_n;
+			for (int t7019_i = 0; t7019_i < t7018_n; t7019_i++) {
+				ArchitectureJunction junction = t7016_a[t7017_o + t7019_i]!;
 				{
 					String? error = null;
-					int t6971_p = registered.asSpan();
-					Int32List t6968_a = registered._items ?? emptyI32;
-					int t6969_o = t6971_p ~/ 67108864;
-					int t6970_n = t6971_p % 67108864;
-					int t6975_p = parents.asSpan();
-					Int32List t6972_a = parents._items ?? emptyI32;
-					int t6973_o = t6975_p ~/ 67108864;
-					int t6974_n = t6975_p % 67108864;
-					if ((error = this.addError("junction", junction.id, junction.parent, 2, t6968_a, t6969_o, t6970_n, t6972_a, t6973_o, t6974_n)) != null) {
+					int t7023_p = registered.asSpan();
+					Int32List t7020_a = registered._items ?? emptyI32;
+					int t7021_o = t7023_p ~/ 67108864;
+					int t7022_n = t7023_p % 67108864;
+					int t7027_p = parents.asSpan();
+					Int32List t7024_a = parents._items ?? emptyI32;
+					int t7025_o = t7027_p ~/ 67108864;
+					int t7026_n = t7027_p % 67108864;
+					if ((error = this.addError("junction", junction.id, junction.parent, 2, t7020_a, t7021_o, t7022_n, t7024_a, t7025_o, t7026_n)) != null) {
 						return error!;
 					}
 				}
 			}
-			int t6980_p = this._edges.asSpan();
-			List<ArchitectureEdge?> t6977_a = this._edges._items ?? (const <ArchitectureEdge?>[]);
-			int t6978_o = t6980_p ~/ 67108864;
-			int t6979_n = t6980_p % 67108864;
-			List<ArchitectureEdge?> t6981_a = t6977_a;
-			int t6982_o = t6978_o;
-			int t6983_n = t6979_n;
-			for (int t6984_i = 0; t6984_i < t6983_n; t6984_i++) {
-				ArchitectureEdge edge = t6981_a[t6982_o + t6984_i]!;
+			int t7032_p = this._edges.asSpan();
+			List<ArchitectureEdge?> t7029_a = this._edges._items ?? (const <ArchitectureEdge?>[]);
+			int t7030_o = t7032_p ~/ 67108864;
+			int t7031_n = t7032_p % 67108864;
+			List<ArchitectureEdge?> t7033_a = t7029_a;
+			int t7034_o = t7030_o;
+			int t7035_n = t7031_n;
+			for (int t7036_i = 0; t7036_i < t7035_n; t7036_i++) {
+				ArchitectureEdge edge = t7033_a[t7034_o + t7036_i]!;
 				{
 					String? error = null;
-					int t6988_p = registered.asSpan();
-					Int32List t6985_a = registered._items ?? emptyI32;
-					int t6986_o = t6988_p ~/ 67108864;
-					int t6987_n = t6988_p % 67108864;
-					int t6992_p = parents.asSpan();
-					Int32List t6989_a = parents._items ?? emptyI32;
-					int t6990_o = t6992_p ~/ 67108864;
-					int t6991_n = t6992_p % 67108864;
-					if ((error = this.edgeError(edge, t6985_a, t6986_o, t6987_n, t6989_a, t6990_o, t6991_n)) != null) {
+					int t7040_p = registered.asSpan();
+					Int32List t7037_a = registered._items ?? emptyI32;
+					int t7038_o = t7040_p ~/ 67108864;
+					int t7039_n = t7040_p % 67108864;
+					int t7044_p = parents.asSpan();
+					Int32List t7041_a = parents._items ?? emptyI32;
+					int t7042_o = t7044_p ~/ 67108864;
+					int t7043_n = t7044_p % 67108864;
+					if ((error = this.edgeError(edge, t7037_a, t7038_o, t7039_n, t7041_a, t7042_o, t7043_n)) != null) {
 						return error!;
 					}
 				}
 			}
-			int t6997_p = this._alignments.asSpan();
-			List<ArchitectureAlignment?> t6994_a = this._alignments._items ?? (const <ArchitectureAlignment?>[]);
-			int t6995_o = t6997_p ~/ 67108864;
-			int t6996_n = t6997_p % 67108864;
-			List<ArchitectureAlignment?> t6998_a = t6994_a;
-			int t6999_o = t6995_o;
-			int t7000_n = t6996_n;
-			for (int t7001_i = 0; t7001_i < t7000_n; t7001_i++) {
-				ArchitectureAlignment alignment = t6998_a[t6999_o + t7001_i]!;
+			int t7049_p = this._alignments.asSpan();
+			List<ArchitectureAlignment?> t7046_a = this._alignments._items ?? (const <ArchitectureAlignment?>[]);
+			int t7047_o = t7049_p ~/ 67108864;
+			int t7048_n = t7049_p % 67108864;
+			List<ArchitectureAlignment?> t7050_a = t7046_a;
+			int t7051_o = t7047_o;
+			int t7052_n = t7048_n;
+			for (int t7053_i = 0; t7053_i < t7052_n; t7053_i++) {
+				ArchitectureAlignment alignment = t7050_a[t7051_o + t7053_i]!;
 				{
 					String direction = (alignment.direction == 0) ? "row" : "column";
 					for (int flag = 0; flag < seen.count; flag++) {
 						seen.setItem(flag, false);
 					}
-					List<String> t7002_l = alignment.members;
-					int t7003_n = t7002_l.length;
-					for (int t7004_i = 0; t7004_i < t7003_n; t7004_i++) {
-						String member = t7002_l[t7004_i];
+					List<String> t7054_l = alignment.members;
+					int t7055_n = t7054_l.length;
+					for (int t7056_i = 0; t7056_i < t7055_n; t7056_i++) {
+						String member = t7054_l[t7056_i];
 						{
 							int index = this.indexOf(member);
 							if (registered.getItem(index) != 2) {
@@ -698,11 +698,11 @@ final class ArchitectureParser {
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(value_a, value_o, value_n, this._restored);
-		int t7008_p = this._restored.asSpan();
-		Uint16List t7005_a = this._restored._items ?? emptyU16;
-		int t7006_o = t7008_p ~/ 67108864;
-		int t7007_n = t7008_p % 67108864;
-		return String.fromCharCodes(t7005_a, t7006_o, t7006_o + t7007_n);
+		int t7060_p = this._restored.asSpan();
+		Uint16List t7057_a = this._restored._items ?? emptyU16;
+		int t7058_o = t7060_p ~/ 67108864;
+		int t7059_n = t7060_p % 67108864;
+		return String.fromCharCodes(t7057_a, t7058_o, t7058_o + t7059_n);
 	}
 
 	bool fail(String message) {
@@ -717,9 +717,9 @@ final class ArchitectureParser {
 		String? parserError = null;
 		if (this._error != null) {
 			ArchitectureToken token = this.tokens_a[this._tokens_o + this._errorAt]!;
-			(int, int) t7009_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
-			int line = t7009_t.$1;
-			int column = t7009_t.$2;
+			(int, int) t7061_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
+			int line = t7061_t.$1;
+			int column = t7061_t.$2;
 			String image = (token.kind == 22) ? "EOF" : (String.fromCharCodes(this.text_a, this._text_o + token.start, (this._text_o + token.start) + token.length));
 			parserError = "Parse error on line ${line}, column ${column}: ${this._error!} `${image}`.";
 		}

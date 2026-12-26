@@ -9,11 +9,11 @@ final class ErAttributes {
 		ErAttribute attribute = ErAttribute(type, name);
 		attribute.comment = comment;
 		if (keys != null) {
-			List<String?> t8825_a = StringSplit.splitStringCharBoolBool(keys!, 44, true, true);
-			int t8826_o = 0;
-			int t8827_n = t8825_a.length;
-			for (int t8828_i = 0; t8828_i < t8827_n; t8828_i++) {
-				String key = t8825_a[t8826_o + t8828_i]!;
+			List<String?> t8691_a = StringSplit.splitStringCharBoolBool(keys!, 44, true, true);
+			int t8692_o = 0;
+			int t8693_n = t8691_a.length;
+			for (int t8694_i = 0; t8694_i < t8693_n; t8694_i++) {
+				String key = t8691_a[t8692_o + t8694_i]!;
 				{
 					attribute.keys.add(key);
 				}

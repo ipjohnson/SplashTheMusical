@@ -16,11 +16,11 @@ final class C4Lexer {
 	int _lastDirection = 0;
 
 	C4Lexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t7664_o = text_o;
-		int t7665_n = text_n;
+		int t7716_o = text_o;
+		int t7717_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t7664_o;
-		this._text_n = t7665_n;
+		this._text_o = t7716_o;
+		this._text_n = t7717_n;
 		this._hasDirection = CharSpan.containsCharSpanCharSpan(text_a, text_o, text_n, chars("direction"), 0, 9);
 		this._conditions = PooledBytes.ofInt(8);
 		this._conditions.add(0);
@@ -51,8 +51,8 @@ final class C4Lexer {
 			while (true) {
 				C4Token token = lexer.next();
 				tokens.add(token);
-				int t7667_p;
-				if ((((t7667_p = token.kind) == 0) || (t7667_p == 1)) || (t7667_p == 5)) {
+				int t7719_p;
+				if ((((t7719_p = token.kind) == 0) || (t7719_p == 1)) || (t7719_p == 5)) {
 					if (token.kind != 0) {
 						tokens.add(C4Token.ofC4TokenKindIntIntByte(0, text_n, 0, 0));
 					}
@@ -135,24 +135,24 @@ final class C4Lexer {
 		Uint16List rest_a = this.text_a;
 		int rest_o = this._text_o + this._at;
 		int rest_n = this._text_n - this._at;
-		int t7669_s = this.condition;
-		if (t7669_s == 1) {
+		int t7721_s = this.condition;
+		if (t7721_s == 1) {
 			return this.macroRule(rest_a, rest_o, rest_n, matched);
-		} else if (t7669_s == 2) {
+		} else if (t7721_s == 2) {
 			return this.attributeRule(rest_a, rest_o, rest_n, matched);
-		} else if (t7669_s == 3) {
+		} else if (t7721_s == 3) {
 			if (CharSpan.startsWithCharSpanChar(rest_a, rest_o, rest_n, 34)) {
 				this.pop();
 				return this.skip(1);
 			}
 			return this.take(19, C4Lexer.indexOrEnd(rest_a, rest_o, rest_n, 34));
-		} else if (t7669_s == 4) {
+		} else if (t7721_s == 4) {
 			{
 				C4Token key = this.take(20, C4Lexer.indexOrEnd(rest_a, rest_o, rest_n, 61));
 				this.push(5);
 				return key;
 			}
-		} else if (t7669_s == 5) {
+		} else if (t7721_s == 5) {
 			{
 				int spaces = 1;
 				while ((spaces < rest_n) && (rest_a[rest_o + spaces] == 32)) {
@@ -166,7 +166,7 @@ final class C4Lexer {
 				matched[0] = false;
 				return C4Token();
 			}
-		} else if (t7669_s == 6) {
+		} else if (t7721_s == 6) {
 			if (CharSpan.startsWithCharSpanChar(rest_a, rest_o, rest_n, 34)) {
 				this.pop();
 				this.pop();
@@ -177,13 +177,13 @@ final class C4Lexer {
 			}
 			matched[0] = false;
 			return C4Token();
-		} else if ((t7669_s == 7) || (t7669_s == 8)) {
+		} else if ((t7721_s == 7) || (t7721_s == 8)) {
 			{
 				int kind = (this.condition == 7) ? 9 : 11;
 				this.pop();
 				return this.take(kind, C4Lexer.indexOrEnd(rest_a, rest_o, rest_n, 10));
 			}
-		} else if (t7669_s == 9) {
+		} else if (t7721_s == 9) {
 			if (CharSpan.startsWithCharSpanChar(rest_a, rest_o, rest_n, 125)) {
 				this.pop();
 				return this.skip(1);
@@ -199,33 +199,33 @@ final class C4Lexer {
 		if (this._hasDirection && this.directionAt()) {
 			return this.take(5, 0);
 		}
-		int t7670_p;
-		if ((t7670_p = C4Lexer.textRule(rest_a, rest_o, rest_n, "title")) > 0) {
-			return this.take(6, t7670_p);
+		int t7722_p;
+		if ((t7722_p = C4Lexer.textRule(rest_a, rest_o, rest_n, "title")) > 0) {
+			return this.take(6, t7722_p);
 		}
-		int t7671_p;
-		if ((t7671_p = C4Lexer.textRule(rest_a, rest_o, rest_n, "accDescription")) > 0) {
-			return this.take(7, t7671_p);
+		int t7723_p;
+		if ((t7723_p = C4Lexer.textRule(rest_a, rest_o, rest_n, "accDescription")) > 0) {
+			return this.take(7, t7723_p);
 		}
-		int t7672_p;
-		if ((t7672_p = C4Lexer.accRule(rest_a, rest_o, rest_n, "accTitle", 58)) > 0) {
+		int t7724_p;
+		if ((t7724_p = C4Lexer.accRule(rest_a, rest_o, rest_n, "accTitle", 58)) > 0) {
 			this.push(7);
-			return this.take(8, t7672_p);
+			return this.take(8, t7724_p);
 		}
-		int t7673_p;
-		if ((t7673_p = C4Lexer.accRule(rest_a, rest_o, rest_n, "accDescr", 58)) > 0) {
+		int t7725_p;
+		if ((t7725_p = C4Lexer.accRule(rest_a, rest_o, rest_n, "accDescr", 58)) > 0) {
 			this.push(8);
-			return this.take(10, t7673_p);
+			return this.take(10, t7725_p);
 		}
-		int t7674_p;
-		if ((t7674_p = C4Lexer.accRule(rest_a, rest_o, rest_n, "accDescr", 123)) > 0) {
+		int t7726_p;
+		if ((t7726_p = C4Lexer.accRule(rest_a, rest_o, rest_n, "accDescr", 123)) > 0) {
 			this.push(9);
-			return this.skip(t7674_p);
+			return this.skip(t7726_p);
 		}
 		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("%%"), 0, 2)) {
 			int end = C4Lexer.indexOrEnd(rest_a, rest_o, rest_n, 10);
-			int t7675_p;
-			while ((end < rest_n) && (((t7675_p = rest_a[rest_o + end]) == 10) || (t7675_p == 13))) {
+			int t7727_p;
+			while ((end < rest_n) && (((t7727_p = rest_a[rest_o + end]) == 10) || (t7727_p == 13))) {
 				end++;
 			}
 			return this.skip(end);
@@ -297,12 +297,12 @@ final class C4Lexer {
 			matched[0] = false;
 			return C4Token();
 		}
-		int t7676_s = rest_a[rest_o];
-		if (t7676_s == 41) {
+		int t7728_s = rest_a[rest_o];
+		if (t7728_s == 41) {
 			this.pop();
 			this.pop();
 			return this.skip(1);
-		} else if (t7676_s == 44) {
+		} else if (t7728_s == 44) {
 			return CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars(",,"), 0, 2) ? this.take(18, 2) : this.skip(1);
 		}
 		int spaces = 0;
@@ -327,15 +327,15 @@ final class C4Lexer {
 
 	bool directionAt() {
 		if ((this._at > this._directionLineEnd) || (this._directionLineEnd < 0)) {
-			Int32List t7677_r = Int32List(1);
-			t7677_r[0] = this._directionLineEnd;
-			int t7678_v;
+			Int32List t7729_r = Int32List(1);
+			t7729_r[0] = this._directionLineEnd;
+			int t7730_v;
 			try {
-				t7678_v = C4Lexer.lastDirection(this.text_a, this._text_o, this._text_n, this._at, t7677_r);
+				t7730_v = C4Lexer.lastDirection(this.text_a, this._text_o, this._text_n, this._at, t7729_r);
 			} finally {
-				this._directionLineEnd = t7677_r[0];
+				this._directionLineEnd = t7729_r[0];
 			}
-			this._lastDirection = t7678_v;
+			this._lastDirection = t7730_v;
 		}
 		return this._lastDirection >= this._at;
 	}

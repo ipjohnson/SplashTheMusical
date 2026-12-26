@@ -8,11 +8,11 @@ final class PacketLexer {
 	int _source_n = 0;
 
 	PacketLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t13262_o = source_o;
-		int t13263_n = source_n;
+		int t13407_o = source_o;
+		int t13408_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t13262_o;
-		this._source_n = t13263_n;
+		this._source_o = t13407_o;
+		this._source_n = t13408_n;
 	}
 
 	PacketLexer();
@@ -35,9 +35,9 @@ final class PacketLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t13264_p;
-				if ((t13264_p = kind[0]) != null) {
-					tokens.add(PacketToken.ofPacketTokenKindIntInt(t13264_p!, at, length[0]));
+				int? t13409_p;
+				if ((t13409_p = kind[0]) != null) {
+					tokens.add(PacketToken.ofPacketTokenKindIntInt(t13409_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -47,9 +47,9 @@ final class PacketLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t13265_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t13265_t.$1;
-				int column = t13265_t.$2;
+				(int, int) t13410_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t13410_t.$1;
+				int column = t13410_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -79,14 +79,14 @@ final class PacketLexer {
 			}
 		}
 		length[0] = 1;
-		int t13266_s = text_a[text_o];
-		if (t13266_s == 45) {
+		int t13411_s = text_a[text_o];
+		if (t13411_s == 45) {
 			kind[0] = 2;
 			return true;
-		} else if (t13266_s == 43) {
+		} else if (t13411_s == 43) {
 			kind[0] = 3;
 			return true;
-		} else if (t13266_s == 58) {
+		} else if (t13411_s == 58) {
 			kind[0] = 4;
 			return true;
 		}
@@ -117,8 +117,8 @@ final class PacketLexer {
 			kind[0] = 9;
 			return true;
 		}
-		int t13267_p;
-		if (((t13267_p = text_a[text_o]) == 10) || (t13267_p == 13)) {
+		int t13412_p;
+		if (((t13412_p = text_a[text_o]) == 10) || (t13412_p == 13)) {
 			kind[0] = 10;
 			length[0] = CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("\r\n"), 0, 2) ? 2 : 1;
 			return true;
@@ -132,8 +132,8 @@ final class PacketLexer {
 
 	static int indent(Uint16List text_a, int text_o, int text_n) {
 		int indent = 0;
-		int t13268_p;
-		while ((indent < text_n) && (((t13268_p = text_a[text_o + indent]) == 32) || (t13268_p == 9))) {
+		int t13413_p;
+		while ((indent < text_n) && (((t13413_p = text_a[text_o + indent]) == 32) || (t13413_p == 9))) {
 			indent++;
 		}
 		return indent;
@@ -143,8 +143,8 @@ final class PacketLexer {
 		if (text_a[text_o] == 48) {
 			return 1;
 		}
-		int t13269_p;
-		if (((t13269_p = text_a[text_o]) < 49) || (t13269_p > 57)) {
+		int t13414_p;
+		if (((t13414_p = text_a[text_o]) < 49) || (t13414_p > 57)) {
 			return 0;
 		}
 		int digits = 1;

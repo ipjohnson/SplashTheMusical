@@ -25,11 +25,11 @@ final class JsDateDateStringParser {
 	int _tzMinute = 0;
 
 	JsDateDateStringParser.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t18883_o = text_o;
-		int t18884_n = text_n;
+		int t19050_o = text_o;
+		int t19051_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t18883_o;
-		this._text_n = t18884_n;
+		this._text_o = t19050_o;
+		this._text_n = t19051_n;
 		this._namedMonth = -2147483648;
 		this._hourOffset = -2147483648;
 		this._tzSign = -2147483648;
@@ -126,9 +126,9 @@ final class JsDateDateStringParser {
 					length++;
 					this._at++;
 				}
-				(int, int) t18885_t = JsDateDateStringParser.keyword(prefix_a, prefix_o, prefix_n, length);
-				int kind = t18885_t.$1;
-				int value = t18885_t.$2;
+				(int, int) t19052_t = JsDateDateStringParser.keyword(prefix_a, prefix_o, prefix_n, length);
+				int kind = t19052_t.$1;
+				int value = t19052_t.$2;
 				return JsDateDateToken.ofJsDateDateTokenKindIntIntCharJsDateKeywordKind(5, value, length, 0, kind);
 			} finally {
 				stack.freeU16(prefix_ma, prefix_mo);
@@ -157,10 +157,10 @@ final class JsDateDateStringParser {
 	}
 
 	static (int, int) keyword(Uint16List prefix_a, int prefix_o, int prefix_n, int length) {
-		int t18886_s = math.min(length, 3);
+		int t19053_s = math.min(length, 3);
 		Uint16List word_a = prefix_a;
 		int word_o = prefix_o;
-		int word_n = t18886_s;
+		int word_n = t19053_s;
 		if (length >= 3) {
 			int month = CharSpan.isText(word_a, word_o, word_n, "jan") ? 1 : (CharSpan.isText(word_a, word_o, word_n, "feb") ? 2 : (CharSpan.isText(word_a, word_o, word_n, "mar") ? 3 : (CharSpan.isText(word_a, word_o, word_n, "apr") ? 4 : (CharSpan.isText(word_a, word_o, word_n, "may") ? 5 : (CharSpan.isText(word_a, word_o, word_n, "jun") ? 6 : (CharSpan.isText(word_a, word_o, word_n, "jul") ? 7 : (CharSpan.isText(word_a, word_o, word_n, "aug") ? 8 : (CharSpan.isText(word_a, word_o, word_n, "sep") ? 9 : (CharSpan.isText(word_a, word_o, word_n, "oct") ? 10 : (CharSpan.isText(word_a, word_o, word_n, "nov") ? 11 : (CharSpan.isText(word_a, word_o, word_n, "dec") ? 12 : 0)))))))))));
 			if (month > 0) {
@@ -249,13 +249,13 @@ final class JsDateDateStringParser {
 					this._tzHour = n;
 					this._tzMinute = -2147483648;
 				} else {
-					int t18888_p;
-					if (((t18888_p = length) == 1) || (t18888_p == 2)) {
+					int t19055_p;
+					if (((t19055_p = length) == 1) || (t19055_p == 2)) {
 						this._tzHour = n;
 						this._tzMinute = 0;
 					} else {
-						int t18889_p;
-						if (((t18889_p = length) == 3) || (t18889_p == 4)) {
+						int t19056_p;
+						if (((t19056_p = length) == 3) || (t19056_p == 4)) {
 							this._tzHour = n ~/ 100;
 							this._tzMinute = n.remainder(100);
 						} else {
@@ -319,8 +319,8 @@ final class JsDateDateStringParser {
 			}
 		} else {
 			this.next();
-			int t18890_p = 0;
-			if ((!this.peek.isFixedLengthNumber(2)) || (((t18890_p = this.peek.value) < 0) || (t18890_p > 24))) {
+			int t19057_p = 0;
+			if ((!this.peek.isFixedLengthNumber(2)) || (((t19057_p = this.peek.value) < 0) || (t19057_p > 24))) {
 				return JsDateDateToken.ofJsDateDateTokenKindIntIntCharJsDateKeywordKind(1, 0, 0, 0, 0);
 			}
 			bool hourIs24 = this.peek.value == 24;
@@ -401,12 +401,12 @@ final class JsDateDateStringParser {
 	}
 
 	bool addDay(int n) {
-		int t18891_s = this._dayCount;
-		if (t18891_s == 0) {
+		int t19058_s = this._dayCount;
+		if (t19058_s == 0) {
 			this._day0 = n;
-		} else if (t18891_s == 1) {
+		} else if (t19058_s == 1) {
 			this._day1 = n;
-		} else if (t18891_s == 2) {
+		} else if (t19058_s == 2) {
 			this._day2 = n;
 		} else {
 			return false;
@@ -416,14 +416,14 @@ final class JsDateDateStringParser {
 	}
 
 	bool addTime(int n) {
-		int t18892_s = this._timeCount;
-		if (t18892_s == 0) {
+		int t19059_s = this._timeCount;
+		if (t19059_s == 0) {
 			this._time0 = n;
-		} else if (t18892_s == 1) {
+		} else if (t19059_s == 1) {
 			this._time1 = n;
-		} else if (t18892_s == 2) {
+		} else if (t19059_s == 2) {
 			this._time2 = n;
-		} else if (t18892_s == 3) {
+		} else if (t19059_s == 3) {
 			this._time3 = n;
 		} else {
 			return false;
@@ -471,33 +471,33 @@ final class JsDateDateStringParser {
 		int d;
 		if (this._namedMonth == (-2147483648)) {
 			if (this._isoDate || (!JsDateDateStringParser.isDay(this._day0))) {
-				int t18893_d = this._day0;
-				int t18894_d = this._day1;
-				int t18895_d = this._day2;
-				y = t18893_d;
-				m = t18894_d;
-				d = t18895_d;
+				int t19060_d = this._day0;
+				int t19061_d = this._day1;
+				int t19062_d = this._day2;
+				y = t19060_d;
+				m = t19061_d;
+				d = t19062_d;
 			} else {
-				int t18896_d = this._day2;
-				int t18897_d = this._day0;
-				int t18898_d = this._day1;
-				y = t18896_d;
-				m = t18897_d;
-				d = t18898_d;
+				int t19063_d = this._day2;
+				int t19064_d = this._day0;
+				int t19065_d = this._day1;
+				y = t19063_d;
+				m = t19064_d;
+				d = t19065_d;
 			}
 		} else {
 			m = this._namedMonth;
-			(int, int) t18899_t = JsDateDateStringParser.isDay(this._day0) ? (this._day1, this._day0) : (this._day0, this._day1);
-			y = t18899_t.$1;
-			d = t18899_t.$2;
+			(int, int) t19066_t = JsDateDateStringParser.isDay(this._day0) ? (this._day1, this._day0) : (this._day0, this._day1);
+			y = t19066_t.$1;
+			d = t19066_t.$2;
 		}
 		if (!this._isoDate) {
-			int t18900_p;
-			if (((t18900_p = y) >= 0) && (t18900_p <= 49)) {
+			int t19067_p;
+			if (((t19067_p = y) >= 0) && (t19067_p <= 49)) {
 				y += 2000;
 			} else {
-				int t18901_p;
-				if (((t18901_p = y) >= 50) && (t18901_p <= 99)) {
+				int t19068_p;
+				if (((t19068_p = y) >= 50) && (t19068_p <= 99)) {
 					y += 1900;
 				}
 			}
@@ -521,8 +521,8 @@ final class JsDateDateStringParser {
 		second[0] = this._time2.toDouble();
 		millisecond[0] = this._time3.toDouble();
 		if (this._hourOffset != (-2147483648)) {
-			int t18902_p;
-			if (((t18902_p = h) < 0) || (t18902_p > 12)) {
+			int t19069_p;
+			if (((t19069_p = h) < 0) || (t19069_p > 12)) {
 				return false;
 			}
 			h = h.remainder(12);

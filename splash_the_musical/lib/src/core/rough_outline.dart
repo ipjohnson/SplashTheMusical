@@ -37,8 +37,8 @@ abstract final class RoughOutline {
 		if (paint == null) {
 			throw ArgumentError("ArgumentNullException: paint");
 		}
-		int t11573_s;
-		List<ShapePoint> points = ((t11573_s = element.kind) == 0) ? (<ShapePoint>[ShapePoint.ofDoubleDouble(element.x, element.y), ShapePoint.ofDoubleDouble(element.x + element.width, element.y), ShapePoint.ofDoubleDouble(element.x + element.width, element.y + element.height), ShapePoint.ofDoubleDouble(element.x, element.y + element.height)]) : ((t11573_s == 5) ? (<ShapePoint>[ShapePoint.ofDoubleDouble(element.x, element.y), ShapePoint.ofDoubleDouble(element.width, element.height)]) : ((t11573_s == 1) ? element.points! : (throw ArgumentError("ArgumentException"))));
+		int t11466_s;
+		List<ShapePoint> points = ((t11466_s = element.kind) == 0) ? (<ShapePoint>[ShapePoint.ofDoubleDouble(element.x, element.y), ShapePoint.ofDoubleDouble(element.x + element.width, element.y), ShapePoint.ofDoubleDouble(element.x + element.width, element.y + element.height), ShapePoint.ofDoubleDouble(element.x, element.y + element.height)]) : ((t11466_s == 5) ? (<ShapePoint>[ShapePoint.ofDoubleDouble(element.x, element.y), ShapePoint.ofDoubleDouble(element.width, element.height)]) : ((t11466_s == 1) ? element.points! : (throw ArgumentError("ArgumentException"))));
 		bool line = element.kind == 5;
 		List<ShapeElement> paths = <ShapeElement>[];
 		if (paint.filled && (!line)) {
@@ -50,11 +50,11 @@ abstract final class RoughOutline {
 			if (element.kind == 1) {
 				fill.add(("fill-rule", "evenodd"));
 			}
-			ShapeElement t11575_new = ShapeElement();
-			t11575_new.kind = 2;
-			t11575_new.pathData = RoughOutline.fillData(points);
-			t11575_new.attributes = fill;
-			paths.add(t11575_new);
+			ShapeElement t11468_new = ShapeElement();
+			t11468_new.kind = 2;
+			t11468_new.pathData = RoughOutline.fillData(points);
+			t11468_new.attributes = fill;
+			paths.add(t11468_new);
 		}
 		List<(String, String)> stroke = <(String, String)>[];
 		String? strokeColor = null;
@@ -66,11 +66,11 @@ abstract final class RoughOutline {
 		if (paint.dash != "0 0") {
 			stroke.add(("stroke-dasharray", paint.dash));
 		}
-		ShapeElement t11577_new = ShapeElement();
-		t11577_new.kind = 2;
-		t11577_new.pathData = RoughOutline.strokeData(points, !line);
-		t11577_new.attributes = stroke;
-		paths.add(t11577_new);
+		ShapeElement t11470_new = ShapeElement();
+		t11470_new.kind = 2;
+		t11470_new.pathData = RoughOutline.strokeData(points, !line);
+		t11470_new.attributes = stroke;
+		paths.add(t11470_new);
 		return paths;
 	}
 

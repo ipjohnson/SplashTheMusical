@@ -20,10 +20,10 @@ final class RequirementDb {
 			throw ArgumentError("ArgumentNullException: document");
 		}
 		RequirementDb db = RequirementDb();
-		List<RequirementStatement> t14196_l = document.statements;
-		int t14197_n = t14196_l.length;
-		for (int t14198_i = 0; t14198_i < t14197_n; t14198_i++) {
-			RequirementStatement statement = t14196_l[t14198_i];
+		List<RequirementStatement> t14365_l = document.statements;
+		int t14366_n = t14365_l.length;
+		for (int t14367_i = 0; t14367_i < t14366_n; t14367_i++) {
+			RequirementStatement statement = t14365_l[t14367_i];
 			{
 				db.run(statement);
 			}
@@ -39,37 +39,37 @@ final class RequirementDb {
 		RequirementClassAssignment? assignment = null;
 		RequirementClassDefinition? definition_2 = null;
 		RequirementDirection? direction = null;
-		RequirementStatement t14199_s = statement;
-		if ((definition = t14199_s is RequirementDefinition ? t14199_s as RequirementDefinition : null) != null) {
-			RequirementDbNode t14200_new = RequirementDbNode(definition!.name, true);
-			t14200_new.kind = definition!.kind;
-			t14200_new.id = definition!.id ?? "";
-			t14200_new.text = definition!.text ?? "";
-			t14200_new.risk = definition!.risk;
-			t14200_new.verifyMethod = definition!.verifyMethod;
-			RequirementDb.add(this._requirementLookup, this.requirements, t14200_new);
+		RequirementStatement t14368_s = statement;
+		if ((definition = t14368_s is RequirementDefinition ? t14368_s as RequirementDefinition : null) != null) {
+			RequirementDbNode t14369_new = RequirementDbNode(definition!.name, true);
+			t14369_new.kind = definition!.kind;
+			t14369_new.id = definition!.id ?? "";
+			t14369_new.text = definition!.text ?? "";
+			t14369_new.risk = definition!.risk;
+			t14369_new.verifyMethod = definition!.verifyMethod;
+			RequirementDb.add(this._requirementLookup, this.requirements, t14369_new);
 			List<String>? requirementClasses = null;
 			if ((requirementClasses = definition!.classes) != null) {
 				this.setClass(<String>[definition!.name], requirementClasses!);
 			}
-		} else if ((element = t14199_s is RequirementElement ? t14199_s as RequirementElement : null) != null) {
-			RequirementDbNode t14202_new = RequirementDbNode(element!.name, false);
-			t14202_new.type = element!.type ?? "";
-			t14202_new.docRef = element!.docRef ?? "";
-			RequirementDb.add(this._elementLookup, this.elements, t14202_new);
+		} else if ((element = t14368_s is RequirementElement ? t14368_s as RequirementElement : null) != null) {
+			RequirementDbNode t14371_new = RequirementDbNode(element!.name, false);
+			t14371_new.type = element!.type ?? "";
+			t14371_new.docRef = element!.docRef ?? "";
+			RequirementDb.add(this._elementLookup, this.elements, t14371_new);
 			List<String>? elementClasses = null;
 			if ((elementClasses = element!.classes) != null) {
 				this.setClass(<String>[element!.name], elementClasses!);
 			}
-		} else if ((relationship = t14199_s is RequirementRelationship ? t14199_s as RequirementRelationship : null) != null) {
+		} else if ((relationship = t14368_s is RequirementRelationship ? t14368_s as RequirementRelationship : null) != null) {
 			this.relationships.add(relationship!);
-		} else if ((style = t14199_s is RequirementStyle ? t14199_s as RequirementStyle : null) != null) {
+		} else if ((style = t14368_s is RequirementStyle ? t14368_s as RequirementStyle : null) != null) {
 			this.setCssStyle(style!.ids, style!.styles);
-		} else if ((assignment = t14199_s is RequirementClassAssignment ? t14199_s as RequirementClassAssignment : null) != null) {
+		} else if ((assignment = t14368_s is RequirementClassAssignment ? t14368_s as RequirementClassAssignment : null) != null) {
 			this.setClass(assignment!.ids, assignment!.classes);
-		} else if ((definition_2 = t14199_s is RequirementClassDefinition ? t14199_s as RequirementClassDefinition : null) != null) {
+		} else if ((definition_2 = t14368_s is RequirementClassDefinition ? t14368_s as RequirementClassDefinition : null) != null) {
 			this.defineClass(definition_2!.names, definition_2!.styles);
-		} else if ((direction = t14199_s is RequirementDirection ? t14199_s as RequirementDirection : null) != null) {
+		} else if ((direction = t14368_s is RequirementDirection ? t14368_s as RequirementDirection : null) != null) {
 			this.direction = direction!.direction;
 		}
 	}
@@ -85,19 +85,19 @@ final class RequirementDb {
 	}
 
 	void setCssStyle(List<String> ids, List<String> styles) {
-		List<String> t14204_l = ids;
-		int t14205_n = t14204_l.length;
-		for (int t14206_i = 0; t14206_i < t14205_n; t14206_i++) {
-			String id = t14204_l[t14206_i];
+		List<String> t14373_l = ids;
+		int t14374_n = t14373_l.length;
+		for (int t14375_i = 0; t14375_i < t14374_n; t14375_i++) {
+			String id = t14373_l[t14375_i];
 			{
 				RequirementDbNode? node = null;
 				if ((node = this.node(id)) == null) {
 					return;
 				}
-				List<String> t14208_l = styles;
-				int t14209_n = t14208_l.length;
-				for (int t14210_i = 0; t14210_i < t14209_n; t14210_i++) {
-					String style = t14208_l[t14210_i];
+				List<String> t14377_l = styles;
+				int t14378_n = t14377_l.length;
+				for (int t14379_i = 0; t14379_i < t14378_n; t14379_i++) {
+					String style = t14377_l[t14379_i];
 					{
 						listAddRange(node!.cssStyles, style.split(String.fromCharCode(44)).cast<String>());
 					}
@@ -107,19 +107,19 @@ final class RequirementDb {
 	}
 
 	void setClass(List<String> ids, List<String> classNames) {
-		List<String> t14211_l = ids;
-		int t14212_n = t14211_l.length;
-		for (int t14213_i = 0; t14213_i < t14212_n; t14213_i++) {
-			String id = t14211_l[t14213_i];
+		List<String> t14380_l = ids;
+		int t14381_n = t14380_l.length;
+		for (int t14382_i = 0; t14382_i < t14381_n; t14382_i++) {
+			String id = t14380_l[t14382_i];
 			{
 				RequirementDbNode? node = null;
 				if ((node = this.node(id)) == null) {
 					continue;
 				}
-				List<String> t14215_l = classNames;
-				int t14216_n = t14215_l.length;
-				for (int t14217_i = 0; t14217_i < t14216_n; t14217_i++) {
-					String name = t14215_l[t14217_i];
+				List<String> t14384_l = classNames;
+				int t14385_n = t14384_l.length;
+				for (int t14386_i = 0; t14386_i < t14385_n; t14386_i++) {
+					String name = t14384_l[t14386_i];
 					{
 						node!.classes.add(name);
 						RequirementDbClass? styleClass = null;
@@ -133,10 +133,10 @@ final class RequirementDb {
 	}
 
 	void defineClass(List<String> ids, List<String> styles) {
-		List<String> t14219_l = ids;
-		int t14220_n = t14219_l.length;
-		for (int t14221_i = 0; t14221_i < t14220_n; t14221_i++) {
-			String id = t14219_l[t14221_i];
+		List<String> t14388_l = ids;
+		int t14389_n = t14388_l.length;
+		for (int t14390_i = 0; t14390_i < t14389_n; t14390_i++) {
+			String id = t14388_l[t14390_i];
 			{
 				List<RequirementDbClass?> styleClass = List<RequirementDbClass?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, RequirementDbClass>(this._classLookup, id, styleClass, null))) {
@@ -144,10 +144,10 @@ final class RequirementDb {
 					dictionaryAdd(this._classLookup, id, styleClass[0]!);
 					this.classes.add(styleClass[0]!);
 				}
-				List<String> t14222_l = styles;
-				int t14223_n = t14222_l.length;
-				for (int t14224_i = 0; t14224_i < t14223_n; t14224_i++) {
-					String style = t14222_l[t14224_i];
+				List<String> t14391_l = styles;
+				int t14392_n = t14391_l.length;
+				for (int t14393_i = 0; t14393_i < t14392_n; t14393_i++) {
+					String style = t14391_l[t14393_i];
 					{
 						if (style.contains("color")) {
 							int fill = style.indexOf("fill");
@@ -156,22 +156,22 @@ final class RequirementDb {
 						styleClass[0]!.styles.add(style);
 					}
 				}
-				List<List<RequirementDbNode>?> t14225_a = <List<RequirementDbNode>?>[this.requirements, this.elements];
-				int t14226_o = 0;
-				int t14227_n = t14225_a.length;
-				for (int t14228_i = 0; t14228_i < t14227_n; t14228_i++) {
-					List<RequirementDbNode> nodes = t14225_a[t14226_o + t14228_i]!;
+				List<List<RequirementDbNode>?> t14394_a = <List<RequirementDbNode>?>[this.requirements, this.elements];
+				int t14395_o = 0;
+				int t14396_n = t14394_a.length;
+				for (int t14397_i = 0; t14397_i < t14396_n; t14397_i++) {
+					List<RequirementDbNode> nodes = t14394_a[t14395_o + t14397_i]!;
 					{
-						List<RequirementDbNode> t14229_l = nodes;
-						int t14230_n = t14229_l.length;
-						for (int t14231_i = 0; t14231_i < t14230_n; t14231_i++) {
-							RequirementDbNode node = t14229_l[t14231_i];
+						List<RequirementDbNode> t14398_l = nodes;
+						int t14399_n = t14398_l.length;
+						for (int t14400_i = 0; t14400_i < t14399_n; t14400_i++) {
+							RequirementDbNode node = t14398_l[t14400_i];
 							{
 								if (node.classes.contains(id)) {
-									List<String> t14232_l = styles;
-									int t14233_n = t14232_l.length;
-									for (int t14234_i = 0; t14234_i < t14233_n; t14234_i++) {
-										String style = t14232_l[t14234_i];
+									List<String> t14401_l = styles;
+									int t14402_n = t14401_l.length;
+									for (int t14403_i = 0; t14403_i < t14402_n; t14403_i++) {
+										String style = t14401_l[t14403_i];
 										{
 											listAddRange(node.cssStyles, style.split(String.fromCharCode(44)).cast<String>());
 										}

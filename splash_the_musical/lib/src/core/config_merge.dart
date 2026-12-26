@@ -91,9 +91,9 @@ abstract final class ConfigMerge {
 		MermaidValue variables;
 		try {
 			variables = themes.getThemeVariables(theme!.string, overrides);
-		} catch (t5871_e) {
-			if (t5871_e is MermaidFormatException) {
-				MermaidFormatException e = t5871_e;
+		} catch (t5899_e) {
+			if (t5899_e is MermaidFormatException) {
+				MermaidFormatException e = t5899_e;
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, e.message, 0, 0));
 			} else {
 				rethrow;
@@ -130,22 +130,22 @@ abstract final class ConfigMerge {
 		if (src.kind == 4) {
 			if (dst.kind == 4) {
 				List<MermaidValue> items = List.of(dst.items);
-				List<MermaidValue> t5878_l = src.items;
-				int t5879_n = t5878_l.length;
-				for (int t5880_i = 0; t5880_i < t5879_n; t5880_i++) {
-					MermaidValue item = t5878_l[t5880_i];
+				List<MermaidValue> t5906_l = src.items;
+				int t5907_n = t5906_l.length;
+				for (int t5908_i = 0; t5908_i < t5907_n; t5908_i++) {
+					MermaidValue item = t5906_l[t5908_i];
 					{
-						if (ConfigMerge.isObject(item) || (!(ListMembers.findIndex<MermaidValue>(items, (MermaidValue t5881_e) => t5881_e == item) >= 0))) {
+						if (ConfigMerge.isObject(item) || (!(ListMembers.findIndex<MermaidValue>(items, (MermaidValue t5909_e) => t5909_e == item) >= 0))) {
 							items.add(item);
 						}
 					}
 				}
 				return MermaidValue.fromItems(items);
 			}
-			List<MermaidValue> t5882_l = src.items;
-			int t5883_n = t5882_l.length;
-			for (int t5884_i = 0; t5884_i < t5883_n; t5884_i++) {
-				MermaidValue item = t5882_l[t5884_i];
+			List<MermaidValue> t5910_l = src.items;
+			int t5911_n = t5910_l.length;
+			for (int t5912_i = 0; t5912_i < t5911_n; t5912_i++) {
+				MermaidValue item = t5910_l[t5912_i];
 				{
 					if ((dst.kind == 5) && ConfigMerge.isObject(item)) {
 						dst = ConfigMerge.assign(dst, item, depth);
@@ -155,8 +155,8 @@ abstract final class ConfigMerge {
 			return dst;
 		}
 		if ((dst.kind == 0) || (depth <= 0)) {
-			int t5885_p = 0;
-			if ((!ConfigMerge.isObject(dst)) || (!(((t5885_p = src.kind) == 5) || (t5885_p == 0)))) {
+			int t5913_p = 0;
+			if ((!ConfigMerge.isObject(dst)) || (!(((t5913_p = src.kind) == 5) || (t5913_p == 0)))) {
 				return src;
 			}
 			if ((src.kind == 0) || (dst.kind == 4)) {
@@ -194,10 +194,10 @@ abstract final class ConfigMerge {
 	static MermaidValue sanitizeDirective(MermaidValue value) {
 		if (value.kind == 4) {
 			List<MermaidValue> items = <MermaidValue>[];
-			List<MermaidValue> t5888_l = value.items;
-			int t5889_n = t5888_l.length;
-			for (int t5890_i = 0; t5890_i < t5889_n; t5890_i++) {
-				MermaidValue item = t5888_l[t5890_i];
+			List<MermaidValue> t5916_l = value.items;
+			int t5917_n = t5916_l.length;
+			for (int t5918_i = 0; t5918_i < t5917_n; t5918_i++) {
+				MermaidValue item = t5916_l[t5918_i];
 				{
 					items.add(ConfigMerge.sanitizeDirective(item));
 				}
@@ -212,6 +212,10 @@ abstract final class ConfigMerge {
 			{
 				if ((key == "dread") && (item.kind == 5)) {
 					entries[key] = DreadConfig.sanitize(item);
+					continue;
+				}
+				if (LevelConfig.isBlock(key) && (item.kind == 5)) {
+					entries[key] = LevelConfig.sanitize(item);
 					continue;
 				}
 				if ((ConfigMerge.isPrototypeKey(key) || (!ConfigKeys.contains(key))) || (item.kind == 0)) {
@@ -242,10 +246,10 @@ abstract final class ConfigMerge {
 	static MermaidValue sanitize(MermaidValue options, List<String> secure) {
 		if (options.kind == 4) {
 			List<MermaidValue> items = <MermaidValue>[];
-			List<MermaidValue> t5893_l = options.items;
-			int t5894_n = t5893_l.length;
-			for (int t5895_i = 0; t5895_i < t5894_n; t5895_i++) {
-				MermaidValue item = t5893_l[t5895_i];
+			List<MermaidValue> t5921_l = options.items;
+			int t5922_n = t5921_l.length;
+			for (int t5923_i = 0; t5923_i < t5922_n; t5923_i++) {
+				MermaidValue item = t5921_l[t5923_i];
 				{
 					if (!ConfigMerge.isUnsafeString(item)) {
 						items.add(ConfigMerge.sanitize(item, secure));
@@ -263,6 +267,11 @@ abstract final class ConfigMerge {
 				if ((((key == "secure") || ConfigMerge.isSecure(secure, key)) || key.startsWith("__")) || ConfigMerge.isUnsafeString(item)) {
 					continue;
 				}
+				if (LevelConfig.isBlock(key) && (item.kind == 5)) {
+					MermaidValue block = LevelConfig.sanitize(item);
+					entries[key] = ConfigMerge.isSecure(secure, "focus") ? ConfigMerge.without(block, "focus") : block;
+					continue;
+				}
 				entries[key] = ConfigMerge.sanitize(item, secure);
 			}
 		}
@@ -273,17 +282,17 @@ abstract final class ConfigMerge {
 		Map<String, MermaidValue> entries = Map<String, MermaidValue>.of(config.entries);
 		List<MermaidValue?> found = List<MermaidValue?>.filled(1, null);
 		Map<String, MermaidValue>? section = ((dictionaryTryGetValue<String, MermaidValue>(entries, diagramConfigKey, found, null)) && (found[0]!.kind == 5)) ? (Map<String, MermaidValue>.of(found[0]!.entries)) : null;
-		List<String?> t5897_a = ConfigMerge.AppearanceKeys;
-		int t5898_o = 0;
-		int t5899_n = ConfigMerge.AppearanceKeys.length;
-		for (int t5900_i = 0; t5900_i < t5899_n; t5900_i++) {
-			String key = t5897_a[t5898_o + t5900_i]!;
+		List<String?> t5925_a = ConfigMerge.AppearanceKeys;
+		int t5926_o = 0;
+		int t5927_n = ConfigMerge.AppearanceKeys.length;
+		for (int t5928_i = 0; t5928_i < t5927_n; t5928_i++) {
+			String key = t5925_a[t5926_o + t5928_i]!;
 			{
-				List<MermaidValue?> t5901_a = layers;
-				int t5902_o = 0;
-				int t5903_n = layers.length;
-				for (int t5904_i = 0; t5904_i < t5903_n; t5904_i++) {
-					MermaidValue layer = t5901_a[t5902_o + t5904_i]!;
+				List<MermaidValue?> t5929_a = layers;
+				int t5930_o = 0;
+				int t5931_n = layers.length;
+				for (int t5932_i = 0; t5932_i < t5931_n; t5932_i++) {
+					MermaidValue layer = t5929_a[t5930_o + t5932_i]!;
 					{
 						MermaidValue? value = null;
 						if ((value = ConfigMerge.readAppearance(layer, diagramConfigKey, key, themes)) == null) {
@@ -314,8 +323,8 @@ abstract final class ConfigMerge {
 	}
 
 	static bool isUsableAppearance(String key, MermaidValue value, IThemeProvider themes) {
-		String t5908_p;
-		return (key == "theme") ? (ConfigMerge.isString(value, "null") || ConfigMerge.isTheme(value, themes)) : ((key == "look") ? ((value.kind == 3) && ((((t5908_p = value.string) == "classic") || (t5908_p == "handDrawn")) || (t5908_p == "neo"))) : true);
+		String t5936_p;
+		return (key == "theme") ? (ConfigMerge.isString(value, "null") || ConfigMerge.isTheme(value, themes)) : ((key == "look") ? ((value.kind == 3) && ((((t5936_p = value.string) == "classic") || (t5936_p == "handDrawn")) || (t5936_p == "neo"))) : true);
 	}
 
 	static bool isTheme(MermaidValue value, IThemeProvider themes) {
@@ -323,10 +332,10 @@ abstract final class ConfigMerge {
 	}
 
 	static bool isSecure(List<String> secure, String key) {
-		List<String> t5909_l = secure;
-		int t5910_n = t5909_l.length;
-		for (int t5911_i = 0; t5911_i < t5910_n; t5911_i++) {
-			String name = t5909_l[t5911_i];
+		List<String> t5937_l = secure;
+		int t5938_n = t5937_l.length;
+		for (int t5939_i = 0; t5939_i < t5938_n; t5939_i++) {
+			String name = t5937_l[t5939_i];
 			{
 				if (name == key) {
 					return true;
@@ -340,10 +349,10 @@ abstract final class ConfigMerge {
 		List<String> keys = <String>[];
 		MermaidValue? secure = null;
 		if (((secure = site.getItem("secure")) != null) && (secure!.kind == 4)) {
-			List<MermaidValue> t5914_l = secure!.items;
-			int t5915_n = t5914_l.length;
-			for (int t5916_i = 0; t5916_i < t5915_n; t5916_i++) {
-				MermaidValue item = t5914_l[t5916_i];
+			List<MermaidValue> t5942_l = secure!.items;
+			int t5943_n = t5942_l.length;
+			for (int t5944_i = 0; t5944_i < t5943_n; t5944_i++) {
+				MermaidValue item = t5942_l[t5944_i];
 				{
 					if (item.kind == 3) {
 						keys.add(item.string);
@@ -379,10 +388,10 @@ abstract final class ConfigMerge {
 	static String sanitizeCss(String css) {
 		int open = 0;
 		int close = 0;
-		String t5918_l = css;
-		int t5919_n = t5918_l.length;
-		for (int t5920_i = 0; t5920_i < t5919_n; t5920_i++) {
-			int c = t5918_l.codeUnitAt(t5920_i);
+		String t5946_l = css;
+		int t5947_n = t5946_l.length;
+		for (int t5948_i = 0; t5948_i < t5947_n; t5948_i++) {
+			int c = t5946_l.codeUnitAt(t5948_i);
 			{
 				if (open < close) {
 					return "{ /* ERROR: Unbalanced CSS */ }";
@@ -410,10 +419,10 @@ abstract final class ConfigMerge {
 	}
 
 	static bool isSafeThemeValue(String text) {
-		String t5921_l = text;
-		int t5922_n = t5921_l.length;
-		for (int t5923_i = 0; t5923_i < t5922_n; t5923_i++) {
-			int c = t5921_l.codeUnitAt(t5923_i);
+		String t5949_l = text;
+		int t5950_n = t5949_l.length;
+		for (int t5951_i = 0; t5951_i < t5950_n; t5951_i++) {
+			int c = t5949_l.codeUnitAt(t5951_i);
 			{
 				if (!(CharIsAscii.isAsciiLetterOrDigit(c) || (((((((((c == 32) || (c == 34)) || (c == 35)) || (c == 37)) || (c == 40)) || (c == 41)) || (c == 44)) || (c == 46)) || (c == 59)))) {
 					return false;
@@ -424,16 +433,16 @@ abstract final class ConfigMerge {
 	}
 
 	static bool isColor(String text) {
-		int t5924_p;
-		if ((((t5924_p = text.length) >= 4) && (t5924_p <= 9)) && (text.codeUnitAt(0) == 35)) {
+		int t5952_p;
+		if ((((t5952_p = text.length) >= 4) && (t5952_p <= 9)) && (text.codeUnitAt(0) == 35)) {
 			return !SearchValues.containsAnyExcept(chars(text), 1, text.length - 1, ConfigMerge.HexDigits);
 		}
 		if (((text.length > 5) && (StringIgnoreCase.startsWithIgnoreCase(text, "rgb(") || StringIgnoreCase.startsWithIgnoreCase(text, "hsl("))) && (text.codeUnitAt(text.length - 1) == 41)) {
-			Uint16List t5925_a = chars(text);
-			int t5926_o = 4;
-			int t5927_n = text.length - 5;
-			for (int t5928_i = 0; t5928_i < t5927_n; t5928_i++) {
-				int c = t5925_a[t5926_o + t5928_i];
+			Uint16List t5953_a = chars(text);
+			int t5954_o = 4;
+			int t5955_n = text.length - 5;
+			for (int t5956_i = 0; t5956_i < t5955_n; t5956_i++) {
+				int c = t5953_a[t5954_o + t5956_i];
 				{
 					if (!((CharIsAscii.isAsciiDigit(c) || (((c == 37) || (c == 44)) || (c == 46))) || PreambleParser.isSpace(c))) {
 						return false;
@@ -442,10 +451,10 @@ abstract final class ConfigMerge {
 			}
 			return true;
 		}
-		String t5929_l = text;
-		int t5930_n = t5929_l.length;
-		for (int t5931_i = 0; t5931_i < t5930_n; t5931_i++) {
-			int c = t5929_l.codeUnitAt(t5931_i);
+		String t5957_l = text;
+		int t5958_n = t5957_l.length;
+		for (int t5959_i = 0; t5959_i < t5958_n; t5959_i++) {
+			int c = t5957_l.codeUnitAt(t5959_i);
 			{
 				if (!CharIsAscii.isAsciiLetter(c)) {
 					return false;
@@ -461,10 +470,10 @@ abstract final class ConfigMerge {
 	}
 
 	static bool isIconWord(String text) {
-		String t5932_l = text;
-		int t5933_n = t5932_l.length;
-		for (int t5934_i = 0; t5934_i < t5933_n; t5934_i++) {
-			int c = t5932_l.codeUnitAt(t5934_i);
+		String t5960_l = text;
+		int t5961_n = t5960_l.length;
+		for (int t5962_i = 0; t5962_i < t5961_n; t5962_i++) {
+			int c = t5960_l.codeUnitAt(t5962_i);
 			{
 				if (!(CharIsAscii.isAsciiLetterOrDigit(c) || ((c == 95) || (c == 45)))) {
 					return false;
@@ -475,8 +484,8 @@ abstract final class ConfigMerge {
 	}
 
 	static bool truthy(MermaidValue value) {
-		int t5935_s;
-		return ((t5935_s = value.kind) == 0) ? false : ((t5935_s == 1) ? value.boolean_ : ((t5935_s == 2) ? ((value.number != 0.0) && (!value.number.isNaN)) : ((t5935_s == 3) ? (value.string.length > 0) : true)));
+		int t5963_s;
+		return ((t5963_s = value.kind) == 0) ? false : ((t5963_s == 1) ? value.boolean_ : ((t5963_s == 2) ? ((value.number != 0.0) && (!value.number.isNaN)) : ((t5963_s == 3) ? (value.string.length > 0) : true)));
 	}
 
 	static bool isString(MermaidValue value, String text) {
@@ -484,8 +493,8 @@ abstract final class ConfigMerge {
 	}
 
 	static bool isObject(MermaidValue value) {
-		int t5936_p;
-		return ((t5936_p = value.kind) == 5) || (t5936_p == 4);
+		int t5964_p;
+		return ((t5964_p = value.kind) == 5) || (t5964_p == 4);
 	}
 
 	static bool copiesWhole(MermaidValue value) {
@@ -494,8 +503,8 @@ abstract final class ConfigMerge {
 		}
 		for (final MapEntry(value: entry) in value.entries.entries) {
 			{
-				int t5937_p;
-				if ((((t5937_p = entry.kind) == 0) || (t5937_p == 4)) || ((entry.kind == 5) && (!ConfigMerge.copiesWhole(entry)))) {
+				int t5965_p;
+				if ((((t5965_p = entry.kind) == 0) || (t5965_p == 4)) || ((entry.kind == 5) && (!ConfigMerge.copiesWhole(entry)))) {
 					return false;
 				}
 			}

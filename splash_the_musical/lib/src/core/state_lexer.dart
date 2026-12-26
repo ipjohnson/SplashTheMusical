@@ -13,11 +13,11 @@ final class StateLexer {
 	static final SearchValues LineEnds = SearchValues(Uint16List.fromList([10, 13, 8232, 8233]), 0, 4);
 
 	StateLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t15314_o = text_o;
-		int t15315_n = text_n;
+		int t15483_o = text_o;
+		int t15484_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t15314_o;
-		this._text_n = t15315_n;
+		this._text_o = t15483_o;
+		this._text_n = t15484_n;
 		this._conditions = PooledBytes.ofInt(8);
 		this._conditions.add(0);
 	}
@@ -44,8 +44,8 @@ final class StateLexer {
 			while (true) {
 				StateToken token = lexer.next();
 				tokens.add(token);
-				int t15317_p;
-				if ((((t15317_p = token.kind) == 0) || (t15317_p == 1)) || (t15317_p == 2)) {
+				int t15486_p;
+				if ((((t15486_p = token.kind) == 0) || (t15486_p == 1)) || (t15486_p == 2)) {
 					if (token.kind != 0) {
 						tokens.add(StateToken.ofStateTokenKindIntIntByte(0, text_n, 0, 0));
 					}
@@ -101,20 +101,20 @@ final class StateLexer {
 		Uint16List rest_a = this.text_a;
 		int rest_o = this._text_o + this._at;
 		int rest_n = this._text_n - this._at;
-		int t15319_s = this.condition;
-		if (t15319_s == 0) {
+		int t15488_s = this.condition;
+		if (t15488_s == 0) {
 			return this.initialRule(rest_a, rest_o, rest_n, matched);
-		} else if (t15319_s == 19) {
+		} else if (t15488_s == 19) {
 			return this.structRule(rest_a, rest_o, rest_n, matched);
-		} else if (t15319_s == 1) {
+		} else if (t15488_s == 1) {
 			return this.stateRule(rest_a, rest_o, rest_n, matched);
-		} else if (t15319_s == 2) {
+		} else if (t15488_s == 2) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 34)) {
 				this.pop();
 				return this.skip(1);
 			}
 			return this.token(30, StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 34), 0);
-		} else if (t15319_s == 3) {
+		} else if (t15488_s == 3) {
 			{
 				Int32List length = Int32List(1);
 				length[0] = StateLexer.notAnyCharSpanCharChar(rest_a, rest_o, rest_n, 10, 123);
@@ -124,7 +124,7 @@ final class StateLexer {
 				this.pop();
 				return this.token(32, length[0], 0);
 			}
-		} else if (t15319_s == 4) {
+		} else if (t15488_s == 4) {
 			int digits = StateLexer.digits(rest_a, rest_o, rest_n);
 			if (digits > 0) {
 				return this.token(11, digits, 0);
@@ -134,60 +134,60 @@ final class StateLexer {
 				this.pop();
 				return this.skip(space + 5);
 			}
-		} else if (t15319_s == 5) {
+		} else if (t15488_s == 5) {
 			this.pop();
 			return this.token(13, StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 10), 0);
-		} else if (t15319_s == 6) {
+		} else if (t15488_s == 6) {
 			this.pop();
 			return this.token(15, StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 10), 0);
-		} else if (t15319_s == 7) {
+		} else if (t15488_s == 7) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 125)) {
 				this.pop();
 				return this.skip(1);
 			}
 			return this.token(16, StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 125), 0);
-		} else if (t15319_s == 8) {
-			int t15320_p = 0;
-			if (StateLexer.startsWith(rest_a, rest_o, rest_n, "default") && ((t15320_p = StateLexer.spaces(rest_a, rest_o + 7, rest_n - 7)) > 0)) {
+		} else if (t15488_s == 8) {
+			int t15489_p = 0;
+			if (StateLexer.startsWith(rest_a, rest_o, rest_n, "default") && ((t15489_p = StateLexer.spaces(rest_a, rest_o + 7, rest_n - 7)) > 0)) {
 				this.pop();
 				this.push(9);
-				return this.token(18, 7 + t15320_p, 0);
+				return this.token(18, 7 + t15489_p, 0);
 			}
 			int word = StateLexer.word(rest_a, rest_o, rest_n);
-			int t15321_p = 0;
-			if ((word > 0) && ((t15321_p = StateLexer.spaces(rest_a, rest_o + word, rest_n - word)) > 0)) {
+			int t15490_p = 0;
+			if ((word > 0) && ((t15490_p = StateLexer.spaces(rest_a, rest_o + word, rest_n - word)) > 0)) {
 				this.pop();
 				this.push(9);
-				return this.token(19, word + t15321_p, 0);
+				return this.token(19, word + t15490_p, 0);
 			}
-		} else if (t15319_s == 9) {
+		} else if (t15488_s == 9) {
 			this.pop();
 			return this.token(20, StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 10), 0);
-		} else if (t15319_s == 10) {
+		} else if (t15488_s == 10) {
 			int length = StateLexer.classIds(rest_a, rest_o, rest_n);
 			if (length > 0) {
 				this.pop();
 				this.push(11);
 				return this.token(22, length, 0);
 			}
-		} else if (t15319_s == 11) {
+		} else if (t15488_s == 11) {
 			this.pop();
 			return this.token(23, StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 10), 0);
-		} else if (t15319_s == 12) {
+		} else if (t15488_s == 12) {
 			int ids = 0;
 			while ((ids < rest_n) && (StateLexer.isWordChar(rest_a[rest_o + ids]) || (rest_a[rest_o + ids] == 44))) {
 				ids++;
 			}
-			int t15322_p = 0;
-			if ((ids > 0) && ((t15322_p = StateLexer.spaces(rest_a, rest_o + ids, rest_n - ids)) > 0)) {
+			int t15491_p = 0;
+			if ((ids > 0) && ((t15491_p = StateLexer.spaces(rest_a, rest_o + ids, rest_n - ids)) > 0)) {
 				this.pop();
 				this.push(13);
-				return this.token(25, ids + t15322_p, 0);
+				return this.token(25, ids + t15491_p, 0);
 			}
-		} else if (t15319_s == 13) {
+		} else if (t15488_s == 13) {
 			this.pop();
 			return this.token(26, StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 10), 0);
-		} else if (t15319_s == 14) {
+		} else if (t15488_s == 14) {
 			if (StateLexer.keyword(rest_a, rest_o, rest_n, "left of")) {
 				this.pop();
 				this.push(15);
@@ -203,12 +203,12 @@ final class StateLexer {
 				this.push(17);
 				return this.skip(1);
 			}
-		} else if (t15319_s == 15) {
+		} else if (t15488_s == 15) {
 			int space = StateLexer.spaces(rest_a, rest_o, rest_n);
 			Int32List id = Int32List(1);
 			id[0] = space;
-			int t15323_p;
-			while (((id[0] < rest_n) && (!((((t15323_p = rest_a[rest_o + id[0]]) == 58) || (t15323_p == 10)) || (t15323_p == 45)))) && (!StateLexer.isSpace(rest_a[rest_o + id[0]]))) {
+			int t15492_p;
+			while (((id[0] < rest_n) && (!((((t15492_p = rest_a[rest_o + id[0]]) == 58) || (t15492_p == 10)) || (t15492_p == 45)))) && (!StateLexer.isSpace(rest_a[rest_o + id[0]]))) {
 				id[0]++;
 			}
 			if (id[0] > space) {
@@ -219,9 +219,9 @@ final class StateLexer {
 				this.push(16);
 				return this.token(32, id[0], 0);
 			}
-		} else if (t15319_s == 16) {
+		} else if (t15488_s == 16) {
 			return this.noteTextRule(rest_a, rest_o, rest_n, matched);
-		} else if (t15319_s == 17) {
+		} else if (t15488_s == 17) {
 			{
 				int space = StateLexer.spaces(rest_a, rest_o, rest_n);
 				if (StateLexer.startsWith(rest_a, rest_o + space, rest_n - space, "as")) {
@@ -234,7 +234,7 @@ final class StateLexer {
 				}
 				return this.token(39, StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 34), 0);
 			}
-		} else if (t15319_s == 18) {
+		} else if (t15488_s == 18) {
 			{
 				Int32List length = Int32List(1);
 				length[0] = StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 10);
@@ -257,39 +257,39 @@ final class StateLexer {
 		if (StateLexer.keyword(rest_a, rest_o, rest_n, "href")) {
 			return this.token(6, 4, 0);
 		}
-		int t15324_p = 0;
-		if (((rest_n > 0) && (rest_a[rest_o] == 34)) && ((t15324_p = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o + 1, rest_n - 1, 34)) >= 0)) {
-			return this.token(7, t15324_p + 2, 0);
+		int t15493_p = 0;
+		if (((rest_n > 0) && (rest_a[rest_o] == 34)) && ((t15493_p = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o + 1, rest_n - 1, 34)) >= 0)) {
+			return this.token(7, t15493_p + 2, 0);
 		}
 		if (StateLexer.keyword(rest_a, rest_o, rest_n, "default")) {
 			return this.token(8, 7, 0);
 		}
 		Int32List direction = Int32List(1);
-		int t15325_p;
-		if ((t15325_p = this.directionRule(rest_a, rest_o, rest_n, direction)) > 0) {
-			return this.token(9, t15325_p, direction[0]);
+		int t15494_p;
+		if ((t15494_p = this.directionRule(rest_a, rest_o, rest_n, direction)) > 0) {
+			return this.token(9, t15494_p, direction[0]);
 		}
 		if ((rest_n > 0) && (rest_a[rest_o] == 10)) {
 			int lines = CharSpan.indexOfAnyExceptCharSpanChar(rest_a, rest_o, rest_n, 10);
 			return this.token(3, (lines < 0) ? rest_n : lines, 0);
 		}
-		int t15326_p;
-		if ((t15326_p = StateLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t15326_p);
+		int t15495_p;
+		if ((t15495_p = StateLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t15495_p);
 		}
-		int t15327_p;
-		if ((t15327_p = StateLexer.comment(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t15327_p);
+		int t15496_p;
+		if ((t15496_p = StateLexer.comment(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t15496_p);
 		}
-		int t15328_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "scale") && ((t15328_p = StateLexer.spaces(rest_a, rest_o + 5, rest_n - 5)) > 0)) {
+		int t15497_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "scale") && ((t15497_p = StateLexer.spaces(rest_a, rest_o + 5, rest_n - 5)) > 0)) {
 			this.push(4);
-			return this.token(10, 5 + t15328_p, 0);
+			return this.token(10, 5 + t15497_p, 0);
 		}
 		Int32List accessibility = Int32List(1);
-		int t15329_p;
-		if ((t15329_p = this.accessibilityRule(rest_a, rest_o, rest_n, accessibility)) > 0) {
-			return (accessibility[0] == 0) ? this.skip(t15329_p) : this.token(accessibility[0], t15329_p, 0);
+		int t15498_p;
+		if ((t15498_p = this.accessibilityRule(rest_a, rest_o, rest_n, accessibility)) > 0) {
+			return (accessibility[0] == 0) ? this.skip(t15498_p) : this.token(accessibility[0], t15498_p, 0);
 		}
 		List<bool> isKeyword = List<bool>.filled(1, false);
 		StateToken keyword = this.statementKeyword(rest_a, rest_o, rest_n, isKeyword);
@@ -301,32 +301,32 @@ final class StateLexer {
 			this.push(19);
 			return this.token(34, 1, 0);
 		}
-		int t15330_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "note") && ((t15330_p = StateLexer.spaces(rest_a, rest_o + 4, rest_n - 4)) > 0)) {
+		int t15499_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "note") && ((t15499_p = StateLexer.spaces(rest_a, rest_o + 4, rest_n - 4)) > 0)) {
 			this.push(14);
-			return this.token(36, 4 + t15330_p, 0);
+			return this.token(36, 4 + t15499_p, 0);
 		}
-		int t15331_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "stateDiagram") && ((t15331_p = StateLexer.spaces(rest_a, rest_o + 12, rest_n - 12)) > 0)) {
-			return this.token(4, 12 + t15331_p, 0);
+		int t15500_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "stateDiagram") && ((t15500_p = StateLexer.spaces(rest_a, rest_o + 12, rest_n - 12)) > 0)) {
+			return this.token(4, 12 + t15500_p, 0);
 		}
-		int t15332_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "stateDiagram-v2") && ((t15332_p = StateLexer.spaces(rest_a, rest_o + 15, rest_n - 15)) > 0)) {
-			return this.token(4, 15 + t15332_p, 0);
+		int t15501_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "stateDiagram-v2") && ((t15501_p = StateLexer.spaces(rest_a, rest_o + 15, rest_n - 15)) > 0)) {
+			return this.token(4, 15 + t15501_p, 0);
 		}
 		if (StateLexer.keyword(rest_a, rest_o, rest_n, "hide empty description")) {
 			return this.token(40, 22, 0);
 		}
 		Int32List body = Int32List(1);
-		int t15333_p;
-		if ((t15333_p = this.stateBodyRule(rest_a, rest_o, rest_n, body)) >= 0) {
-			return (body[0] == 0) ? this.skip(t15333_p) : this.tokenAt(body[0], t15333_p);
+		int t15502_p;
+		if ((t15502_p = this.stateBodyRule(rest_a, rest_o, rest_n, body)) >= 0) {
+			return (body[0] == 0) ? this.skip(t15502_p) : this.tokenAt(body[0], t15502_p);
 		}
 		if (rest_n == 0) {
 			return this.token(3, 0, 0);
 		}
-		int t15334_p;
-		if (!(((((t15334_p = rest_a[rest_o]) == 10) || (t15334_p == 13)) || (t15334_p == 8232)) || (t15334_p == 8233))) {
+		int t15503_p;
+		if (!(((((t15503_p = rest_a[rest_o]) == 10) || (t15503_p == 13)) || (t15503_p == 8232)) || (t15503_p == 8233))) {
 			return this.token(46, 1, 0);
 		}
 		matched[0] = false;
@@ -335,13 +335,13 @@ final class StateLexer {
 
 	StateToken structRule(Uint16List rest_a, int rest_o, int rest_n, List<bool> matched) {
 		matched[0] = true;
-		int t15335_p;
-		if ((t15335_p = StateLexer.sameLineSpaces(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t15335_p);
+		int t15504_p;
+		if ((t15504_p = StateLexer.sameLineSpaces(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t15504_p);
 		}
-		int t15336_p;
-		if ((t15336_p = StateLexer.comment(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t15336_p);
+		int t15505_p;
+		if ((t15505_p = StateLexer.comment(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t15505_p);
 		}
 		List<bool> isKeyword = List<bool>.filled(1, false);
 		StateToken keyword = this.statementKeyword(rest_a, rest_o, rest_n, isKeyword);
@@ -349,9 +349,9 @@ final class StateLexer {
 			return keyword;
 		}
 		Int32List direction = Int32List(1);
-		int t15337_p;
-		if ((t15337_p = this.directionRule(rest_a, rest_o, rest_n, direction)) > 0) {
-			return this.token(9, t15337_p, direction[0]);
+		int t15506_p;
+		if ((t15506_p = this.directionRule(rest_a, rest_o, rest_n, direction)) > 0) {
+			return this.token(9, t15506_p, direction[0]);
 		}
 		if ((rest_n > 0) && (rest_a[rest_o] == 125)) {
 			this.pop();
@@ -360,15 +360,15 @@ final class StateLexer {
 		if ((rest_n > 0) && (rest_a[rest_o] == 10)) {
 			return this.skip(1);
 		}
-		int t15338_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "note") && ((t15338_p = StateLexer.spaces(rest_a, rest_o + 4, rest_n - 4)) > 0)) {
+		int t15507_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "note") && ((t15507_p = StateLexer.spaces(rest_a, rest_o + 4, rest_n - 4)) > 0)) {
 			this.push(14);
-			return this.token(36, 4 + t15338_p, 0);
+			return this.token(36, 4 + t15507_p, 0);
 		}
 		Int32List body = Int32List(1);
-		int t15339_p;
-		if ((t15339_p = this.stateBodyRule(rest_a, rest_o, rest_n, body)) >= 0) {
-			return (body[0] == 0) ? this.skip(t15339_p) : this.tokenAt(body[0], t15339_p);
+		int t15508_p;
+		if ((t15508_p = this.stateBodyRule(rest_a, rest_o, rest_n, body)) >= 0) {
+			return (body[0] == 0) ? this.skip(t15508_p) : this.tokenAt(body[0], t15508_p);
 		}
 		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("--"), 0, 2)) {
 			return this.token(44, 2, 0);
@@ -379,25 +379,25 @@ final class StateLexer {
 
 	StateToken statementKeyword(Uint16List rest_a, int rest_o, int rest_n, List<bool> matched) {
 		matched[0] = true;
-		int t15340_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "classDef") && ((t15340_p = StateLexer.spaces(rest_a, rest_o + 8, rest_n - 8)) > 0)) {
+		int t15509_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "classDef") && ((t15509_p = StateLexer.spaces(rest_a, rest_o + 8, rest_n - 8)) > 0)) {
 			this.push(8);
-			return this.token(17, 8 + t15340_p, 0);
+			return this.token(17, 8 + t15509_p, 0);
 		}
-		int t15341_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "class") && ((t15341_p = StateLexer.spaces(rest_a, rest_o + 5, rest_n - 5)) > 0)) {
+		int t15510_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "class") && ((t15510_p = StateLexer.spaces(rest_a, rest_o + 5, rest_n - 5)) > 0)) {
 			this.push(10);
-			return this.token(21, 5 + t15341_p, 0);
+			return this.token(21, 5 + t15510_p, 0);
 		}
-		int t15342_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "style") && ((t15342_p = StateLexer.spaces(rest_a, rest_o + 5, rest_n - 5)) > 0)) {
+		int t15511_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "style") && ((t15511_p = StateLexer.spaces(rest_a, rest_o + 5, rest_n - 5)) > 0)) {
 			this.push(12);
-			return this.token(24, 5 + t15342_p, 0);
+			return this.token(24, 5 + t15511_p, 0);
 		}
-		int t15343_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "state") && ((t15343_p = StateLexer.spaces(rest_a, rest_o + 5, rest_n - 5)) > 0)) {
+		int t15512_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o, rest_n, "state") && ((t15512_p = StateLexer.spaces(rest_a, rest_o + 5, rest_n - 5)) > 0)) {
 			this.push(1);
-			return this.skip(5 + t15343_p);
+			return this.skip(5 + t15512_p);
 		}
 		matched[0] = false;
 		return StateToken();
@@ -410,18 +410,18 @@ final class StateLexer {
 		}
 		Int32List id = Int32List(1);
 		id[0] = 0;
-		int t15344_p;
-		while (((id[0] < rest_n) && (!(((((t15344_p = rest_a[rest_o + id[0]]) == 58) || (t15344_p == 10)) || (t15344_p == 45)) || (t15344_p == 123)))) && (!StateLexer.isSpace(rest_a[rest_o + id[0]]))) {
+		int t15513_p;
+		while (((id[0] < rest_n) && (!(((((t15513_p = rest_a[rest_o + id[0]]) == 58) || (t15513_p == 10)) || (t15513_p == 45)) || (t15513_p == 123)))) && (!StateLexer.isSpace(rest_a[rest_o + id[0]]))) {
 			id[0]++;
 		}
 		if (id[0] > 0) {
 			kind[0] = StateLexer.processId(rest_a, rest_o, rest_n, id) ? 32 : 0;
 			return id[0];
 		}
-		int t15345_p;
-		if ((t15345_p = StateLexer.description(rest_a, rest_o, rest_n)) > 0) {
+		int t15514_p;
+		if ((t15514_p = StateLexer.description(rest_a, rest_o, rest_n)) > 0) {
 			kind[0] = 42;
-			return t15345_p;
+			return t15514_p;
 		}
 		if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("-->"), 0, 3)) {
 			kind[0] = 43;
@@ -442,12 +442,12 @@ final class StateLexer {
 		at++;
 		int start = at;
 		while (at < rest_n) {
-			int t15346_p;
-			if (!((((t15346_p = rest_a[rest_o + at]) == 58) || (t15346_p == 10)) || (t15346_p == 59))) {
+			int t15515_p;
+			if (!((((t15515_p = rest_a[rest_o + at]) == 58) || (t15515_p == 10)) || (t15515_p == 59))) {
 				at++;
 			} else {
-				int t15347_p = 0;
-				if (((rest_a[rest_o + at] == 58) && ((at + 1) < rest_n)) && (!((((t15347_p = rest_a[rest_o + (at + 1)]) == 58) || (t15347_p == 10)) || (t15347_p == 59)))) {
+				int t15516_p = 0;
+				if (((rest_a[rest_o + at] == 58) && ((at + 1) < rest_n)) && (!((((t15516_p = rest_a[rest_o + (at + 1)]) == 58) || (t15516_p == 10)) || (t15516_p == 59)))) {
 					at += 2;
 				} else {
 					break;
@@ -459,18 +459,18 @@ final class StateLexer {
 
 	StateToken stateRule(Uint16List rest_a, int rest_o, int rest_n, List<bool> matched) {
 		matched[0] = true;
-		int t15348_p;
-		if ((t15348_p = StateLexer.sameLineSpaces(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t15348_p);
+		int t15517_p;
+		if ((t15517_p = StateLexer.sameLineSpaces(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t15517_p);
 		}
-		int t15349_p;
-		if ((t15349_p = StateLexer.comment(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t15349_p);
+		int t15518_p;
+		if ((t15518_p = StateLexer.comment(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t15518_p);
 		}
-		int t15350_s = StateLexer.lineLength(rest_a, rest_o, rest_n);
+		int t15519_s = StateLexer.lineLength(rest_a, rest_o, rest_n);
 		Uint16List line_a = rest_a;
 		int line_o = rest_o;
-		int line_n = t15350_s;
+		int line_n = t15519_s;
 		StateToken? marker = ((CharSpan.indexOf(line_a, line_o, line_n, chars("<<"), 0, 2) < 0) && (CharSpan.indexOf(line_a, line_o, line_n, chars("[["), 0, 2) < 0)) ? null : (this.marker(rest_a, rest_o, rest_n, "<<fork>>", 27) ?? (this.marker(rest_a, rest_o, rest_n, "<<join>>", 28) ?? (this.marker(rest_a, rest_o, rest_n, "<<choice>>", 29) ?? (this.marker(rest_a, rest_o, rest_n, "[[fork]]", 27) ?? (this.marker(rest_a, rest_o, rest_n, "[[join]]", 28) ?? this.marker(rest_a, rest_o, rest_n, "[[choice]]", 29))))));
 		if (marker != null) {
 			return marker!;
@@ -480,17 +480,17 @@ final class StateLexer {
 			return this.skip(1);
 		}
 		int asSpace = StateLexer.spaces(rest_a, rest_o, rest_n);
-		int t15351_p = 0;
-		if (StateLexer.startsWith(rest_a, rest_o + asSpace, rest_n - asSpace, "as") && ((t15351_p = StateLexer.spaces(rest_a, rest_o + (asSpace + 2), rest_n - (asSpace + 2))) > 0)) {
+		int t15520_p = 0;
+		if (StateLexer.startsWith(rest_a, rest_o + asSpace, rest_n - asSpace, "as") && ((t15520_p = StateLexer.spaces(rest_a, rest_o + (asSpace + 2), rest_n - (asSpace + 2))) > 0)) {
 			this.push(3);
-			return this.token(31, (asSpace + 2) + t15351_p, 0);
+			return this.token(31, (asSpace + 2) + t15520_p, 0);
 		}
 		if (StateLexer.multiWord(rest_a, rest_o, rest_n)) {
 			return this.token(2, StateLexer.notAnyCharSpanChar(rest_a, rest_o, rest_n, 10), 0);
 		}
 		int composite = 0;
-		int t15352_p;
-		while (((composite < rest_n) && (!(((t15352_p = rest_a[rest_o + composite]) == 10) || (t15352_p == 123)))) && (!StateLexer.isSpace(rest_a[rest_o + composite]))) {
+		int t15521_p;
+		while (((composite < rest_n) && (!(((t15521_p = rest_a[rest_o + composite]) == 10) || (t15521_p == 123)))) && (!StateLexer.isSpace(rest_a[rest_o + composite]))) {
 			composite++;
 		}
 		if (composite > 0) {
@@ -519,16 +519,16 @@ final class StateLexer {
 		Uint16List text_a = rest_a;
 		int text_o = rest_o;
 		int text_n = at;
-		int t15356_p = StateLexer.trimStart(text_a, text_o, text_n);
-		Uint16List t15353_a = text_a;
-		int t15354_o = t15356_p ~/ 67108864;
-		int t15355_n = t15356_p % 67108864;
-		int start = text_n - t15355_n;
-		int t15360_p = StateLexer.trimEnd(text_a, text_o, text_n);
-		Uint16List t15357_a = text_a;
-		int t15358_o = t15360_p ~/ 67108864;
-		int t15359_n = t15360_p % 67108864;
-		StateToken token = StateToken.ofStateTokenKindIntIntByte(kind, this._at + start, t15359_n - start, 0);
+		int t15525_p = StateLexer.trimStart(text_a, text_o, text_n);
+		Uint16List t15522_a = text_a;
+		int t15523_o = t15525_p ~/ 67108864;
+		int t15524_n = t15525_p % 67108864;
+		int start = text_n - t15524_n;
+		int t15529_p = StateLexer.trimEnd(text_a, text_o, text_n);
+		Uint16List t15526_a = text_a;
+		int t15527_o = t15529_p ~/ 67108864;
+		int t15528_n = t15529_p % 67108864;
+		StateToken token = StateToken.ofStateTokenKindIntIntByte(kind, this._at + start, t15528_n - start, 0);
 		this._at += at + marker.length;
 		return token;
 	}
@@ -551,8 +551,8 @@ final class StateLexer {
 		Uint16List tail_a = rest_a;
 		int tail_o = rest_o + at;
 		int tail_n = rest_n - at;
-		int t15361_s = StateLexer.lineLength(tail_a, tail_o, tail_n);
-		return CharSpan.containsCharSpanChar(tail_a, tail_o, t15361_s, 123);
+		int t15530_s = StateLexer.lineLength(tail_a, tail_o, tail_n);
+		return CharSpan.containsCharSpanChar(tail_a, tail_o, t15530_s, 123);
 	}
 
 	StateToken noteTextRule(Uint16List rest_a, int rest_o, int rest_n, List<bool> matched) {
@@ -560,48 +560,48 @@ final class StateLexer {
 		int colon = StateLexer.spaces(rest_a, rest_o, rest_n);
 		if ((colon < rest_n) && (rest_a[rest_o + colon] == 58)) {
 			int end = colon + 1;
-			int t15362_p;
-			while ((end < rest_n) && (!((((t15362_p = rest_a[rest_o + end]) == 58) || (t15362_p == 10)) || (t15362_p == 59)))) {
+			int t15531_p;
+			while ((end < rest_n) && (!((((t15531_p = rest_a[rest_o + end]) == 58) || (t15531_p == 10)) || (t15531_p == 59)))) {
 				end++;
 			}
 			if (end > (colon + 1)) {
 				this.pop();
-				int t15363_s = math.min(2, end);
+				int t15532_s = math.min(2, end);
 				Uint16List text_a = rest_a;
-				int text_o = rest_o + t15363_s;
-				int text_n = end - t15363_s;
-				int t15367_p = StateLexer.trimStart(text_a, text_o, text_n);
-				Uint16List t15364_a = text_a;
-				int t15365_o = t15367_p ~/ 67108864;
-				int t15366_n = t15367_p % 67108864;
-				int start = math.min(2, end) + (text_n - t15366_n);
-				int t15371_p = StateLexer.trimEnd(text_a, text_o, text_n);
-				Uint16List t15368_a = text_a;
-				int t15369_o = t15371_p ~/ 67108864;
-				int t15370_n = t15371_p % 67108864;
-				StateToken token = StateToken.ofStateTokenKindIntIntByte(39, this._at + start, math.max(0, (math.min(2, end) + t15370_n) - start), 0);
+				int text_o = rest_o + t15532_s;
+				int text_n = end - t15532_s;
+				int t15536_p = StateLexer.trimStart(text_a, text_o, text_n);
+				Uint16List t15533_a = text_a;
+				int t15534_o = t15536_p ~/ 67108864;
+				int t15535_n = t15536_p % 67108864;
+				int start = math.min(2, end) + (text_n - t15535_n);
+				int t15540_p = StateLexer.trimEnd(text_a, text_o, text_n);
+				Uint16List t15537_a = text_a;
+				int t15538_o = t15540_p ~/ 67108864;
+				int t15539_n = t15540_p % 67108864;
+				StateToken token = StateToken.ofStateTokenKindIntIntByte(39, this._at + start, math.max(0, (math.min(2, end) + t15539_n) - start), 0);
 				this._at += end;
 				return token;
 			}
 		}
-		int t15372_p;
-		for (int at = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, rest_n, 10); at >= 0; at = ((t15372_p = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o + (at + 1), rest_n - (at + 1), 10)) >= 0) ? ((at + 1) + t15372_p) : (-1)) {
+		int t15541_p;
+		for (int at = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, rest_n, 10); at >= 0; at = ((t15541_p = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o + (at + 1), rest_n - (at + 1), 10)) >= 0) ? ((at + 1) + t15541_p) : (-1)) {
 			int keyword = (at + 1) + StateLexer.spaces(rest_a, rest_o + (at + 1), rest_n - (at + 1));
 			if (StateLexer.keyword(rest_a, rest_o + keyword, rest_n - keyword, "end note")) {
 				this.pop();
 				Uint16List text_a = rest_a;
 				int text_o = rest_o;
 				int text_n = keyword;
-				int t15376_p = StateLexer.trimStart(text_a, text_o, text_n);
-				Uint16List t15373_a = text_a;
-				int t15374_o = t15376_p ~/ 67108864;
-				int t15375_n = t15376_p % 67108864;
-				int start = text_n - t15375_n;
-				int t15380_p = StateLexer.trimEnd(text_a, text_o, text_n);
-				Uint16List t15377_a = text_a;
-				int t15378_o = t15380_p ~/ 67108864;
-				int t15379_n = t15380_p % 67108864;
-				StateToken token = StateToken.ofStateTokenKindIntIntByte(39, this._at + start, math.max(0, t15379_n - start), 0);
+				int t15545_p = StateLexer.trimStart(text_a, text_o, text_n);
+				Uint16List t15542_a = text_a;
+				int t15543_o = t15545_p ~/ 67108864;
+				int t15544_n = t15545_p % 67108864;
+				int start = text_n - t15544_n;
+				int t15549_p = StateLexer.trimEnd(text_a, text_o, text_n);
+				Uint16List t15546_a = text_a;
+				int t15547_o = t15549_p ~/ 67108864;
+				int t15548_n = t15549_p % 67108864;
+				StateToken token = StateToken.ofStateTokenKindIntIntByte(39, this._at + start, math.max(0, t15548_n - start), 0);
 				this._at += keyword + 8;
 				return token;
 			}
@@ -615,10 +615,10 @@ final class StateLexer {
 		if (this._at < this._noDirectionBefore) {
 			return 0;
 		}
-		int t15381_s = StateLexer.lineLength(rest_a, rest_o, rest_n);
+		int t15550_s = StateLexer.lineLength(rest_a, rest_o, rest_n);
 		Uint16List line_a = rest_a;
 		int line_o = rest_o;
-		int line_n = t15381_s;
+		int line_n = t15550_s;
 		if (CharSpan.indexOfIgnoreCase(line_a, line_o, line_n, chars("direction"), 0, 9) < 0) {
 			this._noDirectionBefore = this._at + line_n;
 			return 0;
@@ -713,16 +713,16 @@ final class StateLexer {
 			Uint16List text_a = this.text_a;
 			int text_o = this._text_o + this._at;
 			int text_n = length;
-			int t15385_p = StateLexer.trimStart(text_a, text_o, text_n);
-			Uint16List t15382_a = text_a;
-			int t15383_o = t15385_p ~/ 67108864;
-			int t15384_n = t15385_p % 67108864;
-			int start = text_n - t15384_n;
-			int t15389_p = StateLexer.trimEnd(text_a, text_o, text_n);
-			Uint16List t15386_a = text_a;
-			int t15387_o = t15389_p ~/ 67108864;
-			int t15388_n = t15389_p % 67108864;
-			StateToken token = StateToken.ofStateTokenKindIntIntByte(kind, this._at + start, t15388_n - start, 0);
+			int t15554_p = StateLexer.trimStart(text_a, text_o, text_n);
+			Uint16List t15551_a = text_a;
+			int t15552_o = t15554_p ~/ 67108864;
+			int t15553_n = t15554_p % 67108864;
+			int start = text_n - t15553_n;
+			int t15558_p = StateLexer.trimEnd(text_a, text_o, text_n);
+			Uint16List t15555_a = text_a;
+			int t15556_o = t15558_p ~/ 67108864;
+			int t15557_n = t15558_p % 67108864;
+			StateToken token = StateToken.ofStateTokenKindIntIntByte(kind, this._at + start, t15557_n - start, 0);
 			this._at += length;
 			return token;
 		}
@@ -798,11 +798,11 @@ final class StateLexer {
 	}
 
 	static int trim(Uint16List text_a, int text_o, int text_n) {
-		int t15393_p = StateLexer.trimStart(text_a, text_o, text_n);
-		Uint16List t15390_a = text_a;
-		int t15391_o = t15393_p ~/ 67108864;
-		int t15392_n = t15393_p % 67108864;
-		return StateLexer.trimEnd(t15390_a, t15391_o, t15392_n);
+		int t15562_p = StateLexer.trimStart(text_a, text_o, text_n);
+		Uint16List t15559_a = text_a;
+		int t15560_o = t15562_p ~/ 67108864;
+		int t15561_n = t15562_p % 67108864;
+		return StateLexer.trimEnd(t15559_a, t15560_o, t15561_n);
 	}
 
 	static int trimStart(Uint16List text_a, int text_o, int text_n) {

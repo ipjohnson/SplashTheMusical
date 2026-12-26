@@ -23,13 +23,13 @@ final class StateOverlay {
 	}
 
 	bool get onElement {
-		int t5022_p;
-		return !(((((t5022_p = this.kind) == 6) || (t5022_p == 7)) || (t5022_p == 8)) || (t5022_p == 13));
+		int t5041_p;
+		return !(((((t5041_p = this.kind) == 6) || (t5041_p == 7)) || (t5041_p == 8)) || (t5041_p == 13));
 	}
 
 	bool get inElement {
-		int t5023_p;
-		return ((t5023_p = this.kind) == 15) || (t5023_p == 16);
+		int t5042_p;
+		return ((t5042_p = this.kind) == 15) || (t5042_p == 16);
 	}
 
 	bool get shownAtEnd {

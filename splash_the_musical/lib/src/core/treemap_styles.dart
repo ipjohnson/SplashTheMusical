@@ -26,12 +26,12 @@ abstract final class TreemapStyles {
 		MermaidValue? text = null;
 		String size = (((options != null) && (options!.kind == 5)) && (((text = options!.getItem("titleFontSize")) != null) && (text!.kind == 3))) ? StringTrim.trimString(text!.string) : "14px";
 		Float64List pixels = Float64List(1);
-		bool t16474_b = size.endsWith("px");
-		if (t16474_b) {
-			int t16473_b = size.length - 2;
-			t16474_b = doubleTryParse(size.substring(0, 0 + t16473_b), 32, pixels);
+		bool t16643_b = size.endsWith("px");
+		if (t16643_b) {
+			int t16642_b = size.length - 2;
+			t16643_b = doubleTryParse(size.substring(0, 0 + t16642_b), 32, pixels);
 		}
-		return (t16474_b && (pixels[0] > 0.0)) ? pixels[0] : 16.0;
+		return (t16643_b && (pixels[0] > 0.0)) ? pixels[0] : 16.0;
 	}
 
 	static CssStyleRule rule(String selector, List<CssDeclaration?> declarations_a, int declarations_o, int declarations_n) {

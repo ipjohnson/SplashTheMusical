@@ -8,6 +8,7 @@ final class MockupDeclaration {
 	int line = 0;
 	int column = 0;
 	int length = 0;
+	String? file = null;
 
 	MockupDeclaration(String Property, String Value, int Line, int Column, int Length) {
 		this.property = Property;
@@ -23,6 +24,7 @@ final class MockupDeclaration {
 		this.line = other.line;
 		this.column = other.column;
 		this.length = other.length;
+		this.file = other.file;
 	}
 
 	MockupDeclaration copy() {
@@ -31,9 +33,15 @@ final class MockupDeclaration {
 
 	@override
 	bool operator ==(Object other) {
-		return other is MockupDeclaration && this.property == other.property && this.value == other.value && this.line == other.line && this.column == other.column && this.length == other.length;
+		return other is MockupDeclaration && this.property == other.property && this.value == other.value && this.line == other.line && this.column == other.column && this.length == other.length && this.file == other.file;
 	}
 
 	@override
-	int get hashCode => Object.hash(this.property, this.value, this.line, this.column, this.length);
+	int get hashCode => Object.hash(this.property, this.value, this.line, this.column, this.length, this.file);
+
+	MockupDeclaration in_(String file) {
+		MockupDeclaration t19580_new = MockupDeclaration(this.property, this.value, this.line, this.column, this.length);
+		t19580_new.file = file;
+		return t19580_new;
+	}
 }

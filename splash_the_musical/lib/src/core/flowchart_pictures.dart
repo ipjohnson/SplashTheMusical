@@ -29,12 +29,12 @@ final class FlowchartPictures {
 			icon = MermaidIcons.unknown;
 		}
 		String idPrefix = "${this.context.svgId}-icon${(this._icons++).toString()}-";
-		(double, double, double, double, String?) t10967_t = icon!.drawing();
-		double left = t10967_t.$1;
-		double top = t10967_t.$2;
-		double width = t10967_t.$3;
-		double height = t10967_t.$4;
-		String? transform = t10967_t.$5;
+		(double, double, double, double, String?) t10838_t = icon!.drawing();
+		double left = t10838_t.$1;
+		double top = t10838_t.$2;
+		double width = t10838_t.$3;
+		double height = t10838_t.$4;
+		String? transform = t10838_t.$5;
 		svg.startElementString("g");
 		svg.writeAttributeStringT<SvgTranslate>("transform", SvgTranslate.ofDoubleDoubleString(picture.minX, picture.minY, ", "));
 		String? stroke = null;
@@ -45,23 +45,23 @@ final class FlowchartPictures {
 		svg.startElementString("svg");
 		svg.writeAttributeStringDouble("width", picture.width);
 		svg.writeAttributeStringDouble("height", picture.height);
-		SvgValueHandler t10969_h = SvgValueHandler.ofIntIntSvgWriter(3, 4, svg);
-		t10969_h.appendFormattedDouble(left);
-		t10969_h.appendLiteral(" ");
-		t10969_h.appendFormattedDouble(top);
-		t10969_h.appendLiteral(" ");
-		t10969_h.appendFormattedDouble(width);
-		t10969_h.appendLiteral(" ");
-		t10969_h.appendFormattedDouble(height);
-		svg.writeAttributeStringSvgValueHandler("viewBox", t10969_h);
+		SvgValueHandler t10840_h = SvgValueHandler.ofIntIntSvgWriter(3, 4, svg);
+		t10840_h.appendFormattedDouble(left);
+		t10840_h.appendLiteral(" ");
+		t10840_h.appendFormattedDouble(top);
+		t10840_h.appendLiteral(" ");
+		t10840_h.appendFormattedDouble(width);
+		t10840_h.appendLiteral(" ");
+		t10840_h.appendFormattedDouble(height);
+		svg.writeAttributeStringSvgValueHandler("viewBox", t10840_h);
 		if (transform != null) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("transform", transform!);
 		}
-		List<IconElement> t10970_l = icon!.content;
-		int t10971_n = t10970_l.length;
-		for (int t10972_i = 0; t10972_i < t10971_n; t10972_i++) {
-			IconElement element = t10970_l[t10972_i];
+		List<IconElement> t10841_l = icon!.content;
+		int t10842_n = t10841_l.length;
+		for (int t10843_i = 0; t10843_i < t10842_n; t10843_i++) {
+			IconElement element = t10841_l[t10843_i];
 			{
 				FlowchartPictures.writeContent(svg, element, idPrefix);
 			}
@@ -82,10 +82,10 @@ final class FlowchartPictures {
 			return;
 		}
 		svg.startElementString(element.name!);
-		List<IconAttribute> t10973_l = element.attributes;
-		int t10974_n = t10973_l.length;
-		for (int t10975_i = 0; t10975_i < t10974_n; t10975_i++) {
-			IconAttribute attribute = t10973_l[t10975_i];
+		List<IconAttribute> t10844_l = element.attributes;
+		int t10845_n = t10844_l.length;
+		for (int t10846_i = 0; t10846_i < t10845_n; t10846_i++) {
+			IconAttribute attribute = t10844_l[t10846_i];
 			{
 				String value = (!attribute.isIdReference) ? attribute.value : ((attribute.name == "id") ? "${idPrefix}${attribute.value}" : "url(#${idPrefix}${attribute.value})");
 				if (((SvgValues.WriterAttributes.contains(attribute.name) || SvgValues.isDataOrAriaName(chars(attribute.name), 0, attribute.name.length)) && svg.takesAttribute(attribute.name)) && SvgValues.isAllowedValueStringCharSpan(attribute.name, chars(value), 0, value.length)) {
@@ -93,10 +93,10 @@ final class FlowchartPictures {
 				}
 			}
 		}
-		List<IconElement> t10976_l = element.children;
-		int t10977_n = t10976_l.length;
-		for (int t10978_i = 0; t10978_i < t10977_n; t10978_i++) {
-			IconElement child = t10976_l[t10978_i];
+		List<IconElement> t10847_l = element.children;
+		int t10848_n = t10847_l.length;
+		for (int t10849_i = 0; t10849_i < t10848_n; t10849_i++) {
+			IconElement child = t10847_l[t10849_i];
 			{
 				FlowchartPictures.writeContent(svg, child, idPrefix);
 			}

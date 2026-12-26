@@ -17,26 +17,26 @@ abstract final class AnimationFollowers {
 		}
 		List<AnimationTrack> tracks = <AnimationTrack>[];
 		bool added = false;
-		List<AnimationTrack> t3129_l = animation.tracks;
-		int t3130_n = t3129_l.length;
-		for (int t3131_i = 0; t3131_i < t3130_n; t3131_i++) {
-			AnimationTrack track = t3129_l[t3131_i];
+		List<AnimationTrack> t3130_l = animation.tracks;
+		int t3131_n = t3130_l.length;
+		for (int t3132_i = 0; t3132_i < t3131_n; t3132_i++) {
+			AnimationTrack track = t3130_l[t3132_i];
 			{
 				tracks.add(track);
-				int t3132_p;
-				if (!(((t3132_p = track.property) == 0) || (t3132_p == 1))) {
+				int t3133_p;
+				if (!(((t3133_p = track.property) == 0) || (t3133_p == 1))) {
 					continue;
 				}
 				List<AnimationElement> elements = <AnimationElement>[];
-				List<AnimationElement> t3133_l = track.elements;
-				int t3134_n = t3133_l.length;
-				for (int t3135_i = 0; t3135_i < t3134_n; t3135_i++) {
-					AnimationElement element = t3133_l[t3135_i];
+				List<AnimationElement> t3134_l = track.elements;
+				int t3135_n = t3134_l.length;
+				for (int t3136_i = 0; t3136_i < t3135_n; t3136_i++) {
+					AnimationElement element = t3134_l[t3136_i];
 					{
-						List<ScopeFollower> t3136_l = followers;
-						int t3137_n = t3136_l.length;
-						for (int t3138_i = 0; t3138_i < t3137_n; t3138_i++) {
-							ScopeFollower follower = t3136_l[t3138_i];
+						List<ScopeFollower> t3137_l = followers;
+						int t3138_n = t3137_l.length;
+						for (int t3139_i = 0; t3139_i < t3138_n; t3139_i++) {
+							ScopeFollower follower = t3137_l[t3139_i];
 							{
 								if (follower.leader.element == element) {
 									elements.add(follower.element);
@@ -52,31 +52,31 @@ abstract final class AnimationFollowers {
 				if (track.property == 1) {
 					List<AnimationKeyframe?> nudged = List<AnimationKeyframe?>.filled(keyframes.length, null);
 					for (int i = 0; i < keyframes.length; i++) {
-						AnimationKeyframe t3139_new = keyframes[i].copy();
-						t3139_new.value = AnimationFollowers.nudged(keyframes[i].value, toward);
-						nudged[i] = t3139_new;
+						AnimationKeyframe t3140_new = keyframes[i].copy();
+						t3140_new.value = AnimationFollowers.nudged(keyframes[i].value, toward);
+						nudged[i] = t3140_new;
 					}
 					keyframes = nudged.cast<AnimationKeyframe>();
 				}
-				AnimationTrack t3140_new = track.copy();
-				t3140_new.id = null;
-				t3140_new.target = (elements.length == 1) ? elements[0].id : track.target;
-				t3140_new.elements = elements;
-				t3140_new.reversed = <AnimationElement>[];
-				t3140_new.keyframes = keyframes;
-				tracks.add(t3140_new);
+				AnimationTrack t3141_new = track.copy();
+				t3141_new.id = null;
+				t3141_new.target = (elements.length == 1) ? elements[0].id : track.target;
+				t3141_new.elements = elements;
+				t3141_new.reversed = <AnimationElement>[];
+				t3141_new.keyframes = keyframes;
+				tracks.add(t3141_new);
 				added = true;
 			}
 		}
-		DiagramAnimation t3141_c;
+		DiagramAnimation t3142_c;
 		if (added) {
-			DiagramAnimation t3142_new = animation.copy();
-			t3142_new.tracks = tracks;
-			t3141_c = t3142_new;
+			DiagramAnimation t3143_new = animation.copy();
+			t3143_new.tracks = tracks;
+			t3142_c = t3143_new;
 		} else {
-			t3141_c = animation;
+			t3142_c = animation;
 		}
-		return t3141_c;
+		return t3142_c;
 	}
 
 	static AnimationValue nudged(AnimationValue value, (double, double) toward) {

@@ -20,11 +20,11 @@ abstract final class FlowchartEdgeAnimations {
 			sorted.add((edges[i], i));
 		}
 		sorted.sort(((FlowchartEdgeDrawing, int) a, (FlowchartEdgeDrawing, int) b) => (a.$1.index != b.$1.index) ? a.$1.index.compareTo(b.$1.index) : a.$2.compareTo(b.$2));
-		List<(FlowchartEdgeDrawing, int)> t9704_l = sorted;
-		int t9705_n = t9704_l.length;
-		for (int t9706_i = 0; t9706_i < t9705_n; t9706_i++) {
-			(FlowchartEdgeDrawing, int) t9707_e = t9704_l[t9706_i];
-			FlowchartEdgeDrawing edge = t9707_e.$1;
+		List<(FlowchartEdgeDrawing, int)> t9570_l = sorted;
+		int t9571_n = t9570_l.length;
+		for (int t9572_i = 0; t9572_i < t9571_n; t9572_i++) {
+			(FlowchartEdgeDrawing, int) t9573_e = t9570_l[t9572_i];
+			FlowchartEdgeDrawing edge = t9573_e.$1;
 			{
 				EdgeFlow? flow = null;
 				if ((flow = FlowchartEdgeAnimations.flow(edge!)) != null) {
@@ -46,10 +46,10 @@ abstract final class FlowchartEdgeAnimations {
 			if (styles == null) {
 				return false;
 			}
-			List<String> t9710_l = styles!;
-			int t9711_n = t9710_l.length;
-			for (int t9712_i = 0; t9712_i < t9711_n; t9712_i++) {
-				String style = t9710_l[t9712_i];
+			List<String> t9576_l = styles!;
+			int t9577_n = t9576_l.length;
+			for (int t9578_i = 0; t9578_i < t9577_n; t9578_i++) {
+				String style = t9576_l[t9578_i];
 				{
 					if (StringIgnoreCase.containsIgnoreCase(style, "animation")) {
 						return true;
@@ -66,10 +66,10 @@ abstract final class FlowchartEdgeAnimations {
 
 	static void collect(FlowchartDrawing drawing, List<FlowchartEdgeDrawing> edges) {
 		listAddRange(edges, drawing.edges);
-		List<FlowchartNodeDrawing> t9713_l = drawing.nodes;
-		int t9714_n = t9713_l.length;
-		for (int t9715_i = 0; t9715_i < t9714_n; t9715_i++) {
-			FlowchartNodeDrawing node = t9713_l[t9715_i];
+		List<FlowchartNodeDrawing> t9579_l = drawing.nodes;
+		int t9580_n = t9579_l.length;
+		for (int t9581_i = 0; t9581_i < t9580_n; t9581_i++) {
+			FlowchartNodeDrawing node = t9579_l[t9581_i];
 			{
 				FlowchartDrawing? subgraph = null;
 				if ((subgraph = node.subgraph) != null) {
@@ -86,30 +86,30 @@ abstract final class FlowchartEdgeAnimations {
 		String? dasharray = null;
 		String? dashoffset = null;
 		if (StringTrim.trimStringChar(edge.pathStyle, 59).length > 0) {
-			List<CssDeclaration?> t9717_a = FlowchartStyles.declarations(edge.pathStyle, false, false);
-			int t9718_o = 0;
-			int t9719_n = t9717_a.length;
-			for (int t9720_i = 0; t9720_i < t9719_n; t9720_i++) {
-				CssDeclaration? declaration = t9717_a[t9718_o + t9720_i];
+			List<CssDeclaration?> t9583_a = FlowchartStyles.declarations(edge.pathStyle, false, false);
+			int t9584_o = 0;
+			int t9585_n = t9583_a.length;
+			for (int t9586_i = 0; t9586_i < t9585_n; t9586_i++) {
+				CssDeclaration? declaration = t9583_a[t9584_o + t9586_i];
 				{
-					String? t9721_s = (declaration == null) ? null : declaration!.property;
-					if (t9721_s == "animation") {
+					String? t9587_s = (declaration == null) ? null : declaration!.property;
+					if (t9587_s == "animation") {
 						animation = declaration!.value;
-					} else if (t9721_s == "stroke-dasharray") {
+					} else if (t9587_s == "stroke-dasharray") {
 						dasharray = declaration!.value;
-					} else if (t9721_s == "stroke-dashoffset") {
+					} else if (t9587_s == "stroke-dashoffset") {
 						dashoffset = declaration!.value;
 					}
 				}
 			}
 		}
 		Float64List? pattern = (classSeconds != null) ? FlowchartEdgeAnimations.AnimationPattern : ((dasharray != null) ? FlowchartEdgeAnimations.lengths(dasharray!) : ((SpanIndexOf.indexOfStringSpanString(classes, 0, classes.length, "edge-pattern-dotted") >= 0) ? (Float64List.fromList([2.0])) : ((SpanIndexOf.indexOfStringSpanString(classes, 0, classes.length, "edge-pattern-dashed") >= 0) ? (Float64List.fromList([3.0])) : null)));
-		double t9723_p = 0.0;
-		Float64List? t9722_p = null;
-		double offset = (dashoffset != null) ? ((((t9722_p = FlowchartEdgeAnimations.lengths(dashoffset!)) != null) && ((t9722_p!.length == 1) && ((identical(t9723_p = t9722_p![0], t9723_p)) || true))) ? t9723_p : 0.0) : ((classSeconds != null) ? 900.0 : 0.0);
-		(String?, double) t9724_t = (animation != null) ? FlowchartEdgeAnimations.shorthand(animation!) : ((classSeconds != null) ? ("dash", classSeconds!) : (null, 0.0));
-		String? name = t9724_t.$1;
-		double seconds = t9724_t.$2;
+		double t9589_p = 0.0;
+		Float64List? t9588_p = null;
+		double offset = (dashoffset != null) ? ((((t9588_p = FlowchartEdgeAnimations.lengths(dashoffset!)) != null) && ((t9588_p!.length == 1) && ((identical(t9589_p = t9588_p![0], t9589_p)) || true))) ? t9589_p : 0.0) : ((classSeconds != null) ? 900.0 : 0.0);
+		(String?, double) t9590_t = (animation != null) ? FlowchartEdgeAnimations.shorthand(animation!) : ((classSeconds != null) ? ("dash", classSeconds!) : (null, 0.0));
+		String? name = t9590_t.$1;
+		double seconds = t9590_t.$2;
 		if (((((name != "dash") || (seconds <= 0.0)) || (offset == 0.0)) || (pattern == null)) || (FlowchartEdgeAnimations.sum(pattern!) <= 0.0)) {
 			return null;
 		}
@@ -122,20 +122,20 @@ abstract final class FlowchartEdgeAnimations {
 			return (null, 0.0);
 		}
 		String? duration = parts[0];
-		(String, double) t9725_t = duration!.endsWith("ms") ? (duration!.substring(0, duration!.length - 2), 0.001) : (duration!.endsWith(String.fromCharCode(115)) ? (duration!.substring(0, duration!.length - 1), 1.0) : (duration!, double.nan));
-		String? number = t9725_t.$1;
-		double scale = t9725_t.$2;
+		(String, double) t9591_t = duration!.endsWith("ms") ? (duration!.substring(0, duration!.length - 2), 0.001) : (duration!.endsWith(String.fromCharCode(115)) ? (duration!.substring(0, duration!.length - 1), 1.0) : (duration!, double.nan));
+		String? number = t9591_t.$1;
+		double scale = t9591_t.$2;
 		Float64List amount = Float64List(1);
 		return ((doubleTryParse(number!, 167, amount)) && (amount[0] * scale).isFinite) ? (parts[parts.length - 1]!, amount[0] * scale) : (null, 0.0);
 	}
 
 	static Float64List? lengths(String value) {
 		List<double> lengths = <double>[];
-		List<String?> t9727_a = StringSplit.splitStringCharArrayBoolBool(value, Uint16List.fromList([44, 32]), true, false);
-		int t9728_o = 0;
-		int t9729_n = t9727_a.length;
-		for (int t9730_i = 0; t9730_i < t9729_n; t9730_i++) {
-			String part_ = t9727_a[t9728_o + t9730_i]!;
+		List<String?> t9593_a = StringSplit.splitStringCharArrayBoolBool(value, Uint16List.fromList([44, 32]), true, false);
+		int t9594_o = 0;
+		int t9595_n = t9593_a.length;
+		for (int t9596_i = 0; t9596_i < t9595_n; t9596_i++) {
+			String part_ = t9593_a[t9594_o + t9596_i]!;
 			{
 				String number = part_.endsWith("px") ? part_.substring(0, part_.length - 2) : part_;
 				Float64List length = Float64List(1);
@@ -150,11 +150,11 @@ abstract final class FlowchartEdgeAnimations {
 
 	static double sum(Float64List values) {
 		double sum = 0.0;
-		Float64List t9731_a = values;
-		int t9732_o = 0;
-		int t9733_n = values.length;
-		for (int t9734_i = 0; t9734_i < t9733_n; t9734_i++) {
-			double value = t9731_a[t9732_o + t9734_i];
+		Float64List t9597_a = values;
+		int t9598_o = 0;
+		int t9599_n = values.length;
+		for (int t9600_i = 0; t9600_i < t9599_n; t9600_i++) {
+			double value = t9597_a[t9598_o + t9600_i];
 			{
 				sum += value;
 			}

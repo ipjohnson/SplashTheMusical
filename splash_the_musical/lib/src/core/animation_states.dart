@@ -20,10 +20,10 @@ final class AnimationStates {
 		this.focus = focus;
 		this._byOwner = <String, List<StateOverlay>>{};
 		this._byId = <String, StateOverlay>{};
-		List<StateOverlay> t5024_l = overlays;
-		int t5025_n = t5024_l.length;
-		for (int t5026_i = 0; t5026_i < t5025_n; t5026_i++) {
-			StateOverlay overlay = t5024_l[t5026_i];
+		List<StateOverlay> t5043_l = overlays;
+		int t5044_n = t5043_l.length;
+		for (int t5045_i = 0; t5045_i < t5044_n; t5045_i++) {
+			StateOverlay overlay = t5043_l[t5045_i];
 			{
 				this._byId[overlay.id] = overlay;
 				List<List<StateOverlay>?> list = List<List<StateOverlay>?>.filled(1, null);
@@ -87,24 +87,24 @@ final class AnimationStates {
 		Map<(String, int), List<AnimationTrack>> byElement = <(String, int), List<AnimationTrack>>{};
 		List<AnimationTrack> spanning = <AnimationTrack>[];
 		List<(AnimationElement, List<AnimationTrack>)> focused = <(AnimationElement, List<AnimationTrack>)>[];
-		List<AnimationTrack> t5027_l = animation.tracks;
-		int t5028_n = t5027_l.length;
-		for (int t5029_i = 0; t5029_i < t5028_n; t5029_i++) {
-			AnimationTrack track = t5027_l[t5029_i];
+		List<AnimationTrack> t5046_l = animation.tracks;
+		int t5047_n = t5046_l.length;
+		for (int t5048_i = 0; t5048_i < t5047_n; t5048_i++) {
+			AnimationTrack track = t5046_l[t5048_i];
 			{
 				if (!AnimationStates.isState(track.property)) {
 					continue;
 				}
-				int t5030_p;
-				if ((((t5030_p = track.property) == 14) || (t5030_p == 15)) || (t5030_p == 19)) {
+				int t5049_p;
+				if ((((t5049_p = track.property) == 14) || (t5049_p == 15)) || (t5049_p == 19)) {
 					spanning.add(track);
 					continue;
 				}
 				if (track.property == 12) {
-					List<AnimationElement> t5031_l = track.elements;
-					int t5032_n = t5031_l.length;
-					for (int t5033_i = 0; t5033_i < t5032_n; t5033_i++) {
-						AnimationElement element = t5031_l[t5033_i];
+					List<AnimationElement> t5050_l = track.elements;
+					int t5051_n = t5050_l.length;
+					for (int t5052_i = 0; t5052_i < t5051_n; t5052_i++) {
+						AnimationElement element = t5050_l[t5052_i];
 						{
 							int index = focused.indexWhere(((AnimationElement, List<AnimationTrack>) f) => f.$1 == element);
 							if (index < 0) {
@@ -116,12 +116,12 @@ final class AnimationStates {
 					}
 					continue;
 				}
-				List<AnimationElement> t5034_l = track.elements;
-				int t5035_n = t5034_l.length;
-				for (int t5036_i = 0; t5036_i < t5035_n; t5036_i++) {
-					AnimationElement element = t5034_l[t5036_i];
+				List<AnimationElement> t5053_l = track.elements;
+				int t5054_n = t5053_l.length;
+				for (int t5055_i = 0; t5055_i < t5054_n; t5055_i++) {
+					AnimationElement element = t5053_l[t5055_i];
 					{
-						if (!(ListMembers.findIndex<AnimationElement>(owners, (AnimationElement t5037_e) => t5037_e == element) >= 0)) {
+						if (!(ListMembers.findIndex<AnimationElement>(owners, (AnimationElement t5056_e) => t5056_e == element) >= 0)) {
 							owners.add(element);
 						}
 						List<List<AnimationTrack>?> tracks = List<List<AnimationTrack>?>.filled(1, null);
@@ -134,16 +134,16 @@ final class AnimationStates {
 			}
 		}
 		List<StateOverlay> overlays = <StateOverlay>[];
-		List<AnimationElement> t5038_l = owners;
-		int t5039_n = t5038_l.length;
-		for (int t5040_i = 0; t5040_i < t5039_n; t5040_i++) {
-			AnimationElement owner = t5038_l[t5040_i];
+		List<AnimationElement> t5057_l = owners;
+		int t5058_n = t5057_l.length;
+		for (int t5059_i = 0; t5059_i < t5058_n; t5059_i++) {
+			AnimationElement owner = t5057_l[t5059_i];
 			{
-				Int32List t5041_a = AnimationStates.StateProperties;
-				int t5042_o = 0;
-				int t5043_n = AnimationStates.StateProperties.length;
-				for (int t5044_i = 0; t5044_i < t5043_n; t5044_i++) {
-					int property = t5041_a[t5042_o + t5044_i];
+				Int32List t5060_a = AnimationStates.StateProperties;
+				int t5061_o = 0;
+				int t5062_n = AnimationStates.StateProperties.length;
+				for (int t5063_i = 0; t5063_i < t5062_n; t5063_i++) {
+					int property = t5060_a[t5061_o + t5063_i];
 					{
 						List<List<AnimationTrack>?> tracks = List<List<AnimationTrack>?>.filled(1, null);
 						if (dictionaryTryGetValue<(String, int), List<AnimationTrack>>(byElement, (owner.id, property), tracks, null)) {
@@ -154,29 +154,29 @@ final class AnimationStates {
 			}
 		}
 		Map<String, int> numbers = <String, int>{};
-		List<AnimationTrack> t5045_l = spanning;
-		int t5046_n = t5045_l.length;
-		for (int t5047_i = 0; t5047_i < t5046_n; t5047_i++) {
-			AnimationTrack track = t5045_l[t5047_i];
+		List<AnimationTrack> t5064_l = spanning;
+		int t5065_n = t5064_l.length;
+		for (int t5066_i = 0; t5066_i < t5065_n; t5066_i++) {
+			AnimationTrack track = t5064_l[t5066_i];
 			{
 				AnimationStates.addSpanning(overlays, track, numbers, animation.duration);
 			}
 		}
 		List<AnimationTrack> lowered = <AnimationTrack>[];
-		List<AnimationTrack> t5048_l = animation.tracks;
-		int t5049_n = t5048_l.length;
-		for (int t5050_i = 0; t5050_i < t5049_n; t5050_i++) {
-			AnimationTrack track = t5048_l[t5050_i];
+		List<AnimationTrack> t5067_l = animation.tracks;
+		int t5068_n = t5067_l.length;
+		for (int t5069_i = 0; t5069_i < t5068_n; t5069_i++) {
+			AnimationTrack track = t5067_l[t5069_i];
 			{
 				if (!AnimationStates.isState(track.property)) {
 					lowered.add(track);
 				}
 			}
 		}
-		List<StateOverlay> t5051_l = overlays;
-		int t5052_n = t5051_l.length;
-		for (int t5053_i = 0; t5053_i < t5052_n; t5053_i++) {
-			StateOverlay overlay = t5051_l[t5053_i];
+		List<StateOverlay> t5070_l = overlays;
+		int t5071_n = t5070_l.length;
+		for (int t5072_i = 0; t5072_i < t5071_n; t5072_i++) {
+			StateOverlay overlay = t5070_l[t5072_i];
 			{
 				AnimationTrack? track = null;
 				if ((track = AnimationStates.opacity(overlay, animation.duration)) != null) {
@@ -185,12 +185,12 @@ final class AnimationStates {
 			}
 		}
 		List<(AnimationElement, AnimationStatesTimeline)> lines = <(AnimationElement, AnimationStatesTimeline)>[];
-		List<(AnimationElement, List<AnimationTrack>)> t5055_l = focused;
-		int t5056_n = t5055_l.length;
-		for (int t5057_i = 0; t5057_i < t5056_n; t5057_i++) {
-			(AnimationElement, List<AnimationTrack>) t5058_e = t5055_l[t5057_i];
-			AnimationElement element = t5058_e.$1;
-			List<AnimationTrack> tracks = t5058_e.$2;
+		List<(AnimationElement, List<AnimationTrack>)> t5074_l = focused;
+		int t5075_n = t5074_l.length;
+		for (int t5076_i = 0; t5076_i < t5075_n; t5076_i++) {
+			(AnimationElement, List<AnimationTrack>) t5077_e = t5074_l[t5076_i];
+			AnimationElement element = t5077_e.$1;
+			List<AnimationTrack> tracks = t5077_e.$2;
 			{
 				lines.add((element, AnimationStates.combine(tracks!)));
 			}
@@ -200,9 +200,9 @@ final class AnimationStates {
 			lowered = FocusLowering.dim(lowered, focus, scope!, overlays, animation.duration);
 			lowered = FocusLowering.light(lowered, focus, scope!, overlays, animation.duration);
 		}
-		DiagramAnimation t5059_new = animation.copy();
-		t5059_new.tracks = lowered;
-		return AnimationStates(t5059_new, overlays, focus);
+		DiagramAnimation t5078_new = animation.copy();
+		t5078_new.tracks = lowered;
+		return AnimationStates(t5078_new, overlays, focus);
 	}
 
 	static void addSpanning(List<StateOverlay> overlays, AnimationTrack track, Map<String, int> numbers, TimeSpan duration) {
@@ -212,14 +212,14 @@ final class AnimationStates {
 		AnimationStatesTimeline line = AnimationStates.before(AnimationStates.line(track), duration);
 		List<AnimationValue> values = AnimationStates.values(line);
 		AnimationElement owner = track.elements[0];
-		int t5060_s;
-		(String, int) t5061_t = ((t5060_s = track.property) == 14) ? ("group", 7) : ((t5060_s == 19) ? ("note", 13) : ("because", 8));
-		String? what = t5061_t.$1;
-		int kind = t5061_t.$2;
-		List<AnimationNote> t5062_l = AnimationStates.distinct<AnimationNote>(values, (AnimationValue value) => value is AnimationNote ? value as AnimationNote : null);
-		int t5063_n = t5062_l.length;
-		for (int t5064_i = 0; t5064_i < t5063_n; t5064_i++) {
-			AnimationNote note = t5062_l[t5064_i];
+		int t5079_s;
+		(String, int) t5080_t = ((t5079_s = track.property) == 14) ? ("group", 7) : ((t5079_s == 19) ? ("note", 13) : ("because", 8));
+		String? what = t5080_t.$1;
+		int kind = t5080_t.$2;
+		List<AnimationNote> t5081_l = AnimationStates.distinct<AnimationNote>(values, (AnimationValue value) => value is AnimationNote ? value as AnimationNote : null);
+		int t5082_n = t5081_l.length;
+		for (int t5083_i = 0; t5083_i < t5082_n; t5083_i++) {
+			AnimationNote note = t5081_l[t5083_i];
 			{
 				String key = "${owner.id}~${what!}";
 				int number = dictionaryGetValueOrDefault<String, int>(numbers, key, 0);
@@ -231,12 +231,12 @@ final class AnimationStates {
 				overlay.initial = line.initial == note;
 				bool shown = overlay.initial;
 				bool ever = shown;
-				List<(TimeSpan, AnimationValue)> t5065_l = line.changes;
-				int t5066_n = t5065_l.length;
-				for (int t5067_i = 0; t5067_i < t5066_n; t5067_i++) {
-					(TimeSpan, AnimationValue) t5068_e = t5065_l[t5067_i];
-					TimeSpan at = t5068_e.$1;
-					AnimationValue value = t5068_e.$2;
+				List<(TimeSpan, AnimationValue)> t5084_l = line.changes;
+				int t5085_n = t5084_l.length;
+				for (int t5086_i = 0; t5086_i < t5085_n; t5086_i++) {
+					(TimeSpan, AnimationValue) t5087_e = t5084_l[t5086_i];
+					TimeSpan at = t5087_e.$1;
+					AnimationValue value = t5087_e.$2;
 					{
 						bool now = value! == note;
 						if (now != shown) {
@@ -255,30 +255,30 @@ final class AnimationStates {
 
 	static AnimationStatesTimeline before(AnimationStatesTimeline line, TimeSpan duration) {
 		List<(TimeSpan, AnimationValue)> changes = <(TimeSpan, AnimationValue)>[];
-		List<(TimeSpan, AnimationValue)> t5069_l = line.changes;
-		int t5070_n = t5069_l.length;
-		for (int t5071_i = 0; t5071_i < t5070_n; t5071_i++) {
-			(TimeSpan, AnimationValue) t5072_e = t5069_l[t5071_i];
-			TimeSpan change_1 = t5072_e.$1;
-			AnimationValue change_2 = t5072_e.$2;
+		List<(TimeSpan, AnimationValue)> t5088_l = line.changes;
+		int t5089_n = t5088_l.length;
+		for (int t5090_i = 0; t5090_i < t5089_n; t5090_i++) {
+			(TimeSpan, AnimationValue) t5091_e = t5088_l[t5090_i];
+			TimeSpan change_1 = t5091_e.$1;
+			AnimationValue change_2 = t5091_e.$2;
 			{
 				if (TimeSpan.lessThan(change_1, duration)) {
 					changes.add((change_1, change_2));
 				}
 			}
 		}
-		AnimationStatesTimeline t5073_new = line.copy();
-		t5073_new.changes = changes;
-		return t5073_new;
+		AnimationStatesTimeline t5092_new = line.copy();
+		t5092_new.changes = changes;
+		return t5092_new;
 	}
 
 	static List<AnimationValue> values(AnimationStatesTimeline line) {
 		List<AnimationValue> values = <AnimationValue>[line.initial];
-		List<(TimeSpan, AnimationValue)> t5074_l = line.changes;
-		int t5075_n = t5074_l.length;
-		for (int t5076_i = 0; t5076_i < t5075_n; t5076_i++) {
-			(TimeSpan, AnimationValue) t5077_e = t5074_l[t5076_i];
-			AnimationValue value = t5077_e.$2;
+		List<(TimeSpan, AnimationValue)> t5093_l = line.changes;
+		int t5094_n = t5093_l.length;
+		for (int t5095_i = 0; t5095_i < t5094_n; t5095_i++) {
+			(TimeSpan, AnimationValue) t5096_e = t5093_l[t5095_i];
+			AnimationValue value = t5096_e.$2;
 			{
 				values.add(value!);
 			}
@@ -289,10 +289,10 @@ final class AnimationStates {
 	static List<T> distinct<T extends AnimationValue>(List<AnimationValue> values, T? Function(AnimationValue) pick) {
 		Set<T> seen = <T>{};
 		List<T> distinct = <T>[];
-		List<AnimationValue> t5078_l = values;
-		int t5079_n = t5078_l.length;
-		for (int t5080_i = 0; t5080_i < t5079_n; t5080_i++) {
-			AnimationValue value = t5078_l[t5080_i];
+		List<AnimationValue> t5097_l = values;
+		int t5098_n = t5097_l.length;
+		for (int t5099_i = 0; t5099_i < t5098_n; t5099_i++) {
+			AnimationValue value = t5097_l[t5099_i];
 			{
 				T? typed = null;
 				if (((typed = pick(value)) != null) && seen.add((typed as T))) {
@@ -309,12 +309,12 @@ final class AnimationStates {
 			(AnimationTrack, AnimationStatesTimeline)? spanning = null;
 			(AnimationTrack, AnimationStatesTimeline)? ended = null;
 			(AnimationTrack, AnimationStatesTimeline)? first = null;
-			List<(AnimationTrack, AnimationStatesTimeline)> t5082_l = lines;
-			int t5083_n = t5082_l.length;
-			for (int t5084_i = 0; t5084_i < t5083_n; t5084_i++) {
-				(AnimationTrack, AnimationStatesTimeline) t5085_e = t5082_l[t5084_i];
-				AnimationTrack line_1 = t5085_e.$1;
-				AnimationStatesTimeline line_2 = t5085_e.$2;
+			List<(AnimationTrack, AnimationStatesTimeline)> t5101_l = lines;
+			int t5102_n = t5101_l.length;
+			for (int t5103_i = 0; t5103_i < t5102_n; t5103_i++) {
+				(AnimationTrack, AnimationStatesTimeline) t5104_e = t5101_l[t5103_i];
+				AnimationTrack line_1 = t5104_e.$1;
+				AnimationStatesTimeline line_2 = t5104_e.$2;
 				{
 					AnimationTrack? track = line_1;
 					if (TimeSpan.lessThanOrEqual(track!.begin, time) && TimeSpan.lessThanOrEqual(time, track!.end)) {
@@ -329,10 +329,10 @@ final class AnimationStates {
 			}
 			return (spanning ?? (ended ?? first))!.$2.at(time);
 		}
-		List<AnimationTrack> t5086_l = tracks;
-		int t5087_n = t5086_l.length;
-		for (int t5088_i = 0; t5088_i < t5087_n; t5088_i++) {
-			AnimationTrack track = t5086_l[t5088_i];
+		List<AnimationTrack> t5105_l = tracks;
+		int t5106_n = t5105_l.length;
+		for (int t5107_i = 0; t5107_i < t5106_n; t5107_i++) {
+			AnimationTrack track = t5105_l[t5107_i];
 			{
 				lines.add((track, AnimationStates.line(track)));
 			}
@@ -342,17 +342,17 @@ final class AnimationStates {
 		}
 		Set<TimeSpan> seen = <TimeSpan>{};
 		List<TimeSpan> points = <TimeSpan>[];
-		List<(AnimationTrack, AnimationStatesTimeline)> t5089_l = lines;
-		int t5090_n = t5089_l.length;
-		for (int t5091_i = 0; t5091_i < t5090_n; t5091_i++) {
-			(AnimationTrack, AnimationStatesTimeline) t5092_e = t5089_l[t5091_i];
-			AnimationStatesTimeline line = t5092_e.$2;
+		List<(AnimationTrack, AnimationStatesTimeline)> t5108_l = lines;
+		int t5109_n = t5108_l.length;
+		for (int t5110_i = 0; t5110_i < t5109_n; t5110_i++) {
+			(AnimationTrack, AnimationStatesTimeline) t5111_e = t5108_l[t5110_i];
+			AnimationStatesTimeline line = t5111_e.$2;
 			{
-				List<(TimeSpan, AnimationValue)> t5093_l = line!.changes;
-				int t5094_n = t5093_l.length;
-				for (int t5095_i = 0; t5095_i < t5094_n; t5095_i++) {
-					(TimeSpan, AnimationValue) t5096_e = t5093_l[t5095_i];
-					TimeSpan at = t5096_e.$1;
+				List<(TimeSpan, AnimationValue)> t5112_l = line!.changes;
+				int t5113_n = t5112_l.length;
+				for (int t5114_i = 0; t5114_i < t5113_n; t5114_i++) {
+					(TimeSpan, AnimationValue) t5115_e = t5112_l[t5114_i];
+					TimeSpan at = t5115_e.$1;
 					{
 						if (seen.add(at)) {
 							points.add(at);
@@ -361,17 +361,17 @@ final class AnimationStates {
 				}
 			}
 		}
-		points.sort((TimeSpan t5097_a, TimeSpan t5098_b) => t5097_a.compareTo(t5098_b));
+		points.sort((TimeSpan t5116_a, TimeSpan t5117_b) => t5116_a.compareTo(t5117_b));
 		if (points.length == 0) {
 			return lines[0].$2;
 		}
 		AnimationValue initial = valueAt(points[0]);
 		List<(TimeSpan, AnimationValue)> changes = <(TimeSpan, AnimationValue)>[];
 		AnimationValue last = initial;
-		List<TimeSpan> t5099_l = points;
-		int t5100_n = t5099_l.length;
-		for (int t5101_i = 0; t5101_i < t5100_n; t5101_i++) {
-			TimeSpan point = t5099_l[t5101_i];
+		List<TimeSpan> t5118_l = points;
+		int t5119_n = t5118_l.length;
+		for (int t5120_i = 0; t5120_i < t5119_n; t5120_i++) {
+			TimeSpan point = t5118_l[t5120_i];
 			{
 				AnimationValue value = valueAt(TimeSpan.addition(point, TimeSpan.fromTicks(1)));
 				if (!(value == last)) {
@@ -387,10 +387,10 @@ final class AnimationStates {
 		List<AnimationKeyframe> keys = track.keyframes;
 		if (track.property == 18) {
 			List<AnimationKeyframe> replicas = <AnimationKeyframe>[];
-			List<AnimationKeyframe> t5102_l = keys;
-			int t5103_n = t5102_l.length;
-			for (int t5104_i = 0; t5104_i < t5103_n; t5104_i++) {
-				AnimationKeyframe k = t5102_l[t5104_i];
+			List<AnimationKeyframe> t5121_l = keys;
+			int t5122_n = t5121_l.length;
+			for (int t5123_i = 0; t5123_i < t5122_n; t5123_i++) {
+				AnimationKeyframe k = t5121_l[t5123_i];
 				{
 					if (k.value is AnimationNone) {
 						AnimationKeyframe one = k.copy();
@@ -415,8 +415,8 @@ final class AnimationStates {
 			AnimationMeter? from_3 = null;
 			AnimationMeter? to_3 = null;
 			AnimationCount? count = null;
-			AnimationValue t5106_s = key.value;
-			if (((from = t5106_s is AnimationNumber ? t5106_s as AnimationNumber : null) != null) && ((to = nextValue is AnimationNumber ? nextValue as AnimationNumber : null) != null)) {
+			AnimationValue t5125_s = key.value;
+			if (((from = t5125_s is AnimationNumber ? t5125_s as AnimationNumber : null) != null) && ((to = nextValue is AnimationNumber ? nextValue as AnimationNumber : null) != null)) {
 				TimeSpan stackSpan = TimeSpan.subtraction(next!.at, key.at);
 				int stacked = AnimationStates.rolls((to!.value - from!.value).abs(), stackSpan);
 				changes.add((key.at, from!));
@@ -424,7 +424,7 @@ final class AnimationStates {
 					double progress = LayeredDocument.easeAnimationEaseDouble(next!.ease, (j.toDouble()) / (stacked.toDouble()));
 					changes.add((TimeSpan.addition(key.at, TimeSpan.fromTicks((stackSpan.ticks * (j)) ~/ (stacked))), AnimationNumber(MathRound.roundIn(from!.value + ((to!.value - from!.value) * progress), 0, 1))));
 				}
-			} else if (((from_2 = t5106_s is AnimationCount ? t5106_s as AnimationCount : null) != null) && ((to_2 = nextValue is AnimationCount ? nextValue as AnimationCount : null) != null)) {
+			} else if (((from_2 = t5125_s is AnimationCount ? t5125_s as AnimationCount : null) != null) && ((to_2 = nextValue is AnimationCount ? nextValue as AnimationCount : null) != null)) {
 				int decimals = math.max(AnimationStates.decimals(from_2!.value), AnimationStates.decimals(to_2!.value));
 				TimeSpan span = TimeSpan.subtraction(next!.at, key.at);
 				int rolls = AnimationStates.rolls((to_2!.value - from_2!.value).abs() * JsMath.pow(10.0, decimals.toDouble()), span);
@@ -434,7 +434,7 @@ final class AnimationStates {
 					double value = from_2!.value + ((to_2!.value - from_2!.value) * progress);
 					changes.add((TimeSpan.addition(key.at, TimeSpan.fromTicks((span.ticks * (j)) ~/ (rolls))), AnimationStates.text(to_2!, value, decimals)));
 				}
-			} else if (((from_3 = t5106_s is AnimationMeter ? t5106_s as AnimationMeter : null) != null) && (((to_3 = nextValue is AnimationMeter ? nextValue as AnimationMeter : null) != null) && (from_3!.slots == to_3!.slots))) {
+			} else if (((from_3 = t5125_s is AnimationMeter ? t5125_s as AnimationMeter : null) != null) && (((to_3 = nextValue is AnimationMeter ? nextValue as AnimationMeter : null) != null) && (from_3!.slots == to_3!.slots))) {
 				TimeSpan meterSpan = TimeSpan.subtraction(next!.at, key.at);
 				int steps = AnimationStates.rolls((to_3!.value - from_3!.value).abs().toDouble(), meterSpan);
 				changes.add((key.at, from_3!));
@@ -443,7 +443,7 @@ final class AnimationStates {
 					int filled = MathRound.roundIn((from_3!.value.toDouble()) + (((to_3!.value - from_3!.value).toDouble()) * progress), 0, 1).toInt();
 					changes.add((TimeSpan.addition(key.at, TimeSpan.fromTicks((meterSpan.ticks * (j)) ~/ (steps))), AnimationMeter(filled, from_3!.slots)));
 				}
-			} else if ((count = t5106_s is AnimationCount ? t5106_s as AnimationCount : null) != null) {
+			} else if ((count = t5125_s is AnimationCount ? t5125_s as AnimationCount : null) != null) {
 				changes.add((key.at, AnimationStates.text(count!, count!.value, AnimationStates.decimals(count!.value))));
 			} else {
 				changes.add((key.at, key.value));
@@ -452,12 +452,12 @@ final class AnimationStates {
 		AnimationValue initial = changes[0].$2;
 		List<(TimeSpan, AnimationValue)> kept = <(TimeSpan, AnimationValue)>[];
 		AnimationValue last = initial;
-		List<(TimeSpan, AnimationValue)> t5107_l = changes;
-		int t5108_n = t5107_l.length;
-		for (int t5109_i = 0; t5109_i < t5108_n; t5109_i++) {
-			(TimeSpan, AnimationValue) t5110_e = t5107_l[t5109_i];
-			TimeSpan at = t5110_e.$1;
-			AnimationValue value = t5110_e.$2;
+		List<(TimeSpan, AnimationValue)> t5126_l = changes;
+		int t5127_n = t5126_l.length;
+		for (int t5128_i = 0; t5128_i < t5127_n; t5128_i++) {
+			(TimeSpan, AnimationValue) t5129_e = t5126_l[t5128_i];
+			TimeSpan at = t5129_e.$1;
+			AnimationValue value = t5129_e.$2;
 			{
 				if (!(value! == last)) {
 					kept.add((at, value!));
@@ -495,12 +495,12 @@ final class AnimationStates {
 			overlay.initial = shows(line.initial);
 			bool shown = overlay.initial;
 			bool ever = shown;
-			List<(TimeSpan, AnimationValue)> t5112_l = line.changes;
-			int t5113_n = t5112_l.length;
-			for (int t5114_i = 0; t5114_i < t5113_n; t5114_i++) {
-				(TimeSpan, AnimationValue) t5115_e = t5112_l[t5114_i];
-				TimeSpan at = t5115_e.$1;
-				AnimationValue value = t5115_e.$2;
+			List<(TimeSpan, AnimationValue)> t5131_l = line.changes;
+			int t5132_n = t5131_l.length;
+			for (int t5133_i = 0; t5133_i < t5132_n; t5133_i++) {
+				(TimeSpan, AnimationValue) t5134_e = t5131_l[t5133_i];
+				TimeSpan at = t5134_e.$1;
+				AnimationValue value = t5134_e.$2;
 				{
 					bool now = shows(value!);
 					if (now != shown) {
@@ -516,66 +516,66 @@ final class AnimationStates {
 		}
 		line = AnimationStates.before(line, duration);
 		List<AnimationValue> values = AnimationStates.values(line);
-		int t5116_p;
-		bool link = ((t5116_p = owner.kind) == 2) || (t5116_p == 4);
+		int t5135_p;
+		bool link = ((t5135_p = owner.kind) == 2) || (t5135_p == 4);
 		int counter = 0;
 		String name(String what) => "${owner.id}~${what}-${(counter++).toString()}";
 		if (property == 8) {
-			List<AnimationRoleValue> t5117_l = AnimationStates.distinct<AnimationRoleValue>(values, (AnimationValue value) => value is AnimationRoleValue ? value as AnimationRoleValue : null);
-			int t5118_n = t5117_l.length;
-			for (int t5119_i = 0; t5119_i < t5118_n; t5119_i++) {
-				AnimationRoleValue role = t5117_l[t5119_i];
+			List<AnimationRoleValue> t5136_l = AnimationStates.distinct<AnimationRoleValue>(values, (AnimationValue value) => value is AnimationRoleValue ? value as AnimationRoleValue : null);
+			int t5137_n = t5136_l.length;
+			for (int t5138_i = 0; t5138_i < t5137_n; t5138_i++) {
+				AnimationRoleValue role = t5136_l[t5138_i];
 				{
-					StateOverlay t5120_new = StateOverlay(name(link ? "link" : "mark"), owner, link ? 1 : 0);
-					t5120_new.role = role.role;
-					add(t5120_new, (AnimationValue v) => v == role);
+					StateOverlay t5139_new = StateOverlay(name(link ? "link" : "mark"), owner, link ? 1 : 0);
+					t5139_new.role = role.role;
+					add(t5139_new, (AnimationValue v) => v == role);
 				}
 			}
 		} else if ((property == 9) || (property == 10)) {
 			int kind = (property == 9) ? 4 : 5;
-			List<AnimationBadge> t5121_l = AnimationStates.distinct<AnimationBadge>(values, (AnimationValue value) => value is AnimationBadge ? value as AnimationBadge : null);
-			int t5122_n = t5121_l.length;
-			for (int t5123_i = 0; t5123_i < t5122_n; t5123_i++) {
-				AnimationBadge badge = t5121_l[t5123_i];
+			List<AnimationBadge> t5140_l = AnimationStates.distinct<AnimationBadge>(values, (AnimationValue value) => value is AnimationBadge ? value as AnimationBadge : null);
+			int t5141_n = t5140_l.length;
+			for (int t5142_i = 0; t5142_i < t5141_n; t5142_i++) {
+				AnimationBadge badge = t5140_l[t5142_i];
 				{
-					StateOverlay t5124_new = StateOverlay(name((property == 9) ? "badge" : "count"), owner, kind);
-					t5124_new.role = badge.role;
-					t5124_new.text = badge.text;
-					add(t5124_new, (AnimationValue v) => v == badge);
+					StateOverlay t5143_new = StateOverlay(name((property == 9) ? "badge" : "count"), owner, kind);
+					t5143_new.role = badge.role;
+					t5143_new.text = badge.text;
+					add(t5143_new, (AnimationValue v) => v == badge);
 				}
 			}
 		} else if (property == 13) {
-			List<AnimationNote> t5125_l = AnimationStates.distinct<AnimationNote>(values, (AnimationValue value) => value is AnimationNote ? value as AnimationNote : null);
-			int t5126_n = t5125_l.length;
-			for (int t5127_i = 0; t5127_i < t5126_n; t5127_i++) {
-				AnimationNote note = t5125_l[t5127_i];
+			List<AnimationNote> t5144_l = AnimationStates.distinct<AnimationNote>(values, (AnimationValue value) => value is AnimationNote ? value as AnimationNote : null);
+			int t5145_n = t5144_l.length;
+			for (int t5146_i = 0; t5146_i < t5145_n; t5146_i++) {
+				AnimationNote note = t5144_l[t5146_i];
 				{
-					StateOverlay t5128_new = StateOverlay(name("callout"), owner, 6);
-					t5128_new.role = note.role;
-					t5128_new.text = note.text;
-					add(t5128_new, (AnimationValue v) => v == note);
+					StateOverlay t5147_new = StateOverlay(name("callout"), owner, 6);
+					t5147_new.role = note.role;
+					t5147_new.text = note.text;
+					add(t5147_new, (AnimationValue v) => v == note);
 				}
 			}
 		} else if (property == 23) {
-			List<AnimationText> t5129_l = AnimationStates.distinct<AnimationText>(values, (AnimationValue value) => value is AnimationText ? value as AnimationText : null);
-			int t5130_n = t5129_l.length;
-			for (int t5131_i = 0; t5131_i < t5130_n; t5131_i++) {
-				AnimationText text = t5129_l[t5131_i];
+			List<AnimationText> t5148_l = AnimationStates.distinct<AnimationText>(values, (AnimationValue value) => value is AnimationText ? value as AnimationText : null);
+			int t5149_n = t5148_l.length;
+			for (int t5150_i = 0; t5150_i < t5149_n; t5150_i++) {
+				AnimationText text = t5148_l[t5150_i];
 				{
-					StateOverlay t5132_new = StateOverlay(name("text"), owner, 15);
-					t5132_new.text = text.text;
-					add(t5132_new, (AnimationValue v) => v == text);
+					StateOverlay t5151_new = StateOverlay(name("text"), owner, 15);
+					t5151_new.text = text.text;
+					add(t5151_new, (AnimationValue v) => v == text);
 				}
 			}
 		} else if (property == 24) {
-			List<AnimationNumber> t5133_l = AnimationStates.distinct<AnimationNumber>(values, (AnimationValue value) => value is AnimationNumber ? value as AnimationNumber : null);
-			int t5134_n = t5133_l.length;
-			for (int t5135_i = 0; t5135_i < t5134_n; t5135_i++) {
-				AnimationNumber caret = t5133_l[t5135_i];
+			List<AnimationNumber> t5152_l = AnimationStates.distinct<AnimationNumber>(values, (AnimationValue value) => value is AnimationNumber ? value as AnimationNumber : null);
+			int t5153_n = t5152_l.length;
+			for (int t5154_i = 0; t5154_i < t5153_n; t5154_i++) {
+				AnimationNumber caret = t5152_l[t5154_i];
 				{
-					StateOverlay t5136_new = StateOverlay(name("caret"), owner, 16);
-					t5136_new.characters = caret.value.toInt();
-					add(t5136_new, (AnimationValue v) => v == caret);
+					StateOverlay t5155_new = StateOverlay(name("caret"), owner, 16);
+					t5155_new.characters = caret.value.toInt();
+					add(t5155_new, (AnimationValue v) => v == caret);
 				}
 			}
 		} else if ((property == 16) || (property == 17)) {
@@ -583,10 +583,10 @@ final class AnimationStates {
 			add(StateOverlay(name(cut ? "cut" : "ghost"), owner, cut ? 9 : 10), (AnimationValue v) => v is AnimationOn);
 		} else if (property == 18) {
 			List<int> numbers = <int>[];
-			List<AnimationValue> t5137_l = values;
-			int t5138_n = t5137_l.length;
-			for (int t5139_i = 0; t5139_i < t5138_n; t5139_i++) {
-				AnimationValue value = t5137_l[t5139_i];
+			List<AnimationValue> t5156_l = values;
+			int t5157_n = t5156_l.length;
+			for (int t5158_i = 0; t5158_i < t5157_n; t5158_i++) {
+				AnimationValue value = t5156_l[t5158_i];
 				{
 					AnimationNumber? n = null;
 					if ((n = value is AnimationNumber ? value as AnimationNumber : null) != null) {
@@ -595,36 +595,36 @@ final class AnimationStates {
 				}
 			}
 			int most = numbers[0];
-			List<int> t5140_l = numbers;
-			int t5141_n = t5140_l.length;
-			for (int t5142_i = 0; t5142_i < t5141_n; t5142_i++) {
-				int number = t5140_l[t5142_i];
+			List<int> t5159_l = numbers;
+			int t5160_n = t5159_l.length;
+			for (int t5161_i = 0; t5161_i < t5160_n; t5161_i++) {
+				int number = t5159_l[t5161_i];
 				{
 					most = math.max(most, number);
 				}
 			}
 			for (int copy = 1; copy <= math.min(most - 1, 3); copy++) {
 				int place = copy;
-				StateOverlay t5143_new = StateOverlay(name("replica"), owner, 11);
-				t5143_new.slot = place;
-				add(t5143_new, (AnimationValue v) {
+				StateOverlay t5162_new = StateOverlay(name("replica"), owner, 11);
+				t5162_new.slot = place;
+				add(t5162_new, (AnimationValue v) {
 					AnimationNumber? n = null;
 					return ((n = v is AnimationNumber ? v as AnimationNumber : null) != null) && (n!.value > (place.toDouble()));
 				});
 			}
 			Set<int> tags = <int>{};
-			List<int> t5144_l = numbers;
-			int t5145_n = t5144_l.length;
-			for (int t5146_i = 0; t5146_i < t5145_n; t5146_i++) {
-				int number = t5144_l[t5146_i];
+			List<int> t5163_l = numbers;
+			int t5164_n = t5163_l.length;
+			for (int t5165_i = 0; t5165_i < t5164_n; t5165_i++) {
+				int number = t5163_l[t5165_i];
 				{
 					if ((number <= 1) || (!tags.add(number))) {
 						continue;
 					}
 					int tag = number;
-					StateOverlay t5147_new = StateOverlay(name("replicas"), owner, 12);
-					t5147_new.text = "\u00d7${tag.toString()}";
-					add(t5147_new, (AnimationValue v) {
+					StateOverlay t5166_new = StateOverlay(name("replicas"), owner, 12);
+					t5166_new.text = "\u00d7${tag.toString()}";
+					add(t5166_new, (AnimationValue v) {
 						AnimationNumber? n = null;
 						return ((n = v is AnimationNumber ? v as AnimationNumber : null) != null) && ((n!.value.toInt()) == tag);
 					});
@@ -632,29 +632,29 @@ final class AnimationStates {
 			}
 		} else {
 			Set<int> sizes = <int>{};
-			List<AnimationValue> t5148_l = values;
-			int t5149_n = t5148_l.length;
-			for (int t5150_i = 0; t5150_i < t5149_n; t5150_i++) {
-				AnimationValue value = t5148_l[t5150_i];
+			List<AnimationValue> t5167_l = values;
+			int t5168_n = t5167_l.length;
+			for (int t5169_i = 0; t5169_i < t5168_n; t5169_i++) {
+				AnimationValue value = t5167_l[t5169_i];
 				{
 					AnimationMeter? meter = null;
 					if (((meter = value is AnimationMeter ? value as AnimationMeter : null) == null) || (!sizes.add(meter!.slots))) {
 						continue;
 					}
 					int slots = meter!.slots;
-					StateOverlay t5151_new = StateOverlay(name("meter"), owner, 2);
-					t5151_new.slots = slots;
-					add(t5151_new, (AnimationValue v) {
+					StateOverlay t5170_new = StateOverlay(name("meter"), owner, 2);
+					t5170_new.slots = slots;
+					add(t5170_new, (AnimationValue v) {
 						AnimationMeter? m = null;
 						return ((m = v is AnimationMeter ? v as AnimationMeter : null) != null) && (m!.slots == slots);
 					});
 					for (int slot = 1; slot <= slots; slot++) {
 						int place = slot;
-						StateOverlay t5152_new = StateOverlay(name("slot"), owner, 3);
-						t5152_new.slots = slots;
-						t5152_new.slot = slot;
-						t5152_new.role = ((slot * 4) > (slots * 3)) ? 2 : 3;
-						add(t5152_new, (AnimationValue v) {
+						StateOverlay t5171_new = StateOverlay(name("slot"), owner, 3);
+						t5171_new.slots = slots;
+						t5171_new.slot = slot;
+						t5171_new.role = ((slot * 4) > (slots * 3)) ? 2 : 3;
+						add(t5171_new, (AnimationValue v) {
 							AnimationMeter? m = null;
 							return (((m = v is AnimationMeter ? v as AnimationMeter : null) != null) && (m!.slots == slots)) && (m!.value >= place);
 						});
@@ -671,12 +671,12 @@ final class AnimationStates {
 		}
 		List<AnimationKeyframe> keys = <AnimationKeyframe>[];
 		bool shown = overlay.initial;
-		List<(TimeSpan, bool)> t5153_l = overlay.changes;
-		int t5154_n = t5153_l.length;
-		for (int t5155_i = 0; t5155_i < t5154_n; t5155_i++) {
-			(TimeSpan, bool) t5156_e = t5153_l[t5155_i];
-			TimeSpan at = t5156_e.$1;
-			bool now = t5156_e.$2;
+		List<(TimeSpan, bool)> t5172_l = overlay.changes;
+		int t5173_n = t5172_l.length;
+		for (int t5174_i = 0; t5174_i < t5173_n; t5174_i++) {
+			(TimeSpan, bool) t5175_e = t5172_l[t5174_i];
+			TimeSpan at = t5175_e.$1;
+			bool now = t5175_e.$2;
 			{
 				if ((keys.length > 0) && TimeSpan.lessThanOrEqual(at, keys[keys.length - 1].at)) {
 					AnimationKeyframe merged = keys[keys.length - 1].copy();
@@ -690,13 +690,13 @@ final class AnimationStates {
 			}
 		}
 		AnimationElement element = AnimationElement.ofStringAnimationElementKind(overlay.id, 5);
-		AnimationTrack t5157_new = AnimationTrack();
-		t5157_new.target = overlay.id;
-		t5157_new.elements = <AnimationElement>[element];
-		t5157_new.property = 0;
-		t5157_new.keyframes = keys;
-		t5157_new.begin = keys[0].at;
-		t5157_new.end = keys[keys.length - 1].at;
-		return t5157_new;
+		AnimationTrack t5176_new = AnimationTrack();
+		t5176_new.target = overlay.id;
+		t5176_new.elements = <AnimationElement>[element];
+		t5176_new.property = 0;
+		t5176_new.keyframes = keys;
+		t5176_new.begin = keys[0].at;
+		t5176_new.end = keys[keys.length - 1].at;
+		return t5176_new;
 	}
 }

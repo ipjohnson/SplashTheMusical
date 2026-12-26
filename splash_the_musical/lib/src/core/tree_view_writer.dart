@@ -30,10 +30,10 @@ abstract final class TreeViewWriter {
 		String written = TreeViewWriter.indented(header, document, false);
 		if (!TreeViewWriter.readsAsIndented(written, null)) {
 			StringBuffer boxed = (StringBuffer()..write(header ?? ""));
-			List<TreeViewNode> t16154_l = document.nodes;
-			int t16155_n = t16154_l.length;
-			for (int t16156_i = 0; t16156_i < t16155_n; t16156_i++) {
-				TreeViewNode node = t16154_l[t16156_i];
+			List<TreeViewNode> t16323_l = document.nodes;
+			int t16324_n = t16323_l.length;
+			for (int t16325_i = 0; t16325_i < t16324_n; t16325_i++) {
+				TreeViewNode node = t16323_l[t16325_i];
 				{
 					TreeViewWriter.writeBoxed(boxed, node, 0);
 				}
@@ -51,16 +51,16 @@ abstract final class TreeViewWriter {
 	}
 
 	static bool isBare(String token, String annotations) {
-		int t16157_p = 0;
-		return (((((((token.length > 0) && (TreeViewLexer.bareName(chars("${token}${annotations}"), 0, "${token}${annotations}".length) == token.length)) && (!(((t16157_p = token.codeUnitAt(token.length - 1)) == 32) || (t16157_p == 9)))) && (!token.startsWith("treeView-beta"))) && (!token.startsWith("%%"))) && (CommonTerminals.title(chars(token), 0, token.length) == 0)) && (CommonTerminals.accTitle(chars(token), 0, token.length) == 0)) && (CommonTerminals.accDescr(chars(token), 0, token.length) == 0);
+		int t16326_p = 0;
+		return (((((((token.length > 0) && (TreeViewLexer.bareName(chars("${token}${annotations}"), 0, "${token}${annotations}".length) == token.length)) && (!(((t16326_p = token.codeUnitAt(token.length - 1)) == 32) || (t16326_p == 9)))) && (!token.startsWith("treeView-beta"))) && (!token.startsWith("%%"))) && (CommonTerminals.title(chars(token), 0, token.length) == 0)) && (CommonTerminals.accTitle(chars(token), 0, token.length) == 0)) && (CommonTerminals.accDescr(chars(token), 0, token.length) == 0);
 	}
 
 	static String indented(StringBuffer header, TreeViewDocument document, bool preferQuotes) {
 		StringBuffer output = (StringBuffer()..write(header ?? ""));
-		List<TreeViewNode> t16158_l = document.nodes;
-		int t16159_n = t16158_l.length;
-		for (int t16160_i = 0; t16160_i < t16159_n; t16160_i++) {
-			TreeViewNode node = t16158_l[t16160_i];
+		List<TreeViewNode> t16327_l = document.nodes;
+		int t16328_n = t16327_l.length;
+		for (int t16329_i = 0; t16329_i < t16328_n; t16329_i++) {
+			TreeViewNode node = t16327_l[t16329_i];
 			{
 				TreeViewWriter.writeIndented(output, node, 0, preferQuotes);
 			}
@@ -76,10 +76,10 @@ abstract final class TreeViewWriter {
 			(output..write("    " ?? ""));
 		}
 		TreeViewWriter.writeRow(output, node, preferQuotes);
-		List<TreeViewNode> t16161_l = node.children;
-		int t16162_n = t16161_l.length;
-		for (int t16163_i = 0; t16163_i < t16162_n; t16163_i++) {
-			TreeViewNode child = t16161_l[t16163_i];
+		List<TreeViewNode> t16330_l = node.children;
+		int t16331_n = t16330_l.length;
+		for (int t16332_i = 0; t16332_i < t16331_n; t16332_i++) {
+			TreeViewNode child = t16330_l[t16332_i];
 			{
 				TreeViewWriter.writeIndented(output, child, depth + 1, preferQuotes);
 			}
@@ -94,10 +94,10 @@ abstract final class TreeViewWriter {
 			(output..write("\u251c\u2500\u2500 " ?? ""));
 		}
 		TreeViewWriter.writeRow(output, node, true);
-		List<TreeViewNode> t16164_l = node.children;
-		int t16165_n = t16164_l.length;
-		for (int t16166_i = 0; t16166_i < t16165_n; t16166_i++) {
-			TreeViewNode child = t16164_l[t16166_i];
+		List<TreeViewNode> t16333_l = node.children;
+		int t16334_n = t16333_l.length;
+		for (int t16335_i = 0; t16335_i < t16334_n; t16335_i++) {
+			TreeViewNode child = t16333_l[t16335_i];
 			{
 				TreeViewWriter.writeBoxed(output, child, depth + 1);
 			}
@@ -105,8 +105,8 @@ abstract final class TreeViewWriter {
 	}
 
 	static void writeRow(StringBuffer output, TreeViewNode node, bool preferQuotes) {
-		String t16167_b = node.name;
-		if (t16167_b == null) {
+		String t16336_b = node.name;
+		if (t16336_b == null) {
 			throw ArgumentError("ArgumentNullException: node.Name");
 		}
 		String name = node.name;
@@ -164,26 +164,26 @@ abstract final class TreeViewWriter {
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
 			List<String?> error = List<String?>.filled(1, null);
-			int t16175_p = prepared.asSpan();
-			Uint16List t16172_a = prepared._items ?? emptyU16;
-			int t16173_o = t16175_p ~/ 67108864;
-			int t16174_n = t16175_p % 67108864;
-			if (!TreeViewBoxDrawing.convert(t16172_a, t16173_o, t16174_n, converted, lines, error)) {
+			int t16344_p = prepared.asSpan();
+			Uint16List t16341_a = prepared._items ?? emptyU16;
+			int t16342_o = t16344_p ~/ 67108864;
+			int t16343_n = t16344_p % 67108864;
+			if (!TreeViewBoxDrawing.convert(t16341_a, t16342_o, t16343_n, converted, lines, error)) {
 				return indented == null;
 			}
 			if ((indented == null) || (error[0] != null)) {
 				return false;
 			}
 			FlowchartText.prepare(chars(indented!), 0, indented!.length, expected, false, false);
-			int t16179_p = converted.asSpan();
-			Uint16List t16176_a = converted._items ?? emptyU16;
-			int t16177_o = t16179_p ~/ 67108864;
-			int t16178_n = t16179_p % 67108864;
-			int t16183_p = expected.asSpan();
-			Uint16List t16180_a = expected._items ?? emptyU16;
-			int t16181_o = t16183_p ~/ 67108864;
-			int t16182_n = t16183_p % 67108864;
-			return CharSpan.sequenceEqual(t16176_a, t16177_o, t16178_n, t16180_a, t16181_o, t16182_n);
+			int t16348_p = converted.asSpan();
+			Uint16List t16345_a = converted._items ?? emptyU16;
+			int t16346_o = t16348_p ~/ 67108864;
+			int t16347_n = t16348_p % 67108864;
+			int t16352_p = expected.asSpan();
+			Uint16List t16349_a = expected._items ?? emptyU16;
+			int t16350_o = t16352_p ~/ 67108864;
+			int t16351_n = t16352_p % 67108864;
+			return CharSpan.sequenceEqual(t16345_a, t16346_o, t16347_n, t16349_a, t16350_o, t16351_n);
 		} finally {
 			prepared.dispose();
 			expected.dispose();
@@ -205,15 +205,15 @@ abstract final class TreeViewWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t16189_b = length != statement.length;
-			if (!t16189_b) {
-				int t16188_p = read.asSpan();
-				Uint16List t16185_a = read._items ?? emptyU16;
-				int t16186_o = t16188_p ~/ 67108864;
-				int t16187_n = t16188_p % 67108864;
-				t16189_b = !CharSpan.sequenceEqual(t16185_a, t16186_o, t16187_n, chars(value), 0, value.length);
+			bool t16358_b = length != statement.length;
+			if (!t16358_b) {
+				int t16357_p = read.asSpan();
+				Uint16List t16354_a = read._items ?? emptyU16;
+				int t16355_o = t16357_p ~/ 67108864;
+				int t16356_n = t16357_p % 67108864;
+				t16358_b = !CharSpan.sequenceEqual(t16354_a, t16355_o, t16356_n, chars(value), 0, value.length);
 			}
-			if (t16189_b) {
+			if (t16358_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {
@@ -226,16 +226,16 @@ abstract final class TreeViewWriter {
 		PooledChars restored = PooledChars.ofInt(text.length + 1);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t16194_p = prepared.asSpan();
-			Uint16List t16191_a = prepared._items ?? emptyU16;
-			int t16192_o = t16194_p ~/ 67108864;
-			int t16193_n = t16194_p % 67108864;
-			FlowchartText.restore(t16191_a, t16192_o, t16193_n, restored);
-			int t16198_p = restored.asSpan();
-			Uint16List t16195_a = restored._items ?? emptyU16;
-			int t16196_o = t16198_p ~/ 67108864;
-			int t16197_n = t16198_p % 67108864;
-			return CharSpan.sequenceEqual(t16195_a, t16196_o, t16197_n, chars("${text}\n"), 0, "${text}\n".length);
+			int t16363_p = prepared.asSpan();
+			Uint16List t16360_a = prepared._items ?? emptyU16;
+			int t16361_o = t16363_p ~/ 67108864;
+			int t16362_n = t16363_p % 67108864;
+			FlowchartText.restore(t16360_a, t16361_o, t16362_n, restored);
+			int t16367_p = restored.asSpan();
+			Uint16List t16364_a = restored._items ?? emptyU16;
+			int t16365_o = t16367_p ~/ 67108864;
+			int t16366_n = t16367_p % 67108864;
+			return CharSpan.sequenceEqual(t16364_a, t16365_o, t16366_n, chars("${text}\n"), 0, "${text}\n".length);
 		} finally {
 			prepared.dispose();
 			restored.dispose();

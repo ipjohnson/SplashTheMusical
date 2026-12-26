@@ -20,16 +20,16 @@ final class CynefinParser {
 	PooledChars _restored = PooledChars();
 
 	CynefinParser.ofCharSpanCynefinTokenSpanDiagramParseContextCynefinDocument(Uint16List text_a, int text_o, int text_n, List<CynefinToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, CynefinDocument document) {
-		int t8430_o = text_o;
-		int t8431_n = text_n;
+		int t8482_o = text_o;
+		int t8483_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t8430_o;
-		this._text_n = t8431_n;
-		int t8432_o = tokens_o;
-		int t8433_n = tokens_n;
+		this._text_o = t8482_o;
+		this._text_n = t8483_n;
+		int t8484_o = tokens_o;
+		int t8485_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t8432_o;
-		this._tokens_n = t8433_n;
+		this._tokens_o = t8484_o;
+		this._tokens_n = t8485_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanResourceLimits(text_a, text_o, text_n, context.limits);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -67,21 +67,21 @@ final class CynefinParser {
 		PooledList<CynefinToken> tokens = PooledList<CynefinToken>.ofInt(32);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t8438_p = text.asSpan();
-			Uint16List t8435_a = text._items ?? emptyU16;
-			int t8436_o = t8438_p ~/ 67108864;
-			int t8437_n = t8438_p % 67108864;
-			String? lexerError = CynefinLexer.lex(t8435_a, t8436_o, t8437_n, 0, tokens);
+			int t8490_p = text.asSpan();
+			Uint16List t8487_a = text._items ?? emptyU16;
+			int t8488_o = t8490_p ~/ 67108864;
+			int t8489_n = t8490_p % 67108864;
+			String? lexerError = CynefinLexer.lex(t8487_a, t8488_o, t8489_n, 0, tokens);
 			CynefinDocument document = CynefinDocument();
-			int t8442_p = text.asSpan();
-			Uint16List t8439_a = text._items ?? emptyU16;
-			int t8440_o = t8442_p ~/ 67108864;
-			int t8441_n = t8442_p % 67108864;
-			int t8446_p = tokens.asSpan();
-			List<CynefinToken?> t8443_a = tokens._items ?? (const <CynefinToken?>[]);
-			int t8444_o = t8446_p ~/ 67108864;
-			int t8445_n = t8446_p % 67108864;
-			CynefinParser parser = CynefinParser.ofCharSpanCynefinTokenSpanDiagramParseContextCynefinDocument(t8439_a, t8440_o, t8441_n, t8443_a, t8444_o, t8445_n, context, document);
+			int t8494_p = text.asSpan();
+			Uint16List t8491_a = text._items ?? emptyU16;
+			int t8492_o = t8494_p ~/ 67108864;
+			int t8493_n = t8494_p % 67108864;
+			int t8498_p = tokens.asSpan();
+			List<CynefinToken?> t8495_a = tokens._items ?? (const <CynefinToken?>[]);
+			int t8496_o = t8498_p ~/ 67108864;
+			int t8497_n = t8498_p % 67108864;
+			CynefinParser parser = CynefinParser.ofCharSpanCynefinTokenSpanDiagramParseContextCynefinDocument(t8491_a, t8492_o, t8493_n, t8495_a, t8496_o, t8497_n, context, document);
 			try {
 				if ((!parser.parseCynefin()) || (lexerError != null)) {
 					parser.report(source_a, source_o, source_n, context, lexerError);
@@ -122,25 +122,25 @@ final class CynefinParser {
 
 	bool parseCynefin() {
 		this.skipNewLines();
-		int t8448_p;
-		if (!(((t8448_p = this.peek) == 1) || (t8448_p == 0))) {
+		int t8500_p;
+		if (!(((t8500_p = this.peek) == 1) || (t8500_p == 0))) {
 			return this.fail("Expecting: one of these possible Token sequences:\n  1. [cynefin-beta]\n  2. [cynefin-beta:]\nbut found:");
 		}
 		this.take();
 		while (true) {
-			int t8449_s = this.peek;
-			if (t8449_s == 9) {
+			int t8501_s = this.peek;
+			if (t8501_s == 9) {
 				this.take();
 				continue;
-			} else if (((t8449_s == 5) || (t8449_s == 6)) || (t8449_s == 7)) {
+			} else if (((t8501_s == 5) || (t8501_s == 6)) || (t8501_s == 7)) {
 				if (!this.parseTitleOrAccessibility()) {
 					return false;
 				}
-			} else if ((t8449_s == 4) && ((this.peekAt(1) == 2) && this.isTransition())) {
+			} else if ((t8501_s == 4) && ((this.peekAt(1) == 2) && this.isTransition())) {
 				this.parseTransition();
-			} else if (t8449_s == 4) {
+			} else if (t8501_s == 4) {
 				this.parseDomainBlock();
-			} else if (t8449_s == 10) {
+			} else if (t8501_s == 10) {
 				return true;
 			} else {
 				return this.fail("Expecting end of file but found");
@@ -156,11 +156,11 @@ final class CynefinParser {
 		int text_o = this._text_o + token.start;
 		int text_n = token.length;
 		this._value.truncate(0);
-		int t8450_s = token.kind;
-		if (t8450_s == 5) {
+		int t8502_s = token.kind;
+		if (t8502_s == 5) {
 			CommonTerminals.accDescrValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityDescription = this.store();
-		} else if (t8450_s == 6) {
+		} else if (t8502_s == 6) {
 			CommonTerminals.accTitleValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityTitle = this.store();
 		} else {
@@ -200,11 +200,11 @@ final class CynefinParser {
 			label = this.stringValue(this.take());
 		}
 		this.skipNewLines();
-		CynefinTransition t8451_new = CynefinTransition();
-		t8451_new.from = from;
-		t8451_new.to = to;
-		t8451_new.label = label;
-		this._document.transitions.add(t8451_new);
+		CynefinTransition t8503_new = CynefinTransition();
+		t8503_new.from = from;
+		t8503_new.to = to;
+		t8503_new.label = label;
+		this._document.transitions.add(t8503_new);
 		this._guard.elements(++this._elements, this._cursor);
 	}
 
@@ -245,11 +245,11 @@ final class CynefinParser {
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(value_a, value_o, value_n, this._restored);
-		int t8455_p = this._restored.asSpan();
-		Uint16List t8452_a = this._restored._items ?? emptyU16;
-		int t8453_o = t8455_p ~/ 67108864;
-		int t8454_n = t8455_p % 67108864;
-		return String.fromCharCodes(t8452_a, t8453_o, t8453_o + t8454_n);
+		int t8507_p = this._restored.asSpan();
+		Uint16List t8504_a = this._restored._items ?? emptyU16;
+		int t8505_o = t8507_p ~/ 67108864;
+		int t8506_n = t8507_p % 67108864;
+		return String.fromCharCodes(t8504_a, t8505_o, t8505_o + t8506_n);
 	}
 
 	bool fail(String message) {
@@ -264,9 +264,9 @@ final class CynefinParser {
 		String? parserError = null;
 		if (this._error != null) {
 			CynefinToken token = this.tokens_a[this._tokens_o + this._errorAt]!;
-			(int, int) t8456_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
-			int line = t8456_t.$1;
-			int column = t8456_t.$2;
+			(int, int) t8508_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
+			int line = t8508_t.$1;
+			int column = t8508_t.$2;
 			String image = (token.kind == 10) ? "EOF" : (String.fromCharCodes(this.text_a, this._text_o + token.start, (this._text_o + token.start) + token.length));
 			parserError = "Parse error on line ${line}, column ${column}: ${this._error!} `${image}`.";
 		}

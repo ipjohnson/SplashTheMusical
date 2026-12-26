@@ -24,55 +24,55 @@ final class SwimlaneRouterRouter {
 
 	SwimlaneRouterRouter(SwimlaneGraph layout, String direction) {
 		this._layout = layout;
-		List<SwimlaneEdge> t2585_l = layout.edges;
-		int t2586_n = t2585_l.length;
-		for (int t2587_i = 0; t2587_i < t2586_n; t2587_i++) {
-			SwimlaneEdge oe = t2585_l[t2587_i];
+		List<SwimlaneEdge> t2586_l = layout.edges;
+		int t2587_n = t2586_l.length;
+		for (int t2588_i = 0; t2588_i < t2587_n; t2588_i++) {
+			SwimlaneEdge oe = t2586_l[t2588_i];
 			{
 				if (oe.isLayoutOnly) {
 					continue;
 				}
-				SwimlaneRouterRoutingEdge t2588_new = SwimlaneRouterRoutingEdge();
-				t2588_new.original = oe;
-				t2588_new.points = oe.points;
-				this._edges.add(t2588_new);
+				SwimlaneRouterRoutingEdge t2589_new = SwimlaneRouterRoutingEdge();
+				t2589_new.original = oe;
+				t2589_new.points = oe.points;
+				this._edges.add(t2589_new);
 			}
 		}
 		this._edgeSegmentIndices = List<List<int>?>.filled(this._edges.length, null);
 		this._isLR = direction == "LR";
 		List<SwimlaneNode> nodes = layout.nodes;
-		List<SwimlaneNode> t2589_l = nodes;
-		int t2590_n = t2589_l.length;
-		for (int t2591_i = 0; t2591_i < t2590_n; t2591_i++) {
-			SwimlaneNode n = t2589_l[t2591_i];
+		List<SwimlaneNode> t2590_l = nodes;
+		int t2591_n = t2590_l.length;
+		for (int t2592_i = 0; t2592_i < t2591_n; t2592_i++) {
+			SwimlaneNode n = t2590_l[t2592_i];
 			{
 				this._nodeById[n.id] = n;
 			}
 		}
 		SwimlaneLanes laneModel = SwimlaneLanes(nodes);
 		List<SwimlaneNode> laneGroups = <SwimlaneNode>[];
-		List<SwimlaneNode> t2592_l = nodes;
-		int t2593_n = t2592_l.length;
-		for (int t2594_i = 0; t2594_i < t2593_n; t2594_i++) {
-			SwimlaneNode n = t2592_l[t2594_i];
+		List<SwimlaneNode> t2593_l = nodes;
+		int t2594_n = t2593_l.length;
+		for (int t2595_i = 0; t2595_i < t2594_n; t2595_i++) {
+			SwimlaneNode n = t2593_l[t2595_i];
 			{
 				if (laneModel.isLane(n.id)) {
 					laneGroups.add(n);
 				}
 			}
 		}
-		List<SwimlaneNode> t2595_l = laneGroups;
-		int t2596_n = t2595_l.length;
-		for (int t2597_i = 0; t2597_i < t2596_n; t2597_i++) {
-			SwimlaneNode group = t2595_l[t2597_i];
+		List<SwimlaneNode> t2596_l = laneGroups;
+		int t2597_n = t2596_l.length;
+		for (int t2598_i = 0; t2598_i < t2597_n; t2598_i++) {
+			SwimlaneNode group = t2596_l[t2598_i];
 			{
 				this.assignLane(group, group.id, <SwimlaneNode>{});
 			}
 		}
-		List<SwimlaneNode> t2598_l = nodes;
-		int t2599_n = t2598_l.length;
-		for (int t2600_i = 0; t2600_i < t2599_n; t2600_i++) {
-			SwimlaneNode n = t2598_l[t2600_i];
+		List<SwimlaneNode> t2599_l = nodes;
+		int t2600_n = t2599_l.length;
+		for (int t2601_i = 0; t2601_i < t2600_n; t2601_i++) {
+			SwimlaneNode n = t2599_l[t2601_i];
 			{
 				if (n.isGroup || n.isEdgeLabel) {
 					continue;
@@ -90,20 +90,20 @@ final class SwimlaneRouterRouter {
 		this._laneByNodeId[n.id] = lane;
 		path.add(n);
 		List<SwimlaneNode> children = <SwimlaneNode>[];
-		List<SwimlaneNode> t2601_l = this._layout.nodes;
-		int t2602_n = t2601_l.length;
-		for (int t2603_i = 0; t2603_i < t2602_n; t2603_i++) {
-			SwimlaneNode c = t2601_l[t2603_i];
+		List<SwimlaneNode> t2602_l = this._layout.nodes;
+		int t2603_n = t2602_l.length;
+		for (int t2604_i = 0; t2604_i < t2603_n; t2604_i++) {
+			SwimlaneNode c = t2602_l[t2604_i];
 			{
 				if (c.parentId == n.id) {
 					children.add(c);
 				}
 			}
 		}
-		List<SwimlaneNode> t2604_l = children;
-		int t2605_n = t2604_l.length;
-		for (int t2606_i = 0; t2606_i < t2605_n; t2606_i++) {
-			SwimlaneNode child = t2604_l[t2606_i];
+		List<SwimlaneNode> t2605_l = children;
+		int t2606_n = t2605_l.length;
+		for (int t2607_i = 0; t2607_i < t2606_n; t2607_i++) {
+			SwimlaneNode child = t2605_l[t2607_i];
 			{
 				if (!path.contains(child)) {
 					this.assignLane(child, lane, path);
@@ -117,10 +117,10 @@ final class SwimlaneRouterRouter {
 		List<int> routingOrder = this.routingOrder();
 		this.assignSides();
 		this.buildPortOffsets();
-		List<int> t2607_l = routingOrder;
-		int t2608_n = t2607_l.length;
-		for (int t2609_i = 0; t2609_i < t2608_n; t2609_i++) {
-			int i = t2607_l[t2609_i];
+		List<int> t2608_l = routingOrder;
+		int t2609_n = t2608_l.length;
+		for (int t2610_i = 0; t2610_i < t2609_n; t2610_i++) {
+			int i = t2608_l[t2610_i];
 			{
 				this.routeEdge(i);
 			}
@@ -135,10 +135,10 @@ final class SwimlaneRouterRouter {
 			}
 		}
 		this.rebuildGeometry();
-		List<SwimlaneRouterRoutingEdge> t2610_l = this._edges;
-		int t2611_n = t2610_l.length;
-		for (int t2612_i = 0; t2612_i < t2611_n; t2612_i++) {
-			SwimlaneRouterRoutingEdge re = t2610_l[t2612_i];
+		List<SwimlaneRouterRoutingEdge> t2611_l = this._edges;
+		int t2612_n = t2611_l.length;
+		for (int t2613_i = 0; t2613_i < t2612_n; t2613_i++) {
+			SwimlaneRouterRoutingEdge re = t2611_l[t2613_i];
 			{
 				if (re.points != null) {
 					re.original.points = re.points!;
@@ -146,10 +146,10 @@ final class SwimlaneRouterRouter {
 			}
 		}
 		ListMembers.removeAll<SwimlaneEdge>(this._layout.edges, (SwimlaneEdge e) => e.isLayoutOnly);
-		List<SwimlaneEdge> t2613_l = this._layout.edges;
-		int t2614_n = t2613_l.length;
-		for (int t2615_i = 0; t2615_i < t2614_n; t2615_i++) {
-			SwimlaneEdge edge = t2613_l[t2615_i];
+		List<SwimlaneEdge> t2614_l = this._layout.edges;
+		int t2615_n = t2614_l.length;
+		for (int t2616_i = 0; t2616_i < t2615_n; t2616_i++) {
+			SwimlaneEdge edge = t2614_l[t2616_i];
 			{
 				List<SwimlanePoint>? pts = null;
 				if (!(((pts = edge.points) != null) && (pts!.length >= 2))) {
@@ -170,13 +170,13 @@ final class SwimlaneRouterRouter {
 	SwimlaneRouterPipe getOrAddPipe(int orientation, double coord, double spanMin, double spanMax) {
 		SwimlaneRouterPipe? pipe = ListMembers.find<SwimlaneRouterPipe>(this._pipes, (SwimlaneRouterPipe p) => (p.orientation == orientation) && ((p.coord - coord).abs() < 1.0));
 		if (pipe == null) {
-			SwimlaneRouterPipe t2618_new = SwimlaneRouterPipe();
-			t2618_new.id = "pipe-${(orientation == 0) ? "horizontal" : "vertical"}-${SwimlaneGeometry.toFixed(coord, 0)}";
-			t2618_new.orientation = orientation;
-			t2618_new.coord = coord;
-			t2618_new.spanMin = spanMin;
-			t2618_new.spanMax = spanMax;
-			pipe = t2618_new;
+			SwimlaneRouterPipe t2619_new = SwimlaneRouterPipe();
+			t2619_new.id = "pipe-${(orientation == 0) ? "horizontal" : "vertical"}-${SwimlaneGeometry.toFixed(coord, 0)}";
+			t2619_new.orientation = orientation;
+			t2619_new.coord = coord;
+			t2619_new.spanMin = spanMin;
+			t2619_new.spanMax = spanMax;
+			pipe = t2619_new;
 			this._pipes.add(pipe!);
 		}
 		pipe!.spanMin = math.min(pipe!.spanMin, spanMin);
@@ -201,10 +201,10 @@ final class SwimlaneRouterRouter {
 			if (maxX <= minX) {
 				return 0.0;
 			}
-			List<SwimlaneRouterRoutedSegment> t2619_l = this._allRoutedSegments;
-			int t2620_n = t2619_l.length;
-			for (int t2621_i = 0; t2621_i < t2620_n; t2621_i++) {
-				SwimlaneRouterRoutedSegment seg = t2619_l[t2621_i];
+			List<SwimlaneRouterRoutedSegment> t2620_l = this._allRoutedSegments;
+			int t2621_n = t2620_l.length;
+			for (int t2622_i = 0; t2622_i < t2621_n; t2622_i++) {
+				SwimlaneRouterRoutedSegment seg = t2620_l[t2622_i];
 				{
 					if ((seg.edgeIndex == edgeIdx) || (seg.orientation != 1)) {
 						continue;
@@ -224,10 +224,10 @@ final class SwimlaneRouterRouter {
 			if (maxY <= minY) {
 				return 0.0;
 			}
-			List<SwimlaneRouterRoutedSegment> t2622_l = this._allRoutedSegments;
-			int t2623_n = t2622_l.length;
-			for (int t2624_i = 0; t2624_i < t2623_n; t2624_i++) {
-				SwimlaneRouterRoutedSegment seg = t2622_l[t2624_i];
+			List<SwimlaneRouterRoutedSegment> t2623_l = this._allRoutedSegments;
+			int t2624_n = t2623_l.length;
+			for (int t2625_i = 0; t2625_i < t2624_n; t2625_i++) {
+				SwimlaneRouterRoutedSegment seg = t2623_l[t2625_i];
 				{
 					if ((seg.edgeIndex == edgeIdx) || (seg.orientation != 0)) {
 						continue;
@@ -273,14 +273,14 @@ final class SwimlaneRouterRouter {
 			return (a.$1 - b.$1).toDouble();
 		});
 		List<int> order = <int>[];
-		List<(int, int, double, double)> t2625_l = entries;
-		int t2626_n = t2625_l.length;
-		for (int t2627_i = 0; t2627_i < t2626_n; t2627_i++) {
-			(int, int, double, double) t2628_e = t2625_l[t2627_i];
-			int entry_1 = t2628_e.$1;
-			int entry_2 = t2628_e.$2;
-			double entry_3 = t2628_e.$3;
-			double entry_4 = t2628_e.$4;
+		List<(int, int, double, double)> t2626_l = entries;
+		int t2627_n = t2626_l.length;
+		for (int t2628_i = 0; t2628_i < t2627_n; t2628_i++) {
+			(int, int, double, double) t2629_e = t2626_l[t2628_i];
+			int entry_1 = t2629_e.$1;
+			int entry_2 = t2629_e.$2;
+			double entry_3 = t2629_e.$3;
+			double entry_4 = t2629_e.$4;
 			{
 				order.add(entry_1);
 			}
@@ -293,10 +293,10 @@ final class SwimlaneRouterRouter {
 		double segMaxX = math.max(p1.x, p2.x);
 		double segMinY = math.min(p1.y, p2.y);
 		double segMaxY = math.max(p1.y, p2.y);
-		List<SwimlaneRouterObstacle> t2629_l = this._obstacles;
-		int t2630_n = t2629_l.length;
-		for (int t2631_i = 0; t2631_i < t2630_n; t2631_i++) {
-			SwimlaneRouterObstacle obs = t2629_l[t2631_i];
+		List<SwimlaneRouterObstacle> t2630_l = this._obstacles;
+		int t2631_n = t2630_l.length;
+		for (int t2632_i = 0; t2632_i < t2631_n; t2632_i++) {
+			SwimlaneRouterObstacle obs = t2630_l[t2632_i];
 			{
 				if ((!((excludeStart ?? "").isEmpty)) && (obs.nodeId == excludeStart!)) {
 					continue;
@@ -318,10 +318,10 @@ final class SwimlaneRouterRouter {
 	}
 
 	void assignSides() {
-		List<SwimlaneRouterRoutingEdge> t2632_l = this._edges;
-		int t2633_n = t2632_l.length;
-		for (int t2634_i = 0; t2634_i < t2633_n; t2634_i++) {
-			SwimlaneRouterRoutingEdge edge = t2632_l[t2634_i];
+		List<SwimlaneRouterRoutingEdge> t2633_l = this._edges;
+		int t2634_n = t2633_l.length;
+		for (int t2635_i = 0; t2635_i < t2634_n; t2635_i++) {
+			SwimlaneRouterRoutingEdge edge = t2633_l[t2635_i];
 			{
 				if ((((edge.start ?? "").isEmpty) || ((edge.end ?? "").isEmpty)) || (edge.start! == edge.end!)) {
 					continue;
@@ -335,8 +335,8 @@ final class SwimlaneRouterRouter {
 			if ((((e.start ?? "").isEmpty) || ((e.end ?? "").isEmpty)) || (e.start! == e.end!)) {
 				continue;
 			}
-			List<SwimlanePoint>? t2635_p;
-			if (((t2635_p = e.points) != null) && (t2635_p!.length > 0)) {
+			List<SwimlanePoint>? t2636_p;
+			if (((t2636_p = e.points) != null) && (t2636_p!.length > 0)) {
 				continue;
 			}
 			List<SwimlaneNode?> src = List<SwimlaneNode?>.filled(1, null);
@@ -361,10 +361,10 @@ final class SwimlaneRouterRouter {
 		}
 		List<List<SwimlaneRouterEdgeSideInfo>> sourceSideGroups = <List<SwimlaneRouterEdgeSideInfo>>[];
 		Map<(String, int), List<SwimlaneRouterEdgeSideInfo>> groupByKey = <(String, int), List<SwimlaneRouterEdgeSideInfo>>{};
-		List<SwimlaneRouterEdgeSideInfo> t2637_l = this._sideInfos;
-		int t2638_n = t2637_l.length;
-		for (int t2639_i = 0; t2639_i < t2638_n; t2639_i++) {
-			SwimlaneRouterEdgeSideInfo info = t2637_l[t2639_i];
+		List<SwimlaneRouterEdgeSideInfo> t2638_l = this._sideInfos;
+		int t2639_n = t2638_l.length;
+		for (int t2640_i = 0; t2640_i < t2639_n; t2640_i++) {
+			SwimlaneRouterEdgeSideInfo info = t2638_l[t2640_i];
 			{
 				List<List<SwimlaneRouterEdgeSideInfo>?> group = List<List<SwimlaneRouterEdgeSideInfo>?>.filled(1, null);
 				if (!(dictionaryTryGetValue<(String, int), List<SwimlaneRouterEdgeSideInfo>>(groupByKey, (info.srcId, info.srcSide), group, null))) {
@@ -374,19 +374,19 @@ final class SwimlaneRouterRouter {
 				group[0]!.add(info);
 			}
 		}
-		List<SwimlaneRouterEdgeSideInfo> t2640_l = this._sideInfos;
-		int t2641_n = t2640_l.length;
-		for (int t2642_i = 0; t2642_i < t2641_n; t2642_i++) {
-			SwimlaneRouterEdgeSideInfo info = t2640_l[t2642_i];
+		List<SwimlaneRouterEdgeSideInfo> t2641_l = this._sideInfos;
+		int t2642_n = t2641_l.length;
+		for (int t2643_i = 0; t2643_i < t2642_n; t2643_i++) {
+			SwimlaneRouterEdgeSideInfo info = t2641_l[t2643_i];
 			{
 				this._sideLoad[(info.srcId, info.srcSide)] = this.load(info.srcId, info.srcSide) + 1;
 				this._sideLoad[(info.dstId, info.dstSide)] = this.load(info.dstId, info.dstSide) + 1;
 			}
 		}
-		List<List<SwimlaneRouterEdgeSideInfo>> t2643_l = sourceSideGroups;
-		int t2644_n = t2643_l.length;
-		for (int t2645_i = 0; t2645_i < t2644_n; t2645_i++) {
-			List<SwimlaneRouterEdgeSideInfo> group = t2643_l[t2645_i];
+		List<List<SwimlaneRouterEdgeSideInfo>> t2644_l = sourceSideGroups;
+		int t2645_n = t2644_l.length;
+		for (int t2646_i = 0; t2646_i < t2645_n; t2646_i++) {
+			List<SwimlaneRouterEdgeSideInfo> group = t2644_l[t2646_i];
 			{
 				if (group.length < 2) {
 					continue;
@@ -420,10 +420,10 @@ final class SwimlaneRouterRouter {
 			}
 		}
 		Map<String, Set<int>> inSidesByNode = <String, Set<int>>{};
-		List<SwimlaneRouterEdgeSideInfo> t2646_l = this._sideInfos;
-		int t2647_n = t2646_l.length;
-		for (int t2648_i = 0; t2648_i < t2647_n; t2648_i++) {
-			SwimlaneRouterEdgeSideInfo info = t2646_l[t2648_i];
+		List<SwimlaneRouterEdgeSideInfo> t2647_l = this._sideInfos;
+		int t2648_n = t2647_l.length;
+		for (int t2649_i = 0; t2649_i < t2648_n; t2649_i++) {
+			SwimlaneRouterEdgeSideInfo info = t2647_l[t2649_i];
 			{
 				List<Set<int>?> set = List<Set<int>?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, Set<int>>(inSidesByNode, info.dstId, set, null))) {
@@ -432,10 +432,10 @@ final class SwimlaneRouterRouter {
 				set[0]!.add(info.dstSide);
 			}
 		}
-		List<SwimlaneRouterEdgeSideInfo> t2649_l = this._sideInfos;
-		int t2650_n = t2649_l.length;
-		for (int t2651_i = 0; t2651_i < t2650_n; t2651_i++) {
-			SwimlaneRouterEdgeSideInfo info = t2649_l[t2651_i];
+		List<SwimlaneRouterEdgeSideInfo> t2650_l = this._sideInfos;
+		int t2651_n = t2650_l.length;
+		for (int t2652_i = 0; t2652_i < t2651_n; t2652_i++) {
+			SwimlaneRouterEdgeSideInfo info = t2650_l[t2652_i];
 			{
 				if (!SwimlaneRouterRouter.isDiamondNode(this._nodeById[info.srcId])) {
 					continue;
@@ -455,10 +455,10 @@ final class SwimlaneRouterRouter {
 			}
 		}
 		Map<String, Set<int>> outSidesByNode = <String, Set<int>>{};
-		List<SwimlaneRouterEdgeSideInfo> t2652_l = this._sideInfos;
-		int t2653_n = t2652_l.length;
-		for (int t2654_i = 0; t2654_i < t2653_n; t2654_i++) {
-			SwimlaneRouterEdgeSideInfo info = t2652_l[t2654_i];
+		List<SwimlaneRouterEdgeSideInfo> t2653_l = this._sideInfos;
+		int t2654_n = t2653_l.length;
+		for (int t2655_i = 0; t2655_i < t2654_n; t2655_i++) {
+			SwimlaneRouterEdgeSideInfo info = t2653_l[t2655_i];
 			{
 				List<Set<int>?> set = List<Set<int>?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, Set<int>>(outSidesByNode, info.srcId, set, null))) {
@@ -467,10 +467,10 @@ final class SwimlaneRouterRouter {
 				set[0]!.add(info.srcSide);
 			}
 		}
-		List<SwimlaneRouterEdgeSideInfo> t2655_l = this._sideInfos;
-		int t2656_n = t2655_l.length;
-		for (int t2657_i = 0; t2657_i < t2656_n; t2657_i++) {
-			SwimlaneRouterEdgeSideInfo info = t2655_l[t2657_i];
+		List<SwimlaneRouterEdgeSideInfo> t2656_l = this._sideInfos;
+		int t2657_n = t2656_l.length;
+		for (int t2658_i = 0; t2658_i < t2657_n; t2658_i++) {
+			SwimlaneRouterEdgeSideInfo info = t2656_l[t2658_i];
 			{
 				if (!SwimlaneRouterRouter.hasVertexFaces(this._nodeById[info.dstId])) {
 					continue;
@@ -479,8 +479,8 @@ final class SwimlaneRouterRouter {
 				if ((!(dictionaryTryGetValue<String, Set<int>>(outSidesByNode, info.dstId, outSides, null))) || (!outSides[0]!.contains(info.dstSide))) {
 					continue;
 				}
-				int t2658_p;
-				int secondary = (((t2658_p = info.dstSide) == 0) || (t2658_p == 1)) ? ((info.dxSign >= 0.0) ? 2 : 3) : ((info.dySign >= 0.0) ? 0 : 1);
+				int t2659_p;
+				int secondary = (((t2659_p = info.dstSide) == 0) || (t2659_p == 1)) ? ((info.dxSign >= 0.0) ? 2 : 3) : ((info.dySign >= 0.0) ? 0 : 1);
 				if (outSides[0]!.contains(secondary) || (this.load(info.dstId, secondary) > 0)) {
 					continue;
 				}
@@ -501,26 +501,26 @@ final class SwimlaneRouterRouter {
 	}
 
 	static double preferenceStrength(SwimlaneRouterEdgeSideInfo info) {
-		int t2659_p;
-		return (((t2659_p = info.srcSide) == 0) || (t2659_p == 1)) ? ((info.absDx == 0.0) ? double.infinity : (info.absDy / info.absDx)) : ((info.absDy == 0.0) ? double.infinity : (info.absDx / info.absDy));
+		int t2660_p;
+		return (((t2660_p = info.srcSide) == 0) || (t2660_p == 1)) ? ((info.absDx == 0.0) ? double.infinity : (info.absDy / info.absDx)) : ((info.absDy == 0.0) ? double.infinity : (info.absDx / info.absDy));
 	}
 
 	static Int32List secondarySides(SwimlaneRouterEdgeSideInfo info) {
-		int t2660_p;
-		if (((t2660_p = info.srcSide) == 0) || (t2660_p == 1)) {
+		int t2661_p;
+		if (((t2661_p = info.srcSide) == 0) || (t2661_p == 1)) {
 			return (info.dxSign == 0.0) ? (Int32List.fromList([3, 2])) : (Int32List.fromList([(info.dxSign > 0.0) ? 3 : 2]));
 		}
 		return (info.dySign == 0.0) ? (Int32List.fromList([1, 0])) : (Int32List.fromList([(info.dySign > 0.0) ? 1 : 0]));
 	}
 
 	static bool isDiamondNode(SwimlaneNode? node) {
-		String? t2661_p;
-		return ((t2661_p = (node == null) ? null : node!.shape) == "question") || (t2661_p == "diamond");
+		String? t2662_p;
+		return ((t2662_p = (node == null) ? null : node!.shape) == "question") || (t2662_p == "diamond");
 	}
 
 	static bool hasVertexFaces(SwimlaneNode? node) {
-		String? t2662_p;
-		return ((t2662_p = (node == null) ? null : node!.shape) == "hexagon") || (t2662_p == "notch-pent");
+		String? t2663_p;
+		return ((t2663_p = (node == null) ? null : node!.shape) == "hexagon") || (t2663_p == "notch-pent");
 	}
 
 	void addPortEntry(String nodeId, int side, bool src, SwimlaneRouterPortEntry entry) {
@@ -533,29 +533,29 @@ final class SwimlaneRouterRouter {
 	}
 
 	void buildPortOffsets() {
-		List<SwimlaneRouterEdgeSideInfo> t2663_l = this._sideInfos;
-		int t2664_n = t2663_l.length;
-		for (int t2665_i = 0; t2665_i < t2664_n; t2665_i++) {
-			SwimlaneRouterEdgeSideInfo info = t2663_l[t2665_i];
+		List<SwimlaneRouterEdgeSideInfo> t2664_l = this._sideInfos;
+		int t2665_n = t2664_l.length;
+		for (int t2666_i = 0; t2666_i < t2665_n; t2666_i++) {
+			SwimlaneRouterEdgeSideInfo info = t2664_l[t2666_i];
 			{
 				SwimlaneNode src = dictionaryGet<String, SwimlaneNode>(this._nodeById, info.srcId);
 				SwimlaneNode dst = dictionaryGet<String, SwimlaneNode>(this._nodeById, info.dstId);
-				int t2666_p;
-				double dstCoord = (((t2666_p = info.srcSide) == 0) || (t2666_p == 1)) ? (dst.x ?? 0.0) : (dst.y ?? 0.0);
-				this.addPortEntry(info.srcId, info.srcSide, true, SwimlaneRouterPortEntry.ofIntDouble(info.edgeIdx, dstCoord));
 				int t2667_p;
-				double srcCoord = (((t2667_p = info.dstSide) == 0) || (t2667_p == 1)) ? (src.x ?? 0.0) : (src.y ?? 0.0);
+				double dstCoord = (((t2667_p = info.srcSide) == 0) || (t2667_p == 1)) ? (dst.x ?? 0.0) : (dst.y ?? 0.0);
+				this.addPortEntry(info.srcId, info.srcSide, true, SwimlaneRouterPortEntry.ofIntDouble(info.edgeIdx, dstCoord));
+				int t2668_p;
+				double srcCoord = (((t2668_p = info.dstSide) == 0) || (t2668_p == 1)) ? (src.x ?? 0.0) : (src.y ?? 0.0);
 				this.addPortEntry(info.dstId, info.dstSide, false, SwimlaneRouterPortEntry.ofIntDouble(info.edgeIdx, srcCoord));
 			}
 		}
-		List<(String, int, bool, List<SwimlaneRouterPortEntry>)> t2668_l = this._portGroupList;
-		int t2669_n = t2668_l.length;
-		for (int t2670_i = 0; t2670_i < t2669_n; t2670_i++) {
-			(String, int, bool, List<SwimlaneRouterPortEntry>) t2671_e = t2668_l[t2670_i];
-			String nodeId = t2671_e.$1;
-			int side = t2671_e.$2;
-			bool role = t2671_e.$3;
-			List<SwimlaneRouterPortEntry> group = t2671_e.$4;
+		List<(String, int, bool, List<SwimlaneRouterPortEntry>)> t2669_l = this._portGroupList;
+		int t2670_n = t2669_l.length;
+		for (int t2671_i = 0; t2671_i < t2670_n; t2671_i++) {
+			(String, int, bool, List<SwimlaneRouterPortEntry>) t2672_e = t2669_l[t2671_i];
+			String nodeId = t2672_e.$1;
+			int side = t2672_e.$2;
+			bool role = t2672_e.$3;
+			List<SwimlaneRouterPortEntry> group = t2672_e.$4;
 			{
 				if (group!.length < 2) {
 					continue;
@@ -566,12 +566,12 @@ final class SwimlaneRouterRouter {
 					continue;
 				}
 				bool isVerticalSide = (side == 2) || (side == 3);
-				(double, double) t2672_t = SwimlaneRouter.drawnSize(node[0]!, 10.0);
-				double w = t2672_t.$1;
-				double h = t2672_t.$2;
+				(double, double) t2673_t = SwimlaneRouter.drawnSize(node[0]!, 10.0);
+				double w = t2673_t.$1;
+				double h = t2673_t.$2;
 				double sideLength = isVerticalSide ? h : w;
-				String? t2673_p;
-				double effectiveLength = (((t2673_p = node[0]!.shape) == "question") || (t2673_p == "diamond")) ? (sideLength * 0.3) : sideLength;
+				String? t2674_p;
+				double effectiveLength = (((t2674_p = node[0]!.shape) == "question") || (t2674_p == "diamond")) ? (sideLength * 0.3) : sideLength;
 				double spacing = math.min(math.min(20.0, effectiveLength / ((group!.length - 1).toDouble())), math.max(8.0, effectiveLength / ((group!.length + 1).toDouble())));
 				double totalSpan = spacing * ((group!.length - 1).toDouble());
 				double startOffset = (-totalSpan) / 2.0;
@@ -627,10 +627,10 @@ final class SwimlaneRouterRouter {
 	}
 
 	SwimlaneRouterObstacle? obstacleAt(SwimlanePoint pt, List<String?> excludeNodeIds) {
-		List<SwimlaneRouterObstacle> t2674_l = this._obstacles;
-		int t2675_n = t2674_l.length;
-		for (int t2676_i = 0; t2676_i < t2675_n; t2676_i++) {
-			SwimlaneRouterObstacle obs = t2674_l[t2676_i];
+		List<SwimlaneRouterObstacle> t2675_l = this._obstacles;
+		int t2676_n = t2675_l.length;
+		for (int t2677_i = 0; t2677_i < t2676_n; t2677_i++) {
+			SwimlaneRouterObstacle obs = t2675_l[t2677_i];
 			{
 				if (ArrayIndexOf.indexOfStringArrayString(excludeNodeIds, obs.nodeId) >= 0) {
 					continue;
@@ -665,8 +665,8 @@ final class SwimlaneRouterRouter {
 		if (((e.start ?? "").isEmpty) || ((e.end ?? "").isEmpty)) {
 			return;
 		}
-		List<SwimlanePoint>? t2677_p;
-		if (((t2677_p = e.points) != null) && (t2677_p!.length > 0)) {
+		List<SwimlanePoint>? t2678_p;
+		if (((t2678_p = e.points) != null) && (t2678_p!.length > 0)) {
 			return;
 		}
 		if (e.start! == e.end!) {
@@ -677,11 +677,11 @@ final class SwimlaneRouterRouter {
 		if ((!(dictionaryTryGetValue<String, SwimlaneNode>(this._nodeById, e.start!, src, null))) || (!(dictionaryTryGetValue<String, SwimlaneNode>(this._nodeById, e.end!, dst, null)))) {
 			return;
 		}
-		(SwimlanePoint, SwimlanePoint, int, int) t2679_t = this.portsForEdge(i, src[0]!, dst[0]!);
-		SwimlanePoint? pSrcPort = t2679_t.$1;
-		SwimlanePoint? pDstPort = t2679_t.$2;
-		int srcPortSide = t2679_t.$3;
-		int dstPortSide = t2679_t.$4;
+		(SwimlanePoint, SwimlanePoint, int, int) t2680_t = this.portsForEdge(i, src[0]!, dst[0]!);
+		SwimlanePoint? pSrcPort = t2680_t.$1;
+		SwimlanePoint? pDstPort = t2680_t.$2;
+		int srcPortSide = t2680_t.$3;
+		int dstPortSide = t2680_t.$4;
 		SwimlanePoint pSrcAnchor = pSrcPort!.copy();
 		SwimlanePoint pDstAnchor = pDstPort!.copy();
 		bool srcPortIsVertical = (srcPortSide == 0) || (srcPortSide == 1);
@@ -701,19 +701,19 @@ final class SwimlaneRouterRouter {
 		SwimlaneRouterObstacle? srcObs = null;
 		if ((srcObs = this.obstacleAt(pSrcAnchor, endpointIds)) != null) {
 			if (srcPortIsVertical) {
-				(double, double, bool) t2681_t = SwimlaneRouterRouter.obstacleDetour(pSrcPort!, src[0]!, dst[0]!, srcObs!, true);
-				double detour_1 = t2681_t.$1;
-				double detour_2 = t2681_t.$2;
-				bool detour_3 = t2681_t.$3;
+				(double, double, bool) t2682_t = SwimlaneRouterRouter.obstacleDetour(pSrcPort!, src[0]!, dst[0]!, srcObs!, true);
+				double detour_1 = t2682_t.$1;
+				double detour_2 = t2682_t.$2;
+				bool detour_3 = t2682_t.$3;
 				pSrcAnchor.x = detour_1;
 				pSrcAnchor.y = detour_2;
 				double gapY = detour_3 ? math.min(srcObs!.minY - 2.0, pSrcPort!.y + 20.0) : math.max(srcObs!.maxY + 2.0, pSrcPort!.y - 20.0);
 				srcHandleWaypoints = <SwimlanePoint>[SwimlanePoint(pSrcPort!.x, gapY), SwimlanePoint(detour_1, gapY), SwimlanePoint(detour_1, detour_2)];
 			} else {
-				(double, double, bool) t2682_t = SwimlaneRouterRouter.obstacleDetour(pSrcPort!, src[0]!, dst[0]!, srcObs!, false);
-				double detour_1 = t2682_t.$1;
-				double detour_2 = t2682_t.$2;
-				bool detour_3 = t2682_t.$3;
+				(double, double, bool) t2683_t = SwimlaneRouterRouter.obstacleDetour(pSrcPort!, src[0]!, dst[0]!, srcObs!, false);
+				double detour_1 = t2683_t.$1;
+				double detour_2 = t2683_t.$2;
+				bool detour_3 = t2683_t.$3;
 				double gapX = detour_3 ? math.min(srcObs!.minX - 2.0, pSrcPort!.x + 20.0) : math.max(srcObs!.maxX + 2.0, pSrcPort!.x - 20.0);
 				pSrcAnchor.x = detour_1;
 				pSrcAnchor.y = detour_2;
@@ -724,18 +724,18 @@ final class SwimlaneRouterRouter {
 		SwimlaneRouterObstacle? dstObs = null;
 		if ((dstObs = this.obstacleAt(pDstAnchor, endpointIds)) != null) {
 			if (dstPortIsVertical) {
-				(double, double, bool) t2684_t = SwimlaneRouterRouter.obstacleDetour(pDstPort!, dst[0]!, src[0]!, dstObs!, true);
-				double detour_1 = t2684_t.$1;
-				double detour_2 = t2684_t.$2;
-				bool detour_3 = t2684_t.$3;
+				(double, double, bool) t2685_t = SwimlaneRouterRouter.obstacleDetour(pDstPort!, dst[0]!, src[0]!, dstObs!, true);
+				double detour_1 = t2685_t.$1;
+				double detour_2 = t2685_t.$2;
+				bool detour_3 = t2685_t.$3;
 				pDstAnchor.x = detour_1;
 				pDstAnchor.y = detour_2;
 				dstHandleWaypoints = <SwimlanePoint>[SwimlanePoint(detour_1, detour_2), SwimlanePoint(pDstPort!.x, detour_2)];
 			} else {
-				(double, double, bool) t2685_t = SwimlaneRouterRouter.obstacleDetour(pDstPort!, dst[0]!, src[0]!, dstObs!, false);
-				double detour_1 = t2685_t.$1;
-				double detour_2 = t2685_t.$2;
-				bool detour_3 = t2685_t.$3;
+				(double, double, bool) t2686_t = SwimlaneRouterRouter.obstacleDetour(pDstPort!, dst[0]!, src[0]!, dstObs!, false);
+				double detour_1 = t2686_t.$1;
+				double detour_2 = t2686_t.$2;
+				bool detour_3 = t2686_t.$3;
 				pDstAnchor.x = detour_1;
 				pDstAnchor.y = detour_2;
 				dstHandleWaypoints = <SwimlanePoint>[SwimlanePoint(detour_1, detour_2), SwimlanePoint(detour_1, pDstPort!.y)];
@@ -752,10 +752,10 @@ final class SwimlaneRouterRouter {
 		double bbMaxX = math.max(pSrcAnchor.x, pDstAnchor.x) + 50.0;
 		double bbMinY = math.min(pSrcAnchor.y, pDstAnchor.y) - 50.0;
 		double bbMaxY = math.max(pSrcAnchor.y, pDstAnchor.y) + 50.0;
-		List<SwimlaneRouterObstacle> t2686_l = this._obstacles;
-		int t2687_n = t2686_l.length;
-		for (int t2688_i = 0; t2688_i < t2687_n; t2688_i++) {
-			SwimlaneRouterObstacle obs = t2686_l[t2688_i];
+		List<SwimlaneRouterObstacle> t2687_l = this._obstacles;
+		int t2688_n = t2687_l.length;
+		for (int t2689_i = 0; t2689_i < t2688_n; t2689_i++) {
+			SwimlaneRouterObstacle obs = t2687_l[t2689_i];
 			{
 				double pathMinX = math.min(pSrcAnchor.x, pDstAnchor.x);
 				double pathMaxX = math.max(pSrcAnchor.x, pDstAnchor.x);
@@ -769,10 +769,10 @@ final class SwimlaneRouterRouter {
 				}
 			}
 		}
-		List<SwimlaneRouterObstacle> t2689_l = this._obstacles;
-		int t2690_n = t2689_l.length;
-		for (int t2691_i = 0; t2691_i < t2690_n; t2691_i++) {
-			SwimlaneRouterObstacle obs = t2689_l[t2691_i];
+		List<SwimlaneRouterObstacle> t2690_l = this._obstacles;
+		int t2691_n = t2690_l.length;
+		for (int t2692_i = 0; t2692_i < t2691_n; t2692_i++) {
+			SwimlaneRouterObstacle obs = t2690_l[t2692_i];
 			{
 				if ((((obs.maxX < bbMinX) || (obs.minX > bbMaxX)) || (obs.maxY < bbMinY)) || (obs.minY > bbMaxY)) {
 					continue;
@@ -787,10 +787,10 @@ final class SwimlaneRouterRouter {
 		this.getOrAddPipe(0, pDstAnchor.y, bbMinX, bbMaxX);
 		List<SwimlaneRouterPipe> hPipes = <SwimlaneRouterPipe>[];
 		List<SwimlaneRouterPipe> vPipes = <SwimlaneRouterPipe>[];
-		List<SwimlaneRouterPipe> t2692_l = this._pipes;
-		int t2693_n = t2692_l.length;
-		for (int t2694_i = 0; t2694_i < t2693_n; t2694_i++) {
-			SwimlaneRouterPipe p = t2692_l[t2694_i];
+		List<SwimlaneRouterPipe> t2693_l = this._pipes;
+		int t2694_n = t2693_l.length;
+		for (int t2695_i = 0; t2695_i < t2694_n; t2695_i++) {
+			SwimlaneRouterPipe p = t2693_l[t2695_i];
 			{
 				if (((p.orientation == 0) && (p.coord >= bbMinY)) && (p.coord <= bbMaxY)) {
 					hPipes.add(p);
@@ -816,7 +816,7 @@ final class SwimlaneRouterRouter {
 			foundPath = <SwimlanePoint>[pSrcAnchor, SwimlanePoint(pSrcAnchor.x, pDstAnchor.y), pDstAnchor];
 		}
 		if (foundPath.length > 4) {
-			foundPath = this.simplifyDetour(foundPath, (SwimlanePoint t2695_v, SwimlanePoint t2696_v) => checkSegmentBlocked(t2695_v, t2696_v)) ?? foundPath;
+			foundPath = this.simplifyDetour(foundPath, (SwimlanePoint t2696_v, SwimlanePoint t2697_v) => checkSegmentBlocked(t2696_v, t2697_v)) ?? foundPath;
 		}
 		listReverse(dstHandleWaypoints);
 		List<SwimlanePoint> fullPoints = <SwimlanePoint>[pSrcPort!];
@@ -876,21 +876,21 @@ final class SwimlaneRouterRouter {
 			double from = (orientation == 1) ? math.min(p1.y, p2.y) : math.min(p1.x, p2.x);
 			double to = (orientation == 1) ? math.max(p1.y, p2.y) : math.max(p1.x, p2.x);
 			SwimlaneRouterPipe pipe = this.getOrAddPipe(orientation, coord, from, to);
-			SwimlaneRouterRoutedSegment t2697_new = SwimlaneRouterRoutedSegment();
-			t2697_new.edgeIndex = i;
-			t2697_new.segmentIndex = k;
-			t2697_new.orientation = orientation;
-			t2697_new.pipe = pipe;
-			t2697_new.trackIndex = 0;
-			t2697_new.from = from;
-			t2697_new.to = to;
-			this._allRoutedSegments.add(t2697_new);
+			SwimlaneRouterRoutedSegment t2698_new = SwimlaneRouterRoutedSegment();
+			t2698_new.edgeIndex = i;
+			t2698_new.segmentIndex = k;
+			t2698_new.orientation = orientation;
+			t2698_new.pipe = pipe;
+			t2698_new.trackIndex = 0;
+			t2698_new.from = from;
+			t2698_new.to = to;
+			this._allRoutedSegments.add(t2698_new);
 			this._edgeSegmentIndices[i]!.add(this._allRoutedSegments.length - 1);
 			if (pipe.tracks.length == 0) {
-				SwimlaneRouterTrack t2698_new = SwimlaneRouterTrack();
-				t2698_new.index = 0;
-				t2698_new.coord = pipe.coord;
-				pipe.tracks.add(t2698_new);
+				SwimlaneRouterTrack t2699_new = SwimlaneRouterTrack();
+				t2699_new.index = 0;
+				t2699_new.coord = pipe.coord;
+				pipe.tracks.add(t2699_new);
 			}
 			pipe.tracks[0].segments.add(SwimlaneRouterSegmentRef.ofIntIntDoubleDouble(i, k, from, to));
 		}
@@ -927,15 +927,15 @@ final class SwimlaneRouterRouter {
 		pipe.coord = coord;
 		pipe.spanMin = from;
 		pipe.spanMax = to;
-		SwimlaneRouterRoutedSegment t2699_new = SwimlaneRouterRoutedSegment();
-		t2699_new.edgeIndex = i;
-		t2699_new.segmentIndex = 0;
-		t2699_new.orientation = orientation;
-		t2699_new.pipe = pipe;
-		t2699_new.trackIndex = 0;
-		t2699_new.from = from;
-		t2699_new.to = to;
-		this._allRoutedSegments.add(t2699_new);
+		SwimlaneRouterRoutedSegment t2700_new = SwimlaneRouterRoutedSegment();
+		t2700_new.edgeIndex = i;
+		t2700_new.segmentIndex = 0;
+		t2700_new.orientation = orientation;
+		t2700_new.pipe = pipe;
+		t2700_new.trackIndex = 0;
+		t2700_new.from = from;
+		t2700_new.to = to;
+		this._allRoutedSegments.add(t2700_new);
 		return true;
 	}
 
@@ -948,11 +948,11 @@ final class SwimlaneRouterRouter {
 		Map<String, int> arrivalDir = <String, int>{};
 		arrivalDir[startKey] = 110;
 		Set<String> openSet = <String>{startKey};
-		SwimlaneRouterOpenEntry t2700_new = SwimlaneRouterOpenEntry();
-		t2700_new.key = startKey;
-		t2700_new.f = JsMath.hypot(pDstAnchor.x - pSrcAnchor.x, pDstAnchor.y - pSrcAnchor.y);
-		t2700_new.pt = pSrcAnchor;
-		List<SwimlaneRouterOpenEntry> openList = <SwimlaneRouterOpenEntry>[t2700_new];
+		SwimlaneRouterOpenEntry t2701_new = SwimlaneRouterOpenEntry();
+		t2701_new.key = startKey;
+		t2701_new.f = JsMath.hypot(pDstAnchor.x - pSrcAnchor.x, pDstAnchor.y - pSrcAnchor.y);
+		t2701_new.pt = pSrcAnchor;
+		List<SwimlaneRouterOpenEntry> openList = <SwimlaneRouterOpenEntry>[t2701_new];
 		List<SwimlanePoint> foundPath = <SwimlanePoint>[];
 		while (openList.length > 0) {
 			JsSort.sort<SwimlaneRouterOpenEntry>(openList, (SwimlaneRouterOpenEntry a, SwimlaneRouterOpenEntry b) => a.f - b.f);
@@ -988,10 +988,10 @@ final class SwimlaneRouterRouter {
 			if ((hIdx >= 0) && (hIdx < (hPipes.length - 1))) {
 				neighbors.add(SwimlanePoint(cx, hPipes[hIdx + 1].coord));
 			}
-			List<SwimlanePoint> t2701_l = neighbors;
-			int t2702_n = t2701_l.length;
-			for (int t2703_i = 0; t2703_i < t2702_n; t2703_i++) {
-				SwimlanePoint neighbor = t2701_l[t2703_i];
+			List<SwimlanePoint> t2702_l = neighbors;
+			int t2703_n = t2702_l.length;
+			for (int t2704_i = 0; t2704_i < t2703_n; t2704_i++) {
+				SwimlanePoint neighbor = t2702_l[t2704_i];
 				{
 					double minX = math.min(cx, neighbor.x);
 					double maxX = math.max(cx, neighbor.x);
@@ -1037,11 +1037,11 @@ final class SwimlaneRouterRouter {
 						gScore[nKey] = tentativeG;
 						arrivalDir[nKey] = moveDir;
 						if (!openSet.contains(nKey)) {
-							SwimlaneRouterOpenEntry t2704_new = SwimlaneRouterOpenEntry();
-							t2704_new.key = nKey;
-							t2704_new.f = tentativeG + h;
-							t2704_new.pt = neighbor;
-							openList.add(t2704_new);
+							SwimlaneRouterOpenEntry t2705_new = SwimlaneRouterOpenEntry();
+							t2705_new.key = nKey;
+							t2705_new.f = tentativeG + h;
+							t2705_new.pt = neighbor;
+							openList.add(t2705_new);
 							openSet.add(nKey);
 						} else {
 							int idx = openList.indexWhere((SwimlaneRouterOpenEntry x) => x.key == nKey);
@@ -1062,10 +1062,10 @@ final class SwimlaneRouterRouter {
 		double findBestReturnY(double detourX) {
 			bool goingDown = end.y > start.y;
 			List<SwimlaneRouterObstacle> relevantObs = <SwimlaneRouterObstacle>[];
-			List<SwimlaneRouterObstacle> t2705_l = this._obstacles;
-			int t2706_n = t2705_l.length;
-			for (int t2707_i = 0; t2707_i < t2706_n; t2707_i++) {
-				SwimlaneRouterObstacle obs = t2705_l[t2707_i];
+			List<SwimlaneRouterObstacle> t2706_l = this._obstacles;
+			int t2707_n = t2706_l.length;
+			for (int t2708_i = 0; t2708_i < t2707_n; t2708_i++) {
+				SwimlaneRouterObstacle obs = t2706_l[t2708_i];
 				{
 					if ((((math.min(start.x, end.x) < obs.maxX) && (math.max(start.x, end.x) > obs.minX)) && (math.min(start.y, end.y) < obs.maxY)) && (math.max(start.y, end.y) > obs.minY)) {
 						relevantObs.add(obs);
@@ -1075,10 +1075,10 @@ final class SwimlaneRouterRouter {
 			List<SwimlaneRouterObstacle> filteredObs = relevantObs;
 			if (this._isLR && (relevantObs.length > 0)) {
 				List<SwimlaneRouterObstacle> obsAtDetourX = <SwimlaneRouterObstacle>[];
-				List<SwimlaneRouterObstacle> t2708_l = relevantObs;
-				int t2709_n = t2708_l.length;
-				for (int t2710_i = 0; t2710_i < t2709_n; t2710_i++) {
-					SwimlaneRouterObstacle obs = t2708_l[t2710_i];
+				List<SwimlaneRouterObstacle> t2709_l = relevantObs;
+				int t2710_n = t2709_l.length;
+				for (int t2711_i = 0; t2711_i < t2710_n; t2711_i++) {
+					SwimlaneRouterObstacle obs = t2709_l[t2711_i];
 					{
 						if ((obs.minX < detourX) && (obs.maxX > detourX)) {
 							obsAtDetourX.add(obs);
@@ -1094,10 +1094,10 @@ final class SwimlaneRouterRouter {
 			}
 			if (goingDown) {
 				double lowestObsBottom = double.negativeInfinity;
-				List<SwimlaneRouterObstacle> t2711_l = filteredObs;
-				int t2712_n = t2711_l.length;
-				for (int t2713_i = 0; t2713_i < t2712_n; t2713_i++) {
-					SwimlaneRouterObstacle obs = t2711_l[t2713_i];
+				List<SwimlaneRouterObstacle> t2712_l = filteredObs;
+				int t2713_n = t2712_l.length;
+				for (int t2714_i = 0; t2714_i < t2713_n; t2714_i++) {
+					SwimlaneRouterObstacle obs = t2712_l[t2714_i];
 					{
 						lowestObsBottom = math.max(lowestObsBottom, obs.maxY);
 					}
@@ -1108,10 +1108,10 @@ final class SwimlaneRouterRouter {
 				}
 			} else {
 				double highestObsTop = double.infinity;
-				List<SwimlaneRouterObstacle> t2714_l = filteredObs;
-				int t2715_n = t2714_l.length;
-				for (int t2716_i = 0; t2716_i < t2715_n; t2716_i++) {
-					SwimlaneRouterObstacle obs = t2714_l[t2716_i];
+				List<SwimlaneRouterObstacle> t2715_l = filteredObs;
+				int t2716_n = t2715_l.length;
+				for (int t2717_i = 0; t2717_i < t2716_n; t2717_i++) {
+					SwimlaneRouterObstacle obs = t2715_l[t2717_i];
 					{
 						highestObsTop = math.min(highestObsTop, obs.minY);
 					}
@@ -1141,10 +1141,10 @@ final class SwimlaneRouterRouter {
 		double maxX = math.max(start.x, end.x);
 		double minY = math.min(start.y, end.y);
 		double maxY = math.max(start.y, end.y);
-		List<SwimlanePoint> t2717_l = foundPath;
-		int t2718_n = t2717_l.length;
-		for (int t2719_i = 0; t2719_i < t2718_n; t2719_i++) {
-			SwimlanePoint pt = t2717_l[t2719_i];
+		List<SwimlanePoint> t2718_l = foundPath;
+		int t2719_n = t2718_l.length;
+		for (int t2720_i = 0; t2720_i < t2719_n; t2720_i++) {
+			SwimlanePoint pt = t2718_l[t2720_i];
 			{
 				minX = math.min(minX, pt.x);
 				maxX = math.max(maxX, pt.x);
@@ -1161,10 +1161,10 @@ final class SwimlaneRouterRouter {
 				double pathMinY = math.min(start.y, end.y);
 				double pathMaxY = math.max(start.y, end.y);
 				List<SwimlaneRouterObstacle> detourObstacles = <SwimlaneRouterObstacle>[];
-				List<SwimlaneRouterObstacle> t2720_l = this._obstacles;
-				int t2721_n = t2720_l.length;
-				for (int t2722_i = 0; t2722_i < t2721_n; t2722_i++) {
-					SwimlaneRouterObstacle obs = t2720_l[t2722_i];
+				List<SwimlaneRouterObstacle> t2721_l = this._obstacles;
+				int t2722_n = t2721_l.length;
+				for (int t2723_i = 0; t2723_i < t2722_n; t2723_i++) {
+					SwimlaneRouterObstacle obs = t2721_l[t2723_i];
 					{
 						if ((((obs.minX < pathX) && (obs.maxX > pathX)) && (obs.minY < pathMaxY)) && (obs.maxY > pathMinY)) {
 							detourObstacles.add(obs);
@@ -1173,10 +1173,10 @@ final class SwimlaneRouterRouter {
 				}
 				if (detourObstacles.length > 0) {
 					double visualMaxX = math.max(start.x, end.x);
-					List<SwimlaneRouterObstacle> t2723_l = detourObstacles;
-					int t2724_n = t2723_l.length;
-					for (int t2725_i = 0; t2725_i < t2724_n; t2725_i++) {
-						SwimlaneRouterObstacle obs = t2723_l[t2725_i];
+					List<SwimlaneRouterObstacle> t2724_l = detourObstacles;
+					int t2725_n = t2724_l.length;
+					for (int t2726_i = 0; t2726_i < t2725_n; t2726_i++) {
+						SwimlaneRouterObstacle obs = t2724_l[t2726_i];
 						{
 							double obsCenterX = (obs.minX + obs.maxX) / 2.0;
 							if (obs.visualXHalfExtent.isNaN) {
@@ -1192,10 +1192,10 @@ final class SwimlaneRouterRouter {
 			}
 			if (wentLeft) {
 				List<SwimlaneRouterObstacle> detourObstacles = <SwimlaneRouterObstacle>[];
-				List<SwimlaneRouterObstacle> t2726_l = this._obstacles;
-				int t2727_n = t2726_l.length;
-				for (int t2728_i = 0; t2728_i < t2727_n; t2728_i++) {
-					SwimlaneRouterObstacle obs = t2726_l[t2728_i];
+				List<SwimlaneRouterObstacle> t2727_l = this._obstacles;
+				int t2728_n = t2727_l.length;
+				for (int t2729_i = 0; t2729_i < t2728_n; t2729_i++) {
+					SwimlaneRouterObstacle obs = t2727_l[t2729_i];
 					{
 						if (((obs.minX < (math.min(start.x, end.x) + margin)) && (obs.minY < math.max(start.y, end.y))) && (obs.maxY > math.min(start.y, end.y))) {
 							detourObstacles.add(obs);
@@ -1204,10 +1204,10 @@ final class SwimlaneRouterRouter {
 				}
 				if (detourObstacles.length > 0) {
 					double visualMinX = math.min(start.x, end.x);
-					List<SwimlaneRouterObstacle> t2729_l = detourObstacles;
-					int t2730_n = t2729_l.length;
-					for (int t2731_i = 0; t2731_i < t2730_n; t2731_i++) {
-						SwimlaneRouterObstacle obs = t2729_l[t2731_i];
+					List<SwimlaneRouterObstacle> t2730_l = detourObstacles;
+					int t2731_n = t2730_l.length;
+					for (int t2732_i = 0; t2732_i < t2731_n; t2732_i++) {
+						SwimlaneRouterObstacle obs = t2730_l[t2732_i];
 						{
 							double obsCenterX = (obs.minX + obs.maxX) / 2.0;
 							visualMinX = math.min(visualMinX, (obsCenterX - obs.visualXHalfExtent) - margin);
@@ -1241,10 +1241,10 @@ final class SwimlaneRouterRouter {
 
 	static List<SwimlaneRouterSegmentRef> without(List<SwimlaneRouterSegmentRef> segments, int edgeIndex, int segmentIndex) {
 		List<SwimlaneRouterSegmentRef> kept = <SwimlaneRouterSegmentRef>[];
-		List<SwimlaneRouterSegmentRef> t2732_l = segments;
-		int t2733_n = t2732_l.length;
-		for (int t2734_i = 0; t2734_i < t2733_n; t2734_i++) {
-			SwimlaneRouterSegmentRef r = t2732_l[t2734_i];
+		List<SwimlaneRouterSegmentRef> t2733_l = segments;
+		int t2734_n = t2733_l.length;
+		for (int t2735_i = 0; t2735_i < t2734_n; t2735_i++) {
+			SwimlaneRouterSegmentRef r = t2733_l[t2735_i];
 			{
 				if ((r.edgeIndex != edgeIndex) || (r.segmentIndex != segmentIndex)) {
 					kept.add(r);
@@ -1256,10 +1256,10 @@ final class SwimlaneRouterRouter {
 
 	static int createNewTrack(SwimlaneRouterPipe pipe) {
 		int idx = pipe.tracks.length;
-		SwimlaneRouterTrack t2735_new = SwimlaneRouterTrack();
-		t2735_new.index = idx;
-		t2735_new.coord = pipe.coord;
-		pipe.tracks.add(t2735_new);
+		SwimlaneRouterTrack t2736_new = SwimlaneRouterTrack();
+		t2736_new.index = idx;
+		t2736_new.coord = pipe.coord;
+		pipe.tracks.add(t2736_new);
 		return idx;
 	}
 
@@ -1271,10 +1271,10 @@ final class SwimlaneRouterRouter {
 	}
 
 	void moveSegmentChainToTrack(SwimlaneRouterRoutedSegment seg, int trackIdx) {
-		List<int> t2736_l = this._edgeSegmentIndices[seg.edgeIndex]!;
-		int t2737_n = t2736_l.length;
-		for (int t2738_i = 0; t2738_i < t2737_n; t2738_i++) {
-			int idx = t2736_l[t2738_i];
+		List<int> t2737_l = this._edgeSegmentIndices[seg.edgeIndex]!;
+		int t2738_n = t2737_l.length;
+		for (int t2739_i = 0; t2739_i < t2738_n; t2739_i++) {
+			int idx = t2737_l[t2739_i];
 			{
 				SwimlaneRouterRoutedSegment s = this._allRoutedSegments[idx];
 				if (identical(s.pipe, seg.pipe)) {
@@ -1307,10 +1307,10 @@ final class SwimlaneRouterRouter {
 	}
 
 	static int findAvailableTrack(SwimlaneRouterPipe pipe, SwimlaneRouterRoutedSegment seg) {
-		List<SwimlaneRouterTrack> t2739_l = pipe.tracks;
-		int t2740_n = t2739_l.length;
-		for (int t2741_i = 0; t2741_i < t2740_n; t2741_i++) {
-			SwimlaneRouterTrack track = t2739_l[t2741_i];
+		List<SwimlaneRouterTrack> t2740_l = pipe.tracks;
+		int t2741_n = t2740_l.length;
+		for (int t2742_i = 0; t2742_i < t2741_n; t2742_i++) {
+			SwimlaneRouterTrack track = t2740_l[t2742_i];
 			{
 				bool overlap = track.segments.any((SwimlaneRouterSegmentRef r) => ((r.edgeIndex != seg.edgeIndex) || (r.segmentIndex != seg.segmentIndex)) && SwimlaneRouterRouter.segmentsOverlap(r.from, r.to, seg.from, seg.to));
 				if (!overlap) {
@@ -1407,10 +1407,10 @@ final class SwimlaneRouterRouter {
 			}
 			group[0]!.add(i);
 		}
-		List<List<int>> t2742_l = groups;
-		int t2743_n = t2742_l.length;
-		for (int t2744_i = 0; t2744_i < t2743_n; t2744_i++) {
-			List<int> grp = t2742_l[t2744_i];
+		List<List<int>> t2743_l = groups;
+		int t2744_n = t2743_l.length;
+		for (int t2745_i = 0; t2745_i < t2744_n; t2745_i++) {
+			List<int> grp = t2743_l[t2745_i];
 			{
 				JsSort.sort<int>(grp, (int a, int b) {
 					SwimlaneRouterDestInfo infoA = this.getDestInfo(a);
@@ -1443,10 +1443,10 @@ final class SwimlaneRouterRouter {
 					return 0.0;
 				});
 				List<SwimlaneRouterRoutedSegment> handles = <SwimlaneRouterRoutedSegment>[];
-				List<int> t2745_l = grp;
-				int t2746_n = t2745_l.length;
-				for (int t2747_i = 0; t2747_i < t2746_n; t2747_i++) {
-					int ei = t2745_l[t2747_i];
+				List<int> t2746_l = grp;
+				int t2747_n = t2746_l.length;
+				for (int t2748_i = 0; t2748_i < t2747_n; t2748_i++) {
+					int ei = t2746_l[t2748_i];
 					{
 						handles.add(this._allRoutedSegments[this._edgeSegmentIndices[ei]![0]]);
 					}
@@ -1481,10 +1481,10 @@ final class SwimlaneRouterRouter {
 			}
 			group[0]!.add(i);
 		}
-		List<List<int>> t2748_l = groups;
-		int t2749_n = t2748_l.length;
-		for (int t2750_i = 0; t2750_i < t2749_n; t2750_i++) {
-			List<int> grp = t2748_l[t2750_i];
+		List<List<int>> t2749_l = groups;
+		int t2750_n = t2749_l.length;
+		for (int t2751_i = 0; t2751_i < t2750_n; t2751_i++) {
+			List<int> grp = t2749_l[t2751_i];
 			{
 				JsSort.sort<int>(grp, (int a, int b) {
 					double scoreA = getDist(a);
@@ -1495,10 +1495,10 @@ final class SwimlaneRouterRouter {
 					return (a - b).toDouble();
 				});
 				List<SwimlaneRouterRoutedSegment> handles = <SwimlaneRouterRoutedSegment>[];
-				List<int> t2751_l = grp;
-				int t2752_n = t2751_l.length;
-				for (int t2753_i = 0; t2753_i < t2752_n; t2753_i++) {
-					int ei = t2751_l[t2753_i];
+				List<int> t2752_l = grp;
+				int t2753_n = t2752_l.length;
+				for (int t2754_i = 0; t2754_i < t2753_n; t2754_i++) {
+					int ei = t2752_l[t2754_i];
 					{
 						handles.add(this._allRoutedSegments[this._edgeSegmentIndices[ei]![this._edgeSegmentIndices[ei]!.length - 1]]);
 					}
@@ -1511,21 +1511,21 @@ final class SwimlaneRouterRouter {
 
 	int fixPipeCrossings() {
 		int crossings = 0;
-		List<SwimlaneRouterPipe> t2754_l = this._pipes;
-		int t2755_n = t2754_l.length;
-		for (int t2756_i = 0; t2756_i < t2755_n; t2756_i++) {
-			SwimlaneRouterPipe pipe = t2754_l[t2756_i];
+		List<SwimlaneRouterPipe> t2755_l = this._pipes;
+		int t2756_n = t2755_l.length;
+		for (int t2757_i = 0; t2757_i < t2756_n; t2757_i++) {
+			SwimlaneRouterPipe pipe = t2755_l[t2757_i];
 			{
 				List<SwimlaneRouterRoutedSegment> pipeSegments = <SwimlaneRouterRoutedSegment>[];
-				List<SwimlaneRouterTrack> t2757_l = pipe.tracks;
-				int t2758_n = t2757_l.length;
-				for (int t2759_i = 0; t2759_i < t2758_n; t2759_i++) {
-					SwimlaneRouterTrack t = t2757_l[t2759_i];
+				List<SwimlaneRouterTrack> t2758_l = pipe.tracks;
+				int t2759_n = t2758_l.length;
+				for (int t2760_i = 0; t2760_i < t2759_n; t2760_i++) {
+					SwimlaneRouterTrack t = t2758_l[t2760_i];
 					{
-						List<SwimlaneRouterSegmentRef> t2760_l = t.segments;
-						int t2761_n = t2760_l.length;
-						for (int t2762_i = 0; t2762_i < t2761_n; t2762_i++) {
-							SwimlaneRouterSegmentRef r = t2760_l[t2762_i];
+						List<SwimlaneRouterSegmentRef> t2761_l = t.segments;
+						int t2762_n = t2761_l.length;
+						for (int t2763_i = 0; t2763_i < t2762_n; t2763_i++) {
+							SwimlaneRouterSegmentRef r = t2761_l[t2763_i];
 							{
 								List<int> indices = this._edgeSegmentIndices[r.edgeIndex]!;
 								int found = indices.indexWhere((int ix) => this._allRoutedSegments[ix].segmentIndex == r.segmentIndex);
@@ -1554,21 +1554,21 @@ final class SwimlaneRouterRouter {
 
 	void rebuildGeometry() {
 		Map<(int, int), double> segmentCoords = <(int, int), double>{};
-		List<SwimlaneRouterPipe> t2763_l = this._pipes;
-		int t2764_n = t2763_l.length;
-		for (int t2765_i = 0; t2765_i < t2764_n; t2765_i++) {
-			SwimlaneRouterPipe pipe = t2763_l[t2765_i];
+		List<SwimlaneRouterPipe> t2764_l = this._pipes;
+		int t2765_n = t2764_l.length;
+		for (int t2766_i = 0; t2766_i < t2765_n; t2766_i++) {
+			SwimlaneRouterPipe pipe = t2764_l[t2766_i];
 			{
 				List<SwimlaneRouterRouterSegmentInfo> segments = <SwimlaneRouterRouterSegmentInfo>[];
-				List<SwimlaneRouterTrack> t2766_l = pipe.tracks;
-				int t2767_n = t2766_l.length;
-				for (int t2768_i = 0; t2768_i < t2767_n; t2768_i++) {
-					SwimlaneRouterTrack t = t2766_l[t2768_i];
+				List<SwimlaneRouterTrack> t2767_l = pipe.tracks;
+				int t2768_n = t2767_l.length;
+				for (int t2769_i = 0; t2769_i < t2768_n; t2769_i++) {
+					SwimlaneRouterTrack t = t2767_l[t2769_i];
 					{
-						List<SwimlaneRouterSegmentRef> t2769_l = t.segments;
-						int t2770_n = t2769_l.length;
-						for (int t2771_i = 0; t2771_i < t2770_n; t2771_i++) {
-							SwimlaneRouterSegmentRef s = t2769_l[t2771_i];
+						List<SwimlaneRouterSegmentRef> t2770_l = t.segments;
+						int t2771_n = t2770_l.length;
+						for (int t2772_i = 0; t2772_i < t2771_n; t2772_i++) {
+							SwimlaneRouterSegmentRef s = t2770_l[t2772_i];
 							{
 								segments.add(SwimlaneRouterRouterSegmentInfo.ofIntIntIntDoubleDouble(s.edgeIndex, s.segmentIndex, t.index, s.from, s.to));
 							}
@@ -1593,16 +1593,16 @@ final class SwimlaneRouterRouter {
 					}
 					clusters.add(currentCluster);
 				}
-				List<List<SwimlaneRouterRouterSegmentInfo>> t2772_l = clusters;
-				int t2773_n = t2772_l.length;
-				for (int t2774_i = 0; t2774_i < t2773_n; t2774_i++) {
-					List<SwimlaneRouterRouterSegmentInfo> cluster = t2772_l[t2774_i];
+				List<List<SwimlaneRouterRouterSegmentInfo>> t2773_l = clusters;
+				int t2774_n = t2773_l.length;
+				for (int t2775_i = 0; t2775_i < t2774_n; t2775_i++) {
+					List<SwimlaneRouterRouterSegmentInfo> cluster = t2773_l[t2775_i];
 					{
 						void assignCoord(int trackIndex, double coord) {
-							List<SwimlaneRouterRouterSegmentInfo> t2775_l = cluster;
-							int t2776_n = t2775_l.length;
-							for (int t2777_i = 0; t2777_i < t2776_n; t2777_i++) {
-								SwimlaneRouterRouterSegmentInfo s = t2775_l[t2777_i];
+							List<SwimlaneRouterRouterSegmentInfo> t2776_l = cluster;
+							int t2777_n = t2776_l.length;
+							for (int t2778_i = 0; t2778_i < t2777_n; t2778_i++) {
+								SwimlaneRouterRouterSegmentInfo s = t2776_l[t2778_i];
 								{
 									if (s.trackIndex != trackIndex) {
 										continue;
@@ -1612,10 +1612,10 @@ final class SwimlaneRouterRouter {
 							}
 						}
 						List<int> usedTracks = <int>[];
-						List<SwimlaneRouterRouterSegmentInfo> t2778_l = cluster;
-						int t2779_n = t2778_l.length;
-						for (int t2780_i = 0; t2780_i < t2779_n; t2780_i++) {
-							SwimlaneRouterRouterSegmentInfo s = t2778_l[t2780_i];
+						List<SwimlaneRouterRouterSegmentInfo> t2779_l = cluster;
+						int t2780_n = t2779_l.length;
+						for (int t2781_i = 0; t2781_i < t2780_n; t2781_i++) {
+							SwimlaneRouterRouterSegmentInfo s = t2779_l[t2781_i];
 							{
 								if (!usedTracks.contains(s.trackIndex)) {
 									usedTracks.add(s.trackIndex);
@@ -1624,10 +1624,10 @@ final class SwimlaneRouterRouter {
 						}
 						Map<int, double> trackScores = <int, double>{};
 						double scoreFn(int t) => dictionaryGetValueOrDefault<int, double>(trackScores, t, 0.0);
-						List<SwimlaneRouterRouterSegmentInfo> t2781_l = cluster;
-						int t2782_n = t2781_l.length;
-						for (int t2783_i = 0; t2783_i < t2782_n; t2783_i++) {
-							SwimlaneRouterRouterSegmentInfo s = t2781_l[t2783_i];
+						List<SwimlaneRouterRouterSegmentInfo> t2782_l = cluster;
+						int t2783_n = t2782_l.length;
+						for (int t2784_i = 0; t2784_i < t2783_n; t2784_i++) {
+							SwimlaneRouterRouterSegmentInfo s = t2782_l[t2784_i];
 							{
 								trackScores[s.trackIndex] = (dictionaryGetValueOrDefault<int, double>(trackScores, s.trackIndex, 0.0)) + this.getDestInfo(s.edgeIndex).delta;
 							}
@@ -1635,10 +1635,10 @@ final class SwimlaneRouterRouter {
 						List<int> leftTracks = <int>[];
 						List<int> rightTracks = <int>[];
 						List<int> neutralTracks = <int>[];
-						List<int> t2784_l = usedTracks;
-						int t2785_n = t2784_l.length;
-						for (int t2786_i = 0; t2786_i < t2785_n; t2786_i++) {
-							int t = t2784_l[t2786_i];
+						List<int> t2785_l = usedTracks;
+						int t2786_n = t2785_l.length;
+						for (int t2787_i = 0; t2787_i < t2786_n; t2787_i++) {
+							int t = t2785_l[t2787_i];
 							{
 								double score = scoreFn(t);
 								if (score < (-1.0)) {
@@ -1653,10 +1653,10 @@ final class SwimlaneRouterRouter {
 						JsSort.sort<int>(leftTracks, (int a, int b) => scoreFn(b) - scoreFn(a));
 						JsSort.sort<int>(rightTracks, (int a, int b) => scoreFn(a) - scoreFn(b));
 						int leftCount = 0;
-						List<int> t2787_l = leftTracks;
-						int t2788_n = t2787_l.length;
-						for (int t2789_i = 0; t2789_i < t2788_n; t2789_i++) {
-							int trackIndex = t2787_l[t2789_i];
+						List<int> t2788_l = leftTracks;
+						int t2789_n = t2788_l.length;
+						for (int t2790_i = 0; t2790_i < t2789_n; t2790_i++) {
+							int trackIndex = t2788_l[t2790_i];
 							{
 								leftCount++;
 								assignCoord(trackIndex, pipe.coord - ((leftCount.toDouble()) * 10.0));
@@ -1671,10 +1671,10 @@ final class SwimlaneRouterRouter {
 							neutralTracks.add(bestTrack);
 						}
 						int neutralAssigned = 0;
-						List<int> t2790_l = neutralTracks;
-						int t2791_n = t2790_l.length;
-						for (int t2792_i = 0; t2792_i < t2791_n; t2792_i++) {
-							int trackIndex = t2790_l[t2792_i];
+						List<int> t2791_l = neutralTracks;
+						int t2792_n = t2791_l.length;
+						for (int t2793_i = 0; t2793_i < t2792_n; t2793_i++) {
+							int trackIndex = t2791_l[t2793_i];
 							{
 								if (neutralAssigned == 0) {
 									assignCoord(trackIndex, pipe.coord);
@@ -1687,10 +1687,10 @@ final class SwimlaneRouterRouter {
 							}
 						}
 						int rightCount = 0;
-						List<int> t2793_l = rightTracks;
-						int t2794_n = t2793_l.length;
-						for (int t2795_i = 0; t2795_i < t2794_n; t2795_i++) {
-							int trackIndex = t2793_l[t2795_i];
+						List<int> t2794_l = rightTracks;
+						int t2795_n = t2794_l.length;
+						for (int t2796_i = 0; t2796_i < t2795_n; t2796_i++) {
+							int trackIndex = t2794_l[t2796_i];
 							{
 								rightCount++;
 								assignCoord(trackIndex, pipe.coord + ((rightCount.toDouble()) * 10.0));
@@ -1708,14 +1708,14 @@ final class SwimlaneRouterRouter {
 			}
 			SwimlaneNode src = dictionaryGet<String, SwimlaneNode>(this._nodeById, e.start!);
 			SwimlaneNode dst = dictionaryGet<String, SwimlaneNode>(this._nodeById, e.end!);
-			(SwimlanePoint, SwimlanePoint, int, int) t2796_t = this.portsForEdge(i, src, dst);
-			SwimlanePoint? pSrcPort = t2796_t.$1;
-			SwimlanePoint? pDstPort = t2796_t.$2;
+			(SwimlanePoint, SwimlanePoint, int, int) t2797_t = this.portsForEdge(i, src, dst);
+			SwimlanePoint? pSrcPort = t2797_t.$1;
+			SwimlanePoint? pDstPort = t2797_t.$2;
 			List<SwimlaneRouterRoutedLine> lines = <SwimlaneRouterRoutedLine>[];
-			List<int> t2797_l = indices;
-			int t2798_n = t2797_l.length;
-			for (int t2799_i = 0; t2799_i < t2798_n; t2799_i++) {
-				int idx = t2797_l[t2799_i];
+			List<int> t2798_l = indices;
+			int t2799_n = t2798_l.length;
+			for (int t2800_i = 0; t2800_i < t2799_n; t2800_i++) {
+				int idx = t2798_l[t2800_i];
 				{
 					SwimlaneRouterRoutedSegment s = this._allRoutedSegments[idx];
 					Float64List c = Float64List(1);

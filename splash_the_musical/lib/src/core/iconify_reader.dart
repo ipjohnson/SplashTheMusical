@@ -5,11 +5,11 @@ part of '../../core.dart';
 abstract final class IconifyReader {
 
 	static IconifySet read(Int32List utf8Json_a, int utf8Json_o, int utf8Json_n) {
-		JsonReaderOptions t18860_new = JsonReaderOptions();
-		t18860_new.commentHandling = 1;
-		t18860_new.allowTrailingCommas = true;
-		t18860_new.maxDepth = 16;
-		Utf8JsonReader reader = Utf8JsonReader.ofByteSpanJsonReaderOptions(utf8Json_a, utf8Json_o, utf8Json_n, t18860_new.copy());
+		JsonReaderOptions t19027_new = JsonReaderOptions();
+		t19027_new.commentHandling = 1;
+		t19027_new.allowTrailingCommas = true;
+		t19027_new.maxDepth = 16;
+		Utf8JsonReader reader = Utf8JsonReader.ofByteSpanJsonReaderOptions(utf8Json_a, utf8Json_o, utf8Json_n, t19027_new.copy());
 		IconifySet set = IconifySet();
 		IconifyReader.expect(reader, 1);
 		while (IconifyReader.next(reader) == 5) {
@@ -52,26 +52,26 @@ abstract final class IconifyReader {
 				String? property = reader.getString();
 				reader.read();
 				Int32List rotate = Int32List(1);
-				String? t18861_s = property;
-				int t18862_p;
-				int t18863_p;
-				if ((t18861_s == "body") && (reader.tokenType == 7)) {
+				String? t19028_s = property;
+				int t19029_p;
+				int t19030_p;
+				if ((t19028_s == "body") && (reader.tokenType == 7)) {
 					icon.body = reader.getString();
-				} else if ((t18861_s == "parent") && (reader.tokenType == 7)) {
+				} else if ((t19028_s == "parent") && (reader.tokenType == 7)) {
 					icon.parent = reader.getString();
-				} else if (t18861_s == "width") {
+				} else if (t19028_s == "width") {
 					icon.width = IconifyReader.size(reader);
-				} else if (t18861_s == "height") {
+				} else if (t19028_s == "height") {
 					icon.height = IconifyReader.size(reader);
-				} else if (t18861_s == "left") {
+				} else if (t19028_s == "left") {
 					icon.left = IconifyReader.number(reader);
-				} else if (t18861_s == "top") {
+				} else if (t19028_s == "top") {
 					icon.top = IconifyReader.number(reader);
-				} else if ((t18861_s == "rotate") && ((reader.tokenType == 8) && reader.tryGetInt32(rotate))) {
+				} else if ((t19028_s == "rotate") && ((reader.tokenType == 8) && reader.tryGetInt32(rotate))) {
 					icon.rotate = rotate[0];
-				} else if ((t18861_s == "hFlip") && (((t18862_p = reader.tokenType) == 9) || (t18862_p == 10))) {
+				} else if ((t19028_s == "hFlip") && (((t19029_p = reader.tokenType) == 9) || (t19029_p == 10))) {
 					icon.horizontalFlip = reader.getBoolean();
-				} else if ((t18861_s == "vFlip") && (((t18863_p = reader.tokenType) == 9) || (t18863_p == 10))) {
+				} else if ((t19028_s == "vFlip") && (((t19030_p = reader.tokenType) == 9) || (t19030_p == 10))) {
 					icon.verticalFlip = reader.getBoolean();
 				} else {
 					reader.skip();
@@ -82,8 +82,8 @@ abstract final class IconifyReader {
 	}
 
 	static double? size(Utf8JsonReader reader) {
-		double? t18864_p;
-		return (((t18864_p = IconifyReader.number(reader)) != null) && (t18864_p! > 0.0)) ? t18864_p! : null;
+		double? t19031_p;
+		return (((t19031_p = IconifyReader.number(reader)) != null) && (t19031_p! > 0.0)) ? t19031_p! : null;
 	}
 
 	static double? number(Utf8JsonReader reader) {

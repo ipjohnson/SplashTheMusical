@@ -15,10 +15,10 @@ abstract final class RequirementWriter {
 		(output..write("requirementDiagram\n" ?? ""));
 		PreambleWriter.writeAccessibility(output, document, "  ");
 		List<int> directions = <int>[];
-		List<RequirementStatement> t14384_l = document.statements;
-		int t14385_n = t14384_l.length;
-		for (int t14386_i = 0; t14386_i < t14385_n; t14386_i++) {
-			RequirementStatement statement = t14384_l[t14386_i];
+		List<RequirementStatement> t14553_l = document.statements;
+		int t14554_n = t14553_l.length;
+		for (int t14555_i = 0; t14555_i < t14554_n; t14555_i++) {
+			RequirementStatement statement = t14553_l[t14555_i];
 			{
 				(output..write("  " ?? ""));
 				RequirementWriter.writeStatement(statement, output, directions);
@@ -38,24 +38,24 @@ abstract final class RequirementWriter {
 		RequirementStyle? style = null;
 		RequirementClassAssignment? assignment = null;
 		RequirementDirection? direction = null;
-		RequirementStatement t14387_s = statement;
-		if ((definition = t14387_s is RequirementDefinition ? t14387_s as RequirementDefinition : null) != null) {
+		RequirementStatement t14556_s = statement;
+		if ((definition = t14556_s is RequirementDefinition ? t14556_s as RequirementDefinition : null) != null) {
 			(((output..write(RequirementWriter.keyword(definition!.kind) ?? "")))..writeCharCode(32));
 			RequirementWriter.writeString(definition!.name, output);
 			RequirementWriter.writeClasses(definition!.classes, output);
 			(output..write(" {\n" ?? ""));
 			RequirementWriter.writeField("id", definition!.id, output);
 			RequirementWriter.writeField("text", definition!.text, output);
-			int? t14388_p;
-			if ((t14388_p = definition!.risk) != null) {
-				(((((output..write("    risk: " ?? "")))..write(RequirementWriter.risk(t14388_p!) ?? "")))..writeCharCode(10));
+			int? t14557_p;
+			if ((t14557_p = definition!.risk) != null) {
+				(((((output..write("    risk: " ?? "")))..write(RequirementWriter.risk(t14557_p!) ?? "")))..writeCharCode(10));
 			}
-			int? t14389_p;
-			if ((t14389_p = definition!.verifyMethod) != null) {
-				(((((output..write("    verifymethod: " ?? "")))..write(RequirementWriter.verifyMethod(t14389_p!) ?? "")))..writeCharCode(10));
+			int? t14558_p;
+			if ((t14558_p = definition!.verifyMethod) != null) {
+				(((((output..write("    verifymethod: " ?? "")))..write(RequirementWriter.verifyMethod(t14558_p!) ?? "")))..writeCharCode(10));
 			}
 			(output..write("  }" ?? ""));
-		} else if ((element = t14387_s is RequirementElement ? t14387_s as RequirementElement : null) != null) {
+		} else if ((element = t14556_s is RequirementElement ? t14556_s as RequirementElement : null) != null) {
 			(output..write("element " ?? ""));
 			RequirementWriter.writeString(element!.name, output);
 			RequirementWriter.writeClasses(element!.classes, output);
@@ -63,28 +63,28 @@ abstract final class RequirementWriter {
 			RequirementWriter.writeField("type", element!.type, output);
 			RequirementWriter.writeField("docref", element!.docRef, output);
 			(output..write("  }" ?? ""));
-		} else if ((relationship = t14387_s is RequirementRelationship ? t14387_s as RequirementRelationship : null) != null) {
+		} else if ((relationship = t14556_s is RequirementRelationship ? t14556_s as RequirementRelationship : null) != null) {
 			RequirementWriter.writeString(relationship!.source, output);
 			(((((output..write(" - " ?? "")))..write(RequirementWriter.relationship(relationship!.type) ?? "")))..write(" -> " ?? ""));
 			RequirementWriter.writeString(relationship!.target, output);
-		} else if ((definition_2 = t14387_s is RequirementClassDefinition ? t14387_s as RequirementClassDefinition : null) != null) {
+		} else if ((definition_2 = t14556_s is RequirementClassDefinition ? t14556_s as RequirementClassDefinition : null) != null) {
 			(output..write("classDef " ?? ""));
 			RequirementWriter.writeStyleIds(definition_2!.names, output);
 			(output..writeCharCode(32));
 			RequirementWriter.writeStyles(definition_2!.styles, output);
-		} else if ((style = t14387_s is RequirementStyle ? t14387_s as RequirementStyle : null) != null) {
+		} else if ((style = t14556_s is RequirementStyle ? t14556_s as RequirementStyle : null) != null) {
 			(output..write("style " ?? ""));
 			RequirementWriter.writeStyleIds(style!.ids, output);
 			(output..writeCharCode(32));
 			RequirementWriter.writeStyles(style!.styles, output);
-		} else if ((assignment = t14387_s is RequirementClassAssignment ? t14387_s as RequirementClassAssignment : null) != null) {
+		} else if ((assignment = t14556_s is RequirementClassAssignment ? t14556_s as RequirementClassAssignment : null) != null) {
 			(output..write("class " ?? ""));
 			RequirementWriter.writeStyleIds(assignment!.ids, output);
 			(output..writeCharCode(32));
 			RequirementWriter.writeStyleIds(assignment!.classes, output);
-		} else if ((direction = t14387_s is RequirementDirection ? t14387_s as RequirementDirection : null) != null) {
-			String t14390_p;
-			if (!(((((t14390_p = direction!.direction) == "TB") || (t14390_p == "BT")) || (t14390_p == "RL")) || (t14390_p == "LR"))) {
+		} else if ((direction = t14556_s is RequirementDirection ? t14556_s as RequirementDirection : null) != null) {
+			String t14559_p;
+			if (!(((((t14559_p = direction!.direction) == "TB") || (t14559_p == "BT")) || (t14559_p == "RL")) || (t14559_p == "LR"))) {
 				throw ArgumentError("ArgumentException");
 			}
 			directions.add(output.length);
@@ -210,17 +210,17 @@ abstract final class RequirementWriter {
 	}
 
 	static void checkSemicolons(String text) {
-		Uint16List t14391_a = chars(text);
-		int t14392_o = 0;
-		int t14393_n = text.length;
-		int t14394_c = 10;
-		int t14395_s = 0;
-		int t14396_e = CharSpan.splitEnd(t14391_a, t14392_o, t14393_n, t14395_s, t14394_c);
-		for (; t14395_s <= t14393_n; t14395_s = t14396_e + 1, t14396_e = CharSpan.splitEnd(t14391_a, t14392_o, t14393_n, t14395_s, t14394_c)) {
+		Uint16List t14560_a = chars(text);
+		int t14561_o = 0;
+		int t14562_n = text.length;
+		int t14563_c = 10;
+		int t14564_s = 0;
+		int t14565_e = CharSpan.splitEnd(t14560_a, t14561_o, t14562_n, t14564_s, t14563_c);
+		for (; t14564_s <= t14562_n; t14564_s = t14565_e + 1, t14565_e = CharSpan.splitEnd(t14560_a, t14561_o, t14562_n, t14564_s, t14563_c)) {
 			{
 				Uint16List line_a = chars(text);
-				int line_o = t14395_s;
-				int line_n = t14396_e - t14395_s;
+				int line_o = t14564_s;
+				int line_n = t14565_e - t14564_s;
 				if (RequirementWriter.dropsSemicolon(line_a, line_o, line_n, "style") || RequirementWriter.dropsSemicolon(line_a, line_o, line_n, "classDef")) {
 					throw ArgumentError("ArgumentException");
 				}
@@ -236,8 +236,8 @@ abstract final class RequirementWriter {
 		Uint16List rest_a = line_a;
 		int rest_o = line_o + (at + keyword.length);
 		int rest_n = line_n - (at + keyword.length);
-		int t14397_p;
-		for (int colon = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, rest_n, 58); colon >= 0; colon = ((t14397_p = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o + (colon + 1), rest_n - (colon + 1), 58)) >= 0) ? ((colon + 1) + t14397_p) : (-1)) {
+		int t14566_p;
+		for (int colon = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, rest_n, 58); colon >= 0; colon = ((t14566_p = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o + (colon + 1), rest_n - (colon + 1), 58)) >= 0) ? ((colon + 1) + t14566_p) : (-1)) {
 			int hash = colon + 1;
 			while (((hash < rest_n) && (rest_a[rest_o + hash] != 35)) && (!PreambleParser.isSpace(rest_a[rest_o + hash]))) {
 				hash++;
@@ -266,10 +266,10 @@ abstract final class RequirementWriter {
 	}
 
 	static bool styleChars(String style) {
-		String t14398_l = style;
-		int t14399_n = t14398_l.length;
-		for (int t14400_i = 0; t14400_i < t14399_n; t14400_i++) {
-			int c = t14398_l.codeUnitAt(t14400_i);
+		String t14567_l = style;
+		int t14568_n = t14567_l.length;
+		for (int t14569_i = 0; t14569_i < t14568_n; t14569_i++) {
+			int c = t14567_l.codeUnitAt(t14569_i);
 			{
 				if ((!FlowchartText.isWordChar(c)) && (!((((c == 58) || (c == 45)) || (c == 35)) || (c == 59)))) {
 					return false;

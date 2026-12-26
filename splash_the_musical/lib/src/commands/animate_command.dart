@@ -11,18 +11,18 @@ abstract final class AnimateCommand {
 		if ((options = AnimateCommandAnimateOptions.parse(args, error)) == null) {
 			return StmCommand.usageError(host, error[0]);
 		}
-		String? t21863_p;
-		bool fromStdin = ((t21863_p = options!.input) == null) || (t21863_p == "-");
+		String? t22809_p;
+		bool fromStdin = ((t22809_p = options!.input) == null) || (t22809_p == "-");
 		String source = fromStdin ? host.readStdin() : host.readText(options!.input!);
 		String name = fromStdin ? "<stdin>" : options!.input!;
-		Mermaid mermaid = Mermaid(null, null, null, null, null, null, null, null, null, null);
+		Mermaid mermaid = ((!fromStdin) && StringIgnoreCase.endsWithIgnoreCase(name, ".mockup")) ? Mockup.default_ : (Mermaid(null, null, null, null, null, null, null, null, null, null));
 		List<MermaidDocument?> document = List<MermaidDocument?>.filled(1, null);
 		List<List<MermaidDiagnostic>?> diagnostics = List<List<MermaidDiagnostic>?>.filled(1, null);
 		bool parsed = mermaid.tryParse(chars(source), 0, source.length, document, diagnostics, null, CancellationToken());
-		List<MermaidDiagnostic> t21864_l = diagnostics[0]!;
-		int t21865_n = t21864_l.length;
-		for (int t21866_i = 0; t21866_i < t21865_n; t21866_i++) {
-			MermaidDiagnostic diagnostic = t21864_l[t21866_i];
+		List<MermaidDiagnostic> t22810_l = diagnostics[0]!;
+		int t22811_n = t22810_l.length;
+		for (int t22812_i = 0; t22812_i < t22811_n; t22812_i++) {
+			MermaidDiagnostic diagnostic = t22810_l[t22812_i];
 			{
 				host.writeStderr("${diagnostic.toString()}\n");
 			}
@@ -51,10 +51,10 @@ abstract final class AnimateCommand {
 		} else {
 			AnimateCommand.writeProblems(host, true, name, problems);
 		}
-		List<AnimationProblem> t21867_l = problems;
-		int t21868_n = t21867_l.length;
-		for (int t21869_i = 0; t21869_i < t21868_n; t21869_i++) {
-			AnimationProblem problem = t21867_l[t21869_i];
+		List<AnimationProblem> t22813_l = problems;
+		int t22814_n = t22813_l.length;
+		for (int t22815_i = 0; t22815_i < t22814_n; t22815_i++) {
+			AnimationProblem problem = t22813_l[t22815_i];
 			{
 				if (problem.severity == 0) {
 					return 1;
@@ -65,10 +65,10 @@ abstract final class AnimateCommand {
 	}
 
 	static void writeProblems(IStmHost host, bool toStdout, String name, List<AnimationProblem> problems) {
-		List<AnimationProblem> t21870_l = problems;
-		int t21871_n = t21870_l.length;
-		for (int t21872_i = 0; t21872_i < t21871_n; t21872_i++) {
-			AnimationProblem problem = t21870_l[t21872_i];
+		List<AnimationProblem> t22816_l = problems;
+		int t22817_n = t22816_l.length;
+		for (int t22818_i = 0; t22818_i < t22817_n; t22818_i++) {
+			AnimationProblem problem = t22816_l[t22818_i];
 			{
 				String place = (problem.line > 0) ? "${name}:${problem.line}:${problem.column}" : name;
 				String severity = (problem.severity == 0) ? "error" : "warning";
@@ -88,10 +88,10 @@ abstract final class AnimateCommand {
 		Utf8JsonWriter json = Utf8JsonWriter.ofArrayBufferWriterJsonWriterOptions(buffer, AnimateCommand.JsonOptions);
 		try {
 			json.writeStartArray();
-			List<AnimationProblem> t21873_l = problems;
-			int t21874_n = t21873_l.length;
-			for (int t21875_i = 0; t21875_i < t21874_n; t21875_i++) {
-				AnimationProblem problem = t21873_l[t21875_i];
+			List<AnimationProblem> t22819_l = problems;
+			int t22820_n = t22819_l.length;
+			for (int t22821_i = 0; t22821_i < t22820_n; t22821_i++) {
+				AnimationProblem problem = t22819_l[t22821_i];
 				{
 					json.writeStartObject();
 					json.writeString("code", AnimateCommand.codeName(problem.code));
@@ -110,11 +110,11 @@ abstract final class AnimateCommand {
 		} finally {
 			json.dispose();
 		}
-		int t21880_p = buffer.writtenSpan;
-		Int32List t21877_a = buffer.Buffer;
-		int t21878_o = t21880_p ~/ 67108864;
-		int t21879_n = t21880_p % 67108864;
-		return Utf8Encoding.uTF8.getStringByteSpan(t21877_a, t21878_o, t21879_n);
+		int t22826_p = buffer.writtenSpan;
+		Int32List t22823_a = buffer.Buffer;
+		int t22824_o = t22826_p ~/ 67108864;
+		int t22825_n = t22826_p % 67108864;
+		return Utf8Encoding.uTF8.getStringByteSpan(t22823_a, t22824_o, t22825_n);
 	}
 
 	static String resolvedJson(DiagramAnimation animation) {
@@ -129,15 +129,15 @@ abstract final class AnimateCommand {
 			AnimateCommand.writeSteps(json, animation);
 			if (animation.endings.length > 0) {
 				json.writeStartArrayString("endings");
-				List<AnimationEnding> t21881_l = animation.endings;
-				int t21882_n = t21881_l.length;
-				for (int t21883_i = 0; t21883_i < t21882_n; t21883_i++) {
-					AnimationEnding ending = t21881_l[t21883_i];
+				List<AnimationEnding> t22827_l = animation.endings;
+				int t22828_n = t22827_l.length;
+				for (int t22829_i = 0; t22829_i < t22828_n; t22829_i++) {
+					AnimationEnding ending = t22827_l[t22829_i];
 					{
 						json.writeStartObject();
 						json.writeString("name", ending.name);
-						int? t21884_p;
-						AnimateCommand.nullableString(json, "as", ((t21884_p = ending.role) != null) ? AnimateCommand.roleName(t21884_p!) : null);
+						int? t22830_p;
+						AnimateCommand.nullableString(json, "as", ((t22830_p = ending.role) != null) ? AnimateCommand.roleName(t22830_p!) : null);
 						json.writeNumberStringDouble("begin", AnimateCommand.seconds(ending.begin));
 						json.writeNumberStringDouble("duration", AnimateCommand.seconds(ending.animation.duration));
 						json.writeNumberStringDouble("intro", AnimateCommand.seconds(ending.animation.intro));
@@ -151,19 +151,19 @@ abstract final class AnimateCommand {
 		} finally {
 			json.dispose();
 		}
-		int t21889_p = buffer.writtenSpan;
-		Int32List t21886_a = buffer.Buffer;
-		int t21887_o = t21889_p ~/ 67108864;
-		int t21888_n = t21889_p % 67108864;
-		return Utf8Encoding.uTF8.getStringByteSpan(t21886_a, t21887_o, t21888_n);
+		int t22835_p = buffer.writtenSpan;
+		Int32List t22832_a = buffer.Buffer;
+		int t22833_o = t22835_p ~/ 67108864;
+		int t22834_n = t22835_p % 67108864;
+		return Utf8Encoding.uTF8.getStringByteSpan(t22832_a, t22833_o, t22834_n);
 	}
 
 	static void writeSteps(Utf8JsonWriter json, DiagramAnimation animation) {
 		json.writeStartArrayString("steps");
-		List<AnimationStep> t21890_l = animation.steps;
-		int t21891_n = t21890_l.length;
-		for (int t21892_i = 0; t21892_i < t21891_n; t21892_i++) {
-			AnimationStep step = t21890_l[t21892_i];
+		List<AnimationStep> t22836_l = animation.steps;
+		int t22837_n = t22836_l.length;
+		for (int t22838_i = 0; t22838_i < t22837_n; t22838_i++) {
+			AnimationStep step = t22836_l[t22838_i];
 			{
 				json.writeStartObject();
 				json.writeNumberStringDouble("begin", AnimateCommand.seconds(step.begin));
@@ -176,10 +176,10 @@ abstract final class AnimateCommand {
 		}
 		json.writeEndArray();
 		json.writeStartArrayString("tracks");
-		List<AnimationTrack> t21893_l = animation.tracks;
-		int t21894_n = t21893_l.length;
-		for (int t21895_i = 0; t21895_i < t21894_n; t21895_i++) {
-			AnimationTrack track = t21893_l[t21895_i];
+		List<AnimationTrack> t22839_l = animation.tracks;
+		int t22840_n = t22839_l.length;
+		for (int t22841_i = 0; t22841_i < t22840_n; t22841_i++) {
+			AnimationTrack track = t22839_l[t22841_i];
 			{
 				AnimateCommand.writeTrack(json, track);
 			}
@@ -192,10 +192,10 @@ abstract final class AnimateCommand {
 		AnimateCommand.nullableString(json, "id", track.id);
 		json.writeString("target", track.target);
 		json.writeStartArrayString("elements");
-		List<AnimationElement> t21896_l = track.elements;
-		int t21897_n = t21896_l.length;
-		for (int t21898_i = 0; t21898_i < t21897_n; t21898_i++) {
-			AnimationElement element = t21896_l[t21898_i];
+		List<AnimationElement> t22842_l = track.elements;
+		int t22843_n = t22842_l.length;
+		for (int t22844_i = 0; t22844_i < t22843_n; t22844_i++) {
+			AnimationElement element = t22842_l[t22844_i];
 			{
 				json.writeStringValue(element.id);
 			}
@@ -203,10 +203,10 @@ abstract final class AnimateCommand {
 		json.writeEndArray();
 		if (track.reversed.length > 0) {
 			json.writeStartArrayString("reversed");
-			List<AnimationElement> t21899_l = track.reversed;
-			int t21900_n = t21899_l.length;
-			for (int t21901_i = 0; t21901_i < t21900_n; t21901_i++) {
-				AnimationElement element = t21899_l[t21901_i];
+			List<AnimationElement> t22845_l = track.reversed;
+			int t22846_n = t22845_l.length;
+			for (int t22847_i = 0; t22847_i < t22846_n; t22847_i++) {
+				AnimationElement element = t22845_l[t22847_i];
 				{
 					json.writeStringValue(element.id);
 				}
@@ -244,10 +244,10 @@ abstract final class AnimateCommand {
 			AnimateCommand.token(json, "token", travel!.token);
 			AnimateCommand.token(json, "becomes", travel!.becomes);
 			json.writeString("ends", AnimateCommand.endName(travel!.ends));
-			int? t21905_p;
-			AnimateCommand.nullableString(json, "stream", ((t21905_p = travel!.stream) != null) ? AnimateCommand.streamName(t21905_p!) : null);
-			int? t21906_p;
-			AnimateCommand.nullableString(json, "link", ((t21906_p = travel!.link) != null) ? AnimateCommand.linkName(t21906_p!) : null);
+			int? t22851_p;
+			AnimateCommand.nullableString(json, "stream", ((t22851_p = travel!.stream) != null) ? AnimateCommand.streamName(t22851_p!) : null);
+			int? t22852_p;
+			AnimateCommand.nullableString(json, "link", ((t22852_p = travel!.link) != null) ? AnimateCommand.linkName(t22852_p!) : null);
 			json.writeEndObject();
 		} else {
 			json.writeStartArrayString("keys");
@@ -281,23 +281,23 @@ abstract final class AnimateCommand {
 		AnimationColumn? column = null;
 		AnimationText? text = null;
 		AnimationDate? date = null;
-		AnimationValue t21907_s = value;
-		if ((number = t21907_s is AnimationNumber ? t21907_s as AnimationNumber : null) != null) {
+		AnimationValue t22853_s = value;
+		if ((number = t22853_s is AnimationNumber ? t22853_s as AnimationNumber : null) != null) {
 			json.writeNumberValueDouble(number!.value);
-		} else if ((point = t21907_s is AnimationPoint ? t21907_s as AnimationPoint : null) != null) {
+		} else if ((point = t22853_s is AnimationPoint ? t22853_s as AnimationPoint : null) != null) {
 			json.writeStartArray();
 			json.writeNumberValueDouble(point!.x);
 			json.writeNumberValueDouble(point!.y);
 			json.writeEndArray();
-		} else if ((color = t21907_s is AnimationColor ? t21907_s as AnimationColor : null) != null) {
+		} else if ((color = t22853_s is AnimationColor ? t22853_s as AnimationColor : null) != null) {
 			json.writeStringValue(color!.value);
-		} else if ((dash = t21907_s is AnimationDash ? t21907_s as AnimationDash : null) != null) {
+		} else if ((dash = t22853_s is AnimationDash ? t22853_s as AnimationDash : null) != null) {
 			json.writeStartObject();
 			json.writeStartArrayString("pattern");
-			List<double> t21908_l = dash!.pattern;
-			int t21909_n = t21908_l.length;
-			for (int t21910_i = 0; t21910_i < t21909_n; t21910_i++) {
-				double length = t21908_l[t21910_i];
+			List<double> t22854_l = dash!.pattern;
+			int t22855_n = t22854_l.length;
+			for (int t22856_i = 0; t22856_i < t22855_n; t22856_i++) {
+				double length = t22854_l[t22856_i];
 				{
 					json.writeNumberValueDouble(length);
 				}
@@ -305,40 +305,40 @@ abstract final class AnimateCommand {
 			json.writeEndArray();
 			json.writeNumberStringDouble("offset", dash!.offset);
 			json.writeEndObject();
-		} else if (t21907_s is AnimationNone) {
+		} else if (t22853_s is AnimationNone) {
 			json.writeNullValue();
-		} else if (t21907_s is AnimationOn) {
+		} else if (t22853_s is AnimationOn) {
 			json.writeBooleanValue(true);
-		} else if ((role = t21907_s is AnimationRoleValue ? t21907_s as AnimationRoleValue : null) != null) {
+		} else if ((role = t22853_s is AnimationRoleValue ? t22853_s as AnimationRoleValue : null) != null) {
 			json.writeStringValue(AnimateCommand.roleName(role!.role));
-		} else if ((badge = t21907_s is AnimationBadge ? t21907_s as AnimationBadge : null) != null) {
+		} else if ((badge = t22853_s is AnimationBadge ? t22853_s as AnimationBadge : null) != null) {
 			json.writeStartObject();
 			json.writeString("text", badge!.text);
 			AnimateCommand.role(json, badge!.role);
 			json.writeEndObject();
-		} else if ((count = t21907_s is AnimationCount ? t21907_s as AnimationCount : null) != null) {
+		} else if ((count = t22853_s is AnimationCount ? t22853_s as AnimationCount : null) != null) {
 			json.writeStartObject();
 			json.writeNumberStringDouble("value", count!.value);
 			json.writeString("unit", count!.unit);
 			AnimateCommand.role(json, count!.role);
 			json.writeEndObject();
-		} else if ((meter = t21907_s is AnimationMeter ? t21907_s as AnimationMeter : null) != null) {
+		} else if ((meter = t22853_s is AnimationMeter ? t22853_s as AnimationMeter : null) != null) {
 			json.writeStartObject();
 			json.writeNumberStringInt("value", meter!.value);
 			json.writeNumberStringInt("slots", meter!.slots);
 			json.writeEndObject();
-		} else if ((focus = t21907_s is AnimationFocus ? t21907_s as AnimationFocus : null) != null) {
+		} else if ((focus = t22853_s is AnimationFocus ? t22853_s as AnimationFocus : null) != null) {
 			json.writeStringValue(focus!.close ? "close" : "on");
-		} else if ((note = t21907_s is AnimationNote ? t21907_s as AnimationNote : null) != null) {
+		} else if ((note = t22853_s is AnimationNote ? t22853_s as AnimationNote : null) != null) {
 			json.writeStartObject();
 			json.writeString("text", note!.text);
 			AnimateCommand.role(json, note!.role);
 			json.writeEndObject();
-		} else if ((column = t21907_s is AnimationColumn ? t21907_s as AnimationColumn : null) != null) {
+		} else if ((column = t22853_s is AnimationColumn ? t22853_s as AnimationColumn : null) != null) {
 			json.writeStringValue(column!.column);
-		} else if ((text = t21907_s is AnimationText ? t21907_s as AnimationText : null) != null) {
+		} else if ((text = t22853_s is AnimationText ? t22853_s as AnimationText : null) != null) {
 			json.writeStringValue(text!.text);
-		} else if ((date = t21907_s is AnimationDate ? t21907_s as AnimationDate : null) != null) {
+		} else if ((date = t22853_s is AnimationDate ? t22853_s as AnimationDate : null) != null) {
 			String? written = null;
 			if ((written = AnimateCommand.dateText(date!.time)) != null) {
 				json.writeStringValue(written!);
@@ -430,8 +430,8 @@ abstract final class AnimateCommand {
 		}
 		json.writeStartObjectString(name);
 		json.writeString("text", token!.text);
-		int? t21912_p;
-		AnimateCommand.nullableString(json, "as", ((t21912_p = token!.role) != null) ? AnimateCommand.roleName(t21912_p!) : null);
+		int? t22858_p;
+		AnimateCommand.nullableString(json, "as", ((t22858_p = token!.role) != null) ? AnimateCommand.roleName(t22858_p!) : null);
 		json.writeEndObject();
 	}
 

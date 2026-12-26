@@ -37,20 +37,20 @@ final class TreeViewDiagramConfig {
 
 	static TreeViewDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		TreeViewDiagramConfig t6014_new = TreeViewDiagramConfig();
-		t6014_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6014_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6014_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6014_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6014_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6014_new.rowIndent = ConfigValues.readNumber(mapping.getItem("rowIndent"));
-		t6014_new.paddingX = ConfigValues.readNumber(mapping.getItem("paddingX"));
-		t6014_new.paddingY = ConfigValues.readNumber(mapping.getItem("paddingY"));
-		t6014_new.lineThickness = ConfigValues.readNumber(mapping.getItem("lineThickness"));
-		t6014_new.showIcons = ConfigValues.readBoolean(mapping.getItem("showIcons"));
-		t6014_new.defaultIconPack = ConfigValues.readString(mapping.getItem("defaultIconPack"));
-		t6014_new.filenameIcons = ConfigValues.readStringMap(mapping.getItem("filenameIcons"));
-		t6014_new.extensionIcons = ConfigValues.readStringMap(mapping.getItem("extensionIcons"));
-		return t6014_new;
+		TreeViewDiagramConfig t6054_new = TreeViewDiagramConfig();
+		t6054_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6054_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6054_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6054_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6054_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6054_new.rowIndent = ConfigValues.readNumber(mapping.getItem("rowIndent"));
+		t6054_new.paddingX = ConfigValues.readNumber(mapping.getItem("paddingX"));
+		t6054_new.paddingY = ConfigValues.readNumber(mapping.getItem("paddingY"));
+		t6054_new.lineThickness = ConfigValues.readNumber(mapping.getItem("lineThickness"));
+		t6054_new.showIcons = ConfigValues.readBoolean(mapping.getItem("showIcons"));
+		t6054_new.defaultIconPack = ConfigValues.readString(mapping.getItem("defaultIconPack"));
+		t6054_new.filenameIcons = ConfigValues.readStringMap(mapping.getItem("filenameIcons"));
+		t6054_new.extensionIcons = ConfigValues.readStringMap(mapping.getItem("extensionIcons"));
+		return t6054_new;
 	}
 }

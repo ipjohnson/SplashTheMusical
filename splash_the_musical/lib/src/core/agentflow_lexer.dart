@@ -18,11 +18,11 @@ final class AgentflowLexer {
 	static final Uint16List LineTerminators = chars("\n\r\u2028\u2029");
 
 	AgentflowLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t6112_o = text_o;
-		int t6113_n = text_n;
+		int t6164_o = text_o;
+		int t6165_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t6112_o;
-		this._text_n = t6113_n;
+		this._text_o = t6164_o;
+		this._text_n = t6165_n;
 		this._states = PooledList<int>.ofInt(8);
 		this._states.add(0);
 		this._firstGraph = true;
@@ -83,8 +83,8 @@ final class AgentflowLexer {
 				this._done = true;
 			}
 			int start = this._position;
-			int t6115_s;
-			bool matched = ((t6115_s = this.current) == 0) ? this.matchInitial(token) : ((t6115_s == 1) ? this.matchString(token) : ((t6115_s == 2) ? this.matchMdString(token) : ((t6115_s == 3) ? this.matchLineValue(4, token) : ((t6115_s == 4) ? this.matchLineValue(6, token) : ((t6115_s == 5) ? this.matchAccDescrMultiline(token) : ((t6115_s == 6) ? this.matchDir(token) : ((t6115_s == 7) ? this.matchText(token) : ((t6115_s == 8) ? this.matchEllipseText(token) : ((t6115_s == 9) ? this.matchTrapText(token) : ((t6115_s == 10) ? this.matchEdgeText(token) : ((t6115_s == 11) ? this.matchClick(token) : ((t6115_s == 12) ? this.matchCallbackName(token) : ((t6115_s == 13) ? this.matchCallbackArgs(token) : ((t6115_s == 14) ? this.matchShapeData(token) : this.matchShapeDataString(token)))))))))))))));
+			int t6167_s;
+			bool matched = ((t6167_s = this.current) == 0) ? this.matchInitial(token) : ((t6167_s == 1) ? this.matchString(token) : ((t6167_s == 2) ? this.matchMdString(token) : ((t6167_s == 3) ? this.matchLineValue(4, token) : ((t6167_s == 4) ? this.matchLineValue(6, token) : ((t6167_s == 5) ? this.matchAccDescrMultiline(token) : ((t6167_s == 6) ? this.matchDir(token) : ((t6167_s == 7) ? this.matchText(token) : ((t6167_s == 8) ? this.matchEllipseText(token) : ((t6167_s == 9) ? this.matchTrapText(token) : ((t6167_s == 10) ? this.matchEdgeText(token) : ((t6167_s == 11) ? this.matchClick(token) : ((t6167_s == 12) ? this.matchCallbackName(token) : ((t6167_s == 13) ? this.matchCallbackArgs(token) : ((t6167_s == 14) ? this.matchShapeData(token) : this.matchShapeDataString(token)))))))))))))));
 			if (!matched) {
 				if (start >= this._text_n) {
 					token[0] = AgentflowToken.ofAgentflowTokenKindIntInt(0, this._text_n, 0);
@@ -154,8 +154,8 @@ final class AgentflowLexer {
 		if (this.matchQuote(rest_a, rest_o, rest_n, token)) {
 			return true;
 		}
-		int t6116_s;
-		int keyword = (((t6116_s = rest_a[rest_o]) == 115) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "style")) ? 15 : (((t6116_s == 100) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "default")) ? 16 : (((t6116_s == 108) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "linkStyle")) ? 17 : (((t6116_s == 105) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "interpolate")) ? 18 : (((t6116_s == 99) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "classDef")) ? 19 : (((t6116_s == 99) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "class")) ? 20 : 0)))));
+		int t6168_s;
+		int keyword = (((t6168_s = rest_a[rest_o]) == 115) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "style")) ? 15 : (((t6168_s == 100) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "default")) ? 16 : (((t6168_s == 108) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "linkStyle")) ? 17 : (((t6168_s == 105) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "interpolate")) ? 18 : (((t6168_s == 99) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "classDef")) ? 19 : (((t6168_s == 99) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "class")) ? 20 : 0)))));
 		if (keyword != 0) {
 			return this.emit(keyword, AgentflowLexer.keywordLength(keyword), token);
 		}
@@ -186,11 +186,11 @@ final class AgentflowLexer {
 		if (AgentflowLexer.keyword(rest_a, rest_o, rest_n, "end")) {
 			return this.emit(27, AgentflowLexer.horizontalSpaceRun(rest_a, rest_o, rest_n, "end".length), token);
 		}
-		List<String?> t6117_a = <String?>["_self", "_blank", "_parent", "_top"];
-		int t6118_o = 0;
-		int t6119_n = 4;
-		for (int t6120_i = 0; t6120_i < t6119_n; t6120_i++) {
-			String target = t6117_a[t6118_o + t6120_i]!;
+		List<String?> t6169_a = <String?>["_self", "_blank", "_parent", "_top"];
+		int t6170_o = 0;
+		int t6171_n = 4;
+		for (int t6172_i = 0; t6172_i < t6171_n; t6172_i++) {
+			String target = t6169_a[t6170_o + t6172_i]!;
 			{
 				if (AgentflowLexer.keyword(rest_a, rest_o, rest_n, target)) {
 					return this.emit(28, target.length, token);
@@ -208,18 +208,18 @@ final class AgentflowLexer {
 			length[0] = CharSpan.indexOfAnyExceptInRange(rest_a, rest_o, rest_n, 48, 57);
 			return this.emit(37, (length[0] < 0) ? rest_n : length[0], token);
 		}
-		int t6121_s = rest_a[rest_o];
-		if (t6121_s == 35) {
+		int t6173_s = rest_a[rest_o];
+		if (t6173_s == 35) {
 			return this.emit(38, 1, token);
-		} else if (t6121_s == 58) {
+		} else if (t6173_s == 58) {
 			return this.emit(CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars(":::"), 0, 3) ? 39 : 40, CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars(":::"), 0, 3) ? 3 : 1, token);
-		} else if (t6121_s == 38) {
+		} else if (t6173_s == 38) {
 			return this.emit(41, 1, token);
-		} else if (t6121_s == 59) {
+		} else if (t6173_s == 59) {
 			return this.emit(42, 1, token);
-		} else if (t6121_s == 44) {
+		} else if (t6173_s == 44) {
 			return this.emit(43, 1, token);
-		} else if (t6121_s == 42) {
+		} else if (t6173_s == 42) {
 			return this.emit(44, 1, token);
 		}
 		if ((length[0] = AgentflowLexer.link(rest_a, rest_o, rest_n)) > 0) {
@@ -251,14 +251,14 @@ final class AgentflowLexer {
 		if (this.matchOpeningBrackets(rest_a, rest_o, rest_n, token)) {
 			return true;
 		}
-		int t6122_s = rest_a[rest_o];
-		if (t6122_s == 60) {
+		int t6174_s = rest_a[rest_o];
+		if (t6174_s == 60) {
 			return this.emit(65, 1, token);
-		} else if (t6122_s == 94) {
+		} else if (t6174_s == 94) {
 			return this.emit(66, 1, token);
-		} else if ((t6122_s == 92) && ((rest_n > 1) && (rest_a[rest_o + 1] == 124))) {
+		} else if ((t6174_s == 92) && ((rest_n > 1) && (rest_a[rest_o + 1] == 124))) {
 			return this.emit(67, 2, token);
-		} else if ((t6122_s == 118) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "v")) {
+		} else if ((t6174_s == 118) && AgentflowLexer.keyword(rest_a, rest_o, rest_n, "v")) {
 			return this.emit(68, 1, token);
 		}
 		if ((length[0] = AgentflowLexer.comment(rest_a, rest_o, rest_n, true)) > 0) {
@@ -273,16 +273,16 @@ final class AgentflowLexer {
 		if (FlowchartLexer.isUnicodeText(rest_a[rest_o])) {
 			return this.emit(72, 1, token);
 		}
-		int t6123_s = rest_a[rest_o];
-		if (t6123_s == 124) {
+		int t6175_s = rest_a[rest_o];
+		if (t6175_s == 124) {
 			return this.pushText(73, 1, token);
-		} else if (t6123_s == 40) {
+		} else if (t6175_s == 40) {
 			return this.pushText(74, 1, token);
-		} else if (t6123_s == 91) {
+		} else if (t6175_s == 91) {
 			return this.pushText(76, 1, token);
-		} else if (t6123_s == 123) {
+		} else if (t6175_s == 123) {
 			return this.pushText(78, 1, token);
-		} else if (t6123_s == 10) {
+		} else if (t6175_s == 10) {
 			return this.emit(80, AgentflowLexer.newLineRun(rest_a, rest_o, rest_n), token);
 		}
 		if (PreambleParser.isSpace(rest_a[rest_o])) {
@@ -367,26 +367,26 @@ final class AgentflowLexer {
 			this.push(9);
 			return this.emit(63, 2, token);
 		}
-		int t6124_s = rest_a[rest_o];
-		if ((t6124_s == 124) && text) {
+		int t6176_s = rest_a[rest_o];
+		if ((t6176_s == 124) && text) {
 			this.pop();
 			return this.emit(73, 1, token);
-		} else if (t6124_s == 124) {
+		} else if (t6176_s == 124) {
 			return this.pushText(73, 1, token);
-		} else if ((t6124_s == 41) && text) {
+		} else if ((t6176_s == 41) && text) {
 			this.pop();
 			return this.emit(75, 1, token);
-		} else if (t6124_s == 40) {
+		} else if (t6176_s == 40) {
 			return this.pushText(74, 1, token);
-		} else if ((t6124_s == 93) && text) {
+		} else if ((t6176_s == 93) && text) {
 			this.pop();
 			return this.emit(77, 1, token);
-		} else if (t6124_s == 91) {
+		} else if (t6176_s == 91) {
 			return this.pushText(76, 1, token);
-		} else if ((t6124_s == 125) && text) {
+		} else if ((t6176_s == 125) && text) {
 			this.pop();
 			return this.emit(79, 1, token);
-		} else if (t6124_s == 123) {
+		} else if (t6176_s == 123) {
 			return this.pushText(78, 1, token);
 		}
 		token[0] = AgentflowToken();
@@ -447,23 +447,23 @@ final class AgentflowLexer {
 	}
 
 	bool matchLineValue(int kind, List<AgentflowToken?> token) {
-		int t6128_p = this.rest;
-		Uint16List t6125_a = this.text_a;
-		int t6126_o = t6128_p ~/ 67108864;
-		int t6127_n = t6128_p % 67108864;
-		int length = SpanIndexOf.indexOfCharSpanChar(t6125_a, t6126_o, t6127_n, 10);
+		int t6180_p = this.rest;
+		Uint16List t6177_a = this.text_a;
+		int t6178_o = t6180_p ~/ 67108864;
+		int t6179_n = t6180_p % 67108864;
+		int length = SpanIndexOf.indexOfCharSpanChar(t6177_a, t6178_o, t6179_n, 10);
 		this.pop();
-		int t6133_c;
+		int t6185_c;
 		if (length < 0) {
-			int t6132_p = this.rest;
-			Uint16List t6129_a = this.text_a;
-			int t6130_o = t6132_p ~/ 67108864;
-			int t6131_n = t6132_p % 67108864;
-			t6133_c = t6131_n;
+			int t6184_p = this.rest;
+			Uint16List t6181_a = this.text_a;
+			int t6182_o = t6184_p ~/ 67108864;
+			int t6183_n = t6184_p % 67108864;
+			t6185_c = t6183_n;
 		} else {
-			t6133_c = length;
+			t6185_c = length;
 		}
-		return this.emit(kind, t6133_c, token);
+		return this.emit(kind, t6185_c, token);
 	}
 
 	bool matchAccDescrMultiline(List<AgentflowToken?> token) {
@@ -546,13 +546,13 @@ final class AgentflowLexer {
 		if (this.skipComment(rest_a, rest_o, rest_n)) {
 			return this.noToken(token);
 		}
-		int t6134_p = 0;
-		if (((rest_n > 1) && ((((t6134_p = rest_a[rest_o]) == 45) || (t6134_p == 47)) || (t6134_p == 41))) && (rest_a[rest_o + 1] == 41)) {
+		int t6186_p = 0;
+		if (((rest_n > 1) && ((((t6186_p = rest_a[rest_o]) == 45) || (t6186_p == 47)) || (t6186_p == 41))) && (rest_a[rest_o + 1] == 41)) {
 			this.pop();
 			return this.emit(49, 2, token);
 		}
-		int t6135_p;
-		if ((((((!((t6135_p = rest_a[rest_o]) == 40)) && (!(t6135_p == 41))) && (!(t6135_p == 91))) && (!(t6135_p == 93))) && (!(t6135_p == 123))) && (!(t6135_p == 125))) {
+		int t6187_p;
+		if ((((((!((t6187_p = rest_a[rest_o]) == 40)) && (!(t6187_p == 41))) && (!(t6187_p == 91))) && (!(t6187_p == 93))) && (!(t6187_p == 123))) && (!(t6187_p == 125))) {
 			return this.emit(50, 1, token);
 		}
 		return this.matchSharedRules(rest_a, rest_o, rest_n, false, token) || this.matchLastSharedRules(rest_a, rest_o, rest_n, false, token);
@@ -573,8 +573,8 @@ final class AgentflowLexer {
 		if (this.skipComment(rest_a, rest_o, rest_n)) {
 			return this.noToken(token);
 		}
-		int t6136_p = 0;
-		if (((rest_n > 1) && (((((((t6136_p = rest_a[rest_o]) == 92) || (t6136_p == 40)) || (t6136_p == 63)) || (t6136_p == 61)) || (t6136_p == 93)) || (t6136_p == 41))) && (rest_a[rest_o + 1] == 93)) {
+		int t6188_p = 0;
+		if (((rest_n > 1) && (((((((t6188_p = rest_a[rest_o]) == 92) || (t6188_p == 40)) || (t6188_p == 63)) || (t6188_p == 61)) || (t6188_p == 93)) || (t6188_p == 41))) && (rest_a[rest_o + 1] == 93)) {
 			this.pop();
 			return this.emit(62, 2, token);
 		}
@@ -582,8 +582,8 @@ final class AgentflowLexer {
 			this.pop();
 			return this.emit(64, 2, token);
 		}
-		int t6137_p;
-		if (((t6137_p = rest_a[rest_o]) == 47) || (t6137_p == 92)) {
+		int t6189_p;
+		if (((t6189_p = rest_a[rest_o]) == 47) || (t6189_p == 92)) {
 			return this.emit(50, 1, token);
 		}
 		int run = AgentflowLexer.textRun(rest_a, rest_o, rest_n, AgentflowLexer.TrapTextStops, 0, AgentflowLexer.TrapTextStops.length);
@@ -687,15 +687,15 @@ final class AgentflowLexer {
 			token[0] = AgentflowToken();
 			return false;
 		}
-		int t6138_s = rest_a[rest_o];
-		if (t6138_s == 34) {
+		int t6190_s = rest_a[rest_o];
+		if (t6190_s == 34) {
 			this.push(15);
 			return this.emit(9, 1, token);
-		} else if (t6138_s == 125) {
+		} else if (t6190_s == 125) {
 			this._position++;
 			this.pop();
 			return this.noToken(token);
-		} else if (t6138_s == 94) {
+		} else if (t6190_s == 94) {
 			token[0] = AgentflowToken();
 			return false;
 		}
@@ -724,11 +724,11 @@ final class AgentflowLexer {
 		kind[0] = 0;
 		length[0] = 0;
 		if (this._position > this._directionLineEnd) {
-			int t6142_p = this.rest;
-			Uint16List t6139_a = this.text_a;
-			int t6140_o = t6142_p ~/ 67108864;
-			int t6141_n = t6142_p % 67108864;
-			int lineEnd = CharSpan.indexOfAnyCharSpanCharSpan(t6139_a, t6140_o, t6141_n, AgentflowLexer.LineTerminators, 0, AgentflowLexer.LineTerminators.length);
+			int t6194_p = this.rest;
+			Uint16List t6191_a = this.text_a;
+			int t6192_o = t6194_p ~/ 67108864;
+			int t6193_n = t6194_p % 67108864;
+			int lineEnd = CharSpan.indexOfAnyCharSpanCharSpan(t6191_a, t6192_o, t6193_n, AgentflowLexer.LineTerminators, 0, AgentflowLexer.LineTerminators.length);
 			this._directionLineEnd = (lineEnd < 0) ? this._text_n : (this._position + lineEnd);
 			int last = CharSpan.lastIndexOfCharSpanCharSpan(this.text_a, this._text_o + this._position, this._directionLineEnd - this._position, chars("direction"), 0, 9);
 			this._lastDirection = (last < 0) ? (-1) : (this._position + last);
@@ -813,8 +813,8 @@ final class AgentflowLexer {
 	}
 
 	static int horizontalSpaceRun(Uint16List text_a, int text_o, int text_n, int at) {
-		int t6143_p;
-		while ((at < text_n) && (((t6143_p = text_a[text_o + at]) == 32) || (t6143_p == 9))) {
+		int t6195_p;
+		while ((at < text_n) && (((t6195_p = text_a[text_o + at]) == 32) || (t6195_p == 9))) {
 			at++;
 		}
 		return at;
@@ -834,8 +834,8 @@ final class AgentflowLexer {
 			run++;
 		}
 		for (int at = run - 1; at >= 1; at--) {
-			int t6144_p = 0;
-			if (((rest_a[rest_o + at] == 64) && ((at + 1) < rest_n)) && ((!((t6144_p = rest_a[rest_o + (at + 1)]) == 123)) && (!(t6144_p == 34)))) {
+			int t6196_p = 0;
+			if (((rest_a[rest_o + at] == 64) && ((at + 1) < rest_n)) && ((!((t6196_p = rest_a[rest_o + (at + 1)]) == 123)) && (!(t6196_p == 34)))) {
 				return at + 1;
 			}
 		}
@@ -848,8 +848,8 @@ final class AgentflowLexer {
 		while ((end < rest_n) && (rest_a[rest_o + end] == 45)) {
 			end++;
 		}
-		int t6145_p = 0;
-		return ((((end - at) >= 2) && (end < rest_n)) && (((t6145_p = rest_a[rest_o + end]) == 120) || (t6145_p == 62))) ? AgentflowLexer.spaceRun(rest_a, rest_o, rest_n, end + 1) : 0;
+		int t6197_p = 0;
+		return ((((end - at) >= 2) && (end < rest_n)) && (((t6197_p = rest_a[rest_o + end]) == 120) || (t6197_p == 62))) ? AgentflowLexer.spaceRun(rest_a, rest_o, rest_n, end + 1) : 0;
 	}
 
 	static int startLink(Uint16List rest_a, int rest_o, int rest_n) {
@@ -876,8 +876,8 @@ final class AgentflowLexer {
 			if (CharIsAscii.isAsciiLetterOrDigit(c) || CharSpan.containsCharSpanChar(AgentflowLexer.NodeStringChars, 0, AgentflowLexer.NodeStringChars.length, c)) {
 				length++;
 			} else {
-				int t6146_p = 0;
-				if (((c == 45) && ((length + 1) < rest_n)) && (((!((t6146_p = rest_a[rest_o + (length + 1)]) == 62)) && (!(t6146_p == 45))) && (!(t6146_p == 46)))) {
+				int t6198_p = 0;
+				if (((c == 45) && ((length + 1) < rest_n)) && (((!((t6198_p = rest_a[rest_o + (length + 1)]) == 62)) && (!(t6198_p == 45))) && (!(t6198_p == 46)))) {
 					length++;
 				} else if ((c == 61) && (((length + 1) >= rest_n) || (rest_a[rest_o + (length + 1)] != 61))) {
 					length++;

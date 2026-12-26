@@ -20,25 +20,25 @@ final class XyChartDb {
 		}
 		XyChartDb db = XyChartDb();
 		db.title = XyChartDb.trim(document.diagramTitle);
-		int? t17759_p;
-		db.horizontal = ((t17759_p = document.orientation) != null) ? (t17759_p! == 1) : (chartOrientation == "horizontal");
-		List<XyChartStatement> t17760_l = document.statements;
-		int t17761_n = t17760_l.length;
-		for (int t17762_i = 0; t17762_i < t17761_n; t17762_i++) {
-			XyChartStatement statement = t17760_l[t17762_i];
+		int? t17926_p;
+		db.horizontal = ((t17926_p = document.orientation) != null) ? (t17926_p! == 1) : (chartOrientation == "horizontal");
+		List<XyChartStatement> t17927_l = document.statements;
+		int t17928_n = t17927_l.length;
+		for (int t17929_i = 0; t17929_i < t17928_n; t17929_i++) {
+			XyChartStatement statement = t17927_l[t17929_i];
 			{
 				XyChartAxis? axis = null;
 				XyChartAxis? axis_2 = null;
 				XyChartPlot? plot = null;
-				XyChartStatement t17763_s = statement;
-				if (((axis = t17763_s is XyChartAxis ? t17763_s as XyChartAxis : null) != null) && (axis!.axis == 0)) {
+				XyChartStatement t17930_s = statement;
+				if (((axis = t17930_s is XyChartAxis ? t17930_s as XyChartAxis : null) != null) && (axis!.axis == 0)) {
 					List<String>? categories = null;
 					if ((categories = axis!.categories) != null) {
 						List<String> trimmed = <String>[];
-						List<String> t17766_l = categories!;
-						int t17767_n = t17766_l.length;
-						for (int t17768_i = 0; t17768_i < t17767_n; t17768_i++) {
-							String category = t17766_l[t17768_i];
+						List<String> t17933_l = categories!;
+						int t17934_n = t17933_l.length;
+						for (int t17935_i = 0; t17935_i < t17934_n; t17935_i++) {
+							String category = t17933_l[t17935_i];
 							{
 								trimmed.add(XyChartDb.trim(category));
 							}
@@ -46,24 +46,24 @@ final class XyChartDb {
 						db.xAxis = XyChartDbAxis.band(db.xAxis.title, trimmed);
 						db._hasSetXAxis = true;
 					} else {
-						XyChartRange? t17769_p;
-						if ((t17769_p = axis!.range) != null) {
-							db.setXAxisRange(t17769_p!.min, t17769_p!.max);
+						XyChartRange? t17936_p;
+						if ((t17936_p = axis!.range) != null) {
+							db.setXAxisRange(t17936_p!.min, t17936_p!.max);
 						}
 					}
 					XyChartDbAxis titledX = db.xAxis.copy();
 					titledX.title = XyChartDb.trim(axis!.title);
 					db.xAxis = titledX;
-				} else if ((axis_2 = t17763_s is XyChartAxis ? t17763_s as XyChartAxis : null) != null) {
-					XyChartRange? t17770_p;
-					if ((t17770_p = axis_2!.range) != null) {
-						db.yAxis = XyChartDbAxis.linear(db.yAxis.title, t17770_p!.min, t17770_p!.max);
+				} else if ((axis_2 = t17930_s is XyChartAxis ? t17930_s as XyChartAxis : null) != null) {
+					XyChartRange? t17937_p;
+					if ((t17937_p = axis_2!.range) != null) {
+						db.yAxis = XyChartDbAxis.linear(db.yAxis.title, t17937_p!.min, t17937_p!.max);
 						db._hasSetYAxis = true;
 					}
 					XyChartDbAxis titledY = db.yAxis.copy();
 					titledY.title = XyChartDb.trim(axis_2!.title);
 					db.yAxis = titledY;
-				} else if ((plot = t17763_s is XyChartPlot ? t17763_s as XyChartPlot : null) != null) {
+				} else if ((plot = t17930_s is XyChartPlot ? t17930_s as XyChartPlot : null) != null) {
 					db.addPlot(plot!);
 				}
 			}
@@ -92,10 +92,10 @@ final class XyChartDb {
 			if (!this._hasSetYAxis) {
 				double min = double.infinity;
 				double max = double.negativeInfinity;
-				List<double> t17772_l = data;
-				int t17773_n = t17772_l.length;
-				for (int t17774_i = 0; t17774_i < t17773_n; t17774_i++) {
-					double value = t17772_l[t17774_i];
+				List<double> t17939_l = data;
+				int t17940_n = t17939_l.length;
+				for (int t17941_i = 0; t17941_i < t17940_n; t17941_i++) {
+					double value = t17939_l[t17941_i];
 					{
 						min = math.min(min, value);
 						max = math.max(max, value);
@@ -127,16 +127,16 @@ final class XyChartDb {
 	}
 
 	static String trim(String? text) {
-		String t17780_c;
+		String t17947_c;
 		if (text == null) {
-			t17780_c = "";
+			t17947_c = "";
 		} else {
-			int t17779_p = StateLexer.trim(chars(text!), 0, text!.length);
-			Uint16List t17776_a = chars(text!);
-			int t17777_o = t17779_p ~/ 67108864;
-			int t17778_n = t17779_p % 67108864;
-			t17780_c = String.fromCharCodes(t17776_a, t17777_o, t17777_o + t17778_n);
+			int t17946_p = StateLexer.trim(chars(text!), 0, text!.length);
+			Uint16List t17943_a = chars(text!);
+			int t17944_o = t17946_p ~/ 67108864;
+			int t17945_n = t17946_p % 67108864;
+			t17947_c = String.fromCharCodes(t17943_a, t17944_o, t17944_o + t17945_n);
 		}
-		return t17780_c;
+		return t17947_c;
 	}
 }

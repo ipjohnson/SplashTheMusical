@@ -43,23 +43,23 @@ final class SankeyDiagramConfig {
 
 	static SankeyDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		SankeyDiagramConfig t6008_new = SankeyDiagramConfig();
-		t6008_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6008_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6008_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6008_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6008_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6008_new.width = ConfigValues.readNumber(mapping.getItem("width"));
-		t6008_new.height = ConfigValues.readNumber(mapping.getItem("height"));
-		t6008_new.linkColor = ConfigValues.readString(mapping.getItem("linkColor"));
-		t6008_new.nodeAlignment = ConfigValues.readString(mapping.getItem("nodeAlignment"));
-		t6008_new.showValues = ConfigValues.readBoolean(mapping.getItem("showValues"));
-		t6008_new.prefix = ConfigValues.readString(mapping.getItem("prefix"));
-		t6008_new.suffix = ConfigValues.readString(mapping.getItem("suffix"));
-		t6008_new.nodeWidth = ConfigValues.readNumber(mapping.getItem("nodeWidth"));
-		t6008_new.nodePadding = ConfigValues.readNumber(mapping.getItem("nodePadding"));
-		t6008_new.labelStyle = ConfigValues.readString(mapping.getItem("labelStyle"));
-		t6008_new.nodeColors = ConfigValues.readStringMap(mapping.getItem("nodeColors"));
-		return t6008_new;
+		SankeyDiagramConfig t6048_new = SankeyDiagramConfig();
+		t6048_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6048_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6048_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6048_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6048_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6048_new.width = ConfigValues.readNumber(mapping.getItem("width"));
+		t6048_new.height = ConfigValues.readNumber(mapping.getItem("height"));
+		t6048_new.linkColor = ConfigValues.readString(mapping.getItem("linkColor"));
+		t6048_new.nodeAlignment = ConfigValues.readString(mapping.getItem("nodeAlignment"));
+		t6048_new.showValues = ConfigValues.readBoolean(mapping.getItem("showValues"));
+		t6048_new.prefix = ConfigValues.readString(mapping.getItem("prefix"));
+		t6048_new.suffix = ConfigValues.readString(mapping.getItem("suffix"));
+		t6048_new.nodeWidth = ConfigValues.readNumber(mapping.getItem("nodeWidth"));
+		t6048_new.nodePadding = ConfigValues.readNumber(mapping.getItem("nodePadding"));
+		t6048_new.labelStyle = ConfigValues.readString(mapping.getItem("labelStyle"));
+		t6048_new.nodeColors = ConfigValues.readStringMap(mapping.getItem("nodeColors"));
+		return t6048_new;
 	}
 }

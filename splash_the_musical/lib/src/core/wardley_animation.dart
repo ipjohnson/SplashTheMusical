@@ -21,10 +21,10 @@ abstract final class WardleyAnimation {
 		WardleyData data = WardleyData.build(document);
 		List<ScopeElement> elements = <ScopeElement>[];
 		Map<String, String> labels = <String, String>{};
-		List<WardleyDataNode> t17374_l = data.nodes;
-		int t17375_n = t17374_l.length;
-		for (int t17376_i = 0; t17376_i < t17375_n; t17376_i++) {
-			WardleyDataNode node = t17374_l[t17376_i];
+		List<WardleyDataNode> t17541_l = data.nodes;
+		int t17542_n = t17541_l.length;
+		for (int t17543_i = 0; t17543_i < t17542_n; t17543_i++) {
+			WardleyDataNode node = t17541_l[t17543_i];
 			{
 				labels[node.id] = node.label;
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(node.id, 0), node.id, node.label, null, null, <String>[]));
@@ -35,10 +35,10 @@ abstract final class WardleyAnimation {
 			WardleyDataLink link = links[i];
 			elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(WardleyAnimation.linkId(i + 1), 2), null, link.label ?? "", link.source, link.target, <String>[]));
 		}
-		List<WardleyDataTrend> t17377_l = data.trends;
-		int t17378_n = t17377_l.length;
-		for (int t17379_i = 0; t17379_i < t17378_n; t17379_i++) {
-			WardleyDataTrend trend = t17377_l[t17379_i];
+		List<WardleyDataTrend> t17544_l = data.trends;
+		int t17545_n = t17544_l.length;
+		for (int t17546_i = 0; t17546_i < t17545_n; t17546_i++) {
+			WardleyDataTrend trend = t17544_l[t17546_i];
 			{
 				List<String?> label = List<String?>.filled(1, null);
 				if (dictionaryTryGetValue<String, String>(labels, trend.nodeId, label, null)) {
@@ -57,10 +57,10 @@ abstract final class WardleyAnimation {
 	}
 
 	static void addShapes(WardleyGroup group, List<IWardleyShape> shapes) {
-		List<IWardleyShape> t17380_l = group.children;
-		int t17381_n = t17380_l.length;
-		for (int t17382_i = 0; t17382_i < t17381_n; t17382_i++) {
-			IWardleyShape child = t17380_l[t17382_i];
+		List<IWardleyShape> t17547_l = group.children;
+		int t17548_n = t17547_l.length;
+		for (int t17549_i = 0; t17549_i < t17548_n; t17549_i++) {
+			IWardleyShape child = t17547_l[t17549_i];
 			{
 				shapes.add(child);
 				WardleyGroup? inner = null;
@@ -72,10 +72,10 @@ abstract final class WardleyAnimation {
 	}
 
 	static WardleyLine? line(WardleyLayout layout, String id) {
-		List<IWardleyShape> t17383_l = WardleyAnimation.shapes(layout.map);
-		int t17384_n = t17383_l.length;
-		for (int t17385_i = 0; t17385_i < t17384_n; t17385_i++) {
-			IWardleyShape shape = t17383_l[t17385_i];
+		List<IWardleyShape> t17550_l = WardleyAnimation.shapes(layout.map);
+		int t17551_n = t17550_l.length;
+		for (int t17552_i = 0; t17552_i < t17551_n; t17552_i++) {
+			IWardleyShape shape = t17550_l[t17552_i];
 			{
 				WardleyLine? line = null;
 				if (((line = shape is WardleyLine ? shape as WardleyLine : null) != null) && (line!.owner == id)) {
@@ -112,10 +112,10 @@ abstract final class WardleyAnimation {
 	}
 
 	static WardleyGroup? node(WardleyLayout layout, String id) {
-		List<IWardleyShape> t17390_l = WardleyAnimation.shapes(layout.map);
-		int t17391_n = t17390_l.length;
-		for (int t17392_i = 0; t17392_i < t17391_n; t17392_i++) {
-			IWardleyShape shape = t17390_l[t17392_i];
+		List<IWardleyShape> t17557_l = WardleyAnimation.shapes(layout.map);
+		int t17558_n = t17557_l.length;
+		for (int t17559_i = 0; t17559_i < t17558_n; t17559_i++) {
+			IWardleyShape shape = t17557_l[t17559_i];
 			{
 				WardleyGroup? group = null;
 				if (((group = shape is WardleyGroup ? shape as WardleyGroup : null) != null) && (group!.nodeId == id)) {

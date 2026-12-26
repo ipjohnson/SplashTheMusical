@@ -61,7 +61,7 @@ final class EventModelingModule extends DiagramModule<EventModelingDocument, Eve
 	}
 
 	@override
-	EventModelingDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	EventModelingDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

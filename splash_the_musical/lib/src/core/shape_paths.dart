@@ -51,11 +51,11 @@ abstract final class ShapePaths {
 
 	static String join(List<Object?> parts_a, int parts_o, int parts_n) {
 		StringBuffer text = StringBuffer();
-		List<Object?> t21266_a = parts_a;
-		int t21267_o = parts_o;
-		int t21268_n = parts_n;
-		for (int t21269_i = 0; t21269_i < t21268_n; t21269_i++) {
-			Object part_ = t21266_a[t21267_o + t21269_i]!;
+		List<Object?> t22212_a = parts_a;
+		int t22213_o = parts_o;
+		int t22214_n = parts_n;
+		for (int t22215_i = 0; t22215_i < t22214_n; t22215_i++) {
+			Object part_ = t22212_a[t22213_o + t22215_i]!;
 			{
 				if (text.length > 0) {
 					(text..writeCharCode(32));

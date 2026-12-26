@@ -20,16 +20,16 @@ final class PieParser {
 	PooledChars _restored = PooledChars();
 
 	PieParser.ofCharSpanPieTokenSpanDiagramParseContextPieDocument(Uint16List text_a, int text_o, int text_n, List<PieToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, PieDocument document) {
-		int t13426_o = text_o;
-		int t13427_n = text_n;
+		int t13595_o = text_o;
+		int t13596_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t13426_o;
-		this._text_n = t13427_n;
-		int t13428_o = tokens_o;
-		int t13429_n = tokens_n;
+		this._text_o = t13595_o;
+		this._text_n = t13596_n;
+		int t13597_o = tokens_o;
+		int t13598_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t13428_o;
-		this._tokens_n = t13429_n;
+		this._tokens_o = t13597_o;
+		this._tokens_n = t13598_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanResourceLimits(text_a, text_o, text_n, context.limits);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -67,21 +67,21 @@ final class PieParser {
 		PooledList<PieToken> tokens = PooledList<PieToken>.ofInt(32);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t13434_p = text.asSpan();
-			Uint16List t13431_a = text._items ?? emptyU16;
-			int t13432_o = t13434_p ~/ 67108864;
-			int t13433_n = t13434_p % 67108864;
-			String? lexerError = PieLexer.lex(t13431_a, t13432_o, t13433_n, 0, tokens);
+			int t13603_p = text.asSpan();
+			Uint16List t13600_a = text._items ?? emptyU16;
+			int t13601_o = t13603_p ~/ 67108864;
+			int t13602_n = t13603_p % 67108864;
+			String? lexerError = PieLexer.lex(t13600_a, t13601_o, t13602_n, 0, tokens);
 			PieDocument document = PieDocument();
-			int t13438_p = text.asSpan();
-			Uint16List t13435_a = text._items ?? emptyU16;
-			int t13436_o = t13438_p ~/ 67108864;
-			int t13437_n = t13438_p % 67108864;
-			int t13442_p = tokens.asSpan();
-			List<PieToken?> t13439_a = tokens._items ?? (const <PieToken?>[]);
-			int t13440_o = t13442_p ~/ 67108864;
-			int t13441_n = t13442_p % 67108864;
-			PieParser parser = PieParser.ofCharSpanPieTokenSpanDiagramParseContextPieDocument(t13435_a, t13436_o, t13437_n, t13439_a, t13440_o, t13441_n, context, document);
+			int t13607_p = text.asSpan();
+			Uint16List t13604_a = text._items ?? emptyU16;
+			int t13605_o = t13607_p ~/ 67108864;
+			int t13606_n = t13607_p % 67108864;
+			int t13611_p = tokens.asSpan();
+			List<PieToken?> t13608_a = tokens._items ?? (const <PieToken?>[]);
+			int t13609_o = t13611_p ~/ 67108864;
+			int t13610_n = t13611_p % 67108864;
+			PieParser parser = PieParser.ofCharSpanPieTokenSpanDiagramParseContextPieDocument(t13604_a, t13605_o, t13606_n, t13608_a, t13609_o, t13610_n, context, document);
 			try {
 				bool parsed = parser.parsePie();
 				if ((lexerError != null) || (!parsed)) {
@@ -92,23 +92,23 @@ final class PieParser {
 				List<PieSection?> sections_a = parser._sections._items ?? (const <PieSection?>[]);
 				int sections_o = sections_p ~/ 67108864;
 				int sections_n = sections_p % 67108864;
-				List<PieSection?> t13444_a = sections_a;
-				int t13445_o = sections_o;
-				int t13446_n = sections_n;
-				for (int t13447_i = 0; t13447_i < t13446_n; t13447_i++) {
-					PieSection section = t13444_a[t13445_o + t13447_i]!;
+				List<PieSection?> t13613_a = sections_a;
+				int t13614_o = sections_o;
+				int t13615_n = sections_n;
+				for (int t13616_i = 0; t13616_i < t13615_n; t13616_i++) {
+					PieSection section = t13613_a[t13614_o + t13616_i]!;
 					{
 						if (section.value < 0.0) {
-							(int, int) t13448_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-							int line = t13448_t.$1;
+							(int, int) t13617_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+							int line = t13617_t.$1;
 							context.addErrorStringIntInt(PieParser.negativeMessage(section), line, 1);
 							return null;
 						}
 					}
 				}
-				List<PieSection> t13449_l = document.sections;
-				for (int t13450_i = 0; t13450_i < sections_n; t13450_i++) {
-					t13449_l.add(sections_a[sections_o + t13450_i]!);
+				List<PieSection> t13618_l = document.sections;
+				for (int t13619_i = 0; t13619_i < sections_n; t13619_i++) {
+					t13618_l.add(sections_a[sections_o + t13619_i]!);
 				}
 				return document;
 			} finally {
@@ -155,19 +155,19 @@ final class PieParser {
 			this._document.showData = true;
 		}
 		while (true) {
-			int t13451_s = this.peek;
-			if (t13451_s == 8) {
+			int t13620_s = this.peek;
+			if (t13620_s == 8) {
 				this.take();
 				continue;
-			} else if (((t13451_s == 4) || (t13451_s == 5)) || (t13451_s == 6)) {
+			} else if (((t13620_s == 4) || (t13620_s == 5)) || (t13620_s == 6)) {
 				if (!this.parseTitleOrAccessibility()) {
 					return false;
 				}
-			} else if (t13451_s == 7) {
+			} else if (t13620_s == 7) {
 				if (!this.parseSection()) {
 					return false;
 				}
-			} else if (t13451_s == 9) {
+			} else if (t13620_s == 9) {
 				return true;
 			} else {
 				return this.fail("Expecting token of type 'EOF' but found");
@@ -183,11 +183,11 @@ final class PieParser {
 		int text_o = this._text_o + token.start;
 		int text_n = token.length;
 		this._value.truncate(0);
-		int t13452_s = token.kind;
-		if (t13452_s == 4) {
+		int t13621_s = token.kind;
+		if (t13621_s == 4) {
 			CommonTerminals.accDescrValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityDescription = this.store();
-		} else if (t13452_s == 5) {
+		} else if (t13621_s == 5) {
 			CommonTerminals.accTitleValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityTitle = this.store();
 		} else {
@@ -245,11 +245,11 @@ final class PieParser {
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(value_a, value_o, value_n, this._restored);
-		int t13456_p = this._restored.asSpan();
-		Uint16List t13453_a = this._restored._items ?? emptyU16;
-		int t13454_o = t13456_p ~/ 67108864;
-		int t13455_n = t13456_p % 67108864;
-		return String.fromCharCodes(t13453_a, t13454_o, t13454_o + t13455_n);
+		int t13625_p = this._restored.asSpan();
+		Uint16List t13622_a = this._restored._items ?? emptyU16;
+		int t13623_o = t13625_p ~/ 67108864;
+		int t13624_n = t13625_p % 67108864;
+		return String.fromCharCodes(t13622_a, t13623_o, t13623_o + t13624_n);
 	}
 
 	bool fail(String message) {
@@ -264,9 +264,9 @@ final class PieParser {
 		String? parserError = null;
 		if (this._error != null) {
 			PieToken token = this.tokens_a[this._tokens_o + this._errorAt]!;
-			(int, int) t13457_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
-			int line = t13457_t.$1;
-			int column = t13457_t.$2;
+			(int, int) t13626_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
+			int line = t13626_t.$1;
+			int column = t13626_t.$2;
 			String image = (token.kind == 9) ? "EOF" : (String.fromCharCodes(this.text_a, this._text_o + token.start, (this._text_o + token.start) + token.length));
 			parserError = "Parse error on line ${line}, column ${column}: ${this._error!} `${image}`.";
 		}

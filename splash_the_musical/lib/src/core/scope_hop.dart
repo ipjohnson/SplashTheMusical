@@ -39,8 +39,8 @@ final class ScopeHop {
 
 	String get target {
 		String? id = null;
-		ScopeElement t4744_p;
-		List<ScopeElement> t4743_p;
-		return (((!this.reply) && (((t4743_p = this.links) != null) && ((t4743_p.length == 1) && ((identical(t4744_p = t4743_p[0], t4744_p)) || true)))) && ((id = t4744_p.sourceId ?? ((t4744_p.element.kind == 4) ? t4744_p.element.id : null)) != null)) ? id! : "${"${this.from.sourceId ?? ""}-->${this.to.sourceId ?? ""}"}${(this.text == null) ? "" : " |${this.text!}|"}";
+		ScopeElement t4760_p;
+		List<ScopeElement> t4759_p;
+		return (((!this.reply) && (((t4759_p = this.links) != null) && ((t4759_p.length == 1) && ((identical(t4760_p = t4759_p[0], t4760_p)) || true)))) && ((id = t4760_p.sourceId ?? ((t4760_p.element.kind == 4) ? t4760_p.element.id : null)) != null)) ? id! : "${"${this.from.sourceId ?? ""}-->${this.to.sourceId ?? ""}"}${(this.text == null) ? "" : " |${this.text!}|"}";
 	}
 }

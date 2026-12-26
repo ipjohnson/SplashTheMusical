@@ -17,6 +17,7 @@ import 'src/runtime/list_add_range.dart';
 import 'src/runtime/string_chars.dart';
 import 'src/runtime/string_ignore_case.dart';
 import 'src/runtime/string_replace.dart';
+import 'src/runtime/string_trim.dart';
 import 'src/runtime/time_span.dart';
 import 'src/runtime/utf8_encoding.dart';
 import 'src/runtime/utf8_json_writer.dart';
@@ -24,8 +25,10 @@ import 'core.dart';
 
 part 'src/commands/animate_command.dart';
 part 'src/commands/animate_command_animate_options.dart';
+part 'src/commands/data_files.dart';
 part 'src/commands/i_stm_host.dart';
 part 'src/commands/mockup_command.dart';
 part 'src/commands/mockup_command_mockup_options.dart';
+part 'src/commands/mockup_file_options.dart';
 part 'src/commands/stm_command.dart';
 part 'src/commands/stm_command_stm_options.dart';

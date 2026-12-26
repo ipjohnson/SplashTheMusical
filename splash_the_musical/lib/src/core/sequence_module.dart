@@ -51,7 +51,7 @@ final class SequenceModule extends DiagramModule<SequenceDocument, SequenceLayou
 	}
 
 	@override
-	SequenceDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	SequenceDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
@@ -85,12 +85,12 @@ final class SequenceModule extends DiagramModule<SequenceDocument, SequenceLayou
 	@override
 	AnimationTarget target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) {
 		SequenceLayout sequence = layout as SequenceLayout;
-		int t14842_s = element.kind;
-		if (t14842_s == 6) {
+		int t15011_s = element.kind;
+		if (t15011_s == 6) {
 			return AnimationTarget.ofStringStringStringDouble(SequenceModule.themeDiagramRenderContextString(context, "noteBkgColor"), SequenceModule.themeDiagramRenderContextString(context, "noteBorderColor"), null, 1.0);
-		} else if (t14842_s == 7) {
+		} else if (t15011_s == 7) {
 			return AnimationTarget.ofStringStringStringDouble(SequenceModule.themeDiagramRenderContextString(context, "activationBkgColor"), SequenceModule.themeDiagramRenderContextString(context, "activationBorderColor"), null, 1.0);
-		} else if (!(t14842_s == 4)) {
+		} else if (!(t15011_s == 4)) {
 			return AnimationTarget.ofStringStringStringDouble(sequence.actorBackground, sequence.actorBorder, null, 1.0);
 		}
 		String? signal = SequenceModule.themeDiagramRenderContextString(context, "signalColor");
@@ -123,10 +123,10 @@ final class SequenceModule extends DiagramModule<SequenceDocument, SequenceLayou
 			return ((activation >= 0) && (activation < started.length)) ? whole(bounds(started[activation].rect)) : null;
 		}
 		if (element.kind == 3) {
-			List<SequenceActorPlace> t14847_l = sequence.actors;
-			int t14848_n = t14847_l.length;
-			for (int t14849_i = 0; t14849_i < t14848_n; t14849_i++) {
-				SequenceActorPlace actor = t14847_l[t14849_i];
+			List<SequenceActorPlace> t15016_l = sequence.actors;
+			int t15017_n = t15016_l.length;
+			for (int t15018_i = 0; t15018_i < t15017_n; t15018_i++) {
+				SequenceActorPlace actor = t15016_l[t15018_i];
 				{
 					if (actor.name != element.id) {
 						continue;
@@ -146,10 +146,10 @@ final class SequenceModule extends DiagramModule<SequenceDocument, SequenceLayou
 		}
 		SequenceMessagePlace message = sequence.messages[index];
 		ShapeBounds box = bounds(message.line);
-		List<SequenceTextLine> t14851_l = message.text;
-		int t14852_n = t14851_l.length;
-		for (int t14853_i = 0; t14853_i < t14852_n; t14853_i++) {
-			SequenceTextLine line = t14851_l[t14853_i];
+		List<SequenceTextLine> t15020_l = message.text;
+		int t15021_n = t15020_l.length;
+		for (int t15022_i = 0; t15022_i < t15021_n; t15022_i++) {
+			SequenceTextLine line = t15020_l[t15022_i];
 			{
 				box = box.union(bounds(line.box));
 			}

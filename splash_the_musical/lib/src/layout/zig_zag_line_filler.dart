@@ -7,25 +7,25 @@ abstract final class ZigZagLineFiller {
 	static RoughOpSet fillPolygons(List<List<RoughPoint?>?> polygonList, RoughOptions o) {
 		double gap = (o.hachureGap < 0.0) ? (o.strokeWidth * 4.0) : o.hachureGap;
 		double zo = (o.zigzagOffset < 0.0) ? gap : o.zigzagOffset;
-		RoughOptions t1291_new = o.copy();
-		t1291_new.hachureGap = gap + zo;
-		o = t1291_new;
+		RoughOptions t1292_new = o.copy();
+		t1292_new.hachureGap = gap + zo;
+		o = t1292_new;
 		List<RoughLine> lines = RoughFiller.polygonHachureLines(polygonList, o);
 		return RoughOpSet(2, ZigZagLineFiller.zigzagLines(lines, zo, o));
 	}
 
 	static List<RoughOp> zigzagLines(List<RoughLine> lines, double zo, RoughOptions o) {
 		List<RoughOp> ops = <RoughOp>[];
-		List<RoughLine> t1292_l = lines;
-		int t1293_n = t1292_l.length;
-		for (int t1294_i = 0; t1294_i < t1293_n; t1294_i++) {
-			RoughLine line = t1292_l[t1294_i];
+		List<RoughLine> t1293_l = lines;
+		int t1294_n = t1293_l.length;
+		for (int t1295_i = 0; t1295_i < t1294_n; t1295_i++) {
+			RoughLine line = t1293_l[t1295_i];
 			{
 				double length = line.length;
 				double count = JsMath.round(length / (2.0 * zo));
-				(RoughPoint, RoughPoint) t1295_t = (line.start.x > line.end.x) ? (line.end, line.start) : (line.start, line.end);
-				RoughPoint p1 = t1295_t.$1;
-				RoughPoint p2 = t1295_t.$2;
+				(RoughPoint, RoughPoint) t1296_t = (line.start.x > line.end.x) ? (line.end, line.start) : (line.start, line.end);
+				RoughPoint p1 = t1296_t.$1;
+				RoughPoint p2 = t1296_t.$2;
 				double alpha = FillMath.atan((p2.y - p1.y) / (p2.x - p1.x));
 				double cos = FillMath.cos(alpha, o.nodeMath);
 				double sin = FillMath.sin(alpha, o.nodeMath);

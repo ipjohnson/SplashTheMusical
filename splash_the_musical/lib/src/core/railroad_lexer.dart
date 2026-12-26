@@ -9,11 +9,11 @@ final class RailroadLexer {
 	int _notation = 0;
 
 	RailroadLexer.ofCharSpanRailroadNotation(Uint16List source_a, int source_o, int source_n, int notation) {
-		int t13952_o = source_o;
-		int t13953_n = source_n;
+		int t14121_o = source_o;
+		int t14122_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t13952_o;
-		this._source_n = t13953_n;
+		this._source_o = t14121_o;
+		this._source_n = t14122_n;
 		this._notation = notation;
 	}
 
@@ -38,9 +38,9 @@ final class RailroadLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t13954_p;
-				if ((t13954_p = kind[0]) != null) {
-					tokens.add(RailroadToken.ofRailroadTokenKindIntInt(t13954_p!, at, length[0]));
+				int? t14123_p;
+				if ((t14123_p = kind[0]) != null) {
+					tokens.add(RailroadToken.ofRailroadTokenKindIntInt(t14123_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -50,9 +50,9 @@ final class RailroadLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t13955_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t13955_t.$1;
-				int column = t13955_t.$2;
+				(int, int) t14124_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t14124_t.$1;
+				int column = t14124_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -86,8 +86,8 @@ final class RailroadLexer {
 	}
 
 	static int numVal(Uint16List text_a, int text_o, int text_n) {
-		int t13956_p = 0;
-		if ((((text_n < 3) || (text_a[text_o] != 37)) || (!(((((((t13956_p = text_a[text_o + 1]) == 120) || (t13956_p == 88)) || (t13956_p == 100)) || (t13956_p == 68)) || (t13956_p == 98)) || (t13956_p == 66)))) || (!CharIsAscii.isAsciiHexDigit(text_a[text_o + 2]))) {
+		int t14125_p = 0;
+		if ((((text_n < 3) || (text_a[text_o] != 37)) || (!(((((((t14125_p = text_a[text_o + 1]) == 120) || (t14125_p == 88)) || (t14125_p == 100)) || (t14125_p == 68)) || (t14125_p == 98)) || (t14125_p == 66)))) || (!CharIsAscii.isAsciiHexDigit(text_a[text_o + 2]))) {
 			return 0;
 		}
 		int length = 3;
@@ -95,8 +95,8 @@ final class RailroadLexer {
 			while ((length < text_n) && CharIsAscii.isAsciiHexDigit(text_a[text_o + length])) {
 				length++;
 			}
-			int t13957_p = 0;
-			if ((((length + 1) < text_n) && (((t13957_p = text_a[text_o + length]) == 45) || (t13957_p == 46))) && CharIsAscii.isAsciiHexDigit(text_a[text_o + (length + 1)])) {
+			int t14126_p = 0;
+			if ((((length + 1) < text_n) && (((t14126_p = text_a[text_o + length]) == 45) || (t14126_p == 46))) && CharIsAscii.isAsciiHexDigit(text_a[text_o + (length + 1)])) {
 				length += 2;
 				continue;
 			}
@@ -130,12 +130,12 @@ final class RailroadLexer {
 		}
 		bool visible = false;
 		for (int at = 1; at < text_n; at++) {
-			int t13958_s = text_a[text_o + at];
-			if (t13958_s == 59) {
+			int t14127_s = text_a[text_o + at];
+			if (t14127_s == 59) {
 				return 0;
-			} else if (t13958_s == 63) {
+			} else if (t14127_s == 63) {
 				return visible ? (at + 1) : 0;
-			} else if (!PreambleParser.isSpace(t13958_s)) {
+			} else if (!PreambleParser.isSpace(t14127_s)) {
 				visible = true;
 			}
 		}
@@ -148,8 +148,8 @@ final class RailroadLexer {
 		int text_n = this._source_n - at;
 		kind[0] = null;
 		length[0] = 0;
-		int t13959_p;
-		while ((length[0] < text_n) && (((((t13959_p = text_a[text_o + length[0]]) == 9) || (t13959_p == 32)) || (t13959_p == 13)) || (t13959_p == 10))) {
+		int t14128_p;
+		while ((length[0] < text_n) && (((((t14128_p = text_a[text_o + length[0]]) == 9) || (t14128_p == 32)) || (t14128_p == 13)) || (t14128_p == 10))) {
 			length[0]++;
 		}
 		if (length[0] > 0) {
@@ -161,8 +161,8 @@ final class RailroadLexer {
 			length[0] = header.length;
 			return true;
 		}
-		int t13960_s;
-		bool keyword = ((t13960_s = this._notation) == 0) ? RailroadLexer.railroadKeyword(text_a, text_o, text_n, kind, length) : ((t13960_s == 1) ? RailroadLexer.ebnfKeyword(text_a, text_o, text_n, kind, length) : ((t13960_s == 2) ? RailroadLexer.abnfKeyword(text_a, text_o, text_n, kind, length) : RailroadLexer.pegKeyword(text_a, text_o, text_n, kind, length)));
+		int t14129_s;
+		bool keyword = ((t14129_s = this._notation) == 0) ? RailroadLexer.railroadKeyword(text_a, text_o, text_n, kind, length) : ((t14129_s == 1) ? RailroadLexer.ebnfKeyword(text_a, text_o, text_n, kind, length) : ((t14129_s == 2) ? RailroadLexer.abnfKeyword(text_a, text_o, text_n, kind, length) : RailroadLexer.pegKeyword(text_a, text_o, text_n, kind, length)));
 		if (keyword) {
 			return true;
 		}
@@ -192,8 +192,8 @@ final class RailroadLexer {
 		if ((length[0] = CommonTerminals.hidden(text_a, text_o, text_n)) > 0) {
 			return true;
 		}
-		int t13961_s;
-		return ((t13961_s = this._notation) == 2) ? false : ((t13961_s == 3) ? ((text_a[text_o] == 35) && ((length[0] = RailroadLexer.lineLength(text_a, text_o, text_n)) > 0)) : ((length[0] = RailroadLexer.comment(text_a, text_o, text_n, "/*", "*/")) > 0));
+		int t14130_s;
+		return ((t14130_s = this._notation) == 2) ? false : ((t14130_s == 3) ? ((text_a[text_o] == 35) && ((length[0] = RailroadLexer.lineLength(text_a, text_o, text_n)) > 0)) : ((length[0] = RailroadLexer.comment(text_a, text_o, text_n, "/*", "*/")) > 0));
 	}
 
 	static bool abnfTerminal(Uint16List text_a, int text_o, int text_n, List<int?> kind, Int32List length) {
@@ -222,8 +222,8 @@ final class RailroadLexer {
 			return true;
 		}
 		length[0] = 1;
-		int t13962_s;
-		kind[0] = ((t13962_s = text_a[text_o]) == 61) ? 1 : ((t13962_s == 47) ? 16 : ((t13962_s == 40) ? 5 : ((t13962_s == 41) ? 6 : ((t13962_s == 91) ? 7 : ((t13962_s == 93) ? 8 : null)))));
+		int t14131_s;
+		kind[0] = ((t14131_s = text_a[text_o]) == 61) ? 1 : ((t14131_s == 47) ? 16 : ((t14131_s == 40) ? 5 : ((t14131_s == 41) ? 6 : ((t14131_s == 91) ? 7 : ((t14131_s == 93) ? 8 : null)))));
 		return kind[0] != null;
 	}
 
@@ -234,14 +234,14 @@ final class RailroadLexer {
 			return true;
 		}
 		length[0] = 1;
-		int t13963_s;
-		kind[0] = ((t13963_s = text_a[text_o]) == 59) ? 3 : ((t13963_s == 47) ? 16 : ((t13963_s == 38) ? 18 : ((t13963_s == 33) ? 19 : ((t13963_s == 63) ? 12 : ((t13963_s == 42) ? 13 : ((t13963_s == 43) ? 14 : ((t13963_s == 40) ? 5 : ((t13963_s == 41) ? 6 : ((t13963_s == 46) ? 20 : null)))))))));
+		int t14132_s;
+		kind[0] = ((t14132_s = text_a[text_o]) == 59) ? 3 : ((t14132_s == 47) ? 16 : ((t14132_s == 38) ? 18 : ((t14132_s == 33) ? 19 : ((t14132_s == 63) ? 12 : ((t14132_s == 42) ? 13 : ((t14132_s == 43) ? 14 : ((t14132_s == 40) ? 5 : ((t14132_s == 41) ? 6 : ((t14132_s == 46) ? 20 : null)))))))));
 		return kind[0] != null;
 	}
 
 	static bool railroadKeyword(Uint16List text_a, int text_o, int text_n, List<int?> kind, Int32List length) {
-		int t13964_s;
-		kind[0] = ((t13964_s = text_a[text_o]) == 61) ? 1 : ((t13964_s == 59) ? 3 : ((t13964_s == 40) ? 5 : ((t13964_s == 44) ? 4 : ((t13964_s == 41) ? 6 : null))));
+		int t14133_s;
+		kind[0] = ((t14133_s = text_a[text_o]) == 61) ? 1 : ((t14133_s == 59) ? 3 : ((t14133_s == 40) ? 5 : ((t14133_s == 44) ? 4 : ((t14133_s == 41) ? 6 : null))));
 		length[0] = 1;
 		if (kind[0] != null) {
 			return true;
@@ -253,24 +253,24 @@ final class RailroadLexer {
 
 	static bool ebnfKeyword(Uint16List text_a, int text_o, int text_n, List<int?> kind, Int32List length) {
 		length[0] = 1;
-		int t13965_s = text_a[text_o];
-		if ((t13965_s == 58) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("::="), 0, 3)) {
+		int t14134_s = text_a[text_o];
+		if ((t14134_s == 58) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("::="), 0, 3)) {
 			kind[0] = 2;
 			length[0] = 3;
 			return true;
-		} else if ((t13965_s == 40) && ((length[0] = RailroadLexer.comment(text_a, text_o, text_n, "(*", "*)")) > 0)) {
+		} else if ((t14134_s == 40) && ((length[0] = RailroadLexer.comment(text_a, text_o, text_n, "(*", "*)")) > 0)) {
 			kind[0] = null;
 			return true;
-		} else if ((t13965_s == 63) && ((length[0] = RailroadLexer.specialSequence(text_a, text_o, text_n)) > 0)) {
+		} else if ((t14134_s == 63) && ((length[0] = RailroadLexer.specialSequence(text_a, text_o, text_n)) > 0)) {
 			kind[0] = 34;
 			return true;
-		} else if ((t13965_s == 45) && (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("---"), 0, 3) && ((length[0] = CommonTerminals.yaml(text_a, text_o, text_n)) > 0))) {
+		} else if ((t14134_s == 45) && (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("---"), 0, 3) && ((length[0] = CommonTerminals.yaml(text_a, text_o, text_n)) > 0))) {
 			kind[0] = null;
 			return true;
 		}
 		length[0] = 1;
-		int t13966_s;
-		kind[0] = ((t13966_s = text_a[text_o]) == 61) ? 1 : ((t13966_s == 59) ? 3 : ((t13966_s == 124) ? 11 : ((t13966_s == 44) ? 4 : ((t13966_s == 40) ? 5 : ((t13966_s == 41) ? 6 : ((t13966_s == 91) ? 7 : ((t13966_s == 93) ? 8 : ((t13966_s == 123) ? 9 : ((t13966_s == 125) ? 10 : ((t13966_s == 63) ? 12 : ((t13966_s == 42) ? 13 : ((t13966_s == 43) ? 14 : ((t13966_s == 45) ? 15 : null)))))))))))));
+		int t14135_s;
+		kind[0] = ((t14135_s = text_a[text_o]) == 61) ? 1 : ((t14135_s == 59) ? 3 : ((t14135_s == 124) ? 11 : ((t14135_s == 44) ? 4 : ((t14135_s == 40) ? 5 : ((t14135_s == 41) ? 6 : ((t14135_s == 91) ? 7 : ((t14135_s == 93) ? 8 : ((t14135_s == 123) ? 9 : ((t14135_s == 125) ? 10 : ((t14135_s == 63) ? 12 : ((t14135_s == 42) ? 13 : ((t14135_s == 43) ? 14 : ((t14135_s == 45) ? 15 : null)))))))))))));
 		return kind[0] != null;
 	}
 

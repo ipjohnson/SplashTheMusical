@@ -19,11 +19,11 @@ final class GanttTimeScale {
 		if (date.isNaN) {
 			return double.nan;
 		}
-		(double, double, double, double) t12050_t = (this.domainEnd < this.domainStart) ? (this.domainEnd, this.domainStart, this.rangeEnd, this.rangeStart) : (this.domainStart, this.domainEnd, this.rangeStart, this.rangeEnd);
-		double d0 = t12050_t.$1;
-		double d1 = t12050_t.$2;
-		double r0 = t12050_t.$3;
-		double r1 = t12050_t.$4;
+		(double, double, double, double) t11943_t = (this.domainEnd < this.domainStart) ? (this.domainEnd, this.domainStart, this.rangeEnd, this.rangeStart) : (this.domainStart, this.domainEnd, this.rangeStart, this.rangeEnd);
+		double d0 = t11943_t.$1;
+		double d1 = t11943_t.$2;
+		double r0 = t11943_t.$3;
+		double r1 = t11943_t.$4;
 		double span = d1 - d0;
 		double t = (span != 0.0) ? ((date - d0) / span) : (span.isNaN ? double.nan : 0.5);
 		return JsMath.round((r0 * (1.0 - t)) + (r1 * t));

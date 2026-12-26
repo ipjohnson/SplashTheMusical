@@ -23,10 +23,10 @@ abstract final class C4Animation {
 			list[0]!.add(alias);
 		}
 		Set<String> aliases = <String>{};
-		List<C4DbItem> t7508_l = db.shapes;
-		int t7509_n = t7508_l.length;
-		for (int t7510_i = 0; t7510_i < t7509_n; t7510_i++) {
-			C4DbItem shape = t7508_l[t7510_i];
+		List<C4DbItem> t7560_l = db.shapes;
+		int t7561_n = t7560_l.length;
+		for (int t7562_i = 0; t7562_i < t7561_n; t7562_i++) {
+			C4DbItem shape = t7560_l[t7562_i];
 			{
 				String alias = shape.stringOf("alias") ?? "";
 				aliases.add(alias);
@@ -62,22 +62,22 @@ abstract final class C4Animation {
 	}
 
 	static AnimationTarget target(C4Layout layout, AnimationElement element) {
-		int t7512_s = element.kind;
-		if (t7512_s == 2) {
+		int t7564_s = element.kind;
+		if (t7564_s == 2) {
 			C4RelDrawing? rel = null;
 			return ((rel = C4Animation.rel(layout, element.id)) != null) ? (AnimationTarget.ofStringStringStringDouble(null, rel!.stroke, C4Animation.pathData(rel!), 1.0)) : (AnimationTarget());
 		} else {
-			List<C4Drawing> t7514_l = layout.drawings;
-			int t7515_n = t7514_l.length;
-			for (int t7516_i = 0; t7516_i < t7515_n; t7516_i++) {
-				C4Drawing drawing = t7514_l[t7516_i];
+			List<C4Drawing> t7566_l = layout.drawings;
+			int t7567_n = t7566_l.length;
+			for (int t7568_i = 0; t7568_i < t7567_n; t7568_i++) {
+				C4Drawing drawing = t7566_l[t7568_i];
 				{
 					C4ShapeDrawing? shape = null;
 					C4BoundaryDrawing? boundary = null;
-					C4Drawing t7517_s = drawing;
-					if (((shape = t7517_s is C4ShapeDrawing ? t7517_s as C4ShapeDrawing : null) != null) && ((shape!.alias == element.id) && (element.kind == 0))) {
+					C4Drawing t7569_s = drawing;
+					if (((shape = t7569_s is C4ShapeDrawing ? t7569_s as C4ShapeDrawing : null) != null) && ((shape!.alias == element.id) && (element.kind == 0))) {
 						return AnimationTarget.ofStringStringStringDouble(shape!.fill, shape!.stroke, null, 1.0);
-					} else if (((boundary = t7517_s is C4BoundaryDrawing ? t7517_s as C4BoundaryDrawing : null) != null) && ((boundary!.alias == element.id) && (element.kind == 1))) {
+					} else if (((boundary = t7569_s is C4BoundaryDrawing ? t7569_s as C4BoundaryDrawing : null) != null) && ((boundary!.alias == element.id) && (element.kind == 1))) {
 						return AnimationTarget.ofStringStringStringDouble(boundary!.fill, boundary!.stroke, null, 1.0);
 					}
 				}
@@ -97,26 +97,26 @@ abstract final class C4Animation {
 			double y = (rel!.start.y + rel!.end.y) / 2.0;
 			C4TextLine? label = null;
 			if ((label = C4Animation.firstText(rel!.texts)) != null) {
-				double t7520_d = label!.x;
-				double t7521_d = label!.y + label!.dy;
-				x = t7520_d;
-				y = t7521_d;
+				double t7572_d = label!.x;
+				double t7573_d = label!.y + label!.dy;
+				x = t7572_d;
+				y = t7573_d;
 				box = box.add(x, y);
 			}
 			return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(box, ShapeBounds.ofDoubleDoubleDoubleDouble(x, y, x, y), null);
 		}
-		List<C4Drawing> t7522_l = layout.drawings;
-		int t7523_n = t7522_l.length;
-		for (int t7524_i = 0; t7524_i < t7523_n; t7524_i++) {
-			C4Drawing drawing = t7522_l[t7524_i];
+		List<C4Drawing> t7574_l = layout.drawings;
+		int t7575_n = t7574_l.length;
+		for (int t7576_i = 0; t7576_i < t7575_n; t7576_i++) {
+			C4Drawing drawing = t7574_l[t7576_i];
 			{
 				C4ShapeDrawing? shape = null;
 				C4BoundaryDrawing? boundary = null;
-				C4Drawing t7525_s = drawing;
-				if (((shape = t7525_s is C4ShapeDrawing ? t7525_s as C4ShapeDrawing : null) != null) && ((shape!.alias == element.id) && (element.kind == 0))) {
+				C4Drawing t7577_s = drawing;
+				if (((shape = t7577_s is C4ShapeDrawing ? t7577_s as C4ShapeDrawing : null) != null) && ((shape!.alias == element.id) && (element.kind == 0))) {
 					ShapeBounds outline = ShapeBounds.ofDoubleDoubleDoubleDouble(shape!.x, shape!.y, shape!.x + shape!.width, shape!.y + shape!.height);
 					return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(outline, outline, null);
-				} else if (((boundary = t7525_s is C4BoundaryDrawing ? t7525_s as C4BoundaryDrawing : null) != null) && ((boundary!.alias == element.id) && (element.kind == 1))) {
+				} else if (((boundary = t7577_s is C4BoundaryDrawing ? t7577_s as C4BoundaryDrawing : null) != null) && ((boundary!.alias == element.id) && (element.kind == 1))) {
 					ShapeBounds frame = ShapeBounds.ofDoubleDoubleDoubleDouble(boundary!.x, boundary!.y, boundary!.x + boundary!.width, boundary!.y + boundary!.height);
 					return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(frame, frame, null);
 				}
@@ -136,10 +136,10 @@ abstract final class C4Animation {
 	}
 
 	static C4TextLine? firstText(List<C4TextLine> texts) {
-		List<C4TextLine> t7526_l = texts;
-		int t7527_n = t7526_l.length;
-		for (int t7528_i = 0; t7528_i < t7527_n; t7528_i++) {
-			C4TextLine text = t7526_l[t7528_i];
+		List<C4TextLine> t7578_l = texts;
+		int t7579_n = t7578_l.length;
+		for (int t7580_i = 0; t7580_i < t7579_n; t7580_i++) {
+			C4TextLine text = t7578_l[t7580_i];
 			{
 				if (text.text.length > 0) {
 					return text;
@@ -151,8 +151,8 @@ abstract final class C4Animation {
 
 	static String label(C4DbItem item, String alias) {
 		String? label = null;
-		C4Value? t7529_p;
-		return ((((t7529_p = item.getItem("label")) != null) && (t7529_p!.argument == null)) && (((label = item.textOf("label")) != null) && (label!.length > 0))) ? label! : alias;
+		C4Value? t7581_p;
+		return ((((t7581_p = item.getItem("label")) != null) && (t7581_p!.argument == null)) && (((label = item.textOf("label")) != null) && (label!.length > 0))) ? label! : alias;
 	}
 
 	static String n(double value) {

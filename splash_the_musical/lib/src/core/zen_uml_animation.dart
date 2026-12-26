@@ -10,10 +10,10 @@ abstract final class ZenUmlAnimation {
 
 	static AnimationScope scope(ZenUmlDocument document) {
 		List<ScopeElement> elements = <ScopeElement>[];
-		List<ZenUmlDataParticipant> t18026_l = ZenUmlData.from(document).participants;
-		int t18027_n = t18026_l.length;
-		for (int t18028_i = 0; t18028_i < t18027_n; t18028_i++) {
-			ZenUmlDataParticipant participant = t18026_l[t18028_i];
+		List<ZenUmlDataParticipant> t18193_l = ZenUmlData.from(document).participants;
+		int t18194_n = t18193_l.length;
+		for (int t18195_i = 0; t18195_i < t18194_n; t18195_i++) {
+			ZenUmlDataParticipant participant = t18193_l[t18195_i];
 			{
 				String label = (participant.name == "_STARTER_") ? "" : participant.displayName;
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(participant.name, 3), participant.name, label, null, null, <String>[]));
@@ -21,10 +21,10 @@ abstract final class ZenUmlAnimation {
 		}
 		List<ZenUmlSent> sent = ZenUmlLayoutStep.sent(document, Checkpoint());
 		Map<String, String> labels = <String, String>{};
-		List<ScopeElement> t18029_l = elements;
-		int t18030_n = t18029_l.length;
-		for (int t18031_i = 0; t18031_i < t18030_n; t18031_i++) {
-			ScopeElement element = t18029_l[t18031_i];
+		List<ScopeElement> t18196_l = elements;
+		int t18197_n = t18196_l.length;
+		for (int t18198_i = 0; t18198_i < t18197_n; t18198_i++) {
+			ScopeElement element = t18196_l[t18198_i];
 			{
 				dictionaryAdd(labels, element.element.id, element.label);
 			}
@@ -36,9 +36,9 @@ abstract final class ZenUmlAnimation {
 			elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(id, 4), null, message.label, message.from, message.to, <String>[]));
 			if (message.occurs) {
 				String activation = ZenUmlAnimation.activationId(activations.length);
-				ScopeElement t18032_new = ScopeElement(AnimationElement.ofStringAnimationElementKind(activation, 7), null, dictionaryGetValueOrDefault<String, String>(labels, message.to, message.to), null, null, <String>[]);
-				t18032_new.with_ = id;
-				activations.add(t18032_new);
+				ScopeElement t18199_new = ScopeElement(AnimationElement.ofStringAnimationElementKind(activation, 7), null, dictionaryGetValueOrDefault<String, String>(labels, message.to, message.to), null, null, <String>[]);
+				t18199_new.with_ = id;
+				activations.add(t18199_new);
 			}
 		}
 		listAddRange(elements, activations);
@@ -54,16 +54,16 @@ abstract final class ZenUmlAnimation {
 	}
 
 	static AnimationTarget target(ZenUmlLayout layout, AnimationElement element) {
-		int t18033_s;
-		ZenUmlAnimationMessageLine? t18034_p = null;
-		return ((t18033_s = element.kind) == 4) ? (AnimationTarget.ofStringStringStringDouble(null, "#000", ((t18034_p = ZenUmlAnimation.line(layout, element.id)) != null) ? t18034_p!.path : null, 2.0)) : ((t18033_s == 7) ? (AnimationTarget.ofStringStringStringDouble("#dedede", "#666", null, 1.0)) : (AnimationTarget.ofStringStringStringDouble("#ffffff", "#666", null, 1.0)));
+		int t18200_s;
+		ZenUmlAnimationMessageLine? t18201_p = null;
+		return ((t18200_s = element.kind) == 4) ? (AnimationTarget.ofStringStringStringDouble(null, "#000", ((t18201_p = ZenUmlAnimation.line(layout, element.id)) != null) ? t18201_p!.path : null, 2.0)) : ((t18200_s == 7) ? (AnimationTarget.ofStringStringStringDouble("#dedede", "#666", null, 1.0)) : (AnimationTarget.ofStringStringStringDouble("#ffffff", "#666", null, 1.0)));
 	}
 
 	static AttentionPlace? place(ZenUmlLayout layout, AnimationElement element) {
 		double dx = layout.contentX;
 		double dy = layout.contentY;
-		int t18035_s = element.kind;
-		if (t18035_s == 3) {
+		int t18202_s = element.kind;
+		if (t18202_s == 3) {
 			ZenUmlParticipantGeometry? participant = ListMembers.find<ZenUmlParticipantGeometry>(layout.participants, (ZenUmlParticipantGeometry p) => p.name == element.id);
 			if (participant == null) {
 				return null;
@@ -72,11 +72,11 @@ abstract final class ZenUmlAnimation {
 			ZenUmlLifelineGeometry? lifeline = null;
 			ShapeBounds column = ((lifeline = ListMembers.find<ZenUmlLifelineGeometry>(layout.lifelines, (ZenUmlLifelineGeometry l) => l.participant == element.id)) != null) ? top.add(lifeline!.x + dx, lifeline!.bottomY + dy) : top;
 			return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(column, top, null);
-		} else if (t18035_s == 7) {
+		} else if (t18202_s == 7) {
 			ZenUmlAnimationIds ids = ZenUmlAnimationIds(layout);
 			ZenUmlOccurrenceGeometry? occurrence = ListMembers.find<ZenUmlOccurrenceGeometry>(layout.occurrences, (ZenUmlOccurrenceGeometry o) {
-				int t18037_p;
-				return ((t18037_p = ids.activation(o.number)) >= 0) && (ZenUmlAnimation.activationId(t18037_p) == element.id);
+				int t18204_p;
+				return ((t18204_p = ids.activation(o.number)) >= 0) && (ZenUmlAnimation.activationId(t18204_p) == element.id);
 			});
 			if (occurrence == null) {
 				return null;
@@ -84,14 +84,14 @@ abstract final class ZenUmlAnimation {
 			ShapeBounds bar = ShapeBounds.ofDoubleDoubleDoubleDouble(occurrence!.x + dx, occurrence!.y + dy, (occurrence!.x + occurrence!.width) + dx, (occurrence!.y + occurrence!.height) + dy);
 			return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(bar, bar, null);
 		} else {
-			ZenUmlAnimationMessageLine? t18038_p;
-			if ((t18038_p = ZenUmlAnimation.line(layout, element.id)) == null) {
+			ZenUmlAnimationMessageLine? t18205_p;
+			if ((t18205_p = ZenUmlAnimation.line(layout, element.id)) == null) {
 				return null;
 			}
-			double x1 = t18038_p!.x1;
-			double y1 = t18038_p!.y1;
-			double x2 = t18038_p!.x2;
-			double y2 = t18038_p!.y2;
+			double x1 = t18205_p!.x1;
+			double y1 = t18205_p!.y1;
+			double x2 = t18205_p!.x2;
+			double y2 = t18205_p!.y2;
 			ShapeBounds box = ShapeBounds.ofDoubleDoubleDoubleDouble(math.min(x1, x2) + dx, (math.min(y1, y2) - 16.0) + dy, math.max(x1, x2) + dx, math.max(y1, y2) + dy);
 			double mx = ((x1 + x2) / 2.0) + dx;
 			double my = ((y1 + y2) / 2.0) + dy;

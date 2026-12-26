@@ -74,8 +74,8 @@ final class MockupStyle {
 	}
 
 	bool get inline {
-		int t20055_p;
-		return ((t20055_p = this.display) == 3) || (t20055_p == 4);
+		int t20779_p;
+		return ((t20779_p = this.display) == 3) || (t20779_p == 4);
 	}
 
 	double borderUsed(int side) {
@@ -87,25 +87,25 @@ final class MockupStyle {
 	}
 
 	MockupStyle inherit() {
-		MockupStyle t20056_new = MockupStyle();
-		t20056_new.visibilityHidden = this.visibilityHidden;
-		t20056_new.color = this.color;
-		t20056_new.fontFamily = this.fontFamily;
-		t20056_new.fontSize = this.fontSize;
-		t20056_new.parentFontSize = this.fontSize;
-		t20056_new.rootFontSize = this.rootFontSize;
-		t20056_new.fontWeight = this.fontWeight;
-		t20056_new.italic = this.italic;
-		t20056_new.lineHeight = this.lineHeight;
-		t20056_new.lineHeightIsFactor = this.lineHeightIsFactor;
-		t20056_new.textAlign = this.textAlign;
-		t20056_new.noWrap = this.noWrap;
-		t20056_new.keepsSpaces = this.keepsSpaces;
-		t20056_new.uppercase = this.uppercase;
-		t20056_new.decoration = this.decoration;
-		t20056_new.letterSpacing = this.letterSpacing;
-		t20056_new.listStyle = this.listStyle;
-		t20056_new.variables = this.variables;
-		return t20056_new;
+		MockupStyle t20780_new = MockupStyle();
+		t20780_new.visibilityHidden = this.visibilityHidden;
+		t20780_new.color = this.color;
+		t20780_new.fontFamily = this.fontFamily;
+		t20780_new.fontSize = this.fontSize;
+		t20780_new.parentFontSize = this.fontSize;
+		t20780_new.rootFontSize = this.rootFontSize;
+		t20780_new.fontWeight = this.fontWeight;
+		t20780_new.italic = this.italic;
+		t20780_new.lineHeight = this.lineHeight;
+		t20780_new.lineHeightIsFactor = this.lineHeightIsFactor;
+		t20780_new.textAlign = this.textAlign;
+		t20780_new.noWrap = this.noWrap;
+		t20780_new.keepsSpaces = this.keepsSpaces;
+		t20780_new.uppercase = this.uppercase;
+		t20780_new.decoration = this.decoration;
+		t20780_new.letterSpacing = this.letterSpacing;
+		t20780_new.listStyle = this.listStyle;
+		t20780_new.variables = this.variables;
+		return t20780_new;
 	}
 }

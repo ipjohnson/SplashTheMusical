@@ -10,7 +10,27 @@ abstract final class Mockup {
 		return MockupModule.instance;
 	}
 
+	static IDiagramModule moduleWith(MockupRegistry registry) {
+		if (registry == null) {
+			throw ArgumentError("ArgumentNullException: registry");
+		}
+		return (identical(registry, MockupRegistry.default_)) ? MockupModule.instance : (MockupModule(registry.files));
+	}
+
 	static String get reference {
 		return MockupReference.text;
+	}
+
+	static String? fromHtml(String html, List<MermaidDiagnostic> diagnostics, double canvasWidth) {
+		if (html == null) {
+			throw ArgumentError("ArgumentNullException: html");
+		}
+		if (diagnostics == null) {
+			throw ArgumentError("ArgumentNullException: diagnostics");
+		}
+		if (!((canvasWidth > 0.0) && (canvasWidth <= 100000.0))) {
+			throw ArgumentError("ArgumentOutOfRangeException: canvasWidth");
+		}
+		return MockupFromHtml.convert(html, canvasWidth, diagnostics, ResourceLimits.default_);
 	}
 }

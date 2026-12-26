@@ -3,6 +3,7 @@
 part of '../../core.dart';
 
 final class FlowchartDrawing {
+	bool labelTags = false;
 	final List<FlowchartClusterDrawing> clusters = <FlowchartClusterDrawing>[];
 	final List<FlowchartEdgeDrawing> edges = <FlowchartEdgeDrawing>[];
 	final List<FlowchartNodeDrawing> nodes = <FlowchartNodeDrawing>[];
@@ -10,17 +11,17 @@ final class FlowchartDrawing {
 
 	ShapeBounds bounds() {
 		ShapeBounds bounds = ShapeBounds.none;
-		List<FlowchartClusterDrawing> t10411_l = this.clusters;
-		int t10412_n = t10411_l.length;
-		for (int t10413_i = 0; t10413_i < t10412_n; t10413_i++) {
-			FlowchartClusterDrawing cluster = t10411_l[t10413_i];
+		List<FlowchartClusterDrawing> t10283_l = this.clusters;
+		int t10284_n = t10283_l.length;
+		for (int t10285_i = 0; t10285_i < t10284_n; t10285_i++) {
+			FlowchartClusterDrawing cluster = t10283_l[t10285_i];
 			{
 				List<ShapeElement>? frames = null;
 				if ((frames = cluster.rough) != null) {
-					List<ShapeElement> t10415_l = frames!;
-					int t10416_n = t10415_l.length;
-					for (int t10417_i = 0; t10417_i < t10416_n; t10417_i++) {
-						ShapeElement frame = t10415_l[t10417_i];
+					List<ShapeElement> t10287_l = frames!;
+					int t10288_n = t10287_l.length;
+					for (int t10289_i = 0; t10289_i < t10288_n; t10289_i++) {
+						ShapeElement frame = t10287_l[t10289_i];
 						{
 							bounds = bounds.union(frame.bounds());
 						}
@@ -33,10 +34,10 @@ final class FlowchartDrawing {
 				}
 			}
 		}
-		List<FlowchartEdgeDrawing> t10418_l = this.edges;
-		int t10419_n = t10418_l.length;
-		for (int t10420_i = 0; t10420_i < t10419_n; t10420_i++) {
-			FlowchartEdgeDrawing edge = t10418_l[t10420_i];
+		List<FlowchartEdgeDrawing> t10290_l = this.edges;
+		int t10291_n = t10290_l.length;
+		for (int t10292_i = 0; t10292_i < t10291_n; t10292_i++) {
+			FlowchartEdgeDrawing edge = t10290_l[t10292_i];
 			{
 				bounds = bounds.union(edge.pathBounds);
 				FlowchartLabelBox? label = null;
@@ -50,10 +51,10 @@ final class FlowchartDrawing {
 					double R = 9.0;
 					bounds = bounds.union(ShapeBounds.ofDoubleDoubleDoubleDouble(badge!.x - 9.0, badge!.y - 9.0, badge!.x + 9.0, badge!.y + 9.0));
 				}
-				List<FlowchartTerminalLabel> t10424_l = edge.terminals;
-				int t10425_n = t10424_l.length;
-				for (int t10426_i = 0; t10426_i < t10425_n; t10426_i++) {
-					FlowchartTerminalLabel terminal = t10424_l[t10426_i];
+				List<FlowchartTerminalLabel> t10296_l = edge.terminals;
+				int t10297_n = t10296_l.length;
+				for (int t10298_i = 0; t10298_i < t10297_n; t10298_i++) {
+					FlowchartTerminalLabel terminal = t10296_l[t10298_i];
 					{
 						if (!terminal.label.hasText) {
 							continue;
@@ -67,10 +68,10 @@ final class FlowchartDrawing {
 				}
 			}
 		}
-		List<FlowchartNodeDrawing> t10427_l = this.nodes;
-		int t10428_n = t10427_l.length;
-		for (int t10429_i = 0; t10429_i < t10428_n; t10429_i++) {
-			FlowchartNodeDrawing node = t10427_l[t10429_i];
+		List<FlowchartNodeDrawing> t10299_l = this.nodes;
+		int t10300_n = t10299_l.length;
+		for (int t10301_i = 0; t10301_i < t10300_n; t10301_i++) {
+			FlowchartNodeDrawing node = t10299_l[t10301_i];
 			{
 				FlowchartDrawing? subgraph = null;
 				ShapeBounds inner = ((subgraph = node.subgraph) != null) ? subgraph!.bounds() : ((node.geometry == null) ? ShapeBounds.none : node.geometry!.bounds);
@@ -82,15 +83,15 @@ final class FlowchartDrawing {
 
 	static int textLength(List<List<LabelRun>> lines) {
 		int length = 0;
-		List<List<LabelRun>> t10431_l = lines;
-		int t10432_n = t10431_l.length;
-		for (int t10433_i = 0; t10433_i < t10432_n; t10433_i++) {
-			List<LabelRun> line = t10431_l[t10433_i];
+		List<List<LabelRun>> t10303_l = lines;
+		int t10304_n = t10303_l.length;
+		for (int t10305_i = 0; t10305_i < t10304_n; t10305_i++) {
+			List<LabelRun> line = t10303_l[t10305_i];
 			{
-				List<LabelRun> t10434_l = line;
-				int t10435_n = t10434_l.length;
-				for (int t10436_i = 0; t10436_i < t10435_n; t10436_i++) {
-					LabelRun run = t10434_l[t10436_i];
+				List<LabelRun> t10306_l = line;
+				int t10307_n = t10306_l.length;
+				for (int t10308_i = 0; t10308_i < t10307_n; t10308_i++) {
+					LabelRun run = t10306_l[t10308_i];
 					{
 						length = CheckedMath.addIntInt(length, run.text.length);
 					}

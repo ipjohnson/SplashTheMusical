@@ -48,16 +48,16 @@ final class ResolvedLookCache {
 	void evictLeastRecent() {
 		IDiagramLook? oldest = null;
 		int oldestUse = 9223372036854775807;
-		ConcurrentDictionary<IDiagramLook, ResolvedLookCacheEntry> t18942_d = this._entries;
-		List<IDiagramLook> t18944_ks = t18942_d.keyItems();
-		List<ResolvedLookCacheEntry> t18945_vs = t18942_d.valueItems();
-		int t18946_n = t18942_d.count;
-		for (int t18943_i = 0; t18943_i < t18946_n; t18943_i++) {
-			IDiagramLook t18940_k = t18944_ks[t18943_i];
-			ResolvedLookCacheEntry t18941_v = t18945_vs[t18943_i];
+		ConcurrentDictionary<IDiagramLook, ResolvedLookCacheEntry> t19163_d = this._entries;
+		List<IDiagramLook> t19165_ks = t19163_d.keyItems();
+		List<ResolvedLookCacheEntry> t19166_vs = t19163_d.valueItems();
+		int t19167_n = t19163_d.count;
+		for (int t19164_i = 0; t19164_i < t19167_n; t19164_i++) {
+			IDiagramLook t19161_k = t19165_ks[t19164_i];
+			ResolvedLookCacheEntry t19162_v = t19166_vs[t19164_i];
 			{
-				IDiagramLook look = t18940_k;
-				ResolvedLookCacheEntry entry = t18941_v;
+				IDiagramLook look = t19161_k;
+				ResolvedLookCacheEntry entry = t19162_v;
 				if (entry.lastUse < oldestUse) {
 					oldest = look;
 					oldestUse = entry.lastUse;

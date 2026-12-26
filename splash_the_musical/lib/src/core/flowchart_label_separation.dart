@@ -10,10 +10,10 @@ abstract final class FlowchartLabelSeparation {
 	static const int CurveSegments = 16;
 
 	static void apply(FlowchartDrawing drawing, Checkpoint checkpoint) {
-		List<FlowchartNodeDrawing> t10154_l = drawing.nodes;
-		int t10155_n = t10154_l.length;
-		for (int t10156_i = 0; t10156_i < t10155_n; t10156_i++) {
-			FlowchartNodeDrawing node = t10154_l[t10156_i];
+		List<FlowchartNodeDrawing> t10023_l = drawing.nodes;
+		int t10024_n = t10023_l.length;
+		for (int t10025_i = 0; t10025_i < t10024_n; t10025_i++) {
+			FlowchartNodeDrawing node = t10023_l[t10025_i];
 			{
 				FlowchartDrawing? subgraph = null;
 				if ((subgraph = node.subgraph) != null) {
@@ -22,10 +22,10 @@ abstract final class FlowchartLabelSeparation {
 			}
 		}
 		List<ShapeBounds> fixedBoxes = FlowchartLabelSeparation.nodeBoxes(drawing);
-		List<FlowchartClusterDrawing> t10158_l = drawing.clusters;
-		int t10159_n = t10158_l.length;
-		for (int t10160_i = 0; t10160_i < t10159_n; t10160_i++) {
-			FlowchartClusterDrawing cluster = t10158_l[t10160_i];
+		List<FlowchartClusterDrawing> t10027_l = drawing.clusters;
+		int t10028_n = t10027_l.length;
+		for (int t10029_i = 0; t10029_i < t10028_n; t10029_i++) {
+			FlowchartClusterDrawing cluster = t10027_l[t10029_i];
 			{
 				if (cluster.label.hasText) {
 					fixedBoxes.add(ShapeBounds.ofDoubleDoubleDoubleDouble(cluster.labelX, cluster.labelY, cluster.labelX + cluster.label.width, cluster.labelY + cluster.label.height));
@@ -41,8 +41,8 @@ abstract final class FlowchartLabelSeparation {
 			}
 			for (int t = 0; t < edge.terminals.length; t++) {
 				FlowchartTerminalLabel? terminal = null;
-				FlowchartLabelBox t10164_p;
-				if (((terminal = edge.terminals[t]) != null) && (((t10164_p = terminal!.label) != null) && (t10164_p.hasText == true))) {
+				FlowchartLabelBox t10033_p;
+				if (((terminal = edge.terminals[t]) != null) && (((t10033_p = terminal!.label) != null) && (t10033_p.hasText == true))) {
 					labels.add(FlowchartLabelSeparationLabel.ofIntIntDoubleDoubleDoubleDoubleBool(e, t, terminal!.label.width, terminal!.label.height, terminal!.x, terminal!.y, false));
 				}
 			}
@@ -53,11 +53,11 @@ abstract final class FlowchartLabelSeparation {
 		List<List<ShapePoint>?> paths = List<List<ShapePoint>?>.filled(drawing.edges.length, null);
 		List<(double, double)?>? best = null;
 		int bestAcross = 0;
-		List<bool> t10166_a = List<bool>.of([false, true], growable: false);
-		int t10167_o = 0;
-		int t10168_n = 2;
-		for (int t10169_i = 0; t10169_i < t10168_n; t10169_i++) {
-			bool loopsFirst = t10166_a[t10167_o + t10169_i];
+		List<bool> t10035_a = List<bool>.of([false, true], growable: false);
+		int t10036_o = 0;
+		int t10037_n = 2;
+		for (int t10038_i = 0; t10038_i < t10037_n; t10038_i++) {
+			bool loopsFirst = t10035_a[t10036_o + t10038_i];
 			{
 				List<(int, int)> keyed = <(int, int)>[];
 				for (int i = 0; i < labels.length; i++) {
@@ -65,11 +65,11 @@ abstract final class FlowchartLabelSeparation {
 				}
 				keyed.sort(((int, int) a, (int, int) b) => (a.$1 != b.$1) ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
 				List<int> order = <int>[];
-				List<(int, int)> t10170_l = keyed;
-				int t10171_n = t10170_l.length;
-				for (int t10172_i = 0; t10172_i < t10171_n; t10172_i++) {
-					(int, int) t10173_e = t10170_l[t10172_i];
-					int index = t10173_e.$2;
+				List<(int, int)> t10039_l = keyed;
+				int t10040_n = t10039_l.length;
+				for (int t10041_i = 0; t10041_i < t10040_n; t10041_i++) {
+					(int, int) t10042_e = t10039_l[t10041_i];
+					int index = t10042_e.$2;
 					{
 						order.add(index);
 					}
@@ -85,27 +85,27 @@ abstract final class FlowchartLabelSeparation {
 				for (int k = 0; k < order.length; k++) {
 					checkpoint.check(0, 0);
 					FlowchartLabelSeparationLabel label = labels[order[k]];
-					int t10174_b = label.edge;
-					List<List<ShapePoint>?> t10175_r = List<List<ShapePoint>?>.filled(1, null);
-					t10175_r[0] = paths[t10174_b];
-					(double, double, bool) t10176_v;
+					int t10043_b = label.edge;
+					List<List<ShapePoint>?> t10044_r = List<List<ShapePoint>?>.filled(1, null);
+					t10044_r[0] = paths[t10043_b];
+					(double, double, bool) t10045_v;
 					try {
-						t10176_v = FlowchartLabelSeparation.place(drawing.edges[label.edge], t10175_r, label, placed, waiting, k + 1, waiting.length - (k + 1));
+						t10045_v = FlowchartLabelSeparation.place(drawing.edges[label.edge], t10044_r, label, placed, waiting, k + 1, waiting.length - (k + 1));
 					} finally {
-						paths[t10174_b] = t10175_r[0];
+						paths[t10043_b] = t10044_r[0];
 					}
-					(double, double, bool) t10178_t = t10176_v;
-					double placedX = t10178_t.$1;
-					double placedY = t10178_t.$2;
-					bool moved = t10178_t.$3;
+					(double, double, bool) t10047_t = t10045_v;
+					double placedX = t10047_t.$1;
+					double placedY = t10047_t.$2;
+					bool moved = t10047_t.$3;
 					at[order[k]] = (placedX, placedY);
 					across += moved ? 1 : 0;
 				}
 				if ((best == null) || (across < bestAcross)) {
-					List<(double, double)?> t10179_d = at;
-					int t10180_d = across;
-					best = t10179_d;
-					bestAcross = t10180_d;
+					List<(double, double)?> t10048_d = at;
+					int t10049_d = across;
+					best = t10048_d;
+					bestAcross = t10049_d;
 				}
 				if ((across == 0) || (!labels.any((FlowchartLabelSeparationLabel label) => label.loop))) {
 					break;
@@ -114,15 +114,15 @@ abstract final class FlowchartLabelSeparation {
 		}
 		for (int i = 0; i < labels.length; i++) {
 			FlowchartLabelSeparationLabel label = labels[i];
-			(double, double) t10181_t = best![i]!;
-			double x = t10181_t.$1;
-			double y = t10181_t.$2;
+			(double, double) t10050_t = best![i]!;
+			double x = t10050_t.$1;
+			double y = t10050_t.$2;
 			FlowchartEdgeDrawing edge = drawing.edges[label.edge];
 			if (label.terminal < 0) {
-				double t10182_d = x;
-				double t10183_d = y;
-				edge.labelX = t10182_d;
-				edge.labelY = t10183_d;
+				double t10051_d = x;
+				double t10052_d = y;
+				edge.labelX = t10051_d;
+				edge.labelY = t10052_d;
 			} else if ((x != label.x) || (y != label.y)) {
 				List<FlowchartTerminalLabel> terminals = <FlowchartTerminalLabel>[...edge.terminals];
 				FlowchartTerminalLabel placedTerminal = terminals[label.terminal].copy();
@@ -136,6 +136,11 @@ abstract final class FlowchartLabelSeparation {
 
 	static List<ShapePoint> pathPoints(Uint16List data_a, int data_o, int data_n) {
 		List<ShapePoint> points = <ShapePoint>[];
+		FlowchartLabelSeparation.addPathPoints(data_a, data_o, data_n, points);
+		return points;
+	}
+
+	static void addPathPoints(Uint16List data_a, int data_o, int data_n, List<ShapePoint> points) {
 		MarkerEndsReader reader = MarkerEndsReader.ofCharSpan(data_a, data_o, data_n);
 		double x = 0.0;
 		double y = 0.0;
@@ -147,34 +152,34 @@ abstract final class FlowchartLabelSeparation {
 			bool relative = CharCategory.isLower(command[0]);
 			double ox = relative ? x : 0.0;
 			double oy = relative ? y : 0.0;
-			int t10184_s = InvariantCase.toUpperInvariantChar(command[0]);
-			if (t10184_s == 77) {
+			int t10053_s = InvariantCase.toUpperInvariantChar(command[0]);
+			if (t10053_s == 77) {
 				double mx = reader.number() + ox;
 				double my = reader.number() + oy;
 				if (reader.failed) {
-					return points;
+					return;
 				}
-				double t10185_d = mx;
-				double t10186_d = my;
-				double t10187_d = mx;
-				double t10188_d = my;
-				x = t10185_d;
-				y = t10186_d;
-				startX = t10187_d;
-				startY = t10188_d;
+				double t10054_d = mx;
+				double t10055_d = my;
+				double t10056_d = mx;
+				double t10057_d = my;
+				x = t10054_d;
+				y = t10055_d;
+				startX = t10056_d;
+				startY = t10057_d;
 				command[0] = relative ? 108 : 76;
-			} else if (((t10184_s == 76) || (t10184_s == 72)) || (t10184_s == 86)) {
+			} else if (((t10053_s == 76) || (t10053_s == 72)) || (t10053_s == 86)) {
 				int upper = InvariantCase.toUpperInvariantChar(command[0]);
 				double lx = (upper == 86) ? x : (reader.number() + ox);
 				double ly = (upper == 72) ? y : (reader.number() + oy);
 				if (reader.failed) {
-					return points;
+					return;
 				}
-				double t10189_d = lx;
-				double t10190_d = ly;
-				x = t10189_d;
-				y = t10190_d;
-			} else if (t10184_s == 67) {
+				double t10058_d = lx;
+				double t10059_d = ly;
+				x = t10058_d;
+				y = t10059_d;
+			} else if (t10053_s == 67) {
 				double c1x = reader.number() + ox;
 				double c1y = reader.number() + oy;
 				double c2x = reader.number() + ox;
@@ -182,60 +187,59 @@ abstract final class FlowchartLabelSeparation {
 				double ex = reader.number() + ox;
 				double ey = reader.number() + oy;
 				if (reader.failed) {
-					return points;
+					return;
 				}
 				for (int i = 1; i < 16; i++) {
 					double t = (i.toDouble()) / 16.0;
 					double u = 1.0 - t;
 					points.add(ShapePoint.ofDoubleDouble((((((u * u) * u) * x) + ((((3.0 * u) * u) * t) * c1x)) + ((((3.0 * u) * t) * t) * c2x)) + (((t * t) * t) * ex), (((((u * u) * u) * y) + ((((3.0 * u) * u) * t) * c1y)) + ((((3.0 * u) * t) * t) * c2y)) + (((t * t) * t) * ey)));
 				}
-				double t10191_d = ex;
-				double t10192_d = ey;
-				x = t10191_d;
-				y = t10192_d;
-			} else if (t10184_s == 81) {
+				double t10060_d = ex;
+				double t10061_d = ey;
+				x = t10060_d;
+				y = t10061_d;
+			} else if (t10053_s == 81) {
 				double qx = reader.number() + ox;
 				double qy = reader.number() + oy;
 				double ex = reader.number() + ox;
 				double ey = reader.number() + oy;
 				if (reader.failed) {
-					return points;
+					return;
 				}
 				for (int i = 1; i < 16; i++) {
 					double t = (i.toDouble()) / 16.0;
 					double u = 1.0 - t;
 					points.add(ShapePoint.ofDoubleDouble((((u * u) * x) + (((2.0 * u) * t) * qx)) + ((t * t) * ex), (((u * u) * y) + (((2.0 * u) * t) * qy)) + ((t * t) * ey)));
 				}
-				double t10193_d = ex;
-				double t10194_d = ey;
-				x = t10193_d;
-				y = t10194_d;
-			} else if (t10184_s == 65) {
+				double t10062_d = ex;
+				double t10063_d = ey;
+				x = t10062_d;
+				y = t10063_d;
+			} else if (t10053_s == 65) {
 				for (int i = 0; i < 5; i++) {
 					reader.number();
 				}
 				double ax = reader.number() + ox;
 				double ay = reader.number() + oy;
 				if (reader.failed) {
-					return points;
+					return;
 				}
-				double t10195_d = ax;
-				double t10196_d = ay;
-				x = t10195_d;
-				y = t10196_d;
-			} else if (t10184_s == 90) {
-				double t10197_d = startX;
-				double t10198_d = startY;
-				x = t10197_d;
-				y = t10198_d;
+				double t10064_d = ax;
+				double t10065_d = ay;
+				x = t10064_d;
+				y = t10065_d;
+			} else if (t10053_s == 90) {
+				double t10066_d = startX;
+				double t10067_d = startY;
+				x = t10066_d;
+				y = t10067_d;
 				points.add(ShapePoint.ofDoubleDouble(x, y));
 				continue;
 			} else {
-				return points;
+				return;
 			}
 			points.add(ShapePoint.ofDoubleDouble(x, y));
 		}
-		return points;
 	}
 
 	static bool overlap(ShapeBounds a, ShapeBounds b, double clearance) {
@@ -254,9 +258,9 @@ abstract final class FlowchartLabelSeparation {
 		path[0] = path[0] ?? FlowchartLabelSeparation.pathPoints(chars(edge.pathData), 0, edge.pathData.length);
 		List<(ShapePoint, double, double)> samples = FlowchartLabelSeparation.samples(path[0]!, x, y);
 		(double, double)? near = FlowchartLabelSeparation.nearest(samples, width, height, x, y, placed, waiting_a, waiting_o, waiting_n);
-		(double, double) t10199_t = near ?? FlowchartLabelSeparation.across(samples, width, height, x, y, placed);
-		double at_1 = t10199_t.$1;
-		double at_2 = t10199_t.$2;
+		(double, double) t10068_t = near ?? FlowchartLabelSeparation.across(samples, width, height, x, y, placed);
+		double at_1 = t10068_t.$1;
+		double at_2 = t10068_t.$2;
 		placed.add(FlowchartLabelSeparation.box(at_1, at_2, width, height));
 		return (at_1, at_2, near == null);
 	}
@@ -266,13 +270,13 @@ abstract final class FlowchartLabelSeparation {
 		void add(double cx, double cy) => candidates.add((math.sqrt(((cx - x) * (cx - x)) + ((cy - y) * (cy - y))), candidates.length, cx, cy));
 		double halfWidth = (width / 2.0) + 4.0;
 		double halfHeight = (height / 2.0) + 4.0;
-		List<(ShapePoint, double, double)> t10200_l = samples;
-		int t10201_n = t10200_l.length;
-		for (int t10202_i = 0; t10202_i < t10201_n; t10202_i++) {
-			(ShapePoint, double, double) t10203_e = t10200_l[t10202_i];
-			ShapePoint point = t10203_e.$1;
-			double nx = t10203_e.$2;
-			double ny = t10203_e.$3;
+		List<(ShapePoint, double, double)> t10069_l = samples;
+		int t10070_n = t10069_l.length;
+		for (int t10071_i = 0; t10071_i < t10070_n; t10071_i++) {
+			(ShapePoint, double, double) t10072_e = t10069_l[t10071_i];
+			ShapePoint point = t10072_e.$1;
+			double nx = t10072_e.$2;
+			double ny = t10072_e.$3;
 			{
 				double reach = math.min((nx == 0.0) ? double.infinity : ((width / 2.0) / nx.abs()), (ny == 0.0) ? double.infinity : ((height / 2.0) / ny.abs())) + 4.0;
 				for (double d = 0.0; d <= reach; d += 2.0) {
@@ -293,14 +297,14 @@ abstract final class FlowchartLabelSeparation {
 		}
 		candidates.sort(((double, int, double, double) a, (double, int, double, double) b) => (a.$1 != b.$1) ? NumberCompare.compareToDoubleDouble(a.$1, b.$1) : a.$2.compareTo(b.$2));
 		(double, double)? free = null;
-		List<(double, int, double, double)> t10204_l = candidates;
-		int t10205_n = t10204_l.length;
-		for (int t10206_i = 0; t10206_i < t10205_n; t10206_i++) {
-			(double, int, double, double) t10207_e = t10204_l[t10206_i];
-			double candidate_1 = t10207_e.$1;
-			int candidate_2 = t10207_e.$2;
-			double candidate_3 = t10207_e.$3;
-			double candidate_4 = t10207_e.$4;
+		List<(double, int, double, double)> t10073_l = candidates;
+		int t10074_n = t10073_l.length;
+		for (int t10075_i = 0; t10075_i < t10074_n; t10075_i++) {
+			(double, int, double, double) t10076_e = t10073_l[t10075_i];
+			double candidate_1 = t10076_e.$1;
+			int candidate_2 = t10076_e.$2;
+			double candidate_3 = t10076_e.$3;
+			double candidate_4 = t10076_e.$4;
 			{
 				ShapeBounds box = FlowchartLabelSeparation.box(candidate_3, candidate_4, width, height);
 				if (!FlowchartLabelSeparation.freeShapeBoundsListDouble(box, placed, 2.0)) {
@@ -319,41 +323,41 @@ abstract final class FlowchartLabelSeparation {
 		double nx = 0.0;
 		double ny = -1.0;
 		double nearest = double.infinity;
-		List<(ShapePoint, double, double)> t10208_l = samples;
-		int t10209_n = t10208_l.length;
-		for (int t10210_i = 0; t10210_i < t10209_n; t10210_i++) {
-			(ShapePoint, double, double) t10211_e = t10208_l[t10210_i];
-			ShapePoint point = t10211_e.$1;
-			double sx = t10211_e.$2;
-			double sy = t10211_e.$3;
+		List<(ShapePoint, double, double)> t10077_l = samples;
+		int t10078_n = t10077_l.length;
+		for (int t10079_i = 0; t10079_i < t10078_n; t10079_i++) {
+			(ShapePoint, double, double) t10080_e = t10077_l[t10079_i];
+			ShapePoint point = t10080_e.$1;
+			double sx = t10080_e.$2;
+			double sy = t10080_e.$3;
 			{
 				double distance = ((point.x - x) * (point.x - x)) + ((point.y - y) * (point.y - y));
 				if (distance < nearest) {
-					double t10212_d = distance;
-					double t10213_d = sx;
-					double t10214_d = sy;
-					nearest = t10212_d;
-					nx = t10213_d;
-					ny = t10214_d;
+					double t10081_d = distance;
+					double t10082_d = sx;
+					double t10083_d = sy;
+					nearest = t10081_d;
+					nx = t10082_d;
+					ny = t10083_d;
 				}
 			}
 		}
 		ShapeBounds all = ShapeBounds.none;
-		List<ShapeBounds> t10215_l = placed;
-		int t10216_n = t10215_l.length;
-		for (int t10217_i = 0; t10217_i < t10216_n; t10217_i++) {
-			ShapeBounds box = t10215_l[t10217_i];
+		List<ShapeBounds> t10084_l = placed;
+		int t10085_n = t10084_l.length;
+		for (int t10086_i = 0; t10086_i < t10085_n; t10086_i++) {
+			ShapeBounds box = t10084_l[t10086_i];
 			{
 				all = all.union(box);
 			}
 		}
 		double limit = (((((math.max(all.width, 0.0) + math.max(all.height, 0.0)) + width) + height) + (x - all.minX).abs()) + (y - all.minY).abs()) + 2.0;
 		for (double d = 2.0; d <= limit; d += 2.0) {
-			Float64List t10218_a = Float64List.fromList([1.0, -1.0]);
-			int t10219_o = 0;
-			int t10220_n = 2;
-			for (int t10221_i = 0; t10221_i < t10220_n; t10221_i++) {
-				double sign = t10218_a[t10219_o + t10221_i];
+			Float64List t10087_a = Float64List.fromList([1.0, -1.0]);
+			int t10088_o = 0;
+			int t10089_n = 2;
+			for (int t10090_i = 0; t10090_i < t10089_n; t10090_i++) {
+				double sign = t10087_a[t10088_o + t10090_i];
 				{
 					double cx = x + ((nx * d) * sign);
 					double cy = y + ((ny * d) * sign);
@@ -392,10 +396,10 @@ abstract final class FlowchartLabelSeparation {
 
 	static List<ShapeBounds> nodeBoxes(FlowchartDrawing drawing) {
 		List<ShapeBounds> boxes = <ShapeBounds>[];
-		List<FlowchartNodeDrawing> t10222_l = drawing.nodes;
-		int t10223_n = t10222_l.length;
-		for (int t10224_i = 0; t10224_i < t10223_n; t10224_i++) {
-			FlowchartNodeDrawing node = t10222_l[t10224_i];
+		List<FlowchartNodeDrawing> t10091_l = drawing.nodes;
+		int t10092_n = t10091_l.length;
+		for (int t10093_i = 0; t10093_i < t10092_n; t10093_i++) {
+			FlowchartNodeDrawing node = t10091_l[t10093_i];
 			{
 				if (node.isDummy) {
 					continue;
@@ -427,11 +431,11 @@ abstract final class FlowchartLabelSeparation {
 	}
 
 	static bool freeShapeBoundsShapeBoundsSpanDouble(ShapeBounds box, List<ShapeBounds?> placed_a, int placed_o, int placed_n, double clearance) {
-		List<ShapeBounds?> t10226_a = placed_a;
-		int t10227_o = placed_o;
-		int t10228_n = placed_n;
-		for (int t10229_i = 0; t10229_i < t10228_n; t10229_i++) {
-			ShapeBounds other = t10226_a[t10227_o + t10229_i]!;
+		List<ShapeBounds?> t10095_a = placed_a;
+		int t10096_o = placed_o;
+		int t10097_n = placed_n;
+		for (int t10098_i = 0; t10098_i < t10097_n; t10098_i++) {
+			ShapeBounds other = t10095_a[t10096_o + t10098_i]!;
 			{
 				if (FlowchartLabelSeparation.overlap(box, other, clearance)) {
 					return false;

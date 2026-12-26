@@ -25,9 +25,9 @@ abstract final class IshikawaWriter {
 		stack_.push((root!, 0));
 		List<(IshikawaNode, int)?> item = List<(IshikawaNode, int)?>.filled(1, null);
 		while (stack_.tryPop(item, null)) {
-			(IshikawaNode, int) t12660_t = item[0]!;
-			IshikawaNode? node = t12660_t.$1;
-			int depth = t12660_t.$2;
+			(IshikawaNode, int) t12552_t = item[0]!;
+			IshikawaNode? node = t12552_t.$1;
+			int depth = t12552_t.$2;
 			if (node == null) {
 				throw ArgumentError("ArgumentException: A node of the tree is null.");
 			}
@@ -60,11 +60,11 @@ abstract final class IshikawaWriter {
 		PooledChars restored = PooledChars.ofInt(text.length + 16);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t12665_p = prepared.asSpan();
-			Uint16List t12662_a = prepared._items ?? emptyU16;
-			int t12663_o = t12665_p ~/ 67108864;
-			int t12664_n = t12665_p % 67108864;
-			FlowchartText.restore(t12662_a, t12663_o, t12664_n, restored);
+			int t12557_p = prepared.asSpan();
+			Uint16List t12554_a = prepared._items ?? emptyU16;
+			int t12555_o = t12557_p ~/ 67108864;
+			int t12556_n = t12557_p % 67108864;
+			FlowchartText.restore(t12554_a, t12555_o, t12556_n, restored);
 			int read_p = restored.asSpan();
 			Uint16List read_a = restored._items ?? emptyU16;
 			int read_o = read_p ~/ 67108864;

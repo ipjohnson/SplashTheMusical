@@ -7,10 +7,10 @@ final class XyChartBandScale {
 	late final Float64List _values;
 
 	XyChartBandScale(List<String> categories, double r0, double r1) {
-		List<String> t17993_l = categories;
-		int t17994_n = t17993_l.length;
-		for (int t17995_i = 0; t17995_i < t17994_n; t17995_i++) {
-			String category = t17993_l[t17995_i];
+		List<String> t18160_l = categories;
+		int t18161_n = t18160_l.length;
+		for (int t18162_i = 0; t18162_i < t18161_n; t18162_i++) {
+			String category = t18160_l[t18162_i];
 			{
 				dictionaryTryAdd(this._index, category, this._index.length);
 			}

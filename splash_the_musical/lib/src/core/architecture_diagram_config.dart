@@ -39,21 +39,21 @@ final class ArchitectureDiagramConfig {
 
 	static ArchitectureDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		ArchitectureDiagramConfig t5985_new = ArchitectureDiagramConfig();
-		t5985_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5985_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5985_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5985_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5985_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5985_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
-		t5985_new.iconSize = ConfigValues.readNumber(mapping.getItem("iconSize"));
-		t5985_new.fontSize = ConfigValues.readNumber(mapping.getItem("fontSize"));
-		t5985_new.randomize = ConfigValues.readBoolean(mapping.getItem("randomize"));
-		t5985_new.nodeSeparation = ConfigValues.readNumber(mapping.getItem("nodeSeparation"));
-		t5985_new.idealEdgeLengthMultiplier = ConfigValues.readNumber(mapping.getItem("idealEdgeLengthMultiplier"));
-		t5985_new.edgeElasticity = ConfigValues.readNumber(mapping.getItem("edgeElasticity"));
-		t5985_new.numIter = ConfigValues.readNumber(mapping.getItem("numIter"));
-		t5985_new.seed = ConfigValues.readNumber(mapping.getItem("seed"));
-		return t5985_new;
+		ArchitectureDiagramConfig t6025_new = ArchitectureDiagramConfig();
+		t6025_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6025_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6025_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6025_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6025_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6025_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
+		t6025_new.iconSize = ConfigValues.readNumber(mapping.getItem("iconSize"));
+		t6025_new.fontSize = ConfigValues.readNumber(mapping.getItem("fontSize"));
+		t6025_new.randomize = ConfigValues.readBoolean(mapping.getItem("randomize"));
+		t6025_new.nodeSeparation = ConfigValues.readNumber(mapping.getItem("nodeSeparation"));
+		t6025_new.idealEdgeLengthMultiplier = ConfigValues.readNumber(mapping.getItem("idealEdgeLengthMultiplier"));
+		t6025_new.edgeElasticity = ConfigValues.readNumber(mapping.getItem("edgeElasticity"));
+		t6025_new.numIter = ConfigValues.readNumber(mapping.getItem("numIter"));
+		t6025_new.seed = ConfigValues.readNumber(mapping.getItem("seed"));
+		return t6025_new;
 	}
 }

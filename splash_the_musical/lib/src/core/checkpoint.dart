@@ -44,8 +44,8 @@ final class Checkpoint {
 		if (limits == null) {
 			throw ArgumentError("ArgumentNullException: limits");
 		}
-		TimeSpan? t5853_p;
-		return ((t5853_p = limits.renderDeadline) != null) ? (Checkpoint.ofTimeProviderTimeSpanLongCancellationToken(limits.timeProvider, t5853_p!, limits.timeProvider.getTimestamp(), cancellationToken)) : (Checkpoint.ofTimeProviderTimeSpanLongCancellationToken(null, TimeSpan(), 0, cancellationToken));
+		TimeSpan? t5881_p;
+		return ((t5881_p = limits.renderDeadline) != null) ? (Checkpoint.ofTimeProviderTimeSpanLongCancellationToken(limits.timeProvider, t5881_p!, limits.timeProvider.getTimestamp(), cancellationToken)) : (Checkpoint.ofTimeProviderTimeSpanLongCancellationToken(null, TimeSpan(), 0, cancellationToken));
 	}
 
 	void check(int line, int column) {

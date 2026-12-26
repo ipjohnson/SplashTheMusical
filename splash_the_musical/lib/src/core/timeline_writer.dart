@@ -12,31 +12,31 @@ abstract final class TimelineWriter {
 			throw ArgumentError("ArgumentNullException: output");
 		}
 		int start = output.length;
-		int? t15956_s;
-		(output..write((((t15956_s = document.direction) == null) ? "timeline\n" : (((t15956_s != null) && (t15956_s! == 0)) ? "timeline LR\n" : (((t15956_s != null) && (t15956_s! == 1)) ? "timeline TD\n" : (throw ArgumentError("ArgumentException"))))) ?? ""));
+		int? t16125_s;
+		(output..write((((t16125_s = document.direction) == null) ? "timeline\n" : (((t16125_s != null) && (t16125_s! == 0)) ? "timeline LR\n" : (((t16125_s != null) && (t16125_s! == 1)) ? "timeline TD\n" : (throw ArgumentError("ArgumentException"))))) ?? ""));
 		PreambleWriter.writeAccessibility(output, document, "    ");
 		String? title = null;
 		if ((title = document.diagramTitle) != null) {
 			(((((((output..write("    " ?? "")))..write("title " ?? "")))..write(title! ?? "")))..writeCharCode(10));
 		}
-		List<TimelinePeriod> t15958_l = document.periods;
-		int t15959_n = t15958_l.length;
-		for (int t15960_i = 0; t15960_i < t15959_n; t15960_i++) {
-			TimelinePeriod period = t15958_l[t15960_i];
+		List<TimelinePeriod> t16127_l = document.periods;
+		int t16128_n = t16127_l.length;
+		for (int t16129_i = 0; t16129_i < t16128_n; t16129_i++) {
+			TimelinePeriod period = t16127_l[t16129_i];
 			{
 				TimelineWriter.writePeriod(period, "    ", output);
 			}
 		}
-		List<TimelineSection> t15961_l = document.sections;
-		int t15962_n = t15961_l.length;
-		for (int t15963_i = 0; t15963_i < t15962_n; t15963_i++) {
-			TimelineSection section = t15961_l[t15963_i];
+		List<TimelineSection> t16130_l = document.sections;
+		int t16131_n = t16130_l.length;
+		for (int t16132_i = 0; t16132_i < t16131_n; t16132_i++) {
+			TimelineSection section = t16130_l[t16132_i];
 			{
 				(((((((output..write("    " ?? "")))..write("section " ?? "")))..write(section.text ?? "")))..writeCharCode(10));
-				List<TimelinePeriod> t15964_l = section.periods;
-				int t15965_n = t15964_l.length;
-				for (int t15966_i = 0; t15966_i < t15965_n; t15966_i++) {
-					TimelinePeriod period = t15964_l[t15966_i];
+				List<TimelinePeriod> t16133_l = section.periods;
+				int t16134_n = t16133_l.length;
+				for (int t16135_i = 0; t16135_i < t16134_n; t16135_i++) {
+					TimelinePeriod period = t16133_l[t16135_i];
 					{
 						TimelineWriter.writePeriod(period, "        ", output);
 					}
@@ -48,10 +48,10 @@ abstract final class TimelineWriter {
 
 	static void writePeriod(TimelinePeriod period, String indent, StringBuffer output) {
 		(((output..write(indent ?? "")))..write(period.text ?? ""));
-		List<String> t15967_l = period.events;
-		int t15968_n = t15967_l.length;
-		for (int t15969_i = 0; t15969_i < t15968_n; t15969_i++) {
-			String text = t15967_l[t15969_i];
+		List<String> t16136_l = period.events;
+		int t16137_n = t16136_l.length;
+		for (int t16138_i = 0; t16138_i < t16137_n; t16138_i++) {
+			String text = t16136_l[t16138_i];
 			{
 				(((output..write(": " ?? "")))..write(text ?? ""));
 			}

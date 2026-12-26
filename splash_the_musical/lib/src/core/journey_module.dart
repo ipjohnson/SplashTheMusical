@@ -33,10 +33,10 @@ final class JourneyModule extends DiagramModule<JourneyDocument, JourneyLayout> 
 	@override
 	AnimationTarget target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) {
 		int tasks = 0;
-		List<IJourneyPart> t12779_l = (layout as JourneyLayout).drawing.parts;
-		int t12780_n = t12779_l.length;
-		for (int t12781_i = 0; t12781_i < t12780_n; t12781_i++) {
-			IJourneyPart part_ = t12779_l[t12781_i];
+		List<IJourneyPart> t12671_l = (layout as JourneyLayout).drawing.parts;
+		int t12672_n = t12671_l.length;
+		for (int t12673_i = 0; t12673_i < t12672_n; t12673_i++) {
+			IJourneyPart part_ = t12671_l[t12673_i];
 			{
 				JourneyTaskPart? task = null;
 				if (((task = part_ is JourneyTaskPart ? part_ as JourneyTaskPart : null) != null) && (JourneyAnimation.taskId(tasks++) == element.id)) {
@@ -79,7 +79,7 @@ final class JourneyModule extends DiagramModule<JourneyDocument, JourneyLayout> 
 	}
 
 	@override
-	JourneyDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	JourneyDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

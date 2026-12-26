@@ -90,27 +90,27 @@ final class RailroadStyleOptions {
 		theme.specialStroke = RailroadStyleOptions.colorOfMermaidValueString(either("tertiaryBorderColor", "secondaryBorderColor"), fallback.specialStroke);
 		theme.ruleNameColor = RailroadStyleOptions.colorOfMermaidValueString(either("titleColor", "textColor"), fallback.ruleNameColor);
 		RailroadDiagramConfig railroad = config.railroad;
-		RailroadStyleOptions t14103_new = RailroadStyleOptions();
-		t14103_new.padding = RailroadStyleOptions.numberOf(railroad.padding, theme.padding);
-		t14103_new.verticalSeparation = RailroadStyleOptions.numberOf(railroad.verticalSeparation, theme.verticalSeparation);
-		t14103_new.horizontalSeparation = RailroadStyleOptions.numberOf(railroad.horizontalSeparation, theme.horizontalSeparation);
-		t14103_new.arcRadius = RailroadStyleOptions.numberOf(railroad.arcRadius, theme.arcRadius);
-		t14103_new.fontSize = RailroadStyleOptions.numberOf(railroad.fontSize, theme.fontSize);
-		t14103_new.fontFamily = RailroadStyleOptions.fontFamilyOfStringString(railroad.fontFamily, theme.fontFamily);
-		t14103_new.terminalFill = RailroadStyleOptions.colorOfStringString(railroad.terminalFill, theme.terminalFill);
-		t14103_new.terminalStroke = RailroadStyleOptions.colorOfStringString(railroad.terminalStroke, theme.terminalStroke);
-		t14103_new.terminalTextColor = RailroadStyleOptions.colorOfStringString(railroad.terminalTextColor, theme.terminalTextColor);
-		t14103_new.nonTerminalFill = RailroadStyleOptions.colorOfStringString(railroad.nonTerminalFill, theme.nonTerminalFill);
-		t14103_new.nonTerminalStroke = RailroadStyleOptions.colorOfStringString(railroad.nonTerminalStroke, theme.nonTerminalStroke);
-		t14103_new.nonTerminalTextColor = RailroadStyleOptions.colorOfStringString(railroad.nonTerminalTextColor, theme.nonTerminalTextColor);
-		t14103_new.lineColor = RailroadStyleOptions.colorOfStringString(railroad.lineColor, theme.lineColor);
-		t14103_new.strokeWidth = RailroadStyleOptions.numberOf(railroad.strokeWidth, theme.strokeWidth);
-		t14103_new.markerFill = RailroadStyleOptions.colorOfStringString(railroad.markerFill, theme.markerFill);
-		t14103_new.specialFill = RailroadStyleOptions.colorOfStringString(railroad.specialFill, theme.specialFill);
-		t14103_new.specialStroke = RailroadStyleOptions.colorOfStringString(railroad.specialStroke, theme.specialStroke);
-		t14103_new.ruleNameColor = RailroadStyleOptions.colorOfStringString(railroad.ruleNameColor, theme.ruleNameColor);
-		t14103_new.markerRadius = RailroadStyleOptions.numberOf(railroad.markerRadius, theme.markerRadius);
-		return t14103_new;
+		RailroadStyleOptions t14272_new = RailroadStyleOptions();
+		t14272_new.padding = RailroadStyleOptions.numberOf(railroad.padding, theme.padding);
+		t14272_new.verticalSeparation = RailroadStyleOptions.numberOf(railroad.verticalSeparation, theme.verticalSeparation);
+		t14272_new.horizontalSeparation = RailroadStyleOptions.numberOf(railroad.horizontalSeparation, theme.horizontalSeparation);
+		t14272_new.arcRadius = RailroadStyleOptions.numberOf(railroad.arcRadius, theme.arcRadius);
+		t14272_new.fontSize = RailroadStyleOptions.numberOf(railroad.fontSize, theme.fontSize);
+		t14272_new.fontFamily = RailroadStyleOptions.fontFamilyOfStringString(railroad.fontFamily, theme.fontFamily);
+		t14272_new.terminalFill = RailroadStyleOptions.colorOfStringString(railroad.terminalFill, theme.terminalFill);
+		t14272_new.terminalStroke = RailroadStyleOptions.colorOfStringString(railroad.terminalStroke, theme.terminalStroke);
+		t14272_new.terminalTextColor = RailroadStyleOptions.colorOfStringString(railroad.terminalTextColor, theme.terminalTextColor);
+		t14272_new.nonTerminalFill = RailroadStyleOptions.colorOfStringString(railroad.nonTerminalFill, theme.nonTerminalFill);
+		t14272_new.nonTerminalStroke = RailroadStyleOptions.colorOfStringString(railroad.nonTerminalStroke, theme.nonTerminalStroke);
+		t14272_new.nonTerminalTextColor = RailroadStyleOptions.colorOfStringString(railroad.nonTerminalTextColor, theme.nonTerminalTextColor);
+		t14272_new.lineColor = RailroadStyleOptions.colorOfStringString(railroad.lineColor, theme.lineColor);
+		t14272_new.strokeWidth = RailroadStyleOptions.numberOf(railroad.strokeWidth, theme.strokeWidth);
+		t14272_new.markerFill = RailroadStyleOptions.colorOfStringString(railroad.markerFill, theme.markerFill);
+		t14272_new.specialFill = RailroadStyleOptions.colorOfStringString(railroad.specialFill, theme.specialFill);
+		t14272_new.specialStroke = RailroadStyleOptions.colorOfStringString(railroad.specialStroke, theme.specialStroke);
+		t14272_new.ruleNameColor = RailroadStyleOptions.colorOfStringString(railroad.ruleNameColor, theme.ruleNameColor);
+		t14272_new.markerRadius = RailroadStyleOptions.numberOf(railroad.markerRadius, theme.markerRadius);
+		return t14272_new;
 	}
 
 	static double numberOf(double? value, double fallback) {
@@ -123,16 +123,16 @@ final class RailroadStyleOptions {
 	}
 
 	static double parseFloat(String text) {
-		Uint16List t14106_a = chars(text);
-		int t14107_p = CharSpan.trimStartCharSpan(t14106_a, 0, text.length);
-		int t14108_o = t14107_p ~/ 67108864;
-		int t14109_n = t14107_p % 67108864;
-		Uint16List span_a = t14106_a;
-		int span_o = t14108_o;
-		int span_n = t14109_n;
+		Uint16List t14275_a = chars(text);
+		int t14276_p = CharSpan.trimStartCharSpan(t14275_a, 0, text.length);
+		int t14277_o = t14276_p ~/ 67108864;
+		int t14278_n = t14276_p % 67108864;
+		Uint16List span_a = t14275_a;
+		int span_o = t14277_o;
+		int span_n = t14278_n;
 		int end = 0;
-		int t14110_p = 0;
-		if ((end < span_n) && (((t14110_p = span_a[span_o + end]) == 43) || (t14110_p == 45))) {
+		int t14279_p = 0;
+		if ((end < span_n) && (((t14279_p = span_a[span_o + end]) == 43) || (t14279_p == 45))) {
 			end++;
 		}
 		int digits = 0;
@@ -150,11 +150,11 @@ final class RailroadStyleOptions {
 		if (digits == 0) {
 			return double.nan;
 		}
-		int t14111_p = 0;
-		if ((end < span_n) && (((t14111_p = span_a[span_o + end]) == 101) || (t14111_p == 69))) {
+		int t14280_p = 0;
+		if ((end < span_n) && (((t14280_p = span_a[span_o + end]) == 101) || (t14280_p == 69))) {
 			int exponent = end + 1;
-			int t14112_p = 0;
-			if ((exponent < span_n) && (((t14112_p = span_a[span_o + exponent]) == 43) || (t14112_p == 45))) {
+			int t14281_p = 0;
+			if ((exponent < span_n) && (((t14281_p = span_a[span_o + exponent]) == 43) || (t14281_p == 45))) {
 				exponent++;
 			}
 			if ((exponent < span_n) && CharIsAscii.isAsciiDigit(span_a[span_o + exponent])) {
@@ -179,10 +179,10 @@ final class RailroadStyleOptions {
 		if (trimmed.length == 0) {
 			return fallback;
 		}
-		String t14114_l = trimmed;
-		int t14115_n = t14114_l.length;
-		for (int t14116_i = 0; t14116_i < t14115_n; t14116_i++) {
-			int c = t14114_l.codeUnitAt(t14116_i);
+		String t14283_l = trimmed;
+		int t14284_n = t14283_l.length;
+		for (int t14285_i = 0; t14285_i < t14284_n; t14285_i++) {
+			int c = t14283_l.codeUnitAt(t14285_i);
 			{
 				if (!(CharIsAscii.isAsciiLetterOrDigit(c) || (((((((c == 95) || (c == 32)) || (c == 34)) || (c == 39)) || (c == 44)) || (c == 46)) || (c == 45)))) {
 					return fallback;
@@ -209,8 +209,8 @@ final class RailroadStyleOptions {
 			Uint16List hex_a = chars(text);
 			int hex_o = 1;
 			int hex_n = text.length - 1;
-			int t14118_p;
-			return (((((t14118_p = hex_n) == 3) || (t14118_p == 4)) || (t14118_p == 6)) || (t14118_p == 8)) && (!CharSpan.containsAnyExceptCharSpanCharSpan(hex_a, hex_o, hex_n, chars("0123456789abcdefABCDEF"), 0, 22));
+			int t14287_p;
+			return (((((t14287_p = hex_n) == 3) || (t14287_p == 4)) || (t14287_p == 6)) || (t14287_p == 8)) && (!CharSpan.containsAnyExceptCharSpanCharSpan(hex_a, hex_o, hex_n, chars("0123456789abcdefABCDEF"), 0, 22));
 		}
 		int open = text.indexOf(String.fromCharCode(40));
 		if (open > 0) {
@@ -223,11 +223,11 @@ final class RailroadStyleOptions {
 			if (!((((((((CharSpan.sequenceEqualIgnoreCase(name_a, name_o, name_n, chars("rgb"), 0, 3) || CharSpan.sequenceEqualIgnoreCase(name_a, name_o, name_n, chars("rgba"), 0, 4)) || CharSpan.sequenceEqualIgnoreCase(name_a, name_o, name_n, chars("hsl"), 0, 3)) || CharSpan.sequenceEqualIgnoreCase(name_a, name_o, name_n, chars("hsla"), 0, 4)) || CharSpan.sequenceEqualIgnoreCase(name_a, name_o, name_n, chars("hwb"), 0, 3)) || CharSpan.sequenceEqualIgnoreCase(name_a, name_o, name_n, chars("lab"), 0, 3)) || CharSpan.sequenceEqualIgnoreCase(name_a, name_o, name_n, chars("lch"), 0, 3)) || CharSpan.sequenceEqualIgnoreCase(name_a, name_o, name_n, chars("oklab"), 0, 5)) || CharSpan.sequenceEqualIgnoreCase(name_a, name_o, name_n, chars("oklch"), 0, 5))) {
 				return false;
 			}
-			Uint16List t14119_a = chars(text);
-			int t14120_o = open + 1;
-			int t14121_n = (text.length - open) - 2;
-			for (int t14122_i = 0; t14122_i < t14121_n; t14122_i++) {
-				int c = t14119_a[t14120_o + t14122_i];
+			Uint16List t14288_a = chars(text);
+			int t14289_o = open + 1;
+			int t14290_n = (text.length - open) - 2;
+			for (int t14291_i = 0; t14291_i < t14290_n; t14291_i++) {
+				int c = t14288_a[t14289_o + t14291_i];
 				{
 					if (!((CharIsAscii.isAsciiDigit(c) || PreambleParser.isSpace(c)) || ((((((c == 37) || (c == 43)) || (c == 44)) || (c == 46)) || (c == 47)) || (c == 45)))) {
 						return false;
@@ -240,10 +240,10 @@ final class RailroadStyleOptions {
 	}
 
 	static bool isLetters(String text) {
-		String t14123_l = text;
-		int t14124_n = t14123_l.length;
-		for (int t14125_i = 0; t14125_i < t14124_n; t14125_i++) {
-			int c = t14123_l.codeUnitAt(t14125_i);
+		String t14292_l = text;
+		int t14293_n = t14292_l.length;
+		for (int t14294_i = 0; t14294_i < t14293_n; t14294_i++) {
+			int c = t14292_l.codeUnitAt(t14294_i);
 			{
 				if (!CharIsAscii.isAsciiLetter(c)) {
 					return false;

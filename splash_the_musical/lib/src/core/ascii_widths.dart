@@ -83,11 +83,11 @@ final class AsciiWidths {
 
 	static AsciiWidths publish(List<AsciiWidths?> tables, int index, AsciiWidths table) {
 		return (() {
-			AsciiWidths? t14_atomic = tables[index];
-			if (identical(t14_atomic, null)) {
+			AsciiWidths? t16_atomic = tables[index];
+			if (identical(t16_atomic, null)) {
 				tables[index] = table;
 			}
-			return t14_atomic;
+			return t16_atomic;
 		})() ?? table;
 	}
 }

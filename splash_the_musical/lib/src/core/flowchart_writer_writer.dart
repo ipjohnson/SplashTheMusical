@@ -17,26 +17,26 @@ final class FlowchartWriterWriter {
 	}
 
 	void write() {
-		List<FlowchartNode> t11482_l = this.document.nodes;
-		int t11483_n = t11482_l.length;
-		for (int t11484_i = 0; t11484_i < t11483_n; t11484_i++) {
-			FlowchartNode node = t11482_l[t11484_i];
+		List<FlowchartNode> t11375_l = this.document.nodes;
+		int t11376_n = t11375_l.length;
+		for (int t11377_i = 0; t11377_i < t11376_n; t11377_i++) {
+			FlowchartNode node = t11375_l[t11377_i];
 			{
 				dictionaryTryAdd(this._nodes, node.id, node);
 			}
 		}
-		List<FlowchartEdge> t11485_l = this.document.edges;
-		int t11486_n = t11485_l.length;
-		for (int t11487_i = 0; t11487_i < t11486_n; t11487_i++) {
-			FlowchartEdge edge = t11485_l[t11487_i];
+		List<FlowchartEdge> t11378_l = this.document.edges;
+		int t11379_n = t11378_l.length;
+		for (int t11380_i = 0; t11380_i < t11379_n; t11380_i++) {
+			FlowchartEdge edge = t11378_l[t11380_i];
 			{
 				dictionaryTryAdd(this._edges, edge.id, edge);
 			}
 		}
-		List<FlowchartSubgraph> t11488_l = this.document.subgraphs;
-		int t11489_n = t11488_l.length;
-		for (int t11490_i = 0; t11490_i < t11489_n; t11490_i++) {
-			FlowchartSubgraph subgraph = t11488_l[t11490_i];
+		List<FlowchartSubgraph> t11381_l = this.document.subgraphs;
+		int t11382_n = t11381_l.length;
+		for (int t11383_i = 0; t11383_i < t11382_n; t11383_i++) {
+			FlowchartSubgraph subgraph = t11381_l[t11383_i];
 			{
 				dictionaryTryAdd(this._subgraphs, subgraph.id, subgraph);
 			}
@@ -55,10 +55,10 @@ final class FlowchartWriterWriter {
 	}
 
 	void writeLooseTooltips() {
-		List<FlowchartNode> t11491_l = this.document.nodes;
-		int t11492_n = t11491_l.length;
-		for (int t11493_i = 0; t11493_i < t11492_n; t11493_i++) {
-			FlowchartNode node = t11491_l[t11493_i];
+		List<FlowchartNode> t11384_l = this.document.nodes;
+		int t11385_n = t11384_l.length;
+		for (int t11386_i = 0; t11386_i < t11385_n; t11386_i++) {
+			FlowchartNode node = t11384_l[t11386_i];
 			{
 				String? tooltip = null;
 				if (((((tooltip = node.tooltip) != null) && (node.link == null)) && (node.callback == null)) && ((dictionaryGet<String, FlowchartNode>(this._nodes, node.id)) == node)) {
@@ -69,10 +69,10 @@ final class FlowchartWriterWriter {
 	}
 
 	void writeNodes() {
-		List<FlowchartNode> t11495_l = this.document.nodes;
-		int t11496_n = t11495_l.length;
-		for (int t11497_i = 0; t11497_i < t11496_n; t11497_i++) {
-			FlowchartNode node = t11495_l[t11497_i];
+		List<FlowchartNode> t11388_l = this.document.nodes;
+		int t11389_n = t11388_l.length;
+		for (int t11390_i = 0; t11390_i < t11389_n; t11390_i++) {
+			FlowchartNode node = t11388_l[t11390_i];
 			{
 				this.writeNode(node);
 				Queue<bool> clicks = Queue<bool>();
@@ -85,20 +85,20 @@ final class FlowchartWriterWriter {
 				dictionaryTryAdd(this._clicks, node, clicks);
 			}
 		}
-		List<FlowchartNode> t11498_l = this.document.nodes;
-		int t11499_n = t11498_l.length;
-		for (int t11500_i = 0; t11500_i < t11499_n; t11500_i++) {
-			FlowchartNode node = t11498_l[t11500_i];
+		List<FlowchartNode> t11391_l = this.document.nodes;
+		int t11392_n = t11391_l.length;
+		for (int t11393_i = 0; t11393_i < t11392_n; t11393_i++) {
+			FlowchartNode node = t11391_l[t11393_i];
 			{
 				if (node.styles.length > 0) {
 					(StringBuilderMembers.appendJoinStringBuilderCharIEnumerable((((((this.line(0)..write("style " ?? "")))..write(node.id ?? "")))..writeCharCode(32)), 44, node.styles)..writeCharCode(10));
 				}
 			}
 		}
-		List<FlowchartNode> t11501_l = this.document.nodes;
-		int t11502_n = t11501_l.length;
-		for (int t11503_i = 0; t11503_i < t11502_n; t11503_i++) {
-			FlowchartNode node = t11501_l[t11503_i];
+		List<FlowchartNode> t11394_l = this.document.nodes;
+		int t11395_n = t11394_l.length;
+		for (int t11396_i = 0; t11396_i < t11395_n; t11396_i++) {
+			FlowchartNode node = t11394_l[t11396_i];
 			{
 				if ((dictionaryGet<String, FlowchartNode>(this._nodes, node.id)) == node) {
 					this.writeClasses(node.id, node.classes, this.later(node.id, true, true));
@@ -112,18 +112,18 @@ final class FlowchartWriterWriter {
 		bool hasAsset = (node.icon != null) || (node.image != null);
 		bool labelWritten = false;
 		bool shapeWritten = node.shape == null;
-		(String, String)? t11504_p;
-		if ((t11504_p = node.property) != null) {
+		(String, String)? t11397_p;
+		if ((t11397_p = node.property) != null) {
 			String? label = (((node.labelType == 0) && FlowchartWriter.isPlainTextString(node.label)) && (!node.label.contains(String.fromCharCode(64)))) ? node.label : null;
-			(((((((((((line..write("[|" ?? "")))..write(t11504_p!.$1 ?? "")))..writeCharCode(58))..write(t11504_p!.$2 ?? "")))..writeCharCode(124))..write((label ?? "\"_\"") ?? "")))..writeCharCode(93));
+			(((((((((((line..write("[|" ?? "")))..write(t11397_p!.$1 ?? "")))..writeCharCode(58))..write(t11397_p!.$2 ?? "")))..writeCharCode(124))..write((label ?? "\"_\"") ?? "")))..writeCharCode(93));
 			labelWritten = label != null;
 			shapeWritten = node.shape == "rect";
 		} else {
-			(String, String)? t11505_p;
-			if ((t11505_p = FlowchartWriter.brackets(node.shape)) != null) {
-				String? t11506_p = null;
-				String? label = ((node.labelType == 0) && node.label.contains(String.fromCharCode(64))) ? null : FlowchartWriter.encode(node.label, node.labelType, ((((t11506_p = node.shape) == "trapezoid") || (t11506_p == "inv_trapezoid")) || (t11506_p == "lean_right")) || (t11506_p == "lean_left"));
-				(((((line..write(t11505_p!.$1 ?? "")))..write((label ?? "\"_\"") ?? "")))..write(t11505_p!.$2 ?? ""));
+			(String, String)? t11398_p;
+			if ((t11398_p = FlowchartWriter.brackets(node.shape)) != null) {
+				String? t11399_p = null;
+				String? label = ((node.labelType == 0) && node.label.contains(String.fromCharCode(64))) ? null : FlowchartWriter.encode(node.label, node.labelType, ((((t11399_p = node.shape) == "trapezoid") || (t11399_p == "inv_trapezoid")) || (t11399_p == "lean_right")) || (t11399_p == "lean_left"));
+				(((((line..write(t11398_p!.$1 ?? "")))..write((label ?? "\"_\"") ?? "")))..write(t11398_p!.$2 ?? ""));
 				labelWritten = label != null;
 				shapeWritten = true;
 			} else {
@@ -139,18 +139,18 @@ final class FlowchartWriterWriter {
 		}
 		if ((!labelWritten) && (node.label.length > 0)) {
 			FlowchartWriter.appendYamlString(FlowchartWriterWriter.entry(data, "label"), node.label);
-			int t11507_s;
-			(FlowchartWriterWriter.entry(data, "labelType")..write((((t11507_s = node.labelType) == 1) ? "string" : ((t11507_s == 0) ? "text" : "markdown")) ?? ""));
+			int t11400_s;
+			(FlowchartWriterWriter.entry(data, "labelType")..write((((t11400_s = node.labelType) == 1) ? "string" : ((t11400_s == 0) ? "text" : "markdown")) ?? ""));
 		}
 		FlowchartWriterWriter.appendData(data, "icon", node.icon);
 		FlowchartWriterWriter.appendData(data, "form", node.form);
 		FlowchartWriterWriter.appendData(data, "pos", node.labelPosition);
 		FlowchartWriterWriter.appendData(data, "img", node.image);
 		FlowchartWriterWriter.appendData(data, "constraint", node.constraint);
-		double? t11508_p;
-		FlowchartWriterWriter.appendData(data, "w", ((t11508_p = node.assetWidth) != null) ? JsNumber.toString_(t11508_p!) : null);
-		double? t11509_p;
-		FlowchartWriterWriter.appendData(data, "h", ((t11509_p = node.assetHeight) != null) ? JsNumber.toString_(t11509_p!) : null);
+		double? t11401_p;
+		FlowchartWriterWriter.appendData(data, "w", ((t11401_p = node.assetWidth) != null) ? JsNumber.toString_(t11401_p!) : null);
+		double? t11402_p;
+		FlowchartWriterWriter.appendData(data, "h", ((t11402_p = node.assetHeight) != null) ? JsNumber.toString_(t11402_p!) : null);
 		if (data.length > 0) {
 			(((((line..write("@{ " ?? "")))..write(data ?? "")))..write(" }" ?? ""));
 		}
@@ -168,10 +168,10 @@ final class FlowchartWriterWriter {
 	}
 
 	void writeEdges() {
-		List<FlowchartEdge> t11510_l = this.document.edges;
-		int t11511_n = t11510_l.length;
-		for (int t11512_i = 0; t11512_i < t11511_n; t11512_i++) {
-			FlowchartEdge edge = t11510_l[t11512_i];
+		List<FlowchartEdge> t11403_l = this.document.edges;
+		int t11404_n = t11403_l.length;
+		for (int t11405_i = 0; t11405_i < t11404_n; t11405_i++) {
+			FlowchartEdge edge = t11403_l[t11405_i];
 			{
 				this.writeEdge(edge);
 			}
@@ -199,10 +199,10 @@ final class FlowchartWriterWriter {
 				this.writeEdgeData(edge);
 			}
 		}
-		List<FlowchartEdge> t11519_l = this.document.edges;
-		int t11520_n = t11519_l.length;
-		for (int t11521_i = 0; t11521_i < t11520_n; t11521_i++) {
-			FlowchartEdge edge = t11519_l[t11521_i];
+		List<FlowchartEdge> t11412_l = this.document.edges;
+		int t11413_n = t11412_l.length;
+		for (int t11414_i = 0; t11414_i < t11413_n; t11414_i++) {
+			FlowchartEdge edge = t11412_l[t11414_i];
 			{
 				if ((dictionaryGet<String, FlowchartEdge>(this._edges, edge.id)) == edge) {
 					this.writeClasses(edge.id, edge.classes, this.later(edge.id, false, true));
@@ -236,18 +236,18 @@ final class FlowchartWriterWriter {
 
 	void writeEdgeData(FlowchartEdge edge) {
 		StringBuffer data = StringBuffer();
-		bool? t11523_p;
-		if ((t11523_p = edge.animate) != null) {
-			(FlowchartWriterWriter.entry(data, "animate")..write((t11523_p! ? "true" : "false") ?? ""));
+		bool? t11416_p;
+		if ((t11416_p = edge.animate) != null) {
+			(FlowchartWriterWriter.entry(data, "animate")..write((t11416_p! ? "true" : "false") ?? ""));
 		}
 		FlowchartWriterWriter.appendData(data, "animation", edge.animation);
 		String? curve = null;
 		if (((curve = edge.interpolate) != null) && (!FlowchartWriter.isIdText(curve!))) {
 			FlowchartWriterWriter.appendData(data, "curve", curve!);
 		}
-		int? t11525_p;
-		if ((t11525_p = edge.step) != null) {
-			(FlowchartWriterWriter.entry(data, "step")..write(t11525_p!.toString() ?? ""));
+		int? t11418_p;
+		if ((t11418_p = edge.step) != null) {
+			(FlowchartWriterWriter.entry(data, "step")..write(t11418_p!.toString() ?? ""));
 		}
 		if (data.length > 0) {
 			(((((((this.line(0)..write(edge.id ?? "")))..write("@{ " ?? "")))..write(data ?? "")))..write(" }\n" ?? ""));
@@ -261,10 +261,10 @@ final class FlowchartWriterWriter {
 		}
 		List<FlowchartWriterWriterBlock> roots = <FlowchartWriterWriterBlock>[];
 		Map<String, FlowchartSubgraph> continued = <String, FlowchartSubgraph>{};
-		List<FlowchartSubgraph> t11526_l = this.document.subgraphs;
-		int t11527_n = t11526_l.length;
-		for (int t11528_i = 0; t11528_i < t11527_n; t11528_i++) {
-			FlowchartSubgraph subgraph = t11526_l[t11528_i];
+		List<FlowchartSubgraph> t11419_l = this.document.subgraphs;
+		int t11420_n = t11419_l.length;
+		for (int t11421_i = 0; t11421_i < t11420_n; t11421_i++) {
+			FlowchartSubgraph subgraph = t11419_l[t11421_i];
 			{
 				Set<String> members = Set.of(subgraph.nodes);
 				FlowchartWriterWriterBlock block = FlowchartWriterWriterBlock(subgraph, false, <FlowchartWriterWriterBlock>[]);
@@ -285,18 +285,18 @@ final class FlowchartWriterWriter {
 				}
 			}
 		}
-		List<FlowchartWriterWriterBlock> t11529_l = roots;
-		int t11530_n = t11529_l.length;
-		for (int t11531_i = 0; t11531_i < t11530_n; t11531_i++) {
-			FlowchartWriterWriterBlock root = t11529_l[t11531_i];
+		List<FlowchartWriterWriterBlock> t11422_l = roots;
+		int t11423_n = t11422_l.length;
+		for (int t11424_i = 0; t11424_i < t11423_n; t11424_i++) {
+			FlowchartWriterWriterBlock root = t11422_l[t11424_i];
 			{
 				this.writeSubgraph(root, 0, continued);
 			}
 		}
-		List<FlowchartSubgraph> t11532_l = this.document.subgraphs;
-		int t11533_n = t11532_l.length;
-		for (int t11534_i = 0; t11534_i < t11533_n; t11534_i++) {
-			FlowchartSubgraph subgraph = t11532_l[t11534_i];
+		List<FlowchartSubgraph> t11425_l = this.document.subgraphs;
+		int t11426_n = t11425_l.length;
+		for (int t11427_i = 0; t11427_i < t11426_n; t11427_i++) {
+			FlowchartSubgraph subgraph = t11425_l[t11427_i];
 			{
 				MermaidValue? metadata = null;
 				if ((((metadata = subgraph.metadata) != null) && (metadata!.kind == 5)) && (metadata!.entries.length > 0)) {
@@ -315,18 +315,18 @@ final class FlowchartWriterWriter {
 				}
 			}
 		}
-		List<FlowchartSubgraph> t11538_l = this.document.subgraphs;
-		int t11539_n = t11538_l.length;
-		for (int t11540_i = 0; t11540_i < t11539_n; t11540_i++) {
-			FlowchartSubgraph subgraph = t11538_l[t11540_i];
+		List<FlowchartSubgraph> t11431_l = this.document.subgraphs;
+		int t11432_n = t11431_l.length;
+		for (int t11433_i = 0; t11433_i < t11432_n; t11433_i++) {
+			FlowchartSubgraph subgraph = t11431_l[t11433_i];
 			{
 				this.writeClasses(subgraph.id, subgraph.classes, null);
 			}
 		}
-		List<FlowchartNode> t11541_l = this.document.nodes;
-		int t11542_n = t11541_l.length;
-		for (int t11543_i = 0; t11543_i < t11542_n; t11543_i++) {
-			FlowchartNode node = t11541_l[t11543_i];
+		List<FlowchartNode> t11434_l = this.document.nodes;
+		int t11435_n = t11434_l.length;
+		for (int t11436_i = 0; t11436_i < t11435_n; t11436_i++) {
+			FlowchartNode node = t11434_l[t11436_i];
 			{
 				List<Queue<bool>?> clicks = List<Queue<bool>?>.filled(1, null);
 				if (dictionaryTryGetValue<FlowchartNode, Queue<bool>>(this._clicks, node, clicks, null)) {
@@ -376,10 +376,10 @@ final class FlowchartWriterWriter {
 		if (((direction = subgraph.direction) != null) && (!block.continuation)) {
 			(((((this.line(depth + 1)..write("direction " ?? "")))..write(direction! ?? "")))..writeCharCode(10));
 		}
-		List<String> t11547_l = subgraph.nodes;
-		int t11548_n = t11547_l.length;
-		for (int t11549_i = 0; t11549_i < t11548_n; t11549_i++) {
-			String member = t11547_l[t11549_i];
+		List<String> t11440_l = subgraph.nodes;
+		int t11441_n = t11440_l.length;
+		for (int t11442_i = 0; t11442_i < t11441_n; t11442_i++) {
+			String member = t11440_l[t11442_i];
 			{
 				FlowchartWriterWriterBlock? child = null;
 				if ((child = ListMembers.find<FlowchartWriterWriterBlock>(block.children, (FlowchartWriterWriterBlock child) => child.subgraph.id == member)) != null) {
@@ -402,10 +402,10 @@ final class FlowchartWriterWriter {
 		}
 		if ((!block.continuation) && (this.document.droppedSubgraphMembers.length > 0)) {
 			Set<String> dropped = <String>{};
-			List<FlowchartDroppedMember> t11551_l = this.document.droppedSubgraphMembers;
-			int t11552_n = t11551_l.length;
-			for (int t11553_i = 0; t11553_i < t11552_n; t11553_i++) {
-				FlowchartDroppedMember member = t11551_l[t11553_i];
+			List<FlowchartDroppedMember> t11444_l = this.document.droppedSubgraphMembers;
+			int t11445_n = t11444_l.length;
+			for (int t11446_i = 0; t11446_i < t11445_n; t11446_i++) {
+				FlowchartDroppedMember member = t11444_l[t11446_i];
 				{
 					if ((member.droppedFrom == subgraph.id) && dropped.add(member.node)) {
 						(((this.line(depth + 1)..write(member.node ?? "")))..writeCharCode(10));
@@ -419,10 +419,10 @@ final class FlowchartWriterWriter {
 
 	static int count(List<FlowchartWriterWriterBlock> blocks) {
 		int count = blocks.length;
-		List<FlowchartWriterWriterBlock> t11554_l = blocks;
-		int t11555_n = t11554_l.length;
-		for (int t11556_i = 0; t11556_i < t11555_n; t11556_i++) {
-			FlowchartWriterWriterBlock block = t11554_l[t11556_i];
+		List<FlowchartWriterWriterBlock> t11447_l = blocks;
+		int t11448_n = t11447_l.length;
+		for (int t11449_i = 0; t11449_i < t11448_n; t11449_i++) {
+			FlowchartWriterWriterBlock block = t11447_l[t11449_i];
 			{
 				count += FlowchartWriterWriter.count(block.children);
 			}
@@ -436,15 +436,15 @@ final class FlowchartWriterWriter {
 		if (subgraph.id != id) {
 			return null;
 		}
-		int t11557_s;
-		return (((t11557_s = subgraph.labelType) == 0) && FlowchartWriter.isStringText(title)) ? "\"${title}\"" : (((t11557_s == 2) && FlowchartWriter.isMarkdownText(title)) ? "\"`${title}`\"" : null);
+		int t11450_s;
+		return (((t11450_s = subgraph.labelType) == 0) && FlowchartWriter.isStringText(title)) ? "\"${title}\"" : (((t11450_s == 2) && FlowchartWriter.isMarkdownText(title)) ? "\"`${title}`\"" : null);
 	}
 
 	static bool hasSpace(String title) {
-		String t11558_l = title;
-		int t11559_n = t11558_l.length;
-		for (int t11560_i = 0; t11560_i < t11559_n; t11560_i++) {
-			int c = t11558_l.codeUnitAt(t11560_i);
+		String t11451_l = title;
+		int t11452_n = t11451_l.length;
+		for (int t11453_i = 0; t11453_i < t11452_n; t11453_i++) {
+			int c = t11451_l.codeUnitAt(t11453_i);
 			{
 				if (PreambleParser.isSpace(c)) {
 					return true;
@@ -496,10 +496,10 @@ final class FlowchartWriterWriter {
 	}
 
 	void writeClassDefs() {
-		List<FlowchartClass> t11563_l = this.document.classes;
-		int t11564_n = t11563_l.length;
-		for (int t11565_i = 0; t11565_i < t11564_n; t11565_i++) {
-			FlowchartClass definition = t11563_l[t11565_i];
+		List<FlowchartClass> t11456_l = this.document.classes;
+		int t11457_n = t11456_l.length;
+		for (int t11458_i = 0; t11458_i < t11457_n; t11458_i++) {
+			FlowchartClass definition = t11456_l[t11458_i];
 			{
 				if (definition.styles.length == 0) {
 					continue;

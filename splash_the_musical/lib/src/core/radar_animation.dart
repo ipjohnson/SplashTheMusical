@@ -21,12 +21,12 @@ abstract final class RadarAnimation {
 		List<(ScopeElement, double)> areas = <(ScopeElement, double)>[];
 		List<ScopeElement> sizedFn(double? area) {
 			List<ScopeElement> sized = <ScopeElement>[];
-			List<(ScopeElement, double)> t13742_l = areas;
-			int t13743_n = t13742_l.length;
-			for (int t13744_i = 0; t13744_i < t13743_n; t13744_i++) {
-				(ScopeElement, double) t13745_e = t13742_l[t13744_i];
-				ScopeElement curve = t13745_e.$1;
-				double value = t13745_e.$2;
+			List<(ScopeElement, double)> t13911_l = areas;
+			int t13912_n = t13911_l.length;
+			for (int t13913_i = 0; t13913_i < t13912_n; t13913_i++) {
+				(ScopeElement, double) t13914_e = t13911_l[t13913_i];
+				ScopeElement curve = t13914_e.$1;
+				double value = t13914_e.$2;
 				{
 					if ((area != null) && (value == area!)) {
 						sized.add(curve!);
@@ -56,16 +56,16 @@ abstract final class RadarAnimation {
 		}
 		double? lowest = null;
 		double? biggest = null;
-		List<(ScopeElement, double)> t13746_l = areas;
-		int t13747_n = t13746_l.length;
-		for (int t13748_i = 0; t13748_i < t13747_n; t13748_i++) {
-			(ScopeElement, double) t13749_e = t13746_l[t13748_i];
-			double value = t13749_e.$2;
+		List<(ScopeElement, double)> t13915_l = areas;
+		int t13916_n = t13915_l.length;
+		for (int t13917_i = 0; t13917_i < t13916_n; t13917_i++) {
+			(ScopeElement, double) t13918_e = t13915_l[t13917_i];
+			double value = t13918_e.$2;
 			{
-				double? t13750_p;
-				lowest = (((t13750_p = lowest) != null) && (t13750_p! <= value)) ? t13750_p! : value;
-				double? t13751_p;
-				biggest = (((t13751_p = biggest) != null) && (t13751_p! >= value)) ? t13751_p! : value;
+				double? t13919_p;
+				lowest = (((t13919_p = lowest) != null) && (t13919_p! <= value)) ? t13919_p! : value;
+				double? t13920_p;
+				biggest = (((t13920_p = biggest) != null) && (t13920_p! >= value)) ? t13920_p! : value;
 			}
 		}
 		return AnimationScope.numberedStringStringStringIEnumerableBoolAnimationPlanIReadOnlyListIReadOnlyListIReadOnlyListIReadOnlyDictionaryBoolIReadOnlyList("radar chart", "curve", "write a curve's name or label, curve:<n>, curve:<first>..curve:<last>, nodes, or the highlight biggest or lowest", elements, false, null, sizedFn(lowest), sizedFn(biggest), null, null, false, null);

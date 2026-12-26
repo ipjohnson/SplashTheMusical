@@ -13,10 +13,10 @@ abstract final class UsecaseWriter {
 		}
 		(output..write("usecase-beta\n" ?? ""));
 		PreambleWriter.writeAccessibility(output, document, "");
-		List<UsecaseStatement> t17041_l = document.statements;
-		int t17042_n = t17041_l.length;
-		for (int t17043_i = 0; t17043_i < t17042_n; t17043_i++) {
-			UsecaseStatement statement = t17041_l[t17043_i];
+		List<UsecaseStatement> t17208_l = document.statements;
+		int t17209_n = t17208_l.length;
+		for (int t17210_i = 0; t17210_i < t17209_n; t17210_i++) {
+			UsecaseStatement statement = t17208_l[t17210_i];
 			{
 				UsecaseWriter.writeStatement(output, statement, "");
 			}
@@ -35,10 +35,10 @@ abstract final class UsecaseWriter {
 		UsecaseClassStatement? classes = null;
 		UsecaseStyleStatement? style = null;
 		UsecaseMetadataStatement? metadata = null;
-		UsecaseStatement t17044_s = statement;
-		if ((direction = t17044_s is UsecaseDirectionStatement ? t17044_s as UsecaseDirectionStatement : null) != null) {
+		UsecaseStatement t17211_s = statement;
+		if ((direction = t17211_s is UsecaseDirectionStatement ? t17211_s as UsecaseDirectionStatement : null) != null) {
 			(((output..write("direction " ?? "")))..write(UsecaseWriter.name(direction!.direction) ?? ""));
-		} else if ((actors = t17044_s is UsecaseActorStatement ? t17044_s as UsecaseActorStatement : null) != null) {
+		} else if ((actors = t17211_s is UsecaseActorStatement ? t17211_s as UsecaseActorStatement : null) != null) {
 			(output..write("actor " ?? ""));
 			for (int i = 0; i < actors!.actors.length; i++) {
 				if (i > 0) {
@@ -47,42 +47,42 @@ abstract final class UsecaseWriter {
 				UsecaseWriter.writeNode(output, actors!.actors[i]);
 			}
 			UsecaseWriter.writeRelation(output, actors!.relation);
-		} else if ((node = t17044_s is UsecaseNodeStatement ? t17044_s as UsecaseNodeStatement : null) != null) {
+		} else if ((node = t17211_s is UsecaseNodeStatement ? t17211_s as UsecaseNodeStatement : null) != null) {
 			UsecaseWriter.writeNode(output, node!.node);
 			UsecaseWriter.writeRelation(output, node!.relation);
-		} else if ((boundary = t17044_s is UsecaseBoundaryStatement ? t17044_s as UsecaseBoundaryStatement : null) != null) {
+		} else if ((boundary = t17211_s is UsecaseBoundaryStatement ? t17211_s as UsecaseBoundaryStatement : null) != null) {
 			(output..write("systemBoundary " ?? ""));
 			UsecaseWriter.writeNode(output, boundary!.boundary);
 			(output..writeCharCode(10));
-			List<UsecaseStatement> t17045_l = boundary!.children;
-			int t17046_n = t17045_l.length;
-			for (int t17047_i = 0; t17047_i < t17046_n; t17047_i++) {
-				UsecaseStatement child = t17045_l[t17047_i];
+			List<UsecaseStatement> t17212_l = boundary!.children;
+			int t17213_n = t17212_l.length;
+			for (int t17214_i = 0; t17214_i < t17213_n; t17214_i++) {
+				UsecaseStatement child = t17212_l[t17214_i];
 				{
 					UsecaseWriter.writeStatement(output, child, "${indent}  ");
 				}
 			}
 			(((output..write(indent ?? "")))..write("end" ?? ""));
-		} else if ((note = t17044_s is UsecaseNoteStatement ? t17044_s as UsecaseNoteStatement : null) != null) {
+		} else if ((note = t17211_s is UsecaseNoteStatement ? t17211_s as UsecaseNoteStatement : null) != null) {
 			(((((output..write("note for " ?? "")))..write(note!.target ?? "")))..writeCharCode(32));
 			UsecaseWriter.writeText(output, note!.text);
-		} else if ((json = t17044_s is UsecaseJsonStatement ? t17044_s as UsecaseJsonStatement : null) != null) {
+		} else if ((json = t17211_s is UsecaseJsonStatement ? t17211_s as UsecaseJsonStatement : null) != null) {
 			(((((((output..write("json " ?? "")))..write(json!.id ?? "")))..write(" @ " ?? "")))..write(json!.json ?? ""));
 			UsecaseWriter.writeClasses(output, json!.classes);
-		} else if ((classDef = t17044_s is UsecaseClassDefStatement ? t17044_s as UsecaseClassDefStatement : null) != null) {
+		} else if ((classDef = t17211_s is UsecaseClassDefStatement ? t17211_s as UsecaseClassDefStatement : null) != null) {
 			(output..write("classDef " ?? ""));
 			UsecaseWriter.writeList(output, classDef!.names);
 			(output..writeCharCode(32));
 			UsecaseWriter.writeStyles(output, classDef!.styles);
-		} else if ((classes = t17044_s is UsecaseClassStatement ? t17044_s as UsecaseClassStatement : null) != null) {
+		} else if ((classes = t17211_s is UsecaseClassStatement ? t17211_s as UsecaseClassStatement : null) != null) {
 			(output..write("class " ?? ""));
 			UsecaseWriter.writeList(output, classes!.targets);
 			(output..writeCharCode(32));
 			UsecaseWriter.writeList(output, classes!.classes);
-		} else if ((style = t17044_s is UsecaseStyleStatement ? t17044_s as UsecaseStyleStatement : null) != null) {
+		} else if ((style = t17211_s is UsecaseStyleStatement ? t17211_s as UsecaseStyleStatement : null) != null) {
 			(((((output..write("style " ?? "")))..write(style!.target ?? "")))..writeCharCode(32));
 			UsecaseWriter.writeStyles(output, style!.styles);
-		} else if ((metadata = t17044_s is UsecaseMetadataStatement ? t17044_s as UsecaseMetadataStatement : null) != null) {
+		} else if ((metadata = t17211_s is UsecaseMetadataStatement ? t17211_s as UsecaseMetadataStatement : null) != null) {
 			String? id = null;
 			if ((id = metadata!.id) != null) {
 				(output..write(id! ?? ""));
@@ -142,21 +142,21 @@ abstract final class UsecaseWriter {
 		}
 		String dashes = StringRepeat.repeat(45, math.max(1, relation!.length) + 1);
 		UsecaseText? label = relation!.label;
-		int t17056_s = relation!.type;
-		if (t17056_s == 1) {
+		int t17223_s = relation!.type;
+		if (t17223_s == 1) {
 			(output..write("..>:include" ?? ""));
-		} else if (t17056_s == 2) {
+		} else if (t17223_s == 2) {
 			(output..write("..>:extend" ?? ""));
-		} else if (t17056_s == 3) {
+		} else if (t17223_s == 3) {
 			(output..write("--|>" ?? ""));
 		} else {
-			int t17057_s;
-			(String, String) t17058_t = ((t17057_s = relation!.arrow) == 1) ? ("<--", dashes) : ((t17057_s == 2) ? ("--", dashes) : ((t17057_s == 3) ? ("--", "--o") : ((t17057_s == 4) ? ("--", "--x") : ((t17057_s == 5) ? ("o--", "--") : ((t17057_s == 6) ? ("x--", "--") : ("--", "${dashes}>"))))));
-			String? head = t17058_t.$1;
-			String? tail = t17058_t.$2;
+			int t17224_s;
+			(String, String) t17225_t = ((t17224_s = relation!.arrow) == 1) ? ("<--", dashes) : ((t17224_s == 2) ? ("--", dashes) : ((t17224_s == 3) ? ("--", "--o") : ((t17224_s == 4) ? ("--", "--x") : ((t17224_s == 5) ? ("o--", "--") : ((t17224_s == 6) ? ("x--", "--") : ("--", "${dashes}>"))))));
+			String? head = t17225_t.$1;
+			String? tail = t17225_t.$2;
 			if (label == null) {
-				int t17059_s;
-				(output..write((((t17059_s = relation!.arrow) == 1) ? "<${dashes}" : (((t17059_s == 5) || (t17059_s == 6)) ? head! : tail!)) ?? ""));
+				int t17226_s;
+				(output..write((((t17226_s = relation!.arrow) == 1) ? "<${dashes}" : (((t17226_s == 5) || (t17226_s == 6)) ? head! : tail!)) ?? ""));
 			} else {
 				(((output..write(head! ?? "")))..writeCharCode(32));
 				UsecaseWriter.writeText(output, label!);
@@ -173,9 +173,9 @@ abstract final class UsecaseWriter {
 			(output..write(((i > 0) ? ", " : " ") ?? ""));
 			UsecaseWriter.writeWord(output, properties[i].key);
 			(output..write(": " ?? ""));
-			bool? t17060_p;
-			if ((t17060_p = properties[i].flag) != null) {
-				(output..write((t17060_p! ? "true" : "false") ?? ""));
+			bool? t17227_p;
+			if ((t17227_p = properties[i].flag) != null) {
+				(output..write((t17227_p! ? "true" : "false") ?? ""));
 			} else {
 				UsecaseWriter.writeWord(output, properties[i].value ?? "");
 			}
@@ -195,10 +195,10 @@ abstract final class UsecaseWriter {
 		if (text.length == 0) {
 			return false;
 		}
-		String t17061_l = text;
-		int t17062_n = t17061_l.length;
-		for (int t17063_i = 0; t17063_i < t17062_n; t17063_i++) {
-			int c = t17061_l.codeUnitAt(t17063_i);
+		String t17228_l = text;
+		int t17229_n = t17228_l.length;
+		for (int t17230_i = 0; t17230_i < t17229_n; t17230_i++) {
+			int c = t17228_l.codeUnitAt(t17230_i);
 			{
 				if (!UsecaseLexer.isWordChar(c)) {
 					return false;

@@ -14,22 +14,22 @@ abstract final class KanbanRenderer {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "sections");
 		Set<String> drawn = <String>{};
-		List<KanbanSectionDrawing> t13067_l = layout.sections;
-		int t13068_n = t13067_l.length;
-		for (int t13069_i = 0; t13069_i < t13068_n; t13069_i++) {
-			KanbanSectionDrawing section = t13067_l[t13069_i];
+		List<KanbanSectionDrawing> t12959_l = layout.sections;
+		int t12960_n = t12959_l.length;
+		for (int t12961_i = 0; t12961_i < t12960_n; t12961_i++) {
+			KanbanSectionDrawing section = t12959_l[t12961_i];
 			{
 				bool first = drawn.add(section.id);
 				svg.startElementString("g");
-				SvgValueHandler t13070_h = SvgValueHandler.ofIntIntSvgWriter(26, 1, svg);
-				t13070_h.appendLiteral("cluster undefined section-");
-				t13070_h.appendFormattedInt(section.number);
-				svg.writeAttributeStringSvgValueHandler("class", t13070_h);
-				SvgValueHandler t13071_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
-				t13071_h.appendFormattedString(svgId);
-				t13071_h.appendLiteral("-");
-				t13071_h.appendFormattedString(section.id);
-				svg.writeAttributeStringSvgValueHandler("id", t13071_h);
+				SvgValueHandler t12962_h = SvgValueHandler.ofIntIntSvgWriter(26, 1, svg);
+				t12962_h.appendLiteral("cluster undefined section-");
+				t12962_h.appendFormattedInt(section.number);
+				svg.writeAttributeStringSvgValueHandler("class", t12962_h);
+				SvgValueHandler t12963_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
+				t12963_h.appendFormattedString(svgId);
+				t12963_h.appendLiteral("-");
+				t12963_h.appendFormattedString(section.id);
+				svg.writeAttributeStringSvgValueHandler("id", t12963_h);
 				svg.writeAttributeStringString("data-look", layout.look);
 				svg.beginLayer(section.id);
 				bool animated = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(section.id, 0));
@@ -55,10 +55,10 @@ abstract final class KanbanRenderer {
 		svg.endElement();
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "items");
-		List<KanbanCardDrawing> t13072_l = layout.cards;
-		int t13073_n = t13072_l.length;
-		for (int t13074_i = 0; t13074_i < t13073_n; t13074_i++) {
-			KanbanCardDrawing card = t13072_l[t13074_i];
+		List<KanbanCardDrawing> t12964_l = layout.cards;
+		int t12965_n = t12964_l.length;
+		for (int t12966_i = 0; t12966_i < t12965_n; t12966_i++) {
+			KanbanCardDrawing card = t12964_l[t12966_i];
 			{
 				svg.beginLayer(card.id);
 				bool animated = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(card.id, 0));
@@ -72,10 +72,10 @@ abstract final class KanbanRenderer {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "stm-states");
 			Set<String> seen = <String>{};
-			List<KanbanCardDrawing> t13075_l = layout.cards;
-			int t13076_n = t13075_l.length;
-			for (int t13077_i = 0; t13077_i < t13076_n; t13077_i++) {
-				KanbanCardDrawing card = t13075_l[t13077_i];
+			List<KanbanCardDrawing> t12967_l = layout.cards;
+			int t12968_n = t12967_l.length;
+			for (int t12969_i = 0; t12969_i < t12968_n; t12969_i++) {
+				KanbanCardDrawing card = t12967_l[t12969_i];
 				{
 					if (seen.add(card.id)) {
 						states!.writeOn(svg, card.id, card.x, card.y, card.width, card.height);
@@ -87,10 +87,10 @@ abstract final class KanbanRenderer {
 	}
 
 	static bool drawsAny(List<KanbanCardDrawing> cards, StateDrawing states) {
-		List<KanbanCardDrawing> t13078_l = cards;
-		int t13079_n = t13078_l.length;
-		for (int t13080_i = 0; t13080_i < t13079_n; t13080_i++) {
-			KanbanCardDrawing card = t13078_l[t13080_i];
+		List<KanbanCardDrawing> t12970_l = cards;
+		int t12971_n = t12970_l.length;
+		for (int t12972_i = 0; t12972_i < t12971_n; t12972_i++) {
+			KanbanCardDrawing card = t12970_l[t12972_i];
 			{
 				if (states.drawsString(card.id)) {
 					return true;
@@ -114,11 +114,11 @@ abstract final class KanbanRenderer {
 	static void writeCard(SvgWriter svg, KanbanCardDrawing card, String svgId, double fontSize) {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "node undefined");
-		SvgValueHandler t13081_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
-		t13081_h.appendFormattedString(svgId);
-		t13081_h.appendLiteral("-");
-		t13081_h.appendFormattedString(card.id);
-		svg.writeAttributeStringSvgValueHandler("id", t13081_h);
+		SvgValueHandler t12973_h = SvgValueHandler.ofIntIntSvgWriter(1, 2, svg);
+		t12973_h.appendFormattedString(svgId);
+		t12973_h.appendLiteral("-");
+		t12973_h.appendFormattedString(card.id);
+		svg.writeAttributeStringSvgValueHandler("id", t12973_h);
 		svg.writeAttributeStringT<SvgTranslate>("transform", SvgTranslate.ofDoubleDoubleString(card.x, card.y, ", "));
 		svg.startElementString("rect");
 		svg.writeAttributeStringString("class", "basic label-container __APA__");
@@ -140,16 +140,16 @@ abstract final class KanbanRenderer {
 			KanbanRenderer.writeLabel(svg, card.ticket, "label", fontSize, false);
 		}
 		KanbanRenderer.writeLabel(svg, card.assigned, "label", fontSize, false);
-		KanbanPriorityLine? t13082_p;
-		if ((t13082_p = card.priority) != null) {
+		KanbanPriorityLine? t12974_p;
+		if ((t12974_p = card.priority) != null) {
 			svg.startElementString("line");
-			svg.writeAttributeStringDouble("x1", t13082_p!.x);
-			svg.writeAttributeStringDouble("y1", t13082_p!.y1);
-			svg.writeAttributeStringDouble("x2", t13082_p!.x);
-			svg.writeAttributeStringDouble("y2", t13082_p!.y2);
+			svg.writeAttributeStringDouble("x1", t12974_p!.x);
+			svg.writeAttributeStringDouble("y1", t12974_p!.y1);
+			svg.writeAttributeStringDouble("x2", t12974_p!.x);
+			svg.writeAttributeStringDouble("y2", t12974_p!.y2);
 			svg.writeAttributeStringString("stroke-width", "4");
 			String? stroke = null;
-			if ((stroke = t13082_p!.stroke) != null) {
+			if ((stroke = t12974_p!.stroke) != null) {
 				svg.writeAttributeStringString("stroke", stroke!);
 			}
 			svg.endElement();

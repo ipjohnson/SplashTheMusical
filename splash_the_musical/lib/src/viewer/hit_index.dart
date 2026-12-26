@@ -28,11 +28,11 @@ final class HitIndex {
 	List<String> within(ViewerRect box) {
 		List<String> ids = <String>[];
 		Set<String> seen = <String>{};
-		List<HitTarget?> t21982_a = this._targets;
-		int t21983_o = 0;
-		int t21984_n = this._targets.length;
-		for (int t21985_i = 0; t21985_i < t21984_n; t21985_i++) {
-			HitTarget target = t21982_a[t21983_o + t21985_i]!;
+		List<HitTarget?> t22983_a = this._targets;
+		int t22984_o = 0;
+		int t22985_n = this._targets.length;
+		for (int t22986_i = 0; t22986_i < t22985_n; t22986_i++) {
+			HitTarget target = t22983_a[t22984_o + t22986_i]!;
 			{
 				if (target.bounds.intersects(box) && seen.add(target.id)) {
 					ids.add(target.id);
@@ -44,11 +44,11 @@ final class HitIndex {
 
 	ViewerRect? bounds(String id) {
 		ViewerRect? bounds = null;
-		List<HitTarget?> t21986_a = this._targets;
-		int t21987_o = 0;
-		int t21988_n = this._targets.length;
-		for (int t21989_i = 0; t21989_i < t21988_n; t21989_i++) {
-			HitTarget target = t21986_a[t21987_o + t21989_i]!;
+		List<HitTarget?> t22987_a = this._targets;
+		int t22988_o = 0;
+		int t22989_n = this._targets.length;
+		for (int t22990_i = 0; t22990_i < t22989_n; t22990_i++) {
+			HitTarget target = t22987_a[t22988_o + t22990_i]!;
 			{
 				if (target.id == id) {
 					ViewerRect? known = null;

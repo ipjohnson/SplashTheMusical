@@ -9,11 +9,11 @@ final class FontData {
 	late String table;
 
 	FontData.ofStringByteSpan(String table, Int32List data_a, int data_o, int data_n) {
-		int t21648_o = data_o;
-		int t21649_n = data_n;
+		int t22594_o = data_o;
+		int t22595_n = data_n;
 		this.data_a = data_a;
-		this._data_o = t21648_o;
-		this._data_n = t21649_n;
+		this._data_o = t22594_o;
+		this._data_n = t22595_n;
 		this.table = table;
 	}
 
@@ -28,18 +28,18 @@ final class FontData {
 	}
 
 	int u16(int offset) {
-		int t21650_s = this.check(offset, 2);
-		return BinaryPrimitives.readUInt16BigEndian(this.data_a, this._data_o + t21650_s, this._data_n - t21650_s);
+		int t22596_s = this.check(offset, 2);
+		return BinaryPrimitives.readUInt16BigEndian(this.data_a, this._data_o + t22596_s, this._data_n - t22596_s);
 	}
 
 	int s16(int offset) {
-		int t21651_s = this.check(offset, 2);
-		return BinaryPrimitives.readInt16BigEndian(this.data_a, this._data_o + t21651_s, this._data_n - t21651_s);
+		int t22597_s = this.check(offset, 2);
+		return BinaryPrimitives.readInt16BigEndian(this.data_a, this._data_o + t22597_s, this._data_n - t22597_s);
 	}
 
 	int u32(int offset) {
-		int t21652_s = this.check(offset, 4);
-		return BinaryPrimitives.readUInt32BigEndian(this.data_a, this._data_o + t21652_s, this._data_n - t21652_s);
+		int t22598_s = this.check(offset, 4);
+		return BinaryPrimitives.readUInt32BigEndian(this.data_a, this._data_o + t22598_s, this._data_n - t22598_s);
 	}
 
 	FontData from(int offset) {

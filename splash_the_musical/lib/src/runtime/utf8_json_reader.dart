@@ -97,25 +97,25 @@ final class Utf8JsonReader {
 				}
 				continue;
 			}
-			int t22134_s = this._state;
-			if ((t22134_s == 0) || (t22134_s == 3)) {
+			int t23139_s = this._state;
+			if ((t23139_s == 0) || (t23139_s == 3)) {
 				this.readValue(next);
 				return true;
-			} else if (t22134_s == 1) {
+			} else if (t23139_s == 1) {
 				if (next == 125) {
 					this.close(next);
 				} else {
 					this.readPropertyName(next);
 				}
 				return true;
-			} else if (t22134_s == 2) {
+			} else if (t23139_s == 2) {
 				if (next == 93) {
 					this.close(next);
 				} else {
 					this.readValue(next);
 				}
 				return true;
-			} else if ((t22134_s == 4) || (t22134_s == 7)) {
+			} else if ((t23139_s == 4) || (t23139_s == 7)) {
 				if (next == 44) {
 					this._position++;
 					this._state = 5;
@@ -134,7 +134,7 @@ final class Utf8JsonReader {
 					this.readValue(next);
 				}
 				return true;
-			} else if (t22134_s == 5) {
+			} else if (t23139_s == 5) {
 				bool inObject = this._containers.codeUnitAt(this._containers.length - 1) == 123;
 				if ((inObject && (next == 125)) || ((!inObject) && (next == 93))) {
 					if (!this._allowTrailingCommas) {
@@ -501,8 +501,8 @@ final class Utf8JsonReader {
 		if ((bracket == 125) != (open == 123)) {
 			throw JsonException("'${Utf8JsonReader.shown(bracket)}' is invalid without a matching open.");
 		}
-		int t22135_b = this._containers.length - 1;
-		this._containers = this._containers.substring(0, 0 + t22135_b);
+		int t23140_b = this._containers.length - 1;
+		this._containers = this._containers.substring(0, 0 + t23140_b);
 		this.token((bracket == 125) ? 2 : 4, this._position, 1);
 		this._position++;
 		this.ended();

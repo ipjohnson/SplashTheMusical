@@ -8,16 +8,16 @@ abstract final class SequenceBoxData {
 	static final Set<String> Keywords = <String>{"transparent", "currentcolor", "inherit", "initial", "unset", "revert", "accentcolor", "accentcolortext", "activetext", "buttonborder", "buttonface", "buttontext", "canvas", "canvastext", "field", "fieldtext", "graytext", "highlight", "highlighttext", "linktext", "mark", "marktext", "selecteditem", "selecteditemtext", "visitedtext", "activeborder", "activecaption", "appworkspace", "background", "buttonhighlight", "buttonshadow", "captiontext", "inactiveborder", "inactivecaption", "inactivecaptiontext", "infobackground", "infotext", "menu", "menutext", "scrollbar", "threeddarkshadow", "threedface", "threedhighlight", "threedlightshadow", "threedshadow", "window", "windowframe", "windowtext"};
 
 	static void parse(Uint16List line_a, int line_o, int line_n, List<Uint16List?> color_a, Int32List color_o, Int32List color_n, List<Uint16List?> title_a, Int32List title_o, Int32List title_n, List<bool?> wrap) {
-		int t14551_o = 0;
-		int t14552_n = 0;
+		int t14720_o = 0;
+		int t14721_n = 0;
 		color_a[0] = Uint16List.fromList([]);
-		color_o[0] = t14551_o;
-		color_n[0] = t14552_n;
-		int t14553_o = 0;
-		int t14554_n = 0;
+		color_o[0] = t14720_o;
+		color_n[0] = t14721_n;
+		int t14722_o = 0;
+		int t14723_n = 0;
 		title_a[0] = Uint16List.fromList([]);
-		title_o[0] = t14553_o;
-		title_n[0] = t14554_n;
+		title_o[0] = t14722_o;
+		title_n[0] = t14723_n;
 		wrap[0] = null;
 		if (SearchValues.containsAny(line_a, line_o, line_n, SequenceBoxData.LineTerminators)) {
 			return;
@@ -31,41 +31,41 @@ abstract final class SequenceBoxData {
 		Uint16List rest_a = line_a;
 		int rest_o = line_o + first;
 		int rest_n = line_n - first;
-		int t14558_p = StateLexer.trim(line_a, line_o, first);
-		Uint16List? t14555_a = line_a;
-		int t14556_o = t14558_p ~/ 67108864;
-		int t14557_n = t14558_p % 67108864;
-		color_a[0] = t14555_a;
-		color_o[0] = t14556_o;
-		color_n[0] = t14557_n;
+		int t14727_p = StateLexer.trim(line_a, line_o, first);
+		Uint16List? t14724_a = line_a;
+		int t14725_o = t14727_p ~/ 67108864;
+		int t14726_n = t14727_p % 67108864;
+		color_a[0] = t14724_a;
+		color_o[0] = t14725_o;
+		color_n[0] = t14726_n;
 		bool hasTitle = !(rest_n == 0);
 		int titleText_p = StateLexer.trim(rest_a, rest_o, rest_n);
 		Uint16List titleText_a = rest_a;
 		int titleText_o = titleText_p ~/ 67108864;
 		int titleText_n = titleText_p % 67108864;
 		if ((!(color_n[0] == 0)) && (!SequenceBoxData.supportsColor(color_a[0]!, color_o[0], color_n[0]))) {
-			int t14559_o = 0;
-			int t14560_n = 0;
+			int t14728_o = 0;
+			int t14729_n = 0;
 			color_a[0] = Uint16List.fromList([]);
-			color_o[0] = t14559_o;
-			color_n[0] = t14560_n;
+			color_o[0] = t14728_o;
+			color_n[0] = t14729_n;
 			hasTitle = true;
-			int t14564_p = StateLexer.trim(line_a, line_o, line_n);
-			Uint16List t14561_a = line_a;
-			int t14562_o = t14564_p ~/ 67108864;
-			int t14563_n = t14564_p % 67108864;
-			titleText_a = t14561_a;
-			titleText_o = t14562_o;
-			titleText_n = t14563_n;
+			int t14733_p = StateLexer.trim(line_a, line_o, line_n);
+			Uint16List t14730_a = line_a;
+			int t14731_o = t14733_p ~/ 67108864;
+			int t14732_n = t14733_p % 67108864;
+			titleText_a = t14730_a;
+			titleText_o = t14731_o;
+			titleText_n = t14732_n;
 		}
 		if (hasTitle) {
-			int t14568_p = SequenceText.parseMessage(titleText_a, titleText_o, titleText_n, wrap);
-			Uint16List? t14565_a = titleText_a;
-			int t14566_o = t14568_p ~/ 67108864;
-			int t14567_n = t14568_p % 67108864;
-			title_a[0] = t14565_a;
-			title_o[0] = t14566_o;
-			title_n[0] = t14567_n;
+			int t14737_p = SequenceText.parseMessage(titleText_a, titleText_o, titleText_n, wrap);
+			Uint16List? t14734_a = titleText_a;
+			int t14735_o = t14737_p ~/ 67108864;
+			int t14736_n = t14737_p % 67108864;
+			title_a[0] = t14734_a;
+			title_o[0] = t14735_o;
+			title_n[0] = t14736_n;
 		}
 	}
 
@@ -133,10 +133,10 @@ abstract final class SequenceBoxData {
 	}
 
 	static bool isLegacy(Uint16List inner_a, int inner_o, int inner_n, bool hsl) {
-		List<Range?> t14569_a = Range.newArray(5);
-		List<Range?> parts_a = t14569_a;
+		List<Range?> t14738_a = Range.newArray(5);
+		List<Range?> parts_a = t14738_a;
 		int parts_o = 0;
-		int parts_n = t14569_a.length;
+		int parts_n = t14738_a.length;
 		int count = CharSpan.splitCharSpanRangeSpanCharBoolBool(inner_a, inner_o, inner_n, parts_a, parts_o, parts_n, 44, false, false);
 		if (!((count == 3) || (count == 4))) {
 			return false;
@@ -165,28 +165,28 @@ abstract final class SequenceBoxData {
 				return false;
 			}
 		}
-		int t14570_p = 0;
-		return hsl || (((t14570_p = percentages) == 0) || (t14570_p == 3));
+		int t14739_p = 0;
+		return hsl || (((t14739_p = percentages) == 0) || (t14739_p == 3));
 	}
 
 	static bool isModern(Uint16List inner_a, int inner_o, int inner_n, bool hsl) {
 		int values = 0;
 		bool slash = false;
 		int alpha = 0;
-		Uint16List t14571_a = inner_a;
-		int t14572_o = inner_o;
-		int t14573_n = inner_n;
-		Uint16List t14574_a = chars(" \t\n\u000c/");
-		int t14575_o = 0;
-		int t14576_n = 5;
-		int t14577_s = 0;
-		int t14578_e = CharSpan.splitAnyEnd(t14571_a, t14572_o, t14573_n, t14577_s, t14574_a, t14575_o, t14576_n);
-		for (; t14577_s <= t14573_n; t14577_s = t14578_e + 1, t14578_e = CharSpan.splitAnyEnd(t14571_a, t14572_o, t14573_n, t14577_s, t14574_a, t14575_o, t14576_n)) {
+		Uint16List t14740_a = inner_a;
+		int t14741_o = inner_o;
+		int t14742_n = inner_n;
+		Uint16List t14743_a = chars(" \t\n\u000c/");
+		int t14744_o = 0;
+		int t14745_n = 5;
+		int t14746_s = 0;
+		int t14747_e = CharSpan.splitAnyEnd(t14740_a, t14741_o, t14742_n, t14746_s, t14743_a, t14744_o, t14745_n);
+		for (; t14746_s <= t14742_n; t14746_s = t14747_e + 1, t14747_e = CharSpan.splitAnyEnd(t14740_a, t14741_o, t14742_n, t14746_s, t14743_a, t14744_o, t14745_n)) {
 			{
 				Uint16List word_a = inner_a;
-				int word_o = inner_o + t14577_s;
-				int word_n = t14578_e - t14577_s;
-				int end = t14578_e;
+				int word_o = inner_o + t14746_s;
+				int word_n = t14747_e - t14746_s;
+				int end = t14747_e;
 				bool isSlash = (end < inner_n) && (inner_a[inner_o + end] == 47);
 				if (!(word_n == 0)) {
 					int kind = SequenceBoxData.value(word_a, word_o, word_n);
@@ -219,8 +219,8 @@ abstract final class SequenceBoxData {
 			return 4;
 		}
 		int at = 0;
-		int t14579_p = 0;
-		if ((at < text_n) && (((t14579_p = text_a[text_o + at]) == 43) || (t14579_p == 45))) {
+		int t14748_p = 0;
+		if ((at < text_n) && (((t14748_p = text_a[text_o + at]) == 43) || (t14748_p == 45))) {
 			at++;
 		}
 		int digits = 0;
@@ -243,11 +243,11 @@ abstract final class SequenceBoxData {
 		if (digits == 0) {
 			return 0;
 		}
-		int t14580_p = 0;
-		int t14581_p = 0;
-		if ((((at + 1) < text_n) && (((t14580_p = text_a[text_o + at]) == 101) || (t14580_p == 69))) && (CharIsAscii.isAsciiDigit(text_a[text_o + (at + 1)]) || (((((t14581_p = text_a[text_o + (at + 1)]) == 43) || (t14581_p == 45)) && ((at + 2) < text_n)) && CharIsAscii.isAsciiDigit(text_a[text_o + (at + 2)])))) {
-			int t14582_p;
-			at += (((t14582_p = text_a[text_o + (at + 1)]) == 43) || (t14582_p == 45)) ? 2 : 1;
+		int t14749_p = 0;
+		int t14750_p = 0;
+		if ((((at + 1) < text_n) && (((t14749_p = text_a[text_o + at]) == 101) || (t14749_p == 69))) && (CharIsAscii.isAsciiDigit(text_a[text_o + (at + 1)]) || (((((t14750_p = text_a[text_o + (at + 1)]) == 43) || (t14750_p == 45)) && ((at + 2) < text_n)) && CharIsAscii.isAsciiDigit(text_a[text_o + (at + 2)])))) {
+			int t14751_p;
+			at += (((t14751_p = text_a[text_o + (at + 1)]) == 43) || (t14751_p == 45)) ? 2 : 1;
 			while ((at < text_n) && CharIsAscii.isAsciiDigit(text_a[text_o + at])) {
 				at++;
 			}

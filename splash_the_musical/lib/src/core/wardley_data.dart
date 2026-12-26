@@ -22,68 +22,68 @@ final class WardleyData {
 		}
 		WardleyData data = WardleyData();
 		Map<String, WardleyDataNode> nodes = <String, WardleyDataNode>{};
-		WardleySize? t17404_p;
-		if ((t17404_p = document.size) != null) {
-			data.size = t17404_p!;
+		WardleySize? t17571_p;
+		if ((t17571_p = document.size) != null) {
+			data.size = t17571_p!;
 		}
-		List<WardleyStage> t17405_l = document.stages;
-		int t17406_n = t17405_l.length;
-		for (int t17407_i = 0; t17407_i < t17406_n; t17407_i++) {
-			WardleyStage stage = t17405_l[t17407_i];
+		List<WardleyStage> t17572_l = document.stages;
+		int t17573_n = t17572_l.length;
+		for (int t17574_i = 0; t17574_i < t17573_n; t17574_i++) {
+			WardleyStage stage = t17572_l[t17574_i];
 			{
 				String? second = null;
 				data.stages.add(((second = stage.secondName) != null) ? "${WardleyData.jsTrim(stage.name)} / ${WardleyData.jsTrim(second!)}" : WardleyData.jsTrim(stage.name));
-				double? t17409_p;
-				if ((t17409_p = stage.boundary) != null) {
-					data.stageBoundaries.add(t17409_p!);
+				double? t17576_p;
+				if ((t17576_p = stage.boundary) != null) {
+					data.stageBoundaries.add(t17576_p!);
 				}
 			}
 		}
-		List<WardleyAnchor> t17410_l = document.anchors;
-		int t17411_n = t17410_l.length;
-		for (int t17412_i = 0; t17412_i < t17411_n; t17412_i++) {
-			WardleyAnchor anchor = t17410_l[t17412_i];
+		List<WardleyAnchor> t17577_l = document.anchors;
+		int t17578_n = t17577_l.length;
+		for (int t17579_i = 0; t17579_i < t17578_n; t17579_i++) {
+			WardleyAnchor anchor = t17577_l[t17579_i];
 			{
 				WardleyData.addNode(data, nodes, anchor.name, anchor.name, WardleyData.percent(anchor.evolution), WardleyData.percent(anchor.visibility), "anchor", null, null, null, null);
 			}
 		}
-		List<WardleyComponent> t17413_l = document.components;
-		int t17414_n = t17413_l.length;
-		for (int t17415_i = 0; t17415_i < t17414_n; t17415_i++) {
-			WardleyComponent component = t17413_l[t17415_i];
+		List<WardleyComponent> t17580_l = document.components;
+		int t17581_n = t17580_l.length;
+		for (int t17582_i = 0; t17582_i < t17581_n; t17582_i++) {
+			WardleyComponent component = t17580_l[t17582_i];
 			{
 				WardleyOffset? offset = component.label;
 				WardleyData.addNode(data, nodes, component.name, component.name, WardleyData.percent(component.evolution), WardleyData.percent(component.visibility), "component", (offset != null) ? offset!.x : null, (offset != null) ? offset!.y : null, component.inertia, component.strategy);
 			}
 		}
-		List<WardleyNote> t17416_l = document.notes;
-		int t17417_n = t17416_l.length;
-		for (int t17418_i = 0; t17418_i < t17417_n; t17418_i++) {
-			WardleyNote note = t17416_l[t17418_i];
+		List<WardleyNote> t17583_l = document.notes;
+		int t17584_n = t17583_l.length;
+		for (int t17585_i = 0; t17585_i < t17584_n; t17585_i++) {
+			WardleyNote note = t17583_l[t17585_i];
 			{
 				data.notes.add(WardleyDataMark(note.text, WardleyData.percent(note.evolution), WardleyData.percent(note.visibility)));
 			}
 		}
 		Map<String, WardleyDataPipeline> pipelines = <String, WardleyDataPipeline>{};
-		List<WardleyPipeline> t17419_l = document.pipelines;
-		int t17420_n = t17419_l.length;
-		for (int t17421_i = 0; t17421_i < t17420_n; t17421_i++) {
-			WardleyPipeline pipeline = t17419_l[t17421_i];
+		List<WardleyPipeline> t17586_l = document.pipelines;
+		int t17587_n = t17586_l.length;
+		for (int t17588_i = 0; t17588_i < t17587_n; t17588_i++) {
+			WardleyPipeline pipeline = t17586_l[t17588_i];
 			{
 				WardleyDataNode parent = dictionaryGet<String, WardleyDataNode>(nodes, pipeline.parent);
 				WardleyDataPipeline started = WardleyDataPipeline(pipeline.parent, <String>[]);
 				List<WardleyDataPipeline?> replaced = List<WardleyDataPipeline?>.filled(1, null);
 				if (dictionaryTryGetValue<String, WardleyDataPipeline>(pipelines, pipeline.parent, replaced, null)) {
-					data.pipelines[ListMembers.findIndex<WardleyDataPipeline>(data.pipelines, (WardleyDataPipeline t17422_e) => t17422_e == replaced[0]!)] = started;
+					data.pipelines[ListMembers.findIndex<WardleyDataPipeline>(data.pipelines, (WardleyDataPipeline t17589_e) => t17589_e == replaced[0]!)] = started;
 				} else {
 					data.pipelines.add(started);
 				}
 				pipelines[pipeline.parent] = started;
 				parent.isPipelineParent = true;
-				List<WardleyPipelineComponent> t17423_l = pipeline.components;
-				int t17424_n = t17423_l.length;
-				for (int t17425_i = 0; t17425_i < t17424_n; t17425_i++) {
-					WardleyPipelineComponent component = t17423_l[t17425_i];
+				List<WardleyPipelineComponent> t17590_l = pipeline.components;
+				int t17591_n = t17590_l.length;
+				for (int t17592_i = 0; t17592_i < t17591_n; t17592_i++) {
+					WardleyPipelineComponent component = t17590_l[t17592_i];
 					{
 						String id = "${pipeline.parent}_${component.name}";
 						WardleyOffset? offset = component.label;
@@ -94,10 +94,10 @@ final class WardleyData {
 				}
 			}
 		}
-		List<WardleyLink> t17426_l = document.links;
-		int t17427_n = t17426_l.length;
-		for (int t17428_i = 0; t17428_i < t17427_n; t17428_i++) {
-			WardleyLink link = t17426_l[t17428_i];
+		List<WardleyLink> t17593_l = document.links;
+		int t17594_n = t17593_l.length;
+		for (int t17595_i = 0; t17595_i < t17594_n; t17595_i++) {
+			WardleyLink link = t17593_l[t17595_i];
 			{
 				String? arrow = WardleyData.arrowText(link);
 				bool dashed = (arrow != null) && (arrow!.contains("-.->") || arrow!.contains(".-."));
@@ -111,10 +111,10 @@ final class WardleyData {
 			}
 		}
 		Map<String, int> trends = <String, int>{};
-		List<WardleyEvolve> t17429_l = document.evolves;
-		int t17430_n = t17429_l.length;
-		for (int t17431_i = 0; t17431_i < t17430_n; t17431_i++) {
-			WardleyEvolve evolve = t17429_l[t17431_i];
+		List<WardleyEvolve> t17596_l = document.evolves;
+		int t17597_n = t17596_l.length;
+		for (int t17598_i = 0; t17598_i < t17597_n; t17598_i++) {
+			WardleyEvolve evolve = t17596_l[t17598_i];
 			{
 				List<WardleyDataNode?> node = List<WardleyDataNode?>.filled(1, null);
 				if (dictionaryTryGetValue<String, WardleyDataNode>(nodes, evolve.component, node, null)) {
@@ -129,30 +129,30 @@ final class WardleyData {
 				}
 			}
 		}
-		WardleyPosition? t17432_p;
-		if ((t17432_p = document.annotationsBox) != null) {
-			data.annotationsBox = (WardleyData.percent(t17432_p!.evolution), WardleyData.percent(t17432_p!.visibility));
+		WardleyPosition? t17599_p;
+		if ((t17599_p = document.annotationsBox) != null) {
+			data.annotationsBox = (WardleyData.percent(t17599_p!.evolution), WardleyData.percent(t17599_p!.visibility));
 		}
-		List<WardleyAnnotation> t17433_l = document.annotations;
-		int t17434_n = t17433_l.length;
-		for (int t17435_i = 0; t17435_i < t17434_n; t17435_i++) {
-			WardleyAnnotation annotation = t17433_l[t17435_i];
+		List<WardleyAnnotation> t17600_l = document.annotations;
+		int t17601_n = t17600_l.length;
+		for (int t17602_i = 0; t17602_i < t17601_n; t17602_i++) {
+			WardleyAnnotation annotation = t17600_l[t17602_i];
 			{
 				data.annotations.add(WardleyDataAnnotation(annotation.number, WardleyData.percent(annotation.evolution), WardleyData.percent(annotation.visibility), annotation.text));
 			}
 		}
-		List<WardleyAccelerator> t17436_l = document.accelerators;
-		int t17437_n = t17436_l.length;
-		for (int t17438_i = 0; t17438_i < t17437_n; t17438_i++) {
-			WardleyAccelerator accelerator = t17436_l[t17438_i];
+		List<WardleyAccelerator> t17603_l = document.accelerators;
+		int t17604_n = t17603_l.length;
+		for (int t17605_i = 0; t17605_i < t17604_n; t17605_i++) {
+			WardleyAccelerator accelerator = t17603_l[t17605_i];
 			{
 				data.accelerators.add(WardleyDataMark(accelerator.name, WardleyData.percent(accelerator.evolution), WardleyData.percent(accelerator.visibility)));
 			}
 		}
-		List<WardleyAccelerator> t17439_l = document.deaccelerators;
-		int t17440_n = t17439_l.length;
-		for (int t17441_i = 0; t17441_i < t17440_n; t17441_i++) {
-			WardleyAccelerator deaccelerator = t17439_l[t17441_i];
+		List<WardleyAccelerator> t17606_l = document.deaccelerators;
+		int t17607_n = t17606_l.length;
+		for (int t17608_i = 0; t17608_i < t17607_n; t17608_i++) {
+			WardleyAccelerator deaccelerator = t17606_l[t17608_i];
 			{
 				data.deaccelerators.add(WardleyDataMark(deaccelerator.name, WardleyData.percent(deaccelerator.evolution), WardleyData.percent(deaccelerator.visibility)));
 			}
@@ -161,9 +161,9 @@ final class WardleyData {
 	}
 
 	static String? arrowText(WardleyLink link) {
-		int? t17442_s;
-		int? t17443_s = null;
-		return ((t17442_s = link.arrow) == null) ? null : (((t17442_s != null) && (t17442_s! == 0)) ? "->" : (((t17442_s != null) && (t17442_s! == 1)) ? "-->" : (((t17442_s != null) && (t17442_s! == 2)) ? "-.->" : (((t17442_s != null) && (t17442_s! == 3)) ? ">" : "+'${link.arrowLabel ?? ""}'${(((t17443_s = link.arrowFlow) != null) && (t17443_s! == 2)) ? "<>" : (((t17443_s != null) && (t17443_s! == 1)) ? "<" : ">")}"))));
+		int? t17609_s;
+		int? t17610_s = null;
+		return ((t17609_s = link.arrow) == null) ? null : (((t17609_s != null) && (t17609_s! == 0)) ? "->" : (((t17609_s != null) && (t17609_s! == 1)) ? "-->" : (((t17609_s != null) && (t17609_s! == 2)) ? "-.->" : (((t17609_s != null) && (t17609_s! == 3)) ? ">" : "+'${link.arrowLabel ?? ""}'${(((t17610_s = link.arrowFlow) != null) && (t17610_s! == 2)) ? "<>" : (((t17610_s != null) && (t17610_s! == 1)) ? "<" : ">")}"))));
 	}
 
 	static void addNode(WardleyData data, Map<String, WardleyDataNode> nodes, String id, String label, double x, double y, String className, double? labelOffsetX, double? labelOffsetY, bool? inertia, int? strategy) {
@@ -187,10 +187,10 @@ final class WardleyData {
 		if (nodes.containsKey(name)) {
 			return name;
 		}
-		List<WardleyDataNode> t17444_l = data.nodes;
-		int t17445_n = t17444_l.length;
-		for (int t17446_i = 0; t17446_i < t17445_n; t17446_i++) {
-			WardleyDataNode node = t17444_l[t17446_i];
+		List<WardleyDataNode> t17611_l = data.nodes;
+		int t17612_n = t17611_l.length;
+		for (int t17613_i = 0; t17613_i < t17612_n; t17613_i++) {
+			WardleyDataNode node = t17611_l[t17613_i];
 			{
 				if (node.label == name) {
 					return node.id;

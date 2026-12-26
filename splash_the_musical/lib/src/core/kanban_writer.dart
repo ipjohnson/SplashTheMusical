@@ -52,9 +52,9 @@ abstract final class KanbanWriter {
 		}
 		String? description = null;
 		if ((description = node.description) != null) {
-			(String, String) t13094_t = KanbanWriter.delimiters(node.shape);
-			String? start = t13094_t.$1;
-			String? end = t13094_t.$2;
+			(String, String) t12986_t = KanbanWriter.delimiters(node.shape);
+			String? start = t12986_t.$1;
+			String? end = t12986_t.$2;
 			(((((output..write(start! ?? "")))..write(KanbanWriter.text(description!, start!, end!) ?? "")))..write(end! ?? ""));
 		} else if (node.shape != 0) {
 			throw ArgumentError("ArgumentException");
@@ -63,12 +63,12 @@ abstract final class KanbanWriter {
 		if ((metadata = node.metadata) != null) {
 			(output..write("@{" ?? ""));
 			bool first = true;
-			List<(String, String?)?> t13096_l = <(String, String?)?>[("label", metadata!.label), ("icon", metadata!.icon), ("assigned", metadata!.assigned), ("ticket", metadata!.ticket), ("priority", metadata!.priority)];
-			int t13097_n = t13096_l.length;
-			for (int t13098_i = 0; t13098_i < t13097_n; t13098_i++) {
-				(String, String?) t13099_e = t13096_l[t13098_i]!;
-				String key = t13099_e.$1;
-				String? value = t13099_e.$2;
+			List<(String, String?)?> t12988_l = <(String, String?)?>[("label", metadata!.label), ("icon", metadata!.icon), ("assigned", metadata!.assigned), ("ticket", metadata!.ticket), ("priority", metadata!.priority)];
+			int t12989_n = t12988_l.length;
+			for (int t12990_i = 0; t12990_i < t12989_n; t12990_i++) {
+				(String, String?) t12991_e = t12988_l[t12990_i]!;
+				String key = t12991_e.$1;
+				String? value = t12991_e.$2;
 				{
 					if (value == null) {
 						continue;
@@ -107,10 +107,10 @@ abstract final class KanbanWriter {
 	}
 
 	static bool hasLineTerminator(String text) {
-		String t13101_l = text;
-		int t13102_n = t13101_l.length;
-		for (int t13103_i = 0; t13103_i < t13102_n; t13103_i++) {
-			int c = t13101_l.codeUnitAt(t13103_i);
+		String t12993_l = text;
+		int t12994_n = t12993_l.length;
+		for (int t12995_i = 0; t12995_i < t12994_n; t12995_i++) {
+			int c = t12993_l.codeUnitAt(t12995_i);
 			{
 				if (KanbanLexer.isLineTerminator(c)) {
 					return true;
@@ -125,11 +125,11 @@ abstract final class KanbanWriter {
 		PooledChars restored = PooledChars.ofInt(text.length + 16);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t13108_p = prepared.asSpan();
-			Uint16List t13105_a = prepared._items ?? emptyU16;
-			int t13106_o = t13108_p ~/ 67108864;
-			int t13107_n = t13108_p % 67108864;
-			FlowchartText.restore(t13105_a, t13106_o, t13107_n, restored);
+			int t13000_p = prepared.asSpan();
+			Uint16List t12997_a = prepared._items ?? emptyU16;
+			int t12998_o = t13000_p ~/ 67108864;
+			int t12999_n = t13000_p % 67108864;
+			FlowchartText.restore(t12997_a, t12998_o, t12999_n, restored);
 			int same_p = restored.asSpan();
 			Uint16List same_a = restored._items ?? emptyU16;
 			int same_o = same_p ~/ 67108864;

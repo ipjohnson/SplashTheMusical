@@ -61,7 +61,7 @@ final class ArchitectureModule extends DiagramModule<ArchitectureDocument, Archi
 	}
 
 	@override
-	ArchitectureDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	ArchitectureDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
@@ -97,34 +97,34 @@ final class ArchitectureModule extends DiagramModule<ArchitectureDocument, Archi
 			return null;
 		}
 		Set<String> ids = <String>{};
-		List<ArchitectureGroup> t6847_l = document.groups;
-		int t6848_n = t6847_l.length;
-		for (int t6849_i = 0; t6849_i < t6848_n; t6849_i++) {
-			ArchitectureGroup group = t6847_l[t6849_i];
+		List<ArchitectureGroup> t6899_l = document.groups;
+		int t6900_n = t6899_l.length;
+		for (int t6901_i = 0; t6901_i < t6900_n; t6901_i++) {
+			ArchitectureGroup group = t6899_l[t6901_i];
 			{
 				ids.add(group.id);
 			}
 		}
-		List<ArchitectureService> t6850_l = document.services;
-		int t6851_n = t6850_l.length;
-		for (int t6852_i = 0; t6852_i < t6851_n; t6852_i++) {
-			ArchitectureService service = t6850_l[t6852_i];
+		List<ArchitectureService> t6902_l = document.services;
+		int t6903_n = t6902_l.length;
+		for (int t6904_i = 0; t6904_i < t6903_n; t6904_i++) {
+			ArchitectureService service = t6902_l[t6904_i];
 			{
 				ids.add(service.id);
 			}
 		}
-		List<ArchitectureJunction> t6853_l = document.junctions;
-		int t6854_n = t6853_l.length;
-		for (int t6855_i = 0; t6855_i < t6854_n; t6855_i++) {
-			ArchitectureJunction junction = t6853_l[t6855_i];
+		List<ArchitectureJunction> t6905_l = document.junctions;
+		int t6906_n = t6905_l.length;
+		for (int t6907_i = 0; t6907_i < t6906_n; t6907_i++) {
+			ArchitectureJunction junction = t6905_l[t6907_i];
 			{
 				ids.add(junction.id);
 			}
 		}
-		List<ArchitectureEdge> t6856_l = document.edges;
-		int t6857_n = t6856_l.length;
-		for (int t6858_i = 0; t6858_i < t6857_n; t6858_i++) {
-			ArchitectureEdge edge = t6856_l[t6858_i];
+		List<ArchitectureEdge> t6908_l = document.edges;
+		int t6909_n = t6908_l.length;
+		for (int t6910_i = 0; t6910_i < t6909_n; t6910_i++) {
+			ArchitectureEdge edge = t6908_l[t6910_i];
 			{
 				String id = "${edge.lhsId}-${edge.rhsId}";
 				if (!ids.add(id)) {

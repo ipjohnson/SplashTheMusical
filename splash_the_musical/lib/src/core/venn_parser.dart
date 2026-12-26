@@ -26,11 +26,11 @@ final class VennParser {
 	List<String>? _currentSets = null;
 
 	VennParser.ofCharSpanDiagramParseContextVennDocument(Uint16List text_a, int text_o, int text_n, DiagramParseContext context, VennDocument document) {
-		int t17217_o = text_o;
-		int t17218_n = text_n;
+		int t17384_o = text_o;
+		int t17385_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t17217_o;
-		this._text_n = t17218_n;
+		this._text_o = t17384_o;
+		this._text_n = t17385_n;
 		this._document = document;
 		this._lexer = VennLexer.ofCharSpan(text_a, text_o, text_n);
 		this._guard = ResourceGuard.startCharSpanDiagramParseContext(text_a, text_o, text_n, context);
@@ -75,39 +75,39 @@ final class VennParser {
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
 			VennDocument document = VennDocument();
-			int t17223_p = text.asSpan();
-			Uint16List t17220_a = text._items ?? emptyU16;
-			int t17221_o = t17223_p ~/ 67108864;
-			int t17222_n = t17223_p % 67108864;
-			VennParser parser = VennParser.ofCharSpanDiagramParseContextVennDocument(t17220_a, t17221_o, t17222_n, context, document);
+			int t17390_p = text.asSpan();
+			Uint16List t17387_a = text._items ?? emptyU16;
+			int t17388_o = t17390_p ~/ 67108864;
+			int t17389_n = t17390_p % 67108864;
+			VennParser parser = VennParser.ofCharSpanDiagramParseContextVennDocument(t17387_a, t17388_o, t17389_n, context, document);
 			try {
 				if (!parser.parseStart()) {
 					parser.report(source_a, source_o, source_n, context);
 					return null;
 				}
-				List<VennSubset> t17225_l = document.subsets;
-				int t17229_p = parser._subsets.asSpan();
-				List<VennSubset?> t17226_a = parser._subsets._items ?? (const <VennSubset?>[]);
-				int t17227_o = t17229_p ~/ 67108864;
-				int t17228_n = t17229_p % 67108864;
-				for (int t17230_i = 0; t17230_i < t17228_n; t17230_i++) {
-					t17225_l.add(t17226_a[t17227_o + t17230_i]!);
+				List<VennSubset> t17392_l = document.subsets;
+				int t17396_p = parser._subsets.asSpan();
+				List<VennSubset?> t17393_a = parser._subsets._items ?? (const <VennSubset?>[]);
+				int t17394_o = t17396_p ~/ 67108864;
+				int t17395_n = t17396_p % 67108864;
+				for (int t17397_i = 0; t17397_i < t17395_n; t17397_i++) {
+					t17392_l.add(t17393_a[t17394_o + t17397_i]!);
 				}
-				List<VennText> t17231_l = document.texts;
-				int t17235_p = parser._texts.asSpan();
-				List<VennText?> t17232_a = parser._texts._items ?? (const <VennText?>[]);
-				int t17233_o = t17235_p ~/ 67108864;
-				int t17234_n = t17235_p % 67108864;
-				for (int t17236_i = 0; t17236_i < t17234_n; t17236_i++) {
-					t17231_l.add(t17232_a[t17233_o + t17236_i]!);
+				List<VennText> t17398_l = document.texts;
+				int t17402_p = parser._texts.asSpan();
+				List<VennText?> t17399_a = parser._texts._items ?? (const <VennText?>[]);
+				int t17400_o = t17402_p ~/ 67108864;
+				int t17401_n = t17402_p % 67108864;
+				for (int t17403_i = 0; t17403_i < t17401_n; t17403_i++) {
+					t17398_l.add(t17399_a[t17400_o + t17403_i]!);
 				}
-				List<VennStyle> t17237_l = document.styles;
-				int t17241_p = parser._styles.asSpan();
-				List<VennStyle?> t17238_a = parser._styles._items ?? (const <VennStyle?>[]);
-				int t17239_o = t17241_p ~/ 67108864;
-				int t17240_n = t17241_p % 67108864;
-				for (int t17242_i = 0; t17242_i < t17240_n; t17242_i++) {
-					t17237_l.add(t17238_a[t17239_o + t17242_i]!);
+				List<VennStyle> t17404_l = document.styles;
+				int t17408_p = parser._styles.asSpan();
+				List<VennStyle?> t17405_a = parser._styles._items ?? (const <VennStyle?>[]);
+				int t17406_o = t17408_p ~/ 67108864;
+				int t17407_n = t17408_p % 67108864;
+				for (int t17409_i = 0; t17409_i < t17407_n; t17409_i++) {
+					t17404_l.add(t17405_a[t17406_o + t17409_i]!);
 				}
 				return document;
 			} finally {
@@ -136,8 +136,8 @@ final class VennParser {
 
 	VennToken take() {
 		VennToken token = this._token;
-		int t17243_p;
-		if (!(((t17243_p = token.kind) == 1) || (t17243_p == 0))) {
+		int t17410_p;
+		if (!(((t17410_p = token.kind) == 1) || (t17410_p == 0))) {
 			this._token = this._lexer.next();
 		}
 		return token;
@@ -153,8 +153,8 @@ final class VennParser {
 		}
 		this.take();
 		while (true) {
-			int t17244_s;
-			bool parsed = ((t17244_s = this.peek) == 2) ? this.skip() : ((t17244_s == 1) ? true : ((t17244_s == 3) ? this.parseTitle() : ((t17244_s == 5) ? this.parseSet() : ((t17244_s == 6) ? this.parseUnion() : ((t17244_s == 7) ? this.parseText() : ((t17244_s == 8) ? this.parseIndentText() : ((t17244_s == 9) ? this.parseStyle() : this.fail("'NEWLINE', 'TITLE', 'SET', 'UNION', 'TEXT', 'INDENT_TEXT', 'STYLE', 'EOF'"))))))));
+			int t17411_s;
+			bool parsed = ((t17411_s = this.peek) == 2) ? this.skip() : ((t17411_s == 1) ? true : ((t17411_s == 3) ? this.parseTitle() : ((t17411_s == 5) ? this.parseSet() : ((t17411_s == 6) ? this.parseUnion() : ((t17411_s == 7) ? this.parseText() : ((t17411_s == 8) ? this.parseIndentText() : ((t17411_s == 9) ? this.parseStyle() : this.fail("'NEWLINE', 'TITLE', 'SET', 'UNION', 'TEXT', 'INDENT_TEXT', 'STYLE', 'EOF'"))))))));
 			if (!parsed) {
 				return false;
 			}
@@ -209,15 +209,15 @@ final class VennParser {
 			return this.failAction("union requires multiple identifiers");
 		}
 		String? unknown = null;
-		int t17248_p = this._ids.asSpan();
-		Int32List t17245_a = this._ids._items ?? emptyI32;
-		int t17246_o = t17248_p ~/ 67108864;
-		int t17247_n = t17248_p % 67108864;
-		Int32List t17249_a = t17245_a;
-		int t17250_o = t17246_o;
-		int t17251_n = t17247_n;
-		for (int t17252_i = 0; t17252_i < t17251_n; t17252_i++) {
-			int id = t17249_a[t17250_o + t17252_i];
+		int t17415_p = this._ids.asSpan();
+		Int32List t17412_a = this._ids._items ?? emptyI32;
+		int t17413_o = t17415_p ~/ 67108864;
+		int t17414_n = t17415_p % 67108864;
+		Int32List t17416_a = t17412_a;
+		int t17417_o = t17413_o;
+		int t17418_n = t17414_n;
+		for (int t17419_i = 0; t17419_i < t17418_n; t17419_i++) {
+			int id = t17416_a[t17417_o + t17419_i];
 			{
 				if ((id >= this._known.count) || (!this._known.getItem(id))) {
 					unknown = (unknown == null) ? this._strings.getItem(id) : "${unknown!}, ${this._strings.getItem(id)}";
@@ -250,11 +250,11 @@ final class VennParser {
 			return this.fail("'NUMERIC'");
 		}
 		VennToken number = this.take();
-		int t17256_p = number.text(this.text_a, this._text_o, this._text_n);
-		Uint16List t17253_a = this.text_a;
-		int t17254_o = t17256_p ~/ 67108864;
-		int t17255_n = t17256_p % 67108864;
-		size[0] = doubleParseSpan(t17253_a, t17254_o, t17255_n, 36);
+		int t17423_p = number.text(this.text_a, this._text_o, this._text_n);
+		Uint16List t17420_a = this.text_a;
+		int t17421_o = t17423_p ~/ 67108864;
+		int t17422_n = t17423_p % 67108864;
+		size[0] = doubleParseSpan(t17420_a, t17421_o, t17422_n, 36);
 		return true;
 	}
 
@@ -277,8 +277,8 @@ final class VennParser {
 	}
 
 	bool parseTextTail(List<String> sets) {
-		int t17257_p;
-		if (!((((t17257_p = this.peek) == 15) || (t17257_p == 16)) || (t17257_p == 11))) {
+		int t17424_p;
+		if (!((((t17424_p = this.peek) == 15) || (t17424_p == 16)) || (t17424_p == 11))) {
 			return this.fail("'IDENTIFIER', 'STRING', 'NUMERIC'");
 		}
 		VennToken token = this.take();
@@ -308,28 +308,28 @@ final class VennParser {
 			this.take();
 			String value;
 			if (this.peek == 16) {
-				int t17261_p = this.unquoted(this.take());
-				Uint16List t17258_a = this.text_a;
-				int t17259_o = t17261_p ~/ 67108864;
-				int t17260_n = t17261_p % 67108864;
-				value = this.store(t17258_a, t17259_o, t17260_n);
+				int t17428_p = this.unquoted(this.take());
+				Uint16List t17425_a = this.text_a;
+				int t17426_o = t17428_p ~/ 67108864;
+				int t17427_n = t17428_p % 67108864;
+				value = this.store(t17425_a, t17426_o, t17427_n);
 			} else if (this._token.isValueToken) {
 				this._value.truncate(0);
 				while (this._token.isValueToken) {
 					if (this._value.count > 0) {
 						this._value.add(32);
 					}
-					int t17265_p = this.take().text(this.text_a, this._text_o, this._text_n);
-					Uint16List t17262_a = this.text_a;
-					int t17263_o = t17265_p ~/ 67108864;
-					int t17264_n = t17265_p % 67108864;
-					this._value.addRange(t17262_a, t17263_o, t17264_n);
+					int t17432_p = this.take().text(this.text_a, this._text_o, this._text_n);
+					Uint16List t17429_a = this.text_a;
+					int t17430_o = t17432_p ~/ 67108864;
+					int t17431_n = t17432_p % 67108864;
+					this._value.addRange(t17429_a, t17430_o, t17431_n);
 				}
-				int t17269_p = this._value.asSpan();
-				Uint16List t17266_a = this._value._items ?? emptyU16;
-				int t17267_o = t17269_p ~/ 67108864;
-				int t17268_n = t17269_p % 67108864;
-				value = String.fromCharCodes(t17266_a, t17267_o, t17267_o + t17268_n);
+				int t17436_p = this._value.asSpan();
+				Uint16List t17433_a = this._value._items ?? emptyU16;
+				int t17434_o = t17436_p ~/ 67108864;
+				int t17435_n = t17436_p % 67108864;
+				value = String.fromCharCodes(t17433_a, t17434_o, t17434_o + t17435_n);
 			} else {
 				return this.fail("'STRING', 'IDENTIFIER', 'NUMERIC', 'HEXCOLOR', 'RGBCOLOR', 'RGBACOLOR'");
 			}
@@ -340,12 +340,12 @@ final class VennParser {
 			this.take();
 		}
 		List<VennStyleProperty> properties = <VennStyleProperty>[];
-		int t17273_p = this._properties.asSpan();
-		List<VennStyleProperty?> t17270_a = this._properties._items ?? (const <VennStyleProperty?>[]);
-		int t17271_o = t17273_p ~/ 67108864;
-		int t17272_n = t17273_p % 67108864;
-		for (int t17274_i = 0; t17274_i < t17272_n; t17274_i++) {
-			properties.add(t17270_a[t17271_o + t17274_i]!);
+		int t17440_p = this._properties.asSpan();
+		List<VennStyleProperty?> t17437_a = this._properties._items ?? (const <VennStyleProperty?>[]);
+		int t17438_o = t17440_p ~/ 67108864;
+		int t17439_n = t17440_p % 67108864;
+		for (int t17441_i = 0; t17441_i < t17439_n; t17441_i++) {
+			properties.add(t17437_a[t17438_o + t17441_i]!);
 		}
 		this._styles.add(VennStyle(targets, properties));
 		return true;
@@ -364,8 +364,8 @@ final class VennParser {
 	}
 
 	bool parseIdentifier() {
-		int t17275_p;
-		if (!(((t17275_p = this.peek) == 15) || (t17275_p == 16))) {
+		int t17442_p;
+		if (!(((t17442_p = this.peek) == 15) || (t17442_p == 16))) {
 			return this.fail("'IDENTIFIER', 'STRING'");
 		}
 		this._ids.add(this.intern(this.take()));
@@ -378,11 +378,11 @@ final class VennParser {
 		int ids_o = ids_p ~/ 67108864;
 		int ids_n = ids_p % 67108864;
 		List<String> sets = <String>[];
-		Int32List t17276_a = ids_a;
-		int t17277_o = ids_o;
-		int t17278_n = ids_n;
-		for (int t17279_i = 0; t17279_i < t17278_n; t17279_i++) {
-			int id = t17276_a[t17277_o + t17279_i];
+		Int32List t17443_a = ids_a;
+		int t17444_o = ids_o;
+		int t17445_n = ids_n;
+		for (int t17446_i = 0; t17446_i < t17445_n; t17446_i++) {
+			int id = t17443_a[t17444_o + t17446_i];
 			{
 				sets.add(this._strings.getItem(id));
 			}
@@ -391,39 +391,39 @@ final class VennParser {
 	}
 
 	int intern(VennToken token) {
-		Uint16List t17288_a;
-		int t17289_o;
-		int t17290_n;
+		Uint16List t17455_a;
+		int t17456_o;
+		int t17457_n;
 		if (token.kind == 16) {
-			int t17283_p = this.unquoted(token);
-			Uint16List t17280_a = this.text_a;
-			int t17281_o = t17283_p ~/ 67108864;
-			int t17282_n = t17283_p % 67108864;
-			t17288_a = t17280_a;
-			t17289_o = t17281_o;
-			t17290_n = t17282_n;
+			int t17450_p = this.unquoted(token);
+			Uint16List t17447_a = this.text_a;
+			int t17448_o = t17450_p ~/ 67108864;
+			int t17449_n = t17450_p % 67108864;
+			t17455_a = t17447_a;
+			t17456_o = t17448_o;
+			t17457_n = t17449_n;
 		} else {
-			int t17287_p = token.text(this.text_a, this._text_o, this._text_n);
-			Uint16List t17284_a = this.text_a;
-			int t17285_o = t17287_p ~/ 67108864;
-			int t17286_n = t17287_p % 67108864;
-			t17288_a = t17284_a;
-			t17289_o = t17285_o;
-			t17290_n = t17286_n;
+			int t17454_p = token.text(this.text_a, this._text_o, this._text_n);
+			Uint16List t17451_a = this.text_a;
+			int t17452_o = t17454_p ~/ 67108864;
+			int t17453_n = t17454_p % 67108864;
+			t17455_a = t17451_a;
+			t17456_o = t17452_o;
+			t17457_n = t17453_n;
 		}
-		Uint16List text_a = t17288_a;
-		int text_o = t17289_o;
-		int text_n = t17290_n;
+		Uint16List text_a = t17455_a;
+		int text_o = t17456_o;
+		int text_n = t17457_n;
 		if (!FlowchartText.hasPlaceholder(text_a, text_o, text_n)) {
 			return this._strings.getOrAddCharSpan(text_a, text_o, text_n);
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._restored);
-		int t17294_p = this._restored.asSpan();
-		Uint16List t17291_a = this._restored._items ?? emptyU16;
-		int t17292_o = t17294_p ~/ 67108864;
-		int t17293_n = t17294_p % 67108864;
-		return this._strings.getOrAddCharSpan(t17291_a, t17292_o, t17293_n);
+		int t17461_p = this._restored.asSpan();
+		Uint16List t17458_a = this._restored._items ?? emptyU16;
+		int t17459_o = t17461_p ~/ 67108864;
+		int t17460_n = t17461_p % 67108864;
+		return this._strings.getOrAddCharSpan(t17458_a, t17459_o, t17460_n);
 	}
 
 	String? label(VennToken token) {
@@ -431,36 +431,36 @@ final class VennParser {
 		Uint16List text_a = this.text_a;
 		int text_o = text_p ~/ 67108864;
 		int text_n = text_p % 67108864;
-		Uint16List t17299_a;
-		int t17300_o;
-		int t17301_n;
+		Uint16List t17466_a;
+		int t17467_o;
+		int t17468_n;
 		if (text_a[text_o + 1] == 34) {
-			t17299_a = text_a;
-			t17300_o = text_o + 2;
-			t17301_n = (text_n - 2) - 2;
+			t17466_a = text_a;
+			t17467_o = text_o + 2;
+			t17468_n = (text_n - 2) - 2;
 		} else {
-			int t17298_p = VennParser.jsTrim(text_a, text_o + 1, (text_n - 1) - 1);
-			Uint16List t17295_a = text_a;
-			int t17296_o = t17298_p ~/ 67108864;
-			int t17297_n = t17298_p % 67108864;
-			t17299_a = t17295_a;
-			t17300_o = t17296_o;
-			t17301_n = t17297_n;
+			int t17465_p = VennParser.jsTrim(text_a, text_o + 1, (text_n - 1) - 1);
+			Uint16List t17462_a = text_a;
+			int t17463_o = t17465_p ~/ 67108864;
+			int t17464_n = t17465_p % 67108864;
+			t17466_a = t17462_a;
+			t17467_o = t17463_o;
+			t17468_n = t17464_n;
 		}
-		Uint16List raw_a = t17299_a;
-		int raw_o = t17300_o;
-		int raw_n = t17301_n;
-		String? t17306_c;
+		Uint16List raw_a = t17466_a;
+		int raw_o = t17467_o;
+		int raw_n = t17468_n;
+		String? t17473_c;
 		if (raw_n == 0) {
-			t17306_c = null;
+			t17473_c = null;
 		} else {
-			int t17305_p = VennParser.jsTrim(raw_a, raw_o, raw_n);
-			Uint16List t17302_a = raw_a;
-			int t17303_o = t17305_p ~/ 67108864;
-			int t17304_n = t17305_p % 67108864;
-			t17306_c = this.store(t17302_a, t17303_o, t17304_n);
+			int t17472_p = VennParser.jsTrim(raw_a, raw_o, raw_n);
+			Uint16List t17469_a = raw_a;
+			int t17470_o = t17472_p ~/ 67108864;
+			int t17471_n = t17472_p % 67108864;
+			t17473_c = this.store(t17469_a, t17470_o, t17471_n);
 		}
-		return t17306_c;
+		return t17473_c;
 	}
 
 	int unquoted(VennToken token) {
@@ -473,11 +473,11 @@ final class VennParser {
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._restored);
-		int t17310_p = this._restored.asSpan();
-		Uint16List t17307_a = this._restored._items ?? emptyU16;
-		int t17308_o = t17310_p ~/ 67108864;
-		int t17309_n = t17310_p % 67108864;
-		return String.fromCharCodes(t17307_a, t17308_o, t17308_o + t17309_n);
+		int t17477_p = this._restored.asSpan();
+		Uint16List t17474_a = this._restored._items ?? emptyU16;
+		int t17475_o = t17477_p ~/ 67108864;
+		int t17476_n = t17477_p % 67108864;
+		return String.fromCharCodes(t17474_a, t17475_o, t17475_o + t17476_n);
 	}
 
 	static int jsTrim(Uint16List text_a, int text_o, int text_n) {
@@ -506,11 +506,11 @@ final class VennParser {
 
 	void report(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		int offset = math.min(this._errorAt.start, this._text_n);
-		(int, int) t17311_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
-		int line = t17311_t.$1;
-		int column = t17311_t.$2;
-		(int, int) t17312_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-		int bodyLine = t17312_t.$1;
+		(int, int) t17478_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
+		int line = t17478_t.$1;
+		int column = t17478_t.$2;
+		(int, int) t17479_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+		int bodyLine = t17479_t.$1;
 		String message = this._actionError ?? ((this._errorAt.kind == 0) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${this._expected ?? ""}, got '${VennParser.tokenName(this._errorAt.kind)}'");
 		context.addErrorStringIntIntInt(message, (line + bodyLine) - 1, column, DiagramParseContext.tokenLength(this.text_a, this._text_o, this._text_n, offset, this._errorAt.length));
 	}
@@ -522,10 +522,10 @@ final class VennParser {
 	String excerpt(int offset) {
 		int lineStart = CharSpan.lastIndexOfCharSpanChar(this.text_a, this._text_o, offset, 10) + 1;
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.text_a, this._text_o + offset, this._text_n - offset, 10);
-		int t17313_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
+		int t17480_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
 		Uint16List line_a = this.text_a;
 		int line_o = this._text_o + lineStart;
-		int line_n = t17313_s - lineStart;
+		int line_n = t17480_s - lineStart;
 		return "${String.fromCharCodes(line_a, line_o, line_o + line_n)}\n${StringRepeat.repeat(45, offset - lineStart)}^";
 	}
 }

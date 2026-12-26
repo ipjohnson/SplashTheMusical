@@ -62,7 +62,7 @@ final class WardleyModule extends DiagramModule<WardleyDocument, WardleyLayout> 
 	}
 
 	@override
-	WardleyDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	WardleyDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

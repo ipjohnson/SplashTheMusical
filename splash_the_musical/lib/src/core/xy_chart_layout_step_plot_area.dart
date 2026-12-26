@@ -31,10 +31,10 @@ final class XyChartLayoutStepPlotArea {
 			List<(double, double)> finalData = plot.data.data.map(((String, double?) d) => (xAxis.scaleCategory(d.$1), yAxis.scaleNumber(d.$2))).toList();
 			if (plot.kind == 0) {
 				String owner = XyChartAnimation.lineId(lines++);
-				List<XyChartShape> t17834_l = this.line(plot, finalData, i);
-				int t17835_n = t17834_l.length;
-				for (int t17836_i = 0; t17836_i < t17835_n; t17836_i++) {
-					XyChartShape shape = t17834_l[t17836_i];
+				List<XyChartShape> t18001_l = this.line(plot, finalData, i);
+				int t18002_n = t18001_l.length;
+				for (int t18003_i = 0; t18003_i < t18002_n; t18003_i++) {
+					XyChartShape shape = t18001_l[t18003_i];
 					{
 						XyChartShape owned = shape.copy();
 						owned.owners = <String>[owner];
@@ -48,9 +48,9 @@ final class XyChartLayoutStepPlotArea {
 					String id = XyChartAnimation.barId(bars++);
 					owners.add(id);
 					XyChartRect rect = shape.rects[k];
-					double? t17837_p;
-					if ((t17837_p = plot.data.data[k].$2) != null) {
-						this.bars[id] = this.chart.horizontal ? (BarGeometry(rect.y + (rect.height / 2.0), rect.height, true, this._rect.X, this._rect.X + this._rect.Width, (double v) => yAxis.scaleNumber(v), plot.color, t17837_p!)) : (BarGeometry(rect.x + (rect.width / 2.0), rect.width, false, this._rect.Y + this._rect.Height, this._rect.Y, (double v) => yAxis.scaleNumber(v), plot.color, t17837_p!));
+					double? t18004_p;
+					if ((t18004_p = plot.data.data[k].$2) != null) {
+						this.bars[id] = this.chart.horizontal ? (BarGeometry(rect.y + (rect.height / 2.0), rect.height, true, this._rect.X, this._rect.X + this._rect.Width, (double v) => yAxis.scaleNumber(v), plot.color, t18004_p!)) : (BarGeometry(rect.x + (rect.width / 2.0), rect.width, false, this._rect.Y + this._rect.Height, this._rect.Y, (double v) => yAxis.scaleNumber(v), plot.color, t18004_p!));
 					}
 				}
 				XyChartShape barShape = shape.copy();
@@ -67,12 +67,12 @@ final class XyChartLayoutStepPlotArea {
 			return shapes;
 		}
 		List<PathPoint> points = <PathPoint>[];
-		List<(double, double)> t17838_l = finalData;
-		int t17839_n = t17838_l.length;
-		for (int t17840_i = 0; t17840_i < t17839_n; t17840_i++) {
-			(double, double) t17841_e = t17838_l[t17840_i];
-			double px = t17841_e.$1;
-			double py = t17841_e.$2;
+		List<(double, double)> t18005_l = finalData;
+		int t18006_n = t18005_l.length;
+		for (int t18007_i = 0; t18007_i < t18006_n; t18007_i++) {
+			(double, double) t18008_e = t18005_l[t18007_i];
+			double px = t18008_e.$1;
+			double py = t18008_e.$2;
 			{
 				PathPoint point = this.chart.horizontal ? (PathPoint.ofDoubleDouble(py, px)) : (PathPoint.ofDoubleDouble(px, py));
 				if (point.x.isNaN || point.y.isNaN) {
@@ -81,8 +81,8 @@ final class XyChartLayoutStepPlotArea {
 				points.add(point);
 			}
 		}
-		List<PathPoint?> t17842_a = List<PathPoint?>.of(<PathPoint?>[...points], growable: false);
-		String d = CurveWriter.toString_(5, t17842_a, 0, t17842_a.length);
+		List<PathPoint?> t18009_a = List<PathPoint?>.of(<PathPoint?>[...points], growable: false);
+		String d = CurveWriter.toString_(5, t18009_a, 0, t18009_a.length);
 		shapes.add(XyChartShape.ofPaths(<String>["plot", "line-plot-${index}"], <XyChartPath>[XyChartPath(d, null, plot.color, 2.0, points)]));
 		List<String>? pointLabels = null;
 		if (((pointLabels = plot.data.pointLabels) != null) && (pointLabels!.length > 0)) {
@@ -92,9 +92,9 @@ final class XyChartLayoutStepPlotArea {
 				if (label.length == 0) {
 					continue;
 				}
-				(double, double) t17845_t = finalData[i];
-				double px = t17845_t.$1;
-				double py = t17845_t.$2;
+				(double, double) t18012_t = finalData[i];
+				double px = t18012_t.$1;
+				double py = t18012_t.$2;
 				texts.add(this.chart.horizontal ? (XyChartText(label, py + 10.0, px, plot.color, 12.0, 0.0, "middle", "left")) : (XyChartText(label, px, py - 10.0, plot.color, 12.0, 0.0, "middle", "center")));
 			}
 			if (texts.length > 0) {

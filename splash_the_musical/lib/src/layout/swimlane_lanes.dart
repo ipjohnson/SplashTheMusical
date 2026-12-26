@@ -8,10 +8,10 @@ final class SwimlaneLanes {
 	final Map<String, String?> _laneOf = <String, String?>{};
 
 	SwimlaneLanes(List<SwimlaneNode> nodes) {
-		List<SwimlaneNode> t1817_l = nodes;
-		int t1818_n = t1817_l.length;
-		for (int t1819_i = 0; t1819_i < t1818_n; t1819_i++) {
-			SwimlaneNode node = t1817_l[t1819_i];
+		List<SwimlaneNode> t1818_l = nodes;
+		int t1819_n = t1818_l.length;
+		for (int t1820_i = 0; t1820_i < t1819_n; t1820_i++) {
+			SwimlaneNode node = t1818_l[t1820_i];
 			{
 				this._byId[node.id] = node;
 				if (node.isGroup && ((node.parentId ?? "").isEmpty)) {
@@ -50,10 +50,10 @@ final class SwimlaneLanes {
 	static String? Function(String) resolver(PhaseGraph g) {
 		SwimlaneLanes model = SwimlaneLanes(g.layout.nodes);
 		Map<String, String?> map = <String, String?>{};
-		List<String> t1820_l = g.nodes;
-		int t1821_n = t1820_l.length;
-		for (int t1822_i = 0; t1822_i < t1821_n; t1822_i++) {
-			String id = t1820_l[t1822_i];
+		List<String> t1821_l = g.nodes;
+		int t1822_n = t1821_l.length;
+		for (int t1823_i = 0; t1823_i < t1822_n; t1823_i++) {
+			String id = t1821_l[t1823_i];
 			{
 				map[id] = model.laneIdOf(id);
 			}
@@ -65,10 +65,10 @@ final class SwimlaneLanes {
 		SwimlaneLanes model = SwimlaneLanes(g.layout.nodes);
 		Set<String> seen = <String>{};
 		List<String> lanes = <String>[];
-		List<SwimlaneNode> t1823_l = g.layout.nodes;
-		int t1824_n = t1823_l.length;
-		for (int t1825_i = 0; t1825_i < t1824_n; t1825_i++) {
-			SwimlaneNode node = t1823_l[t1825_i];
+		List<SwimlaneNode> t1824_l = g.layout.nodes;
+		int t1825_n = t1824_l.length;
+		for (int t1826_i = 0; t1826_i < t1825_n; t1826_i++) {
+			SwimlaneNode node = t1824_l[t1826_i];
 			{
 				if (model.isLane(node.id) && seen.add(node.id)) {
 					lanes.add(node.id);
@@ -87,20 +87,20 @@ final class SwimlaneLanes {
 		Set<String> known = Set.of(source);
 		Set<String> seen = <String>{};
 		List<String> resolved = <String>[];
-		List<String> t1826_l = preferred!;
-		int t1827_n = t1826_l.length;
-		for (int t1828_i = 0; t1828_i < t1827_n; t1828_i++) {
-			String lane = t1826_l[t1828_i];
+		List<String> t1827_l = preferred!;
+		int t1828_n = t1827_l.length;
+		for (int t1829_i = 0; t1829_i < t1828_n; t1829_i++) {
+			String lane = t1827_l[t1829_i];
 			{
 				if (known.contains(lane) && seen.add(lane)) {
 					resolved.add(lane);
 				}
 			}
 		}
-		List<String> t1829_l = source;
-		int t1830_n = t1829_l.length;
-		for (int t1831_i = 0; t1831_i < t1830_n; t1831_i++) {
-			String lane = t1829_l[t1831_i];
+		List<String> t1830_l = source;
+		int t1831_n = t1830_l.length;
+		for (int t1832_i = 0; t1832_i < t1831_n; t1832_i++) {
+			String lane = t1830_l[t1832_i];
 			{
 				if (!seen.contains(lane)) {
 					resolved.add(lane);

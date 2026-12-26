@@ -33,10 +33,10 @@ abstract final class RadarWriter {
 			RadarWriter.checkLine((CharSpan.indexOfAnyCharSpanCharChar(chars(accDescr!), 0, accDescr!.length, 13, 10) < 0) ? "accDescr: ${accDescr!}" : "accDescr {\n${accDescr!}\n}", accDescr!, 17);
 		}
 		PreambleWriter.writeAccessibility(body, document, "    ");
-		List<RadarAxis> t13850_l = document.axes;
-		int t13851_n = t13850_l.length;
-		for (int t13852_i = 0; t13852_i < t13851_n; t13852_i++) {
-			RadarAxis axis = t13850_l[t13852_i];
+		List<RadarAxis> t14019_l = document.axes;
+		int t14020_n = t14019_l.length;
+		for (int t14021_i = 0; t14021_i < t14020_n; t14021_i++) {
+			RadarAxis axis = t14019_l[t14021_i];
 			{
 				(((body..write("    " ?? "")))..write("axis " ?? ""));
 				RadarWriter.writeName(body, names, axis.name);
@@ -44,10 +44,10 @@ abstract final class RadarWriter {
 				(body..writeCharCode(10));
 			}
 		}
-		List<RadarCurve> t13853_l = document.curves;
-		int t13854_n = t13853_l.length;
-		for (int t13855_i = 0; t13855_i < t13854_n; t13855_i++) {
-			RadarCurve curve = t13853_l[t13855_i];
+		List<RadarCurve> t14022_l = document.curves;
+		int t14023_n = t14022_l.length;
+		for (int t14024_i = 0; t14024_i < t14023_n; t14024_i++) {
+			RadarCurve curve = t14022_l[t14024_i];
 			{
 				(((body..write("    " ?? "")))..write("curve " ?? ""));
 				RadarWriter.writeName(body, names, curve.name);
@@ -56,27 +56,27 @@ abstract final class RadarWriter {
 				(body..writeCharCode(10));
 			}
 		}
-		bool? t13856_p;
-		if ((t13856_p = document.showLegend) != null) {
-			(((body..write("    " ?? "")))..write((t13856_p! ? "showLegend true\n" : "showLegend false\n") ?? ""));
+		bool? t14025_p;
+		if ((t14025_p = document.showLegend) != null) {
+			(((body..write("    " ?? "")))..write((t14025_p! ? "showLegend true\n" : "showLegend false\n") ?? ""));
 		}
 		RadarWriter.writeOption(body, "ticks", document.ticks);
 		RadarWriter.writeOption(body, "max", document.max);
 		RadarWriter.writeOption(body, "min", document.min);
-		int? t13857_p;
-		if ((t13857_p = document.graticule) != null) {
-			(((body..write("    " ?? "")))..write(((t13857_p! == 1) ? "graticule polygon\n" : "graticule circle\n") ?? ""));
+		int? t14026_p;
+		if ((t14026_p = document.graticule) != null) {
+			(((body..write("    " ?? "")))..write(((t14026_p! == 1) ? "graticule polygon\n" : "graticule circle\n") ?? ""));
 		}
 		String written = body.toString();
 		if ((written.contains("\ufb02\u00b0") || written.contains("\u00b6\u00df")) || (!PieWriter.survives(written))) {
 			throw ArgumentError("ArgumentException");
 		}
-		List<(int, String)> t13858_l = names;
-		int t13859_n = t13858_l.length;
-		for (int t13860_i = 0; t13860_i < t13859_n; t13860_i++) {
-			(int, String) t13861_e = t13858_l[t13860_i];
-			int start = t13861_e.$1;
-			String name = t13861_e.$2;
+		List<(int, String)> t14027_l = names;
+		int t14028_n = t14027_l.length;
+		for (int t14029_i = 0; t14029_i < t14028_n; t14029_i++) {
+			(int, String) t14030_e = t14027_l[t14029_i];
+			int start = t14030_e.$1;
+			String name = t14030_e.$2;
 			{
 				if (!RadarLexer.isId(chars(written), 0, written.length, start, name!.length)) {
 					throw ArgumentError("ArgumentException");
@@ -157,15 +157,15 @@ abstract final class RadarWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t13868_b = length != statement.length;
-			if (!t13868_b) {
-				int t13867_p = read.asSpan();
-				Uint16List t13864_a = read._items ?? emptyU16;
-				int t13865_o = t13867_p ~/ 67108864;
-				int t13866_n = t13867_p % 67108864;
-				t13868_b = !CharSpan.sequenceEqual(t13864_a, t13865_o, t13866_n, chars(value), 0, value.length);
+			bool t14037_b = length != statement.length;
+			if (!t14037_b) {
+				int t14036_p = read.asSpan();
+				Uint16List t14033_a = read._items ?? emptyU16;
+				int t14034_o = t14036_p ~/ 67108864;
+				int t14035_n = t14036_p % 67108864;
+				t14037_b = !CharSpan.sequenceEqual(t14033_a, t14034_o, t14035_n, chars(value), 0, value.length);
 			}
-			if (t13868_b) {
+			if (t14037_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {

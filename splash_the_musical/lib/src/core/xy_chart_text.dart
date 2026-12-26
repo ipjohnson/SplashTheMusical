@@ -51,13 +51,13 @@ final class XyChartText {
 	}
 
 	static String shownOf(String text) {
-		String t17796_c;
+		String t17963_c;
 		if (text.length == 0) {
-			t17796_c = text;
+			t17963_c = text;
 		} else {
-			Uint16List t17795_a = chars(FlowchartLabels.sanitizedString(text));
-			t17796_c = EntityCodes.decodeCharSpan(t17795_a, 0, t17795_a.length);
+			Uint16List t17962_a = chars(FlowchartLabels.sanitizedString(text));
+			t17963_c = EntityCodes.decodeCharSpan(t17962_a, 0, t17962_a.length);
 		}
-		return t17796_c;
+		return t17963_c;
 	}
 }

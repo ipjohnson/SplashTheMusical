@@ -6,6 +6,8 @@ final class MockupNode {
 	MockupElement? element = null;
 	MockupNode? parent = null;
 	List<String> classes = <String>[];
+	int depth = 0;
+	List<MockupNode> scopes = <MockupNode>[];
 	int index = 0;
 	int siblings = 0;
 	late MockupStyle style;

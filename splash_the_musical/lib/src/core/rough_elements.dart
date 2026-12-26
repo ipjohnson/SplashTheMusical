@@ -22,10 +22,10 @@ abstract final class RoughElements {
 
 	static void writePaths(SvgWriter svg, RoughDrawable drawable) {
 		RoughOptions o = drawable.options;
-		List<RoughOpSet> t21117_l = drawable.sets;
-		int t21118_n = t21117_l.length;
-		for (int t21119_i = 0; t21119_i < t21118_n; t21119_i++) {
-			RoughOpSet drawing = t21117_l[t21119_i];
+		List<RoughOpSet> t22063_l = drawable.sets;
+		int t22064_n = t22063_l.length;
+		for (int t22065_i = 0; t22065_i < t22064_n; t22065_i++) {
+			RoughOpSet drawing = t22063_l[t22065_i];
 			{
 				svg.startElementSvgName(SvgName.Path);
 				if (o.light) {
@@ -61,31 +61,31 @@ abstract final class RoughElements {
 		final text_ma = text_a;
 		final text_mo = text_o;
 		try {
-			int t21122_s = JsNumber.format(value, text_a, text_o, text_n);
-			RoughElements.checked(svg, name, text_a, text_o, t21122_s);
+			int t22068_s = JsNumber.format(value, text_a, text_o, text_n);
+			RoughElements.checked(svg, name, text_a, text_o, t22068_s);
 		} finally {
 			stack.freeU16(text_ma, text_mo);
 		}
 	}
 
 	static void dashArray(SvgWriter svg, List<double> dash) {
-		Uint16List t21125_a;
-		int t21126_o;
-		int t21127_n;
+		Uint16List t22071_a;
+		int t22072_o;
+		int t22073_n;
 		if (dash.length <= 8) {
-			Uint16List t21123_a = Uint16List(264);
-			t21125_a = t21123_a;
-			t21126_o = 0;
-			t21127_n = t21123_a.length;
+			Uint16List t22069_a = Uint16List(264);
+			t22071_a = t22069_a;
+			t22072_o = 0;
+			t22073_n = t22069_a.length;
 		} else {
-			Uint16List t21124_a = Uint16List(dash.length * 33);
-			t21125_a = t21124_a;
-			t21126_o = 0;
-			t21127_n = t21124_a.length;
+			Uint16List t22070_a = Uint16List(dash.length * 33);
+			t22071_a = t22070_a;
+			t22072_o = 0;
+			t22073_n = t22070_a.length;
 		}
-		Uint16List text_a = t21125_a;
-		int text_o = t21126_o;
-		int text_n = t21127_n;
+		Uint16List text_a = t22071_a;
+		int text_o = t22072_o;
+		int text_n = t22073_n;
 		int length = 0;
 		for (int i = 0; i < dash.length; i++) {
 			if (i > 0) {
@@ -93,10 +93,10 @@ abstract final class RoughElements {
 			}
 			length += JsNumber.format(dash[i], text_a, text_o + length, text_n - length);
 		}
-		int t21128_p = CharSpan.trimCharSpan(text_a, text_o, length);
-		int t21129_o = t21128_p ~/ 67108864;
-		int t21130_n = t21128_p % 67108864;
-		RoughElements.checked(svg, RoughElements.strokeDashArray, text_a, t21129_o, t21130_n);
+		int t22074_p = CharSpan.trimCharSpan(text_a, text_o, length);
+		int t22075_o = t22074_p ~/ 67108864;
+		int t22076_n = t22074_p % 67108864;
+		RoughElements.checked(svg, RoughElements.strokeDashArray, text_a, t22075_o, t22076_n);
 	}
 
 	static void checked(SvgWriter svg, SvgName name, Uint16List value_a, int value_o, int value_n) {

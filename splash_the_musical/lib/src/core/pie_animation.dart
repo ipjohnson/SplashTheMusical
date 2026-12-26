@@ -25,12 +25,12 @@ abstract final class PieAnimation {
 		List<(ScopeElement, double)> values = <(ScopeElement, double)>[];
 		List<ScopeElement> valuedFn(double? value) {
 			List<ScopeElement> valued = <ScopeElement>[];
-			List<(ScopeElement, double)> t13355_l = values;
-			int t13356_n = t13355_l.length;
-			for (int t13357_i = 0; t13357_i < t13356_n; t13357_i++) {
-				(ScopeElement, double) t13358_e = t13355_l[t13357_i];
-				ScopeElement slice = t13358_e.$1;
-				double sliceValue = t13358_e.$2;
+			List<(ScopeElement, double)> t13524_l = values;
+			int t13525_n = t13524_l.length;
+			for (int t13526_i = 0; t13526_i < t13525_n; t13526_i++) {
+				(ScopeElement, double) t13527_e = t13524_l[t13526_i];
+				ScopeElement slice = t13527_e.$1;
+				double sliceValue = t13527_e.$2;
 				{
 					if ((value != null) && (sliceValue == value!)) {
 						valued.add(slice!);
@@ -39,16 +39,16 @@ abstract final class PieAnimation {
 			}
 			return valued;
 		}
-		List<(int, PieAngles)> t13359_l = PieLayoutStep.drawnSlices(sections);
-		int t13360_n = t13359_l.length;
-		for (int t13361_i = 0; t13361_i < t13360_n; t13361_i++) {
-			(int, PieAngles) t13362_e = t13359_l[t13361_i];
-			int index = t13362_e.$1;
-			PieAngles angles = t13362_e.$2;
+		List<(int, PieAngles)> t13528_l = PieLayoutStep.drawnSlices(sections);
+		int t13529_n = t13528_l.length;
+		for (int t13530_i = 0; t13530_i < t13529_n; t13530_i++) {
+			(int, PieAngles) t13531_e = t13528_l[t13530_i];
+			int index = t13531_e.$1;
+			PieAngles angles = t13531_e.$2;
 			{
-				(String, double) t13363_t = sections[index];
-				String? label = t13363_t.$1;
-				double value = t13363_t.$2;
+				(String, double) t13532_t = sections[index];
+				String? label = t13532_t.$1;
+				double value = t13532_t.$2;
 				PieBisector bisector = PieAnimation.bisector(angles);
 				ScopeElement element = ScopeElement(AnimationElement.ofStringAnimationElementKind(PieAnimation.sliceId(elements.length), 0), null, StringTrim.trimString(label!), null, null, <String>[]);
 				element.pull = (bisector.x, bisector.y);

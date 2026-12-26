@@ -13,9 +13,9 @@ abstract final class XyChartWriter {
 		}
 		int start = output.length;
 		(output..write((document.beta ? "xychart-beta" : "xychart") ?? ""));
-		int? t17996_p;
-		if ((t17996_p = document.orientation) != null) {
-			(output..write(((t17996_p! == 1) ? " horizontal" : " vertical") ?? ""));
+		int? t18163_p;
+		if ((t18163_p = document.orientation) != null) {
+			(output..write(((t18163_p! == 1) ? " horizontal" : " vertical") ?? ""));
 		}
 		(output..writeCharCode(10));
 		String? title = null;
@@ -35,17 +35,17 @@ abstract final class XyChartWriter {
 		if ((description = document.accessibilityDescription) != null) {
 			XyChartWriter.writeDescription(description!, output);
 		}
-		List<XyChartStatement> t18000_l = document.statements;
-		int t18001_n = t18000_l.length;
-		for (int t18002_i = 0; t18002_i < t18001_n; t18002_i++) {
-			XyChartStatement statement = t18000_l[t18002_i];
+		List<XyChartStatement> t18167_l = document.statements;
+		int t18168_n = t18167_l.length;
+		for (int t18169_i = 0; t18169_i < t18168_n; t18169_i++) {
+			XyChartStatement statement = t18167_l[t18169_i];
 			{
 				XyChartAxis? axis = null;
 				XyChartPlot? plot = null;
-				XyChartStatement t18003_s = statement;
-				if ((axis = t18003_s is XyChartAxis ? t18003_s as XyChartAxis : null) != null) {
+				XyChartStatement t18170_s = statement;
+				if ((axis = t18170_s is XyChartAxis ? t18170_s as XyChartAxis : null) != null) {
 					XyChartWriter.writeAxis(axis!, output);
-				} else if ((plot = t18003_s is XyChartPlot ? t18003_s as XyChartPlot : null) != null) {
+				} else if ((plot = t18170_s is XyChartPlot ? t18170_s as XyChartPlot : null) != null) {
 					XyChartWriter.writePlot(plot!, output);
 				} else {
 					throw ArgumentError("ArgumentException");
@@ -59,15 +59,15 @@ abstract final class XyChartWriter {
 		if (XyChartWriter.isTrimmedLine(description)) {
 			(((((output..write("  accDescr: " ?? "")))..write(description ?? "")))..writeCharCode(10));
 		} else {
-			bool t18008_b = description.length > 0;
-			if (t18008_b) {
-				int t18007_p = StateLexer.trim(chars(description), 0, description.length);
-				Uint16List t18004_a = chars(description);
-				int t18005_o = t18007_p ~/ 67108864;
-				int t18006_n = t18007_p % 67108864;
-				t18008_b = t18006_n == description.length;
+			bool t18175_b = description.length > 0;
+			if (t18175_b) {
+				int t18174_p = StateLexer.trim(chars(description), 0, description.length);
+				Uint16List t18171_a = chars(description);
+				int t18172_o = t18174_p ~/ 67108864;
+				int t18173_n = t18174_p % 67108864;
+				t18175_b = t18173_n == description.length;
 			}
-			if (t18008_b && (!description.contains(String.fromCharCode(125)))) {
+			if (t18175_b && (!description.contains(String.fromCharCode(125)))) {
 				(((((output..write("  accDescr {\n" ?? "")))..write(description ?? "")))..write("\n  }\n" ?? ""));
 			} else {
 				throw ArgumentError("ArgumentException");
@@ -102,12 +102,12 @@ abstract final class XyChartWriter {
 			}
 			(output..writeCharCode(93));
 		}
-		XyChartRange? t18011_p;
-		if ((t18011_p = axis.range) != null) {
+		XyChartRange? t18178_p;
+		if ((t18178_p = axis.range) != null) {
 			(output..writeCharCode(32));
-			XyChartWriter.writeNumber(t18011_p!.min, output);
+			XyChartWriter.writeNumber(t18178_p!.min, output);
 			(output..write(" --> " ?? ""));
-			XyChartWriter.writeNumber(t18011_p!.max, output);
+			XyChartWriter.writeNumber(t18178_p!.max, output);
 		}
 		(output..writeCharCode(10));
 	}
@@ -161,11 +161,11 @@ abstract final class XyChartWriter {
 		int mantissa_n = exponentAt;
 		if (mantissa_a[mantissa_o] == 45) {
 			(output..writeCharCode(45));
-			int t18014_o = mantissa_o + 1;
-			int t18015_n = mantissa_n - 1;
+			int t18181_o = mantissa_o + 1;
+			int t18182_n = mantissa_n - 1;
 			mantissa_a = mantissa_a;
-			mantissa_o = t18014_o;
-			mantissa_n = t18015_n;
+			mantissa_o = t18181_o;
+			mantissa_n = t18182_n;
 		}
 		int point = SpanIndexOf.indexOfCharSpanChar(mantissa_a, mantissa_o, mantissa_n, 46);
 		String digits = (point < 0) ? (String.fromCharCodes(mantissa_a, mantissa_o, mantissa_o + mantissa_n)) : "${String.fromCharCodes(mantissa_a, mantissa_o, mantissa_o + point)}${String.fromCharCodes(mantissa_a, mantissa_o + (point + 1), (mantissa_o + (point + 1)) + (mantissa_n - (point + 1)))}";
@@ -180,15 +180,15 @@ abstract final class XyChartWriter {
 	}
 
 	static bool isTrimmedLine(String text) {
-		bool t18020_b = (text.length > 0) && (!text.contains(String.fromCharCode(10)));
-		if (t18020_b) {
-			int t18019_p = StateLexer.trim(chars(text), 0, text.length);
-			Uint16List t18016_a = chars(text);
-			int t18017_o = t18019_p ~/ 67108864;
-			int t18018_n = t18019_p % 67108864;
-			t18020_b = t18018_n == text.length;
+		bool t18187_b = (text.length > 0) && (!text.contains(String.fromCharCode(10)));
+		if (t18187_b) {
+			int t18186_p = StateLexer.trim(chars(text), 0, text.length);
+			Uint16List t18183_a = chars(text);
+			int t18184_o = t18186_p ~/ 67108864;
+			int t18185_n = t18186_p % 67108864;
+			t18187_b = t18185_n == text.length;
 		}
-		return t18020_b;
+		return t18187_b;
 	}
 
 	static void checkPrepared(String text) {
@@ -196,11 +196,11 @@ abstract final class XyChartWriter {
 		PooledChars restored = PooledChars.ofInt(text.length + 16);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t18025_p = prepared.asSpan();
-			Uint16List t18022_a = prepared._items ?? emptyU16;
-			int t18023_o = t18025_p ~/ 67108864;
-			int t18024_n = t18025_p % 67108864;
-			FlowchartText.restore(t18022_a, t18023_o, t18024_n, restored);
+			int t18192_p = prepared.asSpan();
+			Uint16List t18189_a = prepared._items ?? emptyU16;
+			int t18190_o = t18192_p ~/ 67108864;
+			int t18191_n = t18192_p % 67108864;
+			FlowchartText.restore(t18189_a, t18190_o, t18191_n, restored);
 			int same_p = restored.asSpan();
 			Uint16List same_a = restored._items ?? emptyU16;
 			int same_o = same_p ~/ 67108864;

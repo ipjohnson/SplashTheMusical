@@ -17,11 +17,11 @@ abstract final class C4Styles {
 		MermaidValue? option(String name) => ((options != null) && (options!.kind == 5)) ? options!.getItem(name) : null;
 		List<CssRule> rules = <CssRule>[C4Styles.rule(<String?>[".person"], <CssDeclaration?>[CssDeclaration.fromThemeStringMermaidValueString("stroke", option("personBorder"), ""), CssDeclaration.fromThemeStringMermaidValueString("fill", option("personBkg"), "")], 0, 2)];
 		MermaidValue c4 = config.c4.toValue();
-		List<String?> t7837_a = C4Styles.ElementTypes;
-		int t7838_o = 0;
-		int t7839_n = C4Styles.ElementTypes.length;
-		for (int t7840_i = 0; t7840_i < t7839_n; t7840_i++) {
-			String type = t7837_a[t7838_o + t7840_i]!;
+		List<String?> t7889_a = C4Styles.ElementTypes;
+		int t7890_o = 0;
+		int t7891_n = C4Styles.ElementTypes.length;
+		for (int t7892_i = 0; t7892_i < t7891_n; t7892_i++) {
+			String type = t7889_a[t7890_o + t7892_i]!;
 			{
 				List<CssDeclaration?> declarations = <CssDeclaration?>[];
 				MermaidValue? family = null;
@@ -37,8 +37,8 @@ abstract final class C4Styles {
 					declarations.add(CssDeclaration.fromThemeStringMermaidValueString("font-weight", weight!, ""));
 				}
 				if (declarations.any((CssDeclaration? d) => d != null)) {
-					List<CssDeclaration?> t7844_a = List<CssDeclaration?>.of(<CssDeclaration?>[...declarations], growable: false);
-					rules.add(C4Styles.rule(<String?>[".c4-shape.c4-${type} .label"], t7844_a, 0, t7844_a.length));
+					List<CssDeclaration?> t7896_a = List<CssDeclaration?>.of(<CssDeclaration?>[...declarations], growable: false);
+					rules.add(C4Styles.rule(<String?>[".c4-shape.c4-${type} .label"], t7896_a, 0, t7896_a.length));
 				}
 			}
 		}
@@ -51,8 +51,8 @@ abstract final class C4Styles {
 	}
 
 	static bool truthy(MermaidValue value) {
-		int t7845_s;
-		return ((t7845_s = value.kind) == 3) ? (value.string.length > 0) : ((t7845_s == 2) ? ((value.number != 0.0) && (!value.number.isNaN)) : ((t7845_s == 1) ? value.boolean_ : ((t7845_s == 0) ? false : true)));
+		int t7897_s;
+		return ((t7897_s = value.kind) == 3) ? (value.string.length > 0) : ((t7897_s == 2) ? ((value.number != 0.0) && (!value.number.isNaN)) : ((t7897_s == 1) ? value.boolean_ : ((t7897_s == 0) ? false : true)));
 	}
 
 	static CssDeclaration? fixed(String property, String value) {

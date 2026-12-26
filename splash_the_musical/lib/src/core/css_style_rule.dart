@@ -18,17 +18,17 @@ final class CssStyleRule extends CssRule {
 		if (selectors == null) {
 			throw ArgumentError("ArgumentNullException: selectors");
 		}
-		int t20935_b = selectors.length;
-		if (t20935_b == 0) {
+		int t21881_b = selectors.length;
+		if (t21881_b == 0) {
 			throw ArgumentError("ArgumentOutOfRangeException: selectors.Count");
 		}
 		this.selectors = selectors;
 		List<CssDeclaration> kept = <CssDeclaration>[];
-		List<CssDeclaration?> t20936_a = declarations_a;
-		int t20937_o = declarations_o;
-		int t20938_n = declarations_n;
-		for (int t20939_i = 0; t20939_i < t20938_n; t20939_i++) {
-			CssDeclaration? declaration = t20936_a[t20937_o + t20939_i];
+		List<CssDeclaration?> t21882_a = declarations_a;
+		int t21883_o = declarations_o;
+		int t21884_n = declarations_n;
+		for (int t21885_i = 0; t21885_i < t21884_n; t21885_i++) {
+			CssDeclaration? declaration = t21882_a[t21883_o + t21885_i];
 			{
 				if (declaration != null) {
 					kept.add(declaration!);

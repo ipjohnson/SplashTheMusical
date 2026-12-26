@@ -13,12 +13,12 @@ final class GitArrow {
 
 	GitBox get box {
 		GitBounds bounds = GitBounds();
-		List<(double, double)> t12190_l = this.points;
-		int t12191_n = t12190_l.length;
-		for (int t12192_i = 0; t12192_i < t12191_n; t12192_i++) {
-			(double, double) t12193_e = t12190_l[t12192_i];
-			double x = t12193_e.$1;
-			double y = t12193_e.$2;
+		List<(double, double)> t12083_l = this.points;
+		int t12084_n = t12083_l.length;
+		for (int t12085_i = 0; t12085_i < t12084_n; t12085_i++) {
+			(double, double) t12086_e = t12083_l[t12085_i];
+			double x = t12086_e.$1;
+			double y = t12086_e.$2;
 			{
 				bounds.add(GitBox.ofDoubleDoubleDoubleDouble(x, y, 0.0, 0.0));
 			}

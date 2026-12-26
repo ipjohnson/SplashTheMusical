@@ -22,8 +22,8 @@ final class TreemapNode {
 	}
 
 	bool get hasChildren {
-		List<TreemapNode>? t2929_p;
-		return ((t2929_p = this._children) != null) && (t2929_p!.length > 0);
+		List<TreemapNode>? t2930_p;
+		return ((t2930_p = this._children) != null) && (t2930_p!.length > 0);
 	}
 
 	List<TreemapNode> get childList {
@@ -51,10 +51,10 @@ final class TreemapNode {
 			node[0]!.depth = node[0]!.parent!.depth + 1;
 			List<TreemapNode>? children = null;
 			if ((children = node[0]!._children) != null) {
-				List<TreemapNode> t2932_l = children!;
-				int t2933_n = t2932_l.length;
-				for (int t2934_i = 0; t2934_i < t2933_n; t2934_i++) {
-					TreemapNode grandchild = t2932_l[t2934_i];
+				List<TreemapNode> t2933_l = children!;
+				int t2934_n = t2933_l.length;
+				for (int t2935_i = 0; t2935_i < t2934_n; t2935_i++) {
+					TreemapNode grandchild = t2933_l[t2935_i];
 					{
 						stack_.push(grandchild);
 					}

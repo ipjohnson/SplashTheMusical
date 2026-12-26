@@ -10,11 +10,11 @@ final class PathBoundsReader {
 	bool failed = false;
 
 	PathBoundsReader.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t21207_o = text_o;
-		int t21208_n = text_n;
+		int t22153_o = text_o;
+		int t22154_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t21207_o;
-		this._text_n = t21208_n;
+		this._text_o = t22153_o;
+		this._text_n = t22154_n;
 	}
 
 	PathBoundsReader();
@@ -40,8 +40,8 @@ final class PathBoundsReader {
 			this.failed = true;
 			return false;
 		}
-		int t21209_p = 0;
-		if (CharIsAscii.isAsciiLetter(this.text_a[this._text_o + this._at]) && (!(((t21209_p = this.text_a[this._text_o + this._at]) == 101) || (t21209_p == 69)))) {
+		int t22155_p = 0;
+		if (CharIsAscii.isAsciiLetter(this.text_a[this._text_o + this._at]) && (!(((t22155_p = this.text_a[this._text_o + this._at]) == 101) || (t22155_p == 69)))) {
 			command[0] = this.text_a[this._text_o + (this._at++)];
 		} else if (command[0] == 0) {
 			throw FormatException("Path data starts without a command");
@@ -56,18 +56,18 @@ final class PathBoundsReader {
 			return double.nan;
 		}
 		int start = this._at;
-		int t21210_p = 0;
-		if ((this._at < this._text_n) && (((t21210_p = this.text_a[this._text_o + this._at]) == 45) || (t21210_p == 43))) {
+		int t22156_p = 0;
+		if ((this._at < this._text_n) && (((t22156_p = this.text_a[this._text_o + this._at]) == 45) || (t22156_p == 43))) {
 			this._at++;
 		}
 		while ((this._at < this._text_n) && (CharIsAscii.isAsciiDigit(this.text_a[this._text_o + this._at]) || (this.text_a[this._text_o + this._at] == 46))) {
 			this._at++;
 		}
-		int t21211_p = 0;
-		if ((this._at < this._text_n) && (((t21211_p = this.text_a[this._text_o + this._at]) == 101) || (t21211_p == 69))) {
+		int t22157_p = 0;
+		if ((this._at < this._text_n) && (((t22157_p = this.text_a[this._text_o + this._at]) == 101) || (t22157_p == 69))) {
 			this._at++;
-			int t21212_p = 0;
-			if ((this._at < this._text_n) && (((t21212_p = this.text_a[this._text_o + this._at]) == 45) || (t21212_p == 43))) {
+			int t22158_p = 0;
+			if ((this._at < this._text_n) && (((t22158_p = this.text_a[this._text_o + this._at]) == 45) || (t22158_p == 43))) {
 				this._at++;
 			}
 			while ((this._at < this._text_n) && CharIsAscii.isAsciiDigit(this.text_a[this._text_o + this._at])) {
@@ -85,13 +85,13 @@ final class PathBoundsReader {
 		Uint16List rest_a = this.text_a;
 		int rest_o = this._text_o + this._at;
 		int rest_n = this._text_n - this._at;
-		int t21213_p = 0;
-		if ((rest_n > 0) && (((t21213_p = rest_a[rest_o]) == 45) || (t21213_p == 43))) {
-			int t21214_o = rest_o + 1;
-			int t21215_n = rest_n - 1;
+		int t22159_p = 0;
+		if ((rest_n > 0) && (((t22159_p = rest_a[rest_o]) == 45) || (t22159_p == 43))) {
+			int t22160_o = rest_o + 1;
+			int t22161_n = rest_n - 1;
 			rest_a = rest_a;
-			rest_o = t21214_o;
-			rest_n = t21215_n;
+			rest_o = t22160_o;
+			rest_n = t22161_n;
 		}
 		return CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("NaN"), 0, 3) || CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("Infinity"), 0, 8);
 	}

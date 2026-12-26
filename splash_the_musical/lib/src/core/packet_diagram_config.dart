@@ -35,19 +35,19 @@ final class PacketDiagramConfig {
 
 	static PacketDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		PacketDiagramConfig t6002_new = PacketDiagramConfig();
-		t6002_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6002_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6002_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6002_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6002_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6002_new.rowHeight = ConfigValues.readNumber(mapping.getItem("rowHeight"));
-		t6002_new.bitWidth = ConfigValues.readNumber(mapping.getItem("bitWidth"));
-		t6002_new.bitsPerRow = ConfigValues.readNumber(mapping.getItem("bitsPerRow"));
-		t6002_new.showBits = ConfigValues.readBoolean(mapping.getItem("showBits"));
-		t6002_new.bitOrder = ConfigValues.readString(mapping.getItem("bitOrder"));
-		t6002_new.paddingX = ConfigValues.readNumber(mapping.getItem("paddingX"));
-		t6002_new.paddingY = ConfigValues.readNumber(mapping.getItem("paddingY"));
-		return t6002_new;
+		PacketDiagramConfig t6042_new = PacketDiagramConfig();
+		t6042_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6042_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6042_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6042_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6042_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6042_new.rowHeight = ConfigValues.readNumber(mapping.getItem("rowHeight"));
+		t6042_new.bitWidth = ConfigValues.readNumber(mapping.getItem("bitWidth"));
+		t6042_new.bitsPerRow = ConfigValues.readNumber(mapping.getItem("bitsPerRow"));
+		t6042_new.showBits = ConfigValues.readBoolean(mapping.getItem("showBits"));
+		t6042_new.bitOrder = ConfigValues.readString(mapping.getItem("bitOrder"));
+		t6042_new.paddingX = ConfigValues.readNumber(mapping.getItem("paddingX"));
+		t6042_new.paddingY = ConfigValues.readNumber(mapping.getItem("paddingY"));
+		return t6042_new;
 	}
 }

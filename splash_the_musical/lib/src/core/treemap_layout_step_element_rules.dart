@@ -13,11 +13,11 @@ final class TreemapLayoutStepElementRules {
 			return cls[0]!;
 		}
 		List<CssDeclaration?> declarations = FlowchartStyles.declarations(styles, important, colorAsFill);
-		List<CssDeclaration?> t16348_a = declarations;
-		int t16349_o = 0;
-		int t16350_n = declarations.length;
-		for (int t16351_i = 0; t16351_i < t16350_n; t16351_i++) {
-			CssDeclaration? declaration = t16348_a[t16349_o + t16351_i];
+		List<CssDeclaration?> t16517_a = declarations;
+		int t16518_o = 0;
+		int t16519_n = declarations.length;
+		for (int t16520_i = 0; t16520_i < t16519_n; t16520_i++) {
+			CssDeclaration? declaration = t16517_a[t16518_o + t16520_i];
 			{
 				if (declaration != null) {
 					return this.add(key, declarations);

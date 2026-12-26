@@ -8,11 +8,11 @@ abstract final class ClassLayoutStep {
 		MermaidConfig config = context.config;
 		StateDiagramConfig state = config.state;
 		FlowchartDiagramConfig flowchart = config.flowchart;
-		(FlowchartMeasure, ClassData, List<FlowNode>, List<FlowEdge>) t7982_t = ClassLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t7982_t.$1;
-		ClassData? data = t7982_t.$2;
-		List<FlowNode>? nodes = t7982_t.$3;
-		List<FlowEdge>? edges = t7982_t.$4;
+		(FlowchartMeasure, ClassData, List<FlowNode>, List<FlowEdge>) t8034_t = ClassLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t8034_t.$1;
+		ClassData? data = t8034_t.$2;
+		List<FlowNode>? nodes = t8034_t.$3;
+		List<FlowEdge>? edges = t8034_t.$4;
 		FlowchartDagre dagre = FlowchartDagre(measure!, "classDiagram", flowchart.subGraphTitleMargin.top ?? 0.0, flowchart.subGraphTitleMargin.bottom ?? 0.0, context);
 		FlowchartDrawing root = GraphDrawing.draw(measure!, dagre, nodes!, edges!, data!.direction, ClassLayoutStep.spacing(state.nodeSpacing), ClassLayoutStep.spacing(state.rankSpacing), context, elk);
 		ShapeBounds bounds = root.bounds();
@@ -38,11 +38,11 @@ abstract final class ClassLayoutStep {
 	}
 
 	static ElkGraph elkInput(ClassDocument document, DiagramRenderContext context) {
-		(FlowchartMeasure, ClassData, List<FlowNode>, List<FlowEdge>) t7983_t = ClassLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t7983_t.$1;
-		ClassData? data = t7983_t.$2;
-		List<FlowNode>? nodes = t7983_t.$3;
-		List<FlowEdge>? edges = t7983_t.$4;
+		(FlowchartMeasure, ClassData, List<FlowNode>, List<FlowEdge>) t8035_t = ClassLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t8035_t.$1;
+		ClassData? data = t8035_t.$2;
+		List<FlowNode>? nodes = t8035_t.$3;
+		List<FlowEdge>? edges = t8035_t.$4;
 		return (FlowchartElk(measure!)).input(nodes!, edges!, data!.direction, context.config, null);
 	}
 
@@ -51,9 +51,9 @@ abstract final class ClassLayoutStep {
 		FlowchartMeasure measure = FlowchartMeasure(config, context.svgId, "classDiagram", context.textMeasurer, null, (config.flowchart.wrappingWidth, null), context.checkpoint);
 		measure.handDrawn = HandDrawn.for_(config, context);
 		ClassData data = ClassData.from(document, context);
-		(List<FlowNode>, List<FlowEdge>) t7984_t = ClassLayoutStep.get(data, config, measure.look);
-		List<FlowNode>? nodes = t7984_t.$1;
-		List<FlowEdge>? edges = t7984_t.$2;
+		(List<FlowNode>, List<FlowEdge>) t8036_t = ClassLayoutStep.get(data, config, measure.look);
+		List<FlowNode>? nodes = t8036_t.$1;
+		List<FlowEdge>? edges = t8036_t.$2;
 		return (measure, data, nodes!, edges!);
 	}
 
@@ -68,17 +68,17 @@ abstract final class ClassLayoutStep {
 				if ((!hierarchical) && (!space.explicit_)) {
 					continue;
 				}
-				FlowNode t7985_new = FlowNode();
-				t7985_new.id = space.id;
-				t7985_new.label = hierarchical ? space.label : space.id;
-				t7985_new.labelType = 1;
-				t7985_new.isGroup = true;
-				t7985_new.isSubgraph = true;
-				t7985_new.padding = padding ?? 16.0;
-				t7985_new.shape = "rect";
-				t7985_new.domId = space.id;
-				t7985_new.parentId = hierarchical ? space.parent : null;
-				nodes.add(t7985_new);
+				FlowNode t8037_new = FlowNode();
+				t8037_new.id = space.id;
+				t8037_new.label = hierarchical ? space.label : space.id;
+				t8037_new.labelType = 1;
+				t8037_new.isGroup = true;
+				t8037_new.isSubgraph = true;
+				t8037_new.padding = padding ?? 16.0;
+				t8037_new.shape = "rect";
+				t8037_new.domId = space.id;
+				t8037_new.parentId = hierarchical ? space.parent : null;
+				nodes.add(t8037_new);
 			}
 		}
 		MermaidValue? gradient = null;
@@ -87,93 +87,93 @@ abstract final class ClassLayoutStep {
 		int counter = 0;
 		for (final ClassDataNode node in data.classes.values) {
 			{
-				FlowNode t7987_new = FlowNode();
-				t7987_new.id = node.id;
-				t7987_new.label = node.text;
-				t7987_new.shape = "classBox";
-				t7987_new.domId = "classId-${node.id}-${counter++}";
-				t7987_new.classes = node.cssClasses;
-				t7987_new.cssStyles = node.styles;
-				t7987_new.parentId = parentOf(node.parent);
-				t7987_new.colorIndex = colorIndex++;
-				t7987_new.link = node.link;
-				t7987_new.classBox = ClassBoxContent((node.annotations.length > 0) ? node.annotations[0] : null, node.text, ClassLayoutStep.lines(node.attributes).cast<ClassBoxLine>(), ClassLayoutStep.lines(node.methods).cast<ClassBoxLine>(), padding ?? 12.0, config.class_.hideEmptyMembersBox ?? false, useGradient);
-				nodes.add(t7987_new);
+				FlowNode t8039_new = FlowNode();
+				t8039_new.id = node.id;
+				t8039_new.label = node.text;
+				t8039_new.shape = "classBox";
+				t8039_new.domId = "classId-${node.id}-${counter++}";
+				t8039_new.classes = node.cssClasses;
+				t8039_new.cssStyles = node.styles;
+				t8039_new.parentId = parentOf(node.parent);
+				t8039_new.colorIndex = colorIndex++;
+				t8039_new.link = node.link;
+				t8039_new.classBox = ClassBoxContent((node.annotations.length > 0) ? node.annotations[0] : null, node.text, ClassLayoutStep.lines(node.attributes).cast<ClassBoxLine>(), ClassLayoutStep.lines(node.methods).cast<ClassBoxLine>(), padding ?? 12.0, config.class_.hideEmptyMembersBox ?? false, useGradient);
+				nodes.add(t8039_new);
 			}
 		}
-		List<ClassDataNote> t7988_l = data.notes;
-		int t7989_n = t7988_l.length;
-		for (int t7990_i = 0; t7990_i < t7989_n; t7990_i++) {
-			ClassDataNote note = t7988_l[t7990_i];
+		List<ClassDataNote> t8040_l = data.notes;
+		int t8041_n = t8040_l.length;
+		for (int t8042_i = 0; t8042_i < t8041_n; t8042_i++) {
+			ClassDataNote note = t8040_l[t8042_i];
 			{
-				FlowNode t7991_new = FlowNode();
-				t7991_new.id = note.id;
-				t7991_new.label = FlowchartLabels.sanitizedString(note.text);
-				t7991_new.labelType = 2;
-				t7991_new.shape = "note";
-				t7991_new.padding = padding ?? 6.0;
-				t7991_new.domId = note.id;
-				t7991_new.classes = "undefined";
-				t7991_new.cssStyles = <String>["text-align: left", "white-space: nowrap", "fill: ${ClassLayoutStep.themeText(config, "noteBkgColor")}", "stroke: ${ClassLayoutStep.themeText(config, "noteBorderColor")}"];
-				t7991_new.parentId = parentOf(note.parent);
-				nodes.add(t7991_new);
+				FlowNode t8043_new = FlowNode();
+				t8043_new.id = note.id;
+				t8043_new.label = FlowchartLabels.sanitizedString(note.text);
+				t8043_new.labelType = 2;
+				t8043_new.shape = "note";
+				t8043_new.padding = padding ?? 6.0;
+				t8043_new.domId = note.id;
+				t8043_new.classes = "undefined";
+				t8043_new.cssStyles = <String>["text-align: left", "white-space: nowrap", "fill: ${ClassLayoutStep.themeText(config, "noteBkgColor")}", "stroke: ${ClassLayoutStep.themeText(config, "noteBorderColor")}"];
+				t8043_new.parentId = parentOf(note.parent);
+				nodes.add(t8043_new);
 				List<ClassDataNode?> target = List<ClassDataNode?>.filled(1, null);
 				String? className = null;
 				if (((className = note.class_) != null) && (dictionaryTryGetValue<String, ClassDataNode>(data.classes, className!, target, null))) {
-					FlowEdge t7993_new = FlowEdge();
-					t7993_new.id = "edgeNote${note.index.toString()}";
-					t7993_new.index = edges.length;
-					t7993_new.start = note.id;
-					t7993_new.end = target[0]!.id;
-					t7993_new.arrowTypeStart = "none";
-					t7993_new.arrowTypeEnd = "none";
-					t7993_new.curve = config.flowchart.curve;
-					t7993_new.classes = "relation";
-					t7993_new.styles = <String>["fill: none"];
-					t7993_new.pattern = "dotted";
-					t7993_new.labelPos = "r";
-					edges.add(t7993_new);
+					FlowEdge t8045_new = FlowEdge();
+					t8045_new.id = "edgeNote${note.index.toString()}";
+					t8045_new.index = edges.length;
+					t8045_new.start = note.id;
+					t8045_new.end = target[0]!.id;
+					t8045_new.arrowTypeStart = "none";
+					t8045_new.arrowTypeEnd = "none";
+					t8045_new.curve = config.flowchart.curve;
+					t8045_new.classes = "relation";
+					t8045_new.styles = <String>["fill: none"];
+					t8045_new.pattern = "dotted";
+					t8045_new.labelPos = "r";
+					edges.add(t8045_new);
 				}
 			}
 		}
-		List<ClassDataInterface> t7994_l = data.interfaces;
-		int t7995_n = t7994_l.length;
-		for (int t7996_i = 0; t7996_i < t7995_n; t7996_i++) {
-			ClassDataInterface face = t7994_l[t7996_i];
+		List<ClassDataInterface> t8046_l = data.interfaces;
+		int t8047_n = t8046_l.length;
+		for (int t8048_i = 0; t8048_i < t8047_n; t8048_i++) {
+			ClassDataInterface face = t8046_l[t8048_i];
 			{
-				FlowNode t7997_new = FlowNode();
-				t7997_new.id = face.id;
-				t7997_new.label = face.label;
-				t7997_new.labelType = 2;
-				t7997_new.shape = "rect";
-				t7997_new.domId = face.id;
-				t7997_new.classes = "undefined";
-				t7997_new.cssStyles = <String>["opacity: 0;"];
-				nodes.add(t7997_new);
+				FlowNode t8049_new = FlowNode();
+				t8049_new.id = face.id;
+				t8049_new.label = face.label;
+				t8049_new.labelType = 2;
+				t8049_new.shape = "rect";
+				t8049_new.domId = face.id;
+				t8049_new.classes = "undefined";
+				t8049_new.cssStyles = <String>["opacity: 0;"];
+				nodes.add(t8049_new);
 			}
 		}
 		int count = 0;
-		List<ClassDataRelation> t7998_l = data.relations;
-		int t7999_n = t7998_l.length;
-		for (int t8000_i = 0; t8000_i < t7999_n; t8000_i++) {
-			ClassDataRelation relation = t7998_l[t8000_i];
+		List<ClassDataRelation> t8050_l = data.relations;
+		int t8051_n = t8050_l.length;
+		for (int t8052_i = 0; t8052_i < t8051_n; t8052_i++) {
+			ClassDataRelation relation = t8050_l[t8052_i];
 			{
 				count++;
-				FlowEdge t8001_new = FlowEdge();
-				t8001_new.id = ClassLayoutStep.relationId(relation, count);
-				t8001_new.index = edges.length;
-				t8001_new.start = relation.id1;
-				t8001_new.end = relation.id2;
-				t8001_new.label = relation.title ?? "";
-				t8001_new.labelType = 2;
-				t8001_new.arrowTypeStart = ClassLayoutStep.marker(relation.type1);
-				t8001_new.arrowTypeEnd = ClassLayoutStep.marker(relation.type2);
-				t8001_new.curve = config.flowchart.curve;
-				t8001_new.classes = "relation";
-				t8001_new.pattern = (relation.line == 1) ? "dashed" : "solid";
-				t8001_new.startLabelRight = (relation.title1 == "none") ? "" : relation.title1;
-				t8001_new.endLabelLeft = (relation.title2 == "none") ? "" : relation.title2;
-				edges.add(t8001_new);
+				FlowEdge t8053_new = FlowEdge();
+				t8053_new.id = ClassLayoutStep.relationId(relation, count);
+				t8053_new.index = edges.length;
+				t8053_new.start = relation.id1;
+				t8053_new.end = relation.id2;
+				t8053_new.label = relation.title ?? "";
+				t8053_new.labelType = 2;
+				t8053_new.arrowTypeStart = ClassLayoutStep.marker(relation.type1);
+				t8053_new.arrowTypeEnd = ClassLayoutStep.marker(relation.type2);
+				t8053_new.curve = config.flowchart.curve;
+				t8053_new.classes = "relation";
+				t8053_new.pattern = (relation.line == 1) ? "dashed" : "solid";
+				t8053_new.startLabelRight = (relation.title1 == "none") ? "" : relation.title1;
+				t8053_new.endLabelLeft = (relation.title2 == "none") ? "" : relation.title2;
+				edges.add(t8053_new);
 			}
 		}
 		return (nodes, edges);

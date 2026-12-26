@@ -12,10 +12,10 @@ abstract final class PacketAnimation {
 	static List<(double, double)> fields(PacketDocument document) {
 		List<(double, double)> fields = <(double, double)>[];
 		double lastBit = -1.0;
-		List<PacketBlock> t13227_l = document.blocks;
-		int t13228_n = t13227_l.length;
-		for (int t13229_i = 0; t13229_i < t13228_n; t13229_i++) {
-			PacketBlock block = t13227_l[t13229_i];
+		List<PacketBlock> t13372_l = document.blocks;
+		int t13373_n = t13372_l.length;
+		for (int t13374_i = 0; t13374_i < t13373_n; t13374_i++) {
+			PacketBlock block = t13372_l[t13374_i];
 			{
 				double start = block.start ?? (lastBit + 1.0);
 				double end = block.end ?? ((start + (block.bits ?? 1.0)) - 1.0);
@@ -52,19 +52,19 @@ abstract final class PacketAnimation {
 		}
 		double? narrowest = null;
 		double? widest = null;
-		List<(double, double)> t13230_l = fields;
-		int t13231_n = t13230_l.length;
-		for (int t13232_i = 0; t13232_i < t13231_n; t13232_i++) {
-			(double, double) t13233_e = t13230_l[t13232_i];
-			double start = t13233_e.$1;
-			double end = t13233_e.$2;
+		List<(double, double)> t13375_l = fields;
+		int t13376_n = t13375_l.length;
+		for (int t13377_i = 0; t13377_i < t13376_n; t13377_i++) {
+			(double, double) t13378_e = t13375_l[t13377_i];
+			double start = t13378_e.$1;
+			double end = t13378_e.$2;
 			{
 				double width = (end - start) + 1.0;
 				if (width.isFinite) {
-					double? t13234_p;
-					narrowest = (((t13234_p = narrowest) != null) && (t13234_p! <= width)) ? t13234_p! : width;
-					double? t13235_p;
-					widest = (((t13235_p = widest) != null) && (t13235_p! >= width)) ? t13235_p! : width;
+					double? t13379_p;
+					narrowest = (((t13379_p = narrowest) != null) && (t13379_p! <= width)) ? t13379_p! : width;
+					double? t13380_p;
+					widest = (((t13380_p = widest) != null) && (t13380_p! >= width)) ? t13380_p! : width;
 				}
 			}
 		}
@@ -82,23 +82,23 @@ abstract final class PacketAnimation {
 	static AttentionPlace? place(PacketLayout layout, AnimationElement element) {
 		ShapeBounds? box = null;
 		ShapeBounds? anchor = null;
-		List<(String?, PacketBlockDrawing)> t13236_l = PacketAnimation.pieces(layout);
-		int t13237_n = t13236_l.length;
-		for (int t13238_i = 0; t13238_i < t13237_n; t13238_i++) {
-			(String?, PacketBlockDrawing) t13239_e = t13236_l[t13238_i];
-			String? id = t13239_e.$1;
-			PacketBlockDrawing block = t13239_e.$2;
+		List<(String?, PacketBlockDrawing)> t13381_l = PacketAnimation.pieces(layout);
+		int t13382_n = t13381_l.length;
+		for (int t13383_i = 0; t13383_i < t13382_n; t13383_i++) {
+			(String?, PacketBlockDrawing) t13384_e = t13381_l[t13383_i];
+			String? id = t13384_e.$1;
+			PacketBlockDrawing block = t13384_e.$2;
 			{
 				if (id == element.id) {
 					ShapeBounds piece = PacketAnimation.box(block!);
 					anchor = anchor ?? piece;
-					ShapeBounds? t13240_p;
-					box = ((t13240_p = box) != null) ? t13240_p!.union(piece) : piece;
+					ShapeBounds? t13385_p;
+					box = ((t13385_p = box) != null) ? t13385_p!.union(piece) : piece;
 				}
 			}
 		}
-		ShapeBounds? t13241_p;
-		return ((t13241_p = box) != null) ? (AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(t13241_p!, anchor!, null)) : null;
+		ShapeBounds? t13386_p;
+		return ((t13386_p = box) != null) ? (AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(t13386_p!, anchor!, null)) : null;
 	}
 
 	static ShapeBounds box(PacketBlockDrawing block) {
@@ -108,15 +108,15 @@ abstract final class PacketAnimation {
 	static List<(String?, PacketBlockDrawing)> pieces(PacketLayout layout) {
 		List<(String?, PacketBlockDrawing)> pieces = <(String?, PacketBlockDrawing)>[];
 		List<(double, double)> fields = layout.fields;
-		List<List<PacketBlockDrawing>> t13242_l = layout.words;
-		int t13243_n = t13242_l.length;
-		for (int t13244_i = 0; t13244_i < t13243_n; t13244_i++) {
-			List<PacketBlockDrawing> word = t13242_l[t13244_i];
+		List<List<PacketBlockDrawing>> t13387_l = layout.words;
+		int t13388_n = t13387_l.length;
+		for (int t13389_i = 0; t13389_i < t13388_n; t13389_i++) {
+			List<PacketBlockDrawing> word = t13387_l[t13389_i];
 			{
-				List<PacketBlockDrawing> t13245_l = word;
-				int t13246_n = t13245_l.length;
-				for (int t13247_i = 0; t13247_i < t13246_n; t13247_i++) {
-					PacketBlockDrawing block = t13245_l[t13247_i];
+				List<PacketBlockDrawing> t13390_l = word;
+				int t13391_n = t13390_l.length;
+				for (int t13392_i = 0; t13392_i < t13391_n; t13392_i++) {
+					PacketBlockDrawing block = t13390_l[t13392_i];
 					{
 						int index = PacketAnimation.fieldOf(fields, block.start);
 						pieces.add(((index < 0) ? null : PacketAnimation.fieldId(index), block));

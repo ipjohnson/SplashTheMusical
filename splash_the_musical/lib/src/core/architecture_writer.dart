@@ -28,10 +28,10 @@ abstract final class ArchitectureWriter {
 			ArchitectureWriter.checkLine((CharSpan.indexOfAnyCharSpanCharChar(chars(accDescr!), 0, accDescr!.length, 13, 10) < 0) ? "accDescr: ${accDescr!}" : "accDescr {\n${accDescr!}\n}", accDescr!, 14);
 		}
 		PreambleWriter.writeAccessibility(body, document, "    ");
-		List<ArchitectureGroup> t7071_l = document.groups;
-		int t7072_n = t7071_l.length;
-		for (int t7073_i = 0; t7073_i < t7072_n; t7073_i++) {
-			ArchitectureGroup group = t7071_l[t7073_i];
+		List<ArchitectureGroup> t7123_l = document.groups;
+		int t7124_n = t7123_l.length;
+		for (int t7125_i = 0; t7125_i < t7124_n; t7125_i++) {
+			ArchitectureGroup group = t7123_l[t7125_i];
 			{
 				(((body..write("    " ?? "")))..write("group " ?? ""));
 				ArchitectureWriter.writeId(body, group.id, (group.icon != null) ? "(" : ((group.title != null) ? "[" : ((group.parent != null) ? " " : "\n")));
@@ -40,10 +40,10 @@ abstract final class ArchitectureWriter {
 				ArchitectureWriter.writeParent(body, group.parent);
 			}
 		}
-		List<ArchitectureService> t7074_l = document.services;
-		int t7075_n = t7074_l.length;
-		for (int t7076_i = 0; t7076_i < t7075_n; t7076_i++) {
-			ArchitectureService service = t7074_l[t7076_i];
+		List<ArchitectureService> t7126_l = document.services;
+		int t7127_n = t7126_l.length;
+		for (int t7128_i = 0; t7128_i < t7127_n; t7128_i++) {
+			ArchitectureService service = t7126_l[t7128_i];
 			{
 				(((body..write("    " ?? "")))..write("service " ?? ""));
 				ArchitectureWriter.writeId(body, service.id, (service.icon != null) ? "(" : ((service.title != null) ? "[" : " "));
@@ -59,28 +59,28 @@ abstract final class ArchitectureWriter {
 				ArchitectureWriter.writeParent(body, service.parent);
 			}
 		}
-		List<ArchitectureJunction> t7077_l = document.junctions;
-		int t7078_n = t7077_l.length;
-		for (int t7079_i = 0; t7079_i < t7078_n; t7079_i++) {
-			ArchitectureJunction junction = t7077_l[t7079_i];
+		List<ArchitectureJunction> t7129_l = document.junctions;
+		int t7130_n = t7129_l.length;
+		for (int t7131_i = 0; t7131_i < t7130_n; t7131_i++) {
+			ArchitectureJunction junction = t7129_l[t7131_i];
 			{
 				(((body..write("    " ?? "")))..write("junction " ?? ""));
 				ArchitectureWriter.writeId(body, junction.id, (junction.parent != null) ? " " : "\n");
 				ArchitectureWriter.writeParent(body, junction.parent);
 			}
 		}
-		List<ArchitectureEdge> t7080_l = document.edges;
-		int t7081_n = t7080_l.length;
-		for (int t7082_i = 0; t7082_i < t7081_n; t7082_i++) {
-			ArchitectureEdge edge = t7080_l[t7082_i];
+		List<ArchitectureEdge> t7132_l = document.edges;
+		int t7133_n = t7132_l.length;
+		for (int t7134_i = 0; t7134_i < t7133_n; t7134_i++) {
+			ArchitectureEdge edge = t7132_l[t7134_i];
 			{
 				ArchitectureWriter.writeEdge(body, edge);
 			}
 		}
-		List<ArchitectureAlignment> t7083_l = document.alignments;
-		int t7084_n = t7083_l.length;
-		for (int t7085_i = 0; t7085_i < t7084_n; t7085_i++) {
-			ArchitectureAlignment alignment = t7083_l[t7085_i];
+		List<ArchitectureAlignment> t7135_l = document.alignments;
+		int t7136_n = t7135_l.length;
+		for (int t7137_i = 0; t7137_i < t7136_n; t7137_i++) {
+			ArchitectureAlignment alignment = t7135_l[t7137_i];
 			{
 				if (alignment.members.length < 2) {
 					throw ArgumentError("ArgumentException: An align statement needs at least two members.");
@@ -170,8 +170,8 @@ abstract final class ArchitectureWriter {
 			return;
 		}
 		List<String?> forms = <String?>["[${title!}]", "[\"${StringReplace.replaceStringStringString(title!, "\"", "\\\"")}\"]", "['${StringReplace.replaceStringStringString(title!, "'", "\\'")}']"];
-		int t7087_p;
-		for (int i = ((title!.length > 0) && (((t7087_p = title!.codeUnitAt(0)) == 34) || (t7087_p == 39))) ? 1 : 0; i < forms.length; i++) {
+		int t7139_p;
+		for (int i = ((title!.length > 0) && (((t7139_p = title!.codeUnitAt(0)) == 34) || (t7139_p == 39))) ? 1 : 0; i < forms.length; i++) {
 			if (ArchitectureWriter.readsBack(forms[i]!, title!)) {
 				(body..write(forms[i]! ?? ""));
 				return;
@@ -187,11 +187,11 @@ abstract final class ArchitectureWriter {
 		PooledChars read = PooledChars.ofInt(text.length);
 		try {
 			ArchitectureParser.readTitle(chars(text), 0, text.length, read);
-			int t7092_p = read.asSpan();
-			Uint16List t7089_a = read._items ?? emptyU16;
-			int t7090_o = t7092_p ~/ 67108864;
-			int t7091_n = t7092_p % 67108864;
-			return CharSpan.sequenceEqual(t7089_a, t7090_o, t7091_n, chars(title), 0, title.length);
+			int t7144_p = read.asSpan();
+			Uint16List t7141_a = read._items ?? emptyU16;
+			int t7142_o = t7144_p ~/ 67108864;
+			int t7143_n = t7144_p % 67108864;
+			return CharSpan.sequenceEqual(t7141_a, t7142_o, t7143_n, chars(title), 0, title.length);
 		} finally {
 			read.dispose();
 		}
@@ -199,10 +199,10 @@ abstract final class ArchitectureWriter {
 
 	static void writeString(StringBuffer body, String value) {
 		(body..writeCharCode(34));
-		String t7093_l = value;
-		int t7094_n = t7093_l.length;
-		for (int t7095_i = 0; t7095_i < t7094_n; t7095_i++) {
-			int c = t7093_l.codeUnitAt(t7095_i);
+		String t7145_l = value;
+		int t7146_n = t7145_l.length;
+		for (int t7147_i = 0; t7147_i < t7146_n; t7147_i++) {
+			int c = t7145_l.codeUnitAt(t7147_i);
 			{
 				if (c == 34) {
 					(body..write("\\\"" ?? ""));
@@ -233,15 +233,15 @@ abstract final class ArchitectureWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t7101_b = length != statement.length;
-			if (!t7101_b) {
-				int t7100_p = read.asSpan();
-				Uint16List t7097_a = read._items ?? emptyU16;
-				int t7098_o = t7100_p ~/ 67108864;
-				int t7099_n = t7100_p % 67108864;
-				t7101_b = !CharSpan.sequenceEqual(t7097_a, t7098_o, t7099_n, chars(value), 0, value.length);
+			bool t7153_b = length != statement.length;
+			if (!t7153_b) {
+				int t7152_p = read.asSpan();
+				Uint16List t7149_a = read._items ?? emptyU16;
+				int t7150_o = t7152_p ~/ 67108864;
+				int t7151_n = t7152_p % 67108864;
+				t7153_b = !CharSpan.sequenceEqual(t7149_a, t7150_o, t7151_n, chars(value), 0, value.length);
 			}
-			if (t7101_b) {
+			if (t7153_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {
@@ -254,16 +254,16 @@ abstract final class ArchitectureWriter {
 		PooledChars restored = PooledChars.ofInt(text.length + 1);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t7106_p = prepared.asSpan();
-			Uint16List t7103_a = prepared._items ?? emptyU16;
-			int t7104_o = t7106_p ~/ 67108864;
-			int t7105_n = t7106_p % 67108864;
-			FlowchartText.restore(t7103_a, t7104_o, t7105_n, restored);
-			int t7110_p = restored.asSpan();
-			Uint16List t7107_a = restored._items ?? emptyU16;
-			int t7108_o = t7110_p ~/ 67108864;
-			int t7109_n = t7110_p % 67108864;
-			return CharSpan.sequenceEqual(t7107_a, t7108_o, t7109_n, chars("${text}\n"), 0, "${text}\n".length);
+			int t7158_p = prepared.asSpan();
+			Uint16List t7155_a = prepared._items ?? emptyU16;
+			int t7156_o = t7158_p ~/ 67108864;
+			int t7157_n = t7158_p % 67108864;
+			FlowchartText.restore(t7155_a, t7156_o, t7157_n, restored);
+			int t7162_p = restored.asSpan();
+			Uint16List t7159_a = restored._items ?? emptyU16;
+			int t7160_o = t7162_p ~/ 67108864;
+			int t7161_n = t7162_p % 67108864;
+			return CharSpan.sequenceEqual(t7159_a, t7160_o, t7161_n, chars("${text}\n"), 0, "${text}\n".length);
 		} finally {
 			prepared.dispose();
 			restored.dispose();

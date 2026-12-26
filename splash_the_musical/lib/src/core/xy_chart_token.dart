@@ -38,7 +38,7 @@ final class XyChartToken {
 	}
 
 	bool get isAlphaNum {
-		int t17848_p;
-		return ((t17848_p = this.kind) >= 24) && (t17848_p <= 33);
+		int t18015_p;
+		return ((t18015_p = this.kind) >= 24) && (t18015_p <= 33);
 	}
 }

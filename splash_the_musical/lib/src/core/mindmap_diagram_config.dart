@@ -29,16 +29,16 @@ final class MindmapDiagramConfig {
 
 	static MindmapDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		MindmapDiagramConfig t6000_new = MindmapDiagramConfig();
-		t6000_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6000_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6000_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6000_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6000_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6000_new.colorBy = ConfigValues.readString(mapping.getItem("colorBy"));
-		t6000_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
-		t6000_new.maxNodeWidth = ConfigValues.readNumber(mapping.getItem("maxNodeWidth"));
-		t6000_new.layoutAlgorithm = ConfigValues.readString(mapping.getItem("layoutAlgorithm"));
-		return t6000_new;
+		MindmapDiagramConfig t6040_new = MindmapDiagramConfig();
+		t6040_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6040_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6040_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6040_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6040_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6040_new.colorBy = ConfigValues.readString(mapping.getItem("colorBy"));
+		t6040_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
+		t6040_new.maxNodeWidth = ConfigValues.readNumber(mapping.getItem("maxNodeWidth"));
+		t6040_new.layoutAlgorithm = ConfigValues.readString(mapping.getItem("layoutAlgorithm"));
+		return t6040_new;
 	}
 }

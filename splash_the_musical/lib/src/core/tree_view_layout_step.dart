@@ -59,9 +59,9 @@ abstract final class TreeViewLayoutStep {
 			row.owner = owner;
 			rows.add(row);
 			parts.add(row);
-			TreeViewLine t16039_new = TreeViewLine(indent - rowIndent, y + (height / 2.0), indent, y + (height / 2.0));
-			t16039_new.owner = owner;
-			parts.add(t16039_new);
+			TreeViewLine t16208_new = TreeViewLine(indent - rowIndent, y + (height / 2.0), indent, y + (height / 2.0));
+			t16208_new.owner = owner;
+			parts.add(t16208_new);
 			totalWidth = math.max(totalWidth, indent + width);
 			totalHeight += height;
 			return row;
@@ -75,9 +75,9 @@ abstract final class TreeViewLayoutStep {
 				TreeViewLayoutStepRow drawn = draw(child, stack_.count + 1);
 				if (frame[0]!.$3 == (frame[0]!.$2.length - 1)) {
 					TreeViewBox box = frame[0]!.$1.box;
-					TreeViewLine t16040_new = TreeViewLine(box.x + paddingX, box.y + box.height, box.x + paddingX, (drawn.box.y + (drawn.box.height / 2.0)) + (lineThickness / 2.0));
-					t16040_new.owner = drawn.owner;
-					parts.add(t16040_new);
+					TreeViewLine t16209_new = TreeViewLine(box.x + paddingX, box.y + box.height, box.x + paddingX, (drawn.box.y + (drawn.box.height / 2.0)) + (lineThickness / 2.0));
+					t16209_new.owner = drawn.owner;
+					parts.add(t16209_new);
 				}
 				stack_.push((frame[0]!.$1, frame[0]!.$2, frame[0]!.$3 + 1));
 				stack_.push((drawn, child.children, 0));
@@ -91,10 +91,10 @@ abstract final class TreeViewLayoutStep {
 		}
 		double descriptionX = labelRight + 16.0;
 		FontSpec descriptionFont = FontSpec.ofStringDoubleIntFontStyle(family, fontSize, 400, 1);
-		List<TreeViewLayoutStepRow> t16041_l = rows;
-		int t16042_n = t16041_l.length;
-		for (int t16043_i = 0; t16043_i < t16042_n; t16043_i++) {
-			TreeViewLayoutStepRow row = t16041_l[t16043_i];
+		List<TreeViewLayoutStepRow> t16210_l = rows;
+		int t16211_n = t16210_l.length;
+		for (int t16212_i = 0; t16212_i < t16211_n; t16212_i++) {
+			TreeViewLayoutStepRow row = t16210_l[t16212_i];
 			{
 				String? description = null;
 				if (((description = (row.node == null) ? null : row.node!.description) != null) && (description!.length > 0)) {
@@ -106,10 +106,10 @@ abstract final class TreeViewLayoutStep {
 				}
 			}
 		}
-		List<TreeViewLayoutStepRow> t16046_l = rows;
-		int t16047_n = t16046_l.length;
-		for (int t16048_i = 0; t16048_i < t16047_n; t16048_i++) {
-			TreeViewLayoutStepRow row = t16046_l[t16048_i];
+		List<TreeViewLayoutStepRow> t16215_l = rows;
+		int t16216_n = t16215_l.length;
+		for (int t16217_i = 0; t16217_i < t16216_n; t16217_i++) {
+			TreeViewLayoutStepRow row = t16215_l[t16217_i];
 			{
 				if (row.highlighted) {
 					double rectWidth = (totalWidth - row.box.x) + 8.0;
@@ -120,16 +120,16 @@ abstract final class TreeViewLayoutStep {
 		}
 		for (int i = 0; i < parts.length; i++) {
 			TreeViewLayoutStepRow? row = null;
-			TreeViewPart t16049_p;
-			if ((row = ((t16049_p = parts[i]) is TreeViewLayoutStepRow) ? (t16049_p as TreeViewLayoutStepRow?) : null) != null) {
+			TreeViewPart t16218_p;
+			if ((row = ((t16218_p = parts[i]) is TreeViewLayoutStepRow) ? (t16218_p as TreeViewLayoutStepRow?) : null) != null) {
 				parts[i] = row!.finish(measurer, family, fontSize, descriptionX);
 			}
 		}
 		SvgViewBox viewBox = SvgViewBox.ofDoubleDoubleDoubleDouble(-(lineThickness / 2.0), 0.0, totalWidth, totalHeight);
-		TreeViewLayout t16050_new = TreeViewLayout(totalWidth, (!(tree.useMaxWidth ?? true)) ? totalHeight : null, viewBox);
-		t16050_new.parts = parts;
-		t16050_new.lineThickness = lineThickness;
-		return t16050_new;
+		TreeViewLayout t16219_new = TreeViewLayout(totalWidth, (!(tree.useMaxWidth ?? true)) ? totalHeight : null, viewBox);
+		t16219_new.parts = parts;
+		t16219_new.lineThickness = lineThickness;
+		return t16219_new;
 	}
 
 	static TreeViewBox box(ITextMeasurer measurer, String text, FontSpec font, double x, double y) {
@@ -144,13 +144,13 @@ abstract final class TreeViewLayoutStep {
 		double top = ((baseline - (metrics.ascent + 0.5).floorToDouble()) * 64.0).floorToDouble() / 64.0;
 		double bottom = ((baseline + (metrics.descent + 0.5).floorToDouble()) * 64.0).ceilToDouble() / 64.0;
 		FontTableTextMeasurer? inkMeasurer = null;
-		TextInk? t16051_p = null;
-		if (((inkMeasurer = measurer is FontTableTextMeasurer ? measurer as FontTableTextMeasurer : null) != null) && ((t16051_p = inkMeasurer!.ink(chars(text), 0, text.length, font)) != null)) {
+		TextInk? t16220_p = null;
+		if (((inkMeasurer = measurer is FontTableTextMeasurer ? measurer as FontTableTextMeasurer : null) != null) && ((t16220_p = inkMeasurer!.ink(chars(text), 0, text.length, font)) != null)) {
 			double line = (baseline * 64.0).floorToDouble() / 64.0;
-			left = math.min(left, x + t16051_p!.left);
-			right = math.max(right, x + t16051_p!.right);
-			top = math.min(top, line + t16051_p!.top);
-			bottom = math.max(bottom, line + t16051_p!.bottom);
+			left = math.min(left, x + t16220_p!.left);
+			right = math.max(right, x + t16220_p!.right);
+			top = math.min(top, line + t16220_p!.top);
+			bottom = math.max(bottom, line + t16220_p!.bottom);
 		}
 		return TreeViewBox.ofDoubleDoubleDoubleDouble(left, top, right - left, bottom - top);
 	}
@@ -164,9 +164,9 @@ abstract final class TreeViewLayoutStep {
 	}
 
 	static MermaidIcon icon(String name, String node, DiagramRenderContext context) {
-		(String, String) t16052_t = IconRegistry.split(name) ?? ("mermaid-treeview", name);
-		String? prefix = t16052_t.$1;
-		String? icon = t16052_t.$2;
+		(String, String) t16221_t = IconRegistry.split(name) ?? ("mermaid-treeview", name);
+		String? prefix = t16221_t.$1;
+		String? icon = t16221_t.$2;
 		MermaidIcon? found = context.icons.getIcon("${prefix!}:${icon!}") ?? ((prefix! == "mermaid-treeview") ? TreeViewIcons.pack.getIcon(icon!) : null);
 		if (found != null) {
 			return found!;

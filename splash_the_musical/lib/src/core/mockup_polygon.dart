@@ -33,8 +33,8 @@ final class MockupPolygon implements ISvgValue {
 	bool tryFormat(Uint16List destination_a, int destination_o, int destination_n, Int32List written) {
 		SvgText text = SvgText.ofCharSpan(destination_a, destination_o, destination_n);
 		for (int i = 0; (i + 1) < this.count; i += 2) {
-			Uint16List t20049_a = chars((i == 0) ? "M" : " L");
-			text.appendCharSpan(t20049_a, 0, t20049_a.length);
+			Uint16List t20760_a = chars((i == 0) ? "M" : " L");
+			text.appendCharSpan(t20760_a, 0, t20760_a.length);
 			text.appendDouble(this.points[i]);
 			text.appendCharSpan(chars(" "), 0, 1);
 			text.appendDouble(this.points[i + 1]);

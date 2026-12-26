@@ -14,10 +14,10 @@ abstract final class SwimlaneLayout {
 
 	static void run(SwimlaneGraph layout, SwimlaneOptions options) {
 		SwimlaneLayout.placeTopToBottom(layout, options);
-		List<SwimlaneEdge> t1948_l = layout.edges;
-		int t1949_n = t1948_l.length;
-		for (int t1950_i = 0; t1950_i < t1949_n; t1950_i++) {
-			SwimlaneEdge edge = t1948_l[t1950_i];
+		List<SwimlaneEdge> t1949_l = layout.edges;
+		int t1950_n = t1949_l.length;
+		for (int t1951_i = 0; t1951_i < t1950_n; t1951_i++) {
+			SwimlaneEdge edge = t1949_l[t1951_i];
 			{
 				edge.points = null;
 			}
@@ -32,10 +32,10 @@ abstract final class SwimlaneLayout {
 		}
 		List<SwimlaneNode> nodes = layout.nodes;
 		List<SwimlaneEdge> edges = layout.edges;
-		List<SwimlaneEdge> t1951_l = edges;
-		int t1952_n = t1951_l.length;
-		for (int t1953_i = 0; t1953_i < t1952_n; t1953_i++) {
-			SwimlaneEdge edge = t1951_l[t1953_i];
+		List<SwimlaneEdge> t1952_l = edges;
+		int t1953_n = t1952_l.length;
+		for (int t1954_i = 0; t1954_i < t1953_n; t1954_i++) {
+			SwimlaneEdge edge = t1952_l[t1954_i];
 			{
 				List<SwimlanePoint>? points = null;
 				if ((!edge.isLayoutOnly) && (((points = edge.points) != null) && (points!.length >= 2))) {
@@ -78,32 +78,32 @@ abstract final class SwimlaneLayout {
 		PhaseGraph g0 = PhaseGraph.normalize(g);
 		List<String>? laneOrder = options.automaticLaneOrdering ? SwimlaneOrdering.optimizeTopLaneOrder(g0) : null;
 		PhaseGraph acyclic = SwimlaneLayering.removeCycles(g0);
-		(List<List<String>>, Map<String, int>) t1956_t = options.ignoreCrossLaneEdges ? SwimlaneLayering.laneAwareCompact(acyclic, options.direction) : SwimlaneLayering.gravity(acyclic, options.optimizeRanksByCrossings);
-		List<List<String>>? layering = t1956_t.$1;
-		Map<String, int>? rankOf = t1956_t.$2;
-		(List<List<String>>, PhaseGraph) t1957_t = SwimlaneLayering.makeProper(layering!, rankOf!, acyclic);
-		List<List<String>>? properLayers = t1957_t.$1;
-		PhaseGraph? withDummies = t1957_t.$2;
+		(List<List<String>>, Map<String, int>) t1957_t = options.ignoreCrossLaneEdges ? SwimlaneLayering.laneAwareCompact(acyclic, options.direction) : SwimlaneLayering.gravity(acyclic, options.optimizeRanksByCrossings);
+		List<List<String>>? layering = t1957_t.$1;
+		Map<String, int>? rankOf = t1957_t.$2;
+		(List<List<String>>, PhaseGraph) t1958_t = SwimlaneLayering.makeProper(layering!, rankOf!, acyclic);
+		List<List<String>>? properLayers = t1958_t.$1;
+		PhaseGraph? withDummies = t1958_t.$2;
 		List<List<String>> ordered = SwimlaneOrdering.orderLayers(properLayers!, withDummies!, laneOrder);
-		(Map<String, double>, Map<String, double>) t1958_t = SwimlaneCoordinates.assign(ordered, withDummies!, options, laneOrder);
-		Map<String, double>? x = t1958_t.$1;
-		Map<String, double>? y = t1958_t.$2;
+		(Map<String, double>, Map<String, double>) t1959_t = SwimlaneCoordinates.assign(ordered, withDummies!, options, laneOrder);
+		Map<String, double>? x = t1959_t.$1;
+		Map<String, double>? y = t1959_t.$2;
 		SwimlaneLayout.writeBack(g, ordered, x!, y!, options);
 	}
 
 	static bool transform(SwimlaneGraph layout, SwimlaneOptions options) {
 		bool hasContent = SwimlaneDirections.hasContent(layout.nodes);
-		String t1959_s;
-		return (((t1959_s = options.direction) == "LR") || (t1959_s == "RL")) ? ((!hasContent) || SwimlaneDirections.applyLeftToRight(layout, options.direction)) : ((t1959_s == "BT") ? ((!hasContent) || SwimlaneDirections.applyBottomToTop(layout)) : true);
+		String t1960_s;
+		return (((t1960_s = options.direction) == "LR") || (t1960_s == "RL")) ? ((!hasContent) || SwimlaneDirections.applyLeftToRight(layout, options.direction)) : ((t1960_s == "BT") ? ((!hasContent) || SwimlaneDirections.applyBottomToTop(layout)) : true);
 	}
 
 	static PhaseGraph graphView(SwimlaneGraph layout) {
 		Map<String, SwimlaneNode> nodeById = <String, SwimlaneNode>{};
 		List<String> order = <String>[];
-		List<SwimlaneNode> t1960_l = layout.nodes;
-		int t1961_n = t1960_l.length;
-		for (int t1962_i = 0; t1962_i < t1961_n; t1962_i++) {
-			SwimlaneNode node = t1960_l[t1962_i];
+		List<SwimlaneNode> t1961_l = layout.nodes;
+		int t1962_n = t1961_l.length;
+		for (int t1963_i = 0; t1963_i < t1962_n; t1963_i++) {
+			SwimlaneNode node = t1961_l[t1963_i];
 			{
 				if (node.isEdgeLabel) {
 					continue;
@@ -115,10 +115,10 @@ abstract final class SwimlaneLayout {
 			}
 		}
 		List<PhaseEdge> edges = <PhaseEdge>[];
-		List<SwimlaneEdge> t1963_l = layout.edges;
-		int t1964_n = t1963_l.length;
-		for (int t1965_i = 0; t1965_i < t1964_n; t1965_i++) {
-			SwimlaneEdge e = t1963_l[t1965_i];
+		List<SwimlaneEdge> t1964_l = layout.edges;
+		int t1965_n = t1964_l.length;
+		for (int t1966_i = 0; t1966_i < t1965_n; t1966_i++) {
+			SwimlaneEdge e = t1964_l[t1966_i];
 			{
 				if (((((e.start ?? "").isEmpty) || ((e.end ?? "").isEmpty)) || e.isLayoutOnly) || (e.start! == e.end!)) {
 					continue;
@@ -132,23 +132,23 @@ abstract final class SwimlaneLayout {
 				nodes.add(layout.nodes[i].id);
 			}
 		}
-		List<SwimlaneNode> t1966_l = layout.nodes;
-		int t1967_n = t1966_l.length;
-		for (int t1968_i = 0; t1968_i < t1967_n; t1968_i++) {
-			SwimlaneNode n = t1966_l[t1968_i];
+		List<SwimlaneNode> t1967_l = layout.nodes;
+		int t1968_n = t1967_l.length;
+		for (int t1969_i = 0; t1969_i < t1968_n; t1969_i++) {
+			SwimlaneNode n = t1967_l[t1969_i];
 			{
 				if ((!n.isEdgeLabel) && (!n.isGroup)) {
 					nodes.add(n.id);
 				}
 			}
 		}
-		PhaseGraph t1969_new = PhaseGraph();
-		t1969_new.nodes = nodes;
-		t1969_new.edges = edges;
-		t1969_new.layout = layout;
-		t1969_new.nodeById = nodeById;
-		t1969_new.nodeOrder = order;
-		return t1969_new;
+		PhaseGraph t1970_new = PhaseGraph();
+		t1970_new.nodes = nodes;
+		t1970_new.edges = edges;
+		t1970_new.layout = layout;
+		t1970_new.nodeById = nodeById;
+		t1970_new.nodeOrder = order;
+		return t1970_new;
 	}
 
 	static double topLaneHorizontalPadding(SwimlaneNode lane) {
@@ -159,10 +159,10 @@ abstract final class SwimlaneLayout {
 		SwimlaneGraph layout = g.layout;
 		for (int layerIndex = 0; layerIndex < layers.length; layerIndex++) {
 			int orderIndex = 0;
-			List<String> t1970_l = layers[layerIndex];
-			int t1971_n = t1970_l.length;
-			for (int t1972_i = 0; t1972_i < t1971_n; t1972_i++) {
-				String id = t1970_l[t1972_i];
+			List<String> t1971_l = layers[layerIndex];
+			int t1972_n = t1971_l.length;
+			for (int t1973_i = 0; t1973_i < t1972_n; t1973_i++) {
+				String id = t1971_l[t1973_i];
 				{
 					List<SwimlaneNode?> node = List<SwimlaneNode?>.filled(1, null);
 					if (dictionaryTryGetValue<String, SwimlaneNode>(g.nodeById, id, node, null)) {
@@ -178,10 +178,10 @@ abstract final class SwimlaneLayout {
 			}
 		}
 		List<SwimlaneNode> allNodes = layout.nodes;
-		List<SwimlaneNode> t1973_l = allNodes;
-		int t1974_n = t1973_l.length;
-		for (int t1975_i = 0; t1975_i < t1974_n; t1975_i++) {
-			SwimlaneNode label = t1973_l[t1975_i];
+		List<SwimlaneNode> t1974_l = allNodes;
+		int t1975_n = t1974_l.length;
+		for (int t1976_i = 0; t1976_i < t1975_n; t1976_i++) {
+			SwimlaneNode label = t1974_l[t1976_i];
 			{
 				Float64List lx = Float64List(1);
 				Float64List ly = Float64List(1);
@@ -194,10 +194,10 @@ abstract final class SwimlaneLayout {
 		Map<String, SwimlaneLayoutBounds> groupBounds = <String, SwimlaneLayoutBounds>{};
 		SwimlaneLanes lanes = SwimlaneLanes(allNodes);
 		List<SwimlaneNode> topLevelGroups = <SwimlaneNode>[];
-		List<SwimlaneNode> t1976_l = SwimlaneLayout.groupsDeepestFirst(allNodes);
-		int t1977_n = t1976_l.length;
-		for (int t1978_i = 0; t1978_i < t1977_n; t1978_i++) {
-			SwimlaneNode group = t1976_l[t1978_i];
+		List<SwimlaneNode> t1977_l = SwimlaneLayout.groupsDeepestFirst(allNodes);
+		int t1978_n = t1977_l.length;
+		for (int t1979_i = 0; t1979_i < t1978_n; t1979_i++) {
+			SwimlaneNode group = t1977_l[t1979_i];
 			{
 				if (lanes.isLane(group.id)) {
 					topLevelGroups.add(group);
@@ -206,10 +206,10 @@ abstract final class SwimlaneLayout {
 				double maxX = double.negativeInfinity;
 				double minY = double.infinity;
 				double maxY = double.negativeInfinity;
-				List<SwimlaneNode> t1979_l = allNodes;
-				int t1980_n = t1979_l.length;
-				for (int t1981_i = 0; t1981_i < t1980_n; t1981_i++) {
-					SwimlaneNode child = t1979_l[t1981_i];
+				List<SwimlaneNode> t1980_l = allNodes;
+				int t1981_n = t1980_l.length;
+				for (int t1982_i = 0; t1982_i < t1981_n; t1982_i++) {
+					SwimlaneNode child = t1980_l[t1982_i];
 					{
 						if (child.parentId != group.id) {
 							continue;
@@ -253,10 +253,10 @@ abstract final class SwimlaneLayout {
 		double globalMinY = double.infinity;
 		double globalMaxY = double.negativeInfinity;
 		double maxPad = 0.0;
-		List<SwimlaneNode> t1982_l = topLevelGroups;
-		int t1983_n = t1982_l.length;
-		for (int t1984_i = 0; t1984_i < t1983_n; t1984_i++) {
-			SwimlaneNode lane = t1982_l[t1984_i];
+		List<SwimlaneNode> t1983_l = topLevelGroups;
+		int t1984_n = t1983_l.length;
+		for (int t1985_i = 0; t1985_i < t1984_n; t1985_i++) {
+			SwimlaneNode lane = t1983_l[t1985_i];
 			{
 				double pad = lane.padding ?? 20.0;
 				if (pad > maxPad) {
@@ -274,10 +274,10 @@ abstract final class SwimlaneLayout {
 		}
 		double laneHeight = math.max(0.0, globalMaxY - globalMinY) + (2.0 * math.max(maxPad, 36.0));
 		double centerY = (globalMinY + globalMaxY) / 2.0;
-		List<SwimlaneNode> t1985_l = topLevelGroups;
-		int t1986_n = t1985_l.length;
-		for (int t1987_i = 0; t1987_i < t1986_n; t1987_i++) {
-			SwimlaneNode lane = t1985_l[t1987_i];
+		List<SwimlaneNode> t1986_l = topLevelGroups;
+		int t1987_n = t1986_l.length;
+		for (int t1988_i = 0; t1988_i < t1987_n; t1988_i++) {
+			SwimlaneNode lane = t1986_l[t1988_i];
 			{
 				lane.y = centerY;
 				lane.height = laneHeight;
@@ -289,10 +289,10 @@ abstract final class SwimlaneLayout {
 		List<String> laneIds = <String>[];
 		List<double> centers = <double>[];
 		List<double> baseWidths = <double>[];
-		List<SwimlaneNode> t1988_l = sortedLanes;
-		int t1989_n = t1988_l.length;
-		for (int t1990_i = 0; t1990_i < t1989_n; t1990_i++) {
-			SwimlaneNode lane = t1988_l[t1990_i];
+		List<SwimlaneNode> t1989_l = sortedLanes;
+		int t1990_n = t1989_l.length;
+		for (int t1991_i = 0; t1991_i < t1990_n; t1991_i++) {
+			SwimlaneNode lane = t1989_l[t1991_i];
 			{
 				List<SwimlaneLayoutBounds?> b = List<SwimlaneLayoutBounds?>.filled(1, null);
 				if (dictionaryTryGetValue<String, SwimlaneLayoutBounds>(groupBounds, lane.id, b, SwimlaneLayoutBounds())) {
@@ -329,10 +329,10 @@ abstract final class SwimlaneLayout {
 				laneWidths[laneIds[i]] = SwimlaneDirections.jsMax(baseWidths[i], w);
 			}
 		}
-		List<SwimlaneNode> t1991_l = topLevelGroups;
-		int t1992_n = t1991_l.length;
-		for (int t1993_i = 0; t1993_i < t1992_n; t1993_i++) {
-			SwimlaneNode lane = t1991_l[t1993_i];
+		List<SwimlaneNode> t1992_l = topLevelGroups;
+		int t1993_n = t1992_l.length;
+		for (int t1994_i = 0; t1994_i < t1993_n; t1994_i++) {
+			SwimlaneNode lane = t1992_l[t1994_i];
 			{
 				Float64List w = Float64List(1);
 				if (dictionaryTryGetValue<String, double>(laneWidths, lane.id, w, 0.0)) {
@@ -357,19 +357,19 @@ abstract final class SwimlaneLayout {
 			}
 			return depth;
 		}
-		List<SwimlaneNode> t1994_l = allNodes;
-		int t1995_n = t1994_l.length;
-		for (int t1996_i = 0; t1996_i < t1995_n; t1996_i++) {
-			SwimlaneNode node = t1994_l[t1996_i];
+		List<SwimlaneNode> t1995_l = allNodes;
+		int t1996_n = t1995_l.length;
+		for (int t1997_i = 0; t1997_i < t1996_n; t1997_i++) {
+			SwimlaneNode node = t1995_l[t1997_i];
 			{
 				byId[node.id] = node;
 			}
 		}
 		List<(SwimlaneNode, int)> groups = <(SwimlaneNode, int)>[];
-		List<SwimlaneNode> t1997_l = allNodes;
-		int t1998_n = t1997_l.length;
-		for (int t1999_i = 0; t1999_i < t1998_n; t1999_i++) {
-			SwimlaneNode n = t1997_l[t1999_i];
+		List<SwimlaneNode> t1998_l = allNodes;
+		int t1999_n = t1998_l.length;
+		for (int t2000_i = 0; t2000_i < t1999_n; t2000_i++) {
+			SwimlaneNode n = t1998_l[t2000_i];
 			{
 				if (n.isGroup) {
 					groups.add((n, depthFn(n)));
@@ -378,12 +378,12 @@ abstract final class SwimlaneLayout {
 		}
 		JsSort.sort<(SwimlaneNode, int)>(groups, ((SwimlaneNode, int) a, (SwimlaneNode, int) b) => (b.$2 - a.$2).toDouble());
 		List<SwimlaneNode> deepestFirst = <SwimlaneNode>[];
-		List<(SwimlaneNode, int)> t2000_l = groups;
-		int t2001_n = t2000_l.length;
-		for (int t2002_i = 0; t2002_i < t2001_n; t2002_i++) {
-			(SwimlaneNode, int) t2003_e = t2000_l[t2002_i];
-			SwimlaneNode entry_1 = t2003_e.$1;
-			int entry_2 = t2003_e.$2;
+		List<(SwimlaneNode, int)> t2001_l = groups;
+		int t2002_n = t2001_l.length;
+		for (int t2003_i = 0; t2003_i < t2002_n; t2003_i++) {
+			(SwimlaneNode, int) t2004_e = t2001_l[t2003_i];
+			SwimlaneNode entry_1 = t2004_e.$1;
+			int entry_2 = t2004_e.$2;
 			{
 				deepestFirst.add(entry_1);
 			}

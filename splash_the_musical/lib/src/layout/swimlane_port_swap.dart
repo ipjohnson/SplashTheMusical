@@ -6,13 +6,13 @@ abstract final class SwimlanePortSwap {
 	static final Float64List TryDeltas = Float64List.fromList([0.0, 8.0, -8.0, 16.0, -16.0]);
 
 	static void portSwapToLShape(List<SwimlaneEdge> edges, List<SwimlaneNode> nodes) {
-		(Map<String, SwimlaneNodeBounds>, List<SwimlaneRectEntry>) t2571_t = SwimlaneGeometry.collectRealNodeBounds(nodes);
-		Map<String, SwimlaneNodeBounds>? nodeInfoById = t2571_t.$1;
-		List<SwimlaneRectEntry>? realNodeRects = t2571_t.$2;
-		List<SwimlaneEdge> t2572_l = edges;
-		int t2573_n = t2572_l.length;
-		for (int t2574_i = 0; t2574_i < t2573_n; t2574_i++) {
-			SwimlaneEdge edge = t2572_l[t2574_i];
+		(Map<String, SwimlaneNodeBounds>, List<SwimlaneRectEntry>) t2572_t = SwimlaneGeometry.collectRealNodeBounds(nodes);
+		Map<String, SwimlaneNodeBounds>? nodeInfoById = t2572_t.$1;
+		List<SwimlaneRectEntry>? realNodeRects = t2572_t.$2;
+		List<SwimlaneEdge> t2573_l = edges;
+		int t2574_n = t2573_l.length;
+		for (int t2575_i = 0; t2575_i < t2574_n; t2575_i++) {
+			SwimlaneEdge edge = t2573_l[t2575_i];
 			{
 				List<SwimlanePoint>? pts = null;
 				if (edge.isLayoutOnly || (!(((pts = edge.points) != null) && (pts!.length >= 4)))) {
@@ -39,11 +39,11 @@ abstract final class SwimlanePortSwap {
 				}
 				List<SwimlanePoint>? newPts = null;
 				SwimlaneRect srcRect = srcInfo.rect;
-				Float64List t2579_a = SwimlanePortSwap.TryDeltas;
-				int t2580_o = 0;
-				int t2581_n = SwimlanePortSwap.TryDeltas.length;
-				for (int t2582_i = 0; t2582_i < t2581_n; t2582_i++) {
-					double delta = t2579_a[t2580_o + t2582_i];
+				Float64List t2580_a = SwimlanePortSwap.TryDeltas;
+				int t2581_o = 0;
+				int t2582_n = SwimlanePortSwap.TryDeltas.length;
+				for (int t2583_i = 0; t2583_i < t2582_n; t2583_i++) {
+					double delta = t2580_a[t2581_o + t2583_i];
 					{
 						SwimlanePoint np0;
 						SwimlanePoint np1;

@@ -23,16 +23,16 @@ final class TreemapParser {
 	PooledChars _restored = PooledChars();
 
 	TreemapParser.ofCharSpanTreemapTokenSpanDiagramParseContextTreemapDocument(Uint16List text_a, int text_o, int text_n, List<TreemapToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, TreemapDocument document) {
-		int t16361_o = text_o;
-		int t16362_n = text_n;
+		int t16530_o = text_o;
+		int t16531_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t16361_o;
-		this._text_n = t16362_n;
-		int t16363_o = tokens_o;
-		int t16364_n = tokens_n;
+		this._text_o = t16530_o;
+		this._text_n = t16531_n;
+		int t16532_o = tokens_o;
+		int t16533_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t16363_o;
-		this._tokens_n = t16364_n;
+		this._tokens_o = t16532_o;
+		this._tokens_n = t16533_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanResourceLimits(text_a, text_o, text_n, context.limits);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -73,42 +73,42 @@ final class TreemapParser {
 		PooledList<TreemapToken> tokens = PooledList<TreemapToken>.ofInt(32);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t16369_p = text.asSpan();
-			Uint16List t16366_a = text._items ?? emptyU16;
-			int t16367_o = t16369_p ~/ 67108864;
-			int t16368_n = t16369_p % 67108864;
-			String? lexerError = TreemapLexer.lex(t16366_a, t16367_o, t16368_n, tokens);
+			int t16538_p = text.asSpan();
+			Uint16List t16535_a = text._items ?? emptyU16;
+			int t16536_o = t16538_p ~/ 67108864;
+			int t16537_n = t16538_p % 67108864;
+			String? lexerError = TreemapLexer.lex(t16535_a, t16536_o, t16537_n, tokens);
 			TreemapDocument document = TreemapDocument();
-			int t16373_p = text.asSpan();
-			Uint16List t16370_a = text._items ?? emptyU16;
-			int t16371_o = t16373_p ~/ 67108864;
-			int t16372_n = t16373_p % 67108864;
-			int t16377_p = tokens.asSpan();
-			List<TreemapToken?> t16374_a = tokens._items ?? (const <TreemapToken?>[]);
-			int t16375_o = t16377_p ~/ 67108864;
-			int t16376_n = t16377_p % 67108864;
-			TreemapParser parser = TreemapParser.ofCharSpanTreemapTokenSpanDiagramParseContextTreemapDocument(t16370_a, t16371_o, t16372_n, t16374_a, t16375_o, t16376_n, context, document);
+			int t16542_p = text.asSpan();
+			Uint16List t16539_a = text._items ?? emptyU16;
+			int t16540_o = t16542_p ~/ 67108864;
+			int t16541_n = t16542_p % 67108864;
+			int t16546_p = tokens.asSpan();
+			List<TreemapToken?> t16543_a = tokens._items ?? (const <TreemapToken?>[]);
+			int t16544_o = t16546_p ~/ 67108864;
+			int t16545_n = t16546_p % 67108864;
+			TreemapParser parser = TreemapParser.ofCharSpanTreemapTokenSpanDiagramParseContextTreemapDocument(t16539_a, t16540_o, t16541_n, t16543_a, t16544_o, t16545_n, context, document);
 			try {
 				if ((!parser.parseTreemap()) || (lexerError != null)) {
 					parser.report(source_a, source_o, source_n, context, lexerError);
 					return null;
 				}
 				parser.closeSections(0);
-				List<TreemapNode> t16379_l = document.nodes;
-				int t16383_p = parser._pending.asSpan();
-				List<TreemapNode?> t16380_a = parser._pending._items ?? (const <TreemapNode?>[]);
-				int t16381_o = t16383_p ~/ 67108864;
-				int t16382_n = t16383_p % 67108864;
-				for (int t16384_i = 0; t16384_i < t16382_n; t16384_i++) {
-					t16379_l.add(t16380_a[t16381_o + t16384_i]!);
+				List<TreemapNode> t16548_l = document.nodes;
+				int t16552_p = parser._pending.asSpan();
+				List<TreemapNode?> t16549_a = parser._pending._items ?? (const <TreemapNode?>[]);
+				int t16550_o = t16552_p ~/ 67108864;
+				int t16551_n = t16552_p % 67108864;
+				for (int t16553_i = 0; t16553_i < t16551_n; t16553_i++) {
+					t16548_l.add(t16549_a[t16550_o + t16553_i]!);
 				}
-				List<TreemapClassDef> t16385_l = document.classDefs;
-				int t16389_p = parser._classDefs.asSpan();
-				List<TreemapClassDef?> t16386_a = parser._classDefs._items ?? (const <TreemapClassDef?>[]);
-				int t16387_o = t16389_p ~/ 67108864;
-				int t16388_n = t16389_p % 67108864;
-				for (int t16390_i = 0; t16390_i < t16388_n; t16390_i++) {
-					t16385_l.add(t16386_a[t16387_o + t16390_i]!);
+				List<TreemapClassDef> t16554_l = document.classDefs;
+				int t16558_p = parser._classDefs.asSpan();
+				List<TreemapClassDef?> t16555_a = parser._classDefs._items ?? (const <TreemapClassDef?>[]);
+				int t16556_o = t16558_p ~/ 67108864;
+				int t16557_n = t16558_p % 67108864;
+				for (int t16559_i = 0; t16559_i < t16557_n; t16559_i++) {
+					t16554_l.add(t16555_a[t16556_o + t16559_i]!);
 				}
 				return document;
 			} finally {
@@ -153,14 +153,14 @@ final class TreemapParser {
 		TreemapToken keyword = this.take();
 		this._document.beta = keyword.length > "treemap".length;
 		while (true) {
-			int t16391_s = this.peek;
-			if (((t16391_s == 0) || (t16391_s == 1)) || (t16391_s == 2)) {
+			int t16560_s = this.peek;
+			if (((t16560_s == 0) || (t16560_s == 1)) || (t16560_s == 2)) {
 				this.parseTitleOrAccessibility();
-			} else if (((t16391_s == 8) || (t16391_s == 11)) || (t16391_s == 4)) {
+			} else if (((t16560_s == 8) || (t16560_s == 11)) || (t16560_s == 4)) {
 				if (!this.parseRow()) {
 					return false;
 				}
-			} else if (t16391_s == 12) {
+			} else if (t16560_s == 12) {
 				return true;
 			} else {
 				return this.fail("Expecting token of type 'EOF' but found");
@@ -176,11 +176,11 @@ final class TreemapParser {
 		int text_o = this._text_o + token.start;
 		int text_n = token.length;
 		this._value.truncate(0);
-		int t16392_s = token.kind;
-		if (t16392_s == 0) {
+		int t16561_s = token.kind;
+		if (t16561_s == 0) {
 			CommonTerminals.accDescrValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityDescription = this.store();
-		} else if (t16392_s == 1) {
+		} else if (t16561_s == 1) {
 			CommonTerminals.accTitleValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityTitle = this.store();
 		} else {
@@ -211,9 +211,9 @@ final class TreemapParser {
 			return this.fail("Expecting: one of these possible Token sequences: STRING2, CLASS_DEF but found");
 		}
 		TreemapToken nameToken = this.take();
-		int t16393_p;
-		int t16394_p = 0;
-		bool isLeaf = (((t16393_p = this.peek) == 6) || (t16393_p == 7)) || ((this.peek == 8) && (((t16394_p = this.peekAt(1)) == 6) || (t16394_p == 7)));
+		int t16562_p;
+		int t16563_p = 0;
+		bool isLeaf = (((t16562_p = this.peek) == 6) || (t16562_p == 7)) || ((this.peek == 8) && (((t16563_p = this.peekAt(1)) == 6) || (t16563_p == 7)));
 		TreemapToken? number = null;
 		if (isLeaf) {
 			if (this.peek == 8) {
@@ -236,15 +236,15 @@ final class TreemapParser {
 			}
 			classToken = this.take();
 		}
-		TreemapToken? t16395_p;
-		double? value = ((t16395_p = number) != null) ? this.parseFloat(this.text_a, this._text_o + t16395_p!.start, t16395_p!.length) : null;
+		TreemapToken? t16564_p;
+		double? value = ((t16564_p = number) != null) ? this.parseFloat(this.text_a, this._text_o + t16564_p!.start, t16564_p!.length) : null;
 		this._value.truncate(0);
 		this._value.addRange(this.text_a, this._text_o + (nameToken.start + 1), nameToken.length - 2);
 		TreemapNode node = TreemapNode(this.store(), value);
-		TreemapToken? t16396_p;
-		if ((t16396_p = classToken) != null) {
+		TreemapToken? t16565_p;
+		if ((t16565_p = classToken) != null) {
 			this._value.truncate(0);
-			this._value.addRange(this.text_a, this._text_o + t16396_p!.start, t16396_p!.length);
+			this._value.addRange(this.text_a, this._text_o + t16565_p!.start, t16565_p!.length);
 			node.className = this.store();
 		}
 		this.add(node, level);
@@ -265,15 +265,15 @@ final class TreemapParser {
 		while ((this._open.count > 0) && (this._open.getItem(this._open.count - 1).level >= level)) {
 			TreemapParserOpenSection section = this._open.getItem(this._open.count - 1);
 			this._open.truncate(this._open.count - 1);
-			List<TreemapNode> t16397_l = section.node.children;
-			int t16401_p = this._pending.asSpan();
-			List<TreemapNode?> t16398_a = this._pending._items ?? (const <TreemapNode?>[]);
-			int t16399_o = t16401_p ~/ 67108864;
-			int t16400_n = t16401_p % 67108864;
-			int t16402_o = t16399_o + section.start;
-			int t16403_n = t16400_n - section.start;
-			for (int t16404_i = 0; t16404_i < t16403_n; t16404_i++) {
-				t16397_l.add(t16398_a[t16402_o + t16404_i]!);
+			List<TreemapNode> t16566_l = section.node.children;
+			int t16570_p = this._pending.asSpan();
+			List<TreemapNode?> t16567_a = this._pending._items ?? (const <TreemapNode?>[]);
+			int t16568_o = t16570_p ~/ 67108864;
+			int t16569_n = t16570_p % 67108864;
+			int t16571_o = t16568_o + section.start;
+			int t16572_n = t16569_n - section.start;
+			for (int t16573_i = 0; t16573_i < t16572_n; t16573_i++) {
+				t16566_l.add(t16567_a[t16571_o + t16573_i]!);
 			}
 			this._pending.truncate(section.start);
 		}
@@ -283,11 +283,11 @@ final class TreemapParser {
 		this._value.truncate(0);
 		bool digits = false;
 		bool dot = false;
-		Uint16List t16405_a = token_a;
-		int t16406_o = token_o;
-		int t16407_n = token_n;
-		for (int t16408_i = 0; t16408_i < t16407_n; t16408_i++) {
-			int c = t16405_a[t16406_o + t16408_i];
+		Uint16List t16574_a = token_a;
+		int t16575_o = token_o;
+		int t16576_n = token_n;
+		for (int t16577_i = 0; t16577_i < t16576_n; t16577_i++) {
+			int c = t16574_a[t16575_o + t16577_i];
 			{
 				if (c == 44) {
 					continue;
@@ -302,17 +302,17 @@ final class TreemapParser {
 				this._value.add(c);
 			}
 		}
-		double t16413_c;
+		double t16582_c;
 		if (digits) {
-			int t16412_p = this._value.asSpan();
-			Uint16List t16409_a = this._value._items ?? emptyU16;
-			int t16410_o = t16412_p ~/ 67108864;
-			int t16411_n = t16412_p % 67108864;
-			t16413_c = doubleParseSpan(t16409_a, t16410_o, t16411_n, 32);
+			int t16581_p = this._value.asSpan();
+			Uint16List t16578_a = this._value._items ?? emptyU16;
+			int t16579_o = t16581_p ~/ 67108864;
+			int t16580_n = t16581_p % 67108864;
+			t16582_c = doubleParseSpan(t16578_a, t16579_o, t16580_n, 32);
 		} else {
-			t16413_c = double.nan;
+			t16582_c = double.nan;
 		}
-		return t16413_c;
+		return t16582_c;
 	}
 
 	String store() {
@@ -325,11 +325,11 @@ final class TreemapParser {
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(value_a, value_o, value_n, this._restored);
-		int t16417_p = this._restored.asSpan();
-		Uint16List t16414_a = this._restored._items ?? emptyU16;
-		int t16415_o = t16417_p ~/ 67108864;
-		int t16416_n = t16417_p % 67108864;
-		return String.fromCharCodes(t16414_a, t16415_o, t16415_o + t16416_n);
+		int t16586_p = this._restored.asSpan();
+		Uint16List t16583_a = this._restored._items ?? emptyU16;
+		int t16584_o = t16586_p ~/ 67108864;
+		int t16585_n = t16586_p % 67108864;
+		return String.fromCharCodes(t16583_a, t16584_o, t16584_o + t16585_n);
 	}
 
 	bool fail(String message) {
@@ -344,9 +344,9 @@ final class TreemapParser {
 		String? parserError = null;
 		if (this._error != null) {
 			TreemapToken token = this.tokens_a[this._tokens_o + this._errorAt]!;
-			(int, int) t16418_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
-			int line = t16418_t.$1;
-			int column = t16418_t.$2;
+			(int, int) t16587_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
+			int line = t16587_t.$1;
+			int column = t16587_t.$2;
 			String image = (token.kind == 12) ? "EOF" : (String.fromCharCodes(this.text_a, this._text_o + token.start, (this._text_o + token.start) + token.length));
 			parserError = "Parse error on line ${line}, column ${column}: ${this._error!} `${image}`.";
 		}

@@ -66,7 +66,7 @@ final class TreeViewModule extends DiagramModule<TreeViewDocument, TreeViewLayou
 	}
 
 	@override
-	TreeViewDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	TreeViewDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

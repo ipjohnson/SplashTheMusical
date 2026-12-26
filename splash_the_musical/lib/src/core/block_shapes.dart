@@ -49,10 +49,10 @@ abstract final class BlockShapes {
 
 	static List<ShapePoint?> arrowPoints(List<String> directions, double labelWidth, double labelHeight, double nodePadding, double? totalWidth) {
 		Set<String> set = <String>{};
-		List<String> t7441_l = directions;
-		int t7442_n = t7441_l.length;
-		for (int t7443_i = 0; t7443_i < t7442_n; t7443_i++) {
-			String direction = t7441_l[t7443_i];
+		List<String> t7493_l = directions;
+		int t7494_n = t7493_l.length;
+		for (int t7495_i = 0; t7495_i < t7494_n; t7495_i++) {
+			String direction = t7493_l[t7495_i];
 			{
 				if (direction == "x") {
 					set.add("right");
@@ -66,11 +66,11 @@ abstract final class BlockShapes {
 			}
 		}
 		List<String> present = <String>[];
-		List<String?> t7444_a = BlockShapes.DirectionOrder;
-		int t7445_o = 0;
-		int t7446_n = BlockShapes.DirectionOrder.length;
-		for (int t7447_i = 0; t7447_i < t7446_n; t7447_i++) {
-			String direction = t7444_a[t7445_o + t7447_i]!;
+		List<String?> t7496_a = BlockShapes.DirectionOrder;
+		int t7497_o = 0;
+		int t7498_n = BlockShapes.DirectionOrder.length;
+		for (int t7499_i = 0; t7499_i < t7498_n; t7499_i++) {
+			String direction = t7496_a[t7497_o + t7499_i]!;
 			{
 				if (set.contains(direction)) {
 					present.add(direction);
@@ -93,14 +93,14 @@ abstract final class BlockShapes {
 			double y = translate.y + label.offsetY;
 			bounds = bounds.union(ShapeBounds.ofDoubleDoubleDoubleDouble(x, y, x + label.width, y + label.height));
 		}
-		ShapeGeometry t7448_new = ShapeGeometry();
-		t7448_new.width = bounds.width;
-		t7448_new.height = bounds.height;
-		t7448_new.bounds = bounds;
-		t7448_new.elements = <ShapeElement>[element];
-		t7448_new.label = label;
-		t7448_new.labelTranslate = translate;
-		t7448_new.intersect = intersect;
-		return t7448_new;
+		ShapeGeometry t7500_new = ShapeGeometry();
+		t7500_new.width = bounds.width;
+		t7500_new.height = bounds.height;
+		t7500_new.bounds = bounds;
+		t7500_new.elements = <ShapeElement>[element];
+		t7500_new.label = label;
+		t7500_new.labelTranslate = translate;
+		t7500_new.intersect = intersect;
+		return t7500_new;
 	}
 }

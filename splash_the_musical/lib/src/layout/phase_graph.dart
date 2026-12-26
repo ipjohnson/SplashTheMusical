@@ -12,10 +12,10 @@ final class PhaseGraph {
 	static PhaseGraph normalize(PhaseGraph g) {
 		Set<String> seen = <String>{};
 		List<PhaseEdge> edges = <PhaseEdge>[];
-		List<PhaseEdge> t1832_l = g.edges;
-		int t1833_n = t1832_l.length;
-		for (int t1834_i = 0; t1834_i < t1833_n; t1834_i++) {
-			PhaseEdge e = t1832_l[t1834_i];
+		List<PhaseEdge> t1833_l = g.edges;
+		int t1834_n = t1833_l.length;
+		for (int t1835_i = 0; t1835_i < t1834_n; t1835_i++) {
+			PhaseEdge e = t1833_l[t1835_i];
 			{
 				if ((!g.nodeById.containsKey(e.src)) || (!g.nodeById.containsKey(e.dst))) {
 					continue;
@@ -25,13 +25,13 @@ final class PhaseGraph {
 				}
 			}
 		}
-		PhaseGraph t1835_new = PhaseGraph();
-		t1835_new.nodes = <String>[...g.nodeOrder];
-		t1835_new.edges = edges;
-		t1835_new.layout = g.layout;
-		t1835_new.nodeById = Map<String, SwimlaneNode>.of(g.nodeById);
-		t1835_new.nodeOrder = <String>[...g.nodeOrder];
-		return t1835_new;
+		PhaseGraph t1836_new = PhaseGraph();
+		t1836_new.nodes = <String>[...g.nodeOrder];
+		t1836_new.edges = edges;
+		t1836_new.layout = g.layout;
+		t1836_new.nodeById = Map<String, SwimlaneNode>.of(g.nodeById);
+		t1836_new.nodeOrder = <String>[...g.nodeOrder];
+		return t1836_new;
 	}
 
 	bool isGroup(String id) {
@@ -41,10 +41,10 @@ final class PhaseGraph {
 
 	List<PhaseEdge> incoming(String v) {
 		List<PhaseEdge> incoming = <PhaseEdge>[];
-		List<PhaseEdge> t1836_l = this.edges;
-		int t1837_n = t1836_l.length;
-		for (int t1838_i = 0; t1838_i < t1837_n; t1838_i++) {
-			PhaseEdge e = t1836_l[t1838_i];
+		List<PhaseEdge> t1837_l = this.edges;
+		int t1838_n = t1837_l.length;
+		for (int t1839_i = 0; t1839_i < t1838_n; t1839_i++) {
+			PhaseEdge e = t1837_l[t1839_i];
 			{
 				if (e.dst == v) {
 					incoming.add(e);

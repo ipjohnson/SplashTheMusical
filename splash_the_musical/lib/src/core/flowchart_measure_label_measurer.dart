@@ -28,16 +28,16 @@ final class FlowchartMeasureLabelMeasurer implements IShapeLabelMeasurer {
 		FlowchartFont font = this.font ?? this._measure.font;
 		this.box = this._measure.nodeHtmlLabels ? FlowchartLabelText.measure(this.lines, font, this.noWrap ? double.infinity : width, minWidth, true, this.inset) : FlowchartLabelText.measureSvg(this.lines, font, width, minWidth, this.pictured && this.hasLabel);
 		if ((!this.box.html) && this._measure.svgLabelsStartAnchored) {
-			FlowchartLabelBox t10563_new = FlowchartLabelBox(this.box.lines, this.box.width, this.box.height, this.box.lineHeight, false);
-			t10563_new.y = this.box.y;
-			t10563_new.alignStart = true;
-			this.box = t10563_new;
+			FlowchartLabelBox t10435_new = FlowchartLabelBox(this.box.lines, this.box.width, this.box.height, this.box.lineHeight, false);
+			t10435_new.y = this.box.y;
+			t10435_new.alignStart = true;
+			this.box = t10435_new;
 		}
 		if (this.extraLines > 0) {
-			FlowchartLabelBox t10564_new = FlowchartLabelBox(this.box.lines, this.box.width, this.box.height + ((this.extraLines.toDouble()) * this.box.lineHeight), this.box.lineHeight, this.box.html);
-			t10564_new.lineShifts = this.box.lineShifts;
-			t10564_new.inset = this.box.inset + (((this.extraLines ~/ 2).toDouble()) * this.box.lineHeight);
-			this.box = t10564_new;
+			FlowchartLabelBox t10436_new = FlowchartLabelBox(this.box.lines, this.box.width, this.box.height + ((this.extraLines.toDouble()) * this.box.lineHeight), this.box.lineHeight, this.box.html);
+			t10436_new.lineShifts = this.box.lineShifts;
+			t10436_new.inset = this.box.inset + (((this.extraLines ~/ 2).toDouble()) * this.box.lineHeight);
+			this.box = t10436_new;
 		}
 		if ((this.images.$1 + this.images.$2) > 0) {
 			this.box = this.withImages(width, minWidth);

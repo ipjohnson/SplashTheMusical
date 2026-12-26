@@ -42,9 +42,9 @@ abstract final class SwimlaneRouter {
 	}
 
 	static SwimlanePoint portForSide(SwimlaneNode node, int side) {
-		(double, double) t2583_t = SwimlaneRouter.drawnSize(node, 10.0);
-		double w = t2583_t.$1;
-		double h = t2583_t.$2;
+		(double, double) t2584_t = SwimlaneRouter.drawnSize(node, 10.0);
+		double w = t2584_t.$1;
+		double h = t2584_t.$2;
 		double cx = node.x ?? 0.0;
 		double cy = node.y ?? 0.0;
 		return (side == 0) ? (SwimlanePoint(cx, cy - (h / 2.0))) : ((side == 1) ? (SwimlanePoint(cx, cy + (h / 2.0))) : ((side == 2) ? (SwimlanePoint(cx - (w / 2.0), cy)) : (SwimlanePoint(cx + (w / 2.0), cy))));
@@ -61,9 +61,9 @@ abstract final class SwimlaneRouter {
 	static SwimlanePoint nodeBoundaryClamp(SwimlanePoint p, SwimlaneNode node) {
 		double cx = node.x ?? 0.0;
 		double cy = node.y ?? 0.0;
-		(double, double) t2584_t = SwimlaneRouter.drawnSize(node, 0.0);
-		double w = t2584_t.$1;
-		double h = t2584_t.$2;
+		(double, double) t2585_t = SwimlaneRouter.drawnSize(node, 0.0);
+		double w = t2585_t.$1;
+		double h = t2585_t.$2;
 		if ((w <= 0.0) || (h <= 0.0)) {
 			return p;
 		}

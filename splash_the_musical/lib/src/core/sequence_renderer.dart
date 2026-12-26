@@ -84,10 +84,10 @@ abstract final class SequenceRenderer {
 		if ((states != null) && SequenceRenderer.drawsAny(states!, layout.actors)) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "stm-states");
-			List<SequenceActorPlace> t15004_l = layout.actors;
-			int t15005_n = t15004_l.length;
-			for (int t15006_i = 0; t15006_i < t15005_n; t15006_i++) {
-				SequenceActorPlace actor = t15004_l[t15006_i];
+			List<SequenceActorPlace> t15173_l = layout.actors;
+			int t15174_n = t15173_l.length;
+			for (int t15175_i = 0; t15175_i < t15174_n; t15175_i++) {
+				SequenceActorPlace actor = t15173_l[t15175_i];
 				{
 					SequenceRect shape = actor.top.shape;
 					states!.writeOn(svg, actor.name, shape.x + (shape.width / 2.0), shape.y + (shape.height / 2.0), shape.width, shape.height);
@@ -122,34 +122,34 @@ abstract final class SequenceRenderer {
 		for (int i = 0; i < started.length; i++) {
 			items.add((started[i].startId, started[i], i + 1, items.length));
 		}
-		List<SequenceBlockPlace> t15008_l = layout.blocks;
-		int t15009_n = t15008_l.length;
-		for (int t15010_i = 0; t15010_i < t15009_n; t15010_i++) {
-			SequenceBlockPlace block = t15008_l[t15010_i];
+		List<SequenceBlockPlace> t15177_l = layout.blocks;
+		int t15178_n = t15177_l.length;
+		for (int t15179_i = 0; t15179_i < t15178_n; t15179_i++) {
+			SequenceBlockPlace block = t15177_l[t15179_i];
 			{
 				items.add((block.id, block, 0, items.length));
 			}
 		}
 		items.sort(((int, Object, int, int) a, (int, Object, int, int) b) => (a.$1 != b.$1) ? a.$1.compareTo(b.$1) : a.$4.compareTo(b.$4));
-		List<(int, Object, int, int)> t15011_l = items;
-		int t15012_n = t15011_l.length;
-		for (int t15013_i = 0; t15013_i < t15012_n; t15013_i++) {
-			(int, Object, int, int) t15014_e = t15011_l[t15013_i];
-			Object item = t15014_e.$2;
-			int number = t15014_e.$3;
+		List<(int, Object, int, int)> t15180_l = items;
+		int t15181_n = t15180_l.length;
+		for (int t15182_i = 0; t15182_i < t15181_n; t15182_i++) {
+			(int, Object, int, int) t15183_e = t15180_l[t15182_i];
+			Object item = t15183_e.$2;
+			int number = t15183_e.$3;
 			{
 				checkpoint.check(0, 0);
 				SequenceNotePlace? note = null;
 				SequenceActivationPlace? activation = null;
 				SequenceBlockPlace? block = null;
-				Object t15015_s = item!;
-				if ((note = t15015_s is SequenceNotePlace ? t15015_s as SequenceNotePlace : null) != null) {
+				Object t15184_s = item!;
+				if ((note = t15184_s is SequenceNotePlace ? t15184_s as SequenceNotePlace : null) != null) {
 					svg.beginNumberedLayer("note:", number);
 					bool animated = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(SequenceRenderer.noteId(number - 1), 0));
 					SequenceRenderer.writeNote(svg, note!, layout.conf, neo, layout.cornerRadius, layout, svgId);
 					AnimationStylesheet.endGroup(svg, animated);
 					svg.endLayer();
-				} else if ((activation = t15015_s is SequenceActivationPlace ? t15015_s as SequenceActivationPlace : null) != null) {
+				} else if ((activation = t15184_s is SequenceActivationPlace ? t15184_s as SequenceActivationPlace : null) != null) {
 					svg.beginNumberedLayer("activation:", number);
 					bool animated = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(SequenceRenderer.activationId(number - 1), 0));
 					svg.startElementString("g");
@@ -157,7 +157,7 @@ abstract final class SequenceRenderer {
 					svg.endElement();
 					AnimationStylesheet.endGroup(svg, animated);
 					svg.endLayer();
-				} else if ((block = t15015_s is SequenceBlockPlace ? t15015_s as SequenceBlockPlace : null) != null) {
+				} else if ((block = t15184_s is SequenceBlockPlace ? t15184_s as SequenceBlockPlace : null) != null) {
 					SequenceRenderer.writeBlock(svg, block!, layout.conf);
 				}
 			}
@@ -178,11 +178,11 @@ abstract final class SequenceRenderer {
 		}
 		order.sort(((SequenceActivationPlace, int) a, (SequenceActivationPlace, int) b) => (a.$1.startId != b.$1.startId) ? a.$1.startId.compareTo(b.$1.startId) : a.$2.compareTo(b.$2));
 		List<SequenceActivationPlace> started = <SequenceActivationPlace>[];
-		List<(SequenceActivationPlace, int)> t15016_l = order;
-		int t15017_n = t15016_l.length;
-		for (int t15018_i = 0; t15018_i < t15017_n; t15018_i++) {
-			(SequenceActivationPlace, int) t15019_e = t15016_l[t15018_i];
-			SequenceActivationPlace activation = t15019_e.$1;
+		List<(SequenceActivationPlace, int)> t15185_l = order;
+		int t15186_n = t15185_l.length;
+		for (int t15187_i = 0; t15187_i < t15186_n; t15187_i++) {
+			(SequenceActivationPlace, int) t15188_e = t15185_l[t15187_i];
+			SequenceActivationPlace activation = t15188_e.$1;
 			{
 				started.add(activation!);
 			}
@@ -191,10 +191,10 @@ abstract final class SequenceRenderer {
 	}
 
 	static bool drawsAny(StateDrawing states, List<SequenceActorPlace> actors) {
-		List<SequenceActorPlace> t15020_l = actors;
-		int t15021_n = t15020_l.length;
-		for (int t15022_i = 0; t15022_i < t15021_n; t15022_i++) {
-			SequenceActorPlace actor = t15020_l[t15022_i];
+		List<SequenceActorPlace> t15189_l = actors;
+		int t15190_n = t15189_l.length;
+		for (int t15191_i = 0; t15191_i < t15190_n; t15191_i++) {
+			SequenceActorPlace actor = t15189_l[t15191_i];
 			{
 				if (states.drawsString(actor.name)) {
 					return true;
@@ -242,8 +242,8 @@ abstract final class SequenceRenderer {
 	static void writeActorGroup(SvgWriter svg, SequenceLayout layout, SequenceActorPlace actor, SequenceActorDrawing drawing, int index, int last, bool footer, String svgId, AnimationStylesheet? animation) {
 		SequenceConf conf = layout.conf;
 		bool neo = conf.look == "neo";
-		String t15023_p;
-		bool boxType = ((((t15023_p = actor.type) == "participant") || (t15023_p == "collections")) || (t15023_p == "queue")) || (t15023_p == "database");
+		String t15192_p;
+		bool boxType = ((((t15192_p = actor.type) == "participant") || (t15192_p == "collections")) || (t15192_p == "queue")) || (t15192_p == "database");
 		if ((!SequenceRenderer.isKnownType(actor.type)) || (footer && (!boxType))) {
 			return;
 		}
@@ -258,10 +258,10 @@ abstract final class SequenceRenderer {
 			bool animatedLine = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(actor.name, 1));
 			double center = actor.x + (actor.width / 2.0);
 			svg.startElementString("line");
-			SvgValueHandler t15024_h = SvgValueHandler.ofIntIntSvgWriter(5, 1, svg);
-			t15024_h.appendLiteral("actor");
-			t15024_h.appendFormattedInt(index);
-			svg.writeAttributeStringSvgValueHandler("id", t15024_h);
+			SvgValueHandler t15193_h = SvgValueHandler.ofIntIntSvgWriter(5, 1, svg);
+			t15193_h.appendLiteral("actor");
+			t15193_h.appendFormattedInt(index);
+			svg.writeAttributeStringSvgValueHandler("id", t15193_h);
 			svg.writeAttributeStringDouble("x1", center);
 			svg.writeAttributeStringDouble("y1", actor.lifelineStartY);
 			svg.writeAttributeStringDouble("x2", center);
@@ -296,8 +296,8 @@ abstract final class SequenceRenderer {
 			svg.writeAttributeStringString("data-id", actor.name);
 		}
 		SequenceRect shape = drawing.shape;
-		String t15025_s = actor.type;
-		if (t15025_s == "participant") {
+		String t15194_s = actor.type;
+		if (t15194_s == "participant") {
 			double radius = layout.cornerRadius ?? ((neo ? 6 : 3).toDouble());
 			LookShadow? lookShadow = null;
 			if ((lookShadow = layout.shadow) != null) {
@@ -308,15 +308,15 @@ abstract final class SequenceRenderer {
 				FlowchartEffects.writeRectSheen(svg, shape.x, shape.y, shape.width, shape.height, radius, svgId);
 			}
 			SequenceRenderer.writeTspanLabel(svg, drawing.label, conf.actorFont, "actor actor-box", 0.0);
-		} else if (t15025_s == "collections") {
+		} else if (t15194_s == "collections") {
 			double Offset = 6.0;
 			SequenceRenderer.writeRect(svg, shape, "#eaeaea", "#666", SequenceRenderer.classes(positionClass, actor.paletteClass), null, neo, null, actor.name);
-			SequenceRect t15027_new = shape.copy();
-			t15027_new.x = shape.x - 6.0;
-			t15027_new.y = shape.y + 6.0;
-			SequenceRenderer.writeRect(svg, t15027_new, "#eaeaea", "#666", SequenceRenderer.classes("actor", actor.paletteClass), null, neo, null, actor.name);
+			SequenceRect t15196_new = shape.copy();
+			t15196_new.x = shape.x - 6.0;
+			t15196_new.y = shape.y + 6.0;
+			SequenceRenderer.writeRect(svg, t15196_new, "#eaeaea", "#666", SequenceRenderer.classes("actor", actor.paletteClass), null, neo, null, actor.name);
 			SequenceRenderer.writeTspanLabel(svg, drawing.label, conf.actorFont, "actor actor-box", 0.0);
-		} else if (t15025_s == "queue") {
+		} else if (t15194_s == "queue") {
 			double ry = shape.height / 2.0;
 			double rx = ry / (2.5 + (shape.height / 50.0));
 			double top = shape.y + ry;
@@ -326,46 +326,46 @@ abstract final class SequenceRenderer {
 				svg.writeAttributeStringString("filter", shadow!);
 			}
 			SequenceRenderer.writeClass(svg, actor.paletteClass);
-			SvgValueHandler t15028_h = SvgValueHandler.ofIntIntSvgWriter(35, 9, svg);
-			t15028_h.appendLiteral("M ");
-			t15028_h.appendFormattedDouble(shape.x);
-			t15028_h.appendLiteral(",");
-			t15028_h.appendFormattedDouble(top);
-			t15028_h.appendLiteral(" a ");
-			t15028_h.appendFormattedDouble(rx);
-			t15028_h.appendLiteral(",");
-			t15028_h.appendFormattedDouble(ry);
-			t15028_h.appendLiteral(" 0 0 0 0,");
-			t15028_h.appendFormattedDouble(shape.height);
-			t15028_h.appendLiteral(" h ");
-			t15028_h.appendFormattedDouble(shape.width - (2.0 * rx));
-			t15028_h.appendLiteral(" a ");
-			t15028_h.appendFormattedDouble(rx);
-			t15028_h.appendLiteral(",");
-			t15028_h.appendFormattedDouble(ry);
-			t15028_h.appendLiteral(" 0 0 0 0,-");
-			t15028_h.appendFormattedDouble(shape.height);
-			t15028_h.appendLiteral(" Z");
-			SequenceRenderer.writePathSvgWriterSvgValueHandler(svg, t15028_h);
+			SvgValueHandler t15197_h = SvgValueHandler.ofIntIntSvgWriter(35, 9, svg);
+			t15197_h.appendLiteral("M ");
+			t15197_h.appendFormattedDouble(shape.x);
+			t15197_h.appendLiteral(",");
+			t15197_h.appendFormattedDouble(top);
+			t15197_h.appendLiteral(" a ");
+			t15197_h.appendFormattedDouble(rx);
+			t15197_h.appendLiteral(",");
+			t15197_h.appendFormattedDouble(ry);
+			t15197_h.appendLiteral(" 0 0 0 0,");
+			t15197_h.appendFormattedDouble(shape.height);
+			t15197_h.appendLiteral(" h ");
+			t15197_h.appendFormattedDouble(shape.width - (2.0 * rx));
+			t15197_h.appendLiteral(" a ");
+			t15197_h.appendFormattedDouble(rx);
+			t15197_h.appendLiteral(",");
+			t15197_h.appendFormattedDouble(ry);
+			t15197_h.appendLiteral(" 0 0 0 0,-");
+			t15197_h.appendFormattedDouble(shape.height);
+			t15197_h.appendLiteral(" Z");
+			SequenceRenderer.writePathSvgWriterSvgValueHandler(svg, t15197_h);
 			svg.endElement();
 			svg.startElementString("g");
 			svg.writeAttributeStringT<SvgTranslate>("transform", SequenceRenderer.translate(shape.width - rx, (-shape.height) / 2.0));
 			SequenceRenderer.writeClass(svg, actor.paletteClass);
-			SvgValueHandler t15029_h = SvgValueHandler.ofIntIntSvgWriter(16, 5, svg);
-			t15029_h.appendLiteral("M ");
-			t15029_h.appendFormattedDouble(shape.x);
-			t15029_h.appendLiteral(",");
-			t15029_h.appendFormattedDouble(top);
-			t15029_h.appendLiteral(" a ");
-			t15029_h.appendFormattedDouble(rx);
-			t15029_h.appendLiteral(",");
-			t15029_h.appendFormattedDouble(ry);
-			t15029_h.appendLiteral(" 0 0 0 0,");
-			t15029_h.appendFormattedDouble(shape.height);
-			SequenceRenderer.writePathSvgWriterSvgValueHandler(svg, t15029_h);
+			SvgValueHandler t15198_h = SvgValueHandler.ofIntIntSvgWriter(16, 5, svg);
+			t15198_h.appendLiteral("M ");
+			t15198_h.appendFormattedDouble(shape.x);
+			t15198_h.appendLiteral(",");
+			t15198_h.appendFormattedDouble(top);
+			t15198_h.appendLiteral(" a ");
+			t15198_h.appendFormattedDouble(rx);
+			t15198_h.appendLiteral(",");
+			t15198_h.appendFormattedDouble(ry);
+			t15198_h.appendLiteral(" 0 0 0 0,");
+			t15198_h.appendFormattedDouble(shape.height);
+			SequenceRenderer.writePathSvgWriterSvgValueHandler(svg, t15198_h);
 			svg.endElement();
 			SequenceRenderer.writeTspanLabel(svg, drawing.label, conf.actorFont, "actor actor-box", 0.0);
-		} else if (t15025_s == "database") {
+		} else if (t15194_s == "database") {
 			double w = shape.width;
 			double rx = w / 2.0;
 			double ry = rx / (2.5 + (w / 50.0));
@@ -380,34 +380,34 @@ abstract final class SequenceRenderer {
 				SequenceRenderer.paint(svg, "stroke", layout.actorBorder);
 			}
 			svg.writeAttributeStringT<SvgTranslate>("transform", SequenceRenderer.translate(w, ry));
-			SvgValueHandler t15030_h = SvgValueHandler.ofIntIntSvgWriter(54, 13, svg);
-			t15030_h.appendLiteral("M ");
-			t15030_h.appendFormattedDouble(actor.x);
-			t15030_h.appendLiteral(",");
-			t15030_h.appendFormattedDouble(cylinderY + ry);
-			t15030_h.appendLiteral(" a ");
-			t15030_h.appendFormattedDouble(rx);
-			t15030_h.appendLiteral(",");
-			t15030_h.appendFormattedDouble(ry);
-			t15030_h.appendLiteral(" 0 0 0 ");
-			t15030_h.appendFormattedDouble(w);
-			t15030_h.appendLiteral(",0 a ");
-			t15030_h.appendFormattedDouble(rx);
-			t15030_h.appendLiteral(",");
-			t15030_h.appendFormattedDouble(ry);
-			t15030_h.appendLiteral(" 0 0 0 -");
-			t15030_h.appendFormattedDouble(w);
-			t15030_h.appendLiteral(",0 l 0,");
-			t15030_h.appendFormattedDouble(h - (2.0 * ry));
-			t15030_h.appendLiteral(" a ");
-			t15030_h.appendFormattedDouble(rx);
-			t15030_h.appendLiteral(",");
-			t15030_h.appendFormattedDouble(ry);
-			t15030_h.appendLiteral(" 0 0 0 ");
-			t15030_h.appendFormattedDouble(w);
-			t15030_h.appendLiteral(",0 l 0,-");
-			t15030_h.appendFormattedDouble(h - (2.0 * ry));
-			SequenceRenderer.writePathSvgWriterSvgValueHandler(svg, t15030_h);
+			SvgValueHandler t15199_h = SvgValueHandler.ofIntIntSvgWriter(54, 13, svg);
+			t15199_h.appendLiteral("M ");
+			t15199_h.appendFormattedDouble(actor.x);
+			t15199_h.appendLiteral(",");
+			t15199_h.appendFormattedDouble(cylinderY + ry);
+			t15199_h.appendLiteral(" a ");
+			t15199_h.appendFormattedDouble(rx);
+			t15199_h.appendLiteral(",");
+			t15199_h.appendFormattedDouble(ry);
+			t15199_h.appendLiteral(" 0 0 0 ");
+			t15199_h.appendFormattedDouble(w);
+			t15199_h.appendLiteral(",0 a ");
+			t15199_h.appendFormattedDouble(rx);
+			t15199_h.appendLiteral(",");
+			t15199_h.appendFormattedDouble(ry);
+			t15199_h.appendLiteral(" 0 0 0 -");
+			t15199_h.appendFormattedDouble(w);
+			t15199_h.appendLiteral(",0 l 0,");
+			t15199_h.appendFormattedDouble(h - (2.0 * ry));
+			t15199_h.appendLiteral(" a ");
+			t15199_h.appendFormattedDouble(rx);
+			t15199_h.appendLiteral(",");
+			t15199_h.appendFormattedDouble(ry);
+			t15199_h.appendLiteral(" 0 0 0 ");
+			t15199_h.appendFormattedDouble(w);
+			t15199_h.appendLiteral(",0 l 0,-");
+			t15199_h.appendFormattedDouble(h - (2.0 * ry));
+			SequenceRenderer.writePathSvgWriterSvgValueHandler(svg, t15199_h);
 			svg.endElement();
 			SequenceRenderer.writeTspanLabel(svg, drawing.label, conf.actorFont, "actor actor-box", 0.0);
 		}
@@ -420,8 +420,8 @@ abstract final class SequenceRenderer {
 	}
 
 	static void writeFigureSvgWriterSequenceLayoutSequenceActorPlaceSequenceActorDrawingIntBoolStringAnimationStylesheet(SvgWriter svg, SequenceLayout layout, SequenceActorPlace actor, SequenceActorDrawing drawing, int count, bool footer, String svgId, AnimationStylesheet? animation) {
-		String t15031_p;
-		if (!(((((t15031_p = actor.type) == "actor") || (t15031_p == "boundary")) || (t15031_p == "control")) || (t15031_p == "entity"))) {
+		String t15200_p;
+		if (!(((((t15200_p = actor.type) == "actor") || (t15200_p == "boundary")) || (t15200_p == "control")) || (t15200_p == "entity"))) {
 			return;
 		}
 		bool animated = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(actor.name, 0));
@@ -437,8 +437,8 @@ abstract final class SequenceRenderer {
 		double center = actor.x + (actor.width / 2.0);
 		SequenceRect shape = drawing.shape;
 		double Radius = 22.0;
-		String t15032_s;
-		double shift = neo ? 0.0 : (((t15032_s = actor.type) == "boundary") ? 21.0 : ((t15032_s == "entity") ? (footer ? 22.0 : 6.0) : 0.0));
+		String t15201_s;
+		double shift = neo ? 0.0 : (((t15201_s = actor.type) == "boundary") ? 21.0 : ((t15201_s == "entity") ? (footer ? 22.0 : 6.0) : 0.0));
 		String cnt = count.toString();
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", SequenceRenderer.classes("${(actor.type == "entity") ? "actor" : "actor-man"}${position}", actor.paletteClass));
@@ -447,8 +447,8 @@ abstract final class SequenceRenderer {
 			svg.writeAttributeStringString("data-type", actor.type);
 			svg.writeAttributeStringString("data-id", actor.name);
 		}
-		String t15033_p;
-		if (neo && (((t15033_p = actor.type) == "boundary") || (t15033_p == "entity"))) {
+		String t15202_p;
+		if (neo && (((t15202_p = actor.type) == "boundary") || (t15202_p == "entity"))) {
 			svg.writeAttributeStringString("filter", shadow);
 		}
 		if ((actor.paletteClass == null) && (actor.type != "entity")) {
@@ -460,8 +460,8 @@ abstract final class SequenceRenderer {
 		if (shift != 0.0) {
 			svg.writeAttributeStringT<SvgTranslate>("transform", SequenceRenderer.translate(0.0, shift));
 		}
-		String t15034_s = actor.type;
-		if (t15034_s == "actor") {
+		String t15203_s = actor.type;
+		if (t15203_s == "actor") {
 			double scale = neo ? 0.676923076923077 : 1.0;
 			double gy(double offset) => shape.bottom - ((60.0 - offset) * scale);
 			double gx(double offset) => center + (offset * scale);
@@ -470,12 +470,12 @@ abstract final class SequenceRenderer {
 			SequenceRenderer.writeLine(svg, null, gx(-18.0), gy(60.0), center, gy(45.0));
 			SequenceRenderer.writeLine(svg, null, center, gy(45.0), gx(16.0), gy(60.0));
 			SequenceRenderer.writeCircle(svg, center, gy(10.0), 15.0 * scale, actor.width, actor.height, null);
-		} else if (t15034_s == "boundary") {
+		} else if (t15203_s == "boundary") {
 			double iconCenterY = (shape.y - shift) + 22.0;
 			SequenceRenderer.writeLine(svg, "actor-man-torso${cnt}", center - 55.0, iconCenterY, center - 15.0, iconCenterY);
 			SequenceRenderer.writeLine(svg, "actor-man-arms${cnt}", center - 55.0, iconCenterY - 10.0, center - 55.0, iconCenterY + 10.0);
 			SequenceRenderer.writeCircle(svg, center, iconCenterY, 22.0, null, null, null);
-		} else if (t15034_s == "control") {
+		} else if (t15203_s == "control") {
 			double cy = shape.y + 22.0;
 			svg.startElementString("defs");
 			svg.startElementString("marker");
@@ -494,7 +494,7 @@ abstract final class SequenceRenderer {
 			svg.writeAttributeStringString("marker-end", "url(#${svgId}-filled-head-control)");
 			svg.writeAttributeStringT<SvgTranslate>("transform", SequenceRenderer.translate(center, cy - 22.0));
 			svg.endElement();
-		} else if (t15034_s == "entity") {
+		} else if (t15203_s == "entity") {
 			double cy = (shape.y - shift) + 22.0;
 			SequenceRenderer.writeCircle(svg, center, cy, 22.0, actor.width, actor.height, null);
 			svg.startElementString("line");
@@ -510,13 +510,13 @@ abstract final class SequenceRenderer {
 	}
 
 	static void writeMessage(SvgWriter svg, SequenceMessagePlace message, SequenceConf conf, String svgId) {
-		(String, bool) t15035_t = SequenceRenderer.anchor(conf.messageAlign);
-		String? anchor = t15035_t.$1;
-		bool middle = t15035_t.$2;
-		List<SequenceTextLine> t15036_l = message.text;
-		int t15037_n = t15036_l.length;
-		for (int t15038_i = 0; t15038_i < t15037_n; t15038_i++) {
-			SequenceTextLine line = t15036_l[t15038_i];
+		(String, bool) t15204_t = SequenceRenderer.anchor(conf.messageAlign);
+		String? anchor = t15204_t.$1;
+		bool middle = t15204_t.$2;
+		List<SequenceTextLine> t15205_l = message.text;
+		int t15206_n = t15205_l.length;
+		for (int t15207_i = 0; t15207_i < t15206_n; t15207_i++) {
+			SequenceTextLine line = t15205_l[t15207_i];
 			{
 				svg.startElementString("text");
 				svg.writeAttributeStringDouble("x", line.x);
@@ -525,8 +525,8 @@ abstract final class SequenceRenderer {
 				SequenceRenderer.writeFont(svg, conf.messageFont);
 				svg.writeAttributeStringString("class", "messageText");
 				svg.writeAttributeStringString("dy", "1em");
-				Uint16List t15039_a = chars(SequenceRenderer.shown(line.text, "\u200b"));
-				svg.writeText(t15039_a, 0, t15039_a.length);
+				Uint16List t15208_a = chars(SequenceRenderer.shown(line.text, "\u200b"));
+				svg.writeText(t15208_a, 0, t15208_a.length);
 				svg.endElement();
 			}
 		}
@@ -544,72 +544,72 @@ abstract final class SequenceRenderer {
 		}
 		svg.writeAttributeStringString("class", SequenceRenderer.isDotted(type) ? "messageLine1" : "messageLine0");
 		svg.writeAttributeStringString("data-et", "message");
-		SvgValueHandler t15041_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
-		t15041_h.appendLiteral("i");
-		t15041_h.appendFormattedInt(message.id);
-		svg.writeAttributeStringSvgValueHandler("data-id", t15041_h);
+		SvgValueHandler t15210_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
+		t15210_h.appendLiteral("i");
+		t15210_h.appendFormattedInt(message.id);
+		svg.writeAttributeStringSvgValueHandler("data-id", t15210_h);
 		svg.writeAttributeStringString("data-from", message.from);
 		svg.writeAttributeStringString("data-to", message.to);
 		svg.writeAttributeStringDouble("stroke-width", 2.0);
 		svg.writeAttributeStringString("stroke", "none");
 		svg.writeAttributeStringString("fill", "none");
-		(String?, String?) t15042_t = SequenceRenderer.markers(type);
-		String? start = t15042_t.$1;
-		String? end = t15042_t.$2;
+		(String?, String?) t15211_t = SequenceRenderer.markers(type);
+		String? start = t15211_t.$1;
+		String? end = t15211_t.$2;
 		if (end != null) {
-			SvgValueHandler t15043_h = SvgValueHandler.ofIntIntSvgWriter(7, 2, svg);
-			t15043_h.appendLiteral("url(#");
-			t15043_h.appendFormattedString(svgId);
-			t15043_h.appendLiteral("-");
-			t15043_h.appendFormattedString(end!);
-			t15043_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("marker-end", t15043_h);
+			SvgValueHandler t15212_h = SvgValueHandler.ofIntIntSvgWriter(7, 2, svg);
+			t15212_h.appendLiteral("url(#");
+			t15212_h.appendFormattedString(svgId);
+			t15212_h.appendLiteral("-");
+			t15212_h.appendFormattedString(end!);
+			t15212_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("marker-end", t15212_h);
 		}
 		if (start != null) {
-			SvgValueHandler t15044_h = SvgValueHandler.ofIntIntSvgWriter(7, 2, svg);
-			t15044_h.appendLiteral("url(#");
-			t15044_h.appendFormattedString(svgId);
-			t15044_h.appendLiteral("-");
-			t15044_h.appendFormattedString(start!);
-			t15044_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("marker-start", t15044_h);
+			SvgValueHandler t15213_h = SvgValueHandler.ofIntIntSvgWriter(7, 2, svg);
+			t15213_h.appendLiteral("url(#");
+			t15213_h.appendFormattedString(svgId);
+			t15213_h.appendLiteral("-");
+			t15213_h.appendFormattedString(start!);
+			t15213_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("marker-start", t15213_h);
 		}
 		svg.endElement();
 		if (message.centralCircles.length > 0) {
 			svg.startElementString("g");
-			List<double> t15045_l = message.centralCircles;
-			int t15046_n = t15045_l.length;
-			for (int t15047_i = 0; t15047_i < t15046_n; t15047_i++) {
-				double cx = t15045_l[t15047_i];
+			List<double> t15214_l = message.centralCircles;
+			int t15215_n = t15214_l.length;
+			for (int t15216_i = 0; t15216_i < t15215_n; t15216_i++) {
+				double cx = t15214_l[t15216_i];
 				{
 					SequenceRenderer.writeCircle(svg, cx, message.lineY, 5.0, 10.0, 10.0, null);
 				}
 			}
 			svg.endElement();
 		}
-		double? t15048_p;
-		if ((t15048_p = message.number) != null) {
+		double? t15217_p;
+		if ((t15217_p = message.number) != null) {
 			int buffer_n = 32;
 			int buffer_o = stack.allocU16(buffer_n);
 			Uint16List buffer_a = stack.u16;
 			final buffer_ma = buffer_a;
 			final buffer_mo = buffer_o;
 			try {
-				int t15049_s = JsNumber.format(t15048_p!, buffer_a, buffer_o, buffer_n);
+				int t15218_s = JsNumber.format(t15217_p!, buffer_a, buffer_o, buffer_n);
 				Uint16List text_a = buffer_a;
 				int text_o = buffer_o;
-				int text_n = t15049_s;
+				int text_n = t15218_s;
 				svg.startElementString("line");
 				svg.writeAttributeStringDouble("x1", message.numberX);
 				svg.writeAttributeStringDouble("y1", message.lineY);
 				svg.writeAttributeStringDouble("x2", message.numberX);
 				svg.writeAttributeStringDouble("y2", message.lineY);
 				svg.writeAttributeStringDouble("stroke-width", 0.0);
-				SvgValueHandler t15050_h = SvgValueHandler.ofIntIntSvgWriter(21, 1, svg);
-				t15050_h.appendLiteral("url(#");
-				t15050_h.appendFormattedString(svgId);
-				t15050_h.appendLiteral("-sequencenumber)");
-				svg.writeAttributeStringSvgValueHandler("marker-start", t15050_h);
+				SvgValueHandler t15219_h = SvgValueHandler.ofIntIntSvgWriter(21, 1, svg);
+				t15219_h.appendLiteral("url(#");
+				t15219_h.appendFormattedString(svgId);
+				t15219_h.appendLiteral("-sequencenumber)");
+				svg.writeAttributeStringSvgValueHandler("marker-start", t15219_h);
 				svg.endElement();
 				svg.startElementString("text");
 				svg.writeAttributeStringDouble("x", message.numberX);
@@ -629,28 +629,28 @@ abstract final class SequenceRenderer {
 	static void writeNote(SvgWriter svg, SequenceNotePlace note, SequenceConf conf, bool neo, double? cornerRadius, SequenceLayout layout, String svgId) {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("data-et", "note");
-		SvgValueHandler t15051_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
-		t15051_h.appendLiteral("i");
-		t15051_h.appendFormattedInt(note.id);
-		svg.writeAttributeStringSvgValueHandler("data-id", t15051_h);
+		SvgValueHandler t15220_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
+		t15220_h.appendLiteral("i");
+		t15220_h.appendFormattedInt(note.id);
+		svg.writeAttributeStringSvgValueHandler("data-id", t15220_h);
 		SequenceRect r = note.rect;
 		LookShadow? shadow = null;
 		if ((shadow = layout.shadow) != null) {
-			LookShadow t15053_new = shadow!.copy();
-			t15053_new.opacity = shadow!.opacity * 0.6;
-			FlowchartEffects.writeRectShadow(svg, r.x, r.y, r.width, r.height, cornerRadius ?? 0.0, t15053_new);
+			LookShadow t15222_new = shadow!.copy();
+			t15222_new.opacity = shadow!.opacity * 0.6;
+			FlowchartEffects.writeRectShadow(svg, r.x, r.y, r.width, r.height, cornerRadius ?? 0.0, t15222_new);
 		}
 		SequenceRenderer.writeRect(svg, note.rect, "#EDF2AE", "#666", "note", cornerRadius, neo, null, null);
 		if (layout.sheen != null) {
 			FlowchartEffects.writeRectSheen(svg, r.x, r.y, r.width, r.height, cornerRadius ?? 0.0, svgId);
 		}
-		(String, bool) t15054_t = SequenceRenderer.anchor(conf.noteAlign);
-		String? anchor = t15054_t.$1;
-		bool middle = t15054_t.$2;
-		List<SequenceTextLine> t15055_l = note.lines;
-		int t15056_n = t15055_l.length;
-		for (int t15057_i = 0; t15057_i < t15056_n; t15057_i++) {
-			SequenceTextLine line = t15055_l[t15057_i];
+		(String, bool) t15223_t = SequenceRenderer.anchor(conf.noteAlign);
+		String? anchor = t15223_t.$1;
+		bool middle = t15223_t.$2;
+		List<SequenceTextLine> t15224_l = note.lines;
+		int t15225_n = t15224_l.length;
+		for (int t15226_i = 0; t15226_i < t15225_n; t15226_i++) {
+			SequenceTextLine line = t15224_l[t15226_i];
 			{
 				svg.startElementString("text");
 				svg.writeAttributeStringDouble("x", line.x);
@@ -661,8 +661,8 @@ abstract final class SequenceRenderer {
 				svg.writeAttributeStringString("dy", "1em");
 				svg.startElementString("tspan");
 				svg.writeAttributeStringDouble("x", line.x);
-				Uint16List t15058_a = chars(SequenceRenderer.shown(line.text, "\u200b"));
-				svg.writeText(t15058_a, 0, t15058_a.length);
+				Uint16List t15227_a = chars(SequenceRenderer.shown(line.text, "\u200b"));
+				svg.writeText(t15227_a, 0, t15227_a.length);
 				svg.endElement();
 				svg.endElement();
 			}
@@ -683,18 +683,18 @@ abstract final class SequenceRenderer {
 		SequenceRect frame = block.frame;
 		svg.startElementString("g");
 		svg.writeAttributeStringString("data-et", "control-structure");
-		SvgValueHandler t15059_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
-		t15059_h.appendLiteral("i");
-		t15059_h.appendFormattedInt(block.id);
-		svg.writeAttributeStringSvgValueHandler("data-id", t15059_h);
+		SvgValueHandler t15228_h = SvgValueHandler.ofIntIntSvgWriter(1, 1, svg);
+		t15228_h.appendLiteral("i");
+		t15228_h.appendFormattedInt(block.id);
+		svg.writeAttributeStringSvgValueHandler("data-id", t15228_h);
 		loopLine(frame.x, frame.y, frame.right, frame.y);
 		loopLine(frame.right, frame.y, frame.right, frame.bottom);
 		loopLine(frame.x, frame.bottom, frame.right, frame.bottom);
 		loopLine(frame.x, frame.y, frame.x, frame.bottom);
-		List<double> t15060_l = block.sections;
-		int t15061_n = t15060_l.length;
-		for (int t15062_i = 0; t15062_i < t15061_n; t15062_i++) {
-			double y = t15060_l[t15062_i];
+		List<double> t15229_l = block.sections;
+		int t15230_n = t15229_l.length;
+		for (int t15231_i = 0; t15231_i < t15230_n; t15231_i++) {
+			double y = t15229_l[t15231_i];
 			{
 				loopLine(frame.x, y, frame.right, y);
 			}
@@ -702,27 +702,27 @@ abstract final class SequenceRenderer {
 		SequenceRect box = block.labelBox;
 		double Cut = 7.0;
 		svg.startElementString("polygon");
-		SvgValueHandler t15063_h = SvgValueHandler.ofIntIntSvgWriter(9, 10, svg);
-		t15063_h.appendFormattedDouble(box.x);
-		t15063_h.appendLiteral(",");
-		t15063_h.appendFormattedDouble(box.y);
-		t15063_h.appendLiteral(" ");
-		t15063_h.appendFormattedDouble(box.right);
-		t15063_h.appendLiteral(",");
-		t15063_h.appendFormattedDouble(box.y);
-		t15063_h.appendLiteral(" ");
-		t15063_h.appendFormattedDouble(box.right);
-		t15063_h.appendLiteral(",");
-		t15063_h.appendFormattedDouble(box.bottom - 7.0);
-		t15063_h.appendLiteral(" ");
-		t15063_h.appendFormattedDouble(box.right - 8.4);
-		t15063_h.appendLiteral(",");
-		t15063_h.appendFormattedDouble(box.bottom);
-		t15063_h.appendLiteral(" ");
-		t15063_h.appendFormattedDouble(box.x);
-		t15063_h.appendLiteral(",");
-		t15063_h.appendFormattedDouble(box.bottom);
-		svg.writeAttributeStringSvgValueHandler("points", t15063_h);
+		SvgValueHandler t15232_h = SvgValueHandler.ofIntIntSvgWriter(9, 10, svg);
+		t15232_h.appendFormattedDouble(box.x);
+		t15232_h.appendLiteral(",");
+		t15232_h.appendFormattedDouble(box.y);
+		t15232_h.appendLiteral(" ");
+		t15232_h.appendFormattedDouble(box.right);
+		t15232_h.appendLiteral(",");
+		t15232_h.appendFormattedDouble(box.y);
+		t15232_h.appendLiteral(" ");
+		t15232_h.appendFormattedDouble(box.right);
+		t15232_h.appendLiteral(",");
+		t15232_h.appendFormattedDouble(box.bottom - 7.0);
+		t15232_h.appendLiteral(" ");
+		t15232_h.appendFormattedDouble(box.right - 8.4);
+		t15232_h.appendLiteral(",");
+		t15232_h.appendFormattedDouble(box.bottom);
+		t15232_h.appendLiteral(" ");
+		t15232_h.appendFormattedDouble(box.x);
+		t15232_h.appendLiteral(",");
+		t15232_h.appendFormattedDouble(box.bottom);
+		svg.writeAttributeStringSvgValueHandler("points", t15232_h);
 		svg.writeAttributeStringString("class", "labelBox");
 		svg.endElement();
 		FontSpec font = conf.messageFont;
@@ -733,10 +733,10 @@ abstract final class SequenceRenderer {
 	}
 
 	static void writeLines(SvgWriter svg, List<SequenceTextLine> lines, String anchor, bool middle, FontSpec font, String cls, bool tspan) {
-		List<SequenceTextLine> t15064_l = lines;
-		int t15065_n = t15064_l.length;
-		for (int t15066_i = 0; t15066_i < t15065_n; t15066_i++) {
-			SequenceTextLine line = t15064_l[t15066_i];
+		List<SequenceTextLine> t15233_l = lines;
+		int t15234_n = t15233_l.length;
+		for (int t15235_i = 0; t15235_i < t15234_n; t15235_i++) {
+			SequenceTextLine line = t15233_l[t15235_i];
 			{
 				svg.startElementString("text");
 				svg.writeAttributeStringDouble("x", line.x);
@@ -759,10 +759,10 @@ abstract final class SequenceRenderer {
 	}
 
 	static void writeTspanLabel(SvgWriter svg, List<SequenceTextLine> lines, FontSpec font, String cls, double shift) {
-		List<SequenceTextLine> t15067_l = lines;
-		int t15068_n = t15067_l.length;
-		for (int t15069_i = 0; t15069_i < t15068_n; t15069_i++) {
-			SequenceTextLine line = t15067_l[t15069_i];
+		List<SequenceTextLine> t15236_l = lines;
+		int t15237_n = t15236_l.length;
+		for (int t15238_i = 0; t15238_i < t15237_n; t15238_i++) {
+			SequenceTextLine line = t15236_l[t15238_i];
 			{
 				svg.startElementString("text");
 				svg.writeAttributeStringDouble("x", line.x);
@@ -775,8 +775,8 @@ abstract final class SequenceRenderer {
 				svg.startElementString("tspan");
 				svg.writeAttributeStringDouble("x", line.x);
 				svg.writeAttributeStringDouble("dy", line.dy);
-				Uint16List t15070_a = chars(SequenceRenderer.shown(line.text, ""));
-				svg.writeText(t15070_a, 0, t15070_a.length);
+				Uint16List t15239_a = chars(SequenceRenderer.shown(line.text, ""));
+				svg.writeText(t15239_a, 0, t15239_a.length);
 				svg.endElement();
 				svg.endElement();
 			}
@@ -843,11 +843,11 @@ abstract final class SequenceRenderer {
 
 	static void writePathSvgWriterSvgValueHandler(SvgWriter svg, SvgValueHandler d) {
 		svg.startElementString("path");
-		(Uint16List, int, int) t15074_r = d.text;
-		Uint16List t15071_a = t15074_r.$1;
-		int t15072_o = t15074_r.$2;
-		int t15073_n = t15074_r.$3;
-		svg.writeAttributeStringCharSpan("d", t15071_a, t15072_o, t15073_n);
+		(Uint16List, int, int) t15243_r = d.text;
+		Uint16List t15240_a = t15243_r.$1;
+		int t15241_o = t15243_r.$2;
+		int t15242_n = t15243_r.$3;
+		svg.writeAttributeStringCharSpan("d", t15240_a, t15241_o, t15242_n);
 		svg.endElement();
 	}
 
@@ -856,12 +856,12 @@ abstract final class SequenceRenderer {
 			svg.startElementString("defs");
 			svg.startElementString("marker");
 			svg.writeAttributeStringString("id", "${svgId}${suffix}");
-			List<(String, String)?> t15075_l = attributes;
-			int t15076_n = t15075_l.length;
-			for (int t15077_i = 0; t15077_i < t15076_n; t15077_i++) {
-				(String, String) t15078_e = t15075_l[t15077_i]!;
-				String name = t15078_e.$1;
-				String value = t15078_e.$2;
+			List<(String, String)?> t15244_l = attributes;
+			int t15245_n = t15244_l.length;
+			for (int t15246_i = 0; t15246_i < t15245_n; t15246_i++) {
+				(String, String) t15247_e = t15244_l[t15246_i]!;
+				String name = t15247_e.$1;
+				String value = t15247_e.$2;
 				{
 					svg.writeAttributeStringString(name!, value!);
 				}
@@ -869,12 +869,12 @@ abstract final class SequenceRenderer {
 		}
 		void path(List<(String, String)?> attributes) {
 			svg.startElementString("path");
-			List<(String, String)?> t15079_l = attributes;
-			int t15080_n = t15079_l.length;
-			for (int t15081_i = 0; t15081_i < t15080_n; t15081_i++) {
-				(String, String) t15082_e = t15079_l[t15081_i]!;
-				String name = t15082_e.$1;
-				String value = t15082_e.$2;
+			List<(String, String)?> t15248_l = attributes;
+			int t15249_n = t15248_l.length;
+			for (int t15250_i = 0; t15250_i < t15249_n; t15250_i++) {
+				(String, String) t15251_e = t15248_l[t15250_i]!;
+				String name = t15251_e.$1;
+				String value = t15251_e.$2;
 				{
 					svg.writeAttributeStringString(name!, value!);
 				}
@@ -956,13 +956,13 @@ abstract final class SequenceRenderer {
 		if (font.family.length > 0) {
 			svg.writeAttributeStringString("font-family", font.family);
 		}
-		SvgValueHandler t15085_h = SvgValueHandler.ofIntIntSvgWriter(2, 1, svg);
-		t15085_h.appendFormattedDouble(font.size);
-		t15085_h.appendLiteral("px");
-		svg.writeAttributeStringSvgValueHandler("font-size", t15085_h);
-		SvgValueHandler t15086_h = SvgValueHandler.ofIntIntSvgWriter(0, 1, svg);
-		t15086_h.appendFormattedInt(font.weight);
-		svg.writeAttributeStringSvgValueHandler("font-weight", t15086_h);
+		SvgValueHandler t15254_h = SvgValueHandler.ofIntIntSvgWriter(2, 1, svg);
+		t15254_h.appendFormattedDouble(font.size);
+		t15254_h.appendLiteral("px");
+		svg.writeAttributeStringSvgValueHandler("font-size", t15254_h);
+		SvgValueHandler t15255_h = SvgValueHandler.ofIntIntSvgWriter(0, 1, svg);
+		t15255_h.appendFormattedInt(font.weight);
+		svg.writeAttributeStringSvgValueHandler("font-weight", t15255_h);
 	}
 
 	static void writeClass(SvgWriter svg, String? cls) {

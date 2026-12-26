@@ -12,12 +12,12 @@ abstract final class LegacyCharacterReferences {
 	static int match(Uint16List text_a, int text_o, int text_n, Uint16List value) {
 		int length = 0;
 		value[0] = 0;
-		List<(String, int)?> t11566_l = LegacyCharacterReferences.References;
-		int t11567_n = t11566_l.length;
-		for (int t11568_i = 0; t11568_i < t11567_n; t11568_i++) {
-			(String, int) t11569_e = t11566_l[t11568_i]!;
-			String name = t11569_e.$1;
-			int decoded = t11569_e.$2;
+		List<(String, int)?> t11459_l = LegacyCharacterReferences.References;
+		int t11460_n = t11459_l.length;
+		for (int t11461_i = 0; t11461_i < t11460_n; t11461_i++) {
+			(String, int) t11462_e = t11459_l[t11461_i]!;
+			String name = t11462_e.$1;
+			int decoded = t11462_e.$2;
 			{
 				if ((name!.length > length) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars(name!), 0, name!.length)) {
 					length = name!.length;

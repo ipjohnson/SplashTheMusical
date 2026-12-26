@@ -21,38 +21,38 @@ abstract final class GanttWriter {
 		if (document.inclusiveEndDates) {
 			(output..write("  inclusiveEndDates\n" ?? ""));
 		}
-		int? t12053_p;
-		if ((t12053_p = document.weekday) != null) {
-			(((((output..write("  weekday " ?? "")))..write(GanttWriter.dayName(t12053_p!) ?? "")))..writeCharCode(10));
+		int? t11946_p;
+		if ((t11946_p = document.weekday) != null) {
+			(((((output..write("  weekday " ?? "")))..write(GanttWriter.dayName(t11946_p!) ?? "")))..writeCharCode(10));
 		}
-		int? t12054_p;
-		if ((t12054_p = document.weekendStart) != null) {
-			if (!((t12054_p! == 5) || (t12054_p! == 6))) {
+		int? t11947_p;
+		if ((t11947_p = document.weekendStart) != null) {
+			if (!((t11947_p! == 5) || (t11947_p! == 6))) {
 				throw ArgumentError("ArgumentException");
 			}
-			(((((output..write("  weekend " ?? "")))..write(GanttWriter.dayName(t12054_p!) ?? "")))..writeCharCode(10));
+			(((((output..write("  weekend " ?? "")))..write(GanttWriter.dayName(t11947_p!) ?? "")))..writeCharCode(10));
 		}
-		List<String> t12055_l = document.excludes;
-		int t12056_n = t12055_l.length;
-		for (int t12057_i = 0; t12057_i < t12056_n; t12057_i++) {
-			String excludes = t12055_l[t12057_i];
+		List<String> t11948_l = document.excludes;
+		int t11949_n = t11948_l.length;
+		for (int t11950_i = 0; t11950_i < t11949_n; t11950_i++) {
+			String excludes = t11948_l[t11950_i];
 			{
 				GanttWriter.setting(output, "excludes", excludes);
 			}
 		}
-		List<String> t12058_l = document.includes;
-		int t12059_n = t12058_l.length;
-		for (int t12060_i = 0; t12060_i < t12059_n; t12060_i++) {
-			String includes = t12058_l[t12060_i];
+		List<String> t11951_l = document.includes;
+		int t11952_n = t11951_l.length;
+		for (int t11953_i = 0; t11953_i < t11952_n; t11953_i++) {
+			String includes = t11951_l[t11953_i];
 			{
 				GanttWriter.setting(output, "includes", includes);
 			}
 		}
 		PreambleWriter.writeAccessibility(output, document, "  ");
-		List<GanttStatement> t12061_l = document.statements;
-		int t12062_n = t12061_l.length;
-		for (int t12063_i = 0; t12063_i < t12062_n; t12063_i++) {
-			GanttStatement statement = t12061_l[t12063_i];
+		List<GanttStatement> t11954_l = document.statements;
+		int t11955_n = t11954_l.length;
+		for (int t11956_i = 0; t11956_i < t11955_n; t11956_i++) {
+			GanttStatement statement = t11954_l[t11956_i];
 			{
 				GanttWriter.writeStatement(statement, output);
 			}
@@ -71,12 +71,12 @@ abstract final class GanttWriter {
 		GanttSection? section = null;
 		GanttTask? task = null;
 		GanttClick? click = null;
-		GanttStatement t12064_s = statement;
-		if ((section = t12064_s is GanttSection ? t12064_s as GanttSection : null) != null) {
+		GanttStatement t11957_s = statement;
+		if ((section = t11957_s is GanttSection ? t11957_s as GanttSection : null) != null) {
 			(((output..write("section " ?? "")))..write(section!.name ?? ""));
-		} else if ((task = t12064_s is GanttTask ? t12064_s as GanttTask : null) != null) {
+		} else if ((task = t11957_s is GanttTask ? t11957_s as GanttTask : null) != null) {
 			((((output..write(task!.name ?? "")))..writeCharCode(58))..write(task!.data ?? ""));
-		} else if ((click = t12064_s is GanttClick ? t12064_s as GanttClick : null) != null) {
+		} else if ((click = t11957_s is GanttClick ? t11957_s as GanttClick : null) != null) {
 			(((output..write("click " ?? "")))..write(click!.ids ?? ""));
 			String? callback = null;
 			if ((callback = click!.callback) != null) {

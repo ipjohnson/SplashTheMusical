@@ -9,11 +9,11 @@ abstract final class HachureFill {
 		double gap = math.max(hachureGap, 0.1);
 		bool rotated = (angle != 0.0) && (!angle.isNaN);
 		if (rotated) {
-			List<List<RoughPoint?>?> t1265_a = polygons;
-			int t1266_o = 0;
-			int t1267_n = polygons.length;
-			for (int t1268_i = 0; t1268_i < t1267_n; t1268_i++) {
-				List<RoughPoint?> polygon = t1265_a[t1266_o + t1268_i]!;
+			List<List<RoughPoint?>?> t1266_a = polygons;
+			int t1267_o = 0;
+			int t1268_n = polygons.length;
+			for (int t1269_i = 0; t1269_i < t1268_n; t1269_i++) {
+				List<RoughPoint?> polygon = t1266_a[t1267_o + t1269_i]!;
 				{
 					HachureFill.rotatePoints(polygon, angle, nodeMath);
 				}
@@ -21,11 +21,11 @@ abstract final class HachureFill {
 		}
 		List<RoughLine> lines = HachureFill.straightHachureLines(polygons, gap, hachureStepOffset, check ?? LayoutCheck.none);
 		if (rotated) {
-			List<List<RoughPoint?>?> t1269_a = polygons;
-			int t1270_o = 0;
-			int t1271_n = polygons.length;
-			for (int t1272_i = 0; t1272_i < t1271_n; t1272_i++) {
-				List<RoughPoint?> polygon = t1269_a[t1270_o + t1272_i]!;
+			List<List<RoughPoint?>?> t1270_a = polygons;
+			int t1271_o = 0;
+			int t1272_n = polygons.length;
+			for (int t1273_i = 0; t1273_i < t1272_n; t1273_i++) {
+				List<RoughPoint?> polygon = t1270_a[t1271_o + t1273_i]!;
 				{
 					HachureFill.rotatePoints(polygon, -angle, nodeMath);
 				}
@@ -59,11 +59,11 @@ abstract final class HachureFill {
 
 	static List<RoughLine> straightHachureLines(List<List<RoughPoint?>?> polygons, double gap, double hachureStepOffset, LayoutCheck check) {
 		List<HachureFillEdge> edges = <HachureFillEdge>[];
-		List<List<RoughPoint?>?> t1273_a = polygons;
-		int t1274_o = 0;
-		int t1275_n = polygons.length;
-		for (int t1276_i = 0; t1276_i < t1275_n; t1276_i++) {
-			List<RoughPoint?> polygon = t1273_a[t1274_o + t1276_i]!;
+		List<List<RoughPoint?>?> t1274_a = polygons;
+		int t1275_o = 0;
+		int t1276_n = polygons.length;
+		for (int t1277_i = 0; t1277_i < t1276_n; t1277_i++) {
+			List<RoughPoint?> polygon = t1274_a[t1275_o + t1277_i]!;
 			{
 				if (polygon.length == 0) {
 					throw ArgumentError("ArgumentException: hachure-fill reads the first point of each polygon, and one is empty.");
@@ -80,12 +80,12 @@ abstract final class HachureFill {
 					RoughPoint p2 = ((i + 1) < polygon.length) ? polygon[i + 1]! : polygon[0]!;
 					if (p1.y != p2.y) {
 						double ymin = math.min(p1.y, p2.y);
-						HachureFillEdge t1277_new = HachureFillEdge();
-						t1277_new.yMin = ymin;
-						t1277_new.yMax = math.max(p1.y, p2.y);
-						t1277_new.x = (ymin == p1.y) ? p1.x : p2.x;
-						t1277_new.iSlope = (p2.x - p1.x) / (p2.y - p1.y);
-						edges.add(t1277_new);
+						HachureFillEdge t1278_new = HachureFillEdge();
+						t1278_new.yMin = ymin;
+						t1278_new.yMax = math.max(p1.y, p2.y);
+						t1278_new.x = (ymin == p1.y) ? p1.x : p2.x;
+						t1278_new.iSlope = (p2.x - p1.x) / (p2.y - p1.y);
+						edges.add(t1278_new);
 					}
 				}
 			}
@@ -142,10 +142,10 @@ abstract final class HachureFill {
 				}
 			}
 			y += hachureStepOffset;
-			List<HachureFillEdge> t1278_l = activeEdges;
-			int t1279_n = t1278_l.length;
-			for (int t1280_i = 0; t1280_i < t1279_n; t1280_i++) {
-				HachureFillEdge edge = t1278_l[t1280_i];
+			List<HachureFillEdge> t1279_l = activeEdges;
+			int t1280_n = t1279_l.length;
+			for (int t1281_i = 0; t1281_i < t1280_n; t1281_i++) {
+				HachureFillEdge edge = t1279_l[t1281_i];
 				{
 					edge.x += hachureStepOffset * edge.iSlope;
 				}

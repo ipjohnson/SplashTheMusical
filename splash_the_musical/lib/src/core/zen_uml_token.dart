@@ -38,7 +38,7 @@ final class ZenUmlToken {
 	}
 
 	bool get isVisible {
-		int t18462_p;
-		return !(((((t18462_p = this.kind) == 1) || (t18462_p == 2)) || (t18462_p == 3)) || (t18462_p == 4));
+		int t18629_p;
+		return !(((((t18629_p = this.kind) == 1) || (t18629_p == 2)) || (t18629_p == 3)) || (t18629_p == 4));
 	}
 }

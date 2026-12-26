@@ -20,8 +20,8 @@ abstract final class StringSplit {
 		int start = 0;
 		for (int i = 0; i < text.length; i++) {
 			if (text.codeUnitAt(i) == separator) {
-				int t22128_b = i - start;
-				parts[at] = text.substring(start, start + t22128_b);
+				int t23133_b = i - start;
+				parts[at] = text.substring(start, start + t23133_b);
 				at++;
 				start = i + 1;
 			}
@@ -35,8 +35,8 @@ abstract final class StringSplit {
 		int start = 0;
 		for (int i = 0; i < text.length; i++) {
 			if (text.codeUnitAt(i) == separator) {
-				int t22129_b = i - start;
-				StringSplit.add(parts, text.substring(start, start + t22129_b), removeEmpty, trim);
+				int t23134_b = i - start;
+				StringSplit.add(parts, text.substring(start, start + t23134_b), removeEmpty, trim);
 				start = i + 1;
 			}
 		}
@@ -49,8 +49,8 @@ abstract final class StringSplit {
 		int start = 0;
 		for (int i = 0; i < text.length; i++) {
 			if (StringSplit.isSeparator(text.codeUnitAt(i), separators)) {
-				int t22130_b = i - start;
-				StringSplit.add(parts, text.substring(start, start + t22130_b), removeEmpty, trim);
+				int t23135_b = i - start;
+				StringSplit.add(parts, text.substring(start, start + t23135_b), removeEmpty, trim);
 				start = i + 1;
 			}
 		}
@@ -69,8 +69,8 @@ abstract final class StringSplit {
 		int at = 0;
 		while ((at + separator!.length) <= text.length) {
 			if (StringSplit.isAt(text, at, separator!)) {
-				int t22131_b = at - start;
-				StringSplit.add(found, text.substring(start, start + t22131_b), removeEmpty, trim);
+				int t23136_b = at - start;
+				StringSplit.add(found, text.substring(start, start + t23136_b), removeEmpty, trim);
 				at += separator!.length;
 				start = at;
 			} else {

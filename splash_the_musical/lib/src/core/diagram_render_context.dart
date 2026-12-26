@@ -43,13 +43,13 @@ final class DiagramRenderContext {
 
 	IElkLayoutEngine? get elkEngine {
 		LayoutEngines? engines = null;
-		List<ILayoutEngine> t8540_p;
-		return ((engines = ((t8540_p = this._layoutEngines) is LayoutEngines) ? (t8540_p as LayoutEngines?) : null) != null) ? engines!.elk : null;
+		List<ILayoutEngine> t8646_p;
+		return ((engines = ((t8646_p = this._layoutEngines) is LayoutEngines) ? (t8646_p as LayoutEngines?) : null) != null) ? engines!.elk : null;
 	}
 
 	bool get dagreForElk {
-		List<ILayoutEngine> t8541_p;
-		return ((t8541_p = this._layoutEngines) is LayoutEngines) && ((t8541_p as LayoutEngines).dagreForElk == true);
+		List<ILayoutEngine> t8647_p;
+		return ((t8647_p = this._layoutEngines) is LayoutEngines) && ((t8647_p as LayoutEngines).dagreForElk == true);
 	}
 
 	AnimationStylesheet? get animation {
@@ -98,9 +98,9 @@ final class DiagramRenderContext {
 
 	set state(String? value) {
 		if (value != null) {
-			StatedDrawings t8543_new = StatedDrawings(value!);
-			t8543_new.played = (this._drawings == null) ? null : this._drawings!.played;
-			this._drawings = t8543_new;
+			StatedDrawings t8649_new = StatedDrawings(value!);
+			t8649_new.played = (this._drawings == null) ? null : this._drawings!.played;
+			this._drawings = t8649_new;
 		}
 	}
 
@@ -110,10 +110,27 @@ final class DiagramRenderContext {
 
 	set collapsedGroups(List<String>? value) {
 		if ((value != null) && (!(this._drawings is StatedDrawings))) {
-			CollapsedDrawings t8545_new = CollapsedDrawings(value!);
-			t8545_new.played = (this._drawings == null) ? null : this._drawings!.played;
-			this._drawings = t8545_new;
+			CollapsedDrawings t8651_new = CollapsedDrawings(value!);
+			t8651_new.played = (this._drawings == null) ? null : this._drawings!.played;
+			this._drawings = t8651_new;
 		}
+	}
+
+	LevelChoice? get level {
+		return ((this._drawings is FocusedDrawings ? this._drawings as FocusedDrawings : null) == null) ? null : (this._drawings is FocusedDrawings ? this._drawings as FocusedDrawings : null)!.choice;
+	}
+
+	set level(LevelChoice? value) {
+		AnimationDrawings? t8652_p = null;
+		if ((value != null) && (!(((t8652_p = this._drawings) is StatedDrawings) || (t8652_p is CollapsedDrawings)))) {
+			FocusedDrawings t8653_new = FocusedDrawings(value!);
+			t8653_new.played = (this._drawings == null) ? null : this._drawings!.played;
+			this._drawings = t8653_new;
+		}
+	}
+
+	String? get focus {
+		return (this.level == null) ? null : this.level!.focus;
 	}
 
 	DiagramAnimation? get played {
@@ -140,10 +157,10 @@ final class DiagramRenderContext {
 		if (name == null) {
 			throw ArgumentError("ArgumentNullException: name");
 		}
-		List<ILayoutEngine> t8546_l = this._layoutEngines;
-		int t8547_n = t8546_l.length;
-		for (int t8548_i = 0; t8548_i < t8547_n; t8548_i++) {
-			ILayoutEngine engine = t8546_l[t8548_i];
+		List<ILayoutEngine> t8654_l = this._layoutEngines;
+		int t8655_n = t8654_l.length;
+		for (int t8656_i = 0; t8656_i < t8655_n; t8656_i++) {
+			ILayoutEngine engine = t8654_l[t8656_i];
 			{
 				if (engine.name == name) {
 					return engine;

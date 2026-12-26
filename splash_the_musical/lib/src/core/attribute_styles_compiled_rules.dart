@@ -32,15 +32,15 @@ final class AttributeStylesCompiledRules {
 		}
 		if (element.hasId) {
 			List<List<AttributeStylesCandidate>?> byId = List<List<AttributeStylesCandidate>?>.filled(1, null);
-			bool t20639_b = this._byId.length > 0;
-			if (t20639_b) {
-				(Uint16List, int, int) t20638_r = element.id;
-				Uint16List t20635_a = t20638_r.$1;
-				int t20636_o = t20638_r.$2;
-				int t20637_n = t20638_r.$3;
-				t20639_b = dictionaryTryGetValue<String, List<AttributeStylesCandidate>>(this._byIdSpan, String.fromCharCodes(t20635_a, t20636_o, t20636_o + t20637_n), byId, null);
+			bool t21585_b = this._byId.length > 0;
+			if (t21585_b) {
+				(Uint16List, int, int) t21584_r = element.id;
+				Uint16List t21581_a = t21584_r.$1;
+				int t21582_o = t21584_r.$2;
+				int t21583_n = t21584_r.$3;
+				t21585_b = dictionaryTryGetValue<String, List<AttributeStylesCandidate>>(this._byIdSpan, String.fromCharCodes(t21581_a, t21582_o, t21582_o + t21583_n), byId, null);
 			}
-			if (t20639_b) {
+			if (t21585_b) {
 				styles.apply(byId[0]!, element);
 			}
 			if (this._bySvgId.length > 0) {
@@ -50,11 +50,11 @@ final class AttributeStylesCompiledRules {
 		if (this._byClass.length > 0) {
 			for (int i = 0; i < element.classCount; i++) {
 				List<List<AttributeStylesCandidate>?> byClass = List<List<AttributeStylesCandidate>?>.filled(1, null);
-				(Uint16List, int, int) t20643_r = element.class_(i);
-				Uint16List t20640_a = t20643_r.$1;
-				int t20641_o = t20643_r.$2;
-				int t20642_n = t20643_r.$3;
-				if (dictionaryTryGetValue<String, List<AttributeStylesCandidate>>(this._byClassSpan, String.fromCharCodes(t20640_a, t20641_o, t20641_o + t20642_n), byClass, null)) {
+				(Uint16List, int, int) t21589_r = element.class_(i);
+				Uint16List t21586_a = t21589_r.$1;
+				int t21587_o = t21589_r.$2;
+				int t21588_n = t21589_r.$3;
+				if (dictionaryTryGetValue<String, List<AttributeStylesCandidate>>(this._byClassSpan, String.fromCharCodes(t21586_a, t21587_o, t21587_o + t21588_n), byClass, null)) {
 					styles.apply(byClass[0]!, element);
 				}
 			}
@@ -74,10 +74,10 @@ final class AttributeStylesCompiledRules {
 			}
 			list[0]!.add(candidate);
 		}
-		List<CssRule> t20644_l = rules;
-		int t20645_n = t20644_l.length;
-		for (int t20646_i = 0; t20646_i < t20645_n; t20646_i++) {
-			CssRule rule = t20644_l[t20646_i];
+		List<CssRule> t21590_l = rules;
+		int t21591_n = t21590_l.length;
+		for (int t21592_i = 0; t21592_i < t21591_n; t21592_i++) {
+			CssRule rule = t21590_l[t21592_i];
 			{
 				CssStyleRule? style = null;
 				if ((style = rule is CssStyleRule ? rule as CssStyleRule : null) == null) {
@@ -87,10 +87,10 @@ final class AttributeStylesCompiledRules {
 				if (style!.declarations.length == 0) {
 					continue;
 				}
-				List<CssSelector> t20647_l = style!.selectors;
-				int t20648_n = t20647_l.length;
-				for (int t20649_i = 0; t20649_i < t20648_n; t20649_i++) {
-					CssSelector selector = t20647_l[t20649_i];
+				List<CssSelector> t21593_l = style!.selectors;
+				int t21594_n = t21593_l.length;
+				for (int t21595_i = 0; t21595_i < t21594_n; t21595_i++) {
+					CssSelector selector = t21593_l[t21595_i];
 					{
 						CompiledSelector compiled = CompiledSelector.compile(selector);
 						AttributeStylesCandidate candidate = AttributeStylesCandidate.ofCompiledSelectorCssStyleRuleInt(compiled, style!, order);

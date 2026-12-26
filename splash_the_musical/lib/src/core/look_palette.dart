@@ -55,12 +55,12 @@ final class LookPalette {
 
 	List<(String, String)> colors() {
 		List<(String, String)> colors = <(String, String)>[("Background", this.background)];
-		List<(String, LookPaint)?> t18927_l = <(String, LookPaint)?>[("Node", this.node), ("Group", this.group), ("Note", this.note), ("Idle", this.idle), ("Active", this.active), ("Done", this.done), ("Blocked", this.blocked)];
-		int t18928_n = t18927_l.length;
-		for (int t18929_i = 0; t18929_i < t18928_n; t18929_i++) {
-			(String, LookPaint) t18930_e = t18927_l[t18929_i]!;
-			String name = t18930_e.$1;
-			LookPaint paint = t18930_e.$2;
+		List<(String, LookPaint)?> t19148_l = <(String, LookPaint)?>[("Node", this.node), ("Group", this.group), ("Note", this.note), ("Idle", this.idle), ("Active", this.active), ("Done", this.done), ("Blocked", this.blocked)];
+		int t19149_n = t19148_l.length;
+		for (int t19150_i = 0; t19150_i < t19149_n; t19150_i++) {
+			(String, LookPaint) t19151_e = t19148_l[t19150_i]!;
+			String name = t19151_e.$1;
+			LookPaint paint = t19151_e.$2;
 			{
 				colors.add(("${name!}.Fill", paint.fill));
 				colors.add(("${name!}.Stroke", paint.stroke));

@@ -6,10 +6,10 @@ abstract final class AgentflowLayoutStep {
 	static const String DiagramType = "agentflow";
 
 	static ElkGraph elkInput(AgentflowDocument document, DiagramRenderContext context) {
-		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>) t6106_t = AgentflowLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t6106_t.$1;
-		List<FlowNode>? nodes = t6106_t.$2;
-		List<FlowEdge>? edges = t6106_t.$3;
+		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>) t6158_t = AgentflowLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t6158_t.$1;
+		List<FlowNode>? nodes = t6158_t.$2;
+		List<FlowEdge>? edges = t6158_t.$3;
 		return (FlowchartElk(measure!)).input(nodes!, edges!, document.direction, context.config, null);
 	}
 
@@ -18,9 +18,9 @@ abstract final class AgentflowLayoutStep {
 		AgentflowDiagramConfig agentflow = config.agentflow;
 		FlowchartMeasure measure = FlowchartMeasure(config, context.svgId, "agentflow", context.textMeasurer, null, (agentflow.wrappingWidth, agentflow.minNodeWidth), context.checkpoint);
 		measure.handDrawn = HandDrawn.for_(config, context);
-		(List<FlowNode>, List<FlowEdge>) t6107_t = AgentflowData.get(document, config);
-		List<FlowNode>? nodes = t6107_t.$1;
-		List<FlowEdge>? edges = t6107_t.$2;
+		(List<FlowNode>, List<FlowEdge>) t6159_t = AgentflowData.get(document, config);
+		List<FlowNode>? nodes = t6159_t.$1;
+		List<FlowEdge>? edges = t6159_t.$2;
 		return (measure, nodes!, edges!);
 	}
 
@@ -28,10 +28,10 @@ abstract final class AgentflowLayoutStep {
 		MermaidConfig config = context.config;
 		AgentflowDiagramConfig agentflow = config.agentflow;
 		FlowchartDiagramConfig flowchart = config.flowchart;
-		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>) t6108_t = AgentflowLayoutStep.data(document, context);
-		FlowchartMeasure? measure = t6108_t.$1;
-		List<FlowNode>? nodes = t6108_t.$2;
-		List<FlowEdge>? edges = t6108_t.$3;
+		(FlowchartMeasure, List<FlowNode>, List<FlowEdge>) t6160_t = AgentflowLayoutStep.data(document, context);
+		FlowchartMeasure? measure = t6160_t.$1;
+		List<FlowNode>? nodes = t6160_t.$2;
+		List<FlowEdge>? edges = t6160_t.$3;
 		FlowchartDagre painter = FlowchartDagre(measure!, "agentflow", flowchart.subGraphTitleMargin.top ?? 0.0, flowchart.subGraphTitleMargin.bottom ?? 0.0, context);
 		FlowchartDrawing root = GraphDrawing.draw(measure!, painter, nodes!, edges!, document.direction, AgentflowLayoutStep.spacing(agentflow.nodeSpacing), AgentflowLayoutStep.spacing(agentflow.rankSpacing), context, elk);
 		ShapeBounds bounds = root.bounds();
@@ -60,12 +60,12 @@ abstract final class AgentflowLayoutStep {
 	}
 
 	static FlowchartStyle style(MermaidConfig config, FlowchartMeasure measure) {
-		FlowchartStyle t6109_new = FlowchartStyle("agentflow", measure.look, AgentflowLayoutStep.theme(config, "mainBkg"), AgentflowLayoutStep.theme(config, "nodeBorder"), AgentflowLayoutStep.theme(config, "clusterBkg"), AgentflowLayoutStep.theme(config, "clusterBorder"), AgentflowLayoutStep.theme(config, "lineColor"), AgentflowLayoutStep.theme(config, "nodeTextColor") ?? AgentflowLayoutStep.theme(config, "textColor"), measure.font.size);
-		t6109_new.theme = config.theme;
-		t6109_new.markers = 5;
-		t6109_new.edgeLabelBackground = EdgeLabelBackground.of(AgentflowLayoutStep.theme(config, "edgeLabelBackground"), AgentflowLayoutStep.theme(config, "edgeLabelBackground"), measure.edgeHtmlLabels, 1);
-		t6109_new.pictureLabelBackground = PictureLabelBackground.of(AgentflowLayoutStep.theme(config, "edgeLabelBackground"));
-		return t6109_new;
+		FlowchartStyle t6161_new = FlowchartStyle("agentflow", measure.look, AgentflowLayoutStep.theme(config, "mainBkg"), AgentflowLayoutStep.theme(config, "nodeBorder"), AgentflowLayoutStep.theme(config, "clusterBkg"), AgentflowLayoutStep.theme(config, "clusterBorder"), AgentflowLayoutStep.theme(config, "lineColor"), AgentflowLayoutStep.theme(config, "nodeTextColor") ?? AgentflowLayoutStep.theme(config, "textColor"), measure.font.size);
+		t6161_new.theme = config.theme;
+		t6161_new.markers = 5;
+		t6161_new.edgeLabelBackground = EdgeLabelBackground.of(AgentflowLayoutStep.theme(config, "edgeLabelBackground"), AgentflowLayoutStep.theme(config, "edgeLabelBackground"), measure.edgeHtmlLabels, 1);
+		t6161_new.pictureLabelBackground = PictureLabelBackground.of(AgentflowLayoutStep.theme(config, "edgeLabelBackground"));
+		return t6161_new;
 	}
 
 	static String? theme(MermaidConfig config, String name) {

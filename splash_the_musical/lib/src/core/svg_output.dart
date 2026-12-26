@@ -48,14 +48,14 @@ final class SvgOutput {
 	}
 
 	static bool isFamilyName(String value) {
-		int t21609_p;
-		if ((((t21609_p = value.length) == 0) || (t21609_p > 128)) || (StringTrim.trimString(value).length != value.length)) {
+		int t22555_p;
+		if ((((t22555_p = value.length) == 0) || (t22555_p > 128)) || (StringTrim.trimString(value).length != value.length)) {
 			return false;
 		}
-		String t21610_l = value;
-		int t21611_n = t21610_l.length;
-		for (int t21612_i = 0; t21612_i < t21611_n; t21612_i++) {
-			int c = t21610_l.codeUnitAt(t21612_i);
+		String t22556_l = value;
+		int t22557_n = t22556_l.length;
+		for (int t22558_i = 0; t22558_i < t22557_n; t22558_i++) {
+			int c = t22556_l.codeUnitAt(t22558_i);
 			{
 				if ((!CharCategory.isLetterOrDigit(c)) && (!((((c == 32) || (c == 45)) || (c == 95)) || (c == 46)))) {
 					return false;

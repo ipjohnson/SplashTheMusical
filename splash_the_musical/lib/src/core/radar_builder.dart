@@ -22,11 +22,11 @@ final class RadarBuilder {
 			throw ArgumentError("ArgumentNullException: name");
 		}
 		RadarCurve curve = RadarCurve(name, label);
-		Float64List t13752_a = values_a;
-		int t13753_o = values_o;
-		int t13754_n = values_n;
-		for (int t13755_i = 0; t13755_i < t13754_n; t13755_i++) {
-			double value = t13752_a[t13753_o + t13755_i];
+		Float64List t13921_a = values_a;
+		int t13922_o = values_o;
+		int t13923_n = values_n;
+		for (int t13924_i = 0; t13924_i < t13923_n; t13924_i++) {
+			double value = t13921_a[t13922_o + t13924_i];
 			{
 				curve.entries.add(RadarEntry(null, value));
 			}

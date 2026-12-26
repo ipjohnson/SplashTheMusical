@@ -23,23 +23,23 @@ final class GanttDb {
 		this._inclusiveEndDates = document.inclusiveEndDates;
 		this._weekendStart = document.weekendStart ?? 6;
 		String title = document.diagramTitle ?? (document.title ?? "");
-		int t11647_p = StateLexer.trimStart(chars(title), 0, title.length);
-		Uint16List t11644_a = chars(title);
-		int t11645_o = t11647_p ~/ 67108864;
-		int t11646_n = t11647_p % 67108864;
-		this.title = String.fromCharCodes(t11644_a, t11645_o, t11645_o + t11646_n);
-		List<String> t11648_l = document.excludes;
-		int t11649_n = t11648_l.length;
-		for (int t11650_i = 0; t11650_i < t11649_n; t11650_i++) {
-			String excludes = t11648_l[t11650_i];
+		int t11540_p = StateLexer.trimStart(chars(title), 0, title.length);
+		Uint16List t11537_a = chars(title);
+		int t11538_o = t11540_p ~/ 67108864;
+		int t11539_n = t11540_p % 67108864;
+		this.title = String.fromCharCodes(t11537_a, t11538_o, t11538_o + t11539_n);
+		List<String> t11541_l = document.excludes;
+		int t11542_n = t11541_l.length;
+		for (int t11543_i = 0; t11543_i < t11542_n; t11543_i++) {
+			String excludes = t11541_l[t11543_i];
 			{
 				GanttDb.mergeTokens(this._excludes, excludes);
 			}
 		}
-		List<String> t11651_l = document.includes;
-		int t11652_n = t11651_l.length;
-		for (int t11653_i = 0; t11653_i < t11652_n; t11653_i++) {
-			String includes = t11651_l[t11653_i];
+		List<String> t11544_l = document.includes;
+		int t11545_n = t11544_l.length;
+		for (int t11546_i = 0; t11546_i < t11545_n; t11546_i++) {
+			String includes = t11544_l[t11546_i];
 			{
 				GanttDb.mergeTokens(this._includes, includes);
 			}
@@ -48,21 +48,21 @@ final class GanttDb {
 		String? lastId = null;
 		Int32List order = Int32List(1);
 		order[0] = 0;
-		List<GanttStatement> t11654_l = document.statements;
-		int t11655_n = t11654_l.length;
-		for (int t11656_i = 0; t11656_i < t11655_n; t11656_i++) {
-			GanttStatement statement = t11654_l[t11656_i];
+		List<GanttStatement> t11547_l = document.statements;
+		int t11548_n = t11547_l.length;
+		for (int t11549_i = 0; t11549_i < t11548_n; t11549_i++) {
+			GanttStatement statement = t11547_l[t11549_i];
 			{
 				GanttSection? s = null;
 				GanttTask? task = null;
 				GanttClick? click = null;
-				GanttStatement t11657_s = statement;
-				if ((s = t11657_s is GanttSection ? t11657_s as GanttSection : null) != null) {
+				GanttStatement t11550_s = statement;
+				if ((s = t11550_s is GanttSection ? t11550_s as GanttSection : null) != null) {
 					section = s!.name;
 					this._sections.add(s!.name);
-				} else if ((task = t11657_s is GanttTask ? t11657_s as GanttTask : null) != null) {
+				} else if ((task = t11550_s is GanttTask ? t11550_s as GanttTask : null) != null) {
 					lastId = this.addTask(section, task!, lastId, order);
-				} else if ((click = t11657_s is GanttClick ? t11657_s as GanttClick : null) != null) {
+				} else if ((click = t11550_s is GanttClick ? t11550_s as GanttClick : null) != null) {
 					this.click(click!);
 				}
 			}
@@ -108,9 +108,9 @@ final class GanttDb {
 	static GanttDb resolveOrRefuse(GanttDocument document, double now) {
 		try {
 			return GanttDb.resolve(document, now);
-		} catch (t11658_e) {
-			if (t11658_e is GanttScriptException) {
-				GanttScriptException e = t11658_e;
+		} catch (t11551_e) {
+			if (t11551_e is GanttScriptException) {
+				GanttScriptException e = t11551_e;
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, e.message, 0, 0));
 			} else {
 				rethrow;
@@ -146,20 +146,20 @@ final class GanttDb {
 		bool found = true;
 		while (found) {
 			found = false;
-			List<String?> t11659_a = GanttDb.TagNames;
-			int t11660_o = 0;
-			int t11661_n = GanttDb.TagNames.length;
-			for (int t11662_i = 0; t11662_i < t11661_n; t11662_i++) {
-				String tag = t11659_a[t11660_o + t11662_i]!;
+			List<String?> t11552_a = GanttDb.TagNames;
+			int t11553_o = 0;
+			int t11554_n = GanttDb.TagNames.length;
+			for (int t11555_i = 0; t11555_i < t11554_n; t11555_i++) {
+				String tag = t11552_a[t11553_o + t11555_i]!;
 				{
 					if (items.length == 0) {
 						throw GanttScriptException("Cannot read properties of undefined (reading 'match')");
 					}
-					int t11666_p = StateLexer.trim(chars(items[0]), 0, items[0].length);
-					Uint16List t11663_a = chars(items[0]);
-					int t11664_o = t11666_p ~/ 67108864;
-					int t11665_n = t11666_p % 67108864;
-					if (CharSpan.sequenceEqual(t11663_a, t11664_o, t11665_n, chars(tag), 0, tag.length)) {
+					int t11559_p = StateLexer.trim(chars(items[0]), 0, items[0].length);
+					Uint16List t11556_a = chars(items[0]);
+					int t11557_o = t11559_p ~/ 67108864;
+					int t11558_n = t11559_p % 67108864;
+					if (CharSpan.sequenceEqual(t11556_a, t11557_o, t11558_n, chars(tag), 0, tag.length)) {
 						task.setTag(tag);
 						items.removeAt(0);
 						found = true;
@@ -168,23 +168,23 @@ final class GanttDb {
 			}
 		}
 		for (int i = 0; i < items.length; i++) {
-			int t11670_p = StateLexer.trim(chars(items[i]), 0, items[i].length);
-			Uint16List t11667_a = chars(items[i]);
-			int t11668_o = t11670_p ~/ 67108864;
-			int t11669_n = t11670_p % 67108864;
-			items[i] = String.fromCharCodes(t11667_a, t11668_o, t11668_o + t11669_n);
+			int t11563_p = StateLexer.trim(chars(items[i]), 0, items[i].length);
+			Uint16List t11560_a = chars(items[i]);
+			int t11561_o = t11563_p ~/ 67108864;
+			int t11562_n = t11563_p % 67108864;
+			items[i] = String.fromCharCodes(t11560_a, t11561_o, t11561_o + t11562_n);
 		}
-		int t11671_s = items.length;
-		if (t11671_s == 1) {
+		int t11564_s = items.length;
+		if (t11564_s == 1) {
 			task.id = this.nextId();
 			task.startKind = 1;
 			task.endData = items[0];
-		} else if (t11671_s == 2) {
+		} else if (t11564_s == 2) {
 			task.id = this.nextId();
 			task.startKind = 2;
 			task.startData = items[0];
 			task.endData = items[1];
-		} else if (t11671_s == 3) {
+		} else if (t11564_s == 3) {
 			task.id = items[0];
 			task.startKind = 2;
 			task.startData = items[1];
@@ -214,11 +214,11 @@ final class GanttDb {
 		}
 		String? href = null;
 		if ((href = click.href) != null) {
-			List<String?> t11673_a = click.ids.split(String.fromCharCode(44));
-			int t11674_o = 0;
-			int t11675_n = t11673_a.length;
-			for (int t11676_i = 0; t11676_i < t11675_n; t11676_i++) {
-				String id = t11673_a[t11674_o + t11676_i]!;
+			List<String?> t11566_a = click.ids.split(String.fromCharCode(44));
+			int t11567_o = 0;
+			int t11568_n = t11566_a.length;
+			for (int t11569_i = 0; t11569_i < t11568_n; t11569_i++) {
+				String id = t11566_a[t11567_o + t11569_i]!;
 				{
 					if (this.findTask(id) != null) {
 						this._links[id] = href!;
@@ -230,11 +230,11 @@ final class GanttDb {
 	}
 
 	void addClass(String ids, String className) {
-		List<String?> t11677_a = ids.split(String.fromCharCode(44));
-		int t11678_o = 0;
-		int t11679_n = t11677_a.length;
-		for (int t11680_i = 0; t11680_i < t11679_n; t11680_i++) {
-			String id = t11677_a[t11678_o + t11680_i]!;
+		List<String?> t11570_a = ids.split(String.fromCharCode(44));
+		int t11571_o = 0;
+		int t11572_n = t11570_a.length;
+		for (int t11573_i = 0; t11573_i < t11572_n; t11573_i++) {
+			String id = t11570_a[t11571_o + t11573_i]!;
 			{
 				GanttDbTask? task = this.findTask(id);
 				if (task != null) {
@@ -251,10 +251,10 @@ final class GanttDb {
 
 	bool compileTasks() {
 		bool allProcessed = true;
-		List<GanttDbTask> t11681_l = this._tasks;
-		int t11682_n = t11681_l.length;
-		for (int t11683_i = 0; t11683_i < t11682_n; t11683_i++) {
-			GanttDbTask task = t11681_l[t11683_i];
+		List<GanttDbTask> t11574_l = this._tasks;
+		int t11575_n = t11574_l.length;
+		for (int t11576_i = 0; t11576_i < t11575_n; t11576_i++) {
+			GanttDbTask task = t11574_l[t11576_i];
 			{
 				this.compileTask(task);
 				allProcessed = allProcessed && task.processed;
@@ -264,21 +264,21 @@ final class GanttDb {
 	}
 
 	void compileTask(GanttDbTask task) {
-		int t11684_s = task.startKind;
-		if (t11684_s == 1) {
+		int t11577_s = task.startKind;
+		if (t11577_s == 1) {
 			GanttDbTask previous = this.findTask(task.previousTaskId) ?? (throw GanttScriptException("Cannot read properties of undefined (reading 'endTime')"));
 			task.startTime = previous.endTime;
-		} else if (t11684_s == 2) {
-			double? t11685_p;
-			if ((t11685_p = this.startDate(task.startData!)) != null) {
-				task.startTime = t11685_p!;
+		} else if (t11577_s == 2) {
+			double? t11578_p;
+			if ((t11578_p = this.startDate(task.startData!)) != null) {
+				task.startTime = t11578_p!;
 			}
 		} else {
 			throw GanttScriptException("Cannot read properties of undefined (reading 'type')");
 		}
-		double? t11686_p;
-		if ((t11686_p = task.startTime) != null) {
-			task.endTime = this.endDate(t11686_p!, task.endData!);
+		double? t11579_p;
+		if ((t11579_p = task.startTime) != null) {
+			task.endTime = this.endDate(t11579_p!, task.endData!);
 			if (task.endTime != null) {
 				task.processed = true;
 				task.manualEndTime = !GanttDayjs.parseStrict(task.endData!, "YYYY-MM-DD", this._now).isNaN;
@@ -288,26 +288,26 @@ final class GanttDb {
 	}
 
 	double? startDate(String text) {
-		int t11690_p = StateLexer.trim(chars(text), 0, text.length);
-		Uint16List t11687_a = chars(text);
-		int t11688_o = t11690_p ~/ 67108864;
-		int t11689_n = t11690_p % 67108864;
-		String str = String.fromCharCodes(t11687_a, t11688_o, t11688_o + t11689_n);
-		int t11694_p = StateLexer.trim(chars(this._dateFormat), 0, this._dateFormat.length);
-		Uint16List t11691_a = chars(this._dateFormat);
-		int t11692_o = t11694_p ~/ 67108864;
-		int t11693_n = t11694_p % 67108864;
-		String format = String.fromCharCodes(t11691_a, t11692_o, t11692_o + t11693_n);
+		int t11583_p = StateLexer.trim(chars(text), 0, text.length);
+		Uint16List t11580_a = chars(text);
+		int t11581_o = t11583_p ~/ 67108864;
+		int t11582_n = t11583_p % 67108864;
+		String str = String.fromCharCodes(t11580_a, t11581_o, t11581_o + t11582_n);
+		int t11587_p = StateLexer.trim(chars(this._dateFormat), 0, this._dateFormat.length);
+		Uint16List t11584_a = chars(this._dateFormat);
+		int t11585_o = t11587_p ~/ 67108864;
+		int t11586_n = t11587_p % 67108864;
+		String format = String.fromCharCodes(t11584_a, t11585_o, t11585_o + t11586_n);
 		if ((((format == "x") || (format == "X")) && (str.length > 0)) && (CharSpan.indexOfAnyExceptInRange(chars(str), 0, str.length, 48, 57) < 0)) {
 			return JsDate.timeClip(JsDate.toNumber(chars(str), 0, str.length));
 		}
 		List<String>? afterIds = null;
 		if ((afterIds = GanttDb.references(str, "after")) != null) {
 			GanttDbTask? latest = null;
-			List<String> t11696_l = afterIds!;
-			int t11697_n = t11696_l.length;
-			for (int t11698_i = 0; t11698_i < t11697_n; t11698_i++) {
-				String id = t11696_l[t11698_i];
+			List<String> t11589_l = afterIds!;
+			int t11590_n = t11589_l.length;
+			for (int t11591_i = 0; t11591_i < t11590_n; t11591_i++) {
+				String id = t11589_l[t11591_i];
 				{
 					GanttDbTask? task = this.findTask(id);
 					if (task == null) {
@@ -332,18 +332,18 @@ final class GanttDb {
 	}
 
 	double? endDate(double previous, String text) {
-		int t11702_p = StateLexer.trim(chars(text), 0, text.length);
-		Uint16List t11699_a = chars(text);
-		int t11700_o = t11702_p ~/ 67108864;
-		int t11701_n = t11702_p % 67108864;
-		String str = String.fromCharCodes(t11699_a, t11700_o, t11700_o + t11701_n);
+		int t11595_p = StateLexer.trim(chars(text), 0, text.length);
+		Uint16List t11592_a = chars(text);
+		int t11593_o = t11595_p ~/ 67108864;
+		int t11594_n = t11595_p % 67108864;
+		String str = String.fromCharCodes(t11592_a, t11593_o, t11593_o + t11594_n);
 		List<String>? untilIds = null;
 		if ((untilIds = GanttDb.references(str, "until")) != null) {
 			GanttDbTask? earliest = null;
-			List<String> t11704_l = untilIds!;
-			int t11705_n = t11704_l.length;
-			for (int t11706_i = 0; t11706_i < t11705_n; t11706_i++) {
-				String id = t11704_l[t11706_i];
+			List<String> t11597_l = untilIds!;
+			int t11598_n = t11597_l.length;
+			for (int t11599_i = 0; t11599_i < t11598_n; t11599_i++) {
+				String id = t11597_l[t11599_i];
 				{
 					GanttDbTask? task = this.findTask(id);
 					if (task == null) {
@@ -356,18 +356,18 @@ final class GanttDb {
 			}
 			return (earliest != null) ? earliest!.startTime : this.today();
 		}
-		int t11710_p = StateLexer.trim(chars(this._dateFormat), 0, this._dateFormat.length);
-		Uint16List t11707_a = chars(this._dateFormat);
-		int t11708_o = t11710_p ~/ 67108864;
-		int t11709_n = t11710_p % 67108864;
-		double date = GanttDayjs.parseStrict(str, String.fromCharCodes(t11707_a, t11708_o, t11708_o + t11709_n), this._now);
+		int t11603_p = StateLexer.trim(chars(this._dateFormat), 0, this._dateFormat.length);
+		Uint16List t11600_a = chars(this._dateFormat);
+		int t11601_o = t11603_p ~/ 67108864;
+		int t11602_n = t11603_p % 67108864;
+		double date = GanttDayjs.parseStrict(str, String.fromCharCodes(t11600_a, t11601_o, t11601_o + t11602_n), this._now);
 		if (!date.isNaN) {
 			return this._inclusiveEndDates ? GanttDayjs.add(date, 1.0, "d") : date;
 		}
 		double end = previous;
-		(double, String)? t11711_p;
-		if ((t11711_p = GanttDb.parseDuration(str)) != null) {
-			double next = GanttDayjs.add(end, t11711_p!.$1, t11711_p!.$2);
+		(double, String)? t11604_p;
+		if ((t11604_p = GanttDb.parseDuration(str)) != null) {
+			double next = GanttDayjs.add(end, t11604_p!.$1, t11604_p!.$2);
 			if (!next.isNaN) {
 				end = next;
 			}
@@ -403,11 +403,11 @@ final class GanttDb {
 		while (GanttDb.isIdChar(text, end)) {
 			end++;
 		}
-		List<String?> t11712_a = text.substring(spaceEnd, end).split(String.fromCharCode(32));
-		int t11713_o = 0;
-		int t11714_n = t11712_a.length;
-		for (int t11715_i = 0; t11715_i < t11714_n; t11715_i++) {
-			String id = t11712_a[t11713_o + t11715_i]!;
+		List<String?> t11605_a = text.substring(spaceEnd, end).split(String.fromCharCode(32));
+		int t11606_o = 0;
+		int t11607_n = t11605_a.length;
+		for (int t11608_i = 0; t11608_i < t11607_n; t11608_i++) {
+			String id = t11605_a[t11606_o + t11608_i]!;
 			{
 				if (id.length > 0) {
 					ids.add(id);
@@ -418,8 +418,8 @@ final class GanttDb {
 	}
 
 	static bool isIdChar(String text, int at) {
-		int t11716_p = 0;
-		return (at < text.length) && (CharIsAscii.isAsciiLetterOrDigit(text.codeUnitAt(at)) || ((((t11716_p = text.codeUnitAt(at)) == 95) || (t11716_p == 45)) || (t11716_p == 32)));
+		int t11609_p = 0;
+		return (at < text.length) && (CharIsAscii.isAsciiLetterOrDigit(text.codeUnitAt(at)) || ((((t11609_p = text.codeUnitAt(at)) == 95) || (t11609_p == 45)) || (t11609_p == 32)));
 	}
 
 	static (double, String)? parseDuration(String text) {
@@ -476,11 +476,11 @@ final class GanttDb {
 	}
 
 	bool isInvalidDate(double date) {
-		int t11720_p = StateLexer.trim(chars(this._dateFormat), 0, this._dateFormat.length);
-		Uint16List t11717_a = chars(this._dateFormat);
-		int t11718_o = t11720_p ~/ 67108864;
-		int t11719_n = t11720_p % 67108864;
-		String formatted = GanttDayjs.format(date, String.fromCharCodes(t11717_a, t11718_o, t11718_o + t11719_n));
+		int t11613_p = StateLexer.trim(chars(this._dateFormat), 0, this._dateFormat.length);
+		Uint16List t11610_a = chars(this._dateFormat);
+		int t11611_o = t11613_p ~/ 67108864;
+		int t11612_n = t11613_p % 67108864;
+		String formatted = GanttDayjs.format(date, String.fromCharCodes(t11610_a, t11611_o, t11611_o + t11612_n));
 		String dateOnly = GanttDayjs.format(date, "YYYY-MM-DD");
 		if (this._includes.contains(formatted) || this._includes.contains(dateOnly)) {
 			return false;

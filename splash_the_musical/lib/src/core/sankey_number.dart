@@ -9,16 +9,16 @@ abstract final class SankeyNumber {
 		while ((at < text_n) && PreambleParser.isSpace(text_a[text_o + at])) {
 			at++;
 		}
-		int t14463_o = text_o + at;
-		int t14464_n = text_n - at;
+		int t14632_o = text_o + at;
+		int t14633_n = text_n - at;
 		text_a = text_a;
-		text_o = t14463_o;
-		text_n = t14464_n;
+		text_o = t14632_o;
+		text_n = t14633_n;
 		Int32List end = Int32List(1);
 		end[0] = 0;
 		bool negative = false;
-		int t14465_p = 0;
-		if ((end[0] < text_n) && (((t14465_p = text_a[text_o + end[0]]) == 43) || (t14465_p == 45))) {
+		int t14634_p = 0;
+		if ((end[0] < text_n) && (((t14634_p = text_a[text_o + end[0]]) == 43) || (t14634_p == 45))) {
 			negative = text_a[text_o + end[0]] == 45;
 			end[0]++;
 		}
@@ -37,12 +37,12 @@ abstract final class SankeyNumber {
 		if (digits == 0) {
 			return double.nan;
 		}
-		int t14466_p = 0;
-		if ((end[0] < text_n) && (((t14466_p = text_a[text_o + end[0]]) == 101) || (t14466_p == 69))) {
+		int t14635_p = 0;
+		if ((end[0] < text_n) && (((t14635_p = text_a[text_o + end[0]]) == 101) || (t14635_p == 69))) {
 			Int32List exponent = Int32List(1);
 			exponent[0] = end[0] + 1;
-			int t14467_p = 0;
-			if ((exponent[0] < text_n) && (((t14467_p = text_a[text_o + exponent[0]]) == 43) || (t14467_p == 45))) {
+			int t14636_p = 0;
+			if ((exponent[0] < text_n) && (((t14636_p = text_a[text_o + exponent[0]]) == 43) || (t14636_p == 45))) {
 				exponent[0]++;
 			}
 			if (SankeyNumber.digits(text_a, text_o, text_n, exponent) > 0) {

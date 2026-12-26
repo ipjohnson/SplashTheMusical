@@ -17,10 +17,10 @@ final class GanttDayjsParsedTime {
 
 	bool read(List<GanttDayjsFormatToken> tokens, String input) {
 		int start = 0;
-		List<GanttDayjsFormatToken> t11633_l = tokens;
-		int t11634_n = t11633_l.length;
-		for (int t11635_i = 0; t11635_i < t11634_n; t11635_i++) {
-			GanttDayjsFormatToken token = t11633_l[t11635_i];
+		List<GanttDayjsFormatToken> t11526_l = tokens;
+		int t11527_n = t11526_l.length;
+		for (int t11528_i = 0; t11528_i < t11527_n; t11528_i++) {
+			GanttDayjsFormatToken token = t11526_l[t11528_i];
 			{
 				if (token.kind == 0) {
 					start += token.length;
@@ -29,9 +29,9 @@ final class GanttDayjsParsedTime {
 				Uint16List part__a = (start < input.length) ? chars(input) : (Uint16List.fromList([]));
 				int part__o = (start < input.length) ? start : 0;
 				int part__n = (start < input.length) ? (input.length - start) : 0;
-				(int, int) t11636_t = GanttDayjsParsedTime.match(token.kind, part__a, part__o, part__n);
-				int at = t11636_t.$1;
-				int length = t11636_t.$2;
+				(int, int) t11529_t = GanttDayjsParsedTime.match(token.kind, part__a, part__o, part__n);
+				int at = t11529_t.$1;
+				int length = t11529_t.$2;
 				if (at < 0) {
 					return false;
 				}
@@ -149,8 +149,8 @@ final class GanttDayjsParsedTime {
 			return GanttDayjsParsedTime.digits(part__a, part__o, part__n, 1, 2);
 		} else if (kind == 19) {
 			for (int i = 0; i < part__n; i++) {
-				int t11642_p;
-				int digitsAt = (((((t11642_p = part__a[part__o + i]) == 43) || (t11642_p == 45)) && ((i + 1) < part__n)) && CharIsAscii.isAsciiDigit(part__a[part__o + (i + 1)])) ? (i + 1) : (CharIsAscii.isAsciiDigit(part__a[part__o + i]) ? i : (-1));
+				int t11535_p;
+				int digitsAt = (((((t11535_p = part__a[part__o + i]) == 43) || (t11535_p == 45)) && ((i + 1) < part__n)) && CharIsAscii.isAsciiDigit(part__a[part__o + (i + 1)])) ? (i + 1) : (CharIsAscii.isAsciiDigit(part__a[part__o + i]) ? i : (-1));
 				if (digitsAt >= 0) {
 					int end = digitsAt;
 					while ((end < part__n) && CharIsAscii.isAsciiDigit(part__a[part__o + end])) {
@@ -162,8 +162,8 @@ final class GanttDayjsParsedTime {
 			return (-1, 0);
 		} else if (kind == 22) {
 			for (int i = 0; i < part__n; i++) {
-				int t11643_p;
-				if ((((((t11643_p = part__a[part__o + i]) == 43) || (t11643_p == 45)) && ((i + 2) < part__n)) && CharIsAscii.isAsciiDigit(part__a[part__o + (i + 1)])) && CharIsAscii.isAsciiDigit(part__a[part__o + (i + 2)])) {
+				int t11536_p;
+				if ((((((t11536_p = part__a[part__o + i]) == 43) || (t11536_p == 45)) && ((i + 2) < part__n)) && CharIsAscii.isAsciiDigit(part__a[part__o + (i + 1)])) && CharIsAscii.isAsciiDigit(part__a[part__o + (i + 2)])) {
 					int end = i + 3;
 					if ((end < part__n) && (part__a[part__o + end] == 58)) {
 						end++;

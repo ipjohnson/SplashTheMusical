@@ -45,10 +45,10 @@ final class GitBox {
 	}
 
 	GitBox offset(double dx, double dy) {
-		GitBox t12181_new = this.copy();
-		t12181_new.x = this.x + dx;
-		t12181_new.y = this.y + dy;
-		return t12181_new;
+		GitBox t12074_new = this.copy();
+		t12074_new.x = this.x + dx;
+		t12074_new.y = this.y + dy;
+		return t12074_new;
 	}
 
 	GitBox rotated(double degrees, double cx, double cy, double tx, double ty) {
@@ -59,12 +59,12 @@ final class GitBox {
 		double top = double.infinity;
 		double right = double.negativeInfinity;
 		double bottom = double.negativeInfinity;
-		List<(double, double)?> t12182_l = <(double, double)?>[(this.x, this.y), (this.right, this.y), (this.x, this.bottom), (this.right, this.bottom)];
-		int t12183_n = t12182_l.length;
-		for (int t12184_i = 0; t12184_i < t12183_n; t12184_i++) {
-			(double, double) t12185_e = t12182_l[t12184_i]!;
-			double px = t12185_e.$1;
-			double py = t12185_e.$2;
+		List<(double, double)?> t12075_l = <(double, double)?>[(this.x, this.y), (this.right, this.y), (this.x, this.bottom), (this.right, this.bottom)];
+		int t12076_n = t12075_l.length;
+		for (int t12077_i = 0; t12077_i < t12076_n; t12077_i++) {
+			(double, double) t12078_e = t12075_l[t12077_i]!;
+			double px = t12078_e.$1;
+			double py = t12078_e.$2;
 			{
 				double dx = px - cx;
 				double dy = py - cy;

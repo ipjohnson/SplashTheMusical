@@ -13,11 +13,11 @@ final class XyChartLexer {
 	bool _done = false;
 
 	XyChartLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t17849_o = text_o;
-		int t17850_n = text_n;
+		int t18016_o = text_o;
+		int t18017_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t17849_o;
-		this._text_n = t17850_n;
+		this._text_o = t18016_o;
+		this._text_n = t18017_n;
 		this._conditions = PooledBytes.ofInt(8);
 		this._conditions.add(0);
 	}
@@ -44,8 +44,8 @@ final class XyChartLexer {
 			while (true) {
 				XyChartToken token = lexer.next();
 				tokens.add(token);
-				int t17852_p;
-				if (((t17852_p = token.kind) == 0) || (t17852_p == 1)) {
+				int t18019_p;
+				if (((t18019_p = token.kind) == 0) || (t18019_p == 1)) {
 					if (token.kind != 0) {
 						tokens.add(XyChartToken.ofXyChartTokenKindIntInt(0, text_n, 0));
 					}
@@ -80,8 +80,8 @@ final class XyChartLexer {
 				this._done = true;
 			}
 			int start = this._at;
-			int t17853_s;
-			int? kind = ((t17853_s = this.condition) == 5) ? this.stringRules() : (((t17853_s == 6) || (t17853_s == 7)) ? this.accessibilityValue() : ((t17853_s == 8) ? this.multilineRules() : this.inclusiveRules()));
+			int t18020_s;
+			int? kind = ((t18020_s = this.condition) == 5) ? this.stringRules() : (((t18020_s == 6) || (t18020_s == 7)) ? this.accessibilityValue() : ((t18020_s == 8) ? this.multilineRules() : this.inclusiveRules()));
 			if (kind != null) {
 				return (kind! == 1) ? (XyChartToken.ofXyChartTokenKindIntInt(kind!, start, 0)) : (XyChartToken.ofXyChartTokenKindIntInt(kind!, this._tokenStart, this._at - this._tokenStart));
 			}
@@ -148,8 +148,8 @@ final class XyChartLexer {
 		}
 		if ((c == 10) || (c == 13)) {
 			int end = 1;
-			int t17854_p;
-			while ((end < rest_n) && (((t17854_p = rest_a[rest_o + end]) == 10) || (t17854_p == 13))) {
+			int t18021_p;
+			while ((end < rest_n) && (((t18021_p = rest_a[rest_o + end]) == 10) || (t18021_p == 13))) {
 				end++;
 			}
 			this._at += end;
@@ -158,20 +158,20 @@ final class XyChartLexer {
 		if (XyChartLexer.keyword(rest_a, rest_o, rest_n, "title")) {
 			return this.token(5, 7);
 		}
-		int t17855_p = 0;
-		if (XyChartLexer.startsWith(rest_a, rest_o, rest_n, "accTitle") && ((t17855_p = XyChartLexer.accessibilityStart(rest_a, rest_o, rest_n, 58)) > 0)) {
+		int t18022_p = 0;
+		if (XyChartLexer.startsWith(rest_a, rest_o, rest_n, "accTitle") && ((t18022_p = XyChartLexer.accessibilityStart(rest_a, rest_o, rest_n, 58)) > 0)) {
 			this.push(6);
-			return this.token(t17855_p, 8);
+			return this.token(t18022_p, 8);
 		}
 		if (XyChartLexer.startsWith(rest_a, rest_o, rest_n, "accDescr")) {
-			int t17856_p;
-			if ((t17856_p = XyChartLexer.accessibilityStart(rest_a, rest_o, rest_n, 58)) > 0) {
+			int t18023_p;
+			if ((t18023_p = XyChartLexer.accessibilityStart(rest_a, rest_o, rest_n, 58)) > 0) {
 				this.push(7);
-				return this.token(t17856_p, 10);
+				return this.token(t18023_p, 10);
 			}
-			int t17857_p;
-			if ((t17857_p = XyChartLexer.accessibilityStart(rest_a, rest_o, rest_n, 123)) > 0) {
-				this._at += t17857_p;
+			int t18024_p;
+			if ((t18024_p = XyChartLexer.accessibilityStart(rest_a, rest_o, rest_n, 123)) > 0) {
+				this._at += t18024_p;
 				this.push(8);
 				return null;
 			}
@@ -217,9 +217,9 @@ final class XyChartLexer {
 			this.push(4);
 			return this.token(1, 17);
 		}
-		int t17858_p = 0;
-		if (((condition == 1) || (condition == 4)) && ((t17858_p = XyChartLexer.numberLength(rest_a, rest_o, rest_n)) > 0)) {
-			return this.token(t17858_p, 20);
+		int t18025_p = 0;
+		if (((condition == 1) || (condition == 4)) && ((t18025_p = XyChartLexer.numberLength(rest_a, rest_o, rest_n)) > 0)) {
+			return this.token(t18025_p, 20);
 		}
 		if (((condition == 4) || (condition == 2)) && (c == 93)) {
 			this.pop();
@@ -327,8 +327,8 @@ final class XyChartLexer {
 	}
 
 	static int numberLength(Uint16List text_a, int text_o, int text_n) {
-		int t17859_p = 0;
-		int at = ((text_n > 0) && (((t17859_p = text_a[text_o]) == 43) || (t17859_p == 45))) ? 1 : 0;
+		int t18026_p = 0;
+		int at = ((text_n > 0) && (((t18026_p = text_a[text_o]) == 43) || (t18026_p == 45))) ? 1 : 0;
 		int digits = XyChartLexer.digitsLength(text_a, text_o, text_n, at);
 		if (digits > 0) {
 			at += digits;

@@ -22,9 +22,9 @@ abstract final class CynefinStyles {
 
 	static String? paint(MermaidValue? theme, String name) {
 		MermaidValue? value = null;
-		int t8494_p;
-		String t8495_p;
-		return (((((value = (theme == null) ? null : theme!.getItem(name)) != null) && (((t8494_p = value!.kind) == 3) || (t8494_p == 2))) && ((identical(t8495_p = PreambleParser.toJsString(value!), t8495_p)) || true)) && SvgValues.isAllowedPaint(chars(t8495_p), 0, t8495_p.length)) ? t8495_p : null;
+		int t8546_p;
+		String t8547_p;
+		return (((((value = (theme == null) ? null : theme!.getItem(name)) != null) && (((t8546_p = value!.kind) == 3) || (t8546_p == 2))) && ((identical(t8547_p = PreambleParser.toJsString(value!), t8547_p)) || true)) && SvgValues.isAllowedPaint(chars(t8547_p), 0, t8547_p.length)) ? t8547_p : null;
 	}
 
 	static double fontSize(String text) {

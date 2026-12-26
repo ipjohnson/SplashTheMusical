@@ -125,19 +125,19 @@ abstract final class GitLayoutStep {
 		if (text == null) {
 			return null;
 		}
-		Uint16List t12204_a = chars(text!);
-		int t12205_p = CharSpan.trimCharSpan(t12204_a, 0, text!.length);
-		int t12206_o = t12205_p ~/ 67108864;
-		int t12207_n = t12205_p % 67108864;
-		Uint16List span_a = t12204_a;
-		int span_o = t12206_o;
-		int span_n = t12207_n;
+		Uint16List t12097_a = chars(text!);
+		int t12098_p = CharSpan.trimCharSpan(t12097_a, 0, text!.length);
+		int t12099_o = t12098_p ~/ 67108864;
+		int t12100_n = t12098_p % 67108864;
+		Uint16List span_a = t12097_a;
+		int span_o = t12099_o;
+		int span_n = t12100_n;
 		if (CharSpan.endsWithCharSpanCharSpan(span_a, span_o, span_n, chars("px"), 0, 2)) {
-			int t12208_o = span_o;
-			int t12209_n = span_n - 2;
+			int t12101_o = span_o;
+			int t12102_n = span_n - 2;
 			span_a = span_a;
-			span_o = t12208_o;
-			span_n = t12209_n;
+			span_o = t12101_o;
+			span_n = t12102_n;
 		}
 		Float64List value = Float64List(1);
 		return (doubleTryParseSpan(span_a, span_o, span_n, 32, value)) ? value[0] : null;
@@ -148,8 +148,8 @@ abstract final class GitLayoutStep {
 		MermaidValue? number = null;
 		MermaidValue? text = null;
 		MermaidValue? text_2 = null;
-		double t12211_p;
-		int t12214_p;
-		return ((((number = value) != null) && (number!.kind == 2)) && (((t12211_p = number!.number) >= 1.0) && (t12211_p <= 1000.0))) ? (number!.number.toInt()) : (((((text = value) != null) && (text!.kind == 3)) && (StringTrim.trimString(text!.string) == "bold")) ? 700 : (((((text_2 = value) != null) && (text_2!.kind == 3)) && (IntParse.tryParseStringIntOutInt(StringTrim.trimString(text_2!.string), 0, weight) && (((t12214_p = weight[0]) >= 1) && (t12214_p <= 1000)))) ? weight[0] : 400));
+		double t12104_p;
+		int t12107_p;
+		return ((((number = value) != null) && (number!.kind == 2)) && (((t12104_p = number!.number) >= 1.0) && (t12104_p <= 1000.0))) ? (number!.number.toInt()) : (((((text = value) != null) && (text!.kind == 3)) && (StringTrim.trimString(text!.string) == "bold")) ? 700 : (((((text_2 = value) != null) && (text_2!.kind == 3)) && (IntParse.tryParseStringIntOutInt(StringTrim.trimString(text_2!.string), 0, weight) && (((t12107_p = weight[0]) >= 1) && (t12107_p <= 1000)))) ? weight[0] : 400));
 	}
 }

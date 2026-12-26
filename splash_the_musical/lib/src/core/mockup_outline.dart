@@ -33,10 +33,10 @@ final class MockupOutline implements ISvgValue {
 	bool tryFormat(Uint16List destination_a, int destination_o, int destination_n, Int32List written) {
 		SvgText text = SvgText.ofCharSpan(destination_a, destination_o, destination_n);
 		MockupOutline.append(text, this.outer);
-		MockupRoundedBox? t20043_p;
-		if (((t20043_p = this.inner) != null) && (t20043_p!.isEmpty == false)) {
+		MockupRoundedBox? t20754_p;
+		if (((t20754_p = this.inner) != null) && (t20754_p!.isEmpty == false)) {
 			text.appendCharSpan(chars(" "), 0, 1);
-			MockupOutline.append(text, t20043_p!);
+			MockupOutline.append(text, t20754_p!);
 		}
 		written[0] = text.length;
 		return !text.overflowed;
@@ -47,18 +47,18 @@ final class MockupOutline implements ISvgValue {
 		double y = box.y;
 		double width = box.width;
 		double height = box.height;
-		(double, double) t20045_t = box.corners.radius(0);
-		double topLeftX = t20045_t.$1;
-		double topLeftY = t20045_t.$2;
-		(double, double) t20046_t = box.corners.radius(1);
-		double topRightX = t20046_t.$1;
-		double topRightY = t20046_t.$2;
-		(double, double) t20047_t = box.corners.radius(2);
-		double bottomRightX = t20047_t.$1;
-		double bottomRightY = t20047_t.$2;
-		(double, double) t20048_t = box.corners.radius(3);
-		double bottomLeftX = t20048_t.$1;
-		double bottomLeftY = t20048_t.$2;
+		(double, double) t20756_t = box.corners.radius(0);
+		double topLeftX = t20756_t.$1;
+		double topLeftY = t20756_t.$2;
+		(double, double) t20757_t = box.corners.radius(1);
+		double topRightX = t20757_t.$1;
+		double topRightY = t20757_t.$2;
+		(double, double) t20758_t = box.corners.radius(2);
+		double bottomRightX = t20758_t.$1;
+		double bottomRightY = t20758_t.$2;
+		(double, double) t20759_t = box.corners.radius(3);
+		double bottomLeftX = t20759_t.$1;
+		double bottomLeftY = t20759_t.$2;
 		MockupOutline.pointSvgTextStringDoubleNullableDouble(text, "M", x + topLeftX, y);
 		MockupOutline.pointSvgTextStringDoubleNullableDouble(text, " H", (x + width) - topRightX, null);
 		MockupOutline.arc(text, topRightX, topRightY, x + width, y + topRightY);

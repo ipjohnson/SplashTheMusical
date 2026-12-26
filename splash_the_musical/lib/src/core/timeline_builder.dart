@@ -25,9 +25,9 @@ final class TimelineBuilder {
 		if (events == null) {
 			throw ArgumentError("ArgumentNullException: events");
 		}
-		TimelinePeriod t15751_new = TimelinePeriod(text);
-		t15751_new.events = <String>[...events.cast<String>()];
-		((this._section == null) ? this._document.periods : this._section!.periods).add(t15751_new);
+		TimelinePeriod t15920_new = TimelinePeriod(text);
+		t15920_new.events = <String>[...events.cast<String>()];
+		((this._section == null) ? this._document.periods : this._section!.periods).add(t15920_new);
 		return this;
 	}
 

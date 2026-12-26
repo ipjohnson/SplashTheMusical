@@ -11,25 +11,25 @@ final class SwimlaneMaterializedGeometryCrossingSegmentIndex {
 	late final Int32List _verticalOwner;
 
 	SwimlaneMaterializedGeometryCrossingSegmentIndex(List<List<SwimlaneMaterializedGeometryCrossingSegment?>?> segmentsByOwner) {
-		(Float64List, List<SwimlaneMaterializedGeometryCrossingSegment?>, Int32List) t2404_t = SwimlaneMaterializedGeometryCrossingSegmentIndex.sorted(segmentsByOwner, true);
-		this._horizontalAt = t2404_t.$1;
-		this._horizontal = t2404_t.$2;
-		this._horizontalOwner = t2404_t.$3;
-		(Float64List, List<SwimlaneMaterializedGeometryCrossingSegment?>, Int32List) t2405_t = SwimlaneMaterializedGeometryCrossingSegmentIndex.sorted(segmentsByOwner, false);
-		this._verticalAt = t2405_t.$1;
-		this._vertical = t2405_t.$2;
-		this._verticalOwner = t2405_t.$3;
+		(Float64List, List<SwimlaneMaterializedGeometryCrossingSegment?>, Int32List) t2405_t = SwimlaneMaterializedGeometryCrossingSegmentIndex.sorted(segmentsByOwner, true);
+		this._horizontalAt = t2405_t.$1;
+		this._horizontal = t2405_t.$2;
+		this._horizontalOwner = t2405_t.$3;
+		(Float64List, List<SwimlaneMaterializedGeometryCrossingSegment?>, Int32List) t2406_t = SwimlaneMaterializedGeometryCrossingSegmentIndex.sorted(segmentsByOwner, false);
+		this._verticalAt = t2406_t.$1;
+		this._vertical = t2406_t.$2;
+		this._verticalOwner = t2406_t.$3;
 	}
 
 	static (Float64List, List<SwimlaneMaterializedGeometryCrossingSegment?>, Int32List) sorted(List<List<SwimlaneMaterializedGeometryCrossingSegment?>?> segmentsByOwner, bool horizontal) {
 		List<SwimlaneMaterializedGeometryCrossingSegment> segments = <SwimlaneMaterializedGeometryCrossingSegment>[];
 		List<int> owners = <int>[];
 		for (int owner = 0; owner < segmentsByOwner.length; owner++) {
-			List<SwimlaneMaterializedGeometryCrossingSegment?> t2406_a = segmentsByOwner[owner]!;
-			int t2407_o = 0;
-			int t2408_n = segmentsByOwner[owner]!.length;
-			for (int t2409_i = 0; t2409_i < t2408_n; t2409_i++) {
-				SwimlaneMaterializedGeometryCrossingSegment segment = t2406_a[t2407_o + t2409_i]!;
+			List<SwimlaneMaterializedGeometryCrossingSegment?> t2407_a = segmentsByOwner[owner]!;
+			int t2408_o = 0;
+			int t2409_n = segmentsByOwner[owner]!.length;
+			for (int t2410_i = 0; t2410_i < t2409_n; t2410_i++) {
+				SwimlaneMaterializedGeometryCrossingSegment segment = t2407_a[t2408_o + t2410_i]!;
 				{
 					if (segment.Horizontal == horizontal) {
 						segments.add(segment);
@@ -56,16 +56,16 @@ final class SwimlaneMaterializedGeometryCrossingSegmentIndex {
 
 	int count(List<SwimlaneMaterializedGeometryCrossingSegment?> segments, int skipOwner, int max, Int32List? perOwner, double epsilon) {
 		int count = 0;
-		List<SwimlaneMaterializedGeometryCrossingSegment?> t2410_a = segments;
-		int t2411_o = 0;
-		int t2412_n = segments.length;
-		for (int t2413_i = 0; t2413_i < t2412_n; t2413_i++) {
-			SwimlaneMaterializedGeometryCrossingSegment segment = t2410_a[t2411_o + t2413_i]!;
+		List<SwimlaneMaterializedGeometryCrossingSegment?> t2411_a = segments;
+		int t2412_o = 0;
+		int t2413_n = segments.length;
+		for (int t2414_i = 0; t2414_i < t2413_n; t2414_i++) {
+			SwimlaneMaterializedGeometryCrossingSegment segment = t2411_a[t2412_o + t2414_i]!;
 			{
-				(Float64List, List<SwimlaneMaterializedGeometryCrossingSegment?>, Int32List) t2414_t = segment.Horizontal ? (this._verticalAt, this._vertical, this._verticalOwner) : (this._horizontalAt, this._horizontal, this._horizontalOwner);
-				Float64List? at = t2414_t.$1;
-				List<SwimlaneMaterializedGeometryCrossingSegment?>? others = t2414_t.$2;
-				Int32List? owners = t2414_t.$3;
+				(Float64List, List<SwimlaneMaterializedGeometryCrossingSegment?>, Int32List) t2415_t = segment.Horizontal ? (this._verticalAt, this._vertical, this._verticalOwner) : (this._horizontalAt, this._horizontal, this._horizontalOwner);
+				Float64List? at = t2415_t.$1;
+				List<SwimlaneMaterializedGeometryCrossingSegment?>? others = t2415_t.$2;
+				Int32List? owners = t2415_t.$3;
 				double low = segment.Min + epsilon;
 				double high = segment.Max - epsilon;
 				int first = 0;

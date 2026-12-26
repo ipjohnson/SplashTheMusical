@@ -46,7 +46,7 @@ final class GitShape {
 	int get hashCode => Object.hash(this.kind, this.class_, this.x, this.y, this.size, this.x2, this.y2, this.paint);
 
 	GitBox get box {
-		int t12194_s;
-		return ((t12194_s = this.kind) == 0) ? (GitBox.ofDoubleDoubleDoubleDouble(this.x - this.size, this.y - this.size, 2.0 * this.size, 2.0 * this.size)) : ((t12194_s == 1) ? (GitBox.ofDoubleDoubleDoubleDouble(this.x, this.y, this.size, this.size)) : ((t12194_s == 2) ? (GitBox.ofDoubleDoubleDoubleDouble(math.min(this.x, this.x2), math.min(this.y, this.y2), (this.x2 - this.x).abs(), (this.y2 - this.y).abs())) : (GitBox.ofDoubleDoubleDoubleDouble(this.x - this.size, this.y - this.size, 2.0 * this.size, 2.0 * this.size))));
+		int t12087_s;
+		return ((t12087_s = this.kind) == 0) ? (GitBox.ofDoubleDoubleDoubleDouble(this.x - this.size, this.y - this.size, 2.0 * this.size, 2.0 * this.size)) : ((t12087_s == 1) ? (GitBox.ofDoubleDoubleDoubleDouble(this.x, this.y, this.size, this.size)) : ((t12087_s == 2) ? (GitBox.ofDoubleDoubleDoubleDouble(math.min(this.x, this.x2), math.min(this.y, this.y2), (this.x2 - this.x).abs(), (this.y2 - this.y).abs())) : (GitBox.ofDoubleDoubleDoubleDouble(this.x - this.size, this.y - this.size, 2.0 * this.size, 2.0 * this.size))));
 	}
 }

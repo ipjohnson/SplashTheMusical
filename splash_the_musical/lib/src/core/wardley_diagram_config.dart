@@ -37,20 +37,20 @@ final class WardleyDiagramConfig {
 
 	static WardleyDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		WardleyDiagramConfig t6017_new = WardleyDiagramConfig();
-		t6017_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6017_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6017_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6017_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6017_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6017_new.width = ConfigValues.readNumber(mapping.getItem("width"));
-		t6017_new.height = ConfigValues.readNumber(mapping.getItem("height"));
-		t6017_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
-		t6017_new.nodeRadius = ConfigValues.readNumber(mapping.getItem("nodeRadius"));
-		t6017_new.nodeLabelOffset = ConfigValues.readNumber(mapping.getItem("nodeLabelOffset"));
-		t6017_new.axisFontSize = ConfigValues.readNumber(mapping.getItem("axisFontSize"));
-		t6017_new.labelFontSize = ConfigValues.readNumber(mapping.getItem("labelFontSize"));
-		t6017_new.showGrid = ConfigValues.readBoolean(mapping.getItem("showGrid"));
-		return t6017_new;
+		WardleyDiagramConfig t6057_new = WardleyDiagramConfig();
+		t6057_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6057_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6057_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6057_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6057_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6057_new.width = ConfigValues.readNumber(mapping.getItem("width"));
+		t6057_new.height = ConfigValues.readNumber(mapping.getItem("height"));
+		t6057_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
+		t6057_new.nodeRadius = ConfigValues.readNumber(mapping.getItem("nodeRadius"));
+		t6057_new.nodeLabelOffset = ConfigValues.readNumber(mapping.getItem("nodeLabelOffset"));
+		t6057_new.axisFontSize = ConfigValues.readNumber(mapping.getItem("axisFontSize"));
+		t6057_new.labelFontSize = ConfigValues.readNumber(mapping.getItem("labelFontSize"));
+		t6057_new.showGrid = ConfigValues.readBoolean(mapping.getItem("showGrid"));
+		return t6057_new;
 	}
 }

@@ -50,10 +50,10 @@ abstract final class SwimlaneOrdering {
 			return double.infinity;
 		}
 		double sum = 0.0;
-		List<int> t2512_l = values;
-		int t2513_n = t2512_l.length;
-		for (int t2514_i = 0; t2514_i < t2513_n; t2514_i++) {
-			int v = t2512_l[t2514_i];
+		List<int> t2513_l = values;
+		int t2514_n = t2513_l.length;
+		for (int t2515_i = 0; t2515_i < t2514_n; t2515_i++) {
+			int v = t2513_l[t2515_i];
 			{
 				sum += v.toDouble();
 			}
@@ -83,18 +83,18 @@ abstract final class SwimlaneOrdering {
 		Map<String, int> fixedIndex = SwimlaneOrdering.layerIndex(fixedLayer);
 		Map<String, int> currentIndex = SwimlaneOrdering.layerIndex(targetLayer);
 		Map<String, List<int>> neighbours = <String, List<int>>{};
-		List<String> t2515_l = targetLayer;
-		int t2516_n = t2515_l.length;
-		for (int t2517_i = 0; t2517_i < t2516_n; t2517_i++) {
-			String v = t2515_l[t2517_i];
+		List<String> t2516_l = targetLayer;
+		int t2517_n = t2516_l.length;
+		for (int t2518_i = 0; t2518_i < t2517_n; t2518_i++) {
+			String v = t2516_l[t2518_i];
 			{
 				neighbours[v] = <int>[];
 			}
 		}
-		List<PhaseEdge> t2518_l = edges;
-		int t2519_n = t2518_l.length;
-		for (int t2520_i = 0; t2520_i < t2519_n; t2520_i++) {
-			PhaseEdge e = t2518_l[t2520_i];
+		List<PhaseEdge> t2519_l = edges;
+		int t2520_n = t2519_l.length;
+		for (int t2521_i = 0; t2521_i < t2520_n; t2521_i++) {
+			PhaseEdge e = t2519_l[t2521_i];
 			{
 				if (down) {
 					Int32List at = Int32List(1);
@@ -116,10 +116,10 @@ abstract final class SwimlaneOrdering {
 		}
 		Map<String, List<String>> byLane = <String, List<String>>{};
 		List<String> nullNodes = <String>[];
-		List<String> t2521_l = targetLayer;
-		int t2522_n = t2521_l.length;
-		for (int t2523_i = 0; t2523_i < t2522_n; t2523_i++) {
-			String id = t2521_l[t2523_i];
+		List<String> t2522_l = targetLayer;
+		int t2523_n = t2522_l.length;
+		for (int t2524_i = 0; t2524_i < t2523_n; t2524_i++) {
+			String id = t2522_l[t2524_i];
 			{
 				String? lane = topLaneOf(id);
 				if (lane == null) {
@@ -135,10 +135,10 @@ abstract final class SwimlaneOrdering {
 			}
 		}
 		List<String> result = <String>[];
-		List<String> t2524_l = laneOrder;
-		int t2525_n = t2524_l.length;
-		for (int t2526_i = 0; t2526_i < t2525_n; t2526_i++) {
-			String lane = t2524_l[t2526_i];
+		List<String> t2525_l = laneOrder;
+		int t2526_n = t2525_l.length;
+		for (int t2527_i = 0; t2527_i < t2526_n; t2527_i++) {
+			String lane = t2525_l[t2527_i];
 			{
 				List<List<String>?> inLane = List<List<String>?>.filled(1, null);
 				if ((dictionaryTryGetValue<String, List<String>>(byLane, lane, inLane, null)) && (inLane[0]!.length > 0)) {
@@ -147,10 +147,10 @@ abstract final class SwimlaneOrdering {
 			}
 		}
 		if (nullNodes.length > 0) {
-			List<String> t2527_l = SwimlaneOrdering.sortByHeuristic(nullNodes, neighbours, currentIndex);
-			int t2528_n = t2527_l.length;
-			for (int t2529_i = 0; t2529_i < t2528_n; t2529_i++) {
-				String nid = t2527_l[t2529_i];
+			List<String> t2528_l = SwimlaneOrdering.sortByHeuristic(nullNodes, neighbours, currentIndex);
+			int t2529_n = t2528_l.length;
+			for (int t2530_i = 0; t2530_i < t2529_n; t2530_i++) {
+				String nid = t2528_l[t2530_i];
 				{
 					double bc = SwimlaneOrdering.barycenter((neighbours[nid]) ?? (<int>[]));
 					int bestIdx = result.length;
@@ -173,10 +173,10 @@ abstract final class SwimlaneOrdering {
 		Map<String, int> upperIndex = SwimlaneOrdering.layerIndex(upper);
 		Map<String, int> lowerIndex = SwimlaneOrdering.layerIndex(lower);
 		List<(int, int)> pairs = <(int, int)>[];
-		List<PhaseEdge> t2530_l = edges;
-		int t2531_n = t2530_l.length;
-		for (int t2532_i = 0; t2532_i < t2531_n; t2532_i++) {
-			PhaseEdge e = t2530_l[t2532_i];
+		List<PhaseEdge> t2531_l = edges;
+		int t2532_n = t2531_l.length;
+		for (int t2533_i = 0; t2533_i < t2532_n; t2533_i++) {
+			PhaseEdge e = t2531_l[t2533_i];
 			{
 				Int32List u = Int32List(1);
 				Int32List v = Int32List(1);
@@ -187,12 +187,12 @@ abstract final class SwimlaneOrdering {
 		}
 		pairs.sort(((int, int) a, (int, int) b) => (a.$1 == b.$1) ? (a.$2 - b.$2) : (a.$1 - b.$1));
 		List<int> lowerIndexes = <int>[];
-		List<(int, int)> t2533_l = pairs;
-		int t2534_n = t2533_l.length;
-		for (int t2535_i = 0; t2535_i < t2534_n; t2535_i++) {
-			(int, int) t2536_e = t2533_l[t2535_i];
-			int pair_1 = t2536_e.$1;
-			int pair_2 = t2536_e.$2;
+		List<(int, int)> t2534_l = pairs;
+		int t2535_n = t2534_l.length;
+		for (int t2536_i = 0; t2536_i < t2535_n; t2536_i++) {
+			(int, int) t2537_e = t2534_l[t2536_i];
+			int pair_1 = t2537_e.$1;
+			int pair_2 = t2537_e.$2;
 			{
 				lowerIndexes.add(pair_2);
 			}
@@ -205,10 +205,10 @@ abstract final class SwimlaneOrdering {
 		Set<String> upperSet = Set.of(upper);
 		Set<String> layerSet = Set.of(current);
 		List<PhaseEdge> edgesIn = <PhaseEdge>[];
-		List<PhaseEdge> t2537_l = edges;
-		int t2538_n = t2537_l.length;
-		for (int t2539_i = 0; t2539_i < t2538_n; t2539_i++) {
-			PhaseEdge e = t2537_l[t2539_i];
+		List<PhaseEdge> t2538_l = edges;
+		int t2539_n = t2538_l.length;
+		for (int t2540_i = 0; t2540_i < t2539_n; t2540_i++) {
+			PhaseEdge e = t2538_l[t2540_i];
 			{
 				if (upperSet.contains(e.src) && layerSet.contains(e.dst)) {
 					edgesIn.add(e);
@@ -219,10 +219,10 @@ abstract final class SwimlaneOrdering {
 		int scoreFn(List<String> order) => SwimlaneOrdering.crossingsBetween(upper, order, edgesIn) + ((next != null) ? SwimlaneOrdering.crossingsBetween(order, next!, edgesOut) : 0);
 		if (next != null) {
 			Set<String> nextSet = Set.of(next!);
-			List<PhaseEdge> t2540_l = edges;
-			int t2541_n = t2540_l.length;
-			for (int t2542_i = 0; t2542_i < t2541_n; t2542_i++) {
-				PhaseEdge e = t2540_l[t2542_i];
+			List<PhaseEdge> t2541_l = edges;
+			int t2542_n = t2541_l.length;
+			for (int t2543_i = 0; t2543_i < t2542_n; t2543_i++) {
+				PhaseEdge e = t2541_l[t2543_i];
 				{
 					if (layerSet.contains(e.src) && nextSet.contains(e.dst)) {
 						edgesOut.add(e);
@@ -231,10 +231,10 @@ abstract final class SwimlaneOrdering {
 			}
 		}
 		Map<String, String?> laneOf = <String, String?>{};
-		List<String> t2543_l = current;
-		int t2544_n = t2543_l.length;
-		for (int t2545_i = 0; t2545_i < t2544_n; t2545_i++) {
-			String id = t2543_l[t2545_i];
+		List<String> t2544_l = current;
+		int t2545_n = t2544_l.length;
+		for (int t2546_i = 0; t2546_i < t2545_n; t2546_i++) {
+			String id = t2544_l[t2546_i];
 			{
 				laneOf[id] = topLaneOf(id);
 			}
@@ -247,19 +247,19 @@ abstract final class SwimlaneOrdering {
 				if ((laneOf[best[i]]) != (laneOf[best[i + 1]])) {
 					continue;
 				}
-				String t2546_d = best[i + 1];
-				String t2547_d = best[i];
-				best[i] = t2546_d;
-				best[i + 1] = t2547_d;
+				String t2547_d = best[i + 1];
+				String t2548_d = best[i];
+				best[i] = t2547_d;
+				best[i + 1] = t2548_d;
 				int score = scoreFn(best);
 				if (score < bestScore) {
 					bestScore = score;
 					improved = true;
 				} else {
-					String t2548_d = best[i + 1];
-					String t2549_d = best[i];
-					best[i] = t2548_d;
-					best[i + 1] = t2549_d;
+					String t2549_d = best[i + 1];
+					String t2550_d = best[i];
+					best[i] = t2549_d;
+					best[i + 1] = t2550_d;
 				}
 			}
 		}
@@ -279,22 +279,22 @@ abstract final class SwimlaneOrdering {
 		for (int i = 0; i < sourceOrder.length; i++) {
 			sourceIndex[sourceOrder[i]] = i;
 		}
-		(List<String>, int, int) t2550_t = SwimlaneOrdering.greedySwitch(sourceOrder, weights, sourceIndex);
-		List<String> best_1 = t2550_t.$1;
-		int best_2 = t2550_t.$2;
-		int best_3 = t2550_t.$3;
+		(List<String>, int, int) t2551_t = SwimlaneOrdering.greedySwitch(sourceOrder, weights, sourceIndex);
+		List<String> best_1 = t2551_t.$1;
+		int best_2 = t2551_t.$2;
+		int best_3 = t2551_t.$3;
 		for (int i = 0; i < 8; i++) {
-			(List<String>, int, int) t2551_t = SwimlaneOrdering.greedySwitch(SwimlaneOrdering.shuffle(sourceOrder, SwimlaneOrdering.seedForRestart(sourceOrder, weights, i)), weights, sourceIndex);
-			List<String> candidate_1 = t2551_t.$1;
-			int candidate_2 = t2551_t.$2;
-			int candidate_3 = t2551_t.$3;
+			(List<String>, int, int) t2552_t = SwimlaneOrdering.greedySwitch(SwimlaneOrdering.shuffle(sourceOrder, SwimlaneOrdering.seedForRestart(sourceOrder, weights, i)), weights, sourceIndex);
+			List<String> candidate_1 = t2552_t.$1;
+			int candidate_2 = t2552_t.$2;
+			int candidate_3 = t2552_t.$3;
 			if ((candidate_2 != best_2) ? (candidate_2 < best_2) : (candidate_3 < best_3)) {
-				List<String> t2552_d = candidate_1;
-				int t2553_d = candidate_2;
-				int t2554_d = candidate_3;
-				best_1 = t2552_d;
-				best_2 = t2553_d;
-				best_3 = t2554_d;
+				List<String> t2553_d = candidate_1;
+				int t2554_d = candidate_2;
+				int t2555_d = candidate_3;
+				best_1 = t2553_d;
+				best_2 = t2554_d;
+				best_3 = t2555_d;
 			}
 		}
 		return best_1;
@@ -308,10 +308,10 @@ abstract final class SwimlaneOrdering {
 		String? Function(String) topLaneOf = SwimlaneLanes.resolver(g);
 		Map<String, SwimlaneOrderingLaneWeight> weights = <String, SwimlaneOrderingLaneWeight>{};
 		List<SwimlaneOrderingLaneWeight> list = <SwimlaneOrderingLaneWeight>[];
-		List<SwimlaneEdge> t2555_l = g.layout.edges;
-		int t2556_n = t2555_l.length;
-		for (int t2557_i = 0; t2557_i < t2556_n; t2557_i++) {
-			SwimlaneEdge edge = t2555_l[t2557_i];
+		List<SwimlaneEdge> t2556_l = g.layout.edges;
+		int t2557_n = t2556_l.length;
+		for (int t2558_i = 0; t2558_i < t2557_n; t2558_i++) {
+			SwimlaneEdge edge = t2556_l[t2558_i];
 			{
 				if ((((edge.isLayoutOnly || ((edge.start ?? "").isEmpty)) || ((edge.end ?? "").isEmpty)) || (!g.nodeById.containsKey(edge.start!))) || (!g.nodeById.containsKey(edge.end!))) {
 					continue;
@@ -323,9 +323,9 @@ abstract final class SwimlaneOrdering {
 				if ((((((laneA ?? "").isEmpty) || ((laneB ?? "").isEmpty)) || (laneA! == laneB!)) || (!(dictionaryTryGetValue<String, int>(sourceIndex, laneA!, ia, 0)))) || (!(dictionaryTryGetValue<String, int>(sourceIndex, laneB!, ib, 0)))) {
 					continue;
 				}
-				(String, String) t2558_t = (ia[0] <= ib[0]) ? (laneA!, laneB!) : (laneB!, laneA!);
-				String? a = t2558_t.$1;
-				String? b = t2558_t.$2;
+				(String, String) t2559_t = (ia[0] <= ib[0]) ? (laneA!, laneB!) : (laneB!, laneA!);
+				String? a = t2559_t.$1;
+				String? b = t2559_t.$2;
 				String key = "${a!}\u0000${b!}";
 				List<SwimlaneOrderingLaneWeight?> existing = List<SwimlaneOrderingLaneWeight?>.filled(1, null);
 				if (dictionaryTryGetValue<String, SwimlaneOrderingLaneWeight>(weights, key, existing, null)) {
@@ -346,10 +346,10 @@ abstract final class SwimlaneOrdering {
 			position[order[i]] = i;
 		}
 		int cost = 0;
-		List<SwimlaneOrderingLaneWeight> t2559_l = weights;
-		int t2560_n = t2559_l.length;
-		for (int t2561_i = 0; t2561_i < t2560_n; t2561_i++) {
-			SwimlaneOrderingLaneWeight w = t2559_l[t2561_i];
+		List<SwimlaneOrderingLaneWeight> t2560_l = weights;
+		int t2561_n = t2560_l.length;
+		for (int t2562_i = 0; t2562_i < t2561_n; t2562_i++) {
+			SwimlaneOrderingLaneWeight w = t2560_l[t2562_i];
 			{
 				Int32List ai = Int32List(1);
 				Int32List bi = Int32List(1);
@@ -371,19 +371,19 @@ abstract final class SwimlaneOrdering {
 			changed = false;
 			sweeps++;
 			for (int i = 0; (i + 1) < order.length; i++) {
-				String t2562_d = order[i + 1];
-				String t2563_d = order[i];
-				order[i] = t2562_d;
-				order[i + 1] = t2563_d;
+				String t2563_d = order[i + 1];
+				String t2564_d = order[i];
+				order[i] = t2563_d;
+				order[i + 1] = t2564_d;
 				int nextCost = SwimlaneOrdering.cost(order, weights);
 				if (nextCost < cost) {
 					cost = nextCost;
 					changed = true;
 				} else {
-					String t2564_d = order[i + 1];
-					String t2565_d = order[i];
-					order[i] = t2564_d;
-					order[i + 1] = t2565_d;
+					String t2565_d = order[i + 1];
+					String t2566_d = order[i];
+					order[i] = t2565_d;
+					order[i + 1] = t2566_d;
 				}
 			}
 		}
@@ -405,10 +405,10 @@ abstract final class SwimlaneOrdering {
 		String signature = StringJoin.joinCharStringArray(124, parts);
 		String text = "${StringJoin.joinCharIEnumerable(124, sourceOrder)}#${signature}#${restart}";
 		int hash = 2166136261;
-		String t2566_l = text;
-		int t2567_n = t2566_l.length;
-		for (int t2568_i = 0; t2568_i < t2567_n; t2568_i++) {
-			int c = t2566_l.codeUnitAt(t2568_i);
+		String t2567_l = text;
+		int t2568_n = t2567_l.length;
+		for (int t2569_i = 0; t2569_i < t2568_n; t2569_i++) {
+			int c = t2567_l.codeUnitAt(t2569_i);
 			{
 				hash = hash ^ (c.toUnsigned(32));
 				hash = (hash * 16777619).toUnsigned(32);
@@ -429,10 +429,10 @@ abstract final class SwimlaneOrdering {
 		}
 		for (int i = shuffled.length - 1; i > 0; i--) {
 			int j = (random() * ((i + 1).toDouble())).floorToDouble().toInt();
-			String t2569_d = shuffled[j];
-			String t2570_d = shuffled[i];
-			shuffled[i] = t2569_d;
-			shuffled[j] = t2570_d;
+			String t2570_d = shuffled[j];
+			String t2571_d = shuffled[i];
+			shuffled[i] = t2570_d;
+			shuffled[j] = t2571_d;
 		}
 		return shuffled;
 	}

@@ -13,12 +13,12 @@ abstract final class PointsOnPath {
 		List<RoughPoint> currentPoints = <RoughPoint>[];
 		RoughPoint start = RoughPoint.ofDoubleDouble(0.0, 0.0);
 		List<RoughPoint> pendingCurve = <RoughPoint>[];
-		List<PathSegment> t1333_l = normalized;
-		int t1334_n = t1333_l.length;
-		for (int t1335_i = 0; t1335_i < t1334_n; t1335_i++) {
-			PathSegment t1336_e = t1333_l[t1335_i];
-			int key = t1336_e.key;
-			Float64List? data = t1336_e.data;
+		List<PathSegment> t1334_l = normalized;
+		int t1335_n = t1334_l.length;
+		for (int t1336_i = 0; t1336_i < t1335_n; t1336_i++) {
+			PathSegment t1337_e = t1334_l[t1336_i];
+			int key = t1337_e.key;
+			Float64List? data = t1337_e.data;
 			{
 				if (key == 77) {
 					currentPoints = PointsOnPath.appendPendingPoints(sets, currentPoints, pendingCurve, tolerance);
@@ -45,10 +45,10 @@ abstract final class PointsOnPath {
 			return sets;
 		}
 		List<List<RoughPoint>> output = <List<RoughPoint>>[];
-		List<List<RoughPoint>> t1337_l = sets;
-		int t1338_n = t1337_l.length;
-		for (int t1339_i = 0; t1339_i < t1338_n; t1339_i++) {
-			List<RoughPoint> set = t1337_l[t1339_i];
+		List<List<RoughPoint>> t1338_l = sets;
+		int t1339_n = t1338_l.length;
+		for (int t1340_i = 0; t1340_i < t1339_n; t1340_i++) {
+			List<RoughPoint> set = t1338_l[t1340_i];
 			{
 				List<RoughPoint> simplifiedSet = PointsOnCurve.simplify(set, distance);
 				if (simplifiedSet.length > 0) {

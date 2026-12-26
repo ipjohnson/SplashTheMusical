@@ -56,56 +56,56 @@ final class CompactOutput {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
 			if (this._start.length != length) {
-				Int32List t20652_resized = Int32List(length);
-				t20652_resized.setRange(0, (length < this._start.length) ? length : this._start.length, this._start, 0);
-				this._start = t20652_resized;
+				Int32List t21598_resized = Int32List(length);
+				t21598_resized.setRange(0, (length < this._start.length) ? length : this._start.length, this._start, 0);
+				this._start = t21598_resized;
 			}
 			if (length < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
 			if (this._from.length != length) {
-				Int32List t20653_resized = Int32List(length);
-				t20653_resized.setRange(0, (length < this._from.length) ? length : this._from.length, this._from, 0);
-				this._from = t20653_resized;
+				Int32List t21599_resized = Int32List(length);
+				t21599_resized.setRange(0, (length < this._from.length) ? length : this._from.length, this._from, 0);
+				this._from = t21599_resized;
 			}
 			if (length < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
 			if (this._kept.length != length) {
-				List<bool> t20654_resized = List<bool>.filled(length, false);
-				t20654_resized.setRange(0, (length < this._kept.length) ? length : this._kept.length, this._kept, 0);
-				this._kept = t20654_resized;
+				List<bool> t21600_resized = List<bool>.filled(length, false);
+				t21600_resized.setRange(0, (length < this._kept.length) ? length : this._kept.length, this._kept, 0);
+				this._kept = t21600_resized;
 			}
 			if (length < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
 			if (this._tracked.length != length) {
-				List<bool> t20655_resized = List<bool>.filled(length, false);
-				t20655_resized.setRange(0, (length < this._tracked.length) ? length : this._tracked.length, this._tracked, 0);
-				this._tracked = t20655_resized;
+				List<bool> t21601_resized = List<bool>.filled(length, false);
+				t21601_resized.setRange(0, (length < this._tracked.length) ? length : this._tracked.length, this._tracked, 0);
+				this._tracked = t21601_resized;
 			}
 			if (length < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
 			if (this._kind.length != length) {
-				Int32List t20656_resized = Int32List(length);
-				t20656_resized.setRange(0, (length < this._kind.length) ? length : this._kind.length, this._kind, 0);
-				this._kind = t20656_resized;
+				Int32List t21602_resized = Int32List(length);
+				t21602_resized.setRange(0, (length < this._kind.length) ? length : this._kind.length, this._kind, 0);
+				this._kind = t21602_resized;
 			}
 			if (length < 0) {
 				throw ArgumentError("ArgumentOutOfRangeException: newSize");
 			}
 			if (this._id.length != length) {
-				List<String?> t20657_resized = List<String?>.filled(length, null);
-				t20657_resized.setRange(0, (length < this._id.length) ? length : this._id.length, this._id, 0);
-				this._id = t20657_resized;
+				List<String?> t21603_resized = List<String?>.filled(length, null);
+				t21603_resized.setRange(0, (length < this._id.length) ? length : this._id.length, this._id, 0);
+				this._id = t21603_resized;
 			}
 		}
-		int t20661_p = this.held.writtenSpan;
-		Int32List t20658_a = this.held._buffer;
-		int t20659_o = t20661_p ~/ 67108864;
-		int t20660_n = t20661_p % 67108864;
-		this._start[depth] = t20660_n;
+		int t21607_p = this.held.writtenSpan;
+		Int32List t21604_a = this.held._buffer;
+		int t21605_o = t21607_p ~/ 67108864;
+		int t21606_n = t21607_p % 67108864;
+		this._start[depth] = t21606_n;
 		this._from[depth] = this._removables.length;
 		this._kept[depth] = false;
 		this._tracked[depth] = tracked;
@@ -129,11 +129,11 @@ final class CompactOutput {
 		}
 		int kind = this._kind[depth];
 		if ((kind == 2) || ((kind == 1) && (!this._kept[depth]))) {
-			int t20665_p = this.held.writtenSpan;
-			Int32List t20662_a = this.held._buffer;
-			int t20663_o = t20665_p ~/ 67108864;
-			int t20664_n = t20665_p % 67108864;
-			this._removables.add(CompactOutputRemovable.ofIntIntStringIntBool(this._start[depth], t20664_n, this._id[depth], this._from[depth], kind == 2));
+			int t21611_p = this.held.writtenSpan;
+			Int32List t21608_a = this.held._buffer;
+			int t21609_o = t21611_p ~/ 67108864;
+			int t21610_n = t21611_p % 67108864;
+			this._removables.add(CompactOutputRemovable.ofIntIntStringIntBool(this._start[depth], t21610_n, this._id[depth], this._from[depth], kind == 2));
 			return;
 		}
 		this.keep(depth - 1);
@@ -166,20 +166,20 @@ final class CompactOutput {
 				this._dropped.add((removable.start, removable.end));
 			}
 		}
-		this._dropped.sort(((int, int) t20666_a, (int, int) t20667_b) {
-			int t20668_c = (t20666_a.$1 < t20667_b.$1) ? (-1) : ((t20666_a.$1 > t20667_b.$1) ? 1 : 0);
-			if (t20668_c != 0) {
-				return t20668_c;
+		this._dropped.sort(((int, int) t21612_a, (int, int) t21613_b) {
+			int t21614_c = (t21612_a.$1 < t21613_b.$1) ? (-1) : ((t21612_a.$1 > t21613_b.$1) ? 1 : 0);
+			if (t21614_c != 0) {
+				return t21614_c;
 			}
-			return (t20666_a.$2 < t20667_b.$2) ? (-1) : ((t20666_a.$2 > t20667_b.$2) ? 1 : 0);
+			return (t21612_a.$2 < t21613_b.$2) ? (-1) : ((t21612_a.$2 > t21613_b.$2) ? 1 : 0);
 		});
 		int at = 0;
-		List<(int, int)> t20669_l = this._dropped;
-		int t20670_n = t20669_l.length;
-		for (int t20671_i = 0; t20671_i < t20670_n; t20671_i++) {
-			(int, int) t20672_e = t20669_l[t20671_i];
-			int start = t20672_e.$1;
-			int end = t20672_e.$2;
+		List<(int, int)> t21615_l = this._dropped;
+		int t21616_n = t21615_l.length;
+		for (int t21617_i = 0; t21617_i < t21616_n; t21617_i++) {
+			(int, int) t21618_e = t21615_l[t21617_i];
+			int start = t21618_e.$1;
+			int end = t21618_e.$2;
 			{
 				if (start < at) {
 					continue;
@@ -195,39 +195,39 @@ final class CompactOutput {
 	}
 
 	(Uint16List, int, int) value(String name, Uint16List value_a, int value_o, int value_n, bool root) {
-		Uint16List t20684_a;
-		int t20685_o;
-		int t20686_n;
+		Uint16List t21630_a;
+		int t21631_o;
+		int t21632_n;
 		if (name == "class") {
-			(Uint16List, int, int) t20676_r = this.classes(value_a, value_o, value_n);
-			Uint16List t20673_a = t20676_r.$1;
-			int t20674_o = t20676_r.$2;
-			int t20675_n = t20676_r.$3;
-			t20684_a = t20673_a;
-			t20685_o = t20674_o;
-			t20686_n = t20675_n;
+			(Uint16List, int, int) t21622_r = this.classes(value_a, value_o, value_n);
+			Uint16List t21619_a = t21622_r.$1;
+			int t21620_o = t21622_r.$2;
+			int t21621_n = t21622_r.$3;
+			t21630_a = t21619_a;
+			t21631_o = t21620_o;
+			t21632_n = t21621_n;
 		} else {
-			Uint16List t20681_a;
-			int t20682_o;
-			int t20683_n;
+			Uint16List t21627_a;
+			int t21628_o;
+			int t21629_n;
 			if (CompactOutput.RoundedAttributes.contains(name)) {
-				(Uint16List, int, int) t20680_r = this.round(value_a, value_o, value_n, name == "transform", CompactOutput.decimalsOf(name, value_a, value_o, value_n, root));
-				Uint16List t20677_a = t20680_r.$1;
-				int t20678_o = t20680_r.$2;
-				int t20679_n = t20680_r.$3;
-				t20681_a = t20677_a;
-				t20682_o = t20678_o;
-				t20683_n = t20679_n;
+				(Uint16List, int, int) t21626_r = this.round(value_a, value_o, value_n, name == "transform", CompactOutput.decimalsOf(name, value_a, value_o, value_n, root));
+				Uint16List t21623_a = t21626_r.$1;
+				int t21624_o = t21626_r.$2;
+				int t21625_n = t21626_r.$3;
+				t21627_a = t21623_a;
+				t21628_o = t21624_o;
+				t21629_n = t21625_n;
 			} else {
-				t20681_a = value_a;
-				t20682_o = value_o;
-				t20683_n = value_n;
+				t21627_a = value_a;
+				t21628_o = value_o;
+				t21629_n = value_n;
 			}
-			t20684_a = t20681_a;
-			t20685_o = t20682_o;
-			t20686_n = t20683_n;
+			t21630_a = t21627_a;
+			t21631_o = t21628_o;
+			t21632_n = t21629_n;
 		}
-		return (t20684_a, t20685_o, t20686_n);
+		return (t21630_a, t21631_o, t21632_n);
 	}
 
 	static int decimalsOf(String name, Uint16List value_a, int value_o, int value_n, bool root) {
@@ -244,21 +244,21 @@ final class CompactOutput {
 			int rest_o = bytes_o;
 			int rest_n = bytes_n;
 			for (int at = SpanSequence.indexOf(rest_a, rest_o, rest_n, start_a, start_o, start_n); at >= 0; at = SpanSequence.indexOf(rest_a, rest_o, rest_n, start_a, start_o, start_n)) {
-				int t20687_o = rest_o + (at + start_n);
-				int t20688_n = rest_n - (at + start_n);
+				int t21633_o = rest_o + (at + start_n);
+				int t21634_n = rest_n - (at + start_n);
 				rest_a = rest_a;
-				rest_o = t20687_o;
-				rest_n = t20688_n;
+				rest_o = t21633_o;
+				rest_n = t21634_n;
 				int length = SpanIndexOf.indexOfIntSpanInt(rest_a, rest_o, rest_n, end);
 				if (length < 0) {
 					return;
 				}
 				this._referenced.add(Utf8Encoding.uTF8.getStringByteSpan(rest_a, rest_o, length));
-				int t20689_o = rest_o + length;
-				int t20690_n = rest_n - length;
+				int t21635_o = rest_o + length;
+				int t21636_n = rest_n - length;
 				rest_a = rest_a;
-				rest_o = t20689_o;
-				rest_n = t20690_n;
+				rest_o = t21635_o;
+				rest_n = t21636_n;
 			}
 		}
 		this._referenced.clear();
@@ -312,8 +312,8 @@ final class CompactOutput {
 				Uint16List written_a = text_a;
 				int written_o = text_o;
 				int written_n = length;
-				int t20691_p;
-				if ((((((t20691_p = token_a[token_o]) == 45) || (t20691_p == 43)) && (written_a[written_o] != 45)) && (at > 0)) && (CharIsAscii.isAsciiDigit(chars__a[chars__o + (at - 1)]) || (chars__a[chars__o + (at - 1)] == 46))) {
+				int t21637_p;
+				if ((((((t21637_p = token_a[token_o]) == 45) || (t21637_p == 43)) && (written_a[written_o] != 45)) && (at > 0)) && (CharIsAscii.isAsciiDigit(chars__a[chars__o + (at - 1)]) || (chars__a[chars__o + (at - 1)] == 46))) {
 					chars__a[chars__o + (at++)] = 32;
 				}
 				chars__a.setRange(chars__o + at, (chars__o + at) + written_n, written_a, written_o);
@@ -331,8 +331,8 @@ final class CompactOutput {
 
 	static bool isNumberStart(Uint16List value_a, int value_o, int value_n, int i) {
 		int c = value_a[value_o + i];
-		int t20692_p;
-		if (((t20692_p = c) == 45) || (t20692_p == 43)) {
+		int t21638_p;
+		if (((t21638_p = c) == 45) || (t21638_p == 43)) {
 			i++;
 			if (i == value_n) {
 				return false;
@@ -344,8 +344,8 @@ final class CompactOutput {
 
 	static int numberEnd(Uint16List value_a, int value_o, int value_n, int start) {
 		int i = start;
-		int t20693_p;
-		if (((t20693_p = value_a[value_o + i]) == 45) || (t20693_p == 43)) {
+		int t21639_p;
+		if (((t21639_p = value_a[value_o + i]) == 45) || (t21639_p == 43)) {
 			i++;
 		}
 		while ((i < value_n) && CharIsAscii.isAsciiDigit(value_a[value_o + i])) {
@@ -357,11 +357,11 @@ final class CompactOutput {
 				i++;
 			}
 		}
-		int t20694_p = 0;
-		if ((i < value_n) && (((t20694_p = value_a[value_o + i]) == 101) || (t20694_p == 69))) {
+		int t21640_p = 0;
+		if ((i < value_n) && (((t21640_p = value_a[value_o + i]) == 101) || (t21640_p == 69))) {
 			int exponent = i + 1;
-			int t20695_p = 0;
-			if ((exponent < value_n) && (((t20695_p = value_a[value_o + exponent]) == 45) || (t20695_p == 43))) {
+			int t21641_p = 0;
+			if ((exponent < value_n) && (((t21641_p = value_a[value_o + exponent]) == 45) || (t21641_p == 43))) {
 				exponent++;
 			}
 			if ((exponent < value_n) && CharIsAscii.isAsciiDigit(value_a[value_o + exponent])) {
@@ -376,15 +376,15 @@ final class CompactOutput {
 
 	(Uint16List, int, int) classes(Uint16List value_a, int value_o, int value_n) {
 		bool contains(Uint16List names_a, int names_o, int names_n, Uint16List name_a, int name_o, int name_n) {
-			Uint16List t20696_a = names_a;
-			int t20697_o = names_o;
-			int t20698_n = names_n;
-			int t20699_c = 32;
-			int t20700_s = 0;
-			int t20701_e = CharSpan.splitEnd(t20696_a, t20697_o, t20698_n, t20700_s, t20699_c);
-			for (; t20700_s <= t20698_n; t20700_s = t20701_e + 1, t20701_e = CharSpan.splitEnd(t20696_a, t20697_o, t20698_n, t20700_s, t20699_c)) {
+			Uint16List t21642_a = names_a;
+			int t21643_o = names_o;
+			int t21644_n = names_n;
+			int t21645_c = 32;
+			int t21646_s = 0;
+			int t21647_e = CharSpan.splitEnd(t21642_a, t21643_o, t21644_n, t21646_s, t21645_c);
+			for (; t21646_s <= t21644_n; t21646_s = t21647_e + 1, t21647_e = CharSpan.splitEnd(t21642_a, t21643_o, t21644_n, t21646_s, t21645_c)) {
 				{
-					if (CharSpan.sequenceEqual(names_a, names_o + t20700_s, t20701_e - t20700_s, name_a, name_o, name_n)) {
+					if (CharSpan.sequenceEqual(names_a, names_o + t21646_s, t21647_e - t21646_s, name_a, name_o, name_n)) {
 						return true;
 					}
 				}
@@ -396,19 +396,19 @@ final class CompactOutput {
 		int chars__o = chars__p ~/ 67108864;
 		int chars__n = chars__p % 67108864;
 		int at = 0;
-		Uint16List t20702_a = value_a;
-		int t20703_o = value_o;
-		int t20704_n = value_n;
-		Uint16List t20705_a = chars(" \t\n\r\u000c");
-		int t20706_o = 0;
-		int t20707_n = 5;
-		int t20708_s = 0;
-		int t20709_e = CharSpan.splitAnyEnd(t20702_a, t20703_o, t20704_n, t20708_s, t20705_a, t20706_o, t20707_n);
-		for (; t20708_s <= t20704_n; t20708_s = t20709_e + 1, t20709_e = CharSpan.splitAnyEnd(t20702_a, t20703_o, t20704_n, t20708_s, t20705_a, t20706_o, t20707_n)) {
+		Uint16List t21648_a = value_a;
+		int t21649_o = value_o;
+		int t21650_n = value_n;
+		Uint16List t21651_a = chars(" \t\n\r\u000c");
+		int t21652_o = 0;
+		int t21653_n = 5;
+		int t21654_s = 0;
+		int t21655_e = CharSpan.splitAnyEnd(t21648_a, t21649_o, t21650_n, t21654_s, t21651_a, t21652_o, t21653_n);
+		for (; t21654_s <= t21650_n; t21654_s = t21655_e + 1, t21655_e = CharSpan.splitAnyEnd(t21648_a, t21649_o, t21650_n, t21654_s, t21651_a, t21652_o, t21653_n)) {
 			{
 				Uint16List name_a = value_a;
-				int name_o = value_o + t20708_s;
-				int name_n = t20709_e - t20708_s;
+				int name_o = value_o + t21654_s;
+				int name_n = t21655_e - t21654_s;
 				if ((name_n == 0) || contains(chars__a, chars__o, at, name_a, name_o, name_n)) {
 					continue;
 				}

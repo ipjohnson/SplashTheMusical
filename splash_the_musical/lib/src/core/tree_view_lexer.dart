@@ -8,11 +8,11 @@ final class TreeViewLexer {
 	int _source_n = 0;
 
 	TreeViewLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t16059_o = source_o;
-		int t16060_n = source_n;
+		int t16228_o = source_o;
+		int t16229_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t16059_o;
-		this._source_n = t16060_n;
+		this._source_o = t16228_o;
+		this._source_n = t16229_n;
 	}
 
 	TreeViewLexer();
@@ -35,9 +35,9 @@ final class TreeViewLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t16061_p;
-				if ((t16061_p = kind[0]) != null) {
-					tokens.add(TreeViewToken.ofTreeViewTokenKindIntInt(t16061_p!, at, length[0]));
+				int? t16230_p;
+				if ((t16230_p = kind[0]) != null) {
+					tokens.add(TreeViewToken.ofTreeViewTokenKindIntInt(t16230_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -47,9 +47,9 @@ final class TreeViewLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t16062_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t16062_t.$1;
-				int column = t16062_t.$2;
+				(int, int) t16231_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t16231_t.$1;
+				int column = t16231_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -135,8 +135,8 @@ final class TreeViewLexer {
 
 	static int indent(Uint16List text_a, int text_o, int text_n) {
 		int indent = 0;
-		int t16063_p;
-		while ((indent < text_n) && (((t16063_p = text_a[text_o + indent]) == 32) || (t16063_p == 9))) {
+		int t16232_p;
+		while ((indent < text_n) && (((t16232_p = text_a[text_o + indent]) == 32) || (t16232_p == 9))) {
 			indent++;
 		}
 		return indent;
@@ -168,8 +168,8 @@ final class TreeViewLexer {
 	}
 
 	static int quotedName(Uint16List text_a, int text_o, int text_n) {
-		int t16064_p = 0;
-		if ((text_n == 0) || (!(((t16064_p = text_a[text_o]) == 34) || (t16064_p == 39)))) {
+		int t16233_p = 0;
+		if ((text_n == 0) || (!(((t16233_p = text_a[text_o]) == 34) || (t16233_p == 39)))) {
 			return 0;
 		}
 		int close = SpanIndexOf.indexOfCharSpanChar(text_a, text_o + 1, text_n - 1, text_a[text_o]);
@@ -177,15 +177,15 @@ final class TreeViewLexer {
 	}
 
 	static int bareName(Uint16List text_a, int text_o, int text_n) {
-		int t16065_p = 0;
-		if (((text_n == 0) || (((((((t16065_p = text_a[text_o]) == 32) || (t16065_p == 9)) || (t16065_p == 10)) || (t16065_p == 13)) || (t16065_p == 34)) || (t16065_p == 39))) || TreeViewLexer.startsAnnotation(text_a, text_o, text_n)) {
+		int t16234_p = 0;
+		if (((text_n == 0) || (((((((t16234_p = text_a[text_o]) == 32) || (t16234_p == 9)) || (t16234_p == 10)) || (t16234_p == 13)) || (t16234_p == 34)) || (t16234_p == 39))) || TreeViewLexer.startsAnnotation(text_a, text_o, text_n)) {
 			return 0;
 		}
 		int at = 1;
-		int t16066_p;
-		while ((at < text_n) && (!(((t16066_p = text_a[text_o + at]) == 10) || (t16066_p == 13)))) {
-			int t16067_p;
-			if (((t16067_p = text_a[text_o + at]) == 32) || (t16067_p == 9)) {
+		int t16235_p;
+		while ((at < text_n) && (!(((t16235_p = text_a[text_o + at]) == 10) || (t16235_p == 13)))) {
+			int t16236_p;
+			if (((t16236_p = text_a[text_o + at]) == 32) || (t16236_p == 9)) {
 				int run = at + TreeViewLexer.indent(text_a, text_o + at, text_n - at);
 				if (TreeViewLexer.startsAnnotation(text_a, text_o + run, text_n - run) && ((text_a[text_o + run] != 58) || (TreeViewLexer.classAnnotation(text_a, text_o + run, text_n - run) > 0))) {
 					break;
@@ -204,8 +204,8 @@ final class TreeViewLexer {
 
 	static int nameLength(Uint16List text_a, int text_o, int text_n) {
 		int length = 0;
-		int t16068_p;
-		while ((length < text_n) && (CharIsAscii.isAsciiLetterOrDigit(text_a[text_o + length]) || (((t16068_p = text_a[text_o + length]) == 95) || (t16068_p == 45)))) {
+		int t16237_p;
+		while ((length < text_n) && (CharIsAscii.isAsciiLetterOrDigit(text_a[text_o + length]) || (((t16237_p = text_a[text_o + length]) == 95) || (t16237_p == 45)))) {
 			length++;
 		}
 		return length;

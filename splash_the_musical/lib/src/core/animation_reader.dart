@@ -4,7 +4,7 @@ part of '../../core.dart';
 
 final class AnimationReader {
 	static final List<String?> ActionNames = AnimationReader.buildActionNames();
-	static final List<String?> StepKeys = List<String?>.of(<String?>[...AnimationReader.ActionNames, "label", "duration", "state"], growable: false);
+	static final List<String?> StepKeys = List<String?>.of(<String?>[...AnimationReader.ActionNames, "label", "duration", "state", "drill"], growable: false);
 	static final List<String?> NoteActionKeys = AnimationReader.buildNoteActionKeys();
 	static final List<String?> BadgeActionKeys = AnimationReader.buildBadgeActionKeys();
 	static final List<String?> CountActionKeys = AnimationReader.buildCountActionKeys();
@@ -43,6 +43,8 @@ final class AnimationReader {
 	static const double PulseHeld = 1.06;
 	static const double PulsePull = 15.0;
 	static const double ShowSlide = 40.0;
+	static const double DrillSlide = 32.0;
+	final List<LevelTrail> _drills = <LevelTrail>[];
 	static final List<String?> LimitingOptions = AnimationReader.buildLimitingOptions();
 	static const String WalkRun = "run";
 	static const String WalkSweep = "sweep";
@@ -216,18 +218,18 @@ final class AnimationReader {
 		AnimationReaderExpansion? expansion;
 		AnimationReaderBlockParts? parts = null;
 		List<AnimationReaderEndingDraft> endings = <AnimationReaderEndingDraft>[];
-		String t3403_p;
-		MermaidValue t3401_p;
-		AnimationReaderNode? t3404_p = null;
-		if (((((t3401_p = root.value) != null) && (t3401_p.kind == 3)) && (((t3403_p = t3401_p.string) == "auto") || (t3403_p == "point"))) && ((t3404_p = this.pointHighlights(root, null)) != null)) {
+		String t3404_p;
+		MermaidValue t3402_p;
+		AnimationReaderNode? t3405_p = null;
+		if (((((t3402_p = root.value) != null) && (t3402_p.kind == 3)) && (((t3404_p = t3402_p.string) == "auto") || (t3404_p == "point"))) && ((t3405_p = this.pointHighlights(root, null)) != null)) {
 			this._hold = this._hold ?? TimeSpan.zero;
-			expansion = this.highlight(null, t3404_p!, AnimationReaderBlockParts());
+			expansion = this.highlight(null, t3405_p!, AnimationReaderBlockParts());
 		} else if ((root.value.kind == 3) && (SpanIndexOf.indexOfStringSpanString(AnimationReader.Presets, 0, AnimationReader.Presets.length, root.value.string) >= 0)) {
 			expansion = this.expandPreset(root, root.value.string, null);
 		} else if (root.value.kind == 5) {
 			parts = this.readOptions(root);
-			AnimationReaderNode? t3405_p;
-			endings = ((t3405_p = parts!.endings) != null) ? this.readEndingList(t3405_p!, parts!.marks != null) : (<AnimationReaderEndingDraft>[]);
+			AnimationReaderNode? t3406_p;
+			endings = ((t3406_p = parts!.endings) != null) ? this.readEndingList(t3406_p!, parts!.marks != null) : (<AnimationReaderEndingDraft>[]);
 			expansion = this.expandBasic(parts!, (endings.length > 0) ? endings[0] : null);
 			if ((expansion == null) && endings.any((AnimationReaderEndingDraft e) => e.steps != null)) {
 				expansion = AnimationReaderExpansion(<AnimationReaderGeneratedTrack>[], <AnimationReaderNode>[], TimeSpan.zero, 0, TimeSpan());
@@ -239,9 +241,9 @@ final class AnimationReader {
 			return null;
 		}
 		Map<String, MermaidValue> entries = <String, MermaidValue>{};
-		TimeSpan? t3406_p;
-		if ((t3406_p = this._duration) != null) {
-			entries["duration"] = AnimationReader.time(t3406_p!);
+		TimeSpan? t3407_p;
+		if ((t3407_p = this._duration) != null) {
+			entries["duration"] = AnimationReader.time(t3407_p!);
 		}
 		if (!this._loop) {
 			entries["loop"] = MermaidValue.false_;
@@ -249,24 +251,24 @@ final class AnimationReader {
 		if ((this._hold != null) || (this._stepDuration != null)) {
 			entries["hold"] = AnimationReader.time(this.hold);
 		}
-		TimeSpan t3407_p;
-		if ((t3407_p = this._intro ?? (((parts == null) || (parts!.marks == null)) ? expansion!.intro : TimeSpan.zero)).ticks > 0) {
-			entries["intro"] = AnimationReader.time(t3407_p);
+		TimeSpan t3408_p;
+		if ((t3408_p = this._intro ?? (((parts == null) || (parts!.marks == null)) ? expansion!.intro : TimeSpan.zero)).ticks > 0) {
+			entries["intro"] = AnimationReader.time(t3408_p);
 		}
 		if (endings.length > 0) {
 			this.expandEndings(entries, parts!, endings, expansion!);
 			return MermaidValue.fromEntries(entries);
 		}
 		List<MermaidValue> tracks = AnimationReader.valuesList(this.kept(expansion!.tracks, <AnimationReaderNode?>[(parts == null) ? null : parts!.tracks]));
-		AnimationReaderNode? t3409_p = null;
-		if ((parts != null) && ((t3409_p = parts!.tracks) != null)) {
-			listAddRange(tracks, t3409_p!.value.items);
+		AnimationReaderNode? t3410_p = null;
+		if ((parts != null) && ((t3410_p = parts!.tracks) != null)) {
+			listAddRange(tracks, t3410_p!.value.items);
 		}
 		if (tracks.length > 0) {
 			entries["tracks"] = MermaidValue.fromItems(tracks);
 		}
-		AnimationReaderNode? t3410_p = null;
-		List<MermaidValue> marks = ((parts != null) && ((t3410_p = parts!.marks) != null)) ? (<MermaidValue>[...t3410_p!.value.items]) : AnimationReader.valuesListIntInt(expansion!.marks, 0, expansion!.marks.length);
+		AnimationReaderNode? t3411_p = null;
+		List<MermaidValue> marks = ((parts != null) && ((t3411_p = parts!.marks) != null)) ? (<MermaidValue>[...t3411_p!.value.items]) : AnimationReader.valuesListIntInt(expansion!.marks, 0, expansion!.marks.length);
 		if (marks.length > 0) {
 			entries["marks"] = MermaidValue.fromItems(marks);
 		}
@@ -274,8 +276,8 @@ final class AnimationReader {
 	}
 
 	void expandEndings(Map<String, MermaidValue> entries, AnimationReaderBlockParts parts, List<AnimationReaderEndingDraft> endings, AnimationReaderExpansion first) {
-		AnimationReaderNode? t3411_p;
-		List<MermaidValue> shared = ((t3411_p = parts.marks) != null) ? (<MermaidValue>[...t3411_p!.value.items]) : AnimationReader.valuesListIntInt(first.marks, 0, first.shared);
+		AnimationReaderNode? t3412_p;
+		List<MermaidValue> shared = ((t3412_p = parts.marks) != null) ? (<MermaidValue>[...t3412_p!.value.items]) : AnimationReader.valuesListIntInt(first.marks, 0, first.shared);
 		if (shared.length > 0) {
 			entries["marks"] = MermaidValue.fromItems(shared);
 		}
@@ -286,9 +288,9 @@ final class AnimationReader {
 			AnimationReaderExpansion? expansion = (i == 0) ? first : this.expandBasic(parts, ending);
 			Map<String, MermaidValue> item = <String, MermaidValue>{};
 			item["name"] = MermaidValue.fromString(ending.name);
-			int? t3412_p;
-			if ((t3412_p = ending.role) != null) {
-				item["as"] = MermaidValue.fromString(AnimationReader.RoleNames[t3412_p!]!);
+			int? t3413_p;
+			if ((t3413_p = ending.role) != null) {
+				item["as"] = MermaidValue.fromString(AnimationReader.RoleNames[t3413_p!]!);
 			}
 			List<MermaidValue> tracks = (expansion == null) ? (<MermaidValue>[]) : AnimationReader.valuesList(this.kept(expansion!.tracks, <AnimationReaderNode?>[parts.tracks, ending.tracks]));
 			listAddRange(tracks, (parts.tracks == null) ? (<MermaidValue>[]) : parts.tracks!.value.items);
@@ -296,8 +298,8 @@ final class AnimationReader {
 			if (tracks.length > 0) {
 				item["tracks"] = MermaidValue.fromItems(tracks);
 			}
-			AnimationReaderNode? t3413_p;
-			List<MermaidValue> marks = ((t3413_p = ending.marks) != null) ? (<MermaidValue>[...t3413_p!.value.items]) : ((expansion == null) ? (<MermaidValue>[]) : AnimationReader.valuesListIntInt(expansion!.marks, expansion!.shared, expansion!.marks.length));
+			AnimationReaderNode? t3414_p;
+			List<MermaidValue> marks = ((t3414_p = ending.marks) != null) ? (<MermaidValue>[...t3414_p!.value.items]) : ((expansion == null) ? (<MermaidValue>[]) : AnimationReader.valuesListIntInt(expansion!.marks, expansion!.shared, expansion!.marks.length));
 			if ((marks.length > 0) || (tracks.length == 0)) {
 				item["marks"] = MermaidValue.fromItems(marks);
 			}
@@ -308,33 +310,33 @@ final class AnimationReader {
 
 	AnimationReaderExpansion? expandBasic(AnimationReaderBlockParts parts, AnimationReaderEndingDraft? ending) {
 		AnimationReaderExpansion? expansion = this.expandSteps(parts, ending);
-		AnimationReaderNode? t3414_p;
-		return ((t3414_p = parts.highlights) != null) ? this.highlight(expansion, t3414_p!, parts) : expansion;
+		AnimationReaderNode? t3415_p;
+		return ((t3415_p = parts.highlights) != null) ? this.highlight(expansion, t3415_p!, parts) : expansion;
 	}
 
 	AnimationReaderExpansion? expandSteps(AnimationReaderBlockParts parts, AnimationReaderEndingDraft? ending) {
-		AnimationReaderNode? t3415_p;
-		if ((t3415_p = parts.preset) != null) {
-			if ((t3415_p!.value.kind == 3) && (SpanIndexOf.indexOfStringSpanString(AnimationReader.Presets, 0, AnimationReader.Presets.length, t3415_p!.value.string) >= 0)) {
-				return this.expandPreset(t3415_p!, t3415_p!.value.string, parts.options);
+		AnimationReaderNode? t3416_p;
+		if ((t3416_p = parts.preset) != null) {
+			if ((t3416_p!.value.kind == 3) && (SpanIndexOf.indexOfStringSpanString(AnimationReader.Presets, 0, AnimationReader.Presets.length, t3416_p!.value.string) >= 0)) {
+				return this.expandPreset(t3416_p!, t3416_p!.value.string, parts.options);
 			}
 			String? text = null;
-			this.report(5, t3415_p!, "${AnimationReader.describe(t3415_p!.value)} is not a preset: write walk, build, tour, point, flow or auto", ((text = AnimationReader.scalar(t3415_p!.value)) != null) ? Suggestions.closest(text!, AnimationReader.Presets.cast<String>()) : null, false);
+			this.report(5, t3416_p!, "${AnimationReader.describe(t3416_p!.value)} is not a preset: write walk, build, tour, point, flow or auto", ((text = AnimationReader.scalar(t3416_p!.value)) != null) ? Suggestions.closest(text!, AnimationReader.Presets.cast<String>()) : null, false);
 			return null;
 		}
 		if (ending == null) {
-			AnimationReaderNode? t3417_p;
-			return ((t3417_p = parts.steps) != null) ? this.generate(this.readSteps(t3417_p!, 0), null) : null;
+			AnimationReaderNode? t3418_p;
+			return ((t3418_p = parts.steps) != null) ? this.generate(this.readSteps(t3418_p!, 0), null) : null;
 		}
 		if ((parts.steps == null) && (ending!.steps == null)) {
 			return null;
 		}
-		AnimationReaderNode? t3418_p;
-		List<AnimationReaderStepDraft> all = ((t3418_p = parts.steps) != null) ? this.readSteps(t3418_p!, 0) : (<AnimationReaderStepDraft>[]);
-		int shared = all.length;
 		AnimationReaderNode? t3419_p;
-		if ((t3419_p = ending!.steps) != null) {
-			listAddRange(all, this.readSteps(t3419_p!, AnimationReader.stateAfter(all)));
+		List<AnimationReaderStepDraft> all = ((t3419_p = parts.steps) != null) ? this.readSteps(t3419_p!, 0) : (<AnimationReaderStepDraft>[]);
+		int shared = all.length;
+		AnimationReaderNode? t3420_p;
+		if ((t3420_p = ending!.steps) != null) {
+			listAddRange(all, this.readSteps(t3420_p!, AnimationReader.stateAfter(all)));
 		}
 		return this.generate(all, shared);
 	}
@@ -383,11 +385,11 @@ final class AnimationReader {
 
 	String? nothingToPlay(String name, Map<String, AnimationReaderNode> options, int before) {
 		List<String> limits = <String>[];
-		List<String?> t3421_a = AnimationReader.LimitingOptions;
-		int t3422_o = 0;
-		int t3423_n = AnimationReader.LimitingOptions.length;
-		for (int t3424_i = 0; t3424_i < t3423_n; t3424_i++) {
-			String option = t3421_a[t3422_o + t3424_i]!;
+		List<String?> t3422_a = AnimationReader.LimitingOptions;
+		int t3423_o = 0;
+		int t3424_n = AnimationReader.LimitingOptions.length;
+		for (int t3425_i = 0; t3425_i < t3424_n; t3425_i++) {
+			String option = t3422_a[t3423_o + t3425_i]!;
 			{
 				if (options.containsKey(option)) {
 					limits.add(option);
@@ -401,10 +403,10 @@ final class AnimationReader {
 				}
 			}
 			List<String> quoted = <String>[];
-			List<String> t3425_l = limits;
-			int t3426_n = t3425_l.length;
-			for (int t3427_i = 0; t3427_i < t3426_n; t3427_i++) {
-				String limit = t3425_l[t3427_i];
+			List<String> t3426_l = limits;
+			int t3427_n = t3426_l.length;
+			for (int t3428_i = 0; t3428_i < t3427_n; t3428_i++) {
+				String limit = t3426_l[t3428_i];
 				{
 					quoted.add("'${limit}'");
 				}
@@ -416,11 +418,11 @@ final class AnimationReader {
 		String kind = (name == "walk") ? (this._scope.screen ? "walk" : this.walkKind()) : name;
 		String reason = (kind == "walk") ? "which has no control with a value to type or press" : ((kind == "run") ? "which has no transitions" : ((kind == "sweep") ? "which has no tasks" : (((kind == "play") && this._scope.sequence) ? "which has no messages" : (((kind == "play") && this._scope.lands) ? "which has no commits" : ((((kind == "travel") || (kind == "play")) || (kind == "flow")) ? "which has no links" : ((kind == "tour") ? "which has no parts to light" : "which has nothing to show"))))));
 		List<String> playing = <String>[];
-		List<String?> t3428_a = AnimationReader.Presets;
-		int t3429_o = 0;
-		int t3430_n = AnimationReader.Presets.length;
-		for (int t3431_i = 0; t3431_i < t3430_n; t3431_i++) {
-			String preset = t3428_a[t3429_o + t3431_i]!;
+		List<String?> t3429_a = AnimationReader.Presets;
+		int t3430_o = 0;
+		int t3431_n = AnimationReader.Presets.length;
+		for (int t3432_i = 0; t3432_i < t3431_n; t3432_i++) {
+			String preset = t3429_a[t3430_o + t3432_i]!;
 			{
 				if (((preset != name) && (preset != "auto")) && this.plays(preset)) {
 					playing.add(preset);
@@ -455,10 +457,10 @@ final class AnimationReader {
 		bool keep(ScopeElement element) => (only == null) || only!.contains(element.element);
 		List<ScopeElement> keeping(List<ScopeElement> elements, bool Function(ScopeElement)? where) {
 			List<ScopeElement> kept = <ScopeElement>[];
-			List<ScopeElement> t3432_l = elements;
-			int t3433_n = t3432_l.length;
-			for (int t3434_i = 0; t3434_i < t3433_n; t3434_i++) {
-				ScopeElement element = t3432_l[t3434_i];
+			List<ScopeElement> t3433_l = elements;
+			int t3434_n = t3433_l.length;
+			for (int t3435_i = 0; t3435_i < t3434_n; t3435_i++) {
+				ScopeElement element = t3433_l[t3435_i];
 				{
 					if (((where == null) || where!(element)) && keep(element)) {
 						kept.add(element);
@@ -468,10 +470,10 @@ final class AnimationReader {
 			return kept;
 		}
 		bool keepsAll(List<ScopeElement> elements) {
-			List<ScopeElement> t3435_l = elements;
-			int t3436_n = t3435_l.length;
-			for (int t3437_i = 0; t3437_i < t3436_n; t3437_i++) {
-				ScopeElement element = t3435_l[t3437_i];
+			List<ScopeElement> t3436_l = elements;
+			int t3437_n = t3436_l.length;
+			for (int t3438_i = 0; t3438_i < t3437_n; t3438_i++) {
+				ScopeElement element = t3436_l[t3438_i];
 				{
 					if (!keep(element)) {
 						return false;
@@ -494,7 +496,7 @@ final class AnimationReader {
 		List<AnimationReaderStepDraft> steps = <AnimationReaderStepDraft>[];
 		void stepOf(int kind, List<AnimationReaderTargetDraft> targets) {
 			if (targets.length > 0) {
-				steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(kind, node, targets, null, null)], null));
+				steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(kind, node, targets, null, null)], null, null));
 			}
 		}
 		void step(int kind, List<ScopeElement> elements, bool Function(ScopeElement)? where) => stepOf(kind, this.targets(keeping(elements, where)));
@@ -508,43 +510,43 @@ final class AnimationReader {
 		void tourStep(List<AnimationReaderTargetDraft> part_) {
 			if (part_.length > 0) {
 				AnimationReaderActionDraft focus = AnimationReaderActionDraft(10, node, part_, AnimationReaderStateDraft(), null);
-				steps.add(AnimationReaderStepDraft(node, null, null, this._scope.screen ? (<AnimationReaderActionDraft>[focus]) : (<AnimationReaderActionDraft>[focus, AnimationReaderActionDraft(2, node, part_, null, null)]), null));
+				steps.add(AnimationReaderStepDraft(node, null, null, this._scope.screen ? (<AnimationReaderActionDraft>[focus]) : (<AnimationReaderActionDraft>[focus, AnimationReaderActionDraft(2, node, part_, null, null)]), null, null));
 			}
 		}
 		void runStep(AnimationReaderTargetDraft transition) {
 			AnimationReaderMessageDraft message = AnimationReaderMessageDraft();
 			message.speed = 1.5;
-			steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(27, node, <AnimationReaderTargetDraft>[transition], null, message)], null));
+			steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(27, node, <AnimationReaderTargetDraft>[transition], null, message)], null, null));
 		}
 		bool nodesOfPath = (path != null) && (path!.nodes[0].element.kind != 3);
 		AnimationPlan? plan = null;
-		String t3439_s = kind;
-		if ((t3439_s == "build") && (path != null)) {
+		String t3440_s = kind;
+		if ((t3440_s == "build") && (path != null)) {
 			Set<String> shown = <String>{};
 			if (nodesOfPath) {
 				shown.add(path!.nodes[0].element.id);
 				step(0, <ScopeElement>[path!.nodes[0]], null);
 			}
-			List<ScopeHop> t3440_l = path!.hops;
-			int t3441_n = t3440_l.length;
-			for (int t3442_i = 0; t3442_i < t3441_n; t3442_i++) {
-				ScopeHop hop = t3440_l[t3442_i];
+			List<ScopeHop> t3441_l = path!.hops;
+			int t3442_n = t3441_l.length;
+			for (int t3443_i = 0; t3443_i < t3442_n; t3443_i++) {
+				ScopeHop hop = t3441_l[t3443_i];
 				{
 					stepOf(0, (nodesOfPath && shown.add(hop.to.element.id)) ? (<AnimationReaderTargetDraft>[...this.targets(keeping(<ScopeElement>[hop.to], null)), ...hopFn(hop)]) : hopFn(hop));
 				}
 			}
-		} else if ((t3439_s == "build") && (this._scope.values.length > 0)) {
-			List<List<ScopeElement>> t3443_l = order.positions;
-			int t3444_n = t3443_l.length;
-			for (int t3445_i = 0; t3445_i < t3444_n; t3445_i++) {
-				List<ScopeElement> position = t3443_l[t3445_i];
+		} else if ((t3440_s == "build") && (this._scope.values.length > 0)) {
+			List<List<ScopeElement>> t3444_l = order.positions;
+			int t3445_n = t3444_l.length;
+			for (int t3446_i = 0; t3446_i < t3445_n; t3446_i++) {
+				List<ScopeElement> position = t3444_l[t3446_i];
 				{
 					this._checkpoint.check(0, 0);
 					List<AnimationReaderActionDraft> actions = <AnimationReaderActionDraft>[];
-					List<AnimationReaderTargetDraft> t3446_l = this.targets(keeping(position, (ScopeElement e) => this._scope.values.containsKey(e.element.id)));
-					int t3447_n = t3446_l.length;
-					for (int t3448_i = 0; t3448_i < t3447_n; t3448_i++) {
-						AnimationReaderTargetDraft t = t3446_l[t3448_i];
+					List<AnimationReaderTargetDraft> t3447_l = this.targets(keeping(position, (ScopeElement e) => this._scope.values.containsKey(e.element.id)));
+					int t3448_n = t3447_l.length;
+					for (int t3449_i = 0; t3449_i < t3448_n; t3449_i++) {
+						AnimationReaderTargetDraft t = t3447_l[t3449_i];
 						{
 							AnimationReaderStateDraft state = AnimationReaderStateDraft();
 							state.from = 0.0;
@@ -557,15 +559,15 @@ final class AnimationReader {
 						actions.add(AnimationReaderActionDraft(0, node, shownTargets!, null, null));
 					}
 					if (actions.length > 0) {
-						steps.add(AnimationReaderStepDraft(node, null, null, actions, null));
+						steps.add(AnimationReaderStepDraft(node, null, null, actions, null, null));
 					}
 				}
 			}
-		} else if ((t3439_s == "build") && (this._scope.branches.length > 0)) {
-			List<List<ScopeElement>> t3451_l = order.positions;
-			int t3452_n = t3451_l.length;
-			for (int t3453_i = 0; t3453_i < t3452_n; t3453_i++) {
-				List<ScopeElement> position = t3451_l[t3453_i];
+		} else if ((t3440_s == "build") && (this._scope.branches.length > 0)) {
+			List<List<ScopeElement>> t3452_l = order.positions;
+			int t3453_n = t3452_l.length;
+			for (int t3454_i = 0; t3454_i < t3453_n; t3454_i++) {
+				List<ScopeElement> position = t3452_l[t3454_i];
 				{
 					this._checkpoint.check(0, 0);
 					List<AnimationReaderActionDraft> actions = <AnimationReaderActionDraft>[];
@@ -578,37 +580,37 @@ final class AnimationReader {
 						actions.add(AnimationReaderActionDraft(25, node, links!, null, null));
 					}
 					if (actions.length > 0) {
-						steps.add(AnimationReaderStepDraft(node, null, null, actions, null));
+						steps.add(AnimationReaderStepDraft(node, null, null, actions, null, null));
 					}
 				}
 			}
-		} else if (t3439_s == "build") {
-			List<List<ScopeElement>> t3458_l = order.positions;
-			int t3459_n = t3458_l.length;
-			for (int t3460_i = 0; t3460_i < t3459_n; t3460_i++) {
-				List<ScopeElement> position = t3458_l[t3460_i];
+		} else if (t3440_s == "build") {
+			List<List<ScopeElement>> t3459_l = order.positions;
+			int t3460_n = t3459_l.length;
+			for (int t3461_i = 0; t3461_i < t3460_n; t3461_i++) {
+				List<ScopeElement> position = t3459_l[t3461_i];
 				{
 					this._checkpoint.check(0, 0);
 					step(0, position, null);
 				}
 			}
-		} else if ((t3439_s == "travel") && reveal) {
-			listAddRange(steps, this.revealSteps(node, order, path, (ScopeElement t3461_v) => keep(t3461_v), (ScopeHop t3462_v) => hopFn(t3462_v)));
-		} else if ((t3439_s == "travel") && (path != null)) {
-			List<ScopeHop> t3463_l = path!.hops;
-			int t3464_n = t3463_l.length;
-			for (int t3465_i = 0; t3465_i < t3464_n; t3465_i++) {
-				ScopeHop hop = t3463_l[t3465_i];
+		} else if ((t3440_s == "travel") && reveal) {
+			listAddRange(steps, this.revealSteps(node, order, path, (ScopeElement t3462_v) => keep(t3462_v), (ScopeHop t3463_v) => hopFn(t3463_v)));
+		} else if ((t3440_s == "travel") && (path != null)) {
+			List<ScopeHop> t3464_l = path!.hops;
+			int t3465_n = t3464_l.length;
+			for (int t3466_i = 0; t3466_i < t3465_n; t3466_i++) {
+				ScopeHop hop = t3464_l[t3466_i];
 				{
 					stepOf(3, hopFn(hop));
 				}
 			}
-		} else if (t3439_s == "travel") {
+		} else if (t3440_s == "travel") {
 			Set<String> traced = <String>{};
-			List<ScopeElement> t3467_l = this.connected(order, (ScopeElement t3466_v) => keep(t3466_v));
-			int t3468_n = t3467_l.length;
-			for (int t3469_i = 0; t3469_i < t3468_n; t3469_i++) {
-				ScopeElement edge = t3467_l[t3469_i];
+			List<ScopeElement> t3468_l = this.connected(order, (ScopeElement t3467_v) => keep(t3467_v));
+			int t3469_n = t3468_l.length;
+			for (int t3470_i = 0; t3470_i < t3469_n; t3470_i++) {
+				ScopeElement edge = t3468_l[t3470_i];
 				{
 					this._checkpoint.check(0, 0);
 					if (traced.add(AnimationReader.targetOf(edge))) {
@@ -616,30 +618,30 @@ final class AnimationReader {
 					}
 				}
 			}
-		} else if ((t3439_s == "play") && (path != null)) {
-			List<ScopeHop> t3470_l = path!.hops;
-			int t3471_n = t3470_l.length;
-			for (int t3472_i = 0; t3472_i < t3471_n; t3472_i++) {
-				ScopeHop hop = t3470_l[t3472_i];
+		} else if ((t3440_s == "play") && (path != null)) {
+			List<ScopeHop> t3471_l = path!.hops;
+			int t3472_n = t3471_l.length;
+			for (int t3473_i = 0; t3473_i < t3472_n; t3473_i++) {
+				ScopeHop hop = t3471_l[t3473_i];
 				{
 					stepOf(reveal ? 29 : 3, hopFn(hop));
 				}
 			}
-		} else if ((t3439_s == "play") && (this._scope.sequence && (!reveal))) {
-			List<List<ScopeElement>> t3473_l = order.positions;
-			int t3474_n = t3473_l.length;
-			for (int t3475_i = 0; t3475_i < t3474_n; t3475_i++) {
-				List<ScopeElement> position = t3473_l[t3475_i];
+		} else if ((t3440_s == "play") && (this._scope.sequence && (!reveal))) {
+			List<List<ScopeElement>> t3474_l = order.positions;
+			int t3475_n = t3474_l.length;
+			for (int t3476_i = 0; t3476_i < t3475_n; t3476_i++) {
+				List<ScopeElement> position = t3474_l[t3476_i];
 				{
 					this._checkpoint.check(0, 0);
 					step(3, position, (ScopeElement e) => e.element.kind == 4);
 				}
 			}
-		} else if ((t3439_s == "play") && this._scope.sequence) {
-			List<List<ScopeElement>> t3476_l = order.positions;
-			int t3477_n = t3476_l.length;
-			for (int t3478_i = 0; t3478_i < t3477_n; t3478_i++) {
-				List<ScopeElement> position = t3476_l[t3478_i];
+		} else if ((t3440_s == "play") && this._scope.sequence) {
+			List<List<ScopeElement>> t3477_l = order.positions;
+			int t3478_n = t3477_l.length;
+			for (int t3479_i = 0; t3479_i < t3478_n; t3479_i++) {
+				List<ScopeElement> position = t3477_l[t3479_i];
 				{
 					this._checkpoint.check(0, 0);
 					List<AnimationReaderTargetDraft> links = this.targets(keeping(position, (ScopeElement e) => e.element.kind == 4));
@@ -652,25 +654,25 @@ final class AnimationReader {
 					if (shownWith.length > 0) {
 						actions.add(AnimationReaderActionDraft(0, node, shownWith, null, null));
 					}
-					steps.add(AnimationReaderStepDraft(node, null, null, actions, null));
+					steps.add(AnimationReaderStepDraft(node, null, null, actions, null, null));
 				}
 			}
-		} else if ((t3439_s == "play") && this._scope.lands) {
-			List<List<ScopeElement>> t3479_l = order.positions;
-			int t3480_n = t3479_l.length;
-			for (int t3481_i = 0; t3481_i < t3480_n; t3481_i++) {
-				List<ScopeElement> position = t3479_l[t3481_i];
+		} else if ((t3440_s == "play") && this._scope.lands) {
+			List<List<ScopeElement>> t3480_l = order.positions;
+			int t3481_n = t3480_l.length;
+			for (int t3482_i = 0; t3482_i < t3481_n; t3482_i++) {
+				List<ScopeElement> position = t3480_l[t3482_i];
 				{
 					this._checkpoint.check(0, 0);
 					step(29, position, (ScopeElement e) => e.element.kind == 0);
 				}
 			}
-		} else if (t3439_s == "play") {
+		} else if (t3440_s == "play") {
 			Set<String> drawn = <String>{};
-			List<ScopeElement> t3482_l = order.edges;
-			int t3483_n = t3482_l.length;
-			for (int t3484_i = 0; t3484_i < t3483_n; t3484_i++) {
-				ScopeElement edge = t3482_l[t3484_i];
+			List<ScopeElement> t3483_l = order.edges;
+			int t3484_n = t3483_l.length;
+			for (int t3485_i = 0; t3485_i < t3484_n; t3485_i++) {
+				ScopeElement edge = t3483_l[t3485_i];
 				{
 					this._checkpoint.check(0, 0);
 					if (drawn.add(AnimationReader.targetOf(edge))) {
@@ -678,24 +680,24 @@ final class AnimationReader {
 					}
 				}
 			}
-		} else if ((t3439_s == "flow") && (path != null)) {
+		} else if ((t3440_s == "flow") && (path != null)) {
 			Set<AnimationElement> flowing = <AnimationElement>{};
 			List<AnimationReaderTargetDraft> flows = <AnimationReaderTargetDraft>[];
-			List<ScopeHop> t3485_l = path!.hops;
-			int t3486_n = t3485_l.length;
-			for (int t3487_i = 0; t3487_i < t3486_n; t3487_i++) {
-				ScopeHop hop = t3485_l[t3487_i];
+			List<ScopeHop> t3486_l = path!.hops;
+			int t3487_n = t3486_l.length;
+			for (int t3488_i = 0; t3488_i < t3487_n; t3488_i++) {
+				ScopeHop hop = t3486_l[t3488_i];
 				{
-					List<AnimationReaderTargetDraft> t3488_l = hopFn(hop);
-					int t3489_n = t3488_l.length;
-					for (int t3490_i = 0; t3490_i < t3489_n; t3490_i++) {
-						AnimationReaderTargetDraft t = t3488_l[t3490_i];
+					List<AnimationReaderTargetDraft> t3489_l = hopFn(hop);
+					int t3490_n = t3489_l.length;
+					for (int t3491_i = 0; t3491_i < t3490_n; t3491_i++) {
+						AnimationReaderTargetDraft t = t3489_l[t3491_i];
 						{
 							int added = 0;
-							List<ScopeElement> t3491_l = t.elements;
-							int t3492_n = t3491_l.length;
-							for (int t3493_i = 0; t3493_i < t3492_n; t3493_i++) {
-								ScopeElement e = t3491_l[t3493_i];
+							List<ScopeElement> t3492_l = t.elements;
+							int t3493_n = t3492_l.length;
+							for (int t3494_i = 0; t3494_i < t3493_n; t3494_i++) {
+								ScopeElement e = t3492_l[t3494_i];
 								{
 									if (flowing.add(e.element)) {
 										added++;
@@ -711,55 +713,64 @@ final class AnimationReader {
 			}
 			stepOf(4, flows);
 			caption("${path!.nodes[0].label} \u2192 ${path!.nodes[path!.nodes.length - 1].label}");
-		} else if (t3439_s == "flow") {
+		} else if (t3440_s == "flow") {
 			step(4, order.edges, null);
 			caption(this._scope.title);
-		} else if ((t3439_s == "tour") && ((path != null) && nodesOfPath)) {
-			List<ScopeElement> t3494_l = path!.nodes;
-			int t3495_n = t3494_l.length;
-			for (int t3496_i = 0; t3496_i < t3495_n; t3496_i++) {
-				ScopeElement element = t3494_l[t3496_i];
+		} else if ((t3440_s == "tour") && ((path != null) && nodesOfPath)) {
+			List<ScopeElement> t3495_l = path!.nodes;
+			int t3496_n = t3495_l.length;
+			for (int t3497_i = 0; t3497_i < t3496_n; t3497_i++) {
+				ScopeElement element = t3495_l[t3497_i];
 				{
 					tourStep(this.targets(keeping(<ScopeElement>[element], null)));
 				}
 			}
-		} else if ((t3439_s == "tour") && (path != null)) {
-			List<ScopeHop> t3497_l = path!.hops;
-			int t3498_n = t3497_l.length;
-			for (int t3499_i = 0; t3499_i < t3498_n; t3499_i++) {
-				ScopeHop hop = t3497_l[t3499_i];
+		} else if ((t3440_s == "tour") && (path != null)) {
+			List<ScopeHop> t3498_l = path!.hops;
+			int t3499_n = t3498_l.length;
+			for (int t3500_i = 0; t3500_i < t3499_n; t3500_i++) {
+				ScopeHop hop = t3498_l[t3500_i];
 				{
 					tourStep(hopFn(hop));
 				}
 			}
-		} else if ((t3439_s == "tour") && ((this._screenStates.length > 1) && (only == null))) {
+		} else if ((t3440_s == "tour") && ((this._screenStates.length > 1) && (only == null))) {
 			for (int state = 0; state < this._screenStates.length; state++) {
-				steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[], state));
+				steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[], state, null));
 			}
-		} else if ((t3439_s == "tour") && (this._scope.screen && (only != null))) {
-			List<ScopeElement> t3500_l = keeping(this._scope.elements, null);
-			int t3501_n = t3500_l.length;
-			for (int t3502_i = 0; t3502_i < t3501_n; t3502_i++) {
-				ScopeElement element = t3500_l[t3502_i];
+		} else if ((t3440_s == "tour") && (((this._scope.drill != null) && (path == null)) && (only == null))) {
+			List<int> t3501_l = this.tourLevels();
+			int t3502_n = t3501_l.length;
+			for (int t3503_i = 0; t3503_i < t3502_n; t3503_i++) {
+				int level = t3501_l[t3503_i];
+				{
+					steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[], null, level));
+				}
+			}
+		} else if ((t3440_s == "tour") && (this._scope.screen && (only != null))) {
+			List<ScopeElement> t3504_l = keeping(this._scope.elements, null);
+			int t3505_n = t3504_l.length;
+			for (int t3506_i = 0; t3506_i < t3505_n; t3506_i++) {
+				ScopeElement element = t3504_l[t3506_i];
 				{
 					tourStep(this.targets(<ScopeElement>[element]));
 				}
 			}
-		} else if (t3439_s == "tour") {
-			List<List<ScopeElement>> t3503_l = this.tourParts(order);
-			int t3504_n = t3503_l.length;
-			for (int t3505_i = 0; t3505_i < t3504_n; t3505_i++) {
-				List<ScopeElement> part_ = t3503_l[t3505_i];
+		} else if (t3440_s == "tour") {
+			List<List<ScopeElement>> t3507_l = this.tourParts(order);
+			int t3508_n = t3507_l.length;
+			for (int t3509_i = 0; t3509_i < t3508_n; t3509_i++) {
+				List<ScopeElement> part_ = t3507_l[t3509_i];
 				{
 					this._checkpoint.check(0, 0);
 					tourStep(this.targets(keeping(part_, null)));
 				}
 			}
-		} else if ((t3439_s == "run") && (path != null)) {
-			List<ScopeHop> t3506_l = path!.hops;
-			int t3507_n = t3506_l.length;
-			for (int t3508_i = 0; t3508_i < t3507_n; t3508_i++) {
-				ScopeHop hop = t3506_l[t3508_i];
+		} else if ((t3440_s == "run") && (path != null)) {
+			List<ScopeHop> t3510_l = path!.hops;
+			int t3511_n = t3510_l.length;
+			for (int t3512_i = 0; t3512_i < t3511_n; t3512_i++) {
+				ScopeHop hop = t3510_l[t3512_i];
 				{
 					if (hop.reply || (!keepsAll(hop.links))) {
 						continue;
@@ -767,11 +778,11 @@ final class AnimationReader {
 					runStep(AnimationReaderTargetDraft(hop.target, <ScopeElement>[...hop.links], ScopeRoute(<ScopeHop>[hop], null), 0, false));
 				}
 			}
-		} else if (t3439_s == "run") {
-			List<ScopeElement> t3509_l = order.edges;
-			int t3510_n = t3509_l.length;
-			for (int t3511_i = 0; t3511_i < t3510_n; t3511_i++) {
-				ScopeElement transition = t3509_l[t3511_i];
+		} else if (t3440_s == "run") {
+			List<ScopeElement> t3513_l = order.edges;
+			int t3514_n = t3513_l.length;
+			for (int t3515_i = 0; t3515_i < t3514_n; t3515_i++) {
+				ScopeElement transition = t3513_l[t3515_i];
 				{
 					if (!keep(transition)) {
 						continue;
@@ -787,12 +798,12 @@ final class AnimationReader {
 					}
 				}
 			}
-		} else if ((t3439_s == "sweep") && ((plan = this._scope.plan) != null)) {
+		} else if ((t3440_s == "sweep") && ((plan = this._scope.plan) != null)) {
 			List<double> starts = <double>[];
-			List<List<ScopeElement>> t3517_l = order.positions;
-			int t3518_n = t3517_l.length;
-			for (int t3519_i = 0; t3519_i < t3518_n; t3519_i++) {
-				List<ScopeElement> position = t3517_l[t3519_i];
+			List<List<ScopeElement>> t3521_l = order.positions;
+			int t3522_n = t3521_l.length;
+			for (int t3523_i = 0; t3523_i < t3522_n; t3523_i++) {
+				List<ScopeElement> position = t3521_l[t3523_i];
 				{
 					double start = AnimationReader.earliestStart(plan!, position);
 					if (start.isFinite) {
@@ -804,7 +815,7 @@ final class AnimationReader {
 				double to = ((k + 1) < starts.length) ? starts[k + 1] : plan!.end;
 				AnimationReaderStateDraft state = AnimationReaderStateDraft();
 				state.date = to;
-				steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(31, node, <AnimationReaderTargetDraft>[this.sweptTasks()], state, null)], null));
+				steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(31, node, <AnimationReaderTargetDraft>[this.sweptTasks()], state, null)], null, null));
 			}
 		}
 		if (((kind == "tour") && (steps.length > 0)) && (steps[steps.length - 1].actions.length > 0)) {
@@ -828,10 +839,10 @@ final class AnimationReader {
 
 	List<ScopeElement> connected(AnimationOrder order, bool Function(ScopeElement) keep) {
 		List<ScopeElement> edges = <ScopeElement>[];
-		List<ScopeElement> t3520_l = order.edges;
-		int t3521_n = t3520_l.length;
-		for (int t3522_i = 0; t3522_i < t3521_n; t3522_i++) {
-			ScopeElement edge = t3520_l[t3522_i];
+		List<ScopeElement> t3524_l = order.edges;
+		int t3525_n = t3524_l.length;
+		for (int t3526_i = 0; t3526_i < t3525_n; t3526_i++) {
+			ScopeElement edge = t3524_l[t3526_i];
 			{
 				if (keep(edge)) {
 					edges.add(edge);
@@ -906,10 +917,10 @@ final class AnimationReader {
 			for (int depth = 0; ((id != null) && (depth < 64)) && onScreen.add(id!); depth++) {
 				List<List<int>?> leaving = List<List<int>?>.filled(1, null);
 				if (dictionaryTryGetValue<String, List<int>>(outgoing, id!, leaving, null)) {
-					List<int> t3526_l = leaving[0]!;
-					int t3527_n = t3526_l.length;
-					for (int t3528_i = 0; t3528_i < t3527_n; t3528_i++) {
-						int i = t3526_l[t3528_i];
+					List<int> t3530_l = leaving[0]!;
+					int t3531_n = t3530_l.length;
+					for (int t3532_i = 0; t3532_i < t3531_n; t3532_i++) {
+						int i = t3530_l[t3532_i];
 						{
 							if (!travelled[i]) {
 								push(i);
@@ -949,20 +960,20 @@ final class AnimationReader {
 		ScopeElement? find(String? id) => (id == null) ? null : this._scope.find(id!);
 		List<(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?)> hops = <(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?)>[];
 		if (path != null) {
-			List<ScopeHop> t3529_l = path!.hops;
-			int t3530_n = t3529_l.length;
-			for (int t3531_i = 0; t3531_i < t3530_n; t3531_i++) {
-				ScopeHop h = t3529_l[t3531_i];
+			List<ScopeHop> t3533_l = path!.hops;
+			int t3534_n = t3533_l.length;
+			for (int t3535_i = 0; t3535_i < t3534_n; t3535_i++) {
+				ScopeHop h = t3533_l[t3535_i];
 				{
 					hops.add((hopTargets(h), h.from, h.to));
 				}
 			}
 		} else {
 			Set<String> traced = <String>{};
-			List<ScopeElement> t3532_l = this.connected(order, keep);
-			int t3533_n = t3532_l.length;
-			for (int t3534_i = 0; t3534_i < t3533_n; t3534_i++) {
-				ScopeElement edge = t3532_l[t3534_i];
+			List<ScopeElement> t3536_l = this.connected(order, keep);
+			int t3537_n = t3536_l.length;
+			for (int t3538_i = 0; t3538_i < t3537_n; t3538_i++) {
+				ScopeElement edge = t3536_l[t3538_i];
 				{
 					this._checkpoint.check(0, 0);
 					if (traced.add(AnimationReader.targetOf(edge))) {
@@ -977,18 +988,18 @@ final class AnimationReader {
 			return steps;
 		}
 		Set<AnimationElement> ends = <AnimationElement>{};
-		List<(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?)> t3535_l = hops;
-		int t3536_n = t3535_l.length;
-		for (int t3537_i = 0; t3537_i < t3536_n; t3537_i++) {
-			(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?) t3538_e = t3535_l[t3537_i];
-			ScopeElement? from = t3538_e.$2;
-			ScopeElement? to = t3538_e.$3;
+		List<(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?)> t3539_l = hops;
+		int t3540_n = t3539_l.length;
+		for (int t3541_i = 0; t3541_i < t3540_n; t3541_i++) {
+			(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?) t3542_e = t3539_l[t3541_i];
+			ScopeElement? from = t3542_e.$2;
+			ScopeElement? to = t3542_e.$3;
 			{
-				List<ScopeElement?> t3539_a = <ScopeElement?>[from, to];
-				int t3540_o = 0;
-				int t3541_n = t3539_a.length;
-				for (int t3542_i = 0; t3542_i < t3541_n; t3542_i++) {
-					ScopeElement? end = t3539_a[t3540_o + t3542_i];
+				List<ScopeElement?> t3543_a = <ScopeElement?>[from, to];
+				int t3544_o = 0;
+				int t3545_n = t3543_a.length;
+				for (int t3546_i = 0; t3546_i < t3545_n; t3546_i++) {
+					ScopeElement? end = t3543_a[t3544_o + t3546_i];
 					{
 						if ((end != null) && keep(end!)) {
 							ends.add(end!.element);
@@ -1020,10 +1031,10 @@ final class AnimationReader {
 			}
 			bool hidden = keep(element) && (depth < 64);
 			bool any = ends.contains(element.element);
-			List<String> t3544_l = (members[key]) ?? (<String>[]);
-			int t3545_n = t3544_l.length;
-			for (int t3546_i = 0; t3546_i < t3545_n; t3546_i++) {
-				String member = t3544_l[t3546_i];
+			List<String> t3548_l = (members[key]) ?? (<String>[]);
+			int t3549_n = t3548_l.length;
+			for (int t3550_i = 0; t3550_i < t3549_n; t3550_i++) {
+				String member = t3548_l[t3550_i];
 				{
 					ScopeElement? child = null;
 					if (hidden && ((child = find(member)) != null)) {
@@ -1038,11 +1049,11 @@ final class AnimationReader {
 		Set<AnimationElement> onScreen = <AnimationElement>{};
 		List<ScopeElement> reachedFn(ScopeElement? first, ScopeElement? second) {
 			List<ScopeElement> reached = <ScopeElement>[];
-			List<ScopeElement?> t3548_a = <ScopeElement?>[first, second];
-			int t3549_o = 0;
-			int t3550_n = t3548_a.length;
-			for (int t3551_i = 0; t3551_i < t3550_n; t3551_i++) {
-				ScopeElement? end = t3548_a[t3549_o + t3551_i];
+			List<ScopeElement?> t3552_a = <ScopeElement?>[first, second];
+			int t3553_o = 0;
+			int t3554_n = t3552_a.length;
+			for (int t3555_i = 0; t3555_i < t3554_n; t3555_i++) {
+				ScopeElement? end = t3552_a[t3553_o + t3555_i];
 				{
 					ScopeElement? element = end;
 					for (int depth = 0; (element != null) && (depth < 64); depth++) {
@@ -1057,23 +1068,23 @@ final class AnimationReader {
 		}
 		List<AnimationReaderTargetDraft> intro = this.targets(reachedFn(hops[0].$2, null));
 		if (intro.length > 0) {
-			steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(0, node, intro, null, null)], null));
+			steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(0, node, intro, null, null)], null, null));
 		}
-		List<(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?)> t3552_l = hops;
-		int t3553_n = t3552_l.length;
-		for (int t3554_i = 0; t3554_i < t3553_n; t3554_i++) {
-			(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?) t3555_e = t3552_l[t3554_i];
-			List<AnimationReaderTargetDraft> links = t3555_e.$1;
-			ScopeElement? from = t3555_e.$2;
-			ScopeElement? to = t3555_e.$3;
+		List<(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?)> t3556_l = hops;
+		int t3557_n = t3556_l.length;
+		for (int t3558_i = 0; t3558_i < t3557_n; t3558_i++) {
+			(List<AnimationReaderTargetDraft>, ScopeElement?, ScopeElement?) t3559_e = t3556_l[t3558_i];
+			List<AnimationReaderTargetDraft> links = t3559_e.$1;
+			ScopeElement? from = t3559_e.$2;
+			ScopeElement? to = t3559_e.$3;
 			{
 				this._checkpoint.check(0, 0);
 				List<AnimationReaderActionDraft> actions = <AnimationReaderActionDraft>[AnimationReaderActionDraft(3, node, links!, null, null)];
 				List<ScopeElement> reached = reachedFn(from, to);
-				List<AnimationReaderTargetDraft> t3556_l = links!;
-				int t3557_n = t3556_l.length;
-				for (int t3558_i = 0; t3558_i < t3557_n; t3558_i++) {
-					AnimationReaderTargetDraft link = t3556_l[t3558_i];
+				List<AnimationReaderTargetDraft> t3560_l = links!;
+				int t3561_n = t3560_l.length;
+				for (int t3562_i = 0; t3562_i < t3561_n; t3562_i++) {
+					AnimationReaderTargetDraft link = t3560_l[t3562_i];
 					{
 						listAddRange(reached, link.elements);
 					}
@@ -1082,7 +1093,7 @@ final class AnimationReader {
 				if (((shown = this.targets(reached)) != null) && (shown!.length > 0)) {
 					actions.add(AnimationReaderActionDraft(0, node, shown!, null, null));
 				}
-				steps.add(AnimationReaderStepDraft(node, null, null, actions, null));
+				steps.add(AnimationReaderStepDraft(node, null, null, actions, null, null));
 			}
 		}
 		return steps;
@@ -1094,20 +1105,20 @@ final class AnimationReader {
 			Set<String> inside = <String>{};
 			for (final List<ScopeBranch> branches in this._scope.branches.values) {
 				{
-					List<ScopeBranch> t3561_l = branches;
-					int t3562_n = t3561_l.length;
-					for (int t3563_i = 0; t3563_i < t3562_n; t3563_i++) {
-						ScopeBranch branch = t3561_l[t3563_i];
+					List<ScopeBranch> t3565_l = branches;
+					int t3566_n = t3565_l.length;
+					for (int t3567_i = 0; t3567_i < t3566_n; t3567_i++) {
+						ScopeBranch branch = t3565_l[t3567_i];
 						{
 							inside.add(branch.child.element.id);
 						}
 					}
 				}
 			}
-			List<ScopeElement> t3564_l = this._scope.elements;
-			int t3565_n = t3564_l.length;
-			for (int t3566_i = 0; t3566_i < t3565_n; t3566_i++) {
-				ScopeElement element = t3564_l[t3566_i];
+			List<ScopeElement> t3568_l = this._scope.elements;
+			int t3569_n = t3568_l.length;
+			for (int t3570_i = 0; t3570_i < t3569_n; t3570_i++) {
+				ScopeElement element = t3568_l[t3570_i];
 				{
 					if (!inside.contains(element.element.id)) {
 						parts.add(<ScopeElement>[element]);
@@ -1118,10 +1129,10 @@ final class AnimationReader {
 		}
 		AnimationBoard? board = null;
 		if ((board = this._scope.board) != null) {
-			List<ScopeElement> t3568_l = board!.columns;
-			int t3569_n = t3568_l.length;
-			for (int t3570_i = 0; t3570_i < t3569_n; t3570_i++) {
-				ScopeElement column = t3568_l[t3570_i];
+			List<ScopeElement> t3572_l = board!.columns;
+			int t3573_n = t3572_l.length;
+			for (int t3574_i = 0; t3574_i < t3573_n; t3574_i++) {
+				ScopeElement column = t3572_l[t3574_i];
 				{
 					parts.add(<ScopeElement>[column, ...(dictionaryGet<String, List<ScopeElement>>(board!.cards, column.element.id))]);
 				}
@@ -1129,15 +1140,15 @@ final class AnimationReader {
 			return parts;
 		}
 		Set<String> placed = <String>{};
-		List<List<ScopeElement>> t3571_l = order.positions;
-		int t3572_n = t3571_l.length;
-		for (int t3573_i = 0; t3573_i < t3572_n; t3573_i++) {
-			List<ScopeElement> position = t3571_l[t3573_i];
+		List<List<ScopeElement>> t3575_l = order.positions;
+		int t3576_n = t3575_l.length;
+		for (int t3577_i = 0; t3577_i < t3576_n; t3577_i++) {
+			List<ScopeElement> position = t3575_l[t3577_i];
 			{
-				List<ScopeElement> t3574_l = position;
-				int t3575_n = t3574_l.length;
-				for (int t3576_i = 0; t3576_i < t3575_n; t3576_i++) {
-					ScopeElement e = t3574_l[t3576_i];
+				List<ScopeElement> t3578_l = position;
+				int t3579_n = t3578_l.length;
+				for (int t3580_i = 0; t3580_i < t3579_n; t3580_i++) {
+					ScopeElement e = t3578_l[t3580_i];
 					{
 						if ((e.element.kind == 0) && (e.sourceId != null)) {
 							placed.add(e.sourceId!);
@@ -1146,16 +1157,16 @@ final class AnimationReader {
 				}
 			}
 		}
-		List<List<ScopeElement>> t3577_l = order.positions;
-		int t3578_n = t3577_l.length;
-		for (int t3579_i = 0; t3579_i < t3578_n; t3579_i++) {
-			List<ScopeElement> position = t3577_l[t3579_i];
+		List<List<ScopeElement>> t3581_l = order.positions;
+		int t3582_n = t3581_l.length;
+		for (int t3583_i = 0; t3583_i < t3582_n; t3583_i++) {
+			List<ScopeElement> position = t3581_l[t3583_i];
 			{
 				if (this._scope.sequence) {
-					List<ScopeElement> t3580_l = position;
-					int t3581_n = t3580_l.length;
-					for (int t3582_i = 0; t3582_i < t3581_n; t3582_i++) {
-						ScopeElement message = t3580_l[t3582_i];
+					List<ScopeElement> t3584_l = position;
+					int t3585_n = t3584_l.length;
+					for (int t3586_i = 0; t3586_i < t3585_n; t3586_i++) {
+						ScopeElement message = t3584_l[t3586_i];
 						{
 							if (message.element.kind == 4) {
 								parts.add(<ScopeElement>[message]);
@@ -1166,10 +1177,10 @@ final class AnimationReader {
 				}
 				List<ScopeElement> nodes = AnimationReader.nodesOf(position);
 				if (this._scope.plan != null) {
-					List<ScopeElement> t3583_l = nodes;
-					int t3584_n = t3583_l.length;
-					for (int t3585_i = 0; t3585_i < t3584_n; t3585_i++) {
-						ScopeElement task = t3583_l[t3585_i];
+					List<ScopeElement> t3587_l = nodes;
+					int t3588_n = t3587_l.length;
+					for (int t3589_i = 0; t3589_i < t3588_n; t3589_i++) {
+						ScopeElement task = t3587_l[t3589_i];
 						{
 							parts.add(<ScopeElement>[task]);
 						}
@@ -1178,13 +1189,13 @@ final class AnimationReader {
 					parts.add(nodes);
 				} else if (!AnimationReader.between(position, placed)) {
 					List<ScopeElement> part_ = <ScopeElement>[];
-					List<ScopeElement> t3586_l = position;
-					int t3587_n = t3586_l.length;
-					for (int t3588_i = 0; t3588_i < t3587_n; t3588_i++) {
-						ScopeElement e = t3586_l[t3588_i];
+					List<ScopeElement> t3590_l = position;
+					int t3591_n = t3590_l.length;
+					for (int t3592_i = 0; t3592_i < t3591_n; t3592_i++) {
+						ScopeElement e = t3590_l[t3592_i];
 						{
-							int t3589_p;
-							if (!(((t3589_p = e.element.kind) == 6) || (t3589_p == 7))) {
+							int t3593_p;
+							if (!(((t3593_p = e.element.kind) == 6) || (t3593_p == 7))) {
 								part_.add(e);
 							}
 						}
@@ -1197,10 +1208,10 @@ final class AnimationReader {
 	}
 
 	static bool between(List<ScopeElement> position, Set<String> placed) {
-		List<ScopeElement> t3590_l = position;
-		int t3591_n = t3590_l.length;
-		for (int t3592_i = 0; t3592_i < t3591_n; t3592_i++) {
-			ScopeElement e = t3590_l[t3592_i];
+		List<ScopeElement> t3594_l = position;
+		int t3595_n = t3594_l.length;
+		for (int t3596_i = 0; t3596_i < t3595_n; t3596_i++) {
+			ScopeElement e = t3594_l[t3596_i];
 			{
 				String? from = null;
 				String? to = null;
@@ -1225,25 +1236,25 @@ final class AnimationReader {
 			return this.namedPoint(node, parts!.options, role);
 		}
 		Map<String, MermaidValue> highlight;
-		PointPick? t3595_s = this._order!.point();
-		List<ScopeElement> t3597_p;
-		if (((t3595_s != null) && (t3595_s!.kind == 2)) && ((identical(t3597_p = t3595_s!.lit, t3597_p)) || true)) {
+		PointPick? t3599_s = this._order!.point();
+		List<ScopeElement> t3601_p;
+		if (((t3599_s != null) && (t3599_s!.kind == 2)) && ((identical(t3601_p = t3599_s!.lit, t3601_p)) || true)) {
 			List<MermaidValue> items = <MermaidValue>[];
-			List<ScopeElement> t3598_l = t3597_p;
-			int t3599_n = t3598_l.length;
-			for (int t3600_i = 0; t3600_i < t3599_n; t3600_i++) {
-				ScopeElement element = t3598_l[t3600_i];
+			List<ScopeElement> t3602_l = t3601_p;
+			int t3603_n = t3602_l.length;
+			for (int t3604_i = 0; t3604_i < t3603_n; t3604_i++) {
+				ScopeElement element = t3602_l[t3604_i];
 				{
 					items.add(AnimationReader.pointItem(AnimationReader.isLink(element) ? "path" : "node", MermaidValue.fromString(AnimationReader.targetOf(element)), role));
 				}
 			}
 			return AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(MermaidValue.fromItems(items), node.span, node.path, YamlSpan());
-		} else if ((t3595_s != null) && (t3595_s!.kind == 0)) {
-			Map<String, MermaidValue> t3602_new = <String, MermaidValue>{};
-			t3602_new["lowest"] = MermaidValue.fromString("true");
-			t3602_new["as"] = MermaidValue.fromString(AnimationReader.RoleNames[role ?? 1]!);
-			highlight = t3602_new;
-		} else if ((t3595_s != null) && (t3595_s!.kind == 1)) {
+		} else if ((t3599_s != null) && (t3599_s!.kind == 0)) {
+			Map<String, MermaidValue> t3606_new = <String, MermaidValue>{};
+			t3606_new["lowest"] = MermaidValue.fromString("true");
+			t3606_new["as"] = MermaidValue.fromString(AnimationReader.RoleNames[role ?? 1]!);
+			highlight = t3606_new;
+		} else if ((t3599_s != null) && (t3599_s!.kind == 1)) {
 			return AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(MermaidValue.fromItems(<MermaidValue>[AnimationReader.pointItem("biggest", MermaidValue.fromString("true"), role)]), node.span, node.path, YamlSpan());
 		} else {
 			return null;
@@ -1266,10 +1277,10 @@ final class AnimationReader {
 				this.report(5, only[0]!, "write only: and a target or a list of targets, such as [A, e1]", null, false);
 			}
 			Set<String> seen = <String>{};
-			List<AnimationReaderNode> t3604_l = named;
-			int t3605_n = t3604_l.length;
-			for (int t3606_i = 0; t3606_i < t3605_n; t3606_i++) {
-				AnimationReaderNode item = t3604_l[t3606_i];
+			List<AnimationReaderNode> t3608_l = named;
+			int t3609_n = t3608_l.length;
+			for (int t3610_i = 0; t3610_i < t3609_n; t3610_i++) {
+				AnimationReaderNode item = t3608_l[t3610_i];
 				{
 					String? text = null;
 					if (!(((text = AnimationReader.scalar(item.value)) != null) && (text!.length > 0))) {
@@ -1297,8 +1308,8 @@ final class AnimationReader {
 						continue;
 					}
 					bool nodes = found.any((ScopeElement e) {
-						int t3611_p;
-						return (((t3611_p = e.element.kind) == 0) || (t3611_p == 1)) || (t3611_p == 3);
+						int t3615_p;
+						return (((t3615_p = e.element.kind) == 0) || (t3615_p == 1)) || (t3615_p == 3);
 					});
 					bool links = found.any(AnimationReader.isLink);
 					if ((!nodes) && (!links)) {
@@ -1316,8 +1327,8 @@ final class AnimationReader {
 		}
 		List<AnimationReaderNode?> pathNode = List<AnimationReaderNode?>.filled(1, null);
 		AnimationReaderPathDraft? path = null;
-		List<ScopeHop> t3613_p;
-		if (((dictionaryTryGetValue<String, AnimationReaderNode>(options, "path", pathNode, AnimationReaderNode())) && ((path = this.readPath(pathNode[0]!)) != null)) && (((t3613_p = path!.hops) != null) && (t3613_p.length > 0))) {
+		List<ScopeHop> t3617_p;
+		if (((dictionaryTryGetValue<String, AnimationReaderNode>(options, "path", pathNode, AnimationReaderNode())) && ((path = this.readPath(pathNode[0]!)) != null)) && (((t3617_p = path!.hops) != null) && (t3617_p.length > 0))) {
 			String? route = null;
 			items.add(AnimationReader.pointItem("path", ((route = AnimationReader.scalar(pathNode[0]!.value)) != null) ? MermaidValue.fromString(route!) : MermaidValue.fromItems(AnimationReader.hopNames(path!.hops)), role));
 		}
@@ -1339,13 +1350,13 @@ final class AnimationReader {
 
 	List<ScopeElement> linksAt(String? id, bool into) {
 		List<ScopeElement> links = <ScopeElement>[];
-		List<ScopeElement> t3616_l = this._scope.elements;
-		int t3617_n = t3616_l.length;
-		for (int t3618_i = 0; t3618_i < t3617_n; t3618_i++) {
-			ScopeElement e = t3616_l[t3618_i];
+		List<ScopeElement> t3620_l = this._scope.elements;
+		int t3621_n = t3620_l.length;
+		for (int t3622_i = 0; t3622_i < t3621_n; t3622_i++) {
+			ScopeElement e = t3620_l[t3622_i];
 			{
-				int t3619_p;
-				if ((((t3619_p = e.element.kind) == 2) || (t3619_p == 4)) && (into ? (e.to == id) : (e.from == id))) {
+				int t3623_p;
+				if ((((t3623_p = e.element.kind) == 2) || (t3623_p == 4)) && (into ? (e.to == id) : (e.from == id))) {
 					links.add(e);
 				}
 			}
@@ -1356,15 +1367,15 @@ final class AnimationReader {
 	static List<ScopeElement> elementsOf(List<AnimationReaderTargetDraft> targets) {
 		List<ScopeElement> elements = <ScopeElement>[];
 		Set<ScopeElement> seen = <ScopeElement>{};
-		List<AnimationReaderTargetDraft> t3620_l = targets;
-		int t3621_n = t3620_l.length;
-		for (int t3622_i = 0; t3622_i < t3621_n; t3622_i++) {
-			AnimationReaderTargetDraft target = t3620_l[t3622_i];
+		List<AnimationReaderTargetDraft> t3624_l = targets;
+		int t3625_n = t3624_l.length;
+		for (int t3626_i = 0; t3626_i < t3625_n; t3626_i++) {
+			AnimationReaderTargetDraft target = t3624_l[t3626_i];
 			{
-				List<ScopeElement> t3623_l = target.elements;
-				int t3624_n = t3623_l.length;
-				for (int t3625_i = 0; t3625_i < t3624_n; t3625_i++) {
-					ScopeElement e = t3623_l[t3625_i];
+				List<ScopeElement> t3627_l = target.elements;
+				int t3628_n = t3627_l.length;
+				for (int t3629_i = 0; t3629_i < t3628_n; t3629_i++) {
+					ScopeElement e = t3627_l[t3629_i];
 					{
 						if (seen.add(e)) {
 							elements.add(e);
@@ -1381,10 +1392,10 @@ final class AnimationReader {
 			return 1.0;
 		}
 		double slowest = double.nan;
-		List<AnimationReaderActionDraft> t3626_l = actions;
-		int t3627_n = t3626_l.length;
-		for (int t3628_i = 0; t3628_i < t3627_n; t3628_i++) {
-			AnimationReaderActionDraft action = t3626_l[t3628_i];
+		List<AnimationReaderActionDraft> t3630_l = actions;
+		int t3631_n = t3630_l.length;
+		for (int t3632_i = 0; t3632_i < t3631_n; t3632_i++) {
+			AnimationReaderActionDraft action = t3630_l[t3632_i];
 			{
 				double speed = (action.message == null) ? 1.0 : action.message!.speed;
 				if (slowest.isNaN || (speed > slowest)) {
@@ -1396,10 +1407,10 @@ final class AnimationReader {
 	}
 
 	static ScopeHop? firstReply(List<ScopeHop> hops) {
-		List<ScopeHop> t3629_l = hops;
-		int t3630_n = t3629_l.length;
-		for (int t3631_i = 0; t3631_i < t3630_n; t3631_i++) {
-			ScopeHop hop = t3629_l[t3631_i];
+		List<ScopeHop> t3633_l = hops;
+		int t3634_n = t3633_l.length;
+		for (int t3635_i = 0; t3635_i < t3634_n; t3635_i++) {
+			ScopeHop hop = t3633_l[t3635_i];
 			{
 				if (hop.reply) {
 					return hop;
@@ -1411,10 +1422,10 @@ final class AnimationReader {
 
 	static List<MermaidValue> hopNames(List<ScopeHop> hops) {
 		List<MermaidValue> names = <MermaidValue>[];
-		List<ScopeHop> t3632_l = hops;
-		int t3633_n = t3632_l.length;
-		for (int t3634_i = 0; t3634_i < t3633_n; t3634_i++) {
-			ScopeHop h = t3632_l[t3634_i];
+		List<ScopeHop> t3636_l = hops;
+		int t3637_n = t3636_l.length;
+		for (int t3638_i = 0; t3638_i < t3637_n; t3638_i++) {
+			ScopeHop h = t3636_l[t3638_i];
 			{
 				names.add(MermaidValue.fromString("${AnimationReader.targetOf(h.from)} -> ${AnimationReader.targetOf(h.to)}"));
 			}
@@ -1424,10 +1435,10 @@ final class AnimationReader {
 
 	static List<ScopeElement> nodesOf(List<ScopeElement> elements) {
 		List<ScopeElement> nodes = <ScopeElement>[];
-		List<ScopeElement> t3635_l = elements;
-		int t3636_n = t3635_l.length;
-		for (int t3637_i = 0; t3637_i < t3636_n; t3637_i++) {
-			ScopeElement e = t3635_l[t3637_i];
+		List<ScopeElement> t3639_l = elements;
+		int t3640_n = t3639_l.length;
+		for (int t3641_i = 0; t3641_i < t3640_n; t3641_i++) {
+			ScopeElement e = t3639_l[t3641_i];
 			{
 				if (e.element.kind == 0) {
 					nodes.add(e);
@@ -1440,10 +1451,10 @@ final class AnimationReader {
 	static double earliestStart(AnimationPlan plan, List<ScopeElement> position) {
 		double earliest = double.nan;
 		bool any = false;
-		List<ScopeElement> t3638_l = position;
-		int t3639_n = t3638_l.length;
-		for (int t3640_i = 0; t3640_i < t3639_n; t3640_i++) {
-			ScopeElement e = t3638_l[t3640_i];
+		List<ScopeElement> t3642_l = position;
+		int t3643_n = t3642_l.length;
+		for (int t3644_i = 0; t3644_i < t3643_n; t3644_i++) {
+			ScopeElement e = t3642_l[t3644_i];
 			{
 				List<(double, double)?> task = List<(double, double)?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, (double, double)>(plan.tasks, e.element.id, task, (0.0, 0.0)))) {
@@ -1464,10 +1475,10 @@ final class AnimationReader {
 	List<AnimationReaderTargetDraft> targets(List<ScopeElement> elements) {
 		List<AnimationReaderTargetDraft> targets = <AnimationReaderTargetDraft>[];
 		Set<String> seen = <String>{};
-		List<ScopeElement> t3641_l = elements;
-		int t3642_n = t3641_l.length;
-		for (int t3643_i = 0; t3643_i < t3642_n; t3643_i++) {
-			ScopeElement element = t3641_l[t3643_i];
+		List<ScopeElement> t3645_l = elements;
+		int t3646_n = t3645_l.length;
+		for (int t3647_i = 0; t3647_i < t3646_n; t3647_i++) {
+			ScopeElement element = t3645_l[t3647_i];
 			{
 				String target = AnimationReader.targetOf(element);
 				List<ScopeElement> found = <ScopeElement>[];
@@ -1480,21 +1491,21 @@ final class AnimationReader {
 	}
 
 	static String targetOf(ScopeElement element) {
-		int t3644_p;
-		return element.sourceId ?? ((((((t3644_p = element.element.kind) == 4) || (t3644_p == 6)) || (t3644_p == 7)) || (element.from == null)) ? element.element.id : "${element.from!}-->${element.to ?? ""}");
+		int t3648_p;
+		return element.sourceId ?? ((((((t3648_p = element.element.kind) == 4) || (t3648_p == 6)) || (t3648_p == 7)) || (element.from == null)) ? element.element.id : "${element.from!}-->${element.to ?? ""}");
 	}
 
 	Set<AnimationElement>? readOnly(AnimationReaderNode node) {
 		Set<AnimationElement> elements = <AnimationElement>{};
-		List<AnimationReaderTargetDraft> t3645_l = this.readTargets(node, "only", null);
-		int t3646_n = t3645_l.length;
-		for (int t3647_i = 0; t3647_i < t3646_n; t3647_i++) {
-			AnimationReaderTargetDraft target = t3645_l[t3647_i];
+		List<AnimationReaderTargetDraft> t3649_l = this.readTargets(node, "only", null);
+		int t3650_n = t3649_l.length;
+		for (int t3651_i = 0; t3651_i < t3650_n; t3651_i++) {
+			AnimationReaderTargetDraft target = t3649_l[t3651_i];
 			{
-				List<ScopeElement> t3648_l = target.elements;
-				int t3649_n = t3648_l.length;
-				for (int t3650_i = 0; t3650_i < t3649_n; t3650_i++) {
-					ScopeElement e = t3648_l[t3650_i];
+				List<ScopeElement> t3652_l = target.elements;
+				int t3653_n = t3652_l.length;
+				for (int t3654_i = 0; t3654_i < t3653_n; t3654_i++) {
+					ScopeElement e = t3652_l[t3654_i];
 					{
 						elements.add(e.element);
 					}
@@ -1515,10 +1526,10 @@ final class AnimationReader {
 				return null;
 			}
 			List<ScopeElement> routeNodes = <ScopeElement>[route[0]!.first];
-			List<ScopeHop> t3653_l = route[0]!.hops;
-			int t3654_n = t3653_l.length;
-			for (int t3655_i = 0; t3655_i < t3654_n; t3655_i++) {
-				ScopeHop hop = t3653_l[t3655_i];
+			List<ScopeHop> t3657_l = route[0]!.hops;
+			int t3658_n = t3657_l.length;
+			for (int t3659_i = 0; t3659_i < t3658_n; t3659_i++) {
+				ScopeHop hop = t3657_l[t3659_i];
 				{
 					routeNodes.add(hop.to);
 				}
@@ -1560,10 +1571,10 @@ final class AnimationReader {
 
 	AnimationReaderPathDraft? pathOf(List<String> ids) {
 		List<ScopeElement> nodes = <ScopeElement>[];
-		List<String> t3658_l = ids;
-		int t3659_n = t3658_l.length;
-		for (int t3660_i = 0; t3660_i < t3659_n; t3660_i++) {
-			String id = t3658_l[t3660_i];
+		List<String> t3662_l = ids;
+		int t3663_n = t3662_l.length;
+		for (int t3664_i = 0; t3664_i < t3663_n; t3664_i++) {
+			String id = t3662_l[t3664_i];
 			{
 				ScopeElement? element = null;
 				if ((element = this._scope.find(id)) == null) {
@@ -1624,15 +1635,17 @@ final class AnimationReader {
 			}
 			TimeSpan? duration = null;
 			String? label = null;
+			int? drill = null;
+			bool drills = false;
 			List<AnimationReaderActionDraft> actions = <AnimationReaderActionDraft>[];
 			bool acts = false;
 			int? named = null;
-			List<(String, AnimationReaderNode)> t3669_l = this.entries(item);
-			int t3670_n = t3669_l.length;
-			for (int t3671_i = 0; t3671_i < t3670_n; t3671_i++) {
-				(String, AnimationReaderNode) t3672_e = t3669_l[t3671_i];
-				String key = t3672_e.$1;
-				AnimationReaderNode node = t3672_e.$2;
+			List<(String, AnimationReaderNode)> t3673_l = this.entries(item);
+			int t3674_n = t3673_l.length;
+			for (int t3675_i = 0; t3675_i < t3674_n; t3675_i++) {
+				(String, AnimationReaderNode) t3676_e = t3673_l[t3675_i];
+				String key = t3676_e.$1;
+				AnimationReaderNode node = t3676_e.$2;
 				{
 					if (key! == "state") {
 						named = this.readScreenState(node);
@@ -1644,14 +1657,20 @@ final class AnimationReader {
 			if (this._screenStates.length > 0) {
 				this._scope = this._screenStates[screen].scope;
 			}
-			List<(String, AnimationReaderNode)> t3673_l = this.entries(item);
-			int t3674_n = t3673_l.length;
-			for (int t3675_i = 0; t3675_i < t3674_n; t3675_i++) {
-				(String, AnimationReaderNode) t3676_e = t3673_l[t3675_i];
-				String key = t3676_e.$1;
-				AnimationReaderNode node = t3676_e.$2;
+			List<(String, AnimationReaderNode)> t3677_l = this.entries(item);
+			int t3678_n = t3677_l.length;
+			for (int t3679_i = 0; t3679_i < t3678_n; t3679_i++) {
+				(String, AnimationReaderNode) t3680_e = t3677_l[t3679_i];
+				String key = t3680_e.$1;
+				AnimationReaderNode node = t3680_e.$2;
 				{
 					if (key! == "state") {
+						continue;
+					}
+					if (key! == "drill") {
+						drills = true;
+						drill = this.readDrill(node);
+						acts |= drill != null;
 						continue;
 					}
 					int action = ArrayIndexOf.indexOfStringArrayString(AnimationReader.ActionNames, key!);
@@ -1698,10 +1717,10 @@ final class AnimationReader {
 							continue;
 						}
 						if (kind == 31) {
-							double? t3677_p;
-							if ((t3677_p = this.readSweepDate(node)) != null) {
+							double? t3681_p;
+							if ((t3681_p = this.readSweepDate(node)) != null) {
 								AnimationReaderStateDraft state = AnimationReaderStateDraft();
-								state.date = t3677_p!;
+								state.date = t3681_p!;
 								actions.add(AnimationReaderActionDraft(31, node, <AnimationReaderTargetDraft>[this.sweptTasks()], state, null));
 							}
 							continue;
@@ -1726,9 +1745,9 @@ final class AnimationReader {
 						if (targets.length > 0) {
 							AnimationReaderMessageDraft? message = null;
 							if (kind == 24) {
-								AnimationReaderMessageDraft t3678_new = AnimationReaderMessageDraft();
-								t3678_new.rate = 1;
-								message = t3678_new;
+								AnimationReaderMessageDraft t3682_new = AnimationReaderMessageDraft();
+								t3682_new.rate = 1;
+								message = t3682_new;
 							}
 							actions.add(AnimationReaderActionDraft(kind, node, targets, null, message));
 						}
@@ -1753,10 +1772,12 @@ final class AnimationReader {
 				this._scope = this._screenStates[0].scope;
 			}
 			if (!acts) {
-				this.report(5, item, "the step does nothing: write show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move, expand, set or trace and its targets", null, false);
+				if (!drills) {
+					this.report(5, item, (this._scope.drill == null) ? "the step does nothing: write show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move, expand, set or trace and its targets" : "the step does nothing: write drill and the trail of a level, such as drill: '/plans > GET'", null, false);
+				}
 				continue;
 			}
-			steps.add(AnimationReaderStepDraft(item, duration, label, actions, named));
+			steps.add(AnimationReaderStepDraft(item, duration, label, actions, named, drill));
 		}
 		return steps;
 	}
@@ -1767,10 +1788,10 @@ final class AnimationReader {
 			return null;
 		}
 		List<String> names = <String>[];
-		List<ScreenState> t3680_l = this._screenStates;
-		int t3681_n = t3680_l.length;
-		for (int t3682_i = 0; t3682_i < t3681_n; t3682_i++) {
-			ScreenState screen = t3680_l[t3682_i];
+		List<ScreenState> t3684_l = this._screenStates;
+		int t3685_n = t3684_l.length;
+		for (int t3686_i = 0; t3686_i < t3685_n; t3686_i++) {
+			ScreenState screen = t3684_l[t3686_i];
 			{
 				names.add(screen.name);
 			}
@@ -1789,27 +1810,27 @@ final class AnimationReader {
 	}
 
 	static void nameExactly(List<AnimationReaderActionDraft> actions) {
-		List<AnimationReaderActionDraft> t3684_l = actions;
-		int t3685_n = t3684_l.length;
-		for (int t3686_i = 0; t3686_i < t3685_n; t3686_i++) {
-			AnimationReaderActionDraft action = t3684_l[t3686_i];
+		List<AnimationReaderActionDraft> t3688_l = actions;
+		int t3689_n = t3688_l.length;
+		for (int t3690_i = 0; t3690_i < t3689_n; t3690_i++) {
+			AnimationReaderActionDraft action = t3688_l[t3690_i];
 			{
 				List<AnimationReaderTargetDraft> exact = <AnimationReaderTargetDraft>[];
-				List<AnimationReaderTargetDraft> t3687_l = action.targets;
-				int t3688_n = t3687_l.length;
-				for (int t3689_i = 0; t3689_i < t3688_n; t3689_i++) {
-					AnimationReaderTargetDraft target = t3687_l[t3689_i];
+				List<AnimationReaderTargetDraft> t3691_l = action.targets;
+				int t3692_n = t3691_l.length;
+				for (int t3693_i = 0; t3693_i < t3692_n; t3693_i++) {
+					AnimationReaderTargetDraft target = t3691_l[t3693_i];
 					{
-						List<ScopeElement> t3690_l = target.elements;
-						int t3691_n = t3690_l.length;
-						for (int t3692_i = 0; t3692_i < t3691_n; t3692_i++) {
-							ScopeElement element = t3690_l[t3692_i];
+						List<ScopeElement> t3694_l = target.elements;
+						int t3695_n = t3694_l.length;
+						for (int t3696_i = 0; t3696_i < t3695_n; t3696_i++) {
+							ScopeElement element = t3694_l[t3696_i];
 							{
 								String id = element.element.id;
 								if (!exact.any((AnimationReaderTargetDraft t) => t.target == id)) {
-									ScopeElement t3693_new = element.copy();
-									t3693_new.sourceId = id;
-									exact.add(AnimationReaderTargetDraft(id, <ScopeElement>[t3693_new], null, 0, false));
+									ScopeElement t3697_new = element.copy();
+									t3697_new.sourceId = id;
+									exact.add(AnimationReaderTargetDraft(id, <ScopeElement>[t3697_new], null, 0, false));
 								}
 							}
 						}
@@ -1823,10 +1844,10 @@ final class AnimationReader {
 
 	static int stateAfter(List<AnimationReaderStepDraft> steps) {
 		int state = 0;
-		List<AnimationReaderStepDraft> t3694_l = steps;
-		int t3695_n = t3694_l.length;
-		for (int t3696_i = 0; t3696_i < t3695_n; t3696_i++) {
-			AnimationReaderStepDraft step = t3694_l[t3696_i];
+		List<AnimationReaderStepDraft> t3698_l = steps;
+		int t3699_n = t3698_l.length;
+		for (int t3700_i = 0; t3700_i < t3699_n; t3700_i++) {
+			AnimationReaderStepDraft step = t3698_l[t3700_i];
 			{
 				state = step.state ?? state;
 			}
@@ -1848,10 +1869,10 @@ final class AnimationReader {
 			this.report(5, node, "write ${name}: and a map such as { cards: [Fix login], to: Review }, or a list of them", null, false);
 			return;
 		}
-		List<AnimationReaderNode> t3697_l = maps;
-		int t3698_n = t3697_l.length;
-		for (int t3699_i = 0; t3699_i < t3698_n; t3699_i++) {
-			AnimationReaderNode map = t3697_l[t3699_i];
+		List<AnimationReaderNode> t3701_l = maps;
+		int t3702_n = t3701_l.length;
+		for (int t3703_i = 0; t3703_i < t3702_n; t3703_i++) {
+			AnimationReaderNode map = t3701_l[t3703_i];
 			{
 				if (map.value.kind != 5) {
 					this.report(5, map, "${AnimationReader.describe(map.value)} is not a ${name}: write a map such as { cards: [Fix login], to: Review }", null, false);
@@ -1859,17 +1880,17 @@ final class AnimationReader {
 				}
 				AnimationReaderNode? cards = null;
 				AnimationReaderNode? to = null;
-				List<(String, AnimationReaderNode)> t3700_l = this.entries(map);
-				int t3701_n = t3700_l.length;
-				for (int t3702_i = 0; t3702_i < t3701_n; t3702_i++) {
-					(String, AnimationReaderNode) t3703_e = t3700_l[t3702_i];
-					String key = t3703_e.$1;
-					AnimationReaderNode child = t3703_e.$2;
+				List<(String, AnimationReaderNode)> t3704_l = this.entries(map);
+				int t3705_n = t3704_l.length;
+				for (int t3706_i = 0; t3706_i < t3705_n; t3706_i++) {
+					(String, AnimationReaderNode) t3707_e = t3704_l[t3706_i];
+					String key = t3707_e.$1;
+					AnimationReaderNode child = t3707_e.$2;
 					{
-						String t3704_s = key!;
-						if (t3704_s == "cards") {
+						String t3708_s = key!;
+						if (t3708_s == "cards") {
 							cards = child;
-						} else if (t3704_s == "to") {
+						} else if (t3708_s == "to") {
 							to = child;
 						} else {
 							this.report(5, child, "'${key!}' is not a key of ${name}: write cards and to", Suggestions.closest(key!, AnimationReader.MoveKeys.cast<String>()), true);
@@ -1886,19 +1907,19 @@ final class AnimationReader {
 					continue;
 				}
 				List<String> labels = <String>[];
-				List<ScopeElement> t3705_l = AnimationReader.elementsOf(targets);
-				int t3706_n = t3705_l.length;
-				for (int t3707_i = 0; t3707_i < t3706_n; t3707_i++) {
-					ScopeElement e = t3705_l[t3707_i];
+				List<ScopeElement> t3709_l = AnimationReader.elementsOf(targets);
+				int t3710_n = t3709_l.length;
+				for (int t3711_i = 0; t3711_i < t3710_n; t3711_i++) {
+					ScopeElement e = t3709_l[t3711_i];
 					{
 						labels.add(e.label);
 					}
 				}
 				String moved = StringJoin.joinStringIEnumerable(", ", labels);
-				AnimationReaderStateDraft t3708_new = AnimationReaderStateDraft();
-				t3708_new.column = column!;
-				t3708_new.text = "${moved} \u2192 ${column!.label}";
-				actions.add(AnimationReaderActionDraft(32, map, targets, t3708_new, null));
+				AnimationReaderStateDraft t3712_new = AnimationReaderStateDraft();
+				t3712_new.column = column!;
+				t3712_new.text = "${moved} \u2192 ${column!.label}";
+				actions.add(AnimationReaderActionDraft(32, map, targets, t3712_new, null));
 			}
 		}
 	}
@@ -1909,25 +1930,25 @@ final class AnimationReader {
 				this.report(5, node, "write mark: and a map of targets to roles, such as { API: fail }, with ok, fail, warn, info or clear", null, false);
 				return;
 			}
-			List<(String, AnimationReaderNode)> t3709_l = this.entries(node);
-			int t3710_n = t3709_l.length;
-			for (int t3711_i = 0; t3711_i < t3710_n; t3711_i++) {
-				(String, AnimationReaderNode) t3712_e = t3709_l[t3711_i];
-				String key = t3712_e.$1;
-				AnimationReaderNode value = t3712_e.$2;
+			List<(String, AnimationReaderNode)> t3713_l = this.entries(node);
+			int t3714_n = t3713_l.length;
+			for (int t3715_i = 0; t3715_i < t3714_n; t3715_i++) {
+				(String, AnimationReaderNode) t3716_e = t3713_l[t3715_i];
+				String key = t3716_e.$1;
+				AnimationReaderNode value = t3716_e.$2;
 				{
-					String? t3713_p;
-					bool clear = ((t3713_p = AnimationReader.scalar(value.value)) == "clear") || (t3713_p == "none");
+					String? t3717_p;
+					bool clear = ((t3717_p = AnimationReader.scalar(value.value)) == "clear") || (t3717_p == "none");
 					int? role = clear ? null : this.readRole(value, "mark");
 					if ((!clear) && (role == null)) {
 						continue;
 					}
 					List<AnimationReaderTargetDraft> targets = this.readTargets(AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(MermaidValue.fromString(key!), value.keySpan, value.path, value.keySpan), name, kind);
 					if (targets.length > 0) {
-						AnimationReaderStateDraft t3714_new = AnimationReaderStateDraft();
-						t3714_new.role = role;
-						t3714_new.clear = clear;
-						actions.add(AnimationReaderActionDraft(kind, value, targets, t3714_new, null));
+						AnimationReaderStateDraft t3718_new = AnimationReaderStateDraft();
+						t3718_new.role = role;
+						t3718_new.clear = clear;
+						actions.add(AnimationReaderActionDraft(kind, value, targets, t3718_new, null));
 					}
 				}
 			}
@@ -1941,17 +1962,17 @@ final class AnimationReader {
 				maps.add(this.item(node, i));
 			}
 		}
-		(String, List<String?>) t3715_t = (kind == 6) ? ("{ at: API, text: timeout, as: fail }", AnimationReader.BadgeActionKeys) : ((kind == 7) ? ("{ at: API, from: 38, to: 1200, unit: ms, as: warn }", AnimationReader.CountActionKeys) : ("{ at: Queue, value: 6/8 }", AnimationReader.FillActionKeys));
-		String? form = t3715_t.$1;
-		List<String?>? keys = t3715_t.$2;
+		(String, List<String?>) t3719_t = (kind == 6) ? ("{ at: API, text: timeout, as: fail }", AnimationReader.BadgeActionKeys) : ((kind == 7) ? ("{ at: API, from: 38, to: 1200, unit: ms, as: warn }", AnimationReader.CountActionKeys) : ("{ at: Queue, value: 6/8 }", AnimationReader.FillActionKeys));
+		String? form = t3719_t.$1;
+		List<String?>? keys = t3719_t.$2;
 		if (maps.length == 0) {
 			this.report(5, node, "write ${name}: and a map such as ${form!}, or a list of them", null, false);
 			return;
 		}
-		List<AnimationReaderNode> t3716_l = maps;
-		int t3717_n = t3716_l.length;
-		for (int t3718_i = 0; t3718_i < t3717_n; t3718_i++) {
-			AnimationReaderNode map = t3716_l[t3718_i];
+		List<AnimationReaderNode> t3720_l = maps;
+		int t3721_n = t3720_l.length;
+		for (int t3722_i = 0; t3722_i < t3721_n; t3722_i++) {
+			AnimationReaderNode map = t3720_l[t3722_i];
 			{
 				if (map.value.kind != 5) {
 					this.report(5, map, "${AnimationReader.describe(map.value)} is not a ${name}: write a map such as ${form!}", null, false);
@@ -1969,39 +1990,39 @@ final class AnimationReader {
 		AnimationReaderNode? at = null;
 		AnimationReaderStateDraft state = AnimationReaderStateDraft();
 		bool valid = true;
-		List<(String, AnimationReaderNode)> t3720_l = this.entries(map);
-		int t3721_n = t3720_l.length;
-		for (int t3722_i = 0; t3722_i < t3721_n; t3722_i++) {
-			(String, AnimationReaderNode) t3723_e = t3720_l[t3722_i];
-			String key = t3723_e.$1;
-			AnimationReaderNode child = t3723_e.$2;
+		List<(String, AnimationReaderNode)> t3724_l = this.entries(map);
+		int t3725_n = t3724_l.length;
+		for (int t3726_i = 0; t3726_i < t3725_n; t3726_i++) {
+			(String, AnimationReaderNode) t3727_e = t3724_l[t3726_i];
+			String key = t3727_e.$1;
+			AnimationReaderNode child = t3727_e.$2;
 			{
-				String t3724_s = key!;
-				if (t3724_s == "at") {
+				String t3728_s = key!;
+				if (t3728_s == "at") {
 					at = child;
-				} else if ((t3724_s == "as") && ((kind == 6) || (kind == 7))) {
+				} else if ((t3728_s == "as") && ((kind == 6) || (kind == 7))) {
 					state.role = this.readRole(child, "the ${name}");
 					valid &= state.role != null;
-				} else if ((t3724_s == "text") && (kind == 6)) {
+				} else if ((t3728_s == "text") && (kind == 6)) {
 					String? text = null;
 					state.text = (((text = AnimationReader.scalar(child.value)) != null) && (text!.length > 0)) ? text! : null;
 					if (state.text == null) {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not a badge's text: write a short text, such as timeout", null, false);
 						valid = false;
 					}
-				} else if ((t3724_s == "from") && (kind == 7)) {
+				} else if ((t3728_s == "from") && (kind == 7)) {
 					state.from = this.countNumber(child);
 					valid &= state.from != null;
-				} else if ((t3724_s == "to") && (kind == 7)) {
+				} else if ((t3728_s == "to") && (kind == 7)) {
 					state.to = this.countNumber(child);
 					valid &= state.to != null;
-				} else if ((t3724_s == "unit") && (kind == 7)) {
+				} else if ((t3728_s == "unit") && (kind == 7)) {
 					state.unit = AnimationReader.scalar(child.value);
 					if (state.unit == null) {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not a unit: write the text after the number, such as ms", null, false);
 						valid = false;
 					}
-				} else if ((t3724_s == "value") && (kind == 8)) {
+				} else if ((t3728_s == "value") && (kind == 8)) {
 					valid &= this.readFillValue(child, state);
 				} else {
 					this.report(5, child, "'${key!}' is not a key of ${name}: write a map such as ${form}", Suggestions.closest(key!, keys.cast<String>()), true);
@@ -2014,15 +2035,15 @@ final class AnimationReader {
 			this.report(5, map, "the ${name} has no ${missing!}: write a map such as ${form}", null, false);
 			return null;
 		}
-		AnimationReaderNode? t3727_p;
-		if ((t3727_p = at) == null) {
+		AnimationReaderNode? t3731_p;
+		if ((t3731_p = at) == null) {
 			this.report(5, map, "the ${name} has no at: write at: and the node it is on, such as ${form}", null, false);
 			return null;
 		}
 		if (!valid) {
 			return null;
 		}
-		List<AnimationReaderTargetDraft> targets = this.readTargets(t3727_p!, name, kind);
+		List<AnimationReaderTargetDraft> targets = this.readTargets(t3731_p!, name, kind);
 		return (targets.length > 0) ? (AnimationReaderActionDraft(kind, map, targets, state, null)) : null;
 	}
 
@@ -2040,10 +2061,10 @@ final class AnimationReader {
 			this.report(5, node, "write ${name}: and a map such as { bar: Q3, value: 75 }, or a list of them", null, false);
 			return;
 		}
-		List<AnimationReaderNode> t3728_l = maps;
-		int t3729_n = t3728_l.length;
-		for (int t3730_i = 0; t3730_i < t3729_n; t3730_i++) {
-			AnimationReaderNode map = t3728_l[t3730_i];
+		List<AnimationReaderNode> t3732_l = maps;
+		int t3733_n = t3732_l.length;
+		for (int t3734_i = 0; t3734_i < t3733_n; t3734_i++) {
+			AnimationReaderNode map = t3732_l[t3734_i];
 			{
 				if (map.value.kind != 5) {
 					this.report(5, map, "${AnimationReader.describe(map.value)} is not a ${name}: write a map such as { bar: Q3, value: 75 }", null, false);
@@ -2052,17 +2073,17 @@ final class AnimationReader {
 				AnimationReaderNode? bar = null;
 				double? value = null;
 				bool valid = true;
-				List<(String, AnimationReaderNode)> t3731_l = this.entries(map);
-				int t3732_n = t3731_l.length;
-				for (int t3733_i = 0; t3733_i < t3732_n; t3733_i++) {
-					(String, AnimationReaderNode) t3734_e = t3731_l[t3733_i];
-					String key = t3734_e.$1;
-					AnimationReaderNode child = t3734_e.$2;
+				List<(String, AnimationReaderNode)> t3735_l = this.entries(map);
+				int t3736_n = t3735_l.length;
+				for (int t3737_i = 0; t3737_i < t3736_n; t3737_i++) {
+					(String, AnimationReaderNode) t3738_e = t3735_l[t3737_i];
+					String key = t3738_e.$1;
+					AnimationReaderNode child = t3738_e.$2;
 					{
-						String t3735_s = key!;
-						if (t3735_s == "bar") {
+						String t3739_s = key!;
+						if (t3739_s == "bar") {
 							bar = child;
-						} else if (t3735_s == "value") {
+						} else if (t3739_s == "value") {
 							value = this.readBarValue(child);
 							valid &= value != null;
 						} else {
@@ -2074,22 +2095,22 @@ final class AnimationReader {
 				if (!valid) {
 					continue;
 				}
-				AnimationReaderNode? t3736_p;
-				if (((t3736_p = bar) == null) || (value == null)) {
+				AnimationReaderNode? t3740_p;
+				if (((t3740_p = bar) == null) || (value == null)) {
 					this.report(5, map, "the ${name} has no ${(bar == null) ? "bar" : "value"}: write a map such as { bar: Q3, value: 75 }", null, false);
 					continue;
 				}
 				List<AnimationReaderTargetDraft> targets = <AnimationReaderTargetDraft>[];
-				List<AnimationReaderTargetDraft> t3737_l = this.readTargets(t3736_p!, name, 34);
-				int t3738_n = t3737_l.length;
-				for (int t3739_i = 0; t3739_i < t3738_n; t3739_i++) {
-					AnimationReaderTargetDraft target = t3737_l[t3739_i];
+				List<AnimationReaderTargetDraft> t3741_l = this.readTargets(t3740_p!, name, 34);
+				int t3742_n = t3741_l.length;
+				for (int t3743_i = 0; t3743_i < t3742_n; t3743_i++) {
+					AnimationReaderTargetDraft target = t3741_l[t3743_i];
 					{
 						List<ScopeElement> bars = <ScopeElement>[];
-						List<ScopeElement> t3740_l = target.elements;
-						int t3741_n = t3740_l.length;
-						for (int t3742_i = 0; t3742_i < t3741_n; t3742_i++) {
-							ScopeElement e = t3740_l[t3742_i];
+						List<ScopeElement> t3744_l = target.elements;
+						int t3745_n = t3744_l.length;
+						for (int t3746_i = 0; t3746_i < t3745_n; t3746_i++) {
+							ScopeElement e = t3744_l[t3746_i];
 							{
 								if (this._scope.values.containsKey(e.element.id)) {
 									bars.add(e);
@@ -2097,18 +2118,18 @@ final class AnimationReader {
 							}
 						}
 						if (bars.length == 0) {
-							this.report(4, t3736_p!, "'${target.target}' names no bar: ${name} grows an XY chart's bars, so name a bar by its category or as bar:<n>", null, false);
+							this.report(4, t3740_p!, "'${target.target}' names no bar: ${name} grows an XY chart's bars, so name a bar by its category or as bar:<n>", null, false);
 							continue;
 						}
-						AnimationReaderTargetDraft t3743_new = target.copy();
-						t3743_new.elements = bars;
-						targets.add(t3743_new);
+						AnimationReaderTargetDraft t3747_new = target.copy();
+						t3747_new.elements = bars;
+						targets.add(t3747_new);
 					}
 				}
 				if (targets.length > 0) {
-					AnimationReaderStateDraft t3744_new = AnimationReaderStateDraft();
-					t3744_new.to = value;
-					actions.add(AnimationReaderActionDraft(34, map, targets, t3744_new, null));
+					AnimationReaderStateDraft t3748_new = AnimationReaderStateDraft();
+					t3748_new.to = value;
+					actions.add(AnimationReaderActionDraft(34, map, targets, t3748_new, null));
 				}
 			}
 		}
@@ -2119,9 +2140,9 @@ final class AnimationReader {
 			this.readFocusAction(name, node, actions);
 			return;
 		}
-		(String, List<String?>) t3745_t = (kind == 11) ? ("{ at: Orders DB, text: pool exhausted, as: fail }", AnimationReader.BadgeActionKeys) : ((kind == 12) ? ("{ nodes: [Billing, Ledger], label: Payments }", AnimationReader.GroupActionKeys) : ((kind == 30) ? ("{ span: msg:4..msg:5, text: 38 ms, as: warn }", AnimationReader.NoteActionKeys) : ("{ route: Cron -> Orders DB, text: table locks }", AnimationReader.BecauseActionKeys)));
-		String? form = t3745_t.$1;
-		List<String?>? keys = t3745_t.$2;
+		(String, List<String?>) t3749_t = (kind == 11) ? ("{ at: Orders DB, text: pool exhausted, as: fail }", AnimationReader.BadgeActionKeys) : ((kind == 12) ? ("{ nodes: [Billing, Ledger], label: Payments }", AnimationReader.GroupActionKeys) : ((kind == 30) ? ("{ span: msg:4..msg:5, text: 38 ms, as: warn }", AnimationReader.NoteActionKeys) : ("{ route: Cron -> Orders DB, text: table locks }", AnimationReader.BecauseActionKeys)));
+		String? form = t3749_t.$1;
+		List<String?>? keys = t3749_t.$2;
 		List<AnimationReaderNode> maps = <AnimationReaderNode>[];
 		if (node.value.kind == 5) {
 			maps.add(node);
@@ -2133,10 +2154,10 @@ final class AnimationReader {
 			this.report(5, node, "write ${name}: and a map such as ${form!}, or a list of them", null, false);
 			return;
 		}
-		List<AnimationReaderNode> t3746_l = maps;
-		int t3747_n = t3746_l.length;
-		for (int t3748_i = 0; t3748_i < t3747_n; t3748_i++) {
-			AnimationReaderNode map = t3746_l[t3748_i];
+		List<AnimationReaderNode> t3750_l = maps;
+		int t3751_n = t3750_l.length;
+		for (int t3752_i = 0; t3752_i < t3751_n; t3752_i++) {
+			AnimationReaderNode map = t3750_l[t3752_i];
 			{
 				if (map.value.kind != 5) {
 					this.report(5, map, "${AnimationReader.describe(map.value)} is not a ${name}: write a map such as ${form!}", null, false);
@@ -2159,10 +2180,10 @@ final class AnimationReader {
 			queue.enqueue(start);
 			List<String?> id = List<String?>.filled(1, null);
 			while (queue.tryDequeue(id, null)) {
-				List<ScopeElement> t3750_l = links;
-				int t3751_n = t3750_l.length;
-				for (int t3752_i = 0; t3752_i < t3751_n; t3752_i++) {
-					ScopeElement link = t3750_l[t3752_i];
+				List<ScopeElement> t3754_l = links;
+				int t3755_n = t3754_l.length;
+				for (int t3756_i = 0; t3756_i < t3755_n; t3756_i++) {
+					ScopeElement link = t3754_l[t3756_i];
 					{
 						if ((from(link) == id[0]!) && seen.add(to(link))) {
 							queue.enqueue(to(link));
@@ -2172,10 +2193,10 @@ final class AnimationReader {
 			}
 			return seen;
 		}
-		List<ScopeElement> t3753_l = this._scope.elements;
-		int t3754_n = t3753_l.length;
-		for (int t3755_i = 0; t3755_i < t3754_n; t3755_i++) {
-			ScopeElement e = t3753_l[t3755_i];
+		List<ScopeElement> t3757_l = this._scope.elements;
+		int t3758_n = t3757_l.length;
+		for (int t3759_i = 0; t3759_i < t3758_n; t3759_i++) {
+			ScopeElement e = t3757_l[t3759_i];
 			{
 				if (((e.element.kind == 2) && (e.from != null)) && (e.to != null)) {
 					links.add(e);
@@ -2203,10 +2224,10 @@ final class AnimationReader {
 		Set<String> reached = reach(source!.sourceId!, (ScopeElement l) => l.from!, (ScopeElement l) => l.to!);
 		Set<String> reaching = reach(target!.sourceId!, (ScopeElement l) => l.to!, (ScopeElement l) => l.from!);
 		List<AnimationReaderTargetDraft> targets = <AnimationReaderTargetDraft>[];
-		List<ScopeElement> t3758_l = links;
-		int t3759_n = t3758_l.length;
-		for (int t3760_i = 0; t3760_i < t3759_n; t3760_i++) {
-			ScopeElement l = t3758_l[t3760_i];
+		List<ScopeElement> t3762_l = links;
+		int t3763_n = t3762_l.length;
+		for (int t3764_i = 0; t3764_i < t3763_n; t3764_i++) {
+			ScopeElement l = t3762_l[t3764_i];
 			{
 				if (reached.contains(l.from!) && reaching.contains(l.to!)) {
 					targets.add(AnimationReaderTargetDraft(AnimationReader.targetOf(l), <ScopeElement>[l], null, 0, false));
@@ -2217,9 +2238,9 @@ final class AnimationReader {
 			this.report(1, node, "${this._scope.nameOf(source!)} has no way to ${this._scope.nameOf(target!)}: trace follows links in their direction, so name a node the first one reaches", null, false);
 			return;
 		}
-		AnimationReaderStateDraft t3761_new = AnimationReaderStateDraft();
-		t3761_new.text = "${source!.label} \u2192 ${target!.label}";
-		actions.add(AnimationReaderActionDraft(2, node, targets, t3761_new, null));
+		AnimationReaderStateDraft t3765_new = AnimationReaderStateDraft();
+		t3765_new.text = "${source!.label} \u2192 ${target!.label}";
+		actions.add(AnimationReaderActionDraft(2, node, targets, t3765_new, null));
 		actions.add(AnimationReaderActionDraft(10, node, targets, AnimationReaderStateDraft(), null));
 	}
 
@@ -2235,37 +2256,37 @@ final class AnimationReader {
 		bool close = false;
 		if (node.value.kind == 5) {
 			AnimationReaderNode? targets = null;
-			List<(String, AnimationReaderNode)> t3762_l = this.entries(node);
-			int t3763_n = t3762_l.length;
-			for (int t3764_i = 0; t3764_i < t3763_n; t3764_i++) {
-				(String, AnimationReaderNode) t3765_e = t3762_l[t3764_i];
-				String key = t3765_e.$1;
-				AnimationReaderNode child = t3765_e.$2;
+			List<(String, AnimationReaderNode)> t3766_l = this.entries(node);
+			int t3767_n = t3766_l.length;
+			for (int t3768_i = 0; t3768_i < t3767_n; t3768_i++) {
+				(String, AnimationReaderNode) t3769_e = t3766_l[t3768_i];
+				String key = t3769_e.$1;
+				AnimationReaderNode child = t3769_e.$2;
 				{
-					String t3766_s = key!;
-					if (t3766_s == "at") {
+					String t3770_s = key!;
+					if (t3770_s == "at") {
 						targets = child;
-					} else if ((t3766_s == "close") && (child.value.kind == 1)) {
+					} else if ((t3770_s == "close") && (child.value.kind == 1)) {
 						close = child.value.boolean_;
-					} else if (t3766_s == "close") {
+					} else if (t3770_s == "close") {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not whether the view moves in: write close: true or close: false", null, false);
 					} else {
 						this.report(5, child, "'${key!}' is not a key of focus: write focus: [API, Orders DB], focus: { at: [API, Orders DB], close: true } or focus: all", Suggestions.closest(key!, AnimationReader.FocusActionKeys.cast<String>()), true);
 					}
 				}
 			}
-			AnimationReaderNode? t3767_p;
-			if ((t3767_p = targets) == null) {
+			AnimationReaderNode? t3771_p;
+			if ((t3771_p = targets) == null) {
 				this.report(5, node, "the focus has no at: write focus: [API, Orders DB], focus: { at: [API, Orders DB], close: true } or focus: all", null, false);
 				return;
 			}
-			at = t3767_p!;
+			at = t3771_p!;
 		}
 		List<AnimationReaderTargetDraft> found = this.readTargets(at, name, 10);
 		if (found.length > 0) {
-			AnimationReaderStateDraft t3768_new = AnimationReaderStateDraft();
-			t3768_new.close = close;
-			actions.add(AnimationReaderActionDraft(10, node, found, t3768_new, null));
+			AnimationReaderStateDraft t3772_new = AnimationReaderStateDraft();
+			t3772_new.close = close;
+			actions.add(AnimationReaderActionDraft(10, node, found, t3772_new, null));
 		}
 	}
 
@@ -2275,12 +2296,12 @@ final class AnimationReader {
 		bool valid = true;
 		String textKey = (kind == 12) ? "label" : "text";
 		String atKey = (kind == 11) ? "at" : ((kind == 12) ? "nodes" : ((kind == 30) ? "span" : "route"));
-		List<(String, AnimationReaderNode)> t3769_l = this.entries(map);
-		int t3770_n = t3769_l.length;
-		for (int t3771_i = 0; t3771_i < t3770_n; t3771_i++) {
-			(String, AnimationReaderNode) t3772_e = t3769_l[t3771_i];
-			String key = t3772_e.$1;
-			AnimationReaderNode child = t3772_e.$2;
+		List<(String, AnimationReaderNode)> t3773_l = this.entries(map);
+		int t3774_n = t3773_l.length;
+		for (int t3775_i = 0; t3775_i < t3774_n; t3775_i++) {
+			(String, AnimationReaderNode) t3776_e = t3773_l[t3775_i];
+			String key = t3776_e.$1;
+			AnimationReaderNode child = t3776_e.$2;
 			{
 				if (key! == atKey) {
 					at = child;
@@ -2303,8 +2324,8 @@ final class AnimationReader {
 			this.report(5, map, "the ${name} has no text: write a map such as ${form}", null, false);
 			return null;
 		}
-		AnimationReaderNode? t3773_p;
-		if ((t3773_p = at) == null) {
+		AnimationReaderNode? t3777_p;
+		if ((t3777_p = at) == null) {
 			this.report(5, map, "the ${name} has no ${atKey}: write a map such as ${form}", null, false);
 			return null;
 		}
@@ -2314,19 +2335,19 @@ final class AnimationReader {
 		if (kind == 13) {
 			List<ScopeElement> pair = <ScopeElement>[];
 			String? route = null;
-			if (!(((route = AnimationReader.scalar(t3773_p!.value)) != null) && (route!.length > 0))) {
-				this.report(5, t3773_p!, "${AnimationReader.describe(t3773_p!.value)} is not a route: write the cause and its effect, such as ${form}", null, false);
+			if (!(((route = AnimationReader.scalar(t3777_p!.value)) != null) && (route!.length > 0))) {
+				this.report(5, t3777_p!, "${AnimationReader.describe(t3777_p!.value)} is not a route: write the cause and its effect, such as ${form}", null, false);
 				return null;
 			}
 			List<String?> suggestion = List<String?>.filled(1, null);
 			String? message = null;
 			if ((message = this._scope.pair(route!, pair, suggestion)) != null) {
-				this.report(1, t3773_p!, message!, suggestion[0], false);
+				this.report(1, t3777_p!, message!, suggestion[0], false);
 				return null;
 			}
 			return AnimationReaderActionDraft(kind, map, <AnimationReaderTargetDraft>[AnimationReaderTargetDraft("${this._scope.nameOf(pair[0])} -> ${this._scope.nameOf(pair[1])}", pair, null, 0, false)], state, null);
 		}
-		List<AnimationReaderTargetDraft> targets = this.readTargets(t3773_p!, name, kind);
+		List<AnimationReaderTargetDraft> targets = this.readTargets(t3777_p!, name, kind);
 		return (targets.length > 0) ? (AnimationReaderActionDraft(kind, map, targets, state, null)) : null;
 	}
 
@@ -2335,15 +2356,15 @@ final class AnimationReader {
 		if ((text = AnimationReader.scalar(node.value)) != null) {
 			Int32List filled = Int32List(1);
 			Int32List slots = Int32List(1);
-			int t3778_p = 0;
-			if ((AnimationGrammar.tryMeter(text!, filled, slots) && (((t3778_p = slots[0]) >= 1) && (t3778_p <= 64))) && (filled[0] <= slots[0])) {
+			int t3782_p = 0;
+			if ((AnimationGrammar.tryMeter(text!, filled, slots) && (((t3782_p = slots[0]) >= 1) && (t3782_p <= 64))) && (filled[0] <= slots[0])) {
 				state.filled = filled[0];
 				state.slots = slots[0];
 				return true;
 			}
-			double? t3779_p;
-			if (((((t3779_p = AnimationReader.number(node.value)) != null) && (t3779_p! >= 0.0)) && (t3779_p! <= 64.0)) && (t3779_p! == t3779_p!.floorToDouble())) {
-				state.filled = t3779_p!.toInt();
+			double? t3783_p;
+			if (((((t3783_p = AnimationReader.number(node.value)) != null) && (t3783_p! >= 0.0)) && (t3783_p! <= 64.0)) && (t3783_p! == t3783_p!.floorToDouble())) {
+				state.filled = t3783_p!.toInt();
 				return true;
 			}
 		}
@@ -2366,25 +2387,25 @@ final class AnimationReader {
 		if (node.value.kind != 5) {
 			route = node;
 		} else {
-			List<(String, AnimationReaderNode)> t3780_l = this.entries(node);
-			int t3781_n = t3780_l.length;
-			for (int t3782_i = 0; t3782_i < t3781_n; t3782_i++) {
-				(String, AnimationReaderNode) t3783_e = t3780_l[t3782_i];
-				String key = t3783_e.$1;
-				AnimationReaderNode child = t3783_e.$2;
+			List<(String, AnimationReaderNode)> t3784_l = this.entries(node);
+			int t3785_n = t3784_l.length;
+			for (int t3786_i = 0; t3786_i < t3785_n; t3786_i++) {
+				(String, AnimationReaderNode) t3787_e = t3784_l[t3786_i];
+				String key = t3787_e.$1;
+				AnimationReaderNode child = t3787_e.$2;
 				{
 					if (ArrayIndexOf.indexOfStringArrayString(keys, key!) < 0) {
 						this.report(5, child, "'${key!}' is not a key of ${name}: write ${StringJoin.joinStringStringArray(", ", keys.sublist(0, keys.length - 1))} or ${keys[keys.length - 1]!}", Suggestions.closest(key!, keys.cast<String>()), true);
 						continue;
 					}
-					String t3784_s = key!;
-					if (t3784_s == "route") {
+					String t3788_s = key!;
+					if (t3788_s == "route") {
 						route = child;
-					} else if (t3784_s == "from") {
+					} else if (t3788_s == "from") {
 						from = child;
-					} else if (t3784_s == "to") {
+					} else if (t3788_s == "to") {
 						to = child;
-					} else if (t3784_s == "token") {
+					} else if (t3788_s == "token") {
 						String? token = null;
 						if (((token = AnimationReader.scalar(child.value)) != null) && (token!.length > 0)) {
 							if (this._tokens.containsKey(token!)) {
@@ -2396,7 +2417,7 @@ final class AnimationReader {
 							this.report(5, child, "${AnimationReader.describe(child.value)} is not a token: write the name of a token under tokens:, or its text, such as \"GET /orders\"", null, false);
 							valid = false;
 						}
-					} else if (((t3784_s == "becomes") || (t3784_s == "request")) || (t3784_s == "reply")) {
+					} else if (((t3788_s == "becomes") || (t3788_s == "request")) || (t3788_s == "reply")) {
 						String? text = null;
 						if (!(((text = AnimationReader.scalar(child.value)) != null) && (text!.length > 0))) {
 							this.report(5, child, "${AnimationReader.describe(child.value)} is not a token's text: write a short text, such as rejected", null, false);
@@ -2408,10 +2429,10 @@ final class AnimationReader {
 						} else {
 							reply = text!;
 						}
-					} else if (t3784_s == "as") {
+					} else if (t3788_s == "as") {
 						role = this.readRole(child, name);
 						valid &= role != null;
-					} else if ((t3784_s == "each") || (t3784_s == "always")) {
+					} else if ((t3788_s == "each") || (t3788_s == "always")) {
 						if (child.value.kind != 1) {
 							this.report(5, child, "write ${key!}: true or ${key!}: false", null, false);
 							valid = false;
@@ -2420,17 +2441,17 @@ final class AnimationReader {
 						} else {
 							message.always = child.value.boolean_;
 						}
-					} else if (t3784_s == "ends") {
+					} else if (t3788_s == "ends") {
 						message.ends = this.readEnds(child);
-					} else if (t3784_s == "speed") {
-						String? t3789_s = AnimationReader.scalar(child.value);
-						if (t3789_s == "slow") {
+					} else if (t3788_s == "speed") {
+						String? t3793_s = AnimationReader.scalar(child.value);
+						if (t3793_s == "slow") {
 							message.speed = 2.0;
-						} else if (t3789_s == "fast") {
+						} else if (t3793_s == "fast") {
 							message.speed = 0.5;
-						} else if (t3789_s == "normal") {
+						} else if (t3793_s == "normal") {
 						} else if (true) {
-							this.report(5, child, "${AnimationReader.describe(child.value)} is not a speed: write slow, normal or fast", (t3789_s == null) ? null : Suggestions.closest(t3789_s!, <String>["slow", "normal", "fast"]), false);
+							this.report(5, child, "${AnimationReader.describe(child.value)} is not a speed: write slow, normal or fast", (t3793_s == null) ? null : Suggestions.closest(t3793_s!, <String>["slow", "normal", "fast"]), false);
 							valid = false;
 						}
 					} else {
@@ -2444,18 +2465,18 @@ final class AnimationReader {
 			return;
 		}
 		List<AnimationReaderTargetDraft> targets;
-		AnimationReaderNode? t3790_p;
-		if ((t3790_p = route) != null) {
+		AnimationReaderNode? t3794_p;
+		if ((t3794_p = route) != null) {
 			if ((from != null) || (to != null)) {
 				this.report(5, node, "the ${name} has a route and from and to: write one of them, such as ${form}", null, false);
 				return;
 			}
-			targets = this.readTargets(t3790_p!, name, kind);
+			targets = this.readTargets(t3794_p!, name, kind);
 		} else {
-			AnimationReaderNode? t3791_p;
-			AnimationReaderNode? t3792_p = null;
-			if (((t3791_p = from) != null) && ((t3792_p = to) != null)) {
-				targets = this.fanOut(t3791_p!, t3792_p!);
+			AnimationReaderNode? t3795_p;
+			AnimationReaderNode? t3796_p = null;
+			if (((t3795_p = from) != null) && ((t3796_p = to) != null)) {
+				targets = this.fanOut(t3795_p!, t3796_p!);
 			} else {
 				this.report(5, node, "the ${name} has no links: write route: and a route, or from: and to:, such as ${form}", null, false);
 				return;
@@ -2499,19 +2520,19 @@ final class AnimationReader {
 		List<(AnimationReaderNode, ScopeElement)> froms = namesFn(fromNode);
 		List<(AnimationReaderNode, ScopeElement)> tos = namesFn(toNode);
 		List<AnimationReaderTargetDraft> targets = <AnimationReaderTargetDraft>[];
-		List<(AnimationReaderNode, ScopeElement)> t3794_l = froms;
-		int t3795_n = t3794_l.length;
-		for (int t3796_i = 0; t3796_i < t3795_n; t3796_i++) {
-			(AnimationReaderNode, ScopeElement) t3797_e = t3794_l[t3796_i];
-			AnimationReaderNode fromItem = t3797_e.$1;
-			ScopeElement fromElement = t3797_e.$2;
+		List<(AnimationReaderNode, ScopeElement)> t3798_l = froms;
+		int t3799_n = t3798_l.length;
+		for (int t3800_i = 0; t3800_i < t3799_n; t3800_i++) {
+			(AnimationReaderNode, ScopeElement) t3801_e = t3798_l[t3800_i];
+			AnimationReaderNode fromItem = t3801_e.$1;
+			ScopeElement fromElement = t3801_e.$2;
 			{
-				List<(AnimationReaderNode, ScopeElement)> t3798_l = tos;
-				int t3799_n = t3798_l.length;
-				for (int t3800_i = 0; t3800_i < t3799_n; t3800_i++) {
-					(AnimationReaderNode, ScopeElement) t3801_e = t3798_l[t3800_i];
-					AnimationReaderNode toItem = t3801_e.$1;
-					ScopeElement toElement = t3801_e.$2;
+				List<(AnimationReaderNode, ScopeElement)> t3802_l = tos;
+				int t3803_n = t3802_l.length;
+				for (int t3804_i = 0; t3804_i < t3803_n; t3804_i++) {
+					(AnimationReaderNode, ScopeElement) t3805_e = t3802_l[t3804_i];
+					AnimationReaderNode toItem = t3805_e.$1;
+					ScopeElement toElement = t3805_e.$2;
 					{
 						List<String?> problem = List<String?>.filled(1, null);
 						ScopeHop? hop = null;
@@ -2535,10 +2556,10 @@ final class AnimationReader {
 			ScopeElement? to;
 			ScopeRoute? route = null;
 			if ((route = target.route) != null) {
-				ScopeElement t3804_d = route!.hops[target.hop].from;
-				ScopeElement t3805_d = route!.hops[target.hop].to;
-				from = t3804_d;
-				to = t3805_d;
+				ScopeElement t3808_d = route!.hops[target.hop].from;
+				ScopeElement t3809_d = route!.hops[target.hop].to;
+				from = t3808_d;
+				to = t3809_d;
 			} else {
 				ScopeElement link = target.elements[0];
 				String? f = null;
@@ -2546,10 +2567,10 @@ final class AnimationReader {
 				String? t = null;
 				to = ((t = link.to) != null) ? this._scope.find(t!) : null;
 				if (target.reply) {
-					ScopeElement? t3808_d = to;
-					ScopeElement? t3809_d = from;
-					from = t3808_d;
-					to = t3809_d;
+					ScopeElement? t3812_d = to;
+					ScopeElement? t3813_d = from;
+					from = t3812_d;
+					to = t3813_d;
 				}
 			}
 			if ((from == null) || (to == null)) {
@@ -2604,12 +2625,12 @@ final class AnimationReader {
 			}
 			return;
 		}
-		List<(String, AnimationReaderNode)> t3812_l = this.entries(node);
-		int t3813_n = t3812_l.length;
-		for (int t3814_i = 0; t3814_i < t3813_n; t3814_i++) {
-			(String, AnimationReaderNode) t3815_e = t3812_l[t3814_i];
-			String key = t3815_e.$1;
-			AnimationReaderNode value = t3815_e.$2;
+		List<(String, AnimationReaderNode)> t3816_l = this.entries(node);
+		int t3817_n = t3816_l.length;
+		for (int t3818_i = 0; t3818_i < t3817_n; t3818_i++) {
+			(String, AnimationReaderNode) t3819_e = t3816_l[t3818_i];
+			String key = t3819_e.$1;
+			AnimationReaderNode value = t3819_e.$2;
 			{
 				AnimationReaderStateDraft state = AnimationReaderStateDraft();
 				if ((kind == 15) && (value.value.kind == 0)) {
@@ -2621,15 +2642,15 @@ final class AnimationReader {
 						continue;
 					}
 				} else if (kind == 20) {
-					double? t3818_p;
-					if (((((t3818_p = AnimationReader.number(value.value)) == null) || (t3818_p! < 1.0)) || (t3818_p! > 99.0)) || (t3818_p! != t3818_p!.floorToDouble())) {
+					double? t3822_p;
+					if (((((t3822_p = AnimationReader.number(value.value)) == null) || (t3822_p! < 1.0)) || (t3822_p! > 99.0)) || (t3822_p! != t3822_p!.floorToDouble())) {
 						this.report(5, value, "${AnimationReader.describe(value.value)} is not a number of replicas: write a whole number from 1 to 99, such as { API: 3 }", null, false);
 						continue;
 					}
-					state.replicas = t3818_p!.toInt();
+					state.replicas = t3822_p!.toInt();
 				} else {
-					String? t3819_p;
-					if ((((t3819_p = AnimationReader.scalar(value.value)) == "clear") || (t3819_p == "none")) || (t3819_p == "false")) {
+					String? t3823_p;
+					if ((((t3823_p = AnimationReader.scalar(value.value)) == "clear") || (t3823_p == "none")) || (t3823_p == "false")) {
 						state.clear = true;
 					} else if (!(AnimationReader.scalar(value.value) == "true")) {
 						this.report(5, value, "${AnimationReader.describe(value.value)} is not a value of ghost: write true, or clear to bring the target back", null, false);
@@ -2645,9 +2666,9 @@ final class AnimationReader {
 	}
 
 	void readRouted(int kind, String name, AnimationReaderNode node, List<AnimationReaderActionDraft> actions) {
-		(String, List<String?>) t3821_t = (kind == 18) ? ("{ route: DB -> API -> Balancer, reason: disk full }", AnimationReader.CascadeKeys) : ("{ route: Balancer -> API, times: 3, backoff: true, succeeds: true }", AnimationReader.RetryKeys);
-		String? form = t3821_t.$1;
-		List<String?>? keys = t3821_t.$2;
+		(String, List<String?>) t3825_t = (kind == 18) ? ("{ route: DB -> API -> Balancer, reason: disk full }", AnimationReader.CascadeKeys) : ("{ route: Balancer -> API, times: 3, backoff: true, succeeds: true }", AnimationReader.RetryKeys);
+		String? form = t3825_t.$1;
+		List<String?>? keys = t3825_t.$2;
 		List<AnimationReaderNode> items = <AnimationReaderNode>[];
 		if ((node.value.kind == 4) && (node.value.items.length > 0)) {
 			for (int i = 0; i < node.value.items.length; i++) {
@@ -2656,10 +2677,10 @@ final class AnimationReader {
 		} else {
 			items.add(node);
 		}
-		List<AnimationReaderNode> t3822_l = items;
-		int t3823_n = t3822_l.length;
-		for (int t3824_i = 0; t3824_i < t3823_n; t3824_i++) {
-			AnimationReaderNode item = t3822_l[t3824_i];
+		List<AnimationReaderNode> t3826_l = items;
+		int t3827_n = t3826_l.length;
+		for (int t3828_i = 0; t3828_i < t3827_n; t3828_i++) {
+			AnimationReaderNode item = t3826_l[t3828_i];
 			{
 				AnimationReaderNode? route = null;
 				AnimationReaderStateDraft state = AnimationReaderStateDraft();
@@ -2668,32 +2689,32 @@ final class AnimationReader {
 				if (AnimationReader.scalar(item.value) != null) {
 					route = item;
 				} else if (item.value.kind == 5) {
-					List<(String, AnimationReaderNode)> t3825_l = this.entries(item);
-					int t3826_n = t3825_l.length;
-					for (int t3827_i = 0; t3827_i < t3826_n; t3827_i++) {
-						(String, AnimationReaderNode) t3828_e = t3825_l[t3827_i];
-						String key = t3828_e.$1;
-						AnimationReaderNode child = t3828_e.$2;
+					List<(String, AnimationReaderNode)> t3829_l = this.entries(item);
+					int t3830_n = t3829_l.length;
+					for (int t3831_i = 0; t3831_i < t3830_n; t3831_i++) {
+						(String, AnimationReaderNode) t3832_e = t3829_l[t3831_i];
+						String key = t3832_e.$1;
+						AnimationReaderNode child = t3832_e.$2;
 						{
-							String t3829_s = key!;
-							if (t3829_s == "route") {
+							String t3833_s = key!;
+							if (t3833_s == "route") {
 								route = child;
-							} else if ((t3829_s == "reason") && (kind == 18)) {
+							} else if ((t3833_s == "reason") && (kind == 18)) {
 								String? reason = null;
 								state.text = (((reason = AnimationReader.scalar(child.value)) != null) && (reason!.length > 0)) ? reason! : null;
 								if (state.text == null) {
 									this.report(5, child, "${AnimationReader.describe(child.value)} is not a reason: write a short text, such as disk full", null, false);
 									valid = false;
 								}
-							} else if ((t3829_s == "times") && (kind == 19)) {
-								double? t3832_p;
-								if (((((t3832_p = AnimationReader.number(child.value)) != null) && (t3832_p! >= 1.0)) && (t3832_p! <= 10.0)) && (t3832_p! == t3832_p!.floorToDouble())) {
-									state.times = t3832_p!.toInt();
+							} else if ((t3833_s == "times") && (kind == 19)) {
+								double? t3836_p;
+								if (((((t3836_p = AnimationReader.number(child.value)) != null) && (t3836_p! >= 1.0)) && (t3836_p! <= 10.0)) && (t3836_p! == t3836_p!.floorToDouble())) {
+									state.times = t3836_p!.toInt();
 								} else {
 									this.report(5, child, "${AnimationReader.describe(child.value)} is not a number of attempts: write a whole number from 1 to 10", null, false);
 									valid = false;
 								}
-							} else if (((t3829_s == "backoff") || (t3829_s == "succeeds")) && (kind == 19)) {
+							} else if (((t3833_s == "backoff") || (t3833_s == "succeeds")) && (kind == 19)) {
 								if (child.value.kind != 1) {
 									this.report(5, child, "${AnimationReader.describe(child.value)} is not true or false: write ${key!}: true or ${key!}: false", null, false);
 									valid = false;
@@ -2712,20 +2733,20 @@ final class AnimationReader {
 					this.report(5, item, "${AnimationReader.describe(item.value)} is not a ${name}: write a route, or a map such as ${form!}", null, false);
 					continue;
 				}
-				AnimationReaderNode? t3833_p;
-				if ((t3833_p = route) == null) {
+				AnimationReaderNode? t3837_p;
+				if ((t3837_p = route) == null) {
 					this.report(5, item, "the ${name} has no route: write a map such as ${form!}", null, false);
 					continue;
 				}
 				String? text = null;
-				if (((text = AnimationReader.scalar(t3833_p!.value)) == null) || (!AnimationScope.isRoute(text!))) {
-					this.report(5, t3833_p!, "${AnimationReader.describe(t3833_p!.value)} is not a route: write the nodes it runs through, such as ${(kind == 18) ? "DB -> API" : "Balancer -> API"}", null, false);
+				if (((text = AnimationReader.scalar(t3837_p!.value)) == null) || (!AnimationScope.isRoute(text!))) {
+					this.report(5, t3837_p!, "${AnimationReader.describe(t3837_p!.value)} is not a route: write the nodes it runs through, such as ${(kind == 18) ? "DB -> API" : "Balancer -> API"}", null, false);
 					continue;
 				}
 				if (!valid) {
 					continue;
 				}
-				List<AnimationReaderTargetDraft> targets = this.readTargets(t3833_p!, name, kind);
+				List<AnimationReaderTargetDraft> targets = this.readTargets(t3837_p!, name, kind);
 				ScopeRoute? read = null;
 				if (((targets.length > 0) && ((read = targets[0].route) != null)) && (targets.length == read!.hops.length)) {
 					actions.add(AnimationReaderActionDraft(kind, item, targets, state, null));
@@ -2748,22 +2769,22 @@ final class AnimationReader {
 		} else {
 			items.add(node);
 		}
-		List<AnimationReaderNode> t3836_l = items;
-		int t3837_n = t3836_l.length;
-		for (int t3838_i = 0; t3838_i < t3837_n; t3838_i++) {
-			AnimationReaderNode item = t3836_l[t3838_i];
+		List<AnimationReaderNode> t3840_l = items;
+		int t3841_n = t3840_l.length;
+		for (int t3842_i = 0; t3842_i < t3841_n; t3842_i++) {
+			AnimationReaderNode item = t3840_l[t3842_i];
 			{
 				AnimationReaderNode routeNode = item;
 				String? reason = null;
 				if ((kind == 28) && (item.value.kind == 5)) {
 					AnimationReaderNode? found = null;
 					bool valid = true;
-					List<(String, AnimationReaderNode)> t3839_l = this.entries(item);
-					int t3840_n = t3839_l.length;
-					for (int t3841_i = 0; t3841_i < t3840_n; t3841_i++) {
-						(String, AnimationReaderNode) t3842_e = t3839_l[t3841_i];
-						String key = t3842_e.$1;
-						AnimationReaderNode child = t3842_e.$2;
+					List<(String, AnimationReaderNode)> t3843_l = this.entries(item);
+					int t3844_n = t3843_l.length;
+					for (int t3845_i = 0; t3845_i < t3844_n; t3845_i++) {
+						(String, AnimationReaderNode) t3846_e = t3843_l[t3845_i];
+						String key = t3846_e.$1;
+						AnimationReaderNode child = t3846_e.$2;
 						{
 							if (key! == "route") {
 								found = child;
@@ -2781,15 +2802,15 @@ final class AnimationReader {
 							}
 						}
 					}
-					AnimationReaderNode? t3845_p;
-					if ((t3845_p = found) == null) {
+					AnimationReaderNode? t3849_p;
+					if ((t3849_p = found) == null) {
 						this.report(5, item, "the try has no route: write a map such as ${example}", null, false);
 						continue;
 					}
 					if (!valid) {
 						continue;
 					}
-					routeNode = t3845_p!;
+					routeNode = t3849_p!;
 				}
 				String? route = null;
 				if (((route = AnimationReader.scalar(routeNode.value)) == null) || (!AnimationScope.isRoute(route!))) {
@@ -2828,9 +2849,9 @@ final class AnimationReader {
 				for (int k = 0; k < read[0]!.hops.length; k++) {
 					transitions.add(AnimationReaderTargetDraft(read[0]!.hops[k].target, <ScopeElement>[...read[0]!.hops[k].links], read[0]!, k, false));
 				}
-				AnimationReaderMessageDraft t3849_new = AnimationReaderMessageDraft();
-				t3849_new.speed = (read[0]!.hops.length.toDouble()) + 0.5;
-				actions.add(AnimationReaderActionDraft(kind, item, transitions, null, t3849_new));
+				AnimationReaderMessageDraft t3853_new = AnimationReaderMessageDraft();
+				t3853_new.speed = (read[0]!.hops.length.toDouble()) + 0.5;
+				actions.add(AnimationReaderActionDraft(kind, item, transitions, null, t3853_new));
 			}
 		}
 	}
@@ -2850,10 +2871,10 @@ final class AnimationReader {
 		int? property = (((((((action != null) && (action! == 3)) || ((action != null) && (action! == 23))) || ((action != null) && (action! == 24))) || ((action != null) && (action! == 25))) || ((action != null) && (action! == 26))) || ((action != null) && (action! == 29))) ? 7 : (((action != null) && (action! == 30)) ? 19 : (((action != null) && (action! == 4)) ? 6 : (((action != null) && (action! == 5)) ? 8 : (((action != null) && (action! == 6)) ? 9 : (((action != null) && (action! == 7)) ? 10 : (((action != null) && (action! == 34)) ? 22 : (((action != null) && (action! == 8)) ? 11 : (((action != null) && (action! == 10)) ? 12 : (((action != null) && (action! == 11)) ? 13 : (((action != null) && (action! == 12)) ? 14 : (((((action != null) && (action! == 14)) || ((action != null) && (action! == 15))) || ((action != null) && (action! == 21))) ? 9 : ((((action != null) && (action! == 16)) || ((action != null) && (action! == 17))) ? 16 : (((action != null) && (action! == 22)) ? 17 : (((action != null) && (action! == 20)) ? 18 : ((((action != null) && (action! == 18)) || ((action != null) && (action! == 19))) ? 7 : (((action != null) && (action! == 32)) ? 21 : null))))))))))))))));
 		List<AnimationReaderTargetDraft> targets = <AnimationReaderTargetDraft>[];
 		Set<String> seen = <String>{};
-		List<AnimationReaderNode> t3850_l = items;
-		int t3851_n = t3850_l.length;
-		for (int t3852_i = 0; t3852_i < t3851_n; t3852_i++) {
-			AnimationReaderNode item = t3850_l[t3852_i];
+		List<AnimationReaderNode> t3854_l = items;
+		int t3855_n = t3854_l.length;
+		for (int t3856_i = 0; t3856_i < t3855_n; t3856_i++) {
+			AnimationReaderNode item = t3854_l[t3856_i];
 			{
 				String? text = null;
 				if (!(((text = AnimationReader.scalar(item.value)) != null) && (text!.length > 0))) {
@@ -2890,10 +2911,10 @@ final class AnimationReader {
 				}
 				if (property != null) {
 					List<ScopeElement> taking = <ScopeElement>[];
-					List<ScopeElement> t3857_l = found;
-					int t3858_n = t3857_l.length;
-					for (int t3859_i = 0; t3859_i < t3858_n; t3859_i++) {
-						ScopeElement e = t3857_l[t3859_i];
+					List<ScopeElement> t3861_l = found;
+					int t3862_n = t3861_l.length;
+					for (int t3863_i = 0; t3863_i < t3862_n; t3863_i++) {
+						ScopeElement e = t3861_l[t3863_i];
 						{
 							if (this.takesHere(e.element.kind, property!, action)) {
 								taking.add(e);
@@ -2916,10 +2937,10 @@ final class AnimationReader {
 		int wordsFn(String text) {
 			int count = 0;
 			bool inWord = false;
-			String t3860_l = text;
-			int t3861_n = t3860_l.length;
-			for (int t3862_i = 0; t3862_i < t3861_n; t3862_i++) {
-				int c = t3860_l.codeUnitAt(t3862_i);
+			String t3864_l = text;
+			int t3865_n = t3864_l.length;
+			for (int t3866_i = 0; t3866_i < t3865_n; t3866_i++) {
+				int c = t3864_l.codeUnitAt(t3866_i);
 				{
 					bool letter = !CharIsWhiteSpace.isWhiteSpace(c);
 					count += (letter && (!inWord)) ? 1 : 0;
@@ -2935,29 +2956,29 @@ final class AnimationReader {
 				words += wordsFn(element.label);
 			}
 		}
-		List<AnimationReaderActionDraft> t3863_l = step.actions;
-		int t3864_n = t3863_l.length;
-		for (int t3865_i = 0; t3865_i < t3864_n; t3865_i++) {
-			AnimationReaderActionDraft action = t3863_l[t3865_i];
+		List<AnimationReaderActionDraft> t3867_l = step.actions;
+		int t3868_n = t3867_l.length;
+		for (int t3869_i = 0; t3869_i < t3868_n; t3869_i++) {
+			AnimationReaderActionDraft action = t3867_l[t3869_i];
 			{
-				List<AnimationReaderTargetDraft> t3866_l = action.targets;
-				int t3867_n = t3866_l.length;
-				for (int t3868_i = 0; t3868_i < t3867_n; t3868_i++) {
-					AnimationReaderTargetDraft target = t3866_l[t3868_i];
+				List<AnimationReaderTargetDraft> t3870_l = action.targets;
+				int t3871_n = t3870_l.length;
+				for (int t3872_i = 0; t3872_i < t3871_n; t3872_i++) {
+					AnimationReaderTargetDraft target = t3870_l[t3872_i];
 					{
-						List<ScopeElement> t3869_l = target.elements;
-						int t3870_n = t3869_l.length;
-						for (int t3871_i = 0; t3871_i < t3870_n; t3871_i++) {
-							ScopeElement element = t3869_l[t3871_i];
+						List<ScopeElement> t3873_l = target.elements;
+						int t3874_n = t3873_l.length;
+						for (int t3875_i = 0; t3875_i < t3874_n; t3875_i++) {
+							ScopeElement element = t3873_l[t3875_i];
 							{
 								read(element);
 								if (action.kind == 10) {
-									List<List<ScopeElement>> t3872_l = this._scope.levels(element, null);
-									int t3873_n = t3872_l.length;
-									for (int t3874_i = 0; t3874_i < t3873_n; t3874_i++) {
-										List<ScopeElement> level = t3872_l[t3874_i];
+									List<List<ScopeElement>> t3876_l = this._scope.levels(element, null);
+									int t3877_n = t3876_l.length;
+									for (int t3878_i = 0; t3878_i < t3877_n; t3878_i++) {
+										List<ScopeElement> level = t3876_l[t3878_i];
 										{
-											ListMembers.forEach<ScopeElement>(level, (ScopeElement t3875_v) => read(t3875_v));
+											ListMembers.forEach<ScopeElement>(level, (ScopeElement t3879_v) => read(t3879_v));
 										}
 									}
 								}
@@ -2967,12 +2988,12 @@ final class AnimationReader {
 				}
 			}
 		}
-		int? t3876_p;
-		if (((t3876_p = step.state) != null) && (this._screenStates.length > 0)) {
-			List<ScopeElement> t3877_l = this._screenStates[t3876_p!].scope.elements;
-			int t3878_n = t3877_l.length;
-			for (int t3879_i = 0; t3879_i < t3878_n; t3879_i++) {
-				ScopeElement element = t3877_l[t3879_i];
+		int? t3880_p;
+		if (((t3880_p = step.state) != null) && (this._screenStates.length > 0)) {
+			List<ScopeElement> t3881_l = this._screenStates[t3880_p!].scope.elements;
+			int t3882_n = t3881_l.length;
+			for (int t3883_i = 0; t3883_i < t3882_n; t3883_i++) {
+				ScopeElement element = t3881_l[t3883_i];
 				{
 					read(element);
 				}
@@ -2986,27 +3007,27 @@ final class AnimationReader {
 		List<AnimationReaderTrackBuilder?> frames = List<AnimationReaderTrackBuilder?>.filled(this._screenStates.length, null);
 		int state = 0;
 		for (int i = 0; i < steps.length; i++) {
-			int? t3880_p;
-			if (((t3880_p = steps[i].state) == null) || (t3880_p! == state)) {
+			int? t3884_p;
+			if (((t3884_p = steps[i].state) == null) || (t3884_p! == state)) {
 				continue;
 			}
 			TimeSpan begin = begins[i]!;
 			TimeSpan end = AnimationReader.add(begin, AnimationReader.min(AnimationReader.scale(AnimationReader.StateFade, this._pace), durations[i]!));
 			for (int pass = 0; pass < 2; pass++) {
-				int fading = (pass == 0) ? state : t3880_p!;
+				int fading = (pass == 0) ? state : t3884_p!;
 				double from = (pass == 0) ? 1.0 : 0.0;
 				AnimationElement frame = this._screenStates[fading].frame.element;
 				AnimationReaderTrackBuilder builder = frames[fading] = frames[fading] ?? (AnimationReaderTrackBuilder(frame.id, 0, steps[i].node, <AnimationElement>[frame]));
 				builder.key(begin, MermaidValue.fromNumber(from), null);
 				builder.key(end, MermaidValue.fromNumber(1.0 - from), "linear");
 			}
-			state = t3880_p!;
+			state = t3884_p!;
 		}
-		List<AnimationReaderTrackBuilder?> t3881_a = frames;
-		int t3882_o = 0;
-		int t3883_n = frames.length;
-		for (int t3884_i = 0; t3884_i < t3883_n; t3884_i++) {
-			AnimationReaderTrackBuilder? frame = t3881_a[t3882_o + t3884_i];
+		List<AnimationReaderTrackBuilder?> t3885_a = frames;
+		int t3886_o = 0;
+		int t3887_n = frames.length;
+		for (int t3888_i = 0; t3888_i < t3887_n; t3888_i++) {
+			AnimationReaderTrackBuilder? frame = t3885_a[t3886_o + t3888_i];
 			{
 				if (frame != null) {
 					builders.add(frame!);
@@ -3015,40 +3036,96 @@ final class AnimationReader {
 		}
 	}
 
-	void showInside(List<AnimationReaderStepDraft> steps) {
-		Set<String> named = <String>{};
-		List<AnimationReaderStepDraft> t3885_l = steps;
-		int t3886_n = t3885_l.length;
-		for (int t3887_i = 0; t3887_i < t3886_n; t3887_i++) {
-			AnimationReaderStepDraft step = t3885_l[t3887_i];
+	void slideLevels(List<AnimationReaderStepDraft> steps, List<TimeSpan?> begins, List<TimeSpan?> durations, List<AnimationReaderTrackBuilder> builders) {
+		List<AnimationReaderTrackBuilder?> opacity = List<AnimationReaderTrackBuilder?>.filled(this._drills.length, null);
+		List<AnimationReaderTrackBuilder?> translate = List<AnimationReaderTrackBuilder?>.filled(this._drills.length, null);
+		int level = 0;
+		for (int i = 0; i < steps.length; i++) {
+			int? t3889_p;
+			if (((t3889_p = steps[i].drill) == null) || (t3889_p! == level)) {
+				continue;
+			}
+			TimeSpan begin = begins[i]!;
+			TimeSpan end = AnimationReader.add(begin, AnimationReader.min(AnimationReader.scale(AnimationReader.StateFade, this._pace), durations[i]!));
+			double way = (this._drills[t3889_p!].depth > this._drills[level].depth) ? 1.0 : (-1.0);
+			for (int pass = 0; pass < 2; pass++) {
+				int moving = (pass == 0) ? level : t3889_p!;
+				AnimationElement element = LevelDrill.elementOf(this._drills[moving]).element;
+				AnimationReaderTrackBuilder fades = opacity[moving] = opacity[moving] ?? (AnimationReaderTrackBuilder(element.id, 0, steps[i].node, <AnimationElement>[element]));
+				AnimationReaderTrackBuilder slides = translate[moving] = translate[moving] ?? (AnimationReaderTrackBuilder(element.id, 1, steps[i].node, <AnimationElement>[element]));
+				double from = (pass == 0) ? 1.0 : 0.0;
+				fades.key(begin, MermaidValue.fromNumber(from), null);
+				fades.key(end, MermaidValue.fromNumber(1.0 - from), "linear");
+				double start = (pass == 0) ? 0.0 : (way * 32.0);
+				double stop = (pass == 0) ? ((-way) * 32.0) : 0.0;
+				slides.key(begin, AnimationReader.point(start, 0.0), null);
+				slides.key(end, AnimationReader.point(stop, 0.0), "ease-out");
+			}
+			level = t3889_p!;
+		}
+		for (int i = 0; i < this._drills.length; i++) {
+			AnimationReaderTrackBuilder? fades = null;
+			if ((fades = opacity[i]) != null) {
+				builders.add(fades!);
+				builders.add(translate[i]!);
+			}
+		}
+	}
+
+	int? readDrill(AnimationReaderNode node) {
+		LevelDrill? drill = null;
+		if ((drill = this._scope.drill) == null) {
+			this.report(4, node, "drill walks the levels of an OpenAPI spec or a data document, and a ${this._scope.typeName} has none: write ${this._scope.screen ? "show, hide, highlight, focus, callout, badge, mark, clear, type or press" : "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move, expand, set or trace"}", null, true);
+			return null;
+		}
+		String? focus = null;
+		if ((focus = AnimationReader.scalar(node.value)) == null) {
+			this.report(5, node, "${AnimationReader.describe(node.value)} is not a trail: write the trail of a level, its rows' keys with > between them, such as drill: '/plans > GET'", null, false);
+			return null;
+		}
+		List<String?> why = List<String?>.filled(1, null);
+		LevelTrail? trail = null;
+		if ((trail = drill!.resolve(focus!, why)) == null) {
+			this.report(1, node, "'${focus!}' names no level of the ${this._scope.typeName}: ${why[0] ?? ""}", null, false);
+			return null;
+		}
+		return this.drillIndex(trail!);
+	}
+
+	int drillIndex(LevelTrail trail) {
+		if (this._drills.length == 0) {
+			this._drills.add(LevelTrail.top(this._scope.drill!.tree));
+		}
+		String id = LevelDrill.idOf(trail);
+		for (int i = 0; i < this._drills.length; i++) {
+			if (LevelDrill.idOf(this._drills[i]) == id) {
+				return i;
+			}
+		}
+		this._drills.add(trail);
+		return this._drills.length - 1;
+	}
+
+	List<int> tourLevels() {
+		LevelTrail top = LevelTrail.top(this._scope.drill!.tree);
+		List<int> levels = <int>[this.drillIndex(top)];
+		List<LevelRow> t3894_l = top.level.rows;
+		int t3895_n = t3894_l.length;
+		for (int t3896_i = 0; t3896_i < t3895_n; t3896_i++) {
+			LevelRow row = t3894_l[t3896_i];
 			{
-				List<AnimationReaderActionDraft> t3888_l = step.actions;
-				int t3889_n = t3888_l.length;
-				for (int t3890_i = 0; t3890_i < t3889_n; t3890_i++) {
-					AnimationReaderActionDraft action = t3888_l[t3890_i];
-					{
-						int t3891_p;
-						if (((t3891_p = action.kind) == 0) || (t3891_p == 1)) {
-							List<AnimationReaderTargetDraft> t3892_l = action.targets;
-							int t3893_n = t3892_l.length;
-							for (int t3894_i = 0; t3894_i < t3893_n; t3894_i++) {
-								AnimationReaderTargetDraft target = t3892_l[t3894_i];
-								{
-									List<ScopeElement> t3895_l = target.elements;
-									int t3896_n = t3895_l.length;
-									for (int t3897_i = 0; t3897_i < t3896_n; t3897_i++) {
-										ScopeElement element = t3895_l[t3897_i];
-										{
-											named.add(element.element.id);
-										}
-									}
-								}
-							}
-						}
-					}
+				this._checkpoint.check(0, 0);
+				LevelTrail? trail = null;
+				if ((trail = top.drill(row)) != null) {
+					levels.add(this.drillIndex(trail!));
 				}
 			}
 		}
+		return levels;
+	}
+
+	void showInside(List<AnimationReaderStepDraft> steps) {
+		Set<String> named = <String>{};
 		List<AnimationReaderStepDraft> t3898_l = steps;
 		int t3899_n = t3898_l.length;
 		for (int t3900_i = 0; t3900_i < t3899_n; t3900_i++) {
@@ -3060,45 +3137,77 @@ final class AnimationReader {
 					AnimationReaderActionDraft action = t3901_l[t3903_i];
 					{
 						int t3904_p;
-						if (!(((t3904_p = action.kind) == 0) || (t3904_p == 1))) {
+						if (((t3904_p = action.kind) == 0) || (t3904_p == 1)) {
+							List<AnimationReaderTargetDraft> t3905_l = action.targets;
+							int t3906_n = t3905_l.length;
+							for (int t3907_i = 0; t3907_i < t3906_n; t3907_i++) {
+								AnimationReaderTargetDraft target = t3905_l[t3907_i];
+								{
+									List<ScopeElement> t3908_l = target.elements;
+									int t3909_n = t3908_l.length;
+									for (int t3910_i = 0; t3910_i < t3909_n; t3910_i++) {
+										ScopeElement element = t3908_l[t3910_i];
+										{
+											named.add(element.element.id);
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		List<AnimationReaderStepDraft> t3911_l = steps;
+		int t3912_n = t3911_l.length;
+		for (int t3913_i = 0; t3913_i < t3912_n; t3913_i++) {
+			AnimationReaderStepDraft step = t3911_l[t3913_i];
+			{
+				List<AnimationReaderActionDraft> t3914_l = step.actions;
+				int t3915_n = t3914_l.length;
+				for (int t3916_i = 0; t3916_i < t3915_n; t3916_i++) {
+					AnimationReaderActionDraft action = t3914_l[t3916_i];
+					{
+						int t3917_p;
+						if (!(((t3917_p = action.kind) == 0) || (t3917_p == 1))) {
 							continue;
 						}
 						List<ScopeElement> inside = <ScopeElement>[];
 						Set<String> taken = <String>{};
-						List<AnimationReaderTargetDraft> t3905_l = action.targets;
-						int t3906_n = t3905_l.length;
-						for (int t3907_i = 0; t3907_i < t3906_n; t3907_i++) {
-							AnimationReaderTargetDraft target = t3905_l[t3907_i];
+						List<AnimationReaderTargetDraft> t3918_l = action.targets;
+						int t3919_n = t3918_l.length;
+						for (int t3920_i = 0; t3920_i < t3919_n; t3920_i++) {
+							AnimationReaderTargetDraft target = t3918_l[t3920_i];
 							{
-								List<ScopeElement> t3908_l = target.elements;
-								int t3909_n = t3908_l.length;
-								for (int t3910_i = 0; t3910_i < t3909_n; t3910_i++) {
-									ScopeElement element = t3908_l[t3910_i];
+								List<ScopeElement> t3921_l = target.elements;
+								int t3922_n = t3921_l.length;
+								for (int t3923_i = 0; t3923_i < t3922_n; t3923_i++) {
+									ScopeElement element = t3921_l[t3923_i];
 									{
 										taken.add(element.element.id);
 									}
 								}
 							}
 						}
-						List<AnimationReaderTargetDraft> t3911_l = action.targets;
-						int t3912_n = t3911_l.length;
-						for (int t3913_i = 0; t3913_i < t3912_n; t3913_i++) {
-							AnimationReaderTargetDraft target = t3911_l[t3913_i];
+						List<AnimationReaderTargetDraft> t3924_l = action.targets;
+						int t3925_n = t3924_l.length;
+						for (int t3926_i = 0; t3926_i < t3925_n; t3926_i++) {
+							AnimationReaderTargetDraft target = t3924_l[t3926_i];
 							{
-								List<ScopeElement> t3914_l = target.elements;
-								int t3915_n = t3914_l.length;
-								for (int t3916_i = 0; t3916_i < t3915_n; t3916_i++) {
-									ScopeElement element = t3914_l[t3916_i];
+								List<ScopeElement> t3927_l = target.elements;
+								int t3928_n = t3927_l.length;
+								for (int t3929_i = 0; t3929_i < t3928_n; t3929_i++) {
+									ScopeElement element = t3927_l[t3929_i];
 									{
-										List<List<ScopeElement>> t3917_l = this._scope.levels(element, named);
-										int t3918_n = t3917_l.length;
-										for (int t3919_i = 0; t3919_i < t3918_n; t3919_i++) {
-											List<ScopeElement> level = t3917_l[t3919_i];
+										List<List<ScopeElement>> t3930_l = this._scope.levels(element, named);
+										int t3931_n = t3930_l.length;
+										for (int t3932_i = 0; t3932_i < t3931_n; t3932_i++) {
+											List<ScopeElement> level = t3930_l[t3932_i];
 											{
-												List<ScopeElement> t3920_l = level;
-												int t3921_n = t3920_l.length;
-												for (int t3922_i = 0; t3922_i < t3921_n; t3922_i++) {
-													ScopeElement held = t3920_l[t3922_i];
+												List<ScopeElement> t3933_l = level;
+												int t3934_n = t3933_l.length;
+												for (int t3935_i = 0; t3935_i < t3934_n; t3935_i++) {
+													ScopeElement held = t3933_l[t3935_i];
 													{
 														if ((!named.contains(held.element.id)) && taken.add(held.element.id)) {
 															inside.add(held);
@@ -3146,10 +3255,10 @@ final class AnimationReader {
 			if ((text = message!.becomes) != null) {
 				return (carried, AnimationToken(text!, message!.role ?? ((carried == null) ? null : carried!.role)));
 			}
-			int? t3925_p;
-			if ((t3925_p = message!.role) != null) {
+			int? t3938_p;
+			if ((t3938_p = message!.role) != null) {
 				AnimationToken recoloured = (carried ?? (AnimationToken("", null))).copy();
-				recoloured.role = t3925_p!;
+				recoloured.role = t3938_p!;
 				return (recoloured, null);
 			}
 			return (carried, null);
@@ -3162,22 +3271,22 @@ final class AnimationReader {
 			highlighted[i] = <String>{};
 			pulsed[i] = <String>{};
 			pulled[i] = <String>{};
-			List<AnimationReaderActionDraft> t3926_l = steps[i].actions;
-			int t3927_n = t3926_l.length;
-			for (int t3928_i = 0; t3928_i < t3927_n; t3928_i++) {
-				AnimationReaderActionDraft action = t3926_l[t3928_i];
+			List<AnimationReaderActionDraft> t3939_l = steps[i].actions;
+			int t3940_n = t3939_l.length;
+			for (int t3941_i = 0; t3941_i < t3940_n; t3941_i++) {
+				AnimationReaderActionDraft action = t3939_l[t3941_i];
 				{
-					int t3929_p;
-					if (((((t3929_p = action.kind) == 2) || (t3929_p == 14)) || (t3929_p == 15)) || ((action.kind == 5) && (!action.state!.clear))) {
-						List<AnimationReaderTargetDraft> t3930_l = action.targets;
-						int t3931_n = t3930_l.length;
-						for (int t3932_i = 0; t3932_i < t3931_n; t3932_i++) {
-							AnimationReaderTargetDraft target = t3930_l[t3932_i];
+					int t3942_p;
+					if (((((t3942_p = action.kind) == 2) || (t3942_p == 14)) || (t3942_p == 15)) || ((action.kind == 5) && (!action.state!.clear))) {
+						List<AnimationReaderTargetDraft> t3943_l = action.targets;
+						int t3944_n = t3943_l.length;
+						for (int t3945_i = 0; t3945_i < t3944_n; t3945_i++) {
+							AnimationReaderTargetDraft target = t3943_l[t3945_i];
 							{
-								List<ScopeElement> t3933_l = target.elements;
-								int t3934_n = t3933_l.length;
-								for (int t3935_i = 0; t3935_i < t3934_n; t3935_i++) {
-									ScopeElement element = t3933_l[t3935_i];
+								List<ScopeElement> t3946_l = target.elements;
+								int t3947_n = t3946_l.length;
+								for (int t3948_i = 0; t3948_i < t3947_n; t3948_i++) {
+									ScopeElement element = t3946_l[t3948_i];
 									{
 										if (element.pullOnly) {
 											pulled[i]!.add(AnimationReader.targetOf(element));
@@ -3188,15 +3297,15 @@ final class AnimationReader {
 						}
 					}
 					if ((action.kind == 29) && this._scope.lands) {
-						List<AnimationReaderTargetDraft> t3936_l = action.targets;
-						int t3937_n = t3936_l.length;
-						for (int t3938_i = 0; t3938_i < t3937_n; t3938_i++) {
-							AnimationReaderTargetDraft target = t3936_l[t3938_i];
+						List<AnimationReaderTargetDraft> t3949_l = action.targets;
+						int t3950_n = t3949_l.length;
+						for (int t3951_i = 0; t3951_i < t3950_n; t3951_i++) {
+							AnimationReaderTargetDraft target = t3949_l[t3951_i];
 							{
-								List<ScopeElement> t3939_l = target.elements;
-								int t3940_n = t3939_l.length;
-								for (int t3941_i = 0; t3941_i < t3940_n; t3941_i++) {
-									ScopeElement element = t3939_l[t3941_i];
+								List<ScopeElement> t3952_l = target.elements;
+								int t3953_n = t3952_l.length;
+								for (int t3954_i = 0; t3954_i < t3953_n; t3954_i++) {
+									ScopeElement element = t3952_l[t3954_i];
 									{
 										if (element.element.kind == 0) {
 											dictionaryTryAdd(visible, AnimationReader.targetOf(element), false);
@@ -3206,22 +3315,22 @@ final class AnimationReader {
 							}
 						}
 					}
-					List<AnimationReaderTargetDraft> t3942_l = action.targets;
-					int t3943_n = t3942_l.length;
-					for (int t3944_i = 0; t3944_i < t3943_n; t3944_i++) {
-						AnimationReaderTargetDraft target = t3942_l[t3944_i];
+					List<AnimationReaderTargetDraft> t3955_l = action.targets;
+					int t3956_n = t3955_l.length;
+					for (int t3957_i = 0; t3957_i < t3956_n; t3957_i++) {
+						AnimationReaderTargetDraft target = t3955_l[t3957_i];
 						{
-							int t3945_p;
-							if (((t3945_p = action.kind) == 0) || (t3945_p == 1)) {
+							int t3958_p;
+							if (((t3958_p = action.kind) == 0) || (t3958_p == 1)) {
 								dictionaryTryAdd(visible, target.target, action.kind == 1);
 							} else if (action.kind == 2) {
 								highlighted[i]!.add(target.target);
 								pulsed[i]!.add(target.target);
 							} else if (action.kind == 21) {
-								List<AnimationReaderTargetDraft> t3946_l = this.each(target);
-								int t3947_n = t3946_l.length;
-								for (int t3948_i = 0; t3948_i < t3947_n; t3948_i++) {
-									AnimationReaderTargetDraft each = t3946_l[t3948_i];
+								List<AnimationReaderTargetDraft> t3959_l = this.each(target);
+								int t3960_n = t3959_l.length;
+								for (int t3961_i = 0; t3961_i < t3960_n; t3961_i++) {
+									AnimationReaderTargetDraft each = t3959_l[t3961_i];
 									{
 										highlighted[i]!.add(each.target);
 									}
@@ -3257,10 +3366,10 @@ final class AnimationReader {
 			visible[node.target] = true;
 			String? id = node.elements[0].sourceId;
 			List<ScopeElement> into = <ScopeElement>[];
-			List<ScopeElement> t3949_l = this._scope.elements;
-			int t3950_n = t3949_l.length;
-			for (int t3951_i = 0; t3951_i < t3950_n; t3951_i++) {
-				ScopeElement e = t3949_l[t3951_i];
+			List<ScopeElement> t3962_l = this._scope.elements;
+			int t3963_n = t3962_l.length;
+			for (int t3964_i = 0; t3964_i < t3963_n; t3964_i++) {
+				ScopeElement e = t3962_l[t3964_i];
 				{
 					if ((e.element.kind == 2) && (e.to == id)) {
 						into.add(e);
@@ -3270,10 +3379,10 @@ final class AnimationReader {
 			List<AnimationReaderTargetDraft> links = this.targets(into);
 			TimeSpan landing = start;
 			if (links.length > 0) {
-				List<AnimationReaderTargetDraft> t3952_l = links;
-				int t3953_n = t3952_l.length;
-				for (int t3954_i = 0; t3954_i < t3953_n; t3954_i++) {
-					AnimationReaderTargetDraft link = t3952_l[t3954_i];
+				List<AnimationReaderTargetDraft> t3965_l = links;
+				int t3966_n = t3965_l.length;
+				for (int t3967_i = 0; t3967_i < t3966_n; t3967_i++) {
+					AnimationReaderTargetDraft link = t3965_l[t3967_i];
 					{
 						builders.add(AnimationReader.travelBuilder(link, origin, start, AnimationReader.half(length), false, null, false, null, null, 0, null, 0));
 					}
@@ -3285,18 +3394,18 @@ final class AnimationReader {
 			fade.key(AnimationReader.add(landing, AnimationReader.half(length)), MermaidValue.fromNumber(1.0), "ease-out");
 		}
 		void slideFn(ScopeElement slice, AnimationReaderNode origin, TimeSpan begin, TimeSpan half, bool show_) {
-			(double, double)? t3955_p = null;
-			if ((!slice.pullOnly) || ((t3955_p = slice.pull) == null)) {
+			(double, double)? t3968_p = null;
+			if ((!slice.pullOnly) || ((t3968_p = slice.pull) == null)) {
 				return;
 			}
 			AnimationReaderTrackBuilder slide = mergedFn(AnimationReaderTargetDraft(AnimationReader.targetOf(slice), <ScopeElement>[slice], null, 0, false), 1, origin);
-			MermaidValue outside = AnimationReader.out(t3955_p!, 40.0);
-			slide.set(begin, show_ ? outside : (slide.valueAt(begin) ?? AnimationReader.out(t3955_p!, 0.0)), null);
-			slide.set(half, show_ ? AnimationReader.out(t3955_p!, 0.0) : outside, "ease-out");
+			MermaidValue outside = AnimationReader.out(t3968_p!, 40.0);
+			slide.set(begin, show_ ? outside : (slide.valueAt(begin) ?? AnimationReader.out(t3968_p!, 0.0)), null);
+			slide.set(half, show_ ? AnimationReader.out(t3968_p!, 0.0) : outside, "ease-out");
 		}
 		void pullOut(ScopeElement slice, AnimationReaderNode origin, int i, bool pulse) {
-			(double, double)? t3956_p = null;
-			if ((!slice.pullOnly) || ((t3956_p = slice.pull) == null)) {
+			(double, double)? t3969_p = null;
+			if ((!slice.pullOnly) || ((t3969_p = slice.pull) == null)) {
 				return;
 			}
 			String id = AnimationReader.targetOf(slice);
@@ -3304,18 +3413,18 @@ final class AnimationReader {
 			TimeSpan half = AnimationReader.add(begin, AnimationReader.half(durations[i]!));
 			AnimationReaderTrackBuilder pull = mergedFn(AnimationReaderTargetDraft(id, <ScopeElement>[slice], null, 0, false), 1, origin);
 			if ((i == 0) || (!pulled[i - 1]!.contains(id))) {
-				pull.set(begin, pull.valueAt(begin) ?? AnimationReader.out(t3956_p!, 0.0), null);
+				pull.set(begin, pull.valueAt(begin) ?? AnimationReader.out(t3969_p!, 0.0), null);
 			}
 			if (pulse) {
-				pull.set(AnimationReader.add(begin, AnimationReader.quarter(durations[i]!)), AnimationReader.out(t3956_p!, 15.0), "ease-out");
-				pull.set(half, AnimationReader.out(t3956_p!, 10.0), "ease-in-out");
+				pull.set(AnimationReader.add(begin, AnimationReader.quarter(durations[i]!)), AnimationReader.out(t3969_p!, 15.0), "ease-out");
+				pull.set(half, AnimationReader.out(t3969_p!, 10.0), "ease-in-out");
 			} else {
-				pull.set(half, AnimationReader.out(t3956_p!, 10.0), "ease-out");
+				pull.set(half, AnimationReader.out(t3969_p!, 10.0), "ease-out");
 			}
 			if ((i + 1) < steps.length) {
-				pull.set(begins[i + 1]!, AnimationReader.out(t3956_p!, 10.0), null);
+				pull.set(begins[i + 1]!, AnimationReader.out(t3969_p!, 10.0), null);
 				if (!pulled[i + 1]!.contains(id)) {
-					pull.set(AnimationReader.add(begins[i + 1]!, AnimationReader.quarter(durations[i + 1]!)), AnimationReader.out(t3956_p!, 0.0), "ease-in-out");
+					pull.set(AnimationReader.add(begins[i + 1]!, AnimationReader.quarter(durations[i + 1]!)), AnimationReader.out(t3969_p!, 0.0), "ease-in-out");
 				}
 			}
 		}
@@ -3323,10 +3432,10 @@ final class AnimationReader {
 			if ((node.elements.length == 0) || (!node.elements.every((ScopeElement e) => e.pullOnly))) {
 				return false;
 			}
-			List<ScopeElement> t3957_l = node.elements;
-			int t3958_n = t3957_l.length;
-			for (int t3959_i = 0; t3959_i < t3958_n; t3959_i++) {
-				ScopeElement slice = t3957_l[t3959_i];
+			List<ScopeElement> t3970_l = node.elements;
+			int t3971_n = t3970_l.length;
+			for (int t3972_i = 0; t3972_i < t3971_n; t3972_i++) {
+				ScopeElement slice = t3970_l[t3972_i];
 				{
 					pullOut(slice, origin, i, false);
 				}
@@ -3362,28 +3471,28 @@ final class AnimationReader {
 			AnimationReaderTrackBuilder badge = stateFn(first, 9, action.node, begin);
 			MermaidValue badgeBefore = badge.valueAt(begin) ?? AnimationReader.none;
 			List<AnimationReaderTargetDraft> links = <AnimationReaderTargetDraft>[];
-			List<AnimationReaderTargetDraft> t3962_l = action.targets;
-			int t3963_n = t3962_l.length;
-			for (int t3964_i = 0; t3964_i < t3963_n; t3964_i++) {
-				AnimationReaderTargetDraft target = t3962_l[t3964_i];
+			List<AnimationReaderTargetDraft> t3975_l = action.targets;
+			int t3976_n = t3975_l.length;
+			for (int t3977_i = 0; t3977_i < t3976_n; t3977_i++) {
+				AnimationReaderTargetDraft target = t3975_l[t3977_i];
 				{
 					listAddRange(links, this.each(target));
 				}
 			}
 			List<AnimationReaderTrackBuilder> roles = <AnimationReaderTrackBuilder>[];
-			List<AnimationReaderTargetDraft> t3965_l = links;
-			int t3966_n = t3965_l.length;
-			for (int t3967_i = 0; t3967_i < t3966_n; t3967_i++) {
-				AnimationReaderTargetDraft l = t3965_l[t3967_i];
+			List<AnimationReaderTargetDraft> t3978_l = links;
+			int t3979_n = t3978_l.length;
+			for (int t3980_i = 0; t3980_i < t3979_n; t3980_i++) {
+				AnimationReaderTargetDraft l = t3978_l[t3980_i];
 				{
 					roles.add(stateFn(l, 8, action.node, begin));
 				}
 			}
 			List<MermaidValue> rolesBefore = <MermaidValue>[];
-			List<AnimationReaderTrackBuilder> t3968_l = roles;
-			int t3969_n = t3968_l.length;
-			for (int t3970_i = 0; t3970_i < t3969_n; t3970_i++) {
-				AnimationReaderTrackBuilder r = t3968_l[t3970_i];
+			List<AnimationReaderTrackBuilder> t3981_l = roles;
+			int t3982_n = t3981_l.length;
+			for (int t3983_i = 0; t3983_i < t3982_n; t3983_i++) {
+				AnimationReaderTrackBuilder r = t3981_l[t3983_i];
 				{
 					rolesBefore.add(r.valueAt(begin) ?? AnimationReader.none);
 				}
@@ -3393,10 +3502,10 @@ final class AnimationReader {
 				bool last = (k + 1) == times;
 				String counted = "${k + 1}/${times}";
 				badge.set(atFn(unit), AnimationReader.badgeValue(counted, 2), null);
-				List<AnimationReaderTargetDraft> t3971_l = action.targets;
-				int t3972_n = t3971_l.length;
-				for (int t3973_i = 0; t3973_i < t3972_n; t3973_i++) {
-					AnimationReaderTargetDraft hop = t3971_l[t3973_i];
+				List<AnimationReaderTargetDraft> t3984_l = action.targets;
+				int t3985_n = t3984_l.length;
+				for (int t3986_i = 0; t3986_i < t3985_n; t3986_i++) {
+					AnimationReaderTargetDraft hop = t3984_l[t3986_i];
 					{
 						TimeSpan hopBegin = atFn(unit + ((hop.hop.toDouble()) / (action.targets.length.toDouble())));
 						TimeSpan hopEnd = atFn(unit + (((hop.hop + 1).toDouble()) / (action.targets.length.toDouble())));
@@ -3467,10 +3576,10 @@ final class AnimationReader {
 			if (links.length == 0) {
 				links = this.linksAt(id, false);
 			}
-			List<AnimationReaderTargetDraft> t3975_l = this.targets(links);
-			int t3976_n = t3975_l.length;
-			for (int t3977_i = 0; t3977_i < t3976_n; t3977_i++) {
-				AnimationReaderTargetDraft link = t3975_l[t3977_i];
+			List<AnimationReaderTargetDraft> t3988_l = this.targets(links);
+			int t3989_n = t3988_l.length;
+			for (int t3990_i = 0; t3990_i < t3989_n; t3990_i++) {
+				AnimationReaderTargetDraft link = t3988_l[t3990_i];
 				{
 					if (cutFn(link, origin, begin, half)) {
 						failure.cuts.add(link);
@@ -3503,18 +3612,18 @@ final class AnimationReader {
 					clear(node, 10, begin);
 					dictionaryRemove(memory, node.target);
 				}
-				List<AnimationReaderTargetDraft> t3978_l = failure[0]!.cuts;
-				int t3979_n = t3978_l.length;
-				for (int t3980_i = 0; t3980_i < t3979_n; t3980_i++) {
-					AnimationReaderTargetDraft link = t3978_l[t3980_i];
+				List<AnimationReaderTargetDraft> t3991_l = failure[0]!.cuts;
+				int t3992_n = t3991_l.length;
+				for (int t3993_i = 0; t3993_i < t3992_n; t3993_i++) {
+					AnimationReaderTargetDraft link = t3991_l[t3993_i];
 					{
 						restore(link, origin, begin, half);
 					}
 				}
-				List<AnimationReaderTargetDraft> t3981_l = failure[0]!.links;
-				int t3982_n = t3981_l.length;
-				for (int t3983_i = 0; t3983_i < t3982_n; t3983_i++) {
-					AnimationReaderTargetDraft link = t3981_l[t3983_i];
+				List<AnimationReaderTargetDraft> t3994_l = failure[0]!.links;
+				int t3995_n = t3994_l.length;
+				for (int t3996_i = 0; t3996_i < t3995_n; t3996_i++) {
+					AnimationReaderTargetDraft link = t3994_l[t3996_i];
 					{
 						clear(link, 8, begin);
 					}
@@ -3534,19 +3643,19 @@ final class AnimationReader {
 			ScopeRoute route = action.targets[0].route!;
 			double share = (duration.ticks.toDouble()) / ((action.targets.length + 1).toDouble());
 			fail(this.targets(<ScopeElement>[route.first])[0], action.node, begin, AnimationReader.add(begin, AnimationReader.half(duration)), action.state!.text, false, false);
-			List<AnimationReaderTargetDraft> t3984_l = action.targets;
-			int t3985_n = t3984_l.length;
-			for (int t3986_i = 0; t3986_i < t3985_n; t3986_i++) {
-				AnimationReaderTargetDraft hop = t3984_l[t3986_i];
+			List<AnimationReaderTargetDraft> t3997_l = action.targets;
+			int t3998_n = t3997_l.length;
+			for (int t3999_i = 0; t3999_i < t3998_n; t3999_i++) {
+				AnimationReaderTargetDraft hop = t3997_l[t3999_i];
 				{
 					TimeSpan hopBegin = AnimationReader.add(begin, TimeSpan.fromTicks((share * (hop.hop.toDouble())).toInt()));
 					TimeSpan arrived = AnimationReader.add(begin, TimeSpan.fromTicks((share * ((hop.hop + 1).toDouble())).toInt()));
 					builders.add(AnimationReader.travelBuilder(hop, action.node, hopBegin, TimeSpan.subtraction(arrived, hopBegin), true, null, true, null, null, 0, null, null));
 					AnimationReaderFailure reached = failureOf(AnimationReader.targetOf(route.hops[hop.hop].to));
-					List<AnimationReaderTargetDraft> t3987_l = this.each(hop);
-					int t3988_n = t3987_l.length;
-					for (int t3989_i = 0; t3989_i < t3988_n; t3989_i++) {
-						AnimationReaderTargetDraft link = t3987_l[t3989_i];
+					List<AnimationReaderTargetDraft> t4000_l = this.each(hop);
+					int t4001_n = t4000_l.length;
+					for (int t4002_i = 0; t4002_i < t4001_n; t4002_i++) {
+						AnimationReaderTargetDraft link = t4000_l[t4002_i];
 						{
 							stateFn(link, 8, action.node, begin).set(arrived, AnimationReader.roleValue(1), null);
 							reached.links.add(link);
@@ -3559,9 +3668,9 @@ final class AnimationReader {
 		Map<String, int> replicas = <String, int>{};
 		AnimationReaderTargetDraft? ring = null;
 		void ringFn(ScopeElement state, AnimationReaderNode origin, TimeSpan at) {
-			AnimationReaderTargetDraft t3991_p;
-			List<AnimationReaderTargetDraft> t3990_p;
-			AnimationReaderTargetDraft? next = (AnimationReader.takes(state.element.kind, 8) && (((t3990_p = this.targets(<ScopeElement>[state])) != null) && ((t3990_p.length == 1) && ((identical(t3991_p = t3990_p[0], t3991_p)) || true)))) ? t3991_p : null;
+			AnimationReaderTargetDraft t4004_p;
+			List<AnimationReaderTargetDraft> t4003_p;
+			AnimationReaderTargetDraft? next = (AnimationReader.takes(state.element.kind, 8) && (((t4003_p = this.targets(<ScopeElement>[state])) != null) && ((t4003_p.length == 1) && ((identical(t4004_p = t4003_p[0], t4004_p)) || true)))) ? t4004_p : null;
 			if ((ring != null) && (ring!.target != ((next == null) ? null : next!.target))) {
 				stateFn(ring!, 8, origin, at).set(at, AnimationReader.none, null);
 			}
@@ -3575,14 +3684,14 @@ final class AnimationReader {
 			TimeSpan end = AnimationReader.add(begin, duration);
 			TimeSpan moving = AnimationReader.scale(duration, (action.targets.length.toDouble()) / ((action.targets.length.toDouble()) + 0.5));
 			ringFn(route.first, action.node, begin);
-			List<AnimationReaderTargetDraft> t3992_l = action.targets;
-			int t3993_n = t3992_l.length;
-			for (int t3994_i = 0; t3994_i < t3993_n; t3994_i++) {
-				AnimationReaderTargetDraft hop = t3992_l[t3994_i];
+			List<AnimationReaderTargetDraft> t4005_l = action.targets;
+			int t4006_n = t4005_l.length;
+			for (int t4007_i = 0; t4007_i < t4006_n; t4007_i++) {
+				AnimationReaderTargetDraft hop = t4005_l[t4007_i];
 				{
-					(TimeSpan, TimeSpan) t3995_t = AnimationReader.part(begin, moving, hop.hop, action.targets.length);
-					TimeSpan start = t3995_t.$1;
-					TimeSpan length = t3995_t.$2;
+					(TimeSpan, TimeSpan) t4008_t = AnimationReader.part(begin, moving, hop.hop, action.targets.length);
+					TimeSpan start = t4008_t.$1;
+					TimeSpan length = t4008_t.$2;
 					String? name = AnimationReader.event(route.hops[hop.hop]);
 					builders.add(AnimationReader.travelBuilder(hop, action.node, start, length, name == null, end, true, (name == null) ? null : (AnimationToken(name!, null)), null, 0, null, null));
 					ringFn(route.hops[hop.hop].to, action.node, AnimationReader.add(start, length));
@@ -3609,10 +3718,10 @@ final class AnimationReader {
 				return;
 			}
 			List<AnimationElement> refusedElements = <AnimationElement>[];
-			List<ScopeElement> t3997_l = target.elements;
-			int t3998_n = t3997_l.length;
-			for (int t3999_i = 0; t3999_i < t3998_n; t3999_i++) {
-				ScopeElement e = t3997_l[t3999_i];
+			List<ScopeElement> t4010_l = target.elements;
+			int t4011_n = t4010_l.length;
+			for (int t4012_i = 0; t4012_i < t4011_n; t4012_i++) {
+				ScopeElement e = t4010_l[t4012_i];
 				{
 					refusedElements.add(e.element);
 				}
@@ -3638,10 +3747,10 @@ final class AnimationReader {
 			}
 			head.key(AnimationReader.add(begin, duration), MermaidValue.fromString(plan.format(to)), "linear");
 			List<ScopeElement> swept = <ScopeElement>[];
-			List<ScopeElement> t4000_l = action.targets[0].elements;
-			int t4001_n = t4000_l.length;
-			for (int t4002_i = 0; t4002_i < t4001_n; t4002_i++) {
-				ScopeElement e = t4000_l[t4002_i];
+			List<ScopeElement> t4013_l = action.targets[0].elements;
+			int t4014_n = t4013_l.length;
+			for (int t4015_i = 0; t4015_i < t4014_n; t4015_i++) {
+				ScopeElement e = t4013_l[t4015_i];
 				{
 					List<(double, double)?> span = List<(double, double)?>.filled(1, null);
 					if (((dictionaryTryGetValue<String, (double, double)>(plan.tasks, e.element.id, span, (0.0, 0.0))) && (span[0]!.$1 >= math.min(from, to))) && (span[0]!.$1 < math.max(from, to))) {
@@ -3651,10 +3760,10 @@ final class AnimationReader {
 			}
 			JsSort.sort<ScopeElement>(swept, (ScopeElement a, ScopeElement b) => NumberCompare.compareToDoubleDouble((dictionaryGet<String, (double, double)>(plan.tasks, a.element.id)).$1, (dictionaryGet<String, (double, double)>(plan.tasks, b.element.id)).$1).toDouble());
 			List<String> reached = <String>[];
-			List<ScopeElement> t4003_l = swept;
-			int t4004_n = t4003_l.length;
-			for (int t4005_i = 0; t4005_i < t4004_n; t4005_i++) {
-				ScopeElement e = t4003_l[t4005_i];
+			List<ScopeElement> t4016_l = swept;
+			int t4017_n = t4016_l.length;
+			for (int t4018_i = 0; t4018_i < t4017_n; t4018_i++) {
+				ScopeElement e = t4016_l[t4018_i];
 				{
 					reached.add(e.label);
 				}
@@ -3666,10 +3775,10 @@ final class AnimationReader {
 		void move(AnimationReaderActionDraft action, TimeSpan begin, TimeSpan half) {
 			AnimationBoard board = this._scope.board!;
 			ScopeElement to = action.state!.column!;
-			List<AnimationReaderTargetDraft> t4006_l = this.targets(AnimationReader.elementsOf(action.targets));
-			int t4007_n = t4006_l.length;
-			for (int t4008_i = 0; t4008_i < t4007_n; t4008_i++) {
-				AnimationReaderTargetDraft card = t4006_l[t4008_i];
+			List<AnimationReaderTargetDraft> t4019_l = this.targets(AnimationReader.elementsOf(action.targets));
+			int t4020_n = t4019_l.length;
+			for (int t4021_i = 0; t4021_i < t4020_n; t4021_i++) {
+				AnimationReaderTargetDraft card = t4019_l[t4021_i];
 				{
 					String id = card.elements[0].element.id;
 					String? from = null;
@@ -3679,10 +3788,10 @@ final class AnimationReader {
 					AnimationReaderTrackBuilder slide = mergedFn(card, 21, action.node);
 					if ((slide.keys.length == 0) || TimeSpan.lessThan(slide.lastKey, begin)) {
 						ScopeElement? standing = null;
-						List<ScopeElement> t4010_l = board.columns;
-						int t4011_n = t4010_l.length;
-						for (int t4012_i = 0; t4012_i < t4011_n; t4012_i++) {
-							ScopeElement column = t4010_l[t4012_i];
+						List<ScopeElement> t4023_l = board.columns;
+						int t4024_n = t4023_l.length;
+						for (int t4025_i = 0; t4025_i < t4024_n; t4025_i++) {
+							ScopeElement column = t4023_l[t4025_i];
 							{
 								if (column.element.id == from!) {
 									standing = column;
@@ -3701,23 +3810,23 @@ final class AnimationReader {
 		void expandFn(AnimationReaderActionDraft action, int index, TimeSpan begin, TimeSpan duration) {
 			Set<String> later = <String>{};
 			for (int s = index + 1; s < steps.length; s++) {
-				List<AnimationReaderActionDraft> t4013_l = steps[s].actions;
-				int t4014_n = t4013_l.length;
-				for (int t4015_i = 0; t4015_i < t4014_n; t4015_i++) {
-					AnimationReaderActionDraft expand = t4013_l[t4015_i];
+				List<AnimationReaderActionDraft> t4026_l = steps[s].actions;
+				int t4027_n = t4026_l.length;
+				for (int t4028_i = 0; t4028_i < t4027_n; t4028_i++) {
+					AnimationReaderActionDraft expand = t4026_l[t4028_i];
 					{
 						if (expand.kind != 33) {
 							continue;
 						}
-						List<AnimationReaderTargetDraft> t4016_l = expand.targets;
-						int t4017_n = t4016_l.length;
-						for (int t4018_i = 0; t4018_i < t4017_n; t4018_i++) {
-							AnimationReaderTargetDraft target = t4016_l[t4018_i];
+						List<AnimationReaderTargetDraft> t4029_l = expand.targets;
+						int t4030_n = t4029_l.length;
+						for (int t4031_i = 0; t4031_i < t4030_n; t4031_i++) {
+							AnimationReaderTargetDraft target = t4029_l[t4031_i];
 							{
-								List<ScopeElement> t4019_l = target.elements;
-								int t4020_n = t4019_l.length;
-								for (int t4021_i = 0; t4021_i < t4020_n; t4021_i++) {
-									ScopeElement e = t4019_l[t4021_i];
+								List<ScopeElement> t4032_l = target.elements;
+								int t4033_n = t4032_l.length;
+								for (int t4034_i = 0; t4034_i < t4033_n; t4034_i++) {
+									ScopeElement e = t4032_l[t4034_i];
 									{
 										later.add(e.element.id);
 									}
@@ -3727,20 +3836,20 @@ final class AnimationReader {
 					}
 				}
 			}
-			List<ScopeElement> t4022_l = AnimationReader.nodesOf(AnimationReader.elementsOf(action.targets));
-			int t4023_n = t4022_l.length;
-			for (int t4024_i = 0; t4024_i < t4023_n; t4024_i++) {
-				ScopeElement node = t4022_l[t4024_i];
+			List<ScopeElement> t4035_l = AnimationReader.nodesOf(AnimationReader.elementsOf(action.targets));
+			int t4036_n = t4035_l.length;
+			for (int t4037_i = 0; t4037_i < t4036_n; t4037_i++) {
+				ScopeElement node = t4035_l[t4037_i];
 				{
 					List<List<ScopeElement>> levels = this._scope.levels(node, later);
 					for (int k = 0; k < levels.length; k++) {
-						(TimeSpan, TimeSpan) t4025_t = AnimationReader.part(begin, duration, k, levels.length);
-						TimeSpan start = t4025_t.$1;
-						TimeSpan length = t4025_t.$2;
-						List<AnimationReaderTargetDraft> t4026_l = this.targets(levels[k]);
-						int t4027_n = t4026_l.length;
-						for (int t4028_i = 0; t4028_i < t4027_n; t4028_i++) {
-							AnimationReaderTargetDraft target = t4026_l[t4028_i];
+						(TimeSpan, TimeSpan) t4038_t = AnimationReader.part(begin, duration, k, levels.length);
+						TimeSpan start = t4038_t.$1;
+						TimeSpan length = t4038_t.$2;
+						List<AnimationReaderTargetDraft> t4039_l = this.targets(levels[k]);
+						int t4040_n = t4039_l.length;
+						for (int t4041_i = 0; t4041_i < t4040_n; t4041_i++) {
+							AnimationReaderTargetDraft target = t4039_l[t4041_i];
 							{
 								if (!revealed.add(target.target)) {
 									continue;
@@ -3767,16 +3876,16 @@ final class AnimationReader {
 			TimeSpan half = AnimationReader.add(begin, AnimationReader.half(duration));
 			bool last = (i + 1) == steps.length;
 			Set<String> travelled = <String>{};
-			List<AnimationReaderActionDraft> t4029_l = step.actions;
-			int t4030_n = t4029_l.length;
-			for (int t4031_i = 0; t4031_i < t4030_n; t4031_i++) {
-				AnimationReaderActionDraft action = t4029_l[t4031_i];
+			List<AnimationReaderActionDraft> t4042_l = step.actions;
+			int t4043_n = t4042_l.length;
+			for (int t4044_i = 0; t4044_i < t4043_n; t4044_i++) {
+				AnimationReaderActionDraft action = t4042_l[t4044_i];
 				{
 					if (action.kind == 3) {
-						List<AnimationReaderTargetDraft> t4032_l = action.targets;
-						int t4033_n = t4032_l.length;
-						for (int t4034_i = 0; t4034_i < t4033_n; t4034_i++) {
-							AnimationReaderTargetDraft target = t4032_l[t4034_i];
+						List<AnimationReaderTargetDraft> t4045_l = action.targets;
+						int t4046_n = t4045_l.length;
+						for (int t4047_i = 0; t4047_i < t4046_n; t4047_i++) {
+							AnimationReaderTargetDraft target = t4045_l[t4047_i];
 							{
 								travelled.add(target.target);
 							}
@@ -3785,30 +3894,30 @@ final class AnimationReader {
 				}
 			}
 			Map<String, TimeSpan> landed = <String, TimeSpan>{};
-			List<AnimationReaderActionDraft> t4035_l = step.actions;
-			int t4036_n = t4035_l.length;
-			for (int t4037_i = 0; t4037_i < t4036_n; t4037_i++) {
-				AnimationReaderActionDraft play = t4035_l[t4037_i];
+			List<AnimationReaderActionDraft> t4048_l = step.actions;
+			int t4049_n = t4048_l.length;
+			for (int t4050_i = 0; t4050_i < t4049_n; t4050_i++) {
+				AnimationReaderActionDraft play = t4048_l[t4050_i];
 				{
 					if (play.kind != 29) {
 						continue;
 					}
 					List<AnimationReaderTargetDraft> each = this.targets(AnimationReader.elementsOf(play.targets));
 					for (int k = 0; k < each.length; k++) {
-						(TimeSpan, TimeSpan) t4038_t = AnimationReader.part(begin, duration, k, each.length);
-						TimeSpan start = t4038_t.$1;
-						TimeSpan length = t4038_t.$2;
+						(TimeSpan, TimeSpan) t4051_t = AnimationReader.part(begin, duration, k, each.length);
+						TimeSpan start = t4051_t.$1;
+						TimeSpan length = t4051_t.$2;
 						dictionaryTryAdd(landed, each[k].target, AnimationReader.add(start, AnimationReader.half(length)));
 					}
 				}
 			}
-			List<AnimationReaderActionDraft> t4039_l = step.actions;
-			int t4040_n = t4039_l.length;
-			for (int t4041_i = 0; t4041_i < t4040_n; t4041_i++) {
-				AnimationReaderActionDraft action = t4039_l[t4041_i];
+			List<AnimationReaderActionDraft> t4052_l = step.actions;
+			int t4053_n = t4052_l.length;
+			for (int t4054_i = 0; t4054_i < t4053_n; t4054_i++) {
+				AnimationReaderActionDraft action = t4052_l[t4054_i];
 				{
-					int t4042_p;
-					if (((t4042_p = action.kind) == 36) || (t4042_p == 37)) {
+					int t4055_p;
+					if (((t4055_p = action.kind) == 36) || (t4055_p == 37)) {
 						continue;
 					}
 					if (action.kind == 18) {
@@ -3839,15 +3948,15 @@ final class AnimationReader {
 						expandFn(action, i, begin, duration);
 						continue;
 					}
-					AnimationReaderStateDraft? t4043_p = null;
-					if ((action.kind == 10) && (((t4043_p = action.state) != null) && (t4043_p!.all == true))) {
-						List<AnimationReaderTrackBuilder> t4045_l = builders;
-						int t4046_n = t4045_l.length;
-						for (int t4047_i = 0; t4047_i < t4046_n; t4047_i++) {
-							AnimationReaderTrackBuilder lifted = t4045_l[t4047_i];
+					AnimationReaderStateDraft? t4056_p = null;
+					if ((action.kind == 10) && (((t4056_p = action.state) != null) && (t4056_p!.all == true))) {
+						List<AnimationReaderTrackBuilder> t4058_l = builders;
+						int t4059_n = t4058_l.length;
+						for (int t4060_i = 0; t4060_i < t4059_n; t4060_i++) {
+							AnimationReaderTrackBuilder lifted = t4058_l[t4060_i];
 							{
-								MermaidValue? t4048_p = null;
-								if (((lifted.property == 12) && (lifted.keys.length > 0)) && (!((((t4048_p = lifted.keys[lifted.keys.length - 1].getItem("value")) != null) && (t4048_p!.kind == 3)) && (t4048_p!.string == "none")))) {
+								MermaidValue? t4061_p = null;
+								if (((lifted.property == 12) && (lifted.keys.length > 0)) && (!((((t4061_p = lifted.keys[lifted.keys.length - 1].getItem("value")) != null) && (t4061_p!.kind == 3)) && (t4061_p!.string == "none")))) {
 									lifted.set(begin, AnimationReader.none, null);
 								}
 							}
@@ -3857,9 +3966,9 @@ final class AnimationReader {
 					if (action.kind == 29) {
 						List<AnimationReaderTargetDraft> each = this.targets(AnimationReader.elementsOf(action.targets));
 						for (int k = 0; k < each.length; k++) {
-							(TimeSpan, TimeSpan) t4051_t = AnimationReader.part(begin, duration, k, each.length);
-							TimeSpan start = t4051_t.$1;
-							TimeSpan length = t4051_t.$2;
+							(TimeSpan, TimeSpan) t4064_t = AnimationReader.part(begin, duration, k, each.length);
+							TimeSpan start = t4064_t.$1;
+							TimeSpan length = t4064_t.$2;
 							if (each[k].elements[0].element.kind == 0) {
 								land(each[k], action.node, start, length);
 								continue;
@@ -3868,21 +3977,21 @@ final class AnimationReader {
 						}
 						continue;
 					}
-					int t4052_p;
-					if ((((t4052_p = action.kind) == 12) || (t4052_p == 13)) || (t4052_p == 30)) {
-						int t4053_s;
-						int property = ((t4053_s = action.kind) == 12) ? 14 : ((t4053_s == 30) ? 19 : 15);
+					int t4065_p;
+					if ((((t4065_p = action.kind) == 12) || (t4065_p == 13)) || (t4065_p == 30)) {
+						int t4066_s;
+						int property = ((t4066_s = action.kind) == 12) ? 14 : ((t4066_s == 30) ? 19 : 15);
 						List<AnimationElement> elements = <AnimationElement>[];
 						Set<AnimationElement> seen = <AnimationElement>{};
-						List<AnimationReaderTargetDraft> t4054_l = action.targets;
-						int t4055_n = t4054_l.length;
-						for (int t4056_i = 0; t4056_i < t4055_n; t4056_i++) {
-							AnimationReaderTargetDraft target = t4054_l[t4056_i];
+						List<AnimationReaderTargetDraft> t4067_l = action.targets;
+						int t4068_n = t4067_l.length;
+						for (int t4069_i = 0; t4069_i < t4068_n; t4069_i++) {
+							AnimationReaderTargetDraft target = t4067_l[t4069_i];
 							{
-								List<ScopeElement> t4057_l = target.elements;
-								int t4058_n = t4057_l.length;
-								for (int t4059_i = 0; t4059_i < t4058_n; t4059_i++) {
-									ScopeElement e = t4057_l[t4059_i];
+								List<ScopeElement> t4070_l = target.elements;
+								int t4071_n = t4070_l.length;
+								for (int t4072_i = 0; t4072_i < t4071_n; t4072_i++) {
+									ScopeElement e = t4070_l[t4072_i];
 									{
 										if (this.takesHere(e.element.kind, property, null) && seen.add(e.element)) {
 											elements.add(e.element);
@@ -3894,10 +4003,10 @@ final class AnimationReader {
 						AnimationReaderTrackBuilder attention = AnimationReaderTrackBuilder(action.targets[0].target, property, action.node, elements);
 						if ((action.kind == 12) || ((action.kind == 30) && (action.targets.length > 1))) {
 							List<MermaidValue> named = <MermaidValue>[];
-							List<AnimationReaderTargetDraft> t4061_l = action.targets;
-							int t4062_n = t4061_l.length;
-							for (int t4063_i = 0; t4063_i < t4062_n; t4063_i++) {
-								AnimationReaderTargetDraft target = t4061_l[t4063_i];
+							List<AnimationReaderTargetDraft> t4074_l = action.targets;
+							int t4075_n = t4074_l.length;
+							for (int t4076_i = 0; t4076_i < t4075_n; t4076_i++) {
+								AnimationReaderTargetDraft target = t4074_l[t4076_i];
 								{
 									named.add(MermaidValue.fromString(target.target));
 								}
@@ -3914,20 +4023,20 @@ final class AnimationReader {
 						builders.add(attention);
 						continue;
 					}
-					(AnimationToken?, AnimationToken?) t4064_t = tokens(action.message);
-					AnimationToken? token = t4064_t.$1;
-					AnimationToken? becomes = t4064_t.$2;
-					List<AnimationReaderTargetDraft> t4065_l = action.targets;
-					int t4066_n = t4065_l.length;
-					for (int t4067_i = 0; t4067_i < t4066_n; t4067_i++) {
-						AnimationReaderTargetDraft target = t4065_l[t4067_i];
+					(AnimationToken?, AnimationToken?) t4077_t = tokens(action.message);
+					AnimationToken? token = t4077_t.$1;
+					AnimationToken? becomes = t4077_t.$2;
+					List<AnimationReaderTargetDraft> t4078_l = action.targets;
+					int t4079_n = t4078_l.length;
+					for (int t4080_i = 0; t4080_i < t4079_n; t4080_i++) {
+						AnimationReaderTargetDraft target = t4078_l[t4080_i];
 						{
-							int t4068_s = action.kind;
-							if (t4068_s == 14) {
-								List<AnimationReaderTargetDraft> t4069_l = this.each(target);
-								int t4070_n = t4069_l.length;
-								for (int t4071_i = 0; t4071_i < t4070_n; t4071_i++) {
-									AnimationReaderTargetDraft node = t4069_l[t4071_i];
+							int t4081_s = action.kind;
+							if (t4081_s == 14) {
+								List<AnimationReaderTargetDraft> t4082_l = this.each(target);
+								int t4083_n = t4082_l.length;
+								for (int t4084_i = 0; t4084_i < t4083_n; t4084_i++) {
+									AnimationReaderTargetDraft node = t4082_l[t4084_i];
 									{
 										double waited = MathRound.roundDouble(TimeSpan.fromTicks(((duration.ticks.toDouble()) * 0.75).toInt()).totalMilliseconds);
 										if (!pullsOut(node, action.node, i)) {
@@ -3937,44 +4046,44 @@ final class AnimationReader {
 										wait.set(begin, AnimationReader.countValue(0.0, "ms", 2), null);
 										wait.key(AnimationReader.add(begin, TimeSpan.fromTicks(((duration.ticks.toDouble()) * 0.75).toInt())), AnimationReader.countValue(waited, "ms", 2), "linear");
 										AnimationReaderStateMemory stalled = memoryFn(node.target);
-										double t4072_d = waited;
-										stalled.count = t4072_d;
+										double t4085_d = waited;
+										stalled.count = t4085_d;
 										stalled.unit = "ms";
 										failureOf(node.target).hung = true;
 									}
 								}
-							} else if (t4068_s == 15) {
-								List<AnimationReaderTargetDraft> t4073_l = this.each(target);
-								int t4074_n = t4073_l.length;
-								for (int t4075_i = 0; t4075_i < t4074_n; t4075_i++) {
-									AnimationReaderTargetDraft node = t4073_l[t4075_i];
+							} else if (t4081_s == 15) {
+								List<AnimationReaderTargetDraft> t4086_l = this.each(target);
+								int t4087_n = t4086_l.length;
+								for (int t4088_i = 0; t4088_i < t4087_n; t4088_i++) {
+									AnimationReaderTargetDraft node = t4086_l[t4088_i];
 									{
 										fail(node, action.node, begin, half, action.state!.text, true, pullsOut(node, action.node, i));
 									}
 								}
-							} else if (t4068_s == 16) {
-								List<AnimationReaderTargetDraft> t4076_l = this.each(target);
-								int t4077_n = t4076_l.length;
-								for (int t4078_i = 0; t4078_i < t4077_n; t4078_i++) {
-									AnimationReaderTargetDraft link = t4076_l[t4078_i];
+							} else if (t4081_s == 16) {
+								List<AnimationReaderTargetDraft> t4089_l = this.each(target);
+								int t4090_n = t4089_l.length;
+								for (int t4091_i = 0; t4091_i < t4090_n; t4091_i++) {
+									AnimationReaderTargetDraft link = t4089_l[t4091_i];
 									{
 										cutFn(link, action.node, begin, half);
 									}
 								}
-							} else if (t4068_s == 17) {
-								List<AnimationReaderTargetDraft> t4079_l = this.each(target);
-								int t4080_n = t4079_l.length;
-								for (int t4081_i = 0; t4081_i < t4080_n; t4081_i++) {
-									AnimationReaderTargetDraft link = t4079_l[t4081_i];
+							} else if (t4081_s == 17) {
+								List<AnimationReaderTargetDraft> t4092_l = this.each(target);
+								int t4093_n = t4092_l.length;
+								for (int t4094_i = 0; t4094_i < t4093_n; t4094_i++) {
+									AnimationReaderTargetDraft link = t4092_l[t4094_i];
 									{
 										restore(link, action.node, begin, half);
 									}
 								}
-							} else if (t4068_s == 20) {
-								List<AnimationReaderTargetDraft> t4082_l = this.each(target);
-								int t4083_n = t4082_l.length;
-								for (int t4084_i = 0; t4084_i < t4083_n; t4084_i++) {
-									AnimationReaderTargetDraft node = t4082_l[t4084_i];
+							} else if (t4081_s == 20) {
+								List<AnimationReaderTargetDraft> t4095_l = this.each(target);
+								int t4096_n = t4095_l.length;
+								for (int t4097_i = 0; t4097_i < t4096_n; t4097_i++) {
+									AnimationReaderTargetDraft node = t4095_l[t4097_i];
 									{
 										int running = dictionaryGetValueOrDefault<String, int>(replicas, node.target, 1);
 										int scaled = action.state!.replicas!;
@@ -3986,25 +4095,25 @@ final class AnimationReader {
 										}
 									}
 								}
-							} else if (t4068_s == 21) {
-								List<AnimationReaderTargetDraft> t4085_l = this.each(target);
-								int t4086_n = t4085_l.length;
-								for (int t4087_i = 0; t4087_i < t4086_n; t4087_i++) {
-									AnimationReaderTargetDraft node = t4085_l[t4087_i];
+							} else if (t4081_s == 21) {
+								List<AnimationReaderTargetDraft> t4098_l = this.each(target);
+								int t4099_n = t4098_l.length;
+								for (int t4100_i = 0; t4100_i < t4099_n; t4100_i++) {
+									AnimationReaderTargetDraft node = t4098_l[t4100_i];
 									{
 										recover(node, action.node, i);
 									}
 								}
-							} else if (t4068_s == 22) {
-								List<AnimationReaderTargetDraft> t4088_l = this.each(target);
-								int t4089_n = t4088_l.length;
-								for (int t4090_i = 0; t4090_i < t4089_n; t4090_i++) {
-									AnimationReaderTargetDraft element = t4088_l[t4090_i];
+							} else if (t4081_s == 22) {
+								List<AnimationReaderTargetDraft> t4101_l = this.each(target);
+								int t4102_n = t4101_l.length;
+								for (int t4103_i = 0; t4103_i < t4102_n; t4103_i++) {
+									AnimationReaderTargetDraft element = t4101_l[t4103_i];
 									{
 										ghost(element, action.node, begin, half, !action.state!.clear);
 									}
 								}
-							} else if (t4068_s == 10) {
+							} else if (t4081_s == 10) {
 								AnimationReaderTrackBuilder focus = stateFn(target, 12, action.node, begin);
 								focus.set(begin, MermaidValue.fromString(action.state!.close ? "close" : "on"), null);
 								if (!last) {
@@ -4013,40 +4122,40 @@ final class AnimationReader {
 									TimeSpan lifted = TimeSpan.subtraction(AnimationReader.add(begin, duration), FocusLowering.Fade);
 									focus.key(TimeSpan.greaterThan(lifted, half) ? lifted : half, AnimationReader.none, null);
 								}
-							} else if (t4068_s == 11) {
+							} else if (t4081_s == 11) {
 								AnimationReaderTrackBuilder callout = stateFn(target, 13, action.node, begin);
 								callout.set(begin, AnimationReader.noteValue("text", action.state!.text, action.state!.role), null);
 								if (!last) {
 									callout.key(begins[i + 1]!, AnimationReader.none, null);
 								}
-							} else if ((t4068_s == 0) || (t4068_s == 1)) {
+							} else if ((t4081_s == 0) || (t4081_s == 1)) {
 								bool show_ = action.kind == 0;
 								if ((dictionaryGet<String, bool>(visible, target.target)) != show_) {
 									visible[target.target] = show_;
 									AnimationReaderTrackBuilder fade = mergedFn(target, 0, action.node);
 									fade.key(begin, MermaidValue.fromNumber((show_ ? 0 : 1).toDouble()), null);
 									fade.key(half, MermaidValue.fromNumber((show_ ? 1 : 0).toDouble()), "ease-out");
-									List<ScopeElement> t4091_l = target.elements;
-									int t4092_n = t4091_l.length;
-									for (int t4093_i = 0; t4093_i < t4092_n; t4093_i++) {
-										ScopeElement slid = t4091_l[t4093_i];
+									List<ScopeElement> t4104_l = target.elements;
+									int t4105_n = t4104_l.length;
+									for (int t4106_i = 0; t4106_i < t4105_n; t4106_i++) {
+										ScopeElement slid = t4104_l[t4106_i];
 										{
 											slideFn(slid, action.node, begin, half, show_);
 										}
 									}
 								}
-							} else if (t4068_s == 2) {
-								List<ScopeElement> t4094_l = target.elements;
-								int t4095_n = t4094_l.length;
-								for (int t4096_i = 0; t4096_i < t4095_n; t4096_i++) {
-									ScopeElement slice = t4094_l[t4096_i];
+							} else if (t4081_s == 2) {
+								List<ScopeElement> t4107_l = target.elements;
+								int t4108_n = t4107_l.length;
+								for (int t4109_i = 0; t4109_i < t4108_n; t4109_i++) {
+									ScopeElement slice = t4107_l[t4109_i];
 									{
 										pullOut(slice, action.node, i, true);
 									}
 								}
 								if (target.elements.any((ScopeElement e) {
-									int t4097_p;
-									return (!(((t4097_p = e.element.kind) == 2) || (t4097_p == 4))) && (!e.pullOnly);
+									int t4110_p;
+									return (!(((t4110_p = e.element.kind) == 2) || (t4110_p == 4))) && (!e.pullOnly);
 								})) {
 									AnimationReaderTrackBuilder pulse = mergedFn(target, 2, action.node);
 									if ((!(pulse.lastKey == begin)) || (pulse.keys.length == 0)) {
@@ -4064,24 +4173,24 @@ final class AnimationReader {
 								if ((!travelled.contains(target.target)) && target.elements.any((ScopeElement e) => AnimationReader.takes(e.element.kind, 7))) {
 									builders.add(AnimationReader.travelBuilder(target, action.node, begin, duration, false, null, true, null, null, 0, null, null));
 								}
-							} else if ((((t4068_s == 3) || (t4068_s == 24)) || (t4068_s == 25)) || (t4068_s == 26)) {
+							} else if ((((t4081_s == 3) || (t4081_s == 24)) || (t4081_s == 25)) || (t4081_s == 26)) {
 								builders.add(AnimationReader.messageBuilder(action, target, token, becomes, begin, duration, bases[i]!, total));
-							} else if (t4068_s == 5) {
+							} else if (t4081_s == 5) {
 								MermaidValue role = action.state!.clear ? AnimationReader.none : MermaidValue.fromString(AnimationReader.RoleNames[action.state!.role!]!);
-								List<ScopeElement> t4098_l = target.elements;
-								int t4099_n = t4098_l.length;
-								for (int t4100_i = 0; t4100_i < t4099_n; t4100_i++) {
-									ScopeElement slice = t4098_l[t4100_i];
+								List<ScopeElement> t4111_l = target.elements;
+								int t4112_n = t4111_l.length;
+								for (int t4113_i = 0; t4113_i < t4112_n; t4113_i++) {
+									ScopeElement slice = t4111_l[t4113_i];
 									{
 										if (!action.state!.clear) {
 											pullOut(slice, action.node, i, false);
 										}
 									}
 								}
-								List<AnimationReaderTargetDraft> t4101_l = ((landed.length > 0) && target.elements.any((ScopeElement e) => landed.containsKey(AnimationReader.targetOf(e)))) ? this.each(target) : (<AnimationReaderTargetDraft>[target]);
-								int t4102_n = t4101_l.length;
-								for (int t4103_i = 0; t4103_i < t4102_n; t4103_i++) {
-									AnimationReaderTargetDraft marked = t4101_l[t4103_i];
+								List<AnimationReaderTargetDraft> t4114_l = ((landed.length > 0) && target.elements.any((ScopeElement e) => landed.containsKey(AnimationReader.targetOf(e)))) ? this.each(target) : (<AnimationReaderTargetDraft>[target]);
+								int t4115_n = t4114_l.length;
+								for (int t4116_i = 0; t4116_i < t4115_n; t4116_i++) {
+									AnimationReaderTargetDraft marked = t4114_l[t4116_i];
 									{
 										if (marked.elements.every((ScopeElement e) => e.pullOnly)) {
 											continue;
@@ -4090,9 +4199,9 @@ final class AnimationReader {
 										stateFn(marked, 8, action.node, at).set(at, role, null);
 									}
 								}
-							} else if (t4068_s == 6) {
+							} else if (t4081_s == 6) {
 								stateFn(target, 9, action.node, begin).set(begin, AnimationReader.badgeValue(action.state!.text!, action.state!.role), null);
-							} else if (t4068_s == 7) {
+							} else if (t4081_s == 7) {
 								AnimationReaderStateMemory counted = memoryFn(target.target);
 								double from = action.state!.from ?? (counted.count ?? 0.0);
 								double to = action.state!.to!;
@@ -4100,15 +4209,15 @@ final class AnimationReader {
 								AnimationReaderTrackBuilder counter = stateFn(target, 10, action.node, begin);
 								counter.set(begin, AnimationReader.countValue(from, unit, action.state!.role), null);
 								counter.key(half, AnimationReader.countValue(to, unit, action.state!.role), "ease-out");
-								double t4104_d = to;
-								String t4105_d = unit;
-								counted.count = t4104_d;
-								counted.unit = t4105_d;
-							} else if (t4068_s == 34) {
-								List<AnimationReaderTargetDraft> t4106_l = this.each(target);
-								int t4107_n = t4106_l.length;
-								for (int t4108_i = 0; t4108_i < t4107_n; t4108_i++) {
-									AnimationReaderTargetDraft bar = t4106_l[t4108_i];
+								double t4117_d = to;
+								String t4118_d = unit;
+								counted.count = t4117_d;
+								counted.unit = t4118_d;
+							} else if (t4081_s == 34) {
+								List<AnimationReaderTargetDraft> t4119_l = this.each(target);
+								int t4120_n = t4119_l.length;
+								for (int t4121_i = 0; t4121_i < t4120_n; t4121_i++) {
+									AnimationReaderTargetDraft bar = t4119_l[t4121_i];
 									{
 										AnimationReaderStateMemory held = memoryFn(bar.target);
 										double start = action.state!.from ?? (held.bar ?? (dictionaryGetValueOrDefault<String, double>(this._scope.values, bar.elements[0].element.id, 0.0)));
@@ -4121,23 +4230,23 @@ final class AnimationReader {
 										held.bar = action.state!.to;
 									}
 								}
-							} else if (t4068_s == 8) {
+							} else if (t4081_s == 8) {
 								AnimationReaderStateMemory metered = memoryFn(target.target);
 								int slots = action.state!.slots ?? (metered.slots ?? 8);
 								int filled = math.min(action.state!.filled!, slots);
 								AnimationReaderTrackBuilder meter = stateFn(target, 11, action.node, begin);
 								meter.set(begin, AnimationReader.meterValue(((metered.slots != null) && (metered.slots! == slots)) ? (metered.filled ?? 0) : 0, slots), null);
 								meter.key(half, AnimationReader.meterValue(filled, slots), "ease-out");
-								int t4109_d = filled;
-								int t4110_d = slots;
-								metered.filled = t4109_d;
-								metered.slots = t4110_d;
-							} else if (t4068_s == 9) {
-								Int32List t4111_a = Int32List.fromList([8, 9, 10, 11]);
-								int t4112_o = 0;
-								int t4113_n = t4111_a.length;
-								for (int t4114_i = 0; t4114_i < t4113_n; t4114_i++) {
-									int property = t4111_a[t4112_o + t4114_i];
+								int t4122_d = filled;
+								int t4123_d = slots;
+								metered.filled = t4122_d;
+								metered.slots = t4123_d;
+							} else if (t4081_s == 9) {
+								Int32List t4124_a = Int32List.fromList([8, 9, 10, 11]);
+								int t4125_o = 0;
+								int t4126_n = t4124_a.length;
+								for (int t4127_i = 0; t4127_i < t4126_n; t4127_i++) {
+									int property = t4124_a[t4125_o + t4127_i];
 									{
 										List<AnimationReaderTrackBuilder?> cleared = List<AnimationReaderTrackBuilder?>.filled(1, null);
 										if ((dictionaryTryGetValue<(String, int), AnimationReaderTrackBuilder>(merged, (target.target, property), cleared, null)) && (cleared[0]!.keys.length > 0)) {
@@ -4173,14 +4282,17 @@ final class AnimationReader {
 		if (this._screenStates.length > 1) {
 			this.crossfade(steps, begins, durations, builders);
 		}
+		if (this._drills.length > 1) {
+			this.slideLevels(steps, begins, durations, builders);
+		}
 		if (walk != null) {
 			this.walkTracks(steps, begins, durations, walk!, builders);
 		}
 		List<AnimationReaderGeneratedTrack> generated = <AnimationReaderGeneratedTrack>[];
-		List<AnimationReaderTrackBuilder> t4118_l = builders;
-		int t4119_n = t4118_l.length;
-		for (int t4120_i = 0; t4120_i < t4119_n; t4120_i++) {
-			AnimationReaderTrackBuilder builder = t4118_l[t4120_i];
+		List<AnimationReaderTrackBuilder> t4131_l = builders;
+		int t4132_n = t4131_l.length;
+		for (int t4133_i = 0; t4133_i < t4132_n; t4133_i++) {
+			AnimationReaderTrackBuilder builder = t4131_l[t4133_i];
 			{
 				AnimationReaderGeneratedTrack? track = null;
 				if ((track = builder.toTrack()) != null) {
@@ -4198,10 +4310,10 @@ final class AnimationReader {
 		}
 		List<String> labels = <String>[];
 		Set<String> seen = <String>{};
-		List<ScopeElement> t4124_l = hop.links;
-		int t4125_n = t4124_l.length;
-		for (int t4126_i = 0; t4126_i < t4125_n; t4126_i++) {
-			ScopeElement l = t4124_l[t4126_i];
+		List<ScopeElement> t4137_l = hop.links;
+		int t4138_n = t4137_l.length;
+		for (int t4139_i = 0; t4139_i < t4138_n; t4139_i++) {
+			ScopeElement l = t4137_l[t4139_i];
 			{
 				String label = StringTrim.trimString(l.label);
 				if (seen.add(label)) {
@@ -4239,27 +4351,27 @@ final class AnimationReader {
 	static AnimationReaderTrackBuilder messageBuilder(AnimationReaderActionDraft action, AnimationReaderTargetDraft target, AnimationToken? token, AnimationToken? becomes, TimeSpan begin, TimeSpan duration, TimeSpan basis, TimeSpan total) {
 		AnimationReaderMessageDraft? message = action.message;
 		TimeSpan span = (message == null) ? duration : AnimationReader.min(duration, AnimationReader.scale(basis, message!.speed));
-		(double, double) t4133_t = (message == null) ? (0.0, 1.0) : message!.window;
-		double windowStart = t4133_t.$1;
-		double windowLength = t4133_t.$2;
+		(double, double) t4146_t = (message == null) ? (0.0, 1.0) : message!.window;
+		double windowStart = t4146_t.$1;
+		double windowLength = t4146_t.$2;
 		TimeSpan start = AnimationReader.add(begin, AnimationReader.scale(span, windowStart));
 		TimeSpan length = AnimationReader.scale(span, windowLength);
-		(TimeSpan, TimeSpan) t4134_t = AnimationReader.part(start, length, target.share.index, target.share.count);
-		start = t4134_t.$1;
-		length = t4134_t.$2;
+		(TimeSpan, TimeSpan) t4147_t = AnimationReader.part(start, length, target.share.index, target.share.count);
+		start = t4147_t.$1;
+		length = t4147_t.$2;
 		ScopeRoute? route = null;
-		(int, int) t4136_t = ((route = target.route) != null) ? (target.hop, route!.hops.length) : (0, 1);
-		int hop = t4136_t.$1;
-		int hops = t4136_t.$2;
-		(TimeSpan, TimeSpan) t4137_t = AnimationReader.part(start, length, hop, hops);
-		start = t4137_t.$1;
-		length = t4137_t.$2;
+		(int, int) t4149_t = ((route = target.route) != null) ? (target.hop, route!.hops.length) : (0, 1);
+		int hop = t4149_t.$1;
+		int hops = t4149_t.$2;
+		(TimeSpan, TimeSpan) t4150_t = AnimationReader.part(start, length, hop, hops);
+		start = t4150_t.$1;
+		length = t4150_t.$2;
 		TimeSpan until = AnimationReader.add(begin, duration);
 		if (action.kind == 24) {
 			return message!.always ? AnimationReader.travelBuilder(target, action.node, TimeSpan.zero, total, false, null, false, null, null, 0, message!.rate, null) : AnimationReader.travelBuilder(target, action.node, start, length, false, null, false, null, null, 0, message!.rate, null);
 		}
-		int t4138_p;
-		if (((t4138_p = action.kind) == 25) || (t4138_p == 26)) {
+		int t4151_p;
+		if (((t4151_p = action.kind) == 25) || (t4151_p == 26)) {
 			return AnimationReader.travelBuilder(target, action.node, start, length, false, null, false, null, null, 0, null, (action.kind == 25) ? 0 : 1);
 		}
 		String? text = null;
@@ -4270,8 +4382,8 @@ final class AnimationReader {
 			if ((2 * (hop + 1)) <= hops) {
 				becomes = null;
 			} else if ((2 * hop) >= hops) {
-				AnimationToken t4140_d = becomes!;
-				token = t4140_d;
+				AnimationToken t4153_d = becomes!;
+				token = t4153_d;
 				becomes = null;
 			}
 		}
@@ -4298,15 +4410,15 @@ final class AnimationReader {
 			span["dot"] = MermaidValue.true_;
 		}
 		if (highlight) {
-			MermaidValue t4142_c;
+			MermaidValue t4155_c;
 			if ((until != null) && TimeSpan.greaterThan(until!, AnimationReader.add(begin, duration))) {
-				Map<String, MermaidValue> t4141_new = <String, MermaidValue>{};
-				t4141_new["until"] = AnimationReader.time(until!);
-				t4142_c = MermaidValue.fromEntries(t4141_new);
+				Map<String, MermaidValue> t4154_new = <String, MermaidValue>{};
+				t4154_new["until"] = AnimationReader.time(until!);
+				t4155_c = MermaidValue.fromEntries(t4154_new);
 			} else {
-				t4142_c = MermaidValue.true_;
+				t4155_c = MermaidValue.true_;
 			}
-			span["highlight"] = t4142_c;
+			span["highlight"] = t4155_c;
 		}
 		if (token != null) {
 			span["token"] = AnimationReader.tokenValue(token!);
@@ -4335,9 +4447,9 @@ final class AnimationReader {
 		if (token.text.length > 0) {
 			entries["text"] = MermaidValue.fromString(token.text);
 		}
-		int? t4143_p;
-		if ((t4143_p = token.role) != null) {
-			entries["as"] = MermaidValue.fromString(AnimationReader.RoleNames[t4143_p!]!);
+		int? t4156_p;
+		if ((t4156_p = token.role) != null) {
+			entries["as"] = MermaidValue.fromString(AnimationReader.RoleNames[t4156_p!]!);
 		}
 		return MermaidValue.fromEntries(entries);
 	}
@@ -4356,10 +4468,10 @@ final class AnimationReader {
 
 	static List<AnimationElement> takingListAnimationProperty(List<ScopeElement> elements, int property) {
 		List<AnimationElement> taking = <AnimationElement>[];
-		List<ScopeElement> t4144_l = elements;
-		int t4145_n = t4144_l.length;
-		for (int t4146_i = 0; t4146_i < t4145_n; t4146_i++) {
-			ScopeElement e = t4144_l[t4146_i];
+		List<ScopeElement> t4157_l = elements;
+		int t4158_n = t4157_l.length;
+		for (int t4159_i = 0; t4159_i < t4158_n; t4159_i++) {
+			ScopeElement e = t4157_l[t4159_i];
 			{
 				if (AnimationReader.takes(e.element.kind, property)) {
 					taking.add(e.element);
@@ -4375,12 +4487,12 @@ final class AnimationReader {
 		entries["label"] = MermaidValue.fromString(step.label ?? this.defaultLabel(step, number));
 		AnimationReaderActionDraft? travel = null;
 		if ((travel = ListMembers.find<AnimationReaderActionDraft>(step.actions, (AnimationReaderActionDraft a) {
-			int t4147_p;
-			return (((((((t4147_p = a.kind) == 3) || (t4147_p == 24)) || (t4147_p == 25)) || (t4147_p == 26)) || (t4147_p == 27)) || (t4147_p == 28)) || (t4147_p == 29);
+			int t4160_p;
+			return (((((((t4160_p = a.kind) == 3) || (t4160_p == 24)) || (t4160_p == 25)) || (t4160_p == 26)) || (t4160_p == 27)) || (t4160_p == 28)) || (t4160_p == 29);
 		})) != null) {
-			(String?, String?) t4149_t = travel!.targets[0].ends;
-			String? ends_1 = t4149_t.$1;
-			String? ends_2 = t4149_t.$2;
+			(String?, String?) t4162_t = travel!.targets[0].ends;
+			String? ends_1 = t4162_t.$1;
+			String? ends_2 = t4162_t.$2;
 			String? from = null;
 			String? to = null;
 			if (((from = ends_1) != null) && ((to = ends_2) != null)) {
@@ -4392,23 +4504,27 @@ final class AnimationReader {
 	}
 
 	String defaultLabel(AnimationReaderStepDraft step, int number) {
-		int? t4152_p;
-		if (((t4152_p = step.state) != null) && (this._screenStates.length > 0)) {
-			return this._screenStates[t4152_p!].name;
+		int? t4165_p;
+		if (((t4165_p = step.state) != null) && (this._screenStates.length > 0)) {
+			return this._screenStates[t4165_p!].name;
+		}
+		int? t4166_p;
+		if ((t4166_p = step.drill) != null) {
+			return this._drills[t4166_p!].level.title;
 		}
 		String? walked = null;
 		if ((walked = this.walkLabel(step)) != null) {
 			return walked!;
 		}
-		List<AnimationReaderActionDraft> t4154_l = step.actions;
-		int t4155_n = t4154_l.length;
-		for (int t4156_i = 0; t4156_i < t4155_n; t4156_i++) {
-			AnimationReaderActionDraft action = t4154_l[t4156_i];
+		List<AnimationReaderActionDraft> t4168_l = step.actions;
+		int t4169_n = t4168_l.length;
+		for (int t4170_i = 0; t4170_i < t4169_n; t4170_i++) {
+			AnimationReaderActionDraft action = t4168_l[t4170_i];
 			{
-				List<AnimationReaderTargetDraft> t4157_l = action.targets;
-				int t4158_n = t4157_l.length;
-				for (int t4159_i = 0; t4159_i < t4158_n; t4159_i++) {
-					AnimationReaderTargetDraft routed = t4157_l[t4159_i];
+				List<AnimationReaderTargetDraft> t4171_l = action.targets;
+				int t4172_n = t4171_l.length;
+				for (int t4173_i = 0; t4173_i < t4172_n; t4173_i++) {
+					AnimationReaderTargetDraft routed = t4171_l[t4173_i];
 					{
 						String? text = null;
 						if ((text = (routed.route == null) ? null : routed.route!.text) != null) {
@@ -4418,17 +4534,17 @@ final class AnimationReader {
 				}
 			}
 		}
-		int t4162_p = 0;
-		AnimationReaderActionDraft t4161_p;
-		AnimationReaderStateDraft? t4163_p = null;
-		if (((step.actions.length == 0) || (((t4161_p = step.actions[0]) != null) && ((((t4162_p = t4161_p.kind) == 1) || (t4162_p == 4)) || (t4162_p == 9)))) || (((t4163_p = step.actions[0].state) != null) && (t4163_p!.all == true))) {
+		int t4176_p = 0;
+		AnimationReaderActionDraft t4175_p;
+		AnimationReaderStateDraft? t4177_p = null;
+		if (((step.actions.length == 0) || (((t4175_p = step.actions[0]) != null) && ((((t4176_p = t4175_p.kind) == 1) || (t4176_p == 4)) || (t4176_p == 9)))) || (((t4177_p = step.actions[0].state) != null) && (t4177_p!.all == true))) {
 			return AnimationReader.stepLabel(number);
 		}
 		AnimationReaderActionDraft? noted = null;
 		AnimationReaderStateDraft? notedState = null;
 		String? note = null;
-		int t4166_p;
-		if ((((((noted = step.actions[0]) != null) && (((((((t4166_p = noted!.kind) == 11) || (t4166_p == 12)) || (t4166_p == 13)) || (t4166_p == 30)) || (t4166_p == 31)) || (t4166_p == 32))) && ((notedState = noted!.state) != null)) && ((note = notedState!.text) != null)) && (!CharIsWhiteSpace.isNullOrWhiteSpace(note!))) {
+		int t4180_p;
+		if ((((((noted = step.actions[0]) != null) && (((((((t4180_p = noted!.kind) == 11) || (t4180_p == 12)) || (t4180_p == 13)) || (t4180_p == 30)) || (t4180_p == 31)) || (t4180_p == 32))) && ((notedState = noted!.state) != null)) && ((note = notedState!.text) != null)) && (!CharIsWhiteSpace.isNullOrWhiteSpace(note!))) {
 			return note!;
 		}
 		AnimationReaderActionDraft? lit = null;
@@ -4437,32 +4553,32 @@ final class AnimationReader {
 		if (((((lit = step.actions[0]) != null) && (lit!.kind == 2)) && ((litState = lit!.state) != null)) && ((way = litState!.text) != null)) {
 			return way!;
 		}
-		ScopeElement t4178_p;
-		ScopeElement t4179_p;
-		List<ScopeElement> t4177_p;
-		AnimationReaderTargetDraft t4176_p;
-		List<AnimationReaderTargetDraft> t4175_p;
-		AnimationReaderActionDraft t4173_p;
-		if ((((t4173_p = step.actions[0]) != null) && (t4173_p.kind == 13)) && (((t4175_p = t4173_p.targets) != null) && ((t4175_p.length == 1) && (((t4176_p = t4175_p[0]) != null) && (((t4177_p = t4176_p.elements) != null) && (((t4177_p.length == 2) && ((identical(t4178_p = t4177_p[0], t4178_p)) || true)) && ((identical(t4179_p = t4177_p[1], t4179_p)) || true))))))) {
-			return "${t4178_p.label} \u2192 ${t4179_p.label}";
+		ScopeElement t4192_p;
+		ScopeElement t4193_p;
+		List<ScopeElement> t4191_p;
+		AnimationReaderTargetDraft t4190_p;
+		List<AnimationReaderTargetDraft> t4189_p;
+		AnimationReaderActionDraft t4187_p;
+		if ((((t4187_p = step.actions[0]) != null) && (t4187_p.kind == 13)) && (((t4189_p = t4187_p.targets) != null) && ((t4189_p.length == 1) && (((t4190_p = t4189_p[0]) != null) && (((t4191_p = t4190_p.elements) != null) && (((t4191_p.length == 2) && ((identical(t4192_p = t4191_p[0], t4192_p)) || true)) && ((identical(t4193_p = t4191_p[1], t4193_p)) || true))))))) {
+			return "${t4192_p.label} \u2192 ${t4193_p.label}";
 		}
 		AnimationReaderActionDraft? machine = null;
 		ScopeRoute? route = null;
-		int t4181_p;
-		if ((((machine = step.actions[0]) != null) && (((t4181_p = machine!.kind) == 27) || (t4181_p == 28))) && ((route = machine!.targets[0].route) != null)) {
+		int t4195_p;
+		if ((((machine = step.actions[0]) != null) && (((t4195_p = machine!.kind) == 27) || (t4195_p == 28))) && ((route = machine!.targets[0].route) != null)) {
 			String? reason = null;
 			String? name = null;
 			return (((reason = (machine!.state == null) ? null : machine!.state!.text) != null) && (!CharIsWhiteSpace.isNullOrWhiteSpace(reason!))) ? reason! : ((((route!.hops.length == 1) && (machine!.kind == 27)) && ((name = AnimationReader.event(route!.hops[0])) != null)) ? name! : "${route!.first.label} \u2192 ${route!.last.label}");
 		}
 		AnimationReaderTargetDraft target = step.actions[0].targets[0];
 		ScopeElement element = target.elements[0];
-		(String?, String?) t4185_t = target.ends;
-		String? ends_1 = t4185_t.$1;
-		String? ends_2 = t4185_t.$2;
+		(String?, String?) t4199_t = target.ends;
+		String? ends_1 = t4199_t.$1;
+		String? ends_2 = t4199_t.$2;
 		String? from = null;
 		String? to = null;
-		int t4186_p = 0;
-		String label = ((((element.label.length == 0) || (((t4186_p = step.actions[0].kind) == 18) || (t4186_p == 19))) && ((from = ends_1) != null)) && ((to = ends_2) != null)) ? "${this.nodeLabel(from!)} \u2192 ${this.nodeLabel(to!)}" : (CharIsWhiteSpace.isNullOrWhiteSpace(element.label) ? (this._scope.captionOf(element) ?? "") : element.label);
+		int t4200_p = 0;
+		String label = ((((element.label.length == 0) || (((t4200_p = step.actions[0].kind) == 18) || (t4200_p == 19))) && ((from = ends_1) != null)) && ((to = ends_2) != null)) ? "${this.nodeLabel(from!)} \u2192 ${this.nodeLabel(to!)}" : (CharIsWhiteSpace.isNullOrWhiteSpace(element.label) ? (this._scope.captionOf(element) ?? "") : element.label);
 		return CharIsWhiteSpace.isNullOrWhiteSpace(label) ? AnimationReader.stepLabel(number) : label;
 	}
 
@@ -4473,10 +4589,10 @@ final class AnimationReader {
 	List<AnimationReaderGeneratedTrack> kept(List<AnimationReaderGeneratedTrack> generated, List<AnimationReaderNode?> lists) {
 		List<MermaidValue> tracks = <MermaidValue>[];
 		bool authored = false;
-		List<AnimationReaderNode?> t4189_l = lists;
-		int t4190_n = t4189_l.length;
-		for (int t4191_i = 0; t4191_i < t4190_n; t4191_i++) {
-			AnimationReaderNode? list = t4189_l[t4191_i];
+		List<AnimationReaderNode?> t4203_l = lists;
+		int t4204_n = t4203_l.length;
+		for (int t4205_i = 0; t4205_i < t4204_n; t4205_i++) {
+			AnimationReaderNode? list = t4203_l[t4205_i];
 			{
 				if (list != null) {
 					authored = true;
@@ -4488,10 +4604,10 @@ final class AnimationReader {
 			return generated;
 		}
 		List<(int, Set<AnimationElement>)> own = <(int, Set<AnimationElement>)>[];
-		List<MermaidValue> t4192_l = tracks;
-		int t4193_n = t4192_l.length;
-		for (int t4194_i = 0; t4194_i < t4193_n; t4194_i++) {
-			MermaidValue track = t4192_l[t4194_i];
+		List<MermaidValue> t4206_l = tracks;
+		int t4207_n = t4206_l.length;
+		for (int t4208_i = 0; t4208_i < t4207_n; t4208_i++) {
+			MermaidValue track = t4206_l[t4208_i];
 			{
 				MermaidValue? target = null;
 				String? text = null;
@@ -4514,10 +4630,10 @@ final class AnimationReader {
 			}
 		}
 		List<AnimationReaderGeneratedTrack> kept = <AnimationReaderGeneratedTrack>[];
-		List<AnimationReaderGeneratedTrack> t4198_l = generated;
-		int t4199_n = t4198_l.length;
-		for (int t4200_i = 0; t4200_i < t4199_n; t4200_i++) {
-			AnimationReaderGeneratedTrack g = t4198_l[t4200_i];
+		List<AnimationReaderGeneratedTrack> t4212_l = generated;
+		int t4213_n = t4212_l.length;
+		for (int t4214_i = 0; t4214_i < t4213_n; t4214_i++) {
+			AnimationReaderGeneratedTrack g = t4212_l[t4214_i];
 			{
 				if (!own.any(((int, Set<AnimationElement>) o) => (o.$1 == g.property) && AnimationReader.holdsHashSetIReadOnlyList(o.$2, g.elements))) {
 					kept.add(g);
@@ -4528,10 +4644,10 @@ final class AnimationReader {
 	}
 
 	static bool holdsHashSetIReadOnlyList(Set<AnimationElement> all, List<AnimationElement> elements) {
-		List<AnimationElement> t4201_l = elements;
-		int t4202_n = t4201_l.length;
-		for (int t4203_i = 0; t4203_i < t4202_n; t4203_i++) {
-			AnimationElement element = t4201_l[t4203_i];
+		List<AnimationElement> t4215_l = elements;
+		int t4216_n = t4215_l.length;
+		for (int t4217_i = 0; t4217_i < t4216_n; t4217_i++) {
+			AnimationElement element = t4215_l[t4217_i];
 			{
 				if (!all.contains(element)) {
 					return false;
@@ -4543,10 +4659,10 @@ final class AnimationReader {
 
 	static List<MermaidValue> valuesList(List<AnimationReaderGeneratedTrack> tracks) {
 		List<MermaidValue> values = <MermaidValue>[];
-		List<AnimationReaderGeneratedTrack> t4204_l = tracks;
-		int t4205_n = t4204_l.length;
-		for (int t4206_i = 0; t4206_i < t4205_n; t4206_i++) {
-			AnimationReaderGeneratedTrack track = t4204_l[t4206_i];
+		List<AnimationReaderGeneratedTrack> t4218_l = tracks;
+		int t4219_n = t4218_l.length;
+		for (int t4220_i = 0; t4220_i < t4219_n; t4220_i++) {
+			AnimationReaderGeneratedTrack track = t4218_l[t4220_i];
 			{
 				values.add(track.node.value);
 			}
@@ -4563,10 +4679,10 @@ final class AnimationReader {
 	}
 
 	static MermaidValue dash(double offset) {
-		Map<String, MermaidValue> t4207_new = <String, MermaidValue>{};
-		t4207_new["pattern"] = MermaidValue.fromItems(<MermaidValue>[MermaidValue.fromNumber(9.0), MermaidValue.fromNumber(5.0)]);
-		t4207_new["offset"] = MermaidValue.fromNumber(offset);
-		return MermaidValue.fromEntries(t4207_new);
+		Map<String, MermaidValue> t4221_new = <String, MermaidValue>{};
+		t4221_new["pattern"] = MermaidValue.fromItems(<MermaidValue>[MermaidValue.fromNumber(9.0), MermaidValue.fromNumber(5.0)]);
+		t4221_new["offset"] = MermaidValue.fromNumber(offset);
+		return MermaidValue.fromEntries(t4221_new);
 	}
 
 	static MermaidValue time(TimeSpan time) {
@@ -4635,9 +4751,9 @@ final class AnimationReader {
 
 	AnimationReaderExpansion? highlight(AnimationReaderExpansion? expansion, AnimationReaderNode highlights, AnimationReaderBlockParts parts) {
 		TimeSpan end = (expansion == null) ? TimeSpan.zero : expansion!.end;
-		TimeSpan? t4209_p;
-		if (((t4209_p = this._duration) != null) && TimeSpan.greaterThan(t4209_p!, end)) {
-			end = t4209_p!;
+		TimeSpan? t4223_p;
+		if (((t4223_p = this._duration) != null) && TimeSpan.greaterThan(t4223_p!, end)) {
+			end = t4223_p!;
 		}
 		if (TimeSpan.lessThanOrEqual(end, TimeSpan.zero)) {
 			end = AnimationReader.HighlightLoop;
@@ -4662,37 +4778,37 @@ final class AnimationReader {
 			if (((lit.length > before) && (caption == null)) && (!CharIsWhiteSpace.isNullOrWhiteSpace(read))) {
 				caption = read!;
 			}
-			bool? t4210_p = null;
-			if (fromPoint && ((t4210_p = roleShown[0]) != null)) {
-				pointRoleShown |= t4210_p!;
-				pointRoleUnshown |= !t4210_p!;
+			bool? t4224_p = null;
+			if (fromPoint && ((t4224_p = roleShown[0]) != null)) {
+				pointRoleShown |= t4224_p!;
+				pointRoleUnshown |= !t4224_p!;
 			}
 		}
-		AnimationReaderNode? t4211_p;
-		if ((((t4211_p = parts.roleNode) != null) && pointRoleUnshown) && (!pointRoleShown)) {
-			this.report(6, t4211_p!, "a pie's slice is pulled out rather than ringed, so 'as' shows nothing on it: remove as", null, true);
+		AnimationReaderNode? t4225_p;
+		if ((((t4225_p = parts.roleNode) != null) && pointRoleUnshown) && (!pointRoleShown)) {
+			this.report(6, t4225_p!, "a pie's slice is pulled out rather than ringed, so 'as' shows nothing on it: remove as", null, true);
 		}
 		if (lit.length == 0) {
 			return expansion;
 		}
 		if (expansion == null) {
-			List<AnimationReaderNode> t4213_c;
+			List<AnimationReaderNode> t4227_c;
 			if (caption == null) {
-				t4213_c = <AnimationReaderNode>[];
+				t4227_c = <AnimationReaderNode>[];
 			} else {
-				Map<String, MermaidValue> t4212_new = <String, MermaidValue>{};
-				t4212_new["at"] = AnimationReader.time(end);
-				t4212_new["label"] = MermaidValue.fromString(caption!);
-				t4213_c = <AnimationReaderNode>[AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(MermaidValue.fromEntries(t4212_new), highlights.span, highlights.path, YamlSpan())];
+				Map<String, MermaidValue> t4226_new = <String, MermaidValue>{};
+				t4226_new["at"] = AnimationReader.time(end);
+				t4226_new["label"] = MermaidValue.fromString(caption!);
+				t4227_c = <AnimationReaderNode>[AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(MermaidValue.fromEntries(t4226_new), highlights.span, highlights.path, YamlSpan())];
 			}
-			List<AnimationReaderNode> marks = t4213_c;
+			List<AnimationReaderNode> marks = t4227_c;
 			return AnimationReaderExpansion(lit, marks, TimeSpan.zero, 0, end);
 		}
 		List<AnimationReaderGeneratedTrack> kept = <AnimationReaderGeneratedTrack>[];
-		List<AnimationReaderGeneratedTrack> t4214_l = expansion!.tracks;
-		int t4215_n = t4214_l.length;
-		for (int t4216_i = 0; t4216_i < t4215_n; t4216_i++) {
-			AnimationReaderGeneratedTrack g = t4214_l[t4216_i];
+		List<AnimationReaderGeneratedTrack> t4228_l = expansion!.tracks;
+		int t4229_n = t4228_l.length;
+		for (int t4230_i = 0; t4230_i < t4229_n; t4230_i++) {
+			AnimationReaderGeneratedTrack g = t4228_l[t4230_i];
 			{
 				if (!lit.any((AnimationReaderGeneratedTrack h) => ((h.property != 7) && (h.property == g.property)) && AnimationReader.holdsIReadOnlyListIReadOnlyList(h.elements, g.elements))) {
 					kept.add(g);
@@ -4700,21 +4816,21 @@ final class AnimationReader {
 			}
 		}
 		listAddRange(kept, lit);
-		AnimationReaderExpansion t4217_new = expansion!.copy();
-		t4217_new.tracks = kept;
-		return t4217_new;
+		AnimationReaderExpansion t4231_new = expansion!.copy();
+		t4231_new.tracks = kept;
+		return t4231_new;
 	}
 
 	String? readHighlightAnimationReaderNodeTimeSpanTimeSpanIntListHashSetBoolOutNullableBool(AnimationReaderNode item, TimeSpan intro, TimeSpan end, int cycles, List<AnimationReaderGeneratedTrack> lit, Set<(String, int)> taken, bool fromPoint, List<bool?> roleShown) {
 		roleShown[0] = null;
 		MermaidValue? picked = null;
-		String t4220_p;
-		if ((((picked = item.value) != null) && (picked!.kind == 3)) && (((t4220_p = picked!.string) == "biggest") || (t4220_p == "lowest"))) {
-			AnimationReaderNode t4221_new = item.copy();
-			Map<String, MermaidValue> t4222_new = <String, MermaidValue>{};
-			t4222_new[picked!.string] = MermaidValue.fromString("true");
-			t4221_new.value = MermaidValue.fromEntries(t4222_new);
-			item = t4221_new;
+		String t4234_p;
+		if ((((picked = item.value) != null) && (picked!.kind == 3)) && (((t4234_p = picked!.string) == "biggest") || (t4234_p == "lowest"))) {
+			AnimationReaderNode t4235_new = item.copy();
+			Map<String, MermaidValue> t4236_new = <String, MermaidValue>{};
+			t4236_new[picked!.string] = MermaidValue.fromString("true");
+			t4235_new.value = MermaidValue.fromEntries(t4236_new);
+			item = t4235_new;
 		}
 		if (item.value.kind != 5) {
 			this.report(5, item, "${AnimationReader.describe(item.value)} is not a highlight: write node, path or flow and a target, such as flow: A -> B -> C", null, false);
@@ -4724,30 +4840,30 @@ final class AnimationReader {
 		AnimationReaderNode target = AnimationReaderNode();
 		int? role = null;
 		AnimationReaderNode roleNode = AnimationReaderNode();
-		List<(String, AnimationReaderNode)> t4223_l = this.entries(item);
-		int t4224_n = t4223_l.length;
-		for (int t4225_i = 0; t4225_i < t4224_n; t4225_i++) {
-			(String, AnimationReaderNode) t4226_e = t4223_l[t4225_i];
-			String key = t4226_e.$1;
-			AnimationReaderNode node = t4226_e.$2;
+		List<(String, AnimationReaderNode)> t4237_l = this.entries(item);
+		int t4238_n = t4237_l.length;
+		for (int t4239_i = 0; t4239_i < t4238_n; t4239_i++) {
+			(String, AnimationReaderNode) t4240_e = t4237_l[t4239_i];
+			String key = t4240_e.$1;
+			AnimationReaderNode node = t4240_e.$2;
 			{
-				String t4227_s = key!;
-				if ((((t4227_s == "node") || (t4227_s == "path")) || (t4227_s == "flow")) && (kind == null)) {
-					String t4228_d = key!;
-					AnimationReaderNode t4229_d = node;
-					kind = t4228_d;
-					target = t4229_d;
-				} else if (((t4227_s == "node") || (t4227_s == "path")) || (t4227_s == "flow")) {
+				String t4241_s = key!;
+				if ((((t4241_s == "node") || (t4241_s == "path")) || (t4241_s == "flow")) && (kind == null)) {
+					String t4242_d = key!;
+					AnimationReaderNode t4243_d = node;
+					kind = t4242_d;
+					target = t4243_d;
+				} else if (((t4241_s == "node") || (t4241_s == "path")) || (t4241_s == "flow")) {
 					this.report(5, node, "a highlight is one of node, path or flow, and this one is already ${kind!}: write ${key!} as a highlight of its own", null, true);
-				} else if (t4227_s == "as") {
+				} else if (t4241_s == "as") {
 					role = this.readRole(node, "a highlight");
 					roleNode = node;
-				} else if (((t4227_s == "biggest") || (t4227_s == "lowest")) && ((kind == null) && (this.ranked(key!).length > 0))) {
-					String t4230_d = key!;
-					AnimationReaderNode t4231_d = node;
-					kind = t4230_d;
-					target = t4231_d;
-				} else if ((t4227_s == "biggest") || (t4227_s == "lowest")) {
+				} else if (((t4241_s == "biggest") || (t4241_s == "lowest")) && ((kind == null) && (this.ranked(key!).length > 0))) {
+					String t4244_d = key!;
+					AnimationReaderNode t4245_d = node;
+					kind = t4244_d;
+					target = t4245_d;
+				} else if ((t4241_s == "biggest") || (t4241_s == "lowest")) {
 					this.report(4, node, "the ${this._scope.typeName} diagram has no data for ${key!} to pick: write node, path or flow", null, true);
 					kind = kind ?? key!;
 				} else {
@@ -4759,25 +4875,25 @@ final class AnimationReader {
 			this.report(5, item, "a highlight names node, path or flow: write node: API, path: A -> B or flow: A -> B", null, false);
 			return null;
 		}
-		String t4232_p;
-		if ((((t4232_p = kind!) == "biggest") || (t4232_p == "lowest")) && (this.ranked(kind!).length == 0)) {
+		String t4246_p;
+		if ((((t4246_p = kind!) == "biggest") || (t4246_p == "lowest")) && (this.ranked(kind!).length == 0)) {
 			return null;
 		}
 		TimeSpan loop = TimeSpan.subtraction(end, intro);
 		void lightPath(List<AnimationReaderTargetDraft> hops) {
-			List<AnimationReaderTargetDraft> t4233_l = hops;
-			int t4234_n = t4233_l.length;
-			for (int t4235_i = 0; t4235_i < t4234_n; t4235_i++) {
-				AnimationReaderTargetDraft hop = t4233_l[t4235_i];
+			List<AnimationReaderTargetDraft> t4247_l = hops;
+			int t4248_n = t4247_l.length;
+			for (int t4249_i = 0; t4249_i < t4248_n; t4249_i++) {
+				AnimationReaderTargetDraft hop = t4247_l[t4249_i];
 				{
 					AnimationReader.lit(hop, 8, target, taken, lit, (AnimationReaderTrackBuilder b) => b.key(TimeSpan.zero, AnimationReader.roleValue(role ?? 3), null));
 				}
 			}
 			List<AnimationReaderTargetDraft> sheen = <AnimationReaderTargetDraft>[];
-			List<AnimationReaderTargetDraft> t4236_l = hops;
-			int t4237_n = t4236_l.length;
-			for (int t4238_i = 0; t4238_i < t4237_n; t4238_i++) {
-				AnimationReaderTargetDraft hop = t4236_l[t4238_i];
+			List<AnimationReaderTargetDraft> t4250_l = hops;
+			int t4251_n = t4250_l.length;
+			for (int t4252_i = 0; t4252_i < t4251_n; t4252_i++) {
+				AnimationReaderTargetDraft hop = t4250_l[t4252_i];
 				{
 					if (taken.add((hop.target, 7))) {
 						sheen.add(hop);
@@ -4785,13 +4901,13 @@ final class AnimationReader {
 				}
 			}
 			for (int k = 0; (k < cycles) && (sheen.length > 0); k++) {
-				(TimeSpan, TimeSpan) t4239_t = AnimationReader.part(intro, loop, k, cycles);
-				TimeSpan start = t4239_t.$1;
-				TimeSpan length = t4239_t.$2;
+				(TimeSpan, TimeSpan) t4253_t = AnimationReader.part(intro, loop, k, cycles);
+				TimeSpan start = t4253_t.$1;
+				TimeSpan length = t4253_t.$2;
 				for (int h = 0; h < sheen.length; h++) {
-					(TimeSpan, TimeSpan) t4240_t = AnimationReader.part(start, length, h, sheen.length);
-					TimeSpan begin = t4240_t.$1;
-					TimeSpan span = t4240_t.$2;
+					(TimeSpan, TimeSpan) t4254_t = AnimationReader.part(start, length, h, sheen.length);
+					TimeSpan begin = t4254_t.$1;
+					TimeSpan span = t4254_t.$2;
 					AnimationReaderGeneratedTrack? track = null;
 					if ((track = AnimationReader.travelBuilder(sheen[h], target, begin, span, false, AnimationReader.add(start, length), true, null, null, 0, null, null).toTrack()) != null) {
 						lit.add(track!);
@@ -4803,8 +4919,8 @@ final class AnimationReader {
 		bool pullsOnly = false;
 		bool lights = false;
 		String? way = null;
-		String t4242_s = kind!;
-		if (((t4242_s == "node") || (t4242_s == "biggest")) || (t4242_s == "lowest")) {
+		String t4256_s = kind!;
+		if (((t4256_s == "node") || (t4256_s == "biggest")) || (t4256_s == "lowest")) {
 			List<AnimationReaderTargetDraft> drafts = (kind! == "node") ? this.readTargets(target, "node", null) : this.rankedTargets(kind!, false);
 			if (kind! != "node") {
 				listAddRange(ringed, this.ranked(kind!));
@@ -4812,19 +4928,19 @@ final class AnimationReader {
 				lights |= links.length > 0;
 				lightPath(links);
 			}
-			List<AnimationReaderTargetDraft> t4243_l = drafts;
-			int t4244_n = t4243_l.length;
-			for (int t4245_i = 0; t4245_i < t4244_n; t4245_i++) {
-				AnimationReaderTargetDraft draft = t4243_l[t4245_i];
+			List<AnimationReaderTargetDraft> t4257_l = drafts;
+			int t4258_n = t4257_l.length;
+			for (int t4259_i = 0; t4259_i < t4258_n; t4259_i++) {
+				AnimationReaderTargetDraft draft = t4257_l[t4259_i];
 				{
 					List<ScopeElement> ringable = <ScopeElement>[];
-					List<ScopeElement> t4246_l = draft.elements;
-					int t4247_n = t4246_l.length;
-					for (int t4248_i = 0; t4248_i < t4247_n; t4248_i++) {
-						ScopeElement e = t4246_l[t4248_i];
+					List<ScopeElement> t4260_l = draft.elements;
+					int t4261_n = t4260_l.length;
+					for (int t4262_i = 0; t4262_i < t4261_n; t4262_i++) {
+						ScopeElement e = t4260_l[t4262_i];
 						{
-							int t4249_p;
-							if ((((t4249_p = e.element.kind) == 0) || (t4249_p == 1)) || (t4249_p == 3)) {
+							int t4263_p;
+							if ((((t4263_p = e.element.kind) == 0) || (t4263_p == 1)) || (t4263_p == 3)) {
 								ringable.add(e);
 							}
 						}
@@ -4838,10 +4954,10 @@ final class AnimationReader {
 						listAddRange(ringed, nodes.elements);
 					}
 					List<ScopeElement> lightable = <ScopeElement>[];
-					List<ScopeElement> t4250_l = nodes.elements;
-					int t4251_n = t4250_l.length;
-					for (int t4252_i = 0; t4252_i < t4251_n; t4252_i++) {
-						ScopeElement e = t4250_l[t4252_i];
+					List<ScopeElement> t4264_l = nodes.elements;
+					int t4265_n = t4264_l.length;
+					for (int t4266_i = 0; t4266_i < t4265_n; t4266_i++) {
+						ScopeElement e = t4264_l[t4266_i];
 						{
 							if (e.pullOnly) {
 								pullsOnly = true;
@@ -4852,15 +4968,15 @@ final class AnimationReader {
 					}
 					if (lightable.any((ScopeElement e) => AnimationReader.takes(e.element.kind, 8))) {
 						lights = true;
-						AnimationReaderTargetDraft t4253_new = nodes.copy();
-						t4253_new.elements = lightable;
-						AnimationReader.lit(t4253_new, 8, target, taken, lit, (AnimationReaderTrackBuilder b) => b.key(TimeSpan.zero, AnimationReader.roleValue(role ?? 3), null));
+						AnimationReaderTargetDraft t4267_new = nodes.copy();
+						t4267_new.elements = lightable;
+						AnimationReader.lit(t4267_new, 8, target, taken, lit, (AnimationReaderTrackBuilder b) => b.key(TimeSpan.zero, AnimationReader.roleValue(role ?? 3), null));
 					}
 					List<ScopeElement> still = <ScopeElement>[];
-					List<ScopeElement> t4254_l = nodes.elements;
-					int t4255_n = t4254_l.length;
-					for (int t4256_i = 0; t4256_i < t4255_n; t4256_i++) {
-						ScopeElement e = t4254_l[t4256_i];
+					List<ScopeElement> t4268_l = nodes.elements;
+					int t4269_n = t4268_l.length;
+					for (int t4270_i = 0; t4270_i < t4269_n; t4270_i++) {
+						ScopeElement e = t4268_l[t4270_i];
 						{
 							if ((e.element.kind != 3) && (e.pull == null)) {
 								still.add(e);
@@ -4872,31 +4988,31 @@ final class AnimationReader {
 					AnimationReader.lit(breathing, 2, target, taken, lit, (AnimationReaderTrackBuilder b) {
 						b.key(intro, MermaidValue.fromNumber(1.0), null);
 						for (int k = 0; k < cycles; k++) {
-							(TimeSpan, TimeSpan) t4257_t = AnimationReader.part(intro, loop, k, cycles);
-							TimeSpan start = t4257_t.$1;
-							TimeSpan length = t4257_t.$2;
+							(TimeSpan, TimeSpan) t4271_t = AnimationReader.part(intro, loop, k, cycles);
+							TimeSpan start = t4271_t.$1;
+							TimeSpan length = t4271_t.$2;
 							b.key(AnimationReader.add(start, AnimationReader.half(length)), MermaidValue.fromNumber(1.05), "ease-in-out");
 							b.key(AnimationReader.add(start, length), MermaidValue.fromNumber(1.0), "ease-in-out");
 						}
 					});
-					List<ScopeElement> t4258_l = nodes.elements;
-					int t4259_n = t4258_l.length;
-					for (int t4260_i = 0; t4260_i < t4259_n; t4260_i++) {
-						ScopeElement pulled = t4258_l[t4260_i];
+					List<ScopeElement> t4272_l = nodes.elements;
+					int t4273_n = t4272_l.length;
+					for (int t4274_i = 0; t4274_i < t4273_n; t4274_i++) {
+						ScopeElement pulled = t4272_l[t4274_i];
 						{
-							(double, double)? t4261_p;
-							if ((t4261_p = pulled.pull) == null) {
+							(double, double)? t4275_p;
+							if ((t4275_p = pulled.pull) == null) {
 								continue;
 							}
-							(double, double) t4262_t = t4261_p!;
-							double x = t4262_t.$1;
-							double y = t4262_t.$2;
+							(double, double) t4276_t = t4275_p!;
+							double x = t4276_t.$1;
+							double y = t4276_t.$2;
 							AnimationReader.lit(AnimationReaderTargetDraft(AnimationReader.targetOf(pulled), <ScopeElement>[pulled], null, 0, false), 1, target, taken, lit, (AnimationReaderTrackBuilder b) {
 								b.key(intro, AnimationReader.point(0.0, 0.0), null);
 								for (int k = 0; k < cycles; k++) {
-									(TimeSpan, TimeSpan) t4263_t = AnimationReader.part(intro, loop, k, cycles);
-									TimeSpan start = t4263_t.$1;
-									TimeSpan length = t4263_t.$2;
+									(TimeSpan, TimeSpan) t4277_t = AnimationReader.part(intro, loop, k, cycles);
+									TimeSpan start = t4277_t.$1;
+									TimeSpan length = t4277_t.$2;
 									b.key(AnimationReader.add(start, AnimationReader.half(length)), AnimationReader.point(MathRound.roundDoubleInt(x * 10.0, 3), MathRound.roundDoubleInt(y * 10.0, 3)), "ease-in-out");
 									b.key(AnimationReader.add(start, length), AnimationReader.point(0.0, 0.0), "ease-in-out");
 								}
@@ -4905,21 +5021,21 @@ final class AnimationReader {
 					}
 				}
 			}
-		} else if (t4242_s == "path") {
+		} else if (t4256_s == "path") {
 			List<AnimationReaderTargetDraft> path = this.readTargets(target, "path", 3);
 			way = this.way(path);
 			lightPath(path);
 		} else {
 			List<AnimationReaderTargetDraft> flow = this.readTargets(target, "flow", 4);
 			way = this.way(flow);
-			List<AnimationReaderTargetDraft> t4264_l = flow;
-			int t4265_n = t4264_l.length;
-			for (int t4266_i = 0; t4266_i < t4265_n; t4266_i++) {
-				AnimationReaderTargetDraft hop = t4264_l[t4266_i];
+			List<AnimationReaderTargetDraft> t4278_l = flow;
+			int t4279_n = t4278_l.length;
+			for (int t4280_i = 0; t4280_i < t4279_n; t4280_i++) {
+				AnimationReaderTargetDraft hop = t4278_l[t4280_i];
 				{
-					int? t4267_p;
-					if ((t4267_p = role) != null) {
-						AnimationReader.lit(hop, 8, target, taken, lit, (AnimationReaderTrackBuilder b) => b.key(TimeSpan.zero, AnimationReader.roleValue(t4267_p!), null));
+					int? t4281_p;
+					if ((t4281_p = role) != null) {
+						AnimationReader.lit(hop, 8, target, taken, lit, (AnimationReaderTrackBuilder b) => b.key(TimeSpan.zero, AnimationReader.roleValue(t4281_p!), null));
 					}
 					double patterns = math.max(1.0, MathRound.roundDouble((45.0 * loop.totalSeconds) / 14.0));
 					AnimationReader.lit(hop, 6, target, taken, lit, (AnimationReaderTrackBuilder b) {
@@ -4940,10 +5056,10 @@ final class AnimationReader {
 		}
 		List<String> labels = <String>[];
 		Set<String> seen = <String>{};
-		List<ScopeElement> t4268_l = ringed;
-		int t4269_n = t4268_l.length;
-		for (int t4270_i = 0; t4270_i < t4269_n; t4270_i++) {
-			ScopeElement element = t4268_l[t4270_i];
+		List<ScopeElement> t4282_l = ringed;
+		int t4283_n = t4282_l.length;
+		for (int t4284_i = 0; t4284_i < t4283_n; t4284_i++) {
+			ScopeElement element = t4282_l[t4284_i];
 			{
 				String label = this.pickedLabel(element);
 				if ((label.length > 0) && seen.add(label)) {
@@ -4972,8 +5088,8 @@ final class AnimationReader {
 	}
 
 	static bool isLink(ScopeElement element) {
-		int t4271_p;
-		return ((t4271_p = element.element.kind) == 2) || (t4271_p == 4);
+		int t4285_p;
+		return ((t4285_p = element.element.kind) == 2) || (t4285_p == 4);
 	}
 
 	List<ScopeElement> ranked(String kind) {
@@ -4982,10 +5098,10 @@ final class AnimationReader {
 
 	List<AnimationReaderTargetDraft> rankedTargets(String kind, bool links) {
 		List<AnimationReaderTargetDraft> targets = <AnimationReaderTargetDraft>[];
-		List<ScopeElement> t4272_l = this.ranked(kind);
-		int t4273_n = t4272_l.length;
-		for (int t4274_i = 0; t4274_i < t4273_n; t4274_i++) {
-			ScopeElement e = t4272_l[t4274_i];
+		List<ScopeElement> t4286_l = this.ranked(kind);
+		int t4287_n = t4286_l.length;
+		for (int t4288_i = 0; t4288_i < t4287_n; t4288_i++) {
+			ScopeElement e = t4286_l[t4288_i];
 			{
 				if (AnimationReader.isLink(e) == links) {
 					targets.add(AnimationReaderTargetDraft(AnimationReader.targetOf(e), <ScopeElement>[e], null, 0, false));
@@ -4996,16 +5112,16 @@ final class AnimationReader {
 	}
 
 	static bool holdsIReadOnlyListIReadOnlyList(List<AnimationElement> all, List<AnimationElement> elements) {
-		List<AnimationElement> t4275_l = elements;
-		int t4276_n = t4275_l.length;
-		for (int t4277_i = 0; t4277_i < t4276_n; t4277_i++) {
-			AnimationElement element = t4275_l[t4277_i];
+		List<AnimationElement> t4289_l = elements;
+		int t4290_n = t4289_l.length;
+		for (int t4291_i = 0; t4291_i < t4290_n; t4291_i++) {
+			AnimationElement element = t4289_l[t4291_i];
 			{
 				bool held = false;
-				List<AnimationElement> t4278_l = all;
-				int t4279_n = t4278_l.length;
-				for (int t4280_i = 0; t4280_i < t4279_n; t4280_i++) {
-					AnimationElement other = t4278_l[t4280_i];
+				List<AnimationElement> t4292_l = all;
+				int t4293_n = t4292_l.length;
+				for (int t4294_i = 0; t4294_i < t4293_n; t4294_i++) {
+					AnimationElement other = t4292_l[t4294_i];
 					{
 						if (other == element) {
 							held = true;
@@ -5044,12 +5160,12 @@ final class AnimationReader {
 
 	bool walksScreen(AnimationReaderNode root) {
 		MermaidValue? preset = null;
-		bool t4285_b = this._scope.screen;
-		if (t4285_b) {
-			AnimationReaderNode? t4282_b = this.entry(root, "preset");
-			t4285_b = ((preset = (t4282_b == null) ? null : t4282_b!.value) != null) && (preset!.kind == 3);
+		bool t4299_b = this._scope.screen;
+		if (t4299_b) {
+			AnimationReaderNode? t4296_b = this.entry(root, "preset");
+			t4299_b = ((preset = (t4296_b == null) ? null : t4296_b!.value) != null) && (preset!.kind == 3);
 		}
-		return t4285_b && ((preset!.string == "walk") || ((preset!.string == "auto") && (((this._order == null) ? null : this._order!.auto()) == "walk")));
+		return t4299_b && ((preset!.string == "walk") || ((preset!.string == "auto") && (((this._order == null) ? null : this._order!.auto()) == "walk")));
 	}
 
 	List<AnimationReaderStepDraft> walkSteps(AnimationReaderNode node, Map<String, AnimationReaderNode> options) {
@@ -5079,10 +5195,10 @@ final class AnimationReader {
 			return steps;
 		}
 		List<ScreenControl> tabs = <ScreenControl>[];
-		List<ScreenControl> t4287_l = walk!.controls;
-		int t4288_n = t4287_l.length;
-		for (int t4289_i = 0; t4289_i < t4288_n; t4289_i++) {
-			ScreenControl control = t4287_l[t4289_i];
+		List<ScreenControl> t4301_l = walk!.controls;
+		int t4302_n = t4301_l.length;
+		for (int t4303_i = 0; t4303_i < t4302_n; t4303_i++) {
+			ScreenControl control = t4301_l[t4303_i];
 			{
 				if ((control.state == 0) && (!control.disabled)) {
 					tabs.add(control);
@@ -5099,67 +5215,67 @@ final class AnimationReader {
 		List<AnimationReaderNode?> onlyNode = List<AnimationReaderNode?>.filled(1, null);
 		if (dictionaryTryGetValue<String, AnimationReaderNode>(options, "only", onlyNode, AnimationReaderNode())) {
 			List<ScreenControl> kept = this.walkControls(onlyNode[0]!, "only", walk!);
-			visited = visited.where((ScreenControl x) => ListMembers.findIndex<ScreenControl>(kept, (ScreenControl t4290_e) => t4290_e == x) >= 0).toList();
+			visited = visited.where((ScreenControl x) => ListMembers.findIndex<ScreenControl>(kept, (ScreenControl t4304_e) => t4304_e == x) >= 0).toList();
 		}
 		List<AnimationReaderNode?> fromNode = List<AnimationReaderNode?>.filled(1, null);
-		ScreenControl t4292_p;
-		List<ScreenControl> t4291_p;
-		if ((dictionaryTryGetValue<String, AnimationReaderNode>(options, "from", fromNode, AnimationReaderNode())) && (((t4291_p = this.walkControls(fromNode[0]!, "from", walk!)) != null) && ((t4291_p.length >= 1) && ((identical(t4292_p = t4291_p[0], t4292_p)) || true)))) {
-			int at = ListMembers.findIndex<ScreenControl>(visited, (ScreenControl t4293_e) => t4293_e == t4292_p);
+		ScreenControl t4306_p;
+		List<ScreenControl> t4305_p;
+		if ((dictionaryTryGetValue<String, AnimationReaderNode>(options, "from", fromNode, AnimationReaderNode())) && (((t4305_p = this.walkControls(fromNode[0]!, "from", walk!)) != null) && ((t4305_p.length >= 1) && ((identical(t4306_p = t4305_p[0], t4306_p)) || true)))) {
+			int at = ListMembers.findIndex<ScreenControl>(visited, (ScreenControl t4307_e) => t4307_e == t4306_p);
 			visited = (at >= 0) ? ListMembers.getRange<ScreenControl>(visited, at, visited.length - at) : (<ScreenControl>[]);
 		}
 		ScreenControl? pressed = null;
 		if (!ordered) {
 			pressed = ListMembers.find<ScreenControl>(visited, (ScreenControl c) {
-				int t4294_p;
-				return (((t4294_p = c.kind) == 4) || (t4294_p == 5)) && c.primary;
+				int t4308_p;
+				return (((t4308_p = c.kind) == 4) || (t4308_p == 5)) && c.primary;
 			}) ?? ListMembers.findLast<ScreenControl>(visited, (ScreenControl c) => c.kind == 4);
 		}
-		List<ScreenControl> t4295_l = visited;
-		int t4296_n = t4295_l.length;
-		for (int t4297_i = 0; t4297_i < t4296_n; t4297_i++) {
-			ScreenControl control = t4295_l[t4297_i];
+		List<ScreenControl> t4309_l = visited;
+		int t4310_n = t4309_l.length;
+		for (int t4311_i = 0; t4311_i < t4310_n; t4311_i++) {
+			ScreenControl control = t4309_l[t4311_i];
 			{
-				int t4298_s;
-				bool acts = (((t4298_s = control.kind) == 0) || (t4298_s == 1)) ? (control.value != null) : (((t4298_s == 2) || (t4298_s == 3)) ? (control.value != null) : ordered);
+				int t4312_s;
+				bool acts = (((t4312_s = control.kind) == 0) || (t4312_s == 1)) ? (control.value != null) : (((t4312_s == 2) || (t4312_s == 3)) ? (control.value != null) : ordered);
 				if (!acts) {
 					continue;
 				}
-				int t4299_p;
-				bool type = ((t4299_p = control.kind) == 0) || (t4299_p == 1);
+				int t4313_p;
+				bool type = ((t4313_p = control.kind) == 0) || (t4313_p == 1);
 				AnimationReaderStateDraft controlState = AnimationReaderStateDraft();
 				controlState.text = control.value;
 				AnimationReaderActionDraft action = AnimationReaderActionDraft(type ? 36 : 37, node, this.targets(<ScopeElement>[control.element]), controlState, null);
-				steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[action], null));
+				steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[action], null, null));
 			}
 		}
 		if (pressed != null) {
-			steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(37, node, this.targets(<ScopeElement>[pressed!.element]), AnimationReaderStateDraft(), null)], null));
+			steps.add(AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[AnimationReaderActionDraft(37, node, this.targets(<ScopeElement>[pressed!.element]), AnimationReaderStateDraft(), null)], null, null));
 		}
 		if ((then != null) && (steps.length > 0)) {
-			AnimationReaderStepDraft shown = AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[], then!);
-			AnimationReaderStepDraft t4300_new = shown.copy();
-			t4300_new.duration = this.paced(this.reading(shown).totalSeconds);
-			steps.add(t4300_new);
+			AnimationReaderStepDraft shown = AnimationReaderStepDraft(node, null, null, <AnimationReaderActionDraft>[], then!, null);
+			AnimationReaderStepDraft t4314_new = shown.copy();
+			t4314_new.duration = this.paced(this.reading(shown).totalSeconds);
+			steps.add(t4314_new);
 		}
 		return steps;
 	}
 
 	List<ScreenControl> walkControls(AnimationReaderNode node, String name, ScreenWalk walk) {
 		List<ScreenControl> controls = <ScreenControl>[];
-		List<AnimationReaderTargetDraft> t4301_l = this.readTargets(node, name, null);
-		int t4302_n = t4301_l.length;
-		for (int t4303_i = 0; t4303_i < t4302_n; t4303_i++) {
-			AnimationReaderTargetDraft target = t4301_l[t4303_i];
+		List<AnimationReaderTargetDraft> t4315_l = this.readTargets(node, name, null);
+		int t4316_n = t4315_l.length;
+		for (int t4317_i = 0; t4317_i < t4316_n; t4317_i++) {
+			AnimationReaderTargetDraft target = t4315_l[t4317_i];
 			{
-				List<ScopeElement> t4304_l = target.elements;
-				int t4305_n = t4304_l.length;
-				for (int t4306_i = 0; t4306_i < t4305_n; t4306_i++) {
-					ScopeElement element = t4304_l[t4306_i];
+				List<ScopeElement> t4318_l = target.elements;
+				int t4319_n = t4318_l.length;
+				for (int t4320_i = 0; t4320_i < t4319_n; t4320_i++) {
+					ScopeElement element = t4318_l[t4320_i];
 					{
 						ScreenControl? control = null;
 						if (((control = walk.of(element.element)) != null) && (control!.state == 0)) {
-							if (!(ListMembers.findIndex<ScreenControl>(controls, (ScreenControl t4309_e) => t4309_e == control!) >= 0)) {
+							if (!(ListMembers.findIndex<ScreenControl>(controls, (ScreenControl t4323_e) => t4323_e == control!) >= 0)) {
 								controls.add(control!);
 							}
 						} else {
@@ -5173,9 +5289,9 @@ final class AnimationReader {
 	}
 
 	double? readPace(AnimationReaderNode node) {
-		double? t4310_p;
-		if ((((t4310_p = AnimationReader.number(node.value)) != null) && (t4310_p! > 0.0)) && (t4310_p! <= 100.0)) {
-			return t4310_p!;
+		double? t4324_p;
+		if ((((t4324_p = AnimationReader.number(node.value)) != null) && (t4324_p! > 0.0)) && (t4324_p! <= 100.0)) {
+			return t4324_p!;
 		}
 		this.report(5, node, "${AnimationReader.describe(node.value)} is not a pace: write a factor on every time above 0 and up to 100, such as 2 for twice as long", null, false);
 		return null;
@@ -5190,28 +5306,28 @@ final class AnimationReader {
 		} else {
 			items.add(node);
 		}
-		List<AnimationReaderNode> t4311_l = items;
-		int t4312_n = t4311_l.length;
-		for (int t4313_i = 0; t4313_i < t4312_n; t4313_i++) {
-			AnimationReaderNode item = t4311_l[t4313_i];
+		List<AnimationReaderNode> t4325_l = items;
+		int t4326_n = t4325_l.length;
+		for (int t4327_i = 0; t4327_i < t4326_n; t4327_i++) {
+			AnimationReaderNode item = t4325_l[t4327_i];
 			{
 				AnimationReaderNode? at = null;
 				String? text = null;
 				if (item.value.kind == 5) {
-					List<(String, AnimationReaderNode)> t4314_l = this.entries(item);
-					int t4315_n = t4314_l.length;
-					for (int t4316_i = 0; t4316_i < t4315_n; t4316_i++) {
-						(String, AnimationReaderNode) t4317_e = t4314_l[t4316_i];
-						String key = t4317_e.$1;
-						AnimationReaderNode value = t4317_e.$2;
+					List<(String, AnimationReaderNode)> t4328_l = this.entries(item);
+					int t4329_n = t4328_l.length;
+					for (int t4330_i = 0; t4330_i < t4329_n; t4330_i++) {
+						(String, AnimationReaderNode) t4331_e = t4328_l[t4330_i];
+						String key = t4331_e.$1;
+						AnimationReaderNode value = t4331_e.$2;
 						{
 							String? written = null;
-							String t4318_s = key!;
-							if (t4318_s == "at") {
+							String t4332_s = key!;
+							if (t4332_s == "at") {
 								at = value;
-							} else if ((t4318_s == "text") && ((written = AnimationReader.scalar(value.value)) != null)) {
+							} else if ((t4332_s == "text") && ((written = AnimationReader.scalar(value.value)) != null)) {
 								text = written!;
-							} else if (t4318_s == "text") {
+							} else if (t4332_s == "text") {
 								this.report(5, value, "${AnimationReader.describe(value.value)} is not a text: write what the control types, such as Alex Morgan", null, false);
 							} else {
 								this.report(5, value, "'${key!}' is not a key of type: write at and text", Suggestions.closest(key!, AnimationReader.TypeKeys.cast<String>()), true);
@@ -5221,8 +5337,8 @@ final class AnimationReader {
 				} else if (AnimationReader.scalar(item.value) != null) {
 					at = item;
 				}
-				AnimationReaderNode? t4320_p;
-				if ((t4320_p = at) == null) {
+				AnimationReaderNode? t4334_p;
+				if ((t4334_p = at) == null) {
 					this.report(5, item, "write type: and a field, or { at, text }, such as { at: Display name, text: Alex Morgan }", null, false);
 					continue;
 				}
@@ -5230,16 +5346,16 @@ final class AnimationReader {
 					this.report(5, item, "text: auto makes a value up, which is not built yet: write the text the control types", null, false);
 					continue;
 				}
-				List<AnimationReaderTargetDraft> t4321_l = this.readTargets(t4320_p!, "type", null);
-				int t4322_n = t4321_l.length;
-				for (int t4323_i = 0; t4323_i < t4322_n; t4323_i++) {
-					AnimationReaderTargetDraft target = t4321_l[t4323_i];
+				List<AnimationReaderTargetDraft> t4335_l = this.readTargets(t4334_p!, "type", null);
+				int t4336_n = t4335_l.length;
+				for (int t4337_i = 0; t4337_i < t4336_n; t4337_i++) {
+					AnimationReaderTargetDraft target = t4335_l[t4337_i];
 					{
 						ScopeElement element = target.elements[0];
 						ScreenControl? found = this.controlOf(element.element);
-						int t4324_p;
-						if (!((found != null) && (((t4324_p = found!.kind) == 0) || (t4324_p == 1)))) {
-							this.report(4, t4320_p!, "type writes in an input or a textarea, and ${this._scope.describe(element)} is not one: ${(found == null) ? "name a field" : "write press"}", null, false);
+						int t4338_p;
+						if (!((found != null) && (((t4338_p = found!.kind) == 0) || (t4338_p == 1)))) {
+							this.report(4, t4334_p!, "type writes in an input or a textarea, and ${this._scope.describe(element)} is not one: ${(found == null) ? "name a field" : "write press"}", null, false);
 							continue;
 						}
 						String? typed = null;
@@ -5247,9 +5363,9 @@ final class AnimationReader {
 							this.report(5, item, "${this._scope.describe(element)} has no value to type: write text, as type: { at: ${target.target}, text: Alex Morgan }", null, false);
 							continue;
 						}
-						AnimationReaderStateDraft t4326_new = AnimationReaderStateDraft();
-						t4326_new.text = typed!;
-						actions.add(AnimationReaderActionDraft(36, item, <AnimationReaderTargetDraft>[target], t4326_new, null));
+						AnimationReaderStateDraft t4340_new = AnimationReaderStateDraft();
+						t4340_new.text = typed!;
+						actions.add(AnimationReaderActionDraft(36, item, <AnimationReaderTargetDraft>[target], t4340_new, null));
 					}
 				}
 			}
@@ -5257,23 +5373,23 @@ final class AnimationReader {
 	}
 
 	void readPress(AnimationReaderNode node, List<AnimationReaderActionDraft> actions) {
-		List<AnimationReaderTargetDraft> t4327_l = this.readTargets(node, "press", null);
-		int t4328_n = t4327_l.length;
-		for (int t4329_i = 0; t4329_i < t4328_n; t4329_i++) {
-			AnimationReaderTargetDraft target = t4327_l[t4329_i];
+		List<AnimationReaderTargetDraft> t4341_l = this.readTargets(node, "press", null);
+		int t4342_n = t4341_l.length;
+		for (int t4343_i = 0; t4343_i < t4342_n; t4343_i++) {
+			AnimationReaderTargetDraft target = t4341_l[t4343_i];
 			{
 				ScopeElement element = target.elements[0];
 				ScreenControl? found = this.controlOf(element.element);
-				int t4330_p = 0;
-				if ((found == null) || (((t4330_p = found!.kind) == 0) || (t4330_p == 1))) {
+				int t4344_p = 0;
+				if ((found == null) || (((t4344_p = found!.kind) == 0) || (t4344_p == 1))) {
 					this.report(4, node, "press clicks a button, a link, a checkbox, a radio or a select, and ${this._scope.describe(element)} is not one: ${(found == null) ? "name a control" : "write type"}", null, false);
 					continue;
 				}
-				int t4331_s;
-				String? shows = ((t4331_s = found!.kind) == 2) ? "on" : ((t4331_s == 3) ? found!.value : null);
-				AnimationReaderStateDraft t4332_new = AnimationReaderStateDraft();
-				t4332_new.text = shows;
-				actions.add(AnimationReaderActionDraft(37, node, <AnimationReaderTargetDraft>[target], t4332_new, null));
+				int t4345_s;
+				String? shows = ((t4345_s = found!.kind) == 2) ? "on" : ((t4345_s == 3) ? found!.value : null);
+				AnimationReaderStateDraft t4346_new = AnimationReaderStateDraft();
+				t4346_new.text = shows;
+				actions.add(AnimationReaderActionDraft(37, node, <AnimationReaderTargetDraft>[target], t4346_new, null));
 			}
 		}
 	}
@@ -5285,15 +5401,15 @@ final class AnimationReader {
 
 	static bool walks(AnimationReaderStepDraft step) {
 		return step.actions.any((AnimationReaderActionDraft a) {
-			int t4333_p;
-			return ((t4333_p = a.kind) == 36) || (t4333_p == 37);
+			int t4347_p;
+			return ((t4347_p = a.kind) == 36) || (t4347_p == 37);
 		});
 	}
 
 	String? walkLabel(AnimationReaderStepDraft step) {
 		AnimationReaderActionDraft? action = null;
-		int t4335_p = 0;
-		if (((step.actions.length == 0) || (!(((action = step.actions[0]) != null) && (((t4335_p = action!.kind) == 36) || (t4335_p == 37))))) || (action!.targets.length == 0)) {
+		int t4349_p = 0;
+		if (((step.actions.length == 0) || (!(((action = step.actions[0]) != null) && (((t4349_p = action!.kind) == 36) || (t4349_p == 37))))) || (action!.targets.length == 0)) {
 			return null;
 		}
 		ScopeElement element = action!.targets[0].elements[0];
@@ -5302,8 +5418,8 @@ final class AnimationReader {
 			return "Press ${name}";
 		}
 		String text = ((action!.state == null) ? null : action!.state!.text) ?? "";
-		ScreenControl? t4336_p;
-		if (((t4336_p = this.controlOf(element.element)) != null) && (t4336_p!.password == true)) {
+		ScreenControl? t4350_p;
+		if (((t4350_p = this.controlOf(element.element)) != null) && (t4350_p!.password == true)) {
 			text = StringRepeat.repeat(8226, text.length);
 		}
 		return "Type ${text} in ${name}";
@@ -5329,19 +5445,19 @@ final class AnimationReader {
 			}
 			List<AnimationReaderWalkAct> acts = <AnimationReaderWalkAct>[];
 			TimeSpan t = TimeSpan.zero;
-			List<AnimationReaderActionDraft> t4338_l = steps[i].actions;
-			int t4339_n = t4338_l.length;
-			for (int t4340_i = 0; t4340_i < t4339_n; t4340_i++) {
-				AnimationReaderActionDraft action = t4338_l[t4340_i];
+			List<AnimationReaderActionDraft> t4352_l = steps[i].actions;
+			int t4353_n = t4352_l.length;
+			for (int t4354_i = 0; t4354_i < t4353_n; t4354_i++) {
+				AnimationReaderActionDraft action = t4352_l[t4354_i];
 				{
-					int t4341_p;
-					if (!(((t4341_p = action.kind) == 36) || (t4341_p == 37))) {
+					int t4355_p;
+					if (!(((t4355_p = action.kind) == 36) || (t4355_p == 37))) {
 						continue;
 					}
-					List<AnimationReaderTargetDraft> t4342_l = action.targets;
-					int t4343_n = t4342_l.length;
-					for (int t4344_i = 0; t4344_i < t4343_n; t4344_i++) {
-						AnimationReaderTargetDraft target = t4342_l[t4344_i];
+					List<AnimationReaderTargetDraft> t4356_l = action.targets;
+					int t4357_n = t4356_l.length;
+					for (int t4358_i = 0; t4358_i < t4357_n; t4358_i++) {
+						AnimationReaderTargetDraft target = t4356_l[t4358_i];
 						{
 							ScreenControl? control = null;
 							if ((control = walk!.of(target.elements[0].element)) == null) {
@@ -5361,10 +5477,10 @@ final class AnimationReader {
 							} else {
 								int from = (focused == null) ? (-1) : walk!.indexOf(focused!);
 								int to = walk!.indexOf(control!);
-								List<ScreenControl> t4346_l = AnimationReader.passed(walk!, from, to);
-								int t4347_n = t4346_l.length;
-								for (int t4348_i = 0; t4348_i < t4347_n; t4348_i++) {
-									ScreenControl passed = t4346_l[t4348_i];
+								List<ScreenControl> t4360_l = AnimationReader.passed(walk!, from, to);
+								int t4361_n = t4360_l.length;
+								for (int t4362_i = 0; t4362_i < t4361_n; t4362_i++) {
+									ScreenControl passed = t4360_l[t4362_i];
 									{
 										t = TimeSpan.addition(t, this.paced(0.35));
 										act.tabs.add((t, passed));
@@ -5395,10 +5511,10 @@ final class AnimationReader {
 								t = TimeSpan.addition(t, this.paced(0.3));
 							}
 							act.end = t;
-							double t4349_d = control!.x;
-							double t4350_d = control!.y;
-							x = t4349_d;
-							y = t4350_d;
+							double t4363_d = control!.x;
+							double t4364_d = control!.y;
+							x = t4363_d;
+							y = t4364_d;
 							focused = control!;
 							acts.add(act);
 							plan.acts++;
@@ -5453,10 +5569,10 @@ final class AnimationReader {
 			}
 			walkBegin = walkBegin ?? begins[i]!;
 			double factor = (plan.natural[i]!.ticks > 0) ? ((durations[i]!.ticks.toDouble()) / (plan.natural[i]!.ticks.toDouble())) : 1.0;
-			List<AnimationReaderWalkAct> t4352_l = acts!;
-			int t4353_n = t4352_l.length;
-			for (int t4354_i = 0; t4354_i < t4353_n; t4354_i++) {
-				AnimationReaderWalkAct act = t4352_l[t4354_i];
+			List<AnimationReaderWalkAct> t4366_l = acts!;
+			int t4367_n = t4366_l.length;
+			for (int t4368_i = 0; t4368_i < t4367_n; t4368_i++) {
+				AnimationReaderWalkAct act = t4366_l[t4368_i];
 				{
 					act.place(begins[i]!, factor);
 					act.node = steps[i].node;
@@ -5485,16 +5601,16 @@ final class AnimationReader {
 			double x = walk!.cornerX;
 			double y = walk!.cornerY;
 			moves.key(fadeStart, point(x, y), null);
-			List<AnimationReaderWalkAct> t4357_l = all;
-			int t4358_n = t4357_l.length;
-			for (int t4359_i = 0; t4359_i < t4358_n; t4359_i++) {
-				AnimationReaderWalkAct act = t4357_l[t4359_i];
+			List<AnimationReaderWalkAct> t4371_l = all;
+			int t4372_n = t4371_l.length;
+			for (int t4373_i = 0; t4373_i < t4372_n; t4373_i++) {
+				AnimationReaderWalkAct act = t4371_l[t4373_i];
 				{
 					moves.key(act.start, point(x, y), null);
-					double t4360_d = act.control.x;
-					double t4361_d = act.control.y;
-					x = t4360_d;
-					y = t4361_d;
+					double t4374_d = act.control.x;
+					double t4375_d = act.control.y;
+					x = t4374_d;
+					y = t4375_d;
 					moves.key(act.arrive, point(x, y), "ease-in-out");
 				}
 			}
@@ -5506,27 +5622,27 @@ final class AnimationReader {
 				focus.add((at, control));
 			}
 		}
-		List<AnimationReaderWalkAct> t4362_l = all;
-		int t4363_n = t4362_l.length;
-		for (int t4364_i = 0; t4364_i < t4363_n; t4364_i++) {
-			AnimationReaderWalkAct act = t4362_l[t4364_i];
+		List<AnimationReaderWalkAct> t4376_l = all;
+		int t4377_n = t4376_l.length;
+		for (int t4378_i = 0; t4378_i < t4377_n; t4378_i++) {
+			AnimationReaderWalkAct act = t4376_l[t4378_i];
 			{
-				List<(TimeSpan, ScreenControl)> t4365_l = act.tabs;
-				int t4366_n = t4365_l.length;
-				for (int t4367_i = 0; t4367_i < t4366_n; t4367_i++) {
-					(TimeSpan, ScreenControl) t4368_e = t4365_l[t4367_i];
-					TimeSpan at = t4368_e.$1;
-					ScreenControl passed = t4368_e.$2;
+				List<(TimeSpan, ScreenControl)> t4379_l = act.tabs;
+				int t4380_n = t4379_l.length;
+				for (int t4381_i = 0; t4381_i < t4380_n; t4381_i++) {
+					(TimeSpan, ScreenControl) t4382_e = t4379_l[t4381_i];
+					TimeSpan at = t4382_e.$1;
+					ScreenControl passed = t4382_e.$2;
 					{
 						focusFn(at, passed!);
 					}
 				}
-				int t4369_p = 0;
-				focusFn(act.click, (this._pointer && ((((t4369_p = act.control.kind) == 4) || (t4369_p == 5)) || (t4369_p == 2))) ? null : act.control);
+				int t4383_p = 0;
+				focusFn(act.click, (this._pointer && ((((t4383_p = act.control.kind) == 4) || (t4383_p == 5)) || (t4383_p == 2))) ? null : act.control);
 			}
 		}
-		int t4370_p;
-		TimeSpan released = ((((t4370_p = last.control.kind) == 4) || (t4370_p == 5)) && this._pointer) ? last.click : TimeSpan.subtraction(last.end, fade);
+		int t4384_p;
+		TimeSpan released = ((((t4384_p = last.control.kind) == 4) || (t4384_p == 5)) && this._pointer) ? last.click : TimeSpan.subtraction(last.end, fade);
 		focusFn(TimeSpan.lessThan(released, last.click) ? last.click : released, null);
 		Map<String, AnimationReaderTrackBuilder> rings = <String, AnimationReaderTrackBuilder>{};
 		for (int f = 0; (f + 1) < focus.length; f++) {
@@ -5549,10 +5665,10 @@ final class AnimationReader {
 		}
 		Map<String, AnimationReaderTrackBuilder> texts = <String, AnimationReaderTrackBuilder>{};
 		Map<String, AnimationReaderTrackBuilder> carets = <String, AnimationReaderTrackBuilder>{};
-		List<AnimationReaderWalkAct> t4373_l = all;
-		int t4374_n = t4373_l.length;
-		for (int t4375_i = 0; t4375_i < t4374_n; t4375_i++) {
-			AnimationReaderWalkAct act = t4373_l[t4375_i];
+		List<AnimationReaderWalkAct> t4387_l = all;
+		int t4388_n = t4387_l.length;
+		for (int t4389_i = 0; t4389_i < t4388_n; t4389_i++) {
+			AnimationReaderWalkAct act = t4387_l[t4389_i];
 			{
 				MermaidValue empty = act.control.placeholder ? MermaidValue.fromString("") : AnimationReader.none;
 				if (act.types) {
@@ -5576,10 +5692,10 @@ final class AnimationReader {
 					continue;
 				}
 				String? value = null;
-				int t4376_s = act.control.kind;
-				if (((t4376_s == 2) || (t4376_s == 3)) && ((value = act.text) != null)) {
+				int t4390_s = act.control.kind;
+				if (((t4390_s == 2) || (t4390_s == 3)) && ((value = act.text) != null)) {
 					of(texts, act, 23, (act.control.kind == 3) ? empty : AnimationReader.none).set(act.shows, MermaidValue.fromString(value!), null);
-				} else if ((t4376_s == 4) || (t4376_s == 5)) {
+				} else if ((t4390_s == 4) || (t4390_s == 5)) {
 					ScopeElement element = act.control.element;
 					AnimationReaderTrackBuilder press = AnimationReaderTrackBuilder(AnimationReader.targetOf(element), 2, act.node, <AnimationElement>[element.element]);
 					press.key(act.click, MermaidValue.fromNumber(1.0), null);
@@ -5593,12 +5709,12 @@ final class AnimationReader {
 	}
 
 	static TimeSpan focusLeaves(List<(TimeSpan, ScreenControl?)> focus, AnimationReaderWalkAct act) {
-		List<(TimeSpan, ScreenControl?)> t4378_l = focus;
-		int t4379_n = t4378_l.length;
-		for (int t4380_i = 0; t4380_i < t4379_n; t4380_i++) {
-			(TimeSpan, ScreenControl?) t4381_e = t4378_l[t4380_i];
-			TimeSpan at = t4381_e.$1;
-			ScreenControl? control = t4381_e.$2;
+		List<(TimeSpan, ScreenControl?)> t4392_l = focus;
+		int t4393_n = t4392_l.length;
+		for (int t4394_i = 0; t4394_i < t4393_n; t4394_i++) {
+			(TimeSpan, ScreenControl?) t4395_e = t4392_l[t4394_i];
+			TimeSpan at = t4395_e.$1;
+			ScreenControl? control = t4395_e.$2;
 			{
 				if (TimeSpan.greaterThan(at, act.click) && (!((control == null) ? false : (control! == act.control)))) {
 					return at;
@@ -5688,27 +5804,31 @@ final class AnimationReader {
 		if (value == null) {
 			throw ArgumentError("ArgumentNullException: value");
 		}
-		return (AnimationReader(spans, scope, order, limits, checkpoint)).readBlock(AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(value, span, "", YamlSpan()));
+		return (AnimationReader(spans, scope, order, limits, checkpoint)).readBlock(AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(AnimationReader.alias(value), span, "", YamlSpan()));
 	}
 
 	static MermaidValue? expand(MermaidValue value, AnimationScope scope, DiagramOrder? order, ResourceLimits limits, Checkpoint checkpoint) {
 		if (value == null) {
 			throw ArgumentError("ArgumentNullException: value");
 		}
-		return (AnimationReader(null, scope, order, limits, checkpoint)).expandBlock(AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(value, YamlSpan(), "", YamlSpan()));
+		return (AnimationReader(null, scope, order, limits, checkpoint)).expandBlock(AnimationReaderNode.ofMermaidValueYamlSpanStringYamlSpan(AnimationReader.alias(value), YamlSpan(), "", YamlSpan()));
+	}
+
+	static MermaidValue alias(MermaidValue value) {
+		return (((value != null) && (value.kind == 1)) && (value.boolean_ == true)) ? MermaidValue.fromString("auto") : value;
 	}
 
 	DiagramAnimation readBlock(AnimationReaderNode root) {
-		int t4382_s = root.value.kind;
-		String t4383_p;
-		AnimationReaderNode? t4384_p;
-		if (t4382_s == 5) {
-		} else if ((t4382_s == 3) && ((((t4383_p = root.value.string) == "auto") || (t4383_p == "point")) && ((t4384_p = this.pointHighlights(root, null)) != null))) {
+		int t4398_s = root.value.kind;
+		String t4399_p;
+		AnimationReaderNode? t4400_p;
+		if (t4398_s == 5) {
+		} else if ((t4398_s == 3) && ((((t4399_p = root.value.string) == "auto") || (t4399_p == "point")) && ((t4400_p = this.pointHighlights(root, null)) != null))) {
 			this._hold = this._hold ?? TimeSpan.zero;
-			return this.readExpanded(root, this.highlight(null, t4384_p!, AnimationReaderBlockParts()), null, null, null);
-		} else if ((t4382_s == 3) && (SpanIndexOf.indexOfStringSpanString(AnimationReader.Presets, 0, AnimationReader.Presets.length, root.value.string) >= 0)) {
+			return this.readExpanded(root, this.highlight(null, t4400_p!, AnimationReaderBlockParts()), null, null, null);
+		} else if ((t4398_s == 3) && (SpanIndexOf.indexOfStringSpanString(AnimationReader.Presets, 0, AnimationReader.Presets.length, root.value.string) >= 0)) {
 			return this.readExpanded(root, this.expandPreset(root, root.value.string, null), null, null, null);
-		} else if (t4382_s == 3) {
+		} else if (t4398_s == 3) {
 			this.report(5, root, "'${root.value.string}' is not a preset: write walk, build, tour, point, flow or auto, or a map with tracks", Suggestions.closest(root.value.string, AnimationReader.Presets.cast<String>()), false);
 			return this.build(null);
 		} else {
@@ -5720,8 +5840,8 @@ final class AnimationReader {
 			return exceeded!;
 		}
 		AnimationReaderBlockParts parts = this.readOptions(root);
-		AnimationReaderNode? t4386_p;
-		List<AnimationReaderEndingDraft> endings = ((t4386_p = parts.endings) != null) ? this.readEndingList(t4386_p!, parts.marks != null) : (<AnimationReaderEndingDraft>[]);
+		AnimationReaderNode? t4402_p;
+		List<AnimationReaderEndingDraft> endings = ((t4402_p = parts.endings) != null) ? this.readEndingList(t4402_p!, parts.marks != null) : (<AnimationReaderEndingDraft>[]);
 		return (endings.length == 0) ? this.readExpanded(root, this.expandBasic(parts, null), parts.tracks, parts.marks, null) : this.readEndings(root, parts, endings);
 	}
 
@@ -5731,10 +5851,10 @@ final class AnimationReader {
 		Set<(int, String?, int, int, int)> reported = <(int, String?, int, int, int)>{};
 		DiagramAnimation? first = null;
 		AnimationReader reader = this;
-		List<AnimationReaderEndingDraft> t4387_l = drafts;
-		int t4388_n = t4387_l.length;
-		for (int t4389_i = 0; t4389_i < t4388_n; t4389_i++) {
-			AnimationReaderEndingDraft draft = t4387_l[t4389_i];
+		List<AnimationReaderEndingDraft> t4403_l = drafts;
+		int t4404_n = t4403_l.length;
+		for (int t4405_i = 0; t4405_i < t4404_n; t4405_i++) {
+			AnimationReaderEndingDraft draft = t4403_l[t4405_i];
 			{
 				this._checkpoint.check(0, 0);
 				if (first != null) {
@@ -5744,10 +5864,10 @@ final class AnimationReader {
 				if (reader._exceeded) {
 					return animation;
 				}
-				List<AnimationProblem> t4390_l = animation.problems;
-				int t4391_n = t4390_l.length;
-				for (int t4392_i = 0; t4392_i < t4391_n; t4392_i++) {
-					AnimationProblem problem = t4390_l[t4392_i];
+				List<AnimationProblem> t4406_l = animation.problems;
+				int t4407_n = t4406_l.length;
+				for (int t4408_i = 0; t4408_i < t4407_n; t4408_i++) {
+					AnimationProblem problem = t4406_l[t4408_i];
 					{
 						if (reported.add((problem.code, problem.path, problem.line, problem.column, problem.length))) {
 							problems.add(problem);
@@ -5757,18 +5877,18 @@ final class AnimationReader {
 				first = first ?? animation;
 				DiagramAnimation unreported = animation.copy();
 				unreported.problems = <AnimationProblem>[];
-				AnimationEnding t4393_new = AnimationEnding();
-				t4393_new.name = draft.name;
-				t4393_new.role = draft.role;
-				t4393_new.begin = reader._sharedEnd;
-				t4393_new.animation = unreported;
-				endings.add(t4393_new);
+				AnimationEnding t4409_new = AnimationEnding();
+				t4409_new.name = draft.name;
+				t4409_new.role = draft.role;
+				t4409_new.begin = reader._sharedEnd;
+				t4409_new.animation = unreported;
+				endings.add(t4409_new);
 			}
 		}
-		DiagramAnimation t4394_new = first!.copy();
-		t4394_new.endings = endings;
-		t4394_new.problems = <AnimationProblem>[...AnimationReader.byPosition(problems)];
-		return t4394_new;
+		DiagramAnimation t4410_new = first!.copy();
+		t4410_new.endings = endings;
+		t4410_new.problems = <AnimationProblem>[...AnimationReader.byPosition(problems)];
+		return t4410_new;
 	}
 
 	AnimationReader fork(AnimationReader previous) {
@@ -5805,32 +5925,32 @@ final class AnimationReader {
 			AnimationReaderNode? steps = null;
 			AnimationReaderNode? tracks = null;
 			AnimationReaderNode? marks = null;
-			List<(String, AnimationReaderNode)> t4396_l = this.entries(item);
-			int t4397_n = t4396_l.length;
-			for (int t4398_i = 0; t4398_i < t4397_n; t4398_i++) {
-				(String, AnimationReaderNode) t4399_e = t4396_l[t4398_i];
-				String key = t4399_e.$1;
-				AnimationReaderNode node = t4399_e.$2;
+			List<(String, AnimationReaderNode)> t4412_l = this.entries(item);
+			int t4413_n = t4412_l.length;
+			for (int t4414_i = 0; t4414_i < t4413_n; t4414_i++) {
+				(String, AnimationReaderNode) t4415_e = t4412_l[t4414_i];
+				String key = t4415_e.$1;
+				AnimationReaderNode node = t4415_e.$2;
 				{
-					String t4400_s = key!;
-					if (t4400_s == "name") {
+					String t4416_s = key!;
+					if (t4416_s == "name") {
 						named = true;
 						String? text = null;
 						if (((text = AnimationReader.scalar(node.value)) != null) && (!CharIsWhiteSpace.isNullOrWhiteSpace(text!))) {
-							String t4402_d = text!;
-							AnimationReaderNode t4403_d = node;
-							name = t4402_d;
-							nameNode = t4403_d;
+							String t4418_d = text!;
+							AnimationReaderNode t4419_d = node;
+							name = t4418_d;
+							nameNode = t4419_d;
 						} else {
 							this.report(5, node, "${AnimationReader.describe(node.value)} is not a name: write what the ending shows as text, such as Happy path", null, false);
 						}
-					} else if (t4400_s == "as") {
+					} else if (t4416_s == "as") {
 						role = this.readRole(node, "an ending");
-					} else if (t4400_s == "steps") {
+					} else if (t4416_s == "steps") {
 						steps = this.listOf(node, "write steps: and a list of the steps after the shared ones");
-					} else if (t4400_s == "tracks") {
+					} else if (t4416_s == "tracks") {
 						tracks = this.listOf(node, "write tracks: and a list of tracks, each with a target and one property");
-					} else if (t4400_s == "marks") {
+					} else if (t4416_s == "marks") {
 						marks = this.listOf(node, "write marks: and a list of marks, each with an at");
 					} else {
 						this.report(5, node, "'${key!}' is not a key of an ending: write name, as, steps, tracks and marks", Suggestions.closest(key!, AnimationReader.EndingKeys.cast<String>()), true);
@@ -5851,9 +5971,9 @@ final class AnimationReader {
 				this.report(5, item, "the ending '${name!}' has no steps: write steps: and the steps after the shared ones", null, false);
 				continue;
 			}
-			AnimationReaderNode? t4404_p = null;
-			if (blockMarks && ((t4404_p = steps) != null)) {
-				this.report(5, t4404_p!, "the block has marks, so the steps of the ending '${name!}' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks", null, true);
+			AnimationReaderNode? t4420_p = null;
+			if (blockMarks && ((t4420_p = steps) != null)) {
+				this.report(5, t4420_p!, "the block has marks, so the steps of the ending '${name!}' have no place after them: write the shared beginning as steps without marks, or give the ending its tracks and marks", null, true);
 				steps = null;
 				if ((tracks == null) && (marks == null)) {
 					continue;
@@ -5874,46 +5994,46 @@ final class AnimationReader {
 
 	AnimationReaderBlockParts readOptions(AnimationReaderNode root) {
 		AnimationReaderBlockParts parts = AnimationReaderBlockParts();
-		List<(String, AnimationReaderNode)> t4405_l = this.entries(root);
-		int t4406_n = t4405_l.length;
-		for (int t4407_i = 0; t4407_i < t4406_n; t4407_i++) {
-			(String, AnimationReaderNode) t4408_e = t4405_l[t4407_i];
-			String key = t4408_e.$1;
-			AnimationReaderNode node = t4408_e.$2;
+		List<(String, AnimationReaderNode)> t4421_l = this.entries(root);
+		int t4422_n = t4421_l.length;
+		for (int t4423_i = 0; t4423_i < t4422_n; t4423_i++) {
+			(String, AnimationReaderNode) t4424_e = t4421_l[t4423_i];
+			String key = t4424_e.$1;
+			AnimationReaderNode node = t4424_e.$2;
 			{
-				String t4409_s = key!;
-				if (t4409_s == "loop") {
+				String t4425_s = key!;
+				if (t4425_s == "loop") {
 					if (node.value.kind == 1) {
 						this._loop = node.value.boolean_;
 					} else {
 						this.report(5, node, "write loop: true or loop: false", null, false);
 					}
-				} else if (t4409_s == "duration") {
+				} else if (t4425_s == "duration") {
 					this._duration = this.readDuration(node);
-				} else if (t4409_s == "stepDuration") {
+				} else if (t4425_s == "stepDuration") {
 					this._stepDuration = this.readDuration(node);
-				} else if (t4409_s == "hold") {
+				} else if (t4425_s == "hold") {
 					this._hold = this.readDuration(node);
-				} else if (t4409_s == "intro") {
+				} else if (t4425_s == "intro") {
 					this._intro = this.readDuration(node);
 					this._introNode = (this._intro == null) ? null : node;
-				} else if (t4409_s == "tracks") {
+				} else if (t4425_s == "tracks") {
 					if (node.value.kind == 4) {
 						parts.tracks = node;
 					} else {
 						this.report(5, node, "write tracks: and a list of tracks, each with a target and one property", null, false);
 					}
-				} else if (t4409_s == "marks") {
+				} else if (t4425_s == "marks") {
 					if (node.value.kind == 4) {
 						parts.marks = node;
 					} else {
 						this.report(5, node, "write marks: and a list of marks, each with an at", null, false);
 					}
-				} else if ((((((t4409_s == "path") || (t4409_s == "only")) || (t4409_s == "from")) || (t4409_s == "then")) || (t4409_s == "pointer")) || (t4409_s == "pace")) {
+				} else if ((((((t4425_s == "path") || (t4425_s == "only")) || (t4425_s == "from")) || (t4425_s == "then")) || (t4425_s == "pointer")) || (t4425_s == "pace")) {
 					if (this.checkPresetOption(root, key!, node)) {
 						parts.options[key!] = node;
 					}
-				} else if (t4409_s == "reveal") {
+				} else if (t4425_s == "reveal") {
 					if (this.checkPresetOption(root, key!, node)) {
 						if (node.value.kind == 1) {
 							parts.options[key!] = node;
@@ -5921,23 +6041,23 @@ final class AnimationReader {
 							this.report(5, node, "write reveal: true or reveal: false", null, false);
 						}
 					}
-				} else if (t4409_s == "as") {
+				} else if (t4425_s == "as") {
 					if (this.checkPresetOption(root, key!, node)) {
 						parts.role = this.readRole(node, "the preset point");
 						parts.roleNode = node;
 					}
-				} else if (t4409_s == "preset") {
+				} else if (t4425_s == "preset") {
 					parts.preset = node;
-				} else if (t4409_s == "tokens") {
+				} else if (t4425_s == "tokens") {
 					if (node.value.kind != 5) {
 						this.report(5, node, "write tokens: and a map of names to texts, such as { order: \"order #42\" }", null, false);
 					} else {
-						List<(String, AnimationReaderNode)> t4410_l = this.entries(node);
-						int t4411_n = t4410_l.length;
-						for (int t4412_i = 0; t4412_i < t4411_n; t4412_i++) {
-							(String, AnimationReaderNode) t4413_e = t4410_l[t4412_i];
-							String name = t4413_e.$1;
-							AnimationReaderNode value = t4413_e.$2;
+						List<(String, AnimationReaderNode)> t4426_l = this.entries(node);
+						int t4427_n = t4426_l.length;
+						for (int t4428_i = 0; t4428_i < t4427_n; t4428_i++) {
+							(String, AnimationReaderNode) t4429_e = t4426_l[t4428_i];
+							String name = t4429_e.$1;
+							AnimationReaderNode value = t4429_e.$2;
 							{
 								AnimationToken? token = null;
 								if ((token = this.readToken(value, "token")) != null) {
@@ -5946,11 +6066,11 @@ final class AnimationReader {
 							}
 						}
 					}
-				} else if (t4409_s == "steps") {
+				} else if (t4425_s == "steps") {
 					parts.steps = node;
-				} else if (t4409_s == "endings") {
+				} else if (t4425_s == "endings") {
 					parts.endings = this.listOf(node, "write endings: and a list of endings, each with a name and the steps after the shared ones");
-				} else if (t4409_s == "highlights") {
+				} else if (t4425_s == "highlights") {
 					parts.highlights = this.listOf(node, "write highlights: and a list of highlights, each node, path or flow and a target, such as flow: A -> B");
 				} else {
 					this.report(5, node, "'${key!}' is not an option of the animation block: write one of ${StringJoin.joinStringStringArray(", ", AnimationReader.BlockKeys)}", Suggestions.closest(key!, AnimationReader.BlockKeys.cast<String>()), true);
@@ -5965,19 +6085,19 @@ final class AnimationReader {
 			this.report(5, parts.endings!, "a block has a preset or endings, not both: write the shared beginning as steps, or remove endings", null, true);
 			parts.endings = null;
 		}
-		AnimationReaderNode? t4415_p;
-		String t4418_p;
-		MermaidValue t4416_p;
-		AnimationReaderNode? t4419_p = null;
-		if ((((t4415_p = parts.preset) != null) && ((((t4416_p = t4415_p!.value) != null) && (t4416_p.kind == 3)) && (((t4418_p = t4416_p.string) == "auto") || (t4418_p == "point")))) && ((t4419_p = this.pointHighlights(t4415_p!, parts)) != null)) {
-			parts.pointHighlights = t4419_p!.value.items.length;
-			AnimationReaderNode? t4420_p;
-			if ((t4420_p = parts.highlights) != null) {
-				AnimationReaderNode joined = t4420_p!.copy();
-				joined.value = MermaidValue.fromItems(<MermaidValue>[...t4419_p!.value.items, ...t4420_p!.value.items]);
+		AnimationReaderNode? t4431_p;
+		String t4434_p;
+		MermaidValue t4432_p;
+		AnimationReaderNode? t4435_p = null;
+		if ((((t4431_p = parts.preset) != null) && ((((t4432_p = t4431_p!.value) != null) && (t4432_p.kind == 3)) && (((t4434_p = t4432_p.string) == "auto") || (t4434_p == "point")))) && ((t4435_p = this.pointHighlights(t4431_p!, parts)) != null)) {
+			parts.pointHighlights = t4435_p!.value.items.length;
+			AnimationReaderNode? t4436_p;
+			if ((t4436_p = parts.highlights) != null) {
+				AnimationReaderNode joined = t4436_p!.copy();
+				joined.value = MermaidValue.fromItems(<MermaidValue>[...t4435_p!.value.items, ...t4436_p!.value.items]);
 				parts.highlights = joined;
 			} else {
-				parts.highlights = t4419_p!;
+				parts.highlights = t4435_p!;
 			}
 			parts.preset = null;
 		}
@@ -5994,20 +6114,20 @@ final class AnimationReader {
 		if (((expansion != null) || (ending != null)) && ((exceeded = this.exceedsExpanded(root, generated, expansion, own, marks, ending)) != null)) {
 			return exceeded!;
 		}
-		List<AnimationReaderGeneratedTrack> t4427_l = generated;
-		int t4428_n = t4427_l.length;
-		for (int t4429_i = 0; t4429_i < t4428_n; t4429_i++) {
-			AnimationReaderGeneratedTrack track = t4427_l[t4429_i];
+		List<AnimationReaderGeneratedTrack> t4443_l = generated;
+		int t4444_n = t4443_l.length;
+		for (int t4445_i = 0; t4445_i < t4444_n; t4445_i++) {
+			AnimationReaderGeneratedTrack track = t4443_l[t4445_i];
 			{
 				this._checkpoint.check(0, 0);
 				this.readTrack(track.node);
 			}
 		}
-		List<AnimationReaderNode?> t4430_a = own;
-		int t4431_o = 0;
-		int t4432_n = own.length;
-		for (int t4433_i = 0; t4433_i < t4432_n; t4433_i++) {
-			AnimationReaderNode? list = t4430_a[t4431_o + t4433_i];
+		List<AnimationReaderNode?> t4446_a = own;
+		int t4447_o = 0;
+		int t4448_n = own.length;
+		for (int t4449_i = 0; t4449_i < t4448_n; t4449_i++) {
+			AnimationReaderNode? list = t4446_a[t4447_o + t4449_i];
 			{
 				if (list != null) {
 					this.readTracks(list!);
@@ -6030,9 +6150,9 @@ final class AnimationReader {
 					this._sharedEnd = this._marks[i].at;
 				}
 			}
-			AnimationReaderNode? t4434_p;
-			if ((t4434_p = ending!.marks) != null) {
-				this.readMarksAnimationReaderNode(t4434_p!);
+			AnimationReaderNode? t4450_p;
+			if ((t4450_p = ending!.marks) != null) {
+				this.readMarksAnimationReaderNode(t4450_p!);
 			} else if (expansion != null) {
 				this.readMarksListIntInt(expansion!.marks, shared, expansion!.marks.length);
 			}
@@ -6057,29 +6177,29 @@ final class AnimationReader {
 
 	DiagramAnimation? exceedsCounts(AnimationReaderNode root) {
 		int keyframes = 0;
-		AnimationReaderNode? t4435_p;
-		MermaidValue t4436_p;
-		if (((t4435_p = this.entry(root, "tracks")) != null) && (((t4436_p = t4435_p!.value) != null) && (t4436_p.kind == 4))) {
-			if (t4435_p!.value.items.length > this._limits.maxAnimationTracks) {
-				return this.exceeded(t4435_p!, "the block has ${t4435_p!.value.items.length} tracks, more than ResourceLimits.MaxAnimationTracks, ${this._limits.maxAnimationTracks}: animate fewer elements, or raise the limit");
+		AnimationReaderNode? t4451_p;
+		MermaidValue t4452_p;
+		if (((t4451_p = this.entry(root, "tracks")) != null) && (((t4452_p = t4451_p!.value) != null) && (t4452_p.kind == 4))) {
+			if (t4451_p!.value.items.length > this._limits.maxAnimationTracks) {
+				return this.exceeded(t4451_p!, "the block has ${t4451_p!.value.items.length} tracks, more than ResourceLimits.MaxAnimationTracks, ${this._limits.maxAnimationTracks}: animate fewer elements, or raise the limit");
 			}
-			keyframes += AnimationReader.keyframes(t4435_p!.value.items);
+			keyframes += AnimationReader.keyframes(t4451_p!.value.items);
 		}
-		AnimationReaderNode? t4438_p;
-		MermaidValue t4439_p;
-		if (((t4438_p = this.entry(root, "marks")) != null) && (((t4439_p = t4438_p!.value) != null) && (t4439_p.kind == 4))) {
-			keyframes += t4438_p!.value.items.length;
+		AnimationReaderNode? t4454_p;
+		MermaidValue t4455_p;
+		if (((t4454_p = this.entry(root, "marks")) != null) && (((t4455_p = t4454_p!.value) != null) && (t4455_p.kind == 4))) {
+			keyframes += t4454_p!.value.items.length;
 		}
-		AnimationReaderNode? t4441_p;
-		MermaidValue t4442_p;
-		if (((t4441_p = this.entry(root, "endings")) != null) && (((t4442_p = t4441_p!.value) != null) && (t4442_p.kind == 4))) {
-			AnimationReaderNode? t4444_p;
-			MermaidValue t4445_p;
-			int count = (((t4444_p = this.entry(root, "tracks")) != null) && (((t4445_p = t4444_p!.value) != null) && (t4445_p.kind == 4))) ? t4444_p!.value.items.length : 0;
-			List<MermaidValue> t4447_l = t4441_p!.value.items;
-			int t4448_n = t4447_l.length;
-			for (int t4449_i = 0; t4449_i < t4448_n; t4449_i++) {
-				MermaidValue ending = t4447_l[t4449_i];
+		AnimationReaderNode? t4457_p;
+		MermaidValue t4458_p;
+		if (((t4457_p = this.entry(root, "endings")) != null) && (((t4458_p = t4457_p!.value) != null) && (t4458_p.kind == 4))) {
+			AnimationReaderNode? t4460_p;
+			MermaidValue t4461_p;
+			int count = (((t4460_p = this.entry(root, "tracks")) != null) && (((t4461_p = t4460_p!.value) != null) && (t4461_p.kind == 4))) ? t4460_p!.value.items.length : 0;
+			List<MermaidValue> t4463_l = t4457_p!.value.items;
+			int t4464_n = t4463_l.length;
+			for (int t4465_i = 0; t4465_i < t4464_n; t4465_i++) {
+				MermaidValue ending = t4463_l[t4465_i];
 				{
 					if (ending.kind != 5) {
 						continue;
@@ -6096,7 +6216,7 @@ final class AnimationReader {
 				}
 			}
 			if (count > (this._limits.maxAnimationTracks)) {
-				return this.exceeded(t4441_p!, "the block and its endings have ${count} tracks, more than ResourceLimits.MaxAnimationTracks, ${this._limits.maxAnimationTracks}: animate fewer elements, or raise the limit");
+				return this.exceeded(t4457_p!, "the block and its endings have ${count} tracks, more than ResourceLimits.MaxAnimationTracks, ${this._limits.maxAnimationTracks}: animate fewer elements, or raise the limit");
 			}
 		}
 		return (keyframes > (this._limits.maxAnimationKeyframes)) ? this.exceeded(root, "the block has ${keyframes} keyframes and marks, more than ResourceLimits.MaxAnimationKeyframes, ${this._limits.maxAnimationKeyframes}: use fewer keyframes, or raise the limit") : null;
@@ -6104,10 +6224,10 @@ final class AnimationReader {
 
 	static int keyframes(List<MermaidValue> tracks) {
 		int keyframes = 0;
-		List<MermaidValue> t4454_l = tracks;
-		int t4455_n = t4454_l.length;
-		for (int t4456_i = 0; t4456_i < t4455_n; t4456_i++) {
-			MermaidValue track = t4454_l[t4456_i];
+		List<MermaidValue> t4470_l = tracks;
+		int t4471_n = t4470_l.length;
+		for (int t4472_i = 0; t4472_i < t4471_n; t4472_i++) {
+			MermaidValue track = t4470_l[t4472_i];
 			{
 				if (track.kind != 5) {
 					continue;
@@ -6126,11 +6246,11 @@ final class AnimationReader {
 
 	DiagramAnimation? exceedsExpanded(AnimationReaderNode root, List<AnimationReaderGeneratedTrack> generated, AnimationReaderExpansion? expansion, List<AnimationReaderNode?> own, AnimationReaderNode? marks, AnimationReaderEndingDraft? ending) {
 		List<MermaidValue> authored = <MermaidValue>[];
-		List<AnimationReaderNode?> t4458_a = own;
-		int t4459_o = 0;
-		int t4460_n = own.length;
-		for (int t4461_i = 0; t4461_i < t4460_n; t4461_i++) {
-			AnimationReaderNode? list = t4458_a[t4459_o + t4461_i];
+		List<AnimationReaderNode?> t4474_a = own;
+		int t4475_o = 0;
+		int t4476_n = own.length;
+		for (int t4477_i = 0; t4477_i < t4476_n; t4477_i++) {
+			AnimationReaderNode? list = t4474_a[t4475_o + t4477_i];
 			{
 				if (list != null) {
 					listAddRange(authored, list!.value.items);
@@ -6146,10 +6266,10 @@ final class AnimationReader {
 		int shared = (ending == null) ? expanded : ((expansion == null) ? 0 : expansion!.shared);
 		int markCount = ((marks == null) ? shared : marks!.value.items.length) + ((ending == null) ? 0 : ((ending!.marks == null) ? (expanded - shared) : ending!.marks!.value.items.length));
 		List<MermaidValue> generatedTracks = <MermaidValue>[];
-		List<AnimationReaderGeneratedTrack> t4462_l = generated;
-		int t4463_n = t4462_l.length;
-		for (int t4464_i = 0; t4464_i < t4463_n; t4464_i++) {
-			AnimationReaderGeneratedTrack track = t4462_l[t4464_i];
+		List<AnimationReaderGeneratedTrack> t4478_l = generated;
+		int t4479_n = t4478_l.length;
+		for (int t4480_i = 0; t4480_i < t4479_n; t4480_i++) {
+			AnimationReaderGeneratedTrack track = t4478_l[t4480_i];
 			{
 				generatedTracks.add(track.node.value);
 			}
@@ -6163,12 +6283,12 @@ final class AnimationReader {
 		this._exceeded = true;
 		this._problems.clear();
 		this.report(8, at, message, null, false);
-		DiagramAnimation t4465_new = DiagramAnimation();
-		t4465_new.loop = this._loop;
-		t4465_new.hold = this.hold;
-		t4465_new.steps = <AnimationStep>[AnimationStep(TimeSpan.zero, TimeSpan.zero, AnimationReader.stepLabel(1), null, null)];
-		t4465_new.problems = <AnimationProblem>[...this._problems];
-		return t4465_new;
+		DiagramAnimation t4481_new = DiagramAnimation();
+		t4481_new.loop = this._loop;
+		t4481_new.hold = this.hold;
+		t4481_new.steps = <AnimationStep>[AnimationStep(TimeSpan.zero, TimeSpan.zero, AnimationReader.stepLabel(1), null, null)];
+		t4481_new.problems = <AnimationProblem>[...this._problems];
+		return t4481_new;
 	}
 
 	TimeSpan get hold {
@@ -6183,15 +6303,15 @@ final class AnimationReader {
 		} else if ((!this._scope.animated) || (this._order == null)) {
 			return false;
 		} else {
-			MermaidValue t4466_p;
-			MermaidValue t4469_p;
-			if ((key == "as") && (!(((((t4466_p = preset!.value) != null) && (t4466_p.kind == 3)) && (t4466_p.string == "point")) || (((((t4469_p = preset!.value) != null) && (t4469_p.kind == 3)) && (t4469_p.string == "auto")) && (this._order!.auto() == "point"))))) {
+			MermaidValue t4482_p;
+			MermaidValue t4485_p;
+			if ((key == "as") && (!(((((t4482_p = preset!.value) != null) && (t4482_p.kind == 3)) && (t4482_p.string == "point")) || (((((t4485_p = preset!.value) != null) && (t4485_p.kind == 3)) && (t4485_p.string == "auto")) && (this._order!.auto() == "point"))))) {
 				message = "'as' applies only to the preset point: write preset: point, or remove as";
 			} else if (AnimationReader.isWalkOption(key) && (!this.walksScreen(root))) {
 				message = this._scope.screen ? "'${key}' applies only to the preset walk: write preset: walk, or remove ${key}" : "'${key}' applies only to the preset walk on a mockup: remove ${key}";
 			} else {
-				MermaidValue t4472_p;
-				if ((key == "from") && ((((t4472_p = preset!.value) != null) && (t4472_p.kind == 3)) && (t4472_p.string == "point"))) {
+				MermaidValue t4488_p;
+				if ((key == "from") && ((((t4488_p = preset!.value) != null) && (t4488_p.kind == 3)) && (t4488_p.string == "point"))) {
 					message = "the preset 'point' has no order, so 'from' does not apply: remove it, or name what point rings with only";
 				} else if ((key == "from") && this._scope.sequence) {
 					message = "the natural order of a ${this._scope.typeName} is its messages in source order, so 'from' does not apply: remove it, or use only";
@@ -6230,22 +6350,22 @@ final class AnimationReader {
 		AnimationReaderTrackDraft draft = AnimationReaderTrackDraft(item);
 		this._tracks.add(draft);
 		AnimationReaderNode? target = null;
-		List<(String, AnimationReaderNode)> t4476_l = this.entries(item);
-		int t4477_n = t4476_l.length;
-		for (int t4478_i = 0; t4478_i < t4477_n; t4478_i++) {
-			(String, AnimationReaderNode) t4479_e = t4476_l[t4478_i];
-			String key = t4479_e.$1;
-			AnimationReaderNode node = t4479_e.$2;
+		List<(String, AnimationReaderNode)> t4492_l = this.entries(item);
+		int t4493_n = t4492_l.length;
+		for (int t4494_i = 0; t4494_i < t4493_n; t4494_i++) {
+			(String, AnimationReaderNode) t4495_e = t4492_l[t4494_i];
+			String key = t4495_e.$1;
+			AnimationReaderNode node = t4495_e.$2;
 			{
 				if (key! == "id") {
 					this.readId(draft, node);
 				} else if (key! == "target") {
 					target = node;
 				} else {
-					int t4480_p;
-					if ((t4480_p = ArrayIndexOf.indexOfStringArrayString(AnimationReader.PropertyNames, key!)) >= 0) {
+					int t4496_p;
+					if ((t4496_p = ArrayIndexOf.indexOfStringArrayString(AnimationReader.PropertyNames, key!)) >= 0) {
 						if (draft.propertyNode == null) {
-							draft.property = t4480_p;
+							draft.property = t4496_p;
 							draft.propertyNode = node;
 						} else {
 							this.report(5, node, "a track animates one property: move '${key!}' to a track of its own", null, true);
@@ -6256,35 +6376,35 @@ final class AnimationReader {
 				}
 			}
 		}
-		AnimationReaderNode? t4481_p;
-		if ((t4481_p = target) != null) {
+		AnimationReaderNode? t4497_p;
+		if ((t4497_p = target) != null) {
 			String? text = null;
-			if (((text = AnimationReader.targetText(t4481_p!.value)) != null) && (text!.length > 0)) {
+			if (((text = AnimationReader.targetText(t4497_p!.value)) != null) && (text!.length > 0)) {
 				draft.target = text!;
-				draft.targetNode = t4481_p!;
+				draft.targetNode = t4497_p!;
 				List<List<AnimationReaderTrackDraft>?> same = List<List<AnimationReaderTrackDraft>?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, List<AnimationReaderTrackDraft>>(this._byTarget, text!, same, null))) {
 					this._byTarget[text!] = same[0] = <AnimationReaderTrackDraft>[];
 				}
 				same[0]!.add(draft);
 			} else {
-				this.report(5, t4481_p!, "${AnimationReader.describe(t4481_p!.value)} is not a target: write a source id, class:<name>, nodes, edges, msg:<n>, A-->B or a list of them", null, false);
+				this.report(5, t4497_p!, "${AnimationReader.describe(t4497_p!.value)} is not a target: write a source id, class:<name>, nodes, edges, msg:<n>, A-->B or a list of them", null, false);
 				draft.failed = true;
 			}
 		} else {
 			this.report(5, item, "the track has no target: write target: and the id of a node or an edge", null, false);
 			draft.failed = true;
 		}
-		AnimationReaderNode? t4484_p;
-		if ((t4484_p = draft.propertyNode) == null) {
+		AnimationReaderNode? t4500_p;
+		if ((t4500_p = draft.propertyNode) == null) {
 			this.report(5, item, "the track animates nothing: write one of opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count, meter, focus, callout, group, because, cut, ghost, replicas, note, sweep, move or value", null, false);
 			draft.failed = true;
 			return;
 		}
 		if (draft.property == 7) {
-			this.readTravel(draft, t4484_p!);
+			this.readTravel(draft, t4500_p!);
 		} else {
-			this.readKeyframes(draft, t4484_p!);
+			this.readKeyframes(draft, t4500_p!);
 		}
 		if (!draft.failed) {
 			this.resolveTarget(draft);
@@ -6308,10 +6428,10 @@ final class AnimationReader {
 		if ((id.length == 0) || (!(CharIsAscii.isAsciiLetter(id.codeUnitAt(0)) || (id.codeUnitAt(0) == 95)))) {
 			return false;
 		}
-		String t4485_l = id;
-		int t4486_n = t4485_l.length;
-		for (int t4487_i = 0; t4487_i < t4486_n; t4487_i++) {
-			int c = t4485_l.codeUnitAt(t4487_i);
+		String t4501_l = id;
+		int t4502_n = t4501_l.length;
+		for (int t4503_i = 0; t4503_i < t4502_n; t4503_i++) {
+			int c = t4501_l.codeUnitAt(t4503_i);
 			{
 				if (!(CharIsAscii.isAsciiLetterOrDigit(c) || ((c == 95) || (c == 45)))) {
 					return false;
@@ -6326,10 +6446,10 @@ final class AnimationReader {
 			return AnimationReader.scalar(value);
 		}
 		List<String?> items = <String?>[];
-		List<MermaidValue> t4488_l = value.items;
-		int t4489_n = t4488_l.length;
-		for (int t4490_i = 0; t4490_i < t4489_n; t4490_i++) {
-			MermaidValue item = t4488_l[t4490_i];
+		List<MermaidValue> t4504_l = value.items;
+		int t4505_n = t4504_l.length;
+		for (int t4506_i = 0; t4506_i < t4505_n; t4506_i++) {
+			MermaidValue item = t4504_l[t4506_i];
 			{
 				items.add(AnimationReader.scalar(item));
 			}
@@ -6346,10 +6466,10 @@ final class AnimationReader {
 		if (draft.property == 15) {
 			message = this._scope.pair(draft.target!, found, suggestion);
 		} else if (draft.targetNode.value.kind == 4) {
-			List<MermaidValue> t4492_l = draft.targetNode.value.items;
-			int t4493_n = t4492_l.length;
-			for (int t4494_i = 0; t4494_i < t4493_n; t4494_i++) {
-				MermaidValue item = t4492_l[t4494_i];
+			List<MermaidValue> t4508_l = draft.targetNode.value.items;
+			int t4509_n = t4508_l.length;
+			for (int t4510_i = 0; t4510_i < t4509_n; t4510_i++) {
+				MermaidValue item = t4508_l[t4510_i];
 				{
 					message = message ?? this._scope.resolve(AnimationReader.scalar(item)!, found, suggestion, replies);
 				}
@@ -6364,16 +6484,16 @@ final class AnimationReader {
 		}
 		if ((draft.property == 12) && (this._scope.branches.length > 0)) {
 			List<ScopeElement> subtrees = <ScopeElement>[];
-			List<ScopeElement> t4495_l = found;
-			int t4496_n = t4495_l.length;
-			for (int t4497_i = 0; t4497_i < t4496_n; t4497_i++) {
-				ScopeElement e = t4495_l[t4497_i];
+			List<ScopeElement> t4511_l = found;
+			int t4512_n = t4511_l.length;
+			for (int t4513_i = 0; t4513_i < t4512_n; t4513_i++) {
+				ScopeElement e = t4511_l[t4513_i];
 				{
 					if (e.element.kind == 0) {
-						List<List<ScopeElement>> t4498_l = this._scope.levels(e, null);
-						int t4499_n = t4498_l.length;
-						for (int t4500_i = 0; t4500_i < t4499_n; t4500_i++) {
-							List<ScopeElement> level = t4498_l[t4500_i];
+						List<List<ScopeElement>> t4514_l = this._scope.levels(e, null);
+						int t4515_n = t4514_l.length;
+						for (int t4516_i = 0; t4516_i < t4515_n; t4516_i++) {
+							List<ScopeElement> level = t4514_l[t4516_i];
 							{
 								listAddRange(subtrees, level);
 							}
@@ -6384,17 +6504,17 @@ final class AnimationReader {
 			listAddRange(found, subtrees);
 		}
 		Set<ScopeElement> distinct = <ScopeElement>{};
-		List<ScopeElement> t4501_l = found;
-		int t4502_n = t4501_l.length;
-		for (int t4503_i = 0; t4503_i < t4502_n; t4503_i++) {
-			ScopeElement element = t4501_l[t4503_i];
+		List<ScopeElement> t4517_l = found;
+		int t4518_n = t4517_l.length;
+		for (int t4519_i = 0; t4519_i < t4518_n; t4519_i++) {
+			ScopeElement element = t4517_l[t4519_i];
 			{
-				if ((!distinct.add(element)) || (ListMembers.findIndex<AnimationElement>(draft.elements, (AnimationElement t4504_e) => t4504_e == element.element) >= 0)) {
+				if ((!distinct.add(element)) || (ListMembers.findIndex<AnimationElement>(draft.elements, (AnimationElement t4520_e) => t4520_e == element.element) >= 0)) {
 					continue;
 				}
 				if (this.takesHere(element.element.kind, draft.property, null)) {
 					draft.elements.add(element.element);
-					if ((draft.property == 7) && (ListMembers.findIndex<ScopeElement>(replies, (ScopeElement t4505_e) => t4505_e == element) >= 0)) {
+					if ((draft.property == 7) && (ListMembers.findIndex<ScopeElement>(replies, (ScopeElement t4521_e) => t4521_e == element) >= 0)) {
 						draft.reversed.add(element.element);
 					}
 				}
@@ -6415,8 +6535,8 @@ final class AnimationReader {
 	}
 
 	String notApplicable(int property, String name, ScopeElement element) {
-		int t4506_s;
-		String what = (((identical(t4506_s = element.element.kind, t4506_s)) || true) && this._scope.screen) ? this._scope.describe(element) : ((t4506_s == 0) ? "node '${element.element.id}'" : ((t4506_s == 1) ? "subgraph '${element.element.id}'" : ((t4506_s == 2) ? "edge '${element.element.id}'" : ((t4506_s == 3) ? "participant '${element.element.id}'" : ((t4506_s == 6) ? "note '${element.element.id}'" : ((t4506_s == 7) ? "activation '${element.element.id}'" : "message '${element.element.id}'"))))));
+		int t4522_s;
+		String what = (((identical(t4522_s = element.element.kind, t4522_s)) || true) && this._scope.screen) ? this._scope.describe(element) : ((t4522_s == 0) ? "node '${element.element.id}'" : ((t4522_s == 1) ? "subgraph '${element.element.id}'" : ((t4522_s == 2) ? "edge '${element.element.id}'" : ((t4522_s == 3) ? "participant '${element.element.id}'" : ((t4522_s == 6) ? "note '${element.element.id}'" : ((t4522_s == 7) ? "activation '${element.element.id}'" : "message '${element.element.id}'"))))));
 		String hint = (property == 3) ? "fill colours nodes: write stroke for the colour of an edge" : ((property == 8) ? "${name} marks nodes, participants, edges and messages: target one of those" : ((((property == 9) || (property == 10)) || (property == 11)) ? "${name} is drawn on a node or a participant: target one of those" : ((property == 14) ? "${name} draws an outline around nodes, subgraphs or participants: name those" : ((property == 15) ? "${name} draws a line between two nodes or participants: write a route of two, such as Cron -> DB" : ((property == 17) ? "${name} fades nodes, participants, edges and messages: target one of those" : ((property == 18) ? "${name} stacks copies of a flowchart node: target a node" : ((property == 16) ? "${name} breaks edges and messages: target an edge, such as A-->B" : (((property == 19) && this._scope.lands) ? "${name} brackets a span of commits: write a range such as commit:2..commit:4" : ((property == 19) ? "${name} brackets a span of messages, tasks or periods: write a range such as msg:4..msg:5 or task:2..task:3" : ((property == 20) ? "${name} grows a gantt chart's tasks: target its tasks, such as nodes" : ((property == 21) ? "${name} moves a kanban board's cards: target a card" : ((property == 22) ? "${name} grows an XY chart's bars: target a bar, such as bar:1" : (((property == 23) || (property == 24)) ? "${name} is drawn in a mockup's control: target an input, a textarea, a select, a checkbox or a radio" : ((this._scope.lands && (name == "play")) ? "${name} lands commits and draws arrows: target a commit, a range such as commit:1..commit:3, or an arrow such as A-->B" : "${name} runs along edges and messages: target an edge, such as A-->B"))))))))))))));
 		return "${name} does not apply to ${what}: ${hint}";
 	}
@@ -6446,50 +6566,50 @@ final class AnimationReader {
 		AnimationReaderNode? at = null;
 		AnimationReaderNode? value = null;
 		AnimationReaderNode? ease = null;
-		List<(String, AnimationReaderNode)> t4508_l = this.entries(item);
-		int t4509_n = t4508_l.length;
-		for (int t4510_i = 0; t4510_i < t4509_n; t4510_i++) {
-			(String, AnimationReaderNode) t4511_e = t4508_l[t4510_i];
-			String key = t4511_e.$1;
-			AnimationReaderNode node = t4511_e.$2;
+		List<(String, AnimationReaderNode)> t4524_l = this.entries(item);
+		int t4525_n = t4524_l.length;
+		for (int t4526_i = 0; t4526_i < t4525_n; t4526_i++) {
+			(String, AnimationReaderNode) t4527_e = t4524_l[t4526_i];
+			String key = t4527_e.$1;
+			AnimationReaderNode node = t4527_e.$2;
 			{
-				String t4512_s = key!;
-				if (t4512_s == "at") {
+				String t4528_s = key!;
+				if (t4528_s == "at") {
 					at = node;
-				} else if (t4512_s == "value") {
+				} else if (t4528_s == "value") {
 					value = node;
-				} else if (t4512_s == "ease") {
+				} else if (t4528_s == "ease") {
 					ease = node;
 				} else {
 					this.report(5, node, "'${key!}' is not a key of a keyframe: write at, value and ease", Suggestions.closest(key!, AnimationReader.KeyframeKeys.cast<String>()), true);
 				}
 			}
 		}
-		AnimationReaderNode? t4513_p;
-		if ((t4513_p = at) == null) {
+		AnimationReaderNode? t4529_p;
+		if ((t4529_p = at) == null) {
 			this.report(5, item, "the keyframe has no at: write at: and a time such as 0.5s", null, false);
 			return null;
 		}
-		AnimationReaderNode? t4514_p;
-		if ((t4514_p = value) == null) {
+		AnimationReaderNode? t4530_p;
+		if ((t4530_p = value) == null) {
 			this.report(5, item, "the keyframe has no value: write value: and a value such as ${AnimationReader.example(property)}", null, false);
 			return null;
 		}
 		AnimationValue? read = null;
-		AnimationTime? t4515_p;
-		if (((t4515_p = this.readTime(t4513_p!)) == null) || ((read = this.readValue(property, t4514_p!)) == null)) {
+		AnimationTime? t4531_p;
+		if (((t4531_p = this.readTime(t4529_p!)) == null) || ((read = this.readValue(property, t4530_p!)) == null)) {
 			return null;
 		}
 		AnimationEase easing = AnimationEase.linear;
-		AnimationReaderNode? t4517_p;
-		if ((t4517_p = ease) != null) {
-			AnimationEase? t4518_p;
-			if ((t4518_p = this.readEase(t4517_p!)) == null) {
+		AnimationReaderNode? t4533_p;
+		if ((t4533_p = ease) != null) {
+			AnimationEase? t4534_p;
+			if ((t4534_p = this.readEase(t4533_p!)) == null) {
 				return null;
 			}
-			easing = t4518_p!;
+			easing = t4534_p!;
 		}
-		return AnimationReaderKeyDraft(AnimationReaderTimeRef.ofAnimationTimeAnimationReaderNode(t4515_p!, t4513_p!), read!, easing);
+		return AnimationReaderKeyDraft(AnimationReaderTimeRef.ofAnimationTimeAnimationReaderNode(t4531_p!, t4529_p!), read!, easing);
 	}
 
 	AnimationTime? readTime(AnimationReaderNode node) {
@@ -6516,24 +6636,24 @@ final class AnimationReader {
 	AnimationValue? readValue(int property, AnimationReaderNode node) {
 		MermaidValue value = node.value;
 		if (property == 0) {
-			double? t4520_p;
-			if ((((t4520_p = AnimationReader.number(value)) != null) && (t4520_p! >= 0.0)) && (t4520_p! <= 1.0)) {
-				return AnimationNumber(t4520_p!);
+			double? t4536_p;
+			if ((((t4536_p = AnimationReader.number(value)) != null) && (t4536_p! >= 0.0)) && (t4536_p! <= 1.0)) {
+				return AnimationNumber(t4536_p!);
 			}
 			this.report(5, node, "${AnimationReader.describe(value)} is not an opacity: write a number from 0 to 1", null, false);
 			return null;
 		} else if ((property == 2) || (property == 5)) {
-			double? t4521_p;
-			if (((t4521_p = AnimationReader.number(value)) != null) && (t4521_p! >= 0.0)) {
-				return AnimationNumber(t4521_p!);
+			double? t4537_p;
+			if (((t4537_p = AnimationReader.number(value)) != null) && (t4537_p! >= 0.0)) {
+				return AnimationNumber(t4537_p!);
 			}
 			this.report(5, node, (property == 2) ? "${AnimationReader.describe(value)} is not a scale: write a factor of 0 or more, such as 1.2" : "${AnimationReader.describe(value)} is not a stroke width: write a number of diagram units of 0 or more, such as 2", null, false);
 			return null;
 		} else if (property == 1) {
-			double? t4522_p = null;
-			double? t4523_p = null;
-			if ((((value.kind == 4) && (value.items.length == 2)) && ((t4522_p = AnimationReader.number(value.items[0])) != null)) && ((t4523_p = AnimationReader.number(value.items[1])) != null)) {
-				return AnimationPoint(t4522_p!, t4523_p!);
+			double? t4538_p = null;
+			double? t4539_p = null;
+			if ((((value.kind == 4) && (value.items.length == 2)) && ((t4538_p = AnimationReader.number(value.items[0])) != null)) && ((t4539_p = AnimationReader.number(value.items[1])) != null)) {
+				return AnimationPoint(t4538_p!, t4539_p!);
 			}
 			this.report(5, node, "${AnimationReader.describe(value)} is not a translation: write [x, y] in diagram units, such as [0, -10]", null, false);
 			return null;
@@ -6544,8 +6664,8 @@ final class AnimationReader {
 			if (AnimationReader.isNone(value)) {
 				return AnimationNone.instance;
 			}
-			int? t4525_p;
-			return ((t4525_p = this.readRole(node, "role")) != null) ? (AnimationRoleValue(t4525_p!)) : null;
+			int? t4541_p;
+			return ((t4541_p = this.readRole(node, "role")) != null) ? (AnimationRoleValue(t4541_p!)) : null;
 		} else if (property == 9) {
 			return this.readBadge(node);
 		} else if (property == 10) {
@@ -6565,9 +6685,9 @@ final class AnimationReader {
 			if (AnimationReader.isNone(value)) {
 				return AnimationNone.instance;
 			}
-			double? t4530_p;
-			if (((((t4530_p = AnimationReader.number(value)) != null) && (t4530_p! >= 1.0)) && (t4530_p! <= 99.0)) && (t4530_p! == t4530_p!.floorToDouble())) {
-				return AnimationNumber(t4530_p!);
+			double? t4546_p;
+			if (((((t4546_p = AnimationReader.number(value)) != null) && (t4546_p! >= 1.0)) && (t4546_p! <= 99.0)) && (t4546_p! == t4546_p!.floorToDouble())) {
+				return AnimationNumber(t4546_p!);
 			}
 			this.report(5, node, "${AnimationReader.describe(value)} is not a number of replicas: write a whole number from 1 to 99, or none", null, false);
 			return null;
@@ -6576,14 +6696,14 @@ final class AnimationReader {
 		} else if ((((property == 13) || (property == 14)) || (property == 15)) || (property == 19)) {
 			return this.readNote(property, node);
 		} else if (property == 20) {
-			double? t4531_p;
-			return ((t4531_p = this.readSweepDate(node)) != null) ? (AnimationDate(t4531_p!)) : null;
+			double? t4547_p;
+			return ((t4547_p = this.readSweepDate(node)) != null) ? (AnimationDate(t4547_p!)) : null;
 		} else if (property == 21) {
 			ScopeElement? column = null;
 			return ((column = this.readColumn(node)) != null) ? (AnimationColumn(column!.element.id)) : null;
 		} else if (property == 22) {
-			double? t4533_p;
-			return ((t4533_p = this.readBarValue(node)) != null) ? (AnimationNumber(t4533_p!)) : null;
+			double? t4549_p;
+			return ((t4549_p = this.readBarValue(node)) != null) ? (AnimationNumber(t4549_p!)) : null;
 		} else if (property == 23) {
 			if (AnimationReader.isNone(value)) {
 				return AnimationNone.instance;
@@ -6598,9 +6718,9 @@ final class AnimationReader {
 			if (AnimationReader.isNone(value)) {
 				return AnimationNone.instance;
 			}
-			double? t4535_p;
-			if (((((t4535_p = AnimationReader.number(value)) != null) && (t4535_p! >= 0.0)) && (t4535_p! == t4535_p!.floorToDouble())) && (t4535_p! <= 2147483647.0)) {
-				return AnimationNumber(t4535_p!);
+			double? t4551_p;
+			if (((((t4551_p = AnimationReader.number(value)) != null) && (t4551_p! >= 0.0)) && (t4551_p! == t4551_p!.floorToDouble())) && (t4551_p! <= 2147483647.0)) {
+				return AnimationNumber(t4551_p!);
 			}
 			this.report(5, node, "${AnimationReader.describe(value)} is not a caret: write the number of characters before it, such as 4, or none", null, false);
 			return null;
@@ -6614,9 +6734,9 @@ final class AnimationReader {
 			this.report(4, node, "value grows the bars of an XY chart, and the ${this._scope.typeName} has none: write show or highlight", null, false);
 			return null;
 		}
-		double? t4536_p;
-		if (((t4536_p = AnimationReader.number(node.value)) != null) && t4536_p!.isFinite) {
-			return t4536_p!;
+		double? t4552_p;
+		if (((t4552_p = AnimationReader.number(node.value)) != null) && t4552_p!.isFinite) {
+			return t4552_p!;
 		}
 		this.report(5, node, "${AnimationReader.describe(node.value)} is not a bar's value: write a number, such as 75", null, false);
 		return null;
@@ -6637,14 +6757,14 @@ final class AnimationReader {
 			if (text! == "start") {
 				return plan!.start;
 			}
-			double? t4540_p;
-			if ((t4540_p = plan!.parse(text!)) != null) {
-				return t4540_p!;
+			double? t4556_p;
+			if ((t4556_p = plan!.parse(text!)) != null) {
+				return t4556_p!;
 			}
 			List<ScopeElement> found = <ScopeElement>[];
 			List<(double, double)?> span = List<(double, double)?>.filled(1, null);
-			ScopeElement t4541_p;
-			if (((this._scope.resolve(text!, found, List<String?>.filled(1, null), null) == null) && ((found != null) && ((found.length == 1) && ((identical(t4541_p = found[0], t4541_p)) || true)))) && (dictionaryTryGetValue<String, (double, double)>(plan!.tasks, t4541_p.element.id, span, (0.0, 0.0)))) {
+			ScopeElement t4557_p;
+			if (((this._scope.resolve(text!, found, List<String?>.filled(1, null), null) == null) && ((found != null) && ((found.length == 1) && ((identical(t4557_p = found[0], t4557_p)) || true)))) && (dictionaryTryGetValue<String, (double, double)>(plan!.tasks, t4557_p.element.id, span, (0.0, 0.0)))) {
 				return span[0]!.$2;
 			}
 		}
@@ -6661,24 +6781,24 @@ final class AnimationReader {
 		List<ScopeElement> found = <ScopeElement>[];
 		String? scalar = AnimationReader.scalar(node.value);
 		String? text = null;
-		ScopeElement t4545_p;
-		if (((((text = (scalar == null) ? null : StringTrim.trimString(scalar!)) != null) && (text!.length > 0)) && (this._scope.resolve(text!, found, List<String?>.filled(1, null), null) == null)) && ((found != null) && ((found.length == 1) && ((identical(t4545_p = found[0], t4545_p)) || true)))) {
-			List<ScopeElement> t4546_l = board!.columns;
-			int t4547_n = t4546_l.length;
-			for (int t4548_i = 0; t4548_i < t4547_n; t4548_i++) {
-				ScopeElement known = t4546_l[t4548_i];
+		ScopeElement t4561_p;
+		if (((((text = (scalar == null) ? null : StringTrim.trimString(scalar!)) != null) && (text!.length > 0)) && (this._scope.resolve(text!, found, List<String?>.filled(1, null), null) == null)) && ((found != null) && ((found.length == 1) && ((identical(t4561_p = found[0], t4561_p)) || true)))) {
+			List<ScopeElement> t4562_l = board!.columns;
+			int t4563_n = t4562_l.length;
+			for (int t4564_i = 0; t4564_i < t4563_n; t4564_i++) {
+				ScopeElement known = t4562_l[t4564_i];
 				{
-					if (known == t4545_p) {
-						return t4545_p;
+					if (known == t4561_p) {
+						return t4561_p;
 					}
 				}
 			}
 		}
 		List<String> labels = <String>[];
-		List<ScopeElement> t4549_l = board!.columns;
-		int t4550_n = t4549_l.length;
-		for (int t4551_i = 0; t4551_i < t4550_n; t4551_i++) {
-			ScopeElement known = t4549_l[t4551_i];
+		List<ScopeElement> t4565_l = board!.columns;
+		int t4566_n = t4565_l.length;
+		for (int t4567_i = 0; t4567_i < t4566_n; t4567_i++) {
+			ScopeElement known = t4565_l[t4567_i];
 			{
 				labels.add(known.label);
 			}
@@ -6694,9 +6814,9 @@ final class AnimationReader {
 
 	int? readRole(AnimationReaderNode node, String what) {
 		String? text = null;
-		int t4553_p = 0;
-		if (((text = AnimationReader.scalar(node.value)) != null) && ((t4553_p = ArrayIndexOf.indexOfStringArrayString(AnimationReader.RoleNames, text!)) >= 0)) {
-			return t4553_p;
+		int t4569_p = 0;
+		if (((text = AnimationReader.scalar(node.value)) != null) && ((t4569_p = ArrayIndexOf.indexOfStringArrayString(AnimationReader.RoleNames, text!)) >= 0)) {
+			return t4569_p;
 		}
 		String? written = null;
 		this.report(5, node, "${AnimationReader.describe(node.value)} is not a role of ${what}: write ok, fail, warn or info", ((written = AnimationReader.scalar(node.value)) != null) ? Suggestions.closest(written!, AnimationReader.RoleNames.cast<String>()) : null, false);
@@ -6719,27 +6839,27 @@ final class AnimationReader {
 		}
 		String? text = null;
 		int? role = null;
-		List<(String, AnimationReaderNode)> t4557_l = this.entries(node);
-		int t4558_n = t4557_l.length;
-		for (int t4559_i = 0; t4559_i < t4558_n; t4559_i++) {
-			(String, AnimationReaderNode) t4560_e = t4557_l[t4559_i];
-			String key = t4560_e.$1;
-			AnimationReaderNode child = t4560_e.$2;
+		List<(String, AnimationReaderNode)> t4573_l = this.entries(node);
+		int t4574_n = t4573_l.length;
+		for (int t4575_i = 0; t4575_i < t4574_n; t4575_i++) {
+			(String, AnimationReaderNode) t4576_e = t4573_l[t4575_i];
+			String key = t4576_e.$1;
+			AnimationReaderNode child = t4576_e.$2;
 			{
-				String t4561_s = key!;
-				if (t4561_s == "text") {
+				String t4577_s = key!;
+				if (t4577_s == "text") {
 					String? written = null;
 					if (!(((written = AnimationReader.scalar(child.value)) != null) && (written!.length > 0))) {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not a badge's text: write a short text, such as timeout", null, false);
 						return null;
 					}
 					text = written!;
-				} else if (t4561_s == "as") {
-					int? t4564_p;
-					if ((t4564_p = this.readRole(child, "the badge")) == null) {
+				} else if (t4577_s == "as") {
+					int? t4580_p;
+					if ((t4580_p = this.readRole(child, "the badge")) == null) {
 						return null;
 					}
-					role = t4564_p!;
+					role = t4580_p!;
 				} else {
 					this.report(5, child, "'${key!}' is not a key of a badge: write a short text, { text: timeout, as: fail } with as ok, fail, warn or info, or none", Suggestions.closest(key!, AnimationReader.BadgeKeys.cast<String>()), true);
 					return null;
@@ -6754,24 +6874,24 @@ final class AnimationReader {
 	}
 
 	AnimationValue? readFocus(AnimationReaderNode node) {
-		String? t4565_s = AnimationReader.scalar(node.value);
-		if (t4565_s == "on") {
+		String? t4581_s = AnimationReader.scalar(node.value);
+		if (t4581_s == "on") {
 			return AnimationFocus.on;
-		} else if (t4565_s == "close") {
+		} else if (t4581_s == "close") {
 			return AnimationFocus.closeIn;
-		} else if (t4565_s == "none") {
+		} else if (t4581_s == "none") {
 			return AnimationNone.instance;
 		} else if (true) {
-			this.report(5, node, "${AnimationReader.describe(node.value)} is not a focus: write on, close to move the view in too, or none", (t4565_s == null) ? null : Suggestions.closest(t4565_s!, AnimationReader.FocusValues.cast<String>()), false);
+			this.report(5, node, "${AnimationReader.describe(node.value)} is not a focus: write on, close to move the view in too, or none", (t4581_s == null) ? null : Suggestions.closest(t4581_s!, AnimationReader.FocusValues.cast<String>()), false);
 			return null;
 		}
 	}
 
 	AnimationValue? readNote(int property, AnimationReaderNode node) {
-		(String, String, List<String?>) t4566_t = (property == 13) ? ("callout", "text", AnimationReader.BadgeKeys) : ((property == 14) ? ("group", "label", AnimationReader.GroupKeys) : ((property == 19) ? ("note", "text", AnimationReader.BadgeKeys) : ("because", "text", AnimationReader.BadgeKeys)));
-		String? name = t4566_t.$1;
-		String? textKey = t4566_t.$2;
-		List<String?>? keys = t4566_t.$3;
+		(String, String, List<String?>) t4582_t = (property == 13) ? ("callout", "text", AnimationReader.BadgeKeys) : ((property == 14) ? ("group", "label", AnimationReader.GroupKeys) : ((property == 19) ? ("note", "text", AnimationReader.BadgeKeys) : ("because", "text", AnimationReader.BadgeKeys)));
+		String? name = t4582_t.$1;
+		String? textKey = t4582_t.$2;
+		List<String?>? keys = t4582_t.$3;
 		String form = (property == 13) ? "write a short text, { text: pool exhausted, as: fail } with as ok, fail, warn or info, or none" : ((property == 14) ? "write a label, { label: Payments, as: info } with as ok, fail, warn or info, or none" : ((property == 19) ? "write a short text, { text: 38 ms, as: warn } with as ok, fail, warn or info, or none" : "write a reason, { text: table locks, as: warn } with as ok, fail, warn or info, or none"));
 		MermaidValue value = node.value;
 		if (AnimationReader.isNone(value)) {
@@ -6787,12 +6907,12 @@ final class AnimationReader {
 		}
 		String? text = null;
 		int? role = null;
-		List<(String, AnimationReaderNode)> t4569_l = this.entries(node);
-		int t4570_n = t4569_l.length;
-		for (int t4571_i = 0; t4571_i < t4570_n; t4571_i++) {
-			(String, AnimationReaderNode) t4572_e = t4569_l[t4571_i];
-			String key = t4572_e.$1;
-			AnimationReaderNode child = t4572_e.$2;
+		List<(String, AnimationReaderNode)> t4585_l = this.entries(node);
+		int t4586_n = t4585_l.length;
+		for (int t4587_i = 0; t4587_i < t4586_n; t4587_i++) {
+			(String, AnimationReaderNode) t4588_e = t4585_l[t4587_i];
+			String key = t4588_e.$1;
+			AnimationReaderNode child = t4588_e.$2;
 			{
 				if (key! == textKey!) {
 					String? written = null;
@@ -6802,11 +6922,11 @@ final class AnimationReader {
 					}
 					text = written!;
 				} else if (key! == "as") {
-					int? t4574_p;
-					if ((t4574_p = this.readRole(child, "the ${name!}")) == null) {
+					int? t4590_p;
+					if ((t4590_p = this.readRole(child, "the ${name!}")) == null) {
 						return null;
 					}
-					role = t4574_p!;
+					role = t4590_p!;
 				} else {
 					this.report(5, child, "'${key!}' is not a key of a ${name!}: ${form}", Suggestions.closest(key!, keys!.cast<String>()), true);
 					return null;
@@ -6827,8 +6947,8 @@ final class AnimationReader {
 			return AnimationNone.instance;
 		}
 		if (value.kind == 2) {
-			double? t4575_p;
-			return ((t4575_p = this.countNumber(node)) != null) ? (AnimationCount(t4575_p!, "", null)) : null;
+			double? t4591_p;
+			return ((t4591_p = this.countNumber(node)) != null) ? (AnimationCount(t4591_p!, "", null)) : null;
 		}
 		if (value.kind != 5) {
 			this.report(5, node, "${AnimationReader.describe(value)} is not a count: write a number, { value: 1200, unit: ms, as: warn } with as ok, fail, warn or info, or none", null, false);
@@ -6837,33 +6957,33 @@ final class AnimationReader {
 		double? number = null;
 		String unit = "";
 		int? role = null;
-		List<(String, AnimationReaderNode)> t4576_l = this.entries(node);
-		int t4577_n = t4576_l.length;
-		for (int t4578_i = 0; t4578_i < t4577_n; t4578_i++) {
-			(String, AnimationReaderNode) t4579_e = t4576_l[t4578_i];
-			String key = t4579_e.$1;
-			AnimationReaderNode child = t4579_e.$2;
+		List<(String, AnimationReaderNode)> t4592_l = this.entries(node);
+		int t4593_n = t4592_l.length;
+		for (int t4594_i = 0; t4594_i < t4593_n; t4594_i++) {
+			(String, AnimationReaderNode) t4595_e = t4592_l[t4594_i];
+			String key = t4595_e.$1;
+			AnimationReaderNode child = t4595_e.$2;
 			{
-				String t4580_s = key!;
-				if (t4580_s == "value") {
-					double? t4581_p;
-					if ((t4581_p = this.countNumber(child)) == null) {
+				String t4596_s = key!;
+				if (t4596_s == "value") {
+					double? t4597_p;
+					if ((t4597_p = this.countNumber(child)) == null) {
 						return null;
 					}
-					number = t4581_p!;
-				} else if (t4580_s == "unit") {
+					number = t4597_p!;
+				} else if (t4596_s == "unit") {
 					String? written = null;
 					if ((written = AnimationReader.scalar(child.value)) == null) {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not a unit: write the text after the number, such as ms", null, false);
 						return null;
 					}
 					unit = written!;
-				} else if (t4580_s == "as") {
-					int? t4583_p;
-					if ((t4583_p = this.readRole(child, "the count")) == null) {
+				} else if (t4596_s == "as") {
+					int? t4599_p;
+					if ((t4599_p = this.readRole(child, "the count")) == null) {
 						return null;
 					}
-					role = t4583_p!;
+					role = t4599_p!;
 				} else {
 					this.report(5, child, "'${key!}' is not a key of a count: write a number, { value: 1200, unit: ms, as: warn } with as ok, fail, warn or info, or none", Suggestions.closest(key!, AnimationReader.CountKeys.cast<String>()), true);
 					return null;
@@ -6878,9 +6998,9 @@ final class AnimationReader {
 	}
 
 	double? countNumber(AnimationReaderNode node) {
-		double? t4584_p;
-		if (((t4584_p = AnimationReader.number(node.value)) != null) && (t4584_p!.abs() <= 1000000000000000.0)) {
-			return t4584_p!;
+		double? t4600_p;
+		if (((t4600_p = AnimationReader.number(node.value)) != null) && (t4600_p!.abs() <= 1000000000000000.0)) {
+			return t4600_p!;
 		}
 		this.report(5, node, "${AnimationReader.describe(node.value)} is not a count: write a number between -1e15 and 1e15, such as 1200", null, false);
 		return null;
@@ -6895,8 +7015,8 @@ final class AnimationReader {
 		Int32List filled = Int32List(1);
 		Int32List slots = Int32List(1);
 		String? text = null;
-		int t4586_p = 0;
-		if (((((text = AnimationReader.scalar(value)) != null) && AnimationGrammar.tryMeter(text!, filled, slots)) && (((t4586_p = slots[0]) >= 1) && (t4586_p <= 64))) && (filled[0] <= slots[0])) {
+		int t4602_p = 0;
+		if (((((text = AnimationReader.scalar(value)) != null) && AnimationGrammar.tryMeter(text!, filled, slots)) && (((t4602_p = slots[0]) >= 1) && (t4602_p <= 64))) && (filled[0] <= slots[0])) {
 			return AnimationMeter(filled[0], slots[0]);
 		}
 		this.report(5, node, "${AnimationReader.describe(value)} is not a meter: ${form}", null, false);
@@ -6921,25 +7041,25 @@ final class AnimationReader {
 		List<double>? pattern = null;
 		double offset = 0.0;
 		bool valid = true;
-		List<(String, AnimationReaderNode)> t4587_l = this.entries(node);
-		int t4588_n = t4587_l.length;
-		for (int t4589_i = 0; t4589_i < t4588_n; t4589_i++) {
-			(String, AnimationReaderNode) t4590_e = t4587_l[t4589_i];
-			String key = t4590_e.$1;
-			AnimationReaderNode child = t4590_e.$2;
+		List<(String, AnimationReaderNode)> t4603_l = this.entries(node);
+		int t4604_n = t4603_l.length;
+		for (int t4605_i = 0; t4605_i < t4604_n; t4605_i++) {
+			(String, AnimationReaderNode) t4606_e = t4603_l[t4605_i];
+			String key = t4606_e.$1;
+			AnimationReaderNode child = t4606_e.$2;
 			{
-				String t4591_s = key!;
-				if (t4591_s == "pattern") {
+				String t4607_s = key!;
+				if (t4607_s == "pattern") {
 					pattern = <double>[];
 					if ((child.value.kind == 4) && (child.value.items.length > 0)) {
-						List<MermaidValue> t4592_l = child.value.items;
-						int t4593_n = t4592_l.length;
-						for (int t4594_i = 0; t4594_i < t4593_n; t4594_i++) {
-							MermaidValue item = t4592_l[t4594_i];
+						List<MermaidValue> t4608_l = child.value.items;
+						int t4609_n = t4608_l.length;
+						for (int t4610_i = 0; t4610_i < t4609_n; t4610_i++) {
+							MermaidValue item = t4608_l[t4610_i];
 							{
-								double? t4595_p;
-								if (((t4595_p = AnimationReader.number(item)) != null) && (t4595_p! >= 0.0)) {
-									pattern!.add(t4595_p!);
+								double? t4611_p;
+								if (((t4611_p = AnimationReader.number(item)) != null) && (t4611_p! >= 0.0)) {
+									pattern!.add(t4611_p!);
 								} else {
 									valid = false;
 								}
@@ -6952,10 +7072,10 @@ final class AnimationReader {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not a dash pattern: write { pattern: [9, 5], offset: 0 } with lengths of 0 or more in diagram units", null, false);
 						return null;
 					}
-				} else if (t4591_s == "offset") {
-					double? t4596_p;
-					if ((t4596_p = AnimationReader.number(child.value)) != null) {
-						offset = t4596_p!;
+				} else if (t4607_s == "offset") {
+					double? t4612_p;
+					if ((t4612_p = AnimationReader.number(child.value)) != null) {
+						offset = t4612_p!;
 					} else {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not a dash offset: write a number of diagram units", null, false);
 						return null;
@@ -6990,37 +7110,37 @@ final class AnimationReader {
 		int? stream = null;
 		int? link = null;
 		bool drawingDropped = false;
-		List<(String, AnimationReaderNode)> t4597_l = this.entries(node);
-		int t4598_n = t4597_l.length;
-		for (int t4599_i = 0; t4599_i < t4598_n; t4599_i++) {
-			(String, AnimationReaderNode) t4600_e = t4597_l[t4599_i];
-			String key = t4600_e.$1;
-			AnimationReaderNode child = t4600_e.$2;
+		List<(String, AnimationReaderNode)> t4613_l = this.entries(node);
+		int t4614_n = t4613_l.length;
+		for (int t4615_i = 0; t4615_i < t4614_n; t4615_i++) {
+			(String, AnimationReaderNode) t4616_e = t4613_l[t4615_i];
+			String key = t4616_e.$1;
+			AnimationReaderNode child = t4616_e.$2;
 			{
-				String t4601_s = key!;
-				if (t4601_s == "begin") {
+				String t4617_s = key!;
+				if (t4617_s == "begin") {
 					begin = child;
-				} else if (t4601_s == "dur") {
+				} else if (t4617_s == "dur") {
 					dur = child;
-				} else if (t4601_s == "ease") {
+				} else if (t4617_s == "ease") {
 					ease = this.readEase(child) ?? AnimationEase.linear;
-				} else if (t4601_s == "dot") {
+				} else if (t4617_s == "dot") {
 					dot = this.readDot(child);
 					drawingDropped |= dot == null;
-				} else if (t4601_s == "highlight") {
+				} else if (t4617_s == "highlight") {
 					highlight = this.readHighlightAnimationReaderNode(child);
 					drawingDropped |= highlight == null;
-				} else if (t4601_s == "token") {
+				} else if (t4617_s == "token") {
 					token = this.readToken(child, "token");
 					drawingDropped |= token == null;
-				} else if (t4601_s == "becomes") {
+				} else if (t4617_s == "becomes") {
 					becomes = this.readToken(child, "becomes");
-				} else if (t4601_s == "ends") {
+				} else if (t4617_s == "ends") {
 					ends = this.readEnds(child);
-				} else if (t4601_s == "stream") {
+				} else if (t4617_s == "stream") {
 					stream = this.readRate(child);
 					drawingDropped |= stream == null;
-				} else if ((t4601_s == "draw") || (t4601_s == "erase")) {
+				} else if ((t4617_s == "draw") || (t4617_s == "erase")) {
 					if (child.value.kind == 1) {
 						if (child.value.boolean_ && (link != null)) {
 							this.report(5, child, "a travel draws its link or erases it, not both: remove draw or erase", null, true);
@@ -7038,15 +7158,15 @@ final class AnimationReader {
 		}
 		AnimationTime? beginTime = null;
 		TimeSpan? duration = null;
-		AnimationReaderNode? t4602_p;
-		if ((t4602_p = begin) != null) {
-			beginTime = this.readTime(t4602_p!);
+		AnimationReaderNode? t4618_p;
+		if ((t4618_p = begin) != null) {
+			beginTime = this.readTime(t4618_p!);
 		} else {
 			this.report(5, node, "the travel has no begin: write begin: and a time such as 0s", null, false);
 		}
-		AnimationReaderNode? t4603_p;
-		if ((t4603_p = dur) != null) {
-			duration = this.readDuration(t4603_p!);
+		AnimationReaderNode? t4619_p;
+		if ((t4619_p = dur) != null) {
+			duration = this.readDuration(t4619_p!);
 		} else {
 			this.report(5, node, "the travel has no dur: write dur: and a duration such as 1s", null, false);
 		}
@@ -7054,13 +7174,13 @@ final class AnimationReader {
 		if ((!draws) && (!drawingDropped)) {
 			this.report(5, node, "the travel draws nothing: write dot: true, highlight: true, token, stream or draw", null, false);
 		}
-		AnimationTime? t4604_p;
-		TimeSpan? t4605_p = null;
-		if ((((t4604_p = beginTime) == null) || ((t4605_p = duration) == null)) || (!draws)) {
+		AnimationTime? t4620_p;
+		TimeSpan? t4621_p = null;
+		if ((((t4620_p = beginTime) == null) || ((t4621_p = duration) == null)) || (!draws)) {
 			draft.failed = true;
 			return;
 		}
-		AnimationReaderTravelDraft travel = AnimationReaderTravelDraft(AnimationReaderTimeRef.ofAnimationTimeAnimationReaderNode(t4604_p!, begin!), t4605_p!, ease, dot, highlight);
+		AnimationReaderTravelDraft travel = AnimationReaderTravelDraft(AnimationReaderTimeRef.ofAnimationTimeAnimationReaderNode(t4620_p!, begin!), t4621_p!, ease, dot, highlight);
 		travel.token = token;
 		travel.becomes = becomes;
 		travel.ends = ends;
@@ -7080,22 +7200,22 @@ final class AnimationReader {
 		}
 		String label = "";
 		int? role = null;
-		List<(String, AnimationReaderNode)> t4608_l = this.entries(node);
-		int t4609_n = t4608_l.length;
-		for (int t4610_i = 0; t4610_i < t4609_n; t4610_i++) {
-			(String, AnimationReaderNode) t4611_e = t4608_l[t4610_i];
-			String key = t4611_e.$1;
-			AnimationReaderNode child = t4611_e.$2;
+		List<(String, AnimationReaderNode)> t4624_l = this.entries(node);
+		int t4625_n = t4624_l.length;
+		for (int t4626_i = 0; t4626_i < t4625_n; t4626_i++) {
+			(String, AnimationReaderNode) t4627_e = t4624_l[t4626_i];
+			String key = t4627_e.$1;
+			AnimationReaderNode child = t4627_e.$2;
 			{
-				String t4612_s = key!;
-				if (t4612_s == "text") {
+				String t4628_s = key!;
+				if (t4628_s == "text") {
 					String? written = null;
 					if ((written = AnimationReader.scalar(child.value)) != null) {
 						label = written!;
 					} else {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not a ${name}'s text: write a short text, such as \"GET /orders\"", null, false);
 					}
-				} else if (t4612_s == "as") {
+				} else if (t4628_s == "as") {
 					role = this.readRole(child, "the ${name}");
 				} else {
 					this.report(5, child, "'${key!}' is not a key of a ${name}: write text and as", Suggestions.closest(key!, AnimationReader.BadgeKeys.cast<String>()), true);
@@ -7106,24 +7226,24 @@ final class AnimationReader {
 	}
 
 	int readEnds(AnimationReaderNode node) {
-		String? t4614_s = AnimationReader.scalar(node.value);
-		if (t4614_s == "arrives") {
+		String? t4630_s = AnimationReader.scalar(node.value);
+		if (t4630_s == "arrives") {
 			return 0;
-		} else if (t4614_s == "lost") {
+		} else if (t4630_s == "lost") {
 			return 1;
-		} else if (t4614_s == "stall") {
+		} else if (t4630_s == "stall") {
 			return 2;
 		} else if (true) {
-			this.report(5, node, "${AnimationReader.describe(node.value)} is not an end of a travel: write arrives, lost or stall", (t4614_s == null) ? null : Suggestions.closest(t4614_s!, AnimationReader.EndNames.cast<String>()), false);
+			this.report(5, node, "${AnimationReader.describe(node.value)} is not an end of a travel: write arrives, lost or stall", (t4630_s == null) ? null : Suggestions.closest(t4630_s!, AnimationReader.EndNames.cast<String>()), false);
 			return 0;
 		}
 	}
 
 	int? readRate(AnimationReaderNode node) {
 		String? text = null;
-		int t4616_p = 0;
-		if (((text = AnimationReader.scalar(node.value)) != null) && ((t4616_p = ArrayIndexOf.indexOfStringArrayString(AnimationReader.RateNames, text!)) >= 0)) {
-			return t4616_p;
+		int t4632_p = 0;
+		if (((text = AnimationReader.scalar(node.value)) != null) && ((t4632_p = ArrayIndexOf.indexOfStringArrayString(AnimationReader.RateNames, text!)) >= 0)) {
+			return t4632_p;
 		}
 		String? written = null;
 		this.report(5, node, "${AnimationReader.describe(node.value)} is not a rate of a stream: write trickle, steady or busy", ((written = AnimationReader.scalar(node.value)) != null) ? Suggestions.closest(written!, AnimationReader.RateNames.cast<String>()) : null, false);
@@ -7140,22 +7260,22 @@ final class AnimationReader {
 		}
 		double radius = AnimationDot.default_.radius;
 		String? fill = null;
-		List<(String, AnimationReaderNode)> t4618_l = this.entries(node);
-		int t4619_n = t4618_l.length;
-		for (int t4620_i = 0; t4620_i < t4619_n; t4620_i++) {
-			(String, AnimationReaderNode) t4621_e = t4618_l[t4620_i];
-			String key = t4621_e.$1;
-			AnimationReaderNode child = t4621_e.$2;
+		List<(String, AnimationReaderNode)> t4634_l = this.entries(node);
+		int t4635_n = t4634_l.length;
+		for (int t4636_i = 0; t4636_i < t4635_n; t4636_i++) {
+			(String, AnimationReaderNode) t4637_e = t4634_l[t4636_i];
+			String key = t4637_e.$1;
+			AnimationReaderNode child = t4637_e.$2;
 			{
-				String t4622_s = key!;
-				if (t4622_s == "r") {
-					double? t4623_p;
-					if (((t4623_p = AnimationReader.number(child.value)) != null) && (t4623_p! > 0.0)) {
-						radius = t4623_p!;
+				String t4638_s = key!;
+				if (t4638_s == "r") {
+					double? t4639_p;
+					if (((t4639_p = AnimationReader.number(child.value)) != null) && (t4639_p! > 0.0)) {
+						radius = t4639_p!;
 					} else {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not a radius: write a number of diagram units more than 0, such as 4", null, false);
 					}
-				} else if (t4622_s == "fill") {
+				} else if (t4638_s == "fill") {
 					String? color = null;
 					fill = (((color = this.readColor(child)) != null) && (color! != "inherit")) ? color! : null;
 				} else {
@@ -7177,32 +7297,32 @@ final class AnimationReader {
 		double width = 4.0;
 		double opacity = 0.6;
 		AnimationReaderTimeRef? until = null;
-		List<(String, AnimationReaderNode)> t4625_l = this.entries(node);
-		int t4626_n = t4625_l.length;
-		for (int t4627_i = 0; t4627_i < t4626_n; t4627_i++) {
-			(String, AnimationReaderNode) t4628_e = t4625_l[t4627_i];
-			String key = t4628_e.$1;
-			AnimationReaderNode child = t4628_e.$2;
+		List<(String, AnimationReaderNode)> t4641_l = this.entries(node);
+		int t4642_n = t4641_l.length;
+		for (int t4643_i = 0; t4643_i < t4642_n; t4643_i++) {
+			(String, AnimationReaderNode) t4644_e = t4641_l[t4643_i];
+			String key = t4644_e.$1;
+			AnimationReaderNode child = t4644_e.$2;
 			{
-				String t4629_s = key!;
-				if (t4629_s == "width") {
-					double? t4630_p;
-					if (((t4630_p = AnimationReader.number(child.value)) != null) && (t4630_p! > 0.0)) {
-						width = t4630_p!;
+				String t4645_s = key!;
+				if (t4645_s == "width") {
+					double? t4646_p;
+					if (((t4646_p = AnimationReader.number(child.value)) != null) && (t4646_p! > 0.0)) {
+						width = t4646_p!;
 					} else {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not a width: write a number of diagram units more than 0, such as 4", null, false);
 					}
-				} else if (t4629_s == "opacity") {
-					double? t4631_p;
-					if ((((t4631_p = AnimationReader.number(child.value)) != null) && (t4631_p! >= 0.0)) && (t4631_p! <= 1.0)) {
-						opacity = t4631_p!;
+				} else if (t4645_s == "opacity") {
+					double? t4647_p;
+					if ((((t4647_p = AnimationReader.number(child.value)) != null) && (t4647_p! >= 0.0)) && (t4647_p! <= 1.0)) {
+						opacity = t4647_p!;
 					} else {
 						this.report(5, child, "${AnimationReader.describe(child.value)} is not an opacity: write a number from 0 to 1", null, false);
 					}
-				} else if (t4629_s == "until") {
-					AnimationTime? t4632_p;
-					if ((t4632_p = this.readTime(child)) != null) {
-						until = AnimationReaderTimeRef.ofAnimationTimeAnimationReaderNode(t4632_p!, child);
+				} else if (t4645_s == "until") {
+					AnimationTime? t4648_p;
+					if ((t4648_p = this.readTime(child)) != null) {
+						until = AnimationReaderTimeRef.ofAnimationTimeAnimationReaderNode(t4648_p!, child);
 					}
 				} else {
 					this.report(5, child, "'${key!}' is not a key of a highlight: write width, opacity and until", Suggestions.closest(key!, AnimationReader.HighlightKeys.cast<String>()), true);
@@ -7245,18 +7365,18 @@ final class AnimationReader {
 	}
 
 	void resolveTimes() {
-		List<AnimationReaderTrackDraft> t4634_l = this._tracks;
-		int t4635_n = t4634_l.length;
-		for (int t4636_i = 0; t4636_i < t4635_n; t4636_i++) {
-			AnimationReaderTrackDraft draft = t4634_l[t4636_i];
+		List<AnimationReaderTrackDraft> t4650_l = this._tracks;
+		int t4651_n = t4650_l.length;
+		for (int t4652_i = 0; t4652_i < t4651_n; t4652_i++) {
+			AnimationReaderTrackDraft draft = t4650_l[t4652_i];
 			{
 				if (draft.failed) {
 					continue;
 				}
-				List<AnimationReaderTimeRef> t4637_l = draft.times();
-				int t4638_n = t4637_l.length;
-				for (int t4639_i = 0; t4639_i < t4638_n; t4639_i++) {
-					AnimationReaderTimeRef time = t4637_l[t4639_i];
+				List<AnimationReaderTimeRef> t4653_l = draft.times();
+				int t4654_n = t4653_l.length;
+				for (int t4655_i = 0; t4655_i < t4654_n; t4655_i++) {
+					AnimationReaderTimeRef time = t4653_l[t4655_i];
 					{
 						String? name = null;
 						if ((name = time.time.track) == null) {
@@ -7277,10 +7397,10 @@ final class AnimationReader {
 		do {
 			this._checkpoint.check(0, 0);
 			progress = false;
-			List<AnimationReaderTrackDraft> t4642_l = this._tracks;
-			int t4643_n = t4642_l.length;
-			for (int t4644_i = 0; t4644_i < t4643_n; t4644_i++) {
-				AnimationReaderTrackDraft draft = t4642_l[t4644_i];
+			List<AnimationReaderTrackDraft> t4658_l = this._tracks;
+			int t4659_n = t4658_l.length;
+			for (int t4660_i = 0; t4660_i < t4659_n; t4660_i++) {
+				AnimationReaderTrackDraft draft = t4658_l[t4660_i];
 				{
 					if (draft.failed || draft.resolved) {
 						continue;
@@ -7296,37 +7416,37 @@ final class AnimationReader {
 			}
 		} while (progress);
 		List<AnimationReaderTrackDraft> pending = <AnimationReaderTrackDraft>[];
-		List<AnimationReaderTrackDraft> t4645_l = this._tracks;
-		int t4646_n = t4645_l.length;
-		for (int t4647_i = 0; t4647_i < t4646_n; t4647_i++) {
-			AnimationReaderTrackDraft draft = t4645_l[t4647_i];
+		List<AnimationReaderTrackDraft> t4661_l = this._tracks;
+		int t4662_n = t4661_l.length;
+		for (int t4663_i = 0; t4663_i < t4662_n; t4663_i++) {
+			AnimationReaderTrackDraft draft = t4661_l[t4663_i];
 			{
 				if ((!draft.failed) && (!draft.resolved)) {
 					pending.add(draft);
 				}
 			}
 		}
-		List<AnimationReaderTrackDraft> t4648_l = pending;
-		int t4649_n = t4648_l.length;
-		for (int t4650_i = 0; t4650_i < t4649_n; t4650_i++) {
-			AnimationReaderTrackDraft draft = t4648_l[t4650_i];
+		List<AnimationReaderTrackDraft> t4664_l = pending;
+		int t4665_n = t4664_l.length;
+		for (int t4666_i = 0; t4666_i < t4665_n; t4666_i++) {
+			AnimationReaderTrackDraft draft = t4664_l[t4666_i];
 			{
 				this._checkpoint.check(0, 0);
-				List<(AnimationReaderTrackDraft, AnimationReaderTimeRef)> t4651_l = draft.dependencies;
-				int t4652_n = t4651_l.length;
-				for (int t4653_i = 0; t4653_i < t4652_n; t4653_i++) {
-					(AnimationReaderTrackDraft, AnimationReaderTimeRef) t4654_e = t4651_l[t4653_i];
-					AnimationReaderTrackDraft track = t4654_e.$1;
-					AnimationReaderTimeRef time = t4654_e.$2;
+				List<(AnimationReaderTrackDraft, AnimationReaderTimeRef)> t4667_l = draft.dependencies;
+				int t4668_n = t4667_l.length;
+				for (int t4669_i = 0; t4669_i < t4668_n; t4669_i++) {
+					(AnimationReaderTrackDraft, AnimationReaderTimeRef) t4670_e = t4667_l[t4669_i];
+					AnimationReaderTrackDraft track = t4670_e.$1;
+					AnimationReaderTimeRef time = t4670_e.$2;
 					{
 						if ((!pending.contains(track!)) || (!AnimationReader.reaches(track!, draft, pending))) {
 							continue;
 						}
 						List<String> members = <String>[];
-						List<AnimationReaderTrackDraft> t4655_l = pending;
-						int t4656_n = t4655_l.length;
-						for (int t4657_i = 0; t4657_i < t4656_n; t4657_i++) {
-							AnimationReaderTrackDraft member = t4655_l[t4657_i];
+						List<AnimationReaderTrackDraft> t4671_l = pending;
+						int t4672_n = t4671_l.length;
+						for (int t4673_i = 0; t4673_i < t4672_n; t4673_i++) {
+							AnimationReaderTrackDraft member = t4671_l[t4673_i];
 							{
 								if (AnimationReader.reaches(draft, member, pending) && AnimationReader.reaches(member, draft, pending)) {
 									members.add(AnimationReader.name(member));
@@ -7339,10 +7459,10 @@ final class AnimationReader {
 				}
 			}
 		}
-		List<AnimationReaderTrackDraft> t4658_l = pending;
-		int t4659_n = t4658_l.length;
-		for (int t4660_i = 0; t4660_i < t4659_n; t4660_i++) {
-			AnimationReaderTrackDraft draft = t4658_l[t4660_i];
+		List<AnimationReaderTrackDraft> t4674_l = pending;
+		int t4675_n = t4674_l.length;
+		for (int t4676_i = 0; t4676_i < t4675_n; t4676_i++) {
+			AnimationReaderTrackDraft draft = t4674_l[t4676_i];
 			{
 				draft.failed = true;
 			}
@@ -7354,11 +7474,11 @@ final class AnimationReader {
 		Stack<AnimationReaderTrackDraft> stack_ = Stack<AnimationReaderTrackDraft>();
 		stack_.push(from);
 		while (stack_.count > 0) {
-			List<(AnimationReaderTrackDraft, AnimationReaderTimeRef)> t4661_l = stack_.pop().dependencies;
-			int t4662_n = t4661_l.length;
-			for (int t4663_i = 0; t4663_i < t4662_n; t4663_i++) {
-				(AnimationReaderTrackDraft, AnimationReaderTimeRef) t4664_e = t4661_l[t4663_i];
-				AnimationReaderTrackDraft next = t4664_e.$1;
+			List<(AnimationReaderTrackDraft, AnimationReaderTimeRef)> t4677_l = stack_.pop().dependencies;
+			int t4678_n = t4677_l.length;
+			for (int t4679_i = 0; t4679_i < t4678_n; t4679_i++) {
+				(AnimationReaderTrackDraft, AnimationReaderTimeRef) t4680_e = t4677_l[t4679_i];
+				AnimationReaderTrackDraft next = t4680_e.$1;
 				{
 					if (next! == to) {
 						return true;
@@ -7393,37 +7513,37 @@ final class AnimationReader {
 	void resolve(AnimationReaderTrackDraft draft) {
 		AnimationReaderTravelDraft? travel = null;
 		if ((travel = draft.travel) != null) {
-			TimeSpan? t4666_p;
-			if ((t4666_p = this.absolute(travel!.begin)) == null) {
+			TimeSpan? t4682_p;
+			if ((t4682_p = this.absolute(travel!.begin)) == null) {
 				draft.failed = true;
 				return;
 			}
-			if (TimeSpan.lessThan(t4666_p!, TimeSpan.zero)) {
-				this.report(5, travel!.begin.node, "the begin is ${AnimationGrammar.seconds(TimeSpan.unaryNegation(t4666_p!))} before the start of the cycle: write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s", null, false);
+			if (TimeSpan.lessThan(t4682_p!, TimeSpan.zero)) {
+				this.report(5, travel!.begin.node, "the begin is ${AnimationGrammar.seconds(TimeSpan.unaryNegation(t4682_p!))} before the start of the cycle: write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s", null, false);
 				draft.failed = true;
 				return;
 			}
-			TimeSpan? t4667_p;
-			if ((t4667_p = this.sum(t4666_p!, travel!.duration, travel!.begin.node)) == null) {
+			TimeSpan? t4683_p;
+			if ((t4683_p = this.sum(t4682_p!, travel!.duration, travel!.begin.node)) == null) {
 				draft.failed = true;
 				return;
 			}
-			draft.begin = t4666_p!;
-			draft.end = t4667_p!;
+			draft.begin = t4682_p!;
+			draft.end = t4683_p!;
 			draft.resolved = true;
 			return;
 		}
-		List<AnimationReaderKeyDraft> t4668_l = draft.keys;
-		int t4669_n = t4668_l.length;
-		for (int t4670_i = 0; t4670_i < t4669_n; t4670_i++) {
-			AnimationReaderKeyDraft key = t4668_l[t4670_i];
+		List<AnimationReaderKeyDraft> t4684_l = draft.keys;
+		int t4685_n = t4684_l.length;
+		for (int t4686_i = 0; t4686_i < t4685_n; t4686_i++) {
+			AnimationReaderKeyDraft key = t4684_l[t4686_i];
 			{
-				TimeSpan? t4671_p;
-				if ((t4671_p = this.absolute(key.at)) == null) {
+				TimeSpan? t4687_p;
+				if ((t4687_p = this.absolute(key.at)) == null) {
 					key.dropped = true;
 					continue;
 				}
-				key.time = t4671_p!;
+				key.time = t4687_p!;
 				if (TimeSpan.lessThan(key.time, TimeSpan.zero)) {
 					this.report(5, key.at.node, "the time is ${AnimationGrammar.seconds(TimeSpan.unaryNegation(key.time))} before the start of the cycle: write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s", null, false);
 					key.dropped = true;
@@ -7431,10 +7551,10 @@ final class AnimationReader {
 			}
 		}
 		List<AnimationReaderKeyDraft> keys = <AnimationReaderKeyDraft>[];
-		List<AnimationReaderKeyDraft> t4672_l = draft.keys;
-		int t4673_n = t4672_l.length;
-		for (int t4674_i = 0; t4674_i < t4673_n; t4674_i++) {
-			AnimationReaderKeyDraft key = t4672_l[t4674_i];
+		List<AnimationReaderKeyDraft> t4688_l = draft.keys;
+		int t4689_n = t4688_l.length;
+		for (int t4690_i = 0; t4690_i < t4689_n; t4690_i++) {
+			AnimationReaderKeyDraft key = t4688_l[t4690_i];
 			{
 				if (!key.dropped) {
 					keys.add(key);
@@ -7454,36 +7574,36 @@ final class AnimationReader {
 	}
 
 	void resolveHighlights() {
-		List<AnimationReaderTrackDraft> t4675_l = this._tracks;
-		int t4676_n = t4675_l.length;
-		for (int t4677_i = 0; t4677_i < t4676_n; t4677_i++) {
-			AnimationReaderTrackDraft draft = t4675_l[t4677_i];
+		List<AnimationReaderTrackDraft> t4691_l = this._tracks;
+		int t4692_n = t4691_l.length;
+		for (int t4693_i = 0; t4693_i < t4692_n; t4693_i++) {
+			AnimationReaderTrackDraft draft = t4691_l[t4693_i];
 			{
 				AnimationReaderHighlightDraft? highlight = null;
 				if ((!draft.resolved) || ((highlight = (draft.travel == null) ? null : draft.travel!.highlight) == null)) {
 					continue;
 				}
 				highlight!.resolved = draft.end;
-				AnimationReaderTimeRef? t4679_p;
-				if ((t4679_p = highlight!.until) == null) {
+				AnimationReaderTimeRef? t4695_p;
+				if ((t4695_p = highlight!.until) == null) {
 					continue;
 				}
 				String? name = null;
-				if ((name = t4679_p!.time.track) != null) {
-					AnimationReaderTrackDraft? track = this.lookup(name!, t4679_p!.node, List<bool>.filled(1, false));
+				if ((name = t4695_p!.time.track) != null) {
+					AnimationReaderTrackDraft? track = this.lookup(name!, t4695_p!.node, List<bool>.filled(1, false));
 					if ((track == null) || (!track!.resolved)) {
 						continue;
 					}
 				}
-				TimeSpan? t4681_p;
-				if ((t4681_p = this.absolute(t4679_p!)) == null) {
+				TimeSpan? t4697_p;
+				if ((t4697_p = this.absolute(t4695_p!)) == null) {
 					continue;
 				}
-				if (TimeSpan.lessThan(t4681_p!, draft.begin)) {
-					this.report(5, t4679_p!.node, "the highlight ends at ${AnimationGrammar.seconds(t4681_p!)}, before the travel begins at ${AnimationGrammar.seconds(draft.begin)}: write a time at or after its begin", null, false);
+				if (TimeSpan.lessThan(t4697_p!, draft.begin)) {
+					this.report(5, t4695_p!.node, "the highlight ends at ${AnimationGrammar.seconds(t4697_p!)}, before the travel begins at ${AnimationGrammar.seconds(draft.begin)}: write a time at or after its begin", null, false);
 					continue;
 				}
-				highlight!.resolved = t4681_p!;
+				highlight!.resolved = t4697_p!;
 			}
 		}
 	}
@@ -7497,55 +7617,55 @@ final class AnimationReader {
 		String? label = null;
 		String? from = null;
 		String? to = null;
-		List<(String, AnimationReaderNode)> t4682_l = this.entries(item);
-		int t4683_n = t4682_l.length;
-		for (int t4684_i = 0; t4684_i < t4683_n; t4684_i++) {
-			(String, AnimationReaderNode) t4685_e = t4682_l[t4684_i];
-			String key = t4685_e.$1;
-			AnimationReaderNode node = t4685_e.$2;
+		List<(String, AnimationReaderNode)> t4698_l = this.entries(item);
+		int t4699_n = t4698_l.length;
+		for (int t4700_i = 0; t4700_i < t4699_n; t4700_i++) {
+			(String, AnimationReaderNode) t4701_e = t4698_l[t4700_i];
+			String key = t4701_e.$1;
+			AnimationReaderNode node = t4701_e.$2;
 			{
-				String t4686_s = key!;
-				if (t4686_s == "at") {
+				String t4702_s = key!;
+				if (t4702_s == "at") {
 					at = node;
-				} else if (t4686_s == "label") {
+				} else if (t4702_s == "label") {
 					String? text = null;
 					if ((text = AnimationReader.scalar(node.value)) != null) {
 						label = text!;
 					} else {
 						this.report(5, node, "${AnimationReader.describe(node.value)} is not a label: write the step's caption as text", null, false);
 					}
-				} else if (t4686_s == "from") {
+				} else if (t4702_s == "from") {
 					from = this.readEnd(node);
-				} else if (t4686_s == "to") {
+				} else if (t4702_s == "to") {
 					to = this.readEnd(node);
 				} else {
 					this.report(5, node, "'${key!}' is not a key of a mark: write at, label, from and to", Suggestions.closest(key!, AnimationReader.MarkKeys.cast<String>()), true);
 				}
 			}
 		}
-		AnimationReaderNode? t4688_p;
-		if ((t4688_p = at) == null) {
+		AnimationReaderNode? t4704_p;
+		if ((t4704_p = at) == null) {
 			this.report(5, item, "the mark has no at: write at: and the time its step ends, such as 2s or intro.end", null, false);
 			return;
 		}
-		AnimationTime? t4689_p;
-		if ((t4689_p = this.readTime(t4688_p!)) == null) {
+		AnimationTime? t4705_p;
+		if ((t4705_p = this.readTime(t4704_p!)) == null) {
 			return;
 		}
 		String? name = null;
-		AnimationReaderTrackDraft? t4691_p = null;
-		if (((name = t4689_p!.track) != null) && (!(((t4691_p = this.lookup(name!, t4688_p!, List<bool>.filled(1, false))) != null) && (t4691_p!.resolved == true)))) {
+		AnimationReaderTrackDraft? t4707_p = null;
+		if (((name = t4705_p!.track) != null) && (!(((t4707_p = this.lookup(name!, t4704_p!, List<bool>.filled(1, false))) != null) && (t4707_p!.resolved == true)))) {
 			return;
 		}
-		TimeSpan? t4693_p;
-		if ((t4693_p = this.absolute(AnimationReaderTimeRef.ofAnimationTimeAnimationReaderNode(t4689_p!, t4688_p!))) == null) {
+		TimeSpan? t4709_p;
+		if ((t4709_p = this.absolute(AnimationReaderTimeRef.ofAnimationTimeAnimationReaderNode(t4705_p!, t4704_p!))) == null) {
 			return;
 		}
-		if (TimeSpan.lessThan(t4693_p!, TimeSpan.zero)) {
-			this.report(5, t4688_p!, "the time is ${AnimationGrammar.seconds(TimeSpan.unaryNegation(t4693_p!))} before the start of the cycle: write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s", null, false);
+		if (TimeSpan.lessThan(t4709_p!, TimeSpan.zero)) {
+			this.report(5, t4704_p!, "the time is ${AnimationGrammar.seconds(TimeSpan.unaryNegation(t4709_p!))} before the start of the cycle: write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s", null, false);
 			return;
 		}
-		this._marks.add(AnimationReaderMarkDraft(t4693_p!, label, from, to));
+		this._marks.add(AnimationReaderMarkDraft(t4709_p!, label, from, to));
 	}
 
 	String? readEnd(AnimationReaderNode node) {
@@ -7566,19 +7686,19 @@ final class AnimationReader {
 
 	void trimOverlaps() {
 		Map<(String, int, int), List<AnimationReaderTrackDraft>> groups = <(String, int, int), List<AnimationReaderTrackDraft>>{};
-		List<AnimationReaderTrackDraft> t4697_l = this._tracks;
-		int t4698_n = t4697_l.length;
-		for (int t4699_i = 0; t4699_i < t4698_n; t4699_i++) {
-			AnimationReaderTrackDraft draft = t4697_l[t4699_i];
+		List<AnimationReaderTrackDraft> t4713_l = this._tracks;
+		int t4714_n = t4713_l.length;
+		for (int t4715_i = 0; t4715_i < t4714_n; t4715_i++) {
+			AnimationReaderTrackDraft draft = t4713_l[t4715_i];
 			{
-				AnimationReaderTravelDraft? t4700_p = null;
-				if (((!draft.plays) || (!draft.resolved)) || (((((((t4700_p = draft.travel) != null) && (t4700_p!.dot == null)) && (t4700_p!.token == null)) && (t4700_p!.becomes == null)) && (t4700_p!.stream == null)) && (t4700_p!.link == null))) {
+				AnimationReaderTravelDraft? t4716_p = null;
+				if (((!draft.plays) || (!draft.resolved)) || (((((((t4716_p = draft.travel) != null) && (t4716_p!.dot == null)) && (t4716_p!.token == null)) && (t4716_p!.becomes == null)) && (t4716_p!.stream == null)) && (t4716_p!.link == null))) {
 					continue;
 				}
-				AnimationReaderTravelDraft? t4706_s;
+				AnimationReaderTravelDraft? t4722_s;
 				String key_1 = draft.target!;
 				int key_2 = draft.property;
-				int key_3 = (((t4706_s = draft.travel) != null) && (t4706_s!.stream != null)) ? 1 : (((t4706_s != null) && (t4706_s!.link != null)) ? 2 : 0);
+				int key_3 = (((t4722_s = draft.travel) != null) && (t4722_s!.stream != null)) ? 1 : (((t4722_s != null) && (t4722_s!.link != null)) ? 2 : 0);
 				List<List<AnimationReaderTrackDraft>?> group = List<List<AnimationReaderTrackDraft>?>.filled(1, null);
 				if (!(dictionaryTryGetValue<(String, int, int), List<AnimationReaderTrackDraft>>(groups, (key_1, key_2, key_3), group, null))) {
 					groups[(key_1, key_2, key_3)] = group[0] = <AnimationReaderTrackDraft>[];
@@ -7634,10 +7754,10 @@ final class AnimationReader {
 	DiagramAnimation build(AnimationReaderNode? root) {
 		List<AnimationTrack> tracks = <AnimationTrack>[];
 		TimeSpan end = TimeSpan.zero;
-		List<AnimationReaderTrackDraft> t4711_l = this._tracks;
-		int t4712_n = t4711_l.length;
-		for (int t4713_i = 0; t4713_i < t4712_n; t4713_i++) {
-			AnimationReaderTrackDraft draft = t4711_l[t4713_i];
+		List<AnimationReaderTrackDraft> t4727_l = this._tracks;
+		int t4728_n = t4727_l.length;
+		for (int t4729_i = 0; t4729_i < t4728_n; t4729_i++) {
+			AnimationReaderTrackDraft draft = t4727_l[t4729_i];
 			{
 				if ((!draft.plays) || (!draft.resolved)) {
 					continue;
@@ -7659,10 +7779,10 @@ final class AnimationReader {
 		}
 		List<AnimationStep> steps = <AnimationStep>[];
 		TimeSpan previous = TimeSpan.zero;
-		List<AnimationReaderMarkDraft> t4715_l = marks;
-		int t4716_n = t4715_l.length;
-		for (int t4717_i = 0; t4717_i < t4716_n; t4717_i++) {
-			AnimationReaderMarkDraft mark = t4715_l[t4717_i];
+		List<AnimationReaderMarkDraft> t4731_l = marks;
+		int t4732_n = t4731_l.length;
+		for (int t4733_i = 0; t4733_i < t4732_n; t4733_i++) {
+			AnimationReaderMarkDraft mark = t4731_l[t4733_i];
 			{
 				if (TimeSpan.lessThanOrEqual(mark.at, previous)) {
 					continue;
@@ -7674,15 +7794,15 @@ final class AnimationReader {
 		if (TimeSpan.greaterThan(duration, previous) || ((steps.length == 0) && (tracks.length > 0))) {
 			steps.add(AnimationStep(previous, duration, AnimationReader.stepLabel(steps.length + 1), null, null));
 		}
-		DiagramAnimation t4718_new = DiagramAnimation();
-		t4718_new.duration = duration;
-		t4718_new.loop = this._loop;
-		t4718_new.hold = this.hold;
-		t4718_new.intro = this.introList(steps);
-		t4718_new.tracks = tracks;
-		t4718_new.steps = steps;
-		t4718_new.problems = <AnimationProblem>[...AnimationReader.byPosition(this._problems)];
-		return t4718_new;
+		DiagramAnimation t4734_new = DiagramAnimation();
+		t4734_new.duration = duration;
+		t4734_new.loop = this._loop;
+		t4734_new.hold = this.hold;
+		t4734_new.intro = this.introList(steps);
+		t4734_new.tracks = tracks;
+		t4734_new.steps = steps;
+		t4734_new.problems = <AnimationProblem>[...AnimationReader.byPosition(this._problems)];
+		return t4734_new;
 	}
 
 	static List<AnimationProblem> byPosition(List<AnimationProblem> problems) {
@@ -7701,14 +7821,14 @@ final class AnimationReader {
 				return intro;
 			}
 		}
-		AnimationReaderNode? t4719_p;
-		if ((t4719_p = this._introNode) != null) {
+		AnimationReaderNode? t4735_p;
+		if ((t4735_p = this._introNode) != null) {
 			List<String> earlier = <String>[];
 			for (int i = 0; (i + 1) < steps.length; i++) {
 				earlier.add(AnimationGrammar.seconds(steps[i].end));
 			}
 			String ends = StringJoin.joinStringIEnumerable(", ", earlier);
-			this.report(5, t4719_p!, (ends.length == 0) ? "the animation has one step, so it has no intro: remove intro" : "intro is ${AnimationGrammar.seconds(intro)}, which is not the end of a step before the last: write one of ${ends}, or 0s for no intro", null, false);
+			this.report(5, t4735_p!, (ends.length == 0) ? "the animation has one step, so it has no intro: remove intro" : "intro is ${AnimationGrammar.seconds(intro)}, which is not the end of a step before the last: write one of ${ends}, or 0s for no intro", null, false);
 		}
 		return TimeSpan.zero;
 	}
@@ -7718,25 +7838,25 @@ final class AnimationReader {
 		AnimationReaderTravelDraft? travel = null;
 		if ((travel = draft.travel) != null) {
 			AnimationReaderHighlightDraft? h = null;
-			AnimationTravel t4722_new = AnimationTravel(draft.begin, travel!.duration, travel!.ease, travel!.dot, ((h = travel!.highlight) != null) ? (AnimationHighlight(h!.width, h!.opacity, h!.resolved)) : null);
-			t4722_new.token = travel!.token;
-			t4722_new.becomes = travel!.becomes;
-			t4722_new.ends = travel!.ends;
-			t4722_new.stream = travel!.stream;
-			t4722_new.link = travel!.link;
-			resolved = t4722_new;
+			AnimationTravel t4738_new = AnimationTravel(draft.begin, travel!.duration, travel!.ease, travel!.dot, ((h = travel!.highlight) != null) ? (AnimationHighlight(h!.width, h!.opacity, h!.resolved)) : null);
+			t4738_new.token = travel!.token;
+			t4738_new.becomes = travel!.becomes;
+			t4738_new.ends = travel!.ends;
+			t4738_new.stream = travel!.stream;
+			t4738_new.link = travel!.link;
+			resolved = t4738_new;
 		}
-		AnimationTrack t4723_new = AnimationTrack();
-		t4723_new.id = draft.id;
-		t4723_new.target = draft.target!;
-		t4723_new.elements = <AnimationElement>[...draft.elements];
-		t4723_new.reversed = <AnimationElement>[...draft.reversed];
-		t4723_new.property = draft.property;
-		t4723_new.keyframes = AnimationReader.keyframesOf(draft.keys).cast<AnimationKeyframe>();
-		t4723_new.travel = resolved;
-		t4723_new.begin = draft.begin;
-		t4723_new.end = draft.end;
-		return t4723_new;
+		AnimationTrack t4739_new = AnimationTrack();
+		t4739_new.id = draft.id;
+		t4739_new.target = draft.target!;
+		t4739_new.elements = <AnimationElement>[...draft.elements];
+		t4739_new.reversed = <AnimationElement>[...draft.reversed];
+		t4739_new.property = draft.property;
+		t4739_new.keyframes = AnimationReader.keyframesOf(draft.keys).cast<AnimationKeyframe>();
+		t4739_new.travel = resolved;
+		t4739_new.begin = draft.begin;
+		t4739_new.end = draft.end;
+		return t4739_new;
 	}
 
 	static List<AnimationKeyframe?> keyframesOf(List<AnimationReaderKeyDraft> keys) {
@@ -7765,8 +7885,8 @@ final class AnimationReader {
 	}
 
 	static String? scalar(MermaidValue value) {
-		int t4725_s;
-		return ((t4725_s = value.kind) == 3) ? value.string : (((t4725_s == 2) || (t4725_s == 1)) ? PreambleParser.toJsString(value) : null);
+		int t4741_s;
+		return ((t4741_s = value.kind) == 3) ? value.string : (((t4741_s == 2) || (t4741_s == 1)) ? PreambleParser.toJsString(value) : null);
 	}
 
 	static double? number(MermaidValue value) {
@@ -7779,8 +7899,8 @@ final class AnimationReader {
 	}
 
 	static String kind(MermaidValue value) {
-		int t4727_s;
-		return ((t4727_s = value.kind) == 5) ? "map" : ((t4727_s == 4) ? "list" : ((t4727_s == 0) ? "null" : ((t4727_s == 1) ? "boolean" : ((t4727_s == 2) ? "number" : "string"))));
+		int t4743_s;
+		return ((t4743_s = value.kind) == 5) ? "map" : ((t4743_s == 4) ? "list" : ((t4743_s == 0) ? "null" : ((t4743_s == 1) ? "boolean" : ((t4743_s == 2) ? "number" : "string"))));
 	}
 
 	void report(int code, AnimationReaderNode at, String message, String? suggestion, bool onKey) {

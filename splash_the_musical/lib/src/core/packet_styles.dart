@@ -22,13 +22,13 @@ abstract final class PacketStyles {
 		if (!((value != null) && (value.kind == 3))) {
 			return fallback;
 		}
-		Uint16List t13327_a = chars(value.string);
-		int t13328_p = CharSpan.trimCharSpan(t13327_a, 0, value.string.length);
-		int t13329_o = t13328_p ~/ 67108864;
-		int t13330_n = t13328_p % 67108864;
-		Uint16List text_a = t13327_a;
-		int text_o = t13329_o;
-		int text_n = t13330_n;
+		Uint16List t13472_a = chars(value.string);
+		int t13473_p = CharSpan.trimCharSpan(t13472_a, 0, value.string.length);
+		int t13474_o = t13473_p ~/ 67108864;
+		int t13475_n = t13473_p % 67108864;
+		Uint16List text_a = t13472_a;
+		int text_o = t13474_o;
+		int text_n = t13475_n;
 		Float64List pixels = Float64List(1);
 		return (CharSpan.endsWithCharSpanCharSpan(text_a, text_o, text_n, chars("px"), 0, 2) && (doubleTryParseSpan(text_a, text_o, text_n - 2, 32, pixels))) ? pixels[0] : fallback;
 	}
@@ -40,12 +40,12 @@ abstract final class PacketStyles {
 		if (((((variables = config.themeVariables) != null) && (variables!.kind == 5)) && (((packet = variables!.getItem("packet")) != null) && (packet!.kind == 5))) && ((value = packet!.getItem(name)) != null)) {
 			return value!;
 		}
-		List<(String, String)?> t13336_l = PacketStyles.Defaults;
-		int t13337_n = t13336_l.length;
-		for (int t13338_i = 0; t13338_i < t13337_n; t13338_i++) {
-			(String, String) t13339_e = t13336_l[t13338_i]!;
-			String key = t13339_e.$1;
-			String fallback = t13339_e.$2;
+		List<(String, String)?> t13481_l = PacketStyles.Defaults;
+		int t13482_n = t13481_l.length;
+		for (int t13483_i = 0; t13483_i < t13482_n; t13483_i++) {
+			(String, String) t13484_e = t13481_l[t13483_i]!;
+			String key = t13484_e.$1;
+			String fallback = t13484_e.$2;
 			{
 				if (key! == name) {
 					return MermaidValue.fromString(fallback!);

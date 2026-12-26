@@ -11,11 +11,11 @@ final class JourneyLexer {
 	bool _done = false;
 
 	JourneyLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t12772_o = text_o;
-		int t12773_n = text_n;
+		int t12664_o = text_o;
+		int t12665_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t12772_o;
-		this._text_n = t12773_n;
+		this._text_o = t12664_o;
+		this._text_n = t12665_n;
 		this._conditions = PooledBytes.ofInt(4);
 		this._conditions.add(0);
 	}
@@ -72,8 +72,8 @@ final class JourneyLexer {
 			if (this._at >= this._text_n) {
 				this._done = true;
 			}
-			int t12775_s;
-			JourneyToken token = ((t12775_s = this.condition) == 0) ? this.initialRule() : ((t12775_s == 1) ? this.lineValue(7) : ((t12775_s == 2) ? this.lineValue(9) : this.multilineRule()));
+			int t12667_s;
+			JourneyToken token = ((t12667_s = this.condition) == 0) ? this.initialRule() : ((t12667_s == 1) ? this.lineValue(7) : ((t12667_s == 2) ? this.lineValue(9) : this.multilineRule()));
 			if (token.kind != 2) {
 				return token;
 			}
@@ -123,9 +123,9 @@ final class JourneyLexer {
 		if (GanttLexer.isKeyword(text_a, text_o, text_n, at, "journey") && (!JourneyLexer.isWordChar(this.at(at + "journey".length)))) {
 			return this.take(4, "journey".length);
 		}
-		int t12776_p;
-		if ((t12776_p = this.valueLength(at, "title", false)) > 0) {
-			return this.take(5, t12776_p);
+		int t12668_p;
+		if ((t12668_p = this.valueLength(at, "title", false)) > 0) {
+			return this.take(5, t12668_p);
 		}
 		if (GanttLexer.isKeyword(text_a, text_o, text_n, at, "acctitle")) {
 			int end = this.skipSpace(at + "acctitle".length);
@@ -145,9 +145,9 @@ final class JourneyLexer {
 				return this.skip(this.skipSpace(end + 1) - at);
 			}
 		}
-		int t12777_p;
-		if ((t12777_p = this.valueLength(at, "section", true)) > 0) {
-			return this.take(11, t12777_p);
+		int t12669_p;
+		if ((t12669_p = this.valueLength(at, "section", true)) > 0) {
+			return this.take(11, t12669_p);
 		}
 		if (!((c == 58) || (c == 59))) {
 			return this.take(12, this.runLength(at, true));
@@ -188,8 +188,8 @@ final class JourneyLexer {
 
 	int runLength(int at, bool colonEnds) {
 		int end = at;
-		int t12778_p;
-		while (((end < this._text_n) && (!((((t12778_p = this.text_a[this._text_o + end]) == 35) || (t12778_p == 10)) || (t12778_p == 59)))) && (!(colonEnds && (this.text_a[this._text_o + end] == 58)))) {
+		int t12670_p;
+		while (((end < this._text_n) && (!((((t12670_p = this.text_a[this._text_o + end]) == 35) || (t12670_p == 10)) || (t12670_p == 59)))) && (!(colonEnds && (this.text_a[this._text_o + end] == 58)))) {
 			end++;
 		}
 		return end - at;

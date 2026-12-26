@@ -43,7 +43,7 @@ final class ConfigSite {
 		ConditionalWeakTable<MermaidValue, ThemeStyles>? table = this._themeStyles;
 		if (table == null) {
 			{
-				ConditionalWeakTable<MermaidValue, ThemeStyles> t3_atomic = ConditionalWeakTable<MermaidValue, ThemeStyles>((MermaidValue t5942_a, MermaidValue t5943_b) => identical(t5942_a, t5943_b), (MermaidValue t5944_k) => identityHashCode(t5944_k));
+				ConditionalWeakTable<MermaidValue, ThemeStyles> t3_atomic = ConditionalWeakTable<MermaidValue, ThemeStyles>((MermaidValue t5970_a, MermaidValue t5971_b) => identical(t5970_a, t5971_b), (MermaidValue t5972_k) => identityHashCode(t5972_k));
 				if (identical(this._themeStyles, null)) {
 					this._themeStyles = t3_atomic;
 				}

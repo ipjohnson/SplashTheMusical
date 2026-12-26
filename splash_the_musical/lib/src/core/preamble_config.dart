@@ -9,8 +9,8 @@ abstract final class PreambleConfig {
 	}
 
 	static MermaidValue resolve(MermaidDocument document, String diagramType) {
-		MermaidValue? t20289_p;
-		if (((!(((t20289_p = document.frontMatterConfig) != null) && (t20289_p!.kind == 5))) && (document.displayMode == null)) && (document.directives.length == 0)) {
+		MermaidValue? t21162_p;
+		if (((!(((t21162_p = document.frontMatterConfig) != null) && (t21162_p!.kind == 5))) && (document.displayMode == null)) && (document.directives.length == 0)) {
 			return PreambleConfig.none;
 		}
 		Map<String, MermaidValue> config = <String, MermaidValue>{};
@@ -32,10 +32,10 @@ abstract final class PreambleConfig {
 
 	static Map<String, MermaidValue> init(List<MermaidDirective> directives, String diagramType) {
 		List<MermaidDirective> inits = <MermaidDirective>[];
-		List<MermaidDirective> t20293_l = directives;
-		int t20294_n = t20293_l.length;
-		for (int t20295_i = 0; t20295_i < t20294_n; t20295_i++) {
-			MermaidDirective directive = t20293_l[t20295_i];
+		List<MermaidDirective> t21166_l = directives;
+		int t21167_n = t21166_l.length;
+		for (int t21168_i = 0; t21168_i < t21167_n; t21168_i++) {
+			MermaidDirective directive = t21166_l[t21168_i];
 			{
 				if (PreambleConfig.isInit(directive.type)) {
 					if (directive.invalidArguments != null) {
@@ -52,10 +52,10 @@ abstract final class PreambleConfig {
 				result = Map<String, MermaidValue>.of(arguments_!.entries);
 			}
 		} else {
-			List<MermaidDirective> t20298_l = inits;
-			int t20299_n = t20298_l.length;
-			for (int t20300_i = 0; t20300_i < t20299_n; t20300_i++) {
-				MermaidDirective init = t20298_l[t20300_i];
+			List<MermaidDirective> t21171_l = inits;
+			int t21172_n = t21171_l.length;
+			for (int t21173_i = 0; t21173_i < t21172_n; t21173_i++) {
+				MermaidDirective init = t21171_l[t21173_i];
 				{
 					MermaidValue? arguments_ = null;
 					if (((arguments_ = init.arguments_) != null) && (arguments_!.kind == 5)) {
@@ -78,10 +78,10 @@ abstract final class PreambleConfig {
 	static void wrap(List<MermaidDirective> directives, Map<String, MermaidValue> init) {
 		int count = 0;
 		bool any = false;
-		List<MermaidDirective> t20303_l = directives;
-		int t20304_n = t20303_l.length;
-		for (int t20305_i = 0; t20305_i < t20304_n; t20305_i++) {
-			MermaidDirective directive = t20303_l[t20305_i];
+		List<MermaidDirective> t21176_l = directives;
+		int t21177_n = t21176_l.length;
+		for (int t21178_i = 0; t21178_i < t21177_n; t21178_i++) {
+			MermaidDirective directive = t21176_l[t21178_i];
 			{
 				if (!directive.type.contains("wrap")) {
 					continue;
@@ -124,22 +124,22 @@ abstract final class PreambleConfig {
 		if (source.kind == 4) {
 			if (target.kind == 4) {
 				List<MermaidValue> items = List.of(target.items);
-				List<MermaidValue> t20307_l = source.items;
-				int t20308_n = t20307_l.length;
-				for (int t20309_i = 0; t20309_i < t20308_n; t20309_i++) {
-					MermaidValue item = t20307_l[t20309_i];
+				List<MermaidValue> t21180_l = source.items;
+				int t21181_n = t21180_l.length;
+				for (int t21182_i = 0; t21182_i < t21181_n; t21182_i++) {
+					MermaidValue item = t21180_l[t21182_i];
 					{
-						if (PreambleConfig.isObject(item) || (!(ListMembers.findIndex<MermaidValue>(items, (MermaidValue t20310_e) => t20310_e == item) >= 0))) {
+						if (PreambleConfig.isObject(item) || (!(ListMembers.findIndex<MermaidValue>(items, (MermaidValue t21183_e) => t21183_e == item) >= 0))) {
 							items.add(item);
 						}
 					}
 				}
 				return MermaidValue.fromItems(items);
 			}
-			List<MermaidValue> t20311_l = source.items;
-			int t20312_n = t20311_l.length;
-			for (int t20313_i = 0; t20313_i < t20312_n; t20313_i++) {
-				MermaidValue item = t20311_l[t20313_i];
+			List<MermaidValue> t21184_l = source.items;
+			int t21185_n = t21184_l.length;
+			for (int t21186_i = 0; t21186_i < t21185_n; t21186_i++) {
+				MermaidValue item = t21184_l[t21186_i];
 				{
 					if (item.kind == 5) {
 						target = PreambleConfig.assignObject(target, item, depth);
@@ -165,8 +165,8 @@ abstract final class PreambleConfig {
 	}
 
 	static bool isObject(MermaidValue value) {
-		int t20315_p;
-		return ((t20315_p = value.kind) == 5) || (t20315_p == 4);
+		int t21188_p;
+		return ((t21188_p = value.kind) == 5) || (t21188_p == 4);
 	}
 
 	static void merge(Map<String, MermaidValue> target, Map<String, MermaidValue> source) {
@@ -180,12 +180,12 @@ abstract final class PreambleConfig {
 	}
 
 	static MermaidValue mergeValue(MermaidValue? existing, MermaidValue value) {
-		int t20317_s = value.kind;
-		if (t20317_s == 5) {
+		int t21190_s = value.kind;
+		if (t21190_s == 5) {
 			Map<String, MermaidValue> entries = ((existing != null) && (existing!.kind == 5)) ? (Map<String, MermaidValue>.of(existing!.entries)) : (<String, MermaidValue>{});
 			PreambleConfig.merge(entries, value.entries);
 			return MermaidValue.fromEntries(entries);
-		} else if (t20317_s == 4) {
+		} else if (t21190_s == 4) {
 			List<MermaidValue> items = ((existing != null) && (existing!.kind == 4)) ? List.of(existing!.items) : (<MermaidValue>[]);
 			for (int i = 0; i < value.items.length; i++) {
 				MermaidValue merged = PreambleConfig.mergeValue((i < items.length) ? items[i] : null, value.items[i]);

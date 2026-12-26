@@ -44,12 +44,12 @@ final class VennBuilder {
 			throw ArgumentError("ArgumentNullException: properties");
 		}
 		List<VennStyleProperty> styleProperties = <VennStyleProperty>[];
-		List<(String, String)?> t17100_l = properties;
-		int t17101_n = t17100_l.length;
-		for (int t17102_i = 0; t17102_i < t17101_n; t17102_i++) {
-			(String, String) t17103_e = t17100_l[t17102_i]!;
-			String name = t17103_e.$1;
-			String value = t17103_e.$2;
+		List<(String, String)?> t17267_l = properties;
+		int t17268_n = t17267_l.length;
+		for (int t17269_i = 0; t17269_i < t17268_n; t17269_i++) {
+			(String, String) t17270_e = t17267_l[t17269_i]!;
+			String name = t17270_e.$1;
+			String value = t17270_e.$2;
 			{
 				styleProperties.add(VennStyleProperty(name!, value!));
 			}

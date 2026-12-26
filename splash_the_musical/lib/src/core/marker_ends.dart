@@ -56,24 +56,24 @@ final class MarkerEnds {
 			bool relative = CharCategory.isLower(command[0]);
 			double ox = relative ? x : 0.0;
 			double oy = relative ? y : 0.0;
-			int t21011_s = InvariantCase.toUpperInvariantChar(command[0]);
-			if (t21011_s == 77) {
+			int t21957_s = InvariantCase.toUpperInvariantChar(command[0]);
+			if (t21957_s == 77) {
 				double mx = reader.number() + ox;
 				double my = reader.number() + oy;
 				if (reader.failed) {
 					return ends.result(x, y, false);
 				}
-				double t21012_d = mx;
-				double t21013_d = my;
-				double t21014_d = mx;
-				double t21015_d = my;
-				x = t21012_d;
-				y = t21013_d;
-				startX = t21014_d;
-				startY = t21015_d;
+				double t21958_d = mx;
+				double t21959_d = my;
+				double t21960_d = mx;
+				double t21961_d = my;
+				x = t21958_d;
+				y = t21959_d;
+				startX = t21960_d;
+				startY = t21961_d;
 				ends.move(x, y);
 				command[0] = relative ? 108 : 76;
-			} else if (((t21011_s == 76) || (t21011_s == 72)) || (t21011_s == 86)) {
+			} else if (((t21957_s == 76) || (t21957_s == 72)) || (t21957_s == 86)) {
 				int upper = InvariantCase.toUpperInvariantChar(command[0]);
 				double lx = (upper == 86) ? x : (reader.number() + ox);
 				double ly = (upper == 72) ? y : (reader.number() + oy);
@@ -81,11 +81,11 @@ final class MarkerEnds {
 					return ends.result(x, y, false);
 				}
 				ends.segment(lx - x, ly - y, lx - x, ly - y);
-				double t21016_d = lx;
-				double t21017_d = ly;
-				x = t21016_d;
-				y = t21017_d;
-			} else if (t21011_s == 67) {
+				double t21962_d = lx;
+				double t21963_d = ly;
+				x = t21962_d;
+				y = t21963_d;
+			} else if (t21957_s == 67) {
 				double c1x = reader.number() + ox;
 				double c1y = reader.number() + oy;
 				double c2x = reader.number() + ox;
@@ -95,18 +95,18 @@ final class MarkerEnds {
 				if (reader.failed) {
 					return ends.result(x, y, false);
 				}
-				(double, double) t21018_t = MarkerEnds.first(c1x - x, c1y - y, c2x - x, c2y - y, cx - x, cy - y);
-				double sx = t21018_t.$1;
-				double sy = t21018_t.$2;
-				(double, double) t21019_t = MarkerEnds.first(cx - c2x, cy - c2y, cx - c1x, cy - c1y, cx - x, cy - y);
-				double ex = t21019_t.$1;
-				double ey = t21019_t.$2;
+				(double, double) t21964_t = MarkerEnds.first(c1x - x, c1y - y, c2x - x, c2y - y, cx - x, cy - y);
+				double sx = t21964_t.$1;
+				double sy = t21964_t.$2;
+				(double, double) t21965_t = MarkerEnds.first(cx - c2x, cy - c2y, cx - c1x, cy - c1y, cx - x, cy - y);
+				double ex = t21965_t.$1;
+				double ey = t21965_t.$2;
 				ends.segment(sx, sy, ex, ey);
-				double t21020_d = cx;
-				double t21021_d = cy;
-				x = t21020_d;
-				y = t21021_d;
-			} else if (t21011_s == 81) {
+				double t21966_d = cx;
+				double t21967_d = cy;
+				x = t21966_d;
+				y = t21967_d;
+			} else if (t21957_s == 81) {
 				double qx = reader.number() + ox;
 				double qy = reader.number() + oy;
 				double qEndX = reader.number() + ox;
@@ -114,18 +114,18 @@ final class MarkerEnds {
 				if (reader.failed) {
 					return ends.result(x, y, false);
 				}
-				(double, double) t21022_t = MarkerEnds.first(qx - x, qy - y, qEndX - x, qEndY - y, 0.0, 0.0);
-				double sx = t21022_t.$1;
-				double sy = t21022_t.$2;
-				(double, double) t21023_t = MarkerEnds.first(qEndX - qx, qEndY - qy, qEndX - x, qEndY - y, 0.0, 0.0);
-				double ex = t21023_t.$1;
-				double ey = t21023_t.$2;
+				(double, double) t21968_t = MarkerEnds.first(qx - x, qy - y, qEndX - x, qEndY - y, 0.0, 0.0);
+				double sx = t21968_t.$1;
+				double sy = t21968_t.$2;
+				(double, double) t21969_t = MarkerEnds.first(qEndX - qx, qEndY - qy, qEndX - x, qEndY - y, 0.0, 0.0);
+				double ex = t21969_t.$1;
+				double ey = t21969_t.$2;
 				ends.segment(sx, sy, ex, ey);
-				double t21024_d = qEndX;
-				double t21025_d = qEndY;
-				x = t21024_d;
-				y = t21025_d;
-			} else if (t21011_s == 65) {
+				double t21970_d = qEndX;
+				double t21971_d = qEndY;
+				x = t21970_d;
+				y = t21971_d;
+			} else if (t21957_s == 65) {
 				double rx = reader.number();
 				double ry = reader.number();
 				double rotation = reader.number();
@@ -136,22 +136,22 @@ final class MarkerEnds {
 				if (reader.failed) {
 					return ends.result(x, y, false);
 				}
-				(double, double, double, double) t21026_t = MarkerEnds.arcTangents(x, y, rx, ry, rotation, large, sweep, ax, ay);
-				double sx = t21026_t.$1;
-				double sy = t21026_t.$2;
-				double ex = t21026_t.$3;
-				double ey = t21026_t.$4;
+				(double, double, double, double) t21972_t = MarkerEnds.arcTangents(x, y, rx, ry, rotation, large, sweep, ax, ay);
+				double sx = t21972_t.$1;
+				double sy = t21972_t.$2;
+				double ex = t21972_t.$3;
+				double ey = t21972_t.$4;
 				ends.segment(sx, sy, ex, ey);
-				double t21027_d = ax;
-				double t21028_d = ay;
-				x = t21027_d;
-				y = t21028_d;
-			} else if (t21011_s == 90) {
+				double t21973_d = ax;
+				double t21974_d = ay;
+				x = t21973_d;
+				y = t21974_d;
+			} else if (t21957_s == 90) {
 				ends.segment(startX - x, startY - y, startX - x, startY - y);
-				double t21029_d = startX;
-				double t21030_d = startY;
-				x = t21029_d;
-				y = t21030_d;
+				double t21975_d = startX;
+				double t21976_d = startY;
+				x = t21975_d;
+				y = t21976_d;
 				closed = true;
 				continue;
 			} else {
@@ -187,10 +187,10 @@ final class MarkerEnds {
 			} else {
 				ends.segment(px - x, py - y, px - x, py - y);
 			}
-			double t21031_d = px;
-			double t21032_d = py;
-			x = t21031_d;
-			y = t21032_d;
+			double t21977_d = px;
+			double t21978_d = py;
+			x = t21977_d;
+			y = t21978_d;
 		}
 		return ends.result(x, y, false);
 	}
@@ -229,12 +229,12 @@ final class MarkerEnds {
 		double end = JsMath.atan2(((-y1p) - cyp) / ry, ((-x1p) - cxp) / rx);
 		int direction = sweep ? 1 : (-1);
 		(double, double) tangent(double angle) => ((direction.toDouble()) * ((((-rx) * cos) * JsMath.sin(angle)) - ((ry * sin) * JsMath.cos(angle))), (direction.toDouble()) * ((((-rx) * sin) * JsMath.sin(angle)) + ((ry * cos) * JsMath.cos(angle))));
-		(double, double) t21036_t = tangent(start);
-		double sx = t21036_t.$1;
-		double sy = t21036_t.$2;
-		(double, double) t21037_t = tangent(end);
-		double ex = t21037_t.$1;
-		double ey = t21037_t.$2;
+		(double, double) t21982_t = tangent(start);
+		double sx = t21982_t.$1;
+		double sy = t21982_t.$2;
+		(double, double) t21983_t = tangent(end);
+		double ex = t21983_t.$1;
+		double ey = t21983_t.$2;
 		return (sx, sy, ex, ey);
 	}
 

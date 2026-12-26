@@ -48,8 +48,8 @@ final class ShapeRough {
 	int get hashCode => Object.hash(this.nodeOverrides, this.roughness, this.fill, this.fillStyle, this.fillWeight, this.hachureGap, this.hachureAngle, this.stroke, this.strokeWidth, this.strokeLineDash, this.fillVariable, this.strokeVariables);
 
 	static ShapeRough buildUnfilled() {
-		ShapeRough t21173_new = ShapeRough();
-		t21173_new.fill = "none";
-		return t21173_new;
+		ShapeRough t22119_new = ShapeRough();
+		t22119_new.fill = "none";
+		return t22119_new;
 	}
 }

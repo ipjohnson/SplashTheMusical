@@ -9,10 +9,10 @@ abstract final class Suggestions {
 		String? best = null;
 		int bestDistance = 2147483647;
 		bool tied = false;
-		List<String> t5844_l = candidates;
-		int t5845_n = t5844_l.length;
-		for (int t5846_i = 0; t5846_i < t5845_n; t5846_i++) {
-			String candidate = t5844_l[t5846_i];
+		List<String> t5872_l = candidates;
+		int t5873_n = t5872_l.length;
+		for (int t5874_i = 0; t5874_i < t5873_n; t5874_i++) {
+			String candidate = t5872_l[t5874_i];
 			{
 				if (candidate == name) {
 					continue;
@@ -65,21 +65,21 @@ abstract final class Suggestions {
 			Int32List spare_a = previous2_a;
 			int spare_o = previous2_o;
 			int spare_n = previous2_n;
-			int t5847_o = previous_o;
-			int t5848_n = previous_n;
+			int t5875_o = previous_o;
+			int t5876_n = previous_n;
 			previous2_a = previous_a;
-			previous2_o = t5847_o;
-			previous2_n = t5848_n;
-			int t5849_o = current_o;
-			int t5850_n = current_n;
+			previous2_o = t5875_o;
+			previous2_n = t5876_n;
+			int t5877_o = current_o;
+			int t5878_n = current_n;
 			previous_a = current_a;
-			previous_o = t5849_o;
-			previous_n = t5850_n;
-			int t5851_o = spare_o;
-			int t5852_n = spare_n;
+			previous_o = t5877_o;
+			previous_n = t5878_n;
+			int t5879_o = spare_o;
+			int t5880_n = spare_n;
 			current_a = spare_a;
-			current_o = t5851_o;
-			current_n = t5852_n;
+			current_o = t5879_o;
+			current_n = t5880_n;
 		}
 		return previous_a[previous_o + b.length];
 	}

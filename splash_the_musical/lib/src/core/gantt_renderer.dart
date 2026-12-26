@@ -14,10 +14,10 @@ abstract final class GanttRenderer {
 		GanttDrawing drawing = layout.drawing;
 		if (drawing.excludes.length > 0) {
 			svg.startElementString("g");
-			List<GanttExcludeRange> t11994_l = drawing.excludes;
-			int t11995_n = t11994_l.length;
-			for (int t11996_i = 0; t11996_i < t11995_n; t11996_i++) {
-				GanttExcludeRange range = t11994_l[t11996_i];
+			List<GanttExcludeRange> t11887_l = drawing.excludes;
+			int t11888_n = t11887_l.length;
+			for (int t11889_i = 0; t11889_i < t11888_n; t11889_i++) {
+				GanttExcludeRange range = t11887_l[t11889_i];
 				{
 					svg.startElementString("rect");
 					svg.writeAttributeStringString("id", range.id);
@@ -37,10 +37,10 @@ abstract final class GanttRenderer {
 			GanttRenderer.axis(svg, top!);
 		}
 		svg.startElementString("g");
-		List<GanttBand> t11998_l = drawing.bands;
-		int t11999_n = t11998_l.length;
-		for (int t12000_i = 0; t12000_i < t11999_n; t12000_i++) {
-			GanttBand band = t11998_l[t12000_i];
+		List<GanttBand> t11891_l = drawing.bands;
+		int t11892_n = t11891_l.length;
+		for (int t11893_i = 0; t11893_i < t11892_n; t11893_i++) {
+			GanttBand band = t11891_l[t11893_i];
 			{
 				svg.startElementString("rect");
 				svg.writeAttributeStringDouble("x", 0.0);
@@ -60,10 +60,10 @@ abstract final class GanttRenderer {
 		if ((states != null) && GanttRenderer.drawsAnyBar(drawing.bars, states!)) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "stm-states");
-			List<GanttBar> t12002_l = drawing.bars;
-			int t12003_n = t12002_l.length;
-			for (int t12004_i = 0; t12004_i < t12003_n; t12004_i++) {
-				GanttBar bar = t12002_l[t12004_i];
+			List<GanttBar> t11895_l = drawing.bars;
+			int t11896_n = t11895_l.length;
+			for (int t11897_i = 0; t11897_i < t11896_n; t11897_i++) {
+				GanttBar bar = t11895_l[t11897_i];
 				{
 					String? id = null;
 					if ((id = bar.task.id) != null) {
@@ -96,10 +96,10 @@ abstract final class GanttRenderer {
 	}
 
 	static bool drawsAnyBar(List<GanttBar> bars, StateDrawing states) {
-		List<GanttBar> t12008_l = bars;
-		int t12009_n = t12008_l.length;
-		for (int t12010_i = 0; t12010_i < t12009_n; t12010_i++) {
-			GanttBar bar = t12008_l[t12010_i];
+		List<GanttBar> t11901_l = bars;
+		int t11902_n = t11901_l.length;
+		for (int t11903_i = 0; t11903_i < t11902_n; t11903_i++) {
+			GanttBar bar = t11901_l[t11903_i];
 			{
 				String? id = null;
 				if (((id = bar.task.id) != null) && states.drawsString(id!)) {
@@ -113,13 +113,13 @@ abstract final class GanttRenderer {
 	static void axis(SvgWriter svg, GanttAxis axis) {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "grid");
-		SvgValueHandler t12012_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
-		t12012_h.appendLiteral("translate(");
-		t12012_h.appendFormattedDouble(axis.translateX);
-		t12012_h.appendLiteral(", ");
-		t12012_h.appendFormattedDouble(axis.translateY);
-		t12012_h.appendLiteral(")");
-		svg.writeAttributeStringSvgValueHandler("transform", t12012_h);
+		SvgValueHandler t11905_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
+		t11905_h.appendLiteral("translate(");
+		t11905_h.appendFormattedDouble(axis.translateX);
+		t11905_h.appendLiteral(", ");
+		t11905_h.appendFormattedDouble(axis.translateY);
+		t11905_h.appendLiteral(")");
+		svg.writeAttributeStringSvgValueHandler("transform", t11905_h);
 		svg.writeAttributeStringString("fill", "none");
 		svg.writeAttributeStringDouble("font-size", 10.0);
 		svg.writeAttributeStringString("font-family", "sans-serif");
@@ -130,19 +130,19 @@ abstract final class GanttRenderer {
 		svg.writeAttributeStringString("d", axis.domain);
 		svg.endElement();
 		int k = axis.top ? (-1) : 1;
-		List<GanttTick> t12013_l = axis.ticks;
-		int t12014_n = t12013_l.length;
-		for (int t12015_i = 0; t12015_i < t12014_n; t12015_i++) {
-			GanttTick tick = t12013_l[t12015_i];
+		List<GanttTick> t11906_l = axis.ticks;
+		int t11907_n = t11906_l.length;
+		for (int t11908_i = 0; t11908_i < t11907_n; t11908_i++) {
+			GanttTick tick = t11906_l[t11908_i];
 			{
 				svg.startElementString("g");
 				svg.writeAttributeStringString("class", "tick");
 				svg.writeAttributeStringDouble("opacity", 1.0);
-				SvgValueHandler t12016_h = SvgValueHandler.ofIntIntSvgWriter(13, 1, svg);
-				t12016_h.appendLiteral("translate(");
-				t12016_h.appendFormattedDouble(tick.x);
-				t12016_h.appendLiteral(",0)");
-				svg.writeAttributeStringSvgValueHandler("transform", t12016_h);
+				SvgValueHandler t11909_h = SvgValueHandler.ofIntIntSvgWriter(13, 1, svg);
+				t11909_h.appendLiteral("translate(");
+				t11909_h.appendFormattedDouble(tick.x);
+				t11909_h.appendLiteral(",0)");
+				svg.writeAttributeStringSvgValueHandler("transform", t11909_h);
 				svg.startElementString("line");
 				svg.writeAttributeStringString("stroke", "currentColor");
 				svg.writeAttributeStringDouble("y2", (k.toDouble()) * axis.tickSize);
@@ -164,10 +164,10 @@ abstract final class GanttRenderer {
 
 	static void bars(SvgWriter svg, List<GanttBar> bars, AnimationStylesheet? animation, MessageDrawing? messages) {
 		svg.startElementString("g");
-		List<GanttBar> t12017_l = bars;
-		int t12018_n = t12017_l.length;
-		for (int t12019_i = 0; t12019_i < t12018_n; t12019_i++) {
-			GanttBar bar = t12017_l[t12019_i];
+		List<GanttBar> t11910_l = bars;
+		int t11911_n = t11910_l.length;
+		for (int t11912_i = 0; t11912_i < t11911_n; t11912_i++) {
+			GanttBar bar = t11910_l[t11912_i];
 			{
 				String id = bar.task.id ?? "";
 				svg.beginLayer(id);
@@ -181,17 +181,17 @@ abstract final class GanttRenderer {
 				svg.writeAttributeStringDouble("width", bar.width);
 				svg.writeAttributeStringDouble("height", bar.height);
 				if (bar.task.milestone) {
-					SvgValueHandler t12020_h = SvgValueHandler.ofIntIntSvgWriter(51, 4, svg);
-					t12020_h.appendLiteral("translate(");
-					t12020_h.appendFormattedDouble(bar.centerX);
-					t12020_h.appendLiteral(",");
-					t12020_h.appendFormattedDouble(bar.centerY);
-					t12020_h.appendLiteral(") rotate(45) scale(0.8,0.8) translate(");
-					t12020_h.appendFormattedDouble(-bar.centerX);
-					t12020_h.appendLiteral(",");
-					t12020_h.appendFormattedDouble(-bar.centerY);
-					t12020_h.appendLiteral(")");
-					svg.writeAttributeStringSvgValueHandler("transform", t12020_h);
+					SvgValueHandler t11913_h = SvgValueHandler.ofIntIntSvgWriter(51, 4, svg);
+					t11913_h.appendLiteral("translate(");
+					t11913_h.appendFormattedDouble(bar.centerX);
+					t11913_h.appendLiteral(",");
+					t11913_h.appendFormattedDouble(bar.centerY);
+					t11913_h.appendLiteral(") rotate(45) scale(0.8,0.8) translate(");
+					t11913_h.appendFormattedDouble(-bar.centerX);
+					t11913_h.appendLiteral(",");
+					t11913_h.appendFormattedDouble(-bar.centerY);
+					t11913_h.appendLiteral(")");
+					svg.writeAttributeStringSvgValueHandler("transform", t11913_h);
 				}
 				svg.writeAttributeStringString("class", bar.class_);
 				svg.endElement();
@@ -202,10 +202,10 @@ abstract final class GanttRenderer {
 				}
 			}
 		}
-		List<GanttBar> t12021_l = bars;
-		int t12022_n = t12021_l.length;
-		for (int t12023_i = 0; t12023_i < t12022_n; t12023_i++) {
-			GanttBar bar = t12021_l[t12023_i];
+		List<GanttBar> t11914_l = bars;
+		int t11915_n = t11914_l.length;
+		for (int t11916_i = 0; t11916_i < t11915_n; t11916_i++) {
+			GanttBar bar = t11914_l[t11916_i];
 			{
 				String id = bar.task.id ?? "";
 				svg.beginLayer(id);
@@ -235,10 +235,10 @@ abstract final class GanttRenderer {
 	}
 
 	static GanttSectionTitle? sectionTitle(GanttLayout layout, String id) {
-		List<GanttSectionTitle> t12024_l = layout.drawing.sectionTitles;
-		int t12025_n = t12024_l.length;
-		for (int t12026_i = 0; t12026_i < t12025_n; t12026_i++) {
-			GanttSectionTitle title = t12024_l[t12026_i];
+		List<GanttSectionTitle> t11917_l = layout.drawing.sectionTitles;
+		int t11918_n = t11917_l.length;
+		for (int t11919_i = 0; t11919_i < t11918_n; t11919_i++) {
+			GanttSectionTitle title = t11917_l[t11919_i];
 			{
 				if (GanttRenderer.sectionId(layout, title) == id) {
 					return title;
@@ -261,10 +261,10 @@ abstract final class GanttRenderer {
 
 	static void sectionTitles(SvgWriter svg, GanttLayout layout, AnimationStylesheet? animation) {
 		svg.startElementString("g");
-		List<GanttSectionTitle> t12027_l = layout.drawing.sectionTitles;
-		int t12028_n = t12027_l.length;
-		for (int t12029_i = 0; t12029_i < t12028_n; t12029_i++) {
-			GanttSectionTitle title = t12027_l[t12029_i];
+		List<GanttSectionTitle> t11920_l = layout.drawing.sectionTitles;
+		int t11921_n = t11920_l.length;
+		for (int t11922_i = 0; t11922_i < t11921_n; t11922_i++) {
+			GanttSectionTitle title = t11920_l[t11922_i];
 			{
 				String? id = GanttRenderer.sectionId(layout, title);
 				if (id != null) {
@@ -272,10 +272,10 @@ abstract final class GanttRenderer {
 				}
 				bool animated = AnimationStylesheet.startGroup(svg, (id == null) ? null : ((animation == null) ? null : animation!.classOf(id!, 0)));
 				svg.startElementString("text");
-				SvgValueHandler t12030_h = SvgValueHandler.ofIntIntSvgWriter(2, 1, svg);
-				t12030_h.appendFormattedDouble(title.dy);
-				t12030_h.appendLiteral("em");
-				svg.writeAttributeStringSvgValueHandler("dy", t12030_h);
+				SvgValueHandler t11923_h = SvgValueHandler.ofIntIntSvgWriter(2, 1, svg);
+				t11923_h.appendFormattedDouble(title.dy);
+				t11923_h.appendLiteral("em");
+				svg.writeAttributeStringSvgValueHandler("dy", t11923_h);
 				svg.writeAttributeStringDouble("x", 10.0);
 				svg.writeAttributeStringDouble("y", title.y);
 				svg.writeAttributeStringString("font-size", title.fontSize);

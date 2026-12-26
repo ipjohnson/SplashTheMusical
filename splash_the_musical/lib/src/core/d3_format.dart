@@ -46,33 +46,33 @@ final class D3Format {
 			fill = 48;
 			align = 61;
 		}
-		int t16199_p = 0;
-		this._prefix = (symbol == 36) ? "\$" : (((symbol == 35) && (((((t16199_p = type) == 98) || (t16199_p == 111)) || (t16199_p == 120)) || (t16199_p == 88))) ? "0${String.fromCharCode(InvariantCase.toLowerInvariantChar(type))}" : "");
-		int t16200_p = 0;
-		this._suffix = (symbol == 36) ? "" : ((((t16200_p = type) == 37) || (t16200_p == 112)) ? "%" : "");
-		int t16201_p;
-		this._maybeSuffix = ((((((((t16201_p = type) == 100) || (t16201_p == 101)) || (t16201_p == 102)) || (t16201_p == 103)) || (t16201_p == 112)) || (t16201_p == 114)) || (t16201_p == 115)) || (t16201_p == 37);
-		double? t16202_p;
-		int t16203_p = 0;
-		this._precision = ((t16202_p = precision) == null) ? 6 : ((((((t16203_p = type) == 103) || (t16203_p == 112)) || (t16203_p == 114)) || (t16203_p == 115)) ? (math.max(1.0, math.min(21.0, t16202_p!)).toInt()) : (math.max(0.0, math.min(20.0, t16202_p!)).toInt()));
-		int t16204_d = fill;
-		int t16205_d = align;
-		int t16206_d = sign;
-		bool t16207_d = zero;
-		double t16208_d = width;
-		bool t16209_d = comma;
-		bool t16210_d = trim;
-		int t16211_d = type;
-		int t16212_d = maxLength;
-		this._fill = t16204_d;
-		this._align = t16205_d;
-		this._sign = t16206_d;
-		this._zero = t16207_d;
-		this._width = t16208_d;
-		this._comma = t16209_d;
-		this._trim = t16210_d;
-		this._type = t16211_d;
-		this._maxLength = t16212_d;
+		int t16368_p = 0;
+		this._prefix = (symbol == 36) ? "\$" : (((symbol == 35) && (((((t16368_p = type) == 98) || (t16368_p == 111)) || (t16368_p == 120)) || (t16368_p == 88))) ? "0${String.fromCharCode(InvariantCase.toLowerInvariantChar(type))}" : "");
+		int t16369_p = 0;
+		this._suffix = (symbol == 36) ? "" : ((((t16369_p = type) == 37) || (t16369_p == 112)) ? "%" : "");
+		int t16370_p;
+		this._maybeSuffix = ((((((((t16370_p = type) == 100) || (t16370_p == 101)) || (t16370_p == 102)) || (t16370_p == 103)) || (t16370_p == 112)) || (t16370_p == 114)) || (t16370_p == 115)) || (t16370_p == 37);
+		double? t16371_p;
+		int t16372_p = 0;
+		this._precision = ((t16371_p = precision) == null) ? 6 : ((((((t16372_p = type) == 103) || (t16372_p == 112)) || (t16372_p == 114)) || (t16372_p == 115)) ? (math.max(1.0, math.min(21.0, t16371_p!)).toInt()) : (math.max(0.0, math.min(20.0, t16371_p!)).toInt()));
+		int t16373_d = fill;
+		int t16374_d = align;
+		int t16375_d = sign;
+		bool t16376_d = zero;
+		double t16377_d = width;
+		bool t16378_d = comma;
+		bool t16379_d = trim;
+		int t16380_d = type;
+		int t16381_d = maxLength;
+		this._fill = t16373_d;
+		this._align = t16374_d;
+		this._sign = t16375_d;
+		this._zero = t16376_d;
+		this._width = t16377_d;
+		this._comma = t16378_d;
+		this._trim = t16379_d;
+		this._type = t16380_d;
+		this._maxLength = t16381_d;
 	}
 
 	static List<String?> buildPrefixes() {
@@ -102,8 +102,8 @@ final class D3Format {
 			if ((negative && (D3Format.jsToNumber(text) == 0.0)) && (this._sign != 43)) {
 				negative = false;
 			}
-			int t16213_p = 0;
-			valuePrefix = "${negative ? ((this._sign == 40) ? "(" : String.fromCharCode(8722)) : ((((t16213_p = this._sign) == 45) || (t16213_p == 40)) ? "" : String.fromCharCode(this._sign))}${valuePrefix}";
+			int t16382_p = 0;
+			valuePrefix = "${negative ? ((this._sign == 40) ? "(" : String.fromCharCode(8722)) : ((((t16382_p = this._sign) == 45) || (t16382_p == 40)) ? "" : String.fromCharCode(this._sign))}${valuePrefix}";
 			valueSuffix = "${(this._type == 115) ? D3Format.prefixOf(this._prefixExponent) : ""}${valueSuffix}${(negative && (this._sign == 40)) ? ")" : ""}";
 			if (this._maybeSuffix) {
 				for (int i = 0; i < text.length; i++) {
@@ -131,12 +131,12 @@ final class D3Format {
 			text = D3Format.group("${padding}${text}", (padding.length > 0) ? (this._width - (valueSuffix.length.toDouble())) : double.infinity);
 			padding = "";
 		}
-		int t16214_s = this._align;
-		if (t16214_s == 60) {
+		int t16383_s = this._align;
+		if (t16383_s == 60) {
 			return "${valuePrefix}${text}${valueSuffix}${padding}";
-		} else if (t16214_s == 61) {
+		} else if (t16383_s == 61) {
 			return "${valuePrefix}${padding}${text}${valueSuffix}";
-		} else if (t16214_s == 94) {
+		} else if (t16383_s == 94) {
 			int half = padding.length >> 1;
 			return "${padding.substring(0, half)}${valuePrefix}${text}${valueSuffix}${padding.substring(half, padding.length)}";
 		} else {
@@ -154,8 +154,8 @@ final class D3Format {
 	}
 
 	String formatType(double x) {
-		int t16215_s;
-		return ((t16215_s = this._type) == 37) ? D3Format.toFixed(x * 100.0, this._precision) : ((t16215_s == 98) ? D3Format.radix(JsMath.round(x), 2) : ((t16215_s == 100) ? D3Format.formatDecimal(x) : ((t16215_s == 101) ? D3Format.toExponential(x, this._precision) : ((t16215_s == 102) ? D3Format.toFixed(x, this._precision) : ((t16215_s == 103) ? D3Format.toPrecision(x, this._precision) : ((t16215_s == 111) ? D3Format.radix(JsMath.round(x), 8) : ((t16215_s == 112) ? D3Format.formatRounded(x * 100.0, this._precision) : ((t16215_s == 114) ? D3Format.formatRounded(x, this._precision) : ((t16215_s == 115) ? this.formatPrefixAuto(x, this._precision) : ((t16215_s == 88) ? InvariantCase.toUpperInvariantString(D3Format.radix(JsMath.round(x), 16)) : D3Format.radix(JsMath.round(x), 16)))))))))));
+		int t16384_s;
+		return ((t16384_s = this._type) == 37) ? D3Format.toFixed(x * 100.0, this._precision) : ((t16384_s == 98) ? D3Format.radix(JsMath.round(x), 2) : ((t16384_s == 100) ? D3Format.formatDecimal(x) : ((t16384_s == 101) ? D3Format.toExponential(x, this._precision) : ((t16384_s == 102) ? D3Format.toFixed(x, this._precision) : ((t16384_s == 103) ? D3Format.toPrecision(x, this._precision) : ((t16384_s == 111) ? D3Format.radix(JsMath.round(x), 8) : ((t16384_s == 112) ? D3Format.formatRounded(x * 100.0, this._precision) : ((t16384_s == 114) ? D3Format.formatRounded(x, this._precision) : ((t16384_s == 115) ? this.formatPrefixAuto(x, this._precision) : ((t16384_s == 88) ? InvariantCase.toUpperInvariantString(D3Format.radix(JsMath.round(x), 16)) : D3Format.radix(JsMath.round(x), 16)))))))))));
 	}
 
 	static String group(String value, double width) {
@@ -212,9 +212,9 @@ final class D3Format {
 		if (x.isInfinite) {
 			return String.fromCharCode(8734);
 		}
-		(String, int) t16216_t = D3Format.shortest(x.abs());
-		String? digits = t16216_t.$1;
-		int exponent = t16216_t.$2;
+		(String, int) t16385_t = D3Format.shortest(x.abs());
+		String? digits = t16385_t.$1;
+		int exponent = t16385_t.$2;
 		return "${(x < 0.0) ? "-" : ""}${digits!}${StringRepeat.repeat(48, (exponent + 1) - digits!.length)}";
 	}
 
@@ -225,29 +225,29 @@ final class D3Format {
 		if (x == 0.0) {
 			return (StringRepeat.repeat(48, math.max(1, p)), 0);
 		}
-		(String, int) t16217_t = (p > 0) ? D3Format.rounded(x.abs(), p) : D3Format.shortest(x.abs());
-		String? digits = t16217_t.$1;
-		int exponent = t16217_t.$2;
+		(String, int) t16386_t = (p > 0) ? D3Format.rounded(x.abs(), p) : D3Format.shortest(x.abs());
+		String? digits = t16386_t.$1;
+		int exponent = t16386_t.$2;
 		return (digits!, exponent);
 	}
 
 	static String formatRounded(double x, int p) {
-		(String, int)? t16218_p;
-		if ((t16218_p = D3Format.decimalParts(x, p)) == null) {
+		(String, int)? t16387_p;
+		if ((t16387_p = D3Format.decimalParts(x, p)) == null) {
 			return JsNumber.toString_(x);
 		}
-		return (t16218_p!.$2 < 0) ? "0.${StringRepeat.repeat(48, (-t16218_p!.$2) - 1)}${t16218_p!.$1}" : ((t16218_p!.$1.length > (t16218_p!.$2 + 1)) ? "${t16218_p!.$1.substring(0, t16218_p!.$2 + 1)}.${t16218_p!.$1.substring(t16218_p!.$2 + 1, t16218_p!.$1.length)}" : "${t16218_p!.$1}${StringRepeat.repeat(48, (t16218_p!.$2 - t16218_p!.$1.length) + 1)}");
+		return (t16387_p!.$2 < 0) ? "0.${StringRepeat.repeat(48, (-t16387_p!.$2) - 1)}${t16387_p!.$1}" : ((t16387_p!.$1.length > (t16387_p!.$2 + 1)) ? "${t16387_p!.$1.substring(0, t16387_p!.$2 + 1)}.${t16387_p!.$1.substring(t16387_p!.$2 + 1, t16387_p!.$1.length)}" : "${t16387_p!.$1}${StringRepeat.repeat(48, (t16387_p!.$2 - t16387_p!.$1.length) + 1)}");
 	}
 
 	String formatPrefixAuto(double x, int p) {
-		(String, int)? t16219_p;
-		if ((t16219_p = D3Format.decimalParts(x, p)) == null) {
+		(String, int)? t16388_p;
+		if ((t16388_p = D3Format.decimalParts(x, p)) == null) {
 			return JsNumber.toString_(x);
 		}
-		this._prefixExponent = math.max(-8.0, math.min(8.0, ((t16219_p!.$2.toDouble()) / 3.0).floorToDouble())) * 3.0;
-		int i = (t16219_p!.$2 - (this._prefixExponent.toInt())) + 1;
-		int n = t16219_p!.$1.length;
-		return (i == n) ? t16219_p!.$1 : ((i > n) ? "${t16219_p!.$1}${StringRepeat.repeat(48, i - n)}" : ((i > 0) ? "${t16219_p!.$1.substring(0, i)}.${t16219_p!.$1.substring(i, t16219_p!.$1.length)}" : "0.${StringRepeat.repeat(48, -i)}${D3Format.decimalParts(x, math.max(0, (p + i) - 1))!.$1}"));
+		this._prefixExponent = math.max(-8.0, math.min(8.0, ((t16388_p!.$2.toDouble()) / 3.0).floorToDouble())) * 3.0;
+		int i = (t16388_p!.$2 - (this._prefixExponent.toInt())) + 1;
+		int n = t16388_p!.$1.length;
+		return (i == n) ? t16388_p!.$1 : ((i > n) ? "${t16388_p!.$1}${StringRepeat.repeat(48, i - n)}" : ((i > 0) ? "${t16388_p!.$1.substring(0, i)}.${t16388_p!.$1.substring(i, t16388_p!.$1.length)}" : "0.${StringRepeat.repeat(48, -i)}${D3Format.decimalParts(x, math.max(0, (p + i) - 1))!.$1}"));
 	}
 
 	static String toFixed(double x, int digits) {
@@ -258,9 +258,9 @@ final class D3Format {
 			return JsNumber.toString_(x);
 		}
 		String sign = (x < 0.0) ? "-" : "";
-		(BigInt, BigInt) t16220_t = D3Format.exact(x.abs());
-		BigInt numerator = t16220_t.$1;
-		BigInt denominator = t16220_t.$2;
+		(BigInt, BigInt) t16389_t = D3Format.exact(x.abs());
+		BigInt numerator = t16389_t.$1;
+		BigInt denominator = t16389_t.$2;
 		String n = D3Format.roundDivide(numerator * (BigInt.from(10)).pow(digits), denominator).toString();
 		if (digits == 0) {
 			return "${sign}${n}";
@@ -274,9 +274,9 @@ final class D3Format {
 			return JsNumber.toString_(x);
 		}
 		String sign = (x < 0.0) ? "-" : "";
-		(String, int) t16221_t = (x == 0.0) ? (StringRepeat.repeat(48, digits + 1), 0) : D3Format.rounded(x.abs(), digits + 1);
-		String? n = t16221_t.$1;
-		int e = t16221_t.$2;
+		(String, int) t16390_t = (x == 0.0) ? (StringRepeat.repeat(48, digits + 1), 0) : D3Format.rounded(x.abs(), digits + 1);
+		String? n = t16390_t.$1;
+		int e = t16390_t.$2;
 		return "${sign}${D3Format.exponential(n!, e)}";
 	}
 
@@ -285,9 +285,9 @@ final class D3Format {
 			return JsNumber.toString_(x);
 		}
 		String sign = (x < 0.0) ? "-" : "";
-		(String, int) t16222_t = (x == 0.0) ? (StringRepeat.repeat(48, precision), 0) : D3Format.rounded(x.abs(), precision);
-		String? n = t16222_t.$1;
-		int e = t16222_t.$2;
+		(String, int) t16391_t = (x == 0.0) ? (StringRepeat.repeat(48, precision), 0) : D3Format.rounded(x.abs(), precision);
+		String? n = t16391_t.$1;
+		int e = t16391_t.$2;
 		if ((e < (-6)) || (e >= precision)) {
 			return "${sign}${D3Format.exponential(n!, e)}";
 		}
@@ -299,9 +299,9 @@ final class D3Format {
 	}
 
 	static (String, int) rounded(double x, int count) {
-		(BigInt, BigInt) t16223_t = D3Format.exact(x);
-		BigInt numerator = t16223_t.$1;
-		BigInt denominator = t16223_t.$2;
+		(BigInt, BigInt) t16392_t = D3Format.exact(x);
+		BigInt numerator = t16392_t.$1;
+		BigInt denominator = t16392_t.$2;
 		int e = JsMath.log10(x).floorToDouble().toInt();
 		BigInt low = (BigInt.from(10)).pow(count - 1);
 		BigInt high = low * (BigInt.from(10));
@@ -361,9 +361,9 @@ final class D3Format {
 		if (!x.isFinite) {
 			return JsNumber.toString_(x);
 		}
-		(BigInt, BigInt) t16225_t = D3Format.exact(x);
-		BigInt numerator = t16225_t.$1;
-		BigInt denominator = t16225_t.$2;
+		(BigInt, BigInt) t16394_t = D3Format.exact(x);
+		BigInt numerator = t16394_t.$1;
+		BigInt denominator = t16394_t.$2;
 		BigInt n = numerator ~/ denominator;
 		if (n.sign == 0) {
 			return "0";

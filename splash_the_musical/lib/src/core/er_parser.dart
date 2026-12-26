@@ -21,16 +21,16 @@ final class ErParser {
 	PooledChars _scratch = PooledChars();
 
 	ErParser.ofCharSpanErTokenSpanDiagramParseContextErDocument(Uint16List text_a, int text_o, int text_n, List<ErToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, ErDocument document) {
-		int t8930_o = text_o;
-		int t8931_n = text_n;
+		int t8796_o = text_o;
+		int t8797_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t8930_o;
-		this._text_n = t8931_n;
-		int t8932_o = tokens_o;
-		int t8933_n = tokens_n;
+		this._text_o = t8796_o;
+		this._text_n = t8797_n;
+		int t8798_o = tokens_o;
+		int t8799_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t8932_o;
-		this._tokens_n = t8933_n;
+		this._tokens_o = t8798_o;
+		this._tokens_n = t8799_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanDiagramParseContext(text_a, text_o, text_n, context);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -69,21 +69,21 @@ final class ErParser {
 		PooledList<ErToken> tokens = PooledList<ErToken>.ofInt(64);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t8938_p = text.asSpan();
-			Uint16List t8935_a = text._items ?? emptyU16;
-			int t8936_o = t8938_p ~/ 67108864;
-			int t8937_n = t8938_p % 67108864;
-			ErLexer.lex(t8935_a, t8936_o, t8937_n, tokens);
+			int t8804_p = text.asSpan();
+			Uint16List t8801_a = text._items ?? emptyU16;
+			int t8802_o = t8804_p ~/ 67108864;
+			int t8803_n = t8804_p % 67108864;
+			ErLexer.lex(t8801_a, t8802_o, t8803_n, tokens);
 			ErDocument document = ErDocument();
-			int t8942_p = text.asSpan();
-			Uint16List t8939_a = text._items ?? emptyU16;
-			int t8940_o = t8942_p ~/ 67108864;
-			int t8941_n = t8942_p % 67108864;
-			int t8946_p = tokens.asSpan();
-			List<ErToken?> t8943_a = tokens._items ?? (const <ErToken?>[]);
-			int t8944_o = t8946_p ~/ 67108864;
-			int t8945_n = t8946_p % 67108864;
-			ErParser parser = ErParser.ofCharSpanErTokenSpanDiagramParseContextErDocument(t8939_a, t8940_o, t8941_n, t8943_a, t8944_o, t8945_n, context, document);
+			int t8808_p = text.asSpan();
+			Uint16List t8805_a = text._items ?? emptyU16;
+			int t8806_o = t8808_p ~/ 67108864;
+			int t8807_n = t8808_p % 67108864;
+			int t8812_p = tokens.asSpan();
+			List<ErToken?> t8809_a = tokens._items ?? (const <ErToken?>[]);
+			int t8810_o = t8812_p ~/ 67108864;
+			int t8811_n = t8812_p % 67108864;
+			ErParser parser = ErParser.ofCharSpanErTokenSpanDiagramParseContextErDocument(t8805_a, t8806_o, t8807_n, t8809_a, t8810_o, t8811_n, context, document);
 			try {
 				if (!parser.parseStart()) {
 					parser.report(source_a, source_o, source_n, context);
@@ -134,23 +134,23 @@ final class ErParser {
 	bool parseDocument(bool inSubgraph, List<ErStatement> statements) {
 		int frame = this._statements.count;
 		while (true) {
-			int t8948_s = this.peek;
-			if (t8948_s == 3) {
+			int t8814_s = this.peek;
+			if (t8814_s == 3) {
 				this.take();
 				continue;
-			} else if (((t8948_s == 2) && (!inSubgraph)) || ((t8948_s == 19) && inSubgraph)) {
-				int t8952_p = this._statements.asSpan();
-				List<ErStatement?> t8949_a = this._statements._items ?? (const <ErStatement?>[]);
-				int t8950_o = t8952_p ~/ 67108864;
-				int t8951_n = t8952_p % 67108864;
-				int t8953_o = t8950_o + frame;
-				int t8954_n = t8951_n - frame;
-				for (int t8955_i = 0; t8955_i < t8954_n; t8955_i++) {
-					statements.add(t8949_a[t8953_o + t8955_i]!);
+			} else if (((t8814_s == 2) && (!inSubgraph)) || ((t8814_s == 19) && inSubgraph)) {
+				int t8818_p = this._statements.asSpan();
+				List<ErStatement?> t8815_a = this._statements._items ?? (const <ErStatement?>[]);
+				int t8816_o = t8818_p ~/ 67108864;
+				int t8817_n = t8818_p % 67108864;
+				int t8819_o = t8816_o + frame;
+				int t8820_n = t8817_n - frame;
+				for (int t8821_i = 0; t8821_i < t8820_n; t8821_i++) {
+					statements.add(t8815_a[t8819_o + t8821_i]!);
 				}
 				this._statements.truncate(frame);
 				return true;
-			} else if (t8948_s == 2) {
+			} else if (t8814_s == 2) {
 				this.take();
 				return this.fail("'END'");
 			}
@@ -164,56 +164,56 @@ final class ErParser {
 
 	bool parseStatement() {
 		ErToken token = this.current;
-		int t8956_s = token.kind;
-		if (((((t8956_s == 4) || (t8956_s == 25)) || (t8956_s == 24)) || (t8956_s == 22)) || (t8956_s == 23)) {
+		int t8822_s = token.kind;
+		if (((((t8822_s == 4) || (t8822_s == 25)) || (t8822_s == 24)) || (t8822_s == 22)) || (t8822_s == 23)) {
 			return this.parseEntity();
-		} else if (t8956_s == 32) {
+		} else if (t8822_s == 32) {
 			this.take();
 			if (this.peek != 33) {
 				return this.fail("'acc_title_value'");
 			}
-			int t8960_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t8957_a = this.text_a;
-			int t8958_o = t8960_p ~/ 67108864;
-			int t8959_n = t8960_p % 67108864;
-			int t8964_p = StateLexer.trim(t8957_a, t8958_o, t8959_n);
-			Uint16List t8961_a = t8957_a;
-			int t8962_o = t8964_p ~/ 67108864;
-			int t8963_n = t8964_p % 67108864;
-			this._document.accessibilityTitle = this.plainCharSpan(t8961_a, t8962_o, t8963_n);
+			int t8826_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t8823_a = this.text_a;
+			int t8824_o = t8826_p ~/ 67108864;
+			int t8825_n = t8826_p % 67108864;
+			int t8830_p = StateLexer.trim(t8823_a, t8824_o, t8825_n);
+			Uint16List t8827_a = t8823_a;
+			int t8828_o = t8830_p ~/ 67108864;
+			int t8829_n = t8830_p % 67108864;
+			this._document.accessibilityTitle = this.plainCharSpan(t8827_a, t8828_o, t8829_n);
 			return true;
-		} else if (t8956_s == 34) {
+		} else if (t8822_s == 34) {
 			this.take();
 			if (this.peek != 35) {
 				return this.fail("'acc_descr_value'");
 			}
-			int t8968_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t8965_a = this.text_a;
-			int t8966_o = t8968_p ~/ 67108864;
-			int t8967_n = t8968_p % 67108864;
-			int t8972_p = StateLexer.trim(t8965_a, t8966_o, t8967_n);
-			Uint16List t8969_a = t8965_a;
-			int t8970_o = t8972_p ~/ 67108864;
-			int t8971_n = t8972_p % 67108864;
-			this._document.accessibilityDescription = this.plainCharSpan(t8969_a, t8970_o, t8971_n);
+			int t8834_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t8831_a = this.text_a;
+			int t8832_o = t8834_p ~/ 67108864;
+			int t8833_n = t8834_p % 67108864;
+			int t8838_p = StateLexer.trim(t8831_a, t8832_o, t8833_n);
+			Uint16List t8835_a = t8831_a;
+			int t8836_o = t8838_p ~/ 67108864;
+			int t8837_n = t8838_p % 67108864;
+			this._document.accessibilityDescription = this.plainCharSpan(t8835_a, t8836_o, t8837_n);
 			return true;
-		} else if (t8956_s == 36) {
-			int t8976_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t8973_a = this.text_a;
-			int t8974_o = t8976_p ~/ 67108864;
-			int t8975_n = t8976_p % 67108864;
-			int t8980_p = StateLexer.trim(t8973_a, t8974_o, t8975_n);
-			Uint16List t8977_a = t8973_a;
-			int t8978_o = t8980_p ~/ 67108864;
-			int t8979_n = t8980_p % 67108864;
-			this._document.accessibilityDescription = this.plainCharSpan(t8977_a, t8978_o, t8979_n);
+		} else if (t8822_s == 36) {
+			int t8842_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t8839_a = this.text_a;
+			int t8840_o = t8842_p ~/ 67108864;
+			int t8841_n = t8842_p % 67108864;
+			int t8846_p = StateLexer.trim(t8839_a, t8840_o, t8841_n);
+			Uint16List t8843_a = t8839_a;
+			int t8844_o = t8846_p ~/ 67108864;
+			int t8845_n = t8846_p % 67108864;
+			this._document.accessibilityDescription = this.plainCharSpan(t8843_a, t8844_o, t8845_n);
 			return true;
-		} else if (t8956_s == 37) {
+		} else if (t8822_s == 37) {
 			this.take();
-			int t8981_s;
-			this._statements.add(ErDirection(((t8981_s = token.value) == 0) ? "TB" : ((t8981_s == 1) ? "BT" : ((t8981_s == 2) ? "RL" : "LR"))));
+			int t8847_s;
+			this._statements.add(ErDirection(((t8847_s = token.value) == 0) ? "TB" : ((t8847_s == 1) ? "BT" : ((t8847_s == 2) ? "RL" : "LR"))));
 			return true;
-		} else if ((t8956_s == 16) || (t8956_s == 15)) {
+		} else if ((t8822_s == 16) || (t8822_s == 15)) {
 			{
 				this.take();
 				List<String>? ids = this.parseIdList();
@@ -224,15 +224,15 @@ final class ErParser {
 				if (styles == null) {
 					return false;
 				}
-				int t8982_p;
-				if (!((((t8982_p = this.peek) == 30) || (t8982_p == 3)) || (t8982_p == 2))) {
+				int t8848_p;
+				if (!((((t8848_p = this.peek) == 30) || (t8848_p == 3)) || (t8848_p == 2))) {
 					return this.fail("'SEMI', 'NEWLINE', 'EOF'");
 				}
 				this.take();
 				this._statements.add((token.kind == 16) ? (ErClassDefinition(ids!, styles!)) : (ErStyle(ids!, styles!)));
 				return true;
 			}
-		} else if (t8956_s == 17) {
+		} else if (t8822_s == 17) {
 			{
 				this.take();
 				List<String>? ids = this.parseIdList();
@@ -246,7 +246,7 @@ final class ErParser {
 				this._statements.add(ErClassAssignment(ids!, classes!));
 				return true;
 			}
-		} else if (t8956_s == 18) {
+		} else if (t8822_s == 18) {
 			return this.parseSubgraph();
 		} else {
 			return this.fail(null);
@@ -319,34 +319,34 @@ final class ErParser {
 		this.take();
 		ErToken role = this.current;
 		String text;
-		int t8983_s = role.kind;
-		if ((t8983_s == 5) || (t8983_s == 4)) {
-			int t8987_p = role.text(this.text_a, this._text_o, this._text_n);
-			Uint16List t8984_a = this.text_a;
-			int t8985_o = t8987_p ~/ 67108864;
-			int t8986_n = t8987_p % 67108864;
-			int t8991_p = ErParser.unquote(t8984_a, t8985_o, t8986_n);
-			Uint16List t8988_a = t8984_a;
-			int t8989_o = t8991_p ~/ 67108864;
-			int t8990_n = t8991_p % 67108864;
-			text = this.plainCharSpan(t8988_a, t8989_o, t8990_n);
-		} else if (t8983_s == 25) {
-			int t8995_p = role.text(this.text_a, this._text_o, this._text_n);
-			Uint16List t8992_a = this.text_a;
-			int t8993_o = t8995_p ~/ 67108864;
-			int t8994_n = t8995_p % 67108864;
-			text = this.plainCharSpan(t8992_a, t8993_o, t8994_n);
+		int t8849_s = role.kind;
+		if ((t8849_s == 5) || (t8849_s == 4)) {
+			int t8853_p = role.text(this.text_a, this._text_o, this._text_n);
+			Uint16List t8850_a = this.text_a;
+			int t8851_o = t8853_p ~/ 67108864;
+			int t8852_n = t8853_p % 67108864;
+			int t8857_p = ErParser.unquote(t8850_a, t8851_o, t8852_n);
+			Uint16List t8854_a = t8850_a;
+			int t8855_o = t8857_p ~/ 67108864;
+			int t8856_n = t8857_p % 67108864;
+			text = this.plainCharSpan(t8854_a, t8855_o, t8856_n);
+		} else if (t8849_s == 25) {
+			int t8861_p = role.text(this.text_a, this._text_o, this._text_n);
+			Uint16List t8858_a = this.text_a;
+			int t8859_o = t8861_p ~/ 67108864;
+			int t8860_n = t8861_p % 67108864;
+			text = this.plainCharSpan(t8858_a, t8859_o, t8860_n);
 		} else {
 			return this.fail("'WORD', 'ENTITY_NAME', 'UNICODE_TEXT'");
 		}
 		this.take();
-		ErRelationship t8996_new = ErRelationship(entityA, entityB, text);
-		t8996_new.cardinalityA = cardinalityA;
-		t8996_new.cardinalityB = cardinalityB;
-		t8996_new.identifying = identifying;
-		t8996_new.classesA = classesA;
-		t8996_new.classesB = classesB;
-		this._statements.add(t8996_new);
+		ErRelationship t8862_new = ErRelationship(entityA, entityB, text);
+		t8862_new.cardinalityA = cardinalityA;
+		t8862_new.cardinalityB = cardinalityB;
+		t8862_new.identifying = identifying;
+		t8862_new.classesA = classesA;
+		t8862_new.classesB = classesB;
+		this._statements.add(t8862_new);
 		return true;
 	}
 
@@ -374,33 +374,33 @@ final class ErParser {
 			int name_n = name_p % 67108864;
 			ErAttribute attribute = ErAttribute(optional ? this.plainCharSpanString(type_a, type_o, type_n, "?") : this.plainCharSpan(type_a, type_o, type_n), this.plainCharSpan(name_a, name_o, name_n));
 			if (this.peek == 26) {
-				int t9000_p = this.take().text(this.text_a, this._text_o, this._text_n);
-				Uint16List t8997_a = this.text_a;
-				int t8998_o = t9000_p ~/ 67108864;
-				int t8999_n = t9000_p % 67108864;
-				attribute.keys.add(this.id(t8997_a, t8998_o, t8999_n));
+				int t8866_p = this.take().text(this.text_a, this._text_o, this._text_n);
+				Uint16List t8863_a = this.text_a;
+				int t8864_o = t8866_p ~/ 67108864;
+				int t8865_n = t8866_p % 67108864;
+				attribute.keys.add(this.id(t8863_a, t8864_o, t8865_n));
 				while ((this.peek == 31) && (this.text_a[this._text_o + this.current.start] == 44)) {
 					this.take();
 					if (this.peek != 26) {
 						return this.fail("'ATTRIBUTE_KEY'");
 					}
-					int t9004_p = this.take().text(this.text_a, this._text_o, this._text_n);
-					Uint16List t9001_a = this.text_a;
-					int t9002_o = t9004_p ~/ 67108864;
-					int t9003_n = t9004_p % 67108864;
-					attribute.keys.add(this.id(t9001_a, t9002_o, t9003_n));
+					int t8870_p = this.take().text(this.text_a, this._text_o, this._text_n);
+					Uint16List t8867_a = this.text_a;
+					int t8868_o = t8870_p ~/ 67108864;
+					int t8869_n = t8870_p % 67108864;
+					attribute.keys.add(this.id(t8867_a, t8868_o, t8869_n));
 				}
 			}
 			if (this.peek == 28) {
-				int t9008_p = this.take().text(this.text_a, this._text_o, this._text_n);
-				Uint16List t9005_a = this.text_a;
-				int t9006_o = t9008_p ~/ 67108864;
-				int t9007_n = t9008_p % 67108864;
-				int t9012_p = ErParser.unquote(t9005_a, t9006_o, t9007_n);
-				Uint16List t9009_a = t9005_a;
-				int t9010_o = t9012_p ~/ 67108864;
-				int t9011_n = t9012_p % 67108864;
-				attribute.comment = this.plainCharSpan(t9009_a, t9010_o, t9011_n);
+				int t8874_p = this.take().text(this.text_a, this._text_o, this._text_n);
+				Uint16List t8871_a = this.text_a;
+				int t8872_o = t8874_p ~/ 67108864;
+				int t8873_n = t8874_p % 67108864;
+				int t8878_p = ErParser.unquote(t8871_a, t8872_o, t8873_n);
+				Uint16List t8875_a = t8871_a;
+				int t8876_o = t8878_p ~/ 67108864;
+				int t8877_n = t8878_p % 67108864;
+				attribute.comment = this.plainCharSpan(t8875_a, t8876_o, t8877_n);
 			}
 			attributes.add(attribute);
 			this._guard.statement(this._cursor);
@@ -439,14 +439,14 @@ final class ErParser {
 				return this.fail("'SQE'");
 			}
 			this.take();
-			int t9016_p = this._scratch.asSpan();
-			Uint16List t9013_a = this._scratch._items ?? emptyU16;
-			int t9014_o = t9016_p ~/ 67108864;
-			int t9015_n = t9016_p % 67108864;
-			subgraph.title = ErParser.restored(String.fromCharCodes(t9013_a, t9014_o, t9014_o + t9015_n));
+			int t8882_p = this._scratch.asSpan();
+			Uint16List t8879_a = this._scratch._items ?? emptyU16;
+			int t8880_o = t8882_p ~/ 67108864;
+			int t8881_n = t8882_p % 67108864;
+			subgraph.title = ErParser.restored(String.fromCharCodes(t8879_a, t8880_o, t8880_o + t8881_n));
 		}
-		int t9017_p;
-		if (!((((t9017_p = this.peek) == 30) || (t9017_p == 3)) || (t9017_p == 2))) {
+		int t8883_p;
+		if (!((((t8883_p = this.peek) == 30) || (t8883_p == 3)) || (t8883_p == 2))) {
 			return this.fail("'SEMI', 'NEWLINE', 'EOF'");
 		}
 		this.take();
@@ -462,28 +462,28 @@ final class ErParser {
 	}
 
 	List<String>? parseIdList() {
-		int t9018_p;
-		if (!(((t9018_p = this.peek) == 25) || (t9018_p == 29))) {
+		int t8884_p;
+		if (!(((t8884_p = this.peek) == 25) || (t8884_p == 29))) {
 			this.fail("'UNICODE_TEXT', 'STYLE_TEXT'");
 			return null;
 		}
-		int t9022_p = this.take().text(this.text_a, this._text_o, this._text_n);
-		Uint16List t9019_a = this.text_a;
-		int t9020_o = t9022_p ~/ 67108864;
-		int t9021_n = t9022_p % 67108864;
-		List<String> ids = <String>[this.id(t9019_a, t9020_o, t9021_n)];
+		int t8888_p = this.take().text(this.text_a, this._text_o, this._text_n);
+		Uint16List t8885_a = this.text_a;
+		int t8886_o = t8888_p ~/ 67108864;
+		int t8887_n = t8888_p % 67108864;
+		List<String> ids = <String>[this.id(t8885_a, t8886_o, t8887_n)];
 		while (this.peek == 10) {
 			this.take();
-			int t9023_p;
-			if (!(((t9023_p = this.peek) == 25) || (t9023_p == 29))) {
+			int t8889_p;
+			if (!(((t8889_p = this.peek) == 25) || (t8889_p == 29))) {
 				this.fail("'UNICODE_TEXT', 'STYLE_TEXT'");
 				return null;
 			}
-			int t9027_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t9024_a = this.text_a;
-			int t9025_o = t9027_p ~/ 67108864;
-			int t9026_n = t9027_p % 67108864;
-			ids.add(this.id(t9024_a, t9025_o, t9026_n));
+			int t8893_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t8890_a = this.text_a;
+			int t8891_o = t8893_p ~/ 67108864;
+			int t8892_n = t8893_p % 67108864;
+			ids.add(this.id(t8890_a, t8891_o, t8892_n));
 		}
 		return ids;
 	}
@@ -497,17 +497,17 @@ final class ErParser {
 			}
 			this._scratch.truncate(0);
 			while (ErParser.isStyleComponent(this.peek)) {
-				int t9031_p = this.take().text(this.text_a, this._text_o, this._text_n);
-				Uint16List t9028_a = this.text_a;
-				int t9029_o = t9031_p ~/ 67108864;
-				int t9030_n = t9031_p % 67108864;
-				this._scratch.addRange(t9028_a, t9029_o, t9030_n);
+				int t8897_p = this.take().text(this.text_a, this._text_o, this._text_n);
+				Uint16List t8894_a = this.text_a;
+				int t8895_o = t8897_p ~/ 67108864;
+				int t8896_n = t8897_p % 67108864;
+				this._scratch.addRange(t8894_a, t8895_o, t8896_n);
 			}
-			int t9035_p = this._scratch.asSpan();
-			Uint16List t9032_a = this._scratch._items ?? emptyU16;
-			int t9033_o = t9035_p ~/ 67108864;
-			int t9034_n = t9035_p % 67108864;
-			styles.add(ErParser.restored(String.fromCharCodes(t9032_a, t9033_o, t9033_o + t9034_n)));
+			int t8901_p = this._scratch.asSpan();
+			Uint16List t8898_a = this._scratch._items ?? emptyU16;
+			int t8899_o = t8901_p ~/ 67108864;
+			int t8900_n = t8901_p % 67108864;
+			styles.add(ErParser.restored(String.fromCharCodes(t8898_a, t8899_o, t8899_o + t8900_n)));
 			if (this.peek != 10) {
 				return styles;
 			}
@@ -537,11 +537,11 @@ final class ErParser {
 		}
 		this._scratch.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._scratch);
-		int t9039_p = this._scratch.asSpan();
-		Uint16List t9036_a = this._scratch._items ?? emptyU16;
-		int t9037_o = t9039_p ~/ 67108864;
-		int t9038_n = t9039_p % 67108864;
-		return this._ids.getItem(this._ids.getOrAddCharSpan(t9036_a, t9037_o, t9038_n));
+		int t8905_p = this._scratch.asSpan();
+		Uint16List t8902_a = this._scratch._items ?? emptyU16;
+		int t8903_o = t8905_p ~/ 67108864;
+		int t8904_n = t8905_p % 67108864;
+		return this._ids.getItem(this._ids.getOrAddCharSpan(t8902_a, t8903_o, t8904_n));
 	}
 
 	String plainCharSpan(Uint16List text_a, int text_o, int text_n) {
@@ -550,22 +550,22 @@ final class ErParser {
 		}
 		this._scratch.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._scratch);
-		int t9043_p = this._scratch.asSpan();
-		Uint16List t9040_a = this._scratch._items ?? emptyU16;
-		int t9041_o = t9043_p ~/ 67108864;
-		int t9042_n = t9043_p % 67108864;
-		return String.fromCharCodes(t9040_a, t9041_o, t9041_o + t9042_n);
+		int t8909_p = this._scratch.asSpan();
+		Uint16List t8906_a = this._scratch._items ?? emptyU16;
+		int t8907_o = t8909_p ~/ 67108864;
+		int t8908_n = t8909_p % 67108864;
+		return String.fromCharCodes(t8906_a, t8907_o, t8907_o + t8908_n);
 	}
 
 	String plainCharSpanString(Uint16List text_a, int text_o, int text_n, String suffix) {
 		this._scratch.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._scratch);
 		this._scratch.addRange(chars(suffix), 0, suffix.length);
-		int t9047_p = this._scratch.asSpan();
-		Uint16List t9044_a = this._scratch._items ?? emptyU16;
-		int t9045_o = t9047_p ~/ 67108864;
-		int t9046_n = t9047_p % 67108864;
-		return String.fromCharCodes(t9044_a, t9045_o, t9045_o + t9046_n);
+		int t8913_p = this._scratch.asSpan();
+		Uint16List t8910_a = this._scratch._items ?? emptyU16;
+		int t8911_o = t8913_p ~/ 67108864;
+		int t8912_n = t8913_p % 67108864;
+		return String.fromCharCodes(t8910_a, t8911_o, t8911_o + t8912_n);
 	}
 
 	static String restored(String text) {
@@ -575,11 +575,11 @@ final class ErParser {
 		PooledChars output = PooledChars.ofInt(text.length);
 		try {
 			FlowchartText.restore(chars(text), 0, text.length, output);
-			int t9052_p = output.asSpan();
-			Uint16List t9049_a = output._items ?? emptyU16;
-			int t9050_o = t9052_p ~/ 67108864;
-			int t9051_n = t9052_p % 67108864;
-			return String.fromCharCodes(t9049_a, t9050_o, t9050_o + t9051_n);
+			int t8918_p = output.asSpan();
+			Uint16List t8915_a = output._items ?? emptyU16;
+			int t8916_o = t8918_p ~/ 67108864;
+			int t8917_n = t8918_p % 67108864;
+			return String.fromCharCodes(t8915_a, t8916_o, t8916_o + t8917_n);
 		} finally {
 			output.dispose();
 		}
@@ -596,23 +596,23 @@ final class ErParser {
 	void report(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		ErToken token = this.tokens_a[this._tokens_o + math.min(this._errorAt, this._tokens_n - 1)]!;
 		int offset = math.min(token.start, this._text_n);
-		(int, int) t9053_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
-		int line = t9053_t.$1;
-		int column = t9053_t.$2;
-		(int, int) t9054_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-		int bodyLine = t9054_t.$1;
-		String? t9055_p = null;
-		String message = (token.kind == 1) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${(((t9055_p = this._expected) != null) && (t9055_p!.length > 0)) ? this._expected! : "a statement"}, got '${EnumText.name(token.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]), <String?>["End", "Error", "Eof", "Newline", "EntityName", "Word", "ErDiagram", "BlockStart", "BlockStop", "Brkt", "Comma", "StyleSeparator", "Colon", "Sqs", "Sqe", "Style", "ClassDef", "Class", "Subgraph", "EndKeyword", "Cardinality", "Identification", "DecimalNum", "EntityOne", "Num", "UnicodeText", "AttributeKey", "AttributeWord", "Comment", "StyleText", "Semi", "Char", "AccTitle", "AccTitleValue", "AccDescr", "AccDescrValue", "AccDescrMultilineValue", "Direction"])}'";
+		(int, int) t8919_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
+		int line = t8919_t.$1;
+		int column = t8919_t.$2;
+		(int, int) t8920_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+		int bodyLine = t8920_t.$1;
+		String? t8921_p = null;
+		String message = (token.kind == 1) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${(((t8921_p = this._expected) != null) && (t8921_p!.length > 0)) ? this._expected! : "a statement"}, got '${EnumText.name(token.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]), <String?>["End", "Error", "Eof", "Newline", "EntityName", "Word", "ErDiagram", "BlockStart", "BlockStop", "Brkt", "Comma", "StyleSeparator", "Colon", "Sqs", "Sqe", "Style", "ClassDef", "Class", "Subgraph", "EndKeyword", "Cardinality", "Identification", "DecimalNum", "EntityOne", "Num", "UnicodeText", "AttributeKey", "AttributeWord", "Comment", "StyleText", "Semi", "Char", "AccTitle", "AccTitleValue", "AccDescr", "AccDescrValue", "AccDescrMultilineValue", "Direction"])}'";
 		context.addErrorStringIntIntInt(message, (line + bodyLine) - 1, column, DiagramParseContext.tokenLength(this.text_a, this._text_o, this._text_n, offset, (token.kind == 1) ? 1 : token.length));
 	}
 
 	String excerpt(int offset) {
 		int lineStart = CharSpan.lastIndexOfCharSpanChar(this.text_a, this._text_o, offset, 10) + 1;
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.text_a, this._text_o + offset, this._text_n - offset, 10);
-		int t9057_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
+		int t8923_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
 		Uint16List line_a = this.text_a;
 		int line_o = this._text_o + lineStart;
-		int line_n = t9057_s - lineStart;
+		int line_n = t8923_s - lineStart;
 		return "${String.fromCharCodes(line_a, line_o, line_o + line_n)}\n${StringRepeat.repeat(45, offset - lineStart)}^";
 	}
 }

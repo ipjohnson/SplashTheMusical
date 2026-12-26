@@ -22,8 +22,8 @@ abstract final class SwimlaneCoordinates {
 		double layerGap = options.layerGap;
 		double nodeGap = options.nodeGap;
 		double laneGap = nodeGap * 2.0;
-		String t1512_p;
-		bool isHorizontal = ((t1512_p = options.direction) == "LR") || (t1512_p == "RL");
+		String t1513_p;
+		bool isHorizontal = ((t1513_p = options.direction) == "LR") || (t1513_p == "RL");
 		Map<String, double> x = <String, double>{};
 		Map<String, double> y = <String, double>{};
 		Map<String, SwimlaneNode> labelById = <String, SwimlaneNode>{};
@@ -38,20 +38,20 @@ abstract final class SwimlaneCoordinates {
 		}
 		double sumWidths(List<String> ids) {
 			double sum = 0.0;
-			List<String> t1513_l = ids;
-			int t1514_n = t1513_l.length;
-			for (int t1515_i = 0; t1515_i < t1514_n; t1515_i++) {
-				String id = t1513_l[t1515_i];
+			List<String> t1514_l = ids;
+			int t1515_n = t1514_l.length;
+			for (int t1516_i = 0; t1516_i < t1515_n; t1516_i++) {
+				String id = t1514_l[t1516_i];
 				{
 					sum += width(id);
 				}
 			}
 			return sum;
 		}
-		List<SwimlaneNode> t1516_l = gWithDummies.layout.nodes;
-		int t1517_n = t1516_l.length;
-		for (int t1518_i = 0; t1518_i < t1517_n; t1518_i++) {
-			SwimlaneNode node = t1516_l[t1518_i];
+		List<SwimlaneNode> t1517_l = gWithDummies.layout.nodes;
+		int t1518_n = t1517_l.length;
+		for (int t1519_i = 0; t1519_i < t1518_n; t1519_i++) {
+			SwimlaneNode node = t1517_l[t1519_i];
 			{
 				if (node.isEdgeLabel) {
 					labelById[node.id] = node;
@@ -66,10 +66,10 @@ abstract final class SwimlaneCoordinates {
 		}
 		List<String> inLaneFn(List<String> layer, String? lane) {
 			List<String> ids = <String>[];
-			List<String> t1519_l = layer;
-			int t1520_n = t1519_l.length;
-			for (int t1521_i = 0; t1521_i < t1520_n; t1521_i++) {
-				String id = t1519_l[t1521_i];
+			List<String> t1520_l = layer;
+			int t1521_n = t1520_l.length;
+			for (int t1522_i = 0; t1522_i < t1521_n; t1522_i++) {
+				String id = t1520_l[t1522_i];
 				{
 					if (topLaneOf(id) == lane) {
 						ids.add(id);
@@ -81,15 +81,15 @@ abstract final class SwimlaneCoordinates {
 		List<String> laneOrderGlobal = SwimlaneLanes.order(gWithDummies, preferredLaneOrder);
 		Set<String> lanesUsedSet = <String>{};
 		bool hasNullLane = false;
-		List<List<String>> t1522_l = layers;
-		int t1523_n = t1522_l.length;
-		for (int t1524_i = 0; t1524_i < t1523_n; t1524_i++) {
-			List<String> layer = t1522_l[t1524_i];
+		List<List<String>> t1523_l = layers;
+		int t1524_n = t1523_l.length;
+		for (int t1525_i = 0; t1525_i < t1524_n; t1525_i++) {
+			List<String> layer = t1523_l[t1525_i];
 			{
-				List<String> t1525_l = layer;
-				int t1526_n = t1525_l.length;
-				for (int t1527_i = 0; t1527_i < t1526_n; t1527_i++) {
-					String id = t1525_l[t1527_i];
+				List<String> t1526_l = layer;
+				int t1527_n = t1526_l.length;
+				for (int t1528_i = 0; t1528_i < t1527_n; t1528_i++) {
+					String id = t1526_l[t1528_i];
 					{
 						String? lane = null;
 						if ((lane = topLaneOfNode(id)) != null) {
@@ -102,10 +102,10 @@ abstract final class SwimlaneCoordinates {
 			}
 		}
 		List<String> lanesUsed = <String>[];
-		List<String> t1529_l = laneOrderGlobal;
-		int t1530_n = t1529_l.length;
-		for (int t1531_i = 0; t1531_i < t1530_n; t1531_i++) {
-			String lane = t1529_l[t1531_i];
+		List<String> t1530_l = laneOrderGlobal;
+		int t1531_n = t1530_l.length;
+		for (int t1532_i = 0; t1532_i < t1531_n; t1532_i++) {
+			String lane = t1530_l[t1532_i];
 			{
 				if (lanesUsedSet.contains(lane)) {
 					lanesUsed.add(lane);
@@ -119,10 +119,10 @@ abstract final class SwimlaneCoordinates {
 		listAddRange(columns, lanesUsed);
 		Map<String, int> rankOf = <String, int>{};
 		for (int li = 0; li < layers.length; li++) {
-			List<String> t1532_l = layers[li];
-			int t1533_n = t1532_l.length;
-			for (int t1534_i = 0; t1534_i < t1533_n; t1534_i++) {
-				String id = t1532_l[t1534_i];
+			List<String> t1533_l = layers[li];
+			int t1534_n = t1533_l.length;
+			for (int t1535_i = 0; t1535_i < t1534_n; t1535_i++) {
+				String id = t1533_l[t1535_i];
 				{
 					rankOf[id] = li;
 				}
@@ -131,10 +131,10 @@ abstract final class SwimlaneCoordinates {
 		List<SwimlaneCoordinatesRowLabel> rowLabels = <SwimlaneCoordinatesRowLabel>[];
 		List<SwimlaneCoordinatesGapLabel> gapLabels = <SwimlaneCoordinatesGapLabel>[];
 		List<(String, String)> unrankedLabels = <(String, String)>[];
-		List<SwimlaneEdge> t1535_l = gWithDummies.layout.edges;
-		int t1536_n = t1535_l.length;
-		for (int t1537_i = 0; t1537_i < t1536_n; t1537_i++) {
-			SwimlaneEdge edge = t1535_l[t1537_i];
+		List<SwimlaneEdge> t1536_l = gWithDummies.layout.edges;
+		int t1537_n = t1536_l.length;
+		for (int t1538_i = 0; t1538_i < t1537_n; t1538_i++) {
+			SwimlaneEdge edge = t1536_l[t1538_i];
 			{
 				String? labelId = edge.labelNodeId;
 				if (((((labelId ?? "").isEmpty) || (!labelById.containsKey(labelId!))) || (edge.start == null)) || (edge.end == null)) {
@@ -160,16 +160,16 @@ abstract final class SwimlaneCoordinates {
 			}
 		}
 		List<double> layerHeights = <double>[];
-		List<List<String>> t1538_l = layers;
-		int t1539_n = t1538_l.length;
-		for (int t1540_i = 0; t1540_i < t1539_n; t1540_i++) {
-			List<String> layer = t1538_l[t1540_i];
+		List<List<String>> t1539_l = layers;
+		int t1540_n = t1539_l.length;
+		for (int t1541_i = 0; t1541_i < t1540_n; t1541_i++) {
+			List<String> layer = t1539_l[t1541_i];
 			{
 				double height = 0.0;
-				List<String> t1541_l = layer;
-				int t1542_n = t1541_l.length;
-				for (int t1543_i = 0; t1543_i < t1542_n; t1543_i++) {
-					String v = t1541_l[t1543_i];
+				List<String> t1542_l = layer;
+				int t1543_n = t1542_l.length;
+				for (int t1544_i = 0; t1544_i < t1543_n; t1544_i++) {
+					String v = t1542_l[t1544_i];
 					{
 						height = math.max(height, heightFn(v));
 					}
@@ -177,10 +177,10 @@ abstract final class SwimlaneCoordinates {
 				layerHeights.add(height);
 			}
 		}
-		List<SwimlaneCoordinatesRowLabel> t1544_l = rowLabels;
-		int t1545_n = t1544_l.length;
-		for (int t1546_i = 0; t1546_i < t1545_n; t1546_i++) {
-			SwimlaneCoordinatesRowLabel label = t1544_l[t1546_i];
+		List<SwimlaneCoordinatesRowLabel> t1545_l = rowLabels;
+		int t1546_n = t1545_l.length;
+		for (int t1547_i = 0; t1547_i < t1546_n; t1547_i++) {
+			SwimlaneCoordinatesRowLabel label = t1545_l[t1547_i];
 			{
 				layerHeights[label.rank] = math.max(layerHeights[label.rank], heightFn(label.labelId));
 			}
@@ -189,19 +189,19 @@ abstract final class SwimlaneCoordinates {
 		if (isHorizontal) {
 			for (int i = 0; (i + 1) < layers.length; i++) {
 				double thisWidth = 0.0;
-				List<String> t1547_l = layers[i];
-				int t1548_n = t1547_l.length;
-				for (int t1549_i = 0; t1549_i < t1548_n; t1549_i++) {
-					String v = t1547_l[t1549_i];
+				List<String> t1548_l = layers[i];
+				int t1549_n = t1548_l.length;
+				for (int t1550_i = 0; t1550_i < t1549_n; t1550_i++) {
+					String v = t1548_l[t1550_i];
 					{
 						thisWidth = math.max(thisWidth, width(v));
 					}
 				}
 				double nextWidth = 0.0;
-				List<String> t1550_l = layers[i + 1];
-				int t1551_n = t1550_l.length;
-				for (int t1552_i = 0; t1552_i < t1551_n; t1552_i++) {
-					String v = t1550_l[t1552_i];
+				List<String> t1551_l = layers[i + 1];
+				int t1552_n = t1551_l.length;
+				for (int t1553_i = 0; t1553_i < t1552_n; t1553_i++) {
+					String v = t1551_l[t1553_i];
 					{
 						nextWidth = math.max(nextWidth, width(v));
 					}
@@ -213,10 +213,10 @@ abstract final class SwimlaneCoordinates {
 		}
 		double flowStretch = isHorizontal ? SwimlaneDirections.flowAxisStretch(gWithDummies.layout.nodes) : 1.0;
 		Float64List labelGapNeed = Float64List(layers.length);
-		List<SwimlaneCoordinatesGapLabel> t1553_l = gapLabels;
-		int t1554_n = t1553_l.length;
-		for (int t1555_i = 0; t1555_i < t1554_n; t1555_i++) {
-			SwimlaneCoordinatesGapLabel label = t1553_l[t1555_i];
+		List<SwimlaneCoordinatesGapLabel> t1554_l = gapLabels;
+		int t1555_n = t1554_l.length;
+		for (int t1556_i = 0; t1556_i < t1555_n; t1556_i++) {
+			SwimlaneCoordinatesGapLabel label = t1554_l[t1556_i];
 			{
 				double extent = isHorizontal ? width(label.labelId) : heightFn(label.labelId);
 				double need = (extent + 32.0) / flowStretch;
@@ -227,10 +227,10 @@ abstract final class SwimlaneCoordinates {
 			extraLayerGaps[gap] += labelGapNeed[gap];
 		}
 		Map<String, double> laneWidth = <String, double>{};
-		List<String> t1556_l = lanesUsed;
-		int t1557_n = t1556_l.length;
-		for (int t1558_i = 0; t1558_i < t1557_n; t1558_i++) {
-			String lane = t1556_l[t1558_i];
+		List<String> t1557_l = lanesUsed;
+		int t1558_n = t1557_l.length;
+		for (int t1559_i = 0; t1559_i < t1558_n; t1559_i++) {
+			String lane = t1557_l[t1559_i];
 			{
 				laneWidth[lane] = 0.0;
 			}
@@ -238,17 +238,17 @@ abstract final class SwimlaneCoordinates {
 		if (hasNullLane) {
 			laneWidth["null"] = 0.0;
 		}
-		List<List<String>> t1559_l = layers;
-		int t1560_n = t1559_l.length;
-		for (int t1561_i = 0; t1561_i < t1560_n; t1561_i++) {
-			List<String> layer = t1559_l[t1561_i];
+		List<List<String>> t1560_l = layers;
+		int t1561_n = t1560_l.length;
+		for (int t1562_i = 0; t1562_i < t1561_n; t1562_i++) {
+			List<String> layer = t1560_l[t1562_i];
 			{
 				Map<String, List<String>> perLane = <String, List<String>>{};
 				List<String> nullIds = <String>[];
-				List<String> t1562_l = layer;
-				int t1563_n = t1562_l.length;
-				for (int t1564_i = 0; t1564_i < t1563_n; t1564_i++) {
-					String id = t1562_l[t1564_i];
+				List<String> t1563_l = layer;
+				int t1564_n = t1563_l.length;
+				for (int t1565_i = 0; t1565_i < t1564_n; t1565_i++) {
+					String id = t1563_l[t1565_i];
 					{
 						String? lane = null;
 						if ((lane = topLaneOf(id)) != null) {
@@ -277,10 +277,10 @@ abstract final class SwimlaneCoordinates {
 		}
 		List<List<SwimlaneCoordinatesGapLabel>> gapLabelGroups = <List<SwimlaneCoordinatesGapLabel>>[];
 		Map<String, List<SwimlaneCoordinatesGapLabel>> gapLabelGroupByKey = <String, List<SwimlaneCoordinatesGapLabel>>{};
-		List<SwimlaneCoordinatesGapLabel> t1567_l = gapLabels;
-		int t1568_n = t1567_l.length;
-		for (int t1569_i = 0; t1569_i < t1568_n; t1569_i++) {
-			SwimlaneCoordinatesGapLabel label = t1567_l[t1569_i];
+		List<SwimlaneCoordinatesGapLabel> t1568_l = gapLabels;
+		int t1569_n = t1568_l.length;
+		for (int t1570_i = 0; t1570_i < t1569_n; t1570_i++) {
+			SwimlaneCoordinatesGapLabel label = t1568_l[t1570_i];
 			{
 				String key = "${label.gap}:${SwimlaneCoordinates.key(topLaneOf(label.labelId))}";
 				List<List<SwimlaneCoordinatesGapLabel>?> group = List<List<SwimlaneCoordinatesGapLabel>?>.filled(1, null);
@@ -292,10 +292,10 @@ abstract final class SwimlaneCoordinates {
 				group[0]!.add(label);
 			}
 		}
-		List<List<SwimlaneCoordinatesGapLabel>> t1570_l = gapLabelGroups;
-		int t1571_n = t1570_l.length;
-		for (int t1572_i = 0; t1572_i < t1571_n; t1572_i++) {
-			List<SwimlaneCoordinatesGapLabel> group = t1570_l[t1572_i];
+		List<List<SwimlaneCoordinatesGapLabel>> t1571_l = gapLabelGroups;
+		int t1572_n = t1571_l.length;
+		for (int t1573_i = 0; t1573_i < t1572_n; t1573_i++) {
+			List<SwimlaneCoordinatesGapLabel> group = t1571_l[t1573_i];
 			{
 				String? lane = null;
 				if ((lane = topLaneOf(group[0].labelId)) != null) {
@@ -308,26 +308,26 @@ abstract final class SwimlaneCoordinates {
 			}
 		}
 		Map<String, double> rowLabelSpans = <String, double>{};
-		List<SwimlaneCoordinatesRowLabel> t1574_l = rowLabels;
-		int t1575_n = t1574_l.length;
-		for (int t1576_i = 0; t1576_i < t1575_n; t1576_i++) {
-			SwimlaneCoordinatesRowLabel label = t1574_l[t1576_i];
+		List<SwimlaneCoordinatesRowLabel> t1575_l = rowLabels;
+		int t1576_n = t1575_l.length;
+		for (int t1577_i = 0; t1577_i < t1576_n; t1577_i++) {
+			SwimlaneCoordinatesRowLabel label = t1575_l[t1577_i];
 			{
 				String key = rowKey(label.rank, label.lane, label.before);
 				rowLabelSpans[key] = ((dictionaryGetValueOrDefault<String, double>(rowLabelSpans, key, 0.0)) + nodeGap) + width(label.labelId);
 			}
 		}
-		List<SwimlaneCoordinatesRowLabel> t1577_l = rowLabels;
-		int t1578_n = t1577_l.length;
-		for (int t1579_i = 0; t1579_i < t1578_n; t1579_i++) {
-			SwimlaneCoordinatesRowLabel label = t1577_l[t1579_i];
+		List<SwimlaneCoordinatesRowLabel> t1578_l = rowLabels;
+		int t1579_n = t1578_l.length;
+		for (int t1580_i = 0; t1580_i < t1579_n; t1580_i++) {
+			SwimlaneCoordinatesRowLabel label = t1578_l[t1580_i];
 			{
 				double nodesWidth = 0.0;
 				int i = 0;
-				List<String> t1580_l = layers[label.rank];
-				int t1581_n = t1580_l.length;
-				for (int t1582_i = 0; t1582_i < t1581_n; t1582_i++) {
-					String id = t1580_l[t1582_i];
+				List<String> t1581_l = layers[label.rank];
+				int t1582_n = t1581_l.length;
+				for (int t1583_i = 0; t1583_i < t1582_n; t1583_i++) {
+					String id = t1581_l[t1583_i];
 					{
 						if (topLaneOf(id) != label.lane) {
 							continue;
@@ -363,10 +363,10 @@ abstract final class SwimlaneCoordinates {
 		double yOffset = 0.0;
 		for (int li = 0; li < layers.length; li++) {
 			double layerHeight = layerHeights[li];
-			List<String?> t1583_l = columns;
-			int t1584_n = t1583_l.length;
-			for (int t1585_i = 0; t1585_i < t1584_n; t1585_i++) {
-				String? lane = t1583_l[t1585_i];
+			List<String?> t1584_l = columns;
+			int t1585_n = t1584_l.length;
+			for (int t1586_i = 0; t1586_i < t1585_n; t1586_i++) {
+				String? lane = t1584_l[t1586_i];
 				{
 					List<String> inLane = inLaneFn(layers[li], lane);
 					if (inLane.length == 0) {
@@ -398,19 +398,19 @@ abstract final class SwimlaneCoordinates {
 			yOffset += layerHeight + gapSize;
 		}
 		Map<String, double> rowEdge = <String, double>{};
-		List<SwimlaneCoordinatesRowLabel> t1586_l = rowLabels;
-		int t1587_n = t1586_l.length;
-		for (int t1588_i = 0; t1588_i < t1587_n; t1588_i++) {
-			SwimlaneCoordinatesRowLabel label = t1586_l[t1588_i];
+		List<SwimlaneCoordinatesRowLabel> t1587_l = rowLabels;
+		int t1588_n = t1587_l.length;
+		for (int t1589_i = 0; t1589_i < t1588_n; t1589_i++) {
+			SwimlaneCoordinatesRowLabel label = t1587_l[t1589_i];
 			{
 				String key = rowKey(label.rank, label.lane, label.before);
 				List<String> inRow = inLaneFn(layers[label.rank], label.lane);
 				if (!rowEdge.containsKey(key)) {
 					double edge = label.before ? double.infinity : double.negativeInfinity;
-					List<String> t1589_l = inRow;
-					int t1590_n = t1589_l.length;
-					for (int t1591_i = 0; t1591_i < t1590_n; t1591_i++) {
-						String id = t1589_l[t1591_i];
+					List<String> t1590_l = inRow;
+					int t1591_n = t1590_l.length;
+					for (int t1592_i = 0; t1592_i < t1591_n; t1592_i++) {
+						String id = t1590_l[t1592_i];
 						{
 							edge = label.before ? SwimlaneCoordinates.jsMin(edge, get(x, id) - (width(id) / 2.0)) : SwimlaneCoordinates.jsMax(edge, get(x, id) + (width(id) / 2.0));
 						}
@@ -427,10 +427,10 @@ abstract final class SwimlaneCoordinates {
 				rowEdge[key] = at + ((sign.toDouble()) * (w / 2.0));
 			}
 		}
-		List<List<SwimlaneCoordinatesGapLabel>> t1592_l = gapLabelGroups;
-		int t1593_n = t1592_l.length;
-		for (int t1594_i = 0; t1594_i < t1593_n; t1594_i++) {
-			List<SwimlaneCoordinatesGapLabel> group = t1592_l[t1594_i];
+		List<List<SwimlaneCoordinatesGapLabel>> t1593_l = gapLabelGroups;
+		int t1594_n = t1593_l.length;
+		for (int t1595_i = 0; t1595_i < t1594_n; t1595_i++) {
+			List<SwimlaneCoordinatesGapLabel> group = t1593_l[t1595_i];
 			{
 				Float64List wanted = Float64List(group.length);
 				List<int> order = <int>[];
@@ -447,10 +447,10 @@ abstract final class SwimlaneCoordinates {
 				});
 				Float64List placed = Float64List(group.length);
 				double right = double.negativeInfinity;
-				List<int> t1595_l = order;
-				int t1596_n = t1595_l.length;
-				for (int t1597_i = 0; t1597_i < t1596_n; t1597_i++) {
-					int i = t1595_l[t1597_i];
+				List<int> t1596_l = order;
+				int t1597_n = t1596_l.length;
+				for (int t1598_i = 0; t1598_i < t1597_n; t1598_i++) {
+					int i = t1596_l[t1598_i];
 					{
 						double w = width(group[i].labelId);
 						placed[i] = SwimlaneCoordinates.jsMax(wanted[i], (right + nodeGap) + (w / 2.0));
@@ -464,12 +464,12 @@ abstract final class SwimlaneCoordinates {
 				}
 			}
 		}
-		List<(String, String)> t1598_l = unrankedLabels;
-		int t1599_n = t1598_l.length;
-		for (int t1600_i = 0; t1600_i < t1599_n; t1600_i++) {
-			(String, String) t1601_e = t1598_l[t1600_i];
-			String labelId = t1601_e.$1;
-			String near = t1601_e.$2;
+		List<(String, String)> t1599_l = unrankedLabels;
+		int t1600_n = t1599_l.length;
+		for (int t1601_i = 0; t1601_i < t1600_n; t1601_i++) {
+			(String, String) t1602_e = t1599_l[t1601_i];
+			String labelId = t1602_e.$1;
+			String near = t1602_e.$2;
 			{
 				Float64List nx = Float64List(1);
 				x[labelId!] = (dictionaryTryGetValue<String, double>(x, near!, nx, 0.0)) ? nx[0] : 0.0;
@@ -482,11 +482,11 @@ abstract final class SwimlaneCoordinates {
 
 	static double sum(Float64List values) {
 		double sum = 0.0;
-		Float64List t1602_a = values;
-		int t1603_o = 0;
-		int t1604_n = values.length;
-		for (int t1605_i = 0; t1605_i < t1604_n; t1605_i++) {
-			double value = t1602_a[t1603_o + t1605_i];
+		Float64List t1603_a = values;
+		int t1604_o = 0;
+		int t1605_n = values.length;
+		for (int t1606_i = 0; t1606_i < t1605_n; t1606_i++) {
+			double value = t1603_a[t1604_o + t1606_i];
 			{
 				sum += value;
 			}

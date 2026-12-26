@@ -41,22 +41,22 @@ final class GitGraphDiagramConfig {
 
 	static GitGraphDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		GitGraphDiagramConfig t5995_new = GitGraphDiagramConfig();
-		t5995_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5995_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5995_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5995_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5995_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5995_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
-		t5995_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
-		t5995_new.nodeLabel = NodeLabel.fromValue(mapping.getItem("nodeLabel"));
-		t5995_new.mainBranchName = ConfigValues.readString(mapping.getItem("mainBranchName"));
-		t5995_new.mainBranchOrder = ConfigValues.readNumber(mapping.getItem("mainBranchOrder"));
-		t5995_new.showCommitLabel = ConfigValues.readBoolean(mapping.getItem("showCommitLabel"));
-		t5995_new.showBranches = ConfigValues.readBoolean(mapping.getItem("showBranches"));
-		t5995_new.rotateCommitLabel = ConfigValues.readBoolean(mapping.getItem("rotateCommitLabel"));
-		t5995_new.parallelCommits = ConfigValues.readBoolean(mapping.getItem("parallelCommits"));
-		t5995_new.arrowMarkerAbsolute = ConfigValues.readBoolean(mapping.getItem("arrowMarkerAbsolute"));
-		return t5995_new;
+		GitGraphDiagramConfig t6035_new = GitGraphDiagramConfig();
+		t6035_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6035_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6035_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6035_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6035_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6035_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
+		t6035_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
+		t6035_new.nodeLabel = NodeLabel.fromValue(mapping.getItem("nodeLabel"));
+		t6035_new.mainBranchName = ConfigValues.readString(mapping.getItem("mainBranchName"));
+		t6035_new.mainBranchOrder = ConfigValues.readNumber(mapping.getItem("mainBranchOrder"));
+		t6035_new.showCommitLabel = ConfigValues.readBoolean(mapping.getItem("showCommitLabel"));
+		t6035_new.showBranches = ConfigValues.readBoolean(mapping.getItem("showBranches"));
+		t6035_new.rotateCommitLabel = ConfigValues.readBoolean(mapping.getItem("rotateCommitLabel"));
+		t6035_new.parallelCommits = ConfigValues.readBoolean(mapping.getItem("parallelCommits"));
+		t6035_new.arrowMarkerAbsolute = ConfigValues.readBoolean(mapping.getItem("arrowMarkerAbsolute"));
+		return t6035_new;
 	}
 }

@@ -41,8 +41,8 @@ final class PooledInts {
 	}
 
 	int asSpan() {
-		bool t20269_t = this._items == null;
-		return 0 * 67108864 + (t20269_t ? 0 : this._count);
+		bool t21142_t = this._items == null;
+		return 0 * 67108864 + (t21142_t ? 0 : this._count);
 	}
 
 	void add(int item) {
@@ -61,22 +61,22 @@ final class PooledInts {
 	}
 
 	void truncate(int count) {
-		int t20273_p = this.asSpan();
-		Int32List t20270_a = this._items ?? emptyI32;
-		int t20271_o = t20273_p ~/ 67108864;
-		int t20272_n = t20273_p % 67108864;
-		t20270_a.fillRange(t20271_o + count, (t20271_o + count) + (t20272_n - count), 0);
+		int t21146_p = this.asSpan();
+		Int32List t21143_a = this._items ?? emptyI32;
+		int t21144_o = t21146_p ~/ 67108864;
+		int t21145_n = t21146_p % 67108864;
+		t21143_a.fillRange(t21144_o + count, (t21144_o + count) + (t21145_n - count), 0);
 		this._count = count;
 	}
 
 	List<int> toList() {
 		List<int> list = <int>[];
-		int t20277_p = this.asSpan();
-		Int32List t20274_a = this._items ?? emptyI32;
-		int t20275_o = t20277_p ~/ 67108864;
-		int t20276_n = t20277_p % 67108864;
-		for (int t20278_i = 0; t20278_i < t20276_n; t20278_i++) {
-			list.add(t20274_a[t20275_o + t20278_i]);
+		int t21150_p = this.asSpan();
+		Int32List t21147_a = this._items ?? emptyI32;
+		int t21148_o = t21150_p ~/ 67108864;
+		int t21149_n = t21150_p % 67108864;
+		for (int t21151_i = 0; t21151_i < t21149_n; t21151_i++) {
+			list.add(t21147_a[t21148_o + t21151_i]);
 		}
 		return list;
 	}

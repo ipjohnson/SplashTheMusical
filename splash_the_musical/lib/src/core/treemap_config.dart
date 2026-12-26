@@ -25,16 +25,16 @@ final class TreemapConfig {
 		MermaidValue? padding = null;
 		MermaidValue? diagramPadding = null;
 		MermaidValue? useMaxWidth = null;
-		TreemapConfig t16279_new = TreemapConfig();
-		t16279_new.padding = (((padding = key("padding")) != null) && (!(padding!.kind == 0))) ? TreemapConfig.toNumber(padding!) : 10.0;
-		t16279_new.width = TreemapConfig.truthy(nodeWidth) ? (TreemapConfig.toNumber(nodeWidth) * 10.0) : 960.0;
-		t16279_new.height = TreemapConfig.truthy(nodeHeight) ? (TreemapConfig.toNumber(nodeHeight) * 10.0) : 500.0;
-		MermaidValue? t16282_p;
-		t16279_new.showValues = !((((t16282_p = key("showValues")) != null) && (t16282_p!.kind == 1)) && (t16282_p!.boolean_ == false));
-		t16279_new.diagramPadding = (((diagramPadding = key("diagramPadding")) != null) && (!(diagramPadding!.kind == 0))) ? TreemapConfig.toNumber(diagramPadding!) : 8.0;
-		t16279_new.useMaxWidth = ((useMaxWidth = key("useMaxWidth")) == null) || TreemapConfig.truthy(useMaxWidth!);
-		t16279_new.valueFormat = key("valueFormat");
-		return t16279_new;
+		TreemapConfig t16448_new = TreemapConfig();
+		t16448_new.padding = (((padding = key("padding")) != null) && (!(padding!.kind == 0))) ? TreemapConfig.toNumber(padding!) : 10.0;
+		t16448_new.width = TreemapConfig.truthy(nodeWidth) ? (TreemapConfig.toNumber(nodeWidth) * 10.0) : 960.0;
+		t16448_new.height = TreemapConfig.truthy(nodeHeight) ? (TreemapConfig.toNumber(nodeHeight) * 10.0) : 500.0;
+		MermaidValue? t16451_p;
+		t16448_new.showValues = !((((t16451_p = key("showValues")) != null) && (t16451_p!.kind == 1)) && (t16451_p!.boolean_ == false));
+		t16448_new.diagramPadding = (((diagramPadding = key("diagramPadding")) != null) && (!(diagramPadding!.kind == 0))) ? TreemapConfig.toNumber(diagramPadding!) : 8.0;
+		t16448_new.useMaxWidth = ((useMaxWidth = key("useMaxWidth")) == null) || TreemapConfig.truthy(useMaxWidth!);
+		t16448_new.valueFormat = key("valueFormat");
+		return t16448_new;
 	}
 
 	static bool truthy(MermaidValue value) {
@@ -42,7 +42,7 @@ final class TreemapConfig {
 	}
 
 	static double toNumber(MermaidValue value) {
-		int t16288_s;
-		return ((t16288_s = value.kind) == 0) ? 0.0 : ((t16288_s == 1) ? ((value.boolean_ ? 1 : 0).toDouble()) : ((t16288_s == 2) ? value.number : ((t16288_s == 3) ? JsDate.toNumber(chars(value.string), 0, value.string.length) : (((t16288_s == 4) && (value.items.length == 0)) ? 0.0 : (((t16288_s == 4) && (value.items.length == 1)) ? TreemapConfig.toNumber(value.items[0]) : double.nan)))));
+		int t16457_s;
+		return ((t16457_s = value.kind) == 0) ? 0.0 : ((t16457_s == 1) ? ((value.boolean_ ? 1 : 0).toDouble()) : ((t16457_s == 2) ? value.number : ((t16457_s == 3) ? JsDate.toNumber(chars(value.string), 0, value.string.length) : (((t16457_s == 4) && (value.items.length == 0)) ? 0.0 : (((t16457_s == 4) && (value.items.length == 1)) ? TreemapConfig.toNumber(value.items[0]) : double.nan)))));
 	}
 }

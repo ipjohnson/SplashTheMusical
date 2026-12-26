@@ -16,10 +16,10 @@ abstract final class SwimlaneSharedTrackNudging {
 		List<SwimlaneSharedTrackNudgingSegmentLite> segmentsFor(SwimlaneEdge edge, List<SwimlanePoint> points) => SwimlaneGeometry.orthogonalSegmentsForPoints(points, 0.001).map((SwimlaneSegment segment) => SwimlaneSharedTrackNudgingSegmentLite(segment, edge, (segment.index >= 1) && (segment.index <= (points.length - 3)))).toList();
 		List<SwimlaneSharedTrackNudgingSegmentLite> allSegments() {
 			List<SwimlaneSharedTrackNudgingSegmentLite> result = <SwimlaneSharedTrackNudgingSegmentLite>[];
-			List<SwimlaneEdge> t2800_l = edges;
-			int t2801_n = t2800_l.length;
-			for (int t2802_i = 0; t2802_i < t2801_n; t2802_i++) {
-				SwimlaneEdge edge = t2800_l[t2802_i];
+			List<SwimlaneEdge> t2801_l = edges;
+			int t2802_n = t2801_l.length;
+			for (int t2803_i = 0; t2803_i < t2802_n; t2803_i++) {
+				SwimlaneEdge edge = t2801_l[t2803_i];
 				{
 					List<SwimlanePoint>? points = null;
 					if (edge.isLayoutOnly || (!(((points = edge.points) != null) && (points!.length >= 2)))) {
@@ -105,9 +105,9 @@ abstract final class SwimlaneSharedTrackNudging {
 			}
 			return segment.horizontal ? horizontalSourceDetour(segment, shift, context!) : null;
 		}
-		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2806_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
-		List<SwimlaneRectEntry>? realNodeRects = t2806_t.$1;
-		List<SwimlaneRectEntry>? labelRects = t2806_t.$2;
+		(List<SwimlaneRectEntry>, List<SwimlaneRectEntry>) t2807_t = SwimlaneGeometry.collectNodeRectEntries(nodeByIdMap.values);
+		List<SwimlaneRectEntry>? realNodeRects = t2807_t.$1;
+		List<SwimlaneRectEntry>? labelRects = t2807_t.$2;
 		bool candidateIsSafe(SwimlaneEdge edge, List<SwimlanePoint> candidate) {
 			List<SwimlaneSharedTrackNudgingSegmentLite> candidateSegments = segmentsFor(edge, candidate);
 			if (candidateSegments.length != (candidate.length - 1)) {
@@ -121,10 +121,10 @@ abstract final class SwimlaneSharedTrackNudging {
 				endpointIds.add(edge.end!);
 			}
 			List<String?> ownLabelIds = ((edge.labelNodeId ?? "").isEmpty) ? (<String?>[]) : (<String?>[edge.labelNodeId!]);
-			List<SwimlaneSharedTrackNudgingSegmentLite> t2807_l = candidateSegments;
-			int t2808_n = t2807_l.length;
-			for (int t2809_i = 0; t2809_i < t2808_n; t2809_i++) {
-				SwimlaneSharedTrackNudgingSegmentLite segment = t2807_l[t2809_i];
+			List<SwimlaneSharedTrackNudgingSegmentLite> t2808_l = candidateSegments;
+			int t2809_n = t2808_l.length;
+			for (int t2810_i = 0; t2810_i < t2809_n; t2810_i++) {
+				SwimlaneSharedTrackNudgingSegmentLite segment = t2808_l[t2810_i];
 				{
 					if (SwimlaneGeometry.segmentHitsAnyRect(segment.a, segment.b, realNodeRects!, endpointIds, -2.0)) {
 						return false;
@@ -134,24 +134,24 @@ abstract final class SwimlaneSharedTrackNudging {
 					}
 				}
 			}
-			List<SwimlaneEdge> t2810_l = edges;
-			int t2811_n = t2810_l.length;
-			for (int t2812_i = 0; t2812_i < t2811_n; t2812_i++) {
-				SwimlaneEdge other = t2810_l[t2812_i];
+			List<SwimlaneEdge> t2811_l = edges;
+			int t2812_n = t2811_l.length;
+			for (int t2813_i = 0; t2813_i < t2812_n; t2813_i++) {
+				SwimlaneEdge other = t2811_l[t2813_i];
 				{
 					List<SwimlanePoint>? otherPoints = null;
 					if (((identical(other, edge)) || other.isLayoutOnly) || (!(((otherPoints = other.points) != null) && (otherPoints!.length >= 2)))) {
 						continue;
 					}
-					List<SwimlaneSharedTrackNudgingSegmentLite> t2815_l = candidateSegments;
-					int t2816_n = t2815_l.length;
-					for (int t2817_i = 0; t2817_i < t2816_n; t2817_i++) {
-						SwimlaneSharedTrackNudgingSegmentLite candidateSegment = t2815_l[t2817_i];
+					List<SwimlaneSharedTrackNudgingSegmentLite> t2816_l = candidateSegments;
+					int t2817_n = t2816_l.length;
+					for (int t2818_i = 0; t2818_i < t2817_n; t2818_i++) {
+						SwimlaneSharedTrackNudgingSegmentLite candidateSegment = t2816_l[t2818_i];
 						{
-							List<SwimlaneSharedTrackNudgingSegmentLite> t2818_l = segmentsFor(other, SwimlaneGeometry.dedupeConsecutivePoints(otherPoints!, 0.001));
-							int t2819_n = t2818_l.length;
-							for (int t2820_i = 0; t2820_i < t2819_n; t2820_i++) {
-								SwimlaneSharedTrackNudgingSegmentLite otherSegment = t2818_l[t2820_i];
+							List<SwimlaneSharedTrackNudgingSegmentLite> t2819_l = segmentsFor(other, SwimlaneGeometry.dedupeConsecutivePoints(otherPoints!, 0.001));
+							int t2820_n = t2819_l.length;
+							for (int t2821_i = 0; t2821_i < t2820_n; t2821_i++) {
+								SwimlaneSharedTrackNudgingSegmentLite otherSegment = t2819_l[t2821_i];
 								{
 									if (hasCrowdedParallelTrack(candidateSegment, otherSegment)) {
 										return false;
@@ -184,16 +184,16 @@ abstract final class SwimlaneSharedTrackNudging {
 					if (second.interior) {
 						candidates.add(second);
 					}
-					List<SwimlaneSharedTrackNudgingSegmentLite> t2821_l = candidates;
-					int t2822_n = t2821_l.length;
-					for (int t2823_i = 0; t2823_i < t2822_n; t2823_i++) {
-						SwimlaneSharedTrackNudgingSegmentLite segment = t2821_l[t2823_i];
+					List<SwimlaneSharedTrackNudgingSegmentLite> t2822_l = candidates;
+					int t2823_n = t2822_l.length;
+					for (int t2824_i = 0; t2824_i < t2823_n; t2824_i++) {
+						SwimlaneSharedTrackNudgingSegmentLite segment = t2822_l[t2824_i];
 						{
-							Float64List t2824_a = SwimlaneSharedTrackNudging.Shifts;
-							int t2825_o = 0;
-							int t2826_n = SwimlaneSharedTrackNudging.Shifts.length;
-							for (int t2827_i = 0; t2827_i < t2826_n; t2827_i++) {
-								double shift = t2824_a[t2825_o + t2827_i];
+							Float64List t2825_a = SwimlaneSharedTrackNudging.Shifts;
+							int t2826_o = 0;
+							int t2827_n = SwimlaneSharedTrackNudging.Shifts.length;
+							for (int t2828_i = 0; t2828_i < t2827_n; t2828_i++) {
+								double shift = t2825_a[t2826_o + t2828_i];
 								{
 									List<SwimlanePoint>? direct = shiftedCandidate(segment, shift);
 									if ((direct != null) && candidateIsSafe(segment.edge, direct!)) {

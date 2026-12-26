@@ -39,23 +39,23 @@ final class CssElement {
 	}
 
 	(Uint16List, int, int) get id {
-		Uint16List t20833_a;
-		int t20834_o;
-		int t20835_n;
+		Uint16List t21779_a;
+		int t21780_o;
+		int t21781_n;
 		if (this._idStart >= 0) {
-			int t20832_p = this._document.span(this._idStart, this._idLength);
-			Uint16List t20829_a = this._document._chars;
-			int t20830_o = t20832_p ~/ 67108864;
-			int t20831_n = t20832_p % 67108864;
-			t20833_a = t20829_a;
-			t20834_o = t20830_o;
-			t20835_n = t20831_n;
+			int t21778_p = this._document.span(this._idStart, this._idLength);
+			Uint16List t21775_a = this._document._chars;
+			int t21776_o = t21778_p ~/ 67108864;
+			int t21777_n = t21778_p % 67108864;
+			t21779_a = t21775_a;
+			t21780_o = t21776_o;
+			t21781_n = t21777_n;
 		} else {
-			t20833_a = Uint16List.fromList([]);
-			t20834_o = 0;
-			t20835_n = 0;
+			t21779_a = Uint16List.fromList([]);
+			t21780_o = 0;
+			t21781_n = 0;
 		}
-		return (t20833_a, t20834_o, t20835_n);
+		return (t21779_a, t21780_o, t21781_n);
 	}
 
 	(Uint16List, int, int) get rootId {
@@ -64,11 +64,11 @@ final class CssElement {
 		while ((parent = root.parent) != null) {
 			root = parent!;
 		}
-		(Uint16List, int, int) t20840_r = root.id;
-		Uint16List t20837_a = t20840_r.$1;
-		int t20838_o = t20840_r.$2;
-		int t20839_n = t20840_r.$3;
-		return (t20837_a, t20838_o, t20839_n);
+		(Uint16List, int, int) t21786_r = root.id;
+		Uint16List t21783_a = t21786_r.$1;
+		int t21784_o = t21786_r.$2;
+		int t21785_n = t21786_r.$3;
+		return (t21783_a, t21784_o, t21785_n);
 	}
 
 	int get classCount {
@@ -85,14 +85,14 @@ final class CssElement {
 	}
 
 	(Uint16List, int, int) attributeValue(int index) {
-		(String, int, int) t20842_t = this._attributes[index];
-		int start = t20842_t.$2;
-		int length = t20842_t.$3;
-		int t20846_p = this._document.span(start, length);
-		Uint16List t20843_a = this._document._chars;
-		int t20844_o = t20846_p ~/ 67108864;
-		int t20845_n = t20846_p % 67108864;
-		return (t20843_a, t20844_o, t20845_n);
+		(String, int, int) t21788_t = this._attributes[index];
+		int start = t21788_t.$2;
+		int length = t21788_t.$3;
+		int t21792_p = this._document.span(start, length);
+		Uint16List t21789_a = this._document._chars;
+		int t21790_o = t21792_p ~/ 67108864;
+		int t21791_n = t21792_p % 67108864;
+		return (t21789_a, t21790_o, t21791_n);
 	}
 
 	(int, int) attributeRange(int index) {
@@ -100,26 +100,26 @@ final class CssElement {
 	}
 
 	(Uint16List, int, int) class_(int index) {
-		int t20850_p = this._document.span(this._classes[index].$1, this._classes[index].$2);
-		Uint16List t20847_a = this._document._chars;
-		int t20848_o = t20850_p ~/ 67108864;
-		int t20849_n = t20850_p % 67108864;
-		return (t20847_a, t20848_o, t20849_n);
+		int t21796_p = this._document.span(this._classes[index].$1, this._classes[index].$2);
+		Uint16List t21793_a = this._document._chars;
+		int t21794_o = t21796_p ~/ 67108864;
+		int t21795_n = t21796_p % 67108864;
+		return (t21793_a, t21794_o, t21795_n);
 	}
 
 	bool hasClass(String name) {
-		List<(int, int)> t20851_l = this._classes;
-		int t20852_n = t20851_l.length;
-		for (int t20853_i = 0; t20853_i < t20852_n; t20853_i++) {
-			(int, int) t20854_e = t20851_l[t20853_i];
-			int start = t20854_e.$1;
-			int length = t20854_e.$2;
+		List<(int, int)> t21797_l = this._classes;
+		int t21798_n = t21797_l.length;
+		for (int t21799_i = 0; t21799_i < t21798_n; t21799_i++) {
+			(int, int) t21800_e = t21797_l[t21799_i];
+			int start = t21800_e.$1;
+			int length = t21800_e.$2;
 			{
-				int t20858_p = this._document.span(start, length);
-				Uint16List t20855_a = this._document._chars;
-				int t20856_o = t20858_p ~/ 67108864;
-				int t20857_n = t20858_p % 67108864;
-				if (CharSpan.sequenceEqual(t20855_a, t20856_o, t20857_n, chars(name), 0, name.length)) {
+				int t21804_p = this._document.span(start, length);
+				Uint16List t21801_a = this._document._chars;
+				int t21802_o = t21804_p ~/ 67108864;
+				int t21803_n = t21804_p % 67108864;
+				if (CharSpan.sequenceEqual(t21801_a, t21802_o, t21803_n, chars(name), 0, name.length)) {
 					return true;
 				}
 			}
@@ -132,31 +132,31 @@ final class CssElement {
 	}
 
 	bool tryAttribute(String name, List<Uint16List?> value_a, Int32List value_o, Int32List value_n) {
-		List<(String, int, int)> t20859_l = this._attributes;
-		int t20860_n = t20859_l.length;
-		for (int t20861_i = 0; t20861_i < t20860_n; t20861_i++) {
-			(String, int, int) t20862_e = t20859_l[t20861_i];
-			String key = t20862_e.$1;
-			int start = t20862_e.$2;
-			int length = t20862_e.$3;
+		List<(String, int, int)> t21805_l = this._attributes;
+		int t21806_n = t21805_l.length;
+		for (int t21807_i = 0; t21807_i < t21806_n; t21807_i++) {
+			(String, int, int) t21808_e = t21805_l[t21807_i];
+			String key = t21808_e.$1;
+			int start = t21808_e.$2;
+			int length = t21808_e.$3;
 			{
 				if (key! == name) {
-					int t20866_p = this._document.span(start, length);
-					Uint16List? t20863_a = this._document._chars;
-					int t20864_o = t20866_p ~/ 67108864;
-					int t20865_n = t20866_p % 67108864;
-					value_a[0] = t20863_a;
-					value_o[0] = t20864_o;
-					value_n[0] = t20865_n;
+					int t21812_p = this._document.span(start, length);
+					Uint16List? t21809_a = this._document._chars;
+					int t21810_o = t21812_p ~/ 67108864;
+					int t21811_n = t21812_p % 67108864;
+					value_a[0] = t21809_a;
+					value_o[0] = t21810_o;
+					value_n[0] = t21811_n;
 					return true;
 				}
 			}
 		}
-		int t20867_o = 0;
-		int t20868_n = 0;
+		int t21813_o = 0;
+		int t21814_n = 0;
 		value_a[0] = emptyU16;
-		value_o[0] = t20867_o;
-		value_n[0] = t20868_n;
+		value_o[0] = t21813_o;
+		value_n[0] = t21814_n;
 		return false;
 	}
 
@@ -172,19 +172,19 @@ final class CssElement {
 	}
 
 	void complete() {
-		List<(String, int, int)> t20869_l = this._attributes;
-		int t20870_n = t20869_l.length;
-		for (int t20871_i = 0; t20871_i < t20870_n; t20871_i++) {
-			(String, int, int) t20872_e = t20869_l[t20871_i];
-			String key = t20872_e.$1;
-			int start = t20872_e.$2;
-			int length = t20872_e.$3;
+		List<(String, int, int)> t21815_l = this._attributes;
+		int t21816_n = t21815_l.length;
+		for (int t21817_i = 0; t21817_i < t21816_n; t21817_i++) {
+			(String, int, int) t21818_e = t21815_l[t21817_i];
+			String key = t21818_e.$1;
+			int start = t21818_e.$2;
+			int length = t21818_e.$3;
 			{
 				if (key! == "id") {
-					int t20873_d = start;
-					int t20874_d = length;
-					this._idStart = t20873_d;
-					this._idLength = t20874_d;
+					int t21819_d = start;
+					int t21820_d = length;
+					this._idStart = t21819_d;
+					this._idLength = t21820_d;
 				} else if (key! == "class") {
 					int text_p = this._document.span(start, length);
 					Uint16List text_a = this._document._chars;
@@ -192,13 +192,13 @@ final class CssElement {
 					int text_n = text_p % 67108864;
 					int at = 0;
 					while (at < text_n) {
-						int t20875_p;
-						while ((at < text_n) && ((((((t20875_p = text_a[text_o + at]) == 32) || (t20875_p == 9)) || (t20875_p == 10)) || (t20875_p == 13)) || (t20875_p == 12))) {
+						int t21821_p;
+						while ((at < text_n) && ((((((t21821_p = text_a[text_o + at]) == 32) || (t21821_p == 9)) || (t21821_p == 10)) || (t21821_p == 13)) || (t21821_p == 12))) {
 							at++;
 						}
 						int from = at;
-						int t20876_p;
-						while ((at < text_n) && (!((((((t20876_p = text_a[text_o + at]) == 32) || (t20876_p == 9)) || (t20876_p == 10)) || (t20876_p == 13)) || (t20876_p == 12)))) {
+						int t21822_p;
+						while ((at < text_n) && (!((((((t21822_p = text_a[text_o + at]) == 32) || (t21822_p == 9)) || (t21822_p == 10)) || (t21822_p == 13)) || (t21822_p == 12)))) {
 							at++;
 						}
 						if (at > from) {
@@ -211,10 +211,10 @@ final class CssElement {
 	}
 
 	void end() {
-		List<CssElement> t20877_l = this._children;
-		int t20878_n = t20877_l.length;
-		for (int t20879_i = 0; t20879_i < t20878_n; t20879_i++) {
-			CssElement child = t20877_l[t20879_i];
+		List<CssElement> t21823_l = this._children;
+		int t21824_n = t21823_l.length;
+		for (int t21825_i = 0; t21825_i < t21824_n; t21825_i++) {
+			CssElement child = t21823_l[t21825_i];
 			{
 				this._document.freeCssElement(child);
 			}
@@ -258,12 +258,12 @@ final class CssElement {
 
 	int valuesEnd() {
 		int end = this._valuesStart;
-		List<(String, int, int)> t20881_l = this._attributes;
-		int t20882_n = t20881_l.length;
-		for (int t20883_i = 0; t20883_i < t20882_n; t20883_i++) {
-			(String, int, int) t20884_e = t20881_l[t20883_i];
-			int start = t20884_e.$2;
-			int length = t20884_e.$3;
+		List<(String, int, int)> t21827_l = this._attributes;
+		int t21828_n = t21827_l.length;
+		for (int t21829_i = 0; t21829_i < t21828_n; t21829_i++) {
+			(String, int, int) t21830_e = t21827_l[t21829_i];
+			int start = t21830_e.$2;
+			int length = t21830_e.$3;
 			{
 				end = math.max(end, start + length);
 			}

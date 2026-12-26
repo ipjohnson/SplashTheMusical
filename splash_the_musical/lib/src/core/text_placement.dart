@@ -42,8 +42,8 @@ final class TextPlacement {
 		double shift = this.shift(element);
 		double y = (((!isText) && (shift != 0.0)) ? (position + 0.5).floorToDouble() : position) + shift;
 		if (holdsText) {
-			double t21573_d = position;
-			this._y = t21573_d;
+			double t22519_d = position;
+			this._y = t22519_d;
 			this._pendingY = null;
 			this._pendingDy = null;
 			this._placed = true;
@@ -79,13 +79,13 @@ final class TextPlacement {
 		double ascent = (metrics.ascent + 0.5).floorToDouble();
 		double descent = (metrics.descent + 0.5).floorToDouble();
 		double xHeight = (metrics.xHeight > 0.0) ? metrics.xHeight : (style.fontSize / 2.0);
-		Uint16List t21574_a = baseline_a[0]!;
-		int t21575_p = CharSpan.trimCharSpan(t21574_a, baseline_o[0], baseline_n[0]);
-		int t21576_o = t21575_p ~/ 67108864;
-		int t21577_n = t21575_p % 67108864;
-		Uint16List name_a = t21574_a;
-		int name_o = t21576_o;
-		int name_n = t21577_n;
+		Uint16List t22520_a = baseline_a[0]!;
+		int t22521_p = CharSpan.trimCharSpan(t22520_a, baseline_o[0], baseline_n[0]);
+		int t22522_o = t22521_p ~/ 67108864;
+		int t22523_n = t22521_p % 67108864;
+		Uint16List name_a = t22520_a;
+		int name_o = t22522_o;
+		int name_n = t22523_n;
 		return (TextPlacement.is_(name_a, name_o, name_n, "text-before-edge") || TextPlacement.is_(name_a, name_o, name_n, "before-edge")) ? ascent : (TextPlacement.is_(name_a, name_o, name_n, "hanging") ? (0.8 * ascent) : (TextPlacement.is_(name_a, name_o, name_n, "central") ? ((ascent - descent) / 2.0) : (TextPlacement.is_(name_a, name_o, name_n, "mathematical") ? (ascent / 2.0) : (TextPlacement.is_(name_a, name_o, name_n, "middle") ? (xHeight / 2.0) : (((TextPlacement.is_(name_a, name_o, name_n, "ideographic") || TextPlacement.is_(name_a, name_o, name_n, "text-after-edge")) || TextPlacement.is_(name_a, name_o, name_n, "after-edge")) ? (-descent) : 0.0)))));
 	}
 
@@ -94,38 +94,38 @@ final class TextPlacement {
 			List<Uint16List?> value_a = List<Uint16List?>.filled(1, null);
 			Int32List value_o = Int32List(1);
 			Int32List value_n = Int32List(1);
-			bool t21582_b = e!.tryAttribute("dominant-baseline", value_a, value_o, value_n);
-			if (t21582_b) {
-				Uint16List t21578_a = value_a[0]!;
-				int t21579_p = CharSpan.trimCharSpan(t21578_a, value_o[0], value_n[0]);
-				int t21580_o = t21579_p ~/ 67108864;
-				int t21581_n = t21579_p % 67108864;
-				t21582_b = !CharSpan.sequenceEqualIgnoreCase(t21578_a, t21580_o, t21581_n, chars("inherit"), 0, 7);
+			bool t22528_b = e!.tryAttribute("dominant-baseline", value_a, value_o, value_n);
+			if (t22528_b) {
+				Uint16List t22524_a = value_a[0]!;
+				int t22525_p = CharSpan.trimCharSpan(t22524_a, value_o[0], value_n[0]);
+				int t22526_o = t22525_p ~/ 67108864;
+				int t22527_n = t22525_p % 67108864;
+				t22528_b = !CharSpan.sequenceEqualIgnoreCase(t22524_a, t22526_o, t22527_n, chars("inherit"), 0, 7);
 			}
-			if (t21582_b) {
-				int t21583_o = value_o[0];
-				int t21584_n = value_n[0];
+			if (t22528_b) {
+				int t22529_o = value_o[0];
+				int t22530_n = value_n[0];
 				baseline_a[0] = value_a[0]!;
-				baseline_o[0] = t21583_o;
-				baseline_n[0] = t21584_n;
+				baseline_o[0] = t22529_o;
+				baseline_n[0] = t22530_n;
 				return true;
 			}
 		}
-		int t21585_o = 0;
-		int t21586_n = 0;
+		int t22531_o = 0;
+		int t22532_n = 0;
 		baseline_a[0] = emptyU16;
-		baseline_o[0] = t21585_o;
-		baseline_n[0] = t21586_n;
+		baseline_o[0] = t22531_o;
+		baseline_n[0] = t22532_n;
 		return false;
 	}
 
 	static bool isAuto(Uint16List value_a, int value_o, int value_n) {
-		int t21587_p = CharSpan.trimCharSpan(value_a, value_o, value_n);
-		int t21588_o = t21587_p ~/ 67108864;
-		int t21589_n = t21587_p % 67108864;
+		int t22533_p = CharSpan.trimCharSpan(value_a, value_o, value_n);
+		int t22534_o = t22533_p ~/ 67108864;
+		int t22535_n = t22533_p % 67108864;
 		Uint16List name_a = value_a;
-		int name_o = t21588_o;
-		int name_n = t21589_n;
+		int name_o = t22534_o;
+		int name_n = t22535_n;
 		return (((name_n == 0) || TextPlacement.is_(name_a, name_o, name_n, "auto")) || TextPlacement.is_(name_a, name_o, name_n, "baseline")) || TextPlacement.is_(name_a, name_o, name_n, "inherit");
 	}
 
@@ -140,14 +140,14 @@ final class TextPlacement {
 		if (!element.tryAttribute(name, text_a, text_o, text_n)) {
 			return null;
 		}
-		Uint16List t21590_a = text_a[0]!;
-		int t21591_p = CharSpan.trimCharSpan(t21590_a, text_o[0], text_n[0]);
-		int t21592_o = t21591_p ~/ 67108864;
-		int t21593_n = t21591_p % 67108864;
-		if (CharSpan.containsAnyCharSpanCharSpan(t21590_a, t21592_o, t21593_n, chars(" ,\t\n\r"), 0, 5)) {
+		Uint16List t22536_a = text_a[0]!;
+		int t22537_p = CharSpan.trimCharSpan(t22536_a, text_o[0], text_n[0]);
+		int t22538_o = t22537_p ~/ 67108864;
+		int t22539_n = t22537_p % 67108864;
+		if (CharSpan.containsAnyCharSpanCharSpan(t22536_a, t22538_o, t22539_n, chars(" ,\t\n\r"), 0, 5)) {
 			throw StateError("The attribute output places text by one ${name}, not the list '${String.fromCharCodes(text_a[0]!, text_o[0], text_o[0] + text_n[0])}'.");
 		}
-		double? t21594_p;
-		return (((t21594_p = AttributeStyles.length(text_a[0]!, text_o[0], text_n[0], fontSize)) != null) && t21594_p!.isFinite) ? t21594_p! : (throw StateError("The attribute output cannot place text at the ${name} '${String.fromCharCodes(text_a[0]!, text_o[0], text_o[0] + text_n[0])}'."));
+		double? t22540_p;
+		return (((t22540_p = AttributeStyles.length(text_a[0]!, text_o[0], text_n[0], fontSize)) != null) && t22540_p!.isFinite) ? t22540_p! : (throw StateError("The attribute output cannot place text at the ${name} '${String.fromCharCodes(text_a[0]!, text_o[0], text_o[0] + text_n[0])}'."));
 	}
 }

@@ -45,16 +45,16 @@ final class FlowchartParser {
 	bool _expected = false;
 
 	FlowchartParser.ofCharSpanFlowchartTokenSpanDiagramParseContextFlowchartDocument(Uint16List text_a, int text_o, int text_n, List<FlowchartToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, FlowchartDocument document) {
-		int t10587_o = text_o;
-		int t10588_n = text_n;
+		int t10458_o = text_o;
+		int t10459_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t10587_o;
-		this._text_n = t10588_n;
-		int t10589_o = tokens_o;
-		int t10590_n = tokens_n;
+		this._text_o = t10458_o;
+		this._text_n = t10459_n;
+		int t10460_o = tokens_o;
+		int t10461_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t10589_o;
-		this._tokens_n = t10590_n;
+		this._tokens_o = t10460_o;
+		this._tokens_n = t10461_n;
 		this._context = context;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanDiagramParseContext(text_a, text_o, text_n, context);
@@ -116,26 +116,26 @@ final class FlowchartParser {
 		PooledList<FlowchartToken> tokens = PooledList<FlowchartToken>.ofInt(64);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, true, false);
-			int t10595_p = text.asSpan();
-			Uint16List t10592_a = text._items ?? emptyU16;
-			int t10593_o = t10595_p ~/ 67108864;
-			int t10594_n = t10595_p % 67108864;
-			int lexError = FlowchartLexer.lex(t10592_a, t10593_o, t10594_n, tokens);
+			int t10466_p = text.asSpan();
+			Uint16List t10463_a = text._items ?? emptyU16;
+			int t10464_o = t10466_p ~/ 67108864;
+			int t10465_n = t10466_p % 67108864;
+			int lexError = FlowchartLexer.lex(t10463_a, t10464_o, t10465_n, tokens);
 			if (lexError >= 0) {
 				tokens.add(FlowchartToken.ofFlowchartTokenKindIntInt(1, lexError, 0));
 				tokens.add(FlowchartToken.ofFlowchartTokenKindIntInt(0, text.count, 0));
 			}
-			String t10596_p;
-			FlowchartDocument document = FlowchartDocument.ofString((((t10596_p = context.diagramType) == "flowchart-elk") || (t10596_p == "swimlane")) ? context.diagramType : "flowchart-v2");
-			int t10600_p = text.asSpan();
-			Uint16List t10597_a = text._items ?? emptyU16;
-			int t10598_o = t10600_p ~/ 67108864;
-			int t10599_n = t10600_p % 67108864;
-			int t10604_p = tokens.asSpan();
-			List<FlowchartToken?> t10601_a = tokens._items ?? (const <FlowchartToken?>[]);
-			int t10602_o = t10604_p ~/ 67108864;
-			int t10603_n = t10604_p % 67108864;
-			FlowchartParser parser = FlowchartParser.ofCharSpanFlowchartTokenSpanDiagramParseContextFlowchartDocument(t10597_a, t10598_o, t10599_n, t10601_a, t10602_o, t10603_n, context, document);
+			String t10467_p;
+			FlowchartDocument document = FlowchartDocument.ofType((((t10467_p = context.diagramType) == "flowchart-elk") || (t10467_p == "swimlane")) ? context.diagramType : "flowchart-v2");
+			int t10471_p = text.asSpan();
+			Uint16List t10468_a = text._items ?? emptyU16;
+			int t10469_o = t10471_p ~/ 67108864;
+			int t10470_n = t10471_p % 67108864;
+			int t10475_p = tokens.asSpan();
+			List<FlowchartToken?> t10472_a = tokens._items ?? (const <FlowchartToken?>[]);
+			int t10473_o = t10475_p ~/ 67108864;
+			int t10474_n = t10475_p % 67108864;
+			FlowchartParser parser = FlowchartParser.ofCharSpanFlowchartTokenSpanDiagramParseContextFlowchartDocument(t10468_a, t10469_o, t10470_n, t10472_a, t10473_o, t10474_n, context, document);
 			try {
 				if (parser.parseStart() && parser.finish()) {
 					return document;
@@ -185,23 +185,23 @@ final class FlowchartParser {
 	}
 
 	int textOf(FlowchartToken token) {
-		int t10606_s = math.max(token.length, 0);
-		return (this._text_o + token.start) * 67108864 + t10606_s;
+		int t10477_s = math.max(token.length, 0);
+		return (this._text_o + token.start) * 67108864 + t10477_s;
 	}
 
 	bool parseStart() {
-		int t10607_p;
-		while (((t10607_p = this.peek) == 78) || (t10607_p == 77)) {
+		int t10478_p;
+		while (((t10478_p = this.peek) == 78) || (t10478_p == 77)) {
 			this._at++;
 		}
 		if (this.peek != 23) {
 			return this.fail("'GRAPH'", null);
 		}
-		int t10611_p = this.textOf(this.token);
-		Uint16List t10608_a = this.text_a;
-		int t10609_o = t10611_p ~/ 67108864;
-		int t10610_n = t10611_p % 67108864;
-		this._document.keyword = String.fromCharCodes(t10608_a, t10609_o, t10609_o + t10610_n);
+		int t10482_p = this.textOf(this.token);
+		Uint16List t10479_a = this.text_a;
+		int t10480_o = t10482_p ~/ 67108864;
+		int t10481_n = t10482_p % 67108864;
+		this._document.keyword = String.fromCharCodes(t10479_a, t10480_o, t10480_o + t10481_n);
 		this._at++;
 		if (this.peek == 27) {
 			this._at++;
@@ -212,8 +212,8 @@ final class FlowchartParser {
 			int direction_o = direction_p ~/ 67108864;
 			int direction_n = direction_p % 67108864;
 			this._at++;
-			int t10612_p;
-			if (((t10612_p = this.peek) == 40) || (t10612_p == 77)) {
+			int t10483_p;
+			if (((t10483_p = this.peek) == 40) || (t10483_p == 77)) {
 				this._at++;
 			} else if (this.peek == 78) {
 				this.skipSpaces();
@@ -236,16 +236,16 @@ final class FlowchartParser {
 
 	bool parseDocument(int depth) {
 		while (true) {
-			int t10613_s = this.peek;
-			if (t10613_s == 0) {
+			int t10484_s = this.peek;
+			if (t10484_s == 0) {
 				return (depth == 0) || this.fail("'end'", null);
-			} else if (t10613_s == 25) {
+			} else if (t10484_s == 25) {
 				return (depth > 0) || this.fail("a statement", null);
-			} else if (t10613_s == 40) {
+			} else if (t10484_s == 40) {
 				this.addMember(";", depth);
 				this._at++;
 				continue;
-			} else if (((t10613_s == 77) || (t10613_s == 78)) || (t10613_s == 2)) {
+			} else if (((t10484_s == 77) || (t10484_s == 78)) || (t10484_s == 2)) {
 				this._at++;
 				continue;
 			}
@@ -258,70 +258,70 @@ final class FlowchartParser {
 	}
 
 	bool parseStatement(int depth) {
-		int t10614_s = this.peek;
-		if (t10614_s == 15) {
+		int t10485_s = this.peek;
+		if (t10485_s == 15) {
 			return this.parseStyle() && this.separator();
-		} else if (t10614_s == 17) {
+		} else if (t10485_s == 17) {
 			return this.parseLinkStyle() && this.separator();
-		} else if (t10614_s == 19) {
+		} else if (t10485_s == 19) {
 			return this.parseClassDef() && this.separator();
-		} else if (t10614_s == 20) {
+		} else if (t10485_s == 20) {
 			return this.parseClass() && this.separator();
-		} else if (t10614_s == 22) {
+		} else if (t10485_s == 22) {
 			return this.parseClick() && this.separator();
-		} else if (t10614_s == 24) {
+		} else if (t10485_s == 24) {
 			return this.parseSubgraph(depth);
-		} else if (((((t10614_s == 29) || (t10614_s == 30)) || (t10614_s == 31)) || (t10614_s == 32)) || (t10614_s == 33)) {
+		} else if (((((t10485_s == 29) || (t10485_s == 30)) || (t10485_s == 31)) || (t10485_s == 32)) || (t10485_s == 33)) {
 			if (depth > 0) {
-				int t10615_s;
-				this._frameDirections.setItem(this._frameDirections.count - 1, ((t10615_s = this.peek) == 29) ? "TB" : ((t10615_s == 30) ? "BT" : ((t10615_s == 31) ? "RL" : ((t10615_s == 32) ? "LR" : "TD"))));
+				int t10486_s;
+				this._frameDirections.setItem(this._frameDirections.count - 1, ((t10486_s = this.peek) == 29) ? "TB" : ((t10486_s == 30) ? "BT" : ((t10486_s == 31) ? "RL" : ((t10486_s == 32) ? "LR" : "TD"))));
 			}
 			this._at++;
 			return true;
-		} else if (t10614_s == 3) {
+		} else if (t10485_s == 3) {
 			this._at++;
 			if (this.peek != 4) {
 				return this.fail("'acc_title_value'", null);
 			}
-			int t10619_p = this.textOf(this.token);
-			Uint16List t10616_a = this.text_a;
-			int t10617_o = t10619_p ~/ 67108864;
-			int t10618_n = t10619_p % 67108864;
-			int t10623_p = FlowchartParser.trimJs(t10616_a, t10617_o, t10618_n);
-			Uint16List t10620_a = t10616_a;
-			int t10621_o = t10623_p ~/ 67108864;
-			int t10622_n = t10623_p % 67108864;
-			this._document.accessibilityTitle = this.makeString(t10620_a, t10621_o, t10622_n);
+			int t10490_p = this.textOf(this.token);
+			Uint16List t10487_a = this.text_a;
+			int t10488_o = t10490_p ~/ 67108864;
+			int t10489_n = t10490_p % 67108864;
+			int t10494_p = FlowchartParser.trimJs(t10487_a, t10488_o, t10489_n);
+			Uint16List t10491_a = t10487_a;
+			int t10492_o = t10494_p ~/ 67108864;
+			int t10493_n = t10494_p % 67108864;
+			this._document.accessibilityTitle = this.makeString(t10491_a, t10492_o, t10493_n);
 			this.addMember(this._document.accessibilityTitle!, depth);
 			this._at++;
 			return true;
-		} else if (t10614_s == 5) {
+		} else if (t10485_s == 5) {
 			this._at++;
 			if (this.peek != 6) {
 				return this.fail("'acc_descr_value'", null);
 			}
-			int t10627_p = this.textOf(this.token);
-			Uint16List t10624_a = this.text_a;
-			int t10625_o = t10627_p ~/ 67108864;
-			int t10626_n = t10627_p % 67108864;
-			int t10631_p = FlowchartParser.trimJs(t10624_a, t10625_o, t10626_n);
-			Uint16List t10628_a = t10624_a;
-			int t10629_o = t10631_p ~/ 67108864;
-			int t10630_n = t10631_p % 67108864;
-			this._document.accessibilityDescription = this.makeString(t10628_a, t10629_o, t10630_n);
+			int t10498_p = this.textOf(this.token);
+			Uint16List t10495_a = this.text_a;
+			int t10496_o = t10498_p ~/ 67108864;
+			int t10497_n = t10498_p % 67108864;
+			int t10502_p = FlowchartParser.trimJs(t10495_a, t10496_o, t10497_n);
+			Uint16List t10499_a = t10495_a;
+			int t10500_o = t10502_p ~/ 67108864;
+			int t10501_n = t10502_p % 67108864;
+			this._document.accessibilityDescription = this.makeString(t10499_a, t10500_o, t10501_n);
 			this.addMember(this._document.accessibilityDescription!, depth);
 			this._at++;
 			return true;
-		} else if (t10614_s == 7) {
-			int t10635_p = this.textOf(this.token);
-			Uint16List t10632_a = this.text_a;
-			int t10633_o = t10635_p ~/ 67108864;
-			int t10634_n = t10635_p % 67108864;
-			int t10639_p = FlowchartParser.trimJs(t10632_a, t10633_o, t10634_n);
-			Uint16List t10636_a = t10632_a;
-			int t10637_o = t10639_p ~/ 67108864;
-			int t10638_n = t10639_p % 67108864;
-			this._document.accessibilityDescription = this.makeString(t10636_a, t10637_o, t10638_n);
+		} else if (t10485_s == 7) {
+			int t10506_p = this.textOf(this.token);
+			Uint16List t10503_a = this.text_a;
+			int t10504_o = t10506_p ~/ 67108864;
+			int t10505_n = t10506_p % 67108864;
+			int t10510_p = FlowchartParser.trimJs(t10503_a, t10504_o, t10505_n);
+			Uint16List t10507_a = t10503_a;
+			int t10508_o = t10510_p ~/ 67108864;
+			int t10509_n = t10510_p % 67108864;
+			this._document.accessibilityDescription = this.makeString(t10507_a, t10508_o, t10509_n);
 			this.addMember(this._document.accessibilityDescription!, depth);
 			this._at++;
 			return true;
@@ -331,8 +331,8 @@ final class FlowchartParser {
 	}
 
 	bool separator() {
-		int t10640_p;
-		if ((((t10640_p = this.peek) == 77) || (t10640_p == 40)) || (t10640_p == 2)) {
+		int t10511_p;
+		if ((((t10511_p = this.peek) == 77) || (t10511_p == 40)) || (t10511_p == 2)) {
 			this._at++;
 			return true;
 		}
@@ -406,9 +406,9 @@ final class FlowchartParser {
 			int shapeData_1 = -1;
 			int shapeData_2 = -1;
 			if (FlowchartParser.isShapeData(this.peek)) {
-				(int, int) t10641_t = this.readShapeDataRange();
-				shapeData_1 = t10641_t.$1;
-				shapeData_2 = t10641_t.$2;
+				(int, int) t10512_t = this.readShapeDataRange();
+				shapeData_1 = t10512_t.$1;
+				shapeData_2 = t10512_t.$2;
 			}
 			if (this.peek != 78) {
 				this._at = save;
@@ -457,58 +457,58 @@ final class FlowchartParser {
 		String shape;
 		int close;
 		(String, String)? property = null;
-		int t10642_s = this.peek;
-		if (t10642_s == 73) {
+		int t10513_s = this.peek;
+		if (t10513_s == 73) {
 			shape = "square";
 			close = 74;
-		} else if (t10642_s == 57) {
+		} else if (t10513_s == 57) {
 			shape = "doublecircle";
 			close = 58;
-		} else if ((t10642_s == 71) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 71)) {
+		} else if ((t10513_s == 71) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 71)) {
 			this._at++;
 			shape = "circle";
 			close = 72;
-		} else if (t10642_s == 71) {
+		} else if (t10513_s == 71) {
 			shape = "round";
 			close = 72;
-		} else if (t10642_s == 46) {
+		} else if (t10513_s == 46) {
 			shape = "ellipse";
 			close = 47;
-		} else if (t10642_s == 49) {
+		} else if (t10513_s == 49) {
 			shape = "stadium";
 			close = 50;
-		} else if (t10642_s == 51) {
+		} else if (t10513_s == 51) {
 			shape = "subroutine";
 			close = 52;
-		} else if (t10642_s == 55) {
+		} else if (t10513_s == 55) {
 			shape = "cylinder";
 			close = 56;
-		} else if ((t10642_s == 75) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 75)) {
+		} else if ((t10513_s == 75) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 75)) {
 			this._at++;
 			shape = "hexagon";
 			close = 76;
-		} else if (t10642_s == 75) {
+		} else if (t10513_s == 75) {
 			shape = "diamond";
 			close = 76;
-		} else if (t10642_s == 54) {
+		} else if (t10513_s == 54) {
 			shape = "odd";
 			close = 74;
-		} else if (t10642_s == 59) {
+		} else if (t10513_s == 59) {
 			shape = "trapezoid";
 			close = 60;
-		} else if (t10642_s == 61) {
+		} else if (t10513_s == 61) {
 			shape = "inv_trapezoid";
 			close = 62;
-		} else if (t10642_s == 53) {
+		} else if (t10513_s == 53) {
 			this._at++;
 			if (this.peek != 67) {
 				return this.fail("'NODE_STRING'", null);
 			}
-			int t10646_p = this.textOf(this.token);
-			Uint16List t10643_a = this.text_a;
-			int t10644_o = t10646_p ~/ 67108864;
-			int t10645_n = t10646_p % 67108864;
-			String field = String.fromCharCodes(t10643_a, t10644_o, t10644_o + t10645_n);
+			int t10517_p = this.textOf(this.token);
+			Uint16List t10514_a = this.text_a;
+			int t10515_o = t10517_p ~/ 67108864;
+			int t10516_n = t10517_p % 67108864;
+			String field = String.fromCharCodes(t10514_a, t10515_o, t10515_o + t10516_n);
 			this._at++;
 			if (this.peek != 38) {
 				return this.fail("'COLON'", null);
@@ -517,11 +517,11 @@ final class FlowchartParser {
 			if (this.peek != 67) {
 				return this.fail("'NODE_STRING'", null);
 			}
-			int t10650_p = this.textOf(this.token);
-			Uint16List t10647_a = this.text_a;
-			int t10648_o = t10650_p ~/ 67108864;
-			int t10649_n = t10650_p % 67108864;
-			property = (field, String.fromCharCodes(t10647_a, t10648_o, t10648_o + t10649_n));
+			int t10521_p = this.textOf(this.token);
+			Uint16List t10518_a = this.text_a;
+			int t10519_o = t10521_p ~/ 67108864;
+			int t10520_n = t10521_p % 67108864;
+			property = (field, String.fromCharCodes(t10518_a, t10519_o, t10519_o + t10520_n));
 			this._at++;
 			if (this.peek != 70) {
 				return this.fail("'PIPE'", null);
@@ -538,20 +538,20 @@ final class FlowchartParser {
 		if (!this.parseText(label, labelType)) {
 			return false;
 		}
-		String t10651_p;
-		if (((t10651_p = shape) == "trapezoid") || (t10651_p == "inv_trapezoid")) {
+		String t10522_p;
+		if (((t10522_p = shape) == "trapezoid") || (t10522_p == "inv_trapezoid")) {
 			if (this.peek == ((shape == "trapezoid") ? 62 : 60)) {
-				(String, int) t10652_t = (shape == "trapezoid") ? ("lean_right", 62) : ("lean_left", 60);
-				shape = t10652_t.$1;
-				close = t10652_t.$2;
+				(String, int) t10523_t = (shape == "trapezoid") ? ("lean_right", 62) : ("lean_left", 60);
+				shape = t10523_t.$1;
+				close = t10523_t.$2;
 			}
 		}
 		if (this.peek != close) {
 			return this.fail("'${FlowchartParser.name(close)}'", null);
 		}
 		this._at++;
-		String t10653_p;
-		if (((t10653_p = shape) == "circle") || (t10653_p == "hexagon")) {
+		String t10524_p;
+		if (((t10524_p = shape) == "circle") || (t10524_p == "hexagon")) {
 			if (this.peek != close) {
 				return this.fail("'${FlowchartParser.name(close)}'", null);
 			}
@@ -609,29 +609,29 @@ final class FlowchartParser {
 
 	bool readText(bool Function(int) allowed, int stringType, Int32List type) {
 		this._scratch.truncate(0);
-		int t10654_s = this.peek;
-		if (t10654_s == 14) {
+		int t10525_s = this.peek;
+		if (t10525_s == 14) {
 			type[0] = stringType;
-		} else if (t10654_s == 13) {
+		} else if (t10525_s == 13) {
 			type[0] = 2;
-		} else if (allowed(t10654_s)) {
+		} else if (allowed(t10525_s)) {
 			type[0] = 0;
 		} else {
 			type[0] = 0;
 			return this.fail("text", null);
 		}
-		int t10658_p = this.textOf(this.token);
-		Uint16List t10655_a = this.text_a;
-		int t10656_o = t10658_p ~/ 67108864;
-		int t10657_n = t10658_p % 67108864;
-		this._scratch.addRange(t10655_a, t10656_o, t10657_n);
+		int t10529_p = this.textOf(this.token);
+		Uint16List t10526_a = this.text_a;
+		int t10527_o = t10529_p ~/ 67108864;
+		int t10528_n = t10529_p % 67108864;
+		this._scratch.addRange(t10526_a, t10527_o, t10528_n);
 		this._at++;
 		while (allowed(this.peek)) {
-			int t10662_p = this.textOf(this.token);
-			Uint16List t10659_a = this.text_a;
-			int t10660_o = t10662_p ~/ 67108864;
-			int t10661_n = t10662_p % 67108864;
-			this._scratch.addRange(t10659_a, t10660_o, t10661_n);
+			int t10533_p = this.textOf(this.token);
+			Uint16List t10530_a = this.text_a;
+			int t10531_o = t10533_p ~/ 67108864;
+			int t10532_n = t10533_p % 67108864;
+			this._scratch.addRange(t10530_a, t10531_o, t10532_n);
 			this._at++;
 		}
 		return true;
@@ -642,11 +642,11 @@ final class FlowchartParser {
 		if (!this.readText(FlowchartParser.isTextToken, 1, type)) {
 			return false;
 		}
-		int t10666_p = this._scratch.asSpan();
-		Uint16List t10663_a = this._scratch._items ?? emptyU16;
-		int t10664_o = t10666_p ~/ 67108864;
-		int t10665_n = t10666_p % 67108864;
-		text[0] = this.label(t10663_a, t10664_o, t10665_n);
+		int t10537_p = this._scratch.asSpan();
+		Uint16List t10534_a = this._scratch._items ?? emptyU16;
+		int t10535_o = t10537_p ~/ 67108864;
+		int t10536_n = t10537_p % 67108864;
+		text[0] = this.label(t10534_a, t10535_o, t10536_n);
 		return true;
 	}
 
@@ -654,21 +654,21 @@ final class FlowchartParser {
 		link[0] = FlowchartParserLinkInfo();
 		String? id = null;
 		if (this.peek == 34) {
-			int t10670_p = this.textOf(this.token);
-			Uint16List t10667_a = this.text_a;
-			int t10668_o = t10670_p ~/ 67108864;
-			int t10669_n = t10670_p % 67108864;
-			id = String.fromCharCodes(t10667_a, t10668_o, t10668_o + t10669_n);
+			int t10541_p = this.textOf(this.token);
+			Uint16List t10538_a = this.text_a;
+			int t10539_o = t10541_p ~/ 67108864;
+			int t10540_n = t10541_p % 67108864;
+			id = String.fromCharCodes(t10538_a, t10539_o, t10539_o + t10540_n);
 			this._at++;
 		}
 		if (this.peek == 43) {
-			int t10674_p = this.textOf(this.token);
-			Uint16List t10671_a = this.text_a;
-			int t10672_o = t10674_p ~/ 67108864;
-			int t10673_n = t10674_p % 67108864;
-			FlowchartParserLinkInfo t10675_new = FlowchartParser.destructLink(t10671_a, t10672_o, t10673_n, emptyU16, 0, 0).copy();
-			t10675_new.id = id;
-			link[0] = t10675_new;
+			int t10545_p = this.textOf(this.token);
+			Uint16List t10542_a = this.text_a;
+			int t10543_o = t10545_p ~/ 67108864;
+			int t10544_n = t10545_p % 67108864;
+			FlowchartParserLinkInfo t10546_new = FlowchartParser.destructLink(t10542_a, t10543_o, t10544_n, emptyU16, 0, 0).copy();
+			t10546_new.id = id;
+			link[0] = t10546_new;
 			this._at++;
 			if (this.peek == 70) {
 				this._at++;
@@ -681,10 +681,10 @@ final class FlowchartParser {
 					return this.fail("'PIPE'", null);
 				}
 				this._at++;
-				FlowchartParserLinkInfo t10676_new = link[0].copy();
-				t10676_new.label = label[0]!;
-				t10676_new.labelType = type[0];
-				link[0] = t10676_new;
+				FlowchartParserLinkInfo t10547_new = link[0].copy();
+				t10547_new.label = label[0]!;
+				t10547_new.labelType = type[0];
+				link[0] = t10547_new;
 				if (this.peek == 78) {
 					this._at++;
 				}
@@ -703,23 +703,23 @@ final class FlowchartParser {
 		if (!this.readText(FlowchartParser.isEdgeTextToken, 1, edgeType)) {
 			return false;
 		}
-		int t10680_p = this._scratch.asSpan();
-		Uint16List t10677_a = this._scratch._items ?? emptyU16;
-		int t10678_o = t10680_p ~/ 67108864;
-		int t10679_n = t10680_p % 67108864;
-		String edgeLabel = this.label(t10677_a, t10678_o, t10679_n);
+		int t10551_p = this._scratch.asSpan();
+		Uint16List t10548_a = this._scratch._items ?? emptyU16;
+		int t10549_o = t10551_p ~/ 67108864;
+		int t10550_n = t10551_p % 67108864;
+		String edgeLabel = this.label(t10548_a, t10549_o, t10550_n);
 		if (this.peek != 43) {
 			return this.fail("'LINK'", null);
 		}
-		int t10684_p = this.textOf(this.token);
-		Uint16List t10681_a = this.text_a;
-		int t10682_o = t10684_p ~/ 67108864;
-		int t10683_n = t10684_p % 67108864;
-		FlowchartParserLinkInfo t10685_new = FlowchartParser.destructLink(t10681_a, t10682_o, t10683_n, start_a, start_o, start_n).copy();
-		t10685_new.id = id;
-		t10685_new.label = edgeLabel;
-		t10685_new.labelType = edgeType[0];
-		link[0] = t10685_new;
+		int t10555_p = this.textOf(this.token);
+		Uint16List t10552_a = this.text_a;
+		int t10553_o = t10555_p ~/ 67108864;
+		int t10554_n = t10555_p % 67108864;
+		FlowchartParserLinkInfo t10556_new = FlowchartParser.destructLink(t10552_a, t10553_o, t10554_n, start_a, start_o, start_n).copy();
+		t10556_new.id = id;
+		t10556_new.label = edgeLabel;
+		t10556_new.labelType = edgeType[0];
+		link[0] = t10556_new;
 		this._at++;
 		return true;
 	}
@@ -751,11 +751,11 @@ final class FlowchartParser {
 			if (!this.parseStyles(styles)) {
 				return false;
 			}
-			int t10690_p = styles.asSpan();
-			List<String?> t10687_a = styles._items ?? (const <String?>[]);
-			int t10688_o = t10690_p ~/ 67108864;
-			int t10689_n = t10690_p % 67108864;
-			this.addVertexStyles(id[0]!, t10687_a, t10688_o, t10689_n);
+			int t10561_p = styles.asSpan();
+			List<String?> t10558_a = styles._items ?? (const <String?>[]);
+			int t10559_o = t10561_p ~/ 67108864;
+			int t10560_n = t10561_p % 67108864;
+			this.addVertexStyles(id[0]!, t10558_a, t10559_o, t10560_n);
 			return true;
 		} finally {
 			styles.dispose();
@@ -800,11 +800,11 @@ final class FlowchartParser {
 					if (this.peek != 35) {
 						return this.fail("'NUM'", null);
 					}
-					int t10695_p = this.textOf(this.token);
-					Uint16List t10692_a = this.text_a;
-					int t10693_o = t10695_p ~/ 67108864;
-					int t10694_n = t10695_p % 67108864;
-					positions.add(FlowchartParser.edgeIndex(t10692_a, t10693_o, t10694_n));
+					int t10566_p = this.textOf(this.token);
+					Uint16List t10563_a = this.text_a;
+					int t10564_o = t10566_p ~/ 67108864;
+					int t10565_n = t10566_p % 67108864;
+					positions.add(FlowchartParser.edgeIndex(t10563_a, t10564_o, t10565_n));
 					this._at++;
 					if (this.peek != 41) {
 						break;
@@ -826,11 +826,11 @@ final class FlowchartParser {
 				if (!this.parseAlphaNum(curve)) {
 					return false;
 				}
-				int t10699_p = positions.asSpan();
-				Int32List t10696_a = positions._items ?? emptyI32;
-				int t10697_o = t10699_p ~/ 67108864;
-				int t10698_n = t10699_p % 67108864;
-				if (!this.updateInterpolate(t10696_a, t10697_o, t10698_n, curve[0]!)) {
+				int t10570_p = positions.asSpan();
+				Int32List t10567_a = positions._items ?? emptyI32;
+				int t10568_o = t10570_p ~/ 67108864;
+				int t10569_n = t10570_p % 67108864;
+				if (!this.updateInterpolate(t10567_a, t10568_o, t10569_n, curve[0]!)) {
 					return false;
 				}
 				if (this.peek != 78) {
@@ -838,19 +838,19 @@ final class FlowchartParser {
 				}
 				this._at++;
 			}
-			bool t10708_b = this.parseStyles(styles);
-			if (t10708_b) {
-				int t10703_p = positions.asSpan();
-				Int32List t10700_a = positions._items ?? emptyI32;
-				int t10701_o = t10703_p ~/ 67108864;
-				int t10702_n = t10703_p % 67108864;
-				int t10707_p = styles.asSpan();
-				List<String?> t10704_a = styles._items ?? (const <String?>[]);
-				int t10705_o = t10707_p ~/ 67108864;
-				int t10706_n = t10707_p % 67108864;
-				t10708_b = this.updateEdgeStyles(t10700_a, t10701_o, t10702_n, t10704_a, t10705_o, t10706_n);
+			bool t10579_b = this.parseStyles(styles);
+			if (t10579_b) {
+				int t10574_p = positions.asSpan();
+				Int32List t10571_a = positions._items ?? emptyI32;
+				int t10572_o = t10574_p ~/ 67108864;
+				int t10573_n = t10574_p % 67108864;
+				int t10578_p = styles.asSpan();
+				List<String?> t10575_a = styles._items ?? (const <String?>[]);
+				int t10576_o = t10578_p ~/ 67108864;
+				int t10577_n = t10578_p % 67108864;
+				t10579_b = this.updateEdgeStyles(t10571_a, t10572_o, t10573_n, t10575_a, t10576_o, t10577_n);
 			}
-			return t10708_b;
+			return t10579_b;
 		} finally {
 			positions.dispose();
 			styles.dispose();
@@ -876,11 +876,11 @@ final class FlowchartParser {
 			if (!this.parseStyles(styles)) {
 				return false;
 			}
-			int t10713_p = styles.asSpan();
-			List<String?> t10710_a = styles._items ?? (const <String?>[]);
-			int t10711_o = t10713_p ~/ 67108864;
-			int t10712_n = t10713_p % 67108864;
-			this.addClass(ids[0]!, t10710_a, t10711_o, t10712_n);
+			int t10584_p = styles.asSpan();
+			List<String?> t10581_a = styles._items ?? (const <String?>[]);
+			int t10582_o = t10584_p ~/ 67108864;
+			int t10583_n = t10584_p % 67108864;
+			this.addClass(ids[0]!, t10581_a, t10582_o, t10583_n);
 			return true;
 		} finally {
 			styles.dispose();
@@ -916,60 +916,60 @@ final class FlowchartParser {
 		int ids_n = ids_p % 67108864;
 		this._at++;
 		String? tooltip = null;
-		int t10714_s = this.peek;
-		if (t10714_s == 11) {
-			int t10718_p = this.textOf(this.token);
-			Uint16List t10715_a = this.text_a;
-			int t10716_o = t10718_p ~/ 67108864;
-			int t10717_n = t10718_p % 67108864;
-			String callback = String.fromCharCodes(t10715_a, t10716_o, t10716_o + t10717_n);
+		int t10585_s = this.peek;
+		if (t10585_s == 11) {
+			int t10589_p = this.textOf(this.token);
+			Uint16List t10586_a = this.text_a;
+			int t10587_o = t10589_p ~/ 67108864;
+			int t10588_n = t10589_p % 67108864;
+			String callback = String.fromCharCodes(t10586_a, t10587_o, t10587_o + t10588_n);
 			this._at++;
 			String? arguments_ = null;
 			if (this.peek == 12) {
-				int t10722_p = this.textOf(this.token);
-				Uint16List t10719_a = this.text_a;
-				int t10720_o = t10722_p ~/ 67108864;
-				int t10721_n = t10722_p % 67108864;
-				arguments_ = String.fromCharCodes(t10719_a, t10720_o, t10720_o + t10721_n);
+				int t10593_p = this.textOf(this.token);
+				Uint16List t10590_a = this.text_a;
+				int t10591_o = t10593_p ~/ 67108864;
+				int t10592_n = t10593_p % 67108864;
+				arguments_ = String.fromCharCodes(t10590_a, t10591_o, t10591_o + t10592_n);
 				this._at++;
 			}
 			if ((this.peek == 78) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 14)) {
-				int t10726_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
-				Uint16List t10723_a = this.text_a;
-				int t10724_o = t10726_p ~/ 67108864;
-				int t10725_n = t10726_p % 67108864;
-				tooltip = String.fromCharCodes(t10723_a, t10724_o, t10724_o + t10725_n);
+				int t10597_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
+				Uint16List t10594_a = this.text_a;
+				int t10595_o = t10597_p ~/ 67108864;
+				int t10596_n = t10597_p % 67108864;
+				tooltip = String.fromCharCodes(t10594_a, t10595_o, t10595_o + t10596_n);
 				this._at += 2;
 			}
 			this.setClickEvent(ids_a, ids_o, ids_n, callback, arguments_);
-		} else if ((t10714_s == 21) || (t10714_s == 14)) {
+		} else if ((t10585_s == 21) || (t10585_s == 14)) {
 			if (this.peek == 21) {
 				this._at++;
 				if (this.peek != 14) {
 					return this.fail("'STR'", null);
 				}
 			}
-			int t10730_p = this.textOf(this.token);
-			Uint16List t10727_a = this.text_a;
-			int t10728_o = t10730_p ~/ 67108864;
-			int t10729_n = t10730_p % 67108864;
-			String link = String.fromCharCodes(t10727_a, t10728_o, t10728_o + t10729_n);
+			int t10601_p = this.textOf(this.token);
+			Uint16List t10598_a = this.text_a;
+			int t10599_o = t10601_p ~/ 67108864;
+			int t10600_n = t10601_p % 67108864;
+			String link = String.fromCharCodes(t10598_a, t10599_o, t10599_o + t10600_n);
 			this._at++;
 			String? target = null;
 			if ((this.peek == 78) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 14)) {
-				int t10734_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
-				Uint16List t10731_a = this.text_a;
-				int t10732_o = t10734_p ~/ 67108864;
-				int t10733_n = t10734_p % 67108864;
-				tooltip = String.fromCharCodes(t10731_a, t10732_o, t10732_o + t10733_n);
+				int t10605_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
+				Uint16List t10602_a = this.text_a;
+				int t10603_o = t10605_p ~/ 67108864;
+				int t10604_n = t10605_p % 67108864;
+				tooltip = String.fromCharCodes(t10602_a, t10603_o, t10603_o + t10604_n);
 				this._at += 2;
 			}
 			if ((this.peek == 78) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 26)) {
-				int t10738_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
-				Uint16List t10735_a = this.text_a;
-				int t10736_o = t10738_p ~/ 67108864;
-				int t10737_n = t10738_p % 67108864;
-				target = String.fromCharCodes(t10735_a, t10736_o, t10736_o + t10737_n);
+				int t10609_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
+				Uint16List t10606_a = this.text_a;
+				int t10607_o = t10609_p ~/ 67108864;
+				int t10608_n = t10609_p % 67108864;
+				target = String.fromCharCodes(t10606_a, t10607_o, t10607_o + t10608_n);
 				this._at += 2;
 			}
 			this.setLink(ids_a, ids_o, ids_n, link, target);
@@ -979,25 +979,25 @@ final class FlowchartParser {
 				return false;
 			}
 			if ((this.peek == 78) && (this.tokens_a[this._tokens_o + (this._at + 1)]!.kind == 14)) {
-				int t10742_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
-				Uint16List t10739_a = this.text_a;
-				int t10740_o = t10742_p ~/ 67108864;
-				int t10741_n = t10742_p % 67108864;
-				tooltip = String.fromCharCodes(t10739_a, t10740_o, t10740_o + t10741_n);
+				int t10613_p = this.textOf(this.tokens_a[this._tokens_o + (this._at + 1)]!);
+				Uint16List t10610_a = this.text_a;
+				int t10611_o = t10613_p ~/ 67108864;
+				int t10612_n = t10613_p % 67108864;
+				tooltip = String.fromCharCodes(t10610_a, t10611_o, t10611_o + t10612_n);
 				this._at += 2;
 			}
 			this.setClickEvent(ids_a, ids_o, ids_n, function_[0]!, null);
 		}
 		if (tooltip != null) {
-			Uint16List t10743_a = ids_a;
-			int t10744_o = ids_o;
-			int t10745_n = ids_n;
-			int t10746_c = 44;
-			int t10747_s = 0;
-			int t10748_e = CharSpan.splitEnd(t10743_a, t10744_o, t10745_n, t10747_s, t10746_c);
-			for (; t10747_s <= t10745_n; t10747_s = t10748_e + 1, t10748_e = CharSpan.splitEnd(t10743_a, t10744_o, t10745_n, t10747_s, t10746_c)) {
+			Uint16List t10614_a = ids_a;
+			int t10615_o = ids_o;
+			int t10616_n = ids_n;
+			int t10617_c = 44;
+			int t10618_s = 0;
+			int t10619_e = CharSpan.splitEnd(t10614_a, t10615_o, t10616_n, t10618_s, t10617_c);
+			for (; t10618_s <= t10616_n; t10618_s = t10619_e + 1, t10619_e = CharSpan.splitEnd(t10614_a, t10615_o, t10616_n, t10618_s, t10617_c)) {
 				{
-					this._tooltips.add((this.internCharSpan(ids_a, ids_o + t10747_s, t10748_e - t10747_s), tooltip!));
+					this._tooltips.add((this.internCharSpan(ids_a, ids_o + t10618_s, t10619_e - t10618_s), tooltip!));
 				}
 			}
 		}
@@ -1020,50 +1020,50 @@ final class FlowchartParser {
 			int idText_o = idText_p ~/ 67108864;
 			int idText_n = idText_p % 67108864;
 			if (this.peek == 73) {
-				int t10752_p = FlowchartParser.trimJs(idText_a, idText_o, idText_n);
-				Uint16List t10749_a = idText_a;
-				int t10750_o = t10752_p ~/ 67108864;
-				int t10751_n = t10752_p % 67108864;
-				id = this.makeString(t10749_a, t10750_o, t10751_n);
+				int t10623_p = FlowchartParser.trimJs(idText_a, idText_o, idText_n);
+				Uint16List t10620_a = idText_a;
+				int t10621_o = t10623_p ~/ 67108864;
+				int t10622_n = t10623_p % 67108864;
+				id = this.makeString(t10620_a, t10621_o, t10622_n);
 				this._at++;
 				if (!this.readText(FlowchartParser.isTextToken, 1, titleType)) {
 					return false;
 				}
-				int t10756_p = this._scratch.asSpan();
-				Uint16List t10753_a = this._scratch._items ?? emptyU16;
-				int t10754_o = t10756_p ~/ 67108864;
-				int t10755_n = t10756_p % 67108864;
-				int t10760_p = FlowchartParser.trimJs(t10753_a, t10754_o, t10755_n);
-				Uint16List t10757_a = t10753_a;
-				int t10758_o = t10760_p ~/ 67108864;
-				int t10759_n = t10760_p % 67108864;
-				title = this.makeString(t10757_a, t10758_o, t10759_n);
+				int t10627_p = this._scratch.asSpan();
+				Uint16List t10624_a = this._scratch._items ?? emptyU16;
+				int t10625_o = t10627_p ~/ 67108864;
+				int t10626_n = t10627_p % 67108864;
+				int t10631_p = FlowchartParser.trimJs(t10624_a, t10625_o, t10626_n);
+				Uint16List t10628_a = t10624_a;
+				int t10629_o = t10631_p ~/ 67108864;
+				int t10630_n = t10631_p % 67108864;
+				title = this.makeString(t10628_a, t10629_o, t10630_n);
 				if (this.peek != 74) {
 					return this.fail("'SQE'", null);
 				}
 				this._at++;
 			} else {
 				titleType[0] = idType[0];
-				String? t10765_c;
+				String? t10636_c;
 				if (FlowchartParser.containsJsSpace(idText_a, idText_o, idText_n)) {
-					t10765_c = null;
+					t10636_c = null;
 				} else {
-					int t10764_p = FlowchartParser.trimJs(idText_a, idText_o, idText_n);
-					Uint16List t10761_a = idText_a;
-					int t10762_o = t10764_p ~/ 67108864;
-					int t10763_n = t10764_p % 67108864;
-					t10765_c = this.makeString(t10761_a, t10762_o, t10763_n);
+					int t10635_p = FlowchartParser.trimJs(idText_a, idText_o, idText_n);
+					Uint16List t10632_a = idText_a;
+					int t10633_o = t10635_p ~/ 67108864;
+					int t10634_n = t10635_p % 67108864;
+					t10636_c = this.makeString(t10632_a, t10633_o, t10634_n);
 				}
-				id = t10765_c;
-				int t10769_p = FlowchartParser.trimJs(idText_a, idText_o, idText_n);
-				Uint16List t10766_a = idText_a;
-				int t10767_o = t10769_p ~/ 67108864;
-				int t10768_n = t10769_p % 67108864;
-				title = this.makeString(t10766_a, t10767_o, t10768_n);
+				id = t10636_c;
+				int t10640_p = FlowchartParser.trimJs(idText_a, idText_o, idText_n);
+				Uint16List t10637_a = idText_a;
+				int t10638_o = t10640_p ~/ 67108864;
+				int t10639_n = t10640_p % 67108864;
+				title = this.makeString(t10637_a, t10638_o, t10639_n);
 			}
 		} else {
-			int t10770_p;
-			if (!((((t10770_p = this.peek) == 77) || (t10770_p == 40)) || (t10770_p == 2))) {
+			int t10641_p;
+			if (!((((t10641_p = this.peek) == 77) || (t10641_p == 40)) || (t10641_p == 2))) {
 				return this.fail("'SPACE', 'NEWLINE', 'SEMI', 'EOF'", null);
 			}
 			return this.fail(null, "Cannot read properties of undefined (reading 'text')");
@@ -1101,8 +1101,8 @@ final class FlowchartParser {
 		Uint16List startText_a = start_a;
 		int startText_o = startText_p ~/ 67108864;
 		int startText_n = startText_p % 67108864;
-		int t10771_s;
-		int startType = ((t10771_s = startText_a[startText_o]) == 60) ? 1 : ((t10771_s == 120) ? 3 : ((t10771_s == 111) ? 2 : 0));
+		int t10642_s;
+		int startType = ((t10642_s = startText_a[startText_o]) == 60) ? 1 : ((t10642_s == 120) ? 3 : ((t10642_s == 111) ? 2 : 0));
 		int startStroke = CharSpan.containsCharSpanChar(startText_a, startText_o, startText_n, 46) ? 2 : (CharSpan.containsCharSpanChar(startText_a, startText_o, startText_n, 61) ? 1 : 0);
 		if (startStroke != info.stroke) {
 			return FlowchartParserLinkInfo.ofFlowchartEdgeTypeFlowchartStrokeNullableIntStringStringFlowchartLabelType(7, 4, null, null, null, 0);
@@ -1113,9 +1113,9 @@ final class FlowchartParser {
 		if (startType != info.type) {
 			return FlowchartParserLinkInfo.ofFlowchartEdgeTypeFlowchartStrokeNullableIntStringStringFlowchartLabelType(7, 4, null, null, null, 0);
 		}
-		FlowchartParserLinkInfo t10772_new = info.copy();
-		t10772_new.type = (startType == 1) ? 4 : ((startType == 3) ? 6 : 5);
-		return t10772_new;
+		FlowchartParserLinkInfo t10643_new = info.copy();
+		t10643_new.type = (startType == 1) ? 4 : ((startType == 3) ? 6 : 5);
+		return t10643_new;
 	}
 
 	static FlowchartParserLinkInfo destructEndLink(Uint16List link_a, int link_o, int link_n) {
@@ -1127,36 +1127,36 @@ final class FlowchartParser {
 		int line_o = text_o;
 		int line_n = text_n - 1;
 		int type = 0;
-		int t10773_s = text_a[text_o + (text_n - 1)];
-		if (t10773_s == 120) {
+		int t10644_s = text_a[text_o + (text_n - 1)];
+		if (t10644_s == 120) {
 			type = 3;
 			if (text_a[text_o] == 120) {
 				type = 6;
-				int t10774_o = line_o + 1;
-				int t10775_n = line_n - 1;
+				int t10645_o = line_o + 1;
+				int t10646_n = line_n - 1;
 				line_a = line_a;
-				line_o = t10774_o;
-				line_n = t10775_n;
+				line_o = t10645_o;
+				line_n = t10646_n;
 			}
-		} else if (t10773_s == 62) {
+		} else if (t10644_s == 62) {
 			type = 1;
 			if (text_a[text_o] == 60) {
 				type = 4;
-				int t10776_o = line_o + 1;
-				int t10777_n = line_n - 1;
+				int t10647_o = line_o + 1;
+				int t10648_n = line_n - 1;
 				line_a = line_a;
-				line_o = t10776_o;
-				line_n = t10777_n;
+				line_o = t10647_o;
+				line_n = t10648_n;
 			}
-		} else if (t10773_s == 111) {
+		} else if (t10644_s == 111) {
 			type = 2;
 			if (text_a[text_o] == 111) {
 				type = 5;
-				int t10778_o = line_o + 1;
-				int t10779_n = line_n - 1;
+				int t10649_o = line_o + 1;
+				int t10650_n = line_n - 1;
 				line_a = line_a;
-				line_o = t10778_o;
-				line_n = t10779_n;
+				line_o = t10649_o;
+				line_n = t10650_n;
 			}
 		}
 		int stroke = 0;
@@ -1235,11 +1235,11 @@ final class FlowchartParser {
 	void addVertexStyles(String id, List<String?> styles_a, int styles_o, int styles_n) {
 		int index = this.addVertexString(id);
 		if (index >= 0) {
-			List<String?> t10780_a = styles_a;
-			int t10781_o = styles_o;
-			int t10782_n = styles_n;
-			for (int t10783_i = 0; t10783_i < t10782_n; t10783_i++) {
-				String style = t10780_a[t10781_o + t10783_i]!;
+			List<String?> t10651_a = styles_a;
+			int t10652_o = styles_o;
+			int t10653_n = styles_n;
+			for (int t10654_i = 0; t10654_i < t10653_n; t10654_i++) {
+				String style = t10651_a[t10652_o + t10654_i]!;
 				{
 					this._nodes.getItem(index).styles.add(this.restored(style));
 				}
@@ -1284,11 +1284,11 @@ final class FlowchartParser {
 				yaml.addRange(data_a, data_o, data_n);
 				yaml.addRange(chars("\n}"), 0, 2);
 			}
-			int t10788_p = yaml.asSpan();
-			Uint16List t10785_a = yaml._items ?? emptyU16;
-			int t10786_o = t10788_p ~/ 67108864;
-			int t10787_n = t10788_p % 67108864;
-			if (!this.readYaml(t10785_a, t10786_o, t10787_n, value)) {
+			int t10659_p = yaml.asSpan();
+			Uint16List t10656_a = yaml._items ?? emptyU16;
+			int t10657_o = t10659_p ~/ 67108864;
+			int t10658_n = t10659_p % 67108864;
+			if (!this.readYaml(t10656_a, t10657_o, t10658_n, value)) {
 				return false;
 			}
 		} finally {
@@ -1327,11 +1327,11 @@ final class FlowchartParser {
 			while ((next < piece_n) && PreambleParser.isSpace(piece_a[piece_o + next])) {
 				next++;
 			}
-			int t10789_o = piece_o + next;
-			int t10790_n = piece_n - next;
+			int t10660_o = piece_o + next;
+			int t10661_n = piece_n - next;
 			piece_a = piece_a;
-			piece_o = t10789_o;
-			piece_n = t10790_n;
+			piece_o = t10660_o;
+			piece_n = t10661_n;
 		}
 		this._scratch.addRange(piece_a, piece_o, piece_n);
 	}
@@ -1342,7 +1342,7 @@ final class FlowchartParser {
 			return true;
 		}
 		List<MermaidDiagnostic> diagnostics = <MermaidDiagnostic>[];
-		value[0] = YamlReader.read(yaml_a, yaml_o, yaml_n, diagnostics, this._context.limits, 1, 1, this._guard.checkpoint, null, false);
+		value[0] = YamlReader.read(yaml_a, yaml_o, yaml_n, diagnostics, this._context.limits, 1, 1, this._guard.checkpoint, null, false, null);
 		if (value[0] == null) {
 			String message = (diagnostics.length > 0) ? diagnostics[0].message : "The @{ } block is not valid YAML.";
 			return this.fail(null, message);
@@ -1351,15 +1351,15 @@ final class FlowchartParser {
 	}
 
 	static bool isEmptyYaml(Uint16List yaml_a, int yaml_o, int yaml_n) {
-		Uint16List t10791_a = yaml_a;
-		int t10792_o = yaml_o;
-		int t10793_n = yaml_n;
-		int t10794_c = 10;
-		int t10795_s = 0;
-		int t10796_e = CharSpan.splitEnd(t10791_a, t10792_o, t10793_n, t10795_s, t10794_c);
-		for (; t10795_s <= t10793_n; t10795_s = t10796_e + 1, t10796_e = CharSpan.splitEnd(t10791_a, t10792_o, t10793_n, t10795_s, t10794_c)) {
+		Uint16List t10662_a = yaml_a;
+		int t10663_o = yaml_o;
+		int t10664_n = yaml_n;
+		int t10665_c = 10;
+		int t10666_s = 0;
+		int t10667_e = CharSpan.splitEnd(t10662_a, t10663_o, t10664_n, t10666_s, t10665_c);
+		for (; t10666_s <= t10664_n; t10666_s = t10667_e + 1, t10667_e = CharSpan.splitEnd(t10662_a, t10663_o, t10664_n, t10666_s, t10665_c)) {
 			{
-				int line_p = FlowchartParser.trimJs(yaml_a, yaml_o + t10795_s, t10796_e - t10795_s);
+				int line_p = FlowchartParser.trimJs(yaml_a, yaml_o + t10666_s, t10667_e - t10666_s);
 				Uint16List line_a = yaml_a;
 				int line_o = line_p ~/ 67108864;
 				int line_n = line_p % 67108864;
@@ -1387,8 +1387,8 @@ final class FlowchartParser {
 	}
 
 	static bool isTruthyDocument(MermaidValue value) {
-		int t10799_p;
-		return (((t10799_p = value.kind) == 5) || (t10799_p == 4)) || PreambleParser.isTruthy(value);
+		int t10670_p;
+		return (((t10670_p = value.kind) == 5) || (t10670_p == 4)) || PreambleParser.isTruthy(value);
 	}
 
 	static MermaidValue merge(MermaidValue? existing, MermaidValue added) {
@@ -1460,18 +1460,18 @@ final class FlowchartParser {
 		if ((label != null) && PreambleParser.isTruthy(label!)) {
 			node.label = this.dataString(label!);
 			MermaidValue? labelType = null;
-			String t10812_s;
-			node.labelType = (((labelType = data.getItem("labelType")) != null) && (labelType!.kind == 3)) ? (((t10812_s = labelType!.string) == "string") ? 1 : ((t10812_s == "text") ? 0 : 2)) : 2;
+			String t10683_s;
+			node.labelType = (((labelType = data.getItem("labelType")) != null) && (labelType!.kind == 3)) ? (((t10683_s = labelType!.string) == "string") ? 1 : ((t10683_s == "text") ? 0 : 2)) : 2;
 		}
-		bool t10818_b = (label != null) && (label!.kind == 3);
-		if (t10818_b) {
-			int t10817_p = FlowchartParser.trimJs(chars(label!.string), 0, label!.string.length);
-			Uint16List t10814_a = chars(label!.string);
-			int t10815_o = t10817_p ~/ 67108864;
-			int t10816_n = t10817_p % 67108864;
-			t10818_b = !(t10816_n == 0);
+		bool t10689_b = (label != null) && (label!.kind == 3);
+		if (t10689_b) {
+			int t10688_p = FlowchartParser.trimJs(chars(label!.string), 0, label!.string.length);
+			Uint16List t10685_a = chars(label!.string);
+			int t10686_o = t10688_p ~/ 67108864;
+			int t10687_n = t10688_p % 67108864;
+			t10689_b = !(t10687_n == 0);
 		}
-		bool hasLabel = t10818_b;
+		bool hasLabel = t10689_b;
 		MermaidValue? icon = null;
 		if (((icon = data.getItem("icon")) != null) && PreambleParser.isTruthy(icon!)) {
 			node.icon = this.dataString(icon!);
@@ -1511,8 +1511,8 @@ final class FlowchartParser {
 
 	static double jsNumberOf(MermaidValue value) {
 		Float64List number = Float64List(1);
-		int t10826_s;
-		return ((t10826_s = value.kind) == 2) ? value.number : ((t10826_s == 1) ? ((value.boolean_ ? 1 : 0).toDouble()) : ((t10826_s == 3) ? ((doubleTryParse(StringTrim.trimString(value.string), 167, number)) ? number[0] : double.nan) : double.nan));
+		int t10697_s;
+		return ((t10697_s = value.kind) == 2) ? value.number : ((t10697_s == 1) ? ((value.boolean_ ? 1 : 0).toDouble()) : ((t10697_s == 3) ? ((doubleTryParse(StringTrim.trimString(value.string), 167, number)) ? number[0] : double.nan) : double.nan));
 	}
 
 	bool addLink(int startGroup, int endGroup, int endGroupEnd, FlowchartParserLinkInfo link) {
@@ -1565,8 +1565,8 @@ final class FlowchartParser {
 		flowEdge.isUserDefinedId = userDefined;
 		flowEdge.type = link.type;
 		flowEdge.stroke = link.stroke;
-		int? t10827_p;
-		flowEdge.length = ((t10827_p = link.length) != null) ? math.min(t10827_p!, 10) : null;
+		int? t10698_p;
+		flowEdge.length = ((t10698_p = link.length) != null) ? math.min(t10698_p!, 10) : null;
 		flowEdge.interpolate = this._document.defaultInterpolate;
 		flowEdge.curveSource = (this._document.defaultInterpolate == null) ? 0 : 3;
 		if (link.label != null) {
@@ -1592,11 +1592,11 @@ final class FlowchartParser {
 	}
 
 	bool updateInterpolate(Int32List positions_a, int positions_o, int positions_n, String curve) {
-		Int32List t10828_a = positions_a;
-		int t10829_o = positions_o;
-		int t10830_n = positions_n;
-		for (int t10831_i = 0; t10831_i < t10830_n; t10831_i++) {
-			int position = t10828_a[t10829_o + t10831_i];
+		Int32List t10699_a = positions_a;
+		int t10700_o = positions_o;
+		int t10701_n = positions_n;
+		for (int t10702_i = 0; t10702_i < t10701_n; t10702_i++) {
+			int position = t10699_a[t10700_o + t10702_i];
 			{
 				if (position == (-1)) {
 					this._document.defaultInterpolate = curve;
@@ -1612,19 +1612,19 @@ final class FlowchartParser {
 	}
 
 	bool updateEdgeStyles(Int32List positions_a, int positions_o, int positions_n, List<String?> styles_a, int styles_o, int styles_n) {
-		Int32List t10832_a = positions_a;
-		int t10833_o = positions_o;
-		int t10834_n = positions_n;
-		for (int t10835_i = 0; t10835_i < t10834_n; t10835_i++) {
-			int position = t10832_a[t10833_o + t10835_i];
+		Int32List t10703_a = positions_a;
+		int t10704_o = positions_o;
+		int t10705_n = positions_n;
+		for (int t10706_i = 0; t10706_i < t10705_n; t10706_i++) {
+			int position = t10703_a[t10704_o + t10706_i];
 			{
 				if (position == (-1)) {
 					this._document.defaultEdgeStyles = <String>[];
-					List<String?> t10836_a = styles_a;
-					int t10837_o = styles_o;
-					int t10838_n = styles_n;
-					for (int t10839_i = 0; t10839_i < t10838_n; t10839_i++) {
-						String style = t10836_a[t10837_o + t10839_i]!;
+					List<String?> t10707_a = styles_a;
+					int t10708_o = styles_o;
+					int t10709_n = styles_n;
+					for (int t10710_i = 0; t10710_i < t10709_n; t10710_i++) {
+						String style = t10707_a[t10708_o + t10710_i]!;
 						{
 							this._document.defaultEdgeStyles!.add(this.restored(style));
 						}
@@ -1636,11 +1636,11 @@ final class FlowchartParser {
 				}
 				List<String> edgeStyles = <String>[];
 				bool hasFill = false;
-				List<String?> t10840_a = styles_a;
-				int t10841_o = styles_o;
-				int t10842_n = styles_n;
-				for (int t10843_i = 0; t10843_i < t10842_n; t10843_i++) {
-					String style = t10840_a[t10841_o + t10843_i]!;
+				List<String?> t10711_a = styles_a;
+				int t10712_o = styles_o;
+				int t10713_n = styles_n;
+				for (int t10714_i = 0; t10714_i < t10713_n; t10714_i++) {
+					String style = t10711_a[t10712_o + t10714_i]!;
 					{
 						edgeStyles.add(this.restored(style));
 						hasFill |= style.startsWith("fill");
@@ -1659,17 +1659,17 @@ final class FlowchartParser {
 		PooledList<String> pieces = PooledList<String>.ofInt(styles_n + 2);
 		try {
 			this.splitClassStyles(styles_a, styles_o, styles_n, pieces);
-			Uint16List t10845_a = chars(ids);
-			int t10846_o = 0;
-			int t10847_n = ids.length;
-			int t10848_c = 44;
-			int t10849_s = 0;
-			int t10850_e = CharSpan.splitEnd(t10845_a, t10846_o, t10847_n, t10849_s, t10848_c);
-			for (; t10849_s <= t10847_n; t10849_s = t10850_e + 1, t10850_e = CharSpan.splitEnd(t10845_a, t10846_o, t10847_n, t10849_s, t10848_c)) {
+			Uint16List t10716_a = chars(ids);
+			int t10717_o = 0;
+			int t10718_n = ids.length;
+			int t10719_c = 44;
+			int t10720_s = 0;
+			int t10721_e = CharSpan.splitEnd(t10716_a, t10717_o, t10718_n, t10720_s, t10719_c);
+			for (; t10720_s <= t10718_n; t10720_s = t10721_e + 1, t10721_e = CharSpan.splitEnd(t10716_a, t10717_o, t10718_n, t10720_s, t10719_c)) {
 				{
 					Uint16List classId_a = chars(ids);
-					int classId_o = t10849_s;
-					int classId_n = t10850_e - t10849_s;
+					int classId_o = t10720_s;
+					int classId_n = t10721_e - t10720_s;
 					FlowchartClass target;
 					Int32List index = Int32List(1);
 					if (this._classIds.tryGetIndex(classId_a, classId_o, classId_n, index)) {
@@ -1678,15 +1678,15 @@ final class FlowchartParser {
 						target = FlowchartClass(this._classIds.getItem(this._classIds.getOrAddCharSpan(classId_a, classId_o, classId_n)));
 						this._classes.add(target);
 					}
-					int t10854_p = pieces.asSpan();
-					List<String?> t10851_a = pieces._items ?? (const <String?>[]);
-					int t10852_o = t10854_p ~/ 67108864;
-					int t10853_n = t10854_p % 67108864;
-					List<String?> t10855_a = t10851_a;
-					int t10856_o = t10852_o;
-					int t10857_n = t10853_n;
-					for (int t10858_i = 0; t10858_i < t10857_n; t10858_i++) {
-						String style = t10855_a[t10856_o + t10858_i]!;
+					int t10725_p = pieces.asSpan();
+					List<String?> t10722_a = pieces._items ?? (const <String?>[]);
+					int t10723_o = t10725_p ~/ 67108864;
+					int t10724_n = t10725_p % 67108864;
+					List<String?> t10726_a = t10722_a;
+					int t10727_o = t10723_o;
+					int t10728_n = t10724_n;
+					for (int t10729_i = 0; t10729_i < t10728_n; t10729_i++) {
+						String style = t10726_a[t10727_o + t10729_i]!;
 						{
 							if (style.contains("color")) {
 								int fill = style.indexOf("fill");
@@ -1721,11 +1721,11 @@ final class FlowchartParser {
 			while ((found = CharSpan.indexOf(rest_a, rest_o, rest_n, chars("\\,"), 0, 2)) >= 0) {
 				escaped.addRange(rest_a, rest_o, found);
 				escaped.addRange(chars("\u00a7\u00a7\u00a7"), 0, 3);
-				int t10860_o = rest_o + (found + 2);
-				int t10861_n = rest_n - (found + 2);
+				int t10731_o = rest_o + (found + 2);
+				int t10732_n = rest_n - (found + 2);
 				rest_a = rest_a;
-				rest_o = t10860_o;
-				rest_n = t10861_n;
+				rest_o = t10731_o;
+				rest_n = t10732_n;
 			}
 			escaped.addRange(rest_a, rest_o, rest_n);
 			this._scratch.truncate(0);
@@ -1738,24 +1738,24 @@ final class FlowchartParser {
 					this._scratch.add(44);
 					at += "\u00a7\u00a7\u00a7".length - 1;
 				} else {
-					int t10862_p;
-					if (((t10862_p = text_a[text_o + at]) == 44) || (t10862_p == 59)) {
-						int t10866_p = this._scratch.asSpan();
-						Uint16List t10863_a = this._scratch._items ?? emptyU16;
-						int t10864_o = t10866_p ~/ 67108864;
-						int t10865_n = t10866_p % 67108864;
-						pieces.add(this.makeString(t10863_a, t10864_o, t10865_n));
+					int t10733_p;
+					if (((t10733_p = text_a[text_o + at]) == 44) || (t10733_p == 59)) {
+						int t10737_p = this._scratch.asSpan();
+						Uint16List t10734_a = this._scratch._items ?? emptyU16;
+						int t10735_o = t10737_p ~/ 67108864;
+						int t10736_n = t10737_p % 67108864;
+						pieces.add(this.makeString(t10734_a, t10735_o, t10736_n));
 						this._scratch.truncate(0);
 					} else {
 						this._scratch.add(text_a[text_o + at]);
 					}
 				}
 			}
-			int t10870_p = this._scratch.asSpan();
-			Uint16List t10867_a = this._scratch._items ?? emptyU16;
-			int t10868_o = t10870_p ~/ 67108864;
-			int t10869_n = t10870_p % 67108864;
-			pieces.add(this.makeString(t10867_a, t10868_o, t10869_n));
+			int t10741_p = this._scratch.asSpan();
+			Uint16List t10738_a = this._scratch._items ?? emptyU16;
+			int t10739_o = t10741_p ~/ 67108864;
+			int t10740_n = t10741_p % 67108864;
+			pieces.add(this.makeString(t10738_a, t10739_o, t10740_n));
 		} finally {
 			joined.dispose();
 			escaped.dispose();
@@ -1763,46 +1763,46 @@ final class FlowchartParser {
 	}
 
 	void setClass(String ids, String className) {
-		Uint16List t10871_a = chars(ids);
-		int t10872_o = 0;
-		int t10873_n = ids.length;
-		int t10874_c = 44;
-		int t10875_s = 0;
-		int t10876_e = CharSpan.splitEnd(t10871_a, t10872_o, t10873_n, t10875_s, t10874_c);
-		for (; t10875_s <= t10873_n; t10875_s = t10876_e + 1, t10876_e = CharSpan.splitEnd(t10871_a, t10872_o, t10873_n, t10875_s, t10874_c)) {
+		Uint16List t10742_a = chars(ids);
+		int t10743_o = 0;
+		int t10744_n = ids.length;
+		int t10745_c = 44;
+		int t10746_s = 0;
+		int t10747_e = CharSpan.splitEnd(t10742_a, t10743_o, t10744_n, t10746_s, t10745_c);
+		for (; t10746_s <= t10744_n; t10746_s = t10747_e + 1, t10747_e = CharSpan.splitEnd(t10742_a, t10743_o, t10744_n, t10746_s, t10745_c)) {
 			{
 				Uint16List id_a = chars(ids);
-				int id_o = t10875_s;
-				int id_n = t10876_e - t10875_s;
-				int t10877_p;
-				if ((t10877_p = this.lookup(id_a, id_o, id_n, this._nodeOf)) >= 0) {
-					this._nodes.getItem(t10877_p).classes.add(className);
+				int id_o = t10746_s;
+				int id_n = t10747_e - t10746_s;
+				int t10748_p;
+				if ((t10748_p = this.lookup(id_a, id_o, id_n, this._nodeOf)) >= 0) {
+					this._nodes.getItem(t10748_p).classes.add(className);
 				}
-				int t10878_p;
-				if ((t10878_p = this.lookup(id_a, id_o, id_n, this._edgeOf)) >= 0) {
-					this._edges.getItem(t10878_p).classes.add(className);
+				int t10749_p;
+				if ((t10749_p = this.lookup(id_a, id_o, id_n, this._edgeOf)) >= 0) {
+					this._edges.getItem(t10749_p).classes.add(className);
 				}
-				int t10879_p;
-				if ((t10879_p = this.lookup(id_a, id_o, id_n, this._subgraphOf)) >= 0) {
-					this._subgraphs.getItem(t10879_p).classes.add(className);
+				int t10750_p;
+				if ((t10750_p = this.lookup(id_a, id_o, id_n, this._subgraphOf)) >= 0) {
+					this._subgraphs.getItem(t10750_p).classes.add(className);
 				}
 			}
 		}
 	}
 
 	void setClickEvent(Uint16List ids_a, int ids_o, int ids_n, String callback, String? arguments_) {
-		Uint16List t10880_a = ids_a;
-		int t10881_o = ids_o;
-		int t10882_n = ids_n;
-		int t10883_c = 44;
-		int t10884_s = 0;
-		int t10885_e = CharSpan.splitEnd(t10880_a, t10881_o, t10882_n, t10884_s, t10883_c);
-		for (; t10884_s <= t10882_n; t10884_s = t10885_e + 1, t10885_e = CharSpan.splitEnd(t10880_a, t10881_o, t10882_n, t10884_s, t10883_c)) {
+		Uint16List t10751_a = ids_a;
+		int t10752_o = ids_o;
+		int t10753_n = ids_n;
+		int t10754_c = 44;
+		int t10755_s = 0;
+		int t10756_e = CharSpan.splitEnd(t10751_a, t10752_o, t10753_n, t10755_s, t10754_c);
+		for (; t10755_s <= t10753_n; t10755_s = t10756_e + 1, t10756_e = CharSpan.splitEnd(t10751_a, t10752_o, t10753_n, t10755_s, t10754_c)) {
 			{
-				int t10886_p;
-				if ((t10886_p = this.lookup(ids_a, ids_o + t10884_s, t10885_e - t10884_s, this._nodeOf)) >= 0) {
-					this._nodes.getItem(t10886_p).callback = callback;
-					this._nodes.getItem(t10886_p).callbackArguments = arguments_;
+				int t10757_p;
+				if ((t10757_p = this.lookup(ids_a, ids_o + t10755_s, t10756_e - t10755_s, this._nodeOf)) >= 0) {
+					this._nodes.getItem(t10757_p).callback = callback;
+					this._nodes.getItem(t10757_p).callbackArguments = arguments_;
 				}
 			}
 		}
@@ -1810,18 +1810,18 @@ final class FlowchartParser {
 	}
 
 	void setLink(Uint16List ids_a, int ids_o, int ids_n, String link, String? target) {
-		Uint16List t10887_a = ids_a;
-		int t10888_o = ids_o;
-		int t10889_n = ids_n;
-		int t10890_c = 44;
-		int t10891_s = 0;
-		int t10892_e = CharSpan.splitEnd(t10887_a, t10888_o, t10889_n, t10891_s, t10890_c);
-		for (; t10891_s <= t10889_n; t10891_s = t10892_e + 1, t10892_e = CharSpan.splitEnd(t10887_a, t10888_o, t10889_n, t10891_s, t10890_c)) {
+		Uint16List t10758_a = ids_a;
+		int t10759_o = ids_o;
+		int t10760_n = ids_n;
+		int t10761_c = 44;
+		int t10762_s = 0;
+		int t10763_e = CharSpan.splitEnd(t10758_a, t10759_o, t10760_n, t10762_s, t10761_c);
+		for (; t10762_s <= t10760_n; t10762_s = t10763_e + 1, t10763_e = CharSpan.splitEnd(t10758_a, t10759_o, t10760_n, t10762_s, t10761_c)) {
 			{
-				int t10893_p;
-				if ((t10893_p = this.lookup(ids_a, ids_o + t10891_s, t10892_e - t10891_s, this._nodeOf)) >= 0) {
-					this._nodes.getItem(t10893_p).link = link;
-					this._nodes.getItem(t10893_p).linkTarget = target;
+				int t10764_p;
+				if ((t10764_p = this.lookup(ids_a, ids_o + t10762_s, t10763_e - t10762_s, this._nodeOf)) >= 0) {
+					this._nodes.getItem(t10764_p).link = link;
+					this._nodes.getItem(t10764_p).linkTarget = target;
 				}
 			}
 		}
@@ -1856,20 +1856,20 @@ final class FlowchartParser {
 		if (existing >= 0) {
 			subgraph = this._subgraphs.getItem(existing);
 		} else {
-			FlowchartSubgraph t10894_new = FlowchartSubgraph(id!, title);
-			t10894_new.labelType = titleType;
-			t10894_new.direction = direction;
-			subgraph = t10894_new;
+			FlowchartSubgraph t10765_new = FlowchartSubgraph(id!, title);
+			t10765_new.labelType = titleType;
+			t10765_new.direction = direction;
+			subgraph = t10765_new;
 		}
 		int target = (existing >= 0) ? existing : this._subgraphs.count;
 		this._stamp++;
-		int t10898_p = this._members.asSpan();
-		List<String?> t10895_a = this._members._items ?? (const <String?>[]);
-		int t10896_o = t10898_p ~/ 67108864;
-		int t10897_n = t10898_p % 67108864;
-		List<String?> members_a = t10895_a;
-		int members_o = t10896_o + frame;
-		int members_n = t10897_n - frame;
+		int t10769_p = this._members.asSpan();
+		List<String?> t10766_a = this._members._items ?? (const <String?>[]);
+		int t10767_o = t10769_p ~/ 67108864;
+		int t10768_n = t10769_p % 67108864;
+		List<String?> members_a = t10766_a;
+		int members_o = t10767_o + frame;
+		int members_n = t10768_n - frame;
 		bool dropped = false;
 		for (int i = 0; i < members_n; i++) {
 			int member = this.idIndex(members_a[members_o + i]!);
@@ -1887,10 +1887,10 @@ final class FlowchartParser {
 		if (dropped) {
 			this.recordDroppedMembers(members_a, members_o, members_n, id!, idIndex, target);
 		}
-		List<String> t10899_l = subgraph.nodes;
-		int t10900_n = t10899_l.length;
-		for (int t10901_i = 0; t10901_i < t10900_n; t10901_i++) {
-			String member = t10899_l[t10901_i];
+		List<String> t10770_l = subgraph.nodes;
+		int t10771_n = t10770_l.length;
+		for (int t10772_i = 0; t10772_i < t10771_n; t10772_i++) {
+			String member = t10770_l[t10772_i];
 			{
 				int index = this.idIndex(member);
 				if (this._memberOf.getItem(index) < 0) {
@@ -1933,88 +1933,88 @@ final class FlowchartParser {
 	}
 
 	bool finish() {
-		int t10905_p = this._tooltips.asSpan();
-		List<(String, String)?> t10902_a = this._tooltips._items ?? (List<(String, String)?>.empty());
-		int t10903_o = t10905_p ~/ 67108864;
-		int t10904_n = t10905_p % 67108864;
-		List<(String, String)?> t10906_a = t10902_a;
-		int t10907_o = t10903_o;
-		int t10908_n = t10904_n;
-		for (int t10909_i = 0; t10909_i < t10908_n; t10909_i++) {
-			(String, String) entry = t10906_a[t10907_o + t10909_i]!;
+		int t10776_p = this._tooltips.asSpan();
+		List<(String, String)?> t10773_a = this._tooltips._items ?? (List<(String, String)?>.empty());
+		int t10774_o = t10776_p ~/ 67108864;
+		int t10775_n = t10776_p % 67108864;
+		List<(String, String)?> t10777_a = t10773_a;
+		int t10778_o = t10774_o;
+		int t10779_n = t10775_n;
+		for (int t10780_i = 0; t10780_i < t10779_n; t10780_i++) {
+			(String, String) entry = t10777_a[t10778_o + t10780_i]!;
 			{
 				String id = entry.$1;
 				String tooltip = entry.$2;
-				int t10910_p;
-				if ((t10910_p = this.lookup(chars(id), 0, id.length, this._nodeOf)) >= 0) {
-					this._nodes.getItem(t10910_p).tooltip = tooltip;
+				int t10781_p;
+				if ((t10781_p = this.lookup(chars(id), 0, id.length, this._nodeOf)) >= 0) {
+					this._nodes.getItem(t10781_p).tooltip = tooltip;
 				}
 			}
 		}
-		int t10914_p = this._nodes.asSpan();
-		List<FlowchartNode?> t10911_a = this._nodes._items ?? (const <FlowchartNode?>[]);
-		int t10912_o = t10914_p ~/ 67108864;
-		int t10913_n = t10914_p % 67108864;
-		List<FlowchartNode?> t10915_a = t10911_a;
-		int t10916_o = t10912_o;
-		int t10917_n = t10913_n;
-		for (int t10918_i = 0; t10918_i < t10917_n; t10918_i++) {
-			FlowchartNode node = t10915_a[t10916_o + t10918_i]!;
+		int t10785_p = this._nodes.asSpan();
+		List<FlowchartNode?> t10782_a = this._nodes._items ?? (const <FlowchartNode?>[]);
+		int t10783_o = t10785_p ~/ 67108864;
+		int t10784_n = t10785_p % 67108864;
+		List<FlowchartNode?> t10786_a = t10782_a;
+		int t10787_o = t10783_o;
+		int t10788_n = t10784_n;
+		for (int t10789_i = 0; t10789_i < t10788_n; t10789_i++) {
+			FlowchartNode node = t10786_a[t10787_o + t10789_i]!;
 			{
 				if ((((node.shape == "ellipse") && (node.icon == null)) && (node.image == null)) && (this.lookup(chars(node.id), 0, node.id.length, this._subgraphOf) < 0)) {
 					return this.fail(null, "No such shape: ellipse. Please check your syntax.");
 				}
 			}
 		}
-		List<FlowchartNode> t10919_l = this._document.nodes;
-		int t10923_p = this._nodes.asSpan();
-		List<FlowchartNode?> t10920_a = this._nodes._items ?? (const <FlowchartNode?>[]);
-		int t10921_o = t10923_p ~/ 67108864;
-		int t10922_n = t10923_p % 67108864;
-		for (int t10924_i = 0; t10924_i < t10922_n; t10924_i++) {
-			t10919_l.add(t10920_a[t10921_o + t10924_i]!);
+		List<FlowchartNode> t10790_l = this._document.nodes;
+		int t10794_p = this._nodes.asSpan();
+		List<FlowchartNode?> t10791_a = this._nodes._items ?? (const <FlowchartNode?>[]);
+		int t10792_o = t10794_p ~/ 67108864;
+		int t10793_n = t10794_p % 67108864;
+		for (int t10795_i = 0; t10795_i < t10793_n; t10795_i++) {
+			t10790_l.add(t10791_a[t10792_o + t10795_i]!);
 		}
-		List<FlowchartEdge> t10925_l = this._document.edges;
-		int t10929_p = this._edges.asSpan();
-		List<FlowchartEdge?> t10926_a = this._edges._items ?? (const <FlowchartEdge?>[]);
-		int t10927_o = t10929_p ~/ 67108864;
-		int t10928_n = t10929_p % 67108864;
-		for (int t10930_i = 0; t10930_i < t10928_n; t10930_i++) {
-			t10925_l.add(t10926_a[t10927_o + t10930_i]!);
+		List<FlowchartEdge> t10796_l = this._document.edges;
+		int t10800_p = this._edges.asSpan();
+		List<FlowchartEdge?> t10797_a = this._edges._items ?? (const <FlowchartEdge?>[]);
+		int t10798_o = t10800_p ~/ 67108864;
+		int t10799_n = t10800_p % 67108864;
+		for (int t10801_i = 0; t10801_i < t10799_n; t10801_i++) {
+			t10796_l.add(t10797_a[t10798_o + t10801_i]!);
 		}
-		List<FlowchartSubgraph> t10931_l = this._document.subgraphs;
-		int t10935_p = this._subgraphs.asSpan();
-		List<FlowchartSubgraph?> t10932_a = this._subgraphs._items ?? (const <FlowchartSubgraph?>[]);
-		int t10933_o = t10935_p ~/ 67108864;
-		int t10934_n = t10935_p % 67108864;
-		for (int t10936_i = 0; t10936_i < t10934_n; t10936_i++) {
-			t10931_l.add(t10932_a[t10933_o + t10936_i]!);
+		List<FlowchartSubgraph> t10802_l = this._document.subgraphs;
+		int t10806_p = this._subgraphs.asSpan();
+		List<FlowchartSubgraph?> t10803_a = this._subgraphs._items ?? (const <FlowchartSubgraph?>[]);
+		int t10804_o = t10806_p ~/ 67108864;
+		int t10805_n = t10806_p % 67108864;
+		for (int t10807_i = 0; t10807_i < t10805_n; t10807_i++) {
+			t10802_l.add(t10803_a[t10804_o + t10807_i]!);
 		}
-		List<FlowchartClass> t10937_l = this._document.classes;
-		int t10941_p = this._classes.asSpan();
-		List<FlowchartClass?> t10938_a = this._classes._items ?? (const <FlowchartClass?>[]);
-		int t10939_o = t10941_p ~/ 67108864;
-		int t10940_n = t10941_p % 67108864;
-		for (int t10942_i = 0; t10942_i < t10940_n; t10942_i++) {
-			t10937_l.add(t10938_a[t10939_o + t10942_i]!);
+		List<FlowchartClass> t10808_l = this._document.classes;
+		int t10812_p = this._classes.asSpan();
+		List<FlowchartClass?> t10809_a = this._classes._items ?? (const <FlowchartClass?>[]);
+		int t10810_o = t10812_p ~/ 67108864;
+		int t10811_n = t10812_p % 67108864;
+		for (int t10813_i = 0; t10813_i < t10811_n; t10813_i++) {
+			t10808_l.add(t10809_a[t10810_o + t10813_i]!);
 		}
 		return true;
 	}
 
 	String label(Uint16List text_a, int text_o, int text_n) {
-		int t10946_p = FlowchartParser.trimJs(text_a, text_o, text_n);
-		Uint16List t10943_a = text_a;
-		int t10944_o = t10946_p ~/ 67108864;
-		int t10945_n = t10946_p % 67108864;
-		text_a = t10943_a;
-		text_o = t10944_o;
-		text_n = t10945_n;
+		int t10817_p = FlowchartParser.trimJs(text_a, text_o, text_n);
+		Uint16List t10814_a = text_a;
+		int t10815_o = t10817_p ~/ 67108864;
+		int t10816_n = t10817_p % 67108864;
+		text_a = t10814_a;
+		text_o = t10815_o;
+		text_n = t10816_n;
 		if (((text_n >= 2) && (text_a[text_o] == 34)) && (text_a[text_o + (text_n - 1)] == 34)) {
-			int t10947_o = text_o + 1;
-			int t10948_n = (text_n - 1) - 1;
+			int t10818_o = text_o + 1;
+			int t10819_n = (text_n - 1) - 1;
 			text_a = text_a;
-			text_o = t10947_o;
-			text_n = t10948_n;
+			text_o = t10818_o;
+			text_n = t10819_n;
 		}
 		return this.makeString(text_a, text_o, text_n);
 	}
@@ -2026,11 +2026,11 @@ final class FlowchartParser {
 		PooledChars restored = PooledChars.ofInt(text_n);
 		try {
 			FlowchartText.restore(text_a, text_o, text_n, restored);
-			int t10953_p = restored.asSpan();
-			Uint16List t10950_a = restored._items ?? emptyU16;
-			int t10951_o = t10953_p ~/ 67108864;
-			int t10952_n = t10953_p % 67108864;
-			return String.fromCharCodes(t10950_a, t10951_o, t10951_o + t10952_n);
+			int t10824_p = restored.asSpan();
+			Uint16List t10821_a = restored._items ?? emptyU16;
+			int t10822_o = t10824_p ~/ 67108864;
+			int t10823_n = t10824_p % 67108864;
+			return String.fromCharCodes(t10821_a, t10822_o, t10822_o + t10823_n);
 		} finally {
 			restored.dispose();
 		}
@@ -2049,19 +2049,19 @@ final class FlowchartParser {
 	}
 
 	static bool isBlank(Uint16List text_a, int text_o, int text_n) {
-		int t10957_p = FlowchartParser.trimJs(text_a, text_o, text_n);
-		Uint16List t10954_a = text_a;
-		int t10955_o = t10957_p ~/ 67108864;
-		int t10956_n = t10957_p % 67108864;
-		return t10956_n == 0;
+		int t10828_p = FlowchartParser.trimJs(text_a, text_o, text_n);
+		Uint16List t10825_a = text_a;
+		int t10826_o = t10828_p ~/ 67108864;
+		int t10827_n = t10828_p % 67108864;
+		return t10827_n == 0;
 	}
 
 	static bool containsJsSpace(Uint16List text_a, int text_o, int text_n) {
-		Uint16List t10958_a = text_a;
-		int t10959_o = text_o;
-		int t10960_n = text_n;
-		for (int t10961_i = 0; t10961_i < t10960_n; t10961_i++) {
-			int c = t10958_a[t10959_o + t10961_i];
+		Uint16List t10829_a = text_a;
+		int t10830_o = text_o;
+		int t10831_n = text_n;
+		for (int t10832_i = 0; t10832_i < t10831_n; t10832_i++) {
+			int c = t10829_a[t10830_o + t10832_i];
 			{
 				if (PreambleParser.isSpace(c)) {
 					return true;
@@ -2091,11 +2091,11 @@ final class FlowchartParser {
 	void report(Uint16List source_a, int source_o, int source_n, int bodyStart) {
 		FlowchartToken token = this.tokens_a[this._tokens_o + math.min(this._errorAt, this._tokens_n - 1)]!;
 		int offset = math.min(token.start, this._text_n);
-		(int, int) t10962_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
-		int line = t10962_t.$1;
-		int column = t10962_t.$2;
-		(int, int) t10963_t = TextPosition.of(source_a, source_o, source_n, bodyStart);
-		int bodyLine = t10963_t.$1;
+		(int, int) t10833_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
+		int line = t10833_t.$1;
+		int column = t10833_t.$2;
+		(int, int) t10834_t = TextPosition.of(source_a, source_o, source_n, bodyStart);
+		int bodyLine = t10834_t.$1;
 		int sourceLine = (line + bodyLine) - 1;
 		String message;
 		if (token.kind == 1) {
@@ -2111,10 +2111,10 @@ final class FlowchartParser {
 	String excerpt(int offset) {
 		int lineStart = CharSpan.lastIndexOfCharSpanChar(this.text_a, this._text_o, offset, 10) + 1;
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.text_a, this._text_o + offset, this._text_n - offset, 10);
-		int t10964_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
+		int t10835_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
 		Uint16List line_a = this.text_a;
 		int line_o = this._text_o + lineStart;
-		int line_n = t10964_s - lineStart;
+		int line_n = t10835_s - lineStart;
 		return "${String.fromCharCodes(line_a, line_o, line_o + line_n)}\n${StringRepeat.repeat(45, offset - lineStart)}^";
 	}
 

@@ -15,11 +15,11 @@ final class CynefinBuilder {
 		}
 		CynefinDomainBlock block = CynefinDomainBlock();
 		block.domain = domain;
-		List<String?> t8366_a = items;
-		int t8367_o = 0;
-		int t8368_n = items.length;
-		for (int t8369_i = 0; t8369_i < t8368_n; t8369_i++) {
-			String item = t8366_a[t8367_o + t8369_i]!;
+		List<String?> t8418_a = items;
+		int t8419_o = 0;
+		int t8420_n = items.length;
+		for (int t8421_i = 0; t8421_i < t8420_n; t8421_i++) {
+			String item = t8418_a[t8419_o + t8421_i]!;
 			{
 				if (item == null) {
 					throw ArgumentError("ArgumentNullException: items");
@@ -32,11 +32,11 @@ final class CynefinBuilder {
 	}
 
 	CynefinBuilder transition(int from, int to, String? label) {
-		CynefinTransition t8370_new = CynefinTransition();
-		t8370_new.from = from;
-		t8370_new.to = to;
-		t8370_new.label = label;
-		this._document.transitions.add(t8370_new);
+		CynefinTransition t8422_new = CynefinTransition();
+		t8422_new.from = from;
+		t8422_new.to = to;
+		t8422_new.label = label;
+		this._document.transitions.add(t8422_new);
 		return this;
 	}
 

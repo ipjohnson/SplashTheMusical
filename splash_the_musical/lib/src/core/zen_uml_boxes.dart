@@ -9,9 +9,9 @@ abstract final class ZenUmlBoxes {
 	static List<ZenUmlBox> of(ZenUmlLayout layout, ITextMeasurer measurer) {
 		List<ZenUmlBox> boxes = <ZenUmlBox>[];
 		String? title = null;
-		ZenUmlRect? t18047_p = null;
-		if (((title = layout.title) != null) && ((t18047_p = ZenUmlBoxes.text(measurer, title!, 5.0, 16.75, 16.0, 600, 0.0, 1, null)) != null)) {
-			boxes.add(ZenUmlBox("title", title!, t18047_p!));
+		ZenUmlRect? t18214_p = null;
+		if (((title = layout.title) != null) && ((t18214_p = ZenUmlBoxes.text(measurer, title!, 5.0, 16.75, 16.0, 600, 0.0, 1, null)) != null)) {
+			boxes.add(ZenUmlBox("title", title!, t18214_p!));
 		}
 		double dx = layout.contentX;
 		double dy = layout.contentY;
@@ -20,59 +20,59 @@ abstract final class ZenUmlBoxes {
 				boxes.add(ZenUmlBox(kind, name, rect!.offset(dx, dy)));
 			}
 		}
-		List<ZenUmlParticipantGeometry> t18048_l = layout.participants;
-		int t18049_n = t18048_l.length;
-		for (int t18050_i = 0; t18050_i < t18049_n; t18050_i++) {
-			ZenUmlParticipantGeometry p = t18048_l[t18050_i];
+		List<ZenUmlParticipantGeometry> t18215_l = layout.participants;
+		int t18216_n = t18215_l.length;
+		for (int t18217_i = 0; t18217_i < t18216_n; t18217_i++) {
+			ZenUmlParticipantGeometry p = t18215_l[t18217_i];
 			{
 				add("participant", p.name, ZenUmlBoxes.participant(measurer, p));
 			}
 		}
-		List<ZenUmlGroupGeometry> t18051_l = layout.groups;
-		int t18052_n = t18051_l.length;
-		for (int t18053_i = 0; t18053_i < t18052_n; t18053_i++) {
-			ZenUmlGroupGeometry g = t18051_l[t18053_i];
+		List<ZenUmlGroupGeometry> t18218_l = layout.groups;
+		int t18219_n = t18218_l.length;
+		for (int t18220_i = 0; t18220_i < t18219_n; t18220_i++) {
+			ZenUmlGroupGeometry g = t18218_l[t18220_i];
 			{
 				ZenUmlRect rect = ZenUmlRect.ofDoubleDoubleDoubleDouble(g.x - 0.5, g.y - 2.0, g.width + 1.0, g.height + 1.5);
 				add("group", g.name, ZenUmlBoxes.union(rect, ZenUmlBoxes.text(measurer, g.name, g.x + (g.width / 2.0), g.y + 10.0, 13.0, 400, 0.5, 2, null)));
 			}
 		}
-		List<ZenUmlMessageGeometry> t18054_l = layout.messages;
-		int t18055_n = t18054_l.length;
-		for (int t18056_i = 0; t18056_i < t18055_n; t18056_i++) {
-			ZenUmlMessageGeometry m = t18054_l[t18056_i];
+		List<ZenUmlMessageGeometry> t18221_l = layout.messages;
+		int t18222_n = t18221_l.length;
+		for (int t18223_i = 0; t18223_i < t18222_n; t18223_i++) {
+			ZenUmlMessageGeometry m = t18221_l[t18223_i];
 			{
 				add("message", "${m.from} --> ${m.to}", ZenUmlBoxes.message(measurer, m));
 			}
 		}
-		List<ZenUmlSelfCallGeometry> t18057_l = layout.selfCalls;
-		int t18058_n = t18057_l.length;
-		for (int t18059_i = 0; t18059_i < t18058_n; t18059_i++) {
-			ZenUmlSelfCallGeometry s = t18057_l[t18059_i];
+		List<ZenUmlSelfCallGeometry> t18224_l = layout.selfCalls;
+		int t18225_n = t18224_l.length;
+		for (int t18226_i = 0; t18226_i < t18225_n; t18226_i++) {
+			ZenUmlSelfCallGeometry s = t18224_l[t18226_i];
 			{
 				add("message", "${s.participant} --> ${s.participant}", ZenUmlBoxes.selfCall(measurer, s));
 			}
 		}
-		List<ZenUmlCreationGeometry> t18060_l = layout.creations;
-		int t18061_n = t18060_l.length;
-		for (int t18062_i = 0; t18062_i < t18061_n; t18062_i++) {
-			ZenUmlCreationGeometry c = t18060_l[t18062_i];
+		List<ZenUmlCreationGeometry> t18227_l = layout.creations;
+		int t18228_n = t18227_l.length;
+		for (int t18229_i = 0; t18229_i < t18228_n; t18229_i++) {
+			ZenUmlCreationGeometry c = t18227_l[t18229_i];
 			{
 				add("message", "${c.message.from} --> ${c.message.to}", ZenUmlBoxes.creation(measurer, c));
 			}
 		}
-		List<ZenUmlReturnGeometry> t18063_l = layout.returns;
-		int t18064_n = t18063_l.length;
-		for (int t18065_i = 0; t18065_i < t18064_n; t18065_i++) {
-			ZenUmlReturnGeometry r = t18063_l[t18065_i];
+		List<ZenUmlReturnGeometry> t18230_l = layout.returns;
+		int t18231_n = t18230_l.length;
+		for (int t18232_i = 0; t18232_i < t18231_n; t18232_i++) {
+			ZenUmlReturnGeometry r = t18230_l[t18232_i];
 			{
 				add("message", "${r.from} --> ${r.to}", ZenUmlBoxes.return_(measurer, r));
 			}
 		}
-		List<ZenUmlFragmentGeometry> t18066_l = layout.fragments;
-		int t18067_n = t18066_l.length;
-		for (int t18068_i = 0; t18068_i < t18067_n; t18068_i++) {
-			ZenUmlFragmentGeometry f = t18066_l[t18068_i];
+		List<ZenUmlFragmentGeometry> t18233_l = layout.fragments;
+		int t18234_n = t18233_l.length;
+		for (int t18235_i = 0; t18235_i < t18234_n; t18235_i++) {
+			ZenUmlFragmentGeometry f = t18233_l[t18235_i];
 			{
 				String kind = (f.kind == "tcf") ? "try" : f.kind;
 				String condition = ZenUmlBoxes.norm(f.label);
@@ -156,22 +156,22 @@ abstract final class ZenUmlBoxes {
 		rect = rect.union(ZenUmlRect.fromEdges(math.min(arrowX, d.toX), c.message.y - 3.25, math.max(arrowX, d.toX), c.message.y + 3.25));
 		List<(String, double)> parts = ZenUmlRenderer.creationLabel(c.message.label);
 		double width = 0.0;
-		List<(String, double)> t18070_l = parts;
-		int t18071_n = t18070_l.length;
-		for (int t18072_i = 0; t18072_i < t18071_n; t18072_i++) {
-			(String, double) t18073_e = t18070_l[t18072_i];
-			String text = t18073_e.$1;
-			double dx = t18073_e.$2;
+		List<(String, double)> t18237_l = parts;
+		int t18238_n = t18237_l.length;
+		for (int t18239_i = 0; t18239_i < t18238_n; t18239_i++) {
+			(String, double) t18240_e = t18237_l[t18239_i];
+			String text = t18240_e.$1;
+			double dx = t18240_e.$2;
 			{
 				width += dx + ZenUmlBoxes.advance(measurer, text!, 14.0, 400);
 			}
 		}
-		ZenUmlRect? t18074_p;
-		if ((t18074_p = ZenUmlBoxes.text(measurer, c.message.label, d.labelX, d.labelY, 14.0, 400, 0.5, 0, null)) != null) {
-			ZenUmlRect t18075_new = t18074_p!.copy();
-			t18075_new.x = d.labelX - (width / 2.0);
-			t18075_new.width = width;
-			rect = rect.union(t18075_new);
+		ZenUmlRect? t18241_p;
+		if ((t18241_p = ZenUmlBoxes.text(measurer, c.message.label, d.labelX, d.labelY, 14.0, 400, 0.5, 0, null)) != null) {
+			ZenUmlRect t18242_new = t18241_p!.copy();
+			t18242_new.x = d.labelX - (width / 2.0);
+			t18242_new.width = width;
+			rect = rect.union(t18242_new);
 		}
 		return ZenUmlBoxes.union(rect, ZenUmlBoxes.number(measurer, c.message.number, math.min(d.fromX, d.toX) - 4.0, d.labelY));
 	}

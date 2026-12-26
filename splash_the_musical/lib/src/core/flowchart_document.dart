@@ -3,8 +3,8 @@
 part of '../../core.dart';
 
 final class FlowchartDocument extends MermaidDocument {
-	static const String SwimlaneKeyword = "swimlane-beta";
 	late String _diagramType;
+	static const String SwimlaneKeyword = "swimlane-beta";
 	late String keyword;
 	String direction = "TB";
 	List<FlowchartNode> nodes = <FlowchartNode>[];
@@ -15,24 +15,27 @@ final class FlowchartDocument extends MermaidDocument {
 	List<String>? defaultEdgeStyles = null;
 	String? defaultInterpolate = null;
 
-	FlowchartDocument.of() {
-		this.initOfString("flowchart-v2");
+	FlowchartDocument() {
+		this._diagramType = "flowchart-v2";
+		this.keyword = "flowchart";
 	}
 
-	FlowchartDocument.ofString(String diagramType) {
-		this.initOfString(diagramType);
+	static FlowchartDocument ofType(String diagramType) {
+		if (diagramType == null) {
+			throw ArgumentError("ArgumentNullException: diagramType");
+		}
+		FlowchartDocument document = FlowchartDocument();
+		document._diagramType = diagramType;
+		document.keyword = FlowchartDocument.keywordOf(diagramType);
+		return document;
+	}
+
+	static String keywordOf(String diagramType) {
+		return (diagramType == "flowchart-elk") ? "flowchart-elk" : ((diagramType == "swimlane") ? "swimlane-beta" : "flowchart");
 	}
 
 	@override
 	String get diagramType {
 		return this._diagramType;
-	}
-
-	void initOfString(String diagramType) {
-		if (diagramType == null) {
-			throw ArgumentError("ArgumentNullException: diagramType");
-		}
-		this._diagramType = diagramType;
-		this.keyword = (diagramType == "flowchart-elk") ? "flowchart-elk" : ((diagramType == "swimlane") ? "swimlane-beta" : "flowchart");
 	}
 }

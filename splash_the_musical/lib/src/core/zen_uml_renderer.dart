@@ -28,26 +28,26 @@ abstract final class ZenUmlRenderer {
 			ZenUmlRenderer.text(svg, "frame-title", title!, 5.0, 16.75, null, "central", null, null);
 		}
 		svg.startElementString("g");
-		SvgValueHandler t18655_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
-		t18655_h.appendLiteral("translate(");
-		t18655_h.appendFormattedDouble(layout.contentX);
-		t18655_h.appendLiteral(", ");
-		t18655_h.appendFormattedDouble(layout.contentY);
-		t18655_h.appendLiteral(")");
-		svg.writeAttributeStringSvgValueHandler("transform", t18655_h);
-		List<ZenUmlGroupGeometry> t18656_l = layout.groups;
-		int t18657_n = t18656_l.length;
-		for (int t18658_i = 0; t18658_i < t18657_n; t18658_i++) {
-			ZenUmlGroupGeometry group = t18656_l[t18658_i];
+		SvgValueHandler t18822_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
+		t18822_h.appendLiteral("translate(");
+		t18822_h.appendFormattedDouble(layout.contentX);
+		t18822_h.appendLiteral(", ");
+		t18822_h.appendFormattedDouble(layout.contentY);
+		t18822_h.appendLiteral(")");
+		svg.writeAttributeStringSvgValueHandler("transform", t18822_h);
+		List<ZenUmlGroupGeometry> t18823_l = layout.groups;
+		int t18824_n = t18823_l.length;
+		for (int t18825_i = 0; t18825_i < t18824_n; t18825_i++) {
+			ZenUmlGroupGeometry group = t18823_l[t18825_i];
 			{
 				checkpoint.check(0, 0);
 				ZenUmlRenderer.group(svg, group);
 			}
 		}
-		List<ZenUmlLifelineGeometry> t18659_l = layout.lifelines;
-		int t18660_n = t18659_l.length;
-		for (int t18661_i = 0; t18661_i < t18660_n; t18661_i++) {
-			ZenUmlLifelineGeometry lifeline = t18659_l[t18661_i];
+		List<ZenUmlLifelineGeometry> t18826_l = layout.lifelines;
+		int t18827_n = t18826_l.length;
+		for (int t18828_i = 0; t18828_i < t18827_n; t18828_i++) {
+			ZenUmlLifelineGeometry lifeline = t18826_l[t18828_i];
 			{
 				checkpoint.check(0, 0);
 				svg.beginLayer(lifeline.participant);
@@ -58,18 +58,18 @@ abstract final class ZenUmlRenderer {
 			}
 		}
 		Set<String> created = <String>{};
-		List<ZenUmlCreationGeometry> t18662_l = layout.creations;
-		int t18663_n = t18662_l.length;
-		for (int t18664_i = 0; t18664_i < t18663_n; t18664_i++) {
-			ZenUmlCreationGeometry creation = t18662_l[t18664_i];
+		List<ZenUmlCreationGeometry> t18829_l = layout.creations;
+		int t18830_n = t18829_l.length;
+		for (int t18831_i = 0; t18831_i < t18830_n; t18831_i++) {
+			ZenUmlCreationGeometry creation = t18829_l[t18831_i];
 			{
 				created.add(creation.participant.name);
 			}
 		}
-		List<ZenUmlParticipantGeometry> t18665_l = layout.participants;
-		int t18666_n = t18665_l.length;
-		for (int t18667_i = 0; t18667_i < t18666_n; t18667_i++) {
-			ZenUmlParticipantGeometry p = t18665_l[t18667_i];
+		List<ZenUmlParticipantGeometry> t18832_l = layout.participants;
+		int t18833_n = t18832_l.length;
+		for (int t18834_i = 0; t18834_i < t18833_n; t18834_i++) {
+			ZenUmlParticipantGeometry p = t18832_l[t18834_i];
 			{
 				checkpoint.check(0, 0);
 				if (!created.contains(p.name)) {
@@ -77,10 +77,10 @@ abstract final class ZenUmlRenderer {
 				}
 			}
 		}
-		List<ZenUmlOccurrenceGeometry> t18668_l = layout.occurrences;
-		int t18669_n = t18668_l.length;
-		for (int t18670_i = 0; t18670_i < t18669_n; t18670_i++) {
-			ZenUmlOccurrenceGeometry o = t18668_l[t18670_i];
+		List<ZenUmlOccurrenceGeometry> t18835_l = layout.occurrences;
+		int t18836_n = t18835_l.length;
+		for (int t18837_i = 0; t18837_i < t18836_n; t18837_i++) {
+			ZenUmlOccurrenceGeometry o = t18835_l[t18837_i];
 			{
 				checkpoint.check(0, 0);
 				int index = (ids == null) ? (-1) : ids!.activation(o.number);
@@ -104,10 +104,10 @@ abstract final class ZenUmlRenderer {
 				}
 			}
 		}
-		List<ZenUmlParticipantGeometry> t18671_l = layout.participants;
-		int t18672_n = t18671_l.length;
-		for (int t18673_i = 0; t18673_i < t18672_n; t18673_i++) {
-			ZenUmlParticipantGeometry p = t18671_l[t18673_i];
+		List<ZenUmlParticipantGeometry> t18838_l = layout.participants;
+		int t18839_n = t18838_l.length;
+		for (int t18840_i = 0; t18840_i < t18839_n; t18840_i++) {
+			ZenUmlParticipantGeometry p = t18838_l[t18840_i];
 			{
 				checkpoint.check(0, 0);
 				if (created.contains(p.name)) {
@@ -115,10 +115,10 @@ abstract final class ZenUmlRenderer {
 				}
 			}
 		}
-		List<ZenUmlMessageGeometry> t18674_l = layout.messages;
-		int t18675_n = t18674_l.length;
-		for (int t18676_i = 0; t18676_i < t18675_n; t18676_i++) {
-			ZenUmlMessageGeometry m = t18674_l[t18676_i];
+		List<ZenUmlMessageGeometry> t18841_l = layout.messages;
+		int t18842_n = t18841_l.length;
+		for (int t18843_i = 0; t18843_i < t18842_n; t18843_i++) {
+			ZenUmlMessageGeometry m = t18841_l[t18843_i];
 			{
 				checkpoint.check(0, 0);
 				int index = (ids == null) ? (-1) : ids!.message(m.number);
@@ -127,10 +127,10 @@ abstract final class ZenUmlRenderer {
 				ZenUmlRenderer.endMessage(svg, layout, index, animated, animation, states, messages, null);
 			}
 		}
-		List<ZenUmlSelfCallGeometry> t18677_l = layout.selfCalls;
-		int t18678_n = t18677_l.length;
-		for (int t18679_i = 0; t18679_i < t18678_n; t18679_i++) {
-			ZenUmlSelfCallGeometry s = t18677_l[t18679_i];
+		List<ZenUmlSelfCallGeometry> t18844_l = layout.selfCalls;
+		int t18845_n = t18844_l.length;
+		for (int t18846_i = 0; t18846_i < t18845_n; t18846_i++) {
+			ZenUmlSelfCallGeometry s = t18844_l[t18846_i];
 			{
 				checkpoint.check(0, 0);
 				int index = (ids == null) ? (-1) : ids!.message(s.number);
@@ -139,10 +139,10 @@ abstract final class ZenUmlRenderer {
 				ZenUmlRenderer.endMessage(svg, layout, index, animated, animation, states, messages, null);
 			}
 		}
-		List<ZenUmlCreationGeometry> t18680_l = layout.creations;
-		int t18681_n = t18680_l.length;
-		for (int t18682_i = 0; t18682_i < t18681_n; t18682_i++) {
-			ZenUmlCreationGeometry c = t18680_l[t18682_i];
+		List<ZenUmlCreationGeometry> t18847_l = layout.creations;
+		int t18848_n = t18847_l.length;
+		for (int t18849_i = 0; t18849_i < t18848_n; t18849_i++) {
+			ZenUmlCreationGeometry c = t18847_l[t18849_i];
 			{
 				checkpoint.check(0, 0);
 				int index = (ids == null) ? (-1) : ids!.message(c.message.number);
@@ -151,10 +151,10 @@ abstract final class ZenUmlRenderer {
 				ZenUmlRenderer.endMessage(svg, layout, index, animated, animation, states, messages, "6, 4");
 			}
 		}
-		List<ZenUmlReturnGeometry> t18683_l = layout.returns;
-		int t18684_n = t18683_l.length;
-		for (int t18685_i = 0; t18685_i < t18684_n; t18685_i++) {
-			ZenUmlReturnGeometry r = t18683_l[t18685_i];
+		List<ZenUmlReturnGeometry> t18850_l = layout.returns;
+		int t18851_n = t18850_l.length;
+		for (int t18852_i = 0; t18852_i < t18851_n; t18852_i++) {
+			ZenUmlReturnGeometry r = t18850_l[t18852_i];
 			{
 				checkpoint.check(0, 0);
 				int index = (ids == null) ? (-1) : ids!.message(r.number);
@@ -163,28 +163,28 @@ abstract final class ZenUmlRenderer {
 				ZenUmlRenderer.endMessage(svg, layout, index, animated, animation, states, messages, r.isSelf ? null : "6, 4");
 			}
 		}
-		List<ZenUmlFragmentGeometry> t18686_l = layout.fragments;
-		int t18687_n = t18686_l.length;
-		for (int t18688_i = 0; t18688_i < t18687_n; t18688_i++) {
-			ZenUmlFragmentGeometry f = t18686_l[t18688_i];
+		List<ZenUmlFragmentGeometry> t18853_l = layout.fragments;
+		int t18854_n = t18853_l.length;
+		for (int t18855_i = 0; t18855_i < t18854_n; t18855_i++) {
+			ZenUmlFragmentGeometry f = t18853_l[t18855_i];
 			{
 				checkpoint.check(0, 0);
 				ZenUmlRenderer.fragment(svg, f);
 			}
 		}
-		List<ZenUmlDividerGeometry> t18689_l = layout.dividers;
-		int t18690_n = t18689_l.length;
-		for (int t18691_i = 0; t18691_i < t18690_n; t18691_i++) {
-			ZenUmlDividerGeometry d = t18689_l[t18691_i];
+		List<ZenUmlDividerGeometry> t18856_l = layout.dividers;
+		int t18857_n = t18856_l.length;
+		for (int t18858_i = 0; t18858_i < t18857_n; t18858_i++) {
+			ZenUmlDividerGeometry d = t18856_l[t18858_i];
 			{
 				checkpoint.check(0, 0);
 				ZenUmlRenderer.divider(svg, d);
 			}
 		}
-		List<ZenUmlCommentGeometry> t18692_l = layout.comments;
-		int t18693_n = t18692_l.length;
-		for (int t18694_i = 0; t18694_i < t18693_n; t18694_i++) {
-			ZenUmlCommentGeometry c = t18692_l[t18694_i];
+		List<ZenUmlCommentGeometry> t18859_l = layout.comments;
+		int t18860_n = t18859_l.length;
+		for (int t18861_i = 0; t18861_i < t18860_n; t18861_i++) {
+			ZenUmlCommentGeometry c = t18859_l[t18861_i];
 			{
 				checkpoint.check(0, 0);
 				ZenUmlRenderer.comment(svg, c);
@@ -193,10 +193,10 @@ abstract final class ZenUmlRenderer {
 		if ((states != null) && layout.participants.any((ZenUmlParticipantGeometry p) => states!.drawsString(p.name))) {
 			svg.startElementString("g");
 			svg.writeAttributeStringString("class", "stm-states");
-			List<ZenUmlParticipantGeometry> t18695_l = layout.participants;
-			int t18696_n = t18695_l.length;
-			for (int t18697_i = 0; t18697_i < t18696_n; t18697_i++) {
-				ZenUmlParticipantGeometry p = t18695_l[t18697_i];
+			List<ZenUmlParticipantGeometry> t18862_l = layout.participants;
+			int t18863_n = t18862_l.length;
+			for (int t18864_i = 0; t18864_i < t18863_n; t18864_i++) {
+				ZenUmlParticipantGeometry p = t18862_l[t18864_i];
 				{
 					states!.writeOn(svg, p.name, p.x, p.y + (p.height / 2.0), p.width, p.height);
 				}
@@ -365,8 +365,8 @@ abstract final class ZenUmlRenderer {
 			textX = (groupX + 20.0) + 4.0;
 			anchor = 0.0;
 		}
-		double? t18699_p = null;
-		double stereotypeX = (hasIcon && ((t18699_p = p.labelWidth) != null)) ? (textX + (t18699_p! / 2.0)) : p.x;
+		double? t18866_p = null;
+		double stereotypeX = (hasIcon && ((t18866_p = p.labelWidth) != null)) ? (textX + (t18866_p! / 2.0)) : p.x;
 		return ZenUmlRendererLabelPlace.ofDoubleDoubleDoubleDoubleDouble(textX, labelY, anchor, stereotypeX, textY - 8.0);
 	}
 
@@ -408,28 +408,28 @@ abstract final class ZenUmlRenderer {
 	static void icon(SvgWriter svg, ZenUmlIcon icon, double x, double y) {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "participant-icon");
-		SvgValueHandler t18703_h = SvgValueHandler.ofIntIntSvgWriter(21, 3, svg);
-		t18703_h.appendLiteral("translate(");
-		t18703_h.appendFormattedDouble(x);
-		t18703_h.appendLiteral(", ");
-		t18703_h.appendFormattedDouble(y);
-		t18703_h.appendLiteral(") scale(");
-		t18703_h.appendFormattedDouble(24.0 / math.max(icon.width, icon.height));
-		t18703_h.appendLiteral(")");
-		svg.writeAttributeStringSvgValueHandler("transform", t18703_h);
+		SvgValueHandler t18870_h = SvgValueHandler.ofIntIntSvgWriter(21, 3, svg);
+		t18870_h.appendLiteral("translate(");
+		t18870_h.appendFormattedDouble(x);
+		t18870_h.appendLiteral(", ");
+		t18870_h.appendFormattedDouble(y);
+		t18870_h.appendLiteral(") scale(");
+		t18870_h.appendFormattedDouble(24.0 / math.max(icon.width, icon.height));
+		t18870_h.appendLiteral(")");
+		svg.writeAttributeStringSvgValueHandler("transform", t18870_h);
 		svg.writeAttributeStringString("fill", "none");
-		List<ZenUmlIconPath?> t18704_a = icon.paths;
-		int t18705_o = 0;
-		int t18706_n = icon.paths.length;
-		for (int t18707_i = 0; t18707_i < t18706_n; t18707_i++) {
-			ZenUmlIconPath path = t18704_a[t18705_o + t18707_i]!;
+		List<ZenUmlIconPath?> t18871_a = icon.paths;
+		int t18872_o = 0;
+		int t18873_n = icon.paths.length;
+		for (int t18874_i = 0; t18874_i < t18873_n; t18874_i++) {
+			ZenUmlIconPath path = t18871_a[t18872_o + t18874_i]!;
 			{
 				svg.startElementString("path");
 				svg.writeAttributeStringString("d", path.d);
 				svg.writeAttributeStringString("stroke", "currentColor");
-				double? t18708_p;
-				if ((t18708_p = path.strokeWidth) != null) {
-					svg.writeAttributeStringDouble("stroke-width", t18708_p!);
+				double? t18875_p;
+				if ((t18875_p = path.strokeWidth) != null) {
+					svg.writeAttributeStringDouble("stroke-width", t18875_p!);
 				}
 				svg.endElement();
 			}
@@ -462,21 +462,21 @@ abstract final class ZenUmlRenderer {
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", filled ? "arrow-head" : "arrow-head arrow-open");
 		if (pointsLeft) {
-			SvgValueHandler t18709_h = SvgValueHandler.ofIntIntSvgWriter(26, 2, svg);
-			t18709_h.appendLiteral("translate(");
-			t18709_h.appendFormattedDouble(svgX + 7.0);
-			t18709_h.appendLiteral(", ");
-			t18709_h.appendFormattedDouble(svgY);
-			t18709_h.appendLiteral(") scale(-1, 1)");
-			svg.writeAttributeStringSvgValueHandler("transform", t18709_h);
+			SvgValueHandler t18876_h = SvgValueHandler.ofIntIntSvgWriter(26, 2, svg);
+			t18876_h.appendLiteral("translate(");
+			t18876_h.appendFormattedDouble(svgX + 7.0);
+			t18876_h.appendLiteral(", ");
+			t18876_h.appendFormattedDouble(svgY);
+			t18876_h.appendLiteral(") scale(-1, 1)");
+			svg.writeAttributeStringSvgValueHandler("transform", t18876_h);
 		} else {
-			SvgValueHandler t18710_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
-			t18710_h.appendLiteral("translate(");
-			t18710_h.appendFormattedDouble(svgX);
-			t18710_h.appendLiteral(", ");
-			t18710_h.appendFormattedDouble(svgY);
-			t18710_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("transform", t18710_h);
+			SvgValueHandler t18877_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
+			t18877_h.appendLiteral("translate(");
+			t18877_h.appendFormattedDouble(svgX);
+			t18877_h.appendLiteral(", ");
+			t18877_h.appendFormattedDouble(svgY);
+			t18877_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("transform", t18877_h);
 		}
 		svg.startElementString("path");
 		svg.writeAttributeStringString("d", filled ? "M1 1.25 L6.15 4.5 L1 7.75 Z" : "M1 1.25 L6.15 4.5 L1 7.75");
@@ -537,9 +537,9 @@ abstract final class ZenUmlRenderer {
 	}
 
 	static List<(String, double)> creationLabel(String label) {
-		String t18711_p;
-		if (((((label.length > 2) && (label.codeUnitAt(0) == 171)) && (label.codeUnitAt(label.length - 1) == 187)) && ((identical(t18711_p = label.substring(1, label.length - 1), t18711_p)) || true)) && (t18711_p != "create")) {
-			return <(String, double)>[("\u00ab", 0.0), (t18711_p, 4.0), ("\u00bb", 4.0)];
+		String t18878_p;
+		if (((((label.length > 2) && (label.codeUnitAt(0) == 171)) && (label.codeUnitAt(label.length - 1) == 187)) && ((identical(t18878_p = label.substring(1, label.length - 1), t18878_p)) || true)) && (t18878_p != "create")) {
+			return <(String, double)>[("\u00ab", 0.0), (t18878_p, 4.0), ("\u00bb", 4.0)];
 		}
 		return <(String, double)>[(label, 0.0)];
 	}
@@ -557,12 +557,12 @@ abstract final class ZenUmlRenderer {
 		svg.writeAttributeStringDouble("y", d.labelY);
 		svg.writeAttributeStringString("text-anchor", "middle");
 		svg.writeAttributeStringString("class", "message-label");
-		List<(String, double)> t18712_l = ZenUmlRenderer.creationLabel(c.message.label);
-		int t18713_n = t18712_l.length;
-		for (int t18714_i = 0; t18714_i < t18713_n; t18714_i++) {
-			(String, double) t18715_e = t18712_l[t18714_i];
-			String text = t18715_e.$1;
-			double dx = t18715_e.$2;
+		List<(String, double)> t18879_l = ZenUmlRenderer.creationLabel(c.message.label);
+		int t18880_n = t18879_l.length;
+		for (int t18881_i = 0; t18881_i < t18880_n; t18881_i++) {
+			(String, double) t18882_e = t18879_l[t18881_i];
+			String text = t18882_e.$1;
+			double dx = t18882_e.$2;
 			{
 				svg.startElementString("tspan");
 				if (dx != 0.0) {
@@ -579,19 +579,19 @@ abstract final class ZenUmlRenderer {
 
 	static void polyline(SvgWriter svg, String cls, double x1, double y1, double tipX, double tipY, double y2) {
 		svg.startElementString("polyline");
-		SvgValueHandler t18716_h = SvgValueHandler.ofIntIntSvgWriter(5, 6, svg);
-		t18716_h.appendFormattedDouble(x1);
-		t18716_h.appendLiteral(",");
-		t18716_h.appendFormattedDouble(y1);
-		t18716_h.appendLiteral(" ");
-		t18716_h.appendFormattedDouble(tipX);
-		t18716_h.appendLiteral(",");
-		t18716_h.appendFormattedDouble(tipY);
-		t18716_h.appendLiteral(" ");
-		t18716_h.appendFormattedDouble(x1);
-		t18716_h.appendLiteral(",");
-		t18716_h.appendFormattedDouble(y2);
-		svg.writeAttributeStringSvgValueHandler("points", t18716_h);
+		SvgValueHandler t18883_h = SvgValueHandler.ofIntIntSvgWriter(5, 6, svg);
+		t18883_h.appendFormattedDouble(x1);
+		t18883_h.appendLiteral(",");
+		t18883_h.appendFormattedDouble(y1);
+		t18883_h.appendLiteral(" ");
+		t18883_h.appendFormattedDouble(tipX);
+		t18883_h.appendLiteral(",");
+		t18883_h.appendFormattedDouble(tipY);
+		t18883_h.appendLiteral(" ");
+		t18883_h.appendFormattedDouble(x1);
+		t18883_h.appendLiteral(",");
+		t18883_h.appendFormattedDouble(y2);
+		svg.writeAttributeStringSvgValueHandler("points", t18883_h);
 		svg.writeAttributeStringString("fill", "none");
 		svg.writeAttributeStringString("stroke-linecap", "round");
 		svg.writeAttributeStringString("class", cls);
@@ -610,20 +610,20 @@ abstract final class ZenUmlRenderer {
 			svg.writeAttributeStringString("class", "return return-self");
 			double iconX = r.fromX + 4.0;
 			svg.startElementString("g");
-			SvgValueHandler t18717_h = SvgValueHandler.ofIntIntSvgWriter(20, 3, svg);
-			t18717_h.appendLiteral("translate(");
-			t18717_h.appendFormattedDouble(iconX);
-			t18717_h.appendLiteral(",");
-			t18717_h.appendFormattedDouble(r.y - 12.0);
-			t18717_h.appendLiteral(") scale(");
-			t18717_h.appendFormattedDouble(0.0234375);
-			t18717_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("transform", t18717_h);
-			List<String?> t18718_a = ZenUmlIcons.SelfReturn;
-			int t18719_o = 0;
-			int t18720_n = ZenUmlIcons.SelfReturn.length;
-			for (int t18721_i = 0; t18721_i < t18720_n; t18721_i++) {
-				String d = t18718_a[t18719_o + t18721_i]!;
+			SvgValueHandler t18884_h = SvgValueHandler.ofIntIntSvgWriter(20, 3, svg);
+			t18884_h.appendLiteral("translate(");
+			t18884_h.appendFormattedDouble(iconX);
+			t18884_h.appendLiteral(",");
+			t18884_h.appendFormattedDouble(r.y - 12.0);
+			t18884_h.appendLiteral(") scale(");
+			t18884_h.appendFormattedDouble(0.0234375);
+			t18884_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("transform", t18884_h);
+			List<String?> t18885_a = ZenUmlIcons.SelfReturn;
+			int t18886_o = 0;
+			int t18887_n = ZenUmlIcons.SelfReturn.length;
+			for (int t18888_i = 0; t18888_i < t18887_n; t18888_i++) {
+				String d = t18885_a[t18886_o + t18888_i]!;
 				{
 					svg.startElementString("path");
 					svg.writeAttributeStringString("d", d);
@@ -736,8 +736,8 @@ abstract final class ZenUmlRenderer {
 			} else {
 				svg.writeAttributeStringString("dy", "20");
 			}
-			Uint16List t18724_a = chars((c.lines[i].length > 0) ? c.lines[i] : " ");
-			svg.writeText(t18724_a, 0, t18724_a.length);
+			Uint16List t18891_a = chars((c.lines[i].length > 0) ? c.lines[i] : " ");
+			svg.writeText(t18891_a, 0, t18891_a.length);
 			svg.endElement();
 		}
 		svg.endElement();

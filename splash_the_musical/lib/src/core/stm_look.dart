@@ -26,19 +26,19 @@ final class StmLook implements IDiagramLook {
 		if (design == null) {
 			throw ArgumentError("ArgumentNullException: design");
 		}
-		String t18957_b = design.name;
-		if (t18957_b == null) {
+		String t19178_b = design.name;
+		if (t19178_b == null) {
 			throw ArgumentError("ArgumentNullException: design");
 		}
-		if ((t18957_b ?? "").isEmpty) {
+		if ((t19178_b ?? "").isEmpty) {
 			throw ArgumentError("ArgumentException: design");
 		}
-		LookPalette t18958_b = design.palette;
-		if (t18958_b == null) {
+		LookPalette t19179_b = design.palette;
+		if (t19179_b == null) {
 			throw ArgumentError("ArgumentNullException: design");
 		}
-		LookShape t18959_b = design.shape;
-		if (t18959_b == null) {
+		LookShape t19180_b = design.shape;
+		if (t19180_b == null) {
 			throw ArgumentError("ArgumentNullException: design");
 		}
 		StmLook.check(design.palette, design.shape);
@@ -51,15 +51,15 @@ final class StmLook implements IDiagramLook {
 		this._theme = StmLookLookTheme(name!, StmLook.themeVariables(design));
 		this._configDefaults = StmLook.defaults(name!, shape!);
 		this._classes = <LookClass>[StmLook.class_("idle", palette!.idle, 1.0, null), StmLook.class_("active", palette!.active, shape!.strokeWidth + 1.5, null), StmLook.class_("done", palette!.done, math.max(2.0, shape!.strokeWidth), null), StmLook.class_("blocked", palette!.blocked, math.max(2.0, shape!.strokeWidth), "6 4")];
-		LookOptions t18960_new = LookOptions();
-		t18960_new.opaqueEdgeLabels = true;
-		t18960_new.separateEdgeLabels = true;
-		t18960_new.cornerRadius = shape!.cornerRadius;
-		t18960_new.layeredSpacing = shape!.spacing;
-		t18960_new.compactOutput = true;
-		t18960_new.shadow = design.shadow;
-		t18960_new.sheen = design.sheen;
-		this._options = t18960_new;
+		LookOptions t19181_new = LookOptions();
+		t19181_new.opaqueEdgeLabels = true;
+		t19181_new.separateEdgeLabels = true;
+		t19181_new.cornerRadius = shape!.cornerRadius;
+		t19181_new.layeredSpacing = shape!.spacing;
+		t19181_new.compactOutput = true;
+		t19181_new.shadow = design.shadow;
+		t19181_new.sheen = design.sheen;
+		this._options = t19181_new;
 	}
 
 	static List<StmLook> get all {
@@ -74,30 +74,30 @@ final class StmLook implements IDiagramLook {
 		if (name == "calm") {
 			return LookDesign(name, StmLooks.calmLight, StmLooks.calmShape);
 		} else if (name == "calm-dark") {
-			LookDesign t18961_new = LookDesign(name, StmLooks.calmDark, StmLooks.calmShape);
-			t18961_new.dark = true;
-			return t18961_new;
+			LookDesign t19182_new = LookDesign(name, StmLooks.calmDark, StmLooks.calmShape);
+			t19182_new.dark = true;
+			return t19182_new;
 		} else if (name == "paper") {
 			return LookDesign(name, StmLooks.paperLight, StmLooks.paperShape);
 		} else if (name == "paper-dark") {
-			LookDesign t18962_new = LookDesign(name, StmLooks.paperDark, StmLooks.paperShape);
-			t18962_new.dark = true;
-			return t18962_new;
+			LookDesign t19183_new = LookDesign(name, StmLooks.paperDark, StmLooks.paperShape);
+			t19183_new.dark = true;
+			return t19183_new;
 		} else if (name == "soft") {
 			return LookDesign(name, StmLooks.softLight, StmLooks.softShape);
 		} else if (name == "soft-dark") {
-			LookDesign t18963_new = LookDesign(name, StmLooks.softDark, StmLooks.softShape);
-			t18963_new.dark = true;
-			return t18963_new;
+			LookDesign t19184_new = LookDesign(name, StmLooks.softDark, StmLooks.softShape);
+			t19184_new.dark = true;
+			return t19184_new;
 		} else if (name == "lift") {
 			{
 				LookShadow shadow = LookShadow(0.0, 3.0, 8.0, "#1e293b", 0.12);
 				shadow.activeColor = "#3b82f6";
 				shadow.activeOpacity = 0.35;
 				shadow.activeBlur = 9.0;
-				LookDesign t18964_new = LookDesign(name, StmLooks.liftLight, StmLooks.liftShape);
-				t18964_new.shadow = shadow;
-				return t18964_new;
+				LookDesign t19185_new = LookDesign(name, StmLooks.liftLight, StmLooks.liftShape);
+				t19185_new.shadow = shadow;
+				return t19185_new;
 			}
 		} else if (name == "studio") {
 			{
@@ -107,10 +107,10 @@ final class StmLook implements IDiagramLook {
 				shadow.activeBlur = 12.0;
 				LookSheen sheen = LookSheen(0.85, 0.0);
 				sheen.color = "#ffffff";
-				LookDesign t18965_new = LookDesign(name, StmLooks.studioLight, StmLooks.studioShape);
-				t18965_new.shadow = shadow;
-				t18965_new.sheen = sheen;
-				return t18965_new;
+				LookDesign t19186_new = LookDesign(name, StmLooks.studioLight, StmLooks.studioShape);
+				t19186_new.shadow = shadow;
+				t19186_new.sheen = sheen;
+				return t19186_new;
 			}
 		} else if (name == "midnight") {
 			{
@@ -120,11 +120,11 @@ final class StmLook implements IDiagramLook {
 				shadow.activeBlur = 12.0;
 				LookSheen sheen = LookSheen(0.1, 0.0);
 				sheen.color = "#ffffff";
-				LookDesign t18966_new = LookDesign(name, StmLooks.midnightDark, StmLooks.midnightShape);
-				t18966_new.dark = true;
-				t18966_new.shadow = shadow;
-				t18966_new.sheen = sheen;
-				return t18966_new;
+				LookDesign t19187_new = LookDesign(name, StmLooks.midnightDark, StmLooks.midnightShape);
+				t19187_new.dark = true;
+				t19187_new.shadow = shadow;
+				t19187_new.sheen = sheen;
+				return t19187_new;
 			}
 		} else if (name == "neon") {
 			{
@@ -135,11 +135,11 @@ final class StmLook implements IDiagramLook {
 				LookSheen sheen = LookSheen(0.3, 0.04);
 				sheen.color = "#c084fc";
 				sheen.bottomColor = "#22d3ee";
-				LookDesign t18967_new = LookDesign(name, StmLooks.neonDark, StmLooks.neonShape);
-				t18967_new.dark = true;
-				t18967_new.shadow = shadow;
-				t18967_new.sheen = sheen;
-				return t18967_new;
+				LookDesign t19188_new = LookDesign(name, StmLooks.neonDark, StmLooks.neonShape);
+				t19188_new.dark = true;
+				t19188_new.shadow = shadow;
+				t19188_new.sheen = sheen;
+				return t19188_new;
 			}
 		} else {
 			throw ArgumentError("ArgumentOutOfRangeException: name");
@@ -185,12 +185,12 @@ final class StmLook implements IDiagramLook {
 	}
 
 	static void check(LookPalette palette, LookShape shape) {
-		List<(String, String)> t18968_l = palette.colors();
-		int t18969_n = t18968_l.length;
-		for (int t18970_i = 0; t18970_i < t18969_n; t18970_i++) {
-			(String, String) t18971_e = t18968_l[t18970_i];
-			String name = t18971_e.$1;
-			String color = t18971_e.$2;
+		List<(String, String)> t19189_l = palette.colors();
+		int t19190_n = t19189_l.length;
+		for (int t19191_i = 0; t19191_i < t19190_n; t19191_i++) {
+			(String, String) t19192_e = t19189_l[t19191_i];
+			String name = t19192_e.$1;
+			String color = t19192_e.$2;
 			{
 				if (color! == null) {
 					throw ArgumentError("ArgumentNullException");
@@ -222,9 +222,9 @@ final class StmLook implements IDiagramLook {
 	static CssStyleRule rule(String selector, List<(String, String)?> declarations) {
 		List<CssDeclaration?> parsed = List<CssDeclaration?>.filled(declarations.length, null);
 		for (int i = 0; i < parsed.length; i++) {
-			(String, String) t18973_t = declarations[i]!;
-			String declaration_1 = t18973_t.$1;
-			String declaration_2 = t18973_t.$2;
+			(String, String) t19194_t = declarations[i]!;
+			String declaration_1 = t19194_t.$1;
+			String declaration_2 = t19194_t.$2;
 			parsed[i] = CssDeclaration.fromThemeStringStringBool(declaration_1, declaration_2, false);
 		}
 		return CssStyleRule.ofCssSelectorCssDeclarationSpan(CssSelector.parse(selector), parsed, 0, parsed.length);
@@ -322,12 +322,12 @@ final class StmLook implements IDiagramLook {
 
 	static MermaidValue mapping(List<(String, MermaidValue)?> entries) {
 		Map<String, MermaidValue> mapping = <String, MermaidValue>{};
-		List<(String, MermaidValue)?> t18974_l = entries;
-		int t18975_n = t18974_l.length;
-		for (int t18976_i = 0; t18976_i < t18975_n; t18976_i++) {
-			(String, MermaidValue) t18977_e = t18974_l[t18976_i]!;
-			String key = t18977_e.$1;
-			MermaidValue value = t18977_e.$2;
+		List<(String, MermaidValue)?> t19195_l = entries;
+		int t19196_n = t19195_l.length;
+		for (int t19197_i = 0; t19197_i < t19196_n; t19197_i++) {
+			(String, MermaidValue) t19198_e = t19195_l[t19197_i]!;
+			String key = t19198_e.$1;
+			MermaidValue value = t19198_e.$2;
 			{
 				mapping[key!] = value!;
 			}

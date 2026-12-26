@@ -36,24 +36,24 @@ final class RoughPathData implements ISvgValue {
 
 	bool tryFormat(Uint16List destination_a, int destination_o, int destination_n, Int32List written) {
 		SvgText text = SvgText.ofCharSpan(destination_a, destination_o, destination_n);
-		List<RoughOp> t21131_l = this.drawing.ops;
-		int t21132_n = t21131_l.length;
-		for (int t21133_i = 0; t21133_i < t21132_n; t21133_i++) {
-			RoughOp item = t21131_l[t21133_i];
+		List<RoughOp> t22077_l = this.drawing.ops;
+		int t22078_n = t22077_l.length;
+		for (int t22079_i = 0; t22079_i < t22078_n; t22079_i++) {
+			RoughOp item = t22077_l[t22079_i];
 			{
 				this.check.tick();
 				this.budget.path(text.length);
 				if (text.overflowed) {
 					break;
 				}
-				int t21134_s = item.kind;
-				if (t21134_s == 0) {
+				int t22080_s = item.kind;
+				if (t22080_s == 0) {
 					text.appendCharSpan(chars("M"), 0, 1);
 					text.appendDouble(item.x);
 					text.appendCharSpan(chars(" "), 0, 1);
 					text.appendDouble(item.y);
 					text.appendCharSpan(chars(" "), 0, 1);
-				} else if (t21134_s == 1) {
+				} else if (t22080_s == 1) {
 					text.appendCharSpan(chars("C"), 0, 1);
 					text.appendDouble(item.x1);
 					text.appendCharSpan(chars(" "), 0, 1);
@@ -67,7 +67,7 @@ final class RoughPathData implements ISvgValue {
 					text.appendCharSpan(chars(" "), 0, 1);
 					text.appendDouble(item.y);
 					text.appendCharSpan(chars(" "), 0, 1);
-				} else if (t21134_s == 2) {
+				} else if (t22080_s == 2) {
 					text.appendCharSpan(chars("L"), 0, 1);
 					text.appendDouble(item.x);
 					text.appendCharSpan(chars(" "), 0, 1);

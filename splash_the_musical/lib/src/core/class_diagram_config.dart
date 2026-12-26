@@ -43,23 +43,23 @@ final class ClassDiagramConfig {
 
 	static ClassDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		ClassDiagramConfig t5988_new = ClassDiagramConfig();
-		t5988_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5988_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5988_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5988_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5988_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5988_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
-		t5988_new.arrowMarkerAbsolute = ConfigValues.readBoolean(mapping.getItem("arrowMarkerAbsolute"));
-		t5988_new.dividerMargin = ConfigValues.readNumber(mapping.getItem("dividerMargin"));
-		t5988_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
-		t5988_new.textHeight = ConfigValues.readNumber(mapping.getItem("textHeight"));
-		t5988_new.nodeSpacing = ConfigValues.readNumber(mapping.getItem("nodeSpacing"));
-		t5988_new.rankSpacing = ConfigValues.readNumber(mapping.getItem("rankSpacing"));
-		t5988_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
-		t5988_new.htmlLabels = ConfigValues.readBoolean(mapping.getItem("htmlLabels"));
-		t5988_new.hideEmptyMembersBox = ConfigValues.readBoolean(mapping.getItem("hideEmptyMembersBox"));
-		t5988_new.hierarchicalNamespaces = ConfigValues.readBoolean(mapping.getItem("hierarchicalNamespaces"));
-		return t5988_new;
+		ClassDiagramConfig t6028_new = ClassDiagramConfig();
+		t6028_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6028_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6028_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6028_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6028_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6028_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
+		t6028_new.arrowMarkerAbsolute = ConfigValues.readBoolean(mapping.getItem("arrowMarkerAbsolute"));
+		t6028_new.dividerMargin = ConfigValues.readNumber(mapping.getItem("dividerMargin"));
+		t6028_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
+		t6028_new.textHeight = ConfigValues.readNumber(mapping.getItem("textHeight"));
+		t6028_new.nodeSpacing = ConfigValues.readNumber(mapping.getItem("nodeSpacing"));
+		t6028_new.rankSpacing = ConfigValues.readNumber(mapping.getItem("rankSpacing"));
+		t6028_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
+		t6028_new.htmlLabels = ConfigValues.readBoolean(mapping.getItem("htmlLabels"));
+		t6028_new.hideEmptyMembersBox = ConfigValues.readBoolean(mapping.getItem("hideEmptyMembersBox"));
+		t6028_new.hierarchicalNamespaces = ConfigValues.readBoolean(mapping.getItem("hierarchicalNamespaces"));
+		return t6028_new;
 	}
 }

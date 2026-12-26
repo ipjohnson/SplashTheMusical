@@ -21,12 +21,12 @@ abstract final class XyChartAnimation {
 		List<(ScopeElement, double)> valued = <(ScopeElement, double)>[];
 		List<ScopeElement> valuedFn(double? value) {
 			List<ScopeElement> matching = <ScopeElement>[];
-			List<(ScopeElement, double)> t17722_l = valued;
-			int t17723_n = t17722_l.length;
-			for (int t17724_i = 0; t17724_i < t17723_n; t17724_i++) {
-				(ScopeElement, double) t17725_e = t17722_l[t17724_i];
-				ScopeElement bar = t17725_e.$1;
-				double number = t17725_e.$2;
+			List<(ScopeElement, double)> t17889_l = valued;
+			int t17890_n = t17889_l.length;
+			for (int t17891_i = 0; t17891_i < t17890_n; t17891_i++) {
+				(ScopeElement, double) t17892_e = t17889_l[t17891_i];
+				ScopeElement bar = t17892_e.$1;
+				double number = t17892_e.$2;
 				{
 					if ((value != null) && (number == value!)) {
 						matching.add(bar!);
@@ -37,21 +37,21 @@ abstract final class XyChartAnimation {
 		}
 		int bars = 0;
 		int lines = 0;
-		List<XyChartDbPlot> t17726_l = db.plots;
-		int t17727_n = t17726_l.length;
-		for (int t17728_i = 0; t17728_i < t17727_n; t17728_i++) {
-			XyChartDbPlot plot = t17726_l[t17728_i];
+		List<XyChartDbPlot> t17893_l = db.plots;
+		int t17894_n = t17893_l.length;
+		for (int t17895_i = 0; t17895_i < t17894_n; t17895_i++) {
+			XyChartDbPlot plot = t17893_l[t17895_i];
 			{
 				if (plot.kind == 0) {
 					elements.add(("line:", ScopeElement(AnimationElement.ofStringAnimationElementKind(XyChartAnimation.lineId(lines++), 0), null, plot.title, null, null, <String>[])));
 					continue;
 				}
-				List<(String, double?)> t17729_l = plot.data;
-				int t17730_n = t17729_l.length;
-				for (int t17731_i = 0; t17731_i < t17730_n; t17731_i++) {
-					(String, double?) t17732_e = t17729_l[t17731_i];
-					String category = t17732_e.$1;
-					double? value = t17732_e.$2;
+				List<(String, double?)> t17896_l = plot.data;
+				int t17897_n = t17896_l.length;
+				for (int t17898_i = 0; t17898_i < t17897_n; t17898_i++) {
+					(String, double?) t17899_e = t17896_l[t17898_i];
+					String category = t17899_e.$1;
+					double? value = t17899_e.$2;
 					{
 						ScopeElement element = ScopeElement(AnimationElement.ofStringAnimationElementKind(XyChartAnimation.barId(bars++), 0), null, category!, null, null, <String>[]);
 						elements.add(("bar:", element));
@@ -65,11 +65,11 @@ abstract final class XyChartAnimation {
 		}
 		double? lowest = null;
 		double? highest = null;
-		List<(ScopeElement, double)> t17733_l = valued;
-		int t17734_n = t17733_l.length;
-		for (int t17735_i = 0; t17735_i < t17734_n; t17735_i++) {
-			(ScopeElement, double) t17736_e = t17733_l[t17735_i];
-			double number = t17736_e.$2;
+		List<(ScopeElement, double)> t17900_l = valued;
+		int t17901_n = t17900_l.length;
+		for (int t17902_i = 0; t17902_i < t17901_n; t17902_i++) {
+			(ScopeElement, double) t17903_e = t17900_l[t17902_i];
+			double number = t17903_e.$2;
 			{
 				if ((lowest == null) || ((lowest != null) && (number < lowest!))) {
 					lowest = number;
@@ -84,10 +84,10 @@ abstract final class XyChartAnimation {
 
 	static ShapeBounds box(XyChartLayout layout, String id) {
 		ShapeBounds box = ShapeBounds.none;
-		List<XyChartShape> t17737_l = layout.shapes;
-		int t17738_n = t17737_l.length;
-		for (int t17739_i = 0; t17739_i < t17738_n; t17739_i++) {
-			XyChartShape shape = t17737_l[t17739_i];
+		List<XyChartShape> t17904_l = layout.shapes;
+		int t17905_n = t17904_l.length;
+		for (int t17906_i = 0; t17906_i < t17905_n; t17906_i++) {
+			XyChartShape shape = t17904_l[t17906_i];
 			{
 				for (int i = 0; i < shape.owners.length; i++) {
 					if (shape.owners[i] != id) {
@@ -98,25 +98,25 @@ abstract final class XyChartAnimation {
 						box = box.union(ShapeBounds.ofDoubleDoubleDoubleDouble(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height));
 						continue;
 					}
-					List<XyChartPath> t17740_l = shape.paths;
-					int t17741_n = t17740_l.length;
-					for (int t17742_i = 0; t17742_i < t17741_n; t17742_i++) {
-						XyChartPath path = t17740_l[t17742_i];
+					List<XyChartPath> t17907_l = shape.paths;
+					int t17908_n = t17907_l.length;
+					for (int t17909_i = 0; t17909_i < t17908_n; t17909_i++) {
+						XyChartPath path = t17907_l[t17909_i];
 						{
-							List<PathPoint> t17743_l = path.points;
-							int t17744_n = t17743_l.length;
-							for (int t17745_i = 0; t17745_i < t17744_n; t17745_i++) {
-								PathPoint point = t17743_l[t17745_i];
+							List<PathPoint> t17910_l = path.points;
+							int t17911_n = t17910_l.length;
+							for (int t17912_i = 0; t17912_i < t17911_n; t17912_i++) {
+								PathPoint point = t17910_l[t17912_i];
 								{
 									box = box.add(point.x, point.y);
 								}
 							}
 						}
 					}
-					List<XyChartText> t17746_l = shape.texts;
-					int t17747_n = t17746_l.length;
-					for (int t17748_i = 0; t17748_i < t17747_n; t17748_i++) {
-						XyChartText text = t17746_l[t17748_i];
+					List<XyChartText> t17913_l = shape.texts;
+					int t17914_n = t17913_l.length;
+					for (int t17915_i = 0; t17915_i < t17914_n; t17915_i++) {
+						XyChartText text = t17913_l[t17915_i];
 						{
 							box = box.add(text.x, text.y);
 						}

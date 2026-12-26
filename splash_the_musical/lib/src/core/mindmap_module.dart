@@ -69,7 +69,7 @@ final class MindmapModule extends DiagramModule<MindmapDocument, MindmapLayout> 
 	}
 
 	@override
-	MindmapDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	MindmapDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

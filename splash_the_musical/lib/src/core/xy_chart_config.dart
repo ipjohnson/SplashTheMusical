@@ -49,26 +49,26 @@ final class XYChartConfig {
 
 	static XYChartConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		XYChartConfig t6019_new = XYChartConfig();
-		t6019_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6019_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6019_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6019_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6019_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6019_new.width = ConfigValues.readNumber(mapping.getItem("width"));
-		t6019_new.height = ConfigValues.readNumber(mapping.getItem("height"));
-		t6019_new.titleFontSize = ConfigValues.readNumber(mapping.getItem("titleFontSize"));
-		t6019_new.titlePadding = ConfigValues.readNumber(mapping.getItem("titlePadding"));
-		t6019_new.showDataLabel = ConfigValues.readBoolean(mapping.getItem("showDataLabel"));
-		t6019_new.showDataLabelOutsideBar = ConfigValues.readBoolean(mapping.getItem("showDataLabelOutsideBar"));
-		t6019_new.showTitle = ConfigValues.readBoolean(mapping.getItem("showTitle"));
-		t6019_new.showLegend = ConfigValues.readBoolean(mapping.getItem("showLegend"));
-		t6019_new.legendFontSize = ConfigValues.readNumber(mapping.getItem("legendFontSize"));
-		t6019_new.legendPadding = ConfigValues.readNumber(mapping.getItem("legendPadding"));
-		t6019_new.xAxis = XYChartAxisConfig.fromValue(mapping.getItem("xAxis"));
-		t6019_new.yAxis = XYChartAxisConfig.fromValue(mapping.getItem("yAxis"));
-		t6019_new.chartOrientation = ConfigValues.readString(mapping.getItem("chartOrientation"));
-		t6019_new.plotReservedSpacePercent = ConfigValues.readNumber(mapping.getItem("plotReservedSpacePercent"));
-		return t6019_new;
+		XYChartConfig t6059_new = XYChartConfig();
+		t6059_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6059_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6059_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6059_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6059_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6059_new.width = ConfigValues.readNumber(mapping.getItem("width"));
+		t6059_new.height = ConfigValues.readNumber(mapping.getItem("height"));
+		t6059_new.titleFontSize = ConfigValues.readNumber(mapping.getItem("titleFontSize"));
+		t6059_new.titlePadding = ConfigValues.readNumber(mapping.getItem("titlePadding"));
+		t6059_new.showDataLabel = ConfigValues.readBoolean(mapping.getItem("showDataLabel"));
+		t6059_new.showDataLabelOutsideBar = ConfigValues.readBoolean(mapping.getItem("showDataLabelOutsideBar"));
+		t6059_new.showTitle = ConfigValues.readBoolean(mapping.getItem("showTitle"));
+		t6059_new.showLegend = ConfigValues.readBoolean(mapping.getItem("showLegend"));
+		t6059_new.legendFontSize = ConfigValues.readNumber(mapping.getItem("legendFontSize"));
+		t6059_new.legendPadding = ConfigValues.readNumber(mapping.getItem("legendPadding"));
+		t6059_new.xAxis = XYChartAxisConfig.fromValue(mapping.getItem("xAxis"));
+		t6059_new.yAxis = XYChartAxisConfig.fromValue(mapping.getItem("yAxis"));
+		t6059_new.chartOrientation = ConfigValues.readString(mapping.getItem("chartOrientation"));
+		t6059_new.plotReservedSpacePercent = ConfigValues.readNumber(mapping.getItem("plotReservedSpacePercent"));
+		return t6059_new;
 	}
 }

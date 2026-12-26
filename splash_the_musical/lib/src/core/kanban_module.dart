@@ -71,7 +71,7 @@ final class KanbanModule extends DiagramModule<KanbanDocument, KanbanLayout> {
 	}
 
 	@override
-	KanbanDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	KanbanDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

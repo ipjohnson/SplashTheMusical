@@ -8,11 +8,11 @@ final class RadarLexer {
 	int _source_n = 0;
 
 	RadarLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t13769_o = source_o;
-		int t13770_n = source_n;
+		int t13938_o = source_o;
+		int t13939_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t13769_o;
-		this._source_n = t13770_n;
+		this._source_o = t13938_o;
+		this._source_n = t13939_n;
 	}
 
 	RadarLexer();
@@ -35,9 +35,9 @@ final class RadarLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t13771_p;
-				if ((t13771_p = kind[0]) != null) {
-					tokens.add(RadarToken.ofRadarTokenKindIntInt(t13771_p!, at, length[0]));
+				int? t13940_p;
+				if ((t13940_p = kind[0]) != null) {
+					tokens.add(RadarToken.ofRadarTokenKindIntInt(t13940_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -47,9 +47,9 @@ final class RadarLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t13772_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t13772_t.$1;
-				int column = t13772_t.$2;
+				(int, int) t13941_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t13941_t.$1;
+				int column = t13941_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -115,8 +115,8 @@ final class RadarLexer {
 			kind[0] = 22;
 			return true;
 		}
-		int t13773_p;
-		if (((t13773_p = text_a[text_o]) == 10) || (t13773_p == 13)) {
+		int t13942_p;
+		if (((t13942_p = text_a[text_o]) == 10) || (t13942_p == 13)) {
 			kind[0] = 23;
 			length[0] = CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("\r\n"), 0, 2) ? 2 : 1;
 			return true;
@@ -129,10 +129,10 @@ final class RadarLexer {
 	}
 
 	static bool keyword(Uint16List text_a, int text_o, int text_n, Int32List kind, Int32List length) {
-		int t13774_s;
-		kind[0] = (((t13774_s = text_a[text_o]) == 114) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("radar-beta:"), 0, 11)) ? 0 : (((t13774_s == 114) && (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("radar-beta"), 0, 10) && RadarLexer.atSpaceOrComment(text_a, text_o + "radar-beta".length, text_n - "radar-beta".length))) ? 1 : (((t13774_s == 115) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("showLegend"), 0, 10)) ? 2 : (((t13774_s == 103) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("graticule"), 0, 9)) ? 3 : (((t13774_s == 99) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("curve"), 0, 5)) ? 4 : (((t13774_s == 116) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("ticks"), 0, 5)) ? 5 : (((t13774_s == 97) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("axis"), 0, 4)) ? 6 : (((t13774_s == 109) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("max"), 0, 3)) ? 7 : (((t13774_s == 109) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("min"), 0, 3)) ? 8 : ((t13774_s == 58) ? 9 : ((t13774_s == 44) ? 10 : ((t13774_s == 91) ? 11 : ((t13774_s == 93) ? 12 : ((t13774_s == 123) ? 13 : ((t13774_s == 125) ? 14 : 24))))))))))))));
-		int t13775_s;
-		length[0] = ((t13775_s = kind[0]) == 24) ? 0 : ((t13775_s == 0) ? "radar-beta:".length : ((t13775_s == 1) ? "radar-beta".length : ((t13775_s == 2) ? "showLegend".length : ((t13775_s == 3) ? "graticule".length : (((t13775_s == 4) || (t13775_s == 5)) ? 5 : ((t13775_s == 6) ? 4 : (((t13775_s == 7) || (t13775_s == 8)) ? 3 : 1)))))));
+		int t13943_s;
+		kind[0] = (((t13943_s = text_a[text_o]) == 114) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("radar-beta:"), 0, 11)) ? 0 : (((t13943_s == 114) && (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("radar-beta"), 0, 10) && RadarLexer.atSpaceOrComment(text_a, text_o + "radar-beta".length, text_n - "radar-beta".length))) ? 1 : (((t13943_s == 115) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("showLegend"), 0, 10)) ? 2 : (((t13943_s == 103) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("graticule"), 0, 9)) ? 3 : (((t13943_s == 99) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("curve"), 0, 5)) ? 4 : (((t13943_s == 116) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("ticks"), 0, 5)) ? 5 : (((t13943_s == 97) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("axis"), 0, 4)) ? 6 : (((t13943_s == 109) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("max"), 0, 3)) ? 7 : (((t13943_s == 109) && CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("min"), 0, 3)) ? 8 : ((t13943_s == 58) ? 9 : ((t13943_s == 44) ? 10 : ((t13943_s == 91) ? 11 : ((t13943_s == 93) ? 12 : ((t13943_s == 123) ? 13 : ((t13943_s == 125) ? 14 : 24))))))))))))));
+		int t13944_s;
+		length[0] = ((t13944_s = kind[0]) == 24) ? 0 : ((t13944_s == 0) ? "radar-beta:".length : ((t13944_s == 1) ? "radar-beta".length : ((t13944_s == 2) ? "showLegend".length : ((t13944_s == 3) ? "graticule".length : (((t13944_s == 4) || (t13944_s == 5)) ? 5 : ((t13944_s == 6) ? 4 : (((t13944_s == 7) || (t13944_s == 8)) ? 3 : 1)))))));
 		return length[0] > 0;
 	}
 
@@ -146,8 +146,8 @@ final class RadarLexer {
 
 	static int indent(Uint16List text_a, int text_o, int text_n) {
 		int indent = 0;
-		int t13776_p;
-		while ((indent < text_n) && (((t13776_p = text_a[text_o + indent]) == 32) || (t13776_p == 9))) {
+		int t13945_p;
+		while ((indent < text_n) && (((t13945_p = text_a[text_o + indent]) == 32) || (t13945_p == 9))) {
 			indent++;
 		}
 		return indent;

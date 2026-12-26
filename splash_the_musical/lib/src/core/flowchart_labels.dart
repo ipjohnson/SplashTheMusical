@@ -24,7 +24,7 @@ abstract final class FlowchartLabels {
 		if (!htmlLabels) {
 			return FlowchartLabels.svgText(FlowchartLabels.svgLines(label, type));
 		}
-		int t10307_b = label.length + 8;
+		int t10176_b = label.length + 8;
 		StringBuffer html = StringBuffer();
 		FlowchartLabels.withHtmlEntities(chars(label), 0, label.length, html);
 		String text = html.toString();
@@ -39,12 +39,12 @@ abstract final class FlowchartLabels {
 		text = html.toString();
 		(html..clear());
 		FlowchartLabels.replaceIcons(chars(text), 0, text.length, html, icons);
-		Uint16List t10308_a = chars(html.toString());
-		return FlowchartLabels.htmlText(t10308_a, 0, t10308_a.length);
+		Uint16List t10177_a = chars(html.toString());
+		return FlowchartLabels.htmlText(t10177_a, 0, t10177_a.length);
 	}
 
 	static List<List<LabelRun>> svgLines(String label, int type) {
-		int t10309_b = label.length + 8;
+		int t10178_b = label.length + 8;
 		StringBuffer html = StringBuffer();
 		FlowchartLabels.withHtmlEntities(chars(label), 0, label.length, html);
 		String entities = html.toString();
@@ -64,13 +64,13 @@ abstract final class FlowchartLabels {
 			}
 			List<LabelRun> words = <LabelRun>[];
 			if (markdown) {
-				List<(String, bool, bool)> t10310_l = FlowchartLabelText.markdownRuns(String.fromCharCodes(span_a, span_o + lineStart, (span_o + lineStart) + (i - lineStart)));
-				int t10311_n = t10310_l.length;
-				for (int t10312_i = 0; t10312_i < t10311_n; t10312_i++) {
-					(String, bool, bool) t10313_e = t10310_l[t10312_i];
-					String run = t10313_e.$1;
-					bool bold = t10313_e.$2;
-					bool italic = t10313_e.$3;
+				List<(String, bool, bool)> t10179_l = FlowchartLabelText.markdownRuns(String.fromCharCodes(span_a, span_o + lineStart, (span_o + lineStart) + (i - lineStart)));
+				int t10180_n = t10179_l.length;
+				for (int t10181_i = 0; t10181_i < t10180_n; t10181_i++) {
+					(String, bool, bool) t10182_e = t10179_l[t10181_i];
+					String run = t10182_e.$1;
+					bool bold = t10182_e.$2;
+					bool italic = t10182_e.$3;
 					{
 						FlowchartLabels.spaceSeparatedWords(chars(run!), 0, run!.length, bold, italic, words);
 					}
@@ -79,10 +79,10 @@ abstract final class FlowchartLabels {
 					lines.add(words);
 				}
 			} else {
-				int t10314_p = CharSpan.trimCharSpan(span_a, span_o + lineStart, i - lineStart);
-				int t10315_o = t10314_p ~/ 67108864;
-				int t10316_n = t10314_p % 67108864;
-				FlowchartLabels.words(span_a, t10315_o, t10316_n, words);
+				int t10183_p = CharSpan.trimCharSpan(span_a, span_o + lineStart, i - lineStart);
+				int t10184_o = t10183_p ~/ 67108864;
+				int t10185_n = t10183_p % 67108864;
+				FlowchartLabels.words(span_a, t10184_o, t10185_n, words);
 				lines.add(words);
 			}
 			i += math.max(breakLength, 1) - 1;
@@ -92,19 +92,19 @@ abstract final class FlowchartLabels {
 	}
 
 	static String htmlTextOf(String label) {
-		int t10317_b = label.length + 8;
+		int t10186_b = label.length + 8;
 		StringBuffer html = StringBuffer();
 		FlowchartLabels.withHtmlEntities(chars(label), 0, label.length, html);
-		Uint16List t10318_a = chars(html.toString());
-		return FlowchartLabels.htmlText(t10318_a, 0, t10318_a.length);
+		Uint16List t10187_a = chars(html.toString());
+		return FlowchartLabels.htmlText(t10187_a, 0, t10187_a.length);
 	}
 
 	static String svgText(List<List<LabelRun>> lines) {
 		StringBuffer output = StringBuffer();
-		List<List<LabelRun>> t10319_l = lines;
-		int t10320_n = t10319_l.length;
-		for (int t10321_i = 0; t10321_i < t10320_n; t10321_i++) {
-			List<LabelRun> line = t10319_l[t10321_i];
+		List<List<LabelRun>> t10188_l = lines;
+		int t10189_n = t10188_l.length;
+		for (int t10190_i = 0; t10190_i < t10189_n; t10190_i++) {
+			List<LabelRun> line = t10188_l[t10190_i];
 			{
 				for (int i = 0; i < line.length; i++) {
 					if (i > 0) {
@@ -139,18 +139,18 @@ abstract final class FlowchartLabels {
 		int i = 0;
 		while (i < line_n) {
 			int end;
-			int t10322_p = 0;
-			if ((line_a[line_o + i] == 60) && ((t10322_p = SpanIndexOf.indexOfCharSpanChar(line_a, line_o + (i + 1), line_n - (i + 1), 62)) > 0)) {
-				end = ((i + 1) + t10322_p) + 1;
+			int t10191_p = 0;
+			if ((line_a[line_o + i] == 60) && ((t10191_p = SpanIndexOf.indexOfCharSpanChar(line_a, line_o + (i + 1), line_n - (i + 1), 62)) > 0)) {
+				end = ((i + 1) + t10191_p) + 1;
 			} else {
-				int t10323_p = 0;
-				if (CharIsWhiteSpace.isWhiteSpace(line_a[line_o + i]) || (((t10323_p = line_a[line_o + i]) == 60) || (t10323_p == 62))) {
+				int t10192_p = 0;
+				if (CharIsWhiteSpace.isWhiteSpace(line_a[line_o + i]) || (((t10192_p = line_a[line_o + i]) == 60) || (t10192_p == 62))) {
 					i++;
 					continue;
 				} else {
 					end = i;
-					int t10324_p;
-					while (((end < line_n) && (!CharIsWhiteSpace.isWhiteSpace(line_a[line_o + end]))) && (!(((t10324_p = line_a[line_o + end]) == 60) || (t10324_p == 62)))) {
+					int t10193_p;
+					while (((end < line_n) && (!CharIsWhiteSpace.isWhiteSpace(line_a[line_o + end]))) && (!(((t10193_p = line_a[line_o + end]) == 60) || (t10193_p == 62)))) {
 						end++;
 					}
 				}
@@ -161,16 +161,16 @@ abstract final class FlowchartLabels {
 	}
 
 	static void spaceSeparatedWords(Uint16List text_a, int text_o, int text_n, bool bold, bool italic, List<LabelRun> output) {
-		Uint16List t10325_a = text_a;
-		int t10326_o = text_o;
-		int t10327_n = text_n;
-		int t10328_c = 32;
-		int t10329_s = 0;
-		int t10330_e = CharSpan.splitEnd(t10325_a, t10326_o, t10327_n, t10329_s, t10328_c);
-		for (; t10329_s <= t10327_n; t10329_s = t10330_e + 1, t10330_e = CharSpan.splitEnd(t10325_a, t10326_o, t10327_n, t10329_s, t10328_c)) {
+		Uint16List t10194_a = text_a;
+		int t10195_o = text_o;
+		int t10196_n = text_n;
+		int t10197_c = 32;
+		int t10198_s = 0;
+		int t10199_e = CharSpan.splitEnd(t10194_a, t10195_o, t10196_n, t10198_s, t10197_c);
+		for (; t10198_s <= t10196_n; t10198_s = t10199_e + 1, t10199_e = CharSpan.splitEnd(t10194_a, t10195_o, t10196_n, t10198_s, t10197_c)) {
 			{
-				if (t10330_e > t10329_s) {
-					output.add(LabelRun.ofStringBoolBool(FlowchartLabels.decodeSvgWord(text_a, text_o + t10329_s, t10330_e - t10329_s), bold, italic));
+				if (t10199_e > t10198_s) {
+					output.add(LabelRun.ofStringBoolBool(FlowchartLabels.decodeSvgWord(text_a, text_o + t10198_s, t10199_e - t10198_s), bold, italic));
 				}
 			}
 		}
@@ -184,7 +184,7 @@ abstract final class FlowchartLabels {
 		if (!text.contains(String.fromCharCode(60))) {
 			return text;
 		}
-		int t10331_b = text.length;
+		int t10200_b = text.length;
 		StringBuffer output = StringBuffer();
 		FlowchartLabels.sanitize(chars(text), 0, text.length, output, removed);
 		return output.toString();
@@ -196,10 +196,10 @@ abstract final class FlowchartLabels {
 
 	static void sanitize(Uint16List html_a, int html_o, int html_n, StringBuffer output, List<Range>? removed) {
 		void escaped(String text, StringBuffer output) {
-			String t10332_l = text;
-			int t10333_n = t10332_l.length;
-			for (int t10334_i = 0; t10334_i < t10333_n; t10334_i++) {
-				int c = t10332_l.codeUnitAt(t10334_i);
+			String t10201_l = text;
+			int t10202_n = t10201_l.length;
+			for (int t10203_i = 0; t10203_i < t10202_n; t10203_i++) {
+				int c = t10201_l.codeUnitAt(t10203_i);
 				{
 					if (c == 38) {
 						(output..write("&amp;" ?? ""));
@@ -250,11 +250,11 @@ abstract final class FlowchartLabels {
 				break;
 			}
 			if (tag.kind == 2) {
-				int t10338_p = tag.name(html_a, html_o, html_n);
-				Uint16List t10335_a = html_a;
-				int t10336_o = t10338_p ~/ 67108864;
-				int t10337_n = t10338_p % 67108864;
-				int end = FlowchartLabels.skipElement(html_a, html_o, html_n, tag.end + 1, t10335_a, t10336_o, t10337_n);
+				int t10207_p = tag.name(html_a, html_o, html_n);
+				Uint16List t10204_a = html_a;
+				int t10205_o = t10207_p ~/ 67108864;
+				int t10206_n = t10207_p % 67108864;
+				int end = FlowchartLabels.skipElement(html_a, html_o, html_n, tag.end + 1, t10204_a, t10205_o, t10206_n);
 				if (removing[0] == 0) {
 					if (removed != null) {
 						removed!.add(Range.ofIndexIndex(Index.ofIntBool(i, false), Index.ofIntBool(end, false)));
@@ -266,11 +266,11 @@ abstract final class FlowchartLabels {
 			int removingBefore = removing[0];
 			int written = output.length;
 			if (tag.kind == 1) {
-				int t10342_p = tag.name(html_a, html_o, html_n);
-				Uint16List t10339_a = html_a;
-				int t10340_o = t10342_p ~/ 67108864;
-				int t10341_n = t10342_p % 67108864;
-				String name = InvariantCase.toLowerInvariantString(String.fromCharCodes(t10339_a, t10340_o, t10340_o + t10341_n));
+				int t10211_p = tag.name(html_a, html_o, html_n);
+				Uint16List t10208_a = html_a;
+				int t10209_o = t10211_p ~/ 67108864;
+				int t10210_n = t10211_p % 67108864;
+				String name = InvariantCase.toLowerInvariantString(String.fromCharCodes(t10208_a, t10209_o, t10209_o + t10210_n));
 				if (html_a[html_o + (i + 1)] == 47) {
 					FlowchartLabels.endTag(name, open, removing, output);
 				} else {
@@ -364,8 +364,8 @@ abstract final class FlowchartLabels {
 			}
 			int nameStart = i;
 			i++;
-			int t10343_p;
-			while (((i < tag_n) && (!CharIsWhiteSpace.isWhiteSpace(tag_a[tag_o + i]))) && (!(((t10343_p = tag_a[tag_o + i]) == 47) || (t10343_p == 61)))) {
+			int t10212_p;
+			while (((i < tag_n) && (!CharIsWhiteSpace.isWhiteSpace(tag_a[tag_o + i]))) && (!(((t10212_p = tag_a[tag_o + i]) == 47) || (t10212_p == 61)))) {
 				i++;
 			}
 			String name = InvariantCase.toLowerInvariantString(String.fromCharCodes(tag_a, tag_o + nameStart, (tag_o + nameStart) + (i - nameStart)));
@@ -378,8 +378,8 @@ abstract final class FlowchartLabels {
 				while ((i < tag_n) && CharIsWhiteSpace.isWhiteSpace(tag_a[tag_o + i])) {
 					i++;
 				}
-				int t10344_p = 0;
-				int quote = ((i < tag_n) && (((t10344_p = tag_a[tag_o + i]) == 34) || (t10344_p == 39))) ? tag_a[tag_o + i] : 0;
+				int t10213_p = 0;
+				int quote = ((i < tag_n) && (((t10213_p = tag_a[tag_o + i]) == 34) || (t10213_p == 39))) ? tag_a[tag_o + i] : 0;
 				int start = (quote != 0) ? (i + 1) : i;
 				int end = start;
 				while ((end < tag_n) && ((quote != 0) ? (tag_a[tag_o + end] != quote) : (!CharIsWhiteSpace.isWhiteSpace(tag_a[tag_o + end])))) {
@@ -405,10 +405,10 @@ abstract final class FlowchartLabels {
 			}
 			seen!.add(name);
 			((((output..writeCharCode(32))..write(name ?? "")))..write("=\"" ?? ""));
-			String t10345_l = value.toString();
-			int t10346_n = t10345_l.length;
-			for (int t10347_i = 0; t10347_i < t10346_n; t10347_i++) {
-				int c = t10345_l.codeUnitAt(t10347_i);
+			String t10214_l = value.toString();
+			int t10215_n = t10214_l.length;
+			for (int t10216_i = 0; t10216_i < t10215_n; t10216_i++) {
+				int c = t10214_l.codeUnitAt(t10216_i);
 				{
 					if (c == 38) {
 						(output..write("&amp;" ?? ""));
@@ -466,18 +466,18 @@ abstract final class FlowchartLabels {
 					(output..writeCharCode(35));
 				}
 				(output..write((String.fromCharCodes(rest_a, rest_o, rest_o + (length + 1))) ?? ""));
-				int t10348_o = rest_o + (length + 1);
-				int t10349_n = rest_n - (length + 1);
+				int t10217_o = rest_o + (length + 1);
+				int t10218_n = rest_n - (length + 1);
 				text_a = rest_a;
-				text_o = t10348_o;
-				text_n = t10349_n;
+				text_o = t10217_o;
+				text_n = t10218_n;
 			} else {
 				(output..writeCharCode(35));
-				int t10350_o = rest_o;
-				int t10351_n = rest_n;
+				int t10219_o = rest_o;
+				int t10220_n = rest_n;
 				text_a = rest_a;
-				text_o = t10350_o;
-				text_n = t10351_n;
+				text_o = t10219_o;
+				text_n = t10220_n;
 			}
 		}
 		(output..write((String.fromCharCodes(text_a, text_o, text_o + text_n)) ?? ""));
@@ -510,12 +510,12 @@ abstract final class FlowchartLabels {
 			int c = text_a[text_o + i];
 			if ((((c == 92) && ((i + 1) < text_n)) && CharIsAscii.isAscii(text_a[text_o + (i + 1)])) && FlowchartLabels.isMarkdownPunctuation(text_a[text_o + (i + 1)])) {
 				i++;
-				int t10352_s;
-				if ((t10352_s = text_a[text_o + i]) == 38) {
+				int t10221_s;
+				if ((t10221_s = text_a[text_o + i]) == 38) {
 					(literal..write("&amp;" ?? ""));
-				} else if (t10352_s == 60) {
+				} else if (t10221_s == 60) {
 					(literal..write("&lt;" ?? ""));
-				} else if (t10352_s == 62) {
+				} else if (t10221_s == 62) {
 					(literal..write("&gt;" ?? ""));
 				} else {
 					(literal..writeCharCode(text_a[text_o + i]));
@@ -540,12 +540,12 @@ abstract final class FlowchartLabels {
 		}
 		flush();
 		FlowchartLabels.matchEmphasis(runs, null);
-		List<(String?, int)> t10353_l = pieces;
-		int t10354_n = t10353_l.length;
-		for (int t10355_i = 0; t10355_i < t10354_n; t10355_i++) {
-			(String?, int) t10356_e = t10353_l[t10355_i];
-			String? piece = t10356_e.$1;
-			int run = t10356_e.$2;
+		List<(String?, int)> t10222_l = pieces;
+		int t10223_n = t10222_l.length;
+		for (int t10224_i = 0; t10224_i < t10223_n; t10224_i++) {
+			(String?, int) t10225_e = t10222_l[t10224_i];
+			String? piece = t10225_e.$1;
+			int run = t10225_e.$2;
 			{
 				if (piece != null) {
 					(output..write(piece! ?? ""));
@@ -612,12 +612,12 @@ abstract final class FlowchartLabels {
 		int i = 0;
 		while (i < text_n) {
 			Int32List prefixLength = Int32List(1);
-			int t10357_p = 0;
-			if ((text_a[text_o + i] == 102) && ((t10357_p = FlowchartLabels.iconLength(text_a, text_o + i, text_n - i, prefixLength)) > 0)) {
+			int t10226_p = 0;
+			if ((text_a[text_o + i] == 102) && ((t10226_p = FlowchartLabels.iconLength(text_a, text_o + i, text_n - i, prefixLength)) > 0)) {
 				if (icons != null) {
-					icons!.add("${String.fromCharCodes(text_a, text_o + i, (text_o + i) + prefixLength[0])}:${String.fromCharCodes(text_a, text_o + ((i + prefixLength[0]) + 1), (text_o + ((i + prefixLength[0]) + 1)) + ((t10357_p - prefixLength[0]) - 1))}");
+					icons!.add("${String.fromCharCodes(text_a, text_o + i, (text_o + i) + prefixLength[0])}:${String.fromCharCodes(text_a, text_o + ((i + prefixLength[0]) + 1), (text_o + ((i + prefixLength[0]) + 1)) + ((t10226_p - prefixLength[0]) - 1))}");
 				}
-				i += t10357_p;
+				i += t10226_p;
 				continue;
 			}
 			(output..writeCharCode(text_a[text_o + i]));
@@ -631,18 +631,18 @@ abstract final class FlowchartLabels {
 		int html_n = html_a.length;
 		int withSource = 0;
 		int withoutSource = 0;
-		int t10358_p;
-		for (int at = SpanIndexOf.indexOfCharSpanChar(html_a, html_o, html_n, 60); (at >= 0) && (at < html_n); at = ((t10358_p = SpanIndexOf.indexOfCharSpanChar(html_a, html_o + (at + 1), html_n - (at + 1), 60)) >= 0) ? ((at + 1) + t10358_p) : (-1)) {
+		int t10227_p;
+		for (int at = SpanIndexOf.indexOfCharSpanChar(html_a, html_o, html_n, 60); (at >= 0) && (at < html_n); at = ((t10227_p = SpanIndexOf.indexOfCharSpanChar(html_a, html_o + (at + 1), html_n - (at + 1), 60)) >= 0) ? ((at + 1) + t10227_p) : (-1)) {
 			FlowchartLabelsTagToken tag = FlowchartLabels.tag(html_a, html_o, html_n, at);
-			bool t10363_b = (tag.kind != 1) || (tag.end <= 0);
-			if (!t10363_b) {
-				int t10362_p = tag.name(html_a, html_o, html_n);
-				Uint16List t10359_a = html_a;
-				int t10360_o = t10362_p ~/ 67108864;
-				int t10361_n = t10362_p % 67108864;
-				t10363_b = !CharSpan.sequenceEqualIgnoreCase(t10359_a, t10360_o, t10361_n, chars("img"), 0, 3);
+			bool t10232_b = (tag.kind != 1) || (tag.end <= 0);
+			if (!t10232_b) {
+				int t10231_p = tag.name(html_a, html_o, html_n);
+				Uint16List t10228_a = html_a;
+				int t10229_o = t10231_p ~/ 67108864;
+				int t10230_n = t10231_p % 67108864;
+				t10232_b = !CharSpan.sequenceEqualIgnoreCase(t10228_a, t10229_o, t10230_n, chars("img"), 0, 3);
 			}
-			if (t10363_b || (html_a[html_o + (at + 1)] == 47)) {
+			if (t10232_b || (html_a[html_o + (at + 1)] == 47)) {
 				continue;
 			}
 			Uint16List attributes_a = html_a;
@@ -664,8 +664,8 @@ abstract final class FlowchartLabels {
 			return 0;
 		}
 		int at = 2;
-		int t10364_p = 0;
-		if ((at < text_n) && ((((((t10364_p = text_a[text_o + at]) == 98) || (t10364_p == 107)) || (t10364_p == 108)) || (t10364_p == 114)) || (t10364_p == 115))) {
+		int t10233_p = 0;
+		if ((at < text_n) && ((((((t10233_p = text_a[text_o + at]) == 98) || (t10233_p == 107)) || (t10233_p == 108)) || (t10233_p == 114)) || (t10233_p == 115))) {
 			at++;
 		}
 		prefixLength[0] = at;
@@ -698,28 +698,28 @@ abstract final class FlowchartLabels {
 			if (tag.end < 0) {
 				break;
 			}
-			bool t10369_b = tag.kind == 1;
-			if (t10369_b) {
-				int t10368_p = tag.name(html_a, html_o, html_n);
-				Uint16List t10365_a = html_a;
-				int t10366_o = t10368_p ~/ 67108864;
-				int t10367_n = t10368_p % 67108864;
-				t10369_b = CharSpan.sequenceEqualIgnoreCase(t10365_a, t10366_o, t10367_n, chars("br"), 0, 2);
+			bool t10238_b = tag.kind == 1;
+			if (t10238_b) {
+				int t10237_p = tag.name(html_a, html_o, html_n);
+				Uint16List t10234_a = html_a;
+				int t10235_o = t10237_p ~/ 67108864;
+				int t10236_n = t10237_p % 67108864;
+				t10238_b = CharSpan.sequenceEqualIgnoreCase(t10234_a, t10235_o, t10236_n, chars("br"), 0, 2);
 			}
-			if (t10369_b) {
+			if (t10238_b) {
 				(output..writeCharCode(32));
 			}
-			int t10374_c;
+			int t10243_c;
 			if (tag.kind == 2) {
-				int t10373_p = tag.name(html_a, html_o, html_n);
-				Uint16List t10370_a = html_a;
-				int t10371_o = t10373_p ~/ 67108864;
-				int t10372_n = t10373_p % 67108864;
-				t10374_c = FlowchartLabels.skipElement(html_a, html_o, html_n, tag.end + 1, t10370_a, t10371_o, t10372_n);
+				int t10242_p = tag.name(html_a, html_o, html_n);
+				Uint16List t10239_a = html_a;
+				int t10240_o = t10242_p ~/ 67108864;
+				int t10241_n = t10242_p % 67108864;
+				t10243_c = FlowchartLabels.skipElement(html_a, html_o, html_n, tag.end + 1, t10239_a, t10240_o, t10241_n);
 			} else {
-				t10374_c = tag.end + 1;
+				t10243_c = tag.end + 1;
 			}
-			i = t10374_c;
+			i = t10243_c;
 		}
 		return output.toString();
 	}
@@ -743,8 +743,8 @@ abstract final class FlowchartLabels {
 		bool closing = next == 47;
 		int nameStart = at + (closing ? 2 : 1);
 		int nameEnd = nameStart;
-		int t10375_p;
-		while (((nameEnd < html_n) && (!CharIsWhiteSpace.isWhiteSpace(html_a[html_o + nameEnd]))) && (!(((t10375_p = html_a[html_o + nameEnd]) == 47) || (t10375_p == 62)))) {
+		int t10244_p;
+		while (((nameEnd < html_n) && (!CharIsWhiteSpace.isWhiteSpace(html_a[html_o + nameEnd]))) && (!(((t10244_p = html_a[html_o + nameEnd]) == 47) || (t10244_p == 62)))) {
 			nameEnd++;
 		}
 		int kind = ((!closing) && FlowchartLabels.isDroppedWithContent(html_a, html_o + nameStart, nameEnd - nameStart)) ? 2 : 1;
@@ -798,25 +798,25 @@ abstract final class FlowchartLabels {
 					Uint16List digits_a = name_a;
 					int digits_o = name_o + 1;
 					int digits_n = name_n - 1;
-					int t10376_p;
-					bool hex = ((t10376_p = digits_a[digits_o]) == 120) || (t10376_p == 88);
+					int t10245_p;
+					bool hex = ((t10245_p = digits_a[digits_o]) == 120) || (t10245_p == 88);
 					if (hex) {
-						int t10377_o = digits_o + 1;
-						int t10378_n = digits_n - 1;
+						int t10246_o = digits_o + 1;
+						int t10247_n = digits_n - 1;
 						digits_a = digits_a;
-						digits_o = t10377_o;
-						digits_n = t10378_n;
+						digits_o = t10246_o;
+						digits_n = t10247_n;
 					}
 					Int32List value = Int32List(1);
 					if ((!(digits_n == 0)) && IntParse.tryParseCharSpanIntOutInt(digits_a, digits_o, digits_n, hex ? 512 : 0, value)) {
 						Rune rune = ((value[0] != 0) && Rune.isValid(value[0])) ? (Rune.ofInt(value[0])) : Rune.replacementChar;
-						int t10379_s = rune.encodeToUtf16(decoded_a, decoded_o, decoded_n);
-						(output..write((String.fromCharCodes(decoded_a, decoded_o, decoded_o + t10379_s)) ?? ""));
+						int t10248_s = rune.encodeToUtf16(decoded_a, decoded_o, decoded_n);
+						(output..write((String.fromCharCodes(decoded_a, decoded_o, decoded_o + t10248_s)) ?? ""));
 						return semicolon + 1;
 					}
 				} else if (!SearchValues.containsAnyExcept(name_a, name_o, name_n, FlowchartLabels.WordCharsAndDigits)) {
-					Uint16List t10380_a = chars("#${String.fromCharCodes(name_a, name_o, name_o + name_n)};");
-					String written = EntityCodes.decodeCharSpan(t10380_a, 0, t10380_a.length);
+					Uint16List t10249_a = chars("#${String.fromCharCodes(name_a, name_o, name_o + name_n)};");
+					String written = EntityCodes.decodeCharSpan(t10249_a, 0, t10249_a.length);
 					if ((written.length > 0) && (written.codeUnitAt(0) != 35)) {
 						(output..write(written ?? ""));
 						return semicolon + 1;

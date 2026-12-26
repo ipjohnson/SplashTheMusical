@@ -24,9 +24,9 @@ abstract final class MermaidText {
 			return TextDimensions();
 		}
 		measurer = measurer ?? TextMeasurer.default_;
-		FontSpec t21699_new = font.copy();
-		t21699_new.family = "sans-serif";
-		TextDimensions sansSerif = MermaidText.dimensions(text_a, text_o, text_n, t21699_new, measurer!);
+		FontSpec t22645_new = font.copy();
+		t22645_new.family = "sans-serif";
+		TextDimensions sansSerif = MermaidText.dimensions(text_a, text_o, text_n, t22645_new, measurer!);
 		TextDimensions family = MermaidText.dimensions(text_a, text_o, text_n, font, measurer!);
 		return (((sansSerif.height > family.height) && (sansSerif.width > family.width)) && (sansSerif.lineHeight > family.lineHeight)) ? sansSerif : family;
 	}
@@ -46,19 +46,19 @@ abstract final class MermaidText {
 		List<String?> words = StringSplit.splitStringCharBoolBool(label, 32, true, false);
 		List<String> completed = <String>[];
 		String nextLine = "";
-		List<String?> t21700_a = words;
-		int t21701_o = 0;
-		int t21702_n = words.length;
-		for (int t21703_i = 0; t21703_i < t21702_n; t21703_i++) {
-			String word = t21700_a[t21701_o + t21703_i]!;
+		List<String?> t22646_a = words;
+		int t22647_o = 0;
+		int t22648_n = words.length;
+		for (int t22649_i = 0; t22649_i < t22648_n; t22649_i++) {
+			String word = t22646_a[t22647_o + t22649_i]!;
 			{
 				checkpoint.check(0, 0);
 				double wordLength = MermaidText.calculateTextWidth(chars("${word} "), 0, "${word} ".length, font, measurer);
 				double nextLineLength = MermaidText.calculateTextWidth(chars(nextLine), 0, nextLine.length, font, measurer);
 				if (wordLength > maxWidth) {
-					(List<String>, String) t21704_t = MermaidText.breakStringStringDoubleFontSpecITextMeasurerStringCheckpoint(word, maxWidth, font, measurer, "-", checkpoint);
-					List<String>? hyphenated = t21704_t.$1;
-					String? remaining = t21704_t.$2;
+					(List<String>, String) t22650_t = MermaidText.breakStringStringDoubleFontSpecITextMeasurerStringCheckpoint(word, maxWidth, font, measurer, "-", checkpoint);
+					List<String>? hyphenated = t22650_t.$1;
+					String? remaining = t22650_t.$2;
 					completed.add(nextLine);
 					listAddRange(completed, hyphenated!);
 					nextLine = remaining!;
@@ -83,15 +83,15 @@ abstract final class MermaidText {
 		List<String> lines = <String>[];
 		StringBuffer current = StringBuffer();
 		int end = 0;
-		String t21706_t = word;
-		int t21707_i = 0;
-		while (t21707_i < t21706_t.length) {
-			Rune character = Rune.enumeratedAt(t21706_t, t21707_i);
-			t21707_i = t21707_i + character.utf16SequenceLength;
+		String t22652_t = word;
+		int t22653_i = 0;
+		while (t22653_i < t22652_t.length) {
+			Rune character = Rune.enumeratedAt(t22652_t, t22653_i);
+			t22653_i = t22653_i + character.utf16SequenceLength;
 			{
 				checkpoint.check(0, 0);
-				int t21708_b = character.utf16SequenceLength;
-				(current..write(word.substring(end, end + t21708_b) ?? ""));
+				int t22654_b = character.utf16SequenceLength;
+				(current..write(word.substring(end, end + t22654_b) ?? ""));
 				end += character.utf16SequenceLength;
 				String nextLine = current.toString();
 				if (MermaidText.calculateTextWidth(chars(nextLine), 0, nextLine.length, font, measurer) >= maxWidth) {
@@ -107,18 +107,18 @@ abstract final class MermaidText {
 		double width = 0.0;
 		double height = 0.0;
 		double lineHeight = 0.0;
-		MermaidTextLineEnumerator t21709_e = MermaidText.splitBreaks(text_a, text_o, text_n).getEnumerator();
-		while (t21709_e.moveNext()) {
-			Uint16List line_a = t21709_e.current_a;
-			int line_o = t21709_e.current_o;
-			int line_n = t21709_e.current_n;
+		MermaidTextLineEnumerator t22655_e = MermaidText.splitBreaks(text_a, text_o, text_n).getEnumerator();
+		while (t22655_e.moveNext()) {
+			Uint16List line_a = t22655_e.current_a;
+			int line_o = t22655_e.current_o;
+			int line_n = t22655_e.current_n;
 			{
 				List<Uint16List?> rented = List<Uint16List?>.filled(1, null);
-				(Uint16List, int, int) t21713_r = MermaidText.collapseSpaces(line_a, line_o, line_n, rented);
-				Uint16List t21710_a = t21713_r.$1;
-				int t21711_o = t21713_r.$2;
-				int t21712_n = t21713_r.$3;
-				TextMetrics metrics = measurer.measure(t21710_a, t21711_o, t21712_n, font);
+				(Uint16List, int, int) t22659_r = MermaidText.collapseSpaces(line_a, line_o, line_n, rented);
+				Uint16List t22656_a = t22659_r.$1;
+				int t22657_o = t22659_r.$2;
+				int t22658_n = t22659_r.$3;
+				TextMetrics metrics = measurer.measure(t22656_a, t22657_o, t22658_n, font);
 				if (rented[0] != null) {
 					rented[0];
 				}
@@ -133,23 +133,23 @@ abstract final class MermaidText {
 
 	static (Uint16List, int, int) collapseSpaces(Uint16List line_a, int line_o, int line_n, List<Uint16List?> rented) {
 		rented[0] = null;
-		int t21714_p = CharSpan.trimCharSpanCharSpan(line_a, line_o, line_n, chars(" \t\r\n"), 0, 4);
-		int t21715_o = t21714_p ~/ 67108864;
-		int t21716_n = t21714_p % 67108864;
+		int t22660_p = CharSpan.trimCharSpanCharSpan(line_a, line_o, line_n, chars(" \t\r\n"), 0, 4);
+		int t22661_o = t22660_p ~/ 67108864;
+		int t22662_n = t22660_p % 67108864;
 		Uint16List trimmed_a = line_a;
-		int trimmed_o = t21715_o;
-		int trimmed_n = t21716_n;
+		int trimmed_o = t22661_o;
+		int trimmed_n = t22662_n;
 		if ((CharSpan.indexOfAnyCharSpanCharSpan(trimmed_a, trimmed_o, trimmed_n, chars(" \t\r\n"), 0, 4) < 0) || (!MermaidText.hasCollapsible(trimmed_a, trimmed_o, trimmed_n))) {
 			return (trimmed_a, trimmed_o, trimmed_n);
 		}
 		rented[0] = Uint16List(ArrayPool.rentLength(trimmed_n));
 		int length = 0;
 		bool space = false;
-		Uint16List t21717_a = trimmed_a;
-		int t21718_o = trimmed_o;
-		int t21719_n = trimmed_n;
-		for (int t21720_i = 0; t21720_i < t21719_n; t21720_i++) {
-			int c = t21717_a[t21718_o + t21720_i];
+		Uint16List t22663_a = trimmed_a;
+		int t22664_o = trimmed_o;
+		int t22665_n = trimmed_n;
+		for (int t22666_i = 0; t22666_i < t22665_n; t22666_i++) {
+			int c = t22663_a[t22664_o + t22666_i];
 			{
 				if (" \t\r\n".contains(String.fromCharCode(c))) {
 					space = true;

@@ -204,10 +204,10 @@ final class GanttTimeInterval {
 	static List<double> ticks(double start, double stop, GanttTimeInterval? interval) {
 		bool reverse = stop < start;
 		if (reverse) {
-			double t12044_d = stop;
-			double t12045_d = start;
-			start = t12044_d;
-			stop = t12045_d;
+			double t11937_d = stop;
+			double t11938_d = start;
+			start = t11937_d;
+			stop = t11938_d;
 		}
 		interval = interval ?? GanttTimeInterval.tickInterval(start, stop, 10.0);
 		List<double> ticks = (interval != null) ? interval!.range(start, stop + 1.0, 1.0) : (<double>[]);
@@ -223,10 +223,10 @@ final class GanttTimeInterval {
 		if (!target.isNaN) {
 			i = 0;
 			while (i < GanttTimeInterval.TickIntervals.length) {
-				(GanttTimeInterval, double, double) t12046_t = GanttTimeInterval.TickIntervals[i]!;
-				GanttTimeInterval tick_1 = t12046_t.$1;
-				double tick_2 = t12046_t.$2;
-				double tick_3 = t12046_t.$3;
+				(GanttTimeInterval, double, double) t11939_t = GanttTimeInterval.TickIntervals[i]!;
+				GanttTimeInterval tick_1 = t11939_t.$1;
+				double tick_2 = t11939_t.$2;
+				double tick_3 = t11939_t.$3;
 				if (tick_3 > target) {
 					break;
 				}
@@ -239,17 +239,17 @@ final class GanttTimeInterval {
 		if (i == 0) {
 			return GanttTimeInterval.millisecond.every(math.max(GanttTimeInterval.tickStep(start, stop, count), 1.0));
 		}
-		(GanttTimeInterval, double, double) t12047_t = GanttTimeInterval.TickIntervals[i - 1]!;
-		GanttTimeInterval below_1 = t12047_t.$1;
-		double below_2 = t12047_t.$2;
-		double below_3 = t12047_t.$3;
-		(GanttTimeInterval, double, double) t12048_t = GanttTimeInterval.TickIntervals[i]!;
-		GanttTimeInterval above_1 = t12048_t.$1;
-		double above_2 = t12048_t.$2;
-		double above_3 = t12048_t.$3;
-		(GanttTimeInterval, double, double) t12049_t = ((target / below_3) < (above_3 / target)) ? (below_1, below_2, below_3) : (above_1, above_2, above_3);
-		GanttTimeInterval? picked = t12049_t.$1;
-		double step = t12049_t.$2;
+		(GanttTimeInterval, double, double) t11940_t = GanttTimeInterval.TickIntervals[i - 1]!;
+		GanttTimeInterval below_1 = t11940_t.$1;
+		double below_2 = t11940_t.$2;
+		double below_3 = t11940_t.$3;
+		(GanttTimeInterval, double, double) t11941_t = GanttTimeInterval.TickIntervals[i]!;
+		GanttTimeInterval above_1 = t11941_t.$1;
+		double above_2 = t11941_t.$2;
+		double above_3 = t11941_t.$3;
+		(GanttTimeInterval, double, double) t11942_t = ((target / below_3) < (above_3 / target)) ? (below_1, below_2, below_3) : (above_1, above_2, above_3);
+		GanttTimeInterval? picked = t11942_t.$1;
+		double step = t11942_t.$2;
 		return picked!.every(step);
 	}
 

@@ -34,8 +34,8 @@ final class HandDrawn {
 	String? theme(String name) {
 		List<MermaidValue?> value = List<MermaidValue?>.filled(1, null);
 		MermaidValue? variables = null;
-		int t21137_s = 0;
-		return ((((variables = this._config.themeVariables) != null) && (variables!.kind == 5)) && (dictionaryTryGetValue<String, MermaidValue>(variables!.entries, name, value, null))) ? (((t21137_s = value[0]!.kind) == 3) ? value[0]!.string : ((t21137_s == 2) ? JsNumber.toString_(value[0]!.number) : null)) : null;
+		int t22083_s = 0;
+		return ((((variables = this._config.themeVariables) != null) && (variables!.kind == 5)) && (dictionaryTryGetValue<String, MermaidValue>(variables!.entries, name, value, null))) ? (((t22083_s = value[0]!.kind) == 3) ? value[0]!.string : ((t22083_s == 2) ? JsNumber.toString_(value[0]!.number) : null)) : null;
 	}
 
 	void queue(int texts, void Function() draw) {
@@ -65,11 +65,11 @@ final class HandDrawn {
 			order.add((queue![i].$1, queue![i].$2, i));
 		}
 		order.sort(((int, int, int) a, (int, int, int) b) => (a.$1 != b.$1) ? a.$1.compareTo(b.$1) : ((a.$2 != b.$2) ? a.$2.compareTo(b.$2) : a.$3.compareTo(b.$3)));
-		List<(int, int, int)> t21140_l = order;
-		int t21141_n = t21140_l.length;
-		for (int t21142_i = 0; t21142_i < t21141_n; t21142_i++) {
-			(int, int, int) t21143_e = t21140_l[t21142_i];
-			int index = t21143_e.$3;
+		List<(int, int, int)> t22086_l = order;
+		int t22087_n = t22086_l.length;
+		for (int t22088_i = 0; t22088_i < t22087_n; t22088_i++) {
+			(int, int, int) t22089_e = t22086_l[t22088_i];
+			int index = t22089_e.$3;
 			{
 				queue![index].$3();
 			}
@@ -83,45 +83,45 @@ final class HandDrawn {
 	}
 
 	RoughOptions defaults() {
-		RoughOptions t21144_new = RoughOptions();
-		t21144_new.seed = this.seed;
-		t21144_new.unseeded = this.mathRandom;
-		t21144_new.check = this._check;
-		t21144_new.budget = this._budget;
-		t21144_new.disableMultiStroke = this._budget.light;
-		t21144_new.disableMultiStrokeFill = this._budget.light;
-		return t21144_new;
+		RoughOptions t22090_new = RoughOptions();
+		t22090_new.seed = this.seed;
+		t22090_new.unseeded = this.mathRandom;
+		t22090_new.check = this._check;
+		t22090_new.budget = this._budget;
+		t22090_new.disableMultiStroke = this._budget.light;
+		t22090_new.disableMultiStrokeFill = this._budget.light;
+		return t22090_new;
 	}
 
 	RoughOptions nodeOverrides(List<String> compiledStyles, List<String> styles) {
 		Map<String, String?> map = HandDrawn.stylesMap(compiledStyles, styles);
 		List<String?> width = List<String?>.filled(1, null);
-		String? t21145_p = null;
-		double t21148_c;
-		if ((dictionaryTryGetValue<String, String?>(map, "stroke-width", width, null)) && (((t21145_p = width[0]) != null) && (t21145_p!.length > 0))) {
-			Uint16List t21147_a = chars(StringReplace.replaceStringStringString(width[0]!, "px", ""));
-			t21148_c = JsDate.toNumber(t21147_a, 0, t21147_a.length);
+		String? t22091_p = null;
+		double t22094_c;
+		if ((dictionaryTryGetValue<String, String?>(map, "stroke-width", width, null)) && (((t22091_p = width[0]) != null) && (t22091_p!.length > 0))) {
+			Uint16List t22093_a = chars(StringReplace.replaceStringStringString(width[0]!, "px", ""));
+			t22094_c = JsDate.toNumber(t22093_a, 0, t22093_a.length);
 		} else {
-			t21148_c = 1.3;
+			t22094_c = 1.3;
 		}
-		double strokeWidth = t21148_c;
-		RoughOptions t21149_new = RoughOptions();
-		t21149_new.roughness = 0.7;
-		t21149_new.fill = HandDrawn.truthy(map["fill"]) ?? this.mainBackground;
-		t21149_new.fillStyle = "hachure";
-		t21149_new.fillWeight = 1.5;
-		t21149_new.hachureGap = 1.5;
-		t21149_new.stroke = HandDrawn.truthy(map["stroke"]) ?? (this.nodeBorder ?? "undefined");
-		t21149_new.seed = this.seed;
-		t21149_new.unseeded = this.mathRandom;
-		t21149_new.check = this._check;
-		t21149_new.budget = this._budget;
-		t21149_new.strokeWidth = strokeWidth;
-		t21149_new.fillLineDash = <double>[0.0, 0.0];
-		t21149_new.strokeLineDash = HandDrawn.strokeDashArray(map["stroke-dasharray"]);
-		t21149_new.disableMultiStroke = this._budget.light;
-		t21149_new.disableMultiStrokeFill = this._budget.light;
-		return t21149_new;
+		double strokeWidth = t22094_c;
+		RoughOptions t22095_new = RoughOptions();
+		t22095_new.roughness = 0.7;
+		t22095_new.fill = HandDrawn.truthy(map["fill"]) ?? this.mainBackground;
+		t22095_new.fillStyle = "hachure";
+		t22095_new.fillWeight = 1.5;
+		t22095_new.hachureGap = 1.5;
+		t22095_new.stroke = HandDrawn.truthy(map["stroke"]) ?? (this.nodeBorder ?? "undefined");
+		t22095_new.seed = this.seed;
+		t22095_new.unseeded = this.mathRandom;
+		t22095_new.check = this._check;
+		t22095_new.budget = this._budget;
+		t22095_new.strokeWidth = strokeWidth;
+		t22095_new.fillLineDash = <double>[0.0, 0.0];
+		t22095_new.strokeLineDash = HandDrawn.strokeDashArray(map["stroke-dasharray"]);
+		t22095_new.disableMultiStroke = this._budget.light;
+		t22095_new.disableMultiStrokeFill = this._budget.light;
+		return t22095_new;
 	}
 
 	RoughOptions options(ShapeRough? rough, List<String> compiledStyles, List<String> styles) {
@@ -133,24 +133,24 @@ final class HandDrawn {
 		String? fill = ((fillVariable = rough!.fillVariable) != null) ? (this.theme(fillVariable!) ?? "\u0000undefined") : rough!.fill;
 		List<String>? strokeVariables = null;
 		String? stroke = ((strokeVariables = rough!.strokeVariables) != null) ? (this.firstThemed(strokeVariables!) ?? "undefined") : rough!.stroke;
-		RoughOptions t21153_new = o.copy();
-		t21153_new.roughness = rough!.roughness ?? o.roughness;
-		t21153_new.fill = (fill == null) ? o.fill : ((fill! == "\u0000undefined") ? null : fill!);
-		t21153_new.fillStyle = rough!.fillStyle ?? o.fillStyle;
-		t21153_new.fillWeight = rough!.fillWeight ?? o.fillWeight;
-		t21153_new.hachureGap = rough!.hachureGap ?? o.hachureGap;
-		t21153_new.hachureAngle = rough!.hachureAngle ?? o.hachureAngle;
-		t21153_new.stroke = stroke ?? o.stroke;
-		t21153_new.strokeWidth = rough!.strokeWidth ?? o.strokeWidth;
-		t21153_new.strokeLineDash = rough!.strokeLineDash ?? o.strokeLineDash;
-		return t21153_new;
+		RoughOptions t22099_new = o.copy();
+		t22099_new.roughness = rough!.roughness ?? o.roughness;
+		t22099_new.fill = (fill == null) ? o.fill : ((fill! == "\u0000undefined") ? null : fill!);
+		t22099_new.fillStyle = rough!.fillStyle ?? o.fillStyle;
+		t22099_new.fillWeight = rough!.fillWeight ?? o.fillWeight;
+		t22099_new.hachureGap = rough!.hachureGap ?? o.hachureGap;
+		t22099_new.hachureAngle = rough!.hachureAngle ?? o.hachureAngle;
+		t22099_new.stroke = stroke ?? o.stroke;
+		t22099_new.strokeWidth = rough!.strokeWidth ?? o.strokeWidth;
+		t22099_new.strokeLineDash = rough!.strokeLineDash ?? o.strokeLineDash;
+		return t22099_new;
 	}
 
 	String? firstThemed(List<String> variables) {
-		List<String> t21154_l = variables;
-		int t21155_n = t21154_l.length;
-		for (int t21156_i = 0; t21156_i < t21155_n; t21156_i++) {
-			String variable = t21154_l[t21156_i];
+		List<String> t22100_l = variables;
+		int t22101_n = t22100_l.length;
+		for (int t22102_i = 0; t22102_i < t22101_n; t22102_i++) {
+			String variable = t22100_l[t22102_i];
 			{
 				String? value = null;
 				if (((value = this.theme(variable)) != null) && (value!.length > 0)) {
@@ -162,8 +162,8 @@ final class HandDrawn {
 	}
 
 	static RoughDrawable draw(ShapeElement element, RoughOptions o) {
-		int t21159_s;
-		return ((t21159_s = element.kind) == 0) ? RoughGenerator.rectangle(element.x, element.y, element.width, element.height, o) : ((t21159_s == 1) ? RoughGenerator.polygon(HandDrawn.roughPoints(element.points!).cast<RoughPoint>(), o) : ((t21159_s == 2) ? RoughGenerator.path(element.pathData, o) : ((t21159_s == 3) ? RoughGenerator.circle(element.x, element.y, element.rx * 2.0, o) : ((t21159_s == 4) ? RoughGenerator.ellipse(element.x, element.y, element.rx * 2.0, element.ry * 2.0, o) : ((t21159_s == 5) ? RoughGenerator.line(element.x, element.y, element.width, element.height, o) : (throw StateError("roughjs draws no ${EnumText.name(element.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7]), <String?>["Rect", "Polygon", "Path", "Circle", "Ellipse", "Line", "Text", "Group"])}.")))))));
+		int t22105_s;
+		return ((t22105_s = element.kind) == 0) ? RoughGenerator.rectangle(element.x, element.y, element.width, element.height, o) : ((t22105_s == 1) ? RoughGenerator.polygon(HandDrawn.roughPoints(element.points!).cast<RoughPoint>(), o) : ((t22105_s == 2) ? RoughGenerator.path(element.pathData, o) : ((t22105_s == 3) ? RoughGenerator.circle(element.x, element.y, element.rx * 2.0, o) : ((t22105_s == 4) ? RoughGenerator.ellipse(element.x, element.y, element.rx * 2.0, element.ry * 2.0, o) : ((t22105_s == 5) ? RoughGenerator.line(element.x, element.y, element.width, element.height, o) : (throw StateError("roughjs draws no ${EnumText.name(element.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7]), <String?>["Rect", "Polygon", "Path", "Circle", "Ellipse", "Line", "Text", "Group"])}.")))))));
 	}
 
 	static List<RoughPoint?> roughPoints(List<ShapePoint> points) {
@@ -186,11 +186,11 @@ final class HandDrawn {
 			order.add((rough[i].roughOrder, i));
 		}
 		order.sort(((int, int) a, (int, int) b) => (a.$1 != b.$1) ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
-		List<(int, int)> t21160_l = order;
-		int t21161_n = t21160_l.length;
-		for (int t21162_i = 0; t21162_i < t21161_n; t21162_i++) {
-			(int, int) t21163_e = t21160_l[t21162_i];
-			int index = t21163_e.$2;
+		List<(int, int)> t22106_l = order;
+		int t22107_n = t22106_l.length;
+		for (int t22108_i = 0; t22108_i < t22107_n; t22108_i++) {
+			(int, int) t22109_e = t22106_l[t22108_i];
+			int index = t22109_e.$2;
 			{
 				ShapeElement element = rough[index];
 				RoughDrawable drawable = HandDrawn.draw(element, this.options(element.roughCall, compiledStyles, styles));
@@ -205,16 +205,16 @@ final class HandDrawn {
 		next[0] = 0;
 		List<ShapeElement?> elements = HandDrawn.replace(geometry.elements, drawn, next);
 		ShapeBounds bounds = ShapeDrawings.boundsOf(elements.cast<ShapeElement>(), geometry.label, geometry.labelTranslate);
-		ShapeGeometry t21164_new = ShapeGeometry();
-		t21164_new.width = bounds.width;
-		t21164_new.height = bounds.height;
-		t21164_new.bounds = bounds;
-		t21164_new.elements = elements.cast<ShapeElement>();
-		t21164_new.label = geometry.label;
-		t21164_new.labelTranslate = geometry.labelTranslate;
-		t21164_new.intersect = geometry.intersect;
-		t21164_new.picture = geometry.picture;
-		return t21164_new;
+		ShapeGeometry t22110_new = ShapeGeometry();
+		t22110_new.width = bounds.width;
+		t22110_new.height = bounds.height;
+		t22110_new.bounds = bounds;
+		t22110_new.elements = elements.cast<ShapeElement>();
+		t22110_new.label = geometry.label;
+		t22110_new.labelTranslate = geometry.labelTranslate;
+		t22110_new.intersect = geometry.intersect;
+		t22110_new.picture = geometry.picture;
+		return t22110_new;
 	}
 
 	static bool isRough(ShapeElement element) {
@@ -222,10 +222,10 @@ final class HandDrawn {
 	}
 
 	static void collect(List<ShapeElement> elements, List<ShapeElement> rough) {
-		List<ShapeElement> t21165_l = elements;
-		int t21166_n = t21165_l.length;
-		for (int t21167_i = 0; t21167_i < t21166_n; t21167_i++) {
-			ShapeElement element = t21165_l[t21167_i];
+		List<ShapeElement> t22111_l = elements;
+		int t22112_n = t22111_l.length;
+		for (int t22113_i = 0; t22113_i < t22112_n; t22113_i++) {
+			ShapeElement element = t22111_l[t22113_i];
 			{
 				if (HandDrawn.isRough(element)) {
 					rough.add(element);
@@ -243,15 +243,15 @@ final class HandDrawn {
 		for (int i = 0; i < elements.length; i++) {
 			ShapeElement element = elements[i];
 			if (HandDrawn.isRough(element)) {
-				ShapeElement t21169_new = element.copy();
-				t21169_new.drawable = drawn[next[0]++]!;
-				element = t21169_new;
+				ShapeElement t22115_new = element.copy();
+				t22115_new.drawable = drawn[next[0]++]!;
+				element = t22115_new;
 			}
 			List<ShapeElement>? children = null;
 			if ((children = element.children) != null) {
-				ShapeElement t21171_new = element.copy();
-				t21171_new.children = HandDrawn.replace(children!, drawn, next).cast<ShapeElement>();
-				element = t21171_new;
+				ShapeElement t22117_new = element.copy();
+				t22117_new.children = HandDrawn.replace(children!, drawn, next).cast<ShapeElement>();
+				element = t22117_new;
 			}
 			result[i] = element;
 		}
@@ -274,8 +274,8 @@ final class HandDrawn {
 		}
 		List<String?> parts = StringSplit.splitStringCharArrayBoolBool(StringTrim.trimString(style!), null, true, false);
 		double number(int i) {
-			double t21172_p = 0.0;
-			return (((i < parts.length) && ((identical(t21172_p = JsDate.toNumber(chars(parts[i]!), 0, parts[i]!.length), t21172_p)) || true)) && (!t21172_p.isNaN)) ? t21172_p : 0.0;
+			double t22118_p = 0.0;
+			return (((i < parts.length) && ((identical(t22118_p = JsDate.toNumber(chars(parts[i]!), 0, parts[i]!.length), t22118_p)) || true)) && (!t22118_p.isNaN)) ? t22118_p : 0.0;
 		}
 		return (parts.length <= 1) ? (Float64List.fromList([number(0), number(0)])) : (Float64List.fromList([number(0), number(1)]));
 	}

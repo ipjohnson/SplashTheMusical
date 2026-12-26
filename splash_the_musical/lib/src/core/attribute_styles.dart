@@ -82,9 +82,9 @@ final class AttributeStyles {
 		}
 		for (int i = 0; i < element.attributeCount; i++) {
 			String name = element.attributeName(i);
-			int? t20577_p;
-			if ((t20577_p = AttributeStyles.propertyOf(name)) != null) {
-				this.takeOutput(output, t20577_p!);
+			int? t21523_p;
+			if ((t21523_p = AttributeStyles.propertyOf(name)) != null) {
+				this.takeOutput(output, t21523_p!);
 			} else if (SvgValues.AttributeOutputFoldedAttributes.contains(name) || (nested && (((((((name == "x") || (name == "y")) || (name == "width")) || (name == "height")) || (name == "viewBox")) || (name == "preserveAspectRatio")) || (name == "transform")))) {
 			} else {
 				output.addStringTupleIntInt(name, element.attributeRange(i));
@@ -103,11 +103,11 @@ final class AttributeStyles {
 	}
 
 	static void restore(ComputedStyle style, ComputedStyle context, ResolvedAttributes output) {
-		Int32List t20578_a = AttributeStyles.Inherited;
-		int t20579_o = 0;
-		int t20580_n = AttributeStyles.Inherited.length;
-		for (int t20581_i = 0; t20581_i < t20580_n; t20581_i++) {
-			int property = t20578_a[t20579_o + t20581_i];
+		Int32List t21524_a = AttributeStyles.Inherited;
+		int t21525_o = 0;
+		int t21526_n = AttributeStyles.Inherited.length;
+		for (int t21527_i = 0; t21527_i < t21526_n; t21527_i++) {
+			int property = t21524_a[t21525_o + t21527_i];
 			{
 				String? value = null;
 				if (((value = style.written(property)) != null) && (value! != context.written(property))) {
@@ -129,24 +129,24 @@ final class AttributeStyles {
 		this._keys.fillRange(0, this._keys.length, (-9223372036854775807 - 1));
 		this._values.fillRange(0, this._values.length, null);
 		for (int i = 0; i < element.attributeCount; i++) {
-			int? t20583_p;
-			if ((t20583_p = AttributeStyles.propertyOf(element.attributeName(i))) != null) {
-				(Uint16List, int, int) t20587_r = element.attributeValue(i);
-				Uint16List t20584_a = t20587_r.$1;
-				int t20585_o = t20587_r.$2;
-				int t20586_n = t20587_r.$3;
-				String value = this.intern(t20584_a, t20585_o, t20586_n);
-				if (AttributeStyles.isValid(t20583_p!, value)) {
-					this._keys[t20583_p!] = -1;
-					this._values[t20583_p!] = value;
+			int? t21529_p;
+			if ((t21529_p = AttributeStyles.propertyOf(element.attributeName(i))) != null) {
+				(Uint16List, int, int) t21533_r = element.attributeValue(i);
+				Uint16List t21530_a = t21533_r.$1;
+				int t21531_o = t21533_r.$2;
+				int t21532_n = t21533_r.$3;
+				String value = this.intern(t21530_a, t21531_o, t21532_n);
+				if (AttributeStyles.isValid(t21529_p!, value)) {
+					this._keys[t21529_p!] = -1;
+					this._values[t21529_p!] = value;
 				}
 			}
 		}
-		List<AttributeStylesCompiledRules?> t20588_a = this._shared;
-		int t20589_o = 0;
-		int t20590_n = this._shared.length;
-		for (int t20591_i = 0; t20591_i < t20590_n; t20591_i++) {
-			AttributeStylesCompiledRules part_ = t20588_a[t20589_o + t20591_i]!;
+		List<AttributeStylesCompiledRules?> t21534_a = this._shared;
+		int t21535_o = 0;
+		int t21536_n = this._shared.length;
+		for (int t21537_i = 0; t21537_i < t21536_n; t21537_i++) {
+			AttributeStylesCompiledRules part_ = t21534_a[t21535_o + t21537_i]!;
 			{
 				part_.cascade(this, element);
 			}
@@ -155,10 +155,10 @@ final class AttributeStyles {
 	}
 
 	void apply(List<AttributeStylesCandidate> candidates, CssElement element) {
-		List<AttributeStylesCandidate> t20592_l = candidates;
-		int t20593_n = t20592_l.length;
-		for (int t20594_i = 0; t20594_i < t20593_n; t20594_i++) {
-			AttributeStylesCandidate candidate = t20592_l[t20594_i];
+		List<AttributeStylesCandidate> t21538_l = candidates;
+		int t21539_n = t21538_l.length;
+		for (int t21540_i = 0; t21540_i < t21539_n; t21540_i++) {
+			AttributeStylesCandidate candidate = t21538_l[t21540_i];
 			{
 				if (!candidate.selector.matchesCssElement(element)) {
 					continue;
@@ -166,14 +166,14 @@ final class AttributeStyles {
 				List<CssDeclaration> declarations = candidate.rule.declarations;
 				for (int i = 0; i < declarations.length; i++) {
 					CssDeclaration declaration = declarations[i];
-					int? t20595_p;
-					if (((t20595_p = AttributeStyles.propertyOf(declaration.property)) == null) || ((declaration.referenceSuffix == null) && (!AttributeStyles.isValid(t20595_p!, declaration.value)))) {
+					int? t21541_p;
+					if (((t21541_p = AttributeStyles.propertyOf(declaration.property)) == null) || ((declaration.referenceSuffix == null) && (!AttributeStyles.isValid(t21541_p!, declaration.value)))) {
 						continue;
 					}
 					int key = (((declaration.important ? 72057594037927936 : 0) | ((candidate.selector.specificity) << 32)) | ((candidate.order) << 12)) | (math.min(i, 4095).toUnsigned(32));
-					if (key > this._keys[t20595_p!]) {
-						this._keys[t20595_p!] = key;
-						this._values[t20595_p!] = (declaration.referenceSuffix == null) ? declaration.value : this.reference(declaration);
+					if (key > this._keys[t21541_p!]) {
+						this._keys[t21541_p!] = key;
+						this._values[t21541_p!] = (declaration.referenceSuffix == null) ? declaration.value : this.reference(declaration);
 					}
 				}
 			}
@@ -321,11 +321,11 @@ final class AttributeStyles {
 	}
 
 	bool anySpecified() {
-		List<String?> t20597_a = this._values;
-		int t20598_o = 0;
-		int t20599_n = this._values.length;
-		for (int t20600_i = 0; t20600_i < t20599_n; t20600_i++) {
-			String? value = t20597_a[t20598_o + t20600_i];
+		List<String?> t21543_a = this._values;
+		int t21544_o = 0;
+		int t21545_n = this._values.length;
+		for (int t21546_i = 0; t21546_i < t21545_n; t21546_i++) {
+			String? value = t21543_a[t21544_o + t21546_i];
 			{
 				if ((value != null) && (!AttributeStyles.inherits(value!))) {
 					return true;
@@ -355,33 +355,33 @@ final class AttributeStyles {
 		derived(5, this.specified(5) || this.specified(6), style.writtenDashes, parent.writtenDashes);
 		derived(13, this.specified(13), style.writtenFontSize, parent.writtenFontSize);
 		if (this.specified(14) || (style.writtenFontWeight != parent.writtenFontWeight)) {
-			String? t20601_p;
-			this._outputs[14] = (((t20601_p = this.value(14)) == "normal") || (t20601_p == "bold")) ? this.value(14) : style.writtenFontWeight;
+			String? t21547_p;
+			this._outputs[14] = (((t21547_p = this.value(14)) == "normal") || (t21547_p == "bold")) ? this.value(14) : style.writtenFontWeight;
 		}
 		simple(4, "1", (AttributeStyles styles, String value, double fontSize) {
-			double? t20602_p;
-			return ((t20602_p = AttributeStyles.length(chars(value), 0, value.length, fontSize)) != null) ? styles.number(t20602_p!) : value;
+			double? t21548_p;
+			return ((t21548_p = AttributeStyles.length(chars(value), 0, value.length, fontSize)) != null) ? styles.number(t21548_p!) : value;
 		}, style.fontSize);
 		simple(7, "butt", (AttributeStyles _, String value, double _2) => value, 0.0);
 		simple(8, "miter", (AttributeStyles _, String value, double _2) => value, 0.0);
 		simple(9, "4", (AttributeStyles styles, String value, double _) {
-			double? t20603_p;
-			return ((t20603_p = AttributeStyles.alpha(value, false)) != null) ? styles.number(t20603_p!) : value;
+			double? t21549_p;
+			return ((t21549_p = AttributeStyles.alpha(value, false)) != null) ? styles.number(t21549_p!) : value;
 		}, 0.0);
 		simple(10, "nonzero", (AttributeStyles _, String value, double _2) => value, 0.0);
 		simple(11, "1", (AttributeStyles styles, String value, double _) {
-			double? t20604_p;
-			return ((t20604_p = AttributeStyles.alpha(value, true)) != null) ? styles.number(t20604_p!) : value;
+			double? t21550_p;
+			return ((t21550_p = AttributeStyles.alpha(value, true)) != null) ? styles.number(t21550_p!) : value;
 		}, 0.0);
 		simple(16, "start", (AttributeStyles _, String value, double _2) => value, 0.0);
 		simple(17, "none", (AttributeStyles _, String value, double _2) => value, 0.0);
 		simple(18, "inline", (AttributeStyles _, String value, double _2) => StringIgnoreCase.equalsIgnoreCase(value, "none") ? "none" : "inline", 0.0);
 		simple(19, "visible", (AttributeStyles _, String value, double _2) => StringIgnoreCase.equalsIgnoreCase(value, "collapse") ? "hidden" : value, 0.0);
-		Int32List t20605_a = AttributeStyles.InheritedSimple;
-		int t20606_o = 0;
-		int t20607_n = AttributeStyles.InheritedSimple.length;
-		for (int t20608_i = 0; t20608_i < t20607_n; t20608_i++) {
-			int property = t20605_a[t20606_o + t20608_i];
+		Int32List t21551_a = AttributeStyles.InheritedSimple;
+		int t21552_o = 0;
+		int t21553_n = AttributeStyles.InheritedSimple.length;
+		for (int t21554_i = 0; t21554_i < t21553_n; t21554_i++) {
+			int property = t21551_a[t21552_o + t21554_i];
 			{
 				if (this.specified(property)) {
 					style.setWritten(property, this._outputs[property]);
@@ -415,23 +415,23 @@ final class AttributeStyles {
 		}
 		String? viewBox = element.attributeText("viewBox");
 		List<String?>? box = (viewBox == null) ? null : StringSplit.splitStringCharArrayBoolBool(viewBox!, Uint16List.fromList([32, 44]), true, false);
-		double? t20612_p = null;
-		double? t20613_p = null;
-		double? t20614_p = null;
-		double? t20615_p = null;
-		if ((((((((box != null) && (box!.length == 4)) && (width != null)) && (height != null)) && ((t20612_p = AttributeStyles.parseNumber(box![0]!)) != null)) && ((t20613_p = AttributeStyles.parseNumber(box![1]!)) != null)) && (((t20614_p = AttributeStyles.parseNumber(box![2]!)) != null) && (t20614_p! > 0.0))) && (((t20615_p = AttributeStyles.parseNumber(box![3]!)) != null) && (t20615_p! > 0.0))) {
+		double? t21558_p = null;
+		double? t21559_p = null;
+		double? t21560_p = null;
+		double? t21561_p = null;
+		if ((((((((box != null) && (box!.length == 4)) && (width != null)) && (height != null)) && ((t21558_p = AttributeStyles.parseNumber(box![0]!)) != null)) && ((t21559_p = AttributeStyles.parseNumber(box![1]!)) != null)) && (((t21560_p = AttributeStyles.parseNumber(box![2]!)) != null) && (t21560_p! > 0.0))) && (((t21561_p = AttributeStyles.parseNumber(box![3]!)) != null) && (t21561_p! > 0.0))) {
 			List<String?> aspect = StringSplit.splitStringCharBoolBool(element.attributeText("preserveAspectRatio") ?? "xMidYMid meet", 32, true, false);
-			double sx = width! / t20614_p!;
-			double sy = height! / t20615_p!;
+			double sx = width! / t21560_p!;
+			double sy = height! / t21561_p!;
 			double tx = 0.0;
 			double ty = 0.0;
 			if ((aspect.length > 0) && (aspect[0]!.length == 8)) {
 				sx = sy = ((aspect.length > 1) && (aspect[1]! == "slice")) ? math.max(sx, sy) : math.min(sx, sy);
-				tx = alignFn(chars(aspect[0]!), 0, 4, width! - (t20614_p! * sx));
-				ty = alignFn(chars(aspect[0]!), 4, aspect[0]!.length - 4, height! - (t20615_p! * sy));
+				tx = alignFn(chars(aspect[0]!), 0, 4, width! - (t21560_p! * sx));
+				ty = alignFn(chars(aspect[0]!), 4, aspect[0]!.length - 4, height! - (t21561_p! * sy));
 			}
-			parts.add("translate(${JsNumber.toString_((x + tx) - (t20612_p! * sx))}, ${JsNumber.toString_((y + ty) - (t20613_p! * sy))}) scale(${JsNumber.toString_(sx)}, ${JsNumber.toString_(sy)})");
-			clip[0] = ViewportClip.ofDoubleDoubleDoubleDouble(t20612_p! - (tx / sx), t20613_p! - (ty / sy), width! / sx, height! / sy);
+			parts.add("translate(${JsNumber.toString_((x + tx) - (t21558_p! * sx))}, ${JsNumber.toString_((y + ty) - (t21559_p! * sy))}) scale(${JsNumber.toString_(sx)}, ${JsNumber.toString_(sy)})");
+			clip[0] = ViewportClip.ofDoubleDoubleDoubleDouble(t21558_p! - (tx / sx), t21559_p! - (ty / sy), width! / sx, height! / sy);
 		} else {
 			if ((x != 0.0) || (y != 0.0)) {
 				parts.add("translate(${JsNumber.toString_(x)}, ${JsNumber.toString_(y)})");
@@ -461,25 +461,25 @@ final class AttributeStyles {
 
 	static double? parseNumber(String? text) {
 		Float64List number = Float64List(1);
-		bool t20620_b = text != null;
-		if (t20620_b) {
-			Uint16List t20616_a = chars(text!);
-			int t20617_p = CharSpan.trimCharSpan(t20616_a, 0, text!.length);
-			int t20618_o = t20617_p ~/ 67108864;
-			int t20619_n = t20617_p % 67108864;
-			t20620_b = doubleTryParseSpan(t20616_a, t20618_o, t20619_n, 167, number);
+		bool t21566_b = text != null;
+		if (t21566_b) {
+			Uint16List t21562_a = chars(text!);
+			int t21563_p = CharSpan.trimCharSpan(t21562_a, 0, text!.length);
+			int t21564_o = t21563_p ~/ 67108864;
+			int t21565_n = t21563_p % 67108864;
+			t21566_b = doubleTryParseSpan(t21562_a, t21564_o, t21565_n, 167, number);
 		}
-		return (t20620_b && number[0].isFinite) ? number[0] : null;
+		return (t21566_b && number[0].isFinite) ? number[0] : null;
 	}
 
 	static double? alpha(String value, bool clamp) {
-		Uint16List t20621_a = chars(value);
-		int t20622_p = CharSpan.trimCharSpan(t20621_a, 0, value.length);
-		int t20623_o = t20622_p ~/ 67108864;
-		int t20624_n = t20622_p % 67108864;
-		Uint16List text_a = t20621_a;
-		int text_o = t20623_o;
-		int text_n = t20624_n;
+		Uint16List t21567_a = chars(value);
+		int t21568_p = CharSpan.trimCharSpan(t21567_a, 0, value.length);
+		int t21569_o = t21568_p ~/ 67108864;
+		int t21570_n = t21568_p % 67108864;
+		Uint16List text_a = t21567_a;
+		int text_o = t21569_o;
+		int text_n = t21570_n;
 		bool percent = CharSpan.endsWithCharSpanChar(text_a, text_o, text_n, 37);
 		Float64List number = Float64List(1);
 		if ((!(doubleTryParseSpan(text_a, text_o, percent ? (text_n - 1) : text_n, 167, number))) || (!number[0].isFinite)) {
@@ -491,12 +491,12 @@ final class AttributeStyles {
 
 	static double? length(Uint16List value_a, int value_o, int value_n, double fontSize) {
 		bool is_(Uint16List unit_a, int unit_o, int unit_n, String name) => CharSpan.sequenceEqualIgnoreCase(unit_a, unit_o, unit_n, chars(name), 0, name.length);
-		int t20625_p = CharSpan.trimCharSpan(value_a, value_o, value_n);
-		int t20626_o = t20625_p ~/ 67108864;
-		int t20627_n = t20625_p % 67108864;
+		int t21571_p = CharSpan.trimCharSpan(value_a, value_o, value_n);
+		int t21572_o = t21571_p ~/ 67108864;
+		int t21573_n = t21571_p % 67108864;
 		Uint16List text_a = value_a;
-		int text_o = t20626_o;
-		int text_n = t20627_n;
+		int text_o = t21572_o;
+		int text_n = t21573_n;
 		int end = text_n;
 		while ((end > 0) && CharIsAscii.isAsciiLetter(text_a[text_o + (end - 1)])) {
 			end--;
@@ -514,16 +514,16 @@ final class AttributeStyles {
 	static double? fontSize(String value, double parent) {
 		String text = InvariantCase.toLowerInvariantString(StringTrim.trimString(value));
 		if (text.endsWith(String.fromCharCode(37))) {
-			double? t20628_p;
-			return ((t20628_p = AttributeStyles.alpha(text, false)) != null) ? (t20628_p! * parent) : null;
+			double? t21574_p;
+			return ((t21574_p = AttributeStyles.alpha(text, false)) != null) ? (t21574_p! * parent) : null;
 		}
 		return (text == "xx-small") ? 9.0 : ((text == "x-small") ? 10.0 : ((text == "small") ? 13.0 : ((text == "medium") ? 16.0 : ((text == "large") ? 18.0 : ((text == "x-large") ? 24.0 : ((text == "xx-large") ? 32.0 : ((text == "xxx-large") ? 48.0 : ((text == "smaller") ? (parent / 1.2) : ((text == "larger") ? (parent * 1.2) : AttributeStyles.length(chars(text), 0, text.length, parent))))))))));
 	}
 
 	static double? fontWeight(String value, double parent) {
 		String text = InvariantCase.toLowerInvariantString(StringTrim.trimString(value));
-		double? t20629_p = null;
-		return (text == "normal") ? 400.0 : ((text == "bold") ? 700.0 : ((text == "bolder") ? (((parent < 350.0) ? 400 : ((parent < 550.0) ? 700 : 900)).toDouble()) : ((text == "lighter") ? (((parent < 550.0) ? 100 : ((parent < 750.0) ? 400 : 700)).toDouble()) : (((((t20629_p = AttributeStyles.parseNumber(text)) != null) && (t20629_p! >= 1.0)) && (t20629_p! <= 1000.0)) ? t20629_p! : null))));
+		double? t21575_p = null;
+		return (text == "normal") ? 400.0 : ((text == "bold") ? 700.0 : ((text == "bolder") ? (((parent < 350.0) ? 400 : ((parent < 550.0) ? 700 : 900)).toDouble()) : ((text == "lighter") ? (((parent < 550.0) ? 100 : ((parent < 750.0) ? 400 : 700)).toDouble()) : (((((t21575_p = AttributeStyles.parseNumber(text)) != null) && (t21575_p! >= 1.0)) && (t21575_p! <= 1000.0)) ? t21575_p! : null))));
 	}
 
 	static Float64List? dashes(String value, double fontSize, List<String?> raw) {
@@ -534,14 +534,14 @@ final class AttributeStyles {
 		List<String?> parts = StringSplit.splitStringCharArrayBoolBool(value, Uint16List.fromList([32, 44, 9, 10, 13, 12]), true, false);
 		Float64List dashes = Float64List(((parts.length.remainder(2)) == 0) ? parts.length : (parts.length * 2));
 		for (int i = 0; i < parts.length; i++) {
-			double? t20630_p;
-			if (((t20630_p = AttributeStyles.length(chars(parts[i]!), 0, parts[i]!.length, fontSize)) == null) || (t20630_p! < 0.0)) {
+			double? t21576_p;
+			if (((t21576_p = AttributeStyles.length(chars(parts[i]!), 0, parts[i]!.length, fontSize)) == null) || (t21576_p! < 0.0)) {
 				raw[0] = value;
 				return null;
 			}
-			dashes[i] = t20630_p!;
+			dashes[i] = t21576_p!;
 			if (dashes.length > parts.length) {
-				dashes[i + parts.length] = t20630_p!;
+				dashes[i + parts.length] = t21576_p!;
 			}
 		}
 		return ((parts.length == 0) || (AttributeStyles.sum(dashes) == 0.0)) ? null : dashes;
@@ -549,11 +549,11 @@ final class AttributeStyles {
 
 	static double sum(Float64List values) {
 		double sum = 0.0;
-		Float64List t20631_a = values;
-		int t20632_o = 0;
-		int t20633_n = values.length;
-		for (int t20634_i = 0; t20634_i < t20633_n; t20634_i++) {
-			double value = t20631_a[t20632_o + t20634_i];
+		Float64List t21577_a = values;
+		int t21578_o = 0;
+		int t21579_n = values.length;
+		for (int t21580_i = 0; t21580_i < t21579_n; t21580_i++) {
+			double value = t21577_a[t21578_o + t21580_i];
 			{
 				sum += value;
 			}

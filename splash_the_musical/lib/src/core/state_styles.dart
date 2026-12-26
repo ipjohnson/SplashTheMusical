@@ -85,8 +85,8 @@ abstract final class StateStyles {
 		Float64List radius = Float64List(1);
 		MermaidValue? variables = null;
 		MermaidValue? value = null;
-		int t15632_p = 0;
-		if ((((look == "neo") && (((variables = config.themeVariables) != null) && (variables!.kind == 5))) && (((value = variables!.getItem("radius")) != null) && (((t15632_p = value!.kind) == 2) || (t15632_p == 3)))) && (doubleTryParse(PreambleParser.toJsString(value!), 32, radius))) {
+		int t15801_p = 0;
+		if ((((look == "neo") && (((variables = config.themeVariables) != null) && (variables!.kind == 5))) && (((value = variables!.getItem("radius")) != null) && (((t15801_p = value!.kind) == 2) || (t15801_p == 3)))) && (doubleTryParse(PreambleParser.toJsString(value!), 32, radius))) {
 			cluster = radius[0];
 		}
 		return StateCorners.ofDoubleDouble(5.0, cluster);
@@ -130,10 +130,10 @@ abstract final class StateStyles {
 	}
 
 	static bool isLookName(String name) {
-		String t15637_l = name;
-		int t15638_n = t15637_l.length;
-		for (int t15639_i = 0; t15639_i < t15638_n; t15639_i++) {
-			int c = t15637_l.codeUnitAt(t15639_i);
+		String t15806_l = name;
+		int t15807_n = t15806_l.length;
+		for (int t15808_i = 0; t15808_i < t15807_n; t15808_i++) {
+			int c = t15806_l.codeUnitAt(t15808_i);
 			{
 				if ((!CharIsAscii.isAsciiLetterOrDigit(c)) && (!((c == 95) || (c == 45)))) {
 					return false;

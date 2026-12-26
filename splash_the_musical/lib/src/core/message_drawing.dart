@@ -22,16 +22,16 @@ final class MessageDrawing {
 	}
 
 	void writeLink(SvgWriter svg, String ownerId) {
-		Int32List t5689_a = Int32List.fromList([3, 1, 2]);
-		int t5690_o = 0;
-		int t5691_n = t5689_a.length;
-		for (int t5692_i = 0; t5692_i < t5691_n; t5692_i++) {
-			int kind = t5689_a[t5690_o + t5692_i];
+		Int32List t5717_a = Int32List.fromList([3, 1, 2]);
+		int t5718_o = 0;
+		int t5719_n = t5717_a.length;
+		for (int t5720_i = 0; t5720_i < t5719_n; t5720_i++) {
+			int kind = t5717_a[t5718_o + t5720_i];
 			{
-				List<MessageOverlay> t5693_l = this.messages.of(ownerId);
-				int t5694_n = t5693_l.length;
-				for (int t5695_i = 0; t5695_i < t5694_n; t5695_i++) {
-					MessageOverlay overlay = t5693_l[t5695_i];
+				List<MessageOverlay> t5721_l = this.messages.of(ownerId);
+				int t5722_n = t5721_l.length;
+				for (int t5723_i = 0; t5723_i < t5722_n; t5723_i++) {
+					MessageOverlay overlay = t5721_l[t5723_i];
 					{
 						if (overlay.kind == kind) {
 							this.writePath(svg, overlay);
@@ -47,10 +47,10 @@ final class MessageDrawing {
 	}
 
 	void writePlayheads(SvgWriter svg) {
-		List<MessageOverlay> t5696_l = this.messages.overlays;
-		int t5697_n = t5696_l.length;
-		for (int t5698_i = 0; t5698_i < t5697_n; t5698_i++) {
-			MessageOverlay overlay = t5696_l[t5698_i];
+		List<MessageOverlay> t5724_l = this.messages.overlays;
+		int t5725_n = t5724_l.length;
+		for (int t5726_i = 0; t5726_i < t5725_n; t5726_i++) {
+			MessageOverlay overlay = t5724_l[t5726_i];
 			{
 				if (overlay.kind == 5) {
 					this.writePath(svg, overlay);
@@ -64,8 +64,8 @@ final class MessageDrawing {
 		svg.startElementSvgName(SvgName.Path);
 		svg.writeAttributeSvgNameString(SvgName.D, overlay.path);
 		svg.writeAttributeSvgNameString(SvgName.Fill, "none");
-		int? t5699_p = null;
-		svg.writeAttributeSvgNameString(SvgName.Stroke, ((overlay.kind != 2) && ((t5699_p = overlay.token.role) != null)) ? this.roles.getItem(t5699_p!).color : this.paint(overlay.stroke));
+		int? t5727_p = null;
+		svg.writeAttributeSvgNameString(SvgName.Stroke, ((overlay.kind != 2) && ((t5727_p = overlay.token.role) != null)) ? this.roles.getItem(t5727_p!).color : this.paint(overlay.stroke));
 		svg.writeAttributeStringDouble("stroke-width", overlay.width);
 		if (overlay.opacity < 1.0) {
 			svg.writeAttributeStringDouble("stroke-opacity", overlay.opacity);
@@ -78,10 +78,10 @@ final class MessageDrawing {
 		if (write == null) {
 			throw ArgumentError("ArgumentNullException: write");
 		}
-		List<MessageOverlay> t5700_l = this.messages.of(ownerId);
-		int t5701_n = t5700_l.length;
-		for (int t5702_i = 0; t5702_i < t5701_n; t5702_i++) {
-			MessageOverlay overlay = t5700_l[t5702_i];
+		List<MessageOverlay> t5728_l = this.messages.of(ownerId);
+		int t5729_n = t5728_l.length;
+		for (int t5730_i = 0; t5730_i < t5729_n; t5730_i++) {
+			MessageOverlay overlay = t5728_l[t5730_i];
 			{
 				if (overlay.kind == 4) {
 					this.begin(svg, overlay);
@@ -97,10 +97,10 @@ final class MessageDrawing {
 	}
 
 	static bool has(List<MessageOverlay> overlays, int kind) {
-		List<MessageOverlay> t5703_l = overlays;
-		int t5704_n = t5703_l.length;
-		for (int t5705_i = 0; t5705_i < t5704_n; t5705_i++) {
-			MessageOverlay overlay = t5703_l[t5705_i];
+		List<MessageOverlay> t5731_l = overlays;
+		int t5732_n = t5731_l.length;
+		for (int t5733_i = 0; t5733_i < t5732_n; t5733_i++) {
+			MessageOverlay overlay = t5731_l[t5733_i];
 			{
 				if (overlay.kind == kind) {
 					return true;
@@ -114,10 +114,10 @@ final class MessageDrawing {
 		if (write == null) {
 			throw ArgumentError("ArgumentNullException: write");
 		}
-		List<MessageOverlay> t5706_l = this.messages.of(ownerId);
-		int t5707_n = t5706_l.length;
-		for (int t5708_i = 0; t5708_i < t5707_n; t5708_i++) {
-			MessageOverlay overlay = t5706_l[t5708_i];
+		List<MessageOverlay> t5734_l = this.messages.of(ownerId);
+		int t5735_n = t5734_l.length;
+		for (int t5736_i = 0; t5736_i < t5735_n; t5736_i++) {
+			MessageOverlay overlay = t5734_l[t5736_i];
 			{
 				if (overlay.kind == 6) {
 					this.begin(svg, overlay);
@@ -129,18 +129,18 @@ final class MessageDrawing {
 	}
 
 	void writeValues(SvgWriter svg, String ownerId) {
-		List<MessageOverlay> t5709_l = this.messages.of(ownerId);
-		int t5710_n = t5709_l.length;
-		for (int t5711_i = 0; t5711_i < t5710_n; t5711_i++) {
-			MessageOverlay overlay = t5709_l[t5711_i];
+		List<MessageOverlay> t5737_l = this.messages.of(ownerId);
+		int t5738_n = t5737_l.length;
+		for (int t5739_i = 0; t5739_i < t5738_n; t5739_i++) {
+			MessageOverlay overlay = t5737_l[t5739_i];
 			{
 				if (overlay.kind != 7) {
 					continue;
 				}
 				this.begin(svg, overlay);
-				(double, double) t5712_t = overlay.start;
-				double x = t5712_t.$1;
-				double y = t5712_t.$2;
+				(double, double) t5740_t = overlay.start;
+				double x = t5740_t.$1;
+				double y = t5740_t.$2;
 				if (overlay.beside) {
 					double width = this.measurer.measure(chars(overlay.token.text), 0, overlay.token.text.length, FontSpec.ofStringDoubleIntFontStyle(this.fontFamily, 12.0, 400, 0)).width + 14.0;
 					this.writePill(svg, overlay.token, (x + 4.0) + (width / 2.0), y);
@@ -153,18 +153,18 @@ final class MessageDrawing {
 	}
 
 	void writeTokens(SvgWriter svg, String ownerId) {
-		List<MessageOverlay> t5713_l = this.messages.of(ownerId);
-		int t5714_n = t5713_l.length;
-		for (int t5715_i = 0; t5715_i < t5714_n; t5715_i++) {
-			MessageOverlay overlay = t5713_l[t5715_i];
+		List<MessageOverlay> t5741_l = this.messages.of(ownerId);
+		int t5742_n = t5741_l.length;
+		for (int t5743_i = 0; t5743_i < t5742_n; t5743_i++) {
+			MessageOverlay overlay = t5741_l[t5743_i];
 			{
 				if (overlay.kind != 0) {
 					continue;
 				}
 				this.begin(svg, overlay);
-				(double, double) t5716_t = overlay.start;
-				double x = t5716_t.$1;
-				double y = t5716_t.$2;
+				(double, double) t5744_t = overlay.start;
+				double x = t5744_t.$1;
+				double y = t5744_t.$2;
 				if (overlay.token.text.length == 0) {
 					svg.startElementString("circle");
 					svg.writeAttributeSvgNameString(SvgName.Class, "stm-message-dot");
@@ -172,8 +172,8 @@ final class MessageDrawing {
 					svg.writeAttributeStringDouble("cy", y);
 					svg.writeAttributeStringDouble("r", overlay.radius);
 					String? fill = null;
-					int? t5717_p;
-					svg.writeAttributeSvgNameString(SvgName.Fill, ((t5717_p = overlay.token.role) != null) ? this.roles.getItem(t5717_p!).color : ((((fill = overlay.fill) != null) && SvgValues.isAllowedPaint(chars(fill!), 0, fill!.length)) ? fill! : this.paint(overlay.stroke)));
+					int? t5745_p;
+					svg.writeAttributeSvgNameString(SvgName.Fill, ((t5745_p = overlay.token.role) != null) ? this.roles.getItem(t5745_p!).color : ((((fill = overlay.fill) != null) && SvgValues.isAllowedPaint(chars(fill!), 0, fill!.length)) ? fill! : this.paint(overlay.stroke)));
 					svg.writeAttributeSvgNameString(SvgName.Stroke, "none");
 					svg.endElement();
 				} else {
@@ -192,13 +192,13 @@ final class MessageDrawing {
 		RolePaint paint = this.roles.ofNullableAnimationRole(token.role);
 		double width = this.measurer.measure(chars(token.text), 0, token.text.length, FontSpec.ofStringDoubleIntFontStyle(this.fontFamily, 12.0, 400, 0)).width + 14.0;
 		svg.startElementSvgName(SvgName.G);
-		SvgValueHandler t5719_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
-		t5719_h.appendLiteral("translate(");
-		t5719_h.appendFormattedDouble(cx);
-		t5719_h.appendLiteral(", ");
-		t5719_h.appendFormattedDouble(cy);
-		t5719_h.appendLiteral(")");
-		svg.writeAttributeSvgNameSvgValueHandler(SvgName.Transform, t5719_h);
+		SvgValueHandler t5747_h = SvgValueHandler.ofIntIntSvgWriter(13, 2, svg);
+		t5747_h.appendLiteral("translate(");
+		t5747_h.appendFormattedDouble(cx);
+		t5747_h.appendLiteral(", ");
+		t5747_h.appendFormattedDouble(cy);
+		t5747_h.appendLiteral(")");
+		svg.writeAttributeSvgNameSvgValueHandler(SvgName.Transform, t5747_h);
 		svg.startElementSvgName(SvgName.Rect);
 		svg.writeAttributeSvgNameDouble(SvgName.X, (-width) / 2.0);
 		svg.writeAttributeSvgNameDouble(SvgName.Y, -9.0);
@@ -228,8 +228,8 @@ final class MessageDrawing {
 			svg.writeAttributeSvgNameString(SvgName.Class, classes!);
 		}
 		svg.startElementSvgName(SvgName.G);
-		int t5721_s;
-		svg.writeAttributeSvgNameString(SvgName.Class, ((t5721_s = overlay.kind) == 0) ? "stm-message stm-message-token" : ((t5721_s == 1) ? "stm-message stm-message-trail" : ((t5721_s == 2) ? "stm-message stm-message-stream" : ((t5721_s == 4) ? "stm-message stm-message-name" : ((t5721_s == 5) ? "stm-message stm-message-playhead" : ((t5721_s == 6) ? "stm-message stm-message-grow" : ((t5721_s == 7) ? "stm-message stm-message-value" : "stm-message stm-message-draw")))))));
+		int t5749_s;
+		svg.writeAttributeSvgNameString(SvgName.Class, ((t5749_s = overlay.kind) == 0) ? "stm-message stm-message-token" : ((t5749_s == 1) ? "stm-message stm-message-trail" : ((t5749_s == 2) ? "stm-message stm-message-stream" : ((t5749_s == 4) ? "stm-message stm-message-name" : ((t5749_s == 5) ? "stm-message stm-message-playhead" : ((t5749_s == 6) ? "stm-message stm-message-grow" : ((t5749_s == 7) ? "stm-message stm-message-value" : "stm-message stm-message-draw")))))));
 		svg.writeAttributeStringString("aria-hidden", "true");
 	}
 

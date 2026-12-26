@@ -11,20 +11,20 @@ abstract final class FlowchartLabelText {
 	static List<List<LabelRun>> lines(String label, int type, bool html, bool autoWrap) {
 		List<List<LabelRun>> lines = <List<LabelRun>>[];
 		bool markdown = type == 2;
-		List<String> t10230_l = FlowchartLabelText.segments(label, markdown);
-		int t10231_n = t10230_l.length;
-		for (int t10232_i = 0; t10232_i < t10231_n; t10232_i++) {
-			String segment = t10230_l[t10232_i];
+		List<String> t10099_l = FlowchartLabelText.segments(label, markdown);
+		int t10100_n = t10099_l.length;
+		for (int t10101_i = 0; t10101_i < t10100_n; t10101_i++) {
+			String segment = t10099_l[t10101_i];
 			{
 				List<LabelRun> runs = <LabelRun>[];
 				if (markdown) {
-					List<(String, bool, bool)> t10233_l = FlowchartLabelText.markdownRuns(StringTrim.trimStringChar(segment, 32));
-					int t10234_n = t10233_l.length;
-					for (int t10235_i = 0; t10235_i < t10234_n; t10235_i++) {
-						(String, bool, bool) t10236_e = t10233_l[t10235_i];
-						String text = t10236_e.$1;
-						bool bold = t10236_e.$2;
-						bool italic = t10236_e.$3;
+					List<(String, bool, bool)> t10102_l = FlowchartLabelText.markdownRuns(StringTrim.trimStringChar(segment, 32));
+					int t10103_n = t10102_l.length;
+					for (int t10104_i = 0; t10104_i < t10103_n; t10104_i++) {
+						(String, bool, bool) t10105_e = t10102_l[t10104_i];
+						String text = t10105_e.$1;
+						bool bold = t10105_e.$2;
+						bool italic = t10105_e.$3;
 						{
 							String shown = (html && (!autoWrap)) ? StringReplace.replaceStringCharChar(text!, 32, 160) : text!;
 							FlowchartLabelText.addRun(runs, FlowchartLabels.markdownRunText(shown, html), bold, italic);
@@ -58,19 +58,19 @@ abstract final class FlowchartLabelText {
 		}
 		if (html) {
 			double unwrapped = 0.0;
-			List<List<LabelRun>> t10237_l = lines;
-			int t10238_n = t10237_l.length;
-			for (int t10239_i = 0; t10239_i < t10238_n; t10239_i++) {
-				List<LabelRun> line = t10237_l[t10239_i];
+			List<List<LabelRun>> t10106_l = lines;
+			int t10107_n = t10106_l.length;
+			for (int t10108_i = 0; t10108_i < t10107_n; t10108_i++) {
+				List<LabelRun> line = t10106_l[t10108_i];
 				{
 					font.checkpoint.check(0, 0);
 					double lineWidth = 2.0 * inset;
 					for (int i = 0; i < line.length; i++) {
 						LabelRun run = line[i];
 						if ((i == 1) && (line[0].text.length == 0)) {
-							LabelRun t10240_new = run.copy();
-							t10240_new.text = StringTrim.trimStartStringChar(run.text, 32);
-							run = t10240_new;
+							LabelRun t10109_new = run.copy();
+							t10109_new.text = StringTrim.trimStartStringChar(run.text, 32);
+							run = t10109_new;
 						}
 						lineWidth += FlowchartLabelText.ceiling(font.width(run));
 					}
@@ -79,21 +79,21 @@ abstract final class FlowchartLabelText {
 			}
 			double lineHeight = font.size * 1.5;
 			if (unwrapped < wrapWidth) {
-				FlowchartLabelBox t10241_new = FlowchartLabelBox(lines, math.max(unwrapped, minWidth), (lineHeight * (lines.length.toDouble())) + (2.0 * inset), lineHeight, true);
-				t10241_new.inset = inset;
-				return t10241_new;
+				FlowchartLabelBox t10110_new = FlowchartLabelBox(lines, math.max(unwrapped, minWidth), (lineHeight * (lines.length.toDouble())) + (2.0 * inset), lineHeight, true);
+				t10110_new.inset = inset;
+				return t10110_new;
 			}
 			double minContent = 0.0;
-			List<List<LabelRun>> t10242_l = lines;
-			int t10243_n = t10242_l.length;
-			for (int t10244_i = 0; t10244_i < t10243_n; t10244_i++) {
-				List<LabelRun> line = t10242_l[t10244_i];
+			List<List<LabelRun>> t10111_l = lines;
+			int t10112_n = t10111_l.length;
+			for (int t10113_i = 0; t10113_i < t10112_n; t10113_i++) {
+				List<LabelRun> line = t10111_l[t10113_i];
 				{
 					double start = 0.0;
-					List<FlowchartLabelTextWord> t10245_l = FlowchartLabelText.words(line, font);
-					int t10246_n = t10245_l.length;
-					for (int t10247_i = 0; t10247_i < t10246_n; t10247_i++) {
-						FlowchartLabelTextWord word = t10245_l[t10247_i];
+					List<FlowchartLabelTextWord> t10114_l = FlowchartLabelText.words(line, font);
+					int t10115_n = t10114_l.length;
+					for (int t10116_i = 0; t10116_i < t10115_n; t10116_i++) {
+						FlowchartLabelTextWord word = t10114_l[t10116_i];
 						{
 							double end = (start + FlowchartLabelText.lineWidth(word.runs, font)) + word.trailing;
 							minContent = math.max(minContent, FlowchartLabelText.ceiling(end) - FlowchartLabelText.ceiling(start));
@@ -106,10 +106,10 @@ abstract final class FlowchartLabelText {
 			List<List<LabelRun>> wrappedLines = <List<LabelRun>>[];
 			List<List<double>?> shifts = List<List<double>?>.filled(1, null);
 			shifts[0] = null;
-			List<List<LabelRun>> t10248_l = lines;
-			int t10249_n = t10248_l.length;
-			for (int t10250_i = 0; t10250_i < t10249_n; t10250_i++) {
-				List<LabelRun> line = t10248_l[t10250_i];
+			List<List<LabelRun>> t10117_l = lines;
+			int t10118_n = t10117_l.length;
+			for (int t10119_i = 0; t10119_i < t10118_n; t10119_i++) {
+				List<LabelRun> line = t10117_l[t10119_i];
 				{
 					listAddRange(wrappedLines, FlowchartLabelText.wrapListFlowchartFontDoubleRefListInt(line, font, width - (2.0 * inset), shifts, wrappedLines.length));
 				}
@@ -117,22 +117,22 @@ abstract final class FlowchartLabelText {
 			while ((shifts[0] != null) && (shifts[0]!.length < wrappedLines.length)) {
 				shifts[0]!.add(0.0);
 			}
-			FlowchartLabelBox t10251_new = FlowchartLabelBox(wrappedLines, math.max(width, minWidth), (lineHeight * (wrappedLines.length.toDouble())) + (2.0 * inset), lineHeight, true);
-			t10251_new.lineShifts = shifts[0];
-			t10251_new.inset = inset;
-			return t10251_new;
+			FlowchartLabelBox t10120_new = FlowchartLabelBox(wrappedLines, math.max(width, minWidth), (lineHeight * (wrappedLines.length.toDouble())) + (2.0 * inset), lineHeight, true);
+			t10120_new.lineShifts = shifts[0];
+			t10120_new.inset = inset;
+			return t10120_new;
 		}
 		List<List<LabelRun>> wrapped = <List<LabelRun>>[];
 		double widest = 0.0;
-		List<List<LabelRun>> t10252_l = lines;
-		int t10253_n = t10252_l.length;
-		for (int t10254_i = 0; t10254_i < t10253_n; t10254_i++) {
-			List<LabelRun> line = t10252_l[t10254_i];
+		List<List<LabelRun>> t10121_l = lines;
+		int t10122_n = t10121_l.length;
+		for (int t10123_i = 0; t10123_i < t10122_n; t10123_i++) {
+			List<LabelRun> line = t10121_l[t10123_i];
 			{
-				List<List<LabelRun>> t10255_l = FlowchartLabelText.wrapListFlowchartFontDouble(line, font, wrapWidth);
-				int t10256_n = t10255_l.length;
-				for (int t10257_i = 0; t10257_i < t10256_n; t10257_i++) {
-					List<LabelRun> part_ = t10255_l[t10257_i];
+				List<List<LabelRun>> t10124_l = FlowchartLabelText.wrapListFlowchartFontDouble(line, font, wrapWidth);
+				int t10125_n = t10124_l.length;
+				for (int t10126_i = 0; t10126_i < t10125_n; t10126_i++) {
+					List<LabelRun> part_ = t10124_l[t10126_i];
 					{
 						widest = math.max(widest, FlowchartLabelText.lineWidth(part_, font));
 						wrapped.add(part_);
@@ -146,18 +146,18 @@ abstract final class FlowchartLabelText {
 
 	static FlowchartLabelBox measureSvg(List<List<LabelRun>> lines, FlowchartFont font, double wrapWidth, double minWidth, bool background) {
 		List<List<LabelRun>> wrapped = <List<LabelRun>>[];
-		List<List<LabelRun>> t10258_l = lines;
-		int t10259_n = t10258_l.length;
-		for (int t10260_i = 0; t10260_i < t10259_n; t10260_i++) {
-			List<LabelRun> line = t10258_l[t10260_i];
+		List<List<LabelRun>> t10127_l = lines;
+		int t10128_n = t10127_l.length;
+		for (int t10129_i = 0; t10129_i < t10128_n; t10129_i++) {
+			List<LabelRun> line = t10127_l[t10129_i];
 			{
 				if (FlowchartLabelText.svgLineWidth(line, font) <= wrapWidth) {
 					wrapped.add(FlowchartLabelText.spaced(line));
 				} else {
-					List<List<LabelRun>> t10261_l = FlowchartLabelText.splitLineToFitWidth(line, font, wrapWidth);
-					int t10262_n = t10261_l.length;
-					for (int t10263_i = 0; t10263_i < t10262_n; t10263_i++) {
-						List<LabelRun> part_ = t10261_l[t10263_i];
+					List<List<LabelRun>> t10130_l = FlowchartLabelText.splitLineToFitWidth(line, font, wrapWidth);
+					int t10131_n = t10130_l.length;
+					for (int t10132_i = 0; t10132_i < t10131_n; t10132_i++) {
+						List<LabelRun> part_ = t10130_l[t10132_i];
 						{
 							wrapped.add(FlowchartLabelText.spaced(part_));
 						}
@@ -171,10 +171,10 @@ abstract final class FlowchartLabelText {
 		double width = 0.0;
 		for (int i = 0; i < wrapped.length; i++) {
 			double lineWidth = 0.0;
-			List<LabelRun> t10264_l = wrapped[i];
-			int t10265_n = t10264_l.length;
-			for (int t10266_i = 0; t10266_i < t10265_n; t10266_i++) {
-				LabelRun word = t10264_l[t10266_i];
+			List<LabelRun> t10133_l = wrapped[i];
+			int t10134_n = t10133_l.length;
+			for (int t10135_i = 0; t10135_i < t10134_n; t10135_i++) {
+				LabelRun word = t10133_l[t10135_i];
 				{
 					lineWidth += (font.width(word) * 64.0).ceilToDouble() / 64.0;
 				}
@@ -199,10 +199,10 @@ abstract final class FlowchartLabelText {
 			top -= 2.0;
 		}
 		width = math.max(width, minWidth);
-		FlowchartLabelBox t10267_new = FlowchartLabelBox(wrapped, width, height, lineHeight, false);
-		t10267_new.x = (-width) / 2.0;
-		t10267_new.y = top;
-		return t10267_new;
+		FlowchartLabelBox t10136_new = FlowchartLabelBox(wrapped, width, height, lineHeight, false);
+		t10136_new.x = (-width) / 2.0;
+		t10136_new.y = top;
+		return t10136_new;
 	}
 
 	static List<LabelRun> spaced(List<LabelRun> words) {
@@ -210,9 +210,9 @@ abstract final class FlowchartLabelText {
 		for (int i = 0; i < words.length; i++) {
 			LabelRun word = words[i];
 			if (i != 0) {
-				LabelRun t10268_new = word.copy();
-				t10268_new.text = " ${word.text}";
-				word = t10268_new;
+				LabelRun t10137_new = word.copy();
+				t10137_new.text = " ${word.text}";
+				word = t10137_new;
 			}
 			spaced.add(word);
 		}
@@ -224,9 +224,9 @@ abstract final class FlowchartLabelText {
 		for (int i = 0; i < words.length; i++) {
 			LabelRun word = words[i];
 			if (i != 0) {
-				LabelRun t10269_new = word.copy();
-				t10269_new.text = " ${word.text}";
-				word = t10269_new;
+				LabelRun t10138_new = word.copy();
+				t10138_new.text = " ${word.text}";
+				word = t10138_new;
 			}
 			width += font.width(word);
 		}
@@ -251,9 +251,9 @@ abstract final class FlowchartLabelText {
 				lines.add(current);
 				words.addFirst(next);
 			} else if (next.text.length > 0) {
-				(LabelRun, LabelRun) t10271_t = FlowchartLabelText.splitWordToFitWidth(next, font, width);
-				LabelRun fits = t10271_t.$1;
-				LabelRun rest = t10271_t.$2;
+				(LabelRun, LabelRun) t10140_t = FlowchartLabelText.splitWordToFitWidth(next, font, width);
+				LabelRun fits = t10140_t.$1;
+				LabelRun rest = t10140_t.$2;
 				lines.add(<LabelRun>[fits]);
 				if (rest.text.length > 0) {
 					words.addFirst(rest);
@@ -273,9 +273,9 @@ abstract final class FlowchartLabelText {
 		while (enumerator.moveNext()) {
 			font.checkpoint.check(0, 0);
 			int end = enumerator.elementIndex + enumerator.getTextElement().length;
-			LabelRun t10272_new = word.copy();
-			t10272_new.text = word.text.substring(0, end);
-			if (font.width(t10272_new) > width) {
+			LabelRun t10141_new = word.copy();
+			t10141_new.text = word.text.substring(0, end);
+			if (font.width(t10141_new) > width) {
 				break;
 			}
 			used = end;
@@ -292,10 +292,10 @@ abstract final class FlowchartLabelText {
 
 	static double lineWidth(List<LabelRun> line, FlowchartFont font) {
 		double width = 0.0;
-		List<LabelRun> t10273_l = line;
-		int t10274_n = t10273_l.length;
-		for (int t10275_i = 0; t10275_i < t10274_n; t10275_i++) {
-			LabelRun run = t10273_l[t10275_i];
+		List<LabelRun> t10142_l = line;
+		int t10143_n = t10142_l.length;
+		for (int t10144_i = 0; t10144_i < t10143_n; t10144_i++) {
+			LabelRun run = t10142_l[t10144_i];
 			{
 				width += font.width(run);
 			}
@@ -316,10 +316,10 @@ abstract final class FlowchartLabelText {
 		List<List<LabelRun>> result = <List<LabelRun>>[];
 		List<LabelRun> current = <LabelRun>[];
 		double trailing = 0.0;
-		List<FlowchartLabelTextWord> t10276_l = FlowchartLabelText.words(line, font);
-		int t10277_n = t10276_l.length;
-		for (int t10278_i = 0; t10278_i < t10277_n; t10278_i++) {
-			FlowchartLabelTextWord word = t10276_l[t10278_i];
+		List<FlowchartLabelTextWord> t10145_l = FlowchartLabelText.words(line, font);
+		int t10146_n = t10145_l.length;
+		for (int t10147_i = 0; t10147_i < t10146_n; t10147_i++) {
+			FlowchartLabelTextWord word = t10145_l[t10147_i];
 			{
 				font.checkpoint.check(0, 0);
 				List<LabelRun> candidate = List.of(current);
@@ -351,9 +351,9 @@ abstract final class FlowchartLabelText {
 		for (int i = 0; i < runs.length; i++) {
 			LabelRun run = runs[i];
 			if ((i == 0) && spaced) {
-				LabelRun t10279_new = run.copy();
-				t10279_new.text = " ${run.text}";
-				run = t10279_new;
+				LabelRun t10148_new = run.copy();
+				t10148_new.text = " ${run.text}";
+				run = t10148_new;
 			}
 			if ((((line.length > 0) && (line[line.length - 1].text.length > 0)) && (line[line.length - 1].bold == run.bold)) && (line[line.length - 1].italic == run.italic)) {
 				LabelRun joined = line[line.length - 1].copy();
@@ -381,15 +381,15 @@ abstract final class FlowchartLabelText {
 				words.add(current!);
 				spaced = false;
 			}
-			LabelRun t10280_new = run.copy();
-			t10280_new.text = piece.toString();
-			current!.runs.add(t10280_new);
+			LabelRun t10149_new = run.copy();
+			t10149_new.text = piece.toString();
+			current!.runs.add(t10149_new);
 			(piece..clear());
 		}
-		List<LabelRun> t10281_l = line;
-		int t10282_n = t10281_l.length;
-		for (int t10283_i = 0; t10283_i < t10282_n; t10283_i++) {
-			LabelRun run = t10281_l[t10283_i];
+		List<LabelRun> t10150_l = line;
+		int t10151_n = t10150_l.length;
+		for (int t10152_i = 0; t10152_i < t10151_n; t10152_i++) {
+			LabelRun run = t10150_l[t10152_i];
 			{
 				if (run.text.length == 0) {
 					current = FlowchartLabelTextWord(spaced && (words.length > 0));
@@ -398,17 +398,17 @@ abstract final class FlowchartLabelText {
 					spaced = false;
 					continue;
 				}
-				String t10284_l = run.text;
-				int t10285_n = t10284_l.length;
-				for (int t10286_i = 0; t10286_i < t10285_n; t10286_i++) {
-					int c = t10284_l.codeUnitAt(t10286_i);
+				String t10153_l = run.text;
+				int t10154_n = t10153_l.length;
+				for (int t10155_i = 0; t10155_i < t10154_n; t10155_i++) {
+					int c = t10153_l.codeUnitAt(t10155_i);
 					{
 						if (c == 32) {
 							flush(run);
 							if ((current != null) && (!spaced)) {
-								LabelRun t10287_new = run.copy();
-								t10287_new.text = " ";
-								current!.trailing = font.width(t10287_new);
+								LabelRun t10156_new = run.copy();
+								t10156_new.text = " ";
+								current!.trailing = font.width(t10156_new);
 							}
 							current = null;
 							spaced = true;
@@ -438,13 +438,13 @@ abstract final class FlowchartLabelText {
 	}
 
 	static bool startsWithIconAndSpace(String segment) {
-		Uint16List t10288_a = chars(segment);
-		int t10289_p = CharSpan.trimStartCharSpan(t10288_a, 0, segment.length);
-		int t10290_o = t10289_p ~/ 67108864;
-		int t10291_n = t10289_p % 67108864;
-		Uint16List text_a = t10288_a;
-		int text_o = t10290_o;
-		int text_n = t10291_n;
+		Uint16List t10157_a = chars(segment);
+		int t10158_p = CharSpan.trimStartCharSpan(t10157_a, 0, segment.length);
+		int t10159_o = t10158_p ~/ 67108864;
+		int t10160_n = t10158_p % 67108864;
+		Uint16List text_a = t10157_a;
+		int text_o = t10159_o;
+		int text_n = t10160_n;
 		int length = ((text_n > 0) && (text_a[text_o] == 102)) ? FlowchartLabels.iconLength(text_a, text_o, text_n, Int32List(1)) : 0;
 		return ((length > 0) && (length < text_n)) && CharIsWhiteSpace.isWhiteSpace(text_a[text_o + length]);
 	}
@@ -461,13 +461,13 @@ abstract final class FlowchartLabelText {
 	}
 
 	static String collapse(String text) {
-		int t10292_b = text.length;
+		int t10161_b = text.length;
 		StringBuffer builder = StringBuffer();
 		bool space = false;
-		String t10293_l = text;
-		int t10294_n = t10293_l.length;
-		for (int t10295_i = 0; t10295_i < t10294_n; t10295_i++) {
-			int c = t10293_l.codeUnitAt(t10295_i);
+		String t10162_l = text;
+		int t10163_n = t10162_l.length;
+		for (int t10164_i = 0; t10164_i < t10163_n; t10164_i++) {
+			int c = t10162_l.codeUnitAt(t10164_i);
 			{
 				if (((((c == 32) || (c == 9)) || (c == 10)) || (c == 13)) || (c == 12)) {
 					space = true;
@@ -600,12 +600,12 @@ abstract final class FlowchartLabelText {
 		FlowchartLabels.matchEmphasis(delimiters, matches);
 		List<bool> opens = List<bool>.filled(delimiters.length, false);
 		List<bool> closes = List<bool>.filled(delimiters.length, false);
-		List<(int, int, bool)> t10296_l = matches;
-		int t10297_n = t10296_l.length;
-		for (int t10298_i = 0; t10298_i < t10297_n; t10298_i++) {
-			(int, int, bool) t10299_e = t10296_l[t10298_i];
-			int opener = t10299_e.$1;
-			int closer = t10299_e.$2;
+		List<(int, int, bool)> t10165_l = matches;
+		int t10166_n = t10165_l.length;
+		for (int t10167_i = 0; t10167_i < t10166_n; t10167_i++) {
+			(int, int, bool) t10168_e = t10165_l[t10167_i];
+			int opener = t10168_e.$1;
+			int closer = t10168_e.$2;
 			{
 				opens[opener] = true;
 				closes[closer] = true;
@@ -623,9 +623,9 @@ abstract final class FlowchartLabelText {
 		}
 		int lastRun = -1;
 		for (int p = 0; p < pieces.length; p++) {
-			(int, int) t10300_t = pieces[p];
-			int start = t10300_t.$1;
-			int run = t10300_t.$2;
+			(int, int) t10169_t = pieces[p];
+			int start = t10169_t.$1;
+			int run = t10169_t.$2;
 			if ((run >= 0) && closes[run]) {
 				flush();
 			}
@@ -634,13 +634,13 @@ abstract final class FlowchartLabelText {
 			if (count > 0) {
 				bool pieceBold = false;
 				bool pieceItalic = false;
-				List<(int, int, bool)> t10301_l = matches;
-				int t10302_n = t10301_l.length;
-				for (int t10303_i = 0; t10303_i < t10302_n; t10303_i++) {
-					(int, int, bool) t10304_e = t10301_l[t10303_i];
-					int opener = t10304_e.$1;
-					int closer = t10304_e.$2;
-					bool strong = t10304_e.$3;
+				List<(int, int, bool)> t10170_l = matches;
+				int t10171_n = t10170_l.length;
+				for (int t10172_i = 0; t10172_i < t10171_n; t10172_i++) {
+					(int, int, bool) t10173_e = t10170_l[t10172_i];
+					int opener = t10173_e.$1;
+					int closer = t10173_e.$2;
+					bool strong = t10173_e.$3;
 					{
 						if ((run < 0) ? ((opener <= lastRun) && (lastRun < closer)) : ((opener < run) && (run < closer))) {
 							pieceBold |= strong;
@@ -650,10 +650,10 @@ abstract final class FlowchartLabelText {
 				}
 				if (!((pieceBold == bold) && (pieceItalic == italic))) {
 					flush();
-					bool t10305_d = pieceBold;
-					bool t10306_d = pieceItalic;
-					bold = t10305_d;
-					italic = t10306_d;
+					bool t10174_d = pieceBold;
+					bool t10175_d = pieceItalic;
+					bold = t10174_d;
+					italic = t10175_d;
 				}
 				if (run < 0) {
 					FlowchartLabelText.appendUnescaped(chars(line), start, count, text);

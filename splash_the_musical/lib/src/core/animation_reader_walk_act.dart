@@ -25,20 +25,20 @@ final class AnimationReaderWalkAct {
 
 	void place(TimeSpan begin, double factor) {
 		TimeSpan at(TimeSpan t) => TimeSpan.addition(begin, (factor == 1.0) ? t : TimeSpan.fromTicks(MathRound.roundDouble((t.ticks.toDouble()) * factor).toInt()));
-		TimeSpan t4731_d = at(this.start);
-		TimeSpan t4732_d = at(this.arrive);
-		TimeSpan t4733_d = at(this.click);
-		TimeSpan t4734_d = at(this.typed);
-		TimeSpan t4735_d = at(this.shows);
-		TimeSpan t4736_d = at(this.after);
-		TimeSpan t4737_d = at(this.end);
-		this.start = t4731_d;
-		this.arrive = t4732_d;
-		this.click = t4733_d;
-		this.typed = t4734_d;
-		this.shows = t4735_d;
-		this.after = t4736_d;
-		this.end = t4737_d;
+		TimeSpan t4747_d = at(this.start);
+		TimeSpan t4748_d = at(this.arrive);
+		TimeSpan t4749_d = at(this.click);
+		TimeSpan t4750_d = at(this.typed);
+		TimeSpan t4751_d = at(this.shows);
+		TimeSpan t4752_d = at(this.after);
+		TimeSpan t4753_d = at(this.end);
+		this.start = t4747_d;
+		this.arrive = t4748_d;
+		this.click = t4749_d;
+		this.typed = t4750_d;
+		this.shows = t4751_d;
+		this.after = t4752_d;
+		this.end = t4753_d;
 		for (int i = 0; i < this.characters.length; i++) {
 			this.characters[i] = at(this.characters[i]);
 		}

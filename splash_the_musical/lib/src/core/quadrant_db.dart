@@ -23,29 +23,29 @@ final class QuadrantDb {
 		}
 		QuadrantDb db = QuadrantDb();
 		db.title = document.diagramTitle ?? "";
-		List<QuadrantStatement> t13504_l = document.statements;
-		int t13505_n = t13504_l.length;
-		for (int t13506_i = 0; t13506_i < t13505_n; t13506_i++) {
-			QuadrantStatement statement = t13504_l[t13506_i];
+		List<QuadrantStatement> t13673_l = document.statements;
+		int t13674_n = t13673_l.length;
+		for (int t13675_i = 0; t13675_i < t13674_n; t13675_i++) {
+			QuadrantStatement statement = t13673_l[t13675_i];
 			{
 				QuadrantAxis? axis = null;
 				QuadrantLabel? label = null;
 				QuadrantPoint? point = null;
 				QuadrantClassDef? classDef = null;
-				QuadrantStatement t13507_s = statement;
-				int t13513_p;
-				if ((axis = t13507_s is QuadrantAxis ? t13507_s as QuadrantAxis : null) != null) {
-					String t13512_c;
+				QuadrantStatement t13676_s = statement;
+				int t13682_p;
+				if ((axis = t13676_s is QuadrantAxis ? t13676_s as QuadrantAxis : null) != null) {
+					String t13681_c;
 					if ((axis!.end == null) && axis!.arrow) {
-						int t13511_p = StateLexer.trim(chars("${axis!.start} \u27f6 "), 0, "${axis!.start} \u27f6 ".length);
-						Uint16List t13508_a = chars("${axis!.start} \u27f6 ");
-						int t13509_o = t13511_p ~/ 67108864;
-						int t13510_n = t13511_p % 67108864;
-						t13512_c = String.fromCharCodes(t13508_a, t13509_o, t13509_o + t13510_n);
+						int t13680_p = StateLexer.trim(chars("${axis!.start} \u27f6 "), 0, "${axis!.start} \u27f6 ".length);
+						Uint16List t13677_a = chars("${axis!.start} \u27f6 ");
+						int t13678_o = t13680_p ~/ 67108864;
+						int t13679_n = t13680_p % 67108864;
+						t13681_c = String.fromCharCodes(t13677_a, t13678_o, t13678_o + t13679_n);
 					} else {
-						t13512_c = axis!.start;
+						t13681_c = axis!.start;
 					}
-					String start = t13512_c;
+					String start = t13681_c;
 					if (axis!.axis == 0) {
 						db.xAxisLeft = start;
 						db.xAxisRight = axis!.end ?? db.xAxisRight;
@@ -53,11 +53,11 @@ final class QuadrantDb {
 						db.yAxisBottom = start;
 						db.yAxisTop = axis!.end ?? db.yAxisTop;
 					}
-				} else if (((label = t13507_s is QuadrantLabel ? t13507_s as QuadrantLabel : null) != null) && (((t13513_p = label!.quadrant) >= 1) && (t13513_p <= 4))) {
+				} else if (((label = t13676_s is QuadrantLabel ? t13676_s as QuadrantLabel : null) != null) && (((t13682_p = label!.quadrant) >= 1) && (t13682_p <= 4))) {
 					db.quadrants[label!.quadrant - 1] = label!.text;
-				} else if ((point = t13507_s is QuadrantPoint ? t13507_s as QuadrantPoint : null) != null) {
+				} else if ((point = t13676_s is QuadrantPoint ? t13676_s as QuadrantPoint : null) != null) {
 					db.points.insert(0, QuadrantDbPoint(point!.text, point!.className ?? "", point!.x, point!.y, QuadrantDb.parseStyles(point!.styles)));
-				} else if ((classDef = t13507_s is QuadrantClassDef ? t13507_s as QuadrantClassDef : null) != null) {
+				} else if ((classDef = t13676_s is QuadrantClassDef ? t13676_s as QuadrantClassDef : null) != null) {
 					db.classes[classDef!.name] = QuadrantDb.parseStyles(classDef!.styles);
 				}
 			}
@@ -67,10 +67,10 @@ final class QuadrantDb {
 
 	static QuadrantStyles parseStyles(List<String> styles) {
 		QuadrantStyles parsed = QuadrantStyles(null, null, null, null);
-		List<String> t13514_l = styles;
-		int t13515_n = t13514_l.length;
-		for (int t13516_i = 0; t13516_i < t13515_n; t13516_i++) {
-			String style = t13514_l[t13516_i];
+		List<String> t13683_l = styles;
+		int t13684_n = t13683_l.length;
+		for (int t13685_i = 0; t13685_i < t13684_n; t13685_i++) {
+			String style = t13683_l[t13685_i];
 			{
 				List<Uint16List?> value_a = List<Uint16List?>.filled(1, null);
 				Int32List value_o = Int32List(1);
@@ -80,21 +80,21 @@ final class QuadrantDb {
 				int key_o = key_p ~/ 67108864;
 				int key_n = key_p % 67108864;
 				if (CharSpan.isText(key_a, key_o, key_n, "radius")) {
-					QuadrantStyles t13517_new = parsed.copy();
-					t13517_new.radius = doubleParseSpan(value_a[0]!, value_o[0], value_n[0], 0);
-					parsed = t13517_new;
+					QuadrantStyles t13686_new = parsed.copy();
+					t13686_new.radius = doubleParseSpan(value_a[0]!, value_o[0], value_n[0], 0);
+					parsed = t13686_new;
 				} else if (CharSpan.isText(key_a, key_o, key_n, "color")) {
-					QuadrantStyles t13518_new = parsed.copy();
-					t13518_new.color = String.fromCharCodes(value_a[0]!, value_o[0], value_o[0] + value_n[0]);
-					parsed = t13518_new;
+					QuadrantStyles t13687_new = parsed.copy();
+					t13687_new.color = String.fromCharCodes(value_a[0]!, value_o[0], value_o[0] + value_n[0]);
+					parsed = t13687_new;
 				} else if (CharSpan.isText(key_a, key_o, key_n, "stroke-color")) {
-					QuadrantStyles t13519_new = parsed.copy();
-					t13519_new.strokeColor = String.fromCharCodes(value_a[0]!, value_o[0], value_o[0] + value_n[0]);
-					parsed = t13519_new;
+					QuadrantStyles t13688_new = parsed.copy();
+					t13688_new.strokeColor = String.fromCharCodes(value_a[0]!, value_o[0], value_o[0] + value_n[0]);
+					parsed = t13688_new;
 				} else if (CharSpan.isText(key_a, key_o, key_n, "stroke-width")) {
-					QuadrantStyles t13520_new = parsed.copy();
-					t13520_new.strokeWidth = String.fromCharCodes(value_a[0]!, value_o[0], value_o[0] + value_n[0]);
-					parsed = t13520_new;
+					QuadrantStyles t13689_new = parsed.copy();
+					t13689_new.strokeWidth = String.fromCharCodes(value_a[0]!, value_o[0], value_o[0] + value_n[0]);
+					parsed = t13689_new;
 				}
 			}
 		}
@@ -109,11 +109,11 @@ final class QuadrantDb {
 		Uint16List key_a = style_a;
 		int key_o = key_p ~/ 67108864;
 		int key_n = key_p % 67108864;
-		int t13524_p = StateLexer.trim(style_a, style_o, style_n);
-		Uint16List t13521_a = style_a;
-		int t13522_o = t13524_p ~/ 67108864;
-		int t13523_n = t13524_p % 67108864;
-		bool hasValue = CharSpan.containsCharSpanChar(t13521_a, t13522_o, t13523_n, 58);
+		int t13693_p = StateLexer.trim(style_a, style_o, style_n);
+		Uint16List t13690_a = style_a;
+		int t13691_o = t13693_p ~/ 67108864;
+		int t13692_n = t13693_p % 67108864;
+		bool hasValue = CharSpan.containsCharSpanChar(t13690_a, t13691_o, t13692_n, 58);
 		return CharSpan.isText(key_a, key_o, key_n, "radius") ? ((hasValue && QuadrantDb.isDigits(value_a[0]!, value_o[0], value_n[0])) ? null : QuadrantDb.invalid(key_a, key_o, key_n, value_a[0]!, value_o[0], value_n[0], hasValue, "number")) : ((CharSpan.isText(key_a, key_o, key_n, "color") || CharSpan.isText(key_a, key_o, key_n, "stroke-color")) ? ((hasValue && QuadrantDb.isHexCode(value_a[0]!, value_o[0], value_n[0])) ? null : QuadrantDb.invalid(key_a, key_o, key_n, value_a[0]!, value_o[0], value_n[0], hasValue, "hex code")) : (CharSpan.isText(key_a, key_o, key_n, "stroke-width") ? (((hasValue && CharSpan.endsWithCharSpanCharSpan(value_a[0]!, value_o[0], value_n[0], chars("px"), 0, 2)) && QuadrantDb.isDigits(value_a[0]!, value_o[0], value_n[0] - 2)) ? null : QuadrantDb.invalid(key_a, key_o, key_n, value_a[0]!, value_o[0], value_n[0], hasValue, "number of pixels (eg. 10px)")) : "style named ${String.fromCharCodes(key_a, key_o, key_o + key_n)} is not supported."));
 	}
 
@@ -124,11 +124,11 @@ final class QuadrantDb {
 		int text_n = text_p % 67108864;
 		int colon = SpanIndexOf.indexOfCharSpanChar(text_a, text_o, text_n, 58);
 		if (colon < 0) {
-			int t13525_o = 0;
-			int t13526_n = 0;
+			int t13694_o = 0;
+			int t13695_n = 0;
 			value_a[0] = Uint16List.fromList([]);
-			value_o[0] = t13525_o;
-			value_n[0] = t13526_n;
+			value_o[0] = t13694_o;
+			value_n[0] = t13695_n;
 			return text_o * 67108864 + text_n;
 		}
 		int rest_p = StateLexer.trimStart(text_a, text_o + (colon + 1), text_n - (colon + 1));
@@ -136,27 +136,27 @@ final class QuadrantDb {
 		int rest_o = rest_p ~/ 67108864;
 		int rest_n = rest_p % 67108864;
 		int next = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, rest_n, 58);
-		Uint16List t13531_a;
-		int t13532_o;
-		int t13533_n;
+		Uint16List t13700_a;
+		int t13701_o;
+		int t13702_n;
 		if (next < 0) {
-			t13531_a = rest_a;
-			t13532_o = rest_o;
-			t13533_n = rest_n;
+			t13700_a = rest_a;
+			t13701_o = rest_o;
+			t13702_n = rest_n;
 		} else {
-			int t13530_p = StateLexer.trimEnd(rest_a, rest_o, next);
-			Uint16List t13527_a = rest_a;
-			int t13528_o = t13530_p ~/ 67108864;
-			int t13529_n = t13530_p % 67108864;
-			t13531_a = t13527_a;
-			t13532_o = t13528_o;
-			t13533_n = t13529_n;
+			int t13699_p = StateLexer.trimEnd(rest_a, rest_o, next);
+			Uint16List t13696_a = rest_a;
+			int t13697_o = t13699_p ~/ 67108864;
+			int t13698_n = t13699_p % 67108864;
+			t13700_a = t13696_a;
+			t13701_o = t13697_o;
+			t13702_n = t13698_n;
 		}
-		int t13534_o = t13532_o;
-		int t13535_n = t13533_n;
-		value_a[0] = t13531_a;
-		value_o[0] = t13534_o;
-		value_n[0] = t13535_n;
+		int t13703_o = t13701_o;
+		int t13704_n = t13702_n;
+		value_a[0] = t13700_a;
+		value_o[0] = t13703_o;
+		value_n[0] = t13704_n;
 		return StateLexer.trimEnd(text_a, text_o, colon);
 	}
 
@@ -170,13 +170,13 @@ final class QuadrantDb {
 
 	static bool isHexCode(Uint16List text_a, int text_o, int text_n) {
 		if (CharSpan.startsWithCharSpanChar(text_a, text_o, text_n, 35)) {
-			int t13536_o = text_o + 1;
-			int t13537_n = text_n - 1;
+			int t13705_o = text_o + 1;
+			int t13706_n = text_n - 1;
 			text_a = text_a;
-			text_o = t13536_o;
-			text_n = t13537_n;
+			text_o = t13705_o;
+			text_n = t13706_n;
 		}
-		int t13538_p;
-		return (((t13538_p = text_n) == 3) || (t13538_p == 6)) && (!SearchValues.containsAnyExcept(text_a, text_o, text_n, QuadrantDb.HexDigits));
+		int t13707_p;
+		return (((t13707_p = text_n) == 3) || (t13707_p == 6)) && (!SearchValues.containsAnyExcept(text_a, text_o, text_n, QuadrantDb.HexDigits));
 	}
 }

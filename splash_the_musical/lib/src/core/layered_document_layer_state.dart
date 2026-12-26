@@ -22,9 +22,9 @@ final class LayeredDocumentLayerState {
 		if (((this.translate.$1 == (0.0, 0.0).$1) && (this.translate.$2 == (0.0, 0.0).$2)) && (this.scale == 1.0)) {
 			return null;
 		}
-		(double, double) t5683_t = layer.center ?? (0.0, 0.0);
-		double cx = t5683_t.$1;
-		double cy = t5683_t.$2;
+		(double, double) t5711_t = layer.center ?? (0.0, 0.0);
+		double cx = t5711_t.$1;
+		double cy = t5711_t.$2;
 		return Affine.translate(this.translate.$1, this.translate.$2).then(Affine.translate(cx, cy)).then(Affine.scale(this.scale, this.scale)).then(Affine.translate(-cx, -cy));
 	}
 }

@@ -56,7 +56,7 @@ final class CssSelector {
 	}
 
 	static String normalize(String selector) {
-		int t20951_b = selector.length;
+		int t21897_b = selector.length;
 		StringBuffer builder = StringBuffer();
 		CssText.appendStylis(builder, chars(selector), 0, selector.length);
 		return builder.toString();
@@ -95,11 +95,11 @@ final class CssSelector {
 			return false;
 		}
 		if (CharSpan.endsWithCharSpanCharSpan(before_a, before_o, before_n, chars(":not"), 0, 4)) {
-			Uint16List t20952_a = argument_a;
-			int t20953_o = argument_o;
-			int t20954_n = argument_n;
-			for (int t20955_i = 0; t20955_i < t20954_n; t20955_i++) {
-				int c = t20952_a[t20953_o + t20955_i];
+			Uint16List t21898_a = argument_a;
+			int t21899_o = argument_o;
+			int t21900_n = argument_n;
+			for (int t21901_i = 0; t21901_i < t21900_n; t21901_i++) {
+				int c = t21898_a[t21899_o + t21901_i];
 				{
 					if ((!CssText.isNameChar(c)) && (!((c == 46) || (c == 35)))) {
 						return false;
@@ -109,11 +109,11 @@ final class CssSelector {
 			return true;
 		}
 		if (CharSpan.endsWithCharSpanCharSpan(before_a, before_o, before_n, chars(":nth-of-type"), 0, 12)) {
-			Uint16List t20956_a = argument_a;
-			int t20957_o = argument_o;
-			int t20958_n = argument_n;
-			for (int t20959_i = 0; t20959_i < t20958_n; t20959_i++) {
-				int c = t20956_a[t20957_o + t20959_i];
+			Uint16List t21902_a = argument_a;
+			int t21903_o = argument_o;
+			int t21904_n = argument_n;
+			for (int t21905_i = 0; t21905_i < t21904_n; t21905_i++) {
+				int c = t21902_a[t21903_o + t21905_i];
 				{
 					if ((!CharIsAscii.isAsciiDigit(c)) && (!(((c == 110) || (c == 43)) || (c == 45)))) {
 						return false;
@@ -137,20 +137,20 @@ final class CssSelector {
 		int name_o = attribute_o;
 		int name_n = equals;
 		if (CharSpan.endsWithCharSpanChar(name_a, name_o, name_n, 36)) {
-			int t20960_o = name_o;
-			int t20961_n = name_n - 1;
+			int t21906_o = name_o;
+			int t21907_n = name_n - 1;
 			name_a = name_a;
-			name_o = t20960_o;
-			name_n = t20961_n;
+			name_o = t21906_o;
+			name_n = t21907_n;
 		}
 		if ((((!CssText.isIdentifier(name_a, name_o, name_n)) || (value_n < 2)) || (value_a[value_o] != 34)) || (value_a[value_o + (value_n - 1)] != 34)) {
 			return false;
 		}
-		Uint16List t20962_a = value_a;
-		int t20963_o = value_o + 1;
-		int t20964_n = (value_n - 1) - 1;
-		for (int t20965_i = 0; t20965_i < t20964_n; t20965_i++) {
-			int c = t20962_a[t20963_o + t20965_i];
+		Uint16List t21908_a = value_a;
+		int t21909_o = value_o + 1;
+		int t21910_n = (value_n - 1) - 1;
+		for (int t21911_i = 0; t21911_i < t21910_n; t21911_i++) {
+			int c = t21908_a[t21909_o + t21911_i];
 			{
 				if ((!CssText.isNameChar(c)) && (c != 32)) {
 					return false;

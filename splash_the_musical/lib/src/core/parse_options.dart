@@ -4,11 +4,13 @@ part of '../../core.dart';
 
 final class ParseOptions {
 	ResourceLimits? limits = null;
+	MockupRegistry? mockupRegistry = null;
 
 	ParseOptions();
 
 	ParseOptions._copy(ParseOptions other) {
 		this.limits = other.limits;
+		this.mockupRegistry = other.mockupRegistry;
 	}
 
 	ParseOptions copy() {
@@ -17,9 +19,9 @@ final class ParseOptions {
 
 	@override
 	bool operator ==(Object other) {
-		return other is ParseOptions && this.limits == other.limits;
+		return other is ParseOptions && this.limits == other.limits && this.mockupRegistry == other.mockupRegistry;
 	}
 
 	@override
-	int get hashCode => this.limits.hashCode;
+	int get hashCode => Object.hash(this.limits, this.mockupRegistry);
 }

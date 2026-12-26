@@ -11,10 +11,10 @@ final class IconRegistry implements IIconProvider {
 			throw ArgumentError("ArgumentNullException: packs");
 		}
 		Map<String, IconPack> map = <String, IconPack>{};
-		List<IconPack> t18865_l = packs;
-		int t18866_n = t18865_l.length;
-		for (int t18867_i = 0; t18867_i < t18866_n; t18867_i++) {
-			IconPack pack = t18865_l[t18867_i];
+		List<IconPack> t19032_l = packs;
+		int t19033_n = t19032_l.length;
+		for (int t19034_i = 0; t19034_i < t19033_n; t19034_i++) {
+			IconPack pack = t19032_l[t19034_i];
 			{
 				if (pack == null) {
 					throw ArgumentError("ArgumentNullException: packs");
@@ -33,7 +33,7 @@ final class IconRegistry implements IIconProvider {
 		return <String>[...(this._packs.keys)];
 	}
 
-	IconRegistry with_(List<IconPack> packs) {
+	IconRegistry withPacks(List<IconPack> packs) {
 		if (packs == null) {
 			throw ArgumentError("ArgumentNullException: packs");
 		}
@@ -45,15 +45,15 @@ final class IconRegistry implements IIconProvider {
 			throw ArgumentError("ArgumentNullException: name");
 		}
 		List<IconPack?> pack = List<IconPack?>.filled(1, null);
-		(String, String)? t18868_p;
-		return (((t18868_p = IconRegistry.split(name)) != null) && (dictionaryTryGetValue<String, IconPack>(this._packs, t18868_p!.$1, pack, null))) ? pack[0]!.getIcon(t18868_p!.$2) : null;
+		(String, String)? t19035_p;
+		return (((t19035_p = IconRegistry.split(name)) != null) && (dictionaryTryGetValue<String, IconPack>(this._packs, t19035_p!.$1, pack, null))) ? pack[0]!.getIcon(t19035_p!.$2) : null;
 	}
 
 	static (String, String)? split(String value) {
-		bool t18869_t = value.startsWith(String.fromCharCode(64));
-		Uint16List text_a = t18869_t ? chars(value) : chars(value);
-		int text_o = t18869_t ? 1 : 0;
-		int text_n = t18869_t ? (value.length - 1) : value.length;
+		bool t19036_t = value.startsWith(String.fromCharCode(64));
+		Uint16List text_a = t19036_t ? chars(value) : chars(value);
+		int text_o = t19036_t ? 1 : 0;
+		int text_n = t19036_t ? (value.length - 1) : value.length;
 		List<String?> parts = value.split(String.fromCharCode(58));
 		if ((parts.length > 3) || (value.startsWith(String.fromCharCode(64)) && (parts.length < 3))) {
 			return null;

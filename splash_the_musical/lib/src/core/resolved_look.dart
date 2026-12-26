@@ -17,8 +17,8 @@ final class ResolvedLook {
 		if (look == null) {
 			throw ArgumentError("ArgumentNullException: look");
 		}
-		String t18931_b = look.name;
-		if (t18931_b == null) {
+		String t19152_b = look.name;
+		if (t19152_b == null) {
 			throw ArgumentError("ArgumentNullException: look");
 		}
 		this.look = look;
@@ -48,11 +48,11 @@ final class ResolvedLook {
 			return diagram;
 		}
 		List<StyleClass> merged = <StyleClass>[];
-		List<StyleClass?> t18933_a = this._classes;
-		int t18934_o = 0;
-		int t18935_n = this._classes.length;
-		for (int t18936_i = 0; t18936_i < t18935_n; t18936_i++) {
-			StyleClass styleClass = t18933_a[t18934_o + t18936_i]!;
+		List<StyleClass?> t19154_a = this._classes;
+		int t19155_o = 0;
+		int t19156_n = this._classes.length;
+		for (int t19157_i = 0; t19157_i < t19156_n; t19157_i++) {
+			StyleClass styleClass = t19154_a[t19155_o + t19157_i]!;
 			{
 				if (!ResolvedLook.hasClass(diagram, styleClass.id)) {
 					merged.add(styleClass);
@@ -64,10 +64,10 @@ final class ResolvedLook {
 	}
 
 	static bool hasClass(List<StyleClass> classes, String id) {
-		List<StyleClass> t18937_l = classes;
-		int t18938_n = t18937_l.length;
-		for (int t18939_i = 0; t18939_i < t18938_n; t18939_i++) {
-			StyleClass styleClass = t18937_l[t18939_i];
+		List<StyleClass> t19158_l = classes;
+		int t19159_n = t19158_l.length;
+		for (int t19160_i = 0; t19160_i < t19159_n; t19160_i++) {
+			StyleClass styleClass = t19158_l[t19160_i];
 			{
 				if (styleClass.id == id) {
 					return true;

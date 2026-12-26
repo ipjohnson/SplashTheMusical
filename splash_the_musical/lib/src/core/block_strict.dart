@@ -11,30 +11,30 @@ abstract final class BlockStrict {
 	}
 
 	static void statements(List<BlockStatement> statements, List<BlockStatement> kept, StrictStyler styler) {
-		List<BlockStatement> t7449_l = statements;
-		int t7450_n = t7449_l.length;
-		for (int t7451_i = 0; t7451_i < t7450_n; t7451_i++) {
-			BlockStatement statement = t7449_l[t7451_i];
+		List<BlockStatement> t7501_l = statements;
+		int t7502_n = t7501_l.length;
+		for (int t7503_i = 0; t7503_i < t7502_n; t7503_i++) {
+			BlockStatement statement = t7501_l[t7503_i];
 			{
 				BlockClassDefinition? definition = null;
 				BlockStyle? style = null;
 				BlockClassAssignment? assignment = null;
 				BlockComposite? composite = null;
-				BlockStatement t7452_s = statement;
-				if ((definition = t7452_s is BlockClassDefinition ? t7452_s as BlockClassDefinition : null) != null) {
+				BlockStatement t7504_s = statement;
+				if ((definition = t7504_s is BlockClassDefinition ? t7504_s as BlockClassDefinition : null) != null) {
 					styler.drop("classDef ${definition!.name}");
-				} else if ((style = t7452_s is BlockStyle ? t7452_s as BlockStyle : null) != null) {
+				} else if ((style = t7504_s is BlockStyle ? t7504_s as BlockStyle : null) != null) {
 					styler.drop("style on ${style!.id}");
-				} else if ((assignment = t7452_s is BlockClassAssignment ? t7452_s as BlockClassAssignment : null) != null) {
+				} else if ((assignment = t7504_s is BlockClassAssignment ? t7504_s as BlockClassAssignment : null) != null) {
 					if (styler.class_(assignment!.className, StringJoin.joinCharIEnumerable(44, assignment!.ids)) != null) {
 						kept.add(assignment!);
 					}
-				} else if ((composite = t7452_s is BlockComposite ? t7452_s as BlockComposite : null) != null) {
+				} else if ((composite = t7504_s is BlockComposite ? t7504_s as BlockComposite : null) != null) {
 					List<BlockStatement> inner = <BlockStatement>[];
 					BlockStrict.statements(composite!.statements, inner, styler);
-					BlockComposite t7453_new = BlockComposite(inner);
-					t7453_new.header = composite!.header;
-					kept.add(t7453_new);
+					BlockComposite t7505_new = BlockComposite(inner);
+					t7505_new.header = composite!.header;
+					kept.add(t7505_new);
 				} else {
 					kept.add(statement);
 				}

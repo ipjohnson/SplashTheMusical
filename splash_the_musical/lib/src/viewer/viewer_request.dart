@@ -9,6 +9,9 @@ final class ViewerRequest {
 	String? look = null;
 	bool collapsible = false;
 	List<String>? collapsedGroups = null;
+	String? focus = null;
+	int? levelPage = null;
+	String? levelFilter = null;
 
 	ViewerRequest();
 
@@ -19,6 +22,9 @@ final class ViewerRequest {
 		this.look = other.look;
 		this.collapsible = other.collapsible;
 		this.collapsedGroups = other.collapsedGroups;
+		this.focus = other.focus;
+		this.levelPage = other.levelPage;
+		this.levelFilter = other.levelFilter;
 	}
 
 	ViewerRequest copy() {
@@ -27,9 +33,9 @@ final class ViewerRequest {
 
 	@override
 	bool operator ==(Object other) {
-		return other is ViewerRequest && this.state == other.state && this.allStates == other.allStates && this.ending == other.ending && this.look == other.look && this.collapsible == other.collapsible && this.collapsedGroups == other.collapsedGroups;
+		return other is ViewerRequest && this.state == other.state && this.allStates == other.allStates && this.ending == other.ending && this.look == other.look && this.collapsible == other.collapsible && this.collapsedGroups == other.collapsedGroups && this.focus == other.focus && this.levelPage == other.levelPage && this.levelFilter == other.levelFilter;
 	}
 
 	@override
-	int get hashCode => Object.hash(this.state, this.allStates, this.ending, this.look, this.collapsible, this.collapsedGroups);
+	int get hashCode => Object.hash(this.state, this.allStates, this.ending, this.look, this.collapsible, this.collapsedGroups, this.focus, this.levelPage, this.levelFilter);
 }

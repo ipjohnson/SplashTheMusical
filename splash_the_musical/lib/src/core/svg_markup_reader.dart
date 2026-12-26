@@ -97,8 +97,8 @@ final class SvgMarkupReader {
 			space = this.skipWhitespace();
 		}
 		if (space && this.startsWith("standalone")) {
-			String t21314_p;
-			if (!(((t21314_p = this.readPseudoAttribute("standalone")) == "yes") || (t21314_p == "no"))) {
+			String t22260_p;
+			if (!(((t22260_p = this.readPseudoAttribute("standalone")) == "yes") || (t22260_p == "no"))) {
 				throw SvgMarkupMarkupException();
 			}
 			this.skipWhitespace();
@@ -111,8 +111,8 @@ final class SvgMarkupReader {
 		this.skipWhitespace();
 		this.expect("=");
 		this.skipWhitespace();
-		int t21315_p = 0;
-		if ((this._i >= this._s.length) || (!(((t21315_p = this._s.codeUnitAt(this._i)) == 34) || (t21315_p == 39)))) {
+		int t22261_p = 0;
+		if ((this._i >= this._s.length) || (!(((t22261_p = this._s.codeUnitAt(this._i)) == 34) || (t22261_p == 39)))) {
 			throw SvgMarkupMarkupException();
 		}
 		int quote = this._s.codeUnitAt(this._i++);
@@ -196,21 +196,21 @@ final class SvgMarkupReader {
 
 	MarkupNode readElement() {
 		Stack<(MarkupNode, String, int)> open = Stack<(MarkupNode, String, int)>();
-		(MarkupNode, String, int, bool) t21317_t = this.readStartTag();
-		MarkupNode? root = t21317_t.$1;
-		String? rootName = t21317_t.$2;
-		int rootBindings = t21317_t.$3;
-		bool rootEmpty = t21317_t.$4;
+		(MarkupNode, String, int, bool) t22263_t = this.readStartTag();
+		MarkupNode? root = t22263_t.$1;
+		String? rootName = t22263_t.$2;
+		int rootBindings = t22263_t.$3;
+		bool rootEmpty = t22263_t.$4;
 		if (rootEmpty) {
 			ListMembers.removeRange<(String, String)>(this._bindings, rootBindings, this._bindings.length - rootBindings);
 			return root!;
 		}
 		open.push((root!, rootName!, rootBindings));
 		while (open.count > 0) {
-			(MarkupNode, String, int) t21318_t = open.peek();
-			MarkupNode? parent = t21318_t.$1;
-			String? parentName = t21318_t.$2;
-			int parentBindings = t21318_t.$3;
+			(MarkupNode, String, int) t22264_t = open.peek();
+			MarkupNode? parent = t22264_t.$1;
+			String? parentName = t22264_t.$2;
+			int parentBindings = t22264_t.$3;
 			if (this._i >= this._s.length) {
 				throw SvgMarkupMarkupException();
 			}
@@ -238,11 +238,11 @@ final class SvgMarkupReader {
 			} else if (this.startsWith("<!")) {
 				throw SvgMarkupMarkupException();
 			} else if (this._s.codeUnitAt(this._i) == 60) {
-				(MarkupNode, String, int, bool) t21319_t = this.readStartTag();
-				MarkupNode? child = t21319_t.$1;
-				String? name = t21319_t.$2;
-				int bindings = t21319_t.$3;
-				bool empty = t21319_t.$4;
+				(MarkupNode, String, int, bool) t22265_t = this.readStartTag();
+				MarkupNode? child = t22265_t.$1;
+				String? name = t22265_t.$2;
+				int bindings = t22265_t.$3;
+				bool empty = t22265_t.$4;
 				parent!.add(child!);
 				if (empty) {
 					ListMembers.removeRange<(String, String)>(this._bindings, bindings, this._bindings.length - bindings);
@@ -283,13 +283,13 @@ final class SvgMarkupReader {
 			this.skipWhitespace();
 			this.expect("=");
 			this.skipWhitespace();
-			(String, String) t21320_t = SvgMarkupReader.split(attributeName);
-			String? prefix = t21320_t.$1;
-			String? local = t21320_t.$2;
-			List<SvgMarkupRawAttribute> t21321_l = raw;
-			int t21322_n = t21321_l.length;
-			for (int t21323_i = 0; t21323_i < t21322_n; t21323_i++) {
-				SvgMarkupRawAttribute other = t21321_l[t21323_i];
+			(String, String) t22266_t = SvgMarkupReader.split(attributeName);
+			String? prefix = t22266_t.$1;
+			String? local = t22266_t.$2;
+			List<SvgMarkupRawAttribute> t22267_l = raw;
+			int t22268_n = t22267_l.length;
+			for (int t22269_i = 0; t22269_i < t22268_n; t22269_i++) {
+				SvgMarkupRawAttribute other = t22267_l[t22269_i];
 				{
 					if ((other.prefix == prefix!) && (other.localName == local!)) {
 						throw SvgMarkupMarkupException();
@@ -299,21 +299,21 @@ final class SvgMarkupReader {
 			raw.add(SvgMarkupRawAttribute.ofStringStringString(prefix!, local!, this.readAttributeValue()));
 		}
 		int bindings = this._bindings.length;
-		List<SvgMarkupRawAttribute> t21324_l = raw;
-		int t21325_n = t21324_l.length;
-		for (int t21326_i = 0; t21326_i < t21325_n; t21326_i++) {
-			SvgMarkupRawAttribute attribute = t21324_l[t21326_i];
+		List<SvgMarkupRawAttribute> t22270_l = raw;
+		int t22271_n = t22270_l.length;
+		for (int t22272_i = 0; t22272_i < t22271_n; t22272_i++) {
+			SvgMarkupRawAttribute attribute = t22270_l[t22272_i];
 			{
 				if ((attribute.prefix.length == 0) && (attribute.localName == "xmlns")) {
-					String t21327_p;
-					if (((t21327_p = attribute.value) == "http://www.w3.org/XML/1998/namespace") || (t21327_p == "http://www.w3.org/2000/xmlns/")) {
+					String t22273_p;
+					if (((t22273_p = attribute.value) == "http://www.w3.org/XML/1998/namespace") || (t22273_p == "http://www.w3.org/2000/xmlns/")) {
 						throw SvgMarkupMarkupException();
 					}
 					this._bindings.add(("", attribute.value));
 				} else if (attribute.prefix == "xmlns") {
-					String t21328_s;
-					String t21329_p;
-					bool valid = ((t21328_s = attribute.localName) == "xmlns") ? false : ((t21328_s == "xml") ? (attribute.value == "http://www.w3.org/XML/1998/namespace") : ((attribute.value.length > 0) && (!(((t21329_p = attribute.value) == "http://www.w3.org/XML/1998/namespace") || (t21329_p == "http://www.w3.org/2000/xmlns/")))));
+					String t22274_s;
+					String t22275_p;
+					bool valid = ((t22274_s = attribute.localName) == "xmlns") ? false : ((t22274_s == "xml") ? (attribute.value == "http://www.w3.org/XML/1998/namespace") : ((attribute.value.length > 0) && (!(((t22275_p = attribute.value) == "http://www.w3.org/XML/1998/namespace") || (t22275_p == "http://www.w3.org/2000/xmlns/")))));
 					if (!valid) {
 						throw SvgMarkupMarkupException();
 					}
@@ -321,17 +321,17 @@ final class SvgMarkupReader {
 				}
 			}
 		}
-		(String, String) t21330_t = SvgMarkupReader.split(name);
-		String? elementPrefix = t21330_t.$1;
-		String? elementLocal = t21330_t.$2;
+		(String, String) t22276_t = SvgMarkupReader.split(name);
+		String? elementPrefix = t22276_t.$1;
+		String? elementLocal = t22276_t.$2;
 		if (elementPrefix! == "xmlns") {
 			throw SvgMarkupMarkupException();
 		}
 		MarkupNode node = MarkupNode.element(elementLocal!, this.lookup(elementPrefix!));
-		List<SvgMarkupRawAttribute> t21331_l = raw;
-		int t21332_n = t21331_l.length;
-		for (int t21333_i = 0; t21333_i < t21332_n; t21333_i++) {
-			SvgMarkupRawAttribute attribute = t21331_l[t21333_i];
+		List<SvgMarkupRawAttribute> t22277_l = raw;
+		int t22278_n = t22277_l.length;
+		for (int t22279_i = 0; t22279_i < t22278_n; t22279_i++) {
+			SvgMarkupRawAttribute attribute = t22277_l[t22279_i];
 			{
 				MarkupAttribute resolved;
 				if ((attribute.prefix.length == 0) && (attribute.localName == "xmlns")) {
@@ -340,10 +340,10 @@ final class SvgMarkupReader {
 					resolved = MarkupAttribute("xmlns", attribute.localName, "http://www.w3.org/2000/xmlns/", attribute.value, true);
 				} else {
 					String namespaceName = (attribute.prefix.length == 0) ? "" : this.lookup(attribute.prefix);
-					List<MarkupAttribute> t21334_l = node.attributes;
-					int t21335_n = t21334_l.length;
-					for (int t21336_i = 0; t21336_i < t21335_n; t21336_i++) {
-						MarkupAttribute other = t21334_l[t21336_i];
+					List<MarkupAttribute> t22280_l = node.attributes;
+					int t22281_n = t22280_l.length;
+					for (int t22282_i = 0; t22282_i < t22281_n; t22282_i++) {
+						MarkupAttribute other = t22280_l[t22282_i];
 						{
 							if (((!other.isNamespaceDeclaration) && (other.namespaceName == namespaceName)) && (other.localName == attribute.localName)) {
 								throw SvgMarkupMarkupException();
@@ -359,8 +359,8 @@ final class SvgMarkupReader {
 	}
 
 	String readAttributeValue() {
-		int t21337_p = 0;
-		if ((this._i >= this._s.length) || (!(((t21337_p = this._s.codeUnitAt(this._i)) == 34) || (t21337_p == 39)))) {
+		int t22283_p = 0;
+		if ((this._i >= this._s.length) || (!(((t22283_p = this._s.codeUnitAt(this._i)) == 34) || (t22283_p == 39)))) {
 			throw SvgMarkupMarkupException();
 		}
 		int quote = this._s.codeUnitAt(this._i++);
@@ -442,16 +442,16 @@ final class SvgMarkupReader {
 		Uint16List digits_a = name_a;
 		int digits_o = hex ? (name_o + 2) : (name_o + 1);
 		int digits_n = hex ? (name_n - 2) : (name_n - 1);
-		int t21338_p;
-		if (((t21338_p = digits_n) == 0) || (t21338_p > 8)) {
+		int t22284_p;
+		if (((t22284_p = digits_n) == 0) || (t22284_p > 8)) {
 			throw SvgMarkupMarkupException();
 		}
 		int code = 0;
-		Uint16List t21339_a = digits_a;
-		int t21340_o = digits_o;
-		int t21341_n = digits_n;
-		for (int t21342_i = 0; t21342_i < t21341_n; t21342_i++) {
-			int d = t21339_a[t21340_o + t21342_i];
+		Uint16List t22285_a = digits_a;
+		int t22286_o = digits_o;
+		int t22287_n = digits_n;
+		for (int t22288_i = 0; t22288_i < t22287_n; t22288_i++) {
+			int d = t22285_a[t22286_o + t22288_i];
 			{
 				int value = ((d >= 48) && (d <= 57)) ? (d - 48) : ((((d >= 97) && (d <= 102)) && hex) ? ((d - 97) + 10) : ((((d >= 65) && (d <= 70)) && hex) ? ((d - 65) + 10) : (throw SvgMarkupMarkupException())));
 				code = (code * (hex ? 16 : 10)) + value;

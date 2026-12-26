@@ -9,18 +9,18 @@ abstract final class AnimationGrammar {
 		Decimal perUnit = Decimal();
 		if (CharSpan.endsWithCharSpanCharSpan(text_a, text_o, text_n, chars("ms"), 0, 2)) {
 			perUnit = Decimal.ofIntIntIntIntIntBool(10000, 0, 0, 0, 0, false);
-			int t3143_o = text_o;
-			int t3144_n = text_n - 2;
+			int t3144_o = text_o;
+			int t3145_n = text_n - 2;
 			text_a = text_a;
-			text_o = t3143_o;
-			text_n = t3144_n;
+			text_o = t3144_o;
+			text_n = t3145_n;
 		} else if (CharSpan.endsWithCharSpanChar(text_a, text_o, text_n, 115)) {
 			perUnit = Decimal.ofIntIntIntIntIntBool(10000000, 0, 0, 0, 0, false);
-			int t3145_o = text_o;
-			int t3146_n = text_n - 1;
+			int t3146_o = text_o;
+			int t3147_n = text_n - 1;
 			text_a = text_a;
-			text_o = t3145_o;
-			text_n = t3146_n;
+			text_o = t3146_o;
+			text_n = t3147_n;
 		} else {
 			return false;
 		}
@@ -55,13 +55,13 @@ abstract final class AnimationGrammar {
 
 	static bool tryTime(String text, List<AnimationTime?> time) {
 		time[0] = AnimationTime();
-		Uint16List t3147_a = chars(text);
-		int t3148_p = CharSpan.trimCharSpan(t3147_a, 0, text.length);
-		int t3149_o = t3148_p ~/ 67108864;
-		int t3150_n = t3148_p % 67108864;
-		Uint16List span_a = t3147_a;
-		int span_o = t3149_o;
-		int span_n = t3150_n;
+		Uint16List t3148_a = chars(text);
+		int t3149_p = CharSpan.trimCharSpan(t3148_a, 0, text.length);
+		int t3150_o = t3149_p ~/ 67108864;
+		int t3151_n = t3149_p % 67108864;
+		Uint16List span_a = t3148_a;
+		int span_o = t3150_o;
+		int span_n = t3151_n;
 		List<TimeSpan?> absolute = List<TimeSpan?>.filled(1, null);
 		if (AnimationGrammar.tryDuration(span_a, span_o, span_n, absolute)) {
 			time[0] = AnimationTime.ofStringBoolTimeSpan(null, false, absolute[0]!);
@@ -74,18 +74,18 @@ abstract final class AnimationGrammar {
 			bool end;
 			if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("begin"), 0, 5)) {
 				end = false;
-				int t3151_o = rest_o + "begin".length;
-				int t3152_n = rest_n - "begin".length;
+				int t3152_o = rest_o + "begin".length;
+				int t3153_n = rest_n - "begin".length;
 				rest_a = rest_a;
-				rest_o = t3151_o;
-				rest_n = t3152_n;
+				rest_o = t3152_o;
+				rest_n = t3153_n;
 			} else if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars("end"), 0, 3)) {
 				end = true;
-				int t3153_o = rest_o + "end".length;
-				int t3154_n = rest_n - "end".length;
+				int t3154_o = rest_o + "end".length;
+				int t3155_n = rest_n - "end".length;
 				rest_a = rest_a;
-				rest_o = t3153_o;
-				rest_n = t3154_n;
+				rest_o = t3154_o;
+				rest_n = t3155_n;
 			} else {
 				continue;
 			}
@@ -104,14 +104,14 @@ abstract final class AnimationGrammar {
 
 	static bool tryOffset(Uint16List text_a, int text_o, int text_n, List<TimeSpan?> offset) {
 		offset[0] = TimeSpan.zero;
-		int t3155_p = CharSpan.trimCharSpanCharSpan(text_a, text_o, text_n, chars(" \t"), 0, 2);
-		int t3156_o = t3155_p ~/ 67108864;
-		int t3157_n = t3155_p % 67108864;
-		int t3158_o = t3156_o;
-		int t3159_n = t3157_n;
+		int t3156_p = CharSpan.trimCharSpanCharSpan(text_a, text_o, text_n, chars(" \t"), 0, 2);
+		int t3157_o = t3156_p ~/ 67108864;
+		int t3158_n = t3156_p % 67108864;
+		int t3159_o = t3157_o;
+		int t3160_n = t3158_n;
 		text_a = text_a;
-		text_o = t3158_o;
-		text_n = t3159_n;
+		text_o = t3159_o;
+		text_n = t3160_n;
 		if (text_n == 0) {
 			return true;
 		}
@@ -120,10 +120,10 @@ abstract final class AnimationGrammar {
 			return false;
 		}
 		List<TimeSpan?> duration = List<TimeSpan?>.filled(1, null);
-		int t3160_p = CharSpan.trimStartCharSpanCharSpan(text_a, text_o + 1, text_n - 1, chars(" \t"), 0, 2);
-		int t3161_o = t3160_p ~/ 67108864;
-		int t3162_n = t3160_p % 67108864;
-		if (!AnimationGrammar.tryDuration(text_a, t3161_o, t3162_n, duration)) {
+		int t3161_p = CharSpan.trimStartCharSpanCharSpan(text_a, text_o + 1, text_n - 1, chars(" \t"), 0, 2);
+		int t3162_o = t3161_p ~/ 67108864;
+		int t3163_n = t3161_p % 67108864;
+		if (!AnimationGrammar.tryDuration(text_a, t3162_o, t3163_n, duration)) {
 			return false;
 		}
 		offset[0] = negative ? TimeSpan.unaryNegation(duration[0]!) : duration[0]!;
@@ -132,37 +132,37 @@ abstract final class AnimationGrammar {
 
 	static bool tryEase(String text, List<AnimationEase?> ease) {
 		ease[0] = AnimationEase.linear;
-		String t3163_s = StringTrim.trimString(text);
-		if (t3163_s == "linear") {
+		String t3164_s = StringTrim.trimString(text);
+		if (t3164_s == "linear") {
 			return true;
-		} else if (t3163_s == "ease") {
+		} else if (t3164_s == "ease") {
 			ease[0] = AnimationEase.ease;
 			return true;
-		} else if (t3163_s == "ease-in") {
+		} else if (t3164_s == "ease-in") {
 			ease[0] = AnimationEase.easeIn;
 			return true;
-		} else if (t3163_s == "ease-out") {
+		} else if (t3164_s == "ease-out") {
 			ease[0] = AnimationEase.easeOut;
 			return true;
-		} else if (t3163_s == "ease-in-out") {
+		} else if (t3164_s == "ease-in-out") {
 			ease[0] = AnimationEase.easeInOut;
 			return true;
 		}
-		Uint16List t3164_a = chars(text);
-		int t3165_p = CharSpan.trimCharSpan(t3164_a, 0, text.length);
-		int t3166_o = t3165_p ~/ 67108864;
-		int t3167_n = t3165_p % 67108864;
-		Uint16List span_a = t3164_a;
-		int span_o = t3166_o;
-		int span_n = t3167_n;
+		Uint16List t3165_a = chars(text);
+		int t3166_p = CharSpan.trimCharSpan(t3165_a, 0, text.length);
+		int t3167_o = t3166_p ~/ 67108864;
+		int t3168_n = t3166_p % 67108864;
+		Uint16List span_a = t3165_a;
+		int span_o = t3167_o;
+		int span_n = t3168_n;
 		if ((!CharSpan.startsWithCharSpanCharSpan(span_a, span_o, span_n, chars("cubic-bezier("), 0, 13)) || (!CharSpan.endsWithCharSpanChar(span_a, span_o, span_n, 41))) {
 			return false;
 		}
-		int t3168_o = span_o + "cubic-bezier(".length;
-		int t3169_n = (span_n - 1) - "cubic-bezier(".length;
+		int t3169_o = span_o + "cubic-bezier(".length;
+		int t3170_n = (span_n - 1) - "cubic-bezier(".length;
 		span_a = span_a;
-		span_o = t3168_o;
-		span_n = t3169_n;
+		span_o = t3169_o;
+		span_n = t3170_n;
 		int values_n = 4;
 		int values_o = stack.allocF64(values_n);
 		Float64List values_a = stack.f64;
@@ -174,33 +174,33 @@ abstract final class AnimationGrammar {
 				if ((comma < 0) != (i == 3)) {
 					return false;
 				}
-				int t3170_p = CharSpan.trimCharSpanCharSpan(span_a, span_o, (comma < 0) ? span_n : comma, chars(" \t"), 0, 2);
-				int t3171_o = t3170_p ~/ 67108864;
-				int t3172_n = t3170_p % 67108864;
+				int t3171_p = CharSpan.trimCharSpanCharSpan(span_a, span_o, (comma < 0) ? span_n : comma, chars(" \t"), 0, 2);
+				int t3172_o = t3171_p ~/ 67108864;
+				int t3173_n = t3171_p % 67108864;
 				Uint16List part__a = span_a;
-				int part__o = t3171_o;
-				int part__n = t3172_n;
-				int t3173_b = values_o + i;
-				Float64List t3174_r = Float64List(1);
-				t3174_r[0] = values_a[t3173_b];
-				bool t3175_v;
+				int part__o = t3172_o;
+				int part__n = t3173_n;
+				int t3174_b = values_o + i;
+				Float64List t3175_r = Float64List(1);
+				t3175_r[0] = values_a[t3174_b];
+				bool t3176_v;
 				try {
-					t3175_v = AnimationGrammar.tryNumber(part__a, part__o, part__n, t3174_r);
+					t3176_v = AnimationGrammar.tryNumber(part__a, part__o, part__n, t3175_r);
 				} finally {
-					values_a[t3173_b] = t3174_r[0];
+					values_a[t3174_b] = t3175_r[0];
 				}
-				if (!t3175_v) {
+				if (!t3176_v) {
 					return false;
 				}
-				int t3177_o = (comma < 0) ? 0 : (span_o + (comma + 1));
-				int t3178_n = (comma < 0) ? 0 : (span_n - (comma + 1));
+				int t3178_o = (comma < 0) ? 0 : (span_o + (comma + 1));
+				int t3179_n = (comma < 0) ? 0 : (span_n - (comma + 1));
 				span_a = (comma < 0) ? emptyU16 : span_a;
-				span_o = t3177_o;
-				span_n = t3178_n;
+				span_o = t3178_o;
+				span_n = t3179_n;
 			}
-			double t3179_p;
-			double t3180_p = 0.0;
-			if ((((t3179_p = values_a[values_o]) < 0.0) || (t3179_p > 1.0)) || (((t3180_p = values_a[values_o + 2]) < 0.0) || (t3180_p > 1.0))) {
+			double t3180_p;
+			double t3181_p = 0.0;
+			if ((((t3180_p = values_a[values_o]) < 0.0) || (t3180_p > 1.0)) || (((t3181_p = values_a[values_o + 2]) < 0.0) || (t3181_p > 1.0))) {
 				return false;
 			}
 			ease[0] = AnimationEase.ofDoubleDoubleDoubleDouble(values_a[values_o], values_a[values_o + 1], values_a[values_o + 2], values_a[values_o + 3]);
@@ -255,15 +255,15 @@ abstract final class AnimationGrammar {
 	static bool tryMeter(String text, Int32List filled, Int32List slots) {
 		bool whole(Uint16List digits_a, int digits_o, int digits_n, Int32List value) {
 			value[0] = 0;
-			int t3181_p;
-			if (((t3181_p = digits_n) == 0) || (t3181_p > 6)) {
+			int t3182_p;
+			if (((t3182_p = digits_n) == 0) || (t3182_p > 6)) {
 				return false;
 			}
-			Uint16List t3182_a = digits_a;
-			int t3183_o = digits_o;
-			int t3184_n = digits_n;
-			for (int t3185_i = 0; t3185_i < t3184_n; t3185_i++) {
-				int c = t3182_a[t3183_o + t3185_i];
+			Uint16List t3183_a = digits_a;
+			int t3184_o = digits_o;
+			int t3185_n = digits_n;
+			for (int t3186_i = 0; t3186_i < t3185_n; t3186_i++) {
+				int c = t3183_a[t3184_o + t3186_i];
 				{
 					if (!CharIsAscii.isAsciiDigit(c)) {
 						return false;
@@ -275,29 +275,29 @@ abstract final class AnimationGrammar {
 		}
 		filled[0] = 0;
 		slots[0] = 0;
-		Uint16List t3186_a = chars(text);
-		int t3187_p = CharSpan.trimCharSpan(t3186_a, 0, text.length);
-		int t3188_o = t3187_p ~/ 67108864;
-		int t3189_n = t3187_p % 67108864;
-		Uint16List span_a = t3186_a;
-		int span_o = t3188_o;
-		int span_n = t3189_n;
+		Uint16List t3187_a = chars(text);
+		int t3188_p = CharSpan.trimCharSpan(t3187_a, 0, text.length);
+		int t3189_o = t3188_p ~/ 67108864;
+		int t3190_n = t3188_p % 67108864;
+		Uint16List span_a = t3187_a;
+		int span_o = t3189_o;
+		int span_n = t3190_n;
 		int slash = SpanIndexOf.indexOfCharSpanChar(span_a, span_o, span_n, 47);
-		bool t3193_b = slash > 0;
-		if (t3193_b) {
-			int t3190_p = CharSpan.trimEndCharSpan(span_a, span_o, slash);
-			int t3191_o = t3190_p ~/ 67108864;
-			int t3192_n = t3190_p % 67108864;
-			t3193_b = whole(span_a, t3191_o, t3192_n, filled);
+		bool t3194_b = slash > 0;
+		if (t3194_b) {
+			int t3191_p = CharSpan.trimEndCharSpan(span_a, span_o, slash);
+			int t3192_o = t3191_p ~/ 67108864;
+			int t3193_n = t3191_p % 67108864;
+			t3194_b = whole(span_a, t3192_o, t3193_n, filled);
 		}
-		bool t3197_b = t3193_b;
-		if (t3197_b) {
-			int t3194_p = CharSpan.trimStartCharSpan(span_a, span_o + (slash + 1), span_n - (slash + 1));
-			int t3195_o = t3194_p ~/ 67108864;
-			int t3196_n = t3194_p % 67108864;
-			t3197_b = whole(span_a, t3195_o, t3196_n, slots);
+		bool t3198_b = t3194_b;
+		if (t3198_b) {
+			int t3195_p = CharSpan.trimStartCharSpan(span_a, span_o + (slash + 1), span_n - (slash + 1));
+			int t3196_o = t3195_p ~/ 67108864;
+			int t3197_n = t3195_p % 67108864;
+			t3198_b = whole(span_a, t3196_o, t3197_n, slots);
 		}
-		return t3197_b;
+		return t3198_b;
 	}
 
 	static String seconds(TimeSpan time) {

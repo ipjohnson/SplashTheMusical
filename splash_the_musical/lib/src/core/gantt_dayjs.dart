@@ -67,16 +67,16 @@ abstract final class GanttDayjs {
 		if (!parsed.read(tokens, input)) {
 			return double.nan;
 		}
-		bool? t11610_p;
-		if ((t11610_p = parsed.Afternoon) != null) {
-			if (t11610_p!) {
-				double? t11611_p;
-				if (((t11611_p = parsed.Hours) != null) && (t11611_p! < 12.0)) {
-					parsed.Hours = t11611_p! + 12.0;
+		bool? t11503_p;
+		if ((t11503_p = parsed.Afternoon) != null) {
+			if (t11503_p!) {
+				double? t11504_p;
+				if (((t11504_p = parsed.Hours) != null) && (t11504_p! < 12.0)) {
+					parsed.Hours = t11504_p! + 12.0;
 				}
 			} else {
-				double? t11612_p;
-				if (((t11612_p = parsed.Hours) != null) && (t11612_p! == 12.0)) {
+				double? t11505_p;
+				if (((t11505_p = parsed.Hours) != null) && (t11505_p! == 12.0)) {
 					parsed.Hours = 0.0;
 				}
 			}
@@ -95,9 +95,9 @@ abstract final class GanttDayjs {
 		double min = GanttDayjs.truthy(parsed.Minutes) ? parsed.Minutes! : 0.0;
 		double s = GanttDayjs.truthy(parsed.Seconds) ? parsed.Seconds! : 0.0;
 		double ms = GanttDayjs.truthy(parsed.Milliseconds) ? parsed.Milliseconds! : 0.0;
-		double? t11613_p;
-		if ((t11613_p = parsed.ZoneOffset) != null) {
-			return JsDate.utc(y, m, d, h, min, s, ms + ((t11613_p! * 60.0) * 1000.0));
+		double? t11506_p;
+		if ((t11506_p = parsed.ZoneOffset) != null) {
+			return JsDate.utc(y, m, d, h, min, s, ms + ((t11506_p! * 60.0) * 1000.0));
 		}
 		double date = JsDate.local(y, m, d, h, min, s, ms);
 		return GanttDayjs.truthy(parsed.Week) ? double.nan : date;
@@ -110,13 +110,13 @@ abstract final class GanttDayjs {
 	static bool hasLocalizedToken(String format) {
 		int at = 0;
 		while (at < format.length) {
-			int t11614_p = 0;
-			if (((format.codeUnitAt(at) == 91) && ((identical(t11614_p = GanttDayjs.bracketEnd(format, at), t11614_p)) || true)) && (t11614_p > 0)) {
-				at = t11614_p + 1;
+			int t11507_p = 0;
+			if (((format.codeUnitAt(at) == 91) && ((identical(t11507_p = GanttDayjs.bracketEnd(format, at), t11507_p)) || true)) && (t11507_p > 0)) {
+				at = t11507_p + 1;
 				continue;
 			}
-			int t11615_p;
-			if (((t11615_p = format.codeUnitAt(at)) == 76) || (t11615_p == 108)) {
+			int t11508_p;
+			if (((t11508_p = format.codeUnitAt(at)) == 76) || (t11508_p == 108)) {
 				return true;
 			}
 			at++;
@@ -140,25 +140,25 @@ abstract final class GanttDayjs {
 				int run_n = format.length - (at + 1);
 				int nextOpen = SpanIndexOf.indexOfCharSpanChar(run_a, run_o, run_n, 91);
 				if (nextOpen >= 0) {
-					int t11616_o = run_o;
-					int t11617_n = nextOpen;
+					int t11509_o = run_o;
+					int t11510_n = nextOpen;
 					run_a = run_a;
-					run_o = t11616_o;
-					run_n = t11617_n;
+					run_o = t11509_o;
+					run_n = t11510_n;
 				}
 				int close = CharSpan.lastIndexOfCharSpanChar(run_a, run_o, run_n, 93);
 				if (close >= 0) {
-					int t11618_b = close + 2;
-					String token = format.substring(at, at + t11618_b);
+					int t11511_b = close + 2;
+					String token = format.substring(at, at + t11511_b);
 					Uint16List literal_a = chars(token);
 					int literal_o = 1;
 					int literal_n = token.length - 1;
 					if ((literal_n > 0) && (literal_a[literal_o + (literal_n - 1)] == 93)) {
-						int t11619_o = literal_o;
-						int t11620_n = literal_n - 1;
+						int t11512_o = literal_o;
+						int t11513_n = literal_n - 1;
 						literal_a = literal_a;
-						literal_o = t11619_o;
-						literal_n = t11620_n;
+						literal_o = t11512_o;
+						literal_n = t11513_n;
 					}
 					tokens.add(GanttDayjsFormatToken.ofGanttDayjsTokenKindInt(0, literal_n));
 					at += token.length;
@@ -174,9 +174,9 @@ abstract final class GanttDayjs {
 				at = end;
 				continue;
 			}
-			(int, int) t11621_t = GanttDayjs.tokenAt(format, at);
-			int kind = t11621_t.$1;
-			int length = t11621_t.$2;
+			(int, int) t11514_t = GanttDayjs.tokenAt(format, at);
+			int kind = t11514_t.$1;
+			int length = t11514_t.$2;
 			if (length > 0) {
 				tokens.add(GanttDayjsFormatToken.ofGanttDayjsTokenKindInt(kind, length));
 				at += length;
@@ -242,7 +242,7 @@ abstract final class GanttDayjs {
 	}
 
 	static String advancedFormat(double time, String format) {
-		int t11627_b = format.length + 8;
+		int t11520_b = format.length + 8;
 		StringBuffer output = StringBuffer();
 		int at = 0;
 		while (at < format.length) {
@@ -250,10 +250,10 @@ abstract final class GanttDayjs {
 			int rest_o = at;
 			int rest_n = format.length - at;
 			int c = rest_a[rest_o];
-			int t11628_p = 0;
-			if (((c == 91) && ((identical(t11628_p = GanttDayjs.bracketEnd(format, at), t11628_p)) || true)) && (t11628_p > 0)) {
-				StringBuilderMembers.append(output, format, at, (t11628_p - at) + 1);
-				at = t11628_p + 1;
+			int t11521_p = 0;
+			if (((c == 91) && ((identical(t11521_p = GanttDayjs.bracketEnd(format, at), t11521_p)) || true)) && (t11521_p > 0)) {
+				StringBuilderMembers.append(output, format, at, (t11521_p - at) + 1);
+				at = t11521_p + 1;
 				continue;
 			}
 			if (c == 81) {
@@ -307,7 +307,7 @@ abstract final class GanttDayjs {
 	}
 
 	static String coreFormat(double time, String format) {
-		int t11629_b = format.length + 8;
+		int t11522_b = format.length + 8;
 		StringBuffer output = StringBuffer();
 		int at = 0;
 		while (at < format.length) {
@@ -315,10 +315,10 @@ abstract final class GanttDayjs {
 			int rest_o = at;
 			int rest_n = format.length - at;
 			int c = rest_a[rest_o];
-			int t11630_p = 0;
-			if (((c == 91) && ((identical(t11630_p = GanttDayjs.bracketEnd(format, at), t11630_p)) || true)) && (t11630_p > 0)) {
-				StringBuilderMembers.append(output, format, at + 1, (t11630_p - at) - 1);
-				at = t11630_p + 1;
+			int t11523_p = 0;
+			if (((c == 91) && ((identical(t11523_p = GanttDayjs.bracketEnd(format, at), t11523_p)) || true)) && (t11523_p > 0)) {
+				StringBuilderMembers.append(output, format, at + 1, (t11523_p - at) - 1);
+				at = t11523_p + 1;
 				continue;
 			}
 			int from = at;
@@ -335,16 +335,16 @@ abstract final class GanttDayjs {
 			} else if (c == 77) {
 				length = run(4);
 				double month = JsDate.month(time);
-				int t11631_s;
-				text = ((t11631_s = length) == 1) ? GanttDayjs.number(month + 1.0) : ((t11631_s == 2) ? GanttDayjs.pad(GanttDayjs.number(month + 1.0), 2) : ((t11631_s == 3) ? GanttDayjs.Months[month.toInt()]!.substring(0, 3) : GanttDayjs.Months[month.toInt()]!));
+				int t11524_s;
+				text = ((t11524_s = length) == 1) ? GanttDayjs.number(month + 1.0) : ((t11524_s == 2) ? GanttDayjs.pad(GanttDayjs.number(month + 1.0), 2) : ((t11524_s == 3) ? GanttDayjs.Months[month.toInt()]!.substring(0, 3) : GanttDayjs.Months[month.toInt()]!));
 			} else if (c == 68) {
 				length = run(2);
 				text = (length == 1) ? GanttDayjs.number(JsDate.date(time)) : GanttDayjs.pad(GanttDayjs.number(JsDate.date(time)), 2);
 			} else if (c == 100) {
 				length = run(4);
 				int day = JsDate.weekDay(time).toInt();
-				int t11632_s;
-				text = ((t11632_s = length) == 1) ? GanttDayjs.number(day.toDouble()) : ((t11632_s == 2) ? GanttDayjs.Weekdays[day]!.substring(0, 2) : ((t11632_s == 3) ? GanttDayjs.Weekdays[day]!.substring(0, 3) : GanttDayjs.Weekdays[day]!));
+				int t11525_s;
+				text = ((t11525_s = length) == 1) ? GanttDayjs.number(day.toDouble()) : ((t11525_s == 2) ? GanttDayjs.Weekdays[day]!.substring(0, 2) : ((t11525_s == 3) ? GanttDayjs.Weekdays[day]!.substring(0, 3) : GanttDayjs.Weekdays[day]!));
 			} else if (c == 72) {
 				length = run(2);
 				text = GanttDayjs.pad(GanttDayjs.number(JsDate.hours(time)), length);

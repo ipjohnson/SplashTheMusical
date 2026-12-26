@@ -53,9 +53,9 @@ final class AnimationProblem {
 	}
 
 	MermaidDiagnostic toDiagnostic() {
-		MermaidDiagnostic t3400_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(this.severity, (this.suggestion == null) ? this.message : "${this.message} (did you mean '${this.suggestion!}'?)", this.line, this.column);
-		t3400_new.code = this.codeName;
-		return t3400_new;
+		MermaidDiagnostic t3401_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(this.severity, (this.suggestion == null) ? this.message : "${this.message} (did you mean '${this.suggestion!}'?)", this.line, this.column);
+		t3401_new.code = this.codeName;
+		return t3401_new;
 	}
 
 	static String codeNameOf(int code) {

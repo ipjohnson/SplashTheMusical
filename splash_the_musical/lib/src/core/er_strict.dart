@@ -11,10 +11,10 @@ abstract final class ErStrict {
 	}
 
 	static void statements(List<ErStatement> statements, List<ErStatement> kept, StrictStyler styler) {
-		List<ErStatement> t9058_l = statements;
-		int t9059_n = t9058_l.length;
-		for (int t9060_i = 0; t9060_i < t9059_n; t9060_i++) {
-			ErStatement statement = t9058_l[t9060_i];
+		List<ErStatement> t8924_l = statements;
+		int t8925_n = t8924_l.length;
+		for (int t8926_i = 0; t8926_i < t8925_n; t8926_i++) {
+			ErStatement statement = t8924_l[t8926_i];
 			{
 				ErClassDefinition? definition = null;
 				ErStyle? style = null;
@@ -22,17 +22,17 @@ abstract final class ErStrict {
 				ErEntity? entity = null;
 				ErRelationship? relationship = null;
 				ErSubgraph? subgraph = null;
-				ErStatement t9061_s = statement;
-				if ((definition = t9061_s is ErClassDefinition ? t9061_s as ErClassDefinition : null) != null) {
+				ErStatement t8927_s = statement;
+				if ((definition = t8927_s is ErClassDefinition ? t8927_s as ErClassDefinition : null) != null) {
 					styler.drop("classDef ${StringJoin.joinCharIEnumerable(44, definition!.names)}");
-				} else if ((style = t9061_s is ErStyle ? t9061_s as ErStyle : null) != null) {
+				} else if ((style = t8927_s is ErStyle ? t8927_s as ErStyle : null) != null) {
 					styler.drop("style on ${StringJoin.joinCharIEnumerable(44, style!.ids)}");
-				} else if ((assignment = t9061_s is ErClassAssignment ? t9061_s as ErClassAssignment : null) != null) {
+				} else if ((assignment = t8927_s is ErClassAssignment ? t8927_s as ErClassAssignment : null) != null) {
 					List<String> classes = styler.classes(assignment!.classes, StringJoin.joinCharIEnumerable(44, assignment!.ids))!;
 					if (classes.length > 0) {
 						kept.add((identical(classes, assignment!.classes)) ? assignment! : (ErClassAssignment(assignment!.ids, classes)));
 					}
-				} else if ((entity = t9061_s is ErEntity ? t9061_s as ErEntity : null) != null) {
+				} else if ((entity = t8927_s is ErEntity ? t8927_s as ErEntity : null) != null) {
 					List<String>? entityClasses = styler.classes(entity!.classes, entity!.name);
 					if (identical(entityClasses, entity!.classes)) {
 						kept.add(entity!);
@@ -43,7 +43,7 @@ abstract final class ErStrict {
 						styledEntity.attributes = entity!.attributes;
 						kept.add(styledEntity);
 					}
-				} else if ((relationship = t9061_s is ErRelationship ? t9061_s as ErRelationship : null) != null) {
+				} else if ((relationship = t8927_s is ErRelationship ? t8927_s as ErRelationship : null) != null) {
 					List<String>? classesA = styler.classes(relationship!.classesA, relationship!.entityA);
 					List<String>? classesB = styler.classes(relationship!.classesB, relationship!.entityB);
 					if ((identical(classesA, relationship!.classesA)) && (identical(classesB, relationship!.classesB))) {
@@ -57,7 +57,7 @@ abstract final class ErStrict {
 						styledRelationship.classesB = classesB;
 						kept.add(styledRelationship);
 					}
-				} else if ((subgraph = t9061_s is ErSubgraph ? t9061_s as ErSubgraph : null) != null) {
+				} else if ((subgraph = t8927_s is ErSubgraph ? t8927_s as ErSubgraph : null) != null) {
 					ErSubgraph inner = ErSubgraph(subgraph!.id);
 					inner.title = subgraph!.title;
 					ErStrict.statements(subgraph!.statements, inner.statements, styler);

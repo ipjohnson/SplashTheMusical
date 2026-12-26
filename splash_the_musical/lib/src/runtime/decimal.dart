@@ -112,11 +112,11 @@ final class Decimal {
 	static Int32List getBits(Decimal d) {
 		List<int> words = List<int>.filled(3, 0);
 		Int32List parts = Int32List.fromList([d._part3, d._part2, d._part1, d._part0]);
-		Int32List t22091_a = parts;
-		int t22092_o = 0;
-		int t22093_n = parts.length;
-		for (int t22094_i = 0; t22094_i < t22093_n; t22094_i++) {
-			int part_ = t22091_a[t22092_o + t22094_i];
+		Int32List t23096_a = parts;
+		int t23097_o = 0;
+		int t23098_n = parts.length;
+		for (int t23099_i = 0; t23099_i < t23098_n; t23099_i++) {
+			int part_ = t23096_a[t23097_o + t23099_i];
 			{
 				int carry = part_;
 				for (int i = 0; i < 3; i++) {

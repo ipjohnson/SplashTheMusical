@@ -32,15 +32,15 @@ final class GitBounds {
 			return;
 		}
 		if (!this._any) {
-			double t12186_d = box!.x;
-			double t12187_d = box!.y;
-			double t12188_d = box!.right;
-			double t12189_d = box!.bottom;
+			double t12079_d = box!.x;
+			double t12080_d = box!.y;
+			double t12081_d = box!.right;
+			double t12082_d = box!.bottom;
 			this._any = true;
-			this._left = t12186_d;
-			this._top = t12187_d;
-			this._right = t12188_d;
-			this._bottom = t12189_d;
+			this._left = t12079_d;
+			this._top = t12080_d;
+			this._right = t12081_d;
+			this._bottom = t12082_d;
 			return;
 		}
 		this._left = math.min(this._left, box!.x);

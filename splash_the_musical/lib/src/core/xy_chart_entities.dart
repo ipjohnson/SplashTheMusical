@@ -9,7 +9,7 @@ abstract final class XyChartEntities {
 		if (hash < 0) {
 			return text;
 		}
-		int t17847_b = text.length + 8;
+		int t18014_b = text.length + 8;
 		StringBuffer output = StringBuffer();
 		StringBuilderMembers.append(output, text, 0, hash);
 		int i = hash;

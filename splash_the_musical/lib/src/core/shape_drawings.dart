@@ -20,23 +20,23 @@ abstract final class ShapeDrawings {
 		double labelRadius = math.sqrt((label.width * label.width) + (label.height * label.height)) / 2.0;
 		double innerRadius = (ShapeDrawings.truthy(node.width) ? (node.width! / 2.0) : labelRadius) + labelPadding;
 		double outerRadius = innerRadius + (gap.toDouble());
-		ShapeElement t21220_c;
+		ShapeElement t22166_c;
 		if (node.isHandDrawn) {
-			ShapeElement t21216_new = ShapeDrawings.circleDoubleDoubleDoubleStringBool(0.0, 0.0, outerRadius, null, true).copy();
-			ShapeRough t21217_new = ShapeRough();
-			t21217_new.roughness = 0.2;
-			t21217_new.strokeWidth = 2.5;
-			t21216_new.roughCall = t21217_new;
-			ShapeElement t21218_new = ShapeDrawings.circleDoubleDoubleDoubleStringBool(0.0, 0.0, innerRadius, null, true).copy();
-			ShapeRough t21219_new = ShapeRough();
-			t21219_new.roughness = 0.2;
-			t21219_new.strokeWidth = 1.5;
-			t21218_new.roughCall = t21219_new;
-			t21220_c = ShapeDrawings.group(null, <ShapeElement?>[t21216_new, t21218_new]);
+			ShapeElement t22162_new = ShapeDrawings.circleDoubleDoubleDoubleStringBool(0.0, 0.0, outerRadius, null, true).copy();
+			ShapeRough t22163_new = ShapeRough();
+			t22163_new.roughness = 0.2;
+			t22163_new.strokeWidth = 2.5;
+			t22162_new.roughCall = t22163_new;
+			ShapeElement t22164_new = ShapeDrawings.circleDoubleDoubleDoubleStringBool(0.0, 0.0, innerRadius, null, true).copy();
+			ShapeRough t22165_new = ShapeRough();
+			t22165_new.roughness = 0.2;
+			t22165_new.strokeWidth = 1.5;
+			t22164_new.roughCall = t22165_new;
+			t22166_c = ShapeDrawings.group(null, <ShapeElement?>[t22162_new, t22164_new]);
 		} else {
-			t21220_c = ShapeDrawings.group(null, <ShapeElement?>[ShapeDrawings.circleDoubleDoubleDoubleStringBool(0.0, 0.0, outerRadius, "outer-circle", false), ShapeDrawings.circleDoubleDoubleDoubleStringBool(0.0, 0.0, innerRadius, "inner-circle", false)]);
+			t22166_c = ShapeDrawings.group(null, <ShapeElement?>[ShapeDrawings.circleDoubleDoubleDoubleStringBool(0.0, 0.0, outerRadius, "outer-circle", false), ShapeDrawings.circleDoubleDoubleDoubleStringBool(0.0, 0.0, innerRadius, "inner-circle", false)]);
 		}
-		ShapeElement group = t21220_c;
+		ShapeElement group = t22166_c;
 		return ShapeDrawings.finishShapeElementNullableShapeLabelShapePointShapeIntersect(group, label, ShapeDrawings.labelHelperTranslate(label, false), ShapeIntersect.circle(outerRadius));
 	}
 
@@ -105,8 +105,8 @@ abstract final class ShapeDrawings {
 	}
 
 	static ShapeGeometry forkJoin(ShapeNode node) {
-		String t21221_p;
-		bool upright = ((t21221_p = node.direction) == "LR") || (t21221_p == "RL");
+		String t22167_p;
+		bool upright = ((t22167_p = node.direction) == "LR") || (t22167_p == "RL");
 		double width = math.max((upright ? 10 : 70).toDouble(), node.width ?? 0.0);
 		double height = math.max((upright ? 70 : 10).toDouble(), node.height ?? 0.0);
 		double x = (-width) / 2.0;
@@ -166,16 +166,16 @@ abstract final class ShapeDrawings {
 		if (node.isHandDrawn) {
 			String outer = StringJoin.joinCharStringArray(32, <String?>["M${ShapeDrawings.n(0.0)},${ShapeDrawings.n(ry)}", "M${ShapeDrawings.n(w)},${ShapeDrawings.n(ry)}", "a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 ${ShapeDrawings.n(-w)},0", "l0,${ShapeDrawings.n(h)}", "a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 ${ShapeDrawings.n(w)},0", "l0,${ShapeDrawings.n(-h)}"]);
 			String inner = StringJoin.joinCharStringArray(32, <String?>["M${ShapeDrawings.n((-w) / 2.0)},${ShapeDrawings.n((-h) / 2.0)}", "a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 ${ShapeDrawings.n(w)},0"]);
-			ShapeElement t21222_new = ShapeDrawings.roughPath(outer, "basic label-container", translate).copy();
-			t21222_new.attributes = offset;
-			cylinder = t21222_new;
+			ShapeElement t22168_new = ShapeDrawings.roughPath(outer, "basic label-container", translate).copy();
+			t22168_new.attributes = offset;
+			cylinder = t22168_new;
 			ShapeElement line = ShapeDrawings.roughPath(inner, null, null).copy();
 			line.roughCall = ShapeDrawings.unfilledLine;
 			elements = <ShapeElement>[cylinder, line];
 		} else {
-			ShapeElement t21223_new = ShapeDrawings.path(ShapeDrawings.cylinderPath(w, h, rx, ry), "basic label-container outer-path", translate).copy();
-			t21223_new.attributes = offset;
-			cylinder = t21223_new;
+			ShapeElement t22169_new = ShapeDrawings.path(ShapeDrawings.cylinderPath(w, h, rx, ry), "basic label-container outer-path", translate).copy();
+			t22169_new.attributes = offset;
+			cylinder = t22169_new;
 			elements = <ShapeElement>[cylinder];
 		}
 		ShapePoint labelTranslate = ShapePoint.ofDoubleDouble((-(label.width / 2.0)) - label.offsetX, ((-(label.height / 2.0)) + (nodePadding / 1.5)) - label.offsetY);
@@ -213,14 +213,14 @@ abstract final class ShapeDrawings {
 		if (node.isHandDrawn) {
 			String outer = "${StringJoin.joinCharStringArray(32, <String?>["M${ShapeDrawings.n(0.0)},${ShapeDrawings.n(ry)}", "M${ShapeDrawings.n(w)},${ShapeDrawings.n(ry)}", "a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 ${ShapeDrawings.n(-w)},0", "l0,${ShapeDrawings.n(h)}", "a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 ${ShapeDrawings.n(w)},0", "l0,${ShapeDrawings.n(-h)}"])}${rim}";
 			String inner = StringJoin.joinCharStringArray(32, <String?>["M${ShapeDrawings.n((-w) / 2.0)},${ShapeDrawings.n((-h) / 2.0)}", "a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 ${ShapeDrawings.n(w)},0"]);
-			ShapeElement t21224_new = ShapeDrawings.roughPath(outer, "basic label-container", translate).copy();
-			t21224_new.attributes = offset;
-			cylinder = t21224_new;
+			ShapeElement t22170_new = ShapeDrawings.roughPath(outer, "basic label-container", translate).copy();
+			t22170_new.attributes = offset;
+			cylinder = t22170_new;
 			elements = <ShapeElement>[cylinder, ShapeDrawings.roughPath(inner, "line", null)];
 		} else {
-			ShapeElement t21225_new = ShapeDrawings.path("${ShapeDrawings.cylinderPath(w, h, rx, ry)}${rim}", "basic label-container outer-path", translate).copy();
-			t21225_new.attributes = offset;
-			cylinder = t21225_new;
+			ShapeElement t22171_new = ShapeDrawings.path("${ShapeDrawings.cylinderPath(w, h, rx, ry)}${rim}", "basic label-container outer-path", translate).copy();
+			t22171_new.attributes = offset;
+			cylinder = t22171_new;
 			elements = <ShapeElement>[cylinder];
 		}
 		ShapePoint labelTranslate = ShapePoint.ofDoubleDouble((-(label.width / 2.0)) - label.offsetX, ((-(label.height / 2.0)) + ry) - label.offsetY);
@@ -252,18 +252,18 @@ abstract final class ShapeDrawings {
 		if (node.isHandDrawn) {
 			String outer = StringJoin.joinCharStringArray(32, <String?>["M${ShapeDrawings.n(0.0)},${ShapeDrawings.n(0.0)}", "M${ShapeDrawings.n(w)},${ShapeDrawings.n(0.0)}", "a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 ${ShapeDrawings.n(0.0)},${ShapeDrawings.n(-h)}", "l${ShapeDrawings.n(-w)},0", "a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 ${ShapeDrawings.n(0.0)},${ShapeDrawings.n(h)}", "l${ShapeDrawings.n(w)},0"]);
 			String inner = StringJoin.joinCharStringArray(32, <String?>["M${ShapeDrawings.n(w / 2.0)},${ShapeDrawings.n((-h) / 2.0)}", "a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 0,${ShapeDrawings.n(h)}"]);
-			ShapeElement t21226_new = ShapeDrawings.roughPath(outer, "basic label-container", translate).copy();
-			t21226_new.attributes = offset;
-			cylinder = t21226_new;
+			ShapeElement t22172_new = ShapeDrawings.roughPath(outer, "basic label-container", translate).copy();
+			t22172_new.attributes = offset;
+			cylinder = t22172_new;
 			ShapeElement line = ShapeDrawings.roughPath(inner, null, null).copy();
 			line.roughCall = ShapeDrawings.unfilledLine;
 			elements = <ShapeElement>[cylinder, line];
 		} else {
 			String indent = "\n    ";
 			String path = "${"M${ShapeDrawings.n(0.0)},${ShapeDrawings.n(0.0)}"}${"\n    a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,1 ${ShapeDrawings.n(0.0)},${ShapeDrawings.n(-h)}"}${"\n    l${ShapeDrawings.n(w)},${ShapeDrawings.n(0.0)}"}${"\n    a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,1 ${ShapeDrawings.n(0.0)},${ShapeDrawings.n(h)}"}${"\n    M${ShapeDrawings.n(w)},${ShapeDrawings.n(-h)}"}${"\n    a${ShapeDrawings.n(rx)},${ShapeDrawings.n(ry)} 0,0,0 ${ShapeDrawings.n(0.0)},${ShapeDrawings.n(h)}"}${"\n    l${ShapeDrawings.n(-w)},${ShapeDrawings.n(0.0)}"}";
-			ShapeElement t21227_new = ShapeDrawings.path(path, "basic label-container outer-path", translate).copy();
-			t21227_new.attributes = offset;
-			cylinder = t21227_new;
+			ShapeElement t22173_new = ShapeDrawings.path(path, "basic label-container outer-path", translate).copy();
+			t22173_new.attributes = offset;
+			cylinder = t22173_new;
 			elements = <ShapeElement>[cylinder];
 		}
 		ShapePoint labelTranslate = ShapePoint.ofDoubleDouble(((-(label.width / 2.0)) - rx) - label.offsetX, (-(label.height / 2.0)) - label.offsetY);
@@ -484,22 +484,22 @@ abstract final class ShapeDrawings {
 		ShapePoint labelTranslate = ShapePoint.ofDoubleDouble(((-label.width) / 2.0) - label.offsetX, top ? ((-outerHeight) / 2.0) : ((outerHeight / 2.0) - label.height));
 		ShapeIntersect intersect = node.hasLabel ? ShapeIntersect.polygon(ShapeDrawings.picturedOutline(top, label, width, height, outerHeight, labelPadding.toDouble())) : ShapeIntersect.rect;
 		double centre = top ? shift : (-shift);
-		(double, double) t21228_t = (iconSide != null) ? (iconSide!, iconSide!) : (width, height);
-		double pictureWidth = t21228_t.$1;
-		double pictureHeight = t21228_t.$2;
+		(double, double) t22174_t = (iconSide != null) ? (iconSide!, iconSide!) : (width, height);
+		double pictureWidth = t22174_t.$1;
+		double pictureHeight = t22174_t.$2;
 		ShapeElement placed = picture.copy();
 		placed.translate = ShapePoint.ofDoubleDouble(0.0, centre);
 		ShapeGeometry geometry = ShapeDrawings.finishIReadOnlyListNullableShapeLabelShapePointShapeIntersect(<ShapeElement>[placed, outer], label, labelTranslate, intersect);
-		ShapeGeometry t21229_new = ShapeGeometry();
-		t21229_new.width = geometry.width;
-		t21229_new.height = geometry.height;
-		t21229_new.bounds = geometry.bounds;
-		t21229_new.elements = geometry.elements;
-		t21229_new.label = geometry.label;
-		t21229_new.labelTranslate = geometry.labelTranslate;
-		t21229_new.intersect = geometry.intersect;
-		t21229_new.picture = ShapeBounds.ofDoubleDoubleDoubleDouble((-pictureWidth) / 2.0, centre - (pictureHeight / 2.0), pictureWidth / 2.0, centre + (pictureHeight / 2.0));
-		return t21229_new;
+		ShapeGeometry t22175_new = ShapeGeometry();
+		t22175_new.width = geometry.width;
+		t22175_new.height = geometry.height;
+		t22175_new.bounds = geometry.bounds;
+		t22175_new.elements = geometry.elements;
+		t22175_new.label = geometry.label;
+		t22175_new.labelTranslate = geometry.labelTranslate;
+		t22175_new.intersect = geometry.intersect;
+		t22175_new.picture = ShapeBounds.ofDoubleDoubleDoubleDouble((-pictureWidth) / 2.0, centre - (pictureHeight / 2.0), pictureWidth / 2.0, centre + (pictureHeight / 2.0));
+		return t22175_new;
 	}
 
 	static List<ShapePoint> picturedOutline(bool top, ShapeLabel label, double width, double height, double nodeHeight, double labelPadding) {
@@ -627,14 +627,14 @@ abstract final class ShapeDrawings {
 	}
 
 	static ShapeElement braceBox(List<ShapePoint> points) {
-		ShapeElement t21232_new = ShapeDrawings.roughPath(ShapePaths.fromPoints(points, true), null, null).copy();
-		t21232_new.attributes = <(String, String)>[("stroke-opacity", "0")];
-		return t21232_new;
+		ShapeElement t22178_new = ShapeDrawings.roughPath(ShapePaths.fromPoints(points, true), null, null).copy();
+		t22178_new.attributes = <(String, String)>[("stroke-opacity", "0")];
+		return t22178_new;
 	}
 
 	static String unclosed(List<ShapePoint> points) {
-		String t21233_r = ShapePaths.fromPoints(points, true);
-		return t21233_r.substring(0, t21233_r.length - 1);
+		String t22179_r = ShapePaths.fromPoints(points, true);
+		return t22179_r.substring(0, t22179_r.length - 1);
 	}
 
 	static ShapeGeometry bang(ShapeNode node) {
@@ -800,12 +800,12 @@ abstract final class ShapeDrawings {
 		if (node.isHandDrawn) {
 			element = ShapeDrawings.roughPath(StringJoin.joinCharStringArray(32, <String?>["M${ShapeDrawings.n(s / 2.0)},${ShapeDrawings.n(0.0)}", "L${ShapeDrawings.n(s)},${ShapeDrawings.n((-s) / 2.0)}", "L${ShapeDrawings.n(s / 2.0)},${ShapeDrawings.n(-s)}", "L${ShapeDrawings.n(0.0)},${ShapeDrawings.n((-s) / 2.0)}", "Z"]), null, translate);
 		} else {
-			ShapeElement t21234_new = ShapeElement();
-			t21234_new.kind = 1;
-			t21234_new.points = points.cast<ShapePoint>();
-			t21234_new.class_ = "label-container";
-			t21234_new.translate = translate;
-			element = t21234_new;
+			ShapeElement t22180_new = ShapeElement();
+			t22180_new.kind = 1;
+			t22180_new.points = points.cast<ShapePoint>();
+			t22180_new.class_ = "label-container";
+			t22180_new.translate = translate;
+			element = t22180_new;
 		}
 		return ShapeDrawings.finishShapeElementNullableShapeLabelShapePointShapeIntersect(element, label, ShapeDrawings.labelHelperTranslate(label, false), ShapeIntersect.polygon(points.cast<ShapePoint>()));
 	}
@@ -1053,22 +1053,22 @@ abstract final class ShapeDrawings {
 			ShapeElement path = ShapeDrawings.roughPath(ShapePaths.roundedRect(x, y, totalWidth, totalHeight, radius.toDouble()), cls, null);
 			ShapeRough rough;
 			if (flow) {
-				ShapeRough t21235_new = ShapeRough();
-				t21235_new.fill = "none";
-				t21235_new.strokeVariables = <String>["flowContainerStroke", "secondaryBorderColor"];
-				t21235_new.strokeWidth = 0.75;
-				t21235_new.fillWeight = 0.0;
-				rough = t21235_new;
+				ShapeRough t22181_new = ShapeRough();
+				t22181_new.fill = "none";
+				t22181_new.strokeVariables = <String>["flowContainerStroke", "secondaryBorderColor"];
+				t22181_new.strokeWidth = 0.75;
+				t22181_new.fillWeight = 0.0;
+				rough = t22181_new;
 			} else {
-				ShapeRough t21236_new = ShapeRough();
-				t21236_new.fillVariable = "clusterBkg";
-				t21236_new.strokeVariables = <String>["clusterBorder"];
-				t21236_new.fillStyle = "solid";
-				rough = t21236_new;
+				ShapeRough t22182_new = ShapeRough();
+				t22182_new.fillVariable = "clusterBkg";
+				t22182_new.strokeVariables = <String>["clusterBorder"];
+				t22182_new.fillStyle = "solid";
+				rough = t22182_new;
 			}
-			ShapeElement t21237_new = path.copy();
-			t21237_new.roughCall = rough;
-			rect = t21237_new;
+			ShapeElement t22183_new = path.copy();
+			t22183_new.roughCall = rough;
+			rect = t22183_new;
 		} else {
 			rect = ShapeDrawings.rect(x, y, totalWidth, totalHeight, cls, radius.toDouble(), false);
 		}
@@ -1096,16 +1096,16 @@ abstract final class ShapeDrawings {
 		if (node.isHandDrawn) {
 			element = ShapeDrawings.truthy(rx) ? ShapeDrawings.roughPath(ShapePaths.roundedRect(x, y, totalWidth, totalHeight, rx!), "basic label-container", null) : ShapeDrawings.rect(x, y, totalWidth, totalHeight, "basic label-container", 0.0, true);
 		} else {
-			ShapeElement t21238_new = ShapeElement();
-			t21238_new.kind = 0;
-			t21238_new.class_ = "basic label-container";
-			t21238_new.x = x;
-			t21238_new.y = y;
-			t21238_new.width = totalWidth;
-			t21238_new.height = totalHeight;
-			t21238_new.rx = rx ?? 0.0;
-			t21238_new.ry = rx ?? 0.0;
-			element = t21238_new;
+			ShapeElement t22184_new = ShapeElement();
+			t22184_new.kind = 0;
+			t22184_new.class_ = "basic label-container";
+			t22184_new.x = x;
+			t22184_new.y = y;
+			t22184_new.width = totalWidth;
+			t22184_new.height = totalHeight;
+			t22184_new.rx = rx ?? 0.0;
+			t22184_new.ry = rx ?? 0.0;
+			element = t22184_new;
 		}
 		return ShapeDrawings.finishShapeElementNullableShapeLabelShapePointShapeIntersect(element, label, ShapeDrawings.labelHelperTranslate(label, node.centerLabel), ShapeIntersect.rect);
 	}
@@ -1393,73 +1393,73 @@ abstract final class ShapeDrawings {
 	}
 
 	static ShapeElement roughPath(String data, String? cls, ShapePoint? translate) {
-		ShapeElement t21239_new = ShapeElement();
-		t21239_new.kind = 2;
-		t21239_new.pathData = data;
-		t21239_new.rough = true;
-		t21239_new.class_ = cls;
-		t21239_new.translate = translate;
-		return t21239_new;
+		ShapeElement t22185_new = ShapeElement();
+		t22185_new.kind = 2;
+		t22185_new.pathData = data;
+		t22185_new.rough = true;
+		t22185_new.class_ = cls;
+		t22185_new.translate = translate;
+		return t22185_new;
 	}
 
 	static ShapeElement path(String data, String? cls, ShapePoint? translate) {
-		ShapeElement t21240_new = ShapeElement();
-		t21240_new.kind = 2;
-		t21240_new.pathData = data;
-		t21240_new.class_ = cls;
-		t21240_new.translate = translate;
-		return t21240_new;
+		ShapeElement t22186_new = ShapeElement();
+		t22186_new.kind = 2;
+		t22186_new.pathData = data;
+		t22186_new.class_ = cls;
+		t22186_new.translate = translate;
+		return t22186_new;
 	}
 
 	static ShapeElement roughPolygon(List<ShapePoint> points, String? cls) {
-		ShapeElement t21241_new = ShapeElement();
-		t21241_new.kind = 1;
-		t21241_new.points = points;
-		t21241_new.rough = true;
-		t21241_new.class_ = cls;
-		return t21241_new;
+		ShapeElement t22187_new = ShapeElement();
+		t22187_new.kind = 1;
+		t22187_new.points = points;
+		t22187_new.rough = true;
+		t22187_new.class_ = cls;
+		return t22187_new;
 	}
 
 	static ShapeElement group(String? cls, List<ShapeElement?> children) {
-		ShapeElement t21242_new = ShapeElement();
-		t21242_new.kind = 7;
-		t21242_new.class_ = cls;
-		t21242_new.children = children.cast<ShapeElement>();
-		return t21242_new;
+		ShapeElement t22188_new = ShapeElement();
+		t22188_new.kind = 7;
+		t22188_new.class_ = cls;
+		t22188_new.children = children.cast<ShapeElement>();
+		return t22188_new;
 	}
 
 	static ShapeElement circleDoubleDoubleDoubleStringBool(double x, double y, double radius, String? cls, bool rough) {
-		ShapeElement t21243_new = ShapeElement();
-		t21243_new.kind = 3;
-		t21243_new.x = x;
-		t21243_new.y = y;
-		t21243_new.rx = radius;
-		t21243_new.class_ = cls;
-		t21243_new.rough = rough;
-		return t21243_new;
+		ShapeElement t22189_new = ShapeElement();
+		t22189_new.kind = 3;
+		t22189_new.x = x;
+		t22189_new.y = y;
+		t22189_new.rx = radius;
+		t22189_new.class_ = cls;
+		t22189_new.rough = rough;
+		return t22189_new;
 	}
 
 	static ShapeElement rect(double x, double y, double width, double height, String? cls, double radius, bool rough) {
-		ShapeElement t21244_new = ShapeElement();
-		t21244_new.kind = 0;
-		t21244_new.x = x;
-		t21244_new.y = y;
-		t21244_new.width = width;
-		t21244_new.height = height;
-		t21244_new.rx = radius;
-		t21244_new.ry = radius;
-		t21244_new.class_ = cls;
-		t21244_new.rough = rough;
-		return t21244_new;
+		ShapeElement t22190_new = ShapeElement();
+		t22190_new.kind = 0;
+		t22190_new.x = x;
+		t22190_new.y = y;
+		t22190_new.width = width;
+		t22190_new.height = height;
+		t22190_new.rx = radius;
+		t22190_new.ry = radius;
+		t22190_new.class_ = cls;
+		t22190_new.rough = rough;
+		return t22190_new;
 	}
 
 	static ShapeElement insertPolygon(double w, double h, List<ShapePoint> points) {
-		ShapeElement t21245_new = ShapeElement();
-		t21245_new.kind = 1;
-		t21245_new.points = points;
-		t21245_new.class_ = "label-container";
-		t21245_new.translate = ShapePoint.ofDoubleDouble((-w) / 2.0, h / 2.0);
-		return t21245_new;
+		ShapeElement t22191_new = ShapeElement();
+		t22191_new.kind = 1;
+		t22191_new.points = points;
+		t22191_new.class_ = "label-container";
+		t22191_new.translate = ShapePoint.ofDoubleDouble((-w) / 2.0, h / 2.0);
+		return t22191_new;
 	}
 
 	static ShapeGeometry finishShapeElementNullableShapeLabelShapePointShapeIntersect(ShapeElement element, ShapeLabel? label, ShapePoint labelTranslate, ShapeIntersect intersect) {
@@ -1468,23 +1468,23 @@ abstract final class ShapeDrawings {
 
 	static ShapeGeometry finishIReadOnlyListNullableShapeLabelShapePointShapeIntersect(List<ShapeElement> elements, ShapeLabel? label, ShapePoint labelTranslate, ShapeIntersect intersect) {
 		ShapeBounds bounds = ShapeDrawings.boundsOf(elements, label, labelTranslate);
-		ShapeGeometry t21246_new = ShapeGeometry();
-		t21246_new.width = bounds.width;
-		t21246_new.height = bounds.height;
-		t21246_new.bounds = bounds;
-		t21246_new.elements = elements;
-		t21246_new.label = label;
-		t21246_new.labelTranslate = labelTranslate;
-		t21246_new.intersect = intersect;
-		return t21246_new;
+		ShapeGeometry t22192_new = ShapeGeometry();
+		t22192_new.width = bounds.width;
+		t22192_new.height = bounds.height;
+		t22192_new.bounds = bounds;
+		t22192_new.elements = elements;
+		t22192_new.label = label;
+		t22192_new.labelTranslate = labelTranslate;
+		t22192_new.intersect = intersect;
+		return t22192_new;
 	}
 
 	static ShapeBounds boundsOf(List<ShapeElement> elements, ShapeLabel? label, ShapePoint labelTranslate) {
 		ShapeBounds bounds = ShapeBounds.none;
-		List<ShapeElement> t21247_l = elements;
-		int t21248_n = t21247_l.length;
-		for (int t21249_i = 0; t21249_i < t21248_n; t21249_i++) {
-			ShapeElement element = t21247_l[t21249_i];
+		List<ShapeElement> t22193_l = elements;
+		int t22194_n = t22193_l.length;
+		for (int t22195_i = 0; t22195_i < t22194_n; t22195_i++) {
+			ShapeElement element = t22193_l[t22195_i];
 			{
 				bounds = bounds.union(element.bounds().offset(element.translate));
 			}

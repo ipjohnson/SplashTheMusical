@@ -74,8 +74,8 @@ abstract final class TimelineStyles {
 
 	static int slotCount(MermaidValue? limit) {
 		MermaidValue? number = null;
-		double t15939_p = 0.0;
-		return (((((number = limit) != null) && (number!.kind == 2)) && (number!.number == number!.number.floorToDouble())) && (((t15939_p = number!.number) > 0.0) && (t15939_p <= 64.0))) ? (number!.number.toInt()) : 12;
+		double t16108_p = 0.0;
+		return (((((number = limit) != null) && (number!.kind == 2)) && (number!.number == number!.number.floorToDouble())) && (((t16108_p = number!.number) > 0.0) && (t16108_p <= 64.0))) ? (number!.number.toInt()) : 12;
 	}
 
 	static bool truthy(MermaidValue? value) {
@@ -86,8 +86,8 @@ abstract final class TimelineStyles {
 	}
 
 	static String? paintText(MermaidValue value) {
-		int t15944_s;
-		return ((t15944_s = value.kind) == 3) ? value.string : ((t15944_s == 2) ? JsNumber.toString_(value.number) : null);
+		int t16113_s;
+		return ((t16113_s = value.kind) == 3) ? value.string : ((t16113_s == 2) ? JsNumber.toString_(value.number) : null);
 	}
 
 	static CssDeclaration? bright(String property, String? color) {

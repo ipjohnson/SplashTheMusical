@@ -19,10 +19,10 @@ abstract final class GitRenderer {
 		svg.endElement();
 		if (layout.branches.length > 0) {
 			svg.startElementString("g");
-			List<GitBranchPart> t12362_l = layout.branches;
-			int t12363_n = t12362_l.length;
-			for (int t12364_i = 0; t12364_i < t12363_n; t12364_i++) {
-				GitBranchPart branch = t12362_l[t12364_i];
+			List<GitBranchPart> t12255_l = layout.branches;
+			int t12256_n = t12255_l.length;
+			for (int t12257_i = 0; t12257_i < t12256_n; t12257_i++) {
+				GitBranchPart branch = t12255_l[t12257_i];
 				{
 					String id = GitAnimation.branchId(branch.name);
 					svg.beginLayer(id);
@@ -41,10 +41,10 @@ abstract final class GitRenderer {
 			svg.endElement();
 		}
 		GitRenderer.group(svg, "commit-arrows");
-		List<GitArrow> t12365_l = layout.arrows;
-		int t12366_n = t12365_l.length;
-		for (int t12367_i = 0; t12367_i < t12366_n; t12367_i++) {
-			GitArrow arrow = t12365_l[t12367_i];
+		List<GitArrow> t12258_l = layout.arrows;
+		int t12259_n = t12258_l.length;
+		for (int t12260_i = 0; t12260_i < t12259_n; t12260_i++) {
+			GitArrow arrow = t12258_l[t12260_i];
 			{
 				String id = GitAnimation.arrowId(arrow.from, arrow.to);
 				svg.beginLayer(id);
@@ -67,10 +67,10 @@ abstract final class GitRenderer {
 		if ((states != null) && GitRenderer.anyCommit(layout, states!.drawsBehind)) {
 			svg.startElementSvgName(SvgName.G);
 			svg.writeAttributeSvgNameString(SvgName.Class, "stm-replicas");
-			List<GitCommitPart> t12368_l = layout.commits;
-			int t12369_n = t12368_l.length;
-			for (int t12370_i = 0; t12370_i < t12369_n; t12370_i++) {
-				GitCommitPart commit = t12368_l[t12370_i];
+			List<GitCommitPart> t12261_l = layout.commits;
+			int t12262_n = t12261_l.length;
+			for (int t12263_i = 0; t12263_i < t12262_n; t12263_i++) {
+				GitCommitPart commit = t12261_l[t12263_i];
 				{
 					ShapeBounds bullet = GitAnimation.bullet(commit);
 					states!.writeBehind(svg, commit.id, (bullet.minX + bullet.maxX) / 2.0, (bullet.minY + bullet.maxY) / 2.0, bullet.width, bullet.height);
@@ -79,19 +79,19 @@ abstract final class GitRenderer {
 			svg.endElement();
 		}
 		GitRenderer.group(svg, "commit-bullets");
-		List<GitCommitPart> t12371_l = layout.commits;
-		int t12372_n = t12371_l.length;
-		for (int t12373_i = 0; t12373_i < t12372_n; t12373_i++) {
-			GitCommitPart commit = t12371_l[t12373_i];
+		List<GitCommitPart> t12264_l = layout.commits;
+		int t12265_n = t12264_l.length;
+		for (int t12266_i = 0; t12266_i < t12265_n; t12266_i++) {
+			GitCommitPart commit = t12264_l[t12266_i];
 			{
 				if (animated) {
 					GitRenderer.writeCommit(commit, svg, animation);
 					continue;
 				}
-				List<GitShape> t12374_l = commit.bullet;
-				int t12375_n = t12374_l.length;
-				for (int t12376_i = 0; t12376_i < t12375_n; t12376_i++) {
-					GitShape shape = t12374_l[t12376_i];
+				List<GitShape> t12267_l = commit.bullet;
+				int t12268_n = t12267_l.length;
+				for (int t12269_i = 0; t12269_i < t12268_n; t12269_i++) {
+					GitShape shape = t12267_l[t12269_i];
 					{
 						GitRenderer.writeShape(shape, svg);
 					}
@@ -101,10 +101,10 @@ abstract final class GitRenderer {
 		svg.endElement();
 		GitRenderer.group(svg, "commit-labels");
 		if (!animated) {
-			List<GitCommitPart> t12377_l = layout.commits;
-			int t12378_n = t12377_l.length;
-			for (int t12379_i = 0; t12379_i < t12378_n; t12379_i++) {
-				GitCommitPart commit = t12377_l[t12379_i];
+			List<GitCommitPart> t12270_l = layout.commits;
+			int t12271_n = t12270_l.length;
+			for (int t12272_i = 0; t12272_i < t12271_n; t12272_i++) {
+				GitCommitPart commit = t12270_l[t12272_i];
 				{
 					GitRenderer.writeLabels(commit, svg);
 				}
@@ -115,10 +115,10 @@ abstract final class GitRenderer {
 		if ((messages != null) && GitRenderer.anyArrow(layout, messages!.drawsTokens)) {
 			svg.startElementSvgName(SvgName.G);
 			svg.writeAttributeSvgNameString(SvgName.Class, "stm-tokens");
-			List<GitArrow> t12380_l = layout.arrows;
-			int t12381_n = t12380_l.length;
-			for (int t12382_i = 0; t12382_i < t12381_n; t12382_i++) {
-				GitArrow arrow = t12380_l[t12382_i];
+			List<GitArrow> t12273_l = layout.arrows;
+			int t12274_n = t12273_l.length;
+			for (int t12275_i = 0; t12275_i < t12274_n; t12275_i++) {
+				GitArrow arrow = t12273_l[t12275_i];
 				{
 					messages!.writeTokens(svg, GitAnimation.arrowId(arrow.from, arrow.to));
 				}
@@ -138,10 +138,10 @@ abstract final class GitRenderer {
 	}
 
 	static bool anyCommit(GitLayout layout, bool Function(String) test) {
-		List<GitCommitPart> t12384_l = layout.commits;
-		int t12385_n = t12384_l.length;
-		for (int t12386_i = 0; t12386_i < t12385_n; t12386_i++) {
-			GitCommitPart commit = t12384_l[t12386_i];
+		List<GitCommitPart> t12277_l = layout.commits;
+		int t12278_n = t12277_l.length;
+		for (int t12279_i = 0; t12279_i < t12278_n; t12279_i++) {
+			GitCommitPart commit = t12277_l[t12279_i];
 			{
 				if (test(commit.id)) {
 					return true;
@@ -152,10 +152,10 @@ abstract final class GitRenderer {
 	}
 
 	static bool anyArrow(GitLayout layout, bool Function(String) test) {
-		List<GitArrow> t12387_l = layout.arrows;
-		int t12388_n = t12387_l.length;
-		for (int t12389_i = 0; t12389_i < t12388_n; t12389_i++) {
-			GitArrow arrow = t12387_l[t12389_i];
+		List<GitArrow> t12280_l = layout.arrows;
+		int t12281_n = t12280_l.length;
+		for (int t12282_i = 0; t12282_i < t12281_n; t12282_i++) {
+			GitArrow arrow = t12280_l[t12282_i];
 			{
 				if (test(GitAnimation.arrowId(arrow.from, arrow.to))) {
 					return true;
@@ -174,10 +174,10 @@ abstract final class GitRenderer {
 		svg.beginLayer(commit.id);
 		bool classed = AnimationStylesheet.startGroup(svg, (animation == null) ? null : animation!.classOf(commit.id, 0));
 		svg.startElementString("g");
-		List<GitShape> t12390_l = commit.bullet;
-		int t12391_n = t12390_l.length;
-		for (int t12392_i = 0; t12392_i < t12391_n; t12392_i++) {
-			GitShape shape = t12390_l[t12392_i];
+		List<GitShape> t12283_l = commit.bullet;
+		int t12284_n = t12283_l.length;
+		for (int t12285_i = 0; t12285_i < t12284_n; t12285_i++) {
+			GitShape shape = t12283_l[t12285_i];
 			{
 				GitRenderer.writeShape(shape, svg);
 			}
@@ -197,10 +197,10 @@ abstract final class GitRenderer {
 		if ((label = commit.label) != null) {
 			GitRenderer.writeLabel(label!, svg);
 		}
-		List<GitTag> t12394_l = commit.tags;
-		int t12395_n = t12394_l.length;
-		for (int t12396_i = 0; t12396_i < t12395_n; t12396_i++) {
-			GitTag tag = t12394_l[t12396_i];
+		List<GitTag> t12287_l = commit.tags;
+		int t12288_n = t12287_l.length;
+		for (int t12289_i = 0; t12289_i < t12288_n; t12289_i++) {
+			GitTag tag = t12287_l[t12289_i];
 			{
 				GitRenderer.writeTag(tag, svg);
 			}
@@ -213,10 +213,10 @@ abstract final class GitRenderer {
 		}
 		svg.startElementSvgName(SvgName.G);
 		svg.writeAttributeSvgNameString(SvgName.Class, "stm-states");
-		List<GitCommitPart> t12397_l = layout.commits;
-		int t12398_n = t12397_l.length;
-		for (int t12399_i = 0; t12399_i < t12398_n; t12399_i++) {
-			GitCommitPart commit = t12397_l[t12399_i];
+		List<GitCommitPart> t12290_l = layout.commits;
+		int t12291_n = t12290_l.length;
+		for (int t12292_i = 0; t12292_i < t12291_n; t12292_i++) {
+			GitCommitPart commit = t12290_l[t12292_i];
 			{
 				ShapeBounds bullet = GitAnimation.bullet(commit);
 				states!.writeOn(svg, commit.id, (bullet.minX + bullet.maxX) / 2.0, (bullet.minY + bullet.maxY) / 2.0, bullet.width, bullet.height);
@@ -226,8 +226,8 @@ abstract final class GitRenderer {
 	}
 
 	static void writeDefinitions(GitLayout layout, SvgWriter svg, String svgId) {
-		(String, String)? t12400_p;
-		if ((t12400_p = layout.gradient) != null) {
+		(String, String)? t12293_p;
+		if ((t12293_p = layout.gradient) != null) {
 			svg.startElementString("defs");
 			svg.startElementString("linearGradient");
 			svg.writeAttributeStringString("id", "${svgId}-gradient");
@@ -236,12 +236,12 @@ abstract final class GitRenderer {
 			svg.writeAttributeStringString("y1", "0%");
 			svg.writeAttributeStringString("x2", "100%");
 			svg.writeAttributeStringString("y2", "0%");
-			List<(String, String)?> t12401_l = <(String, String)?>[("0%", t12400_p!.$1), ("100%", t12400_p!.$2)];
-			int t12402_n = t12401_l.length;
-			for (int t12403_i = 0; t12403_i < t12402_n; t12403_i++) {
-				(String, String) t12404_e = t12401_l[t12403_i]!;
-				String offset = t12404_e.$1;
-				String color = t12404_e.$2;
+			List<(String, String)?> t12294_l = <(String, String)?>[("0%", t12293_p!.$1), ("100%", t12293_p!.$2)];
+			int t12295_n = t12294_l.length;
+			for (int t12296_i = 0; t12296_i < t12295_n; t12296_i++) {
+				(String, String) t12297_e = t12294_l[t12296_i]!;
+				String offset = t12297_e.$1;
+				String color = t12297_e.$2;
 				{
 					svg.startElementString("stop");
 					svg.writeAttributeStringString("offset", offset!);
@@ -302,9 +302,9 @@ abstract final class GitRenderer {
 		svg.writeAttributeStringDouble("y", branch.background.y);
 		svg.writeAttributeStringDouble("width", branch.background.width);
 		svg.writeAttributeStringDouble("height", branch.background.height);
-		(double, double)? t12406_p;
-		if ((t12406_p = branch.backgroundMove) != null) {
-			svg.writeAttributeStringT<SvgTranslate>("transform", SvgTranslate.ofDoubleDoubleString(t12406_p!.$1, t12406_p!.$2, ", "));
+		(double, double)? t12299_p;
+		if ((t12299_p = branch.backgroundMove) != null) {
+			svg.writeAttributeStringT<SvgTranslate>("transform", SvgTranslate.ofDoubleDoubleString(t12299_p!.$1, t12299_p!.$2, ", "));
 		}
 		svg.endElement();
 		svg.startElementString("g");
@@ -313,10 +313,10 @@ abstract final class GitRenderer {
 		svg.writeAttributeStringString("class", "label branch-label${color}");
 		svg.writeAttributeStringT<SvgTranslate>("transform", SvgTranslate.ofDoubleDoubleString(branch.labelX, branch.labelY, ", "));
 		svg.startElementString("text");
-		List<String> t12407_l = branch.rows;
-		int t12408_n = t12407_l.length;
-		for (int t12409_i = 0; t12409_i < t12408_n; t12409_i++) {
-			String row = t12407_l[t12409_i];
+		List<String> t12300_l = branch.rows;
+		int t12301_n = t12300_l.length;
+		for (int t12302_i = 0; t12302_i < t12301_n; t12302_i++) {
+			String row = t12300_l[t12302_i];
 			{
 				svg.startElementString("tspan");
 				svg.writeAttributeStringString("dy", "1em");
@@ -335,82 +335,82 @@ abstract final class GitRenderer {
 		List<(double, double)> p = arrow.points;
 		double r = arrow.radius;
 		svg.startElementString("path");
-		int t12410_s = p.length;
-		if (t12410_s == 2) {
-			SvgValueHandler t12411_h = SvgValueHandler.ofIntIntSvgWriter(7, 4, svg);
-			t12411_h.appendLiteral("M ");
-			t12411_h.appendFormattedDouble(p[0].$1);
-			t12411_h.appendLiteral(" ");
-			t12411_h.appendFormattedDouble(p[0].$2);
-			t12411_h.appendLiteral(" L ");
-			t12411_h.appendFormattedDouble(p[1].$1);
-			t12411_h.appendLiteral(" ");
-			t12411_h.appendFormattedDouble(p[1].$2);
-			svg.writeAttributeStringSvgValueHandler("d", t12411_h);
-		} else if (t12410_s == 4) {
-			SvgValueHandler t12412_h = SvgValueHandler.ofIntIntSvgWriter(26, 11, svg);
-			t12412_h.appendLiteral("M ");
-			t12412_h.appendFormattedDouble(p[0].$1);
-			t12412_h.appendLiteral(" ");
-			t12412_h.appendFormattedDouble(p[0].$2);
-			t12412_h.appendLiteral(" L ");
-			t12412_h.appendFormattedDouble(p[1].$1);
-			t12412_h.appendLiteral(" ");
-			t12412_h.appendFormattedDouble(p[1].$2);
-			t12412_h.appendLiteral(" A ");
-			t12412_h.appendFormattedDouble(r);
-			t12412_h.appendLiteral(" ");
-			t12412_h.appendFormattedDouble(r);
-			t12412_h.appendLiteral(", 0, 0, ");
-			t12412_h.appendFormattedInt(arrow.sweep1);
-			t12412_h.appendLiteral(", ");
-			t12412_h.appendFormattedDouble(p[2].$1);
-			t12412_h.appendLiteral(" ");
-			t12412_h.appendFormattedDouble(p[2].$2);
-			t12412_h.appendLiteral(" L ");
-			t12412_h.appendFormattedDouble(p[3].$1);
-			t12412_h.appendLiteral(" ");
-			t12412_h.appendFormattedDouble(p[3].$2);
-			svg.writeAttributeStringSvgValueHandler("d", t12412_h);
+		int t12303_s = p.length;
+		if (t12303_s == 2) {
+			SvgValueHandler t12304_h = SvgValueHandler.ofIntIntSvgWriter(7, 4, svg);
+			t12304_h.appendLiteral("M ");
+			t12304_h.appendFormattedDouble(p[0].$1);
+			t12304_h.appendLiteral(" ");
+			t12304_h.appendFormattedDouble(p[0].$2);
+			t12304_h.appendLiteral(" L ");
+			t12304_h.appendFormattedDouble(p[1].$1);
+			t12304_h.appendLiteral(" ");
+			t12304_h.appendFormattedDouble(p[1].$2);
+			svg.writeAttributeStringSvgValueHandler("d", t12304_h);
+		} else if (t12303_s == 4) {
+			SvgValueHandler t12305_h = SvgValueHandler.ofIntIntSvgWriter(26, 11, svg);
+			t12305_h.appendLiteral("M ");
+			t12305_h.appendFormattedDouble(p[0].$1);
+			t12305_h.appendLiteral(" ");
+			t12305_h.appendFormattedDouble(p[0].$2);
+			t12305_h.appendLiteral(" L ");
+			t12305_h.appendFormattedDouble(p[1].$1);
+			t12305_h.appendLiteral(" ");
+			t12305_h.appendFormattedDouble(p[1].$2);
+			t12305_h.appendLiteral(" A ");
+			t12305_h.appendFormattedDouble(r);
+			t12305_h.appendLiteral(" ");
+			t12305_h.appendFormattedDouble(r);
+			t12305_h.appendLiteral(", 0, 0, ");
+			t12305_h.appendFormattedInt(arrow.sweep1);
+			t12305_h.appendLiteral(", ");
+			t12305_h.appendFormattedDouble(p[2].$1);
+			t12305_h.appendLiteral(" ");
+			t12305_h.appendFormattedDouble(p[2].$2);
+			t12305_h.appendLiteral(" L ");
+			t12305_h.appendFormattedDouble(p[3].$1);
+			t12305_h.appendLiteral(" ");
+			t12305_h.appendFormattedDouble(p[3].$2);
+			svg.writeAttributeStringSvgValueHandler("d", t12305_h);
 		} else {
-			SvgValueHandler t12413_h = SvgValueHandler.ofIntIntSvgWriter(45, 18, svg);
-			t12413_h.appendLiteral("M ");
-			t12413_h.appendFormattedDouble(p[0].$1);
-			t12413_h.appendLiteral(" ");
-			t12413_h.appendFormattedDouble(p[0].$2);
-			t12413_h.appendLiteral(" L ");
-			t12413_h.appendFormattedDouble(p[1].$1);
-			t12413_h.appendLiteral(" ");
-			t12413_h.appendFormattedDouble(p[1].$2);
-			t12413_h.appendLiteral(" A ");
-			t12413_h.appendFormattedDouble(r);
-			t12413_h.appendLiteral(" ");
-			t12413_h.appendFormattedDouble(r);
-			t12413_h.appendLiteral(", 0, 0, ");
-			t12413_h.appendFormattedInt(arrow.sweep1);
-			t12413_h.appendLiteral(", ");
-			t12413_h.appendFormattedDouble(p[2].$1);
-			t12413_h.appendLiteral(" ");
-			t12413_h.appendFormattedDouble(p[2].$2);
-			t12413_h.appendLiteral(" L ");
-			t12413_h.appendFormattedDouble(p[3].$1);
-			t12413_h.appendLiteral(" ");
-			t12413_h.appendFormattedDouble(p[3].$2);
-			t12413_h.appendLiteral(" A ");
-			t12413_h.appendFormattedDouble(r);
-			t12413_h.appendLiteral(" ");
-			t12413_h.appendFormattedDouble(r);
-			t12413_h.appendLiteral(", 0, 0, ");
-			t12413_h.appendFormattedInt(arrow.sweep2);
-			t12413_h.appendLiteral(", ");
-			t12413_h.appendFormattedDouble(p[4].$1);
-			t12413_h.appendLiteral(" ");
-			t12413_h.appendFormattedDouble(p[4].$2);
-			t12413_h.appendLiteral(" L ");
-			t12413_h.appendFormattedDouble(p[5].$1);
-			t12413_h.appendLiteral(" ");
-			t12413_h.appendFormattedDouble(p[5].$2);
-			svg.writeAttributeStringSvgValueHandler("d", t12413_h);
+			SvgValueHandler t12306_h = SvgValueHandler.ofIntIntSvgWriter(45, 18, svg);
+			t12306_h.appendLiteral("M ");
+			t12306_h.appendFormattedDouble(p[0].$1);
+			t12306_h.appendLiteral(" ");
+			t12306_h.appendFormattedDouble(p[0].$2);
+			t12306_h.appendLiteral(" L ");
+			t12306_h.appendFormattedDouble(p[1].$1);
+			t12306_h.appendLiteral(" ");
+			t12306_h.appendFormattedDouble(p[1].$2);
+			t12306_h.appendLiteral(" A ");
+			t12306_h.appendFormattedDouble(r);
+			t12306_h.appendLiteral(" ");
+			t12306_h.appendFormattedDouble(r);
+			t12306_h.appendLiteral(", 0, 0, ");
+			t12306_h.appendFormattedInt(arrow.sweep1);
+			t12306_h.appendLiteral(", ");
+			t12306_h.appendFormattedDouble(p[2].$1);
+			t12306_h.appendLiteral(" ");
+			t12306_h.appendFormattedDouble(p[2].$2);
+			t12306_h.appendLiteral(" L ");
+			t12306_h.appendFormattedDouble(p[3].$1);
+			t12306_h.appendLiteral(" ");
+			t12306_h.appendFormattedDouble(p[3].$2);
+			t12306_h.appendLiteral(" A ");
+			t12306_h.appendFormattedDouble(r);
+			t12306_h.appendLiteral(" ");
+			t12306_h.appendFormattedDouble(r);
+			t12306_h.appendLiteral(", 0, 0, ");
+			t12306_h.appendFormattedInt(arrow.sweep2);
+			t12306_h.appendLiteral(", ");
+			t12306_h.appendFormattedDouble(p[4].$1);
+			t12306_h.appendLiteral(" ");
+			t12306_h.appendFormattedDouble(p[4].$2);
+			t12306_h.appendLiteral(" L ");
+			t12306_h.appendFormattedDouble(p[5].$1);
+			t12306_h.appendLiteral(" ");
+			t12306_h.appendFormattedDouble(p[5].$2);
+			svg.writeAttributeStringSvgValueHandler("d", t12306_h);
 		}
 		svg.writeAttributeStringString("class", "arrow arrow${arrow.color.toString()}");
 		if (edge) {
@@ -420,8 +420,8 @@ abstract final class GitRenderer {
 	}
 
 	static void writeShape(GitShape shape, SvgWriter svg) {
-		int t12414_s = shape.kind;
-		if (t12414_s == 0) {
+		int t12307_s = shape.kind;
+		if (t12307_s == 0) {
 			svg.startElementString("circle");
 			svg.writeAttributeStringDouble("cx", shape.x);
 			svg.writeAttributeStringDouble("cy", shape.y);
@@ -430,13 +430,13 @@ abstract final class GitRenderer {
 			if ((fill = shape.paint) != null) {
 				svg.writeAttributeStringString("fill", fill!);
 			}
-		} else if (t12414_s == 1) {
+		} else if (t12307_s == 1) {
 			svg.startElementString("rect");
 			svg.writeAttributeStringDouble("x", shape.x);
 			svg.writeAttributeStringDouble("y", shape.y);
 			svg.writeAttributeStringDouble("width", shape.size);
 			svg.writeAttributeStringDouble("height", shape.size);
-		} else if (t12414_s == 2) {
+		} else if (t12307_s == 2) {
 			svg.startElementString("line");
 			svg.writeAttributeStringDouble("x1", shape.x);
 			svg.writeAttributeStringDouble("y1", shape.y);
@@ -451,24 +451,24 @@ abstract final class GitRenderer {
 			double y = shape.y;
 			double c = shape.size;
 			svg.startElementString("path");
-			SvgValueHandler t12417_h = SvgValueHandler.ofIntIntSvgWriter(9, 8, svg);
-			t12417_h.appendLiteral("M ");
-			t12417_h.appendFormattedDouble(x - c);
-			t12417_h.appendLiteral(",");
-			t12417_h.appendFormattedDouble(y - c);
-			t12417_h.appendLiteral("L");
-			t12417_h.appendFormattedDouble(x + c);
-			t12417_h.appendLiteral(",");
-			t12417_h.appendFormattedDouble(y + c);
-			t12417_h.appendLiteral("M");
-			t12417_h.appendFormattedDouble(x - c);
-			t12417_h.appendLiteral(",");
-			t12417_h.appendFormattedDouble(y + c);
-			t12417_h.appendLiteral("L");
-			t12417_h.appendFormattedDouble(x + c);
-			t12417_h.appendLiteral(",");
-			t12417_h.appendFormattedDouble(y - c);
-			svg.writeAttributeStringSvgValueHandler("d", t12417_h);
+			SvgValueHandler t12310_h = SvgValueHandler.ofIntIntSvgWriter(9, 8, svg);
+			t12310_h.appendLiteral("M ");
+			t12310_h.appendFormattedDouble(x - c);
+			t12310_h.appendLiteral(",");
+			t12310_h.appendFormattedDouble(y - c);
+			t12310_h.appendLiteral("L");
+			t12310_h.appendFormattedDouble(x + c);
+			t12310_h.appendLiteral(",");
+			t12310_h.appendFormattedDouble(y + c);
+			t12310_h.appendLiteral("M");
+			t12310_h.appendFormattedDouble(x - c);
+			t12310_h.appendLiteral(",");
+			t12310_h.appendFormattedDouble(y + c);
+			t12310_h.appendLiteral("L");
+			t12310_h.appendFormattedDouble(x + c);
+			t12310_h.appendLiteral(",");
+			t12310_h.appendFormattedDouble(y - c);
+			svg.writeAttributeStringSvgValueHandler("d", t12310_h);
 		}
 		svg.writeAttributeStringString("class", shape.class_);
 		svg.endElement();
@@ -518,31 +518,31 @@ abstract final class GitRenderer {
 	}
 
 	static void writeTransform(GitTransform transform, SvgWriter svg) {
-		int t12418_s = transform.turn;
-		if (t12418_s == 1) {
-			SvgValueHandler t12419_h = SvgValueHandler.ofIntIntSvgWriter(12, 3, svg);
-			t12419_h.appendLiteral("rotate(");
-			t12419_h.appendFormattedDouble(transform.angle);
-			t12419_h.appendLiteral(", ");
-			t12419_h.appendFormattedDouble(transform.cx);
-			t12419_h.appendLiteral(", ");
-			t12419_h.appendFormattedDouble(transform.cy);
-			t12419_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("transform", t12419_h);
-		} else if (t12418_s == 2) {
-			SvgValueHandler t12420_h = SvgValueHandler.ofIntIntSvgWriter(26, 5, svg);
-			t12420_h.appendLiteral("translate(");
-			t12420_h.appendFormattedDouble(transform.tx);
-			t12420_h.appendLiteral(", ");
-			t12420_h.appendFormattedDouble(transform.ty);
-			t12420_h.appendLiteral(") rotate(");
-			t12420_h.appendFormattedDouble(transform.angle);
-			t12420_h.appendLiteral(", ");
-			t12420_h.appendFormattedDouble(transform.cx);
-			t12420_h.appendLiteral(", ");
-			t12420_h.appendFormattedDouble(transform.cy);
-			t12420_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("transform", t12420_h);
+		int t12311_s = transform.turn;
+		if (t12311_s == 1) {
+			SvgValueHandler t12312_h = SvgValueHandler.ofIntIntSvgWriter(12, 3, svg);
+			t12312_h.appendLiteral("rotate(");
+			t12312_h.appendFormattedDouble(transform.angle);
+			t12312_h.appendLiteral(", ");
+			t12312_h.appendFormattedDouble(transform.cx);
+			t12312_h.appendLiteral(", ");
+			t12312_h.appendFormattedDouble(transform.cy);
+			t12312_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("transform", t12312_h);
+		} else if (t12311_s == 2) {
+			SvgValueHandler t12313_h = SvgValueHandler.ofIntIntSvgWriter(26, 5, svg);
+			t12313_h.appendLiteral("translate(");
+			t12313_h.appendFormattedDouble(transform.tx);
+			t12313_h.appendLiteral(", ");
+			t12313_h.appendFormattedDouble(transform.ty);
+			t12313_h.appendLiteral(") rotate(");
+			t12313_h.appendFormattedDouble(transform.angle);
+			t12313_h.appendLiteral(", ");
+			t12313_h.appendFormattedDouble(transform.cx);
+			t12313_h.appendLiteral(", ");
+			t12313_h.appendFormattedDouble(transform.cy);
+			t12313_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("transform", t12313_h);
 		}
 	}
 }

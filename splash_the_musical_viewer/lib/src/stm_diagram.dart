@@ -10,6 +10,7 @@ import 'stm_animation_painter.dart';
 import 'stm_collapse_painter.dart';
 import 'stm_diagram_controller.dart';
 import 'stm_drawing.dart';
+import 'stm_drill_painter.dart';
 import 'stm_renderer.dart';
 
 /// Builds what a StmDiagram shows in place of a drawing when its source did not render and it has no earlier drawing.
@@ -21,6 +22,11 @@ typedef StmErrorBuilder = Widget Function(BuildContext context, StmRenderError e
 /// `+` and `-` zoom about the middle, `0` fits, the arrows pan and a plain wheel pans. The diagram fits on its first
 /// drawing and on each resize until the reader or a call moves the camera, and its [controller] fits, zooms and pans
 /// with no gesture. The camera is one Transform over the drawing, so a pan or a zoom renders nothing again.
+///
+/// A diagram drawn one level at a time, such as an `openapi` spec, drills: a tap on a row opens its level, a tap on a
+/// crumb goes up to its level, the pager's arrows and PageDown and PageUp turn the page, and Escape, Backspace, Back
+/// and the mouse's back button go up one level. The new level slides in over the frame, which keeps its size and place.
+/// Such a diagram does not zoom on a double-tap, so a tap drills at once.
 ///
 /// The attribute output names one font family, SvgOutput.fontFamily of the render, Liberation Sans by default, which
 /// the app registers, as docs/viewers.md of the repository shows.
@@ -43,6 +49,7 @@ class StmDiagram extends StatefulWidget {
     this.allStates = false,
     this.ending,
     this.autoplay = true,
+    this.focus,
   });
 
   /// The Mermaid or mockup source.
@@ -96,6 +103,11 @@ class StmDiagram extends StatefulWidget {
   /// Whether a new source's animation plays when it first shows. When false it starts paused at its final state.
   final bool autoplay;
 
+  /// The level a diagram drawn one level at a time shows first, as a trail such as `/plans/{id}/steps > POST`, or null
+  /// for the focus of the source's config, the top level by default. A new trail for the same source moves to it as
+  /// [StmDiagramController.setTrail] does.
+  final String? focus;
+
   @override
   State<StmDiagram> createState() => StmDiagramState();
 }
@@ -105,6 +117,8 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
   StmRenderer? _ownRenderer;
   FocusNode? _ownFocus;
   PictureInfo? _picture;
+  PictureInfo? _oldPicture;
+  ViewerRect? _oldViewBox;
   StmAnimationPictures? _layers;
   StmDrawing? _drawing;
   StmCollapseLayers? _parts;
@@ -129,6 +143,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     }
     controller.attach(this);
     controller.onGroups = _render;
+    controller.onDrill = _render;
     controller.autoplay = widget.autoplay;
     if (widget.renderer == null) {
       _ownRenderer = StmRenderer(icons: widget.icons, textMeasurer: widget.textMeasurer);
@@ -155,6 +170,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
       }
       controller.attach(this);
       controller.onGroups = _render;
+      controller.onDrill = _render;
       controller.animations = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
       final drawing = _drawing;
       if (drawing != null) {
@@ -168,6 +184,13 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
         widget.state != oldWidget.state ||
         widget.allStates != oldWidget.allStates ||
         widget.ending != oldWidget.ending;
+    if (widget.focus != oldWidget.focus) {
+      if (!rerender && _drawing?.source == widget.source && controller.level != null) {
+        controller.setTrail(widget.focus ?? '');
+      } else {
+        rerender = true;
+      }
+    }
     controller.autoplay = widget.autoplay;
     if (widget.renderer != oldWidget.renderer ||
         (widget.renderer == null &&
@@ -191,6 +214,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     _ownRenderer?.dispose();
     _ownFocus?.dispose();
     _picture?.picture.dispose();
+    _oldPicture?.picture.dispose();
     _layers?.dispose();
     _parts?.dispose();
     _oldParts?.dispose();
@@ -205,6 +229,8 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     try {
       // A new look of the same source keeps the groups the reader opened and closed.
       final collapsed = _drawing?.source == source ? controller.closedForRender : null;
+      // A new look of the same source, or a move through its levels, draws the level the controller names.
+      final level = _drawing?.source == source ? controller.drillForRender : null;
       final drawing = await renderer.render(
         source,
         request: StmRenderRequest(
@@ -214,6 +240,9 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
           ending: widget.ending,
           collapsible: widget.collapsible,
           collapsed: collapsed,
+          focus: level?.focus ?? widget.focus,
+          levelPage: level?.page,
+          levelFilter: level?.filter,
         ),
       );
       if (!mounted || request != _request) {
@@ -252,7 +281,17 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
         return;
       }
       setState(() {
-        _picture?.picture.dispose();
+        // A level's drawing stays until the next one, for the slide to the level after it.
+        _oldPicture?.picture.dispose();
+        _oldPicture = null;
+        _oldViewBox = null;
+        final last = _drawing;
+        if (last != null && last.level != null && drawing.level != null && last.source == drawing.source) {
+          _oldPicture = _picture;
+          _oldViewBox = last.viewBox;
+        } else {
+          _picture?.picture.dispose();
+        }
         _layers?.dispose();
         _oldParts?.dispose();
         _oldParts = _parts;
@@ -288,7 +327,11 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
 
   void _onTapUp(TapUpDetails details) {
     _focus.requestFocus();
-    widget.onTap?.call(controller.elementAt(details.localPosition));
+    final id = controller.elementAt(details.localPosition);
+    widget.onTap?.call(id);
+    if (id != null && controller.level != null) {
+      controller.clickLevel(id);
+    }
     if (widget.collapsible) {
       final group = _groupAt(details.localPosition);
       if (group != null) {
@@ -315,6 +358,12 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
       }
     }
     return found;
+  }
+
+  void _onPointerDown(PointerDownEvent event) {
+    if (event.buttons & kBackMouseButton != 0) {
+      controller.goUp();
+    }
   }
 
   void _onDoubleTap() {
@@ -354,6 +403,20 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     const step = 40.0;
     final key = event.logicalKey;
     final character = event.character;
+    if (controller.level != null) {
+      final moved = switch (key) {
+        LogicalKeyboardKey.escape ||
+        LogicalKeyboardKey.backspace ||
+        LogicalKeyboardKey.goBack ||
+        LogicalKeyboardKey.browserBack => controller.goUp(),
+        LogicalKeyboardKey.pageDown => controller.nextPage(),
+        LogicalKeyboardKey.pageUp => controller.previousPage(),
+        _ => null,
+      };
+      if (moved != null) {
+        return moved ? KeyEventResult.handled : KeyEventResult.ignored;
+      }
+    }
     if (character == '+' ||
         character == '=' ||
         key == LogicalKeyboardKey.equal ||
@@ -389,13 +452,15 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
         onKeyEvent: _onKey,
         child: Listener(
           onPointerSignal: _onPointerSignal,
+          onPointerDown: _onPointerDown,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onScaleStart: _onScaleStart,
             onScaleUpdate: _onScaleUpdate,
             onTapUp: _onTapUp,
-            onDoubleTapDown: (details) => _doubleTapAt = details.localPosition,
-            onDoubleTap: _onDoubleTap,
+            // A double-tap would hold each tap back until it is sure no second one follows.
+            onDoubleTapDown: _drawing?.level != null ? null : (details) => _doubleTapAt = details.localPosition,
+            onDoubleTap: _drawing?.level != null ? null : _onDoubleTap,
             child: LayoutBuilder(builder: (context, constraints) => _box(context, constraints, controller)),
           ),
         ),
@@ -437,6 +502,21 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
 
   /// The still, or the animation's layers at the controller's frame once it has one.
   Widget _drawn(StmDiagramController controller, PictureInfo picture, StmDrawing drawing) {
+    final drilling = controller.drilling;
+    final oldPicture = _oldPicture;
+    final oldViewBox = _oldViewBox;
+    if (drilling != null && oldPicture != null && oldViewBox != null) {
+      return CustomPaint(
+        painter: StmDrillPainter(
+          before: oldPicture,
+          beforeBox: oldViewBox,
+          after: picture,
+          afterBox: drawing.viewBox,
+          plan: drilling.plan,
+          time: controller.drillTime,
+        ),
+      );
+    }
     final collapsing = controller.collapsing;
     final before = _oldParts;
     final after = _parts;

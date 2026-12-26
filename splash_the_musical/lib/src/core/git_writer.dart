@@ -13,8 +13,8 @@ abstract final class GitWriter {
 		}
 		GitWriter.check(document);
 		StringBuffer body = StringBuffer();
-		int? t12429_s;
-		(body..write((((t12429_s = document.direction) == null) ? "gitGraph\n" : (((t12429_s != null) && (t12429_s! == 1)) ? "gitGraph TB:\n" : (((t12429_s != null) && (t12429_s! == 2)) ? "gitGraph BT:\n" : "gitGraph LR:\n"))) ?? ""));
+		int? t12322_s;
+		(body..write((((t12322_s = document.direction) == null) ? "gitGraph\n" : (((t12322_s != null) && (t12322_s! == 1)) ? "gitGraph TB:\n" : (((t12322_s != null) && (t12322_s! == 2)) ? "gitGraph BT:\n" : "gitGraph LR:\n"))) ?? ""));
 		String? title = null;
 		if ((title = document.diagramTitle) != null) {
 			String line = (title!.length > 0) ? "title ${title!}" : "title";
@@ -34,10 +34,10 @@ abstract final class GitWriter {
 			}
 		}
 		PreambleWriter.writeAccessibility(body, document, "    ");
-		List<GitStatement> t12433_l = document.statements;
-		int t12434_n = t12433_l.length;
-		for (int t12435_i = 0; t12435_i < t12434_n; t12435_i++) {
-			GitStatement statement = t12433_l[t12435_i];
+		List<GitStatement> t12326_l = document.statements;
+		int t12327_n = t12326_l.length;
+		for (int t12328_i = 0; t12328_i < t12327_n; t12328_i++) {
+			GitStatement statement = t12326_l[t12328_i];
 			{
 				(body..write("    " ?? ""));
 				GitWriter.writeStatement(body, statement);
@@ -57,31 +57,31 @@ abstract final class GitWriter {
 		GitMerge? merge = null;
 		GitCheckout? checkout = null;
 		GitCherryPick? cherryPick = null;
-		GitStatement t12436_s = statement;
-		if ((commit = t12436_s is GitCommit ? t12436_s as GitCommit : null) != null) {
+		GitStatement t12329_s = statement;
+		if ((commit = t12329_s is GitCommit ? t12329_s as GitCommit : null) != null) {
 			(output..write("commit" ?? ""));
 			GitWriter.option(output, "id", commit!.id);
 			GitWriter.option(output, "msg", commit!.message);
 			GitWriter.tags(output, commit!.tags);
 			GitWriter.type(output, commit!.type);
-		} else if ((branch = t12436_s is GitBranch ? t12436_s as GitBranch : null) != null) {
+		} else if ((branch = t12329_s is GitBranch ? t12329_s as GitBranch : null) != null) {
 			(output..write("branch " ?? ""));
 			GitWriter.name(output, branch!.name);
-			double? t12437_p;
-			if ((t12437_p = branch!.order) != null) {
+			double? t12330_p;
+			if ((t12330_p = branch!.order) != null) {
 				(output..write(" order: " ?? ""));
-				GitWriter.number(output, t12437_p!);
+				GitWriter.number(output, t12330_p!);
 			}
-		} else if ((merge = t12436_s is GitMerge ? t12436_s as GitMerge : null) != null) {
+		} else if ((merge = t12329_s is GitMerge ? t12329_s as GitMerge : null) != null) {
 			(output..write("merge " ?? ""));
 			GitWriter.name(output, merge!.branch);
 			GitWriter.option(output, "id", merge!.id);
 			GitWriter.tags(output, merge!.tags);
 			GitWriter.type(output, merge!.type);
-		} else if ((checkout = t12436_s is GitCheckout ? t12436_s as GitCheckout : null) != null) {
+		} else if ((checkout = t12329_s is GitCheckout ? t12329_s as GitCheckout : null) != null) {
 			(output..write("checkout " ?? ""));
 			GitWriter.name(output, checkout!.branch);
-		} else if ((cherryPick = t12436_s is GitCherryPick ? t12436_s as GitCherryPick : null) != null) {
+		} else if ((cherryPick = t12329_s is GitCherryPick ? t12329_s as GitCherryPick : null) != null) {
 			(output..write("cherry-pick" ?? ""));
 			GitWriter.option(output, "id", cherryPick!.id);
 			GitWriter.option(output, "parent", cherryPick!.parent);
@@ -99,10 +99,10 @@ abstract final class GitWriter {
 	}
 
 	static void tags(StringBuffer output, List<String> tags) {
-		List<String> t12438_l = tags;
-		int t12439_n = t12438_l.length;
-		for (int t12440_i = 0; t12440_i < t12439_n; t12440_i++) {
-			String tag = t12438_l[t12440_i];
+		List<String> t12331_l = tags;
+		int t12332_n = t12331_l.length;
+		for (int t12333_i = 0; t12333_i < t12332_n; t12333_i++) {
+			String tag = t12331_l[t12333_i];
 			{
 				if (tag == null) {
 					throw ArgumentError("ArgumentNullException: tags");
@@ -160,15 +160,15 @@ abstract final class GitWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t12448_b = length != statement.length;
-			if (!t12448_b) {
-				int t12447_p = read.asSpan();
-				Uint16List t12444_a = read._items ?? emptyU16;
-				int t12445_o = t12447_p ~/ 67108864;
-				int t12446_n = t12447_p % 67108864;
-				t12448_b = !CharSpan.sequenceEqual(t12444_a, t12445_o, t12446_n, chars(value), 0, value.length);
+			bool t12341_b = length != statement.length;
+			if (!t12341_b) {
+				int t12340_p = read.asSpan();
+				Uint16List t12337_a = read._items ?? emptyU16;
+				int t12338_o = t12340_p ~/ 67108864;
+				int t12339_n = t12340_p % 67108864;
+				t12341_b = !CharSpan.sequenceEqual(t12337_a, t12338_o, t12339_n, chars(value), 0, value.length);
 			}
-			if (t12448_b) {
+			if (t12341_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {

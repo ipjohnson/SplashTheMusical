@@ -25,11 +25,11 @@ final class Mermaid implements IMermaid {
 		this._options = options ?? MermaidOptions.default_;
 		this._addedModules = (modules == null) ? (<IDiagramModule?>[]) : (List<IDiagramModule?>.of(<IDiagramModule?>[...modules!], growable: false));
 		Map<String, IDiagramModule> byType = <String, IDiagramModule>{};
-		List<IDiagramModule?> t19027_a = List<IDiagramModule?>.of(<IDiagramModule?>[...Mermaid.coreModules, ...this._addedModules], growable: false);
-		int t19028_o = 0;
-		int t19029_n = t19027_a.length;
-		for (int t19030_i = 0; t19030_i < t19029_n; t19030_i++) {
-			IDiagramModule module = t19027_a[t19028_o + t19030_i]!;
+		List<IDiagramModule?> t19250_a = List<IDiagramModule?>.of(<IDiagramModule?>[...Mermaid.coreModules, ...this._addedModules], growable: false);
+		int t19251_o = 0;
+		int t19252_n = t19250_a.length;
+		for (int t19253_i = 0; t19253_i < t19252_n; t19253_i++) {
+			IDiagramModule module = t19250_a[t19251_o + t19253_i]!;
 			{
 				if (module == null) {
 					throw ArgumentError("ArgumentNullException: modules");
@@ -44,10 +44,10 @@ final class Mermaid implements IMermaid {
 		this._themes = themes ?? MermaidThemes.default_;
 		this._siteConfig = Mermaid.withLockedKeys(this._options.siteConfig, this._options.lockedKeys);
 		Map<String, ResolvedLook> byName = <String, ResolvedLook>{};
-		List<IDiagramLook> t19031_l = (looks == null) ? Mermaid.coreLooks : (List<IDiagramLook?>.of(<IDiagramLook?>[...Mermaid.coreLooks, ...looks!], growable: false)).cast<IDiagramLook>();
-		int t19032_n = t19031_l.length;
-		for (int t19033_i = 0; t19033_i < t19032_n; t19033_i++) {
-			IDiagramLook look = t19031_l[t19033_i];
+		List<IDiagramLook> t19254_l = (looks == null) ? Mermaid.coreLooks : (List<IDiagramLook?>.of(<IDiagramLook?>[...Mermaid.coreLooks, ...looks!], growable: false)).cast<IDiagramLook>();
+		int t19255_n = t19254_l.length;
+		for (int t19256_i = 0; t19256_i < t19255_n; t19256_i++) {
+			IDiagramLook look = t19254_l[t19256_i];
 			{
 				if (look == null) {
 					throw ArgumentError("ArgumentNullException: looks");
@@ -66,7 +66,7 @@ final class Mermaid implements IMermaid {
 	RenderedSvg renderCharSpanRenderOptionsCancellationToken(Uint16List source_a, int source_o, int source_n, RenderOptions? options, CancellationToken cancellationToken) {
 		ResourceLimits limits = ((options == null) ? null : options!.limits) ?? this._options.limits;
 		Checkpoint checkpoint = Checkpoint.start(limits, cancellationToken);
-		return this.renderMermaidDocumentRenderOptionsResourceLimitsCheckpoint(this.parseCharSpanResourceLimitsAnimationOptionsCheckpoint(source_a, source_o, source_n, limits, ((options == null) ? null : options!.animation) ?? this._options.animation, checkpoint), options, limits, checkpoint);
+		return this.renderMermaidDocumentRenderOptionsResourceLimitsCheckpoint(this.parseCharSpanResourceLimitsAnimationOptionsCheckpointMockupFiles(source_a, source_o, source_n, limits, ((options == null) ? null : options!.animation) ?? this._options.animation, checkpoint, Mermaid.mockupFilesOfRenderOptions(options)), options, limits, checkpoint);
 	}
 
 	RenderedSvg renderMermaidDocumentRenderOptionsCancellationToken(MermaidDocument document, RenderOptions? options, CancellationToken cancellationToken) {
@@ -78,21 +78,21 @@ final class Mermaid implements IMermaid {
 		if (document == null) {
 			throw ArgumentError("ArgumentNullException: document");
 		}
-		List<RenderOptions?> t18990_r = List<RenderOptions?>.filled(1, null);
-		t18990_r[0] = options;
-		MermaidDocument t18991_v;
+		List<RenderOptions?> t19211_r = List<RenderOptions?>.filled(1, null);
+		t19211_r[0] = options;
+		MermaidDocument t19212_v;
 		try {
-			t18991_v = this.withDataMermaidDocumentRefRenderOptionsResourceLimitsCheckpoint(document, t18990_r, limits, checkpoint);
+			t19212_v = this.withDataMermaidDocumentRefRenderOptionsResourceLimitsCheckpoint(document, t19211_r, limits, checkpoint);
 		} finally {
-			options = t18990_r[0];
+			options = t19211_r[0];
 		}
-		document = t18991_v;
-		(String, AnimatedSvg?) t18993_t = this.renderAnimated(document, options, limits, checkpoint);
-		String? svg = t18993_t.$1;
-		AnimatedSvg? animation = t18993_t.$2;
+		document = t19212_v;
+		(String, AnimatedSvg?) t19214_t = this.renderAnimated(document, options, limits, checkpoint);
+		String? svg = t19214_t.$1;
+		AnimatedSvg? animation = t19214_t.$2;
 		DiagramModuleBase? module = null;
-		IDiagramModule t18994_p;
-		return RenderedSvg.ofStringAnimatedSvgIReadOnlyList(svg!, animation, ((module = ((t18994_p = this.moduleForMermaidDocument(document)) is DiagramModuleBase) ? (t18994_p as DiagramModuleBase?) : null) != null) ? module!.states(document) : null);
+		IDiagramModule t19215_p;
+		return RenderedSvg.ofStringAnimatedSvgIReadOnlyList(svg!, animation, ((module = ((t19215_p = this.moduleForMermaidDocument(document)) is DiagramModuleBase) ? (t19215_p as DiagramModuleBase?) : null) != null) ? module!.states(document) : null);
 	}
 
 	(String, AnimatedSvg?) renderAnimated(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint) {
@@ -100,27 +100,27 @@ final class Mermaid implements IMermaid {
 		DiagramAnimation? played = AnimationEndings.played(document.animation, animationOptions, null);
 		DiagramAnimation? model = ((animationOptions.enabled && (played != null)) && (played!.duration.ticks > 0)) ? played! : null;
 		DiagramModuleBase? edgeModule = null;
-		IDiagramModule t18995_p;
-		bool edges = (animationOptions.enabled && ((edgeModule = ((t18995_p = this.moduleForMermaidDocument(document)) is DiagramModuleBase) ? (t18995_p as DiagramModuleBase?) : null) != null)) && edgeModule!.mayAnimateEdges(document);
+		IDiagramModule t19216_p;
+		bool edges = (animationOptions.enabled && ((edgeModule = ((t19216_p = this.moduleForMermaidDocument(document)) is DiagramModuleBase) ? (t19216_p as DiagramModuleBase?) : null) != null)) && edgeModule!.mayAnimateEdges(document);
 		if ((model == null) && (!edges)) {
 			return (this.renderSvgMermaidDocumentRenderOptionsResourceLimitsCheckpoint(document, options, limits, checkpoint), null);
 		}
 		DiagramModuleBase? drawn = null;
-		IDiagramModule t18996_p;
-		bool shared = ((((options == null) ? null : options!.output) ?? this._options.output).presentationAttributes && (!this.lookForRenderOptions(options).options.compactOutput)) && ((model == null) || (((!AnimationStates.hasStates(model!)) && (!AnimationMessages.hasMessages(model!))) && (!(((drawn = ((t18996_p = this.moduleForMermaidDocument(document)) is DiagramModuleBase) ? (t18996_p as DiagramModuleBase?) : null) != null) && drawn!.layersDrawMore(document, model!)))));
+		IDiagramModule t19217_p;
+		bool shared = ((((options == null) ? null : options!.output) ?? this._options.output).presentationAttributes && (!this.lookForRenderOptions(options).options.compactOutput)) && ((model == null) || (((!AnimationStates.hasStates(model!)) && (!AnimationMessages.hasMessages(model!))) && (!(((drawn = ((t19217_p = this.moduleForMermaidDocument(document)) is DiagramModuleBase) ? (t19217_p as DiagramModuleBase?) : null) != null) && drawn!.layersDrawMore(document, model!)))));
 		String? svg = shared ? null : this.renderSvgMermaidDocumentRenderOptionsResourceLimitsCheckpoint(document, options, limits, checkpoint);
 		RenderOptions? layerOptions = options;
 		if ((!shared) && ((options != null) && (options!.diagnostics != null))) {
-			RenderOptions t18998_new = options!.copy();
-			t18998_new.diagnostics = null;
-			layerOptions = t18998_new;
+			RenderOptions t19219_new = options!.copy();
+			t19219_new.diagnostics = null;
+			layerOptions = t19219_new;
 		}
-		(String, LayeredDocument?, String, List<AnimatedLayer>, int) t18999_t = this.renderLayers(document, layerOptions, limits, checkpoint, model, (options == null) ? null : options!.diagnostics);
-		String? still = t18999_t.$1;
-		LayeredDocument? layered = t18999_t.$2;
-		String? base_ = t18999_t.$3;
-		List<AnimatedLayer>? layers = t18999_t.$4;
-		int total = t18999_t.$5;
+		(String, LayeredDocument?, String, List<AnimatedLayer>, int) t19220_t = this.renderLayers(document, layerOptions, limits, checkpoint, model, (options == null) ? null : options!.diagnostics);
+		String? still = t19220_t.$1;
+		LayeredDocument? layered = t19220_t.$2;
+		String? base_ = t19220_t.$3;
+		List<AnimatedLayer>? layers = t19220_t.$4;
+		int total = t19220_t.$5;
 		if (layered == null) {
 			return (svg ?? still!, null);
 		}
@@ -133,27 +133,27 @@ final class Mermaid implements IMermaid {
 		List<AnimatedSvg?> others = List<AnimatedSvg?>.filled(playing.endings.length, null);
 		RenderOptions? quiet = null;
 		if (options != null) {
-			RenderOptions t19000_new = options!.copy();
-			t19000_new.diagnostics = null;
-			quiet = t19000_new;
+			RenderOptions t19221_new = options!.copy();
+			t19221_new.diagnostics = null;
+			quiet = t19221_new;
 		}
-		List<(int, DiagramAnimation)> t19001_l = AnimationEndings.others(playing);
-		int t19002_n = t19001_l.length;
-		for (int t19003_i = 0; t19003_i < t19002_n; t19003_i++) {
-			(int, DiagramAnimation) t19004_e = t19001_l[t19003_i];
-			int index = t19004_e.$1;
-			DiagramAnimation animation = t19004_e.$2;
+		List<(int, DiagramAnimation)> t19222_l = AnimationEndings.others(playing);
+		int t19223_n = t19222_l.length;
+		for (int t19224_i = 0; t19224_i < t19223_n; t19224_i++) {
+			(int, DiagramAnimation) t19225_e = t19222_l[t19224_i];
+			int index = t19225_e.$1;
+			DiagramAnimation animation = t19225_e.$2;
 			{
 				checkpoint.check(0, 0);
 				if (animation!.duration.ticks <= 0) {
 					continue;
 				}
-				(String, LayeredDocument?, String, List<AnimatedLayer>, int) t19005_t = this.renderLayers(document, quiet, limits, checkpoint, animation!, null);
-				String other_1 = t19005_t.$1;
-				LayeredDocument? other_2 = t19005_t.$2;
-				String other_3 = t19005_t.$3;
-				List<AnimatedLayer> other_4 = t19005_t.$4;
-				int other_5 = t19005_t.$5;
+				(String, LayeredDocument?, String, List<AnimatedLayer>, int) t19226_t = this.renderLayers(document, quiet, limits, checkpoint, animation!, null);
+				String other_1 = t19226_t.$1;
+				LayeredDocument? other_2 = t19226_t.$2;
+				String other_3 = t19226_t.$3;
+				List<AnimatedLayer> other_4 = t19226_t.$4;
+				int other_5 = t19226_t.$5;
 				if (other_2 == null) {
 					continue;
 				}
@@ -172,11 +172,11 @@ final class Mermaid implements IMermaid {
 		MermaidAnimatedCapture capture = MermaidAnimatedCapture(model, diagnostics);
 		RenderScratch scratch = this._bufferPool.rent();
 		this.draw(document, scratch.output, options, limits, checkpoint, scratch, capture);
-		int t19009_p = scratch.output.writtenSpan;
-		Int32List t19006_a = scratch.output._buffer;
-		int t19007_o = t19009_p ~/ 67108864;
-		int t19008_n = t19009_p % 67108864;
-		Int32List bytes = t19006_a.sublist(t19007_o, t19007_o + t19008_n);
+		int t19230_p = scratch.output.writtenSpan;
+		Int32List t19227_a = scratch.output._buffer;
+		int t19228_o = t19230_p ~/ 67108864;
+		int t19229_n = t19230_p % 67108864;
+		Int32List bytes = t19227_a.sublist(t19228_o, t19228_o + t19229_n);
 		this._bufferPool.return_(scratch);
 		String still = Utf8Encoding.uTF8.getStringByteArray(bytes);
 		ResourceGuard.outputLength(still.length, limits);
@@ -196,10 +196,10 @@ final class Mermaid implements IMermaid {
 			String svg = layered.partSvgLayeredDocumentPart(part_);
 			total += svg.length;
 			ResourceGuard.outputLength(total, limits);
-			AnimatedLayer t19012_new = AnimatedLayer(part_.id, part_.fileName, svg);
-			t19012_new.shape = layered.shape(part_);
-			t19012_new.box = layered.box(part_);
-			layers.add(t19012_new);
+			AnimatedLayer t19233_new = AnimatedLayer(part_.id, part_.fileName, svg);
+			t19233_new.shape = layered.shape(part_);
+			t19233_new.box = layered.box(part_);
+			layers.add(t19233_new);
 		}
 		return (still, layered, base_, layers, total);
 	}
@@ -225,15 +225,15 @@ final class Mermaid implements IMermaid {
 		List<bool> painted = <bool>[];
 		List<bool> scaled = <bool>[];
 		Map<String, int> slots = <String, int>{};
-		List<AnimationTrack> t19014_l = (animation == null) ? (<AnimationTrack>[]) : animation!.tracks;
-		int t19015_n = t19014_l.length;
-		for (int t19016_i = 0; t19016_i < t19015_n; t19016_i++) {
-			AnimationTrack track = t19014_l[t19016_i];
+		List<AnimationTrack> t19235_l = (animation == null) ? (<AnimationTrack>[]) : animation!.tracks;
+		int t19236_n = t19235_l.length;
+		for (int t19237_i = 0; t19237_i < t19236_n; t19237_i++) {
+			AnimationTrack track = t19235_l[t19237_i];
 			{
-				List<AnimationElement> t19017_l = track.elements;
-				int t19018_n = t19017_l.length;
-				for (int t19019_i = 0; t19019_i < t19018_n; t19019_i++) {
-					AnimationElement element = t19017_l[t19019_i];
+				List<AnimationElement> t19238_l = track.elements;
+				int t19239_n = t19238_l.length;
+				for (int t19240_i = 0; t19240_i < t19239_n; t19240_i++) {
+					AnimationElement element = t19238_l[t19240_i];
 					{
 						Int32List slot = Int32List(1);
 						if (!(dictionaryTryGetValue<String, int>(slots, element.id, slot, 0))) {
@@ -243,8 +243,8 @@ final class Mermaid implements IMermaid {
 							painted.add(false);
 							scaled.add(false);
 						}
-						int t19020_p;
-						painted[slot[0]] |= (((((t19020_p = track.property) == 7) || (t19020_p == 6)) || (t19020_p == 3)) || (t19020_p == 4)) || (t19020_p == 5);
+						int t19241_p;
+						painted[slot[0]] |= (((((t19241_p = track.property) == 7) || (t19241_p == 6)) || (t19241_p == 3)) || (t19241_p == 4)) || (t19241_p == 5);
 						scaled[slot[0]] |= track.property == 2;
 					}
 				}
@@ -262,12 +262,12 @@ final class Mermaid implements IMermaid {
 			return document;
 		}
 		List<MermaidDiagnostic>? diagnostics = options[0]!.diagnostics;
-		RenderOptions t19023_new = options[0]!.copy();
-		t19023_new.data = null;
-		options[0] = t19023_new;
+		RenderOptions t19244_new = options[0]!.copy();
+		t19244_new.data = null;
+		options[0] = t19244_new;
 		DiagramModuleBase? module = null;
-		IDiagramModule t19024_p;
-		return ((module = ((t19024_p = this.moduleForMermaidDocument(document)) is DiagramModuleBase) ? (t19024_p as DiagramModuleBase?) : null) != null) ? Mermaid.withDataMermaidDocumentIReadOnlyDictionaryDiagramModuleBaseICollectionResourceLimitsCheckpoint(document, data!, module!, diagnostics, limits, checkpoint) : document;
+		IDiagramModule t19245_p;
+		return ((module = ((t19245_p = this.moduleForMermaidDocument(document)) is DiagramModuleBase) ? (t19245_p as DiagramModuleBase?) : null) != null) ? Mermaid.withDataMermaidDocumentIReadOnlyDictionaryDiagramModuleBaseICollectionResourceLimitsCheckpoint(document, data!, module!, diagnostics, limits, checkpoint) : document;
 	}
 
 	static MermaidDocument withDataMermaidDocumentIReadOnlyDictionaryDiagramModuleBaseICollectionResourceLimitsCheckpoint(MermaidDocument document, Map<String, String> data, DiagramModuleBase module, List<MermaidDiagnostic>? diagnostics, ResourceLimits limits, Checkpoint checkpoint) {
@@ -278,10 +278,34 @@ final class Mermaid implements IMermaid {
 		});
 		MermaidValue? block = null;
 		if ((!(identical(drawn, document))) && ((block = drawn.frontMatterAnimation) != null)) {
-			Uint16List t19026_a = chars(module.sourceOf(drawn) ?? "");
-			drawn.animation = Mermaid.readAnimation(t19026_a, 0, t19026_a.length, block!, drawn, module, limits, checkpoint);
+			Uint16List t19247_a = chars(module.sourceOf(drawn) ?? "");
+			drawn.animation = Mermaid.readAnimation(t19247_a, 0, t19247_a.length, block!, drawn, module, limits, checkpoint);
 		}
 		return drawn;
+	}
+
+	DiagramLevel? level(MermaidDocument document, RenderOptions? options) {
+		if (document == null) {
+			throw ArgumentError("ArgumentNullException: document");
+		}
+		DiagramModuleBase? module = null;
+		IDiagramModule t19248_p;
+		if ((module = ((t19248_p = this.moduleForMermaidDocument(document)) is DiagramModuleBase) ? (t19248_p as DiagramModuleBase?) : null) == null) {
+			return null;
+		}
+		MermaidValue? given = null;
+		MermaidValue? site = ((given = (options == null) ? null : options!.siteConfig) != null) ? Mermaid.withLockedKeys(given!, this._options.lockedKeys) : this._siteConfig;
+		MermaidConfig config = MermaidConfig.resolveMermaidValueMermaidDocumentString(site, document, document.diagramType);
+		LevelView? view = module!.view(document, config, LevelChoice.of(options), (options == null) ? null : options!.diagnostics);
+		return (view == null) ? null : view!.describe(((options == null) ? null : options!.svgId) ?? "mermaid");
+	}
+
+	static MockupFiles? mockupFilesOfParseOptions(ParseOptions? options) {
+		return (options == null) ? null : ((options!.mockupRegistry == null) ? null : options!.mockupRegistry!.files);
+	}
+
+	static MockupFiles? mockupFilesOfRenderOptions(RenderOptions? options) {
+		return (options == null) ? null : ((options!.mockupRegistry == null) ? null : options!.mockupRegistry!.files);
 	}
 
 	static MermaidStyles Function(MermaidStyleKey) get createStyles {
@@ -297,7 +321,7 @@ final class Mermaid implements IMermaid {
 	}
 
 	static List<IDiagramModule> buildCoreModules() {
-		List<IDiagramModule> modules = <IDiagramModule>[InfoModule.instance, FlowchartModule.v2Instance, FlowchartModule.elkInstance, StateModule.instance, ClassModule.instance, ErModule.instance, RequirementModule.instance, BlockModule.instance, C4Module.instance, SequenceModule.instance, ZenUmlModule.instance, PieModule.instance, XyChartModule.instance, GanttModule.instance, QuadrantModule.instance, FlowchartModule.swimlaneInstance, TreemapModule.instance, SankeyModule.instance, MindmapModule.instance, PacketModule.instance, ArchitectureModule.instance, VennModule.instance, RadarModule.instance, JourneyModule.instance, TimelineModule.instance, KanbanModule.instance, TreeViewModule.instance, UsecaseModule.instance, AgentflowModule.instance, GitModule.instance, IshikawaModule.instance, RailroadModule.railroadInstance, RailroadModule.ebnfInstance, RailroadModule.abnfInstance, RailroadModule.pegInstance, WardleyModule.instance, CynefinModule.instance, EventModelingModule.instance];
+		List<IDiagramModule> modules = <IDiagramModule>[InfoModule.instance, FlowchartModule.v2Instance, FlowchartModule.elkInstance, StateModule.instance, ClassModule.instance, ErModule.instance, RequirementModule.instance, BlockModule.instance, C4Module.instance, SequenceModule.instance, ZenUmlModule.instance, PieModule.instance, XyChartModule.instance, GanttModule.instance, QuadrantModule.instance, FlowchartModule.swimlaneInstance, TreemapModule.instance, SankeyModule.instance, MindmapModule.instance, PacketModule.instance, ArchitectureModule.instance, VennModule.instance, RadarModule.instance, JourneyModule.instance, TimelineModule.instance, KanbanModule.instance, TreeViewModule.instance, UsecaseModule.instance, AgentflowModule.instance, GitModule.instance, IshikawaModule.instance, RailroadModule.railroadInstance, RailroadModule.ebnfInstance, RailroadModule.abnfInstance, RailroadModule.pegInstance, WardleyModule.instance, CynefinModule.instance, EventModelingModule.instance, OpenApiModule.instance, DataModule.instance];
 		return modules;
 	}
 
@@ -311,12 +335,12 @@ final class Mermaid implements IMermaid {
 
 	MermaidDocument parseCharSpanParseOptionsCancellationToken(Uint16List source_a, int source_o, int source_n, ParseOptions? options, CancellationToken cancellationToken) {
 		ResourceLimits limits = ((options == null) ? null : options!.limits) ?? this._options.limits;
-		return this.parseCharSpanResourceLimitsAnimationOptionsCheckpoint(source_a, source_o, source_n, limits, this._options.animation, Checkpoint.start(limits, cancellationToken));
+		return this.parseCharSpanResourceLimitsAnimationOptionsCheckpointMockupFiles(source_a, source_o, source_n, limits, this._options.animation, Checkpoint.start(limits, cancellationToken), Mermaid.mockupFilesOfParseOptions(options));
 	}
 
-	MermaidDocument parseCharSpanResourceLimitsAnimationOptionsCheckpoint(Uint16List source_a, int source_o, int source_n, ResourceLimits limits, AnimationOptions animation, Checkpoint checkpoint) {
+	MermaidDocument parseCharSpanResourceLimitsAnimationOptionsCheckpointMockupFiles(Uint16List source_a, int source_o, int source_n, ResourceLimits limits, AnimationOptions animation, Checkpoint checkpoint, MockupFiles? mockups) {
 		List<MermaidDiagnostic> diagnostics = <MermaidDiagnostic>[];
-		return this.tryParseCore(source_a, source_o, source_n, limits, animation, diagnostics, checkpoint) ?? (throw MermaidParseException.ofIReadOnlyList(diagnostics));
+		return this.tryParseCore(source_a, source_o, source_n, limits, animation, diagnostics, checkpoint, mockups) ?? (throw MermaidParseException.ofIReadOnlyList(diagnostics));
 	}
 
 	bool tryParse(Uint16List source_a, int source_o, int source_n, List<MermaidDocument?> document, List<List<MermaidDiagnostic>?> diagnostics, ParseOptions? options, CancellationToken cancellationToken) {
@@ -324,10 +348,10 @@ final class Mermaid implements IMermaid {
 		diagnostics[0] = list;
 		try {
 			ResourceLimits limits = ((options == null) ? null : options!.limits) ?? this._options.limits;
-			document[0] = this.tryParseCore(source_a, source_o, source_n, limits, this._options.animation, list, Checkpoint.start(limits, cancellationToken));
-		} catch (t19035_e) {
-			if (t19035_e is MermaidParseException) {
-				MermaidParseException exception = t19035_e;
+			document[0] = this.tryParseCore(source_a, source_o, source_n, limits, this._options.animation, list, Checkpoint.start(limits, cancellationToken), Mermaid.mockupFilesOfParseOptions(options));
+		} catch (t19258_e) {
+			if (t19258_e is MermaidParseException) {
+				MermaidParseException exception = t19258_e;
 				listAddRange(list, exception.diagnostics);
 				document[0] = null;
 			} else {
@@ -340,7 +364,7 @@ final class Mermaid implements IMermaid {
 	String renderSvgCharSpanRenderOptionsCancellationToken(Uint16List source_a, int source_o, int source_n, RenderOptions? options, CancellationToken cancellationToken) {
 		ResourceLimits limits = ((options == null) ? null : options!.limits) ?? this._options.limits;
 		Checkpoint checkpoint = Checkpoint.start(limits, cancellationToken);
-		return this.renderSvgMermaidDocumentRenderOptionsResourceLimitsCheckpoint(this.parseCharSpanResourceLimitsAnimationOptionsCheckpoint(source_a, source_o, source_n, limits, ((options == null) ? null : options!.animation) ?? this._options.animation, checkpoint), options, limits, checkpoint);
+		return this.renderSvgMermaidDocumentRenderOptionsResourceLimitsCheckpoint(this.parseCharSpanResourceLimitsAnimationOptionsCheckpointMockupFiles(source_a, source_o, source_n, limits, ((options == null) ? null : options!.animation) ?? this._options.animation, checkpoint, Mermaid.mockupFilesOfRenderOptions(options)), options, limits, checkpoint);
 	}
 
 	String renderSvgMermaidDocumentRenderOptionsCancellationToken(MermaidDocument document, RenderOptions? options, CancellationToken cancellationToken) {
@@ -349,22 +373,22 @@ final class Mermaid implements IMermaid {
 	}
 
 	String renderSvgMermaidDocumentRenderOptionsResourceLimitsCheckpoint(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint) {
-		List<RenderOptions?> t19036_r = List<RenderOptions?>.filled(1, null);
-		t19036_r[0] = options;
-		MermaidDocument t19037_v;
+		List<RenderOptions?> t19259_r = List<RenderOptions?>.filled(1, null);
+		t19259_r[0] = options;
+		MermaidDocument t19260_v;
 		try {
-			t19037_v = this.withDataMermaidDocumentRefRenderOptionsResourceLimitsCheckpoint(document, t19036_r, limits, checkpoint);
+			t19260_v = this.withDataMermaidDocumentRefRenderOptionsResourceLimitsCheckpoint(document, t19259_r, limits, checkpoint);
 		} finally {
-			options = t19036_r[0];
+			options = t19259_r[0];
 		}
-		document = t19037_v;
+		document = t19260_v;
 		RenderScratch scratch = this._bufferPool.rent();
 		this.draw(document, scratch.output, options, limits, checkpoint, scratch, null);
-		int t19042_p = scratch.output.writtenSpan;
-		Int32List t19039_a = scratch.output._buffer;
-		int t19040_o = t19042_p ~/ 67108864;
-		int t19041_n = t19042_p % 67108864;
-		String svg = Utf8Encoding.uTF8.getStringByteSpan(t19039_a, t19040_o, t19041_n);
+		int t19265_p = scratch.output.writtenSpan;
+		Int32List t19262_a = scratch.output._buffer;
+		int t19263_o = t19265_p ~/ 67108864;
+		int t19264_n = t19265_p % 67108864;
+		String svg = Utf8Encoding.uTF8.getStringByteSpan(t19262_a, t19263_o, t19264_n);
 		ResourceGuard.outputLength(svg.length, limits);
 		this._bufferPool.return_(scratch);
 		return svg;
@@ -387,11 +411,11 @@ final class Mermaid implements IMermaid {
 		if (type != null) {
 			return type!;
 		}
-		List<IDiagramModule?> t19043_a = this._addedModules;
-		int t19044_o = 0;
-		int t19045_n = this._addedModules.length;
-		for (int t19046_i = 0; t19046_i < t19045_n; t19046_i++) {
-			IDiagramModule module = t19043_a[t19044_o + t19046_i]!;
+		List<IDiagramModule?> t19266_a = this._addedModules;
+		int t19267_o = 0;
+		int t19268_n = this._addedModules.length;
+		for (int t19269_i = 0; t19269_i < t19268_n; t19269_i++) {
+			IDiagramModule module = t19266_a[t19267_o + t19269_i]!;
 			{
 				if (module.detect(source_a, source_o + keyword[0], source_n - keyword[0])) {
 					return module.diagramType;
@@ -401,7 +425,7 @@ final class Mermaid implements IMermaid {
 		return null;
 	}
 
-	MermaidDocument? tryParseCore(Uint16List source_a, int source_o, int source_n, ResourceLimits limits, AnimationOptions animation, List<MermaidDiagnostic> diagnostics, Checkpoint checkpoint) {
+	MermaidDocument? tryParseCore(Uint16List source_a, int source_o, int source_n, ResourceLimits limits, AnimationOptions animation, List<MermaidDiagnostic> diagnostics, Checkpoint checkpoint, MockupFiles? mockups) {
 		ResourceGuard.startCharSpanResourceLimitsCheckpoint(source_a, source_o, source_n, limits, checkpoint);
 		MermaidPreambleDocument preamble = MermaidPreambleDocument();
 		Int32List bodyStart = Int32List(1);
@@ -415,7 +439,7 @@ final class Mermaid implements IMermaid {
 			return null;
 		}
 		if (type! == "---") {
-			diagnostics.add(Mermaid.error("Diagrams beginning with --- are not valid. If you were trying to use a YAML front-matter, please ensure that you've correctly opened and closed the YAML front-matter with un-indented `---` blocks", source_a, source_o, source_n, keyword[0]));
+			diagnostics.add(Mermaid.error(OpenApiDetector.startsWithMarker(source_a, source_o + keyword[0], source_n - keyword[0]) ? "An OpenAPI spec that starts with --- needs front matter before it, because a first --- starts the front matter. Put ---, {} and --- on three lines before the spec." : "Diagrams beginning with --- are not valid. If you were trying to use a YAML front-matter, please ensure that you've correctly opened and closed the YAML front-matter with un-indented `---` blocks", source_a, source_o, source_n, keyword[0]));
 			return null;
 		}
 		List<IDiagramModule?> module = List<IDiagramModule?>.filled(1, null);
@@ -424,7 +448,10 @@ final class Mermaid implements IMermaid {
 			return null;
 		}
 		checkpoint.check(0, 0);
-		MermaidDocument? document = module[0]!.parseDocument(source_a, source_o, source_n, DiagramParseContext.ofStringIntResourceLimitsListCheckpoint(type!, keyword[0], limits, diagnostics, checkpoint));
+		DiagramParseContext context = DiagramParseContext.ofStringIntResourceLimitsListCheckpoint(type!, keyword[0], limits, diagnostics, checkpoint);
+		MockupModule? mockup = null;
+		IDiagramModule t19270_p;
+		MermaidDocument? document = ((mockups != null) && ((mockup = ((t19270_p = module[0]!) is MockupModule) ? (t19270_p as MockupModule?) : null) != null)) ? mockup!.parseCharSpanDiagramParseContextMockupFiles(source_a, source_o, source_n, context, mockups!) : module[0]!.parseDocument(source_a, source_o, source_n, context);
 		if (document == null) {
 			if (!diagnostics.any((MermaidDiagnostic d) => d.severity == 0)) {
 				diagnostics.add(Mermaid.error("The ${type!} diagram did not parse.", source_a, source_o, source_n, keyword[0]));
@@ -439,9 +466,9 @@ final class Mermaid implements IMermaid {
 		if ((block = preamble.frontMatterAnimation) != null) {
 			document!.frontMatterAnimation = block!;
 			document!.animation = Mermaid.readAnimation(source_a, source_o, source_n, block!, document!, module[0]!, limits, checkpoint);
-			AnimationProblem? t19050_p = null;
-			if ((((animation != null) && (animation.enabled == true)) && (animation.onProblem == 1)) && ((t19050_p = Mermaid.firstError(document!.animation!)) != null)) {
-				diagnostics.add(t19050_p!.toDiagnostic());
+			AnimationProblem? t19274_p = null;
+			if ((((animation != null) && (animation.enabled == true)) && (animation.onProblem == 1)) && ((t19274_p = Mermaid.firstError(document!.animation!)) != null)) {
+				diagnostics.add(t19274_p!.toDiagnostic());
 				return null;
 			}
 		}
@@ -451,8 +478,8 @@ final class Mermaid implements IMermaid {
 	static DiagramAnimation readAnimation(Uint16List source_a, int source_o, int source_n, MermaidValue block, MermaidDocument document, IDiagramModule module, ResourceLimits limits, Checkpoint checkpoint) {
 		AnimationScope scope = Mermaid.scopeOf(module, document);
 		DiagramOrder? order = Mermaid.orderOf(module, document, scope, limits);
-		(MermaidValue, YamlSpan, YamlSpans)? t19051_p;
-		return ((t19051_p = PreambleParser.readAnimation(source_a, source_o, source_n, limits, checkpoint)) != null) ? AnimationReader.read(t19051_p!.$1, t19051_p!.$2, t19051_p!.$3, scope, order, limits, checkpoint) : AnimationReader.read(block, YamlSpan(), null, scope, order, limits, checkpoint);
+		(MermaidValue, YamlSpan, YamlSpans)? t19275_p;
+		return ((t19275_p = PreambleParser.readAnimation(source_a, source_o, source_n, limits, checkpoint)) != null) ? AnimationReader.read(t19275_p!.$1, t19275_p!.$2, t19275_p!.$3, scope, order, limits, checkpoint) : AnimationReader.read(block, YamlSpan(), null, scope, order, limits, checkpoint);
 	}
 
 	static AnimationScope scopeOf(IDiagramModule module, MermaidDocument document) {
@@ -470,7 +497,7 @@ final class Mermaid implements IMermaid {
 	String expandAnimation(Uint16List source_a, int source_o, int source_n, ParseOptions? options, CancellationToken cancellationToken) {
 		ResourceLimits limits = ((options == null) ? null : options!.limits) ?? this._options.limits;
 		Checkpoint checkpoint = Checkpoint.start(limits, cancellationToken);
-		MermaidDocument document = this.parseCharSpanResourceLimitsAnimationOptionsCheckpoint(source_a, source_o, source_n, limits, AnimationOptions.default_, checkpoint);
+		MermaidDocument document = this.parseCharSpanResourceLimitsAnimationOptionsCheckpointMockupFiles(source_a, source_o, source_n, limits, AnimationOptions.default_, checkpoint, Mermaid.mockupFilesOfParseOptions(options));
 		MermaidValue? block = null;
 		if ((block = document.frontMatterAnimation) == null) {
 			return String.fromCharCodes(source_a, source_o, source_o + source_n);
@@ -482,10 +509,10 @@ final class Mermaid implements IMermaid {
 	}
 
 	static AnimationProblem? firstError(DiagramAnimation animation) {
-		List<AnimationProblem> t19056_l = animation.problems;
-		int t19057_n = t19056_l.length;
-		for (int t19058_i = 0; t19058_i < t19057_n; t19058_i++) {
-			AnimationProblem problem = t19056_l[t19058_i];
+		List<AnimationProblem> t19280_l = animation.problems;
+		int t19281_n = t19280_l.length;
+		for (int t19282_i = 0; t19282_i < t19281_n; t19282_i++) {
+			AnimationProblem problem = t19280_l[t19282_i];
 			{
 				if (problem.severity == 0) {
 					return problem;
@@ -500,17 +527,17 @@ final class Mermaid implements IMermaid {
 		if ((!options.enabled) || ((animation = document.animation) == null)) {
 			return;
 		}
-		AnimationProblem? t19060_p = null;
-		if ((options.onProblem == 1) && ((t19060_p = Mermaid.firstError(animation!)) != null)) {
-			throw MermaidParseException.ofMermaidDiagnostic(t19060_p!.toDiagnostic());
+		AnimationProblem? t19284_p = null;
+		if ((options.onProblem == 1) && ((t19284_p = Mermaid.firstError(animation!)) != null)) {
+			throw MermaidParseException.ofMermaidDiagnostic(t19284_p!.toDiagnostic());
 		}
 		if (diagnostics == null) {
 			return;
 		}
-		List<AnimationProblem> t19061_l = animation!.problems;
-		int t19062_n = t19061_l.length;
-		for (int t19063_i = 0; t19063_i < t19062_n; t19063_i++) {
-			AnimationProblem problem = t19061_l[t19063_i];
+		List<AnimationProblem> t19285_l = animation!.problems;
+		int t19286_n = t19285_l.length;
+		for (int t19287_i = 0; t19287_i < t19286_n; t19287_i++) {
+			AnimationProblem problem = t19285_l[t19287_i];
 			{
 				diagnostics!.add(problem.toDiagnostic());
 			}
@@ -550,6 +577,7 @@ final class Mermaid implements IMermaid {
 		context.mathRandomSeed = ((options == null) ? null : options!.mathRandomSeed) ?? 0;
 		context.state = (options == null) ? null : options!.state;
 		context.collapsedGroups = (options == null) ? null : options!.collapsedGroups;
+		context.level = LevelChoice.of(options);
 		context.played = (animationOptions.enabled && (((module is DiagramModuleBase) && ((module as DiagramModuleBase).animated == true)) && ((module as DiagramModuleBase).laysOutPlayed == true))) ? (((capture == null) ? null : capture!.source) ?? chosen) : null;
 		DiagramLayout layout = module.layoutDocument(document, context);
 		checkpoint.check(0, 0);
@@ -571,11 +599,11 @@ final class Mermaid implements IMermaid {
 		if ((lowered != null) && (animated != null)) {
 			lowered = animated!.lowerPlayed(document, lowered!, states);
 		}
-		AnimationMessages? messages = ((plays && (lowered != null)) && AnimationMessages.hasMessages(lowered!)) ? AnimationMessages.lower(lowered!, (AnimationElement t19068_v) => target(t19068_v), ((module is DiagramModuleBase ? module as DiagramModuleBase : null) == null) ? null : (module is DiagramModuleBase ? module as DiagramModuleBase : null)!.sweep(layout, context), ((module is DiagramModuleBase ? module as DiagramModuleBase : null) == null) ? null : (module is DiagramModuleBase ? module as DiagramModuleBase : null)!.board(layout, context), ((module is DiagramModuleBase ? module as DiagramModuleBase : null) == null) ? null : (module is DiagramModuleBase ? module as DiagramModuleBase : null)!.bars(layout)) : null;
+		AnimationMessages? messages = ((plays && (lowered != null)) && AnimationMessages.hasMessages(lowered!)) ? AnimationMessages.lower(lowered!, (AnimationElement t19292_v) => target(t19292_v), ((module is DiagramModuleBase ? module as DiagramModuleBase : null) == null) ? null : (module is DiagramModuleBase ? module as DiagramModuleBase : null)!.sweep(layout, context), ((module is DiagramModuleBase ? module as DiagramModuleBase : null) == null) ? null : (module is DiagramModuleBase ? module as DiagramModuleBase : null)!.board(layout, context), ((module is DiagramModuleBase ? module as DiagramModuleBase : null) == null) ? null : (module is DiagramModuleBase ? module as DiagramModuleBase : null)!.bars(layout)) : null;
 		lowered = (messages == null) ? lowered : messages!.lowered;
-		(double, double)? t19069_p = null;
-		if (((plays && (lowered != null)) && (animated != null)) && ((t19069_p = animated!.followerNudge(layout)) != null)) {
-			lowered = AnimationFollowers.lower(lowered!, Mermaid.scopeOf(module, document).followers, t19069_p!);
+		(double, double)? t19293_p = null;
+		if (((plays && (lowered != null)) && (animated != null)) && ((t19293_p = animated!.followerNudge(layout)) != null)) {
+			lowered = AnimationFollowers.lower(lowered!, Mermaid.scopeOf(module, document).followers, t19293_p!);
 		}
 		LayerRecording? layers = null;
 		if (capture != null) {
@@ -589,9 +617,9 @@ final class Mermaid implements IMermaid {
 		bool writesAnimation = ((svg.writesAnimation && (model != null)) && (model!.steps.length > 0)) && (model!.duration.ticks > 0);
 		bool all = (states != null) && (writesAnimation || ((capture != null) && TimeSpan.greaterThan(states!.lowered.duration, TimeSpan.zero)));
 		AnimationRoles? roles = ((states != null) || (messages != null)) ? AnimationRoles.fromMermaidValueIDiagramLook(config.themeVariables, look.look) : null;
-		SvgViewBox? t19070_p = null;
-		AttentionDrawing? attention = (((((states != null) && (roles != null)) && (animated != null)) && ((t19070_p = layout.viewBox) != null)) && AttentionDrawing.draws(states!)) ? (AttentionDrawing(states!, Mermaid.scopeOf(module, document), (AnimationElement element) => animated!.place(layout, element), t19070_p!, roles!, this._textMeasurer, Mermaid.fontFamily(config), all)) : null;
-		AnimationStylesheet? animation = (svg.writesAnimation && (lowered != null)) ? AnimationStylesheet.build(lowered!, Mermaid.scopeOf(module, document), (AnimationElement t19071_v) => target(t19071_v), id, animationOptions.autoplay, states, messages, (attention == null) ? null : attention!.view) : null;
+		SvgViewBox? t19294_p = null;
+		AttentionDrawing? attention = (((((states != null) && (roles != null)) && (animated != null)) && ((t19294_p = layout.viewBox) != null)) && AttentionDrawing.draws(states!)) ? (AttentionDrawing(states!, Mermaid.scopeOf(module, document), (AnimationElement element) => animated!.place(layout, element), t19294_p!, roles!, this._textMeasurer, Mermaid.fontFamily(config), all)) : null;
+		AnimationStylesheet? animation = (svg.writesAnimation && (lowered != null)) ? AnimationStylesheet.build(lowered!, Mermaid.scopeOf(module, document), (AnimationElement t19295_v) => target(t19295_v), id, animationOptions.autoplay, states, messages, (attention == null) ? null : attention!.view) : null;
 		context.animation = animation;
 		context.scaled = (((animation != null) || (capture != null)) && (lowered != null)) ? Mermaid.scaledIds(lowered!) : null;
 		if ((states != null) && (roles != null)) {
@@ -606,20 +634,20 @@ final class Mermaid implements IMermaid {
 		if (capture != null) {
 			capture!.attention = attention;
 		}
-		(double, double, double, double) t19073_t = (attention == null) ? (((states != null) && (states!.hasElementOverlays == true)) ? StateDrawing.margin : (0.0, 0.0, 0.0, 0.0)) : attention!.margin;
-		double margin_1 = t19073_t.$1;
-		double margin_2 = t19073_t.$2;
-		double margin_3 = t19073_t.$3;
-		double margin_4 = t19073_t.$4;
+		(double, double, double, double) t19297_t = (attention == null) ? (((states != null) && (states!.hasElementOverlays == true)) ? StateDrawing.margin : (0.0, 0.0, 0.0, 0.0)) : attention!.margin;
+		double margin_1 = t19297_t.$1;
+		double margin_2 = t19297_t.$2;
+		double margin_3 = t19297_t.$3;
+		double margin_4 = t19297_t.$4;
 		if (((messages != null) && (messages!.below > 0.0)) && ((animation != null) || (capture != null))) {
-			double t19075_d = margin_1;
-			double t19076_d = margin_2;
-			double t19077_d = math.max(margin_3, messages!.below);
-			double t19078_d = margin_4;
-			margin_1 = t19075_d;
-			margin_2 = t19076_d;
-			margin_3 = t19077_d;
-			margin_4 = t19078_d;
+			double t19299_d = margin_1;
+			double t19300_d = margin_2;
+			double t19301_d = math.max(margin_3, messages!.below);
+			double t19302_d = margin_4;
+			margin_1 = t19299_d;
+			margin_2 = t19300_d;
+			margin_3 = t19301_d;
+			margin_4 = t19302_d;
 		}
 		List<CssRule> own = MermaidStylesheet.own(config, look.classes(layout.classes), layout.elementRules);
 		Mermaid.writeStart(svg, document, layout, id, styles, (animation == null) ? own : (<CssRule>[...own, ...animation!.rules]), animation, (margin_1, margin_2, margin_3, margin_4));
@@ -644,29 +672,29 @@ final class Mermaid implements IMermaid {
 		if (((story = (animation == null) ? null : animation!.description(description)) != null) && ((description != null) || (story!.length > 0))) {
 			description = story!;
 		}
-		(double, double, double, double) t19080_t = margin;
-		double top = t19080_t.$1;
-		double right = t19080_t.$2;
-		double bottom = t19080_t.$3;
-		double left = t19080_t.$4;
+		(double, double, double, double) t19304_t = margin;
+		double top = t19304_t.$1;
+		double right = t19304_t.$2;
+		double bottom = t19304_t.$3;
+		double left = t19304_t.$4;
 		svg.startElementString("svg");
 		svg.writeAttributeStringString("id", id);
 		svg.writeAttributeStringDouble("width", (layout.width + left) + right);
-		double? t19081_p;
-		if ((t19081_p = layout.height) != null) {
-			svg.writeAttributeStringDouble("height", (t19081_p! + top) + bottom);
+		double? t19305_p;
+		if ((t19305_p = layout.height) != null) {
+			svg.writeAttributeStringDouble("height", (t19305_p! + top) + bottom);
 		}
-		SvgViewBox? t19082_p;
-		if ((t19082_p = layout.viewBox) != null) {
-			SvgValueHandler t19083_h = SvgValueHandler.ofIntIntSvgWriter(3, 4, svg);
-			t19083_h.appendFormattedDouble(t19082_p!.x - left);
-			t19083_h.appendLiteral(" ");
-			t19083_h.appendFormattedDouble(t19082_p!.y - top);
-			t19083_h.appendLiteral(" ");
-			t19083_h.appendFormattedDouble((t19082_p!.width + left) + right);
-			t19083_h.appendLiteral(" ");
-			t19083_h.appendFormattedDouble((t19082_p!.height + top) + bottom);
-			svg.writeAttributeStringSvgValueHandler("viewBox", t19083_h);
+		SvgViewBox? t19306_p;
+		if ((t19306_p = layout.viewBox) != null) {
+			SvgValueHandler t19307_h = SvgValueHandler.ofIntIntSvgWriter(3, 4, svg);
+			t19307_h.appendFormattedDouble(t19306_p!.x - left);
+			t19307_h.appendLiteral(" ");
+			t19307_h.appendFormattedDouble(t19306_p!.y - top);
+			t19307_h.appendLiteral(" ");
+			t19307_h.appendFormattedDouble((t19306_p!.width + left) + right);
+			t19307_h.appendLiteral(" ");
+			t19307_h.appendFormattedDouble((t19306_p!.height + top) + bottom);
+			svg.writeAttributeStringSvgValueHandler("viewBox", t19307_h);
 		}
 		svg.writeAttributeStringString("role", "graphics-document document");
 		svg.writeAttributeStringString("aria-roledescription", document.diagramType);
@@ -734,8 +762,8 @@ final class Mermaid implements IMermaid {
 		ResolvedLook look = this.lookForRenderOptions(options);
 		MermaidValue? siteConfig = null;
 		ConfigSite site = ((siteConfig = (options == null) ? null : options!.siteConfig) != null) ? look.siteOf(Mermaid.withLockedKeys(siteConfig!, this._options.lockedKeys)) : look.site;
-		IDiagramModule? t19090_b = this._modules[diagramType];
-		return MermaidStyleKey.ofStringIDiagramStyleRulesConfigSiteMermaidValueBool(diagramType, t19090_b is IDiagramStyleRules ? t19090_b as IDiagramStyleRules : null, site, documentConfig, (look.perCall || (!(identical(site, look.site)))) || (documentConfig.entries.length > 0));
+		IDiagramModule? t19314_b = this._modules[diagramType];
+		return MermaidStyleKey.ofStringIDiagramStyleRulesConfigSiteMermaidValueBool(diagramType, t19314_b is IDiagramStyleRules ? t19314_b as IDiagramStyleRules : null, site, documentConfig, (look.perCall || (!(identical(site, look.site)))) || (documentConfig.entries.length > 0));
 	}
 
 	ResolvedLook lookForRenderOptions(RenderOptions? options) {
@@ -789,12 +817,12 @@ final class Mermaid implements IMermaid {
 		}
 		ResolvedLook made = ResolvedLook(ColorSchemeLook.builtIn[index], this._themes, this._siteConfig, false);
 		return (() {
-			List<ResolvedLook?> t4_atomic = this._schemes;
-			ResolvedLook? t5_atomic = t4_atomic[index];
-			if (identical(t5_atomic, null)) {
-				t4_atomic[index] = made;
+			List<ResolvedLook?> t6_atomic = this._schemes;
+			ResolvedLook? t7_atomic = t6_atomic[index];
+			if (identical(t7_atomic, null)) {
+				t6_atomic[index] = made;
 			}
-			return t5_atomic;
+			return t7_atomic;
 		})() ?? made;
 	}
 
@@ -817,8 +845,8 @@ final class Mermaid implements IMermaid {
 			throw ArgumentError("ArgumentNullException: source");
 		}
 		FlowchartDocument? document = null;
-		MermaidDocument t19096_p;
-		if ((document = ((t19096_p = this.parseCharSpanParseOptionsCancellationToken(chars(source), 0, source.length, null, CancellationToken())) is FlowchartDocument) ? (t19096_p as FlowchartDocument?) : null) == null) {
+		MermaidDocument t19320_p;
+		if ((document = ((t19320_p = this.parseCharSpanParseOptionsCancellationToken(chars(source), 0, source.length, null, CancellationToken())) is FlowchartDocument) ? (t19320_p as FlowchartDocument?) : null) == null) {
 			return <DiagramGroup>[];
 		}
 		MermaidValue? given = null;
@@ -833,10 +861,10 @@ final class Mermaid implements IMermaid {
 		}
 		Map<String, MermaidValue> entries = ((siteConfig != null) && (siteConfig!.kind == 5)) ? (Map<String, MermaidValue>.of(siteConfig!.entries)) : (<String, MermaidValue>{});
 		List<MermaidValue> secure = <MermaidValue>[];
-		List<String> t19099_l = lockedKeys!;
-		int t19100_n = t19099_l.length;
-		for (int t19101_i = 0; t19101_i < t19100_n; t19101_i++) {
-			String key = t19099_l[t19101_i];
+		List<String> t19323_l = lockedKeys!;
+		int t19324_n = t19323_l.length;
+		for (int t19325_i = 0; t19325_i < t19324_n; t19325_i++) {
+			String key = t19323_l[t19325_i];
 			{
 				secure.add(MermaidValue.fromString(key));
 			}
@@ -847,16 +875,16 @@ final class Mermaid implements IMermaid {
 
 	static Set<String> scaledIds(DiagramAnimation animation) {
 		Set<String> ids = <String>{};
-		List<AnimationTrack> t19102_l = animation.tracks;
-		int t19103_n = t19102_l.length;
-		for (int t19104_i = 0; t19104_i < t19103_n; t19104_i++) {
-			AnimationTrack track = t19102_l[t19104_i];
+		List<AnimationTrack> t19326_l = animation.tracks;
+		int t19327_n = t19326_l.length;
+		for (int t19328_i = 0; t19328_i < t19327_n; t19328_i++) {
+			AnimationTrack track = t19326_l[t19328_i];
 			{
 				if (track.property == 2) {
-					List<AnimationElement> t19105_l = track.elements;
-					int t19106_n = t19105_l.length;
-					for (int t19107_i = 0; t19107_i < t19106_n; t19107_i++) {
-						AnimationElement element = t19105_l[t19107_i];
+					List<AnimationElement> t19329_l = track.elements;
+					int t19330_n = t19329_l.length;
+					for (int t19331_i = 0; t19331_i < t19330_n; t19331_i++) {
+						AnimationElement element = t19329_l[t19331_i];
 						{
 							ids.add(element.id);
 						}
@@ -868,9 +896,9 @@ final class Mermaid implements IMermaid {
 	}
 
 	static MermaidDiagnostic error(String message, Uint16List source_a, int source_o, int source_n, int offset) {
-		(int, int) t19108_t = TextPosition.of(source_a, source_o, source_n, offset);
-		int line = t19108_t.$1;
-		int column = t19108_t.$2;
+		(int, int) t19332_t = TextPosition.of(source_a, source_o, source_n, offset);
+		int line = t19332_t.$1;
+		int column = t19332_t.$2;
 		return MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, message, line, column);
 	}
 }

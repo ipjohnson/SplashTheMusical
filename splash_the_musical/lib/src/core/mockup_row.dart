@@ -9,9 +9,9 @@ final class MockupRow {
 	int? seed = null;
 
 	bool tryGet(Uint16List field_a, int field_o, int field_n, List<String?> value) {
-		int? t19327_p;
-		if ((t19327_p = this.seed) != null) {
-			value[0] = CharSpan.sequenceEqual(field_a, field_o, field_n, chars("id"), 0, 2) ? this.number.toString() : MockupMadeUp.field(field_a, field_o, field_n, this.number, t19327_p!);
+		int? t19561_p;
+		if ((t19561_p = this.seed) != null) {
+			value[0] = CharSpan.sequenceEqual(field_a, field_o, field_n, chars("id"), 0, 2) ? this.number.toString() : MockupMadeUp.field(field_a, field_o, field_n, this.number, t19561_p!);
 			return true;
 		}
 		for (int i = 0; i < this.fields.length; i++) {

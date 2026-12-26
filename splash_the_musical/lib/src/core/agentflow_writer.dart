@@ -24,18 +24,18 @@ abstract final class AgentflowWriter {
 				(((((((output..write("  " ?? "")))..write("accDescr: " ?? "")))..write(description! ?? "")))..writeCharCode(10));
 			}
 		}
-		List<AgentflowClass> t6543_l = document.classes;
-		int t6544_n = t6543_l.length;
-		for (int t6545_i = 0; t6545_i < t6544_n; t6545_i++) {
-			AgentflowClass cls = t6543_l[t6545_i];
+		List<AgentflowClass> t6595_l = document.classes;
+		int t6596_n = t6595_l.length;
+		for (int t6597_i = 0; t6597_i < t6596_n; t6597_i++) {
+			AgentflowClass cls = t6595_l[t6597_i];
 			{
 				(StringBuilderMembers.appendJoinStringBuilderCharIEnumerable((((((((output..write("  " ?? "")))..write("classDef " ?? "")))..write(cls.id ?? "")))..writeCharCode(32)), 44, cls.styles)..writeCharCode(10));
 			}
 		}
-		List<AgentflowNode> t6546_l = document.nodes;
-		int t6547_n = t6546_l.length;
-		for (int t6548_i = 0; t6548_i < t6547_n; t6548_i++) {
-			AgentflowNode node = t6546_l[t6548_i];
+		List<AgentflowNode> t6598_l = document.nodes;
+		int t6599_n = t6598_l.length;
+		for (int t6600_i = 0; t6600_i < t6599_n; t6600_i++) {
+			AgentflowNode node = t6598_l[t6600_i];
 			{
 				AgentflowWriter.writeNode(node, output);
 			}
@@ -48,18 +48,18 @@ abstract final class AgentflowWriter {
 				AgentflowWriter.writeFlow(document.flows, parents, i, index, 1, output);
 			}
 		}
-		List<AgentflowEdge> t6549_l = document.edges;
-		int t6550_n = t6549_l.length;
-		for (int t6551_i = 0; t6551_i < t6550_n; t6551_i++) {
-			AgentflowEdge edge = t6549_l[t6551_i];
+		List<AgentflowEdge> t6601_l = document.edges;
+		int t6602_n = t6601_l.length;
+		for (int t6603_i = 0; t6603_i < t6602_n; t6603_i++) {
+			AgentflowEdge edge = t6601_l[t6603_i];
 			{
 				AgentflowWriter.writeEdge(edge, output);
 			}
 		}
-		List<AgentflowEdge> t6552_l = document.edges;
-		int t6553_n = t6552_l.length;
-		for (int t6554_i = 0; t6554_i < t6553_n; t6554_i++) {
-			AgentflowEdge edge = t6552_l[t6554_i];
+		List<AgentflowEdge> t6604_l = document.edges;
+		int t6605_n = t6604_l.length;
+		for (int t6606_i = 0; t6606_i < t6605_n; t6606_i++) {
+			AgentflowEdge edge = t6604_l[t6606_i];
 			{
 				MermaidValue? metadata = null;
 				if ((((metadata = edge.metadata) != null) && (metadata!.kind == 5)) && (metadata!.entries.length > 0)) {
@@ -71,10 +71,10 @@ abstract final class AgentflowWriter {
 		}
 		if (document.globalNodes.length > 0) {
 			(((output..write("  " ?? "")))..write("global\n" ?? ""));
-			List<String> t6557_l = document.globalNodes;
-			int t6558_n = t6557_l.length;
-			for (int t6559_i = 0; t6559_i < t6558_n; t6559_i++) {
-				String id = t6557_l[t6559_i];
+			List<String> t6609_l = document.globalNodes;
+			int t6610_n = t6609_l.length;
+			for (int t6611_i = 0; t6611_i < t6610_n; t6611_i++) {
+				String id = t6609_l[t6611_i];
 				{
 					(((((((output..write("  " ?? "")))..write("  " ?? "")))..write(id ?? "")))..writeCharCode(10));
 				}
@@ -107,10 +107,10 @@ abstract final class AgentflowWriter {
 			(output..writeCharCode(10));
 			return;
 		}
-		(String?, String?, int) t6564_t = AgentflowWriter.fromMetadata(metadata!);
-		String? shape = t6564_t.$1;
-		String? label = t6564_t.$2;
-		int labelType = t6564_t.$3;
+		(String?, String?, int) t6616_t = AgentflowWriter.fromMetadata(metadata!);
+		String? shape = t6616_t.$1;
+		String? label = t6616_t.$2;
+		int labelType = t6616_t.$3;
 		if (((shape == node.shape) && ((label ?? node.id) == node.label)) && (((label == null) ? 0 : labelType) == node.labelType)) {
 			(((output..write("  " ?? "")))..write(node.id ?? ""));
 			AgentflowWriter.appendMetadata(output, metadata!);
@@ -141,8 +141,8 @@ abstract final class AgentflowWriter {
 		if (((labelValue = metadata.getItem("label")) != null) && PreambleParser.isTruthy(labelValue!)) {
 			label = PreambleParser.toJsString(labelValue!);
 			MermaidValue? type = null;
-			String t6570_s;
-			labelType = (((type = metadata.getItem("labelType")) != null) && (type!.kind == 3)) ? (((t6570_s = type!.string) == "string") ? 1 : ((t6570_s == "text") ? 0 : 2)) : 2;
+			String t6622_s;
+			labelType = (((type = metadata.getItem("labelType")) != null) && (type!.kind == 3)) ? (((t6622_s = type!.string) == "string") ? 1 : ((t6622_s == "text") ? 0 : 2)) : 2;
 		}
 		return (shape, label, labelType);
 	}
@@ -197,10 +197,10 @@ abstract final class AgentflowWriter {
 		if ((direction = flow.direction) != null) {
 			(((((((((output..write(indent ?? "")))..write("  " ?? "")))..write("direction " ?? "")))..write(direction! ?? "")))..writeCharCode(10));
 		}
-		List<String> t6574_l = flow.nodes;
-		int t6575_n = t6574_l.length;
-		for (int t6576_i = 0; t6576_i < t6575_n; t6576_i++) {
-			String member = t6574_l[t6576_i];
+		List<String> t6626_l = flow.nodes;
+		int t6627_n = t6626_l.length;
+		for (int t6628_i = 0; t6628_i < t6627_n; t6628_i++) {
+			String member = t6626_l[t6628_i];
 			{
 				int child = -1;
 				for (int i = 0; (i < at) && (child < 0); i++) {
@@ -225,10 +225,10 @@ abstract final class AgentflowWriter {
 			(((output..write(edge.id ?? "")))..writeCharCode(64));
 		}
 		int length = edge.length.clamp(1, 10);
-		int t6577_s = edge.kind;
-		if (t6577_s == 2) {
+		int t6629_s = edge.kind;
+		if (t6629_s == 2) {
 			(StringBuilderAppend.append((output..writeCharCode(45)), 46, length)..writeCharCode(45));
-		} else if (t6577_s == 1) {
+		} else if (t6629_s == 1) {
 			(StringBuilderAppend.append(output, 45, length + 1)..writeCharCode(120));
 		} else {
 			(StringBuilderAppend.append(output, 45, length + 1)..writeCharCode(62));
@@ -242,20 +242,20 @@ abstract final class AgentflowWriter {
 	}
 
 	static void writeStyling(AgentflowDocument document, StringBuffer output) {
-		List<AgentflowNode> t6578_l = document.nodes;
-		int t6579_n = t6578_l.length;
-		for (int t6580_i = 0; t6580_i < t6579_n; t6580_i++) {
-			AgentflowNode node = t6578_l[t6580_i];
+		List<AgentflowNode> t6630_l = document.nodes;
+		int t6631_n = t6630_l.length;
+		for (int t6632_i = 0; t6632_i < t6631_n; t6632_i++) {
+			AgentflowNode node = t6630_l[t6632_i];
 			{
 				if (node.styles.length > 0) {
 					(StringBuilderMembers.appendJoinStringBuilderCharIEnumerable((((((((output..write("  " ?? "")))..write("style " ?? "")))..write(node.id ?? "")))..writeCharCode(32)), 44, node.styles)..writeCharCode(10));
 				}
 				bool clicked = (node.link != null) || (node.tooltip != null);
 				bool skipped = false;
-				List<String> t6581_l = node.classes;
-				int t6582_n = t6581_l.length;
-				for (int t6583_i = 0; t6583_i < t6582_n; t6583_i++) {
-					String cls = t6581_l[t6583_i];
+				List<String> t6633_l = node.classes;
+				int t6634_n = t6633_l.length;
+				for (int t6635_i = 0; t6635_i < t6634_n; t6635_i++) {
+					String cls = t6633_l[t6635_i];
 					{
 						if ((clicked && (!skipped)) && (cls == "clickable")) {
 							skipped = true;
@@ -284,15 +284,15 @@ abstract final class AgentflowWriter {
 				}
 			}
 		}
-		List<AgentflowFlow> t6588_l = document.flows;
-		int t6589_n = t6588_l.length;
-		for (int t6590_i = 0; t6590_i < t6589_n; t6590_i++) {
-			AgentflowFlow flow = t6588_l[t6590_i];
+		List<AgentflowFlow> t6640_l = document.flows;
+		int t6641_n = t6640_l.length;
+		for (int t6642_i = 0; t6642_i < t6641_n; t6642_i++) {
+			AgentflowFlow flow = t6640_l[t6642_i];
 			{
-				List<String> t6591_l = flow.classes;
-				int t6592_n = t6591_l.length;
-				for (int t6593_i = 0; t6593_i < t6592_n; t6593_i++) {
-					String cls = t6591_l[t6593_i];
+				List<String> t6643_l = flow.classes;
+				int t6644_n = t6643_l.length;
+				for (int t6645_i = 0; t6645_i < t6644_n; t6645_i++) {
+					String cls = t6643_l[t6645_i];
 					{
 						((((((((((output..write("  " ?? "")))..write("class " ?? "")))..write(flow.id ?? "")))..writeCharCode(32))..write(cls ?? "")))..writeCharCode(10));
 					}
@@ -301,10 +301,10 @@ abstract final class AgentflowWriter {
 		}
 		for (int i = 0; i < document.edges.length; i++) {
 			AgentflowEdge edge = document.edges[i];
-			List<String> t6594_l = edge.classes;
-			int t6595_n = t6594_l.length;
-			for (int t6596_i = 0; t6596_i < t6595_n; t6596_i++) {
-				String cls = t6594_l[t6596_i];
+			List<String> t6646_l = edge.classes;
+			int t6647_n = t6646_l.length;
+			for (int t6648_i = 0; t6648_i < t6647_n; t6648_i++) {
+				String cls = t6646_l[t6648_i];
 				{
 					((((((((((output..write("  " ?? "")))..write("class " ?? "")))..write(edge.id ?? "")))..writeCharCode(32))..write(cls ?? "")))..writeCharCode(10));
 				}
@@ -352,8 +352,8 @@ abstract final class AgentflowWriter {
 	}
 
 	static bool holdsMapping(MermaidValue value) {
-		int t6606_s;
-		return ((t6606_s = value.kind) == 5) ? true : ((t6606_s == 4) ? AgentflowWriter.anyHoldsMapping(value.items) : false);
+		int t6658_s;
+		return ((t6658_s = value.kind) == 5) ? true : ((t6658_s == 4) ? AgentflowWriter.anyHoldsMapping(value.items) : false);
 	}
 
 	static bool anyEntryHoldsMapping(MermaidValue mapping) {
@@ -368,10 +368,10 @@ abstract final class AgentflowWriter {
 	}
 
 	static bool anyHoldsMapping(List<MermaidValue> values) {
-		List<MermaidValue> t6608_l = values;
-		int t6609_n = t6608_l.length;
-		for (int t6610_i = 0; t6610_i < t6609_n; t6610_i++) {
-			MermaidValue value = t6608_l[t6610_i];
+		List<MermaidValue> t6660_l = values;
+		int t6661_n = t6660_l.length;
+		for (int t6662_i = 0; t6662_i < t6661_n; t6662_i++) {
+			MermaidValue value = t6660_l[t6662_i];
 			{
 				if (AgentflowWriter.holdsMapping(value)) {
 					return true;
@@ -402,10 +402,10 @@ abstract final class AgentflowWriter {
 			AgentflowWriter.appendBlockMapping(output, value, indent + 2, true);
 		} else if ((((value != null) && (value.kind == 4)) && (value.items.length > 0)) && AgentflowWriter.holdsMapping(value)) {
 			(output..writeCharCode(10));
-			List<MermaidValue> t6614_l = value.items;
-			int t6615_n = t6614_l.length;
-			for (int t6616_i = 0; t6616_i < t6615_n; t6616_i++) {
-				MermaidValue item = t6614_l[t6616_i];
+			List<MermaidValue> t6666_l = value.items;
+			int t6667_n = t6666_l.length;
+			for (int t6668_i = 0; t6668_i < t6667_n; t6668_i++) {
+				MermaidValue item = t6666_l[t6668_i];
 				{
 					(StringBuilderAppend.append(output, 32, indent + 2)..writeCharCode(45));
 					if (((item != null) && (item.kind == 5)) && (item.entries.length > 0)) {
@@ -424,9 +424,9 @@ abstract final class AgentflowWriter {
 	}
 
 	static void appendBrackets(StringBuffer output, String shape, String label, int type) {
-		(String, String) t6618_t = (shape == "round") ? ("(", ")") : ((shape == "circle") ? ("((", "))") : ((shape == "doublecircle") ? ("(((", ")))") : ((shape == "ellipse") ? ("(-", "-)") : ((shape == "stadium") ? ("([", "])") : ((shape == "subroutine") ? ("[[", "]]") : ((shape == "cylinder") ? ("[(", ")]") : ((shape == "diamond") ? ("{", "}") : ((shape == "hexagon") ? ("{{", "}}") : ((shape == "odd") ? (">", "]") : ((shape == "trapezoid") ? ("[/", "\\]") : ((shape == "inv_trapezoid") ? ("[\\", "/]") : ((shape == "lean_right") ? ("[/", "/]") : ((shape == "lean_left") ? ("[\\", "\\]") : ("[", "]"))))))))))))));
-		String? open = t6618_t.$1;
-		String? close = t6618_t.$2;
+		(String, String) t6670_t = (shape == "round") ? ("(", ")") : ((shape == "circle") ? ("((", "))") : ((shape == "doublecircle") ? ("(((", ")))") : ((shape == "ellipse") ? ("(-", "-)") : ((shape == "stadium") ? ("([", "])") : ((shape == "subroutine") ? ("[[", "]]") : ((shape == "cylinder") ? ("[(", ")]") : ((shape == "diamond") ? ("{", "}") : ((shape == "hexagon") ? ("{{", "}}") : ((shape == "odd") ? (">", "]") : ((shape == "trapezoid") ? ("[/", "\\]") : ((shape == "inv_trapezoid") ? ("[\\", "/]") : ((shape == "lean_right") ? ("[/", "/]") : ((shape == "lean_left") ? ("[\\", "\\]") : ("[", "]"))))))))))))));
+		String? open = t6670_t.$1;
+		String? close = t6670_t.$2;
 		(output..write(open! ?? ""));
 		AgentflowWriter.appendLabel(output, label, type);
 		(output..write(close! ?? ""));
@@ -443,7 +443,7 @@ abstract final class AgentflowWriter {
 	}
 
 	static bool isPlainText(String label) {
-		int t6619_p = 0;
-		return ((((((label.length > 0) && (((!((t6619_p = label.codeUnitAt(0)) == 47)) && (!(t6619_p == 92))) && (!(t6619_p == 45)))) && (!PreambleParser.isSpace(label.codeUnitAt(0)))) && (!PreambleParser.isSpace(label.codeUnitAt(label.length - 1)))) && (CharSpan.indexOfAnyCharSpanCharSpan(chars(label), 0, label.length, chars("[](){}|\"@"), 0, 9) < 0)) && (!label.contains("%%"))) && (label.codeUnitAt(label.length - 1) != 37);
+		int t6671_p = 0;
+		return ((((((label.length > 0) && (((!((t6671_p = label.codeUnitAt(0)) == 47)) && (!(t6671_p == 92))) && (!(t6671_p == 45)))) && (!PreambleParser.isSpace(label.codeUnitAt(0)))) && (!PreambleParser.isSpace(label.codeUnitAt(label.length - 1)))) && (CharSpan.indexOfAnyCharSpanCharSpan(chars(label), 0, label.length, chars("[](){}|\"@"), 0, 9) < 0)) && (!label.contains("%%"))) && (label.codeUnitAt(label.length - 1) != 37);
 	}
 }

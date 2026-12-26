@@ -44,8 +44,8 @@ abstract final class WardleyRenderer {
 		WardleyRect? rect = null;
 		WardleyArrowPath? arrow = null;
 		WardleyText? text = null;
-		IWardleyShape t17648_s = shape;
-		if ((line = t17648_s is WardleyLine ? t17648_s as WardleyLine : null) != null) {
+		IWardleyShape t17815_s = shape;
+		if ((line = t17815_s is WardleyLine ? t17815_s as WardleyLine : null) != null) {
 			svg.startElementString("line");
 			WardleyRenderer.class_(svg, line!.class_);
 			WardleyRenderer.coordinate(svg, "x1", line!.x1);
@@ -60,9 +60,9 @@ abstract final class WardleyRenderer {
 			if ((dash = line!.dashArray) != null) {
 				svg.writeAttributeStringString("stroke-dasharray", dash!);
 			}
-			double? t17650_p;
-			if ((t17650_p = line!.opacity) != null) {
-				svg.writeAttributeStringDouble("opacity", t17650_p!);
+			double? t17817_p;
+			if ((t17817_p = line!.opacity) != null) {
+				svg.writeAttributeStringDouble("opacity", t17817_p!);
 			}
 			WardleyRenderer.markerAttribute(svg, "marker-end", line!.markerEnd, svgId);
 			WardleyRenderer.markerAttribute(svg, "marker-start", line!.markerStart, svgId);
@@ -70,7 +70,7 @@ abstract final class WardleyRenderer {
 				svg.writeAttributeStringString("data-edge", "true");
 			}
 			svg.endElement();
-		} else if ((circle = t17648_s is WardleyCircle ? t17648_s as WardleyCircle : null) != null) {
+		} else if ((circle = t17815_s is WardleyCircle ? t17815_s as WardleyCircle : null) != null) {
 			svg.startElementString("circle");
 			WardleyRenderer.class_(svg, circle!.class_);
 			svg.writeAttributeStringDouble("cx", circle!.cx);
@@ -80,70 +80,70 @@ abstract final class WardleyRenderer {
 			WardleyRenderer.paint(svg, "stroke", circle!.stroke);
 			svg.writeAttributeStringDouble("stroke-width", circle!.strokeWidth);
 			svg.endElement();
-		} else if ((rect = t17648_s is WardleyRect ? t17648_s as WardleyRect : null) != null) {
+		} else if ((rect = t17815_s is WardleyRect ? t17815_s as WardleyRect : null) != null) {
 			svg.startElementString("rect");
 			WardleyRenderer.class_(svg, rect!.class_);
-			double? t17651_p;
-			if ((t17651_p = rect!.x) != null) {
-				svg.writeAttributeStringDouble("x", t17651_p!);
+			double? t17818_p;
+			if ((t17818_p = rect!.x) != null) {
+				svg.writeAttributeStringDouble("x", t17818_p!);
 			}
-			double? t17652_p;
-			if ((t17652_p = rect!.y) != null) {
-				svg.writeAttributeStringDouble("y", t17652_p!);
+			double? t17819_p;
+			if ((t17819_p = rect!.y) != null) {
+				svg.writeAttributeStringDouble("y", t17819_p!);
 			}
 			svg.writeAttributeStringDouble("width", rect!.width);
 			svg.writeAttributeStringDouble("height", rect!.height);
 			WardleyRenderer.paint(svg, "fill", rect!.fill);
 			WardleyRenderer.paint(svg, "stroke", rect!.stroke);
-			double? t17653_p;
-			if ((t17653_p = rect!.strokeWidth) != null) {
-				svg.writeAttributeStringDouble("stroke-width", t17653_p!);
+			double? t17820_p;
+			if ((t17820_p = rect!.strokeWidth) != null) {
+				svg.writeAttributeStringDouble("stroke-width", t17820_p!);
 			}
-			double? t17654_p;
-			if ((t17654_p = rect!.radius) != null) {
-				svg.writeAttributeStringDouble("rx", t17654_p!);
-				svg.writeAttributeStringDouble("ry", t17654_p!);
+			double? t17821_p;
+			if ((t17821_p = rect!.radius) != null) {
+				svg.writeAttributeStringDouble("rx", t17821_p!);
+				svg.writeAttributeStringDouble("ry", t17821_p!);
 			}
 			svg.endElement();
-		} else if ((arrow = t17648_s is WardleyArrowPath ? t17648_s as WardleyArrowPath : null) != null) {
+		} else if ((arrow = t17815_s is WardleyArrowPath ? t17815_s as WardleyArrowPath : null) != null) {
 			List<(double, double)> p = arrow!.points;
 			svg.startElementString("path");
-			SvgValueHandler t17655_h = SvgValueHandler.ofIntIntSvgWriter(29, 14, svg);
-			t17655_h.appendLiteral("M ");
-			t17655_h.appendFormattedDouble(p[0].$1);
-			t17655_h.appendLiteral(" ");
-			t17655_h.appendFormattedDouble(p[0].$2);
-			t17655_h.appendLiteral(" L ");
-			t17655_h.appendFormattedDouble(p[1].$1);
-			t17655_h.appendLiteral(" ");
-			t17655_h.appendFormattedDouble(p[1].$2);
-			t17655_h.appendLiteral(" L ");
-			t17655_h.appendFormattedDouble(p[2].$1);
-			t17655_h.appendLiteral(" ");
-			t17655_h.appendFormattedDouble(p[2].$2);
-			t17655_h.appendLiteral(" L ");
-			t17655_h.appendFormattedDouble(p[3].$1);
-			t17655_h.appendLiteral(" ");
-			t17655_h.appendFormattedDouble(p[3].$2);
-			t17655_h.appendLiteral(" L ");
-			t17655_h.appendFormattedDouble(p[4].$1);
-			t17655_h.appendLiteral(" ");
-			t17655_h.appendFormattedDouble(p[4].$2);
-			t17655_h.appendLiteral(" L ");
-			t17655_h.appendFormattedDouble(p[5].$1);
-			t17655_h.appendLiteral(" ");
-			t17655_h.appendFormattedDouble(p[5].$2);
-			t17655_h.appendLiteral(" L ");
-			t17655_h.appendFormattedDouble(p[6].$1);
-			t17655_h.appendLiteral(" ");
-			t17655_h.appendFormattedDouble(p[6].$2);
-			t17655_h.appendLiteral(" Z");
-			svg.writeAttributeStringSvgValueHandler("d", t17655_h);
+			SvgValueHandler t17822_h = SvgValueHandler.ofIntIntSvgWriter(29, 14, svg);
+			t17822_h.appendLiteral("M ");
+			t17822_h.appendFormattedDouble(p[0].$1);
+			t17822_h.appendLiteral(" ");
+			t17822_h.appendFormattedDouble(p[0].$2);
+			t17822_h.appendLiteral(" L ");
+			t17822_h.appendFormattedDouble(p[1].$1);
+			t17822_h.appendLiteral(" ");
+			t17822_h.appendFormattedDouble(p[1].$2);
+			t17822_h.appendLiteral(" L ");
+			t17822_h.appendFormattedDouble(p[2].$1);
+			t17822_h.appendLiteral(" ");
+			t17822_h.appendFormattedDouble(p[2].$2);
+			t17822_h.appendLiteral(" L ");
+			t17822_h.appendFormattedDouble(p[3].$1);
+			t17822_h.appendLiteral(" ");
+			t17822_h.appendFormattedDouble(p[3].$2);
+			t17822_h.appendLiteral(" L ");
+			t17822_h.appendFormattedDouble(p[4].$1);
+			t17822_h.appendLiteral(" ");
+			t17822_h.appendFormattedDouble(p[4].$2);
+			t17822_h.appendLiteral(" L ");
+			t17822_h.appendFormattedDouble(p[5].$1);
+			t17822_h.appendLiteral(" ");
+			t17822_h.appendFormattedDouble(p[5].$2);
+			t17822_h.appendLiteral(" L ");
+			t17822_h.appendFormattedDouble(p[6].$1);
+			t17822_h.appendLiteral(" ");
+			t17822_h.appendFormattedDouble(p[6].$2);
+			t17822_h.appendLiteral(" Z");
+			svg.writeAttributeStringSvgValueHandler("d", t17822_h);
 			WardleyRenderer.paint(svg, "fill", arrow!.fill);
 			WardleyRenderer.paint(svg, "stroke", arrow!.stroke);
 			svg.writeAttributeStringDouble("stroke-width", 1.0);
 			svg.endElement();
-		} else if ((text = t17648_s is WardleyText ? t17648_s as WardleyText : null) != null) {
+		} else if ((text = t17815_s is WardleyText ? t17815_s as WardleyText : null) != null) {
 			svg.startElementString("text");
 			WardleyRenderer.class_(svg, text!.class_);
 			WardleyRenderer.coordinate(svg, "x", text!.x);
@@ -162,17 +162,17 @@ abstract final class WardleyRenderer {
 			if ((baseline = text!.baseline) != null) {
 				svg.writeAttributeStringString("dominant-baseline", baseline!);
 			}
-			(double, double, double)? t17659_p;
-			if (((((t17659_p = text!.rotation) != null) && t17659_p!.$1.isFinite) && t17659_p!.$2.isFinite) && t17659_p!.$3.isFinite) {
-				SvgValueHandler t17660_h = SvgValueHandler.ofIntIntSvgWriter(10, 3, svg);
-				t17660_h.appendLiteral("rotate(");
-				t17660_h.appendFormattedDouble(t17659_p!.$1);
-				t17660_h.appendLiteral(" ");
-				t17660_h.appendFormattedDouble(t17659_p!.$2);
-				t17660_h.appendLiteral(" ");
-				t17660_h.appendFormattedDouble(t17659_p!.$3);
-				t17660_h.appendLiteral(")");
-				svg.writeAttributeStringSvgValueHandler("transform", t17660_h);
+			(double, double, double)? t17826_p;
+			if (((((t17826_p = text!.rotation) != null) && t17826_p!.$1.isFinite) && t17826_p!.$2.isFinite) && t17826_p!.$3.isFinite) {
+				SvgValueHandler t17827_h = SvgValueHandler.ofIntIntSvgWriter(10, 3, svg);
+				t17827_h.appendLiteral("rotate(");
+				t17827_h.appendFormattedDouble(t17826_p!.$1);
+				t17827_h.appendLiteral(" ");
+				t17827_h.appendFormattedDouble(t17826_p!.$2);
+				t17827_h.appendLiteral(" ");
+				t17827_h.appendFormattedDouble(t17826_p!.$3);
+				t17827_h.appendLiteral(")");
+				svg.writeAttributeStringSvgValueHandler("transform", t17827_h);
 			}
 			svg.writeText(chars(text!.text), 0, text!.text.length);
 			svg.endElement();

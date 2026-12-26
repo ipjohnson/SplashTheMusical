@@ -22,11 +22,11 @@ final class ErLexer {
 	static final SearchValues NotInEntityName = SearchValues(chars("\"%\r\n\u000b\u0008\\"), 0, 7);
 
 	ErLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t8888_o = text_o;
-		int t8889_n = text_n;
+		int t8754_o = text_o;
+		int t8755_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t8888_o;
-		this._text_n = t8889_n;
+		this._text_o = t8754_o;
+		this._text_n = t8755_n;
 		this._conditions = PooledBytes.ofInt(8);
 		this._conditions.add(0);
 		this._directionLineEnd = -1;
@@ -55,8 +55,8 @@ final class ErLexer {
 			while (true) {
 				ErToken token = lexer.next();
 				tokens.add(token);
-				int t8891_p;
-				if (((t8891_p = token.kind) == 0) || (t8891_p == 1)) {
+				int t8757_p;
+				if (((t8757_p = token.kind) == 0) || (t8757_p == 1)) {
 					if (token.kind != 0) {
 						tokens.add(ErToken.ofErTokenKindIntIntByte(0, text_n, 0, 0));
 					}
@@ -72,11 +72,11 @@ final class ErLexer {
 		if (((text_n == 0) || (!ErLexer.isUnicodeTextChar(text_a[text_o]))) || CharIsAscii.isAsciiDigit(text_a[text_o])) {
 			return false;
 		}
-		Uint16List t8892_a = text_a;
-		int t8893_o = text_o;
-		int t8894_n = text_n;
-		for (int t8895_i = 0; t8895_i < t8894_n; t8895_i++) {
-			int c = t8892_a[t8893_o + t8895_i];
+		Uint16List t8758_a = text_a;
+		int t8759_o = text_o;
+		int t8760_n = text_n;
+		for (int t8761_i = 0; t8761_i < t8760_n; t8761_i++) {
+			int c = t8758_a[t8759_o + t8761_i];
 			{
 				if (!ErLexer.isUnicodeTextChar(c)) {
 					return false;
@@ -97,11 +97,11 @@ final class ErLexer {
 		if (((text_n == 0) || (!ErLexer.isAttributeWordStart(text_a[text_o]))) || CharSpan.containsCharSpanChar(text_a, text_o, text_n, 126)) {
 			return false;
 		}
-		Uint16List t8897_a = text_a;
-		int t8898_o = text_o + 1;
-		int t8899_n = text_n - 1;
-		for (int t8900_i = 0; t8900_i < t8899_n; t8900_i++) {
-			int c = t8897_a[t8898_o + t8900_i];
+		Uint16List t8763_a = text_a;
+		int t8764_o = text_o + 1;
+		int t8765_n = text_n - 1;
+		for (int t8766_i = 0; t8766_i < t8765_n; t8766_i++) {
+			int c = t8763_a[t8764_o + t8766_i];
 			{
 				if (!ErLexer.isAttributeWordChar(c)) {
 					return false;
@@ -124,11 +124,11 @@ final class ErLexer {
 	}
 
 	static bool isStyleText(Uint16List text_a, int text_o, int text_n) {
-		Uint16List t8901_a = text_a;
-		int t8902_o = text_o;
-		int t8903_n = text_n;
-		for (int t8904_i = 0; t8904_i < t8903_n; t8904_i++) {
-			int c = t8901_a[t8902_o + t8904_i];
+		Uint16List t8767_a = text_a;
+		int t8768_o = text_o;
+		int t8769_n = text_n;
+		for (int t8770_i = 0; t8770_i < t8769_n; t8770_i++) {
+			int c = t8767_a[t8768_o + t8770_i];
 			{
 				if (!ErLexer.isStyleTextChar(c)) {
 					return false;
@@ -139,11 +139,11 @@ final class ErLexer {
 	}
 
 	static bool isStyle(Uint16List text_a, int text_o, int text_n) {
-		Uint16List t8905_a = text_a;
-		int t8906_o = text_o;
-		int t8907_n = text_n;
-		for (int t8908_i = 0; t8908_i < t8907_n; t8908_i++) {
-			int c = t8905_a[t8906_o + t8908_i];
+		Uint16List t8771_a = text_a;
+		int t8772_o = text_o;
+		int t8773_n = text_n;
+		for (int t8774_i = 0; t8774_i < t8773_n; t8774_i++) {
+			int c = t8771_a[t8772_o + t8774_i];
 			{
 				if ((!ErLexer.isStyleTextChar(c)) && (!((c == 58) || (c == 35)))) {
 					return false;
@@ -201,33 +201,33 @@ final class ErLexer {
 		Uint16List rest_a = this.text_a;
 		int rest_o = this._text_o + this._at;
 		int rest_n = this._text_n - this._at;
-		int t8910_s = this.condition;
-		if (t8910_s == 0) {
+		int t8776_s = this.condition;
+		if (t8776_s == 0) {
 			return this.initialRule(rest_a, rest_o, rest_n, matched);
-		} else if (t8910_s == 1) {
+		} else if (t8776_s == 1) {
 			return this.blockRule(rest_a, rest_o, rest_n, matched);
-		} else if (t8910_s == 2) {
+		} else if (t8776_s == 2) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 96)) {
 				this.pop();
 				return this.skip(1);
 			}
-			int t8911_p;
-			if ((t8911_p = ErLexer.notAny(rest_a, rest_o, rest_n, 96)) > 0) {
-				return this.token(27, t8911_p, 0);
+			int t8777_p;
+			if ((t8777_p = ErLexer.notAny(rest_a, rest_o, rest_n, 96)) > 0) {
+				return this.token(27, t8777_p, 0);
 			}
-		} else if (t8910_s == 3) {
+		} else if (t8776_s == 3) {
 			this.pop();
 			return this.token(33, ErLexer.notAny(rest_a, rest_o, rest_n, 10), 0);
-		} else if (t8910_s == 4) {
+		} else if (t8776_s == 4) {
 			this.pop();
 			return this.token(35, ErLexer.notAny(rest_a, rest_o, rest_n, 10), 0);
-		} else if (t8910_s == 5) {
+		} else if (t8776_s == 5) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 125)) {
 				this.pop();
 				return this.skip(1);
 			}
 			return this.token(36, ErLexer.notAny(rest_a, rest_o, rest_n, 125), 0);
-		} else if (t8910_s == 6) {
+		} else if (t8776_s == 6) {
 			return this.styleRule(rest_a, rest_o, rest_n, matched);
 		}
 		matched[0] = false;
@@ -240,21 +240,21 @@ final class ErLexer {
 			return this.token(2, 0, 0);
 		}
 		Int32List accessibility = Int32List(1);
-		int t8912_p = 0;
-		if (((rest_a[rest_o] | 32) == 97) && ((t8912_p = this.accessibilityRule(rest_a, rest_o, rest_n, accessibility)) > 0)) {
-			return (accessibility[0] == 0) ? this.skip(t8912_p) : this.token(accessibility[0], t8912_p, 0);
+		int t8778_p = 0;
+		if (((rest_a[rest_o] | 32) == 97) && ((t8778_p = this.accessibilityRule(rest_a, rest_o, rest_n, accessibility)) > 0)) {
+			return (accessibility[0] == 0) ? this.skip(t8778_p) : this.token(accessibility[0], t8778_p, 0);
 		}
 		Int32List direction = Int32List(1);
-		int t8913_p;
-		if ((t8913_p = this.directionRule(rest_a, rest_o, rest_n, direction)) > 0) {
-			return this.token(37, t8913_p, direction[0]);
+		int t8779_p;
+		if ((t8779_p = this.directionRule(rest_a, rest_o, rest_n, direction)) > 0) {
+			return this.token(37, t8779_p, direction[0]);
 		}
 		int c = rest_a[rest_o];
 		if (((c == 32) || (c == 9)) || (c == 13)) {
 			{
 				int length = 1;
-				int t8914_p;
-				while ((length < rest_n) && ((((t8914_p = rest_a[rest_o + length]) == 32) || (t8914_p == 9)) || (t8914_p == 13))) {
+				int t8780_p;
+				while ((length < rest_n) && ((((t8780_p = rest_a[rest_o + length]) == 32) || (t8780_p == 9)) || (t8780_p == 13))) {
 					length++;
 				}
 				return this.skip(length);
@@ -309,9 +309,9 @@ final class ErLexer {
 		if (ErLexer.keyword(rest_a, rest_o, rest_n, "end")) {
 			return this.token(19, 3 + ErLexer.spaces(rest_a, rest_o + 3, rest_n - 3), 0);
 		}
-		ErToken t8915_p;
-		if (!((t8915_p = this.cardinalityRule(rest_a, rest_o, rest_n)).kind == 0)) {
-			return t8915_p;
+		ErToken t8781_p;
+		if (!((t8781_p = this.cardinalityRule(rest_a, rest_o, rest_n)).kind == 0)) {
+			return t8781_p;
 		}
 		int text = ErLexer.unicodeText(rest_a, rest_o, rest_n);
 		return (text > 0) ? this.token(25, text, 0) : this.token(31, 1, 0);
@@ -320,28 +320,28 @@ final class ErLexer {
 	ErToken cardinalityRule(Uint16List rest_a, int rest_o, int rest_n) {
 		int c = rest_a[rest_o];
 		int next = (rest_n > 1) ? rest_a[rest_o + 1] : 0;
-		int t8917_s = c | 32;
-		if (t8917_s == 111) {
+		int t8783_s = c | 32;
+		if (t8783_s == 111) {
 			if (ErLexer.keyword(rest_a, rest_o, rest_n, "one or zero")) {
 				return this.cardinality(1, 11);
 			}
 			if (ErLexer.keyword(rest_a, rest_o, rest_n, "one or more") || ErLexer.keyword(rest_a, rest_o, rest_n, "one or many")) {
 				return this.cardinality(2, 11);
 			}
-		} else if ((t8917_s == 49) && (next == 43)) {
+		} else if ((t8783_s == 49) && (next == 43)) {
 			return this.cardinality(2, 2);
-		} else if ((t8917_s == 124) && ErLexer.keyword(rest_a, rest_o, rest_n, "|o")) {
+		} else if ((t8783_s == 124) && ErLexer.keyword(rest_a, rest_o, rest_n, "|o")) {
 			return this.cardinality(1, 2);
-		} else if (t8917_s == 122) {
+		} else if (t8783_s == 122) {
 			if (ErLexer.keyword(rest_a, rest_o, rest_n, "zero or one")) {
 				return this.cardinality(1, 11);
 			}
 			if (ErLexer.keyword(rest_a, rest_o, rest_n, "zero or more") || ErLexer.keyword(rest_a, rest_o, rest_n, "zero or many")) {
 				return this.cardinality(3, 12);
 			}
-		} else if ((t8917_s == 48) && (next == 43)) {
+		} else if ((t8783_s == 48) && (next == 43)) {
 			return this.cardinality(3, 2);
-		} else if ((t8917_s == 125) && ErLexer.keyword(rest_a, rest_o, rest_n, "}o")) {
+		} else if ((t8783_s == 125) && ErLexer.keyword(rest_a, rest_o, rest_n, "}o")) {
 			return this.cardinality(3, 2);
 		}
 		if ((c | 32) == 109) {
@@ -368,17 +368,17 @@ final class ErLexer {
 		}
 		if (CharIsAscii.isAsciiDigit(c)) {
 			int digits = ErLexer.digits(rest_a, rest_o, rest_n);
-			int t8918_p = 0;
-			if (((digits < rest_n) && (rest_a[rest_o + digits] == 46)) && ((t8918_p = ErLexer.digits(rest_a, rest_o + (digits + 1), rest_n - (digits + 1))) > 0)) {
-				return this.token(22, (digits + 1) + t8918_p, 0);
+			int t8784_p = 0;
+			if (((digits < rest_n) && (rest_a[rest_o + digits] == 46)) && ((t8784_p = ErLexer.digits(rest_a, rest_o + (digits + 1), rest_n - (digits + 1))) > 0)) {
+				return this.token(22, (digits + 1) + t8784_p, 0);
 			}
 			if (c == 49) {
 				Uint16List after_a = rest_a;
 				int after_o = rest_o + 1;
 				int after_n = rest_n - 1;
 				int space = ErLexer.spaces(after_a, after_o, after_n);
-				int t8919_p = 0;
-				if (((space > 0) && (space < after_n)) && ((CharIsAscii.isAsciiLetter(after_a[after_o + space]) || ((((t8919_p = after_a[after_o + space]) == 95) || (t8919_p == 34)) || (t8919_p == 39))) || CharIsAscii.isAsciiDigit(after_a[after_o + space]))) {
+				int t8785_p = 0;
+				if (((space > 0) && (space < after_n)) && ((CharIsAscii.isAsciiLetter(after_a[after_o + space]) || ((((t8785_p = after_a[after_o + space]) == 95) || (t8785_p == 34)) || (t8785_p == 39))) || CharIsAscii.isAsciiDigit(after_a[after_o + space]))) {
 					return this.cardinality(0, 1);
 				}
 				if (((CharSpan.startsWithCharSpanCharSpan(after_a, after_o, after_n, chars("--"), 0, 2) || CharSpan.startsWithCharSpanCharSpan(after_a, after_o, after_n, chars(".."), 0, 2)) || CharSpan.startsWithCharSpanCharSpan(after_a, after_o, after_n, chars(".-"), 0, 2)) || CharSpan.startsWithCharSpanCharSpan(after_a, after_o, after_n, chars("-."), 0, 2)) {
@@ -423,17 +423,17 @@ final class ErLexer {
 			matched[0] = false;
 			return ErToken();
 		}
-		int t8920_p;
-		if ((t8920_p = ErLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t8920_p);
+		int t8786_p;
+		if ((t8786_p = ErLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t8786_p);
 		}
-		int t8921_p;
-		if ((t8921_p = ErLexer.keyLength(this.text_a, this._text_o, this._text_n, this._at)) > 0) {
-			return this.token(26, t8921_p, 0);
+		int t8787_p;
+		if ((t8787_p = ErLexer.keyLength(this.text_a, this._text_o, this._text_n, this._at)) > 0) {
+			return this.token(26, t8787_p, 0);
 		}
-		int t8922_p;
-		if ((t8922_p = ErLexer.tildeWord(rest_a, rest_o, rest_n)) > 0) {
-			return this.token(27, t8922_p, 0);
+		int t8788_p;
+		if ((t8788_p = ErLexer.tildeWord(rest_a, rest_o, rest_n)) > 0) {
+			return this.token(27, t8788_p, 0);
 		}
 		if (ErLexer.isAttributeWordStart(rest_a[rest_o])) {
 			int length = 1;
@@ -442,16 +442,16 @@ final class ErLexer {
 			}
 			return this.token(27, length, 0);
 		}
-		int t8923_s = rest_a[rest_o];
-		if (t8923_s == 96) {
+		int t8789_s = rest_a[rest_o];
+		if (t8789_s == 96) {
 			this.push(2);
 			return this.skip(1);
-		} else if (t8923_s == 34) {
+		} else if (t8789_s == 34) {
 			int close = SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o + 1, rest_n - 1, 34);
 			if (close >= 0) {
 				return this.token(28, close + 2, 0);
 			}
-		} else if (t8923_s == 125) {
+		} else if (t8789_s == 125) {
 			this.pop();
 			return this.token(8, 1, 0);
 		}
@@ -473,9 +473,9 @@ final class ErLexer {
 			this.pop();
 			return this.token(3, length, 0);
 		}
-		int t8924_p;
-		if ((t8924_p = ErLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t8924_p);
+		int t8790_p;
+		if ((t8790_p = ErLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t8790_p);
 		}
 		if (c == 58) {
 			return this.token(12, 1, 0);
@@ -572,8 +572,8 @@ final class ErLexer {
 		Uint16List rest_a = text_a;
 		int rest_o = text_o + at;
 		int rest_n = text_n - at;
-		int t8925_p = 0;
-		if (((rest_n < 2) || ((rest_a[rest_o + 1] | 32) != 107)) || (!((((t8925_p = rest_a[rest_o] | 32) == 112) || (t8925_p == 102)) || (t8925_p == 117)))) {
+		int t8791_p = 0;
+		if (((rest_n < 2) || ((rest_a[rest_o + 1] | 32) != 107)) || (!((((t8791_p = rest_a[rest_o] | 32) == 112) || (t8791_p == 102)) || (t8791_p == 117)))) {
 			return 0;
 		}
 		return ((rest_n == 2) || (!ErLexer.isWordChar(rest_a[rest_o + 2]))) ? 2 : 0;
@@ -592,8 +592,8 @@ final class ErLexer {
 		while ((word < rest_n) && (!PreambleParser.isSpace(rest_a[rest_o + word]))) {
 			word++;
 		}
-		int t8926_s = math.min(word, last);
-		if (SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, t8926_s, 126) < 0) {
+		int t8792_s = math.min(word, last);
+		if (SpanIndexOf.indexOfCharSpanChar(rest_a, rest_o, t8792_s, 126) < 0) {
 			return 0;
 		}
 		int end = last + 1;

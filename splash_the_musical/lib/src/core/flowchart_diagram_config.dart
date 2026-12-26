@@ -49,26 +49,26 @@ final class FlowchartDiagramConfig {
 
 	static FlowchartDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		FlowchartDiagramConfig t5993_new = FlowchartDiagramConfig();
-		t5993_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5993_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5993_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5993_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5993_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5993_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
-		t5993_new.subGraphTitleMargin = SubGraphTitleMarginConfig.fromValue(mapping.getItem("subGraphTitleMargin"));
-		t5993_new.arrowMarkerAbsolute = ConfigValues.readBoolean(mapping.getItem("arrowMarkerAbsolute"));
-		t5993_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
-		t5993_new.htmlLabels = ConfigValues.readBoolean(mapping.getItem("htmlLabels"));
-		t5993_new.nodeSpacing = ConfigValues.readNumber(mapping.getItem("nodeSpacing"));
-		t5993_new.rankSpacing = ConfigValues.readNumber(mapping.getItem("rankSpacing"));
-		t5993_new.curve = ConfigValues.readString(mapping.getItem("curve"));
-		t5993_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
-		t5993_new.wrappingWidth = ConfigValues.readNumber(mapping.getItem("wrappingWidth"));
-		t5993_new.minNodeWidth = ConfigValues.readNumber(mapping.getItem("minNodeWidth"));
-		t5993_new.stepDuration = ConfigValues.readNumber(mapping.getItem("stepDuration"));
-		t5993_new.stepNumbers = ConfigValues.readBoolean(mapping.getItem("stepNumbers"));
-		t5993_new.inheritDir = ConfigValues.readBoolean(mapping.getItem("inheritDir"));
-		return t5993_new;
+		FlowchartDiagramConfig t6033_new = FlowchartDiagramConfig();
+		t6033_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6033_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6033_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6033_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6033_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6033_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
+		t6033_new.subGraphTitleMargin = SubGraphTitleMarginConfig.fromValue(mapping.getItem("subGraphTitleMargin"));
+		t6033_new.arrowMarkerAbsolute = ConfigValues.readBoolean(mapping.getItem("arrowMarkerAbsolute"));
+		t6033_new.diagramPadding = ConfigValues.readNumber(mapping.getItem("diagramPadding"));
+		t6033_new.htmlLabels = ConfigValues.readBoolean(mapping.getItem("htmlLabels"));
+		t6033_new.nodeSpacing = ConfigValues.readNumber(mapping.getItem("nodeSpacing"));
+		t6033_new.rankSpacing = ConfigValues.readNumber(mapping.getItem("rankSpacing"));
+		t6033_new.curve = ConfigValues.readString(mapping.getItem("curve"));
+		t6033_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
+		t6033_new.wrappingWidth = ConfigValues.readNumber(mapping.getItem("wrappingWidth"));
+		t6033_new.minNodeWidth = ConfigValues.readNumber(mapping.getItem("minNodeWidth"));
+		t6033_new.stepDuration = ConfigValues.readNumber(mapping.getItem("stepDuration"));
+		t6033_new.stepNumbers = ConfigValues.readBoolean(mapping.getItem("stepNumbers"));
+		t6033_new.inheritDir = ConfigValues.readBoolean(mapping.getItem("inheritDir"));
+		return t6033_new;
 	}
 }

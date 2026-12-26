@@ -45,20 +45,20 @@ final class Token {
 	}
 
 	String toText(Uint16List source_a, int source_o, int source_n) {
-		String t20383_c;
+		String t21256_c;
 		if ((this.flags & 1) != 0) {
-			int t20378_p = this.text(source_a, source_o, source_n);
-			Uint16List t20375_a = source_a;
-			int t20376_o = t20378_p ~/ 67108864;
-			int t20377_n = t20378_p % 67108864;
-			t20383_c = EntityCodes.decodeCharSpan(t20375_a, t20376_o, t20377_n);
+			int t21251_p = this.text(source_a, source_o, source_n);
+			Uint16List t21248_a = source_a;
+			int t21249_o = t21251_p ~/ 67108864;
+			int t21250_n = t21251_p % 67108864;
+			t21256_c = EntityCodes.decodeCharSpan(t21248_a, t21249_o, t21250_n);
 		} else {
-			int t20382_p = this.text(source_a, source_o, source_n);
-			Uint16List t20379_a = source_a;
-			int t20380_o = t20382_p ~/ 67108864;
-			int t20381_n = t20382_p % 67108864;
-			t20383_c = String.fromCharCodes(t20379_a, t20380_o, t20380_o + t20381_n);
+			int t21255_p = this.text(source_a, source_o, source_n);
+			Uint16List t21252_a = source_a;
+			int t21253_o = t21255_p ~/ 67108864;
+			int t21254_n = t21255_p % 67108864;
+			t21256_c = String.fromCharCodes(t21252_a, t21253_o, t21253_o + t21254_n);
 		}
-		return t20383_c;
+		return t21256_c;
 	}
 }

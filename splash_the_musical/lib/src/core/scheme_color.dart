@@ -72,9 +72,9 @@ final class SchemeColor {
 	}
 
 	static double contrast(SchemeColor a, SchemeColor b) {
-		(double, double) t18947_t = (a.luminance >= b.luminance) ? (a.luminance, b.luminance) : (b.luminance, a.luminance);
-		double light = t18947_t.$1;
-		double dark = t18947_t.$2;
+		(double, double) t19168_t = (a.luminance >= b.luminance) ? (a.luminance, b.luminance) : (b.luminance, a.luminance);
+		double light = t19168_t.$1;
+		double dark = t19168_t.$2;
 		return (light + 0.05) / (dark + 0.05);
 	}
 
@@ -98,11 +98,11 @@ final class SchemeColor {
 
 	static double minContrast(SchemeColor text, List<SchemeColor?> fills_a, int fills_o, int fills_n) {
 		double min = double.infinity;
-		List<SchemeColor?> t18948_a = fills_a;
-		int t18949_o = fills_o;
-		int t18950_n = fills_n;
-		for (int t18951_i = 0; t18951_i < t18950_n; t18951_i++) {
-			SchemeColor fill = t18948_a[t18949_o + t18951_i]!;
+		List<SchemeColor?> t19169_a = fills_a;
+		int t19170_o = fills_o;
+		int t19171_n = fills_n;
+		for (int t19172_i = 0; t19172_i < t19171_n; t19172_i++) {
+			SchemeColor fill = t19169_a[t19170_o + t19172_i]!;
 			{
 				min = math.min(min, SchemeColor.contrast(text, fill));
 			}

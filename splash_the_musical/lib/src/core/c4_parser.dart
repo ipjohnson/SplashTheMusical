@@ -22,16 +22,16 @@ final class C4Parser {
 	PooledChars _scratch = PooledChars();
 
 	C4Parser.ofCharSpanC4TokenSpanDiagramParseContextC4Document(Uint16List text_a, int text_o, int text_n, List<C4Token?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, C4Document document) {
-		int t7684_o = text_o;
-		int t7685_n = text_n;
+		int t7736_o = text_o;
+		int t7737_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t7684_o;
-		this._text_n = t7685_n;
-		int t7686_o = tokens_o;
-		int t7687_n = tokens_n;
+		this._text_o = t7736_o;
+		this._text_n = t7737_n;
+		int t7738_o = tokens_o;
+		int t7739_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t7686_o;
-		this._tokens_n = t7687_n;
+		this._tokens_o = t7738_o;
+		this._tokens_n = t7739_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanDiagramParseContext(text_a, text_o, text_n, context);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -71,33 +71,33 @@ final class C4Parser {
 		PooledList<C4Token> tokens = PooledList<C4Token>.ofInt(64);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t7692_p = text.asSpan();
-			Uint16List t7689_a = text._items ?? emptyU16;
-			int t7690_o = t7692_p ~/ 67108864;
-			int t7691_n = t7692_p % 67108864;
-			C4Lexer.lex(t7689_a, t7690_o, t7691_n, tokens);
+			int t7744_p = text.asSpan();
+			Uint16List t7741_a = text._items ?? emptyU16;
+			int t7742_o = t7744_p ~/ 67108864;
+			int t7743_n = t7744_p % 67108864;
+			C4Lexer.lex(t7741_a, t7742_o, t7743_n, tokens);
 			C4Document document = C4Document();
-			int t7696_p = text.asSpan();
-			Uint16List t7693_a = text._items ?? emptyU16;
-			int t7694_o = t7696_p ~/ 67108864;
-			int t7695_n = t7696_p % 67108864;
-			int t7700_p = tokens.asSpan();
-			List<C4Token?> t7697_a = tokens._items ?? (const <C4Token?>[]);
-			int t7698_o = t7700_p ~/ 67108864;
-			int t7699_n = t7700_p % 67108864;
-			C4Parser parser = C4Parser.ofCharSpanC4TokenSpanDiagramParseContextC4Document(t7693_a, t7694_o, t7695_n, t7697_a, t7698_o, t7699_n, context, document);
+			int t7748_p = text.asSpan();
+			Uint16List t7745_a = text._items ?? emptyU16;
+			int t7746_o = t7748_p ~/ 67108864;
+			int t7747_n = t7748_p % 67108864;
+			int t7752_p = tokens.asSpan();
+			List<C4Token?> t7749_a = tokens._items ?? (const <C4Token?>[]);
+			int t7750_o = t7752_p ~/ 67108864;
+			int t7751_n = t7752_p % 67108864;
+			C4Parser parser = C4Parser.ofCharSpanC4TokenSpanDiagramParseContextC4Document(t7745_a, t7746_o, t7747_n, t7749_a, t7750_o, t7751_n, context, document);
 			try {
 				if (!parser.parseStart()) {
 					parser.report(source_a, source_o, source_n, context);
 					return null;
 				}
-				List<C4Statement> t7702_l = document.statements;
-				int t7706_p = parser._statements.asSpan();
-				List<C4Statement?> t7703_a = parser._statements._items ?? (const <C4Statement?>[]);
-				int t7704_o = t7706_p ~/ 67108864;
-				int t7705_n = t7706_p % 67108864;
-				for (int t7707_i = 0; t7707_i < t7705_n; t7707_i++) {
-					t7702_l.add(t7703_a[t7704_o + t7707_i]!);
+				List<C4Statement> t7754_l = document.statements;
+				int t7758_p = parser._statements.asSpan();
+				List<C4Statement?> t7755_a = parser._statements._items ?? (const <C4Statement?>[]);
+				int t7756_o = t7758_p ~/ 67108864;
+				int t7757_n = t7758_p % 67108864;
+				for (int t7759_i = 0; t7759_i < t7757_n; t7759_i++) {
+					t7754_l.add(t7755_a[t7756_o + t7759_i]!);
 				}
 			} finally {
 				parser.dispose();
@@ -193,59 +193,59 @@ final class C4Parser {
 
 	bool parseOther() {
 		C4Token token = this.take();
-		int t7708_s = token.kind;
-		if (t7708_s == 6) {
-			int t7712_p = token.text(this.text_a, this._text_o, this._text_n);
-			Uint16List t7709_a = this.text_a;
-			int t7710_o = t7712_p ~/ 67108864;
-			int t7711_n = t7712_p % 67108864;
-			this._document.diagramTitle = C4Parser.nullIfEmpty(this.plain(t7709_a, t7710_o + 6, t7711_n - 6));
+		int t7760_s = token.kind;
+		if (t7760_s == 6) {
+			int t7764_p = token.text(this.text_a, this._text_o, this._text_n);
+			Uint16List t7761_a = this.text_a;
+			int t7762_o = t7764_p ~/ 67108864;
+			int t7763_n = t7764_p % 67108864;
+			this._document.diagramTitle = C4Parser.nullIfEmpty(this.plain(t7761_a, t7762_o + 6, t7763_n - 6));
 			return true;
-		} else if (t7708_s == 7) {
-			int t7716_p = token.text(this.text_a, this._text_o, this._text_n);
-			Uint16List t7713_a = this.text_a;
-			int t7714_o = t7716_p ~/ 67108864;
-			int t7715_n = t7716_p % 67108864;
-			this._document.accessibilityDescription = C4Parser.nullIfEmpty(this.plain(t7713_a, t7714_o + 15, t7715_n - 15));
+		} else if (t7760_s == 7) {
+			int t7768_p = token.text(this.text_a, this._text_o, this._text_n);
+			Uint16List t7765_a = this.text_a;
+			int t7766_o = t7768_p ~/ 67108864;
+			int t7767_n = t7768_p % 67108864;
+			this._document.accessibilityDescription = C4Parser.nullIfEmpty(this.plain(t7765_a, t7766_o + 15, t7767_n - 15));
 			return true;
-		} else if (t7708_s == 8) {
+		} else if (t7760_s == 8) {
 			if (this.peek != 9) {
 				return this.fail("'acc_title_value'");
 			}
-			int t7720_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t7717_a = this.text_a;
-			int t7718_o = t7720_p ~/ 67108864;
-			int t7719_n = t7720_p % 67108864;
-			int t7724_p = StateLexer.trim(t7717_a, t7718_o, t7719_n);
-			Uint16List t7721_a = t7717_a;
-			int t7722_o = t7724_p ~/ 67108864;
-			int t7723_n = t7724_p % 67108864;
-			this._document.diagramTitle = C4Parser.nullIfEmpty(this.plain(t7721_a, t7722_o, t7723_n));
+			int t7772_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t7769_a = this.text_a;
+			int t7770_o = t7772_p ~/ 67108864;
+			int t7771_n = t7772_p % 67108864;
+			int t7776_p = StateLexer.trim(t7769_a, t7770_o, t7771_n);
+			Uint16List t7773_a = t7769_a;
+			int t7774_o = t7776_p ~/ 67108864;
+			int t7775_n = t7776_p % 67108864;
+			this._document.diagramTitle = C4Parser.nullIfEmpty(this.plain(t7773_a, t7774_o, t7775_n));
 			return true;
-		} else if (t7708_s == 10) {
+		} else if (t7760_s == 10) {
 			if (this.peek != 11) {
 				return this.fail("'acc_descr_value'");
 			}
-			int t7728_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t7725_a = this.text_a;
-			int t7726_o = t7728_p ~/ 67108864;
-			int t7727_n = t7728_p % 67108864;
-			int t7732_p = StateLexer.trim(t7725_a, t7726_o, t7727_n);
-			Uint16List t7729_a = t7725_a;
-			int t7730_o = t7732_p ~/ 67108864;
-			int t7731_n = t7732_p % 67108864;
-			this._document.accessibilityDescription = C4Parser.nullIfEmpty(this.plain(t7729_a, t7730_o, t7731_n));
+			int t7780_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t7777_a = this.text_a;
+			int t7778_o = t7780_p ~/ 67108864;
+			int t7779_n = t7780_p % 67108864;
+			int t7784_p = StateLexer.trim(t7777_a, t7778_o, t7779_n);
+			Uint16List t7781_a = t7777_a;
+			int t7782_o = t7784_p ~/ 67108864;
+			int t7783_n = t7784_p % 67108864;
+			this._document.accessibilityDescription = C4Parser.nullIfEmpty(this.plain(t7781_a, t7782_o, t7783_n));
 			return true;
 		} else {
-			int t7736_p = token.text(this.text_a, this._text_o, this._text_n);
-			Uint16List t7733_a = this.text_a;
-			int t7734_o = t7736_p ~/ 67108864;
-			int t7735_n = t7736_p % 67108864;
-			int t7740_p = StateLexer.trim(t7733_a, t7734_o, t7735_n);
-			Uint16List t7737_a = t7733_a;
-			int t7738_o = t7740_p ~/ 67108864;
-			int t7739_n = t7740_p % 67108864;
-			this._document.accessibilityDescription = C4Parser.nullIfEmpty(this.plain(t7737_a, t7738_o, t7739_n));
+			int t7788_p = token.text(this.text_a, this._text_o, this._text_n);
+			Uint16List t7785_a = this.text_a;
+			int t7786_o = t7788_p ~/ 67108864;
+			int t7787_n = t7788_p % 67108864;
+			int t7792_p = StateLexer.trim(t7785_a, t7786_o, t7787_n);
+			Uint16List t7789_a = t7785_a;
+			int t7790_o = t7792_p ~/ 67108864;
+			int t7791_n = t7792_p % 67108864;
+			this._document.accessibilityDescription = C4Parser.nullIfEmpty(this.plain(t7789_a, t7790_o, t7791_n));
 			return true;
 		}
 	}
@@ -260,14 +260,14 @@ final class C4Parser {
 		if (!this.parseAttributes(arguments_)) {
 			return false;
 		}
-		int t7741_s = macro.kind;
-		if (t7741_s == 14) {
+		int t7793_s = macro.kind;
+		if (t7793_s == 14) {
 			this._statements.add(C4Element(macro.value, arguments_[0]!));
 			return true;
-		} else if (t7741_s == 16) {
+		} else if (t7793_s == 16) {
 			this._statements.add(C4Relation(macro.value, arguments_[0]!));
 			return true;
-		} else if (t7741_s == 17) {
+		} else if (t7793_s == 17) {
 			this._statements.add(C4Update(macro.value, arguments_[0]!));
 			return true;
 		}
@@ -301,21 +301,21 @@ final class C4Parser {
 		}
 		this.take();
 		this._depth--;
-		int t7745_p = this._statements.asSpan();
-		List<C4Statement?> t7742_a = this._statements._items ?? (const <C4Statement?>[]);
-		int t7743_o = t7745_p ~/ 67108864;
-		int t7744_n = t7745_p % 67108864;
-		List<C4Statement?> children_a = t7742_a;
-		int children_o = t7743_o + from;
-		int children_n = t7744_n - from;
+		int t7797_p = this._statements.asSpan();
+		List<C4Statement?> t7794_a = this._statements._items ?? (const <C4Statement?>[]);
+		int t7795_o = t7797_p ~/ 67108864;
+		int t7796_n = t7797_p % 67108864;
+		List<C4Statement?> children_a = t7794_a;
+		int children_o = t7795_o + from;
+		int children_n = t7796_n - from;
 		List<C4Statement> statements = <C4Statement>[];
-		for (int t7746_i = 0; t7746_i < children_n; t7746_i++) {
-			statements.add(children_a[children_o + t7746_i]!);
+		for (int t7798_i = 0; t7798_i < children_n; t7798_i++) {
+			statements.add(children_a[children_o + t7798_i]!);
 		}
 		this._statements.truncate(from);
-		C4Boundary t7747_new = C4Boundary(macro.value, arguments_[0]!);
-		t7747_new.statements = statements;
-		this._statements.add(t7747_new);
+		C4Boundary t7799_new = C4Boundary(macro.value, arguments_[0]!);
+		t7799_new.statements = statements;
+		this._statements.add(t7799_new);
 		return true;
 	}
 
@@ -324,10 +324,10 @@ final class C4Parser {
 		int from = this._arguments.count;
 		while (this.current.isAttribute) {
 			C4Token token = this.take();
-			int t7748_s = token.kind;
-			if (t7748_s == 19) {
+			int t7800_s = token.kind;
+			if (t7800_s == 19) {
 				this._arguments.add(C4Argument.ofString(this.value(token)));
-			} else if (t7748_s == 20) {
+			} else if (t7800_s == 20) {
 				if (this.peek != 21) {
 					this._arguments.truncate(from);
 					return this.fail("'STR_VALUE'");
@@ -341,28 +341,28 @@ final class C4Parser {
 		if (this._arguments.count == from) {
 			return this.fail("'ATTRIBUTE', 'ATTRIBUTE_EMPTY', 'STR', 'STR_KEY'");
 		}
-		int t7752_p = this._arguments.asSpan();
-		List<C4Argument?> t7749_a = this._arguments._items ?? (const <C4Argument?>[]);
-		int t7750_o = t7752_p ~/ 67108864;
-		int t7751_n = t7752_p % 67108864;
-		List<C4Argument?> items_a = t7749_a;
-		int items_o = t7750_o + from;
-		int items_n = t7751_n - from;
+		int t7804_p = this._arguments.asSpan();
+		List<C4Argument?> t7801_a = this._arguments._items ?? (const <C4Argument?>[]);
+		int t7802_o = t7804_p ~/ 67108864;
+		int t7803_n = t7804_p % 67108864;
+		List<C4Argument?> items_a = t7801_a;
+		int items_o = t7802_o + from;
+		int items_n = t7803_n - from;
 		arguments_[0] = <C4Argument>[];
-		for (int t7753_i = 0; t7753_i < items_n; t7753_i++) {
-			arguments_[0]!.add(items_a[items_o + t7753_i]!);
+		for (int t7805_i = 0; t7805_i < items_n; t7805_i++) {
+			arguments_[0]!.add(items_a[items_o + t7805_i]!);
 		}
 		this._arguments.truncate(from);
 		return true;
 	}
 
 	String value(C4Token token) {
-		int t7757_p = token.text(this.text_a, this._text_o, this._text_n);
-		Uint16List t7754_a = this.text_a;
-		int t7755_o = t7757_p ~/ 67108864;
-		int t7756_n = t7757_p % 67108864;
-		int text_p = StateLexer.trim(t7754_a, t7755_o, t7756_n);
-		Uint16List text_a = t7754_a;
+		int t7809_p = token.text(this.text_a, this._text_o, this._text_n);
+		Uint16List t7806_a = this.text_a;
+		int t7807_o = t7809_p ~/ 67108864;
+		int t7808_n = t7809_p % 67108864;
+		int text_p = StateLexer.trim(t7806_a, t7807_o, t7808_n);
+		Uint16List text_a = t7806_a;
 		int text_o = text_p ~/ 67108864;
 		int text_n = text_p % 67108864;
 		if (!FlowchartText.hasPlaceholder(text_a, text_o, text_n)) {
@@ -370,11 +370,11 @@ final class C4Parser {
 		}
 		this._scratch.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._scratch);
-		int t7761_p = this._scratch.asSpan();
-		Uint16List t7758_a = this._scratch._items ?? emptyU16;
-		int t7759_o = t7761_p ~/ 67108864;
-		int t7760_n = t7761_p % 67108864;
-		return this._strings.getItem(this._strings.getOrAddCharSpan(t7758_a, t7759_o, t7760_n));
+		int t7813_p = this._scratch.asSpan();
+		Uint16List t7810_a = this._scratch._items ?? emptyU16;
+		int t7811_o = t7813_p ~/ 67108864;
+		int t7812_n = t7813_p % 67108864;
+		return this._strings.getItem(this._strings.getOrAddCharSpan(t7810_a, t7811_o, t7812_n));
 	}
 
 	String plain(Uint16List text_a, int text_o, int text_n) {
@@ -383,11 +383,11 @@ final class C4Parser {
 		}
 		this._scratch.truncate(0);
 		FlowchartText.restore(text_a, text_o, text_n, this._scratch);
-		int t7765_p = this._scratch.asSpan();
-		Uint16List t7762_a = this._scratch._items ?? emptyU16;
-		int t7763_o = t7765_p ~/ 67108864;
-		int t7764_n = t7765_p % 67108864;
-		return String.fromCharCodes(t7762_a, t7763_o, t7763_o + t7764_n);
+		int t7817_p = this._scratch.asSpan();
+		Uint16List t7814_a = this._scratch._items ?? emptyU16;
+		int t7815_o = t7817_p ~/ 67108864;
+		int t7816_n = t7817_p % 67108864;
+		return String.fromCharCodes(t7814_a, t7815_o, t7815_o + t7816_n);
 	}
 
 	bool fail(String? expected) {
@@ -401,23 +401,23 @@ final class C4Parser {
 	void report(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		C4Token token = this.tokens_a[this._tokens_o + math.min(this._errorAt, this._tokens_n - 1)]!;
 		int offset = math.min(token.start, this._text_n);
-		(int, int) t7766_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
-		int line = t7766_t.$1;
-		int column = t7766_t.$2;
-		(int, int) t7767_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-		int bodyLine = t7767_t.$1;
-		String? t7768_p = null;
-		String message = (token.kind == 1) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${(((t7768_p = this._expected) != null) && (t7768_p!.length > 0)) ? this._expected! : "a statement"}, got '${EnumText.name(token.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]), <String?>["End", "Error", "Eof", "EofInStruct", "Newline", "Direction", "Title", "AccDescription", "AccTitle", "AccTitleValue", "AccDescr", "AccDescrValue", "AccDescrMultilineValue", "Header", "Element", "Boundary", "Relation", "Update", "AttributeEmpty", "Str", "StrKey", "StrValue", "LBrace", "RBrace"])}'";
+		(int, int) t7818_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
+		int line = t7818_t.$1;
+		int column = t7818_t.$2;
+		(int, int) t7819_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+		int bodyLine = t7819_t.$1;
+		String? t7820_p = null;
+		String message = (token.kind == 1) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${(((t7820_p = this._expected) != null) && (t7820_p!.length > 0)) ? this._expected! : "a statement"}, got '${EnumText.name(token.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]), <String?>["End", "Error", "Eof", "EofInStruct", "Newline", "Direction", "Title", "AccDescription", "AccTitle", "AccTitleValue", "AccDescr", "AccDescrValue", "AccDescrMultilineValue", "Header", "Element", "Boundary", "Relation", "Update", "AttributeEmpty", "Str", "StrKey", "StrValue", "LBrace", "RBrace"])}'";
 		context.addErrorStringIntIntInt(message, (line + bodyLine) - 1, column, DiagramParseContext.tokenLength(this.text_a, this._text_o, this._text_n, offset, (token.kind == 1) ? 1 : token.length));
 	}
 
 	String excerpt(int offset) {
 		int lineStart = CharSpan.lastIndexOfCharSpanChar(this.text_a, this._text_o, offset, 10) + 1;
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.text_a, this._text_o + offset, this._text_n - offset, 10);
-		int t7770_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
+		int t7822_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
 		Uint16List line_a = this.text_a;
 		int line_o = this._text_o + lineStart;
-		int line_n = t7770_s - lineStart;
+		int line_n = t7822_s - lineStart;
 		return "${String.fromCharCodes(line_a, line_o, line_o + line_n)}\n${StringRepeat.repeat(45, offset - lineStart)}^";
 	}
 }

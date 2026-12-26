@@ -9,8 +9,8 @@ abstract final class JsNumberParse {
 		value[0] = 0.0;
 		int at = 0;
 		bool negative = false;
-		int t18915_p = 0;
-		if ((at < text_n) && (((t18915_p = text_a[text_o + at]) == 45) || (t18915_p == 43))) {
+		int t19082_p = 0;
+		if ((at < text_n) && (((t19082_p = text_a[text_o + at]) == 45) || (t19082_p == 43))) {
 			negative = text_a[text_o + at] == 45;
 			at++;
 		}
@@ -38,12 +38,12 @@ abstract final class JsNumberParse {
 		if (count == 0) {
 			return false;
 		}
-		int t18916_p = 0;
-		if ((at < text_n) && (((t18916_p = text_a[text_o + at]) == 101) || (t18916_p == 69))) {
+		int t19083_p = 0;
+		if ((at < text_n) && (((t19083_p = text_a[text_o + at]) == 101) || (t19083_p == 69))) {
 			at++;
 			bool exponentNegative = false;
-			int t18917_p = 0;
-			if ((at < text_n) && (((t18917_p = text_a[text_o + at]) == 45) || (t18917_p == 43))) {
+			int t19084_p = 0;
+			if ((at < text_n) && (((t19084_p = text_a[text_o + at]) == 45) || (t19084_p == 43))) {
 				exponentNegative = text_a[text_o + at] == 45;
 				at++;
 			}

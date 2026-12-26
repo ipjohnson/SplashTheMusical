@@ -7,10 +7,10 @@ abstract final class VennLayout {
 
 	static VennSolution chart(List<VennArea> data, double width, double height, double padding, double Function() random, void Function()? check) {
 		Set<String> toRemove = <String>{};
-		List<VennArea> t2964_l = data;
-		int t2965_n = t2964_l.length;
-		for (int t2966_i = 0; t2966_i < t2965_n; t2966_i++) {
-			VennArea datum = t2964_l[t2966_i];
+		List<VennArea> t2965_l = data;
+		int t2966_n = t2965_l.length;
+		for (int t2967_i = 0; t2967_i < t2966_n; t2967_i++) {
+			VennArea datum = t2965_l[t2967_i];
 			{
 				if ((datum.size == 0.0) && (datum.sets.length == 1)) {
 					toRemove.add(datum.sets[0]);
@@ -18,16 +18,16 @@ abstract final class VennLayout {
 			}
 		}
 		List<VennArea> kept = <VennArea>[];
-		List<VennArea> t2967_l = data;
-		int t2968_n = t2967_l.length;
-		for (int t2969_i = 0; t2969_i < t2968_n; t2969_i++) {
-			VennArea datum = t2967_l[t2969_i];
+		List<VennArea> t2968_l = data;
+		int t2969_n = t2968_l.length;
+		for (int t2970_i = 0; t2970_i < t2969_n; t2970_i++) {
+			VennArea datum = t2968_l[t2970_i];
 			{
 				bool removed = false;
-				List<String> t2970_l = datum.sets;
-				int t2971_n = t2970_l.length;
-				for (int t2972_i = 0; t2972_i < t2971_n; t2972_i++) {
-					String set = t2970_l[t2972_i];
+				List<String> t2971_l = datum.sets;
+				int t2972_n = t2971_l.length;
+				for (int t2973_i = 0; t2973_i < t2972_n; t2973_i++) {
+					String set = t2971_l[t2973_i];
 					{
 						if (toRemove.contains(set)) {
 							removed = true;
@@ -65,7 +65,7 @@ abstract final class VennLayout {
 			initial[(2 * i) + 1] = circle.Y;
 			current.setItem(setIds[i]!, VennCircleState(setIds[i]!, 0.0, 0.0, circle.Radius));
 		}
-		(double, Float64List) t2973_t = Fmin.nelderMead((Float64List values) {
+		(double, Float64List) t2974_t = Fmin.nelderMead((Float64List values) {
 			if (check != null) {
 				check!();
 			}
@@ -76,7 +76,7 @@ abstract final class VennLayout {
 			}
 			return VennLayout.lossFunction(current, areas);
 		}, initial, 500, 1E-06, 1E-05);
-		Float64List? positions = t2973_t.$2;
+		Float64List? positions = t2974_t.$2;
 		for (int i = 0; i < setIds.length; ++i) {
 			circles.getItem(setIds[i]!).X = positions![2 * i];
 			circles.getItem(setIds[i]!).Y = positions![(2 * i) + 1];
@@ -95,10 +95,10 @@ abstract final class VennLayout {
 		List<VennArea> result = List.of(areas);
 		List<String> ids = <String>[];
 		Set<String> pairs = <String>{};
-		List<VennArea> t2974_l = areas;
-		int t2975_n = t2974_l.length;
-		for (int t2976_i = 0; t2976_i < t2975_n; t2976_i++) {
-			VennArea area = t2974_l[t2976_i];
+		List<VennArea> t2975_l = areas;
+		int t2976_n = t2975_l.length;
+		for (int t2977_i = 0; t2977_i < t2976_n; t2977_i++) {
+			VennArea area = t2975_l[t2977_i];
 			{
 				if (area.sets.length == 1) {
 					ids.add(area.sets[0]);
@@ -125,10 +125,10 @@ abstract final class VennLayout {
 	static (List<Float64List?>, List<Float64List?>) getDistanceMatrices(List<VennArea> areas, List<VennArea> sets, JsObject<int> setIds) {
 		List<Float64List?> distances = VennLayout.zeros(sets.length, sets.length);
 		List<Float64List?> constraints = VennLayout.zeros(sets.length, sets.length);
-		List<VennArea> t2977_l = areas;
-		int t2978_n = t2977_l.length;
-		for (int t2979_i = 0; t2979_i < t2978_n; t2979_i++) {
-			VennArea current = t2977_l[t2979_i];
+		List<VennArea> t2978_l = areas;
+		int t2979_n = t2978_l.length;
+		for (int t2980_i = 0; t2980_i < t2979_n; t2980_i++) {
+			VennArea current = t2978_l[t2980_i];
 			{
 				if (current.sets.length != 2) {
 					continue;
@@ -205,10 +205,10 @@ abstract final class VennLayout {
 		int Restarts = 10;
 		List<VennArea> sets = <VennArea>[];
 		JsObject<int> setIds = JsObject<int>();
-		List<VennArea> t2980_l = areas;
-		int t2981_n = t2980_l.length;
-		for (int t2982_i = 0; t2982_i < t2981_n; t2982_i++) {
-			VennArea area = t2980_l[t2982_i];
+		List<VennArea> t2981_l = areas;
+		int t2982_n = t2981_l.length;
+		for (int t2983_i = 0; t2983_i < t2982_n; t2983_i++) {
+			VennArea area = t2981_l[t2983_i];
 			{
 				if (area.sets.length == 1) {
 					setIds.setItem(area.sets[0], sets.length);
@@ -216,19 +216,19 @@ abstract final class VennLayout {
 				}
 			}
 		}
-		(List<Float64List?>, List<Float64List?>) t2983_t = VennLayout.getDistanceMatrices(areas, sets, setIds);
-		List<Float64List?>? distances = t2983_t.$1;
-		List<Float64List?>? constraints = t2983_t.$2;
+		(List<Float64List?>, List<Float64List?>) t2984_t = VennLayout.getDistanceMatrices(areas, sets, setIds);
+		List<Float64List?>? distances = t2984_t.$1;
+		List<Float64List?>? constraints = t2984_t.$2;
 		Float64List rowNorms = Float64List(distances!.length);
 		for (int i = 0; i < distances!.length; i++) {
 			rowNorms[i] = Fmin.norm2(distances![i]!);
 		}
 		double norm = Fmin.norm2(rowNorms) / (distances!.length.toDouble());
-		List<Float64List?> t2984_a = distances!;
-		int t2985_o = 0;
-		int t2986_n = distances!.length;
-		for (int t2987_i = 0; t2987_i < t2986_n; t2987_i++) {
-			Float64List row = t2984_a[t2985_o + t2987_i]!;
+		List<Float64List?> t2985_a = distances!;
+		int t2986_o = 0;
+		int t2987_n = distances!.length;
+		for (int t2988_i = 0; t2988_i < t2987_n; t2988_i++) {
+			Float64List row = t2985_a[t2986_o + t2988_i]!;
 			{
 				for (int j = 0; j < row.length; j++) {
 					row[j] /= norm;
@@ -241,14 +241,14 @@ abstract final class VennLayout {
 			for (int k = 0; k < initial.length; k++) {
 				initial[k] = random();
 			}
-			(double, Float64List) t2988_t = Fmin.conjugateGradient((Float64List x, Float64List fxprime) {
+			(double, Float64List) t2989_t = Fmin.conjugateGradient((Float64List x, Float64List fxprime) {
 				if (check != null) {
 					check!();
 				}
 				return VennLayout.constrainedMdsGradient(x, fxprime, distances!, constraints!);
 			}, initial, 500);
-			double current_1 = t2988_t.$1;
-			Float64List current_2 = t2988_t.$2;
+			double current_1 = t2989_t.$1;
+			Float64List current_2 = t2989_t.$2;
 			if ((best == null) || (current_1 < best!.$1)) {
 				best = (current_1, current_2);
 			}
@@ -265,10 +265,10 @@ abstract final class VennLayout {
 	static JsObject<VennCircleState> greedyLayout(List<VennArea> areas, void Function()? check) {
 		JsObject<VennCircleState> circles = JsObject<VennCircleState>();
 		JsObject<List<VennLayoutOverlap>> setOverlaps = JsObject<List<VennLayoutOverlap>>();
-		List<VennArea> t2989_l = areas;
-		int t2990_n = t2989_l.length;
-		for (int t2991_i = 0; t2991_i < t2990_n; t2991_i++) {
-			VennArea area = t2989_l[t2991_i];
+		List<VennArea> t2990_l = areas;
+		int t2991_n = t2990_l.length;
+		for (int t2992_i = 0; t2992_i < t2991_n; t2992_i++) {
+			VennArea area = t2990_l[t2992_i];
 			{
 				if (area.sets.length == 1) {
 					String set = area.sets[0];
@@ -280,20 +280,20 @@ abstract final class VennLayout {
 			}
 		}
 		List<VennArea> pairs = <VennArea>[];
-		List<VennArea> t2992_l = areas;
-		int t2993_n = t2992_l.length;
-		for (int t2994_i = 0; t2994_i < t2993_n; t2994_i++) {
-			VennArea area = t2992_l[t2994_i];
+		List<VennArea> t2993_l = areas;
+		int t2994_n = t2993_l.length;
+		for (int t2995_i = 0; t2995_i < t2994_n; t2995_i++) {
+			VennArea area = t2993_l[t2995_i];
 			{
 				if (area.sets.length == 2) {
 					pairs.add(area);
 				}
 			}
 		}
-		List<VennArea> t2995_l = pairs;
-		int t2996_n = t2995_l.length;
-		for (int t2997_i = 0; t2997_i < t2996_n; t2997_i++) {
-			VennArea current = t2995_l[t2997_i];
+		List<VennArea> t2996_l = pairs;
+		int t2997_n = t2996_l.length;
+		for (int t2998_i = 0; t2998_i < t2997_n; t2998_i++) {
+			VennArea current = t2996_l[t2998_i];
 			{
 				double weight = 1.0;
 				String left = current.sets[0];
@@ -306,16 +306,16 @@ abstract final class VennLayout {
 			}
 		}
 		List<VennLayoutSetOverlap> mostOverlapped = <VennLayoutSetOverlap>[];
-		List<String> t2998_l = setOverlaps.keys;
-		int t2999_n = t2998_l.length;
-		for (int t3000_i = 0; t3000_i < t2999_n; t3000_i++) {
-			String set = t2998_l[t3000_i];
+		List<String> t2999_l = setOverlaps.keys;
+		int t3000_n = t2999_l.length;
+		for (int t3001_i = 0; t3001_i < t3000_n; t3001_i++) {
+			String set = t2999_l[t3001_i];
 			{
 				double size = 0.0;
-				List<VennLayoutOverlap> t3001_l = setOverlaps.getItem(set);
-				int t3002_n = t3001_l.length;
-				for (int t3003_i = 0; t3003_i < t3002_n; t3003_i++) {
-					VennLayoutOverlap overlap = t3001_l[t3003_i];
+				List<VennLayoutOverlap> t3002_l = setOverlaps.getItem(set);
+				int t3003_n = t3002_l.length;
+				for (int t3004_i = 0; t3004_i < t3003_n; t3004_i++) {
+					VennLayoutOverlap overlap = t3002_l[t3004_i];
 					{
 						size += overlap.size * overlap.weight;
 					}
@@ -338,10 +338,10 @@ abstract final class VennLayout {
 		for (int i = 1; i < mostOverlapped.length; ++i) {
 			String setIndex = mostOverlapped[i].set;
 			List<VennLayoutOverlap> overlap = <VennLayoutOverlap>[];
-			List<VennLayoutOverlap> t3004_l = setOverlaps.getItem(setIndex);
-			int t3005_n = t3004_l.length;
-			for (int t3006_i = 0; t3006_i < t3005_n; t3006_i++) {
-				VennLayoutOverlap o = t3004_l[t3006_i];
+			List<VennLayoutOverlap> t3005_l = setOverlaps.getItem(setIndex);
+			int t3006_n = t3005_l.length;
+			for (int t3007_i = 0; t3007_i < t3006_n; t3007_i++) {
+				VennLayoutOverlap o = t3005_l[t3007_i];
 				{
 					if (positioned.in_(o.set)) {
 						overlap.add(o);
@@ -364,23 +364,23 @@ abstract final class VennLayout {
 				for (int k = j + 1; k < overlap.length; ++k) {
 					VennCircleState p2 = VennLayout.get<VennCircleState>(circles, overlap[k].set);
 					double d2 = VennLayout.distanceFromIntersectArea(set.Radius, p2.Radius, overlap[k].size);
-					(double, double, double, double)? t3007_p;
-					if ((t3007_p = CircleIntersection.circleCircleIntersection(p1.X, p1.Y, d1, p2.X, p2.Y, d2)) != null) {
-						points.add((t3007_p!.$1, t3007_p!.$2));
-						points.add((t3007_p!.$3, t3007_p!.$4));
+					(double, double, double, double)? t3008_p;
+					if ((t3008_p = CircleIntersection.circleCircleIntersection(p1.X, p1.Y, d1, p2.X, p2.Y, d2)) != null) {
+						points.add((t3008_p!.$1, t3008_p!.$2));
+						points.add((t3008_p!.$3, t3008_p!.$4));
 					}
 				}
 			}
 			double bestLoss = 1E+50;
-			(double, double) t3008_t = points[0];
-			double bestPoint_1 = t3008_t.$1;
-			double bestPoint_2 = t3008_t.$2;
-			List<(double, double)> t3009_l = points;
-			int t3010_n = t3009_l.length;
-			for (int t3011_i = 0; t3011_i < t3010_n; t3011_i++) {
-				(double, double) t3012_e = t3009_l[t3011_i];
-				double point_1 = t3012_e.$1;
-				double point_2 = t3012_e.$2;
+			(double, double) t3009_t = points[0];
+			double bestPoint_1 = t3009_t.$1;
+			double bestPoint_2 = t3009_t.$2;
+			List<(double, double)> t3010_l = points;
+			int t3011_n = t3010_l.length;
+			for (int t3012_i = 0; t3012_i < t3011_n; t3012_i++) {
+				(double, double) t3013_e = t3010_l[t3012_i];
+				double point_1 = t3013_e.$1;
+				double point_2 = t3013_e.$2;
 				{
 					if (check != null) {
 						check!();
@@ -390,10 +390,10 @@ abstract final class VennLayout {
 					double localLoss = VennLayout.lossFunction(circles, pairs);
 					if (localLoss < bestLoss) {
 						bestLoss = localLoss;
-						double t3013_d = point_1;
-						double t3014_d = point_2;
-						bestPoint_1 = t3013_d;
-						bestPoint_2 = t3014_d;
+						double t3014_d = point_1;
+						double t3015_d = point_2;
+						bestPoint_1 = t3014_d;
+						bestPoint_2 = t3015_d;
 					}
 				}
 			}
@@ -405,10 +405,10 @@ abstract final class VennLayout {
 	static double lossFunction(JsObject<VennCircleState> circles, List<VennArea> overlaps) {
 		double output = 0.0;
 		List<VennCircleState>? members = null;
-		List<VennArea> t3015_l = overlaps;
-		int t3016_n = t3015_l.length;
-		for (int t3017_i = 0; t3017_i < t3016_n; t3017_i++) {
-			VennArea area = t3015_l[t3017_i];
+		List<VennArea> t3016_l = overlaps;
+		int t3017_n = t3016_l.length;
+		for (int t3018_i = 0; t3018_i < t3017_n; t3018_i++) {
+			VennArea area = t3016_l[t3018_i];
 			{
 				if (area.sets.length == 1) {
 					continue;
@@ -421,10 +421,10 @@ abstract final class VennLayout {
 				} else {
 					members = members ?? (<VennCircleState>[]);
 					members!.clear();
-					List<String> t3018_l = area.sets;
-					int t3019_n = t3018_l.length;
-					for (int t3020_i = 0; t3020_i < t3019_n; t3020_i++) {
-						String set = t3018_l[t3020_i];
+					List<String> t3019_l = area.sets;
+					int t3020_n = t3019_l.length;
+					for (int t3021_i = 0; t3021_i < t3020_n; t3021_i++) {
+						String set = t3019_l[t3021_i];
 						{
 							members!.add(VennLayout.get<VennCircleState>(circles, set));
 						}
@@ -442,10 +442,10 @@ abstract final class VennLayout {
 		if (circles.length > 0) {
 			double largestX = circles[0].X;
 			double largestY = circles[0].Y;
-			List<VennCircleState> t3021_l = circles;
-			int t3022_n = t3021_l.length;
-			for (int t3023_i = 0; t3023_i < t3022_n; t3023_i++) {
-				VennCircleState circle = t3021_l[t3023_i];
+			List<VennCircleState> t3022_l = circles;
+			int t3023_n = t3022_l.length;
+			for (int t3024_i = 0; t3024_i < t3023_n; t3024_i++) {
+				VennCircleState circle = t3022_l[t3024_i];
 				{
 					circle.X -= largestX;
 					circle.Y -= largestY;
@@ -463,10 +463,10 @@ abstract final class VennLayout {
 			double rotation = JsMath.atan2(circles[1].X, circles[1].Y) - orientation;
 			double c = JsMath.cos(rotation);
 			double s = JsMath.sin(rotation);
-			List<VennCircleState> t3024_l = circles;
-			int t3025_n = t3024_l.length;
-			for (int t3026_i = 0; t3026_i < t3025_n; t3026_i++) {
-				VennCircleState circle = t3024_l[t3026_i];
+			List<VennCircleState> t3025_l = circles;
+			int t3026_n = t3025_l.length;
+			for (int t3027_i = 0; t3027_i < t3026_n; t3027_i++) {
+				VennCircleState circle = t3025_l[t3027_i];
 				{
 					double x = circle.X;
 					double y = circle.Y;
@@ -485,10 +485,10 @@ abstract final class VennLayout {
 			}
 			if (angle > 3.141592653589793) {
 				double slope = circles[1].Y / (1E-10 + circles[1].X);
-				List<VennCircleState> t3027_l = circles;
-				int t3028_n = t3027_l.length;
-				for (int t3029_i = 0; t3029_i < t3028_n; t3029_i++) {
-					VennCircleState circle = t3027_l[t3029_i];
+				List<VennCircleState> t3028_l = circles;
+				int t3029_n = t3028_l.length;
+				for (int t3030_i = 0; t3030_i < t3029_n; t3030_i++) {
+					VennCircleState circle = t3028_l[t3030_i];
 					{
 						double d = (circle.X + (slope * circle.Y)) / (1.0 + (slope * slope));
 						circle.X = (2.0 * d) - circle.X;
@@ -538,34 +538,34 @@ abstract final class VennLayout {
 		double xMin = double.infinity;
 		double yMax = double.negativeInfinity;
 		double yMin = double.infinity;
-		List<VennCircleState> t3030_l = circles;
-		int t3031_n = t3030_l.length;
-		for (int t3032_i = 0; t3032_i < t3031_n; t3032_i++) {
-			VennCircleState c = t3030_l[t3032_i];
+		List<VennCircleState> t3031_l = circles;
+		int t3032_n = t3031_l.length;
+		for (int t3033_i = 0; t3033_i < t3032_n; t3033_i++) {
+			VennCircleState c = t3031_l[t3033_i];
 			{
 				xMax = math.max(xMax, c.X + c.Radius);
 			}
 		}
-		List<VennCircleState> t3033_l = circles;
-		int t3034_n = t3033_l.length;
-		for (int t3035_i = 0; t3035_i < t3034_n; t3035_i++) {
-			VennCircleState c = t3033_l[t3035_i];
+		List<VennCircleState> t3034_l = circles;
+		int t3035_n = t3034_l.length;
+		for (int t3036_i = 0; t3036_i < t3035_n; t3036_i++) {
+			VennCircleState c = t3034_l[t3036_i];
 			{
 				xMin = math.min(xMin, c.X - c.Radius);
 			}
 		}
-		List<VennCircleState> t3036_l = circles;
-		int t3037_n = t3036_l.length;
-		for (int t3038_i = 0; t3038_i < t3037_n; t3038_i++) {
-			VennCircleState c = t3036_l[t3038_i];
+		List<VennCircleState> t3037_l = circles;
+		int t3038_n = t3037_l.length;
+		for (int t3039_i = 0; t3039_i < t3038_n; t3039_i++) {
+			VennCircleState c = t3037_l[t3039_i];
 			{
 				yMax = math.max(yMax, c.Y + c.Radius);
 			}
 		}
-		List<VennCircleState> t3039_l = circles;
-		int t3040_n = t3039_l.length;
-		for (int t3041_i = 0; t3041_i < t3040_n; t3041_i++) {
-			VennCircleState c = t3039_l[t3041_i];
+		List<VennCircleState> t3040_l = circles;
+		int t3041_n = t3040_l.length;
+		for (int t3042_i = 0; t3042_i < t3041_n; t3042_i++) {
+			VennCircleState c = t3040_l[t3042_i];
 			{
 				yMin = math.min(yMin, c.Y - c.Radius);
 			}
@@ -575,10 +575,10 @@ abstract final class VennLayout {
 
 	static JsObject<VennCircleState> normalizeSolution(JsObject<VennCircleState> solution, double orientation) {
 		List<VennCircleState> all = <VennCircleState>[];
-		List<String> t3042_l = solution.keys;
-		int t3043_n = t3042_l.length;
-		for (int t3044_i = 0; t3044_i < t3043_n; t3044_i++) {
-			String key = t3042_l[t3044_i];
+		List<String> t3043_l = solution.keys;
+		int t3044_n = t3043_l.length;
+		for (int t3045_i = 0; t3045_i < t3044_n; t3045_i++) {
+			String key = t3043_l[t3045_i];
 			{
 				VennCircleState circle = solution.getItem(key);
 				circle.SetId = key;
@@ -587,10 +587,10 @@ abstract final class VennLayout {
 		}
 		List<VennLayoutCluster> clusters = VennLayout.disjointCluster(all);
 		VennLayoutCluster? at(int index) => (index < clusters.length) ? clusters[index] : null;
-		List<VennLayoutCluster> t3045_l = clusters;
-		int t3046_n = t3045_l.length;
-		for (int t3047_i = 0; t3047_i < t3046_n; t3047_i++) {
-			VennLayoutCluster cluster = t3045_l[t3047_i];
+		List<VennLayoutCluster> t3046_l = clusters;
+		int t3047_n = t3046_l.length;
+		for (int t3048_i = 0; t3048_i < t3047_n; t3048_i++) {
+			VennLayoutCluster cluster = t3046_l[t3048_i];
 			{
 				VennLayout.orientateCircles(cluster.Circles, orientation);
 				VennLayoutBounds bounds = VennLayout.getBoundingBox(cluster.Circles);
@@ -630,10 +630,10 @@ abstract final class VennLayout {
 					yOffset += centreing;
 				}
 			}
-			List<VennCircleState> t3048_l = cluster!.Circles;
-			int t3049_n = t3048_l.length;
-			for (int t3050_i = 0; t3050_i < t3049_n; t3050_i++) {
-				VennCircleState c = t3048_l[t3050_i];
+			List<VennCircleState> t3049_l = cluster!.Circles;
+			int t3050_n = t3049_l.length;
+			for (int t3051_i = 0; t3051_i < t3050_n; t3051_i++) {
+				VennCircleState c = t3049_l[t3051_i];
 				{
 					c.X += xOffset;
 					c.Y += yOffset;
@@ -654,10 +654,10 @@ abstract final class VennLayout {
 
 	static JsObject<VennCircleState> scaleSolution(JsObject<VennCircleState> solution, double width, double height, double padding) {
 		List<VennCircleState> circles = <VennCircleState>[];
-		List<String> t3051_l = solution.keys;
-		int t3052_n = t3051_l.length;
-		for (int t3053_i = 0; t3053_i < t3052_n; t3053_i++) {
-			String key = t3051_l[t3053_i];
+		List<String> t3052_l = solution.keys;
+		int t3053_n = t3052_l.length;
+		for (int t3054_i = 0; t3054_i < t3053_n; t3054_i++) {
+			String key = t3052_l[t3054_i];
 			{
 				VennCircleState circle = solution.getItem(key);
 				circle.SetId = key;
@@ -676,10 +676,10 @@ abstract final class VennLayout {
 		double xOffset = (width - ((bounds.xMax - bounds.xMin) * scaling)) / 2.0;
 		double yOffset = (height - ((bounds.yMax - bounds.yMin) * scaling)) / 2.0;
 		List<VennCircleState> scaled = <VennCircleState>[];
-		List<VennCircleState> t3054_l = circles;
-		int t3055_n = t3054_l.length;
-		for (int t3056_i = 0; t3056_i < t3055_n; t3056_i++) {
-			VennCircleState circle = t3054_l[t3056_i];
+		List<VennCircleState> t3055_l = circles;
+		int t3056_n = t3055_l.length;
+		for (int t3057_i = 0; t3057_i < t3056_n; t3057_i++) {
+			VennCircleState circle = t3055_l[t3057_i];
 			{
 				scaled.add(VennCircleState(circle.SetId, (padding + xOffset) + ((circle.X - bounds.xMin) * scaling), (padding + yOffset) + ((circle.Y - bounds.yMin) * scaling), scaling * circle.Radius));
 			}
@@ -689,10 +689,10 @@ abstract final class VennLayout {
 
 	static JsObject<VennCircleState> toObjectNotation(List<VennCircleState> circles) {
 		JsObject<VennCircleState> result = JsObject<VennCircleState>();
-		List<VennCircleState> t3057_l = circles;
-		int t3058_n = t3057_l.length;
-		for (int t3059_i = 0; t3059_i < t3058_n; t3059_i++) {
-			VennCircleState circle = t3057_l[t3059_i];
+		List<VennCircleState> t3058_l = circles;
+		int t3059_n = t3058_l.length;
+		for (int t3060_i = 0; t3060_i < t3059_n; t3060_i++) {
+			VennCircleState circle = t3058_l[t3060_i];
 			{
 				result.setItem(circle.SetId, circle);
 			}
@@ -719,10 +719,10 @@ abstract final class VennLayout {
 
 	static VennTextCentre computeTextCentre(List<VennCircleState> interior, List<VennCircleState> exterior, bool symmetricalTextCentre, void Function()? check) {
 		List<(double, double)> points = <(double, double)>[];
-		List<VennCircleState> t3060_l = interior;
-		int t3061_n = t3060_l.length;
-		for (int t3062_i = 0; t3062_i < t3061_n; t3062_i++) {
-			VennCircleState c = t3060_l[t3062_i];
+		List<VennCircleState> t3061_l = interior;
+		int t3062_n = t3061_l.length;
+		for (int t3063_i = 0; t3063_i < t3062_n; t3063_i++) {
+			VennCircleState c = t3061_l[t3063_i];
 			{
 				points.add((c.X, c.Y));
 				points.add((c.X + (c.Radius / 2.0), c.Y));
@@ -731,33 +731,33 @@ abstract final class VennLayout {
 				points.add((c.X, c.Y - (c.Radius / 2.0)));
 			}
 		}
-		(double, double) t3063_t = points[0];
-		double initial_1 = t3063_t.$1;
-		double initial_2 = t3063_t.$2;
+		(double, double) t3064_t = points[0];
+		double initial_1 = t3064_t.$1;
+		double initial_2 = t3064_t.$2;
 		double margin = VennLayout.circleMargin(points[0].$1, points[0].$2, interior, exterior);
 		for (int i = 1; i < points.length; ++i) {
 			double m = VennLayout.circleMargin(points[i].$1, points[i].$2, interior, exterior);
 			if (m >= margin) {
-				(double, double) t3064_t = points[i];
-				initial_1 = t3064_t.$1;
-				initial_2 = t3064_t.$2;
+				(double, double) t3065_t = points[i];
+				initial_1 = t3065_t.$1;
+				initial_2 = t3065_t.$2;
 				margin = m;
 			}
 		}
-		(double, Float64List) t3065_t = Fmin.nelderMead((Float64List p) {
+		(double, Float64List) t3066_t = Fmin.nelderMead((Float64List p) {
 			if (check != null) {
 				check!();
 			}
 			return (-1.0) * VennLayout.circleMargin(p[0], p[1], interior, exterior);
 		}, Float64List.fromList([initial_1, initial_2]), 500, 1E-10, 1E-10);
-		Float64List? solution = t3065_t.$2;
+		Float64List? solution = t3066_t.$2;
 		double x = symmetricalTextCentre ? 0.0 : solution![0];
 		double y = solution![1];
 		bool valid = true;
-		List<VennCircleState> t3066_l = interior;
-		int t3067_n = t3066_l.length;
-		for (int t3068_i = 0; t3068_i < t3067_n; t3068_i++) {
-			VennCircleState i = t3066_l[t3068_i];
+		List<VennCircleState> t3067_l = interior;
+		int t3068_n = t3067_l.length;
+		for (int t3069_i = 0; t3069_i < t3068_n; t3069_i++) {
+			VennCircleState i = t3067_l[t3069_i];
 			{
 				if (CircleIntersection.distanceDoubleDoubleDoubleDouble(x, y, i.X, i.Y) > i.Radius) {
 					valid = false;
@@ -765,10 +765,10 @@ abstract final class VennLayout {
 				}
 			}
 		}
-		List<VennCircleState> t3069_l = exterior;
-		int t3070_n = t3069_l.length;
-		for (int t3071_i = 0; t3071_i < t3070_n; t3071_i++) {
-			VennCircleState e = t3069_l[t3071_i];
+		List<VennCircleState> t3070_l = exterior;
+		int t3071_n = t3070_l.length;
+		for (int t3072_i = 0; t3072_i < t3071_n; t3072_i++) {
+			VennCircleState e = t3070_l[t3072_i];
 			{
 				if (CircleIntersection.distanceDoubleDoubleDoubleDouble(x, y, e.X, e.Y) < e.Radius) {
 					valid = false;
@@ -795,10 +795,10 @@ abstract final class VennLayout {
 		}
 		double centerX = 0.0;
 		double centerY = 0.0;
-		List<VennArc> t3072_l = arcs;
-		int t3073_n = t3072_l.length;
-		for (int t3074_i = 0; t3074_i < t3073_n; t3074_i++) {
-			VennArc arc = t3072_l[t3074_i];
+		List<VennArc> t3073_l = arcs;
+		int t3074_n = t3073_l.length;
+		for (int t3075_i = 0; t3075_i < t3074_n; t3075_i++) {
+			VennArc arc = t3073_l[t3075_i];
 			{
 				centerX += arc.p1X;
 				centerY += arc.p1Y;
@@ -810,10 +810,10 @@ abstract final class VennLayout {
 	static JsObject<List<String>> getOverlappingCircles(JsObject<VennCircleState> circles) {
 		JsObject<List<String>> result = JsObject<List<String>>();
 		List<String> ids = circles.keys;
-		List<String> t3075_l = ids;
-		int t3076_n = t3075_l.length;
-		for (int t3077_i = 0; t3077_i < t3076_n; t3077_i++) {
-			String id = t3075_l[t3077_i];
+		List<String> t3076_l = ids;
+		int t3077_n = t3076_l.length;
+		for (int t3078_i = 0; t3078_i < t3077_n; t3078_i++) {
+			String id = t3076_l[t3078_i];
 			{
 				result.setItem(id, <String>[]);
 			}
@@ -845,16 +845,16 @@ abstract final class VennLayout {
 			List<String> area = areas[i].sets;
 			JsObject<bool> areaIds = JsObject<bool>();
 			JsObject<bool> exclude = JsObject<bool>();
-			List<String> t3078_l = area;
-			int t3079_n = t3078_l.length;
-			for (int t3080_i = 0; t3080_i < t3079_n; t3080_i++) {
-				String set = t3078_l[t3080_i];
+			List<String> t3079_l = area;
+			int t3080_n = t3079_l.length;
+			for (int t3081_i = 0; t3081_i < t3080_n; t3081_i++) {
+				String set = t3079_l[t3081_i];
 				{
 					areaIds.setItem(set, true);
-					List<String> t3081_l = VennLayout.get<List<String>>(overlapped, set);
-					int t3082_n = t3081_l.length;
-					for (int t3083_i = 0; t3083_i < t3082_n; t3083_i++) {
-						String overlap = t3081_l[t3083_i];
+					List<String> t3082_l = VennLayout.get<List<String>>(overlapped, set);
+					int t3083_n = t3082_l.length;
+					for (int t3084_i = 0; t3084_i < t3083_n; t3084_i++) {
+						String overlap = t3082_l[t3084_i];
 						{
 							exclude.setItem(overlap, true);
 						}
@@ -863,10 +863,10 @@ abstract final class VennLayout {
 			}
 			List<VennCircleState> interior = <VennCircleState>[];
 			List<VennCircleState> exterior = <VennCircleState>[];
-			List<String> t3084_l = circles.keys;
-			int t3085_n = t3084_l.length;
-			for (int t3086_i = 0; t3086_i < t3085_n; t3086_i++) {
-				String setId = t3084_l[t3086_i];
+			List<String> t3085_l = circles.keys;
+			int t3086_n = t3085_l.length;
+			for (int t3087_i = 0; t3087_i < t3086_n; t3087_i++) {
+				String setId = t3085_l[t3087_i];
 				{
 					if (areaIds.in_(setId)) {
 						interior.add(circles.getItem(setId));

@@ -22,11 +22,11 @@ final class RequirementLexer {
 	Int32List _directions = Int32List(8);
 
 	RequirementLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t14241_o = text_o;
-		int t14242_n = text_n;
+		int t14410_o = text_o;
+		int t14411_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t14241_o;
-		this._text_n = t14242_n;
+		this._text_o = t14410_o;
+		this._text_n = t14411_n;
 		this._conditions = PooledBytes.ofInt(8);
 		this._conditions.add(0);
 		this._directionLineEnd = -1;
@@ -55,8 +55,8 @@ final class RequirementLexer {
 			while (true) {
 				RequirementToken token = lexer.next();
 				tokens.add(token);
-				int t14244_p;
-				if (((t14244_p = token.kind) == 0) || (t14244_p == 1)) {
+				int t14413_p;
+				if (((t14413_p = token.kind) == 0) || (t14413_p == 1)) {
 					if (token.kind != 0) {
 						tokens.add(RequirementToken.ofRequirementTokenKindIntIntByte(0, text_n, 0, 0));
 					}
@@ -138,20 +138,20 @@ final class RequirementLexer {
 	}
 
 	static bool isUnquoted(Uint16List text_a, int text_o, int text_n) {
-		bool t14249_b = (((!(text_n == 0)) && FlowchartText.isWordChar(text_a[text_o])) && (!SearchValues.containsAny(text_a, text_o, text_n, RequirementLexer.UnquotedEnds))) && (!SearchValues.containsAny(text_a, text_o, text_n, RequirementLexer.LineEnds));
-		if (t14249_b) {
-			int t14248_p = StateLexer.trim(text_a, text_o, text_n);
-			Uint16List t14245_a = text_a;
-			int t14246_o = t14248_p ~/ 67108864;
-			int t14247_n = t14248_p % 67108864;
-			t14249_b = t14247_n == text_n;
+		bool t14418_b = (((!(text_n == 0)) && FlowchartText.isWordChar(text_a[text_o])) && (!SearchValues.containsAny(text_a, text_o, text_n, RequirementLexer.UnquotedEnds))) && (!SearchValues.containsAny(text_a, text_o, text_n, RequirementLexer.LineEnds));
+		if (t14418_b) {
+			int t14417_p = StateLexer.trim(text_a, text_o, text_n);
+			Uint16List t14414_a = text_a;
+			int t14415_o = t14417_p ~/ 67108864;
+			int t14416_n = t14417_p % 67108864;
+			t14418_b = t14416_n == text_n;
 		}
-		bool t14251_b = t14249_b;
-		if (t14251_b) {
-			int t14250_s = RequirementLexer.wordLength(text_a, text_o, text_n);
-			t14251_b = RequirementLexer.keyword(text_a, text_o, t14250_s, Int32List(1)) == 0;
+		bool t14420_b = t14418_b;
+		if (t14420_b) {
+			int t14419_s = RequirementLexer.wordLength(text_a, text_o, text_n);
+			t14420_b = RequirementLexer.keyword(text_a, text_o, t14419_s, Int32List(1)) == 0;
 		}
-		return t14251_b && (RequirementLexer.titleRule(text_a, text_o, text_n) == 0);
+		return t14420_b && (RequirementLexer.titleRule(text_a, text_o, text_n) == 0);
 	}
 
 	static bool isAlpha(Uint16List text_a, int text_o, int text_n) {
@@ -202,24 +202,24 @@ final class RequirementLexer {
 		Uint16List rest_a = this.text_a;
 		int rest_o = this._text_o + this._at;
 		int rest_n = this._text_n - this._at;
-		int t14253_s = this.condition;
-		if (t14253_s == 0) {
+		int t14422_s = this.condition;
+		if (t14422_s == 0) {
 			return this.initialRule(rest_a, rest_o, rest_n, matched);
-		} else if (t14253_s == 1) {
+		} else if (t14422_s == 1) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 34)) {
 				this.pop();
 				return this.skip(1);
 			}
 			return this.token(33, RequirementLexer.notAny(rest_a, rest_o, rest_n, 34), 0);
-		} else if (t14253_s == 2) {
+		} else if (t14422_s == 2) {
 			return this.styleRule(rest_a, rest_o, rest_n, matched);
-		} else if (t14253_s == 3) {
+		} else if (t14422_s == 3) {
 			this.pop();
 			return this.token(6, RequirementLexer.notAny(rest_a, rest_o, rest_n, 10), 0);
-		} else if (t14253_s == 4) {
+		} else if (t14422_s == 4) {
 			this.pop();
 			return this.token(8, RequirementLexer.notAny(rest_a, rest_o, rest_n, 10), 0);
-		} else if (t14253_s == 5) {
+		} else if (t14422_s == 5) {
 			if ((rest_n > 0) && (rest_a[rest_o] == 125)) {
 				this.pop();
 				return this.skip(1);
@@ -235,19 +235,19 @@ final class RequirementLexer {
 		if (rest_n == 0) {
 			return this.token(2, 0, 0);
 		}
-		int t14254_p;
-		if ((t14254_p = RequirementLexer.titleRule(rest_a, rest_o, rest_n)) > 0) {
-			return this.token(4, t14254_p, 0);
+		int t14423_p;
+		if ((t14423_p = RequirementLexer.titleRule(rest_a, rest_o, rest_n)) > 0) {
+			return this.token(4, t14423_p, 0);
 		}
 		Int32List accessibility = Int32List(1);
-		int t14255_p = 0;
-		if (((rest_a[rest_o] | 32) == 97) && ((t14255_p = this.accessibilityRule(rest_a, rest_o, rest_n, accessibility)) > 0)) {
-			return (accessibility[0] == 0) ? this.skip(t14255_p) : this.token(accessibility[0], t14255_p, 0);
+		int t14424_p = 0;
+		if (((rest_a[rest_o] | 32) == 97) && ((t14424_p = this.accessibilityRule(rest_a, rest_o, rest_n, accessibility)) > 0)) {
+			return (accessibility[0] == 0) ? this.skip(t14424_p) : this.token(accessibility[0], t14424_p, 0);
 		}
 		Int32List direction = Int32List(1);
-		int t14256_p;
-		if ((t14256_p = this.directionRule(direction)) > 0) {
-			return this.token(10, t14256_p, direction[0]);
+		int t14425_p;
+		if ((t14425_p = this.directionRule(direction)) > 0) {
+			return this.token(10, t14425_p, direction[0]);
 		}
 		int c = rest_a[rest_o];
 		if (c == 10) {
@@ -257,21 +257,21 @@ final class RequirementLexer {
 			}
 			return this.token(3, length, 0);
 		}
-		int t14257_p;
-		if ((t14257_p = RequirementLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
-			return this.skip(t14257_p);
+		int t14426_p;
+		if ((t14426_p = RequirementLexer.spaces(rest_a, rest_o, rest_n)) > 0) {
+			return this.skip(t14426_p);
 		}
 		if ((c == 35) || (((c == 37) && (rest_n > 1)) && (rest_a[rest_o + 1] == 37))) {
 			return this.skip(RequirementLexer.notAny(rest_a, rest_o, rest_n, 10));
 		}
 		int word = RequirementLexer.wordLength(rest_a, rest_o, rest_n);
 		Int32List value = Int32List(1);
-		int t14258_p = 0;
-		if ((word > 0) && (!((t14258_p = RequirementLexer.keyword(rest_a, rest_o, word, value)) == 0))) {
-			if (((t14258_p == 27) || (t14258_p == 28)) || (t14258_p == 29)) {
+		int t14427_p = 0;
+		if ((word > 0) && (!((t14427_p = RequirementLexer.keyword(rest_a, rest_o, word, value)) == 0))) {
+			if (((t14427_p == 27) || (t14427_p == 28)) || (t14427_p == 29)) {
 				this.push(2);
 			}
-			return this.token(t14258_p, word, value[0]);
+			return this.token(t14427_p, word, value[0]);
 		}
 		if (c == 123) {
 			return this.token(12, 1, 0);
@@ -292,11 +292,11 @@ final class RequirementLexer {
 		if (word > 0) {
 			int end = SearchValues.indexOfAny(rest_a, rest_o + 1, rest_n - 1, RequirementLexer.UnquotedEnds);
 			int length = (end < 0) ? rest_n : (end + 1);
-			int t14262_p = StateLexer.trim(rest_a, rest_o, length);
-			Uint16List t14259_a = rest_a;
-			int t14260_o = t14262_p ~/ 67108864;
-			int t14261_n = t14262_p % 67108864;
-			int trimmed = t14261_n;
+			int t14431_p = StateLexer.trim(rest_a, rest_o, length);
+			Uint16List t14428_a = rest_a;
+			int t14429_o = t14431_p ~/ 67108864;
+			int t14430_n = t14431_p % 67108864;
+			int trimmed = t14430_n;
 			RequirementToken token = RequirementToken.ofRequirementTokenKindIntIntByte(34, this._at, trimmed, 0);
 			this._at += length;
 			return token;
@@ -311,30 +311,30 @@ final class RequirementLexer {
 			matched[0] = false;
 			return RequirementToken();
 		}
-		int t14263_p;
-		if ((t14263_p = RequirementLexer.wordLength(rest_a, rest_o, rest_n)) > 0) {
-			return this.token(35, t14263_p, 0);
+		int t14432_p;
+		if ((t14432_p = RequirementLexer.wordLength(rest_a, rest_o, rest_n)) > 0) {
+			return this.token(35, t14432_p, 0);
 		}
-		int t14264_s = rest_a[rest_o];
-		if (t14264_s == 58) {
+		int t14433_s = rest_a[rest_o];
+		if (t14433_s == 58) {
 			return this.token(37, 1, 0);
-		} else if (t14264_s == 59) {
+		} else if (t14433_s == 59) {
 			return this.token(38, 1, 0);
-		} else if (t14264_s == 37) {
+		} else if (t14433_s == 37) {
 			return this.token(39, 1, 0);
-		} else if (t14264_s == 45) {
+		} else if (t14433_s == 45) {
 			return this.token(40, 1, 0);
-		} else if (t14264_s == 35) {
+		} else if (t14433_s == 35) {
 			return this.token(41, 1, 0);
-		} else if (t14264_s == 32) {
+		} else if (t14433_s == 32) {
 			return this.skip(1);
-		} else if (t14264_s == 34) {
+		} else if (t14433_s == 34) {
 			this.push(1);
 			return this.skip(1);
-		} else if (t14264_s == 10) {
+		} else if (t14433_s == 10) {
 			this.pop();
 			return this.skip(1);
-		} else if (t14264_s == 44) {
+		} else if (t14433_s == 44) {
 			return this.token(36, 1, 0);
 		}
 		matched[0] = false;

@@ -29,8 +29,8 @@ abstract base class Theme {
 
 	void calculate(MermaidValue? overrides) {
 		this.beforeCalculate();
-		int t21789_p = 0;
-		if ((overrides == null) || (!((((t21789_p = overrides!.kind) == 5) || (t21789_p == 4)) || (t21789_p == 0)))) {
+		int t22735_p = 0;
+		if ((overrides == null) || (!((((t22735_p = overrides!.kind) == 5) || (t22735_p == 4)) || (t22735_p == 0)))) {
 			this.updateColors();
 			return;
 		}
@@ -46,19 +46,19 @@ abstract base class Theme {
 				entries.add((i.toString(), overrides!.items[i]));
 			}
 		}
-		List<(String, MermaidValue)> t21790_l = entries;
-		int t21791_n = t21790_l.length;
-		for (int t21792_i = 0; t21792_i < t21791_n; t21792_i++) {
-			(String, MermaidValue) entry = t21790_l[t21792_i];
+		List<(String, MermaidValue)> t22736_l = entries;
+		int t22737_n = t22736_l.length;
+		for (int t22738_i = 0; t22738_i < t22737_n; t22738_i++) {
+			(String, MermaidValue) entry = t22736_l[t22738_i];
 			{
 				this.set(entry.$1, entry.$2);
 			}
 		}
 		this.updateColors();
-		List<(String, MermaidValue)> t21793_l = entries;
-		int t21794_n = t21793_l.length;
-		for (int t21795_i = 0; t21795_i < t21794_n; t21795_i++) {
-			(String, MermaidValue) entry = t21793_l[t21795_i];
+		List<(String, MermaidValue)> t22739_l = entries;
+		int t22740_n = t22739_l.length;
+		for (int t22741_i = 0; t22741_i < t22740_n; t22741_i++) {
+			(String, MermaidValue) entry = t22739_l[t22741_i];
 			{
 				this.set(entry.$1, Theme.applyOverride(this.get(entry.$1), entry.$2));
 			}
@@ -122,13 +122,13 @@ abstract base class Theme {
 
 	static MermaidValue obj(List<(String, MermaidValue?)?> properties_a, int properties_o, int properties_n) {
 		Map<String, MermaidValue> entries = <String, MermaidValue>{};
-		List<(String, MermaidValue?)?> t21799_a = properties_a;
-		int t21800_o = properties_o;
-		int t21801_n = properties_n;
-		for (int t21802_i = 0; t21802_i < t21801_n; t21802_i++) {
-			(String, MermaidValue?) t21803_e = t21799_a[t21800_o + t21802_i]!;
-			String property_1 = t21803_e.$1;
-			MermaidValue? property_2 = t21803_e.$2;
+		List<(String, MermaidValue?)?> t22745_a = properties_a;
+		int t22746_o = properties_o;
+		int t22747_n = properties_n;
+		for (int t22748_i = 0; t22748_i < t22747_n; t22748_i++) {
+			(String, MermaidValue?) t22749_e = t22745_a[t22746_o + t22748_i]!;
+			String property_1 = t22749_e.$1;
+			MermaidValue? property_2 = t22749_e.$2;
 			{
 				MermaidValue? value = property_2;
 				if (value != null) {
@@ -155,16 +155,16 @@ abstract base class Theme {
 		if (value == null) {
 			return false;
 		}
-		int t21804_s;
-		return ((t21804_s = value!.kind) == 0) ? false : ((t21804_s == 1) ? value!.boolean_ : ((t21804_s == 2) ? ((value!.number != 0.0) && (!value!.number.isNaN)) : ((t21804_s == 3) ? (value!.string.length > 0) : true)));
+		int t22750_s;
+		return ((t22750_s = value!.kind) == 0) ? false : ((t22750_s == 1) ? value!.boolean_ : ((t22750_s == 2) ? ((value!.number != 0.0) && (!value!.number.isNaN)) : ((t22750_s == 3) ? (value!.string.length > 0) : true)));
 	}
 
 	static bool strictEquals(MermaidValue? left, MermaidValue? right) {
 		if ((left == null) || (right == null)) {
 			return (left == null) && (right == null);
 		}
-		int t21805_p;
-		return (((t21805_p = left!.kind) == 5) || (t21805_p == 4)) ? (identical(left!, right!)) : left!.equalsMermaidValue(right!);
+		int t22751_p;
+		return (((t22751_p = left!.kind) == 5) || (t22751_p == 4)) ? (identical(left!, right!)) : left!.equalsMermaidValue(right!);
 	}
 
 	static MermaidValue? member(MermaidValue? value, String key) {
@@ -227,13 +227,13 @@ abstract base class Theme {
 	}
 
 	static double stringToNumber(String text) {
-		Uint16List t21822_a = chars(text);
-		int t21823_p = CharSpan.trimCharSpan(t21822_a, 0, text.length);
-		int t21824_o = t21823_p ~/ 67108864;
-		int t21825_n = t21823_p % 67108864;
-		Uint16List trimmed_a = t21822_a;
-		int trimmed_o = t21824_o;
-		int trimmed_n = t21825_n;
+		Uint16List t22768_a = chars(text);
+		int t22769_p = CharSpan.trimCharSpan(t22768_a, 0, text.length);
+		int t22770_o = t22769_p ~/ 67108864;
+		int t22771_n = t22769_p % 67108864;
+		Uint16List trimmed_a = t22768_a;
+		int trimmed_o = t22770_o;
+		int trimmed_n = t22771_n;
 		if (trimmed_n == 0) {
 			return 0.0;
 		}
@@ -243,11 +243,11 @@ abstract base class Theme {
 		if (CharSpan.isText(trimmed_a, trimmed_o, trimmed_n, "-Infinity")) {
 			return double.negativeInfinity;
 		}
-		Uint16List t21826_a = trimmed_a;
-		int t21827_o = trimmed_o;
-		int t21828_n = trimmed_n;
-		for (int t21829_i = 0; t21829_i < t21828_n; t21829_i++) {
-			int c = t21826_a[t21827_o + t21829_i];
+		Uint16List t22772_a = trimmed_a;
+		int t22773_o = trimmed_o;
+		int t22774_n = trimmed_n;
+		for (int t22775_i = 0; t22775_i < t22774_n; t22775_i++) {
+			int c = t22772_a[t22773_o + t22775_i];
 			{
 				if (!(CharIsAscii.isAsciiDigit(c) || (((((c == 46) || (c == 101)) || (c == 69)) || (c == 43)) || (c == 45)))) {
 					return double.nan;

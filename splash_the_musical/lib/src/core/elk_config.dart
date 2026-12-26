@@ -37,20 +37,20 @@ final class ElkConfig {
 
 	static ElkConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		ElkConfig t5990_new = ElkConfig();
-		t5990_new.mergeEdges = ConfigValues.readBoolean(mapping.getItem("mergeEdges"));
-		t5990_new.nodePlacementStrategy = ConfigValues.readString(mapping.getItem("nodePlacementStrategy"));
-		t5990_new.nodePlacementAlignment = ConfigValues.readString(mapping.getItem("nodePlacementAlignment"));
-		t5990_new.preset = ConfigValues.readString(mapping.getItem("preset"));
-		t5990_new.straightenEdges = ConfigValues.readBoolean(mapping.getItem("straightenEdges"));
-		t5990_new.lineHops = ConfigValues.readValue(mapping.getItem("lineHops"));
-		t5990_new.layeringStrategy = ConfigValues.readString(mapping.getItem("layeringStrategy"));
-		t5990_new.layeringLayerBound = ConfigValues.readNumber(mapping.getItem("layeringLayerBound"));
-		t5990_new.cycleBreakingStrategy = ConfigValues.readString(mapping.getItem("cycleBreakingStrategy"));
-		t5990_new.forceNodeModelOrder = ConfigValues.readBoolean(mapping.getItem("forceNodeModelOrder"));
-		t5990_new.considerModelOrder = ConfigValues.readString(mapping.getItem("considerModelOrder"));
-		t5990_new.keepEntryNodeOnTop = ConfigValues.readBoolean(mapping.getItem("keepEntryNodeOnTop"));
-		t5990_new.orientFeedbackEdges = ConfigValues.readBoolean(mapping.getItem("orientFeedbackEdges"));
-		return t5990_new;
+		ElkConfig t6030_new = ElkConfig();
+		t6030_new.mergeEdges = ConfigValues.readBoolean(mapping.getItem("mergeEdges"));
+		t6030_new.nodePlacementStrategy = ConfigValues.readString(mapping.getItem("nodePlacementStrategy"));
+		t6030_new.nodePlacementAlignment = ConfigValues.readString(mapping.getItem("nodePlacementAlignment"));
+		t6030_new.preset = ConfigValues.readString(mapping.getItem("preset"));
+		t6030_new.straightenEdges = ConfigValues.readBoolean(mapping.getItem("straightenEdges"));
+		t6030_new.lineHops = ConfigValues.readValue(mapping.getItem("lineHops"));
+		t6030_new.layeringStrategy = ConfigValues.readString(mapping.getItem("layeringStrategy"));
+		t6030_new.layeringLayerBound = ConfigValues.readNumber(mapping.getItem("layeringLayerBound"));
+		t6030_new.cycleBreakingStrategy = ConfigValues.readString(mapping.getItem("cycleBreakingStrategy"));
+		t6030_new.forceNodeModelOrder = ConfigValues.readBoolean(mapping.getItem("forceNodeModelOrder"));
+		t6030_new.considerModelOrder = ConfigValues.readString(mapping.getItem("considerModelOrder"));
+		t6030_new.keepEntryNodeOnTop = ConfigValues.readBoolean(mapping.getItem("keepEntryNodeOnTop"));
+		t6030_new.orientFeedbackEdges = ConfigValues.readBoolean(mapping.getItem("orientFeedbackEdges"));
+		return t6030_new;
 	}
 }

@@ -48,20 +48,20 @@ abstract final class RoughRenderer {
 			}
 			List<RoughOp> underlay = RoughRenderer.curveWithOffset(points, 1.0 * (1.0 + (o.roughness * 0.2)), o);
 			List<RoughOp> overlay = o.disableMultiStroke ? (<RoughOp>[]) : RoughRenderer.curveWithOffset(points, 1.5 * (1.0 + (o.roughness * 0.22)), o.alterSeed());
-			List<RoughOp> t1391_l = underlay;
-			int t1392_n = t1391_l.length;
-			for (int t1393_i = 0; t1393_i < t1392_n; t1393_i++) {
-				RoughOp item = t1391_l[t1393_i];
+			List<RoughOp> t1392_l = underlay;
+			int t1393_n = t1392_l.length;
+			for (int t1394_i = 0; t1394_i < t1393_n; t1394_i++) {
+				RoughOp item = t1392_l[t1394_i];
 				{
 					if (item.kind != 0) {
 						o1.add(item);
 					}
 				}
 			}
-			List<RoughOp> t1394_l = overlay;
-			int t1395_n = t1394_l.length;
-			for (int t1396_i = 0; t1396_i < t1395_n; t1396_i++) {
-				RoughOp item = t1394_l[t1396_i];
+			List<RoughOp> t1395_l = overlay;
+			int t1396_n = t1395_l.length;
+			for (int t1397_i = 0; t1397_i < t1396_n; t1397_i++) {
+				RoughOp item = t1395_l[t1397_i];
 				{
 					if (item.kind != 0) {
 						o2.add(item);
@@ -145,10 +145,10 @@ abstract final class RoughRenderer {
 
 	static RoughOpSet solidFillPolygon(List<List<RoughPoint>> polygonList, RoughOptions o) {
 		List<RoughOp> ops = <RoughOp>[];
-		List<List<RoughPoint>> t1397_l = polygonList;
-		int t1398_n = t1397_l.length;
-		for (int t1399_i = 0; t1399_i < t1398_n; t1399_i++) {
-			List<RoughPoint> points = t1397_l[t1399_i];
+		List<List<RoughPoint>> t1398_l = polygonList;
+		int t1399_n = t1398_l.length;
+		for (int t1400_i = 0; t1400_i < t1399_n; t1400_i++) {
+			List<RoughPoint> points = t1398_l[t1400_i];
 			{
 				double offset = o.maxRandomnessOffset;
 				if (points.length > 2) {
@@ -205,12 +205,12 @@ abstract final class RoughRenderer {
 		List<RoughOp> ops = <RoughOp>[];
 		RoughPoint first = RoughPoint.ofDoubleDouble(0.0, 0.0);
 		RoughPoint current = RoughPoint.ofDoubleDouble(0.0, 0.0);
-		List<PathSegment> t1400_l = normalized;
-		int t1401_n = t1400_l.length;
-		for (int t1402_i = 0; t1402_i < t1401_n; t1402_i++) {
-			PathSegment t1403_e = t1400_l[t1402_i];
-			int key = t1403_e.key;
-			Float64List? data = t1403_e.data;
+		List<PathSegment> t1401_l = normalized;
+		int t1402_n = t1401_l.length;
+		for (int t1403_i = 0; t1403_i < t1402_n; t1403_i++) {
+			PathSegment t1404_e = t1401_l[t1403_i];
+			int key = t1404_e.key;
+			Float64List? data = t1404_e.data;
 			{
 				if (key == 77) {
 					current = RoughPoint.ofDoubleDouble(data![0], data![1]);
@@ -287,9 +287,9 @@ abstract final class RoughRenderer {
 		bool preserveVertices = o.preserveVertices;
 		for (int i = 0; i < iterations; i++) {
 			ops.add((i == 0) ? RoughOp.move(current.x, current.y) : RoughOp.move(current.x + (preserveVertices ? 0.0 : RoughRenderer.offsetOpt(ros_a[ros_o], o, 1.0)), current.y + (preserveVertices ? 0.0 : RoughRenderer.offsetOpt(ros_a[ros_o], o, 1.0))));
-			(double, double) t1404_t = preserveVertices ? (x, y) : (x + RoughRenderer.offsetOpt(ros_a[ros_o + i], o, 1.0), y + RoughRenderer.offsetOpt(ros_a[ros_o + i], o, 1.0));
-			double fx = t1404_t.$1;
-			double fy = t1404_t.$2;
+			(double, double) t1405_t = preserveVertices ? (x, y) : (x + RoughRenderer.offsetOpt(ros_a[ros_o + i], o, 1.0), y + RoughRenderer.offsetOpt(ros_a[ros_o + i], o, 1.0));
+			double fx = t1405_t.$1;
+			double fy = t1405_t.$2;
 			ops.add(RoughOp.bCurveTo(x1 + RoughRenderer.offsetOpt(ros_a[ros_o + i], o, 1.0), y1 + RoughRenderer.offsetOpt(ros_a[ros_o + i], o, 1.0), x2 + RoughRenderer.offsetOpt(ros_a[ros_o + i], o, 1.0), y2 + RoughRenderer.offsetOpt(ros_a[ros_o + i], o, 1.0), fx, fy));
 		}
 	}
@@ -310,7 +310,7 @@ abstract final class RoughRenderer {
 
 	static List<RoughOp> curveOps(List<RoughPoint> points, RoughOptions o) {
 		int len = points.length;
-		int t1405_c = math.max(len - 1, 2);
+		int t1406_c = math.max(len - 1, 2);
 		List<RoughOp> ops = <RoughOp>[];
 		if (len > 3) {
 			double s = 1.0 - o.curveTightness;

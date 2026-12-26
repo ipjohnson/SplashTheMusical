@@ -9,6 +9,7 @@ final class MermaidDiagnostic {
 	int column = 0;
 	String? code = null;
 	int length = 0;
+	String? file = null;
 
 	MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(int Severity, String Message, int Line, int Column) {
 		this.severity = Severity;
@@ -26,6 +27,7 @@ final class MermaidDiagnostic {
 		this.column = other.column;
 		this.code = other.code;
 		this.length = other.length;
+		this.file = other.file;
 	}
 
 	MermaidDiagnostic copy() {
@@ -34,15 +36,16 @@ final class MermaidDiagnostic {
 
 	@override
 	bool operator ==(Object other) {
-		return other is MermaidDiagnostic && this.severity == other.severity && this.message == other.message && this.line == other.line && this.column == other.column && this.code == other.code && this.length == other.length;
+		return other is MermaidDiagnostic && this.severity == other.severity && this.message == other.message && this.line == other.line && this.column == other.column && this.code == other.code && this.length == other.length && this.file == other.file;
 	}
 
 	@override
-	int get hashCode => Object.hash(this.severity, this.message, this.line, this.column, this.code, this.length);
+	int get hashCode => Object.hash(this.severity, this.message, this.line, this.column, this.code, this.length, this.file);
 
 	String toString() {
 		String severity = InvariantCase.toLowerInvariantString((this.severity == 0) ? "Error" : ((this.severity == 1) ? "Warning" : ((this.severity == 2) ? "Info" : NumberFormat.toDecimal(this.severity, 0))));
 		String kind = (this.code == null) ? severity : "${severity} ${this.code!}";
-		return (this.line > 0) ? "${this.line}:${this.column}: ${kind}: ${this.message}" : "${kind}: ${this.message}";
+		String file = (this.file == null) ? "" : "${this.file!}:";
+		return (this.line > 0) ? "${file}${this.line}:${this.column}: ${kind}: ${this.message}" : ((this.file == null) ? "${kind}: ${this.message}" : "${file} ${kind}: ${this.message}");
 	}
 }

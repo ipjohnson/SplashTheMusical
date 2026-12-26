@@ -41,23 +41,23 @@ final class TreeViewLayoutStepRow extends TreeViewPart {
 			maxX = math.max(maxX, box.x + box.width);
 			maxY = math.max(maxY, box.y + box.height);
 		}
-		TreeViewBox? t16053_p;
-		if ((t16053_p = this.highlight) != null) {
-			add(t16053_p!);
+		TreeViewBox? t16222_p;
+		if ((t16222_p = this.highlight) != null) {
+			add(t16222_p!);
 		}
 		if (this.icon != null) {
-			(double, double, double, double) t16054_t = TreeViewIcons.outline(this.icon!);
-			double x = t16054_t.$1;
-			double y = t16054_t.$2;
-			double width = t16054_t.$3;
-			double height = t16054_t.$4;
-			(double, double, double, double, String?) t16055_t = this.icon!.drawing();
-			double boxWidth = t16055_t.$3;
-			double boxHeight = t16055_t.$4;
+			(double, double, double, double) t16223_t = TreeViewIcons.outline(this.icon!);
+			double x = t16223_t.$1;
+			double y = t16223_t.$2;
+			double width = t16223_t.$3;
+			double height = t16223_t.$4;
+			(double, double, double, double, String?) t16224_t = this.icon!.drawing();
+			double boxWidth = t16224_t.$3;
+			double boxHeight = t16224_t.$4;
 			if ((boxWidth > 0.0) && (boxHeight > 0.0)) {
-				(double, double, double, double, String?) t16056_t = this.icon!.drawing();
-				double left = t16056_t.$1;
-				double top = t16056_t.$2;
+				(double, double, double, double, String?) t16225_t = this.icon!.drawing();
+				double left = t16225_t.$1;
+				double top = t16225_t.$2;
 				double scale = math.min(14.0 / boxWidth, 14.0 / boxHeight);
 				double dx = ((14.0 - (boxWidth * scale)) / 2.0) - (left * scale);
 				double dy = ((14.0 - (boxHeight * scale)) / 2.0) - (top * scale);
@@ -70,8 +70,8 @@ final class TreeViewLayoutStepRow extends TreeViewPart {
 		if ((description = this.description) != null) {
 			add(TreeViewLayoutStep.box(measurer, TreeViewLayoutStep.pre(description!), FontSpec.ofStringDoubleIntFontStyle(family, fontSize, 400, 1), descriptionX, this.centerY));
 		}
-		TreeViewRow t16058_new = TreeViewRow(this.node, this.name, this.classes, this.box, this.labelX, this.centerY, this.icon, this.iconX, this.iconY, this.description, descriptionX, this.highlight, (minX > maxX) ? null : (TreeViewBox.ofDoubleDoubleDoubleDouble(minX, minY, maxX - minX, maxY - minY)));
-		t16058_new.owner = this.owner;
-		return t16058_new;
+		TreeViewRow t16227_new = TreeViewRow(this.node, this.name, this.classes, this.box, this.labelX, this.centerY, this.icon, this.iconX, this.iconY, this.description, descriptionX, this.highlight, (minX > maxX) ? null : (TreeViewBox.ofDoubleDoubleDoubleDouble(minX, minY, maxX - minX, maxY - minY)));
+		t16227_new.owner = this.owner;
+		return t16227_new;
 	}
 }

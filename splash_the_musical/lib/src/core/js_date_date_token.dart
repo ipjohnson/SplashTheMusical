@@ -52,8 +52,8 @@ final class JsDateDateToken {
 	}
 
 	bool get isAsciiSign {
-		int t18882_p = 0;
-		return (this.kind == 3) && (((t18882_p = this.symbol) == 43) || (t18882_p == 45));
+		int t19049_p = 0;
+		return (this.kind == 3) && (((t19049_p = this.symbol) == 43) || (t19049_p == 45));
 	}
 
 	bool get isKeywordZ {

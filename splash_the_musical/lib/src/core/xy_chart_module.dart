@@ -32,10 +32,10 @@ final class XyChartModule extends DiagramModule<XyChartDocument, XyChartLayout> 
 
 	@override
 	AnimationTarget target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) {
-		List<XyChartShape> t17860_l = (layout as XyChartLayout).shapes;
-		int t17861_n = t17860_l.length;
-		for (int t17862_i = 0; t17862_i < t17861_n; t17862_i++) {
-			XyChartShape shape = t17860_l[t17862_i];
+		List<XyChartShape> t18027_l = (layout as XyChartLayout).shapes;
+		int t18028_n = t18027_l.length;
+		for (int t18029_i = 0; t18029_i < t18028_n; t18029_i++) {
+			XyChartShape shape = t18027_l[t18029_i];
 			{
 				int index = -1;
 				for (int i = 0; i < shape.owners.length; i++) {
@@ -86,7 +86,7 @@ final class XyChartModule extends DiagramModule<XyChartDocument, XyChartLayout> 
 	}
 
 	@override
-	XyChartDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	XyChartDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

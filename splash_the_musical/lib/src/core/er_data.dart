@@ -10,10 +10,10 @@ abstract final class ErData {
 		}
 		Map<String, String> parents = <String, String>{};
 		for (int i = db.subgraphs.length - 1; i >= 0; i--) {
-			List<String> t8829_l = db.subgraphs[i].nodes;
-			int t8830_n = t8829_l.length;
-			for (int t8831_i = 0; t8831_i < t8830_n; t8831_i++) {
-				String id = t8829_l[t8831_i];
+			List<String> t8695_l = db.subgraphs[i].nodes;
+			int t8696_n = t8695_l.length;
+			for (int t8697_i = 0; t8697_i < t8696_n; t8697_i++) {
+				String id = t8695_l[t8697_i];
 				{
 					parents[id] = db.subgraphs[i].id;
 				}
@@ -22,63 +22,63 @@ abstract final class ErData {
 		List<FlowNode> nodes = <FlowNode>[];
 		for (int i = db.subgraphs.length - 1; i >= 0; i--) {
 			ErDbSubgraph subgraph = db.subgraphs[i];
-			FlowNode t8832_new = FlowNode();
-			t8832_new.id = subgraph.id;
-			t8832_new.domId = subgraph.id;
-			t8832_new.label = subgraph.title;
-			t8832_new.labelType = 2;
-			t8832_new.parentId = parents[subgraph.id];
-			t8832_new.padding = 8.0;
-			t8832_new.cssCompiledStyles = ErData.compiledStyles(db, subgraph.classes);
-			t8832_new.cssStyles = subgraph.cssStyles;
-			t8832_new.classes = StringJoin.joinCharIEnumerable(32, subgraph.classes);
-			t8832_new.shape = "rect";
-			t8832_new.dir = subgraph.direction;
-			t8832_new.isGroup = true;
-			t8832_new.isSubgraph = true;
-			nodes.add(t8832_new);
+			FlowNode t8698_new = FlowNode();
+			t8698_new.id = subgraph.id;
+			t8698_new.domId = subgraph.id;
+			t8698_new.label = subgraph.title;
+			t8698_new.labelType = 2;
+			t8698_new.parentId = parents[subgraph.id];
+			t8698_new.padding = 8.0;
+			t8698_new.cssCompiledStyles = ErData.compiledStyles(db, subgraph.classes);
+			t8698_new.cssStyles = subgraph.cssStyles;
+			t8698_new.classes = StringJoin.joinCharIEnumerable(32, subgraph.classes);
+			t8698_new.shape = "rect";
+			t8698_new.dir = subgraph.direction;
+			t8698_new.isGroup = true;
+			t8698_new.isSubgraph = true;
+			nodes.add(t8698_new);
 		}
 		int colorIndex = 0;
-		List<ErDbEntity> t8833_l = db.entities;
-		int t8834_n = t8833_l.length;
-		for (int t8835_i = 0; t8835_i < t8834_n; t8835_i++) {
-			ErDbEntity entity = t8833_l[t8835_i];
+		List<ErDbEntity> t8699_l = db.entities;
+		int t8700_n = t8699_l.length;
+		for (int t8701_i = 0; t8701_i < t8700_n; t8701_i++) {
+			ErDbEntity entity = t8699_l[t8701_i];
 			{
 				if (db.isSubgraph(entity.name)) {
 					continue;
 				}
-				FlowNode t8836_new = FlowNode();
-				t8836_new.id = entity.id;
-				t8836_new.domId = entity.id;
-				t8836_new.label = (entity.alias.length > 0) ? entity.alias : entity.name;
-				t8836_new.labelType = 2;
-				t8836_new.parentId = parents[entity.name];
-				t8836_new.cssCompiledStyles = ErData.compiledStyles(db, entity.cssClasses.split(String.fromCharCode(32)).cast<String>());
-				t8836_new.cssStyles = entity.cssStyles;
-				t8836_new.classes = entity.cssClasses;
-				t8836_new.shape = "erBox";
-				t8836_new.colorIndex = colorIndex++;
-				t8836_new.attributes = entity.attributes;
-				nodes.add(t8836_new);
+				FlowNode t8702_new = FlowNode();
+				t8702_new.id = entity.id;
+				t8702_new.domId = entity.id;
+				t8702_new.label = (entity.alias.length > 0) ? entity.alias : entity.name;
+				t8702_new.labelType = 2;
+				t8702_new.parentId = parents[entity.name];
+				t8702_new.cssCompiledStyles = ErData.compiledStyles(db, entity.cssClasses.split(String.fromCharCode(32)).cast<String>());
+				t8702_new.cssStyles = entity.cssStyles;
+				t8702_new.classes = entity.cssClasses;
+				t8702_new.shape = "erBox";
+				t8702_new.colorIndex = colorIndex++;
+				t8702_new.attributes = entity.attributes;
+				nodes.add(t8702_new);
 			}
 		}
 		List<FlowEdge> edges = <FlowEdge>[];
 		for (int i = 0; i < db.relationships.length; i++) {
 			ErDbRelationship relationship = db.relationships[i];
 			ErRelationship source = relationship.source;
-			FlowEdge t8837_new = FlowEdge();
-			t8837_new.id = ErData.edgeId(relationship, i);
-			t8837_new.index = i;
-			t8837_new.start = relationship.entityA;
-			t8837_new.end = relationship.entityB;
-			t8837_new.label = source.role;
-			t8837_new.labelType = 2;
-			t8837_new.arrowTypeStart = ErData.arrow(source.cardinalityA);
-			t8837_new.arrowTypeEnd = ErData.arrow(source.cardinalityB);
-			t8837_new.curve = "basis";
-			t8837_new.classes = "relationshipLine";
-			t8837_new.pattern = source.identifying ? "solid" : "dashed";
-			edges.add(t8837_new);
+			FlowEdge t8703_new = FlowEdge();
+			t8703_new.id = ErData.edgeId(relationship, i);
+			t8703_new.index = i;
+			t8703_new.start = relationship.entityA;
+			t8703_new.end = relationship.entityB;
+			t8703_new.label = source.role;
+			t8703_new.labelType = 2;
+			t8703_new.arrowTypeStart = ErData.arrow(source.cardinalityA);
+			t8703_new.arrowTypeEnd = ErData.arrow(source.cardinalityB);
+			t8703_new.curve = "basis";
+			t8703_new.classes = "relationshipLine";
+			t8703_new.pattern = source.identifying ? "solid" : "dashed";
+			edges.add(t8703_new);
 		}
 		return (nodes, edges);
 	}
@@ -93,25 +93,25 @@ abstract final class ErData {
 
 	static List<String> compiledStyles(ErDb db, List<String> classes) {
 		List<String> styles = <String>[];
-		List<String> t8838_l = classes;
-		int t8839_n = t8838_l.length;
-		for (int t8840_i = 0; t8840_i < t8839_n; t8840_i++) {
-			String name = t8838_l[t8840_i];
+		List<String> t8704_l = classes;
+		int t8705_n = t8704_l.length;
+		for (int t8706_i = 0; t8706_i < t8705_n; t8706_i++) {
+			String name = t8704_l[t8706_i];
 			{
 				ErDbClass? definition = null;
 				if ((definition = db.class_(name)) != null) {
-					List<String> t8842_l = definition!.styles;
-					int t8843_n = t8842_l.length;
-					for (int t8844_i = 0; t8844_i < t8843_n; t8844_i++) {
-						String style = t8842_l[t8844_i];
+					List<String> t8708_l = definition!.styles;
+					int t8709_n = t8708_l.length;
+					for (int t8710_i = 0; t8710_i < t8709_n; t8710_i++) {
+						String style = t8708_l[t8710_i];
 						{
 							styles.add(StringTrim.trimString(style));
 						}
 					}
-					List<String> t8845_l = definition!.textStyles;
-					int t8846_n = t8845_l.length;
-					for (int t8847_i = 0; t8847_i < t8846_n; t8847_i++) {
-						String style = t8845_l[t8847_i];
+					List<String> t8711_l = definition!.textStyles;
+					int t8712_n = t8711_l.length;
+					for (int t8713_i = 0; t8713_i < t8712_n; t8713_i++) {
+						String style = t8711_l[t8713_i];
 						{
 							styles.add(StringTrim.trimString(style));
 						}

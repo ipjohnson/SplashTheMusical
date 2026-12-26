@@ -13,12 +13,12 @@ final class BlockDb {
 	final Map<String, BlockDbClass> classes = <String, BlockDbClass>{};
 
 	BlockDb() {
-		BlockDbBlock t7127_new = BlockDbBlock();
-		t7127_new.id = "root";
-		t7127_new.type = "composite";
-		t7127_new.children = <BlockDbBlock>[];
-		t7127_new.columns = -1;
-		this.root = t7127_new;
+		BlockDbBlock t7179_new = BlockDbBlock();
+		t7179_new.id = "root";
+		t7179_new.type = "composite";
+		t7179_new.children = <BlockDbBlock>[];
+		t7179_new.columns = -1;
+		this.root = t7179_new;
 		this._blocks["root"] = this.root;
 	}
 
@@ -52,51 +52,51 @@ final class BlockDb {
 	}
 
 	static BlockStyle? findUndefinedStyleBlockStatementSpanPooledList(List<BlockStatement?> statements_a, int statements_o, int statements_n, PooledList<CharMemory> defined) {
-		List<BlockStatement?> t7129_a = statements_a;
-		int t7130_o = statements_o;
-		int t7131_n = statements_n;
-		for (int t7132_i = 0; t7132_i < t7131_n; t7132_i++) {
-			BlockStatement statement = t7129_a[t7130_o + t7132_i]!;
+		List<BlockStatement?> t7181_a = statements_a;
+		int t7182_o = statements_o;
+		int t7183_n = statements_n;
+		for (int t7184_i = 0; t7184_i < t7183_n; t7184_i++) {
+			BlockStatement statement = t7181_a[t7182_o + t7184_i]!;
 			{
 				BlockNode? node = null;
 				BlockEdge? edge = null;
 				BlockComposite? composite = null;
 				BlockClassAssignment? assignment = null;
 				BlockStyle? style = null;
-				BlockStatement t7133_s = statement;
-				if ((node = t7133_s is BlockNode ? t7133_s as BlockNode : null) != null) {
+				BlockStatement t7185_s = statement;
+				if ((node = t7185_s is BlockNode ? t7185_s as BlockNode : null) != null) {
 					defined.add(CharMemory.ofString(node!.id));
-				} else if (((edge = t7133_s is BlockEdge ? t7133_s as BlockEdge : null) != null) && (edge!.nodes.length > 0)) {
+				} else if (((edge = t7185_s is BlockEdge ? t7185_s as BlockEdge : null) != null) && (edge!.nodes.length > 0)) {
 					if (edge!.nodes.length == 2) {
 						defined.add(CharMemory.ofString(edge!.nodes[0].id));
 					}
 					defined.add(CharMemory.ofString(edge!.nodes[edge!.nodes.length - 1].id));
-				} else if ((composite = t7133_s is BlockComposite ? t7133_s as BlockComposite : null) != null) {
+				} else if ((composite = t7185_s is BlockComposite ? t7185_s as BlockComposite : null) != null) {
 					BlockNode? header = null;
-					BlockStatement? t7134_p;
-					if ((header = ((t7134_p = composite!.header) is BlockNode) ? (t7134_p as BlockNode?) : null) != null) {
+					BlockStatement? t7186_p;
+					if ((header = ((t7186_p = composite!.header) is BlockNode) ? (t7186_p as BlockNode?) : null) != null) {
 						defined.add(CharMemory.ofString(header!.id));
 					}
 					BlockStyle? found = null;
 					if ((found = BlockDb.findUndefinedStyleBlockStatementSpanPooledList(List<BlockStatement?>.of(composite!.statements, growable: false), 0, composite!.statements.length, defined)) != null) {
 						return found!;
 					}
-				} else if ((assignment = t7133_s is BlockClassAssignment ? t7133_s as BlockClassAssignment : null) != null) {
-					List<String> t7136_l = assignment!.ids;
-					int t7137_n = t7136_l.length;
-					for (int t7138_i = 0; t7138_i < t7137_n; t7138_i++) {
-						String id = t7136_l[t7138_i];
+				} else if ((assignment = t7185_s is BlockClassAssignment ? t7185_s as BlockClassAssignment : null) != null) {
+					List<String> t7188_l = assignment!.ids;
+					int t7189_n = t7188_l.length;
+					for (int t7190_i = 0; t7190_i < t7189_n; t7190_i++) {
+						String id = t7188_l[t7190_i];
 						{
-							int t7142_p = defined.asSpan();
-							List<CharMemory?> t7139_a = defined._items ?? (const <CharMemory?>[]);
-							int t7140_o = t7142_p ~/ 67108864;
-							int t7141_n = t7142_p % 67108864;
-							if (!BlockDb.isDefined(t7139_a, t7140_o, t7141_n, id)) {
+							int t7194_p = defined.asSpan();
+							List<CharMemory?> t7191_a = defined._items ?? (const <CharMemory?>[]);
+							int t7192_o = t7194_p ~/ 67108864;
+							int t7193_n = t7194_p % 67108864;
+							if (!BlockDb.isDefined(t7191_a, t7192_o, t7193_n, id)) {
 								defined.add(BlockDb.trimmed(id).memoryOf(id));
 							}
 						}
 					}
-				} else if (((style = t7133_s is BlockStyle ? t7133_s as BlockStyle : null) != null) && (BlockDb.hasStyles(style!.styles) && (!BlockDb.isDefined(defined._items ?? (const <CharMemory?>[]), defined.asSpan() ~/ 67108864, defined.asSpan() % 67108864, style!.id)))) {
+				} else if (((style = t7185_s is BlockStyle ? t7185_s as BlockStyle : null) != null) && (BlockDb.hasStyles(style!.styles) && (!BlockDb.isDefined(defined._items ?? (const <CharMemory?>[]), defined.asSpan() ~/ 67108864, defined.asSpan() % 67108864, style!.id)))) {
 					return style!;
 				}
 			}
@@ -114,17 +114,17 @@ final class BlockDb {
 	}
 
 	static bool isDefined(List<CharMemory?> defined_a, int defined_o, int defined_n, String id) {
-		List<CharMemory?> t7143_a = defined_a;
-		int t7144_o = defined_o;
-		int t7145_n = defined_n;
-		for (int t7146_i = 0; t7146_i < t7145_n; t7146_i++) {
-			CharMemory name = t7143_a[t7144_o + t7146_i]!;
+		List<CharMemory?> t7195_a = defined_a;
+		int t7196_o = defined_o;
+		int t7197_n = defined_n;
+		for (int t7198_i = 0; t7198_i < t7197_n; t7198_i++) {
+			CharMemory name = t7195_a[t7196_o + t7198_i]!;
 			{
-				int t7150_p = name.span;
-				Uint16List t7147_a = name.Chars;
-				int t7148_o = t7150_p ~/ 67108864;
-				int t7149_n = t7150_p % 67108864;
-				if (CharSpan.sequenceEqual(t7147_a, t7148_o, t7149_n, chars(id), 0, id.length)) {
+				int t7202_p = name.span;
+				Uint16List t7199_a = name.Chars;
+				int t7200_o = t7202_p ~/ 67108864;
+				int t7201_n = t7202_p % 67108864;
+				if (CharSpan.sequenceEqual(t7199_a, t7200_o, t7201_n, chars(id), 0, id.length)) {
 					return true;
 				}
 			}
@@ -138,10 +138,10 @@ final class BlockDb {
 
 	List<BlockDbBlock> items(List<BlockStatement> statements) {
 		List<BlockDbBlock> items = <BlockDbBlock>[];
-		List<BlockStatement> t7151_l = statements;
-		int t7152_n = t7151_l.length;
-		for (int t7153_i = 0; t7153_i < t7152_n; t7153_i++) {
-			BlockStatement statement = t7151_l[t7153_i];
+		List<BlockStatement> t7203_l = statements;
+		int t7204_n = t7203_l.length;
+		for (int t7205_i = 0; t7205_i < t7204_n; t7205_i++) {
+			BlockStatement statement = t7203_l[t7205_i];
 			{
 				BlockNode? node = null;
 				BlockEdge? edge = null;
@@ -151,59 +151,59 @@ final class BlockDb {
 				BlockClassDefinition? definition = null;
 				BlockClassAssignment? assignment = null;
 				BlockStyle? style = null;
-				BlockStatement t7154_s = statement;
-				if ((node = t7154_s is BlockNode ? t7154_s as BlockNode : null) != null) {
+				BlockStatement t7206_s = statement;
+				if ((node = t7206_s is BlockNode ? t7206_s as BlockNode : null) != null) {
 					items.add(BlockDb.node(node!, node!.width));
-				} else if ((edge = t7154_s is BlockEdge ? t7154_s as BlockEdge : null) != null) {
+				} else if ((edge = t7206_s is BlockEdge ? t7206_s as BlockEdge : null) != null) {
 					BlockDb.addEdge(edge!, items);
-				} else if ((composite = t7154_s is BlockComposite ? t7154_s as BlockComposite : null) != null) {
+				} else if ((composite = t7206_s is BlockComposite ? t7206_s as BlockComposite : null) != null) {
 					BlockDbBlock block;
 					BlockNode? header = null;
-					BlockStatement? t7155_p;
-					if ((header = ((t7155_p = composite!.header) is BlockNode) ? (t7155_p as BlockNode?) : null) != null) {
+					BlockStatement? t7207_p;
+					if ((header = ((t7207_p = composite!.header) is BlockNode) ? (t7207_p as BlockNode?) : null) != null) {
 						block = BlockDb.node(header!, header!.width);
 					} else if (composite!.header is BlockEdge) {
 						block = BlockDbBlock();
 					} else {
-						BlockDbBlock t7157_new = BlockDbBlock();
-						t7157_new.id = this.generateId();
-						t7157_new.label = "";
-						block = t7157_new;
+						BlockDbBlock t7209_new = BlockDbBlock();
+						t7209_new.id = this.generateId();
+						t7209_new.label = "";
+						block = t7209_new;
 					}
 					block.type = "composite";
 					block.children = this.items(composite!.statements);
 					items.add(block);
-				} else if ((columns = t7154_s is BlockColumns ? t7154_s as BlockColumns : null) != null) {
-					BlockDbBlock t7158_new = BlockDbBlock();
-					t7158_new.type = "column-setting";
-					t7158_new.columns = columns!.columns ?? (-1);
-					items.add(t7158_new);
-				} else if ((space = t7154_s is BlockSpace ? t7154_s as BlockSpace : null) != null) {
-					BlockDbBlock t7159_new = BlockDbBlock();
-					t7159_new.id = this.generateId();
-					t7159_new.type = "space";
-					t7159_new.label = "";
-					t7159_new.width = space!.width;
-					t7159_new.children = <BlockDbBlock>[];
-					items.add(t7159_new);
-				} else if ((definition = t7154_s is BlockClassDefinition ? t7154_s as BlockClassDefinition : null) != null) {
-					BlockDbBlock t7160_new = BlockDbBlock();
-					t7160_new.type = "classDef";
-					t7160_new.id = definition!.name;
-					t7160_new.css = StringJoin.joinCharIEnumerable(44, definition!.styles);
-					items.add(t7160_new);
-				} else if ((assignment = t7154_s is BlockClassAssignment ? t7154_s as BlockClassAssignment : null) != null) {
-					BlockDbBlock t7161_new = BlockDbBlock();
-					t7161_new.type = "applyClass";
-					t7161_new.id = StringJoin.joinCharIEnumerable(44, assignment!.ids);
-					t7161_new.styleClass = assignment!.className;
-					items.add(t7161_new);
-				} else if ((style = t7154_s is BlockStyle ? t7154_s as BlockStyle : null) != null) {
-					BlockDbBlock t7162_new = BlockDbBlock();
-					t7162_new.type = "applyStyles";
-					t7162_new.id = style!.id;
-					t7162_new.stylesStr = StringJoin.joinCharIEnumerable(44, style!.styles);
-					items.add(t7162_new);
+				} else if ((columns = t7206_s is BlockColumns ? t7206_s as BlockColumns : null) != null) {
+					BlockDbBlock t7210_new = BlockDbBlock();
+					t7210_new.type = "column-setting";
+					t7210_new.columns = columns!.columns ?? (-1);
+					items.add(t7210_new);
+				} else if ((space = t7206_s is BlockSpace ? t7206_s as BlockSpace : null) != null) {
+					BlockDbBlock t7211_new = BlockDbBlock();
+					t7211_new.id = this.generateId();
+					t7211_new.type = "space";
+					t7211_new.label = "";
+					t7211_new.width = space!.width;
+					t7211_new.children = <BlockDbBlock>[];
+					items.add(t7211_new);
+				} else if ((definition = t7206_s is BlockClassDefinition ? t7206_s as BlockClassDefinition : null) != null) {
+					BlockDbBlock t7212_new = BlockDbBlock();
+					t7212_new.type = "classDef";
+					t7212_new.id = definition!.name;
+					t7212_new.css = StringJoin.joinCharIEnumerable(44, definition!.styles);
+					items.add(t7212_new);
+				} else if ((assignment = t7206_s is BlockClassAssignment ? t7206_s as BlockClassAssignment : null) != null) {
+					BlockDbBlock t7213_new = BlockDbBlock();
+					t7213_new.type = "applyClass";
+					t7213_new.id = StringJoin.joinCharIEnumerable(44, assignment!.ids);
+					t7213_new.styleClass = assignment!.className;
+					items.add(t7213_new);
+				} else if ((style = t7206_s is BlockStyle ? t7206_s as BlockStyle : null) != null) {
+					BlockDbBlock t7214_new = BlockDbBlock();
+					t7214_new.type = "applyStyles";
+					t7214_new.id = style!.id;
+					t7214_new.stylesStr = StringJoin.joinCharIEnumerable(44, style!.styles);
+					items.add(t7214_new);
 				}
 			}
 		}
@@ -218,31 +218,31 @@ final class BlockDb {
 		BlockNode last = edge.nodes[edge.nodes.length - 1];
 		BlockLink link = edge.links[edge.links.length - 1];
 		items.add(first);
-		BlockDbBlock t7163_new = BlockDbBlock();
-		t7163_new.id = "${first.id ?? "undefined"}-${last.id}";
-		t7163_new.start = first.id;
-		t7163_new.end = last.id;
-		t7163_new.label = link.label ?? "";
-		t7163_new.type = "edge";
-		t7163_new.thickness = (link.stroke == 1) ? "thick" : "normal";
-		t7163_new.pattern = (link.stroke == 2) ? "dotted" : "solid";
-		t7163_new.directions = last.directions;
-		int t7164_s;
-		t7163_new.arrowTypeEnd = ((t7164_s = link.end) == 3) ? "arrow_cross" : ((t7164_s == 2) ? "arrow_circle" : ((t7164_s == 1) ? "arrow_point" : ""));
-		int t7165_s;
-		t7163_new.arrowTypeStart = ((t7165_s = link.start) == 3) ? "arrow_cross" : ((t7165_s == 2) ? "arrow_circle" : ((t7165_s == 1) ? "arrow_point" : "arrow_open"));
-		items.add(t7163_new);
+		BlockDbBlock t7215_new = BlockDbBlock();
+		t7215_new.id = "${first.id ?? "undefined"}-${last.id}";
+		t7215_new.start = first.id;
+		t7215_new.end = last.id;
+		t7215_new.label = link.label ?? "";
+		t7215_new.type = "edge";
+		t7215_new.thickness = (link.stroke == 1) ? "thick" : "normal";
+		t7215_new.pattern = (link.stroke == 2) ? "dotted" : "solid";
+		t7215_new.directions = last.directions;
+		int t7216_s;
+		t7215_new.arrowTypeEnd = ((t7216_s = link.end) == 3) ? "arrow_cross" : ((t7216_s == 2) ? "arrow_circle" : ((t7216_s == 1) ? "arrow_point" : ""));
+		int t7217_s;
+		t7215_new.arrowTypeStart = ((t7217_s = link.start) == 3) ? "arrow_cross" : ((t7217_s == 2) ? "arrow_circle" : ((t7217_s == 1) ? "arrow_point" : "arrow_open"));
+		items.add(t7215_new);
 		items.add(BlockDb.node(last, null));
 	}
 
 	static BlockDbBlock node(BlockNode node, int? width) {
-		BlockDbBlock t7166_new = BlockDbBlock();
-		t7166_new.id = node.id;
-		t7166_new.label = node.label;
-		t7166_new.type = BlockDb.typeName(node.shape);
-		t7166_new.directions = node.directions;
-		t7166_new.widthInColumns = width;
-		return t7166_new;
+		BlockDbBlock t7218_new = BlockDbBlock();
+		t7218_new.id = node.id;
+		t7218_new.label = node.label;
+		t7218_new.type = BlockDb.typeName(node.shape);
+		t7218_new.directions = node.directions;
+		t7218_new.widthInColumns = width;
+		return t7218_new;
 	}
 
 	static String typeName(int shape) {
@@ -264,28 +264,28 @@ final class BlockDb {
 
 	void populate(List<BlockDbBlock> blocks, BlockDbBlock parent) {
 		List<BlockDbBlock> children = <BlockDbBlock>[];
-		List<BlockDbBlock> t7167_l = blocks;
-		int t7168_n = t7167_l.length;
-		for (int t7169_i = 0; t7169_i < t7168_n; t7169_i++) {
-			BlockDbBlock block = t7167_l[t7169_i];
+		List<BlockDbBlock> t7219_l = blocks;
+		int t7220_n = t7219_l.length;
+		for (int t7221_i = 0; t7221_i < t7220_n; t7221_i++) {
+			BlockDbBlock block = t7219_l[t7221_i];
 			{
-				String? t7170_s = block.type;
-				if (t7170_s == "classDef") {
+				String? t7222_s = block.type;
+				if (t7222_s == "classDef") {
 					this.addStyleClass(block.id!, block.css);
 					continue;
-				} else if (t7170_s == "applyClass") {
+				} else if (t7222_s == "applyClass") {
 					this.setCssClass(block.id!, block.styleClass ?? "");
 					continue;
-				} else if (t7170_s == "applyStyles") {
+				} else if (t7222_s == "applyStyles") {
 					BlockDbBlock? styled = null;
 					if ((!((block.stylesStr ?? "").isEmpty)) && ((styled = this.block(block.id)) != null)) {
 						styled!.styles = <String>[...block.stylesStr!.split(String.fromCharCode(44)).cast<String>()];
 					}
 					continue;
-				} else if (t7170_s == "column-setting") {
+				} else if (t7222_s == "column-setting") {
 					parent.columns = block.columns ?? (-1);
 					continue;
-				} else if (t7170_s == "edge") {
+				} else if (t7222_s == "edge") {
 					{
 						int count = (dictionaryGetValueOrDefault<String, int>(this._edgeCount, block.id!, 0)) + 1;
 						this._edgeCount[block.id!] = count;
@@ -339,19 +339,19 @@ final class BlockDb {
 		if (styleAttributes == null) {
 			return;
 		}
-		List<String?> t7172_a = styleAttributes!.split(String.fromCharCode(44));
-		int t7173_o = 0;
-		int t7174_n = t7172_a.length;
-		for (int t7175_i = 0; t7175_i < t7174_n; t7175_i++) {
-			String attribute = t7172_a[t7173_o + t7175_i]!;
+		List<String?> t7224_a = styleAttributes!.split(String.fromCharCode(44));
+		int t7225_o = 0;
+		int t7226_n = t7224_a.length;
+		for (int t7227_i = 0; t7227_i < t7226_n; t7227_i++) {
+			String attribute = t7224_a[t7225_o + t7227_i]!;
 			{
 				int semicolon = attribute.indexOf(String.fromCharCode(59));
-				Uint16List t7176_a = chars((semicolon < 0) ? attribute : StringRemove.removeStringIntInt(attribute, semicolon, 1));
-				int t7180_p = StateLexer.trim(t7176_a, 0, t7176_a.length);
-				Uint16List t7177_a = t7176_a;
-				int t7178_o = t7180_p ~/ 67108864;
-				int t7179_n = t7180_p % 67108864;
-				String fixedAttribute = String.fromCharCodes(t7177_a, t7178_o, t7178_o + t7179_n);
+				Uint16List t7228_a = chars((semicolon < 0) ? attribute : StringRemove.removeStringIntInt(attribute, semicolon, 1));
+				int t7232_p = StateLexer.trim(t7228_a, 0, t7228_a.length);
+				Uint16List t7229_a = t7228_a;
+				int t7230_o = t7232_p ~/ 67108864;
+				int t7231_n = t7232_p % 67108864;
+				String fixedAttribute = String.fromCharCodes(t7229_a, t7230_o, t7230_o + t7231_n);
 				if (attribute.contains("color")) {
 					found[0]!.textStyles.add(BlockDb.replaceFirst(BlockDb.replaceFirst(fixedAttribute, "fill", "bgFill"), "color", "fill"));
 				}
@@ -366,24 +366,24 @@ final class BlockDb {
 	}
 
 	void setCssClass(String itemIds, String className) {
-		List<String?> t7181_a = itemIds.split(String.fromCharCode(44));
-		int t7182_o = 0;
-		int t7183_n = t7181_a.length;
-		for (int t7184_i = 0; t7184_i < t7183_n; t7184_i++) {
-			String id = t7181_a[t7182_o + t7184_i]!;
+		List<String?> t7233_a = itemIds.split(String.fromCharCode(44));
+		int t7234_o = 0;
+		int t7235_n = t7233_a.length;
+		for (int t7236_i = 0; t7236_i < t7235_n; t7236_i++) {
+			String id = t7233_a[t7234_o + t7236_i]!;
 			{
 				BlockDbBlock? found = this.block(id);
 				if (found == null) {
-					int t7188_p = StateLexer.trim(chars(id), 0, id.length);
-					Uint16List t7185_a = chars(id);
-					int t7186_o = t7188_p ~/ 67108864;
-					int t7187_n = t7188_p % 67108864;
-					String trimmed = String.fromCharCodes(t7185_a, t7186_o, t7186_o + t7187_n);
-					BlockDbBlock t7189_new = BlockDbBlock();
-					t7189_new.id = trimmed;
-					t7189_new.type = "na";
-					t7189_new.children = <BlockDbBlock>[];
-					found = t7189_new;
+					int t7240_p = StateLexer.trim(chars(id), 0, id.length);
+					Uint16List t7237_a = chars(id);
+					int t7238_o = t7240_p ~/ 67108864;
+					int t7239_n = t7240_p % 67108864;
+					String trimmed = String.fromCharCodes(t7237_a, t7238_o, t7238_o + t7239_n);
+					BlockDbBlock t7241_new = BlockDbBlock();
+					t7241_new.id = trimmed;
+					t7241_new.type = "na";
+					t7241_new.children = <BlockDbBlock>[];
+					found = t7241_new;
 					this._blocks[trimmed] = found!;
 				}
 				(found!.classes = found!.classes ?? (<String>[])).add(className);

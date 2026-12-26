@@ -11,11 +11,11 @@ final class TimelineLexer {
 	bool _done = false;
 
 	TimelineLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t15831_o = text_o;
-		int t15832_n = text_n;
+		int t16000_o = text_o;
+		int t16001_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t15831_o;
-		this._text_n = t15832_n;
+		this._text_o = t16000_o;
+		this._text_n = t16001_n;
 		this._conditions = PooledBytes.ofInt(4);
 		this._conditions.add(0);
 	}
@@ -72,8 +72,8 @@ final class TimelineLexer {
 			if (this._at >= this._text_n) {
 				this._done = true;
 			}
-			int t15835_s;
-			TimelineToken token = ((t15835_s = this.condition) == 0) ? this.initialRule() : ((t15835_s == 1) ? this.lineValue(9) : ((t15835_s == 2) ? this.lineValue(11) : this.multilineRule()));
+			int t16004_s;
+			TimelineToken token = ((t16004_s = this.condition) == 0) ? this.initialRule() : ((t16004_s == 1) ? this.lineValue(9) : ((t16004_s == 2) ? this.lineValue(11) : this.multilineRule()));
 			if (token.kind != 2) {
 				return token;
 			}
@@ -122,8 +122,8 @@ final class TimelineLexer {
 		}
 		if (GanttLexer.isKeyword(text_a, text_o, text_n, at, "timeline")) {
 			int direction = at + "timeline".length;
-			int t15836_p;
-			while ((direction < text_n) && (((t15836_p = text_a[text_o + direction]) == 32) || (t15836_p == 9))) {
+			int t16005_p;
+			while ((direction < text_n) && (((t16005_p = text_a[text_o + direction]) == 32) || (t16005_p == 9))) {
 				direction++;
 			}
 			if (direction > (at + "timeline".length)) {
@@ -161,8 +161,8 @@ final class TimelineLexer {
 		}
 		if (GanttLexer.isKeyword(text_a, text_o, text_n, at, "section") && PreambleParser.isSpace(this.at(at + 7))) {
 			int end = at + 8;
-			int t15837_p;
-			while ((end < text_n) && (!(((t15837_p = text_a[text_o + end]) == 58) || (t15837_p == 10)))) {
+			int t16006_p;
+			while ((end < text_n) && (!(((t16006_p = text_a[text_o + end]) == 58) || (t16006_p == 10)))) {
 				end++;
 			}
 			if (end > (at + 8)) {
@@ -170,12 +170,12 @@ final class TimelineLexer {
 			}
 		}
 		if (c == 58) {
-			int t15838_p = 0;
-			return ((PreambleParser.isSpace(next) && ((identical(t15838_p = this.eventEnd(at + 2), t15838_p)) || true)) && (t15838_p > (at + 2))) ? this.take(14, t15838_p - at) : this.take(16, 1);
+			int t16007_p = 0;
+			return ((PreambleParser.isSpace(next) && ((identical(t16007_p = this.eventEnd(at + 2), t16007_p)) || true)) && (t16007_p > (at + 2))) ? this.take(14, t16007_p - at) : this.take(16, 1);
 		}
 		int periodEnd = at;
-		int t15839_p;
-		while ((periodEnd < text_n) && (!((((t15839_p = text_a[text_o + periodEnd]) == 35) || (t15839_p == 58)) || (t15839_p == 10)))) {
+		int t16008_p;
+		while ((periodEnd < text_n) && (!((((t16008_p = text_a[text_o + periodEnd]) == 35) || (t16008_p == 58)) || (t16008_p == 10)))) {
 			periodEnd++;
 		}
 		return this.take(15, periodEnd - at);

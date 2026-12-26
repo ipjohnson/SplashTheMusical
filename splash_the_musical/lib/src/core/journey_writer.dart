@@ -18,18 +18,18 @@ abstract final class JourneyWriter {
 			(((((((output..write("    " ?? "")))..write("title " ?? "")))..write(title! ?? "")))..writeCharCode(10));
 		}
 		PreambleWriter.writeAccessibility(output, document, "    ");
-		List<JourneyStatement> t12907_l = document.statements;
-		int t12908_n = t12907_l.length;
-		for (int t12909_i = 0; t12909_i < t12908_n; t12909_i++) {
-			JourneyStatement statement = t12907_l[t12909_i];
+		List<JourneyStatement> t12799_l = document.statements;
+		int t12800_n = t12799_l.length;
+		for (int t12801_i = 0; t12801_i < t12800_n; t12801_i++) {
+			JourneyStatement statement = t12799_l[t12801_i];
 			{
 				(output..write("    " ?? ""));
 				JourneySection? section = null;
 				JourneyTask? task = null;
-				JourneyStatement t12910_s = statement;
-				if ((section = t12910_s is JourneySection ? t12910_s as JourneySection : null) != null) {
+				JourneyStatement t12802_s = statement;
+				if ((section = t12802_s is JourneySection ? t12802_s as JourneySection : null) != null) {
 					(((output..write("section " ?? "")))..write(section!.name ?? ""));
-				} else if ((task = t12910_s is JourneyTask ? t12910_s as JourneyTask : null) != null) {
+				} else if ((task = t12802_s is JourneyTask ? t12802_s as JourneyTask : null) != null) {
 					(((((output..write(task!.name ?? "")))..write(": " ?? "")))..write(task!.score ?? ""));
 					if (task!.people.length > 0) {
 						StringBuilderMembers.appendJoinStringBuilderStringIEnumerable((output..write(": " ?? "")), ", ", task!.people);

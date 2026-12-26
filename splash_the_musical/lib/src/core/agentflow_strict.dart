@@ -5,13 +5,13 @@ part of '../../core.dart';
 abstract final class AgentflowStrict {
 
 	static AgentflowDocument strip(AgentflowDocument document, StrictStyler styler) {
-		AgentflowDocument t6513_new = AgentflowDocument();
-		t6513_new.direction = document.direction;
-		AgentflowDocument copy = document.copyPreambleTo<AgentflowDocument>(t6513_new);
-		List<AgentflowClass> t6514_l = document.classes;
-		int t6515_n = t6514_l.length;
-		for (int t6516_i = 0; t6516_i < t6515_n; t6516_i++) {
-			AgentflowClass definition = t6514_l[t6516_i];
+		AgentflowDocument t6565_new = AgentflowDocument();
+		t6565_new.direction = document.direction;
+		AgentflowDocument copy = document.copyPreambleTo<AgentflowDocument>(t6565_new);
+		List<AgentflowClass> t6566_l = document.classes;
+		int t6567_n = t6566_l.length;
+		for (int t6568_i = 0; t6568_i < t6567_n; t6568_i++) {
+			AgentflowClass definition = t6566_l[t6568_i];
 			{
 				styler.drop("classDef ${definition.id}");
 			}
@@ -20,10 +20,10 @@ abstract final class AgentflowStrict {
 			styler.drop("linkStyle default");
 		}
 		listAddRange(copy.globalNodes, document.globalNodes);
-		List<AgentflowNode> t6517_l = document.nodes;
-		int t6518_n = t6517_l.length;
-		for (int t6519_i = 0; t6519_i < t6518_n; t6519_i++) {
-			AgentflowNode node = t6517_l[t6519_i];
+		List<AgentflowNode> t6569_l = document.nodes;
+		int t6570_n = t6569_l.length;
+		for (int t6571_i = 0; t6571_i < t6570_n; t6571_i++) {
+			AgentflowNode node = t6569_l[t6571_i];
 			{
 				copy.nodes.add(AgentflowStrict.node(node, styler));
 			}
@@ -31,10 +31,10 @@ abstract final class AgentflowStrict {
 		for (int i = 0; i < document.edges.length; i++) {
 			copy.edges.add(AgentflowStrict.edge(document.edges[i], i, styler));
 		}
-		List<AgentflowFlow> t6520_l = document.flows;
-		int t6521_n = t6520_l.length;
-		for (int t6522_i = 0; t6522_i < t6521_n; t6522_i++) {
-			AgentflowFlow flow = t6520_l[t6522_i];
+		List<AgentflowFlow> t6572_l = document.flows;
+		int t6573_n = t6572_l.length;
+		for (int t6574_i = 0; t6574_i < t6573_n; t6574_i++) {
+			AgentflowFlow flow = t6572_l[t6574_i];
 			{
 				List<String> classes = styler.classes(flow.classes, flow.id)!;
 				if (identical(classes, flow.classes)) {
@@ -62,17 +62,17 @@ abstract final class AgentflowStrict {
 		if ((node.styles.length == 0) && (identical(classes, node.classes))) {
 			return node;
 		}
-		AgentflowNode t6523_new = AgentflowNode(node.id);
-		t6523_new.label = node.label;
-		t6523_new.labelType = node.labelType;
-		t6523_new.shape = node.shape;
-		t6523_new.isConnector = node.isConnector;
-		t6523_new.metadata = node.metadata;
-		t6523_new.classes = classes;
-		t6523_new.link = node.link;
-		t6523_new.linkTarget = node.linkTarget;
-		t6523_new.tooltip = node.tooltip;
-		return t6523_new;
+		AgentflowNode t6575_new = AgentflowNode(node.id);
+		t6575_new.label = node.label;
+		t6575_new.labelType = node.labelType;
+		t6575_new.shape = node.shape;
+		t6575_new.isConnector = node.isConnector;
+		t6575_new.metadata = node.metadata;
+		t6575_new.classes = classes;
+		t6575_new.link = node.link;
+		t6575_new.linkTarget = node.linkTarget;
+		t6575_new.tooltip = node.tooltip;
+		return t6575_new;
 	}
 
 	static AgentflowEdge edge(AgentflowEdge edge, int index, StrictStyler styler) {
@@ -83,15 +83,15 @@ abstract final class AgentflowStrict {
 		if ((edge.styles == null) && (identical(classes, edge.classes))) {
 			return edge;
 		}
-		AgentflowEdge t6524_new = AgentflowEdge(edge.start, edge.end, edge.id);
-		t6524_new.isUserDefinedId = edge.isUserDefinedId;
-		t6524_new.kind = edge.kind;
-		t6524_new.length = edge.length;
-		t6524_new.label = edge.label;
-		t6524_new.labelType = edge.labelType;
-		t6524_new.metadata = edge.metadata;
-		t6524_new.classes = classes;
-		t6524_new.interpolate = edge.interpolate;
-		return t6524_new;
+		AgentflowEdge t6576_new = AgentflowEdge(edge.start, edge.end, edge.id);
+		t6576_new.isUserDefinedId = edge.isUserDefinedId;
+		t6576_new.kind = edge.kind;
+		t6576_new.length = edge.length;
+		t6576_new.label = edge.label;
+		t6576_new.labelType = edge.labelType;
+		t6576_new.metadata = edge.metadata;
+		t6576_new.classes = classes;
+		t6576_new.interpolate = edge.interpolate;
+		return t6576_new;
 	}
 }

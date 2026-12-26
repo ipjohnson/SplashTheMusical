@@ -49,15 +49,15 @@ abstract final class C4Writer {
 		} else if (C4Writer.isTrimmedLine(description)) {
 			(((((output..write("  accDescr: " ?? "")))..write(description ?? "")))..writeCharCode(10));
 		} else {
-			bool t7852_b = description.length > 0;
-			if (t7852_b) {
-				int t7851_p = StateLexer.trim(chars(description), 0, description.length);
-				Uint16List t7848_a = chars(description);
-				int t7849_o = t7851_p ~/ 67108864;
-				int t7850_n = t7851_p % 67108864;
-				t7852_b = t7850_n == description.length;
+			bool t7904_b = description.length > 0;
+			if (t7904_b) {
+				int t7903_p = StateLexer.trim(chars(description), 0, description.length);
+				Uint16List t7900_a = chars(description);
+				int t7901_o = t7903_p ~/ 67108864;
+				int t7902_n = t7903_p % 67108864;
+				t7904_b = t7902_n == description.length;
 			}
-			if (t7852_b && (!description.contains(String.fromCharCode(125)))) {
+			if (t7904_b && (!description.contains(String.fromCharCode(125)))) {
 				(((((output..write("  accDescr {\n" ?? "")))..write(description ?? "")))..write("\n  }\n" ?? ""));
 			} else {
 				throw ArgumentError("ArgumentException");
@@ -66,10 +66,10 @@ abstract final class C4Writer {
 	}
 
 	static void writeStatements(List<C4Statement> statements, StringBuffer output, int depth) {
-		List<C4Statement> t7853_l = statements;
-		int t7854_n = t7853_l.length;
-		for (int t7855_i = 0; t7855_i < t7854_n; t7855_i++) {
-			C4Statement statement = t7853_l[t7855_i];
+		List<C4Statement> t7905_l = statements;
+		int t7906_n = t7905_l.length;
+		for (int t7907_i = 0; t7907_i < t7906_n; t7907_i++) {
+			C4Statement statement = t7905_l[t7907_i];
 			{
 				if (statement == null) {
 					throw ArgumentError("ArgumentNullException: statement");
@@ -114,8 +114,8 @@ abstract final class C4Writer {
 			} else if (!argument.value.contains(String.fromCharCode(34))) {
 				((((output..writeCharCode(34))..write(argument.value ?? "")))..writeCharCode(34));
 			} else {
-				int t7857_p = 0;
-				if (((i < (arguments_.length - 1)) && (!argument.value.contains(String.fromCharCode(44)))) && (!((((t7857_p = argument.value.codeUnitAt(0)) == 34) || (t7857_p == 36)) || (t7857_p == 41)))) {
+				int t7909_p = 0;
+				if (((i < (arguments_.length - 1)) && (!argument.value.contains(String.fromCharCode(44)))) && (!((((t7909_p = argument.value.codeUnitAt(0)) == 34) || (t7909_p == 36)) || (t7909_p == 41)))) {
 					(output..write(argument.value ?? ""));
 				} else {
 					throw ArgumentError("ArgumentException");
@@ -126,11 +126,11 @@ abstract final class C4Writer {
 	}
 
 	static void checkTrimmed(String value) {
-		int t7861_p = StateLexer.trim(chars(value), 0, value.length);
-		Uint16List t7858_a = chars(value);
-		int t7859_o = t7861_p ~/ 67108864;
-		int t7860_n = t7861_p % 67108864;
-		if (t7860_n != value.length) {
+		int t7913_p = StateLexer.trim(chars(value), 0, value.length);
+		Uint16List t7910_a = chars(value);
+		int t7911_o = t7913_p ~/ 67108864;
+		int t7912_n = t7913_p % 67108864;
+		if (t7912_n != value.length) {
 			throw ArgumentError("ArgumentException");
 		}
 	}
@@ -158,15 +158,15 @@ abstract final class C4Writer {
 	}
 
 	static bool isTrimmedLine(String text) {
-		bool t7866_b = (text.length > 0) && (!text.contains(String.fromCharCode(10)));
-		if (t7866_b) {
-			int t7865_p = StateLexer.trim(chars(text), 0, text.length);
-			Uint16List t7862_a = chars(text);
-			int t7863_o = t7865_p ~/ 67108864;
-			int t7864_n = t7865_p % 67108864;
-			t7866_b = t7864_n == text.length;
+		bool t7918_b = (text.length > 0) && (!text.contains(String.fromCharCode(10)));
+		if (t7918_b) {
+			int t7917_p = StateLexer.trim(chars(text), 0, text.length);
+			Uint16List t7914_a = chars(text);
+			int t7915_o = t7917_p ~/ 67108864;
+			int t7916_n = t7917_p % 67108864;
+			t7918_b = t7916_n == text.length;
 		}
-		return t7866_b;
+		return t7918_b;
 	}
 
 	static void checkPrepared(String text) {
@@ -174,11 +174,11 @@ abstract final class C4Writer {
 		PooledChars restored = PooledChars.ofInt(text.length + 16);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t7871_p = prepared.asSpan();
-			Uint16List t7868_a = prepared._items ?? emptyU16;
-			int t7869_o = t7871_p ~/ 67108864;
-			int t7870_n = t7871_p % 67108864;
-			FlowchartText.restore(t7868_a, t7869_o, t7870_n, restored);
+			int t7923_p = prepared.asSpan();
+			Uint16List t7920_a = prepared._items ?? emptyU16;
+			int t7921_o = t7923_p ~/ 67108864;
+			int t7922_n = t7923_p % 67108864;
+			FlowchartText.restore(t7920_a, t7921_o, t7922_n, restored);
 			int same_p = restored.asSpan();
 			Uint16List same_a = restored._items ?? emptyU16;
 			int same_o = same_p ~/ 67108864;
@@ -209,10 +209,10 @@ abstract final class C4Writer {
 		C4Boundary? boundary = null;
 		C4Relation? relation = null;
 		C4Update? update = null;
-		int t7872_s = 0;
-		int t7873_s = 0;
-		int t7874_s = 0;
-		int t7875_s = 0;
-		return ((element = statement is C4Element ? statement as C4Element : null) != null) ? (((t7872_s = element!.kind) == 0) ? "Person" : ((t7872_s == 1) ? "Person_Ext" : ((t7872_s == 2) ? "System" : ((t7872_s == 3) ? "SystemDb" : ((t7872_s == 4) ? "SystemQueue" : ((t7872_s == 5) ? "System_Ext" : ((t7872_s == 6) ? "SystemDb_Ext" : ((t7872_s == 7) ? "SystemQueue_Ext" : ((t7872_s == 8) ? "Container" : ((t7872_s == 9) ? "ContainerDb" : ((t7872_s == 10) ? "ContainerQueue" : ((t7872_s == 11) ? "Container_Ext" : ((t7872_s == 12) ? "ContainerDb_Ext" : ((t7872_s == 13) ? "ContainerQueue_Ext" : ((t7872_s == 14) ? "Component" : ((t7872_s == 15) ? "ComponentDb" : ((t7872_s == 16) ? "ComponentQueue" : ((t7872_s == 17) ? "Component_Ext" : ((t7872_s == 18) ? "ComponentDb_Ext" : ((t7872_s == 19) ? "ComponentQueue_Ext" : (throw ArgumentError("ArgumentOutOfRangeException: statement")))))))))))))))))))))) : (((boundary = statement is C4Boundary ? statement as C4Boundary : null) != null) ? (((t7873_s = boundary!.kind) == 0) ? "Boundary" : ((t7873_s == 1) ? "Enterprise_Boundary" : ((t7873_s == 2) ? "System_Boundary" : ((t7873_s == 3) ? "Container_Boundary" : ((t7873_s == 4) ? "Deployment_Node" : ((t7873_s == 5) ? "Node" : ((t7873_s == 6) ? "Node_L" : ((t7873_s == 7) ? "Node_R" : (throw ArgumentError("ArgumentOutOfRangeException: statement")))))))))) : (((relation = statement is C4Relation ? statement as C4Relation : null) != null) ? (((t7874_s = relation!.kind) == 0) ? "Rel" : ((t7874_s == 1) ? "BiRel" : ((t7874_s == 2) ? "Rel_Up" : ((t7874_s == 3) ? "Rel_U" : ((t7874_s == 4) ? "Rel_Down" : ((t7874_s == 5) ? "Rel_D" : ((t7874_s == 6) ? "Rel_Left" : ((t7874_s == 7) ? "Rel_L" : ((t7874_s == 8) ? "Rel_Right" : ((t7874_s == 9) ? "Rel_R" : ((t7874_s == 10) ? "Rel_Back" : ((t7874_s == 11) ? "RelIndex" : (throw ArgumentError("ArgumentOutOfRangeException: statement")))))))))))))) : (((update = statement is C4Update ? statement as C4Update : null) != null) ? (((t7875_s = update!.kind) == 0) ? "UpdateElementStyle" : ((t7875_s == 1) ? "UpdateRelStyle" : ((t7875_s == 2) ? "UpdateLayoutConfig" : (throw ArgumentError("ArgumentOutOfRangeException: statement"))))) : (throw ArgumentError("ArgumentException")))));
+		int t7924_s = 0;
+		int t7925_s = 0;
+		int t7926_s = 0;
+		int t7927_s = 0;
+		return ((element = statement is C4Element ? statement as C4Element : null) != null) ? (((t7924_s = element!.kind) == 0) ? "Person" : ((t7924_s == 1) ? "Person_Ext" : ((t7924_s == 2) ? "System" : ((t7924_s == 3) ? "SystemDb" : ((t7924_s == 4) ? "SystemQueue" : ((t7924_s == 5) ? "System_Ext" : ((t7924_s == 6) ? "SystemDb_Ext" : ((t7924_s == 7) ? "SystemQueue_Ext" : ((t7924_s == 8) ? "Container" : ((t7924_s == 9) ? "ContainerDb" : ((t7924_s == 10) ? "ContainerQueue" : ((t7924_s == 11) ? "Container_Ext" : ((t7924_s == 12) ? "ContainerDb_Ext" : ((t7924_s == 13) ? "ContainerQueue_Ext" : ((t7924_s == 14) ? "Component" : ((t7924_s == 15) ? "ComponentDb" : ((t7924_s == 16) ? "ComponentQueue" : ((t7924_s == 17) ? "Component_Ext" : ((t7924_s == 18) ? "ComponentDb_Ext" : ((t7924_s == 19) ? "ComponentQueue_Ext" : (throw ArgumentError("ArgumentOutOfRangeException: statement")))))))))))))))))))))) : (((boundary = statement is C4Boundary ? statement as C4Boundary : null) != null) ? (((t7925_s = boundary!.kind) == 0) ? "Boundary" : ((t7925_s == 1) ? "Enterprise_Boundary" : ((t7925_s == 2) ? "System_Boundary" : ((t7925_s == 3) ? "Container_Boundary" : ((t7925_s == 4) ? "Deployment_Node" : ((t7925_s == 5) ? "Node" : ((t7925_s == 6) ? "Node_L" : ((t7925_s == 7) ? "Node_R" : (throw ArgumentError("ArgumentOutOfRangeException: statement")))))))))) : (((relation = statement is C4Relation ? statement as C4Relation : null) != null) ? (((t7926_s = relation!.kind) == 0) ? "Rel" : ((t7926_s == 1) ? "BiRel" : ((t7926_s == 2) ? "Rel_Up" : ((t7926_s == 3) ? "Rel_U" : ((t7926_s == 4) ? "Rel_Down" : ((t7926_s == 5) ? "Rel_D" : ((t7926_s == 6) ? "Rel_Left" : ((t7926_s == 7) ? "Rel_L" : ((t7926_s == 8) ? "Rel_Right" : ((t7926_s == 9) ? "Rel_R" : ((t7926_s == 10) ? "Rel_Back" : ((t7926_s == 11) ? "RelIndex" : (throw ArgumentError("ArgumentOutOfRangeException: statement")))))))))))))) : (((update = statement is C4Update ? statement as C4Update : null) != null) ? (((t7927_s = update!.kind) == 0) ? "UpdateElementStyle" : ((t7927_s == 1) ? "UpdateRelStyle" : ((t7927_s == 2) ? "UpdateLayoutConfig" : (throw ArgumentError("ArgumentOutOfRangeException: statement"))))) : (throw ArgumentError("ArgumentException")))));
 	}
 }

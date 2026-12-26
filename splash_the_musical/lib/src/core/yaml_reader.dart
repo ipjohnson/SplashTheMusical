@@ -15,19 +15,31 @@ final class YamlReader {
 	Checkpoint _checkpoint = Checkpoint();
 	YamlSpans? _spans = null;
 	bool _plainText = false;
+	YamlAnchors? _anchors = null;
+	bool _documents = false;
+	int _maxElements = 0;
 	SourceCursor _cursor = SourceCursor();
 	bool _failed = false;
 	YamlSpan _lastSpan = YamlSpan();
+	Map<String, YamlAnchor>? _names = null;
+	YamlMark? _lastMark = null;
+	int _document = 0;
+	int _deepest = 0;
+	int _nodes = 0;
+	int _repeated = 0;
 
-	YamlReader.ofCharSpanListIntIntIntCheckpointYamlSpansBool(Uint16List source_a, int source_o, int source_n, List<MermaidDiagnostic> diagnostics, int maxDepth, int firstLine, int firstColumn, Checkpoint checkpoint, YamlSpans? spans, bool plainText) {
+	YamlReader.ofCharSpanListResourceLimitsIntIntCheckpointYamlSpansBoolYamlAnchorsBool(Uint16List source_a, int source_o, int source_n, List<MermaidDiagnostic> diagnostics, ResourceLimits limits, int firstLine, int firstColumn, Checkpoint checkpoint, YamlSpans? spans, bool plainText, YamlAnchors? anchors, bool documents) {
 		this._cursor = SourceCursor.ofCharSpan(source_a, source_o, source_n);
 		this._diagnostics = diagnostics;
-		this._maxDepth = maxDepth;
+		this._maxDepth = limits.maxRecursionDepth;
+		this._maxElements = limits.maxElements;
 		this._firstLine = firstLine;
 		this._firstColumn = firstColumn;
 		this._checkpoint = checkpoint;
 		this._spans = spans;
 		this._plainText = plainText;
+		this._anchors = anchors;
+		this._documents = documents;
 	}
 
 	YamlReader();
@@ -40,18 +52,32 @@ final class YamlReader {
 		this._checkpoint = other._checkpoint;
 		this._spans = other._spans;
 		this._plainText = other._plainText;
+		this._anchors = other._anchors;
+		this._documents = other._documents;
+		this._maxElements = other._maxElements;
 		this._cursor = other._cursor.copy();
 		this._failed = other._failed;
 		this._lastSpan = other._lastSpan;
+		this._names = other._names;
+		this._lastMark = other._lastMark;
+		this._document = other._document;
+		this._deepest = other._deepest;
+		this._nodes = other._nodes;
+		this._repeated = other._repeated;
 	}
 
 	YamlReader copy() {
 		return YamlReader._copy(this);
 	}
 
-	static MermaidValue? read(Uint16List source_a, int source_o, int source_n, List<MermaidDiagnostic> diagnostics, ResourceLimits? limits, int firstLine, int firstColumn, Checkpoint checkpoint, YamlSpans? spans, bool plainText) {
-		YamlReader reader = YamlReader.ofCharSpanListIntIntIntCheckpointYamlSpansBool(source_a, source_o, source_n, diagnostics, (limits ?? ResourceLimits.default_).maxRecursionDepth, firstLine, firstColumn, checkpoint, spans, plainText);
+	static MermaidValue? read(Uint16List source_a, int source_o, int source_n, List<MermaidDiagnostic> diagnostics, ResourceLimits? limits, int firstLine, int firstColumn, Checkpoint checkpoint, YamlSpans? spans, bool plainText, YamlAnchors? anchors) {
+		YamlReader reader = YamlReader.ofCharSpanListResourceLimitsIntIntCheckpointYamlSpansBoolYamlAnchorsBool(source_a, source_o, source_n, diagnostics, limits ?? ResourceLimits.default_, firstLine, firstColumn, checkpoint, spans, plainText, anchors, false);
 		return reader.readDocument();
+	}
+
+	static List<MermaidValue>? readDocuments(Uint16List source_a, int source_o, int source_n, List<MermaidDiagnostic> diagnostics, ResourceLimits? limits, int firstLine, int firstColumn, Checkpoint checkpoint, YamlSpans? spans, bool plainText, YamlAnchors? anchors) {
+		YamlReader reader = YamlReader.ofCharSpanListResourceLimitsIntIntCheckpointYamlSpansBoolYamlAnchorsBool(source_a, source_o, source_n, diagnostics, limits ?? ResourceLimits.default_, firstLine, firstColumn, checkpoint, spans, plainText, anchors, true);
+		return reader.readStream();
 	}
 
 	int get current {
@@ -63,16 +89,11 @@ final class YamlReader {
 	}
 
 	MermaidValue? readDocument() {
+		this.startDocument();
 		if (!this.skipBlankLines(true)) {
 			return this._failed ? null : MermaidValue.null_;
 		}
-		if ((this.current == 37) && (this._cursor.column == 1)) {
-			return this.fail("YAML directives are not supported.", this.restOfLine());
-		}
-		if (this.indentHoldsATab() && (this.isSequenceEntry() || this.isMappingEntry())) {
-			return this.fail("Tabs cannot be used for indentation.", 0);
-		}
-		MermaidValue? value = this.parseBlockNode(-1, 0);
+		MermaidValue? value = this.parseBareDocument();
 		if ((!this._failed) && (!this._cursor.isAtEnd)) {
 			this.failUnexpected("Unexpected content after the document.");
 		}
@@ -82,9 +103,117 @@ final class YamlReader {
 		return this._failed ? null : value;
 	}
 
+	List<MermaidValue>? readStream() {
+		List<MermaidValue> documents = <MermaidValue>[];
+		while (this.skipBlankLines(true)) {
+			this.checkEntry();
+			MermaidValue? value;
+			if (this.isDocumentMarker() && (this.current == 46)) {
+				this._cursor.advance(3);
+				if (!this.finishLine()) {
+					return null;
+				}
+				continue;
+			}
+			this.startDocument();
+			if (this.isDocumentMarker()) {
+				this._cursor.advance(3);
+				value = this.parseExplicitDocument();
+			} else {
+				value = this.parseBareDocument();
+			}
+			if (value == null) {
+				return null;
+			}
+			documents.add(value!);
+			if (this._spans != null) {
+				this._spans!.addDocument(this._lastSpan);
+			}
+			if (this._cursor.isAtEnd) {
+				break;
+			}
+			if (!this.isDocumentMarker()) {
+				this.failUnexpected("Unexpected content after the document.");
+				return null;
+			}
+			if (this.current == 46) {
+				this._cursor.advance(3);
+				if (!this.finishLine()) {
+					return null;
+				}
+			}
+		}
+		return this._failed ? null : documents;
+	}
+
+	void startDocument() {
+		if (this._documents && (this._spans != null)) {
+			this._lastSpan = this.here(0);
+		}
+		if (this._anchors == null) {
+			return;
+		}
+		if (this._names == null) {
+			this._names = <String, YamlAnchor>{};
+		} else {
+			this._names!.clear();
+			this._document++;
+		}
+		this._lastMark = null;
+	}
+
+	MermaidValue? parseBareDocument() {
+		if ((this.current == 37) && (this._cursor.column == 1)) {
+			return this.fail("YAML directives are not supported.", this.restOfLine());
+		}
+		if (this.indentHoldsATab() && (this.isSequenceEntry() || this.isMappingEntry())) {
+			return this.fail("Tabs cannot be used for indentation.", 0);
+		}
+		MermaidValue? value = this.parseBlockNode(-1, 0);
+		this._lastMark = null;
+		return value;
+	}
+
+	MermaidValue? parseExplicitDocument() {
+		this._cursor.skipWhitespace();
+		MermaidValue? value;
+		int t21311_p = 0;
+		if (this._cursor.isAtEnd || ((((t21311_p = this.current) == 13) || (t21311_p == 10)) || (t21311_p == 35))) {
+			this._lastSpan = this.here(0);
+			if (!this.finishLine()) {
+				return null;
+			}
+			if (!this.skipBlankLines(true)) {
+				return this._failed ? null : MermaidValue.null_;
+			}
+			return this.isDocumentMarker() ? MermaidValue.null_ : this.parseBareDocument();
+		}
+		if ((this._anchors != null) && (this.current == 38)) {
+			value = this.parseAnchoredBlock(-1, false, 0);
+		} else if ((this._anchors != null) && (this.current == 42)) {
+			value = this.parseBlockAlias(0);
+		} else if (this.isSequenceEntry() || this.isMappingEntry()) {
+			return this.fail("A block collection cannot start on the line of '---'.", this.isSequenceEntry() ? 1 : this.restOfLine());
+		} else {
+			value = this.parseScalarLine(-1, 0);
+		}
+		this._lastMark = null;
+		return value;
+	}
+
 	MermaidValue? parseBlockNode(int parentIndent, int depth) {
 		if (this.isDocumentMarker()) {
+			if (this._documents) {
+				this._lastSpan = this.here(0);
+				return MermaidValue.null_;
+			}
 			return this.fail("Document markers are not supported.", 3);
+		}
+		if ((this._anchors != null) && (this.current == 38)) {
+			return this.parseAnchoredBlock(parentIndent, false, depth);
+		}
+		if ((this._anchors != null) && (this.current == 42)) {
+			return this.parseBlockAlias(depth);
 		}
 		if (this.isSequenceEntry()) {
 			return this.parseBlockSequence(depth);
@@ -101,6 +230,7 @@ final class YamlReader {
 		YamlSpan start = this.here(1);
 		List<MermaidValue> items = <MermaidValue>[];
 		List<YamlSpan>? spans = (this._spans == null) ? null : (<YamlSpan>[]);
+		List<YamlMark>? marks = null;
 		while (true) {
 			this.checkEntry();
 			this._cursor.advance(1);
@@ -108,6 +238,7 @@ final class YamlReader {
 			if (item == null) {
 				return null;
 			}
+			marks = this.keep(marks, items.length);
 			items.add(item!);
 			if (spans != null) {
 				spans!.add(this._lastSpan);
@@ -122,7 +253,7 @@ final class YamlReader {
 				break;
 			}
 		}
-		return this.recorded(MermaidValue.fromItems(items), spans, start);
+		return this.recorded(MermaidValue.fromItems(items), spans, marks, start);
 	}
 
 	MermaidValue? parseBlockMapping(int depth) {
@@ -131,11 +262,12 @@ final class YamlReader {
 		YamlSpan start = this.here(1);
 		Map<String, MermaidValue> entries = <String, MermaidValue>{};
 		List<YamlSpan>? spans = (this._spans == null) ? null : (<YamlSpan>[]);
+		List<YamlMark>? marks = null;
 		while (true) {
 			this.checkEntry();
-			(int, int) t20384_t = this.position();
-			int line = t20384_t.$1;
-			int column = t20384_t.$2;
+			(int, int) t21312_t = this.position();
+			int line = t21312_t.$1;
+			int column = t21312_t.$2;
 			int keyStart = this._cursor.position;
 			String? key = this.readMappingKey();
 			if (key == null) {
@@ -147,6 +279,7 @@ final class YamlReader {
 			if (value == null) {
 				return null;
 			}
+			marks = this.keep(marks, entries.length);
 			if (!dictionaryTryAdd(entries, key!, value!)) {
 				return this.failAt(line, column, "Duplicate mapping key '${key!}'.", keyLength);
 			}
@@ -156,23 +289,30 @@ final class YamlReader {
 			if (spans != null) {
 				spans!.add(this._lastSpan);
 			}
-			if (this._cursor.isAtEnd || (this.indent < indent)) {
+			if ((this._cursor.isAtEnd || (this.indent < indent)) || (this._documents && this.isDocumentMarker())) {
 				break;
 			}
 			if (this.indent > indent) {
 				return this.fail("Bad indentation of a mapping entry.", 0);
 			}
 			if (!this.isMappingEntry()) {
-				return this.failUnexpected("Expected a mapping entry.");
+				int t21313_p = 0;
+				return ((this._anchors != null) && (((t21313_p = this.current) == 38) || (t21313_p == 42))) ? this.failKeyMark() : this.failUnexpected("Expected a mapping entry.");
 			}
 		}
-		return this.recorded(MermaidValue.fromEntries(entries), spans, start);
+		return this.recorded(MermaidValue.fromEntries(entries), spans, marks, start);
 	}
 
 	MermaidValue? parseEntryValue(int parentIndent, bool sameIndentSequence, bool compact, int depth) {
 		this._cursor.skipWhitespace();
-		int t20385_p = 0;
-		if (this._cursor.isAtEnd || ((((t20385_p = this.current) == 13) || (t20385_p == 10)) || (t20385_p == 35))) {
+		if ((this._anchors != null) && (this.current == 38)) {
+			return this.parseAnchoredBlock(parentIndent, sameIndentSequence, depth);
+		}
+		if ((this._anchors != null) && (this.current == 42)) {
+			return this.parseBlockAlias(depth);
+		}
+		int t21314_p = 0;
+		if (this._cursor.isAtEnd || ((((t21314_p = this.current) == 13) || (t21314_p == 10)) || (t21314_p == 35))) {
 			this._lastSpan = this.here(0);
 			if (!this.finishLine()) {
 				return null;
@@ -194,16 +334,194 @@ final class YamlReader {
 		return this.parseScalarLine(parentIndent, depth);
 	}
 
+	MermaidValue? parseAnchoredBlock(int parentIndent, bool sameIndentSequence, int depth) {
+		YamlAnchor? anchor = this.readAnchor();
+		if (anchor == null) {
+			return null;
+		}
+		this._cursor.skipWhitespace();
+		if (this.failMarkAfterAnchor()) {
+			return null;
+		}
+		int t21315_p = 0;
+		bool below = this._cursor.isAtEnd || ((((t21315_p = this.current) == 13) || (t21315_p == 10)) || (t21315_p == 35));
+		if ((!below) && this.isSequenceEntry()) {
+			return this.fail("A block sequence cannot start on the line of its anchor.", 1);
+		}
+		if ((!below) && this.isMappingEntry()) {
+			return this.failAt(anchor!.span.line, anchor!.span.column, "Anchors on mapping keys are not supported.", anchor!.span.length);
+		}
+		(int, int) t21316_t = this.open(anchor!, depth);
+		int nodes = t21316_t.$1;
+		int deepest = t21316_t.$2;
+		MermaidValue? value = below ? this.parseEntryValue(parentIndent, sameIndentSequence, false, depth) : this.parseScalarLine(parentIndent, depth);
+		if (value == null) {
+			return null;
+		}
+		if (this._lastMark != null) {
+			return this.failAt(this._lastMark!.span.line, this._lastMark!.span.column, (this._lastMark! is YamlAlias) ? "An alias cannot have an anchor." : "A node cannot have two anchors.", this._lastMark!.span.length);
+		}
+		return this.close(anchor!, value!, nodes, deepest, depth);
+	}
+
+	MermaidValue? parseAnchoredInline(int depth, bool flow) {
+		YamlAnchor? anchor = this.readAnchor();
+		if (anchor == null) {
+			return null;
+		}
+		if (flow) {
+			this.skipFlowSpace();
+		} else {
+			this._cursor.skipWhitespace();
+		}
+		if (this.failMarkAfterAnchor()) {
+			return null;
+		}
+		(int, int) t21318_t = this.open(anchor!, depth);
+		int nodes = t21318_t.$1;
+		int deepest = t21318_t.$2;
+		MermaidValue? value = MermaidValue.null_;
+		int t21319_p = 0;
+		if ((!this._cursor.isAtEnd) && (!(((((((t21319_p = this.current) == 44) || (t21319_p == 93)) || (t21319_p == 125)) || (t21319_p == 13)) || (t21319_p == 10)) || (t21319_p == 35)))) {
+			value = this.parseInlineNode(depth, flow);
+			if (value == null) {
+				return null;
+			}
+		}
+		return this.close(anchor!, value!, nodes, deepest, depth);
+	}
+
+	bool failMarkAfterAnchor() {
+		int t21320_s = this.current;
+		if (t21320_s == 38) {
+			this.fail("A node cannot have two anchors.", this.nameLength());
+			return true;
+		} else if (t21320_s == 42) {
+			this.fail("An alias cannot have an anchor.", this.nameLength());
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+	YamlAnchor? readAnchor() {
+		(int, int) t21321_t = this.position();
+		int line = t21321_t.$1;
+		int column = t21321_t.$2;
+		int length = this.nameLength();
+		if (length == 1) {
+			this.fail("An anchor needs a name.", 1);
+			return null;
+		}
+		int t21325_p = this._cursor.remaining;
+		Uint16List t21322_a = this._cursor.source_a;
+		int t21323_o = t21325_p ~/ 67108864;
+		int t21324_n = t21325_p % 67108864;
+		YamlAnchor anchor = YamlAnchor(String.fromCharCodes(t21322_a, t21323_o + 1, (t21323_o + 1) + (length - 1)), this._document, YamlSpan.ofIntIntInt(line, column, length));
+		this._cursor.advance(length);
+		this._anchors!.addYamlAnchor(anchor);
+		return anchor;
+	}
+
+	(int, int) open(YamlAnchor anchor, int depth) {
+		this._names![anchor.name] = anchor;
+		int saved_1 = this._nodes;
+		int saved_2 = this._deepest;
+		this._deepest = depth;
+		return (saved_1, saved_2);
+	}
+
+	MermaidValue close(YamlAnchor anchor, MermaidValue value, int nodes, int deepest, int depth) {
+		anchor.node = value;
+		anchor.size = (this._nodes - nodes) + 1;
+		anchor.height = this._deepest - depth;
+		this._deepest = math.max(deepest, this._deepest);
+		this._names![anchor.name] = anchor;
+		this._lastMark = anchor;
+		return value;
+	}
+
+	MermaidValue? parseBlockAlias(int depth) {
+		YamlAlias? alias = this.readAlias(depth);
+		if (alias == null) {
+			return null;
+		}
+		this._cursor.skipWhitespace();
+		if ((this.current == 58) && YamlReader.isSpaceOrEnd(this._cursor.peek(1))) {
+			return this.failAt(alias!.span.line, alias!.span.column, "Aliases as mapping keys are not supported.", alias!.span.length);
+		}
+		if (!this.finishLine()) {
+			return null;
+		}
+		return (this.skipBlankLines(false) || (!this._failed)) ? alias!.anchor.node : null;
+	}
+
+	YamlAlias? readAlias(int depth) {
+		(int, int) t21326_t = this.position();
+		int line = t21326_t.$1;
+		int column = t21326_t.$2;
+		int length = this.nameLength();
+		YamlSpan span = this.here(length);
+		if (length == 1) {
+			this.fail("An alias needs a name.", 1);
+			return null;
+		}
+		int t21330_p = this._cursor.remaining;
+		Uint16List t21327_a = this._cursor.source_a;
+		int t21328_o = t21330_p ~/ 67108864;
+		int t21329_n = t21330_p % 67108864;
+		String name = String.fromCharCodes(t21327_a, t21328_o + 1, (t21328_o + 1) + (length - 1));
+		List<YamlAnchor?> anchor = List<YamlAnchor?>.filled(1, null);
+		if (!(dictionaryTryGetValue<String, YamlAnchor>(this._names!, name, anchor, null))) {
+			this.fail("No anchor '&${name}' comes before the alias '*${name}'.", length);
+			return null;
+		}
+		if (anchor[0]!.node == null) {
+			this.fail("The alias '*${name}' is inside the node of its own anchor '&${name}'.", length);
+			return null;
+		}
+		if (anchor[0]!.height > 0) {
+			this.enter(depth + anchor[0]!.height);
+		}
+		this._repeated += anchor[0]!.size;
+		this._nodes += anchor[0]!.size - 1;
+		if (this._repeated > (this._maxElements)) {
+			throw MermaidResourceLimitException("MaxElements", this._repeated, this._maxElements, line, column);
+		}
+		this._cursor.advance(length);
+		YamlAlias alias = YamlAlias(anchor[0]!, YamlSpan.ofIntIntInt(line, column, length));
+		this._anchors!.addYamlAlias(alias);
+		this._lastSpan = span;
+		this._lastMark = alias;
+		return alias;
+	}
+
+	List<YamlMark>? keep(List<YamlMark>? marks, int index) {
+		this._nodes++;
+		if (this._lastMark == null) {
+			return marks;
+		}
+		this._lastMark!.index = index;
+		marks = marks ?? (<YamlMark>[]);
+		marks!.add(this._lastMark!);
+		this._lastMark = null;
+		return marks!;
+	}
+
+	MermaidValue? failKeyMark() {
+		return this.fail((this.current == 38) ? "Anchors on mapping keys are not supported." : "Aliases as mapping keys are not supported.", this.nameLength());
+	}
+
 	MermaidValue? parseScalarLine(int parentIndent, int depth) {
-		int t20386_p;
-		if (((t20386_p = this.current) == 124) || (t20386_p == 62)) {
+		int t21331_p;
+		if (((t21331_p = this.current) == 124) || (t21331_p == 62)) {
 			return this.parseBlockScalar(parentIndent);
 		}
-		int t20390_p = this._cursor.remaining;
-		Uint16List t20387_a = this._cursor.source_a;
-		int t20388_o = t20390_p ~/ 67108864;
-		int t20389_n = t20390_p % 67108864;
-		if (YamlReader.isPlainStart(t20387_a, t20388_o, t20389_n, false)) {
+		int t21335_p = this._cursor.remaining;
+		Uint16List t21332_a = this._cursor.source_a;
+		int t21333_o = t21335_p ~/ 67108864;
+		int t21334_n = t21335_p % 67108864;
+		if (YamlReader.isPlainStart(t21332_a, t21333_o, t21334_n, false)) {
 			return this.parsePlainLines(parentIndent);
 		}
 		MermaidValue? value = this.parseInlineValue(depth, false);
@@ -231,26 +549,26 @@ final class YamlReader {
 			int nextLine = this._cursor.line;
 			if (((((!this.skipBlankLines(false)) || comment) || (this.indent <= parentIndent)) || this.isMappingEntry()) || this.isDocumentMarker()) {
 				this._lastSpan = span;
-				MermaidValue? t20395_c;
+				MermaidValue? t21340_c;
 				if (this._failed) {
-					t20395_c = null;
+					t21340_c = null;
 				} else {
-					Uint16List t20392_a;
-					int t20393_o;
-					int t20394_n;
+					Uint16List t21337_a;
+					int t21338_o;
+					int t21339_n;
 					if (folded == null) {
-						t20392_a = first_a;
-						t20393_o = first_o;
-						t20394_n = first_n;
+						t21337_a = first_a;
+						t21338_o = first_o;
+						t21339_n = first_n;
 					} else {
-						Uint16List t20391_a = chars(folded!.toString());
-						t20392_a = t20391_a;
-						t20393_o = 0;
-						t20394_n = t20391_a.length;
+						Uint16List t21336_a = chars(folded!.toString());
+						t21337_a = t21336_a;
+						t21338_o = 0;
+						t21339_n = t21336_a.length;
 					}
-					t20395_c = this.plain(t20392_a, t20393_o, t20394_n);
+					t21340_c = this.plain(t21337_a, t21338_o, t21339_n);
 				}
-				return t20395_c;
+				return t21340_c;
 			}
 			folded = folded ?? ((StringBuffer()..write((String.fromCharCodes(first_a, first_o, first_o + first_n)) ?? "")));
 			int emptyLines = this._cursor.line - nextLine;
@@ -259,30 +577,30 @@ final class YamlReader {
 			} else {
 				StringBuilderAppend.append(folded!, 10, emptyLines);
 			}
-			(Uint16List, int, int) t20399_r = this.readPlainLine();
-			Uint16List t20396_a = t20399_r.$1;
-			int t20397_o = t20399_r.$2;
-			int t20398_n = t20399_r.$3;
-			(folded!..write((String.fromCharCodes(t20396_a, t20397_o, t20397_o + t20398_n)) ?? ""));
+			(Uint16List, int, int) t21344_r = this.readPlainLine();
+			Uint16List t21341_a = t21344_r.$1;
+			int t21342_o = t21344_r.$2;
+			int t21343_n = t21344_r.$3;
+			(folded!..write((String.fromCharCodes(t21341_a, t21342_o, t21342_o + t21343_n)) ?? ""));
 		}
 	}
 
 	(Uint16List, int, int) readPlainLine() {
-		int t20403_p = this._cursor.remaining;
-		Uint16List t20400_a = this._cursor.source_a;
-		int t20401_o = t20403_p ~/ 67108864;
-		int t20402_n = t20403_p % 67108864;
-		int t20408_p = this._cursor.remaining;
-		Uint16List t20405_a = this._cursor.source_a;
-		int t20406_o = t20408_p ~/ 67108864;
-		int t20407_n = t20408_p % 67108864;
-		int t20404_s = YamlReader.plainLength(t20405_a, t20406_o, t20407_n, false);
-		int t20409_p = CharSpan.trimEndCharSpanCharSpan(t20400_a, t20401_o, t20404_s, chars(" \t"), 0, 2);
-		int t20410_o = t20409_p ~/ 67108864;
-		int t20411_n = t20409_p % 67108864;
-		Uint16List text_a = t20400_a;
-		int text_o = t20410_o;
-		int text_n = t20411_n;
+		int t21348_p = this._cursor.remaining;
+		Uint16List t21345_a = this._cursor.source_a;
+		int t21346_o = t21348_p ~/ 67108864;
+		int t21347_n = t21348_p % 67108864;
+		int t21353_p = this._cursor.remaining;
+		Uint16List t21350_a = this._cursor.source_a;
+		int t21351_o = t21353_p ~/ 67108864;
+		int t21352_n = t21353_p % 67108864;
+		int t21349_s = YamlReader.plainLength(t21350_a, t21351_o, t21352_n, false);
+		int t21354_p = CharSpan.trimEndCharSpanCharSpan(t21345_a, t21346_o, t21349_s, chars(" \t"), 0, 2);
+		int t21355_o = t21354_p ~/ 67108864;
+		int t21356_n = t21354_p % 67108864;
+		Uint16List text_a = t21345_a;
+		int text_o = t21355_o;
+		int text_n = t21356_n;
 		this._cursor.advance(text_n);
 		return (text_a, text_o, text_n);
 	}
@@ -295,9 +613,9 @@ final class YamlReader {
 		int startLine = this._cursor.line;
 		int startOffset = this._cursor.position;
 		MermaidValue? value = this.parseInlineNode(depth, flow);
-		YamlSpan t20412_new = start.copy();
-		t20412_new.length = (this._cursor.line == startLine) ? (this._cursor.position - startOffset) : 1;
-		this._lastSpan = t20412_new;
+		YamlSpan t21357_new = start.copy();
+		t21357_new.length = (this._cursor.line == startLine) ? (this._cursor.position - startOffset) : 1;
+		this._lastSpan = t21357_new;
 		return value;
 	}
 
@@ -309,6 +627,11 @@ final class YamlReader {
 			return this.readDoubleQuoted();
 		} else if (c == 39) {
 			return this.readSingleQuoted();
+		} else if ((c == 38) && (this._anchors != null)) {
+			return this.parseAnchoredInline(depth, flow);
+		} else if ((c == 42) && (this._anchors != null)) {
+			YamlAlias? t21358_b = this.readAlias(depth);
+			return (t21358_b == null) ? null : t21358_b!.anchor.node;
 		} else if (c == 38) {
 			return this.fail("Anchors are not supported.", this.nameLength());
 		} else if ((c == 42) && CharSpan.startsWithCharSpanCharSpan(this._cursor.source_a, this._cursor.remaining ~/ 67108864, this._cursor.remaining % 67108864, chars("*]"), 0, 2)) {
@@ -320,28 +643,28 @@ final class YamlReader {
 		} else if ((c == 63) && YamlReader.isSpaceOrEnd(this._cursor.peek(1))) {
 			return this.fail("Complex mapping keys are not supported.", 1);
 		}
-		int t20416_p = this._cursor.remaining;
-		Uint16List t20413_a = this._cursor.source_a;
-		int t20414_o = t20416_p ~/ 67108864;
-		int t20415_n = t20416_p % 67108864;
-		if (!YamlReader.isPlainStart(t20413_a, t20414_o, t20415_n, flow)) {
+		int t21362_p = this._cursor.remaining;
+		Uint16List t21359_a = this._cursor.source_a;
+		int t21360_o = t21362_p ~/ 67108864;
+		int t21361_n = t21362_p % 67108864;
+		if (!YamlReader.isPlainStart(t21359_a, t21360_o, t21361_n, flow)) {
 			return this.fail("A plain scalar cannot start with '${String.fromCharCode(c)}'.", (CharSurrogate.isHighSurrogate(c) && CharSurrogate.isLowSurrogate(this._cursor.peek(1))) ? 2 : 1);
 		}
-		int t20420_p = this._cursor.remaining;
-		Uint16List t20417_a = this._cursor.source_a;
-		int t20418_o = t20420_p ~/ 67108864;
-		int t20419_n = t20420_p % 67108864;
-		int length = YamlReader.plainLength(t20417_a, t20418_o, t20419_n, flow);
-		int t20424_p = this._cursor.remaining;
-		Uint16List t20421_a = this._cursor.source_a;
-		int t20422_o = t20424_p ~/ 67108864;
-		int t20423_n = t20424_p % 67108864;
-		int t20425_p = CharSpan.trimEndCharSpanCharSpan(t20421_a, t20422_o, length, chars(" \t"), 0, 2);
-		int t20426_o = t20425_p ~/ 67108864;
-		int t20427_n = t20425_p % 67108864;
-		Uint16List text_a = t20421_a;
-		int text_o = t20426_o;
-		int text_n = t20427_n;
+		int t21366_p = this._cursor.remaining;
+		Uint16List t21363_a = this._cursor.source_a;
+		int t21364_o = t21366_p ~/ 67108864;
+		int t21365_n = t21366_p % 67108864;
+		int length = YamlReader.plainLength(t21363_a, t21364_o, t21365_n, flow);
+		int t21370_p = this._cursor.remaining;
+		Uint16List t21367_a = this._cursor.source_a;
+		int t21368_o = t21370_p ~/ 67108864;
+		int t21369_n = t21370_p % 67108864;
+		int t21371_p = CharSpan.trimEndCharSpanCharSpan(t21367_a, t21368_o, length, chars(" \t"), 0, 2);
+		int t21372_o = t21371_p ~/ 67108864;
+		int t21373_n = t21371_p % 67108864;
+		Uint16List text_a = t21367_a;
+		int text_o = t21372_o;
+		int text_n = t21373_n;
 		MermaidValue value = this.plain(text_a, text_o, text_n);
 		this._cursor.advance(text_n);
 		return value;
@@ -349,14 +672,15 @@ final class YamlReader {
 
 	MermaidValue? parseFlowCollection(int depth) {
 		this.enter(depth + 1);
-		(int, int) t20428_t = this.position();
-		int line = t20428_t.$1;
-		int column = t20428_t.$2;
+		(int, int) t21374_t = this.position();
+		int line = t21374_t.$1;
+		int column = t21374_t.$2;
 		bool mapping = this.current == 123;
 		int close = mapping ? 125 : 93;
 		List<MermaidValue>? items = mapping ? null : (<MermaidValue>[]);
 		Map<String, MermaidValue>? entries = mapping ? (<String, MermaidValue>{}) : null;
 		List<YamlSpan>? spans = (this._spans == null) ? null : (<YamlSpan>[]);
+		List<YamlMark>? marks = null;
 		this._cursor.advance(1);
 		while (true) {
 			this.checkEntry();
@@ -368,15 +692,15 @@ final class YamlReader {
 				this._cursor.advance(1);
 				break;
 			}
-			int t20432_p = this._cursor.remaining;
-			Uint16List t20429_a = this._cursor.source_a;
-			int t20430_o = t20432_p ~/ 67108864;
-			int t20431_n = t20432_p % 67108864;
-			bool plain = YamlReader.isPlainStart(t20429_a, t20430_o, t20431_n, true);
+			int t21378_p = this._cursor.remaining;
+			Uint16List t21375_a = this._cursor.source_a;
+			int t21376_o = t21378_p ~/ 67108864;
+			int t21377_n = t21378_p % 67108864;
+			bool plain = YamlReader.isPlainStart(t21375_a, t21376_o, t21377_n, true);
 			if (entries != null) {
-				(int, int) t20433_t = this.position();
-				int keyLine = t20433_t.$1;
-				int keyColumn = t20433_t.$2;
+				(int, int) t21379_t = this.position();
+				int keyLine = t21379_t.$1;
+				int keyColumn = t21379_t.$2;
 				int keyStart = this._cursor.position;
 				String? key = this.readFlowKey();
 				if (key == null) {
@@ -392,11 +716,11 @@ final class YamlReader {
 					this._cursor.advance(1);
 					this.skipFlowSpace();
 					if (((this.current != 44) && (this.current != close)) && (!this._cursor.isAtEnd)) {
-						int t20437_p = this._cursor.remaining;
-						Uint16List t20434_a = this._cursor.source_a;
-						int t20435_o = t20437_p ~/ 67108864;
-						int t20436_n = t20437_p % 67108864;
-						plain = YamlReader.isPlainStart(t20434_a, t20435_o, t20436_n, true);
+						int t21383_p = this._cursor.remaining;
+						Uint16List t21380_a = this._cursor.source_a;
+						int t21381_o = t21383_p ~/ 67108864;
+						int t21382_n = t21383_p % 67108864;
+						plain = YamlReader.isPlainStart(t21380_a, t21381_o, t21382_n, true);
 						MermaidValue? parsed = this.parseInlineValue(depth + 1, true);
 						if (parsed == null) {
 							return null;
@@ -405,6 +729,7 @@ final class YamlReader {
 						valueSpan = this._lastSpan;
 					}
 				}
+				marks = this.keep(marks, entries!.length);
 				if (!dictionaryTryAdd(entries!, key!, value)) {
 					return this.failAt(keyLine, keyColumn, "Duplicate mapping key '${key!}'.", keyLength);
 				}
@@ -421,39 +746,44 @@ final class YamlReader {
 					return null;
 				}
 				YamlSpan itemSpan = this._lastSpan;
+				YamlMark? itemMark = this._lastMark;
+				this._lastMark = null;
 				int itemEnd = this._cursor.position;
-				int t20438_p;
-				while (((t20438_p = this.current) == 32) || (t20438_p == 9)) {
+				int t21384_p;
+				while (((t21384_p = this.current) == 32) || (t21384_p == 9)) {
 					this._cursor.advance(1);
 				}
-				int t20439_p = 0;
-				if ((this.current == 58) && (((((t20439_p = this._cursor.peek(1)) == 44) || (t20439_p == 93)) || (t20439_p == 125)) || YamlReader.isSpaceOrEnd(this._cursor.peek(1)))) {
-					int t20440_p;
-					if (((t20440_p = value!.kind) == 4) || (t20440_p == 5)) {
+				int t21385_p = 0;
+				if ((this.current == 58) && (((((t21385_p = this._cursor.peek(1)) == 44) || (t21385_p == 93)) || (t21385_p == 125)) || YamlReader.isSpaceOrEnd(this._cursor.peek(1)))) {
+					int t21386_p;
+					if (((t21386_p = value!.kind) == 4) || (t21386_p == 5)) {
 						return this.fail("Complex mapping keys are not supported.", 0);
 					}
-					String t20445_c;
-					if (plain) {
-						int t20444_p = this._cursor.source;
-						Uint16List t20441_a = this._cursor.source_a;
-						int t20442_o = t20444_p ~/ 67108864;
-						int t20443_n = t20444_p % 67108864;
-						t20445_c = String.fromCharCodes(t20441_a, t20442_o + itemStart, (t20442_o + itemStart) + (itemEnd - itemStart));
-					} else {
-						t20445_c = value!.string;
+					if (itemMark != null) {
+						return this.failAt(itemMark!.span.line, itemMark!.span.column, (itemMark! is YamlAlias) ? "Aliases as mapping keys are not supported." : "Anchors on mapping keys are not supported.", itemMark!.span.length);
 					}
-					String key = t20445_c;
+					String t21391_c;
+					if (plain) {
+						int t21390_p = this._cursor.source;
+						Uint16List t21387_a = this._cursor.source_a;
+						int t21388_o = t21390_p ~/ 67108864;
+						int t21389_n = t21390_p % 67108864;
+						t21391_c = String.fromCharCodes(t21387_a, t21388_o + itemStart, (t21388_o + itemStart) + (itemEnd - itemStart));
+					} else {
+						t21391_c = value!.string;
+					}
+					String key = t21391_c;
 					this._cursor.advance(1);
 					this.skipFlowSpace();
 					MermaidValue pairValue = MermaidValue.null_;
 					YamlSpan pairSpan = this.here(0);
 					plain = false;
 					if (((this.current != 44) && (this.current != close)) && (!this._cursor.isAtEnd)) {
-						int t20449_p = this._cursor.remaining;
-						Uint16List t20446_a = this._cursor.source_a;
-						int t20447_o = t20449_p ~/ 67108864;
-						int t20448_n = t20449_p % 67108864;
-						plain = YamlReader.isPlainStart(t20446_a, t20447_o, t20448_n, true);
+						int t21395_p = this._cursor.remaining;
+						Uint16List t21392_a = this._cursor.source_a;
+						int t21393_o = t21395_p ~/ 67108864;
+						int t21394_n = t21395_p % 67108864;
+						plain = YamlReader.isPlainStart(t21392_a, t21393_o, t21394_n, true);
 						MermaidValue? parsed = this.parseInlineValue(depth + 1, true);
 						if (parsed == null) {
 							return null;
@@ -467,7 +797,13 @@ final class YamlReader {
 					if (this._spans != null) {
 						this._spans!.add(value!, <YamlSpan>[itemSpan, pairSpan]);
 					}
+					List<YamlMark>? pairMarks = this.keep(null, 0);
+					if (pairMarks != null) {
+						this._anchors!.addMermaidValueList(value!, pairMarks!);
+					}
 				}
+				this._lastMark = itemMark;
+				marks = this.keep(marks, items!.length);
 				items!.add(value!);
 				if (spans != null) {
 					spans!.add(itemSpan);
@@ -483,19 +819,19 @@ final class YamlReader {
 				continue;
 			}
 			if (plain && (this._cursor.line > lineBefore)) {
-				int t20453_p = this._cursor.remaining;
-				Uint16List t20450_a = this._cursor.source_a;
-				int t20451_o = t20453_p ~/ 67108864;
-				int t20452_n = t20453_p % 67108864;
-				int t20458_p = this._cursor.remaining;
-				Uint16List t20455_a = this._cursor.source_a;
-				int t20456_o = t20458_p ~/ 67108864;
-				int t20457_n = t20458_p % 67108864;
-				int t20454_s = YamlReader.plainLength(t20455_a, t20456_o, t20457_n, true);
-				int t20459_p = CharSpan.trimEndCharSpanCharSpan(t20450_a, t20451_o, t20454_s, chars(" \t"), 0, 2);
-				int t20460_o = t20459_p ~/ 67108864;
-				int t20461_n = t20459_p % 67108864;
-				return this.fail("Plain scalars that continue on the next line are not supported.", t20461_n);
+				int t21399_p = this._cursor.remaining;
+				Uint16List t21396_a = this._cursor.source_a;
+				int t21397_o = t21399_p ~/ 67108864;
+				int t21398_n = t21399_p % 67108864;
+				int t21404_p = this._cursor.remaining;
+				Uint16List t21401_a = this._cursor.source_a;
+				int t21402_o = t21404_p ~/ 67108864;
+				int t21403_n = t21404_p % 67108864;
+				int t21400_s = YamlReader.plainLength(t21401_a, t21402_o, t21403_n, true);
+				int t21405_p = CharSpan.trimEndCharSpanCharSpan(t21396_a, t21397_o, t21400_s, chars(" \t"), 0, 2);
+				int t21406_o = t21405_p ~/ 67108864;
+				int t21407_n = t21405_p % 67108864;
+				return this.fail("Plain scalars that continue on the next line are not supported.", t21407_n);
 			}
 			return this.fail("Expected ',' or '${String.fromCharCode(close)}'.", 1);
 		}
@@ -503,79 +839,85 @@ final class YamlReader {
 		if (spans != null) {
 			this._spans!.add(collection, spans!);
 		}
+		if (marks != null) {
+			this._anchors!.addMermaidValueList(collection, marks!);
+		}
 		return collection;
 	}
 
 	String? readFlowKey() {
-		int t20462_s = this.current;
-		if (t20462_s == 34) {
+		int t21408_s = this.current;
+		if (t21408_s == 34) {
 			MermaidValue? doubleQuoted = this.readDoubleQuoted();
 			return (doubleQuoted == null) ? null : doubleQuoted!.string;
-		} else if (t20462_s == 39) {
+		} else if (t21408_s == 39) {
 			MermaidValue? singleQuoted = this.readSingleQuoted();
 			return (singleQuoted == null) ? null : singleQuoted!.string;
-		} else if (((t20462_s == 91) || (t20462_s == 123)) || ((t20462_s == 63) && YamlReader.isSpaceOrEnd(this._cursor.peek(1)))) {
+		} else if (((t21408_s == 91) || (t21408_s == 123)) || ((t21408_s == 63) && YamlReader.isSpaceOrEnd(this._cursor.peek(1)))) {
 			this.fail("Complex mapping keys are not supported.", 1);
 			return null;
-		} else if ((t20462_s == 58) && (!YamlReader.isPlainStart(this._cursor.source_a, this._cursor.remaining ~/ 67108864, this._cursor.remaining % 67108864, true))) {
+		} else if ((t21408_s == 58) && (!YamlReader.isPlainStart(this._cursor.source_a, this._cursor.remaining ~/ 67108864, this._cursor.remaining % 67108864, true))) {
 			return "null";
+		} else if (((t21408_s == 38) || (t21408_s == 42)) && (this._anchors != null)) {
+			this.failKeyMark();
+			return null;
 		}
-		int t20466_p = this._cursor.remaining;
-		Uint16List t20463_a = this._cursor.source_a;
-		int t20464_o = t20466_p ~/ 67108864;
-		int t20465_n = t20466_p % 67108864;
-		if (!YamlReader.isPlainStart(t20463_a, t20464_o, t20465_n, true)) {
+		int t21412_p = this._cursor.remaining;
+		Uint16List t21409_a = this._cursor.source_a;
+		int t21410_o = t21412_p ~/ 67108864;
+		int t21411_n = t21412_p % 67108864;
+		if (!YamlReader.isPlainStart(t21409_a, t21410_o, t21411_n, true)) {
 			this.parseInlineValue(0, true);
 			return null;
 		}
-		int t20470_p = this._cursor.remaining;
-		Uint16List t20467_a = this._cursor.source_a;
-		int t20468_o = t20470_p ~/ 67108864;
-		int t20469_n = t20470_p % 67108864;
-		int t20475_p = this._cursor.remaining;
-		Uint16List t20472_a = this._cursor.source_a;
-		int t20473_o = t20475_p ~/ 67108864;
-		int t20474_n = t20475_p % 67108864;
-		int t20471_s = YamlReader.plainLength(t20472_a, t20473_o, t20474_n, true);
-		int t20476_p = CharSpan.trimEndCharSpanCharSpan(t20467_a, t20468_o, t20471_s, chars(" \t"), 0, 2);
-		int t20477_o = t20476_p ~/ 67108864;
-		int t20478_n = t20476_p % 67108864;
-		Uint16List text_a = t20467_a;
-		int text_o = t20477_o;
-		int text_n = t20478_n;
+		int t21416_p = this._cursor.remaining;
+		Uint16List t21413_a = this._cursor.source_a;
+		int t21414_o = t21416_p ~/ 67108864;
+		int t21415_n = t21416_p % 67108864;
+		int t21421_p = this._cursor.remaining;
+		Uint16List t21418_a = this._cursor.source_a;
+		int t21419_o = t21421_p ~/ 67108864;
+		int t21420_n = t21421_p % 67108864;
+		int t21417_s = YamlReader.plainLength(t21418_a, t21419_o, t21420_n, true);
+		int t21422_p = CharSpan.trimEndCharSpanCharSpan(t21413_a, t21414_o, t21417_s, chars(" \t"), 0, 2);
+		int t21423_o = t21422_p ~/ 67108864;
+		int t21424_n = t21422_p % 67108864;
+		Uint16List text_a = t21413_a;
+		int text_o = t21423_o;
+		int text_n = t21424_n;
 		this._cursor.advance(text_n);
 		return String.fromCharCodes(text_a, text_o, text_o + text_n);
 	}
 
 	String? readMappingKey() {
 		String key;
-		int t20479_s = this.current;
-		if (t20479_s == 34) {
+		int t21425_s = this.current;
+		if (t21425_s == 34) {
 			MermaidValue? doubleQuoted = this.readDoubleQuoted();
 			if (doubleQuoted == null) {
 				return null;
 			}
 			key = doubleQuoted!.string;
-		} else if (t20479_s == 39) {
+		} else if (t21425_s == 39) {
 			MermaidValue? singleQuoted = this.readSingleQuoted();
 			if (singleQuoted == null) {
 				return null;
 			}
 			key = singleQuoted!.string;
 		} else {
-			int t20483_p = this._cursor.remaining;
-			Uint16List t20480_a = this._cursor.source_a;
-			int t20481_o = t20483_p ~/ 67108864;
-			int t20482_n = t20483_p % 67108864;
-			int length = YamlReader.plainLength(t20480_a, t20481_o, t20482_n, false);
-			int t20487_p = this._cursor.remaining;
-			Uint16List t20484_a = this._cursor.source_a;
-			int t20485_o = t20487_p ~/ 67108864;
-			int t20486_n = t20487_p % 67108864;
-			int t20488_p = CharSpan.trimEndCharSpanCharSpan(t20484_a, t20485_o, length, chars(" \t"), 0, 2);
-			int t20489_o = t20488_p ~/ 67108864;
-			int t20490_n = t20488_p % 67108864;
-			key = String.fromCharCodes(t20484_a, t20489_o, t20489_o + t20490_n);
+			int t21429_p = this._cursor.remaining;
+			Uint16List t21426_a = this._cursor.source_a;
+			int t21427_o = t21429_p ~/ 67108864;
+			int t21428_n = t21429_p % 67108864;
+			int length = YamlReader.plainLength(t21426_a, t21427_o, t21428_n, false);
+			int t21433_p = this._cursor.remaining;
+			Uint16List t21430_a = this._cursor.source_a;
+			int t21431_o = t21433_p ~/ 67108864;
+			int t21432_n = t21433_p % 67108864;
+			int t21434_p = CharSpan.trimEndCharSpanCharSpan(t21430_a, t21431_o, length, chars(" \t"), 0, 2);
+			int t21435_o = t21434_p ~/ 67108864;
+			int t21436_n = t21434_p % 67108864;
+			key = String.fromCharCodes(t21430_a, t21435_o, t21435_o + t21436_n);
 			this._cursor.advance(length);
 		}
 		this._cursor.skipWhitespace();
@@ -592,13 +934,13 @@ final class YamlReader {
 	}
 
 	MermaidValue? readQuoted(bool doubleQuoted) {
-		int t20494_p = this._cursor.remaining;
-		Uint16List t20491_a = this._cursor.source_a;
-		int t20492_o = t20494_p ~/ 67108864;
-		int t20493_n = t20494_p % 67108864;
-		Uint16List rest_a = t20491_a;
-		int rest_o = t20492_o + 1;
-		int rest_n = t20493_n - 1;
+		int t21440_p = this._cursor.remaining;
+		Uint16List t21437_a = this._cursor.source_a;
+		int t21438_o = t21440_p ~/ 67108864;
+		int t21439_n = t21440_p % 67108864;
+		Uint16List rest_a = t21437_a;
+		int rest_o = t21438_o + 1;
+		int rest_n = t21439_n - 1;
 		List<bool> escaped = List<bool>.filled(1, false);
 		int length = doubleQuoted ? YamlReader.doubleQuotedLength(rest_a, rest_o, rest_n, true, escaped) : YamlReader.singleQuotedLength(rest_a, rest_o, rest_n, true, escaped);
 		if (length < 0) {
@@ -629,8 +971,8 @@ final class YamlReader {
 			if ((c == 13) || (c == 10)) {
 				StringBuilderMembers.setLength(builder, kept);
 				int breaks = 0;
-				int t20495_p;
-				for (; (i < text_n) && (((((t20495_p = text_a[text_o + i]) == 32) || (t20495_p == 9)) || (t20495_p == 13)) || (t20495_p == 10)); i++) {
+				int t21441_p;
+				for (; (i < text_n) && (((((t21441_p = text_a[text_o + i]) == 32) || (t21441_p == 9)) || (t21441_p == 13)) || (t21441_p == 10)); i++) {
 					if ((text_a[text_o + i] == 10) || ((text_a[text_o + i] == 13) && (((i + 1) >= text_n) || (text_a[text_o + (i + 1)] != 10)))) {
 						breaks++;
 					}
@@ -659,8 +1001,8 @@ final class YamlReader {
 				if (((escape == 13) && ((i + 1) < text_n)) && (text_a[text_o + (i + 1)] == 10)) {
 					i++;
 				}
-				int t20496_p;
-				while (((i + 1) < text_n) && (((t20496_p = text_a[text_o + (i + 1)]) == 32) || (t20496_p == 9))) {
+				int t21442_p;
+				while (((i + 1) < text_n) && (((t21442_p = text_a[text_o + (i + 1)]) == 32) || (t21442_p == 9))) {
 					i++;
 				}
 				kept = builder.length;
@@ -704,8 +1046,8 @@ final class YamlReader {
 				return this.fail("Indentation indicators on block scalars are not supported.", 1);
 			}
 		}
-		int t20497_p;
-		if ((!((((((t20497_p = this.current) == 32) || (t20497_p == 9)) || (t20497_p == 13)) || (t20497_p == 10)) || (t20497_p == 35))) && (!this._cursor.isAtEnd)) {
+		int t21443_p;
+		if ((!((((((t21443_p = this.current) == 32) || (t21443_p == 9)) || (t21443_p == 13)) || (t21443_p == 10)) || (t21443_p == 35))) && (!this._cursor.isAtEnd)) {
 			return this.fail("Unexpected '${String.fromCharCode(this.current)}' in a block scalar header.", 1);
 		}
 		if (!this.finishLine()) {
@@ -748,8 +1090,8 @@ final class YamlReader {
 			Uint16List line_a = rest_a;
 			int line_o = rest_o + contentIndent;
 			int line_n = lineEnd - contentIndent;
-			int t20498_p;
-			bool moreIndented = ((t20498_p = line_a[line_o]) == 32) || (t20498_p == 9);
+			int t21444_p;
+			bool moreIndented = ((t21444_p = line_a[line_o]) == 32) || (t21444_p == 9);
 			if (!hasContent) {
 				StringBuilderAppend.append(text, 10, emptyLines);
 			} else if ((literal || previousMoreIndented) || moreIndented) {
@@ -809,15 +1151,15 @@ final class YamlReader {
 			if (this._cursor.isAtEnd) {
 				return false;
 			}
-			bool t20503_b = !allowTab;
-			if (t20503_b) {
-				int t20502_p = this._cursor.source;
-				Uint16List t20499_a = this._cursor.source_a;
-				int t20500_o = t20502_p ~/ 67108864;
-				int t20501_n = t20502_p % 67108864;
-				t20503_b = CharSpan.containsCharSpanChar(t20499_a, t20500_o + lineStart, this._cursor.position - lineStart, 9);
+			bool t21449_b = !allowTab;
+			if (t21449_b) {
+				int t21448_p = this._cursor.source;
+				Uint16List t21445_a = this._cursor.source_a;
+				int t21446_o = t21448_p ~/ 67108864;
+				int t21447_n = t21448_p % 67108864;
+				t21449_b = CharSpan.containsCharSpanChar(t21445_a, t21446_o + lineStart, this._cursor.position - lineStart, 9);
 			}
-			if (t20503_b) {
+			if (t21449_b) {
 				this.fail("Tabs cannot be used for indentation.", 0);
 				return false;
 			}
@@ -827,12 +1169,12 @@ final class YamlReader {
 	}
 
 	bool indentHoldsATab() {
-		int t20507_p = this._cursor.source;
-		Uint16List t20504_a = this._cursor.source_a;
-		int t20505_o = t20507_p ~/ 67108864;
-		int t20506_n = t20507_p % 67108864;
-		Uint16List before_a = t20504_a;
-		int before_o = t20505_o;
+		int t21453_p = this._cursor.source;
+		Uint16List t21450_a = this._cursor.source_a;
+		int t21451_o = t21453_p ~/ 67108864;
+		int t21452_n = t21453_p % 67108864;
+		Uint16List before_a = t21450_a;
+		int before_o = t21451_o;
 		int before_n = this._cursor.position;
 		int lineStart = SearchValues.lastIndexOfAny(before_a, before_o, before_n, YamlReader.LineBreaks) + 1;
 		return CharSpan.containsCharSpanChar(before_a, before_o + lineStart, before_n - lineStart, 9);
@@ -850,16 +1192,16 @@ final class YamlReader {
 
 	bool isAfterSpace() {
 		int position = this._cursor.position;
-		int t20512_p = 0;
-		bool t20513_b = position == 0;
-		if (!t20513_b) {
-			int t20511_p = this._cursor.source;
-			Uint16List t20508_a = this._cursor.source_a;
-			int t20509_o = t20511_p ~/ 67108864;
-			int t20510_n = t20511_p % 67108864;
-			t20513_b = ((((t20512_p = t20508_a[t20509_o + (position - 1)]) == 32) || (t20512_p == 9)) || (t20512_p == 13)) || (t20512_p == 10);
+		int t21458_p = 0;
+		bool t21459_b = position == 0;
+		if (!t21459_b) {
+			int t21457_p = this._cursor.source;
+			Uint16List t21454_a = this._cursor.source_a;
+			int t21455_o = t21457_p ~/ 67108864;
+			int t21456_n = t21457_p % 67108864;
+			t21459_b = ((((t21458_p = t21454_a[t21455_o + (position - 1)]) == 32) || (t21458_p == 9)) || (t21458_p == 13)) || (t21458_p == 10);
 		}
-		return t20513_b;
+		return t21459_b;
 	}
 
 	bool isSequenceEntry() {
@@ -883,10 +1225,10 @@ final class YamlReader {
 			return false;
 		}
 		int end;
-		int t20514_s = rest_a[rest_o];
-		if (t20514_s == 34) {
+		int t21460_s = rest_a[rest_o];
+		if (t21460_s == 34) {
 			end = YamlReader.doubleQuotedLength(rest_a, rest_o + 1, rest_n - 1, false, List<bool>.filled(1, false));
-		} else if (t20514_s == 39) {
+		} else if (t21460_s == 39) {
 			end = YamlReader.singleQuotedLength(rest_a, rest_o + 1, rest_n - 1, false, List<bool>.filled(1, false));
 		} else {
 			if (!YamlReader.isPlainStart(rest_a, rest_o, rest_n, false)) {
@@ -913,24 +1255,24 @@ final class YamlReader {
 		if (this._spans == null) {
 			return YamlSpan();
 		}
-		(int, int) t20515_t = this.position();
-		int line = t20515_t.$1;
-		int column = t20515_t.$2;
+		(int, int) t21461_t = this.position();
+		int line = t21461_t.$1;
+		int column = t21461_t.$2;
 		return YamlSpan.ofIntIntInt(line, column + this._spans!.columnShift, length);
 	}
 
 	YamlSpan keySpan(int line, int column, int start) {
-		YamlSpan t20520_c;
+		YamlSpan t21466_c;
 		if (this._spans == null) {
-			t20520_c = YamlSpan();
+			t21466_c = YamlSpan();
 		} else {
-			(Uint16List, int, int) t20519_r = this.keyText(start);
-			Uint16List t20516_a = t20519_r.$1;
-			int t20517_o = t20519_r.$2;
-			int t20518_n = t20519_r.$3;
-			t20520_c = YamlSpan.ofIntIntInt(line, column + this._spans!.columnShift, t20518_n);
+			(Uint16List, int, int) t21465_r = this.keyText(start);
+			Uint16List t21462_a = t21465_r.$1;
+			int t21463_o = t21465_r.$2;
+			int t21464_n = t21465_r.$3;
+			t21466_c = YamlSpan.ofIntIntInt(line, column + this._spans!.columnShift, t21464_n);
 		}
-		return t20520_c;
+		return t21466_c;
 	}
 
 	int keyLength(int start) {
@@ -943,36 +1285,36 @@ final class YamlReader {
 	}
 
 	(Uint16List, int, int) keyText(int start) {
-		int t20524_p = this._cursor.source;
-		Uint16List t20521_a = this._cursor.source_a;
-		int t20522_o = t20524_p ~/ 67108864;
-		int t20523_n = t20524_p % 67108864;
-		Uint16List text_a = t20521_a;
-		int text_o = t20522_o + start;
+		int t21470_p = this._cursor.source;
+		Uint16List t21467_a = this._cursor.source_a;
+		int t21468_o = t21470_p ~/ 67108864;
+		int t21469_n = t21470_p % 67108864;
+		Uint16List text_a = t21467_a;
+		int text_o = t21468_o + start;
 		int text_n = this._cursor.position - start;
 		if ((text_n > 0) && (text_a[text_o + (text_n - 1)] == 58)) {
-			int t20525_o = text_o;
-			int t20526_n = text_n - 1;
+			int t21471_o = text_o;
+			int t21472_n = text_n - 1;
 			text_a = text_a;
-			text_o = t20525_o;
-			text_n = t20526_n;
+			text_o = t21471_o;
+			text_n = t21472_n;
 		}
-		int t20527_p = CharSpan.trimEndCharSpanCharSpan(text_a, text_o, text_n, chars(" \t"), 0, 2);
-		int t20528_o = t20527_p ~/ 67108864;
-		int t20529_n = t20527_p % 67108864;
-		return (text_a, t20528_o, t20529_n);
+		int t21473_p = CharSpan.trimEndCharSpanCharSpan(text_a, text_o, text_n, chars(" \t"), 0, 2);
+		int t21474_o = t21473_p ~/ 67108864;
+		int t21475_n = t21473_p % 67108864;
+		return (text_a, t21474_o, t21475_n);
 	}
 
 	int restOfLine() {
-		int t20533_p = this._cursor.remaining;
-		Uint16List t20530_a = this._cursor.source_a;
-		int t20531_o = t20533_p ~/ 67108864;
-		int t20532_n = t20533_p % 67108864;
-		int t20534_s = this.onLine(2147483647);
-		int t20535_p = CharSpan.trimEndCharSpanCharSpan(t20530_a, t20531_o, t20534_s, chars(" \t"), 0, 2);
-		int t20536_o = t20535_p ~/ 67108864;
-		int t20537_n = t20535_p % 67108864;
-		return t20537_n;
+		int t21479_p = this._cursor.remaining;
+		Uint16List t21476_a = this._cursor.source_a;
+		int t21477_o = t21479_p ~/ 67108864;
+		int t21478_n = t21479_p % 67108864;
+		int t21480_s = this.onLine(2147483647);
+		int t21481_p = CharSpan.trimEndCharSpanCharSpan(t21476_a, t21477_o, t21480_s, chars(" \t"), 0, 2);
+		int t21482_o = t21481_p ~/ 67108864;
+		int t21483_n = t21481_p % 67108864;
+		return t21483_n;
 	}
 
 	int onLine(int length) {
@@ -996,28 +1338,32 @@ final class YamlReader {
 		return length;
 	}
 
-	MermaidValue recorded(MermaidValue collection, List<YamlSpan>? spans, YamlSpan start) {
+	MermaidValue recorded(MermaidValue collection, List<YamlSpan>? spans, List<YamlMark>? marks, YamlSpan start) {
 		if (spans != null) {
 			this._spans!.add(collection, spans!);
+		}
+		if (marks != null) {
+			this._anchors!.addMermaidValueList(collection, marks!);
 		}
 		this._lastSpan = start;
 		return collection;
 	}
 
 	void checkEntry() {
-		(int, int) t20538_t = this.position();
-		int line = t20538_t.$1;
-		int column = t20538_t.$2;
+		(int, int) t21484_t = this.position();
+		int line = t21484_t.$1;
+		int column = t21484_t.$2;
 		this._checkpoint.check(line, column);
 	}
 
 	void enter(int depth) {
 		if (depth > this._maxDepth) {
-			(int, int) t20539_t = this.position();
-			int line = t20539_t.$1;
-			int column = t20539_t.$2;
+			(int, int) t21485_t = this.position();
+			int line = t21485_t.$1;
+			int column = t21485_t.$2;
 			throw MermaidResourceLimitException("MaxRecursionDepth", depth, this._maxDepth, line, column);
 		}
+		this._deepest = math.max(this._deepest, depth);
 	}
 
 	MermaidValue? failUnexpected(String message) {
@@ -1025,24 +1371,24 @@ final class YamlReader {
 	}
 
 	MermaidValue? fail(String message, int length) {
-		(int, int) t20540_t = this.position();
-		int line = t20540_t.$1;
-		int column = t20540_t.$2;
+		(int, int) t21486_t = this.position();
+		int line = t21486_t.$1;
+		int column = t21486_t.$2;
 		return this.failAt(line, column, message, length);
 	}
 
 	MermaidValue? failAt(int line, int column, String message, int length) {
 		if (!this._failed) {
 			this._failed = true;
-			MermaidDiagnostic t20541_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, message, line, column);
-			t20541_new.length = length;
-			this._diagnostics.add(t20541_new);
+			MermaidDiagnostic t21487_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, message, line, column);
+			t21487_new.length = length;
+			this._diagnostics.add(t21487_new);
 		}
-		int t20545_p = this._cursor.source;
-		Uint16List t20542_a = this._cursor.source_a;
-		int t20543_o = t20545_p ~/ 67108864;
-		int t20544_n = t20545_p % 67108864;
-		this._cursor.advance(t20544_n - this._cursor.position);
+		int t21491_p = this._cursor.source;
+		Uint16List t21488_a = this._cursor.source_a;
+		int t21489_o = t21491_p ~/ 67108864;
+		int t21490_n = t21491_p % 67108864;
+		this._cursor.advance(t21490_n - this._cursor.position);
 		return null;
 	}
 
@@ -1058,10 +1404,10 @@ final class YamlReader {
 		if (rest_n == 0) {
 			return false;
 		}
-		int t20546_s = rest_a[rest_o];
-		if ((((((t20546_s == 32) || (t20546_s == 9)) || (t20546_s == 13)) || (t20546_s == 10)) || (((((t20546_s == 44) || (t20546_s == 91)) || (t20546_s == 93)) || (t20546_s == 123)) || (t20546_s == 125))) || (((((((((((t20546_s == 35) || (t20546_s == 38)) || (t20546_s == 42)) || (t20546_s == 33)) || (t20546_s == 124)) || (t20546_s == 62)) || (t20546_s == 39)) || (t20546_s == 34)) || (t20546_s == 37)) || (t20546_s == 64)) || (t20546_s == 96))) {
+		int t21492_s = rest_a[rest_o];
+		if ((((((t21492_s == 32) || (t21492_s == 9)) || (t21492_s == 13)) || (t21492_s == 10)) || (((((t21492_s == 44) || (t21492_s == 91)) || (t21492_s == 93)) || (t21492_s == 123)) || (t21492_s == 125))) || (((((((((((t21492_s == 35) || (t21492_s == 38)) || (t21492_s == 42)) || (t21492_s == 33)) || (t21492_s == 124)) || (t21492_s == 62)) || (t21492_s == 39)) || (t21492_s == 34)) || (t21492_s == 37)) || (t21492_s == 64)) || (t21492_s == 96))) {
 			return false;
-		} else if (((t20546_s == 45) || (t20546_s == 63)) || (t20546_s == 58)) {
+		} else if (((t21492_s == 45) || (t21492_s == 63)) || (t21492_s == 58)) {
 			int next = (rest_n > 1) ? rest_a[rest_o + 1] : 0;
 			return (!YamlReader.isSpaceOrEnd(next)) && (!(flow && YamlReader.isFlowIndicator(next)));
 		} else {
@@ -1080,8 +1426,8 @@ final class YamlReader {
 			int at = offset + found;
 			int c = rest_a[rest_o + at];
 			int next = ((at + 1) < rest_n) ? rest_a[rest_o + (at + 1)] : 0;
-			int t20547_p = 0;
-			bool stop = (c == 58) ? (YamlReader.isSpaceOrEnd(next) || (flow && YamlReader.isFlowIndicator(next))) : ((c == 35) ? ((at > 0) && (((t20547_p = rest_a[rest_o + (at - 1)]) == 32) || (t20547_p == 9))) : true);
+			int t21493_p = 0;
+			bool stop = (c == 58) ? (YamlReader.isSpaceOrEnd(next) || (flow && YamlReader.isFlowIndicator(next))) : ((c == 35) ? ((at > 0) && (((t21493_p = rest_a[rest_o + (at - 1)]) == 32) || (t21493_p == 9))) : true);
 			if (stop) {
 				return at;
 			}
@@ -1098,16 +1444,16 @@ final class YamlReader {
 				return -1;
 			}
 			int at = offset + found;
-			int t20548_s = rest_a[rest_o + at];
-			if (t20548_s == 34) {
+			int t21494_s = rest_a[rest_o + at];
+			if (t21494_s == 34) {
 				return at;
-			} else if (t20548_s == 92) {
+			} else if (t21494_s == 92) {
 				escaped[0] = true;
 				if ((at + 1) >= rest_n) {
 					return -1;
 				}
-				int t20549_p;
-				if ((((t20549_p = rest_a[rest_o + (at + 1)]) == 13) || (t20549_p == 10)) && (!multiline)) {
+				int t21495_p;
+				if ((((t21495_p = rest_a[rest_o + (at + 1)]) == 13) || (t21495_p == 10)) && (!multiline)) {
 					return -2;
 				}
 				offset = at + 2;
@@ -1173,28 +1519,28 @@ final class YamlReader {
 		Uint16List digits_a = text_a;
 		int digits_o = text_o;
 		int digits_n = text_n;
-		int t20550_p = 0;
-		if ((!(digits_n == 0)) && (((t20550_p = digits_a[digits_o]) == 45) || (t20550_p == 43))) {
+		int t21496_p = 0;
+		if ((!(digits_n == 0)) && (((t21496_p = digits_a[digits_o]) == 45) || (t21496_p == 43))) {
 			negative = digits_a[digits_o] == 45;
-			int t20551_o = digits_o + 1;
-			int t20552_n = digits_n - 1;
+			int t21497_o = digits_o + 1;
+			int t21498_n = digits_n - 1;
 			digits_a = digits_a;
-			digits_o = t20551_o;
-			digits_n = t20552_n;
+			digits_o = t21497_o;
+			digits_n = t21498_n;
 		}
 		if (digits_n == 0) {
 			return false;
 		}
 		int radix = 10;
-		int t20553_p = 0;
-		if (((digits_n > 1) && (digits_a[digits_o] == 48)) && ((((t20553_p = digits_a[digits_o + 1]) == 98) || (t20553_p == 111)) || (t20553_p == 120))) {
-			int t20554_s;
-			radix = ((t20554_s = digits_a[digits_o + 1]) == 98) ? 2 : ((t20554_s == 111) ? 8 : 16);
-			int t20555_o = digits_o + 2;
-			int t20556_n = digits_n - 2;
+		int t21499_p = 0;
+		if (((digits_n > 1) && (digits_a[digits_o] == 48)) && ((((t21499_p = digits_a[digits_o + 1]) == 98) || (t21499_p == 111)) || (t21499_p == 120))) {
+			int t21500_s;
+			radix = ((t21500_s = digits_a[digits_o + 1]) == 98) ? 2 : ((t21500_s == 111) ? 8 : 16);
+			int t21501_o = digits_o + 2;
+			int t21502_n = digits_n - 2;
 			digits_a = digits_a;
-			digits_o = t20555_o;
-			digits_n = t20556_n;
+			digits_o = t21501_o;
+			digits_n = t21502_n;
 		} else if (digits_a[digits_o] == 95) {
 			return false;
 		}
@@ -1202,11 +1548,11 @@ final class YamlReader {
 			return false;
 		}
 		bool hasDigits = false;
-		Uint16List t20557_a = digits_a;
-		int t20558_o = digits_o;
-		int t20559_n = digits_n;
-		for (int t20560_i = 0; t20560_i < t20559_n; t20560_i++) {
-			int c = t20557_a[t20558_o + t20560_i];
+		Uint16List t21503_a = digits_a;
+		int t21504_o = digits_o;
+		int t21505_n = digits_n;
+		for (int t21506_i = 0; t21506_i < t21505_n; t21506_i++) {
+			int c = t21503_a[t21504_o + t21506_i];
 			{
 				if (c == 95) {
 					continue;
@@ -1241,8 +1587,8 @@ final class YamlReader {
 				return false;
 			}
 		} else {
-			int t20561_p;
-			if (((t20561_p = text_a[text_o]) == 45) || (t20561_p == 43)) {
+			int t21507_p;
+			if (((t21507_p = text_a[text_o]) == 45) || (t21507_p == 43)) {
 				i++;
 			}
 			if ((i >= text_n) || (!CharIsAscii.isAsciiDigit(text_a[text_o + i]))) {
@@ -1253,11 +1599,11 @@ final class YamlReader {
 				i = YamlReader.skipDigits(text_a, text_o, text_n, i + 1, true);
 			}
 		}
-		int t20562_p = 0;
-		if ((i < text_n) && (((t20562_p = text_a[text_o + i]) == 101) || (t20562_p == 69))) {
+		int t21508_p = 0;
+		if ((i < text_n) && (((t21508_p = text_a[text_o + i]) == 101) || (t21508_p == 69))) {
 			i++;
-			int t20563_p = 0;
-			if ((i < text_n) && (((t20563_p = text_a[text_o + i]) == 45) || (t20563_p == 43))) {
+			int t21509_p = 0;
+			if ((i < text_n) && (((t21509_p = text_a[text_o + i]) == 45) || (t21509_p == 43))) {
 				i++;
 			}
 			int exponent = i;
@@ -1289,29 +1635,29 @@ final class YamlReader {
 		if (!CharSpan.containsCharSpanChar(text_a, text_o, text_n, 95)) {
 			return parse(text_a, text_o, text_n);
 		}
-		Uint16List t20566_a;
-		int t20567_o;
-		int t20568_n;
+		Uint16List t21512_a;
+		int t21513_o;
+		int t21514_n;
 		if (text_n <= 128) {
-			Uint16List t20564_a = Uint16List(text_n);
-			t20566_a = t20564_a;
-			t20567_o = 0;
-			t20568_n = t20564_a.length;
+			Uint16List t21510_a = Uint16List(text_n);
+			t21512_a = t21510_a;
+			t21513_o = 0;
+			t21514_n = t21510_a.length;
 		} else {
-			Uint16List t20565_a = Uint16List(text_n);
-			t20566_a = t20565_a;
-			t20567_o = 0;
-			t20568_n = t20565_a.length;
+			Uint16List t21511_a = Uint16List(text_n);
+			t21512_a = t21511_a;
+			t21513_o = 0;
+			t21514_n = t21511_a.length;
 		}
-		Uint16List buffer_a = t20566_a;
-		int buffer_o = t20567_o;
-		int buffer_n = t20568_n;
+		Uint16List buffer_a = t21512_a;
+		int buffer_o = t21513_o;
+		int buffer_n = t21514_n;
 		int length = 0;
-		Uint16List t20569_a = text_a;
-		int t20570_o = text_o;
-		int t20571_n = text_n;
-		for (int t20572_i = 0; t20572_i < t20571_n; t20572_i++) {
-			int c = t20569_a[t20570_o + t20572_i];
+		Uint16List t21515_a = text_a;
+		int t21516_o = text_o;
+		int t21517_n = text_n;
+		for (int t21518_i = 0; t21518_i < t21517_n; t21518_i++) {
+			int c = t21515_a[t21516_o + t21518_i];
 			{
 				if (c != 95) {
 					buffer_a[buffer_o + (length++)] = c;

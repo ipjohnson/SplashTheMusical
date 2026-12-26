@@ -53,28 +53,28 @@ abstract final class SvgSanitizer {
 		if ((document = SvgMarkup.parse(svg, true)) == null) {
 			return SvgSanitizer.rejected(SvgViolation.ofStringStringString("document", "malformed-xml", null));
 		}
-		(List<SvgViolation>, bool) t21614_t = SvgSanitizer.sanitizeMarkupDocumentFrozenSetFrozenSetBoolInt(document!, allowedElements, allowedAttributes, allowStyle, depth);
-		List<SvgViolation>? violations = t21614_t.$1;
-		bool rejected = t21614_t.$2;
+		(List<SvgViolation>, bool) t22560_t = SvgSanitizer.sanitizeMarkupDocumentFrozenSetFrozenSetBoolInt(document!, allowedElements, allowedAttributes, allowStyle, depth);
+		List<SvgViolation>? violations = t22560_t.$1;
+		bool rejected = t22560_t.$2;
 		if (rejected) {
-			SvgSanitizeResult t21615_new = SvgSanitizeResult();
-			t21615_new.svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>";
-			t21615_new.hasViolations = true;
-			t21615_new.violations = violations!;
-			return t21615_new;
+			SvgSanitizeResult t22561_new = SvgSanitizeResult();
+			t22561_new.svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>";
+			t22561_new.hasViolations = true;
+			t22561_new.violations = violations!;
+			return t22561_new;
 		}
 		if (violations!.length == 0) {
-			SvgSanitizeResult t21616_new = SvgSanitizeResult();
-			t21616_new.svg = svg;
-			t21616_new.hasViolations = false;
-			t21616_new.violations = <SvgViolation>[];
-			return t21616_new;
+			SvgSanitizeResult t22562_new = SvgSanitizeResult();
+			t22562_new.svg = svg;
+			t22562_new.hasViolations = false;
+			t22562_new.violations = <SvgViolation>[];
+			return t22562_new;
 		}
-		SvgSanitizeResult t21617_new = SvgSanitizeResult();
-		t21617_new.svg = SvgMarkup.write(document!);
-		t21617_new.hasViolations = true;
-		t21617_new.violations = violations!;
-		return t21617_new;
+		SvgSanitizeResult t22563_new = SvgSanitizeResult();
+		t22563_new.svg = SvgMarkup.write(document!);
+		t22563_new.hasViolations = true;
+		t22563_new.violations = violations!;
+		return t22563_new;
 	}
 
 	static (List<SvgViolation>, bool) sanitizeMarkupDocumentFrozenSetFrozenSetBoolInt(MarkupDocument document, Set<String> allowedElements, Set<String> allowedAttributes, bool allowStyle, int depth) {
@@ -89,18 +89,18 @@ abstract final class SvgSanitizer {
 			document.hasDeclaration = false;
 		}
 		List<MarkupNode> instructions = <MarkupNode>[];
-		List<MarkupNode> t21618_l = document.nodes;
-		int t21619_n = t21618_l.length;
-		for (int t21620_i = 0; t21620_i < t21619_n; t21620_i++) {
-			MarkupNode node = t21618_l[t21620_i];
+		List<MarkupNode> t22564_l = document.nodes;
+		int t22565_n = t22564_l.length;
+		for (int t22566_i = 0; t22566_i < t22565_n; t22566_i++) {
+			MarkupNode node = t22564_l[t22566_i];
 			{
 				listAddRange(instructions, (node.kind == 0) ? node.descendantNodesAndSelf().where((MarkupNode n) => n.kind == 4).toList() : ((node.kind == 4) ? (<MarkupNode>[node]) : (<MarkupNode>[])));
 			}
 		}
-		List<MarkupNode> t21621_l = instructions;
-		int t21622_n = t21621_l.length;
-		for (int t21623_i = 0; t21623_i < t21622_n; t21623_i++) {
-			MarkupNode instruction = t21621_l[t21623_i];
+		List<MarkupNode> t22567_l = instructions;
+		int t22568_n = t22567_l.length;
+		for (int t22569_i = 0; t22569_i < t22568_n; t22569_i++) {
+			MarkupNode instruction = t22567_l[t22569_i];
 			{
 				violations.add(SvgViolation.ofStringStringString("node", instruction.localName, null));
 				if (instruction.parent == null) {
@@ -113,10 +113,10 @@ abstract final class SvgSanitizer {
 		MarkupNode? style = allowStyle ? ListMembers.find<MarkupNode>(root.children, (MarkupNode e) => (e.kind == 0) && SvgSanitizer.isRendererStyle(e, root)) : null;
 		List<MarkupNode> elementsToRemove = root.descendantsAndSelf().where((MarkupNode e) => (e.namespaceName != rootNamespace) || ((e.localName == "style") ? (!(identical(e, style))) : ((!allowedElements.contains(e.localName)) || (!SvgValues.Elements.contains(e.localName))))).toList();
 		Set<MarkupNode> removed = Set.of(elementsToRemove);
-		List<MarkupNode> t21624_l = elementsToRemove;
-		int t21625_n = t21624_l.length;
-		for (int t21626_i = 0; t21626_i < t21625_n; t21626_i++) {
-			MarkupNode element = t21624_l[t21626_i];
+		List<MarkupNode> t22570_l = elementsToRemove;
+		int t22571_n = t22570_l.length;
+		for (int t22572_i = 0; t22572_i < t22571_n; t22572_i++) {
+			MarkupNode element = t22570_l[t22572_i];
 			{
 				violations.add(SvgViolation.ofStringStringString("element", element.localName, null));
 				if (!element.hasAncestorIn(removed)) {
@@ -124,15 +124,15 @@ abstract final class SvgSanitizer {
 				}
 			}
 		}
-		List<MarkupNode> t21627_l = root.descendantsAndSelf();
-		int t21628_n = t21627_l.length;
-		for (int t21629_i = 0; t21629_i < t21628_n; t21629_i++) {
-			MarkupNode element = t21627_l[t21629_i];
+		List<MarkupNode> t22573_l = root.descendantsAndSelf();
+		int t22574_n = t22573_l.length;
+		for (int t22575_i = 0; t22575_i < t22574_n; t22575_i++) {
+			MarkupNode element = t22573_l[t22575_i];
 			{
-				List<MarkupAttribute> t21630_l = element.attributes.where((MarkupAttribute a) => !SvgSanitizer.isAllowedAttribute(element, a, root, allowedAttributes, depth)).toList();
-				int t21631_n = t21630_l.length;
-				for (int t21632_i = 0; t21632_i < t21631_n; t21632_i++) {
-					MarkupAttribute attribute = t21630_l[t21632_i];
+				List<MarkupAttribute> t22576_l = element.attributes.where((MarkupAttribute a) => !SvgSanitizer.isAllowedAttribute(element, a, root, allowedAttributes, depth)).toList();
+				int t22577_n = t22576_l.length;
+				for (int t22578_i = 0; t22578_i < t22577_n; t22578_i++) {
+					MarkupAttribute attribute = t22576_l[t22578_i];
 					{
 						violations.add(SvgViolation.ofStringStringString("attribute", attribute.localName, element.localName));
 						element.attributes.remove(attribute);
@@ -140,19 +140,19 @@ abstract final class SvgSanitizer {
 				}
 			}
 		}
-		List<MarkupNode> t21634_l = root.descendantsAndSelf().where((MarkupNode e) {
-			String t21633_p;
-			return ((((t21633_p = e.localName) == "image") || (t21633_p == "title")) || (t21633_p == "desc")) || (t21633_p == "metadata");
+		List<MarkupNode> t22580_l = root.descendantsAndSelf().where((MarkupNode e) {
+			String t22579_p;
+			return ((((t22579_p = e.localName) == "image") || (t22579_p == "title")) || (t22579_p == "desc")) || (t22579_p == "metadata");
 		}).toList();
-		int t21635_n = t21634_l.length;
-		for (int t21636_i = 0; t21636_i < t21635_n; t21636_i++) {
-			MarkupNode element = t21634_l[t21636_i];
+		int t22581_n = t22580_l.length;
+		for (int t22582_i = 0; t22582_i < t22581_n; t22582_i++) {
+			MarkupNode element = t22580_l[t22582_i];
 			{
 				bool image = element.localName == "image";
-				List<MarkupNode> t21637_l = element.children.where((MarkupNode n) => image || (!n.isText)).toList();
-				int t21638_n = t21637_l.length;
-				for (int t21639_i = 0; t21639_i < t21638_n; t21639_i++) {
-					MarkupNode child = t21637_l[t21639_i];
+				List<MarkupNode> t22583_l = element.children.where((MarkupNode n) => image || (!n.isText)).toList();
+				int t22584_n = t22583_l.length;
+				for (int t22585_i = 0; t22585_i < t22584_n; t22585_i++) {
+					MarkupNode child = t22583_l[t22585_i];
 					{
 						violations.add((child.kind == 0) ? (SvgViolation.ofStringStringString("element", child.localName, element.localName)) : (SvgViolation.ofStringStringString("content", child.nodeTypeName, element.localName)));
 						child.remove();
@@ -169,11 +169,11 @@ abstract final class SvgSanitizer {
 	}
 
 	static SvgSanitizeResult rejected(SvgViolation violation) {
-		SvgSanitizeResult t21640_new = SvgSanitizeResult();
-		t21640_new.svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>";
-		t21640_new.hasViolations = true;
-		t21640_new.violations = <SvgViolation>[violation];
-		return t21640_new;
+		SvgSanitizeResult t22586_new = SvgSanitizeResult();
+		t22586_new.svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>";
+		t22586_new.hasViolations = true;
+		t22586_new.violations = <SvgViolation>[violation];
+		return t22586_new;
 	}
 
 	static bool isAllowedAttribute(MarkupNode element, MarkupAttribute attribute, MarkupNode root, Set<String> allowed, int depth) {
@@ -182,8 +182,8 @@ abstract final class SvgSanitizer {
 			return (identical(element, root)) && (((name == "xmlns") && (attribute.value == "http://www.w3.org/2000/svg")) || ((name == "xlink") && (attribute.value == "http://www.w3.org/1999/xlink")));
 		}
 		if (name == "href") {
-			String t21641_p;
-			return ((((t21641_p = attribute.namespaceName) == "") || (t21641_p == "http://www.w3.org/1999/xlink")) && (element.localName == "image")) && (SvgValues.decodeImageDataUri(attribute.value, (String svg) => (depth < 4) && (!SvgSanitizer.sanitizeStringFrozenSetFrozenSetBoolInt(svg, SvgValues.Elements, SvgValues.Attributes, false, depth + 1).hasViolations)) != null);
+			String t22587_p;
+			return ((((t22587_p = attribute.namespaceName) == "") || (t22587_p == "http://www.w3.org/1999/xlink")) && (element.localName == "image")) && (SvgValues.decodeImageDataUri(attribute.value, (String svg) => (depth < 4) && (!SvgSanitizer.sanitizeStringFrozenSetFrozenSetBoolInt(svg, SvgValues.Elements, SvgValues.Attributes, false, depth + 1).hasViolations)) != null);
 		}
 		if (attribute.namespaceName.length > 0) {
 			return false;
@@ -196,11 +196,11 @@ abstract final class SvgSanitizer {
 
 	static bool isRendererStyle(MarkupNode element, MarkupNode root) {
 		MarkupAttribute? id = null;
-		bool t21644_b = (((element.localName == "style") && (element.attributes.length == 0)) && element.children.every((MarkupNode n) => n.isText)) && ((id = root.attribute("id")) != null);
-		if (t21644_b) {
-			Uint16List t21643_a = chars(element.textValue());
-			t21644_b = StyleTextCheck.isAllowed(t21643_a, 0, t21643_a.length, id!.value);
+		bool t22590_b = (((element.localName == "style") && (element.attributes.length == 0)) && element.children.every((MarkupNode n) => n.isText)) && ((id = root.attribute("id")) != null);
+		if (t22590_b) {
+			Uint16List t22589_a = chars(element.textValue());
+			t22590_b = StyleTextCheck.isAllowed(t22589_a, 0, t22589_a.length, id!.value);
 		}
-		return t21644_b;
+		return t22590_b;
 	}
 }

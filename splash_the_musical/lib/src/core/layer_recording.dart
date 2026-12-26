@@ -42,11 +42,11 @@ final class LayerRecording {
 	}
 
 	int get position {
-		int t20978_p = this._document.writtenSpan;
-		Int32List t20975_a = this._document._buffer;
-		int t20976_o = t20978_p ~/ 67108864;
-		int t20977_n = t20978_p % 67108864;
-		return t20977_n;
+		int t21924_p = this._document.writtenSpan;
+		Int32List t21921_a = this._document._buffer;
+		int t21922_o = t21924_p ~/ 67108864;
+		int t21923_n = t21924_p % 67108864;
+		return t21923_n;
 	}
 
 	void begin(String id) {
@@ -103,8 +103,8 @@ final class LayerRecording {
 		List<Uint16List?> transform_a = List<Uint16List?>.filled(1, null);
 		Int32List transform_o = Int32List(1);
 		Int32List transform_n = Int32List(1);
-		Affine? t20979_p = null;
-		Affine own = (resolved.tryGet("transform", transform_a, transform_o, transform_n) && ((t20979_p = Affine.parse(transform_a[0]!, transform_o[0], transform_n[0])) != null)) ? t20979_p! : Affine.identity;
+		Affine? t21925_p = null;
+		Affine own = (resolved.tryGet("transform", transform_a, transform_o, transform_n) && ((t21925_p = Affine.parse(transform_a[0]!, transform_o[0], transform_n[0])) != null)) ? t21925_p! : Affine.identity;
 		if ((depth > 0) && (name == "svg")) {
 			own = own.then(LayerRecording.viewport(resolved));
 		}
@@ -137,27 +137,27 @@ final class LayerRecording {
 		}
 		String? path = null;
 		PathSampler? sampled = null;
-		PathBox? t20982_p = null;
-		if ((((this.scaled[this._active] && (this._apartEffects == 0)) && ((path = PathData.outline(name, (String a) => LayerRecording.attribute(resolved, a))) != null)) && ((sampled = PathSampler.read(path!)) != null)) && ((t20982_p = sampled!.bounds()) != null)) {
+		PathBox? t21928_p = null;
+		if ((((this.scaled[this._active] && (this._apartEffects == 0)) && ((path = PathData.outline(name, (String a) => LayerRecording.attribute(resolved, a))) != null)) && ((sampled = PathSampler.read(path!)) != null)) && ((t21928_p = sampled!.bounds()) != null)) {
 			Affine m = this._matrix[depth]!;
 			(double, double, double, double)? bounds = this.bounds[this._active];
-			List<(double, double)?> t20983_a = <(double, double)?>[(t20982_p!.minX, t20982_p!.minY), (t20982_p!.maxX, t20982_p!.minY), (t20982_p!.minX, t20982_p!.maxY), (t20982_p!.maxX, t20982_p!.maxY)];
-			int t20984_o = 0;
-			int t20985_n = 4;
-			for (int t20986_i = 0; t20986_i < t20985_n; t20986_i++) {
-				(double, double) t20987_e = t20983_a[t20984_o + t20986_i]!;
-				double corner_1 = t20987_e.$1;
-				double corner_2 = t20987_e.$2;
+			List<(double, double)?> t21929_a = <(double, double)?>[(t21928_p!.minX, t21928_p!.minY), (t21928_p!.maxX, t21928_p!.minY), (t21928_p!.minX, t21928_p!.maxY), (t21928_p!.maxX, t21928_p!.maxY)];
+			int t21930_o = 0;
+			int t21931_n = 4;
+			for (int t21932_i = 0; t21932_i < t21931_n; t21932_i++) {
+				(double, double) t21933_e = t21929_a[t21930_o + t21932_i]!;
+				double corner_1 = t21933_e.$1;
+				double corner_2 = t21933_e.$2;
 				{
-					(double, double) t20988_t = m.apply(corner_1, corner_2);
-					double px = t20988_t.$1;
-					double py = t20988_t.$2;
+					(double, double) t21934_t = m.apply(corner_1, corner_2);
+					double px = t21934_t.$1;
+					double py = t21934_t.$2;
 					if (bounds != null) {
-						(double, double, double, double) t20989_t = bounds!;
-						double b_1 = t20989_t.$1;
-						double b_2 = t20989_t.$2;
-						double b_3 = t20989_t.$3;
-						double b_4 = t20989_t.$4;
+						(double, double, double, double) t21935_t = bounds!;
+						double b_1 = t21935_t.$1;
+						double b_2 = t21935_t.$2;
+						double b_3 = t21935_t.$3;
+						double b_4 = t21935_t.$4;
 						bounds = (math.min(b_1, px), math.min(b_2, py), math.max(b_3, px), math.max(b_4, py));
 					} else {
 						bounds = (px, py, px, py);
@@ -216,19 +216,19 @@ final class LayerRecording {
 	}
 
 	static double strokeWidth(ComputedStyle style) {
-		Uint16List t20992_a = chars(style.writtenStrokeWidth ?? "1");
-		int t20993_p = CharSpan.trimCharSpan(t20992_a, 0, (style.writtenStrokeWidth ?? "1").length);
-		int t20994_o = t20993_p ~/ 67108864;
-		int t20995_n = t20993_p % 67108864;
-		Uint16List text_a = t20992_a;
-		int text_o = t20994_o;
-		int text_n = t20995_n;
+		Uint16List t21938_a = chars(style.writtenStrokeWidth ?? "1");
+		int t21939_p = CharSpan.trimCharSpan(t21938_a, 0, (style.writtenStrokeWidth ?? "1").length);
+		int t21940_o = t21939_p ~/ 67108864;
+		int t21941_n = t21939_p % 67108864;
+		Uint16List text_a = t21938_a;
+		int text_o = t21940_o;
+		int text_n = t21941_n;
 		if (CharSpan.endsWithCharSpanCharSpan(text_a, text_o, text_n, chars("px"), 0, 2)) {
-			int t20996_o = text_o;
-			int t20997_n = text_n - 2;
+			int t21942_o = text_o;
+			int t21943_n = text_n - 2;
 			text_a = text_a;
-			text_o = t20996_o;
-			text_n = t20997_n;
+			text_o = t21942_o;
+			text_n = t21943_n;
 		}
 		Int32List at = Int32List(1);
 		at[0] = 0;
@@ -246,37 +246,37 @@ final class LayerRecording {
 		}
 		double x = number(resolved, "x") ?? 0.0;
 		double y = number(resolved, "y") ?? 0.0;
-		(double, double, double, double)? t20998_p;
-		double? t20999_p = null;
-		double? t21000_p = null;
-		if ((((((t20998_p = resolved.viewBox()) == null) || (t20998_p!.$3 <= 0.0)) || (t20998_p!.$4 <= 0.0)) || ((t20999_p = number(resolved, "width")) == null)) || ((t21000_p = number(resolved, "height")) == null)) {
+		(double, double, double, double)? t21944_p;
+		double? t21945_p = null;
+		double? t21946_p = null;
+		if ((((((t21944_p = resolved.viewBox()) == null) || (t21944_p!.$3 <= 0.0)) || (t21944_p!.$4 <= 0.0)) || ((t21945_p = number(resolved, "width")) == null)) || ((t21946_p = number(resolved, "height")) == null)) {
 			return Affine.translate(x, y);
 		}
-		double sx = t20999_p! / t20998_p!.$3;
-		double sy = t21000_p! / t20998_p!.$4;
+		double sx = t21945_p! / t21944_p!.$3;
+		double sy = t21946_p! / t21944_p!.$4;
 		List<Uint16List?> ratio_a = List<Uint16List?>.filled(1, null);
 		Int32List ratio_o = Int32List(1);
 		Int32List ratio_n = Int32List(1);
-		bool t21005_b = resolved.tryGet("preserveAspectRatio", ratio_a, ratio_o, ratio_n);
-		if (t21005_b) {
-			Uint16List t21001_a = ratio_a[0]!;
-			int t21002_p = CharSpan.trimCharSpan(t21001_a, ratio_o[0], ratio_n[0]);
-			int t21003_o = t21002_p ~/ 67108864;
-			int t21004_n = t21002_p % 67108864;
-			t21005_b = CharSpan.sequenceEqual(t21001_a, t21003_o, t21004_n, chars("none"), 0, 4);
+		bool t21951_b = resolved.tryGet("preserveAspectRatio", ratio_a, ratio_o, ratio_n);
+		if (t21951_b) {
+			Uint16List t21947_a = ratio_a[0]!;
+			int t21948_p = CharSpan.trimCharSpan(t21947_a, ratio_o[0], ratio_n[0]);
+			int t21949_o = t21948_p ~/ 67108864;
+			int t21950_n = t21948_p % 67108864;
+			t21951_b = CharSpan.sequenceEqual(t21947_a, t21949_o, t21950_n, chars("none"), 0, 4);
 		}
-		if (!t21005_b) {
+		if (!t21951_b) {
 			sx = sy = math.min(sx, sy);
 		}
-		double dx = (x + ((t20999_p! - (t20998_p!.$3 * sx)) / 2.0)) - (t20998_p!.$1 * sx);
-		double dy = (y + ((t21000_p! - (t20998_p!.$4 * sy)) / 2.0)) - (t20998_p!.$2 * sy);
+		double dx = (x + ((t21945_p! - (t21944_p!.$3 * sx)) / 2.0)) - (t21944_p!.$1 * sx);
+		double dy = (y + ((t21946_p! - (t21944_p!.$4 * sy)) / 2.0)) - (t21944_p!.$2 * sy);
 		return Affine.ofDoubleDoubleDoubleDoubleDoubleDouble(sx, 0.0, 0.0, sy, dx, dy);
 	}
 
 	static (double, double, double, double) rootBox(ResolvedAttributes resolved) {
-		(double, double, double, double)? t21006_p;
-		if ((t21006_p = resolved.viewBox()) != null) {
-			return t21006_p!;
+		(double, double, double, double)? t21952_p;
+		if ((t21952_p = resolved.viewBox()) != null) {
+			return t21952_p!;
 		}
 		List<Uint16List?> w_a = List<Uint16List?>.filled(1, null);
 		Int32List w_o = Int32List(1);
@@ -300,25 +300,25 @@ final class LayerRecording {
 			throw ArgumentError("ArgumentOutOfRangeException: newSize");
 		}
 		if (this._tagStart.length != size) {
-			Int32List t21008_resized = Int32List(size);
-			t21008_resized.setRange(0, (size < this._tagStart.length) ? size : this._tagStart.length, this._tagStart, 0);
-			this._tagStart = t21008_resized;
+			Int32List t21954_resized = Int32List(size);
+			t21954_resized.setRange(0, (size < this._tagStart.length) ? size : this._tagStart.length, this._tagStart, 0);
+			this._tagStart = t21954_resized;
 		}
 		if (size < 0) {
 			throw ArgumentError("ArgumentOutOfRangeException: newSize");
 		}
 		if (this._tagEnd.length != size) {
-			Int32List t21009_resized = Int32List(size);
-			t21009_resized.setRange(0, (size < this._tagEnd.length) ? size : this._tagEnd.length, this._tagEnd, 0);
-			this._tagEnd = t21009_resized;
+			Int32List t21955_resized = Int32List(size);
+			t21955_resized.setRange(0, (size < this._tagEnd.length) ? size : this._tagEnd.length, this._tagEnd, 0);
+			this._tagEnd = t21955_resized;
 		}
 		if (size < 0) {
 			throw ArgumentError("ArgumentOutOfRangeException: newSize");
 		}
 		if (this._matrix.length != size) {
-			List<Affine?> t21010_resized = List<Affine?>.filled(size, null);
-			t21010_resized.setRange(0, (size < this._matrix.length) ? size : this._matrix.length, this._matrix, 0);
-			this._matrix = t21010_resized;
+			List<Affine?> t21956_resized = List<Affine?>.filled(size, null);
+			t21956_resized.setRange(0, (size < this._matrix.length) ? size : this._matrix.length, this._matrix, 0);
+			this._matrix = t21956_resized;
 		}
 	}
 }

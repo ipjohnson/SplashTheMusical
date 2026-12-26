@@ -88,18 +88,18 @@ final class JsonDocument {
 
 	int kindAt(int row) {
 		this.refuseDisposed();
-		int t22104_s = this._types[row];
-		if (t22104_s == 1) {
+		int t23109_s = this._types[row];
+		if (t23109_s == 1) {
 			return 1;
-		} else if (t22104_s == 3) {
+		} else if (t23109_s == 3) {
 			return 2;
-		} else if (t22104_s == 7) {
+		} else if (t23109_s == 7) {
 			return 3;
-		} else if (t22104_s == 8) {
+		} else if (t23109_s == 8) {
 			return 4;
-		} else if (t22104_s == 9) {
+		} else if (t23109_s == 9) {
 			return 5;
-		} else if (t22104_s == 10) {
+		} else if (t23109_s == 10) {
 			return 6;
 		} else {
 			return 7;

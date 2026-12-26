@@ -1,7 +1,7 @@
-# The Dart packages of SplashTheMusical 0.5.0
+# The Dart packages of SplashTheMusical 0.6.0
 
 This branch holds the Dart packages of [SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical), written by
-tools/packages/dart-git.sh from its commit 768a80e8066ab3e78f61d250bcc2ab5c6a74be09. Each release adds one commit here with the tag dart-v<version>.
+tools/packages/dart-git.sh from its commit 9caf83dba2116528a7461494147b409ba169b533. Each release adds one commit here with the tag dart-v<version>.
 They are not on pub.dev.
 
 | Folder | Package |
@@ -17,7 +17,7 @@ dependencies:
   splash_the_musical_viewer:
     git:
       url: https://github.com/ipjohnson/SplashTheMusical
-      ref: dart-v0.5.0
+      ref: dart-v0.6.0
       path: splash_the_musical_viewer
 ```
 

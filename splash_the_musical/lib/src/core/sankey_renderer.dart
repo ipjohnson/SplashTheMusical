@@ -14,22 +14,22 @@ abstract final class SankeyRenderer {
 		bool animates = ((svg.recordsLayers || (animation != null)) || (states != null)) || (messages != null);
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "nodes");
-		List<SankeyNodeDrawing> t14518_l = layout.nodes;
-		int t14519_n = t14518_l.length;
-		for (int t14520_i = 0; t14520_i < t14519_n; t14520_i++) {
-			SankeyNodeDrawing node = t14518_l[t14520_i];
+		List<SankeyNodeDrawing> t14687_l = layout.nodes;
+		int t14688_n = t14687_l.length;
+		for (int t14689_i = 0; t14689_i < t14688_n; t14689_i++) {
+			SankeyNodeDrawing node = t14687_l[t14689_i];
 			{
 				bool animated = SankeyRenderer.begin(svg, animates ? node.id : null, animation);
 				svg.startElementString("g");
 				svg.writeAttributeStringString("class", "node");
 				svg.writeAttributeStringString("id", node.elementId);
-				SvgValueHandler t14521_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
-				t14521_h.appendLiteral("translate(");
-				t14521_h.appendFormattedDouble(node.x0);
-				t14521_h.appendLiteral(",");
-				t14521_h.appendFormattedDouble(node.y0);
-				t14521_h.appendLiteral(")");
-				svg.writeAttributeStringSvgValueHandler("transform", t14521_h);
+				SvgValueHandler t14690_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
+				t14690_h.appendLiteral("translate(");
+				t14690_h.appendFormattedDouble(node.x0);
+				t14690_h.appendLiteral(",");
+				t14690_h.appendFormattedDouble(node.y0);
+				t14690_h.appendLiteral(")");
+				svg.writeAttributeStringSvgValueHandler("transform", t14690_h);
 				svg.writeAttributeStringDouble("x", node.x0);
 				svg.writeAttributeStringDouble("y", node.y0);
 				svg.startElementString("rect");
@@ -127,10 +127,10 @@ abstract final class SankeyRenderer {
 
 	static void writeStates(SankeyLayout layout, SvgWriter svg, StateDrawing states) {
 		bool drawsAny = false;
-		List<SankeyNodeDrawing> t14525_l = layout.nodes;
-		int t14526_n = t14525_l.length;
-		for (int t14527_i = 0; t14527_i < t14526_n; t14527_i++) {
-			SankeyNodeDrawing node = t14525_l[t14527_i];
+		List<SankeyNodeDrawing> t14694_l = layout.nodes;
+		int t14695_n = t14694_l.length;
+		for (int t14696_i = 0; t14696_i < t14695_n; t14696_i++) {
+			SankeyNodeDrawing node = t14694_l[t14696_i];
 			{
 				if (states.drawsString(node.id)) {
 					drawsAny = true;
@@ -143,10 +143,10 @@ abstract final class SankeyRenderer {
 		}
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "stm-states");
-		List<SankeyNodeDrawing> t14528_l = layout.nodes;
-		int t14529_n = t14528_l.length;
-		for (int t14530_i = 0; t14530_i < t14529_n; t14530_i++) {
-			SankeyNodeDrawing node = t14528_l[t14530_i];
+		List<SankeyNodeDrawing> t14697_l = layout.nodes;
+		int t14698_n = t14697_l.length;
+		for (int t14699_i = 0; t14699_i < t14698_n; t14699_i++) {
+			SankeyNodeDrawing node = t14697_l[t14699_i];
 			{
 				states.writeOn(svg, node.id, (node.x0 + node.x1) / 2.0, (node.y0 + node.y1) / 2.0, node.x1 - node.x0, node.y1 - node.y0);
 			}

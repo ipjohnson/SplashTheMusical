@@ -18,10 +18,10 @@ abstract final class StateWriter {
 
 	static void writeStatements(List<StateStatement> statements, StringBuffer output, int depth) {
 		String? plainState = null;
-		List<StateStatement> t15640_l = statements;
-		int t15641_n = t15640_l.length;
-		for (int t15642_i = 0; t15642_i < t15641_n; t15642_i++) {
-			StateStatement statement = t15640_l[t15642_i];
+		List<StateStatement> t15809_l = statements;
+		int t15810_n = t15809_l.length;
+		for (int t15811_i = 0; t15811_i < t15810_n; t15811_i++) {
+			StateStatement statement = t15809_l[t15811_i];
 			{
 				int lineStart = output.length;
 				StateWriter.indent(output, depth);
@@ -36,36 +36,36 @@ abstract final class StateWriter {
 				StateDirection? direction = null;
 				StateScale? scale = null;
 				StateClick? click = null;
-				StateStatement t15643_s = statement;
-				if ((declaration = t15643_s is StateDeclaration ? t15643_s as StateDeclaration : null) != null) {
+				StateStatement t15812_s = statement;
+				if ((declaration = t15812_s is StateDeclaration ? t15812_s as StateDeclaration : null) != null) {
 					StateWriter.writeRef(declaration!.state, output);
 					StateWriter.writeDescription(declaration!.description, output);
-				} else if ((transition = t15643_s is StateTransition ? t15643_s as StateTransition : null) != null) {
+				} else if ((transition = t15812_s is StateTransition ? t15812_s as StateTransition : null) != null) {
 					StateWriter.writeRef(transition!.from, output);
 					(output..write(" --> " ?? ""));
 					StateWriter.writeRef(transition!.to, output);
 					StateWriter.writeDescription(transition!.label, output);
-				} else if ((block = t15643_s is StateBlock ? t15643_s as StateBlock : null) != null) {
+				} else if ((block = t15812_s is StateBlock ? t15812_s as StateBlock : null) != null) {
 					StateWriter.writeBlock(block!, output, depth);
-				} else if (t15643_s is StateDivider) {
+				} else if (t15812_s is StateDivider) {
 					(output..write("--" ?? ""));
-				} else if ((note = t15643_s is StateNote ? t15643_s as StateNote : null) != null) {
+				} else if ((note = t15812_s is StateNote ? t15812_s as StateNote : null) != null) {
 					StateWriter.writeNote(note!, output, depth);
-				} else if ((floating = t15643_s is StateFloatingNote ? t15643_s as StateFloatingNote : null) != null) {
+				} else if ((floating = t15812_s is StateFloatingNote ? t15812_s as StateFloatingNote : null) != null) {
 					(((((((output..write("note \"" ?? "")))..write(floating!.text ?? "")))..write("\" as " ?? "")))..write(floating!.id ?? ""));
-				} else if ((definition = t15643_s is StateClassDefinition ? t15643_s as StateClassDefinition : null) != null) {
+				} else if ((definition = t15812_s is StateClassDefinition ? t15812_s as StateClassDefinition : null) != null) {
 					((((((output..write("classDef " ?? "")))..write(definition!.name ?? "")))..writeCharCode(32))..write(definition!.styles ?? ""));
-				} else if ((style = t15643_s is StateStyle ? t15643_s as StateStyle : null) != null) {
+				} else if ((style = t15812_s is StateStyle ? t15812_s as StateStyle : null) != null) {
 					((((((output..write("style " ?? "")))..write(style!.ids ?? "")))..writeCharCode(32))..write(style!.styles ?? ""));
-				} else if ((assignment = t15643_s is StateClassAssignment ? t15643_s as StateClassAssignment : null) != null) {
+				} else if ((assignment = t15812_s is StateClassAssignment ? t15812_s as StateClassAssignment : null) != null) {
 					((((((output..write("class " ?? "")))..write(assignment!.ids ?? "")))..writeCharCode(32))..write(assignment!.className ?? ""));
-				} else if ((direction = t15643_s is StateDirection ? t15643_s as StateDirection : null) != null) {
+				} else if ((direction = t15812_s is StateDirection ? t15812_s as StateDirection : null) != null) {
 					(((output..write("direction " ?? "")))..write(direction!.direction ?? ""));
-				} else if (t15643_s is StateHideEmptyDescription) {
+				} else if (t15812_s is StateHideEmptyDescription) {
 					(output..write("hide empty description" ?? ""));
-				} else if ((scale = t15643_s is StateScale ? t15643_s as StateScale : null) != null) {
+				} else if ((scale = t15812_s is StateScale ? t15812_s as StateScale : null) != null) {
 					(((((output..write("scale " ?? "")))..write(scale!.width ?? "")))..write(" width" ?? ""));
-				} else if ((click = t15643_s is StateClick ? t15643_s as StateClick : null) != null) {
+				} else if ((click = t15812_s is StateClick ? t15812_s as StateClick : null) != null) {
 					(output..write("click " ?? ""));
 					StateWriter.writeRef(click!.state, output);
 					String? tooltip = null;
@@ -106,8 +106,8 @@ abstract final class StateWriter {
 	static void writeBlock(StateBlock block, StringBuffer output, int depth) {
 		(output..write("state " ?? ""));
 		if (block.kind != 0) {
-			int t15648_s;
-			((((output..write(block.id ?? "")))..writeCharCode(32))..write((((t15648_s = block.kind) == 1) ? "<<fork>>" : ((t15648_s == 2) ? "<<join>>" : "<<choice>>")) ?? ""));
+			int t15817_s;
+			((((output..write(block.id ?? "")))..writeCharCode(32))..write((((t15817_s = block.kind) == 1) ? "<<fork>>" : ((t15817_s == 2) ? "<<join>>" : "<<choice>>")) ?? ""));
 			return;
 		}
 		String? description = null;

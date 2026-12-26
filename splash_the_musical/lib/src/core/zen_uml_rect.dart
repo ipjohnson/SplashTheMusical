@@ -53,9 +53,9 @@ final class ZenUmlRect {
 	}
 
 	ZenUmlRect offset(double dx, double dy) {
-		ZenUmlRect t18225_new = this.copy();
-		t18225_new.x = this.x + dx;
-		t18225_new.y = this.y + dy;
-		return t18225_new;
+		ZenUmlRect t18392_new = this.copy();
+		t18392_new.x = this.x + dx;
+		t18392_new.y = this.y + dy;
+		return t18392_new;
 	}
 }

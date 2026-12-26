@@ -11,17 +11,17 @@ abstract final class AgentflowMetadata {
 		int blockScalarIndent = -1;
 		bool changed = false;
 		bool first = true;
-		Uint16List t6147_a = body_a;
-		int t6148_o = body_o;
-		int t6149_n = body_n;
-		int t6150_c = 10;
-		int t6151_s = 0;
-		int t6152_e = CharSpan.splitEnd(t6147_a, t6148_o, t6149_n, t6151_s, t6150_c);
-		for (; t6151_s <= t6149_n; t6151_s = t6152_e + 1, t6152_e = CharSpan.splitEnd(t6147_a, t6148_o, t6149_n, t6151_s, t6150_c)) {
+		Uint16List t6199_a = body_a;
+		int t6200_o = body_o;
+		int t6201_n = body_n;
+		int t6202_c = 10;
+		int t6203_s = 0;
+		int t6204_e = CharSpan.splitEnd(t6199_a, t6200_o, t6201_n, t6203_s, t6202_c);
+		for (; t6203_s <= t6201_n; t6203_s = t6204_e + 1, t6204_e = CharSpan.splitEnd(t6199_a, t6200_o, t6201_n, t6203_s, t6202_c)) {
 			{
 				Uint16List line_a = body_a;
-				int line_o = body_o + t6151_s;
-				int line_n = t6152_e - t6151_s;
+				int line_o = body_o + t6203_s;
+				int line_n = t6204_e - t6203_s;
 				if (!first) {
 					output.add(10);
 				}
@@ -52,8 +52,8 @@ abstract final class AgentflowMetadata {
 					} else if (c == 39) {
 						inSingle = true;
 					} else {
-						int t6153_p = 0;
-						if ((c == 35) && ((i == 0) || (((t6153_p = line_a[line_o + (i - 1)]) == 32) || (t6153_p == 9)))) {
+						int t6205_p = 0;
+						if ((c == 35) && ((i == 0) || (((t6205_p = line_a[line_o + (i - 1)]) == 32) || (t6205_p == 9)))) {
 							commentStart = i;
 							break;
 						} else if ((c == 91) || (c == 123)) {
@@ -76,8 +76,8 @@ abstract final class AgentflowMetadata {
 					continue;
 				}
 				int end = code_n;
-				int t6154_p;
-				while ((end > 0) && (((t6154_p = code_a[code_o + (end - 1)]) == 32) || (t6154_p == 9))) {
+				int t6206_p;
+				while ((end > 0) && (((t6206_p = code_a[code_o + (end - 1)]) == 32) || (t6206_p == 9))) {
 					end--;
 				}
 				if ((end > 0) && (code_a[code_o + (end - 1)] == 44)) {
@@ -107,12 +107,12 @@ abstract final class AgentflowMetadata {
 		while ((at > 0) && PreambleParser.isSpace(code_a[code_o + (at - 1)])) {
 			at--;
 		}
-		int t6155_p;
-		while ((at > 0) && (CharIsAscii.isAsciiDigit(code_a[code_o + (at - 1)]) || (((t6155_p = code_a[code_o + (at - 1)]) == 43) || (t6155_p == 45)))) {
+		int t6207_p;
+		while ((at > 0) && (CharIsAscii.isAsciiDigit(code_a[code_o + (at - 1)]) || (((t6207_p = code_a[code_o + (at - 1)]) == 43) || (t6207_p == 45)))) {
 			at--;
 		}
-		int t6156_p = 0;
-		if ((at == 0) || ((!((t6156_p = code_a[code_o + (at - 1)]) == 62)) && (!(t6156_p == 124)))) {
+		int t6208_p = 0;
+		if ((at == 0) || ((!((t6208_p = code_a[code_o + (at - 1)]) == 62)) && (!(t6208_p == 124)))) {
 			return false;
 		}
 		at--;

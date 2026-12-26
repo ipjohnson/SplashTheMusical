@@ -57,30 +57,30 @@ final class QuadrantChartConfig {
 
 	static QuadrantChartConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		QuadrantChartConfig t6004_new = QuadrantChartConfig();
-		t6004_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6004_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6004_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6004_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6004_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6004_new.chartWidth = ConfigValues.readNumber(mapping.getItem("chartWidth"));
-		t6004_new.chartHeight = ConfigValues.readNumber(mapping.getItem("chartHeight"));
-		t6004_new.titleFontSize = ConfigValues.readNumber(mapping.getItem("titleFontSize"));
-		t6004_new.titlePadding = ConfigValues.readNumber(mapping.getItem("titlePadding"));
-		t6004_new.quadrantPadding = ConfigValues.readNumber(mapping.getItem("quadrantPadding"));
-		t6004_new.xAxisLabelPadding = ConfigValues.readNumber(mapping.getItem("xAxisLabelPadding"));
-		t6004_new.yAxisLabelPadding = ConfigValues.readNumber(mapping.getItem("yAxisLabelPadding"));
-		t6004_new.xAxisLabelFontSize = ConfigValues.readNumber(mapping.getItem("xAxisLabelFontSize"));
-		t6004_new.yAxisLabelFontSize = ConfigValues.readNumber(mapping.getItem("yAxisLabelFontSize"));
-		t6004_new.quadrantLabelFontSize = ConfigValues.readNumber(mapping.getItem("quadrantLabelFontSize"));
-		t6004_new.quadrantTextTopPadding = ConfigValues.readNumber(mapping.getItem("quadrantTextTopPadding"));
-		t6004_new.pointTextPadding = ConfigValues.readNumber(mapping.getItem("pointTextPadding"));
-		t6004_new.pointLabelFontSize = ConfigValues.readNumber(mapping.getItem("pointLabelFontSize"));
-		t6004_new.pointRadius = ConfigValues.readNumber(mapping.getItem("pointRadius"));
-		t6004_new.xAxisPosition = ConfigValues.readString(mapping.getItem("xAxisPosition"));
-		t6004_new.yAxisPosition = ConfigValues.readString(mapping.getItem("yAxisPosition"));
-		t6004_new.quadrantInternalBorderStrokeWidth = ConfigValues.readNumber(mapping.getItem("quadrantInternalBorderStrokeWidth"));
-		t6004_new.quadrantExternalBorderStrokeWidth = ConfigValues.readNumber(mapping.getItem("quadrantExternalBorderStrokeWidth"));
-		return t6004_new;
+		QuadrantChartConfig t6044_new = QuadrantChartConfig();
+		t6044_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6044_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6044_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6044_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6044_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6044_new.chartWidth = ConfigValues.readNumber(mapping.getItem("chartWidth"));
+		t6044_new.chartHeight = ConfigValues.readNumber(mapping.getItem("chartHeight"));
+		t6044_new.titleFontSize = ConfigValues.readNumber(mapping.getItem("titleFontSize"));
+		t6044_new.titlePadding = ConfigValues.readNumber(mapping.getItem("titlePadding"));
+		t6044_new.quadrantPadding = ConfigValues.readNumber(mapping.getItem("quadrantPadding"));
+		t6044_new.xAxisLabelPadding = ConfigValues.readNumber(mapping.getItem("xAxisLabelPadding"));
+		t6044_new.yAxisLabelPadding = ConfigValues.readNumber(mapping.getItem("yAxisLabelPadding"));
+		t6044_new.xAxisLabelFontSize = ConfigValues.readNumber(mapping.getItem("xAxisLabelFontSize"));
+		t6044_new.yAxisLabelFontSize = ConfigValues.readNumber(mapping.getItem("yAxisLabelFontSize"));
+		t6044_new.quadrantLabelFontSize = ConfigValues.readNumber(mapping.getItem("quadrantLabelFontSize"));
+		t6044_new.quadrantTextTopPadding = ConfigValues.readNumber(mapping.getItem("quadrantTextTopPadding"));
+		t6044_new.pointTextPadding = ConfigValues.readNumber(mapping.getItem("pointTextPadding"));
+		t6044_new.pointLabelFontSize = ConfigValues.readNumber(mapping.getItem("pointLabelFontSize"));
+		t6044_new.pointRadius = ConfigValues.readNumber(mapping.getItem("pointRadius"));
+		t6044_new.xAxisPosition = ConfigValues.readString(mapping.getItem("xAxisPosition"));
+		t6044_new.yAxisPosition = ConfigValues.readString(mapping.getItem("yAxisPosition"));
+		t6044_new.quadrantInternalBorderStrokeWidth = ConfigValues.readNumber(mapping.getItem("quadrantInternalBorderStrokeWidth"));
+		t6044_new.quadrantExternalBorderStrokeWidth = ConfigValues.readNumber(mapping.getItem("quadrantExternalBorderStrokeWidth"));
+		return t6044_new;
 	}
 }

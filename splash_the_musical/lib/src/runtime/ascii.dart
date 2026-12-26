@@ -7,11 +7,11 @@ import 'dart:typed_data';
 abstract final class Ascii {
 
 	static bool isValidCharSpan(Uint16List value_a, int value_o, int value_n) {
-		Uint16List t22072_a = value_a;
-		int t22073_o = value_o;
-		int t22074_n = value_n;
-		for (int t22075_i = 0; t22075_i < t22074_n; t22075_i++) {
-			int c = t22072_a[t22073_o + t22075_i];
+		Uint16List t23077_a = value_a;
+		int t23078_o = value_o;
+		int t23079_n = value_n;
+		for (int t23080_i = 0; t23080_i < t23079_n; t23080_i++) {
+			int c = t23077_a[t23078_o + t23080_i];
 			{
 				if (c > 127) {
 					return false;
@@ -22,11 +22,11 @@ abstract final class Ascii {
 	}
 
 	static bool isValidByteSpan(Int32List value_a, int value_o, int value_n) {
-		Int32List t22076_a = value_a;
-		int t22077_o = value_o;
-		int t22078_n = value_n;
-		for (int t22079_i = 0; t22079_i < t22078_n; t22079_i++) {
-			int b = t22076_a[t22077_o + t22079_i];
+		Int32List t23081_a = value_a;
+		int t23082_o = value_o;
+		int t23083_n = value_n;
+		for (int t23084_i = 0; t23084_i < t23083_n; t23084_i++) {
+			int b = t23081_a[t23082_o + t23084_i];
 			{
 				if (b > 127) {
 					return false;

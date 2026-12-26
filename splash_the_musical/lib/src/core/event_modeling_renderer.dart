@@ -53,10 +53,10 @@ abstract final class EventModelingRenderer {
 			svg.endElement();
 			EventModelingRenderer.end(svg, classed);
 		}
-		List<EventModelingBoxDrawing> t9311_l = layout.boxes;
-		int t9312_n = t9311_l.length;
-		for (int t9313_i = 0; t9313_i < t9312_n; t9313_i++) {
-			EventModelingBoxDrawing box = t9311_l[t9313_i];
+		List<EventModelingBoxDrawing> t9177_l = layout.boxes;
+		int t9178_n = t9177_l.length;
+		for (int t9179_i = 0; t9179_i < t9178_n; t9179_i++) {
+			EventModelingBoxDrawing box = t9177_l[t9179_i];
 			{
 				checkpoint.check(0, 0);
 				bool classed = EventModelingRenderer.begin(svg, box.name, animation);
@@ -71,10 +71,10 @@ abstract final class EventModelingRenderer {
 				EventModelingRenderer.writePaint(svg, "stroke", box.stroke);
 				EventModelingRenderer.writePaint(svg, "fill", box.fill);
 				svg.endElement();
-				List<EventModelingTextLine> t9314_l = box.lines;
-				int t9315_n = t9314_l.length;
-				for (int t9316_i = 0; t9316_i < t9315_n; t9316_i++) {
-					EventModelingTextLine line = t9314_l[t9316_i];
+				List<EventModelingTextLine> t9180_l = box.lines;
+				int t9181_n = t9180_l.length;
+				for (int t9182_i = 0; t9182_i < t9181_n; t9182_i++) {
+					EventModelingTextLine line = t9180_l[t9182_i];
 					{
 						svg.startElementString("text");
 						svg.writeAttributeStringString("class", "em-box-text");
@@ -103,16 +103,16 @@ abstract final class EventModelingRenderer {
 			EventModelingRenderer.writePaint(svg, "stroke", layout.relationStroke);
 			svg.writeAttributeStringDouble("stroke-width", 1.0);
 			svg.writeAttributeStringString("marker-end", marker);
-			SvgValueHandler t9317_h = SvgValueHandler.ofIntIntSvgWriter(5, 4, svg);
-			t9317_h.appendLiteral("M");
-			t9317_h.appendFormattedDouble(relation.x1);
-			t9317_h.appendLiteral(" ");
-			t9317_h.appendFormattedDouble(relation.y1);
-			t9317_h.appendLiteral(" L");
-			t9317_h.appendFormattedDouble(relation.x2);
-			t9317_h.appendLiteral(" ");
-			t9317_h.appendFormattedDouble(relation.y2);
-			svg.writeAttributeStringSvgValueHandler("d", t9317_h);
+			SvgValueHandler t9183_h = SvgValueHandler.ofIntIntSvgWriter(5, 4, svg);
+			t9183_h.appendLiteral("M");
+			t9183_h.appendFormattedDouble(relation.x1);
+			t9183_h.appendLiteral(" ");
+			t9183_h.appendFormattedDouble(relation.y1);
+			t9183_h.appendLiteral(" L");
+			t9183_h.appendFormattedDouble(relation.x2);
+			t9183_h.appendLiteral(" ");
+			t9183_h.appendFormattedDouble(relation.y2);
+			svg.writeAttributeStringSvgValueHandler("d", t9183_h);
 			if (classed) {
 				svg.writeAttributeStringString("data-edge", "true");
 			}
@@ -157,10 +157,10 @@ abstract final class EventModelingRenderer {
 			EventModelingLaneDrawing lane = layout.lanes[i];
 			states!.writeOn(svg, laneIds![i], layout.laneWidth / 2.0, lane.y + (lane.height / 2.0), layout.laneWidth, lane.height);
 		}
-		List<EventModelingBoxDrawing> t9318_l = layout.boxes;
-		int t9319_n = t9318_l.length;
-		for (int t9320_i = 0; t9320_i < t9319_n; t9320_i++) {
-			EventModelingBoxDrawing box = t9318_l[t9320_i];
+		List<EventModelingBoxDrawing> t9184_l = layout.boxes;
+		int t9185_n = t9184_l.length;
+		for (int t9186_i = 0; t9186_i < t9185_n; t9186_i++) {
+			EventModelingBoxDrawing box = t9184_l[t9186_i];
 			{
 				states!.writeOn(svg, box.name, box.x + (box.width / 2.0), box.y + (box.height / 2.0), box.width, box.height);
 			}
@@ -181,10 +181,10 @@ abstract final class EventModelingRenderer {
 	}
 
 	static bool drawsBox(EventModelingLayout layout, StateDrawing states) {
-		List<EventModelingBoxDrawing> t9321_l = layout.boxes;
-		int t9322_n = t9321_l.length;
-		for (int t9323_i = 0; t9323_i < t9322_n; t9323_i++) {
-			EventModelingBoxDrawing box = t9321_l[t9323_i];
+		List<EventModelingBoxDrawing> t9187_l = layout.boxes;
+		int t9188_n = t9187_l.length;
+		for (int t9189_i = 0; t9189_i < t9188_n; t9189_i++) {
+			EventModelingBoxDrawing box = t9187_l[t9189_i];
 			{
 				if (states.drawsString(box.name)) {
 					return true;

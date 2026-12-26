@@ -33,22 +33,22 @@ abstract final class DirectiveReader {
 		} else {
 			int close = CharSpan.indexOf(source_a, source_o + argumentsStart, source_n - argumentsStart, chars("}%%"), 0, 3);
 			end = (close < 0) ? source_n : (argumentsStart + close);
-			int t20236_p = CharSpan.trimCharSpan(source_a, source_o + argumentsStart, end - argumentsStart);
-			int t20237_o = t20236_p ~/ 67108864;
-			int t20238_n = t20236_p % 67108864;
+			int t20988_p = CharSpan.trimCharSpan(source_a, source_o + argumentsStart, end - argumentsStart);
+			int t20989_o = t20988_p ~/ 67108864;
+			int t20990_n = t20988_p % 67108864;
 			Uint16List json_a = source_a;
-			int json_o = t20237_o;
-			int json_n = t20238_n;
+			int json_o = t20989_o;
+			int json_n = t20990_n;
 			List<String?> error = List<String?>.filled(1, null);
 			if ((!(json_n == 0)) && (!DirectiveJson.tryRead(json_a, json_o, json_n, limits.maxRecursionDepth, line, column, arguments_, error))) {
 				int length = DirectiveReader.endAfterClose(source_a, source_o, source_n, end);
-				MermaidDiagnostic t20239_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(1, "The '${type}' directive is ignored because its arguments are not valid JSON. ${error[0] ?? ""}", line, column);
-				t20239_new.length = length;
-				diagnostics.add(t20239_new);
+				MermaidDiagnostic t20991_new = MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(1, "The '${type}' directive is ignored because its arguments are not valid JSON. ${error[0] ?? ""}", line, column);
+				t20991_new.length = length;
+				diagnostics.add(t20991_new);
 				cursor.advance(length);
-				MermaidDirective t20240_new = MermaidDirective(type, null);
-				t20240_new.invalidArguments = String.fromCharCodes(json_a, json_o, json_o + json_n);
-				directive[0] = t20240_new;
+				MermaidDirective t20992_new = MermaidDirective(type, null);
+				t20992_new.invalidArguments = String.fromCharCodes(json_a, json_o, json_o + json_n);
+				directive[0] = t20992_new;
 				return true;
 			}
 		}

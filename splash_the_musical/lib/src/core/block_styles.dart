@@ -82,8 +82,8 @@ abstract final class BlockStyles {
 	static CssDeclaration? fade(String property, String color, double alpha) {
 		try {
 			return CssDeclaration.fromThemeStringStringBool(property, Khroma.fade(color, alpha), false);
-		} catch (t7463_e) {
-			if (t7463_e is MermaidFormatException) {
+		} catch (t7515_e) {
+			if (t7515_e is MermaidFormatException) {
 				return null;
 			} else {
 				rethrow;
@@ -92,10 +92,10 @@ abstract final class BlockStyles {
 	}
 
 	static bool isLookName(String name) {
-		String t7464_l = name;
-		int t7465_n = t7464_l.length;
-		for (int t7466_i = 0; t7466_i < t7465_n; t7466_i++) {
-			int c = t7464_l.codeUnitAt(t7466_i);
+		String t7516_l = name;
+		int t7517_n = t7516_l.length;
+		for (int t7518_i = 0; t7518_i < t7517_n; t7518_i++) {
+			int c = t7516_l.codeUnitAt(t7518_i);
 			{
 				if ((!CharIsAscii.isAsciiLetterOrDigit(c)) && (!((c == 95) || (c == 45)))) {
 					return false;

@@ -54,9 +54,9 @@ final class MermaidStyles {
 			return markers!;
 		}
 		{
-			ScopedMarkup t10_atomic = SvgWriter.recordFragment<TState>(state, write);
+			ScopedMarkup t12_atomic = SvgWriter.recordFragment<TState>(state, write);
 			if (identical(this._markers, null)) {
-				this._markers = t10_atomic;
+				this._markers = t12_atomic;
 			}
 		}
 		return this._markers!;
@@ -68,9 +68,9 @@ final class MermaidStyles {
 			return definitions!;
 		}
 		{
-			ScopedMarkup t11_atomic = SvgWriter.recordFragment<TState>(state, write);
+			ScopedMarkup t13_atomic = SvgWriter.recordFragment<TState>(state, write);
 			if (identical(this._lookDefinitions, null)) {
-				this._lookDefinitions = t11_atomic;
+				this._lookDefinitions = t13_atomic;
 			}
 		}
 		return this._lookDefinitions!;
@@ -83,9 +83,9 @@ final class MermaidStyles {
 			return (value as T);
 		}
 		{
-			T t12_atomic = create(state);
+			T t14_atomic = create(state);
 			if (identical(this._layoutValue, null)) {
-				this._layoutValue = t12_atomic;
+				this._layoutValue = t14_atomic;
 			}
 		}
 		return read(this._layoutValue!) ?? (throw StateError("The styles keep a layout value of another class."));

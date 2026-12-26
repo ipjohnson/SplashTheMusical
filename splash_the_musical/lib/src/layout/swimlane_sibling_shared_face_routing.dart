@@ -9,10 +9,10 @@ abstract final class SwimlaneSiblingSharedFaceRouting {
 		double across(SwimlanePoint p) => alongX ? p.y : p.x;
 		double centreAcross = alongX ? info.cy : info.cx;
 		double faceSide = SwimlaneGeometry.sign(across(end) - centreAcross);
-		List<SwimlaneEdge> t2828_l = edges;
-		int t2829_n = t2828_l.length;
-		for (int t2830_i = 0; t2830_i < t2829_n; t2830_i++) {
-			SwimlaneEdge other = t2828_l[t2830_i];
+		List<SwimlaneEdge> t2829_l = edges;
+		int t2830_n = t2829_l.length;
+		for (int t2831_i = 0; t2831_i < t2830_n; t2831_i++) {
+			SwimlaneEdge other = t2829_l[t2831_i];
 			{
 				List<SwimlanePoint>? points = null;
 				if (((identical(other, edge)) || other.isLayoutOnly) || (!(((points = other.points) != null) && (points!.length > 0)))) {
@@ -38,9 +38,9 @@ abstract final class SwimlaneSiblingSharedFaceRouting {
 	}
 
 	static void straightenCollinearSiblingDetours(List<SwimlaneEdge> edges, List<SwimlaneNode> nodes) {
-		(Map<String, SwimlaneNodeBounds>, List<SwimlaneRectEntry>) t2833_t = SwimlaneGeometry.collectRealNodeBounds(nodes);
-		Map<String, SwimlaneNodeBounds>? nodeInfoById = t2833_t.$1;
-		List<SwimlaneRectEntry>? realNodeRects = t2833_t.$2;
+		(Map<String, SwimlaneNodeBounds>, List<SwimlaneRectEntry>) t2834_t = SwimlaneGeometry.collectRealNodeBounds(nodes);
+		Map<String, SwimlaneNodeBounds>? nodeInfoById = t2834_t.$1;
+		List<SwimlaneRectEntry>? realNodeRects = t2834_t.$2;
 		Map<String, (double, double)> labelDimById = <String, (double, double)>{};
 		double labelClearanceFor(SwimlaneEdge thisEdge, String thisSrcId, String thisDstId, bool axisX) {
 			String targetPair = SwimlaneSiblingSharedFaceRouting.pairKey(thisSrcId, thisDstId);
@@ -56,10 +56,10 @@ abstract final class SwimlaneSiblingSharedFaceRouting {
 				}
 			}
 			consider(thisEdge.labelNodeId);
-			List<SwimlaneEdge> t2834_l = edges;
-			int t2835_n = t2834_l.length;
-			for (int t2836_i = 0; t2836_i < t2835_n; t2836_i++) {
-				SwimlaneEdge other = t2834_l[t2836_i];
+			List<SwimlaneEdge> t2835_l = edges;
+			int t2836_n = t2835_l.length;
+			for (int t2837_i = 0; t2837_i < t2836_n; t2837_i++) {
+				SwimlaneEdge other = t2835_l[t2837_i];
 				{
 					if ((identical(other, thisEdge)) || other.isLayoutOnly) {
 						continue;
@@ -75,10 +75,10 @@ abstract final class SwimlaneSiblingSharedFaceRouting {
 			}
 			return (maxHalf > 0.0) ? (maxHalf + 3.0) : 0.0;
 		}
-		List<SwimlaneNode> t2837_l = nodes;
-		int t2838_n = t2837_l.length;
-		for (int t2839_i = 0; t2839_i < t2838_n; t2839_i++) {
-			SwimlaneNode n = t2837_l[t2839_i];
+		List<SwimlaneNode> t2838_l = nodes;
+		int t2839_n = t2838_l.length;
+		for (int t2840_i = 0; t2840_i < t2839_n; t2840_i++) {
+			SwimlaneNode n = t2838_l[t2840_i];
 			{
 				if (n.isGroup) {
 					continue;
@@ -88,10 +88,10 @@ abstract final class SwimlaneSiblingSharedFaceRouting {
 				}
 			}
 		}
-		List<SwimlaneEdge> t2840_l = edges;
-		int t2841_n = t2840_l.length;
-		for (int t2842_i = 0; t2842_i < t2841_n; t2842_i++) {
-			SwimlaneEdge edge = t2840_l[t2842_i];
+		List<SwimlaneEdge> t2841_l = edges;
+		int t2842_n = t2841_l.length;
+		for (int t2843_i = 0; t2843_i < t2842_n; t2843_i++) {
+			SwimlaneEdge edge = t2841_l[t2843_i];
 			{
 				if (edge.isLayoutOnly) {
 					continue;
@@ -132,11 +132,11 @@ abstract final class SwimlaneSiblingSharedFaceRouting {
 				double effectiveShift = (labelShift > 4.0) ? labelShift : 4.0;
 				Float64List deltas = Float64List.fromList([0.0, effectiveShift, -effectiveShift]);
 				List<SwimlanePoint>? crowded = null;
-				Float64List t2844_a = deltas;
-				int t2845_o = 0;
-				int t2846_n = deltas.length;
-				for (int t2847_i = 0; t2847_i < t2846_n; t2847_i++) {
-					double delta = t2844_a[t2845_o + t2847_i];
+				Float64List t2845_a = deltas;
+				int t2846_o = 0;
+				int t2847_n = deltas.length;
+				for (int t2848_i = 0; t2848_i < t2847_n; t2848_i++) {
+					double delta = t2845_a[t2846_o + t2848_i];
 					{
 						SwimlanePoint shiftedSrc = targetSrc.copy();
 						SwimlanePoint shiftedDst = targetDst.copy();

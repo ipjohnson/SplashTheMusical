@@ -24,9 +24,9 @@ final class MockupSketch implements IMockupSketch {
 	}
 
 	RoughOptions options() {
-		RoughOptions t20051_new = this.handDrawn.defaults().copy();
-		t20051_new.roughness = 0.7;
-		return t20051_new;
+		RoughOptions t20762_new = this.handDrawn.defaults().copy();
+		t20762_new.roughness = 0.7;
+		return t20762_new;
 	}
 
 	String format(MockupOutline outline) {
@@ -40,10 +40,10 @@ final class MockupSketch implements IMockupSketch {
 	static List<String> paths(RoughDrawable drawable) {
 		RoughOptions o = drawable.options;
 		List<String> paths = <String>[];
-		List<RoughOpSet> t20052_l = drawable.sets;
-		int t20053_n = t20052_l.length;
-		for (int t20054_i = 0; t20054_i < t20053_n; t20054_i++) {
-			RoughOpSet set = t20052_l[t20054_i];
+		List<RoughOpSet> t20763_l = drawable.sets;
+		int t20764_n = t20763_l.length;
+		for (int t20765_i = 0; t20765_i < t20764_n; t20765_i++) {
+			RoughOpSet set = t20763_l[t20765_i];
 			{
 				paths.add(o.light ? RoughLightPath.format(set, RoughLightPath.straight(drawable, set)) : RoughSvg.opsToPath(set, o.check, o.budget));
 			}

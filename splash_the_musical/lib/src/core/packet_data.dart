@@ -13,10 +13,10 @@ abstract final class PacketData {
 		double lastBit = -1.0;
 		List<PacketPiece> word = <PacketPiece>[];
 		double row = 1.0;
-		List<PacketBlock> t13252_l = document.blocks;
-		int t13253_n = t13252_l.length;
-		for (int t13254_i = 0; t13254_i < t13253_n; t13254_i++) {
-			PacketBlock block = t13252_l[t13254_i];
+		List<PacketBlock> t13397_l = document.blocks;
+		int t13398_n = t13397_l.length;
+		for (int t13399_i = 0; t13399_i < t13398_n; t13399_i++) {
+			PacketBlock block = t13397_l[t13399_i];
 			{
 				double start = block.start ?? (lastBit + 1.0);
 				double end = block.end ?? ((start + (block.bits ?? 1.0)) - 1.0);
@@ -24,9 +24,9 @@ abstract final class PacketData {
 				lastBit = end;
 				PacketPiece piece = PacketPiece.ofDoubleDoubleDoubleString(start, end, bits, block.label);
 				while (((word.length.toDouble()) <= (bitsPerRow + 1.0)) && (packet.length < 10000)) {
-					(PacketPiece, PacketPiece?) t13255_t = PacketData.nextFittingBlock(piece, row, bitsPerRow);
-					PacketPiece fitting = t13255_t.$1;
-					PacketPiece? next = t13255_t.$2;
+					(PacketPiece, PacketPiece?) t13400_t = PacketData.nextFittingBlock(piece, row, bitsPerRow);
+					PacketPiece fitting = t13400_t.$1;
+					PacketPiece? next = t13400_t.$2;
 					word.add(fitting);
 					if ((fitting.end + 1.0) == (row * bitsPerRow)) {
 						PacketData.pushWord(packet, word);

@@ -16,8 +16,8 @@ abstract final class StringReplace {
 		StringBuffer replaced = StringBuffer();
 		int start = 0;
 		while (at >= 0) {
-			int t22127_b = at - start;
-			(replaced..write(text.substring(start, start + t22127_b) ?? ""));
+			int t23132_b = at - start;
+			(replaced..write(text.substring(start, start + t23132_b) ?? ""));
 			(replaced..write(newValue ?? ""));
 			start = at + oldValue.length;
 			at = text.indexOf(oldValue, start);

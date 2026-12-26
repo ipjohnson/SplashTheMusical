@@ -38,9 +38,9 @@ final class FontTableTextMeasurer implements ITextMeasurer {
 			}
 		}
 		double scale = font.size / (face.unitsPerEm.toDouble());
-		TextMetrics t21681_new = TextMetrics.ofDoubleDoubleDouble((units.toDouble()) * scale, (face.ascender.toDouble()) * scale, ((-face.descender).toDouble()) * scale);
-		t21681_new.xHeight = (face.xHeight.toDouble()) * scale;
-		return t21681_new;
+		TextMetrics t22627_new = TextMetrics.ofDoubleDoubleDouble((units.toDouble()) * scale, (face.ascender.toDouble()) * scale, ((-face.descender).toDouble()) * scale);
+		t22627_new.xHeight = (face.xHeight.toDouble()) * scale;
+		return t22627_new;
 	}
 
 	TextInk? ink(Uint16List text_a, int text_o, int text_n, FontSpec font) {
@@ -90,30 +90,30 @@ final class FontTableTextMeasurer implements ITextMeasurer {
 	}
 
 	static int family(Uint16List families_a, int families_o, int families_n) {
-		Uint16List t21682_a = families_a;
-		int t21683_o = families_o;
-		int t21684_n = families_n;
-		int t21685_c = 44;
-		int t21686_s = 0;
-		int t21687_e = CharSpan.splitEnd(t21682_a, t21683_o, t21684_n, t21686_s, t21685_c);
-		for (; t21686_s <= t21684_n; t21686_s = t21687_e + 1, t21687_e = CharSpan.splitEnd(t21682_a, t21683_o, t21684_n, t21686_s, t21685_c)) {
+		Uint16List t22628_a = families_a;
+		int t22629_o = families_o;
+		int t22630_n = families_n;
+		int t22631_c = 44;
+		int t22632_s = 0;
+		int t22633_e = CharSpan.splitEnd(t22628_a, t22629_o, t22630_n, t22632_s, t22631_c);
+		for (; t22632_s <= t22630_n; t22632_s = t22633_e + 1, t22633_e = CharSpan.splitEnd(t22628_a, t22629_o, t22630_n, t22632_s, t22631_c)) {
 			{
-				int t21688_p = CharSpan.trimCharSpan(families_a, families_o + t21686_s, t21687_e - t21686_s);
-				int t21689_o = t21688_p ~/ 67108864;
-				int t21690_n = t21688_p % 67108864;
+				int t22634_p = CharSpan.trimCharSpan(families_a, families_o + t22632_s, t22633_e - t22632_s);
+				int t22635_o = t22634_p ~/ 67108864;
+				int t22636_n = t22634_p % 67108864;
 				Uint16List name_a = families_a;
-				int name_o = t21689_o;
-				int name_n = t21690_n;
-				int t21691_p = 0;
-				if (((name_n >= 2) && (((t21691_p = name_a[name_o]) == 34) || (t21691_p == 39))) && (name_a[name_o + (name_n - 1)] == name_a[name_o])) {
-					int t21692_p = CharSpan.trimCharSpan(name_a, name_o + 1, (name_n - 1) - 1);
-					int t21693_o = t21692_p ~/ 67108864;
-					int t21694_n = t21692_p % 67108864;
-					int t21695_o = t21693_o;
-					int t21696_n = t21694_n;
+				int name_o = t22635_o;
+				int name_n = t22636_n;
+				int t22637_p = 0;
+				if (((name_n >= 2) && (((t22637_p = name_a[name_o]) == 34) || (t22637_p == 39))) && (name_a[name_o + (name_n - 1)] == name_a[name_o])) {
+					int t22638_p = CharSpan.trimCharSpan(name_a, name_o + 1, (name_n - 1) - 1);
+					int t22639_o = t22638_p ~/ 67108864;
+					int t22640_n = t22638_p % 67108864;
+					int t22641_o = t22639_o;
+					int t22642_n = t22640_n;
 					name_a = name_a;
-					name_o = t21695_o;
-					name_n = t21696_n;
+					name_o = t22641_o;
+					name_n = t22642_n;
 				}
 				int family = FontTables.findFamily(name_a, name_o, name_n);
 				if (family >= 0) {
@@ -135,10 +135,10 @@ final class FontTableTextMeasurer implements ITextMeasurer {
 		for (int i = 0; i < this._families.length; i++) {
 			if (this._families[i] == null) {
 				{
-					List<FontTableTextMeasurerFamilyChoice?> t15_atomic = this._families;
-					FontTableTextMeasurerFamilyChoice t16_atomic = FontTableTextMeasurerFamilyChoice(families, family);
-					if (identical(t15_atomic[i], null)) {
-						t15_atomic[i] = t16_atomic;
+					List<FontTableTextMeasurerFamilyChoice?> t17_atomic = this._families;
+					FontTableTextMeasurerFamilyChoice t18_atomic = FontTableTextMeasurerFamilyChoice(families, family);
+					if (identical(t17_atomic[i], null)) {
+						t17_atomic[i] = t18_atomic;
 					}
 				}
 				break;
@@ -148,8 +148,8 @@ final class FontTableTextMeasurer implements ITextMeasurer {
 	}
 
 	static int fallback(int codePoint, int unitsPerEm, int letterAdvance) {
-		int t21698_s = CharCategory.getUnicodeCategoryInt(codePoint);
-		if ((((t21698_s == 5) || (t21698_s == 7)) || (t21698_s == 15)) || (t21698_s == 14)) {
+		int t22644_s = CharCategory.getUnicodeCategoryInt(codePoint);
+		if ((((t22644_s == 5) || (t22644_s == 7)) || (t22644_s == 15)) || (t22644_s == 14)) {
 			return 0;
 		}
 		return FontTableTextMeasurer.isWide(codePoint) ? unitsPerEm : letterAdvance;

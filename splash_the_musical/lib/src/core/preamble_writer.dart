@@ -29,10 +29,10 @@ abstract final class PreambleWriter {
 			}
 			(builder..write("---\n" ?? ""));
 		}
-		List<MermaidDirective> t21832_l = document.directives;
-		int t21833_n = t21832_l.length;
-		for (int t21834_i = 0; t21834_i < t21833_n; t21834_i++) {
-			MermaidDirective directive = t21832_l[t21834_i];
+		List<MermaidDirective> t22778_l = document.directives;
+		int t22779_n = t22778_l.length;
+		for (int t22780_i = 0; t22780_i < t22779_n; t22780_i++) {
+			MermaidDirective directive = t22778_l[t22780_i];
 			{
 				PreambleWriter.writeDirective(builder, directive);
 			}
@@ -66,10 +66,10 @@ abstract final class PreambleWriter {
 					continue;
 				}
 				(builder..writeCharCode(10));
-				List<MermaidValue> t21835_l = value.items;
-				int t21836_n = t21835_l.length;
-				for (int t21837_i = 0; t21837_i < t21836_n; t21837_i++) {
-					MermaidValue item = t21835_l[t21837_i];
+				List<MermaidValue> t22781_l = value.items;
+				int t22782_n = t22781_l.length;
+				for (int t22783_i = 0; t22783_i < t22782_n; t22783_i++) {
+					MermaidValue item = t22781_l[t22783_i];
 					{
 						(((((builder..write("  " ?? "")))..write("  " ?? "")))..write("- " ?? ""));
 						if (((key == "tracks") && (item.kind == 5)) && (item.entries.length > 0)) {
@@ -94,10 +94,10 @@ abstract final class PreambleWriter {
 				(builder..writeCharCode(58));
 				if ((value.kind == 4) && (value.items.length > 0)) {
 					(builder..writeCharCode(10));
-					List<MermaidValue> t21839_l = value.items;
-					int t21840_n = t21839_l.length;
-					for (int t21841_i = 0; t21841_i < t21840_n; t21841_i++) {
-						MermaidValue item = t21839_l[t21841_i];
+					List<MermaidValue> t22785_l = value.items;
+					int t22786_n = t22785_l.length;
+					for (int t22787_i = 0; t22787_i < t22786_n; t22787_i++) {
+						MermaidValue item = t22785_l[t22787_i];
 						{
 							(((((builder..write(indent ?? "")))..write("  " ?? "")))..write("- " ?? ""));
 							PreambleWriter.writeFlow(builder, item);
@@ -114,8 +114,8 @@ abstract final class PreambleWriter {
 	}
 
 	static void writeFlow(StringBuffer builder, MermaidValue value) {
-		int t21843_s = value.kind;
-		if ((t21843_s == 5) && (value.entries.length > 0)) {
+		int t22789_s = value.kind;
+		if ((t22789_s == 5) && (value.entries.length > 0)) {
 			(builder..write("{ " ?? ""));
 			bool first = true;
 			for (final MapEntry(key: key, value: item) in value.entries.entries) {
@@ -128,7 +128,7 @@ abstract final class PreambleWriter {
 				}
 			}
 			(builder..write(" }" ?? ""));
-		} else if ((t21843_s == 4) && (value.items.length > 0)) {
+		} else if ((t22789_s == 4) && (value.items.length > 0)) {
 			(builder..writeCharCode(91));
 			for (int i = 0; i < value.items.length; i++) {
 				(builder..write(((i > 0) ? ", " : "") ?? ""));
@@ -176,10 +176,10 @@ abstract final class PreambleWriter {
 		if (text.length == 0) {
 			return false;
 		}
-		String t21847_l = text;
-		int t21848_n = t21847_l.length;
-		for (int t21849_i = 0; t21849_i < t21848_n; t21849_i++) {
-			int c = t21847_l.codeUnitAt(t21849_i);
+		String t22793_l = text;
+		int t22794_n = t22793_l.length;
+		for (int t22795_i = 0; t22795_i < t22794_n; t22795_i++) {
+			int c = t22793_l.codeUnitAt(t22795_i);
 			{
 				if ((!CharIsAscii.isAsciiLetterOrDigit(c)) && (c != 95)) {
 					return false;
@@ -190,16 +190,16 @@ abstract final class PreambleWriter {
 	}
 
 	static void writeJson(StringBuffer builder, MermaidValue value) {
-		int t21850_s = value.kind;
-		if (t21850_s == 0) {
+		int t22796_s = value.kind;
+		if (t22796_s == 0) {
 			(builder..write("null" ?? ""));
-		} else if (t21850_s == 1) {
+		} else if (t22796_s == 1) {
 			(builder..write((value.boolean_ ? "true" : "false") ?? ""));
-		} else if (t21850_s == 2) {
+		} else if (t22796_s == 2) {
 			(builder..write((value.number.isFinite ? JsNumber.toString_(value.number) : "null") ?? ""));
-		} else if (t21850_s == 3) {
+		} else if (t22796_s == 3) {
 			PreambleWriter.writeQuoted(builder, value.string, true);
-		} else if (t21850_s == 4) {
+		} else if (t22796_s == 4) {
 			(builder..writeCharCode(91));
 			for (int i = 0; i < value.items.length; i++) {
 				(builder..write(((i > 0) ? ", " : "") ?? ""));
@@ -223,11 +223,11 @@ abstract final class PreambleWriter {
 	}
 
 	static void writeAfterKey(StringBuffer builder, MermaidValue value, String indent) {
-		int t21852_s = value.kind;
-		if ((t21852_s == 5) && (value.entries.length > 0)) {
+		int t22798_s = value.kind;
+		if ((t22798_s == 5) && (value.entries.length > 0)) {
 			(builder..writeCharCode(10));
 			PreambleWriter.writeMapping(builder, value, indent, indent);
-		} else if ((t21852_s == 4) && (value.items.length > 0)) {
+		} else if ((t22798_s == 4) && (value.items.length > 0)) {
 			(builder..writeCharCode(10));
 			PreambleWriter.writeSequence(builder, value, indent);
 		} else {
@@ -251,16 +251,16 @@ abstract final class PreambleWriter {
 	}
 
 	static void writeSequence(StringBuffer builder, MermaidValue sequence, String indent) {
-		List<MermaidValue> t21854_l = sequence.items;
-		int t21855_n = t21854_l.length;
-		for (int t21856_i = 0; t21856_i < t21855_n; t21856_i++) {
-			MermaidValue item = t21854_l[t21856_i];
+		List<MermaidValue> t22800_l = sequence.items;
+		int t22801_n = t22800_l.length;
+		for (int t22802_i = 0; t22802_i < t22801_n; t22802_i++) {
+			MermaidValue item = t22800_l[t22802_i];
 			{
 				(((builder..write(indent ?? "")))..write("- " ?? ""));
-				int t21857_s = item.kind;
-				if ((t21857_s == 5) && (item.entries.length > 0)) {
+				int t22803_s = item.kind;
+				if ((t22803_s == 5) && (item.entries.length > 0)) {
 					PreambleWriter.writeMapping(builder, item, "", "${indent}  ");
-				} else if ((t21857_s == 4) && (item.items.length > 0)) {
+				} else if ((t22803_s == 4) && (item.items.length > 0)) {
 					PreambleWriter.writeJson(builder, item);
 					(builder..writeCharCode(10));
 				} else {
@@ -272,17 +272,17 @@ abstract final class PreambleWriter {
 	}
 
 	static void writeScalar(StringBuffer builder, MermaidValue value) {
-		int t21858_s = value.kind;
-		if (t21858_s == 0) {
+		int t22804_s = value.kind;
+		if (t22804_s == 0) {
 			(builder..write("null" ?? ""));
-		} else if (t21858_s == 1) {
+		} else if (t22804_s == 1) {
 			(builder..write((value.boolean_ ? "true" : "false") ?? ""));
-		} else if (t21858_s == 2) {
+		} else if (t22804_s == 2) {
 			double number = value.number;
 			(builder..write((number.isNaN ? ".nan" : ((number == double.infinity) ? ".inf" : ((number == double.negativeInfinity) ? "-.inf" : JsNumber.toString_(number)))) ?? ""));
-		} else if (t21858_s == 3) {
+		} else if (t22804_s == 3) {
 			PreambleWriter.writeString(builder, value.string);
-		} else if (t21858_s == 4) {
+		} else if (t22804_s == 4) {
 			(builder..write("[]" ?? ""));
 		} else {
 			(builder..write("{}" ?? ""));
@@ -309,10 +309,10 @@ abstract final class PreambleWriter {
 		if (((text.length == 0) || (text.codeUnitAt(text.length - 1) == 32)) || (!(CharCategory.isLetterOrDigit(text.codeUnitAt(0)) || (text.codeUnitAt(0) == 95)))) {
 			return false;
 		}
-		String t21859_l = text;
-		int t21860_n = t21859_l.length;
-		for (int t21861_i = 0; t21861_i < t21860_n; t21861_i++) {
-			int c = t21859_l.codeUnitAt(t21861_i);
+		String t22805_l = text;
+		int t22806_n = t22805_l.length;
+		for (int t22807_i = 0; t22807_i < t22806_n; t22807_i++) {
+			int c = t22805_l.codeUnitAt(t22807_i);
 			{
 				if ((!CharCategory.isLetterOrDigit(c)) && (!(((((((((c == 32) || (c == 95)) || (c == 46)) || (c == 45)) || (c == 47)) || (c == 40)) || (c == 41)) || (c == 43)) || (c == 61)))) {
 					return false;

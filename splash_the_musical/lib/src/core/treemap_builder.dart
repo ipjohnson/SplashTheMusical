@@ -7,9 +7,9 @@ final class TreemapBuilder {
 	late final List<TreemapNode> _nodes;
 
 	TreemapBuilder.ofString(String? title) {
-		TreemapDocument t16276_new = TreemapDocument();
-		t16276_new.diagramTitle = title;
-		this._document = t16276_new;
+		TreemapDocument t16445_new = TreemapDocument();
+		t16445_new.diagramTitle = title;
+		this._document = t16445_new;
 		this._nodes = this._document.nodes;
 	}
 
@@ -35,9 +35,9 @@ final class TreemapBuilder {
 		if (name == null) {
 			throw ArgumentError("ArgumentNullException: name");
 		}
-		TreemapNode t16277_new = TreemapNode(name, value);
-		t16277_new.className = className;
-		this._nodes.add(t16277_new);
+		TreemapNode t16446_new = TreemapNode(name, value);
+		t16446_new.className = className;
+		this._nodes.add(t16446_new);
 		return this;
 	}
 

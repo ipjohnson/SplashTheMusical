@@ -23,10 +23,10 @@ final class ErModule extends DiagramModule<ErDocument, ErLayout> {
 	@override
 	AnimationOrder naturalOrder(MermaidDocument document, AnimationScope scope, String? from) {
 		Map<String, List<String>> children = <String, List<String>>{};
-		List<ErDbSubgraph> t8927_l = ErDb.from(document as ErDocument).subgraphs;
-		int t8928_n = t8927_l.length;
-		for (int t8929_i = 0; t8929_i < t8928_n; t8929_i++) {
-			ErDbSubgraph subgraph = t8927_l[t8929_i];
+		List<ErDbSubgraph> t8793_l = ErDb.from(document as ErDocument).subgraphs;
+		int t8794_n = t8793_l.length;
+		for (int t8795_i = 0; t8795_i < t8794_n; t8795_i++) {
+			ErDbSubgraph subgraph = t8793_l[t8795_i];
 			{
 				dictionaryTryAdd(children, subgraph.id, subgraph.nodes);
 			}
@@ -76,7 +76,7 @@ final class ErModule extends DiagramModule<ErDocument, ErLayout> {
 	}
 
 	@override
-	ErDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	ErDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
@@ -110,6 +110,6 @@ final class ErModule extends DiagramModule<ErDocument, ErLayout> {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
-		FlowchartRenderer.renderFlowchartDrawingFlowchartTitleFlowchartStyleSvgWriterStringCheckpointFlowchartPicturesMermaidStylesAnimationStylesheetStateDrawingMessageDrawing(layout.root, layout.title, EdgeLabelBackground.inLook(layout.style, context), svg, context.svgId, context.checkpoint, null, context.styles, context.animation, context.states, context.messages);
+		FlowchartRenderer.renderFlowchartDrawingFlowchartTitleFlowchartStyleSvgWriterStringCheckpointFlowchartPicturesMermaidStylesAnimationStylesheetStateDrawingMessageDrawing(layout.root, layout.title, EdgeLabelBackground.inLook(layout.style, context, layout.root), svg, context.svgId, context.checkpoint, null, context.styles, context.animation, context.states, context.messages);
 	}
 }

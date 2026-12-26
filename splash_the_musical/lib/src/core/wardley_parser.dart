@@ -20,16 +20,16 @@ final class WardleyParser {
 	PooledChars _restored = PooledChars();
 
 	WardleyParser.ofCharSpanWardleyTokenSpanDiagramParseContextWardleyDocument(Uint16List text_a, int text_o, int text_n, List<WardleyToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, WardleyDocument document) {
-		int t17563_o = text_o;
-		int t17564_n = text_n;
+		int t17730_o = text_o;
+		int t17731_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t17563_o;
-		this._text_n = t17564_n;
-		int t17565_o = tokens_o;
-		int t17566_n = tokens_n;
+		this._text_o = t17730_o;
+		this._text_n = t17731_n;
+		int t17732_o = tokens_o;
+		int t17733_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t17565_o;
-		this._tokens_n = t17566_n;
+		this._tokens_o = t17732_o;
+		this._tokens_n = t17733_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanResourceLimits(text_a, text_o, text_n, context.limits);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -67,21 +67,21 @@ final class WardleyParser {
 		PooledList<WardleyToken> tokens = PooledList<WardleyToken>.ofInt(64);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t17571_p = text.asSpan();
-			Uint16List t17568_a = text._items ?? emptyU16;
-			int t17569_o = t17571_p ~/ 67108864;
-			int t17570_n = t17571_p % 67108864;
-			String? lexerError = WardleyLexer.lex(t17568_a, t17569_o, t17570_n, tokens);
+			int t17738_p = text.asSpan();
+			Uint16List t17735_a = text._items ?? emptyU16;
+			int t17736_o = t17738_p ~/ 67108864;
+			int t17737_n = t17738_p % 67108864;
+			String? lexerError = WardleyLexer.lex(t17735_a, t17736_o, t17737_n, tokens);
 			WardleyDocument document = WardleyDocument();
-			int t17575_p = text.asSpan();
-			Uint16List t17572_a = text._items ?? emptyU16;
-			int t17573_o = t17575_p ~/ 67108864;
-			int t17574_n = t17575_p % 67108864;
-			int t17579_p = tokens.asSpan();
-			List<WardleyToken?> t17576_a = tokens._items ?? (const <WardleyToken?>[]);
-			int t17577_o = t17579_p ~/ 67108864;
-			int t17578_n = t17579_p % 67108864;
-			WardleyParser parser = WardleyParser.ofCharSpanWardleyTokenSpanDiagramParseContextWardleyDocument(t17572_a, t17573_o, t17574_n, t17576_a, t17577_o, t17578_n, context, document);
+			int t17742_p = text.asSpan();
+			Uint16List t17739_a = text._items ?? emptyU16;
+			int t17740_o = t17742_p ~/ 67108864;
+			int t17741_n = t17742_p % 67108864;
+			int t17746_p = tokens.asSpan();
+			List<WardleyToken?> t17743_a = tokens._items ?? (const <WardleyToken?>[]);
+			int t17744_o = t17746_p ~/ 67108864;
+			int t17745_n = t17746_p % 67108864;
+			WardleyParser parser = WardleyParser.ofCharSpanWardleyTokenSpanDiagramParseContextWardleyDocument(t17739_a, t17740_o, t17741_n, t17743_a, t17744_o, t17745_n, context, document);
 			try {
 				bool parsed = parser.parseWardley();
 				if ((lexerError != null) || (!parsed)) {
@@ -93,8 +93,8 @@ final class WardleyParser {
 			}
 			String? error = null;
 			if ((error = WardleyParser.populateError(document)) != null) {
-				(int, int) t17582_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-				int line = t17582_t.$1;
+				(int, int) t17749_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+				int line = t17749_t.$1;
 				context.addErrorStringIntInt(error!, line, 1);
 				return null;
 			}
@@ -106,10 +106,10 @@ final class WardleyParser {
 	}
 
 	static String? populateError(WardleyDocument document) {
-		List<WardleyAnchor> t17583_l = document.anchors;
-		int t17584_n = t17583_l.length;
-		for (int t17585_i = 0; t17585_i < t17584_n; t17585_i++) {
-			WardleyAnchor anchor = t17583_l[t17585_i];
+		List<WardleyAnchor> t17750_l = document.anchors;
+		int t17751_n = t17750_l.length;
+		for (int t17752_i = 0; t17752_i < t17751_n; t17752_i++) {
+			WardleyAnchor anchor = t17750_l[t17752_i];
 			{
 				String? error = null;
 				if ((error = WardleyParser.coordinatesError(anchor.visibility, anchor.evolution, 0, anchor.name, 0.0)) != null) {
@@ -117,10 +117,10 @@ final class WardleyParser {
 				}
 			}
 		}
-		List<WardleyComponent> t17587_l = document.components;
-		int t17588_n = t17587_l.length;
-		for (int t17589_i = 0; t17589_i < t17588_n; t17589_i++) {
-			WardleyComponent component = t17587_l[t17589_i];
+		List<WardleyComponent> t17754_l = document.components;
+		int t17755_n = t17754_l.length;
+		for (int t17756_i = 0; t17756_i < t17755_n; t17756_i++) {
+			WardleyComponent component = t17754_l[t17756_i];
 			{
 				String? error = null;
 				if ((error = WardleyParser.coordinatesError(component.visibility, component.evolution, 1, component.name, 0.0)) != null) {
@@ -128,10 +128,10 @@ final class WardleyParser {
 				}
 			}
 		}
-		List<WardleyNote> t17591_l = document.notes;
-		int t17592_n = t17591_l.length;
-		for (int t17593_i = 0; t17593_i < t17592_n; t17593_i++) {
-			WardleyNote note = t17591_l[t17593_i];
+		List<WardleyNote> t17758_l = document.notes;
+		int t17759_n = t17758_l.length;
+		for (int t17760_i = 0; t17760_i < t17759_n; t17760_i++) {
+			WardleyNote note = t17758_l[t17760_i];
 			{
 				String? error = null;
 				if ((error = WardleyParser.coordinatesError(note.visibility, note.evolution, 2, note.text, 0.0)) != null) {
@@ -141,18 +141,18 @@ final class WardleyParser {
 		}
 		PooledStringTable ids = PooledStringTable();
 		try {
-			List<WardleyAnchor> t17596_l = document.anchors;
-			int t17597_n = t17596_l.length;
-			for (int t17598_i = 0; t17598_i < t17597_n; t17598_i++) {
-				WardleyAnchor anchor = t17596_l[t17598_i];
+			List<WardleyAnchor> t17763_l = document.anchors;
+			int t17764_n = t17763_l.length;
+			for (int t17765_i = 0; t17765_i < t17764_n; t17765_i++) {
+				WardleyAnchor anchor = t17763_l[t17765_i];
 				{
 					ids.getOrAddString(anchor.name);
 				}
 			}
-			List<WardleyComponent> t17599_l = document.components;
-			int t17600_n = t17599_l.length;
-			for (int t17601_i = 0; t17601_i < t17600_n; t17601_i++) {
-				WardleyComponent component = t17599_l[t17601_i];
+			List<WardleyComponent> t17766_l = document.components;
+			int t17767_n = t17766_l.length;
+			for (int t17768_i = 0; t17768_i < t17767_n; t17768_i++) {
+				WardleyComponent component = t17766_l[t17768_i];
 				{
 					ids.getOrAddString(component.name);
 				}
@@ -163,10 +163,10 @@ final class WardleyParser {
 				if (!WardleyParser.isNode(ids, pipelines, i, pipeline.parent)) {
 					return "Pipeline \"${pipeline.parent}\" must reference an existing component with coordinates.";
 				}
-				List<WardleyPipelineComponent> t17602_l = pipeline.components;
-				int t17603_n = t17602_l.length;
-				for (int t17604_i = 0; t17604_i < t17603_n; t17604_i++) {
-					WardleyPipelineComponent component = t17602_l[t17604_i];
+				List<WardleyPipelineComponent> t17769_l = pipeline.components;
+				int t17770_n = t17769_l.length;
+				for (int t17771_i = 0; t17771_i < t17770_n; t17771_i++) {
+					WardleyPipelineComponent component = t17769_l[t17771_i];
 					{
 						if (!WardleyParser.inRange(component.evolution)) {
 							return WardleyParser.message(3, component.name, 0.0, " evolution", component.evolution);
@@ -174,10 +174,10 @@ final class WardleyParser {
 					}
 				}
 			}
-			List<WardleyEvolve> t17605_l = document.evolves;
-			int t17606_n = t17605_l.length;
-			for (int t17607_i = 0; t17607_i < t17606_n; t17607_i++) {
-				WardleyEvolve evolve = t17605_l[t17607_i];
+			List<WardleyEvolve> t17772_l = document.evolves;
+			int t17773_n = t17772_l.length;
+			for (int t17774_i = 0; t17774_i < t17773_n; t17774_i++) {
+				WardleyEvolve evolve = t17772_l[t17774_i];
 				{
 					if ((!WardleyParser.inRange(evolve.target)) && WardleyParser.isNode(ids, pipelines, pipelines.length, evolve.component)) {
 						return WardleyParser.message(4, evolve.component, 0.0, "", evolve.target);
@@ -188,14 +188,14 @@ final class WardleyParser {
 			ids.dispose();
 		}
 		String? boxError = null;
-		WardleyPosition? t17608_p;
-		if (((t17608_p = document.annotationsBox) != null) && ((boxError = WardleyParser.coordinatesError(t17608_p!.visibility, t17608_p!.evolution, 5, "", 0.0)) != null)) {
+		WardleyPosition? t17775_p;
+		if (((t17775_p = document.annotationsBox) != null) && ((boxError = WardleyParser.coordinatesError(t17775_p!.visibility, t17775_p!.evolution, 5, "", 0.0)) != null)) {
 			return boxError!;
 		}
-		List<WardleyAnnotation> t17610_l = document.annotations;
-		int t17611_n = t17610_l.length;
-		for (int t17612_i = 0; t17612_i < t17611_n; t17612_i++) {
-			WardleyAnnotation annotation = t17610_l[t17612_i];
+		List<WardleyAnnotation> t17777_l = document.annotations;
+		int t17778_n = t17777_l.length;
+		for (int t17779_i = 0; t17779_i < t17778_n; t17779_i++) {
+			WardleyAnnotation annotation = t17777_l[t17779_i];
 			{
 				String? error = null;
 				if ((error = WardleyParser.coordinatesError(annotation.visibility, annotation.evolution, 6, "", annotation.number)) != null) {
@@ -203,10 +203,10 @@ final class WardleyParser {
 				}
 			}
 		}
-		List<WardleyAccelerator> t17614_l = document.accelerators;
-		int t17615_n = t17614_l.length;
-		for (int t17616_i = 0; t17616_i < t17615_n; t17616_i++) {
-			WardleyAccelerator accelerator = t17614_l[t17616_i];
+		List<WardleyAccelerator> t17781_l = document.accelerators;
+		int t17782_n = t17781_l.length;
+		for (int t17783_i = 0; t17783_i < t17782_n; t17783_i++) {
+			WardleyAccelerator accelerator = t17781_l[t17783_i];
 			{
 				String? error = null;
 				if ((error = WardleyParser.coordinatesError(accelerator.visibility, accelerator.evolution, 7, accelerator.name, 0.0)) != null) {
@@ -214,10 +214,10 @@ final class WardleyParser {
 				}
 			}
 		}
-		List<WardleyAccelerator> t17618_l = document.deaccelerators;
-		int t17619_n = t17618_l.length;
-		for (int t17620_i = 0; t17620_i < t17619_n; t17620_i++) {
-			WardleyAccelerator deaccelerator = t17618_l[t17620_i];
+		List<WardleyAccelerator> t17785_l = document.deaccelerators;
+		int t17786_n = t17785_l.length;
+		for (int t17787_i = 0; t17787_i < t17786_n; t17787_i++) {
+			WardleyAccelerator deaccelerator = t17785_l[t17787_i];
 			{
 				String? error = null;
 				if ((error = WardleyParser.coordinatesError(deaccelerator.visibility, deaccelerator.evolution, 8, deaccelerator.name, 0.0)) != null) {
@@ -238,10 +238,10 @@ final class WardleyParser {
 				Uint16List name_a = chars(id);
 				int name_o = parent.length + 1;
 				int name_n = id.length - (parent.length + 1);
-				List<WardleyPipelineComponent> t17622_l = pipelines[i].components;
-				int t17623_n = t17622_l.length;
-				for (int t17624_i = 0; t17624_i < t17623_n; t17624_i++) {
-					WardleyPipelineComponent component = t17622_l[t17624_i];
+				List<WardleyPipelineComponent> t17789_l = pipelines[i].components;
+				int t17790_n = t17789_l.length;
+				for (int t17791_i = 0; t17791_i < t17790_n; t17791_i++) {
+					WardleyPipelineComponent component = t17789_l[t17791_i];
 					{
 						if (CharSpan.sequenceEqual(name_a, name_o, name_n, chars(component.name), 0, component.name.length)) {
 							return true;
@@ -258,8 +258,8 @@ final class WardleyParser {
 	}
 
 	static bool inRange(double value) {
-		double t17625_p;
-		return !(((t17625_p = (value <= 1.0) ? (value * 100.0) : value) < 0.0) || (t17625_p > 100.0));
+		double t17792_p;
+		return !(((t17792_p = (value <= 1.0) ? (value * 100.0) : value) < 0.0) || (t17792_p > 100.0));
 	}
 
 	static String message(int subject, String name, double number, String field, double value) {
@@ -297,8 +297,8 @@ final class WardleyParser {
 		}
 		this.take();
 		while (true) {
-			int t17626_s;
-			bool? parsed = ((t17626_s = this.peek) == 37) ? this.skip() : ((((t17626_s == 31) || (t17626_s == 32)) || (t17626_s == 33)) ? this.parseTitleOrAccessibility() : ((t17626_s == 17) ? this.parseSize() : ((t17626_s == 18) ? this.parseEvolution() : ((t17626_s == 19) ? this.parseAnchor() : ((t17626_s == 20) ? this.parseComponent() : ((((t17626_s == 35) || (t17626_s == 36)) || (t17626_s == 30)) ? this.parseLink() : ((t17626_s == 23) ? this.parseEvolve() : ((t17626_s == 24) ? this.parsePipeline() : ((t17626_s == 25) ? this.parseNote() : ((t17626_s == 26) ? this.parseAnnotations() : ((t17626_s == 27) ? this.parseAnnotation() : (((t17626_s == 28) || (t17626_s == 29)) ? this.parseAccelerator() : ((t17626_s == 38) ? null : this.fail("Expecting token of type 'EOF' but found"))))))))))))));
+			int t17793_s;
+			bool? parsed = ((t17793_s = this.peek) == 37) ? this.skip() : ((((t17793_s == 31) || (t17793_s == 32)) || (t17793_s == 33)) ? this.parseTitleOrAccessibility() : ((t17793_s == 17) ? this.parseSize() : ((t17793_s == 18) ? this.parseEvolution() : ((t17793_s == 19) ? this.parseAnchor() : ((t17793_s == 20) ? this.parseComponent() : ((((t17793_s == 35) || (t17793_s == 36)) || (t17793_s == 30)) ? this.parseLink() : ((t17793_s == 23) ? this.parseEvolve() : ((t17793_s == 24) ? this.parsePipeline() : ((t17793_s == 25) ? this.parseNote() : ((t17793_s == 26) ? this.parseAnnotations() : ((t17793_s == 27) ? this.parseAnnotation() : (((t17793_s == 28) || (t17793_s == 29)) ? this.parseAccelerator() : ((t17793_s == 38) ? null : this.fail("Expecting token of type 'EOF' but found"))))))))))))));
 			if (parsed == null) {
 				return true;
 			}
@@ -321,11 +321,11 @@ final class WardleyParser {
 		int text_o = this._text_o + token.start;
 		int text_n = token.length;
 		this._value.truncate(0);
-		int t17627_s = token.kind;
-		if (t17627_s == 31) {
+		int t17794_s = token.kind;
+		if (t17794_s == 31) {
 			CommonTerminals.accDescrValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityDescription = this.store();
-		} else if (t17627_s == 32) {
+		} else if (t17794_s == 32) {
 			CommonTerminals.accTitleValue(text_a, text_o, text_n, this._value);
 			this._document.accessibilityTitle = this.store();
 		} else {
@@ -426,11 +426,11 @@ final class WardleyParser {
 		}
 		WardleyComponent component = WardleyComponent(name, position[0]!.visibility, position[0]!.evolution);
 		if (this.peek == 21) {
-			WardleyOffset? t17628_p;
-			if ((t17628_p = this.parseLabel()) == null) {
+			WardleyOffset? t17795_p;
+			if ((t17795_p = this.parseLabel()) == null) {
 				return false;
 			}
-			component.label = t17628_p!;
+			component.label = t17795_p!;
 		}
 		if ((this.peek == 5) && (this.peekAt(1) == 15)) {
 			this.take();
@@ -460,12 +460,12 @@ final class WardleyParser {
 
 	WardleyOffset? parseLabel() {
 		this.take();
-		double? t17629_p = null;
-		double? t17630_p = null;
-		if (((((!this.expect(0, "'['")) || ((t17629_p = this.signedInt()) == null)) || (!this.expect(1, "','"))) || ((t17630_p = this.signedInt()) == null)) || (!this.expect(2, "']'"))) {
+		double? t17796_p = null;
+		double? t17797_p = null;
+		if (((((!this.expect(0, "'['")) || ((t17796_p = this.signedInt()) == null)) || (!this.expect(1, "','"))) || ((t17797_p = this.signedInt()) == null)) || (!this.expect(2, "']'"))) {
 			return null;
 		}
-		return WardleyOffset.ofDoubleDouble(t17629_p!, t17630_p!);
+		return WardleyOffset.ofDoubleDouble(t17796_p!, t17797_p!);
 	}
 
 	double? signedInt() {
@@ -487,8 +487,8 @@ final class WardleyParser {
 		if (this.peek == 12) {
 			link.fromPort = this.port(this.take());
 		}
-		int t17631_p;
-		if (((t17631_p = this.peek) == 13) || (t17631_p == 11)) {
+		int t17798_p;
+		if (((t17798_p = this.peek) == 13) || (t17798_p == 11)) {
 			this.setArrow(link, this.take());
 		}
 		if (!this.nameValue()) {
@@ -501,11 +501,11 @@ final class WardleyParser {
 		if (this.peek == 14) {
 			WardleyToken token = this.take();
 			this._value.truncate(0);
-			int t17635_p = WardleyParser.trim(this.text_a, this._text_o + (token.start + 1), token.length - 1);
-			Uint16List t17632_a = this.text_a;
-			int t17633_o = t17635_p ~/ 67108864;
-			int t17634_n = t17635_p % 67108864;
-			this._value.addRange(t17632_a, t17633_o, t17634_n);
+			int t17802_p = WardleyParser.trim(this.text_a, this._text_o + (token.start + 1), token.length - 1);
+			Uint16List t17799_a = this.text_a;
+			int t17800_o = t17802_p ~/ 67108864;
+			int t17801_n = t17802_p % 67108864;
+			this._value.addRange(t17799_a, t17800_o, t17801_n);
 			link.label = this.store();
 		}
 		if (!this.parseEndOfLine()) {
@@ -592,11 +592,11 @@ final class WardleyParser {
 				return false;
 			}
 			if (this.peek == 21) {
-				WardleyOffset? t17636_p;
-				if ((t17636_p = this.parseLabel()) == null) {
+				WardleyOffset? t17803_p;
+				if ((t17803_p = this.parseLabel()) == null) {
 					return false;
 				}
-				component.label = t17636_p!;
+				component.label = t17803_p!;
 			}
 			if (!this.parseEndOfLine()) {
 				return false;
@@ -629,12 +629,12 @@ final class WardleyParser {
 
 	bool parseAnnotations() {
 		this.take();
-		double? t17637_p = null;
-		double? t17638_p = null;
-		if ((((((!this.expect(0, "'['")) || ((t17637_p = this.coordinate()) == null)) || (!this.expect(1, "','"))) || ((t17638_p = this.coordinate()) == null)) || (!this.expect(2, "']'"))) || (!this.parseEndOfLine())) {
+		double? t17804_p = null;
+		double? t17805_p = null;
+		if ((((((!this.expect(0, "'['")) || ((t17804_p = this.coordinate()) == null)) || (!this.expect(1, "','"))) || ((t17805_p = this.coordinate()) == null)) || (!this.expect(2, "']'"))) || (!this.parseEndOfLine())) {
 			return false;
 		}
-		this._document.annotationsBox = this._document.annotationsBox ?? (WardleyPosition.ofDoubleDouble(t17637_p!, t17638_p!));
+		this._document.annotationsBox = this._document.annotationsBox ?? (WardleyPosition.ofDoubleDouble(t17804_p!, t17805_p!));
 		return true;
 	}
 
@@ -644,16 +644,16 @@ final class WardleyParser {
 			return false;
 		}
 		double number = this.int_(this.tokens_a[this._tokens_o + (this._at - 1)]!);
-		double? t17639_p = null;
-		double? t17640_p = null;
-		if (((((((!this.expect(1, "','")) || (!this.expect(0, "'['"))) || ((t17639_p = this.coordinate()) == null)) || (!this.expect(1, "','"))) || ((t17640_p = this.coordinate()) == null)) || (!this.expect(2, "']'"))) || (!this.expect(35, "'STRING'"))) {
+		double? t17806_p = null;
+		double? t17807_p = null;
+		if (((((((!this.expect(1, "','")) || (!this.expect(0, "'['"))) || ((t17806_p = this.coordinate()) == null)) || (!this.expect(1, "','"))) || ((t17807_p = this.coordinate()) == null)) || (!this.expect(2, "']'"))) || (!this.expect(35, "'STRING'"))) {
 			return false;
 		}
 		String text = this.stringValue(this.tokens_a[this._tokens_o + (this._at - 1)]!);
 		if (!this.parseEndOfLine()) {
 			return false;
 		}
-		this._document.annotations.add(WardleyAnnotation(number, t17639_p!, t17640_p!, text));
+		this._document.annotations.add(WardleyAnnotation(number, t17806_p!, t17807_p!, text));
 		this.counted(1);
 		return true;
 	}
@@ -702,8 +702,8 @@ final class WardleyParser {
 	}
 
 	bool nameValue() {
-		int t17641_p;
-		if (!((((t17641_p = this.peek) == 35) || (t17641_p == 36)) || (t17641_p == 30))) {
+		int t17808_p;
+		if (!((((t17808_p = this.peek) == 35) || (t17808_p == 36)) || (t17808_p == 30))) {
 			return this.fail("Expecting: one of these possible Token sequences:\n  1. [STRING]\n  2. [ID]\n  3. [NAME_WITH_SPACES]\nbut found:");
 		}
 		WardleyToken token = this.take();
@@ -726,8 +726,8 @@ final class WardleyParser {
 	}
 
 	int strategy(WardleyToken token) {
-		int t17642_s;
-		return ((t17642_s = this.text_a[this._text_o + token.start]) == 111) ? 2 : ((t17642_s == 109) ? 3 : ((token.length == "buy".length) ? 1 : 0));
+		int t17809_s;
+		return ((t17809_s = this.text_a[this._text_o + token.start]) == 111) ? 2 : ((t17809_s == 109) ? 3 : ((token.length == "buy".length) ? 1 : 0));
 	}
 
 	double int_(WardleyToken token) {
@@ -790,11 +790,11 @@ final class WardleyParser {
 		}
 		this._restored.truncate(0);
 		FlowchartText.restore(value_a, value_o, value_n, this._restored);
-		int t17646_p = this._restored.asSpan();
-		Uint16List t17643_a = this._restored._items ?? emptyU16;
-		int t17644_o = t17646_p ~/ 67108864;
-		int t17645_n = t17646_p % 67108864;
-		return String.fromCharCodes(t17643_a, t17644_o, t17644_o + t17645_n);
+		int t17813_p = this._restored.asSpan();
+		Uint16List t17810_a = this._restored._items ?? emptyU16;
+		int t17811_o = t17813_p ~/ 67108864;
+		int t17812_n = t17813_p % 67108864;
+		return String.fromCharCodes(t17810_a, t17811_o, t17811_o + t17812_n);
 	}
 
 	bool fail(String message) {
@@ -809,9 +809,9 @@ final class WardleyParser {
 		String? parserError = null;
 		if (this._error != null) {
 			WardleyToken token = this.tokens_a[this._tokens_o + this._errorAt]!;
-			(int, int) t17647_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
-			int line = t17647_t.$1;
-			int column = t17647_t.$2;
+			(int, int) t17814_t = TextPosition.of(this.text_a, this._text_o, this._text_n, token.start);
+			int line = t17814_t.$1;
+			int column = t17814_t.$2;
 			String image = (token.kind == 38) ? "EOF" : (String.fromCharCodes(this.text_a, this._text_o + token.start, (this._text_o + token.start) + token.length));
 			parserError = "Parse error on line ${line}, column ${column}: ${this._error!} `${image}`.";
 		}

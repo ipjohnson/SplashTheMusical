@@ -66,7 +66,7 @@ final class PacketModule extends DiagramModule<PacketDocument, PacketLayout> {
 	}
 
 	@override
-	PacketDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	PacketDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

@@ -37,8 +37,8 @@ abstract final class JourneyLayoutStep {
 		if (!text.contains(String.fromCharCode(64258))) {
 			return EntityCodes.decodeCharSpan(chars(text), 0, text.length);
 		}
-		Uint16List t12701_a = chars(StringReplace.replaceStringStringString(StringReplace.replaceStringStringString(StringReplace.replaceStringStringString(text, "\ufb02\u00b0\u00b0", "#"), "\ufb02\u00b0", "#"), "\u00b6\u00df", ";"));
-		return EntityCodes.decodeCharSpan(t12701_a, 0, t12701_a.length);
+		Uint16List t12593_a = chars(StringReplace.replaceStringStringString(StringReplace.replaceStringStringString(StringReplace.replaceStringStringString(text, "\ufb02\u00b0\u00b0", "#"), "\ufb02\u00b0", "#"), "\u00b6\u00df", ";"));
+		return EntityCodes.decodeCharSpan(t12593_a, 0, t12593_a.length);
 	}
 
 	static String? paint(String value) {
@@ -87,13 +87,13 @@ abstract final class JourneyLayoutStep {
 	}
 
 	static String collapse(String text) {
-		int t12702_b = text.length;
+		int t12594_b = text.length;
 		StringBuffer builder = StringBuffer();
 		bool space = false;
-		String t12703_l = text;
-		int t12704_n = t12703_l.length;
-		for (int t12705_i = 0; t12705_i < t12704_n; t12705_i++) {
-			int c = t12703_l.codeUnitAt(t12705_i);
+		String t12595_l = text;
+		int t12596_n = t12595_l.length;
+		for (int t12597_i = 0; t12597_i < t12596_n; t12597_i++) {
+			int c = t12595_l.codeUnitAt(t12597_i);
 			{
 				if ((((c == 32) || (c == 9)) || (c == 10)) || (c == 13)) {
 					space = builder.length > 0;

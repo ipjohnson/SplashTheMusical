@@ -17,8 +17,8 @@ final class VennCircleState {
 	}
 
 	VennCircleState copy() {
-		VennCircleState t2935_new = VennCircleState(this.SetId, this.X, this.Y, this.Radius);
-		t2935_new.Size = this.Size;
-		return t2935_new;
+		VennCircleState t2936_new = VennCircleState(this.SetId, this.X, this.Y, this.Radius);
+		t2936_new.Size = this.Size;
+		return t2936_new;
 	}
 }

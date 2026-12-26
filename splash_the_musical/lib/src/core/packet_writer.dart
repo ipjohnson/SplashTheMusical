@@ -36,10 +36,10 @@ abstract final class PacketWriter {
 		if ((error = PacketParser.blockError(List<PacketBlock?>.of(document.blocks, growable: false), 0, document.blocks.length)) != null) {
 			throw ArgumentError("ArgumentException");
 		}
-		List<PacketBlock> t13344_l = document.blocks;
-		int t13345_n = t13344_l.length;
-		for (int t13346_i = 0; t13346_i < t13345_n; t13346_i++) {
-			PacketBlock block = t13344_l[t13346_i];
+		List<PacketBlock> t13489_l = document.blocks;
+		int t13490_n = t13489_l.length;
+		for (int t13491_i = 0; t13491_i < t13490_n; t13491_i++) {
+			PacketBlock block = t13489_l[t13491_i];
 			{
 				(body..write("    " ?? ""));
 				PacketWriter.writeRange(body, block);
@@ -56,18 +56,18 @@ abstract final class PacketWriter {
 	}
 
 	static void writeRange(StringBuffer output, PacketBlock block) {
-		String t13347_b = block.label;
-		if (t13347_b == null) {
+		String t13492_b = block.label;
+		if (t13492_b == null) {
 			throw ArgumentError("ArgumentNullException: block");
 		}
 		double? start = block.start;
 		double? bits = block.bits;
 		if ((start != null) && (!(bits != null))) {
 			PacketWriter.writeNumber(output, start!);
-			double? t13348_p;
-			if ((t13348_p = block.end) != null) {
+			double? t13493_p;
+			if ((t13493_p = block.end) != null) {
 				(output..writeCharCode(45));
-				PacketWriter.writeNumber(output, t13348_p!);
+				PacketWriter.writeNumber(output, t13493_p!);
 			}
 		} else if (((!(start != null)) && (block.end == null)) && (bits != null)) {
 			(output..writeCharCode(43));
@@ -97,15 +97,15 @@ abstract final class PacketWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t13354_b = length != statement.length;
-			if (!t13354_b) {
-				int t13353_p = read.asSpan();
-				Uint16List t13350_a = read._items ?? emptyU16;
-				int t13351_o = t13353_p ~/ 67108864;
-				int t13352_n = t13353_p % 67108864;
-				t13354_b = !CharSpan.sequenceEqual(t13350_a, t13351_o, t13352_n, chars(value), 0, value.length);
+			bool t13499_b = length != statement.length;
+			if (!t13499_b) {
+				int t13498_p = read.asSpan();
+				Uint16List t13495_a = read._items ?? emptyU16;
+				int t13496_o = t13498_p ~/ 67108864;
+				int t13497_n = t13498_p % 67108864;
+				t13499_b = !CharSpan.sequenceEqual(t13495_a, t13496_o, t13497_n, chars(value), 0, value.length);
 			}
-			if (t13354_b) {
+			if (t13499_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {

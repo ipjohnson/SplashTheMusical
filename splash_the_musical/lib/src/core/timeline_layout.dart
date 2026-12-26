@@ -16,10 +16,10 @@ final class TimelineLayout extends DiagramLayout {
 
 	List<TimelineNode> get nodes {
 		List<TimelineNode> nodes = <TimelineNode>[];
-		List<TimelinePart> t15752_l = this.parts;
-		int t15753_n = t15752_l.length;
-		for (int t15754_i = 0; t15754_i < t15753_n; t15754_i++) {
-			TimelinePart part_ = t15752_l[t15754_i];
+		List<TimelinePart> t15921_l = this.parts;
+		int t15922_n = t15921_l.length;
+		for (int t15923_i = 0; t15923_i < t15922_n; t15923_i++) {
+			TimelinePart part_ = t15921_l[t15923_i];
 			{
 				TimelineNode? node = null;
 				if ((node = part_ is TimelineNode ? part_ as TimelineNode : null) != null) {

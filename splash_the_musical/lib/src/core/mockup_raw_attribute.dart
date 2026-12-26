@@ -7,6 +7,7 @@ final class MockupRawAttribute {
 	late final String text;
 	YamlSpan keyAt = YamlSpan();
 	YamlSpan valueAt = YamlSpan();
+	bool html = false;
 
 	MockupRawAttribute(String name, String text) {
 		this.name = name;

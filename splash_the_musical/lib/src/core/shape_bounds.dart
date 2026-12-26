@@ -54,10 +54,10 @@ final class ShapeBounds {
 
 	static ShapeBounds of(List<ShapePoint> points) {
 		ShapeBounds bounds = ShapeBounds.none;
-		List<ShapePoint> t21258_l = points;
-		int t21259_n = t21258_l.length;
-		for (int t21260_i = 0; t21260_i < t21259_n; t21260_i++) {
-			ShapePoint point = t21258_l[t21260_i];
+		List<ShapePoint> t22204_l = points;
+		int t22205_n = t22204_l.length;
+		for (int t22206_i = 0; t22206_i < t22205_n; t22206_i++) {
+			ShapePoint point = t22204_l[t22206_i];
 			{
 				bounds = bounds.add(point.x, point.y);
 			}

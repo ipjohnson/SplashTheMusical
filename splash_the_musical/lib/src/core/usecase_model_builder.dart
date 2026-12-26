@@ -75,10 +75,10 @@ final class UsecaseModelBuilder {
 	}
 
 	void collect(List<UsecaseStatement> statements, int parent) {
-		List<UsecaseStatement> t16646_l = statements;
-		int t16647_n = t16646_l.length;
-		for (int t16648_i = 0; t16648_i < t16647_n; t16648_i++) {
-			UsecaseStatement statement = t16646_l[t16648_i];
+		List<UsecaseStatement> t16813_l = statements;
+		int t16814_n = t16813_l.length;
+		for (int t16815_i = 0; t16815_i < t16814_n; t16815_i++) {
+			UsecaseStatement statement = t16813_l[t16815_i];
 			{
 				UsecaseDirectionStatement? direction = null;
 				UsecaseActorStatement? actors = null;
@@ -89,15 +89,15 @@ final class UsecaseModelBuilder {
 				UsecaseClassStatement? classes = null;
 				UsecaseStyleStatement? style = null;
 				UsecaseMetadataStatement? metadata = null;
-				UsecaseStatement t16649_s = statement;
-				if ((direction = t16649_s is UsecaseDirectionStatement ? t16649_s as UsecaseDirectionStatement : null) != null) {
+				UsecaseStatement t16816_s = statement;
+				if ((direction = t16816_s is UsecaseDirectionStatement ? t16816_s as UsecaseDirectionStatement : null) != null) {
 					this._direction = direction!.direction;
-				} else if ((actors = t16649_s is UsecaseActorStatement ? t16649_s as UsecaseActorStatement : null) != null) {
+				} else if ((actors = t16816_s is UsecaseActorStatement ? t16816_s as UsecaseActorStatement : null) != null) {
 					UsecaseModelBuilderName? first = null;
-					List<UsecaseNode> t16650_l = actors!.actors;
-					int t16651_n = t16650_l.length;
-					for (int t16652_i = 0; t16652_i < t16651_n; t16652_i++) {
-						UsecaseNode actor = t16650_l[t16652_i];
+					List<UsecaseNode> t16817_l = actors!.actors;
+					int t16818_n = t16817_l.length;
+					for (int t16819_i = 0; t16819_i < t16818_n; t16819_i++) {
+						UsecaseNode actor = t16817_l[t16819_i];
 						{
 							UsecaseModelBuilderName name = this.nameOf(actor);
 							first = first ?? name;
@@ -105,11 +105,11 @@ final class UsecaseModelBuilder {
 						}
 					}
 					UsecaseRelation? relation = null;
-					UsecaseModelBuilderName? t16654_p = null;
-					if (((relation = actors!.relation) != null) && ((t16654_p = first) != null)) {
-						this.addRelationship(t16654_p!, true, relation!, parent);
+					UsecaseModelBuilderName? t16821_p = null;
+					if (((relation = actors!.relation) != null) && ((t16821_p = first) != null)) {
+						this.addRelationship(t16821_p!, true, relation!, parent);
 					}
-				} else if ((node = t16649_s is UsecaseNodeStatement ? t16649_s as UsecaseNodeStatement : null) != null) {
+				} else if ((node = t16816_s is UsecaseNodeStatement ? t16816_s as UsecaseNodeStatement : null) != null) {
 					UsecaseModelBuilderName name = this.nameOf(node!.node);
 					bool declared = (node!.relation == null) || UsecaseModelBuilder.declared(node!.node);
 					if (declared) {
@@ -120,7 +120,7 @@ final class UsecaseModelBuilder {
 					if ((relation = node!.relation) != null) {
 						this.addRelationship(name, declared, relation!, parent);
 					}
-				} else if ((boundary = t16649_s is UsecaseBoundaryStatement ? t16649_s as UsecaseBoundaryStatement : null) != null) {
+				} else if ((boundary = t16816_s is UsecaseBoundaryStatement ? t16816_s as UsecaseBoundaryStatement : null) != null) {
 					UsecaseModelBuilderName name = this.nameOf(boundary!.boundary);
 					this._declarations.add(UsecaseModelBuilderDeclaration.ofUsecaseModelBuilderDeclarationKindInt(1, this._boundaries.count));
 					this._boundaries.add(name);
@@ -129,25 +129,25 @@ final class UsecaseModelBuilder {
 					if ((metadata = boundary!.boundary.metadata) != null) {
 						this._assignments.add(UsecaseModelBuilderAssignment.ofIntList(name.id, metadata!));
 					}
-				} else if ((note = t16649_s is UsecaseNoteStatement ? t16649_s as UsecaseNoteStatement : null) != null) {
+				} else if ((note = t16816_s is UsecaseNoteStatement ? t16816_s as UsecaseNoteStatement : null) != null) {
 					this._notes.add(UsecaseModelBuilderNoteDraft.ofIntUsecaseText(this.symbolOf(chars(note!.target), 0, note!.target.length), note!.text));
-				} else if ((json = t16649_s is UsecaseJsonStatement ? t16649_s as UsecaseJsonStatement : null) != null) {
+				} else if ((json = t16816_s is UsecaseJsonStatement ? t16816_s as UsecaseJsonStatement : null) != null) {
 					int id = this.symbolOf(chars(json!.id), 0, json!.id.length);
 					this.recordFirst(id, this._position++);
 					this._declarations.add(UsecaseModelBuilderDeclaration.ofUsecaseModelBuilderDeclarationKindInt(2, this._json.count));
 					this._json.add(UsecaseModelBuilderJsonDraft.ofUsecaseJsonStatementInt(json!, id));
-				} else if ((classes = t16649_s is UsecaseClassStatement ? t16649_s as UsecaseClassStatement : null) != null) {
-					List<String> t16657_l = classes!.targets;
-					int t16658_n = t16657_l.length;
-					for (int t16659_i = 0; t16659_i < t16658_n; t16659_i++) {
-						String target = t16657_l[t16659_i];
+				} else if ((classes = t16816_s is UsecaseClassStatement ? t16816_s as UsecaseClassStatement : null) != null) {
+					List<String> t16824_l = classes!.targets;
+					int t16825_n = t16824_l.length;
+					for (int t16826_i = 0; t16826_i < t16825_n; t16826_i++) {
+						String target = t16824_l[t16826_i];
 						{
 							this._stylables.add(this.symbolOf(chars(target), 0, target.length));
 						}
 					}
-				} else if ((style = t16649_s is UsecaseStyleStatement ? t16649_s as UsecaseStyleStatement : null) != null) {
+				} else if ((style = t16816_s is UsecaseStyleStatement ? t16816_s as UsecaseStyleStatement : null) != null) {
 					this._stylables.add(this.symbolOf(chars(style!.target), 0, style!.target.length));
-				} else if ((metadata = t16649_s is UsecaseMetadataStatement ? t16649_s as UsecaseMetadataStatement : null) != null) {
+				} else if ((metadata = t16816_s is UsecaseMetadataStatement ? t16816_s as UsecaseMetadataStatement : null) != null) {
 					String? written = null;
 					this._assignments.add(UsecaseModelBuilderAssignment.ofIntList(((written = metadata!.id) != null) ? this.symbolOf(chars(written!), 0, written!.length) : this.generatedSymbolOf(chars((metadata!.name == null) ? "" : metadata!.name!.text), 0, ((metadata!.name == null) ? "" : metadata!.name!.text).length), metadata!.properties));
 				}
@@ -203,12 +203,12 @@ final class UsecaseModelBuilder {
 
 	int added(int id) {
 		if (id == this._symbols.count) {
-			UsecaseModelBuilderSymbol t16663_new = UsecaseModelBuilderSymbol();
-			t16663_new.First = 2147483647;
-			t16663_new.Parent = -1;
-			t16663_new.Business = -1;
-			t16663_new.LabelText = "";
-			this._symbols.add(t16663_new.copy());
+			UsecaseModelBuilderSymbol t16830_new = UsecaseModelBuilderSymbol();
+			t16830_new.First = 2147483647;
+			t16830_new.Parent = -1;
+			t16830_new.Business = -1;
+			t16830_new.LabelText = "";
+			this._symbols.add(t16830_new.copy());
 		}
 		return id;
 	}
@@ -219,24 +219,24 @@ final class UsecaseModelBuilder {
 	}
 
 	void resolve() {
-		int t16667_p = this._declarations.asSpan();
-		List<UsecaseModelBuilderDeclaration?> t16664_a = this._declarations._items ?? (const <UsecaseModelBuilderDeclaration?>[]);
-		int t16665_o = t16667_p ~/ 67108864;
-		int t16666_n = t16667_p % 67108864;
-		List<UsecaseModelBuilderDeclaration?> t16668_a = t16664_a;
-		int t16669_o = t16665_o;
-		int t16670_n = t16666_n;
-		for (int t16671_i = 0; t16671_i < t16670_n; t16671_i++) {
-			UsecaseModelBuilderDeclaration declaration = t16668_a[t16669_o + t16671_i]!;
+		int t16834_p = this._declarations.asSpan();
+		List<UsecaseModelBuilderDeclaration?> t16831_a = this._declarations._items ?? (const <UsecaseModelBuilderDeclaration?>[]);
+		int t16832_o = t16834_p ~/ 67108864;
+		int t16833_n = t16834_p % 67108864;
+		List<UsecaseModelBuilderDeclaration?> t16835_a = t16831_a;
+		int t16836_o = t16832_o;
+		int t16837_n = t16833_n;
+		for (int t16838_i = 0; t16838_i < t16837_n; t16838_i++) {
+			UsecaseModelBuilderDeclaration declaration = t16835_a[t16836_o + t16838_i]!;
 			{
-				int t16672_s = declaration.kind;
-				if (t16672_s == 0) {
+				int t16839_s = declaration.kind;
+				if (t16839_s == 0) {
 					this.collectElement(this._elements.getItem(declaration.index));
-				} else if (t16672_s == 1) {
+				} else if (t16839_s == 1) {
 					this.collectBoundary(this._boundaries.getItem(declaration.index));
-				} else if (t16672_s == 2) {
+				} else if (t16839_s == 2) {
 					this.registerUnique(this._json.getItem(declaration.index).id, 4);
-				} else if (t16672_s == 3) {
+				} else if (t16839_s == 3) {
 					this.registerUnique(this._relationships.getItem(declaration.index).edge, 5);
 				}
 				if (this._problem != null) {
@@ -244,15 +244,15 @@ final class UsecaseModelBuilder {
 				}
 			}
 		}
-		int t16676_p = this._relationships.asSpan();
-		List<UsecaseModelBuilderRelationshipDraft?> t16673_a = this._relationships._items ?? (const <UsecaseModelBuilderRelationshipDraft?>[]);
-		int t16674_o = t16676_p ~/ 67108864;
-		int t16675_n = t16676_p % 67108864;
-		List<UsecaseModelBuilderRelationshipDraft?> t16677_a = t16673_a;
-		int t16678_o = t16674_o;
-		int t16679_n = t16675_n;
-		for (int t16680_i = 0; t16680_i < t16679_n; t16680_i++) {
-			UsecaseModelBuilderRelationshipDraft relationship = t16677_a[t16678_o + t16680_i]!;
+		int t16843_p = this._relationships.asSpan();
+		List<UsecaseModelBuilderRelationshipDraft?> t16840_a = this._relationships._items ?? (const <UsecaseModelBuilderRelationshipDraft?>[]);
+		int t16841_o = t16843_p ~/ 67108864;
+		int t16842_n = t16843_p % 67108864;
+		List<UsecaseModelBuilderRelationshipDraft?> t16844_a = t16840_a;
+		int t16845_o = t16841_o;
+		int t16846_n = t16842_n;
+		for (int t16847_i = 0; t16847_i < t16846_n; t16847_i++) {
+			UsecaseModelBuilderRelationshipDraft relationship = t16844_a[t16845_o + t16847_i]!;
 			{
 				int source = this.resolveEndpoint(relationship.source, relationship.sourceDeclared);
 				int target = this.resolveEndpoint(relationship.target, relationship.targetDeclared);
@@ -265,15 +265,15 @@ final class UsecaseModelBuilder {
 				}
 			}
 		}
-		int t16684_p = this._assignments.asSpan();
-		List<UsecaseModelBuilderAssignment?> t16681_a = this._assignments._items ?? (const <UsecaseModelBuilderAssignment?>[]);
-		int t16682_o = t16684_p ~/ 67108864;
-		int t16683_n = t16684_p % 67108864;
-		List<UsecaseModelBuilderAssignment?> t16685_a = t16681_a;
-		int t16686_o = t16682_o;
-		int t16687_n = t16683_n;
-		for (int t16688_i = 0; t16688_i < t16687_n; t16688_i++) {
-			UsecaseModelBuilderAssignment assignment = t16685_a[t16686_o + t16688_i]!;
+		int t16851_p = this._assignments.asSpan();
+		List<UsecaseModelBuilderAssignment?> t16848_a = this._assignments._items ?? (const <UsecaseModelBuilderAssignment?>[]);
+		int t16849_o = t16851_p ~/ 67108864;
+		int t16850_n = t16851_p % 67108864;
+		List<UsecaseModelBuilderAssignment?> t16852_a = t16848_a;
+		int t16853_o = t16849_o;
+		int t16854_n = t16850_n;
+		for (int t16855_i = 0; t16855_i < t16854_n; t16855_i++) {
+			UsecaseModelBuilderAssignment assignment = t16852_a[t16853_o + t16855_i]!;
 			{
 				this.applyMetadata(assignment);
 				if (this._problem != null) {
@@ -284,15 +284,15 @@ final class UsecaseModelBuilder {
 		for (int id = 0; (id < this._symbols.count) && (this._problem == null); id++) {
 			this.validateElement(id);
 		}
-		int t16692_p = this._notes.asSpan();
-		List<UsecaseModelBuilderNoteDraft?> t16689_a = this._notes._items ?? (const <UsecaseModelBuilderNoteDraft?>[]);
-		int t16690_o = t16692_p ~/ 67108864;
-		int t16691_n = t16692_p % 67108864;
-		List<UsecaseModelBuilderNoteDraft?> t16693_a = t16689_a;
-		int t16694_o = t16690_o;
-		int t16695_n = t16691_n;
-		for (int t16696_i = 0; t16696_i < t16695_n; t16696_i++) {
-			UsecaseModelBuilderNoteDraft note = t16693_a[t16694_o + t16696_i]!;
+		int t16859_p = this._notes.asSpan();
+		List<UsecaseModelBuilderNoteDraft?> t16856_a = this._notes._items ?? (const <UsecaseModelBuilderNoteDraft?>[]);
+		int t16857_o = t16859_p ~/ 67108864;
+		int t16858_n = t16859_p % 67108864;
+		List<UsecaseModelBuilderNoteDraft?> t16860_a = t16856_a;
+		int t16861_o = t16857_o;
+		int t16862_n = t16858_n;
+		for (int t16863_i = 0; t16863_i < t16862_n; t16863_i++) {
+			UsecaseModelBuilderNoteDraft note = t16860_a[t16861_o + t16863_i]!;
 			{
 				int kind = this._symbols.getItem(note.target).Kind;
 				if (kind == 0) {
@@ -302,15 +302,15 @@ final class UsecaseModelBuilder {
 				}
 			}
 		}
-		int t16700_p = this._stylables.asSpan();
-		Int32List t16697_a = this._stylables._items ?? emptyI32;
-		int t16698_o = t16700_p ~/ 67108864;
-		int t16699_n = t16700_p % 67108864;
-		Int32List t16701_a = t16697_a;
-		int t16702_o = t16698_o;
-		int t16703_n = t16699_n;
-		for (int t16704_i = 0; t16704_i < t16703_n; t16704_i++) {
-			int target = t16701_a[t16702_o + t16704_i];
+		int t16867_p = this._stylables.asSpan();
+		Int32List t16864_a = this._stylables._items ?? emptyI32;
+		int t16865_o = t16867_p ~/ 67108864;
+		int t16866_n = t16867_p % 67108864;
+		Int32List t16868_a = t16864_a;
+		int t16869_o = t16865_o;
+		int t16870_n = t16866_n;
+		for (int t16871_i = 0; t16871_i < t16870_n; t16871_i++) {
+			int target = t16868_a[t16869_o + t16871_i];
 			{
 				if (this._symbols.getItem(target).Kind == 0) {
 					this.refuse("Class/style target '${this.idText(target)}' is unresolved or anonymous");
@@ -421,8 +421,8 @@ final class UsecaseModelBuilder {
 		} else if ((type == 3) && (((!(source == 1)) && (!(source == 2))) || (source != target))) {
 			this.refuse("Generalization requires actor-to-actor or use-case-to-use-case endpoints");
 		} else {
-			int t16706_p = 0;
-			if (((type == 0) && ((source == 4) || (target == 4))) && (((!((t16706_p = draft.relation.arrow) == 0)) && (!(t16706_p == 1))) && (!(t16706_p == 2)))) {
+			int t16873_p = 0;
+			if (((type == 0) && ((source == 4) || (target == 4))) && (((!((t16873_p = draft.relation.arrow) == 0)) && (!(t16873_p == 1))) && (!(t16873_p == 2)))) {
 				this.refuse("JSON relationship '${this.idText(draft.source.id)}' to '${this.idText(draft.target.id)}' permits only point, reversed-point, or markerless solid association");
 			}
 		}
@@ -430,25 +430,25 @@ final class UsecaseModelBuilder {
 
 	void applyMetadata(UsecaseModelBuilderAssignment assignment) {
 		UsecaseModelBuilderSymbol symbol = this._symbols.getItem(assignment.target);
-		int t16707_s = symbol.Kind;
-		if (t16707_s == 0) {
+		int t16874_s = symbol.Kind;
+		if (t16874_s == 0) {
 			this.refuse("Metadata target '${this.idText(assignment.target)}' is unresolved");
 			return;
-		} else if (t16707_s == 1) {
-			List<UsecaseProperty> t16708_l = assignment.properties;
-			int t16709_n = t16708_l.length;
-			for (int t16710_i = 0; t16710_i < t16709_n; t16710_i++) {
-				UsecaseProperty property = t16708_l[t16710_i];
+		} else if (t16874_s == 1) {
+			List<UsecaseProperty> t16875_l = assignment.properties;
+			int t16876_n = t16875_l.length;
+			for (int t16877_i = 0; t16877_i < t16876_n; t16877_i++) {
+				UsecaseProperty property = t16875_l[t16877_i];
 				{
 					this.applyActorProperty(symbol, assignment.target, property, true);
 				}
 			}
 			return;
-		} else if (t16707_s == 2) {
-			List<UsecaseProperty> t16711_l = assignment.properties;
-			int t16712_n = t16711_l.length;
-			for (int t16713_i = 0; t16713_i < t16712_n; t16713_i++) {
-				UsecaseProperty property = t16711_l[t16713_i];
+		} else if (t16874_s == 2) {
+			List<UsecaseProperty> t16878_l = assignment.properties;
+			int t16879_n = t16878_l.length;
+			for (int t16880_i = 0; t16880_i < t16879_n; t16880_i++) {
+				UsecaseProperty property = t16878_l[t16880_i];
 				{
 					if (((property != null) && (property.key == "business")) && (property.flag != null)) {
 						bool business = property.flag!;
@@ -459,14 +459,14 @@ final class UsecaseModelBuilder {
 				}
 			}
 			return;
-		} else if (t16707_s == 3) {
-			List<UsecaseProperty> t16715_l = assignment.properties;
-			int t16716_n = t16715_l.length;
-			for (int t16717_i = 0; t16717_i < t16716_n; t16717_i++) {
-				UsecaseProperty property = t16715_l[t16717_i];
+		} else if (t16874_s == 3) {
+			List<UsecaseProperty> t16882_l = assignment.properties;
+			int t16883_n = t16882_l.length;
+			for (int t16884_i = 0; t16884_i < t16883_n; t16884_i++) {
+				UsecaseProperty property = t16882_l[t16884_i];
 				{
-					String? t16719_p;
-					if (((property != null) && (property.key == "type")) && (((t16719_p = property.value) == "rect") || (t16719_p == "package"))) {
+					String? t16886_p;
+					if (((property != null) && (property.key == "type")) && (((t16886_p = property.value) == "rect") || (t16886_p == "package"))) {
 						symbol.Package = property.value! == "package";
 					} else {
 						this.invalid(assignment.target, symbol.Kind, property);
@@ -474,24 +474,24 @@ final class UsecaseModelBuilder {
 				}
 			}
 			return;
-		} else if (t16707_s == 5) {
-			List<UsecaseProperty> t16720_l = assignment.properties;
-			int t16721_n = t16720_l.length;
-			for (int t16722_i = 0; t16722_i < t16721_n; t16722_i++) {
-				UsecaseProperty property = t16720_l[t16722_i];
+		} else if (t16874_s == 5) {
+			List<UsecaseProperty> t16887_l = assignment.properties;
+			int t16888_n = t16887_l.length;
+			for (int t16889_i = 0; t16889_i < t16888_n; t16889_i++) {
+				UsecaseProperty property = t16887_l[t16889_i];
 				{
-					String? t16726_p;
-					if ((!(((property != null) && (property.key == "animate")) && (property.flag != null))) && (!(((property != null) && (property.key == "animation")) && (((t16726_p = property.value) == "fast") || (t16726_p == "slow"))))) {
+					String? t16893_p;
+					if ((!(((property != null) && (property.key == "animate")) && (property.flag != null))) && (!(((property != null) && (property.key == "animation")) && (((t16893_p = property.value) == "fast") || (t16893_p == "slow"))))) {
 						this.invalid(assignment.target, symbol.Kind, property);
 					}
 				}
 			}
 			return;
 		} else {
-			List<UsecaseProperty> t16727_l = assignment.properties;
-			int t16728_n = t16727_l.length;
-			for (int t16729_i = 0; t16729_i < t16728_n; t16729_i++) {
-				UsecaseProperty property = t16727_l[t16729_i];
+			List<UsecaseProperty> t16894_l = assignment.properties;
+			int t16895_n = t16894_l.length;
+			for (int t16896_i = 0; t16896_i < t16895_n; t16896_i++) {
+				UsecaseProperty property = t16894_l[t16896_i];
 				{
 					this.invalid(assignment.target, symbol.Kind, property);
 				}
@@ -504,10 +504,10 @@ final class UsecaseModelBuilder {
 		if (metadata == null) {
 			return;
 		}
-		List<UsecaseProperty> t16730_l = metadata!;
-		int t16731_n = t16730_l.length;
-		for (int t16732_i = 0; t16732_i < t16731_n; t16732_i++) {
-			UsecaseProperty property = t16730_l[t16732_i];
+		List<UsecaseProperty> t16897_l = metadata!;
+		int t16898_n = t16897_l.length;
+		for (int t16899_i = 0; t16899_i < t16898_n; t16899_i++) {
+			UsecaseProperty property = t16897_l[t16899_i];
 			{
 				if (symbol.Kind == 1) {
 					this.applyActorProperty(symbol, id, property, false);
@@ -525,10 +525,10 @@ final class UsecaseModelBuilder {
 	}
 
 	void applyActorProperty(UsecaseModelBuilderSymbol symbol, int id, UsecaseProperty property, bool replace) {
-		String? t16735_p;
-		if (((property != null) && (property.key == "type")) && ((((t16735_p = property.value) == "normal") || (t16735_p == "hollow")) || (t16735_p == "awesome"))) {
-			String t16736_s;
-			int type = ((t16736_s = property.value!) == "normal") ? 1 : ((t16736_s == "hollow") ? 2 : 3);
+		String? t16902_p;
+		if (((property != null) && (property.key == "type")) && ((((t16902_p = property.value) == "normal") || (t16902_p == "hollow")) || (t16902_p == "awesome"))) {
+			String t16903_s;
+			int type = ((t16903_s = property.value!) == "normal") ? 1 : ((t16903_s == "hollow") ? 2 : 3);
 			if (((!replace) && (symbol.ActorType != 0)) && (symbol.ActorType != type)) {
 				this.refuse("Actor '${this.idText(id)}' has conflicting type metadata");
 			}
@@ -555,8 +555,8 @@ final class UsecaseModelBuilder {
 	void validateElement(int id) {
 		UsecaseModelBuilderSymbol symbol = this._symbols.getItem(id).copy();
 		if (symbol.Kind == 1) {
-			int t16740_p = 0;
-			if ((symbol.Icon != null) && ((!((t16740_p = symbol.ActorType) == 0)) && (!(t16740_p == 1)))) {
+			int t16907_p = 0;
+			if ((symbol.Icon != null) && ((!((t16907_p = symbol.ActorType) == 0)) && (!(t16907_p == 1)))) {
 				this.refuse("Actor '${this.idText(id)}' cannot combine icon with type '${UsecaseModelBuilder.actorTypeName(symbol.ActorType)}'");
 			} else if ((symbol.Business == 1) && ((symbol.Icon != null) || (symbol.ActorType == 3))) {
 				this.refuse("Business actor '${this.idText(id)}' must use normal or hollow geometry");
@@ -575,11 +575,11 @@ final class UsecaseModelBuilder {
 	}
 
 	String idText(int id) {
-		(Uint16List, int, int) t16744_r = this._ids.getItem(id);
-		Uint16List t16741_a = t16744_r.$1;
-		int t16742_o = t16744_r.$2;
-		int t16743_n = t16744_r.$3;
-		return String.fromCharCodes(t16741_a, t16742_o, t16742_o + t16743_n);
+		(Uint16List, int, int) t16911_r = this._ids.getItem(id);
+		Uint16List t16908_a = t16911_r.$1;
+		int t16909_o = t16911_r.$2;
+		int t16910_n = t16911_r.$3;
+		return String.fromCharCodes(t16908_a, t16909_o, t16909_o + t16910_n);
 	}
 
 	static String kindName(int kind) {
@@ -592,10 +592,10 @@ final class UsecaseModelBuilder {
 
 	UsecaseDb materialize(UsecaseDocument document) {
 		void addUnique(List<String> target, List<String> values) {
-			List<String> t16745_l = values;
-			int t16746_n = t16745_l.length;
-			for (int t16747_i = 0; t16747_i < t16746_n; t16747_i++) {
-				String value = t16745_l[t16747_i];
+			List<String> t16912_l = values;
+			int t16913_n = t16912_l.length;
+			for (int t16914_i = 0; t16914_i < t16913_n; t16914_i++) {
+				String value = t16912_l[t16914_i];
 				{
 					if (!target.contains(value)) {
 						target.add(value);
@@ -604,8 +604,8 @@ final class UsecaseModelBuilder {
 			}
 		}
 		UsecaseDb db = UsecaseDb();
-		int? t16748_s;
-		db.direction = ((((t16748_s = this._direction) != null) && (t16748_s! == 0)) || ((t16748_s != null) && (t16748_s! == 1))) ? "TB" : (((t16748_s != null) && (t16748_s! == 2)) ? "BT" : (((t16748_s != null) && (t16748_s! == 4)) ? "RL" : "LR"));
+		int? t16915_s;
+		db.direction = ((((t16915_s = this._direction) != null) && (t16915_s! == 0)) || ((t16915_s != null) && (t16915_s! == 1))) ? "TB" : (((t16915_s != null) && (t16915_s! == 2)) ? "BT" : (((t16915_s != null) && (t16915_s! == 4)) ? "RL" : "LR"));
 		int symbolCount = this._symbols.count;
 		List<String?> ids = List<String?>.filled(symbolCount, null);
 		List<List<String>?> classes = List<List<String>?>.filled(symbolCount, null);
@@ -613,42 +613,42 @@ final class UsecaseModelBuilder {
 		List<List<String>?> styles = List<List<String>?>.filled(symbolCount, null);
 		List<String> stylesFn(int id) => styles[id] = styles[id] ?? (<String>[]);
 		for (int id = 0; id < symbolCount; id++) {
-			(Uint16List, int, int) t16752_r = this._ids.getItem(id);
-			Uint16List t16749_a = t16752_r.$1;
-			int t16750_o = t16752_r.$2;
-			int t16751_n = t16752_r.$3;
-			ids[id] = String.fromCharCodes(t16749_a, t16750_o, t16750_o + t16751_n);
+			(Uint16List, int, int) t16919_r = this._ids.getItem(id);
+			Uint16List t16916_a = t16919_r.$1;
+			int t16917_o = t16919_r.$2;
+			int t16918_n = t16919_r.$3;
+			ids[id] = String.fromCharCodes(t16916_a, t16917_o, t16917_o + t16918_n);
 		}
 		List<List<String>?> members = List<List<String>?>.filled(symbolCount, null);
-		int t16756_p = this._declarations.asSpan();
-		List<UsecaseModelBuilderDeclaration?> t16753_a = this._declarations._items ?? (const <UsecaseModelBuilderDeclaration?>[]);
-		int t16754_o = t16756_p ~/ 67108864;
-		int t16755_n = t16756_p % 67108864;
-		List<UsecaseModelBuilderDeclaration?> t16757_a = t16753_a;
-		int t16758_o = t16754_o;
-		int t16759_n = t16755_n;
-		for (int t16760_i = 0; t16760_i < t16759_n; t16760_i++) {
-			UsecaseModelBuilderDeclaration declaration = t16757_a[t16758_o + t16760_i]!;
+		int t16923_p = this._declarations.asSpan();
+		List<UsecaseModelBuilderDeclaration?> t16920_a = this._declarations._items ?? (const <UsecaseModelBuilderDeclaration?>[]);
+		int t16921_o = t16923_p ~/ 67108864;
+		int t16922_n = t16923_p % 67108864;
+		List<UsecaseModelBuilderDeclaration?> t16924_a = t16920_a;
+		int t16925_o = t16921_o;
+		int t16926_n = t16922_n;
+		for (int t16927_i = 0; t16927_i < t16926_n; t16927_i++) {
+			UsecaseModelBuilderDeclaration declaration = t16924_a[t16925_o + t16927_i]!;
 			{
-				int t16761_s = declaration.kind;
-				if (t16761_s == 0) {
+				int t16928_s = declaration.kind;
+				if (t16928_s == 0) {
 					addUnique(classesFn(this._elements.getItem(declaration.index).name.id), this._elements.getItem(declaration.index).name.node.classes);
-				} else if (t16761_s == 1) {
+				} else if (t16928_s == 1) {
 					addUnique(classesFn(this._boundaries.getItem(declaration.index).id), this._boundaries.getItem(declaration.index).node.classes);
-				} else if (t16761_s == 2) {
+				} else if (t16928_s == 2) {
 					addUnique(classesFn(this._json.getItem(declaration.index).id), this._json.getItem(declaration.index).statement.classes);
 				}
 			}
 		}
-		int t16765_p = this._elements.asSpan();
-		List<UsecaseModelBuilderElementDraft?> t16762_a = this._elements._items ?? (const <UsecaseModelBuilderElementDraft?>[]);
-		int t16763_o = t16765_p ~/ 67108864;
-		int t16764_n = t16765_p % 67108864;
-		List<UsecaseModelBuilderElementDraft?> t16766_a = t16762_a;
-		int t16767_o = t16763_o;
-		int t16768_n = t16764_n;
-		for (int t16769_i = 0; t16769_i < t16768_n; t16769_i++) {
-			UsecaseModelBuilderElementDraft element = t16766_a[t16767_o + t16769_i]!;
+		int t16932_p = this._elements.asSpan();
+		List<UsecaseModelBuilderElementDraft?> t16929_a = this._elements._items ?? (const <UsecaseModelBuilderElementDraft?>[]);
+		int t16930_o = t16932_p ~/ 67108864;
+		int t16931_n = t16932_p % 67108864;
+		List<UsecaseModelBuilderElementDraft?> t16933_a = t16929_a;
+		int t16934_o = t16930_o;
+		int t16935_n = t16931_n;
+		for (int t16936_i = 0; t16936_i < t16935_n; t16936_i++) {
+			UsecaseModelBuilderElementDraft element = t16933_a[t16934_o + t16936_i]!;
 			{
 				if (element.parent >= 0) {
 					List<String> list = members[element.parent] = members[element.parent] ?? (<String>[]);
@@ -658,28 +658,28 @@ final class UsecaseModelBuilder {
 				}
 			}
 		}
-		List<UsecaseStatement> t16770_l = document.statements;
-		int t16771_n = t16770_l.length;
-		for (int t16772_i = 0; t16772_i < t16771_n; t16772_i++) {
-			UsecaseStatement statement = t16770_l[t16772_i];
+		List<UsecaseStatement> t16937_l = document.statements;
+		int t16938_n = t16937_l.length;
+		for (int t16939_i = 0; t16939_i < t16938_n; t16939_i++) {
+			UsecaseStatement statement = t16937_l[t16939_i];
 			{
 				UsecaseClassStatement? assignment = null;
 				UsecaseClassDefStatement? definition = null;
-				UsecaseStatement t16773_s = statement;
-				if ((assignment = t16773_s is UsecaseClassStatement ? t16773_s as UsecaseClassStatement : null) != null) {
-					List<String> t16774_l = assignment!.targets;
-					int t16775_n = t16774_l.length;
-					for (int t16776_i = 0; t16776_i < t16775_n; t16776_i++) {
-						String target = t16774_l[t16776_i];
+				UsecaseStatement t16940_s = statement;
+				if ((assignment = t16940_s is UsecaseClassStatement ? t16940_s as UsecaseClassStatement : null) != null) {
+					List<String> t16941_l = assignment!.targets;
+					int t16942_n = t16941_l.length;
+					for (int t16943_i = 0; t16943_i < t16942_n; t16943_i++) {
+						String target = t16941_l[t16943_i];
 						{
 							addUnique(classesFn(this._ids.indexOf(chars(target), 0, target.length)), assignment!.classes);
 						}
 					}
-				} else if ((definition = t16773_s is UsecaseClassDefStatement ? t16773_s as UsecaseClassDefStatement : null) != null) {
-					List<String> t16777_l = definition!.names;
-					int t16778_n = t16777_l.length;
-					for (int t16779_i = 0; t16779_i < t16778_n; t16779_i++) {
-						String name = t16777_l[t16779_i];
+				} else if ((definition = t16940_s is UsecaseClassDefStatement ? t16940_s as UsecaseClassDefStatement : null) != null) {
+					List<String> t16944_l = definition!.names;
+					int t16945_n = t16944_l.length;
+					for (int t16946_i = 0; t16946_i < t16945_n; t16946_i++) {
+						String name = t16944_l[t16946_i];
 						{
 							db.classDefs[name] = <String>[...definition!.styles];
 						}
@@ -687,10 +687,10 @@ final class UsecaseModelBuilder {
 				}
 			}
 		}
-		List<UsecaseStatement> t16780_l = document.statements;
-		int t16781_n = t16780_l.length;
-		for (int t16782_i = 0; t16782_i < t16781_n; t16782_i++) {
-			UsecaseStatement statement = t16780_l[t16782_i];
+		List<UsecaseStatement> t16947_l = document.statements;
+		int t16948_n = t16947_l.length;
+		for (int t16949_i = 0; t16949_i < t16948_n; t16949_i++) {
+			UsecaseStatement statement = t16947_l[t16949_i];
 			{
 				UsecaseStyleStatement? style = null;
 				if ((style = statement is UsecaseStyleStatement ? statement as UsecaseStyleStatement : null) != null) {
@@ -710,28 +710,28 @@ final class UsecaseModelBuilder {
 			int byFirst = firsts[a].compareTo(firsts[b]);
 			return (byFirst != 0) ? byFirst : a.compareTo(b);
 		});
-		List<int> t16783_l = order;
-		int t16784_n = t16783_l.length;
-		for (int t16785_i = 0; t16785_i < t16784_n; t16785_i++) {
-			int id = t16783_l[t16785_i];
+		List<int> t16950_l = order;
+		int t16951_n = t16950_l.length;
+		for (int t16952_i = 0; t16952_i < t16951_n; t16952_i++) {
+			int id = t16950_l[t16952_i];
 			{
 				UsecaseModelBuilderSymbol symbol = this._symbols.getItem(id).copy();
 				UsecaseText label = UsecaseText(symbol.LabelText, symbol.LabelMarkdown);
 				String? parent = (symbol.Parent >= 0) ? ids[symbol.Parent]! : null;
-				int t16786_s = symbol.Kind;
-				if (t16786_s == 1) {
+				int t16953_s = symbol.Kind;
+				if (t16953_s == 1) {
 					db.actors.add(UsecaseDbActor(ids[id]!, label, (symbol.Icon != null) ? "icon" : UsecaseModelBuilder.actorTypeName(symbol.ActorType), symbol.Icon, symbol.Business == 1, symbol.Stereotype, parent, classesFn(id), stylesFn(id)));
-				} else if (t16786_s == 2) {
+				} else if (t16953_s == 2) {
 					db.useCases.add(UsecaseDbUseCase(ids[id]!, label, (symbol.Shape == 2) ? "rect" : "ellipse", symbol.Business == 1, symbol.Stereotype, parent, classesFn(id), stylesFn(id)));
-				} else if (t16786_s == 3) {
+				} else if (t16953_s == 3) {
 					db.boundaries.add(UsecaseDbBoundary(ids[id]!, label, symbol.Package ? "package" : "rect", members[id] ?? (<String>[]), classesFn(id), stylesFn(id)));
 				}
 			}
 		}
-		List<int> t16787_l = order;
-		int t16788_n = t16787_l.length;
-		for (int t16789_i = 0; t16789_i < t16788_n; t16789_i++) {
-			int id = t16787_l[t16789_i];
+		List<int> t16954_l = order;
+		int t16955_n = t16954_l.length;
+		for (int t16956_i = 0; t16956_i < t16955_n; t16956_i++) {
+			int id = t16954_l[t16956_i];
 			{
 				if (this._symbols.getItem(id).Kind == 4) {
 					UsecaseModelBuilderJsonDraft json = this.jsonDraftOf(id);
@@ -740,37 +740,37 @@ final class UsecaseModelBuilder {
 			}
 		}
 		int anonymous = 0;
-		int t16793_p = this._relationships.asSpan();
-		List<UsecaseModelBuilderRelationshipDraft?> t16790_a = this._relationships._items ?? (const <UsecaseModelBuilderRelationshipDraft?>[]);
-		int t16791_o = t16793_p ~/ 67108864;
-		int t16792_n = t16793_p % 67108864;
-		List<UsecaseModelBuilderRelationshipDraft?> t16794_a = t16790_a;
-		int t16795_o = t16791_o;
-		int t16796_n = t16792_n;
-		for (int t16797_i = 0; t16797_i < t16796_n; t16797_i++) {
-			UsecaseModelBuilderRelationshipDraft draft = t16794_a[t16795_o + t16797_i]!;
+		int t16960_p = this._relationships.asSpan();
+		List<UsecaseModelBuilderRelationshipDraft?> t16957_a = this._relationships._items ?? (const <UsecaseModelBuilderRelationshipDraft?>[]);
+		int t16958_o = t16960_p ~/ 67108864;
+		int t16959_n = t16960_p % 67108864;
+		List<UsecaseModelBuilderRelationshipDraft?> t16961_a = t16957_a;
+		int t16962_o = t16958_o;
+		int t16963_n = t16959_n;
+		for (int t16964_i = 0; t16964_i < t16963_n; t16964_i++) {
+			UsecaseModelBuilderRelationshipDraft draft = t16961_a[t16962_o + t16964_i]!;
 			{
 				UsecaseRelation relation = draft.relation;
 				bool animate = false;
 				String? animation = null;
 				if (draft.edge >= 0) {
-					int t16801_p = this._assignments.asSpan();
-					List<UsecaseModelBuilderAssignment?> t16798_a = this._assignments._items ?? (const <UsecaseModelBuilderAssignment?>[]);
-					int t16799_o = t16801_p ~/ 67108864;
-					int t16800_n = t16801_p % 67108864;
-					List<UsecaseModelBuilderAssignment?> t16802_a = t16798_a;
-					int t16803_o = t16799_o;
-					int t16804_n = t16800_n;
-					for (int t16805_i = 0; t16805_i < t16804_n; t16805_i++) {
-						UsecaseModelBuilderAssignment assignment = t16802_a[t16803_o + t16805_i]!;
+					int t16968_p = this._assignments.asSpan();
+					List<UsecaseModelBuilderAssignment?> t16965_a = this._assignments._items ?? (const <UsecaseModelBuilderAssignment?>[]);
+					int t16966_o = t16968_p ~/ 67108864;
+					int t16967_n = t16968_p % 67108864;
+					List<UsecaseModelBuilderAssignment?> t16969_a = t16965_a;
+					int t16970_o = t16966_o;
+					int t16971_n = t16967_n;
+					for (int t16972_i = 0; t16972_i < t16971_n; t16972_i++) {
+						UsecaseModelBuilderAssignment assignment = t16969_a[t16970_o + t16972_i]!;
 						{
 							if (assignment.target != draft.edge) {
 								continue;
 							}
-							List<UsecaseProperty> t16806_l = assignment.properties;
-							int t16807_n = t16806_l.length;
-							for (int t16808_i = 0; t16808_i < t16807_n; t16808_i++) {
-								UsecaseProperty property = t16806_l[t16808_i];
+							List<UsecaseProperty> t16973_l = assignment.properties;
+							int t16974_n = t16973_l.length;
+							for (int t16975_i = 0; t16975_i < t16974_n; t16975_i++) {
+								UsecaseProperty property = t16973_l[t16975_i];
 								{
 									if (((property != null) && (property.key == "animate")) && (property.flag != null)) {
 										animate = property.flag!;
@@ -786,23 +786,23 @@ final class UsecaseModelBuilder {
 						}
 					}
 				}
-				int t16812_s;
-				UsecaseText? label = ((t16812_s = relation.type) == 1) ? (UsecaseText("include", false)) : ((t16812_s == 2) ? (UsecaseText("extend", false)) : ((t16812_s == 3) ? null : relation.label));
+				int t16979_s;
+				UsecaseText? label = ((t16979_s = relation.type) == 1) ? (UsecaseText("include", false)) : ((t16979_s == 2) ? (UsecaseText("extend", false)) : ((t16979_s == 3) ? null : relation.label));
 				int arrow = (relation.type == 0) ? relation.arrow : 0;
 				int minlen = (relation.type == 0) ? relation.length : 1;
 				db.relationships.add(UsecaseDbRelationship((draft.edge >= 0) ? ids[draft.edge]! : "edge-${anonymous++}", draft.edge >= 0, ids[draft.source.id]!, ids[draft.target.id]!, relation.type, arrow, label, minlen, animate || (animation != null), animation, (draft.edge >= 0) ? classesFn(draft.edge) : (<String>[]), (draft.edge >= 0) ? stylesFn(draft.edge) : (<String>[])));
 			}
 		}
 		int noteCount = 0;
-		int t16816_p = this._notes.asSpan();
-		List<UsecaseModelBuilderNoteDraft?> t16813_a = this._notes._items ?? (const <UsecaseModelBuilderNoteDraft?>[]);
-		int t16814_o = t16816_p ~/ 67108864;
-		int t16815_n = t16816_p % 67108864;
-		List<UsecaseModelBuilderNoteDraft?> t16817_a = t16813_a;
-		int t16818_o = t16814_o;
-		int t16819_n = t16815_n;
-		for (int t16820_i = 0; t16820_i < t16819_n; t16820_i++) {
-			UsecaseModelBuilderNoteDraft note = t16817_a[t16818_o + t16820_i]!;
+		int t16983_p = this._notes.asSpan();
+		List<UsecaseModelBuilderNoteDraft?> t16980_a = this._notes._items ?? (const <UsecaseModelBuilderNoteDraft?>[]);
+		int t16981_o = t16983_p ~/ 67108864;
+		int t16982_n = t16983_p % 67108864;
+		List<UsecaseModelBuilderNoteDraft?> t16984_a = t16980_a;
+		int t16985_o = t16981_o;
+		int t16986_n = t16982_n;
+		for (int t16987_i = 0; t16987_i < t16986_n; t16987_i++) {
+			UsecaseModelBuilderNoteDraft note = t16984_a[t16985_o + t16987_i]!;
 			{
 				db.notes.add(UsecaseDbNote("note-${noteCount++}", ids[note.target]!, note.text));
 			}
@@ -811,15 +811,15 @@ final class UsecaseModelBuilder {
 	}
 
 	UsecaseModelBuilderJsonDraft jsonDraftOf(int id) {
-		int t16824_p = this._json.asSpan();
-		List<UsecaseModelBuilderJsonDraft?> t16821_a = this._json._items ?? (const <UsecaseModelBuilderJsonDraft?>[]);
-		int t16822_o = t16824_p ~/ 67108864;
-		int t16823_n = t16824_p % 67108864;
-		List<UsecaseModelBuilderJsonDraft?> t16825_a = t16821_a;
-		int t16826_o = t16822_o;
-		int t16827_n = t16823_n;
-		for (int t16828_i = 0; t16828_i < t16827_n; t16828_i++) {
-			UsecaseModelBuilderJsonDraft json = t16825_a[t16826_o + t16828_i]!;
+		int t16991_p = this._json.asSpan();
+		List<UsecaseModelBuilderJsonDraft?> t16988_a = this._json._items ?? (const <UsecaseModelBuilderJsonDraft?>[]);
+		int t16989_o = t16991_p ~/ 67108864;
+		int t16990_n = t16991_p % 67108864;
+		List<UsecaseModelBuilderJsonDraft?> t16992_a = t16988_a;
+		int t16993_o = t16989_o;
+		int t16994_n = t16990_n;
+		for (int t16995_i = 0; t16995_i < t16994_n; t16995_i++) {
+			UsecaseModelBuilderJsonDraft json = t16992_a[t16993_o + t16995_i]!;
 			{
 				if (json.id == id) {
 					return json;

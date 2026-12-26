@@ -15,9 +15,9 @@ final class SubGraphTitleMarginConfig {
 
 	static SubGraphTitleMarginConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		SubGraphTitleMarginConfig t6011_new = SubGraphTitleMarginConfig();
-		t6011_new.top = ConfigValues.readNumber(mapping.getItem("top"));
-		t6011_new.bottom = ConfigValues.readNumber(mapping.getItem("bottom"));
-		return t6011_new;
+		SubGraphTitleMarginConfig t6051_new = SubGraphTitleMarginConfig();
+		t6051_new.top = ConfigValues.readNumber(mapping.getItem("top"));
+		t6051_new.bottom = ConfigValues.readNumber(mapping.getItem("bottom"));
+		return t6051_new;
 	}
 }

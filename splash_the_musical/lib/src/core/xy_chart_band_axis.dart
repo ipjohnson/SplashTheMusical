@@ -17,9 +17,9 @@ final class XyChartBandAxis extends XyChartDrawnAxis {
 
 	@override
 	void recalculateScale() {
-		(double, double) t17792_t = this.getRange();
-		double start = t17792_t.$1;
-		double end = t17792_t.$2;
+		(double, double) t17959_t = this.getRange();
+		double start = t17959_t.$1;
+		double end = t17959_t.$2;
 		this._scale = XyChartBandScale(this.categories, start, end);
 	}
 

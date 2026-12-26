@@ -12,16 +12,16 @@ abstract final class PacketRenderer {
 			throw ArgumentError("ArgumentNullException: svg");
 		}
 		List<(double, double)>? fields = ((svg.recordsLayers || (animation != null)) || (states != null)) ? layout.fields : null;
-		List<List<PacketBlockDrawing>> t13308_l = layout.words;
-		int t13309_n = t13308_l.length;
-		for (int t13310_i = 0; t13310_i < t13309_n; t13310_i++) {
-			List<PacketBlockDrawing> word = t13308_l[t13310_i];
+		List<List<PacketBlockDrawing>> t13453_l = layout.words;
+		int t13454_n = t13453_l.length;
+		for (int t13455_i = 0; t13455_i < t13454_n; t13455_i++) {
+			List<PacketBlockDrawing> word = t13453_l[t13455_i];
 			{
 				svg.startElementString("g");
-				List<PacketBlockDrawing> t13311_l = word;
-				int t13312_n = t13311_l.length;
-				for (int t13313_i = 0; t13313_i < t13312_n; t13313_i++) {
-					PacketBlockDrawing block = t13311_l[t13313_i];
+				List<PacketBlockDrawing> t13456_l = word;
+				int t13457_n = t13456_l.length;
+				for (int t13458_i = 0; t13458_i < t13457_n; t13458_i++) {
+					PacketBlockDrawing block = t13456_l[t13458_i];
 					{
 						int index = (fields == null) ? (-1) : PacketAnimation.fieldOf(fields!, block.start);
 						String? id = (index < 0) ? null : PacketAnimation.fieldId(index);
@@ -35,21 +35,21 @@ abstract final class PacketRenderer {
 						svg.writeAttributeStringDouble("y", block.y);
 						svg.writeAttributeStringDouble("width", block.width);
 						svg.writeAttributeStringDouble("height", block.height);
-						double? t13314_p;
-						if ((t13314_p = layout.cornerRadius) != null) {
-							svg.writeAttributeStringDouble("rx", t13314_p!);
-							svg.writeAttributeStringDouble("ry", t13314_p!);
+						double? t13459_p;
+						if ((t13459_p = layout.cornerRadius) != null) {
+							svg.writeAttributeStringDouble("rx", t13459_p!);
+							svg.writeAttributeStringDouble("ry", t13459_p!);
 						}
 						svg.writeAttributeStringString("class", "packetBlock");
 						svg.endElement();
 						PacketRenderer.writeText(svg, block.label, "packetLabel");
-						PacketText? t13315_p;
-						if ((t13315_p = block.leadingBit) != null) {
-							PacketRenderer.writeText(svg, t13315_p!, "packetByte start");
+						PacketText? t13460_p;
+						if ((t13460_p = block.leadingBit) != null) {
+							PacketRenderer.writeText(svg, t13460_p!, "packetByte start");
 						}
-						PacketText? t13316_p;
-						if ((t13316_p = block.trailingBit) != null) {
-							PacketRenderer.writeText(svg, t13316_p!, "packetByte end");
+						PacketText? t13461_p;
+						if ((t13461_p = block.trailingBit) != null) {
+							PacketRenderer.writeText(svg, t13461_p!, "packetByte end");
 						}
 						if (id != null) {
 							if (animated || svg.recordsLayers) {
@@ -79,8 +79,8 @@ abstract final class PacketRenderer {
 
 	static void writeExtent(SvgWriter svg, PacketBlockDrawing block, double byteFontSize) {
 		double Room = 4.0;
-		PacketText? t13317_p;
-		double top = ((t13317_p = block.leadingBit) != null) ? math.min(block.y, t13317_p!.y - (byteFontSize * 1.25)) : block.y;
+		PacketText? t13462_p;
+		double top = ((t13462_p = block.leadingBit) != null) ? math.min(block.y, t13462_p!.y - (byteFontSize * 1.25)) : block.y;
 		svg.startElementString("rect");
 		svg.writeAttributeStringDouble("x", block.x - 4.0);
 		svg.writeAttributeStringDouble("y", top - 4.0);
@@ -94,12 +94,12 @@ abstract final class PacketRenderer {
 	static void writeStates(PacketLayout layout, SvgWriter svg, StateDrawing states) {
 		List<(String, PacketBlockDrawing)> first = <(String, PacketBlockDrawing)>[];
 		Set<String> seen = <String>{};
-		List<(String?, PacketBlockDrawing)> t13318_l = PacketAnimation.pieces(layout);
-		int t13319_n = t13318_l.length;
-		for (int t13320_i = 0; t13320_i < t13319_n; t13320_i++) {
-			(String?, PacketBlockDrawing) t13321_e = t13318_l[t13320_i];
-			String? id = t13321_e.$1;
-			PacketBlockDrawing block = t13321_e.$2;
+		List<(String?, PacketBlockDrawing)> t13463_l = PacketAnimation.pieces(layout);
+		int t13464_n = t13463_l.length;
+		for (int t13465_i = 0; t13465_i < t13464_n; t13465_i++) {
+			(String?, PacketBlockDrawing) t13466_e = t13463_l[t13465_i];
+			String? id = t13466_e.$1;
+			PacketBlockDrawing block = t13466_e.$2;
 			{
 				if (((id != null) && seen.add(id!)) && states.drawsString(id!)) {
 					first.add((id!, block!));
@@ -111,12 +111,12 @@ abstract final class PacketRenderer {
 		}
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "stm-states");
-		List<(String, PacketBlockDrawing)> t13322_l = first;
-		int t13323_n = t13322_l.length;
-		for (int t13324_i = 0; t13324_i < t13323_n; t13324_i++) {
-			(String, PacketBlockDrawing) t13325_e = t13322_l[t13324_i];
-			String id = t13325_e.$1;
-			PacketBlockDrawing block = t13325_e.$2;
+		List<(String, PacketBlockDrawing)> t13467_l = first;
+		int t13468_n = t13467_l.length;
+		for (int t13469_i = 0; t13469_i < t13468_n; t13469_i++) {
+			(String, PacketBlockDrawing) t13470_e = t13467_l[t13469_i];
+			String id = t13470_e.$1;
+			PacketBlockDrawing block = t13470_e.$2;
 			{
 				states.writeOn(svg, id!, block!.x + (block!.width / 2.0), block!.y + (block!.height / 2.0), block!.width, block!.height);
 			}

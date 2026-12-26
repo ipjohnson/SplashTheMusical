@@ -11,9 +11,9 @@ abstract final class ZenUmlStyles {
 	static CssStyleRule rule(String selector, List<(String, String)?> declarations_a, int declarations_o, int declarations_n) {
 		List<CssDeclaration?> list = List<CssDeclaration?>.filled(declarations_n, null);
 		for (int i = 0; i < declarations_n; i++) {
-			(String, String) t18725_t = declarations_a[declarations_o + i]!;
-			String declaration_1 = t18725_t.$1;
-			String declaration_2 = t18725_t.$2;
+			(String, String) t18892_t = declarations_a[declarations_o + i]!;
+			String declaration_1 = t18892_t.$1;
+			String declaration_2 = t18892_t.$2;
 			list[i] = CssDeclaration.fromThemeStringStringBool(declaration_1, declaration_2, false);
 		}
 		return CssStyleRule.ofCssSelectorCssDeclarationSpan(CssSelector.parse(selector), list, 0, list.length);

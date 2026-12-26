@@ -20,10 +20,10 @@ final class IconPack {
 		}
 		this.prefix = prefix;
 		Map<String, MermaidIcon> map = <String, MermaidIcon>{};
-		List<(String, MermaidIcon)> t18850_l = icons;
-		int t18851_n = t18850_l.length;
-		for (int t18852_i = 0; t18852_i < t18851_n; t18852_i++) {
-			(String, MermaidIcon) pair = t18850_l[t18852_i];
+		List<(String, MermaidIcon)> t19017_l = icons;
+		int t19018_n = t19017_l.length;
+		for (int t19019_i = 0; t19019_i < t19018_n; t19019_i++) {
+			(String, MermaidIcon) pair = t19017_l[t19019_i];
 			{
 				String name = pair.$1;
 				MermaidIcon icon = pair.$2;
@@ -58,21 +58,21 @@ final class IconPack {
 		return this._icons[name];
 	}
 
-	static IconPack fromIconifyJsonStringString(String json, String? prefix) {
+	static IconPack fromIconifyJson(String json, String? prefix) {
 		if (json == null) {
 			throw ArgumentError("ArgumentNullException: json");
 		}
-		Int32List t18853_a = Utf8Encoding.uTF8.getBytesString(json);
-		return IconPack.fromIconifyJsonByteSpanString(t18853_a, 0, t18853_a.length, prefix);
+		Int32List t19020_a = Utf8Encoding.uTF8.getBytesString(json);
+		return IconPack.readIconifyJson(t19020_a, 0, t19020_a.length, prefix);
 	}
 
-	static IconPack fromIconifyJsonByteSpanString(Int32List utf8Json_a, int utf8Json_o, int utf8Json_n, String? prefix) {
+	static IconPack readIconifyJson(Int32List utf8Json_a, int utf8Json_o, int utf8Json_n, String? prefix) {
 		IconifySet set;
 		try {
 			set = IconifyReader.read(utf8Json_a, utf8Json_o, utf8Json_n);
-		} catch (t18854_e) {
-			if (t18854_e is JsonException) {
-				JsonException e = t18854_e;
+		} catch (t19021_e) {
+			if (t19021_e is JsonException) {
+				JsonException e = t19021_e;
 				throw FormatException("FormatException");
 			} else {
 				rethrow;

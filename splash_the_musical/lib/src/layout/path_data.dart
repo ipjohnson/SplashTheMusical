@@ -14,8 +14,8 @@ abstract final class PathData {
 		while (!token.isEnd) {
 			int paramsCount;
 			if (mode == 0) {
-				int t1296_p;
-				if (((t1296_p = token.command) == 77) || (t1296_p == 109)) {
+				int t1297_p;
+				if (((t1297_p = token.command) == 77) || (t1297_p == 109)) {
 					index++;
 					paramsCount = 2;
 					mode = token.command;
@@ -62,23 +62,23 @@ abstract final class PathData {
 		double subx = 0.0;
 		double suby = 0.0;
 		List<PathSegment> output = <PathSegment>[];
-		List<PathSegment> t1297_l = segments;
-		int t1298_n = t1297_l.length;
-		for (int t1299_i = 0; t1299_i < t1298_n; t1299_i++) {
-			PathSegment t1300_e = t1297_l[t1299_i];
-			int key = t1300_e.key;
-			Float64List? data = t1300_e.data;
+		List<PathSegment> t1298_l = segments;
+		int t1299_n = t1298_l.length;
+		for (int t1300_i = 0; t1300_i < t1299_n; t1300_i++) {
+			PathSegment t1301_e = t1298_l[t1300_i];
+			int key = t1301_e.key;
+			Float64List? data = t1301_e.data;
 			{
 				if (key == 77) {
 					output.add(PathSegment.ofCharDoubleArray(77, data!.sublist(0)));
-					double t1301_d = data![0];
-					double t1302_d = data![1];
-					cx = t1301_d;
-					cy = t1302_d;
-					double t1303_d = data![0];
-					double t1304_d = data![1];
-					subx = t1303_d;
-					suby = t1304_d;
+					double t1302_d = data![0];
+					double t1303_d = data![1];
+					cx = t1302_d;
+					cy = t1303_d;
+					double t1304_d = data![0];
+					double t1305_d = data![1];
+					subx = t1304_d;
+					suby = t1305_d;
 				} else if (key == 109) {
 					cx += data![0];
 					cy += data![1];
@@ -87,10 +87,10 @@ abstract final class PathData {
 					suby = cy;
 				} else if (key == 76) {
 					output.add(PathSegment.ofCharDoubleArray(76, data!.sublist(0)));
-					double t1305_d = data![0];
-					double t1306_d = data![1];
-					cx = t1305_d;
-					cy = t1306_d;
+					double t1306_d = data![0];
+					double t1307_d = data![1];
+					cx = t1306_d;
+					cy = t1307_d;
 				} else if (key == 108) {
 					cx += data![0];
 					cy += data![1];
@@ -169,23 +169,23 @@ abstract final class PathData {
 		double suby = 0.0;
 		double lcx = 0.0;
 		double lcy = 0.0;
-		List<PathSegment> t1307_l = segments;
-		int t1308_n = t1307_l.length;
-		for (int t1309_i = 0; t1309_i < t1308_n; t1309_i++) {
-			PathSegment t1310_e = t1307_l[t1309_i];
-			int key = t1310_e.key;
-			Float64List? data = t1310_e.data;
+		List<PathSegment> t1308_l = segments;
+		int t1309_n = t1308_l.length;
+		for (int t1310_i = 0; t1310_i < t1309_n; t1310_i++) {
+			PathSegment t1311_e = t1308_l[t1310_i];
+			int key = t1311_e.key;
+			Float64List? data = t1311_e.data;
 			{
 				if (key == 77) {
 					output.add(PathSegment.ofCharDoubleArray(77, data!.sublist(0)));
-					double t1311_d = data![0];
-					double t1312_d = data![1];
-					cx = t1311_d;
-					cy = t1312_d;
-					double t1313_d = data![0];
-					double t1314_d = data![1];
-					subx = t1313_d;
-					suby = t1314_d;
+					double t1312_d = data![0];
+					double t1313_d = data![1];
+					cx = t1312_d;
+					cy = t1313_d;
+					double t1314_d = data![0];
+					double t1315_d = data![1];
+					subx = t1314_d;
+					suby = t1315_d;
 				} else if (key == 67) {
 					output.add(PathSegment.ofCharDoubleArray(67, data!.sublist(0)));
 					cx = data![4];
@@ -194,10 +194,10 @@ abstract final class PathData {
 					lcy = data![3];
 				} else if (key == 76) {
 					output.add(PathSegment.ofCharDoubleArray(76, data!.sublist(0)));
-					double t1315_d = data![0];
-					double t1316_d = data![1];
-					cx = t1315_d;
-					cy = t1316_d;
+					double t1316_d = data![0];
+					double t1317_d = data![1];
+					cx = t1316_d;
+					cy = t1317_d;
 				} else if (key == 72) {
 					cx = data![0];
 					output.add(PathSegment.ofCharDoubleArray(76, Float64List.fromList([cx, cy])));
@@ -207,8 +207,8 @@ abstract final class PathData {
 				} else if (key == 83) {
 					double cx1;
 					double cy1;
-					int t1317_p;
-					if (((t1317_p = lastType) == 67) || (t1317_p == 83)) {
+					int t1318_p;
+					if (((t1318_p = lastType) == 67) || (t1318_p == 83)) {
 						cx1 = cx + (cx - lcx);
 						cy1 = cy + (cy - lcy);
 					} else {
@@ -225,8 +225,8 @@ abstract final class PathData {
 					double y = data![1];
 					double x1;
 					double y1;
-					int t1318_p;
-					if (((t1318_p = lastType) == 81) || (t1318_p == 84)) {
+					int t1319_p;
+					if (((t1319_p = lastType) == 81) || (t1319_p == 84)) {
 						x1 = cx + (cx - lcx);
 						y1 = cy + (cy - lcy);
 					} else {
@@ -261,10 +261,10 @@ abstract final class PathData {
 						cx = x;
 						cy = y;
 					} else if ((cx != x) || (cy != y)) {
-						List<Float64List> t1319_l = PathData.arcToCubicCurves(cx, cy, x, y, r1, r2, angle, largeArcFlag, sweepFlag, nodeMath);
-						int t1320_n = t1319_l.length;
-						for (int t1321_i = 0; t1321_i < t1320_n; t1321_i++) {
-							Float64List curve = t1319_l[t1321_i];
+						List<Float64List> t1320_l = PathData.arcToCubicCurves(cx, cy, x, y, r1, r2, angle, largeArcFlag, sweepFlag, nodeMath);
+						int t1321_n = t1320_l.length;
+						for (int t1322_i = 0; t1322_i < t1321_n; t1322_i++) {
+							Float64List curve = t1320_l[t1322_i];
 							{
 								output.add(PathSegment.ofCharDoubleArray(67, curve));
 							}
@@ -305,12 +305,12 @@ abstract final class PathData {
 
 	static List<Float64List> arcToCubicCurves(double x1, double y1, double x2, double y2, double r1, double r2, double angle, double largeArcFlag, double sweepFlag, bool nodeMath) {
 		double angleRad = (3.141592653589793 * angle) / 180.0;
-		(double, double) t1322_t = PathData.rotate(x1, y1, -angleRad, nodeMath);
-		x1 = t1322_t.$1;
-		y1 = t1322_t.$2;
-		(double, double) t1323_t = PathData.rotate(x2, y2, -angleRad, nodeMath);
-		x2 = t1323_t.$1;
-		y2 = t1323_t.$2;
+		(double, double) t1323_t = PathData.rotate(x1, y1, -angleRad, nodeMath);
+		x1 = t1323_t.$1;
+		y1 = t1323_t.$2;
+		(double, double) t1324_t = PathData.rotate(x2, y2, -angleRad, nodeMath);
+		x2 = t1324_t.$1;
+		y2 = t1324_t.$2;
 		double x = (x1 - x2) / 2.0;
 		double y = (y1 - y2) / 2.0;
 		double h = ((x * x) / (r1 * r1)) + ((y * y) / (r2 * r2));
@@ -351,15 +351,15 @@ abstract final class PathData {
 		PathData.arcPoints(x1, y1, x2, y2, r1, r2, sweepFlag, f1, f2, cx, cy, nodeMath, points);
 		List<Float64List> curves = <Float64List>[];
 		for (int i = 0; i < points.length; i += 3) {
-			(double, double) t1324_t = PathData.rotate(points[i].$1, points[i].$2, angleRad, nodeMath);
-			double a_1 = t1324_t.$1;
-			double a_2 = t1324_t.$2;
-			(double, double) t1325_t = PathData.rotate(points[i + 1].$1, points[i + 1].$2, angleRad, nodeMath);
-			double b_1 = t1325_t.$1;
-			double b_2 = t1325_t.$2;
-			(double, double) t1326_t = PathData.rotate(points[i + 2].$1, points[i + 2].$2, angleRad, nodeMath);
-			double c_1 = t1326_t.$1;
-			double c_2 = t1326_t.$2;
+			(double, double) t1325_t = PathData.rotate(points[i].$1, points[i].$2, angleRad, nodeMath);
+			double a_1 = t1325_t.$1;
+			double a_2 = t1325_t.$2;
+			(double, double) t1326_t = PathData.rotate(points[i + 1].$1, points[i + 1].$2, angleRad, nodeMath);
+			double b_1 = t1326_t.$1;
+			double b_2 = t1326_t.$2;
+			(double, double) t1327_t = PathData.rotate(points[i + 2].$1, points[i + 2].$2, angleRad, nodeMath);
+			double c_1 = t1327_t.$1;
+			double c_2 = t1327_t.$2;
 			curves.add(Float64List.fromList([a_1, a_2, b_1, b_2, c_1, c_2]));
 		}
 		return curves;
@@ -425,11 +425,11 @@ abstract final class PathData {
 				tokens.add(PathDataToken.forCommand(c));
 				i++;
 			} else {
-				int t1327_p;
-				if ((t1327_p = PathData.numberLength(d, i)) > 0) {
-					String text = d.substring(i, i + t1327_p);
+				int t1328_p;
+				if ((t1328_p = PathData.numberLength(d, i)) > 0) {
+					String text = d.substring(i, i + t1328_p);
 					tokens.add(PathDataToken.forNumber(doubleParse(text, 167), text));
-					i += t1327_p;
+					i += t1328_p;
 				} else {
 					return null;
 				}
@@ -441,8 +441,8 @@ abstract final class PathData {
 
 	static int numberLength(String d, int start) {
 		int i = start;
-		int t1328_p = 0;
-		if ((i < d.length) && (((t1328_p = d.codeUnitAt(i)) == 45) || (t1328_p == 43))) {
+		int t1329_p = 0;
+		if ((i < d.length) && (((t1329_p = d.codeUnitAt(i)) == 45) || (t1329_p == 43))) {
 			i++;
 		}
 		int integerDigits = PathData.digits(d, i);
@@ -453,23 +453,23 @@ abstract final class PathData {
 				i += PathData.digits(d, i);
 			}
 		} else {
-			int t1329_p = 0;
-			if (((i < d.length) && (d.codeUnitAt(i) == 46)) && ((t1329_p = PathData.digits(d, i + 1)) > 0)) {
-				i += 1 + t1329_p;
+			int t1330_p = 0;
+			if (((i < d.length) && (d.codeUnitAt(i) == 46)) && ((t1330_p = PathData.digits(d, i + 1)) > 0)) {
+				i += 1 + t1330_p;
 			} else {
 				return 0;
 			}
 		}
-		int t1330_p = 0;
-		if ((i < d.length) && (((t1330_p = d.codeUnitAt(i)) == 101) || (t1330_p == 69))) {
+		int t1331_p = 0;
+		if ((i < d.length) && (((t1331_p = d.codeUnitAt(i)) == 101) || (t1331_p == 69))) {
 			int e = i + 1;
-			int t1331_p = 0;
-			if ((e < d.length) && (((t1331_p = d.codeUnitAt(e)) == 45) || (t1331_p == 43))) {
+			int t1332_p = 0;
+			if ((e < d.length) && (((t1332_p = d.codeUnitAt(e)) == 45) || (t1332_p == 43))) {
 				e++;
 			}
-			int t1332_p;
-			if ((t1332_p = PathData.digits(d, e)) > 0) {
-				i = e + t1332_p;
+			int t1333_p;
+			if ((t1333_p = PathData.digits(d, e)) > 0) {
+				i = e + t1333_p;
 			}
 		}
 		return i - start;

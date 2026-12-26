@@ -18,19 +18,19 @@ abstract final class WardleyWriter {
 		StringBuffer body = StringBuffer();
 		(body..write("wardley-beta\n" ?? ""));
 		WardleyWriter.writeTitleAndAccessibility(body, document);
-		WardleySize? t17678_p;
-		if ((t17678_p = document.size) != null) {
+		WardleySize? t17845_p;
+		if ((t17845_p = document.size) != null) {
 			(((body..write("  " ?? "")))..write("size [" ?? ""));
-			WardleyWriter.writeInt(body, t17678_p!.width);
+			WardleyWriter.writeInt(body, t17845_p!.width);
 			(body..write(", " ?? ""));
-			WardleyWriter.writeInt(body, t17678_p!.height);
+			WardleyWriter.writeInt(body, t17845_p!.height);
 			(body..write("]\n" ?? ""));
 		}
 		WardleyWriter.writeStages(body, document.stages);
-		List<WardleyAnchor> t17679_l = document.anchors;
-		int t17680_n = t17679_l.length;
-		for (int t17681_i = 0; t17681_i < t17680_n; t17681_i++) {
-			WardleyAnchor anchor = t17679_l[t17681_i];
+		List<WardleyAnchor> t17846_l = document.anchors;
+		int t17847_n = t17846_l.length;
+		for (int t17848_i = 0; t17848_i < t17847_n; t17848_i++) {
+			WardleyAnchor anchor = t17846_l[t17848_i];
 			{
 				(((body..write("  " ?? "")))..write("anchor " ?? ""));
 				WardleyWriter.writeName(body, anchor.name, true);
@@ -38,26 +38,26 @@ abstract final class WardleyWriter {
 				(body..writeCharCode(10));
 			}
 		}
-		List<WardleyComponent> t17682_l = document.components;
-		int t17683_n = t17682_l.length;
-		for (int t17684_i = 0; t17684_i < t17683_n; t17684_i++) {
-			WardleyComponent component = t17682_l[t17684_i];
+		List<WardleyComponent> t17849_l = document.components;
+		int t17850_n = t17849_l.length;
+		for (int t17851_i = 0; t17851_i < t17850_n; t17851_i++) {
+			WardleyComponent component = t17849_l[t17851_i];
 			{
 				WardleyWriter.writeComponent(body, component);
 			}
 		}
-		List<WardleyPipeline> t17685_l = document.pipelines;
-		int t17686_n = t17685_l.length;
-		for (int t17687_i = 0; t17687_i < t17686_n; t17687_i++) {
-			WardleyPipeline pipeline = t17685_l[t17687_i];
+		List<WardleyPipeline> t17852_l = document.pipelines;
+		int t17853_n = t17852_l.length;
+		for (int t17854_i = 0; t17854_i < t17853_n; t17854_i++) {
+			WardleyPipeline pipeline = t17852_l[t17854_i];
 			{
 				WardleyWriter.writePipeline(body, pipeline);
 			}
 		}
-		List<WardleyNote> t17688_l = document.notes;
-		int t17689_n = t17688_l.length;
-		for (int t17690_i = 0; t17690_i < t17689_n; t17690_i++) {
-			WardleyNote note = t17688_l[t17690_i];
+		List<WardleyNote> t17855_l = document.notes;
+		int t17856_n = t17855_l.length;
+		for (int t17857_i = 0; t17857_i < t17856_n; t17857_i++) {
+			WardleyNote note = t17855_l[t17857_i];
 			{
 				(((body..write("  " ?? "")))..write("note " ?? ""));
 				PieWriter.writeLabel(body, note.text);
@@ -65,16 +65,16 @@ abstract final class WardleyWriter {
 				(body..writeCharCode(10));
 			}
 		}
-		WardleyPosition? t17691_p;
-		if ((t17691_p = document.annotationsBox) != null) {
+		WardleyPosition? t17858_p;
+		if ((t17858_p = document.annotationsBox) != null) {
 			(((body..write("  " ?? "")))..write("annotations" ?? ""));
-			WardleyWriter.writePosition(body, t17691_p!.visibility, t17691_p!.evolution);
+			WardleyWriter.writePosition(body, t17858_p!.visibility, t17858_p!.evolution);
 			(body..writeCharCode(10));
 		}
-		List<WardleyAnnotation> t17692_l = document.annotations;
-		int t17693_n = t17692_l.length;
-		for (int t17694_i = 0; t17694_i < t17693_n; t17694_i++) {
-			WardleyAnnotation annotation = t17692_l[t17694_i];
+		List<WardleyAnnotation> t17859_l = document.annotations;
+		int t17860_n = t17859_l.length;
+		for (int t17861_i = 0; t17861_i < t17860_n; t17861_i++) {
+			WardleyAnnotation annotation = t17859_l[t17861_i];
 			{
 				(((body..write("  " ?? "")))..write("annotation " ?? ""));
 				WardleyWriter.writeInt(body, annotation.number);
@@ -87,18 +87,18 @@ abstract final class WardleyWriter {
 		}
 		WardleyWriter.writeAccelerators(body, "accelerator ", document.accelerators);
 		WardleyWriter.writeAccelerators(body, "deaccelerator ", document.deaccelerators);
-		List<WardleyLink> t17695_l = document.links;
-		int t17696_n = t17695_l.length;
-		for (int t17697_i = 0; t17697_i < t17696_n; t17697_i++) {
-			WardleyLink link = t17695_l[t17697_i];
+		List<WardleyLink> t17862_l = document.links;
+		int t17863_n = t17862_l.length;
+		for (int t17864_i = 0; t17864_i < t17863_n; t17864_i++) {
+			WardleyLink link = t17862_l[t17864_i];
 			{
 				WardleyWriter.writeLink(body, link);
 			}
 		}
-		List<WardleyEvolve> t17698_l = document.evolves;
-		int t17699_n = t17698_l.length;
-		for (int t17700_i = 0; t17700_i < t17699_n; t17700_i++) {
-			WardleyEvolve evolve = t17698_l[t17700_i];
+		List<WardleyEvolve> t17865_l = document.evolves;
+		int t17866_n = t17865_l.length;
+		for (int t17867_i = 0; t17867_i < t17866_n; t17867_i++) {
+			WardleyEvolve evolve = t17865_l[t17867_i];
 			{
 				(((body..write("  " ?? "")))..write("evolve " ?? ""));
 				WardleyWriter.writeName(body, evolve.component, true);
@@ -146,10 +146,10 @@ abstract final class WardleyWriter {
 				(body..write(" -> " ?? ""));
 			}
 			WardleyWriter.writeName(body, stage.name, true);
-			double? t17704_p;
-			if ((t17704_p = stage.boundary) != null) {
+			double? t17871_p;
+			if ((t17871_p = stage.boundary) != null) {
 				(body..writeCharCode(64));
-				WardleyWriter.writeDecimal(body, t17704_p!);
+				WardleyWriter.writeDecimal(body, t17871_p!);
 			}
 			String? second = null;
 			if ((second = stage.secondName) != null) {
@@ -165,9 +165,9 @@ abstract final class WardleyWriter {
 		WardleyWriter.writeName(body, component.name, true);
 		WardleyWriter.writePosition(body, component.visibility, component.evolution);
 		WardleyWriter.writeLabel(body, component.label);
-		int? t17706_p;
-		if ((t17706_p = component.strategy) != null) {
-			(body..write(((t17706_p! == 0) ? " (build)" : ((t17706_p! == 1) ? " (buy)" : ((t17706_p! == 2) ? " (outsource)" : ((t17706_p! == 3) ? " (market)" : (throw ArgumentError("ArgumentException")))))) ?? ""));
+		int? t17873_p;
+		if ((t17873_p = component.strategy) != null) {
+			(body..write(((t17873_p! == 0) ? " (build)" : ((t17873_p! == 1) ? " (buy)" : ((t17873_p! == 2) ? " (outsource)" : ((t17873_p! == 3) ? " (market)" : (throw ArgumentError("ArgumentException")))))) ?? ""));
 		}
 		if (component.inertia) {
 			(body..write(" inertia" ?? ""));
@@ -182,10 +182,10 @@ abstract final class WardleyWriter {
 		(((body..write("  " ?? "")))..write("pipeline " ?? ""));
 		WardleyWriter.writeName(body, pipeline.parent, true);
 		(body..write(" {\n" ?? ""));
-		List<WardleyPipelineComponent> t17707_l = pipeline.components;
-		int t17708_n = t17707_l.length;
-		for (int t17709_i = 0; t17709_i < t17708_n; t17709_i++) {
-			WardleyPipelineComponent component = t17707_l[t17709_i];
+		List<WardleyPipelineComponent> t17874_l = pipeline.components;
+		int t17875_n = t17874_l.length;
+		for (int t17876_i = 0; t17876_i < t17875_n; t17876_i++) {
+			WardleyPipelineComponent component = t17874_l[t17876_i];
 			{
 				(((((body..write("  " ?? "")))..write("  " ?? "")))..write("component " ?? ""));
 				WardleyWriter.writeName(body, component.name, true);
@@ -200,10 +200,10 @@ abstract final class WardleyWriter {
 	}
 
 	static void writeAccelerators(StringBuffer body, String keyword, List<WardleyAccelerator> accelerators) {
-		List<WardleyAccelerator> t17710_l = accelerators;
-		int t17711_n = t17710_l.length;
-		for (int t17712_i = 0; t17712_i < t17711_n; t17712_i++) {
-			WardleyAccelerator accelerator = t17710_l[t17712_i];
+		List<WardleyAccelerator> t17877_l = accelerators;
+		int t17878_n = t17877_l.length;
+		for (int t17879_i = 0; t17879_i < t17878_n; t17879_i++) {
+			WardleyAccelerator accelerator = t17877_l[t17879_i];
 			{
 				(((body..write("  " ?? "")))..write(keyword ?? ""));
 				WardleyWriter.writeName(body, accelerator.name, true);
@@ -217,15 +217,15 @@ abstract final class WardleyWriter {
 		(body..write("  " ?? ""));
 		WardleyWriter.writeName(body, link.from, true);
 		WardleyWriter.writePort(body, link.fromPort);
-		int? t17713_s = link.arrow;
-		if (((((t17713_s == null) || ((t17713_s != null) && (t17713_s! == 0))) || ((t17713_s != null) && (t17713_s! == 1))) || ((t17713_s != null) && (t17713_s! == 2))) || ((t17713_s != null) && (t17713_s! == 3))) {
+		int? t17880_s = link.arrow;
+		if (((((t17880_s == null) || ((t17880_s != null) && (t17880_s! == 0))) || ((t17880_s != null) && (t17880_s! == 1))) || ((t17880_s != null) && (t17880_s! == 2))) || ((t17880_s != null) && (t17880_s! == 3))) {
 			if ((link.arrowLabel != null) || (link.arrowFlow != null)) {
 				throw ArgumentError("ArgumentException: Only a flow arrow has a label and a direction.");
 			}
 			if (link.arrow != null) {
 				((body..writeCharCode(32))..write(WardleyData.arrowText(link) ?? ""));
 			}
-		} else if ((t17713_s != null) && (t17713_s! == 4)) {
+		} else if ((t17880_s != null) && (t17880_s! == 4)) {
 			String? label = null;
 			if ((((label = link.arrowLabel) == null) || label!.contains(String.fromCharCode(39))) || (link.arrowFlow == null)) {
 				throw ArgumentError("ArgumentException: A flow arrow has a direction and a label without '.");
@@ -321,15 +321,15 @@ abstract final class WardleyWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t17721_b = length != statement.length;
-			if (!t17721_b) {
-				int t17720_p = read.asSpan();
-				Uint16List t17717_a = read._items ?? emptyU16;
-				int t17718_o = t17720_p ~/ 67108864;
-				int t17719_n = t17720_p % 67108864;
-				t17721_b = !CharSpan.sequenceEqual(t17717_a, t17718_o, t17719_n, chars(value), 0, value.length);
+			bool t17888_b = length != statement.length;
+			if (!t17888_b) {
+				int t17887_p = read.asSpan();
+				Uint16List t17884_a = read._items ?? emptyU16;
+				int t17885_o = t17887_p ~/ 67108864;
+				int t17886_n = t17887_p % 67108864;
+				t17888_b = !CharSpan.sequenceEqual(t17884_a, t17885_o, t17886_n, chars(value), 0, value.length);
 			}
-			if (t17721_b) {
+			if (t17888_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {

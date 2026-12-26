@@ -66,27 +66,27 @@ final class ShapeElement {
 		if ((drawable = this.drawable) != null) {
 			return PathBounds.measureRoughDrawable(drawable!);
 		}
-		int t21253_s = this.kind;
-		if (t21253_s == 0) {
+		int t22199_s = this.kind;
+		if (t22199_s == 0) {
 			return ShapeBounds.ofDoubleDoubleDoubleDouble(this.x, this.y, this.x + this.width, this.y + this.height);
-		} else if (t21253_s == 1) {
+		} else if (t22199_s == 1) {
 			return ShapeBounds.of(this.points!);
-		} else if (t21253_s == 2) {
+		} else if (t22199_s == 2) {
 			return PathBounds.measureString(this.pathData!);
-		} else if ((t21253_s == 3) && this.rough) {
+		} else if ((t22199_s == 3) && this.rough) {
 			return PathBounds.measureRoughDrawable(RoughGenerator.circle(this.x, this.y, this.rx * 2.0, ShapeElement.classicRoughOptions()));
-		} else if (t21253_s == 3) {
+		} else if (t22199_s == 3) {
 			return ShapeBounds.ofDoubleDoubleDoubleDouble(this.x - this.rx, this.y - this.rx, this.x + this.rx, this.y + this.rx);
-		} else if (t21253_s == 4) {
+		} else if (t22199_s == 4) {
 			return ShapeBounds.ofDoubleDoubleDoubleDouble(this.x - this.rx, this.y - this.ry, this.x + this.rx, this.y + this.ry);
-		} else if (t21253_s == 5) {
+		} else if (t22199_s == 5) {
 			return ShapeBounds.ofDoubleDoubleDoubleDouble(math.min(this.x, this.width), math.min(this.y, this.height), math.max(this.x, this.width), math.max(this.y, this.height));
-		} else if (t21253_s == 7) {
+		} else if (t22199_s == 7) {
 			ShapeBounds bounds = ShapeBounds.none;
-			List<ShapeElement> t21254_l = this.children!;
-			int t21255_n = t21254_l.length;
-			for (int t21256_i = 0; t21256_i < t21255_n; t21256_i++) {
-				ShapeElement child = t21254_l[t21256_i];
+			List<ShapeElement> t22200_l = this.children!;
+			int t22201_n = t22200_l.length;
+			for (int t22202_i = 0; t22202_i < t22201_n; t22202_i++) {
+				ShapeElement child = t22200_l[t22202_i];
 				{
 					bounds = bounds.union(child.bounds().offset(child.translate));
 				}
@@ -98,12 +98,12 @@ final class ShapeElement {
 	}
 
 	static RoughOptions classicRoughOptions() {
-		RoughOptions t21257_new = RoughOptions();
-		t21257_new.roughness = 0.0;
-		t21257_new.fill = "#fff";
-		t21257_new.fillStyle = "solid";
-		t21257_new.seed = 0;
-		t21257_new.unseeded = () => 0.0;
-		return t21257_new;
+		RoughOptions t22203_new = RoughOptions();
+		t22203_new.roughness = 0.0;
+		t22203_new.fill = "#fff";
+		t22203_new.fillStyle = "solid";
+		t22203_new.seed = 0;
+		t22203_new.unseeded = () => 0.0;
+		return t22203_new;
 	}
 }

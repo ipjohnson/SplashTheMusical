@@ -22,16 +22,16 @@ final class QuadrantParser {
 	PooledChars _scratch = PooledChars();
 
 	QuadrantParser.ofCharSpanQuadrantTokenSpanDiagramParseContextQuadrantDocument(Uint16List text_a, int text_o, int text_n, List<QuadrantToken?> tokens_a, int tokens_o, int tokens_n, DiagramParseContext context, QuadrantDocument document) {
-		int t13577_o = text_o;
-		int t13578_n = text_n;
+		int t13746_o = text_o;
+		int t13747_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t13577_o;
-		this._text_n = t13578_n;
-		int t13579_o = tokens_o;
-		int t13580_n = tokens_n;
+		this._text_o = t13746_o;
+		this._text_n = t13747_n;
+		int t13748_o = tokens_o;
+		int t13749_n = tokens_n;
 		this.tokens_a = tokens_a;
-		this._tokens_o = t13579_o;
-		this._tokens_n = t13580_n;
+		this._tokens_o = t13748_o;
+		this._tokens_n = t13749_n;
 		this._document = document;
 		this._guard = ResourceGuard.startCharSpanDiagramParseContext(text_a, text_o, text_n, context);
 		this._cursor = SourceCursor.ofCharSpan(text_a, text_o, text_n);
@@ -71,33 +71,33 @@ final class QuadrantParser {
 		PooledList<QuadrantToken> tokens = PooledList<QuadrantToken>.ofInt(64);
 		try {
 			FlowchartText.prepare(body_a, body_o, body_n, text, false, false);
-			int t13585_p = text.asSpan();
-			Uint16List t13582_a = text._items ?? emptyU16;
-			int t13583_o = t13585_p ~/ 67108864;
-			int t13584_n = t13585_p % 67108864;
-			QuadrantLexer.lex(t13582_a, t13583_o, t13584_n, tokens);
+			int t13754_p = text.asSpan();
+			Uint16List t13751_a = text._items ?? emptyU16;
+			int t13752_o = t13754_p ~/ 67108864;
+			int t13753_n = t13754_p % 67108864;
+			QuadrantLexer.lex(t13751_a, t13752_o, t13753_n, tokens);
 			QuadrantDocument document = QuadrantDocument();
-			int t13589_p = text.asSpan();
-			Uint16List t13586_a = text._items ?? emptyU16;
-			int t13587_o = t13589_p ~/ 67108864;
-			int t13588_n = t13589_p % 67108864;
-			int t13593_p = tokens.asSpan();
-			List<QuadrantToken?> t13590_a = tokens._items ?? (const <QuadrantToken?>[]);
-			int t13591_o = t13593_p ~/ 67108864;
-			int t13592_n = t13593_p % 67108864;
-			QuadrantParser parser = QuadrantParser.ofCharSpanQuadrantTokenSpanDiagramParseContextQuadrantDocument(t13586_a, t13587_o, t13588_n, t13590_a, t13591_o, t13592_n, context, document);
+			int t13758_p = text.asSpan();
+			Uint16List t13755_a = text._items ?? emptyU16;
+			int t13756_o = t13758_p ~/ 67108864;
+			int t13757_n = t13758_p % 67108864;
+			int t13762_p = tokens.asSpan();
+			List<QuadrantToken?> t13759_a = tokens._items ?? (const <QuadrantToken?>[]);
+			int t13760_o = t13762_p ~/ 67108864;
+			int t13761_n = t13762_p % 67108864;
+			QuadrantParser parser = QuadrantParser.ofCharSpanQuadrantTokenSpanDiagramParseContextQuadrantDocument(t13755_a, t13756_o, t13757_n, t13759_a, t13760_o, t13761_n, context, document);
 			try {
 				if (!parser.parseStart()) {
 					parser.report(source_a, source_o, source_n, context);
 					return null;
 				}
-				List<QuadrantStatement> t13595_l = document.statements;
-				int t13599_p = parser._statements.asSpan();
-				List<QuadrantStatement?> t13596_a = parser._statements._items ?? (const <QuadrantStatement?>[]);
-				int t13597_o = t13599_p ~/ 67108864;
-				int t13598_n = t13599_p % 67108864;
-				for (int t13600_i = 0; t13600_i < t13598_n; t13600_i++) {
-					t13595_l.add(t13596_a[t13597_o + t13600_i]!);
+				List<QuadrantStatement> t13764_l = document.statements;
+				int t13768_p = parser._statements.asSpan();
+				List<QuadrantStatement?> t13765_a = parser._statements._items ?? (const <QuadrantStatement?>[]);
+				int t13766_o = t13768_p ~/ 67108864;
+				int t13767_n = t13768_p % 67108864;
+				for (int t13769_i = 0; t13769_i < t13767_n; t13769_i++) {
+					t13764_l.add(t13765_a[t13766_o + t13769_i]!);
 				}
 				return document;
 			} finally {
@@ -139,8 +139,8 @@ final class QuadrantParser {
 			if (!this.parseStatement()) {
 				return false;
 			}
-			int t13601_p;
-			if (!((((t13601_p = this.peek) == 3) || (t13601_p == 4)) || (t13601_p == 2))) {
+			int t13770_p;
+			if (!((((t13770_p = this.peek) == 3) || (t13770_p == 4)) || (t13770_p == 2))) {
 				return this.fail("'NEWLINE', 'SEMI', 'EOF'");
 			}
 			this.take();
@@ -155,68 +155,68 @@ final class QuadrantParser {
 			this.take();
 		}
 		QuadrantToken token = this.current;
-		int t13602_s = token.kind;
-		if (((t13602_s == 3) || (t13602_s == 4)) || (t13602_s == 2)) {
+		int t13771_s = token.kind;
+		if (((t13771_s == 3) || (t13771_s == 4)) || (t13771_s == 2)) {
 			return true;
-		} else if (t13602_s == 7) {
+		} else if (t13771_s == 7) {
 			this.take();
 			if (this.peek != 8) {
 				return this.fail("'title_value'");
 			}
-			int t13606_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t13603_a = this.text_a;
-			int t13604_o = t13606_p ~/ 67108864;
-			int t13605_n = t13606_p % 67108864;
-			int t13610_p = StateLexer.trim(t13603_a, t13604_o, t13605_n);
-			Uint16List t13607_a = t13603_a;
-			int t13608_o = t13610_p ~/ 67108864;
-			int t13609_n = t13610_p % 67108864;
-			this._document.diagramTitle = this.plain(t13607_a, t13608_o, t13609_n);
+			int t13775_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t13772_a = this.text_a;
+			int t13773_o = t13775_p ~/ 67108864;
+			int t13774_n = t13775_p % 67108864;
+			int t13779_p = StateLexer.trim(t13772_a, t13773_o, t13774_n);
+			Uint16List t13776_a = t13772_a;
+			int t13777_o = t13779_p ~/ 67108864;
+			int t13778_n = t13779_p % 67108864;
+			this._document.diagramTitle = this.plain(t13776_a, t13777_o, t13778_n);
 			return true;
-		} else if (t13602_s == 9) {
+		} else if (t13771_s == 9) {
 			this.take();
 			if (this.peek != 10) {
 				return this.fail("'acc_title_value'");
 			}
-			int t13614_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t13611_a = this.text_a;
-			int t13612_o = t13614_p ~/ 67108864;
-			int t13613_n = t13614_p % 67108864;
-			int t13618_p = StateLexer.trim(t13611_a, t13612_o, t13613_n);
-			Uint16List t13615_a = t13611_a;
-			int t13616_o = t13618_p ~/ 67108864;
-			int t13617_n = t13618_p % 67108864;
-			this._document.accessibilityTitle = this.plain(t13615_a, t13616_o, t13617_n);
+			int t13783_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t13780_a = this.text_a;
+			int t13781_o = t13783_p ~/ 67108864;
+			int t13782_n = t13783_p % 67108864;
+			int t13787_p = StateLexer.trim(t13780_a, t13781_o, t13782_n);
+			Uint16List t13784_a = t13780_a;
+			int t13785_o = t13787_p ~/ 67108864;
+			int t13786_n = t13787_p % 67108864;
+			this._document.accessibilityTitle = this.plain(t13784_a, t13785_o, t13786_n);
 			return true;
-		} else if (t13602_s == 11) {
+		} else if (t13771_s == 11) {
 			this.take();
 			if (this.peek != 12) {
 				return this.fail("'acc_descr_value'");
 			}
-			int t13622_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t13619_a = this.text_a;
-			int t13620_o = t13622_p ~/ 67108864;
-			int t13621_n = t13622_p % 67108864;
-			int t13626_p = StateLexer.trim(t13619_a, t13620_o, t13621_n);
-			Uint16List t13623_a = t13619_a;
-			int t13624_o = t13626_p ~/ 67108864;
-			int t13625_n = t13626_p % 67108864;
-			this._document.accessibilityDescription = this.plain(t13623_a, t13624_o, t13625_n);
+			int t13791_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t13788_a = this.text_a;
+			int t13789_o = t13791_p ~/ 67108864;
+			int t13790_n = t13791_p % 67108864;
+			int t13795_p = StateLexer.trim(t13788_a, t13789_o, t13790_n);
+			Uint16List t13792_a = t13788_a;
+			int t13793_o = t13795_p ~/ 67108864;
+			int t13794_n = t13795_p % 67108864;
+			this._document.accessibilityDescription = this.plain(t13792_a, t13793_o, t13794_n);
 			return true;
-		} else if (t13602_s == 13) {
-			int t13630_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t13627_a = this.text_a;
-			int t13628_o = t13630_p ~/ 67108864;
-			int t13629_n = t13630_p % 67108864;
-			int t13634_p = StateLexer.trim(t13627_a, t13628_o, t13629_n);
-			Uint16List t13631_a = t13627_a;
-			int t13632_o = t13634_p ~/ 67108864;
-			int t13633_n = t13634_p % 67108864;
-			this._document.accessibilityDescription = this.plain(t13631_a, t13632_o, t13633_n);
+		} else if (t13771_s == 13) {
+			int t13799_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t13796_a = this.text_a;
+			int t13797_o = t13799_p ~/ 67108864;
+			int t13798_n = t13799_p % 67108864;
+			int t13803_p = StateLexer.trim(t13796_a, t13797_o, t13798_n);
+			Uint16List t13800_a = t13796_a;
+			int t13801_o = t13803_p ~/ 67108864;
+			int t13802_n = t13803_p % 67108864;
+			this._document.accessibilityDescription = this.plain(t13800_a, t13801_o, t13802_n);
 			return true;
-		} else if ((t13602_s == 14) || (t13602_s == 15)) {
+		} else if ((t13771_s == 14) || (t13771_s == 15)) {
 			return this.parseAxis((token.kind == 14) ? 0 : 1);
-		} else if (t13602_s == 17) {
+		} else if (t13771_s == 17) {
 			this.take();
 			List<String?> label = List<String?>.filled(1, null);
 			if (!this.parseText(label)) {
@@ -224,7 +224,7 @@ final class QuadrantParser {
 			}
 			this._statements.add(QuadrantLabel(token.value, label[0]!));
 			return true;
-		} else if (t13602_s == 18) {
+		} else if (t13771_s == 18) {
 			return this.parseClassDef();
 		} else {
 			return QuadrantParser.startsText(token) ? this.parsePoint() : this.fail("a statement");
@@ -247,10 +247,10 @@ final class QuadrantParser {
 		if (QuadrantParser.startsText(this.current) && (!this.parseText(end))) {
 			return false;
 		}
-		QuadrantAxis t13635_new = QuadrantAxis(axis, start[0]!);
-		t13635_new.arrow = true;
-		t13635_new.end = end[0];
-		this._statements.add(t13635_new);
+		QuadrantAxis t13804_new = QuadrantAxis(axis, start[0]!);
+		t13804_new.arrow = true;
+		t13804_new.end = end[0];
+		this._statements.add(t13804_new);
 		return true;
 	}
 
@@ -261,11 +261,11 @@ final class QuadrantParser {
 		}
 		String? className = null;
 		if (this.peek == 21) {
-			int t13639_p = this.take().text(this.text_a, this._text_o, this._text_n);
-			Uint16List t13636_a = this.text_a;
-			int t13637_o = t13639_p ~/ 67108864;
-			int t13638_n = t13639_p % 67108864;
-			className = this._strings.getItem(this._strings.getOrAddCharSpan(t13636_a, t13637_o, t13638_n));
+			int t13808_p = this.take().text(this.text_a, this._text_o, this._text_n);
+			Uint16List t13805_a = this.text_a;
+			int t13806_o = t13808_p ~/ 67108864;
+			int t13807_n = t13808_p % 67108864;
+			className = this._strings.getItem(this._strings.getOrAddCharSpan(t13805_a, t13806_o, t13807_n));
 		}
 		if (this.peek != 22) {
 			return this.fail((className == null) ? "'point_start', 'class_name'" : "'point_start'");
@@ -274,19 +274,19 @@ final class QuadrantParser {
 		if (this.peek != 23) {
 			return this.fail("'point_x'");
 		}
-		int t13643_p = this.take().text(this.text_a, this._text_o, this._text_n);
-		Uint16List t13640_a = this.text_a;
-		int t13641_o = t13643_p ~/ 67108864;
-		int t13642_n = t13643_p % 67108864;
-		String x = String.fromCharCodes(t13640_a, t13641_o, t13641_o + t13642_n);
+		int t13812_p = this.take().text(this.text_a, this._text_o, this._text_n);
+		Uint16List t13809_a = this.text_a;
+		int t13810_o = t13812_p ~/ 67108864;
+		int t13811_n = t13812_p % 67108864;
+		String x = String.fromCharCodes(t13809_a, t13810_o, t13810_o + t13811_n);
 		if (this.peek != 24) {
 			return this.fail("'point_y'");
 		}
-		int t13647_p = this.take().text(this.text_a, this._text_o, this._text_n);
-		Uint16List t13644_a = this.text_a;
-		int t13645_o = t13647_p ~/ 67108864;
-		int t13646_n = t13647_p % 67108864;
-		String y = String.fromCharCodes(t13644_a, t13645_o, t13645_o + t13646_n);
+		int t13816_p = this.take().text(this.text_a, this._text_o, this._text_n);
+		Uint16List t13813_a = this.text_a;
+		int t13814_o = t13816_p ~/ 67108864;
+		int t13815_n = t13816_p % 67108864;
+		String y = String.fromCharCodes(t13813_a, t13814_o, t13814_o + t13815_n);
 		List<List<String>?> styles = List<List<String>?>.filled(1, null);
 		styles[0] = null;
 		if (this.current.isStyleComponent && (!this.parseStyles(styles))) {
@@ -294,14 +294,14 @@ final class QuadrantParser {
 		}
 		QuadrantPoint point;
 		if (styles[0] == null) {
-			QuadrantPoint t13648_new = QuadrantPoint(text[0]!, x, y);
-			t13648_new.className = className;
-			point = t13648_new;
+			QuadrantPoint t13817_new = QuadrantPoint(text[0]!, x, y);
+			t13817_new.className = className;
+			point = t13817_new;
 		} else {
-			QuadrantPoint t13649_new = QuadrantPoint(text[0]!, x, y);
-			t13649_new.className = className;
-			t13649_new.styles = styles[0]!;
-			point = t13649_new;
+			QuadrantPoint t13818_new = QuadrantPoint(text[0]!, x, y);
+			t13818_new.className = className;
+			t13818_new.styles = styles[0]!;
+			point = t13818_new;
 		}
 		this._statements.add(point);
 		return true;
@@ -364,16 +364,16 @@ final class QuadrantParser {
 			}
 			this.take();
 		}
-		int t13654_p = this._styles.asSpan();
-		List<String?> t13651_a = this._styles._items ?? (const <String?>[]);
-		int t13652_o = t13654_p ~/ 67108864;
-		int t13653_n = t13654_p % 67108864;
-		List<String?> items_a = t13651_a;
-		int items_o = t13652_o + count;
-		int items_n = t13653_n - count;
+		int t13823_p = this._styles.asSpan();
+		List<String?> t13820_a = this._styles._items ?? (const <String?>[]);
+		int t13821_o = t13823_p ~/ 67108864;
+		int t13822_n = t13823_p % 67108864;
+		List<String?> items_a = t13820_a;
+		int items_o = t13821_o + count;
+		int items_n = t13822_n - count;
 		styles[0] = <String>[];
-		for (int t13655_i = 0; t13655_i < items_n; t13655_i++) {
-			styles[0]!.add(items_a[items_o + t13655_i]!);
+		for (int t13824_i = 0; t13824_i < items_n; t13824_i++) {
+			styles[0]!.add(items_a[items_o + t13824_i]!);
 		}
 		this._styles.truncate(count);
 		return true;
@@ -382,8 +382,8 @@ final class QuadrantParser {
 	bool parseText(List<String?> text) {
 		text[0] = "";
 		QuadrantToken first = this.current;
-		int t13656_p;
-		if (((t13656_p = first.kind) == 19) || (t13656_p == 20)) {
+		int t13825_p;
+		if (((t13825_p = first.kind) == 19) || (t13825_p == 20)) {
 			this.take();
 		} else if (first.isAlphaNum) {
 			this.take();
@@ -399,16 +399,16 @@ final class QuadrantParser {
 	}
 
 	static bool startsText(QuadrantToken token) {
-		int t13657_p = 0;
-		return token.isAlphaNum || (((t13657_p = token.kind) == 19) || (t13657_p == 20));
+		int t13826_p = 0;
+		return token.isAlphaNum || (((t13826_p = token.kind) == 19) || (t13826_p == 20));
 	}
 
 	String joined(int from, int to) {
-		(Uint16List, int, int) t13661_r = this.joinedSpan(from, to);
-		Uint16List t13658_a = t13661_r.$1;
-		int t13659_o = t13661_r.$2;
-		int t13660_n = t13661_r.$3;
-		return this.plain(t13658_a, t13659_o, t13660_n);
+		(Uint16List, int, int) t13830_r = this.joinedSpan(from, to);
+		Uint16List t13827_a = t13830_r.$1;
+		int t13828_o = t13830_r.$2;
+		int t13829_n = t13830_r.$3;
+		return this.plain(t13827_a, t13828_o, t13829_n);
 	}
 
 	(Uint16List, int, int) joinedSpan(int from, int to) {
@@ -422,35 +422,35 @@ final class QuadrantParser {
 			contiguous = tokens_a[tokens_o + i]!.start == (tokens_a[tokens_o + (i - 1)]!.start + tokens_a[tokens_o + (i - 1)]!.length);
 		}
 		if (contiguous) {
-			int t13665_p = StateLexer.trim(this.text_a, this._text_o + start, end - start);
-			Uint16List t13662_a = this.text_a;
-			int t13663_o = t13665_p ~/ 67108864;
-			int t13664_n = t13665_p % 67108864;
-			return (t13662_a, t13663_o, t13664_n);
+			int t13834_p = StateLexer.trim(this.text_a, this._text_o + start, end - start);
+			Uint16List t13831_a = this.text_a;
+			int t13832_o = t13834_p ~/ 67108864;
+			int t13833_n = t13834_p % 67108864;
+			return (t13831_a, t13832_o, t13833_n);
 		}
 		this._scratch.truncate(0);
-		List<QuadrantToken?> t13666_a = tokens_a;
-		int t13667_o = tokens_o;
-		int t13668_n = tokens_n;
-		for (int t13669_i = 0; t13669_i < t13668_n; t13669_i++) {
-			QuadrantToken token = t13666_a[t13667_o + t13669_i]!;
+		List<QuadrantToken?> t13835_a = tokens_a;
+		int t13836_o = tokens_o;
+		int t13837_n = tokens_n;
+		for (int t13838_i = 0; t13838_i < t13837_n; t13838_i++) {
+			QuadrantToken token = t13835_a[t13836_o + t13838_i]!;
 			{
-				int t13673_p = token.text(this.text_a, this._text_o, this._text_n);
-				Uint16List t13670_a = this.text_a;
-				int t13671_o = t13673_p ~/ 67108864;
-				int t13672_n = t13673_p % 67108864;
-				this._scratch.addRange(t13670_a, t13671_o, t13672_n);
+				int t13842_p = token.text(this.text_a, this._text_o, this._text_n);
+				Uint16List t13839_a = this.text_a;
+				int t13840_o = t13842_p ~/ 67108864;
+				int t13841_n = t13842_p % 67108864;
+				this._scratch.addRange(t13839_a, t13840_o, t13841_n);
 			}
 		}
-		int t13677_p = this._scratch.asSpan();
-		Uint16List t13674_a = this._scratch._items ?? emptyU16;
-		int t13675_o = t13677_p ~/ 67108864;
-		int t13676_n = t13677_p % 67108864;
-		int t13681_p = StateLexer.trim(t13674_a, t13675_o, t13676_n);
-		Uint16List t13678_a = t13674_a;
-		int t13679_o = t13681_p ~/ 67108864;
-		int t13680_n = t13681_p % 67108864;
-		return (t13678_a, t13679_o, t13680_n);
+		int t13846_p = this._scratch.asSpan();
+		Uint16List t13843_a = this._scratch._items ?? emptyU16;
+		int t13844_o = t13846_p ~/ 67108864;
+		int t13845_n = t13846_p % 67108864;
+		int t13850_p = StateLexer.trim(t13843_a, t13844_o, t13845_n);
+		Uint16List t13847_a = t13843_a;
+		int t13848_o = t13850_p ~/ 67108864;
+		int t13849_n = t13850_p % 67108864;
+		return (t13847_a, t13848_o, t13849_n);
 	}
 
 	String plain(Uint16List text_a, int text_o, int text_n) {
@@ -460,11 +460,11 @@ final class QuadrantParser {
 		PooledChars restored = PooledChars.ofInt(text_n);
 		try {
 			FlowchartText.restore(text_a, text_o, text_n, restored);
-			int t13686_p = restored.asSpan();
-			Uint16List t13683_a = restored._items ?? emptyU16;
-			int t13684_o = t13686_p ~/ 67108864;
-			int t13685_n = t13686_p % 67108864;
-			return String.fromCharCodes(t13683_a, t13684_o, t13684_o + t13685_n);
+			int t13855_p = restored.asSpan();
+			Uint16List t13852_a = restored._items ?? emptyU16;
+			int t13853_o = t13855_p ~/ 67108864;
+			int t13854_n = t13855_p % 67108864;
+			return String.fromCharCodes(t13852_a, t13853_o, t13853_o + t13854_n);
 		} finally {
 			restored.dispose();
 		}
@@ -481,23 +481,23 @@ final class QuadrantParser {
 	void report(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		QuadrantToken token = this.tokens_a[this._tokens_o + math.min(this._errorAt, this._tokens_n - 1)]!;
 		int offset = math.min(token.start, this._text_n);
-		(int, int) t13687_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
-		int line = t13687_t.$1;
-		int column = t13687_t.$2;
-		(int, int) t13688_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
-		int bodyLine = t13688_t.$1;
-		String? t13689_p;
-		String message = this._styleError ?? ((token.kind == 1) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${(((t13689_p = this._expected) != null) && (t13689_p!.length > 0)) ? this._expected! : "a statement"}, got '${EnumText.name(token.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38]), <String?>["End", "Error", "Eof", "Newline", "Semi", "Space", "Quadrant", "Title", "TitleValue", "AccTitle", "AccTitleValue", "AccDescr", "AccDescrValue", "AccDescrMultilineValue", "XAxis", "YAxis", "AxisTextDelimiter", "QuadrantN", "ClassDef", "Str", "MdStr", "ClassName", "PointStart", "PointX", "PointY", "Alpha", "UnicodeText", "Colon", "Plus", "Comma", "EqualsSign", "Mult", "Brkt", "Underscore", "Dot", "Amp", "Minus", "Num", "Punctuation"])}'");
+		(int, int) t13856_t = TextPosition.of(this.text_a, this._text_o, this._text_n, offset);
+		int line = t13856_t.$1;
+		int column = t13856_t.$2;
+		(int, int) t13857_t = TextPosition.of(source_a, source_o, source_n, context.bodyStart);
+		int bodyLine = t13857_t.$1;
+		String? t13858_p;
+		String message = this._styleError ?? ((token.kind == 1) ? "Lexical error on line ${line}. Unrecognized text.\n${this.excerpt(offset)}" : "Parse error on line ${line}:\n${this.excerpt(offset)}\nExpecting ${(((t13858_p = this._expected) != null) && (t13858_p!.length > 0)) ? this._expected! : "a statement"}, got '${EnumText.name(token.kind, Int32List.fromList([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38]), <String?>["End", "Error", "Eof", "Newline", "Semi", "Space", "Quadrant", "Title", "TitleValue", "AccTitle", "AccTitleValue", "AccDescr", "AccDescrValue", "AccDescrMultilineValue", "XAxis", "YAxis", "AxisTextDelimiter", "QuadrantN", "ClassDef", "Str", "MdStr", "ClassName", "PointStart", "PointX", "PointY", "Alpha", "UnicodeText", "Colon", "Plus", "Comma", "EqualsSign", "Mult", "Brkt", "Underscore", "Dot", "Amp", "Minus", "Num", "Punctuation"])}'");
 		context.addErrorStringIntIntInt(message, (line + bodyLine) - 1, column, DiagramParseContext.tokenLength(this.text_a, this._text_o, this._text_n, offset, (token.kind == 1) ? 1 : token.length));
 	}
 
 	String excerpt(int offset) {
 		int lineStart = CharSpan.lastIndexOfCharSpanChar(this.text_a, this._text_o, offset, 10) + 1;
 		int lineEnd = SpanIndexOf.indexOfCharSpanChar(this.text_a, this._text_o + offset, this._text_n - offset, 10);
-		int t13691_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
+		int t13860_s = (lineEnd < 0) ? this._text_n : (offset + lineEnd);
 		Uint16List line_a = this.text_a;
 		int line_o = this._text_o + lineStart;
-		int line_n = t13691_s - lineStart;
+		int line_n = t13860_s - lineStart;
 		return "${String.fromCharCodes(line_a, line_o, line_o + line_n)}\n${StringRepeat.repeat(45, offset - lineStart)}^";
 	}
 }

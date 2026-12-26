@@ -11,11 +11,11 @@ final class ZenUmlLexer {
 	int _lineStart = 0;
 
 	ZenUmlLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t18463_o = text_o;
-		int t18464_n = text_n;
+		int t18630_o = text_o;
+		int t18631_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t18463_o;
-		this._text_n = t18464_n;
+		this._text_o = t18630_o;
+		this._text_n = t18631_n;
 	}
 
 	ZenUmlLexer();
@@ -48,8 +48,8 @@ final class ZenUmlLexer {
 		ZenUmlLexer lexer = ZenUmlLexer.ofCharSpan(text_a, text_o, text_n);
 		lexer._lineStart = -1;
 		ZenUmlToken token = lexer.next();
-		int t18465_p = 0;
-		return (token.length == text_n) && (((t18465_p = token.kind) == 63) || (t18465_p == 68));
+		int t18632_p = 0;
+		return (token.length == text_n) && (((t18632_p = token.kind) == 63) || (t18632_p == 68));
 	}
 
 	void run(PooledList<ZenUmlToken> tokens) {
@@ -198,12 +198,12 @@ final class ZenUmlLexer {
 			}
 		}
 		int next = this._at + "title".length;
-		int t18466_p;
-		while ((next < this._text_n) && (((t18466_p = this.text_a[this._text_o + next]) == 32) || (t18466_p == 9))) {
+		int t18633_p;
+		while ((next < this._text_n) && (((t18633_p = this.text_a[this._text_o + next]) == 32) || (t18633_p == 9))) {
 			next++;
 		}
-		int t18467_p = 0;
-		return (next >= this._text_n) || (!((((t18467_p = this.text_a[this._text_o + next]) == 46) || (t18467_p == 61)) || (t18467_p == 40)));
+		int t18634_p = 0;
+		return (next >= this._text_n) || (!((((t18634_p = this.text_a[this._text_o + next]) == 46) || (t18634_p == 61)) || (t18634_p == 40)));
 	}
 
 	static int annotationKind(Uint16List text_a, int text_o, int text_n) {
@@ -241,11 +241,11 @@ final class ZenUmlLexer {
 	}
 
 	static void unit(Uint16List rest_a, int rest_o, int rest_n, int at, List<ZenUmlToken?> best) {
-		List<String?> t18468_a = ZenUmlLexer.Units;
-		int t18469_o = 0;
-		int t18470_n = ZenUmlLexer.Units.length;
-		for (int t18471_i = 0; t18471_i < t18470_n; t18471_i++) {
-			String unit = t18468_a[t18469_o + t18471_i]!;
+		List<String?> t18635_a = ZenUmlLexer.Units;
+		int t18636_o = 0;
+		int t18637_n = ZenUmlLexer.Units.length;
+		for (int t18638_i = 0; t18638_i < t18637_n; t18638_i++) {
+			String unit = t18635_a[t18636_o + t18638_i]!;
 			{
 				if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o + at, rest_n - at, chars(unit), 0, unit.length)) {
 					ZenUmlLexer.offer(best, 67, at + unit.length);
@@ -265,8 +265,8 @@ final class ZenUmlLexer {
 	static void string(Uint16List rest_a, int rest_o, int rest_n, List<ZenUmlToken?> best) {
 		int closed = 0;
 		int at = 1;
-		int t18472_p;
-		while ((at < rest_n) && (!(((t18472_p = rest_a[rest_o + at]) == 13) || (t18472_p == 10)))) {
+		int t18639_p;
+		while ((at < rest_n) && (!(((t18639_p = rest_a[rest_o + at]) == 13) || (t18639_p == 10)))) {
 			if (rest_a[rest_o + at] == 34) {
 				closed = at + 1;
 				if (((at + 1) < rest_n) && (rest_a[rest_o + (at + 1)] == 34)) {
@@ -293,8 +293,8 @@ final class ZenUmlLexer {
 
 	static int spaces(Uint16List text_a, int text_o, int text_n) {
 		int at = 0;
-		int t18473_p;
-		while ((at < text_n) && (((t18473_p = text_a[text_o + at]) == 32) || (t18473_p == 9))) {
+		int t18640_p;
+		while ((at < text_n) && (((t18640_p = text_a[text_o + at]) == 32) || (t18640_p == 9))) {
 			at++;
 		}
 		return at;
@@ -333,8 +333,8 @@ final class ZenUmlLexer {
 	}
 
 	static bool isLetter(int c) {
-		int t18474_p;
-		return (((((t18474_p = CharCategory.getUnicodeCategoryChar(c)) == 0) || (t18474_p == 1)) || (t18474_p == 2)) || (t18474_p == 3)) || (t18474_p == 4);
+		int t18641_p;
+		return (((((t18641_p = CharCategory.getUnicodeCategoryChar(c)) == 0) || (t18641_p == 1)) || (t18641_p == 2)) || (t18641_p == 3)) || (t18641_p == 4);
 	}
 
 	static bool isNameStart(int c) {

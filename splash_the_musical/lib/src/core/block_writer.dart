@@ -32,10 +32,10 @@ abstract final class BlockWriter {
 	}
 
 	static void writeStatements(List<BlockStatement> statements, int depth, StringBuffer output, List<int> added) {
-		List<BlockStatement> t7467_l = statements;
-		int t7468_n = t7467_l.length;
-		for (int t7469_i = 0; t7469_i < t7468_n; t7469_i++) {
-			BlockStatement statement = t7467_l[t7469_i];
+		List<BlockStatement> t7519_l = statements;
+		int t7520_n = t7519_l.length;
+		for (int t7521_i = 0; t7521_i < t7520_n; t7521_i++) {
+			BlockStatement statement = t7519_l[t7521_i];
 			{
 				int lineStart = output.length;
 				StringBuilderAppend.append(output, 32, depth * 2);
@@ -44,10 +44,10 @@ abstract final class BlockWriter {
 					if (composite!.statements.length == 0) {
 						throw ArgumentError("ArgumentException: A composite block needs a statement.");
 					}
-					BlockStatement? t7470_s = composite!.header;
-					if (t7470_s == null) {
+					BlockStatement? t7522_s = composite!.header;
+					if (t7522_s == null) {
 						(output..write("block" ?? ""));
-					} else if ((t7470_s is BlockNode) || (t7470_s is BlockEdge)) {
+					} else if ((t7522_s is BlockNode) || (t7522_s is BlockEdge)) {
 						(output..write("block:" ?? ""));
 						BlockWriter.writeNodeStatement(composite!.header!, output);
 					} else {
@@ -70,17 +70,17 @@ abstract final class BlockWriter {
 		BlockClassDefinition? definition = null;
 		BlockClassAssignment? assignment = null;
 		BlockStyle? style = null;
-		BlockStatement t7471_s = statement;
-		if ((t7471_s is BlockNode) || (t7471_s is BlockEdge)) {
+		BlockStatement t7523_s = statement;
+		if ((t7523_s is BlockNode) || (t7523_s is BlockEdge)) {
 			BlockWriter.writeNodeStatement(statement, output);
-		} else if ((columns = t7471_s is BlockColumns ? t7471_s as BlockColumns : null) != null) {
-			int? t7472_p;
-			if (((t7472_p = columns!.columns) != null) && (t7472_p! < 0)) {
+		} else if ((columns = t7523_s is BlockColumns ? t7523_s as BlockColumns : null) != null) {
+			int? t7524_p;
+			if (((t7524_p = columns!.columns) != null) && (t7524_p! < 0)) {
 				throw ArgumentError("ArgumentException");
 			}
-			int? t7473_p;
-			(((output..write("columns " ?? "")))..write((((t7473_p = columns!.columns) != null) ? t7473_p!.toString() : "auto") ?? ""));
-		} else if ((space = t7471_s is BlockSpace ? t7471_s as BlockSpace : null) != null) {
+			int? t7525_p;
+			(((output..write("columns " ?? "")))..write((((t7525_p = columns!.columns) != null) ? t7525_p!.toString() : "auto") ?? ""));
+		} else if ((space = t7523_s is BlockSpace ? t7523_s as BlockSpace : null) != null) {
 			if (space!.width < 0) {
 				throw ArgumentError("ArgumentException");
 			}
@@ -88,7 +88,7 @@ abstract final class BlockWriter {
 			if (space!.width != 1) {
 				((output..writeCharCode(58))..write(space!.width.toString() ?? ""));
 			}
-		} else if ((definition = t7471_s is BlockClassDefinition ? t7471_s as BlockClassDefinition : null) != null) {
+		} else if ((definition = t7523_s is BlockClassDefinition ? t7523_s as BlockClassDefinition : null) != null) {
 			if ((BlockLexer.wordLength(chars(definition!.name), 0, definition!.name.length, 0) != definition!.name.length) || (definition!.name == "DEFAULT")) {
 				throw ArgumentError("ArgumentException");
 			}
@@ -97,9 +97,9 @@ abstract final class BlockWriter {
 				throw ArgumentError("ArgumentException: A classDef needs a style.");
 			}
 			((((((output..write("classDef " ?? "")))..write(definition!.name ?? "")))..writeCharCode(32))..write(BlockWriter.restOfLine(css) ?? ""));
-		} else if ((assignment = t7471_s is BlockClassAssignment ? t7471_s as BlockClassAssignment : null) != null) {
+		} else if ((assignment = t7523_s is BlockClassAssignment ? t7523_s as BlockClassAssignment : null) != null) {
 			((((((output..write("class " ?? "")))..write(BlockWriter.entityIds(StringJoin.joinCharIEnumerable(44, assignment!.ids)) ?? "")))..writeCharCode(32))..write(BlockWriter.restOfLine(assignment!.className) ?? ""));
-		} else if ((style = t7471_s is BlockStyle ? t7471_s as BlockStyle : null) != null) {
+		} else if ((style = t7523_s is BlockStyle ? t7523_s as BlockStyle : null) != null) {
 			((((((output..write("style " ?? "")))..write(BlockWriter.entityIds(style!.id) ?? "")))..writeCharCode(32))..write(BlockWriter.restOfLine(StringJoin.joinCharIEnumerable(44, style!.styles)) ?? ""));
 		} else {
 			throw ArgumentError("ArgumentException");
@@ -138,9 +138,9 @@ abstract final class BlockWriter {
 		} else if (node.directions != null) {
 			throw ArgumentError("ArgumentException");
 		} else if (node.label != null) {
-			(String, String) t7474_t = BlockWriter.brackets(node.shape);
-			String? start = t7474_t.$1;
-			String? end = t7474_t.$2;
+			(String, String) t7526_t = BlockWriter.brackets(node.shape);
+			String? start = t7526_t.$1;
+			String? end = t7526_t.$2;
 			(output..write(start! ?? ""));
 			BlockWriter.writeLabel(node.label!, output);
 			(output..write(end! ?? ""));
@@ -192,22 +192,22 @@ abstract final class BlockWriter {
 
 	static void writeLink(BlockLink link, StringBuffer output) {
 		if (link.label != null) {
-			int t7476_s;
-			(((output..write((((t7476_s = link.stroke) == 1) ? "==" : ((t7476_s == 2) ? "-." : "--")) ?? "")))..writeCharCode(32));
+			int t7528_s;
+			(((output..write((((t7528_s = link.stroke) == 1) ? "==" : ((t7528_s == 2) ? "-." : "--")) ?? "")))..writeCharCode(32));
 			BlockWriter.writeLabel(link.label!, output);
 			(output..writeCharCode(32));
 		} else {
-			int t7477_p;
-			if (((t7477_p = link.start) == 2) || (t7477_p == 3)) {
+			int t7529_p;
+			if (((t7529_p = link.start) == 2) || (t7529_p == 3)) {
 				throw ArgumentError("ArgumentException: A link without a label cannot start with a circle or a cross, which the lexer reads as an id.");
 			}
 		}
-		int t7478_s;
-		(output..write((((t7478_s = link.start) == 1) ? "<" : ((t7478_s == 2) ? "o" : ((t7478_s == 3) ? "x" : ""))) ?? ""));
-		int t7479_s;
-		String end = ((t7479_s = link.end) == 1) ? ">" : ((t7479_s == 2) ? "o" : ((t7479_s == 3) ? "x" : ""));
-		int t7480_s;
-		(output..write((((t7480_s = link.stroke) == 1) ? ((end.length == 0) ? "===" : "==${end}") : ((t7480_s == 2) ? "-.-${end}" : ((end.length == 0) ? "---" : "--${end}"))) ?? ""));
+		int t7530_s;
+		(output..write((((t7530_s = link.start) == 1) ? "<" : ((t7530_s == 2) ? "o" : ((t7530_s == 3) ? "x" : ""))) ?? ""));
+		int t7531_s;
+		String end = ((t7531_s = link.end) == 1) ? ">" : ((t7531_s == 2) ? "o" : ((t7531_s == 3) ? "x" : ""));
+		int t7532_s;
+		(output..write((((t7532_s = link.stroke) == 1) ? ((end.length == 0) ? "===" : "==${end}") : ((t7532_s == 2) ? "-.-${end}" : ((end.length == 0) ? "---" : "--${end}"))) ?? ""));
 	}
 
 	static void checkId(String id) {
@@ -217,10 +217,10 @@ abstract final class BlockWriter {
 		if ((id ?? "").isEmpty) {
 			throw ArgumentError("ArgumentException: id");
 		}
-		String t7481_l = id;
-		int t7482_n = t7481_l.length;
-		for (int t7483_i = 0; t7483_i < t7482_n; t7483_i++) {
-			int c = t7481_l.codeUnitAt(t7483_i);
+		String t7533_l = id;
+		int t7534_n = t7533_l.length;
+		for (int t7535_i = 0; t7535_i < t7534_n; t7535_i++) {
+			int c = t7533_l.codeUnitAt(t7535_i);
 			{
 				if (!BlockLexer.isNodeIdChar(c)) {
 					throw ArgumentError("ArgumentException");
@@ -244,15 +244,15 @@ abstract final class BlockWriter {
 	}
 
 	static String restOfLine(String text) {
-		bool t7488_b = text.contains(String.fromCharCode(10));
-		if (!t7488_b) {
-			int t7487_p = StateLexer.trim(chars(text), 0, text.length);
-			Uint16List t7484_a = chars(text);
-			int t7485_o = t7487_p ~/ 67108864;
-			int t7486_n = t7487_p % 67108864;
-			t7488_b = !CharSpan.sequenceEqual(t7484_a, t7485_o, t7486_n, chars(text), 0, text.length);
+		bool t7540_b = text.contains(String.fromCharCode(10));
+		if (!t7540_b) {
+			int t7539_p = StateLexer.trim(chars(text), 0, text.length);
+			Uint16List t7536_a = chars(text);
+			int t7537_o = t7539_p ~/ 67108864;
+			int t7538_n = t7539_p % 67108864;
+			t7540_b = !CharSpan.sequenceEqual(t7536_a, t7537_o, t7538_n, chars(text), 0, text.length);
 		}
-		if (t7488_b) {
+		if (t7540_b) {
 			throw ArgumentError("ArgumentException");
 		}
 		return text;
@@ -260,13 +260,13 @@ abstract final class BlockWriter {
 
 	static void endLine(StringBuffer output, int lineStart, List<int> added) {
 		String text = StringBuilderMembers.substring(output, lineStart, output.length - lineStart);
-		int t7489_s = text.lastIndexOf(String.fromCharCode(10)) + 1;
-		String lastLine = text.substring(t7489_s, text.length);
-		List<String?> t7490_a = <String?>[";", ";;"];
-		int t7491_o = 0;
-		int t7492_n = 2;
-		for (int t7493_i = 0; t7493_i < t7492_n; t7493_i++) {
-			String suffix = t7490_a[t7491_o + t7493_i]!;
+		int t7541_s = text.lastIndexOf(String.fromCharCode(10)) + 1;
+		String lastLine = text.substring(t7541_s, text.length);
+		List<String?> t7542_a = <String?>[";", ";;"];
+		int t7543_o = 0;
+		int t7544_n = 2;
+		for (int t7545_i = 0; t7545_i < t7544_n; t7545_i++) {
+			String suffix = t7542_a[t7543_o + t7545_i]!;
 			{
 				if ((!BlockWriter.survives(lastLine, lastLine)) && BlockWriter.survives("${lastLine}${suffix}", lastLine)) {
 					added.add(output.length);
@@ -283,21 +283,21 @@ abstract final class BlockWriter {
 		PooledChars restored = PooledChars.ofInt(line.length + 1);
 		try {
 			FlowchartText.prepare(chars(line), 0, line.length, prepared, false, false);
-			int t7498_p = prepared.asSpan();
-			Uint16List t7495_a = prepared._items ?? emptyU16;
-			int t7496_o = t7498_p ~/ 67108864;
-			int t7497_n = t7498_p % 67108864;
-			FlowchartText.restore(t7495_a, t7496_o, t7497_n, restored);
-			int t7502_p = restored.asSpan();
-			Uint16List t7499_a = restored._items ?? emptyU16;
-			int t7500_o = t7502_p ~/ 67108864;
-			int t7501_n = t7502_p % 67108864;
-			int t7506_p = StateLexer.trimStart(chars(expected), 0, expected.length);
-			Uint16List t7503_a = chars(expected);
-			int t7504_o = t7506_p ~/ 67108864;
-			int t7505_n = t7506_p % 67108864;
-			Uint16List t7507_a = chars("${String.fromCharCodes(t7503_a, t7504_o, t7504_o + t7505_n)}\n");
-			return CharSpan.sequenceEqual(t7499_a, t7500_o, t7501_n, t7507_a, 0, t7507_a.length);
+			int t7550_p = prepared.asSpan();
+			Uint16List t7547_a = prepared._items ?? emptyU16;
+			int t7548_o = t7550_p ~/ 67108864;
+			int t7549_n = t7550_p % 67108864;
+			FlowchartText.restore(t7547_a, t7548_o, t7549_n, restored);
+			int t7554_p = restored.asSpan();
+			Uint16List t7551_a = restored._items ?? emptyU16;
+			int t7552_o = t7554_p ~/ 67108864;
+			int t7553_n = t7554_p % 67108864;
+			int t7558_p = StateLexer.trimStart(chars(expected), 0, expected.length);
+			Uint16List t7555_a = chars(expected);
+			int t7556_o = t7558_p ~/ 67108864;
+			int t7557_n = t7558_p % 67108864;
+			Uint16List t7559_a = chars("${String.fromCharCodes(t7555_a, t7556_o, t7556_o + t7557_n)}\n");
+			return CharSpan.sequenceEqual(t7551_a, t7552_o, t7553_n, t7559_a, 0, t7559_a.length);
 		} finally {
 			prepared.dispose();
 			restored.dispose();

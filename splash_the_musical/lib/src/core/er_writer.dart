@@ -19,10 +19,10 @@ abstract final class ErWriter {
 	}
 
 	static void writeStatements(List<ErStatement> statements, StringBuffer output, int depth, List<(int, int)> initial) {
-		List<ErStatement> t9083_l = statements;
-		int t9084_n = t9083_l.length;
-		for (int t9085_i = 0; t9085_i < t9084_n; t9085_i++) {
-			ErStatement statement = t9083_l[t9085_i];
+		List<ErStatement> t8949_l = statements;
+		int t8950_n = t8949_l.length;
+		for (int t8951_i = 0; t8951_i < t8950_n; t8951_i++) {
+			ErStatement statement = t8949_l[t8951_i];
 			{
 				ErWriter.indent(output, depth);
 				int start = output.length;
@@ -33,10 +33,10 @@ abstract final class ErWriter {
 				ErClassAssignment? assignment = null;
 				ErDirection? direction = null;
 				ErSubgraph? subgraph = null;
-				ErStatement t9086_s = statement;
-				if ((entity = t9086_s is ErEntity ? t9086_s as ErEntity : null) != null) {
+				ErStatement t8952_s = statement;
+				if ((entity = t8952_s is ErEntity ? t8952_s as ErEntity : null) != null) {
 					ErWriter.writeEntity(entity!, output, depth, initial);
-				} else if ((relationship = t9086_s is ErRelationship ? t9086_s as ErRelationship : null) != null) {
+				} else if ((relationship = t8952_s is ErRelationship ? t8952_s as ErRelationship : null) != null) {
 					ErWriter.writeName(relationship!.entityA, output);
 					ErWriter.writeClasses(relationship!.classesA, output);
 					((((output..writeCharCode(32))..write(ErWriter.cardinalityA(relationship!.cardinalityA) ?? "")))..write((relationship!.identifying ? "--" : "..") ?? ""));
@@ -45,29 +45,29 @@ abstract final class ErWriter {
 					(output..write(" : " ?? ""));
 					ErWriter.writeQuoted(relationship!.role, output);
 					ErWriter.record(statement, start, output.length, initial);
-				} else if ((definition = t9086_s is ErClassDefinition ? t9086_s as ErClassDefinition : null) != null) {
+				} else if ((definition = t8952_s is ErClassDefinition ? t8952_s as ErClassDefinition : null) != null) {
 					(output..write("classDef " ?? ""));
 					ErWriter.writeStyleIds(definition!.names, output);
 					(output..writeCharCode(32));
 					ErWriter.writeStyles(definition!.styles, output);
-				} else if ((style = t9086_s is ErStyle ? t9086_s as ErStyle : null) != null) {
+				} else if ((style = t8952_s is ErStyle ? t8952_s as ErStyle : null) != null) {
 					(output..write("style " ?? ""));
 					ErWriter.writeStyleIds(style!.ids, output);
 					(output..writeCharCode(32));
 					ErWriter.writeStyles(style!.styles, output);
-				} else if ((assignment = t9086_s is ErClassAssignment ? t9086_s as ErClassAssignment : null) != null) {
+				} else if ((assignment = t8952_s is ErClassAssignment ? t8952_s as ErClassAssignment : null) != null) {
 					(output..write("class " ?? ""));
 					ErWriter.writeIds(assignment!.ids, output);
 					(output..writeCharCode(32));
 					ErWriter.writeIds(assignment!.classes, output);
 					ErWriter.record(statement, start, output.length, initial);
-				} else if ((direction = t9086_s is ErDirection ? t9086_s as ErDirection : null) != null) {
-					String t9087_p;
-					if (!(((((t9087_p = direction!.direction) == "TB") || (t9087_p == "BT")) || (t9087_p == "RL")) || (t9087_p == "LR"))) {
+				} else if ((direction = t8952_s is ErDirection ? t8952_s as ErDirection : null) != null) {
+					String t8953_p;
+					if (!(((((t8953_p = direction!.direction) == "TB") || (t8953_p == "BT")) || (t8953_p == "RL")) || (t8953_p == "LR"))) {
 						throw ArgumentError("ArgumentException");
 					}
 					(((output..write("direction " ?? "")))..write(direction!.direction ?? ""));
-				} else if ((subgraph = t9086_s is ErSubgraph ? t9086_s as ErSubgraph : null) != null) {
+				} else if ((subgraph = t8952_s is ErSubgraph ? t8952_s as ErSubgraph : null) != null) {
 					(output..write("subgraph " ?? ""));
 					ErWriter.writeName(subgraph!.id, output);
 					String? title = null;
@@ -107,10 +107,10 @@ abstract final class ErWriter {
 			return;
 		}
 		(output..write(" {\n" ?? ""));
-		List<ErAttribute> t9091_l = attributes!;
-		int t9092_n = t9091_l.length;
-		for (int t9093_i = 0; t9093_i < t9092_n; t9093_i++) {
-			ErAttribute attribute = t9091_l[t9093_i];
+		List<ErAttribute> t8957_l = attributes!;
+		int t8958_n = t8957_l.length;
+		for (int t8959_i = 0; t8959_i < t8958_n; t8959_i++) {
+			ErAttribute attribute = t8957_l[t8959_i];
 			{
 				bool separate = (attribute.type.contains(String.fromCharCode(126)) || attribute.name.contains(String.fromCharCode(126))) || ((attribute.comment == null) ? false : attribute.comment!.contains(String.fromCharCode(126)));
 				ErWriter.indent(output, depth + 1);
@@ -173,8 +173,8 @@ abstract final class ErWriter {
 			ErWriter.writeName(relationship.entityB, output);
 			return;
 		}
-		int t9095_s;
-		(output..write((((t9095_s = relationship.cardinalityB) == 0) ? "|| " : ((t9095_s == 1) ? "o| " : ((t9095_s == 2) ? "|{ " : "o{ "))) ?? ""));
+		int t8961_s;
+		(output..write((((t8961_s = relationship.cardinalityB) == 0) ? "|| " : ((t8961_s == 1) ? "o| " : ((t8961_s == 2) ? "|{ " : "o{ "))) ?? ""));
 		ErWriter.writeName(relationship.entityB, output);
 	}
 
@@ -229,10 +229,10 @@ abstract final class ErWriter {
 	static void writeQuoted(String text, StringBuffer output) {
 		ErWriter.checkText(text, "label");
 		(output..writeCharCode(34));
-		String t9096_l = text;
-		int t9097_n = t9096_l.length;
-		for (int t9098_i = 0; t9098_i < t9097_n; t9098_i++) {
-			int c = t9096_l.codeUnitAt(t9098_i);
+		String t8962_l = text;
+		int t8963_n = t8962_l.length;
+		for (int t8964_i = 0; t8964_i < t8963_n; t8964_i++) {
+			int c = t8962_l.codeUnitAt(t8964_i);
 			{
 				if (c == 34) {
 					(output..write("#quot;" ?? ""));
@@ -292,12 +292,12 @@ abstract final class ErWriter {
 			return;
 		}
 		String text = output.toString();
-		List<(int, int)> t9099_l = initial;
-		int t9100_n = t9099_l.length;
-		for (int t9101_i = 0; t9101_i < t9100_n; t9101_i++) {
-			(int, int) t9102_e = t9099_l[t9101_i];
-			int start = t9102_e.$1;
-			int end = t9102_e.$2;
+		List<(int, int)> t8965_l = initial;
+		int t8966_n = t8965_l.length;
+		for (int t8967_i = 0; t8967_i < t8966_n; t8967_i++) {
+			(int, int) t8968_e = t8965_l[t8967_i];
+			int start = t8968_e.$1;
+			int end = t8968_e.$2;
 			{
 				for (int at = start; (at + 9) <= end; at++) {
 					if (!CharSpan.sequenceEqualIgnoreCase(chars(text), at, 9, chars("direction"), 0, 9)) {

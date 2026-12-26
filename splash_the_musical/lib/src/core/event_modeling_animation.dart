@@ -15,10 +15,10 @@ abstract final class EventModelingAnimation {
 	static List<String> laneIds(List<EventModelingLane> lanes) {
 		Set<String> taken = <String>{};
 		List<String> ids = <String>[];
-		List<EventModelingLane> t9103_l = lanes;
-		int t9104_n = t9103_l.length;
-		for (int t9105_i = 0; t9105_i < t9104_n; t9105_i++) {
-			EventModelingLane lane = t9103_l[t9105_i];
+		List<EventModelingLane> t8969_l = lanes;
+		int t8970_n = t8969_l.length;
+		for (int t8971_i = 0; t8971_i < t8970_n; t8971_i++) {
+			EventModelingLane lane = t8969_l[t8971_i];
 			{
 				ids.add(EventModelingAnimation.laneId(taken, lane.label));
 			}
@@ -29,10 +29,10 @@ abstract final class EventModelingAnimation {
 	static List<String> drawingLaneIds(List<EventModelingLaneDrawing> lanes) {
 		Set<String> taken = <String>{};
 		List<String> ids = <String>[];
-		List<EventModelingLaneDrawing> t9106_l = lanes;
-		int t9107_n = t9106_l.length;
-		for (int t9108_i = 0; t9108_i < t9107_n; t9108_i++) {
-			EventModelingLaneDrawing lane = t9106_l[t9108_i];
+		List<EventModelingLaneDrawing> t8972_l = lanes;
+		int t8973_n = t8972_l.length;
+		for (int t8974_i = 0; t8974_i < t8973_n; t8974_i++) {
+			EventModelingLaneDrawing lane = t8972_l[t8974_i];
 			{
 				ids.add(EventModelingAnimation.laneId(taken, lane.label));
 			}
@@ -55,10 +55,10 @@ abstract final class EventModelingAnimation {
 		EventModelingState state = EventModelingState.of(document);
 		List<EventModelingFrame> frames = document.frames;
 		List<ScopeElement> elements = <ScopeElement>[];
-		List<EventModelingFrame> t9109_l = frames;
-		int t9110_n = t9109_l.length;
-		for (int t9111_i = 0; t9111_i < t9110_n; t9111_i++) {
-			EventModelingFrame frame = t9109_l[t9111_i];
+		List<EventModelingFrame> t8975_l = frames;
+		int t8976_n = t8975_l.length;
+		for (int t8977_i = 0; t8977_i < t8976_n; t8977_i++) {
+			EventModelingFrame frame = t8975_l[t8977_i];
 			{
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(frame.name, 0), frame.name, frame.entityIdentifier, null, null, <String>[]));
 			}
@@ -87,15 +87,15 @@ abstract final class EventModelingAnimation {
 	static AnimationOrder order(AnimationScope scope) {
 		List<ScopeElement> edges = EventModelingAnimation.ofKind(scope, 2);
 		Map<String, ScopeElement> laneOf = <String, ScopeElement>{};
-		List<ScopeElement> t9112_l = EventModelingAnimation.ofKind(scope, 1);
-		int t9113_n = t9112_l.length;
-		for (int t9114_i = 0; t9114_i < t9113_n; t9114_i++) {
-			ScopeElement lane = t9112_l[t9114_i];
+		List<ScopeElement> t8978_l = EventModelingAnimation.ofKind(scope, 1);
+		int t8979_n = t8978_l.length;
+		for (int t8980_i = 0; t8980_i < t8979_n; t8980_i++) {
+			ScopeElement lane = t8978_l[t8980_i];
 			{
-				List<String> t9115_l = (scope.children[lane.element.id]) ?? (<String>[]);
-				int t9116_n = t9115_l.length;
-				for (int t9117_i = 0; t9117_i < t9116_n; t9117_i++) {
-					String member = t9115_l[t9117_i];
+				List<String> t8981_l = (scope.children[lane.element.id]) ?? (<String>[]);
+				int t8982_n = t8981_l.length;
+				for (int t8983_i = 0; t8983_i < t8982_n; t8983_i++) {
+					String member = t8981_l[t8983_i];
 					{
 						laneOf[member] = lane;
 					}
@@ -104,20 +104,20 @@ abstract final class EventModelingAnimation {
 		}
 		Set<String> shown = <String>{};
 		List<List<ScopeElement>> positions = <List<ScopeElement>>[];
-		List<ScopeElement> t9118_l = EventModelingAnimation.ofKind(scope, 0);
-		int t9119_n = t9118_l.length;
-		for (int t9120_i = 0; t9120_i < t9119_n; t9120_i++) {
-			ScopeElement frame = t9118_l[t9120_i];
+		List<ScopeElement> t8984_l = EventModelingAnimation.ofKind(scope, 0);
+		int t8985_n = t8984_l.length;
+		for (int t8986_i = 0; t8986_i < t8985_n; t8986_i++) {
+			ScopeElement frame = t8984_l[t8986_i];
 			{
 				List<ScopeElement> position = <ScopeElement>[frame];
 				List<ScopeElement?> lane = List<ScopeElement?>.filled(1, null);
 				if ((dictionaryTryGetValue<String, ScopeElement>(laneOf, frame.element.id, lane, null)) && shown.add(lane[0]!.element.id)) {
 					position.add(lane[0]!);
 				}
-				List<ScopeElement> t9121_l = edges;
-				int t9122_n = t9121_l.length;
-				for (int t9123_i = 0; t9123_i < t9122_n; t9123_i++) {
-					ScopeElement edge = t9121_l[t9123_i];
+				List<ScopeElement> t8987_l = edges;
+				int t8988_n = t8987_l.length;
+				for (int t8989_i = 0; t8989_i < t8988_n; t8989_i++) {
+					ScopeElement edge = t8987_l[t8989_i];
 					{
 						if (edge.to == frame.element.id) {
 							position.add(edge);
@@ -132,10 +132,10 @@ abstract final class EventModelingAnimation {
 
 	static List<ScopeElement> ofKind(AnimationScope scope, int kind) {
 		List<ScopeElement> found = <ScopeElement>[];
-		List<ScopeElement> t9124_l = scope.elements;
-		int t9125_n = t9124_l.length;
-		for (int t9126_i = 0; t9126_i < t9125_n; t9126_i++) {
-			ScopeElement element = t9124_l[t9126_i];
+		List<ScopeElement> t8990_l = scope.elements;
+		int t8991_n = t8990_l.length;
+		for (int t8992_i = 0; t8992_i < t8991_n; t8992_i++) {
+			ScopeElement element = t8990_l[t8992_i];
 			{
 				if (element.element.kind == kind) {
 					found.add(element);
@@ -147,13 +147,13 @@ abstract final class EventModelingAnimation {
 
 	static AnimationTarget target(EventModelingLayout layout, AnimationElement element) {
 		EventModelingBoxDrawing? box = null;
-		int t9127_s = element.kind;
-		EventModelingRelationDrawing? t9128_p;
-		if ((t9127_s == 2) && ((t9128_p = EventModelingAnimation.relation(layout, element.id)) != null)) {
-			return AnimationTarget.ofStringStringStringDouble(null, layout.relationStroke, EventModelingAnimation.pathData(t9128_p!), 1.0);
-		} else if ((t9127_s == 0) && ((box = EventModelingAnimation.box(layout, element.id)) != null)) {
+		int t8993_s = element.kind;
+		EventModelingRelationDrawing? t8994_p;
+		if ((t8993_s == 2) && ((t8994_p = EventModelingAnimation.relation(layout, element.id)) != null)) {
+			return AnimationTarget.ofStringStringStringDouble(null, layout.relationStroke, EventModelingAnimation.pathData(t8994_p!), 1.0);
+		} else if ((t8993_s == 0) && ((box = EventModelingAnimation.box(layout, element.id)) != null)) {
 			return AnimationTarget.ofStringStringStringDouble(box!.fill, box!.stroke, null, 1.0);
-		} else if (t9127_s == 1) {
+		} else if (t8993_s == 1) {
 			return AnimationTarget.ofStringStringStringDouble(layout.laneFill, layout.laneStroke, null, 1.0);
 		} else {
 			return AnimationTarget();
@@ -162,17 +162,17 @@ abstract final class EventModelingAnimation {
 
 	static AttentionPlace? place(EventModelingLayout layout, AnimationElement element) {
 		EventModelingBoxDrawing? box = null;
-		int t9130_s = element.kind;
-		EventModelingRelationDrawing? t9131_p;
-		if ((t9130_s == 2) && ((t9131_p = EventModelingAnimation.relation(layout, element.id)) != null)) {
-			double x = (t9131_p!.x1 + t9131_p!.x2) / 2.0;
-			double y = (t9131_p!.y1 + t9131_p!.y2) / 2.0;
-			ShapeBounds line = ShapeBounds.ofDoubleDoubleDoubleDouble(math.min(t9131_p!.x1, t9131_p!.x2), math.min(t9131_p!.y1, t9131_p!.y2), math.max(t9131_p!.x1, t9131_p!.x2), math.max(t9131_p!.y1, t9131_p!.y2));
+		int t8996_s = element.kind;
+		EventModelingRelationDrawing? t8997_p;
+		if ((t8996_s == 2) && ((t8997_p = EventModelingAnimation.relation(layout, element.id)) != null)) {
+			double x = (t8997_p!.x1 + t8997_p!.x2) / 2.0;
+			double y = (t8997_p!.y1 + t8997_p!.y2) / 2.0;
+			ShapeBounds line = ShapeBounds.ofDoubleDoubleDoubleDouble(math.min(t8997_p!.x1, t8997_p!.x2), math.min(t8997_p!.y1, t8997_p!.y2), math.max(t8997_p!.x1, t8997_p!.x2), math.max(t8997_p!.y1, t8997_p!.y2));
 			return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(line, ShapeBounds.ofDoubleDoubleDoubleDouble(x, y, x, y), null);
-		} else if ((t9130_s == 0) && ((box = EventModelingAnimation.box(layout, element.id)) != null)) {
+		} else if ((t8996_s == 0) && ((box = EventModelingAnimation.box(layout, element.id)) != null)) {
 			ShapeBounds bounds = EventModelingAnimation.bounds(box!);
 			return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(bounds, bounds, null);
-		} else if (t9130_s == 1) {
+		} else if (t8996_s == 1) {
 			List<String> ids = EventModelingAnimation.drawingLaneIds(layout.lanes);
 			int index = ids.indexOf(element.id);
 			if (index < 0) {
@@ -203,10 +203,10 @@ abstract final class EventModelingAnimation {
 	}
 
 	static EventModelingBoxDrawing? box(EventModelingLayout layout, String name) {
-		List<EventModelingBoxDrawing> t9133_l = layout.boxes;
-		int t9134_n = t9133_l.length;
-		for (int t9135_i = 0; t9135_i < t9134_n; t9135_i++) {
-			EventModelingBoxDrawing box = t9133_l[t9135_i];
+		List<EventModelingBoxDrawing> t8999_l = layout.boxes;
+		int t9000_n = t8999_l.length;
+		for (int t9001_i = 0; t9001_i < t9000_n; t9001_i++) {
+			EventModelingBoxDrawing box = t8999_l[t9001_i];
 			{
 				if (box.name == name) {
 					return box;

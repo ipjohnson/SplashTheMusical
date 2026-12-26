@@ -16,10 +16,10 @@ abstract final class EventModelingWriter {
 		}
 		StringBuffer body = StringBuffer();
 		(body..write("eventmodeling\n" ?? ""));
-		List<String> t9348_l = document.entities;
-		int t9349_n = t9348_l.length;
-		for (int t9350_i = 0; t9350_i < t9349_n; t9350_i++) {
-			String entity = t9348_l[t9350_i];
+		List<String> t9214_l = document.entities;
+		int t9215_n = t9214_l.length;
+		for (int t9216_i = 0; t9216_i < t9215_n; t9216_i++) {
+			String entity = t9214_l[t9216_i];
 			{
 				if (entity == null) {
 					throw ArgumentError("ArgumentNullException: document");
@@ -27,18 +27,18 @@ abstract final class EventModelingWriter {
 				(((((((body..write("    " ?? "")))..write("entity " ?? "")))..write(entity ?? "")))..writeCharCode(10));
 			}
 		}
-		List<EventModelingFrame> t9351_l = document.frames;
-		int t9352_n = t9351_l.length;
-		for (int t9353_i = 0; t9353_i < t9352_n; t9353_i++) {
-			EventModelingFrame frame = t9351_l[t9353_i];
+		List<EventModelingFrame> t9217_l = document.frames;
+		int t9218_n = t9217_l.length;
+		for (int t9219_i = 0; t9219_i < t9218_n; t9219_i++) {
+			EventModelingFrame frame = t9217_l[t9219_i];
 			{
 				EventModelingWriter.writeFrame(body, frame);
 			}
 		}
-		List<EventModelingData> t9354_l = document.data;
-		int t9355_n = t9354_l.length;
-		for (int t9356_i = 0; t9356_i < t9355_n; t9356_i++) {
-			EventModelingData data = t9354_l[t9356_i];
+		List<EventModelingData> t9220_l = document.data;
+		int t9221_n = t9220_l.length;
+		for (int t9222_i = 0; t9222_i < t9221_n; t9222_i++) {
+			EventModelingData data = t9220_l[t9222_i];
 			{
 				if (data == null) {
 					throw ArgumentError("ArgumentNullException: document");
@@ -47,10 +47,10 @@ abstract final class EventModelingWriter {
 				EventModelingWriter.writeBlock(body, data.dataType, data.block);
 			}
 		}
-		List<EventModelingNote> t9357_l = document.notes;
-		int t9358_n = t9357_l.length;
-		for (int t9359_i = 0; t9359_i < t9358_n; t9359_i++) {
-			EventModelingNote note = t9357_l[t9359_i];
+		List<EventModelingNote> t9223_l = document.notes;
+		int t9224_n = t9223_l.length;
+		for (int t9225_i = 0; t9225_i < t9224_n; t9225_i++) {
+			EventModelingNote note = t9223_l[t9225_i];
 			{
 				if (note == null) {
 					throw ArgumentError("ArgumentNullException: document");
@@ -59,10 +59,10 @@ abstract final class EventModelingWriter {
 				EventModelingWriter.writeBlock(body, note.dataType, note.block);
 			}
 		}
-		List<EventModelingGwt> t9360_l = document.gwts;
-		int t9361_n = t9360_l.length;
-		for (int t9362_i = 0; t9362_i < t9361_n; t9362_i++) {
-			EventModelingGwt gwt = t9360_l[t9362_i];
+		List<EventModelingGwt> t9226_l = document.gwts;
+		int t9227_n = t9226_l.length;
+		for (int t9228_i = 0; t9228_i < t9227_n; t9228_i++) {
+			EventModelingGwt gwt = t9226_l[t9228_i];
 			{
 				if (gwt == null) {
 					throw ArgumentError("ArgumentNullException: document");
@@ -90,10 +90,10 @@ abstract final class EventModelingWriter {
 			throw ArgumentError("ArgumentNullException: frame");
 		}
 		(((((((((((body..write("    " ?? "")))..write(((frame.kind == 1) ? "rf " : "tf ") ?? "")))..write(frame.name ?? "")))..writeCharCode(32))..write(EventModelingLexer.entityTypeName(frame.entityType) ?? "")))..writeCharCode(32))..write(frame.entityIdentifier ?? ""));
-		List<String> t9363_l = frame.sourceFrames;
-		int t9364_n = t9363_l.length;
-		for (int t9365_i = 0; t9365_i < t9364_n; t9365_i++) {
-			String source = t9363_l[t9365_i];
+		List<String> t9229_l = frame.sourceFrames;
+		int t9230_n = t9229_l.length;
+		for (int t9231_i = 0; t9231_i < t9230_n; t9231_i++) {
+			String source = t9229_l[t9231_i];
 			{
 				if (source == null) {
 					throw ArgumentError("ArgumentNullException: frame");
@@ -105,9 +105,9 @@ abstract final class EventModelingWriter {
 		if ((reference = frame.dataReference) != null) {
 			(((((body..write(" [[" ?? "")))..write(reference! ?? "")))..write("]]" ?? ""));
 		}
-		int? t9367_p;
-		if ((t9367_p = frame.dataType) != null) {
-			(((((body..write(" `" ?? "")))..write(EventModelingLexer.dataTypeName(t9367_p!) ?? "")))..writeCharCode(96));
+		int? t9233_p;
+		if ((t9233_p = frame.dataType) != null) {
+			(((((body..write(" `" ?? "")))..write(EventModelingLexer.dataTypeName(t9233_p!) ?? "")))..writeCharCode(96));
 		}
 		String? inline = null;
 		if ((inline = frame.dataInline) != null) {
@@ -128,10 +128,10 @@ abstract final class EventModelingWriter {
 
 	static void writeGwtStatements(StringBuffer body, String keyword, List<EventModelingGwtStatement> statements) {
 		(((((((body..write("    " ?? "")))..write("    " ?? "")))..write(keyword ?? "")))..writeCharCode(10));
-		List<EventModelingGwtStatement> t9369_l = statements;
-		int t9370_n = t9369_l.length;
-		for (int t9371_i = 0; t9371_i < t9370_n; t9371_i++) {
-			EventModelingGwtStatement statement = t9369_l[t9371_i];
+		List<EventModelingGwtStatement> t9235_l = statements;
+		int t9236_n = t9235_l.length;
+		for (int t9237_i = 0; t9237_i < t9236_n; t9237_i++) {
+			EventModelingGwtStatement statement = t9235_l[t9237_i];
 			{
 				if (statement == null) {
 					throw ArgumentError("ArgumentNullException: statements");
@@ -142,11 +142,11 @@ abstract final class EventModelingWriter {
 	}
 
 	static bool sameEventModelingDocumentEventModelingDocument(EventModelingDocument written, EventModelingDocument read) {
-		return (((EventModelingWriter.sameListListFunc<String>(written.entities, read.entities, (String t9372_v, String t9373_v) => t9372_v == t9373_v) && EventModelingWriter.sameListListFunc<EventModelingFrame>(written.frames, read.frames, EventModelingWriter.sameEventModelingFrameEventModelingFrame)) && EventModelingWriter.sameListListFunc<EventModelingData>(written.data, read.data, (EventModelingData a, EventModelingData b) => ((a.name == b.name) && EventModelingWriter.sameDataType(a.dataType, b.dataType)) && (a.block == b.block))) && EventModelingWriter.sameListListFunc<EventModelingNote>(written.notes, read.notes, (EventModelingNote a, EventModelingNote b) => ((a.frame == b.frame) && EventModelingWriter.sameDataType(a.dataType, b.dataType)) && (a.block == b.block))) && EventModelingWriter.sameListListFunc<EventModelingGwt>(written.gwts, read.gwts, (EventModelingGwt a, EventModelingGwt b) => (((a.frame == b.frame) && EventModelingWriter.sameListListFunc<EventModelingGwtStatement>(a.given, b.given, EventModelingWriter.sameEventModelingGwtStatementEventModelingGwtStatement)) && EventModelingWriter.sameListListFunc<EventModelingGwtStatement>(a.when, b.when, EventModelingWriter.sameEventModelingGwtStatementEventModelingGwtStatement)) && EventModelingWriter.sameListListFunc<EventModelingGwtStatement>(a.then, b.then, EventModelingWriter.sameEventModelingGwtStatementEventModelingGwtStatement));
+		return (((EventModelingWriter.sameListListFunc<String>(written.entities, read.entities, (String t9238_v, String t9239_v) => t9238_v == t9239_v) && EventModelingWriter.sameListListFunc<EventModelingFrame>(written.frames, read.frames, EventModelingWriter.sameEventModelingFrameEventModelingFrame)) && EventModelingWriter.sameListListFunc<EventModelingData>(written.data, read.data, (EventModelingData a, EventModelingData b) => ((a.name == b.name) && EventModelingWriter.sameDataType(a.dataType, b.dataType)) && (a.block == b.block))) && EventModelingWriter.sameListListFunc<EventModelingNote>(written.notes, read.notes, (EventModelingNote a, EventModelingNote b) => ((a.frame == b.frame) && EventModelingWriter.sameDataType(a.dataType, b.dataType)) && (a.block == b.block))) && EventModelingWriter.sameListListFunc<EventModelingGwt>(written.gwts, read.gwts, (EventModelingGwt a, EventModelingGwt b) => (((a.frame == b.frame) && EventModelingWriter.sameListListFunc<EventModelingGwtStatement>(a.given, b.given, EventModelingWriter.sameEventModelingGwtStatementEventModelingGwtStatement)) && EventModelingWriter.sameListListFunc<EventModelingGwtStatement>(a.when, b.when, EventModelingWriter.sameEventModelingGwtStatementEventModelingGwtStatement)) && EventModelingWriter.sameListListFunc<EventModelingGwtStatement>(a.then, b.then, EventModelingWriter.sameEventModelingGwtStatementEventModelingGwtStatement));
 	}
 
 	static bool sameEventModelingFrameEventModelingFrame(EventModelingFrame a, EventModelingFrame b) {
-		return (((((((a.kind == b.kind) && (a.name == b.name)) && (a.entityType == b.entityType)) && (a.entityIdentifier == b.entityIdentifier)) && EventModelingWriter.sameListListFunc<String>(a.sourceFrames, b.sourceFrames, (String t9374_v, String t9375_v) => t9374_v == t9375_v)) && (a.dataReference == b.dataReference)) && EventModelingWriter.sameDataType(a.dataType, b.dataType)) && (a.dataInline == b.dataInline);
+		return (((((((a.kind == b.kind) && (a.name == b.name)) && (a.entityType == b.entityType)) && (a.entityIdentifier == b.entityIdentifier)) && EventModelingWriter.sameListListFunc<String>(a.sourceFrames, b.sourceFrames, (String t9240_v, String t9241_v) => t9240_v == t9241_v)) && (a.dataReference == b.dataReference)) && EventModelingWriter.sameDataType(a.dataType, b.dataType)) && (a.dataInline == b.dataInline);
 	}
 
 	static bool sameDataType(int? a, int? b) {

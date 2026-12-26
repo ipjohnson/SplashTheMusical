@@ -42,17 +42,17 @@ final class UsecaseToken {
 	}
 
 	bool get isWord {
-		int t16616_p;
-		return (((t16616_p = this.kind) >= 9) && (t16616_p <= 28)) || (t16616_p == 53);
+		int t16783_p;
+		return (((t16783_p = this.kind) >= 9) && (t16783_p <= 28)) || (t16783_p == 53);
 	}
 
 	bool get isLabelText {
-		int t16617_p = 0;
-		return this.isWord || ((((((((((((((t16617_p = this.kind) == 54) || (t16617_p == 41)) || (t16617_p == 48)) || (t16617_p == 49)) || (t16617_p == 50)) || (t16617_p == 52)) || (t16617_p == 55)) || (t16617_p == 56)) || (t16617_p == 57)) || (t16617_p == 58)) || (t16617_p == 59)) || (t16617_p == 60)) || (t16617_p == 61));
+		int t16784_p = 0;
+		return this.isWord || ((((((((((((((t16784_p = this.kind) == 54) || (t16784_p == 41)) || (t16784_p == 48)) || (t16784_p == 49)) || (t16784_p == 50)) || (t16784_p == 52)) || (t16784_p == 55)) || (t16784_p == 56)) || (t16784_p == 57)) || (t16784_p == 58)) || (t16784_p == 59)) || (t16784_p == 60)) || (t16784_p == 61));
 	}
 
 	bool get isLabel {
-		int t16618_p = 0;
-		return this.isLabelText || (((t16618_p = this.kind) == 51) || (t16618_p == 2));
+		int t16785_p = 0;
+		return this.isLabelText || (((t16785_p = this.kind) == 51) || (t16785_p == 2));
 	}
 }

@@ -12,7 +12,7 @@ import 'package:splash_the_musical_icons/splash_the_musical_icons.dart';
 final class _Marked implements IIconProvider {
   @override
   MermaidIcon? getIcon(String name) => name == 'logos:aws'
-      ? MermaidIcon.ofStringDoubleDoubleDoubleDoubleIntBoolBool('<rect width="1" height="1"/>', 1, 1, 0, 0, 0, false, false)
+      ? mermaidIcon('<rect width="1" height="1"/>', width: 1, height: 1)
       : null;
 }
 

@@ -30,11 +30,11 @@ abstract final class AnimationEndings {
 		if (index == 0) {
 			return animation!;
 		}
-		DiagramAnimation t3128_new = animation!.endings[index].animation.copy();
-		t3128_new.endings = animation!.endings;
-		t3128_new.problems = animation!.problems;
-		t3128_new.playing = index;
-		return t3128_new;
+		DiagramAnimation t3129_new = animation!.endings[index].animation.copy();
+		t3129_new.endings = animation!.endings;
+		t3129_new.problems = animation!.problems;
+		t3129_new.playing = index;
+		return t3129_new;
 	}
 
 	static List<(int, DiagramAnimation)> others(DiagramAnimation played) {

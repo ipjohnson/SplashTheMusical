@@ -29,10 +29,10 @@ abstract final class AccessibilityReader {
 			int lineEnd = CharSpan.indexOfAnyCharSpanCharChar(source_a, source_o + start, source_n - start, 13, 10);
 			end = next = (lineEnd < 0) ? source_n : (start + lineEnd);
 		}
-		int t20209_p = CharSpan.trimCharSpan(source_a, source_o + start, end - start);
-		int t20210_o = t20209_p ~/ 67108864;
-		int t20211_n = t20209_p % 67108864;
-		String text = String.fromCharCodes(source_a, t20210_o, t20210_o + t20211_n);
+		int t20961_p = CharSpan.trimCharSpan(source_a, source_o + start, end - start);
+		int t20962_o = t20961_p ~/ 67108864;
+		int t20963_n = t20961_p % 67108864;
+		String text = String.fromCharCodes(source_a, t20962_o, t20962_o + t20963_n);
 		if (isTitle) {
 			document.accessibilityTitle = text;
 		} else {

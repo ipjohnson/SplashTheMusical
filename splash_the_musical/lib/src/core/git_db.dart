@@ -35,11 +35,11 @@ final class GitDb {
 	}
 
 	(List<GitDbCommit?>, int, int) get commits {
-		int t12176_p = this._commits.asSpan();
-		List<GitDbCommit?> t12173_a = this._commits._items ?? (const <GitDbCommit?>[]);
-		int t12174_o = t12176_p ~/ 67108864;
-		int t12175_n = t12176_p % 67108864;
-		return (t12173_a, t12174_o, t12175_n);
+		int t12069_p = this._commits.asSpan();
+		List<GitDbCommit?> t12066_a = this._commits._items ?? (const <GitDbCommit?>[]);
+		int t12067_o = t12069_p ~/ 67108864;
+		int t12068_n = t12069_p % 67108864;
+		return (t12066_a, t12067_o, t12068_n);
 	}
 
 	int get branchCount {
@@ -81,8 +81,8 @@ final class GitDb {
 
 	String? commit(GitCommit commit, int index) {
 		String id = (commit.id == null) ? "" : FlowchartLabels.sanitizedString(commit.id!);
-		int? t12177_s;
-		int kind = (((t12177_s = commit.type) != null) && (t12177_s! == 1)) ? 1 : (((t12177_s != null) && (t12177_s! == 2)) ? 2 : 0);
+		int? t12070_s;
+		int kind = (((t12070_s = commit.type) != null) && (t12070_s! == 1)) ? 1 : (((t12070_s != null) && (t12070_s! == 2)) ? 2 : 0);
 		this.add(index, kind, id, this._heads.getItem(this._current), -2147483648);
 		return null;
 	}
@@ -112,8 +112,8 @@ final class GitDb {
 		String other = FlowchartLabels.sanitizedString(merge.branch);
 		String? given = null;
 		String id = (((given = merge.id) != null) && (given!.length > 0)) ? FlowchartLabels.sanitizedString(given!) : "";
-		int t12180_p;
-		int current = (((identical(t12180_p = this._heads.getItem(this._current), t12180_p)) || true) && (t12180_p != (-2147483648))) ? this.resolve(t12180_p) : (-1);
+		int t12073_p;
+		int current = (((identical(t12073_p = this._heads.getItem(this._current), t12073_p)) || true) && (t12073_p != (-2147483648))) ? this.resolve(t12073_p) : (-1);
 		Int32List otherBranch = Int32List(1);
 		bool exists = this._branches.tryGetIndex(chars(other), 0, other.length, otherBranch);
 		int otherHead = exists ? this._heads.getItem(otherBranch[0]) : (-2147483648);

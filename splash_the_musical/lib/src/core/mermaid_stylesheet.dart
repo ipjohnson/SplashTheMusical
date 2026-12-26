@@ -128,18 +128,18 @@ abstract final class MermaidStylesheet {
 			return;
 		}
 		List<String?> elements = (config.htmlLabels ?? (config.flowchart.htmlLabels ?? true)) ? (<String?>["> *", "span"]) : (<String?>["rect", "polygon", "ellipse", "circle", "path"]);
-		List<StyleClass> t21058_l = classes;
-		int t21059_n = t21058_l.length;
-		for (int t21060_i = 0; t21060_i < t21059_n; t21060_i++) {
-			StyleClass styleClass = t21058_l[t21060_i];
+		List<StyleClass> t22004_l = classes;
+		int t22005_n = t22004_l.length;
+		for (int t22006_i = 0; t22006_i < t22005_n; t22006_i++) {
+			StyleClass styleClass = t22004_l[t22006_i];
 			{
 				if (styleClass.styles.length > 0) {
 					List<CssDeclaration?> declarations = MermaidStylesheet.important(styleClass.styles, false);
-					List<String?> t21061_a = elements;
-					int t21062_o = 0;
-					int t21063_n = elements.length;
-					for (int t21064_i = 0; t21064_i < t21063_n; t21064_i++) {
-						String element = t21061_a[t21062_o + t21064_i]!;
+					List<String?> t22007_a = elements;
+					int t22008_o = 0;
+					int t22009_n = elements.length;
+					for (int t22010_i = 0; t22010_i < t22009_n; t22010_i++) {
+						String element = t22007_a[t22008_o + t22010_i]!;
 						{
 							List<CssSelector?> selector = List<CssSelector?>.filled(1, null);
 							if (CssSelector.tryClass(styleClass.id, element, selector)) {
@@ -150,8 +150,8 @@ abstract final class MermaidStylesheet {
 				}
 				List<CssSelector?> tspan = List<CssSelector?>.filled(1, null);
 				if ((styleClass.textStyles.length > 0) && CssSelector.tryClass(styleClass.id, "tspan", tspan)) {
-					List<CssDeclaration?> t21065_a = MermaidStylesheet.important(styleClass.textStyles, true);
-					rules.add(CssStyleRule.ofCssSelectorCssDeclarationSpan(tspan[0]!, t21065_a, 0, t21065_a.length));
+					List<CssDeclaration?> t22011_a = MermaidStylesheet.important(styleClass.textStyles, true);
+					rules.add(CssStyleRule.ofCssSelectorCssDeclarationSpan(tspan[0]!, t22011_a, 0, t22011_a.length));
 				}
 			}
 		}
@@ -162,8 +162,8 @@ abstract final class MermaidStylesheet {
 		for (int i = 0; i < styles.length; i++) {
 			String style = styles[i];
 			int color = toFill ? style.indexOf("color") : (-1);
-			Uint16List t21066_a = chars((color < 0) ? style : "${style.substring(0, 0 + color)}fill${style.substring(color + 5)}");
-			declarations[i] = CssDeclaration.fromSource(t21066_a, 0, t21066_a.length, true);
+			Uint16List t22012_a = chars((color < 0) ? style : "${style.substring(0, 0 + color)}fill${style.substring(color + 5)}");
+			declarations[i] = CssDeclaration.fromSource(t22012_a, 0, t22012_a.length, true);
 		}
 		return declarations;
 	}

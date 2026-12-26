@@ -23,10 +23,10 @@ final class StrictStyler {
 		if ((collection = this._policy.allowedClasses) != null) {
 			return collection!.contains(className);
 		}
-		List<String> t15653_l = this._policy.allowedClasses;
-		int t15654_n = t15653_l.length;
-		for (int t15655_i = 0; t15655_i < t15654_n; t15655_i++) {
-			String allowed = t15653_l[t15655_i];
+		List<String> t15822_l = this._policy.allowedClasses;
+		int t15823_n = t15822_l.length;
+		for (int t15824_i = 0; t15824_i < t15823_n; t15824_i++) {
+			String allowed = t15822_l[t15824_i];
 			{
 				if (allowed == className) {
 					return true;
@@ -53,10 +53,10 @@ final class StrictStyler {
 			return classes;
 		}
 		List<String> kept = <String>[];
-		List<String> t15656_l = classes!;
-		int t15657_n = t15656_l.length;
-		for (int t15658_i = 0; t15658_i < t15657_n; t15658_i++) {
-			String className = t15656_l[t15658_i];
+		List<String> t15825_l = classes!;
+		int t15826_n = t15825_l.length;
+		for (int t15827_i = 0; t15827_i < t15826_n; t15827_i++) {
+			String className = t15825_l[t15827_i];
 			{
 				if (this.allows(className)) {
 					kept.add(className);

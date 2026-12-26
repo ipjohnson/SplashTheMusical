@@ -39,21 +39,21 @@ final class RadarDiagramConfig {
 
 	static RadarDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		RadarDiagramConfig t6005_new = RadarDiagramConfig();
-		t6005_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6005_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6005_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6005_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6005_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6005_new.width = ConfigValues.readNumber(mapping.getItem("width"));
-		t6005_new.height = ConfigValues.readNumber(mapping.getItem("height"));
-		t6005_new.marginTop = ConfigValues.readNumber(mapping.getItem("marginTop"));
-		t6005_new.marginRight = ConfigValues.readNumber(mapping.getItem("marginRight"));
-		t6005_new.marginBottom = ConfigValues.readNumber(mapping.getItem("marginBottom"));
-		t6005_new.marginLeft = ConfigValues.readNumber(mapping.getItem("marginLeft"));
-		t6005_new.axisScaleFactor = ConfigValues.readNumber(mapping.getItem("axisScaleFactor"));
-		t6005_new.axisLabelFactor = ConfigValues.readNumber(mapping.getItem("axisLabelFactor"));
-		t6005_new.curveTension = ConfigValues.readNumber(mapping.getItem("curveTension"));
-		return t6005_new;
+		RadarDiagramConfig t6045_new = RadarDiagramConfig();
+		t6045_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6045_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6045_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6045_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6045_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6045_new.width = ConfigValues.readNumber(mapping.getItem("width"));
+		t6045_new.height = ConfigValues.readNumber(mapping.getItem("height"));
+		t6045_new.marginTop = ConfigValues.readNumber(mapping.getItem("marginTop"));
+		t6045_new.marginRight = ConfigValues.readNumber(mapping.getItem("marginRight"));
+		t6045_new.marginBottom = ConfigValues.readNumber(mapping.getItem("marginBottom"));
+		t6045_new.marginLeft = ConfigValues.readNumber(mapping.getItem("marginLeft"));
+		t6045_new.axisScaleFactor = ConfigValues.readNumber(mapping.getItem("axisScaleFactor"));
+		t6045_new.axisLabelFactor = ConfigValues.readNumber(mapping.getItem("axisLabelFactor"));
+		t6045_new.curveTension = ConfigValues.readNumber(mapping.getItem("curveTension"));
+		return t6045_new;
 	}
 }

@@ -10,25 +10,25 @@ final class PacketBuilder {
 	}
 
 	PacketBuilder blockDoubleDoubleString(double start, double end, String label) {
-		PacketBlock t13248_new = PacketBlock();
-		t13248_new.start = start;
-		t13248_new.end = end;
-		t13248_new.label = label;
-		return this.add(t13248_new);
+		PacketBlock t13393_new = PacketBlock();
+		t13393_new.start = start;
+		t13393_new.end = end;
+		t13393_new.label = label;
+		return this.add(t13393_new);
 	}
 
 	PacketBuilder blockDoubleString(double bit, String label) {
-		PacketBlock t13249_new = PacketBlock();
-		t13249_new.start = bit;
-		t13249_new.label = label;
-		return this.add(t13249_new);
+		PacketBlock t13394_new = PacketBlock();
+		t13394_new.start = bit;
+		t13394_new.label = label;
+		return this.add(t13394_new);
 	}
 
 	PacketBuilder bits(double bits, String label) {
-		PacketBlock t13250_new = PacketBlock();
-		t13250_new.bits = bits;
-		t13250_new.label = label;
-		return this.add(t13250_new);
+		PacketBlock t13395_new = PacketBlock();
+		t13395_new.bits = bits;
+		t13395_new.label = label;
+		return this.add(t13395_new);
 	}
 
 	PacketDocument build() {
@@ -36,8 +36,8 @@ final class PacketBuilder {
 	}
 
 	PacketBuilder add(PacketBlock block) {
-		String t13251_b = block.label;
-		if (t13251_b == null) {
+		String t13396_b = block.label;
+		if (t13396_b == null) {
 			throw ArgumentError("ArgumentNullException: label");
 		}
 		this._document.blocks.add(block);

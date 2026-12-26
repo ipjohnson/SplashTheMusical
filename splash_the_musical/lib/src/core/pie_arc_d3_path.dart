@@ -61,10 +61,10 @@ final class PieArcD3Path {
 		double dy = r * JsMath.sin(a0);
 		int cw = ccw ? 0 : 1;
 		double da = ccw ? (a0 - a1) : (a1 - a0);
-		double? t13369_p;
-		if ((t13369_p = this._x1) == null) {
+		double? t13538_p;
+		if ((t13538_p = this._x1) == null) {
 			this.command(77, dx, dy);
-		} else if (((t13369_p! - dx).abs() > 1E-06) || ((this._y1 - dy).abs() > 1E-06)) {
+		} else if (((t13538_p! - dx).abs() > 1E-06) || ((this._y1 - dy).abs() > 1E-06)) {
 			this.command(76, dx, dy);
 		}
 		if (r == 0.0) {

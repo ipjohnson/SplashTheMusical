@@ -31,10 +31,10 @@ abstract final class ConfigValues {
 	static void addOrderedDictionaryStringIReadOnlyList(Map<String, MermaidValue> entries, String key, List<String>? value) {
 		if (value != null) {
 			List<MermaidValue> items = <MermaidValue>[];
-			List<String> t5950_l = value!;
-			int t5951_n = t5950_l.length;
-			for (int t5952_i = 0; t5952_i < t5951_n; t5952_i++) {
-				String item = t5950_l[t5952_i];
+			List<String> t5978_l = value!;
+			int t5979_n = t5978_l.length;
+			for (int t5980_i = 0; t5980_i < t5979_n; t5980_i++) {
+				String item = t5978_l[t5980_i];
 				{
 					items.add(MermaidValue.fromString(item));
 				}

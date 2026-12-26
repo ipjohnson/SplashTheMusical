@@ -18,8 +18,8 @@ abstract final class MindmapWriter {
 		(output..write("mindmap\n" ?? ""));
 		MindmapNode? root = null;
 		if ((root = document.root) != null) {
-			int? t13216_p;
-			if (!(((t13216_p = root!.level) == null) || ((t13216_p != null) && (t13216_p! == 0)))) {
+			int? t13109_p;
+			if (!(((t13109_p = root!.level) == null) || ((t13109_p != null) && (t13109_p! == 0)))) {
 				throw ArgumentError("ArgumentException");
 			}
 			MindmapWriter.writeTree(root!, output);
@@ -34,11 +34,11 @@ abstract final class MindmapWriter {
 		stack_.push((root, 0, 0, 2147483647));
 		List<(MindmapNode, int, int, int)?> frame = List<(MindmapNode, int, int, int)?>.filled(1, null);
 		while (stack_.tryPop(frame, null)) {
-			(MindmapNode, int, int, int) t13217_t = frame[0]!;
-			MindmapNode? node = t13217_t.$1;
-			int level = t13217_t.$2;
-			int child = t13217_t.$3;
-			int previous = t13217_t.$4;
+			(MindmapNode, int, int, int) t13110_t = frame[0]!;
+			MindmapNode? node = t13110_t.$1;
+			int level = t13110_t.$2;
+			int child = t13110_t.$3;
+			int previous = t13110_t.$4;
 			if (child == node!.children.length) {
 				continue;
 			}
@@ -92,10 +92,10 @@ abstract final class MindmapWriter {
 			}
 			(output..write(node.id ?? ""));
 		}
-		int t13220_s;
-		(String, String) t13221_t = ((t13220_s = node.shape) == 0) ? ("(-", "(-") : ((t13220_s == 1) ? ("(", ")") : ((t13220_s == 2) ? ("[", "]") : ((t13220_s == 3) ? ("((", "))") : ((t13220_s == 4) ? (")", "(") : ((t13220_s == 5) ? ("))", "((") : ((t13220_s == 6) ? ("{{", "}}") : (throw ArgumentError("ArgumentOutOfRangeException: node"))))))));
-		String? open = t13221_t.$1;
-		String? close = t13221_t.$2;
+		int t13113_s;
+		(String, String) t13114_t = ((t13113_s = node.shape) == 0) ? ("(-", "(-") : ((t13113_s == 1) ? ("(", ")") : ((t13113_s == 2) ? ("[", "]") : ((t13113_s == 3) ? ("((", "))") : ((t13113_s == 4) ? (")", "(") : ((t13113_s == 5) ? ("))", "((") : ((t13113_s == 6) ? ("{{", "}}") : (throw ArgumentError("ArgumentOutOfRangeException: node"))))))));
+		String? open = t13114_t.$1;
+		String? close = t13114_t.$2;
 		(output..write(open! ?? ""));
 		String label = node.label;
 		if (MindmapLexer.isBareDescription(chars(label), 0, label.length) && (!((label.codeUnitAt(0) == 45) && ((open! == "(") || ((label.length == 1) && (close!.codeUnitAt(0) == 41)))))) {
@@ -117,11 +117,11 @@ abstract final class MindmapWriter {
 		PooledChars restored = PooledChars.ofInt(text.length + 16);
 		try {
 			FlowchartText.prepare(chars(text), 0, text.length, prepared, false, false);
-			int t13226_p = prepared.asSpan();
-			Uint16List t13223_a = prepared._items ?? emptyU16;
-			int t13224_o = t13226_p ~/ 67108864;
-			int t13225_n = t13226_p % 67108864;
-			FlowchartText.restore(t13223_a, t13224_o, t13225_n, restored);
+			int t13119_p = prepared.asSpan();
+			Uint16List t13116_a = prepared._items ?? emptyU16;
+			int t13117_o = t13119_p ~/ 67108864;
+			int t13118_n = t13119_p % 67108864;
+			FlowchartText.restore(t13116_a, t13117_o, t13118_n, restored);
 			int read_p = restored.asSpan();
 			Uint16List read_a = restored._items ?? emptyU16;
 			int read_o = read_p ~/ 67108864;

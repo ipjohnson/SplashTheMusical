@@ -11,10 +11,10 @@ abstract final class RailroadRenderer {
 		if (svg == null) {
 			throw ArgumentError("ArgumentNullException: svg");
 		}
-		List<RailroadRuleDrawing> t14086_l = layout.rules;
-		int t14087_n = t14086_l.length;
-		for (int t14088_i = 0; t14088_i < t14087_n; t14088_i++) {
-			RailroadRuleDrawing rule = t14086_l[t14088_i];
+		List<RailroadRuleDrawing> t14255_l = layout.rules;
+		int t14256_n = t14255_l.length;
+		for (int t14257_i = 0; t14257_i < t14256_n; t14257_i++) {
+			RailroadRuleDrawing rule = t14255_l[t14257_i];
 			{
 				RailroadRendererDrawing drawing = RailroadRendererDrawing(svg, layout.cornerRadius, rule.owner, animation, ((scaled != null) && scaled!.contains(rule.owner)) ? RailroadAnimation.extent(rule, layout.font.size) : null);
 				svg.startElementString("g");
@@ -39,24 +39,24 @@ abstract final class RailroadRenderer {
 				double definitionEnd = rule.definitionX + rule.definition.width;
 				svg.startElementString("path");
 				svg.writeAttributeStringString("class", "railroad-line");
-				SvgValueHandler t14089_h = SvgValueHandler.ofIntIntSvgWriter(15, 8, svg);
-				t14089_h.appendLiteral("M ");
-				t14089_h.appendFormattedDouble(rule.startX + rule.markerRadius);
-				t14089_h.appendLiteral(" ");
-				t14089_h.appendFormattedDouble(rule.baselineY);
-				t14089_h.appendLiteral(" L ");
-				t14089_h.appendFormattedDouble(rule.definitionX);
-				t14089_h.appendLiteral(" ");
-				t14089_h.appendFormattedDouble(rule.baselineY);
-				t14089_h.appendLiteral(" M ");
-				t14089_h.appendFormattedDouble(definitionEnd);
-				t14089_h.appendLiteral(" ");
-				t14089_h.appendFormattedDouble(rule.baselineY);
-				t14089_h.appendLiteral(" L ");
-				t14089_h.appendFormattedDouble(rule.endX - rule.markerRadius);
-				t14089_h.appendLiteral(" ");
-				t14089_h.appendFormattedDouble(rule.baselineY);
-				svg.writeAttributeStringSvgValueHandler("d", t14089_h);
+				SvgValueHandler t14258_h = SvgValueHandler.ofIntIntSvgWriter(15, 8, svg);
+				t14258_h.appendLiteral("M ");
+				t14258_h.appendFormattedDouble(rule.startX + rule.markerRadius);
+				t14258_h.appendLiteral(" ");
+				t14258_h.appendFormattedDouble(rule.baselineY);
+				t14258_h.appendLiteral(" L ");
+				t14258_h.appendFormattedDouble(rule.definitionX);
+				t14258_h.appendLiteral(" ");
+				t14258_h.appendFormattedDouble(rule.baselineY);
+				t14258_h.appendLiteral(" M ");
+				t14258_h.appendFormattedDouble(definitionEnd);
+				t14258_h.appendLiteral(" ");
+				t14258_h.appendFormattedDouble(rule.baselineY);
+				t14258_h.appendLiteral(" L ");
+				t14258_h.appendFormattedDouble(rule.endX - rule.markerRadius);
+				t14258_h.appendLiteral(" ");
+				t14258_h.appendFormattedDouble(rule.baselineY);
+				svg.writeAttributeStringSvgValueHandler("d", t14258_h);
 				svg.endElement();
 				drawing.end(classed, 0.0, rule.y);
 				svg.endElement();
@@ -70,10 +70,10 @@ abstract final class RailroadRenderer {
 			return;
 		}
 		List<(String, ShapeBounds)> rings = <(String, ShapeBounds)>[];
-		List<RailroadRuleDrawing> t14090_l = layout.rules;
-		int t14091_n = t14090_l.length;
-		for (int t14092_i = 0; t14092_i < t14091_n; t14092_i++) {
-			RailroadRuleDrawing rule = t14090_l[t14092_i];
+		List<RailroadRuleDrawing> t14259_l = layout.rules;
+		int t14260_n = t14259_l.length;
+		for (int t14261_i = 0; t14261_i < t14260_n; t14261_i++) {
+			RailroadRuleDrawing rule = t14259_l[t14261_i];
 			{
 				rings.add((rule.owner, RailroadAnimation.nameBox(rule, layout.font.size)));
 			}
@@ -84,12 +84,12 @@ abstract final class RailroadRenderer {
 		}
 		svg.startElementSvgName(SvgName.G);
 		svg.writeAttributeSvgNameString(SvgName.Class, "stm-states");
-		List<(String, ShapeBounds)> t14093_l = rings;
-		int t14094_n = t14093_l.length;
-		for (int t14095_i = 0; t14095_i < t14094_n; t14095_i++) {
-			(String, ShapeBounds) t14096_e = t14093_l[t14095_i];
-			String id = t14096_e.$1;
-			ShapeBounds box = t14096_e.$2;
+		List<(String, ShapeBounds)> t14262_l = rings;
+		int t14263_n = t14262_l.length;
+		for (int t14264_i = 0; t14264_i < t14263_n; t14264_i++) {
+			(String, ShapeBounds) t14265_e = t14262_l[t14264_i];
+			String id = t14265_e.$1;
+			ShapeBounds box = t14265_e.$2;
 			{
 				states!.writeOn(svg, id!, (box.minX + box.maxX) / 2.0, (box.minY + box.maxY) / 2.0, box.width, box.height);
 			}
@@ -105,8 +105,8 @@ abstract final class RailroadRenderer {
 			x += item.x;
 			y += item.y;
 		}
-		int t14097_p;
-		if ((((t14097_p = item.kind) == 0) || (t14097_p == 1)) || (t14097_p == 2)) {
+		int t14266_p;
+		if ((((t14266_p = item.kind) == 0) || (t14266_p == 1)) || (t14266_p == 2)) {
 			svg.startElementString("rect");
 			svg.writeAttributeStringDouble("x", 0.0);
 			svg.writeAttributeStringDouble("y", 0.0);

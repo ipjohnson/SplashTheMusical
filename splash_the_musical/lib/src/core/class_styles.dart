@@ -53,18 +53,18 @@ abstract final class ClassStyles {
 		rules.add(ClassStyles.rule(<String?>[".relation"], <CssDeclaration?>[theme("stroke", "lineColor"), theme("stroke-width", "strokeWidth"), fixed_("fill", "none")], 0, 3));
 		rules.add(ClassStyles.rule(<String?>[".dashed-line"], <CssDeclaration?>[fixed_("stroke-dasharray", "3")], 0, 1));
 		rules.add(ClassStyles.rule(<String?>[".dotted-line"], <CssDeclaration?>[fixed_("stroke-dasharray", "1 2")], 0, 1));
-		List<String?> t8269_a = ClassStyles.Markers;
-		int t8270_o = 0;
-		int t8271_n = ClassStyles.Markers.length;
-		for (int t8272_i = 0; t8272_i < t8271_n; t8272_i++) {
-			String marker = t8269_a[t8270_o + t8272_i]!;
+		List<String?> t8321_a = ClassStyles.Markers;
+		int t8322_o = 0;
+		int t8323_n = ClassStyles.Markers.length;
+		for (int t8324_i = 0; t8324_i < t8323_n; t8324_i++) {
+			String marker = t8321_a[t8322_o + t8324_i]!;
 			{
 				CssDeclaration? fill = ((marker == "composition") || (marker == "dependency")) ? important("fill", "lineColor") : ((marker == "lollipop") ? important("fill", "mainBkg") : CssDeclaration.fromThemeStringStringBool("fill", "transparent", true));
-				List<String?> t8273_a = <String?>["Start", "End"];
-				int t8274_o = 0;
-				int t8275_n = 2;
-				for (int t8276_i = 0; t8276_i < t8275_n; t8276_i++) {
-					String end = t8273_a[t8274_o + t8276_i]!;
+				List<String?> t8325_a = <String?>["Start", "End"];
+				int t8326_o = 0;
+				int t8327_n = 2;
+				for (int t8328_i = 0; t8328_i < t8327_n; t8328_i++) {
+					String end = t8325_a[t8326_o + t8328_i]!;
 					{
 						String id = "#\u0001_classDiagram-${marker}${end}";
 						rules.add(ClassStyles.rule(<String?>[id, ".${marker}"], <CssDeclaration?>[fill, important("stroke", "lineColor"), fixed_("stroke-width", "1")], 0, 3));
@@ -114,10 +114,10 @@ abstract final class ClassStyles {
 	}
 
 	static bool isLookName(String name) {
-		String t8281_l = name;
-		int t8282_n = t8281_l.length;
-		for (int t8283_i = 0; t8283_i < t8282_n; t8283_i++) {
-			int c = t8281_l.codeUnitAt(t8283_i);
+		String t8333_l = name;
+		int t8334_n = t8333_l.length;
+		for (int t8335_i = 0; t8335_i < t8334_n; t8335_i++) {
+			int c = t8333_l.codeUnitAt(t8335_i);
 			{
 				if ((!CharIsAscii.isAsciiLetterOrDigit(c)) && (!((c == 95) || (c == 45)))) {
 					return false;

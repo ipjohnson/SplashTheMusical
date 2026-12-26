@@ -19,11 +19,11 @@ final class ResolvedAttributes {
 	}
 
 	(Uint16List, int, int) value(int index) {
-		int t21101_p = this.document.span(this._items[index].$2, this._items[index].$3);
-		Uint16List t21098_a = this.document._chars;
-		int t21099_o = t21101_p ~/ 67108864;
-		int t21100_n = t21101_p % 67108864;
-		return (t21098_a, t21099_o, t21100_n);
+		int t22047_p = this.document.span(this._items[index].$2, this._items[index].$3);
+		Uint16List t22044_a = this.document._chars;
+		int t22045_o = t22047_p ~/ 67108864;
+		int t22046_n = t22047_p % 67108864;
+		return (t22044_a, t22045_o, t22046_n);
 	}
 
 	void clear() {
@@ -63,31 +63,31 @@ final class ResolvedAttributes {
 	}
 
 	bool tryGet(String name, List<Uint16List?> value_a, Int32List value_o, Int32List value_n) {
-		List<(String, int, int)> t21102_l = this._items;
-		int t21103_n = t21102_l.length;
-		for (int t21104_i = 0; t21104_i < t21103_n; t21104_i++) {
-			(String, int, int) t21105_e = t21102_l[t21104_i];
-			String key = t21105_e.$1;
-			int start = t21105_e.$2;
-			int length = t21105_e.$3;
+		List<(String, int, int)> t22048_l = this._items;
+		int t22049_n = t22048_l.length;
+		for (int t22050_i = 0; t22050_i < t22049_n; t22050_i++) {
+			(String, int, int) t22051_e = t22048_l[t22050_i];
+			String key = t22051_e.$1;
+			int start = t22051_e.$2;
+			int length = t22051_e.$3;
 			{
 				if (key! == name) {
-					int t21109_p = this.document.span(start, length);
-					Uint16List? t21106_a = this.document._chars;
-					int t21107_o = t21109_p ~/ 67108864;
-					int t21108_n = t21109_p % 67108864;
-					value_a[0] = t21106_a;
-					value_o[0] = t21107_o;
-					value_n[0] = t21108_n;
+					int t22055_p = this.document.span(start, length);
+					Uint16List? t22052_a = this.document._chars;
+					int t22053_o = t22055_p ~/ 67108864;
+					int t22054_n = t22055_p % 67108864;
+					value_a[0] = t22052_a;
+					value_o[0] = t22053_o;
+					value_n[0] = t22054_n;
 					return true;
 				}
 			}
 		}
-		int t21110_o = 0;
-		int t21111_n = 0;
+		int t22056_o = 0;
+		int t22057_n = 0;
 		value_a[0] = emptyU16;
-		value_o[0] = t21110_o;
-		value_n[0] = t21111_n;
+		value_o[0] = t22056_o;
+		value_n[0] = t22057_n;
 		return false;
 	}
 
@@ -108,16 +108,16 @@ final class ResolvedAttributes {
 			at[0] = 0;
 			for (int count = 0; count < 4; count++) {
 				ResolvedAttributes.skipSeparators(box_a[0]!, box_o[0], box_n[0], at);
-				int t21112_b = numbers_o + count;
-				Float64List t21113_r = Float64List(1);
-				t21113_r[0] = numbers_a[t21112_b];
-				bool t21114_v;
+				int t22058_b = numbers_o + count;
+				Float64List t22059_r = Float64List(1);
+				t22059_r[0] = numbers_a[t22058_b];
+				bool t22060_v;
 				try {
-					t21114_v = Affine.tryNumber(box_a[0]!, box_o[0], box_n[0], at, t21113_r);
+					t22060_v = Affine.tryNumber(box_a[0]!, box_o[0], box_n[0], at, t22059_r);
 				} finally {
-					numbers_a[t21112_b] = t21113_r[0];
+					numbers_a[t22058_b] = t22059_r[0];
 				}
-				if (!t21114_v) {
+				if (!t22060_v) {
 					return null;
 				}
 			}
@@ -132,9 +132,9 @@ final class ResolvedAttributes {
 		if (index < 0) {
 			return;
 		}
-		(String, int, int) t21116_t = this._items[index];
-		int start = t21116_t.$2;
-		int length = t21116_t.$3;
+		(String, int, int) t22062_t = this._items[index];
+		int start = t22062_t.$2;
+		int length = t22062_t.$3;
 		int box_p = this.document.span(start, length);
 		Uint16List box_a = this.document._chars;
 		int box_o = box_p ~/ 67108864;

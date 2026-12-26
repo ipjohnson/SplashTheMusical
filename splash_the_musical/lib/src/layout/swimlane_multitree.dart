@@ -10,28 +10,28 @@ abstract final class SwimlaneMultitree {
 
 	static Map<String, int> optimizeRanksByCrossings(PhaseGraph g, Map<String, int> initialRank) {
 		Map<String, int> rankOf = Map<String, int>.of(initialRank);
-		(Map<String, List<String>>, Map<String, List<String>>) t2415_t = SwimlaneLayering.neighbours(g);
-		Map<String, List<String>>? preds = t2415_t.$1;
+		(Map<String, List<String>>, Map<String, List<String>>) t2416_t = SwimlaneLayering.neighbours(g);
+		Map<String, List<String>>? preds = t2416_t.$1;
 		String? Function(String) laneOf = SwimlaneLanes.resolver(g);
 		int best = SwimlaneMultitree.totalCrossings(SwimlaneMultitree.layerOrder(g, rankOf, laneOf), g.edges, rankOf);
 		for (int pass = 0; pass < 4; pass++) {
 			bool changed = false;
 			List<String> nodesByRank = List.of(g.nodes);
 			JsSort.sort<String>(nodesByRank, (String a, String b) => ((dictionaryGetValueOrDefault<String, int>(rankOf, b, 0)) - (dictionaryGetValueOrDefault<String, int>(rankOf, a, 0))).toDouble());
-			List<String> t2416_l = nodesByRank;
-			int t2417_n = t2416_l.length;
-			for (int t2418_i = 0; t2418_i < t2417_n; t2418_i++) {
-				String v = t2416_l[t2418_i];
+			List<String> t2417_l = nodesByRank;
+			int t2418_n = t2417_l.length;
+			for (int t2419_i = 0; t2419_i < t2418_n; t2419_i++) {
+				String v = t2417_l[t2419_i];
 				{
 					int r = dictionaryGetValueOrDefault<String, int>(rankOf, v, 0);
 					if (r == 0) {
 						continue;
 					}
 					int lb = 0;
-					List<String> t2419_l = (preds![v]) ?? (<String>[]);
-					int t2420_n = t2419_l.length;
-					for (int t2421_i = 0; t2421_i < t2420_n; t2421_i++) {
-						String u = t2419_l[t2421_i];
+					List<String> t2420_l = (preds![v]) ?? (<String>[]);
+					int t2421_n = t2420_l.length;
+					for (int t2422_i = 0; t2422_i < t2421_n; t2422_i++) {
+						String u = t2420_l[t2422_i];
 						{
 							lb = math.max(lb, (dictionaryGetValueOrDefault<String, int>(rankOf, u, 0)) + 1);
 						}
@@ -58,21 +58,21 @@ abstract final class SwimlaneMultitree {
 
 	static int totalCrossings(List<List<String>> layers, List<PhaseEdge> edges, Map<String, int> rankOf) {
 		List<(String, String)> expanded = <(String, String)>[];
-		List<PhaseEdge> t2422_l = edges;
-		int t2423_n = t2422_l.length;
-		for (int t2424_i = 0; t2424_i < t2423_n; t2424_i++) {
-			PhaseEdge e = t2422_l[t2424_i];
+		List<PhaseEdge> t2423_l = edges;
+		int t2424_n = t2423_l.length;
+		for (int t2425_i = 0; t2425_i < t2424_n; t2425_i++) {
+			PhaseEdge e = t2423_l[t2425_i];
 			{
 				Int32List ru = Int32List(1);
 				Int32List rv = Int32List(1);
 				if (((!(dictionaryTryGetValue<String, int>(rankOf, e.src, ru, 0))) || (!(dictionaryTryGetValue<String, int>(rankOf, e.dst, rv, 0)))) || (ru[0] == rv[0])) {
 					continue;
 				}
-				(String, String, int, int) t2425_t = (ru[0] > rv[0]) ? (e.dst, e.src, rv[0], ru[0]) : (e.src, e.dst, ru[0], rv[0]);
-				String? upper = t2425_t.$1;
-				String? lower = t2425_t.$2;
-				int rUpper = t2425_t.$3;
-				int rLower = t2425_t.$4;
+				(String, String, int, int) t2426_t = (ru[0] > rv[0]) ? (e.dst, e.src, rv[0], ru[0]) : (e.src, e.dst, ru[0], rv[0]);
+				String? upper = t2426_t.$1;
+				String? lower = t2426_t.$2;
+				int rUpper = t2426_t.$3;
+				int rLower = t2426_t.$4;
 				for (int layer = rUpper; layer < rLower; layer++) {
 					expanded.add((upper!, lower!));
 				}
@@ -86,12 +86,12 @@ abstract final class SwimlaneMultitree {
 				lowerIndex[layers[i + 1][j]] = j;
 			}
 			List<int> vs = <int>[];
-			List<(String, String)> t2426_l = expanded;
-			int t2427_n = t2426_l.length;
-			for (int t2428_i = 0; t2428_i < t2427_n; t2428_i++) {
-				(String, String) t2429_e = t2426_l[t2428_i];
-				String src = t2429_e.$1;
-				String dst = t2429_e.$2;
+			List<(String, String)> t2427_l = expanded;
+			int t2428_n = t2427_l.length;
+			for (int t2429_i = 0; t2429_i < t2428_n; t2429_i++) {
+				(String, String) t2430_e = t2427_l[t2429_i];
+				String src = t2430_e.$1;
+				String dst = t2430_e.$2;
 				{
 					Int32List index = Int32List(1);
 					if (upperSet.contains(src!) && (dictionaryTryGetValue<String, int>(lowerIndex, dst!, index, 0))) {
@@ -113,14 +113,14 @@ abstract final class SwimlaneMultitree {
 	}
 
 	static List<List<String>> layerOrder(PhaseGraph g, Map<String, int> rankOf, String? Function(String) laneOf) {
-		(Map<String, String?>, Map<String, List<String>>, List<String>) t2430_t = SwimlaneMultitree.drivingTree(g, rankOf, laneOf);
-		Map<String, String?>? parent = t2430_t.$1;
-		Map<String, List<String>>? children = t2430_t.$2;
-		List<String>? roots = t2430_t.$3;
-		List<String> t2431_l = g.nodes;
-		int t2432_n = t2431_l.length;
-		for (int t2433_i = 0; t2433_i < t2432_n; t2433_i++) {
-			String node = t2431_l[t2433_i];
+		(Map<String, String?>, Map<String, List<String>>, List<String>) t2431_t = SwimlaneMultitree.drivingTree(g, rankOf, laneOf);
+		Map<String, String?>? parent = t2431_t.$1;
+		Map<String, List<String>>? children = t2431_t.$2;
+		List<String>? roots = t2431_t.$3;
+		List<String> t2432_l = g.nodes;
+		int t2433_n = t2432_l.length;
+		for (int t2434_i = 0; t2434_i < t2433_n; t2434_i++) {
+			String node = t2432_l[t2434_i];
 			{
 				dictionaryTryAdd(children!, node, <String>[]);
 			}
@@ -134,10 +134,10 @@ abstract final class SwimlaneMultitree {
 			int min = dictionaryGetValueOrDefault<String, int>(rankOf, node, 0);
 			List<String> childList = List.of((children![node]) ?? (<String>[]));
 			JsSort.sort<String>(childList, (String a, String b) => byRankThenId(a, b).toDouble());
-			List<String> t2434_l = childList;
-			int t2435_n = t2434_l.length;
-			for (int t2436_i = 0; t2436_i < t2435_n; t2436_i++) {
-				String child = t2434_l[t2436_i];
+			List<String> t2435_l = childList;
+			int t2436_n = t2435_l.length;
+			for (int t2437_i = 0; t2437_i < t2436_n; t2437_i++) {
+				String child = t2435_l[t2437_i];
 				{
 					annotate(child);
 					Int32List childMin = Int32List(1);
@@ -157,10 +157,10 @@ abstract final class SwimlaneMultitree {
 			List<(String, int)> future = <(String, int)>[];
 			List<String> present = <String>[];
 			Map<String, int>? crossMap = crossCounts[node];
-			List<String> t2437_l = raw;
-			int t2438_n = t2437_l.length;
-			for (int t2439_i = 0; t2439_i < t2438_n; t2439_i++) {
-				String child = t2437_l[t2439_i];
+			List<String> t2438_l = raw;
+			int t2439_n = t2438_l.length;
+			for (int t2440_i = 0; t2440_i < t2439_n; t2440_i++) {
+				String child = t2438_l[t2440_i];
 				{
 					Int32List m = Int32List(1);
 					int min = (dictionaryTryGetValue<String, int>(minLayer, child, m, 0)) ? m[0] : layer;
@@ -185,12 +185,12 @@ abstract final class SwimlaneMultitree {
 				return ((ma != mb) ? (ma - mb) : SwimlaneMultitree.compare(a, b)).toDouble();
 			});
 			List<String> ordered = <String>[];
-			List<(String, int)> t2440_l = future;
-			int t2441_n = t2440_l.length;
-			for (int t2442_i = 0; t2442_i < t2441_n; t2442_i++) {
-				(String, int) t2443_e = t2440_l[t2442_i];
-				String f_1 = t2443_e.$1;
-				int f_2 = t2443_e.$2;
+			List<(String, int)> t2441_l = future;
+			int t2442_n = t2441_l.length;
+			for (int t2443_i = 0; t2443_i < t2442_n; t2443_i++) {
+				(String, int) t2444_e = t2441_l[t2443_i];
+				String f_1 = t2444_e.$1;
+				int f_2 = t2444_e.$2;
 				{
 					ordered.add(f_1);
 				}
@@ -198,19 +198,19 @@ abstract final class SwimlaneMultitree {
 			listAddRange(ordered, present);
 			return ordered;
 		}
-		List<String> t2444_l = rootsSorted;
-		int t2445_n = t2444_l.length;
-		for (int t2446_i = 0; t2446_i < t2445_n; t2446_i++) {
-			String root = t2444_l[t2446_i];
+		List<String> t2445_l = rootsSorted;
+		int t2446_n = t2445_l.length;
+		for (int t2447_i = 0; t2447_i < t2446_n; t2447_i++) {
+			String root = t2445_l[t2447_i];
 			{
 				annotate(root);
 			}
 		}
 		int maxRank = 0;
-		List<String> t2447_l = g.nodes;
-		int t2448_n = t2447_l.length;
-		for (int t2449_i = 0; t2449_i < t2448_n; t2449_i++) {
-			String node = t2447_l[t2449_i];
+		List<String> t2448_l = g.nodes;
+		int t2449_n = t2448_l.length;
+		for (int t2450_i = 0; t2450_i < t2449_n; t2450_i++) {
+			String node = t2448_l[t2450_i];
 			{
 				maxRank = math.max(maxRank, dictionaryGetValueOrDefault<String, int>(rankOf, node, 0));
 			}
@@ -225,27 +225,27 @@ abstract final class SwimlaneMultitree {
 				return;
 			}
 			layers[dictionaryGetValueOrDefault<String, int>(rankOf, node, 0)].add(node);
-			List<String> t2450_l = orderChildren(node);
-			int t2451_n = t2450_l.length;
-			for (int t2452_i = 0; t2452_i < t2451_n; t2452_i++) {
-				String child = t2450_l[t2452_i];
+			List<String> t2451_l = orderChildren(node);
+			int t2452_n = t2451_l.length;
+			for (int t2453_i = 0; t2453_i < t2452_n; t2453_i++) {
+				String child = t2451_l[t2453_i];
 				{
 					emit(child);
 				}
 			}
 		}
-		List<String> t2453_l = rootsSorted;
-		int t2454_n = t2453_l.length;
-		for (int t2455_i = 0; t2455_i < t2454_n; t2455_i++) {
-			String root = t2453_l[t2455_i];
+		List<String> t2454_l = rootsSorted;
+		int t2455_n = t2454_l.length;
+		for (int t2456_i = 0; t2456_i < t2455_n; t2456_i++) {
+			String root = t2454_l[t2456_i];
 			{
 				emit(root);
 			}
 		}
-		List<String> t2456_l = g.nodes;
-		int t2457_n = t2456_l.length;
-		for (int t2458_i = 0; t2458_i < t2457_n; t2458_i++) {
-			String node = t2456_l[t2458_i];
+		List<String> t2457_l = g.nodes;
+		int t2458_n = t2457_l.length;
+		for (int t2459_i = 0; t2459_i < t2458_n; t2459_i++) {
+			String node = t2457_l[t2459_i];
 			{
 				if (emitted.add(node)) {
 					layers[dictionaryGetValueOrDefault<String, int>(rankOf, node, 0)].add(node);
@@ -253,10 +253,10 @@ abstract final class SwimlaneMultitree {
 			}
 		}
 		List<List<String>> distinct = <List<String>>[];
-		List<List<String>> t2459_l = layers;
-		int t2460_n = t2459_l.length;
-		for (int t2461_i = 0; t2461_i < t2460_n; t2461_i++) {
-			List<String> layer = t2459_l[t2461_i];
+		List<List<String>> t2460_l = layers;
+		int t2461_n = t2460_l.length;
+		for (int t2462_i = 0; t2462_i < t2461_n; t2462_i++) {
+			List<String> layer = t2460_l[t2462_i];
 			{
 				distinct.add(SwimlaneMultitree.distinct(layer));
 			}
@@ -267,10 +267,10 @@ abstract final class SwimlaneMultitree {
 	static List<String> distinct(List<String> ids) {
 		Set<String> seen = <String>{};
 		List<String> result = <String>[];
-		List<String> t2462_l = ids;
-		int t2463_n = t2462_l.length;
-		for (int t2464_i = 0; t2464_i < t2463_n; t2464_i++) {
-			String id = t2462_l[t2464_i];
+		List<String> t2463_l = ids;
+		int t2464_n = t2463_l.length;
+		for (int t2465_i = 0; t2465_i < t2464_n; t2465_i++) {
+			String id = t2463_l[t2465_i];
 			{
 				if (seen.add(id)) {
 					result.add(id);
@@ -282,8 +282,8 @@ abstract final class SwimlaneMultitree {
 
 	static (Map<String, String?>, Map<String, List<String>>, List<String>) drivingTree(PhaseGraph graph, Map<String, int> rankHint, String? Function(String) laneOf) {
 		PhaseGraph g = PhaseGraph.normalize(graph);
-		(Map<String, List<String>>, Map<String, List<String>>) t2465_t = SwimlaneLayering.neighbours(g);
-		Map<String, List<String>>? preds = t2465_t.$1;
+		(Map<String, List<String>>, Map<String, List<String>>) t2466_t = SwimlaneLayering.neighbours(g);
+		Map<String, List<String>>? preds = t2466_t.$1;
 		for (final List<String> list in preds!.values) {
 			{
 				JsSort.sort<String>(list, (String a, String b) => SwimlaneMultitree.compare(a, b).toDouble());
@@ -297,24 +297,24 @@ abstract final class SwimlaneMultitree {
 		}
 		Map<String, String?> parent = <String, String?>{};
 		Map<String, List<String>> children = <String, List<String>>{};
-		List<String> t2466_l = g.nodes;
-		int t2467_n = t2466_l.length;
-		for (int t2468_i = 0; t2468_i < t2467_n; t2468_i++) {
-			String node = t2466_l[t2468_i];
+		List<String> t2467_l = g.nodes;
+		int t2468_n = t2467_l.length;
+		for (int t2469_i = 0; t2469_i < t2468_n; t2469_i++) {
+			String node = t2467_l[t2469_i];
 			{
 				children[node] = <String>[];
 			}
 		}
-		List<String> t2469_l = topoOrder;
-		int t2470_n = t2469_l.length;
-		for (int t2471_i = 0; t2471_i < t2470_n; t2471_i++) {
-			String node = t2469_l[t2471_i];
+		List<String> t2470_l = topoOrder;
+		int t2471_n = t2470_l.length;
+		for (int t2472_i = 0; t2472_i < t2471_n; t2472_i++) {
+			String node = t2470_l[t2472_i];
 			{
 				List<String> candidates = <String>[];
-				List<String> t2472_l = (preds![node]) ?? (<String>[]);
-				int t2473_n = t2472_l.length;
-				for (int t2474_i = 0; t2474_i < t2473_n; t2474_i++) {
-					String pred = t2472_l[t2474_i];
+				List<String> t2473_l = (preds![node]) ?? (<String>[]);
+				int t2474_n = t2473_l.length;
+				for (int t2475_i = 0; t2475_i < t2474_n; t2475_i++) {
+					String pred = t2473_l[t2475_i];
 					{
 						if (parent.containsKey(pred)) {
 							candidates.add(pred);
@@ -347,19 +347,19 @@ abstract final class SwimlaneMultitree {
 				}
 			}
 		}
-		List<String> t2475_l = g.nodes;
-		int t2476_n = t2475_l.length;
-		for (int t2477_i = 0; t2477_i < t2476_n; t2477_i++) {
-			String node = t2475_l[t2477_i];
+		List<String> t2476_l = g.nodes;
+		int t2477_n = t2476_l.length;
+		for (int t2478_i = 0; t2478_i < t2477_n; t2478_i++) {
+			String node = t2476_l[t2478_i];
 			{
 				dictionaryTryAdd(parent, node, null);
 			}
 		}
 		List<String> roots = <String>[];
-		List<String> t2478_l = g.nodes;
-		int t2479_n = t2478_l.length;
-		for (int t2480_i = 0; t2480_i < t2479_n; t2480_i++) {
-			String node = t2478_l[t2480_i];
+		List<String> t2479_l = g.nodes;
+		int t2480_n = t2479_l.length;
+		for (int t2481_i = 0; t2481_i < t2480_n; t2481_i++) {
+			String node = t2479_l[t2481_i];
 			{
 				if ((dictionaryGet<String, String?>(parent, node)) == null) {
 					roots.add(node);
@@ -387,10 +387,10 @@ abstract final class SwimlaneMultitree {
 		Int32List depth = Int32List(n);
 		Queue<String> queue = Queue<String>();
 		Set<String> seen = <String>{};
-		List<String> t2481_l = nodes;
-		int t2482_n = t2481_l.length;
-		for (int t2483_i = 0; t2483_i < t2482_n; t2483_i++) {
-			String node = t2481_l[t2483_i];
+		List<String> t2482_l = nodes;
+		int t2483_n = t2482_l.length;
+		for (int t2484_i = 0; t2484_i < t2483_n; t2484_i++) {
+			String node = t2482_l[t2484_i];
 			{
 				Int32List idx = Int32List(1);
 				if (((treeParent[node]) == null) && (dictionaryTryGetValue<String, int>(indexOf, node, idx, 0))) {
@@ -408,10 +408,10 @@ abstract final class SwimlaneMultitree {
 			if (!(dictionaryTryGetValue<String, int>(indexOf, current, currentIdx, 0))) {
 				continue;
 			}
-			List<String> t2484_l = (treeChildren[current]) ?? (<String>[]);
-			int t2485_n = t2484_l.length;
-			for (int t2486_i = 0; t2486_i < t2485_n; t2486_i++) {
-				String child = t2484_l[t2486_i];
+			List<String> t2485_l = (treeChildren[current]) ?? (<String>[]);
+			int t2486_n = t2485_l.length;
+			for (int t2487_i = 0; t2487_i < t2486_n; t2487_i++) {
+				String child = t2485_l[t2487_i];
 				{
 					Int32List childIdx = Int32List(1);
 					if (seen.contains(child) || (!(dictionaryTryGetValue<String, int>(indexOf, child, childIdx, 0)))) {
@@ -424,10 +424,10 @@ abstract final class SwimlaneMultitree {
 				}
 			}
 		}
-		List<String> t2487_l = nodes;
-		int t2488_n = t2487_l.length;
-		for (int t2489_i = 0; t2489_i < t2488_n; t2489_i++) {
-			String node = t2487_l[t2489_i];
+		List<String> t2488_l = nodes;
+		int t2489_n = t2488_l.length;
+		for (int t2490_i = 0; t2490_i < t2489_n; t2490_i++) {
+			String node = t2488_l[t2490_i];
 			{
 				Int32List idx = Int32List(1);
 				if (seen.add(node) && (dictionaryTryGetValue<String, int>(indexOf, node, idx, 0))) {
@@ -443,10 +443,10 @@ abstract final class SwimlaneMultitree {
 				return -1;
 			}
 			if (depth[a] < depth[b]) {
-				int t2490_d = b;
-				int t2491_d = a;
-				a = t2490_d;
-				b = t2491_d;
+				int t2491_d = b;
+				int t2492_d = a;
+				a = t2491_d;
+				b = t2492_d;
 			}
 			int diff = depth[a] - depth[b];
 			for (int k = 0; k < maxLog; k++) {
@@ -485,10 +485,10 @@ abstract final class SwimlaneMultitree {
 		for (int i = 0; i < n; i++) {
 			ownCounts[i] = <int, int>{};
 		}
-		List<PhaseEdge> t2492_l = g.edges;
-		int t2493_n = t2492_l.length;
-		for (int t2494_i = 0; t2494_i < t2493_n; t2494_i++) {
-			PhaseEdge edge = t2492_l[t2494_i];
+		List<PhaseEdge> t2493_l = g.edges;
+		int t2494_n = t2493_l.length;
+		for (int t2495_i = 0; t2495_i < t2494_n; t2495_i++) {
+			PhaseEdge edge = t2493_l[t2495_i];
 			{
 				Int32List ru = Int32List(1);
 				Int32List rv = Int32List(1);
@@ -498,14 +498,14 @@ abstract final class SwimlaneMultitree {
 				String? src = edge.src;
 				String? dst = edge.dst;
 				if (ru[0] > rv[0]) {
-					String t2495_d = dst!;
-					String t2496_d = src!;
-					src = t2495_d;
-					dst = t2496_d;
-					int t2497_d = rv[0];
-					int t2498_d = ru[0];
-					ru[0] = t2497_d;
-					rv[0] = t2498_d;
+					String t2496_d = dst!;
+					String t2497_d = src!;
+					src = t2496_d;
+					dst = t2497_d;
+					int t2498_d = rv[0];
+					int t2499_d = ru[0];
+					ru[0] = t2498_d;
+					rv[0] = t2499_d;
 				}
 				Int32List upperIdx = Int32List(1);
 				Int32List lowerIdx = Int32List(1);
@@ -528,10 +528,10 @@ abstract final class SwimlaneMultitree {
 			visited.add(node);
 			Int32List idx = Int32List(1);
 			Map<int, int> accumulator = (dictionaryTryGetValue<String, int>(indexOf, node, idx, 0)) ? (Map<int, int>.of(ownCounts[idx[0]]!)) : (<int, int>{});
-			List<String> t2499_l = (treeChildren[node]) ?? (<String>[]);
-			int t2500_n = t2499_l.length;
-			for (int t2501_i = 0; t2501_i < t2500_n; t2501_i++) {
-				String child = t2499_l[t2501_i];
+			List<String> t2500_l = (treeChildren[node]) ?? (<String>[]);
+			int t2501_n = t2500_l.length;
+			for (int t2502_i = 0; t2502_i < t2501_n; t2502_i++) {
+				String child = t2500_l[t2502_i];
 				{
 					Map<int, int> childMap = dfs(child);
 					Int32List parentLayer = Int32List(1);
@@ -557,20 +557,20 @@ abstract final class SwimlaneMultitree {
 			}
 			return accumulator;
 		}
-		List<String> t2503_l = roots;
-		int t2504_n = t2503_l.length;
-		for (int t2505_i = 0; t2505_i < t2504_n; t2505_i++) {
-			String root = t2503_l[t2505_i];
+		List<String> t2504_l = roots;
+		int t2505_n = t2504_l.length;
+		for (int t2506_i = 0; t2506_i < t2505_n; t2506_i++) {
+			String root = t2504_l[t2506_i];
 			{
 				if (!visited.contains(root)) {
 					dfs(root);
 				}
 			}
 		}
-		List<String> t2506_l = nodes;
-		int t2507_n = t2506_l.length;
-		for (int t2508_i = 0; t2508_i < t2507_n; t2508_i++) {
-			String node = t2506_l[t2508_i];
+		List<String> t2507_l = nodes;
+		int t2508_n = t2507_l.length;
+		for (int t2509_i = 0; t2509_i < t2508_n; t2509_i++) {
+			String node = t2507_l[t2509_i];
 			{
 				if (!visited.contains(node)) {
 					dfs(node);

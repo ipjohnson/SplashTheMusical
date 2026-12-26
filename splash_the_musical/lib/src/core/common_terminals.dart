@@ -10,8 +10,8 @@ abstract final class CommonTerminals {
 			return 0;
 		}
 		int at = "accDescr".length;
-		int t20212_p;
-		while ((at < text_n) && (((t20212_p = text_a[text_o + at]) == 32) || (t20212_p == 9))) {
+		int t20964_p;
+		while ((at < text_n) && (((t20964_p = text_a[text_o + at]) == 32) || (t20964_p == 9))) {
 			at++;
 		}
 		if ((at < text_n) && (text_a[text_o + at] == 58)) {
@@ -34,8 +34,8 @@ abstract final class CommonTerminals {
 			return 0;
 		}
 		int at = "accTitle".length;
-		int t20213_p;
-		while ((at < text_n) && (((t20213_p = text_a[text_o + at]) == 32) || (t20213_p == 9))) {
+		int t20965_p;
+		while ((at < text_n) && (((t20965_p = text_a[text_o + at]) == 32) || (t20965_p == 9))) {
 			at++;
 		}
 		return ((at < text_n) && (text_a[text_o + at] == 58)) ? ((at + 1) + CommonTerminals.lineLength(text_a, text_o + (at + 1), text_n - (at + 1))) : 0;
@@ -46,13 +46,13 @@ abstract final class CommonTerminals {
 		if (!CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("title"), 0, 5)) {
 			return 0;
 		}
-		int t20214_p = 0;
-		return "title".length + (((text_n > "title".length) && (((t20214_p = text_a[text_o + "title".length]) == 32) || (t20214_p == 9))) ? CommonTerminals.lineLength(text_a, text_o + "title".length, text_n - "title".length) : 0);
+		int t20966_p = 0;
+		return "title".length + (((text_n > "title".length) && (((t20966_p = text_a[text_o + "title".length]) == 32) || (t20966_p == 9))) ? CommonTerminals.lineLength(text_a, text_o + "title".length, text_n - "title".length) : 0);
 	}
 
 	static int string(Uint16List text_a, int text_o, int text_n) {
-		int t20215_p = 0;
-		if ((text_n == 0) || (!(((t20215_p = text_a[text_o]) == 34) || (t20215_p == 39)))) {
+		int t20967_p = 0;
+		if ((text_n == 0) || (!(((t20967_p = text_a[text_o]) == 34) || (t20967_p == 39)))) {
 			return 0;
 		}
 		int quote = text_a[text_o];
@@ -88,21 +88,21 @@ abstract final class CommonTerminals {
 	}
 
 	static void titleValue(Uint16List token_a, int token_o, int token_n, PooledChars output) {
-		int t20216_s = CharSpan.indexOf(token_a, token_o, token_n, chars("title"), 0, 5) + "title".length;
-		CommonTerminals.lineValue(token_a, token_o + t20216_s, token_n - t20216_s, output);
+		int t20968_s = CharSpan.indexOf(token_a, token_o, token_n, chars("title"), 0, 5) + "title".length;
+		CommonTerminals.lineValue(token_a, token_o + t20968_s, token_n - t20968_s, output);
 	}
 
 	static void accTitleValue(Uint16List token_a, int token_o, int token_n, PooledChars output) {
-		int t20217_s = SpanIndexOf.indexOfCharSpanChar(token_a, token_o, token_n, 58) + 1;
-		CommonTerminals.lineValue(token_a, token_o + t20217_s, token_n - t20217_s, output);
+		int t20969_s = SpanIndexOf.indexOfCharSpanChar(token_a, token_o, token_n, 58) + 1;
+		CommonTerminals.lineValue(token_a, token_o + t20969_s, token_n - t20969_s, output);
 	}
 
 	static void lineValue(Uint16List value_a, int value_o, int value_n, PooledChars output) {
-		int t20221_p = CommonTerminals.trim(value_a, value_o, value_n);
-		Uint16List t20218_a = value_a;
-		int t20219_o = t20221_p ~/ 67108864;
-		int t20220_n = t20221_p % 67108864;
-		CommonTerminals.fold(t20218_a, t20219_o, t20220_n, output);
+		int t20973_p = CommonTerminals.trim(value_a, value_o, value_n);
+		Uint16List t20970_a = value_a;
+		int t20971_o = t20973_p ~/ 67108864;
+		int t20972_n = t20973_p % 67108864;
+		CommonTerminals.fold(t20970_a, t20971_o, t20972_n, output);
 	}
 
 	static void accDescrValue(Uint16List token_a, int token_o, int token_n, PooledChars output) {
@@ -132,11 +132,11 @@ abstract final class CommonTerminals {
 			if (lineEnd < 0) {
 				return;
 			}
-			int t20222_o = block_o + (lineEnd + 1);
-			int t20223_n = block_n - (lineEnd + 1);
+			int t20974_o = block_o + (lineEnd + 1);
+			int t20975_n = block_n - (lineEnd + 1);
 			block_a = block_a;
-			block_o = t20222_o;
-			block_n = t20223_n;
+			block_o = t20974_o;
+			block_n = t20975_n;
 		}
 	}
 
@@ -170,11 +170,11 @@ abstract final class CommonTerminals {
 
 	static void fold(Uint16List text_a, int text_o, int text_n, PooledChars output) {
 		for (int i = 0; i < text_n; i++) {
-			int t20224_p;
-			int t20225_p = 0;
-			if (((((t20224_p = text_a[text_o + i]) == 32) || (t20224_p == 9)) && ((i + 1) < text_n)) && (((t20225_p = text_a[text_o + (i + 1)]) == 32) || (t20225_p == 9))) {
-				int t20226_p;
-				while (((i + 1) < text_n) && (((t20226_p = text_a[text_o + (i + 1)]) == 32) || (t20226_p == 9))) {
+			int t20976_p;
+			int t20977_p = 0;
+			if (((((t20976_p = text_a[text_o + i]) == 32) || (t20976_p == 9)) && ((i + 1) < text_n)) && (((t20977_p = text_a[text_o + (i + 1)]) == 32) || (t20977_p == 9))) {
+				int t20978_p;
+				while (((i + 1) < text_n) && (((t20978_p = text_a[text_o + (i + 1)]) == 32) || (t20978_p == 9))) {
 					i++;
 				}
 				output.add(32);
@@ -199,8 +199,8 @@ abstract final class CommonTerminals {
 
 	static int yaml(Uint16List text_a, int text_o, int text_n) {
 		int at = 3;
-		int t20227_p;
-		while ((at < text_n) && (((t20227_p = text_a[text_o + at]) == 32) || (t20227_p == 9))) {
+		int t20979_p;
+		while ((at < text_n) && (((t20979_p = text_a[text_o + at]) == 32) || (t20979_p == 9))) {
 			at++;
 		}
 		if (CharSpan.startsWithCharSpanCharSpan(text_a, text_o + at, text_n - at, chars("\r\n"), 0, 2)) {
@@ -211,9 +211,9 @@ abstract final class CommonTerminals {
 			return 0;
 		}
 		for (int close = at + 1; (close + 3) <= text_n; close++) {
-			int t20228_p = 0;
-			if ((text_a[text_o + (close - 1)] == 10) && ((t20228_p = CommonTerminals.yamlClose(text_a, text_o, text_n, close)) > 0)) {
-				return t20228_p;
+			int t20980_p = 0;
+			if ((text_a[text_o + (close - 1)] == 10) && ((t20980_p = CommonTerminals.yamlClose(text_a, text_o, text_n, close)) > 0)) {
+				return t20980_p;
 			}
 		}
 		return CommonTerminals.yamlClose(text_a, text_o, text_n, at);

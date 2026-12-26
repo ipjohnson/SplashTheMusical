@@ -18,8 +18,8 @@ final class LayeredDocumentSvgElement {
 	}
 
 	bool get drawsNothing {
-		String t5684_p;
-		return ((this.children.length == 0) && (!this.hasText)) && (((t5684_p = this.name) == "g") || (t5684_p == "defs"));
+		String t5712_p;
+		return ((this.children.length == 0) && (!this.hasText)) && (((t5712_p = this.name) == "g") || (t5712_p == "defs"));
 	}
 
 	static LayeredDocumentSvgElement scan(Int32List bytes_a, int bytes_o, int bytes_n) {

@@ -9,11 +9,11 @@ final class UsecaseLexer {
 	int _at = 0;
 
 	UsecaseLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t16619_o = text_o;
-		int t16620_n = text_n;
+		int t16786_o = text_o;
+		int t16787_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t16619_o;
-		this._text_n = t16620_n;
+		this._text_o = t16786_o;
+		this._text_n = t16787_n;
 	}
 
 	UsecaseLexer();
@@ -33,20 +33,20 @@ final class UsecaseLexer {
 		UsecaseLexer lexer = UsecaseLexer.ofCharSpan(text_a, text_o, text_n);
 		int mode = 0;
 		while (lexer._at < text_n) {
-			int t16621_p = 0;
-			if ((mode == 0) && (((t16621_p = text_a[text_o + lexer._at]) == 32) || (t16621_p == 9))) {
+			int t16788_p = 0;
+			if ((mode == 0) && (((t16788_p = text_a[text_o + lexer._at]) == 32) || (t16788_p == 9))) {
 				lexer._at++;
 				continue;
 			}
-			int t16622_s;
-			UsecaseToken token = ((t16622_s = mode) == 1) ? lexer.jsonBody() : ((t16622_s == 2) ? lexer.stereotype() : lexer.default_());
+			int t16789_s;
+			UsecaseToken token = ((t16789_s = mode) == 1) ? lexer.jsonBody() : ((t16789_s == 2) ? lexer.stereotype() : lexer.default_());
 			if (token.length == 0) {
 				return lexer._at;
 			}
 			tokens.add(token);
 			lexer._at = token.end;
-			int t16623_s;
-			mode = ((t16623_s = token.kind) == 8) ? 1 : ((t16623_s == 31) ? 2 : (((((t16623_s == 62) || (t16623_s == 63)) || (t16623_s == 64)) || (t16623_s == 66)) ? 0 : mode));
+			int t16790_s;
+			mode = ((t16790_s = token.kind) == 8) ? 1 : ((t16790_s == 31) ? 2 : (((((t16790_s == 62) || (t16790_s == 63)) || (t16790_s == 64)) || (t16790_s == 66)) ? 0 : mode));
 		}
 		tokens.add(UsecaseToken.ofUsecaseTokenKindIntInt(0, text_n, 0));
 		return -1;
@@ -83,22 +83,22 @@ final class UsecaseLexer {
 		if (c == 13) {
 			return this.token(1, ((rest_n > 1) && (rest_a[rest_o + 1] == 10)) ? 2 : 1);
 		}
-		UsecaseToken t16624_p = UsecaseToken();
-		if (((c == 97) && this.isIndentedLineStart()) && ((t16624_p = this.accessibility(rest_a, rest_o, rest_n)).length > 0)) {
-			return t16624_p;
+		UsecaseToken t16791_p = UsecaseToken();
+		if (((c == 97) && this.isIndentedLineStart()) && ((t16791_p = this.accessibility(rest_a, rest_o, rest_n)).length > 0)) {
+			return t16791_p;
 		}
-		int t16626_p = 0;
-		if ((c == 106) && ((t16626_p = UsecaseLexer.jsonDeclaration(rest_a, rest_o, rest_n)) > 0)) {
-			return this.token(8, t16626_p);
+		int t16793_p = 0;
+		if ((c == 106) && ((t16793_p = UsecaseLexer.jsonDeclaration(rest_a, rest_o, rest_n)) > 0)) {
+			return this.token(8, t16793_p);
 		}
-		(int, int)? t16627_p;
-		if ((t16627_p = UsecaseLexer.keyword(rest_a, rest_o, rest_n)) != null) {
+		(int, int)? t16794_p;
+		if ((t16794_p = UsecaseLexer.keyword(rest_a, rest_o, rest_n)) != null) {
 			int word = UsecaseLexer.wordLength(rest_a, rest_o, rest_n);
-			return (word > t16627_p!.$2) ? this.token(53, word) : this.token(t16627_p!.$1, t16627_p!.$2);
+			return (word > t16794_p!.$2) ? this.token(53, word) : this.token(t16794_p!.$1, t16794_p!.$2);
 		}
-		UsecaseToken t16628_p;
-		if ((t16628_p = this.operator(rest_a, rest_o, rest_n)).length > 0) {
-			return t16628_p;
+		UsecaseToken t16795_p;
+		if ((t16795_p = this.operator(rest_a, rest_o, rest_n)).length > 0) {
+			return t16795_p;
 		}
 		if (((c == 35) && (rest_n > 1)) && CharIsAscii.isAsciiHexDigit(rest_a[rest_o + 1])) {
 			int end = 2;
@@ -111,18 +111,18 @@ final class UsecaseLexer {
 			int close = CharSpan.indexOfAnyCharSpanCharCharChar(rest_a, rest_o + 1, rest_n - 1, c, 10, 13);
 			return ((close >= 0) && (rest_a[rest_o + (close + 1)] == c)) ? this.token(51, close + 2) : (UsecaseToken());
 		}
-		int t16630_p;
-		if ((t16630_p = UsecaseLexer.cssIdentifierLength(rest_a, rest_o, rest_n)) > 0) {
-			return this.token(52, t16630_p);
+		int t16797_p;
+		if ((t16797_p = UsecaseLexer.cssIdentifierLength(rest_a, rest_o, rest_n)) > 0) {
+			return this.token(52, t16797_p);
 		}
 		if (UsecaseLexer.isWordChar(c)) {
 			int word = UsecaseLexer.wordLength(rest_a, rest_o, rest_n);
 			int number = UsecaseLexer.numberLength(rest_a, rest_o, rest_n);
 			return (number > word) ? this.token(54, number) : this.token(53, word);
 		}
-		int t16631_p;
-		if ((t16631_p = UsecaseLexer.numberLength(rest_a, rest_o, rest_n)) > 0) {
-			return this.token(54, t16631_p);
+		int t16798_p;
+		if ((t16798_p = UsecaseLexer.numberLength(rest_a, rest_o, rest_n)) > 0) {
+			return this.token(54, t16798_p);
 		}
 		return ((c == 92) && ((rest_n > 1) && (rest_a[rest_o + 1] == 44))) ? this.token(55, 2) : ((c == 45) ? this.token(56, 1) : ((c == 46) ? this.token(57, 1) : ((c == 37) ? this.token(58, 1) : ((((((((((((((c == 33) || (c == 35)) || (c == 36)) || (c == 38)) || (c == 42)) || (c == 43)) || (c == 47)) || (c == 61)) || (c == 63)) || (c == 94)) || (c == 95)) || (c == 124)) || (c == 126)) ? this.token(59, 1) : ((((((c == 59) || (c == 60)) || (c == 62)) || (c == 92)) || (c == 96)) ? this.token(60, 1) : (UsecaseLexer.isLabelSymbol(c) ? this.token(61, UsecaseLexer.symbolLength(rest_a, rest_o, rest_n)) : (UsecaseToken())))))));
 	}
@@ -146,8 +146,8 @@ final class UsecaseLexer {
 			return UsecaseToken();
 		}
 		int at = "accTitle".length;
-		int t16632_p;
-		while ((at < rest_n) && (((t16632_p = rest_a[rest_o + at]) == 32) || (t16632_p == 9))) {
+		int t16799_p;
+		while ((at < rest_n) && (((t16799_p = rest_a[rest_o + at]) == 32) || (t16799_p == 9))) {
 			at++;
 		}
 		if (((!isTitle) && (at < rest_n)) && (rest_a[rest_o + at] == 123)) {
@@ -189,8 +189,8 @@ final class UsecaseLexer {
 	}
 
 	static int spaces(Uint16List rest_a, int rest_o, int rest_n, int at) {
-		int t16633_p;
-		while ((at < rest_n) && (((t16633_p = rest_a[rest_o + at]) == 32) || (t16633_p == 9))) {
+		int t16800_p;
+		while ((at < rest_n) && (((t16800_p = rest_a[rest_o + at]) == 32) || (t16800_p == 9))) {
 			at++;
 		}
 		return at;
@@ -200,13 +200,13 @@ final class UsecaseLexer {
 		List<(String, int)?> keywords_a = <(String, int)?>[("usecase-beta", 9), ("actor", 10), ("systemBoundary", 11), ("end", 12), ("direction", 13), ("TD", 14), ("TB", 15), ("BT", 16), ("LR", 17), ("RL", 18), ("note", 19), ("for", 20), ("json", 21), ("classDef", 22), ("class", 23), ("style", 24)];
 		int keywords_o = 0;
 		int keywords_n = 16;
-		List<(String, int)?> t16634_a = keywords_a;
-		int t16635_o = keywords_o;
-		int t16636_n = keywords_n;
-		for (int t16637_i = 0; t16637_i < t16636_n; t16637_i++) {
-			(String, int) t16638_e = t16634_a[t16635_o + t16637_i]!;
-			String keyword_1 = t16638_e.$1;
-			int keyword_2 = t16638_e.$2;
+		List<(String, int)?> t16801_a = keywords_a;
+		int t16802_o = keywords_o;
+		int t16803_n = keywords_n;
+		for (int t16804_i = 0; t16804_i < t16803_n; t16804_i++) {
+			(String, int) t16805_e = t16801_a[t16802_o + t16804_i]!;
+			String keyword_1 = t16805_e.$1;
+			int keyword_2 = t16805_e.$2;
 			{
 				if (CharSpan.startsWithCharSpanCharSpan(rest_a, rest_o, rest_n, chars(keyword_1), 0, keyword_1.length)) {
 					return (keyword_2, keyword_1.length);
@@ -263,8 +263,8 @@ final class UsecaseLexer {
 		if (dashes >= 2) {
 			return this.token(39, dashes);
 		}
-		int t16639_s;
-		return ((t16639_s = rest_a[rest_o]) == 64) ? (((rest_n > 1) && (rest_a[rest_o + 1] == 123)) ? this.token(40, 2) : this.token(41, 1)) : ((t16639_s == 123) ? this.token(42, 1) : ((t16639_s == 125) ? this.token(43, 1) : ((t16639_s == 91) ? this.token(44, 1) : ((t16639_s == 93) ? this.token(45, 1) : ((t16639_s == 40) ? this.token(46, 1) : ((t16639_s == 41) ? this.token(47, 1) : ((t16639_s == 44) ? this.token(48, 1) : ((t16639_s == 58) ? this.token(49, 1) : (UsecaseToken())))))))));
+		int t16806_s;
+		return ((t16806_s = rest_a[rest_o]) == 64) ? (((rest_n > 1) && (rest_a[rest_o + 1] == 123)) ? this.token(40, 2) : this.token(41, 1)) : ((t16806_s == 123) ? this.token(42, 1) : ((t16806_s == 125) ? this.token(43, 1) : ((t16806_s == 91) ? this.token(44, 1) : ((t16806_s == 93) ? this.token(45, 1) : ((t16806_s == 40) ? this.token(46, 1) : ((t16806_s == 41) ? this.token(47, 1) : ((t16806_s == 44) ? this.token(48, 1) : ((t16806_s == 58) ? this.token(49, 1) : (UsecaseToken())))))))));
 	}
 
 	static int dashes(Uint16List rest_a, int rest_o, int rest_n, int at) {
@@ -374,11 +374,11 @@ final class UsecaseLexer {
 	}
 
 	static bool isBlank(Uint16List text_a, int text_o, int text_n) {
-		Uint16List t16640_a = text_a;
-		int t16641_o = text_o;
-		int t16642_n = text_n;
-		for (int t16643_i = 0; t16643_i < t16642_n; t16643_i++) {
-			int c = t16640_a[t16641_o + t16643_i];
+		Uint16List t16807_a = text_a;
+		int t16808_o = text_o;
+		int t16809_n = text_n;
+		for (int t16810_i = 0; t16810_i < t16809_n; t16810_i++) {
+			int c = t16807_a[t16808_o + t16810_i];
 			{
 				if (!PreambleParser.isSpace(c)) {
 					return false;

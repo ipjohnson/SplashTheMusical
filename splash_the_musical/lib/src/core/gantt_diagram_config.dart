@@ -51,27 +51,27 @@ final class GanttDiagramConfig {
 
 	static GanttDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		GanttDiagramConfig t5994_new = GanttDiagramConfig();
-		t5994_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5994_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5994_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5994_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5994_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5994_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
-		t5994_new.barHeight = ConfigValues.readNumber(mapping.getItem("barHeight"));
-		t5994_new.barGap = ConfigValues.readNumber(mapping.getItem("barGap"));
-		t5994_new.topPadding = ConfigValues.readNumber(mapping.getItem("topPadding"));
-		t5994_new.rightPadding = ConfigValues.readNumber(mapping.getItem("rightPadding"));
-		t5994_new.leftPadding = ConfigValues.readNumber(mapping.getItem("leftPadding"));
-		t5994_new.gridLineStartPadding = ConfigValues.readNumber(mapping.getItem("gridLineStartPadding"));
-		t5994_new.fontSize = ConfigValues.readNumber(mapping.getItem("fontSize"));
-		t5994_new.sectionFontSize = ConfigValues.readValue(mapping.getItem("sectionFontSize"));
-		t5994_new.numberSectionStyles = ConfigValues.readNumber(mapping.getItem("numberSectionStyles"));
-		t5994_new.axisFormat = ConfigValues.readString(mapping.getItem("axisFormat"));
-		t5994_new.tickInterval = ConfigValues.readString(mapping.getItem("tickInterval"));
-		t5994_new.topAxis = ConfigValues.readBoolean(mapping.getItem("topAxis"));
-		t5994_new.displayMode = ConfigValues.readString(mapping.getItem("displayMode"));
-		t5994_new.weekday = ConfigValues.readString(mapping.getItem("weekday"));
-		return t5994_new;
+		GanttDiagramConfig t6034_new = GanttDiagramConfig();
+		t6034_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6034_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6034_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6034_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6034_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6034_new.titleTopMargin = ConfigValues.readNumber(mapping.getItem("titleTopMargin"));
+		t6034_new.barHeight = ConfigValues.readNumber(mapping.getItem("barHeight"));
+		t6034_new.barGap = ConfigValues.readNumber(mapping.getItem("barGap"));
+		t6034_new.topPadding = ConfigValues.readNumber(mapping.getItem("topPadding"));
+		t6034_new.rightPadding = ConfigValues.readNumber(mapping.getItem("rightPadding"));
+		t6034_new.leftPadding = ConfigValues.readNumber(mapping.getItem("leftPadding"));
+		t6034_new.gridLineStartPadding = ConfigValues.readNumber(mapping.getItem("gridLineStartPadding"));
+		t6034_new.fontSize = ConfigValues.readNumber(mapping.getItem("fontSize"));
+		t6034_new.sectionFontSize = ConfigValues.readValue(mapping.getItem("sectionFontSize"));
+		t6034_new.numberSectionStyles = ConfigValues.readNumber(mapping.getItem("numberSectionStyles"));
+		t6034_new.axisFormat = ConfigValues.readString(mapping.getItem("axisFormat"));
+		t6034_new.tickInterval = ConfigValues.readString(mapping.getItem("tickInterval"));
+		t6034_new.topAxis = ConfigValues.readBoolean(mapping.getItem("topAxis"));
+		t6034_new.displayMode = ConfigValues.readString(mapping.getItem("displayMode"));
+		t6034_new.weekday = ConfigValues.readString(mapping.getItem("weekday"));
+		return t6034_new;
 	}
 }

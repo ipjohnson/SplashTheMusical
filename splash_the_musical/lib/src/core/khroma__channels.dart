@@ -57,25 +57,25 @@ final class Khroma_Channels {
 	}
 
 	static Khroma_Channels fromRgb(double r, double g, double b, double a, String? color) {
-		Khroma_Channels t21779_new = Khroma_Channels.ofDoubleString(a, color);
-		t21779_new._r = r;
-		t21779_new._g = g;
-		t21779_new._b = b;
-		t21779_new._hasR = true;
-		t21779_new._hasG = true;
-		t21779_new._hasB = true;
-		return t21779_new;
+		Khroma_Channels t22725_new = Khroma_Channels.ofDoubleString(a, color);
+		t22725_new._r = r;
+		t22725_new._g = g;
+		t22725_new._b = b;
+		t22725_new._hasR = true;
+		t22725_new._hasG = true;
+		t22725_new._hasB = true;
+		return t22725_new;
 	}
 
 	static Khroma_Channels fromHsl(double h, double s, double l, double a, String color) {
-		Khroma_Channels t21780_new = Khroma_Channels.ofDoubleString(a, color);
-		t21780_new._h = h;
-		t21780_new._s = s;
-		t21780_new._l = l;
-		t21780_new._hasH = true;
-		t21780_new._hasS = true;
-		t21780_new._hasL = true;
-		return t21780_new;
+		Khroma_Channels t22726_new = Khroma_Channels.ofDoubleString(a, color);
+		t22726_new._h = h;
+		t22726_new._s = s;
+		t22726_new._l = l;
+		t22726_new._hasH = true;
+		t22726_new._hasS = true;
+		t22726_new._hasL = true;
+		return t22726_new;
 	}
 
 	double get(int channel) {
@@ -165,11 +165,11 @@ final class Khroma_Channels {
 	}
 
 	void ensureHsl() {
-		Int32List t21781_a = Int32List.fromList([3, 4, 5]);
-		int t21782_o = 0;
-		int t21783_n = 3;
-		for (int t21784_i = 0; t21784_i < t21783_n; t21784_i++) {
-			int channel = t21781_a[t21782_o + t21784_i];
+		Int32List t22727_a = Int32List.fromList([3, 4, 5]);
+		int t22728_o = 0;
+		int t22729_n = 3;
+		for (int t22730_i = 0; t22730_i < t22729_n; t22730_i++) {
+			int channel = t22727_a[t22728_o + t22730_i];
 			{
 				if (!this.has(channel)) {
 					this.store(channel, this.rgbToHsl(channel));
@@ -179,11 +179,11 @@ final class Khroma_Channels {
 	}
 
 	void ensureRgb() {
-		Int32List t21785_a = Int32List.fromList([0, 1, 2]);
-		int t21786_o = 0;
-		int t21787_n = 3;
-		for (int t21788_i = 0; t21788_i < t21787_n; t21788_i++) {
-			int channel = t21785_a[t21786_o + t21788_i];
+		Int32List t22731_a = Int32List.fromList([0, 1, 2]);
+		int t22732_o = 0;
+		int t22733_n = 3;
+		for (int t22734_i = 0; t22734_i < t22733_n; t22734_i++) {
+			int channel = t22731_a[t22732_o + t22734_i];
 			{
 				if (!this.has(channel)) {
 					this.store(channel, this.hslToRgb(channel));

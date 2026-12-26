@@ -16,10 +16,10 @@ final class KanbanData {
 		List<KanbanDataNode> added = <KanbanDataNode>[];
 		List<KanbanDataNode> sections = <KanbanDataNode>[];
 		int counter = 0;
-		List<KanbanNode> t12946_l = document.nodes;
-		int t12947_n = t12946_l.length;
-		for (int t12948_i = 0; t12948_i < t12947_n; t12948_i++) {
-			KanbanNode node = t12946_l[t12948_i];
+		List<KanbanNode> t12838_l = document.nodes;
+		int t12839_n = t12838_l.length;
+		for (int t12840_i = 0; t12840_i < t12839_n; t12840_i++) {
+			KanbanNode node = t12838_l[t12840_i];
 			{
 				if ((added.length > 0) && (added[added.length - 1].level < added[0].level)) {
 					throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, "Items without section detected, found section (\"${KanbanData.addedLabel(document.nodes[added.length - 1])}\")", 0, 0));
@@ -46,19 +46,19 @@ final class KanbanData {
 			}
 		}
 		List<KanbanDataNode> nodes = <KanbanDataNode>[];
-		List<KanbanDataNode> t12951_l = sections;
-		int t12952_n = t12951_l.length;
-		for (int t12953_i = 0; t12953_i < t12952_n; t12953_i++) {
-			KanbanDataNode section = t12951_l[t12953_i];
+		List<KanbanDataNode> t12843_l = sections;
+		int t12844_n = t12843_l.length;
+		for (int t12845_i = 0; t12845_i < t12844_n; t12845_i++) {
+			KanbanDataNode section = t12843_l[t12845_i];
 			{
-				KanbanDataNode t12954_new = section.copy();
-				t12954_new.isGroup = true;
-				t12954_new.parentId = null;
-				nodes.add(t12954_new);
-				List<KanbanDataNode> t12955_l = added;
-				int t12956_n = t12955_l.length;
-				for (int t12957_i = 0; t12957_i < t12956_n; t12957_i++) {
-					KanbanDataNode item = t12955_l[t12957_i];
+				KanbanDataNode t12846_new = section.copy();
+				t12846_new.isGroup = true;
+				t12846_new.parentId = null;
+				nodes.add(t12846_new);
+				List<KanbanDataNode> t12847_l = added;
+				int t12848_n = t12847_l.length;
+				for (int t12849_i = 0; t12849_i < t12848_n; t12849_i++) {
+					KanbanDataNode item = t12847_l[t12849_i];
 					{
 						if (item.parentId == section.id) {
 							nodes.add(item);

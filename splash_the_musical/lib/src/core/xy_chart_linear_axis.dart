@@ -12,9 +12,9 @@ final class XyChartLinearAxis extends XyChartDrawnAxis {
 	XyChartLinearAxis(XyChartAxisSettings settings, XyChartAxisTheme theme, double min, double max, String title, XyChartTextMeasure measure) : super(settings, theme, title, measure) {
 		this._min = min;
 		this._max = max;
-		(double, double) t17793_t = this.getRange();
-		double start = t17793_t.$1;
-		double end = t17793_t.$2;
+		(double, double) t17960_t = this.getRange();
+		double start = t17960_t.$1;
+		double end = t17960_t.$2;
 		this._scale = XyChartLinearScale.ofDoubleDoubleDoubleDouble(min, max, start, end);
 		this._ticks = this._scale.ticks();
 		this._tickTexts = XyChartLinearAxis.tickTextsOf(this._ticks);
@@ -27,9 +27,9 @@ final class XyChartLinearAxis extends XyChartDrawnAxis {
 
 	@override
 	void recalculateScale() {
-		(double, double) t17794_t = this.getRange();
-		double start = t17794_t.$1;
-		double end = t17794_t.$2;
+		(double, double) t17961_t = this.getRange();
+		double start = t17961_t.$1;
+		double end = t17961_t.$2;
 		this._scale = (this.position == "left") ? (XyChartLinearScale.ofDoubleDoubleDoubleDouble(this._max, this._min, start, end)) : (XyChartLinearScale.ofDoubleDoubleDoubleDouble(this._min, this._max, start, end));
 		this._ticks = this._scale.ticks();
 		this._tickTexts = XyChartLinearAxis.tickTextsOf(this._ticks);

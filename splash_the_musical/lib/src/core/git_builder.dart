@@ -21,9 +21,9 @@ final class GitBuilder {
 	}
 
 	GitBuilder branch(String name, double? order) {
-		GitBranch t12127_new = GitBranch(name);
-		t12127_new.order = order;
-		return this.add(t12127_new);
+		GitBranch t12020_new = GitBranch(name);
+		t12020_new.order = order;
+		return this.add(t12020_new);
 	}
 
 	GitBuilder checkout(String branch) {
@@ -43,10 +43,10 @@ final class GitBuilder {
 		if (id == null) {
 			throw ArgumentError("ArgumentNullException: id");
 		}
-		GitCherryPick t12128_new = GitCherryPick();
-		t12128_new.id = id;
-		t12128_new.parent = parent;
-		return this.add(t12128_new);
+		GitCherryPick t12021_new = GitCherryPick();
+		t12021_new.id = id;
+		t12021_new.parent = parent;
+		return this.add(t12021_new);
 	}
 
 	GitDocument build() {

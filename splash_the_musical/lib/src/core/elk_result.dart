@@ -38,12 +38,12 @@ final class ElkResult {
 		if (graph == null) {
 			throw ArgumentError("ArgumentNullException: graph");
 		}
-		int t9376_c = ElkResult.countEdges(graph);
+		int t9242_c = ElkResult.countEdges(graph);
 		Map<String, ElkResultRoute> edges = <String, ElkResultRoute>{};
 		ElkResult.readEdges(graph, edges);
-		ElkResult t9377_new = ElkResult(ElkResult.noNodes, edges);
-		t9377_new.onEngineNodes = true;
-		return t9377_new;
+		ElkResult t9243_new = ElkResult(ElkResult.noNodes, edges);
+		t9243_new.onEngineNodes = true;
+		return t9243_new;
 	}
 
 	bool tryGetBox(ElkGraph graph, ElkGraphNode node, List<ElkResultBox?> box) {

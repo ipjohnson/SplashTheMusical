@@ -8,26 +8,26 @@ abstract final class AnimationMoves {
 	static double lower(List<AnimationTrack> moves, BoardGeometry board, List<AnimationTrack> tracks, List<MessageOverlay> overlays, String Function(AnimationElement, String) name) {
 		Map<String, AnimationElement> elements = <String, AnimationElement>{};
 		List<(TimeSpan, TimeSpan, AnimationEase, String, String)> events = <(TimeSpan, TimeSpan, AnimationEase, String, String)>[];
-		List<AnimationTrack> t3254_l = moves;
-		int t3255_n = t3254_l.length;
-		for (int t3256_i = 0; t3256_i < t3255_n; t3256_i++) {
-			AnimationTrack track = t3254_l[t3256_i];
+		List<AnimationTrack> t3255_l = moves;
+		int t3256_n = t3255_l.length;
+		for (int t3257_i = 0; t3257_i < t3256_n; t3257_i++) {
+			AnimationTrack track = t3255_l[t3257_i];
 			{
 				List<AnimationKeyframe> keys = <AnimationKeyframe>[];
-				List<AnimationKeyframe> t3257_l = track.keyframes;
-				int t3258_n = t3257_l.length;
-				for (int t3259_i = 0; t3259_i < t3258_n; t3259_i++) {
-					AnimationKeyframe key = t3257_l[t3259_i];
+				List<AnimationKeyframe> t3258_l = track.keyframes;
+				int t3259_n = t3258_l.length;
+				for (int t3260_i = 0; t3260_i < t3259_n; t3260_i++) {
+					AnimationKeyframe key = t3258_l[t3260_i];
 					{
 						if (key.value is AnimationColumn) {
 							keys.add(key);
 						}
 					}
 				}
-				List<AnimationElement> t3261_l = track.elements;
-				int t3262_n = t3261_l.length;
-				for (int t3263_i = 0; t3263_i < t3262_n; t3263_i++) {
-					AnimationElement element = t3261_l[t3263_i];
+				List<AnimationElement> t3262_l = track.elements;
+				int t3263_n = t3262_l.length;
+				for (int t3264_i = 0; t3264_i < t3263_n; t3264_i++) {
+					AnimationElement element = t3262_l[t3264_i];
 					{
 						if (!board.cards.containsKey(element.id)) {
 							continue;
@@ -46,10 +46,10 @@ abstract final class AnimationMoves {
 			}
 		}
 		Map<String, List<String>> stacks = <String, List<String>>{};
-		List<BoardColumn> t3264_l = board.columns;
-		int t3265_n = t3264_l.length;
-		for (int t3266_i = 0; t3266_i < t3265_n; t3266_i++) {
-			BoardColumn column = t3264_l[t3266_i];
+		List<BoardColumn> t3265_l = board.columns;
+		int t3266_n = t3265_l.length;
+		for (int t3267_i = 0; t3267_i < t3266_n; t3267_i++) {
+			BoardColumn column = t3265_l[t3267_i];
 			{
 				List<List<String>?> cards = List<List<String>?>.filled(1, null);
 				dictionaryAdd(stacks, column.id, (dictionaryTryGetValue<String, List<String>>(board.stacks, column.id, cards, null)) ? (<String>[...cards[0]!]) : (<String>[]));
@@ -58,10 +58,10 @@ abstract final class AnimationMoves {
 		Map<String, List<AnimationKeyframe>> translates = <String, List<AnimationKeyframe>>{};
 		Map<String, List<(TimeSpan, int)>> counts = <String, List<(TimeSpan, int)>>{};
 		Map<String, double> heights = <String, double>{};
-		List<BoardColumn> t3267_l = board.columns;
-		int t3268_n = t3267_l.length;
-		for (int t3269_i = 0; t3269_i < t3268_n; t3269_i++) {
-			BoardColumn column = t3267_l[t3269_i];
+		List<BoardColumn> t3268_l = board.columns;
+		int t3269_n = t3268_l.length;
+		for (int t3270_i = 0; t3270_i < t3269_n; t3270_i++) {
+			BoardColumn column = t3268_l[t3270_i];
 			{
 				dictionaryAdd(counts, column.id, <(TimeSpan, int)>[(TimeSpan.zero, (dictionaryGet<String, List<String>>(stacks, column.id)).length)]);
 				dictionaryAdd(heights, column.id, column.height);
@@ -69,15 +69,15 @@ abstract final class AnimationMoves {
 		}
 		Map<(TimeSpan, TimeSpan), List<(TimeSpan, TimeSpan, AnimationEase, String, String)>> groups = <(TimeSpan, TimeSpan), List<(TimeSpan, TimeSpan, AnimationEase, String, String)>>{};
 		List<(TimeSpan, TimeSpan)> spans = <(TimeSpan, TimeSpan)>[];
-		List<(TimeSpan, TimeSpan, AnimationEase, String, String)> t3270_l = events;
-		int t3271_n = t3270_l.length;
-		for (int t3272_i = 0; t3272_i < t3271_n; t3272_i++) {
-			(TimeSpan, TimeSpan, AnimationEase, String, String) t3273_e = t3270_l[t3272_i];
-			TimeSpan move_1 = t3273_e.$1;
-			TimeSpan move_2 = t3273_e.$2;
-			AnimationEase move_3 = t3273_e.$3;
-			String move_4 = t3273_e.$4;
-			String move_5 = t3273_e.$5;
+		List<(TimeSpan, TimeSpan, AnimationEase, String, String)> t3271_l = events;
+		int t3272_n = t3271_l.length;
+		for (int t3273_i = 0; t3273_i < t3272_n; t3273_i++) {
+			(TimeSpan, TimeSpan, AnimationEase, String, String) t3274_e = t3271_l[t3273_i];
+			TimeSpan move_1 = t3274_e.$1;
+			TimeSpan move_2 = t3274_e.$2;
+			AnimationEase move_3 = t3274_e.$3;
+			String move_4 = t3274_e.$4;
+			String move_5 = t3274_e.$5;
 			{
 				if (!stacks.containsKey(move_5)) {
 					continue;
@@ -93,21 +93,21 @@ abstract final class AnimationMoves {
 		spans.sort(((TimeSpan, TimeSpan) a, (TimeSpan, TimeSpan) b) => (!(a.$1 == b.$1)) ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
 		double below = 0.0;
 		Map<String, (double, double)> positions = AnimationMoves.positions(board, stacks);
-		List<(TimeSpan, TimeSpan)> t3274_l = spans;
-		int t3275_n = t3274_l.length;
-		for (int t3276_i = 0; t3276_i < t3275_n; t3276_i++) {
-			(TimeSpan, TimeSpan) t3277_e = t3274_l[t3276_i];
-			TimeSpan from = t3277_e.$1;
-			TimeSpan to = t3277_e.$2;
+		List<(TimeSpan, TimeSpan)> t3275_l = spans;
+		int t3276_n = t3275_l.length;
+		for (int t3277_i = 0; t3277_i < t3276_n; t3277_i++) {
+			(TimeSpan, TimeSpan) t3278_e = t3275_l[t3277_i];
+			TimeSpan from = t3278_e.$1;
+			TimeSpan to = t3278_e.$2;
 			{
 				List<(TimeSpan, TimeSpan, AnimationEase, String, String)> group = dictionaryGet<(TimeSpan, TimeSpan), List<(TimeSpan, TimeSpan, AnimationEase, String, String)>>(groups, (from, to));
 				AnimationEase ease = group[0].$3;
-				List<(TimeSpan, TimeSpan, AnimationEase, String, String)> t3278_l = group;
-				int t3279_n = t3278_l.length;
-				for (int t3280_i = 0; t3280_i < t3279_n; t3280_i++) {
-					(TimeSpan, TimeSpan, AnimationEase, String, String) t3281_e = t3278_l[t3280_i];
-					String card = t3281_e.$4;
-					String column = t3281_e.$5;
+				List<(TimeSpan, TimeSpan, AnimationEase, String, String)> t3279_l = group;
+				int t3280_n = t3279_l.length;
+				for (int t3281_i = 0; t3281_i < t3280_n; t3281_i++) {
+					(TimeSpan, TimeSpan, AnimationEase, String, String) t3282_e = t3279_l[t3281_i];
+					String card = t3282_e.$4;
+					String column = t3282_e.$5;
 					{
 						for (final List<String> stack_ in stacks.values) {
 							{
@@ -118,9 +118,9 @@ abstract final class AnimationMoves {
 					}
 				}
 				Map<String, (double, double)> after = AnimationMoves.positions(board, stacks);
-				for (final MapEntry(key: card, value: t3282_k) in after.entries) {
-					double place_1 = t3282_k.$1;
-					double place_2 = t3282_k.$2;
+				for (final MapEntry(key: card, value: t3283_k) in after.entries) {
+					double place_1 = t3283_k.$1;
+					double place_2 = t3283_k.$2;
 					{
 						if (((dictionaryGet<String, (double, double)>(positions, card)).$1 == place_1) && ((dictionaryGet<String, (double, double)>(positions, card)).$2 == place_2)) {
 							continue;
@@ -134,20 +134,20 @@ abstract final class AnimationMoves {
 					}
 				}
 				TimeSpan middle = TimeSpan.addition(from, TimeSpan.division(TimeSpan.subtraction(to, from), 2.0));
-				List<BoardColumn> t3284_l = board.columns;
-				int t3285_n = t3284_l.length;
-				for (int t3286_i = 0; t3286_i < t3285_n; t3286_i++) {
-					BoardColumn column = t3284_l[t3286_i];
+				List<BoardColumn> t3285_l = board.columns;
+				int t3286_n = t3285_l.length;
+				for (int t3287_i = 0; t3287_i < t3286_n; t3287_i++) {
+					BoardColumn column = t3285_l[t3287_i];
 					{
 						int count = (dictionaryGet<String, List<String>>(stacks, column.id)).length;
 						if ((dictionaryGet<String, List<(TimeSpan, int)>>(counts, column.id))[(dictionaryGet<String, List<(TimeSpan, int)>>(counts, column.id)).length - 1].$2 != count) {
 							(dictionaryGet<String, List<(TimeSpan, int)>>(counts, column.id)).add((middle, count));
 						}
 						double stacked = 0.0;
-						List<String> t3287_l = dictionaryGet<String, List<String>>(stacks, column.id);
-						int t3288_n = t3287_l.length;
-						for (int t3289_i = 0; t3289_i < t3288_n; t3289_i++) {
-							String card = t3287_l[t3289_i];
+						List<String> t3288_l = dictionaryGet<String, List<String>>(stacks, column.id);
+						int t3289_n = t3288_l.length;
+						for (int t3290_i = 0; t3290_i < t3289_n; t3290_i++) {
+							String card = t3288_l[t3290_i];
 							{
 								stacked += (dictionaryGet<String, BoardCard>(board.cards, card)).height + board.gap;
 							}
@@ -156,9 +156,9 @@ abstract final class AnimationMoves {
 						if (height > ((dictionaryGet<String, double>(heights, column.id)) + 0.001)) {
 							heights[column.id] = height;
 							AnimationElement owner = AnimationElement.ofStringAnimationElementKind(column.id, 1);
-							MessageOverlay t3290_new = MessageOverlay(name(owner, "grow"), owner, 6);
-							t3290_new.box = (column.x, column.y, column.width, height);
-							MessageOverlay grown = AnimationMoves.addListMessageOverlay(overlays, t3290_new);
+							MessageOverlay t3291_new = MessageOverlay(name(owner, "grow"), owner, 6);
+							t3291_new.box = (column.x, column.y, column.width, height);
+							MessageOverlay grown = AnimationMoves.addListMessageOverlay(overlays, t3291_new);
 							AnimationMoves.addListStringAnimationPropertyList(tracks, grown.id, 0, TimeSpan.greaterThan(to, from) ? (<AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(TimeSpan.zero, AnimationMoves.number(0.0), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(from, AnimationMoves.number(0.0), AnimationEase.linear), AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(to, AnimationMoves.number(1.0), AnimationEase.easeOut)]) : (<AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(TimeSpan.zero, AnimationMoves.number(1.0), AnimationEase.linear)]));
 							below = math.max(below, ((column.y + height) + board.padding) - board.viewBottom);
 						}
@@ -173,18 +173,18 @@ abstract final class AnimationMoves {
 				AnimationMoves.addListStringAnimationElementAnimationPropertyList(tracks, card, (dictionaryTryGetValue<String, AnimationElement>(elements, card, element, AnimationElement())) ? element[0]! : (AnimationElement.ofStringAnimationElementKind(card, 0)), 1, keys);
 			}
 		}
-		List<BoardColumn> t3292_l = board.columns;
-		int t3293_n = t3292_l.length;
-		for (int t3294_i = 0; t3294_i < t3293_n; t3294_i++) {
-			BoardColumn column = t3292_l[t3294_i];
+		List<BoardColumn> t3293_l = board.columns;
+		int t3294_n = t3293_l.length;
+		for (int t3295_i = 0; t3295_i < t3294_n; t3295_i++) {
+			BoardColumn column = t3293_l[t3295_i];
 			{
 				AnimationElement owner = AnimationElement.ofStringAnimationElementKind(column.id, 1);
 				List<(TimeSpan, int)> changes = dictionaryGet<String, List<(TimeSpan, int)>>(counts, column.id);
 				for (int k = 0; k < changes.length; k++) {
-					MessageOverlay t3295_new = MessageOverlay(name(owner, "count"), owner, 0);
-					t3295_new.token = AnimationToken(changes[k].$2.toString(), null);
-					t3295_new.start = (column.count.x, column.count.y);
-					MessageOverlay pill = AnimationMoves.addListMessageOverlay(overlays, t3295_new);
+					MessageOverlay t3296_new = MessageOverlay(name(owner, "count"), owner, 0);
+					t3296_new.token = AnimationToken(changes[k].$2.toString(), null);
+					t3296_new.start = (column.count.x, column.count.y);
+					MessageOverlay pill = AnimationMoves.addListMessageOverlay(overlays, t3296_new);
 					List<AnimationKeyframe> shown = <AnimationKeyframe>[];
 					if (k == 0) {
 						shown.add(AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(TimeSpan.zero, AnimationMoves.number(1.0), AnimationEase.linear));
@@ -206,16 +206,16 @@ abstract final class AnimationMoves {
 
 	static Map<String, (double, double)> positions(BoardGeometry board, Map<String, List<String>> stacks) {
 		Map<String, (double, double)> places = <String, (double, double)>{};
-		List<BoardColumn> t3296_l = board.columns;
-		int t3297_n = t3296_l.length;
-		for (int t3298_i = 0; t3298_i < t3297_n; t3298_i++) {
-			BoardColumn column = t3296_l[t3298_i];
+		List<BoardColumn> t3297_l = board.columns;
+		int t3298_n = t3297_l.length;
+		for (int t3299_i = 0; t3299_i < t3298_n; t3299_i++) {
+			BoardColumn column = t3297_l[t3299_i];
 			{
 				double y = column.cardsTop;
-				List<String> t3299_l = dictionaryGet<String, List<String>>(stacks, column.id);
-				int t3300_n = t3299_l.length;
-				for (int t3301_i = 0; t3301_i < t3300_n; t3301_i++) {
-					String id = t3299_l[t3301_i];
+				List<String> t3300_l = dictionaryGet<String, List<String>>(stacks, column.id);
+				int t3301_n = t3300_l.length;
+				for (int t3302_i = 0; t3302_i < t3301_n; t3302_i++) {
+					String id = t3300_l[t3302_i];
 					{
 						BoardCard card = dictionaryGet<String, BoardCard>(board.cards, id);
 						double centre = y + (card.height / 2.0);
@@ -257,11 +257,11 @@ abstract final class AnimationMoves {
 		}
 		sorted.sort(((AnimationKeyframe, int) a, (AnimationKeyframe, int) b) => (!(a.$1.at == b.$1.at)) ? a.$1.at.compareTo(b.$1.at) : a.$2.compareTo(b.$2));
 		List<AnimationKeyframe> kept = <AnimationKeyframe>[];
-		List<(AnimationKeyframe, int)> t3302_l = sorted;
-		int t3303_n = t3302_l.length;
-		for (int t3304_i = 0; t3304_i < t3303_n; t3304_i++) {
-			(AnimationKeyframe, int) t3305_e = t3302_l[t3304_i];
-			AnimationKeyframe key = t3305_e.$1;
+		List<(AnimationKeyframe, int)> t3303_l = sorted;
+		int t3304_n = t3303_l.length;
+		for (int t3305_i = 0; t3305_i < t3304_n; t3305_i++) {
+			(AnimationKeyframe, int) t3306_e = t3303_l[t3305_i];
+			AnimationKeyframe key = t3306_e.$1;
 			{
 				if ((kept.length > 0) && TimeSpan.lessThanOrEqual(key.at, kept[kept.length - 1].at)) {
 					AnimationKeyframe merged = kept[kept.length - 1].copy();
@@ -275,14 +275,14 @@ abstract final class AnimationMoves {
 		if (kept.length == 0) {
 			return;
 		}
-		AnimationTrack t3306_new = AnimationTrack();
-		t3306_new.target = target;
-		t3306_new.elements = <AnimationElement>[element];
-		t3306_new.property = property;
-		t3306_new.keyframes = kept;
-		t3306_new.begin = kept[0].at;
-		t3306_new.end = kept[kept.length - 1].at;
-		tracks.add(t3306_new);
+		AnimationTrack t3307_new = AnimationTrack();
+		t3307_new.target = target;
+		t3307_new.elements = <AnimationElement>[element];
+		t3307_new.property = property;
+		t3307_new.keyframes = kept;
+		t3307_new.begin = kept[0].at;
+		t3307_new.end = kept[kept.length - 1].at;
+		tracks.add(t3307_new);
 	}
 
 	static double round(double value) {

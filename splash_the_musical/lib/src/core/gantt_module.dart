@@ -51,16 +51,16 @@ final class GanttModule extends DiagramModule<GanttDocument, GanttLayout> {
 	SweepGeometry sweep(DiagramLayout layout, DiagramRenderContext context) {
 		GanttLayout gantt = layout as GanttLayout;
 		Map<String, SweepBar> bars = <String, SweepBar>{};
-		List<GanttBar> t11832_l = gantt.drawing.bars;
-		int t11833_n = t11832_l.length;
-		for (int t11834_i = 0; t11834_i < t11833_n; t11834_i++) {
-			GanttBar bar = t11832_l[t11834_i];
+		List<GanttBar> t11725_l = gantt.drawing.bars;
+		int t11726_n = t11725_l.length;
+		for (int t11727_i = 0; t11727_i < t11726_n; t11727_i++) {
+			GanttBar bar = t11725_l[t11727_i];
 			{
 				String? id = null;
-				double? t11836_p = null;
-				if (((id = bar.task.id) != null) && ((t11836_p = bar.task.startTime) != null)) {
-					double end = bar.task.renderEndTime ?? (bar.task.endTime ?? t11836_p!);
-					dictionaryTryAdd(bars, id!, SweepBar(bar.x, bar.y, bar.width, bar.height, t11836_p!, end, (!bar.task.milestone) && (!bar.task.vert), GanttAnimation.fill(bar.task, context.config)));
+				double? t11729_p = null;
+				if (((id = bar.task.id) != null) && ((t11729_p = bar.task.startTime) != null)) {
+					double end = bar.task.renderEndTime ?? (bar.task.endTime ?? t11729_p!);
+					dictionaryTryAdd(bars, id!, SweepBar(bar.x, bar.y, bar.width, bar.height, t11729_p!, end, (!bar.task.milestone) && (!bar.task.vert), GanttAnimation.fill(bar.task, context.config)));
 				}
 			}
 		}
@@ -72,10 +72,10 @@ final class GanttModule extends DiagramModule<GanttDocument, GanttLayout> {
 		if (element.kind != 0) {
 			return null;
 		}
-		List<GanttBar> t11837_l = layout.drawing.bars;
-		int t11838_n = t11837_l.length;
-		for (int t11839_i = 0; t11839_i < t11838_n; t11839_i++) {
-			GanttBar bar = t11837_l[t11839_i];
+		List<GanttBar> t11730_l = layout.drawing.bars;
+		int t11731_n = t11730_l.length;
+		for (int t11732_i = 0; t11732_i < t11731_n; t11732_i++) {
+			GanttBar bar = t11730_l[t11732_i];
 			{
 				if (bar.task.id == element.id) {
 					return bar;
@@ -111,7 +111,7 @@ final class GanttModule extends DiagramModule<GanttDocument, GanttLayout> {
 	}
 
 	@override
-	GanttDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	GanttDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

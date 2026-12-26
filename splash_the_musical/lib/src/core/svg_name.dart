@@ -77,11 +77,11 @@ final class SvgName {
 				dictionaryTryAdd(names, text, SvgName(text));
 			}
 		}
-		List<String?> t21343_a = dataAndAria;
-		int t21344_o = 0;
-		int t21345_n = dataAndAria.length;
-		for (int t21346_i = 0; t21346_i < t21345_n; t21346_i++) {
-			String text = t21343_a[t21344_o + t21346_i]!;
+		List<String?> t22289_a = dataAndAria;
+		int t22290_o = 0;
+		int t22291_n = dataAndAria.length;
+		for (int t22292_i = 0; t22292_i < t22291_n; t22292_i++) {
+			String text = t22289_a[t22290_o + t22292_i]!;
 			{
 				dictionaryTryAdd(names, text, SvgName(text));
 			}

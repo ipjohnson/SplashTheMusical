@@ -38,7 +38,7 @@ final class VennToken {
 	}
 
 	bool get isValueToken {
-		int t17199_p;
-		return (((((t17199_p = this.kind) == 15) || (t17199_p == 11)) || (t17199_p == 12)) || (t17199_p == 14)) || (t17199_p == 13);
+		int t17366_p;
+		return (((((t17366_p = this.kind) == 15) || (t17366_p == 11)) || (t17366_p == 12)) || (t17366_p == 14)) || (t17366_p == 13);
 	}
 }

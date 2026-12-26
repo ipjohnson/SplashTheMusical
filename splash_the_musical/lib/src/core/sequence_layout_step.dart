@@ -49,29 +49,29 @@ final class SequenceLayoutStep {
 
 	SequenceLayout draw(SequenceDb db, String? title, MermaidConfig config, LookOptions look) {
 		SequenceConf conf = this._conf;
-		List<SequenceDbActor> t14633_l = db.actors;
-		int t14634_n = t14633_l.length;
-		for (int t14635_i = 0; t14635_i < t14634_n; t14635_i++) {
-			SequenceDbActor actor = t14633_l[t14635_i];
+		List<SequenceDbActor> t14802_l = db.actors;
+		int t14803_n = t14802_l.length;
+		for (int t14804_i = 0; t14804_i < t14803_n; t14804_i++) {
+			SequenceDbActor actor = t14802_l[t14804_i];
 			{
 				this._checkpoint.check(0, 0);
 				this._actors[actor.name] = SequenceLayoutStepActorModel(actor);
 			}
 		}
 		List<SequenceLayoutStepBoxModel> boxes = <SequenceLayoutStepBoxModel>[];
-		List<SequenceDbBox> t14636_l = db.boxes;
-		int t14637_n = t14636_l.length;
-		for (int t14638_i = 0; t14638_i < t14637_n; t14638_i++) {
-			SequenceDbBox box = t14636_l[t14638_i];
+		List<SequenceDbBox> t14805_l = db.boxes;
+		int t14806_n = t14805_l.length;
+		for (int t14807_i = 0; t14807_i < t14806_n; t14807_i++) {
+			SequenceDbBox box = t14805_l[t14807_i];
 			{
 				boxes.add(SequenceLayoutStepBoxModel(box));
 			}
 		}
 		Map<SequenceDbBox, SequenceLayoutStepBoxModel> boxOf = <SequenceDbBox, SequenceLayoutStepBoxModel>{};
-		List<SequenceLayoutStepBoxModel> t14639_l = boxes;
-		int t14640_n = t14639_l.length;
-		for (int t14641_i = 0; t14641_i < t14640_n; t14641_i++) {
-			SequenceLayoutStepBoxModel box = t14639_l[t14641_i];
+		List<SequenceLayoutStepBoxModel> t14808_l = boxes;
+		int t14809_n = t14808_l.length;
+		for (int t14810_i = 0; t14810_i < t14809_n; t14810_i++) {
+			SequenceLayoutStepBoxModel box = t14808_l[t14810_i];
 			{
 				boxOf[box.source] = box;
 			}
@@ -83,10 +83,10 @@ final class SequenceLayoutStep {
 			}
 		}
 		List<SequenceLayoutStepMessageModel> messages = <SequenceLayoutStepMessageModel>[];
-		List<SequenceDbMessage> t14643_l = db.messages;
-		int t14644_n = t14643_l.length;
-		for (int t14645_i = 0; t14645_i < t14644_n; t14645_i++) {
-			SequenceDbMessage message = t14643_l[t14645_i];
+		List<SequenceDbMessage> t14812_l = db.messages;
+		int t14813_n = t14812_l.length;
+		for (int t14814_i = 0; t14814_i < t14813_n; t14814_i++) {
+			SequenceDbMessage message = t14812_l[t14814_i];
 			{
 				messages.add(SequenceLayoutStepMessageModel(message));
 			}
@@ -103,10 +103,10 @@ final class SequenceLayoutStep {
 		List<String> actorKeys = List.of(<String>[...(this._actors.keys)]);
 		if (conf.hideUnusedParticipants) {
 			Set<String> used = <String>{};
-			List<SequenceLayoutStepMessageModel> t14646_l = messages;
-			int t14647_n = t14646_l.length;
-			for (int t14648_i = 0; t14648_i < t14647_n; t14648_i++) {
-				SequenceLayoutStepMessageModel message = t14646_l[t14648_i];
+			List<SequenceLayoutStepMessageModel> t14815_l = messages;
+			int t14816_n = t14815_l.length;
+			for (int t14817_i = 0; t14817_i < t14816_n; t14817_i++) {
+				SequenceLayoutStepMessageModel message = t14815_l[t14817_i];
 				{
 					String? from = null;
 					if ((from = message.source.from) != null) {
@@ -129,10 +129,10 @@ final class SequenceLayoutStep {
 		double sequenceIndexStep = 1.0;
 		bool sequenceVisible = false;
 		int index = 0;
-		List<SequenceLayoutStepMessageModel> t14651_l = messages;
-		int t14652_n = t14651_l.length;
-		for (int t14653_i = 0; t14653_i < t14652_n; t14653_i++) {
-			SequenceLayoutStepMessageModel message = t14651_l[t14653_i];
+		List<SequenceLayoutStepMessageModel> t14820_l = messages;
+		int t14821_n = t14820_l.length;
+		for (int t14822_i = 0; t14822_i < t14821_n; t14822_i++) {
+			SequenceLayoutStepMessageModel message = t14820_l[t14822_i];
 			{
 				this._checkpoint.check(0, 0);
 				SequenceDbMessage msg = message.source;
@@ -158,10 +158,10 @@ final class SequenceLayoutStep {
 					this._blocks.add(this.drawLoop(loop, SequenceLayoutStep.blockLabel(type), msg));
 					this.bump((loop.stopY ?? double.nan) - this._verticalPos);
 				} else if (type == 26) {
-					double? t14654_p;
-					sequenceIndex = (((t14654_p = msg.start) != null) && (t14654_p! != 0.0)) ? t14654_p! : sequenceIndex;
-					double? t14655_p;
-					sequenceIndexStep = (((t14655_p = msg.step) != null) && (t14655_p! != 0.0)) ? t14655_p! : sequenceIndexStep;
+					double? t14823_p;
+					sequenceIndex = (((t14823_p = msg.start) != null) && (t14823_p! != 0.0)) ? t14823_p! : sequenceIndex;
+					double? t14824_p;
+					sequenceIndexStep = (((t14824_p = msg.step) != null) && (t14824_p! != 0.0)) ? t14824_p! : sequenceIndexStep;
 					sequenceVisible = msg.visible;
 				} else {
 					if (message.built) {
@@ -181,10 +181,10 @@ final class SequenceLayoutStep {
 		}
 		List<SequenceActorPlace> placed = <SequenceActorPlace>[];
 		List<SequenceActorDrawing> tops = <SequenceActorDrawing>[];
-		List<String> t14656_l = actorKeys;
-		int t14657_n = t14656_l.length;
-		for (int t14658_i = 0; t14658_i < t14657_n; t14658_i++) {
-			String key = t14656_l[t14658_i];
+		List<String> t14825_l = actorKeys;
+		int t14826_n = t14825_l.length;
+		for (int t14827_i = 0; t14827_i < t14826_n; t14827_i++) {
+			String key = t14825_l[t14827_i];
 			{
 				tops.add(this.drawActor(dictionaryGet<String, SequenceLayoutStepActorModel>(this._actors, key), false));
 			}
@@ -193,10 +193,10 @@ final class SequenceLayoutStep {
 		if (conf.mirrorActors) {
 			double maxHeight = 0.0;
 			this.bump(conf.boxMargin * 2.0);
-			List<String> t14659_l = actorKeys;
-			int t14660_n = t14659_l.length;
-			for (int t14661_i = 0; t14661_i < t14660_n; t14661_i++) {
-				String key = t14659_l[t14661_i];
+			List<String> t14828_l = actorKeys;
+			int t14829_n = t14828_l.length;
+			for (int t14830_i = 0; t14830_i < t14829_n; t14830_i++) {
+				String key = t14828_l[t14830_i];
 				{
 					this._checkpoint.check(0, 0);
 					SequenceLayoutStepActorModel actor = dictionaryGet<String, SequenceLayoutStepActorModel>(this._actors, key);
@@ -210,31 +210,31 @@ final class SequenceLayoutStep {
 		}
 		for (int i = 0; i < actorKeys.length; i++) {
 			SequenceLayoutStepActorModel actor = dictionaryGet<String, SequenceLayoutStepActorModel>(this._actors, actorKeys[i]);
-			SequenceActorPlace t14662_new = SequenceActorPlace(actor.name, actor.type, actor.x, actor.width, actor.height, actor.startY, actor.stopY, tops[i], conf.mirrorActors ? bottoms[i] : null);
-			t14662_new.lifelineStartY = actor.lifelineStartY;
-			double? t14663_p = null;
-			t14662_new.lifelineEndY = conf.mirrorActors ? (actor.stopY ?? double.nan) : (((t14663_p = actor.stopY) != null) ? (t14663_p! + (actor.height / 2.0)) : 2000.0);
-			t14662_new.paletteClass = this._palette.actor(i);
-			placed.add(t14662_new);
+			SequenceActorPlace t14831_new = SequenceActorPlace(actor.name, actor.type, actor.x, actor.width, actor.height, actor.startY, actor.stopY, tops[i], conf.mirrorActors ? bottoms[i] : null);
+			t14831_new.lifelineStartY = actor.lifelineStartY;
+			double? t14832_p = null;
+			t14831_new.lifelineEndY = conf.mirrorActors ? (actor.stopY ?? double.nan) : (((t14832_p = actor.stopY) != null) ? (t14832_p! + (actor.height / 2.0)) : 2000.0);
+			t14831_new.paletteClass = this._palette.actor(i);
+			placed.add(t14831_new);
 		}
 		List<SequenceMessagePlace> messagePlaces = <SequenceMessagePlace>[];
-		List<SequenceLayoutStepMessageModel> t14664_l = messages;
-		int t14665_n = t14664_l.length;
-		for (int t14666_i = 0; t14666_i < t14665_n; t14666_i++) {
-			SequenceLayoutStepMessageModel message = t14664_l[t14666_i];
+		List<SequenceLayoutStepMessageModel> t14833_l = messages;
+		int t14834_n = t14833_l.length;
+		for (int t14835_i = 0; t14835_i < t14834_n; t14835_i++) {
+			SequenceLayoutStepMessageModel message = t14833_l[t14835_i];
 			{
 				this._checkpoint.check(0, 0);
-				double? t14667_p;
-				if ((t14667_p = message.lineY) != null) {
-					messagePlaces.add(this.placeMessage(message, t14667_p!));
+				double? t14836_p;
+				if ((t14836_p = message.lineY) != null) {
+					messagePlaces.add(this.placeMessage(message, t14836_p!));
 				}
 			}
 		}
 		List<SequenceBoxPlace> boxPlaces = <SequenceBoxPlace>[];
-		List<SequenceLayoutStepBoxModel> t14668_l = drawnBoxes;
-		int t14669_n = t14668_l.length;
-		for (int t14670_i = 0; t14670_i < t14669_n; t14670_i++) {
-			SequenceLayoutStepBoxModel box = t14668_l[t14670_i];
+		List<SequenceLayoutStepBoxModel> t14837_l = drawnBoxes;
+		int t14838_n = t14837_l.length;
+		for (int t14839_i = 0; t14839_i < t14838_n; t14839_i++) {
+			SequenceLayoutStepBoxModel box = t14837_l[t14839_i];
 			{
 				box.height = this._verticalPos - box.y;
 				this.insert(box.x, box.y, box.x + box.width, box.height);
@@ -242,17 +242,17 @@ final class SequenceLayoutStep {
 				double startX = box.x - padding;
 				double startY = box.y - (padding * 0.25);
 				SequenceRect rect = SequenceRect.ofDoubleDoubleDoubleDouble(startX, startY, box.width + (2.0 * padding), box.height + (padding * 0.75));
-				SequenceBoxPlace t14671_new = SequenceBoxPlace(box.name, rect, this.boxLabel(box));
-				t14671_new.fill = box.source.fill;
-				boxPlaces.add(t14671_new);
+				SequenceBoxPlace t14840_new = SequenceBoxPlace(box.name, rect, this.boxLabel(box));
+				t14840_new.fill = box.source.fill;
+				boxPlaces.add(t14840_new);
 			}
 		}
 		if (hasBoxes) {
 			this.bump(conf.boxMargin);
 		}
-		(double, double) t14672_t = this.actorsPopup(actorKeys);
-		double popupWidth = t14672_t.$1;
-		double popupHeight = t14672_t.$2;
+		(double, double) t14841_t = this.actorsPopup(actorKeys);
+		double popupWidth = t14841_t.$1;
+		double popupHeight = t14841_t.$2;
 		double boundsStartX = this._startX ?? 0.0;
 		double boundsStartY = this._startY ?? 0.0;
 		double boundsStopX = this._stopX ?? 0.0;
@@ -267,12 +267,12 @@ final class SequenceLayoutStep {
 		SvgViewBox viewBox = SvgViewBox.ofDoubleDoubleDoubleDouble(boundsStartX - conf.diagramMarginX, -(conf.diagramMarginY + (extraVertForTitle.toDouble())), width, (height + (extraVertForTitle.toDouble())) + (extraHeightForNeoActors.toDouble()));
 		SequenceTitlePlace? titlePlace = (title == null) ? null : (SequenceTitlePlace(title!, ((boundsStopX - boundsStartX) / 2.0) - (2.0 * conf.diagramMarginX)));
 		SequenceLayoutParts parts = SequenceLayoutParts(this._notes, this._blocks, this._backgrounds, this._drawnActivations, titlePlace);
-		SequenceLayout t14673_new = SequenceLayout(width, height, viewBox, conf.look, placed, boxPlaces, messagePlaces, parts, SequenceStyles.styling(config, this._palette));
-		t14673_new.conf = conf;
-		t14673_new.cornerRadius = look.cornerRadius;
-		t14673_new.shadow = look.shadow;
-		t14673_new.sheen = look.sheen;
-		return t14673_new;
+		SequenceLayout t14842_new = SequenceLayout(width, height, viewBox, conf.look, placed, boxPlaces, messagePlaces, parts, SequenceStyles.styling(config, this._palette));
+		t14842_new.conf = conf;
+		t14842_new.cornerRadius = look.cornerRadius;
+		t14842_new.shadow = look.shadow;
+		t14842_new.sheen = look.sheen;
+		return t14842_new;
 	}
 
 	static String blockLabel(int endType) {
@@ -286,18 +286,18 @@ final class SequenceLayoutStep {
 		}
 		int stacked = this.activationsOf(msg.from!);
 		double x = (actor[0]!.x + (actor[0]!.width / 2.0)) + ((((stacked - 1).toDouble()) * this._conf.activationWidth) / 2.0);
-		SequenceLayoutStepActivation t14674_new = SequenceLayoutStepActivation(msg.from!, x, x + this._conf.activationWidth);
-		t14674_new.startY = this._verticalPos + 2.0;
-		t14674_new.startId = msg.id;
-		this._activations.add(t14674_new);
+		SequenceLayoutStepActivation t14843_new = SequenceLayoutStepActivation(msg.from!, x, x + this._conf.activationWidth);
+		t14843_new.startY = this._verticalPos + 2.0;
+		t14843_new.startId = msg.id;
+		this._activations.add(t14843_new);
 	}
 
 	int activationsOf(String? actor) {
 		int count = 0;
-		List<SequenceLayoutStepActivation> t14675_l = this._activations;
-		int t14676_n = t14675_l.length;
-		for (int t14677_i = 0; t14677_i < t14676_n; t14677_i++) {
-			SequenceLayoutStepActivation activation = t14675_l[t14677_i];
+		List<SequenceLayoutStepActivation> t14844_l = this._activations;
+		int t14845_n = t14844_l.length;
+		for (int t14846_i = 0; t14846_i < t14845_n; t14846_i++) {
+			SequenceLayoutStepActivation activation = t14844_l[t14846_i];
 			{
 				if (activation.actor == actor) {
 					count++;
@@ -331,10 +331,10 @@ final class SequenceLayoutStep {
 		}
 		int level = this.activationsOf(msg.from).remainder(3);
 		SequenceRect rect = SequenceRect.ofDoubleDoubleDoubleDouble(activation!.startX, activation!.startY, activation!.stopX - activation!.startX, verticalPos - activation!.startY);
-		SequenceActivationPlace t14679_new = SequenceActivationPlace(activation!.actor, rect, level);
-		t14679_new.startId = activation!.startId;
-		t14679_new.paletteClass = this._palette.activation(dictionaryGetValueOrDefault<String, int>(this._actorIndex, activation!.actor, 0));
-		this._drawnActivations.add(t14679_new);
+		SequenceActivationPlace t14848_new = SequenceActivationPlace(activation!.actor, rect, level);
+		t14848_new.startId = activation!.startId;
+		t14848_new.paletteClass = this._palette.activation(dictionaryGetValueOrDefault<String, int>(this._actorIndex, activation!.actor, 0));
+		this._drawnActivations.add(t14848_new);
 		this.insert(activation!.startX, verticalPos - 10.0, activation!.stopX, verticalPos);
 	}
 
@@ -353,11 +353,11 @@ final class SequenceLayoutStep {
 	}
 
 	void newLoop(SequenceLayoutStepMessageModel? title, SequenceDbMessage? start, String? fill) {
-		SequenceLayoutStepLoopModel t14680_new = SequenceLayoutStepLoopModel(this._verticalPos);
-		t14680_new.title = (title == null) ? null : title!.text;
-		t14680_new.start = start;
-		t14680_new.fill = fill;
-		this._sequenceItems.add(t14680_new);
+		SequenceLayoutStepLoopModel t14849_new = SequenceLayoutStepLoopModel(this._verticalPos);
+		t14849_new.title = (title == null) ? null : title!.text;
+		t14849_new.start = start;
+		t14849_new.fill = fill;
+		this._sequenceItems.add(t14849_new);
 	}
 
 	SequenceLayoutStepLoopModel endLoop() {
@@ -399,24 +399,24 @@ final class SequenceLayoutStep {
 			}
 		}
 		SequenceRect bounds = frame.union(labelBox);
-		List<double> t14681_l = loop.sections;
-		int t14682_n = t14681_l.length;
-		for (int t14683_i = 0; t14683_i < t14682_n; t14683_i++) {
-			double sectionY = t14681_l[t14683_i];
+		List<double> t14850_l = loop.sections;
+		int t14851_n = t14850_l.length;
+		for (int t14852_i = 0; t14852_i < t14851_n; t14852_i++) {
+			double sectionY = t14850_l[t14852_i];
 			{
 				bounds = bounds.union(SequenceRect.fromEdges(startX, sectionY, stopX, sectionY));
 			}
 		}
-		List<List<SequenceTextLine>?> t14684_a = <List<SequenceTextLine>?>[label, title, sectionTitles];
-		int t14685_o = 0;
-		int t14686_n = t14684_a.length;
-		for (int t14687_i = 0; t14687_i < t14686_n; t14687_i++) {
-			List<SequenceTextLine> lines = t14684_a[t14685_o + t14687_i]!;
+		List<List<SequenceTextLine>?> t14853_a = <List<SequenceTextLine>?>[label, title, sectionTitles];
+		int t14854_o = 0;
+		int t14855_n = t14853_a.length;
+		for (int t14856_i = 0; t14856_i < t14855_n; t14856_i++) {
+			List<SequenceTextLine> lines = t14853_a[t14854_o + t14856_i]!;
 			{
-				List<SequenceTextLine> t14688_l = lines;
-				int t14689_n = t14688_l.length;
-				for (int t14690_i = 0; t14690_i < t14689_n; t14690_i++) {
-					SequenceTextLine line = t14688_l[t14690_i];
+				List<SequenceTextLine> t14857_l = lines;
+				int t14858_n = t14857_l.length;
+				for (int t14859_i = 0; t14859_i < t14858_n; t14859_i++) {
+					SequenceTextLine line = t14857_l[t14859_i];
 					{
 						bounds = bounds.union(line.box);
 					}
@@ -432,16 +432,16 @@ final class SequenceLayoutStep {
 		bool middle = false;
 		String? textAnchor = anchor;
 		if ((anchor != null) && (width != null)) {
-			String t14691_s = anchor!;
-			if ((t14691_s == "left") || (t14691_s == "start")) {
+			String t14860_s = anchor!;
+			if ((t14860_s == "left") || (t14860_s == "start")) {
 				x = SequenceLayoutStep.jsRound(x + textMargin);
 				textAnchor = "start";
 				middle = true;
-			} else if ((t14691_s == "middle") || (t14691_s == "center")) {
+			} else if ((t14860_s == "middle") || (t14860_s == "center")) {
 				x = SequenceLayoutStep.jsRound(x + (width! / 2.0));
 				textAnchor = "middle";
 				middle = true;
-			} else if ((t14691_s == "right") || (t14691_s == "end")) {
+			} else if ((t14860_s == "right") || (t14860_s == "end")) {
 				x = SequenceLayoutStep.jsRound((x + width!) - textMargin);
 				textAnchor = "end";
 				middle = true;
@@ -449,22 +449,22 @@ final class SequenceLayoutStep {
 		}
 		List<SequenceTextLine> lines = <SequenceTextLine>[];
 		int i = 0;
-		MermaidTextLineEnumerator t14692_e = MermaidText.splitBreaks(chars(text), 0, text.length).getEnumerator();
-		while (t14692_e.moveNext()) {
-			Uint16List part__a = t14692_e.current_a;
-			int part__o = t14692_e.current_o;
-			int part__n = t14692_e.current_n;
+		MermaidTextLineEnumerator t14861_e = MermaidText.splitBreaks(chars(text), 0, text.length).getEnumerator();
+		while (t14861_e.moveNext()) {
+			Uint16List part__a = t14861_e.current_a;
+			int part__o = t14861_e.current_o;
+			int part__n = t14861_e.current_n;
 			{
 				String line = String.fromCharCodes(part__a, part__o, part__o + part__n);
 				double lineY = ((valign != null) && (textMargin > 0.0)) ? (((valign! == "top") || (valign! == "start")) ? SequenceLayoutStep.jsRound(y + textMargin) : (((valign! == "middle") || (valign! == "center")) ? SequenceLayoutStep.jsRound(y + (((2.0 * textHeight) + textMargin) / 2.0)) : (((valign! == "bottom") || (valign! == "end")) ? SequenceLayoutStep.jsRound((y + (2.0 * textHeight)) + textMargin) : y))) : y;
 				double shift = (dy == "1em") ? font.size : ((textMargin == 0.0) ? ((i.toDouble()) * font.size) : 0.0);
-				(double, double, double) t14693_t = this.drawnLine((line.length == 0) ? "\u200b" : line, font);
-				double lineWidth = t14693_t.$1;
-				double ascent = t14693_t.$2;
-				double height = t14693_t.$3;
+				(double, double, double) t14862_t = this.drawnLine((line.length == 0) ? "\u200b" : line, font);
+				double lineWidth = t14862_t.$1;
+				double ascent = t14862_t.$2;
+				double height = t14862_t.$3;
 				double baseline = (lineY + shift) + (middle ? (font.size * 0.26416015625) : 0.0);
-				String? t14694_s;
-				double left = ((t14694_s = textAnchor) == "middle") ? (x - (lineWidth / 2.0)) : ((t14694_s == "end") ? (x - lineWidth) : x);
+				String? t14863_s;
+				double left = ((t14863_s = textAnchor) == "middle") ? (x - (lineWidth / 2.0)) : ((t14863_s == "end") ? (x - lineWidth) : x);
 				lines.add(SequenceTextLine(line, x, lineY, SequenceRect.ofDoubleDoubleDoubleDouble(left, baseline - ascent, lineWidth, height)));
 				if ((valign != null) && (textMargin > 0.0)) {
 					textHeight += height;
@@ -480,14 +480,14 @@ final class SequenceLayoutStep {
 		SequenceLayoutStepNoteModel note = message.note!;
 		this.bump(conf.boxMargin);
 		note.startY = this._verticalPos;
-		double t14695_p;
-		double width = (((t14695_p = note.width) == 0.0) || t14695_p.isNaN) ? conf.width : note.width;
+		double t14864_p;
+		double width = (((t14864_p = note.width) == 0.0) || t14864_p.isNaN) ? conf.width : note.width;
 		List<SequenceTextLine> lines = this.drawText(note.message, note.startX, note.startY, width, conf.noteAlign, "center", conf.noteMargin, "1em", conf.noteFont);
 		double linesHeight = 0.0;
-		List<SequenceTextLine> t14696_l = lines;
-		int t14697_n = t14696_l.length;
-		for (int t14698_i = 0; t14698_i < t14697_n; t14698_i++) {
-			SequenceTextLine line = t14696_l[t14698_i];
+		List<SequenceTextLine> t14865_l = lines;
+		int t14866_n = t14865_l.length;
+		for (int t14867_i = 0; t14867_i < t14866_n; t14867_i++) {
+			SequenceTextLine line = t14865_l[t14867_i];
 			{
 				linesHeight += line.box.height;
 			}
@@ -498,10 +498,10 @@ final class SequenceLayoutStep {
 		SequenceRect rect = SequenceRect.ofDoubleDoubleDoubleDouble(note.startX, note.startY, width, height);
 		this.insert(note.startX, note.startY, note.startX + width, note.startY + height);
 		SequenceRect bounds = rect;
-		List<SequenceTextLine> t14699_l = lines;
-		int t14700_n = t14699_l.length;
-		for (int t14701_i = 0; t14701_i < t14700_n; t14701_i++) {
-			SequenceTextLine line = t14699_l[t14701_i];
+		List<SequenceTextLine> t14868_l = lines;
+		int t14869_n = t14868_l.length;
+		for (int t14870_i = 0; t14870_i < t14869_n; t14870_i++) {
+			SequenceTextLine line = t14868_l[t14870_i];
 			{
 				bounds = bounds.union(line.box);
 			}
@@ -511,8 +511,8 @@ final class SequenceLayoutStep {
 
 	void adjustCreatedDestroyedData(SequenceLayoutStepMessageModel message, double lineY, int index, SequenceDb db) {
 		double adjustmentFn(SequenceLayoutStepActorModel actor, double extra) {
-			String t14702_p;
-			return ((((((t14702_p = actor.type) == "actor") || (t14702_p == "control")) || (t14702_p == "entity")) || (t14702_p == "database")) ? 18.0 : (actor.width / 2.0)) + extra;
+			String t14871_p;
+			return ((((((t14871_p = actor.type) == "actor") || (t14871_p == "control")) || (t14871_p == "entity")) || (t14871_p == "database")) ? 18.0 : (actor.width / 2.0)) + extra;
 		}
 		SequenceConf conf = this._conf;
 		SequenceDbMessage msg = message.source;
@@ -570,10 +570,10 @@ final class SequenceLayoutStep {
 		SequenceConf conf = this._conf;
 		double maxWidth = 0.0;
 		double maxHeight = 0.0;
-		List<String> t14706_l = actorKeys;
-		int t14707_n = t14706_l.length;
-		for (int t14708_i = 0; t14708_i < t14707_n; t14708_i++) {
-			String key = t14706_l[t14708_i];
+		List<String> t14875_l = actorKeys;
+		int t14876_n = t14875_l.length;
+		for (int t14877_i = 0; t14877_i < t14876_n; t14877_i++) {
+			String key = t14875_l[t14877_i];
 			{
 				this._checkpoint.check(0, 0);
 				SequenceLayoutStepActorModel actor = dictionaryGet<String, SequenceLayoutStepActorModel>(this._actors, key);
@@ -582,10 +582,10 @@ final class SequenceLayoutStep {
 					continue;
 				}
 				double minMenuWidth = 0.0;
-				List<String> t14709_l = links;
-				int t14710_n = t14709_l.length;
-				for (int t14711_i = 0; t14711_i < t14710_n; t14711_i++) {
-					String label = t14709_l[t14711_i];
+				List<String> t14878_l = links;
+				int t14879_n = t14878_l.length;
+				for (int t14880_i = 0; t14880_i < t14879_n; t14880_i++) {
+					String label = t14878_l[t14880_i];
 					{
 						minMenuWidth = math.max(minMenuWidth, (this.dimensions(label, conf.actorFont).width + (2.0 * conf.wrapPadding)) + (2.0 * conf.boxMargin));
 					}
@@ -606,10 +606,10 @@ final class SequenceLayoutStep {
 			key = key ?? "undefined";
 			widths[key!] = math.max(dictionaryGetValueOrDefault<String, double>(widths, key!, 0.0), width);
 		}
-		List<SequenceLayoutStepMessageModel> t14712_l = messages;
-		int t14713_n = t14712_l.length;
-		for (int t14714_i = 0; t14714_i < t14713_n; t14714_i++) {
-			SequenceLayoutStepMessageModel message = t14712_l[t14714_i];
+		List<SequenceLayoutStepMessageModel> t14881_l = messages;
+		int t14882_n = t14881_l.length;
+		for (int t14883_i = 0; t14883_i < t14882_n; t14883_i++) {
+			SequenceLayoutStepMessageModel message = t14881_l[t14883_i];
 			{
 				this._checkpoint.check(0, 0);
 				SequenceDbMessage msg = message.source;
@@ -682,16 +682,16 @@ final class SequenceLayoutStep {
 			}
 		}
 		double maxBoxHeight = 0.0;
-		List<SequenceLayoutStepBoxModel> t14716_l = boxes;
-		int t14717_n = t14716_l.length;
-		for (int t14718_i = 0; t14718_i < t14717_n; t14718_i++) {
-			SequenceLayoutStepBoxModel box = t14716_l[t14718_i];
+		List<SequenceLayoutStepBoxModel> t14885_l = boxes;
+		int t14886_n = t14885_l.length;
+		for (int t14887_i = 0; t14887_i < t14886_n; t14887_i++) {
+			SequenceLayoutStepBoxModel box = t14885_l[t14887_i];
 			{
 				double totalWidth = 0.0;
-				List<String> t14719_l = box.actorKeys;
-				int t14720_n = t14719_l.length;
-				for (int t14721_i = 0; t14721_i < t14720_n; t14721_i++) {
-					String key = t14719_l[t14721_i];
+				List<String> t14888_l = box.actorKeys;
+				int t14889_n = t14888_l.length;
+				for (int t14890_i = 0; t14890_i < t14889_n; t14890_i++) {
+					String key = t14888_l[t14890_i];
 					{
 						totalWidth += (dictionaryGet<String, SequenceLayoutStepActorModel>(this._actors, key)).width + (dictionaryGet<String, SequenceLayoutStepActorModel>(this._actors, key)).margin;
 					}
@@ -710,10 +710,10 @@ final class SequenceLayoutStep {
 				}
 			}
 		}
-		List<SequenceLayoutStepBoxModel> t14722_l = boxes;
-		int t14723_n = t14722_l.length;
-		for (int t14724_i = 0; t14724_i < t14723_n; t14724_i++) {
-			SequenceLayoutStepBoxModel box = t14722_l[t14724_i];
+		List<SequenceLayoutStepBoxModel> t14891_l = boxes;
+		int t14892_n = t14891_l.length;
+		for (int t14893_i = 0; t14893_i < t14892_n; t14893_i++) {
+			SequenceLayoutStepBoxModel box = t14891_l[t14893_i];
 			{
 				box.textMaxHeight = maxBoxHeight;
 			}
@@ -728,10 +728,10 @@ final class SequenceLayoutStep {
 		double prevMargin = 0.0;
 		SequenceLayoutStepBoxModel? prevBox = null;
 		double maxHeight = 0.0;
-		List<String> t14725_l = actorKeys;
-		int t14726_n = t14725_l.length;
-		for (int t14727_i = 0; t14727_i < t14726_n; t14727_i++) {
-			String key = t14725_l[t14727_i];
+		List<String> t14894_l = actorKeys;
+		int t14895_n = t14894_l.length;
+		for (int t14896_i = 0; t14896_i < t14895_n; t14896_i++) {
+			String key = t14894_l[t14896_i];
 			{
 				this._checkpoint.check(0, 0);
 				SequenceLayoutStepActorModel actor = dictionaryGet<String, SequenceLayoutStepActorModel>(this._actors, key);
@@ -745,12 +745,12 @@ final class SequenceLayoutStep {
 					box!.y = 0.0;
 					prevMargin += box!.margin;
 				}
-				double t14728_p;
-				actor.width = math.max((((t14728_p = actor.width) == 0.0) || t14728_p.isNaN) ? conf.width : actor.width, conf.width);
-				double t14729_p;
-				actor.height = math.max((((t14729_p = actor.height) == 0.0) || t14729_p.isNaN) ? conf.height : actor.height, conf.height);
-				double t14730_p;
-				actor.margin = (((t14730_p = actor.margin) == 0.0) || t14730_p.isNaN) ? conf.actorMargin : actor.margin;
+				double t14897_p;
+				actor.width = math.max((((t14897_p = actor.width) == 0.0) || t14897_p.isNaN) ? conf.width : actor.width, conf.width);
+				double t14898_p;
+				actor.height = math.max((((t14898_p = actor.height) == 0.0) || t14898_p.isNaN) ? conf.height : actor.height, conf.height);
+				double t14899_p;
+				actor.margin = (((t14899_p = actor.margin) == 0.0) || t14899_p.isNaN) ? conf.actorMargin : actor.margin;
 				maxHeight = math.max(maxHeight, actor.height);
 				Int32List created = Int32List(1);
 				if ((dictionaryTryGetValue<String, int>(createdActors, actor.name, created, 0)) && (created[0] != 0)) {
@@ -778,43 +778,43 @@ final class SequenceLayoutStep {
 		SequenceConf conf = this._conf;
 		Map<int, SequenceLayoutStepLoopWidth> loops = <int, SequenceLayoutStepLoopWidth>{};
 		List<SequenceLayoutStepLoopWidth> stack_ = <SequenceLayoutStepLoopWidth>[];
-		List<SequenceLayoutStepMessageModel> t14731_l = messages;
-		int t14732_n = t14731_l.length;
-		for (int t14733_i = 0; t14733_i < t14732_n; t14733_i++) {
-			SequenceLayoutStepMessageModel message = t14731_l[t14733_i];
+		List<SequenceLayoutStepMessageModel> t14900_l = messages;
+		int t14901_n = t14900_l.length;
+		for (int t14902_i = 0; t14902_i < t14901_n; t14902_i++) {
+			SequenceLayoutStepMessageModel message = t14900_l[t14902_i];
 			{
 				this._checkpoint.check(0, 0);
 				SequenceDbMessage msg = message.source;
-				int t14734_s = msg.type;
-				if (((((((t14734_s == 10) || (t14734_s == 12)) || (t14734_s == 15)) || (t14734_s == 19)) || (t14734_s == 32)) || (t14734_s == 27)) || (t14734_s == 30)) {
+				int t14903_s = msg.type;
+				if (((((((t14903_s == 10) || (t14903_s == 12)) || (t14903_s == 15)) || (t14903_s == 19)) || (t14903_s == 32)) || (t14903_s == 27)) || (t14903_s == 30)) {
 					stack_.add(SequenceLayoutStepLoopWidth(msg.id));
-				} else if (((t14734_s == 13) || (t14734_s == 20)) || (t14734_s == 28)) {
+				} else if (((t14903_s == 13) || (t14903_s == 20)) || (t14903_s == 28)) {
 					if ((msg.text.length > 0) && (stack_.length > 0)) {
 						loops[stack_[stack_.length - 1].id] = stack_[stack_.length - 1];
 						loops[msg.id] = stack_[stack_.length - 1];
 					}
-				} else if ((((((t14734_s == 11) || (t14734_s == 14)) || (t14734_s == 16)) || (t14734_s == 21)) || (t14734_s == 29)) || (t14734_s == 31)) {
+				} else if ((((((t14903_s == 11) || (t14903_s == 14)) || (t14903_s == 16)) || (t14903_s == 21)) || (t14903_s == 29)) || (t14903_s == 31)) {
 					if (stack_.length > 0) {
 						loops[stack_[stack_.length - 1].id] = stack_[stack_.length - 1];
 						stack_.removeAt(stack_.length - 1);
 					}
-				} else if (t14734_s == 17) {
+				} else if (t14903_s == 17) {
 					List<SequenceLayoutStepActorModel?> actor = List<SequenceLayoutStepActorModel?>.filled(1, null);
 					if ((msg.from != null) && (dictionaryTryGetValue<String, SequenceLayoutStepActorModel>(this._actors, msg.from!, actor, null))) {
 						int stacked = this.activationsOf(msg.from!);
 						double x = (actor[0]!.x + (actor[0]!.width / 2.0)) + ((((stacked - 1).toDouble()) * conf.activationWidth) / 2.0);
 						this._activations.add(SequenceLayoutStepActivation(msg.from!, x, x + conf.activationWidth));
 					}
-				} else if (t14734_s == 18) {
+				} else if (t14903_s == 18) {
 					this.endActivation(msg.from);
 				}
 				if (msg.placement != null) {
 					SequenceLayoutStepNoteModel note = this.buildNoteModel(message);
 					message.note = note;
-					List<SequenceLayoutStepLoopWidth> t14735_l = stack_;
-					int t14736_n = t14735_l.length;
-					for (int t14737_i = 0; t14737_i < t14736_n; t14737_i++) {
-						SequenceLayoutStepLoopWidth current = t14735_l[t14737_i];
+					List<SequenceLayoutStepLoopWidth> t14904_l = stack_;
+					int t14905_n = t14904_l.length;
+					for (int t14906_i = 0; t14906_i < t14905_n; t14906_i++) {
+						SequenceLayoutStepLoopWidth current = t14904_l[t14906_i];
 						{
 							current.from = math.min(current.from, note.startX);
 							current.to = math.max(current.to, note.startX + note.width);
@@ -824,10 +824,10 @@ final class SequenceLayoutStep {
 				} else if (SequenceLayoutStep.isSignal(msg.type)) {
 					this.buildMessageModel(message);
 					if (SequenceLayoutStep.isTruthy(message.startX) && SequenceLayoutStep.isTruthy(message.stopX)) {
-						List<SequenceLayoutStepLoopWidth> t14738_l = stack_;
-						int t14739_n = t14738_l.length;
-						for (int t14740_i = 0; t14740_i < t14739_n; t14740_i++) {
-							SequenceLayoutStepLoopWidth current = t14738_l[t14740_i];
+						List<SequenceLayoutStepLoopWidth> t14907_l = stack_;
+						int t14908_n = t14907_l.length;
+						for (int t14909_i = 0; t14909_i < t14908_n; t14909_i++) {
+							SequenceLayoutStepLoopWidth current = t14907_l[t14909_i];
 							{
 								if (message.startX == message.stopX) {
 									SequenceLayoutStepActorModel from = dictionaryGet<String, SequenceLayoutStepActorModel>(this._actors, msg.from!);
@@ -894,10 +894,10 @@ final class SequenceLayoutStep {
 		double center = actor.x + (actor.width / 2.0);
 		double left = center - 1.0;
 		double right = center + 1.0;
-		List<SequenceLayoutStepActivation> t14741_l = this._activations;
-		int t14742_n = t14741_l.length;
-		for (int t14743_i = 0; t14743_i < t14742_n; t14743_i++) {
-			SequenceLayoutStepActivation activation = t14741_l[t14743_i];
+		List<SequenceLayoutStepActivation> t14910_l = this._activations;
+		int t14911_n = t14910_l.length;
+		for (int t14912_i = 0; t14912_i < t14911_n; t14912_i++) {
+			SequenceLayoutStepActivation activation = t14910_l[t14912_i];
 			{
 				if (activation.actor == name) {
 					left = math.min(left, activation.startX);
@@ -912,12 +912,12 @@ final class SequenceLayoutStep {
 		SequenceConf conf = this._conf;
 		SequenceDbMessage msg = message.source;
 		int type = msg.type;
-		(double, double) t14744_t = this.activationBounds(msg.from!);
-		double fromLeft = t14744_t.$1;
-		double fromRight = t14744_t.$2;
-		(double, double) t14745_t = this.activationBounds(msg.to!);
-		double toLeft = t14745_t.$1;
-		double toRight = t14745_t.$2;
+		(double, double) t14913_t = this.activationBounds(msg.from!);
+		double fromLeft = t14913_t.$1;
+		double fromRight = t14913_t.$2;
+		(double, double) t14914_t = this.activationBounds(msg.to!);
+		double toLeft = t14914_t.$1;
+		double toRight = t14914_t.$2;
 		bool isArrowToRight = fromLeft <= toLeft;
 		double adjust(double value) => isArrowToRight ? (-value) : value;
 		double startX = isArrowToRight ? fromRight : fromLeft;
@@ -964,11 +964,11 @@ final class SequenceLayoutStep {
 		SequenceConf conf = this._conf;
 		this.bump(10.0);
 		int lines = 0;
-		MermaidTextLineEnumerator t14746_e = MermaidText.splitBreaks(chars(message.text), 0, message.text.length).getEnumerator();
-		while (t14746_e.moveNext()) {
-			Uint16List __a = t14746_e.current_a;
-			int __o = t14746_e.current_o;
-			int __n = t14746_e.current_n;
+		MermaidTextLineEnumerator t14915_e = MermaidText.splitBreaks(chars(message.text), 0, message.text.length).getEnumerator();
+		while (t14915_e.moveNext()) {
+			Uint16List __a = t14915_e.current_a;
+			int __o = t14915_e.current_o;
+			int __n = t14915_e.current_n;
 			{
 				lines++;
 			}
@@ -1010,18 +1010,18 @@ final class SequenceLayoutStep {
 		TextDimensions dims = this.dimensions(message.text, font);
 		double textX = math.min(startX, stopX);
 		double textWidth = (stopX - startX).abs();
-		String t14747_s;
-		(double, int) t14748_t = (((t14747_s = conf.messageAlign) == "left") || (t14747_s == "start")) ? (SequenceLayoutStep.jsRound(textX + conf.wrapPadding), -1) : (((t14747_s == "right") || (t14747_s == "end")) ? (SequenceLayoutStep.jsRound((textX + textWidth) - conf.wrapPadding), 1) : (((t14747_s == "middle") || (t14747_s == "center")) ? (SequenceLayoutStep.jsRound(textX + (textWidth / 2.0)), 0) : (textX, -1)));
-		double anchorX = t14748_t.$1;
-		int anchor = t14748_t.$2;
+		String t14916_s;
+		(double, int) t14917_t = (((t14916_s = conf.messageAlign) == "left") || (t14916_s == "start")) ? (SequenceLayoutStep.jsRound(textX + conf.wrapPadding), -1) : (((t14916_s == "right") || (t14916_s == "end")) ? (SequenceLayoutStep.jsRound((textX + textWidth) - conf.wrapPadding), 1) : (((t14916_s == "middle") || (t14916_s == "center")) ? (SequenceLayoutStep.jsRound(textX + (textWidth / 2.0)), 0) : (textX, -1)));
+		double anchorX = t14917_t.$1;
+		int anchor = t14917_t.$2;
 		List<SequenceTextLine> text = <SequenceTextLine>[];
 		double textY = message.startY + 10.0;
 		double drawnHeight = 0.0;
-		MermaidTextLineEnumerator t14749_e = MermaidText.splitBreaks(chars(message.text), 0, message.text.length).getEnumerator();
-		while (t14749_e.moveNext()) {
-			Uint16List line_a = t14749_e.current_a;
-			int line_o = t14749_e.current_o;
-			int line_n = t14749_e.current_n;
+		MermaidTextLineEnumerator t14918_e = MermaidText.splitBreaks(chars(message.text), 0, message.text.length).getEnumerator();
+		while (t14918_e.moveNext()) {
+			Uint16List line_a = t14918_e.current_a;
+			int line_o = t14918_e.current_o;
+			int line_n = t14918_e.current_n;
 			{
 				double y = SequenceLayoutStep.jsRound(textY + (((2.0 * drawnHeight) + conf.wrapPadding) / 2.0));
 				SequenceRect box = this.messageTextBox(String.fromCharCodes(line_a, line_o, line_o + line_n), anchorX, y, anchor, font);
@@ -1033,8 +1033,8 @@ final class SequenceLayoutStep {
 		bool reverse = SequenceLayoutStep.isReverse(type);
 		bool bidirectional = (type == 33) || (type == 34);
 		bool central = msg.centralConnection != 0;
-		int t14750_p;
-		bool centralAtSource = ((t14750_p = msg.centralConnection) == 61) || (t14750_p == 60);
+		int t14919_p;
+		bool centralAtSource = ((t14919_p = msg.centralConnection) == 61) || (t14919_p == 60);
 		SequenceRect lineBox = SequenceRect();
 		String? selfPath = null;
 		double x1 = startX;
@@ -1064,13 +1064,13 @@ final class SequenceLayoutStep {
 		}
 		bool leftToRight = startX <= stopX;
 		double numberX = (startX == stopX) ? (message.fromBounds + 1.0) : (reverse ? (leftToRight ? (message.toBounds - 1.0) : (message.fromBounds + 1.0)) : (leftToRight ? (message.fromBounds + 1.0) : (message.toBounds - 1.0)));
-		SequenceMessagePlace t14751_new = SequenceMessagePlace(msg.id, msg.from!, msg.to!, type, startX, stopX, lineY, lineBox, text, visible ? message.sequenceIndex : null);
-		t14751_new.x1 = x1;
-		t14751_new.x2 = x2;
-		t14751_new.selfPath = selfPath;
-		t14751_new.numberX = numberX;
-		t14751_new.centralCircles = this.centralCircles(msg, message.sequenceVisible, reverse);
-		return t14751_new;
+		SequenceMessagePlace t14920_new = SequenceMessagePlace(msg.id, msg.from!, msg.to!, type, startX, stopX, lineY, lineBox, text, visible ? message.sequenceIndex : null);
+		t14920_new.x1 = x1;
+		t14920_new.x2 = x2;
+		t14920_new.selfPath = selfPath;
+		t14920_new.numberX = numberX;
+		t14920_new.centralCircles = this.centralCircles(msg, message.sequenceVisible, reverse);
+		return t14920_new;
 	}
 
 	List<double> centralCircles(SequenceDbMessage msg, bool numbered, bool reverse) {
@@ -1085,12 +1085,12 @@ final class SequenceLayoutStep {
 		bool leftToRight = fromCenter <= toCenter;
 		double offset(bool reversed) => (leftToRight ? 16.5 : (-16.5)) * ((reversed ? (-1) : 1).toDouble());
 		if (numbered) {
-			int t14752_s = msg.centralConnection;
-			if ((t14752_s == 59) && reverse) {
+			int t14921_s = msg.centralConnection;
+			if ((t14921_s == 59) && reverse) {
 				toCenter += offset(true);
-			} else if ((t14752_s == 60) && (!reverse)) {
+			} else if ((t14921_s == 60) && (!reverse)) {
 				fromCenter += offset(false);
-			} else if (t14752_s == 61) {
+			} else if (t14921_s == 61) {
 				if (reverse) {
 					toCenter += offset(true);
 				} else {
@@ -1098,8 +1098,8 @@ final class SequenceLayoutStep {
 				}
 			}
 		}
-		int t14753_s;
-		return ((t14753_s = msg.centralConnection) == 59) ? (<double>[toCenter]) : ((t14753_s == 60) ? (<double>[fromCenter]) : ((t14753_s == 61) ? (<double>[fromCenter, toCenter]) : (<double>[])));
+		int t14922_s;
+		return ((t14922_s = msg.centralConnection) == 59) ? (<double>[toCenter]) : ((t14922_s == 60) ? (<double>[fromCenter]) : ((t14922_s == 61) ? (<double>[fromCenter, toCenter]) : (<double>[])));
 	}
 
 	static String n(double value) {
@@ -1107,10 +1107,10 @@ final class SequenceLayoutStep {
 	}
 
 	SequenceRect messageTextBox(String line, double x, double y, int anchor, FontSpec font) {
-		(double, double, double) t14754_t = this.drawnLine((line.length == 0) ? "\u200b" : line, font);
-		double width = t14754_t.$1;
-		double ascent = t14754_t.$2;
-		double height = t14754_t.$3;
+		(double, double, double) t14923_t = this.drawnLine((line.length == 0) ? "\u200b" : line, font);
+		double width = t14923_t.$1;
+		double ascent = t14923_t.$2;
+		double height = t14923_t.$3;
 		double baseline = (y + font.size) + (font.size * 0.26416015625);
 		double left = (anchor == 0) ? (x - (width / 2.0)) : ((anchor == 1) ? (x - width) : x);
 		return SequenceRect.ofDoubleDoubleDoubleDouble(left, baseline - ascent, width, height);
@@ -1126,11 +1126,11 @@ final class SequenceLayoutStep {
 	List<SequenceTextLine> byTspan(String content, double x, double y, double width, double height) {
 		FontSpec font = this._conf.actorFont;
 		List<String> lines = <String>[];
-		MermaidTextLineEnumerator t14755_e = MermaidText.splitBreaks(chars(content), 0, content.length).getEnumerator();
-		while (t14755_e.moveNext()) {
-			Uint16List line_a = t14755_e.current_a;
-			int line_o = t14755_e.current_o;
-			int line_n = t14755_e.current_n;
+		MermaidTextLineEnumerator t14924_e = MermaidText.splitBreaks(chars(content), 0, content.length).getEnumerator();
+		while (t14924_e.moveNext()) {
+			Uint16List line_a = t14924_e.current_a;
+			int line_o = t14924_e.current_o;
+			int line_n = t14924_e.current_n;
 			{
 				lines.add(String.fromCharCodes(line_a, line_o, line_o + line_n));
 			}
@@ -1140,13 +1140,13 @@ final class SequenceLayoutStep {
 		for (int i = 0; i < lines.length; i++) {
 			double dy = ((i.toDouble()) * font.size) - ((font.size * ((lines.length - 1).toDouble())) / 2.0);
 			double lineY = y + (height / 2.0);
-			(double, double, double) t14756_t = this.drawnLine(lines[i], font);
-			double boxWidth = t14756_t.$1;
-			double boxHeight = t14756_t.$3;
+			(double, double, double) t14925_t = this.drawnLine(lines[i], font);
+			double boxWidth = t14925_t.$1;
+			double boxHeight = t14925_t.$3;
 			SequenceRect box = SequenceRect.ofDoubleDoubleDoubleDouble(centerX - (boxWidth / 2.0), (lineY + dy) - (boxHeight / 2.0), boxWidth, boxHeight);
-			SequenceTextLine t14757_new = SequenceTextLine(lines[i], centerX, lineY + dy, box);
-			t14757_new.dy = dy;
-			result.add(t14757_new);
+			SequenceTextLine t14926_new = SequenceTextLine(lines[i], centerX, lineY + dy, box);
+			t14926_new.dy = dy;
+			result.add(t14926_new);
 		}
 		return result;
 	}
@@ -1176,14 +1176,14 @@ final class SequenceLayoutStep {
 			}
 		}
 		if (!footer) {
-			String t14758_s;
-			actor.lifelineStartY = (((identical(t14758_s = actor.type, t14758_s)) || true) && neo) ? (actorY + height) : (((t14758_s == "control") || (t14758_s == "entity")) ? (actorY + 75.0) : (((t14758_s == "boundary") || (t14758_s == "actor")) ? (actorY + 80.0) : ((t14758_s == "database") ? ((actorY + height) + (2.0 * conf.boxTextMargin)) : (actorY + height))));
+			String t14927_s;
+			actor.lifelineStartY = (((identical(t14927_s = actor.type, t14927_s)) || true) && neo) ? (actorY + height) : (((t14927_s == "control") || (t14927_s == "entity")) ? (actorY + 75.0) : (((t14927_s == "boundary") || (t14927_s == "actor")) ? (actorY + 80.0) : ((t14927_s == "database") ? ((actorY + height) + (2.0 * conf.boxTextMargin)) : (actorY + height))));
 		}
 		SequenceRect shape = SequenceRect();
 		List<SequenceTextLine> label;
 		double shift = 0.0;
-		String t14759_s = actor.type;
-		if (t14759_s == "actor") {
+		String t14928_s = actor.type;
+		if (t14928_s == "actor") {
 			double scale = neo ? 0.676923076923077 : 1.0;
 			double gy(double offset) => neo ? (glyphBottom - ((60.0 - offset) * scale)) : (actorY + offset);
 			shape = SequenceRect.fromEdges(center - (18.0 * scale), gy(10.0) - (15.0 * scale), center + (18.0 * scale), gy(60.0));
@@ -1192,7 +1192,7 @@ final class SequenceLayoutStep {
 			}
 			label = this.byTspan(actor.description, x, neo ? (labelCenter - (actor.height / 2.0)) : (actorY + 35.0), width, actor.height);
 			actor.footerHeight = actor.height;
-		} else if (t14759_s == "boundary") {
+		} else if (t14928_s == "boundary") {
 			double radius = 22.0;
 			double iconCenterY = neo ? (glyphBottom - 22.0) : (actorY + 12.0);
 			shape = SequenceRect.fromEdges(center - 55.0, iconCenterY - 22.0, center + 22.0, iconCenterY + 22.0);
@@ -1202,7 +1202,7 @@ final class SequenceLayoutStep {
 			label = this.byTspan(actor.description, x, neo ? (labelCenter - (height / 2.0)) : (actorY + 15.0), width, height);
 			shift = neo ? 0.0 : 21.0;
 			actor.footerHeight = actor.height;
-		} else if (t14759_s == "control") {
+		} else if (t14928_s == "control") {
 			double r = 22.0;
 			double cy = neo ? (glyphBottom - 22.0) : (actorY + 32.0);
 			shape = SequenceRect.fromEdges(center - 22.0, cy - 22.0, center + 22.0, cy + 22.0);
@@ -1211,7 +1211,7 @@ final class SequenceLayoutStep {
 			}
 			label = this.byTspan(actor.description, x, neo ? (labelCenter - (height / 2.0)) : ((actorY + 22.0) + ((footer ? 5 : 12).toDouble())), width, height);
 			actor.footerHeight = actor.height;
-		} else if (t14759_s == "entity") {
+		} else if (t14928_s == "entity") {
 			double r = 22.0;
 			double cy = neo ? (glyphBottom - 22.0) : (actorY + ((footer ? 10 : 25).toDouble()));
 			shape = SequenceRect.fromEdges(center - 22.0, cy - 22.0, center + 22.0, cy + 22.0);
@@ -1221,7 +1221,7 @@ final class SequenceLayoutStep {
 			label = this.byTspan(actor.description, x, neo ? (labelCenter - (height / 2.0)) : (actorY + ((footer ? 15 : 30).toDouble())), width, height);
 			shift = neo ? 0.0 : (footer ? 22.0 : 6.0);
 			actor.footerHeight = actor.height;
-		} else if (t14759_s == "database") {
+		} else if (t14928_s == "database") {
 			double w = width / 3.0;
 			double rx = w / 2.0;
 			double ry = rx / (2.5 + (w / 50.0));
@@ -1233,7 +1233,7 @@ final class SequenceLayoutStep {
 				actor.height = h + conf.labelBoxHeight;
 			}
 			actor.footerHeight = actor.height;
-		} else if (t14759_s == "collections") {
+		} else if (t14928_s == "collections") {
 			{
 				double offset = 6.0;
 				double rectHeight = neo ? (height - 6.0) : height;
@@ -1243,7 +1243,7 @@ final class SequenceLayoutStep {
 				SequenceActorDrawing drawing = SequenceActorDrawing(shape, SequenceLayoutStep.union(shape.union(SequenceRect.ofDoubleDoubleDoubleDouble(x - 6.0, actorY + 6.0, width, rectHeight)), label), label);
 				return drawing;
 			}
-		} else if (t14759_s == "queue") {
+		} else if (t14928_s == "queue") {
 			shape = SequenceRect.ofDoubleDoubleDoubleDouble(x, actorY, width, height);
 			label = this.byTspan(actor.description, x, actorY, width, height);
 			actor.footerHeight = height;
@@ -1254,17 +1254,17 @@ final class SequenceLayoutStep {
 		}
 		SequenceRect bounds = SequenceLayoutStep.union(shape, label);
 		if (shift != 0.0) {
-			SequenceRect t14760_new = shape.copy();
-			t14760_new.y = shape.y + shift;
-			shape = t14760_new;
-			SequenceRect t14761_new = bounds.copy();
-			t14761_new.y = bounds.y + shift;
-			bounds = t14761_new;
+			SequenceRect t14929_new = shape.copy();
+			t14929_new.y = shape.y + shift;
+			shape = t14929_new;
+			SequenceRect t14930_new = bounds.copy();
+			t14930_new.y = bounds.y + shift;
+			bounds = t14930_new;
 			List<SequenceTextLine> shifted = <SequenceTextLine>[];
-			List<SequenceTextLine> t14762_l = label;
-			int t14763_n = t14762_l.length;
-			for (int t14764_i = 0; t14764_i < t14763_n; t14764_i++) {
-				SequenceTextLine line = t14762_l[t14764_i];
+			List<SequenceTextLine> t14931_l = label;
+			int t14932_n = t14931_l.length;
+			for (int t14933_i = 0; t14933_i < t14932_n; t14933_i++) {
+				SequenceTextLine line = t14931_l[t14933_i];
 				{
 					SequenceRect box = line.box.copy();
 					box.y = line.box.y + shift;
@@ -1281,10 +1281,10 @@ final class SequenceLayoutStep {
 
 	static SequenceRect union(SequenceRect shape, List<SequenceTextLine> label) {
 		SequenceRect bounds = shape;
-		List<SequenceTextLine> t14765_l = label;
-		int t14766_n = t14765_l.length;
-		for (int t14767_i = 0; t14767_i < t14766_n; t14767_i++) {
-			SequenceTextLine line = t14765_l[t14767_i];
+		List<SequenceTextLine> t14934_l = label;
+		int t14935_n = t14934_l.length;
+		for (int t14936_i = 0; t14936_i < t14935_n; t14936_i++) {
+			SequenceTextLine line = t14934_l[t14936_i];
 			{
 				if ((line.box.width > 0.0) || (line.box.height > 0.0)) {
 					bounds = bounds.union(line.box);
@@ -1295,12 +1295,12 @@ final class SequenceLayoutStep {
 	}
 
 	static SequenceRect cubicBounds(double x0, double y0, double x1, double y1, double x2, double y2, double x3, double y3) {
-		(double, double) t14768_t = SequenceLayoutStep.cubicExtent(x0, x1, x2, x3);
-		double minX = t14768_t.$1;
-		double maxX = t14768_t.$2;
-		(double, double) t14769_t = SequenceLayoutStep.cubicExtent(y0, y1, y2, y3);
-		double minY = t14769_t.$1;
-		double maxY = t14769_t.$2;
+		(double, double) t14937_t = SequenceLayoutStep.cubicExtent(x0, x1, x2, x3);
+		double minX = t14937_t.$1;
+		double maxX = t14937_t.$2;
+		(double, double) t14938_t = SequenceLayoutStep.cubicExtent(y0, y1, y2, y3);
+		double minY = t14938_t.$1;
+		double maxY = t14938_t.$2;
 		return SequenceRect.fromEdges(minX, minY, maxX, maxY);
 	}
 
@@ -1335,12 +1335,12 @@ final class SequenceLayoutStep {
 
 	static double centralConnectionOffset(SequenceDbMessage msg, bool isArrowToRight) {
 		double offset = 0.0;
-		int t14770_p;
-		bool atSource = ((t14770_p = msg.centralConnection) == 60) || (t14770_p == 61);
+		int t14939_p;
+		bool atSource = ((t14939_p = msg.centralConnection) == 60) || (t14939_p == 61);
 		if (atSource) {
 			offset += 4.0;
-			int t14771_p;
-			if (((t14771_p = msg.type) == 33) || (t14771_p == 34)) {
+			int t14940_p;
+			if (((t14940_p = msg.type) == 33) || (t14940_p == 34)) {
 				offset += isArrowToRight ? 0.0 : (-6.0);
 			}
 		}
@@ -1348,8 +1348,8 @@ final class SequenceLayoutStep {
 	}
 
 	static bool isUnshortened(int type) {
-		int t14772_p;
-		return ((((((((((((((t14772_p = type) == 5) || (t14772_p == 6)) || (t14772_p == 43)) || (t14772_p == 44)) || (t14772_p == 53)) || (t14772_p == 54)) || (t14772_p == 55)) || (t14772_p == 56)) || (t14772_p == 47)) || (t14772_p == 48)) || (t14772_p == 57)) || (t14772_p == 58)) || (t14772_p == 45)) || (t14772_p == 46);
+		int t14941_p;
+		return ((((((((((((((t14941_p = type) == 5) || (t14941_p == 6)) || (t14941_p == 43)) || (t14941_p == 44)) || (t14941_p == 53)) || (t14941_p == 54)) || (t14941_p == 55)) || (t14941_p == 56)) || (t14941_p == 47)) || (t14941_p == 48)) || (t14941_p == 57)) || (t14941_p == 58)) || (t14941_p == 45)) || (t14941_p == 46);
 	}
 
 	static bool isReverse(int type) {
@@ -1371,8 +1371,8 @@ final class SequenceLayoutStep {
 	void bump(double bump) {
 		this._verticalPos += bump;
 		if (!this._verticalPos.isNaN) {
-			double? t14773_p;
-			this._stopY = (((t14773_p = this._stopY) != null) && (!t14773_p!.isNaN)) ? math.max(t14773_p!, this._verticalPos) : this._verticalPos;
+			double? t14942_p;
+			this._stopY = (((t14942_p = this._stopY) != null) && (!t14942_p!.isNaN)) ? math.max(t14942_p!, this._verticalPos) : this._verticalPos;
 		}
 	}
 
@@ -1385,10 +1385,10 @@ final class SequenceLayoutStep {
 		double right = SequenceLayoutStep.jsMax(startX, stopX);
 		double top = SequenceLayoutStep.jsMin(startY, stopY);
 		double bottom = SequenceLayoutStep.jsMax(startY, stopY);
-		this._startX = SequenceLayoutStep.update(this._startX, left, (double t14774_v, double t14775_v) => math.min(t14774_v, t14775_v));
-		this._startY = SequenceLayoutStep.update(this._startY, top, (double t14776_v, double t14777_v) => math.min(t14776_v, t14777_v));
-		this._stopX = SequenceLayoutStep.update(this._stopX, right, (double t14778_v, double t14779_v) => math.max(t14778_v, t14779_v));
-		this._stopY = SequenceLayoutStep.update(this._stopY, bottom, (double t14780_v, double t14781_v) => math.max(t14780_v, t14781_v));
+		this._startX = SequenceLayoutStep.update(this._startX, left, (double t14943_v, double t14944_v) => math.min(t14943_v, t14944_v));
+		this._startY = SequenceLayoutStep.update(this._startY, top, (double t14945_v, double t14946_v) => math.min(t14945_v, t14946_v));
+		this._stopX = SequenceLayoutStep.update(this._stopX, right, (double t14947_v, double t14948_v) => math.max(t14947_v, t14948_v));
+		this._stopY = SequenceLayoutStep.update(this._stopY, bottom, (double t14949_v, double t14950_v) => math.max(t14949_v, t14950_v));
 		this.updateBounds(left, top, right, bottom);
 	}
 
@@ -1396,33 +1396,33 @@ final class SequenceLayoutStep {
 		double boxMargin = this._conf.boxMargin;
 		int count = 0;
 		int items = this._sequenceItems.length;
-		List<SequenceLayoutStepLoopModel> t14782_l = this._sequenceItems;
-		int t14783_n = t14782_l.length;
-		for (int t14784_i = 0; t14784_i < t14783_n; t14784_i++) {
-			SequenceLayoutStepLoopModel item = t14782_l[t14784_i];
+		List<SequenceLayoutStepLoopModel> t14951_l = this._sequenceItems;
+		int t14952_n = t14951_l.length;
+		for (int t14953_i = 0; t14953_i < t14952_n; t14953_i++) {
+			SequenceLayoutStepLoopModel item = t14951_l[t14953_i];
 			{
 				count++;
 				double margin = (((items - count) + 1).toDouble()) * boxMargin;
-				item.startY = SequenceLayoutStep.update(item.startY, startY - margin, (double t14785_v, double t14786_v) => math.min(t14785_v, t14786_v));
-				item.stopY = SequenceLayoutStep.update(item.stopY, stopY + margin, (double t14787_v, double t14788_v) => math.max(t14787_v, t14788_v));
-				this._startX = SequenceLayoutStep.update(this._startX, startX - margin, (double t14789_v, double t14790_v) => math.min(t14789_v, t14790_v));
-				this._stopX = SequenceLayoutStep.update(this._stopX, stopX + margin, (double t14791_v, double t14792_v) => math.max(t14791_v, t14792_v));
-				item.startX = SequenceLayoutStep.update(item.startX, startX - margin, (double t14793_v, double t14794_v) => math.min(t14793_v, t14794_v));
-				item.stopX = SequenceLayoutStep.update(item.stopX, stopX + margin, (double t14795_v, double t14796_v) => math.max(t14795_v, t14796_v));
-				this._startY = SequenceLayoutStep.update(this._startY, startY - margin, (double t14797_v, double t14798_v) => math.min(t14797_v, t14798_v));
-				this._stopY = SequenceLayoutStep.update(this._stopY, stopY + margin, (double t14799_v, double t14800_v) => math.max(t14799_v, t14800_v));
+				item.startY = SequenceLayoutStep.update(item.startY, startY - margin, (double t14954_v, double t14955_v) => math.min(t14954_v, t14955_v));
+				item.stopY = SequenceLayoutStep.update(item.stopY, stopY + margin, (double t14956_v, double t14957_v) => math.max(t14956_v, t14957_v));
+				this._startX = SequenceLayoutStep.update(this._startX, startX - margin, (double t14958_v, double t14959_v) => math.min(t14958_v, t14959_v));
+				this._stopX = SequenceLayoutStep.update(this._stopX, stopX + margin, (double t14960_v, double t14961_v) => math.max(t14960_v, t14961_v));
+				item.startX = SequenceLayoutStep.update(item.startX, startX - margin, (double t14962_v, double t14963_v) => math.min(t14962_v, t14963_v));
+				item.stopX = SequenceLayoutStep.update(item.stopX, stopX + margin, (double t14964_v, double t14965_v) => math.max(t14964_v, t14965_v));
+				this._startY = SequenceLayoutStep.update(this._startY, startY - margin, (double t14966_v, double t14967_v) => math.min(t14966_v, t14967_v));
+				this._stopY = SequenceLayoutStep.update(this._stopY, stopY + margin, (double t14968_v, double t14969_v) => math.max(t14968_v, t14969_v));
 			}
 		}
-		List<SequenceLayoutStepActivation> t14801_l = this._activations;
-		int t14802_n = t14801_l.length;
-		for (int t14803_i = 0; t14803_i < t14802_n; t14803_i++) {
-			SequenceLayoutStepActivation activation = t14801_l[t14803_i];
+		List<SequenceLayoutStepActivation> t14970_l = this._activations;
+		int t14971_n = t14970_l.length;
+		for (int t14972_i = 0; t14972_i < t14971_n; t14972_i++) {
+			SequenceLayoutStepActivation activation = t14970_l[t14972_i];
 			{
 				count++;
 				double margin = (((items - count) + 1).toDouble()) * boxMargin;
 				activation.startY = math.min(startY - margin, activation.startY);
-				this._startX = SequenceLayoutStep.update(this._startX, startX - margin, (double t14804_v, double t14805_v) => math.min(t14804_v, t14805_v));
-				this._stopX = SequenceLayoutStep.update(this._stopX, stopX + margin, (double t14806_v, double t14807_v) => math.max(t14806_v, t14807_v));
+				this._startX = SequenceLayoutStep.update(this._startX, startX - margin, (double t14973_v, double t14974_v) => math.min(t14973_v, t14974_v));
+				this._stopX = SequenceLayoutStep.update(this._stopX, stopX + margin, (double t14975_v, double t14976_v) => math.max(t14975_v, t14976_v));
 			}
 		}
 	}

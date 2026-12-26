@@ -4,6 +4,7 @@ part of '../../core.dart';
 
 final class MockupElement {
 	late String tag;
+	String? file = null;
 	String? id = null;
 	List<String> classes = <String>[];
 	String? text = null;
@@ -19,6 +20,7 @@ final class MockupElement {
 	YamlSpan ifAt = YamlSpan();
 	String? slot = null;
 	YamlSpan slotAt = YamlSpan();
+	List<MockupComponent>? components = null;
 	List<MockupRawAttribute>? props = null;
 	int? columnSpan = null;
 	String? value = null;
@@ -48,13 +50,13 @@ final class MockupElement {
 	}
 
 	bool get isToggle {
-		String? t19321_p = null;
-		return (this.tag == "input") && (((t19321_p = this.type) == "checkbox") || (t19321_p == "radio"));
+		String? t19555_p = null;
+		return (this.tag == "input") && (((t19555_p = this.type) == "checkbox") || (t19555_p == "radio"));
 	}
 
 	bool get drawsPart {
-		String t19322_p;
-		return (((((((t19322_p = this.tag) == "input") || (t19322_p == "select")) || (t19322_p == "textarea")) || (t19322_p == "progress")) || (t19322_p == "img")) || (t19322_p == "icon")) || (t19322_p == "hr");
+		String t19556_p;
+		return (((((((t19556_p = this.tag) == "input") || (t19556_p == "select")) || (t19556_p == "textarea")) || (t19556_p == "progress")) || (t19556_p == "img")) || (t19556_p == "icon")) || (t19556_p == "hr");
 	}
 
 	bool get showsValue {

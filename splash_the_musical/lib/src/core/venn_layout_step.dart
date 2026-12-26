@@ -24,15 +24,15 @@ abstract final class VennLayoutStep {
 		}
 		try {
 			return (VennLayoutStepStep(document, context)).run();
-		} catch (t17109_e) {
-			if (t17109_e is VennException) {
-				VennException e = t17109_e;
+		} catch (t17276_e) {
+			if (t17276_e is VennException) {
+				VennException e = t17276_e;
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, e.message, 0, 0));
-			} else if (t17109_e is MermaidFormatException) {
-				MermaidFormatException e = t17109_e;
+			} else if (t17276_e is MermaidFormatException) {
+				MermaidFormatException e = t17276_e;
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, e.message, 0, 0));
-			} else if (t17109_e is RoughPathException) {
-				RoughPathException e = t17109_e;
+			} else if (t17276_e is RoughPathException) {
+				RoughPathException e = t17276_e;
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, e.message, 0, 0));
 			} else {
 				rethrow;
@@ -42,10 +42,10 @@ abstract final class VennLayoutStep {
 
 	static Set<String> removed(List<VennLayoutStepRenderSet> renderSets) {
 		Set<String> removed = <String>{};
-		List<VennLayoutStepRenderSet> t17110_l = renderSets;
-		int t17111_n = t17110_l.length;
-		for (int t17112_i = 0; t17112_i < t17111_n; t17112_i++) {
-			VennLayoutStepRenderSet set = t17110_l[t17112_i];
+		List<VennLayoutStepRenderSet> t17277_l = renderSets;
+		int t17278_n = t17277_l.length;
+		for (int t17279_i = 0; t17279_i < t17278_n; t17279_i++) {
+			VennLayoutStepRenderSet set = t17277_l[t17279_i];
 			{
 				if ((set.size == 0.0) && (set.sets.length == 1)) {
 					removed.add(set.sets[0]);
@@ -56,10 +56,10 @@ abstract final class VennLayoutStep {
 	}
 
 	static bool namesAny(List<String> sets, Set<String> removed) {
-		List<String> t17113_l = sets;
-		int t17114_n = t17113_l.length;
-		for (int t17115_i = 0; t17115_i < t17114_n; t17115_i++) {
-			String set = t17113_l[t17115_i];
+		List<String> t17280_l = sets;
+		int t17281_n = t17280_l.length;
+		for (int t17282_i = 0; t17282_i < t17281_n; t17282_i++) {
+			String set = t17280_l[t17282_i];
 			{
 				if (removed.contains(set)) {
 					return true;
@@ -71,22 +71,22 @@ abstract final class VennLayoutStep {
 
 	static List<VennLayoutStepRenderSet> renderSets(VennDocument document) {
 		List<VennLayoutStepRenderSet> subsets = <VennLayoutStepRenderSet>[];
-		List<VennSubset> t17116_l = document.subsets;
-		int t17117_n = t17116_l.length;
-		for (int t17118_i = 0; t17118_i < t17117_n; t17118_i++) {
-			VennSubset subset = t17116_l[t17118_i];
+		List<VennSubset> t17283_l = document.subsets;
+		int t17284_n = t17283_l.length;
+		for (int t17285_i = 0; t17285_i < t17284_n; t17285_i++) {
+			VennSubset subset = t17283_l[t17285_i];
 			{
 				List<String?> sets = List<String?>.of(subset.sets, growable: false);
-				ArraySort.sortTSpanComparison<String>(sets, 0, sets.length, (String t17119_a, String t17120_b) => StringCompareOrdinal.compareOrdinalStringString(t17119_a, t17120_b));
+				ArraySort.sortTSpanComparison<String>(sets, 0, sets.length, (String t17286_a, String t17287_b) => StringCompareOrdinal.compareOrdinalStringString(t17286_a, t17287_b));
 				subsets.add(VennLayoutStepRenderSet(sets.cast<String>(), subset.size ?? (10.0 / ((subset.sets.length * subset.sets.length).toDouble())), subset.label));
 			}
 		}
 		Set<String> existing = <String>{};
 		Map<String, double> sizes = <String, double>{};
-		List<VennLayoutStepRenderSet> t17121_l = subsets;
-		int t17122_n = t17121_l.length;
-		for (int t17123_i = 0; t17123_i < t17122_n; t17123_i++) {
-			VennLayoutStepRenderSet subset = t17121_l[t17123_i];
+		List<VennLayoutStepRenderSet> t17288_l = subsets;
+		int t17289_n = t17288_l.length;
+		for (int t17290_i = 0; t17290_i < t17289_n; t17290_i++) {
+			VennLayoutStepRenderSet subset = t17288_l[t17290_i];
 			{
 				existing.add(StringJoin.joinCharIEnumerable(124, subset.sets));
 				if (subset.sets.length == 1) {
@@ -95,10 +95,10 @@ abstract final class VennLayoutStep {
 			}
 		}
 		List<VennLayoutStepRenderSet> synthetic = <VennLayoutStepRenderSet>[];
-		List<VennLayoutStepRenderSet> t17124_l = subsets;
-		int t17125_n = t17124_l.length;
-		for (int t17126_i = 0; t17126_i < t17125_n; t17126_i++) {
-			VennLayoutStepRenderSet subset = t17124_l[t17126_i];
+		List<VennLayoutStepRenderSet> t17291_l = subsets;
+		int t17292_n = t17291_l.length;
+		for (int t17293_i = 0; t17293_i < t17292_n; t17293_i++) {
+			VennLayoutStepRenderSet subset = t17291_l[t17293_i];
 			{
 				if (subset.sets.length < 3) {
 					continue;

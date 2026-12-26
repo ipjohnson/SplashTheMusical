@@ -23,10 +23,10 @@ abstract final class SourceClassifier {
 		}
 		scan.add(4, at, typeEnd);
 		SourceTable table = SourceTables.for_(source, at, typeEnd - at);
-		int t21992_s = table.body;
-		if (t21992_s == 1) {
+		int t22993_s = table.body;
+		if (t22993_s == 1) {
 			scan.flowchart(typeEnd, table);
-		} else if (t21992_s == 2) {
+		} else if (t22993_s == 2) {
 			scan.mockup(typeEnd);
 		} else {
 			scan.lines(typeEnd, source.length, table);

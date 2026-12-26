@@ -16,16 +16,16 @@ abstract final class SwimlaneLayering {
 
 	static List<String> sortedOrdinal(List<String> ids) {
 		List<String> list = List.of(ids);
-		list.sort((String t1839_v, String t1840_v) => StringCompareOrdinal.compareOrdinalStringString(t1839_v, t1840_v));
+		list.sort((String t1840_v, String t1841_v) => StringCompareOrdinal.compareOrdinalStringString(t1840_v, t1841_v));
 		return list;
 	}
 
 	static List<List<String>> copyLayers(List<List<String>> layering) {
 		List<List<String>> layers = <List<String>>[];
-		List<List<String>> t1841_l = layering;
-		int t1842_n = t1841_l.length;
-		for (int t1843_i = 0; t1843_i < t1842_n; t1843_i++) {
-			List<String> layer = t1841_l[t1843_i];
+		List<List<String>> t1842_l = layering;
+		int t1843_n = t1842_l.length;
+		for (int t1844_i = 0; t1844_i < t1843_n; t1844_i++) {
+			List<String> layer = t1842_l[t1844_i];
 			{
 				layers.add(List.of(layer));
 			}
@@ -43,18 +43,18 @@ abstract final class SwimlaneLayering {
 
 	static Map<String, int> inDegrees(PhaseGraph g) {
 		Map<String, int> indeg = <String, int>{};
-		List<String> t1844_l = g.nodes;
-		int t1845_n = t1844_l.length;
-		for (int t1846_i = 0; t1846_i < t1845_n; t1846_i++) {
-			String v = t1844_l[t1846_i];
+		List<String> t1845_l = g.nodes;
+		int t1846_n = t1845_l.length;
+		for (int t1847_i = 0; t1847_i < t1846_n; t1847_i++) {
+			String v = t1845_l[t1847_i];
 			{
 				indeg[v] = 0;
 			}
 		}
-		List<PhaseEdge> t1847_l = g.edges;
-		int t1848_n = t1847_l.length;
-		for (int t1849_i = 0; t1849_i < t1848_n; t1849_i++) {
-			PhaseEdge e = t1847_l[t1849_i];
+		List<PhaseEdge> t1848_l = g.edges;
+		int t1849_n = t1848_l.length;
+		for (int t1850_i = 0; t1850_i < t1849_n; t1850_i++) {
+			PhaseEdge e = t1848_l[t1850_i];
 			{
 				indeg[e.dst] = (dictionaryGetValueOrDefault<String, int>(indeg, e.dst, 0)) + 1;
 			}
@@ -64,18 +64,18 @@ abstract final class SwimlaneLayering {
 
 	static Map<String, List<String>> sortedSuccessors(PhaseGraph g) {
 		Map<String, List<String>> succs = <String, List<String>>{};
-		List<String> t1850_l = g.nodes;
-		int t1851_n = t1850_l.length;
-		for (int t1852_i = 0; t1852_i < t1851_n; t1852_i++) {
-			String v = t1850_l[t1852_i];
+		List<String> t1851_l = g.nodes;
+		int t1852_n = t1851_l.length;
+		for (int t1853_i = 0; t1853_i < t1852_n; t1853_i++) {
+			String v = t1851_l[t1853_i];
 			{
 				succs[v] = <String>[];
 			}
 		}
-		List<PhaseEdge> t1853_l = g.edges;
-		int t1854_n = t1853_l.length;
-		for (int t1855_i = 0; t1855_i < t1854_n; t1855_i++) {
-			PhaseEdge e = t1853_l[t1855_i];
+		List<PhaseEdge> t1854_l = g.edges;
+		int t1855_n = t1854_l.length;
+		for (int t1856_i = 0; t1856_i < t1855_n; t1856_i++) {
+			PhaseEdge e = t1854_l[t1856_i];
 			{
 				(dictionaryGet<String, List<String>>(succs, e.src)).add(e.dst);
 			}
@@ -90,39 +90,39 @@ abstract final class SwimlaneLayering {
 
 	static List<String> sortedSources(PhaseGraph g, Map<String, int> indeg) {
 		List<String> sources = <String>[];
-		for (final MapEntry(key: t1856_k, value: t1857_v) in indeg.entries) {
+		for (final MapEntry(key: t1857_k, value: t1858_v) in indeg.entries) {
 			{
-				if (t1857_v == 0) {
-					sources.add(t1856_k);
+				if (t1858_v == 0) {
+					sources.add(t1857_k);
 				}
 			}
 		}
 		List<String> sorted = SwimlaneLayering.sortedLocale(sources);
 		Set<String> linked = <String>{};
 		bool unconnectedFn(String id) => (!linked.contains(id)) && (!g.isGroup(id));
-		List<PhaseEdge> t1859_l = g.edges;
-		int t1860_n = t1859_l.length;
-		for (int t1861_i = 0; t1861_i < t1860_n; t1861_i++) {
-			PhaseEdge e = t1859_l[t1861_i];
+		List<PhaseEdge> t1860_l = g.edges;
+		int t1861_n = t1860_l.length;
+		for (int t1862_i = 0; t1862_i < t1861_n; t1862_i++) {
+			PhaseEdge e = t1860_l[t1862_i];
 			{
 				linked.add(e.src);
 				linked.add(e.dst);
 			}
 		}
 		List<String> unconnected = <String>[];
-		for (final MapEntry(key: t1862_k, value: t1863_v) in indeg.entries) {
+		for (final MapEntry(key: t1863_k, value: t1864_v) in indeg.entries) {
 			{
-				if ((t1863_v == 0) && unconnectedFn(t1862_k)) {
-					unconnected.add(t1862_k);
+				if ((t1864_v == 0) && unconnectedFn(t1863_k)) {
+					unconnected.add(t1863_k);
 				}
 			}
 		}
 		int next = 0;
 		List<String> result = <String>[];
-		List<String> t1865_l = sorted;
-		int t1866_n = t1865_l.length;
-		for (int t1867_i = 0; t1867_i < t1866_n; t1867_i++) {
-			String id = t1865_l[t1867_i];
+		List<String> t1866_l = sorted;
+		int t1867_n = t1866_l.length;
+		for (int t1868_i = 0; t1868_i < t1867_n; t1868_i++) {
+			String id = t1866_l[t1868_i];
 			{
 				result.add(unconnectedFn(id) ? unconnected[next++] : id);
 			}
@@ -139,10 +139,10 @@ abstract final class SwimlaneLayering {
 			String u = queue[0];
 			queue.removeAt(0);
 			order.add(u);
-			List<String> t1868_l = (adj[u]) ?? (<String>[]);
-			int t1869_n = t1868_l.length;
-			for (int t1870_i = 0; t1870_i < t1869_n; t1870_i++) {
-				String v = t1868_l[t1870_i];
+			List<String> t1869_l = (adj[u]) ?? (<String>[]);
+			int t1870_n = t1869_l.length;
+			for (int t1871_i = 0; t1871_i < t1870_n; t1871_i++) {
+				String v = t1869_l[t1871_i];
 				{
 					indeg[v] = (dictionaryGetValueOrDefault<String, int>(indeg, v, 0)) - 1;
 					if ((dictionaryGet<String, int>(indeg, v)) == 0) {
@@ -165,16 +165,16 @@ abstract final class SwimlaneLayering {
 		List<String> order = <String>[];
 		while (frontier.length > 0) {
 			List<String> nextFrontier = <String>[];
-			List<String> t1871_l = frontier;
-			int t1872_n = t1871_l.length;
-			for (int t1873_i = 0; t1873_i < t1872_n; t1873_i++) {
-				String u = t1871_l[t1873_i];
+			List<String> t1872_l = frontier;
+			int t1873_n = t1872_l.length;
+			for (int t1874_i = 0; t1874_i < t1873_n; t1874_i++) {
+				String u = t1872_l[t1874_i];
 				{
 					order.add(u);
-					List<String> t1874_l = (adj[u]) ?? (<String>[]);
-					int t1875_n = t1874_l.length;
-					for (int t1876_i = 0; t1876_i < t1875_n; t1876_i++) {
-						String v = t1874_l[t1876_i];
+					List<String> t1875_l = (adj[u]) ?? (<String>[]);
+					int t1876_n = t1875_l.length;
+					for (int t1877_i = 0; t1877_i < t1876_n; t1877_i++) {
+						String v = t1875_l[t1877_i];
 						{
 							indeg[v] = (dictionaryGetValueOrDefault<String, int>(indeg, v, 0)) - 1;
 							if ((dictionaryGet<String, int>(indeg, v)) == 0) {
@@ -192,19 +192,19 @@ abstract final class SwimlaneLayering {
 	static (Map<String, List<String>>, Map<String, List<String>>) neighbours(PhaseGraph g) {
 		Map<String, List<String>> preds = <String, List<String>>{};
 		Map<String, List<String>> succs = <String, List<String>>{};
-		List<String> t1877_l = g.nodes;
-		int t1878_n = t1877_l.length;
-		for (int t1879_i = 0; t1879_i < t1878_n; t1879_i++) {
-			String v = t1877_l[t1879_i];
+		List<String> t1878_l = g.nodes;
+		int t1879_n = t1878_l.length;
+		for (int t1880_i = 0; t1880_i < t1879_n; t1880_i++) {
+			String v = t1878_l[t1880_i];
 			{
 				preds[v] = <String>[];
 				succs[v] = <String>[];
 			}
 		}
-		List<PhaseEdge> t1880_l = g.edges;
-		int t1881_n = t1880_l.length;
-		for (int t1882_i = 0; t1882_i < t1881_n; t1882_i++) {
-			PhaseEdge e = t1880_l[t1882_i];
+		List<PhaseEdge> t1881_l = g.edges;
+		int t1882_n = t1881_l.length;
+		for (int t1883_i = 0; t1883_i < t1882_n; t1883_i++) {
+			PhaseEdge e = t1881_l[t1883_i];
 			{
 				(dictionaryGet<String, List<String>>(succs, e.src)).add(e.dst);
 				(dictionaryGet<String, List<String>>(preds, e.dst)).add(e.src);
@@ -215,10 +215,10 @@ abstract final class SwimlaneLayering {
 
 	static List<List<String>> layersFromRanks(PhaseGraph g, List<String> order, Map<String, int> rankOf, bool skipGroups) {
 		int maxRank = 0;
-		List<String> t1883_l = g.nodes;
-		int t1884_n = t1883_l.length;
-		for (int t1885_i = 0; t1885_i < t1884_n; t1885_i++) {
-			String v = t1883_l[t1885_i];
+		List<String> t1884_l = g.nodes;
+		int t1885_n = t1884_l.length;
+		for (int t1886_i = 0; t1886_i < t1885_n; t1886_i++) {
+			String v = t1884_l[t1886_i];
 			{
 				if (skipGroups && g.isGroup(v)) {
 					continue;
@@ -230,10 +230,10 @@ abstract final class SwimlaneLayering {
 		for (int i = 0; i <= maxRank; i++) {
 			layers.add(<String>[]);
 		}
-		List<String> t1886_l = order;
-		int t1887_n = t1886_l.length;
-		for (int t1888_i = 0; t1888_i < t1887_n; t1888_i++) {
-			String v = t1886_l[t1888_i];
+		List<String> t1887_l = order;
+		int t1888_n = t1887_l.length;
+		for (int t1889_i = 0; t1889_i < t1888_n; t1889_i++) {
+			String v = t1887_l[t1889_i];
 			{
 				if (skipGroups && g.isGroup(v)) {
 					continue;
@@ -247,18 +247,18 @@ abstract final class SwimlaneLayering {
 	static PhaseGraph removeCycles(PhaseGraph graph) {
 		PhaseGraph gn = PhaseGraph.normalize(graph);
 		Map<String, List<PhaseEdge>> adj = <String, List<PhaseEdge>>{};
-		List<String> t1889_l = gn.nodes;
-		int t1890_n = t1889_l.length;
-		for (int t1891_i = 0; t1891_i < t1890_n; t1891_i++) {
-			String v = t1889_l[t1891_i];
+		List<String> t1890_l = gn.nodes;
+		int t1891_n = t1890_l.length;
+		for (int t1892_i = 0; t1892_i < t1891_n; t1892_i++) {
+			String v = t1890_l[t1892_i];
 			{
 				adj[v] = <PhaseEdge>[];
 			}
 		}
-		List<PhaseEdge> t1892_l = gn.edges;
-		int t1893_n = t1892_l.length;
-		for (int t1894_i = 0; t1894_i < t1893_n; t1894_i++) {
-			PhaseEdge e = t1892_l[t1894_i];
+		List<PhaseEdge> t1893_l = gn.edges;
+		int t1894_n = t1893_l.length;
+		for (int t1895_i = 0; t1895_i < t1894_n; t1895_i++) {
+			PhaseEdge e = t1893_l[t1895_i];
 			{
 				(dictionaryGet<String, List<PhaseEdge>>(adj, e.src)).add(e);
 			}
@@ -269,10 +269,10 @@ abstract final class SwimlaneLayering {
 			}
 		}
 		Map<String, int> color = <String, int>{};
-		List<String> t1895_l = gn.nodes;
-		int t1896_n = t1895_l.length;
-		for (int t1897_i = 0; t1897_i < t1896_n; t1897_i++) {
-			String v = t1895_l[t1897_i];
+		List<String> t1896_l = gn.nodes;
+		int t1897_n = t1896_l.length;
+		for (int t1898_i = 0; t1898_i < t1897_n; t1898_i++) {
+			String v = t1896_l[t1898_i];
 			{
 				color[v] = 0;
 			}
@@ -280,10 +280,10 @@ abstract final class SwimlaneLayering {
 		Set<String> reversed = <String>{};
 		void dfs(String u) {
 			color[u] = 1;
-			List<PhaseEdge> t1898_l = (adj[u]) ?? (<PhaseEdge>[]);
-			int t1899_n = t1898_l.length;
-			for (int t1900_i = 0; t1900_i < t1899_n; t1900_i++) {
-				PhaseEdge e = t1898_l[t1900_i];
+			List<PhaseEdge> t1899_l = (adj[u]) ?? (<PhaseEdge>[]);
+			int t1900_n = t1899_l.length;
+			for (int t1901_i = 0; t1901_i < t1900_n; t1901_i++) {
+				PhaseEdge e = t1899_l[t1901_i];
 				{
 					int state = dictionaryGetValueOrDefault<String, int>(color, e.dst, 0);
 					if (state == 0) {
@@ -296,20 +296,20 @@ abstract final class SwimlaneLayering {
 			color[u] = 2;
 		}
 		Map<String, int> inDegree = SwimlaneLayering.inDegrees(gn);
-		List<String> t1901_l = gn.nodes;
-		int t1902_n = t1901_l.length;
-		for (int t1903_i = 0; t1903_i < t1902_n; t1903_i++) {
-			String v = t1901_l[t1903_i];
+		List<String> t1902_l = gn.nodes;
+		int t1903_n = t1902_l.length;
+		for (int t1904_i = 0; t1904_i < t1903_n; t1904_i++) {
+			String v = t1902_l[t1904_i];
 			{
 				if (((dictionaryGetValueOrDefault<String, int>(inDegree, v, 0)) == 0) && ((dictionaryGet<String, int>(color, v)) == 0)) {
 					dfs(v);
 				}
 			}
 		}
-		List<String> t1904_l = gn.nodes;
-		int t1905_n = t1904_l.length;
-		for (int t1906_i = 0; t1906_i < t1905_n; t1906_i++) {
-			String v = t1904_l[t1906_i];
+		List<String> t1905_l = gn.nodes;
+		int t1906_n = t1905_l.length;
+		for (int t1907_i = 0; t1907_i < t1906_n; t1907_i++) {
+			String v = t1905_l[t1907_i];
 			{
 				if (((dictionaryGetValueOrDefault<String, int>(inDegree, v, 0)) != 0) && ((dictionaryGet<String, int>(color, v)) == 0)) {
 					dfs(v);
@@ -317,21 +317,21 @@ abstract final class SwimlaneLayering {
 			}
 		}
 		List<PhaseEdge> edges = <PhaseEdge>[];
-		List<PhaseEdge> t1907_l = gn.edges;
-		int t1908_n = t1907_l.length;
-		for (int t1909_i = 0; t1909_i < t1908_n; t1909_i++) {
-			PhaseEdge e = t1907_l[t1909_i];
+		List<PhaseEdge> t1908_l = gn.edges;
+		int t1909_n = t1908_l.length;
+		for (int t1910_i = 0; t1910_i < t1909_n; t1910_i++) {
+			PhaseEdge e = t1908_l[t1910_i];
 			{
 				edges.add(reversed.contains("${e.id}:${e.src}->${e.dst}") ? (PhaseEdge(e.id, e.dst, e.src, e.ref_)) : e);
 			}
 		}
-		PhaseGraph t1910_new = PhaseGraph();
-		t1910_new.nodes = <String>[...gn.nodes];
-		t1910_new.edges = edges;
-		t1910_new.layout = gn.layout;
-		t1910_new.nodeById = Map<String, SwimlaneNode>.of(gn.nodeById);
-		t1910_new.nodeOrder = <String>[...gn.nodeOrder];
-		return t1910_new;
+		PhaseGraph t1911_new = PhaseGraph();
+		t1911_new.nodes = <String>[...gn.nodes];
+		t1911_new.edges = edges;
+		t1911_new.layout = gn.layout;
+		t1911_new.nodeById = Map<String, SwimlaneNode>.of(gn.nodeById);
+		t1911_new.nodeOrder = <String>[...gn.nodeOrder];
+		return t1911_new;
 	}
 
 	static (List<List<String>>, Map<String, int>) laneAwareCompact(PhaseGraph gAcyclic, String direction) {
@@ -342,19 +342,19 @@ abstract final class SwimlaneLayering {
 		String laneOf(String id) => topLaneOf(id) ?? id;
 		Map<String, int> rankOf = <String, int>{};
 		Map<String, int> nextFree = <String, int>{};
-		List<String> t1911_l = order;
-		int t1912_n = t1911_l.length;
-		for (int t1913_i = 0; t1913_i < t1912_n; t1913_i++) {
-			String v = t1911_l[t1913_i];
+		List<String> t1912_l = order;
+		int t1913_n = t1912_l.length;
+		for (int t1914_i = 0; t1914_i < t1913_n; t1914_i++) {
+			String v = t1912_l[t1914_i];
 			{
 				if (g.isGroup(v)) {
 					continue;
 				}
 				int rank = 0;
-				List<PhaseEdge> t1914_l = g.incoming(v);
-				int t1915_n = t1914_l.length;
-				for (int t1916_i = 0; t1916_i < t1915_n; t1916_i++) {
-					PhaseEdge e = t1914_l[t1916_i];
+				List<PhaseEdge> t1915_l = g.incoming(v);
+				int t1916_n = t1915_l.length;
+				for (int t1917_i = 0; t1917_i < t1916_n; t1917_i++) {
+					PhaseEdge e = t1915_l[t1917_i];
 					{
 						int weight = (laneOf(e.src) == laneOf(v)) ? 1 : 0;
 						rank = math.max(rank, (dictionaryGetValueOrDefault<String, int>(rankOf, e.src, 0)) + weight);
@@ -373,15 +373,15 @@ abstract final class SwimlaneLayering {
 		int Iterations = 8;
 		PhaseGraph g = PhaseGraph.normalize(gAcyclic);
 		Map<String, int> rankOf = Map<String, int>.of(SwimlaneLayering.longestPath(g, optimizeRanksByCrossings));
-		(Map<String, List<String>>, Map<String, List<String>>) t1917_t = SwimlaneLayering.neighbours(g);
-		Map<String, List<String>>? preds = t1917_t.$1;
-		Map<String, List<String>>? succs = t1917_t.$2;
+		(Map<String, List<String>>, Map<String, List<String>>) t1918_t = SwimlaneLayering.neighbours(g);
+		Map<String, List<String>>? preds = t1918_t.$1;
+		Map<String, List<String>>? succs = t1918_t.$2;
 		int clampFeasible(String v, int desired) {
 			int lb = 0;
-			List<String> t1918_l = (preds![v]) ?? (<String>[]);
-			int t1919_n = t1918_l.length;
-			for (int t1920_i = 0; t1920_i < t1919_n; t1920_i++) {
-				String u = t1918_l[t1920_i];
+			List<String> t1919_l = (preds![v]) ?? (<String>[]);
+			int t1920_n = t1919_l.length;
+			for (int t1921_i = 0; t1921_i < t1920_n; t1921_i++) {
+				String u = t1919_l[t1921_i];
 				{
 					lb = math.max(lb, (dictionaryGetValueOrDefault<String, int>(rankOf, u, 0)) + 1);
 				}
@@ -392,10 +392,10 @@ abstract final class SwimlaneLayering {
 		}
 		bool relax(List<String> nodeOrder) {
 			bool changed = false;
-			List<String> t1921_l = nodeOrder;
-			int t1922_n = t1921_l.length;
-			for (int t1923_i = 0; t1923_i < t1922_n; t1923_i++) {
-				String v = t1921_l[t1923_i];
+			List<String> t1922_l = nodeOrder;
+			int t1923_n = t1922_l.length;
+			for (int t1924_i = 0; t1924_i < t1923_n; t1924_i++) {
+				String v = t1922_l[t1924_i];
 				{
 					List<String> ps = (preds![v]) ?? (<String>[]);
 					List<String> ss = (succs![v]) ?? (<String>[]);
@@ -406,10 +406,10 @@ abstract final class SwimlaneLayering {
 					double predAvg = own;
 					if (ps.length > 0) {
 						double sum = 0.0;
-						List<String> t1924_l = ps;
-						int t1925_n = t1924_l.length;
-						for (int t1926_i = 0; t1926_i < t1925_n; t1926_i++) {
-							String u = t1924_l[t1926_i];
+						List<String> t1925_l = ps;
+						int t1926_n = t1925_l.length;
+						for (int t1927_i = 0; t1927_i < t1926_n; t1927_i++) {
+							String u = t1925_l[t1927_i];
 							{
 								sum = (sum + ((dictionaryGetValueOrDefault<String, int>(rankOf, u, 0)).toDouble())) + 1.0;
 							}
@@ -419,10 +419,10 @@ abstract final class SwimlaneLayering {
 					double succAvg = own;
 					if (ss.length > 0) {
 						double sum = 0.0;
-						List<String> t1927_l = ss;
-						int t1928_n = t1927_l.length;
-						for (int t1929_i = 0; t1929_i < t1928_n; t1929_i++) {
-							String w = t1927_l[t1929_i];
+						List<String> t1928_l = ss;
+						int t1929_n = t1928_l.length;
+						for (int t1930_i = 0; t1930_i < t1929_n; t1930_i++) {
+							String w = t1928_l[t1930_i];
 							{
 								sum = (sum + ((dictionaryGetValueOrDefault<String, int>(rankOf, w, 0)).toDouble())) - 1.0;
 							}
@@ -451,16 +451,16 @@ abstract final class SwimlaneLayering {
 				break;
 			}
 		}
-		List<String> t1930_l = order;
-		int t1931_n = t1930_l.length;
-		for (int t1932_i = 0; t1932_i < t1931_n; t1932_i++) {
-			String v = t1930_l[t1932_i];
+		List<String> t1931_l = order;
+		int t1932_n = t1931_l.length;
+		for (int t1933_i = 0; t1933_i < t1932_n; t1933_i++) {
+			String v = t1931_l[t1933_i];
 			{
 				int lb = 0;
-				List<String> t1933_l = (preds![v]) ?? (<String>[]);
-				int t1934_n = t1933_l.length;
-				for (int t1935_i = 0; t1935_i < t1934_n; t1935_i++) {
-					String u = t1933_l[t1935_i];
+				List<String> t1934_l = (preds![v]) ?? (<String>[]);
+				int t1935_n = t1934_l.length;
+				for (int t1936_i = 0; t1936_i < t1935_n; t1936_i++) {
+					String u = t1934_l[t1936_i];
 					{
 						lb = math.max(lb, (dictionaryGetValueOrDefault<String, int>(rankOf, u, 0)) + 1);
 					}
@@ -470,10 +470,10 @@ abstract final class SwimlaneLayering {
 				}
 			}
 		}
-		List<String> t1936_l = revOrder;
-		int t1937_n = t1936_l.length;
-		for (int t1938_i = 0; t1938_i < t1937_n; t1938_i++) {
-			String v = t1936_l[t1938_i];
+		List<String> t1937_l = revOrder;
+		int t1938_n = t1937_l.length;
+		for (int t1939_i = 0; t1939_i < t1938_n; t1939_i++) {
+			String v = t1937_l[t1939_i];
 			{
 				List<String> s = (succs![v]) ?? (<String>[]);
 				if (s.length > 0) {
@@ -493,10 +493,10 @@ abstract final class SwimlaneLayering {
 		List<String> order = topological ?? SwimlaneLayering.sortedOrdinal(g.nodes);
 		String? Function(String) topLaneOf = SwimlaneLanes.resolver(g);
 		Map<String, int> rankOf = <String, int>{};
-		List<String> t1939_l = order;
-		int t1940_n = t1939_l.length;
-		for (int t1941_i = 0; t1941_i < t1940_n; t1941_i++) {
-			String v = t1939_l[t1941_i];
+		List<String> t1940_l = order;
+		int t1941_n = t1940_l.length;
+		for (int t1942_i = 0; t1942_i < t1941_n; t1942_i++) {
+			String v = t1940_l[t1942_i];
 			{
 				List<PhaseEdge> inc = g.incoming(v);
 				if (inc.length == 0) {
@@ -540,10 +540,10 @@ abstract final class SwimlaneLayering {
 		List<PhaseEdge> sorted = List.of(g.edges);
 		JsSort.sort<PhaseEdge>(sorted, (PhaseEdge a, PhaseEdge b) => ((a.id == b.id) ? ((a.src == b.src) ? SwimlaneLayering.compare(a.dst, b.dst) : SwimlaneLayering.compare(a.src, b.src)) : SwimlaneLayering.compare(a.id, b.id)).toDouble());
 		List<PhaseEdge> edges = <PhaseEdge>[];
-		List<PhaseEdge> t1942_l = sorted;
-		int t1943_n = t1942_l.length;
-		for (int t1944_i = 0; t1944_i < t1943_n; t1944_i++) {
-			PhaseEdge e = t1942_l[t1944_i];
+		List<PhaseEdge> t1943_l = sorted;
+		int t1944_n = t1943_l.length;
+		for (int t1945_i = 0; t1945_i < t1944_n; t1945_i++) {
+			PhaseEdge e = t1943_l[t1945_i];
 			{
 				int rU = dictionaryGetValueOrDefault<String, int>(rankOf, e.src, 0);
 				int rV = dictionaryGetValueOrDefault<String, int>(rankOf, e.dst, 0);
@@ -562,10 +562,10 @@ abstract final class SwimlaneLayering {
 		}
 		Set<String> known = Set.of(g.nodes);
 		List<String> nodes = List.of(g.nodes);
-		List<String> t1945_l = dummies;
-		int t1946_n = t1945_l.length;
-		for (int t1947_i = 0; t1947_i < t1946_n; t1947_i++) {
-			String id = t1945_l[t1947_i];
+		List<String> t1946_l = dummies;
+		int t1947_n = t1946_l.length;
+		for (int t1948_i = 0; t1948_i < t1947_n; t1948_i++) {
+			String id = t1946_l[t1948_i];
 			{
 				if (!known.contains(id)) {
 					nodes.add(id);

@@ -11,11 +11,11 @@ final class TreeViewBoxDrawingLineRangesEnumerator {
 	(int, int) current = (0, 0);
 
 	TreeViewBoxDrawingLineRangesEnumerator.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t16031_o = text_o;
-		int t16032_n = text_n;
+		int t16200_o = text_o;
+		int t16201_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t16031_o;
-		this._text_n = t16032_n;
+		this._text_o = t16200_o;
+		this._text_n = t16201_n;
 	}
 
 	TreeViewBoxDrawingLineRangesEnumerator();

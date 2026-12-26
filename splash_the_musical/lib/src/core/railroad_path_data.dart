@@ -38,8 +38,8 @@ final class RailroadPathData implements ISvgValue {
 				text.appendCharSpan(chars(" "), 0, 1);
 			}
 			int command = this.commands.codeUnitAt(i);
-			Uint16List t13918_a = chars((command == 65) ? "A" : ((command == 76) ? "L" : "M"));
-			text.appendCharSpan(t13918_a, 0, t13918_a.length);
+			Uint16List t14087_a = chars((command == 65) ? "A" : ((command == 76) ? "L" : "M"));
+			text.appendCharSpan(t14087_a, 0, t14087_a.length);
 			int count = (command == 65) ? 7 : 2;
 			for (int n = 0; n < count; n++) {
 				text.appendCharSpan(chars(" "), 0, 1);

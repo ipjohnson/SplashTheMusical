@@ -17,11 +17,11 @@ final class EventModelingLexer {
 	EventModelingLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
 		this._lineEnd = -1;
 		this._blockFrom = -1;
-		int t9201_o = source_o;
-		int t9202_n = source_n;
+		int t9067_o = source_o;
+		int t9068_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t9201_o;
-		this._source_n = t9202_n;
+		this._source_o = t9067_o;
+		this._source_n = t9068_n;
 	}
 
 	EventModelingLexer();
@@ -50,9 +50,9 @@ final class EventModelingLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t9203_p;
-				if ((t9203_p = kind[0]) != null) {
-					tokens.add(EventModelingToken.ofEventModelingTokenKindIntInt(t9203_p!, at, length[0]));
+				int? t9069_p;
+				if ((t9069_p = kind[0]) != null) {
+					tokens.add(EventModelingToken.ofEventModelingTokenKindIntInt(t9069_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -62,9 +62,9 @@ final class EventModelingLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t9204_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t9204_t.$1;
-				int column = t9204_t.$2;
+				(int, int) t9070_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t9070_t.$1;
+				int column = t9070_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -172,22 +172,22 @@ final class EventModelingLexer {
 			kind[0] = 19;
 			return true;
 		}
-		bool t9209_b = c == 123;
-		if (t9209_b) {
-			Int32List t9205_r = Int32List(1);
-			t9205_r[0] = this._blockFrom;
-			Int32List t9206_r = Int32List(1);
-			t9206_r[0] = this._blockAt;
-			int t9207_v;
+		bool t9075_b = c == 123;
+		if (t9075_b) {
+			Int32List t9071_r = Int32List(1);
+			t9071_r[0] = this._blockFrom;
+			Int32List t9072_r = Int32List(1);
+			t9072_r[0] = this._blockAt;
+			int t9073_v;
 			try {
-				t9207_v = EventModelingLexer.dataBlockCharSpanIntRefIntRefInt(this.source_a, this._source_o, this._source_n, at, t9205_r, t9206_r);
+				t9073_v = EventModelingLexer.dataBlockCharSpanIntRefIntRefInt(this.source_a, this._source_o, this._source_n, at, t9071_r, t9072_r);
 			} finally {
-				this._blockFrom = t9205_r[0];
-				this._blockAt = t9206_r[0];
+				this._blockFrom = t9071_r[0];
+				this._blockAt = t9072_r[0];
 			}
-			t9209_b = (length[0] = t9207_v) > 0;
+			t9075_b = (length[0] = t9073_v) > 0;
 		}
-		if (t9209_b) {
+		if (t9075_b) {
 			kind[0] = 20;
 			return true;
 		}
@@ -222,15 +222,15 @@ final class EventModelingLexer {
 			this._lastDouble = at + CharSpan.lastIndexOfCharSpanChar(line_a, line_o, line_n, 34);
 			this._lastSingle = at + CharSpan.lastIndexOfCharSpanChar(line_a, line_o, line_n, 39);
 		}
-		int t9210_s;
-		int last = ((t9210_s = this.source_a[this._source_o + at]) == 123) ? this._lastBrace : ((t9210_s == 34) ? this._lastDouble : this._lastSingle);
+		int t9076_s;
+		int last = ((t9076_s = this.source_a[this._source_o + at]) == 123) ? this._lastBrace : ((t9076_s == 34) ? this._lastDouble : this._lastSingle);
 		return (last > at) ? ((last - at) + 1) : 0;
 	}
 
 	static int dataBlockCharSpanIntRefIntRefInt(Uint16List source_a, int source_o, int source_n, int at, Int32List from, Int32List found) {
 		int open = at + 1;
-		int t9211_p;
-		while ((open < source_n) && (((t9211_p = source_a[source_o + open]) == 32) || (t9211_p == 9))) {
+		int t9077_p;
+		while ((open < source_n) && (((t9077_p = source_a[source_o + open]) == 32) || (t9077_p == 9))) {
 			open++;
 		}
 		if (CharSpan.startsWithCharSpanCharSpan(source_a, source_o + open, source_n - open, chars("\r\n"), 0, 2)) {
@@ -253,8 +253,8 @@ final class EventModelingLexer {
 		if (found[0] >= 0) {
 			return EventModelingLexer.terminator(source_a, source_o, source_n, found[0] + 2) - at;
 		}
-		int t9212_p = 0;
-		return (((open < source_n) && (source_a[source_o + open] == 125)) && ((t9212_p = EventModelingLexer.terminator(source_a, source_o, source_n, open + 1)) > 0)) ? (t9212_p - at) : 0;
+		int t9078_p = 0;
+		return (((open < source_n) && (source_a[source_o + open] == 125)) && ((t9078_p = EventModelingLexer.terminator(source_a, source_o, source_n, open + 1)) > 0)) ? (t9078_p - at) : 0;
 	}
 
 	static int lineFeed(Uint16List source_a, int source_o, int source_n, int from) {

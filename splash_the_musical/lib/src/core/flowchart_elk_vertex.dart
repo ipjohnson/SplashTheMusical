@@ -5,6 +5,7 @@ part of '../../core.dart';
 final class FlowchartElkVertex {
 	late ElkGraphNode elk;
 	bool hasOffset = false;
+	bool placed = false;
 	double posX = 0.0;
 	double posY = 0.0;
 	double x = 0.0;

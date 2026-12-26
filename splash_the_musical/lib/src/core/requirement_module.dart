@@ -67,7 +67,7 @@ final class RequirementModule extends DiagramModule<RequirementDocument, Require
 	}
 
 	@override
-	RequirementDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	RequirementDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
@@ -101,6 +101,6 @@ final class RequirementModule extends DiagramModule<RequirementDocument, Require
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}
-		FlowchartRenderer.renderFlowchartDrawingFlowchartTitleFlowchartStyleSvgWriterStringCheckpointFlowchartPicturesMermaidStylesAnimationStylesheetStateDrawingMessageDrawing(layout.root, layout.title, EdgeLabelBackground.inLook(layout.style, context), svg, context.svgId, context.checkpoint, null, context.styles, context.animation, context.states, context.messages);
+		FlowchartRenderer.renderFlowchartDrawingFlowchartTitleFlowchartStyleSvgWriterStringCheckpointFlowchartPicturesMermaidStylesAnimationStylesheetStateDrawingMessageDrawing(layout.root, layout.title, EdgeLabelBackground.inLook(layout.style, context, layout.root), svg, context.svgId, context.checkpoint, null, context.styles, context.animation, context.states, context.messages);
 	}
 }

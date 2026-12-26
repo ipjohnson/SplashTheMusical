@@ -14,8 +14,8 @@ abstract final class JsNumber {
 		final text_ma = text_a;
 		final text_mo = text_o;
 		try {
-			int t18903_s = JsNumber.format(value, text_a, text_o, text_n);
-			return String.fromCharCodes(text_a, text_o, text_o + t18903_s);
+			int t19070_s = JsNumber.format(value, text_a, text_o, text_n);
+			return String.fromCharCodes(text_a, text_o, text_o + t19070_s);
 		} finally {
 			stack.freeU16(text_ma, text_mo);
 		}
@@ -26,14 +26,14 @@ abstract final class JsNumber {
 			return JsNumber.copy(chars("NaN"), 0, 3, destination_a, destination_o, destination_n);
 		}
 		if (value.isInfinite) {
-			Uint16List t18904_a = chars((value > 0.0) ? "Infinity" : "-Infinity");
-			return JsNumber.copy(t18904_a, 0, t18904_a.length, destination_a, destination_o, destination_n);
+			Uint16List t19071_a = chars((value > 0.0) ? "Infinity" : "-Infinity");
+			return JsNumber.copy(t19071_a, 0, t19071_a.length, destination_a, destination_o, destination_n);
 		}
 		if (value == 0.0) {
 			return JsNumber.copy(chars("0"), 0, 1, destination_a, destination_o, destination_n);
 		}
-		int t18905_p;
-		return ((t18905_p = JsNumber.tryFormatDecimal(value, destination_a, destination_o, destination_n)) > 0) ? t18905_p : JsNumber.formatShortest(value, destination_a, destination_o, destination_n);
+		int t19072_p;
+		return ((t19072_p = JsNumber.tryFormatDecimal(value, destination_a, destination_o, destination_n)) > 0) ? t19072_p : JsNumber.formatShortest(value, destination_a, destination_o, destination_n);
 	}
 
 	static int tryFormatDecimal(double value, Uint16List destination_a, int destination_o, int destination_n) {
@@ -110,11 +110,11 @@ abstract final class JsNumber {
 			final digitBuffer_mo = digitBuffer_o;
 			try {
 				int count = 0;
-				Uint16List t18906_a = mantissa_a;
-				int t18907_o = mantissa_o;
-				int t18908_n = mantissa_n;
-				for (int t18909_i = 0; t18909_i < t18908_n; t18909_i++) {
-					int c = t18906_a[t18907_o + t18909_i];
+				Uint16List t19073_a = mantissa_a;
+				int t19074_o = mantissa_o;
+				int t19075_n = mantissa_n;
+				for (int t19076_i = 0; t19076_i < t19075_n; t19076_i++) {
+					int c = t19073_a[t19074_o + t19076_i];
 					{
 						if (c != 46) {
 							digitBuffer_a[digitBuffer_o + (count++)] = c;
@@ -129,14 +129,14 @@ abstract final class JsNumber {
 				while ((leading < (digits_n - 1)) && (digits_a[digits_o + leading] == 48)) {
 					leading++;
 				}
-				int t18910_p = CharSpan.trimEndCharSpanChar(digits_a, digits_o + leading, digits_n - leading, 48);
-				int t18911_o = t18910_p ~/ 67108864;
-				int t18912_n = t18910_p % 67108864;
-				int t18913_o = t18911_o;
-				int t18914_n = t18912_n;
+				int t19077_p = CharSpan.trimEndCharSpanChar(digits_a, digits_o + leading, digits_n - leading, 48);
+				int t19078_o = t19077_p ~/ 67108864;
+				int t19079_n = t19077_p % 67108864;
+				int t19080_o = t19078_o;
+				int t19081_n = t19079_n;
 				digits_a = digits_a;
-				digits_o = t18913_o;
-				digits_n = t18914_n;
+				digits_o = t19080_o;
+				digits_n = t19081_n;
 				int n = (integerLength - leading) + exponent;
 				int k = digits_n;
 				int at = 0;

@@ -30,13 +30,13 @@ abstract final class QuadrantAnimation {
 				}
 			}
 			List<ScopeElement> nearest = <ScopeElement>[];
-			List<(ScopeElement, double, double)> t13492_l = places;
-			int t13493_n = t13492_l.length;
-			for (int t13494_i = 0; t13494_i < t13493_n; t13494_i++) {
-				(ScopeElement, double, double) t13495_e = t13492_l[t13494_i];
-				ScopeElement place_1 = t13495_e.$1;
-				double place_2 = t13495_e.$2;
-				double place_3 = t13495_e.$3;
+			List<(ScopeElement, double, double)> t13661_l = places;
+			int t13662_n = t13661_l.length;
+			for (int t13663_i = 0; t13663_i < t13662_n; t13663_i++) {
+				(ScopeElement, double, double) t13664_e = t13661_l[t13663_i];
+				ScopeElement place_1 = t13664_e.$1;
+				double place_2 = t13664_e.$2;
+				double place_3 = t13664_e.$3;
 				{
 					if (distanceFn((place_1, place_2, place_3)) == least) {
 						nearest.add(place_1);
@@ -45,10 +45,10 @@ abstract final class QuadrantAnimation {
 			}
 			return nearest;
 		}
-		List<QuadrantStatement> t13496_l = document.statements;
-		int t13497_n = t13496_l.length;
-		for (int t13498_i = 0; t13498_i < t13497_n; t13498_i++) {
-			QuadrantStatement statement = t13496_l[t13498_i];
+		List<QuadrantStatement> t13665_l = document.statements;
+		int t13666_n = t13665_l.length;
+		for (int t13667_i = 0; t13667_i < t13666_n; t13667_i++) {
+			QuadrantStatement statement = t13665_l[t13667_i];
 			{
 				QuadrantPoint? point = null;
 				if ((point = statement is QuadrantPoint ? statement as QuadrantPoint : null) == null) {
@@ -85,9 +85,9 @@ abstract final class QuadrantAnimation {
 
 	static ShapeBounds ring(QuadrantDot point) {
 		ShapeBounds circle = QuadrantAnimation.circle(point);
-		(double, double) t13501_t = QuadrantAnimation.Corner;
-		double x = t13501_t.$1;
-		double y = t13501_t.$2;
+		(double, double) t13670_t = QuadrantAnimation.Corner;
+		double x = t13670_t.$1;
+		double y = t13670_t.$2;
 		double pull = 10.0;
 		return circle.union(ShapeBounds.ofDoubleDoubleDoubleDouble(circle.minX + (x * pull), circle.minY + (y * pull), circle.maxX + (x * pull), circle.maxY + (y * pull)));
 	}

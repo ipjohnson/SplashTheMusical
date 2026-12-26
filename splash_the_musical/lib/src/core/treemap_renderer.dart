@@ -23,17 +23,17 @@ abstract final class TreemapRenderer {
 			svg.endElement();
 		}
 		svg.startElementString("g");
-		SvgValueHandler t16420_h = SvgValueHandler.ofIntIntSvgWriter(14, 1, svg);
-		t16420_h.appendLiteral("translate(0, ");
-		t16420_h.appendFormattedDouble(layout.titleHeight);
-		t16420_h.appendLiteral(")");
-		svg.writeAttributeStringSvgValueHandler("transform", t16420_h);
+		SvgValueHandler t16589_h = SvgValueHandler.ofIntIntSvgWriter(14, 1, svg);
+		t16589_h.appendLiteral("translate(0, ");
+		t16589_h.appendFormattedDouble(layout.titleHeight);
+		t16589_h.appendLiteral(")");
+		svg.writeAttributeStringSvgValueHandler("transform", t16589_h);
 		svg.writeAttributeStringString("class", "treemapContainer");
 		Map<TreemapNode, String>? ids = ((svg.recordsLayers || (animation != null)) || (states != null)) ? layout.animationIds : null;
-		List<TreemapSectionDrawing> t16421_l = layout.sections;
-		int t16422_n = t16421_l.length;
-		for (int t16423_i = 0; t16423_i < t16422_n; t16423_i++) {
-			TreemapSectionDrawing section = t16421_l[t16423_i];
+		List<TreemapSectionDrawing> t16590_l = layout.sections;
+		int t16591_n = t16590_l.length;
+		for (int t16592_i = 0; t16592_i < t16591_n; t16592_i++) {
+			TreemapSectionDrawing section = t16590_l[t16592_i];
 			{
 				String? id = (((section != null) && (section.node != null)) && (section.label != null)) ? ((ids == null) ? null : (ids![section.node!])) : null;
 				bool animated = TreemapRenderer.begin(svg, id, animation);
@@ -41,10 +41,10 @@ abstract final class TreemapRenderer {
 				TreemapRenderer.end(svg, id, animated);
 			}
 		}
-		List<TreemapLeafDrawing> t16426_l = layout.leaves;
-		int t16427_n = t16426_l.length;
-		for (int t16428_i = 0; t16428_i < t16427_n; t16428_i++) {
-			TreemapLeafDrawing leaf = t16426_l[t16428_i];
+		List<TreemapLeafDrawing> t16595_l = layout.leaves;
+		int t16596_n = t16595_l.length;
+		for (int t16597_i = 0; t16597_i < t16596_n; t16597_i++) {
+			TreemapLeafDrawing leaf = t16595_l[t16597_i];
 			{
 				TreemapNode? node = null;
 				String? id = ((node = leaf.node) != null) ? ((ids == null) ? null : (ids![node!])) : null;
@@ -76,10 +76,10 @@ abstract final class TreemapRenderer {
 
 	static void writeStates(TreemapLayout layout, SvgWriter svg, Map<TreemapNode, String> ids, StateDrawing states) {
 		List<(String, TreemapBox)> boxes = <(String, TreemapBox)>[];
-		List<TreemapSectionDrawing> t16430_l = layout.sections;
-		int t16431_n = t16430_l.length;
-		for (int t16432_i = 0; t16432_i < t16431_n; t16432_i++) {
-			TreemapSectionDrawing section = t16430_l[t16432_i];
+		List<TreemapSectionDrawing> t16599_l = layout.sections;
+		int t16600_n = t16599_l.length;
+		for (int t16601_i = 0; t16601_i < t16600_n; t16601_i++) {
+			TreemapSectionDrawing section = t16599_l[t16601_i];
 			{
 				List<String?> id = List<String?>.filled(1, null);
 				if (((((section != null) && (section.node != null)) && (section.label != null)) && (dictionaryTryGetValue<TreemapNode, String>(ids, section.node!, id, null))) && states.drawsString(id[0]!)) {
@@ -87,10 +87,10 @@ abstract final class TreemapRenderer {
 				}
 			}
 		}
-		List<TreemapLeafDrawing> t16435_l = layout.leaves;
-		int t16436_n = t16435_l.length;
-		for (int t16437_i = 0; t16437_i < t16436_n; t16437_i++) {
-			TreemapLeafDrawing leaf = t16435_l[t16437_i];
+		List<TreemapLeafDrawing> t16604_l = layout.leaves;
+		int t16605_n = t16604_l.length;
+		for (int t16606_i = 0; t16606_i < t16605_n; t16606_i++) {
+			TreemapLeafDrawing leaf = t16604_l[t16606_i];
 			{
 				List<String?> id = List<String?>.filled(1, null);
 				TreemapNode? node = null;
@@ -104,12 +104,12 @@ abstract final class TreemapRenderer {
 		}
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "stm-states");
-		List<(String, TreemapBox)> t16439_l = boxes;
-		int t16440_n = t16439_l.length;
-		for (int t16441_i = 0; t16441_i < t16440_n; t16441_i++) {
-			(String, TreemapBox) t16442_e = t16439_l[t16441_i];
-			String id = t16442_e.$1;
-			TreemapBox box = t16442_e.$2;
+		List<(String, TreemapBox)> t16608_l = boxes;
+		int t16609_n = t16608_l.length;
+		for (int t16610_i = 0; t16610_i < t16609_n; t16610_i++) {
+			(String, TreemapBox) t16611_e = t16608_l[t16610_i];
+			String id = t16611_e.$1;
+			TreemapBox box = t16611_e.$2;
 			{
 				states.writeOn(svg, id!, box.x + (box.width / 2.0), box.y + (box.height / 2.0), box.width, box.height);
 			}
@@ -121,13 +121,13 @@ abstract final class TreemapRenderer {
 		TreemapBox box = section.box;
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", "treemapSection");
-		SvgValueHandler t16443_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
-		t16443_h.appendLiteral("translate(");
-		t16443_h.appendFormattedDouble(box.x);
-		t16443_h.appendLiteral(",");
-		t16443_h.appendFormattedDouble(box.y);
-		t16443_h.appendLiteral(")");
-		svg.writeAttributeStringSvgValueHandler("transform", t16443_h);
+		SvgValueHandler t16612_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
+		t16612_h.appendLiteral("translate(");
+		t16612_h.appendFormattedDouble(box.x);
+		t16612_h.appendLiteral(",");
+		t16612_h.appendFormattedDouble(box.y);
+		t16612_h.appendLiteral(")");
+		svg.writeAttributeStringSvgValueHandler("transform", t16612_h);
 		bool shown = section.label != null;
 		if (shown) {
 			svg.startElementString("rect");
@@ -140,12 +140,12 @@ abstract final class TreemapRenderer {
 			svg.endElement();
 		}
 		svg.startElementString("clipPath");
-		SvgValueHandler t16444_h = SvgValueHandler.ofIntIntSvgWriter(14, 2, svg);
-		t16444_h.appendLiteral("clip-section-");
-		t16444_h.appendFormattedString(svgId);
-		t16444_h.appendLiteral("-");
-		t16444_h.appendFormattedInt(section.index);
-		svg.writeAttributeStringSvgValueHandler("id", t16444_h);
+		SvgValueHandler t16613_h = SvgValueHandler.ofIntIntSvgWriter(14, 2, svg);
+		t16613_h.appendLiteral("clip-section-");
+		t16613_h.appendFormattedString(svgId);
+		t16613_h.appendLiteral("-");
+		t16613_h.appendFormattedInt(section.index);
+		svg.writeAttributeStringSvgValueHandler("id", t16613_h);
 		svg.startElementString("rect");
 		svg.writeAttributeStringDouble("width", math.max(0.0, box.width - 12.0));
 		svg.writeAttributeStringDouble("height", 25.0);
@@ -177,13 +177,13 @@ abstract final class TreemapRenderer {
 			svg.writeAttributeStringDouble("y", label.y);
 			svg.writeAttributeStringString("dominant-baseline", "middle");
 			svg.writeAttributeStringString("font-weight", "bold");
-			SvgValueHandler t16449_h = SvgValueHandler.ofIntIntSvgWriter(20, 2, svg);
-			t16449_h.appendLiteral("url(#clip-section-");
-			t16449_h.appendFormattedString(svgId);
-			t16449_h.appendLiteral("-");
-			t16449_h.appendFormattedInt(section.index);
-			t16449_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("clip-path", t16449_h);
+			SvgValueHandler t16618_h = SvgValueHandler.ofIntIntSvgWriter(20, 2, svg);
+			t16618_h.appendLiteral("url(#clip-section-");
+			t16618_h.appendFormattedString(svgId);
+			t16618_h.appendLiteral("-");
+			t16618_h.appendFormattedInt(section.index);
+			t16618_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("clip-path", t16618_h);
 			svg.writeAttributeStringDouble("font-size", label.fontSize);
 			String? labelFill = null;
 			if ((labelFill = label.fill) != null) {
@@ -217,13 +217,13 @@ abstract final class TreemapRenderer {
 		TreemapBox box = leaf.box;
 		svg.startElementString("g");
 		svg.writeAttributeStringString("class", leaf.groupClass);
-		SvgValueHandler t16454_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
-		t16454_h.appendLiteral("translate(");
-		t16454_h.appendFormattedDouble(box.x);
-		t16454_h.appendLiteral(",");
-		t16454_h.appendFormattedDouble(box.y);
-		t16454_h.appendLiteral(")");
-		svg.writeAttributeStringSvgValueHandler("transform", t16454_h);
+		SvgValueHandler t16623_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
+		t16623_h.appendLiteral("translate(");
+		t16623_h.appendFormattedDouble(box.x);
+		t16623_h.appendLiteral(",");
+		t16623_h.appendFormattedDouble(box.y);
+		t16623_h.appendLiteral(")");
+		svg.writeAttributeStringSvgValueHandler("transform", t16623_h);
 		svg.startElementString("rect");
 		svg.writeAttributeStringDouble("width", box.width);
 		svg.writeAttributeStringDouble("height", box.height);
@@ -241,12 +241,12 @@ abstract final class TreemapRenderer {
 		svg.writeAttributeStringDouble("stroke-width", 3.0);
 		svg.endElement();
 		svg.startElementString("clipPath");
-		SvgValueHandler t16458_h = SvgValueHandler.ofIntIntSvgWriter(6, 2, svg);
-		t16458_h.appendLiteral("clip-");
-		t16458_h.appendFormattedString(svgId);
-		t16458_h.appendLiteral("-");
-		t16458_h.appendFormattedInt(leaf.index);
-		svg.writeAttributeStringSvgValueHandler("id", t16458_h);
+		SvgValueHandler t16627_h = SvgValueHandler.ofIntIntSvgWriter(6, 2, svg);
+		t16627_h.appendLiteral("clip-");
+		t16627_h.appendFormattedString(svgId);
+		t16627_h.appendLiteral("-");
+		t16627_h.appendFormattedInt(leaf.index);
+		svg.writeAttributeStringSvgValueHandler("id", t16627_h);
 		svg.startElementString("rect");
 		svg.writeAttributeStringDouble("width", math.max(0.0, box.width - 4.0));
 		svg.writeAttributeStringDouble("height", math.max(0.0, box.height - 4.0));
@@ -261,13 +261,13 @@ abstract final class TreemapRenderer {
 			svg.writeAttributeStringDouble("y", label!.y);
 			svg.writeAttributeStringString("text-anchor", "middle");
 			svg.writeAttributeStringString("dominant-baseline", "middle");
-			SvgValueHandler t16461_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
-			t16461_h.appendLiteral("url(#clip-");
-			t16461_h.appendFormattedString(svgId);
-			t16461_h.appendLiteral("-");
-			t16461_h.appendFormattedInt(leaf.index);
-			t16461_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("clip-path", t16461_h);
+			SvgValueHandler t16630_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
+			t16630_h.appendLiteral("url(#clip-");
+			t16630_h.appendFormattedString(svgId);
+			t16630_h.appendLiteral("-");
+			t16630_h.appendFormattedInt(leaf.index);
+			t16630_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("clip-path", t16630_h);
 			svg.writeText(chars(label!.text), 0, label!.text.length);
 			svg.endElement();
 		}
@@ -280,13 +280,13 @@ abstract final class TreemapRenderer {
 			svg.writeAttributeStringDouble("y", value!.y);
 			svg.writeAttributeStringString("text-anchor", "middle");
 			svg.writeAttributeStringString("dominant-baseline", "hanging");
-			SvgValueHandler t16464_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
-			t16464_h.appendLiteral("url(#clip-");
-			t16464_h.appendFormattedString(svgId);
-			t16464_h.appendLiteral("-");
-			t16464_h.appendFormattedInt(leaf.index);
-			t16464_h.appendLiteral(")");
-			svg.writeAttributeStringSvgValueHandler("clip-path", t16464_h);
+			SvgValueHandler t16633_h = SvgValueHandler.ofIntIntSvgWriter(12, 2, svg);
+			t16633_h.appendLiteral("url(#clip-");
+			t16633_h.appendFormattedString(svgId);
+			t16633_h.appendLiteral("-");
+			t16633_h.appendFormattedInt(leaf.index);
+			t16633_h.appendLiteral(")");
+			svg.writeAttributeStringSvgValueHandler("clip-path", t16633_h);
 			svg.writeText(chars(value!.text), 0, value!.text.length);
 			svg.endElement();
 		}

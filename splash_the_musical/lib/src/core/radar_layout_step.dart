@@ -76,34 +76,34 @@ abstract final class RadarLayoutStep {
 				legend[i] = RadarLegendDrawing.ofIntStringShapePoint(i, RadarDb.label(curve.name, curve.label), ShapePoint.ofDoubleDouble(legendX, legendY + ((i.toDouble()) * 20.0)));
 			}
 		}
-		RadarLayout t13760_new = RadarLayout(totalWidth, (!(config.useMaxWidth ?? true)) ? totalHeight : null, SvgViewBox.ofDoubleDoubleDoubleDouble(0.0, 0.0, totalWidth, totalHeight));
-		t13760_new.center = center;
-		t13760_new.graticule = document.graticule ?? 0;
-		t13760_new.rings = rings;
-		t13760_new.ringDirections = directions;
-		t13760_new.axes = axes;
-		t13760_new.curves = List<RadarCurveDrawing?>.of(<RadarCurveDrawing?>[...curves], growable: false);
-		t13760_new.legend = legend;
-		t13760_new.title = ((!((document.diagramTitle ?? "").isEmpty)) ? document.diagramTitle! : document.title) ?? "";
-		t13760_new.titleY = ((-height) / 2.0) - marginTop;
-		t13760_new.curveTension = config.curveTension ?? 0.17;
-		return t13760_new;
+		RadarLayout t13929_new = RadarLayout(totalWidth, (!(config.useMaxWidth ?? true)) ? totalHeight : null, SvgViewBox.ofDoubleDoubleDoubleDouble(0.0, 0.0, totalWidth, totalHeight));
+		t13929_new.center = center;
+		t13929_new.graticule = document.graticule ?? 0;
+		t13929_new.rings = rings;
+		t13929_new.ringDirections = directions;
+		t13929_new.axes = axes;
+		t13929_new.curves = List<RadarCurveDrawing?>.of(<RadarCurveDrawing?>[...curves], growable: false);
+		t13929_new.legend = legend;
+		t13929_new.title = ((!((document.diagramTitle ?? "").isEmpty)) ? document.diagramTitle! : document.title) ?? "";
+		t13929_new.titleY = ((-height) / 2.0) - marginTop;
+		t13929_new.curveTension = config.curveTension ?? 0.17;
+		return t13929_new;
 	}
 
 	static double curvesMax(List<Float64List?> values) {
 		double max = double.negativeInfinity;
-		List<Float64List?> t13761_a = values;
-		int t13762_o = 0;
-		int t13763_n = values.length;
-		for (int t13764_i = 0; t13764_i < t13763_n; t13764_i++) {
-			Float64List entries = t13761_a[t13762_o + t13764_i]!;
+		List<Float64List?> t13930_a = values;
+		int t13931_o = 0;
+		int t13932_n = values.length;
+		for (int t13933_i = 0; t13933_i < t13932_n; t13933_i++) {
+			Float64List entries = t13930_a[t13931_o + t13933_i]!;
 			{
 				double curveMax = double.negativeInfinity;
-				Float64List t13765_a = entries;
-				int t13766_o = 0;
-				int t13767_n = entries.length;
-				for (int t13768_i = 0; t13768_i < t13767_n; t13768_i++) {
-					double value = t13765_a[t13766_o + t13768_i];
+				Float64List t13934_a = entries;
+				int t13935_o = 0;
+				int t13936_n = entries.length;
+				for (int t13937_i = 0; t13937_i < t13936_n; t13937_i++) {
+					double value = t13934_a[t13935_o + t13937_i];
 					{
 						curveMax = math.max(curveMax, value);
 					}

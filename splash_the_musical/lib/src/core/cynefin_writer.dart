@@ -32,19 +32,19 @@ abstract final class CynefinWriter {
 			}
 		}
 		PreambleWriter.writeAccessibility(body, document, "    ");
-		List<CynefinDomainBlock> t8504_l = document.domains;
-		int t8505_n = t8504_l.length;
-		for (int t8506_i = 0; t8506_i < t8505_n; t8506_i++) {
-			CynefinDomainBlock block = t8504_l[t8506_i];
+		List<CynefinDomainBlock> t8556_l = document.domains;
+		int t8557_n = t8556_l.length;
+		for (int t8558_i = 0; t8558_i < t8557_n; t8558_i++) {
+			CynefinDomainBlock block = t8556_l[t8558_i];
 			{
 				if (block == null) {
 					throw ArgumentError("ArgumentNullException: document");
 				}
 				(((((body..write("    " ?? "")))..write(CynefinLexer.name(block.domain) ?? "")))..writeCharCode(10));
-				List<String> t8507_l = block.items;
-				int t8508_n = t8507_l.length;
-				for (int t8509_i = 0; t8509_i < t8508_n; t8509_i++) {
-					String item = t8507_l[t8509_i];
+				List<String> t8559_l = block.items;
+				int t8560_n = t8559_l.length;
+				for (int t8561_i = 0; t8561_i < t8560_n; t8561_i++) {
+					String item = t8559_l[t8561_i];
 					{
 						if (item == null) {
 							throw ArgumentError("ArgumentNullException: document");
@@ -56,10 +56,10 @@ abstract final class CynefinWriter {
 				}
 			}
 		}
-		List<CynefinTransition> t8510_l = document.transitions;
-		int t8511_n = t8510_l.length;
-		for (int t8512_i = 0; t8512_i < t8511_n; t8512_i++) {
-			CynefinTransition transition = t8510_l[t8512_i];
+		List<CynefinTransition> t8562_l = document.transitions;
+		int t8563_n = t8562_l.length;
+		for (int t8564_i = 0; t8564_i < t8563_n; t8564_i++) {
+			CynefinTransition transition = t8562_l[t8564_i];
 			{
 				if (transition == null) {
 					throw ArgumentError("ArgumentNullException: document");
@@ -93,15 +93,15 @@ abstract final class CynefinWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t8519_b = length != statement.length;
-			if (!t8519_b) {
-				int t8518_p = read.asSpan();
-				Uint16List t8515_a = read._items ?? emptyU16;
-				int t8516_o = t8518_p ~/ 67108864;
-				int t8517_n = t8518_p % 67108864;
-				t8519_b = !CharSpan.sequenceEqual(t8515_a, t8516_o, t8517_n, chars(value), 0, value.length);
+			bool t8571_b = length != statement.length;
+			if (!t8571_b) {
+				int t8570_p = read.asSpan();
+				Uint16List t8567_a = read._items ?? emptyU16;
+				int t8568_o = t8570_p ~/ 67108864;
+				int t8569_n = t8570_p % 67108864;
+				t8571_b = !CharSpan.sequenceEqual(t8567_a, t8568_o, t8569_n, chars(value), 0, value.length);
 			}
-			if (t8519_b) {
+			if (t8571_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {

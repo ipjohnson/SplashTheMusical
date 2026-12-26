@@ -72,7 +72,7 @@ final class QuadrantModule extends DiagramModule<QuadrantDocument, QuadrantLayou
 	}
 
 	@override
-	QuadrantDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	QuadrantDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

@@ -96,9 +96,9 @@ final class ArrayBufferWriter {
 			throw ArgumentError("ArgumentOutOfRangeException: newSize");
 		}
 		if (this.Buffer.length != size) {
-			Int32List t22071_resized = Int32List(size);
-			t22071_resized.setRange(0, (size < this.Buffer.length) ? size : this.Buffer.length, this.Buffer, 0);
-			this.Buffer = t22071_resized;
+			Int32List t23076_resized = Int32List(size);
+			t23076_resized.setRange(0, (size < this.Buffer.length) ? size : this.Buffer.length, this.Buffer, 0);
+			this.Buffer = t23076_resized;
 		}
 	}
 }

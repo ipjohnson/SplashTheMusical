@@ -30,10 +30,10 @@ final class AnimatedSvg {
 			endings[i] = AnimatedEnding(ending.name, ending.role, ending.begin, (i == model.playing) ? this : others![i]);
 		}
 		this.endings = endings.cast<AnimatedEnding>();
-		List<AnimatedSvg?> t3087_l = others!;
-		int t3088_n = t3087_l.length;
-		for (int t3089_i = 0; t3089_i < t3088_n; t3089_i++) {
-			AnimatedSvg? other = t3087_l[t3089_i];
+		List<AnimatedSvg?> t3088_l = others!;
+		int t3089_n = t3088_l.length;
+		for (int t3090_i = 0; t3090_i < t3089_n; t3090_i++) {
+			AnimatedSvg? other = t3088_l[t3090_i];
 			{
 				if (other != null) {
 					other!.endings = endings.cast<AnimatedEnding>();

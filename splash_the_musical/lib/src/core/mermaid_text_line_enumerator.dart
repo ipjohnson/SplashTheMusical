@@ -12,16 +12,16 @@ final class MermaidTextLineEnumerator {
 	int current_n = 0;
 
 	MermaidTextLineEnumerator.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t21721_o = text_o;
-		int t21722_n = text_n;
+		int t22667_o = text_o;
+		int t22668_n = text_n;
 		this.rest_a = text_a;
-		this._rest_o = t21721_o;
-		this._rest_n = t21722_n;
-		int t21723_o = 0;
-		int t21724_n = 0;
+		this._rest_o = t22667_o;
+		this._rest_n = t22668_n;
+		int t22669_o = 0;
+		int t22670_n = 0;
 		this.current_a = emptyU16;
-		this.current_o = t21723_o;
-		this.current_n = t21724_n;
+		this.current_o = t22669_o;
+		this.current_n = t22670_n;
 	}
 
 	MermaidTextLineEnumerator();
@@ -51,24 +51,24 @@ final class MermaidTextLineEnumerator {
 		for (int i = SpanIndexOf.indexOfCharSpanChar(this.rest_a, this._rest_o, this._rest_n, 60); i >= 0; i = MermaidText.next(this.rest_a, this._rest_o, this._rest_n, i + 1)) {
 			int length = MermaidText.breakLength(this.rest_a, this._rest_o + i, this._rest_n - i);
 			if (length > 0) {
-				int t21725_o = this._rest_o;
-				int t21726_n = i;
+				int t22671_o = this._rest_o;
+				int t22672_n = i;
 				this.current_a = this.rest_a;
-				this.current_o = t21725_o;
-				this.current_n = t21726_n;
-				int t21727_o = this._rest_o + (i + length);
-				int t21728_n = this._rest_n - (i + length);
+				this.current_o = t22671_o;
+				this.current_n = t22672_n;
+				int t22673_o = this._rest_o + (i + length);
+				int t22674_n = this._rest_n - (i + length);
 				this.rest_a = this.rest_a;
-				this._rest_o = t21727_o;
-				this._rest_n = t21728_n;
+				this._rest_o = t22673_o;
+				this._rest_n = t22674_n;
 				return true;
 			}
 		}
-		int t21729_o = this._rest_o;
-		int t21730_n = this._rest_n;
+		int t22675_o = this._rest_o;
+		int t22676_n = this._rest_n;
 		this.current_a = this.rest_a;
-		this.current_o = t21729_o;
-		this.current_n = t21730_n;
+		this.current_o = t22675_o;
+		this.current_n = t22676_n;
 		this._done = true;
 		return true;
 	}

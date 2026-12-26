@@ -64,11 +64,11 @@ final class RailroadModule extends DiagramModule<RailroadDocument, RailroadLayou
 
 	@override
 	bool detect(Uint16List text_a, int text_o, int text_n) {
-		int t13967_p = CharSpan.trimStartCharSpan(text_a, text_o, text_n);
-		int t13968_o = t13967_p ~/ 67108864;
-		int t13969_n = t13967_p % 67108864;
-		Uint16List t13970_a = chars(RailroadLexer.header(this._notation));
-		return CharSpan.startsWithIgnoreCase(text_a, t13968_o, t13969_n, t13970_a, 0, t13970_a.length);
+		int t14136_p = CharSpan.trimStartCharSpan(text_a, text_o, text_n);
+		int t14137_o = t14136_p ~/ 67108864;
+		int t14138_n = t14136_p % 67108864;
+		Uint16List t14139_a = chars(RailroadLexer.header(this._notation));
+		return CharSpan.startsWithIgnoreCase(text_a, t14137_o, t14138_n, t14139_a, 0, t14139_a.length);
 	}
 
 	@override
@@ -82,7 +82,7 @@ final class RailroadModule extends DiagramModule<RailroadDocument, RailroadLayou
 	}
 
 	@override
-	RailroadDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	RailroadDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

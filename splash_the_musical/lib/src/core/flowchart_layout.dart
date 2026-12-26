@@ -44,21 +44,21 @@ final class FlowchartLayout extends DiagramLayout {
 			sorted.add((edges[i].$1, edges[i].$2, edges[i].$3, i));
 		}
 		sorted.sort(((FlowchartEdgeDrawing, double, double, int) a, (FlowchartEdgeDrawing, double, double, int) b) => (a.$1.index != b.$1.index) ? a.$1.index.compareTo(b.$1.index) : a.$4.compareTo(b.$4));
-		List<(FlowchartEdgeDrawing, double, double, int)> t10382_l = sorted;
-		int t10383_n = t10382_l.length;
-		for (int t10384_i = 0; t10384_i < t10383_n; t10384_i++) {
-			(FlowchartEdgeDrawing, double, double, int) t10385_e = t10382_l[t10384_i];
-			FlowchartEdgeDrawing edge = t10385_e.$1;
-			double dx = t10385_e.$2;
-			double dy = t10385_e.$3;
+		List<(FlowchartEdgeDrawing, double, double, int)> t10251_l = sorted;
+		int t10252_n = t10251_l.length;
+		for (int t10253_i = 0; t10253_i < t10252_n; t10253_i++) {
+			(FlowchartEdgeDrawing, double, double, int) t10254_e = t10251_l[t10253_i];
+			FlowchartEdgeDrawing edge = t10254_e.$1;
+			double dx = t10254_e.$2;
+			double dy = t10254_e.$3;
 			{
 				if ((!selfLoopSegments) && edge!.id.contains("-cyclic-special-")) {
 					continue;
 				}
 				String name = "${edge!.start} --> ${edge!.end}";
-				int t10386_b = (dictionaryGetValueOrDefault<String, int>(used, name, 0)) + 1;
-				used[name] = t10386_b;
-				int count = t10386_b;
+				int t10255_b = (dictionaryGetValueOrDefault<String, int>(used, name, 0)) + 1;
+				used[name] = t10255_b;
+				int count = t10255_b;
 				String unique = (count > 1) ? "${name} #${count}" : name;
 				if (!edge!.pathBounds.isEmpty) {
 					boxes.add(FlowchartBox.ofStringStringDoubleDoubleDoubleDouble("edge", unique, edge!.pathBounds.minX + dx, edge!.pathBounds.minY + dy, edge!.pathBounds.width, edge!.pathBounds.height));
@@ -78,10 +78,10 @@ final class FlowchartLayout extends DiagramLayout {
 	}
 
 	static void collect(FlowchartDrawing drawing, double dx, double dy, List<FlowchartBox> boxes, List<(FlowchartEdgeDrawing, double, double)> edges) {
-		List<FlowchartClusterDrawing> t10390_l = drawing.clusters;
-		int t10391_n = t10390_l.length;
-		for (int t10392_i = 0; t10392_i < t10391_n; t10392_i++) {
-			FlowchartClusterDrawing cluster = t10390_l[t10392_i];
+		List<FlowchartClusterDrawing> t10259_l = drawing.clusters;
+		int t10260_n = t10259_l.length;
+		for (int t10261_i = 0; t10261_i < t10260_n; t10261_i++) {
+			FlowchartClusterDrawing cluster = t10259_l[t10261_i];
 			{
 				if (cluster.id == "__swimlane_default__") {
 					continue;
@@ -95,18 +95,18 @@ final class FlowchartLayout extends DiagramLayout {
 				}
 			}
 		}
-		List<FlowchartEdgeDrawing> t10393_l = drawing.edges;
-		int t10394_n = t10393_l.length;
-		for (int t10395_i = 0; t10395_i < t10394_n; t10395_i++) {
-			FlowchartEdgeDrawing edge = t10393_l[t10395_i];
+		List<FlowchartEdgeDrawing> t10262_l = drawing.edges;
+		int t10263_n = t10262_l.length;
+		for (int t10264_i = 0; t10264_i < t10263_n; t10264_i++) {
+			FlowchartEdgeDrawing edge = t10262_l[t10264_i];
 			{
 				edges.add((edge, dx, dy));
 			}
 		}
-		List<FlowchartNodeDrawing> t10396_l = drawing.nodes;
-		int t10397_n = t10396_l.length;
-		for (int t10398_i = 0; t10398_i < t10397_n; t10398_i++) {
-			FlowchartNodeDrawing node = t10396_l[t10398_i];
+		List<FlowchartNodeDrawing> t10265_l = drawing.nodes;
+		int t10266_n = t10265_l.length;
+		for (int t10267_i = 0; t10267_i < t10266_n; t10267_i++) {
+			FlowchartNodeDrawing node = t10265_l[t10267_i];
 			{
 				FlowchartDrawing? subgraph = null;
 				if ((subgraph = node.subgraph) != null) {

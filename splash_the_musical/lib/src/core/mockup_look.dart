@@ -34,9 +34,9 @@ abstract final class MockupLook {
 		variables["--warn"] = roles.getItem(2).color;
 		variables["--fail"] = roles.getItem(1).color;
 		variables["--info"] = roles.getItem(3).color;
-		double? t19462_p;
-		if ((t19462_p = context.look.cornerRadius) != null) {
-			variables["--radius"] = "${DoubleToString.format(t19462_p!)}px";
+		double? t19991_p;
+		if ((t19991_p = context.look.cornerRadius) != null) {
+			variables["--radius"] = "${DoubleToString.format(t19991_p!)}px";
 		}
 		String? font = null;
 		if ((font = MockupLook.measured(config.fontFamily)) != null) {
@@ -49,11 +49,11 @@ abstract final class MockupLook {
 		if (families == null) {
 			return null;
 		}
-		List<String?> t19464_a = StringSplit.splitStringCharArrayBoolBool(families!, Uint16List.fromList([44, 59]), false, false);
-		int t19465_o = 0;
-		int t19466_n = t19464_a.length;
-		for (int t19467_i = 0; t19467_i < t19466_n; t19467_i++) {
-			String part_ = t19464_a[t19465_o + t19467_i]!;
+		List<String?> t19993_a = StringSplit.splitStringCharArrayBoolBool(families!, Uint16List.fromList([44, 59]), false, false);
+		int t19994_o = 0;
+		int t19995_n = t19993_a.length;
+		for (int t19996_i = 0; t19996_i < t19995_n; t19996_i++) {
+			String part_ = t19993_a[t19994_o + t19996_i]!;
 			{
 				String family = StringTrim.trimString(StringTrim.trimStringCharSpan(StringTrim.trimString(part_), Uint16List.fromList([34, 39]), 0, 2));
 				if ((family.length > 0) && (FontTables.findFamily(chars(family), 0, family.length) >= 0)) {

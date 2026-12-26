@@ -9,11 +9,11 @@ final class SankeyLexer {
 	int _at = 0;
 
 	SankeyLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t14461_o = text_o;
-		int t14462_n = text_n;
+		int t14630_o = text_o;
+		int t14631_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t14461_o;
-		this._text_n = t14462_n;
+		this._text_o = t14630_o;
+		this._text_n = t14631_n;
 	}
 
 	SankeyLexer();

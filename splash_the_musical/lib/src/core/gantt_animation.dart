@@ -18,8 +18,8 @@ abstract final class GanttAnimation {
 	static GanttDb? db(GanttDocument document) {
 		try {
 			return GanttDb.resolve(document, 0.0);
-		} catch (t11578_e) {
-			if (t11578_e is GanttScriptException) {
+		} catch (t11471_e) {
+			if (t11471_e is GanttScriptException) {
 				return null;
 			} else {
 				rethrow;
@@ -33,10 +33,10 @@ abstract final class GanttAnimation {
 		Map<String, (double, double)> tasks = <String, (double, double)>{};
 		double start = double.infinity;
 		double end = double.negativeInfinity;
-		List<GanttDbTask> t11579_l = (db == null) ? (<GanttDbTask>[]) : db!.tasks;
-		int t11580_n = t11579_l.length;
-		for (int t11581_i = 0; t11581_i < t11580_n; t11581_i++) {
-			GanttDbTask task = t11579_l[t11581_i];
+		List<GanttDbTask> t11472_l = (db == null) ? (<GanttDbTask>[]) : db!.tasks;
+		int t11473_n = t11472_l.length;
+		for (int t11474_i = 0; t11474_i < t11473_n; t11474_i++) {
+			GanttDbTask task = t11472_l[t11474_i];
 			{
 				String? id = null;
 				if (((id = task.id) == null) || tasks.containsKey(id!)) {
@@ -54,11 +54,11 @@ abstract final class GanttAnimation {
 		for (int i = 0; i < sections.length; i++) {
 			elements.add(("section:", ScopeElement(AnimationElement.ofStringAnimationElementKind(GanttAnimation.sectionId(i), 1), null, StringTrim.trimString(sections[i]), null, null, <String>[])));
 		}
-		int t11586_p = StateLexer.trim(chars(document.dateFormat ?? ""), 0, (document.dateFormat ?? "").length);
-		Uint16List t11583_a = chars(document.dateFormat ?? "");
-		int t11584_o = t11586_p ~/ 67108864;
-		int t11585_n = t11586_p % 67108864;
-		String format = String.fromCharCodes(t11583_a, t11584_o, t11584_o + t11585_n);
+		int t11479_p = StateLexer.trim(chars(document.dateFormat ?? ""), 0, (document.dateFormat ?? "").length);
+		Uint16List t11476_a = chars(document.dateFormat ?? "");
+		int t11477_o = t11479_p ~/ 67108864;
+		int t11478_n = t11479_p % 67108864;
+		String format = String.fromCharCodes(t11476_a, t11477_o, t11477_o + t11478_n);
 		AnimationPlan? plan = (((tasks.length > 0) && start.isFinite) && end.isFinite) ? (AnimationPlan(start, end, tasks, (String text) => GanttAnimation.parse(text, format), GanttAnimation.format)) : null;
 		return AnimationScope.numberedStringStringStringIEnumerableBoolAnimationPlanIReadOnlyListIReadOnlyListIReadOnlyListIReadOnlyDictionaryBoolIReadOnlyList("gantt chart", "task", "write a task's id or name, task:<n>, task:<first>..task:<last>, a section's name, section:<n>, class:<name> or nodes", elements, false, plan, null, null, null, null, false, null);
 	}
@@ -66,10 +66,10 @@ abstract final class GanttAnimation {
 	static AnimationOrder order(GanttDocument document, AnimationScope scope) {
 		AnimationPlan? plan = scope.plan;
 		List<(ScopeElement, double, int)> tasks = <(ScopeElement, double, int)>[];
-		List<ScopeElement> t11587_l = scope.elements;
-		int t11588_n = t11587_l.length;
-		for (int t11589_i = 0; t11589_i < t11588_n; t11589_i++) {
-			ScopeElement e = t11587_l[t11589_i];
+		List<ScopeElement> t11480_l = scope.elements;
+		int t11481_n = t11480_l.length;
+		for (int t11482_i = 0; t11482_i < t11481_n; t11482_i++) {
+			ScopeElement e = t11480_l[t11482_i];
 			{
 				if (e.element.kind == 0) {
 					tasks.add((e, (plan == null) ? 0.0 : (dictionaryGetValueOrDefault<String, (double, double)>(plan!.tasks, e.element.id, (0.0, 0.0))).$1, tasks.length));
@@ -83,12 +83,12 @@ abstract final class GanttAnimation {
 		List<List<ScopeElement>> positions = <List<ScopeElement>>[];
 		Map<String, int> placed = <String, int>{};
 		double? last = null;
-		List<(ScopeElement, double, int)> t11590_l = tasks;
-		int t11591_n = t11590_l.length;
-		for (int t11592_i = 0; t11592_i < t11591_n; t11592_i++) {
-			(ScopeElement, double, int) t11593_e = t11590_l[t11592_i];
-			ScopeElement task = t11593_e.$1;
-			double at = t11593_e.$2;
+		List<(ScopeElement, double, int)> t11483_l = tasks;
+		int t11484_n = t11483_l.length;
+		for (int t11485_i = 0; t11485_i < t11484_n; t11485_i++) {
+			(ScopeElement, double, int) t11486_e = t11483_l[t11485_i];
+			ScopeElement task = t11486_e.$1;
+			double at = t11486_e.$2;
 			{
 				if (((!(last != null)) || (last! != at)) || (positions.length == 0)) {
 					positions.add(<ScopeElement>[]);
@@ -99,23 +99,23 @@ abstract final class GanttAnimation {
 			}
 		}
 		GanttDb? db = GanttAnimation.db(document);
-		List<ScopeElement> t11594_l = scope.elements;
-		int t11595_n = t11594_l.length;
-		for (int t11596_i = 0; t11596_i < t11595_n; t11596_i++) {
-			ScopeElement section = t11594_l[t11596_i];
+		List<ScopeElement> t11487_l = scope.elements;
+		int t11488_n = t11487_l.length;
+		for (int t11489_i = 0; t11489_i < t11488_n; t11489_i++) {
+			ScopeElement section = t11487_l[t11489_i];
 			{
 				if (section.element.kind != 1) {
 					continue;
 				}
 				int? earliest = null;
-				List<GanttDbTask> t11597_l = (db == null) ? (<GanttDbTask>[]) : db!.tasks;
-				int t11598_n = t11597_l.length;
-				for (int t11599_i = 0; t11599_i < t11598_n; t11599_i++) {
-					GanttDbTask t = t11597_l[t11599_i];
+				List<GanttDbTask> t11490_l = (db == null) ? (<GanttDbTask>[]) : db!.tasks;
+				int t11491_n = t11490_l.length;
+				for (int t11492_i = 0; t11492_i < t11491_n; t11492_i++) {
+					GanttDbTask t = t11490_l[t11492_i];
 					{
 						Int32List p = Int32List(1);
-						int? t11600_p = null;
-						if ((((StringTrim.trimString(t.section) == section.label) && (t.id != null)) && (dictionaryTryGetValue<String, int>(placed, t.id!, p, 0))) && (((t11600_p = earliest) == null) || (p[0] < t11600_p!))) {
+						int? t11493_p = null;
+						if ((((StringTrim.trimString(t.section) == section.label) && (t.id != null)) && (dictionaryTryGetValue<String, int>(placed, t.id!, p, 0))) && (((t11493_p = earliest) == null) || (p[0] < t11493_p!))) {
 							earliest = p[0];
 						}
 					}
@@ -131,11 +131,11 @@ abstract final class GanttAnimation {
 	}
 
 	static double? parse(String text, String format) {
-		List<String?> t11601_a = List<String?>.of(<String?>[format, ...GanttAnimation.IsoFormats], growable: false);
-		int t11602_o = 0;
-		int t11603_n = t11601_a.length;
-		for (int t11604_i = 0; t11604_i < t11603_n; t11604_i++) {
-			String form = t11601_a[t11602_o + t11604_i]!;
+		List<String?> t11494_a = List<String?>.of(<String?>[format, ...GanttAnimation.IsoFormats], growable: false);
+		int t11495_o = 0;
+		int t11496_n = t11494_a.length;
+		for (int t11497_i = 0; t11497_i < t11496_n; t11497_i++) {
+			String form = t11494_a[t11495_o + t11497_i]!;
 			{
 				if (form.length == 0) {
 					continue;
@@ -145,8 +145,8 @@ abstract final class GanttAnimation {
 					if (!time.isNaN) {
 						return time;
 					}
-				} catch (t11605_e) {
-					if (t11605_e is GanttScriptException) {
+				} catch (t11498_e) {
+					if (t11498_e is GanttScriptException) {
 					} else {
 						rethrow;
 					}

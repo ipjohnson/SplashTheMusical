@@ -41,7 +41,7 @@ final class ErToken {
 	}
 
 	bool get isEntityName {
-		int t8887_p;
-		return (((((t8887_p = this.kind) == 4) || (t8887_p == 25)) || (t8887_p == 24)) || (t8887_p == 22)) || (t8887_p == 23);
+		int t8753_p;
+		return (((((t8753_p = this.kind) == 4) || (t8753_p == 25)) || (t8753_p == 24)) || (t8753_p == 22)) || (t8753_p == 23);
 	}
 }

@@ -33,18 +33,18 @@ final class CynefinDiagramConfig {
 
 	static CynefinDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		CynefinDiagramConfig t5989_new = CynefinDiagramConfig();
-		t5989_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t5989_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t5989_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t5989_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t5989_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t5989_new.width = ConfigValues.readNumber(mapping.getItem("width"));
-		t5989_new.height = ConfigValues.readNumber(mapping.getItem("height"));
-		t5989_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
-		t5989_new.showDomainDescriptions = ConfigValues.readBoolean(mapping.getItem("showDomainDescriptions"));
-		t5989_new.boundaryAmplitude = ConfigValues.readNumber(mapping.getItem("boundaryAmplitude"));
-		t5989_new.seed = ConfigValues.readNumber(mapping.getItem("seed"));
-		return t5989_new;
+		CynefinDiagramConfig t6029_new = CynefinDiagramConfig();
+		t6029_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6029_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6029_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6029_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6029_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6029_new.width = ConfigValues.readNumber(mapping.getItem("width"));
+		t6029_new.height = ConfigValues.readNumber(mapping.getItem("height"));
+		t6029_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
+		t6029_new.showDomainDescriptions = ConfigValues.readBoolean(mapping.getItem("showDomainDescriptions"));
+		t6029_new.boundaryAmplitude = ConfigValues.readNumber(mapping.getItem("boundaryAmplitude"));
+		t6029_new.seed = ConfigValues.readNumber(mapping.getItem("seed"));
+		return t6029_new;
 	}
 }

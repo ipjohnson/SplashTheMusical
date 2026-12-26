@@ -29,16 +29,16 @@ final class SwimlaneDiagramConfig {
 
 	static SwimlaneDiagramConfig fromValue(MermaidValue? value) {
 		MermaidValue mapping = value ?? MermaidValue.null_;
-		SwimlaneDiagramConfig t6012_new = SwimlaneDiagramConfig();
-		t6012_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
-		t6012_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
-		t6012_new.theme = ConfigValues.readString(mapping.getItem("theme"));
-		t6012_new.look = ConfigValues.readString(mapping.getItem("look"));
-		t6012_new.layout = ConfigValues.readString(mapping.getItem("layout"));
-		t6012_new.lineHops = ConfigValues.readValue(mapping.getItem("lineHops"));
-		t6012_new.ignoreCrossLaneEdges = ConfigValues.readBoolean(mapping.getItem("ignoreCrossLaneEdges"));
-		t6012_new.optimizeRanksByCrossings = ConfigValues.readBoolean(mapping.getItem("optimizeRanksByCrossings"));
-		t6012_new.automaticLaneOrdering = ConfigValues.readBoolean(mapping.getItem("automaticLaneOrdering"));
-		return t6012_new;
+		SwimlaneDiagramConfig t6052_new = SwimlaneDiagramConfig();
+		t6052_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6052_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6052_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6052_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6052_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6052_new.lineHops = ConfigValues.readValue(mapping.getItem("lineHops"));
+		t6052_new.ignoreCrossLaneEdges = ConfigValues.readBoolean(mapping.getItem("ignoreCrossLaneEdges"));
+		t6052_new.optimizeRanksByCrossings = ConfigValues.readBoolean(mapping.getItem("optimizeRanksByCrossings"));
+		t6052_new.automaticLaneOrdering = ConfigValues.readBoolean(mapping.getItem("automaticLaneOrdering"));
+		return t6052_new;
 	}
 }

@@ -71,9 +71,9 @@ abstract final class XyChartLayoutStep {
 				}
 			}
 		}
-		XyChartLayout t17803_new = XyChartLayout(chart.width, chart.height, theme.get("backgroundColor"), shapes);
-		t17803_new.bars = plot.bars;
-		return t17803_new;
+		XyChartLayout t17970_new = XyChartLayout(chart.width, chart.height, theme.get("backgroundColor"), shapes);
+		t17970_new.bars = plot.bars;
+		return t17970_new;
 	}
 
 	static XyChartDrawnAxis axis(XyChartDbAxis data, XyChartAxisSettings settings, XyChartAxisTheme theme, XyChartTextMeasure measure) {
@@ -86,30 +86,30 @@ abstract final class XyChartLayoutStep {
 		double availableHeight = chart.height;
 		double chartWidth = ((availableWidth * chart.plotReservedSpacePercent) / 100.0).floorToDouble();
 		double chartHeight = ((availableHeight * chart.plotReservedSpacePercent) / 100.0).floorToDouble();
-		(double, double) t17805_t = plot.calculateSpace(chartWidth, chartHeight);
-		double spaceUsed_1 = t17805_t.$1;
-		double spaceUsed_2 = t17805_t.$2;
+		(double, double) t17972_t = plot.calculateSpace(chartWidth, chartHeight);
+		double spaceUsed_1 = t17972_t.$1;
+		double spaceUsed_2 = t17972_t.$2;
 		availableWidth -= spaceUsed_1;
 		availableHeight -= spaceUsed_2;
-		(double, double) t17806_t = title.calculateSpace(chart.width, availableHeight);
-		spaceUsed_1 = t17806_t.$1;
-		spaceUsed_2 = t17806_t.$2;
+		(double, double) t17973_t = title.calculateSpace(chart.width, availableHeight);
+		spaceUsed_1 = t17973_t.$1;
+		spaceUsed_2 = t17973_t.$2;
 		double plotY = spaceUsed_2;
 		availableHeight -= spaceUsed_2;
 		xAxis.setAxisPosition("bottom");
-		(double, double) t17807_t = xAxis.calculateSpace(availableWidth, availableHeight);
-		spaceUsed_1 = t17807_t.$1;
-		spaceUsed_2 = t17807_t.$2;
+		(double, double) t17974_t = xAxis.calculateSpace(availableWidth, availableHeight);
+		spaceUsed_1 = t17974_t.$1;
+		spaceUsed_2 = t17974_t.$2;
 		availableHeight -= spaceUsed_2;
 		yAxis.setAxisPosition("left");
-		(double, double) t17808_t = yAxis.calculateSpace(availableWidth, availableHeight);
-		spaceUsed_1 = t17808_t.$1;
-		spaceUsed_2 = t17808_t.$2;
+		(double, double) t17975_t = yAxis.calculateSpace(availableWidth, availableHeight);
+		spaceUsed_1 = t17975_t.$1;
+		spaceUsed_2 = t17975_t.$2;
 		double plotX = spaceUsed_1;
 		availableWidth -= spaceUsed_1;
-		(double, double) t17809_t = legend.calculateSpace(availableWidth, chartHeight);
-		double legendSpace_1 = t17809_t.$1;
-		double legendSpace_2 = t17809_t.$2;
+		(double, double) t17976_t = legend.calculateSpace(availableWidth, chartHeight);
+		double legendSpace_1 = t17976_t.$1;
+		double legendSpace_2 = t17976_t.$2;
 		availableWidth -= legendSpace_1;
 		if (availableWidth > 0.0) {
 			chartWidth += availableWidth;
@@ -135,31 +135,31 @@ abstract final class XyChartLayoutStep {
 		double availableHeight = chart.height;
 		double chartWidth = ((availableWidth * chart.plotReservedSpacePercent) / 100.0).floorToDouble();
 		double chartHeight = ((availableHeight * chart.plotReservedSpacePercent) / 100.0).floorToDouble();
-		(double, double) t17810_t = plot.calculateSpace(chartWidth, chartHeight);
-		double spaceUsed_1 = t17810_t.$1;
-		double spaceUsed_2 = t17810_t.$2;
+		(double, double) t17977_t = plot.calculateSpace(chartWidth, chartHeight);
+		double spaceUsed_1 = t17977_t.$1;
+		double spaceUsed_2 = t17977_t.$2;
 		availableWidth -= spaceUsed_1;
 		availableHeight -= spaceUsed_2;
-		(double, double) t17811_t = title.calculateSpace(chart.width, availableHeight);
-		spaceUsed_1 = t17811_t.$1;
-		spaceUsed_2 = t17811_t.$2;
+		(double, double) t17978_t = title.calculateSpace(chart.width, availableHeight);
+		spaceUsed_1 = t17978_t.$1;
+		spaceUsed_2 = t17978_t.$2;
 		double titleYEnd = spaceUsed_2;
 		availableHeight -= spaceUsed_2;
 		xAxis.setAxisPosition("left");
-		(double, double) t17812_t = xAxis.calculateSpace(availableWidth, availableHeight);
-		spaceUsed_1 = t17812_t.$1;
-		spaceUsed_2 = t17812_t.$2;
+		(double, double) t17979_t = xAxis.calculateSpace(availableWidth, availableHeight);
+		spaceUsed_1 = t17979_t.$1;
+		spaceUsed_2 = t17979_t.$2;
 		availableWidth -= spaceUsed_1;
 		double plotX = spaceUsed_1;
 		yAxis.setAxisPosition("top");
-		(double, double) t17813_t = yAxis.calculateSpace(availableWidth, availableHeight);
-		spaceUsed_1 = t17813_t.$1;
-		spaceUsed_2 = t17813_t.$2;
+		(double, double) t17980_t = yAxis.calculateSpace(availableWidth, availableHeight);
+		spaceUsed_1 = t17980_t.$1;
+		spaceUsed_2 = t17980_t.$2;
 		availableHeight -= spaceUsed_2;
 		double plotY = titleYEnd + spaceUsed_2;
-		(double, double) t17814_t = legend.calculateSpace(availableWidth, chartHeight);
-		double legendSpace_1 = t17814_t.$1;
-		double legendSpace_2 = t17814_t.$2;
+		(double, double) t17981_t = legend.calculateSpace(availableWidth, chartHeight);
+		double legendSpace_1 = t17981_t.$1;
+		double legendSpace_2 = t17981_t.$2;
 		availableWidth -= legendSpace_1;
 		if (availableWidth > 0.0) {
 			chartWidth += availableWidth;
@@ -183,13 +183,13 @@ abstract final class XyChartLayoutStep {
 	static List<XyChartDataLabel> dataLabels(List<XyChartRect> rects, List<double?> labelData, bool horizontal, bool outside, String? fill) {
 		List<(XyChartRect, String)> items = <(XyChartRect, String)>[];
 		for (int i = 0; i < rects.length; i++) {
-			double? t17815_p = null;
-			if ((i >= labelData.length) || ((t17815_p = labelData[i]) == null)) {
+			double? t17982_p = null;
+			if ((i >= labelData.length) || ((t17982_p = labelData[i]) == null)) {
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, "Cannot read properties of undefined (reading 'toString')", 0, 0));
 			}
 			XyChartRect data = rects[i];
 			if ((data.width > 0.0) && (data.height > 0.0)) {
-				items.add((data, JsNumber.toString_(t17815_p!)));
+				items.add((data, JsNumber.toString_(t17982_p!)));
 			}
 		}
 		List<XyChartDataLabel> labels = <XyChartDataLabel>[];
@@ -197,12 +197,12 @@ abstract final class XyChartLayoutStep {
 		if (horizontal) {
 			double rightMargin = 10.0;
 			bool fits(XyChartRect data, String label, double fontSize) => ((fontSize * (label.length.toDouble())) * 0.7) <= (data.width - 10.0);
-			List<(XyChartRect, String)> t17816_l = items;
-			int t17817_n = t17816_l.length;
-			for (int t17818_i = 0; t17818_i < t17817_n; t17818_i++) {
-				(XyChartRect, String) t17819_e = t17816_l[t17818_i];
-				XyChartRect data = t17819_e.$1;
-				String label = t17819_e.$2;
+			List<(XyChartRect, String)> t17983_l = items;
+			int t17984_n = t17983_l.length;
+			for (int t17985_i = 0; t17985_i < t17984_n; t17985_i++) {
+				(XyChartRect, String) t17986_e = t17983_l[t17985_i];
+				XyChartRect data = t17986_e.$1;
+				String label = t17986_e.$2;
 				{
 					double fontSize = data!.height * 0.7;
 					while ((!fits(data!, label!, fontSize)) && (fontSize > 0.0)) {
@@ -212,12 +212,12 @@ abstract final class XyChartLayoutStep {
 				}
 			}
 			double size = (sizes.length == 0) ? double.infinity : XyChartLayoutStep.smallest(sizes).floorToDouble();
-			List<(XyChartRect, String)> t17820_l = items;
-			int t17821_n = t17820_l.length;
-			for (int t17822_i = 0; t17822_i < t17821_n; t17822_i++) {
-				(XyChartRect, String) t17823_e = t17820_l[t17822_i];
-				XyChartRect data = t17823_e.$1;
-				String label = t17823_e.$2;
+			List<(XyChartRect, String)> t17987_l = items;
+			int t17988_n = t17987_l.length;
+			for (int t17989_i = 0; t17989_i < t17988_n; t17989_i++) {
+				(XyChartRect, String) t17990_e = t17987_l[t17989_i];
+				XyChartRect data = t17990_e.$1;
+				String label = t17990_e.$2;
 				{
 					double x = outside ? ((data!.x + data!.width) + 10.0) : ((data!.x + data!.width) - 10.0);
 					labels.add(XyChartDataLabel(label!, x, data!.y + (data!.height / 2.0), outside ? "start" : "end", "middle", fill, size));
@@ -234,12 +234,12 @@ abstract final class XyChartLayoutStep {
 				bool verticalFits = ((data.y + 10.0) + fontSize) <= (data.y + data.height);
 				return horizontalFits && verticalFits;
 			}
-			List<(XyChartRect, String)> t17824_l = items;
-			int t17825_n = t17824_l.length;
-			for (int t17826_i = 0; t17826_i < t17825_n; t17826_i++) {
-				(XyChartRect, String) t17827_e = t17824_l[t17826_i];
-				XyChartRect data = t17827_e.$1;
-				String label = t17827_e.$2;
+			List<(XyChartRect, String)> t17991_l = items;
+			int t17992_n = t17991_l.length;
+			for (int t17993_i = 0; t17993_i < t17992_n; t17993_i++) {
+				(XyChartRect, String) t17994_e = t17991_l[t17993_i];
+				XyChartRect data = t17994_e.$1;
+				String label = t17994_e.$2;
 				{
 					double fontSize = data!.width / ((label!.length.toDouble()) * 0.7);
 					while ((!fits2(data!, label!, fontSize)) && (fontSize > 0.0)) {
@@ -249,12 +249,12 @@ abstract final class XyChartLayoutStep {
 				}
 			}
 			double size = (sizes.length == 0) ? double.infinity : XyChartLayoutStep.smallest(sizes).floorToDouble();
-			List<(XyChartRect, String)> t17828_l = items;
-			int t17829_n = t17828_l.length;
-			for (int t17830_i = 0; t17830_i < t17829_n; t17830_i++) {
-				(XyChartRect, String) t17831_e = t17828_l[t17830_i];
-				XyChartRect data = t17831_e.$1;
-				String label = t17831_e.$2;
+			List<(XyChartRect, String)> t17995_l = items;
+			int t17996_n = t17995_l.length;
+			for (int t17997_i = 0; t17997_i < t17996_n; t17997_i++) {
+				(XyChartRect, String) t17998_e = t17995_l[t17997_i];
+				XyChartRect data = t17998_e.$1;
+				String label = t17998_e.$2;
 				{
 					double y = outside ? (data!.y - 10.0) : (data!.y + 10.0);
 					labels.add(XyChartDataLabel(label!, data!.x + (data!.width / 2.0), y, "middle", outside ? "auto" : "hanging", fill, size));

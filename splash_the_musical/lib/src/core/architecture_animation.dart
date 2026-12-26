@@ -21,37 +21,37 @@ abstract final class ArchitectureAnimation {
 			}
 			list[0]!.add(id);
 		}
-		List<ArchitectureService> t6620_l = document.services;
-		int t6621_n = t6620_l.length;
-		for (int t6622_i = 0; t6622_i < t6621_n; t6622_i++) {
-			ArchitectureService service = t6620_l[t6622_i];
+		List<ArchitectureService> t6672_l = document.services;
+		int t6673_n = t6672_l.length;
+		for (int t6674_i = 0; t6674_i < t6673_n; t6674_i++) {
+			ArchitectureService service = t6672_l[t6674_i];
 			{
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(service.id, 0), service.id, ArchitectureAnimation.label(service.title, service.id), null, null, <String>[]));
 				member(service.parent, service.id);
 			}
 		}
-		List<ArchitectureJunction> t6623_l = document.junctions;
-		int t6624_n = t6623_l.length;
-		for (int t6625_i = 0; t6625_i < t6624_n; t6625_i++) {
-			ArchitectureJunction junction = t6623_l[t6625_i];
+		List<ArchitectureJunction> t6675_l = document.junctions;
+		int t6676_n = t6675_l.length;
+		for (int t6677_i = 0; t6677_i < t6676_n; t6677_i++) {
+			ArchitectureJunction junction = t6675_l[t6677_i];
 			{
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(junction.id, 0), junction.id, junction.id, null, null, <String>[]));
 				member(junction.parent, junction.id);
 			}
 		}
-		List<ArchitectureGroup> t6626_l = document.groups;
-		int t6627_n = t6626_l.length;
-		for (int t6628_i = 0; t6628_i < t6627_n; t6628_i++) {
-			ArchitectureGroup group = t6626_l[t6628_i];
+		List<ArchitectureGroup> t6678_l = document.groups;
+		int t6679_n = t6678_l.length;
+		for (int t6680_i = 0; t6680_i < t6679_n; t6680_i++) {
+			ArchitectureGroup group = t6678_l[t6680_i];
 			{
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(group.id, 1), group.id, ArchitectureAnimation.label(group.title, group.id), null, null, <String>[]));
 				member(group.parent, group.id);
 			}
 		}
-		List<ArchitectureEdge> t6629_l = document.edges;
-		int t6630_n = t6629_l.length;
-		for (int t6631_i = 0; t6631_i < t6630_n; t6631_i++) {
-			ArchitectureEdge edge = t6629_l[t6631_i];
+		List<ArchitectureEdge> t6681_l = document.edges;
+		int t6682_n = t6681_l.length;
+		for (int t6683_i = 0; t6683_i < t6682_n; t6683_i++) {
+			ArchitectureEdge edge = t6681_l[t6683_i];
 			{
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(ArchitectureAnimation.edgeId(edge.lhsId, edge.rhsId), 2), null, edge.title ?? "", edge.lhsId, edge.rhsId, <String>[]));
 			}
@@ -84,16 +84,16 @@ abstract final class ArchitectureAnimation {
 	}
 
 	static AttentionPlace? place(ArchitectureLayout layout, AnimationElement element) {
-		int t6634_s = element.kind;
-		if (t6634_s == 0) {
+		int t6686_s = element.kind;
+		if (t6686_s == 0) {
 			ArchitectureServiceDrawing? service = null;
 			if ((service = ArchitectureAnimation.service(layout, element.id)) != null) {
 				return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(ArchitectureAnimation.bounds(service!.box), ArchitectureAnimation.icon(service!), null);
 			}
-			List<ArchitectureJunctionDrawing> t6636_l = layout.junctions;
-			int t6637_n = t6636_l.length;
-			for (int t6638_i = 0; t6638_i < t6637_n; t6638_i++) {
-				ArchitectureJunctionDrawing junction = t6636_l[t6638_i];
+			List<ArchitectureJunctionDrawing> t6688_l = layout.junctions;
+			int t6689_n = t6688_l.length;
+			for (int t6690_i = 0; t6690_i < t6689_n; t6690_i++) {
+				ArchitectureJunctionDrawing junction = t6688_l[t6690_i];
 				{
 					if (junction.id == element.id) {
 						return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(ArchitectureAnimation.bounds(junction.box), ArchitectureAnimation.bounds(junction.box), null);
@@ -101,11 +101,11 @@ abstract final class ArchitectureAnimation {
 				}
 			}
 			return null;
-		} else if (t6634_s == 1) {
-			List<ArchitectureGroupDrawing> t6639_l = layout.groups;
-			int t6640_n = t6639_l.length;
-			for (int t6641_i = 0; t6641_i < t6640_n; t6641_i++) {
-				ArchitectureGroupDrawing group = t6639_l[t6641_i];
+		} else if (t6686_s == 1) {
+			List<ArchitectureGroupDrawing> t6691_l = layout.groups;
+			int t6692_n = t6691_l.length;
+			for (int t6693_i = 0; t6693_i < t6692_n; t6693_i++) {
+				ArchitectureGroupDrawing group = t6691_l[t6693_i];
 				{
 					if (group.id == element.id) {
 						return AttentionPlace.ofShapeBoundsShapeBoundsNullableShapeBounds(ArchitectureAnimation.bounds(group.box), ArchitectureAnimation.bounds(group.box), null);
@@ -141,10 +141,10 @@ abstract final class ArchitectureAnimation {
 	}
 
 	static ArchitectureServiceDrawing? service(ArchitectureLayout layout, String id) {
-		List<ArchitectureServiceDrawing> t6645_l = layout.services;
-		int t6646_n = t6645_l.length;
-		for (int t6647_i = 0; t6647_i < t6646_n; t6647_i++) {
-			ArchitectureServiceDrawing service = t6645_l[t6647_i];
+		List<ArchitectureServiceDrawing> t6697_l = layout.services;
+		int t6698_n = t6697_l.length;
+		for (int t6699_i = 0; t6699_i < t6698_n; t6699_i++) {
+			ArchitectureServiceDrawing service = t6697_l[t6699_i];
 			{
 				if (service.id == id) {
 					return service;
@@ -155,10 +155,10 @@ abstract final class ArchitectureAnimation {
 	}
 
 	static ArchitectureEdgeDrawing? edge(ArchitectureLayout layout, String id) {
-		List<ArchitectureEdgeDrawing> t6648_l = layout.edges;
-		int t6649_n = t6648_l.length;
-		for (int t6650_i = 0; t6650_i < t6649_n; t6650_i++) {
-			ArchitectureEdgeDrawing edge = t6648_l[t6650_i];
+		List<ArchitectureEdgeDrawing> t6700_l = layout.edges;
+		int t6701_n = t6700_l.length;
+		for (int t6702_i = 0; t6702_i < t6701_n; t6702_i++) {
+			ArchitectureEdgeDrawing edge = t6700_l[t6702_i];
 			{
 				if (ArchitectureAnimation.edgeId(edge.source, edge.target) == id) {
 					return edge;

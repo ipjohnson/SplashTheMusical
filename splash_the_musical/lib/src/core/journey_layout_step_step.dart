@@ -22,15 +22,15 @@ final class JourneyLayoutStepStep {
 		List<JourneyLayoutStepDbTask> tasks = this.tasks();
 		Set<String> seen = <String>{};
 		List<String> names = <String>[];
-		List<JourneyLayoutStepDbTask> t12706_l = tasks;
-		int t12707_n = t12706_l.length;
-		for (int t12708_i = 0; t12708_i < t12707_n; t12708_i++) {
-			JourneyLayoutStepDbTask t = t12706_l[t12708_i];
+		List<JourneyLayoutStepDbTask> t12598_l = tasks;
+		int t12599_n = t12598_l.length;
+		for (int t12600_i = 0; t12600_i < t12599_n; t12600_i++) {
+			JourneyLayoutStepDbTask t = t12598_l[t12600_i];
 			{
-				List<String> t12709_l = t.people;
-				int t12710_n = t12709_l.length;
-				for (int t12711_i = 0; t12711_i < t12710_n; t12711_i++) {
-					String person = t12709_l[t12711_i];
+				List<String> t12601_l = t.people;
+				int t12602_n = t12601_l.length;
+				for (int t12603_i = 0; t12603_i < t12602_n; t12603_i++) {
+					String person = t12601_l[t12603_i];
 					{
 						if (seen.add(person)) {
 							names.add(person);
@@ -39,15 +39,15 @@ final class JourneyLayoutStepStep {
 				}
 			}
 		}
-		names.sort((String t12712_a, String t12713_b) => StringCompareOrdinal.compareOrdinalStringString(t12712_a, t12713_b));
+		names.sort((String t12604_a, String t12605_b) => StringCompareOrdinal.compareOrdinalStringString(t12604_a, t12605_b));
 		List<String>? colours = this._conf.actorColours;
 		for (int i = 0; i < names.length; i++) {
 			this._actors[names[i]] = (i, ((colours != null) && (colours!.length > 0)) ? JourneyLayoutStep.paint(colours![i.remainder(colours!.length)]) : null);
 		}
 		double leftMarginConf = this._conf.leftMargin ?? 150.0;
-		(List<JourneyLegendEntry>, double) t12715_t = this.legend(names, leftMarginConf);
-		List<JourneyLegendEntry>? legend = t12715_t.$1;
-		double maxWidth = t12715_t.$2;
+		(List<JourneyLegendEntry>, double) t12607_t = this.legend(names, leftMarginConf);
+		List<JourneyLegendEntry>? legend = t12607_t.$1;
+		double maxWidth = t12607_t.$2;
 		double leftMargin = leftMarginConf + maxWidth;
 		JourneyLayoutStepBounds bounds = JourneyLayoutStepBounds();
 		bounds.insert(0.0, 0.0, leftMargin, (this._actors.length * 50).toDouble());
@@ -61,18 +61,18 @@ final class JourneyLayoutStepStep {
 		int extraVertForTitle = ((title ?? "").isEmpty) ? 0 : 70;
 		MermaidValue? size = null;
 		MermaidValue? size_2 = null;
-		MermaidValue? t12716_s;
-		JourneyDrawing drawing = JourneyDrawing("${this.context.svgId}-arrowhead", JourneyLayoutStep.placement(this._conf.textPlacement), (((size = t12716_s = this._conf.taskFontSize) != null) && (size!.kind == 2)) ? JsNumber.toString_(size!.number) : ((((size_2 = t12716_s) != null) && (size_2!.kind == 3)) ? size_2!.string : null), this._conf.taskFontFamily, legend!, parts, ((title ?? "").isEmpty) ? null : this.title(title!, leftMargin), JourneyActivityLine.ofDoubleDoubleDouble(leftMargin, lineY, (width - leftMargin) - 4.0));
+		MermaidValue? t12608_s;
+		JourneyDrawing drawing = JourneyDrawing("${this.context.svgId}-arrowhead", JourneyLayoutStep.placement(this._conf.textPlacement), (((size = t12608_s = this._conf.taskFontSize) != null) && (size!.kind == 2)) ? JsNumber.toString_(size!.number) : ((((size_2 = t12608_s) != null) && (size_2!.kind == 3)) ? size_2!.string : null), this._conf.taskFontFamily, legend!, parts, ((title ?? "").isEmpty) ? null : this.title(title!, leftMargin), JourneyActivityLine.ofDoubleDoubleDouble(leftMargin, lineY, (width - leftMargin) - 4.0));
 		return JourneyLayout(width, (height + (extraVertForTitle.toDouble())) + 25.0, SvgViewBox.ofDoubleDoubleDoubleDouble(bounds.startX, -25.0, width, height + (extraVertForTitle.toDouble())), drawing);
 	}
 
 	List<JourneyLayoutStepDbTask> tasks() {
 		List<JourneyLayoutStepDbTask> tasks = <JourneyLayoutStepDbTask>[];
 		String section = "";
-		List<JourneyStatement> t12719_l = this.document.statements;
-		int t12720_n = t12719_l.length;
-		for (int t12721_i = 0; t12721_i < t12720_n; t12721_i++) {
-			JourneyStatement statement = t12719_l[t12721_i];
+		List<JourneyStatement> t12611_l = this.document.statements;
+		int t12612_n = t12611_l.length;
+		for (int t12613_i = 0; t12613_i < t12612_n; t12613_i++) {
+			JourneyStatement statement = t12611_l[t12613_i];
 			{
 				JourneySection? s = null;
 				if ((s = statement is JourneySection ? statement as JourneySection : null) != null) {
@@ -90,10 +90,10 @@ final class JourneyLayoutStepStep {
 
 	static List<String> encode(List<String> people) {
 		List<String> encoded = <String>[];
-		List<String> t12722_l = people;
-		int t12723_n = t12722_l.length;
-		for (int t12724_i = 0; t12724_i < t12723_n; t12724_i++) {
-			String person = t12722_l[t12724_i];
+		List<String> t12614_l = people;
+		int t12615_n = t12614_l.length;
+		for (int t12616_i = 0; t12616_i < t12615_n; t12616_i++) {
+			String person = t12614_l[t12616_i];
 			{
 				encoded.add(XyChartEntities.encode(person));
 			}
@@ -107,15 +107,15 @@ final class JourneyLayoutStepStep {
 		double maxWidth = 0.0;
 		double yPos = 60.0;
 		List<JourneyLegendEntry> legend = <JourneyLegendEntry>[];
-		List<String> t12725_l = GanttLayoutStep.jsKeyOrder<String>(names, (String k) => k);
-		int t12726_n = t12725_l.length;
-		for (int t12727_i = 0; t12727_i < t12726_n; t12727_i++) {
-			String person = t12725_l[t12727_i];
+		List<String> t12617_l = GanttLayoutStep.jsKeyOrder<String>(names, (String k) => k);
+		int t12618_n = t12617_l.length;
+		for (int t12619_i = 0; t12619_i < t12618_n; t12619_i++) {
+			String person = t12617_l[t12619_i];
 			{
 				this.context.checkpoint.check(0, 0);
-				(int, String?) t12728_t = dictionaryGet<String, (int, String?)>(this._actors, person);
-				int position = t12728_t.$1;
-				String? colour = t12728_t.$2;
+				(int, String?) t12620_t = dictionaryGet<String, (int, String?)>(this._actors, person);
+				int position = t12620_t.$1;
+				String? colour = t12620_t.$2;
 				List<String> lines = (this.width(person) <= maxLabelWidth) ? (<String>[person]) : this.wrap(person, maxLabelWidth);
 				List<JourneyLegendLine> drawn = <JourneyLegendLine>[];
 				for (int index = 0; index < lines.length; index++) {
@@ -140,11 +140,11 @@ final class JourneyLayoutStepStep {
 		List<String> lines = <String>[];
 		StringBuffer currentLine = StringBuffer();
 		JourneyLayoutStepCollapsedWidth lineWidth = JourneyLayoutStepCollapsedWidth.ofITextMeasurerFontSpec(this._measurer, this._font);
-		List<String?> t12729_a = person.split(String.fromCharCode(32));
-		int t12730_o = 0;
-		int t12731_n = t12729_a.length;
-		for (int t12732_i = 0; t12732_i < t12731_n; t12732_i++) {
-			String word = t12729_a[t12730_o + t12732_i]!;
+		List<String?> t12621_a = person.split(String.fromCharCode(32));
+		int t12622_o = 0;
+		int t12623_n = t12621_a.length;
+		for (int t12624_i = 0; t12624_i < t12623_n; t12624_i++) {
+			String word = t12621_a[t12622_o + t12624_i]!;
 			{
 				this.context.checkpoint.check(0, 0);
 				JourneyLayoutStepCollapsedWidth testWidth = lineWidth.copy();
@@ -168,11 +168,11 @@ final class JourneyLayoutStepStep {
 				if (lineWidth.width > maxLabelWidth) {
 					StringBuffer brokenWord = StringBuffer();
 					JourneyLayoutStepCollapsedWidth brokenWidth = JourneyLayoutStepCollapsedWidth.ofITextMeasurerFontSpec(this._measurer, this._font);
-					String t12733_t = word;
-					int t12734_i = 0;
-					while (t12734_i < t12733_t.length) {
-						Rune rune = Rune.enumeratedAt(t12733_t, t12734_i);
-						t12734_i = t12734_i + rune.utf16SequenceLength;
+					String t12625_t = word;
+					int t12626_i = 0;
+					while (t12626_i < t12625_t.length) {
+						Rune rune = Rune.enumeratedAt(t12625_t, t12626_i);
+						t12626_i = t12626_i + rune.utf16SequenceLength;
 						{
 							this.context.checkpoint.check(0, 0);
 							String character = rune.toUtf16String();
@@ -236,14 +236,14 @@ final class JourneyLayoutStepStep {
 			JourneyRect card = JourneyRect(x, taskPos, width, height, fill, "task task-type-${num_}");
 			List<JourneyActor> people = <JourneyActor>[];
 			double xPos = x + 14.0;
-			List<String> t12738_l = task.people;
-			int t12739_n = t12738_l.length;
-			for (int t12740_i = 0; t12740_i < t12739_n; t12740_i++) {
-				String person = t12738_l[t12740_i];
+			List<String> t12630_l = task.people;
+			int t12631_n = t12630_l.length;
+			for (int t12632_i = 0; t12632_i < t12631_n; t12632_i++) {
+				String person = t12630_l[t12632_i];
 				{
-					(int, String?) t12741_t = dictionaryGet<String, (int, String?)>(this._actors, person);
-					int position = t12741_t.$1;
-					String? actorColour = t12741_t.$2;
+					(int, String?) t12633_t = dictionaryGet<String, (int, String?)>(this._actors, person);
+					int position = t12633_t.$1;
+					String? actorColour = t12633_t.$2;
 					people.add(JourneyActor(xPos, taskPos, position, actorColour, JourneyLayoutStep.shown(person)));
 					xPos += 10.0;
 				}
@@ -275,28 +275,28 @@ final class JourneyLayoutStepStep {
 
 	JourneyLabel htmlLabel(String text, JourneyRect box, String cls) {
 		List<String> words = <String>[];
-		Uint16List t12744_a = chars(text);
-		int t12745_o = 0;
-		int t12746_n = text.length;
-		Uint16List t12747_a = chars(" \t\n\u000c\r");
-		int t12748_o = 0;
-		int t12749_n = 5;
-		int t12750_s = 0;
-		int t12751_e = CharSpan.splitAnyEnd(t12744_a, t12745_o, t12746_n, t12750_s, t12747_a, t12748_o, t12749_n);
-		for (; t12750_s <= t12746_n; t12750_s = t12751_e + 1, t12751_e = CharSpan.splitAnyEnd(t12744_a, t12745_o, t12746_n, t12750_s, t12747_a, t12748_o, t12749_n)) {
+		Uint16List t12636_a = chars(text);
+		int t12637_o = 0;
+		int t12638_n = text.length;
+		Uint16List t12639_a = chars(" \t\n\u000c\r");
+		int t12640_o = 0;
+		int t12641_n = 5;
+		int t12642_s = 0;
+		int t12643_e = CharSpan.splitAnyEnd(t12636_a, t12637_o, t12638_n, t12642_s, t12639_a, t12640_o, t12641_n);
+		for (; t12642_s <= t12638_n; t12642_s = t12643_e + 1, t12643_e = CharSpan.splitAnyEnd(t12636_a, t12637_o, t12638_n, t12642_s, t12639_a, t12640_o, t12641_n)) {
 			{
-				if (text.substring(t12750_s, t12751_e).length > 0) {
-					words.add(text.substring(t12750_s, t12751_e));
+				if (text.substring(t12642_s, t12643_e).length > 0) {
+					words.add(text.substring(t12642_s, t12643_e));
 				}
 			}
 		}
 		List<String> lines = <String>[];
 		String line = "";
 		double tableWidth = box.width;
-		List<String> t12752_l = words;
-		int t12753_n = t12752_l.length;
-		for (int t12754_i = 0; t12754_i < t12753_n; t12754_i++) {
-			String word = t12752_l[t12754_i];
+		List<String> t12644_l = words;
+		int t12645_n = t12644_l.length;
+		for (int t12646_i = 0; t12646_i < t12645_n; t12646_i++) {
+			String word = t12644_l[t12646_i];
 			{
 				tableWidth = math.max(tableWidth, this._measurer.measure(chars(word), 0, word.length, this._font).width);
 				String candidate = (line.length == 0) ? word : "${line} ${word}";
@@ -340,9 +340,9 @@ final class JourneyLayoutStepStep {
 		}
 		String text = StringTrim.trimString(value!);
 		String keyword = InvariantCase.toLowerInvariantString(text);
-		double? t12757_p = null;
-		double? t12758_p = null;
-		double? size = (keyword == "xx-small") ? 9.0 : ((keyword == "x-small") ? 10.0 : ((keyword == "small") ? 13.0 : ((keyword == "medium") ? 16.0 : ((keyword == "large") ? 18.0 : ((keyword == "x-large") ? 24.0 : ((keyword == "xx-large") ? 32.0 : ((keyword == "xxx-large") ? 48.0 : ((keyword == "smaller") ? (this._font.size / 1.2) : ((keyword == "larger") ? (this._font.size * 1.2) : (text.endsWith(String.fromCharCode(37)) ? (((t12757_p = AttributeStyles.length(chars(text), 0, text.length - 1, this._font.size)) != null) ? ((t12757_p! / 100.0) * this._font.size) : null) : (StringIgnoreCase.endsWithIgnoreCase(text, "ex") ? (((t12758_p = AttributeStyles.length(chars(text), 0, text.length - 2, this._font.size)) != null) ? (t12758_p! * this.xHeight()) : null) : AttributeStyles.length(chars(text), 0, text.length, this._font.size))))))))))));
+		double? t12649_p = null;
+		double? t12650_p = null;
+		double? size = (keyword == "xx-small") ? 9.0 : ((keyword == "x-small") ? 10.0 : ((keyword == "small") ? 13.0 : ((keyword == "medium") ? 16.0 : ((keyword == "large") ? 18.0 : ((keyword == "x-large") ? 24.0 : ((keyword == "xx-large") ? 32.0 : ((keyword == "xxx-large") ? 48.0 : ((keyword == "smaller") ? (this._font.size / 1.2) : ((keyword == "larger") ? (this._font.size * 1.2) : (text.endsWith(String.fromCharCode(37)) ? (((t12649_p = AttributeStyles.length(chars(text), 0, text.length - 1, this._font.size)) != null) ? ((t12649_p! / 100.0) * this._font.size) : null) : (StringIgnoreCase.endsWithIgnoreCase(text, "ex") ? (((t12650_p = AttributeStyles.length(chars(text), 0, text.length - 2, this._font.size)) != null) ? (t12650_p! * this.xHeight()) : null) : AttributeStyles.length(chars(text), 0, text.length, this._font.size))))))))))));
 		return ((size != null) && (size! >= 0.0)) ? size! : this._font.size;
 	}
 
@@ -352,13 +352,13 @@ final class JourneyLayoutStepStep {
 	}
 
 	double width(String text) {
-		Uint16List t12759_a = chars(JourneyLayoutStep.collapse(text));
-		return this._measurer.measure(t12759_a, 0, t12759_a.length, this._font).width;
+		Uint16List t12651_a = chars(JourneyLayoutStep.collapse(text));
+		return this._measurer.measure(t12651_a, 0, t12651_a.length, this._font).width;
 	}
 
 	JourneyBox textBox(String text, FontSpec font, double x, double baseline) {
-		Uint16List t12760_a = chars(JourneyLayoutStep.collapse(text));
-		TextMetrics metrics = this._measurer.measure(t12760_a, 0, t12760_a.length, font);
+		Uint16List t12652_a = chars(JourneyLayoutStep.collapse(text));
+		TextMetrics metrics = this._measurer.measure(t12652_a, 0, t12652_a.length, font);
 		double ascent = JsMath.round(metrics.ascent);
 		return JourneyBox.ofDoubleDoubleDoubleDouble(x, baseline - ascent, metrics.width, ascent + JsMath.round(metrics.descent));
 	}

@@ -37,11 +37,11 @@ final class MarkerEndsBuilder {
 
 	void move(double x, double y) {
 		if (!this._started) {
-			double t21038_d = x;
-			double t21039_d = y;
+			double t21984_d = x;
+			double t21985_d = y;
 			this._started = true;
-			this._startX = t21038_d;
-			this._startY = t21039_d;
+			this._startX = t21984_d;
+			this._startY = t21985_d;
 		}
 		this._subpathDirected = false;
 		this._subpathDx = 0.0;
@@ -53,23 +53,23 @@ final class MarkerEndsBuilder {
 			return;
 		}
 		if (!this._directed) {
-			double t21040_d = sx;
-			double t21041_d = sy;
+			double t21986_d = sx;
+			double t21987_d = sy;
 			this._directed = true;
-			this._startDx = t21040_d;
-			this._startDy = t21041_d;
+			this._startDx = t21986_d;
+			this._startDy = t21987_d;
 		}
 		if (!this._subpathDirected) {
-			double t21042_d = sx;
-			double t21043_d = sy;
+			double t21988_d = sx;
+			double t21989_d = sy;
 			this._subpathDirected = true;
-			this._subpathDx = t21042_d;
-			this._subpathDy = t21043_d;
+			this._subpathDx = t21988_d;
+			this._subpathDy = t21989_d;
 		}
-		double t21044_d = ex;
-		double t21045_d = ey;
-		this._endDx = t21044_d;
-		this._endDy = t21045_d;
+		double t21990_d = ex;
+		double t21991_d = ey;
+		this._endDx = t21990_d;
+		this._endDy = t21991_d;
 	}
 
 	MarkerEnds? result(double x, double y, bool closed) {

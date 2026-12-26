@@ -8,12 +8,14 @@ final class ViewerDrawing {
 	late final List<String> states;
 	String? state = null;
 	late final List<DiagramGroup> groups;
+	DiagramLevel? level = null;
 
-	ViewerDrawing(RenderedSvg rendered, List<String> states, String? state, List<DiagramGroup> groups, RenderOptions options) {
+	ViewerDrawing(RenderedSvg rendered, List<String> states, String? state, List<DiagramGroup> groups, DiagramLevel? level, RenderOptions options) {
 		this.rendered = rendered;
 		this.states = states;
 		this.state = state;
 		this.groups = groups;
+		this.level = level;
 		this.options = options;
 	}
 }

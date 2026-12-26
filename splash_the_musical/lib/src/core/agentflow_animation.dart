@@ -5,31 +5,31 @@ part of '../../core.dart';
 abstract final class AgentflowAnimation {
 
 	static AnimationScope scope(AgentflowDocument document) {
-		(List<FlowNode>, List<FlowEdge>) t6020_t = AgentflowData.get(document, MermaidConfig());
-		List<FlowNode>? nodes = t6020_t.$1;
-		List<FlowEdge>? edges = t6020_t.$2;
+		(List<FlowNode>, List<FlowEdge>) t6072_t = AgentflowData.get(document, MermaidConfig());
+		List<FlowNode>? nodes = t6072_t.$1;
+		List<FlowEdge>? edges = t6072_t.$2;
 		Map<String, FlowNode> drawn = <String, FlowNode>{};
-		List<FlowNode> t6021_l = nodes!;
-		int t6022_n = t6021_l.length;
-		for (int t6023_i = 0; t6023_i < t6022_n; t6023_i++) {
-			FlowNode node = t6021_l[t6023_i];
+		List<FlowNode> t6073_l = nodes!;
+		int t6074_n = t6073_l.length;
+		for (int t6075_i = 0; t6075_i < t6074_n; t6075_i++) {
+			FlowNode node = t6073_l[t6075_i];
 			{
 				dictionaryTryAdd(drawn, node.id, node);
 			}
 		}
 		Map<String, List<String>> classes = <String, List<String>>{};
-		List<AgentflowFlow> t6024_l = document.flows;
-		int t6025_n = t6024_l.length;
-		for (int t6026_i = 0; t6026_i < t6025_n; t6026_i++) {
-			AgentflowFlow flow = t6024_l[t6026_i];
+		List<AgentflowFlow> t6076_l = document.flows;
+		int t6077_n = t6076_l.length;
+		for (int t6078_i = 0; t6078_i < t6077_n; t6078_i++) {
+			AgentflowFlow flow = t6076_l[t6078_i];
 			{
 				classes[flow.id] = flow.classes;
 			}
 		}
-		List<AgentflowNode> t6027_l = document.nodes;
-		int t6028_n = t6027_l.length;
-		for (int t6029_i = 0; t6029_i < t6028_n; t6029_i++) {
-			AgentflowNode vertex = t6027_l[t6029_i];
+		List<AgentflowNode> t6079_l = document.nodes;
+		int t6080_n = t6079_l.length;
+		for (int t6081_i = 0; t6081_i < t6080_n; t6081_i++) {
+			AgentflowNode vertex = t6079_l[t6081_i];
 			{
 				classes[vertex.id] = vertex.classes;
 			}
@@ -38,26 +38,26 @@ abstract final class AgentflowAnimation {
 		Map<String, List<String>> children = <String, List<String>>{};
 		Set<String> added = <String>{};
 		List<String> ids = <String>[];
-		List<AgentflowNode> t6030_l = document.nodes;
-		int t6031_n = t6030_l.length;
-		for (int t6032_i = 0; t6032_i < t6031_n; t6032_i++) {
-			AgentflowNode node = t6030_l[t6032_i];
+		List<AgentflowNode> t6082_l = document.nodes;
+		int t6083_n = t6082_l.length;
+		for (int t6084_i = 0; t6084_i < t6083_n; t6084_i++) {
+			AgentflowNode node = t6082_l[t6084_i];
 			{
 				ids.add(node.id);
 			}
 		}
-		List<AgentflowFlow> t6033_l = document.flows;
-		int t6034_n = t6033_l.length;
-		for (int t6035_i = 0; t6035_i < t6034_n; t6035_i++) {
-			AgentflowFlow flow = t6033_l[t6035_i];
+		List<AgentflowFlow> t6085_l = document.flows;
+		int t6086_n = t6085_l.length;
+		for (int t6087_i = 0; t6087_i < t6086_n; t6087_i++) {
+			AgentflowFlow flow = t6085_l[t6087_i];
 			{
 				ids.add(flow.id);
 			}
 		}
-		List<String> t6036_l = ids;
-		int t6037_n = t6036_l.length;
-		for (int t6038_i = 0; t6038_i < t6037_n; t6038_i++) {
-			String id = t6036_l[t6038_i];
+		List<String> t6088_l = ids;
+		int t6089_n = t6088_l.length;
+		for (int t6090_i = 0; t6090_i < t6089_n; t6090_i++) {
+			String id = t6088_l[t6090_i];
 			{
 				List<FlowNode?> node = List<FlowNode?>.filled(1, null);
 				if ((!(dictionaryTryGetValue<String, FlowNode>(drawn, id, node, null))) || (!added.add(id))) {
@@ -75,18 +75,18 @@ abstract final class AgentflowAnimation {
 			}
 		}
 		Map<String, AgentflowEdge> raw = <String, AgentflowEdge>{};
-		List<AgentflowEdge> t6040_l = document.edges;
-		int t6041_n = t6040_l.length;
-		for (int t6042_i = 0; t6042_i < t6041_n; t6042_i++) {
-			AgentflowEdge edge = t6040_l[t6042_i];
+		List<AgentflowEdge> t6092_l = document.edges;
+		int t6093_n = t6092_l.length;
+		for (int t6094_i = 0; t6094_i < t6093_n; t6094_i++) {
+			AgentflowEdge edge = t6092_l[t6094_i];
 			{
 				dictionaryTryAdd(raw, edge.id, edge);
 			}
 		}
-		List<FlowEdge> t6043_l = edges!;
-		int t6044_n = t6043_l.length;
-		for (int t6045_i = 0; t6045_i < t6044_n; t6045_i++) {
-			FlowEdge edge = t6043_l[t6045_i];
+		List<FlowEdge> t6095_l = edges!;
+		int t6096_n = t6095_l.length;
+		for (int t6097_i = 0; t6097_i < t6096_n; t6097_i++) {
+			FlowEdge edge = t6095_l[t6097_i];
 			{
 				AgentflowEdge? source = raw[edge.id];
 				elements.add(ScopeElement(AnimationElement.ofStringAnimationElementKind(edge.id, 2), ((source != null) && (source!.isUserDefinedId == true)) ? edge.id : null, edge.label, edge.start, edge.end, (source == null) ? (<String>[]) : source!.classes));

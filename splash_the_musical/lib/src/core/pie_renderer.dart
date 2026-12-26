@@ -64,13 +64,13 @@ abstract final class PieRenderer {
 		svg.writeAttributeStringString("class", "pieTitleText");
 		svg.writeText(chars(layout.title), 0, layout.title.length);
 		svg.endElement();
-		List<PieLegendDrawing> t13460_l = layout.legend;
-		int t13461_n = t13460_l.length;
-		for (int t13462_i = 0; t13462_i < t13461_n; t13462_i++) {
-			PieLegendDrawing entry = t13460_l[t13462_i];
+		List<PieLegendDrawing> t13629_l = layout.legend;
+		int t13630_n = t13629_l.length;
+		for (int t13631_i = 0; t13631_i < t13630_n; t13631_i++) {
+			PieLegendDrawing entry = t13629_l[t13631_i];
 			{
-				int? t13463_p;
-				String? follower = ((t13463_p = entry.slice) != null) ? PieAnimation.legendId(t13463_p!) : null;
+				int? t13632_p;
+				String? follower = ((t13632_p = entry.slice) != null) ? PieAnimation.legendId(t13632_p!) : null;
 				if (follower != null) {
 					svg.beginLayer(follower!);
 				}

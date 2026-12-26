@@ -21,6 +21,10 @@ abstract final class DiagramDetector {
 		if (DiagramDetector.isError(body_a, body_o, body_n, start)) {
 			return "error";
 		}
+		int t8625_p = 0;
+		if (((text_n > 0) && ((((((((t8625_p = text_a[text_o]) == 111) || (t8625_p == 123)) || (t8625_p == 35)) || (t8625_p == 34)) || (t8625_p == 39)) || (t8625_p == 45)) || (t8625_p == 65279))) && OpenApiDetector.isSpec(text_a, text_o, text_n, OpenApiDetector.hasFrontMatter(source_a, source_o, keyword[0]))) {
+			return "openapi";
+		}
 		if (CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("---"), 0, 3)) {
 			return "---";
 		}
@@ -42,13 +46,13 @@ abstract final class DiagramDetector {
 		if (text_n == 0) {
 			return null;
 		}
-		int t8520_s;
-		return (((t8520_s = text_a[text_o]) == 107) && DiagramDetector.prefix(text_a, text_o, text_n, "kanban")) ? "kanban" : (((t8520_s == 99) && DiagramDetector.prefix(text_a, text_o, text_n, "classDiagram")) ? "classDiagram" : (((t8520_s == 101) && DiagramDetector.prefix(text_a, text_o, text_n, "erDiagram")) ? "er" : (((t8520_s == 103) && DiagramDetector.prefix(text_a, text_o, text_n, "gantt")) ? "gantt" : (((t8520_s == 105) && DiagramDetector.prefix(text_a, text_o, text_n, "info")) ? "info" : (((t8520_s == 112) && DiagramDetector.prefix(text_a, text_o, text_n, "pie")) ? "pie" : (((t8520_s == 114) && DiagramDetector.prefix(text_a, text_o, text_n, "requirement")) ? "requirement" : (((t8520_s == 115) && DiagramDetector.prefix(text_a, text_o, text_n, "sequenceDiagram")) ? "sequence" : (((t8520_s == 115) && DiagramDetector.word(body_a, body_o, body_n, start, "swimlane-beta", false)) ? "swimlane" : ((((t8520_s == 103) || (t8520_s == 102)) && (DiagramDetector.prefix(text_a, text_o, text_n, "graph") || DiagramDetector.prefix(text_a, text_o, text_n, "flowchart"))) ? "flowchart-v2" : (((t8520_s == 116) && DiagramDetector.prefix(text_a, text_o, text_n, "timeline")) ? "timeline" : (((t8520_s == 103) && DiagramDetector.prefix(text_a, text_o, text_n, "gitGraph")) ? "gitGraph" : (((t8520_s == 115) && DiagramDetector.prefix(text_a, text_o, text_n, "stateDiagram")) ? "stateDiagram" : (((t8520_s == 106) && DiagramDetector.prefix(text_a, text_o, text_n, "journey")) ? "journey" : (((t8520_s == 113) && DiagramDetector.prefix(text_a, text_o, text_n, "quadrantChart")) ? "quadrantChart" : (((t8520_s == 115) && DiagramDetector.prefix(text_a, text_o, text_n, "sankey")) ? "sankey" : (((t8520_s == 112) && DiagramDetector.prefix(text_a, text_o, text_n, "packet")) ? "packet" : (((t8520_s == 120) && DiagramDetector.prefix(text_a, text_o, text_n, "xychart")) ? "xychart" : (((t8520_s == 98) && DiagramDetector.prefix(text_a, text_o, text_n, "block")) ? "block" : (((t8520_s == 101) && DiagramDetector.prefix(text_a, text_o, text_n, "eventmodeling")) ? "eventmodeling" : (((t8520_s == 116) && DiagramDetector.prefix(text_a, text_o, text_n, "treeView-beta")) ? "treeView" : (((t8520_s == 114) && DiagramDetector.prefix(text_a, text_o, text_n, "radar-beta")) ? "radar" : ((((t8520_s == 105) || (t8520_s == 73)) && DiagramDetector.word(body_a, body_o, body_n, start, "ishikawa", true)) ? "ishikawa" : (((t8520_s == 116) && DiagramDetector.prefix(text_a, text_o, text_n, "treemap")) ? "treemap" : ((((t8520_s == 114) || (t8520_s == 82)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "railroad-beta")) ? "railroad" : ((((t8520_s == 114) || (t8520_s == 82)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "railroad-ebnf-beta")) ? "railroadEbnf" : ((((t8520_s == 114) || (t8520_s == 82)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "railroad-abnf-beta")) ? "railroadAbnf" : ((((t8520_s == 114) || (t8520_s == 82)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "railroad-peg-beta")) ? "railroadPeg" : (((t8520_s == 118) && DiagramDetector.prefix(text_a, text_o, text_n, "venn-beta")) ? "venn" : ((((t8520_s == 119) || (t8520_s == 87)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "wardley-beta")) ? "wardley" : (((t8520_s == 99) && (DiagramDetector.prefix(text_a, text_o, text_n, "cynefin-beta") && DiagramDetector.endsOrSpace(body_a, body_o, body_n, start + "cynefin-beta".length, true))) ? "cynefin" : (((t8520_s == 117) && (DiagramDetector.prefix(text_a, text_o, text_n, "usecase-beta") && DiagramDetector.endsOrSpace(body_a, body_o, body_n, start + "usecase-beta".length, false))) ? "usecase" : (((t8520_s == 122) && DiagramDetector.prefix(text_a, text_o, text_n, "zenuml")) ? "zenuml" : null))))))))))))))))))))))))))))))));
+		int t8626_s;
+		return (((t8626_s = text_a[text_o]) == 107) && DiagramDetector.prefix(text_a, text_o, text_n, "kanban")) ? "kanban" : (((t8626_s == 99) && DiagramDetector.prefix(text_a, text_o, text_n, "classDiagram")) ? "classDiagram" : (((t8626_s == 101) && DiagramDetector.prefix(text_a, text_o, text_n, "erDiagram")) ? "er" : (((t8626_s == 103) && DiagramDetector.prefix(text_a, text_o, text_n, "gantt")) ? "gantt" : (((t8626_s == 105) && DiagramDetector.prefix(text_a, text_o, text_n, "info")) ? "info" : (((t8626_s == 112) && DiagramDetector.prefix(text_a, text_o, text_n, "pie")) ? "pie" : (((t8626_s == 114) && DiagramDetector.prefix(text_a, text_o, text_n, "requirement")) ? "requirement" : (((t8626_s == 115) && DiagramDetector.prefix(text_a, text_o, text_n, "sequenceDiagram")) ? "sequence" : (((t8626_s == 115) && DiagramDetector.word(body_a, body_o, body_n, start, "swimlane-beta", false)) ? "swimlane" : ((((t8626_s == 103) || (t8626_s == 102)) && (DiagramDetector.prefix(text_a, text_o, text_n, "graph") || DiagramDetector.prefix(text_a, text_o, text_n, "flowchart"))) ? "flowchart-v2" : (((t8626_s == 116) && DiagramDetector.prefix(text_a, text_o, text_n, "timeline")) ? "timeline" : (((t8626_s == 103) && DiagramDetector.prefix(text_a, text_o, text_n, "gitGraph")) ? "gitGraph" : (((t8626_s == 115) && DiagramDetector.prefix(text_a, text_o, text_n, "stateDiagram")) ? "stateDiagram" : (((t8626_s == 106) && DiagramDetector.prefix(text_a, text_o, text_n, "journey")) ? "journey" : (((t8626_s == 113) && DiagramDetector.prefix(text_a, text_o, text_n, "quadrantChart")) ? "quadrantChart" : (((t8626_s == 115) && DiagramDetector.prefix(text_a, text_o, text_n, "sankey")) ? "sankey" : (((t8626_s == 112) && DiagramDetector.prefix(text_a, text_o, text_n, "packet")) ? "packet" : (((t8626_s == 120) && DiagramDetector.prefix(text_a, text_o, text_n, "xychart")) ? "xychart" : (((t8626_s == 98) && DiagramDetector.prefix(text_a, text_o, text_n, "block")) ? "block" : (((t8626_s == 101) && DiagramDetector.prefix(text_a, text_o, text_n, "eventmodeling")) ? "eventmodeling" : (((t8626_s == 116) && DiagramDetector.prefix(text_a, text_o, text_n, "treeView-beta")) ? "treeView" : (((t8626_s == 114) && DiagramDetector.prefix(text_a, text_o, text_n, "radar-beta")) ? "radar" : ((((t8626_s == 105) || (t8626_s == 73)) && DiagramDetector.word(body_a, body_o, body_n, start, "ishikawa", true)) ? "ishikawa" : (((t8626_s == 116) && DiagramDetector.prefix(text_a, text_o, text_n, "treemap")) ? "treemap" : ((((t8626_s == 114) || (t8626_s == 82)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "railroad-beta")) ? "railroad" : ((((t8626_s == 114) || (t8626_s == 82)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "railroad-ebnf-beta")) ? "railroadEbnf" : ((((t8626_s == 114) || (t8626_s == 82)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "railroad-abnf-beta")) ? "railroadAbnf" : ((((t8626_s == 114) || (t8626_s == 82)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "railroad-peg-beta")) ? "railroadPeg" : (((t8626_s == 118) && DiagramDetector.prefix(text_a, text_o, text_n, "venn-beta")) ? "venn" : ((((t8626_s == 119) || (t8626_s == 87)) && DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, "wardley-beta")) ? "wardley" : (((t8626_s == 99) && (DiagramDetector.prefix(text_a, text_o, text_n, "cynefin-beta") && DiagramDetector.endsOrSpace(body_a, body_o, body_n, start + "cynefin-beta".length, true))) ? "cynefin" : (((t8626_s == 117) && (DiagramDetector.prefix(text_a, text_o, text_n, "usecase-beta") && DiagramDetector.endsOrSpace(body_a, body_o, body_n, start + "usecase-beta".length, false))) ? "usecase" : (((t8626_s == 122) && DiagramDetector.prefix(text_a, text_o, text_n, "zenuml")) ? "zenuml" : (((t8626_s == 106) && DiagramDetector.word(body_a, body_o, body_n, start, "json", false)) ? "data" : (((t8626_s == 121) && DiagramDetector.word(body_a, body_o, body_n, start, "yaml", false)) ? "data" : (((t8626_s == 116) && DiagramDetector.word(body_a, body_o, body_n, start, "toml", false)) ? "data" : null)))))))))))))))))))))))))))))))))));
 	}
 
 	static bool endsOrSpace(Uint16List body_a, int body_o, int body_n, int at, bool colon) {
-		int? t8521_p;
-		return (((t8521_p = DiagramDetector.next(body_a, body_o, body_n, at)) == null) || PreambleParser.isSpace(t8521_p!)) || (colon && (t8521_p! == 58));
+		int? t8627_p;
+		return (((t8627_p = DiagramDetector.next(body_a, body_o, body_n, at)) == null) || PreambleParser.isSpace(t8627_p!)) || (colon && (t8627_p! == 58));
 	}
 
 	static String detectedText(Uint16List body_a, int body_o, int body_n) {
@@ -105,8 +109,8 @@ abstract final class DiagramDetector {
 		bool lineStart = false;
 		while (true) {
 			while ((at < body_n) && PreambleParser.isSpace(body_a[body_o + at])) {
-				int t8522_p;
-				lineStart |= ((t8522_p = body_a[body_o + at]) == 13) || (t8522_p == 10);
+				int t8628_p;
+				lineStart |= ((t8628_p = body_a[body_o + at]) == 13) || (t8628_p == 10);
 				at++;
 			}
 			if (at == body_n) {
@@ -131,11 +135,11 @@ abstract final class DiagramDetector {
 
 	static bool hasAnywhereC4(Uint16List body_a, int body_o, int body_n) {
 		bool found = false;
-		List<String?> t8523_a = DiagramDetector.AnywhereC4;
-		int t8524_o = 0;
-		int t8525_n = DiagramDetector.AnywhereC4.length;
-		for (int t8526_i = 0; t8526_i < t8525_n; t8526_i++) {
-			String keyword = t8523_a[t8524_o + t8526_i]!;
+		List<String?> t8629_a = DiagramDetector.AnywhereC4;
+		int t8630_o = 0;
+		int t8631_n = DiagramDetector.AnywhereC4.length;
+		for (int t8632_i = 0; t8632_i < t8631_n; t8632_i++) {
+			String keyword = t8629_a[t8630_o + t8632_i]!;
 			{
 				found |= CharSpan.containsCharSpanCharSpan(body_a, body_o, body_n, chars(keyword), 0, keyword.length);
 			}
@@ -144,11 +148,11 @@ abstract final class DiagramDetector {
 			return false;
 		}
 		String text = DiagramDetector.detectedText(body_a, body_o, body_n);
-		List<String?> t8527_a = DiagramDetector.AnywhereC4;
-		int t8528_o = 0;
-		int t8529_n = DiagramDetector.AnywhereC4.length;
-		for (int t8530_i = 0; t8530_i < t8529_n; t8530_i++) {
-			String keyword = t8527_a[t8528_o + t8530_i]!;
+		List<String?> t8633_a = DiagramDetector.AnywhereC4;
+		int t8634_o = 0;
+		int t8635_n = DiagramDetector.AnywhereC4.length;
+		for (int t8636_i = 0; t8636_i < t8635_n; t8636_i++) {
+			String keyword = t8633_a[t8634_o + t8636_i]!;
 			{
 				if (text.contains(keyword)) {
 					return true;
@@ -173,8 +177,8 @@ abstract final class DiagramDetector {
 		if (!(ignoreCase ? DiagramDetector.prefixIgnoreCase(text_a, text_o, text_n, keyword) : DiagramDetector.prefix(text_a, text_o, text_n, keyword))) {
 			return false;
 		}
-		int? t8531_p;
-		return ((t8531_p = DiagramDetector.next(body_a, body_o, body_n, start + keyword.length)) == null) || (!(CharIsAscii.isAsciiLetterOrDigit(t8531_p!) || (t8531_p! == 95)));
+		int? t8637_p;
+		return ((t8637_p = DiagramDetector.next(body_a, body_o, body_n, start + keyword.length)) == null) || (!(CharIsAscii.isAsciiLetterOrDigit(t8637_p!) || (t8637_p! == 95)));
 	}
 
 	static int? next(Uint16List body_a, int body_o, int body_n, int at) {
@@ -189,7 +193,7 @@ abstract final class DiagramDetector {
 	}
 
 	static String cleanupComments(String text) {
-		int t8532_b = text.length;
+		int t8638_b = text.length;
 		StringBuffer result = StringBuffer();
 		int at = 0;
 		while (at < text.length) {
@@ -205,8 +209,8 @@ abstract final class DiagramDetector {
 			Uint16List content_a = line_a;
 			int content_o = line_o + indent;
 			int content_n = line_n - indent;
-			int t8533_p = 0;
-			bool isComment = (CharSpan.startsWithCharSpanCharSpan(content_a, content_o, content_n, chars("%%"), 0, 2) && (content_n > 2)) && ((!((t8533_p = content_a[content_o + 2]) == 123)) && (!(t8533_p == 10)));
+			int t8639_p = 0;
+			bool isComment = (CharSpan.startsWithCharSpanCharSpan(content_a, content_o, content_n, chars("%%"), 0, 2) && (content_n > 2)) && ((!((t8639_p = content_a[content_o + 2]) == 123)) && (!(t8639_p == 10)));
 			if (!isComment) {
 				(result..write((String.fromCharCodes(line_a, line_o, line_o + line_n)) ?? ""));
 			}
@@ -220,7 +224,7 @@ abstract final class DiagramDetector {
 	}
 
 	static String stripAnyComments(String text) {
-		int t8534_b = text.length;
+		int t8640_b = text.length;
 		StringBuffer result = StringBuffer();
 		int consumed = 0;
 		int searchFrom = 0;

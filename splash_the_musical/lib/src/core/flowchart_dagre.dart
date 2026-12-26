@@ -57,10 +57,10 @@ final class FlowchartDagre {
 		graph.rankSep = rankSpacing;
 		Graph<FlowNode, FlowEdge> g = graph.g;
 		g.check = this._check;
-		List<FlowNode> t9437_l = nodes;
-		int t9438_n = t9437_l.length;
-		for (int t9439_i = 0; t9439_i < t9438_n; t9439_i++) {
-			FlowNode node = t9437_l[t9439_i];
+		List<FlowNode> t9303_l = nodes;
+		int t9304_n = t9303_l.length;
+		for (int t9305_i = 0; t9305_i < t9304_n; t9305_i++) {
+			FlowNode node = t9303_l[t9305_i];
 			{
 				g.check.tick();
 				int v = g.setNode(node.id, node.clone());
@@ -69,10 +69,10 @@ final class FlowchartDagre {
 				}
 			}
 		}
-		List<FlowEdge> t9440_l = edges;
-		int t9441_n = t9440_l.length;
-		for (int t9442_i = 0; t9442_i < t9441_n; t9442_i++) {
-			FlowEdge edge = t9440_l[t9442_i];
+		List<FlowEdge> t9306_l = edges;
+		int t9307_n = t9306_l.length;
+		for (int t9308_i = 0; t9308_i < t9307_n; t9308_i++) {
+			FlowEdge edge = t9306_l[t9308_i];
 			{
 				g.check.tick();
 				if (edge.start == edge.end) {
@@ -92,22 +92,22 @@ final class FlowchartDagre {
 		FlowNode? node = g.nodeOrDefault(v);
 		String special1 = "${nodeId}---${nodeId}---1";
 		String special2 = "${nodeId}---${nodeId}---2";
-		List<String?> t9443_a = <String?>[special1, special2];
-		int t9444_o = 0;
-		int t9445_n = 2;
-		for (int t9446_i = 0; t9446_i < t9445_n; t9446_i++) {
-			String special = t9443_a[t9444_o + t9446_i]!;
+		List<String?> t9309_a = <String?>[special1, special2];
+		int t9310_o = 0;
+		int t9311_n = 2;
+		for (int t9312_i = 0; t9312_i < t9311_n; t9312_i++) {
+			String special = t9309_a[t9310_o + t9312_i]!;
 			{
-				FlowNode t9447_new = FlowNode();
-				t9447_new.id = special;
-				t9447_new.domId = special;
-				t9447_new.parentId = (node == null) ? null : node!.parentId;
-				t9447_new.shape = "labelRect";
-				t9447_new.padding = 0.0;
-				t9447_new.width = 10.0;
-				t9447_new.height = 10.0;
-				t9447_new.isDummy = true;
-				int s = g.setNode(special, t9447_new);
+				FlowNode t9313_new = FlowNode();
+				t9313_new.id = special;
+				t9313_new.domId = special;
+				t9313_new.parentId = (node == null) ? null : node!.parentId;
+				t9313_new.shape = "labelRect";
+				t9313_new.padding = 0.0;
+				t9313_new.width = 10.0;
+				t9313_new.height = 10.0;
+				t9313_new.isDummy = true;
+				int s = g.setNode(special, t9313_new);
 				g.setParent(s, ((((node == null) ? null : node!.parentId) ?? "").isEmpty) ? (-1) : g.ensureNode(node!.parentId!));
 			}
 		}
@@ -158,8 +158,8 @@ final class FlowchartDagre {
 	}
 
 	static bool hasChildren(Graph<FlowNode, FlowEdge> g, String? id) {
-		int t9448_p = 0;
-		return ((id != null) && ((t9448_p = g.nodeHandle(id!)) >= 0)) && g.hasChildren(t9448_p);
+		int t9314_p = 0;
+		return ((id != null) && ((t9314_p = g.nodeHandle(id!)) >= 0)) && g.hasChildren(t9314_p);
 	}
 
 	static String? parentName(Graph<FlowNode, FlowEdge> g, String? id) {
@@ -187,11 +187,11 @@ final class FlowchartDagre {
 	List<String> extractDescendants(String id, Graph<FlowNode, FlowEdge> g) {
 		List<String?> children = FlowchartDagre.childNames(g, id);
 		List<String> result = List.of(children.cast<String>());
-		List<String?> t9449_a = children;
-		int t9450_o = 0;
-		int t9451_n = children.length;
-		for (int t9452_i = 0; t9452_i < t9451_n; t9452_i++) {
-			String child = t9449_a[t9450_o + t9452_i]!;
+		List<String?> t9315_a = children;
+		int t9316_o = 0;
+		int t9317_n = children.length;
+		for (int t9318_i = 0; t9318_i < t9317_n; t9318_i++) {
+			String child = t9315_a[t9316_o + t9318_i]!;
 			{
 				listAddRange(result, this.extractDescendants(child, g));
 			}
@@ -202,11 +202,11 @@ final class FlowchartDagre {
 	static int commonEdgeCount(Graph<FlowNode, FlowEdge> g, String? id1, String? id2) {
 		Int32List edges = g.edges();
 		int count = 0;
-		Int32List t9453_a = edges;
-		int t9454_o = 0;
-		int t9455_n = edges.length;
-		for (int t9456_i = 0; t9456_i < t9455_n; t9456_i++) {
-			int e = t9453_a[t9454_o + t9456_i];
+		Int32List t9319_a = edges;
+		int t9320_o = 0;
+		int t9321_n = edges.length;
+		for (int t9322_i = 0; t9322_i < t9321_n; t9322_i++) {
+			int e = t9319_a[t9320_o + t9322_i];
 			{
 				g.check.tick();
 				String v = g.name(g.edgeV(e));
@@ -216,11 +216,11 @@ final class FlowchartDagre {
 				}
 				String? pv = (v == id1!) ? id2 : v;
 				String pw = w;
-				Int32List t9457_a = edges;
-				int t9458_o = 0;
-				int t9459_n = edges.length;
-				for (int t9460_i = 0; t9460_i < t9459_n; t9460_i++) {
-					int f = t9457_a[t9458_o + t9460_i];
+				Int32List t9323_a = edges;
+				int t9324_o = 0;
+				int t9325_n = edges.length;
+				for (int t9326_i = 0; t9326_i < t9325_n; t9326_i++) {
+					int f = t9323_a[t9324_o + t9326_i];
 					{
 						g.check.tick();
 						String fv = g.name(g.edgeV(f));
@@ -242,11 +242,11 @@ final class FlowchartDagre {
 			return id;
 		}
 		String? reserve = null;
-		List<String?> t9461_a = children;
-		int t9462_o = 0;
-		int t9463_n = children.length;
-		for (int t9464_i = 0; t9464_i < t9463_n; t9464_i++) {
-			String child = t9461_a[t9462_o + t9464_i]!;
+		List<String?> t9327_a = children;
+		int t9328_o = 0;
+		int t9329_n = children.length;
+		for (int t9330_i = 0; t9330_i < t9329_n; t9330_i++) {
+			String child = t9327_a[t9328_o + t9330_i]!;
 			{
 				String? found = FlowchartDagre.findNonClusterChild(child, g, clusterId);
 				int common = FlowchartDagre.commonEdgeCount(g, clusterId, found);
@@ -269,11 +269,11 @@ final class FlowchartDagre {
 
 	void adjustClustersAndEdges(FlowGraph graph) {
 		Graph<FlowNode, FlowEdge> g = graph.g;
-		Int32List t9465_a = g.nodes();
-		int t9466_o = 0;
-		int t9467_n = t9465_a.length;
-		for (int t9468_i = 0; t9468_i < t9467_n; t9468_i++) {
-			int v = t9465_a[t9466_o + t9468_i];
+		Int32List t9331_a = g.nodes();
+		int t9332_o = 0;
+		int t9333_n = t9331_a.length;
+		for (int t9334_i = 0; t9334_i < t9333_n; t9334_i++) {
+			int v = t9331_a[t9332_o + t9334_i];
 			{
 				g.check.tick();
 				if (g.hasChildren(v)) {
@@ -286,22 +286,22 @@ final class FlowchartDagre {
 				}
 			}
 		}
-		Int32List t9469_a = g.nodes();
-		int t9470_o = 0;
-		int t9471_n = t9469_a.length;
-		for (int t9472_i = 0; t9472_i < t9471_n; t9472_i++) {
-			int v = t9469_a[t9470_o + t9472_i];
+		Int32List t9335_a = g.nodes();
+		int t9336_o = 0;
+		int t9337_n = t9335_a.length;
+		for (int t9338_i = 0; t9338_i < t9337_n; t9338_i++) {
+			int v = t9335_a[t9336_o + t9338_i];
 			{
 				g.check.tick();
 				if (!g.hasChildren(v)) {
 					continue;
 				}
 				String id = g.name(v);
-				Int32List t9473_a = g.edges();
-				int t9474_o = 0;
-				int t9475_n = t9473_a.length;
-				for (int t9476_i = 0; t9476_i < t9475_n; t9476_i++) {
-					int e = t9473_a[t9474_o + t9476_i];
+				Int32List t9339_a = g.edges();
+				int t9340_o = 0;
+				int t9341_n = t9339_a.length;
+				for (int t9342_i = 0; t9342_i < t9341_n; t9342_i++) {
+					int e = t9339_a[t9340_o + t9342_i];
 					{
 						g.check.tick();
 						bool d1 = this.isDescendant(g.name(g.edgeV(e)), id);
@@ -313,10 +313,10 @@ final class FlowchartDagre {
 				}
 			}
 		}
-		List<String> t9477_l = List.of(<String>[...(this._clusterDb.keys)]);
-		int t9478_n = t9477_l.length;
-		for (int t9479_i = 0; t9479_i < t9478_n; t9479_i++) {
-			String id = t9477_l[t9479_i];
+		List<String> t9343_l = List.of(<String>[...(this._clusterDb.keys)]);
+		int t9344_n = t9343_l.length;
+		for (int t9345_i = 0; t9345_i < t9344_n; t9345_i++) {
+			String id = t9343_l[t9345_i];
 			{
 				FlowchartDagreClusterInfo cluster = dictionaryGet<String, FlowchartDagreClusterInfo>(this._clusterDb, id);
 				String? nonClusterChild = cluster.id;
@@ -326,11 +326,11 @@ final class FlowchartDagre {
 					cluster.id = parent!;
 				}
 				bool hasDirectOutgoingEdge = false;
-				Int32List t9480_a = g.edges();
-				int t9481_o = 0;
-				int t9482_n = t9480_a.length;
-				for (int t9483_i = 0; t9483_i < t9482_n; t9483_i++) {
-					int e = t9480_a[t9481_o + t9483_i];
+				Int32List t9346_a = g.edges();
+				int t9347_o = 0;
+				int t9348_n = t9346_a.length;
+				for (int t9349_i = 0; t9349_i < t9348_n; t9349_i++) {
+					int e = t9346_a[t9347_o + t9349_i];
 					{
 						g.check.tick();
 						hasDirectOutgoingEdge |= g.name(g.edgeV(e)) == id;
@@ -342,11 +342,11 @@ final class FlowchartDagre {
 				}
 			}
 		}
-		Int32List t9485_a = g.edges();
-		int t9486_o = 0;
-		int t9487_n = t9485_a.length;
-		for (int t9488_i = 0; t9488_i < t9487_n; t9488_i++) {
-			int e = t9485_a[t9486_o + t9488_i];
+		Int32List t9351_a = g.edges();
+		int t9352_o = 0;
+		int t9353_n = t9351_a.length;
+		for (int t9354_i = 0; t9354_i < t9353_n; t9354_i++) {
+			int e = t9351_a[t9352_o + t9354_i];
 			{
 				g.check.tick();
 				FlowEdge edge = g.edge(e);
@@ -392,11 +392,11 @@ final class FlowchartDagre {
 			nodes[i] = g.name(ids[i]);
 		}
 		bool hasChildren = false;
-		List<String?> t9491_a = nodes;
-		int t9492_o = 0;
-		int t9493_n = nodes.length;
-		for (int t9494_i = 0; t9494_i < t9493_n; t9494_i++) {
-			String node = t9491_a[t9492_o + t9494_i]!;
+		List<String?> t9357_a = nodes;
+		int t9358_o = 0;
+		int t9359_n = nodes.length;
+		for (int t9360_i = 0; t9360_i < t9359_n; t9360_i++) {
+			String node = t9357_a[t9358_o + t9360_i]!;
 			{
 				g.check.tick();
 				hasChildren |= FlowchartDagre.hasChildren(g, node);
@@ -405,11 +405,11 @@ final class FlowchartDagre {
 		if (!hasChildren) {
 			return;
 		}
-		List<String?> t9495_a = nodes;
-		int t9496_o = 0;
-		int t9497_n = nodes.length;
-		for (int t9498_i = 0; t9498_i < t9497_n; t9498_i++) {
-			String node = t9495_a[t9496_o + t9498_i]!;
+		List<String?> t9361_a = nodes;
+		int t9362_o = 0;
+		int t9363_n = nodes.length;
+		for (int t9364_i = 0; t9364_i < t9363_n; t9364_i++) {
+			String node = t9361_a[t9362_o + t9364_i]!;
 			{
 				g.check.tick();
 				List<FlowchartDagreClusterInfo?> cluster = List<FlowchartDagreClusterInfo?>.filled(1, null);
@@ -426,19 +426,19 @@ final class FlowchartDagre {
 				clusterGraph.rankSep = 50.0;
 				clusterGraph.g.check = this._check;
 				this.copy(node, graph, clusterGraph, node);
-				FlowNode t9499_new = FlowNode();
-				t9499_new.id = node;
-				t9499_new.clusterNode = true;
-				t9499_new.clusterData = cluster[0]!.clusterData;
-				t9499_new.graph = clusterGraph;
-				g.setNode(node, t9499_new);
+				FlowNode t9365_new = FlowNode();
+				t9365_new.id = node;
+				t9365_new.clusterNode = true;
+				t9365_new.clusterData = cluster[0]!.clusterData;
+				t9365_new.graph = clusterGraph;
+				g.setNode(node, t9365_new);
 			}
 		}
-		Int32List t9500_a = g.nodes();
-		int t9501_o = 0;
-		int t9502_n = t9500_a.length;
-		for (int t9503_i = 0; t9503_i < t9502_n; t9503_i++) {
-			int v = t9500_a[t9501_o + t9503_i];
+		Int32List t9366_a = g.nodes();
+		int t9367_o = 0;
+		int t9368_n = t9366_a.length;
+		for (int t9369_i = 0; t9369_i < t9368_n; t9369_i++) {
+			int v = t9366_a[t9367_o + t9369_i];
 			{
 				g.check.tick();
 				FlowNode? clusterNode = null;
@@ -457,10 +457,10 @@ final class FlowchartDagre {
 		if (clusterId != rootId) {
 			nodes.add(clusterId);
 		}
-		List<String> t9507_l = nodes;
-		int t9508_n = t9507_l.length;
-		for (int t9509_i = 0; t9509_i < t9508_n; t9509_i++) {
-			String node = t9507_l[t9509_i];
+		List<String> t9373_l = nodes;
+		int t9374_n = t9373_l.length;
+		for (int t9375_i = 0; t9375_i < t9374_n; t9375_i++) {
+			String node = t9373_l[t9375_i];
 			{
 				g.check.tick();
 				int v = g.nodeHandle(node);
@@ -478,9 +478,9 @@ final class FlowchartDagre {
 					if ((clusterId != rootId) && (node != clusterId)) {
 						n.setParent(nv, n.ensureNode(clusterId));
 					}
-					KeyOrderPairWalker t9510_e = g.nodeEdges(v).getEnumerator();
-					while (t9510_e.moveNext()) {
-						int e = t9510_e.current;
+					KeyOrderPairWalker t9376_e = g.nodeEdges(v).getEnumerator();
+					while (t9376_e.moveNext()) {
+						int e = t9376_e.current;
 						{
 							String ev = g.name(g.edgeV(e));
 							String ew = g.name(g.edgeW(e));
@@ -506,11 +506,11 @@ final class FlowchartDagre {
 	}
 
 	String? findSafeAnchorNode(Graph<FlowNode, FlowEdge> g, String clusterId, String? excludedCluster) {
-		List<String?> t9511_a = FlowchartDagre.childNames(g, clusterId);
-		int t9512_o = 0;
-		int t9513_n = t9511_a.length;
-		for (int t9514_i = 0; t9514_i < t9513_n; t9514_i++) {
-			String child = t9511_a[t9512_o + t9514_i]!;
+		List<String?> t9377_a = FlowchartDagre.childNames(g, clusterId);
+		int t9378_o = 0;
+		int t9379_n = t9377_a.length;
+		for (int t9380_i = 0; t9380_i < t9379_n; t9380_i++) {
+			String child = t9377_a[t9378_o + t9380_i]!;
 			{
 				if ((child == excludedCluster) || this.isDescendant(child, excludedCluster)) {
 					continue;
@@ -527,11 +527,11 @@ final class FlowchartDagre {
 	static List<int> sortNodesByHierarchy(Graph<FlowNode, FlowEdge> g) {
 		List<int> sorter(Graph<FlowNode, FlowEdge> g, Int32List nodes) {
 			List<int> result = List.of(nodes);
-			Int32List t9515_a = nodes;
-			int t9516_o = 0;
-			int t9517_n = nodes.length;
-			for (int t9518_i = 0; t9518_i < t9517_n; t9518_i++) {
-				int v = t9515_a[t9516_o + t9518_i];
+			Int32List t9381_a = nodes;
+			int t9382_o = 0;
+			int t9383_n = nodes.length;
+			for (int t9384_i = 0; t9384_i < t9383_n; t9384_i++) {
+				int v = t9381_a[t9382_o + t9384_i];
 				{
 					listAddRange(result, sorter(g, g.children(v)));
 				}
@@ -547,11 +547,11 @@ final class FlowchartDagre {
 		if (hand != null) {
 			hand!.beginQueue();
 		}
-		Int32List t9519_a = g.nodes();
-		int t9520_o = 0;
-		int t9521_n = t9519_a.length;
-		for (int t9522_i = 0; t9522_i < t9521_n; t9522_i++) {
-			int v = t9519_a[t9520_o + t9522_i];
+		Int32List t9385_a = g.nodes();
+		int t9386_o = 0;
+		int t9387_n = t9385_a.length;
+		for (int t9388_i = 0; t9388_i < t9387_n; t9388_i++) {
+			int v = t9385_a[t9386_o + t9388_i];
 			{
 				g.check.tick();
 				if (!g.hasNodeInt(v)) {
@@ -575,9 +575,9 @@ final class FlowchartDagre {
 					if (hand != null) {
 						hand!.drawQueued();
 					}
-					(FlowchartDrawing, double) t9525_t = this.renderSubgraph(inner!, node!);
-					FlowchartDrawing? drawing = t9525_t.$1;
-					double diff = t9525_t.$2;
+					(FlowchartDrawing, double) t9391_t = this.renderSubgraph(inner!, node!);
+					FlowchartDrawing? drawing = t9391_t.$1;
+					double diff = t9391_t.$2;
 					if (hand != null) {
 						hand!.beginQueue();
 					}
@@ -600,11 +600,11 @@ final class FlowchartDagre {
 		if (hand != null) {
 			hand!.drawQueued();
 		}
-		Int32List t9526_a = g.edges();
-		int t9527_o = 0;
-		int t9528_n = t9526_a.length;
-		for (int t9529_i = 0; t9529_i < t9528_n; t9529_i++) {
-			int e = t9526_a[t9527_o + t9529_i];
+		Int32List t9392_a = g.edges();
+		int t9393_o = 0;
+		int t9394_n = t9392_a.length;
+		for (int t9395_i = 0; t9395_i < t9394_n; t9395_i++) {
+			int e = t9392_a[t9393_o + t9395_i];
 			{
 				g.check.tick();
 				FlowEdge edge = g.edge(e);
@@ -630,11 +630,11 @@ final class FlowchartDagre {
 		List<DagreEdgeInput>? recordedEdges = this._recordInputs ? (<DagreEdgeInput>[]) : null;
 		layout$.LayoutGraph laid = DagreLayout.startLayoutGraph(options, null, this._check, this._scratch = this._scratch ?? (DagreScratch.of()));
 		Int32List handles = Int32List(g.nodeHandleCount);
-		Int32List t9531_a = g.nodes();
-		int t9532_o = 0;
-		int t9533_n = t9531_a.length;
-		for (int t9534_i = 0; t9534_i < t9533_n; t9534_i++) {
-			int v = t9531_a[t9532_o + t9534_i];
+		Int32List t9397_a = g.nodes();
+		int t9398_o = 0;
+		int t9399_n = t9397_a.length;
+		for (int t9400_i = 0; t9400_i < t9399_n; t9400_i++) {
+			int v = t9397_a[t9398_o + t9400_i];
 			{
 				g.check.tick();
 				int parent = g.parent(v);
@@ -649,11 +649,11 @@ final class FlowchartDagre {
 				handles[v] = DagreLayout.addNode(laid, id, parentId, width, height);
 			}
 		}
-		Int32List t9535_a = g.edges();
-		int t9536_o = 0;
-		int t9537_n = t9535_a.length;
-		for (int t9538_i = 0; t9538_i < t9537_n; t9538_i++) {
-			int e = t9535_a[t9536_o + t9538_i];
+		Int32List t9401_a = g.edges();
+		int t9402_o = 0;
+		int t9403_n = t9401_a.length;
+		for (int t9404_i = 0; t9404_i < t9403_n; t9404_i++) {
+			int e = t9401_a[t9402_o + t9404_i];
 			{
 				g.check.tick();
 				FlowEdge edge = g.edge(e);
@@ -668,11 +668,11 @@ final class FlowchartDagre {
 			this._inputs.add(FlowchartDagreRecordedInput.ofIntDagreInput(FlowchartDagre.height(graph), DagreInput(options, recordedNodes!, recordedEdges!)));
 		}
 		DagreLayout.runLayoutGraph(laid);
-		Int32List t9539_a = g.nodes();
-		int t9540_o = 0;
-		int t9541_n = t9539_a.length;
-		for (int t9542_i = 0; t9542_i < t9541_n; t9542_i++) {
-			int v = t9539_a[t9540_o + t9542_i];
+		Int32List t9405_a = g.nodes();
+		int t9406_o = 0;
+		int t9407_n = t9405_a.length;
+		for (int t9408_i = 0; t9408_i < t9407_n; t9408_i++) {
+			int v = t9405_a[t9406_o + t9408_i];
 			{
 				g.check.tick();
 				FlowNode? node = null;
@@ -688,11 +688,11 @@ final class FlowchartDagre {
 				}
 			}
 		}
-		Int32List t9544_a = g.edges();
-		int t9545_o = 0;
-		int t9546_n = t9544_a.length;
-		for (int t9547_i = 0; t9547_i < t9546_n; t9547_i++) {
-			int e = t9544_a[t9545_o + t9547_i];
+		Int32List t9410_a = g.edges();
+		int t9411_o = 0;
+		int t9412_n = t9410_a.length;
+		for (int t9413_i = 0; t9413_i < t9412_n; t9413_i++) {
+			int e = t9410_a[t9411_o + t9413_i];
 			{
 				g.check.tick();
 				FlowEdge edge = g.edge(e);
@@ -705,10 +705,10 @@ final class FlowchartDagre {
 				int capacity = (routedPoints == null) ? 0 : routedPoints!.length;
 				List<PathPoint> points = <PathPoint>[];
 				if (routedPoints != null) {
-					List<PathPoint> t9548_l = routedPoints!;
-					int t9549_n = t9548_l.length;
-					for (int t9550_i = 0; t9550_i < t9549_n; t9550_i++) {
-						PathPoint point = t9548_l[t9550_i];
+					List<PathPoint> t9414_l = routedPoints!;
+					int t9415_n = t9414_l.length;
+					for (int t9416_i = 0; t9416_i < t9415_n; t9416_i++) {
+						PathPoint point = t9414_l[t9416_i];
 						{
 							points.add(point);
 						}
@@ -727,11 +727,11 @@ final class FlowchartDagre {
 	static int height(FlowGraph graph) {
 		Graph<FlowNode, FlowEdge> g = graph.g;
 		int height = 0;
-		Int32List t9551_a = g.nodes();
-		int t9552_o = 0;
-		int t9553_n = t9551_a.length;
-		for (int t9554_i = 0; t9554_i < t9553_n; t9554_i++) {
-			int v = t9551_a[t9552_o + t9554_i];
+		Int32List t9417_a = g.nodes();
+		int t9418_o = 0;
+		int t9419_n = t9417_a.length;
+		for (int t9420_i = 0; t9420_i < t9419_n; t9420_i++) {
+			int v = t9417_a[t9418_o + t9420_i];
 			{
 				g.check.tick();
 				FlowNode? clusterNode = null;
@@ -747,10 +747,10 @@ final class FlowchartDagre {
 	(FlowchartDrawing, double) paintFlowGraphBool(FlowGraph graph, bool top) {
 		Graph<FlowNode, FlowEdge> g = graph.g;
 		FlowchartDrawing drawing = FlowchartDrawing();
-		List<int> t9558_l = FlowchartDagre.sortNodesByHierarchy(g);
-		int t9559_n = t9558_l.length;
-		for (int t9560_i = 0; t9560_i < t9559_n; t9560_i++) {
-			int v = t9558_l[t9560_i];
+		List<int> t9424_l = FlowchartDagre.sortNodesByHierarchy(g);
+		int t9425_n = t9424_l.length;
+		for (int t9426_i = 0; t9426_i < t9425_n; t9426_i++) {
+			int v = t9424_l[t9426_i];
 			{
 				g.check.tick();
 				FlowNode? node = null;
@@ -763,13 +763,13 @@ final class FlowchartDagre {
 					if (dictionaryTryGetValue<String, FlowchartDagreClusterInfo>(this._clusterDb, node!.id, info, null)) {
 						info[0]!.node = node!;
 					}
-					FlowchartNodeDrawing t9562_new = FlowchartNodeDrawing();
-					t9562_new.id = node!.id;
-					t9562_new.domId = node!.id;
-					t9562_new.x = (node!.x + node!.diff) - (node!.width / 2.0);
-					t9562_new.y = (node!.y - (node!.height / 2.0)) - 8.0;
-					t9562_new.subgraph = node!.drawing;
-					drawing.nodes.add(t9562_new);
+					FlowchartNodeDrawing t9428_new = FlowchartNodeDrawing();
+					t9428_new.id = node!.id;
+					t9428_new.domId = node!.id;
+					t9428_new.x = (node!.x + node!.diff) - (node!.width / 2.0);
+					t9428_new.y = (node!.y - (node!.height / 2.0)) - 8.0;
+					t9428_new.subgraph = node!.drawing;
+					drawing.nodes.add(t9428_new);
 				} else if (g.hasChildren(v)) {
 					node!.height += this._titleTotalMargin;
 					drawing.clusters.add(this.insertCluster(node!));
@@ -788,13 +788,13 @@ final class FlowchartDagre {
 			}
 		}
 		double offset = this._titleTotalMargin / 2.0;
-		List<(FlowEdge, String, String)> t9563_l = this.edgesToRender(graph, offset);
-		int t9564_n = t9563_l.length;
-		for (int t9565_i = 0; t9565_i < t9564_n; t9565_i++) {
-			(FlowEdge, String, String) t9566_e = t9563_l[t9565_i];
-			FlowEdge edge = t9566_e.$1;
-			String start = t9566_e.$2;
-			String end = t9566_e.$3;
+		List<(FlowEdge, String, String)> t9429_l = this.edgesToRender(graph, offset);
+		int t9430_n = t9429_l.length;
+		for (int t9431_i = 0; t9431_i < t9430_n; t9431_i++) {
+			(FlowEdge, String, String) t9432_e = t9429_l[t9431_i];
+			FlowEdge edge = t9432_e.$1;
+			String start = t9432_e.$2;
+			String end = t9432_e.$3;
 			{
 				g.check.now();
 				List<PathPoint>? points = null;
@@ -810,11 +810,11 @@ final class FlowchartDagre {
 		}
 		double diff = 0.0;
 		if (!top) {
-			Int32List t9568_a = g.nodes();
-			int t9569_o = 0;
-			int t9570_n = t9568_a.length;
-			for (int t9571_i = 0; t9571_i < t9570_n; t9571_i++) {
-				int v = t9568_a[t9569_o + t9571_i];
+			Int32List t9434_a = g.nodes();
+			int t9435_o = 0;
+			int t9436_n = t9434_a.length;
+			for (int t9437_i = 0; t9437_i < t9436_n; t9437_i++) {
+				int v = t9434_a[t9435_o + t9437_i];
 				{
 					g.check.tick();
 					FlowNode? n = null;
@@ -832,47 +832,47 @@ final class FlowchartDagre {
 		drawing.nodes.add(nodeDrawing);
 		ShapeGeometry? background = null;
 		if ((background = node.background) != null) {
-			FlowchartNodeDrawing t9575_new = FlowchartNodeDrawing();
-			t9575_new.id = "${node.id}-background";
-			t9575_new.domId = "${node.domId}-background";
-			t9575_new.classes = StringTrim.trimEndString("node ${node.classes}");
-			t9575_new.x = nodeDrawing.x;
-			t9575_new.y = nodeDrawing.y;
-			t9575_new.geometry = background!;
-			t9575_new.labels = node.labels;
-			t9575_new.labelGroups = node.labelGroups;
-			t9575_new.nodeStyles = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.backgroundStyles).$1;
-			t9575_new.colorId = nodeDrawing.colorId;
-			t9575_new.isBackground = true;
-			drawing.backgrounds.add(t9575_new);
+			FlowchartNodeDrawing t9441_new = FlowchartNodeDrawing();
+			t9441_new.id = "${node.id}-background";
+			t9441_new.domId = "${node.domId}-background";
+			t9441_new.classes = StringTrim.trimEndString("node ${node.classes}");
+			t9441_new.x = nodeDrawing.x;
+			t9441_new.y = nodeDrawing.y;
+			t9441_new.geometry = background!;
+			t9441_new.labels = node.labels;
+			t9441_new.labelGroups = node.labelGroups;
+			t9441_new.nodeStyles = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.backgroundStyles).$1;
+			t9441_new.colorId = nodeDrawing.colorId;
+			t9441_new.isBackground = true;
+			drawing.backgrounds.add(t9441_new);
 		}
 	}
 
 	FlowchartNodeDrawing nodeDrawing(FlowNode node) {
-		(String, String) t9576_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
-		String? nodeStyles = t9576_t.$1;
-		String? labelStyles = t9576_t.$2;
-		FlowchartNodeDrawing t9577_new = FlowchartNodeDrawing();
-		t9577_new.id = node.id;
-		t9577_new.domId = node.domId;
-		t9577_new.classes = node.isGroup ? "node cluster" : (FlowchartDagre.pictureClasses(node.shape) ?? StringTrim.trimEndString("${this.roughNodeClass(node) ? "rough-node " : "node "}${node.classes}"));
-		t9577_new.x = node.x;
-		t9577_new.y = node.y;
-		t9577_new.geometry = node.geometry;
-		t9577_new.label = node.labelBox;
-		t9577_new.labels = node.labels;
-		t9577_new.labelGroups = node.labelGroups;
-		t9577_new.nodeStyles = nodeStyles!;
-		t9577_new.labelStyles = labelStyles!;
-		String t9578_p;
-		t9577_new.colorId = ((((((t9578_p = node.shape) == "collapsedGroup") || (t9578_p == "classBox")) || (t9578_p == "erBox")) || (t9578_p == "requirementBox")) || (node.usecase != null)) ? this.colorId(node) : null;
-		t9577_new.linked = node.link != null;
-		t9577_new.icon = ((node.vertex == null) ? null : node.vertex!.icon) ?? ((node.usecase == null) ? null : node.usecase!.icon);
-		t9577_new.iconColor = (((node.vertex == null) ? null : node.vertex!.icon) == null) ? null : FlowchartStyles.styleValue(node.cssCompiledStyles, node.cssStyles, "stroke");
-		t9577_new.image = (node.vertex == null) ? null : node.vertex!.image;
-		t9577_new.isGroup = node.isGroup;
-		t9577_new.isDummy = node.isDummy;
-		return t9577_new;
+		(String, String) t9442_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
+		String? nodeStyles = t9442_t.$1;
+		String? labelStyles = t9442_t.$2;
+		FlowchartNodeDrawing t9443_new = FlowchartNodeDrawing();
+		t9443_new.id = node.id;
+		t9443_new.domId = node.domId;
+		t9443_new.classes = node.isGroup ? "node cluster" : (FlowchartDagre.pictureClasses(node.shape) ?? StringTrim.trimEndString("${this.roughNodeClass(node) ? "rough-node " : "node "}${node.classes}"));
+		t9443_new.x = node.x;
+		t9443_new.y = node.y;
+		t9443_new.geometry = node.geometry;
+		t9443_new.label = node.labelBox;
+		t9443_new.labels = node.labels;
+		t9443_new.labelGroups = node.labelGroups;
+		t9443_new.nodeStyles = nodeStyles!;
+		t9443_new.labelStyles = labelStyles!;
+		String t9444_p;
+		t9443_new.colorId = ((((((t9444_p = node.shape) == "collapsedGroup") || (t9444_p == "classBox")) || (t9444_p == "erBox")) || (t9444_p == "requirementBox")) || (node.usecase != null)) ? this.colorId(node) : null;
+		t9443_new.linked = node.link != null;
+		t9443_new.icon = ((node.vertex == null) ? null : node.vertex!.icon) ?? ((node.usecase == null) ? null : node.usecase!.icon);
+		t9443_new.iconColor = (((node.vertex == null) ? null : node.vertex!.icon) == null) ? null : FlowchartStyles.styleValue(node.cssCompiledStyles, node.cssStyles, "stroke");
+		t9443_new.image = (node.vertex == null) ? null : node.vertex!.image;
+		t9443_new.isGroup = node.isGroup;
+		t9443_new.isDummy = node.isDummy;
+		return t9443_new;
 	}
 
 	static String? pictureClasses(String shape) {
@@ -880,8 +880,8 @@ final class FlowchartDagre {
 	}
 
 	bool roughNodeClass(FlowNode node) {
-		String t9579_p;
-		return (this._measure.handDrawn != null) && (!((((((((((t9579_p = node.shape) == "stateStart") || (t9579_p == "stateEnd")) || (t9579_p == "rectWithTitle")) || (t9579_p == "labelRect")) || (t9579_p == "icon")) || (t9579_p == "iconCircle")) || (t9579_p == "iconRounded")) || (t9579_p == "iconSquare")) || (t9579_p == "imageSquare")));
+		String t9445_p;
+		return (this._measure.handDrawn != null) && (!((((((((((t9445_p = node.shape) == "stateStart") || (t9445_p == "stateEnd")) || (t9445_p == "rectWithTitle")) || (t9445_p == "labelRect")) || (t9445_p == "icon")) || (t9445_p == "iconCircle")) || (t9445_p == "iconRounded")) || (t9445_p == "iconSquare")) || (t9445_p == "imageSquare")));
 	}
 
 	FlowchartEdgeDrawing skipIntersectEdge(FlowEdge edge) {
@@ -897,18 +897,18 @@ final class FlowchartDagre {
 	}
 
 	FlowchartClusterDrawing insertCluster(FlowNode node) {
-		String t9580_s;
-		return this.roughen(((t9580_s = node.shape) == "roundedWithTitle") ? this.roundedWithTitle(node) : ((t9580_s == "divider") ? this.untitledCluster(node, "divider") : ((t9580_s == "noteGroup") ? this.untitledCluster(node, "noteGroup") : ((t9580_s == "flowGroup") ? this.flowGroup(node) : ((t9580_s == "usecaseSystemBoundary") ? this.usecaseBoundary(node) : this.rectCluster(node))))), node);
+		String t9446_s;
+		return this.roughen(((t9446_s = node.shape) == "roundedWithTitle") ? this.roundedWithTitle(node) : ((t9446_s == "divider") ? this.untitledCluster(node, "divider") : ((t9446_s == "noteGroup") ? this.untitledCluster(node, "noteGroup") : ((t9446_s == "flowGroup") ? this.flowGroup(node) : ((t9446_s == "usecaseSystemBoundary") ? this.usecaseBoundary(node) : this.rectCluster(node))))), node);
 	}
 
 	FlowchartClusterDrawing roughen(FlowchartClusterDrawing cluster, FlowNode node) {
 		ShapeElement frame(String? cls, RoughDrawable drawable) {
-			ShapeElement t9581_new = ShapeElement();
-			t9581_new.kind = 2;
-			t9581_new.rough = true;
-			t9581_new.class_ = cls;
-			t9581_new.drawable = drawable;
-			return t9581_new;
+			ShapeElement t9447_new = ShapeElement();
+			t9447_new.kind = 2;
+			t9447_new.rough = true;
+			t9447_new.class_ = cls;
+			t9447_new.drawable = drawable;
+			return t9447_new;
 		}
 		String fill(String? color) => color ?? "\u0000undefined";
 		HandDrawn? hand = null;
@@ -920,19 +920,19 @@ final class FlowchartDagre {
 		double y = cluster.y;
 		double width = cluster.width;
 		double height = cluster.height;
-		String t9583_s = cluster.shape;
-		(double, double)? t9585_p;
-		SwimlaneBand? t9587_p;
-		SwimlaneBand? t9588_p;
-		if (t9583_s == "rect") {
-			ShapeRough t9584_new = ShapeRough();
-			t9584_new.roughness = 0.7;
-			t9584_new.fill = fill(hand!.theme("clusterBkg"));
-			t9584_new.stroke = hand!.theme("clusterBorder");
-			t9584_new.fillWeight = 3.0;
-			RoughOptions rect = over(t9584_new);
+		String t9449_s = cluster.shape;
+		(double, double)? t9451_p;
+		SwimlaneBand? t9453_p;
+		SwimlaneBand? t9454_p;
+		if (t9449_s == "rect") {
+			ShapeRough t9450_new = ShapeRough();
+			t9450_new.roughness = 0.7;
+			t9450_new.fill = fill(hand!.theme("clusterBkg"));
+			t9450_new.stroke = hand!.theme("clusterBorder");
+			t9450_new.fillWeight = 3.0;
+			RoughOptions rect = over(t9450_new);
 			cluster.rough = <ShapeElement>[frame(null, RoughGenerator.path(ShapePaths.roundedRect(x, y, width, height, 0.0), rect))];
-		} else if ((t9583_s == "roundedWithTitle") && ((t9585_p = cluster.inner) != null)) {
+		} else if ((t9449_s == "roundedWithTitle") && ((t9451_p = cluster.inner) != null)) {
 			String? nodeBorder = hand!.theme("nodeBorder");
 			RoughOptions outer = hand!.defaults().copy();
 			outer.roughness = 0.7;
@@ -945,8 +945,8 @@ final class FlowchartDagre {
 			body.fillStyle = alt ? "hachure" : "solid";
 			body.stroke = nodeBorder ?? "#000";
 			RoughDrawable outerDrawn = RoughGenerator.path(ShapePaths.roundedRect(x, y, width, height, 10.0), outer);
-			cluster.rough = <ShapeElement>[frame("outer", outerDrawn), frame("inner", RoughGenerator.rectangle(x, t9585_p!.$1, width, t9585_p!.$2, body))];
-		} else if (t9583_s == "divider") {
+			cluster.rough = <ShapeElement>[frame("outer", outerDrawn), frame("inner", RoughGenerator.rectangle(x, t9451_p!.$1, width, t9451_p!.$2, body))];
+		} else if (t9449_s == "divider") {
 			RoughOptions divider = hand!.defaults().copy();
 			divider.fill = hand!.theme("altBackground") ?? "#efefef";
 			divider.fillStyle = "solid";
@@ -954,29 +954,29 @@ final class FlowchartDagre {
 			divider.strokeLineDash = <double>[5.0];
 			divider.stroke = hand!.theme("nodeBorder") ?? "#000";
 			cluster.rough = <ShapeElement>[frame("divider", RoughGenerator.rectangle(x, y, width, height, divider))];
-		} else if (t9583_s == "flowGroup") {
-			ShapeRough t9586_new = ShapeRough();
-			t9586_new.roughness = 0.7;
-			t9586_new.fill = "none";
-			t9586_new.stroke = hand!.theme("flowContainerStroke") ?? hand!.theme("secondaryBorderColor");
-			t9586_new.strokeWidth = 0.75;
-			t9586_new.fillWeight = 0.0;
-			RoughOptions flow = over(t9586_new);
+		} else if (t9449_s == "flowGroup") {
+			ShapeRough t9452_new = ShapeRough();
+			t9452_new.roughness = 0.7;
+			t9452_new.fill = "none";
+			t9452_new.stroke = hand!.theme("flowContainerStroke") ?? hand!.theme("secondaryBorderColor");
+			t9452_new.strokeWidth = 0.75;
+			t9452_new.fillWeight = 0.0;
+			RoughOptions flow = over(t9452_new);
 			cluster.rough = <ShapeElement>[frame(null, RoughGenerator.path(ShapePaths.roundedRect(x, y, width, height, 10.0), flow))];
-		} else if ((t9583_s == "swimlane") && (((t9587_p = cluster.laneTitle) != null) && ((t9588_p = cluster.laneBody) != null))) {
+		} else if ((t9449_s == "swimlane") && (((t9453_p = cluster.laneTitle) != null) && ((t9454_p = cluster.laneBody) != null))) {
 			String? border = hand!.theme("clusterBorder");
-			ShapeRough t9589_new = ShapeRough();
-			t9589_new.roughness = 0.7;
-			t9589_new.fill = fill(hand!.theme("clusterBkg"));
-			t9589_new.stroke = border;
-			t9589_new.fillWeight = cluster.labelTurned ? null : 3.0;
-			RoughOptions titleOptions = over(t9589_new);
-			RoughDrawable titleDrawn = RoughGenerator.rectangle(t9587_p!.x, t9587_p!.y, t9587_p!.width, t9587_p!.height, titleOptions);
-			ShapeRough t9590_new = ShapeRough();
-			t9590_new.roughness = 0.7;
-			t9590_new.fill = "none";
-			t9590_new.stroke = border;
-			RoughDrawable bodyDrawn = RoughGenerator.rectangle(t9588_p!.x, t9588_p!.y, t9588_p!.width, t9588_p!.height, over(t9590_new));
+			ShapeRough t9455_new = ShapeRough();
+			t9455_new.roughness = 0.7;
+			t9455_new.fill = fill(hand!.theme("clusterBkg"));
+			t9455_new.stroke = border;
+			t9455_new.fillWeight = cluster.labelTurned ? null : 3.0;
+			RoughOptions titleOptions = over(t9455_new);
+			RoughDrawable titleDrawn = RoughGenerator.rectangle(t9453_p!.x, t9453_p!.y, t9453_p!.width, t9453_p!.height, titleOptions);
+			ShapeRough t9456_new = ShapeRough();
+			t9456_new.roughness = 0.7;
+			t9456_new.fill = "none";
+			t9456_new.stroke = border;
+			RoughDrawable bodyDrawn = RoughGenerator.rectangle(t9454_p!.x, t9454_p!.y, t9454_p!.width, t9454_p!.height, over(t9456_new));
 			cluster.rough = <ShapeElement>[frame("swimlane-body", bodyDrawn), frame("swimlane-title", titleDrawn)];
 		}
 		return cluster;
@@ -988,9 +988,9 @@ final class FlowchartDagre {
 		double width = narrow ? (label.width + node.padding) : node.width;
 		node.diff = narrow ? (((width - node.width) / 2.0) - node.padding) : (-node.padding);
 		double height = node.height;
-		(String, String) t9591_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
-		String? nodeStyles = t9591_t.$1;
-		String? labelStyles = t9591_t.$2;
+		(String, String) t9457_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
+		String? nodeStyles = t9457_t.$1;
+		String? labelStyles = t9457_t.$2;
 		FlowchartClusterDrawing cluster = FlowchartClusterDrawing();
 		cluster.id = node.id;
 		cluster.domId = node.id;
@@ -1022,9 +1022,9 @@ final class FlowchartDagre {
 		double y = node.y - (height / 2.0);
 		double tabWidth = package_ ? math.min(width, math.max(80.0, label.width + 20.0)) : 0.0;
 		node.diff = (node.width <= (label.width + node.padding)) ? (((width - node.width) / 2.0) - node.padding) : (-node.padding);
-		(String, String) t9592_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
-		String? nodeStyles = t9592_t.$1;
-		String? labelStyles = t9592_t.$2;
+		(String, String) t9458_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
+		String? nodeStyles = t9458_t.$1;
+		String? labelStyles = t9458_t.$2;
 		FlowchartClusterDrawing cluster = FlowchartClusterDrawing();
 		cluster.id = node.id;
 		cluster.domId = node.domId;
@@ -1070,9 +1070,9 @@ final class FlowchartDagre {
 			labelX = 0.0;
 			labelY = 0.0;
 		}
-		(String, String) t9593_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
-		String? nodeStyles = t9593_t.$1;
-		String? labelStyles = t9593_t.$2;
+		(String, String) t9459_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
+		String? nodeStyles = t9459_t.$1;
+		String? labelStyles = t9459_t.$2;
 		FlowchartClusterDrawing cluster = FlowchartClusterDrawing();
 		cluster.id = node.id;
 		cluster.domId = node.domId;
@@ -1099,9 +1099,9 @@ final class FlowchartDagre {
 		if (shape == "divider") {
 			node.diff = -node.padding;
 		}
-		(String, String) t9594_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
-		String? nodeStyles = t9594_t.$1;
-		String? labelStyles = t9594_t.$2;
+		(String, String) t9460_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
+		String? nodeStyles = t9460_t.$1;
+		String? labelStyles = t9460_t.$2;
 		FlowchartClusterDrawing cluster = FlowchartClusterDrawing();
 		cluster.id = node.id;
 		cluster.domId = node.domId;
@@ -1136,9 +1136,9 @@ final class FlowchartDagre {
 			labelX = 0.0;
 			labelY = 0.0;
 		}
-		(String, String) t9595_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
-		String? nodeStyles = t9595_t.$1;
-		String? labelStyles = t9595_t.$2;
+		(String, String) t9461_t = FlowchartStyles.nodeStyles(node.cssCompiledStyles, node.cssStyles);
+		String? nodeStyles = t9461_t.$1;
+		String? labelStyles = t9461_t.$2;
 		FlowchartClusterDrawing cluster = FlowchartClusterDrawing();
 		cluster.id = node.id;
 		cluster.domId = node.id;
@@ -1163,11 +1163,11 @@ final class FlowchartDagre {
 		Graph<FlowNode, FlowEdge> g = graph.g;
 		Map<String, List<(FlowEdge, String, String)>> groups = <String, List<(FlowEdge, String, String)>>{};
 		List<(FlowEdge, String, String)> result = <(FlowEdge, String, String)>[];
-		Int32List t9596_a = g.edges();
-		int t9597_o = 0;
-		int t9598_n = t9596_a.length;
-		for (int t9599_i = 0; t9599_i < t9598_n; t9599_i++) {
-			int e = t9596_a[t9597_o + t9599_i];
+		Int32List t9462_a = g.edges();
+		int t9463_o = 0;
+		int t9464_n = t9462_a.length;
+		for (int t9465_i = 0; t9465_i < t9464_n; t9465_i++) {
+			int e = t9462_a[t9463_o + t9465_i];
 			{
 				g.check.tick();
 				FlowEdge edge = g.edge(e);
@@ -1203,9 +1203,9 @@ final class FlowchartDagre {
 				}
 				String side = FlowchartDagre.selfLoopSide(g, node!, segments, original.start, graph.rankDir);
 				List<PathPoint> points = FlowchartDagre.selfLoopPoints(node!, side, yOffset, middle!.width);
-				(double, double) t9601_t = FlowchartDagre.selfLoopLabelPosition(node!, points, side, yOffset, middle!.width, middle!.height);
-				double lx = t9601_t.$1;
-				double ly = t9601_t.$2;
+				(double, double) t9467_t = FlowchartDagre.selfLoopLabelPosition(node!, points, side, yOffset, middle!.width, middle!.height);
+				double lx = t9467_t.$1;
+				double ly = t9467_t.$2;
 				FlowEdge merged = original.clone();
 				merged.points = points;
 				merged.x = lx;
@@ -1232,12 +1232,12 @@ final class FlowchartDagre {
 	static String selfLoopSide(Graph<FlowNode, FlowEdge> g, FlowNode node, List<(FlowEdge, String, String)> segments, String nodeId, String rankDir) {
 		List<PathPoint> hints = <PathPoint>[];
 		List<String> dummies = <String>[];
-		List<(FlowEdge, String, String)> t9602_l = segments;
-		int t9603_n = t9602_l.length;
-		for (int t9604_i = 0; t9604_i < t9603_n; t9604_i++) {
-			(FlowEdge, String, String) t9605_e = t9602_l[t9604_i];
-			String start = t9605_e.$2;
-			String end = t9605_e.$3;
+		List<(FlowEdge, String, String)> t9468_l = segments;
+		int t9469_n = t9468_l.length;
+		for (int t9470_i = 0; t9470_i < t9469_n; t9470_i++) {
+			(FlowEdge, String, String) t9471_e = t9468_l[t9470_i];
+			String start = t9471_e.$2;
+			String end = t9471_e.$3;
 			{
 				if ((start! != nodeId) && (!dummies.contains(start!))) {
 					dummies.add(start!);
@@ -1247,10 +1247,10 @@ final class FlowchartDagre {
 				}
 			}
 		}
-		List<String> t9606_l = dummies;
-		int t9607_n = t9606_l.length;
-		for (int t9608_i = 0; t9608_i < t9607_n; t9608_i++) {
-			String id = t9606_l[t9608_i];
+		List<String> t9472_l = dummies;
+		int t9473_n = t9472_l.length;
+		for (int t9474_i = 0; t9474_i < t9473_n; t9474_i++) {
+			String id = t9472_l[t9474_i];
 			{
 				FlowNode? dummy = null;
 				if ((((dummy = g.nodeOrDefault(g.nodeHandle(id))) != null) && (!dummy!.x.isNaN)) && (!dummy!.y.isNaN)) {
@@ -1259,11 +1259,11 @@ final class FlowchartDagre {
 			}
 		}
 		if (hints.length == 0) {
-			List<(FlowEdge, String, String)> t9610_l = segments;
-			int t9611_n = t9610_l.length;
-			for (int t9612_i = 0; t9612_i < t9611_n; t9612_i++) {
-				(FlowEdge, String, String) t9613_e = t9610_l[t9612_i];
-				FlowEdge edge = t9613_e.$1;
+			List<(FlowEdge, String, String)> t9476_l = segments;
+			int t9477_n = t9476_l.length;
+			for (int t9478_i = 0; t9478_i < t9477_n; t9478_i++) {
+				(FlowEdge, String, String) t9479_e = t9476_l[t9478_i];
+				FlowEdge edge = t9479_e.$1;
 				{
 					listAddRange(hints, edge!.points ?? (<PathPoint>[]));
 				}
@@ -1274,10 +1274,10 @@ final class FlowchartDagre {
 		}
 		double cx = 0.0;
 		double cy = 0.0;
-		List<PathPoint> t9614_l = hints;
-		int t9615_n = t9614_l.length;
-		for (int t9616_i = 0; t9616_i < t9615_n; t9616_i++) {
-			PathPoint point = t9614_l[t9616_i];
+		List<PathPoint> t9480_l = hints;
+		int t9481_n = t9480_l.length;
+		for (int t9482_i = 0; t9482_i < t9481_n; t9482_i++) {
+			PathPoint point = t9480_l[t9482_i];
 			{
 				cx += point.x / (hints.length.toDouble());
 				cy += point.y / (hints.length.toDouble());
@@ -1353,10 +1353,10 @@ final class FlowchartDagre {
 	}
 
 	static String? firstStroke(List<String> styles) {
-		List<String> t9618_l = styles;
-		int t9619_n = t9618_l.length;
-		for (int t9620_i = 0; t9620_i < t9619_n; t9620_i++) {
-			String style = t9618_l[t9620_i];
+		List<String> t9484_l = styles;
+		int t9485_n = t9484_l.length;
+		for (int t9486_i = 0; t9486_i < t9485_n; t9486_i++) {
+			String style = t9484_l[t9486_i];
 			{
 				if (style.startsWith("stroke:")) {
 					return style;
@@ -1436,41 +1436,41 @@ final class FlowchartDagre {
 			labelY = edge.y + (updatedMid.y - originalMid.y);
 		}
 		FlowEdgeStep? step = null;
-		FlowchartEdgeDrawing t9626_new = FlowchartEdgeDrawing();
-		t9626_new.id = edge.id;
-		t9626_new.index = edge.index;
-		t9626_new.start = edge.start;
-		t9626_new.end = edge.end;
-		t9626_new.pathData = drawn;
-		t9626_new.pathBounds = (drawn.length > 0) ? PathBounds.measureString(drawn) : ShapeBounds.none;
-		t9626_new.classes = classes;
-		t9626_new.markerStart = markerStart;
-		t9626_new.markerEnd = markerEnd;
-		t9626_new.coloredMarkers = colored;
-		t9626_new.pathStyle = pathStyle;
-		t9626_new.labelStyles = FlowchartStyles.concatEach(edge.styles, ";", "");
-		t9626_new.invisible = edge.stroke == 3;
-		t9626_new.thick = edge.stroke == 1;
-		t9626_new.label = edge.labelBox;
-		t9626_new.labelX = labelX;
-		t9626_new.labelY = labelY + (this._titleTotalMargin / 2.0);
-		t9626_new.terminals = this.terminalLabels(edge, changed ? points : original);
-		t9626_new.dataPoints = dataPoints.cast<PathPoint>();
-		FlowEdgeStep? t9627_p;
-		t9626_new.linePoints = (((t9627_p = edge.step) != null) && (t9627_p!.showNumber == true)) ? EdgePath.lineData(List<PathPoint?>.of(points, growable: false), 0, points.length, curve) : (<PathPoint>[]);
-		t9626_new.step = ((step = edge.step) != null) ? this.stepMarks(step!, data, strokeColor ?? this._measure.lineColor) : null;
-		t9626_new.strokePaint = FlowchartDagre.paintString(strokeColor ?? this._measure.lineColor);
-		return t9626_new;
+		FlowchartEdgeDrawing t9492_new = FlowchartEdgeDrawing();
+		t9492_new.id = edge.id;
+		t9492_new.index = edge.index;
+		t9492_new.start = edge.start;
+		t9492_new.end = edge.end;
+		t9492_new.pathData = drawn;
+		t9492_new.pathBounds = (drawn.length > 0) ? PathBounds.measureString(drawn) : ShapeBounds.none;
+		t9492_new.classes = classes;
+		t9492_new.markerStart = markerStart;
+		t9492_new.markerEnd = markerEnd;
+		t9492_new.coloredMarkers = colored;
+		t9492_new.pathStyle = pathStyle;
+		t9492_new.labelStyles = FlowchartStyles.concatEach(edge.styles, ";", "");
+		t9492_new.invisible = edge.stroke == 3;
+		t9492_new.thick = edge.stroke == 1;
+		t9492_new.label = edge.labelBox;
+		t9492_new.labelX = labelX;
+		t9492_new.labelY = labelY + (this._titleTotalMargin / 2.0);
+		t9492_new.terminals = this.terminalLabels(edge, changed ? points : original);
+		t9492_new.dataPoints = dataPoints.cast<PathPoint>();
+		FlowEdgeStep? t9493_p;
+		t9492_new.linePoints = (((t9493_p = edge.step) != null) && (t9493_p!.showNumber == true)) ? EdgePath.lineData(List<PathPoint?>.of(points, growable: false), 0, points.length, curve) : (<PathPoint>[]);
+		t9492_new.step = ((step = edge.step) != null) ? this.stepMarks(step!, data, strokeColor ?? this._measure.lineColor) : null;
+		t9492_new.strokePaint = FlowchartDagre.paintString(strokeColor ?? this._measure.lineColor);
+		return t9492_new;
 	}
 
 	FlowchartEdgeStep stepMarks(FlowEdgeStep step, String pathData, String? color) {
 		String? paint = FlowchartDagre.paintString(color);
 		String badgeFill = paint ?? "#333333";
-		FlowchartEdgeStep t9630_new = FlowchartEdgeStep(step.step, ((step.step - 1).toDouble()) * step.duration, step.duration, ((math.max(step.count, step.step) - 1).toDouble()) * step.duration, pathData, paint, step.showNumber);
-		t9630_new.badgeFill = badgeFill;
-		t9630_new.badgeText = FlowchartStepBadges.textColor(badgeFill, this._measure.badgeTextColors);
-		t9630_new.count = math.max(step.count, step.step);
-		return t9630_new;
+		FlowchartEdgeStep t9496_new = FlowchartEdgeStep(step.step, ((step.step - 1).toDouble()) * step.duration, step.duration, ((math.max(step.count, step.step) - 1).toDouble()) * step.duration, pathData, paint, step.showNumber);
+		t9496_new.badgeFill = badgeFill;
+		t9496_new.badgeText = FlowchartStepBadges.textColor(badgeFill, this._measure.badgeTextColors);
+		t9496_new.count = math.max(step.count, step.step);
+		return t9496_new;
 	}
 
 	static String? paintString(String? color) {
@@ -1493,16 +1493,16 @@ final class FlowchartDagre {
 			Map<String, PathPoint>? centers = edge.terminalLabelCenters;
 			List<PathPoint?> center = List<PathPoint?>.filled(1, null);
 			if ((centers != null) && (dictionaryTryGetValue<String, PathPoint>(centers!, key, center, PathPoint()))) {
-				double t9631_d = center[0]!.x;
-				double t9632_d = center[0]!.y;
-				x = t9631_d;
-				y = t9632_d;
+				double t9497_d = center[0]!.x;
+				double t9498_d = center[0]!.y;
+				x = t9497_d;
+				y = t9498_d;
 			} else if (path.length > 0) {
 				PathPoint at = FlowchartDagre.terminalLabelPosition((((arrowType ?? "").isEmpty) ? 0 : 10).toDouble(), position, path);
-				double t9633_d = at.x;
-				double t9634_d = at.y;
-				x = t9633_d;
-				y = t9634_d;
+				double t9499_d = at.x;
+				double t9500_d = at.y;
+				x = t9499_d;
+				y = t9500_d;
 			}
 			labels.add(FlowchartTerminalLabel(box, x, y));
 		}
@@ -1534,20 +1534,20 @@ final class FlowchartDagre {
 		for (int i = 0; i < color.length; i++) {
 			chars_[i] = CharIsAscii.isAsciiLetterOrDigit(color.codeUnitAt(i)) ? color.codeUnitAt(i) : 95;
 		}
-		ArrowMarker? t9635_p;
-		ColoredMarker marker = ColoredMarker(markerId!, "${markerId!}_${String.fromCharCodes(chars_, 0, chars_.length)}", paint, ((t9635_p = EdgeMarkers.findArrowType(arrowType)) != null) && (t9635_p!.fill == true));
+		ArrowMarker? t9501_p;
+		ColoredMarker marker = ColoredMarker(markerId!, "${markerId!}_${String.fromCharCodes(chars_, 0, chars_.length)}", paint, ((t9501_p = EdgeMarkers.findArrowType(arrowType)) != null) && (t9501_p!.fill == true));
 		colored.add(marker);
 		return marker.id;
 	}
 
 	String? colorId(FlowNode node) {
-		int? t9637_p = null;
-		return ((this._measure.colorSlots > 0) && ((t9637_p = node.colorIndex) != null)) ? "color-${(t9637_p!.remainder(this._measure.colorSlots)).toString()}" : null;
+		int? t9503_p = null;
+		return ((this._measure.colorSlots > 0) && ((t9503_p = node.colorIndex) != null)) ? "color-${(t9503_p!.remainder(this._measure.colorSlots)).toString()}" : null;
 	}
 
 	static String strokeClasses(FlowEdge edge) {
-		int t9638_s;
-		return "${((t9638_s = edge.stroke) == 1) ? "edge-thickness-thick" : ((t9638_s == 3) ? "edge-thickness-invisible" : "edge-thickness-normal")}${(edge.pattern == "dashed") ? " edge-pattern-dashed" : (((edge.pattern == "dotted") || (edge.stroke == 2)) ? " edge-pattern-dotted" : " edge-pattern-solid")}";
+		int t9504_s;
+		return "${((t9504_s = edge.stroke) == 1) ? "edge-thickness-thick" : ((t9504_s == 3) ? "edge-thickness-invisible" : "edge-thickness-normal")}${(edge.pattern == "dashed") ? " edge-pattern-dashed" : (((edge.pattern == "dotted") || (edge.stroke == 2)) ? " edge-pattern-dotted" : " edge-pattern-solid")}";
 	}
 
 	static bool hasIntersect(FlowNode node) {
@@ -1588,8 +1588,8 @@ final class FlowchartDagre {
 		PathPoint candidateLast = FlowchartDagre.intersect(head, lastInner);
 		PathPoint before = (inner.length >= 2) ? inner[inner.length - 2] : points[0];
 		PathPoint newLast = FlowchartDagre.dockFinalPoint(originalLast, lastInner, before, candidateLast);
-		double? t9640_p;
-		double pullBack = (((t9640_p = MarkerOffsets.lineOffset(arrowTypeEnd)) != null) && t9640_p!.isFinite) ? t9640_p! : 0.0;
+		double? t9506_p;
+		double pullBack = (((t9506_p = MarkerOffsets.lineOffset(arrowTypeEnd)) != null) && t9506_p!.isFinite) ? t9506_p! : 0.0;
 		PathPoint? finalPoint = FlowchartDagre.finalDockPoint(originalLast, lastInner, newLast, pullBack);
 		bool firstIsDuplicate = ((newFirst.x - firstInner.x).abs() < 0.5) && ((newFirst.y - firstInner.y).abs() < 0.5);
 		List<PathPoint> result = <PathPoint>[];
@@ -1609,9 +1609,9 @@ final class FlowchartDagre {
 		if (wasOrthogonal && (!keepsArrivalAxis)) {
 			return originalLast;
 		}
-		(PathPoint, PathPoint) t9641_t = FlowchartDagre.coincides(originalLast, lastInner) ? (lastInner, before) : (originalLast, lastInner);
-		PathPoint heading = t9641_t.$1;
-		PathPoint from = t9641_t.$2;
+		(PathPoint, PathPoint) t9507_t = FlowchartDagre.coincides(originalLast, lastInner) ? (lastInner, before) : (originalLast, lastInner);
+		PathPoint heading = t9507_t.$1;
+		PathPoint from = t9507_t.$2;
 		if ((((heading.x - from.x) * (candidate.x - lastInner.x)) + ((heading.y - from.y) * (candidate.y - lastInner.y))) < 0.0) {
 			return lastInner;
 		}
@@ -1682,10 +1682,10 @@ final class FlowchartDagre {
 		}
 		PathPoint lastOutside = input[0];
 		bool isInside = false;
-		List<PathPoint> t9642_l = input;
-		int t9643_n = t9642_l.length;
-		for (int t9644_i = 0; t9644_i < t9643_n; t9644_i++) {
-			PathPoint point = t9642_l[t9644_i];
+		List<PathPoint> t9508_l = input;
+		int t9509_n = t9508_l.length;
+		for (int t9510_i = 0; t9510_i < t9509_n; t9510_i++) {
+			PathPoint point = t9508_l[t9510_i];
 			{
 				if ((!FlowchartDagre.outsideNode(boundary, point)) && (!isInside)) {
 					PathPoint inter = FlowchartDagre.intersection(boundary, lastOutside, point);
@@ -1753,7 +1753,7 @@ final class FlowchartDagre {
 	}
 
 	static bool isLabelCoordinateInPath(PathPoint point, String data) {
-		int t9645_b = data.length;
+		int t9511_b = data.length;
 		StringBuffer rounded = StringBuffer();
 		int i = 0;
 		while (i < data.length) {

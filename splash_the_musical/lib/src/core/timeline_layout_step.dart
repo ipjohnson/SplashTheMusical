@@ -21,9 +21,9 @@ abstract final class TimelineLayoutStep {
 		MermaidValue? number = null;
 		MermaidValue? text = null;
 		MermaidValue? text_2 = null;
-		double t15756_p;
-		int t15759_p;
-		return ((((number = value) != null) && (number!.kind == 2)) && (((t15756_p = number!.number) >= 1.0) && (t15756_p <= 1000.0))) ? (number!.number.toInt()) : (((((text = value) != null) && (text!.kind == 3)) && (StringTrim.trimString(text!.string) == "bold")) ? 700 : (((((text_2 = value) != null) && (text_2!.kind == 3)) && (IntParse.tryParseStringIntOutInt(StringTrim.trimString(text_2!.string), 0, weight) && (((t15759_p = weight[0]) >= 1) && (t15759_p <= 1000)))) ? weight[0] : 400));
+		double t15925_p;
+		int t15928_p;
+		return ((((number = value) != null) && (number!.kind == 2)) && (((t15925_p = number!.number) >= 1.0) && (t15925_p <= 1000.0))) ? (number!.number.toInt()) : (((((text = value) != null) && (text!.kind == 3)) && (StringTrim.trimString(text!.string) == "bold")) ? 700 : (((((text_2 = value) != null) && (text_2!.kind == 3)) && (IntParse.tryParseStringIntOutInt(StringTrim.trimString(text_2!.string), 0, weight) && (((t15928_p = weight[0]) >= 1) && (t15928_p <= 1000)))) ? weight[0] : 400));
 	}
 
 	static MermaidValue? themeValue(MermaidConfig config, String name) {
@@ -43,13 +43,13 @@ abstract final class TimelineLayoutStep {
 		if (text == null) {
 			return null;
 		}
-		Uint16List t15764_a = chars(text!);
-		int t15765_p = CharSpan.trimCharSpan(t15764_a, 0, text!.length);
-		int t15766_o = t15765_p ~/ 67108864;
-		int t15767_n = t15765_p % 67108864;
-		Uint16List span_a = t15764_a;
-		int span_o = t15766_o;
-		int span_n = t15767_n;
+		Uint16List t15933_a = chars(text!);
+		int t15934_p = CharSpan.trimCharSpan(t15933_a, 0, text!.length);
+		int t15935_o = t15934_p ~/ 67108864;
+		int t15936_n = t15934_p % 67108864;
+		Uint16List span_a = t15933_a;
+		int span_o = t15935_o;
+		int span_n = t15936_n;
 		int end = 0;
 		while ((end < span_n) && (CharIsAscii.isAsciiDigit(span_a[span_o + end]) || (span_a[span_o + end] == 46))) {
 			end++;

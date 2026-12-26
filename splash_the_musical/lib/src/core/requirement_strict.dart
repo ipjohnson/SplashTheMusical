@@ -6,27 +6,27 @@ abstract final class RequirementStrict {
 
 	static RequirementDocument strip(RequirementDocument document, StrictStyler styler) {
 		RequirementDocument copy = document.copyPreambleTo<RequirementDocument>(RequirementDocument());
-		List<RequirementStatement> t14375_l = document.statements;
-		int t14376_n = t14375_l.length;
-		for (int t14377_i = 0; t14377_i < t14376_n; t14377_i++) {
-			RequirementStatement statement = t14375_l[t14377_i];
+		List<RequirementStatement> t14544_l = document.statements;
+		int t14545_n = t14544_l.length;
+		for (int t14546_i = 0; t14546_i < t14545_n; t14546_i++) {
+			RequirementStatement statement = t14544_l[t14546_i];
 			{
 				RequirementClassDefinition? definition = null;
 				RequirementStyle? style = null;
 				RequirementClassAssignment? assignment = null;
 				RequirementDefinition? requirement = null;
 				RequirementElement? element = null;
-				RequirementStatement t14378_s = statement;
-				if ((definition = t14378_s is RequirementClassDefinition ? t14378_s as RequirementClassDefinition : null) != null) {
+				RequirementStatement t14547_s = statement;
+				if ((definition = t14547_s is RequirementClassDefinition ? t14547_s as RequirementClassDefinition : null) != null) {
 					styler.drop("classDef ${StringJoin.joinCharIEnumerable(44, definition!.names)}");
-				} else if ((style = t14378_s is RequirementStyle ? t14378_s as RequirementStyle : null) != null) {
+				} else if ((style = t14547_s is RequirementStyle ? t14547_s as RequirementStyle : null) != null) {
 					styler.drop("style on ${StringJoin.joinCharIEnumerable(44, style!.ids)}");
-				} else if ((assignment = t14378_s is RequirementClassAssignment ? t14378_s as RequirementClassAssignment : null) != null) {
+				} else if ((assignment = t14547_s is RequirementClassAssignment ? t14547_s as RequirementClassAssignment : null) != null) {
 					List<String> classes = styler.classes(assignment!.classes, StringJoin.joinCharIEnumerable(44, assignment!.ids))!;
 					if (classes.length > 0) {
 						copy.statements.add((identical(classes, assignment!.classes)) ? assignment! : (RequirementClassAssignment(assignment!.ids, classes)));
 					}
-				} else if ((requirement = t14378_s is RequirementDefinition ? t14378_s as RequirementDefinition : null) != null) {
+				} else if ((requirement = t14547_s is RequirementDefinition ? t14547_s as RequirementDefinition : null) != null) {
 					List<String>? requirementClasses = styler.classes(requirement!.classes, requirement!.name);
 					if (identical(requirementClasses, requirement!.classes)) {
 						copy.statements.add(requirement!);
@@ -39,7 +39,7 @@ abstract final class RequirementStrict {
 						styledRequirement.classes = requirementClasses;
 						copy.statements.add(styledRequirement);
 					}
-				} else if ((element = t14378_s is RequirementElement ? t14378_s as RequirementElement : null) != null) {
+				} else if ((element = t14547_s is RequirementElement ? t14547_s as RequirementElement : null) != null) {
 					List<String>? elementClasses = styler.classes(element!.classes, element!.name);
 					if (identical(elementClasses, element!.classes)) {
 						copy.statements.add(element!);

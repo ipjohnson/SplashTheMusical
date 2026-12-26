@@ -48,11 +48,11 @@ final class PooledBufferWriter {
 			int size = math.min(this._buffer.length - this._written, value_n);
 			this._buffer.setRange(this._written, this._written + size, value_a, value_o);
 			this._written += size;
-			int t21067_o = value_o + size;
-			int t21068_n = value_n - size;
+			int t22013_o = value_o + size;
+			int t22014_n = value_n - size;
 			value_a = value_a;
-			value_o = t21067_o;
-			value_n = t21068_n;
+			value_o = t22013_o;
+			value_n = t22014_n;
 			if (value_n == 0) {
 				return;
 			}

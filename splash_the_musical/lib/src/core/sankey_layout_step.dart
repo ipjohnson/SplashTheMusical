@@ -36,10 +36,10 @@ abstract final class SankeyLayoutStep {
 		for (int i = 0; i < nodes.length; i++) {
 			nodes[i] = graph.addNode();
 		}
-		List<SankeyDbLink> t14438_l = db.links;
-		int t14439_n = t14438_l.length;
-		for (int t14440_i = 0; t14440_i < t14439_n; t14440_i++) {
-			SankeyDbLink link = t14438_l[t14440_i];
+		List<SankeyDbLink> t14607_l = db.links;
+		int t14608_n = t14607_l.length;
+		for (int t14609_i = 0; t14609_i < t14608_n; t14609_i++) {
+			SankeyDbLink link = t14607_l[t14609_i];
 			{
 				graph.addLink(nodes[link.source]!, nodes[link.target]!, link.value);
 			}
@@ -49,13 +49,13 @@ abstract final class SankeyLayoutStep {
 		options.y1 = height;
 		options.nodeWidth = sankey.nodeWidth ?? 10.0;
 		options.nodePadding = (sankey.nodePadding ?? 12.0) + (showValues ? 15.0 : 0.0);
-		String? t14441_s;
-		options.align = ((t14441_s = sankey.nodeAlignment) == "left") ? 1 : ((t14441_s == "right") ? 2 : ((t14441_s == "center") ? 3 : 0));
+		String? t14610_s;
+		options.align = ((t14610_s = sankey.nodeAlignment) == "left") ? 1 : ((t14610_s == "right") ? 2 : ((t14610_s == "center") ? 3 : 0));
 		try {
 			layout$.SankeyLayout.run(graph, options, context.layoutCheck());
-		} catch (t14442_e) {
-			if (t14442_e is SankeyException) {
-				SankeyException e = t14442_e;
+		} catch (t14611_e) {
+			if (t14611_e is SankeyException) {
+				SankeyException e = t14611_e;
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, e.message, 0, 0));
 			} else {
 				rethrow;
@@ -133,51 +133,51 @@ abstract final class SankeyLayoutStep {
 			links[i] = SankeyLinkDrawing(source, target, gradientId, x0, x1, startColor, endColor, path.toString(), stroke, math.max(1.0, link.width), box);
 		}
 		SankeyLayoutStepBounds bounds = SankeyLayoutStepBounds();
-		List<SankeyNodeDrawing?> t14443_a = nodeDrawings;
-		int t14444_o = 0;
-		int t14445_n = nodeDrawings.length;
-		for (int t14446_i = 0; t14446_i < t14445_n; t14446_i++) {
-			SankeyNodeDrawing node = t14443_a[t14444_o + t14446_i]!;
+		List<SankeyNodeDrawing?> t14612_a = nodeDrawings;
+		int t14613_o = 0;
+		int t14614_n = nodeDrawings.length;
+		for (int t14615_i = 0; t14615_i < t14614_n; t14615_i++) {
+			SankeyNodeDrawing node = t14612_a[t14613_o + t14615_i]!;
 			{
 				bounds.add(node.x0, node.y0, node.x1, node.y1);
 			}
 		}
-		List<SankeyLabelDrawing?> t14447_a = labels;
-		int t14448_o = 0;
-		int t14449_n = labels.length;
-		for (int t14450_i = 0; t14450_i < t14449_n; t14450_i++) {
-			SankeyLabelDrawing label = t14447_a[t14448_o + t14450_i]!;
+		List<SankeyLabelDrawing?> t14616_a = labels;
+		int t14617_o = 0;
+		int t14618_n = labels.length;
+		for (int t14619_i = 0; t14619_i < t14618_n; t14619_i++) {
+			SankeyLabelDrawing label = t14616_a[t14617_o + t14619_i]!;
 			{
 				bounds.add(label.box.x, label.box.y, label.box.x + label.box.width, label.box.y + label.box.height);
 			}
 		}
-		List<SankeyLinkDrawing?> t14451_a = links;
-		int t14452_o = 0;
-		int t14453_n = links.length;
-		for (int t14454_i = 0; t14454_i < t14453_n; t14454_i++) {
-			SankeyLinkDrawing link = t14451_a[t14452_o + t14454_i]!;
+		List<SankeyLinkDrawing?> t14620_a = links;
+		int t14621_o = 0;
+		int t14622_n = links.length;
+		for (int t14623_i = 0; t14623_i < t14622_n; t14623_i++) {
+			SankeyLinkDrawing link = t14620_a[t14621_o + t14623_i]!;
 			{
 				bounds.add(link.box.x, link.box.y, link.box.x + link.box.width, link.box.y + link.box.height);
 			}
 		}
 		SvgViewBox viewBox = bounds.empty ? (SvgViewBox.ofDoubleDoubleDoubleDouble(0.0, 0.0, 0.0, 0.0)) : (SvgViewBox.ofDoubleDoubleDoubleDouble(bounds.MinX, bounds.MinY, bounds.MaxX - bounds.MinX, bounds.MaxY - bounds.MinY));
-		SankeyLayout t14455_new = SankeyLayout(viewBox.width, (sankey.useMaxWidth ?? false) ? null : viewBox.height);
-		t14455_new.viewBox = viewBox;
-		t14455_new.nodes = nodeDrawings.cast<SankeyNodeDrawing>();
-		t14455_new.labels = labels.cast<SankeyLabelDrawing>();
-		t14455_new.outlined = outlined;
-		t14455_new.labelDy = showValues ? "0em" : "0.35em";
-		t14455_new.links = links.cast<SankeyLinkDrawing>();
-		return t14455_new;
+		SankeyLayout t14624_new = SankeyLayout(viewBox.width, (sankey.useMaxWidth ?? false) ? null : viewBox.height);
+		t14624_new.viewBox = viewBox;
+		t14624_new.nodes = nodeDrawings.cast<SankeyNodeDrawing>();
+		t14624_new.labels = labels.cast<SankeyLabelDrawing>();
+		t14624_new.outlined = outlined;
+		t14624_new.labelDy = showValues ? "0em" : "0.35em";
+		t14624_new.links = links.cast<SankeyLinkDrawing>();
+		return t14624_new;
 	}
 
 	static int centralLayer(SankeyGraph graph) {
 		double maxValue = 0.0;
 		int layer = 0;
-		List<SankeyNode> t14456_l = graph.nodes;
-		int t14457_n = t14456_l.length;
-		for (int t14458_i = 0; t14458_i < t14457_n; t14458_i++) {
-			SankeyNode node = t14456_l[t14458_i];
+		List<SankeyNode> t14625_l = graph.nodes;
+		int t14626_n = t14625_l.length;
+		for (int t14627_i = 0; t14627_i < t14626_n; t14627_i++) {
+			SankeyNode node = t14625_l[t14627_i];
 			{
 				if (node.value > maxValue) {
 					maxValue = node.value;

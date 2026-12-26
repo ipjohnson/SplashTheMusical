@@ -42,8 +42,8 @@ abstract final class StringIgnoreCase {
 			int x = text.codeUnitAt(at + i);
 			int y = value.codeUnitAt(i);
 			if ((((i + 1) < value.length) && StringIgnoreCase.isPair(x, text.codeUnitAt((at + i) + 1))) && StringIgnoreCase.isPair(y, value.codeUnitAt(i + 1))) {
-				int t22117_b = at + i;
-				if (InvariantCase.toUpperInvariantString(text.substring(t22117_b, t22117_b + 2)) != InvariantCase.toUpperInvariantString(value.substring(i, i + 2))) {
+				int t23122_b = at + i;
+				if (InvariantCase.toUpperInvariantString(text.substring(t23122_b, t23122_b + 2)) != InvariantCase.toUpperInvariantString(value.substring(i, i + 2))) {
 					return false;
 				}
 				i++;

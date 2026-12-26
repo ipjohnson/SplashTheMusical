@@ -3,59 +3,47 @@
 part of '../../core.dart';
 
 abstract final class UsecaseJson {
-	static final SearchValues HexDigits = SearchValues(chars("0123456789ABCDEFabcdef"), 0, 22);
 
 	static String? check(Uint16List json_a, int json_o, int json_n, ResourceGuard guard) {
-		UsecaseJsonReader reader = UsecaseJsonReader.ofCharSpanResourceGuardBool(json_a, json_o, json_n, guard.copy(), false);
-		return reader.readDocument(List<Object?>.filled(1, null)) ? null : "Invalid JSON at position ${reader.at}";
+		List<JsonProblem?> problem = List<JsonProblem?>.filled(1, null);
+		return JsonReader.validate(json_a, json_o, json_n, guard, problem) ? null : "Invalid JSON at position ${problem[0]!.offset}";
 	}
 
 	static List<UsecaseJsonRow> rows(String json) {
-		UsecaseJsonReader reader = UsecaseJsonReader.ofCharSpanResourceGuardBool(chars(json), 0, json.length, ResourceGuard.startCharSpanResourceLimits(chars(json), 0, json.length, ResourceLimits.unlimited), true);
-		List<Object?> value = List<Object?>.filled(1, null);
-		if (!reader.readDocument(value)) {
-			throw StateError("The JSON of a usecase json statement is invalid.");
-		}
+		JsonNode value = JsonReader.readCharSpanListResourceLimitsCheckpointIntInt(chars(json), 0, json.length, <JsonProblem>[], ResourceLimits.unlimited, Checkpoint(), 1, 1) ?? (throw StateError("The JSON of a usecase json statement is invalid."));
 		List<UsecaseJsonRow> rows = <UsecaseJsonRow>[];
-		UsecaseJson.visit(value[0]!, "", rows);
+		UsecaseJson.visit(value, "", rows);
 		return rows;
 	}
 
-	static void visit(Object? value, String path, List<UsecaseJsonRow> rows) {
-		UsecaseJsonJsonArray? array = null;
-		UsecaseJsonJsonArray? array_2 = null;
-		UsecaseJsonJsonArray? array_3 = null;
-		UsecaseJsonJsonObject? json = null;
-		UsecaseJsonJsonObject? json_2 = null;
-		Object? t16598_s = value;
-		if (((array = t16598_s is UsecaseJsonJsonArray ? t16598_s as UsecaseJsonJsonArray : null) != null) && (array!.items.length == 0)) {
+	static void visit(JsonNode value, String path, List<UsecaseJsonRow> rows) {
+		int t16767_s = value.kind;
+		if ((t16767_s == 4) && (value.items.length == 0)) {
 			rows.add(UsecaseJsonRow.ofStringString(path, "[]"));
 			return;
-		} else if (((array_2 = t16598_s is UsecaseJsonJsonArray ? t16598_s as UsecaseJsonJsonArray : null) != null) && array_2!.items.every((Object? item) => (!(item is UsecaseJsonJsonArray)) && (!(item is UsecaseJsonJsonObject)))) {
-			for (int i = 0; i < array_2!.items.length; i++) {
-				rows.add(UsecaseJsonRow.ofStringString((i == 0) ? path : "", UsecaseJson.display(array_2!.items[i])));
+		} else if ((t16767_s == 4) && UsecaseJson.allScalars(value.items)) {
+			for (int i = 0; i < value.items.length; i++) {
+				rows.add(UsecaseJsonRow.ofStringString((i == 0) ? path : "", UsecaseJson.display(value.items[i])));
 			}
 			return;
-		} else if ((array_3 = t16598_s is UsecaseJsonJsonArray ? t16598_s as UsecaseJsonJsonArray : null) != null) {
-			for (int i = 0; i < array_3!.items.length; i++) {
-				UsecaseJson.visit(array_3!.items[i], "${path}[${i}]", rows);
+		} else if (t16767_s == 4) {
+			for (int i = 0; i < value.items.length; i++) {
+				UsecaseJson.visit(value.items[i], "${path}[${i}]", rows);
 			}
 			return;
-		} else if (((json = t16598_s is UsecaseJsonJsonObject ? t16598_s as UsecaseJsonJsonObject : null) != null) && (json!.members.length == 0)) {
+		} else if ((t16767_s == 5) && (value.members.length == 0)) {
 			rows.add(UsecaseJsonRow.ofStringString(path, "{}"));
 			return;
-		} else if ((json_2 = t16598_s is UsecaseJsonJsonObject ? t16598_s as UsecaseJsonJsonObject : null) != null) {
-			List<(String, Object?)> members = json_2!.members;
+		} else if (t16767_s == 5) {
 			Set<String> visited = <String>{};
-			List<(String, Object?)> t16599_l = members;
-			int t16600_n = t16599_l.length;
-			for (int t16601_i = 0; t16601_i < t16600_n; t16601_i++) {
-				(String, Object?) pair = t16599_l[t16601_i];
+			List<JsonMember> t16768_l = value.members;
+			int t16769_n = t16768_l.length;
+			for (int t16770_i = 0; t16770_i < t16769_n; t16770_i++) {
+				JsonMember member = t16768_l[t16770_i];
 				{
-					String key = pair.$1;
+					String key = member.key;
 					if (visited.add(key)) {
-						int last = ListMembers.findLastIndex<(String, Object?)>(members, ((String, Object?) m) => m.$1 == key);
-						UsecaseJson.visit((last == (-1)) ? null : members[last].$2, (path.length > 0) ? "${path}.${key}" : key, rows);
+						UsecaseJson.visit(value.get(key)!, (path.length > 0) ? "${path}.${key}" : key, rows);
 					}
 				}
 			}
@@ -66,7 +54,23 @@ abstract final class UsecaseJson {
 		}
 	}
 
-	static String display(Object? value) {
-		return (value == null) ? "null" : ((value is bool) ? ((value as bool) ? "true" : "false") : ((value is double) ? JsNumber.toString_(value as double) : (value! as String)));
+	static bool allScalars(List<JsonNode> items) {
+		List<JsonNode> t16771_l = items;
+		int t16772_n = t16771_l.length;
+		for (int t16773_i = 0; t16773_i < t16772_n; t16773_i++) {
+			JsonNode item = t16771_l[t16773_i];
+			{
+				int t16774_p;
+				if (((t16774_p = item.kind) == 4) || (t16774_p == 5)) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	static String display(JsonNode value) {
+		int t16775_s;
+		return ((t16775_s = value.kind) == 0) ? "null" : ((t16775_s == 1) ? (value.boolean_ ? "true" : "false") : ((t16775_s == 2) ? JsNumber.toString_(value.number) : value.text!));
 	}
 }

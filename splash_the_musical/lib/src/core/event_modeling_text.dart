@@ -9,28 +9,28 @@ abstract final class EventModelingText {
 		if (document == null) {
 			throw ArgumentError("ArgumentNullException: document");
 		}
-		List<EventModelingFrame> t9332_l = document.frames;
-		int t9333_n = t9332_l.length;
-		for (int t9334_i = 0; t9334_i < t9333_n; t9334_i++) {
-			EventModelingFrame frame = t9332_l[t9334_i];
+		List<EventModelingFrame> t9198_l = document.frames;
+		int t9199_n = t9198_l.length;
+		for (int t9200_i = 0; t9200_i < t9199_n; t9200_i++) {
+			EventModelingFrame frame = t9198_l[t9200_i];
 			{
-				(String, bool)? t9335_p;
-				if ((t9335_p = EventModelingText.dataText(document, frame)) == null) {
+				(String, bool)? t9201_p;
+				if ((t9201_p = EventModelingText.dataText(document, frame)) == null) {
 					continue;
 				}
-				if (!EventModelingText.hasBreak(t9335_p!.$1)) {
-					List<String?> t9336_a = t9335_p!.$1.split(String.fromCharCode(32));
-					int t9337_o = 0;
-					int t9338_n = t9336_a.length;
-					for (int t9339_i = 0; t9339_i < t9338_n; t9339_i++) {
-						String word = t9336_a[t9337_o + t9339_i]!;
+				if (!EventModelingText.hasBreak(t9201_p!.$1)) {
+					List<String?> t9202_a = t9201_p!.$1.split(String.fromCharCode(32));
+					int t9203_o = 0;
+					int t9204_n = t9202_a.length;
+					for (int t9205_i = 0; t9205_i < t9204_n; t9205_i++) {
+						String word = t9202_a[t9203_o + t9205_i]!;
 						{
 							if (EventModelingText.isBlank(chars(word), 0, word.length)) {
 								return true;
 							}
 						}
 					}
-				} else if (EventModelingText.hasBlankLine(t9335_p!.$1, t9335_p!.$2)) {
+				} else if (EventModelingText.hasBlankLine(t9201_p!.$1, t9201_p!.$2)) {
 					return true;
 				}
 			}
@@ -104,11 +104,11 @@ abstract final class EventModelingText {
 		if (text_n == 0) {
 			return false;
 		}
-		Uint16List t9344_a = text_a;
-		int t9345_o = text_o;
-		int t9346_n = text_n;
-		for (int t9347_i = 0; t9347_i < t9346_n; t9347_i++) {
-			int c = t9344_a[t9345_o + t9347_i];
+		Uint16List t9210_a = text_a;
+		int t9211_o = text_o;
+		int t9212_n = text_n;
+		for (int t9213_i = 0; t9213_i < t9212_n; t9213_i++) {
+			int c = t9210_a[t9211_o + t9213_i];
 			{
 				if (!(((c == 9) || (c == 10)) || (c == 13))) {
 					return false;

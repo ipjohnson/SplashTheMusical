@@ -3,7 +3,7 @@
 part of '../../core.dart';
 
 final class FlowchartBuilder {
-	final FlowchartDocument _document = FlowchartDocument.of();
+	final FlowchartDocument _document = FlowchartDocument();
 	final Map<String, FlowchartNode> _nodes = <String, FlowchartNode>{};
 	final Map<String, FlowchartEdge> _edges = <String, FlowchartEdge>{};
 	final Map<String, FlowchartSubgraph> _subgraphs = <String, FlowchartSubgraph>{};
@@ -52,10 +52,10 @@ final class FlowchartBuilder {
 		bool userDefined = (!((id ?? "").isEmpty)) && (!this._edges.containsKey(id!));
 		if (!userDefined) {
 			int existing = 0;
-			List<FlowchartEdge> t9385_l = this._document.edges;
-			int t9386_n = t9385_l.length;
-			for (int t9387_i = 0; t9387_i < t9386_n; t9387_i++) {
-				FlowchartEdge edge = t9385_l[t9387_i];
+			List<FlowchartEdge> t9251_l = this._document.edges;
+			int t9252_n = t9251_l.length;
+			for (int t9253_i = 0; t9253_i < t9252_n; t9253_i++) {
+				FlowchartEdge edge = t9251_l[t9253_i];
 				{
 					if ((edge.start == start) && (edge.end == end)) {
 						existing++;
@@ -98,10 +98,10 @@ final class FlowchartBuilder {
 		List<String> list = List.of(members);
 		List<String> nested = <String>[];
 		Set<String> distinct = <String>{};
-		List<String> t9388_l = list;
-		int t9389_n = t9388_l.length;
-		for (int t9390_i = 0; t9390_i < t9389_n; t9390_i++) {
-			String member = t9388_l[t9390_i];
+		List<String> t9254_l = list;
+		int t9255_n = t9254_l.length;
+		for (int t9256_i = 0; t9256_i < t9255_n; t9256_i++) {
+			String member = t9254_l[t9256_i];
 			{
 				if ((this._subgraphs.containsKey(member) && (!this._nodes.containsKey(member))) && distinct.add(member)) {
 					nested.add(member);
@@ -114,10 +114,10 @@ final class FlowchartBuilder {
 		FlowchartSubgraph subgraph = FlowchartSubgraph(id, title);
 		subgraph.labelType = FlowchartBuilder.labelTypeOf(title);
 		Set<String> seen = <String>{};
-		List<String> t9391_l = list;
-		int t9392_n = t9391_l.length;
-		for (int t9393_i = 0; t9393_i < t9392_n; t9393_i++) {
-			String member = t9391_l[t9393_i];
+		List<String> t9257_l = list;
+		int t9258_n = t9257_l.length;
+		for (int t9259_i = 0; t9259_i < t9258_n; t9259_i++) {
+			String member = t9257_l[t9259_i];
 			{
 				if (!this._subgraphs.containsKey(member)) {
 					this.addNode(member);
@@ -127,10 +127,10 @@ final class FlowchartBuilder {
 				}
 			}
 		}
-		List<String> t9394_l = subgraph.nodes;
-		int t9395_n = t9394_l.length;
-		for (int t9396_i = 0; t9396_i < t9395_n; t9396_i++) {
-			String member = t9394_l[t9396_i];
+		List<String> t9260_l = subgraph.nodes;
+		int t9261_n = t9260_l.length;
+		for (int t9262_i = 0; t9262_i < t9261_n; t9262_i++) {
+			String member = t9260_l[t9262_i];
 			{
 				this._held.add(member);
 			}
@@ -158,10 +158,10 @@ final class FlowchartBuilder {
 			dictionaryAdd(this._classes, id, definition[0]!);
 			this._document.classes.add(definition[0]!);
 		}
-		List<String> t9397_l = styles;
-		int t9398_n = t9397_l.length;
-		for (int t9399_i = 0; t9399_i < t9398_n; t9399_i++) {
-			String style = t9397_l[t9399_i];
+		List<String> t9263_l = styles;
+		int t9264_n = t9263_l.length;
+		for (int t9265_i = 0; t9265_i < t9264_n; t9265_i++) {
+			String style = t9263_l[t9265_i];
 			{
 				FlowchartBuilder.checkStyle(style, "styles");
 				if (style.contains("color")) {
@@ -207,10 +207,10 @@ final class FlowchartBuilder {
 			throw ArgumentError("ArgumentNullException: styles");
 		}
 		FlowchartNode node = this.addNode(id);
-		List<String> t9400_l = styles;
-		int t9401_n = t9400_l.length;
-		for (int t9402_i = 0; t9402_i < t9401_n; t9402_i++) {
-			String style = t9400_l[t9402_i];
+		List<String> t9266_l = styles;
+		int t9267_n = t9266_l.length;
+		for (int t9268_i = 0; t9268_i < t9267_n; t9268_i++) {
+			String style = t9266_l[t9268_i];
 			{
 				FlowchartBuilder.checkStyle(style, "styles");
 				if (style.contains(String.fromCharCode(44))) {

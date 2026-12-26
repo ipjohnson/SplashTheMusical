@@ -10,16 +10,16 @@ abstract final class FocusLowering {
 		FocusChange litFn(TimeSpan at, AnimationValue Function(AnimationStatesTimeline) value) {
 			List<AnimationElement> focused = <AnimationElement>[];
 			bool close = false;
-			List<(AnimationElement, AnimationStatesTimeline)> t5421_l = lines;
-			int t5422_n = t5421_l.length;
-			for (int t5423_i = 0; t5423_i < t5422_n; t5423_i++) {
-				(AnimationElement, AnimationStatesTimeline) t5424_e = t5421_l[t5423_i];
-				AnimationElement element = t5424_e.$1;
-				AnimationStatesTimeline line = t5424_e.$2;
+			List<(AnimationElement, AnimationStatesTimeline)> t5446_l = lines;
+			int t5447_n = t5446_l.length;
+			for (int t5448_i = 0; t5448_i < t5447_n; t5448_i++) {
+				(AnimationElement, AnimationStatesTimeline) t5449_e = t5446_l[t5448_i];
+				AnimationElement element = t5449_e.$1;
+				AnimationStatesTimeline line = t5449_e.$2;
 				{
 					AnimationFocus? focus = null;
-					AnimationValue t5425_p;
-					if ((focus = ((t5425_p = value(line!)) is AnimationFocus) ? (t5425_p as AnimationFocus?) : null) != null) {
+					AnimationValue t5450_p;
+					if ((focus = ((t5450_p = value(line!)) is AnimationFocus) ? (t5450_p as AnimationFocus?) : null) != null) {
 						focused.add(element);
 						close |= focus!.close;
 					}
@@ -28,38 +28,38 @@ abstract final class FocusLowering {
 			List<AnimationElement> lit = List.of(focused);
 			if ((scope != null) && (focused.length > 0)) {
 				Set<String> ends = <String>{};
-				List<ScopeElement> t5426_l = scope!.elements;
-				int t5427_n = t5426_l.length;
-				for (int t5428_i = 0; t5428_i < t5427_n; t5428_i++) {
-					ScopeElement element = t5426_l[t5428_i];
+				List<ScopeElement> t5451_l = scope!.elements;
+				int t5452_n = t5451_l.length;
+				for (int t5453_i = 0; t5453_i < t5452_n; t5453_i++) {
+					ScopeElement element = t5451_l[t5453_i];
 					{
-						if ((ListMembers.findIndex<AnimationElement>(focused, (AnimationElement t5429_e) => t5429_e == element.element) >= 0) && (element.sourceId != null)) {
+						if ((ListMembers.findIndex<AnimationElement>(focused, (AnimationElement t5454_e) => t5454_e == element.element) >= 0) && (element.sourceId != null)) {
 							ends.add(element.sourceId!);
 						}
 					}
 				}
-				List<ScopeElement> t5430_l = scope!.elements;
-				int t5431_n = t5430_l.length;
-				for (int t5432_i = 0; t5432_i < t5431_n; t5432_i++) {
-					ScopeElement element = t5430_l[t5432_i];
+				List<ScopeElement> t5455_l = scope!.elements;
+				int t5456_n = t5455_l.length;
+				for (int t5457_i = 0; t5457_i < t5456_n; t5457_i++) {
+					ScopeElement element = t5455_l[t5457_i];
 					{
 						if ((element.from == null) || (element.to == null)) {
 							continue;
 						}
-						if (ListMembers.findIndex<AnimationElement>(focused, (AnimationElement t5433_e) => t5433_e == element.element) >= 0) {
-							List<String?> t5434_a = <String?>[element.from!, element.to!];
-							int t5435_o = 0;
-							int t5436_n = t5434_a.length;
-							for (int t5437_i = 0; t5437_i < t5436_n; t5437_i++) {
-								String end = t5434_a[t5435_o + t5437_i]!;
+						if (ListMembers.findIndex<AnimationElement>(focused, (AnimationElement t5458_e) => t5458_e == element.element) >= 0) {
+							List<String?> t5459_a = <String?>[element.from!, element.to!];
+							int t5460_o = 0;
+							int t5461_n = t5459_a.length;
+							for (int t5462_i = 0; t5462_i < t5461_n; t5462_i++) {
+								String end = t5459_a[t5460_o + t5462_i]!;
 								{
 									ScopeElement? found = null;
-									if (((found = scope!.find(end)) != null) && (!(ListMembers.findIndex<AnimationElement>(lit, (AnimationElement t5439_e) => t5439_e == found!.element) >= 0))) {
+									if (((found = scope!.find(end)) != null) && (!(ListMembers.findIndex<AnimationElement>(lit, (AnimationElement t5464_e) => t5464_e == found!.element) >= 0))) {
 										lit.add(found!.element);
 									}
 								}
 							}
-						} else if ((ends.contains(element.from!) && ends.contains(element.to!)) && (!(ListMembers.findIndex<AnimationElement>(lit, (AnimationElement t5440_e) => t5440_e == element.element) >= 0))) {
+						} else if ((ends.contains(element.from!) && ends.contains(element.to!)) && (!(ListMembers.findIndex<AnimationElement>(lit, (AnimationElement t5465_e) => t5465_e == element.element) >= 0))) {
 							lit.add(element.element);
 						}
 					}
@@ -69,17 +69,17 @@ abstract final class FocusLowering {
 		}
 		List<TimeSpan> times = <TimeSpan>[];
 		Set<TimeSpan> seen = <TimeSpan>{};
-		List<(AnimationElement, AnimationStatesTimeline)> t5441_l = lines;
-		int t5442_n = t5441_l.length;
-		for (int t5443_i = 0; t5443_i < t5442_n; t5443_i++) {
-			(AnimationElement, AnimationStatesTimeline) t5444_e = t5441_l[t5443_i];
-			AnimationStatesTimeline line = t5444_e.$2;
+		List<(AnimationElement, AnimationStatesTimeline)> t5466_l = lines;
+		int t5467_n = t5466_l.length;
+		for (int t5468_i = 0; t5468_i < t5467_n; t5468_i++) {
+			(AnimationElement, AnimationStatesTimeline) t5469_e = t5466_l[t5468_i];
+			AnimationStatesTimeline line = t5469_e.$2;
 			{
-				List<(TimeSpan, AnimationValue)> t5445_l = line!.changes;
-				int t5446_n = t5445_l.length;
-				for (int t5447_i = 0; t5447_i < t5446_n; t5447_i++) {
-					(TimeSpan, AnimationValue) t5448_e = t5445_l[t5447_i];
-					TimeSpan at = t5448_e.$1;
+				List<(TimeSpan, AnimationValue)> t5470_l = line!.changes;
+				int t5471_n = t5470_l.length;
+				for (int t5472_i = 0; t5472_i < t5471_n; t5472_i++) {
+					(TimeSpan, AnimationValue) t5473_e = t5470_l[t5472_i];
+					TimeSpan at = t5473_e.$1;
 					{
 						if (TimeSpan.lessThan(at, duration) && seen.add(at)) {
 							times.add(at);
@@ -88,12 +88,12 @@ abstract final class FocusLowering {
 				}
 			}
 		}
-		times.sort((TimeSpan t5449_a, TimeSpan t5450_b) => t5449_a.compareTo(t5450_b));
+		times.sort((TimeSpan t5474_a, TimeSpan t5475_b) => t5474_a.compareTo(t5475_b));
 		List<FocusChange> changes = <FocusChange>[litFn(TimeSpan.zero, (AnimationStatesTimeline l) => l.initial)];
-		List<TimeSpan> t5451_l = times;
-		int t5452_n = t5451_l.length;
-		for (int t5453_i = 0; t5453_i < t5452_n; t5453_i++) {
-			TimeSpan time = t5451_l[t5453_i];
+		List<TimeSpan> t5476_l = times;
+		int t5477_n = t5476_l.length;
+		for (int t5478_i = 0; t5478_i < t5477_n; t5478_i++) {
+			TimeSpan time = t5476_l[t5478_i];
 			{
 				FocusChange change = litFn(time, (AnimationStatesTimeline l) => l.at(TimeSpan.addition(time, TimeSpan.fromTicks(1))));
 				FocusChange last = changes[changes.length - 1];
@@ -106,14 +106,14 @@ abstract final class FocusLowering {
 	}
 
 	static List<AnimationTrack> dim(List<AnimationTrack> tracks, List<FocusChange> focus, AnimationScope scope, List<StateOverlay> overlays, TimeSpan duration) {
-		List<ScopeElement> t5454_l = scope.elements;
-		int t5455_n = t5454_l.length;
-		for (int t5456_i = 0; t5456_i < t5455_n; t5456_i++) {
-			ScopeElement scoped = t5454_l[t5456_i];
+		List<ScopeElement> t5479_l = scope.elements;
+		int t5480_n = t5479_l.length;
+		for (int t5481_i = 0; t5481_i < t5480_n; t5481_i++) {
+			ScopeElement scoped = t5479_l[t5481_i];
 			{
 				AnimationElement element = scoped.element;
-				int t5457_p;
-				if ((((t5457_p = element.kind) == 6) || (t5457_p == 7)) || (scope.stateOfFrame(element) != null)) {
+				int t5482_p;
+				if ((((t5482_p = element.kind) == 6) || (t5482_p == 7)) || (scope.stateOfFrame(element) != null)) {
 					continue;
 				}
 				List<(TimeSpan, double)>? dims = FocusLowering.factors(focus, element, duration);
@@ -121,10 +121,10 @@ abstract final class FocusLowering {
 					continue;
 				}
 				tracks = FocusLowering.merge(tracks, element, dims!);
-				List<StateOverlay> t5458_l = overlays;
-				int t5459_n = t5458_l.length;
-				for (int t5460_i = 0; t5460_i < t5459_n; t5460_i++) {
-					StateOverlay overlay = t5458_l[t5460_i];
+				List<StateOverlay> t5483_l = overlays;
+				int t5484_n = t5483_l.length;
+				for (int t5485_i = 0; t5485_i < t5484_n; t5485_i++) {
+					StateOverlay overlay = t5483_l[t5485_i];
 					{
 						if (overlay.onElement && (overlay.owner == element)) {
 							tracks = FocusLowering.merge(tracks, AnimationElement.ofStringAnimationElementKind(overlay.id, 5), dims!);
@@ -137,10 +137,10 @@ abstract final class FocusLowering {
 	}
 
 	static List<AnimationTrack> light(List<AnimationTrack> tracks, List<FocusChange> focus, AnimationScope scope, List<StateOverlay> overlays, TimeSpan duration) {
-		List<ScopeElement> t5461_l = scope.regions;
-		int t5462_n = t5461_l.length;
-		for (int t5463_i = 0; t5463_i < t5462_n; t5463_i++) {
-			ScopeElement region = t5461_l[t5463_i];
+		List<ScopeElement> t5486_l = scope.regions;
+		int t5487_n = t5486_l.length;
+		for (int t5488_i = 0; t5488_i < t5487_n; t5488_i++) {
+			ScopeElement region = t5486_l[t5488_i];
 			{
 				AnimationElement element = region.element;
 				List<(TimeSpan, double)>? keys = null;
@@ -148,44 +148,44 @@ abstract final class FocusLowering {
 					continue;
 				}
 				StateOverlay overlay = StateOverlay("${element.id}~region", element, 14);
-				List<FocusChange> t5465_l = focus;
-				int t5466_n = t5465_l.length;
-				for (int t5467_i = 0; t5467_i < t5466_n; t5467_i++) {
-					FocusChange change = t5465_l[t5467_i];
+				List<FocusChange> t5490_l = focus;
+				int t5491_n = t5490_l.length;
+				for (int t5492_i = 0; t5492_i < t5491_n; t5492_i++) {
+					FocusChange change = t5490_l[t5492_i];
 					{
 						overlay.changes.add((change.at, FocusLowering.holds(change.lit, element)));
 					}
 				}
 				overlays.add(overlay);
 				List<AnimationKeyframe> frames = <AnimationKeyframe>[];
-				List<(TimeSpan, double)> t5468_l = keys!;
-				int t5469_n = t5468_l.length;
-				for (int t5470_i = 0; t5470_i < t5469_n; t5470_i++) {
-					(TimeSpan, double) t5471_e = t5468_l[t5470_i];
-					TimeSpan at = t5471_e.$1;
-					double factor = t5471_e.$2;
+				List<(TimeSpan, double)> t5493_l = keys!;
+				int t5494_n = t5493_l.length;
+				for (int t5495_i = 0; t5495_i < t5494_n; t5495_i++) {
+					(TimeSpan, double) t5496_e = t5493_l[t5495_i];
+					TimeSpan at = t5496_e.$1;
+					double factor = t5496_e.$2;
 					{
 						frames.add(AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(at, AnimationNumber(factor), AnimationEase.linear));
 					}
 				}
-				AnimationTrack t5472_new = AnimationTrack();
-				t5472_new.target = overlay.id;
-				t5472_new.elements = <AnimationElement>[AnimationElement.ofStringAnimationElementKind(overlay.id, 5)];
-				t5472_new.property = 0;
-				t5472_new.keyframes = frames;
-				t5472_new.begin = frames[0].at;
-				t5472_new.end = frames[frames.length - 1].at;
-				tracks.add(t5472_new);
+				AnimationTrack t5497_new = AnimationTrack();
+				t5497_new.target = overlay.id;
+				t5497_new.elements = <AnimationElement>[AnimationElement.ofStringAnimationElementKind(overlay.id, 5)];
+				t5497_new.property = 0;
+				t5497_new.keyframes = frames;
+				t5497_new.begin = frames[0].at;
+				t5497_new.end = frames[frames.length - 1].at;
+				tracks.add(t5497_new);
 			}
 		}
 		return tracks;
 	}
 
 	static List<(TimeSpan, double)>? factors(List<FocusChange> focus, AnimationElement element, TimeSpan duration) {
-		List<FocusChange> t5473_l = focus;
-		int t5474_n = t5473_l.length;
-		for (int t5475_i = 0; t5475_i < t5474_n; t5475_i++) {
-			FocusChange change = t5473_l[t5475_i];
+		List<FocusChange> t5498_l = focus;
+		int t5499_n = t5498_l.length;
+		for (int t5500_i = 0; t5500_i < t5499_n; t5500_i++) {
+			FocusChange change = t5498_l[t5500_i];
 			{
 				if (FocusLowering.dims(change, element) < 1.0) {
 					return FocusLowering.keys(focus, (FocusChange c) => FocusLowering.dims(c, element), duration);
@@ -210,10 +210,10 @@ abstract final class FocusLowering {
 
 	static List<(TimeSpan, double)>? keys(List<FocusChange> focus, double Function(FocusChange) of, TimeSpan duration) {
 		bool never = true;
-		List<FocusChange> t5476_l = focus;
-		int t5477_n = t5476_l.length;
-		for (int t5478_i = 0; t5478_i < t5477_n; t5478_i++) {
-			FocusChange change = t5476_l[t5478_i];
+		List<FocusChange> t5501_l = focus;
+		int t5502_n = t5501_l.length;
+		for (int t5503_i = 0; t5503_i < t5502_n; t5503_i++) {
+			FocusChange change = t5501_l[t5503_i];
 			{
 				if (of(change) != 0.0) {
 					never = false;
@@ -256,10 +256,10 @@ abstract final class FocusLowering {
 		}
 		List<List<AnimationTrack>?> own = List<List<AnimationTrack>?>.filled(merges.length, null);
 		List<AnimationTrack> merged = <AnimationTrack>[];
-		List<AnimationTrack> t5479_l = tracks;
-		int t5480_n = t5479_l.length;
-		for (int t5481_i = 0; t5481_i < t5480_n; t5481_i++) {
-			AnimationTrack track = t5479_l[t5481_i];
+		List<AnimationTrack> t5504_l = tracks;
+		int t5505_n = t5504_l.length;
+		for (int t5506_i = 0; t5506_i < t5505_n; t5506_i++) {
+			AnimationTrack track = t5504_l[t5506_i];
 			{
 				if ((track.property != 0) || (track.keyframes.length == 0)) {
 					merged.add(track);
@@ -286,28 +286,28 @@ abstract final class FocusLowering {
 				if (others == null) {
 					merged.add(track);
 				} else if (others!.length > 0) {
-					AnimationTrack t5482_new = track.copy();
-					t5482_new.elements = others!;
-					merged.add(t5482_new);
+					AnimationTrack t5507_new = track.copy();
+					t5507_new.elements = others!;
+					merged.add(t5507_new);
 				}
 			}
 		}
 		for (int i = 0; i < merges.length; i++) {
-			(AnimationElement, List<(TimeSpan, double)>) t5483_t = merges[i];
-			AnimationElement element = t5483_t.$1;
-			List<(TimeSpan, double)>? dims = t5483_t.$2;
+			(AnimationElement, List<(TimeSpan, double)>) t5508_t = merges[i];
+			AnimationElement element = t5508_t.$1;
+			List<(TimeSpan, double)>? dims = t5508_t.$2;
 			if ((dictionaryGet<AnimationElement, int>(index, element)) != i) {
 				continue;
 			}
 			List<AnimationKeyframe> keys = FocusLowering.mergedKeys(own[i] ?? (<AnimationTrack>[]), dims!);
-			AnimationTrack t5484_new = AnimationTrack();
-			t5484_new.target = element.id;
-			t5484_new.elements = <AnimationElement>[element];
-			t5484_new.property = 0;
-			t5484_new.keyframes = keys;
-			t5484_new.begin = keys[0].at;
-			t5484_new.end = keys[keys.length - 1].at;
-			merged.add(t5484_new);
+			AnimationTrack t5509_new = AnimationTrack();
+			t5509_new.target = element.id;
+			t5509_new.elements = <AnimationElement>[element];
+			t5509_new.property = 0;
+			t5509_new.keyframes = keys;
+			t5509_new.begin = keys[0].at;
+			t5509_new.end = keys[keys.length - 1].at;
+			merged.add(t5509_new);
 		}
 		return merged;
 	}
@@ -315,15 +315,15 @@ abstract final class FocusLowering {
 	static List<AnimationKeyframe> mergedKeys(List<AnimationTrack> own, List<(TimeSpan, double)> dims) {
 		List<TimeSpan> times = <TimeSpan>[];
 		Set<TimeSpan> seen = <TimeSpan>{};
-		List<AnimationTrack> t5485_l = own;
-		int t5486_n = t5485_l.length;
-		for (int t5487_i = 0; t5487_i < t5486_n; t5487_i++) {
-			AnimationTrack track = t5485_l[t5487_i];
+		List<AnimationTrack> t5510_l = own;
+		int t5511_n = t5510_l.length;
+		for (int t5512_i = 0; t5512_i < t5511_n; t5512_i++) {
+			AnimationTrack track = t5510_l[t5512_i];
 			{
-				List<AnimationKeyframe> t5488_l = track.keyframes;
-				int t5489_n = t5488_l.length;
-				for (int t5490_i = 0; t5490_i < t5489_n; t5490_i++) {
-					AnimationKeyframe key = t5488_l[t5490_i];
+				List<AnimationKeyframe> t5513_l = track.keyframes;
+				int t5514_n = t5513_l.length;
+				for (int t5515_i = 0; t5515_i < t5514_n; t5515_i++) {
+					AnimationKeyframe key = t5513_l[t5515_i];
 					{
 						if (seen.add(key.at)) {
 							times.add(key.at);
@@ -332,18 +332,18 @@ abstract final class FocusLowering {
 				}
 			}
 		}
-		List<(TimeSpan, double)> t5491_l = dims;
-		int t5492_n = t5491_l.length;
-		for (int t5493_i = 0; t5493_i < t5492_n; t5493_i++) {
-			(TimeSpan, double) t5494_e = t5491_l[t5493_i];
-			TimeSpan at = t5494_e.$1;
+		List<(TimeSpan, double)> t5516_l = dims;
+		int t5517_n = t5516_l.length;
+		for (int t5518_i = 0; t5518_i < t5517_n; t5518_i++) {
+			(TimeSpan, double) t5519_e = t5516_l[t5518_i];
+			TimeSpan at = t5519_e.$1;
 			{
 				if (seen.add(at)) {
 					times.add(at);
 				}
 			}
 		}
-		times.sort((TimeSpan t5495_a, TimeSpan t5496_b) => t5495_a.compareTo(t5496_b));
+		times.sort((TimeSpan t5520_a, TimeSpan t5521_b) => t5520_a.compareTo(t5521_b));
 		List<AnimationKeyframe> keys = <AnimationKeyframe>[];
 		for (int i = 0; i < times.length; i++) {
 			TimeSpan time = times[i];
@@ -358,10 +358,10 @@ abstract final class FocusLowering {
 		if (FocusLowering.factor(dims, from) != FocusLowering.factor(dims, to)) {
 			return AnimationEase.linear;
 		}
-		List<AnimationTrack> t5497_l = own;
-		int t5498_n = t5497_l.length;
-		for (int t5499_i = 0; t5499_i < t5498_n; t5499_i++) {
-			AnimationTrack track = t5497_l[t5499_i];
+		List<AnimationTrack> t5522_l = own;
+		int t5523_n = t5522_l.length;
+		for (int t5524_i = 0; t5524_i < t5523_n; t5524_i++) {
+			AnimationTrack track = t5522_l[t5524_i];
 			{
 				for (int i = 1; i < track.keyframes.length; i++) {
 					if ((track.keyframes[i - 1].at == from) && (track.keyframes[i].at == to)) {
@@ -381,10 +381,10 @@ abstract final class FocusLowering {
 		AnimationTrack? spanning = null;
 		AnimationTrack? ended = null;
 		AnimationTrack? first = null;
-		List<AnimationTrack> t5500_l = own;
-		int t5501_n = t5500_l.length;
-		for (int t5502_i = 0; t5502_i < t5501_n; t5502_i++) {
-			AnimationTrack track = t5500_l[t5502_i];
+		List<AnimationTrack> t5525_l = own;
+		int t5526_n = t5525_l.length;
+		for (int t5527_i = 0; t5527_i < t5526_n; t5527_i++) {
+			AnimationTrack track = t5525_l[t5527_i];
 			{
 				if (TimeSpan.lessThanOrEqual(track.begin, time) && TimeSpan.lessThanOrEqual(time, track.end)) {
 					spanning = track;

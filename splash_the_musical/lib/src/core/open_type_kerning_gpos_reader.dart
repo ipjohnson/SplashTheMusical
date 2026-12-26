@@ -52,12 +52,12 @@ final class OpenTypeKerningGposReader {
 					}
 					pairs.sort(((int, int) a, (int, int) b) => a.$1 - b.$1);
 					known2[0] = (seconds.length, count);
-					List<(int, int)> t21757_l = pairs;
-					int t21758_n = t21757_l.length;
-					for (int t21759_i = 0; t21759_i < t21758_n; t21759_i++) {
-						(int, int) t21760_e = t21757_l[t21759_i];
-						int second = t21760_e.$1;
-						int value = t21760_e.$2;
+					List<(int, int)> t22703_l = pairs;
+					int t22704_n = t22703_l.length;
+					for (int t22705_i = 0; t22705_i < t22704_n; t22705_i++) {
+						(int, int) t22706_e = t22703_l[t22705_i];
+						int second = t22706_e.$1;
+						int value = t22706_e.$2;
 						{
 							seconds.add(second);
 							values.add(value);
@@ -120,9 +120,9 @@ final class OpenTypeKerningGposReader {
 		} else {
 			throw gpos.invalid("has a coverage table of format ${format}");
 		}
-		OpenTypeKerningGlyphRanges t21761_b = ranges.build();
-		this._coverages[offset] = t21761_b;
-		return t21761_b;
+		OpenTypeKerningGlyphRanges t22707_b = ranges.build();
+		this._coverages[offset] = t22707_b;
+		return t22707_b;
 	}
 
 	OpenTypeKerningGlyphRanges classDefinition(FontData gpos, int offset) {
@@ -153,9 +153,9 @@ final class OpenTypeKerningGposReader {
 		} else {
 			throw gpos.invalid("has a class definition of format ${format}");
 		}
-		OpenTypeKerningGlyphRanges t21762_b = ranges.build();
-		this._classes[offset] = t21762_b;
-		return t21762_b;
+		OpenTypeKerningGlyphRanges t22708_b = ranges.build();
+		this._classes[offset] = t22708_b;
+		return t22708_b;
 	}
 
 	void spend(int values) {

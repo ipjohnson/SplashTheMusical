@@ -38,10 +38,10 @@ abstract final class RequirementBox {
 		double y0 = (-totalHeight) / 2.0;
 		List<(FlowchartLabelBox, double, double)> labels = <(FlowchartLabelBox, double, double)>[];
 		for (int i = 0; i < texts.length; i++) {
-			(FlowchartLabelBox, double, double) t14173_t = texts[i];
-			FlowchartLabelBox? box = t14173_t.$1;
-			double x = t14173_t.$2;
-			double y = t14173_t.$3;
+			(FlowchartLabelBox, double, double) t14342_t = texts[i];
+			FlowchartLabelBox? box = t14342_t.$1;
+			double x = t14342_t.$2;
+			double y = t14342_t.$3;
 			box!.alignStart = i >= 2;
 			labels.add((box!, (i < 2) ? x : (x0 + 10.0), (y - (totalHeight / 2.0)) + 20.0));
 		}
@@ -65,16 +65,16 @@ abstract final class RequirementBox {
 				List<ShapeElement> rough = <ShapeElement>[outer];
 				if (divided) {
 					RoughDrawable line = RoughGenerator.line(x0, lineY, x0 + totalWidth, lineY, options);
-					ShapeElement t14175_new = ShapeElement();
-					t14175_new.kind = 5;
-					t14175_new.class_ = "divider";
-					t14175_new.rough = true;
-					t14175_new.x = x0;
-					t14175_new.y = lineY;
-					t14175_new.width = x0 + totalWidth;
-					t14175_new.height = lineY;
-					t14175_new.drawable = line;
-					rough.add(t14175_new);
+					ShapeElement t14344_new = ShapeElement();
+					t14344_new.kind = 5;
+					t14344_new.class_ = "divider";
+					t14344_new.rough = true;
+					t14344_new.x = x0;
+					t14344_new.y = lineY;
+					t14344_new.width = x0 + totalWidth;
+					t14344_new.height = lineY;
+					t14344_new.drawable = line;
+					rough.add(t14344_new);
 				}
 				RequirementBox.place(node, ShapeDrawings.boundsOf(rough, null, ShapePoint()), rough);
 			});
@@ -97,36 +97,36 @@ abstract final class RequirementBox {
 
 	static List<ShapeElement> classic(FlowchartMeasure measure, FlowNode node, double x0, double y0, double totalWidth, double totalHeight, bool divided, double lineY) {
 		RoughPaint paint = RoughOutline.paint(node);
-		ShapeElement t14176_new = ShapeElement();
-		t14176_new.kind = 0;
-		t14176_new.class_ = "basic label-container outer-path";
-		t14176_new.rough = true;
-		t14176_new.x = x0;
-		t14176_new.y = y0;
-		t14176_new.width = totalWidth;
-		t14176_new.height = totalHeight;
-		t14176_new.roughjs = paint;
-		List<ShapeElement> elements = <ShapeElement>[t14176_new];
+		ShapeElement t14345_new = ShapeElement();
+		t14345_new.kind = 0;
+		t14345_new.class_ = "basic label-container outer-path";
+		t14345_new.rough = true;
+		t14345_new.x = x0;
+		t14345_new.y = y0;
+		t14345_new.width = totalWidth;
+		t14345_new.height = totalHeight;
+		t14345_new.roughjs = paint;
+		List<ShapeElement> elements = <ShapeElement>[t14345_new];
 		if (divided) {
 			double Thickness = 0.02;
 			ShapeElement divider;
 			if (measure.look == "neo") {
-				ShapeElement t14177_new = ShapeElement();
-				t14177_new.kind = 1;
-				t14177_new.class_ = "divider";
-				t14177_new.points = <ShapePoint>[ShapePoint.ofDoubleDouble(x0, lineY), ShapePoint.ofDoubleDouble(x0 + totalWidth, lineY), ShapePoint.ofDoubleDouble(x0 + totalWidth, lineY + 0.02), ShapePoint.ofDoubleDouble(x0, lineY + 0.02)];
-				t14177_new.roughjs = paint;
-				divider = t14177_new;
+				ShapeElement t14346_new = ShapeElement();
+				t14346_new.kind = 1;
+				t14346_new.class_ = "divider";
+				t14346_new.points = <ShapePoint>[ShapePoint.ofDoubleDouble(x0, lineY), ShapePoint.ofDoubleDouble(x0 + totalWidth, lineY), ShapePoint.ofDoubleDouble(x0 + totalWidth, lineY + 0.02), ShapePoint.ofDoubleDouble(x0, lineY + 0.02)];
+				t14346_new.roughjs = paint;
+				divider = t14346_new;
 			} else {
-				ShapeElement t14178_new = ShapeElement();
-				t14178_new.kind = 5;
-				t14178_new.class_ = "divider";
-				t14178_new.x = x0;
-				t14178_new.y = lineY;
-				t14178_new.width = x0 + totalWidth;
-				t14178_new.height = lineY;
-				t14178_new.roughjs = paint;
-				divider = t14178_new;
+				ShapeElement t14347_new = ShapeElement();
+				t14347_new.kind = 5;
+				t14347_new.class_ = "divider";
+				t14347_new.x = x0;
+				t14347_new.y = lineY;
+				t14347_new.width = x0 + totalWidth;
+				t14347_new.height = lineY;
+				t14347_new.roughjs = paint;
+				divider = t14347_new;
 			}
 			elements.add(divider);
 		}
@@ -139,8 +139,8 @@ abstract final class RequirementBox {
 		}
 		weight = StringTrim.trimString(StringReplace.replaceStringStringString(weight!, "!important", ""));
 		Int32List number = Int32List(1);
-		String t14179_p;
-		return (((t14179_p = weight!) == "bold") || (t14179_p == "bolder")) || (IntParse.tryParseStringIntOutInt(weight!, 0, number) && (number[0] >= 600));
+		String t14348_p;
+		return (((t14348_p = weight!) == "bold") || (t14348_p == "bolder")) || (IntParse.tryParseStringIntOutInt(weight!, 0, number) && (number[0] >= 600));
 	}
 
 	static FlowchartLabelBox text(FlowchartMeasure measure, FontSpec configFont, String text, bool bold, bool html) {
@@ -149,14 +149,14 @@ abstract final class RequirementBox {
 		if (bold) {
 			for (int i = 0; i < lines.length; i++) {
 				List<LabelRun> bolded = <LabelRun>[];
-				List<LabelRun> t14180_l = lines[i];
-				int t14181_n = t14180_l.length;
-				for (int t14182_i = 0; t14182_i < t14181_n; t14182_i++) {
-					LabelRun run = t14180_l[t14182_i];
+				List<LabelRun> t14349_l = lines[i];
+				int t14350_n = t14349_l.length;
+				for (int t14351_i = 0; t14351_i < t14350_n; t14351_i++) {
+					LabelRun run = t14349_l[t14351_i];
 					{
-						LabelRun t14183_new = run.copy();
-						t14183_new.bold = true;
-						bolded.add(t14183_new);
+						LabelRun t14352_new = run.copy();
+						t14352_new.bold = true;
+						bolded.add(t14352_new);
 					}
 				}
 				lines[i] = bolded;

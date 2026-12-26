@@ -8,11 +8,11 @@ final class TreemapLexer {
 	int _source_n = 0;
 
 	TreemapLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t16352_o = source_o;
-		int t16353_n = source_n;
+		int t16521_o = source_o;
+		int t16522_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t16352_o;
-		this._source_n = t16353_n;
+		this._source_o = t16521_o;
+		this._source_n = t16522_n;
 	}
 
 	TreemapLexer();
@@ -35,9 +35,9 @@ final class TreemapLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t16354_p;
-				if ((t16354_p = kind[0]) != null) {
-					tokens.add(TreemapToken.ofTreemapTokenKindIntInt(t16354_p!, at, length[0]));
+				int? t16523_p;
+				if ((t16523_p = kind[0]) != null) {
+					tokens.add(TreemapToken.ofTreemapTokenKindIntInt(t16523_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -47,9 +47,9 @@ final class TreemapLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t16355_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t16355_t.$1;
-				int column = t16355_t.$2;
+				(int, int) t16524_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t16524_t.$1;
+				int column = t16524_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -95,8 +95,8 @@ final class TreemapLexer {
 			length[0] = 3;
 			return true;
 		}
-		int t16356_p;
-		if (((t16356_p = text_a[text_o]) == 58) || (t16356_p == 44)) {
+		int t16525_p;
+		if (((t16525_p = text_a[text_o]) == 58) || (t16525_p == 44)) {
 			kind[0] = (text_a[text_o] == 58) ? 6 : 7;
 			length[0] = 1;
 			return true;
@@ -132,8 +132,8 @@ final class TreemapLexer {
 
 	static int indent(Uint16List text_a, int text_o, int text_n) {
 		int indent = 0;
-		int t16357_p;
-		while ((indent < text_n) && (((t16357_p = text_a[text_o + indent]) == 32) || (t16357_p == 9))) {
+		int t16526_p;
+		while ((indent < text_n) && (((t16526_p = text_a[text_o + indent]) == 32) || (t16526_p == 9))) {
 			indent++;
 		}
 		return indent;
@@ -173,8 +173,8 @@ final class TreemapLexer {
 		}
 		if (space > at) {
 			int end = space;
-			int t16358_p;
-			while ((end < text_n) && (!((((t16358_p = text_a[text_o + end]) == 59) || (t16358_p == 13)) || (t16358_p == 10)))) {
+			int t16527_p;
+			while ((end < text_n) && (!((((t16527_p = text_a[text_o + end]) == 59) || (t16527_p == 13)) || (t16527_p == 10)))) {
 				end++;
 			}
 			styles[0] = Range.ofIndexIndex(Index.ofIntBool(space, false), Index.ofIntBool(end, false));
@@ -196,16 +196,16 @@ final class TreemapLexer {
 
 	static int number(Uint16List text_a, int text_o, int text_n) {
 		int length = 0;
-		int t16359_p;
-		while ((length < text_n) && (CharIsAscii.isAsciiDigit(text_a[text_o + length]) || ((((t16359_p = text_a[text_o + length]) == 95) || (t16359_p == 46)) || (t16359_p == 44)))) {
+		int t16528_p;
+		while ((length < text_n) && (CharIsAscii.isAsciiDigit(text_a[text_o + length]) || ((((t16528_p = text_a[text_o + length]) == 95) || (t16528_p == 46)) || (t16528_p == 44)))) {
 			length++;
 		}
 		return length;
 	}
 
 	static int string(Uint16List text_a, int text_o, int text_n) {
-		int t16360_p;
-		if (!(((t16360_p = text_a[text_o]) == 34) || (t16360_p == 39))) {
+		int t16529_p;
+		if (!(((t16529_p = text_a[text_o]) == 34) || (t16529_p == 39))) {
 			return 0;
 		}
 		int close = SpanIndexOf.indexOfCharSpanChar(text_a, text_o + 1, text_n - 1, text_a[text_o]);

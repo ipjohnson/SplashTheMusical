@@ -13,10 +13,10 @@ abstract final class CynefinBoundaries {
 
 	static int hashString(String text) {
 		int hash = 0;
-		String t8357_l = text;
-		int t8358_n = t8357_l.length;
-		for (int t8359_i = 0; t8359_i < t8358_n; t8359_i++) {
-			int c = t8357_l.codeUnitAt(t8359_i);
+		String t8409_l = text;
+		int t8410_n = t8409_l.length;
+		for (int t8411_i = 0; t8411_i < t8410_n; t8411_i++) {
+			int c = t8409_l.codeUnitAt(t8411_i);
 			{
 				hash = (((((hash << 5).toSigned(32)) - hash).toSigned(32)) + c).toSigned(32);
 			}
@@ -32,10 +32,10 @@ abstract final class CynefinBoundaries {
 		double cx = width / 2.0;
 		double amplitude = amplitudeOverride ?? (width * 0.015);
 		double segHeight = height / 7.0;
-		List<(double, double)?> t8360_a = List<(double, double)?>.filled(8, null);
-		List<(double, double)?> points_a = t8360_a;
+		List<(double, double)?> t8412_a = List<(double, double)?>.filled(8, null);
+		List<(double, double)?> points_a = t8412_a;
 		int points_o = 0;
-		int points_n = t8360_a.length;
+		int points_n = t8412_a.length;
 		for (int i = 0; i <= 7; i++) {
 			double jitter = ((CynefinBoundaries.seededRandom(seed + ((i * 17).toDouble())) * amplitude) * 2.0) - amplitude;
 			points_a[points_o + i] = (cx + jitter, (i.toDouble()) * segHeight);
@@ -44,12 +44,12 @@ abstract final class CynefinBoundaries {
 		values[0] = points_a[points_o]!.$1;
 		values[1] = points_a[points_o]!.$2;
 		for (int i = 0; i < 7; i++) {
-			(double, double) t8361_t = points_a[points_o + i]!;
-			double p0_1 = t8361_t.$1;
-			double p0_2 = t8361_t.$2;
-			(double, double) t8362_t = points_a[points_o + (i + 1)]!;
-			double p1_1 = t8362_t.$1;
-			double p1_2 = t8362_t.$2;
+			(double, double) t8413_t = points_a[points_o + i]!;
+			double p0_1 = t8413_t.$1;
+			double p0_2 = t8413_t.$2;
+			(double, double) t8414_t = points_a[points_o + (i + 1)]!;
+			double p1_1 = t8414_t.$1;
+			double p1_2 = t8414_t.$2;
 			double midY = (p0_2 + p1_2) / 2.0;
 			int dir = ((i.remainder(2)) == 0) ? 1 : (-1);
 			double offset = ((amplitude * 1.5) * (dir.toDouble())) * CynefinBoundaries.seededRandom((seed + ((i * 31).toDouble())) + 7.0);
@@ -62,10 +62,10 @@ abstract final class CynefinBoundaries {
 		double cy = height / 2.0;
 		double amplitude = amplitudeOverride ?? (height * 0.015);
 		double segWidth = width / 7.0;
-		List<(double, double)?> t8363_a = List<(double, double)?>.filled(8, null);
-		List<(double, double)?> points_a = t8363_a;
+		List<(double, double)?> t8415_a = List<(double, double)?>.filled(8, null);
+		List<(double, double)?> points_a = t8415_a;
 		int points_o = 0;
-		int points_n = t8363_a.length;
+		int points_n = t8415_a.length;
 		for (int i = 0; i <= 7; i++) {
 			double jitter = ((CynefinBoundaries.seededRandom(seed + ((i * 23).toDouble())) * amplitude) * 2.0) - amplitude;
 			points_a[points_o + i] = ((i.toDouble()) * segWidth, cy + jitter);
@@ -74,12 +74,12 @@ abstract final class CynefinBoundaries {
 		values[0] = points_a[points_o]!.$1;
 		values[1] = points_a[points_o]!.$2;
 		for (int i = 0; i < 7; i++) {
-			(double, double) t8364_t = points_a[points_o + i]!;
-			double p0_1 = t8364_t.$1;
-			double p0_2 = t8364_t.$2;
-			(double, double) t8365_t = points_a[points_o + (i + 1)]!;
-			double p1_1 = t8365_t.$1;
-			double p1_2 = t8365_t.$2;
+			(double, double) t8416_t = points_a[points_o + i]!;
+			double p0_1 = t8416_t.$1;
+			double p0_2 = t8416_t.$2;
+			(double, double) t8417_t = points_a[points_o + (i + 1)]!;
+			double p1_1 = t8417_t.$1;
+			double p1_2 = t8417_t.$2;
 			double midX = (p0_1 + p1_1) / 2.0;
 			int dir = ((i.remainder(2)) == 0) ? 1 : (-1);
 			double offset = ((amplitude * 1.5) * (dir.toDouble())) * CynefinBoundaries.seededRandom((seed + ((i * 37).toDouble())) + 11.0);

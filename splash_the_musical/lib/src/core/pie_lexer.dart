@@ -8,11 +8,11 @@ final class PieLexer {
 	int _source_n = 0;
 
 	PieLexer.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t13419_o = source_o;
-		int t13420_n = source_n;
+		int t13588_o = source_o;
+		int t13589_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t13419_o;
-		this._source_n = t13420_n;
+		this._source_o = t13588_o;
+		this._source_n = t13589_n;
 	}
 
 	PieLexer();
@@ -35,9 +35,9 @@ final class PieLexer {
 			List<int?> kind = List<int?>.filled(1, null);
 			Int32List length = Int32List(1);
 			if (lexer.match(at, kind, length)) {
-				int? t13421_p;
-				if ((t13421_p = kind[0]) != null) {
-					tokens.add(PieToken.ofPieTokenKindIntInt(t13421_p!, at, length[0]));
+				int? t13590_p;
+				if ((t13590_p = kind[0]) != null) {
+					tokens.add(PieToken.ofPieTokenKindIntInt(t13590_p!, at, length[0]));
 				}
 				at += length[0];
 				continue;
@@ -47,9 +47,9 @@ final class PieLexer {
 				skipped++;
 			}
 			if (error == null) {
-				(int, int) t13422_t = TextPosition.of(source_a, source_o, source_n, at);
-				int line = t13422_t.$1;
-				int column = t13422_t.$2;
+				(int, int) t13591_t = TextPosition.of(source_a, source_o, source_n, at);
+				int line = t13591_t.$1;
+				int column = t13591_t.$2;
 				error = "Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.";
 			}
 			at = skipped;
@@ -103,8 +103,8 @@ final class PieLexer {
 			kind[0] = 7;
 			return true;
 		}
-		int t13423_p;
-		if (((t13423_p = text_a[text_o]) == 10) || (t13423_p == 13)) {
+		int t13592_p;
+		if (((t13592_p = text_a[text_o]) == 10) || (t13592_p == 13)) {
 			kind[0] = 8;
 			length[0] = CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("\r\n"), 0, 2) ? 2 : 1;
 			return true;
@@ -118,8 +118,8 @@ final class PieLexer {
 
 	static int indent(Uint16List text_a, int text_o, int text_n) {
 		int indent = 0;
-		int t13424_p;
-		while ((indent < text_n) && (((t13424_p = text_a[text_o + indent]) == 32) || (t13424_p == 9))) {
+		int t13593_p;
+		while ((indent < text_n) && (((t13593_p = text_a[text_o + indent]) == 32) || (t13593_p == 9))) {
 			indent++;
 		}
 		return indent;

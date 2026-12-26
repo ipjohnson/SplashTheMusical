@@ -57,14 +57,14 @@ abstract final class StringTrim {
 		if ((start == 0) && (end == text.length)) {
 			return text;
 		}
-		String t22133_c;
+		String t23138_c;
 		if (end <= start) {
-			t22133_c = "";
+			t23138_c = "";
 		} else {
-			int t22132_b = end - start;
-			t22133_c = text.substring(start, start + t22132_b);
+			int t23137_b = end - start;
+			t23138_c = text.substring(start, start + t23137_b);
 		}
-		return t22133_c;
+		return t23138_c;
 	}
 
 	static int startStringCharArray(String text, Uint16List? trimChars) {

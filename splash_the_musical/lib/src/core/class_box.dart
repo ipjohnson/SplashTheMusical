@@ -21,10 +21,10 @@ abstract final class ClassBox {
 		label.add(ClassBox.text(measure, content.label, true, false, false), 0.0);
 		ClassBoxTextGroup memberGroup = ClassBoxTextGroup();
 		double yOffset = 0.0;
-		List<ClassBoxLine> t7877_l = content.members;
-		int t7878_n = t7877_l.length;
-		for (int t7879_i = 0; t7879_i < t7878_n; t7879_i++) {
-			ClassBoxLine member = t7877_l[t7879_i];
+		List<ClassBoxLine> t7929_l = content.members;
+		int t7930_n = t7929_l.length;
+		for (int t7931_i = 0; t7931_i < t7930_n; t7931_i++) {
+			ClassBoxLine member = t7929_l[t7931_i];
 			{
 				yOffset += memberGroup.add(ClassBox.text(measure, member.text, false, member.italic, member.underline), yOffset) + (textPadding.toDouble());
 			}
@@ -32,10 +32,10 @@ abstract final class ClassBox {
 		double membersHeight = (memberGroup.bounds.isEmpty || (memberGroup.bounds.height <= 0.0)) ? (gap / 2.0) : memberGroup.bounds.height;
 		ClassBoxTextGroup methodGroup = ClassBoxTextGroup();
 		double methodsOffset = 0.0;
-		List<ClassBoxLine> t7880_l = content.methods;
-		int t7881_n = t7880_l.length;
-		for (int t7882_i = 0; t7882_i < t7881_n; t7882_i++) {
-			ClassBoxLine method = t7880_l[t7882_i];
+		List<ClassBoxLine> t7932_l = content.methods;
+		int t7933_n = t7932_l.length;
+		for (int t7934_i = 0; t7934_i < t7933_n; t7934_i++) {
+			ClassBoxLine method = t7932_l[t7934_i];
 			{
 				methodsOffset += methodGroup.add(ClassBox.text(measure, method.text, false, method.italic, method.underline), methodsOffset) + (textPadding.toDouble());
 			}
@@ -44,13 +44,13 @@ abstract final class ClassBox {
 		double labelHeight = label.height;
 		List<(ClassBoxTextGroup, double, double)?> helperOffsets = <(ClassBoxTextGroup, double, double)?>[(annotation, (-annotation.width) / 2.0, 0.0), (label, (-label.width) / 2.0, annotationHeight), (memberGroup, 0.0, (annotationHeight + labelHeight) + (gap * 2.0)), (methodGroup, 0.0, (annotationHeight + labelHeight) + ((membersHeight != 0.0) ? (membersHeight + (gap * 4.0)) : (gap * 2.0)))];
 		ShapeBounds bbox = ShapeBounds.none;
-		List<(ClassBoxTextGroup, double, double)?> t7883_l = helperOffsets;
-		int t7884_n = t7883_l.length;
-		for (int t7885_i = 0; t7885_i < t7884_n; t7885_i++) {
-			(ClassBoxTextGroup, double, double) t7886_e = t7883_l[t7885_i]!;
-			ClassBoxTextGroup group = t7886_e.$1;
-			double x = t7886_e.$2;
-			double y = t7886_e.$3;
+		List<(ClassBoxTextGroup, double, double)?> t7935_l = helperOffsets;
+		int t7936_n = t7935_l.length;
+		for (int t7937_i = 0; t7937_i < t7936_n; t7937_i++) {
+			(ClassBoxTextGroup, double, double) t7938_e = t7935_l[t7937_i]!;
+			ClassBoxTextGroup group = t7938_e.$1;
+			double x = t7938_e.$2;
+			double y = t7938_e.$3;
 			{
 				if (!group!.bounds.isEmpty) {
 					bbox = bbox.union(group!.bounds.offset(ShapePoint.ofDoubleDouble(x, y)));
@@ -81,9 +81,9 @@ abstract final class ClassBox {
 		double membersGroupHeight = memberGroup.height - less;
 		List<FlowLabelGroup?> labelGroups = List<FlowLabelGroup?>.filled(helperOffsets.length, null);
 		for (int i = 0; i < helperOffsets.length; i++) {
-			(ClassBoxTextGroup, double, double) t7887_t = helperOffsets[i]!;
-			ClassBoxTextGroup? group = t7887_t.$1;
-			double translateY = t7887_t.$3;
+			(ClassBoxTextGroup, double, double) t7939_t = helperOffsets[i]!;
+			ClassBoxTextGroup? group = t7939_t.$1;
+			double translateY = t7939_t.$3;
 			double readY = (identical(group!, annotation)) ? 0.0 : translateY;
 			double newY = ((readY + top) + padding) - shift;
 			if (identical(group!, methodGroup)) {
@@ -165,28 +165,28 @@ abstract final class ClassBox {
 	static ShapeElement roughDivider(String cls, ShapeBounds rect, double y, RoughOptions options) {
 		double right = rect.minX + rect.width;
 		RoughDrawable line = RoughGenerator.line(rect.minX, y, right, y + 0.001, options);
-		ShapeElement t7889_new = ShapeElement();
-		t7889_new.kind = 5;
-		t7889_new.class_ = cls;
-		t7889_new.rough = true;
-		t7889_new.x = rect.minX;
-		t7889_new.y = y;
-		t7889_new.width = right;
-		t7889_new.height = y + 0.001;
-		t7889_new.drawable = line;
-		return t7889_new;
+		ShapeElement t7941_new = ShapeElement();
+		t7941_new.kind = 5;
+		t7941_new.class_ = cls;
+		t7941_new.rough = true;
+		t7941_new.x = rect.minX;
+		t7941_new.y = y;
+		t7941_new.width = right;
+		t7941_new.height = y + 0.001;
+		t7941_new.drawable = line;
+		return t7941_new;
 	}
 
 	static ShapeElement divider(String cls, double x, double width, double y, RoughPaint paint) {
-		ShapeElement t7890_new = ShapeElement();
-		t7890_new.kind = 5;
-		t7890_new.class_ = cls;
-		t7890_new.x = x;
-		t7890_new.y = y;
-		t7890_new.width = x + width;
-		t7890_new.height = y + 0.02;
-		t7890_new.roughjs = paint;
-		return t7890_new;
+		ShapeElement t7942_new = ShapeElement();
+		t7942_new.kind = 5;
+		t7942_new.class_ = cls;
+		t7942_new.x = x;
+		t7942_new.y = y;
+		t7942_new.width = x + width;
+		t7942_new.height = y + 0.02;
+		t7942_new.roughjs = paint;
+		return t7942_new;
 	}
 
 	static FlowchartLabelBox text(FlowchartMeasure measure, String text, bool bold, bool italic, bool underline) {
@@ -194,8 +194,8 @@ abstract final class ClassBox {
 		if ((!html) && text.startsWith(String.fromCharCode(92))) {
 			text = text.substring(1, text.length);
 		} else {
-			int t7891_p = 0;
-			if (((html && (text.length > 1)) && (text.codeUnitAt(0) == 92)) && (((((t7891_p = text.codeUnitAt(1)) == 43) || (t7891_p == 45)) || (t7891_p == 35)) || (t7891_p == 126))) {
+			int t7943_p = 0;
+			if (((html && (text.length > 1)) && (text.codeUnitAt(0) == 92)) && (((((t7943_p = text.codeUnitAt(1)) == 43) || (t7943_p == 45)) || (t7943_p == 35)) || (t7943_p == 126))) {
 				text = text.substring(1, text.length);
 			}
 		}
@@ -204,15 +204,15 @@ abstract final class ClassBox {
 		if (bold || italic) {
 			for (int i = 0; i < lines.length; i++) {
 				List<LabelRun> runs = <LabelRun>[];
-				List<LabelRun> t7892_l = lines[i];
-				int t7893_n = t7892_l.length;
-				for (int t7894_i = 0; t7894_i < t7893_n; t7894_i++) {
-					LabelRun run = t7892_l[t7894_i];
+				List<LabelRun> t7944_l = lines[i];
+				int t7945_n = t7944_l.length;
+				for (int t7946_i = 0; t7946_i < t7945_n; t7946_i++) {
+					LabelRun run = t7944_l[t7946_i];
 					{
-						LabelRun t7895_new = run.copy();
-						t7895_new.bold = run.bold || bold;
-						t7895_new.italic = run.italic || italic;
-						runs.add(t7895_new);
+						LabelRun t7947_new = run.copy();
+						t7947_new.bold = run.bold || bold;
+						t7947_new.italic = run.italic || italic;
+						runs.add(t7947_new);
 					}
 				}
 				lines[i] = runs;

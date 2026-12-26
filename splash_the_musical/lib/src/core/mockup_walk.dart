@@ -23,10 +23,10 @@ abstract final class MockupWalk {
 		Set<String>? names = null;
 		if (document.states.length > 0) {
 			names = <String>{};
-			List<MockupState> t20092_l = document.states;
-			int t20093_n = t20092_l.length;
-			for (int t20094_i = 0; t20094_i < t20093_n; t20094_i++) {
-				MockupState state = t20092_l[t20094_i];
+			List<MockupState> t20816_l = document.states;
+			int t20817_n = t20816_l.length;
+			for (int t20818_i = 0; t20818_i < t20817_n; t20818_i++) {
+				MockupState state = t20816_l[t20818_i];
 				{
 					names!.add(state.name);
 				}
@@ -37,21 +37,21 @@ abstract final class MockupWalk {
 		context.shown = names;
 		MockupLayout layout = MockupLayoutStep.run(document, context);
 		List<ScreenControl> controls = <ScreenControl>[];
-		List<MockupFrame> t20095_l = layout.frames;
-		int t20096_n = t20095_l.length;
-		for (int t20097_i = 0; t20097_i < t20096_n; t20097_i++) {
-			MockupFrame frame = t20095_l[t20097_i];
+		List<MockupFrame> t20819_l = layout.frames;
+		int t20820_n = t20819_l.length;
+		for (int t20821_i = 0; t20821_i < t20820_n; t20821_i++) {
+			MockupFrame frame = t20819_l[t20821_i];
 			{
 				MockupState? named = null;
-				int state = ((named = frame.state) != null) ? ListMembers.findIndex<MockupState>(document.states, (MockupState t20099_e) => t20099_e == named!) : 0;
+				int state = ((named = frame.state) != null) ? ListMembers.findIndex<MockupState>(document.states, (MockupState t20823_e) => t20823_e == named!) : 0;
 				int words = 0;
 				void visit(MockupNode node, double originX, double originY) {
 					if (node.box.hidden || (node.run >= 0)) {
 						return;
 					}
-					(double, double) t20100_t = (node.element == null) ? (originX, originY) : MockupRenderer.origin(node, originX, originY);
-					double x = t20100_t.$1;
-					double y = t20100_t.$2;
+					(double, double) t20824_t = (node.element == null) ? (originX, originY) : MockupRenderer.origin(node, originX, originY);
+					double x = t20824_t.$1;
+					double y = t20824_t.$2;
 					MockupElement? element = null;
 					if ((element = node.element) != null) {
 						int? kind = MockupWalk.kindOf(element!);
@@ -61,22 +61,22 @@ abstract final class MockupWalk {
 							ScopeElement? scoped = null;
 							if ((scoped = scope.find(MockupAnimation.idOf(node, frame.prefix))) != null) {
 								PwtBox box = node.box;
-								ScreenControl t20103_new = ScreenControl(scoped!, kind!, MockupWalk.valueOf(element!, kind!), math.max(0, state), x + (box.boxWidth / 2.0), y + (box.boxHeight / 2.0), box.boxWidth, words);
-								t20103_new.password = element!.type == "password";
-								t20103_new.primary = element!.classes.contains("primary");
-								t20103_new.disabled = element!.classes.contains("disabled");
-								t20103_new.placeholder = !((element!.placeholder ?? "").isEmpty);
-								controls.add(t20103_new);
+								ScreenControl t20827_new = ScreenControl(scoped!, kind!, MockupWalk.valueOf(element!, kind!), math.max(0, state), x + (box.boxWidth / 2.0), y + (box.boxHeight / 2.0), box.boxWidth, words);
+								t20827_new.password = element!.type == "password";
+								t20827_new.primary = element!.classes.contains("primary");
+								t20827_new.disabled = element!.classes.contains("disabled");
+								t20827_new.placeholder = !((element!.placeholder ?? "").isEmpty);
+								controls.add(t20827_new);
 							}
 						}
 						if (element!.tag == "select") {
 							return;
 						}
 					}
-					List<MockupNode> t20104_l = node.children;
-					int t20105_n = t20104_l.length;
-					for (int t20106_i = 0; t20106_i < t20105_n; t20106_i++) {
-						MockupNode child = t20104_l[t20106_i];
+					List<MockupNode> t20828_l = node.children;
+					int t20829_n = t20828_l.length;
+					for (int t20830_i = 0; t20830_i < t20829_n; t20830_i++) {
+						MockupNode child = t20828_l[t20830_i];
 						{
 							visit(child, x, y);
 						}
@@ -100,8 +100,8 @@ abstract final class MockupWalk {
 				if (((((slug != null) && ((shown = element.in_) != null)) && (!shown!.contains(slug!))) || ((element.tag == "dialog") && (!element.open))) || ((((parent != null) && (parent!.tag == "details")) && (parent!.open == false)) && (i > 0))) {
 					continue;
 				}
-				int? t20110_p;
-				if ((((((t20110_p = MockupWalk.kindOf(element)) != null) && (t20110_p! == 0)) || ((t20110_p != null) && (t20110_p! == 1))) && (!((element.value ?? "").isEmpty))) && (!element.classes.contains("disabled"))) {
+				int? t20834_p;
+				if ((((((t20834_p = MockupWalk.kindOf(element)) != null) && (t20834_p! == 0)) || ((t20834_p != null) && (t20834_p! == 1))) && (!((element.value ?? "").isEmpty))) && (!element.classes.contains("disabled"))) {
 					return true;
 				}
 				if ((element.tag != "select") && any(element.children, element)) {
@@ -114,8 +114,8 @@ abstract final class MockupWalk {
 	}
 
 	static int? kindOf(MockupElement element) {
-		String t20111_s;
-		return (((t20111_s = element.tag) == "input") && element.isToggle) ? 2 : ((t20111_s == "input") ? 0 : ((t20111_s == "textarea") ? 1 : ((t20111_s == "select") ? 3 : ((t20111_s == "button") ? 4 : ((t20111_s == "a") ? 5 : null)))));
+		String t20835_s;
+		return (((t20835_s = element.tag) == "input") && element.isToggle) ? 2 : ((t20835_s == "input") ? 0 : ((t20835_s == "textarea") ? 1 : ((t20835_s == "select") ? 3 : ((t20835_s == "button") ? 4 : ((t20835_s == "a") ? 5 : null)))));
 	}
 
 	static String? valueOf(MockupElement element, int kind) {
@@ -125,10 +125,10 @@ abstract final class MockupWalk {
 	static int words(String text) {
 		int count = 0;
 		bool inWord = false;
-		String t20112_l = text;
-		int t20113_n = t20112_l.length;
-		for (int t20114_i = 0; t20114_i < t20113_n; t20114_i++) {
-			int c = t20112_l.codeUnitAt(t20114_i);
+		String t20836_l = text;
+		int t20837_n = t20836_l.length;
+		for (int t20838_i = 0; t20838_i < t20837_n; t20838_i++) {
+			int c = t20836_l.codeUnitAt(t20838_i);
 			{
 				bool letter = !CharIsWhiteSpace.isWhiteSpace(c);
 				count += (letter && (!inWord)) ? 1 : 0;

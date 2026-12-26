@@ -61,7 +61,7 @@ final class TimelineModule extends DiagramModule<TimelineDocument, TimelineLayou
 	}
 
 	@override
-	TimelineDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+	TimelineDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
 		if (context == null) {
 			throw ArgumentError("ArgumentNullException: context");
 		}

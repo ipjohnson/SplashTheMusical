@@ -16,16 +16,7 @@ abstract final class GraphDrawing {
 		MermaidConfig config = context.config;
 		ILayoutEngine? host = null;
 		if (((elk == null) && ((host = GraphLayoutChoice.hostEngine(config.layout, context)) != null)) && (!(GraphLayoutChoice.isElkFallback(config.layout, host!) && GraphDrawing.edgeClimbsParentCycle(nodes, edges)))) {
-			try {
-				return (FlowchartElk(measure)).layOutWith(host!, nodes, edges, direction, nodeSpacing, rankSpacing, painter, context);
-			} catch (t12450_e) {
-				if (t12450_e is DreadTooLargeException) {
-					DreadTooLargeException e = t12450_e;
-					context.report(DreadLayoutEngine.tooLarge(e));
-				} else {
-					rethrow;
-				}
-			}
+			return (FlowchartElk(measure)).layOutWith(host!, nodes, edges, direction, nodeSpacing, rankSpacing, painter, context);
 		} else {
 			elk = elk ?? GraphDrawing.choose(config.layout, context);
 		}
@@ -35,9 +26,9 @@ abstract final class GraphDrawing {
 		}
 		try {
 			return painter.render(nodes, edges, direction, nodeSpacing, rankSpacing);
-		} catch (t12451_e) {
-			if (t12451_e is DagreException) {
-				DagreException e = t12451_e;
+		} catch (t12343_e) {
+			if (t12343_e is DagreException) {
+				DagreException e = t12343_e;
 				throw MermaidParseException.ofMermaidDiagnostic(MermaidDiagnostic.ofDiagnosticSeverityStringIntInt(0, e.message, 0, 0));
 			} else {
 				rethrow;
@@ -68,20 +59,20 @@ abstract final class GraphDrawing {
 
 	static bool hasParentCycle(List<FlowNode> nodes) {
 		Map<String, String> parents = <String, String>{};
-		List<FlowNode> t12453_l = nodes;
-		int t12454_n = t12453_l.length;
-		for (int t12455_i = 0; t12455_i < t12454_n; t12455_i++) {
-			FlowNode node = t12453_l[t12455_i];
+		List<FlowNode> t12345_l = nodes;
+		int t12346_n = t12345_l.length;
+		for (int t12347_i = 0; t12347_i < t12346_n; t12347_i++) {
+			FlowNode node = t12345_l[t12347_i];
 			{
 				if (!((node.parentId ?? "").isEmpty)) {
 					dictionaryTryAdd(parents, node.id, node.parentId!);
 				}
 			}
 		}
-		List<FlowNode> t12456_l = nodes;
-		int t12457_n = t12456_l.length;
-		for (int t12458_i = 0; t12458_i < t12457_n; t12458_i++) {
-			FlowNode node = t12456_l[t12458_i];
+		List<FlowNode> t12348_l = nodes;
+		int t12349_n = t12348_l.length;
+		for (int t12350_i = 0; t12350_i < t12349_n; t12350_i++) {
+			FlowNode node = t12348_l[t12350_i];
 			{
 				int steps = 0;
 				for (String? id = node.parentId; !((id ?? "").isEmpty); id = parents[id!]) {
@@ -99,10 +90,10 @@ abstract final class GraphDrawing {
 			return false;
 		}
 		Map<String, String> parents = <String, String>{};
-		List<FlowNode> t12459_l = nodes;
-		int t12460_n = t12459_l.length;
-		for (int t12461_i = 0; t12461_i < t12460_n; t12461_i++) {
-			FlowNode node = t12459_l[t12461_i];
+		List<FlowNode> t12351_l = nodes;
+		int t12352_n = t12351_l.length;
+		for (int t12353_i = 0; t12353_i < t12352_n; t12353_i++) {
+			FlowNode node = t12351_l[t12353_i];
 			{
 				if (((!((node.parentId ?? "").isEmpty)) && (!dictionaryTryAdd(parents, node.id, node.parentId!))) && ((dictionaryGet<String, String>(parents, node.id)) != node.parentId!)) {
 					return GraphDrawing.edgeClimbsParentCycleOfMany(nodes, edges);
@@ -112,10 +103,10 @@ abstract final class GraphDrawing {
 		if (parents.length == 0) {
 			return false;
 		}
-		List<FlowEdge> t12462_l = edges;
-		int t12463_n = t12462_l.length;
-		for (int t12464_i = 0; t12464_i < t12463_n; t12464_i++) {
-			FlowEdge edge = t12462_l[t12464_i];
+		List<FlowEdge> t12354_l = edges;
+		int t12355_n = t12354_l.length;
+		for (int t12356_i = 0; t12356_i < t12355_n; t12356_i++) {
+			FlowEdge edge = t12354_l[t12356_i];
 			{
 				if (GraphDrawing.chainClimbsCycle(edge.start, parents) || GraphDrawing.chainClimbsCycle(edge.end, parents)) {
 					return true;
@@ -138,10 +129,10 @@ abstract final class GraphDrawing {
 
 	static bool edgeClimbsParentCycleOfMany(List<FlowNode> nodes, List<FlowEdge> edges) {
 		Map<String, List<String>> parents = <String, List<String>>{};
-		List<FlowNode> t12465_l = nodes;
-		int t12466_n = t12465_l.length;
-		for (int t12467_i = 0; t12467_i < t12466_n; t12467_i++) {
-			FlowNode node = t12465_l[t12467_i];
+		List<FlowNode> t12357_l = nodes;
+		int t12358_n = t12357_l.length;
+		for (int t12359_i = 0; t12359_i < t12358_n; t12359_i++) {
+			FlowNode node = t12357_l[t12359_i];
 			{
 				if ((node.parentId ?? "").isEmpty) {
 					continue;
@@ -161,10 +152,10 @@ abstract final class GraphDrawing {
 		}
 		Map<String, bool> done = <String, bool>{};
 		Stack<(String, int)> stack_ = Stack<(String, int)>();
-		List<FlowEdge> t12468_l = edges;
-		int t12469_n = t12468_l.length;
-		for (int t12470_i = 0; t12470_i < t12469_n; t12470_i++) {
-			FlowEdge edge = t12468_l[t12470_i];
+		List<FlowEdge> t12360_l = edges;
+		int t12361_n = t12360_l.length;
+		for (int t12362_i = 0; t12362_i < t12361_n; t12362_i++) {
+			FlowEdge edge = t12360_l[t12362_i];
 			{
 				if (GraphDrawing.climbsCycle(edge.start, parents, done, stack_) || GraphDrawing.climbsCycle(edge.end, parents, done, stack_)) {
 					return true;
@@ -181,9 +172,9 @@ abstract final class GraphDrawing {
 		stack_.clear();
 		stack_.push((start, 0));
 		while (stack_.count > 0) {
-			(String, int) t12471_t = stack_.pop();
-			String? id = t12471_t.$1;
-			int next = t12471_t.$2;
+			(String, int) t12363_t = stack_.pop();
+			String? id = t12363_t.$1;
+			int next = t12363_t.$2;
 			List<List<String>?> ids = List<List<String>?>.filled(1, null);
 			if ((!(dictionaryTryGetValue<String, List<String>>(parents, id!, ids, null))) || (next == ids[0]!.length)) {
 				done[id!] = true;

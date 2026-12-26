@@ -27,16 +27,16 @@ abstract final class RailroadWriter {
 			RailroadWriter.checkLine((CharSpan.indexOfAnyCharSpanCharChar(chars(accDescr!), 0, accDescr!.length, 13, 10) < 0) ? "accDescr: ${accDescr!}" : "accDescr {\n${accDescr!}\n}", accDescr!, 31);
 		}
 		PreambleWriter.writeAccessibility(body, document, "");
-		List<RailroadRule> t14131_l = document.rules;
-		int t14132_n = t14131_l.length;
-		for (int t14133_i = 0; t14133_i < t14132_n; t14133_i++) {
-			RailroadRule rule = t14131_l[t14133_i];
+		List<RailroadRule> t14300_l = document.rules;
+		int t14301_n = t14300_l.length;
+		for (int t14302_i = 0; t14302_i < t14301_n; t14302_i++) {
+			RailroadRule rule = t14300_l[t14302_i];
 			{
 				if (rule == null) {
 					throw ArgumentError("ArgumentNullException: document");
 				}
-				RailroadExpression t14134_b = rule.definition;
-				if (t14134_b == null) {
+				RailroadExpression t14303_b = rule.definition;
+				if (t14303_b == null) {
 					throw ArgumentError("ArgumentNullException: document");
 				}
 				RailroadWriter.checkName(rule.name, notation);
@@ -68,21 +68,21 @@ abstract final class RailroadWriter {
 		RailroadChoice? choice = null;
 		RailroadOptional? optional = null;
 		RailroadRepetition? repetition = null;
-		RailroadExpression t14135_s = expression;
-		if ((terminal = t14135_s is RailroadTerminal ? t14135_s as RailroadTerminal : null) != null) {
+		RailroadExpression t14304_s = expression;
+		if ((terminal = t14304_s is RailroadTerminal ? t14304_s as RailroadTerminal : null) != null) {
 			(RailroadWriter.writeString((body..write("terminal(" ?? "")), terminal!.value)..writeCharCode(41));
-		} else if ((nonterminal = t14135_s is RailroadNonterminal ? t14135_s as RailroadNonterminal : null) != null) {
+		} else if ((nonterminal = t14304_s is RailroadNonterminal ? t14304_s as RailroadNonterminal : null) != null) {
 			(RailroadWriter.writeString((body..write("nonterminal(" ?? "")), nonterminal!.name)..writeCharCode(41));
-		} else if ((special = t14135_s is RailroadSpecial ? t14135_s as RailroadSpecial : null) != null) {
+		} else if ((special = t14304_s is RailroadSpecial ? t14304_s as RailroadSpecial : null) != null) {
 			(RailroadWriter.writeString((body..write("special(" ?? "")), special!.text)..writeCharCode(41));
-		} else if ((sequence = t14135_s is RailroadSequence ? t14135_s as RailroadSequence : null) != null) {
+		} else if ((sequence = t14304_s is RailroadSequence ? t14304_s as RailroadSequence : null) != null) {
 			RailroadWriter.writeCalls((body..write("sequence(" ?? "")), sequence!.elements);
-		} else if ((choice = t14135_s is RailroadChoice ? t14135_s as RailroadChoice : null) != null) {
+		} else if ((choice = t14304_s is RailroadChoice ? t14304_s as RailroadChoice : null) != null) {
 			RailroadWriter.writeCalls((body..write("choice(" ?? "")), choice!.alternatives);
-		} else if ((optional = t14135_s is RailroadOptional ? t14135_s as RailroadOptional : null) != null) {
+		} else if ((optional = t14304_s is RailroadOptional ? t14304_s as RailroadOptional : null) != null) {
 			RailroadWriter.writeCall((body..write("optional(" ?? "")), RailroadWriter.element(optional!.element));
 			(body..writeCharCode(41));
-		} else if ((repetition = t14135_s is RailroadRepetition ? t14135_s as RailroadRepetition : null) != null) {
+		} else if ((repetition = t14304_s is RailroadRepetition ? t14304_s as RailroadRepetition : null) != null) {
 			RailroadWriter.writeCall((body..write(((RailroadWriter.checkMin(repetition!) == 0) ? "zeroOrMore(" : "oneOrMore(") ?? "")), RailroadWriter.element(repetition!.element));
 			(body..writeCharCode(41));
 		} else {
@@ -139,11 +139,11 @@ abstract final class RailroadWriter {
 	static void writeTerm(StringBuffer body, RailroadExpression expression) {
 		RailroadRepetition? repetition = null;
 		RailroadExclusion? exclusion = null;
-		RailroadExpression t14136_s = expression;
-		if (((repetition = t14136_s is RailroadRepetition ? t14136_s as RailroadRepetition : null) != null) && (RailroadWriter.checkMin(repetition!) == 1)) {
+		RailroadExpression t14305_s = expression;
+		if (((repetition = t14305_s is RailroadRepetition ? t14305_s as RailroadRepetition : null) != null) && (RailroadWriter.checkMin(repetition!) == 1)) {
 			RailroadWriter.writeTerm(body, RailroadWriter.element(repetition!.element));
 			(body..writeCharCode(43));
-		} else if ((exclusion = t14136_s is RailroadExclusion ? t14136_s as RailroadExclusion : null) != null) {
+		} else if ((exclusion = t14305_s is RailroadExclusion ? t14305_s as RailroadExclusion : null) != null) {
 			RailroadWriter.writeTerm(body, RailroadWriter.element(exclusion!.element));
 			(body..write(" - " ?? ""));
 			RailroadWriter.writePrimary(body, RailroadWriter.element(exclusion!.except));
@@ -158,24 +158,24 @@ abstract final class RailroadWriter {
 		RailroadSpecial? special = null;
 		RailroadOptional? optional = null;
 		RailroadRepetition? repetition = null;
-		RailroadExpression t14137_s = expression;
-		if ((terminal = t14137_s is RailroadTerminal ? t14137_s as RailroadTerminal : null) != null) {
+		RailroadExpression t14306_s = expression;
+		if ((terminal = t14306_s is RailroadTerminal ? t14306_s as RailroadTerminal : null) != null) {
 			RailroadWriter.writeString(body, terminal!.value);
-		} else if ((nonterminal = t14137_s is RailroadNonterminal ? t14137_s as RailroadNonterminal : null) != null) {
+		} else if ((nonterminal = t14306_s is RailroadNonterminal ? t14306_s as RailroadNonterminal : null) != null) {
 			RailroadWriter.checkName(nonterminal!.name, 1);
 			(body..write(nonterminal!.name ?? ""));
-		} else if ((special = t14137_s is RailroadSpecial ? t14137_s as RailroadSpecial : null) != null) {
+		} else if ((special = t14306_s is RailroadSpecial ? t14306_s as RailroadSpecial : null) != null) {
 			RailroadWriter.checkSpecial(special!.text);
 			(((((body..write("? " ?? "")))..write(special!.text ?? "")))..write(" ?" ?? ""));
-		} else if ((optional = t14137_s is RailroadOptional ? t14137_s as RailroadOptional : null) != null) {
+		} else if ((optional = t14306_s is RailroadOptional ? t14306_s as RailroadOptional : null) != null) {
 			(body..write("[ " ?? ""));
 			RailroadWriter.writeChoice(body, RailroadWriter.element(optional!.element));
 			(body..write(" ]" ?? ""));
-		} else if (((repetition = t14137_s is RailroadRepetition ? t14137_s as RailroadRepetition : null) != null) && (RailroadWriter.checkMin(repetition!) == 0)) {
+		} else if (((repetition = t14306_s is RailroadRepetition ? t14306_s as RailroadRepetition : null) != null) && (RailroadWriter.checkMin(repetition!) == 0)) {
 			(body..write("{ " ?? ""));
 			RailroadWriter.writeChoice(body, RailroadWriter.element(repetition!.element));
 			(body..write(" }" ?? ""));
-		} else if ((((t14137_s is RailroadSequence) || (t14137_s is RailroadChoice)) || (t14137_s is RailroadRepetition)) || (t14137_s is RailroadExclusion)) {
+		} else if ((((t14306_s is RailroadSequence) || (t14306_s is RailroadChoice)) || (t14306_s is RailroadRepetition)) || (t14306_s is RailroadExclusion)) {
 			RailroadWriter.writeGroup(body, expression);
 		} else {
 			throw RailroadWriter.unwritable(expression, 1);
@@ -252,24 +252,24 @@ abstract final class RailroadWriter {
 		RailroadTerminal? terminal = null;
 		RailroadNonterminal? nonterminal = null;
 		RailroadOptional? optional = null;
-		RailroadExpression t14138_s = expression;
-		if ((terminal = t14138_s is RailroadTerminal ? t14138_s as RailroadTerminal : null) != null) {
-			String t14139_b = terminal!.value;
-			if (t14139_b == null) {
+		RailroadExpression t14307_s = expression;
+		if ((terminal = t14307_s is RailroadTerminal ? t14307_s as RailroadTerminal : null) != null) {
+			String t14308_b = terminal!.value;
+			if (t14308_b == null) {
 				throw ArgumentError("ArgumentNullException: expression");
 			}
 			if (terminal!.value.contains(String.fromCharCode(34))) {
 				throw ArgumentError("ArgumentException");
 			}
 			((((body..writeCharCode(34))..write(terminal!.value ?? "")))..writeCharCode(34));
-		} else if ((nonterminal = t14138_s is RailroadNonterminal ? t14138_s as RailroadNonterminal : null) != null) {
+		} else if ((nonterminal = t14307_s is RailroadNonterminal ? t14307_s as RailroadNonterminal : null) != null) {
 			RailroadWriter.checkName(nonterminal!.name, 2);
 			(body..write(nonterminal!.name ?? ""));
-		} else if ((optional = t14138_s is RailroadOptional ? t14138_s as RailroadOptional : null) != null) {
+		} else if ((optional = t14307_s is RailroadOptional ? t14307_s as RailroadOptional : null) != null) {
 			(body..write("[ " ?? ""));
 			RailroadWriter.writeAlternation(body, RailroadWriter.element(optional!.element));
 			(body..write(" ]" ?? ""));
-		} else if (((t14138_s is RailroadSequence) || (t14138_s is RailroadChoice)) || (t14138_s is RailroadRepetition)) {
+		} else if (((t14307_s is RailroadSequence) || (t14307_s is RailroadChoice)) || (t14307_s is RailroadRepetition)) {
 			(body..write("( " ?? ""));
 			RailroadWriter.writeAlternation(body, expression);
 			(body..write(" )" ?? ""));
@@ -315,8 +315,8 @@ abstract final class RailroadWriter {
 
 	static void writePrefix(StringBuffer body, RailroadExpression expression) {
 		RailroadLookahead? lookahead = null;
-		RailroadExpression t14140_p;
-		if ((lookahead = ((t14140_p = expression) is RailroadLookahead) ? (t14140_p as RailroadLookahead?) : null) != null) {
+		RailroadExpression t14309_p;
+		if ((lookahead = ((t14309_p = expression) is RailroadLookahead) ? (t14309_p as RailroadLookahead?) : null) != null) {
 			(body..writeCharCode(lookahead!.negative ? 33 : 38));
 			expression = RailroadWriter.element(lookahead!.element);
 		}
@@ -326,11 +326,11 @@ abstract final class RailroadWriter {
 	static void writeSuffix(StringBuffer body, RailroadExpression expression) {
 		RailroadOptional? optional = null;
 		RailroadRepetition? repetition = null;
-		RailroadExpression t14141_s = expression;
-		if ((optional = t14141_s is RailroadOptional ? t14141_s as RailroadOptional : null) != null) {
+		RailroadExpression t14310_s = expression;
+		if ((optional = t14310_s is RailroadOptional ? t14310_s as RailroadOptional : null) != null) {
 			RailroadWriter.writePegPrimary(body, RailroadWriter.element(optional!.element));
 			(body..writeCharCode(63));
-		} else if ((repetition = t14141_s is RailroadRepetition ? t14141_s as RailroadRepetition : null) != null) {
+		} else if ((repetition = t14310_s is RailroadRepetition ? t14310_s as RailroadRepetition : null) != null) {
 			int min = RailroadWriter.checkMin(repetition!);
 			RailroadWriter.writePegPrimary(body, RailroadWriter.element(repetition!.element));
 			(body..writeCharCode((min == 0) ? 42 : 43));
@@ -342,15 +342,15 @@ abstract final class RailroadWriter {
 	static void writePegPrimary(StringBuffer body, RailroadExpression expression) {
 		RailroadTerminal? terminal = null;
 		RailroadNonterminal? nonterminal = null;
-		RailroadExpression t14142_s = expression;
-		if ((terminal = t14142_s is RailroadTerminal ? t14142_s as RailroadTerminal : null) != null) {
+		RailroadExpression t14311_s = expression;
+		if ((terminal = t14311_s is RailroadTerminal ? t14311_s as RailroadTerminal : null) != null) {
 			RailroadWriter.writeString(body, terminal!.value);
-		} else if ((nonterminal = t14142_s is RailroadNonterminal ? t14142_s as RailroadNonterminal : null) != null) {
+		} else if ((nonterminal = t14311_s is RailroadNonterminal ? t14311_s as RailroadNonterminal : null) != null) {
 			RailroadWriter.checkName(nonterminal!.name, 3);
 			(body..write(nonterminal!.name ?? ""));
-		} else if ((t14142_s is RailroadSpecial) && ((t14142_s as RailroadSpecial).text == ".")) {
+		} else if ((t14311_s is RailroadSpecial) && ((t14311_s as RailroadSpecial).text == ".")) {
 			(body..writeCharCode(46));
-		} else if (((((t14142_s is RailroadSequence) || (t14142_s is RailroadChoice)) || (t14142_s is RailroadOptional)) || (t14142_s is RailroadRepetition)) || (t14142_s is RailroadLookahead)) {
+		} else if (((((t14311_s is RailroadSequence) || (t14311_s is RailroadChoice)) || (t14311_s is RailroadOptional)) || (t14311_s is RailroadRepetition)) || (t14311_s is RailroadLookahead)) {
 			(body..write("( " ?? ""));
 			RailroadWriter.writeOrderedChoice(body, expression);
 			(body..write(" )" ?? ""));
@@ -419,27 +419,27 @@ abstract final class RailroadWriter {
 		PooledChars read = PooledChars.ofInt(line.length);
 		try {
 			CommonTerminals.titleValue(chars(line), 0, line.length, value);
-			int t14148_p = value.asSpan();
-			Uint16List t14145_a = value._items ?? emptyU16;
-			int t14146_o = t14148_p ~/ 67108864;
-			int t14147_n = t14148_p % 67108864;
-			if (!RailroadText.isQuoted(t14145_a, t14146_o, t14147_n)) {
-				int t14152_p = value.asSpan();
-				Uint16List t14149_a = value._items ?? emptyU16;
-				int t14150_o = t14152_p ~/ 67108864;
-				int t14151_n = t14152_p % 67108864;
-				return CharSpan.sequenceEqual(t14149_a, t14150_o, t14151_n, chars(title), 0, title.length);
+			int t14317_p = value.asSpan();
+			Uint16List t14314_a = value._items ?? emptyU16;
+			int t14315_o = t14317_p ~/ 67108864;
+			int t14316_n = t14317_p % 67108864;
+			if (!RailroadText.isQuoted(t14314_a, t14315_o, t14316_n)) {
+				int t14321_p = value.asSpan();
+				Uint16List t14318_a = value._items ?? emptyU16;
+				int t14319_o = t14321_p ~/ 67108864;
+				int t14320_n = t14321_p % 67108864;
+				return CharSpan.sequenceEqual(t14318_a, t14319_o, t14320_n, chars(title), 0, title.length);
 			}
-			int t14156_p = value.asSpan();
-			Uint16List t14153_a = value._items ?? emptyU16;
-			int t14154_o = t14156_p ~/ 67108864;
-			int t14155_n = t14156_p % 67108864;
-			RailroadText.unquote(t14153_a, t14154_o, t14155_n, notation, read);
-			int t14160_p = read.asSpan();
-			Uint16List t14157_a = read._items ?? emptyU16;
-			int t14158_o = t14160_p ~/ 67108864;
-			int t14159_n = t14160_p % 67108864;
-			return CharSpan.sequenceEqual(t14157_a, t14158_o, t14159_n, chars(title), 0, title.length);
+			int t14325_p = value.asSpan();
+			Uint16List t14322_a = value._items ?? emptyU16;
+			int t14323_o = t14325_p ~/ 67108864;
+			int t14324_n = t14325_p % 67108864;
+			RailroadText.unquote(t14322_a, t14323_o, t14324_n, notation, read);
+			int t14329_p = read.asSpan();
+			Uint16List t14326_a = read._items ?? emptyU16;
+			int t14327_o = t14329_p ~/ 67108864;
+			int t14328_n = t14329_p % 67108864;
+			return CharSpan.sequenceEqual(t14326_a, t14327_o, t14328_n, chars(title), 0, title.length);
 		} finally {
 			value.dispose();
 			read.dispose();
@@ -457,15 +457,15 @@ abstract final class RailroadWriter {
 					CommonTerminals.accDescrValue(chars(statement), 0, statement.length, read);
 				}
 			}
-			bool t14166_b = length != statement.length;
-			if (!t14166_b) {
-				int t14165_p = read.asSpan();
-				Uint16List t14162_a = read._items ?? emptyU16;
-				int t14163_o = t14165_p ~/ 67108864;
-				int t14164_n = t14165_p % 67108864;
-				t14166_b = !CharSpan.sequenceEqual(t14162_a, t14163_o, t14164_n, chars(value), 0, value.length);
+			bool t14335_b = length != statement.length;
+			if (!t14335_b) {
+				int t14334_p = read.asSpan();
+				Uint16List t14331_a = read._items ?? emptyU16;
+				int t14332_o = t14334_p ~/ 67108864;
+				int t14333_n = t14334_p % 67108864;
+				t14335_b = !CharSpan.sequenceEqual(t14331_a, t14332_o, t14333_n, chars(value), 0, value.length);
 			}
-			if (t14166_b) {
+			if (t14335_b) {
 				throw ArgumentError("ArgumentException");
 			}
 		} finally {
@@ -490,13 +490,13 @@ abstract final class RailroadWriter {
 		PooledChars prepared = PooledChars.ofInt(written.length + 1);
 		try {
 			FlowchartText.prepare(chars(written), 0, written.length, prepared, false, false);
-			int t14171_p = prepared.asSpan();
-			Uint16List t14168_a = prepared._items ?? emptyU16;
-			int t14169_o = t14171_p ~/ 67108864;
-			int t14170_n = t14171_p % 67108864;
-			Uint16List span_a = t14168_a;
-			int span_o = t14169_o;
-			int span_n = t14170_n - 1;
+			int t14340_p = prepared.asSpan();
+			Uint16List t14337_a = prepared._items ?? emptyU16;
+			int t14338_o = t14340_p ~/ 67108864;
+			int t14339_n = t14340_p % 67108864;
+			Uint16List span_a = t14337_a;
+			int span_o = t14338_o;
+			int span_n = t14339_n - 1;
 			if ((((text.length == 0) || PreambleParser.isSpace(text.codeUnitAt(0))) || PreambleParser.isSpace(text.codeUnitAt(text.length - 1))) || (RailroadLexer.specialSequence(span_a, span_o, span_n) != span_n)) {
 				throw ArgumentError("ArgumentException");
 			}
@@ -506,8 +506,8 @@ abstract final class RailroadWriter {
 	}
 
 	static int checkMin(RailroadRepetition repetition) {
-		int t14172_p;
-		return ((((t14172_p = repetition.min) == 0) || (t14172_p == 1)) && (repetition.max == null)) ? repetition.min : (throw ArgumentError("ArgumentException"));
+		int t14341_p;
+		return ((((t14341_p = repetition.min) == 0) || (t14341_p == 1)) && (repetition.max == null)) ? repetition.min : (throw ArgumentError("ArgumentException"));
 	}
 
 	static void checkCount(List<RailroadExpression> items) {

@@ -7,10 +7,10 @@ abstract final class AnimationBars {
 
 	static void lower(AnimationTrack track, Map<String, BarGeometry> bars, List<AnimationTrack> tracks, List<MessageOverlay> overlays, String Function(AnimationElement, String) name) {
 		List<AnimationKeyframe> keys = <AnimationKeyframe>[];
-		List<AnimationKeyframe> t3098_l = track.keyframes;
-		int t3099_n = t3098_l.length;
-		for (int t3100_i = 0; t3100_i < t3099_n; t3100_i++) {
-			AnimationKeyframe key = t3098_l[t3100_i];
+		List<AnimationKeyframe> t3099_l = track.keyframes;
+		int t3100_n = t3099_l.length;
+		for (int t3101_i = 0; t3101_i < t3100_n; t3101_i++) {
+			AnimationKeyframe key = t3099_l[t3101_i];
 			{
 				if (key.value is AnimationNumber) {
 					keys.add(key);
@@ -22,10 +22,10 @@ abstract final class AnimationBars {
 		}
 		List<TimeSpan> times = <TimeSpan>[];
 		Set<TimeSpan> seen = <TimeSpan>{};
-		List<AnimationKeyframe> t3102_l = keys;
-		int t3103_n = t3102_l.length;
-		for (int t3104_i = 0; t3104_i < t3103_n; t3104_i++) {
-			AnimationKeyframe key = t3102_l[t3104_i];
+		List<AnimationKeyframe> t3103_l = keys;
+		int t3104_n = t3103_l.length;
+		for (int t3105_i = 0; t3105_i < t3104_n; t3105_i++) {
+			AnimationKeyframe key = t3103_l[t3105_i];
 			{
 				if (seen.add(key.at)) {
 					times.add(key.at);
@@ -41,10 +41,10 @@ abstract final class AnimationBars {
 			bool holds = ((i + 1) == times.length) || (AnimationBars.value(AnimationBars.firstAt(keys, times[i + 1])) == last);
 			spans.add((times[i], holds ? last : null));
 		}
-		List<AnimationElement> t3105_l = track.elements;
-		int t3106_n = t3105_l.length;
-		for (int t3107_i = 0; t3107_i < t3106_n; t3107_i++) {
-			AnimationElement element = t3105_l[t3107_i];
+		List<AnimationElement> t3106_l = track.elements;
+		int t3107_n = t3106_l.length;
+		for (int t3108_i = 0; t3108_i < t3107_n; t3108_i++) {
+			AnimationElement element = t3106_l[t3108_i];
 			{
 				List<BarGeometry?> bar = List<BarGeometry?>.filled(1, null);
 				if (!(dictionaryTryGetValue<String, BarGeometry>(bars, element.id, bar, null))) {
@@ -53,46 +53,46 @@ abstract final class AnimationBars {
 				double reach = (bar[0]!.far - bar[0]!.base_).abs();
 				double cover = reach.ceilToDouble() + 1.0;
 				String path = bar[0]!.horizontal ? "M${DoubleToString.format(AnimationBars.round(bar[0]!.base_))},${DoubleToString.format(AnimationBars.round(bar[0]!.middle))}H${DoubleToString.format(AnimationBars.round(bar[0]!.far))}" : "M${DoubleToString.format(AnimationBars.round(bar[0]!.middle))},${DoubleToString.format(AnimationBars.round(bar[0]!.base_))}V${DoubleToString.format(AnimationBars.round(bar[0]!.far))}";
-				MessageOverlay t3108_new = MessageOverlay(name(element, "grow"), element, 3);
-				t3108_new.path = path;
-				t3108_new.width = bar[0]!.thickness;
-				t3108_new.stroke = bar[0]!.fill;
-				MessageOverlay growth = AnimationBars.addListMessageOverlay(overlays, t3108_new);
+				MessageOverlay t3109_new = MessageOverlay(name(element, "grow"), element, 3);
+				t3109_new.path = path;
+				t3109_new.width = bar[0]!.thickness;
+				t3109_new.stroke = bar[0]!.fill;
+				MessageOverlay growth = AnimationBars.addListMessageOverlay(overlays, t3109_new);
 				AnimationBars.addListStringAnimationElementAnimationPropertyList(tracks, element.id, element, 0, AnimationBars.toggles(spans, (double? held) => (held != null) && (held! == bar[0]!.value)));
 				AnimationBars.addListStringAnimationElementAnimationPropertyList(tracks, growth.id, AnimationBars.overlay(growth.id), 0, AnimationBars.toggles(spans, (double? held) => (!(held != null)) || (held! != bar[0]!.value)));
 				List<AnimationKeyframe> dashes = <AnimationKeyframe>[];
-				List<AnimationKeyframe> t3109_l = keys;
-				int t3110_n = t3109_l.length;
-				for (int t3111_i = 0; t3111_i < t3110_n; t3111_i++) {
-					AnimationKeyframe key = t3109_l[t3111_i];
+				List<AnimationKeyframe> t3110_l = keys;
+				int t3111_n = t3110_l.length;
+				for (int t3112_i = 0; t3112_i < t3111_n; t3112_i++) {
+					AnimationKeyframe key = t3110_l[t3112_i];
 					{
 						dashes.add(AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(key.at, AnimationDash(<double>[cover, cover], AnimationBars.round(cover - bar[0]!.length(AnimationBars.value(key)))), key.ease));
 					}
 				}
 				AnimationBars.addListStringAnimationElementAnimationPropertyList(tracks, growth.id, AnimationBars.overlay(growth.id), 6, dashes);
 				List<double> values = <double>[];
-				List<(TimeSpan, double?)> t3112_l = spans;
-				int t3113_n = t3112_l.length;
-				for (int t3114_i = 0; t3114_i < t3113_n; t3114_i++) {
-					(TimeSpan, double?) t3115_e = t3112_l[t3114_i];
-					double? held = t3115_e.$2;
+				List<(TimeSpan, double?)> t3113_l = spans;
+				int t3114_n = t3113_l.length;
+				for (int t3115_i = 0; t3115_i < t3114_n; t3115_i++) {
+					(TimeSpan, double?) t3116_e = t3113_l[t3115_i];
+					double? held = t3116_e.$2;
 					{
 						if (((held != null) && (held! != bar[0]!.value)) && (!(ListMembers.indexOfDouble(values, held!) >= 0))) {
 							values.add(held!);
 						}
 					}
 				}
-				List<double> t3116_l = values;
-				int t3117_n = t3116_l.length;
-				for (int t3118_i = 0; t3118_i < t3117_n; t3118_i++) {
-					double value = t3116_l[t3118_i];
+				List<double> t3117_l = values;
+				int t3118_n = t3117_l.length;
+				for (int t3119_i = 0; t3119_i < t3118_n; t3119_i++) {
+					double value = t3117_l[t3119_i];
 					{
 						double length = bar[0]!.length(value);
-						MessageOverlay t3119_new = MessageOverlay(name(element, "value"), element, 7);
-						t3119_new.token = AnimationToken(JsNumber.toString_(value), null);
-						t3119_new.start = bar[0]!.horizontal ? (AnimationBars.round(bar[0]!.base_ + length), AnimationBars.round(bar[0]!.middle)) : (AnimationBars.round(bar[0]!.middle), AnimationBars.round(bar[0]!.base_ - length));
-						t3119_new.beside = bar[0]!.horizontal;
-						MessageOverlay pill = AnimationBars.addListMessageOverlay(overlays, t3119_new);
+						MessageOverlay t3120_new = MessageOverlay(name(element, "value"), element, 7);
+						t3120_new.token = AnimationToken(JsNumber.toString_(value), null);
+						t3120_new.start = bar[0]!.horizontal ? (AnimationBars.round(bar[0]!.base_ + length), AnimationBars.round(bar[0]!.middle)) : (AnimationBars.round(bar[0]!.middle), AnimationBars.round(bar[0]!.base_ - length));
+						t3120_new.beside = bar[0]!.horizontal;
+						MessageOverlay pill = AnimationBars.addListMessageOverlay(overlays, t3120_new);
 						AnimationBars.addListStringAnimationElementAnimationPropertyList(tracks, pill.id, AnimationBars.overlay(pill.id), 0, AnimationBars.toggles(spans, (double? held) => (held != null) && (held! == value)));
 					}
 				}
@@ -105,10 +105,10 @@ abstract final class AnimationBars {
 	}
 
 	static AnimationKeyframe firstAt(List<AnimationKeyframe> keys, TimeSpan at) {
-		List<AnimationKeyframe> t3120_l = keys;
-		int t3121_n = t3120_l.length;
-		for (int t3122_i = 0; t3122_i < t3121_n; t3122_i++) {
-			AnimationKeyframe key = t3120_l[t3122_i];
+		List<AnimationKeyframe> t3121_l = keys;
+		int t3122_n = t3121_l.length;
+		for (int t3123_i = 0; t3123_i < t3122_n; t3123_i++) {
+			AnimationKeyframe key = t3121_l[t3123_i];
 			{
 				if (key.at == at) {
 					return key;
@@ -131,9 +131,9 @@ abstract final class AnimationBars {
 		bool was = shown(spans[0].$2);
 		List<AnimationKeyframe> keys = <AnimationKeyframe>[AnimationKeyframe.ofTimeSpanAnimationValueAnimationEase(TimeSpan.zero, AnimationBars.number((was ? 1 : 0).toDouble()), AnimationEase.linear)];
 		for (int i = 1; i < spans.length; i++) {
-			(TimeSpan, double?) t3123_t = spans[i];
-			TimeSpan from = t3123_t.$1;
-			double? held = t3123_t.$2;
+			(TimeSpan, double?) t3124_t = spans[i];
+			TimeSpan from = t3124_t.$1;
+			double? held = t3124_t.$2;
 			bool now = shown(held);
 			if (now != was) {
 				if (TimeSpan.greaterThan(from, keys[keys.length - 1].at)) {
@@ -157,19 +157,19 @@ abstract final class AnimationBars {
 
 	static void addListStringAnimationElementAnimationPropertyList(List<AnimationTrack> tracks, String target, AnimationElement element, int property, List<AnimationKeyframe> keys) {
 		if ((property == 0) && keys.every((AnimationKeyframe k) {
-			AnimationValue t3124_p;
-			return ((t3124_p = k.value) is AnimationNumber) && ((t3124_p as AnimationNumber).value == 1.0);
+			AnimationValue t3125_p;
+			return ((t3125_p = k.value) is AnimationNumber) && ((t3125_p as AnimationNumber).value == 1.0);
 		})) {
 			return;
 		}
-		AnimationTrack t3126_new = AnimationTrack();
-		t3126_new.target = target;
-		t3126_new.elements = <AnimationElement>[element];
-		t3126_new.property = property;
-		t3126_new.keyframes = keys;
-		t3126_new.begin = keys[0].at;
-		t3126_new.end = keys[keys.length - 1].at;
-		tracks.add(t3126_new);
+		AnimationTrack t3127_new = AnimationTrack();
+		t3127_new.target = target;
+		t3127_new.elements = <AnimationElement>[element];
+		t3127_new.property = property;
+		t3127_new.keyframes = keys;
+		t3127_new.begin = keys[0].at;
+		t3127_new.end = keys[keys.length - 1].at;
+		tracks.add(t3127_new);
 	}
 
 	static double round(double value) {

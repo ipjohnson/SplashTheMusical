@@ -4,7 +4,7 @@ part of '../../core.dart';
 
 abstract base class DiagramModule<TDocument extends MermaidDocument, TLayout extends DiagramLayout> extends DiagramModuleBase {
 
-	TDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context);
+	TDocument? parseCharSpanDiagramParseContext(Uint16List source_a, int source_o, int source_n, DiagramParseContext context);
 
 	void write(TDocument document, StringBuffer output);
 
@@ -18,7 +18,7 @@ abstract base class DiagramModule<TDocument extends MermaidDocument, TLayout ext
 
 	@override
 	MermaidDocument? parseDocument(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
-		return this.parse(source_a, source_o, source_n, context);
+		return this.parseCharSpanDiagramParseContext(source_a, source_o, source_n, context);
 	}
 
 	@override

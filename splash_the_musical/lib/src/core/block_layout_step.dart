@@ -26,10 +26,10 @@ abstract final class BlockLayoutStep {
 		measure.edgeLabelPaddingX = (group == null) ? 0.0 : (FlowchartMeasure.inlineInset(group!.styles) / 2.0);
 		List<BlockDbBlock> blocks = BlockLayoutStep.preOrder(db.blocks);
 		Map<BlockDbBlock, FlowNode> nodes = <BlockDbBlock, FlowNode>{};
-		List<BlockDbBlock> t7190_l = blocks;
-		int t7191_n = t7190_l.length;
-		for (int t7192_i = 0; t7192_i < t7191_n; t7192_i++) {
-			BlockDbBlock block = t7190_l[t7192_i];
+		List<BlockDbBlock> t7242_l = blocks;
+		int t7243_n = t7242_l.length;
+		for (int t7244_i = 0; t7244_i < t7243_n; t7244_i++) {
+			BlockDbBlock block = t7242_l[t7244_i];
 			{
 				context.checkpoint.check(0, 0);
 				if (block.type == "group") {
@@ -49,14 +49,14 @@ abstract final class BlockLayoutStep {
 		BlockLayoutStep.layoutBlocks(db.root, padding, checkpoint);
 		FlowchartDrawing drawing = FlowchartDrawing();
 		Map<BlockDbBlock, FlowNode> drawn = <BlockDbBlock, FlowNode>{};
-		List<BlockDbBlock> t7194_l = blocks;
-		int t7195_n = t7194_l.length;
-		for (int t7196_i = 0; t7196_i < t7195_n; t7196_i++) {
-			BlockDbBlock block = t7194_l[t7196_i];
+		List<BlockDbBlock> t7246_l = blocks;
+		int t7247_n = t7246_l.length;
+		for (int t7248_i = 0; t7248_i < t7247_n; t7248_i++) {
+			BlockDbBlock block = t7246_l[t7248_i];
 			{
 				checkpoint.check(0, 0);
-				BlockDbBlock? t7197_p;
-				if (!(((t7197_p = db.block(block.id)) != null) && (!(t7197_p!.type == "space")))) {
+				BlockDbBlock? t7249_p;
+				if (!(((t7249_p = db.block(block.id)) != null) && (!(t7249_p!.type == "space")))) {
 					continue;
 				}
 				FlowNode node = (nodes[block]) ?? BlockLayoutStep.node(block, db, nodePadding);
@@ -64,24 +64,24 @@ abstract final class BlockLayoutStep {
 				node.x = (block.size == null) ? 0.0 : block.size!.x;
 				node.y = (block.size == null) ? 0.0 : block.size!.y;
 				drawn[block] = node;
-				String? t7199_p;
-				bool own = ((t7199_p = block.type) == "composite") || (t7199_p == "block_arrow");
-				(String, String) t7200_t = FlowchartStyles.nodeStyles(own ? (<String>[]) : node.cssCompiledStyles, node.cssStyles);
-				String? nodeStyles = t7200_t.$1;
-				String? labelStyles = t7200_t.$2;
-				FlowchartNodeDrawing t7201_new = FlowchartNodeDrawing();
-				t7201_new.id = node.id;
-				t7201_new.domId = node.domId;
-				t7201_new.classes = (block.type == "composite") ? "node ${node.classes} ${node.classes}" : "node ${node.classes}";
-				t7201_new.x = node.x;
-				t7201_new.y = node.y;
-				t7201_new.geometry = node.geometry;
-				t7201_new.label = node.labelBox;
-				t7201_new.nodeStyles = nodeStyles!;
-				t7201_new.labelStyles = labelStyles!;
-				int? t7202_p = null;
-				t7201_new.colorId = ((measure.colorSlots > 0) && ((t7202_p = node.colorIndex) != null)) ? "color-${(t7202_p!.remainder(measure.colorSlots)).toString()}" : null;
-				drawing.nodes.add(t7201_new);
+				String? t7251_p;
+				bool own = ((t7251_p = block.type) == "composite") || (t7251_p == "block_arrow");
+				(String, String) t7252_t = FlowchartStyles.nodeStyles(own ? (<String>[]) : node.cssCompiledStyles, node.cssStyles);
+				String? nodeStyles = t7252_t.$1;
+				String? labelStyles = t7252_t.$2;
+				FlowchartNodeDrawing t7253_new = FlowchartNodeDrawing();
+				t7253_new.id = node.id;
+				t7253_new.domId = node.domId;
+				t7253_new.classes = (block.type == "composite") ? "node ${node.classes} ${node.classes}" : "node ${node.classes}";
+				t7253_new.x = node.x;
+				t7253_new.y = node.y;
+				t7253_new.geometry = node.geometry;
+				t7253_new.label = node.labelBox;
+				t7253_new.nodeStyles = nodeStyles!;
+				t7253_new.labelStyles = labelStyles!;
+				int? t7254_p = null;
+				t7253_new.colorId = ((measure.colorSlots > 0) && ((t7254_p = node.colorIndex) != null)) ? "color-${(t7254_p!.remainder(measure.colorSlots)).toString()}" : null;
+				drawing.nodes.add(t7253_new);
 			}
 		}
 		FlowchartDiagramConfig flowchart = config.flowchart;
@@ -134,18 +134,18 @@ abstract final class BlockLayoutStep {
 		style.theme = config.theme;
 		style.edgeLabelBackground = EdgeLabelBackground.of(BlockLayoutStep.theme(config, "edgeLabelBackground"), BlockLayoutStep.theme(config, "edgeLabelBackground"), measure.edgeHtmlLabels, 2);
 		style.gradient = (((((variables = config.themeVariables) != null) && (variables!.kind == 5)) && ((useGradient = variables!.getItem("useGradient")) != null)) && PreambleParser.isTruthy(useGradient!)) ? (BlockLayoutStep.theme(config, "gradientStart"), BlockLayoutStep.theme(config, "gradientStop")) : null;
-		BlockLayout t7210_new = BlockLayout(bounds.width + 10.0, height, viewBox, drawing, style, BlockStyles.classes(db));
-		t7210_new.edgeIdPrefix = "${context.svgId}-";
-		return t7210_new;
+		BlockLayout t7262_new = BlockLayout(bounds.width + 10.0, height, viewBox, drawing, style, BlockStyles.classes(db));
+		t7262_new.edgeIdPrefix = "${context.svgId}-";
+		return t7262_new;
 	}
 
 	static List<BlockDbBlock> preOrder(List<BlockDbBlock> blocks) {
 		List<BlockDbBlock> order = <BlockDbBlock>[];
 		void walk(List<BlockDbBlock> list) {
-			List<BlockDbBlock> t7211_l = list;
-			int t7212_n = t7211_l.length;
-			for (int t7213_i = 0; t7213_i < t7212_n; t7213_i++) {
-				BlockDbBlock block = t7211_l[t7213_i];
+			List<BlockDbBlock> t7263_l = list;
+			int t7264_n = t7263_l.length;
+			for (int t7265_i = 0; t7265_i < t7264_n; t7265_i++) {
+				BlockDbBlock block = t7263_l[t7265_i];
 				{
 					order.add(block);
 					List<BlockDbBlock>? children = null;
@@ -163,10 +163,10 @@ abstract final class BlockLayoutStep {
 		List<String>? names = null;
 		String classes = "${(((names = block.classes) != null) && (names!.length > 0)) ? StringJoin.joinCharIEnumerable(32, names!) : "default"} flowchart-label";
 		List<String> compiled = <String>[];
-		List<String> t7217_l = block.classes ?? (<String>[]);
-		int t7218_n = t7217_l.length;
-		for (int t7219_i = 0; t7219_i < t7218_n; t7219_i++) {
-			String name = t7217_l[t7219_i];
+		List<String> t7269_l = block.classes ?? (<String>[]);
+		int t7270_n = t7269_l.length;
+		for (int t7271_i = 0; t7271_i < t7270_n; t7271_i++) {
+			String name = t7269_l[t7271_i];
 			{
 				List<BlockDbClass?> definition = List<BlockDbClass?>.filled(1, null);
 				if (dictionaryTryGetValue<String, BlockDbClass>(db.classes, name, definition, null)) {
@@ -175,18 +175,18 @@ abstract final class BlockLayoutStep {
 			}
 		}
 		String id = block.id ?? "undefined";
-		FlowNode t7220_new = FlowNode();
-		t7220_new.id = id;
-		t7220_new.domId = id;
-		t7220_new.label = block.label ?? "";
-		t7220_new.labelType = 1;
-		t7220_new.shape = BlockLayoutStep.shapeName(block.type);
-		t7220_new.padding = (block.type == "composite") ? 0.0 : padding;
-		t7220_new.classes = classes;
-		t7220_new.cssStyles = block.styles ?? (<String>[]);
-		t7220_new.cssCompiledStyles = compiled;
-		t7220_new.colorIndex = block.colorIndex;
-		return t7220_new;
+		FlowNode t7272_new = FlowNode();
+		t7272_new.id = id;
+		t7272_new.domId = id;
+		t7272_new.label = block.label ?? "";
+		t7272_new.labelType = 1;
+		t7272_new.shape = BlockLayoutStep.shapeName(block.type);
+		t7272_new.padding = (block.type == "composite") ? 0.0 : padding;
+		t7272_new.classes = classes;
+		t7272_new.cssStyles = block.styles ?? (<String>[]);
+		t7272_new.cssCompiledStyles = compiled;
+		t7272_new.colorIndex = block.colorIndex;
+		return t7272_new;
 	}
 
 	static String shapeName(String? type) {
@@ -194,12 +194,12 @@ abstract final class BlockLayoutStep {
 	}
 
 	static void draw(FlowchartMeasure measure, FlowNode node, BlockDbBlock block, BlockSize? size, bool positioned) {
-		double t7221_p;
-		double? width = ((((size != null) && ((identical(t7221_p = size!.width, t7221_p)) || true)) && (t7221_p != 0.0)) && (!t7221_p.isNaN)) ? t7221_p : null;
-		double t7222_p;
-		double? height = ((((size != null) && ((identical(t7222_p = size!.height, t7222_p)) || true)) && (t7222_p != 0.0)) && (!t7222_p.isNaN)) ? t7222_p : null;
-		String t7223_s;
-		ShapeGeometry Function(ShapeNode)? draw = ((t7223_s = node.shape) == "composite") ? ((ShapeNode shape) => BlockShapes.composite(shape, positioned)) : ((t7223_s == "block_arrow") ? ((ShapeNode shape) => BlockShapes.blockArrow(shape, block.directions ?? (<String>[]), positioned, block.widthInColumns ?? 1)) : null);
+		double t7273_p;
+		double? width = ((((size != null) && ((identical(t7273_p = size!.width, t7273_p)) || true)) && (t7273_p != 0.0)) && (!t7273_p.isNaN)) ? t7273_p : null;
+		double t7274_p;
+		double? height = ((((size != null) && ((identical(t7274_p = size!.height, t7274_p)) || true)) && (t7274_p != 0.0)) && (!t7274_p.isNaN)) ? t7274_p : null;
+		String t7275_s;
+		ShapeGeometry Function(ShapeNode)? draw = ((t7275_s = node.shape) == "composite") ? ((ShapeNode shape) => BlockShapes.composite(shape, positioned)) : ((t7275_s == "block_arrow") ? ((ShapeNode shape) => BlockShapes.blockArrow(shape, block.directions ?? (<String>[]), positioned, block.widthInColumns ?? 1)) : null);
 		measure.node(node, "TB", width, height, draw);
 	}
 
@@ -212,21 +212,21 @@ abstract final class BlockLayoutStep {
 		if (!(((children = block.children) != null) && (children!.length > 0))) {
 			return;
 		}
-		List<BlockDbBlock> t7226_l = children!;
-		int t7227_n = t7226_l.length;
-		for (int t7228_i = 0; t7228_i < t7227_n; t7228_i++) {
-			BlockDbBlock child = t7226_l[t7228_i];
+		List<BlockDbBlock> t7278_l = children!;
+		int t7279_n = t7278_l.length;
+		for (int t7280_i = 0; t7280_i < t7279_n; t7280_i++) {
+			BlockDbBlock child = t7278_l[t7280_i];
 			{
 				BlockLayoutStep.setBlockSizes(child, 0.0, 0.0, padding, checkpoint);
 			}
 		}
-		(double, double) t7229_t = BlockLayoutStep.maxChildSize(children!);
-		double maxWidth = t7229_t.$1;
-		double maxHeight = t7229_t.$2;
-		List<BlockDbBlock> t7230_l = children!;
-		int t7231_n = t7230_l.length;
-		for (int t7232_i = 0; t7232_i < t7231_n; t7232_i++) {
-			BlockDbBlock child = t7230_l[t7232_i];
+		(double, double) t7281_t = BlockLayoutStep.maxChildSize(children!);
+		double maxWidth = t7281_t.$1;
+		double maxHeight = t7281_t.$2;
+		List<BlockDbBlock> t7282_l = children!;
+		int t7283_n = t7282_l.length;
+		for (int t7284_i = 0; t7284_i < t7283_n; t7284_i++) {
+			BlockDbBlock child = t7282_l[t7284_i];
 			{
 				BlockSize? size = null;
 				if ((size = child.size) != null) {
@@ -238,20 +238,20 @@ abstract final class BlockLayoutStep {
 				}
 			}
 		}
-		List<BlockDbBlock> t7234_l = children!;
-		int t7235_n = t7234_l.length;
-		for (int t7236_i = 0; t7236_i < t7235_n; t7236_i++) {
-			BlockDbBlock child = t7234_l[t7236_i];
+		List<BlockDbBlock> t7286_l = children!;
+		int t7287_n = t7286_l.length;
+		for (int t7288_i = 0; t7288_i < t7287_n; t7288_i++) {
+			BlockDbBlock child = t7286_l[t7288_i];
 			{
 				BlockLayoutStep.setBlockSizes(child, maxWidth, maxHeight, padding, checkpoint);
 			}
 		}
 		int columns = block.columns ?? (-1);
 		int items = 0;
-		List<BlockDbBlock> t7237_l = children!;
-		int t7238_n = t7237_l.length;
-		for (int t7239_i = 0; t7239_i < t7238_n; t7239_i++) {
-			BlockDbBlock child = t7237_l[t7239_i];
+		List<BlockDbBlock> t7289_l = children!;
+		int t7290_n = t7289_l.length;
+		for (int t7291_i = 0; t7291_i < t7290_n; t7291_i++) {
+			BlockDbBlock child = t7289_l[t7291_i];
 			{
 				items += child.widthInColumns ?? 1;
 			}
@@ -268,10 +268,10 @@ abstract final class BlockLayoutStep {
 			height = siblingHeight;
 			double childWidth = ((siblingWidth - ((xSize.toDouble()) * padding)) - padding) / (xSize.toDouble());
 			double childHeight = ((siblingHeight - (ySize * padding)) - padding) / ySize;
-			List<BlockDbBlock> t7240_l = children!;
-			int t7241_n = t7240_l.length;
-			for (int t7242_i = 0; t7242_i < t7241_n; t7242_i++) {
-				BlockDbBlock child = t7240_l[t7242_i];
+			List<BlockDbBlock> t7292_l = children!;
+			int t7293_n = t7292_l.length;
+			for (int t7294_i = 0; t7294_i < t7293_n; t7294_i++) {
+				BlockDbBlock child = t7292_l[t7294_i];
 				{
 					BlockSize? size = null;
 					if ((size = child.size) != null) {
@@ -289,10 +289,10 @@ abstract final class BlockLayoutStep {
 			int count = (columns > 0) ? math.min(children!.length, columns) : children!.length;
 			if (count > 0) {
 				double childWidth = ((width - ((count.toDouble()) * padding)) - padding) / (count.toDouble());
-				List<BlockDbBlock> t7244_l = children!;
-				int t7245_n = t7244_l.length;
-				for (int t7246_i = 0; t7246_i < t7245_n; t7246_i++) {
-					BlockDbBlock child = t7244_l[t7246_i];
+				List<BlockDbBlock> t7296_l = children!;
+				int t7297_n = t7296_l.length;
+				for (int t7298_i = 0; t7298_i < t7297_n; t7298_i++) {
+					BlockDbBlock child = t7296_l[t7298_i];
 					{
 						BlockSize? size = null;
 						if ((size = child.size) != null) {
@@ -308,10 +308,10 @@ abstract final class BlockLayoutStep {
 	static (double, double) maxChildSize(List<BlockDbBlock> children) {
 		double maxWidth = 0.0;
 		double maxHeight = 0.0;
-		List<BlockDbBlock> t7248_l = children;
-		int t7249_n = t7248_l.length;
-		for (int t7250_i = 0; t7250_i < t7249_n; t7250_i++) {
-			BlockDbBlock child = t7248_l[t7250_i];
+		List<BlockDbBlock> t7300_l = children;
+		int t7301_n = t7300_l.length;
+		for (int t7302_i = 0; t7302_i < t7301_n; t7302_i++) {
+			BlockDbBlock child = t7300_l[t7302_i];
 			{
 				if (child.type == "space") {
 					continue;
@@ -339,17 +339,17 @@ abstract final class BlockLayoutStep {
 		}
 		Map<int, double> rowHeights = <int, double>{};
 		int position = 0;
-		List<BlockDbBlock> t7253_l = children!;
-		int t7254_n = t7253_l.length;
-		for (int t7255_i = 0; t7255_i < t7254_n; t7255_i++) {
-			BlockDbBlock child = t7253_l[t7255_i];
+		List<BlockDbBlock> t7305_l = children!;
+		int t7306_n = t7305_l.length;
+		for (int t7307_i = 0; t7307_i < t7306_n; t7307_i++) {
+			BlockDbBlock child = t7305_l[t7307_i];
 			{
 				BlockSize? size = null;
 				if ((size = child.size) == null) {
 					continue;
 				}
-				(int, int) t7257_t = BlockLayoutStep.calculateBlockPosition(columns, position);
-				int row = t7257_t.$2;
+				(int, int) t7309_t = BlockLayoutStep.calculateBlockPosition(columns, position);
+				int row = t7309_t.$2;
 				if (size!.height > (dictionaryGetValueOrDefault<int, double>(rowHeights, row, 0.0))) {
 					rowHeights[row] = size!.height;
 				}
@@ -359,18 +359,18 @@ abstract final class BlockLayoutStep {
 		Map<int, double> rowOffsets = <int, double>{};
 		double offset = 0.0;
 		List<int> rows = List<int>.filled(rowHeights.length, 0);
-		int t7258_i = 0;
-		DictionaryCopyTo.check(rows.length, t7258_i, rowHeights.length);
-		for (final int t7259_k in rowHeights.keys) {
-			rows[t7258_i] = t7259_k;
-			t7258_i++;
+		int t7310_i = 0;
+		DictionaryCopyTo.check(rows.length, t7310_i, rowHeights.length);
+		for (final int t7311_k in rowHeights.keys) {
+			rows[t7310_i] = t7311_k;
+			t7310_i++;
 		}
 		ArraySort.sortLongSpan(rows, 0, rows.length);
-		List<int> t7260_a = rows;
-		int t7261_o = 0;
-		int t7262_n = rows.length;
-		for (int t7263_i = 0; t7263_i < t7262_n; t7263_i++) {
-			int row = t7260_a[t7261_o + t7263_i];
+		List<int> t7312_a = rows;
+		int t7313_o = 0;
+		int t7314_n = rows.length;
+		for (int t7315_i = 0; t7315_i < t7314_n; t7315_i++) {
+			int row = t7312_a[t7313_o + t7315_i];
 			{
 				rowOffsets[row] = offset;
 				offset += (dictionaryGet<int, double>(rowHeights, row)) + padding;
@@ -379,17 +379,17 @@ abstract final class BlockLayoutStep {
 		position = 0;
 		double startX = BlockLayoutStep.startX(block, padding);
 		int rowAt = 0;
-		List<BlockDbBlock> t7264_l = children!;
-		int t7265_n = t7264_l.length;
-		for (int t7266_i = 0; t7266_i < t7265_n; t7266_i++) {
-			BlockDbBlock child = t7264_l[t7266_i];
+		List<BlockDbBlock> t7316_l = children!;
+		int t7317_n = t7316_l.length;
+		for (int t7318_i = 0; t7318_i < t7317_n; t7318_i++) {
+			BlockDbBlock child = t7316_l[t7318_i];
 			{
 				BlockSize? size = null;
 				if ((size = child.size) == null) {
 					continue;
 				}
-				(int, int) t7268_t = BlockLayoutStep.calculateBlockPosition(columns, position);
-				int row = t7268_t.$2;
+				(int, int) t7320_t = BlockLayoutStep.calculateBlockPosition(columns, position);
+				int row = t7320_t.$2;
 				if (row != rowAt) {
 					rowAt = row;
 					startX = BlockLayoutStep.startX(block, padding);

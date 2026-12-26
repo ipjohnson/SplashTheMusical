@@ -17,11 +17,11 @@ final class SourceCursor {
 	int _longestFinishedLine = 0;
 
 	SourceCursor.ofCharSpan(Uint16List source_a, int source_o, int source_n) {
-		int t20354_o = source_o;
-		int t20355_n = source_n;
+		int t21227_o = source_o;
+		int t21228_n = source_n;
 		this.source_a = source_a;
-		this._source_o = t20354_o;
-		this._source_n = t20355_n;
+		this._source_o = t21227_o;
+		this._source_n = t21228_n;
 		this._line = 1;
 	}
 
@@ -93,39 +93,39 @@ final class SourceCursor {
 				this.endLine(at, at + 1);
 			}
 			offset = at + 1;
-			int t20356_o = rest_o + (found + 1);
-			int t20357_n = rest_n - (found + 1);
+			int t21229_o = rest_o + (found + 1);
+			int t21230_n = rest_n - (found + 1);
 			rest_a = rest_a;
-			rest_o = t20356_o;
-			rest_n = t20357_n;
+			rest_o = t21229_o;
+			rest_n = t21230_n;
 		}
 		this._position = end;
 	}
 
 	void skipWhitespace() {
-		int t20361_p = this.remaining;
-		Uint16List t20358_a = this.source_a;
-		int t20359_o = t20361_p ~/ 67108864;
-		int t20360_n = t20361_p % 67108864;
-		int found = SearchValues.indexOfAnyExcept(t20358_a, t20359_o, t20360_n, SourceCursor.HorizontalSpace);
+		int t21234_p = this.remaining;
+		Uint16List t21231_a = this.source_a;
+		int t21232_o = t21234_p ~/ 67108864;
+		int t21233_n = t21234_p % 67108864;
+		int found = SearchValues.indexOfAnyExcept(t21231_a, t21232_o, t21233_n, SourceCursor.HorizontalSpace);
 		this._position = (found < 0) ? this._source_n : (this._position + found);
 	}
 
 	void skipWhitespaceAndLineBreaks() {
-		int t20365_p = this.remaining;
-		Uint16List t20362_a = this.source_a;
-		int t20363_o = t20365_p ~/ 67108864;
-		int t20364_n = t20365_p % 67108864;
-		int found = SearchValues.indexOfAnyExcept(t20362_a, t20363_o, t20364_n, SourceCursor.Space);
+		int t21238_p = this.remaining;
+		Uint16List t21235_a = this.source_a;
+		int t21236_o = t21238_p ~/ 67108864;
+		int t21237_n = t21238_p % 67108864;
+		int found = SearchValues.indexOfAnyExcept(t21235_a, t21236_o, t21237_n, SourceCursor.Space);
 		this.advance((found < 0) ? (this._source_n - this._position) : found);
 	}
 
 	bool skipLineBreak() {
-		int t20366_s = this.current;
-		if (t20366_s == 10) {
+		int t21239_s = this.current;
+		if (t21239_s == 10) {
 			this.advance(1);
 			return true;
-		} else if (t20366_s == 13) {
+		} else if (t21239_s == 13) {
 			this.advance((this.peek(1) == 10) ? 2 : 1);
 			return true;
 		} else {
@@ -153,11 +153,11 @@ final class SourceCursor {
 
 	Token readToEndOfLine(int kind) {
 		int start = this._position;
-		int t20370_p = this.remaining;
-		Uint16List t20367_a = this.source_a;
-		int t20368_o = t20370_p ~/ 67108864;
-		int t20369_n = t20370_p % 67108864;
-		int length = SearchValues.indexOfAny(t20367_a, t20368_o, t20369_n, SourceCursor.LineBreaks);
+		int t21243_p = this.remaining;
+		Uint16List t21240_a = this.source_a;
+		int t21241_o = t21243_p ~/ 67108864;
+		int t21242_n = t21243_p % 67108864;
+		int length = SearchValues.indexOfAny(t21240_a, t21241_o, t21242_n, SourceCursor.LineBreaks);
 		if (length < 0) {
 			length = this._source_n - start;
 		}
@@ -219,11 +219,11 @@ final class SourceCursor {
 			return this.readIdentifier();
 		}
 		if (SourceCursor.OperatorChars.contains(c)) {
-			int t20374_p = this.remaining;
-			Uint16List t20371_a = this.source_a;
-			int t20372_o = t20374_p ~/ 67108864;
-			int t20373_n = t20374_p % 67108864;
-			int length = SearchValues.indexOfAnyExcept(t20371_a, t20372_o, t20373_n, SourceCursor.OperatorChars);
+			int t21247_p = this.remaining;
+			Uint16List t21244_a = this.source_a;
+			int t21245_o = t21247_p ~/ 67108864;
+			int t21246_n = t21247_p % 67108864;
+			int length = SearchValues.indexOfAnyExcept(t21244_a, t21245_o, t21246_n, SourceCursor.OperatorChars);
 			this._position += (length < 0) ? (this._source_n - start) : length;
 			return Token.ofTokenKindIntIntTokenFlags(6, start, this._position - start, 0);
 		}

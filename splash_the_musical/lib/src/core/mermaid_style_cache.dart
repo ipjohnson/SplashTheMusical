@@ -70,16 +70,16 @@ final class MermaidStyleCache implements IMermaidStyleCache {
 	void evictLeastRecent() {
 		MermaidStyleKey? oldest = null;
 		int oldestUse = 9223372036854775807;
-		ConcurrentDictionary<MermaidStyleKey, MermaidStyleCacheEntry> t19115_d = this._bounded;
-		List<MermaidStyleKey> t19117_ks = t19115_d.keyItems();
-		List<MermaidStyleCacheEntry> t19118_vs = t19115_d.valueItems();
-		int t19119_n = t19115_d.count;
-		for (int t19116_i = 0; t19116_i < t19119_n; t19116_i++) {
-			MermaidStyleKey t19113_k = t19117_ks[t19116_i];
-			MermaidStyleCacheEntry t19114_v = t19118_vs[t19116_i];
+		ConcurrentDictionary<MermaidStyleKey, MermaidStyleCacheEntry> t19339_d = this._bounded;
+		List<MermaidStyleKey> t19341_ks = t19339_d.keyItems();
+		List<MermaidStyleCacheEntry> t19342_vs = t19339_d.valueItems();
+		int t19343_n = t19339_d.count;
+		for (int t19340_i = 0; t19340_i < t19343_n; t19340_i++) {
+			MermaidStyleKey t19337_k = t19341_ks[t19340_i];
+			MermaidStyleCacheEntry t19338_v = t19342_vs[t19340_i];
 			{
-				MermaidStyleKey key = t19113_k;
-				MermaidStyleCacheEntry entry = t19114_v;
+				MermaidStyleKey key = t19337_k;
+				MermaidStyleCacheEntry entry = t19338_v;
 				if (entry.lastUse < oldestUse) {
 					oldest = key;
 					oldestUse = entry.lastUse;

@@ -11,18 +11,18 @@ abstract final class FlowchartCollapse {
 		Set<String> closed = <String>{};
 		if (host != null) {
 			Set<String> ids = <String>{};
-			List<FlowchartSubgraph> t9403_l = document.subgraphs;
-			int t9404_n = t9403_l.length;
-			for (int t9405_i = 0; t9405_i < t9404_n; t9405_i++) {
-				FlowchartSubgraph subgraph = t9403_l[t9405_i];
+			List<FlowchartSubgraph> t9269_l = document.subgraphs;
+			int t9270_n = t9269_l.length;
+			for (int t9271_i = 0; t9271_i < t9270_n; t9271_i++) {
+				FlowchartSubgraph subgraph = t9269_l[t9271_i];
 				{
 					ids.add(subgraph.id);
 				}
 			}
-			List<String> t9406_l = host!;
-			int t9407_n = t9406_l.length;
-			for (int t9408_i = 0; t9408_i < t9407_n; t9408_i++) {
-				String id = t9406_l[t9408_i];
+			List<String> t9272_l = host!;
+			int t9273_n = t9272_l.length;
+			for (int t9274_i = 0; t9274_i < t9273_n; t9274_i++) {
+				String id = t9272_l[t9274_i];
 				{
 					if (ids.contains(id)) {
 						closed.add(id);
@@ -31,24 +31,24 @@ abstract final class FlowchartCollapse {
 			}
 			return closed;
 		}
-		(Map<String, String>, Set<String>) t9409_t = FlowchartCollapse.parents(document);
-		Map<String, String> parent_1 = t9409_t.$1;
-		Set<String> parent_2 = t9409_t.$2;
+		(Map<String, String>, Set<String>) t9275_t = FlowchartCollapse.parents(document);
+		Map<String, String> parent_1 = t9275_t.$1;
+		Set<String> parent_2 = t9275_t.$2;
 		int nodes = 0;
-		List<FlowchartNode> t9410_l = document.nodes;
-		int t9411_n = t9410_l.length;
-		for (int t9412_i = 0; t9412_i < t9411_n; t9412_i++) {
-			FlowchartNode node = t9410_l[t9412_i];
+		List<FlowchartNode> t9276_l = document.nodes;
+		int t9277_n = t9276_l.length;
+		for (int t9278_i = 0; t9278_i < t9277_n; t9278_i++) {
+			FlowchartNode node = t9276_l[t9278_i];
 			{
 				nodes += parent_2.contains(node.id) ? 0 : 1;
 			}
 		}
 		bool applies = (nodes.toDouble()) > (auto.over ?? 0.0);
 		double from = math.max(auto.depth ?? 1.0, 1.0);
-		List<FlowchartSubgraph> t9413_l = document.subgraphs;
-		int t9414_n = t9413_l.length;
-		for (int t9415_i = 0; t9415_i < t9414_n; t9415_i++) {
-			FlowchartSubgraph subgraph = t9413_l[t9415_i];
+		List<FlowchartSubgraph> t9279_l = document.subgraphs;
+		int t9280_n = t9279_l.length;
+		for (int t9281_i = 0; t9281_i < t9280_n; t9281_i++) {
+			FlowchartSubgraph subgraph = t9279_l[t9281_i];
 			{
 				String? view = FlowchartCollapse.view(subgraph);
 				if ((view == "collapsed") || ((applies && (view != "expanded")) && ((FlowchartCollapse.depth(parent_1, subgraph.id).toDouble()) >= from))) {
@@ -61,14 +61,14 @@ abstract final class FlowchartCollapse {
 
 	static List<DiagramGroup> groups(FlowchartDocument document, DreadCollapseConfig auto, List<String>? host) {
 		Set<String>? closed = FlowchartCollapse.closed(document, auto, host);
-		(Map<String, String>, Set<String>) t9416_t = FlowchartCollapse.parents(document);
-		Map<String, String> parent_1 = t9416_t.$1;
-		Set<String> parent_2 = t9416_t.$2;
+		(Map<String, String>, Set<String>) t9282_t = FlowchartCollapse.parents(document);
+		Map<String, String> parent_1 = t9282_t.$1;
+		Set<String> parent_2 = t9282_t.$2;
 		List<DiagramGroup> groups = <DiagramGroup>[];
-		List<FlowchartSubgraph> t9417_l = document.subgraphs;
-		int t9418_n = t9417_l.length;
-		for (int t9419_i = 0; t9419_i < t9418_n; t9419_i++) {
-			FlowchartSubgraph subgraph = t9417_l[t9419_i];
+		List<FlowchartSubgraph> t9283_l = document.subgraphs;
+		int t9284_n = t9283_l.length;
+		for (int t9285_i = 0; t9285_i < t9284_n; t9285_i++) {
+			FlowchartSubgraph subgraph = t9283_l[t9285_i];
 			{
 				List<String?> holder = List<String?>.filled(1, null);
 				groups.add(DiagramGroup(subgraph.id, CharIsWhiteSpace.isNullOrWhiteSpace(subgraph.title) ? subgraph.id : subgraph.title, (dictionaryTryGetValue<String, String>(parent_1, subgraph.id, holder, null)) ? holder[0]! : null, FlowchartCollapse.depth(parent_1, subgraph.id), FlowchartCollapse.leaves(document, parent_2, subgraph.id, 0), (closed != null) ? closed!.contains(subgraph.id) : FlowchartCollapse.collapsed(subgraph)));
@@ -79,18 +79,18 @@ abstract final class FlowchartCollapse {
 
 	static int leaves(FlowchartDocument document, Set<String> subgraphs, String id, int depth) {
 		int count = 0;
-		List<FlowchartSubgraph> t9420_l = document.subgraphs;
-		int t9421_n = t9420_l.length;
-		for (int t9422_i = 0; t9422_i < t9421_n; t9422_i++) {
-			FlowchartSubgraph subgraph = t9420_l[t9422_i];
+		List<FlowchartSubgraph> t9286_l = document.subgraphs;
+		int t9287_n = t9286_l.length;
+		for (int t9288_i = 0; t9288_i < t9287_n; t9288_i++) {
+			FlowchartSubgraph subgraph = t9286_l[t9288_i];
 			{
 				if (subgraph.id != id) {
 					continue;
 				}
-				List<String> t9423_l = subgraph.nodes;
-				int t9424_n = t9423_l.length;
-				for (int t9425_i = 0; t9425_i < t9424_n; t9425_i++) {
-					String child = t9423_l[t9425_i];
+				List<String> t9289_l = subgraph.nodes;
+				int t9290_n = t9289_l.length;
+				for (int t9291_i = 0; t9291_i < t9290_n; t9291_i++) {
+					String child = t9289_l[t9291_i];
 					{
 						count += (subgraphs.contains(child) && (depth < 64)) ? FlowchartCollapse.leaves(document, subgraphs, child, depth + 1) : (subgraphs.contains(child) ? 0 : 1);
 					}
@@ -106,24 +106,24 @@ abstract final class FlowchartCollapse {
 
 	static (Map<String, String>, Set<String>) parents(FlowchartDocument document) {
 		Set<String> subgraphs = <String>{};
-		List<FlowchartSubgraph> t9426_l = document.subgraphs;
-		int t9427_n = t9426_l.length;
-		for (int t9428_i = 0; t9428_i < t9427_n; t9428_i++) {
-			FlowchartSubgraph subgraph = t9426_l[t9428_i];
+		List<FlowchartSubgraph> t9292_l = document.subgraphs;
+		int t9293_n = t9292_l.length;
+		for (int t9294_i = 0; t9294_i < t9293_n; t9294_i++) {
+			FlowchartSubgraph subgraph = t9292_l[t9294_i];
 			{
 				subgraphs.add(subgraph.id);
 			}
 		}
 		Map<String, String> of = <String, String>{};
-		List<FlowchartSubgraph> t9429_l = document.subgraphs;
-		int t9430_n = t9429_l.length;
-		for (int t9431_i = 0; t9431_i < t9430_n; t9431_i++) {
-			FlowchartSubgraph subgraph = t9429_l[t9431_i];
+		List<FlowchartSubgraph> t9295_l = document.subgraphs;
+		int t9296_n = t9295_l.length;
+		for (int t9297_i = 0; t9297_i < t9296_n; t9297_i++) {
+			FlowchartSubgraph subgraph = t9295_l[t9297_i];
 			{
-				List<String> t9432_l = subgraph.nodes;
-				int t9433_n = t9432_l.length;
-				for (int t9434_i = 0; t9434_i < t9433_n; t9434_i++) {
-					String child = t9432_l[t9434_i];
+				List<String> t9298_l = subgraph.nodes;
+				int t9299_n = t9298_l.length;
+				for (int t9300_i = 0; t9300_i < t9299_n; t9300_i++) {
+					String child = t9298_l[t9300_i];
 					{
 						if (subgraphs.contains(child)) {
 							of[child] = subgraph.id;

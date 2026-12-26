@@ -24,9 +24,9 @@ final class ShapeIntersectCylinderIntersect extends ShapeIntersect {
 			if ((point.y - center.y) > 0.0) {
 				y = -y;
 			}
-			ShapePoint t21264_new = pos.copy();
-			t21264_new.y = pos.y + y;
-			pos = t21264_new;
+			ShapePoint t22210_new = pos.copy();
+			t22210_new.y = pos.y + y;
+			pos = t22210_new;
 		}
 		return pos;
 	}

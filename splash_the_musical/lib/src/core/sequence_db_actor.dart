@@ -42,10 +42,10 @@ final class SequenceDbActor {
 	}
 
 	static bool isAsciiDigits(String key) {
-		String t14588_l = key;
-		int t14589_n = t14588_l.length;
-		for (int t14590_i = 0; t14590_i < t14589_n; t14590_i++) {
-			int c = t14588_l.codeUnitAt(t14590_i);
+		String t14757_l = key;
+		int t14758_n = t14757_l.length;
+		for (int t14759_i = 0; t14759_i < t14758_n; t14759_i++) {
+			int c = t14757_l.codeUnitAt(t14759_i);
 			{
 				if (!CharIsAscii.isAsciiDigit(c)) {
 					return false;

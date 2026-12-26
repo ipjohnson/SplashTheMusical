@@ -9,10 +9,10 @@ final class JourneyLayoutStepBounds {
 	double stopY = double.nan;
 
 	void insert(double startX, double startY, double stopX, double stopY) {
-		this.startX = JourneyLayoutStepBounds.update(this.startX, math.min(startX, stopX), (double t12761_v, double t12762_v) => math.min(t12761_v, t12762_v));
-		this.startY = JourneyLayoutStepBounds.update(this.startY, math.min(startY, stopY), (double t12763_v, double t12764_v) => math.min(t12763_v, t12764_v));
-		this.stopX = JourneyLayoutStepBounds.update(this.stopX, math.max(startX, stopX), (double t12765_v, double t12766_v) => math.max(t12765_v, t12766_v));
-		this.stopY = JourneyLayoutStepBounds.update(this.stopY, math.max(startY, stopY), (double t12767_v, double t12768_v) => math.max(t12767_v, t12768_v));
+		this.startX = JourneyLayoutStepBounds.update(this.startX, math.min(startX, stopX), (double t12653_v, double t12654_v) => math.min(t12653_v, t12654_v));
+		this.startY = JourneyLayoutStepBounds.update(this.startY, math.min(startY, stopY), (double t12655_v, double t12656_v) => math.min(t12655_v, t12656_v));
+		this.stopX = JourneyLayoutStepBounds.update(this.stopX, math.max(startX, stopX), (double t12657_v, double t12658_v) => math.max(t12657_v, t12658_v));
+		this.stopY = JourneyLayoutStepBounds.update(this.stopY, math.max(startY, stopY), (double t12659_v, double t12660_v) => math.max(t12659_v, t12660_v));
 	}
 
 	static double update(double current, double value, double Function(double, double) pick) {

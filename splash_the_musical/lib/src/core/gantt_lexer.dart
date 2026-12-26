@@ -12,11 +12,11 @@ final class GanttLexer {
 	bool _done = false;
 
 	GanttLexer.ofCharSpan(Uint16List text_a, int text_o, int text_n) {
-		int t11808_o = text_o;
-		int t11809_n = text_n;
+		int t11701_o = text_o;
+		int t11702_n = text_n;
 		this.text_a = text_a;
-		this._text_o = t11808_o;
-		this._text_n = t11809_n;
+		this._text_o = t11701_o;
+		this._text_n = t11702_n;
 		this._conditions = PooledBytes.ofInt(4);
 		this._conditions.add(0);
 	}
@@ -81,8 +81,8 @@ final class GanttLexer {
 			if (this._at >= this._text_n) {
 				this._done = true;
 			}
-			int t11813_s;
-			GanttToken token = ((t11813_s = this.condition) == 0) ? this.initialRule() : ((t11813_s == 1) ? this.lineValue(25) : ((t11813_s == 2) ? this.lineValue(27) : ((t11813_s == 3) ? this.multilineRule() : ((t11813_s == 4) ? this.delimitedRule(34, 32) : ((t11813_s == 5) ? this.callbackNameRule() : ((t11813_s == 6) ? this.delimitedRule(41, 31) : this.clickRule()))))));
+			int t11706_s;
+			GanttToken token = ((t11706_s = this.condition) == 0) ? this.initialRule() : ((t11706_s == 1) ? this.lineValue(25) : ((t11706_s == 2) ? this.lineValue(27) : ((t11706_s == 3) ? this.multilineRule() : ((t11706_s == 4) ? this.delimitedRule(34, 32) : ((t11706_s == 5) ? this.callbackNameRule() : ((t11706_s == 6) ? this.delimitedRule(41, 31) : this.clickRule()))))));
 			if (token.kind != 2) {
 				return token;
 			}
@@ -161,22 +161,22 @@ final class GanttLexer {
 				return this.skip((end + 1) - at);
 			}
 		}
-		int t11814_p = 0;
-		if ((GanttLexer.isKeyword(text_a, text_o, text_n, at, "call") && ((identical(t11814_p = this.skipSpace(at + "call".length), t11814_p)) || true)) && (t11814_p > (at + "call".length))) {
+		int t11707_p = 0;
+		if ((GanttLexer.isKeyword(text_a, text_o, text_n, at, "call") && ((identical(t11707_p = this.skipSpace(at + "call".length), t11707_p)) || true)) && (t11707_p > (at + "call".length))) {
 			this.push(5);
-			return this.skip(t11814_p - at);
+			return this.skip(t11707_p - at);
 		}
-		int t11815_p = 0;
-		if ((GanttLexer.isKeyword(text_a, text_o, text_n, at, "click") && ((identical(t11815_p = this.skipSpace(at + "click".length), t11815_p)) || true)) && (t11815_p > (at + "click".length))) {
+		int t11708_p = 0;
+		if ((GanttLexer.isKeyword(text_a, text_o, text_n, at, "click") && ((identical(t11708_p = this.skipSpace(at + "click".length), t11708_p)) || true)) && (t11708_p > (at + "click".length))) {
 			this.push(7);
-			return this.skip(t11815_p - at);
+			return this.skip(t11708_p - at);
 		}
 		if (GanttLexer.isWord(text_a, text_o, text_n, at, "gantt")) {
 			return this.take(5, "gantt".length, 0);
 		}
-		int t11816_p;
-		if ((t11816_p = this.valueLength(at, "dateformat", true)) > 0) {
-			return this.take(6, t11816_p, 0);
+		int t11709_p;
+		if ((t11709_p = this.valueLength(at, "dateformat", true)) > 0) {
+			return this.take(6, t11709_p, 0);
 		}
 		if (GanttLexer.isWord(text_a, text_o, text_n, at, "inclusiveenddates")) {
 			return this.take(7, "inclusiveEndDates".length, 0);
@@ -184,35 +184,35 @@ final class GanttLexer {
 		if (GanttLexer.isWord(text_a, text_o, text_n, at, "topaxis")) {
 			return this.take(8, "topAxis".length, 0);
 		}
-		int t11817_p;
-		if ((t11817_p = this.valueLength(at, "axisformat", true)) > 0) {
-			return this.take(9, t11817_p, 0);
+		int t11710_p;
+		if ((t11710_p = this.valueLength(at, "axisformat", true)) > 0) {
+			return this.take(9, t11710_p, 0);
 		}
-		int t11818_p;
-		if ((t11818_p = this.valueLength(at, "tickinterval", true)) > 0) {
-			return this.take(10, t11818_p, 0);
+		int t11711_p;
+		if ((t11711_p = this.valueLength(at, "tickinterval", true)) > 0) {
+			return this.take(10, t11711_p, 0);
 		}
-		int t11819_p;
-		if ((t11819_p = this.valueLength(at, "includes", true)) > 0) {
-			return this.take(11, t11819_p, 0);
+		int t11712_p;
+		if ((t11712_p = this.valueLength(at, "includes", true)) > 0) {
+			return this.take(11, t11712_p, 0);
 		}
-		int t11820_p;
-		if ((t11820_p = this.valueLength(at, "excludes", true)) > 0) {
-			return this.take(12, t11820_p, 0);
+		int t11713_p;
+		if ((t11713_p = this.valueLength(at, "excludes", true)) > 0) {
+			return this.take(12, t11713_p, 0);
 		}
-		int t11821_p;
-		if ((t11821_p = this.valueLength(at, "todaymarker", false)) > 0) {
-			return this.take(13, t11821_p, 0);
+		int t11714_p;
+		if ((t11714_p = this.valueLength(at, "todaymarker", false)) > 0) {
+			return this.take(13, t11714_p, 0);
 		}
 		Int32List weekdayLength = Int32List(1);
-		int t11822_p;
-		if (((identical(t11822_p = this.dayRule(at, "weekday", weekdayLength), t11822_p)) || true) && (weekdayLength[0] > 0)) {
-			return this.take(14, weekdayLength[0], t11822_p & 0xFF);
+		int t11715_p;
+		if (((identical(t11715_p = this.dayRule(at, "weekday", weekdayLength), t11715_p)) || true) && (weekdayLength[0] > 0)) {
+			return this.take(14, weekdayLength[0], t11715_p & 0xFF);
 		}
 		Int32List weekendLength = Int32List(1);
-		int t11823_p;
-		if ((((identical(t11823_p = this.dayRule(at, "weekend", weekendLength), t11823_p)) || true) && (weekendLength[0] > 0)) && ((t11823_p == 5) || (t11823_p == 6))) {
-			return this.take(15, weekendLength[0], t11823_p & 0xFF);
+		int t11716_p;
+		if ((((identical(t11716_p = this.dayRule(at, "weekend", weekendLength), t11716_p)) || true) && (weekendLength[0] > 0)) && ((t11716_p == 5) || (t11716_p == 6))) {
+			return this.take(15, weekendLength[0], t11716_p & 0xFF);
 		}
 		if (this.isDate(at)) {
 			return this.take(16, 10, 0);
@@ -220,24 +220,24 @@ final class GanttLexer {
 		if ((GanttLexer.isKeyword(text_a, text_o, text_n, at, "title") && PreambleParser.isSpace(this.at(at + 5))) && (this.lineEnd(at + 6) > (at + 6))) {
 			return this.take(17, this.lineEnd(at + 6) - at, 0);
 		}
-		int t11824_p;
-		if ((t11824_p = this.valueLength(at, "accdescription", true)) > 0) {
-			return this.take(18, t11824_p, 0);
+		int t11717_p;
+		if ((t11717_p = this.valueLength(at, "accdescription", true)) > 0) {
+			return this.take(18, t11717_p, 0);
 		}
 		if ((GanttLexer.isKeyword(text_a, text_o, text_n, at, "section") && PreambleParser.isSpace(this.at(at + 7))) && (this.lineEnd(at + 8) > (at + 8))) {
 			return this.take(19, this.lineEnd(at + 8) - at, 0);
 		}
 		if (c != 58) {
 			int end = at;
-			int t11825_p;
-			while ((end < text_n) && (!(((t11825_p = text_a[text_o + end]) == 58) || (t11825_p == 10)))) {
+			int t11718_p;
+			while ((end < text_n) && (!(((t11718_p = text_a[text_o + end]) == 58) || (t11718_p == 10)))) {
 				end++;
 			}
 			return this.take(20, end - at, 0);
 		}
 		int dataEnd = at + 1;
-		int t11826_p;
-		while ((dataEnd < text_n) && (!((((t11826_p = text_a[text_o + dataEnd]) == 35) || (t11826_p == 10)) || (t11826_p == 59)))) {
+		int t11719_p;
+		while ((dataEnd < text_n) && (!((((t11719_p = text_a[text_o + dataEnd]) == 35) || (t11719_p == 10)) || (t11719_p == 59)))) {
 			dataEnd++;
 		}
 		if (dataEnd > (at + 1)) {
@@ -321,8 +321,8 @@ final class GanttLexer {
 		}
 		int start = (at + keyword.length) + 1;
 		int end = start;
-		int t11827_p;
-		while (((end < this._text_n) && (!(((t11827_p = this.text_a[this._text_o + end]) == 10) || (t11827_p == 59)))) && (!(hashEnds && (this.text_a[this._text_o + end] == 35)))) {
+		int t11720_p;
+		while (((end < this._text_n) && (!(((t11720_p = this.text_a[this._text_o + end]) == 10) || (t11720_p == 59)))) && (!(hashEnds && (this.text_a[this._text_o + end] == 35)))) {
 			end++;
 		}
 		return (end > start) ? (end - at) : 0;
@@ -354,8 +354,8 @@ final class GanttLexer {
 		int date_o = this._text_o + at;
 		int date_n = 10;
 		for (int i = 0; i < 10; i++) {
-			int t11828_p;
-			if ((((t11828_p = i) == 4) || (t11828_p == 7)) ? (date_a[date_o + i] != 45) : (!CharIsAscii.isAsciiDigit(date_a[date_o + i]))) {
+			int t11721_p;
+			if ((((t11721_p = i) == 4) || (t11721_p == 7)) ? (date_a[date_o + i] != 45) : (!CharIsAscii.isAsciiDigit(date_a[date_o + i]))) {
 				return false;
 			}
 		}

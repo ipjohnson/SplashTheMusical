@@ -50,9 +50,9 @@ final class WardleyRendererDrawing {
 		WardleyLine? edge = null;
 		for (int i = start; i < end; i++) {
 			WardleyLine? line = null;
-			String? t17662_p;
-			IWardleyShape t17661_p;
-			if (((line = ((t17661_p = shapes[i]) is WardleyLine) ? (t17661_p as WardleyLine?) : null) != null) && ((((t17662_p = line!.class_) == "wardley-trend") || (t17662_p == "wardley-link")) || (t17662_p == "wardley-link wardley-link--dashed"))) {
+			String? t17829_p;
+			IWardleyShape t17828_p;
+			if (((line = ((t17828_p = shapes[i]) is WardleyLine) ? (t17828_p as WardleyLine?) : null) != null) && ((((t17829_p = line!.class_) == "wardley-trend") || (t17829_p == "wardley-link")) || (t17829_p == "wardley-link wardley-link--dashed"))) {
 				edge = line!;
 				WardleyRenderer.write(this.svg, line!, this.svgId, classed);
 				if (classed) {
@@ -62,8 +62,8 @@ final class WardleyRendererDrawing {
 				this.write(shapes[i]);
 			}
 			WardleyGroup? scaledGroup = null;
-			IWardleyShape t17663_p;
-			if (((((scaledGroup = ((t17663_p = shapes[i]) is WardleyGroup) ? (t17663_p as WardleyGroup?) : null) != null) && (scaledGroup!.extent != null)) && (this.scaled != null)) && this.scaled!.contains(owner)) {
+			IWardleyShape t17830_p;
+			if (((((scaledGroup = ((t17830_p = shapes[i]) is WardleyGroup) ? (t17830_p as WardleyGroup?) : null) != null) && (scaledGroup!.extent != null)) && (this.scaled != null)) && this.scaled!.contains(owner)) {
 				AnimationStylesheet.writeExtent(this.svg, scaledGroup!.extent!);
 			}
 		}
@@ -84,10 +84,10 @@ final class WardleyRendererDrawing {
 		List<WardleyGroup> nodes = <WardleyGroup>[];
 		List<String> edges = <String>[];
 		Set<String> seen = <String>{};
-		List<IWardleyShape> t17665_l = WardleyAnimation.shapes(map);
-		int t17666_n = t17665_l.length;
-		for (int t17667_i = 0; t17667_i < t17666_n; t17667_i++) {
-			IWardleyShape shape = t17665_l[t17667_i];
+		List<IWardleyShape> t17832_l = WardleyAnimation.shapes(map);
+		int t17833_n = t17832_l.length;
+		for (int t17834_i = 0; t17834_i < t17833_n; t17834_i++) {
+			IWardleyShape shape = t17832_l[t17834_i];
 			{
 				WardleyGroup? node = null;
 				if ((((node = shape is WardleyGroup ? shape as WardleyGroup : null) != null) && (node!.nodeId != null)) && (node!.mark != null)) {
@@ -104,10 +104,10 @@ final class WardleyRendererDrawing {
 		if ((this.states != null) && nodes.any((WardleyGroup n) => this.states!.drawsString(n.nodeId!))) {
 			this.svg.startElementSvgName(SvgName.G);
 			this.svg.writeAttributeSvgNameString(SvgName.Class, "stm-states");
-			List<WardleyGroup> t17671_l = nodes;
-			int t17672_n = t17671_l.length;
-			for (int t17673_i = 0; t17673_i < t17672_n; t17673_i++) {
-				WardleyGroup node = t17671_l[t17673_i];
+			List<WardleyGroup> t17838_l = nodes;
+			int t17839_n = t17838_l.length;
+			for (int t17840_i = 0; t17840_i < t17839_n; t17840_i++) {
+				WardleyGroup node = t17838_l[t17840_i];
 				{
 					ShapeBounds box = node.mark!;
 					this.states!.writeOn(this.svg, node.nodeId!, (box.minX + box.maxX) / 2.0, (box.minY + box.maxY) / 2.0, box.width, box.height);
@@ -118,10 +118,10 @@ final class WardleyRendererDrawing {
 		if ((this.messages != null) && edges.any(this.messages!.drawsTokens)) {
 			this.svg.startElementSvgName(SvgName.G);
 			this.svg.writeAttributeSvgNameString(SvgName.Class, "stm-tokens");
-			List<String> t17674_l = edges;
-			int t17675_n = t17674_l.length;
-			for (int t17676_i = 0; t17676_i < t17675_n; t17676_i++) {
-				String edge = t17674_l[t17676_i];
+			List<String> t17841_l = edges;
+			int t17842_n = t17841_l.length;
+			for (int t17843_i = 0; t17843_i < t17842_n; t17843_i++) {
+				String edge = t17841_l[t17843_i];
 				{
 					this.messages!.writeTokens(this.svg, edge);
 				}

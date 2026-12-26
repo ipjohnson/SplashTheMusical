@@ -15,12 +15,12 @@ final class AnimationReaderMessageDraft {
 	(double, double) window = (0.0, 1.0);
 
 	AnimationReaderMessageDraft with_(AnimationToken? token, (double, double) window) {
-		AnimationReaderMessageDraft t4728_new = AnimationReaderMessageDraft();
-		t4728_new.token = token;
-		t4728_new.role = this.role;
-		t4728_new.speed = this.speed;
-		t4728_new.each = this.each;
-		t4728_new.window = window;
-		return t4728_new;
+		AnimationReaderMessageDraft t4744_new = AnimationReaderMessageDraft();
+		t4744_new.token = token;
+		t4744_new.role = this.role;
+		t4744_new.speed = this.speed;
+		t4744_new.each = this.each;
+		t4744_new.window = window;
+		return t4744_new;
 	}
 }

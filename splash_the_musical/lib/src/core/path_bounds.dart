@@ -6,23 +6,23 @@ abstract final class PathBounds {
 
 	static ShapeBounds measureRoughDrawable(RoughDrawable drawable) {
 		ShapeBounds bounds = ShapeBounds.none;
-		List<RoughOpSet> t21180_l = drawable.sets;
-		int t21181_n = t21180_l.length;
-		for (int t21182_i = 0; t21182_i < t21181_n; t21182_i++) {
-			RoughOpSet set = t21180_l[t21182_i];
+		List<RoughOpSet> t22126_l = drawable.sets;
+		int t22127_n = t22126_l.length;
+		for (int t22128_i = 0; t22128_i < t22127_n; t22128_i++) {
+			RoughOpSet set = t22126_l[t22128_i];
 			{
 				double x = 0.0;
 				double y = 0.0;
-				List<RoughOp> t21183_l = set.ops;
-				int t21184_n = t21183_l.length;
-				for (int t21185_i = 0; t21185_i < t21184_n; t21185_i++) {
-					RoughOp op = t21183_l[t21185_i];
+				List<RoughOp> t22129_l = set.ops;
+				int t22130_n = t22129_l.length;
+				for (int t22131_i = 0; t22131_i < t22130_n; t22131_i++) {
+					RoughOp op = t22129_l[t22131_i];
 					{
 						bounds = (op.kind == 1) ? PathBounds.cubic(bounds, x, y, op.x1, op.y1, op.x2, op.y2, op.x, op.y) : bounds.add(op.x, op.y);
-						double t21186_d = op.x;
-						double t21187_d = op.y;
-						x = t21186_d;
-						y = t21187_d;
+						double t22132_d = op.x;
+						double t22133_d = op.y;
+						x = t22132_d;
+						y = t22133_d;
 					}
 				}
 			}
@@ -42,27 +42,27 @@ abstract final class PathBounds {
 		while (reader.next(command)) {
 			ShapeBounds before = bounds;
 			bool relative = CharCategory.isLower(command[0]);
-			int t21188_s = InvariantCase.toUpperInvariantChar(command[0]);
-			if (t21188_s == 77) {
+			int t22134_s = InvariantCase.toUpperInvariantChar(command[0]);
+			if (t22134_s == 77) {
 				x = reader.number() + (relative ? x : 0.0);
 				y = reader.number() + (relative ? y : 0.0);
-				double t21189_d = x;
-				double t21190_d = y;
-				startX = t21189_d;
-				startY = t21190_d;
+				double t22135_d = x;
+				double t22136_d = y;
+				startX = t22135_d;
+				startY = t22136_d;
 				bounds = bounds.add(x, y);
 				command[0] = relative ? 108 : 76;
-			} else if (t21188_s == 76) {
+			} else if (t22134_s == 76) {
 				x = reader.number() + (relative ? x : 0.0);
 				y = reader.number() + (relative ? y : 0.0);
 				bounds = bounds.add(x, y);
-			} else if (t21188_s == 72) {
+			} else if (t22134_s == 72) {
 				x = reader.number() + (relative ? x : 0.0);
 				bounds = bounds.add(x, y);
-			} else if (t21188_s == 86) {
+			} else if (t22134_s == 86) {
 				y = reader.number() + (relative ? y : 0.0);
 				bounds = bounds.add(x, y);
-			} else if (t21188_s == 65) {
+			} else if (t22134_s == 65) {
 				double rx = reader.number();
 				double ry = reader.number();
 				double rotation = reader.number();
@@ -71,11 +71,11 @@ abstract final class PathBounds {
 				double endX = reader.number() + (relative ? x : 0.0);
 				double endY = reader.number() + (relative ? y : 0.0);
 				bounds = PathBounds.arc(bounds, x, y, rx, ry, rotation, large, sweep, endX, endY);
-				double t21191_d = endX;
-				double t21192_d = endY;
-				x = t21191_d;
-				y = t21192_d;
-			} else if (t21188_s == 67) {
+				double t22137_d = endX;
+				double t22138_d = endY;
+				x = t22137_d;
+				y = t22138_d;
+			} else if (t22134_s == 67) {
 				double c1x = reader.number() + (relative ? x : 0.0);
 				double c1y = reader.number() + (relative ? y : 0.0);
 				double c2x = reader.number() + (relative ? x : 0.0);
@@ -83,25 +83,25 @@ abstract final class PathBounds {
 				double toX = reader.number() + (relative ? x : 0.0);
 				double toY = reader.number() + (relative ? y : 0.0);
 				bounds = PathBounds.cubic(bounds, x, y, c1x, c1y, c2x, c2y, toX, toY);
-				double t21193_d = toX;
-				double t21194_d = toY;
-				x = t21193_d;
-				y = t21194_d;
-			} else if (t21188_s == 81) {
+				double t22139_d = toX;
+				double t22140_d = toY;
+				x = t22139_d;
+				y = t22140_d;
+			} else if (t22134_s == 81) {
 				double qx = reader.number() + (relative ? x : 0.0);
 				double qy = reader.number() + (relative ? y : 0.0);
 				double qToX = reader.number() + (relative ? x : 0.0);
 				double qToY = reader.number() + (relative ? y : 0.0);
 				bounds = PathBounds.cubic(bounds, x, y, x + (0.6666666666666666 * (qx - x)), y + (0.6666666666666666 * (qy - y)), qToX + (0.6666666666666666 * (qx - qToX)), qToY + (0.6666666666666666 * (qy - qToY)), qToX, qToY);
-				double t21195_d = qToX;
-				double t21196_d = qToY;
-				x = t21195_d;
-				y = t21196_d;
-			} else if (t21188_s == 90) {
-				double t21197_d = startX;
-				double t21198_d = startY;
-				x = t21197_d;
-				y = t21198_d;
+				double t22141_d = qToX;
+				double t22142_d = qToY;
+				x = t22141_d;
+				y = t22142_d;
+			} else if (t22134_s == 90) {
+				double t22143_d = startX;
+				double t22144_d = startY;
+				x = t22143_d;
+				y = t22144_d;
 			} else {
 				throw FormatException("Unsupported path command '${String.fromCharCode(command[0])}' in ${data}");
 			}
@@ -149,11 +149,11 @@ abstract final class PathBounds {
 		Float64List extremes_a = Float64List.fromList([JsMath.atan2((-ry) * sin, rx * cos), JsMath.atan2(ry * cos, rx * sin)]);
 		int extremes_o = 0;
 		int extremes_n = 2;
-		Float64List t21199_a = extremes_a;
-		int t21200_o = extremes_o;
-		int t21201_n = extremes_n;
-		for (int t21202_i = 0; t21202_i < t21201_n; t21202_i++) {
-			double extreme = t21199_a[t21200_o + t21202_i];
+		Float64List t22145_a = extremes_a;
+		int t22146_o = extremes_o;
+		int t22147_n = extremes_n;
+		for (int t22148_i = 0; t22148_i < t22147_n; t22148_i++) {
+			double extreme = t22145_a[t22146_o + t22148_i];
 			{
 				for (int half = 0; half < 2; half++) {
 					double angle = extreme + ((half.toDouble()) * 3.141592653589793);
@@ -179,11 +179,11 @@ abstract final class PathBounds {
 		try {
 			int count = PathBounds.turns(x0, x1, x2, x3, turns_a, turns_o, turns_n);
 			count += PathBounds.turns(y0, y1, y2, y3, turns_a, turns_o + count, turns_n - count);
-			Float64List t21203_a = turns_a;
-			int t21204_o = turns_o;
-			int t21205_n = count;
-			for (int t21206_i = 0; t21206_i < t21205_n; t21206_i++) {
-				double t = t21203_a[t21204_o + t21206_i];
+			Float64List t22149_a = turns_a;
+			int t22150_o = turns_o;
+			int t22151_n = count;
+			for (int t22152_i = 0; t22152_i < t22151_n; t22152_i++) {
+				double t = t22149_a[t22150_o + t22152_i];
 				{
 					double u = 1.0 - t;
 					double px = (((((u * u) * u) * x0) + ((((3.0 * u) * u) * t) * x1)) + ((((3.0 * u) * t) * t) * x2)) + (((t * t) * t) * x3);

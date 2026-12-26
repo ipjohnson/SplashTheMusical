@@ -26,10 +26,10 @@ abstract final class StringBuilderMembers {
 
 	static StringBuffer appendJoinStringBuilderCharIEnumerable(StringBuffer builder, int separator, List<String?> values) {
 		bool first = true;
-		List<String?> t22109_l = values;
-		int t22110_n = t22109_l.length;
-		for (int t22111_i = 0; t22111_i < t22110_n; t22111_i++) {
-			String? value = t22109_l[t22111_i];
+		List<String?> t23114_l = values;
+		int t23115_n = t23114_l.length;
+		for (int t23116_i = 0; t23116_i < t23115_n; t23116_i++) {
+			String? value = t23114_l[t23116_i];
 			{
 				if (!first) {
 					(builder..writeCharCode(separator));
@@ -43,10 +43,10 @@ abstract final class StringBuilderMembers {
 
 	static StringBuffer appendJoinStringBuilderStringIEnumerable(StringBuffer builder, String? separator, List<String?> values) {
 		bool first = true;
-		List<String?> t22112_l = values;
-		int t22113_n = t22112_l.length;
-		for (int t22114_i = 0; t22114_i < t22113_n; t22114_i++) {
-			String? value = t22112_l[t22114_i];
+		List<String?> t23117_l = values;
+		int t23118_n = t23117_l.length;
+		for (int t23119_i = 0; t23119_i < t23118_n; t23119_i++) {
+			String? value = t23117_l[t23119_i];
 			{
 				if (!first) {
 					(builder..write(separator ?? ""));
@@ -62,8 +62,8 @@ abstract final class StringBuilderMembers {
 		if (((startIndex < 0) || (length < 0)) || (startIndex > (builder.length - length))) {
 			throw ArgumentError("Index and length must refer to a location within the string.");
 		}
-		String t22115_b = builder.toString();
-		return t22115_b.substring(startIndex, startIndex + length);
+		String t23120_b = builder.toString();
+		return t23120_b.substring(startIndex, startIndex + length);
 	}
 
 	static StringBuffer insertStringBuilderIntChar(StringBuffer builder, int index, int value) {
@@ -120,8 +120,8 @@ abstract final class StringBuilderMembers {
 		(builder..clear());
 		int start = 0;
 		while (at >= 0) {
-			int t22116_b = at - start;
-			(builder..write(text.substring(start, start + t22116_b) ?? ""));
+			int t23121_b = at - start;
+			(builder..write(text.substring(start, start + t23121_b) ?? ""));
 			(builder..write(newValue ?? ""));
 			start = at + oldValue.length;
 			at = text.indexOf(oldValue, start);

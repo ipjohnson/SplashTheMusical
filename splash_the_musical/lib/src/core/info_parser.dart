@@ -14,12 +14,12 @@ abstract final class InfoParser {
 			return document;
 		}
 		String message = StringTrim.trimString("Parsing failed: ${StringJoin.joinCharIEnumerable(10, lexerErrors)} ${StringJoin.joinCharIEnumerable(10, parserErrors)}");
-		(int, int) t12475_t = LangiumError.skipped((lexerErrors.length > 0) ? lexerErrors[0] : null) ?? ((refused < 0) ? (context.bodyStart, 0) : (tokens[refused].start, DiagramParseContext.tokenLength(source_a, source_o, source_n, tokens[refused].start, tokens[refused].length)));
-		int start = t12475_t.$1;
-		int length = t12475_t.$2;
-		(int, int) t12476_t = InfoParser.position(source_a, source_o, source_n, math.min(start, source_n));
-		int line = t12476_t.$1;
-		int column = t12476_t.$2;
+		(int, int) t12367_t = LangiumError.skipped((lexerErrors.length > 0) ? lexerErrors[0] : null) ?? ((refused < 0) ? (context.bodyStart, 0) : (tokens[refused].start, DiagramParseContext.tokenLength(source_a, source_o, source_n, tokens[refused].start, tokens[refused].length)));
+		int start = t12367_t.$1;
+		int length = t12367_t.$2;
+		(int, int) t12368_t = InfoParser.position(source_a, source_o, source_n, math.min(start, source_n));
+		int line = t12368_t.$1;
+		int column = t12368_t.$2;
 		context.addErrorStringIntIntInt(message, line, column, length);
 		return null;
 	}
@@ -35,21 +35,21 @@ abstract final class InfoParser {
 			document.showInfo = true;
 			at = InfoParser.skipNewLines(tokens, at + 1);
 		}
-		int t12477_p;
-		while ((((t12477_p = tokens[at].kind) == 4) || (t12477_p == 5)) || (t12477_p == 6)) {
+		int t12369_p;
+		while ((((t12369_p = tokens[at].kind) == 4) || (t12369_p == 5)) || (t12369_p == 6)) {
 			InfoParserToken token = tokens[at];
 			Uint16List text_a = source_a;
 			int text_o = source_o + token.start;
 			int text_n = token.length;
-			int t12478_s = token.kind;
-			if (t12478_s == 4) {
+			int t12370_s = token.kind;
+			if (t12370_s == 4) {
 				document.accessibilityDescription = InfoParser.accDescrValue(text_a, text_o, text_n);
-			} else if (t12478_s == 5) {
-				int t12479_s = SpanIndexOf.indexOfCharSpanChar(text_a, text_o, text_n, 58) + 1;
-				document.accessibilityTitle = InfoParser.lineValue(text_a, text_o + t12479_s, text_n - t12479_s);
+			} else if (t12370_s == 5) {
+				int t12371_s = SpanIndexOf.indexOfCharSpanChar(text_a, text_o, text_n, 58) + 1;
+				document.accessibilityTitle = InfoParser.lineValue(text_a, text_o + t12371_s, text_n - t12371_s);
 			} else {
-				int t12480_s = CharSpan.indexOf(text_a, text_o, text_n, chars("title"), 0, 5) + "title".length;
-				document.diagramTitle = InfoParser.lineValue(text_a, text_o + t12480_s, text_n - t12480_s);
+				int t12372_s = CharSpan.indexOf(text_a, text_o, text_n, chars("title"), 0, 5) + "title".length;
+				document.diagramTitle = InfoParser.lineValue(text_a, text_o + t12372_s, text_n - t12372_s);
 			}
 			at++;
 			if (tokens[at].kind == 1) {
@@ -90,9 +90,9 @@ abstract final class InfoParser {
 			while ((skipped < source_n) && (!InfoParser.match(source_a, source_o, source_n, skipped, Int32List(1), Int32List(1)))) {
 				skipped++;
 			}
-			(int, int) t12481_t = InfoParser.position(source_a, source_o, source_n, at);
-			int line = t12481_t.$1;
-			int column = t12481_t.$2;
+			(int, int) t12373_t = InfoParser.position(source_a, source_o, source_n, at);
+			int line = t12373_t.$1;
+			int column = t12373_t.$2;
 			errors.add("Lexer error on line ${line}, column ${column}: unexpected character: ->${String.fromCharCode(source_a[source_o + at])}<- at offset: ${at}, skipped ${skipped - at} characters.");
 			at = skipped;
 		}
@@ -116,8 +116,8 @@ abstract final class InfoParser {
 			return true;
 		}
 		int indent = 0;
-		int t12482_p;
-		while ((indent < text_n) && (((t12482_p = text_a[text_o + indent]) == 32) || (t12482_p == 9))) {
+		int t12374_p;
+		while ((indent < text_n) && (((t12374_p = text_a[text_o + indent]) == 32) || (t12374_p == 9))) {
 			indent++;
 		}
 		Uint16List statement_a = text_a;
@@ -135,8 +135,8 @@ abstract final class InfoParser {
 		}
 		if (CharSpan.startsWithCharSpanCharSpan(statement_a, statement_o, statement_n, chars("title"), 0, 5)) {
 			kind[0] = 6;
-			int t12483_p = 0;
-			length[0] = (indent + "title".length) + (((statement_n > 5) && (((t12483_p = statement_a[statement_o + 5]) == 32) || (t12483_p == 9))) ? InfoParser.lineLength(statement_a, statement_o + 5, statement_n - 5) : 0);
+			int t12375_p = 0;
+			length[0] = (indent + "title".length) + (((statement_n > 5) && (((t12375_p = statement_a[statement_o + 5]) == 32) || (t12375_p == 9))) ? InfoParser.lineLength(statement_a, statement_o + 5, statement_n - 5) : 0);
 			return true;
 		}
 		if ((text_a[text_o] == 10) || (text_a[text_o] == 13)) {
@@ -178,8 +178,8 @@ abstract final class InfoParser {
 			return 0;
 		}
 		int at = "accDescr".length;
-		int t12484_p;
-		while ((at < text_n) && (((t12484_p = text_a[text_o + at]) == 32) || (t12484_p == 9))) {
+		int t12376_p;
+		while ((at < text_n) && (((t12376_p = text_a[text_o + at]) == 32) || (t12376_p == 9))) {
 			at++;
 		}
 		if ((at < text_n) && (text_a[text_o + at] == 58)) {
@@ -202,8 +202,8 @@ abstract final class InfoParser {
 			return 0;
 		}
 		int at = "accTitle".length;
-		int t12485_p;
-		while ((at < text_n) && (((t12485_p = text_a[text_o + at]) == 32) || (t12485_p == 9))) {
+		int t12377_p;
+		while ((at < text_n) && (((t12377_p = text_a[text_o + at]) == 32) || (t12377_p == 9))) {
 			at++;
 		}
 		return ((at < text_n) && (text_a[text_o + at] == 58)) ? ((at + 1) + InfoParser.lineLength(text_a, text_o + (at + 1), text_n - (at + 1))) : 0;
@@ -219,10 +219,10 @@ abstract final class InfoParser {
 	}
 
 	static String lineValue(Uint16List text_a, int text_o, int text_n) {
-		int t12486_p = CharSpan.trimCharSpanCharSpan(text_a, text_o, text_n, chars(" \t\r\n\u000c\u000b"), 0, 6);
-		int t12487_o = t12486_p ~/ 67108864;
-		int t12488_n = t12486_p % 67108864;
-		return InfoParser.foldSpaces(text_a, t12487_o, t12488_n);
+		int t12378_p = CharSpan.trimCharSpanCharSpan(text_a, text_o, text_n, chars(" \t\r\n\u000c\u000b"), 0, 6);
+		int t12379_o = t12378_p ~/ 67108864;
+		int t12380_n = t12378_p % 67108864;
+		return InfoParser.foldSpaces(text_a, t12379_o, t12380_n);
 	}
 
 	static String accDescrValue(Uint16List text_a, int text_o, int text_n) {
@@ -237,12 +237,12 @@ abstract final class InfoParser {
 		StringBuffer lines = StringBuffer();
 		while (true) {
 			int lineEnd = CharSpan.indexOfAnyCharSpanCharChar(block_a, block_o, block_n, 13, 10);
-			int t12489_p = CharSpan.trimCharSpanCharSpan(block_a, block_o, (lineEnd < 0) ? block_n : lineEnd, chars(" \t\u000c\u000b"), 0, 4);
-			int t12490_o = t12489_p ~/ 67108864;
-			int t12491_n = t12489_p % 67108864;
+			int t12381_p = CharSpan.trimCharSpanCharSpan(block_a, block_o, (lineEnd < 0) ? block_n : lineEnd, chars(" \t\u000c\u000b"), 0, 4);
+			int t12382_o = t12381_p ~/ 67108864;
+			int t12383_n = t12381_p % 67108864;
 			Uint16List line_a = block_a;
-			int line_o = t12490_o;
-			int line_n = t12491_n;
+			int line_o = t12382_o;
+			int line_n = t12383_n;
 			if (!(line_n == 0)) {
 				if (lines.length > 0) {
 					(lines..writeCharCode(10));
@@ -252,22 +252,22 @@ abstract final class InfoParser {
 			if (lineEnd < 0) {
 				return lines.toString();
 			}
-			int t12492_o = block_o + (lineEnd + 1);
-			int t12493_n = block_n - (lineEnd + 1);
+			int t12384_o = block_o + (lineEnd + 1);
+			int t12385_n = block_n - (lineEnd + 1);
 			block_a = block_a;
-			block_o = t12492_o;
-			block_n = t12493_n;
+			block_o = t12384_o;
+			block_n = t12385_n;
 		}
 	}
 
 	static String foldSpaces(Uint16List text_a, int text_o, int text_n) {
 		StringBuffer builder = StringBuffer();
 		for (int i = 0; i < text_n; i++) {
-			int t12494_p;
-			int t12495_p = 0;
-			if (((((t12494_p = text_a[text_o + i]) == 32) || (t12494_p == 9)) && ((i + 1) < text_n)) && (((t12495_p = text_a[text_o + (i + 1)]) == 32) || (t12495_p == 9))) {
-				int t12496_p;
-				while (((i + 1) < text_n) && (((t12496_p = text_a[text_o + (i + 1)]) == 32) || (t12496_p == 9))) {
+			int t12386_p;
+			int t12387_p = 0;
+			if (((((t12386_p = text_a[text_o + i]) == 32) || (t12386_p == 9)) && ((i + 1) < text_n)) && (((t12387_p = text_a[text_o + (i + 1)]) == 32) || (t12387_p == 9))) {
+				int t12388_p;
+				while (((i + 1) < text_n) && (((t12388_p = text_a[text_o + (i + 1)]) == 32) || (t12388_p == 9))) {
 					i++;
 				}
 				(builder..writeCharCode(32));
@@ -283,9 +283,9 @@ abstract final class InfoParser {
 	}
 
 	static String error(Uint16List source_a, int source_o, int source_n, InfoParserToken token, String message) {
-		(int, int) t12497_t = InfoParser.position(source_a, source_o, source_n, token.start);
-		int line = t12497_t.$1;
-		int column = t12497_t.$2;
+		(int, int) t12389_t = InfoParser.position(source_a, source_o, source_n, token.start);
+		int line = t12389_t.$1;
+		int column = t12389_t.$2;
 		return "Parse error on line ${line}, column ${column}: ${message}";
 	}
 
