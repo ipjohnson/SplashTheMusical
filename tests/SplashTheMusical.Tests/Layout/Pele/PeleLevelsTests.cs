@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Layout.Pele;
 
 /// <summary>
 /// <c>layout: dread.levels</c>, which <see cref="PeleLayoutEngine.Levels"/> lays out with each level's order decided
-/// on its own. These are the tests of <c>DreadLevelsTests</c>, which hold today's <c>dread.levels</c>, on the new engine.
+/// on its own.
 /// </summary>
 public class PeleLevelsTests
 {

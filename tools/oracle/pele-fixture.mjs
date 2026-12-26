@@ -3,7 +3,7 @@
 //
 //   node pele-fixture.mjs <graphs.txt> <out dir>
 //
-// <graphs.txt> is tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/graphs.txt, the corpus's
+// <graphs.txt> is tests/SplashTheMusical.Tests/Fixtures/Pele/graphs.txt, the corpus's
 // flowcharts with STM's measured sizes. Each graph is laid out twice, with right-angle routes
 // (`stepped`) and with curves (`curved`).
 //

@@ -1295,9 +1295,9 @@ SOFTWARE.
 
 `tools/swim/check.sh` runs `swim check` of [ipjohnson/InauguralSwim](https://github.com/ipjohnson/InauguralSwim)'s
 package InauguralSwim.Tool, in the way of that repository's `tests/stm/run.sh`, which it follows.
-`tools/swim/run.sh` builds DeathRattleDazzle's probe with `swim build`, type-checks its TypeScript, runs it on each
-target and compares the lines with .NET's, following that repository's `tests/rrk/run.sh`. The mains of
-`tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
+`tools/swim/run.sh` builds the probe of the engine of `layout: dread` with `swim build`, type-checks its TypeScript,
+runs it on each target and compares the lines with .NET's, following that repository's `tests/rrk/run.sh`. The mains of
+`tools/swim/pele` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
 package InauguralSwim.Annotations, the internal attribute classes of `[DotNetOnly]` and the other escape hatches.
 `src/SplashTheMusical.Layout` compiles the source files of its package InauguralSwim.Portable, the internal class
 `JsMath`. The npm package splash-the-musical and the pub package splash_the_musical, which `tools/packages/transpiled.sh`
@@ -1307,38 +1307,6 @@ writes with `swim build`, hold the files of InauguralSwim's runtime that the tra
 MIT License
 
 Copyright (c) 2026 Ian Johnson
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## .NET runtime
-
-`src/SplashTheMusical.Layout/DeathRattleDazzle/DreadSort.cs` ports the introsort of `ArraySortHelper<T>` for a
-comparison from [dotnet/runtime](https://github.com/dotnet/runtime), so blocks of equal keys end in the order
-`List<T>.Sort` gives them, as the research code of DeathRattleDazzle sorts them.
-
-```
-The MIT License (MIT)
-
-Copyright (c) .NET Foundation and Contributors
-
-All rights reserved.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -1,7 +1,7 @@
-namespace SplashTheMusical.Layout.DeathRattleDazzle;
+namespace SplashTheMusical.Tests.Layout.Pele;
 
 /// <summary>
-/// The graph DeathRattleDazzle lays out, as flat arrays with nodes, edges and groups as indexes. It holds sizes and no
+/// The graph the gate judges a drawing of, as flat arrays with nodes, edges and groups as indexes. It holds sizes and no
 /// position.
 /// </summary>
 /// <remarks>
@@ -23,7 +23,7 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// </para>
 /// <para>The model is our own. No paper is behind it.</para>
 /// </remarks>
-internal sealed class DreadInput
+internal sealed class GateInput
 {
 	/// <summary>The slot of an edge's centre label in <see cref="LabelShown"/>, <see cref="LabelWidth"/> and <see cref="LabelHeight"/>.</summary>
 	public const int CentreLabel = 0;
@@ -43,11 +43,11 @@ internal sealed class DreadInput
 	/// outlines. Each node is in no group, has no outline and is declared in its index's place, each edge has no end, a
 	/// least length of 1, no label and is declared in its index's place, and each group is at the top with no direction of its own.
 	/// </summary>
-	public DreadInput(int nodes, int edges, int groups, int sameRank, int outlinePoints)
+	public GateInput(int nodes, int edges, int groups, int sameRank, int outlinePoints)
 	{
 		if (nodes < 0 || edges < 0 || groups < 0 || sameRank < 0 || outlinePoints < 0)
 		{
-			throw new ArgumentException("A count of a DeathRattleDazzle graph is negative.");
+			throw new ArgumentException("A count of a graph is negative.");
 		}
 
 		NodeCount = nodes;
@@ -103,7 +103,7 @@ internal sealed class DreadInput
 		SameRankSecond = new int[sameRank];
 	}
 
-	public DreadDirection Direction { get; set; }
+	public GateDirection Direction { get; set; }
 
 	/// <summary>The least space between two neighbours of a rank. 40 is the research code's.</summary>
 	public double NodeGap { get; set; } = 40;
@@ -204,7 +204,7 @@ internal sealed class DreadInput
 
 	public double[] GroupTitleHeight { get; }
 
-	/// <summary>The <see cref="DreadDirection"/> of each group's own ranks, or -1 when it has none of its own.</summary>
+	/// <summary>The <see cref="GateDirection"/> of each group's own ranks, or -1 when it has none of its own.</summary>
 	public int[] GroupDirection { get; }
 
 	/// <summary>The first node of each pair that shares a rank.</summary>
@@ -220,9 +220,9 @@ internal sealed class DreadInput
 	/// </summary>
 	public void Validate()
 	{
-		if (Direction < DreadDirection.TopToBottom || Direction > DreadDirection.RightToLeft)
+		if (Direction < GateDirection.TopToBottom || Direction > GateDirection.RightToLeft)
 		{
-			throw new ArgumentException("The direction is not a DreadDirection.");
+			throw new ArgumentException("The direction is not a GateDirection.");
 		}
 
 		if (!IsSize(NodeGap) || !IsSize(RankGap) || !IsSize(Pitch))
@@ -317,9 +317,9 @@ internal sealed class DreadInput
 				throw new ArgumentException($"Group {g} has a padding or a title size that is negative or not finite.");
 			}
 
-			if (GroupDirection[g] < -1 || GroupDirection[g] > (int)DreadDirection.RightToLeft)
+			if (GroupDirection[g] < -1 || GroupDirection[g] > (int)GateDirection.RightToLeft)
 			{
-				throw new ArgumentException($"Group {g} has a direction that is not a DreadDirection.");
+				throw new ArgumentException($"Group {g} has a direction that is not a GateDirection.");
 			}
 		}
 

@@ -50,7 +50,7 @@ Build output goes to `.artifacts/`.
 | The web viewer `<stm-diagram>`, the Flutter viewer `StmDiagram` and their shared kernel `src/SplashTheMusical.Viewer` | [docs/viewers.md](docs/viewers.md) |
 | Buffers, caches, allocations and the benchmark budgets | [docs/render-performance.md](docs/render-performance.md) |
 | The ELK seam `IElkLayoutEngine` and mermaid's ELK glue | [docs/elk-layout.md](docs/elk-layout.md) |
-| STM's own layout engine, `layout: dread`, and its levels layout `dread.levels`: which engine the names pick, its settings, and the first engine's stages and what it does not do | [docs/death-rattle-dazzle-layout.md](docs/death-rattle-dazzle-layout.md) |
+| STM's own layout engine, `layout: dread`, and its levels layout `dread.levels`: what it draws, how to pick it, its settings and what it does not do | [docs/death-rattle-dazzle-layout.md](docs/death-rattle-dazzle-layout.md) |
 | The engine `layout: dread` picks, on mermaid 13's `layered`: its stages, its rules and their switches, what was measured and what the owner decided | [docs/decisions/dread-on-pele.md](docs/decisions/dread-on-pele.md) |
 | The PNG package `SplashTheMusical.Raster`: what it draws, its fonts and what it does not draw | [docs/raster.md](docs/raster.md) |
 | Moving to another mermaid version | [docs/upstream-updates.md](docs/upstream-updates.md) |

@@ -2,7 +2,6 @@ using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Dagre;
-using SplashTheMusical.Layout.DeathRattleDazzle;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -105,15 +104,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var layout = DiagramType == FlowchartElk ? GraphLayoutChoice.Elk : context.Config.Layout;
 		if (GraphLayoutChoice.HostEngine(layout, context) is { } host)
 		{
-			try
-			{
-				return LayoutWithHost(document, context, host, GraphLayoutChoice.IsElkFallback(layout, host));
-			}
-			catch (DreadTooLargeException e)
-			{
-				context.Report(DreadLayoutEngine.TooLarge(e));
-				return LayoutWithDagre(document, context);
-			}
+			return LayoutWithHost(document, context, host, GraphLayoutChoice.IsElkFallback(layout, host));
 		}
 
 		if (layout == Swimlane && document.Edges.Exists(e => e.Start == e.End))

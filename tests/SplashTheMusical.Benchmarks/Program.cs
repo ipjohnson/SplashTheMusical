@@ -15,7 +15,6 @@ return args switch
 	["dagre-layout", var nodes] => DagreLayoutOnce(int.Parse(nodes, System.Globalization.CultureInfo.InvariantCulture)),
 	["dagre-phases", .. var files] when files.Length > 0 => DagrePhases.Print(files, Console.Out),
 	["sugiyama", .. var rest] => SugiyamaRun(Option(rest, "--out") ?? ".artifacts/bench/sugiyama.md", Jobs(rest)),
-	["dread", .. var rest] => DreadRun(Option(rest, "--out") ?? ".artifacts/bench/dread.md", Jobs(rest)),
 	["render-types", var id, var stage] => RenderSplit.Types(Console.Out, id, stage),
 	["render-split", .. var rest] => RenderSplit.Print(Console.Out, rest.FirstOrDefault()),
 	["svg-sizes"] => SvgSizes.Print(Console.Out),
@@ -28,14 +27,6 @@ static int SugiyamaRun(string output, string[] jobs)
 {
 	var path = Repository.Resolve(output);
 	SugiyamaBenchmarks.Write(path, jobs);
-	Console.WriteLine($"Wrote {path}");
-	return 0;
-}
-
-static int DreadRun(string output, string[] jobs)
-{
-	var path = Repository.Resolve(output);
-	DreadLayoutBenchmarks.Write(path, jobs);
 	Console.WriteLine($"Wrote {path}");
 	return 0;
 }
@@ -86,9 +77,6 @@ static int Usage()
 		  dagre-phases <dagre file>...              print the bytes each dagre phase allocates on each recorded layout of the files
 		  sugiyama [--jobs JIT,AOT] [--out file]    render the benchmark set's flowcharts with elk and with the layout sugiyama
 		                                            and write the result file, .artifacts/bench/sugiyama.md by default
-		  dread [--jobs JIT,AOT] [--out file]       run DreadLayout.Run alone on the benchmark set's flowcharts, with new and
-		                                            with reused buffers, and write the result file, .artifacts/bench/dread.md
-		                                            by default
 		  render-split [case]                     print the bytes and time of each case's parse, layout with a pooled scratch,
 		                                            drawing in each output into a buffer with room, and render to a string and to a buffer
 		  svg-sizes                                 print the characters of each case's SVG in each output with compact output off

@@ -85,11 +85,11 @@ public class DreadConfigTests
 	[VerifyTest]
 	public void CompactionLetsEdgesThatLeaveOneNodeShareALine()
 	{
-		var none = Lay("---\nconfig:\n  layout: dread\n---\n" + FanOut, null);
-		var apart = Lay("---\nconfig:\n  layout: dread\n---\n" + FanOut, new DreadConfig { Compaction = 0 });
-		var shared = Lay("---\nconfig:\n  layout: dread\n---\n" + FanOut, new DreadConfig { Compaction = 1 });
-		var over = Lay("---\nconfig:\n  layout: dread\n---\n" + FanOut, new DreadConfig { Compaction = 7 });
-		var under = Lay("---\nconfig:\n  layout: dread\n---\n" + FanOut, new DreadConfig { Compaction = -1 });
+		var none = Lay("---\nconfig:\n  layout: dread\n---\n" + WideFanOut, null);
+		var apart = Lay("---\nconfig:\n  layout: dread\n---\n" + WideFanOut, new DreadConfig { Compaction = 0 });
+		var shared = Lay("---\nconfig:\n  layout: dread\n---\n" + WideFanOut, new DreadConfig { Compaction = 1 });
+		var over = Lay("---\nconfig:\n  layout: dread\n---\n" + WideFanOut, new DreadConfig { Compaction = 7 });
+		var under = Lay("---\nconfig:\n  layout: dread\n---\n" + WideFanOut, new DreadConfig { Compaction = -1 });
 
 		Starts(none).Should().Be(3);
 		Starts(apart).Should().Be(3);
@@ -99,7 +99,7 @@ public class DreadConfigTests
 	}
 
 	[VerifyTest]
-	public void TheLevelsMarginWidensTheDrawing()
+	public void TheLevelsMarginIsNoneUnlessSetAndWidensTheDrawing()
 	{
 		var source = "---\nconfig:\n  layout: dread.levels\n---\n" + Grouped;
 		var narrow = Lay(source, new DreadConfig { Levels = new DreadLevelsConfig { Margin = 0 } });
@@ -107,7 +107,7 @@ public class DreadConfigTests
 		var wide = Lay(source, new DreadConfig { Levels = new DreadLevelsConfig { Margin = 60 } });
 		var refused = Lay(source, new DreadConfig { Levels = new DreadLevelsConfig { Margin = -5 } });
 
-		narrow.Width.Should().BeLessThan(usual.Width);
+		narrow.Width.Should().Be(usual.Width);
 		wide.Width.Should().BeGreaterThan(usual.Width);
 		refused.Width.Should().Be(usual.Width);
 	}
@@ -172,14 +172,7 @@ public class DreadConfigTests
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{
 			Graphs.Add(graph);
-			if (levels)
-			{
-				DreadLevelsEngine.Instance.LayoutWith(graph, dread, null, cancellationToken);
-			}
-			else
-			{
-				DreadLayoutEngine.Instance.LayoutWith(graph, null, dread, cancellationToken);
-			}
+			(levels ? PeleLayoutEngine.Levels : PeleLayoutEngine.Instance).LayoutWith(graph, null, dread, levels, cancellationToken);
 		}
 	}
 }

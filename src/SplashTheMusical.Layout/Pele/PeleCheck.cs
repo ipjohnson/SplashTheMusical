@@ -7,8 +7,7 @@ namespace SplashTheMusical.Layout.Pele;
 /// check that does not throw, because the check reads nothing of the layout and the layout reads nothing of the check.
 /// </summary>
 /// <remarks>
-/// It is <c>DreadCheck</c> of DeathRattleDazzle in this folder, because InauguralSwim transpiles the folder as a unit of
-/// its own. The design is our own. One instance serves one layout at a time on one thread.
+/// The design is our own. One instance serves one layout at a time on one thread.
 /// </remarks>
 internal sealed class PeleCheck
 {

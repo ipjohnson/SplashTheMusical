@@ -12,7 +12,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 public class ElkLayoutEngineTests
 {
 	[VerifyTest]
-	public void WithoutAnEngineADiagramIsLaidOutWithDeathRattleDazzleAndNoWarning()
+	public void WithoutAnEngineADiagramIsLaidOutWithTheEngineOfDreadAndNoWarning()
 	{
 		const string Source = "flowchart TD\n  A -->|go| B\n  subgraph S\n    C --> D\n  end\n  B --> S\n";
 		var diagnostics = new List<MermaidDiagnostic>();

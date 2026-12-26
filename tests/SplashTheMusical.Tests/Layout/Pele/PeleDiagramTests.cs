@@ -127,7 +127,7 @@ public class PeleDiagramTests
 			reference[key] = [.. held];
 		}
 
-		var graphs = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "DeathRattleDazzle", "graphs.txt")).ReplaceLineEndings("\n");
+		var graphs = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Pele", "graphs.txt")).ReplaceLineEndings("\n");
 		var spec = new List<string[]>();
 		string? name = null;
 		var direction = "TB";

@@ -1708,8 +1708,8 @@ element, such as a text or a YAML file, is the error `Html`, and the command exi
 `ILayoutEngine`, which takes a `LayoutGraph` of nodes, groups and edges.
 
 The engine's code is named PickwickTriplets. It is the folder `src/SplashTheMusical.Layout/PickwickTriplets`, beside
-`DeathRattleDazzle`, and its classes start with `Pwt`, such as `PwtBox`, `PwtFlex` and `PwtTable`, as that engine's
-start with `Dread`. A source still writes `mockup`.
+`Pele`, and its classes start with `Pwt`, such as `PwtBox`, `PwtFlex` and `PwtTable`, as that engine's
+start with `Pele`. A source still writes `mockup`.
 
 - **It implements CSS's flex layout algorithm, the table rules, the simple grids and the legend of a fieldset
   above**, and nothing else of CSS layout.
@@ -1721,7 +1721,7 @@ start with `Dread`. A source still writes `mockup`.
 - **It measures text through a callback**, because the layout project does not reference the core, where
   `ITextMeasurer` is. Line breaking is shared code, new with this type.
 - **It is written in InauguralSwim's subset from its first commit**, with `swim check` on its folder, as
-  `tools/swim/check.sh` holds `src/SplashTheMusical.Layout/DeathRattleDazzle`.
+  `tools/swim/check.sh` holds `src/SplashTheMusical.Layout/Pele`.
 
 The engine has no design of its own. [corpus/mockup/README.md](../corpus/mockup/README.md) describes the cases that
 hold it to Chromium.

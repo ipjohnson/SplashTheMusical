@@ -956,15 +956,13 @@ ZenUML has no Mermaider row, so `mise run bench-compare` holds its rows to `docs
 
 ### layout: dread
 
-Since 2026-12-26 `layout: dread` is the engine built on mermaid 13's `layered`, which
-[decisions/dread-on-pele.md](decisions/dread-on-pele.md) measures against the engine the name picked before. The rows
-and tests below were written for that first engine, DeathRattleDazzle. The rows now measure the new one, and
-`DreadAllocationTests` gives a render the first engine as a host's engine.
+`layout: dread` is the engine built on mermaid 13's `layered`, which
+[death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md) describes.
 
 The stage `render-dread` of `StmBenchmarks` renders `flowchart-small`, `flowchart-medium` and `flowchart-large` of the
 benchmark set with `layout: dread`. It renders through `DreadRender.Mermaid`, whose site config sets the layout and locks
 it. Its rows sit beside the `render` rows of the same cases in `docs/benchmarks/stm.md`. `Mermaid.Default` has no
-`IElkLayoutEngine`, so DeathRattleDazzle lays out its `render` rows of the flowcharts too, as the stand-in for `elk`. The
+`IElkLayoutEngine`, so that engine lays out its `render` rows of the flowcharts too, as the stand-in for `elk`. The
 `render-dread` rows measure the engine whatever the default layout and the host's engines are.
 
 `docs/benchmarks/own-budget.txt` holds the `render-dread` rows. The paired program's stage `render-dread` times STM's
@@ -974,27 +972,19 @@ time line is that ratio and its bytes line the bytes of one render, under the fi
 from CI's `budget` job and not from a local run. That job prints the bytes and the ratio of each open row, and a later
 pull request sets the row's time and bytes lines from them.
 
-`DreadLayoutBenchmarks` measures the engine alone. It runs `DreadLayout.Run` on the inputs a render of each of those
-flowcharts gives the engine, with new buffers and with a `DreadScratch` the layouts before used. `DreadGraphs` records
-the inputs through a host engine named `dread`, which a render calls before the built-in one. `mise run bench-dread`
-writes `.artifacts/bench/dread.md`. No budget holds these rows, as none holds those of `docs/benchmarks/dagre.md`.
+The engine takes every array, route and level of a layout from its `PeleArena`, which hands each out again by its
+place in the order a layout asks for them. The arena is part of the engine's `PeleScratch`, which a render keeps in its
+pooled `DagreScratch` as `PeleLayoutEngine.PeleBuffers`, as [decision 6](#decisions-on-the-buffer-pool) keeps the
+layered engine's. `PeleArenaTests` holds what the arena hands out, and
+`MermaidBufferPoolTests.ASecondRenderWithLayoutDreadReusesTheEnginesBuffers` that a render keeps the buffers.
 
-The engine keeps every buffer in its `DreadScratch`, which a render keeps in its pooled `DagreScratch`, as
-[decision 6](#decisions-on-the-buffer-pool) keeps the layered engine's. `DreadAllocationTests` holds the rule this gives
-on each of the three flowcharts:
+- A layout of the diagram that was laid out last allocates 1.4 KB on average and 9.1 KB at most, counted on the 1,205
+  flowcharts of the corpus in a release build on 2026-12-26.
+- `MermaidBufferPool` counts a slot of an engine's scratch as 64 bytes. `PeleScratch.Size` counts numbers of at most 8
+  bytes, so `PeleBuffers.Size` is an eighth of it.
 
-- A layout with a `DreadScratch` it used before allocates nothing.
-- The layout step of a render, `DreadLayoutEngine.Layout` with a `DagreScratch` it used before, allocates exactly what
-  `DreadLayoutEngine.Input` allocates: the `DreadInput` of the graph and the label slots. That input is the step's only
-  allocation per layout, and it lives in the core's adapter, not in the engine.
-- A second render with `layout: dread` through one `Mermaid` allocates no more than the same render through a host
-  engine that keeps its buffers for its whole life.
-
-The tests run under the JIT. Under native AOT the first two rules do not hold. `DreadCross.Slide` sorts what each item's
-segments ask for with `Array.Sort`, and native AOT's `Array.Sort` allocates 48 bytes on every call, where the JIT's
-allocates none. So a layout with a used `DreadScratch` allocates nothing on `flowchart-small`, 1,152 bytes on
-`flowchart-medium` and 8,064 bytes on `flowchart-large`, counted with `GC.GetAllocatedBytesForCurrentThread` in a
-native AOT build on 2026-12-20. Every other stage sorts with `DreadSort` and allocates nothing.
+No benchmark runs the engine alone. [decisions/dread-on-pele.md](decisions/dread-on-pele.md#progress) has the times
+measured while it was built.
 
 ### Types of STM's own
 

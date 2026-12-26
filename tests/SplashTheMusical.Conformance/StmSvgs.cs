@@ -52,7 +52,7 @@ public static class StmSvgs
 
 	/// <summary>
 	/// STM's SVG in an output, with the oracle's site config, in the mermaid.js look or, when <paramref name="compact"/>,
-	/// in <see cref="CompactLook"/>. It lays out <c>elk</c> and <c>elk.box</c> with DeathRattleDazzle, as a library
+	/// in <see cref="CompactLook"/>. It lays out <c>elk</c> and <c>elk.box</c> with the engine of <c>layout: dread</c>, as a library
 	/// user's <see cref="Mermaid"/> without an ELK engine does, where <see cref="StmFactsProvider"/> lays them out with
 	/// the dagre port for L3.
 	/// </summary>

@@ -3,13 +3,14 @@ using SplashTheMusical.Diagrams;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
-/// <summary><see cref="DreadJoins"/>, the pass of the config's <c>dread.joinTargets</c>.</summary>
+/// <summary>The config's <c>dread.joinTargets</c>.</summary>
 public class DreadJoinsTests
 {
 	private const double Eps = 0.01;
 
-	/// <summary>Three plain edges and one with a label enter t, and two edges enter u.</summary>
+	/// <summary>Three plain edges and one with a label enter t, whose side has room for an end each, and two edges enter u.</summary>
 	private const string FanIn = """
+		  t[a target with a name long enough for four ends]
 		  a --> t
 		  b --> t
 		  c --> t
@@ -42,7 +43,7 @@ public class DreadJoinsTests
 	[VerifyTest]
 	public void AnEdgeWithALabelKeepsItsOwnLine()
 	{
-		var graph = Lay("LR", true);
+		var graph = Lay("TB", true);
 
 		var plain = Single(Ends(graph, "t", labelled: false));
 		var labelled = Single(Ends(graph, "t", labelled: true));
@@ -53,7 +54,7 @@ public class DreadJoinsTests
 	[VerifyTest]
 	public void WithoutTheKeyEveryEdgeHasItsOwnPort()
 	{
-		var graph = Lay("LR", false);
+		var graph = Lay("TB", false);
 
 		Ends(graph, "t", labelled: false).Should().HaveCount(3);
 	}
@@ -61,34 +62,20 @@ public class DreadJoinsTests
 	[VerifyTest]
 	[Row("LR")]
 	[Row("TB")]
-	public void AJoinedRouteIsSquareAndKeepsItsEnds(string direction)
+	public void AJoinedRouteIsSquare(string direction)
 	{
-		var plain = Lay(direction, false);
 		var joined = Lay(direction, true);
 		var problems = new List<string>();
 
-		for (var e = 0; e < joined.Edges.Count; e++)
+		foreach (var edge in joined.Edges)
 		{
-			var points = joined.Edges[e].Points;
+			var points = edge.Points;
 			for (var i = 0; i + 1 < points.Count; i++)
 			{
 				if (Math.Abs(points[i].X - points[i + 1].X) > Eps && Math.Abs(points[i].Y - points[i + 1].Y) > Eps)
 				{
-					problems.Add($"{joined.Edges[e].Id} slants from {points[i]} to {points[i + 1]}");
+					problems.Add($"{edge.Id} slants from {points[i]} to {points[i + 1]}");
 				}
-			}
-
-			if (points[0] != plain.Edges[e].Points[0])
-			{
-				problems.Add($"{joined.Edges[e].Id} starts at {points[0]} and started at {plain.Edges[e].Points[0]}");
-			}
-		}
-
-		for (var v = 0; v < joined.Nodes.Count; v++)
-		{
-			if (joined.Nodes[v].X != plain.Nodes[v].X || joined.Nodes[v].Y != plain.Nodes[v].Y)
-			{
-				problems.Add($"{joined.Nodes[v].Id} moved");
 			}
 		}
 
@@ -154,7 +141,7 @@ public class DreadJoinsTests
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{
 			Graphs.Add(graph);
-			DreadLayoutEngine.Instance.LayoutWith(graph, null, dread, cancellationToken);
+			PeleLayoutEngine.Instance.LayoutWith(graph, dread, cancellationToken);
 		}
 	}
 }

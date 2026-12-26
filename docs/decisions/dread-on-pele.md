@@ -1,8 +1,8 @@
 # Plan: DeathRattleDazzle on pele's pipeline
 
-Status: built and swapped in. The plan was written on 2026-12-25 in the chat "Mermaid 13 layout algorithm for a new
+Status: built and swapped in, and the first engine is removed, as [The swap](#the-swap) records. The plan was written on 2026-12-25 in the chat "Mermaid 13 layout algorithm for a new
 engine" and built in that chat, and on 2026-12-26 `layout: dread`, `layout: dread.levels` and `elk` without an ELK
-engine went to the new engine, as [The swap](#the-swap) records. [Progress](#progress) says what is built, and it
+engine went to the new engine. [Progress](#progress) says what is built, and it
 names the layout `dread.next`, as the engine answered to until the swap. The owner set its direction that day: "My plan is to make the changes to move to pele + combined and call it
 dread", built in that chat and swapped in "when we're happy". The owner also set two rules for it:
 
@@ -286,7 +286,7 @@ they are mapped onto it or dropped with a warning is decided at stage 7, with th
 ## How it is judged
 
 - **The recorder.** `mise run pele-fixture` runs the pinned `@mermaid-js/core` on the 1,205 graphs of
-  `tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/graphs.txt` and writes each layout and every call to its flat
+  `tests/SplashTheMusical.Tests/Fixtures/Pele/graphs.txt` and writes each layout and every call to its flat
   layout. A kept stage is compared with it. It is a reference for those stages and not a gate on the engine.
 - **The gate and the scores.** `DreadGate` and `DreadScore` read finished geometry, so they judge the new engine as they
   judge today's. Mean edge length, small jogs and a label's distance from the middle of its line are added, since they
@@ -527,9 +527,15 @@ made, and the swap is done:
   own edge label box, the owner chose "Every look". `FlowchartDrawing.LabelTags` marks a drawing this engine laid out,
   and `EdgeLabelBackground.InLook` gives it the tag whatever the look. A block diagram lays itself out and keeps its
   look's box, and so does a drawing a host's engine lays out.
-- **The first engine stays in the tree.** `src/SplashTheMusical.Layout/DeathRattleDazzle`, `DreadLayoutEngine` and
-  `DreadLevelsEngine` are not changed and no name picks them. Their tests give a render the engine as a host's engine of
-  the name `dread` where they need it. Whether it leaves the packages is still the owner's.
+- **The first engine is removed.** It stayed in the tree at the swap, with no name to pick it. The owner said on
+  2026-12-26: "remove the first dread engine and then we'll do the release". `src/SplashTheMusical.Layout/DeathRattleDazzle`,
+  `DreadLayoutEngine`, `DreadLevelsEngine`, `DreadJoins` and `DreadRefinement` are gone, with their tests, fixture,
+  transpile probe, benchmark, CI job `swim-death-rattle-dazzle` and the `death-rattle-dazzle-*` tasks. The gate and its
+  graphs stay, as `PeleGate` and `tests/SplashTheMusical.Tests/Fixtures/Pele/graphs.txt`. The tests of `layout: dread`
+  in `tests/SplashTheMusical.Tests/Diagrams` now hold this engine, and those that held the first engine's own geometry
+  went with it: the label places of `DreadRefinement`, the bound on a graph's items, the frames of the shop example and
+  `DreadLevelsTests`, which `PeleLevelsTests` repeats. What the rest of this document says of the first engine, of
+  `dread.next` and of today's `dread` is of the time it was written.
 - **The pool counts the scratch in its own slots.** `MermaidBufferPool` takes a slot of an engine's scratch for 64
   bytes. `PeleScratch.Size` counts numbers of at most 8 bytes, so `PeleLayoutEngine.PeleBuffers.Size` is an eighth of
   it. Without that a chain of 61 nodes kept more than the pool's 1 MiB and its buffers were dropped after every render.
@@ -598,16 +604,16 @@ Decided:
   `flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-1`. The Program Manager had said it would build
   neither remedy unless the picks chose today's drawings in most of the 10, so neither is built.
 
-Still the owner's. Nothing is asked of them until the stage named is built:
+- **The first engine does not stay in the packages.** The owner, 2026-12-26: "remove the first dread engine and then
+  we'll do the release". [The swap](#the-swap) lists what went.
+
+Still the owner's:
 
 1. **Whether `dread.levels.margin` and `dread.levels.strip` are mapped or dropped**, at stage 7. The owner said on
    2026-12-25: "Let’s get some data to back up the decision on way or the other. That said can we make the decision
    later when we have a system more built?" The data is: which corpus cases, site pages, tests and viewer code set
    either key, how the size of each levels case changes between today's margins and the new model's padding, and
    whether either key still changes anything a person can see.
-2. **Whether the first engine stays in the packages.** After the swap no layout name picks DeathRattleDazzle, and its
-   code is still in the layout project and in the transpiled packages. Taking it out makes the packages smaller and
-   takes its tests, its fixture and its probe with it.
 
 ## Risks
 

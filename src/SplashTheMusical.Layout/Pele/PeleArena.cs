@@ -8,7 +8,7 @@ namespace SplashTheMusical.Layout.Pele;
 /// </summary>
 /// <remarks>
 /// Nothing it hands out may be read after the next <see cref="Reset"/>, so what a layout gives its caller is copied
-/// out of it. This is our own, as <c>DreadScratch</c> keeps the buffers of today's engine.
+/// out of it. This is our own.
 /// </remarks>
 internal sealed class PeleArena
 {

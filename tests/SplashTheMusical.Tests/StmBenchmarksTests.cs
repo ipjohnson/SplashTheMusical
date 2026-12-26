@@ -37,7 +37,6 @@ public class StmBenchmarksTests
 			var benchmark = new StmBenchmarks { Case = id };
 			benchmark.Setup();
 
-			DreadGraphs.Inputs(source).Should().NotBeEmpty(id);
 			benchmark.Run().Should().Be(DreadRender.Mermaid.RenderSvg(source), id);
 			benchmark.Run().Should().NotBe(dagre.RenderSvg(source), id);
 			SplashTheMusical.Benchmarks.Paired.DreadPair.Mermaid.RenderSvg(source).Should().Be(DreadRender.Mermaid.RenderSvg(source), id);
