@@ -45,6 +45,14 @@ internal sealed class PeleScratch
 
 	public int[] Spare { get; set; } = [];
 
+	/// <summary>The order of the items as the order stage left it, for each of the layouts a level's choice tries.</summary>
+	public int[] KeptOrder { get; set; } = [];
+
+	/// <summary>The offsets of the segments' ends as the items were made with them.</summary>
+	public double[] KeptFromOffset { get; set; } = [];
+
+	public double[] KeptToOffset { get; set; } = [];
+
 	public double[] Keys { get; set; } = [];
 
 	/// <summary>The host's way to stop the layout part way, or null for none.</summary>
@@ -85,6 +93,7 @@ internal sealed class PeleScratch
 		Start.Length + Fill.Length + Cursor.Length + Out.Length + Stack.Length + Fed.Length + State.Length
 		+ From.Length + To.Length + Length.Length + OutStart.Length + InStart.Length + OutEdges.Length
 		+ InEdges.Length + Rank.Length + InDegree.Length + Topo.Length + Stamp.Length + Spare.Length
+		+ KeptOrder.Length + KeptFromOffset.Length + KeptToOffset.Length
 		+ Keys.Length + Graph.Size + Order.Size + Places.Size + Ends.Size + Lines.Size + Tracks.Size
 		+ Routes.Size;
 }
