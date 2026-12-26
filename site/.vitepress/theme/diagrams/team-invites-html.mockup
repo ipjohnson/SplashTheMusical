@@ -1,0 +1,50 @@
+---
+animation:
+  steps:
+    - label: A new workspace has nobody in it
+      state: Empty
+      callout: { at: invite, text: The one action on the page }
+    - label: Invite opens a dialog over the page
+      state: Invite
+      focus: dialog
+    - label: The teammates join the list
+      state: Team
+---
+mockup
+canvas: { width: 640 }
+states: [Empty, Invite, Team]
+data:
+  people:
+    - { name: Priya Shah, email: priya@example.com, role: Owner }
+    - { name: Sam Okafor, email: sam@example.com, role: Editor }
+    - { name: Lena Brandt, email: lena@example.com, role: Viewer }
+html: |
+  <style>
+    .members { padding: 16px; gap: 12px }
+    .muted { color: var(--muted) }
+    .state-empty table { display: none }
+    .state-invite .empty, .state-team .empty { display: none }
+  </style>
+  <div class="toolbar">
+    <h2>Team</h2>
+    <div class="spacer"></div>
+    <button id="invite" class="primary">Invite people</button>
+  </div>
+  <div class="members">
+    <p class="empty muted">Nobody else is here yet. Invite your team to work together.</p>
+    <table>
+      <tr><th>Name</th><th>Email</th><th>Role</th></tr>
+      <tr each="people"><td>$name</td><td class="muted">$email</td><td>$role</td></tr>
+    </table>
+  </div>
+  <div class="overlay" in="Invite">
+    <div id="dialog" class="dialog">
+      <h3>Invite people</h3>
+      <input placeholder="name@example.com">
+      <div class="row">
+        <div class="spacer"></div>
+        <button>Cancel</button>
+        <button class="primary">Send invites</button>
+      </div>
+    </div>
+  </div>

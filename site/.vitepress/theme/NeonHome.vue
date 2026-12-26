@@ -1,15 +1,20 @@
 <script setup>
-import { ref, shallowRef, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
 import StmDiagram from './StmDiagram.vue'
 import AnimationBar from './AnimationBar.vue'
+import HomeFigure from './HomeFigure.vue'
 import { looks as allLooks } from './looks.js'
 import skyline from './skyline.webp'
 import checkout from './diagrams/checkout.mmd?raw'
+import checkoutAuto from './diagrams/checkout-auto.mmd?raw'
 import teamInvites from './diagrams/team-invites.mockup?raw'
+import teamInvitesHtml from './diagrams/team-invites-html.mockup?raw'
+import plansApi from './diagrams/plans-api.yaml?raw'
 import releasePipeline from './diagrams/release-pipeline.mmd?raw'
 import sequence from './examples/sequence.mmd?raw'
 import accountSettings from './examples/account-settings.mockup?raw'
+import accountSettingsHtml from './diagrams/account-settings-html.mockup?raw'
 
 // Each live drawing's element after its latest stm-render, and a count of its renders, which remounts its bar.
 function drawing() {
@@ -84,24 +89,60 @@ onBeforeUnmount(() => {
 	cancelAnimationFrame(frame)
 })
 
+// The mockup's animation moves through its states, so a state's button goes to the first step that shows it, and the
+// button of the state the current step shows is pressed. A render that names a state of an animated mockup draws it
+// blank, so the buttons never set the drawing's state.
+function stateSteps(source) {
+	const lines = source.split('\n')
+	const end = lines.indexOf('---', 1)
+	const found = []
+	let indent = -1
+	let step = -1
+	for (const line of lines.slice(1, end)) {
+		const text = line.trimStart()
+		const at = line.length - text.length
+		if (text === 'steps:') {
+			indent = at + 2
+			continue
+		}
+		if (indent < 0 || at < indent) continue
+		const item = at === indent && text.startsWith('- ')
+		if (item) step++
+		const field = item ? text.slice(2) : text
+		if (field.startsWith('state: ') && !found.some(s => s.name === field.slice(7).trim())) {
+			found.push({ name: field.slice(7).trim(), step })
+		}
+	}
+	return found
+}
+
 const mockup = drawing()
-const states = ref([])
-const mockupState = ref(null)
+const mockupStates = stateSteps(teamInvites)
+const mockupStep = ref(0)
+const mockupSyntax = ref('YAML')
+const mockupSource = computed(() => (mockupSyntax.value === 'HTML' ? teamInvitesHtml : teamInvites))
+const mockupState = computed(() => mockupStates.findLast(s => s.step <= mockupStep.value)?.name ?? null)
 function mockupDrawn(detail, el) {
 	mockup.drawn(detail, el)
-	states.value = el.controller.states ?? []
+	mockupStep.value = el.controller.animation?.step ?? 0
+}
+function showState(state) {
+	mockup.element.value?.controller.goToStep(state.step)
 }
 
 const looks = ['Paper', 'Studio', 'Neon']
 const selected = ref('Neon')
 
 // Try it yourself: the source redraws a moment after the reader stops typing.
+// The mockup example has its source in YAML and in HTML, which draw the same SVG, and the reader picks which to edit.
 const examples = [
 	{ name: 'Flowchart', source: releasePipeline },
-	{ name: 'Animated', source: checkout },
+	{ name: 'Animated', source: checkoutAuto },
 	{ name: 'Sequence', source: sequence },
-	{ name: 'Mockup', source: accountSettings },
+	{ name: 'Mockup', source: accountSettings, html: accountSettingsHtml },
+	{ name: 'OpenAPI', source: plansApi },
 ]
+const chosen = ref(examples[0])
 const typed = ref(releasePipeline)
 const drawn = ref(releasePipeline)
 const tryLook = ref('splash')
@@ -114,9 +155,11 @@ watch(typed, text => {
 	pending = setTimeout(() => (drawn.value = text), 300)
 })
 onBeforeUnmount(() => clearTimeout(pending))
-function choose(example) {
-	typed.value = example.source
-	drawn.value = example.source
+function choose(example, html = false) {
+	const source = html ? example.html : example.source
+	chosen.value = example
+	typed.value = source
+	drawn.value = source
 }
 function rendered(detail, el) {
 	editor.drawn(detail, el)
@@ -160,29 +203,44 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 						<p>An <code>animation:</code> block in the front matter tells the story step by step. mermaid.js ignores it. Scroll to play it.</p>
 						<a :href="withBase('/guide/animation')">Animated diagrams →</a>
 					</div>
-					<figure class="live" @click.capture="pressed" @keydown.capture="pressed">
+					<HomeFigure :source="checkout" @click.capture="pressed" @keydown.capture="pressed">
 						<StmDiagram :source="checkout" look="splash" :autoplay="false" height="min(440px, 58svh)" @render="animate.drawn" />
 						<AnimationBar :key="animate.renders.value" :diagram="animate.element.value" />
-					</figure>
+					</HomeFigure>
 				</div>
 			</section>
 			<section class="scene mockup">
 				<div>
 					<h2>Mock it up.</h2>
-					<p>A mockup is a screen written as a tree of tags, with states a reader flips between.</p>
-					<div v-if="states.length" class="looks" role="group" aria-label="Mockup state">
+					<p>A mockup is a screen written as a tree of tags in YAML or HTML, with states a reader flips between.</p>
+					<div v-if="mockupStates.length" class="looks" role="group" aria-label="Mockup state">
 						<button
-							v-for="name in states"
-							:key="name"
-							:aria-pressed="mockupState === name"
-							@click="mockupState = name"
-						>{{ name }}</button>
+							v-for="state in mockupStates"
+							:key="state.name"
+							:aria-pressed="mockupState === state.name"
+							@click="showState(state)"
+						>{{ state.name }}</button>
 					</div>
 				</div>
-				<figure class="live">
-					<StmDiagram :source="teamInvites" :state="mockupState" :autoplay="mockupState === null" look="splash" height="min(440px, 58svh)" @render="mockupDrawn" />
-					<AnimationBar v-if="mockupState === null" :key="mockup.renders.value" :diagram="mockup.element.value" />
-				</figure>
+				<HomeFigure :source="mockupSource" @stm-stepchange="mockupStep = $event.detail?.step ?? 0">
+					<StmDiagram :source="mockupSource" look="splash" height="min(440px, 58svh)" @render="mockupDrawn" />
+					<AnimationBar :key="mockup.renders.value" :diagram="mockup.element.value" />
+					<template #tools="{ showing }">
+						<div v-if="showing" class="looks" role="group" aria-label="Mockup syntax">
+							<button v-for="syntax in ['YAML', 'HTML']" :key="syntax" :aria-pressed="mockupSyntax === syntax" @click="mockupSyntax = syntax">{{ syntax }}</button>
+						</div>
+					</template>
+				</HomeFigure>
+			</section>
+			<section class="scene openapi">
+				<div>
+					<h2>Drill into an API.</h2>
+					<p>An OpenAPI spec draws as it is, one level at a time. Click a row to open its level, and a crumb or Escape to go back up.</p>
+					<a href="https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/openapi.md">The openapi diagram →</a>
+				</div>
+				<HomeFigure :source="plansApi">
+					<StmDiagram :source="plansApi" look="splash" height="min(440px, 58svh)" />
+				</HomeFigure>
 			</section>
 			<section class="scene lighting">
 				<div class="look-heading">
@@ -191,7 +249,9 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 						<button v-for="look in looks" :key="look" :aria-pressed="selected === look" @click="selected = look">{{ look }}</button>
 					</div>
 				</div>
-				<StmDiagram class="sample" :source="releasePipeline" :look="selected.toLowerCase()" height="min(460px, 52svh)" />
+				<HomeFigure :source="releasePipeline">
+					<StmDiagram :source="releasePipeline" :look="selected.toLowerCase()" height="min(460px, 52svh)" />
+				</HomeFigure>
 				<a :href="withBase('/guide/looks')">All ten looks →</a>
 			</section>
 			<section id="try" class="scene try">
@@ -199,7 +259,11 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 					<h2>Try it yourself.</h2>
 					<div class="try-tools">
 						<div class="looks" role="group" aria-label="Example">
-							<button v-for="example in examples" :key="example.name" :aria-pressed="typed === example.source" @click="choose(example)">{{ example.name }}</button>
+							<button v-for="example in examples" :key="example.name" :aria-pressed="typed === example.source || typed === example.html" @click="choose(example)">{{ example.name }}</button>
+						</div>
+						<div v-if="chosen.html" class="looks" role="group" aria-label="Mockup syntax">
+							<button :aria-pressed="typed !== chosen.html" @click="choose(chosen)">YAML</button>
+							<button :aria-pressed="typed === chosen.html" @click="choose(chosen, true)">HTML</button>
 						</div>
 						<label>Look
 							<select v-model="tryLook">
@@ -211,7 +275,7 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 					</div>
 				</div>
 				<div class="editor">
-					<textarea v-model="typed" spellcheck="false" aria-label="Mermaid or mockup source" />
+					<textarea v-model="typed" spellcheck="false" aria-label="Diagram source" />
 					<figure class="live">
 						<StmDiagram :source="drawn" :look="tryLook" height="26rem" @render="rendered" @error="refused" />
 						<AnimationBar :key="editor.renders.value" :diagram="editor.element.value" />

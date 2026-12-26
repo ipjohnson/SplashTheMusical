@@ -17,16 +17,16 @@ h2 { font: italic clamp(2.6rem, 6vw, 6rem)/1.05 Georgia, serif; letter-spacing: 
 .looks { display: flex; border: 1px solid #876f99; padding: .2rem; border-radius: 2rem; }
 .looks button { padding: .3rem .85rem; border-radius: inherit; }
 .looks [aria-pressed=true] { background: #df9aff; color: #211029; }
-.sample { width: 100%; border: 1px solid #624679; border-radius: .7rem; }
 .lighting .looks button, .mockup .looks button, .try .looks button { color: #fff7df; }
-.lighting > a, .animate a, .try p a { color: #80ffe4; }
-.animate .pin, .mockup { grid-template-columns: 1fr 1.6fr; align-items: center; }
+.lighting > a, .animate a, .openapi a, .try p a { color: #80ffe4; }
+.animate .pin, .mockup, .openapi { grid-template-columns: 1fr 1.6fr; align-items: center; }
 /* The Animate section is 250svh long. Its pin stays on screen for the first 150svh, which drive the diagram, and then the
    section stays pinned with the pin at its foot while the next section slides over it. */
 .animate { display: block; align-content: normal; height: 250svh; top: -150svh; padding: 0; overflow: visible; background: radial-gradient(ellipse at 65% 90%, #263c59, transparent 65%), #091421; }
 .animate .pin { position: sticky; top: 0; display: grid; align-content: center; gap: 2rem; height: 100svh; padding: 6svh 6vw; box-sizing: border-box; }
 .mockup { background: #161a2d; }
-.animate p, .mockup p { margin: 1rem 0; }
+.openapi { background: radial-gradient(at top left, #1d3a4a, transparent 60%), #0e1424; }
+.animate p, .mockup p, .openapi p { margin: 1rem 0; }
 .mockup .looks { display: inline-flex; }
 .live { margin: 0; min-width: 0; border: 1px solid #485066; border-radius: .7rem; overflow: hidden; background: #090d1a; }
 .neon-home :deep(stm-diagram:focus-visible) { outline: 2px solid #dcff57; outline-offset: -2px; }
@@ -63,7 +63,7 @@ footer { position: relative; background: #090d1a; }
 	header { flex-wrap: wrap; }
 	.skyline { width: 100%; opacity: .5; }
 	.look-heading { align-items: start; flex-direction: column; }
-	.animate .pin, .mockup, .editor { grid-template-columns: 1fr; }
+	.animate .pin, .mockup, .openapi, .editor { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce), (max-height: 500px) {
 	.scene { position: relative; }
@@ -72,4 +72,3 @@ footer { position: relative; background: #090d1a; }
 }
 .skip { position: absolute; z-index: 2; padding: .5em; background: #101725; transform: translateY(-110%); }
 .skip:focus { transform: none; }
-

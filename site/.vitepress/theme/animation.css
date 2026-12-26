@@ -36,3 +36,9 @@
 .stm-live::part(error) { background: var(--vp-c-danger-soft); color: var(--vp-c-danger-1); border-color: var(--vp-c-danger-2); font-family: var(--vp-font-family-mono); }
 .stm-look { margin: 16px 0; border: 1px solid var(--vp-c-divider); border-radius: 12px; overflow: hidden; }
 .stm-look figcaption { padding: 4px 12px; border-top: 1px solid var(--vp-c-divider); font: 12px var(--vp-font-family-mono); color: var(--vp-c-text-2); }
+.stm-example-switch { color: var(--vp-c-brand-1); font-weight: 500; }
+.stm-example-switch:hover { text-decoration: underline; }
+.stm-example-source {
+	box-sizing: border-box; min-height: 12rem; margin: 0; padding: 12px 16px; overflow: auto; background: var(--vp-code-block-bg);
+	color: var(--vp-c-text-1); font: 13px/1.5 var(--vp-font-family-mono); white-space: pre;
+}
