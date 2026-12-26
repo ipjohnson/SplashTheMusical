@@ -65,6 +65,10 @@ internal sealed partial class FlowchartElk
 		{
 			CallDread((DreadLayoutEngine)engine, graph, context.Scratch?.Dagre, context.Config.Dread, checkpoint);
 		}
+		else if (engine is PeleLayoutEngine)
+		{
+			CallPele((PeleLayoutEngine)engine, graph, context, checkpoint);
+		}
 		else if (engine is DreadLayoutEngine dread)
 		{
 			var pool = context.Scratch?.Dagre;
@@ -80,6 +84,13 @@ internal sealed partial class FlowchartElk
 
 	private static void CallDread(DreadLayoutEngine engine, LayoutGraph graph, Layout.Dagre.DagreScratch? pool, Config.DreadConfig dread, Checkpoint checkpoint) =>
 		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, pool, dread, token));
+
+	private static void CallPele(PeleLayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, Checkpoint checkpoint)
+	{
+		var dread = context.Config.Dread;
+		var pool = context.Scratch?.Dagre;
+		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, pool, dread, token));
+	}
 
 	private static void CallLevels(DreadLevelsEngine engine, LayoutGraph graph, Config.DreadConfig dread, List<int>? closed, Checkpoint checkpoint) =>
 		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, dread, closed, token));

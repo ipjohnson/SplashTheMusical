@@ -807,8 +807,13 @@ public sealed class DreadConfig
   public DreadCollapseConfig Collapse { get; init; }
   public DreadConfig()
   public DreadLevelsConfig Levels { get; init; }
+  public bool? Centre { get; init; }
+  public bool? InLine { get; init; }
   public bool? JoinTargets { get; init; }
+  public bool? Narrow { get; init; }
   public double? Compaction { get; init; }
+  public double? Separation { get; init; }
+  public double? Trunk { get; init; }
 public sealed class DreadLevelsConfig
   public DreadLevelsConfig()
   public double? Margin { get; init; }

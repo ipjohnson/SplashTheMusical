@@ -18,6 +18,16 @@ public sealed class DreadConfig
 
 	private const string CollapseKey = "collapse";
 
+	private const string SeparationKey = "separation";
+
+	private const string CentreKey = "centre";
+
+	private const string InLineKey = "inLine";
+
+	private const string NarrowKey = "narrow";
+
+	private const string TrunkKey = "trunk";
+
 	/// <summary>
 	/// The block as a diagram may set it: its numbers under the keys the block has, and nothing else, so no text of a
 	/// diagram's reaches the config through it.
@@ -33,6 +43,31 @@ public sealed class DreadConfig
 		if (block[JoinTargetsKey] is { Kind: MermaidValueKind.Boolean } joinTargets)
 		{
 			entries[JoinTargetsKey] = joinTargets;
+		}
+
+		if (block[SeparationKey] is { Kind: MermaidValueKind.Number } separation)
+		{
+			entries[SeparationKey] = separation;
+		}
+
+		if (block[CentreKey] is { Kind: MermaidValueKind.Boolean } centre)
+		{
+			entries[CentreKey] = centre;
+		}
+
+		if (block[InLineKey] is { Kind: MermaidValueKind.Boolean } inLine)
+		{
+			entries[InLineKey] = inLine;
+		}
+
+		if (block[NarrowKey] is { Kind: MermaidValueKind.Boolean } narrow)
+		{
+			entries[NarrowKey] = narrow;
+		}
+
+		if (block[TrunkKey] is { Kind: MermaidValueKind.Number } trunk)
+		{
+			entries[TrunkKey] = trunk;
 		}
 
 		if (block[LevelsKey] is { Kind: MermaidValueKind.Mapping } levels)
@@ -63,6 +98,41 @@ public sealed class DreadConfig
 	/// </summary>
 	public bool? JoinTargets { get; init; }
 
+	/// <summary>
+	/// The room between two lines that run side by side, with the layout <c>dread.next</c>: between the ends on one
+	/// side of a node, between two edges that pass a rank, and between the tracks of a gap. Null, a negative value and
+	/// a value that is not finite are 24. 0 keeps the spacings mermaid 13's <c>layered</c> has.
+	/// </summary>
+	public double? Separation { get; init; }
+
+	/// <summary>
+	/// Whether a parent stands over the middle of its children, with the layout <c>dread.next</c>, where that gives a
+	/// group more straight edges, or as many in no more room. Null is true. False leaves it over its middle child, as mermaid 13's
+	/// <c>layered</c> does.
+	/// </summary>
+	public bool? Centre { get; init; }
+
+	/// <summary>
+	/// Whether the ends that share out one side of a node settle where the most of them are in line with their edges,
+	/// with the layout <c>dread.next</c>, where that costs a group no straight edge and no room. Null is true. False leaves them at the mean of the places they ask for, as
+	/// mermaid 13's <c>layered</c> does.
+	/// </summary>
+	public bool? InLine { get; init; }
+
+	/// <summary>
+	/// Whether a group takes a one-sided layout, each node in line with one neighbour, where that is a fifth smaller
+	/// and costs it no straight edge, with the layout <c>dread.next</c>. Null is true. False keeps each node between
+	/// its neighbours, as mermaid 13's <c>layered</c> does.
+	/// </summary>
+	public bool? Narrow { get; init; }
+
+	/// <summary>
+	/// The number of edges that leave one node, with one line style and no label, from which they leave it as one
+	/// line, with the layout <c>dread.next</c>. Null is 6, and 0 shares none. <see cref="Compaction"/> lowers the
+	/// number, down to 2 at 1.
+	/// </summary>
+	public double? Trunk { get; init; }
+
 	/// <summary>The settings of the layout <c>dread.levels</c>.</summary>
 	public DreadLevelsConfig Levels { get; init; } = DreadLevelsConfig.Default;
 
@@ -84,6 +154,11 @@ public sealed class DreadConfig
 		{
 			Compaction = ConfigValues.ReadNumber(value[CompactionKey]),
 			JoinTargets = ConfigValues.ReadBoolean(value[JoinTargetsKey]),
+			Separation = ConfigValues.ReadNumber(value[SeparationKey]),
+			Centre = ConfigValues.ReadBoolean(value[CentreKey]),
+			InLine = ConfigValues.ReadBoolean(value[InLineKey]),
+			Narrow = ConfigValues.ReadBoolean(value[NarrowKey]),
+			Trunk = ConfigValues.ReadNumber(value[TrunkKey]),
 			Levels = DreadLevelsConfig.FromValue(value[LevelsKey]),
 			Collapse = DreadCollapseConfig.FromValue(value[CollapseKey]),
 		};

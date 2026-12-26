@@ -200,9 +200,9 @@ env = { STM_WRITE_API = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.PublicApiTests."'
 
 [tasks.probe]
-description = "Rewrite tests/SplashTheMusical.Tests/Transpile/layout-probe.txt and mockup-probe.txt, the lines of the transpile probes of the layout project and the mockup type, which LayoutProbeTests and MockupProbeTests check"
+description = "Rewrite tests/SplashTheMusical.Tests/Transpile/layout-probe.txt, pele-probe.txt and mockup-probe.txt, the lines of the transpile probes of the layout project, the engine of the layout dread.next and the mockup type, which LayoutProbeTests, PeleProbeTests and MockupProbeTests check"
 env = { STM_WRITE_PROBE = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Transpile.LayoutProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.MockupProbeTests."'
+run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Transpile.LayoutProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.PeleProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.MockupProbeTests."'
 
 [tasks.stm-svg]
 description = "Write the SVG STM draws for each corpus case to .artifacts/stm/svg"
@@ -293,6 +293,13 @@ description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Rough/ops.txt, path
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   "node tools/oracle/rough-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Rough/ops.txt tests/SplashTheMusical.Tests/Fixtures/Rough/paths.txt",
+]
+
+[tasks.pele-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Pele/engine.txt and flat.txt, what the pinned @mermaid-js/core lays out with its layered engine for the graphs of tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/graphs.txt, with every call it makes to its flat layered"
+run = [
+  "test -d tools/oracle/node_modules/@mermaid-js/core || npm ci --prefix tools/oracle --no-audit --no-fund",
+  "node tools/oracle/pele-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/graphs.txt tests/SplashTheMusical.Tests/Fixtures/Pele",
 ]
 
 [tasks.fcose-fixture]
@@ -536,6 +543,10 @@ run = [
 [tasks.swim-death-rattle-dazzle]
 description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json, swim check and swim build src/SplashTheMusical.Layout/DeathRattleDazzle and its probe, type-check the TypeScript with tsc, and run the probe with node, dart and java against the dread lines of layout-probe.txt. A missing tool skips its target unless STM_REQUIRE_TARGETS=true"
 run = "bash tools/swim/run.sh"
+
+[tasks.swim-pele]
+description = "The same as swim-death-rattle-dazzle for src/SplashTheMusical.Layout/Pele, the engine of the layout dread.next, and its probe, against the lines of pele-probe.txt"
+run = "bash tools/swim/run.sh Pele"
 
 [tasks.death-rattle-dazzle-fixture]
 description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/coordinates.txt, a hash of every coordinate DreadLayout.Run gives the graphs of graphs.txt beside it, which DreadFixtureTests checks"

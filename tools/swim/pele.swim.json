@@ -1,0 +1,39 @@
+{
+  "units": [
+    {
+      "name": "pele",
+      "folders": [
+        "../../src/SplashTheMusical.Layout/Pele"
+      ]
+    },
+    {
+      "name": "peleprobe",
+      "uses": [
+        "pele"
+      ],
+      "folders": [
+        "../../tests/SplashTheMusical.Tests/Transpile/Pele"
+      ]
+    }
+  ],
+  "targets": {
+    "ts": {
+      "out": "../../.artifacts/swim-pele/ts",
+      "name": "pele-probe",
+      "version": "1.0.0"
+    },
+    "dart": {
+      "out": "../../.artifacts/swim-pele/dart",
+      "name": "pele_probe",
+      "version": "1.0.0"
+    },
+    "java": {
+      "out": "../../.artifacts/swim-pele/java",
+      "package": "stm",
+      "name": "Pele probe",
+      "version": "1.0.0",
+      "groupId": "stm",
+      "artifactId": "pele-probe"
+    }
+  }
+}

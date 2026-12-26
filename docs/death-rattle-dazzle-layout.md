@@ -109,6 +109,11 @@ config:
 | Key | What it sets | Without it |
 |---|---|---|
 | `dread.compaction` | How readily edges that leave one node share a line, from 0 to 1. A value outside is held to the nearer end | 0 |
+| `dread.separation` | The room between two lines side by side, with `layout: dread.next`, the engine [docs/decisions/dread-on-pele.md](decisions/dread-on-pele.md) builds. 0 keeps mermaid 13's spacings | 24 |
+| `dread.inLine` | Whether the ends that share out one side of a node settle where the most of them are in line with their edges, with `layout: dread.next`, where that costs a group no straight edge and no room. False leaves them at the mean of the places they ask for, as mermaid 13 does | true |
+| `dread.trunk` | The number of edges that leave one node, with one line style and no label, from which they leave it as one line, with `layout: dread.next`. 0 shares none. There `dread.compaction` lowers the number, down to 2 at 1, and `dread.joinTargets` does the same for the edges that enter one node | 6 |
+| `dread.narrow` | Whether a group takes a one-sided layout, each node in line with one neighbour, where that is a fifth smaller and costs it no straight edge, with `layout: dread.next`. False keeps each node between its neighbours, as mermaid 13 does | true |
+| `dread.centre` | Whether a parent stands over the middle of its children, with `layout: dread.next`, where that gives a group more straight edges, or as many in no more room. False leaves it over its middle child, as mermaid 13 does | true |
 | `dread.levels.margin` | The room a group's box keeps clear around its frame in the level that holds it | 16 |
 | `dread.levels.strip` | The room between a frame's border and the stubs on that side, beyond the group's padding | 12 |
 | `dread.joinTargets` | Whether the edges that enter one node come together on one line, with `layout: dread` | false |
