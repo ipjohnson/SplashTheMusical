@@ -419,11 +419,16 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   right of a long edge: it is 2,809 px wide where it was 3,925, against 2,111 for today's `dread`. Measured on
   2026-12-26 on the corpus's 2,909 graph diagrams, the rule changes 61 drawings, 9 of them at least 5% smaller and 8 at
   least 1% larger. The larger ones are more even: a part laid out alone has its parent over the middle of its children,
-  where as one graph another part had pushed it to one side. The gate still passes on all 1,205 flowcharts. It is not
-  judged yet, and its pick page has the 20 diagrams it changes by more than 1.5% and two where it changes a line. The
-  other wide ER diagram, `er/ms-microsoft-agent-learning-2`, is one part, 3,207 px wide against 1,515: the place stage
-  keeps its edges straight where today's `dread` jogs them, so its width is the price of those straight edges and no
-  fault was found in it.
+  where as one graph another part had pushed it to one side. The gate still passes on all 1,205 flowcharts. Its pick
+  page had the 20 diagrams it changes by more than 1.5% and two where it changes a line, and the owner's picks of
+  2026-12-26 chose the rule in 15 pairs, the rule off in 3 and no difference in 4, so it is kept. A part changed sides
+  in 7 of the 22, and the picks chose the rule in 6 of those. The one against is `er/mermaider-db-erd-20-content`
+  itself, the case the rule was made for and the only one where four parts moved: the owner chose the drawing 3,925 px
+  wide, with the pairs in a row beside the tree, and gave no note. The other two against are
+  `er/mermaider-db-erd-15-api-search`, with the note "but I like the B version of the left 3 nodes", where B was the
+  rule on, and `flowchart/ms-dotnet-arcade-services-1`. The other wide ER diagram, `er/ms-microsoft-agent-learning-2`,
+  is one part, 3,207 px wide against 1,515: the place stage keeps its edges straight where today's `dread` jogs them, so
+  its width is the price of those straight edges and no fault was found in it.
 - **`layout: dread.next` lays out by levels when collapse is in play.** `FlowchartElkHost.CallPele` asks for it when
   the render is given `RenderOptions.CollapsedGroups`, even an empty collection, or when the source or the config
   draws a group collapsed. Any other render takes its order from the whole diagram. `dread.levels.next` asks for it
@@ -475,8 +480,9 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   column. The owner said on 2026-12-25 that large graphs are "where dread beats mermaid 13". What today's `dread` does
   there is brought in as a rule with a switch at stage 8, and judged on a pick page of these graphs.
 
-Not built: centres on a grid of lanes, a lane owned by one trace, a node that grows for its ends, the label rules
-and the remedies for a cycle only the boxes have. The group layout makes its arrays new for each layout.
+Not built: centres on a grid of lanes, a lane owned by one trace, a node that grows for its ends and the label rules.
+The remedies for a cycle only the boxes have are not built either, by the owner's picks of 2026-12-26, which
+[Decisions](#decisions) records. The group layout makes its arrays new for each layout.
 
 ## The swap
 
@@ -536,25 +542,28 @@ Decided:
   host that gives `RenderOptions.CollapsedGroups` with `layout: dread` gets an order that can change when a group
   opens.
 
+- **A cycle that only the boxes have keeps its box, and no remedy is built.** Measured on 2026-12-26 on the corpus's 10
+  flowcharts with such a cycle, the new engine, which keeps each group as one box and draws one edge back, has lines 8%
+  longer than today's `dread` at the median and drawings 19% smaller. Two of the 10 have lines more than 1.3 times as
+  long. Of four looked at, three read better with the box kept, `flowchart/mermaider-agentdriver-mcp-1`,
+  `flowchart/ms-azure-fleet-networking-1` and `flowchart/ms-microsoft-hve-core-7`, where today's `dread` stretches the
+  opened group across its parent's ranks, and `flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-3`
+  reads better opened. So opening the group, the first remedy, is not better on most of them, and it needs frame borders
+  through the order and place stages, which is the largest piece of work left. The second remedy has no cheap form on
+  that case: every shorter way back crosses four or five edges, and the order stage counts crossings first. On a blind
+  page of the 10 cases, the new engine against today's `dread`, the owner's picks of 2026-12-26 chose the new engine in
+  8 and today's in 2, `flowchart/ms-azure-pod-nsg-controller-1` and
+  `flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-1`. The Program Manager had said it would build
+  neither remedy unless the picks chose today's drawings in most of the 10, so neither is built.
+
 Still the owner's. Nothing is asked of them until the stage named is built:
 
-1. **Whether a cycle that only the boxes have gets a remedy at all.** Measured on 2026-12-26 on the corpus's 10
-   flowcharts with such a cycle, the new engine, which keeps each group as one box and draws one edge back, has lines 8%
-   longer than today's `dread` at the median and drawings 19% smaller. Two of the 10 have lines more than 1.3 times as
-   long. Of four looked at, three read better with the box kept, `flowchart/mermaider-agentdriver-mcp-1`,
-   `flowchart/ms-azure-fleet-networking-1` and `flowchart/ms-microsoft-hve-core-7`, where today's `dread` stretches the
-   opened group across its parent's ranks, and `flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-3`
-   reads better opened. So opening the group, the first remedy, is not better on most of them, and it needs frame
-   borders through the order and place stages, which is the largest piece of work left. The second remedy has no cheap
-   form on that case: every shorter way back crosses four or five edges, and the order stage counts crossings first. The
-   Program Manager's recommendation is to keep the box and build neither before the swap. The owner has a blind page of
-   the 10 cases, the new engine against today's `dread`, and their picks decide it.
-2. **Whether `dread.levels.margin` and `dread.levels.strip` are mapped or dropped**, at stage 7. The owner said on
+1. **Whether `dread.levels.margin` and `dread.levels.strip` are mapped or dropped**, at stage 7. The owner said on
    2026-12-25: "Let’s get some data to back up the decision on way or the other. That said can we make the decision
    later when we have a system more built?" The data is: which corpus cases, site pages, tests and viewer code set
    either key, how the size of each levels case changes between today's margins and the new model's padding, and
    whether either key still changes anything a person can see.
-3. **When to swap**, after the owner has seen the page of drawings the swap section names.
+2. **When to swap**, after the owner has seen the page of drawings the swap section names.
 
 ## Risks
 
