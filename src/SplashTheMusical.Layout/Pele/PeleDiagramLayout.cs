@@ -19,7 +19,12 @@ internal static class PeleDiagramLayout
 		var m = d.Metrics;
 		var nodeCount = d.NodeCount;
 		var items = nodeCount + d.GroupCount;
-		var c = new PeleCompound(items, d.EdgeCount);
+		if (!d.Pooled)
+		{
+			scratch.Arena.Reset();
+		}
+
+		var c = new PeleCompound(items, d.EdgeCount, scratch.Arena);
 		for (var i = 0; i < nodeCount; i++)
 		{
 			c.Width[i] = d.NodeWidth[i];
@@ -29,7 +34,7 @@ internal static class PeleDiagramLayout
 		}
 
 		// The title sits in the padding of its side: half of that padding above it and half below.
-		var bands = new double[d.GroupCount];
+		var bands = scratch.Arena.Doubles(d.GroupCount);
 		for (var j = 0; j < d.GroupCount; j++)
 		{
 			var at = nodeCount + j;
@@ -55,7 +60,7 @@ internal static class PeleDiagramLayout
 			c.Target[e] = d.EdgeTarget[e];
 		}
 
-		PeleCompoundLayout.InheritCrossedDirections(c);
+		PeleCompoundLayout.InheritCrossedDirections(c, scratch.Arena);
 		for (var i = 0; i < nodeCount; i++)
 		{
 			var sideways = Sideways(c, i, d.Direction);
@@ -66,8 +71,8 @@ internal static class PeleDiagramLayout
 		// An edge from an item to itself sits beside the item, across the flow, and the room laid out for the item
 		// grows to hold it. A group keeps its own size with the room round it on both sides, so the loop stays inside
 		// the group's parent. A node grows on the side the loop is drawn on, and the middle of its room moves that way.
-		var loopSide = new int[items];
-		var loopCount = new int[items];
+		var loopSide = scratch.Arena.Ints(items);
+		var loopCount = scratch.Arena.Ints(items);
 		for (var e = 0; e < d.EdgeCount; e++)
 		{
 			var src = d.EdgeSource[e];
@@ -162,8 +167,8 @@ internal static class PeleDiagramLayout
 			d.GroupTitleY[j] = y + ((c.TitleLow[at] ? 1 : -1) * ((c.Height[at] / 2) - (bands[j] / 2) - (d.GroupTitleHeight[j] / 2)));
 		}
 
-		var loopSeen = new int[items];
-		var loopUsed = new double[2 * items];
+		var loopSeen = scratch.Arena.Ints(items);
+		var loopUsed = scratch.Arena.Doubles(2 * items);
 		for (var e = 0; e < d.EdgeCount; e++)
 		{
 			var src = d.EdgeSource[e];
@@ -198,8 +203,8 @@ internal static class PeleDiagramLayout
 
 		d.Width = c.TotalWidth + (2 * pad);
 		d.Height = c.TotalHeight + (2 * pad);
-		ClearTitles(d);
-		EndLabels(d);
+		ClearTitles(d, scratch.Arena);
+		EndLabels(d, scratch.Arena);
 	}
 
 	private static double BoxX(PeleDiagram d, int item) => item < d.NodeCount ? d.NodeX[item] : d.GroupX[item - d.NodeCount];
@@ -342,7 +347,7 @@ internal static class PeleDiagramLayout
 
 	// Moves a group's title along its side where a route runs through it: to the nearest place clear of every route,
 	// or else to the place with the most room.
-	private static void ClearTitles(PeleDiagram d)
+	private static void ClearTitles(PeleDiagram d, PeleArena arena)
 	{
 		var gap = d.Metrics.EndLabelAcross;
 		var segments = 0;
@@ -351,10 +356,10 @@ internal static class PeleDiagramLayout
 			segments += Math.Max(0, (d.EdgeRoute[e].Count / 3) - 1);
 		}
 
-		var lo = new double[segments];
-		var hi = new double[segments];
-		var order = new int[segments];
-		var spare = new int[segments];
+		var lo = arena.Doubles(segments);
+		var hi = arena.Doubles(segments);
+		var order = arena.Ints(segments);
+		var spare = arena.Ints(segments);
 		for (var j = 0; j < d.GroupCount; j++)
 		{
 			var width = d.GroupTitleWidth[j];
@@ -423,7 +428,7 @@ internal static class PeleDiagramLayout
 	// leaves its end's side, past the end's marker and off the line, on the side the route does not turn towards.
 	// Where that would cover a label or a marker it takes the other side, and where both would, it moves further out
 	// along the line on whichever side needs less. It never moves onto a node or a group's title.
-	private static void EndLabels(PeleDiagram d)
+	private static void EndLabels(PeleDiagram d, PeleArena arena)
 	{
 		var wanted = 0;
 		for (var e = 0; e < d.EdgeCount; e++)
@@ -437,7 +442,7 @@ internal static class PeleDiagramLayout
 		}
 
 		var m = d.Metrics;
-		var walls = new PeleRects(d.NodeCount + d.GroupCount);
+		var walls = new PeleRects(d.NodeCount + d.GroupCount, arena);
 		for (var i = 0; i < d.NodeCount; i++)
 		{
 			walls.AddCentred(d.NodeX[i], d.NodeY[i], d.NodeWidth[i], d.NodeHeight[i]);
@@ -451,7 +456,7 @@ internal static class PeleDiagramLayout
 			}
 		}
 
-		var taken = new PeleRects((3 * d.EdgeCount) + wanted);
+		var taken = new PeleRects((3 * d.EdgeCount) + wanted, arena);
 		var straight = d.Routing == PeleCrossings.Linear;
 		for (var e = 0; e < d.EdgeCount; e++)
 		{

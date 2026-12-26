@@ -381,20 +381,33 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   has no JDK. The CI job `swim-pele` runs all three.
 - **The engine's buffers are kept between renders.** `PeleLayoutEngine.PeleBuffers` holds a `PeleScratch` in the
   render's pooled scratch, as today's engine keeps its own, and a test holds that a second render reuses it. The
-  group layout still makes its arrays new for each layout.
-- **The new engine takes 2.2 times today's time on the corpus's flowcharts.** Measured on 2026-12-26 in a release build,
-  the best of 60 rounds over the 1,205 graphs of `graphs.txt`, the engine alone with packing on: 17.2 ms against 7.9 ms
-  for today's `dread`, which is 14 µs a graph against 7. On the 984 graphs without a group it is 7.3 ms against 4.5 ms,
-  1.65 times. On the 221 with one it is 9.4 ms against 3.0 ms, 3.1 times: such a graph has 4.2 levels on average, a
-  level's choice between our rules lays it out 1.47 times, and a quarter of the time is outside the layout of a level,
-  in the group layout and its count of crossings. Inside the layout of a level the time is 29% the places, 21% the
-  order, 19% the routes, 16% the lines and ends, 10% the items and 6% the cycles and ranks, so no one stage holds it. It
-  allocates 13.8 KB a graph on average, 9.1 KB without groups and 34.6 KB with them, where today's `dread` reuses its
-  buffers, so the byte budgets of the swap will not hold as they are. Keeping the layout of a level whose inputs have
-  not changed between the rounds of one layout, as mermaid does, was tried and taken out: 0.7% of level layouts were
-  repeats. Two cuts are known and not made: the stages up to the order give the same answer for every layout a level's
-  choice tries and are run again for each, about a tenth of the time, and the allocations. An earlier measurement of 1.6
-  times was a debug build of four rounds, before the runtime had finished optimising either engine.
+  group layout takes its arrays, routes and levels from the scratch's `PeleArena`.
+- **The new engine takes 1.9 times today's layout time, and 0.6 of mermaid 13's.** Measured on 2026-12-26 in a release
+  build, the best of 60 rounds over the 1,205 graphs of `graphs.txt`, the engines alone, on one machine one after the
+  other: 14.8 ms for the new engine with our rules on, 11.0 ms with them off, where it gives mermaid 13's coordinates,
+  7.9 ms for today's `dread`, and 25.9 ms for the `layered` of `@mermaid-js/core` 13.0.0 in node 22. So the port of
+  mermaid 13's method runs in 0.42 of mermaid 13's time, our rules add a third to it, and the gap to today's `dread` is
+  the price of the method: four placements of every level and an order found over several rounds. On the 984 graphs
+  without a group the new engine takes 6.6 ms against 4.5 ms for today's, and on the 221 with one 7.9 ms against 3.0 ms.
+  The comparison with mermaid 13 is .NET's JIT against V8 and leaves out parsing, measuring and drawing on both sides.
+- **In a whole render the difference is small.** Measured the same day on the 12 flowchart, class, state and ER cases of
+  `corpus/benchmarks/cases.txt`, a render with `layout: dread.next` takes from as long as one with `layout: dread` to
+  20% longer, 16 µs to 3.1 ms a render, and allocates from 2.8% less to 9.6% more. `flowchart-medium` is the largest
+  difference in both: 93 µs against 77 µs and 97,488 B against 88,952 B. Part of the bytes is the drawing and not the
+  layout, since the label tags and the routes differ.
+- **The owner chose the two cuts on 2026-12-26: "Make the two cuts, then swap".** Both are made. The first: the cycle,
+  rank, item and order stages give one answer whatever our rules do, and each layout a level's choice tried ran them
+  again. `PeleLayout.Order` now runs them once and keeps what the later stages write over, and `PeleLayout.Place` starts
+  each layout from it, which took the corpus from 17.2 ms to 15.6 ms measured before and after. The second: `PeleArena`
+  keeps the arrays, routes and levels one layout makes and hands them to the next by their place in the order they are
+  asked for, the crossing counter lives in the scratch, and the seam builds the engine's input from the arena too. A
+  layout of the diagram that was laid out last now allocates 1.4 KB on average where it allocated 13.8 KB, and 9.1 KB at
+  most over the corpus. What is left is the objects of the group layout, about thirty small ones, which are made new. A
+  layout of another diagram takes from the arena only the arrays whose sizes happen to match, so a host that draws many
+  different diagrams still allocates about 8 KB a graph. 256 drawings of 32 corpus cases are the same bytes before and
+  after both cuts.
+- **Keeping a level's layout between rounds does not help.** mermaid keeps the layout of a level whose inputs have not
+  changed between the rounds of one layout. It was tried and taken out: 0.7% of level layouts were repeats.
 - **A level with a held end chooses whether to pull towards it.** mermaid 13 added `pullToHeld` to pele, and it is not
   better on every graph. With `PeleOptions.ChoosePull` such a level is laid out with it and without it and keeps the
   layout with more straight edges, or as many in less room. Measured on 2026-12-26 on the corpus's flowcharts, it
@@ -482,7 +495,7 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
 
 Not built: centres on a grid of lanes, a lane owned by one trace, a node that grows for its ends and the label rules.
 The remedies for a cycle only the boxes have are not built either, by the owner's picks of 2026-12-26, which
-[Decisions](#decisions) records. The group layout makes its arrays new for each layout.
+[Decisions](#decisions) records.
 
 ## The swap
 

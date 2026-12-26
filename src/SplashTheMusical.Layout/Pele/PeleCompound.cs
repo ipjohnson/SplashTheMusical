@@ -10,59 +10,59 @@ namespace SplashTheMusical.Layout.Pele;
 /// </remarks>
 internal sealed class PeleCompound
 {
-	public PeleCompound(int items, int edges)
+	public PeleCompound(int items, int edges, PeleArena arena)
 	{
 		ItemCount = items;
 		EdgeCount = edges;
-		Width = new double[items];
-		Height = new double[items];
-		Parent = new int[items];
-		IsGroup = new bool[items];
-		Direction = new int[items];
-		PadX = new double[items];
-		PadTop = new double[items];
-		PadBottom = new double[items];
-		MinWidth = new double[items];
-		TitleLow = new bool[items];
-		TitleSide = new int[items];
-		Seq = new int[items];
-		Span = new double[items];
-		LoopWidth = new double[items];
-		LoopHeight = new double[items];
-		BiasX = new double[items];
-		BiasY = new double[items];
-		X = new double[items];
-		Y = new double[items];
+		Width = arena.Doubles(items);
+		Height = arena.Doubles(items);
+		Parent = arena.Ints(items);
+		IsGroup = arena.Bools(items);
+		Direction = arena.Ints(items);
+		PadX = arena.Doubles(items);
+		PadTop = arena.Doubles(items);
+		PadBottom = arena.Doubles(items);
+		MinWidth = arena.Doubles(items);
+		TitleLow = arena.Bools(items);
+		TitleSide = arena.Ints(items);
+		Seq = arena.Ints(items);
+		Span = arena.Doubles(items);
+		LoopWidth = arena.Doubles(items);
+		LoopHeight = arena.Doubles(items);
+		BiasX = arena.Doubles(items);
+		BiasY = arena.Doubles(items);
+		X = arena.Doubles(items);
+		Y = arena.Doubles(items);
 		for (var i = 0; i < items; i++)
 		{
 			Parent[i] = -1;
 			Direction[i] = PeleDirection.None;
 		}
 
-		Source = new int[edges];
-		Target = new int[edges];
-		MinLen = new int[edges];
-		LabelWidth = new double[edges];
-		LabelHeight = new double[edges];
-		Heads = new int[edges];
-		SourceOffset = new double[edges];
-		TargetOffset = new double[edges];
-		SourceShared = new bool[edges];
-		TargetShared = new bool[edges];
-		StartRoomAcross = new double[edges];
-		StartRoomDown = new double[edges];
-		EndRoomAcross = new double[edges];
-		EndRoomDown = new double[edges];
+		Source = arena.Ints(edges);
+		Target = arena.Ints(edges);
+		MinLen = arena.Ints(edges);
+		LabelWidth = arena.Doubles(edges);
+		LabelHeight = arena.Doubles(edges);
+		Heads = arena.Ints(edges);
+		SourceOffset = arena.Doubles(edges);
+		TargetOffset = arena.Doubles(edges);
+		SourceShared = arena.Bools(edges);
+		TargetShared = arena.Bools(edges);
+		StartRoomAcross = arena.Doubles(edges);
+		StartRoomDown = arena.Doubles(edges);
+		EndRoomAcross = arena.Doubles(edges);
+		EndRoomDown = arena.Doubles(edges);
 		Route = new PeleRoute[edges];
-		LabelX = new double[edges];
-		LabelY = new double[edges];
+		LabelX = arena.Doubles(edges);
+		LabelY = arena.Doubles(edges);
 		for (var i = 0; i < edges; i++)
 		{
 			MinLen[i] = 1;
 			Heads[i] = 1;
 			SourceOffset[i] = double.NaN;
 			TargetOffset[i] = double.NaN;
-			Route[i] = new PeleRoute();
+			Route[i] = arena.Route();
 		}
 	}
 

@@ -9,6 +9,12 @@ internal sealed class PeleScratch
 {
 	public int[] Start { get; set; } = [];
 
+	/// <summary>What one layout of a diagram makes, kept for the next.</summary>
+	public PeleArena Arena { get; } = new();
+
+	/// <summary>The counter of the crossings of a diagram's routes, which keeps its buffers.</summary>
+	public PeleCrossings Crossings { get; } = new();
+
 	public int[] Fill { get; set; } = [];
 
 	public int[] Cursor { get; set; } = [];
@@ -93,7 +99,7 @@ internal sealed class PeleScratch
 		Start.Length + Fill.Length + Cursor.Length + Out.Length + Stack.Length + Fed.Length + State.Length
 		+ From.Length + To.Length + Length.Length + OutStart.Length + InStart.Length + OutEdges.Length
 		+ InEdges.Length + Rank.Length + InDegree.Length + Topo.Length + Stamp.Length + Spare.Length
-		+ KeptOrder.Length + KeptFromOffset.Length + KeptToOffset.Length
+		+ KeptOrder.Length + KeptFromOffset.Length + KeptToOffset.Length + Arena.Size + Crossings.Size
 		+ Keys.Length + Graph.Size + Order.Size + Places.Size + Ends.Size + Lines.Size + Tracks.Size
 		+ Routes.Size;
 }

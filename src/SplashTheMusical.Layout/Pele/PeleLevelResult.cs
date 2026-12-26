@@ -16,29 +16,29 @@ internal sealed class PeleLevelResult
 	private readonly double _width;
 	private readonly double _height;
 
-	public PeleLevelResult(PeleLevel level)
+	public PeleLevelResult(PeleLevel level, PeleArena arena)
 	{
 		var n = level.NodeCount;
 		var m = level.EdgeCount;
-		_nodeX = new double[n];
-		_nodeY = new double[n];
-		_nodeRank = new int[n];
+		_nodeX = arena.Doubles(n);
+		_nodeY = arena.Doubles(n);
+		_nodeRank = arena.Ints(n);
 		Array.Copy(level.NodeX, _nodeX, n);
 		Array.Copy(level.NodeY, _nodeY, n);
 		Array.Copy(level.NodeRank, _nodeRank, n);
-		_turned = new bool[m];
-		_tailOffset = new double[m];
-		_headOffset = new double[m];
-		_labelX = new double[m];
-		_labelY = new double[m];
-		_pointStart = new int[m + 1];
+		_turned = arena.Bools(m);
+		_tailOffset = arena.Doubles(m);
+		_headOffset = arena.Doubles(m);
+		_labelX = arena.Doubles(m);
+		_labelY = arena.Doubles(m);
+		_pointStart = arena.Ints(m + 1);
 		Array.Copy(level.EdgeTurned, _turned, m);
 		Array.Copy(level.EdgeTailOffset, _tailOffset, m);
 		Array.Copy(level.EdgeHeadOffset, _headOffset, m);
 		Array.Copy(level.EdgeLabelX, _labelX, m);
 		Array.Copy(level.EdgeLabelY, _labelY, m);
 		Array.Copy(level.EdgePointStart, _pointStart, m + 1);
-		_points = new double[_pointStart[m]];
+		_points = arena.Doubles(_pointStart[m]);
 		Array.Copy(level.Points, _points, _points.Length);
 		_width = level.Width;
 		_height = level.Height;

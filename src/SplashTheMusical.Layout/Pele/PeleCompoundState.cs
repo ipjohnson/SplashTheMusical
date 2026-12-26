@@ -13,20 +13,21 @@ internal sealed class PeleCompoundState
 		Options = options;
 		Metrics = options.Metrics;
 		Scratch = scratch;
+		Arena = scratch.Arena;
 		var n = graph.ItemCount;
-		LevelOf = new int[n];
-		Depth = new int[n];
-		Local = new int[n];
-		Key = new double[n];
+		LevelOf = Arena.Ints(n);
+		Depth = Arena.Ints(n);
+		Local = Arena.Ints(n);
+		Key = Arena.Doubles(n);
 		for (var i = 0; i < n; i++)
 		{
 			LevelOf[i] = -1;
 			Key[i] = double.NaN;
 		}
 
-		PathStart = new int[(2 * graph.EdgeCount) + 1];
-		Loops = new int[graph.EdgeCount];
-		Stray = new int[graph.EdgeCount];
+		PathStart = Arena.Ints((2 * graph.EdgeCount) + 1);
+		Loops = Arena.Ints(graph.EdgeCount);
+		Stray = Arena.Ints(graph.EdgeCount);
 	}
 
 	public PeleCompound Graph { get; }
@@ -38,6 +39,8 @@ internal sealed class PeleCompoundState
 	public PeleMetrics Metrics { get; }
 
 	public PeleScratch Scratch { get; }
+
+	public PeleArena Arena { get; }
 
 	/// <summary>The levels, a group's after its parent's. The first is the top of the diagram.</summary>
 	public PeleCompoundLevel[] Order { get; set; } = [];
@@ -173,10 +176,10 @@ internal sealed class PeleCompoundState
 			PortInner = Grown(PortInner, size);
 			PortSide = Grown(PortSide, size);
 			PortLevel = Grown(PortLevel, size);
-			var outs = new bool[size];
+			var outs = Arena.Bools(size);
 			Array.Copy(PortOut, outs, p);
 			PortOut = outs;
-			var below = new bool[size];
+			var below = Arena.Bools(size);
 			Array.Copy(PortBelow, below, p);
 			PortBelow = below;
 			PortHint = GrownDoubles(PortHint, size);
@@ -202,22 +205,22 @@ internal sealed class PeleCompoundState
 		PortHint[p] = double.NaN;
 		PortX[p] = 0;
 		PortY[p] = 0;
-		PortRoute[p] = new PeleRoute();
+		PortRoute[p] = Arena.Route();
 		PortLevel[p] = level;
 		PortCount = p + 1;
 		lv.PortCount++;
 	}
 
-	private static int[] Grown(int[] from, int size)
+	private int[] Grown(int[] from, int size)
 	{
-		var to = new int[size];
+		var to = Arena.Ints(size);
 		Array.Copy(from, to, from.Length);
 		return to;
 	}
 
-	private static double[] GrownDoubles(double[] from, int size)
+	private double[] GrownDoubles(double[] from, int size)
 	{
-		var to = new double[size];
+		var to = Arena.Doubles(size);
 		Array.Copy(from, to, from.Length);
 		return to;
 	}

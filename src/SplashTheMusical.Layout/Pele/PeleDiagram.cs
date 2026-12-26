@@ -11,17 +11,28 @@ namespace SplashTheMusical.Layout.Pele;
 internal sealed class PeleDiagram
 {
 	public PeleDiagram(int nodes, int groups, int edges)
+		: this(nodes, groups, edges, null)
 	{
+	}
+
+	/// <summary>
+	/// A diagram whose arrays and routes come from <paramref name="arena"/>, which the caller has reset for this
+	/// layout. <see cref="PeleDiagramLayout.Run"/> then goes on in that arena, so the diagram may be read until the
+	/// arena is next reset.
+	/// </summary>
+	public PeleDiagram(int nodes, int groups, int edges, PeleArena? arena)
+	{
+		Pooled = arena is not null;
 		NodeCount = nodes;
 		GroupCount = groups;
 		EdgeCount = edges;
-		NodeWidth = new double[nodes];
-		NodeHeight = new double[nodes];
-		NodeParent = new int[nodes];
-		NodeSpan = new double[nodes];
-		NodeSpanSideways = new double[nodes];
-		NodeX = new double[nodes];
-		NodeY = new double[nodes];
+		NodeWidth = Doubles(arena, nodes);
+		NodeHeight = Doubles(arena, nodes);
+		NodeParent = Ints(arena, nodes);
+		NodeSpan = Doubles(arena, nodes);
+		NodeSpanSideways = Doubles(arena, nodes);
+		NodeX = Doubles(arena, nodes);
+		NodeY = Doubles(arena, nodes);
 		for (var i = 0; i < nodes; i++)
 		{
 			NodeParent[i] = -1;
@@ -29,60 +40,69 @@ internal sealed class PeleDiagram
 			NodeSpanSideways[i] = double.NaN;
 		}
 
-		GroupParent = new int[groups];
-		GroupDirection = new int[groups];
-		GroupPadTop = new double[groups];
-		GroupPadRight = new double[groups];
-		GroupPadBottom = new double[groups];
-		GroupPadLeft = new double[groups];
-		GroupTitleWidth = new double[groups];
-		GroupTitleHeight = new double[groups];
-		GroupTitleLow = new bool[groups];
-		GroupTitleSide = new int[groups];
-		GroupX = new double[groups];
-		GroupY = new double[groups];
-		GroupWidth = new double[groups];
-		GroupHeight = new double[groups];
-		GroupTitleX = new double[groups];
-		GroupTitleY = new double[groups];
+		GroupParent = Ints(arena, groups);
+		GroupDirection = Ints(arena, groups);
+		GroupPadTop = Doubles(arena, groups);
+		GroupPadRight = Doubles(arena, groups);
+		GroupPadBottom = Doubles(arena, groups);
+		GroupPadLeft = Doubles(arena, groups);
+		GroupTitleWidth = Doubles(arena, groups);
+		GroupTitleHeight = Doubles(arena, groups);
+		GroupTitleLow = Bools(arena, groups);
+		GroupTitleSide = Ints(arena, groups);
+		GroupX = Doubles(arena, groups);
+		GroupY = Doubles(arena, groups);
+		GroupWidth = Doubles(arena, groups);
+		GroupHeight = Doubles(arena, groups);
+		GroupTitleX = Doubles(arena, groups);
+		GroupTitleY = Doubles(arena, groups);
 		for (var i = 0; i < groups; i++)
 		{
 			GroupParent[i] = -1;
 			GroupDirection[i] = PeleDirection.None;
 		}
 
-		EdgeSource = new int[edges];
-		EdgeTarget = new int[edges];
-		EdgeMinLen = new double[edges];
-		EdgeLabelWidth = new double[edges];
-		EdgeLabelHeight = new double[edges];
-		EdgeHeads = new int[edges];
-		EdgeSourceShared = new bool[edges];
-		EdgeTargetShared = new bool[edges];
-		EdgeStartLabelWidth = new double[edges];
-		EdgeStartLabelHeight = new double[edges];
-		EdgeEndLabelWidth = new double[edges];
-		EdgeEndLabelHeight = new double[edges];
-		EdgeStartMarker = new double[edges];
-		EdgeEndMarker = new double[edges];
-		EdgeStartMarkerWidth = new double[edges];
-		EdgeEndMarkerWidth = new double[edges];
-		EdgeStartLabelX = new double[edges];
-		EdgeStartLabelY = new double[edges];
-		EdgeEndLabelX = new double[edges];
-		EdgeEndLabelY = new double[edges];
+		EdgeSource = Ints(arena, edges);
+		EdgeTarget = Ints(arena, edges);
+		EdgeMinLen = Doubles(arena, edges);
+		EdgeLabelWidth = Doubles(arena, edges);
+		EdgeLabelHeight = Doubles(arena, edges);
+		EdgeHeads = Ints(arena, edges);
+		EdgeSourceShared = Bools(arena, edges);
+		EdgeTargetShared = Bools(arena, edges);
+		EdgeStartLabelWidth = Doubles(arena, edges);
+		EdgeStartLabelHeight = Doubles(arena, edges);
+		EdgeEndLabelWidth = Doubles(arena, edges);
+		EdgeEndLabelHeight = Doubles(arena, edges);
+		EdgeStartMarker = Doubles(arena, edges);
+		EdgeEndMarker = Doubles(arena, edges);
+		EdgeStartMarkerWidth = Doubles(arena, edges);
+		EdgeEndMarkerWidth = Doubles(arena, edges);
+		EdgeStartLabelX = Doubles(arena, edges);
+		EdgeStartLabelY = Doubles(arena, edges);
+		EdgeEndLabelX = Doubles(arena, edges);
+		EdgeEndLabelY = Doubles(arena, edges);
 		EdgeRoute = new PeleRoute[edges];
-		EdgeSourceSide = new int[edges];
-		EdgeTargetSide = new int[edges];
-		EdgeLabelX = new double[edges];
-		EdgeLabelY = new double[edges];
+		EdgeSourceSide = Ints(arena, edges);
+		EdgeTargetSide = Ints(arena, edges);
+		EdgeLabelX = Doubles(arena, edges);
+		EdgeLabelY = Doubles(arena, edges);
 		for (var i = 0; i < edges; i++)
 		{
 			EdgeMinLen[i] = 1;
 			EdgeHeads[i] = 1;
-			EdgeRoute[i] = new PeleRoute();
+			EdgeRoute[i] = arena is null ? new PeleRoute() : arena.Route();
 		}
 	}
+
+	private static double[] Doubles(PeleArena? arena, int count) => arena is null ? new double[count] : arena.Doubles(count);
+
+	private static int[] Ints(PeleArena? arena, int count) => arena is null ? new int[count] : arena.Ints(count);
+
+	private static bool[] Bools(PeleArena? arena, int count) => arena is null ? new bool[count] : arena.Bools(count);
+
+	/// <summary>Whether the diagram's arrays are of the arena of the scratch it is laid out with.</summary>
+	public bool Pooled { get; }
 
 	public int NodeCount { get; }
 

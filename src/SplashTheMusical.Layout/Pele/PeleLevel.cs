@@ -158,4 +158,54 @@ internal sealed class PeleLevel
 
 	/// <summary>The size of the level along the flow, which the layout writes.</summary>
 	public double Height { get; set; }
+
+	/// <summary>Makes the level as its constructor left it, for <see cref="PeleArena"/> to hand out again. <see cref="Points"/> keeps its room.</summary>
+	public void Reset()
+	{
+		var n = NodeCount;
+		var m = EdgeCount;
+		Array.Clear(NodeWidth, 0, n);
+		Array.Clear(NodeHeight, 0, n);
+		Array.Clear(NodeKind, 0, n);
+		Array.Clear(NodePin, 0, n);
+		Array.Clear(NodeSpan, 0, n);
+		Array.Clear(NodeBias, 0, n);
+		Array.Clear(NodeX, 0, n);
+		Array.Clear(NodeY, 0, n);
+		Array.Clear(NodeRank, 0, n);
+		for (var i = 0; i < n; i++)
+		{
+			NodeHint[i] = double.NaN;
+			NodeKey[i] = double.NaN;
+		}
+
+		Array.Clear(EdgeTail, 0, m);
+		Array.Clear(EdgeHead, 0, m);
+		Array.Clear(EdgeLabelWidth, 0, m);
+		Array.Clear(EdgeLabelHeight, 0, m);
+		Array.Clear(EdgeTailOffset, 0, m);
+		Array.Clear(EdgeHeadOffset, 0, m);
+		Array.Clear(EdgeTailHeld, 0, m);
+		Array.Clear(EdgeHeadHeld, 0, m);
+		Array.Clear(EdgeTailShared, 0, m);
+		Array.Clear(EdgeHeadShared, 0, m);
+		Array.Clear(EdgeTailEnd, 0, m);
+		Array.Clear(EdgeHeadEnd, 0, m);
+		Array.Clear(EdgePort, 0, m);
+		Array.Clear(EdgeTurned, 0, m);
+		Array.Clear(EdgeLabelX, 0, m);
+		Array.Clear(EdgeLabelY, 0, m);
+		Array.Clear(EdgePointStart, 0, m + 1);
+		for (var i = 0; i < m; i++)
+		{
+			EdgeMinLen[i] = 1;
+			EdgeHeads[i] = 1;
+		}
+
+		Width = 0;
+		Height = 0;
+	}
+
+	/// <summary>The numbers its arrays have room for.</summary>
+	public long Size => (11L * NodeCount) + (19L * EdgeCount) + 1 + Points.Length;
 }

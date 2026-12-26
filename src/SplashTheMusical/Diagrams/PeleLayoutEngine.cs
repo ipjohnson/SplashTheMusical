@@ -54,16 +54,23 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 		ArgumentNullException.ThrowIfNull(graph);
 		cancellationToken.ThrowIfCancellationRequested();
 
+		// What the layout is given and what it makes are of the arena the render's buffers keep, so a render of the
+		// diagram that was drawn last makes nothing new here.
+		var buffers = pool?.Engine(static () => new PeleBuffers()) as PeleBuffers ?? new PeleBuffers();
+		var scratch = buffers.Scratch;
+		var arena = scratch.Arena;
+		arena.Reset();
+
 		// The stages read the order of the nodes and edges as the order the author wrote them in.
-		var nodes = ByDeclared(graph.Nodes.Count, graph, edges: false);
-		var edges = ByDeclared(graph.Edges.Count, graph, edges: true);
-		var place = new int[graph.Nodes.Count];
+		var nodes = ByDeclared(graph.Nodes.Count, graph, edges: false, arena);
+		var edges = ByDeclared(graph.Edges.Count, graph, edges: true, arena);
+		var place = arena.Ints(graph.Nodes.Count);
 		for (var i = 0; i < nodes.Length; i++)
 		{
 			place[nodes[i]] = i;
 		}
 
-		var d = new PeleDiagram(graph.Nodes.Count, graph.Groups.Count, graph.Edges.Count)
+		var d = new PeleDiagram(graph.Nodes.Count, graph.Groups.Count, graph.Edges.Count, arena)
 		{
 			Direction = (int)graph.Direction,
 			NodeSpacing = graph.NodeSpacing,
@@ -142,8 +149,6 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 		}
 
 		Share(graph, edges, d, dread);
-		var buffers = pool?.Engine(static () => new PeleBuffers()) as PeleBuffers ?? new PeleBuffers();
-		var scratch = buffers.Scratch;
 		scratch.Check = cancellationToken.CanBeCanceled ? new PeleCheck(cancellationToken.ThrowIfCancellationRequested) : null;
 		try
 		{
@@ -306,10 +311,10 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 
 	// The indexes of the graph's nodes, or of its edges, in the order the author declared them in. One whose place STM
 	// does not give comes after every declared one, in the order of its index.
-	private static int[] ByDeclared(int count, LayoutGraph graph, bool edges)
+	private static int[] ByDeclared(int count, LayoutGraph graph, bool edges, PeleArena arena)
 	{
-		var keys = new long[count];
-		var order = new int[count];
+		var keys = arena.Doubles(count);
+		var order = arena.Ints(count);
 		long undeclared = 0;
 		for (var i = 0; i < count; i++)
 		{
@@ -319,11 +324,12 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 		for (var i = 0; i < count; i++)
 		{
 			var declared = edges ? graph.Edges[i].Declared : graph.Nodes[i].Declared;
-			keys[i] = ((declared >= 0 ? declared : undeclared + i) * (long)count) + i;
+			keys[i] = declared >= 0 ? declared : undeclared + i;
 			order[i] = i;
 		}
 
-		Array.Sort(keys, order);
+		// The sort keeps the order of the indexes among equal keys.
+		PeleSort.StableByKey(order, 0, count, keys, arena.Ints(count));
 		return order;
 	}
 

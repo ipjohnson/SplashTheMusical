@@ -7,6 +7,10 @@ namespace SplashTheMusical.Layout.Pele;
 /// </summary>
 internal sealed class PeleCompoundLevel
 {
+	private readonly PeleArena _arena;
+
+	public PeleCompoundLevel(PeleArena arena) => _arena = arena;
+
 	/// <summary>The group, or -1 for the top of the diagram.</summary>
 	public int Id { get; set; }
 
@@ -111,9 +115,9 @@ internal sealed class PeleCompoundLevel
 		return -1;
 	}
 
-	private static int[] Grown(int[] from, int size)
+	private int[] Grown(int[] from, int size)
 	{
-		var to = new int[size];
+		var to = _arena.Ints(size);
 		Array.Copy(from, to, from.Length);
 		return to;
 	}

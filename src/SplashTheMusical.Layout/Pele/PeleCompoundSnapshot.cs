@@ -23,29 +23,29 @@ internal sealed class PeleCompoundSnapshot
 	public PeleCompoundSnapshot(PeleCompoundState c)
 	{
 		var g = c.Graph;
-		_x = Copy(g.X, g.ItemCount);
-		_y = Copy(g.Y, g.ItemCount);
-		_width = Copy(g.Width, g.ItemCount);
-		_height = Copy(g.Height, g.ItemCount);
+		_x = Copy(c.Arena, g.X, g.ItemCount);
+		_y = Copy(c.Arena, g.Y, g.ItemCount);
+		_width = Copy(c.Arena, g.Width, g.ItemCount);
+		_height = Copy(c.Arena, g.Height, g.ItemCount);
 		_routes = new PeleRoute[g.EdgeCount];
 		for (var e = 0; e < g.EdgeCount; e++)
 		{
-			_routes[e] = new PeleRoute();
+			_routes[e] = c.Arena.Route();
 			_routes[e].Set(g.Route[e]);
 		}
 
-		_labelX = Copy(g.LabelX, g.EdgeCount);
-		_labelY = Copy(g.LabelY, g.EdgeCount);
-		_levelX = new double[c.LevelCount];
-		_levelY = new double[c.LevelCount];
+		_labelX = Copy(c.Arena, g.LabelX, g.EdgeCount);
+		_labelY = Copy(c.Arena, g.LabelY, g.EdgeCount);
+		_levelX = c.Arena.Doubles(c.LevelCount);
+		_levelY = c.Arena.Doubles(c.LevelCount);
 		for (var q = 0; q < c.LevelCount; q++)
 		{
 			_levelX[q] = c.Order[q].X;
 			_levelY[q] = c.Order[q].Y;
 		}
 
-		_portX = Copy(c.PortX, c.PortCount);
-		_portY = Copy(c.PortY, c.PortCount);
+		_portX = Copy(c.Arena, c.PortX, c.PortCount);
+		_portY = Copy(c.Arena, c.PortY, c.PortCount);
 		_totalWidth = g.TotalWidth;
 		_totalHeight = g.TotalHeight;
 	}
@@ -76,9 +76,9 @@ internal sealed class PeleCompoundSnapshot
 		g.TotalHeight = _totalHeight;
 	}
 
-	private static double[] Copy(double[] from, int count)
+	private static double[] Copy(PeleArena arena, double[] from, int count)
 	{
-		var to = new double[count];
+		var to = arena.Doubles(count);
 		Array.Copy(from, to, count);
 		return to;
 	}
