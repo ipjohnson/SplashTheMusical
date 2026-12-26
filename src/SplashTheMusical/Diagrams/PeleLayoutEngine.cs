@@ -224,23 +224,24 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 		d.Metrics.TrackSpread = separation;
 	}
 
-	/// <summary>The number of edges with one line style and no label that leave one node as one line when the config's <c>dread.trunk</c> does not set it.</summary>
-	internal const int Trunk = 6;
+	/// <summary>The number <c>dread.compaction</c> lowers when the config's <c>dread.trunk</c> sets none.</summary>
+	internal const int CompactionTrunk = 6;
 
 	/// <summary>
 	/// Marks the edges that share an end. The edges that leave one node with one line style and no label leave it as
 	/// one line when there are as many as the config's <c>dread.trunk</c>, which <c>dread.compaction</c> lowers, down
-	/// to 2 at 1. With <c>dread.joinTargets</c> two or more such edges that enter one node enter it as one line. The
-	/// owner decided the number on 2026-12-25: "Let's make this configurable and defualt of 6".
+	/// to 2 at 1. With <c>dread.joinTargets</c> two or more such edges that enter one node enter it as one line.
+	/// Without <c>dread.trunk</c> and <c>dread.compaction</c> none share: the owner's picks of 2026-12-26 chose the
+	/// drawing without a shared line in every pair that differed, and the owner then chose "Off by default".
 	/// </summary>
 	private static void Share(LayoutGraph graph, int[] edges, PeleDiagram d, DreadConfig? dread)
 	{
-		var trunk = dread?.Trunk is { } given && double.IsFinite(given) && given >= 0 ? (int)given : Trunk;
+		var trunk = dread?.Trunk is { } given && double.IsFinite(given) && given > 0 ? (int)given : 0;
 		var compaction = dread?.Compaction is { } value && double.IsFinite(value) ? Math.Clamp(value, 0, 1) : 0;
 		var from = trunk > 0 ? trunk : int.MaxValue;
 		if (compaction > 0)
 		{
-			from = Math.Max(2, (int)Math.Ceiling((trunk > 0 ? trunk : Trunk) * (1 - compaction)));
+			from = Math.Max(2, (int)Math.Ceiling((trunk > 0 ? trunk : CompactionTrunk) * (1 - compaction)));
 		}
 
 		var joins = dread?.JoinTargets ?? false;

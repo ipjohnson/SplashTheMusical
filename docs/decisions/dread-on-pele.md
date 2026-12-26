@@ -169,10 +169,11 @@ the engine.
   items are made, so the order stage and the lanes see one line.
 - **Shared ends.** The ends of such edges share one place on the side, which is pele's last squeezing step used on
   purpose. `joinTargets` is the same for the edges that enter one node.
-- **A node with six or more such edges shares them by default.** `dread.trunk` sets that number, and 0 turns it off. The
-  owner decided this on 2026-12-25: "Let’s make this configurable and defualt of 6".
-- **Below that number `dread.compaction` decides**, and it stays 0, so nothing is shared. The owner's pick in
-  ipjohnson/SplashTheMusical#824 was a port for each edge, made on trees.
+- **No node shares them by default.** `dread.trunk` sets the number of such edges from which a node shares them, and
+  it is 0, which shares none. The owner first set 6, on 2026-12-25: "Let’s make this configurable and defualt of 6".
+  After the two pick pages of 2026-12-26 the owner chose "Off by default".
+- **`dread.compaction` lowers that number**, or 6 where none is set, down to 2 at 1. It stays 0, so nothing is shared.
+  The owner's pick in ipjohnson/SplashTheMusical#824 was a port for each edge, made on trees.
 
 ### Centring
 
@@ -261,8 +262,8 @@ maps onto inputs the flat layout already has:
 
 ## Settings
 
-The config's `dread` block keeps its keys. Five are new. `dread.trunk` is the owner's decision of 2026-12-25, and
-`dread.separation`, `dread.centre`, `dread.inLine` and `dread.narrow` are proposed:
+The config's `dread` block keeps its keys. Five are new. `dread.trunk` and its default are the owner's decisions of
+2026-12-25 and 2026-12-26, and `dread.separation`, `dread.centre`, `dread.inLine` and `dread.narrow` are proposed:
 
 | Key | What it sets | Without it |
 |---|---|---|
@@ -270,7 +271,7 @@ The config's `dread` block keeps its keys. Five are new. `dread.trunk` is the ow
 | `dread.centre` | Whether a parent is centred over its children, where that costs no straight edge and no room | true |
 | `dread.inLine` | Whether the ends that share out a side settle where the most of them are in line with their edges, where that costs no straight edge and no room | true |
 | `dread.narrow` | Whether a group takes a one-sided layout where that is a fifth smaller and costs no straight edge | true |
-| `dread.trunk` | The number of edges that leave one node, with one line style and no label, from which they leave as one line. 0 shares none | 6 |
+| `dread.trunk` | The number of edges that leave one node, with one line style and no label, from which they leave as one line. 0 shares none | 0 |
 | `dread.compaction` | How far that number is lowered, from 0 to 1, where 1 makes it 2 | 0 |
 | `dread.joinTargets` | Whether two or more such edges that enter one node enter as one line | false |
 | `dread.collapse.depth`, `dread.collapse.over` | As today | As today |
@@ -357,17 +358,19 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   `dread` on the same graphs. One graph had a segment that leant by 0.38 px where the part of a route inside a group
   meets the part outside it, which mermaid 13 draws so on two of the corpus's flowcharts. `PeleDiagram.Square` moves
   the run after such a segment onto the line of the run before it, and the comparison with the recorder leaves it off.
-- **Edges that leave one node leave as one line from `dread.trunk` of them, 6 unless set.** The seam marks the edges
-  with one line style and no label that leave a node, and neighbours on the side that are both marked take one place
-  there, `PeleLevel.EdgeTailShared`. An edge with a label keeps a place of its own and parts the line either side of
-  it. `dread.compaction` lowers the number, down to 2 at 1, and `dread.joinTargets` does the same for two or more
-  edges that enter one node. This is the sharing of stage 8. On its first pick page, of 2026-12-26, the owner chose
-  the drawing without it in 4 pairs of 4. In those drawings the edges left one point and each still turned on a track
-  of its own, because the track stage puts the piece that reaches further above the other, so a trunk was one stem
-  with three or four bars under it. That this is why they lost is my reading, and the owner has not said so. The
-  track stage now gives no order to two pieces that share an end, `PeleTracks.Shared`, so they take one track and a
-  trunk is one stem and one bar. A second page has the 5 cases of 77 it changes, and it is not judged yet. If the
-  owner picks the drawings without it again, the default of 6 is theirs to change.
+- **Edges that leave one node leave as one line from `dread.trunk` of them, and none unless set.** The seam marks the
+  edges with one line style and no label that leave a node, and neighbours on the side that are both marked take one
+  place there, `PeleLevel.EdgeTailShared`. An edge with a label keeps a place of its own and parts the line either side
+  of it. `dread.compaction` lowers the number, or 6 where none is set, down to 2 at 1, and `dread.joinTargets` does the
+  same for two or more edges that enter one node. This is the sharing of stage 8. On its first pick page, of 2026-12-26,
+  the owner chose the drawing without it in 4 pairs of 4. In those drawings the edges left one point and each still
+  turned on a track of its own, because the track stage puts the piece that reaches further above the other, so a trunk
+  was one stem with three or four bars under it. That this is why they lost is my reading, and the owner has not said
+  so. The track stage now gives no order to two pieces that share an end, `PeleTracks.Shared`, so they take one track
+  and a trunk is one stem and one bar. On the second page, of the 5 cases of 77 it changes, the owner's picks of
+  2026-12-26 chose the drawing without it in 4 pairs, with it in none and no difference in 1. So in both rounds no pick
+  was for the trunk. Asked on 2026-12-26 what the default of `dread.trunk` should be, the owner chose "Off by default",
+  so it is 0, where it was 6.
 - **A layout can be stopped part way.** `PeleCheck` is `DreadCheck`'s design: the engine asks it between its stages
   and for each rank of each sweep of the order stage, and the seam gives it the render's token.
 - **TypeScript and Dart give .NET's coordinates.** `PeleProbe` lays out 11 diagrams that take the engine's paths and
@@ -388,11 +391,12 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
 - **A level takes a one-sided layout where that is a fifth smaller.** The place stage makes four layouts, each node in
   line with one neighbour, and takes the mean of the two middle ones. `PeleOptions.Narrow` lays the level out with one
   of the four alone where its places are a fifth narrower, and keeps it where the whole layout is a fifth smaller and
-  has no fewer straight edges. `dread.narrow` switches it off. It is the first part of stage 8's width work. Of 77
-  cases drawn on 2026-12-26 it changes two: `flowchart/ms-dotnet-dotnet-docker-2`, 1,209 px wide to 628 against 502
-  for today's `dread`, where the chain of decisions now stands in one column, and `flowchart/ms-azure-agentops-2`, 532
-  to 426 against 432. The owner's picks of 2026-12-26 chose the rule in both pairs, so it is kept. Taken on every graph a one-sided layout is wider on most of
-  the large graphs, so the other wide cases, the two ER diagrams most of all, have another cause that is not found.
+  has no fewer straight edges. `dread.narrow` switches it off. It is the first part of stage 8's width work. Of 77 cases
+  drawn on 2026-12-26 it changes two: `flowchart/ms-dotnet-dotnet-docker-2`, 1,209 px wide to 628 against 502 for
+  today's `dread`, where the chain of decisions now stands in one column, and `flowchart/ms-azure-agentops-2`, 532 to
+  426 against 432. The owner's picks of 2026-12-26 chose the rule in both pairs, so it is kept. Taken on every graph a
+  one-sided layout is wider on most of the large graphs, so the other wide cases, the two ER diagrams most of all, have
+  another cause that is not found.
 - **`layout: dread.next` lays out by levels when collapse is in play.** `FlowchartElkHost.CallPele` asks for it when
   the render is given `RenderOptions.CollapsedGroups`, even an empty collection, or when the source or the config
   draws a group collapsed. Any other render takes its order from the whole diagram. `dread.levels.next` asks for it
@@ -497,8 +501,9 @@ Until the swap nothing in `src/SplashTheMusical.Layout/DeathRattleDazzle` change
 
 Decided:
 
-- **A node of six or more edges shares a trunk, and the number is a setting.** The owner, 2026-12-25: "Let’s make this
-  configurable and defualt of 6".
+- **The number of edges from which a node shares a trunk is a setting, and it is off by default.** The owner,
+  2026-12-25: "Let’s make this configurable and defualt of 6". The owner's picks of 2026-12-26 chose the drawing
+  without the trunk in 8 of the 8 pairs that differed, and to what the default should then be: "Off by default".
 - **The layout chooses by itself to lay out by levels.** The owner, 2026-12-26: "It's unclear how a host or user would
   know to switch", and to whether the layout should choose level-by-level ordering itself when a render has collapse
   in play, "Yes, in the new engine". Today only the viewers name `dread.levels`, when a host sets `collapsible`, so a
@@ -525,7 +530,7 @@ Still the owner's. Nothing is asked of them until the stage named is built:
   45%. The pick page of stage 4 looks at those edges first.
 - **Centring and straight edges pull apart.** The combined spike kept 1,524 needless bends with centring on against 835
   without. Centring moves a parent's block only where its edges stay straight or the pick page prefers the bend.
-- **Shared bends hide which edge is which.** Only a node of six or more edges shares by default, `dread.trunk` changes
-  or turns that off, and an edge with a label never shares.
+- **Shared bends hide which edge is which.** No node shares by default, `dread.trunk` and `dread.compaction` turn
+  sharing on, and an edge with a label never shares.
 - **mermaid 13 moves.** It was published on 2026-12-16. The recorder is pinned to 13.0.0, and a later version is read for
   ideas, not merged.

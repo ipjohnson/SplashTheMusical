@@ -128,8 +128,8 @@ public sealed class DreadConfig
 
 	/// <summary>
 	/// The number of edges that leave one node, with one line style and no label, from which they leave it as one
-	/// line, with the layout <c>dread.next</c>. Null is 6, and 0 shares none. <see cref="Compaction"/> lowers the
-	/// number, down to 2 at 1.
+	/// line, with the layout <c>dread.next</c>. Null and 0 share none. <see cref="Compaction"/> lowers the number,
+	/// or 6 without one, down to 2 at 1.
 	/// </summary>
 	public double? Trunk { get; init; }
 

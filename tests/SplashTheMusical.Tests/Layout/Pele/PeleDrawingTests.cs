@@ -246,13 +246,17 @@ public class PeleDrawingTests
 	}
 
 	[VerifyTest]
-	[Row(6, 0.0, 0.0, true)]
-	[Row(5, 0.0, 0.0, false)]
+	[Row(6, 0.0, 0.0, false)]
+	[Row(12, 0.0, 0.0, false)]
+	[Row(6, 0.0, 6.0, true)]
+	[Row(5, 0.0, 6.0, false)]
 	[Row(6, 0.0, 7.0, false)]
 	[Row(6, 0.0, 99.0, false)]
 	[Row(2, 1.0, 6.0, true)]
 	[Row(3, 0.5, 6.0, true)]
 	[Row(2, 0.5, 6.0, false)]
+	[Row(3, 0.5, 0.0, true)]
+	[Row(2, 0.5, 0.0, false)]
 	public void EdgesThatLeaveOneNodeLeaveAsOneLineFromTheTrunksNumber(int edges, double compaction, double trunk, bool shared)
 	{
 		var graph = Fan(edges);
@@ -311,7 +315,7 @@ public class PeleDrawingTests
 	{
 		var graph = Fan(8, 3, 5);
 
-		PeleLayoutEngine.Instance.Layout(graph);
+		PeleLayoutEngine.Instance.LayoutWith(graph, new DreadConfig { Trunk = 6 }, CancellationToken.None);
 
 		double Start(int edge) => graph.Edges[edge].Points[0].X;
 		Start(1).Should().Be(Start(0));
@@ -543,13 +547,13 @@ public class PeleDrawingTests
 			var source = File.ReadAllText(Path.Combine(Repository.Root(), "corpus", name + ".mmd"));
 			foreach (var (layout, separation, centre, inLine, narrow, trunk, suffix) in new[]
 			{
-				("dread.next", 24.0, true, true, true, 6.0, "dread.next"),
-				("dread.next", 0.0, true, true, true, 6.0, "dread.next.s0"),
-				("dread.next", 24.0, false, true, true, 6.0, "dread.next.c0"),
-				("dread.next", 24.0, true, false, true, 6.0, "dread.next.i0"),
-				("dread.next", 24.0, true, true, false, 6.0, "dread.next.n0"),
-				("dread.next", 24.0, true, true, true, 0.0, "dread.next.t0"),
-				("dread", 0.0, false, false, false, 6.0, "dread"),
+				("dread.next", 24.0, true, true, true, 0.0, "dread.next"),
+				("dread.next", 0.0, true, true, true, 0.0, "dread.next.s0"),
+				("dread.next", 24.0, false, true, true, 0.0, "dread.next.c0"),
+				("dread.next", 24.0, true, false, true, 0.0, "dread.next.i0"),
+				("dread.next", 24.0, true, true, false, 0.0, "dread.next.n0"),
+				("dread.next", 24.0, true, true, true, 6.0, "dread.next.t6"),
+				("dread", 0.0, false, false, false, 0.0, "dread"),
 			})
 			{
 				var block = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
