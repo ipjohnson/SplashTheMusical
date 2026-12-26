@@ -1,7 +1,9 @@
 # Plan: DeathRattleDazzle on pele's pipeline
 
-Status: a plan, written on 2026-12-25 in the chat "Mermaid 13 layout algorithm for a new engine", and being built in
-that chat. [Progress](#progress) says what is built. The owner set its direction that day: "My plan is to make the changes to move to pele + combined and call it
+Status: built and swapped in. The plan was written on 2026-12-25 in the chat "Mermaid 13 layout algorithm for a new
+engine" and built in that chat, and on 2026-12-26 `layout: dread`, `layout: dread.levels` and `elk` without an ELK
+engine went to the new engine, as [The swap](#the-swap) records. [Progress](#progress) says what is built, and it
+names the layout `dread.next`, as the engine answered to until the swap. The owner set its direction that day: "My plan is to make the changes to move to pele + combined and call it
 dread", built in that chat and swapped in "when we're happy". The owner also set two rules for it:
 
 - **No direct port.** "looking at pele planning our changes and then applying logic/values from mermaid when there is
@@ -512,26 +514,40 @@ The remedies for a cycle only the boxes have are not built either, by the owner'
 
 ## The swap
 
-The swap happens when the owner says so and all of these hold:
+The owner chose on 2026-12-26, asked how far performance should go first: "Make the two cuts, then swap". The cuts are
+made, and the swap is done:
 
-- The owner has looked at the drawings. On 2026-12-25 they said: "I’ll want to see some graphs when you think it;s
-  close". They get a page with today's drawing and the new one side by side for the 50 pick cases, the 14 graphs
-  mermaid 13 lost on, and the levels and collapse cases, before anything is swapped.
-- Every test of today's `dread`, `dread.levels`, collapse, joins and settings passes on the new engine or is replaced by
-  one that names what changed.
-- The transpile job gives .NET's coordinates in TypeScript, Dart and Java.
-- The gate passes on as many corpus graphs as today's `dread`, or each loss has a cause.
-- The byte budgets and the deadline tests hold, or their lines are reset by CI.
+- **The names.** `GraphLayoutChoice.HostEngine` gives `PeleLayoutEngine.Instance` for `dread` and for `elk` and
+  `elk.box` without an ELK engine, and `PeleLayoutEngine.Levels` for `dread.levels`. The names `dread.next` and
+  `dread.levels.next` are gone.
+- **It is the default drawing.** `MermaidConfig.Layout` is `elk` unless a diagram or a host sets it, and without an ELK
+  engine that falls to this engine. So the swap changes the drawing of every flowchart, state, class, ER and requirement
+  diagram that names no layout, and of the agentflow, use case and mindmap diagrams that draw through the same seam.
+- **The label tag is in every look.** Asked on 2026-12-26 which drawings get mermaid 13's label tag in place of their
+  own edge label box, the owner chose "Every look". `FlowchartDrawing.LabelTags` marks a drawing this engine laid out,
+  and `EdgeLabelBackground.InLook` gives it the tag whatever the look. A block diagram lays itself out and keeps its
+  look's box, and so does a drawing a host's engine lays out.
+- **The first engine stays in the tree.** `src/SplashTheMusical.Layout/DeathRattleDazzle`, `DreadLayoutEngine` and
+  `DreadLevelsEngine` are not changed and no name picks them. Their tests give a render the engine as a host's engine of
+  the name `dread` where they need it. Whether it leaves the packages is still the owner's.
+- **The pool counts the scratch in its own slots.** `MermaidBufferPool` takes a slot of an engine's scratch for 64
+  bytes. `PeleScratch.Size` counts numbers of at most 8 bytes, so `PeleLayoutEngine.PeleBuffers.Size` is an eighth of
+  it. Without that a chain of 61 nodes kept more than the pool's 1 MiB and its buffers were dropped after every render.
+- **Tests.** The trial below found 29 failing unit tests, and the swap found 46 of 8,532, because the label tag reaches
+  the default drawing. They are changed as the trial's table says, with these differences: the tests of the label boxes
+  hold mermaid.js's box with `layout: dagre` and the tag with the default layout; the test of the engine's bound gives
+  the render the first engine, which has it, since this engine refuses no graph; and the test of the first engine's
+  bytes allows the 32 B the seam's call of it with a pool holds. The conformance project passes unchanged, 310 tests,
+  because it compares STM with mermaid.js through the dagre port.
 
-The swap changes `GraphLayoutChoice.HostEngine`, rewrites `tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle` and
-`corpus/l4`, and updates `docs/death-rattle-dazzle-layout.md`. Its "Independent work" section then describes the old
-engine only. `THIRD-PARTY-NOTICES.md` lists pele and `@mermaid-js/core`, both MIT. The rule of 2026-12-23 on mermaid 13,
-"Drawings yes, source no", ends for this engine by the owner's decision of 2026-12-25.
+Before the swap the owner had a page of the levels and collapse cases, sent three drawings from it where this engine was
+worse, and [Progress](#progress) records the change to the order stage that followed.
 
 ### A trial of the swap
 
-On 2026-12-26 `dread`, `dread.levels` and the `elk` fallback were pointed at the new engine in this worktree, the unit
-project was run, and the change was taken back. 29 of 8,508 tests failed. This is what the swap has to do:
+On 2026-12-26, before the label tag reached every look, `dread`, `dread.levels` and the `elk` fallback were pointed at
+the new engine in this worktree, the unit project was run, and the change was taken back. 29 of 8,508 tests failed.
+This is what the swap had to do:
 
 | Tests | What they need |
 |---|---|
@@ -544,8 +560,8 @@ project was run, and the change was taken back. 29 of 8,508 tests failed. This i
 | `DreadAllocationTests`, 3 rows, and `MermaidBufferPoolTests`, 3 tests | They name `DreadLayoutEngine.DreadBuffers` and hold byte counts of today's engine. The new engine keeps its buffers in the pool too, as `PeleLayoutEngine.PeleBuffers`, and its counts are set by CI |
 | `DreadLayoutTests.ATokenCancelledPartWayStopsTheLayout` | Nothing. It times today's engine, and on 2026-12-26 it failed six runs in six on this machine on the base commit, with none of this work |
 
-Until the swap nothing in `src/SplashTheMusical.Layout/DeathRattleDazzle` changes. The new engine lives in
-`src/SplashTheMusical.Layout/Pele`, a placeholder name, and answers to `layout: dread.next`.
+Nothing in `src/SplashTheMusical.Layout/DeathRattleDazzle` changed at the swap. The new engine lives in
+`src/SplashTheMusical.Layout/Pele`, a placeholder name.
 
 ## Not in this plan
 
@@ -589,7 +605,9 @@ Still the owner's. Nothing is asked of them until the stage named is built:
    later when we have a system more built?" The data is: which corpus cases, site pages, tests and viewer code set
    either key, how the size of each levels case changes between today's margins and the new model's padding, and
    whether either key still changes anything a person can see.
-2. **When to swap**, after the owner has seen the page of drawings the swap section names.
+2. **Whether the first engine stays in the packages.** After the swap no layout name picks DeathRattleDazzle, and its
+   code is still in the layout project and in the transpiled packages. Taking it out makes the packages smaller and
+   takes its tests, its fixture and its probe with it.
 
 ## Risks
 
