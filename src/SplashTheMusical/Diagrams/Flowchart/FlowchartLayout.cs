@@ -170,7 +170,7 @@ internal readonly record struct StateCorners(double State, double Cluster);
 /// An edge label drawn as a tag, as mermaid 13 draws it: a box with rounded corners, the label's size and
 /// <see cref="PatchX"/> across and <see cref="PatchY"/> down, filled with the theme's <c>background</c> and bordered
 /// 1 px in the line's colour. It follows <c>edgeLabel</c> of <c>packages/shared/src/svg/graph.ts</c> in
-/// <c>@mermaid-js/core</c> 13.0.0's repository, MIT. The drawings of <c>layout: dread.next</c> have it.
+/// <c>@mermaid-js/core</c> 13.0.0's repository, MIT. The drawings of <c>layout: dread</c> have it.
 /// </summary>
 /// <remarks>
 /// It is a kind of <see cref="EdgeLabelBackground"/>, which it stands in for on the style, so a style without one is

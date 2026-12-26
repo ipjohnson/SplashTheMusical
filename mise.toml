@@ -200,7 +200,7 @@ env = { STM_WRITE_API = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.PublicApiTests."'
 
 [tasks.probe]
-description = "Rewrite tests/SplashTheMusical.Tests/Transpile/layout-probe.txt, pele-probe.txt and mockup-probe.txt, the lines of the transpile probes of the layout project, the engine of the layout dread.next and the mockup type, which LayoutProbeTests, PeleProbeTests and MockupProbeTests check"
+description = "Rewrite tests/SplashTheMusical.Tests/Transpile/layout-probe.txt, pele-probe.txt and mockup-probe.txt, the lines of the transpile probes of the layout project, the engine of the layout dread and the mockup type, which LayoutProbeTests, PeleProbeTests and MockupProbeTests check"
 env = { STM_WRITE_PROBE = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Transpile.LayoutProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.PeleProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.MockupProbeTests."'
 
@@ -545,7 +545,7 @@ description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools
 run = "bash tools/swim/run.sh"
 
 [tasks.swim-pele]
-description = "The same as swim-death-rattle-dazzle for src/SplashTheMusical.Layout/Pele, the engine of the layout dread.next, and its probe, against the lines of pele-probe.txt"
+description = "The same as swim-death-rattle-dazzle for src/SplashTheMusical.Layout/Pele, the engine of the layout dread, and its probe, against the lines of pele-probe.txt"
 run = "bash tools/swim/run.sh Pele"
 
 [tasks.death-rattle-dazzle-fixture]

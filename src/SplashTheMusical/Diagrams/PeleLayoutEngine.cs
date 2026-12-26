@@ -4,14 +4,14 @@ using SplashTheMusical.Layout.Pele;
 namespace SplashTheMusical.Diagrams;
 
 /// <summary>
-/// The layout <c>dread.next</c>: the engine of <c>src/SplashTheMusical.Layout/Pele</c> behind the seam a host's
-/// <see cref="ILayoutEngine"/> uses, while it is built beside DeathRattleDazzle.
+/// The layout <c>dread</c>: the engine of <c>src/SplashTheMusical.Layout/Pele</c> behind the seam a host's
+/// <see cref="ILayoutEngine"/> uses. It took the name from DeathRattleDazzle on 2026-12-26, and
 /// <c>docs/decisions/dread-on-pele.md</c> has the plan.
 /// </summary>
 /// <remarks>
 /// It gives the engine the whole graph, groups and all, with right-angle routes. The nodes and edges go in the order
 /// the author declared them, which the stages read as their order. A group's frame keeps its padding round its
-/// members and its title's height above them, as today's <c>dread</c> draws it. A node's edges may meet its side only
+/// members and its title's height above them, as DeathRattleDazzle drew it. A node's edges may meet its side only
 /// where its outline lies on that side of its box, so the lines of a diamond or a circle meet it at its point. It
 /// does not read <see cref="LayoutGraph.SameRank"/> yet.
 /// </remarks>
@@ -30,12 +30,12 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 	public static PeleLayoutEngine Instance { get; } = new(false);
 
 	/// <summary>
-	/// The engine for the layout <c>dread.levels.next</c>: each level's order is decided on its own members alone, so
+	/// The engine for the layout <c>dread.levels</c>: each level's order is decided on its own members alone, so
 	/// a group that opens or is drawn as one node leaves the order of every level as it was.
 	/// </summary>
 	public static PeleLayoutEngine Levels { get; } = new(true);
 
-	public string Name => _levels ? GraphLayoutChoice.DreadLevelsNext : GraphLayoutChoice.DreadNext;
+	public string Name => _levels ? GraphLayoutChoice.DreadLevels : GraphLayoutChoice.Dread;
 
 	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => LayoutWith(graph, null, null, false, cancellationToken);
 

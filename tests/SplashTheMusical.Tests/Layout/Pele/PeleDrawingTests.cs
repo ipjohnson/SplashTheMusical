@@ -9,16 +9,16 @@ using SplashTheMusical.Layout.Pele;
 namespace SplashTheMusical.Tests.Layout.Pele;
 
 /// <summary>
-/// <c>layout: dread.next</c> through the seam of a graph diagram. <c>STM_PELE_SVG_DIR</c> names a folder to write the
+/// <c>layout: dread</c> through the seam of a graph diagram. <c>STM_PELE_SVG_DIR</c> names a folder to write the
 /// drawings of <c>STM_PELE_CASES</c>, a comma-separated list of corpus cases such as <c>flowchart/docs-flowchart-084</c>,
-/// with <c>dread.next</c> and with <c>dread</c>, for a person to look at.
+/// with the engine and with DeathRattleDazzle, which the name had before, for a person to look at.
 /// </summary>
 public class PeleDrawingTests
 {
 	[VerifyTest]
 	public void AFlowchartWithoutGroupsIsDrawnWithRightAngleRoutes()
 	{
-		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  layout: dread.next\n---\nflowchart TB\n  a --> b\n  a --> c\n  b --> d\n  c --> d\n");
+		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  layout: dread\n---\nflowchart TB\n  a --> b\n  a --> c\n  b --> d\n  c --> d\n");
 
 		svg.Should().Contain("<svg");
 	}
@@ -29,9 +29,9 @@ public class PeleDrawingTests
 		// Five edges into one node. Its side is too short for them all to lean apart, so they stand a separation apart.
 		const string Source = "flowchart TB\n  a --> t[One target]\n  b --> t\n  c --> t\n  d --> t\n  e --> t\n";
 
-		var lanes = Mermaid.Default.RenderSvg("---\nconfig:\n  layout: dread.next\n---\n" + Source);
-		var mermaids = Mermaid.Default.RenderSvg("---\nconfig:\n  layout: dread.next\n  dread:\n    separation: 0\n---\n" + Source);
-		var wide = Mermaid.Default.RenderSvg("---\nconfig:\n  layout: dread.next\n  dread:\n    separation: 24\n---\n" + Source);
+		var lanes = Mermaid.Default.RenderSvg("---\nconfig:\n  layout: dread\n---\n" + Source);
+		var mermaids = Mermaid.Default.RenderSvg("---\nconfig:\n  layout: dread\n  dread:\n    separation: 0\n---\n" + Source);
+		var wide = Mermaid.Default.RenderSvg("---\nconfig:\n  layout: dread\n  dread:\n    separation: 24\n---\n" + Source);
 
 		lanes.Should().NotBe(mermaids);
 		lanes.Should().Be(wide);
@@ -210,8 +210,8 @@ public class PeleDrawingTests
 	}
 
 	[VerifyTest]
-	[Row("dread.next")]
 	[Row("dread")]
+	[Row("dread.levels")]
 	public void AnEdgeLeavesACylinderWhereItsRouteStarts(string layout)
 	{
 		// mermaid's rule for a cylinder moves an end on its side by the height of its rim when a rounding error reads
@@ -476,7 +476,7 @@ public class PeleDrawingTests
 	[VerifyTest]
 	public void ASecondRenderReusesTheEnginesBuffers()
 	{
-		const string Source = "---\nconfig:\n  layout: dread.next\n---\nflowchart TD\n  A[Start] -->|go| B{Choice}\n  subgraph G [Group]\n    C[Inside] --> D((Round))\n  end\n  B -->|yes| C\n  B -- no --> G\n  D -.-> A\n";
+		const string Source = "---\nconfig:\n  layout: dread\n---\nflowchart TD\n  A[Start] -->|go| B{Choice}\n  subgraph G [Group]\n    C[Inside] --> D((Round))\n  end\n  B -->|yes| C\n  B -- no --> G\n  D -.-> A\n";
 		var pool = new MermaidBufferPool(maxRetained: 1);
 		var mermaid = new Mermaid(bufferPool: pool);
 		var first = mermaid.RenderSvg(Source);
@@ -498,8 +498,8 @@ public class PeleDrawingTests
 	}
 
 	[VerifyTest]
-	[Row("dread.next")]
-	[Row("dread.levels.next")]
+	[Row("dread")]
+	[Row("dread.levels")]
 	public void EveryCorpusDiagramOfAGraphTypeIsDrawn(string layout)
 	{
 		var site = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["layout"] = MermaidValue.FromString(layout) });
@@ -608,16 +608,17 @@ public class PeleDrawingTests
 		{
 			var source = File.ReadAllText(Path.Combine(Repository.Root(), "corpus", name + ".mmd"));
 			// Each drawing has every rule of ours at its default but the one its suffix names.
-			foreach (var (layout, suffix, key, value) in new (string, string, string?, MermaidValue?)[]
+			// The last is DeathRattleDazzle, the engine the name dread had until 2026-12-26, given as a host's engine.
+			foreach (var (suffix, key, value) in new (string, string?, MermaidValue?)[]
 			{
-				("dread.next", "dread.next", null, null),
-				("dread.next", "dread.next.s0", "separation", MermaidValue.FromNumber(0)),
-				("dread.next", "dread.next.c0", "centre", MermaidValue.FromBoolean(false)),
-				("dread.next", "dread.next.i0", "inLine", MermaidValue.FromBoolean(false)),
-				("dread.next", "dread.next.n0", "narrow", MermaidValue.FromBoolean(false)),
-				("dread.next", "dread.next.p0", "pack", MermaidValue.FromBoolean(false)),
-				("dread.next", "dread.next.t6", "trunk", MermaidValue.FromNumber(6)),
-				("dread", "dread", null, null),
+				("new", null, null),
+				("new.s0", "separation", MermaidValue.FromNumber(0)),
+				("new.c0", "centre", MermaidValue.FromBoolean(false)),
+				("new.i0", "inLine", MermaidValue.FromBoolean(false)),
+				("new.n0", "narrow", MermaidValue.FromBoolean(false)),
+				("new.p0", "pack", MermaidValue.FromBoolean(false)),
+				("new.t6", "trunk", MermaidValue.FromNumber(6)),
+				("old", null, null),
 			})
 			{
 				var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
@@ -629,10 +630,11 @@ public class PeleDrawingTests
 				var block = MermaidValue.FromEntries(entries);
 				var site = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
 				{
-					["layout"] = MermaidValue.FromString(layout),
+					["layout"] = MermaidValue.FromString("dread"),
 					["dread"] = block,
 				});
-				var svg = new Mermaid(new MermaidOptions { SiteConfig = site, LockedKeys = ["layout", "dread"] }).RenderSvg(source);
+				var options = new MermaidOptions { SiteConfig = site, LockedKeys = ["layout", "dread"] };
+				var svg = (suffix == "old" ? new Mermaid(options, layoutEngines: [DreadLayoutEngine.Instance]) : new Mermaid(options)).RenderSvg(source);
 				File.WriteAllText(Path.Combine(folder, name.Replace('/', '_') + "." + suffix + ".svg"), svg);
 			}
 		}

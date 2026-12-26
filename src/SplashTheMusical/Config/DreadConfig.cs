@@ -106,14 +106,14 @@ public sealed class DreadConfig
 	public bool? JoinTargets { get; init; }
 
 	/// <summary>
-	/// The room between two lines that run side by side, with the layout <c>dread.next</c>: between the ends on one
+	/// The room between two lines that run side by side, with the layout <c>dread</c>: between the ends on one
 	/// side of a node, between two edges that pass a rank, and between the tracks of a gap. Null, a negative value and
 	/// a value that is not finite are 24. 0 keeps the spacings mermaid 13's <c>layered</c> has.
 	/// </summary>
 	public double? Separation { get; init; }
 
 	/// <summary>
-	/// Whether a parent stands over the middle of its children, with the layout <c>dread.next</c>, where that gives a
+	/// Whether a parent stands over the middle of its children, with the layout <c>dread</c>, where that gives a
 	/// group more straight edges, or as many in no more room. Null is true. False leaves it over its middle child, as mermaid 13's
 	/// <c>layered</c> does.
 	/// </summary>
@@ -121,14 +121,14 @@ public sealed class DreadConfig
 
 	/// <summary>
 	/// Whether the ends that share out one side of a node settle where the most of them are in line with their edges,
-	/// with the layout <c>dread.next</c>, where that costs a group no straight edge and no room. Null is true. False leaves them at the mean of the places they ask for, as
+	/// with the layout <c>dread</c>, where that costs a group no straight edge and no room. Null is true. False leaves them at the mean of the places they ask for, as
 	/// mermaid 13's <c>layered</c> does.
 	/// </summary>
 	public bool? InLine { get; init; }
 
 	/// <summary>
 	/// Whether a group takes a one-sided layout, each node in line with one neighbour, where that is a fifth smaller
-	/// and costs it no straight edge, with the layout <c>dread.next</c>. Null is true. False keeps each node between
+	/// and costs it no straight edge, with the layout <c>dread</c>. Null is true. False keeps each node between
 	/// its neighbours, as mermaid 13's <c>layered</c> does.
 	/// </summary>
 	public bool? Narrow { get; init; }
@@ -136,13 +136,13 @@ public sealed class DreadConfig
 	/// <summary>
 	/// Whether the parts of a diagram, or of a group, that no edge joins are each laid out alone and then set against
 	/// each other's outlines, so a small part may stand in a hollow of a larger one, with the layout
-	/// <c>dread.next</c>. Null is true. False lays them out as one graph, as mermaid 13's <c>layered</c> does.
+	/// <c>dread</c>. Null is true. False lays them out as one graph, as mermaid 13's <c>layered</c> does.
 	/// </summary>
 	public bool? Pack { get; init; }
 
 	/// <summary>
 	/// The number of edges that leave one node, with one line style and no label, from which they leave it as one
-	/// line, with the layout <c>dread.next</c>. Null and 0 share none. <see cref="Compaction"/> lowers the number,
+	/// line, with the layout <c>dread</c>. Null and 0 share none. <see cref="Compaction"/> lowers the number,
 	/// or 6 without one, down to 2 at 1.
 	/// </summary>
 	public double? Trunk { get; init; }

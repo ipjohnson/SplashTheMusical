@@ -876,7 +876,7 @@ jobs:
           retention-days: 7
 
   # mise run swim-pele: the same as swim-death-rattle-dazzle for src/SplashTheMusical.Layout/Pele, the engine of the
-  # layout dread.next, and its probe, against the lines of pele-probe.txt, which the gate's PeleProbeTests holds to .NET.
+  # layout dread, and its probe, against the lines of pele-probe.txt, which the gate's PeleProbeTests holds to .NET.
   # No job needs this one.
   swim-pele:
     name: swim-pele
@@ -907,7 +907,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Transpile the engine of dread.next and its probe, and hold each target's lines to .NET's
+      - name: Transpile the engine of dread and its probe, and hold each target's lines to .NET's
         run: bash tools/swim/run.sh Pele
 
       - name: Upload the targets and their lines

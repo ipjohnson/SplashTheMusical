@@ -226,7 +226,7 @@ tool from NuGet in place of the build of swim.
 ## The swim-pele job
 
 The `swim-pele` job runs `tools/swim/run.sh Pele`, which does for `src/SplashTheMusical.Layout/Pele`, the engine of
-`layout: dread.next`, what the job above does for DeathRattleDazzle. It runs on Linux after the gate, and no job needs
+`layout: dread`, what the job above does for DeathRattleDazzle. It runs on Linux after the gate, and no job needs
 it.
 
 ## The swim-mockup job

@@ -39,7 +39,7 @@ internal static class PeleProbe
 		return lines;
 	}
 
-	// The rules and the separation that the layout dread.next lays out with.
+	// The rules and the separation that the layout dread lays out with.
 	private static PeleDiagram Ours(int nodes, int groups, int edges, int direction)
 	{
 		var d = new PeleDiagram(nodes, groups, edges);
