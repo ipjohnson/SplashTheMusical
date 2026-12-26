@@ -26,6 +26,8 @@ public sealed class DreadConfig
 
 	private const string NarrowKey = "narrow";
 
+	private const string PackKey = "pack";
+
 	private const string TrunkKey = "trunk";
 
 	/// <summary>
@@ -63,6 +65,11 @@ public sealed class DreadConfig
 		if (block[NarrowKey] is { Kind: MermaidValueKind.Boolean } narrow)
 		{
 			entries[NarrowKey] = narrow;
+		}
+
+		if (block[PackKey] is { Kind: MermaidValueKind.Boolean } pack)
+		{
+			entries[PackKey] = pack;
 		}
 
 		if (block[TrunkKey] is { Kind: MermaidValueKind.Number } trunk)
@@ -127,6 +134,13 @@ public sealed class DreadConfig
 	public bool? Narrow { get; init; }
 
 	/// <summary>
+	/// Whether the parts of a diagram, or of a group, that no edge joins are each laid out alone and then set against
+	/// each other's outlines, so a small part may stand in a hollow of a larger one, with the layout
+	/// <c>dread.next</c>. Null is true. False lays them out as one graph, as mermaid 13's <c>layered</c> does.
+	/// </summary>
+	public bool? Pack { get; init; }
+
+	/// <summary>
 	/// The number of edges that leave one node, with one line style and no label, from which they leave it as one
 	/// line, with the layout <c>dread.next</c>. Null and 0 share none. <see cref="Compaction"/> lowers the number,
 	/// or 6 without one, down to 2 at 1.
@@ -158,6 +172,7 @@ public sealed class DreadConfig
 			Centre = ConfigValues.ReadBoolean(value[CentreKey]),
 			InLine = ConfigValues.ReadBoolean(value[InLineKey]),
 			Narrow = ConfigValues.ReadBoolean(value[NarrowKey]),
+			Pack = ConfigValues.ReadBoolean(value[PackKey]),
 			Trunk = ConfigValues.ReadNumber(value[TrunkKey]),
 			Levels = DreadLevelsConfig.FromValue(value[LevelsKey]),
 			Collapse = DreadCollapseConfig.FromValue(value[CollapseKey]),

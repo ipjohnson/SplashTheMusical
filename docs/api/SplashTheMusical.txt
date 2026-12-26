@@ -811,6 +811,7 @@ public sealed class DreadConfig
   public bool? InLine { get; init; }
   public bool? JoinTargets { get; init; }
   public bool? Narrow { get; init; }
+  public bool? Pack { get; init; }
   public double? Compaction { get; init; }
   public double? Separation { get; init; }
   public double? Trunk { get; init; }

@@ -73,6 +73,7 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 			Centre = dread?.Centre ?? true,
 			EndsInLine = dread?.InLine ?? true,
 			Narrow = dread?.Narrow ?? true,
+			Pack = dread?.Pack ?? true,
 			Levels = levels,
 			Square = true,
 			ChoosePull = true,

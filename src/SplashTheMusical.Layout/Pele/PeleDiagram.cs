@@ -117,6 +117,9 @@ internal sealed class PeleDiagram
 	/// <summary>Whether a level takes a one-sided layout where that is a fifth smaller and costs no straight edge, which pele does not do.</summary>
 	public bool Narrow { get; set; }
 
+	/// <summary>Whether the parts of a level that no edge joins are placed alone and set against each other's outlines, which pele does not do.</summary>
+	public bool Pack { get; set; }
+
 	/// <summary>
 	/// Whether each level's order is decided on its own members alone, each taken as one box of no size joined by one
 	/// line to each neighbour, so the order is the same whatever a group holds and whether it is drawn open or as one

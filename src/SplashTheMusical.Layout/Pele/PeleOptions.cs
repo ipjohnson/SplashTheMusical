@@ -45,6 +45,13 @@ internal sealed class PeleOptions
 	/// <summary>Whether a level takes one of the place stage's one-sided layouts, each node in line with one neighbour, where that is a fifth smaller and costs no straight edge. pele takes the mean of them.</summary>
 	public bool Narrow { get; set; }
 
+	/// <summary>
+	/// Whether the parts of a level that no edge joins are each placed alone and then set against each other's
+	/// outlines, so a small part may stand in a hollow of a larger one. pele places them as one graph. A level that
+	/// keeps a given order, or has a port, is not packed.
+	/// </summary>
+	public bool Pack { get; set; }
+
 	/// <summary>Whether the nodes of each rank keep the order of their <see cref="PeleLevel.NodeKey"/>, whatever the order stage finds. Bends and labels keep the places it gave them.</summary>
 	public bool KeepOrder { get; set; }
 
@@ -74,6 +81,7 @@ internal sealed class PeleOptions
 		Centre = Centre,
 		EndsInLine = EndsInLine,
 		Narrow = Narrow,
+		Pack = Pack,
 		KeepOrder = KeepOrder,
 		ChoosePull = ChoosePull,
 		Metrics = Metrics,

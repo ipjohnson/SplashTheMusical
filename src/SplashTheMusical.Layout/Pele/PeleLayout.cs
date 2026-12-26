@@ -222,6 +222,10 @@ internal static class PeleLayout
 
 		var xs = scratch.Places.Run(g, options);
 		var moved = centre && scratch.Places.Centre(g, xs);
+		if (moved)
+		{
+			scratch.Places.Repack(g, xs);
+		}
 
 		if (pull)
 		{

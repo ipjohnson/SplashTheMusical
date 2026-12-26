@@ -262,8 +262,9 @@ maps onto inputs the flat layout already has:
 
 ## Settings
 
-The config's `dread` block keeps its keys. Five are new. `dread.trunk` and its default are the owner's decisions of
-2026-12-25 and 2026-12-26, and `dread.separation`, `dread.centre`, `dread.inLine` and `dread.narrow` are proposed:
+The config's `dread` block keeps its keys. Six are new. `dread.trunk` and its default are the owner's decisions of
+2026-12-25 and 2026-12-26, and `dread.separation`, `dread.centre`, `dread.inLine`, `dread.narrow` and `dread.pack` are
+proposed:
 
 | Key | What it sets | Without it |
 |---|---|---|
@@ -271,6 +272,7 @@ The config's `dread` block keeps its keys. Five are new. `dread.trunk` and its d
 | `dread.centre` | Whether a parent is centred over its children, where that costs no straight edge and no room | true |
 | `dread.inLine` | Whether the ends that share out a side settle where the most of them are in line with their edges, where that costs no straight edge and no room | true |
 | `dread.narrow` | Whether a group takes a one-sided layout where that is a fifth smaller and costs no straight edge | true |
+| `dread.pack` | Whether the parts of a level that no edge joins are laid out alone and set against each other's outlines | true |
 | `dread.trunk` | The number of edges that leave one node, with one line style and no label, from which they leave as one line. 0 shares none | 0 |
 | `dread.compaction` | How far that number is lowered, from 0 to 1, where 1 makes it 2 | 0 |
 | `dread.joinTargets` | Whether two or more such edges that enter one node enter as one line | false |
@@ -395,8 +397,23 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   drawn on 2026-12-26 it changes two: `flowchart/ms-dotnet-dotnet-docker-2`, 1,209 px wide to 628 against 502 for
   today's `dread`, where the chain of decisions now stands in one column, and `flowchart/ms-azure-agentops-2`, 532 to
   426 against 432. The owner's picks of 2026-12-26 chose the rule in both pairs, so it is kept. Taken on every graph a
-  one-sided layout is wider on most of the large graphs, so the other wide cases, the two ER diagrams most of all, have
-  another cause that is not found.
+  one-sided layout is wider on most of the large graphs, so the other wide cases have another cause.
+- **The parts of a level that no edge joins are laid out alone and packed.** The place stage lays a level out as one
+  graph, and it keeps a long edge in one line, so a part that stands after a long edge in its ranks stands beside the
+  widest part of the drawing while the room over it is empty. With `PeleOptions.Pack` the place stage gives each part
+  its four layouts and their mean on its own, and `PelePlaces.Pack` then sets the parts against each other's outlines,
+  rank by rank: the part that takes the most room stays, and each other part keeps the side the order stage gave it
+  unless it widens the level there and adds nothing on the other side. The parts of a side keep their order, and the
+  parts are set again after centring. A level that keeps a given order, or has a port, is not packed. `dread.pack`
+  switches it off. This is the cause of the width of `er/mermaider-db-erd-20-content`, where five pairs stood to the
+  right of a long edge: it is 2,809 px wide where it was 3,925, against 2,111 for today's `dread`. Measured on
+  2026-12-26 on the corpus's 2,909 graph diagrams, the rule changes 61 drawings, 9 of them at least 5% smaller and 8 at
+  least 1% larger. The larger ones are more even: a part laid out alone has its parent over the middle of its children,
+  where as one graph another part had pushed it to one side. The gate still passes on all 1,205 flowcharts. It is not
+  judged yet, and its pick page has the 20 diagrams it changes by more than 1.5% and two where it changes a line. The
+  other wide ER diagram, `er/ms-microsoft-agent-learning-2`, is one part, 3,207 px wide against 1,515: the place stage
+  keeps its edges straight where today's `dread` jogs them, so its width is the price of those straight edges and no
+  fault was found in it.
 - **`layout: dread.next` lays out by levels when collapse is in play.** `FlowchartElkHost.CallPele` asks for it when
   the render is given `RenderOptions.CollapsedGroups`, even an empty collection, or when the source or the config
   draws a group collapsed. Any other render takes its order from the whole diagram. `dread.levels.next` asks for it

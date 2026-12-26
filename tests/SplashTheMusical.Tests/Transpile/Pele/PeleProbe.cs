@@ -13,8 +13,9 @@ namespace SplashTheMusical.Tests.Transpile.Pele;
 /// The diagrams take the engine's paths: a group in a group with a cycle, a labelled edge, an edge from a node to
 /// itself, an edge that ends on a group and a node of six edges that leave as one line, in each of the four
 /// directions with every rule of ours on; the same by levels with a margin; a chain of decisions that takes a
-/// one-sided layout; a tree that is centred; edges with a label at each end; and one diagram with the rules off and
-/// curved routes, as mermaid 13 lays it out. One scratch serves every layout, as a host's does. Some sizes are not
+/// one-sided layout; a tree that is centred; a tree with two pairs and a node that no edge joins to it, which are
+/// packed into the room beside its first ranks; edges with a label at each end; and one diagram with the rules off and curved routes, as mermaid 13 lays
+/// it out. One scratch serves every layout, as a host's does. Some sizes are not
 /// multiples of a power of 2, so some numbers are written as bits.
 /// </remarks>
 internal static class PeleProbe
@@ -31,6 +32,7 @@ internal static class PeleProbe
 		Add(lines, "levels-lr", Nested(PeleDirection.Right, true), scratch);
 		Add(lines, "stairs", Stairs(), scratch);
 		Add(lines, "tree", Tree(), scratch);
+		Add(lines, "parts", Parts(), scratch);
 		Add(lines, "ends-tb", Ends(PeleDirection.Down), scratch);
 		Add(lines, "ends-lr", Ends(PeleDirection.Right), scratch);
 		Add(lines, "plain", Plain(), scratch);
@@ -48,6 +50,7 @@ internal static class PeleProbe
 		d.Centre = true;
 		d.EndsInLine = true;
 		d.Narrow = true;
+		d.Pack = true;
 		d.Square = true;
 		d.ChoosePull = true;
 		d.Metrics.PortPitch = 24;
@@ -145,6 +148,34 @@ internal static class PeleProbe
 		Edge(d, 6, 1, 7);
 		Edge(d, 7, 3, 8);
 		Edge(d, 8, 3, 9);
+		return d;
+	}
+
+	/// <summary>
+	/// A pair, then node 2 over node 3, which is over node 4 with six children and over node 11, with a long edge
+	/// from 2 to 12 under 11, then a pair and a node alone. The long edge runs down the right of the tree, so the two
+	/// parts after the tree move to the room on its left, over the six children, and the pair before it stays there.
+	/// </summary>
+	private static PeleDiagram Parts()
+	{
+		var d = Ours(16, 0, 13, PeleDirection.Down);
+		for (var i = 0; i < 16; i++)
+		{
+			Node(d, i, i == 15 ? 77.7 : 100, 40, -1);
+		}
+
+		Edge(d, 0, 0, 1);
+		Edge(d, 1, 2, 3);
+		Edge(d, 2, 3, 4);
+		for (var i = 0; i < 6; i++)
+		{
+			Edge(d, 3 + i, 4, 5 + i);
+		}
+
+		Edge(d, 9, 3, 11);
+		Edge(d, 10, 11, 12);
+		Edge(d, 11, 2, 12);
+		Edge(d, 12, 13, 14);
 		return d;
 	}
 

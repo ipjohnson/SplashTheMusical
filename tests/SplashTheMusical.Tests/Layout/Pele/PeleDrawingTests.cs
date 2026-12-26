@@ -329,6 +329,68 @@ public class PeleDrawingTests
 	[VerifyTest]
 	[Row(true)]
 	[Row(false)]
+	public void APartThatNoEdgeJoinsStandsInAHollowOfTheLargestWhereItAddsNoWidth(bool pack)
+	{
+		// Node 0 over node 1, which is over node 2 with six children and over node 9, and a long edge from 0 to 10
+		// under 9. Then two pairs. The long edge runs down the right of the tree, and as one graph the pairs stand
+		// to its right. Left of nodes 0 and 1, over the six children, is room for both.
+		var graph = new LayoutGraph { Direction = LayoutDirection.TopToBottom };
+		for (var i = 0; i < 15; i++)
+		{
+			graph.Nodes.Add(new LayoutNode { Id = $"n{i}", Width = 100, Height = 40, Declared = i });
+		}
+
+		var edges = new (int From, int To)[]
+		{
+			(0, 1), (1, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (2, 8), (1, 9), (9, 10), (0, 10), (11, 12), (13, 14),
+		};
+		for (var e = 0; e < edges.Length; e++)
+		{
+			graph.Edges.Add(new LayoutEdge { Id = $"e{e}", Source = edges[e].From, Target = edges[e].To, Declared = e });
+		}
+
+		PeleLayoutEngine.Instance.LayoutWith(graph, new DreadConfig { Pack = pack }, CancellationToken.None);
+
+		double Left(int node) => graph.Nodes[node].X - (graph.Nodes[node].Width / 2);
+		double Right(int node) => graph.Nodes[node].X + (graph.Nodes[node].Width / 2);
+		if (pack)
+		{
+			// The pairs keep their order, clear of each other and of the tree's first two ranks, and add no width.
+			Left(11).Should().BeGreaterThanOrEqualTo(Left(3));
+			Left(13).Should().BeGreaterThanOrEqualTo(Right(11) + graph.NodeSpacing);
+			Left(0).Should().BeGreaterThanOrEqualTo(Right(13) + graph.NodeSpacing);
+			Left(1).Should().BeGreaterThanOrEqualTo(Right(14) + graph.NodeSpacing);
+			graph.Nodes[12].X.Should().Be(graph.Nodes[11].X);
+			graph.Nodes[14].X.Should().Be(graph.Nodes[13].X);
+		}
+		else
+		{
+			Left(11).Should().BeGreaterThanOrEqualTo(Right(10));
+		}
+	}
+
+	[VerifyTest]
+	public void APartThatWouldWidenTheDiagramOnEitherSideKeepsItsSide()
+	{
+		// Two chains of the same ranks have no hollow, so the one declared second stays on the right.
+		var graph = new LayoutGraph { Direction = LayoutDirection.TopToBottom };
+		for (var i = 0; i < 4; i++)
+		{
+			graph.Nodes.Add(new LayoutNode { Id = $"n{i}", Width = i < 2 ? 200 : 100, Height = 40, Declared = i });
+		}
+
+		graph.Edges.Add(new LayoutEdge { Id = "e0", Source = 0, Target = 1, Declared = 0 });
+		graph.Edges.Add(new LayoutEdge { Id = "e1", Source = 2, Target = 3, Declared = 1 });
+
+		PeleLayoutEngine.Instance.Layout(graph);
+
+		graph.Nodes[2].X.Should().BeGreaterThan(graph.Nodes[0].X);
+		graph.Nodes[3].X.Should().BeGreaterThan(graph.Nodes[1].X);
+	}
+
+	[VerifyTest]
+	[Row(true)]
+	[Row(false)]
 	public void WithJoinTargetsTheEdgesThatEnterOneNodeEnterAsOneLine(bool joins)
 	{
 		var graph = new LayoutGraph { Direction = LayoutDirection.TopToBottom };
@@ -545,25 +607,26 @@ public class PeleDrawingTests
 		foreach (var name in cases.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
 		{
 			var source = File.ReadAllText(Path.Combine(Repository.Root(), "corpus", name + ".mmd"));
-			foreach (var (layout, separation, centre, inLine, narrow, trunk, suffix) in new[]
+			// Each drawing has every rule of ours at its default but the one its suffix names.
+			foreach (var (layout, suffix, key, value) in new (string, string, string?, MermaidValue?)[]
 			{
-				("dread.next", 24.0, true, true, true, 0.0, "dread.next"),
-				("dread.next", 0.0, true, true, true, 0.0, "dread.next.s0"),
-				("dread.next", 24.0, false, true, true, 0.0, "dread.next.c0"),
-				("dread.next", 24.0, true, false, true, 0.0, "dread.next.i0"),
-				("dread.next", 24.0, true, true, false, 0.0, "dread.next.n0"),
-				("dread.next", 24.0, true, true, true, 6.0, "dread.next.t6"),
-				("dread", 0.0, false, false, false, 0.0, "dread"),
+				("dread.next", "dread.next", null, null),
+				("dread.next", "dread.next.s0", "separation", MermaidValue.FromNumber(0)),
+				("dread.next", "dread.next.c0", "centre", MermaidValue.FromBoolean(false)),
+				("dread.next", "dread.next.i0", "inLine", MermaidValue.FromBoolean(false)),
+				("dread.next", "dread.next.n0", "narrow", MermaidValue.FromBoolean(false)),
+				("dread.next", "dread.next.p0", "pack", MermaidValue.FromBoolean(false)),
+				("dread.next", "dread.next.t6", "trunk", MermaidValue.FromNumber(6)),
+				("dread", "dread", null, null),
 			})
 			{
-				var block = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+				var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
+				if (key is not null && value is not null)
 				{
-					["separation"] = MermaidValue.FromNumber(separation),
-					["centre"] = MermaidValue.FromBoolean(centre),
-					["inLine"] = MermaidValue.FromBoolean(inLine),
-					["narrow"] = MermaidValue.FromBoolean(narrow),
-					["trunk"] = MermaidValue.FromNumber(trunk),
-				});
+					entries[key] = value;
+				}
+
+				var block = MermaidValue.FromEntries(entries);
 				var site = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
 				{
 					["layout"] = MermaidValue.FromString(layout),

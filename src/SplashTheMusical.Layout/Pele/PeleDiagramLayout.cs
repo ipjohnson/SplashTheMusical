@@ -136,6 +136,7 @@ internal static class PeleDiagramLayout
 			Centre = d.Centre,
 			EndsInLine = d.EndsInLine,
 			Narrow = d.Narrow,
+			Pack = d.Pack,
 			ChoosePull = d.ChoosePull,
 			Metrics = m,
 		};
