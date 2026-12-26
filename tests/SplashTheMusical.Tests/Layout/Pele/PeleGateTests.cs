@@ -59,6 +59,7 @@ public class PeleGateTests
 			Centre = true,
 			EndsInLine = true,
 			Narrow = true,
+			Pack = true,
 			Square = true,
 			ChoosePull = true,
 		};
