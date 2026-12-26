@@ -130,11 +130,13 @@ a player repeats it and steps through it, so the figure at the top is set to rep
 
 ### Mockups
 
-A `mockup` is a picture of a screen, written as a tree of HTML-like tags in YAML and styled with a subset of CSS. It has
-named states, data that fills a repeat, components, and built-in components with Material Design 3's names. It draws
-in every look and animates like any diagram.
+A `mockup` is a picture of a screen, written as a tree of tags in YAML or in HTML and styled with a subset of CSS. It
+has named states, data that fills a repeat, components, and built-in components with Material Design 3's names. It
+draws in every look and animates like any diagram.
 
 ![Three states of a Team screen side by side: an empty page with an Invite people button, an Invite people dialog over the list, and the list of three teammates](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/mockup.svg)
+
+In YAML, the key `body` holds the tree, one element to a line:
 
 ```yaml
 mockup
@@ -147,7 +149,21 @@ body:
   - p: Nobody else is here yet. Invite your team to work together.
 ```
 
-Those lines draw a toolbar over a line of text.
+In HTML, the key `html` holds the same tree in place of `body`:
+
+```yaml
+mockup
+canvas: { width: 460 }
+html: |
+  <div class="toolbar">
+    <h2>Team</h2>
+    <div class="spacer"></div>
+    <button class="primary">Invite people</button>
+  </div>
+  <p>Nobody else is here yet. Invite your team to work together.</p>
+```
+
+The two sources draw the same SVG, a toolbar over a line of text.
 [The figure's source](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/readme/sources/team.mockup) adds the
 states, the table and its data.
 
