@@ -2,6 +2,7 @@
 
 [![Main](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml/badge.svg)](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml)
 [![NuGet](https://img.shields.io/nuget/v/SplashTheMusical)](https://www.nuget.org/packages/SplashTheMusical)
+[![npm](https://img.shields.io/npm/v/splash-the-musical)](https://www.npmjs.com/package/splash-the-musical)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/ipjohnson/SplashTheMusical/blob/main/LICENSE)
 
 **Mermaid diagrams without a browser: parsed, drawn and animated in .NET, Dart and TypeScript.**
@@ -37,10 +38,29 @@ string svg = Mermaid.Default.RenderSvg("""
 	""", new RenderOptions { Look = "calm" });
 ```
 
-A host that uses dependency injection registers `IMermaid` with `services.AddSplashTheMusical()`. From a shell, the
-`stm` command does the same work:
+A host that uses dependency injection registers `IMermaid` with `services.AddSplashTheMusical()`.
+
+The npm package is the same code transpiled to TypeScript, with no dependency:
 
 ```bash
+npm install splash-the-musical
+```
+
+```ts
+import { renderSvg } from 'splash-the-musical';
+
+const svg = renderSvg(`
+flowchart LR
+  A[Order placed] --> B{In stock?}
+  B -->|yes| C[Ship]
+  B -->|no| D[Back-order]
+`);
+```
+
+From a shell, the `stm` command does the same work. npm installs it for node 22:
+
+```bash
+npm install --global splash-the-musical-cli
 stm render order.mmd --look calm -o order.svg
 stm render order.mmd -o order.png --scale 2
 ```
@@ -213,8 +233,8 @@ flowchart LR
     B -->|yes| C
 ```
 
-**Show it in a page or an app.** The custom element `<stm-diagram>` and the Flutter widget `StmDiagram` draw a source
-with no .NET and no server. The reader pans, zooms and fits the diagram, plays, pauses and steps its animation, and
+**Show it in a page or an app.** The custom element `<stm-diagram>` of `splash-the-musical-viewer` and the Flutter
+widget `StmDiagram` draw a source with no .NET and no server. The reader pans, zooms and fits the diagram, plays, pauses and steps its animation, and
 drills through an OpenAPI spec. The web viewer also opens and closes a flowchart's groups. Each viewer has an editor
 that colours STM source: a CodeMirror 6 language for the web, which also marks the diagnostics, and `StmSourceEditor`
 for Flutter.
@@ -246,9 +266,12 @@ which `flutter_svg` draws as a browser draws the default output.
 | .NET 10 | `SplashTheMusical.Raster`, the PNG writer | `dotnet add package SplashTheMusical.Raster` |
 | .NET 10 | `SplashTheMusical.IconPacks`, the bundled icons, which keep their own licences | `dotnet add package SplashTheMusical.IconPacks` |
 | .NET 10 | `SplashTheMusical.Layout.Sugiyama`, the layout `sugiyama`, which a host registers itself | `dotnet add package SplashTheMusical.Layout.Sugiyama` |
-| A shell | `stm`, a native AOT build that needs no .NET runtime | `dotnet publish src/SplashTheMusical.Cli` in a clone |
+| A shell | `stm`, as `splash-the-musical-cli` for node 22, or as a native AOT build that needs no runtime | `npm install --global splash-the-musical-cli`, or `dotnet publish src/SplashTheMusical.Cli` in a clone |
 | Dart and Flutter | `splash_the_musical`, the library, `splash_the_musical_viewer`, the widget `StmDiagram`, and `splash_the_musical_icons` | By git at the tag `dart-v<version>` of a release, as [the Dart page](https://ipjohnson.github.io/SplashTheMusical/guide/hosting/dart) shows |
-| TypeScript | `splash-the-musical`, the library, `splash-the-musical-viewer`, the element `<stm-diagram>`, `splash-the-musical-editor`, the CodeMirror editor, and `splash-the-musical-cli`, `stm` for node | Not on npm yet, which [#941](https://github.com/ipjohnson/SplashTheMusical/issues/941) tracks. Each release builds them |
+| TypeScript | `splash-the-musical`, the library | `npm install splash-the-musical` |
+| A web page | `splash-the-musical-viewer`, the element `<stm-diagram>` | `npm install splash-the-musical-viewer` |
+| A web page | `splash-the-musical-editor`, the CodeMirror 6 editor | `npm install splash-the-musical-editor` |
+| TypeScript | `splash-the-musical-icons`, the bundled icons, for node and a web page | `npm install splash-the-musical-icons` |
 
 Every package is MIT licensed, apart from the icons the icon packages hold.
 
