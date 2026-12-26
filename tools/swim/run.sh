@@ -15,16 +15,29 @@
 # The way it builds, type-checks, runs and compares the targets follows tests/rrk/run.sh of InauguralSwim, which
 # THIRD-PARTY-NOTICES.md lists.
 #
+# With the argument Pele it does the same for src/SplashTheMusical.Layout/Pele, the engine of the layout dread.next:
+# tools/swim/pele.swim.json, the probe of tests/SplashTheMusical.Tests/Transpile/Pele, the mains of tools/swim/pele and
+# the lines of tests/SplashTheMusical.Tests/Transpile/pele-probe.txt, in .artifacts/swim-pele.
+#
 #   tools/swim/run.sh                         the InauguralSwim.Tool of .config/dotnet-tools.json
+#   tools/swim/run.sh Pele                    the same for the engine of the layout dread.next
 #   SWIM_ROOT=<folder> tools/swim/run.sh      the checkout of InauguralSwim in that folder, as it is
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 here="$repo/tools/swim"
-main="$here/death-rattle-dazzle"
-config="$here/death-rattle-dazzle.swim.json"
-expected="$repo/tests/SplashTheMusical.Tests/Transpile/layout-probe.txt"
-run="$repo/.artifacts/swim-death-rattle-dazzle"
+engine="${1:-DeathRattleDazzle}"
+name="$(sed -e 's/\([a-z]\)\([A-Z]\)/\1-\2/g' <<< "$engine" | tr '[:upper:]' '[:lower:]')"
+main="$here/$name"
+config="$here/$name.swim.json"
+run="$repo/.artifacts/swim-$name"
+if [[ "$engine" == Pele ]]; then
+	expected="$repo/tests/SplashTheMusical.Tests/Transpile/pele-probe.txt"
+	layout=pele
+else
+	expected="$repo/tests/SplashTheMusical.Tests/Transpile/layout-probe.txt"
+	layout=dread
+fi
 
 case "${STM_REQUIRE_TARGETS:-}" in
 	[Tt][Rr][Uu][Ee]) require=true ;;
@@ -32,7 +45,7 @@ case "${STM_REQUIRE_TARGETS:-}" in
 esac
 
 # check.sh empties the run's folder, installs swim, and runs swim check.
-bash "$here/check.sh" DeathRattleDazzle
+bash "$here/check.sh" "$engine"
 source "$here/swim.sh"
 swim_setup "$run/setup.txt" > /dev/null
 
@@ -44,12 +57,12 @@ if ! swim build --config "$config" > "$run/build-files.txt" 2> "$run/refused.txt
 fi
 echo "swim build wrote $(wc -l < "$run/build-files.txt" | tr -d ' ') files"
 
-grep '^dread ' "$expected" > "$run/dotnet.txt" || true
+grep "^$layout " "$expected" > "$run/dotnet.txt" || true
 if [[ ! -s "$run/dotnet.txt" ]]; then
-	echo "tests/SplashTheMusical.Tests/Transpile/layout-probe.txt has no line of dread. mise run probe writes them." >&2
+	echo "${expected#"$repo/"} has no line of $layout. mise run probe writes them." >&2
 	exit 1
 fi
-echo ".NET: $(wc -l < "$run/dotnet.txt" | tr -d ' ') lines of dread in layout-probe.txt"
+echo ".NET: $(wc -l < "$run/dotnet.txt" | tr -d ' ') lines of $layout in ${expected##*/}"
 
 failed=()
 skipped=()

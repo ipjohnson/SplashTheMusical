@@ -692,8 +692,8 @@ internal static class FlowchartRenderer
 			EndAnimated(svg, animated);
 		}
 
-		// An opaque label box is drawn after every edge line, so no later line crosses it.
-		var labelsLast = style.EdgeLabelBackground is { Opaque: true };
+		// An opaque label box, and a tag, is drawn after every edge line, so no later line crosses it.
+		var labelsLast = style.EdgeLabelBackground is { Opaque: true } or EdgeLabelTag;
 		var named = animation is not null || states is not null || messages is not null || svg.RecordsLayers;
 		foreach (var edge in drawing.Edges)
 		{
@@ -790,7 +790,11 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Class, "label");
 		svg.WriteAttribute(SvgName.DataId, edge.Id);
 		svg.WriteAttribute(SvgName.Transform, Translate(-label.Width / 2, -label.Height / 2));
-		if (style.EdgeLabelBackground is { Html: true } html)
+		if (style.EdgeLabelBackground is EdgeLabelTag tag)
+		{
+			WriteLabelTag(svg, label, tag);
+		}
+		else if (style.EdgeLabelBackground is { Html: true } html)
 		{
 			for (var layer = 0; layer < html.Layers; layer++)
 			{
@@ -833,6 +837,23 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Width, label.Width);
 		svg.WriteAttribute(SvgName.Height, label.Height);
 		svg.WriteAttribute(SvgName.Stroke, "none");
+		svg.EndElement();
+	}
+
+	// A path, which the stylesheets' .edgeLabel rect rules do not match. Its origin is the label's top left corner.
+	private static void WriteLabelTag(SvgWriter svg, FlowchartLabelBox label, EdgeLabelTag tag)
+	{
+		var left = -EdgeLabelTag.PatchX / 2;
+		var top = -EdgeLabelTag.PatchY / 2;
+		var right = label.Width + (EdgeLabelTag.PatchX / 2);
+		var bottom = label.Height + (EdgeLabelTag.PatchY / 2);
+		var r = Math.Min(EdgeLabelTag.Radius, Math.Min(right - left, bottom - top) / 2);
+		svg.StartElement("path");
+		svg.WriteAttribute("class", "labelTag");
+		svg.WriteAttribute("d", $"M{left + r},{top}H{right - r}A{r},{r} 0 0 1 {right},{top + r}V{bottom - r}A{r},{r} 0 0 1 {right - r},{bottom}H{left + r}A{r},{r} 0 0 1 {left},{bottom - r}V{top + r}A{r},{r} 0 0 1 {left + r},{top}Z");
+		Paint(svg, "fill", tag.Fill);
+		Paint(svg, "stroke", tag.Stroke);
+		svg.WriteAttribute("stroke-width", 1);
 		svg.EndElement();
 	}
 

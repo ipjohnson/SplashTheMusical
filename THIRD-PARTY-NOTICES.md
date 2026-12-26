@@ -1414,3 +1414,38 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
+
+## pele, and the layered layout of @mermaid-js/core
+
+`src/SplashTheMusical.Layout/Pele` follows the layered layout of [obsidianmd/pele](https://github.com/obsidianmd/pele)
+1.13.0, `src/layout/layered.ts`, as `@mermaid-js/core` 13.0.0 carries it in `packages/core/src/layout/layered/layered.ts`
+of [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid): the stages `orient`, `rank`, `reduceCrossings`,
+`position`, `sideEnds`, `spread`, `settle`, `snap`, `alignLabels`, `alignPorts`, `straighten`, `pastLabels` and
+`assignTracks`, the item and route building of `layOut`, and mermaid's `pullToHeld`, `groupArranger` and lengths of
+`units.ts`. Each source file names the functions it follows. mermaid's licence is the one under "mermaid" above.
+`tests/SplashTheMusical.Tests/Fixtures/Pele` holds what that package lays out, which `mise run pele-fixture` writes. It
+is test data and is not part of any package.
+
+```
+MIT License
+
+Copyright (c) 2026 kepano
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

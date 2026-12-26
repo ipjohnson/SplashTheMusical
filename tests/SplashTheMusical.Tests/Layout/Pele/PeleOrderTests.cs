@@ -1,0 +1,116 @@
+using SplashTheMusical.Layout.Pele;
+
+namespace SplashTheMusical.Tests.Layout.Pele;
+
+/// <summary>
+/// <see cref="PeleItems"/> and <see cref="PeleOrder"/> against the reference of Fixtures/Pele/flat.txt: the order of
+/// every rank after mermaid 13's crossing reduction, for each call that records it.
+/// </summary>
+public class PeleOrderTests
+{
+	[VerifyTest]
+	public void EveryCallGivesTheReferencesOrder()
+	{
+		var scratch = new PeleScratch();
+		var problems = new List<string>();
+		var compared = 0;
+		foreach (var call in PeleFlatCalls.Read())
+		{
+			if (call.Order is null)
+			{
+				continue;
+			}
+
+			compared++;
+			var g = Order(call.Given, Options(call), scratch);
+			if (g.N != call.Order.Length)
+			{
+				problems.Add($"{call.Name}: {g.N} items, the reference {call.Order.Length}");
+				continue;
+			}
+
+			for (var i = 0; i < g.N; i++)
+			{
+				if (g.Order[i] != call.Order[i])
+				{
+					problems.Add($"{call.Name}: place {i} holds item {g.Order[i]}, the reference {call.Order[i]}");
+					break;
+				}
+			}
+		}
+
+		compared.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{problems.Count} calls differ:\n{string.Join('\n', problems.Take(20))}");
+	}
+
+	[VerifyTest]
+	public void TheFirstOrderFollowsAWalkFromTheTop()
+	{
+		// 0 and 1 above 2 and 3, joined 0 to 3 and 1 to 2. The walk from 0 reaches 3 first, so 3 stands under 0.
+		var level = new PeleLevel(4, 2);
+		Join(level, 0, 0, 3);
+		Join(level, 1, 1, 2);
+
+		var g = Order(level, new PeleOptions(), new PeleScratch());
+
+		g.Declared.Should().Be(0);
+		VerifyEquivalent(g.Order[..4], new[] { 0, 1, 3, 2 });
+	}
+
+	[VerifyTest]
+	public void AnEdgeOverThreeRanksGetsABendInEachRankItPasses()
+	{
+		var level = new PeleLevel(4, 4);
+		Join(level, 0, 0, 1);
+		Join(level, 1, 1, 2);
+		Join(level, 2, 2, 3);
+		Join(level, 3, 0, 3);
+
+		var g = Order(level, new PeleOptions(), new PeleScratch());
+
+		g.N.Should().Be(6);
+		g.Segments.Should().Be(6);
+		g.Kind[4].Should().Be(PeleKind.Bend);
+		g.Rank[4].Should().Be(1);
+		g.Rank[5].Should().Be(2);
+	}
+
+	[VerifyTest]
+	public void CrossedCountsThePairsOutOfOrderEitherWay()
+	{
+		var few = new[] { 3, 1, 2, 0 };
+		var many = new int[40];
+		for (var i = 0; i < many.Length; i++)
+		{
+			many[i] = many.Length - 1 - i;
+		}
+
+		PeleOrder.Crossed(few, few.Length, 4, new int[16]).Should().Be(5);
+		PeleOrder.Crossed(many, many.Length, 40, new int[128]).Should().Be(40 * 39 / 2);
+	}
+
+	internal static PeleOptions Options(PeleFlatCall call) => call.Options;
+
+	internal static PeleGraph Order(PeleLevel level, PeleOptions options, PeleScratch scratch)
+	{
+		var step = PeleRanks.Step(level, scratch);
+		PeleCycles.Run(level, scratch);
+		PeleRanks.Run(level, scratch, step);
+		PeleItems.Build(level, options, scratch, step);
+		var g = scratch.Graph;
+		if (g.Segments > 0 && g.MaxRank > 0)
+		{
+			scratch.Order.Run(level, g);
+			PeleItems.SetPositions(g);
+		}
+
+		PeleItems.SortNeighbours(scratch, g);
+		return g;
+	}
+
+	private static void Join(PeleLevel level, int edge, int tail, int head)
+	{
+		level.EdgeTail[edge] = tail;
+		level.EdgeHead[edge] = head;
+	}
+}

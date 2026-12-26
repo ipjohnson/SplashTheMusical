@@ -223,6 +223,12 @@ needs it, so it is on no other job's path. On a developer's Mac on 2026-12-17 th
 swim, 1 for `swim check`, 0.6 for `swim build`, and 0.4 for tsc and the three targets. Since 2026-12-21 it restores the
 tool from NuGet in place of the build of swim.
 
+## The swim-pele job
+
+The `swim-pele` job runs `tools/swim/run.sh Pele`, which does for `src/SplashTheMusical.Layout/Pele`, the engine of
+`layout: dread.next`, what the job above does for DeathRattleDazzle. It runs on Linux after the gate, and no job needs
+it.
+
 ## The swim-mockup job
 
 The `swim-mockup` job runs `tools/swim/mockup.sh`, which installs InauguralSwim.Tool, runs `swim check` on

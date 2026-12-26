@@ -68,6 +68,9 @@ internal sealed partial class FlowchartElk
 
 		public bool HasOffset { get; set; }
 
+		/// <summary>Whether a host's <see cref="ILayoutEngine"/> placed the routes, so a route already ends on the node's box where the engine chose.</summary>
+		public bool Placed { get; set; }
+
 		public double PosX { get; set; }
 
 		public double PosY { get; set; }
@@ -144,6 +147,12 @@ internal sealed partial class FlowchartElk
 	public static FlowchartDrawing DrawPlaced(ElkGraph graph, ElkResult result, FlowchartDagre painter)
 	{
 		var output = new Output(graph, result);
+		// The dictionary's own enumerator, because its Values is an object a render would allocate.
+		foreach (var vertex in output.Vertices)
+		{
+			vertex.Value.Placed = true;
+		}
+
 		MarkUnplaced(graph);
 		ApplyNodePositions(graph.Root.Children ?? [], output, 0, 0);
 		ApplyEdgeLayout(output, straightenEdges: false, placed: true);
@@ -801,8 +810,27 @@ internal sealed partial class FlowchartElk
 			return null;
 		}
 
-		var found = geometry.IntersectFrom(new ShapePoint(node.Node.X, node.Node.Y), new ShapePoint(point.X, point.Y));
+		var center = new ShapePoint(node.Node.X, node.Node.Y);
+		var found = geometry.IntersectFrom(center, new ShapePoint(point.X, point.Y));
+
+		// A shape's rule may answer with a place off the line from the centre to the point: mermaid's cylinder reads a
+		// hit on its side as one on its rim when a rounding error leaves the hit just inside the side, and moves it by
+		// the rim's height. A host's engine chose where the route ends, so the route then ends on the box, on that line.
+		if (node.Placed && OffLine(center, point, found))
+		{
+			found = ShapeIntersect.RectPoint(center, geometry.Width, geometry.Height, new ShapePoint(point.X, point.Y));
+		}
+
 		return new PathPoint(found.X, found.Y);
+	}
+
+	// Whether `found` lies more than 1 from the line through `center` and `point`.
+	private static bool OffLine(ShapePoint center, PathPoint point, ShapePoint found)
+	{
+		var dx = point.X - center.X;
+		var dy = point.Y - center.Y;
+		var length = Math.Sqrt((dx * dx) + (dy * dy));
+		return length > 0 && Math.Abs((dx * (found.Y - center.Y)) - (dy * (found.X - center.X))) / length > 1;
 	}
 
 	/// <summary><c>tryNodeIntersect</c>: the shape's intersect, unless it lands on the wrong side or on the outside point.</summary>
