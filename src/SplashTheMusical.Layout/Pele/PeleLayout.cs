@@ -32,25 +32,37 @@ internal static class PeleLayout
 		var inLine = options.EndsInLine && !options.OrderOnly;
 		var narrow = options.Narrow && !options.OrderOnly;
 		var choosePull = options.ChoosePull && !options.OrderOnly;
-		if (!centre && !inLine && !narrow && !choosePull)
+		var choice = centre || inLine || narrow || choosePull;
+		if (!Order(level, options, scratch, choice))
 		{
-			RunOnce(level, options, scratch, false, false, 0, true);
+			return;
+		}
+
+		if (options.OrderOnly)
+		{
+			OrderOnly(level, options, scratch, scratch.Graph);
+			return;
+		}
+
+		if (!choice)
+		{
+			Place(level, options, scratch, false, false, 0, true, false);
 			return;
 		}
 
 		// The layout writes the offsets of the ends that are not held, so each layout starts from the given ones.
 		var m = level.EdgeCount;
-		var tailOffset = new double[m];
-		var headOffset = new double[m];
+		var tailOffset = scratch.Arena.Doubles(m);
+		var headOffset = scratch.Arena.Doubles(m);
 		Array.Copy(level.EdgeTailOffset, tailOffset, m);
 		Array.Copy(level.EdgeHeadOffset, headOffset, m);
 		var best = Choose(level, options, scratch, tailOffset, headOffset, true);
 		if (choosePull && scratch.Lines.Pulls)
 		{
-			best ??= new PeleLevelResult(level);
+			best ??= new PeleLevelResult(level, scratch.Arena);
 			Array.Copy(tailOffset, level.EdgeTailOffset, m);
 			Array.Copy(headOffset, level.EdgeHeadOffset, m);
-			var plain = Choose(level, options, scratch, tailOffset, headOffset, false) ?? new PeleLevelResult(level);
+			var plain = Choose(level, options, scratch, tailOffset, headOffset, false) ?? new PeleLevelResult(level, scratch.Arena);
 			if (plain.Straight > best.Straight || (plain.Straight == best.Straight && plain.Area < best.Area))
 			{
 				best = plain;
@@ -67,7 +79,7 @@ internal static class PeleLayout
 		var centre = options.Centre;
 		var inLine = options.EndsInLine;
 		var m = level.EdgeCount;
-		var centred = RunOnce(level, options, scratch, centre, inLine, 0, pull);
+		var centred = Place(level, options, scratch, centre, inLine, 0, pull, true);
 		var settled = inLine && scratch.Ends.InLineMoved;
 		var sides = 0;
 		for (var side = 1; options.Narrow && side <= 4; side++)
@@ -83,27 +95,27 @@ internal static class PeleLayout
 			return null;
 		}
 
-		var best = new PeleLevelResult(level);
+		var best = new PeleLevelResult(level, scratch.Arena);
 		if (settled)
 		{
 			Array.Copy(tailOffset, level.EdgeTailOffset, m);
 			Array.Copy(headOffset, level.EdgeHeadOffset, m);
-			centred |= RunOnce(level, options, scratch, centre, false, 0, pull);
-			best = Better(level, best);
+			centred |= Place(level, options, scratch, centre, false, 0, pull, true);
+			best = Better(level, best, scratch.Arena);
 		}
 
 		if (centred)
 		{
 			Array.Copy(tailOffset, level.EdgeTailOffset, m);
 			Array.Copy(headOffset, level.EdgeHeadOffset, m);
-			RunOnce(level, options, scratch, false, inLine, 0, pull);
-			best = Better(level, best);
+			Place(level, options, scratch, false, inLine, 0, pull, true);
+			best = Better(level, best, scratch.Arena);
 			if (inLine && scratch.Ends.InLineMoved)
 			{
 				Array.Copy(tailOffset, level.EdgeTailOffset, m);
 				Array.Copy(headOffset, level.EdgeHeadOffset, m);
-				RunOnce(level, options, scratch, false, false, 0, pull);
-				best = Better(level, best);
+				Place(level, options, scratch, false, false, 0, pull, true);
+				best = Better(level, best, scratch.Arena);
 			}
 		}
 
@@ -120,10 +132,10 @@ internal static class PeleLayout
 
 			Array.Copy(tailOffset, level.EdgeTailOffset, m);
 			Array.Copy(headOffset, level.EdgeHeadOffset, m);
-			RunOnce(level, options, scratch, false, inLine, side, pull);
+			Place(level, options, scratch, false, inLine, side, pull, true);
 			if (Straight(level) >= straight && level.Width * level.Height <= MuchNarrower * room)
 			{
-				best = Better(level, best);
+				best = Better(level, best, scratch.Arena);
 			}
 		}
 
@@ -152,15 +164,16 @@ internal static class PeleLayout
 
 	// The layout just written into the level when it has more straight edges than `best`, or as many in less room,
 	// and `best` otherwise.
-	private static PeleLevelResult Better(PeleLevel level, PeleLevelResult best)
+	private static PeleLevelResult Better(PeleLevel level, PeleLevelResult best, PeleArena arena)
 	{
 		var straight = Straight(level);
-		return straight > best.Straight || (straight == best.Straight && level.Width * level.Height < best.Area) ? new PeleLevelResult(level) : best;
+		return straight > best.Straight || (straight == best.Straight && level.Width * level.Height < best.Area) ? new PeleLevelResult(level, arena) : best;
 	}
 
-	// Lays out the level once, with the parents centred when `centre` and the ends of a side settled in line when
-	// `inLine`. True when centring moved an item.
-	private static bool RunOnce(PeleLevel level, PeleOptions options, PeleScratch scratch, bool centre, bool inLine, int oneSided, bool pull)
+	// The stages whose answer does not depend on our rules: cycles, ranks, items and order. They leave the level's
+	// graph in the scratch. With `keep`, what the later stages write over is kept, so that each of the layouts a
+	// level's choice tries starts from it. False for a level with nothing to place, which is then done.
+	private static bool Order(PeleLevel level, PeleOptions options, PeleScratch scratch, bool keep)
 	{
 		var real = level.NodeCount;
 		var m = level.EdgeCount;
@@ -168,8 +181,6 @@ internal static class PeleLayout
 		level.Height = 0;
 		scratch.Graph.Crossings = 0;
 		scratch.Graph.Declared = 0;
-		scratch.Ends.InLineMoved = false;
-		scratch.Places.OneSided = oneSided;
 		scratch.Order.Check = scratch.Check;
 		scratch.Check?.Now();
 		Array.Clear(level.EdgePointStart, 0, m + 1);
@@ -196,6 +207,7 @@ internal static class PeleLayout
 		g.EdgeCount = m;
 		if (g.Segments > 0 && g.MaxRank > 0)
 		{
+			scratch.Order.Keys = options.KeepOrder ? level.NodeKey : null;
 			scratch.Order.Run(level, g);
 			PeleItems.SetPositions(g);
 		}
@@ -209,10 +221,36 @@ internal static class PeleLayout
 
 		// The order is final: from here on the neighbour lists are read left to right.
 		PeleItems.SortNeighbours(scratch, g);
-		if (options.OrderOnly)
+		if (keep)
 		{
-			OrderOnly(level, options, scratch, g);
-			return false;
+			// The end stage writes the offsets of the ends, and packing moves the parts of a rank.
+			scratch.KeptOrder = PeleScratch.Ints(scratch.KeptOrder, g.N);
+			scratch.KeptFromOffset = PeleScratch.Doubles(scratch.KeptFromOffset, g.Segments);
+			scratch.KeptToOffset = PeleScratch.Doubles(scratch.KeptToOffset, g.Segments);
+			Array.Copy(g.Order, scratch.KeptOrder, g.N);
+			Array.Copy(g.FromOffset, scratch.KeptFromOffset, g.Segments);
+			Array.Copy(g.ToOffset, scratch.KeptToOffset, g.Segments);
+		}
+
+		return true;
+	}
+
+	// Places the ordered level and routes its edges, with the parents centred when `centre` and the ends of a side
+	// settled in line when `inLine`. With `kept` it starts from what `Order` kept. True when centring moved an item.
+	private static bool Place(PeleLevel level, PeleOptions options, PeleScratch scratch, bool centre, bool inLine, int oneSided, bool pull, bool kept)
+	{
+		var g = scratch.Graph;
+		level.Width = 0;
+		level.Height = 0;
+		scratch.Ends.InLineMoved = false;
+		scratch.Places.OneSided = oneSided;
+		Array.Clear(level.EdgePointStart, 0, level.EdgeCount + 1);
+		if (kept)
+		{
+			Array.Copy(scratch.KeptOrder, g.Order, g.N);
+			Array.Copy(scratch.KeptFromOffset, g.FromOffset, g.Segments);
+			Array.Copy(scratch.KeptToOffset, g.ToOffset, g.Segments);
+			PeleItems.SetPositions(g);
 		}
 
 		if (g.HasEnds)
@@ -222,6 +260,10 @@ internal static class PeleLayout
 
 		var xs = scratch.Places.Run(g, options);
 		var moved = centre && scratch.Places.Centre(g, xs);
+		if (moved)
+		{
+			scratch.Places.Repack(g, xs);
+		}
 
 		if (pull)
 		{

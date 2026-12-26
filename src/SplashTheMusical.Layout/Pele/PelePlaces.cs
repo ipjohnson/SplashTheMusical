@@ -3,13 +3,17 @@ namespace SplashTheMusical.Layout.Pele;
 /// <summary>
 /// The place stage: gives every item its place across the flow. It makes four placements, each lining an item up with
 /// its median neighbour above or below, from the left or from the right, and packing the lines of items as close as
-/// their rooms allow. An item's place is the mean of the two middle ones of its four.
+/// their rooms allow. An item's place is the mean of the two middle ones of its four. With
+/// <see cref="PeleOptions.Pack"/> the parts of a level that no edge joins are each placed alone and then set against
+/// each other's outlines, <see cref="Pack"/>.
 /// </summary>
 /// <remarks>
 /// It follows <c>position</c> and <c>halfRoom</c> of <c>layered.ts</c> in <c>@mermaid-js/core</c> 13.0.0, MIT, which is
 /// the method of Brandes and Köpf, "Fast and simple horizontal coordinate assignment", Graph Drawing 2001, LNCS 2265.
 /// The offset of an item from the root of its line, so that edges in line meet where they end on their nodes, is pele's.
-/// It reads the neighbour lists in the order <see cref="PeleItems.SortNeighbours"/> leaves them.
+/// It reads the neighbour lists in the order <see cref="PeleItems.SortNeighbours"/> leaves them. Placing the parts
+/// alone and packing them is our own. Setting one part against the outline of another, rank by rank, is how Reingold
+/// and Tilford, "Tidier drawings of trees", IEEE Transactions on Software Engineering 7(2), 1981, set subtrees.
 /// </remarks>
 internal sealed class PelePlaces
 {
@@ -47,6 +51,29 @@ internal sealed class PelePlaces
 	private double[] _places = [];
 	private double[] _lo = [];
 	private double[] _hi = [];
+	// What a part may add to the width of a level and still count as adding nothing.
+	private const double Free = 1;
+
+	private int[] _part = [];
+	private int[] _link = [];
+	private int[] _partStamp = [];
+	private int[] _partSeen = [];
+	private int _stamp;
+	private int _packed;
+	private int _largest;
+	private double[] _partLo = [];
+	private double[] _partHi = [];
+	private double[] _partShift = [];
+	private double[] _packShift = [];
+	private byte[] _packSide = [];
+	private int[] _partTop = [];
+	private int[] _partBottom = [];
+	private int[] _partAt = [];
+	private double[] _outLeft = [];
+	private double[] _outRight = [];
+	private double[] _profLeft = [];
+	private double[] _profRight = [];
+	private int[] _spare = [];
 	private readonly double[] _widths = new double[4];
 	private readonly double[] _mins = new double[4];
 	private readonly double[] _maxs = new double[4];
@@ -94,10 +121,17 @@ internal sealed class PelePlaces
 		}
 
 		Conflicts(g);
+		_packed = 1;
+		var parts = options.Pack && !options.KeepOrder && !g.HasGroups ? Parts(g) : 1;
 		for (var variant = 0; variant < 4; variant++)
 		{
 			var result = variant == 0 ? _first : variant == 1 ? _second : variant == 2 ? _third : _fourth;
-			Place(g, variant < 2, (variant & 1) == 1, result);
+			Place(g, variant < 2, (variant & 1) == 1, result, parts);
+		}
+
+		if (parts > 1)
+		{
+			return Packed(g, parts);
 		}
 
 		var narrowest = 0;
@@ -154,6 +188,397 @@ internal sealed class PelePlaces
 			return _places;
 		}
 
+		Balance(n);
+		var left = double.PositiveInfinity;
+		var right = double.NegativeInfinity;
+		for (var i = 0; i < n; i++)
+		{
+			left = Math.Min(left, _places[i] - g.Left[i]);
+			right = Math.Max(right, _places[i] + g.Right[i]);
+		}
+
+		BalancedWidth = n > 0 ? right - left : 0;
+		return _places;
+	}
+
+	// Numbers the parts of the level that no segment joins in _part, in the order the order stage left them: by rank,
+	// and from the left in a rank. Gives how many there are, or 1 for a level with a port, whose places along the
+	// border the level above has a say in.
+	private int Parts(PeleGraph g)
+	{
+		var n = g.N;
+		_part = PeleScratch.Ints(_part, n);
+		_link = PeleScratch.Ints(_link, n);
+		for (var i = 0; i < n; i++)
+		{
+			if (g.Kind[i] == PeleKind.StartPort || g.Kind[i] == PeleKind.EndPort)
+			{
+				return 1;
+			}
+
+			_link[i] = i;
+		}
+
+		for (var e = 0; e < g.Segments; e++)
+		{
+			var a = Find(g.From[e]);
+			var b = Find(g.To[e]);
+			if (a < b)
+			{
+				_link[b] = a;
+			}
+			else if (b < a)
+			{
+				_link[a] = b;
+			}
+		}
+
+		for (var i = 0; i < n; i++)
+		{
+			_part[i] = -1;
+		}
+
+		var count = 0;
+		for (var at = 0; at < n; at++)
+		{
+			var first = Find(g.Order[at]);
+			if (_part[first] < 0)
+			{
+				_part[first] = count++;
+			}
+		}
+
+		for (var i = 0; i < n; i++)
+		{
+			_part[i] = _part[Find(i)];
+		}
+
+		_partStamp = PeleScratch.Ints(_partStamp, count);
+		_partSeen = PeleScratch.Ints(_partSeen, count);
+		Array.Clear(_partStamp, 0, count);
+		_stamp = 0;
+		return count;
+	}
+
+	private int Find(int i)
+	{
+		while (_link[i] != i)
+		{
+			_link[i] = _link[_link[i]];
+			i = _link[i];
+		}
+
+		return i;
+	}
+
+	// The places of a level of several parts. Each part's four layouts are brought into line with its narrowest, as
+	// Run does for a whole level, and the parts are then packed.
+	private double[] Packed(PeleGraph g, int parts)
+	{
+		var n = g.N;
+		_partLo = PeleScratch.Doubles(_partLo, 4 * parts);
+		_partHi = PeleScratch.Doubles(_partHi, 4 * parts);
+		_partShift = PeleScratch.Doubles(_partShift, 4 * parts);
+		for (var k = 0; k < 4 * parts; k++)
+		{
+			_partLo[k] = double.PositiveInfinity;
+			_partHi[k] = double.NegativeInfinity;
+		}
+
+		for (var k = 0; k < 4; k++)
+		{
+			var placed = k == 0 ? _first : k == 1 ? _second : k == 2 ? _third : _fourth;
+			for (var i = 0; i < n; i++)
+			{
+				var at = (4 * _part[i]) + k;
+				_partLo[at] = Math.Min(_partLo[at], placed[i] - g.Left[i]);
+				_partHi[at] = Math.Max(_partHi[at], placed[i] + g.Right[i]);
+			}
+		}
+
+		for (var part = 0; part < parts; part++)
+		{
+			var narrowest = 0;
+			for (var k = 1; k < 4; k++)
+			{
+				if (_partHi[(4 * part) + k] - _partLo[(4 * part) + k] < _partHi[(4 * part) + narrowest] - _partLo[(4 * part) + narrowest])
+				{
+					narrowest = k;
+				}
+			}
+
+			for (var k = 0; k < 4; k++)
+			{
+				_partShift[(4 * part) + k] = (k & 1) == 0
+					? _partLo[(4 * part) + narrowest] - _partLo[(4 * part) + k]
+					: _partHi[(4 * part) + narrowest] - _partHi[(4 * part) + k];
+			}
+		}
+
+		for (var k = 0; k < 4; k++)
+		{
+			var placed = k == 0 ? _first : k == 1 ? _second : k == 2 ? _third : _fourth;
+			for (var i = 0; i < n; i++)
+			{
+				placed[i] += _partShift[(4 * _part[i]) + k];
+			}
+
+			if (OneSided != k + 1)
+			{
+				Array.Copy(placed, _places, n);
+				_widths[k] = Pack(g, _places, parts, false);
+			}
+		}
+
+		if (OneSided > 0)
+		{
+			var placed = OneSided == 1 ? _first : OneSided == 2 ? _second : OneSided == 3 ? _third : _fourth;
+			Array.Copy(placed, _places, n);
+			_widths[OneSided - 1] = Pack(g, _places, parts, true);
+			return _places;
+		}
+
+		Balance(n);
+		BalancedWidth = Pack(g, _places, parts, true);
+		return _places;
+	}
+
+	/// <summary>
+	/// Sets the parts of a level against each other and gives the width they take. The part that takes the most room
+	/// stays where it is. Each other part is moved across the flow until it meets what is placed, where the ranks they
+	/// share allow, so a part of few ranks may stand in a hollow of a larger one. A part keeps the side of the largest
+	/// that the order stage gave it, unless it widens the level there and adds nothing to it on the other side. The
+	/// parts of each side then stand in the order they had from left to right. With <paramref name="apply"/> the
+	/// places move and each rank's order follows them.
+	/// </summary>
+	private double Pack(PeleGraph g, double[] xs, int parts, bool apply)
+	{
+		Outline(g, xs, parts);
+		var largest = 0;
+		var most = -1.0;
+		for (var part = 0; part < parts; part++)
+		{
+			var room = (PartRight(part) - PartLeft(part)) * (_partBottom[part] - _partTop[part] + 1);
+			if (room > most)
+			{
+				most = room;
+				largest = part;
+			}
+		}
+
+		// The first round finds the side of each part: after the largest come the parts to its right, nearest first,
+		// and then those to its left, nearest first.
+		var ranks = g.MaxRank + 1;
+		_packSide = PeleScratch.Bytes(_packSide, parts);
+		ClearOutline(ranks);
+		var left = PartLeft(largest);
+		var right = PartRight(largest);
+		Take(largest, 0);
+		for (var step = 1; step < parts; step++)
+		{
+			var part = step < parts - largest ? largest + step : parts - 1 - step;
+			var toRight = Meet(part, false, left);
+			var toLeft = Meet(part, true, left);
+			var widthRight = Math.Max(right, PartRight(part) + toRight) - Math.Min(left, PartLeft(part) + toRight);
+			var widthLeft = Math.Max(right, PartRight(part) + toLeft) - Math.Min(left, PartLeft(part) + toLeft);
+			var width = right - left;
+			var onLeft = part > largest
+				? widthRight > width + Free && widthLeft <= width + Free
+				: !(widthLeft > width + Free && widthRight <= width + Free);
+			var shift = onLeft ? toLeft : toRight;
+			_packSide[part] = onLeft ? (byte)1 : (byte)0;
+			left = Math.Min(left, PartLeft(part) + shift);
+			right = Math.Max(right, PartRight(part) + shift);
+			Take(part, shift);
+		}
+
+		var taken = Set(g, parts, largest);
+		if (apply)
+		{
+			_packed = parts;
+			_largest = largest;
+			Move(g, xs);
+		}
+
+		return taken;
+	}
+
+	/// <summary>
+	/// Sets the parts against each other again, each on the side the last <see cref="Run"/> gave it, after
+	/// <see cref="Centre"/> moved items of <paramref name="xs"/>. It does nothing for a level that was not packed.
+	/// </summary>
+	public void Repack(PeleGraph g, double[] xs)
+	{
+		if (_packed <= 1)
+		{
+			return;
+		}
+
+		Outline(g, xs, _packed);
+		Set(g, _packed, _largest);
+		Move(g, xs);
+	}
+
+	// The outline of each part at `xs`: its first and last rank, and for each rank between them how far its items and
+	// their share of the gaps beside them reach to the left and to the right.
+	private void Outline(PeleGraph g, double[] xs, int parts)
+	{
+		var n = g.N;
+		var ranks = g.MaxRank + 1;
+		_partTop = PeleScratch.Ints(_partTop, parts);
+		_partBottom = PeleScratch.Ints(_partBottom, parts);
+		_partAt = PeleScratch.Ints(_partAt, parts + 1);
+		_packShift = PeleScratch.Doubles(_packShift, parts);
+		_profLeft = PeleScratch.Doubles(_profLeft, ranks);
+		_profRight = PeleScratch.Doubles(_profRight, ranks);
+		for (var part = 0; part < parts; part++)
+		{
+			_partTop[part] = ranks;
+			_partBottom[part] = -1;
+		}
+
+		for (var i = 0; i < n; i++)
+		{
+			_partTop[_part[i]] = Math.Min(_partTop[_part[i]], g.Rank[i]);
+			_partBottom[_part[i]] = Math.Max(_partBottom[_part[i]], g.Rank[i]);
+		}
+
+		// A part has an item in every rank from its first to its last, so its outline has a row for each.
+		_partAt[0] = 0;
+		for (var part = 0; part < parts; part++)
+		{
+			_partAt[part + 1] = _partAt[part] + _partBottom[part] - _partTop[part] + 1;
+		}
+
+		var rows = _partAt[parts];
+		_outLeft = PeleScratch.Doubles(_outLeft, rows);
+		_outRight = PeleScratch.Doubles(_outRight, rows);
+		for (var row = 0; row < rows; row++)
+		{
+			_outLeft[row] = double.PositiveInfinity;
+			_outRight[row] = double.NegativeInfinity;
+		}
+
+		for (var i = 0; i < n; i++)
+		{
+			var row = _partAt[_part[i]] + g.Rank[i] - _partTop[_part[i]];
+			_outLeft[row] = Math.Min(_outLeft[row], xs[i] - _gapLeft[i]);
+			_outRight[row] = Math.Max(_outRight[row], xs[i] + _gapRight[i]);
+		}
+	}
+
+	// Sets each part on its side of the largest, in the parts' order from left to right: on the right the first is
+	// nearest the largest, and on the left the last. Gives the width they take, and how far each moves in _packShift.
+	private double Set(PeleGraph g, int parts, int largest)
+	{
+		ClearOutline(g.MaxRank + 1);
+		var left = PartLeft(largest);
+		var right = PartRight(largest);
+		Take(largest, 0);
+		_packShift[largest] = 0;
+		for (var step = 0; step < 2 * parts; step++)
+		{
+			var onLeft = step >= parts;
+			var part = onLeft ? (2 * parts) - 1 - step : step;
+			if (part == largest || (_packSide[part] == 1) != onLeft)
+			{
+				continue;
+			}
+
+			var shift = Meet(part, onLeft, left);
+			_packShift[part] = shift;
+			left = Math.Min(left, PartLeft(part) + shift);
+			right = Math.Max(right, PartRight(part) + shift);
+			Take(part, shift);
+		}
+
+		return right - left;
+	}
+
+	// Moves each item as far as its part moved, and puts each rank in the order of the places.
+	private void Move(PeleGraph g, double[] xs)
+	{
+		var n = g.N;
+		for (var i = 0; i < n; i++)
+		{
+			xs[i] += _packShift[_part[i]];
+		}
+
+		_spare = PeleScratch.Ints(_spare, n);
+		for (var r = 0; r <= g.MaxRank; r++)
+		{
+			PeleSort.StableByKey(g.Order, g.LayerStart[r], g.LayerStart[r + 1], xs, _spare);
+		}
+
+		PeleItems.SetPositions(g);
+	}
+
+	private double PartLeft(int part)
+	{
+		var least = double.PositiveInfinity;
+		for (var row = _partAt[part]; row < _partAt[part + 1]; row++)
+		{
+			least = Math.Min(least, _outLeft[row]);
+		}
+
+		return least;
+	}
+
+	private double PartRight(int part)
+	{
+		var most = double.NegativeInfinity;
+		for (var row = _partAt[part]; row < _partAt[part + 1]; row++)
+		{
+			most = Math.Max(most, _outRight[row]);
+		}
+
+		return most;
+	}
+
+	private void ClearOutline(int ranks)
+	{
+		for (var r = 0; r < ranks; r++)
+		{
+			_profLeft[r] = double.PositiveInfinity;
+			_profRight[r] = double.NegativeInfinity;
+		}
+	}
+
+	// How far a part moves to meet what is placed, from its left when `onLeft` and from its right otherwise. A part
+	// that shares no rank with what is placed starts where the level starts, at `levelLeft`.
+	private double Meet(int part, bool onLeft, double levelLeft)
+	{
+		var shift = onLeft ? double.PositiveInfinity : double.NegativeInfinity;
+		var shares = false;
+		for (var r = _partTop[part]; r <= _partBottom[part]; r++)
+		{
+			if (_profRight[r] == double.NegativeInfinity)
+			{
+				continue;
+			}
+
+			shares = true;
+			var row = _partAt[part] + r - _partTop[part];
+			shift = onLeft ? Math.Min(shift, _profLeft[r] - _outRight[row]) : Math.Max(shift, _profRight[r] - _outLeft[row]);
+		}
+
+		return shares ? shift : levelLeft - PartLeft(part);
+	}
+
+	// Adds a part, moved by `shift`, to the outline of what is placed.
+	private void Take(int part, double shift)
+	{
+		for (var r = _partTop[part]; r <= _partBottom[part]; r++)
+		{
+			var row = _partAt[part] + r - _partTop[part];
+			_profLeft[r] = Math.Min(_profLeft[r], _outLeft[row] + shift);
+			_profRight[r] = Math.Max(_profRight[r], _outRight[row] + shift);
+		}
+	}
+
+	// The mean of the two middle ones of each item's four places.
+	private void Balance(int n)
+	{
 		for (var i = 0; i < n; i++)
 		{
 			var a = _first[i];
@@ -194,17 +619,6 @@ internal sealed class PelePlaces
 
 			_places[i] = (b + c) / 2;
 		}
-
-		var left = double.PositiveInfinity;
-		var right = double.NegativeInfinity;
-		for (var i = 0; i < n; i++)
-		{
-			left = Math.Min(left, _places[i] - g.Left[i]);
-			right = Math.Max(right, _places[i] + g.Right[i]);
-		}
-
-		BalancedWidth = n > 0 ? right - left : 0;
-		return _places;
 	}
 
 	/// <summary>
@@ -357,7 +771,7 @@ internal sealed class PelePlaces
 
 	private static bool Passing(int kind) => kind == PeleKind.Bend || kind == PeleKind.Label;
 
-	private void Place(PeleGraph g, bool up, bool right, double[] result)
+	private void Place(PeleGraph g, bool up, bool right, double[] result, int parts)
 	{
 		var n = g.N;
 		var maxRank = g.MaxRank;
@@ -392,6 +806,7 @@ internal sealed class PelePlaces
 			var adjacent = up ? r - 1 : r + 1;
 			var adjacentLast = adjacent >= 0 && adjacent <= maxRank ? layerStart[adjacent + 1] - layerStart[adjacent] - 1 : 0;
 			var prevIdx = -1;
+			_stamp++;
 			for (var i = right ? end - 1 : s; right ? i >= s : i < end; i += right ? -1 : 1)
 			{
 				var v = order[i];
@@ -400,6 +815,12 @@ internal sealed class PelePlaces
 				if (d == 0)
 				{
 					continue;
+				}
+
+				// Each part counts for itself how far its lines have reached, since no line of one crosses another's.
+				if (parts > 1)
+				{
+					prevIdx = _partStamp[_part[v]] == _stamp ? _partSeen[_part[v]] : -1;
 				}
 
 				var lo = from + ((d - 1) >> 1);
@@ -423,6 +844,12 @@ internal sealed class PelePlaces
 						prevIdx = idx;
 					}
 				}
+
+				if (parts > 1)
+				{
+					_partStamp[_part[v]] = _stamp;
+					_partSeen[_part[v]] = prevIdx;
+				}
 			}
 		}
 
@@ -431,11 +858,26 @@ internal sealed class PelePlaces
 		{
 			var s = layerStart[r];
 			var end = layerStart[r + 1];
-			for (var i = s + 1; i < end; i++)
+			_stamp++;
+			for (var i = parts > 1 ? s : s + 1; i < end; i++)
 			{
-				var a = right ? order[i] : order[i - 1];
-				var b = right ? order[i - 1] : order[i];
-				var sep = _gapRight[order[i - 1]] + _gapLeft[order[i]];
+				// A part keeps its items apart from each other and takes no account of another part's.
+				var before = i > s ? order[i - 1] : -1;
+				if (parts > 1)
+				{
+					var part = _part[order[i]];
+					before = _partStamp[part] == _stamp ? _partSeen[part] : -1;
+					_partStamp[part] = _stamp;
+					_partSeen[part] = order[i];
+					if (before < 0)
+					{
+						continue;
+					}
+				}
+
+				var a = right ? order[i] : before;
+				var b = right ? before : order[i];
+				var sep = _gapRight[before] + _gapLeft[order[i]];
 				_edgeFrom[blockEdges] = root[a];
 				_edgeTo[blockEdges] = root[b];
 				_edgeWidth[blockEdges] = right ? sep - shift[a] + shift[b] : sep + shift[a] - shift[b];
@@ -520,5 +962,7 @@ internal sealed class PelePlaces
 		+ _edgeFrom.Length + _edgeTo.Length + _edgeWidth.Length + _inDegree.Length + _outStart.Length
 		+ _outEdges.Length + _fill.Length + _topo.Length + _x.Length + _first.Length + _second.Length
 		+ _third.Length + _fourth.Length + _places.Length + _lo.Length + _hi.Length + _widths.Length
-		+ _mins.Length + _maxs.Length;
+		+ _mins.Length + _maxs.Length + _part.Length + _link.Length + _partStamp.Length + _partSeen.Length
+		+ _partLo.Length + _partHi.Length + _partShift.Length + _packShift.Length + _packSide.Length + _partTop.Length + _partBottom.Length
+		+ _partAt.Length + _outLeft.Length + _outRight.Length + _profLeft.Length + _profRight.Length + _spare.Length;
 }

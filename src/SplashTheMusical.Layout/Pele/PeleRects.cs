@@ -3,12 +3,15 @@ namespace SplashTheMusical.Layout.Pele;
 /// <summary>A list of boxes, each by its left, top, right and bottom.</summary>
 internal sealed class PeleRects
 {
-	public PeleRects(int capacity)
+	private readonly PeleArena _arena;
+
+	public PeleRects(int capacity, PeleArena arena)
 	{
-		X0 = new double[capacity];
-		Y0 = new double[capacity];
-		X1 = new double[capacity];
-		Y1 = new double[capacity];
+		_arena = arena;
+		X0 = _arena.Doubles(capacity);
+		Y0 = _arena.Doubles(capacity);
+		X1 = _arena.Doubles(capacity);
+		Y1 = _arena.Doubles(capacity);
 	}
 
 	public double[] X0 { get; private set; }
@@ -57,9 +60,9 @@ internal sealed class PeleRects
 		return -1;
 	}
 
-	private static double[] Grown(double[] from, int size)
+	private double[] Grown(double[] from, int size)
 	{
-		var to = new double[size];
+		var to = _arena.Doubles(size);
 		Array.Copy(from, to, from.Length);
 		return to;
 	}

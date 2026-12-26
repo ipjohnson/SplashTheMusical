@@ -15,9 +15,9 @@ internal static class PeleCompoundLevels
 		var g = c.Graph;
 		var n = g.ItemCount;
 		var parent = g.Parent;
-		var childStart = new int[n + 1];
-		var childCount = new int[n];
-		var rootItems = new int[n];
+		var childStart = c.Arena.Ints(n + 1);
+		var childCount = c.Arena.Ints(n);
+		var rootItems = c.Arena.Ints(n);
 		var rootCount = 0;
 		for (var i = 0; i < n; i++)
 		{
@@ -38,7 +38,7 @@ internal static class PeleCompoundLevels
 			childStart[i + 1] += childStart[i];
 		}
 
-		var children = new int[childStart[n]];
+		var children = c.Arena.Ints(childStart[n]);
 		for (var i = 0; i < n; i++)
 		{
 			var p = parent[i];
@@ -60,7 +60,7 @@ internal static class PeleCompoundLevels
 		c.Order = new PeleCompoundLevel[groups + 1];
 		c.LevelCount = 0;
 		MakeLevel(c, -1, c.RootDirection);
-		var placed = new bool[n];
+		var placed = c.Arena.Bools(n);
 		Descend(c, 0, rootItems, rootCount, children, childStart, childCount, placed);
 
 		// Groups that contain each other are not reached from the top, and are lifted out to it.
@@ -95,8 +95,8 @@ internal static class PeleCompoundLevels
 			}
 		}
 
-		var seqKey = new double[n];
-		var spare = new int[n];
+		var seqKey = c.Arena.Doubles(n);
+		var spare = c.Arena.Ints(n);
 		for (var q = 0; q < c.LevelCount; q++)
 		{
 			var level = c.Order[q];
@@ -108,7 +108,7 @@ internal static class PeleCompoundLevels
 			else
 			{
 				level.ItemCount = childCount[level.Id];
-				level.Items = new int[level.ItemCount];
+				level.Items = c.Arena.Ints(level.ItemCount);
 				Array.Copy(children, childStart[level.Id], level.Items, 0, level.ItemCount);
 			}
 		}
@@ -205,8 +205,8 @@ internal static class PeleCompoundLevels
 			deepest = Math.Max(deepest, depth[i]);
 		}
 
-		var aPath = new int[deepest + 1];
-		var bPath = new int[deepest + 1];
+		var aPath = c.Arena.Ints(deepest + 1);
+		var bPath = c.Arena.Ints(deepest + 1);
 		for (var e = 0; e < g.EdgeCount; e++)
 		{
 			g.Route[e].Clear();
@@ -274,7 +274,7 @@ internal static class PeleCompoundLevels
 		for (var q = 0; q < c.LevelCount; q++)
 		{
 			var level = c.Order[q];
-			level.Ports = new int[level.PortCount];
+			level.Ports = c.Arena.Ints(level.PortCount);
 			level.PortCount = 0;
 		}
 
@@ -287,7 +287,7 @@ internal static class PeleCompoundLevels
 
 	private static void MakeLevel(PeleCompoundState c, int id, int direction)
 	{
-		var level = new PeleCompoundLevel { Id = id, Direction = direction };
+		var level = new PeleCompoundLevel(c.Arena) { Id = id, Direction = direction };
 		if (id >= 0)
 		{
 			c.LevelOf[id] = c.LevelCount;

@@ -50,6 +50,14 @@ public class PeleGateTests
 	/// <summary>The new engine's drawing of <paramref name="input"/>, with the rules and the separation <c>layout: dread.next</c> has.</summary>
 	internal static DreadResult Lay(DreadInput input, PeleScratch scratch)
 	{
+		var d = Diagram(input);
+		PeleDiagramLayout.Run(d, scratch);
+		return Result(input, d);
+	}
+
+	/// <summary>What the new engine is given for <paramref name="input"/>.</summary>
+	internal static PeleDiagram Diagram(DreadInput input)
+	{
 		var d = new PeleDiagram(input.NodeCount, input.GroupCount, input.EdgeCount)
 		{
 			Direction = (int)input.Direction,
@@ -59,6 +67,7 @@ public class PeleGateTests
 			Centre = true,
 			EndsInLine = true,
 			Narrow = true,
+			Pack = true,
 			Square = true,
 			ChoosePull = true,
 		};
@@ -112,7 +121,12 @@ public class PeleGateTests
 			}
 		}
 
-		PeleDiagramLayout.Run(d, scratch);
+		return d;
+	}
+
+	// The engine's answer for `input` as a result of today's engine, which the gate reads.
+	private static DreadResult Result(DreadInput input, PeleDiagram d)
+	{
 		var result = new DreadResult();
 		result.Reset(input.NodeCount, input.EdgeCount, input.GroupCount);
 		result.Width = d.Width;

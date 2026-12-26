@@ -44,7 +44,7 @@ internal static class PeleCompoundLayout
 		}
 
 		var style = PeleCrossings.StyleOf(options);
-		var counter = new PeleCrossings();
+		var counter = scratch.Crossings;
 		var crossings = ChooseOrder(c, counter, style);
 		if (c.Keyed == c.Flat && c.Ordered)
 		{
@@ -68,10 +68,10 @@ internal static class PeleCompoundLayout
 	/// A group that an edge crosses takes its parent's direction, as mermaid does: its own is forgotten. An edge
 	/// whose ends are in one group crosses nothing.
 	/// </summary>
-	public static void InheritCrossedDirections(PeleCompound graph)
+	public static void InheritCrossedDirections(PeleCompound graph, PeleArena arena)
 	{
 		var n = graph.ItemCount;
-		var mark = new int[n];
+		var mark = arena.Ints(n);
 		var stamp = 0;
 		for (var e = 0; e < graph.EdgeCount; e++)
 		{

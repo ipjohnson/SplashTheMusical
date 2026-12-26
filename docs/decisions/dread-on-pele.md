@@ -262,8 +262,9 @@ maps onto inputs the flat layout already has:
 
 ## Settings
 
-The config's `dread` block keeps its keys. Five are new. `dread.trunk` and its default are the owner's decisions of
-2026-12-25 and 2026-12-26, and `dread.separation`, `dread.centre`, `dread.inLine` and `dread.narrow` are proposed:
+The config's `dread` block keeps its keys. Six are new. `dread.trunk` and its default are the owner's decisions of
+2026-12-25 and 2026-12-26, and `dread.separation`, `dread.centre`, `dread.inLine`, `dread.narrow` and `dread.pack` are
+proposed:
 
 | Key | What it sets | Without it |
 |---|---|---|
@@ -271,6 +272,7 @@ The config's `dread` block keeps its keys. Five are new. `dread.trunk` and its d
 | `dread.centre` | Whether a parent is centred over its children, where that costs no straight edge and no room | true |
 | `dread.inLine` | Whether the ends that share out a side settle where the most of them are in line with their edges, where that costs no straight edge and no room | true |
 | `dread.narrow` | Whether a group takes a one-sided layout where that is a fifth smaller and costs no straight edge | true |
+| `dread.pack` | Whether the parts of a level that no edge joins are laid out alone and set against each other's outlines | true |
 | `dread.trunk` | The number of edges that leave one node, with one line style and no label, from which they leave as one line. 0 shares none | 0 |
 | `dread.compaction` | How far that number is lowered, from 0 to 1, where 1 makes it 2 | 0 |
 | `dread.joinTargets` | Whether two or more such edges that enter one node enter as one line | false |
@@ -379,10 +381,33 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   has no JDK. The CI job `swim-pele` runs all three.
 - **The engine's buffers are kept between renders.** `PeleLayoutEngine.PeleBuffers` holds a `PeleScratch` in the
   render's pooled scratch, as today's engine keeps its own, and a test holds that a second render reuses it. The
-  group layout still makes its arrays new for each layout.
-- **The new engine takes 1.6 times today's time on the corpus.** Measured on 2026-12-26 in a debug build, best of
-  four: 56 ms for the 1,205 graphs against 35 ms, and 38 ms for a tree of 5,000 nodes. It allocates 18 KB a graph on
-  average, where today's `dread` reuses its buffers, so the byte budgets of the swap will not hold as they are.
+  group layout takes its arrays, routes and levels from the scratch's `PeleArena`.
+- **The new engine takes 1.9 times today's layout time, and 0.6 of mermaid 13's.** Measured on 2026-12-26 in a release
+  build, the best of 60 rounds over the 1,205 graphs of `graphs.txt`, the engines alone, on one machine one after the
+  other: 14.8 ms for the new engine with our rules on, 11.0 ms with them off, where it gives mermaid 13's coordinates,
+  7.9 ms for today's `dread`, and 25.9 ms for the `layered` of `@mermaid-js/core` 13.0.0 in node 22. So the port of
+  mermaid 13's method runs in 0.42 of mermaid 13's time, our rules add a third to it, and the gap to today's `dread` is
+  the price of the method: four placements of every level and an order found over several rounds. On the 984 graphs
+  without a group the new engine takes 6.6 ms against 4.5 ms for today's, and on the 221 with one 7.9 ms against 3.0 ms.
+  The comparison with mermaid 13 is .NET's JIT against V8 and leaves out parsing, measuring and drawing on both sides.
+- **In a whole render the difference is small.** Measured the same day on the 12 flowchart, class, state and ER cases of
+  `corpus/benchmarks/cases.txt`, a render with `layout: dread.next` takes from as long as one with `layout: dread` to
+  20% longer, 16 µs to 3.1 ms a render, and allocates from 2.8% less to 9.6% more. `flowchart-medium` is the largest
+  difference in both: 93 µs against 77 µs and 97,488 B against 88,952 B. Part of the bytes is the drawing and not the
+  layout, since the label tags and the routes differ.
+- **The owner chose the two cuts on 2026-12-26: "Make the two cuts, then swap".** Both are made. The first: the cycle,
+  rank, item and order stages give one answer whatever our rules do, and each layout a level's choice tried ran them
+  again. `PeleLayout.Order` now runs them once and keeps what the later stages write over, and `PeleLayout.Place` starts
+  each layout from it, which took the corpus from 17.2 ms to 15.6 ms measured before and after. The second: `PeleArena`
+  keeps the arrays, routes and levels one layout makes and hands them to the next by their place in the order they are
+  asked for, the crossing counter lives in the scratch, and the seam builds the engine's input from the arena too. A
+  layout of the diagram that was laid out last now allocates 1.4 KB on average where it allocated 13.8 KB, and 9.1 KB at
+  most over the corpus. What is left is the objects of the group layout, about thirty small ones, which are made new. A
+  layout of another diagram takes from the arena only the arrays whose sizes happen to match, so a host that draws many
+  different diagrams still allocates about 8 KB a graph. 256 drawings of 32 corpus cases are the same bytes before and
+  after both cuts.
+- **Keeping a level's layout between rounds does not help.** mermaid keeps the layout of a level whose inputs have not
+  changed between the rounds of one layout. It was tried and taken out: 0.7% of level layouts were repeats.
 - **A level with a held end chooses whether to pull towards it.** mermaid 13 added `pullToHeld` to pele, and it is not
   better on every graph. With `PeleOptions.ChoosePull` such a level is laid out with it and without it and keeps the
   layout with more straight edges, or as many in less room. Measured on 2026-12-26 on the corpus's flowcharts, it
@@ -395,8 +420,28 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   drawn on 2026-12-26 it changes two: `flowchart/ms-dotnet-dotnet-docker-2`, 1,209 px wide to 628 against 502 for
   today's `dread`, where the chain of decisions now stands in one column, and `flowchart/ms-azure-agentops-2`, 532 to
   426 against 432. The owner's picks of 2026-12-26 chose the rule in both pairs, so it is kept. Taken on every graph a
-  one-sided layout is wider on most of the large graphs, so the other wide cases, the two ER diagrams most of all, have
-  another cause that is not found.
+  one-sided layout is wider on most of the large graphs, so the other wide cases have another cause.
+- **The parts of a level that no edge joins are laid out alone and packed.** The place stage lays a level out as one
+  graph, and it keeps a long edge in one line, so a part that stands after a long edge in its ranks stands beside the
+  widest part of the drawing while the room over it is empty. With `PeleOptions.Pack` the place stage gives each part
+  its four layouts and their mean on its own, and `PelePlaces.Pack` then sets the parts against each other's outlines,
+  rank by rank: the part that takes the most room stays, and each other part keeps the side the order stage gave it
+  unless it widens the level there and adds nothing on the other side. The parts of a side keep their order, and the
+  parts are set again after centring. A level that keeps a given order, or has a port, is not packed. `dread.pack`
+  switches it off. This is the cause of the width of `er/mermaider-db-erd-20-content`, where five pairs stood to the
+  right of a long edge: it is 2,809 px wide where it was 3,925, against 2,111 for today's `dread`. Measured on
+  2026-12-26 on the corpus's 2,909 graph diagrams, the rule changes 61 drawings, 9 of them at least 5% smaller and 8 at
+  least 1% larger. The larger ones are more even: a part laid out alone has its parent over the middle of its children,
+  where as one graph another part had pushed it to one side. The gate still passes on all 1,205 flowcharts. Its pick
+  page had the 20 diagrams it changes by more than 1.5% and two where it changes a line, and the owner's picks of
+  2026-12-26 chose the rule in 15 pairs, the rule off in 3 and no difference in 4, so it is kept. A part changed sides
+  in 7 of the 22, and the picks chose the rule in 6 of those. The one against is `er/mermaider-db-erd-20-content`
+  itself, the case the rule was made for and the only one where four parts moved: the owner chose the drawing 3,925 px
+  wide, with the pairs in a row beside the tree, and gave no note. The other two against are
+  `er/mermaider-db-erd-15-api-search`, with the note "but I like the B version of the left 3 nodes", where B was the
+  rule on, and `flowchart/ms-dotnet-arcade-services-1`. The other wide ER diagram, `er/ms-microsoft-agent-learning-2`,
+  is one part, 3,207 px wide against 1,515: the place stage keeps its edges straight where today's `dread` jogs them, so
+  its width is the price of those straight edges and no fault was found in it.
 - **`layout: dread.next` lays out by levels when collapse is in play.** `FlowchartElkHost.CallPele` asks for it when
   the render is given `RenderOptions.CollapsedGroups`, even an empty collection, or when the source or the config
   draws a group collapsed. Any other render takes its order from the whole diagram. `dread.levels.next` asks for it
@@ -412,6 +457,19 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   sets either key, and three tests of `DreadConfigTests` do. Whether they stay is still the owner's.
   `LayoutGraph.SameRank` is not read: its pairs ask for the entry of a cycle with no source to stand first, and the
   cycle stage already starts such a cycle from its node declared first.
+- **By levels, the edges are ordered for the nodes as their keys stand them.** The sized layout first ordered a level
+  freely and then put its nodes in the order of their keys, in the places of the rank that nodes held, and left each
+  bend and label where the free order had it. So a long edge wove round nodes that had since moved. On 2026-12-26 the
+  owner sent three drawings of the page of levels and collapse where the new engine was worse than today's
+  `dread.levels`: `flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-3` with every group closed,
+  `flowchart/ms-microsoft-hve-core-7` with its first group closed and `flowchart/ms-azure-pod-nsg-controller-1` with its
+  first group closed. `PeleOrder.Keys` now gives the order stage the keys: it starts from the nodes in their keys'
+  order, puts them back in it after each rank of a sweep, swaps no two nodes, and takes no mirror image, so the sweeps
+  and the swaps move the bends and labels to where they cross least with the nodes as they stand. Of 18 drawings of six
+  grouped flowcharts it moves 8, and the three the owner sent are 13%, 22% and 27% smaller in area. With every group
+  closed the new engine's drawing is still wider than today's on all six, 2,151 px against 282 on
+  `flowchart/ms-microsoft-hve-core-7`: each of the labelled edges between two closed groups keeps a place and a label of
+  its own, where today's engine draws their labels over each other. That is not changed.
 - **A parent is centred over its children where that costs no straight edge and no room.** `PelePlaces.Centre` runs
   after the place stage, deepest rank first, and `dread.centre` switches it off. A parent is a node whose every edge
   down ends on a node of the next rank of nodes that no other edge reaches. It moves the parent alone and places its
@@ -448,9 +506,9 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   column. The owner said on 2026-12-25 that large graphs are "where dread beats mermaid 13". What today's `dread` does
   there is brought in as a rule with a switch at stage 8, and judged on a pick page of these graphs.
 
-Not built: centres on a grid of lanes, a lane owned by one trace, a node that grows for its ends, the label rules
-and the remedies for a cycle only the boxes have. The group layout makes its arrays new for each layout. mermaid keeps
-the layout of a level whose inputs have not changed between the rounds of one layout, and this lays it out again.
+Not built: centres on a grid of lanes, a lane owned by one trace, a node that grows for its ends and the label rules.
+The remedies for a cycle only the boxes have are not built either, by the owner's picks of 2026-12-26, which
+[Decisions](#decisions) records.
 
 ## The swap
 
@@ -510,17 +568,28 @@ Decided:
   host that gives `RenderOptions.CollapsedGroups` with `layout: dread` gets an order that can change when a group
   opens.
 
+- **A cycle that only the boxes have keeps its box, and no remedy is built.** Measured on 2026-12-26 on the corpus's 10
+  flowcharts with such a cycle, the new engine, which keeps each group as one box and draws one edge back, has lines 8%
+  longer than today's `dread` at the median and drawings 19% smaller. Two of the 10 have lines more than 1.3 times as
+  long. Of four looked at, three read better with the box kept, `flowchart/mermaider-agentdriver-mcp-1`,
+  `flowchart/ms-azure-fleet-networking-1` and `flowchart/ms-microsoft-hve-core-7`, where today's `dread` stretches the
+  opened group across its parent's ranks, and `flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-3`
+  reads better opened. So opening the group, the first remedy, is not better on most of them, and it needs frame borders
+  through the order and place stages, which is the largest piece of work left. The second remedy has no cheap form on
+  that case: every shorter way back crosses four or five edges, and the order stage counts crossings first. On a blind
+  page of the 10 cases, the new engine against today's `dread`, the owner's picks of 2026-12-26 chose the new engine in
+  8 and today's in 2, `flowchart/ms-azure-pod-nsg-controller-1` and
+  `flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-1`. The Program Manager had said it would build
+  neither remedy unless the picks chose today's drawings in most of the 10, so neither is built.
+
 Still the owner's. Nothing is asked of them until the stage named is built:
 
-1. **Which remedy a cycle that only the boxes have gets**, at stage 9. The owner is shown the corpus's 32 cases drawn
-   both ways, with the group opened into a band and with the box kept and the loop shortened, and picks the one
-   `layout: dread` uses by default. The other stays a switch.
-2. **Whether `dread.levels.margin` and `dread.levels.strip` are mapped or dropped**, at stage 7. The owner said on
+1. **Whether `dread.levels.margin` and `dread.levels.strip` are mapped or dropped**, at stage 7. The owner said on
    2026-12-25: "Let’s get some data to back up the decision on way or the other. That said can we make the decision
    later when we have a system more built?" The data is: which corpus cases, site pages, tests and viewer code set
    either key, how the size of each levels case changes between today's margins and the new model's padding, and
    whether either key still changes anything a person can see.
-3. **When to swap**, after the owner has seen the page of drawings the swap section names.
+2. **When to swap**, after the owner has seen the page of drawings the swap section names.
 
 ## Risks
 

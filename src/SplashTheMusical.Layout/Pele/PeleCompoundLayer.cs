@@ -31,7 +31,7 @@ internal static class PeleCompoundLayer
 			}
 		}
 
-		var layer = new PeleLevel(level.ItemCount + dummies, level.EdgeCount + dummies);
+		var layer = c.Arena.Level(level.ItemCount + dummies, level.EdgeCount + dummies);
 		for (var i = 0; i < level.ItemCount; i++)
 		{
 			var item = level.Items[i];
@@ -89,7 +89,7 @@ internal static class PeleCompoundLayer
 
 		if (level.Dummies.Length < level.PortCount)
 		{
-			level.Dummies = new int[level.PortCount];
+			level.Dummies = c.Arena.Ints(level.PortCount);
 		}
 
 		var d = level.ItemCount;
@@ -160,8 +160,8 @@ internal static class PeleCompoundLayer
 		var g = c.Graph;
 		var n = g.ItemCount;
 		var vertical = PeleDirection.Vertical(c.RootDirection);
-		var leaf = new int[n];
-		var group = new int[n];
+		var leaf = c.Arena.Ints(n);
+		var group = c.Arena.Ints(n);
 		var leaves = 0;
 		var groups = 0;
 		for (var i = 0; i < n; i++)
@@ -178,7 +178,7 @@ internal static class PeleCompoundLayer
 			}
 		}
 
-		var edgeOf = new int[g.EdgeCount];
+		var edgeOf = c.Arena.Ints(g.EdgeCount);
 		var edges = 0;
 		for (var e = 0; e < g.EdgeCount; e++)
 		{
@@ -189,9 +189,9 @@ internal static class PeleCompoundLayer
 			}
 		}
 
-		var flat = new PeleLevel(leaves, edges);
-		var of = new int[leaves];
-		var parent = new int[groups];
+		var flat = c.Arena.Level(leaves, edges);
+		var of = c.Arena.Ints(leaves);
+		var parent = c.Arena.Ints(groups);
 		for (var i = 0; i < n; i++)
 		{
 			var p = g.Parent[i];
@@ -230,9 +230,9 @@ internal static class PeleCompoundLayer
 		PeleLayout.Run(flat, options, c.Scratch);
 		c.FlatCrossings = Math.Min(c.Scratch.Graph.Crossings, c.Scratch.Graph.Declared);
 
-		var sum = new double[n];
-		var count = new int[n];
-		var last = new int[n];
+		var sum = c.Arena.Doubles(n);
+		var count = c.Arena.Ints(n);
+		var last = c.Arena.Ints(n);
 		for (var i = 0; i < n; i++)
 		{
 			last[i] = -1;
@@ -276,7 +276,7 @@ internal static class PeleCompoundLayer
 	{
 		var g = c.Graph;
 		var n = level.ItemCount;
-		var joined = new bool[level.EdgeCount];
+		var joined = c.Arena.Bools(level.EdgeCount);
 		var lines = 0;
 		for (var i = 0; i < level.EdgeCount; i++)
 		{
@@ -294,7 +294,7 @@ internal static class PeleCompoundLayer
 			lines += joined[i] ? 1 : 0;
 		}
 
-		var plain = new PeleLevel(n, lines);
+		var plain = c.Arena.Level(n, lines);
 		var at = 0;
 		for (var i = 0; i < level.EdgeCount; i++)
 		{

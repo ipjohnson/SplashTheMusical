@@ -12,11 +12,11 @@ internal static class PeleCompoundOwn
 	{
 		var g = c.Graph;
 		var count = c.StrayCount;
-		c.OwnEdge = new int[count];
-		c.OwnGroup = new int[count];
-		c.OwnMember = new int[count];
-		c.OwnFromGroup = new bool[count];
-		c.OwnOffset = new double[count];
+		c.OwnEdge = c.Arena.Ints(count);
+		c.OwnGroup = c.Arena.Ints(count);
+		c.OwnMember = c.Arena.Ints(count);
+		c.OwnFromGroup = c.Arena.Bools(count);
+		c.OwnOffset = c.Arena.Doubles(count);
 		c.OwnCount = count;
 		for (var k = 0; k < count; k++)
 		{
@@ -106,7 +106,7 @@ internal static class PeleCompoundOwn
 			return 0;
 		}
 
-		var crossing = new double[level.PortCount];
+		var crossing = c.Arena.Doubles(level.PortCount);
 		var crossings = 0;
 		for (var i = 0; i < level.PortCount; i++)
 		{
@@ -150,7 +150,7 @@ internal static class PeleCompoundOwn
 	{
 		var g = c.Graph;
 		var pitch = c.Metrics.PortPitch;
-		var taken = new double[g.EdgeCount];
+		var taken = c.Arena.Doubles(g.EdgeCount);
 		for (var k = 0; k < c.OwnCount; k++)
 		{
 			var e = c.OwnEdge[k];
@@ -216,8 +216,8 @@ internal static class PeleCompoundOwn
 	public static void PlaceLabels(PeleCompoundState c)
 	{
 		var g = c.Graph;
-		var done = new bool[c.OwnCount];
-		var crossing = new double[0];
+		var done = c.Arena.Bools(c.OwnCount);
+		var crossing = c.Arena.Doubles(0);
 		for (var first = 0; first < c.OwnCount; first++)
 		{
 			if (done[first])
@@ -280,7 +280,7 @@ internal static class PeleCompoundOwn
 
 					if (pass == 0 && crossing.Length < count)
 					{
-						crossing = new double[count];
+						crossing = c.Arena.Doubles(count);
 					}
 				}
 

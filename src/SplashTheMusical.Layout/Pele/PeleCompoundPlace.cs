@@ -431,9 +431,9 @@ internal static class PeleCompoundPlace
 		var vertical = PeleDirection.Vertical(level.Direction);
 		var end = PeleDirection.Opposite(PeleDirection.StartSide(level.Direction));
 		var seen = 0;
-		var at = new double[level.PortCount];
-		var hints = new double[level.PortCount];
-		var order = new int[level.PortCount];
+		var at = c.Arena.Doubles(level.PortCount);
+		var hints = c.Arena.Doubles(level.PortCount);
+		var order = c.Arena.Ints(level.PortCount);
 		for (var i = 0; i < level.PortCount; i++)
 		{
 			var port = level.Ports[i];
@@ -455,7 +455,7 @@ internal static class PeleCompoundPlace
 			seen++;
 		}
 
-		PeleSort.StableByKey(order, 0, seen, at, new int[seen]);
+		PeleSort.StableByKey(order, 0, seen, at, c.Arena.Ints(seen));
 		for (var i = 1; i < seen; i++)
 		{
 			if (hints[order[i - 1]] > hints[order[i]])

@@ -459,4 +459,9 @@ internal sealed class PeleCrossings
 
 		return total;
 	}
+
+	/// <summary>The numbers its buffers have room for, which a host that keeps it between layouts reads to bound what it keeps.</summary>
+	public long Size =>
+		_ax.Length + _ay.Length + _bx.Length + _by.Length + _low.Length + _high.Length + _owner.Length + _ends.Length
+		+ _first.Length + _bandStart.Length + _inBand.Length + _fill.Length + _spare.Length + _runs.Length;
 }

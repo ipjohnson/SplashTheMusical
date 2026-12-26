@@ -44,6 +44,34 @@ public class PeleOrderTests
 	}
 
 	[VerifyTest]
+	public void ABendIsOrderedForTheNodesAsTheirKeysStandThem()
+	{
+		// 0, 1 and 2 above 3 and 4, and 5 below those. 0 is joined to 3 and 2 to 4, and 1 to 5 past their rank. The
+		// keys stand 4 before 3, against the order the edges ask for. Left between the two, where that order has it,
+		// the bend of the long edge would cross both short edges, and beside them it crosses one.
+		var level = new PeleLevel(6, 3);
+		for (var i = 0; i < 6; i++)
+		{
+			level.NodeWidth[i] = 10;
+			level.NodeHeight[i] = 10;
+		}
+
+		Join(level, 0, 0, 3);
+		Join(level, 1, 2, 4);
+		Join(level, 2, 1, 5);
+		level.EdgeMinLen[2] = 2;
+		var keys = new double[] { 0, 1, 2, 1, 0, 0 };
+		Array.Copy(keys, level.NodeKey, 6);
+
+		PeleLayout.Run(level, new PeleOptions { KeepOrder = true, OrderOnly = true }, new PeleScratch());
+
+		// The points of an edge laid out for its order alone are a rank and a place for each end and bend.
+		var bend = level.Points[level.EdgePointStart[2] + 3];
+		level.NodeX[4].Should().BeLessThan(level.NodeX[3]);
+		(bend > level.NodeX[4] && bend < level.NodeX[3]).Should().BeFalse($"the bend at {bend} between {level.NodeX[4]} and {level.NodeX[3]}");
+	}
+
+	[VerifyTest]
 	public void TheFirstOrderFollowsAWalkFromTheTop()
 	{
 		// 0 and 1 above 2 and 3, joined 0 to 3 and 1 to 2. The walk from 0 reaches 3 first, so 3 stands under 0.

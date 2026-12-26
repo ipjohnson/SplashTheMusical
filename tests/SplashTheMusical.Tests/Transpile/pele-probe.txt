@@ -197,6 +197,36 @@ pele tree edge 5 sides 2 0 287,130v 287,172v 350,172v 350,197v
 pele tree edge 6 sides 2 0 311,130v 311,148v 500,148v 500,197v
 pele tree edge 7 sides 2 0 740.5,130v 740.5,148v 650,148v 650,197v
 pele tree edge 8 sides 2 0 764.5,130v 764.5,148v 855,148v 855,197v
+pele parts size 1000 351
+pele parts node 0 365 20
+pele parts node 1 365 110
+pele parts node 2 665 20
+pele parts node 3 665.75 110
+pele parts node 4 425 200
+pele parts node 5 50 331
+pele parts node 6 200 331
+pele parts node 7 350 331
+pele parts node 8 500 331
+pele parts node 9 650 331
+pele parts node 10 800 331
+pele parts node 11 906.5 200
+pele parts node 12 950 331
+pele parts node 13 515 20
+pele parts node 14 515 110
+pele parts node 15 x40891ecccccccccd 20
+pele parts edge 0 sides 2 0 365,40v 365,90v
+pele parts edge 1 sides 2 0 665.75,40v 665.75,90v
+pele parts edge 2 sides 2 0 653.75,130v 653.75,155v 425,155v 425,180v
+pele parts edge 3 sides 2 0 395,220v 395,238v 50,238v 50,311v
+pele parts edge 4 sides 2 0 407,220v 407,262v 200,262v 200,311v
+pele parts edge 5 sides 2 0 419,220v 419,286v 350,286v 350,311v
+pele parts edge 6 sides 2 0 431,220v 431,286v 500,286v 500,311v
+pele parts edge 7 sides 2 0 443,220v 443,262v 650,262v 650,311v
+pele parts edge 8 sides 2 0 455,220v 455,238v 800,238v 800,311v
+pele parts edge 9 sides 2 0 677.75,130v 677.75,155v 906.5,155v 906.5,180v
+pele parts edge 10 sides 2 0 906.5,220v 906.5,238v 938,238v 938,311v
+pele parts edge 11 sides 2 0 689.75,40v 689.75,65v 993.5,65v 993.5,90v 993.5,130v 993.5,180v 993.5,220v 993.5,238v 962,238v 962,311v
+pele parts edge 12 sides 2 0 515,40v 515,90v
 pele ends-tb size 290 346
 pele ends-tb node 0 145 30
 pele ends-tb node 1 60 182
