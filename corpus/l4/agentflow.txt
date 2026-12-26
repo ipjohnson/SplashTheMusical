@@ -74,7 +74,7 @@ agentflow/parser-agentflow-021	pass
 agentflow/parser-agentflow-022	pass
 agentflow/parser-agentflow-023	fail
 agentflow/parser-agentflow-024	pass
-agentflow/parser-agentflow-attachment-mapping-001	fail
+agentflow/parser-agentflow-attachment-mapping-001	pass
 agentflow/parser-agentflow-attachment-mapping-002	pass
 agentflow/parser-agentflow-attachment-mapping-003	fail
 agentflow/parser-agentflow-attachment-mapping-004	pass
