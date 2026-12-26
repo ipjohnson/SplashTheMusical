@@ -38,8 +38,9 @@ internal sealed partial class FlowchartElk
 		}
 
 		var graph = Input(nodes, edges, direction, context.Config, "elk.layered");
-		// The levels layout is told which nodes stand for a collapsed group. No other engine is, so no other makes the list.
-		var closed = engine is DreadLevelsEngine ? new List<int>() : null;
+		// The levels layout is told which nodes stand for a collapsed group, and the engine of dread.next lays out by
+		// levels when there is one. No other engine reads them, so no other makes the list.
+		var closed = engine is DreadLevelsEngine or PeleLayoutEngine ? new List<int>() : null;
 		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing, closed);
 		var (nodeCount, groupCount) = (host.Nodes.Count, host.Groups.Count);
 		ResourceGuard.NodesAfterLayout(nodeCount + groupCount + 1, context.Limits);
@@ -67,7 +68,7 @@ internal sealed partial class FlowchartElk
 		}
 		else if (engine is PeleLayoutEngine)
 		{
-			CallPele((PeleLayoutEngine)engine, graph, context, checkpoint);
+			CallPele((PeleLayoutEngine)engine, graph, context, closed, checkpoint);
 		}
 		else if (engine is DreadLayoutEngine dread)
 		{
@@ -85,11 +86,16 @@ internal sealed partial class FlowchartElk
 	private static void CallDread(DreadLayoutEngine engine, LayoutGraph graph, Layout.Dagre.DagreScratch? pool, Config.DreadConfig dread, Checkpoint checkpoint) =>
 		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, pool, dread, token));
 
-	private static void CallPele(PeleLayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, Checkpoint checkpoint)
+	private static void CallPele(PeleLayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, List<int>? closed, Checkpoint checkpoint)
 	{
 		var dread = context.Config.Dread;
 		var pool = context.Scratch?.Dagre;
-		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, pool, dread, token));
+
+		// A render with collapse in play keeps the order of every level whatever is open: one a host gives its
+		// collapsed groups, even none, and one whose source or config draws a group collapsed. The owner decided on
+		// 2026-12-26 that the layout chooses this itself, so no host or author has to name another layout for it.
+		var byLevels = context.CollapsedGroups is not null || closed is { Count: > 0 };
+		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, pool, dread, byLevels, token));
 	}
 
 	private static void CallLevels(DreadLevelsEngine engine, LayoutGraph graph, Config.DreadConfig dread, List<int>? closed, Checkpoint checkpoint) =>

@@ -37,17 +37,20 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 
 	public string Name => _levels ? GraphLayoutChoice.DreadLevelsNext : GraphLayoutChoice.DreadNext;
 
-	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => LayoutWith(graph, null, null, cancellationToken);
+	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => LayoutWith(graph, null, null, false, cancellationToken);
 
 	/// <summary>Lays out <paramref name="graph"/> with the settings of the config's <paramref name="dread"/> block, or with none of them without it.</summary>
-	public void LayoutWith(LayoutGraph graph, DreadConfig? dread, CancellationToken cancellationToken) => LayoutWith(graph, null, dread, cancellationToken);
+	public void LayoutWith(LayoutGraph graph, DreadConfig? dread, CancellationToken cancellationToken) => LayoutWith(graph, null, dread, false, cancellationToken);
 
 	/// <summary>
 	/// Lays out <paramref name="graph"/> with the buffers <paramref name="pool"/> keeps for the engine, which a render
-	/// rents from its <see cref="MermaidBufferPool"/>, or with new ones without it.
+	/// rents from its <see cref="MermaidBufferPool"/>, or with new ones without it. With <paramref name="byLevels"/>
+	/// each level's order is decided on its own, as <see cref="Levels"/> always does, which a render with collapse in
+	/// play asks for.
 	/// </summary>
-	public void LayoutWith(LayoutGraph graph, Layout.Dagre.DagreScratch? pool, DreadConfig? dread, CancellationToken cancellationToken)
+	public void LayoutWith(LayoutGraph graph, Layout.Dagre.DagreScratch? pool, DreadConfig? dread, bool byLevels, CancellationToken cancellationToken)
 	{
+		var levels = _levels || byLevels;
 		ArgumentNullException.ThrowIfNull(graph);
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -70,10 +73,10 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 			Centre = dread?.Centre ?? true,
 			EndsInLine = dread?.InLine ?? true,
 			Narrow = dread?.Narrow ?? true,
-			Levels = _levels,
+			Levels = levels,
 			Square = true,
 			ChoosePull = true,
-			GroupMargin = _levels && dread?.Levels.Margin is { } margin && double.IsFinite(margin) && margin > 0 ? margin : 0,
+			GroupMargin = levels && dread?.Levels.Margin is { } margin && double.IsFinite(margin) && margin > 0 ? margin : 0,
 		};
 		Separate(d, dread?.Separation);
 		for (var i = 0; i < nodes.Length; i++)
@@ -87,7 +90,7 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 		}
 
 		// The levels layout's strip is room between a frame and its members, beyond the group's padding.
-		var strip = _levels && dread?.Levels.Strip is { } given && double.IsFinite(given) && given > 0 ? given : 0;
+		var strip = levels && dread?.Levels.Strip is { } given && double.IsFinite(given) && given > 0 ? given : 0;
 		for (var j = 0; j < graph.Groups.Count; j++)
 		{
 			var group = graph.Groups[j];

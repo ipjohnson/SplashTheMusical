@@ -194,6 +194,25 @@ public class PeleLevelsTests
 	}
 
 	[VerifyTest]
+	public void ARenderWithCollapseInPlayIsLaidOutByLevelsWithoutNamingTheLayout()
+	{
+		var levels = Flowchart("LR");
+		var next = levels.Replace("dread.levels.next", "dread.next", StringComparison.Ordinal);
+		const string Collapsed = "  shop@{ view: collapsed }\n";
+		var none = new RenderOptions { CollapsedGroups = [] };
+		var shop = new RenderOptions { CollapsedGroups = ["shop"] };
+
+		// A host that gives the collapsed groups, even none, and a source that collapses one.
+		Mermaid.Default.RenderSvg(next, none).Should().Be(Mermaid.Default.RenderSvg(levels, none));
+		Mermaid.Default.RenderSvg(next, shop).Should().Be(Mermaid.Default.RenderSvg(levels, shop));
+		Mermaid.Default.RenderSvg(next + Collapsed).Should().Be(Mermaid.Default.RenderSvg(levels + Collapsed));
+
+		// With no collapse in play the order comes from the whole diagram.
+		Mermaid.Default.RenderSvg(next).Should().NotBe(Mermaid.Default.RenderSvg(levels));
+		Mermaid.Default.RenderSvg(next).Should().NotBe(Mermaid.Default.RenderSvg(next, none));
+	}
+
+	[VerifyTest]
 	public void ACollapsedGroupsEdgesAreSquareToo()
 	{
 		var graph = Lay(Flowchart("LR") + "  shop@{ view: collapsed }\n  fronts@{ view: collapsed }\n", "shop", "fronts");

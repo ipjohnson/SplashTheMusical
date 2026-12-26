@@ -389,6 +389,10 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   to 628 against 502 for today's `dread`, where the chain of decisions now stands in one column, and
   `flowchart/ms-azure-agentops-2`, 532 to 426 against 432. Taken on every graph a one-sided layout is wider on most of
   the large graphs, so the other wide cases, the two ER diagrams most of all, have another cause that is not found.
+- **`layout: dread.next` lays out by levels when collapse is in play.** `FlowchartElkHost.CallPele` asks for it when
+  the render is given `RenderOptions.CollapsedGroups`, even an empty collection, or when the source or the config
+  draws a group collapsed. Any other render takes its order from the whole diagram. `dread.levels.next` asks for it
+  always. `dread` takes this at the swap, and today's `dread` and the viewers' own rule are not changed.
 - **`layout: dread.levels.next` keeps the order of a level whatever is open.** This is stage 7. `PeleDiagram.Levels`
   lays each level out first with every member a box of no size and one line for each pair an edge joins, for the
   order alone, and the sized layout keeps the nodes of each rank in that order with `PeleOptions.KeepOrder`. No order
@@ -491,6 +495,11 @@ Decided:
 
 - **A node of six or more edges shares a trunk, and the number is a setting.** The owner, 2026-12-25: "Let’s make this
   configurable and defualt of 6".
+- **The layout chooses by itself to lay out by levels.** The owner, 2026-12-26: "It's unclear how a host or user would
+  know to switch", and to whether the layout should choose level-by-level ordering itself when a render has collapse
+  in play, "Yes, in the new engine". Today only the viewers name `dread.levels`, when a host sets `collapsible`, so a
+  host that gives `RenderOptions.CollapsedGroups` with `layout: dread` gets an order that can change when a group
+  opens.
 
 Still the owner's. Nothing is asked of them until the stage named is built:
 
