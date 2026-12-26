@@ -1,11 +1,10 @@
-using SplashTheMusical.Layout.DeathRattleDazzle;
 
-namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
+namespace SplashTheMusical.Tests.Layout.Pele;
 
 /// <summary>
-/// The gate of the research code's <c>Scorer.cs</c>, from ipjohnson/SplashTheMusical#824: the faults a drawing of DeathRattleDazzle
-/// must not have. Each is a count, and a drawing passes with all at zero. It reads only the finished geometry of a
-/// <see cref="DreadInput"/> and its <see cref="DreadResult"/>, so it judges any drawing.
+/// The gate of the research code's <c>Scorer.cs</c>, from ipjohnson/SplashTheMusical#824: the faults a drawing of the layout
+/// <c>dread</c> must not have. Each is a count, and a drawing passes with all at zero. It reads only the finished geometry of a
+/// <see cref="GateInput"/> and its <see cref="GateResult"/>, so it judges any drawing.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -31,11 +30,11 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// </para>
 /// <para>
 /// The marker rule is ours too. The caller draws a marker, such as an arrowhead, over the stretch of a trace that
-/// <see cref="DreadInput.EdgeSourceMarker"/> or <see cref="DreadInput.EdgeTargetMarker"/> gives back from that end.
+/// <see cref="GateInput.EdgeSourceMarker"/> or <see cref="GateInput.EdgeTargetMarker"/> gives back from that end.
 /// No label of the edge comes within <see cref="MarkerGap"/> of that stretch, and no label covers an end of its trace.
 /// </para>
 /// </remarks>
-internal sealed class DreadGate
+internal sealed class PeleGate
 {
 	private const double Eps = 0.01;
 
@@ -110,9 +109,9 @@ internal sealed class DreadGate
 		public double MaxY => Math.Max(Ay, By);
 	}
 
-	public static DreadGate Measure(DreadInput input, DreadResult result)
+	public static PeleGate Measure(GateInput input, GateResult result)
 	{
-		var gate = new DreadGate();
+		var gate = new PeleGate();
 		var n = input.NodeCount;
 		for (var i = 0; i < n; i++)
 		{
@@ -174,7 +173,7 @@ internal sealed class DreadGate
 			}
 		}
 
-		var labels = input.EdgeCount * DreadInput.LabelSlots;
+		var labels = input.EdgeCount * GateInput.LabelSlots;
 		for (var label = 0; label < labels; label++)
 		{
 			if (!Judged(input, result, label))
@@ -205,7 +204,7 @@ internal sealed class DreadGate
 				}
 			}
 
-			var edge = label / DreadInput.LabelSlots;
+			var edge = label / GateInput.LabelSlots;
 			foreach (var segment in segments)
 			{
 				if (segment.Edge != edge && Hits(segment, x, y, width, height))
@@ -232,7 +231,7 @@ internal sealed class DreadGate
 		return gate;
 	}
 
-	private static void MeasureFrames(DreadInput input, DreadResult result, List<Segment> segments, DreadGate gate)
+	private static void MeasureFrames(GateInput input, GateResult result, List<Segment> segments, PeleGate gate)
 	{
 		var n = input.NodeCount;
 		var groups = input.GroupCount;
@@ -332,10 +331,10 @@ internal sealed class DreadGate
 	/// <summary>A box as its left, top, right and bottom.</summary>
 	private readonly record struct Box(double Left, double Top, double Right, double Bottom);
 
-	private static Box NodeBox(DreadResult result, int v) =>
+	private static Box NodeBox(GateResult result, int v) =>
 		new(result.NodeX[v] - result.NodeWidth[v] / 2, result.NodeY[v] - result.NodeHeight[v] / 2, result.NodeX[v] + result.NodeWidth[v] / 2, result.NodeY[v] + result.NodeHeight[v] / 2);
 
-	private static Box FrameBox(DreadResult result, int g) =>
+	private static Box FrameBox(GateResult result, int g) =>
 		new(result.GroupLeft[g], result.GroupTop[g], result.GroupLeft[g] + result.GroupWidth[g], result.GroupTop[g] + result.GroupHeight[g]);
 
 	/// <summary>The box with <paramref name="padding"/> around it and <paramref name="title"/> more above it.</summary>
@@ -350,14 +349,14 @@ internal sealed class DreadGate
 		a.Right > b.Left + Eps && a.Left < b.Right - Eps && a.Bottom > b.Top + Eps && a.Top < b.Bottom - Eps;
 
 	/// <summary>Whether group <paramref name="g"/> holds node <paramref name="v"/> at any depth.</summary>
-	private static bool HoldsNode(DreadInput input, int g, int v)
+	private static bool HoldsNode(GateInput input, int g, int v)
 	{
 		var group = input.NodeGroup[v];
 		return group >= 0 && HoldsGroup(input, g, group);
 	}
 
 	/// <summary>Whether group <paramref name="g"/> is group <paramref name="h"/> or holds it at any depth.</summary>
-	private static bool HoldsGroup(DreadInput input, int g, int h)
+	private static bool HoldsGroup(GateInput input, int g, int h)
 	{
 		for (var x = h; x >= 0; x = input.GroupParent[x])
 		{
@@ -371,14 +370,14 @@ internal sealed class DreadGate
 	}
 
 	/// <summary>Whether group <paramref name="g"/> holds an edge's end: its node, or its group.</summary>
-	private static bool HoldsEnd(DreadInput input, int g, int node, int group) =>
+	private static bool HoldsEnd(GateInput input, int g, int node, int group) =>
 		node >= 0 ? HoldsNode(input, g, node) : HoldsGroup(input, g, group);
 
-	private static bool Judged(DreadInput input, DreadResult result, int label) =>
-		input.LabelShown[label] && result.LabelPlaced[label] && !input.EdgeInvisible[label / DreadInput.LabelSlots];
+	private static bool Judged(GateInput input, GateResult result, int label) =>
+		input.LabelShown[label] && result.LabelPlaced[label] && !input.EdgeInvisible[label / GateInput.LabelSlots];
 
 	/// <summary>Whether the point lies on the border of the end's box: the node's as drawn, or the group's frame.</summary>
-	private static bool OnEnd(DreadInput input, DreadResult result, int node, int group, double x, double y)
+	private static bool OnEnd(GateInput input, GateResult result, int node, int group, double x, double y)
 	{
 		if (node >= 0)
 		{
@@ -402,7 +401,7 @@ internal sealed class DreadGate
 	/// The pieces of edge <paramref name="e"/>'s trace within <paramref name="length"/> of its end at the target or at
 	/// the source, from that end, which is a piece of no length when <paramref name="length"/> is 0.
 	/// </summary>
-	private static List<Segment> Stretch(DreadResult result, int e, bool atTarget, double length)
+	private static List<Segment> Stretch(GateResult result, int e, bool atTarget, double length)
 	{
 		var pieces = new List<Segment>();
 		var count = result.RouteLength[e];

@@ -100,7 +100,7 @@ public class GraphLayoutChoiceTests
 	}
 
 	[VerifyTest]
-	public void AFlowchartAtTheDefaultConfigWithoutAnEngineIsLaidOutByDeathRattleDazzle()
+	public void AFlowchartAtTheDefaultConfigWithoutAnEngineIsLaidOutByTheEngineOfDread()
 	{
 		var (layout, diagnostics) = Layout(Body);
 

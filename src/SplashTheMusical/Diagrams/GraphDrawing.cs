@@ -1,6 +1,5 @@
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
-using SplashTheMusical.Layout.DeathRattleDazzle;
 using SplashTheMusical.Layout.Elk;
 
 namespace SplashTheMusical.Diagrams;
@@ -54,14 +53,7 @@ internal static class GraphDrawing
 		if (elk is null && GraphLayoutChoice.HostEngine(config.Layout, context) is { } host
 			&& !(GraphLayoutChoice.IsElkFallback(config.Layout, host) && EdgeClimbsParentCycle(nodes, edges)))
 		{
-			try
-			{
-				return new FlowchartElk(measure).LayOutWith(host, nodes, edges, direction, nodeSpacing, rankSpacing, painter, context);
-			}
-			catch (DreadTooLargeException e)
-			{
-				context.Report(DreadLayoutEngine.TooLarge(e));
-			}
+			return new FlowchartElk(measure).LayOutWith(host, nodes, edges, direction, nodeSpacing, rankSpacing, painter, context);
 		}
 		else
 		{

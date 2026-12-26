@@ -3,7 +3,6 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
-using SplashTheMusical.Layout.DeathRattleDazzle;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
@@ -11,8 +10,7 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
-/// <c>layout: dread</c>, and <c>elk</c> without an ELK engine, which <see cref="DreadLayoutEngine"/> lays out with the
-/// DeathRattleDazzle engine.
+/// <c>layout: dread</c>, and <c>elk</c> without an ELK engine, which <see cref="PeleLayoutEngine"/> lays out.
 /// </summary>
 public class DreadLayoutTests
 {
@@ -99,129 +97,6 @@ public class DreadLayoutTests
 		  check --> start
 		""";
 
-	/// <summary>The example of the collapse prototype: nested groups and a feedback edge from alerts to the operator.</summary>
-	private const string Shop = """
-		flowchart LR
-		  user([Shopper]) --> cdn[CDN]
-		  admin([Operator]) --> console[Admin console]
-		  cdn --> web
-		  cdn --> mobileApi
-
-		  subgraph edge[Edge]
-		    subgraph frontends[Front ends]
-		      web[Web storefront]
-		      mobileApi[Mobile API]
-		      console
-		    end
-		    gateway[API gateway]
-		    auth[Auth service]
-		  end
-
-		  web --> gateway
-		  mobileApi --> gateway
-		  console --> gateway
-		  gateway --> auth
-
-		  subgraph commerce[Commerce]
-		    subgraph catalogue[Catalogue]
-		      products[Product service]
-		      search[Search service]
-		      pricing[Pricing service]
-		      productDb[(Product DB)]
-		      searchIndex[(Search index)]
-		    end
-		    subgraph ordering[Ordering]
-		      cart[Cart service]
-		      checkout[Checkout service]
-		      orders[Order service]
-		      orderDb[(Order DB)]
-		      cartCache[(Cart cache)]
-		    end
-		    subgraph payments[Payments]
-		      payment[Payment service]
-		      fraud[Fraud check]
-		      ledger[(Ledger)]
-		    end
-		  end
-
-		  gateway --> products
-		  gateway --> search
-		  gateway --> cart
-		  gateway --> checkout
-		  gateway --> orders
-		  products --> productDb
-		  products --> pricing
-		  search --> searchIndex
-		  products -->|reindex| searchIndex
-		  cart --> cartCache
-		  cart --> pricing
-		  checkout --> cart
-		  checkout --> orders
-		  checkout --> payment
-		  orders --> orderDb
-		  payment --> fraud
-		  payment --> ledger
-
-		  subgraph fulfilment[Fulfilment]
-		    subgraph warehouse[Warehouse]
-		      inventory[Inventory service]
-		      picking[Picking]
-		      packing[Packing]
-		      stockDb[(Stock DB)]
-		    end
-		    subgraph delivery[Delivery]
-		      shipping[Shipping service]
-		      carriers[Carrier adapters]
-		      tracking[Tracking]
-		    end
-		  end
-
-		  orders --> inventory
-		  inventory --> stockDb
-		  inventory --> picking
-		  picking --> packing
-		  packing --> shipping
-		  shipping --> carriers
-		  carriers --> tracking
-		  products --> inventory
-
-		  subgraph platform[Platform]
-		    subgraph messaging[Messaging]
-		      bus{{Event bus}}
-		      dlq[(Dead letters)]
-		    end
-		    subgraph observe[Observability]
-		      logs[Logs]
-		      metrics[Metrics]
-		      alerts[Alerting]
-		    end
-		    subgraph notify[Notifications]
-		      email[Email]
-		      sms[SMS]
-		      push[Push]
-		    end
-		  end
-
-		  orders -->|order placed| bus
-		  payment -->|paid| bus
-		  shipping -->|shipped| bus
-		  tracking -->|delivered| bus
-		  bus --> email
-		  bus --> sms
-		  bus --> push
-		  bus --> dlq
-		  bus --> metrics
-		  gateway --> logs
-		  orders --> logs
-		  payment --> logs
-		  metrics --> alerts
-		  logs --> alerts
-		  alerts --> admin
-		""";
-
-	/// <summary>The most a frame may run past its last member across the ranks, beyond its padding and border gap.</summary>
-	private const double FrameSlack = 60;
-
 	public static IEnumerable<string> Diagrams() => [Flowchart, State, Class, Er, Requirement];
 
 	[VerifyTest]
@@ -234,8 +109,6 @@ public class DreadLayoutTests
 		var svg = new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body), new RenderOptions { Diagnostics = diagnostics });
 		var builtIn = Mermaid.Default.RenderSvg(WithLayout("dread", body), new RenderOptions { Diagnostics = diagnostics });
 
-		// The recorder lays out with DeathRattleDazzle, and the built-in engine of the name is the one on pele's
-		// pipeline, so the two drawings differ.
 		diagnostics.Select(d => d.Message).Should().BeEmpty();
 		recorder.Graphs.Should().HaveCount(1);
 		svg.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
@@ -338,16 +211,12 @@ public class DreadLayoutTests
 	}
 
 	[VerifyTest]
-	public void TheEngineWidensANodeBeyondItsDrawnBoxAndEachEndIsKeptOnTheBox()
+	public void EachEndOfAFanInIsOnItsNodesBox()
 	{
 		var recorder = new Recorder();
 		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", FanIn));
 		var graph = recorder.Graphs.Single();
-		var x = graph.Nodes.FindIndex(n => n.Id == "x");
 
-		var drawn = DreadLayout.Run(DreadLayoutEngine.Input(graph, out _), new DreadScratch(), new DreadOptions());
-
-		drawn.NodeWidth[x].Should().BeGreaterThan(graph.Nodes[x].Width);
 		var problems = new List<string>();
 		foreach (var edge in graph.Edges)
 		{
@@ -399,7 +268,7 @@ public class DreadLayoutTests
 		using var source = new CancellationTokenSource();
 		source.Cancel();
 
-		Throws<OperationCanceledException>(() => DreadLayoutEngine.Instance.Layout(graph, source.Token));
+		Throws<OperationCanceledException>(() => PeleLayoutEngine.Instance.Layout(graph, source.Token));
 		Throws<OperationCanceledException>(() => Mermaid.Default.RenderSvg(WithLayout("dread", Flowchart), null, source.Token));
 	}
 
@@ -409,12 +278,12 @@ public class DreadLayoutTests
 	public void ATokenCancelledPartWayStopsTheLayout()
 	{
 		var watch = Stopwatch.StartNew();
-		DreadLayoutEngine.Instance.Layout(Dense(300, 900));
+		PeleLayoutEngine.Instance.Layout(Dense(300, 900));
 		var full = watch.Elapsed;
 		using var source = new CancellationTokenSource(full / 10);
 		watch.Restart();
 
-		Throws<OperationCanceledException>(() => DreadLayoutEngine.Instance.Layout(Dense(300, 900), source.Token));
+		Throws<OperationCanceledException>(() => PeleLayoutEngine.Instance.Layout(Dense(300, 900), source.Token));
 
 		(watch.Elapsed < full / 2).Should().BeTrue($"the layout stopped after {watch.Elapsed} of {full}");
 	}
@@ -430,11 +299,9 @@ public class DreadLayoutTests
 		var lines = new List<int>();
 		foreach (var graph in new[] { flowchart.Graphs.Single(), @class.Graphs.Single() })
 		{
-			var input = DreadLayoutEngine.Input(graph, out _);
-			for (var e = 0; e < graph.Edges.Count; e++)
+			foreach (var edge in graph.Edges)
 			{
-				input.EdgeLine[e].Should().Be(graph.Edges[e].Line);
-				lines.Add(input.EdgeLine[e]);
+				lines.Add(edge.Line);
 			}
 		}
 
@@ -450,31 +317,6 @@ public class DreadLayoutTests
 		Throws<OperationCanceledException>(() => new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", Flowchart), new RenderOptions { Limits = ResourceLimits.Unlimited }, source.Token));
 
 		recorder.Graphs.Should().HaveCount(1);
-	}
-
-	// The class, ER and requirement sources are trees, which the engine lays out by its tree path, which has no bound.
-	public static IEnumerable<string> Layered() => [Flowchart, State];
-
-	[VerifyTest]
-	[RowSource(nameof(Layered))]
-	public void AGraphOverTheEnginesBoundIsLaidOutWithDagreWithAWarning(string body)
-	{
-		// DeathRattleDazzle has the bound, so the render is given it as a host's engine of the name.
-		var mermaid = new Mermaid(layoutEngines: [DreadLayoutEngine.Instance], bufferPool: new MermaidBufferPool(maxRetained: 1));
-		var source = WithLayout("dread", body);
-		mermaid.RenderSvg(source);
-		var scratch = mermaid.BufferPool.Rent();
-		NotNull(scratch.Dagre.Engine(() => throw new InvalidOperationException("The render kept no engine buffers.")) as DreadLayoutEngine.DreadBuffers).Options.MostItems = 1;
-		mermaid.BufferPool.Return(scratch);
-		var diagnostics = new List<MermaidDiagnostic>();
-
-		var svg = mermaid.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics });
-
-		var warning = Single(diagnostics);
-		warning.Severity.Should().Be(DiagnosticSeverity.Warning);
-		warning.Message.Should().Contain("The layout dread would make ");
-		warning.Message.Should().Contain("over its bound of 1, so the diagram is laid out with dagre.");
-		svg.Should().Be(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
 	}
 
 	[VerifyTest]
@@ -548,7 +390,7 @@ public class DreadLayoutTests
 	}
 
 	[VerifyTest]
-	public void EachTransitionLabelKeepsALabelLiftBeyondItsArrowhead()
+	public void EachTransitionLabelEndsBeforeItsArrowhead()
 	{
 		var graph = Recorded(Transitions);
 
@@ -563,103 +405,10 @@ public class DreadLayoutTests
 
 			labelled++;
 			var end = edge.Points[^1];
-			(label.Y + (label.Height / 2)).Should().BeLessThanOrEqualTo(end.Y - edge.TargetMarker - DreadRoutes.LabelLift + 1e-9);
+			(label.Y + (label.Height / 2)).Should().BeLessThanOrEqualTo(end.Y - edge.TargetMarker + 1e-9);
 		}
 
 		labelled.Should().Be(3);
-	}
-
-	[VerifyTest]
-	[Row("LR", true)]
-	[Row("RL", true)]
-	[Row("TD", false)]
-	[Row("BT", false)]
-	public void ARequestAndReplySpreadAroundAlignedLabels(string direction, bool horizontal)
-	{
-		var graph = Recorded($$"""
-			flowchart {{direction}}
-			  A[Browser] -->|POST /login| B[API gateway]
-			  B -.->|200 OK| A
-			""");
-		var request = graph.Edges[0];
-		var reply = graph.Edges[1];
-		request.Points.Should().HaveCount(6);
-		reply.Points.Should().HaveCount(6);
-		var a = request.Labels[0];
-		var b = reply.Labels[0];
-		(horizontal ? a.X : a.Y).Should().Be(horizontal ? b.X : b.Y);
-		var spread = horizontal ? b.Y - a.Y : b.X - a.X;
-		spread.Should().BeGreaterThan(horizontal ? (a.Height + b.Height) / 2 : (a.Width + b.Width) / 2);
-		var start = request.Points[0];
-		var end = reply.Points[^1];
-		(horizontal ? end.Y - start.Y : end.X - start.X).Should().Be(12);
-	}
-
-	[VerifyTest]
-	[Row("LR")]
-	[Row("RL")]
-	public void AWiderReplyGetsRoomForBothTurnsWithoutWideningTheNextGap(string direction)
-	{
-		var recorder = new Recorder();
-		var source = $$"""
-			---
-			animation: auto
-			config:
-			  theme: default
-			  layout: dread
-			---
-			flowchart {{direction}}
-			  Client[Browser] -->|request| API[API gateway]
-			  API -->|query| DB[(Database)]
-			  DB -.->|rows| API
-			  API -.->|response| Client
-			""";
-		new Mermaid(layoutEngines: [recorder]).RenderSvg(source, new RenderOptions { Limits = ResourceLimits.Unlimited });
-		var graph = Single(recorder.Graphs);
-		var request = graph.Edges[0];
-		var query = graph.Edges[1];
-		var reply = graph.Edges[3];
-		foreach (var edge in graph.Edges)
-		{
-			edge.Points.Should().HaveCount(6);
-			Math.Abs(edge.Points[^1].X - edge.Points[^2].X).Should().BeGreaterThanOrEqualTo(edge.TargetMarker + 4);
-		}
-
-		reply.Labels[0].X.Should().Be(request.Labels[0].X);
-		query.Labels[0].X.Should().Be(graph.Edges[2].Labels[0].X);
-		// The first gap needs a 19px marker run and 14px beside the label on each side.
-		// The second already fits with the standard rank spacing and label room.
-		Math.Abs(request.Points[^1].X - request.Points[0].X).Should().Be(reply.Labels[0].Width + 66);
-		Math.Abs(query.Points[^1].X - query.Points[0].X).Should().Be(graph.RankSpacing + query.Labels[0].Width + query.TargetMarker + 8);
-	}
-
-	[VerifyTest]
-	[Row("LR", true)]
-	[Row("RL", true)]
-	[Row("TD", false)]
-	[Row("BT", false)]
-	public void ABypassKeepsBothAnswersBesideTheDecision(string direction, bool horizontal)
-	{
-		var graph = Recorded($$"""
-			flowchart {{direction}}
-			  Cart[Cart] --> Check{Signed in?}
-			  Check -->|yes| Pay[Payment]
-			  Check -->|no| Login[Sign in]
-			  Login --> Pay
-			  Pay --> Done([Order placed])
-			""");
-		var direct = graph.Edges[1];
-		var branch = graph.Edges[2];
-		var join = graph.Edges[3];
-		direct.Points.Should().HaveCount(6);
-		branch.Points.Should().HaveCount(4);
-		join.Points.Should().HaveCount(4);
-		var yes = direct.Labels[0];
-		var no = branch.Labels[0];
-		(horizontal ? yes.X : yes.Y).Should().Be(horizontal ? no.X : no.Y);
-		var a = direct.Points[^1];
-		var b = join.Points[^1];
-		Math.Abs(horizontal ? a.Y - b.Y : a.X - b.X).Should().Be(16);
 	}
 
 	private static LayoutGraph Recorded(string body)
@@ -715,49 +464,10 @@ public class DreadLayoutTests
 		graph.Edges.Add(new LayoutEdge { Id = "e1", Source = 1, Target = 2 });
 		graph.Edges.Add(new LayoutEdge { Id = "e2", Source = 2, Target = 0 });
 
-		var input = DreadLayoutEngine.Input(graph, out _);
-		DreadLayoutEngine.Instance.Layout(graph);
+		PeleLayoutEngine.Instance.Layout(graph);
 
-		VerifyEquivalent(input.NodeDeclared, new[] { 0, 1, 2 });
-		VerifyEquivalent(input.EdgeDeclared, new[] { 0, 1, 2 });
 		graph.Nodes[0].X.Should().BeLessThan(graph.Nodes[1].X);
 		graph.Nodes[1].X.Should().BeLessThan(graph.Nodes[2].X);
-	}
-
-	[VerifyTest]
-	public void TheShopExamplesFramesEndNearTheirLastMember()
-	{
-		var recorder = new Recorder();
-
-		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", Shop));
-
-		var graph = Single(recorder.Graphs);
-		graph.Height.Should().BeLessThan(2600);
-		var x = graph.Nodes.ToDictionary(n => n.Id, n => n.X);
-		x["admin"].Should().BeLessThan(x["alerts"]);
-		var problems = new List<string>();
-		for (var g = 0; g < graph.Groups.Count; g++)
-		{
-			var group = graph.Groups[g];
-			var last = double.NegativeInfinity;
-			foreach (var v in group.Nodes)
-			{
-				last = Math.Max(last, graph.Nodes[v].Y + (graph.Nodes[v].Height / 2));
-			}
-
-			foreach (var inner in group.Groups)
-			{
-				last = Math.Max(last, graph.Groups[inner].Y + (graph.Groups[inner].Height / 2));
-			}
-
-			var past = group.Y + (group.Height / 2) - last;
-			if (past > FrameSlack)
-			{
-				problems.Add($"{group.Id} ends {past} past its last member");
-			}
-		}
-
-		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	/// <summary>A seeded graph of <paramref name="nodes"/> boxes and <paramref name="edges"/> edges between boxes drawn at random.</summary>
@@ -790,7 +500,7 @@ public class DreadLayoutTests
 		return ((FlowchartLayout)module.LayoutDocument(document, context)).Root;
 	}
 
-	/// <summary>An engine named <c>dread</c> that lays out with <see cref="DreadLayoutEngine"/> and keeps each graph it was given.</summary>
+	/// <summary>An engine named <c>dread</c> that lays out with <see cref="PeleLayoutEngine"/> and keeps each graph it was given.</summary>
 	private sealed class Recorder : ILayoutEngine
 	{
 		public List<LayoutGraph> Graphs { get; } = [];
@@ -802,7 +512,7 @@ public class DreadLayoutTests
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{
 			Graphs.Add(graph);
-			DreadLayoutEngine.Instance.Layout(graph, cancellationToken);
+			PeleLayoutEngine.Instance.Layout(graph, cancellationToken);
 			After?.Invoke();
 		}
 	}

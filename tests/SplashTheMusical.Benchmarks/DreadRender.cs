@@ -24,6 +24,6 @@ public static class DreadRender
 		LockedKeys = [.. new Config.MermaidConfig().Secure ?? [], "layout"],
 	};
 
-	/// <summary>A <see cref="SplashTheMusical.Mermaid"/> of <see cref="Options"/> with no engine of the host's, so it lays out with DeathRattleDazzle.</summary>
+	/// <summary>A <see cref="SplashTheMusical.Mermaid"/> of <see cref="Options"/> with no engine of the host's.</summary>
 	public static Mermaid Mermaid { get; } = new(Options);
 }

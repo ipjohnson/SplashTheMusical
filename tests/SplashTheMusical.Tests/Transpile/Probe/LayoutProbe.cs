@@ -8,7 +8,6 @@ using SplashTheMusical.Layout.Sankey;
 using SplashTheMusical.Layout.Swimlane;
 using SplashTheMusical.Layout.Treemaps;
 using SplashTheMusical.Layout.Venn;
-using SplashTheMusical.Tests.Transpile.DeathRattleDazzle;
 
 namespace SplashTheMusical.Tests.Transpile.Probe;
 
@@ -16,8 +15,8 @@ namespace SplashTheMusical.Tests.Transpile.Probe;
 /// Runs each layout of src/SplashTheMusical.Layout on a small input and gives what it places as lines of text, so that
 /// InauguralSwim's TypeScript, Dart and Java of the layout project can be held to .NET's lines. The probe calls only the
 /// layout project and keeps to InauguralSwim's subset: no LINQ, no file or console, and every number written by
-/// <see cref="JsNumber"/>. The lines of DeathRattleDazzle, named <c>dread</c>, are <see cref="DreadProbe"/>'s, which
-/// InauguralSwim builds as a unit of its own beside the engine.
+/// <see cref="JsNumber"/>. The engine of the layout <c>dread</c> has a probe of its own, <c>PeleProbe</c>, which
+/// InauguralSwim builds as a unit beside the engine.
 /// </summary>
 internal static class LayoutProbe
 {
@@ -33,11 +32,6 @@ internal static class LayoutProbe
 		TreemapLines(lines);
 		RoughLines(lines);
 		PathsLines(lines);
-		foreach (var line in DreadProbe.Lines())
-		{
-			lines.Add(line);
-		}
-
 		return lines;
 	}
 

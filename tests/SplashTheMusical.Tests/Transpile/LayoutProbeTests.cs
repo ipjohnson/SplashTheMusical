@@ -15,12 +15,12 @@ public class LayoutProbeTests
 {
 	private const string WriteVariable = "STM_WRITE_PROBE";
 
-	/// <summary>The namespace of DeathRattleDazzle, the one part of the layout project its probe may call.</summary>
-	private const string EngineNamespace = "SplashTheMusical.Layout.DeathRattleDazzle";
+	/// <summary>The namespace of the engine of the layout <c>dread</c>, the one part of the layout project its probe may call.</summary>
+	private const string EngineNamespace = "SplashTheMusical.Layout.Pele";
 
 	/// <summary>
 	/// The types of .NET the probe may use beside the layout project's, each of which InauguralSwim lowers. The tuple is
-	/// what the layout project's dagre points and fcose centres are. Math and BitConverter write DeathRattleDazzle's
+	/// what the layout project's dagre points and fcose centres are. Math and BitConverter write the engine's
 	/// doubles.
 	/// </summary>
 	private static readonly HashSet<string> DotNetTypes =
@@ -65,7 +65,7 @@ public class LayoutProbeTests
 	public void EveryLayoutGivesLines()
 	{
 		var lines = LayoutProbe.Lines();
-		string[] layouts = ["dagre", "cose", "fcose", "swimlane", "venn", "sankey", "treemap", "rough", "path", "dread"];
+		string[] layouts = ["dagre", "cose", "fcose", "swimlane", "venn", "sankey", "treemap", "rough", "path"];
 
 		var missing = new List<string>();
 		foreach (var layout in layouts)
@@ -88,15 +88,15 @@ public class LayoutProbeTests
 	[VerifyTest]
 	public void TheProbeCallsOnlyTheLayoutProject()
 	{
-		var problems = Problems([.. Sources("Probe"), .. Sources("DeathRattleDazzle")], null);
+		var problems = Problems([.. Sources("Probe"), .. Sources("Pele")], null);
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
 	[VerifyTest]
-	public void TheDreadProbeCallsOnlyTheEngine()
+	public void TheEnginesProbeCallsOnlyTheEngine()
 	{
-		var problems = Problems(Sources("DeathRattleDazzle"), EngineNamespace);
+		var problems = Problems(Sources("Pele"), EngineNamespace);
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
@@ -105,12 +105,12 @@ public class LayoutProbeTests
 	public void TheCheckFindsACallOutsideTheEngine()
 	{
 		const string Source = """
-			using SplashTheMusical.Layout.DeathRattleDazzle;
 			using SplashTheMusical.Layout.Paths;
+			using SplashTheMusical.Layout.Pele;
 
 			internal static class Outside
 			{
-				public static string Run(DreadInput input) => JsNumber.ToString(input.NodeGap);
+				public static string Run(PeleOptions options) => JsNumber.ToString(options.NodeSep);
 			}
 			""";
 

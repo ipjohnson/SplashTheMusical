@@ -61,8 +61,9 @@ public sealed record MermaidOptions
 
 	/// <summary>
 	/// Whether <c>elk</c> and <c>elk.box</c> without an <see cref="Layout.Elk.IElkLayoutEngine"/> are laid out with the
-	/// dagre port, as before DeathRattleDazzle took them. The conformance harness sets it for L3 and for the tests that
-	/// measure the dagre port against the oracle, because DeathRattleDazzle claims no parity. Its pictures leave it unset.
+	/// dagre port, as before the engine of <c>layout: dread</c> took them. The conformance harness sets it for L3 and for
+	/// the tests that measure the dagre port against the oracle, because that engine claims no parity. Its pictures leave
+	/// it unset.
 	/// </summary>
 	internal bool DagreForElk { get; init; }
 

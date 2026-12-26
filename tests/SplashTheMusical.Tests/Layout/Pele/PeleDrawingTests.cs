@@ -11,7 +11,7 @@ namespace SplashTheMusical.Tests.Layout.Pele;
 /// <summary>
 /// <c>layout: dread</c> through the seam of a graph diagram. <c>STM_PELE_SVG_DIR</c> names a folder to write the
 /// drawings of <c>STM_PELE_CASES</c>, a comma-separated list of corpus cases such as <c>flowchart/docs-flowchart-084</c>,
-/// with the engine and with DeathRattleDazzle, which the name had before, for a person to look at.
+/// for a person to look at.
 /// </summary>
 public class PeleDrawingTests
 {
@@ -608,7 +608,6 @@ public class PeleDrawingTests
 		{
 			var source = File.ReadAllText(Path.Combine(Repository.Root(), "corpus", name + ".mmd"));
 			// Each drawing has every rule of ours at its default but the one its suffix names.
-			// The last is DeathRattleDazzle, the engine the name dread had until 2026-12-26, given as a host's engine.
 			foreach (var (suffix, key, value) in new (string, string?, MermaidValue?)[]
 			{
 				("new", null, null),
@@ -618,7 +617,6 @@ public class PeleDrawingTests
 				("new.n0", "narrow", MermaidValue.FromBoolean(false)),
 				("new.p0", "pack", MermaidValue.FromBoolean(false)),
 				("new.t6", "trunk", MermaidValue.FromNumber(6)),
-				("old", null, null),
 			})
 			{
 				var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
@@ -634,7 +632,7 @@ public class PeleDrawingTests
 					["dread"] = block,
 				});
 				var options = new MermaidOptions { SiteConfig = site, LockedKeys = ["layout", "dread"] };
-				var svg = (suffix == "old" ? new Mermaid(options, layoutEngines: [DreadLayoutEngine.Instance]) : new Mermaid(options)).RenderSvg(source);
+				var svg = new Mermaid(options).RenderSvg(source);
 				File.WriteAllText(Path.Combine(folder, name.Replace('/', '_') + "." + suffix + ".svg"), svg);
 			}
 		}

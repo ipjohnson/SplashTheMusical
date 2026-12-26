@@ -1,12 +1,10 @@
-using SplashTheMusical.Layout.DeathRattleDazzle;
 using SplashTheMusical.Layout.Pele;
-using SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 namespace SplashTheMusical.Tests.Layout.Pele;
 
 /// <summary>
-/// The new engine's drawings of the corpus's flowcharts through <see cref="DreadGate"/>, the faults a drawing of
-/// today's <c>dread</c> must not have. The gate reads finished geometry, so it judges this engine as it judges that one.
+/// The engine's drawings of the corpus's flowcharts through <see cref="PeleGate"/>, the faults a drawing of
+/// <c>layout: dread</c> must not have. The gate reads finished geometry alone.
 /// </summary>
 public class PeleGateTests
 {
@@ -18,15 +16,12 @@ public class PeleGateTests
 		var failing = new List<string>();
 		var graphs = 0;
 		var passes = 0;
-		var dreadPasses = 0;
-		foreach (var spec in DreadFixtureTests.Graphs(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "DeathRattleDazzle", "graphs.txt"))))
+		foreach (var spec in GateGraphs.Graphs(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Pele", "graphs.txt"))))
 		{
-			var (input, options) = DreadOrderTests.Parse(spec);
-			var gate = DreadGate.Measure(input, Lay(input, scratch));
-			var dread = DreadGate.Measure(input, DreadLayout.Run(input, new DreadScratch(), options));
+			var input = GateGraphs.Parse(spec);
+			var gate = PeleGate.Measure(input, Lay(input, scratch));
 			graphs++;
 			passes += gate.Passes ? 1 : 0;
-			dreadPasses += dread.Passes ? 1 : 0;
 			foreach (var part in gate.ToString().Split(", "))
 			{
 				var at = part.LastIndexOf(' ');
@@ -44,11 +39,10 @@ public class PeleGateTests
 
 		graphs.Should().BeGreaterThan(1000);
 		passes.Should().Be(graphs, $"{string.Join('\n', report.Select(p => $"{p.Key}: {p.Value} graphs"))}\n{string.Join('\n', failing)}");
-		passes.Should().BeGreaterThanOrEqualTo(dreadPasses);
 	}
 
 	/// <summary>The new engine's drawing of <paramref name="input"/>, with the rules and the separation <c>layout: dread</c> has.</summary>
-	internal static DreadResult Lay(DreadInput input, PeleScratch scratch)
+	internal static GateResult Lay(GateInput input, PeleScratch scratch)
 	{
 		var d = Diagram(input);
 		PeleDiagramLayout.Run(d, scratch);
@@ -56,7 +50,7 @@ public class PeleGateTests
 	}
 
 	/// <summary>What the new engine is given for <paramref name="input"/>.</summary>
-	internal static PeleDiagram Diagram(DreadInput input)
+	internal static PeleDiagram Diagram(GateInput input)
 	{
 		var d = new PeleDiagram(input.NodeCount, input.GroupCount, input.EdgeCount)
 		{
@@ -101,23 +95,23 @@ public class PeleGateTests
 			d.EdgeMinLen[e] = input.EdgeMinLength[e];
 			d.EdgeStartMarker[e] = input.EdgeSourceMarker[e];
 			d.EdgeEndMarker[e] = input.EdgeTargetMarker[e];
-			var slot = e * DreadInput.LabelSlots;
+			var slot = e * GateInput.LabelSlots;
 			if (input.LabelShown[slot] && input.LabelWidth[slot] > 0)
 			{
 				d.EdgeLabelWidth[e] = input.LabelWidth[slot];
 				d.EdgeLabelHeight[e] = input.LabelHeight[slot];
 			}
 
-			if (input.LabelShown[slot + DreadInput.TailLabel])
+			if (input.LabelShown[slot + GateInput.TailLabel])
 			{
-				d.EdgeStartLabelWidth[e] = input.LabelWidth[slot + DreadInput.TailLabel];
-				d.EdgeStartLabelHeight[e] = input.LabelHeight[slot + DreadInput.TailLabel];
+				d.EdgeStartLabelWidth[e] = input.LabelWidth[slot + GateInput.TailLabel];
+				d.EdgeStartLabelHeight[e] = input.LabelHeight[slot + GateInput.TailLabel];
 			}
 
-			if (input.LabelShown[slot + DreadInput.HeadLabel])
+			if (input.LabelShown[slot + GateInput.HeadLabel])
 			{
-				d.EdgeEndLabelWidth[e] = input.LabelWidth[slot + DreadInput.HeadLabel];
-				d.EdgeEndLabelHeight[e] = input.LabelHeight[slot + DreadInput.HeadLabel];
+				d.EdgeEndLabelWidth[e] = input.LabelWidth[slot + GateInput.HeadLabel];
+				d.EdgeEndLabelHeight[e] = input.LabelHeight[slot + GateInput.HeadLabel];
 			}
 		}
 
@@ -125,9 +119,9 @@ public class PeleGateTests
 	}
 
 	// The engine's answer for `input` as a result of today's engine, which the gate reads.
-	private static DreadResult Result(DreadInput input, PeleDiagram d)
+	private static GateResult Result(GateInput input, PeleDiagram d)
 	{
-		var result = new DreadResult();
+		var result = new GateResult();
 		result.Reset(input.NodeCount, input.EdgeCount, input.GroupCount);
 		result.Width = d.Width;
 		result.Height = d.Height;
@@ -156,7 +150,7 @@ public class PeleGateTests
 				result.AddPoint(e, route.Values[k], route.Values[k + 1]);
 			}
 
-			var slot = e * DreadInput.LabelSlots;
+			var slot = e * GateInput.LabelSlots;
 			if (d.EdgeLabelWidth[e] > 0)
 			{
 				result.LabelPlaced[slot] = true;
@@ -166,16 +160,16 @@ public class PeleGateTests
 
 			if (d.EdgeStartLabelWidth[e] > 0 && route.Count > 0)
 			{
-				result.LabelPlaced[slot + DreadInput.TailLabel] = true;
-				result.LabelX[slot + DreadInput.TailLabel] = d.EdgeStartLabelX[e];
-				result.LabelY[slot + DreadInput.TailLabel] = d.EdgeStartLabelY[e];
+				result.LabelPlaced[slot + GateInput.TailLabel] = true;
+				result.LabelX[slot + GateInput.TailLabel] = d.EdgeStartLabelX[e];
+				result.LabelY[slot + GateInput.TailLabel] = d.EdgeStartLabelY[e];
 			}
 
 			if (d.EdgeEndLabelWidth[e] > 0 && route.Count > 0)
 			{
-				result.LabelPlaced[slot + DreadInput.HeadLabel] = true;
-				result.LabelX[slot + DreadInput.HeadLabel] = d.EdgeEndLabelX[e];
-				result.LabelY[slot + DreadInput.HeadLabel] = d.EdgeEndLabelY[e];
+				result.LabelPlaced[slot + GateInput.HeadLabel] = true;
+				result.LabelX[slot + GateInput.HeadLabel] = d.EdgeEndLabelX[e];
+				result.LabelY[slot + GateInput.HeadLabel] = d.EdgeEndLabelY[e];
 			}
 		}
 

@@ -5,13 +5,12 @@ namespace SplashTheMusical.Diagrams;
 
 /// <summary>
 /// The layout <c>dread</c>: the engine of <c>src/SplashTheMusical.Layout/Pele</c> behind the seam a host's
-/// <see cref="ILayoutEngine"/> uses. It took the name from DeathRattleDazzle on 2026-12-26, and
-/// <c>docs/decisions/dread-on-pele.md</c> has the plan.
+/// <see cref="ILayoutEngine"/> uses. <c>docs/decisions/dread-on-pele.md</c> has the plan.
 /// </summary>
 /// <remarks>
 /// It gives the engine the whole graph, groups and all, with right-angle routes. The nodes and edges go in the order
 /// the author declared them, which the stages read as their order. A group's frame keeps its padding round its
-/// members and its title's height above them, as DeathRattleDazzle drew it. A node's edges may meet its side only
+/// members and its title's height above them. A node's edges may meet its side only
 /// where its outline lies on that side of its box, so the lines of a diamond or a circle meet it at its point. It
 /// does not read <see cref="LayoutGraph.SameRank"/> yet.
 /// </remarks>

@@ -21,8 +21,8 @@ internal enum GraphLayoutEngine
 /// <summary>
 /// The engine for a diagram's <c>layout</c>, as <c>getRegisteredLayoutAlgorithm</c> picks a registered layout: a name
 /// a host's <see cref="ILayoutEngine"/> answers to goes to that engine, <c>elk</c> and <c>elk.box</c> to the layered
-/// engine when the host gave an <see cref="IElkLayoutEngine"/> and to DeathRattleDazzle when it did not, and <c>dagre</c>
-/// to the dagre port. Every other name goes to the dagre port with a warning, which for a name mermaid.js
+/// engine when the host gave an <see cref="IElkLayoutEngine"/> and to <see cref="PeleLayoutEngine"/> when it did not,
+/// and <c>dagre</c> to the dagre port. Every other name goes to the dagre port with a warning, which for a name mermaid.js
 /// does not register is the warning mermaid.js logs.
 /// </summary>
 /// <param name="Warning">The warning the render reports, or null.</param>

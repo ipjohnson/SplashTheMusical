@@ -296,10 +296,10 @@ run = [
 ]
 
 [tasks.pele-fixture]
-description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Pele/engine.txt and flat.txt, what the pinned @mermaid-js/core lays out with its layered engine for the graphs of tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/graphs.txt, with every call it makes to its flat layered"
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Pele/engine.txt and flat.txt, what the pinned @mermaid-js/core lays out with its layered engine for the graphs of tests/SplashTheMusical.Tests/Fixtures/Pele/graphs.txt, with every call it makes to its flat layered"
 run = [
   "test -d tools/oracle/node_modules/@mermaid-js/core || npm ci --prefix tools/oracle --no-audit --no-fund",
-  "node tools/oracle/pele-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/graphs.txt tests/SplashTheMusical.Tests/Fixtures/Pele",
+  "node tools/oracle/pele-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Pele/graphs.txt tests/SplashTheMusical.Tests/Fixtures/Pele",
 ]
 
 [tasks.fcose-fixture]
@@ -519,10 +519,6 @@ run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- merm
 description = "Run the dagre port on generated graphs of 2 to 5, 10, 100 and 1,000 nodes, with new and with reused buffers, under JIT and native AOT, and rewrite docs/benchmarks/dagre.md"
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dagre"
 
-[tasks.bench-dread]
-description = "Run DeathRattleDazzle alone on the inputs a render with layout: dread gives it for the benchmark set's flowcharts, with new and with reused buffers, under JIT and native AOT, and write .artifacts/bench/dread.md"
-run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dread"
-
 [tasks.bench-select]
 description = "Pick the benchmark set from the corpus and rewrite corpus/benchmarks/cases.txt"
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- select"
@@ -547,59 +543,9 @@ run = [
   "dotnet format SplashTheMusical.slnx --verify-no-changes --no-restore",
 ]
 
-[tasks.swim-death-rattle-dazzle]
-description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json, swim check and swim build src/SplashTheMusical.Layout/DeathRattleDazzle and its probe, type-check the TypeScript with tsc, and run the probe with node, dart and java against the dread lines of layout-probe.txt. A missing tool skips its target unless STM_REQUIRE_TARGETS=true"
-run = "bash tools/swim/run.sh"
-
 [tasks.swim-pele]
-description = "The same as swim-death-rattle-dazzle for src/SplashTheMusical.Layout/Pele, the engine of the layout dread, and its probe, against the lines of pele-probe.txt"
-run = "bash tools/swim/run.sh Pele"
-
-[tasks.death-rattle-dazzle-fixture]
-description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/coordinates.txt, a hash of every coordinate DreadLayout.Run gives the graphs of graphs.txt beside it, which DreadFixtureTests checks"
-env = { STM_WRITE_DREAD = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Layout.DeathRattleDazzle.DreadFixtureTests."'
-
-[tasks.death-rattle-dazzle-svg]
-description = "Write the SVG STM draws with layout: dread for each flowchart, state, class, ER and requirement corpus case to .artifacts/death-rattle-dazzle/svg, for a person to look through"
-env = { STM_DREAD_SVG_DIR = "{{config_root}}/.artifacts/death-rattle-dazzle/svg" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.DreadCorpusTests.WritesTheSvgsWhenAsked" --output Detailed'
-
-[tasks.death-rattle-dazzle-scores]
-description = "Write the gate and the scores of what STM draws with layout: dread, by size class, for the corpus's flowchart, state, class, ER and requirement cases and the research data set when it is readable, to .artifacts/death-rattle-dazzle/scores.md, for a labelled commit, build or this checkout. --difference writes the difference of two labelled runs instead"
-usage = '''
-arg "[label]" help="The run's name, such as main or before-weekend" default="current"
-flag "--commit <commit>" help="Measure this commit's core, built from git archive under .artifacts/death-rattle-dazzle/builds"
-flag "--build <folder>" help="Measure the SplashTheMusical.dll and SplashTheMusical.Layout.dll of this folder of a build"
-flag "--engine" help="Score the engine's result alone, before DreadRefinement"
-flag "--difference <labels>" help="Two labels, such as before-weekend,main: write .artifacts/death-rattle-dazzle/difference-<a>-against-<b>.md of their runs"
-'''
-run = '''
-if [ -n "${usage_difference:-}" ]; then
-  bash tools/death-rattle-dazzle/measure.sh difference "${usage_difference%%,*}" "${usage_difference#*,}"
-else
-  bash tools/death-rattle-dazzle/measure.sh scores "${usage_label}" --commit "${usage_commit:-}" --build "${usage_build:-}" $([ "${usage_engine:-false}" = "true" ] && echo --engine)
-fi
-'''
-
-[tasks.death-rattle-dazzle-sheet]
-description = "Draw corpus cases or data set ids with layout: dread, by default those of tests/SplashTheMusical.Conformance/Fixtures/death-rattle-dazzle-sheet-cases.txt, and write an HTML page and a PNG per case to .artifacts/death-rattle-dazzle/sheets/<label>. --pair puts two labels' sheets side by side at one scale on one page"
-usage = '''
-arg "[label]" help="The sheet's name, such as main or before-weekend" default="current"
-flag "--cases <cases>" help="Comma-separated corpus cases or data set ids, in place of the fixture's"
-flag "--commit <commit>" help="Draw with this commit's core, built from git archive under .artifacts/death-rattle-dazzle/builds"
-flag "--build <folder>" help="Draw with the SplashTheMusical.dll and SplashTheMusical.Layout.dll of this folder of a build"
-flag "--engine" help="Measure the engine's result alone, before DreadRefinement, for the captions"
-flag "--pair <labels>" help="Two labels, such as before-weekend,main: write .artifacts/death-rattle-dazzle/sheets/<a>-against-<b> from their sheets"
-'''
-run = '''
-test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund
-if [ -n "${usage_pair:-}" ]; then
-  bash tools/death-rattle-dazzle/measure.sh pair "${usage_pair%%,*}" "${usage_pair#*,}"
-else
-  bash tools/death-rattle-dazzle/measure.sh sheet "${usage_label}" --cases "${usage_cases:-}" --commit "${usage_commit:-}" --build "${usage_build:-}" $([ "${usage_engine:-false}" = "true" ] && echo --engine)
-fi
-'''
+description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json, swim check and swim build src/SplashTheMusical.Layout/Pele, the engine of the layout dread, and its probe, type-check the TypeScript with tsc, and run the probe with node, dart and java against the lines of pele-probe.txt. A missing tool skips its target unless STM_REQUIRE_TARGETS=true"
+run = "bash tools/swim/run.sh"
 
 [tasks.swim-pickwick-triplets]
 description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json and run swim check on src/SplashTheMusical.Layout/PickwickTriplets alone, failing on any problem"

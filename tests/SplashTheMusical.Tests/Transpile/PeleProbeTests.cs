@@ -5,7 +5,7 @@ using SplashTheMusical.Tests.Transpile.Pele;
 namespace SplashTheMusical.Tests.Transpile;
 
 /// <summary>
-/// The lines of <see cref="PeleProbe"/>, which <c>tools/swim/run.sh Pele</c> holds InauguralSwim's TypeScript, Dart and
+/// The lines of <see cref="PeleProbe"/>, which <c>tools/swim/run.sh</c> holds InauguralSwim's TypeScript, Dart and
 /// Java of src/SplashTheMusical.Layout/Pele to. <c>mise run probe</c> rewrites the committed lines.
 /// </summary>
 public class PeleProbeTests

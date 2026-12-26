@@ -1,25 +1,23 @@
-namespace SplashTheMusical.Layout.DeathRattleDazzle;
+namespace SplashTheMusical.Tests.Layout.Pele;
 
 /// <summary>
-/// A drawing DeathRattleDazzle makes of a <see cref="DreadInput"/>: where each node, group frame and label is, each
+/// A drawing of a <see cref="GateInput"/>: where each node, group frame and label is, each
 /// edge's route, and the size of the whole, as flat arrays with nodes, edges and groups as indexes.
 /// </summary>
 /// <remarks>
 /// <para>
 /// It holds what the research code's <c>Drawing</c> of ipjohnson/SplashTheMusical#824 holds, and what the core's
-/// <c>LayoutGraph</c> takes back from an engine. A node's size is the size it is drawn at, because the layered path
-/// widens a node to hold a port for each edge. A group's frame is by its top left corner, as the research code's
+/// <c>LayoutGraph</c> takes back from an engine. A node's size is the size it is drawn at. A group's frame is by its top left corner, as the research code's
 /// <c>Frame</c> is. A route runs from border to border, and its owner is the node whose port it shares with its
 /// siblings, which the gate uses: two traces of one owner may share a line at that port.
 /// </para>
 /// <para>
-/// A <see cref="DreadScratch"/> keeps one instance and fills it again for each layout, so the arrays may be longer
-/// than the counts, and only the counts' part means anything. Each edge's points are one run of <see cref="Points"/>,
+/// The arrays may be longer than the counts, and only the counts' part means anything. Each edge's points are one run of <see cref="Points"/>,
 /// which grows as points are added.
 /// </para>
 /// <para>The model is our own. No paper is behind it.</para>
 /// </remarks>
-internal sealed class DreadResult
+internal sealed class GateResult
 {
 	/// <summary>The edge whose route the last point added belongs to, or -1.</summary>
 	private int _lastRoute = -1;
@@ -74,7 +72,7 @@ internal sealed class DreadResult
 	/// <summary>The points of every route, as x and y in turn, each route from its source's border to its target's.</summary>
 	public double[] Points { get; private set; } = [];
 
-	/// <summary>Whether the engine placed each label, at <c>e * DreadInput.LabelSlots + slot</c>.</summary>
+	/// <summary>Whether the engine placed each label, at <c>e * GateInput.LabelSlots + slot</c>.</summary>
 	public bool[] LabelPlaced { get; private set; } = [];
 
 	/// <summary>The centre of each label.</summary>
@@ -97,7 +95,7 @@ internal sealed class DreadResult
 	{
 		if (nodes < 0 || edges < 0 || groups < 0)
 		{
-			throw new ArgumentException("A count of a DeathRattleDazzle drawing is negative.");
+			throw new ArgumentException("A count of a drawing is negative.");
 		}
 
 		NodeCount = nodes;
@@ -154,7 +152,7 @@ internal sealed class DreadResult
 
 		Array.Fill(RouteOwner, -1, 0, edges);
 
-		var labels = edges * DreadInput.LabelSlots;
+		var labels = edges * GateInput.LabelSlots;
 		if (LabelX.Length < labels)
 		{
 			LabelPlaced = new bool[labels];
