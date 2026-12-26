@@ -1,0 +1,16 @@
+erDiagram
+  direction LR
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ LINE : holds
+  CUSTOMER {
+    string name
+    string email
+  }
+  ORDER {
+    int number
+    date placed
+  }
+  LINE {
+    string product
+    int quantity
+  }

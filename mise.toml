@@ -453,6 +453,13 @@ run = [
   "dotnet .artifacts/bin/SplashTheMusical.Cli/debug/stm.dll render site/public/animation/flowchart-steps.mmd -o tools/site/fixtures/flowchart-steps.svg",
 ]
 
+[tasks.readme-figures]
+description = "Rewrite docs/readme/*.svg, the README's figures, with stm render from their sources: docs/readme/sources and the site's diagrams and examples"
+run = [
+  "dotnet build src/SplashTheMusical.Cli -v q",
+  "node tools/readme/figures.mjs dotnet .artifacts/bin/SplashTheMusical.Cli/debug/stm.dll",
+]
+
 [tasks.site-test]
 description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, the playground's mermaid version, the animation controller, the APNG writer, the code groups' language choice and the TypeScript and Dart sample check"
 run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs tools/site/apng.test.mjs tools/site/code-groups.test.mjs tools/site/samples.test.mjs"

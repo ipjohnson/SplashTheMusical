@@ -1,0 +1,8 @@
+flowchart LR
+  plan([Plan]) --> build[Build]
+  build --> test[Test]
+  test -->|green| ship[Ship]
+  class plan done
+  class build active
+  class test idle
+  class ship blocked

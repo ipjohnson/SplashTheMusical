@@ -1,0 +1,7 @@
+stateDiagram-v2
+  direction LR
+  [*] --> Editing
+  Editing --> Parsing: key press
+  Parsing --> Drawing: accepted
+  Parsing --> Editing: refused
+  Drawing --> [*]
