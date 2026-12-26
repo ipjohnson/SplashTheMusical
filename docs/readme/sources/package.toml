@@ -1,0 +1,13 @@
+[package]
+name = "splash"
+version = "1.2.0"
+license = "MIT"
+keywords = ["mermaid", "diagrams", "svg"]
+
+[dependencies]
+skia = { version = "3.1", optional = true }
+yaml = "0.9"
+
+[[bin]]
+name = "stm"
+path = "src/main.rs"
