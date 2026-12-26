@@ -269,6 +269,43 @@ public class PeleDrawingTests
 		starts.Count.Should().Be(shared ? 1 : edges);
 	}
 
+	// The owner picked the drawings without the trunk on 2026-12-26, 4 of 4, when each edge of a trunk turned at a
+	// height of its own under the one point they left from.
+	[VerifyTest]
+	[Row(true)]
+	[Row(false)]
+	public void TheEdgesThatLeaveAsOneLineTurnAtOneHeight(bool shared)
+	{
+		// The hub is no wider than a child, so every edge but a middle one turns, and edges with ends of their own nest.
+		var graph = new LayoutGraph { Direction = LayoutDirection.TopToBottom };
+		graph.Nodes.Add(new LayoutNode { Id = "hub", Width = 100, Height = 40, Declared = 0 });
+		for (var i = 0; i < 6; i++)
+		{
+			graph.Nodes.Add(new LayoutNode { Id = $"n{i}", Width = 100, Height = 40, Declared = i + 1 });
+			graph.Edges.Add(new LayoutEdge { Id = $"e{i}", Source = 0, Target = i + 1, Declared = i });
+		}
+
+		PeleLayoutEngine.Instance.LayoutWith(graph, new DreadConfig { Trunk = shared ? 6 : 0 }, CancellationToken.None);
+
+		var turns = new HashSet<double>();
+		foreach (var edge in graph.Edges)
+		{
+			for (var i = 1; i + 1 < edge.Points.Count; i++)
+			{
+				turns.Add(edge.Points[i].Y);
+			}
+		}
+
+		if (shared)
+		{
+			turns.Should().HaveCount(1);
+		}
+		else
+		{
+			turns.Count.Should().BeGreaterThan(1);
+		}
+	}
+
 	[VerifyTest]
 	public void AnEdgeWithALabelKeepsAnEndOfItsOwnAndPartsTheLineEitherSideOfIt()
 	{

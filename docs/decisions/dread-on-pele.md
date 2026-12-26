@@ -359,11 +359,15 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
   the run after such a segment onto the line of the run before it, and the comparison with the recorder leaves it off.
 - **Edges that leave one node leave as one line from `dread.trunk` of them, 6 unless set.** The seam marks the edges
   with one line style and no label that leave a node, and neighbours on the side that are both marked take one place
-  there, `PeleLevel.EdgeTailShared`. The track stage already lets edges that leave one point share a track, so they
-  run as one line until they part. An edge with a label keeps a place of its own and parts the line either side of
+  there, `PeleLevel.EdgeTailShared`. An edge with a label keeps a place of its own and parts the line either side of
   it. `dread.compaction` lowers the number, down to 2 at 1, and `dread.joinTargets` does the same for two or more
-  edges that enter one node. This is the sharing of stage 8, and it is not judged yet: it changes 4 of 77 cases
-  drawn on 2026-12-26.
+  edges that enter one node. This is the sharing of stage 8. On its first pick page, of 2026-12-26, the owner chose
+  the drawing without it in 4 pairs of 4. In those drawings the edges left one point and each still turned on a track
+  of its own, because the track stage puts the piece that reaches further above the other, so a trunk was one stem
+  with three or four bars under it. That this is why they lost is my reading, and the owner has not said so. The
+  track stage now gives no order to two pieces that share an end, `PeleTracks.Shared`, so they take one track and a
+  trunk is one stem and one bar. A second page has the 5 cases of 77 it changes, and it is not judged yet. If the
+  owner picks the drawings without it again, the default of 6 is theirs to change.
 - **A layout can be stopped part way.** `PeleCheck` is `DreadCheck`'s design: the engine asks it between its stages
   and for each rank of each sweep of the order stage, and the seam gives it the render's token.
 - **TypeScript and Dart give .NET's coordinates.** `PeleProbe` lays out 11 diagrams that take the engine's paths and
@@ -384,10 +388,10 @@ As of 2026-12-25, in `src/SplashTheMusical.Layout/Pele`:
 - **A level takes a one-sided layout where that is a fifth smaller.** The place stage makes four layouts, each node in
   line with one neighbour, and takes the mean of the two middle ones. `PeleOptions.Narrow` lays the level out with one
   of the four alone where its places are a fifth narrower, and keeps it where the whole layout is a fifth smaller and
-  has no fewer straight edges. `dread.narrow` switches it off. It is the first part of stage 8's width work, and it is
-  not judged yet. Of 77 cases drawn on 2026-12-26 it changes two: `flowchart/ms-dotnet-dotnet-docker-2`, 1,209 px wide
-  to 628 against 502 for today's `dread`, where the chain of decisions now stands in one column, and
-  `flowchart/ms-azure-agentops-2`, 532 to 426 against 432. Taken on every graph a one-sided layout is wider on most of
+  has no fewer straight edges. `dread.narrow` switches it off. It is the first part of stage 8's width work. Of 77
+  cases drawn on 2026-12-26 it changes two: `flowchart/ms-dotnet-dotnet-docker-2`, 1,209 px wide to 628 against 502
+  for today's `dread`, where the chain of decisions now stands in one column, and `flowchart/ms-azure-agentops-2`, 532
+  to 426 against 432. The owner's picks of 2026-12-26 chose the rule in both pairs, so it is kept. Taken on every graph a one-sided layout is wider on most of
   the large graphs, so the other wide cases, the two ER diagrams most of all, have another cause that is not found.
 - **`layout: dread.next` lays out by levels when collapse is in play.** `FlowchartElkHost.CallPele` asks for it when
   the render is given `RenderOptions.CollapsedGroups`, even an empty collection, or when the source or the config

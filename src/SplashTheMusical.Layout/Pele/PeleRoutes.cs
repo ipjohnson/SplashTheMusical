@@ -128,6 +128,7 @@ internal sealed class PeleRoutes
 				var last = g.LastSegment[ei];
 				var x = xs[g.From[first]] + g.FromOffset[first];
 				var r = rank[g.From[first]];
+				var shared = g.FromShared[first] == 1 ? PeleTracks.SharedFrom : (byte)0;
 				for (var d = d0; d < end; d++)
 				{
 					if (hasEmpty && empty[rank[d]] == 1)
@@ -135,12 +136,14 @@ internal sealed class PeleRoutes
 						continue;
 					}
 
-					tracks.Add(x, xs[d], r, d, level.EdgePort[ei]);
+					tracks.Add(x, xs[d], r, d, level.EdgePort[ei], shared);
+					shared = 0;
 					x = xs[d];
 					r = rank[d];
 				}
 
-				tracks.Add(x, xs[g.To[last]] + g.ToOffset[last], r, -1, level.EdgePort[ei]);
+				shared |= g.ToShared[last] == 1 ? PeleTracks.SharedTo : (byte)0;
+				tracks.Add(x, xs[g.To[last]] + g.ToOffset[last], r, -1, level.EdgePort[ei], shared);
 			}
 
 			_pieceStart[m] = tracks.Count;

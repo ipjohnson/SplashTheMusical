@@ -6,7 +6,9 @@ namespace SplashTheMusical.Layout.Pele;
 /// The track stage. An edge is cut where it passes a rank that holds something, and each piece crosses one gap. Every
 /// piece that does not run straight gets a track across its gap. Two pieces of one gap share a track only where they
 /// cannot be mistaken for each other: where they do not overlap, or where they leave from or arrive at one point, as
-/// the branches of a tree do. Which of two goes above the other is whichever makes them cross less.
+/// the branches of a tree do. Which of two goes above the other is whichever makes them cross less. Pieces that share
+/// an end, as <see cref="PeleLevel.EdgeTailShared"/> and <see cref="PeleLevel.EdgeHeadShared"/> mark them, are one
+/// line there, so neither goes above the other and they take one track.
 /// </summary>
 /// <remarks>
 /// It follows <c>assignTracks</c> of <c>layered.ts</c> in <c>@mermaid-js/core</c> 13.0.0, MIT, which is pele's with a
@@ -87,9 +89,16 @@ internal sealed class PeleTracks
 	/// <summary>1 for a piece of an edge that runs to a port.</summary>
 	public byte[] Port { get; private set; } = [];
 
+	/// <summary><see cref="SharedFrom"/> for a piece that starts at an end its edge shares, <see cref="SharedTo"/> for one that arrives at one.</summary>
+	public byte[] Shared { get; private set; } = [];
+
+	public const byte SharedFrom = 1;
+
+	public const byte SharedTo = 2;
+
 	public void Clear() => Count = 0;
 
-	public void Add(double from, double to, int rank, int lower, bool port)
+	public void Add(double from, double to, int rank, int lower, bool port, byte shared)
 	{
 		if (Count == From.Length)
 		{
@@ -99,6 +108,7 @@ internal sealed class PeleTracks
 			Rank = GrownInts(Rank, size);
 			Lower = GrownInts(Lower, size);
 			Port = GrownBytes(Port, size);
+			Shared = GrownBytes(Shared, size);
 		}
 
 		From[Count] = from;
@@ -106,6 +116,7 @@ internal sealed class PeleTracks
 		Rank[Count] = rank;
 		Lower[Count] = lower;
 		Port[Count] = port ? (byte)1 : (byte)0;
+		Shared[Count] = shared;
 		Count++;
 	}
 
@@ -354,6 +365,11 @@ internal sealed class PeleTracks
 	}
 
 	private bool Mates(int a, int b) => Math.Abs(From[a] - From[b]) < PeleLines.InLine || Math.Abs(To[a] - To[b]) < PeleLines.InLine;
+
+	// Whether a and b are one line where they start or where they arrive.
+	private bool OneLine(int a, int b) =>
+		((Shared[a] & Shared[b] & SharedFrom) != 0 && Math.Abs(From[a] - From[b]) < PeleLines.InLine)
+		|| ((Shared[a] & Shared[b] & SharedTo) != 0 && Math.Abs(To[a] - To[b]) < PeleLines.InLine);
 
 	private bool Overlap(int a, int b)
 	{
@@ -637,7 +653,7 @@ internal sealed class PeleTracks
 					_group[Find(i)] = Find(j);
 					var ab = Crossings(a, b);
 					var ba = Crossings(b, a);
-					if (ab == ba)
+					if (ab == ba || OneLine(a, b))
 					{
 						continue;
 					}
@@ -678,7 +694,7 @@ internal sealed class PeleTracks
 
 			var ab = Crossings(a, b);
 			var ba = Crossings(b, a);
-			if (ab == ba)
+			if (ab == ba || OneLine(a, b))
 			{
 				continue;
 			}
@@ -795,5 +811,5 @@ internal sealed class PeleTracks
 		+ _fill.Length + _waiting.Length + _placed.Length + _sequence.Length + _taken.Length
 		+ _trackHead.Length + _trackNext.Length + _first.Length + _last.Length + _level.Length
 		+ _beside.Length + From.Length + To.Length + Rank.Length + Lower.Length + Track.Length + Levels.Length
-		+ Wide.Length + Port.Length;
+		+ Wide.Length + Port.Length + Shared.Length;
 }
