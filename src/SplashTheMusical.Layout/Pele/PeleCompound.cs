@@ -1,0 +1,169 @@
+namespace SplashTheMusical.Layout.Pele;
+
+/// <summary>
+/// A diagram whose nodes may be nested in groups, as the group layout takes it and gives it back. An item is a node
+/// or a group, and a group's members name it as their parent. Sizes and places are in the plane, x across and y down.
+/// </summary>
+/// <remarks>
+/// The fields are those of <c>CNode</c> and <c>CEdge</c> in <c>compound-state.ts</c> of <c>@mermaid-js/core</c>
+/// 13.0.0, MIT, which follow <c>compound.ts</c> of pele 1.13.0, MIT, as arrays.
+/// </remarks>
+internal sealed class PeleCompound
+{
+	public PeleCompound(int items, int edges)
+	{
+		ItemCount = items;
+		EdgeCount = edges;
+		Width = new double[items];
+		Height = new double[items];
+		Parent = new int[items];
+		IsGroup = new bool[items];
+		Direction = new int[items];
+		PadX = new double[items];
+		PadTop = new double[items];
+		PadBottom = new double[items];
+		MinWidth = new double[items];
+		TitleLow = new bool[items];
+		TitleSide = new int[items];
+		Seq = new int[items];
+		Span = new double[items];
+		LoopWidth = new double[items];
+		LoopHeight = new double[items];
+		BiasX = new double[items];
+		BiasY = new double[items];
+		X = new double[items];
+		Y = new double[items];
+		for (var i = 0; i < items; i++)
+		{
+			Parent[i] = -1;
+			Direction[i] = PeleDirection.None;
+		}
+
+		Source = new int[edges];
+		Target = new int[edges];
+		MinLen = new int[edges];
+		LabelWidth = new double[edges];
+		LabelHeight = new double[edges];
+		Heads = new int[edges];
+		SourceOffset = new double[edges];
+		TargetOffset = new double[edges];
+		SourceShared = new bool[edges];
+		TargetShared = new bool[edges];
+		StartRoomAcross = new double[edges];
+		StartRoomDown = new double[edges];
+		EndRoomAcross = new double[edges];
+		EndRoomDown = new double[edges];
+		Route = new PeleRoute[edges];
+		LabelX = new double[edges];
+		LabelY = new double[edges];
+		for (var i = 0; i < edges; i++)
+		{
+			MinLen[i] = 1;
+			Heads[i] = 1;
+			SourceOffset[i] = double.NaN;
+			TargetOffset[i] = double.NaN;
+			Route[i] = new PeleRoute();
+		}
+	}
+
+	public int ItemCount { get; }
+
+	public int EdgeCount { get; }
+
+	/// <summary>Each item's width. The layout writes a group's.</summary>
+	public double[] Width { get; }
+
+	public double[] Height { get; }
+
+	/// <summary>The group each item is in, or -1.</summary>
+	public int[] Parent { get; }
+
+	public bool[] IsGroup { get; }
+
+	/// <summary>The <see cref="PeleDirection"/> a group names for its members, or <see cref="PeleDirection.None"/>.</summary>
+	public int[] Direction { get; }
+
+	/// <summary>The room a group keeps between its sides and its members.</summary>
+	public double[] PadX { get; }
+
+	/// <summary>The room a group keeps above its members, with its title's height when the title is at the top.</summary>
+	public double[] PadTop { get; }
+
+	public double[] PadBottom { get; }
+
+	/// <summary>The least width of a group, which its title and its room at the sides give.</summary>
+	public double[] MinWidth { get; }
+
+	/// <summary>Whether a group's title is in its bottom padding.</summary>
+	public bool[] TitleLow { get; }
+
+	/// <summary>-1 for a title at the left, 1 for one at the right and 0 for one in the middle.</summary>
+	public int[] TitleSide { get; }
+
+	/// <summary>The item's place in the order the author declared. A group takes the least of its members'.</summary>
+	public int[] Seq { get; }
+
+	/// <summary>How much of the side its edges meet may be shared out between them.</summary>
+	public double[] Span { get; }
+
+	/// <summary>The room kept round the item's box for its edges to itself, across and down.</summary>
+	public double[] LoopWidth { get; }
+
+	public double[] LoopHeight { get; }
+
+	/// <summary>How far the item's box lies from the middle of the room laid out for it.</summary>
+	public double[] BiasX { get; }
+
+	public double[] BiasY { get; }
+
+	/// <summary>The middle of each item, which the layout writes.</summary>
+	public double[] X { get; }
+
+	public double[] Y { get; }
+
+	public int[] Source { get; }
+
+	public int[] Target { get; }
+
+	public int[] MinLen { get; }
+
+	public double[] LabelWidth { get; }
+
+	public double[] LabelHeight { get; }
+
+	/// <summary>The ends with an arrowhead: 1 the target, 2 the source, 3 both and 0 neither.</summary>
+	public int[] Heads { get; }
+
+	/// <summary>Where the edge is held on its source across the flow, from the node's middle, or NaN.</summary>
+	public double[] SourceOffset { get; }
+
+	public double[] TargetOffset { get; }
+
+	/// <summary>Whether the edge leaves the middle of its source's side, where the other edges that share it leave too.</summary>
+	public bool[] SourceShared { get; }
+
+	public bool[] TargetShared { get; }
+
+	/// <summary>The room a label at the edge's source end takes along a level that runs across, or 0 for none.</summary>
+	public double[] StartRoomAcross { get; }
+
+	/// <summary>The room a label at the edge's source end takes along a level that runs down, or 0 for none.</summary>
+	public double[] StartRoomDown { get; }
+
+	public double[] EndRoomAcross { get; }
+
+	public double[] EndRoomDown { get; }
+
+	/// <summary>Each edge's route, which the layout writes.</summary>
+	public PeleRoute[] Route { get; }
+
+	/// <summary>The middle of each edge's label, which the layout writes.</summary>
+	public double[] LabelX { get; }
+
+	public double[] LabelY { get; }
+
+	/// <summary>The size of the whole layout, which the layout writes.</summary>
+	public double TotalWidth { get; set; }
+
+	public double TotalHeight { get; set; }
+}

@@ -42,6 +42,12 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	/// <summary>The layout that runs DeathRattleDazzle on each level of the diagram's groups alone, which <see cref="DreadLevelsEngine"/> runs.</summary>
 	public const string DreadLevels = "dread.levels";
 
+	/// <summary>The layout of the engine being built on pele's pipeline, which <see cref="PeleLayoutEngine"/> runs until it takes the name <c>dread</c>.</summary>
+	public const string DreadNext = "dread.next";
+
+	/// <summary>The layout of that engine with each level's order decided on its own, which <see cref="PeleLayoutEngine.Levels"/> runs until it takes the name <c>dread.levels</c>.</summary>
+	public const string DreadLevelsNext = "dread.levels.next";
+
 	/// <summary>The layouts mermaid.js registers besides <c>dagre</c>, <c>elk</c> and <c>elk.box</c>, which STM lays out with dagre.</summary>
 	private static readonly string[] OtherRegistered = BuildOtherRegistered();
 
@@ -81,6 +87,8 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 
 		return context.LayoutEngine(layout)
 			?? (layout == DreadLevels ? DreadLevelsEngine.Instance
+				: layout == DreadNext ? PeleLayoutEngine.Instance
+				: layout == DreadLevelsNext ? PeleLayoutEngine.Levels
 				: layout == Dread || (layout is Elk or ElkBox && context.ElkEngine is null && !context.DagreForElk) ? DreadLayoutEngine.Instance
 				: null);
 	}

@@ -1,0 +1,265 @@
+namespace SplashTheMusical.Layout.Pele;
+
+/// <summary>
+/// A diagram of nodes, groups and edges as the engine takes it and gives it back, in the plane. An edge's ends name
+/// an item: a node by its place among the nodes, and a group by the number of nodes plus its place among the groups.
+/// </summary>
+/// <remarks>
+/// It holds what <c>LayoutGraph</c> and <c>LayoutModel</c> of <c>@mermaid-js/core</c> 13.0.0, MIT, hold for the
+/// <c>layered</c> engine, as arrays, without a port an author names for an end, a width to fit and the character grid.
+/// </remarks>
+internal sealed class PeleDiagram
+{
+	public PeleDiagram(int nodes, int groups, int edges)
+	{
+		NodeCount = nodes;
+		GroupCount = groups;
+		EdgeCount = edges;
+		NodeWidth = new double[nodes];
+		NodeHeight = new double[nodes];
+		NodeParent = new int[nodes];
+		NodeSpan = new double[nodes];
+		NodeSpanSideways = new double[nodes];
+		NodeX = new double[nodes];
+		NodeY = new double[nodes];
+		for (var i = 0; i < nodes; i++)
+		{
+			NodeParent[i] = -1;
+			NodeSpan[i] = double.NaN;
+			NodeSpanSideways[i] = double.NaN;
+		}
+
+		GroupParent = new int[groups];
+		GroupDirection = new int[groups];
+		GroupPadTop = new double[groups];
+		GroupPadRight = new double[groups];
+		GroupPadBottom = new double[groups];
+		GroupPadLeft = new double[groups];
+		GroupTitleWidth = new double[groups];
+		GroupTitleHeight = new double[groups];
+		GroupTitleLow = new bool[groups];
+		GroupTitleSide = new int[groups];
+		GroupX = new double[groups];
+		GroupY = new double[groups];
+		GroupWidth = new double[groups];
+		GroupHeight = new double[groups];
+		GroupTitleX = new double[groups];
+		GroupTitleY = new double[groups];
+		for (var i = 0; i < groups; i++)
+		{
+			GroupParent[i] = -1;
+			GroupDirection[i] = PeleDirection.None;
+		}
+
+		EdgeSource = new int[edges];
+		EdgeTarget = new int[edges];
+		EdgeMinLen = new double[edges];
+		EdgeLabelWidth = new double[edges];
+		EdgeLabelHeight = new double[edges];
+		EdgeHeads = new int[edges];
+		EdgeSourceShared = new bool[edges];
+		EdgeTargetShared = new bool[edges];
+		EdgeStartLabelWidth = new double[edges];
+		EdgeStartLabelHeight = new double[edges];
+		EdgeEndLabelWidth = new double[edges];
+		EdgeEndLabelHeight = new double[edges];
+		EdgeStartMarker = new double[edges];
+		EdgeEndMarker = new double[edges];
+		EdgeStartMarkerWidth = new double[edges];
+		EdgeEndMarkerWidth = new double[edges];
+		EdgeStartLabelX = new double[edges];
+		EdgeStartLabelY = new double[edges];
+		EdgeEndLabelX = new double[edges];
+		EdgeEndLabelY = new double[edges];
+		EdgeRoute = new PeleRoute[edges];
+		EdgeSourceSide = new int[edges];
+		EdgeTargetSide = new int[edges];
+		EdgeLabelX = new double[edges];
+		EdgeLabelY = new double[edges];
+		for (var i = 0; i < edges; i++)
+		{
+			EdgeMinLen[i] = 1;
+			EdgeHeads[i] = 1;
+			EdgeRoute[i] = new PeleRoute();
+		}
+	}
+
+	public int NodeCount { get; }
+
+	public int GroupCount { get; }
+
+	public int EdgeCount { get; }
+
+	/// <summary>The <see cref="PeleDirection"/> the diagram's ranks run.</summary>
+	public int Direction { get; set; }
+
+	public double NodeSpacing { get; set; } = 50;
+
+	public double RankSpacing { get; set; } = 50;
+
+	public double EdgeSpacing { get; set; } = 20;
+
+	/// <summary>The margin round the drawing.</summary>
+	public double Padding { get; set; }
+
+	/// <summary>How edges are drawn: <see cref="PeleCrossings.Curved"/>, <see cref="PeleCrossings.Stepped"/> or <see cref="PeleCrossings.Linear"/>.</summary>
+	public int Routing { get; set; }
+
+	/// <summary>The room the marker at the target of an edge takes.</summary>
+	public double HeadRoom { get; set; }
+
+	/// <summary>Whether a parent is moved to the middle of its children, which pele does not do.</summary>
+	public bool Centre { get; set; }
+
+	/// <summary>Whether the ends that share out a side settle where the most of them are in line with their edges, which pele does not do.</summary>
+	public bool EndsInLine { get; set; }
+
+	/// <summary>Whether a level takes a one-sided layout where that is a fifth smaller and costs no straight edge, which pele does not do.</summary>
+	public bool Narrow { get; set; }
+
+	/// <summary>
+	/// Whether each level's order is decided on its own members alone, each taken as one box of no size joined by one
+	/// line to each neighbour, so the order is the same whatever a group holds and whether it is drawn open or as one
+	/// node.
+	/// </summary>
+	public bool Levels { get; set; }
+
+	/// <summary>
+	/// Whether a route of right angles has the segments that lean by under a pixel, where its parts meet on a group's
+	/// frame, made level or upright. mermaid 13 leaves them.
+	/// </summary>
+	public bool Square { get; set; }
+
+	/// <summary>Whether a level with a held end is laid out without the pull towards held ends too, and keeps the better, which mermaid 13 does not do.</summary>
+	public bool ChoosePull { get; set; }
+
+	/// <summary>The room every group's box keeps clear round its frame in the level that holds it, beyond the spacing of nodes and ranks.</summary>
+	public double GroupMargin { get; set; }
+
+	public PeleMetrics Metrics { get; set; } = new();
+
+	public double[] NodeWidth { get; }
+
+	public double[] NodeHeight { get; }
+
+	/// <summary>The group each node is in, by its place among the groups, or -1.</summary>
+	public int[] NodeParent { get; }
+
+	/// <summary>How much of the side its edges meet may be shared out between them where the ranks round the node run down or up, or NaN for the side less a corner at each end.</summary>
+	public double[] NodeSpan { get; }
+
+	/// <summary>The same where the ranks round the node run across.</summary>
+	public double[] NodeSpanSideways { get; }
+
+	/// <summary>The middle of each node, which the layout writes.</summary>
+	public double[] NodeX { get; }
+
+	public double[] NodeY { get; }
+
+	/// <summary>The group each group is in, or -1.</summary>
+	public int[] GroupParent { get; }
+
+	/// <summary>The direction a group names for its members, or <see cref="PeleDirection.None"/>.</summary>
+	public int[] GroupDirection { get; }
+
+	public double[] GroupPadTop { get; }
+
+	public double[] GroupPadRight { get; }
+
+	public double[] GroupPadBottom { get; }
+
+	public double[] GroupPadLeft { get; }
+
+	/// <summary>The size of each group's title, or 0 for none.</summary>
+	public double[] GroupTitleWidth { get; }
+
+	public double[] GroupTitleHeight { get; }
+
+	/// <summary>Whether the title is below the members.</summary>
+	public bool[] GroupTitleLow { get; }
+
+	/// <summary>-1 for a title at the left, 1 for one at the right and 0 for one in the middle.</summary>
+	public int[] GroupTitleSide { get; }
+
+	/// <summary>The middle and size of each group's box, which the layout writes.</summary>
+	public double[] GroupX { get; }
+
+	public double[] GroupY { get; }
+
+	public double[] GroupWidth { get; }
+
+	public double[] GroupHeight { get; }
+
+	/// <summary>The middle of each group's title, which the layout writes.</summary>
+	public double[] GroupTitleX { get; }
+
+	public double[] GroupTitleY { get; }
+
+	public int[] EdgeSource { get; }
+
+	public int[] EdgeTarget { get; }
+
+	public double[] EdgeMinLen { get; }
+
+	public double[] EdgeLabelWidth { get; }
+
+	public double[] EdgeLabelHeight { get; }
+
+	/// <summary>The ends with an arrowhead: 1 the target, 2 the source, 3 both and 0 neither.</summary>
+	public int[] EdgeHeads { get; }
+
+	/// <summary>
+	/// Whether the edge leaves the middle of its source's side with the other edges that do, so that they run as one
+	/// line until they part. pele gives each end a place of its own while the side has room.
+	/// </summary>
+	public bool[] EdgeSourceShared { get; }
+
+	/// <summary>Whether the edge enters the middle of its target's side with the other edges that do.</summary>
+	public bool[] EdgeTargetShared { get; }
+
+	/// <summary>The size of the label at each edge's source end, or 0 for none.</summary>
+	public double[] EdgeStartLabelWidth { get; }
+
+	public double[] EdgeStartLabelHeight { get; }
+
+	public double[] EdgeEndLabelWidth { get; }
+
+	public double[] EdgeEndLabelHeight { get; }
+
+	/// <summary>The length of the marker at each edge's source end, or 0.</summary>
+	public double[] EdgeStartMarker { get; }
+
+	public double[] EdgeEndMarker { get; }
+
+	/// <summary>The width of the marker at each edge's source end across its line, or 0.</summary>
+	public double[] EdgeStartMarkerWidth { get; }
+
+	public double[] EdgeEndMarkerWidth { get; }
+
+	/// <summary>The middle of the label at each edge's source end, which the layout writes.</summary>
+	public double[] EdgeStartLabelX { get; }
+
+	public double[] EdgeStartLabelY { get; }
+
+	public double[] EdgeEndLabelX { get; }
+
+	public double[] EdgeEndLabelY { get; }
+
+	/// <summary>Each edge's route as x, y and axis, where the axis is 1 for a point of a part that runs across and 0 for one that runs down. The layout writes it.</summary>
+	public PeleRoute[] EdgeRoute { get; }
+
+	/// <summary>The side of its source each edge leaves, as a side of <see cref="PeleDirection"/>, which the layout writes.</summary>
+	public int[] EdgeSourceSide { get; }
+
+	public int[] EdgeTargetSide { get; }
+
+	/// <summary>The middle of each edge's label, which the layout writes.</summary>
+	public double[] EdgeLabelX { get; }
+
+	public double[] EdgeLabelY { get; }
+
+	/// <summary>The size of the drawing with its margin, which the layout writes.</summary>
+	public double Width { get; set; }
+
+	public double Height { get; set; }
+}

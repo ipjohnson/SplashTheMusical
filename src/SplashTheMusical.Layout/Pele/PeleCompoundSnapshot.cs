@@ -1,0 +1,85 @@
+namespace SplashTheMusical.Layout.Pele;
+
+/// <summary>
+/// A layout kept while another is tried: the boxes, the routes and labels, and the places of the levels and their
+/// ports. It is <c>snapshot</c> and <c>restore</c> of <c>compound-state.ts</c> in <c>@mermaid-js/core</c> 13.0.0, MIT.
+/// </summary>
+internal sealed class PeleCompoundSnapshot
+{
+	private readonly double[] _x;
+	private readonly double[] _y;
+	private readonly double[] _width;
+	private readonly double[] _height;
+	private readonly PeleRoute[] _routes;
+	private readonly double[] _labelX;
+	private readonly double[] _labelY;
+	private readonly double[] _levelX;
+	private readonly double[] _levelY;
+	private readonly double[] _portX;
+	private readonly double[] _portY;
+	private readonly double _totalWidth;
+	private readonly double _totalHeight;
+
+	public PeleCompoundSnapshot(PeleCompoundState c)
+	{
+		var g = c.Graph;
+		_x = Copy(g.X, g.ItemCount);
+		_y = Copy(g.Y, g.ItemCount);
+		_width = Copy(g.Width, g.ItemCount);
+		_height = Copy(g.Height, g.ItemCount);
+		_routes = new PeleRoute[g.EdgeCount];
+		for (var e = 0; e < g.EdgeCount; e++)
+		{
+			_routes[e] = new PeleRoute();
+			_routes[e].Set(g.Route[e]);
+		}
+
+		_labelX = Copy(g.LabelX, g.EdgeCount);
+		_labelY = Copy(g.LabelY, g.EdgeCount);
+		_levelX = new double[c.LevelCount];
+		_levelY = new double[c.LevelCount];
+		for (var q = 0; q < c.LevelCount; q++)
+		{
+			_levelX[q] = c.Order[q].X;
+			_levelY[q] = c.Order[q].Y;
+		}
+
+		_portX = Copy(c.PortX, c.PortCount);
+		_portY = Copy(c.PortY, c.PortCount);
+		_totalWidth = g.TotalWidth;
+		_totalHeight = g.TotalHeight;
+	}
+
+	public void Restore(PeleCompoundState c)
+	{
+		var g = c.Graph;
+		Array.Copy(_x, g.X, g.ItemCount);
+		Array.Copy(_y, g.Y, g.ItemCount);
+		Array.Copy(_width, g.Width, g.ItemCount);
+		Array.Copy(_height, g.Height, g.ItemCount);
+		for (var e = 0; e < g.EdgeCount; e++)
+		{
+			g.Route[e].Set(_routes[e]);
+		}
+
+		Array.Copy(_labelX, g.LabelX, g.EdgeCount);
+		Array.Copy(_labelY, g.LabelY, g.EdgeCount);
+		for (var q = 0; q < c.LevelCount; q++)
+		{
+			c.Order[q].X = _levelX[q];
+			c.Order[q].Y = _levelY[q];
+		}
+
+		Array.Copy(_portX, c.PortX, c.PortCount);
+		Array.Copy(_portY, c.PortY, c.PortCount);
+		g.TotalWidth = _totalWidth;
+		g.TotalHeight = _totalHeight;
+	}
+
+	private static double[] Copy(double[] from, int count)
+	{
+		var to = new double[count];
+		Array.Copy(from, to, count);
+		return to;
+	}
+}
