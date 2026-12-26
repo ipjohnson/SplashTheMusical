@@ -259,7 +259,7 @@ internal record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
 	/// <c>edgeLabelBackground</c>, laid over the theme's <c>background</c>. Its
 	/// <see cref="FlowchartStyle.CornerRadius"/> is <see cref="LookOptions.CornerRadius"/>.
 	/// </summary>
-	public static FlowchartStyle InLook(FlowchartStyle style, DiagramRenderContext context)
+	public static FlowchartStyle InLook(FlowchartStyle style, DiagramRenderContext context, FlowchartDrawing? drawing = null)
 	{
 		var look = context.Look;
 		if (look.CornerRadius is { } radius)
@@ -272,7 +272,7 @@ internal record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
 			style = style with { Shadow = look.Shadow, Sheen = look.Sheen };
 		}
 
-		if (context.Config.Layout is GraphLayoutChoice.DreadNext or GraphLayoutChoice.DreadLevelsNext)
+		if (drawing is { LabelTags: true })
 		{
 			var fill = Theme(context.Config, "background") ?? "#ffffff";
 			var paint = look.OpaqueEdgeLabels ? OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint) : fill;
@@ -358,6 +358,12 @@ internal sealed record FlowchartTitle(string Text, double X, double Y, string Cl
 /// <summary>One <c>g.root</c>: its clusters, edges and nodes, in its own space.</summary>
 internal sealed class FlowchartDrawing
 {
+	/// <summary>
+	/// Whether an edge's label is drawn as an <see cref="EdgeLabelTag"/>, which <see cref="PeleLayoutEngine"/> keeps
+	/// room for. Only a drawing that engine laid out has it.
+	/// </summary>
+	public bool LabelTags { get; set; }
+
 	public List<FlowchartClusterDrawing> Clusters { get; } = [];
 
 	public List<FlowchartEdgeDrawing> Edges { get; } = [];

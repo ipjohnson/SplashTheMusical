@@ -383,7 +383,8 @@ internal sealed class PeleLayoutEngine : ILayoutEngine
 	{
 		public PeleScratch Scratch { get; } = new();
 
-		public long Size => Scratch.Size;
+		// The scratch counts numbers of at most 8 bytes each, and the pool takes a slot for 64.
+		public long Size => (Scratch.Size + 7) / 8;
 
 		public bool HoldsNoGraph => Scratch.Check is null;
 

@@ -47,6 +47,7 @@ internal sealed partial class FlowchartElk
 		Call(engine, host, context, closed);
 		var drawing = DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter);
 		FlowchartTitleClearing.Apply(drawing);
+		drawing.LabelTags = engine is PeleLayoutEngine;
 		return drawing;
 	}
 

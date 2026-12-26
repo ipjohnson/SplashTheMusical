@@ -234,9 +234,11 @@ public class DreadLayoutTests
 		var svg = new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body), new RenderOptions { Diagnostics = diagnostics });
 		var builtIn = Mermaid.Default.RenderSvg(WithLayout("dread", body), new RenderOptions { Diagnostics = diagnostics });
 
+		// The recorder lays out with DeathRattleDazzle, and the built-in engine of the name is the one on pele's
+		// pipeline, so the two drawings differ.
 		diagnostics.Select(d => d.Message).Should().BeEmpty();
 		recorder.Graphs.Should().HaveCount(1);
-		builtIn.Should().Be(svg);
+		svg.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
 		builtIn.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
 		SvgDocuments.Checked(builtIn);
 	}
@@ -457,7 +459,8 @@ public class DreadLayoutTests
 	[RowSource(nameof(Layered))]
 	public void AGraphOverTheEnginesBoundIsLaidOutWithDagreWithAWarning(string body)
 	{
-		var mermaid = new Mermaid(bufferPool: new MermaidBufferPool(maxRetained: 1));
+		// DeathRattleDazzle has the bound, so the render is given it as a host's engine of the name.
+		var mermaid = new Mermaid(layoutEngines: [DreadLayoutEngine.Instance], bufferPool: new MermaidBufferPool(maxRetained: 1));
 		var source = WithLayout("dread", body);
 		mermaid.RenderSvg(source);
 		var scratch = mermaid.BufferPool.Rent();

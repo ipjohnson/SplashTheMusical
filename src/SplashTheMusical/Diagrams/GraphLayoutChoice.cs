@@ -86,10 +86,8 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 		}
 
 		return context.LayoutEngine(layout)
-			?? (layout == DreadLevels ? DreadLevelsEngine.Instance
-				: layout == DreadNext ? PeleLayoutEngine.Instance
-				: layout == DreadLevelsNext ? PeleLayoutEngine.Levels
-				: layout == Dread || (layout is Elk or ElkBox && context.ElkEngine is null && !context.DagreForElk) ? DreadLayoutEngine.Instance
+			?? (layout is DreadLevels or DreadLevelsNext ? PeleLayoutEngine.Levels
+				: layout is Dread or DreadNext || (layout is Elk or ElkBox && context.ElkEngine is null && !context.DagreForElk) ? PeleLayoutEngine.Instance
 				: null);
 	}
 
@@ -97,7 +95,7 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	/// Whether <paramref name="host"/> is DeathRattleDazzle standing in for <c>elk</c>, so a graph it refuses goes to
 	/// the dagre port, which refuses it with mermaid.js's message.
 	/// </summary>
-	public static bool IsElkFallback(string? layout, ILayoutEngine host) => host == DreadLayoutEngine.Instance && layout != Dread;
+	public static bool IsElkFallback(string? layout, ILayoutEngine host) => host == PeleLayoutEngine.Instance && layout is Elk or ElkBox;
 
 	/// <summary>The choice for <paramref name="layout"/> among the built-in engines.</summary>
 	public static GraphLayoutChoice For(string? layout, ElkConfig elk)

@@ -169,8 +169,7 @@ public class RequirementRenderTests
 			"class=\"divider\"",
 			"stroke-width=\"1.3\"",
 			"edge-pattern-dashed relationshipLine",
-			"class=\"labelBkg\"",
-			"fill=\"rgba(232,232,232, 0.8)\"",
+			"class=\"labelTag\"",
 			"text-anchor=\"start\"",
 			"class=\"requirementDiagramTitleText\"",
 		})
