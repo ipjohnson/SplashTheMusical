@@ -75,7 +75,9 @@ public class ViewerRenderTests
 
 		drawing.Rendered.Svg.Should().Be(Renderer.Render(Shop, levels).Svg);
 		open.Rendered.Svg.Should().Be(Renderer.Render(Shop, levels with { CollapsedGroups = [] }).Svg);
-		open.Rendered.Svg.Should().NotBe(Renderer.Render(Shop, new RenderOptions { CollapsedGroups = [] }).Svg);
+
+		// The default layout lays out by levels by itself once a render says which groups are closed.
+		open.Rendered.Svg.Should().Be(Renderer.Render(Shop, new RenderOptions { CollapsedGroups = [] }).Svg);
 		drawing.Groups.Should().HaveCount(2);
 		VerifyEquivalent(CollapseState.FromGroups(drawing.Groups).Closed, new[] { "shop" });
 	}

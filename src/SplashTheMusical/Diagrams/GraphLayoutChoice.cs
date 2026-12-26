@@ -36,17 +36,11 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	/// <summary>ELK's box algorithm, which the layered engine lays out with the new engine's <c>BoxLayoutProvider</c>.</summary>
 	public const string ElkBox = "elk.box";
 
-	/// <summary>The layout of STM's own engine DeathRattleDazzle, which <see cref="DreadLayoutEngine"/> runs.</summary>
+	/// <summary>The layout of STM's own engine, which <see cref="PeleLayoutEngine"/> runs.</summary>
 	public const string Dread = "dread";
 
-	/// <summary>The layout that runs DeathRattleDazzle on each level of the diagram's groups alone, which <see cref="DreadLevelsEngine"/> runs.</summary>
+	/// <summary>The layout of that engine with each level's order decided on its own, which <see cref="PeleLayoutEngine.Levels"/> runs.</summary>
 	public const string DreadLevels = "dread.levels";
-
-	/// <summary>The layout of the engine being built on pele's pipeline, which <see cref="PeleLayoutEngine"/> runs until it takes the name <c>dread</c>.</summary>
-	public const string DreadNext = "dread.next";
-
-	/// <summary>The layout of that engine with each level's order decided on its own, which <see cref="PeleLayoutEngine.Levels"/> runs until it takes the name <c>dread.levels</c>.</summary>
-	public const string DreadLevelsNext = "dread.levels.next";
 
 	/// <summary>The layouts mermaid.js registers besides <c>dagre</c>, <c>elk</c> and <c>elk.box</c>, which STM lays out with dagre.</summary>
 	private static readonly string[] OtherRegistered = BuildOtherRegistered();
@@ -72,10 +66,10 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	}
 
 	/// <summary>
-	/// The host's engine that answers to <paramref name="layout"/>, or <see cref="DreadLayoutEngine"/> for <c>dread</c>
-	/// without one and for <c>elk</c> and <c>elk.box</c> without an <see cref="IElkLayoutEngine"/>, or
-	/// <see cref="DreadLevelsEngine"/> for <c>dread.levels</c> without one, or null. The graph diagrams lay out with it
-	/// when there is one, before the built-in engines.
+	/// The host's engine that answers to <paramref name="layout"/>, or <see cref="PeleLayoutEngine.Instance"/> for
+	/// <c>dread</c> without one and for <c>elk</c> and <c>elk.box</c> without an <see cref="IElkLayoutEngine"/>, or
+	/// <see cref="PeleLayoutEngine.Levels"/> for <c>dread.levels</c> without one, or null. The graph diagrams lay out
+	/// with it when there is one, before the built-in engines.
 	/// </summary>
 	public static ILayoutEngine? HostEngine(string? layout, DiagramRenderContext context)
 	{
@@ -86,18 +80,16 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 		}
 
 		return context.LayoutEngine(layout)
-			?? (layout == DreadLevels ? DreadLevelsEngine.Instance
-				: layout == DreadNext ? PeleLayoutEngine.Instance
-				: layout == DreadLevelsNext ? PeleLayoutEngine.Levels
-				: layout == Dread || (layout is Elk or ElkBox && context.ElkEngine is null && !context.DagreForElk) ? DreadLayoutEngine.Instance
+			?? (layout == DreadLevels ? PeleLayoutEngine.Levels
+				: layout == Dread || (layout is Elk or ElkBox && context.ElkEngine is null && !context.DagreForElk) ? PeleLayoutEngine.Instance
 				: null);
 	}
 
 	/// <summary>
-	/// Whether <paramref name="host"/> is DeathRattleDazzle standing in for <c>elk</c>, so a graph it refuses goes to
+	/// Whether <paramref name="host"/> is STM's own engine standing in for <c>elk</c>, so a graph it refuses goes to
 	/// the dagre port, which refuses it with mermaid.js's message.
 	/// </summary>
-	public static bool IsElkFallback(string? layout, ILayoutEngine host) => host == DreadLayoutEngine.Instance && layout != Dread;
+	public static bool IsElkFallback(string? layout, ILayoutEngine host) => host == PeleLayoutEngine.Instance && layout is Elk or ElkBox;
 
 	/// <summary>The choice for <paramref name="layout"/> among the built-in engines.</summary>
 	public static GraphLayoutChoice For(string? layout, ElkConfig elk)

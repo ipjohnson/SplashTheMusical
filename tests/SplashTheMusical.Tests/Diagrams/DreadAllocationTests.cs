@@ -6,7 +6,8 @@ using SplashTheMusical.Layout.DeathRattleDazzle;
 namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
-/// The bytes of <c>layout: dread</c> once a <see cref="MermaidBufferPool"/> holds the engine's buffers, on the flowcharts
+/// The bytes of DeathRattleDazzle, the engine <c>layout: dread</c> had until 2026-12-26 and which these tests give a
+/// render as a host's engine of that name, once a <see cref="MermaidBufferPool"/> holds its buffers, on the flowcharts
 /// of the benchmark set that the <c>render-dread</c> rows measure. The engine keeps every buffer in its
 /// <see cref="DreadScratch"/>, so a layout with a scratch it used before allocates nothing, and the layout step of a render
 /// allocates only the <see cref="DreadInput"/> that <see cref="DreadLayoutEngine"/> maps the graph to.
@@ -62,15 +63,17 @@ public class DreadAllocationTests
 	public void ASecondRenderWithLayoutDreadAllocatesNoMoreThanWithAnEngineThatKeepsItsBuffers(string id)
 	{
 		var source = BenchmarkSet.Find(id).Source;
-		var pooled = new Mermaid(DreadRender.Options, bufferPool: new MermaidBufferPool(maxRetained: 1));
+		var pooled = new Mermaid(DreadRender.Options, layoutEngines: [DreadLayoutEngine.Instance], bufferPool: new MermaidBufferPool(maxRetained: 1));
 		var kept = new Mermaid(DreadRender.Options, layoutEngines: [new KeptBuffers()], bufferPool: new MermaidBufferPool(maxRetained: 1));
 		pooled.RenderSvg(source).Should().Be(kept.RenderSvg(source));
 
 		var second = Allocations.Measure(() => pooled.RenderSvg(source));
 		var withKeptBuffers = Allocations.Measure(() => kept.RenderSvg(source));
 
+		// Both renders are given a host's engine. The seam's call of DeathRattleDazzle with the render's pool holds the
+		// pool in a closure of its own, 32 B, which its call of any other engine does not make.
 		second.Should().BeGreaterThan(0);
-		second.Should().BeLessThanOrEqualTo(withKeptBuffers);
+		second.Should().BeLessThanOrEqualTo(withKeptBuffers + 32);
 	}
 
 	/// <summary>The built-in engine as a host's engine of the name <c>dread</c>, with buffers it keeps for its lifetime.</summary>

@@ -4,7 +4,7 @@ using SplashTheMusical.Diagrams;
 namespace SplashTheMusical.Tests.Layout.Pele;
 
 /// <summary>
-/// <c>layout: dread.levels.next</c>, which <see cref="PeleLayoutEngine.Levels"/> lays out with each level's order decided
+/// <c>layout: dread.levels</c>, which <see cref="PeleLayoutEngine.Levels"/> lays out with each level's order decided
 /// on its own. These are the tests of <c>DreadLevelsTests</c>, which hold today's <c>dread.levels</c>, on the new engine.
 /// </summary>
 public class PeleLevelsTests
@@ -57,7 +57,7 @@ public class PeleLevelsTests
 		var diagnostics = new List<MermaidDiagnostic>();
 
 		var levels = Mermaid.Default.RenderSvg(Flowchart("LR"), new RenderOptions { Diagnostics = diagnostics });
-		var dread = Mermaid.Default.RenderSvg(Flowchart("LR").Replace("dread.levels.next", "dread.next", StringComparison.Ordinal));
+		var dread = Mermaid.Default.RenderSvg(Flowchart("LR").Replace("dread.levels", "dread", StringComparison.Ordinal));
 
 		diagnostics.Should().BeEmpty();
 		levels.Should().NotBe(dread);
@@ -197,7 +197,7 @@ public class PeleLevelsTests
 	public void ARenderWithCollapseInPlayIsLaidOutByLevelsWithoutNamingTheLayout()
 	{
 		var levels = Flowchart("LR");
-		var next = levels.Replace("dread.levels.next", "dread.next", StringComparison.Ordinal);
+		var next = levels.Replace("dread.levels", "dread", StringComparison.Ordinal);
 		const string Collapsed = "  shop@{ view: collapsed }\n";
 		var none = new RenderOptions { CollapsedGroups = [] };
 		var shop = new RenderOptions { CollapsedGroups = ["shop"] };
@@ -244,7 +244,7 @@ public class PeleLevelsTests
 	[VerifyTest]
 	public void AStateDiagramIsLaidOutByLevels()
 	{
-		var graph = Lay("---\nconfig:\n  layout: dread.levels.next\n---\n" + State);
+		var graph = Lay("---\nconfig:\n  layout: dread.levels\n---\n" + State);
 		var problems = new List<string>();
 
 		Square(graph, problems);
@@ -262,7 +262,7 @@ public class PeleLevelsTests
 		Throws<OperationCanceledException>(() => Mermaid.Default.RenderSvg(Flowchart("LR"), new RenderOptions { Limits = ResourceLimits.Unlimited }, source.Token));
 	}
 
-	private static string Flowchart(string direction) => $"---\nconfig:\n  layout: dread.levels.next\n---\nflowchart {direction}\n{Nested}\n";
+	private static string Flowchart(string direction) => $"---\nconfig:\n  layout: dread.levels\n---\nflowchart {direction}\n{Nested}\n";
 
 	/// <summary>Lays <paramref name="source"/> out, where the groups of the ids of <paramref name="collapsed"/> are drawn as one node each.</summary>
 	private static LayoutGraph Lay(string source, params string[] collapsed)
@@ -368,7 +368,7 @@ public class PeleLevelsTests
 	{
 		public List<LayoutGraph> Graphs { get; } = [];
 
-		public string Name => GraphLayoutChoice.DreadLevelsNext;
+		public string Name => GraphLayoutChoice.DreadLevels;
 
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{

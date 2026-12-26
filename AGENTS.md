@@ -50,7 +50,8 @@ Build output goes to `.artifacts/`.
 | The web viewer `<stm-diagram>`, the Flutter viewer `StmDiagram` and their shared kernel `src/SplashTheMusical.Viewer` | [docs/viewers.md](docs/viewers.md) |
 | Buffers, caches, allocations and the benchmark budgets | [docs/render-performance.md](docs/render-performance.md) |
 | The ELK seam `IElkLayoutEngine` and mermaid's ELK glue | [docs/elk-layout.md](docs/elk-layout.md) |
-| STM's own layout engine DeathRattleDazzle, `layout: dread`, and its levels layout `dread.levels`: what each draws, where each stage comes from and what it does not do | [docs/death-rattle-dazzle-layout.md](docs/death-rattle-dazzle-layout.md) |
+| STM's own layout engine, `layout: dread`, and its levels layout `dread.levels`: which engine the names pick, its settings, and the first engine's stages and what it does not do | [docs/death-rattle-dazzle-layout.md](docs/death-rattle-dazzle-layout.md) |
+| The engine `layout: dread` picks, on mermaid 13's `layered`: its stages, its rules and their switches, what was measured and what the owner decided | [docs/decisions/dread-on-pele.md](docs/decisions/dread-on-pele.md) |
 | The PNG package `SplashTheMusical.Raster`: what it draws, its fonts and what it does not draw | [docs/raster.md](docs/raster.md) |
 | Moving to another mermaid version | [docs/upstream-updates.md](docs/upstream-updates.md) |
 | Where CI's time goes | [docs/ci-speed.md](docs/ci-speed.md) |
@@ -111,7 +112,7 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
 - STM has no ELK engine of its own. The layered engine, ReindeerRenderingKernel (RRK), lives in
   ipjohnson/ReindeerRenderingKernal under ELK's licence, as the owner decided on 2026-12-14. STM reaches ELK only through
   `IElkLayoutEngine` in `src/SplashTheMusical.Layout/Elk`, which a host gives a `Mermaid` or registers in its container.
-  Without one, the layouts `elk` and `elk.box` are laid out with DeathRattleDazzle. A session in this repository
+  Without one, the layouts `elk` and `elk.box` are laid out with STM's own engine of `layout: dread`. A session in this repository
   does not read RRK's source or ELK's source, and no file in it is under ELK's licence. Every package STM publishes is MIT,
   apart from the icons that `SplashTheMusical.IconPacks`, the npm package `splash-the-musical-icons` and the pub package
   `splash_the_musical_icons` hold, which keep their licences, as ipjohnson/SplashTheMusical#873 records.

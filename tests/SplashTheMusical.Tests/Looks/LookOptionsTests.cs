@@ -166,11 +166,14 @@ public class LookOptionsTests
 			var labels = Labels(svg);
 
 			labels.Count.Should().BeGreaterThan(0, svg);
+			// A block diagram lays itself out and keeps the look's box. The others are laid out by STM's own engine,
+			// whose tag is opaque too: it is filled with the theme's background.
+			var box = source.Contains("block-beta", StringComparison.Ordinal) ? "labelBkg" : "labelTag";
 			foreach (var label in labels)
 			{
-				Count(label, "<path class=\"labelBkg\" d=\"M0,0H").Should().Be(1, label);
-				label.Should().Contain("fill=\"" + fill + "\"", label);
-				label.IndexOf("labelBkg", StringComparison.Ordinal).Should().BeLessThan(label.IndexOf("<text", StringComparison.Ordinal), label);
+				Count(label, "<path class=\"" + box + "\" d=\"M").Should().Be(1, label);
+				label.Should().Contain("fill=\"" + (box == "labelBkg" ? fill : "#ffffff") + "\"", label);
+				label.IndexOf(box, StringComparison.Ordinal).Should().BeLessThan(label.IndexOf("<text", StringComparison.Ordinal), label);
 				label.Should().NotContain("<rect", label);
 				label.Should().NotContain("opacity", label);
 			}

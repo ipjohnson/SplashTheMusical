@@ -323,6 +323,11 @@ own.
 Step 7 built them as `LookOptions.OpaqueEdgeLabels` and `LookOptions.SeparateEdgeLabels`, for flowchart, state,
 class, ER, requirement and block.
 
+- A drawing that STM's own engine lays out, as `layout: dread` and the default layout without an ELK engine are, has
+  mermaid 13's tag behind each edge label in every look, in place of the box below: a `path.labelTag` with rounded
+  corners, filled with the theme's `background` and bordered in the line's colour. The owner chose this for every look
+  on 2026-12-26. The tag is opaque, so such a drawing writes its labels after its edges whatever the option says. A
+  terminal label keeps the box below, and so does every label of a drawing another engine lays out.
 - With `OpaqueEdgeLabels`, `EdgeLabelBackground.InLook` gives the render's `FlowchartStyle` one `path.labelBkg` behind
   every edge label and terminal label. Its colour is the type's label background, or else the theme's
   `edgeLabelBackground`, laid over the theme's `background` where it has an alpha. No stylesheet rule sets the

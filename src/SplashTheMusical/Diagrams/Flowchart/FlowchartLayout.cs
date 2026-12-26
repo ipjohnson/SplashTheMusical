@@ -170,7 +170,7 @@ internal readonly record struct StateCorners(double State, double Cluster);
 /// An edge label drawn as a tag, as mermaid 13 draws it: a box with rounded corners, the label's size and
 /// <see cref="PatchX"/> across and <see cref="PatchY"/> down, filled with the theme's <c>background</c> and bordered
 /// 1 px in the line's colour. It follows <c>edgeLabel</c> of <c>packages/shared/src/svg/graph.ts</c> in
-/// <c>@mermaid-js/core</c> 13.0.0's repository, MIT. The drawings of <c>layout: dread.next</c> have it.
+/// <c>@mermaid-js/core</c> 13.0.0's repository, MIT. The drawings of <c>layout: dread</c> have it.
 /// </summary>
 /// <remarks>
 /// It is a kind of <see cref="EdgeLabelBackground"/>, which it stands in for on the style, so a style without one is
@@ -259,7 +259,7 @@ internal record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
 	/// <c>edgeLabelBackground</c>, laid over the theme's <c>background</c>. Its
 	/// <see cref="FlowchartStyle.CornerRadius"/> is <see cref="LookOptions.CornerRadius"/>.
 	/// </summary>
-	public static FlowchartStyle InLook(FlowchartStyle style, DiagramRenderContext context)
+	public static FlowchartStyle InLook(FlowchartStyle style, DiagramRenderContext context, FlowchartDrawing? drawing = null)
 	{
 		var look = context.Look;
 		if (look.CornerRadius is { } radius)
@@ -272,7 +272,7 @@ internal record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
 			style = style with { Shadow = look.Shadow, Sheen = look.Sheen };
 		}
 
-		if (context.Config.Layout is GraphLayoutChoice.DreadNext or GraphLayoutChoice.DreadLevelsNext)
+		if (drawing is { LabelTags: true })
 		{
 			var fill = Theme(context.Config, "background") ?? "#ffffff";
 			var paint = look.OpaqueEdgeLabels ? OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint) : fill;
@@ -358,6 +358,12 @@ internal sealed record FlowchartTitle(string Text, double X, double Y, string Cl
 /// <summary>One <c>g.root</c>: its clusters, edges and nodes, in its own space.</summary>
 internal sealed class FlowchartDrawing
 {
+	/// <summary>
+	/// Whether an edge's label is drawn as an <see cref="EdgeLabelTag"/>, which <see cref="PeleLayoutEngine"/> keeps
+	/// room for. Only a drawing that engine laid out has it.
+	/// </summary>
+	public bool LabelTags { get; set; }
+
 	public List<FlowchartClusterDrawing> Clusters { get; } = [];
 
 	public List<FlowchartEdgeDrawing> Edges { get; } = [];

@@ -47,7 +47,7 @@ public class PeleGateTests
 		passes.Should().BeGreaterThanOrEqualTo(dreadPasses);
 	}
 
-	/// <summary>The new engine's drawing of <paramref name="input"/>, with the rules and the separation <c>layout: dread.next</c> has.</summary>
+	/// <summary>The new engine's drawing of <paramref name="input"/>, with the rules and the separation <c>layout: dread</c> has.</summary>
 	internal static DreadResult Lay(DreadInput input, PeleScratch scratch)
 	{
 		var d = Diagram(input);

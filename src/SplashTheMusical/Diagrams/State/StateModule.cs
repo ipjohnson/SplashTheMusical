@@ -63,7 +63,7 @@ public sealed class StateModule : DiagramModule<StateDocument, StateLayout>
 		Flowchart.FlowchartRenderer.Render(
 			layout.Root,
 			layout.Title,
-			Flowchart.EdgeLabelBackground.InLook(layout.Style, context),
+			Flowchart.EdgeLabelBackground.InLook(layout.Style, context, layout.Root),
 			svg,
 			context.SvgId,
 			context.Checkpoint,

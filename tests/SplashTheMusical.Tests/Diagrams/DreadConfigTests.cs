@@ -14,6 +14,14 @@ public class DreadConfigTests
 		  a --> e
 		""";
 
+	// A node whose side has room for three ends side by side, so sharing one place there shows.
+	private const string WideFanOut = """
+		flowchart TB
+		  a[a node with a name long enough for three ends] --> b
+		  a --> c
+		  a --> d
+		""";
+
 	private const string Grouped = """
 		flowchart LR
 		  a --> b
@@ -60,11 +68,11 @@ public class DreadConfigTests
 		{
 			["dread"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["compaction"] = MermaidValue.FromNumber(1) }),
 		});
-		var apart = Mermaid.Default.RenderSvg(Front("dread", "    compaction: 0\n") + FanOut);
-		var shared = Mermaid.Default.RenderSvg(Front("dread", "    compaction: 1\n") + FanOut);
-		var source = Front("dread", "    compaction: 0\n") + FanOut;
+		var apart = Mermaid.Default.RenderSvg(Front("dread", "    compaction: 0\n") + WideFanOut);
+		var shared = Mermaid.Default.RenderSvg(Front("dread", "    compaction: 1\n") + WideFanOut);
+		var source = Front("dread", "    compaction: 0\n") + WideFanOut;
 
-		var sited = new Mermaid(new MermaidOptions { SiteConfig = site }).RenderSvg("---\nconfig:\n  layout: dread\n---\n" + FanOut);
+		var sited = new Mermaid(new MermaidOptions { SiteConfig = site }).RenderSvg("---\nconfig:\n  layout: dread\n---\n" + WideFanOut);
 		var open = new Mermaid(new MermaidOptions { SiteConfig = site }).RenderSvg(source);
 		var locked = new Mermaid(new MermaidOptions { SiteConfig = site, LockedKeys = ["dread"] }).RenderSvg(source);
 

@@ -38,7 +38,7 @@ internal sealed partial class FlowchartElk
 		}
 
 		var graph = Input(nodes, edges, direction, context.Config, "elk.layered");
-		// The levels layout is told which nodes stand for a collapsed group, and the engine of dread.next lays out by
+		// The levels layout is told which nodes stand for a collapsed group, and the engine of dread lays out by
 		// levels when there is one. No other engine reads them, so no other makes the list.
 		var closed = engine is DreadLevelsEngine or PeleLayoutEngine ? new List<int>() : null;
 		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing, closed);
@@ -47,6 +47,7 @@ internal sealed partial class FlowchartElk
 		Call(engine, host, context, closed);
 		var drawing = DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter);
 		FlowchartTitleClearing.Apply(drawing);
+		drawing.LabelTags = engine is PeleLayoutEngine;
 		return drawing;
 	}
 

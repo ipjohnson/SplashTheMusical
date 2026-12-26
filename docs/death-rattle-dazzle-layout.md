@@ -1,5 +1,22 @@
 # The DeathRattleDazzle layout
 
+## Which engine the name picks
+
+Since 2026-12-26 `layout: dread`, `layout: dread.levels` and `elk` without an ELK engine are drawn by the engine of
+`src/SplashTheMusical.Layout/Pele`, which `PeleLayoutEngine` in `src/SplashTheMusical/Diagrams` runs. It is mermaid 13's
+`layered` engine, which is pele's, with rules of STM's own that the owner's picks chose.
+[decisions/dread-on-pele.md](decisions/dread-on-pele.md) describes it: its stages and where each comes from, the rules
+and their switches, what was measured and what the owner decided. [Settings](#settings) below lists its keys.
+
+The rest of this document, from here to [Settings](#settings) and from [The levels layout](#the-levels-layout) on,
+describes the engine those names picked before that day: the first DeathRattleDazzle, from the research of
+ipjohnson/SplashTheMusical#824. It is still in `src/SplashTheMusical.Layout/DeathRattleDazzle` with its tests, its
+fixture and its transpile probe, and no layout name picks it. `DreadLayoutEngine` runs it, and it is internal, so only a
+test can give it to a render, as a host's engine of the name `dread`. Whether it stays in the packages is the owner's to
+decide.
+
+## The first engine
+
 DeathRattleDazzle is STM's own layout engine for graph diagrams. It draws every edge as an orthogonal trace, with a port
 of its own on each node it joins, and frames every group. Its code is `src/SplashTheMusical.Layout/DeathRattleDazzle`,
 in the namespace `SplashTheMusical.Layout.DeathRattleDazzle`, and its entry point is `DreadLayout.Run`. Its types use
@@ -40,7 +57,7 @@ drawn beside its node, an edge between two nodes of one rank runs across inside 
 group ends on the border of the group's frame.
 
 The work of each search stage is counted in steps and never in time, so a graph gives the same drawing on any machine.
-The TypeScript, Dart and Java that InauguralSwim writes from the folder give the same coordinates as .NET. STM draws
+The TypeScript, Dart and Java that InauguralSwim writes from the folder give the same coordinates as.NET. STM draws
 each route with the edge's own curve, as it draws a host engine's routes.
 
 ## How to pick it
@@ -109,15 +126,15 @@ config:
 | Key | What it sets | Without it |
 |---|---|---|
 | `dread.compaction` | How readily edges that leave one node share a line, from 0 to 1. A value outside is held to the nearer end | 0 |
-| `dread.separation` | The room between two lines side by side, with `layout: dread.next`, the engine [docs/decisions/dread-on-pele.md](decisions/dread-on-pele.md) builds. 0 keeps mermaid 13's spacings | 24 |
-| `dread.inLine` | Whether the ends that share out one side of a node settle where the most of them are in line with their edges, with `layout: dread.next`, where that costs a group no straight edge and no room. False leaves them at the mean of the places they ask for, as mermaid 13 does | true |
-| `dread.trunk` | The number of edges that leave one node, with one line style and no label, from which they leave it as one line, with `layout: dread.next`. 0 shares none. There `dread.compaction` lowers the number, or 6 without one, down to 2 at 1, and `dread.joinTargets` does the same for the edges that enter one node | 0 |
-| `dread.narrow` | Whether a group takes a one-sided layout, each node in line with one neighbour, where that is a fifth smaller and costs it no straight edge, with `layout: dread.next`. False keeps each node between its neighbours, as mermaid 13 does | true |
-| `dread.pack` | Whether the parts of a diagram, or of a group, that no edge joins are each laid out alone and then set against each other's outlines, with `layout: dread.next`. A small part then moves to the other side of the largest where it adds no width there. False lays them out as one graph, as mermaid 13's `layered` does | true |
-| `dread.centre` | Whether a parent stands over the middle of its children, with `layout: dread.next`, where that gives a group more straight edges, or as many in no more room. False leaves it over its middle child, as mermaid 13 does | true |
+| `dread.separation` | The room between two lines side by side. 0 keeps mermaid 13's spacings | 24 |
+| `dread.inLine` | Whether the ends that share out one side of a node settle where the most of them are in line with their edges, where that costs a group no straight edge and no room. False leaves them at the mean of the places they ask for, as mermaid 13 does | true |
+| `dread.trunk` | The number of edges that leave one node, with one line style and no label, from which they leave it as one line. 0 shares none. There `dread.compaction` lowers the number, or 6 without one, down to 2 at 1, and `dread.joinTargets` does the same for the edges that enter one node | 0 |
+| `dread.narrow` | Whether a group takes a one-sided layout, each node in line with one neighbour, where that is a fifth smaller and costs it no straight edge. False keeps each node between its neighbours, as mermaid 13 does | true |
+| `dread.pack` | Whether the parts of a diagram, or of a group, that no edge joins are each laid out alone and then set against each other's outlines. A small part then moves to the other side of the largest where it adds no width there. False lays them out as one graph, as mermaid 13's `layered` does | true |
+| `dread.centre` | Whether a parent stands over the middle of its children, where that gives a group more straight edges, or as many in no more room. False leaves it over its middle child, as mermaid 13 does | true |
 | `dread.levels.margin` | The room a group's box keeps clear around its frame in the level that holds it | 16 |
 | `dread.levels.strip` | The room between a frame's border and the stubs on that side, beyond the group's padding | 12 |
-| `dread.joinTargets` | Whether the edges that enter one node come together on one line, with `layout: dread` | false |
+| `dread.joinTargets` | Whether the edges that enter one node come together on one line | false |
 | `dread.collapse.depth` | The depth from which a flowchart's subgraphs are drawn collapsed, where a subgraph no subgraph holds is at depth 1 | 1 when `over` is set, and none without it |
 | `dread.collapse.over` | The number of nodes a flowchart must have more than for `dread.collapse` to collapse anything | 0 |
 
@@ -249,7 +266,7 @@ sets for such a graph. Each move is kept only when it leaves every label, node a
 own. It lives in the core and not in the engine's folder, so InauguralSwim does not transpile it, and `DreadLayout.Run`
 alone gives the engine's drawing without it.
 
-`DreadSort` sorts as .NET's introsort does, which is [Musser][musser]'s algorithm. `DreadCheck`, `DreadOptions`,
+`DreadSort` sorts as.NET's introsort does, which is [Musser][musser]'s algorithm. `DreadCheck`, `DreadOptions`,
 `DreadScratch`, `DreadInput` and `DreadResult` are our own design.
 
 ### References
@@ -300,7 +317,7 @@ source. A part that takes an idea from such a drawing says so in its header, wit
 
 `DreadSort` is the one part of the folder taken from code outside STM. It ports the introsort of `ArraySortHelper<T>`
 from dotnet/runtime under the MIT license, as `THIRD-PARTY-NOTICES.md` lists, because the research code sorts with
-.NET's unstable sort and only .NET's own steps give its order where keys are equal.
+.NET's unstable sort and only.NET's own steps give its order where keys are equal.
 
 ## What it does not do
 
@@ -340,7 +357,7 @@ Each item below was checked against the code. The headers of the files it names 
 | The joins | `DreadJoinsTests` in `tests/SplashTheMusical.Tests/Diagrams` | With `dread.joinTargets` the plain edges into one node share their last line in the four directions, an edge with a label keeps its own, every route stays square and keeps its start, and no node moves |
 | The settings | `DreadConfigTests` in `tests/SplashTheMusical.Tests/Diagrams` | The front matter and the site config set the `dread` block, a locked key keeps the site's, a value of another type reads as null, compaction lets edges that leave one node share a line, and the margin and the strip of the levels layout widen the drawing |
 | The levels | `DreadPinsTests` in `tests/SplashTheMusical.Tests/Layout/DeathRattleDazzle` and `DreadLevelsTests` in `tests/SplashTheMusical.Tests/Diagrams` | A pinned node has its rank to itself, legs meet it a pitch apart, a given port is where the route meets its node and a held place orders a rank. With `layout: dread.levels`, every route is square and ends on its nodes in the four directions, nothing overlaps, every member is inside its frame, and a collapsed subgraph leaves the order of its level as it was |
-| The transpile | `mise run swim-death-rattle-dazzle`, which runs `tools/swim/run.sh`, and the CI job of the same name | InauguralSwim writes the folder in TypeScript, Dart and Java, and each target runs the probe of `tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle` and must print the lines of `dread` in `layout-probe.txt`, which `LayoutProbeTests` holds to .NET. `tools/swim/death-rattle-dazzle.swim.json` names the units |
+| The transpile | `mise run swim-death-rattle-dazzle`, which runs `tools/swim/run.sh`, and the CI job of the same name | InauguralSwim writes the folder in TypeScript, Dart and Java, and each target runs the probe of `tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle` and must print the lines of `dread` in `layout-probe.txt`, which `LayoutProbeTests` holds to.NET. `tools/swim/death-rattle-dazzle.swim.json` names the units |
 
 | The scores | `mise run death-rattle-dazzle-scores`, which runs `DreadMeasureTests` in `tests/SplashTheMusical.Conformance/DeathRattleDazzle` through `tools/death-rattle-dazzle/measure.sh` | The gate and the scores of the research code's `Scorer.cs`, which `DreadScore` measures and `DreadScoreTests` holds on drawings made by hand, of what STM draws with `layout: dread` on the corpus's cases of the five types and on the research data set when it is readable. It writes them by size class to `.artifacts/death-rattle-dazzle/scores.md` for a labelled commit, build or this checkout, and `--difference` writes the difference of two labelled runs. `--engine` scores the engine's result before `DreadRefinement` |
 | The sheet | `mise run death-rattle-dazzle-sheet` | Draws the cases of `tests/SplashTheMusical.Conformance/Fixtures/death-rattle-dazzle-sheet-cases.txt`, or the cases named, to an HTML page and a PNG per case in `.artifacts/death-rattle-dazzle/sheets/<label>`. `--pair` puts two labels side by side at one scale, with each drawing's crossings and bends as drawn, its line drawn and its gate. A change to the layout shows the fixture's cases before and after it |

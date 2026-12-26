@@ -956,6 +956,11 @@ ZenUML has no Mermaider row, so `mise run bench-compare` holds its rows to `docs
 
 ### layout: dread
 
+Since 2026-12-26 `layout: dread` is the engine built on mermaid 13's `layered`, which
+[decisions/dread-on-pele.md](decisions/dread-on-pele.md) measures against the engine the name picked before. The rows
+and tests below were written for that first engine, DeathRattleDazzle. The rows now measure the new one, and
+`DreadAllocationTests` gives a render the first engine as a host's engine.
+
 The stage `render-dread` of `StmBenchmarks` renders `flowchart-small`, `flowchart-medium` and `flowchart-large` of the
 benchmark set with `layout: dread`. It renders through `DreadRender.Mermaid`, whose site config sets the layout and locks
 it. Its rows sit beside the `render` rows of the same cases in `docs/benchmarks/stm.md`. `Mermaid.Default` has no

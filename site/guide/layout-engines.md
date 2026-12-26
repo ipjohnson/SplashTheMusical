@@ -17,8 +17,8 @@ flowchart LR
 
 | `layout` | Engine |
 |---|---|
-| `elk`, the default | The host's `IElkLayoutEngine`, such as ReindeerRenderingKernel's, which reproduces the layouts of the ELK layered algorithm mermaid.js uses. Without one, `elk` is laid out with STM's own engine DeathRattleDazzle, which draws orthogonal edges and does not reproduce ELK's layouts |
-| `dread` | DeathRattleDazzle, STM's own engine, which draws every edge as an orthogonal trace with a port of its own and frames every group. It does not reproduce mermaid.js, dagre or ELK. [Its document](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/death-rattle-dazzle-layout.md) says what it draws and what it does not do |
+| `elk`, the default | The host's `IElkLayoutEngine`, such as ReindeerRenderingKernel's, which reproduces the layouts of the ELK layered algorithm mermaid.js uses. Without one, `elk` is laid out with STM's own engine, the layout `dread`, which draws orthogonal edges and does not reproduce ELK's layouts |
+| `dread` | STM's own engine, which draws every edge at right angles, gives each end a place of its own on its node's side and frames every group. It is built on the `layered` engine of mermaid 13 and does not reproduce mermaid.js 11, dagre or ELK. [Its document](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/death-rattle-dazzle-layout.md) says which engine the name picks and lists its settings |
 | `dagre` | A port of dagre-d3-es, the dagre mermaid.js uses |
 | `swimlane`, `cose-bilkent` and the other ELK algorithms, such as `elk.force` | The dagre port, with a warning that STM lays the name out with dagre |
 | a name nobody registers | The dagre port, with the warning mermaid.js logs |
@@ -27,8 +27,7 @@ A host gives its `IElkLayoutEngine` to the `Mermaid` constructor, or registers i
 In TypeScript and Dart it gives it to `createMermaid` as `elkEngine`.
 
 With a host's `IElkLayoutEngine`, `elk` with a `config.elk` option the ELK glue does not pass on falls back to the
-dagre port, with a warning that names the option. A graph over DeathRattleDazzle's item bound is laid out with the
-dagre port, with a warning that names the bound. The warnings go to `RenderOptions.Diagnostics`.
+dagre port, with a warning that names the option. The warnings go to `RenderOptions.Diagnostics`.
 
 A mindmap is laid out with ports of cytoscape's force-directed layouts unless its `layout` names `elk`, `dagre` or a
 host's engine. A swimlane diagram is laid out with a port of mermaid.js's swimlane layout. The
