@@ -147,9 +147,10 @@ internal sealed partial class FlowchartElk
 	public static FlowchartDrawing DrawPlaced(ElkGraph graph, ElkResult result, FlowchartDagre painter)
 	{
 		var output = new Output(graph, result);
-		foreach (var vertex in output.Vertices.Values)
+		// The dictionary's own enumerator, because its Values is an object a render would allocate.
+		foreach (var vertex in output.Vertices)
 		{
-			vertex.Placed = true;
+			vertex.Value.Placed = true;
 		}
 
 		MarkUnplaced(graph);
