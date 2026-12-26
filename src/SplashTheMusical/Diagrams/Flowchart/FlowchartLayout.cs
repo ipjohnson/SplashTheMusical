@@ -166,14 +166,18 @@ internal sealed record ColoredMarker(string BaseId, string Id, string Color, boo
 /// </summary>
 internal readonly record struct StateCorners(double State, double Cluster);
 
-/// <summary>The theme values the renderer writes as presentation attributes, which the flowchart stylesheet overrides.</summary>
 /// <summary>
 /// An edge label drawn as a tag, as mermaid 13 draws it: a box with rounded corners, the label's size and
 /// <see cref="PatchX"/> across and <see cref="PatchY"/> down, filled with the theme's <c>background</c> and bordered
 /// 1 px in the line's colour. It follows <c>edgeLabel</c> of <c>packages/shared/src/svg/graph.ts</c> in
 /// <c>@mermaid-js/core</c> 13.0.0's repository, MIT. The drawings of <c>layout: dread.next</c> have it.
 /// </summary>
-internal sealed record EdgeLabelTag(string Fill, string? Stroke)
+/// <remarks>
+/// It is a kind of <see cref="EdgeLabelBackground"/>, which it stands in for on the style, so a style without one is
+/// no larger for it. Its <see cref="EdgeLabelBackground.Paint"/> is the box of a label at an end of an edge in a look
+/// with <see cref="LookOptions.OpaqueEdgeLabels"/>.
+/// </remarks>
+internal sealed record EdgeLabelTag(string Fill, string? Stroke, string Paint, bool Html) : EdgeLabelBackground(Paint, Html)
 {
 	/// <summary>The room the tag has around its label across, both sides together.</summary>
 	public const double PatchX = 16;
@@ -184,13 +188,11 @@ internal sealed record EdgeLabelTag(string Fill, string? Stroke)
 	public const double Radius = 6;
 }
 
+/// <summary>The theme values the renderer writes as presentation attributes, which the flowchart stylesheet overrides.</summary>
 internal sealed record FlowchartStyle(string DiagramType, string Look, string? NodeFill, string? NodeStroke, string? ClusterFill, string? ClusterStroke, string? LineColor, string? TextColor, double FontSize)
 {
 	/// <summary>The theme's name, whose <c>dark</c> darkens <c>insertLookDefs</c>'s shadows.</summary>
 	public string? Theme { get; init; }
-
-	/// <summary>The tag an edge's centre label is drawn in, in place of its background, or <c>null</c> for none.</summary>
-	public EdgeLabelTag? EdgeLabelTag { get; init; }
 
 	/// <summary>The <c>gradientStart</c> and <c>gradientStop</c> of a theme whose <c>useGradient</c> is truthy, or <c>null</c>.</summary>
 	public (string? Start, string? Stop)? Gradient { get; init; }
@@ -239,7 +241,7 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 /// <c>.edgeLabel rect</c> rules do not match. An SVG label's box is mermaid.js's <c>rect.background</c>, which those
 /// rules style as they do mermaid.js's.
 /// </summary>
-internal sealed record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
+internal record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
 {
 	/// <summary>
 	/// Whether the box is <see cref="LookOptions.OpaqueEdgeLabels"/>'s: one <c>path</c> of an opaque colour behind every
@@ -272,7 +274,9 @@ internal sealed record EdgeLabelBackground(string Paint, bool Html, int Layers =
 
 		if (context.Config.Layout is GraphLayoutChoice.DreadNext or GraphLayoutChoice.DreadLevelsNext)
 		{
-			style = style with { EdgeLabelTag = new EdgeLabelTag(Theme(context.Config, "background") ?? "#ffffff", style.LineColor) };
+			var fill = Theme(context.Config, "background") ?? "#ffffff";
+			var paint = look.OpaqueEdgeLabels ? OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint) : fill;
+			return style with { EdgeLabelBackground = new EdgeLabelTag(fill, style.LineColor, paint, look.OpaqueEdgeLabels) { Opaque = look.OpaqueEdgeLabels } };
 		}
 
 		if (!look.OpaqueEdgeLabels)

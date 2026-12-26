@@ -693,7 +693,7 @@ internal static class FlowchartRenderer
 		}
 
 		// An opaque label box, and a tag, is drawn after every edge line, so no later line crosses it.
-		var labelsLast = style.EdgeLabelBackground is { Opaque: true } || style.EdgeLabelTag is not null;
+		var labelsLast = style.EdgeLabelBackground is { Opaque: true } or EdgeLabelTag;
 		var named = animation is not null || states is not null || messages is not null || svg.RecordsLayers;
 		foreach (var edge in drawing.Edges)
 		{
@@ -790,7 +790,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Class, "label");
 		svg.WriteAttribute(SvgName.DataId, edge.Id);
 		svg.WriteAttribute(SvgName.Transform, Translate(-label.Width / 2, -label.Height / 2));
-		if (style.EdgeLabelTag is { } tag)
+		if (style.EdgeLabelBackground is EdgeLabelTag tag)
 		{
 			WriteLabelTag(svg, label, tag);
 		}
