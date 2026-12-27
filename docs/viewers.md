@@ -640,6 +640,8 @@ A diagram drawn one level at a time, an `openapi` spec, shows one level in a fra
 this out, and [the drill state](#the-drill-state) and [the motion of a drill](#the-motion-of-a-drill) are its kernel.
 
 - A click or Enter on a row that opens a level drills into it. A row that opens none does nothing.
+- A row that refers to a level already on the trail, as a cycle of references does, goes back up to it as a click on
+  its crumb does. A row that refers to the level shown opens none.
 - A click on a crumb goes up to its level. Back and Escape go up one level.
 - The pager's arrows turn the page, and a segment of the switch shows its filter.
 - Going back up shows the page and filter the level showed on the way down.

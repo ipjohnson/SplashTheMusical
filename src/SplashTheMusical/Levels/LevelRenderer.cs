@@ -15,7 +15,8 @@ namespace SplashTheMusical.Levels;
 /// A row's cells read from left to right: its lead mark, its name with each <see cref="LevelRow.Pills"/> text drawn as a
 /// dark pill where the name holds it and after the name where it does not, a <c>*</c> when it is required, its chips,
 /// and its preview. Its badges, its type, with a bar and <c>null</c> when it is nullable, as <c>User┃null</c>, and its <c>R</c> and <c>W</c> flags
-/// sit at the right, before a <c>›</c> when the row opens a level. The lead mark is the first chip, or else the first
+/// sit at the right, before a <c>›</c> when the row opens a level below, or a <c>↑</c> when it refers to a level above on the
+/// trail, which <see cref="LevelTrail.DepthOf"/> gives. A row that refers to the level shown has neither. The lead mark is the first chip, or else the first
 /// badge, whose text is the row's name, as an operation row is named by its method, and it stands in for the name.
 /// At most <see cref="MaxChips"/> chips are drawn, then <c>+n</c> for the rest, and fewer when the row is narrower. A
 /// deprecated row's name is struck through.
@@ -69,6 +70,7 @@ internal static class LevelRenderer
 	private const double ArrowSize = 20;
 	private const double ChevronWidth = 16;
 	private const string Separator = "›";
+	private const string UpMark = "↑";
 	private const string Ellipsis = "…";
 	private const string NullText = "null";
 	private const double NullBar = 9;
@@ -105,7 +107,7 @@ internal static class LevelRenderer
 		WriteFrame(pen, frame);
 		WriteCrumbs(pen, trail, frame, svgId);
 		WriteHead(pen, level, shownFilter, frame, svgId);
-		WriteRows(pen, level, rows, shown, frame, svgId);
+		WriteRows(pen, trail, rows, shown, frame, svgId);
 		if (shown.Pages > 1)
 		{
 			WritePager(pen, shown, frame, svgId);
@@ -300,9 +302,10 @@ internal static class LevelRenderer
 		svg.EndElement();
 	}
 
-	private static void WriteRows(Pen pen, Level level, IReadOnlyList<LevelRow> rows, LevelPage shown, LevelFrame frame, string svgId)
+	private static void WriteRows(Pen pen, LevelTrail trail, IReadOnlyList<LevelRow> rows, LevelPage shown, LevelFrame frame, string svgId)
 	{
 		var svg = pen.Svg;
+		var level = trail.Level;
 		var height = RowHeight(frame);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "stm-level-rows");
@@ -316,10 +319,17 @@ internal static class LevelRenderer
 			var row = rows[shown.First + i];
 			var top = RowsTop + (i * height);
 			svg.StartElement("g");
-			svg.WriteAttribute("class", row.Kind == LevelRowKind.Leaf ? "stm-level-row" : "stm-level-row stm-level-opens");
+			var back = trail.DepthOf(row);
+			var opens = back == trail.Depth ? RowOpens.None : back >= 0 ? RowOpens.Up : row.Kind == LevelRowKind.Leaf ? RowOpens.None : RowOpens.Down;
+			svg.WriteAttribute("class", opens switch
+			{
+				RowOpens.Down => "stm-level-row stm-level-opens",
+				RowOpens.Up => "stm-level-row stm-level-opens stm-level-up",
+				_ => "stm-level-row",
+			});
 			svg.WriteAttribute("id", $"{svgId}-row-{IndexOf(level, row)}");
 			pen.Box(0.5, top, frame.Width - 1, height, 0, pen.Style.Background, null, null);
-			WriteRow(pen, row, top + (height / 2), frame.Width);
+			WriteRow(pen, row, opens, top + (height / 2), frame.Width);
 			pen.Line("stm-level-divider", 0.5, top + height, frame.Width - 0.5, top + height, pen.Style.Divider);
 			svg.EndElement();
 		}
@@ -340,7 +350,7 @@ internal static class LevelRenderer
 		return -1;
 	}
 
-	private static void WriteRow(Pen pen, LevelRow row, double middle, double frameWidth)
+	private static void WriteRow(Pen pen, LevelRow row, RowOpens opens, double middle, double frameWidth)
 	{
 		var style = pen.Style;
 		var content = frameWidth - (2 * Padding);
@@ -348,7 +358,7 @@ internal static class LevelRenderer
 
 		// The right side is measured first so the left side knows its room, and the cells are written from left to right.
 		var right = frameWidth - Padding;
-		if (row.Kind != LevelRowKind.Leaf)
+		if (opens != RowOpens.None)
 		{
 			right -= ChevronWidth + Gap;
 		}
@@ -472,9 +482,13 @@ internal static class LevelRenderer
 			x += FlagSize + MarkGap;
 		}
 
-		if (row.Kind != LevelRowKind.Leaf)
+		if (opens == RowOpens.Down)
 		{
 			pen.Text(frameWidth - Padding, middle, Separator, 16, 400, style.Muted, "stm-level-chevron", anchorEnd: true);
+		}
+		else if (opens == RowOpens.Up)
+		{
+			pen.Text(frameWidth - Padding, middle, UpMark, 14, 400, style.Muted, "stm-level-up-mark", anchorEnd: true);
 		}
 	}
 
@@ -596,6 +610,14 @@ internal static class LevelRenderer
 	}
 
 	private static string Number(double value) => value.ToString(CultureInfo.InvariantCulture);
+
+	// A row that refers to a level above on the trail goes up to it, and one that refers to the level shown opens none.
+	private enum RowOpens
+	{
+		None,
+		Down,
+		Up,
+	}
 
 	private enum MarkShape
 	{

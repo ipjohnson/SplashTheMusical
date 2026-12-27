@@ -124,9 +124,10 @@ internal sealed class LevelRow
 	}
 
 	/// <summary>
-	/// The name of the <see cref="LevelTree"/> definition the row refers to, such as a schema. A cycle of references is
-	/// one more level per drill, because every reference to a name opens the same level. It and <see cref="Child"/> are
-	/// not both set.
+	/// The name of the <see cref="LevelTree"/> definition the row refers to, such as a schema. Every reference to a name
+	/// opens the same level. A viewer's drill on a reference to a level already on the trail goes back up to it, as
+	/// <see cref="LevelTrail.DepthOf"/> gives, so a cycle of references never deepens the trail. It and
+	/// <see cref="Child"/> are not both set.
 	/// </summary>
 	public string? Reference
 	{

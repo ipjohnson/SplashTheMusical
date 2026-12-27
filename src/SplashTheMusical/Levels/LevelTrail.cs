@@ -93,6 +93,28 @@ internal sealed class LevelTrail
 	}
 
 	/// <summary>
+	/// The depth of the level on the trail that <paramref name="row"/>'s definition is, the deepest when the trail holds it
+	/// more than once, or -1 when the row refers to no definition on the trail. A viewer's drill on such a row goes back
+	/// up to that level, so a cycle of references never deepens the trail. At <see cref="Depth"/> the row refers to the
+	/// level shown and opens none. It reads only the rows of the trail, so it builds no level.
+	/// </summary>
+	public int DepthOf(LevelRow row)
+	{
+		if (row.Reference is not { } name)
+		{
+			return -1;
+		}
+		for (var d = _rows.Length; d >= 1; d--)
+		{
+			if (_rows[d - 1].Reference == name)
+			{
+				return d;
+			}
+		}
+		return -1;
+	}
+
+	/// <summary>
 	/// The focus of the trail one level down through <paramref name="row"/> of the level shown, without opening its level,
 	/// as <see cref="Drill"/> and then <see cref="Focus"/> give it.
 	/// </summary>

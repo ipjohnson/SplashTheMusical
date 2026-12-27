@@ -37,6 +37,42 @@ public class DrillStateTests
 	}
 
 	[VerifyTest]
+	public void ARowWhoseFocusIsACrumbsGoesUpToItWithThePageAndFilterItShowed()
+	{
+		var plan = new DiagramLevel(
+			"spec",
+			"/plans > GET > Plan",
+			[new DiagramCrumb("Paths", "", 0), new DiagramCrumb("/plans", "/plans", 0), new DiagramCrumb("GET", "/plans > GET", 0), new DiagramCrumb("Plan", "/plans > GET > Plan", 0)],
+			[new DiagramLevelRow("steps", "/plans > GET > Plan > steps")],
+			[new DiagramLevelFilter("required", [0]), new DiagramLevelFilter("all", [0])],
+			0,
+			0,
+			1,
+			8,
+			640,
+			360,
+			28);
+		var step = new DiagramLevel(
+			"spec",
+			"/plans > GET > Plan > steps",
+			[.. plan.Crumbs, new DiagramCrumb("Step", "/plans > GET > Plan > steps", 0)],
+			[new DiagramLevelRow("plan", "/plans > GET > Plan"), new DiagramLevelRow("next", null)],
+			[],
+			-1,
+			0,
+			1,
+			8,
+			640,
+			360,
+			28);
+		var down = NotNull(DrillState.From(plan).Open(0));
+		var state = DrillState.From(plan).Arrive(down, step);
+
+		state.Click("spec-row-0").Should().Be(new DrillMove(DrillMoveKind.Up, "/plans > GET > Plan", 0, "required", 3));
+		state.Open(1).Should().BeNull();
+	}
+
+	[VerifyTest]
 	public void AClickOnACrumbGoesUpToItsLevel()
 	{
 		var state = DrillState.From(Schema());

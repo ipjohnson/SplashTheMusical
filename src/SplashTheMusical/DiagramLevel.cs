@@ -43,7 +43,11 @@ public sealed record DiagramCrumb(string Text, string Focus, int Page);
 
 /// <summary>One row of a <see cref="DiagramLevel"/>.</summary>
 /// <param name="Name">The row's name.</param>
-/// <param name="Focus">The trail of the level the row opens, or <c>null</c> for a row that opens none, as a leaf.</param>
+/// <param name="Focus">
+/// The trail of the level the row opens, or <c>null</c> for a row that opens none, as a leaf. A row that refers to a
+/// level above on the trail, as a cycle of references does, has that crumb's trail, and a row that refers to the level
+/// shown opens none.
+/// </param>
 public sealed record DiagramLevelRow(string Name, string? Focus);
 
 /// <summary>One filter of a <see cref="DiagramLevel"/>'s switch.</summary>
