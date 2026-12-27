@@ -979,7 +979,7 @@ test('a click on a group title opens the group in place, and a second click clos
 	assert.ok(Math.abs(restored.scale - camera.scale) < 1e-9, `the scale went from ${camera.scale} to ${restored.scale}`);
 });
 
-test('a click in an open group's frame away from its nodes closes it, and a click on a node inside it does not', async () => {
+test("a click in an open group's frame away from its nodes closes it, and a click on a node inside it does not", async () => {
 	const diagram = await element(shopCase);
 	await diagram.evaluate(async (e) => {
 		e.scrollIntoView({ block: 'center' });
