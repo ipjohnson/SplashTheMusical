@@ -15,6 +15,8 @@ internal sealed class CssDocument
 	private readonly Stack<CssElement> _freeElements = new();
 	private readonly Stack<ComputedStyle> _freeStyles = new();
 	private char[] _chars = new char[1024];
+	private CssElement?[] _places = [];
+	private int _made;
 
 	/// <summary>The characters in use.</summary>
 	public int Length { get; private set; }
@@ -65,7 +67,7 @@ internal sealed class CssDocument
 	/// <summary>A new element, or one that ended, as the next child of <paramref name="parent"/>.</summary>
 	public CssElement Element(string name, CssElement? parent)
 	{
-		var element = _freeElements.TryPop(out var free) ? free : new CssElement(this);
+		var element = _freeElements.TryPop(out var free) ? free : new CssElement(this) { Place = _made++ };
 		element.Start(name, parent);
 		return element;
 	}
@@ -82,7 +84,10 @@ internal sealed class CssDocument
 
 	internal void Free(ComputedStyle style) => _freeStyles.Push(style);
 
-	/// <summary>Lets go of the characters in use and of a buffer grown past what a render keeps.</summary>
+	/// <summary>
+	/// Lets go of the characters in use and of a buffer grown past what a render keeps, and puts the elements that ended
+	/// back in the order they were first taken in.
+	/// </summary>
 	public void Clear()
 	{
 		Length = 0;
@@ -90,6 +95,46 @@ internal sealed class CssDocument
 		{
 			_chars = new char[1024];
 		}
+
+		Reorder();
+	}
+
+	/// <summary>
+	/// A render takes and ends its elements in one order, so the stack of ended elements is left in another order than it
+	/// began in, and the next render of the same document would give each element another place. An element keeps the
+	/// lists it grew for its children, attributes and classes, so each new place could grow them again, for many renders.
+	/// In the order of <see cref="CssElement.Place"/>, the next render gives each element the place it had.
+	/// </summary>
+	private void Reorder()
+	{
+		var count = _freeElements.Count;
+		if (_places.Length < _made + count)
+		{
+			_places = new CssElement?[Math.Max(_made + count, _places.Length * 2)];
+		}
+
+		// An element that had not ended at the last call kept the place it had then, which another may have now. It goes
+		// after the others.
+		var end = _made;
+		while (_freeElements.TryPop(out var element))
+		{
+			var at = element.Place < _made && _places[element.Place] is null ? element.Place : end++;
+			_places[at] = element;
+		}
+
+		// An element that has not ended is not in the stack, so the places are numbered again without it.
+		var place = count;
+		for (var i = end - 1; i >= 0; i--)
+		{
+			if (_places[i] is { } element)
+			{
+				_places[i] = null;
+				element.Place = --place;
+				_freeElements.Push(element);
+			}
+		}
+
+		_made = count;
 	}
 }
 
@@ -102,6 +147,10 @@ internal sealed class CssElement
 {
 	private readonly CssDocument _document;
 	private readonly List<CssElement> _children = [];
+
+	/// <summary>Where the element comes among its document's elements in the order they were first taken in.</summary>
+	internal int Place { get; set; }
+
 	private readonly List<(string Name, int Start, int Length)> _attributes = [];
 	private readonly List<(int Start, int Length)> _classes = [];
 	private int _idStart = -1;
