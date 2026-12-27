@@ -69,7 +69,12 @@ internal sealed record LevelView(LevelTrail Trail, LevelFrame Frame, int Page, i
 		for (var i = 0; i < described.Length; i++)
 		{
 			var row = level.Rows[i];
-			described[i] = new DiagramLevelRow(row.Name, Trail.Tree.Opens(row) ? Trail.FocusThrough(row) : null);
+			var back = Trail.DepthOf(row);
+			var focus = back == Trail.Depth ? null
+				: back >= 0 ? Trail.Up(back).Focus()
+				: Trail.Tree.Opens(row) ? Trail.FocusThrough(row)
+				: null;
+			described[i] = new DiagramLevelRow(row.Name, focus);
 		}
 
 		var filters = new DiagramLevelFilter[level.Filters.Count];

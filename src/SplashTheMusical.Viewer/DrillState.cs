@@ -135,8 +135,29 @@ public sealed class DrillState
 		return null;
 	}
 
-	/// <summary>Down to the level the row at <paramref name="row"/> of <see cref="DiagramLevel.Rows"/> opens, on its first page. <c>null</c> for a row that opens none.</summary>
-	public DrillMove? Open(int row) => Opens(row) ? new DrillMove(DrillMoveKind.Down, Level.Rows[row].Focus!, 0, null, Depth + 1) : null;
+	/// <summary>
+	/// Down to the level the row at <paramref name="row"/> of <see cref="DiagramLevel.Rows"/> opens, on its first page. A
+	/// row whose focus is a crumb's above the level drawn, as a cycle of references gives, goes up to it as
+	/// <see cref="ToCrumb"/> does. <c>null</c> for a row that opens none.
+	/// </summary>
+	public DrillMove? Open(int row)
+	{
+		if (!Opens(row))
+		{
+			return null;
+		}
+
+		var focus = Level.Rows[row].Focus!;
+		for (var d = _stops.Length - 1; d >= 0; d--)
+		{
+			if (Level.Crumbs[d].Focus == focus)
+			{
+				return ToCrumb(d);
+			}
+		}
+
+		return new DrillMove(DrillMoveKind.Down, focus, 0, null, Depth + 1);
+	}
 
 	/// <summary>Up one level, as Back and Escape go. <c>null</c> at the top level.</summary>
 	public DrillMove? Up() => CanGoUp ? ToCrumb(Depth - 1) : null;

@@ -180,6 +180,31 @@ public class LevelTrailTests
 		string.Join(" › ", trail.Crumbs()).Should().Be("Paths › /plans › {id} › /steps › POST › 201 › Step › Plan › Step › Plan");
 	}
 
+	[VerifyTest]
+	public void DepthOfGivesTheDeepestLevelOnTheTrailThatARowsDefinitionIs()
+	{
+		var spec = new Spec();
+		var plan = LevelTrail.Resolve(spec.Tree, "/plans/{id}/steps > POST > 201 > Step > plan", null);
+		var step = plan.Up(6);
+		var again = LevelTrail.Resolve(spec.Tree, "/plans/{id}/steps > POST > 201 > Step > plan > steps > plan", null);
+
+		plan.DepthOf(plan.Level.Rows[0]).Should().Be(6);
+		step.DepthOf(step.Level.Rows[1]).Should().Be(-1);
+		step.DepthOf(step.Level.Rows[0]).Should().Be(-1);
+		again.DepthOf(again.Level.Rows[0]).Should().Be(8);
+		LevelTrail.Top(spec.Tree).DepthOf(spec.Tree.Root.Rows[0]).Should().Be(-1);
+	}
+
+	[VerifyTest]
+	public void DepthOfARowThatRefersToTheLevelShownIsTheTrailsDepth()
+	{
+		var tree = new LevelTree(new Level { Title = "root", Rows = [new LevelRow { Name = "node", Reference = "Node" }] });
+		tree.Define("Node", () => new Level { Title = "Node", Rows = [new LevelRow { Name = "children", Reference = "Node" }] });
+		var node = NotNull(LevelTrail.Top(tree).Drill(tree.Root.Rows[0]));
+
+		node.DepthOf(node.Level.Rows[0]).Should().Be(node.Depth);
+	}
+
 	private static void Walk(LevelTrail trail, int depth, List<string> problems)
 	{
 		var resolved = LevelTrail.Resolve(trail.Tree, trail.Focus(), null);

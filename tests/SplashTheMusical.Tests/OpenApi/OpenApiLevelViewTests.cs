@@ -112,6 +112,32 @@ public class OpenApiLevelViewTests
 	}
 
 	[VerifyTest]
+	public void ARowThatRefersToALevelAboveGivesItsCrumbsFocus()
+	{
+		var document = Spec("cycle.yaml");
+		var options = new RenderOptions { Focus = "/plans/{id} > GET > 200 > Plan > steps" };
+
+		var level = NotNull(Mermaid.Default.Level(document, options));
+		var svg = Mermaid.Default.RenderSvg(document, options);
+
+		level.Crumbs[4].Text.Should().Be("Plan");
+		level.Rows[2].Should().Be(new DiagramLevelRow("plan", level.Crumbs[4].Focus));
+		level.Rows[3].Should().Be(new DiagramLevelRow("next", null));
+		level.Rows[0].Focus.Should().BeNull();
+		svg.Should().Contain("class=\"stm-level-row stm-level-opens stm-level-up\" id=\"mermaid-row-2\"");
+		svg.Should().Contain("class=\"stm-level-row\" id=\"mermaid-row-3\"");
+		svg.Should().Contain("stm-level-up-mark");
+	}
+
+	[VerifyTest]
+	public void ARowThatRefersToTheLevelShownOpensNone()
+	{
+		var level = NotNull(Mermaid.Default.Level(Spec("cycle.yaml"), new RenderOptions { Focus = "/plans/{id} > GET > 200 > Plan > team" }));
+
+		level.Rows[1].Should().Be(new DiagramLevelRow("parent", null));
+	}
+
+	[VerifyTest]
 	public void TheFocusThroughARowIsTheFocusOfTheTrailItOpens()
 	{
 		var problems = new List<string>();

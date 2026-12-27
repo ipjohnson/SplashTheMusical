@@ -3,8 +3,8 @@
 STM draws an OpenAPI 3.0 or 3.1 spec, in YAML or JSON, one level at a time. A drawing is one level of the spec, a list
 in a frame of fixed size under breadcrumbs that show the way down to it. The top level lists the paths. A path's level
 lists the paths below it and its operations, an operation's level lists its parameters, body and responses, and a
-schema's level lists its fields. A field that references a schema opens that schema's level, so a cycle of references
-is one more level and never a larger drawing. `RenderOptions.Focus`, `stm render --focus` and the config's
+schema's level lists its fields. A field that references a schema opens that schema's level, and a field that
+references a schema already on the trail goes back up to it, so a cycle of references never deepens the trail. `RenderOptions.Focus`, `stm render --focus` and the config's
 `openapi.focus` name the level a static drawing shows, and an animation's `drill` steps walk a trail, a level at a
 step.
 
@@ -90,10 +90,14 @@ page.
 | Chips | The values of its `enum`, or of its referenced schema's or items' `enum`, up to 10, then `+n`. A `const` is one chip. |
 | The description | The field's own, or an inline schema's. |
 | `›` | The field opens a level: a referenced schema's, or an inline object's, array of objects' or composition's. |
+| `↑` | The field references a schema on the trail above the level shown, and goes back up to it. |
 
 A field that references a schema of `components.schemas`, or is an array of one, refers to the tree's definition of
-it. Every reference to a name opens the same level, so `Step.plan` to `Plan` to `Plan.steps` to `Step` is one level per
-drill. An inline schema's level is titled with the schema and the field, such as `Step.checks`, and its crumb is the
+it. Every reference to a name opens the same level. A reference to a schema on the trail above goes back up to that
+level, as a click on its crumb does, with the page and filter it showed. So from `Step`, `Step.plan` opens `Plan`, and
+`Plan.steps` goes back up to `Step`. A reference to the schema shown, such as `Team.parent` on `Team`, opens nothing.
+This is the focus a row gives in `Mermaid.Level` and what a viewer does with it. A focus that names a cycle, such as
+`… > Step > plan > steps`, still resolves to the level it names. An inline schema's level is titled with the schema and the field, such as `Step.checks`, and its crumb is the
 field's name. An `additionalProperties` schema is a row of that name.
 
 The members of `allOf`, `oneOf` and `anyOf` are rows before the fields that read `and`, `or` and `and/or`, each with
@@ -227,12 +231,10 @@ change any of them.
 | 19 | How a drill moves | A slide of 32 units with a crossfade of 0.3 s, so the level before and the next stay inside the frame and a player needs no clip | This document's |
 | 20 | Where an animation starts | At the Paths level, so a step's trail reads the same with or without a focus | This document's |
 | 21 | What `tour` and `auto` play | The Paths level, then each of its rows that opens a level | This document's |
+| 22 | A reference to a schema on the trail | Goes back up to that level, marked `↑`, and a reference to the schema shown opens nothing, so a cycle never deepens the trail | The step back is the owner's, of Dec 27, 2026: "How do we have it step back instead of moving forward, instead of looping." The mark and the reference to the schema shown are the Program Manager's, of ipjohnson/SplashTheMusical#1103 |
 
 ## What is not built
 
-- The drill in a viewer. A click on a row in `<stm-diagram>` or `StmDiagram` does not open its level yet, and a crumb,
-  Back or Escape does not go up. The viewer kernel has the drill state, as
-  [Drill through levels](viewers.md#drill-through-levels) says, and the viewers do not play it yet.
 - A page or a filter for `stm render` and the config. `stm render` and a static drawing without
   `RenderOptions.LevelPage` and `RenderOptions.LevelFilter` show the first page and the filter a level shows first.
 - Swagger 2.0, a `$ref` to another file, which is an error that names the file, the top-level `webhooks` of 3.1,
