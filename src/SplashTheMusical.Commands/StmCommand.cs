@@ -198,7 +198,7 @@ public static class StmCommand
 		}
 
 		var source = options.Input is null or "-" ? host.ReadStdin() : host.ReadText(options.Input);
-		// A mockup is not a Mermaid diagram, so only a file of its own type is read as one.
+		// Every input reads a mockup, and only a .mockup file takes the options of the mockup's registry and data.
 		var mockup = options.Input is { } path && path.EndsWith(".mockup", StringComparison.OrdinalIgnoreCase);
 		var keywordLine = options.Input is { } file && file != "-" ? DataFiles.KeywordLine(file, source) : null;
 		if (keywordLine is not null)

@@ -19,10 +19,10 @@ public class RoundTripTests
 
 	/// <summary>
 	/// STM's own types of <see cref="Mermaid.CoreModules"/>, which mermaid.js has no cases of. Their corpus folders hold
-	/// specs, not <c>.mmd</c> cases, and their own tests round trip them, as <c>DataCorpusTests</c> holds
-	/// <c>corpus/data</c>.
+	/// specs and <c>.mockup</c> files, not <c>.mmd</c> cases, and their own tests round trip them, as
+	/// <c>DataCorpusTests</c> holds <c>corpus/data</c>.
 	/// </summary>
-	private static readonly HashSet<string> OwnTypes = new(StringComparer.Ordinal) { "openapi", "data" };
+	private static readonly HashSet<string> OwnTypes = new(StringComparer.Ordinal) { "openapi", "data", "mockup" };
 
 	[VerifyTest]
 	public void EveryAcceptedCaseOfEveryModuleRoundTrips()

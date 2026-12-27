@@ -205,6 +205,7 @@ public sealed partial class Mermaid : IMermaid
 			EventModelingModule.Instance,
 			OpenApiModule.Instance,
 			DataModule.Instance,
+			Mockups.MockupModule.Instance,
 		];
 		return modules.AsReadOnly();
 	}

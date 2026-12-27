@@ -6,7 +6,7 @@ namespace SplashTheMusical;
 
 /// <summary>
 /// The entry point of the diagram type <c>mockup</c>: a picture of a screen, written as a tree of HTML-like elements
-/// in YAML and styled with a subset of CSS. The type is STM's own, so <see cref="Mermaid.Default"/> refuses its keyword.
+/// in YAML and styled with a subset of CSS. The type is STM's own, and <see cref="Mermaid.Default"/> reads it.
 /// </summary>
 /// <remarks>
 /// The type is a prototype. This version reads <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c> and
@@ -32,8 +32,8 @@ public static class Mockup
 		return ReferenceEquals(registry, MockupRegistry.Default) ? MockupModule.Instance : new MockupModule(registry.Files);
 	}
 
-	/// <summary>An instance with the default options that reads mockups besides every type <see cref="Mermaid.Default"/> reads.</summary>
-	public static Mermaid Default { get; } = new(modules: [MockupModule.Instance]);
+	/// <summary><see cref="Mermaid.Default"/>, which reads mockups.</summary>
+	public static Mermaid Default => Mermaid.Default;
 
 	/// <summary>
 	/// The format on one page, for an agent's instructions: the file, the forms of an element, every tag, attribute,

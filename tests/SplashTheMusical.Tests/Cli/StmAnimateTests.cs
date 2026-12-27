@@ -234,7 +234,7 @@ public class StmAnimateTests
 	}
 
 	[VerifyTest]
-	public void AMockupFileIsReadAsAMockup()
+	public void AMockupFileAndStandardInputAreReadAsAMockup()
 	{
 		const string Source = "---\nanimation: walk\n---\nmockup\nbody:\n  - label: Display name\n  - input: { value: Alex Morgan }\n  - button.primary: Save changes\n";
 		var path = Path.Combine(Path.GetTempPath(), $"stm-animate-{Guid.NewGuid():N}.mockup");
@@ -249,7 +249,7 @@ public class StmAnimateTests
 			labels.Should().Equal(new[] { "Type Alex Morgan in Display name", "Press Save changes" }, stdout);
 
 			Run("", "animate", "--expand", path).Code.Should().Be(0);
-			Run(Source, "animate", "--check").Code.Should().Be(1);
+			Run(Source, "animate", "--check").Should().Be((0, "", ""));
 		}
 		finally
 		{

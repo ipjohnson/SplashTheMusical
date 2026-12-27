@@ -319,7 +319,7 @@ after rebasing instead of merging them by hand.
 yet, such as `StmFactsProvider.AddJourneyFacts`, `DocumentGenerators.AddJourney`, `StmBenchmarks.AddJourney`,
 `CancellationTests.AddJourney`, `LookCases.AddGit` and `TestLook.AddGitThemeVariables`. A type implements its hooks in
 files of its own, named `<Class>.<Type>.cs` beside the class, and does not change those six files. A type of STM's
-own, which `Mermaid.CoreModules` does not list, gives its source and its module to `CancellationTests.OwnSources`
+own, which mermaid.js does not have, gives its source and its module to `CancellationTests.OwnSources`
 through its hook, as `CancellationTests.AddMockup` does, and its benchmark cases and the stages that draw them to
 `StmBenchmarks.Own` through `StmBenchmarks.AddMockup`'s kind of hook. Its cases live in `corpus/benchmarks`, outside the
 manifest, and `docs/benchmarks/own-budget.txt` holds their render as the stage `render-own`. The core has no
