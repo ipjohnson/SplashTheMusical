@@ -9,8 +9,9 @@ using SplashTheMusical.Looks;
 namespace SplashTheMusical.Tests.Looks;
 
 /// <summary>
-/// <see cref="LookOptions.HandDrawnDetail"/>: the light drawing's size, allocation, paint and outputs against the exact
-/// one on handDrawn corpus cases, and the default, which draws what mermaid.js draws.
+/// <see cref="LookOptions.HandDrawnDetail"/> and the config's <c>handDrawn</c>: the light drawing's size, allocation,
+/// edges and outputs against the heavy one and the classic look on handDrawn corpus cases, the default, which is light,
+/// and the heavy drawing, which draws what mermaid.js draws.
 /// </summary>
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
@@ -19,11 +20,11 @@ public class HandDrawnDetailTests
 {
 	private const string ErCase = "er/e2e-er-diagram-visual-check-a-not-so-simple-er-diagram-handdrawn-look";
 
-	// The SHA-256 of ErCase's SVG with each number to 2 decimals, as Mermaid.Default draws it with its default layout
-	// and the default HandDrawnDetail, so a platform's last digit does not fail it.
+	// The SHA-256 of ErCase's SVG with each number to 2 decimals, as HandDrawnDetail.Heavy draws it with the default
+	// layout, so a platform's last digit does not fail it.
 	private const string ErCaseHash = "907de37aac52e0e3ccdbff49fe0ff78b4daa9df172aa01e161ada6a0b857bc3e";
 
-	private static readonly Mermaid Exact = Make(HandDrawnDetail.Exact, SvgOutput.Stylesheet);
+	private static readonly Mermaid Heavy = Make(HandDrawnDetail.Heavy, SvgOutput.Stylesheet);
 
 	private static readonly Mermaid Light = Make(HandDrawnDetail.Light, SvgOutput.Stylesheet);
 
@@ -46,42 +47,39 @@ public class HandDrawnDetailTests
 	];
 
 	[VerifyTest]
-	public void TheDefaultIsExact()
+	public void TheDefaultIsLight()
 	{
-		LookOptions.Default.HandDrawnDetail.Should().Be(HandDrawnDetail.Exact);
-		new LookOptions().HandDrawnDetail.Should().Be(HandDrawnDetail.Exact);
+		LookOptions.Default.HandDrawnDetail.Should().Be(HandDrawnDetail.Light);
+		new LookOptions().HandDrawnDetail.Should().Be(HandDrawnDetail.Light);
+		Mermaid.Default.RenderSvg(Source(ErCase)).Should().Be(Light.RenderSvg(Source(ErCase)));
 	}
 
 	[VerifyTest]
-	public void TheDefaultDrawsAsBefore()
+	public void HeavyDrawsWhatTheLookDrewBeforeTheOption()
 	{
-		var source = Source(ErCase);
-		var svg = Mermaid.Default.RenderSvg(source);
-
-		Exact.RenderSvg(source).Should().Be(svg);
-		Hash(StmLookSnapshotTests.Normalized(svg)).Should().Be(ErCaseHash);
+		Hash(StmLookSnapshotTests.Normalized(Heavy.RenderSvg(Source(ErCase)))).Should().Be(ErCaseHash);
 	}
 
 	[VerifyTest]
 	[RowSource(nameof(Cases))]
-	public void TheLightSvgIsAtMost15PercentOfTheExact(string name)
+	public void TheLightSvgIsAtMost15PercentOfTheHeavy(string name)
 	{
 		var source = Source(name);
-		var exact = Exact.RenderSvg(source);
+		var heavy = Heavy.RenderSvg(source);
 		var light = Light.RenderSvg(source);
 
-		light.Length.Should().BeLessThanOrEqualTo(exact.Length * 15 / 100, $"{name}: {light.Length} of {exact.Length}");
+		light.Length.Should().BeLessThanOrEqualTo(heavy.Length * 15 / 100, $"{name}: {light.Length} of {heavy.Length}");
 	}
 
 	[VerifyTest]
 	[RowSource(nameof(Cases))]
-	public void TheLightRenderAllocatesLessThanTheExact(string name)
+	public void TheLightRenderAllocatesLessThanTheHeavy(string name)
 	{
 		var source = Source(name);
-		var exact = Allocations.Measure(() => Exact.RenderSvg(source));
+		var heavy = Allocations.Measure(() => Heavy.RenderSvg(source));
 		var light = Allocations.Measure(() => Light.RenderSvg(source));
 
-		light.Should().BeLessThan(exact, name);
+		light.Should().BeLessThan(heavy, name);
 	}
 
 	[VerifyTest]
@@ -116,7 +114,7 @@ public class HandDrawnDetailTests
 		var source = Source(BenchmarkSet.Find(benchmark).CorpusCase);
 
 		Paths(Light.RenderSvg(source)).Max(Moves).Should().BeLessThanOrEqualTo(20);
-		Paths(Exact.RenderSvg(source)).Max(Moves).Should().BeGreaterThan(20);
+		Paths(Heavy.RenderSvg(source)).Max(Moves).Should().BeGreaterThan(20);
 	}
 
 	[VerifyTest]
@@ -146,7 +144,7 @@ public class HandDrawnDetailTests
 		var source = Source(ErCase);
 
 		ViewBox(Light.RenderSvg(source)).Should().Be(ViewBox(Classic.RenderSvg(source)));
-		ViewBox(Exact.RenderSvg(source)).Should().NotBe(ViewBox(Classic.RenderSvg(source)));
+		ViewBox(Heavy.RenderSvg(source)).Should().NotBe(ViewBox(Classic.RenderSvg(source)));
 	}
 
 	[VerifyTest]
@@ -165,32 +163,32 @@ public class HandDrawnDetailTests
 	}
 
 	[VerifyTest]
-	public void TheConfigAsksForTheLightDrawing()
+	public void TheConfigAsksForTheHeavyDrawing()
 	{
 		var source = Source(ErCase);
-		var light = Light.RenderSvg(source);
-		var frontMatter = source.Replace("look: handDrawn", "look: handDrawn\n  handDrawnDetail: light", StringComparison.Ordinal);
-		var directive = source.Insert(source.IndexOf("\n---", 3, StringComparison.Ordinal) + 5, "%%{init: {\"handDrawnDetail\": \"light\"}}%%\n");
+		var heavy = Heavy.RenderSvg(source);
+		var frontMatter = source.Replace("look: handDrawn", "look: handDrawn\n  handDrawn: heavy", StringComparison.Ordinal);
+		var directive = source.Insert(source.IndexOf("\n---", 3, StringComparison.Ordinal) + 5, "%%{init: {\"handDrawn\": \"heavy\"}}%%\n");
 		var site = new Mermaid(new MermaidOptions
 		{
 			Limits = ResourceLimits.Unlimited,
-			SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["handDrawnDetail"] = MermaidValue.FromString("light") }),
+			SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["handDrawn"] = MermaidValue.FromString("heavy") }),
 		});
 
 		frontMatter.Should().NotBe(source);
-		Mermaid.Default.RenderSvg(frontMatter).Should().Be(light);
-		Mermaid.Default.RenderSvg(directive).Should().Be(light);
-		site.RenderSvg(source).Should().Be(light);
+		Mermaid.Default.RenderSvg(frontMatter).Should().Be(heavy);
+		Mermaid.Default.RenderSvg(directive).Should().Be(heavy);
+		site.RenderSvg(source).Should().Be(heavy);
 	}
 
 	[VerifyTest]
-	public void TheConfigsExactWinsOverALightLookAndAnyOtherValueIsIgnored()
+	public void TheConfigsLightWinsOverAHeavyLookAndAnyOtherValueIsIgnored()
 	{
 		var source = Source(ErCase);
-		var exact = Exact.RenderSvg(source);
+		var light = Light.RenderSvg(source);
 
-		Light.RenderSvg(source.Replace("look: handDrawn", "look: handDrawn\n  handDrawnDetail: exact", StringComparison.Ordinal)).Should().Be(exact);
-		Mermaid.Default.RenderSvg(source.Replace("look: handDrawn", "look: handDrawn\n  handDrawnDetail: lighter", StringComparison.Ordinal)).Should().Be(exact);
+		Heavy.RenderSvg(source.Replace("look: handDrawn", "look: handDrawn\n  handDrawn: light", StringComparison.Ordinal)).Should().Be(light);
+		Mermaid.Default.RenderSvg(source.Replace("look: handDrawn", "look: handDrawn\n  handDrawn: exact", StringComparison.Ordinal)).Should().Be(light);
 	}
 
 	[VerifyTest]

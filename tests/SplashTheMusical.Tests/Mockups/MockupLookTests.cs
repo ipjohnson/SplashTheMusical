@@ -161,7 +161,7 @@ public class MockupLookTests
 			plain.Should().Contain("<line", look);
 			sketched.Should().NotContain("<line", look);
 			Count(sketched, "<path d=\"M").Should().BeGreaterThan(Count(plain, "<path d=\"M") + 8, look);
-			Regex.Matches(sketched, "<path d=\"M[^\"]* C").Count.Should().BeGreaterThan(8, look);
+			Regex.Matches(sketched, "<path d=\"M[^\"]*[Cc]").Count.Should().BeGreaterThan(8, look);
 			Texts(sketched).Should().Be(Texts(plain), $"{look} moves a text");
 			SvgDocuments.Checked(Stm.RenderSvg(HandDrawn + Screen, new RenderOptions { Look = look }));
 		}
@@ -179,15 +179,16 @@ public class MockupLookTests
 	}
 
 	[VerifyTest]
-	public void TheLightDetailWritesShorterStrokes()
+	public void TheLightDetailTheDefaultWritesShorterStrokesThanTheHeavy()
 	{
-		var light = new Mermaid(new MermaidOptions { Look = "light" }, [Mockup.Module], looks: [new DetailLook()]);
-		var exact = Stm.RenderSvg(HandDrawn + Screen);
-		var lighter = light.RenderSvg(HandDrawn + Screen);
+		var heavyLook = new Mermaid(new MermaidOptions { Look = "heavy" }, [Mockup.Module], looks: [new DetailLook()]);
+		var light = Stm.RenderSvg(HandDrawn + Screen);
+		var heavy = heavyLook.RenderSvg(HandDrawn + Screen);
 
-		lighter.Length.Should().BeLessThan(exact.Length * 2 / 3);
-		Regex.IsMatch(lighter, @"<path d=""[^""]*\d\.\d{3}").Should().BeFalse(lighter);
-		Texts(lighter).Should().Be(Texts(exact));
+		light.Length.Should().BeLessThan(heavy.Length * 2 / 3);
+		Regex.IsMatch(light, @"<path d=""[^""]*\d\.\d{3}").Should().BeFalse(light);
+		Regex.IsMatch(heavy, @"<path d=""[^""]*\d\.\d{3}").Should().BeTrue();
+		Texts(light).Should().Be(Texts(heavy));
 	}
 
 	[VerifyTest]
@@ -246,10 +247,10 @@ public class MockupLookTests
 
 	private sealed class DetailLook : IDiagramLook
 	{
-		public string Name => "light";
+		public string Name => "heavy";
 
 		public MermaidValue? ConfigDefaults => null;
 
-		public LookOptions Options { get; } = new() { HandDrawnDetail = HandDrawnDetail.Light };
+		public LookOptions Options { get; } = new() { HandDrawnDetail = HandDrawnDetail.Heavy };
 	}
 }

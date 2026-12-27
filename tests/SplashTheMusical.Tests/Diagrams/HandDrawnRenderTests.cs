@@ -18,6 +18,7 @@ public class HandDrawnRenderTests
 		---
 		config:
 		  look: handDrawn
+		  handDrawn: heavy
 		---
 		flowchart LR
 		  subgraph S [Group]
@@ -272,7 +273,7 @@ public class HandDrawnRenderTests
 	private static string Paths(SplashTheMusical.Layout.Rough.RoughDrawable drawable) =>
 		string.Join('\n', drawable.Sets.Select(set => SplashTheMusical.Layout.Rough.RoughSvg.OpsToPath(set)));
 
-	private static string HandDrawnSource(string diagram) => "---\nconfig:\n  look: handDrawn\n---\n" + diagram;
+	private static string HandDrawnSource(string diagram) => "---\nconfig:\n  look: handDrawn\n  handDrawn: heavy\n---\n" + diagram;
 
 	/// <summary>The <c>d</c> of the first path that follows <paramref name="prefix"/>.</summary>
 	private static string Path(string svg, string prefix)
@@ -288,6 +289,7 @@ public class HandDrawnRenderTests
 		---
 		config:
 		  look: handDrawn
+		  handDrawn: heavy
 		  flowchart:
 		    minNodeWidth: {width}
 		---

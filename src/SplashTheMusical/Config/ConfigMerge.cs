@@ -335,7 +335,7 @@ internal static class ConfigMerge
 	/// config key names, look like prototype keys or hold null, checks the values of the dictionary keys, balances the
 	/// braces of CSS keys and empties a theme variable with characters outside its safe set. It keeps the numbers of
 	/// STM's own <c>dread</c> block, the focus and numbers of its <c>openapi</c> block and the two names of its
-	/// <c>handDrawnDetail</c>, which mermaid.js drops.
+	/// <c>handDrawn</c>, which mermaid.js drops.
 	/// </summary>
 	public static MermaidValue SanitizeDirective(MermaidValue value)
 	{
@@ -371,7 +371,7 @@ internal static class ConfigMerge
 				continue;
 			}
 
-			// handDrawnDetail is STM's own too, and only its two names are kept.
+			// handDrawn is STM's own too, and only its two names are kept.
 			if (key == MermaidConfig.HandDrawnDetailKey && MermaidConfig.ReadHandDrawnDetail(item) is not null)
 			{
 				entries[key] = item;

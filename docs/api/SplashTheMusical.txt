@@ -3757,8 +3757,8 @@ public sealed class ColorSchemeLook : IDiagramLook
   public static IReadOnlyList<ColorSchemeLook> BuiltIn { get; }
   public string Name { get; }
 public enum HandDrawnDetail : int
-  Exact = 0
-  Light = 1
+  Heavy = 1
+  Light = 0
 public interface IDiagramLook
   public IReadOnlyList<LookClass> Classes { get; }
   public IThemeProvider? Themes { get; }

@@ -56,7 +56,7 @@ internal sealed class HandDrawn
 	/// The state of a render in the <c>handDrawn</c> look, or <c>null</c> in any other look. Its fills check the
 	/// context's <see cref="Diagrams.DiagramRenderContext.Checkpoint"/>, and throw
 	/// <see cref="MermaidResourceLimitException"/> once their ops alone would write more than
-	/// <see cref="ResourceLimits.MaxOutputLength"/>. Its options draw as the config's <c>handDrawnDetail</c> asks, or
+	/// <see cref="ResourceLimits.MaxOutputLength"/>. Its options draw as the config's <c>handDrawn</c> asks, or
 	/// else the context's <see cref="LookOptions.HandDrawnDetail"/>.
 	/// </summary>
 	public static HandDrawn? For(MermaidConfig config, Diagrams.DiagramRenderContext context) =>

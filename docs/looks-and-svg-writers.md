@@ -503,21 +503,29 @@ other look's `RenderOptions.Styles`, and compares each with a render that has no
 
 ### Light handDrawn drawing
 
-The `handDrawn` look ports roughjs 4.6.6 call for call, so STM's strokes land where mermaid.js's do, and L4 holds it to
-that. roughjs draws each side of an outline twice and each line of a hachure fill as two bowed curves, and writes every
-number in full. The large benchmark class diagram,
-`corpus/class/e2e-class-diagram-nightly-check-handdrawn-hd-should-render-nested-namespaces-with-dot-notation`, is
-444,808 characters in the stylesheet output, 20 times its classic look.
+The `handDrawn` look has two drawings, and `HandDrawnDetail` names them. The owner decided on 2026-12-27: "let's make
+this configurable and default to light. With heavy being the exact", with the key `handDrawn: light | heavy`.
 
-`HandDrawnDetail` picks how much a handDrawn diagram draws. `HandDrawnDetail.Exact`, the default, is the port as it
-was. `HandDrawnDetail.Light` is STM's own drawing, not mermaid.js's, in about the characters and the time of the
-classic look. Two things ask for it:
+- **`HandDrawnDetail.Light`, the default,** is STM's own drawing, not mermaid.js's, in about the characters and the
+  time of the classic look.
+- **`HandDrawnDetail.Heavy`** is the port of roughjs 4.6.6 call for call, so STM's strokes land where mermaid.js's do.
+  roughjs draws each side of an outline twice and each line of a hachure fill as two bowed curves, and writes every
+  number in full. The large benchmark class diagram,
+  `corpus/class/e2e-class-diagram-nightly-check-handdrawn-hd-should-render-nested-namespaces-with-dot-notation`, is
+  444,808 characters in it, 20 times its classic look.
 
-- **The config's `handDrawnDetail`**, `exact` or `light`, in a site config, the front matter or a directive. It is
-  STM's own key, as `dread` is: `MermaidConfig.HandDrawnDetail` holds it, `ConfigMerge.SanitizeDirective` keeps its two
-  names and nothing else, and mermaid.js drops it. The `stm` command reaches it through `--config` or the diagram's own
+Two things pick one:
+
+- **The config's `handDrawn`**, `light` or `heavy`, in a site config, the front matter or a directive. It is STM's own
+  key, as `dread` is: `MermaidConfig.HandDrawnDetail` holds it, `ConfigMerge.SanitizeDirective` keeps its two names
+  and nothing else, and mermaid.js drops it. The `stm` command reaches it through `--config` or the diagram's own
   config.
 - **`LookOptions.HandDrawnDetail`** of a host's look, which the config's key wins over when it is set.
+
+mermaid.js draws only the heavy drawing, so what compares STM with mermaid.js asks for it: `StmFactsProvider.OracleSite`
+of the conformance project sets `handDrawn: heavy`, and with it the SVGs `mise run stm-svg` writes, which the L3
+ledgers and `corpus/l4` are measured from. A unit test that holds the port to a roughjs fixture or to a number of
+mermaid.js's asks for it too.
 
 What `Light` draws:
 
@@ -534,11 +542,11 @@ What `Light` draws:
   of its first path, so a filled path would lose the tint. Their options name the fill style
   `RoughOptions.StrokedHachure`, which roughjs reads as `hachure`, and `RoughRenderer.Band` draws the fill as one line
   along the rectangle, as wide as its other side. The style is a name and the line's width a number its move does not
-  read, so no object of the exact drawing grows.
+  read, so no object of the heavy drawing grows.
 - **The classic edge.** An edge keeps the classic look's path. roughjs draws each segment of an edge as a stroke of its
   own at a roughness of 0.3, which strays from the path by under a pixel, and a marker takes its angle from the first
   or last one. Where that stroke is short or has no length the marker is slanted, turned a quarter or not drawn, as
-  `er/e2e-er-diagram-visual-check-a-not-so-simple-er-diagram-handdrawn-look` shows in the exact drawing.
+  `er/e2e-er-diagram-visual-check-a-not-so-simple-er-diagram-handdrawn-look` shows in the heavy drawing.
 - **The classic size.** `ShapeElement.Bounds` gives an element drawn through roughjs the box of its own geometry
   rather than of its strokes, so a node is as large as in the classic look and its edges meet it where they do there.
   A group's frame holds only its strokes, so the canvas still grows by their reach.
@@ -551,16 +559,16 @@ What `Light` draws:
 - **No `pattern`**, which flutter_svg does not draw. Both outputs write the same elements and the same `d` values.
 - `RoughStrokeBudget` counts a light fill's strokes at `RoughLightPath.MinCharsPerStroke`, 8, rather than 19, so
   `ResourceLimits.MaxOutputLength` stops a light render where its output would pass the limit. The flag lives in the
-  budget, and the budget holds its limit as an `int`, so neither it nor `RoughOptions` grows, and an exact render
+  budget, and the budget holds its limit as an `int`, so neither it nor `RoughOptions` grows, and a heavy render
   allocates the bytes it did before the option.
 
-The light drawing is not held to mermaid.js. L4 and the ledgers hold the exact one, and `MermaidStyleKey` holds no look
-option, so both share one style cache. A document whose config sets `handDrawnDetail` has a key of its own, as any
+The light drawing is not held to mermaid.js. L4 and the ledgers hold the heavy one, and `MermaidStyleKey` holds no look
+option, so both share one style cache. A document whose config sets `handDrawn` has a key of its own, as any
 config of a document's gives it.
 
 Characters of the stylesheet output on 2026-12-27:
 
-| Case | Exact | Light | Classic |
+| Case | Heavy | Light | Classic |
 |---|---:|---:|---:|
 | class-large | 444,808 | 24,110 | 22,436 |
 | requirement-small | 62,619 | 9,338 | 9,092 |
@@ -570,7 +578,7 @@ Characters of the stylesheet output on 2026-12-27:
 
 The fastest render on one Apple M3 Pro under JIT, at a load average of 35 to 45, in milliseconds:
 
-| Case | Exact | Light | Classic |
+| Case | Heavy | Light | Classic |
 |---|---:|---:|---:|
 | class-large | 2.84 | 0.078 | 0.071 |
 | requirement-small | 0.276 | 0.021 | 0.021 |
@@ -583,14 +591,20 @@ reads the shape's `d` back as text. A square group frame is drawn as `RoughGener
 flattened by points-on-path only where a pattern fill, a solid fill of several subpaths or a simplified outline reads
 its points.
 
-`HandDrawnDetailTests` holds class-large, venn-large and
-`er/e2e-er-diagram-visual-check-entities-with-keys-and-comments-handdrawn-look` to 15% of the exact characters and to
-fewer bytes allocated, class-large and requirement-small to a third over the classic characters, to twice the
-classic look's bytes and to no fill drawn as lines, the venn diagram to its lines, the edges of an ER, a class and a swimlane case to the classic paths, the ER
-case to the classic canvas, a lane's fill to one wide line, both outputs to the same elements and `d` values, and the
-config's key in the front matter, a directive and a site config. It holds the default to the exact drawing and to the
-bytes, numbers to 2 decimals, an ER case drew before the option. `RoughLightFillTests` holds the generator's fills
-and `RoughLightPathTests` the path text.
+`HandDrawnDetailTests` holds:
+
+- the default to the light drawing, and the heavy drawing to the bytes, numbers to 2 decimals, an ER case drew before
+  the option;
+- class-large, venn-large and `er/e2e-er-diagram-visual-check-entities-with-keys-and-comments-handdrawn-look` to 15%
+  of the heavy characters and to fewer bytes allocated;
+- class-large and requirement-small to a third over the classic characters, to twice the classic look's bytes and to no
+  fill drawn as lines, and the venn diagram to its lines;
+- the edges of an ER, a class and a swimlane case to the classic paths, the ER case to the classic canvas, and a lane's
+  fill to one wide line;
+- both outputs to the same elements and `d` values;
+- the config's key in the front matter, a directive and a site config.
+
+`RoughLightFillTests` holds the generator's fills and `RoughLightPathTests` the path text.
 
 ### Choosing a look
 

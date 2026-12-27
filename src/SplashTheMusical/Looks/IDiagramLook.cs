@@ -122,24 +122,21 @@ public sealed record LookOptions
 	/// <summary>
 	/// How much a diagram in the <c>handDrawn</c> look draws, in each type that draws through STM's port of roughjs, such
 	/// as flowchart, state, class, ER, requirement, venn, use case and agentflow diagrams. Default:
-	/// <see cref="HandDrawnDetail.Exact"/>, which writes what mermaid.js writes. The config's <c>handDrawnDetail</c>,
-	/// <see cref="Config.MermaidConfig.HandDrawnDetail"/>, wins over it when it is set.
+	/// <see cref="HandDrawnDetail.Light"/>. <see cref="HandDrawnDetail.Heavy"/> writes what mermaid.js writes. The
+	/// config's <c>handDrawn</c>, <see cref="Config.MermaidConfig.HandDrawnDetail"/>, wins over it when it is set.
 	/// </summary>
 	public HandDrawnDetail HandDrawnDetail { get; init; }
 }
 
-/// <summary>How much a diagram in the <c>handDrawn</c> look draws, which <see cref="LookOptions.HandDrawnDetail"/> gives.</summary>
+/// <summary>
+/// How much a diagram in the <c>handDrawn</c> look draws, which the config's <c>handDrawn</c> or
+/// <see cref="LookOptions.HandDrawnDetail"/> gives.
+/// </summary>
 public enum HandDrawnDetail
 {
 	/// <summary>
-	/// Each roughjs call as mermaid.js makes it, so the strokes land where mermaid.js's do: an outline drawn twice, each
-	/// line of a hachure fill as two bowed curves, and each number in full.
-	/// </summary>
-	Exact,
-
-	/// <summary>
-	/// STM's own drawing, not mermaid.js's: the same sketchy outlines and fills in the same colours, written with a
-	/// fraction of the characters, about as many as the classic look writes.
+	/// The default. STM's own drawing, not mermaid.js's: the same sketchy outlines and fills in the same colours, written
+	/// with a fraction of the characters, about as many as the classic look writes.
 	/// <list type="bullet">
 	/// <item>roughjs draws with <c>disableMultiStroke</c> and <c>disableMultiStrokeFill</c>, so an outline is one rough
 	/// stroke and each line of a fill one stroke.</item>
@@ -151,10 +148,17 @@ public enum HandDrawnDetail
 	/// <item>A node has the size its geometry gives it, as in the classic look, and not the reach of its strokes.</item>
 	/// <item>Each number of these paths has at most 2 decimals, and a command is relative where that is shorter.</item>
 	/// </list>
-	/// A <c>handDrawnSeed</c> gives the same SVG on each render, as in <see cref="Exact"/>, but not the same strokes as
-	/// <see cref="Exact"/>.
+	/// A <c>handDrawnSeed</c> gives the same SVG on each render, as in <see cref="Heavy"/>, but not the same strokes as
+	/// <see cref="Heavy"/>.
 	/// </summary>
 	Light,
+
+	/// <summary>
+	/// mermaid.js's drawing: each roughjs call as mermaid.js makes it, so the strokes land where mermaid.js's do: an
+	/// outline drawn twice, each line of a hachure fill as two bowed curves, and each number in full. It writes about 20
+	/// times the characters of <see cref="Light"/> and takes about 40 times as long.
+	/// </summary>
+	Heavy,
 }
 
 /// <summary>

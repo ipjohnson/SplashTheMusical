@@ -34,11 +34,22 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public sealed partial class StmFactsProvider : IFactsProvider
 {
+	/// <summary>
+	/// The oracle's site config, with <c>handDrawn: heavy</c>, STM's own key, so a case in the <c>handDrawn</c> look is
+	/// drawn as mermaid.js draws it and not in STM's light drawing, the default.
+	/// </summary>
 	public static readonly MermaidValue OracleSite = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
 	{
 		["startOnLoad"] = MermaidValue.False,
 		["securityLevel"] = MermaidValue.FromString("strict"),
+		[HandDrawnKey] = MermaidValue.FromString(Heavy),
 	});
+
+	/// <summary>The config key of the hand-drawn detail and its value for mermaid.js's drawing.</summary>
+	public const string HandDrawnKey = "handDrawn";
+
+	/// <inheritdoc cref="HandDrawnKey"/>
+	public const string Heavy = "heavy";
 
 	/// <summary><see cref="OracleSite"/> with <c>layout: dagre</c>, as the oracle draws a case again for its dagre recording.</summary>
 	public static readonly MermaidValue OracleDagreSite = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
@@ -46,6 +57,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		["startOnLoad"] = MermaidValue.False,
 		["securityLevel"] = MermaidValue.FromString("strict"),
 		["layout"] = MermaidValue.FromString("dagre"),
+		[HandDrawnKey] = MermaidValue.FromString(Heavy),
 	});
 
 	/// <summary>The oracle page's clock, which stops at 2000-01-01 in UTC.</summary>

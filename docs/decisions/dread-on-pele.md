@@ -557,7 +557,7 @@ This is what the swap had to do:
 
 | Tests | What they need |
 |---|---|
-| `StmLookSnapshotTests`, 10 rows, and `HandDrawnDetailTests.TheDefaultDrawsAsBefore` | Their snapshots and hash are rewritten, since the drawings change |
+| `StmLookSnapshotTests`, 10 rows, and `HandDrawnDetailTests.HeavyDrawsWhatTheLookDrewBeforeTheOption` | Their snapshots and hash are rewritten, since the drawings change |
 | `DreadLayoutTests.EachGraphTypeIsDrawnByTheEngineWithNoWarning`, 5 rows, and `HostLayoutEngineTests.TheChoiceGoesToTheHostsEngineOnlyWhenOneAnswersToTheName` | They name `DreadLayoutEngine` as the engine of `dread`, and name the new one instead |
 | `StateRenderTests.AnEdgeInsideACompositeStateInsideItselfIsAParseErrorWithElk` and `MermaidTests.RenderRefusesAFlowchartWhoseSubgraphHoldsItsOwnParent` | `GraphLayoutChoice.IsElkFallback` names the new engine, so a group that holds itself still gets mermaid.js's message |
 | `DreadLayoutTests.AGraphOverTheEnginesBoundIsLaidOutWithDagreWithAWarning`, 2 rows | The new engine refuses no graph. Past 20,000 bends it draws the longest edges with no bend, which is pele's rule, and the render's deadline stops a layout that runs long. The test is replaced by one of that |
