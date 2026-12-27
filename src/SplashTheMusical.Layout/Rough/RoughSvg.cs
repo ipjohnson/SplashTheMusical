@@ -68,7 +68,7 @@ internal static class RoughSvg
 		{
 			RoughOpSetType.Path => new(o.Stroke, o.StrokeWidth, "none", null, o.StrokeLineDash, o.StrokeLineDashOffset),
 			RoughOpSetType.FillPath => new("none", 0, o.Fill ?? "", drawable.Shape is "curve" or "polygon" ? "evenodd" : null, null, 0),
-			_ => new(o.Fill ?? "", FillWeight(o), "none", null, o.FillLineDash, o.FillLineDashOffset),
+			_ => new(o.Fill ?? "", drawing.Width > 0 ? drawing.Width : FillWeight(o), "none", null, o.FillLineDash, o.FillLineDashOffset),
 		};
 	}
 

@@ -385,13 +385,32 @@ void main() {
 ## Light handDrawn drawing
 
 A diagram in the `handDrawn` look draws each roughjs stroke as mermaid.js does, so it matches mermaid.js exactly. That
-costs size: the large benchmark class diagram is 438,744 characters, 20 times its classic look. With
-`LookOptions.HandDrawnDetail` set to `HandDrawnDetail.Light`, the same diagram still has sketchy outlines and hatched
-fills in the same colours, at the same angle and gap, but each outline is one stroke, each hatch line one straight
-segment, and each number has at most 2 decimals. The large class diagram is then 12% of the characters, and its
-render allocates fewer bytes and takes less time. A diagram whose text outweighs its shapes saves less. The light
-drawing is STM's own, so it is not held to mermaid.js, and a node can be a little smaller. Both outputs draw it the
-same. The default, `HandDrawnDetail.Exact`, is mermaid.js's drawing:
+costs size and time: the large benchmark class diagram is 444,808 characters, 20 times its classic look, and takes 40
+times as long to draw. The light drawing keeps the sketchy outlines and the colours and writes about what the classic
+look writes: 24,110 characters for that diagram, drawn in about the classic look's time.
+
+- Each outline is one stroke.
+- A fill whose hatch lines cover its shape, as a node's and a group's do, is one filled shape. A fill with wider gaps,
+  such as a venn diagram's, keeps its lines, each one straight segment.
+- An edge is the classic look's line, so its arrowheads and markers sit square on their nodes.
+- A node has its classic size, so the diagram lays out as the classic look does.
+- Each number has at most 2 decimals.
+
+The light drawing is STM's own, so it is not held to mermaid.js. Both outputs draw it the same. Ask for it in the
+diagram's config, a site config or a directive with `handDrawnDetail: light`:
+
+```yaml
+---
+config:
+  look: handDrawn
+  handDrawnDetail: light
+---
+flowchart LR
+  A --> B
+```
+
+A look of your own asks for it with `LookOptions.HandDrawnDetail` set to `HandDrawnDetail.Light`, which the config's
+key wins over. The default, `HandDrawnDetail.Exact`, is mermaid.js's drawing:
 
 ::: code-group
 

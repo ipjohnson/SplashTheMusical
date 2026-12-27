@@ -38,6 +38,20 @@ internal sealed record RoughOptions
 	/// </summary>
 	public bool Light => Budget.Light;
 
+	/// <summary>
+	/// A <see cref="FillStyle"/> of STM's own: a hachure fill that the stylesheet colours through its path's stroke, as
+	/// the rules of a swimlane's title and body do. roughjs fills with <c>hachure</c> in a style it does not know, so
+	/// without <see cref="Light"/> the name changes nothing. It is a fill style and not a flag, so the options are no
+	/// larger.
+	/// </summary>
+	public const string StrokedHachure = "stroked-hachure";
+
+	/// <summary>
+	/// Whether the fill is <see cref="StrokedHachure"/>. The light drawing then keeps a covering fill of a rectangle a
+	/// stroked path: one line along the rectangle, as wide as its other side.
+	/// </summary>
+	public bool StrokedFill => FillStyle == StrokedHachure;
+
 	/// <summary>The fill colour, or null for none. The generator fills a shape whose fill is set.</summary>
 	public string? Fill { get; init; }
 

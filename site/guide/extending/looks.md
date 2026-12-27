@@ -209,7 +209,7 @@ In .NET, a host with dependency injection registers each look as an `IDiagramLoo
 | `Options.CornerRadius` | Rounded corners on the outlines mermaid.js draws square |
 | `Options.LayeredSpacing` | A factor on the spacing of the `elk` engine |
 | `Options.Shadow`, `Options.Sheen` | A soft shadow under each node and a gradient over its fill, drawn without a `filter` |
-| `Options.HandDrawnDetail` | `Light` draws the `handDrawn` look with single sketchy strokes and straight hatch lines, in a fraction of the characters, as [Light handDrawn drawing](/guide/looks#light-handdrawn-drawing) describes |
+| `Options.HandDrawnDetail` | `Light` draws the `handDrawn` look with single sketchy strokes, flat fills and the classic look's edges and sizes, in about the classic look's characters, as [Light handDrawn drawing](/guide/looks#light-handdrawn-drawing) describes. The config's `handDrawnDetail` wins over it |
 
 ## What STM guarantees
 

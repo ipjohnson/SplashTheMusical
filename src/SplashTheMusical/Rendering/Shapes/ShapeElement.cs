@@ -101,11 +101,12 @@ internal sealed record ShapeElement
 	/// <summary>
 	/// The element's <c>getBBox</c>: its box in its own space, before its <see cref="Translate"/>. A group's box is the
 	/// union of its children's boxes after their translates. A text adds nothing, because the only one lies inside its
-	/// shape's body.
+	/// shape's body. An element drawn through roughjs has the box of its strokes, and in the light drawing the box of
+	/// its own geometry, so no stroke sizes a node.
 	/// </summary>
 	public ShapeBounds Bounds()
 	{
-		if (Drawable is { } drawable)
+		if (Drawable is { } drawable && !(drawable.Options.Light && HasGeometry))
 		{
 			return PathBounds.Measure(drawable);
 		}
@@ -138,6 +139,15 @@ internal sealed record ShapeElement
 				return ShapeBounds.None;
 		}
 	}
+
+	/// <summary>Whether the element holds the geometry its kind is measured by, which one made of a drawable alone does not.</summary>
+	private bool HasGeometry => Kind switch
+	{
+		ShapeElementKind.Polygon => Points is not null,
+		ShapeElementKind.Path => PathData is not null,
+		ShapeElementKind.Group => Children is not null,
+		_ => true,
+	};
 
 	/// <summary>
 	/// The options mermaid.js gives roughjs for a circle in the classic look: roughness 0, a solid fill and the default

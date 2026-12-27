@@ -199,6 +199,22 @@ internal static class RoughRenderer
 		return new RoughOpSet(RoughOpSetType.FillPath, ops);
 	}
 
+	/// <summary>
+	/// STM's own fill of a rectangle for the light drawing, and no port: one line along the middle of the rectangle's
+	/// longer side, as wide as its shorter side, which covers the rectangle as a hachure fill whose lines are as wide as
+	/// their gap does. It is stroked as the fill's lines are, so a rule that colours them colours it.
+	/// </summary>
+	public static RoughOpSet Band(double x, double y, double width, double height)
+	{
+		var wide = Math.Abs(width) >= Math.Abs(height);
+		var strokeWidth = Math.Abs(wide ? height : width);
+		var (fromX, fromY) = wide ? (x, y + (height / 2)) : (x + (width / 2), y);
+		var (toX, toY) = wide ? (x + width, y + (height / 2)) : (x + (width / 2), y + height);
+
+		// RoughOpSet.Width reads the width from the move.
+		return new RoughOpSet(RoughOpSetType.FillBand, [new RoughOp(RoughOpKind.Move, strokeWidth, 0, 0, 0, fromX, fromY), RoughOp.LineTo(toX, toY)]);
+	}
+
 	/// <summary><c>arc</c>, whose angles are in radians. With <paramref name="closed"/> it draws the two radii, rough with <paramref name="roughClosure"/>.</summary>
 	public static RoughOpSet Arc(double x, double y, double width, double height, double start, double stop, bool closed, bool roughClosure, RoughOptions o)
 	{

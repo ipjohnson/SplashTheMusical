@@ -984,6 +984,7 @@ public sealed class MermaidConfig
   public FlowchartDiagramConfig Flowchart { get; init; }
   public GanttDiagramConfig Gantt { get; init; }
   public GitGraphDiagramConfig GitGraph { get; init; }
+  public HandDrawnDetail? HandDrawnDetail { get; }
   public IReadOnlyList<string>? Secure { get; init; }
   public IshikawaDiagramConfig Ishikawa { get; init; }
   public JourneyDiagramConfig Journey { get; init; }

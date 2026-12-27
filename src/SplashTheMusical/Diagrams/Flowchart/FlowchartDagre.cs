@@ -992,7 +992,8 @@ internal sealed class FlowchartDagre
 		{
 			case "rect":
 				var rect = Over(new ShapeRough { Roughness = 0.7, Fill = Fill(hand.Theme("clusterBkg")), Stroke = hand.Theme("clusterBorder"), FillWeight = 3 });
-				cluster.Rough = [Frame(null, RoughGenerator.Path(ShapePaths.RoundedRect(x, y, width, height, 0), rect))];
+				// The light drawing draws the square frame as a rectangle, which reads no path text.
+				cluster.Rough = [Frame(null, hand.Light ? RoughGenerator.Rectangle(x, y, width, height, rect) : RoughGenerator.Path(ShapePaths.RoundedRect(x, y, width, height, 0), rect))];
 				break;
 			case "roundedWithTitle" when cluster.Inner is { } inner:
 				var nodeBorder = hand.Theme("nodeBorder");
@@ -1031,9 +1032,10 @@ internal sealed class FlowchartDagre
 				break;
 			case "swimlane" when cluster.LaneTitle is { } title && cluster.LaneBody is { } lane:
 				var border = hand.Theme("clusterBorder");
-				var titleOptions = Over(new ShapeRough { Roughness = 0.7, Fill = Fill(hand.Theme("clusterBkg")), Stroke = border, FillWeight = cluster.LabelTurned ? null : 3 });
+				// FlowchartStyles colours the first path of the title and of the body by its stroke.
+				var titleOptions = Over(new ShapeRough { Roughness = 0.7, Fill = Fill(hand.Theme("clusterBkg")), FillStyle = RoughOptions.StrokedHachure, Stroke = border, FillWeight = cluster.LabelTurned ? null : 3 });
 				var titleDrawn = RoughGenerator.Rectangle(title.X, title.Y, title.Width, title.Height, titleOptions);
-				var bodyDrawn = RoughGenerator.Rectangle(lane.X, lane.Y, lane.Width, lane.Height, Over(new ShapeRough { Roughness = 0.7, Fill = "none", Stroke = border }));
+				var bodyDrawn = RoughGenerator.Rectangle(lane.X, lane.Y, lane.Width, lane.Height, Over(new ShapeRough { Roughness = 0.7, Fill = "none", FillStyle = RoughOptions.StrokedHachure, Stroke = border }));
 				cluster.Rough = [Frame("swimlane-body", bodyDrawn), Frame("swimlane-title", titleDrawn)];
 				break;
 		}
@@ -1508,10 +1510,12 @@ internal sealed class FlowchartDagre
 			data = _path.ToString();
 			_path.Clear();
 		}
-		// The handDrawn branch of insertEdge draws the path through roughjs and keeps the drawable's one path.
+		// The handDrawn branch of insertEdge draws the path through roughjs and keeps the drawable's one path. The light
+		// drawing keeps the classic path, whose ends give each marker its angle: at a roughness of 0.3 the strokes stray
+		// from it by under a pixel, and a short first or last one turns its marker any way.
 		var hand = look == "handDrawn" ? _measure.HandDrawn : null;
 		RoughDrawable? drawable = null;
-		if (hand is not null && data.Length > 0)
+		if (hand is { Light: false } && data.Length > 0)
 		{
 			var options = hand.Defaults() with { Roughness = 0.3 };
 			drawable = RoughGenerator.Path(data, options);
