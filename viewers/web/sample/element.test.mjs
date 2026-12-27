@@ -979,6 +979,63 @@ test('a click on a group title opens the group in place, and a second click clos
 	assert.ok(Math.abs(restored.scale - camera.scale) < 1e-9, `the scale went from ${camera.scale} to ${restored.scale}`);
 });
 
+test("a click in an open group's frame away from its nodes closes it, and a click on a node inside it does not", async () => {
+	const diagram = await element(shopCase);
+	await diagram.evaluate(async (e) => {
+		e.scrollIntoView({ block: 'center' });
+		const drawn = new Promise((resolve) => e.addEventListener('stm-render', resolve, { once: true }));
+		if (e.controller.openAllGroups()) {
+			await drawn;
+		}
+		await e.controller.fit();
+	});
+	await atRest(diagram);
+	const places = await diagram.evaluate((e) => {
+		const host = e.getBoundingClientRect();
+		const frame = e.shadowRoot.querySelector('g.cluster[data-id="ordering"] > rect').getBoundingClientRect();
+		const area = (box) => box.width * box.height;
+		const inside = (box, x, y) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+		const nodes = [...e.shadowRoot.querySelectorAll('g.node[data-id]')].map((n) => n.getBoundingClientRect());
+		const frames = [...e.shadowRoot.querySelectorAll('g.cluster[data-id] > rect')].map((r) => r.getBoundingClientRect()).filter((box) => area(box) < area(frame));
+		const node = nodes.find((box) => inside(frame, box.left + box.width / 2, box.top + box.height / 2) && !frames.some((f) => inside(f, box.left + box.width / 2, box.top + box.height / 2)));
+		let empty = null;
+		for (let y = frame.bottom - 3; empty === null && y > frame.top; y -= 4) {
+			for (let x = frame.left + 3; x < frame.right; x += 4) {
+				const visible = x > host.left && x < host.right && y > host.top && y < host.bottom;
+				if (visible && ![...nodes, ...frames].some((box) => inside(box, x, y))) {
+					empty = { x, y };
+					break;
+				}
+			}
+		}
+
+		return { node: node === undefined ? null : { x: node.left + node.width / 2, y: node.top + node.height / 2 }, empty, closed: [...e.controller.closedGroups] };
+	});
+	assert.deepEqual(places.closed, []);
+	assert.ok(places.node !== null, 'ordering holds a node of its own');
+	assert.ok(places.empty !== null, 'ordering has room away from its nodes');
+
+	await diagram.evaluate((e) => {
+		e.stmChanges = 0;
+		e.stmCountChange = () => e.stmChanges++;
+		e.addEventListener('stm-groupschange', e.stmCountChange);
+	});
+	await page.mouse.click(places.node.x, places.node.y);
+	await new Promise((resolve) => setTimeout(resolve, 300));
+	const kept = await diagram.evaluate((e) => {
+		e.removeEventListener('stm-groupschange', e.stmCountChange);
+		return { closed: [...e.controller.closedGroups], changes: e.stmChanges };
+	});
+	assert.deepEqual(kept, { closed: [], changes: 0 });
+
+	const next = await groupsChange(diagram);
+	await page.mouse.click(places.empty.x, places.empty.y);
+	const closed = await next();
+	assert.equal(closed.group, 'ordering');
+	assert.deepEqual(closed.closed, ['ordering']);
+	await atRest(diagram);
+});
+
 test('the title of an opened group stays under the pointer when the group fits', async () => {
 	const diagram = await element(shopCase);
 	const result = await diagram.evaluate(async (e) => {

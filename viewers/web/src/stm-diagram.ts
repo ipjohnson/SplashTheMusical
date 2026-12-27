@@ -388,7 +388,7 @@ interface PendingDrill {
 	within: boolean;
 }
 
-// A place of the drawing that opens or closes a group when it is clicked: an open group's title or a closed group's node.
+// A place of the drawing that opens or closes a group when it is clicked: an open group's frame or a closed group's node.
 interface GroupToggle {
 	id: string;
 	box: ViewerRect;
@@ -400,8 +400,8 @@ interface GroupToggle {
  * order. It renders in the Worker of its renderer, StmRenderer.default unless it is given another, and fires stm-render
  * or stm-render-error after each drawing. It plays the drawing's animation, and fires stm-stepchange,
  * stm-playstatechange and stm-animationchange, each with the controller's animation as its detail. With the attribute
- * collapsible, a click or Enter on a group's title opens or closes the group in place, and the element fires
- * stm-groupschange. In a diagram drawn one level at a time, a click or Enter on a row drills into its level, a crumb,
+ * collapsible, a click in an open group's frame away from its nodes, a click on a closed group's node, or Enter on a
+ * group's title opens or closes the group in place, and the element fires stm-groupschange. In a diagram drawn one level at a time, a click or Enter on a row drills into its level, a crumb,
  * Escape and Back go up, and the pager's arrows, PageDown and PageUp turn the page, and the element fires
  * stm-levelchange. It fires stm-camerachange with each camera it draws, and the cancelable stm-click and stm-dblclick
  * before its own response to a click or a double-click.
@@ -441,6 +441,8 @@ export class StmDiagramElement extends HTMLElement {
 	// The change of the closed groups that the next drawing shows, with the clock of the click.
 	#pendingToggle: { group: string | null; at: number; focus: boolean } | null = null;
 	#toggles: GroupToggle[] = [];
+	// The boxes of the nodes that are not closed groups, where a click is the node's and not its group's.
+	#nodeBoxes: ViewerRect[] = [];
 	#motions: CollapseMotions | null = null;
 	#drill: DrillState | null = null;
 	// The level, page and filter the reader moved to, or null for the level the source's config focuses.
@@ -1241,10 +1243,11 @@ export class StmDiagramElement extends HTMLElement {
 		}
 	}
 
-	// The places that open and close a group: each open group's title and each closed group's node, which a keyboard
-	// reaches as buttons.
+	// The places that open and close a group: each open group's frame and each closed group's node. A keyboard reaches
+	// an open group's title and a closed group's node as buttons.
 	#setToggles(parts: DrawnParts | null, reply: RenderDone): void {
 		this.#toggles = [];
+		this.#nodeBoxes = [];
 		this.classList.remove('stm-over-group');
 		const root = this.#drawn?.getScreenCTM()?.inverse();
 		if (parts === null || root === undefined) {
@@ -1260,11 +1263,9 @@ export class StmDiagramElement extends HTMLElement {
 			const element = part.label ?? part.element;
 			const bounds = part.part.bounds;
 			const label = part.label === null ? null : boxIn(part.label, root);
-			const box = !part.part.isGroup
-				? bounds
-				: label !== null && label.width > 0
-					? new ViewerRect(label.x - TitlePadding, label.y - TitlePadding, label.width + 2 * TitlePadding, label.height + 2 * TitlePadding)
-					: new ViewerRect(bounds.x, bounds.y, bounds.width, 4 * TitlePadding);
+			const box = part.part.isGroup && label !== null && label.width > 0
+				? bounds.union(new ViewerRect(label.x - TitlePadding, label.y - TitlePadding, label.width + 2 * TitlePadding, label.height + 2 * TitlePadding))
+				: bounds;
 			element.setAttribute('data-stm-group', group.id);
 			element.setAttribute('role', 'button');
 			element.setAttribute('tabindex', '0');
@@ -1272,23 +1273,37 @@ export class StmDiagramElement extends HTMLElement {
 			element.setAttribute('aria-label', group.title || group.id);
 			this.#toggles.push({ id: group.id, box, element });
 		}
+
+		const groups = new Set(reply.groups.map((group) => group.id));
+		for (const [id, part] of parts.parts) {
+			if (!part.part.isGroup && !groups.has(id)) {
+				this.#nodeBoxes.push(part.part.bounds);
+			}
+		}
 	}
 
-	// The group whose title or closed node is under a pixel of the element, the smallest when several are.
+	// The group whose frame or closed node is the smallest box under a pixel of the element, or null when that box is
+	// another node's.
 	#groupAt(point: StmPoint): string | null {
 		if (this.#toggles.length === 0) {
 			return null;
 		}
 
 		const p = this.cameraNow().toDiagram(point.x, point.y);
+		const area = (box: ViewerRect) => box.width * box.height;
 		let found: GroupToggle | null = null;
 		for (const toggle of this.#toggles) {
-			if (toggle.box.contains(p.x, p.y) && (found === null || toggle.box.width * toggle.box.height < found.box.width * found.box.height)) {
+			if (toggle.box.contains(p.x, p.y) && (found === null || area(toggle.box) < area(found.box))) {
 				found = toggle;
 			}
 		}
 
-		return found?.id ?? null;
+		const least = found === null ? 0 : area(found.box);
+		if (found === null || this.#nodeBoxes.some((box) => box.contains(p.x, p.y) && area(box) < least)) {
+			return null;
+		}
+
+		return found.id;
 	}
 
 	// Plays the motion from the last drawing to this one: the camera holds the clicked title where it was, the parts
@@ -1456,8 +1471,8 @@ export class StmDiagramElement extends HTMLElement {
 			this.classList.remove('stm-dragging');
 		}
 
-		// A press and a release in one place is a click, which opens or closes the group whose title it is on, or makes
-		// the move through levels of the part it is on, unless the host prevents its stm-click.
+		// A press and a release in one place is a click, which opens or closes the group whose frame or closed node it is
+		// on, or makes the move through levels of the part it is on, unless the host prevents its stm-click.
 		const down = this.#down;
 		this.#down = null;
 		if (down !== null && down.id === event.pointerId && event.type === 'pointerup') {
@@ -1500,7 +1515,7 @@ export class StmDiagramElement extends HTMLElement {
 			return;
 		}
 
-		// The second click of a double click on a group's title or a part that moves through levels is a click on it, not a
+		// The second click of a double click on a group's frame or a part that moves through levels is a click on it, not a
 		// zoom.
 		if (this.#groupAt(p) !== null || performance.now() - this.#toggledAt < 500) {
 			return;
