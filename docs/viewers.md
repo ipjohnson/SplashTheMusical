@@ -594,13 +594,20 @@ lasts at most 300 ms.
 The web viewer has it with the attribute `collapsible`, and the Flutter viewer with `StmDiagram.collapsible`. Only a
 flowchart's subgraphs collapse, as in the core.
 
-- A click or Enter on a group's title opens the group in place if it is closed, and closes it if it is open. A closed
-  group is one node, and the whole node is its title.
-- The clicked title stays under the pointer.
+- A click on a group opens it in place if it is closed, and closes it if it is open. A closed group is one node, and
+  the whole node takes the click. An open group takes a click anywhere in its frame or on its title, except on a node
+  inside it, which takes its own click. Where frames nest, the smallest frame under the pointer takes it. The owner
+  chose "Whole frame, nodes excluded" on 2026-12-27, over the title alone, so a double-click on an open group's empty
+  space toggles it rather than zooms.
+- Enter on a group's title toggles it as a click does.
+- The clicked group's title stays under the pointer.
 - The camera moves only when the opened group does not fit in the viewer, and then by the least move that fits it.
   Closing the group puts the camera back where it was, unless the reader moved it since.
 - The same set of open groups always gives the same drawing, whatever order the groups were opened in.
-- mermaid's `view: collapsed` on a subgraph sets the first state: that group starts closed.
+- mermaid's `view: collapsed` on a subgraph sets the first state: that group starts closed. The config's
+  `dread.collapse` block closes every group from a depth on, so `depth: 1` starts with all groups closed and `depth: 2`
+  with the top level open, as [the layout's settings](death-rattle-dazzle-layout.md) say. Without either, every group
+  starts open.
 - The groups inside a group keep their state when it closes and opens. After close all, each group opens to one
   level.
 - The controller has `groups`, `closedGroups`, `toggleGroup`, `openGroup`, `closeGroup`, `openAllGroups` and
@@ -626,8 +633,8 @@ The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/sr
   line fades, the old ones out by `EarlyEnd` and the new ones in from `LateBegin`: the Flutter viewer does not change a
   line's shape.
 - The easing is `cubic-bezier(0.4, 0, 0.2, 1)`, as in the web viewer.
-- A tap on an open group's title or on a closed group's node toggles it, the smallest box under the tap when several
-  are.
+- A tap in an open group's frame or on its title, or on a closed group's node, toggles it. The smallest box under the
+  tap decides, so a tap on a node inside a frame is the node's.
 - `test/stm_collapse_test.dart` measures the time from a toggle to the first frame of motion on a flowchart of 100
   nodes in 8 groups. It runs in debug mode, where it took 144 ms on a Mac and 447 ms on CI's runner against the budget's
   100 ms, so it fails above 1000 ms, as the owner chose on 2026-12-22. ipjohnson/SplashTheMusical#1012 tracks the

@@ -145,9 +145,10 @@ One renderer serves any number of elements.
 </stm-diagram>
 ```
 
-With `collapsible`, a click or Enter on a group's title opens the group in place, and a click on an open group's title
-closes it. The title stays under the pointer, the motion lasts 300 ms, and the camera moves only when the opened group
-does not fit. `view: collapsed` in the source starts a group closed. The flowchart is drawn with the layout
+With `collapsible`, a click on a closed group or Enter on its title opens the group in place, and a click anywhere in
+an open group's frame away from its nodes closes it. The title stays under the pointer, the motion lasts 300 ms, and the
+camera moves only when the opened group does not fit. `view: collapsed` in the source starts a group closed, and the
+config's `dread.collapse.depth` starts every group from a depth closed. The flowchart is drawn with the layout
 `dread.levels` unless its source names one, which is wider than the default layout. Only a flowchart's subgraphs
 collapse.
 
@@ -239,7 +240,7 @@ viewer kernel of `splash-the-musical/viewer`, which the Flutter viewer shares.
 | `stm-groupschange` | `groups`, `closed`, `group`, the id that was opened or closed, and `latency` and `duration`, the milliseconds to the first motion and of the motion |
 | `stm-levelchange` | `level`, the level drawn, whose `focus` is its trail, `move`, the move asked for, and `latency` and `duration`, the milliseconds to the first motion and of the slide. It fires before the `stm-render` of the same drawing |
 | `stm-camerachange` | The `Camera` of `splash-the-musical/viewer` that the `camera` part's transform shows, each time the element writes a new one: each step of a drag, a pinch, a wheel or a key, each frame of a transition, the first fit and each resize fit |
-| `stm-click` | `point`, the pixel of the element's box, `diagramPoint`, that point in the drawing's viewBox units, `id`, what `idAt` answers there, `drill`, the move through levels the click makes or null, and `originalEvent`, the `pointerup`. It fires when a press and its release are within 4 pixels, and not for a drag. `preventDefault()` keeps a group's title from opening or closing the group, and a row, a crumb or an arrow from moving |
+| `stm-click` | `point`, the pixel of the element's box, `diagramPoint`, that point in the drawing's viewBox units, `id`, what `idAt` answers there, `drill`, the move through levels the click makes or null, and `originalEvent`, the `pointerup`. It fires when a press and its release are within 4 pixels, and not for a drag. `preventDefault()` keeps a click on a group from opening or closing it, and a row, a crumb or an arrow from moving |
 | `stm-dblclick` | The detail of `stm-click`, with the `dblclick` as `originalEvent`. `preventDefault()` keeps the element from zooming in |
 
 A move, as `drill` and `move` give it, has a `kind` of `down`, `up`, `next-page`, `previous-page` or `switch`, the

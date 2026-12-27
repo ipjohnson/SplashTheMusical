@@ -81,7 +81,7 @@ final class StmCollapseParts {
   /// with its title.
   final Map<String, CollapsePart> parts;
 
-  /// The box of each open group's title, which a tap opens or closes it on.
+  /// The box of each open group's title, which a tap in its frame or on its title opens or closes it on.
   final Map<String, ViewerRect> titles;
 
   /// Measures the layers: a node's box, and an open group's frame and the middle of its title, or the middle of the

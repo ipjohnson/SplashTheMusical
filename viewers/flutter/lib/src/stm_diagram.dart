@@ -85,8 +85,8 @@ class StmDiagram extends StatefulWidget {
   final FocusNode? focusNode;
   final bool autofocus;
 
-  /// Whether a flowchart's groups open and close on a tap on a group's title or its closed node. Such a flowchart is
-  /// drawn with the layout dread.levels unless its source names a layout, so a group opens in place.
+  /// Whether a flowchart's groups open and close on a tap in a group's frame away from its nodes, or on its closed node.
+  /// Such a flowchart is drawn with the layout dread.levels unless its source names a layout, so a group opens in place.
   final bool collapsible;
 
   /// The state of a mockup to draw. Null draws the first state of a mockup with states, or all of them with
@@ -340,7 +340,8 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     }
   }
 
-  /// The group whose title or closed node is under a pixel of the widget's box, the smallest when several are.
+  /// The group whose frame or closed node is the smallest box under a pixel of the widget's box, or null when that box
+  /// is another node's.
   String? _groupAt(Offset position) {
     final drawing = _drawing;
     final measured = drawing?.parts;
@@ -348,12 +349,17 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
       return null;
     }
     final point = controller.camera.value.toDiagram(position.dx, position.dy);
+    final groups = {for (final group in drawing.groups) group.id};
     String? found;
     var area = double.infinity;
-    for (final group in drawing.groups) {
-      final box = group.collapsed ? measured.parts[group.id]?.bounds : measured.titles[group.id];
-      if (box != null && box.contains(point.x, point.y) && box.width * box.height < area) {
-        found = group.id;
+    for (final part in measured.parts.values) {
+      var box = part.bounds;
+      final title = measured.titles[part.id];
+      if (title != null) {
+        box = box.union(title);
+      }
+      if (box.contains(point.x, point.y) && box.width * box.height < area) {
+        found = groups.contains(part.id) ? part.id : null;
         area = box.width * box.height;
       }
     }

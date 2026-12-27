@@ -132,6 +132,43 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a tap in an open frame away from its nodes closes the group, and a tap on a node inside it does not', (
+    tester,
+  ) async {
+    final controller = await _pump(tester, renderer, _grouped);
+    final parts = controller.drawing!.parts!.parts;
+    final frame = parts['S']!.bounds;
+    final nodes = [parts['B']!.bounds, parts['C']!.bounds];
+    Offset screen(double x, double y) {
+      final point = controller.camera.value.toScreen(x, y);
+      return Offset(point.x, point.y);
+    }
+
+    final node = nodes.first;
+    await tester.tapAt(screen(node.x + node.width / 2, node.y + node.height / 2));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(controller.closedGroups.value, isEmpty);
+
+    Offset? empty;
+    for (var y = frame.y + frame.height - 3; empty == null && y > frame.y; y -= 4) {
+      for (var x = frame.x + 3; x < frame.x + frame.width; x += 4) {
+        if (!nodes.any((box) => box.contains(x, y))) {
+          empty = screen(x, y);
+          break;
+        }
+      }
+    }
+    expect(empty, isNotNull, reason: 'the frame has room away from its nodes');
+
+    final before = controller.drawing;
+    await tester.tapAt(empty!);
+    await tester.pump(const Duration(milliseconds: 400));
+    await waitForDrawing(tester, controller, before);
+    await waitForMotion(tester, controller);
+    expect(controller.closedGroups.value, ['S']);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('closing and opening again gives the first drawing, and a node does not toggle', (tester) async {
     final controller = await _pump(tester, renderer, _grouped);
     final open = controller.drawing!.svg;
