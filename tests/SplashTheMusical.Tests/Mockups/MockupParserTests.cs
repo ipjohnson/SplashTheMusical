@@ -239,12 +239,12 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
-	public void MermaidDefaultRefusesTheKeyword()
+	public void MermaidDefaultReadsTheKeyword()
 	{
-		Mermaid.Default.TryParse("mockup\nbody:\n  - p: Hello\n", out var document, out var diagnostics).Should().BeFalse();
+		Mermaid.Default.TryParse("mockup\nbody:\n  - p: Hello\n", out var document, out var diagnostics).Should().BeTrue();
 
-		document.Should().BeNull();
-		diagnostics[0].Message.Should().StartWith("No diagram type detected");
+		diagnostics.Should().BeEmpty();
+		NotNull(document).DiagramType.Should().Be("mockup");
 	}
 
 	[VerifyTest]

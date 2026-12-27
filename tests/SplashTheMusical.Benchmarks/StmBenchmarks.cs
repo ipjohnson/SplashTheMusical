@@ -87,8 +87,8 @@ public partial class StmBenchmarks
 	static partial void AddEventModeling(HashSet<string> measured);
 
 	/// <summary>
-	/// The cases of the types of STM's own, which <see cref="Mermaid.CoreModules"/> does not list and the manifest of
-	/// <see cref="BenchmarkSet"/> does not hold, because mermaid.js draws none of them. Each type gives its cases and the
+	/// The cases of the types of STM's own, which the manifest of <see cref="BenchmarkSet"/> does not hold, because
+	/// mermaid.js draws none of them. Each type gives its cases and the
 	/// stages that draw them through its hook, in <c>StmBenchmarks.&lt;Type&gt;.cs</c>.
 	/// </summary>
 	public static IReadOnlyList<BenchmarkCase> Own => OwnTypes.Cases;

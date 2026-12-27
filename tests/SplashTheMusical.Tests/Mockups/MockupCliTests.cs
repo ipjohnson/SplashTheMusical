@@ -69,13 +69,13 @@ public class MockupCliTests
 	}
 
 	[VerifyTest]
-	public void RenderRefusesAMockupInAMermaidFile()
+	public void RenderDrawsAMockupInAMermaidFile()
 	{
 		var (code, stdout, stderr) = Run("plans.mmd", Source, "render");
 
-		code.Should().Be(1);
-		stdout.Should().BeEmpty();
-		stderr.Should().Contain("No diagram type detected");
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		stdout.Should().Contain("aria-roledescription=\"mockup\"");
 	}
 
 	[VerifyTest]

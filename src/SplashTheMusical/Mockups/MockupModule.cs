@@ -6,8 +6,7 @@ using SplashTheMusical.Rendering;
 namespace SplashTheMusical.Mockups;
 
 /// <summary>
-/// The module of the diagram type <c>mockup</c>, STM's own type that docs/mockup.md designs. <see cref="Mermaid.CoreModules"/>
-/// does not list it, so only a <see cref="Mermaid"/> that is given it, as <see cref="Mockup.Default"/> is, reads the keyword.
+/// The module of the diagram type <c>mockup</c>, STM's own type that docs/mockup.md designs.
 /// </summary>
 internal sealed class MockupModule(MockupFiles files) : DiagramModule<MockupDocument, MockupLayout>
 {

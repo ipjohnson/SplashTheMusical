@@ -3,7 +3,7 @@
 Dec 16, 2026, brought in line with the code at `8311f716` on Dec 23, 2026. This is the type's design: its syntax,
 what its engine lays out and what its renderer draws.
 
-Nearly all of it is built. `Mockup.Default` reads every key of [The body](#the-body) and draws every tag of
+Nearly all of it is built. `Mermaid.Default` reads every key of [The body](#the-body) and draws every tag of
 [Elements](#elements) with the selectors and properties of [Styles](#styles), in the presets `wireframe`, `clean` and
 `none`, in every look and in both SVG outputs. States, the animation's actions and presets, data, components, libraries,
 the registry and the built-in components are built, and so are the commands an agent is given. [What is
@@ -25,8 +25,8 @@ YAML and styles it with a subset of CSS. STM lays the tree out with a box layout
 as SVG, in both SVG outputs and in every look.
 
 - **It is a diagram type of STM's own.** mermaid.js has no such type, so it has no upstream grammar and no oracle
-  case. It has a file type and a fence name of its own, and `Mermaid.Default` refuses it. A mermaid.js host that
-  registers STM's npm package draws it in a `mermaid` fence.
+  case. It has a file type and a fence name of its own. `Mermaid.Default` also draws it in a `mermaid` fence, and so
+  does a mermaid.js host that registers STM's npm package.
 - **The file has Mermaid's shape.** A YAML front matter with `title`, `config` and `animation`, then the keyword
   `mockup`, then the body.
 - **The body is YAML.** `style` holds CSS as text, and `body` holds the element tree. An element is one line:
@@ -110,7 +110,7 @@ Each section of this design and what of it the code does, as of the date above.
 
 | Section | Built |
 |---|---|
-| [The file](#the-file) | The front matter's `title`, `config` and `animation`, the keyword, the file type `.mockup`, and the module that `Mermaid.CoreModules` does not list. `stm render`, `parse`, `format`, `animate` and `mockup` read a file named `.mockup` with it |
+| [The file](#the-file) | The front matter's `title`, `config` and `animation`, the keyword, the file type `.mockup`, and the module that `Mermaid.CoreModules` lists. `stm render`, `parse`, `format` and `animate` read a mockup from any file, and `stm mockup` and the registry's options read a file named `.mockup` |
 | [The body](#the-body) | Every key of the table |
 | [Elements](#elements) | Every tag and attribute of the tables, the controls, images and icons, text in YAML, a fieldset's legend, text inside a line, kept spaces, and the canonical form, which `MockupWriter` writes |
 | [Styles](#styles) | Every selector and property of the tables, `display`, auto margins, grids, the approximated properties, custom properties from the preset and the look, and tables |
@@ -173,15 +173,16 @@ say so. The others are this document's, and a review of it can change any of the
 | 17 | How far a style reaches | A top-level `style` reaches everything. A component's `style` reaches the component and what is under it, and nothing above or beside it | The owner's, 23:03: "Styles defined in the library top level would apply everywhere, styles in a component apply to it and any sub component. styles in a compoent do NOT apply above to parents or peers" |
 | 18 | Which state a render draws | The state `RenderOptions.State` names, and every state in a row without it | This document's. `AnimationOptions.Ending` chooses an ending the same way, and `FrameAtStep` counts animation steps, which a source without an `animation:` block has none of |
 | 19 | A scalar's source text | A mode of `YamlReader` that keeps every plain scalar as its text | This document's. `YamlReader.ResolvePlain` makes values of `1.50`, `true`, `null` and `~`, and a text is shown as written |
-| 20 | Where the type's code lives | In the core, in a folder of its own outside `Diagrams`, with a module that `Mermaid.CoreModules` does not list | This document's. The animation's hooks on `DiagramModuleBase` and `DiagramRenderContext` are internal, so a module in another project cannot animate |
+| 20 | Where the type's code lives | In the core, in a folder of its own outside `Diagrams`, with a module that `Mermaid.CoreModules` lists, as decision 29 has it | This document's. The animation's hooks on `DiagramModuleBase` and `DiagramRenderContext` are internal, so a module in another project cannot animate |
 | 21 | A dimmed layer | An element of its own, `.overlay`, which holds the dialog | This document's. A box paints only its own area, and the subset has no pseudo-element |
 | 22 | The file extension | `.mockup` | This document's. It is the type's name, and `.proto`, the placeholder before it, is Protocol Buffers' |
 | 23 | The engine's code name | PickwickTriplets, with the class prefix `Pwt` | The owner's, Dec 17: the name at 00:22, chosen from four on a card, and the prefix after it, as "PwtBox PwtFlex PwtTable". `config.layout` stays `mockup`, as decision 2 has it |
 | 24 | Built-in components | A library of about twenty, with Material Design 3's names and parts, drawn by STM's own presets | The owner's, Dec 17, 02:42, chosen from three on a card as "Material names, STM looks" |
-| 25 | A mockup in mermaid.js | A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence. STM's own entry points still refuse one there, and the `.mockup` file type and the `mockup` fence stay | The owner's, Dec 17: "When the mockup engine is complete, will I be able to emit just that as a library so it can be pulled into mermaid.js and a user that wanted to could use it?", and then "Can you write up an issue for this and queue it." The package is ipjohnson/SplashTheMusical#851 |
+| 25 | A mockup in mermaid.js | A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence, as STM's own entry points do since decision 29. The `.mockup` file type and the `mockup` fence stay | The owner's, Dec 17: "When the mockup engine is complete, will I be able to emit just that as a library so it can be pulled into mermaid.js and a user that wanted to could use it?", and then "Can you write up an issue for this and queue it." The package is ipjohnson/SplashTheMusical#851 |
 | 26 | What an agent writes by habit | Four kinds of it are part of the language: HTML's semantic tags, familiar CSS (`display: block` and `inline-flex`, `em` and `rem`, `margin: auto` and simple grids), looks-only properties drawn as near as the subset can with a warning, and runs of text inside a line | The owner's, Dec 17, "All four" on a card. A trial of that day wrote two screens from this design, and each drew on the first try, but its agents wrote these four from habit and the subset refused them. `margin: auto` closes the open question of auto margins |
 | 27 | Filling a screen in | `walk` plays the controls in the order a person uses them and types their values, at a person's pace. `value: auto` and a set given as a number of rows make up values, and a host gives data sets by name | The owner's, Dec 20, 2026. Shown that `walk` refused a settings form, 12:26: "It seems like there is a clear flow. Let's chat about how we can make things easy to automate and fill data, or even have it pick values and populate for you", then "All four, folded into the plan" on a card, and after it: "make sure that we have a plan for text entry, navigation and highlighting at human pace not agent speed". The parts of [A walk](#a-walk), [Pace](#pace) and [Values STM makes up](#values-stm-makes-up) are this document's. Decision 7 stands: typing and pressing are drawn, and nothing behaves |
 | 28 | A second way to write the tree | `html`, a block of HTML in place of `body`, read into the same elements, and written back in the form the source chose | The owner's, Dec 23, 2026: "we can write yaml now but we should be able to do raw html". The parts of [The html form](#the-html-form) are this document's, from ipjohnson/SplashTheMusical#1053 |
+| 29 | A mockup in a `mermaid` fence | `Mermaid.CoreModules` lists the type's module, so `Mermaid.Default` and every host of it draw a mockup in a `mermaid` fence, as they draw an OpenAPI spec. `Mockup.Default` is `Mermaid.Default` | The owner's, Dec 27, 2026, "Add it to CoreModules" on a card, after a mockup in a chat's `mermaid` fence was refused with "No diagram type detected" and the owner called that wrong. Decision 4's file type stays. Until then this document had read decision 4 as keeping the type out of `Mermaid.Default`, which the owner had not said |
 
 ## An example
 
@@ -278,19 +279,20 @@ A file has three parts, in Mermaid's order:
 
 Other front matter keys are dropped without an error, as today.
 
-**The file type.** A mockup is not one of Mermaid's diagram types. STM's own entry points refuse a mockup in a
-`mermaid` fence. `Mermaid.Default` refuses the keyword, and `stm render` adds the type's module only for a file named
-`.mockup`. The type has an entry point, `Mockup.Default`, and the file extension `.mockup`. STM reads no Markdown, so
-the fence name is a host's. The name this design gives a host is `mockup`.
+**The file type.** A mockup is not one of mermaid.js's diagram types, and STM reads it as one of its own, as it reads
+an OpenAPI spec. `Mermaid.Default` detects the keyword, so a mockup draws in a `mermaid` fence of any host of STM, as
+decision 29 has it. The type also has the file extension `.mockup`, and `stm mockup` and the registry's options of
+`stm render` read only a file of that name. STM reads no Markdown, so the fence name is a host's. The name this design
+gives a host is `mockup`, besides `mermaid`. `Mockup.Default` is `Mermaid.Default`, kept for the hosts that name it.
 
 **In mermaid.js.** A mermaid.js host that registers the npm package `splash-the-musical-mermaid` draws a mockup in a
 `mermaid` fence, as decision 25 has it. It is a second way to draw the same source, so the `.mockup` file type and the
 `mockup` fence stay. [In mermaid.js](#in-mermaidjs) says how a host registers it and what differs there.
 
 **Where the code lives.** The type's parser, styles and renderer are in the core, in a folder of their own outside
-`src/SplashTheMusical/Diagrams`. Its module is an `IDiagramModule` that `Mermaid.CoreModules` does not list, so
-`Mermaid.Default` has no detector for the keyword. The entry point, `Mockup.Default`, is a `Mermaid` built with
-that module, and a host builds its own the same way.
+`src/SplashTheMusical/Diagrams`. Its module is an `IDiagramModule` that `Mermaid.CoreModules` lists, so
+`Mermaid.Default` detects the keyword. `Mockup.ModuleWith` gives a module with a host's registry, which a host adds to
+its own `Mermaid`.
 
 - The module is in the core because it animates. The hooks an animated type overrides on `DiagramModuleBase`, and
   the drawings it reaches through `DiagramRenderContext`, are internal.
