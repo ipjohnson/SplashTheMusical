@@ -7,7 +7,6 @@ import HomeFigure from './HomeFigure.vue'
 import { looks as allLooks } from './looks.js'
 import skyline from './skyline.webp'
 import checkout from './diagrams/checkout.mmd?raw'
-import checkoutAuto from './diagrams/checkout-auto.mmd?raw'
 import teamInvites from './diagrams/team-invites.mockup?raw'
 import teamInvitesHtml from './diagrams/team-invites-html.mockup?raw'
 import plansApi from './diagrams/plans-api.yaml?raw'
@@ -137,7 +136,7 @@ const selected = ref('Neon')
 // The mockup example has its source in YAML and in HTML, which draw the same SVG, and the reader picks which to edit.
 const examples = [
 	{ name: 'Flowchart', source: releasePipeline },
-	{ name: 'Animated', source: checkoutAuto },
+	{ name: 'Animated', source: checkout },
 	{ name: 'Sequence', source: sequence },
 	{ name: 'Mockup', source: accountSettings, html: accountSettingsHtml },
 	{ name: 'OpenAPI', source: plansApi },
@@ -200,7 +199,7 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 				<div class="pin">
 					<div>
 						<h2>Animate.</h2>
-						<p>An <code>animation:</code> block in the front matter tells the story step by step. mermaid.js ignores it. Scroll to play it.</p>
+						<p><code>animation: auto</code> in the front matter plays the diagram's story step by step. mermaid.js ignores it. Scroll to play it.</p>
 						<a :href="withBase('/guide/animation')">Animated diagrams →</a>
 					</div>
 					<HomeFigure :source="checkout" @click.capture="pressed" @keydown.capture="pressed">
