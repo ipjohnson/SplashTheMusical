@@ -3,7 +3,7 @@ using SplashTheMusical.Rendering.Shapes;
 namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>
-/// A pass over the drawing of a host's <see cref="ILayoutEngine"/>, such as <see cref="PeleLayoutEngine"/>, after its
+/// A pass over the drawing of a host's <see cref="ILayoutEngine"/>, such as <see cref="DreadLayoutEngine"/>, after its
 /// routes are final. A cluster's title that a route runs through moves along its band to the nearest place, inside the cluster's
 /// side padding, where it keeps <see cref="Gap"/> from every route that runs through the band. On a tie the left place
 /// wins. A title no route runs through, or one with no such place, stays. Routes and sizes do not change.

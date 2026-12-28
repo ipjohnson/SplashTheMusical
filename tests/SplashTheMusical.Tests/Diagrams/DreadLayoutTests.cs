@@ -10,7 +10,7 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
-/// <c>layout: dread</c>, and <c>elk</c> without an ELK engine, which <see cref="PeleLayoutEngine"/> lays out.
+/// <c>layout: dread</c>, and <c>elk</c> without an ELK engine, which <see cref="DreadLayoutEngine"/> lays out.
 /// </summary>
 public class DreadLayoutTests
 {
@@ -268,7 +268,7 @@ public class DreadLayoutTests
 		using var source = new CancellationTokenSource();
 		source.Cancel();
 
-		Throws<OperationCanceledException>(() => PeleLayoutEngine.Instance.Layout(graph, source.Token));
+		Throws<OperationCanceledException>(() => DreadLayoutEngine.Instance.Layout(graph, source.Token));
 		Throws<OperationCanceledException>(() => Mermaid.Default.RenderSvg(WithLayout("dread", Flowchart), null, source.Token));
 	}
 
@@ -278,12 +278,12 @@ public class DreadLayoutTests
 	public void ATokenCancelledPartWayStopsTheLayout()
 	{
 		var watch = Stopwatch.StartNew();
-		PeleLayoutEngine.Instance.Layout(Dense(300, 900));
+		DreadLayoutEngine.Instance.Layout(Dense(300, 900));
 		var full = watch.Elapsed;
 		using var source = new CancellationTokenSource(full / 10);
 		watch.Restart();
 
-		Throws<OperationCanceledException>(() => PeleLayoutEngine.Instance.Layout(Dense(300, 900), source.Token));
+		Throws<OperationCanceledException>(() => DreadLayoutEngine.Instance.Layout(Dense(300, 900), source.Token));
 
 		(watch.Elapsed < full / 2).Should().BeTrue($"the layout stopped after {watch.Elapsed} of {full}");
 	}
@@ -464,7 +464,7 @@ public class DreadLayoutTests
 		graph.Edges.Add(new LayoutEdge { Id = "e1", Source = 1, Target = 2 });
 		graph.Edges.Add(new LayoutEdge { Id = "e2", Source = 2, Target = 0 });
 
-		PeleLayoutEngine.Instance.Layout(graph);
+		DreadLayoutEngine.Instance.Layout(graph);
 
 		graph.Nodes[0].X.Should().BeLessThan(graph.Nodes[1].X);
 		graph.Nodes[1].X.Should().BeLessThan(graph.Nodes[2].X);
@@ -500,7 +500,7 @@ public class DreadLayoutTests
 		return ((FlowchartLayout)module.LayoutDocument(document, context)).Root;
 	}
 
-	/// <summary>An engine named <c>dread</c> that lays out with <see cref="PeleLayoutEngine"/> and keeps each graph it was given.</summary>
+	/// <summary>An engine named <c>dread</c> that lays out with <see cref="DreadLayoutEngine"/> and keeps each graph it was given.</summary>
 	private sealed class Recorder : ILayoutEngine
 	{
 		public List<LayoutGraph> Graphs { get; } = [];
@@ -512,7 +512,7 @@ public class DreadLayoutTests
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{
 			Graphs.Add(graph);
-			PeleLayoutEngine.Instance.Layout(graph, cancellationToken);
+			DreadLayoutEngine.Instance.Layout(graph, cancellationToken);
 			After?.Invoke();
 		}
 	}

@@ -359,7 +359,7 @@ internal sealed record FlowchartTitle(string Text, double X, double Y, string Cl
 internal sealed class FlowchartDrawing
 {
 	/// <summary>
-	/// Whether an edge's label is drawn as an <see cref="EdgeLabelTag"/>, which <see cref="PeleLayoutEngine"/> keeps
+	/// Whether an edge's label is drawn as an <see cref="EdgeLabelTag"/>, which <see cref="DreadLayoutEngine"/> keeps
 	/// room for. Only a drawing that engine laid out has it.
 	/// </summary>
 	public bool LabelTags { get; set; }

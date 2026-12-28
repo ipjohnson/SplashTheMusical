@@ -16,7 +16,7 @@ public class LayoutProbeTests
 	private const string WriteVariable = "STM_WRITE_PROBE";
 
 	/// <summary>The namespace of the engine of the layout <c>dread</c>, the one part of the layout project its probe may call.</summary>
-	private const string EngineNamespace = "SplashTheMusical.Layout.Pele";
+	private const string EngineNamespace = "SplashTheMusical.Layout.DeathRattleDazzle";
 
 	/// <summary>
 	/// The types of .NET the probe may use beside the layout project's, each of which InauguralSwim lowers. The tuple is
@@ -88,7 +88,7 @@ public class LayoutProbeTests
 	[VerifyTest]
 	public void TheProbeCallsOnlyTheLayoutProject()
 	{
-		var problems = Problems([.. Sources("Probe"), .. Sources("Pele")], null);
+		var problems = Problems([.. Sources("Probe"), .. Sources("DeathRattleDazzle")], null);
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
@@ -96,7 +96,7 @@ public class LayoutProbeTests
 	[VerifyTest]
 	public void TheEnginesProbeCallsOnlyTheEngine()
 	{
-		var problems = Problems(Sources("Pele"), EngineNamespace);
+		var problems = Problems(Sources("DeathRattleDazzle"), EngineNamespace);
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
@@ -106,11 +106,11 @@ public class LayoutProbeTests
 	{
 		const string Source = """
 			using SplashTheMusical.Layout.Paths;
-			using SplashTheMusical.Layout.Pele;
+			using SplashTheMusical.Layout.DeathRattleDazzle;
 
 			internal static class Outside
 			{
-				public static string Run(PeleOptions options) => JsNumber.ToString(options.NodeSep);
+				public static string Run(DreadOptions options) => JsNumber.ToString(options.NodeSep);
 			}
 			""";
 

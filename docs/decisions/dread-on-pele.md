@@ -545,6 +545,9 @@ made, and the swap is done:
   the render the first engine, which has it, since this engine refuses no graph; and the test of the first engine's
   bytes allows the 32 B the seam's call of it with a pool holds. The conformance project passes unchanged, 310 tests,
   because it compares STM with mermaid.js through the dagre port.
+- **The engine took the first one's names on 2026-12-28.** As ipjohnson/SplashTheMusical#1111 asked, the folder `Pele`
+  and its `Pele*` types, tests, fixtures, probe, tools, tasks and CI job became `DeathRattleDazzle`, `Dread*`,
+  `dread-probe.txt` and `swim-death-rattle-dazzle`, with no drawing changed.
 
 Before the swap the owner had a page of the levels and collapse cases, sent three drawings from it where this engine was
 worse, and [Progress](#progress) records the change to the order stage that followed.

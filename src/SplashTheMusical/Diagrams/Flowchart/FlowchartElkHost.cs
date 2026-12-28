@@ -40,14 +40,14 @@ internal sealed partial class FlowchartElk
 		var graph = Input(nodes, edges, direction, context.Config, "elk.layered");
 		// The engine of dread is told which nodes stand for a collapsed group, and lays out by levels when there is
 		// one. No other engine reads them, so no other makes the list.
-		var closed = engine is PeleLayoutEngine ? new List<int>() : null;
+		var closed = engine is DreadLayoutEngine ? new List<int>() : null;
 		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing, closed);
 		var (nodeCount, groupCount) = (host.Nodes.Count, host.Groups.Count);
 		ResourceGuard.NodesAfterLayout(nodeCount + groupCount + 1, context.Limits);
 		Call(engine, host, context, closed);
 		var drawing = DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter);
 		FlowchartTitleClearing.Apply(drawing);
-		drawing.LabelTags = engine is PeleLayoutEngine;
+		drawing.LabelTags = engine is DreadLayoutEngine;
 		return drawing;
 	}
 
@@ -59,9 +59,9 @@ internal sealed partial class FlowchartElk
 
 		// A call that reads the config's dread block, or the collapsed nodes, is a method of its own, so the call of a
 		// render without them captures what it did and allocates no byte more.
-		if (engine is PeleLayoutEngine)
+		if (engine is DreadLayoutEngine)
 		{
-			CallPele((PeleLayoutEngine)engine, graph, context, closed, checkpoint);
+			CallDread((DreadLayoutEngine)engine, graph, context, closed, checkpoint);
 		}
 		else
 		{
@@ -71,7 +71,7 @@ internal sealed partial class FlowchartElk
 		checkpoint.Check();
 	}
 
-	private static void CallPele(PeleLayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, List<int>? closed, Checkpoint checkpoint)
+	private static void CallDread(DreadLayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, List<int>? closed, Checkpoint checkpoint)
 	{
 		var dread = context.Config.Dread;
 		var pool = context.Scratch?.Dagre;

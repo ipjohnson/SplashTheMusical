@@ -1297,7 +1297,7 @@ SOFTWARE.
 package InauguralSwim.Tool, in the way of that repository's `tests/stm/run.sh`, which it follows.
 `tools/swim/run.sh` builds the probe of the engine of `layout: dread` with `swim build`, type-checks its TypeScript,
 runs it on each target and compares the lines with .NET's, following that repository's `tests/rrk/run.sh`. The mains of
-`tools/swim/pele` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
+`tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
 package InauguralSwim.Annotations, the internal attribute classes of `[DotNetOnly]` and the other escape hatches.
 `src/SplashTheMusical.Layout` compiles the source files of its package InauguralSwim.Portable, the internal class
 `JsMath`. The npm package splash-the-musical and the pub package splash_the_musical, which `tools/packages/transpiled.sh`
@@ -1385,14 +1385,15 @@ THE SOFTWARE.
 
 ## pele, and the layered layout of @mermaid-js/core
 
-`src/SplashTheMusical.Layout/Pele` follows the layered layout of [obsidianmd/pele](https://github.com/obsidianmd/pele)
-1.13.0, `src/layout/layered.ts`, as `@mermaid-js/core` 13.0.0 carries it in `packages/core/src/layout/layered/layered.ts`
-of [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid): the stages `orient`, `rank`, `reduceCrossings`,
+`src/SplashTheMusical.Layout/DeathRattleDazzle` follows the layered layout of
+[obsidianmd/pele](https://github.com/obsidianmd/pele) 1.13.0, `src/layout/layered.ts`, as `@mermaid-js/core` 13.0.0
+carries it in `packages/core/src/layout/layered/layered.ts` of
+[mermaid-js/mermaid](https://github.com/mermaid-js/mermaid): the stages `orient`, `rank`, `reduceCrossings`,
 `position`, `sideEnds`, `spread`, `settle`, `snap`, `alignLabels`, `alignPorts`, `straighten`, `pastLabels` and
 `assignTracks`, the item and route building of `layOut`, and mermaid's `pullToHeld`, `groupArranger` and lengths of
 `units.ts`. Each source file names the functions it follows. mermaid's licence is the one under "mermaid" above.
-`tests/SplashTheMusical.Tests/Fixtures/Pele` holds what that package lays out, which `mise run pele-fixture` writes. It
-is test data and is not part of any package.
+`tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle` holds what that package lays out, which
+`mise run death-rattle-dazzle-fixture` writes. It is test data and is not part of any package.
 
 ```
 MIT License
