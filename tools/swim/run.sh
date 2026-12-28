@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Transpiles src/SplashTheMusical.Layout/Pele, the engine of the layout dread, with InauguralSwim and holds its
-# TypeScript, Dart and Java to .NET's coordinates.
+# Transpiles src/SplashTheMusical.Layout/DeathRattleDazzle, the engine of the layout dread, with InauguralSwim and holds
+# its TypeScript, Dart and Java to .NET's coordinates.
 #
 # It runs tools/swim/check.sh, which installs swim and fails when swim check prints a problem of
-# tools/swim/pele.swim.json. That file's units are the engine's folder and its probe's,
-# tests/SplashTheMusical.Tests/Transpile/Pele. It then writes the three targets with swim build, type-checks the
-# TypeScript with tsc, which npm installs at the version of the package's package.json, under the package's
-# tsconfig.json, and runs the probe with node, dart and java, the mains of tools/swim/pele. Each target's lines are
-# held to tests/SplashTheMusical.Tests/Transpile/pele-probe.txt, which .NET's run of the same probe writes. It fails on
-# a refusal of swim, on an error of tsc, on a target that does not build or run, and on a line that differs from
-# .NET's. A target whose tool is missing is skipped, and so is tsc without npm, unless STM_REQUIRE_TARGETS is true, as
-# CI sets it, and then it fails. Everything goes to .artifacts/swim-pele.
+# tools/swim/death-rattle-dazzle.swim.json. That file's units are the engine's folder and its probe's,
+# tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle. It then writes the three targets with swim build,
+# type-checks the TypeScript with tsc, which npm installs at the version of the package's package.json, under the
+# package's tsconfig.json, and runs the probe with node, dart and java, the mains of tools/swim/death-rattle-dazzle.
+# Each target's lines are held to tests/SplashTheMusical.Tests/Transpile/dread-probe.txt, which .NET's run of the same
+# probe writes. It fails on a refusal of swim, on an error of tsc, on a target that does not build or run, and on a line
+# that differs from .NET's. A target whose tool is missing is skipped, and so is tsc without npm, unless
+# STM_REQUIRE_TARGETS is true, as CI sets it, and then it fails. Everything goes to .artifacts/swim-death-rattle-dazzle.
 #
 # The way it builds, type-checks, runs and compares the targets follows tests/rrk/run.sh of InauguralSwim, which
 # THIRD-PARTY-NOTICES.md lists.
@@ -21,11 +21,11 @@ set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 here="$repo/tools/swim"
-engine=Pele
-main="$here/pele"
-config="$here/pele.swim.json"
-run="$repo/.artifacts/swim-pele"
-expected="$repo/tests/SplashTheMusical.Tests/Transpile/pele-probe.txt"
+engine=DeathRattleDazzle
+main="$here/death-rattle-dazzle"
+config="$here/death-rattle-dazzle.swim.json"
+run="$repo/.artifacts/swim-death-rattle-dazzle"
+expected="$repo/tests/SplashTheMusical.Tests/Transpile/dread-probe.txt"
 layout=pele
 
 case "${STM_REQUIRE_TARGETS:-}" in

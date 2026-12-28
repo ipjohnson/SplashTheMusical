@@ -6,15 +6,16 @@ engine, which is pele's, with rules of STM's own that the owner's picks chose.
 [decisions/dread-on-pele.md](decisions/dread-on-pele.md) is its plan and record: its stages and where each comes from,
 the rules and their switches, what was measured and what the owner decided.
 
-Its code is `src/SplashTheMusical.Layout/Pele`, in the namespace `SplashTheMusical.Layout.Pele`, and its types use the
-prefix `Pele`. The folder's name is a placeholder. `PeleLayoutEngine` in `src/SplashTheMusical/Diagrams` runs it behind
-the seam a host's `ILayoutEngine` uses. Lowercase `dread` is only the name a diagram's config uses to pick it,
+Its code is `src/SplashTheMusical.Layout/DeathRattleDazzle`, in the namespace
+`SplashTheMusical.Layout.DeathRattleDazzle`, and its types use the prefix `Dread`. `DreadLayoutEngine` in
+`src/SplashTheMusical/Diagrams` runs it behind the seam a host's `ILayoutEngine` uses. Lowercase `dread` is only the name a diagram's config uses to pick it,
 `GraphLayoutChoice.Dread` in the core.
 
 Until 2026-12-26 the name picked a first engine, written from the research of ipjohnson/SplashTheMusical#824. The new
 engine took the name that day, and the owner had the first one removed the same day: "remove the first dread engine and
-then we'll do the release". Its folder `src/SplashTheMusical.Layout/DeathRattleDazzle`, its seam classes, its tests, its
-transpile probe and its tasks are in the repository's history before that change.
+then we'll do the release". Its folder, its seam classes, its tests, its transpile probe and its tasks are in the
+repository's history before that change. On 2026-12-28 the new engine took the first one's folder, namespace and type
+prefix, as ipjohnson/SplashTheMusical#1111 asked.
 
 DeathRattleDazzle does not reproduce mermaid.js 11, dagre or ELK, and STM claims no parity for it. A diagram laid out
 with it does not match mermaid.js and has no ledger entries. The pictures of the conformance harness lay out `elk` and
@@ -76,17 +77,17 @@ used when layout: elk if the user wants very close to elk they can use RRK". Wit
 ReindeerRenderingKernel's, `elk` goes to that engine and `dread` still goes to DeathRattleDazzle.
 [elk-layout.md](elk-layout.md#how-a-module-chooses-the-dagre-port-or-the-engine) has the whole table.
 
-`GraphLayoutChoice.HostEngine` picks it, and `PeleLayoutEngine` maps the `LayoutGraph` to a `PeleDiagram` and writes
+`GraphLayoutChoice.HostEngine` picks it, and `DreadLayoutEngine` maps the `LayoutGraph` to a `DreadDiagram` and writes
 the result back. The nodes and edges go in the order of the internal `LayoutNode.Declared` and `LayoutEdge.Declared`,
 which the stages read as their order. `FlowchartElk.HostGraph` sets the declared order to the place of each node and
 edge in the diagram's lists, which is the order the author wrote them in, and not the graph's index, which lists a
 group's members together. A graph a host builds has no declared order, and each node and edge takes its index. A host's
 `ILayoutEngine` named `dread` comes first and replaces it.
 
-The render's token reaches the engine through a `PeleCheck`, so a cancelled token or a passed `RenderDeadline` stops the
-layout part way. The engine refuses no graph. A render keeps the engine's buffers, `PeleLayoutEngine.PeleBuffers`, in
-its pooled scratch, so a `MermaidBufferPool` reuses them, and [render-performance.md](render-performance.md) has what a
-render allocates.
+The render's token reaches the engine through a `DreadCheck`, so a cancelled token or a passed `RenderDeadline` stops
+the layout part way. The engine refuses no graph. A render keeps the engine's buffers, `DreadLayoutEngine.DreadBuffers`,
+in its pooled scratch, so a `MermaidBufferPool` reuses them, and [render-performance.md](render-performance.md) has what
+a render allocates.
 
 ### Settings
 
@@ -129,7 +130,7 @@ config:
 ### Joined targets
 
 With `dread.joinTargets`, two or more edges that enter one node with one line style and no label enter it as one line.
-`PeleLayoutEngine.Share` marks them, and the stages give the marked edges one place on the node's side and one track
+`DreadLayoutEngine.Share` marks them, and the stages give the marked edges one place on the node's side and one track
 before it. Every edge on such a line has the same target, so the line hides no edge's end. An edge with a label keeps
 its own line. `dread.trunk` and `dread.compaction` do the same for the edges that leave one node.
 
@@ -168,15 +169,15 @@ flowchart LR
   shop@{ view: collapsed }
 ```
 
-`layout: dread.levels` always lays out by levels, with `PeleLayoutEngine.Levels`. `layout: dread`, and `elk` without an
+`layout: dread.levels` always lays out by levels, with `DreadLayoutEngine.Levels`. `layout: dread`, and `elk` without an
 ELK engine, lay out by levels when the render has collapse in play: a host gave `RenderOptions.CollapsedGroups`, even
 an empty collection, or the source or the config draws a group collapsed. The owner decided on 2026-12-26 that the
-layout chooses this itself: "It's unclear how a host or user would know to switch". `FlowchartElkHost.CallPele` makes
+layout chooses this itself: "It's unclear how a host or user would know to switch". `FlowchartElkHost.CallDread` makes
 the choice.
 
 - **Each level is laid out twice.** The first layout gives every member a box of no size and one line for each pair an
   edge joins, so it is the same in every state, and the sized layout keeps the nodes of each rank in that order with
-  `PeleOptions.KeepOrder`.
+  `DreadOptions.KeepOrder`.
 - **A collapsed group is one node** of the level that holds it, and the edges into it end on its box.
 - **Each edge keeps its own place on a frame.**
 - **`dread.levels.margin` and `dread.levels.strip` add room** round a group's box and inside its frame. Both are 0
@@ -210,17 +211,17 @@ stage is kept from pele and which is STM's own.
 
 | What | Where | What it holds |
 |---|---|---|
-| The gate | `PeleGate` in `tests/SplashTheMusical.Tests/Layout/Pele`, held by `PeleGateTests` | The faults a drawing must not have, as counts, on the graphs of `tests/SplashTheMusical.Tests/Fixtures/Pele/graphs.txt`, the flowcharts of `corpus/flowchart` with STM's measured sizes. It reads only finished geometry. The gate and the file come from the research of ipjohnson/SplashTheMusical#824 |
-| The reference | `tests/SplashTheMusical.Tests/Fixtures/Pele/engine.txt` and `flat.txt`, which `mise run pele-fixture` writes | What the pinned `@mermaid-js/core` lays out for those graphs, with every call it makes to its flat layout. `PeleDiagramTests`, `PeleLayoutTests`, `PeleRanksTests`, `PeleOrderTests`, `PelePlacesTests` and `PeleEndsTests` hold the kept stages to it, with every rule of STM's own off |
-| The seam | `DreadLayoutTests`, `ElkLayoutEngineTests` and `GraphLayoutChoiceTests` in `tests/SplashTheMusical.Tests/Diagrams`, and `PeleDrawingTests` in `tests/SplashTheMusical.Tests/Layout/Pele` | `layout: dread` reaches the engine in each type, `elk` without an `IElkLayoutEngine` is drawn by it, a host's engine named `dread` comes first, a cancelled token stops the layout, and each rule of STM's own draws what its switch says |
+| The gate | `DreadGate` in `tests/SplashTheMusical.Tests/Layout/DeathRattleDazzle`, held by `DreadGateTests` | The faults a drawing must not have, as counts, on the graphs of `tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/graphs.txt`, the flowcharts of `corpus/flowchart` with STM's measured sizes. It reads only finished geometry. The gate and the file come from the research of ipjohnson/SplashTheMusical#824 |
+| The reference | `tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/engine.txt` and `flat.txt`, which `mise run death-rattle-dazzle-fixture` writes | What the pinned `@mermaid-js/core` lays out for those graphs, with every call it makes to its flat layout. `DreadDiagramTests`, `DreadLayoutTests`, `DreadRanksTests`, `DreadOrderTests`, `DreadPlacesTests` and `DreadEndsTests` in `tests/SplashTheMusical.Tests/Layout/DeathRattleDazzle` hold the kept stages to it, with every rule of STM's own off |
+| The seam | `DreadLayoutTests`, `ElkLayoutEngineTests` and `GraphLayoutChoiceTests` in `tests/SplashTheMusical.Tests/Diagrams`, and `DreadDrawingTests` in `tests/SplashTheMusical.Tests/Layout/DeathRattleDazzle` | `layout: dread` reaches the engine in each type, `elk` without an `IElkLayoutEngine` is drawn by it, a host's engine named `dread` comes first, a cancelled token stops the layout, and each rule of STM's own draws what its switch says |
 | The collapse | `DreadCollapseTests` in `tests/SplashTheMusical.Tests/Diagrams` | The source collapses a subgraph, a host's groups replace the source's, the block collapses from a depth and only over a number of nodes, `view: expanded` keeps a subgraph open, and `Mermaid.Groups` gives each subgraph and whether a render collapses it |
 | The joins | `DreadJoinsTests` in `tests/SplashTheMusical.Tests/Diagrams` | With `dread.joinTargets` the plain edges into one node share their last line in the four directions, an edge with a label keeps its own, and every route stays square |
 | The settings | `DreadConfigTests` in `tests/SplashTheMusical.Tests/Diagrams` | The front matter and the site config set the `dread` block, a locked key keeps the site's, a value of another type reads as null, compaction lets edges that leave one node share a line, and the margin and the strip of the levels layout widen the drawing |
-| The levels | `PeleLevelsTests` in `tests/SplashTheMusical.Tests/Layout/Pele` | With `layout: dread.levels`, every route is square and ends on its nodes in the four directions, nothing overlaps, every member is inside its frame, a collapsed subgraph leaves the order of its level as it was, and a render with collapse in play is laid out by levels without naming the layout |
-| The buffers | `PeleArenaTests` in `tests/SplashTheMusical.Tests/Layout/Pele` and `MermaidBufferPoolTests` | A layout takes again what the last one was handed, and a render keeps the engine's buffers in the pool |
-| The transpile | `mise run swim-pele`, which runs `tools/swim/run.sh`, and the CI job of the same name | InauguralSwim writes the folder in TypeScript, Dart and Java, and each target runs the probe of `tests/SplashTheMusical.Tests/Transpile/Pele` and must print the lines of `pele-probe.txt`, which `PeleProbeTests` holds to .NET. `tools/swim/pele.swim.json` names the units |
+| The levels | `DreadLevelsTests` in `tests/SplashTheMusical.Tests/Layout/DeathRattleDazzle` | With `layout: dread.levels`, every route is square and ends on its nodes in the four directions, nothing overlaps, every member is inside its frame, a collapsed subgraph leaves the order of its level as it was, and a render with collapse in play is laid out by levels without naming the layout |
+| The buffers | `DreadArenaTests` in `tests/SplashTheMusical.Tests/Layout/DeathRattleDazzle` and `MermaidBufferPoolTests` | A layout takes again what the last one was handed, and a render keeps the engine's buffers in the pool |
+| The transpile | `mise run swim-death-rattle-dazzle`, which runs `tools/swim/run.sh`, and the CI job of the same name | InauguralSwim writes the folder in TypeScript, Dart and Java, and each target runs the probe of `tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle` and must print the lines of `dread-probe.txt`, which `DreadProbeTests` holds to .NET. `tools/swim/death-rattle-dazzle.swim.json` names the units |
 
-`PeleDrawingTests` writes the drawings of the corpus cases `STM_PELE_CASES` names to the folder `STM_PELE_SVG_DIR`
+`DreadDrawingTests` writes the drawings of the corpus cases `STM_DREAD_CASES` names to the folder `STM_DREAD_SVG_DIR`
 names, for a person to look at.
 
 ## The research

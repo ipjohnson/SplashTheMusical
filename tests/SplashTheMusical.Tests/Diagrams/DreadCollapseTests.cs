@@ -157,7 +157,7 @@ public class DreadCollapseTests
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{
 			Graphs.Add(graph);
-			PeleLayoutEngine.Instance.Layout(graph, cancellationToken);
+			DreadLayoutEngine.Instance.Layout(graph, cancellationToken);
 		}
 	}
 }

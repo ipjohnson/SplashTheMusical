@@ -172,7 +172,7 @@ public class DreadConfigTests
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{
 			Graphs.Add(graph);
-			(levels ? PeleLayoutEngine.Levels : PeleLayoutEngine.Instance).LayoutWith(graph, null, dread, levels, cancellationToken);
+			(levels ? DreadLayoutEngine.Levels : DreadLayoutEngine.Instance).LayoutWith(graph, null, dread, levels, cancellationToken);
 		}
 	}
 }

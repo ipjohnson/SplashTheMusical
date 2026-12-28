@@ -825,13 +825,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # mise run swim-pele: InauguralSwim.Tool of .config/dotnet-tools.json writes src/SplashTheMusical.Layout/Pele, the
-  # engine of the layout dread, and its probe in TypeScript, Dart and Java, tsc type-checks the TypeScript, and each
-  # target runs the probe and must give the lines of pele-probe.txt, which the gate's PeleProbeTests holds to .NET. No
-  # job needs this one, so it adds no time to the others. The actions of Dart and Java are pinned as InauguralSwim's own
-  # CI pins them.
-  swim-pele:
-    name: swim-pele
+  # mise run swim-death-rattle-dazzle: InauguralSwim.Tool of .config/dotnet-tools.json writes
+  # src/SplashTheMusical.Layout/DeathRattleDazzle, the engine of the layout dread, and its probe in TypeScript, Dart and
+  # Java, tsc type-checks the TypeScript, and each target runs the probe and must give the lines of dread-probe.txt,
+  # which the gate's DreadProbeTests holds to .NET. No job needs this one, so it adds no time to the others. The actions
+  # of Dart and Java are pinned as InauguralSwim's own CI pins them.
+  swim-death-rattle-dazzle:
+    name: swim-death-rattle-dazzle
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -867,12 +867,12 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: swim-pele
+          name: swim-death-rattle-dazzle
           path: |
-            .artifacts/swim-pele
-            !.artifacts/swim-pele/ts/node_modules
-            !.artifacts/swim-pele/java/classes
-            !.artifacts/swim-pele/dart/.dart_tool
+            .artifacts/swim-death-rattle-dazzle
+            !.artifacts/swim-death-rattle-dazzle/ts/node_modules
+            !.artifacts/swim-death-rattle-dazzle/java/classes
+            !.artifacts/swim-death-rattle-dazzle/dart/.dart_tool
           if-no-files-found: ignore
           retention-days: 7
 

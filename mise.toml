@@ -200,9 +200,9 @@ env = { STM_WRITE_API = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.PublicApiTests."'
 
 [tasks.probe]
-description = "Rewrite tests/SplashTheMusical.Tests/Transpile/layout-probe.txt, pele-probe.txt and mockup-probe.txt, the lines of the transpile probes of the layout project, the engine of the layout dread and the mockup type, which LayoutProbeTests, PeleProbeTests and MockupProbeTests check"
+description = "Rewrite tests/SplashTheMusical.Tests/Transpile/layout-probe.txt, dread-probe.txt and mockup-probe.txt, the lines of the transpile probes of the layout project, the engine of the layout dread and the mockup type, which LayoutProbeTests, DreadProbeTests and MockupProbeTests check"
 env = { STM_WRITE_PROBE = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Transpile.LayoutProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.PeleProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.MockupProbeTests."'
+run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Transpile.LayoutProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.DreadProbeTests.|FullyQualifiedName~SplashTheMusical.Tests.Transpile.MockupProbeTests."'
 
 [tasks.stm-svg]
 description = "Write the SVG STM draws for each corpus case to .artifacts/stm/svg"
@@ -295,11 +295,11 @@ run = [
   "node tools/oracle/rough-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Rough/ops.txt tests/SplashTheMusical.Tests/Fixtures/Rough/paths.txt",
 ]
 
-[tasks.pele-fixture]
-description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Pele/engine.txt and flat.txt, what the pinned @mermaid-js/core lays out with its layered engine for the graphs of tests/SplashTheMusical.Tests/Fixtures/Pele/graphs.txt, with every call it makes to its flat layered"
+[tasks.death-rattle-dazzle-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/engine.txt and flat.txt, what the pinned @mermaid-js/core lays out with its layered engine for the graphs of tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/graphs.txt, with every call it makes to its flat layered"
 run = [
   "test -d tools/oracle/node_modules/@mermaid-js/core || npm ci --prefix tools/oracle --no-audit --no-fund",
-  "node tools/oracle/pele-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Pele/graphs.txt tests/SplashTheMusical.Tests/Fixtures/Pele",
+  "node tools/oracle/death-rattle-dazzle-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/graphs.txt tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle",
 ]
 
 [tasks.fcose-fixture]
@@ -543,8 +543,8 @@ run = [
   "dotnet format SplashTheMusical.slnx --verify-no-changes --no-restore",
 ]
 
-[tasks.swim-pele]
-description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json, swim check and swim build src/SplashTheMusical.Layout/Pele, the engine of the layout dread, and its probe, type-check the TypeScript with tsc, and run the probe with node, dart and java against the lines of pele-probe.txt. A missing tool skips its target unless STM_REQUIRE_TARGETS=true"
+[tasks.swim-death-rattle-dazzle]
+description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools.json, swim check and swim build src/SplashTheMusical.Layout/DeathRattleDazzle, the engine of the layout dread, and its probe, type-check the TypeScript with tsc, and run the probe with node, dart and java against the lines of dread-probe.txt. A missing tool skips its target unless STM_REQUIRE_TARGETS=true"
 run = "bash tools/swim/run.sh"
 
 [tasks.swim-pickwick-triplets]

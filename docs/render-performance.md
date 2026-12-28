@@ -977,16 +977,16 @@ time line is that ratio and its bytes line the bytes of one render, under the fi
 from CI's `budget` job and not from a local run. That job prints the bytes and the ratio of each open row, and a later
 pull request sets the row's time and bytes lines from them.
 
-The engine takes every array, route and level of a layout from its `PeleArena`, which hands each out again by its
-place in the order a layout asks for them. The arena is part of the engine's `PeleScratch`, which a render keeps in its
-pooled `DagreScratch` as `PeleLayoutEngine.PeleBuffers`, as [decision 6](#decisions-on-the-buffer-pool) keeps the
-layered engine's. `PeleArenaTests` holds what the arena hands out, and
+The engine takes every array, route and level of a layout from its `DreadArena`, which hands each out again by its
+place in the order a layout asks for them. The arena is part of the engine's `DreadScratch`, which a render keeps in its
+pooled `DagreScratch` as `DreadLayoutEngine.DreadBuffers`, as [decision 6](#decisions-on-the-buffer-pool) keeps the
+layered engine's. `DreadArenaTests` holds what the arena hands out, and
 `MermaidBufferPoolTests.ASecondRenderWithLayoutDreadReusesTheEnginesBuffers` that a render keeps the buffers.
 
 - A layout of the diagram that was laid out last allocates 1.4 KB on average and 9.1 KB at most, counted on the 1,205
   flowcharts of the corpus in a release build on 2026-12-26.
-- `MermaidBufferPool` counts a slot of an engine's scratch as 64 bytes. `PeleScratch.Size` counts numbers of at most 8
-  bytes, so `PeleBuffers.Size` is an eighth of it.
+- `MermaidBufferPool` counts a slot of an engine's scratch as 64 bytes. `DreadScratch.Size` counts numbers of at most 8
+  bytes, so `DreadBuffers.Size` is an eighth of it.
 
 No benchmark runs the engine alone. [decisions/dread-on-pele.md](decisions/dread-on-pele.md#progress) has the times
 measured while it was built.
