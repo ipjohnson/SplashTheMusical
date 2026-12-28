@@ -159,7 +159,7 @@ internal static class ClassBox
 				// The dividers span the drawn rectangle's box, which also sizes the node.
 				var options = hand.NodeOverrides(node.CssCompiledStyles, node.CssStyles);
 				var rect = RoughGenerator.Rectangle(rectX, rectY, rectWidth, rectHeight, options);
-				var drawn = PathBounds.Measure(rect);
+				var drawn = hand.Light ? new ShapeBounds(rectX, rectY, rectX + rectWidth, rectY + rectHeight) : PathBounds.Measure(rect);
 				var outer = new ShapeElement { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight, Drawable = rect };
 				List<ShapeElement> rough = [outer];
 				if (dividers)

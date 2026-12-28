@@ -47,14 +47,22 @@ internal sealed class HandDrawn
 	public string? NodeBorder { get; }
 
 	/// <summary>
+	/// Whether the render draws in <see cref="HandDrawnDetail.Light"/>, where an edge keeps the classic look's path and a
+	/// node the size its geometry gives it.
+	/// </summary>
+	public bool Light => _budget.Light;
+
+	/// <summary>
 	/// The state of a render in the <c>handDrawn</c> look, or <c>null</c> in any other look. Its fills check the
 	/// context's <see cref="Diagrams.DiagramRenderContext.Checkpoint"/>, and throw
 	/// <see cref="MermaidResourceLimitException"/> once their ops alone would write more than
-	/// <see cref="ResourceLimits.MaxOutputLength"/>. Its options draw as the context's
-	/// <see cref="LookOptions.HandDrawnDetail"/> asks.
+	/// <see cref="ResourceLimits.MaxOutputLength"/>. Its options draw as the config's <c>handDrawn</c> asks, or
+	/// else the context's <see cref="LookOptions.HandDrawnDetail"/>.
 	/// </summary>
 	public static HandDrawn? For(MermaidConfig config, Diagrams.DiagramRenderContext context) =>
-		config.Look == "handDrawn" ? new HandDrawn(config, context.MathRandomSeed, context.Checkpoint, context.Limits, context.Look.HandDrawnDetail) : null;
+		config.Look == "handDrawn"
+			? new HandDrawn(config, context.MathRandomSeed, context.Checkpoint, context.Limits, config.HandDrawnDetail ?? context.Look.HandDrawnDetail)
+			: null;
 
 	/// <summary>A theme variable of the render's config as a string, or <c>null</c> when it is unset.</summary>
 	public string? Theme(string name) =>

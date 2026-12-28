@@ -382,60 +382,81 @@ void main() {
 
 :::
 
-## Light handDrawn drawing
+## Light and heavy handDrawn drawing
 
-A diagram in the `handDrawn` look draws each roughjs stroke as mermaid.js does, so it matches mermaid.js exactly. That
-costs size: the large benchmark class diagram is 438,744 characters, 20 times its classic look. With
-`LookOptions.HandDrawnDetail` set to `HandDrawnDetail.Light`, the same diagram still has sketchy outlines and hatched
-fills in the same colours, at the same angle and gap, but each outline is one stroke, each hatch line one straight
-segment, and each number has at most 2 decimals. The large class diagram is then 12% of the characters, and its
-render allocates fewer bytes and takes less time. A diagram whose text outweighs its shapes saves less. The light
-drawing is STM's own, so it is not held to mermaid.js, and a node can be a little smaller. Both outputs draw it the
-same. The default, `HandDrawnDetail.Exact`, is mermaid.js's drawing:
+A diagram in the `handDrawn` look has two drawings. The default is light: sketchy outlines in the look's colours,
+written in about the characters and the time of the classic look.
+
+- Each outline is one stroke.
+- A fill whose hatch lines cover its shape, as a node's and a group's do, is one filled shape. A fill with wider gaps,
+  such as a venn diagram's, keeps its lines, each one straight segment.
+- An edge is the classic look's line, so its arrowheads and markers sit square on their nodes.
+- A node has its classic size, so the diagram lays out as the classic look does.
+- Each number has at most 2 decimals.
+
+The heavy drawing is mermaid.js's: each roughjs stroke as mermaid.js draws it, so it matches mermaid.js exactly. That
+costs size and time. The large benchmark class diagram is 444,808 characters in it and 24,110 in the light drawing,
+and takes about 40 times as long to draw. The light drawing is STM's own, so it is not held to mermaid.js. Both
+outputs draw either the same.
+
+Ask for the heavy drawing in the diagram's config, a site config or a directive with `handDrawn: heavy`:
+
+```yaml
+---
+config:
+  look: handDrawn
+  handDrawn: heavy
+---
+flowchart LR
+  A --> B
+```
+
+A look of your own picks one with `LookOptions.HandDrawnDetail`, `HandDrawnDetail.Light` or `HandDrawnDetail.Heavy`,
+which the config's key wins over:
 
 ::: code-group
 
 ```csharp [C#]
 using SplashTheMusical.Looks;
 
-var light = new Mermaid(new MermaidOptions { Look = "light-sketch" }, looks: [new LightSketchLook()]);
+var heavy = new Mermaid(new MermaidOptions { Look = "heavy-sketch" }, looks: [new HeavySketchLook()]);
 
-sealed class LightSketchLook : IDiagramLook
+sealed class HeavySketchLook : IDiagramLook
 {
-	public string Name => "light-sketch";
+	public string Name => "heavy-sketch";
 
 	public MermaidValue? ConfigDefaults => null;
 
-	public LookOptions Options { get; } = new() { HandDrawnDetail = HandDrawnDetail.Light };
+	public LookOptions Options { get; } = new() { HandDrawnDetail = HandDrawnDetail.Heavy };
 }
 ```
 
 ```ts [TypeScript]
 import { HandDrawnDetail, LookOptions, MermaidOptions, createMermaid, type IDiagramLook } from 'splash-the-musical';
 
-class LightSketchLook implements IDiagramLook {
-	readonly name = 'light-sketch';
+class HeavySketchLook implements IDiagramLook {
+	readonly name = 'heavy-sketch';
 	readonly configDefaults = null;
 	readonly themes = null;
 	readonly classes = [];
 	readonly options = new LookOptions();
 
 	constructor() {
-		this.options.handDrawnDetail = HandDrawnDetail.Light;
+		this.options.handDrawnDetail = HandDrawnDetail.Heavy;
 	}
 }
 
 const options = new MermaidOptions();
-options.look = 'light-sketch';
-const light = createMermaid({ options, looks: [new LightSketchLook()] });
+options.look = 'heavy-sketch';
+const heavy = createMermaid({ options, looks: [new HeavySketchLook()] });
 ```
 
 ```dart [Dart]
 import 'package:splash_the_musical/splash_the_musical.dart';
 
-final class LightSketchLook implements IDiagramLook {
+final class HeavySketchLook implements IDiagramLook {
   @override
-  String get name => 'light-sketch';
+  String get name => 'heavy-sketch';
 
   @override
   MermaidValue? get configDefaults => null;
@@ -447,12 +468,12 @@ final class LightSketchLook implements IDiagramLook {
   List<LookClass> get classes => const [];
 
   @override
-  final LookOptions options = LookOptions()..handDrawnDetail = HandDrawnDetail.Light;
+  final LookOptions options = LookOptions()..handDrawnDetail = HandDrawnDetail.Heavy;
 }
 
 void main() {
-  final light = createMermaid(options: MermaidOptions()..look = 'light-sketch', looks: [LightSketchLook()]);
-  print(renderSvg(source, mermaid: light));
+  final heavy = createMermaid(options: MermaidOptions()..look = 'heavy-sketch', looks: [HeavySketchLook()]);
+  print(renderSvg(source, mermaid: heavy));
 }
 ```
 

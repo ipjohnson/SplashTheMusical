@@ -24,13 +24,35 @@ public sealed partial class MermaidConfig
 	/// </summary>
 	internal LevelConfig Data { get; private set; } = LevelConfig.Default;
 
+	/// <summary>The key of <see cref="HandDrawnDetail"/> in the config.</summary>
+	internal const string HandDrawnDetailKey = "handDrawn";
+
 	/// <summary>
-	/// The config of a merged value: what config.schema.yaml has, by <see cref="FromValue"/>, the <c>dread</c> block and
-	/// the <c>openapi</c> and <c>data</c> blocks.
+	/// <c>handDrawn</c>, how much a diagram in the <c>handDrawn</c> look draws: <c>light</c>, STM's own drawing in about
+	/// the classic look's characters and time, or <c>heavy</c>, mermaid.js's drawing. It is STM's own key, which
+	/// config.schema.yaml does not have and mermaid.js drops. Unset or any other value, it is <c>null</c>, and the
+	/// look's <see cref="LookOptions.HandDrawnDetail"/> decides, which is <c>light</c> unless a host's look says otherwise.
+	/// </summary>
+	public HandDrawnDetail? HandDrawnDetail { get; private set; }
+
+	/// <summary>The detail a value of <c>handDrawn</c> names, or <c>null</c> for any other value.</summary>
+	internal static HandDrawnDetail? ReadHandDrawnDetail(MermaidValue? value) =>
+		value is { Kind: MermaidValueKind.String } ? value.String switch
+		{
+			"light" => Looks.HandDrawnDetail.Light,
+			"heavy" => Looks.HandDrawnDetail.Heavy,
+			_ => null,
+		}
+		: null;
+
+	/// <summary>
+	/// The config of a merged value: what config.schema.yaml has, by <see cref="FromValue"/>, the <c>dread</c> block,
+	/// the <c>openapi</c> and <c>data</c> blocks and <c>handDrawn</c>.
 	/// </summary>
 	internal static MermaidConfig FromMerged(MermaidValue? value)
 	{
 		var config = FromValue(value);
+		config.HandDrawnDetail = ReadHandDrawnDetail(value?[HandDrawnDetailKey]);
 		config.Dread = DreadConfig.FromValue(value?[DreadConfig.Key]);
 		config.OpenApi = LevelConfig.FromValue(value?[LevelConfig.OpenApiKey]);
 		config.Data = LevelConfig.FromValue(value?[LevelConfig.DataKey]);

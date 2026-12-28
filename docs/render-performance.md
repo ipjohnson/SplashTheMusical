@@ -327,7 +327,12 @@ markers are still recorded on each render, into reused objects.
   are ranges of it, and an element's children's values are dropped when it ends, so the buffer holds one path from the
   root and the earlier siblings along it. `CssDocument` also keeps the ended `CssElement`s and `ComputedStyle`s for the
   next elements. An element's style goes back when the element ends, and a recorded marker's when the markers are
-  cleared.
+  cleared. `CssDocument.Clear` puts the ended elements back in the order they were first taken in, `CssElement.Place`,
+  so the next render of the same document gives each element the place it had. Without that a render left the stack in
+  another order than it found it, each element took another place in the next render and grew its lists of children,
+  attributes and classes for it again, and a render kept allocating a list now and then for 20 renders or more:
+  `MermaidBufferPoolTests.ARenderAllocatesTheSameBytesAfterAGarbageCollection` needed up to 6 tries for a case to
+  settle, and needs one now.
 - The compiled rules look ids and classes up by span through `Dictionary.GetAlternateLookup`, and `CssCompound`
   matches them as spans, so the class attribute is never split.
 - `ResolvedAttributes` lists the attributes of a start tag as ranges of the same buffer. An attribute written as the

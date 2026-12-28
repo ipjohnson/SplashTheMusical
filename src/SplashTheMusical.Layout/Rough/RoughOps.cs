@@ -51,10 +51,23 @@ internal enum RoughOpSetType
 	Path,
 	FillPath,
 	FillSketch,
+
+	/// <summary>
+	/// STM's own, which roughjs does not have: a fill that is one line across a rectangle, <see cref="RoughRenderer.Band"/>,
+	/// stroked as a <see cref="FillSketch"/> is and as wide as <see cref="RoughOpSet.Width"/>.
+	/// </summary>
+	FillBand,
 }
 
 /// <summary>roughjs's <c>OpSet</c>: the ops of one path.</summary>
-internal sealed record RoughOpSet(RoughOpSetType Type, List<RoughOp> Ops);
+internal sealed record RoughOpSet(RoughOpSetType Type, List<RoughOp> Ops)
+{
+	/// <summary>
+	/// The stroke width of a <see cref="RoughOpSetType.FillBand"/>, which its move holds in <see cref="RoughOp.X1"/>, a
+	/// number a move does not read, so the set is no larger. 0 for any other set, whose width its options give.
+	/// </summary>
+	public double Width => Type == RoughOpSetType.FillBand ? Ops[0].X1 : 0;
+}
 
 /// <summary>What <c>generateEllipseParams</c> gives: the angle between the ellipse's points and its radii with their random offsets.</summary>
 internal readonly record struct RoughEllipseParams(double Increment, double Rx, double Ry);

@@ -19,8 +19,15 @@ internal static class RoughGenerator
 		var outline = RoughRenderer.Rectangle(x, y, width, height, o);
 		if (Filled(o))
 		{
-			RoughPoint[] points = [new(x, y), new(x + width, y), new(x + width, y + height), new(x, y + height)];
-			paths.Add(Solid(o) ? RoughRenderer.SolidFillPolygon([points], o) : RoughRenderer.PatternFillPolygons([points], o));
+			if (o.Light && o.StrokedFill && Covers(o))
+			{
+				paths.Add(RoughRenderer.Band(x, y, width, height));
+			}
+			else
+			{
+				RoughPoint[] points = [new(x, y), new(x + width, y), new(x + width, y + height), new(x, y + height)];
+				paths.Add(Solid(o) ? RoughRenderer.SolidFillPolygon([points], o) : RoughRenderer.PatternFillPolygons([points], o));
+			}
 		}
 
 		return Outlined("rectangle", paths, outline, o);
@@ -134,7 +141,11 @@ internal static class RoughGenerator
 		var hasStroke = o.Stroke != None;
 		var simplified = o.Simplification != 0 && o.Simplification < 1;
 		var distance = simplified ? 4 - 4 * o.Simplification : (1 + o.Roughness) / 2;
-		var sets = PointsOnPath.Run(normalized, 1, distance);
+
+		// The light drawing flattens the path only where its points are read: for a pattern fill, for a solid fill of
+		// several subpaths and for a simplified outline. roughjs flattens every path.
+		var flattened = !o.Light || (hasFill && !Solid(o)) || (hasStroke && simplified) || !SingleSubpath(normalized);
+		var sets = flattened ? PointsOnPath.Run(normalized, 1, distance) : [];
 		var shape = RoughRenderer.SvgPath(normalized, o);
 		if (hasFill)
 		{
@@ -142,7 +153,7 @@ internal static class RoughGenerator
 			{
 				paths.Add(RoughRenderer.PatternFillPolygons([.. sets], o));
 			}
-			else if (sets.Count == 1)
+			else if (!flattened || sets.Count == 1)
 			{
 				var fillShape = RoughRenderer.SvgPath(normalized, o with
 				{
@@ -213,10 +224,50 @@ internal static class RoughGenerator
 		return new RoughDrawable(shape, paths, o);
 	}
 
-	/// <summary>Whether roughjs's <c>o.fill</c> is truthy.</summary>
-	private static bool Filled(RoughOptions o) => !string.IsNullOrEmpty(o.Fill);
+	/// <summary>
+	/// Whether roughjs's <c>o.fill</c> is truthy. The light drawing leaves out a fill of <c>none</c> or
+	/// <c>transparent</c>, whose lines roughjs draws in no colour, unless a rule colours them, as
+	/// <see cref="RoughOptions.StrokedFill"/> says.
+	/// </summary>
+	private static bool Filled(RoughOptions o) =>
+		!string.IsNullOrEmpty(o.Fill) && !(o.Light && !o.StrokedFill && (o.Fill == None || o.Fill == "transparent"));
 
-	private static bool Solid(RoughOptions o) => o.FillStyle == "solid";
+	/// <summary>
+	/// Whether the fill is one filled shape: roughjs's <c>solid</c>, and in the light drawing a hachure fill that
+	/// <see cref="Covers"/> its shape too.
+	/// </summary>
+	private static bool Solid(RoughOptions o) => o.FillStyle == "solid" || (o.Light && !o.StrokedFill && Covers(o));
+
+	/// <summary>
+	/// Whether a hachure fill's lines are at least as wide as they are apart, so they cover the shape, as the lines of
+	/// <c>userNodeOverrides</c> do, 1.5 wide and 1.5 apart.
+	/// </summary>
+	private static bool Covers(RoughOptions o)
+	{
+		if (o.FillStyle is not ("hachure" or RoughOptions.StrokedHachure))
+		{
+			return false;
+		}
+
+		var weight = o.FillWeight < 0 ? o.StrokeWidth / 2 : o.FillWeight;
+		var gap = o.HachureGap < 0 ? o.StrokeWidth * 4 : o.HachureGap;
+		return weight > 0 && weight >= gap;
+	}
+
+	/// <summary>Whether a normalized path has one move, so points-on-path gives it one set of points.</summary>
+	private static bool SingleSubpath(List<PathSegment> normalized)
+	{
+		var moves = 0;
+		foreach (var segment in normalized)
+		{
+			if (segment.Key == 'M')
+			{
+				moves++;
+			}
+		}
+
+		return moves == 1 && normalized[0].Key == 'M';
+	}
 
 	/// <summary><c>_mergedShape</c>: the ops without each move but the first.</summary>
 	private static List<RoughOp> MergedShape(List<RoughOp> input)
