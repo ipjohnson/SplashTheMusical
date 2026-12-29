@@ -93,10 +93,20 @@ for (const m of metrics) {
 }
 say('')
 
-// Controlled pairs: from what size the clean drawing is chosen.
+// Controlled pairs: from what size the clean drawing is chosen. The size that counts is the size as shown: the flaw's
+// px in the drawing times the scale the page showed the pair at, which each pick records.
 const controlled = picks.filter(p => p.kind === 'controlled')
 if (controlled.length) {
-	say('## At what size a flaw starts to matter', '', 'A controlled pair is one drawing against a copy with one flaw added. "Clean chosen" counts the picks of the drawing without the flaw, "flawed chosen" the picks of the copy, and the rest saw no difference. A flaw matters from the smallest size where the clean drawing is chosen on more than half of the pairs with the whole interval above 50%.', '', '| Flaw | Size | Amount | Pairs | Clean chosen | Flawed chosen | No difference | Interval of clean |', '|---|---|---|---|---|---|---|---|')
+	const Least = 0.9
+	const flawOf = p => p.a.flaws?.[0] ?? p.b.flaws?.[0]
+	const scaleOf = p => p.shown?.scale ?? null
+	const px = v => Math.round(v * 10) / 10
+	const span = list => list.length ? (px(Math.min(...list)) === px(Math.max(...list)) ? `${px(list[0])}` : `${px(Math.min(...list))} to ${px(Math.max(...list))}`) : 'not recorded'
+	say('## At what size a flaw starts to matter', '', 'A controlled pair is one drawing against a copy with one flaw added. "Clean chosen" counts the picks of the drawing without the flaw, "flawed chosen" the picks of the copy, and the rest saw no difference. "In the drawing" is the flaw\'s size in the drawing\'s px, and "as shown" is that size times the scale the page showed the pair at, so it is what was on the screen. A flaw matters from the smallest size where the clean drawing is chosen on more than half of the pairs with the whole interval above 50%.', '')
+	const unscaled = controlled.filter(p => scaleOf(p) === null).length, small = controlled.filter(p => scaleOf(p) !== null && scaleOf(p) < Least).length
+	if (unscaled) say(`${unscaled} of these picks record no shown scale, so their size as shown is not known.`, '')
+	if (small) say(`${small} of these picks were shown under ${Least} of full size, in a window smaller than the round was built for. Their flaws were smaller on the screen than their size says.`, '')
+	say('| Flaw | Size | Amount | In the drawing, px | As shown, px | Pairs | Clean chosen | Flawed chosen | No difference | Interval of clean |', '|---|---|---|---|---|---|---|---|---|---|')
 	const names = [...new Set(controlled.map(p => p.perturbation))].sort()
 	const from = []
 	for (const name of names) {
@@ -107,10 +117,11 @@ if (controlled.length) {
 			const flawedSide = p => (p.a.flaws ?? []).length ? 'a' : 'b'
 			const clean = set.filter(p => p.pick !== 'same' && p.pick !== flawedSide(p)).length
 			const flawed = set.filter(p => p.pick === flawedSide(p)).length
-			const amount = (set[0].a.flaws?.[0] ?? set[0].b.flaws?.[0])?.amount
-			say(`| ${name} | ${size} | ${amount} | ${set.length} | ${clean} | ${flawed} | ${set.length - clean - flawed} | ${range(clean, set.length)}${set.length < 8 ? ' not enough picks' : ''} |`)
+			const drawn = set.map(p => flawOf(p)?.px).filter(v => v != null)
+			const shown = set.filter(p => flawOf(p)?.px != null && scaleOf(p) !== null).map(p => flawOf(p).px * scaleOf(p))
+			say(`| ${name} | ${size} | ${flawOf(set[0])?.amount} | ${span(drawn)} | ${span(shown)} | ${set.length} | ${clean} | ${flawed} | ${set.length - clean - flawed} | ${range(clean, set.length)}${set.length < 8 ? ' not enough picks' : ''} |`)
 			const lo = Number(range(clean, set.length).split('-')[0])
-			if (starts === null && lo > 50 && set.length >= 8) starts = size
+			if (starts === null && lo > 50 && set.length >= 8) starts = `${size}, ${shown.length ? `${span(shown)} px as shown` : 'shown size not recorded'}`
 		}
 		from.push(`${name}: ${starts ? `matters from ${starts}` : 'no size is settled yet'}`)
 	}

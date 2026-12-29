@@ -664,12 +664,16 @@ run = "node research/cli/measure.mjs"
 description = "Write the pick page of a round, one HTML file of blind pairs, to .artifacts/research/pick-page"
 run = "node research/cli/pick-page.mjs"
 
+[tasks.research-sheet]
+description = "Draw a round's controlled pairs, unflawed beside flawed at the size the pick page shows them, to .artifacts/research/pick-page"
+run = "node research/cli/contact-sheet.mjs"
+
 [tasks.research-analyse]
 description = "Say what picks files tell about each metric. With no file, the owner's committed picks in research/picks"
 run = "node research/cli/analyse.mjs"
 
 [tasks.research-test]
-description = "Test research/: each metric, fault and perturbation on hand-made drawings"
+description = "Test research/: each metric, fault and perturbation on hand-made drawings, and the pairs of a round where the corpus is drawn"
 run = "node --test research/test/*.test.mjs"
 
 [tasks.research-corpus]

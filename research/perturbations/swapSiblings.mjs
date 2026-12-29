@@ -1,14 +1,15 @@
 // Puts siblings out of the order the source declares. The siblings are leaves of one parent drawn in declared order:
 // small swaps two neighbours, medium swaps two with one between them, and large swaps the first and the last of four
-// or more. A swapped node takes the other's place across the flow, and its line follows it. The two lines also
-// swap their ends at the parent, so that they do not cross each other, and a swap that changes the count of
-// crossings is not used: the pair is to show order alone.
+// or more. A swapped node takes the other's place across the flow, and the two lines exchange their routes and their
+// labels' places, so every line is one the engine drew and no crossing is added. A line's end then moves along the
+// flow to its new node's side, where the two nodes differ in size.
 import { derive } from '../lib/facts.mjs'
 import { boxGap } from '../lib/geometry.mjs'
-import { crossingsOf } from '../metrics/crossings.mjs'
-import { clone, moveEnd, moveNode, seal } from '../lib/perturb.mjs'
+import { centre } from '../lib/geometry.mjs'
+import { clone, moveEnd, moveLabel, placeNode, seal } from '../lib/perturb.mjs'
 
 const Apart = { small: 1, medium: 2, large: 3 }
+const Even = 1
 
 export default {
 	name: 'swapSiblings',
@@ -32,17 +33,36 @@ export default {
 			}
 		}
 		for (const [a, b] of rng.shuffle(places)) {
+			// Two nodes of one size exchange places and nothing else moves: unequal ones would leave uneven gaps.
+			if (Math.abs(f.nodes[a].box.w - f.nodes[b].box.w) > Even || Math.abs(f.nodes[a].box.h - f.nodes[b].box.h) > Even) continue
 			const out = clone(f)
 			const gap = d.centres[b][d.cross] - d.centres[a][d.cross]
-			moveNode(out, a, d.cross === 0 ? gap : 0, d.cross === 0 ? 0 : gap)
-			moveNode(out, b, d.cross === 0 ? -gap : 0, d.cross === 0 ? 0 : -gap)
 			const ea = out.edges.find(e => e.from === a || e.to === a), eb = out.edges.find(e => e.from === b || e.to === b)
-			const far = (e, leaf) => e.from === leaf ? e.pts.length - 1 : 0
-			const pa = ea.pts[far(ea, a)], pb = eb.pts[far(eb, b)]
-			moveEnd(out, ea, far(ea, a) === 0 ? 0 : 1, [pb[0] - pa[0], pb[1] - pa[1]], d.axis)
-			moveEnd(out, eb, far(eb, b) === 0 ? 0 : 1, [pa[0] - pb[0], pa[1] - pb[1]], d.axis)
+			// A label goes with its line, so the two lines carry a label each or none.
+			if ((ea.label === null) !== (eb.label === null)) continue
+			const sides = [a, b].map(k => [out.nodes[k].box[d.axis ? 'y' : 'x'], out.nodes[k].box[d.axis ? 'y' : 'x'] + out.nodes[k].box[d.axis ? 'h' : 'w']])
+			placeNode(out, a, d.cross === 0 ? gap : 0, d.cross === 0 ? 0 : gap)
+			placeNode(out, b, d.cross === 0 ? -gap : 0, d.cross === 0 ? 0 : -gap)
+			const sameWay = (ea.to === a) === (eb.to === b)
+			const [pa, pb] = [ea.pts, eb.pts]
+			ea.pts = sameWay ? pb : [...pb].reverse()
+			eb.pts = sameWay ? pa : [...pa].reverse()
+			if (ea.label !== null) {
+				const ca = centre(out.labels[ea.label].box), cb = centre(out.labels[eb.label].box)
+				moveLabel(out, ea.label, cb[0] - ca[0], cb[1] - ca[1])
+				moveLabel(out, eb.label, ca[0] - cb[0], ca[1] - cb[1])
+			}
+			// Each line now ends where the other node's side was, and goes on or stops short to reach its own node's side.
+			let reached = true
+			for (const [e, leaf, mine, other] of [[ea, a, sides[0], sides[1]], [eb, b, sides[1], sides[0]]]) {
+				const which = e.to === leaf ? 1 : 0
+				const end = e.pts[which ? e.pts.length - 1 : 0][d.axis]
+				const by = Math.abs(end - other[0]) <= Math.abs(end - other[1]) ? mine[0] - other[0] : mine[1] - other[1]
+				if (Math.abs(by) > 0.01) reached = moveEnd(out, e, which, d.axis ? [0, by] : [by, 0]) && reached
+			}
+			if (!reached) continue
 			const clear = [a, b].every(k => out.nodes.every((n, i) => i === k || boxGap(n.box, out.nodes[k].box) >= 8))
-			if (clear && crossingsOf(out, derive(out)).length === crossingsOf(f, d).length) return seal(out, { perturbation: 'swapSiblings', size, amount: Apart[size], node: a, other: b, at: d.centres[a] })
+			if (clear) return seal(out, { perturbation: 'swapSiblings', size, amount: Apart[size], px: Math.abs(gap), node: a, other: b, at: d.centres[a] })
 		}
 		return null
 	},

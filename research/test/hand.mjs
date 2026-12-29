@@ -26,6 +26,19 @@ export function hand({ nodes, edges, groups = [], direction = 'TB', declared, ca
 	return finish(raw, { caseId: 'hand/made', type: 'flowchart', entrant: 'hand', entrantVersion: '0', declared: declared ?? { direction, nodes: nodes.map(n => n[0]), groups: [], parents: {}, edges: edges.map(([from, to]) => ({ from, to })) } })
 }
 
+// A right-angled line from one point down to `level`, across and down to the other, with corners of radius r drawn
+// as an engine's path is read: a few points on each quarter circle.
+export function bent(x1, y1, x2, y2, level, r = 6) {
+	const way = Math.sign(x2 - x1)
+	const arc = (cx, cy, from, to) => [0, 1, 2, 3, 4].map(i => {
+		const a = (from + (to - from) * i / 4) * Math.PI / 180
+		return [cx + r * Math.cos(a), cy + r * Math.sin(a)]
+	})
+	const first = way > 0 ? arc(x1 + r, level - r, 180, 90) : arc(x1 - r, level - r, 0, 90)
+	const second = way > 0 ? arc(x2 - r, level + r, 270, 360) : arc(x2 + r, level + r, 270, 180)
+	return [[x1, y1], ...first, ...second, [x2, y2]]
+}
+
 // A root centred over three leaves 150 apart, with a label on the middle of the edge to the middle leaf.
 export const tree = (change = {}) => hand({
 	nodes: [['root', 300, 60], ['a', 150, 260], ['b', 300, 260], ['c', 450, 260]],

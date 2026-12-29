@@ -39,8 +39,9 @@ none of it is committed.
 mise run research-draw       # draw every case with every entrant, and read each drawing's facts
 mise run research-measure    # the report: faults and metrics per case and entrant, marked on the drawings
 mise run research-picks      # the pick page: one HTML file of blind pairs, which needs no server
+mise run research-sheet      # a round's controlled pairs as pictures, unflawed beside flawed, to look at
 mise run research-analyse    # what picks files say about each metric
-mise run research-test       # the unit tests
+mise run research-test       # the tests: hand-made drawings, and the pairs of a round where the corpus is drawn
 mise run research-corpus     # rewrite research/corpus from corpus/
 ```
 
@@ -51,33 +52,62 @@ and a release build of `stm`. Options go after `--`:
 |---|---|---|
 | `node research/cli/draw.mjs` | `--cases words` limits the run to cases whose id holds a word, `--entrants names`, `--jobs n` pages in parallel (the cores less one, at most 8), `--fresh` draws again instead of reading the SVG it has | `svg/<entrant>/<case>.svg`, `facts/<entrant>/<case>.json`, `draw.tsv`, `extract-check.md` |
 | `node research/cli/measure.mjs` | `--cases`, `--entrants`, `--held-out` to include the held-out part | `report/index.html`, `report/cases/<case>.html`, `report/report.md`, `values.tsv`, `faults.tsv` |
-| `node research/cli/pick-page.mjs` | `--round name`, `--seed text`, `--per-cell n` pairs per flaw and size (4), `--trades n` (8), `--naturals n` (20), `--out file`, `--held-out` | `pick-page/<round>.html`, `rounds/<round>.json` |
+| `node research/cli/pick-page.mjs` | `--round name`, `--seed text`, `--per-cell n` pairs per flaw and size (8), `--naturals n` (12), `--trades n` (0), `--window 1440x900`, `--out file`, `--held-out` | `pick-page/<round>.html`, `rounds/<round>.json` |
+| `node research/cli/contact-sheet.mjs` | `--round name`, `--kind controlled`, `--only p001,p002`, `--tall px` per sheet, `--no-ring` | `pick-page/contact-<round>.html`, `pick-page/contact-<round>/sheet-NN.png` and `sheets.txt` |
 | `node research/cli/analyse.mjs [picks.json...]` | `--out file`. With no file it reads `research/picks` | `analysis/analysis.md` |
 | `node research/cli/simulate.mjs <round.json>` | `--judge jogs=4,offCentre=1`, `--noise n`, `--seed text` | `simulated/SIMULATED-picks-<round>.json` |
-| `node research/cli/check-page.mjs <page.html>` | `--shots n` screenshots of the first pairs | `simulated/SCRIPTED-picks-*.json`, `pick-page/shots` |
+| `node research/cli/check-page.mjs <page.html>` | `--shots n` screenshots of the first pairs. It fails when a drawing does not fit its frame or a pick records a scale under its kind's least | `simulated/SCRIPTED-picks-*.json`, `pick-page/shots` |
 
 ### A pick round
 
 1. `mise run research-draw`, then `mise run research-picks -- --round round-1`.
-2. Open `.artifacts/research/pick-page/round-1.html` in a browser. <kbd>A</kbd> or <kbd>←</kbd> picks the left
-   drawing, <kbd>B</kbd> or <kbd>→</kbd> the right, <kbd>S</kbd> or space says no difference, <kbd>U</kbd> goes back
-   one, and <kbd>D</kbd> downloads the picks as JSON. The page keeps its place in the browser's local storage.
+2. Open `.artifacts/research/pick-page/round-1.html` in a browser window of 1440 by 900 px or more. <kbd>A</kbd>
+   picks the drawing marked A and <kbd>B</kbd> the one marked B, <kbd>←</kbd> or <kbd>↑</kbd> picks A and
+   <kbd>→</kbd> or <kbd>↓</kbd> picks B, <kbd>S</kbd> or space says no difference, <kbd>U</kbd> goes back one, and
+   <kbd>D</kbd> downloads the picks as JSON. The page keeps its place in the browser's local storage.
 3. `mise run research-analyse -- picks-round-1-*.json`. Commit a picks file under `research/picks` to keep it as
    evidence.
 
-A round holds about 90 pairs:
+A round of the default size holds about 140 pairs:
 
-- **Controlled pairs**: one drawing against a copy with one flaw added at a small, medium or large size. They show
-  whether a flaw matters and from what size.
-- **Trade pairs**: one drawing with a different medium flaw on each side.
-- **Natural pairs**: two entrants' drawings of one case, first those on which the first-round metrics disagree.
-  Drawings with the same hash are never paired.
+- **Controlled pairs**: one drawing against a copy with one flaw added at a small, medium or large size, 8 pairs of
+  each flaw at each size. They show whether a flaw matters and from what size. A flaw at a size that the bases
+  cannot fill with 8 pairs is left out of the round, and `pick-page.mjs` names it. Jogs and the two label flaws are
+  filled first.
+- **Natural pairs**: 12 pairs of two entrants' drawings of one case, first those on which the first-round metrics
+  disagree. Drawings with the same hash are never paired.
 - **Repeats**: one pair in ten again, with the sides swapped, in the last third. They measure how often the
   person agrees with themselves, which is the most any metric can agree with them.
+- **Trade pairs**, one drawing with a different medium flaw on each side, only with `--trades n`. A round that is
+  to settle sizes has none.
 
 Both sides of every pair are drawn from facts by `lib/plain.mjs` in one neutral style, so no pair shows whose
 drawing it is by its colours, fonts or arrowheads. Curved against right-angled lines still show, because routing is
-part of the layout. Bases are drawings with no fault, at most 25 edges and at most 1,600 px on a side.
+part of the layout.
+
+**The size on the screen.** A flaw of 3 px says nothing when the page shows it at 2 px. `lib/shown.mjs` holds the
+page's layout: it puts the two sides beside each other or one above the other, whichever shows the pair larger,
+and never larger than full size. A round is built for a window of 1440 by 900 px. A controlled or trade pair is
+used only when that window shows it at 0.9 of full size or more, and a natural pair at 0.7 or more. Bases are
+drawings with no fault and at most 25 edges that pass that rule. The page sizes each pair for its own window,
+records the scale, the layout and the window with each pick, and says so in its header when the window shows a
+pair smaller than the round planned. `analyse.mjs` gives each flaw's size in px as shown.
+
+**The flawed side.** A flaw changes facts, and the changed drawing must be one an engine could have drawn, or the
+pick is about a broken line and not about the flaw. `lib/route.mjs` reads a right-angled line as a skeleton of runs
+and rounded corners. A moved line end keeps the line right-angled: the run before it grows, shrinks or turns
+round, a straight line gets a step level with its neighbours' steps, and a new corner is a quarter circle of the
+drawing's own middle radius, made smaller where a run is too short for it. A narrow step is then about as long as
+it is wide, as the narrow steps of mermaid 12 and 13 are. A drawing with no right-angled corner has no place for
+such a move. A line that was already curved or slanted leans, by at most a quarter of its length, and a line
+between the two, such as a straight run that ends in a curve or a hop, is not moved at all. `swapSiblings` exchanges two nodes of one size and their two
+lines whole.
+
+A flawed copy is also refused when it adds a fault, a crossing, a jog that is not its own flaw, a line close
+beside another or on top of one, or a line under a label's white box, so that a pair shows one flaw. A jog keeps 14 px from every
+other line and keeps its line's end on the node's outline, and a slid label keeps to one straight piece of its own
+line, clear of arrowheads and other lines. `test/round.test.mjs` holds every controlled pair of the built round to
+the rules on lines, and `mise run research-sheet` draws the pairs to look at.
 
 The first round's metrics are `jogs`, `labelOffMiddle`, `labelOffLine`, `offCentre` and `siblingOrder`: the ones
 whose file sets `firstRound`.
@@ -157,23 +187,27 @@ Chromium, and `lib/facts.mjs` finishes it.
 | `hash` | SHA-256 of the geometry and texts to a tenth of a px, relative to the canvas. It names nothing of who drew it, so two entrants' identical drawings have one hash |
 
 A line that stops within 16 px of a node, an arrowhead's length, ends at that node and is carried on to its
-outline. A text's box is its ink. A drawing that is not a graph has `texts` and `canvas`, and the fault rules for
+outline. An end that carries a marker may stop 24 px short: a class diagram's line stops 16 to 20 px from the class
+and its marker fills the gap. A text's box is its ink. A drawing that is not a graph has `texts` and `canvas`, and the fault rules for
 texts apply to it.
 
 ### Picks
 
 ```json
-{ "page": "stm-research-picks", "version": 1, "round": "round-1", "judge": "person",
+{ "page": "stm-research-picks", "version": 2, "round": "round-1", "judge": "person",
   "picks": [{ "pair": "p007", "kind": "controlled", "case": "flowchart/...", "perturbation": "jog", "size": "medium",
     "repeatOf": null, "pick": "a", "ms": 4210,
+    "shown": { "scale": 0.94, "layout": "side", "window": [1440, 900] },
     "a": { "hash": "...", "origin": "base:stm", "flaws": [], "faults": 0, "values": { "jogs": 0 } },
-    "b": { "hash": "...", "origin": "flawed:stm", "flaws": [{ "perturbation": "jog", "size": "medium", "amount": 7 }], "values": { "jogs": 0.2 } } }] }
+    "b": { "hash": "...", "origin": "flawed:stm", "flaws": [{ "perturbation": "jog", "size": "medium", "amount": 7, "px": 7 }], "values": { "jogs": 0.2 } } }] }
 ```
 
 A pick names both drawings by hash, so it stays valid when an engine changes. Each side also records its metric
 values at the time. `analyse.mjs` measures a side again when `.artifacts/research/drawings/<hash>.json` holds its
-facts, which `pick-page.mjs` writes, and otherwise reads the recorded values. `blindOnStyle: false` marks a pick
-whose sides were not drawn in one style.
+facts, which `pick-page.mjs` writes, and otherwise reads the recorded values. `shown` is the scale the page showed
+the pair at, with its layout, `side` or `stack`, and the window. A flaw's `amount` is in its own unit and its `px`
+is its size in the drawing, so `px` times `shown.scale` is its size on the screen. `blindOnStyle: false` marks a
+pick whose sides were not drawn in one style.
 
 ### The owner's earlier picks
 
@@ -264,17 +298,26 @@ counts at the top of `cli/select-corpus.mjs`.
 
 Add `perturbations/<name>.mjs` with `name`, `metric` (the metric it is meant to move), `amount(size)` and
 `apply(f, size, rng)`, which returns changed facts or null when the drawing has no place for it. Use `clone`,
-`moveNode`, `moveLabel` and `seal` of `lib/perturb.mjs`: a moved node moves its line ends with it, and a
-right-angled route stays right-angled. Keep the sizes near what engines produce, and under any fault's threshold.
+`moveNode`, `moveEnd`, `moveLabel` and `seal` of `lib/perturb.mjs`. `moveNode` and `moveEnd` keep a right-angled
+line right-angled and answer false when they cannot, and the perturbation then tries another place. Give the flaw
+its size in the drawing's px as `px` in what it passes to `seal`. Keep the sizes near what engines produce, and
+under any fault's threshold.
+
 Add its allowed side effects to `test/perturbations.test.mjs`, which checks on a hand-made drawing that each size
-moves its own metric, adds no fault and moves no metric outside that list. `pick-page.mjs` prints what each flaw
-moved on the round's real drawings.
+moves its own metric, adds no fault, moves no metric outside that list, and leaves no slanted line and no square
+corner. `test/round.test.mjs` checks the same of every controlled pair of the built round, and that every pair
+meets its least scale. `pick-page.mjs` prints what each flaw moved on the round's real drawings.
 
 ## What is not here yet
 
 - Layout metrics for types that are not graphs: pie, radar, git, gantt, sequence and the rest have fault rules for
   texts only. `graph: false` facts keep `texts` and `canvas`, and a metric for label-to-mark distance would read
   `texts` and need the marks added to `readDrawing`.
+- `swapSiblings` at its medium and large sizes. The working part gives 4 and 0 pairs of same-sized siblings that
+  show at 0.9, so round 1 has its small size only. A swap also shows only in the names, so it can be judged only
+  where the names carry an order.
+- A soft corner as STM draws it. A new corner on an STM drawing is a quarter circle of the radius of STM's corners,
+  and STM's own narrow steps are longer than they are wide.
 - An entrant for a past STM release. `lib/stm-command.mjs` takes the path of any `stm`, and no release was run.
 - A fit of weights. The analysis counts and gives intervals, and fits nothing, on purpose: the published work warns
   to fit few weights and to retest with new picks after each change.

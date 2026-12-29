@@ -28,10 +28,10 @@ export default {
 				}
 			}
 		}
-		if (!places.length) return null
-		const p = rng.pick(places)
-		const out = clone(f)
-		moveNode(out, p.node, d.cross === 0 ? p.by : 0, d.cross === 0 ? 0 : p.by)
-		return seal(out, { perturbation: 'offCentre', size, amount: Units[size], node: p.node, at: d.centres[p.node] })
+		for (const p of rng.shuffle(places)) {
+			const out = clone(f)
+			if (moveNode(out, p.node, d.cross === 0 ? p.by : 0, d.cross === 0 ? 0 : p.by)) return seal(out, { perturbation: 'offCentre', size, amount: Units[size], px: Math.abs(p.by), node: p.node, at: d.centres[p.node] })
+		}
+		return null
 	},
 }

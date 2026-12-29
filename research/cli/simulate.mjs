@@ -20,7 +20,7 @@ const gauss = () => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI *
 const score = side => Object.entries(weights).reduce((s, [k, w]) => s + w * (side.values[k] ?? 0), 0)
 const picks = round.trials.map((t, i) => {
 	const gap = score(t.a) - score(t.b) + noise * gauss()
-	return { trial: i + 1, pair: t.id, kind: t.kind, case: t.case, perturbation: t.perturbation, size: t.size, repeatOf: t.repeatOf, a: t.a, b: t.b, pick: Math.abs(gap) < 0.05 ? 'same' : gap < 0 ? 'a' : 'b', ms: 0, at: null }
+	return { trial: i + 1, pair: t.id, kind: t.kind, case: t.case, perturbation: t.perturbation, size: t.size, repeatOf: t.repeatOf, a: t.a, b: t.b, pick: Math.abs(gap) < 0.05 ? 'same' : gap < 0 ? 'a' : 'b', shown: t.shown ? { ...t.shown, window: round.window ? [round.window.w, round.window.h] : null } : undefined, ms: 0, at: null }
 })
 const file = path.join(out, 'simulated', `SIMULATED-picks-${round.round}.json`)
 fs.mkdirSync(path.dirname(file), { recursive: true })

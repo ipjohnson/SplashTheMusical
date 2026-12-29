@@ -1,6 +1,8 @@
 // Draws facts in one neutral style, so that a pair of drawings shows where things are and not who drew them:
 // one stroke, one fill, one font, one arrowhead. Looks are left out on purpose.
-import { bounds } from './facts.mjs'
+import { bounds, inkOf } from './facts.mjs'
+import { grow } from './geometry.mjs'
+import { Pad } from './shown.mjs'
 
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const n = v => Math.round(v * 10) / 10
@@ -46,7 +48,7 @@ function head(tip, from) {
 // The SVG text of facts. `marks` are { at, label, colour } spots drawn over the drawing, for the report.
 export function plain(f, { marks = [], id = '' } = {}) {
 	const b = f.graph ? bounds(f) : f.canvas
-	const pad = 14
+	const pad = Pad
 	const view = `${n(b.x - pad)} ${n(b.y - pad)} ${n(b.w + 2 * pad)} ${n(b.h + 2 * pad)}`
 	const out = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" width="${n(b.w + 2 * pad)}" height="${n(b.h + 2 * pad)}" font-family="${Font}"${id ? ` data-drawing="${id}"` : ''}>`, `<rect x="${n(b.x - pad)}" y="${n(b.y - pad)}" width="${n(b.w + 2 * pad)}" height="${n(b.h + 2 * pad)}" fill="#fff"/>`]
 	// Larger groups first, so a group inside another is drawn over it.
@@ -65,7 +67,8 @@ export function plain(f, { marks = [], id = '' } = {}) {
 		for (const t of node.texts) out.push(text(t))
 	}
 	for (const l of f.labels) {
-		out.push(`<rect x="${n(l.box.x)}" y="${n(l.box.y)}" width="${n(l.box.w)}" height="${n(l.box.h)}" fill="#fff" fill-opacity="0.85"/>`)
+		const b = grow(inkOf(l), 2)
+		out.push(`<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="#fff" fill-opacity="0.85"/>`)
 		for (const t of l.texts) out.push(text(t, '#444'))
 	}
 	if (!f.graph) for (const t of f.texts) out.push(text(t))

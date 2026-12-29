@@ -1,7 +1,8 @@
 // What the perturbations share. A perturbation takes facts and a size and returns changed facts, or null when the
 // drawing has no place for it. It changes facts, never an SVG, so both sides of a controlled pair are drawn by plain.mjs.
 import { hashOf } from './facts.mjs'
-import { centre, length } from './geometry.mjs'
+import { centre, dist, length } from './geometry.mjs'
+import { axisShare, draw, ortho, reverse, stepAt, templateOf } from './route.mjs'
 
 export const Sizes = ['small', 'medium', 'large']
 
@@ -14,100 +15,159 @@ const shiftBox = (b, dx, dy) => {
 	b.y += dy
 }
 
-// How much of a move of one end each point of a line takes, from 1 at the moved end. A right-angled route keeps its
-// shape: the run that enters the node along the flow moves whole, with its rounded corner, and the run across the flow
-// before it grows or shrinks. Any other line leans: the share falls evenly to none at the far end.
-function shares(pts, which, by, axis) {
-	const n = pts.length
-	const at = i => which === 1 ? pts[i] : pts[n - 1 - i]
-	const lean = () => {
-		const total = length(pts) || 1
-		let run = 0
-		const w = pts.map((p, i) => {
-			if (i > 0) run += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])
-			return run / total
-		})
-		return which === 1 ? w : w.map(x => 1 - x)
-	}
-	if (Math.abs(by[axis]) > 1e-9 || n < 3) return lean()
-	const cross = 1 - axis
-	// A run may be off its axis by 1 px or by one part in 16: engines smooth their corners into the runs.
-	const along = (a, b) => Math.abs(a[cross] - b[cross]) <= Math.max(1, 0.06 * Math.abs(a[axis] - b[axis]))
-	const across = (a, b) => Math.abs(a[cross] - b[cross]) >= 8 && Math.abs(a[axis] - b[axis]) <= Math.max(1, 0.06 * Math.abs(a[cross] - b[cross]))
-	let k = n - 1
-	while (k > 0 && along(at(k - 1), at(k))) k--
-	if (k === 0 || k === n - 1) return lean()
-	// Past the corner, at most 30 px of it, the run across the flow.
-	const pastCorner = from => {
-		let j = from, corner = 0
-		while (j > 0 && !across(at(j - 1), at(j)) && corner <= 30) {
-			corner += Math.hypot(at(j)[0] - at(j - 1)[0], at(j)[1] - at(j - 1)[1])
-			j--
-		}
-		return j > 0 && across(at(j - 1), at(j)) ? j : 0
-	}
-	const j = pastCorner(k)
-	if (j === 0) return lean()
-	const before = at(j)[cross] - at(j - 1)[cross], after = before + by[cross]
-	const w = pts.map((_, i) => (which === 1 ? i : n - 1 - i) >= j ? 1 : 0)
-	if (Math.sign(after) === Math.sign(before) && Math.abs(after) >= 8) return w
-	// The run across the flow turns round, so both of its corners are drawn square: a rounded corner would bulge the wrong way.
-	if (Math.abs(after) < 8) return lean()
-	let m = j - 1, corner = 0
-	while (m > 0 && !along(at(m - 1), at(m)) && corner <= 30) {
-		corner += Math.hypot(at(m)[0] - at(m - 1)[0], at(m)[1] - at(m - 1)[1])
-		m--
-	}
-	if (m === 0 && !(n > 1 && along(at(0), at(1)))) return lean()
-	const level = at(j)[axis]
-	const corner1 = [], corner2 = []
-	corner1[axis] = level
-	corner1[cross] = at(m)[cross]
-	corner2[axis] = level
-	corner2[cross] = at(k)[cross] + by[cross]
-	const far = Array.from({ length: m + 1 }, (_, i) => at(i))
-	const near = Array.from({ length: n - k }, (_, i) => [at(k + i)[0] + by[0], at(k + i)[1] + by[1]])
-	const route = [...far, corner1, corner2, ...near]
-	w.route = which === 1 ? route : route.reverse()
-	return w
+// A curved or slanted line leans when one end moves: each point takes a share of the move, from all of it at the moved
+// end evenly down to none at the far end.
+function lean(pts, which) {
+	const total = length(pts) || 1
+	let run = 0
+	const w = pts.map((p, i) => {
+		if (i > 0) run += dist(p, pts[i - 1])
+		return run / total
+	})
+	return which === 1 ? w : w.map(x => 1 - x)
 }
 
-// Moves one end of a line, and its label by the share of the point of the line nearest to it.
-export function moveEnd(f, e, which, by, axis) {
-	const w = shares(e.pts, which, by, axis)
+// The segment of a line nearest to a point, and how far along it.
+function locate(pts, c) {
+	let best = Infinity, k = 0, t = 0
+	for (let i = 1; i < pts.length; i++) {
+		const a = pts[i - 1], b = pts[i]
+		const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+		const s = l2 > 0 ? Math.min(1, Math.max(0, ((c[0] - a[0]) * (b[0] - a[0]) + (c[1] - a[1]) * (b[1] - a[1])) / l2)) : 0
+		const d = Math.hypot(c[0] - a[0] - s * (b[0] - a[0]), c[1] - a[1] - s * (b[1] - a[1]))
+		if (d < best) {
+			best = d
+			k = i - 1
+			t = s
+		}
+	}
+	return { k, t }
+}
+
+// Where the lines that share a node with a line run across it: a new step is drawn level with its neighbours' steps.
+function levels(f, e, o) {
+	const out = []
+	for (const g of f.edges) {
+		if (g === e || g.invisible || ![g.from, g.to].some(k => k !== null && (k === e.from || k === e.to))) continue
+		const sk = ortho(g.pts)
+		if (!sk) continue
+		for (let i = 1; i + 2 < sk.verts.length; i++) if (Math.abs(sk.verts[i][o] - sk.verts[i + 1][o]) < 0.01 && !sk.shapes[i].step) out.push(sk.verts[i][o])
+	}
+	return out
+}
+
+// Moves the last vertex of a right-angled line's skeleton. The part of the move along the last run makes the run
+// longer or shorter. The part across it moves the whole run, and the run before it grows, shrinks or turns round. A
+// line of one run gets a step. The answer is null when the line has no room for it.
+function shiftEnd(sk, by, { template, label, steps }) {
+	let { verts, shapes } = { verts: sk.verts.map(p => [...p]), shapes: [...sk.shapes] }
+	const m = verts.length - 1
+	const a = verts[m - 1], b = verts[m]
+	const l = dist(a, b)
+	const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
+	const o = Math.abs(u[0]) > Math.abs(u[1]) ? 0 : 1
+	const par = by[0] * u[0] + by[1] * u[1]
+	const q = [by[0] - par * u[0], by[1] - par * u[1]]
+	const len = l + par
+	if (len < 6) return null
+	const at = label ? locate(verts, label.c) : null
+	const labelBy = [0, 0]
+	const add = (v, share = 1) => {
+		labelBy[0] += v[0] * share
+		labelBy[1] += v[1] * share
+	}
+	verts[m] = [b[0] + par * u[0], b[1] + par * u[1]]
+	if (at?.k === m - 1) add([par * u[0], par * u[1]], at.t)
+	if (Math.hypot(q[0], q[1]) < 0.01) return { verts, shapes, labelBy }
+	if (m === 1) {
+		if (!template) return null
+		const radius = Math.max(template.ra, template.rb)
+		const margin = Math.min(radius + 1, len / 2)
+		// The step stays clear of the line's label.
+		let span = null
+		const s = label ? (label.c[0] - a[0]) * u[0] + (label.c[1] - a[1]) * u[1] : 0
+		if (label) {
+			const half = (o === 0 ? label.box.w : label.box.h) / 2 + radius + 3
+			span = [s - half, s + half]
+		}
+		const fits = d => d >= margin - 1e-6 && d <= len - margin + 1e-6 && (!span || d <= span[0] || d >= span[1])
+		const options = [...steps.map(v => (v - a[o]) * u[o]), len / 2, ...(span ?? [])].filter(fits)
+		if (!options.length) return null
+		;({ verts, shapes } = stepAt({ verts, shapes }, options[0], q))
+		if (label && s > options[0]) add(q)
+		return { verts, shapes, labelBy }
+	}
+	verts[m] = [verts[m][0] + q[0], verts[m][1] + q[1]]
+	verts[m - 1] = [a[0] + q[0], a[1] + q[1]]
+	if (at?.k === m - 1) add(q)
+	else if (at?.k === m - 2) add(q, at.t)
+	if (dist(verts[m - 2], verts[m - 1]) < 0.5) {
+		// The run before has no length left, so its two corners go and the runs on each side of it become one.
+		if (m === 2) {
+			verts.splice(1, 1)
+			shapes.splice(1, 1)
+		} else {
+			const before = [verts[m - 2][0] - verts[m - 3][0], verts[m - 2][1] - verts[m - 3][1]]
+			if (before[0] * u[0] + before[1] * u[1] <= 0) return null
+			verts.splice(m - 2, 2)
+			shapes.splice(m - 2, 2)
+		}
+	}
+	return { verts, shapes, labelBy }
+}
+
+// Moves one end of a line, and its label with the part of the line it sits on. A right-angled line stays right-angled
+// with the corners its engine drew. A line that is neither right-angled nor mostly off the axes, such as a straight
+// run that ends in a curve, is not moved. The answer is false when the line cannot follow, and the caller then leaves
+// the place alone.
+export function moveEnd(f, e, which, by, template = templateOf(f)) {
 	const label = e.label !== null && e.label !== undefined ? f.labels[e.label] : null
-	if (label) {
-		const c = centre(label.box)
-		let best = Infinity, share = 0
-		for (let i = 1; i < e.pts.length; i++) {
-			const a = e.pts[i - 1], b = e.pts[i]
-			const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
-			const t = l2 > 0 ? Math.min(1, Math.max(0, ((c[0] - a[0]) * (b[0] - a[0]) + (c[1] - a[1]) * (b[1] - a[1])) / l2)) : 0
-			const d = Math.hypot(c[0] - a[0] - t * (b[0] - a[0]), c[1] - a[1] - t * (b[1] - a[1]))
-			if (d < best) {
-				best = d
-				share = w[i - 1] + t * (w[i] - w[i - 1])
-			}
+	const sk = ortho(e.pts)
+	if (!sk) {
+		if (axisShare(e.pts) >= 0.5) return false
+		// A curve leans well by a little. By more than a quarter of its length it arrives at its node at an angle no engine
+		// draws, or through the node's side.
+		if (Math.hypot(by[0], by[1]) > 0.25 * length(e.pts)) return false
+		const w = lean(e.pts, which)
+		if (label) {
+			const { k, t } = locate(e.pts, centre(label.box))
+			const share = w[k] + t * (w[k + 1] - w[k])
+			moveLabel(f, e.label, by[0] * share, by[1] * share)
 		}
-		moveLabel(f, e.label, by[0] * share, by[1] * share)
+		e.pts = e.pts.map((p, i) => [p[0] + by[0] * w[i], p[1] + by[1] * w[i]])
+		return true
 	}
-	e.pts = w.route ?? e.pts.map((p, i) => [p[0] + by[0] * w[i], p[1] + by[1] * w[i]])
+	const o = Math.abs(sk.verts[which ? sk.verts.length - 1 : 0][0] - sk.verts[which ? sk.verts.length - 2 : 1][0]) > 0.01 ? 0 : 1
+	const moved = shiftEnd(which === 1 ? sk : reverse(sk), by, { template, label: label && { c: centre(label.box), box: label.box }, steps: levels(f, e, o) })
+	const pts = moved && draw(moved.verts, moved.shapes, template)
+	if (!pts) return false
+	e.pts = which === 1 ? pts : pts.reverse()
+	if (label) moveLabel(f, e.label, moved.labelBy[0], moved.labelBy[1])
+	return true
 }
 
-// Moves a node with its texts, and the end of each line that ends at it. The lines keep their other ends.
-export function moveNode(f, index, dx, dy) {
+// Moves a node with its texts and leaves its lines where they are.
+export function placeNode(f, index, dx, dy) {
 	const node = f.nodes[index]
 	shiftBox(node.box, dx, dy)
 	node.outline = node.outline.map(p => [p[0] + dx, p[1] + dy])
 	for (const t of node.texts) shiftBox(t.box, dx, dy)
-	const axis = f.direction === 'LR' || f.direction === 'RL' ? 0 : 1
+}
+
+// Moves a node with its texts, and the end of each line that ends at it. The lines keep their other ends. The answer
+// is false when one of its lines cannot follow.
+export function moveNode(f, index, dx, dy) {
+	const template = templateOf(f)
+	placeNode(f, index, dx, dy)
+	let ok = true
 	for (const e of f.edges) {
 		if (e.from === index && e.to === index) {
 			e.pts = e.pts.map(p => [p[0] + dx, p[1] + dy])
 			if (e.label !== null) moveLabel(f, e.label, dx, dy)
-		} else if (e.from === index) moveEnd(f, e, 0, [dx, dy], axis)
-		else if (e.to === index) moveEnd(f, e, 1, [dx, dy], axis)
+		} else if (e.from === index) ok = moveEnd(f, e, 0, [dx, dy], template) && ok
+		else if (e.to === index) ok = moveEnd(f, e, 1, [dx, dy], template) && ok
 	}
+	return ok
 }
 
 export function moveLabel(f, index, dx, dy) {

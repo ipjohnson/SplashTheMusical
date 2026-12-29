@@ -9,6 +9,9 @@ import { MeasuredTypes, corpusDir } from './paths.mjs'
 export const Unit = 50
 // How far a line's end may stop short of a node and still end at it: an arrowhead's length and a little more.
 export const EndReach = 16
+// The same for an end that carries a marker. A class diagram's line stops 16 to 20 px short of the class, and its
+// marker of 18 px, a diamond or a triangle, fills the gap.
+export const MarkerReach = 24
 
 const nodeId = (n, svgId) => {
 	if (n.id) return n.id
@@ -40,24 +43,29 @@ export function finish(raw, { caseId, type, entrant, entrantVersion, declared = 
 		const ends = [null, null]
 		for (const which of [0, 1]) {
 			const p = which ? pts[pts.length - 1] : pts[0]
-			let best = EndReach, at = null
+			const q = which ? pts[pts.length - 2] : pts[1]
+			const d = dist(p, q)
+			const dir = d < 1e-6 ? null : [(p[0] - q[0]) / d, (p[1] - q[1]) / d]
+			const marked = (which ? e.markerEnd : e.markerStart) || e.heads.length > 0
+			let best = marked ? MarkerReach : EndReach, at = null, reach = null
 			nodes.forEach((n, i) => {
-				const d = boxDist(p, n.box)
-				if (d <= best) {
-					best = d
-					at = i
-				}
+				const gap = boxDist(p, n.box)
+				if (gap > best) return
+				best = gap
+				at = i
+				reach = dir ? rayToOutline(p, dir, n.outline) : null
 			})
 			ends[which] = at
 			if (at === null) continue
-			// An engine that stops its line an arrowhead short of the border has the line carried on to the border.
-			const q = which ? pts[pts.length - 2] : pts[1]
-			const d = dist(p, q)
-			if (d < 1e-6) continue
-			const dir = [(p[0] - q[0]) / d, (p[1] - q[1]) / d]
-			const t = rayToOutline(p, dir, nodes[at].outline)
-			if (t !== null && t > 0.5 && t <= EndReach + 4) {
-				const hit = [round2(p[0] + dir[0] * t), round2(p[1] + dir[1] * t)]
+			// An engine that stops its line an arrowhead short of the border has the line carried on to the border: along
+			// the line where that meets the node, and otherwise straight to the node's box.
+			const limit = (best > EndReach ? MarkerReach : EndReach) + 4
+			if (reach !== null && reach > 0.5 && reach <= limit) {
+				const hit = [round2(p[0] + dir[0] * reach), round2(p[1] + dir[1] * reach)]
+				pts = which ? [...pts, hit] : [hit, ...pts]
+			} else if (best > EndReach) {
+				const b = nodes[at].box
+				const hit = [round2(Math.min(b.x + b.w, Math.max(b.x, p[0]))), round2(Math.min(b.y + b.h, Math.max(b.y, p[1])))]
 				pts = which ? [...pts, hit] : [hit, ...pts]
 			}
 		}
@@ -155,3 +163,11 @@ export function derive(f) {
 }
 
 export const bounds = f => boxOf([...f.nodes.flatMap(n => n.outline), ...f.edges.flatMap(e => e.pts), ...f.groups.flatMap(g => [[g.box.x, g.box.y], [g.box.x + g.box.w, g.box.y + g.box.h]]), ...f.labels.flatMap(l => [[l.box.x, l.box.y], [l.box.x + l.box.w, l.box.y + l.box.h]])])
+
+// The box of a label's text, which is narrower than the label's own box where an engine pads it or wraps its text.
+// plain.mjs draws the white behind a label over this box, so it is what hides a line.
+export function inkOf(l) {
+	if (!l.texts.length) return l.box
+	const x = Math.min(...l.texts.map(t => t.box.x)), y = Math.min(...l.texts.map(t => t.box.y))
+	return { x, y, w: Math.max(...l.texts.map(t => t.box.x + t.box.w)) - x, h: Math.max(...l.texts.map(t => t.box.y + t.box.h)) - y }
+}
