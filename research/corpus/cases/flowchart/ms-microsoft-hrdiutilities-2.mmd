@@ -1,0 +1,28 @@
+flowchart TD
+  Start[Start: Fabric access onboarding request] --> Inputs[Collect catalog, owners, group, workspace, and role inputs]
+  Inputs --> Identity[Check sign-in and resolve named owners to exact Entra users]
+  Identity --> Catalog{Entitlement catalog exists?}
+  Catalog -- No --> CatalogInputs{Catalog request details complete?}
+  CatalogInputs -- No --> RequestDetails[Request missing catalog details]
+  RequestDetails --> CatalogInputs
+  CatalogInputs -- Yes --> ConfirmEmail[Show recipient and exact catalog request email]
+  ConfirmEmail --> Approved{User explicitly approves sending?}
+  Approved -- No --> Blocked[Stop: catalog creation is required]
+  Approved -- Yes --> SendEmail[Send catalog creation request]
+  SendEmail --> Blocked
+  Catalog -- Yes --> Group{Security group exists?}
+  Group -- No --> CreateGroup[Create Entra security group and assign owners]
+  Group -- Yes --> VerifyOwners[Verify requested owners]
+  CreateGroup --> VerifyOwners
+  VerifyOwners --> Register[Register group as an entitlement catalog resource]
+  Register --> Package{Access package exists?}
+  Package -- No --> CreatePackage[Create AP-group-name access package]
+  Package -- Yes --> ConfigurePackage[Verify package resource role]
+  CreatePackage --> ConfigurePackage
+  ConfigurePackage --> Policy[Configure request, approval, expiry, and access review policy]
+  Policy --> Workspace[Resolve Fabric workspace ID by exact display name]
+  Workspace --> Assignment{Group role assignment exists?}
+  Assignment -- No --> Grant[Grant requested Fabric workspace role]
+  Assignment -- Yes --> Verify[Verify persistent state]
+  Grant --> Verify
+  Verify --> Complete[Complete: report verified resources and useful audit IDs]

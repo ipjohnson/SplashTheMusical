@@ -1,0 +1,1 @@
+{"direction":"LR","nodes":["b1","c2"],"groups":["two","three"],"parents":{"b1":"two","c2":"three"},"edges":[{"from":"c2","to":"two","id":"L_three_two_0","labelled":false},{"from":"two","to":"c2","id":"L_two_c2_0","labelled":false}]}

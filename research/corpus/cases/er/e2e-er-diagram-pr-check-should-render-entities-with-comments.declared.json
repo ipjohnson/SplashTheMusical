@@ -1,0 +1,1 @@
+{"direction":"TB","nodes":["entity-AUTHOR_WITH_LONG_ENTITY_NAME-0","entity-BOOK-1"],"groups":[],"parents":{},"edges":[{"from":"entity-AUTHOR_WITH_LONG_ENTITY_NAME-0","to":"entity-BOOK-1","id":"id_entity-AUTHOR_WITH_LONG_ENTITY_NAME-0_entity-BOOK-1_0","labelled":true}]}

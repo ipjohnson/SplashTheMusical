@@ -58,6 +58,7 @@ Build output goes to `.artifacts/`.
 | The oracle's outputs and caches | [tools/oracle/README.md](tools/oracle/README.md) |
 | The ledgers of known differences | [corpus/ledger/README.md](corpus/ledger/README.md) |
 | The documentation site and playground | [site/README.md](site/README.md) |
+| The research into what makes one drawing better than another: its corpus, entrants, metrics, faults, pick page and analysis | [research/README.md](research/README.md) |
 
 ## Layout
 

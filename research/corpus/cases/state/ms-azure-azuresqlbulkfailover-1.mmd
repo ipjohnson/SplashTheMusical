@@ -1,0 +1,28 @@
+---
+  title: Runbook Entrypoint Script (bootstrap)
+---
+stateDiagram-v2
+    state "Get source URI (github branch) and target folder" as Initialize
+    State "Download and parse manifest file (get script files information)" as GetManifest
+    State "Download File to local folder" as GetFile
+    State "Add file parameters to script file object" as AddParameters
+    State "Receives ScriptProperties object (file)" as ScriptProperties
+    State "Download All Files: Loop through all files" as DownloadAllFiles {
+        [*] --> GetFile
+        GetFile --> AddParameters
+        AddParameters --> [*]
+    }
+    State "Execute All Scripts: Loop through all files" as ExecuteScripts {
+        [*] --> ExecuteScript
+        ExecuteScript --> [*]
+    }
+    State "Execute Script passing script file object" as ExecuteScript {
+        [*] --> ScriptProperties
+        ScriptProperties --> RunScript
+        RunScript --> [*]
+    }
+    [*] --> Initialize
+    Initialize --> GetManifest
+    GetManifest --> DownloadAllFiles
+    DownloadAllFiles --> ExecuteScripts
+    ExecuteScripts --> [*]

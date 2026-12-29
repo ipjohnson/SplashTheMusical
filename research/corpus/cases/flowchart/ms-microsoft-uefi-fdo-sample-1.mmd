@@ -1,0 +1,82 @@
+flowchart LR
+    %% ============ External Entities (RECTANGLE) ============
+    MFG["Manufacturing Server<br/>http://invalid.mfg.server.com<br/>(HTTP)"]
+    RV["Rendezvous Server<br/>HTTP/HTTPS"]
+    OWN["Owner Onboarding Server<br/>HTTP/HTTPS"]
+    OSIMG["HTTPS OS Image Server<br/>https://invalid.server.com<br/>(currently disabled)"]
+
+    %% ============ Processes (ROUNDED BOX) ============
+    MC("fdo-manufacturing-client.efi<br/>(DI + DIUN)")
+    LC("fdo-client.efi<br/>(TO1 + TO2 + ServiceInfo)")
+    TPM("TPM 2.0<br/>(EDK II Tpm2* FFI)")
+
+    %% ============ Data Stores (CYLINDER) ============
+    VARS[("UEFI Variables<br/>cred / OnboardingPerformed / TlsCaCertificate")]
+    ESP[("EFI System Partition<br/>\fdo_config\...")]
+    CRED[("Device Credential<br/>sign key + HMAC secret + GUID + RV info")]
+
+    %% ============ DF1: DI/DIUN (TB1) ============
+    MC -->|"DF1: DIUN Connect / DI AppStart / ProvideKey / SetHMAC"| MFG
+    MFG -->|"DF1: Accept (cert chain, key params) / SetCredentials / Done"| MC
+
+    %% ============ DF2: TPM key creation (TB3) ============
+    MC -->|"DF2: create primary/child keys (empty auth)"| TPM
+
+    %% ============ DF3: Credential persistence (TB2) ============
+    MC -->|"DF3: save_to_credential (Plain or Tpm)"| CRED
+    CRED -.->|"persisted to"| VARS
+    CRED -.->|"persisted to (uefi_filesystem)"| ESP
+
+    %% ============ DF4: TO1 (TB1) ============
+    LC -->|"DF4: HelloRV / ProveToRV"| RV
+    RV -->|"DF4: HelloRVAck / RVRedirect (signed to1d)"| LC
+
+    %% ============ DF5: TO2 (TB1) ============
+    LC -->|"DF5: HelloDevice / GetOVNextEntry / ProveDevice / ServiceInfo / Done"| OWN
+    OWN -->|"DF5: ProveOVHdr / OVNextEntry / SetupDevice / OwnerServiceInfo (reboot) / Done2"| LC
+
+    %% ============ DF6: Onboarding state + CA store (TB2) ============
+    LC -->|"DF6: read/verify HMAC, read RV info"| CRED
+    LC -->|"DF6: set OnboardingPerformed / deactivate cred / read TlsCaCertificate"| VARS
+
+    %% ============ DF7: OS image (TB1) - disabled in code ============
+    LC -.->|"DF7: HttpBootFetch (disabled)"| OSIMG
+    OSIMG -.->|"DF7: ISO image (no signature check shown)"| LC
+
+    %% ============ DF8: TPM sign/verify by client (TB3) ============
+    LC -->|"DF8: sign TO1/TO2 (ProveToRV/ProveDevice) / verify OV HMAC<br/>(TPM credential backend)"| TPM
+
+    %% ============ Trust boundaries (DASHED / SHADED box) ============
+    subgraph TB1["TB1 — Network boundary"]
+        MFG
+        RV
+        OWN
+        OSIMG
+    end
+
+    subgraph DEVICE["UEFI Boot Services Environment (device)"]
+        MC
+        LC
+        subgraph TB3["TB3 — TPM boundary"]
+            TPM
+        end
+        subgraph TB2["TB2 — Platform persistence boundary"]
+            VARS
+            ESP
+            CRED
+        end
+    end
+
+    %% ============ Trust-boundary background colors (light tints) ============
+    style TB1 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
+    style TB2 fill:#fff8e1,stroke:#f9a825,stroke-width:2px,color:#000
+    style TB3 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#000
+    style DEVICE fill:#fafafa,stroke:#9e9e9e,stroke-width:1px,color:#000
+
+    %% ============ Node styles (color encodes element type) ============
+    classDef ext fill:#f8d7da,stroke:#b02a37,color:#000;
+    classDef proc fill:#cfe2ff,stroke:#084298,color:#000;
+    classDef store fill:#fff3cd,stroke:#997404,color:#000;
+    class MFG,RV,OWN,OSIMG ext;
+    class MC,LC,TPM proc;
+    class VARS,ESP,CRED store;

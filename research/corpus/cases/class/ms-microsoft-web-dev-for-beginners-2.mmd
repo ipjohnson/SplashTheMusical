@@ -1,0 +1,36 @@
+classDiagram
+    class GameObject {
+        +x: number
+        +y: number
+        +type: string
+        +exists_somewhere()
+    }
+
+    class MovableObject {
+        +moveTo(x, y)
+        +can_move_around()
+    }
+
+    class TemporaryObject {
+        +lifespan: number
+        +has_lifespan()
+    }
+
+    class InteractiveObject {
+        +onCollision()
+        +reacts_to_stuff()
+    }
+
+    GameObject <|-- MovableObject
+    GameObject <|-- TemporaryObject
+    GameObject <|-- InteractiveObject
+
+    MovableObject <|-- Hero
+    MovableObject <|-- Enemy
+    MovableObject <|-- Bullet
+
+    TemporaryObject <|-- PowerUp
+    TemporaryObject <|-- Explosion
+
+    InteractiveObject <|-- Collectible
+    InteractiveObject <|-- Obstacle

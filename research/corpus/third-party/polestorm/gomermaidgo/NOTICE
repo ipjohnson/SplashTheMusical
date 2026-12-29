@@ -1,0 +1,13 @@
+gomermaidgo
+Copyright 2026 Michał Głębowski (https://github.com/polestorm)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It bundles the Arimo typeface (fonts/Arimo-*.ttf), copyright
+The Arimo Project Authors, distributed under the SIL Open Font License 1.1;
+the license text is in fonts/OFL-Arimo.txt.
+
+It also bundles a static cut of the Noto Emoji typeface (fonts/NotoEmoji-Regular.ttf),
+copyright Google LLC, distributed under the SIL Open Font License 1.1; the license
+text is in fonts/OFL-NotoEmoji.txt. The file is modified: variation tables and tables
+not needed for drawing outlines were removed (tools/staticfont).

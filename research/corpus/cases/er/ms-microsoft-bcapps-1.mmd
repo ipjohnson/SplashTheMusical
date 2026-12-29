@@ -1,0 +1,6 @@
+erDiagram
+    SHOP ||--o{ SYNCHRONIZATION_INFO : tracks
+    SHOP ||--o{ SHOP_LOCATION : maps
+    SHOP ||--o{ PRODUCT : contains
+    SHOP ||--o{ ORDER_HEADER : contains
+    SHOP ||..|| REGISTERED_STORE : "OAuth tokens (by URL)"

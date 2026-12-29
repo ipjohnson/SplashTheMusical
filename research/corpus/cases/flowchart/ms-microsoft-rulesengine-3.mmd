@@ -1,0 +1,18 @@
+flowchart TD
+    result["Rule result"] --> which{"IsSuccess?"}
+    which -- true --> onsuccess["Rule.Actions.OnSuccess"]
+    which -- false --> onfailure["Rule.Actions.OnFailure"]
+    onsuccess --> has{"Action defined?"}
+    onfailure --> has
+    has -- no --> none["Output is null"]
+    has -- yes --> factory["ActionFactory creates a new action instance<br/>by name (case-insensitive)"]
+    factory --> which2{"Which action?"}
+    which2 -- "OutputExpression" --> out["Evaluate Context.expression<br/>against the rule's inputs"]
+    which2 -- "EvaluateRule" --> eval["Run another rule<br/>with filtered and extra inputs"]
+    which2 -- "custom" --> custom["Your ActionBase.Run"]
+    eval --> chain["ExecuteActionWorkflowAsync<br/>target workflow and rule"]
+    chain --> result2["Target rule evaluated,<br/>its own action runs"]
+    out --> store["ActionResult: Output or Exception"]
+    custom --> store
+    result2 --> store
+    none --> store

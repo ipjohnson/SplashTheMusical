@@ -1,0 +1,1 @@
+{"direction":"TB","nodes":["root_start","State1","root_end","State2"],"groups":[],"parents":{},"edges":[{"from":"root_start","to":"State1","id":"edge0","labelled":false},{"from":"State1","to":"root_end","id":"edge1","labelled":false},{"from":"State1","to":"State2","id":"edge2","labelled":false},{"from":"State2","to":"root_end","id":"edge3","labelled":false}]}

@@ -1,0 +1,1 @@
+{"direction":"LR","nodes":["R","S","A","W","J"],"groups":[],"parents":{},"edges":[{"from":"R","to":"A","id":"L_R_A_0","labelled":true},{"from":"S","to":"A","id":"L_S_A_0","labelled":true},{"from":"A","to":"W","id":"L_A_W_0","labelled":true},{"from":"W","to":"J","id":"L_W_J_0","labelled":true},{"from":"J","to":"A","id":"L_J_A_0","labelled":true}]}

@@ -1,0 +1,33 @@
+graph TB
+    subgraph Sub1["Subscription 1 (Same Region)"]
+        direction TB
+        ASG1_Web["AsgWeb<br/>(Pod IPs from Sub1 & Sub2)"]
+        ASG1_ML["AsgML<br/>(Pod IPs from Sub1 & Sub2)"]
+        ASG1_DB["AsgDB<br/>(Pod IPs from Sub1 & Sub2)"]
+        NSG1["NSG1<br/>Rules reference ASG1s"]
+        K8s1["K8s Cluster 1<br/>(WebPods, MLPods)"]
+        NSG1 --> ASG1_Web
+        NSG1 --> ASG1_ML
+        NSG1 --> ASG1_DB
+        K8s1 -.->|Pod IPs| ASG1_Web
+        K8s1 -.->|Pod IPs| ASG1_ML
+    end
+
+    subgraph Sub2["Subscription 2 (Same Region)"]
+        direction TB
+        ASG2_Web["AsgWeb<br/>(Pod IPs from Sub1 & Sub2)"]
+        ASG2_ML["AsgML<br/>(Pod IPs from Sub1 & Sub2)"]
+        ASG2_DB["AsgDB<br/>(Pod IPs from Sub1 & Sub2)"]
+        NSG2["NSG2<br/>Rules reference ASG2s"]
+        K8s2["K8s Cluster 2<br/>(MLPods, DBPods)"]
+        NSG2 --> ASG2_Web
+        NSG2 --> ASG2_ML
+        NSG2 --> ASG2_DB
+        K8s2 -.->|Pod IPs| ASG2_ML
+        K8s2 -.->|Pod IPs| ASG2_DB
+    end
+
+    K8s1 -.->|"Cross-sub Pod IPs"| ASG2_Web
+    K8s1 -.->|"Cross-sub Pod IPs"| ASG2_ML
+    K8s2 -.->|"Cross-sub Pod IPs"| ASG1_ML
+    K8s2 -.->|"Cross-sub Pod IPs"| ASG1_DB

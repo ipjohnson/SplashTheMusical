@@ -1,0 +1,1 @@
+{"direction":"TB","nodes":["Animal","Dog","Bone","Foo","Bar"],"groups":[],"parents":{},"edges":[{"from":"Animal","to":"Dog","id":"id_Animal_Dog_1","labelled":false},{"from":"Dog","to":"Bone","id":"id_Dog_Bone_2","labelled":true},{"from":"Foo","to":"Bar","id":"id_Foo_Bar_3","labelled":false}]}

@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> Planned
+    Planned --> Sending
+    Sending --> Submitted: OperationSetId received
+    Sending --> OutcomeUnknown: HTTP result uncertain
+    Submitted --> Polling
+    OutcomeUnknown --> Reconciling
+    Reconciling --> Polling: Exact description matched
+    Reconciling --> OutcomeUnknown: Still ambiguous
+    Polling --> Completed
+    Polling --> Failed
+    Polling --> Abandoned
+    Completed --> [*]

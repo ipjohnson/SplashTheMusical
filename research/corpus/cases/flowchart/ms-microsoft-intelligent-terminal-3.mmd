@@ -1,0 +1,58 @@
+flowchart TB
+    subgraph helper["wta-helper[1..N] — app.rs: ONE ~16K-line monolith (tangled, no module boundaries)"]
+        direction LR
+        REACTOR["single event reactor<br/>App ~50 fields · AppEvent ~50-variant match"]
+        TUI["TUI / render / input / overlays"]
+        CONN["connection / auth / lifecycle"]
+        TAB["multi-tab routing<br/>owner_tab_id / window_id"]
+        AFX["autofix<br/>classify_wt_event · submit_autofix_prompt"]
+        CTX["context / prompt injection<br/>persona · planner · template"]
+        REC["delegate / recommendation<br/>RecommendationSet · cards"]
+        SESS["session mgmt view<br/>agent_sessions.rs"]
+        MOD["model pinning<br/>apply_global_acp_model → set_session_model"]
+        PERM["permission card + explicit user choice<br/>ui/permission.rs"]
+        WC["impl acp::Client: WtaClient<br/>ClientSideConnection (helper = ACP client)"]
+        TUI --- REACTOR
+        CONN --- REACTOR
+        TAB --- REACTOR
+        AFX --- REACTOR
+        CTX --- REACTOR
+        REC --- REACTOR
+        SESS --- REACTOR
+        MOD --- REACTOR
+        PERM --- REACTOR
+        REACTOR --- WC
+    end
+
+    subgraph master["wta-master (singleton) — hand-rolled N:1 multiplexer"]
+        ASC["AgentSideConnection ×N<br/>master = ACP agent (one per helper)"]
+        HH["HelperHandler (acp::Agent impl)<br/>fan-in pass-through"]
+        MAP["session_to_helper<br/>HashMap SessionId → HelperRoute"]
+        MC["MasterClient (acp::Client impl)<br/>route_for / session_notification (fan-out)"]
+        REG["session registry (authoritative)<br/>live: session/new (A) · hooks → watcher fallback (B) — history: agent session/list"]
+        HOOK["shell hooks (Class B primary)<br/>PowerShell shell-integration → session_hook"]
+        WATCH["session_watcher (Class B fallback)<br/>disk scan → status only when no hook"]
+        CSC["ClientSideConnection ×1<br/>master = ACP client → the single shared CLI"]
+    end
+
+    CLI["agent CLI (one, shared by all helpers)<br/>copilot / claude / gemini / codex"]
+
+    WC -->|"ACP/pipe: initialize, session/new, prompt"| ASC
+    ASC --> HH
+    HH -->|"verbatim forward"| CSC
+    CSC -->|"ACP/stdio"| CLI
+    CLI -->|"session_notification / request_permission / terminal/* / fs/*"| MC
+    MC -.->|"lookup owner by SessionId"| MAP
+    MC -->|"re-dispatch to owning helper"| ASC
+    HH -.->|"session/new → upsert (Class A live)"| REG
+    HOOK -.->|"upsert Class B (hook-owned)"| REG
+    WATCH -.->|"fallback status (born-bound / untracked)"| REG
+    CLI -.->|"ACP session/list → history rows (host + WSL)"| REG
+    REG -.->|"answers session/list from own registry (live + agent-listed history)"| MC
+
+    classDef proxyable fill:#ffe6cc,stroke:#d79b00,color:#000;
+    classDef plumbing fill:#dae8fc,stroke:#6c8ebf,color:#000;
+    classDef handrolled fill:#f8cecc,stroke:#b85450,color:#000;
+    class AFX,CTX,REC,SESS,MOD,PERM proxyable;
+    class TUI,CONN,TAB,REACTOR plumbing;
+    class HH,MAP,MC,REG,HOOK,WATCH,ASC,CSC handrolled;
