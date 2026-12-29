@@ -19,7 +19,7 @@ export function hand({ nodes, edges, groups = [], direction = 'TB', declared, ca
 		raw.edges.push({ id: `e${i}`, pts: line, heads: [], markerStart: false, markerEnd: true, invisible: false })
 		if (label) {
 			const lb = Array.isArray(label) ? { x: label[0] - 20, y: label[1] - 8, w: 40, h: 16 } : { x: (line[0][0] + line.at(-1)[0]) / 2 - 20, y: (line[0][1] + line.at(-1)[1]) / 2 - 8, w: 40, h: 16 }
-			raw.labels.push({ id: `e${i}`, box: lb, texts: [{ text: 'label', box: { ...lb }, size: 12 }] })
+			raw.labels.push({ id: `e${i}`, box: lb, texts: [{ text: 'label', box: { x: lb.x + 5, y: lb.y, w: 30, h: 16 }, size: 12 }] })
 		}
 	})
 	raw.texts = [...raw.nodes.flatMap(n => n.texts), ...raw.groups.flatMap(g => g.texts), ...raw.labels.flatMap(l => l.texts)]

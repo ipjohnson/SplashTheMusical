@@ -104,10 +104,18 @@ between the two, such as a straight run that ends in a curve or a hop, is not mo
 lines whole.
 
 A flawed copy is also refused when it adds a fault, a crossing, a jog that is not its own flaw, a line close
-beside another or on top of one, or a line under a label's white box, so that a pair shows one flaw. A jog keeps 14 px from every
-other line and keeps its line's end on the node's outline, and a slid label keeps to one straight piece of its own
-line, clear of arrowheads and other lines. `test/round.test.mjs` holds every controlled pair of the built round to
-the rules on lines, and `mise run research-sheet` draws the pairs to look at.
+beside another or on top of one, a line under a label's white box, or a changed line within 12 px of a node that
+is not its end, so that a pair shows one flaw. A jog keeps 14 px from every other line and keeps its line's end on
+the node's outline, and a slid label keeps to one straight piece of its own line, clear of arrowheads and other
+lines. `test/round.test.mjs` holds every controlled pair of the built round to the rules on lines, and
+`mise run research-sheet` draws the pairs to look at.
+
+**A label's gap.** The page's font is narrower than most engines' fonts, so the glyphs it draws are narrower than a
+text's box in the facts: by about 6 px on the middle label of round 1, and by up to 35 px. `glyphs` in `lib/plain.mjs` gives the box of the
+glyphs of a text of one line, from the font's widths. The white box behind a label is drawn over it, and `labelOff`
+measures its 5, 10 or 18 px from it, so that is the gap a person sees. `labelOff` moves only a label whose glyphs
+are known, and keeps every other line twice as far from the text as its own line and 10 px farther. `labelOffLine`
+measures from the text's box in the facts, so it reads a moved label's gap smaller than the page shows it.
 
 The first round's metrics are `jogs`, `labelOffMiddle`, `labelOffLine`, `offCentre` and `siblingOrder`: the ones
 whose file sets `firstRound`.
@@ -188,8 +196,9 @@ Chromium, and `lib/facts.mjs` finishes it.
 
 A line that stops within 16 px of a node, an arrowhead's length, ends at that node and is carried on to its
 outline. An end that carries a marker may stop 24 px short: a class diagram's line stops 16 to 20 px from the class
-and its marker fills the gap. A text's box is its ink. A drawing that is not a graph has `texts` and `canvas`, and the fault rules for
-texts apply to it.
+and its marker fills the gap. A text's box is the box of its content in the engine's own font, and for some
+labels it is padded. A drawing that is not a graph has `texts` and `canvas`, and the fault rules for texts apply to
+it.
 
 ### Picks
 
@@ -318,6 +327,10 @@ meets its least scale. `pick-page.mjs` prints what each flaw moved on the round'
   where the names carry an order.
 - A soft corner as STM draws it. A new corner on an STM drawing is a quarter circle of the radius of STM's corners,
   and STM's own narrow steps are longer than they are wide.
+- A text's ink in the facts. `textOf` in `lib/extract.mjs` boxes a text's content, which for some labels is a padded
+  element, and the page draws every text in its own narrower font. A pick page therefore shows a label's gap to a
+  line or a node up to some px larger than the metrics measure it. `labelOff` allows for it and the natural pairs
+  do not. The fix is to box the glyphs in the extractor and to draw each text as wide as its box.
 - An entrant for a past STM release. `lib/stm-command.mjs` takes the path of any `stm`, and no release was run.
 - A fit of weights. The analysis counts and gives intervals, and fits nothing, on purpose: the published work warns
   to fit few weights and to retest with new picks after each change.

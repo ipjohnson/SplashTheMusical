@@ -1,5 +1,5 @@
 // Builds the pairs of a pick round from the facts of the working part of the corpus.
-import { grow, inBox, lineDist, sample, seeded } from './geometry.mjs'
+import { boxDist, grow, inBox, lineDist, sample, seeded } from './geometry.mjs'
 import { inkOf } from './facts.mjs'
 import { GraphTypes, manifest } from './paths.mjs'
 import { check, metrics, perturbations, valueOf, values } from './registry.mjs'
@@ -42,11 +42,25 @@ function onTop(f, changed) {
 	return sum
 }
 
+// How near the lines of `changed` come to a node that is not their end, in px.
+function nodeGap(f, changed) {
+	let least = Infinity
+	for (const i of changed) {
+		const e = f.edges[i]
+		if (e.invisible) continue
+		const pts = sample(e.pts, 3)
+		f.nodes.forEach((n, k) => {
+			if (k !== e.from && k !== e.to) for (const p of pts) least = Math.min(least, boxDist(p, n.box))
+		})
+	}
+	return least
+}
+
 // The metrics a flaw must not make worse unless it is their own, so that a pair shows one flaw.
 const Held = ['crossings', 'closeParallel', 'closeParallelShared', 'jogs']
 
 // A perturbed copy is kept when its own metric got worse, and it adds no fault, no crossing, no jog, no line close
-// beside another or on top of another, and no line under a text.
+// beside another, on top of another or hard by a node, and no line under a text.
 function flawed(base, p, size, rng) {
 	const copy = p.apply(base, size, rng)
 	if (!copy || copy.hash === base.hash) return null
@@ -56,6 +70,8 @@ function flawed(base, p, size, rng) {
 	if (covered(copy) > covered(base)) return null
 	const changed = base.edges.map((e, i) => i).filter(i => JSON.stringify(base.edges[i].pts) !== JSON.stringify(copy.edges[i].pts))
 	if (changed.length && onTop(copy, changed) > onTop(base, changed) + 4) return null
+	// A changed line keeps 12 px from every node that is not its end, or the gap it had where that was less.
+	if (changed.length && nodeGap(copy, changed) < Math.min(12, nodeGap(base, changed)) - 0.5) return null
 	return check(copy).length > check(base).length ? null : copy
 }
 

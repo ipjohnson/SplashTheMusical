@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { cross, seeded, simplify } from '../lib/geometry.mjs'
 import { manifest } from '../lib/paths.mjs'
+import { glyphs } from '../lib/plain.mjs'
 import { signTest, wilson } from '../lib/stats.mjs'
 import { refuseHeldOut } from '../lib/store.mjs'
 import { hand, tree } from './hand.mjs'
@@ -50,4 +51,13 @@ test('the corpus: every case has its file and licence, and the held-out part ref
 	const held = cases.find(c => c.split === 'held-out').case
 	assert.throws(() => refuseHeldOut([held], 'A fit'), /held-out/)
 	refuseHeldOut([cases.find(c => c.split === 'work').case], 'A fit')
+})
+
+test('plain: the glyphs of a text of one line are narrower than a wider font\'s box and centred in it', () => {
+	// "Three" is 2.612 em in Helvetica, and the page draws a text of size 14 at 12.6 px.
+	const g = glyphs({ text: 'Three', box: { x: 100, y: 50, w: 42, h: 16 }, size: 14 })
+	assert.ok(Math.abs(g.w - 32.9) < 0.1 && Math.abs(g.x + g.w / 2 - 121) < 0.01, JSON.stringify(g))
+	assert.ok(g.y > 50 && g.y + g.h < 66, JSON.stringify(g))
+	assert.equal(glyphs({ text: 'não', box: { x: 0, y: 0, w: 30, h: 16 }, size: 14 }), null)
+	assert.equal(glyphs({ text: 'one\ntwo', box: { x: 0, y: 0, w: 30, h: 32 }, size: 14 }), null)
 })

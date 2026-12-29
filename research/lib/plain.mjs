@@ -30,12 +30,44 @@ function lines(t, size) {
 	return out
 }
 
+// Helvetica's advance widths in thousandths of an em, from the space to the tilde.
+const Widths = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+	1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+	333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584]
+const sized = t => Math.min(16, Math.max(9, t.size || 14)) * 0.9
+
 function text(t, fill = Ink) {
-	const size = Math.min(16, Math.max(9, t.size || 14)) * 0.9
+	const size = sized(t)
 	const ls = lines(t, size)
 	const cx = t.box.x + t.box.w / 2, cy = t.box.y + t.box.h / 2
 	const top = cy - (ls.length - 1) * size * 0.6
 	return ls.map((l, i) => `<text x="${n(cx)}" y="${n(top + i * size * 1.2)}" font-size="${n(size)}" fill="${fill}" text-anchor="middle" dominant-baseline="central">${esc(l)}</text>`).join('')
+}
+
+// The box that the glyphs of a text fill on the page, which is narrower than the text's box in the facts wherever the
+// engine's font is wider than this one. Null for a text of more than one line or with a character outside `Widths`.
+// The heights are this font's around a line's centre: capitals reach 0.37 em above it, the baseline is 0.36 em below
+// and a descender reaches 0.57 em below.
+export function glyphs(t) {
+	const size = sized(t), ls = lines(t, size)
+	if (ls.length !== 1) return null
+	let ems = 0
+	for (const ch of ls[0]) {
+		const code = ch.codePointAt(0)
+		if (code < 32 || code > 126) return null
+		ems += Widths[code - 32] / 1000
+	}
+	const cx = t.box.x + t.box.w / 2, cy = t.box.y + t.box.h / 2
+	const below = [...'gjpqy,;()[]{}|_'].some(ch => ls[0].includes(ch)) ? 0.57 : 0.36
+	return { x: cx - ems * size / 2, y: cy - 0.37 * size, w: ems * size, h: (0.37 + below) * size }
+}
+
+// A label's text as the page shows it: its glyphs where they are known, and the facts' box of a text where not.
+export function shownInk(l) {
+	const boxes = l.texts.map(t => glyphs(t) ?? t.box)
+	if (!boxes.length) return inkOf(l)
+	const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y))
+	return { x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y }
 }
 
 function head(tip, from) {
@@ -67,7 +99,7 @@ export function plain(f, { marks = [], id = '' } = {}) {
 		for (const t of node.texts) out.push(text(t))
 	}
 	for (const l of f.labels) {
-		const b = grow(inkOf(l), 2)
+		const b = grow(shownInk(l), 2)
 		out.push(`<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="#fff" fill-opacity="0.85"/>`)
 		for (const t of l.texts) out.push(text(t, '#444'))
 	}

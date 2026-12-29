@@ -4,8 +4,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import { boxDist, sample } from '../lib/geometry.mjs'
 import { entrants, out } from '../lib/paths.mjs'
 import { Sizes } from '../lib/perturb.mjs'
+import { glyphs } from '../lib/plain.mjs'
 import { buildRound } from '../lib/round.mjs'
 import { lineProblems, ortho, rounding } from '../lib/route.mjs'
 import { Floor, Window, shownAt, sizeOf } from '../lib/shown.mjs'
@@ -69,4 +71,20 @@ test('a flawed drawing of a round differs from its base only where its flaw says
 		if (t.perturbation === 'jog') assert.equal(lines, 1, `${t.id} changed ${lines} lines`)
 		if (t.perturbation.startsWith('label')) assert.equal(lines, 0, `${t.id} changed ${lines} lines`)
 	}
+})
+
+test('a moved label of a round is its size from its own line as the page draws it, and farther from every other line', { skip }, () => {
+	let seen = 0
+	for (const { t, copy } of pairs('controlled')) {
+		if (t.perturbation !== 'labelOff') continue
+		const flaw = copy.flaws[0], label = copy.labels[flaw.label], text = glyphs(label.texts[0])
+		assert.ok(text && label.texts.length === 1, `${t.id} moves a label whose glyphs are not known`)
+		const gap = e => Math.min(...sample(e.pts, 1).map(p => boxDist(p, text)))
+		assert.ok(Math.abs(gap(copy.edges[label.edge]) - flaw.px) < 0.5, `${t.id} is ${gap(copy.edges[label.edge])} px from its line, not ${flaw.px}`)
+		const own = copy.edges[label.edge]
+		// Two lines between the same two nodes can share a route, and the label is then on both.
+		for (const e of copy.edges) if (e !== own && !(e.from === own.from && e.to === own.to)) assert.ok(gap(e) >= Math.max(2 * flaw.px, flaw.px + 10) - 3, `${t.id} is ${gap(e)} px from another line`)
+		seen++
+	}
+	assert.ok(seen >= 8, `${seen} moved labels`)
 })

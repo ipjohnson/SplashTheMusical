@@ -28,11 +28,12 @@ test('turning adds the turns of an edge, and edgeLength is the mean length in un
 	near(values(f).edgeLength, 400 / 50)
 })
 
-test('labelOffMiddle is the distance along the line and labelOffLine the gap beside it', () => {
+test('labelOffMiddle is the distance along the line and labelOffLine the gap from the label\'s text to it', () => {
 	const slid = tree({ edges: [['root', 'a', [[280, 80], [150, 240]]], ['root', 'b', null, [300, 110]], ['root', 'c', [[320, 80], [450, 240]]]] })
 	near(values(slid).labelOffMiddle, 1)
 	near(values(slid).labelOffLine, 0)
-	const beside = tree({ edges: [['root', 'a', [[280, 80], [150, 240]]], ['root', 'b', null, [345, 160]], ['root', 'c', [[320, 80], [450, 240]]]] })
+	const beside = tree({ edges: [['root', 'a', [[280, 80], [150, 240]]], ['root', 'b', null, [340, 160]], ['root', 'c', [[320, 80], [450, 240]]]] })
+	// The text is 30 wide in a label of 40, so its left side is 25 px from the line at x 300.
 	near(values(beside).labelOffLine, 0.5)
 })
 
