@@ -63,7 +63,14 @@ internal sealed class BlockDbBlock
 }
 
 /// <summary>A <c>classDef</c>: its styles, and the text styles of those that set a colour.</summary>
-internal sealed record BlockDbClass(string Id, List<string> Styles, List<string> TextStyles);
+internal sealed class BlockDbClass(string id, List<string> styles, List<string> textStyles)
+{
+	public string Id { get; } = id;
+
+	public List<string> Styles { get; } = styles;
+
+	public List<string> TextStyles { get; } = textStyles;
+}
 
 /// <summary>
 /// The port of <c>blockDB.ts</c>: the objects the grammar's actions build from a <see cref="BlockDocument"/>, run

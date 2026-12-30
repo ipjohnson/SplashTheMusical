@@ -77,8 +77,14 @@ internal enum UsecaseTokenKind : byte
 }
 
 /// <summary>A token: its type and its range of the lexed text.</summary>
-internal readonly record struct UsecaseToken(UsecaseTokenKind Kind, int Start, int Length)
+internal readonly struct UsecaseToken(UsecaseTokenKind kind, int start, int length)
 {
+	public UsecaseTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
 	public int End => Start + Length;
 
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);

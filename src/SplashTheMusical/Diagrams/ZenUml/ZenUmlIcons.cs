@@ -5,12 +5,24 @@ using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.ZenUml;
 
-/// <param name="D">The path data.</param>
-/// <param name="StrokeWidth">The path's <c>stroke-width</c> in the icon's units, or <c>null</c> for 1.</param>
-internal sealed record ZenUmlIconPath(string D, double? StrokeWidth);
+internal sealed class ZenUmlIconPath(string d, double? strokeWidth)
+{
+	/// <summary>The path data.</summary>
+	public string D { get; } = d;
+
+	/// <summary>The path's <c>stroke-width</c> in the icon's units, or <c>null</c> for 1.</summary>
+	public double? StrokeWidth { get; } = strokeWidth;
+}
 
 /// <summary>An icon's viewBox size and its paths, each stroked in <c>currentColor</c> and not filled.</summary>
-internal sealed record ZenUmlIcon(double Width, double Height, ZenUmlIconPath[] Paths);
+internal sealed class ZenUmlIcon(double width, double height, ZenUmlIconPath[] paths)
+{
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public ZenUmlIconPath[] Paths { get; } = paths;
+}
 
 /// <summary>The icons of <c>icons.ts</c> STM draws, and the icons of a self return and of the fragment kinds.</summary>
 internal static class ZenUmlIcons

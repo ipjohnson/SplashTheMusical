@@ -113,7 +113,9 @@ public class ZenUmlRenderTests
 		layout.Messages[2].Y.Should().Be(151.5);
 		layout.ViewBox.Should().Be(new SvgViewBox(0, 0, 323, 243));
 		layout.Height.Should().NotHaveValue();
-		layout.Boxes[0].Should().Be(new ZenUmlBox("title", "Demo", new ZenUmlRect(5, 8.25, 44.453125, 17)));
+		var title = layout.Boxes[0];
+		(title.Kind, title.Name).Should().Be(("title", "Demo"));
+		(title.Rect.X, title.Rect.Y, title.Rect.Width, title.Rect.Height).Should().Be((5, 8.25, 44.453125, 17));
 	}
 
 	[VerifyTest]

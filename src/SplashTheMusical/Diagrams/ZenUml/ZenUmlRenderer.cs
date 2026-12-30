@@ -370,7 +370,18 @@ internal static class ZenUmlRenderer
 	// participant.ts.
 
 	/// <summary>Where <c>renderParticipant</c> puts a participant's label and stereotype.</summary>
-	internal readonly record struct LabelPlace(double X, double Y, double Anchor, double StereotypeX, double StereotypeY);
+	internal readonly struct LabelPlace(double x, double y, double anchor, double stereotypeX, double stereotypeY)
+	{
+		public double X { get; } = x;
+
+		public double Y { get; } = y;
+
+		public double Anchor { get; } = anchor;
+
+		public double StereotypeX { get; } = stereotypeX;
+
+		public double StereotypeY { get; } = stereotypeY;
+	}
 
 	internal static LabelPlace ParticipantLabel(ZenUmlParticipantGeometry p)
 	{
@@ -463,7 +474,18 @@ internal static class ZenUmlRenderer
 	// message.ts.
 
 	/// <summary>The line, label and ends <c>renderMessage</c> draws.</summary>
-	internal readonly record struct MessageEnds(double X1, double X2, double LineY, double LabelX, double LabelY);
+	internal readonly struct MessageEnds(double x1, double x2, double lineY, double labelX, double labelY)
+	{
+		public double X1 { get; } = x1;
+
+		public double X2 { get; } = x2;
+
+		public double LineY { get; } = lineY;
+
+		public double LabelX { get; } = labelX;
+
+		public double LabelY { get; } = labelY;
+	}
 
 	internal static MessageEnds MessageDrawing(ZenUmlMessageGeometry m)
 	{
@@ -554,7 +576,18 @@ internal static class ZenUmlRenderer
 	// creation.ts.
 
 	/// <summary>The ends and label <c>renderCreation</c> draws: the arrow stops at the edge of the new participant's box.</summary>
-	internal readonly record struct CreationEnds(double FromX, double ToX, bool IsRtl, double LabelX, double LabelY);
+	internal readonly struct CreationEnds(double fromX, double toX, bool isRtl, double labelX, double labelY)
+	{
+		public double FromX { get; } = fromX;
+
+		public double ToX { get; } = toX;
+
+		public bool IsRtl { get; } = isRtl;
+
+		public double LabelX { get; } = labelX;
+
+		public double LabelY { get; } = labelY;
+	}
 
 	internal static CreationEnds CreationDrawing(ZenUmlCreationGeometry c)
 	{
@@ -621,7 +654,16 @@ internal static class ZenUmlRenderer
 	// return.ts.
 
 	/// <summary>The line, label and arrow of <c>renderReturn</c>: the line sits on a whole pixel and the label 3px above it.</summary>
-	internal readonly record struct ReturnEnds(double LineY, double LabelX, double LabelY, double ArrowX);
+	internal readonly struct ReturnEnds(double lineY, double labelX, double labelY, double arrowX)
+	{
+		public double LineY { get; } = lineY;
+
+		public double LabelX { get; } = labelX;
+
+		public double LabelY { get; } = labelY;
+
+		public double ArrowX { get; } = arrowX;
+	}
 
 	internal static ReturnEnds ReturnDrawing(ZenUmlReturnGeometry r)
 	{

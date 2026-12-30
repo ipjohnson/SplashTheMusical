@@ -62,8 +62,16 @@ public sealed class ZenUmlLayout : DiagramLayout
 }
 
 /// <summary>A rectangle in user units.</summary>
-internal readonly record struct ZenUmlRect(double X, double Y, double Width, double Height)
+internal readonly struct ZenUmlRect(double x, double y, double width, double height)
 {
+	public double X { get; init; } = x;
+
+	public double Y { get; init; } = y;
+
+	public double Width { get; init; } = width;
+
+	public double Height { get; } = height;
+
 	public double Right => X + Width;
 
 	public double Bottom => Y + Height;
@@ -76,8 +84,15 @@ internal readonly record struct ZenUmlRect(double X, double Y, double Width, dou
 	public ZenUmlRect Offset(double dx, double dy) => this with { X = X + dx, Y = Y + dy };
 }
 
-/// <param name="Kind">The extractor's kind: <c>title</c>, <c>participant</c>, <c>group</c>, <c>message</c> or <c>fragment</c>.</param>
-internal sealed record ZenUmlBox(string Kind, string Name, ZenUmlRect Rect);
+internal sealed class ZenUmlBox(string kind, string name, ZenUmlRect rect)
+{
+	/// <summary>The extractor's kind: <c>title</c>, <c>participant</c>, <c>group</c>, <c>message</c> or <c>fragment</c>.</summary>
+	public string Kind { get; } = kind;
+
+	public string Name { get; } = name;
+
+	public ZenUmlRect Rect { get; } = rect;
+}
 
 internal sealed class ZenUmlParticipantGeometry
 {
@@ -114,24 +129,120 @@ internal sealed class ZenUmlParticipantGeometry
 	public string? GroupId { get; init; }
 }
 
-internal sealed record ZenUmlLifelineGeometry(string Participant, double X, double TopY, double BottomY);
+internal sealed class ZenUmlLifelineGeometry(string participant, double x, double topY, double bottomY)
+{
+	public string Participant { get; } = participant;
 
-internal sealed record ZenUmlMessageGeometry(double FromX, double ToX, double Y, string Label, bool Open, bool IsReverse, string? Number, string From, string To);
+	public double X { get; } = x;
 
-internal sealed record ZenUmlSelfCallGeometry(double X, double Y, double Width, double Height, string Label, bool Open, string? Number, string Participant);
+	public double TopY { get; } = topY;
+
+	public double BottomY { get; } = bottomY;
+}
+
+internal sealed class ZenUmlMessageGeometry(double fromX, double toX, double y, string label, bool open, bool isReverse, string? number,
+	string from, string to)
+{
+	public double FromX { get; } = fromX;
+
+	public double ToX { get; } = toX;
+
+	public double Y { get; } = y;
+
+	public string Label { get; } = label;
+
+	public bool Open { get; } = open;
+
+	public bool IsReverse { get; } = isReverse;
+
+	public string? Number { get; } = number;
+
+	public string From { get; } = from;
+
+	public string To { get; } = to;
+}
+
+internal sealed class ZenUmlSelfCallGeometry(double x, double y, double width, double height, string label, bool open, string? number,
+	string participant)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public string Label { get; } = label;
+
+	public bool Open { get; } = open;
+
+	public string? Number { get; } = number;
+
+	public string Participant { get; } = participant;
+}
 
 /// <summary>An occurrence, with the number of the sync message or creation that starts it.</summary>
-internal sealed record ZenUmlOccurrenceGeometry(double X, double Y, double Width, double Height, string Participant, string? Number = null);
+internal sealed class ZenUmlOccurrenceGeometry(double x, double y, double width, double height, string participant, string? number = null)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public string Participant { get; } = participant;
+
+	public string? Number { get; } = number;
+}
 
 /// <summary>
-/// A message the diagram draws: its number, its ends and its label. <paramref name="Occurs"/> is whether it starts an
+/// A message the diagram draws: its number, its ends and its label. <see cref="Occurs"/> is whether it starts an
 /// occurrence on its receiver, as a sync message and a creation do.
 /// </summary>
-internal sealed record ZenUmlSent(string Number, string From, string To, string Label, bool Occurs);
+internal sealed class ZenUmlSent(string number, string from, string to, string label, bool occurs)
+{
+	public string Number { get; } = number;
 
-internal sealed record ZenUmlCreationGeometry(ZenUmlParticipantGeometry Participant, ZenUmlMessageGeometry Message);
+	public string From { get; } = from;
 
-internal sealed record ZenUmlReturnGeometry(double FromX, double ToX, double Y, string Label, bool IsReverse, bool IsSelf, string? Number, string From, string To);
+	public string To { get; } = to;
+
+	public string Label { get; } = label;
+
+	public bool Occurs { get; } = occurs;
+}
+
+internal sealed class ZenUmlCreationGeometry(ZenUmlParticipantGeometry participant, ZenUmlMessageGeometry message)
+{
+	public ZenUmlParticipantGeometry Participant { get; } = participant;
+
+	public ZenUmlMessageGeometry Message { get; } = message;
+}
+
+internal sealed class ZenUmlReturnGeometry(double fromX, double toX, double y, string label, bool isReverse, bool isSelf, string? number,
+	string from, string to)
+{
+	public double FromX { get; } = fromX;
+
+	public double ToX { get; } = toX;
+
+	public double Y { get; } = y;
+
+	public string Label { get; } = label;
+
+	public bool IsReverse { get; } = isReverse;
+
+	public bool IsSelf { get; } = isSelf;
+
+	public string? Number { get; } = number;
+
+	public string From { get; } = from;
+
+	public string To { get; } = to;
+}
 
 internal sealed class ZenUmlFragmentGeometry
 {
@@ -180,7 +291,16 @@ internal sealed class ZenUmlSectionGeometry
 	public double ContentInsetLeft { get; init; }
 }
 
-internal sealed record ZenUmlDividerGeometry(double Y, double Width, string Label, double LabelWidth);
+internal sealed class ZenUmlDividerGeometry(double y, double width, string label, double labelWidth)
+{
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public string Label { get; } = label;
+
+	public double LabelWidth { get; } = labelWidth;
+}
 
 internal sealed class ZenUmlCommentGeometry
 {
@@ -193,4 +313,15 @@ internal sealed class ZenUmlCommentGeometry
 	public bool FragmentComment { get; init; }
 }
 
-internal sealed record ZenUmlGroupGeometry(string Name, double X, double Y, double Width, double Height);
+internal sealed class ZenUmlGroupGeometry(string name, double x, double y, double width, double height)
+{
+	public string Name { get; } = name;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+}

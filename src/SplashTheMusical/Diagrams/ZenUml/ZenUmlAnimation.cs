@@ -184,7 +184,18 @@ internal static class ZenUmlAnimation
 	}
 
 	/// <summary>A message's line: its path and its two ends.</summary>
-	private readonly record struct MessageLine(string Path, double X1, double Y1, double X2, double Y2);
+	private readonly struct MessageLine(string path, double x1, double y1, double x2, double y2)
+	{
+		public string Path { get; } = path;
+
+		public double X1 { get; } = x1;
+
+		public double Y1 { get; } = y1;
+
+		public double X2 { get; } = x2;
+
+		public double Y2 { get; } = y2;
+	}
 
 	private static string N(double value) => JsNumber.ToString(value);
 }

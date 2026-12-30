@@ -76,23 +76,23 @@ public class UsecaseParserTests
 		db.Boundaries.Single().Members.Should().Equal(["C"]);
 		db.Relationships.Select(r => (r.Id, r.Arrow, r.Label?.Text, r.Minlen))
 			.Should().Equal([("edge-0", UsecaseArrowType.SolidArrow, null, 1), ("edge-1", UsecaseArrowType.CircleArrow, "x", 1), ("edge-2", UsecaseArrowType.BackArrow, "l", 2)]);
-		db.JsonNodes.Single().Rows.Should().Equal([new UsecaseJson.Row("a.z", "1000"), new UsecaseJson.Row("b", "{}")]);
+		db.JsonNodes.Single().Rows.Select(r => (r.Key, r.Value)).Should().Equal([("a.z", "1000"), ("b", "{}")]);
 	}
 
 	[VerifyTest]
 	public void JsonRowsFlattenArraysObjectsAndRepeatedKeys() =>
 		UsecaseJson.Rows("""{"k": [], "s": [1, "x", true, null], "n": [[1], {"m": false}], "d": {"r": 1, "e": {}, "r": [2]}, "z": null}""")
-			.Should().Equal([
-				new UsecaseJson.Row("k", "[]"),
-				new UsecaseJson.Row("s", "1"),
-				new UsecaseJson.Row("", "x"),
-				new UsecaseJson.Row("", "true"),
-				new UsecaseJson.Row("", "null"),
-				new UsecaseJson.Row("n[0]", "1"),
-				new UsecaseJson.Row("n[1].m", "false"),
-				new UsecaseJson.Row("d.r", "2"),
-				new UsecaseJson.Row("d.e", "{}"),
-				new UsecaseJson.Row("z", "null"),
+			.Select(r => (r.Key, r.Value)).Should().Equal([
+				("k", "[]"),
+				("s", "1"),
+				("", "x"),
+				("", "true"),
+				("", "null"),
+				("n[0]", "1"),
+				("n[1].m", "false"),
+				("d.r", "2"),
+				("d.e", "{}"),
+				("z", "null"),
 			]);
 
 	[VerifyTest]
