@@ -8,7 +8,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <remarks>
 /// It follows <c>sideEnds</c> and <c>spread</c> of <c>layered.ts</c> in <c>@mermaid-js/core</c> 13.0.0, MIT, which are
 /// pele's. When a side has too little room for a full pitch between each pair of ends, the ends that leave side by
-/// side move closer, and with less room still, neighbours that run the same way share a place.
+/// side move closer, and with less room still, neighbours that run the same way share a place. That the ends of a short
+/// side first come nearer its corners, by <see cref="DreadMetrics.CornerTight"/>, is our own.
 /// </remarks>
 internal sealed class DreadEnds
 {
@@ -72,7 +73,7 @@ internal sealed class DreadEnds
 
 			for (var side = 0; side < 2; side++)
 			{
-				var count = SideEnds(g, metrics, v, side, span, used, out var total);
+				var count = SideEnds(g, metrics, v, side, span, used, out var total, out var taken);
 				if (count == 0)
 				{
 					continue;
@@ -96,7 +97,7 @@ internal sealed class DreadEnds
 
 				SideNode[SideCount] = v;
 				SideSide[SideCount] = side;
-				SideSpan[SideCount] = span;
+				SideSpan[SideCount] = taken;
 				used += count;
 				SideCount++;
 				SideStart[SideCount] = used;
@@ -361,8 +362,9 @@ internal sealed class DreadEnds
 	}
 
 	// The ends that may move along one side of a node, from the place `at` of Ids on, left to right, with the room each
-	// keeps from the one before. Gives their number, and in `total` the room they take together.
-	private int SideEnds(DreadGraph g, DreadMetrics metrics, int v, int side, double span, int at, out double total)
+	// keeps from the one before. Gives their number, in `total` the room they take together, and in `taken` how much
+	// of the side they may use, which is more than `span` when they need some of its corners.
+	private int SideEnds(DreadGraph g, DreadMetrics metrics, int v, int side, double span, int at, out double total, out double taken)
 	{
 		var start = side == 0 ? g.PredStart : g.SuccStart;
 		var list = side == 0 ? g.PredEdges : g.SuccEdges;
@@ -370,6 +372,7 @@ internal sealed class DreadEnds
 		var shared = side == 0 ? g.ToShared : g.FromShared;
 		var count = 0;
 		total = 0;
+		taken = span;
 		for (var k = start[v]; k < start[v + 1]; k++)
 		{
 			if (kinds[list[k]] != DreadItems.Held)
@@ -384,12 +387,17 @@ internal sealed class DreadEnds
 		}
 
 		total = Fill(kinds, shared, at, count, 0);
-		if (span / total < metrics.MinPitch)
+		if (span < total * metrics.PortPitch)
+		{
+			taken = Math.Min(span + (2 * (DreadMetrics.Corner - metrics.CornerTight)), total * metrics.PortPitch);
+		}
+
+		if (taken / total < metrics.MinPitch)
 		{
 			total = Fill(kinds, shared, at, count, 1);
 		}
 
-		if (span / total < metrics.MinPitch)
+		if (taken / total < metrics.MinPitch)
 		{
 			total = Fill(kinds, shared, at, count, 2);
 		}
@@ -399,7 +407,7 @@ internal sealed class DreadEnds
 			return count;
 		}
 
-		var pitch = Math.Min(metrics.PortPitch, span / total);
+		var pitch = Math.Min(metrics.PortPitch, taken / total);
 		for (var k = 1; k < count; k++)
 		{
 			Room[at + k] *= pitch;

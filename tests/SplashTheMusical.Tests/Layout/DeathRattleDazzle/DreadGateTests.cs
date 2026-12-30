@@ -65,10 +65,7 @@ public class DreadGateTests
 			Square = true,
 			ChoosePull = true,
 		};
-		d.Metrics.PortPitch = 24;
-		d.Metrics.MinPitch = 24;
-		d.Metrics.TrackPitch = 24;
-		d.Metrics.TrackSpread = 24;
+		d.Metrics.Separate(24);
 		for (var i = 0; i < input.NodeCount; i++)
 		{
 			d.NodeWidth[i] = input.NodeWidth[i];

@@ -59,6 +59,15 @@ internal static class ErLayoutStep
 {
 	private const double ViewPadding = 8;
 
+	/// <summary>The default of <c>er.nodeSpacing</c>, which mermaid.js reads under dagre alone.</summary>
+	private const double DagreNodeSpacing = 140;
+
+	/// <summary>
+	/// The room between two entities side by side in STM's own layout, which is what the other graph diagrams have.
+	/// With mermaid's 140 the drawings were about 1.4 times as wide as mermaid's own under ELK, which does not read it.
+	/// </summary>
+	private const double DreadNodeSpacing = 50;
+
 	/// <summary>The size of the ER stylesheet's <c>.edgeLabel .label</c> rule.</summary>
 	private const double EdgeLabelFontSize = 14;
 
@@ -106,7 +115,7 @@ internal static class ErLayoutStep
 	{
 		var config = context.Config;
 		var er = config.Er;
-		var root = GraphDrawing.Draw(measure, dagre, nodes, edges, db.Direction, Spacing(er.NodeSpacing, 140), Spacing(er.RankSpacing, 80), context, elk);
+		var root = GraphDrawing.Draw(measure, dagre, nodes, edges, db.Direction, NodeSpacing(context, elk), Spacing(er.RankSpacing, 80), context, elk);
 
 		var bounds = root.Bounds();
 		if (bounds.IsEmpty)
@@ -157,6 +166,24 @@ internal static class ErLayoutStep
 			// erRenderer-unified has no getClasses, so createCssStyles writes no classDef rules.
 			[]);
 	}
+
+	/// <summary>
+	/// <c>conf?.nodeSpacing || 140</c>, or <see cref="DreadNodeSpacing"/> in STM's own layout when neither the site nor
+	/// the diagram sets <c>er.nodeSpacing</c>.
+	/// </summary>
+	private static double NodeSpacing(DiagramRenderContext context, Func<ElkGraph, ElkResult>? elk)
+	{
+		var given = Spacing(context.Config.Er.NodeSpacing, DagreNodeSpacing);
+		if (given != DagreNodeSpacing || elk is not null || GraphLayoutChoice.HostEngine(context.Config.Layout, context) is not DreadLayoutEngine)
+		{
+			return given;
+		}
+
+		var key = context.Styles.Key;
+		return Sets(key.Site.Initialized.Delta) || Sets(key.DocumentConfig) ? given : DreadNodeSpacing;
+	}
+
+	private static bool Sets(MermaidValue config) => config["er"]?["nodeSpacing"] is not null;
 
 	/// <summary><c>conf?.nodeSpacing || 140</c> and <c>conf?.rankSpacing || 80</c>.</summary>
 	private static double Spacing(double? value, double fallback) => value is { } number && number != 0 && !double.IsNaN(number) ? number : fallback;

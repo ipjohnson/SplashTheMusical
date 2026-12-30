@@ -65,7 +65,7 @@ internal static class DreadDiagramLayout
 		{
 			var sideways = Sideways(c, i, d.Direction);
 			var span = sideways ? d.NodeSpanSideways[i] : d.NodeSpan[i];
-			c.Span[i] = double.IsNaN(span) ? Math.Max(0, (sideways ? d.NodeHeight[i] : d.NodeWidth[i]) - (2 * m.Corner)) : span;
+			c.Span[i] = double.IsNaN(span) ? Math.Max(0, (sideways ? d.NodeHeight[i] : d.NodeWidth[i]) - (2 * DreadMetrics.Corner)) : span;
 		}
 
 		// An edge from an item to itself sits beside the item, across the flow, and the room laid out for the item
