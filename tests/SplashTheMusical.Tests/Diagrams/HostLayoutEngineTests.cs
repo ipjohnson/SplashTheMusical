@@ -1,6 +1,7 @@
 using System.Globalization;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Agentflow;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -375,7 +376,7 @@ public class HostLayoutEngineTests
 	private static DiagramRenderContext Context(ILayoutEngine[] engines) =>
 		new(new MermaidConfig(), "mermaid", TextMeasurer.Default, NoIcons.Instance, engines, ResourceLimits.Unlimited);
 
-	private static FlowchartDrawing Root(string source, params ILayoutEngine[] engines)
+	internal static FlowchartDrawing Root(string source, params ILayoutEngine[] engines)
 	{
 		var document = global::SplashTheMusical.Mermaid.Default.Parse(source);
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
@@ -384,6 +385,7 @@ public class HostLayoutEngineTests
 		return module.LayoutDocument(document, context) switch
 		{
 			FlowchartLayout layout => layout.Root,
+			AgentflowLayout layout => layout.Root,
 			StateLayout layout => layout.Root,
 			ClassLayout layout => layout.Root,
 			ErLayout layout => layout.Root,
