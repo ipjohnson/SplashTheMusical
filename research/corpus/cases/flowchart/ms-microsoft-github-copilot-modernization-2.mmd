@@ -1,0 +1,37 @@
+flowchart LR
+    App["MyApplication"]
+
+    subgraph Web["Web Frameworks"]
+        SpringMVC["Spring MVC 5.3.x"]
+        Thymeleaf["Thymeleaf 3.0"]
+    end
+    subgraph DB["Database / ORM"]
+        Hibernate["Hibernate 5.6"]
+        PgDriver["PostgreSQL Driver 42.6"]
+    end
+    subgraph Messaging["Messaging"]
+        Kafka["Kafka Client 3.4"]
+    end
+    subgraph Cache["Caching"]
+        Redis["Jedis 4.3"]
+    end
+    subgraph Log["Logging"]
+        SLF4J["SLF4J 1.7"]
+        Logback["Logback 1.2"]
+    end
+    subgraph Sec["Security"]
+        SpringSec["Spring Security 5.7"]
+    end
+    subgraph Util["Utilities"]
+        Lombok["Lombok 1.18"]
+        Jackson["Jackson 2.14"]
+    end
+
+    App -->|"web"| Web
+    App -->|"persistence"| DB
+    App -->|"messaging"| Messaging
+    App -->|"caching"| Cache
+    App -->|"logging"| Log
+    App -->|"security"| Sec
+    App -->|"utilities"| Util
+    SLF4J -.->|"implementation"| Logback

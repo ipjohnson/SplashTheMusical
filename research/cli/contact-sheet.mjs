@@ -1,10 +1,11 @@
 // Draws the pairs of a round to look at: the unflawed drawing with the flawed one, each at the scale and in the layout
 // the pick page shows it in the round's window, with a ring where the flaw is.
 //
-//   node research/cli/contact-sheet.mjs [--round name] [--kind controlled] [--only p001,p002] [--tall 1500] [--no-ring]
+//   node research/cli/contact-sheet.mjs [--round name] [--kind controlled|natural] [--only p001,p002] [--tall 1500] [--no-ring]
 //
 // Writes pick-page/contact-<round>.html and, of that page, one PNG per sheet of about --tall px to
-// pick-page/contact-<round>/. A pair of another kind than controlled has its side A first.
+// pick-page/contact-<round>/. --kind is controlled when the round has such pairs and natural otherwise. A pair of
+// another kind than controlled has its side A first.
 import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -17,7 +18,7 @@ import { kept } from '../lib/store.mjs'
 const opt = options(process.argv.slice(2), ['no-ring'])
 const name = opt.round ?? 'round-1'
 const round = JSON.parse(fs.readFileSync(path.join(out, 'rounds', `${name}.json`), 'utf8'))
-const kind = opt.kind ?? 'controlled'
+const kind = opt.kind ?? (round.trials.some(t => t.kind === 'controlled') ? 'controlled' : 'natural')
 const only = opt.only ? opt.only.split(',') : null
 const trials = round.trials.filter(t => !t.repeatOf && t.kind === kind && (!only || only.includes(t.id))).sort((a, b) => `${a.perturbation} ${['small', 'medium', 'large'].indexOf(a.size)} ${a.id}`.localeCompare(`${b.perturbation} ${['small', 'medium', 'large'].indexOf(b.size)} ${b.id}`))
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;')

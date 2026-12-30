@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph INPROC["Orquestração em processo (Lição 2)"]
+        T[Triagem] --> E[Busca de Funcionários]
+        T --> L[Aprendizado]
+        L --> C[Programação]
+    end
+
+    subgraph A2A["Agente-para-Agente (esta lição)"]
+        O[Agente Orquestrador] -->|Protocolo A2A| S1[Assistente de Programação<br/>Equipe A · URL própria]
+        O -->|Protocolo A2A| S2[Agente de RH<br/>Equipe B · URL própria]
+        O -->|Protocolo A2A| S3[Agente Parceiro<br/>outra organização]
+        S1 -.publishes.-> AC[(Cartão do Agente)]
+    end

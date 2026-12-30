@@ -6,11 +6,11 @@
 <style>
 	html, body { margin: 0; height: 100%; font-family: Helvetica, Arial, sans-serif; background: #e9e9e9; color: #222; }
 	body { display: flex; flex-direction: column; }
-	header { flex: none; display: flex; gap: 16px; align-items: center; height: 40px; box-sizing: border-box; padding: 0 14px; background: #fff; border-bottom: 1px solid #ccc; font-size: 14px; }
+	header { white-space: nowrap; flex: none; display: flex; gap: 8px; align-items: center; height: 40px; box-sizing: border-box; padding: 0 14px; background: #fff; border-bottom: 1px solid #ccc; font-size: 13px; }
 	header b { font-size: 15px; }
 	header .grow { flex: 1; }
 	kbd { border: 1px solid #999; border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; background: #f7f7f7; font: inherit; font-size: 12px; }
-	button { font: inherit; padding: 4px 10px; }
+	button { font: inherit; padding: 4px 7px; }
 	/* lib/shown.mjs counts these sizes, so a change here is a change there. */
 	main { flex: 1; display: flex; gap: 10px; padding: 10px; min-height: 0; box-sizing: border-box; }
 	main.stack { flex-direction: column; }
@@ -23,31 +23,32 @@
 	.side svg { display: block; flex: none; margin: auto; }
 	#same { flex: none; text-align: center; height: 28px; line-height: 28px; font-size: 14px; }
 	#same.picked { background: #2a6; color: #fff; }
-	#small { display: none; color: #b00; }
+	#small { display: none; color: #b00; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+	header > :not(#small) { flex-shrink: 0; }
 	#done { display: none; margin: auto; background: #fff; padding: 30px 40px; max-width: 560px; line-height: 1.5; }
-	progress { width: 160px; }
+	progress { display: none; }
 </style>
 </head>
 <body>
 <header>
-	<b>Which drawing is better?</b>
+	<b>Which is better?</b>
 	<span><kbd>A</kbd> or <kbd id="keyA">&larr;</kbd> <span id="wordA">left</span></span>
 	<span><kbd>B</kbd> or <kbd id="keyB">&rarr;</kbd> <span id="wordB">right</span></span>
-	<span><kbd>S</kbd> or <kbd>space</kbd> no difference</span>
+	<span><kbd>S</kbd> or <kbd>space</kbd> no preference</span>
 	<span><kbd>U</kbd> back one</span>
 	<span><button id="out" title="-">&minus;</button> <button id="fit" title="0">Fit</button> <button id="in" title="+">+</button> <span id="zoom"></span></span>
 	<span class="grow"></span>
 	<span id="small"></span>
 	<span id="count"></span>
 	<progress id="bar" value="0" max="1"></progress>
-	<button id="load">Load picks</button><input id="file" type="file" accept=".json,application/json" hidden>
-	<button id="download" title="D">Download picks</button>
+	<button id="load">Load</button><input id="file" type="file" accept=".json,application/json" hidden>
+	<button id="download" title="D">Download</button>
 </header>
 <main id="pair" class="side-by-side">
 	<div class="side" id="a"><h2>A</h2><div class="frame"></div></div>
 	<div class="side" id="b"><h2>B</h2><div class="frame"></div></div>
 </main>
-<div id="same">no difference</div>
+<div id="same">no preference</div>
 <div id="done">
 	<h1>Done</h1>
 	<p id="summary"></p>
@@ -60,11 +61,13 @@ let picks = []
 try { picks = JSON.parse(localStorage.getItem(key) ?? '[]') } catch {}
 let shown = 0
 let now = null
-// How many times larger than fitted the pair is shown, kept from pair to pair, and the largest scale this pair was seen at.
+// How many times larger than fitted the pair is shown, and the largest scale this pair was seen at. Each pair opens
+// fitted and at its top left: a zoom kept from the pair before can leave what differs outside the frame.
 let zoom = 1
 let largest = 0
 /*SHOWN*/
 const $ = id => document.getElementById(id)
+const frames = ['a', 'b'].map(id => $(id).querySelector('.frame'))
 const save = () => { try { localStorage.setItem(key, JSON.stringify(picks)) } catch {} }
 
 function show() {
@@ -78,14 +81,16 @@ function show() {
 	for (const id of ['a', 'b', 'same']) $(id).classList.remove('picked')
 	if (done) {
 		const n = k => picks.filter(p => p.pick === k).length
-		$('summary').textContent = `${picks.length} picks: A ${n('a')}, B ${n('b')}, no difference ${n('same')}.`
+		$('summary').textContent = `${picks.length} picks: A ${n('a')}, B ${n('b')}, no preference ${n('same')}.`
 		return
 	}
 	const t = DATA.trials[i]
 	$('a').querySelector('.frame').innerHTML = DATA.svgs[t.a.hash]
 	$('b').querySelector('.frame').innerHTML = DATA.svgs[t.b.hash]
 	largest = 0
+	zoom = 1
 	layout()
+	for (const f of frames) f.scrollLeft = f.scrollTop = 0
 	shown = performance.now()
 }
 
@@ -109,9 +114,9 @@ function layout() {
 		svg.setAttribute('width', s.w * now.scale)
 		svg.setAttribute('height', s.h * now.scale)
 	}
-	const small = now.scale + 1e-6 < t.shown.scale
+	const small = now.scale < t.shown.scale * 0.95
 	$('small').style.display = small ? 'inline' : 'none'
-	$('small').textContent = small ? `This window shows the pair smaller than planned. Press + to enlarge it.` : ''
+	$('small').textContent = small ? 'Enlarge the window' : ''
 }
 
 function pick(which) {
@@ -160,7 +165,6 @@ function zoomTo(z) {
 		g.scrollTop = mid[1] * f.scrollHeight - f.clientHeight / 2
 	}
 }
-const frames = ['a', 'b'].map(id => $(id).querySelector('.frame'))
 // One side scrolls with the other, so both show the same place.
 frames.forEach((f, i) => f.addEventListener('scroll', () => {
 	const g = frames[1 - i]

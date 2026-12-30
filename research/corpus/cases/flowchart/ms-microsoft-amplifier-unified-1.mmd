@@ -1,0 +1,11 @@
+flowchart LR
+    UI[Web / terminal / native views] <--> B[Broker: routing and admission references]
+    B <--> E[Experience: conversation and participants]
+    E <--> C[Connector: agent participation]
+    C <-->|ACP execution where supported| A[Agent instance / runtime / factory]
+    A --> M[Its own working context and memory]
+    B --> I[Rebuildable paged metadata catalog]
+    E -. metadata changes .-> I
+    B --> L[Existing process and resource lifecycle owners]
+    L -. wake / settle / retire .-> A
+    E --> T[Shared transcript and resource references]

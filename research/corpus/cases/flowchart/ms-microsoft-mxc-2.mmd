@@ -1,0 +1,7 @@
+flowchart LR
+  W[Workload] -->|proxy and DNS| C[Controller]
+  C -->|no networkProxy: CIDR and port filter| N[Destination]
+  C -->|networkProxy: proxy endpoint only| P[Custom proxy] --> N
+  C -->|hostLoopback allow| L[Windows 127.0.0.1 services]
+  M[Windows 127.0.0.1 mapped port] -->|relay| C
+  C -->|relay to container port| W

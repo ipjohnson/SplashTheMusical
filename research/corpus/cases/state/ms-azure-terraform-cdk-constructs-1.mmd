@@ -1,0 +1,30 @@
+stateDiagram-v2
+    [*] --> Active: Release
+    Active --> Maintenance: Feature Complete
+    Maintenance --> Deprecated: Migration Available
+    Deprecated --> Sunset: End of Support
+    Sunset --> [*]: Removed
+
+    note right of Active
+        Full support
+        New features
+        Recommended
+    end note
+
+    note right of Maintenance
+        Bug fixes only
+        No new features
+        Still supported
+    end note
+
+    note right of Deprecated
+        Migration recommended
+        Limited support
+        Warnings shown
+    end note
+
+    note right of Sunset
+        End of life
+        Immediate migration
+        May be removed
+    end note

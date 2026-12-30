@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph AzureFunctionApps["Azure Function Apps"]
+        MainApp["Main Metrics<br/>Function App"]
+        EvalApp["Summary Evaluator<br/>Add-on"]
+    end
+
+    subgraph Storage["Azure Storage Account"]
+        MetricJobs["metricjobs"]
+        EvalJobs["evaluatorjobs"]
+        MetricResults["metricresults"]
+        EvalResults["evaluatorresults"]
+    end
+
+    MainApp -->|Reads/Writes| MetricJobs
+    MainApp -->|Writes| MetricResults
+    EvalApp -->|Reads/Writes| EvalJobs
+    EvalApp -->|Writes| EvalResults
+
+    MetricResults -->|Output| MainOutput["{name}-results.json"]
+    EvalResults -->|Output| EvalOutput["{name}-summary-results.json"]

@@ -1,0 +1,43 @@
+classDiagram
+  class Listing {
+    + string Name
+    + string Address
+    + string Description
+    + string DisplayName
+    + choices Features
+    + auto ListingID
+    + int MaximumGuests
+    + currency PricePerMonth
+    + int NumberOfBedrooms
+    + int NumberOfBathrooms
+    +Reserve(ListingId) ReservationId
+    +IsListingAvailable(ListingId, From, To) bool
+  }
+  class Payment {
+    +string CurrencyCode
+    +decimal Amount
+    +date CreatedOn
+    +choice Status
+  }
+  class ListingReservation {
+    +currency Amount
+    +date From
+    +date To
+    +int Guests
+    +int Nights
+    +date ReservationDate
+    +choice ReservationStatus
+
+  }
+  class ListingFee {
+    +currency FeeAmount
+    +bool PerGuest
+  }
+    Listing "1" --> "1..*" ListingFee : fees
+    ListingFee "0..*" --> ListingFeeType
+    Listing "1" --> "1..*" ListingImage : images
+    Listing "1" --> "1" ListingImage : primary image
+    ListingReservation "0..*" --> "1" Listing : listing
+    Payment "1..*" --> "1" ListingReservation : reservation
+    ListingReservation "0..*"--> "1" Contact : customer
+    Payment "0..*" --> "1" Contact : portal user

@@ -1,0 +1,18 @@
+flowchart TD
+    U["Service leader or chief of staff<br/>on demand or approved Monday schedule"] --> C["Cowork session"]
+    C --> R["service-concierge<br/>route only, no data access"]
+    C --> S["One package skill<br/>leader 360 / escalation brief / queue pulse<br/>queue pattern / knowledge gap pattern"]
+    R -.-> S
+    P["Prompt parameters<br/>environment, queues, key accounts,<br/>window, thresholds"] --> S
+    S --> E{"Selected environment<br/>matches the approved one?"}
+    E -->|"No"| X["State the mismatch in Source gaps<br/>and stop"]
+    E -->|"Yes"| G["Gather evidence<br/>built-in Service skills as plan steps"]
+    D["Service plugin<br/>cases, SLA KPI instances, incidents,<br/>accounts, knowledge articles"] --> G
+    M["Outlook, Teams, calendar,<br/>OneDrive and SharePoint signals"] --> G
+    G --> O["Brief, ledgers, patterns or outlines<br/>record links and source gaps"]
+    O --> K["service-review-deck, optional<br/>PowerPoint via the built-in skill"]
+    O --> H["Human review"]
+    K --> H
+    H --> Q{"Cowork approval dialog<br/>per action during the pilot"}
+    Q -->|"queue-pulse only: priority, follow-up by<br/>or queue, batch cap 10"| W["Dynamics 365 record update"]
+    Q -->|"Email, Teams post or share"| SH["Recipients or destination"]

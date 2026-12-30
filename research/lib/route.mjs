@@ -231,3 +231,12 @@ export function lineProblems(before, after, round) {
 	}
 	return out
 }
+
+// How a drawing's lines read: 'right-angled' when at most a fifth of them leave the axes, 'curved' when half or more
+// do, and 'mixed' between. A line from a node to itself and a line that is not drawn are left out, and a drawing
+// with no other line is 'right-angled'.
+export function lineStyle(f) {
+	const lines = f.edges.filter(e => !e.invisible && e.from !== e.to)
+	const free = lines.filter(e => !ortho(e.pts)).length
+	return free * 5 <= lines.length ? 'right-angled' : free * 2 >= lines.length ? 'curved' : 'mixed'
+}

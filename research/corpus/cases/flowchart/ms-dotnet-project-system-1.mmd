@@ -1,0 +1,30 @@
+graph LR;
+  subgraph Slice
+    ActiveConfiguredProjectSource
+    ProjectRuleSource
+    SourceItemsRuleSource
+    ProjectBuildRuleSource
+  end
+  subgraph Workspace
+    E1(Evaluation sync link)
+    E2(Evaluation transform)
+    B1(Build sync link)
+    B2(Build transform)
+    A(Action);
+
+    ProjectRuleSource --> E1
+    SourceItemsRuleSource --> E1
+    ActiveConfiguredProjectSource --> E1
+
+    ActiveConfiguredProjectSource --> B1
+    ProjectBuildRuleSource --> B1
+
+    E1 --> E2
+    B1 --> B2
+
+    E2 --> A
+    B2 --> A
+
+    A --> OnWorkspaceUpdateAsync
+
+  end

@@ -1,0 +1,19 @@
+flowchart LR
+    settings["chat.agentHost.otel settings"] --> starter["Agent Host starter<br/>settings to spawn environment"]
+    starter --> host["Agent Host process"]
+    host --> copilot["Copilot native runtime"]
+    host --> claude["Claude runtime"]
+    host --> codex["Codex app-server"]
+
+    copilot --> mode{Trace routing mode}
+    claude --> mode
+    codex --> mode
+
+    mode -->|Pass-through| sink[User-configured exporter]
+    mode -->|DB mode: OTLP/HTTP JSON| receiver[Loopback OTLP receiver]
+    receiver --> sqlite[(SQLite span store)]
+    receiver -->|Optional compatible fan-out| sink
+
+    copilot -. Native metrics .-> sink
+    claude -. Native logs and metrics .-> sink
+    codex -. Native logs and metrics .-> sink

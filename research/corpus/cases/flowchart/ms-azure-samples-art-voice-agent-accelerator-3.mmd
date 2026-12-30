@@ -1,0 +1,17 @@
+flowchart TD
+    START([New to the project?]) --> Q1{Have Azure resources?}
+
+    Q1 -->|No| QUICK[📦 Quickstart<br/>Deploy everything with azd up]
+    Q1 -->|Yes| LOCAL[💻 Local Development<br/>Run backend/frontend locally]
+
+    QUICK --> DEMO[🎮 Demo Guide<br/>Try the voice agent]
+    LOCAL --> DEMO
+
+    DEMO --> NEXT{What's next?}
+    NEXT --> ARCH[📐 Architecture<br/>Understand the system]
+    NEXT --> CUSTOM[🔧 Customize<br/>Build your own agents]
+
+    style START fill:#e8f5e9
+    style QUICK fill:#e3f2fd
+    style LOCAL fill:#fff3e0
+    style DEMO fill:#f3e5f5

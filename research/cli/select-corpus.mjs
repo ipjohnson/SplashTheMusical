@@ -165,6 +165,24 @@ for (const cases of byType.values()) {
 	for (const c of cases) c.split = held.has(c) ? 'held-out' : 'work'
 }
 
+// The pool for natural pairs: more small cases from GitHub and Microsoft repositories, in the working part. A round of
+// whole drawings needs cases that a window shows at half size or more, and the selection above gives too few of
+// them. Round 2 of 2026-12-30 drew its pairs from this pool, so its order keeps that round's key.
+const Pool = { flowchart: 110, state: 35, class: 30, er: 30 }
+const PoolEdges = [6, 18]
+const poolRank = name => crypto.createHash('sha256').update('round-2|' + name).digest('hex')
+for (const [type, want] of Object.entries(Pool)) {
+	const have = new Set(chosen.map(c => c.id))
+	const more = candidates(type).filter(c => (c.origin === 'gh' || c.origin === 'ms') && !have.has(c.id) && c.edges >= PoolEdges[0] && c.edges <= PoolEdges[1])
+		.sort((a, b) => poolRank(a.name) < poolRank(b.name) ? -1 : 1).slice(0, want)
+	for (const c of more) {
+		c.split = 'work'
+		c.pool = true
+		why.set(c.id, `pool for natural pairs: ${PoolEdges[0]} to ${PoolEdges[1]} edges`)
+		chosen.push(c)
+	}
+}
+
 fs.rmSync(path.join(to, 'cases'), { recursive: true, force: true })
 fs.rmSync(path.join(to, 'third-party'), { recursive: true, force: true })
 const licenceOf = c => {
@@ -194,6 +212,6 @@ fs.copyFileSync(path.join(from, 'SOURCE.txt'), path.join(to, 'SOURCE.txt'))
 fs.writeFileSync(path.join(to, 'manifest.tsv'), rows.map(r => r.join('\t')).join('\n') + '\n')
 const count = (f) => chosen.filter(f).length
 console.log(`${chosen.length} cases: ${Object.keys(GraphTypes).map(t => `${t} ${count(c => c.type === t)}`).join(', ')}, not graphs ${count(c => !(c.type in GraphTypes))}`)
-console.log(`work ${count(c => c.split === 'work')}, held-out ${count(c => c.split === 'held-out')}, judged before ${count(c => judged.includes(c.id))}`)
+console.log(`work ${count(c => c.split === 'work')}, of them ${count(c => c.pool)} of the pool for natural pairs, held-out ${count(c => c.split === 'held-out')}, judged before ${count(c => judged.includes(c.id))}`)
 console.log(Features.map(f => `${f} ${count(c => c.features?.[f])}`).join(', '))
 console.log(Sizes.map(([l, lo, hi]) => `${l} edges: ${count(c => c.edges >= lo && c.edges <= hi)}`).join(', '))

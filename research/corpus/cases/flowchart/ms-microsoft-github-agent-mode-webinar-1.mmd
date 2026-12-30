@@ -1,0 +1,16 @@
+flowchart TD
+    subgraph "Frontend"
+        F[React App] --> FC[React Components]
+        FC --> FT[TypeScript]
+        FC --> FCSS[Tailwind CSS]
+        F --> FV[Vite Build Tool]
+    end
+
+    subgraph "Backend"
+        B[Express.js API] --> BR[REST Routes]
+        BR --> BM[Entity Models]
+        B --> BS[Swagger/OpenAPI]
+        B --> BO[TAO Observability]
+    end
+
+    F <--REST API--> B

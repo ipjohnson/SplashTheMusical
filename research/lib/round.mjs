@@ -1,18 +1,27 @@
-// Builds the pairs of a pick round from the facts of the working part of the corpus.
-import { boxDist, grow, inBox, lineDist, sample, seeded } from './geometry.mjs'
+// Builds the pairs of a pick round from the facts of the working part of the corpus: two entrants' drawings of one
+// case that visibly differ, and, when asked for, one drawing against a copy with one flaw.
+import { boxDist, centre, grow, inBox, lineDist, sample, seeded } from './geometry.mjs'
 import { inkOf } from './facts.mjs'
 import { GraphTypes, manifest } from './paths.mjs'
-import { check, metrics, perturbations, valueOf, values } from './registry.mjs'
+import { check, perturbations, valueOf, values } from './registry.mjs'
 import { Sizes } from './perturb.mjs'
+import { lineStyle } from './route.mjs'
 import { Floor, Window, shownAt, sizeOf } from './shown.mjs'
 import { factsOf, keep } from './store.mjs'
 
-// A drawing with more edges than this cannot be compared at a glance.
+// A drawing with more edges than this cannot be compared at a glance, flaw against no flaw.
 const MaxEdges = 25
+// Two whole drawings of one case are compared with 4 to 80 edges: fewer leaves little to differ, and the window's
+// least scale bounds the rest.
+const NaturalEdges = [4, 80]
+// A natural pair is used when its nodes are this far from each other's places on the screen, in px. Round 1's pairs
+// differed by one flaw of 3 to 60 px and 8 of its 15 picks saw no difference. Round 2's pairs passed this rule and all
+// of its 33 picks chose a side.
+export const LeastMoved = 30
 // The flaws in the order a round fills them, so that jogs and label placement come first when bases are few.
 const Order = ['jog', 'labelSlide', 'labelOff', 'offCentre', 'swapSiblings']
 
-const side = (f, origin) => ({ hash: f.hash, origin, flaws: f.flaws ?? [], faults: check(f).length, values: values(f) })
+const side = (f, origin) => ({ hash: f.hash, origin, flaws: f.flaws ?? [], faults: check(f).length, lines: lineStyle(f), values: values(f) })
 
 // How many times a line passes under a text that is not its own: an edge's label, a group's title or a loose text.
 // plain.mjs draws a label on a white box, so a line under one looks broken.
@@ -75,11 +84,73 @@ function flawed(base, p, size, rng) {
 	return check(copy).length > check(base).length ? null : copy
 }
 
-// A flaw at a size is in the round only with `perCell` pairs, so that the round can settle that size. `dropped` names
-// the flaws and sizes that the bases could not fill.
-export function buildRound({ seed, entrants, split = 'work', perCell = 8, trades = 0, naturals = 12, repeatShare = 0.1, window = Window }) {
+// How far the nodes of one drawing are from their places in the other, as a mean in px of the drawings, once the two
+// drawings' middles are aligned. Nodes are matched by id, and by their text where the ids match under four fifths of
+// them. A node whose id or text another node of its drawing shares is left out. Null when too few nodes match to say.
+export function moved(a, b) {
+	const text = n => n.texts.map(t => t.text).join('\n')
+	const match = key => {
+		const ka = a.nodes.map(key), kb = b.nodes.map(key)
+		const once = (keys, k) => k !== '' && keys.indexOf(k) === keys.lastIndexOf(k)
+		const found = []
+		ka.forEach((k, i) => {
+			const j = kb.indexOf(k)
+			if (j >= 0 && once(ka, k) && once(kb, k)) found.push([centre(a.nodes[i].box), centre(b.nodes[j].box)])
+		})
+		return found
+	}
+	let found = match(n => n.id ?? '')
+	if (found.length < a.nodes.length * 0.8) found = match(text)
+	if (found.length < 2 || found.length < Math.max(a.nodes.length, b.nodes.length) * 0.8) return null
+	const mid = k => [0, 1].map(i => found.reduce((sum, p) => sum + p[k][i], 0) / found.length)
+	const [ma, mb] = [mid(0), mid(1)]
+	return found.reduce((sum, [p, q]) => sum + Math.hypot(p[0] - ma[0] - q[0] + mb[0], p[1] - ma[1] - q[1] + mb[1]), 0) / found.length
+}
+
+// An engine that does not read a label's markup draws it as text, such as <p>, and the pair then shows whose it is.
+const markup = f => [...f.nodes.flatMap(n => n.texts), ...f.labels.flatMap(l => l.texts), ...f.groups.flatMap(g => g.title ? [g.title] : [])].some(t => /<\/?[a-z][a-z0-9]*[ >\/]/i.test(t.text))
+
+// Natural pairs: two entrants' drawings of one case that visibly differ. Each case gives one pair. The entrant pairs
+// take turns, each giving a pair of a case not yet used in the seed's order, so each has its share of the round
+// while its cases last. The pairs with the most movement are not preferred: they are the largest drawings at the
+// least scale.
+function naturalPairs({ cases, pairs, count, window, least, rng, shown }) {
+	const lists = pairs.map(([x, y]) => {
+		const list = []
+		for (const c of cases) {
+			const a = factsOf(x, c.case), b = factsOf(y, c.case)
+			if (!a?.graph || !b?.graph || a.hash === b.hash) continue
+			if ([a, b].some(f => f.edges.length < NaturalEdges[0] || f.edges.length > NaturalEdges[1] || markup(f))) continue
+			const s = shown(a, b)
+			if (s.scale < Floor.natural) continue
+			const d = moved(a, b)
+			if (d === null || d * s.scale < least) continue
+			list.push({ a, b, shown: s, moved: Math.round(d * s.scale * 10) / 10 })
+		}
+		return rng.shuffle(list)
+	})
+	const could = lists.map(l => l.length)
+	const used = new Set()
+	const found = []
+	for (let turn = 0; found.length < count && lists.some(l => l.length); turn++) {
+		const list = lists[turn % lists.length]
+		while (list.length && used.has(list[0].a.case)) list.shift()
+		const next = list.shift()
+		if (!next) continue
+		used.add(next.a.case)
+		found.push(next)
+	}
+	return { found, shares: pairs.map((pair, i) => ({ pair, could: could[i], used: found.filter(n => n.a.entrant === pair[0] && n.b.entrant === pair[1]).length })) }
+}
+
+// A round is natural pairs unless `perCell` asks for controlled ones. `pairs` names the entrant pairs to set against
+// each other, every two of `entrants` when left out. A flaw at a size is in the round only with `perCell` pairs, so
+// that the round can settle that size, and `dropped` names the flaws and sizes that the bases could not fill.
+// `repeats` pairs are shown twice, 4 of a round of natural pairs and one in ten of a round with controlled ones.
+export function buildRound({ seed, entrants, pairs = null, split = 'work', perCell = 0, trades = 0, naturals = 30, repeats = null, window = Window, least = LeastMoved }) {
 	const rng = seeded(seed)
 	const cases = manifest().filter(c => c.split === split && GraphTypes.includes(c.type))
+	pairs ??= entrants.flatMap((x, i) => entrants.slice(i + 1).map(y => [x, y]))
 	const drawings = new Map()
 	const add = f => {
 		drawings.set(f.hash, f)
@@ -93,7 +164,7 @@ export function buildRound({ seed, entrants, split = 'work', perCell = 8, trades
 	// are one base.
 	const bases = []
 	const seen = new Set()
-	for (const c of cases) {
+	for (const c of perCell || trades ? cases : []) {
 		for (const e of entrants) {
 			const f = factsOf(e, c.case)
 			if (!f || !f.graph || f.edges.length < 3 || f.edges.length > MaxEdges || seen.has(f.hash)) continue
@@ -102,7 +173,7 @@ export function buildRound({ seed, entrants, split = 'work', perCell = 8, trades
 			bases.push(f)
 		}
 	}
-	const pairs = []
+	const pairs_ = []
 	const dropped = []
 	const ordered = [...perturbations].sort((a, b) => (Order.indexOf(a.name) + 1 || 99) - (Order.indexOf(b.name) + 1 || 99))
 	for (const p of ordered) {
@@ -128,7 +199,7 @@ export function buildRound({ seed, entrants, split = 'work', perCell = 8, trades
 			}
 			for (const { facts, ...pair } of mine) {
 				facts.forEach(add)
-				pairs.push(pair)
+				pairs_.push(pair)
 			}
 		}
 	}
@@ -141,40 +212,24 @@ export function buildRound({ seed, entrants, split = 'work', perCell = 8, trades
 		if (!a || !b || shown(a, b).scale < Floor.trade) continue
 		add(a)
 		add(b)
-		pairs.push({ kind: 'trade', case: base.case, perturbation: `${p.name}|${q.name}`, size: 'medium', shown: shown(a, b), clean: side(a, `flawed:${base.entrant}`), other: side(b, `flawed:${base.entrant}`) })
+		pairs_.push({ kind: 'trade', case: base.case, perturbation: `${p.name}|${q.name}`, size: 'medium', shown: shown(a, b), clean: side(a, `flawed:${base.entrant}`), other: side(b, `flawed:${base.entrant}`) })
 		made++
 	}
-	// Natural pairs: two entrants' drawings of one case that differ, first those where the first-round metrics
-	// disagree about which is better.
-	const first = metrics.filter(m => m.firstRound).map(m => m.name)
-	const found = []
-	for (const c of rng.shuffle(cases)) {
-		const mine = entrants.map(e => factsOf(e, c.case)).filter(f => f && f.graph && f.edges.length >= 3 && f.edges.length <= MaxEdges)
-		const options = []
-		for (let i = 0; i < mine.length; i++) {
-			for (let j = i + 1; j < mine.length; j++) {
-				if (mine[i].hash === mine[j].hash || shown(mine[i], mine[j]).scale < Floor.natural) continue
-				const va = values(mine[i]), vb = values(mine[j])
-				const signs = first.map(m => va[m] === null || vb[m] === null ? 0 : Math.sign(vb[m] - va[m])).filter(s => s !== 0)
-				options.push({ a: mine[i], b: mine[j], disagree: signs.includes(1) && signs.includes(-1), differ: signs.length })
-			}
-		}
-		if (options.length) found.push(rng.shuffle(options).sort((x, y) => (y.disagree - x.disagree) || (y.differ - x.differ))[0])
-	}
-	found.sort((x, y) => (y.disagree - x.disagree) || (y.differ - x.differ))
-	for (const n of found.slice(0, naturals)) {
+	const natural = naturalPairs({ cases, pairs, count: naturals, window, least, rng, shown })
+	for (const n of natural.found) {
 		add(n.a)
 		add(n.b)
-		pairs.push({ kind: 'natural', case: n.a.case, perturbation: '', size: '', shown: shown(n.a, n.b), clean: side(n.a, `entrant:${n.a.entrant}`), other: side(n.b, `entrant:${n.b.entrant}`) })
+		pairs_.push({ kind: 'natural', case: n.a.case, perturbation: '', size: '', shown: n.shown, moved: n.moved, clean: side(n.a, `entrant:${n.a.entrant}`), other: side(n.b, `entrant:${n.b.entrant}`) })
 	}
-	// Sides by the seed, then the order, then one repeat in ten with the sides swapped, in the last third.
-	const trials = rng.shuffle(pairs).map((p, i) => {
+	// Sides by the seed, then the order, then the repeats with the sides swapped: pairs of the first two thirds, shown
+	// again in the last third.
+	const trials = rng.shuffle(pairs_).map((p, i) => {
 		const flip = rng() < 0.5
 		const { clean, other, ...rest } = p
 		return { id: `p${String(i + 1).padStart(3, '0')}`, ...rest, repeatOf: null, a: flip ? other : clean, b: flip ? clean : other }
 	})
-	const repeats = rng.shuffle(trials).slice(0, Math.round(trials.length * repeatShare)).map(t => ({ ...t, id: t.id + 'r', kind: t.kind, repeatOf: t.id, a: t.b, b: t.a }))
 	const cut = Math.floor(trials.length * 2 / 3)
-	const tail = rng.shuffle([...trials.slice(cut), ...repeats])
-	return { trials: [...trials.slice(0, cut), ...tail], drawings, dropped, bases: bases.length }
+	const again = rng.shuffle(trials.slice(0, cut)).slice(0, repeats ?? (perCell ? Math.round(trials.length / 10) : 4)).map(t => ({ ...t, id: t.id + 'r', repeatOf: t.id, a: t.b, b: t.a }))
+	const tail = rng.shuffle([...trials.slice(cut), ...again])
+	return { trials: [...trials.slice(0, cut), ...tail], drawings, dropped, bases: bases.length, shares: natural.shares }
 }

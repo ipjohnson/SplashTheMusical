@@ -1,0 +1,10 @@
+flowchart LR
+    Lead[Floor lead prompt] --> Agent[Copilot agent mode]
+    Agent --> Tools[SQL MCP tools]
+    Tools --> Sales[SalesOrders and SalesOrderLines]
+    Tools --> Support[SupportTickets and SupportChats]
+    Tools --> Search[Docs vector search]
+    Sales --> Draft[Draft floor handoff]
+    Support --> Draft
+    Search --> Draft
+    Draft --> Human[Human checks evidence]

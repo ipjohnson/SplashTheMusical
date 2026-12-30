@@ -37,7 +37,9 @@ export default {
 				// The label stays whole inside or whole outside every group, or it would cut the group's border.
 				const at2 = grow(text, 4)
 				const cut = f.groups.some(g => boxOverlap(g.box, at2) > 0 && !(at2.x >= g.box.x && at2.y >= g.box.y && at2.x + at2.w <= g.box.x + g.box.w && at2.y + at2.h <= g.box.y + g.box.h))
-				if (!hits && !cut) {
+				// On a line that bends away under the label, the text ends farther from it than the gap: not a place.
+				const off = Math.abs(Math.min(...sample(e.pts, 1).map(p => boxDist(p, text))) - gap) > 0.4
+				if (!hits && !cut && !off) {
 					places.push({ index, dx: normal[0] * reach, dy: normal[1] * reach, at: c })
 					break
 				}

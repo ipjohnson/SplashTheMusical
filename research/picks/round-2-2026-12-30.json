@@ -1,0 +1,2230 @@
+{
+ "page": "stm-research-picks",
+ "version": 2,
+ "round": "round-2",
+ "split": "work",
+ "built": "2026-12-30T00:55:05.332Z",
+ "evidence": "round",
+ "judge": "person",
+ "exported": "2026-12-30T01:03:34.065Z",
+ "note": "The owner's picks on the pick page of round 2 on 2026-12-30: all 33 pairs, 29 natural pairs and 4 repeats, in a window of 1147 by 586 px. Each pair is two entrants' drawings of one case whose nodes are 30 px or more from each other's places as shown, with the least shown scale at 0.5. The third answer read \"no preference\". Each side's `lines` was added from the round's kept drawings.",
+ "selfAgreement": {
+  "repeats": 4,
+  "agreed": 4,
+  "rate": 1
+ },
+ "trials": 33,
+ "picks": [
+  {
+   "trial": 1,
+   "pair": "q001",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-loopsbench-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "e13fad1ac14faadb147025705ea3bf66f9f3411317404aea09fab912220f1f2c",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.4286,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.5861,
+     "jogs": 0,
+     "labelNearOther": 0.0887,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.1211,
+     "mirrorOff": 0.812,
+     "offCentre": 0.54,
+     "siblingOrder": null,
+     "turning": 16.9909
+    }
+   },
+   "b": {
+    "hash": "d23c25ba8ca55666b19d5cbcfab7a68c29c0796aab73a26395b1c1bd3b7a71cb",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.4286,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.0305,
+     "jogs": 0,
+     "labelNearOther": 0.0181,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.3561,
+     "mirrorOff": 0.424,
+     "offCentre": 0,
+     "siblingOrder": 0,
+     "turning": 275.2465
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 1,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 5646,
+   "at": "2026-12-30T01:01:05.962Z"
+  },
+  {
+   "trial": 2,
+   "pair": "q002",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-azurekorea-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "176d2e5f65487267e8a7253d903214e03095d46014bdd171d0894de35bba335d",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.1667,
+     "chainOff": 0.005,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.8063,
+     "jogs": 0,
+     "labelNearOther": 0.0194,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.1132,
+     "mirrorOff": 1.5153,
+     "offCentre": 1.4582,
+     "siblingOrder": null,
+     "turning": 115.8839
+    }
+   },
+   "b": {
+    "hash": "84429cc0dfabfa81bc1211368c8698a279ba4c8c7211debca536367e4b251e62",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.1667,
+     "chainOff": 0.005,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.7415,
+     "jogs": 0.1667,
+     "labelNearOther": 0.0125,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.7405,
+     "mirrorOff": 1.3345,
+     "offCentre": 1.1859,
+     "siblingOrder": null,
+     "turning": 144.2098
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.59,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 5683,
+   "at": "2026-12-30T01:01:11.778Z"
+  },
+  {
+   "trial": 3,
+   "pair": "q003",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-ai-agent-runbooks-8",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "bcd154040ed0c9598535b435159468b511c8302c4e517f4259995a64ba90a259",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.2857,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.3391,
+     "jogs": 0,
+     "labelNearOther": 0.0971,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.9213,
+     "mirrorOff": 1.6046,
+     "offCentre": 1.6657,
+     "siblingOrder": 0.5,
+     "turning": 78.9027
+    }
+   },
+   "b": {
+    "hash": "f1f145766d466c79809b3284c57533e0a2a34cbb435332c5ba1ce7d99dfbba2d",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.2857,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 6.365,
+     "jogs": 0,
+     "labelNearOther": 0.0149,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.2615,
+     "mirrorOff": 1.2575,
+     "offCentre": 1.4177,
+     "siblingOrder": 0.5,
+     "turning": 199.7111
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.68,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1249,
+   "at": "2026-12-30T01:01:13.153Z"
+  },
+  {
+   "trial": 4,
+   "pair": "q004",
+   "kind": "natural",
+   "case": "er/gh-govardhangopu-financemanager-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "e6b83c0a41642211a32790cb7baec4bd26a15c7ee9e911da165202069aed4498",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.0909,
+     "edgeLength": 4.0805,
+     "jogs": 0.1818,
+     "labelNearOther": 0.0491,
+     "labelOffLine": 0.0073,
+     "labelOffMiddle": 0.6892,
+     "mirrorOff": 0.8722,
+     "offCentre": 1.115,
+     "siblingOrder": null,
+     "turning": 241.9601
+    }
+   },
+   "b": {
+    "hash": "5d312cd6f266ce8e133c09daaf59b15cbe7a2750d325d6d8068cdd96251cf1f1",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.0909,
+     "edgeLength": 4.0156,
+     "jogs": 0,
+     "labelNearOther": 0.0404,
+     "labelOffLine": 0.0254,
+     "labelOffMiddle": 0.7655,
+     "mirrorOff": 1.065,
+     "offCentre": 1.3103,
+     "siblingOrder": null,
+     "turning": 146.6975
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.683,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 5005,
+   "at": "2026-12-30T01:01:18.283Z"
+  },
+  {
+   "trial": 5,
+   "pair": "q005",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-amplifier-unified-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "f07ecb57186b16e3a8671f234df20f3351f2f9657e553705dd9a853e37d8f3f8",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.3128,
+     "jogs": 0,
+     "labelNearOther": 0.0176,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5711,
+     "mirrorOff": 1.5367,
+     "offCentre": 0.3725,
+     "siblingOrder": null,
+     "turning": 173.7588
+    }
+   },
+   "b": {
+    "hash": "ac2a541187a5df73d7bc8ad832b719fc1eef20b44e7b0595abc345d59da8af88",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.0747,
+     "jogs": 0.1,
+     "labelNearOther": 0.018,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.599,
+     "mirrorOff": 1.6194,
+     "offCentre": 0.7919,
+     "siblingOrder": null,
+     "turning": 193.4238
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.511,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 10358,
+   "at": "2026-12-30T01:01:28.766Z"
+  },
+  {
+   "trial": 6,
+   "pair": "q006",
+   "kind": "natural",
+   "case": "state/gh-lienjack-learn-agent-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "3ff33fb67b7a8c7b9595df33e20545e45a8d57e1be199aaaa6d850e3751997a0",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0.1,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.989,
+     "jogs": 0,
+     "labelNearOther": 0.0132,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.2949,
+     "mirrorOff": 2.7243,
+     "offCentre": 1.0885,
+     "siblingOrder": null,
+     "turning": 176.2878
+    }
+   },
+   "b": {
+    "hash": "89a985cf3d8acacd004a2635d3d78e04f84e58bf1a60abb4e663d16fa637cbbc",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 1,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.1,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1,
+     "edgeLength": 4.0296,
+     "jogs": 0.3,
+     "labelNearOther": 0.0284,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5117,
+     "mirrorOff": 1.0785,
+     "offCentre": 1.2481,
+     "siblingOrder": null,
+     "turning": 52.0246
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.719,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2491,
+   "at": "2026-12-30T01:01:31.391Z"
+  },
+  {
+   "trial": 7,
+   "pair": "q007",
+   "kind": "natural",
+   "case": "state/ms-microsoft-agent-host-protocol-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "4c57088ea07fe1b7e49a2e2daaa5df8d79f69749d665af7a2fb7470d9a66b2f2",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.3144,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0,
+     "offCentre": 1.86,
+     "siblingOrder": null,
+     "turning": 102.2454
+    }
+   },
+   "b": {
+    "hash": "1c75f3747dfc7e54c9b39a59f4713857ad36d3f4c440ad2911d198022bb21da0",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1429,
+     "edgeLength": 2.6568,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.173,
+     "offCentre": 2.165,
+     "siblingOrder": null,
+     "turning": 40.1396
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 1,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1701,
+   "at": "2026-12-30T01:01:33.216Z"
+  },
+  {
+   "trial": 8,
+   "pair": "q008",
+   "kind": "natural",
+   "case": "flowchart/gh-spcfork-magnolia-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "c57e35038ef07e611b522aded890d4080b1bf5d21ac91f832f3eed850cec81a5",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 5.2203,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.5786,
+     "offCentre": 0.89,
+     "siblingOrder": null,
+     "turning": 201.0502
+    }
+   },
+   "b": {
+    "hash": "d535b7582e58149377e5b2cd07311b0c0841ecf65040b54dc9bf86dda70e492f",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.4063,
+     "jogs": 0.2857,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.988,
+     "offCentre": 1.97,
+     "siblingOrder": null,
+     "turning": 69.1582
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.501,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 5456,
+   "at": "2026-12-30T01:01:38.799Z"
+  },
+  {
+   "trial": 9,
+   "pair": "q009",
+   "kind": "natural",
+   "case": "er/gh-leboiko-markdown-reader-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "279797703fad215ff78f3c31dfe88834996c4d4def7c62b9e074aa0c10365ead",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.0796,
+     "jogs": 0.1667,
+     "labelNearOther": 0.045,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5255,
+     "mirrorOff": 1.5042,
+     "offCentre": 0.5853,
+     "siblingOrder": null,
+     "turning": 35.6217
+    }
+   },
+   "b": {
+    "hash": "4cacd704ee179140a6b43315dc3bbacf893fa22171cd8c711c7c9f8d634523af",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 5.1143,
+     "jogs": 0,
+     "labelNearOther": 0.005,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.8224,
+     "mirrorOff": 2.1732,
+     "offCentre": 0.643,
+     "siblingOrder": null,
+     "turning": 117.5714
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.521,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 3344,
+   "at": "2026-12-30T01:01:42.274Z"
+  },
+  {
+   "trial": 10,
+   "pair": "q010",
+   "kind": "natural",
+   "case": "flowchart/gh-stonetoned-diagrams-as-code-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "49bfab217b8854c59cd421c80f44d208c75ff542dcde47d294bf2b57f6e0c4df",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.7835,
+     "jogs": 0.125,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.3515,
+     "offCentre": 1.7687,
+     "siblingOrder": null,
+     "turning": 12.2215
+    }
+   },
+   "b": {
+    "hash": "94c27c3e3a9762cfbbed02cff152b9e972a9c3d8fa58b0c576eafb66cde7470d",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.8131,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.2086,
+     "offCentre": 1.5714,
+     "siblingOrder": null,
+     "turning": 66.854
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.694,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2101,
+   "at": "2026-12-30T01:01:44.499Z"
+  },
+  {
+   "trial": 11,
+   "pair": "q011",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-vscode-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "691d39fda46061e13fb85f7143d50b291d53fc574a9b7f82dd9e1170b93e798c",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.2194,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.8429,
+     "offCentre": 0.0001,
+     "siblingOrder": null,
+     "turning": 77.9198
+    }
+   },
+   "b": {
+    "hash": "1392ef8d855f6e8b87b31153f3a596904f86db1c54d703d4f05bc8674568cf01",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.6542,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.9753,
+     "offCentre": 0.1166,
+     "siblingOrder": null,
+     "turning": 29.9022
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.616,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1793,
+   "at": "2026-12-30T01:01:46.415Z"
+  },
+  {
+   "trial": 12,
+   "pair": "q012",
+   "kind": "natural",
+   "case": "state/e2e-state-diagram-nightly-check-transitions-with-labels-neo-look-redux-dark-theme",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "f03c891702c8a08bb0c24703753620a4f8929018c1e40155f29e736b2aecaafa",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 2,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.0181,
+     "jogs": 0.2857,
+     "labelNearOther": 0.1443,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.005,
+     "mirrorOff": 1.03,
+     "offCentre": 1.9466,
+     "siblingOrder": 0.5,
+     "turning": 63.6797
+    }
+   },
+   "b": {
+    "hash": "ff88cd49d573629aee67b2f097789ecba6e3831de51302112c0dc1ed9e9c9019",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.9431,
+     "jogs": 0,
+     "labelNearOther": 0.0151,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.0561,
+     "mirrorOff": 1.3013,
+     "offCentre": 0.8734,
+     "siblingOrder": 0,
+     "turning": 150.8156
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.749,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1346,
+   "at": "2026-12-30T01:01:47.891Z"
+  },
+  {
+   "trial": 13,
+   "pair": "q013",
+   "kind": "natural",
+   "case": "er/ms-microsoft-dynamics-365-fasttrack-implementation-assets-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "09a4d751a96f2cd00b1c6d4525242e9b8e3cf5e13d7d79778cb19dbbf9dc56e6",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.2857,
+     "edgeLength": 6.469,
+     "jogs": 0,
+     "labelNearOther": 0.02,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.5112,
+     "mirrorOff": 1.1024,
+     "offCentre": 3.1055,
+     "siblingOrder": null,
+     "turning": 205.3607
+    }
+   },
+   "b": {
+    "hash": "53465b167e67e943439181b1b2ae3c538459d0fab2cc475a428f15005ea52a42",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1429,
+     "edgeLength": 5.312,
+     "jogs": 0,
+     "labelNearOther": 0.02,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.0863,
+     "mirrorOff": 0.8793,
+     "offCentre": 1.597,
+     "siblingOrder": null,
+     "turning": 289.3475
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.727,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 8433,
+   "at": "2026-12-30T01:01:56.453Z"
+  },
+  {
+   "trial": 14,
+   "pair": "q014",
+   "kind": "natural",
+   "case": "flowchart/gh-liuhua1307-lhorgw-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "e7c650865e2a928f0d69b9630af09ca7ee8be069e2b99981d858f8e0b820aa79",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 2.395,
+     "jogs": 0.2222,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 2.5751,
+     "offCentre": 1.1008,
+     "siblingOrder": null,
+     "turning": 26.2138
+    }
+   },
+   "b": {
+    "hash": "22c7442995af365953ff1ada90fb364fccc5484576fa00255f798ec69f8717ff",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.0134,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.262,
+     "offCentre": 0.3167,
+     "siblingOrder": null,
+     "turning": 191.5556
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.586,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 3627,
+   "at": "2026-12-30T01:02:00.212Z"
+  },
+  {
+   "trial": 15,
+   "pair": "q015",
+   "kind": "natural",
+   "case": "flowchart/gh-mpuig-beautiflow-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "0a16d853697cbf8f316e776aa968ebdf60f9ef48c2a9b3afb8f41fbb753609ac",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.1709,
+     "jogs": 0,
+     "labelNearOther": 0.0099,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.07,
+     "mirrorOff": 0,
+     "offCentre": 0,
+     "siblingOrder": null,
+     "turning": 102.3069
+    }
+   },
+   "b": {
+    "hash": "6e867dad492ce47b47bf29396c1b5fc0d5d75fb94b0ff543a92486eb4dd55570",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 2,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1429,
+     "edgeLength": 3.8324,
+     "jogs": 0,
+     "labelNearOther": 0.0122,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.0096,
+     "mirrorOff": 0.0001,
+     "offCentre": 0,
+     "siblingOrder": null,
+     "turning": 173.5533
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.646,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2343,
+   "at": "2026-12-30T01:02:02.680Z"
+  },
+  {
+   "trial": 16,
+   "pair": "q016",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-github-agent-mode-webinar-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "b1be831534f3f5683394c1175006f63f55ee6cff1bfed9c0ee6b9ab46253c2df",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.329,
+     "jogs": 0,
+     "labelNearOther": 0.0079,
+     "labelOffLine": 0,
+     "labelOffMiddle": 2.5052,
+     "mirrorOff": 2.1469,
+     "offCentre": 0.3167,
+     "siblingOrder": null,
+     "turning": 118.6477
+    }
+   },
+   "b": {
+    "hash": "6c276c217b1031767abc70d2e38fd1b5adb1142a52ac1d730b21593237cd0ecf",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 1,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.3885,
+     "jogs": 0,
+     "labelNearOther": 0.0071,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.8599,
+     "mirrorOff": 1.6362,
+     "offCentre": 0.3333,
+     "siblingOrder": null,
+     "turning": 119.5075
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.592,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 17121,
+   "at": "2026-12-30T01:02:19.929Z"
+  },
+  {
+   "trial": 17,
+   "pair": "q017",
+   "kind": "natural",
+   "case": "flowchart/ms-dotnet-arcade-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "c58a1fa271abe41a96559132f11933268c9b7dc0cd3d74c1b3c79e0e77c4b380",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.1012,
+     "jogs": 0,
+     "labelNearOther": 0.0094,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.375,
+     "mirrorOff": 1.0108,
+     "offCentre": 0.0476,
+     "siblingOrder": null,
+     "turning": 79.3653
+    }
+   },
+   "b": {
+    "hash": "f9cbe89b421515df26fe4f8d00a61a124d664f81f017dfa29131454ff30586c8",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.4411,
+     "jogs": 0,
+     "labelNearOther": 0.0288,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.2539,
+     "mirrorOff": 1.1025,
+     "offCentre": 0.0538,
+     "siblingOrder": null,
+     "turning": 24.6303
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.694,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1765,
+   "at": "2026-12-30T01:02:21.824Z"
+  },
+  {
+   "trial": 18,
+   "pair": "q018",
+   "kind": "natural",
+   "case": "class/gh-awaku7-agentcli-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "9d458435251d0e325b5c62d3cb2104f197ec82935f824ec87982e9c04e0bf38e",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 1,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.25,
+     "chainOff": 0.6174,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.2682,
+     "jogs": 0,
+     "labelNearOther": 0.0797,
+     "labelOffLine": 0.0337,
+     "labelOffMiddle": 0.1904,
+     "mirrorOff": 1.5355,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 59.5541
+    }
+   },
+   "b": {
+    "hash": "01a2ae80ea0492bbe8419ee4ea7d846b8aa397e1c7a8ca436aaad19f46c9e191",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.25,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.7127,
+     "jogs": 0,
+     "labelNearOther": 0.0518,
+     "labelOffLine": 0.0568,
+     "labelOffMiddle": 0.15,
+     "mirrorOff": 1.0411,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 35.4443
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.568,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2159,
+   "at": "2026-12-30T01:02:24.112Z"
+  },
+  {
+   "trial": 19,
+   "pair": "q019",
+   "kind": "natural",
+   "case": "flowchart/gh-edithatogo-nhra-game-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "4c25c343a782fd94b5511f8af218daa1fcf1c67c1f71fd53587e5afc7fa14fe7",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.517,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.7389,
+     "offCentre": 0.2375,
+     "siblingOrder": null,
+     "turning": 86.8877
+    }
+   },
+   "b": {
+    "hash": "493d7e0489a1231fca83f527355ee6f9c2298a7757af132d1e034c4e077c8309",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.6621,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.3356,
+     "offCentre": 0.185,
+     "siblingOrder": null,
+     "turning": 88.8945
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.688,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2232,
+   "at": "2026-12-30T01:02:26.470Z"
+  },
+  {
+   "trial": 20,
+   "pair": "q020",
+   "kind": "natural",
+   "case": "state/gh-paralin-modlock-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "502c8a10e8980c53e95130b2bb46ccafe1b0dc86344c3c192f08e95bebc803c6",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.4615,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1538,
+     "edgeLength": 8.679,
+     "jogs": 0,
+     "labelNearOther": 0.0214,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.1548,
+     "mirrorOff": 3.1161,
+     "offCentre": 1.8667,
+     "siblingOrder": null,
+     "turning": 288.3333
+    }
+   },
+   "b": {
+    "hash": "8f4ef323cf748a01a83fba3be9c8721bd25d35bdde577fbc5faef55131b49db5",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 3,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.4615,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0.1538,
+     "crossings": 0.4615,
+     "edgeLength": 7.2503,
+     "jogs": 0.3077,
+     "labelNearOther": 0.2448,
+     "labelOffLine": 0.1221,
+     "labelOffMiddle": 1.8728,
+     "mirrorOff": 2.3411,
+     "offCentre": 2.8603,
+     "siblingOrder": null,
+     "turning": 107.9953
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.526,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1270,
+   "at": "2026-12-30T01:02:27.866Z"
+  },
+  {
+   "trial": 21,
+   "pair": "q021",
+   "kind": "natural",
+   "case": "class/ms-dotnet-arcade-services-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "be632e42a35e559d6337584b48b1cbbf5ae25baa3bbd2234cb986c11b2ce0913",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.2679,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.4558,
+     "offCentre": 1.5953,
+     "siblingOrder": null,
+     "turning": 110.9056
+    }
+   },
+   "b": {
+    "hash": "57a6519023bbcef77d6d5986cd37ee4a3d915cc93d2386aa0774ac60697e9c67",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 1,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.3701,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.7018,
+     "offCentre": 3.704,
+     "siblingOrder": null,
+     "turning": 12.232
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.519,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2272,
+   "at": "2026-12-30T01:02:30.266Z"
+  },
+  {
+   "trial": 22,
+   "pair": "q022",
+   "kind": "natural",
+   "case": "er/gh-anthonybyansi-c4-diagram-library-management-system-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "76dbc61616365f34b44bdd0baa2eb436fae145b04578638ec31ad1b85224d364",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.2222,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.2222,
+     "edgeLength": 8.6744,
+     "jogs": 0,
+     "labelNearOther": 0.0158,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.747,
+     "mirrorOff": 2.6727,
+     "offCentre": 5.268,
+     "siblingOrder": 0.5,
+     "turning": 194.8753
+    }
+   },
+   "b": {
+    "hash": "2a4d197a38afce3c4145ce271332b15d746c67c1c0a28c399ed4122109344123",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.2222,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 4.4456,
+     "jogs": 0.1111,
+     "labelNearOther": 0.1259,
+     "labelOffLine": 0.0044,
+     "labelOffMiddle": 0.8009,
+     "mirrorOff": 2.2725,
+     "offCentre": 2.4756,
+     "siblingOrder": 0.5,
+     "turning": 39.0904
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.588,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1561,
+   "at": "2026-12-30T01:02:31.953Z"
+  },
+  {
+   "trial": 23,
+   "pair": "q023",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-mxc-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "2095d1605abdcc36619f348d31916294dcf1631bea414e5f39fe91602e08e5f1",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.1429,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 7.6396,
+     "jogs": 0.1429,
+     "labelNearOther": 0.0132,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.8695,
+     "mirrorOff": 1.9117,
+     "offCentre": 1.36,
+     "siblingOrder": null,
+     "turning": 196.4373
+    }
+   },
+   "b": {
+    "hash": "c190b4968a755f21c6dfb7df6f27113c183c514c4ba71ceb70b90137ec43c731",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.1429,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 5.3079,
+     "jogs": 0.1429,
+     "labelNearOther": 0.0757,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5952,
+     "mirrorOff": 1.3317,
+     "offCentre": 0.705,
+     "siblingOrder": null,
+     "turning": 19.1575
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.6,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1727,
+   "at": "2026-12-30T01:02:33.807Z"
+  },
+  {
+   "trial": 24,
+   "pair": "q024",
+   "kind": "natural",
+   "case": "state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-dark-theme",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "ec92579ff977fb1063ea5df02646a54f1a4b484607f7d21ffd5c6eaf1d384a82",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.0833,
+     "edgeLength": 3.9723,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.7786,
+     "offCentre": 1.6508,
+     "siblingOrder": 0.4,
+     "turning": 148.953
+    }
+   },
+   "b": {
+    "hash": "4ab08031c1b156f03c86a86dfc3995fa66ba4bbb61f8ca159c94e5be2fcb8da5",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.3333,
+     "edgeLength": 3.5025,
+     "jogs": 0.1667,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.9115,
+     "offCentre": 1.4875,
+     "siblingOrder": 0.7,
+     "turning": 58.4031
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.839,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1559,
+   "at": "2026-12-30T01:02:35.491Z"
+  },
+  {
+   "trial": 25,
+   "pair": "q025",
+   "kind": "natural",
+   "case": "flowchart/gh-liugroupcornell-furnace-flow-controller-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "64c88d95234e1dff05d80866c3a9331d1b7d88a08442ac94e9e03e2de162305a",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.1174,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.9145,
+     "offCentre": 0.6701,
+     "siblingOrder": null,
+     "turning": 88.8293
+    }
+   },
+   "b": {
+    "hash": "130989713f82e900016c6840ea470180393d8244155a057ed747583c28ff5c3a",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.0999,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.3299,
+     "offCentre": 2.6777,
+     "siblingOrder": null,
+     "turning": 88.2877
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.728,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 3539,
+   "at": "2026-12-30T01:02:39.153Z"
+  },
+  {
+   "trial": 26,
+   "pair": "q026",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-cheriot-kudu-3",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "47f05a350adb0d5faee5fcb0da4c2b85418e77bec4adfb6d22fb2b04b7823fb4",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.505,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.114,
+     "jogs": 0,
+     "labelNearOther": 0.0076,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.6822,
+     "mirrorOff": 3.8419,
+     "offCentre": 0,
+     "siblingOrder": null,
+     "turning": 131.4621
+    }
+   },
+   "b": {
+    "hash": "05ff82a5971d19469247583dc9871c883dc0eaf710350ab155018b517476e25b",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 2.67,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.6708,
+     "jogs": 0.125,
+     "labelNearOther": 0.0499,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.1637,
+     "mirrorOff": 3.4519,
+     "offCentre": 0.0525,
+     "siblingOrder": null,
+     "turning": 27.9276
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.524,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1506,
+   "at": "2026-12-30T01:02:40.787Z"
+  },
+  {
+   "trial": 27,
+   "pair": "q027",
+   "kind": "natural",
+   "case": "state/gh-ricosjp-dagstream-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "4168a24e6454ed454515f64b14218e8ce6f1b95a8528c27b32a9bcc32fc8b0b2",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1667,
+     "edgeLength": 3.5257,
+     "jogs": 0,
+     "labelNearOther": 0.0222,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.59,
+     "mirrorOff": 0.7017,
+     "offCentre": 0.01,
+     "siblingOrder": null,
+     "turning": 118.8341
+    }
+   },
+   "b": {
+    "hash": "2a34fe7556a3ccea590691cb8830a84d3f3f9409589e1cae9f52d4ec4b5cf646",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.7443,
+     "jogs": 0,
+     "labelNearOther": 0.0137,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.2728,
+     "mirrorOff": 0.29,
+     "offCentre": 0,
+     "siblingOrder": null,
+     "turning": 114.8215
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 1,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 6319,
+   "at": "2026-12-30T01:02:55.501Z"
+  },
+  {
+   "trial": 28,
+   "pair": "q028",
+   "kind": "natural",
+   "case": "flowchart/ms-dotnet-project-system-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "12006667e1c56766c03c270e5c11e3289a76c33caf2d09ec9c59f928afc58433",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.382,
+     "jogs": 0.1,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.3753,
+     "offCentre": 0.3438,
+     "siblingOrder": null,
+     "turning": 88.3388
+    }
+   },
+   "b": {
+    "hash": "59cc22a43bb6cf1ff21af6d82c31006b75130f5e6a30cedfba8f2746677420ea",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.4995,
+     "jogs": 0.2,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.2313,
+     "offCentre": 0.4188,
+     "siblingOrder": null,
+     "turning": 117.8316
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.526,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 3865,
+   "at": "2026-12-30T01:02:59.491Z"
+  },
+  {
+   "trial": 29,
+   "pair": "q029",
+   "kind": "natural",
+   "case": "er/gh-alextnetto-res-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "8b565adacad674cc1a9838a874695908234207958a424eafcf3110fc519fbbe6",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.5,
+     "edgeLength": 7.2298,
+     "jogs": 0.125,
+     "labelNearOther": 0.0195,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.3198,
+     "mirrorOff": 1.9232,
+     "offCentre": 1.9279,
+     "siblingOrder": null,
+     "turning": 231.8431
+    }
+   },
+   "b": {
+    "hash": "6cf5ba43a435a7678473680a682553b883ed5b876bd809c5fd723b4e29bda217",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.3125,
+     "edgeLength": 10.601,
+     "jogs": 0,
+     "labelNearOther": 0.0218,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.502,
+     "mirrorOff": 1.7494,
+     "offCentre": 2.6554,
+     "siblingOrder": null,
+     "turning": 357.0476
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.544,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 20232,
+   "at": "2026-12-30T01:03:19.849Z"
+  },
+  {
+   "trial": 30,
+   "pair": "q008r",
+   "kind": "natural",
+   "case": "flowchart/gh-spcfork-magnolia-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": "q008",
+   "a": {
+    "hash": "d535b7582e58149377e5b2cd07311b0c0841ecf65040b54dc9bf86dda70e492f",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.4063,
+     "jogs": 0.2857,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.988,
+     "offCentre": 1.97,
+     "siblingOrder": null,
+     "turning": 69.1582
+    }
+   },
+   "b": {
+    "hash": "c57e35038ef07e611b522aded890d4080b1bf5d21ac91f832f3eed850cec81a5",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 5.2203,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.5786,
+     "offCentre": 0.89,
+     "siblingOrder": null,
+     "turning": 201.0502
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.501,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1740,
+   "at": "2026-12-30T01:03:21.718Z"
+  },
+  {
+   "trial": 31,
+   "pair": "q017r",
+   "kind": "natural",
+   "case": "flowchart/ms-dotnet-arcade-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": "q017",
+   "a": {
+    "hash": "f9cbe89b421515df26fe4f8d00a61a124d664f81f017dfa29131454ff30586c8",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.4411,
+     "jogs": 0,
+     "labelNearOther": 0.0288,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.2539,
+     "mirrorOff": 1.1025,
+     "offCentre": 0.0538,
+     "siblingOrder": null,
+     "turning": 24.6303
+    }
+   },
+   "b": {
+    "hash": "c58a1fa271abe41a96559132f11933268c9b7dc0cd3d74c1b3c79e0e77c4b380",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.1012,
+     "jogs": 0,
+     "labelNearOther": 0.0094,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.375,
+     "mirrorOff": 1.0108,
+     "offCentre": 0.0476,
+     "siblingOrder": null,
+     "turning": 79.3653
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.694,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2183,
+   "at": "2026-12-30T01:03:24.029Z"
+  },
+  {
+   "trial": 32,
+   "pair": "q009r",
+   "kind": "natural",
+   "case": "er/gh-leboiko-markdown-reader-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": "q009",
+   "a": {
+    "hash": "4cacd704ee179140a6b43315dc3bbacf893fa22171cd8c711c7c9f8d634523af",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 5.1143,
+     "jogs": 0,
+     "labelNearOther": 0.005,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.8224,
+     "mirrorOff": 2.1732,
+     "offCentre": 0.643,
+     "siblingOrder": null,
+     "turning": 117.5714
+    }
+   },
+   "b": {
+    "hash": "279797703fad215ff78f3c31dfe88834996c4d4def7c62b9e074aa0c10365ead",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.0796,
+     "jogs": 0.1667,
+     "labelNearOther": 0.045,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5255,
+     "mirrorOff": 1.5042,
+     "offCentre": 0.5853,
+     "siblingOrder": null,
+     "turning": 35.6217
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.521,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1932,
+   "at": "2026-12-30T01:03:26.091Z"
+  },
+  {
+   "trial": 33,
+   "pair": "q011r",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-vscode-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": "q011",
+   "a": {
+    "hash": "1392ef8d855f6e8b87b31153f3a596904f86db1c54d703d4f05bc8674568cf01",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "mixed",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.6542,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.9753,
+     "offCentre": 0.1166,
+     "siblingOrder": null,
+     "turning": 29.9022
+    }
+   },
+   "b": {
+    "hash": "691d39fda46061e13fb85f7143d50b291d53fc574a9b7f82dd9e1170b93e798c",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.2194,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.8429,
+     "offCentre": 0.0001,
+     "siblingOrder": null,
+     "turning": 77.9198
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.616,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1301,
+   "at": "2026-12-30T01:03:27.520Z"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+flowchart LR
+    accTitle: Configuration Flow
+    accDescr: Garnet's configuration flow
+    def[\Defaults File\]
+    cmd[\Command Line Args\]
+    conf[\Configuration File\]
+    mtd1[[ServerSettingsManager.TryParseCommandLineArguments]]
+    opt[\Options\]
+    mtd2[[Options.GetServerOptions]]
+    srvopt[\GarnetServerOptions\]
+    def --> mtd1
+    cmd --> mtd1
+    conf --> mtd1
+    mtd1 --> opt
+    opt --> mtd2
+    mtd2 --> srvopt

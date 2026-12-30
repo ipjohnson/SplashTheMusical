@@ -8,20 +8,25 @@ import { boxDist, sample } from '../lib/geometry.mjs'
 import { entrants, out } from '../lib/paths.mjs'
 import { Sizes } from '../lib/perturb.mjs'
 import { glyphs } from '../lib/plain.mjs'
-import { buildRound } from '../lib/round.mjs'
-import { lineProblems, ortho, rounding } from '../lib/route.mjs'
+import { LeastMoved, buildRound, moved } from '../lib/round.mjs'
+import { lineProblems, lineStyle, ortho, rounding } from '../lib/route.mjs'
 import { Floor, Window, shownAt, sizeOf } from '../lib/shown.mjs'
 
 const drawn = fs.existsSync(path.join(out, 'draw.tsv'))
 const skip = drawn ? false : 'the corpus is not drawn: run research-draw first'
-// The round that `pick-page.mjs --round round-1` builds.
-const round = drawn ? buildRound({ seed: 'round-1', entrants: (await entrants()).map(e => e.name) }) : null
+const names = (await entrants()).map(e => e.name)
+// A round with controlled pairs, as `pick-page.mjs --round round-1 --controlled` builds it.
+const round = drawn ? buildRound({ seed: 'round-1', entrants: names, perCell: 8, naturals: 12 }) : null
+// The round that `pick-page.mjs` builds when it is given nothing, and one for a small window with named entrant pairs.
+const plainRound = drawn ? buildRound({ seed: 'round-3', entrants: names }) : null
+const Small = { w: 1147, h: 586 }
+const named = drawn ? buildRound({ seed: 'round-3', entrants: names, pairs: [['stm', 'mermaid13'], ['stm', 'stm-dagre']], naturals: 8, repeats: 2, window: Small }) : null
 const pairs = kind => round.trials.filter(t => t.kind === kind && !t.repeatOf).map(t => {
 	const [clean, flawed] = t.a.flaws.length ? [t.b, t.a] : [t.a, t.b]
 	return { t, base: round.drawings.get(clean.hash), copy: round.drawings.get(flawed.hash) }
 })
 
-test('a round has 8 pairs of each flaw and size it holds, names what it left out, and repeats one pair in ten', { skip }, () => {
+test('a round with controlled pairs has 8 of each flaw and size it holds, names what it left out, and repeats one pair in ten', { skip }, () => {
 	const cells = Map.groupBy(pairs('controlled'), p => `${p.t.perturbation} ${p.t.size}`)
 	assert.ok(cells.size >= 9, `${cells.size} cells`)
 	for (const [cell, list] of cells) assert.equal(list.length, 8, cell)
@@ -87,4 +92,43 @@ test('a moved label of a round is its size from its own line as the page draws i
 		seen++
 	}
 	assert.ok(seen >= 8, `${seen} moved labels`)
+})
+
+test('a round is natural pairs by default: one pair for a case, 4 shown twice, and every entrant pair in turn', { skip }, () => {
+	const first = plainRound.trials.filter(t => !t.repeatOf)
+	assert.ok(first.every(t => t.kind === 'natural'), 'no controlled pair without the option')
+	assert.equal(first.length, 30)
+	assert.equal(new Set(first.map(t => t.case)).size, first.length, 'one pair for a case')
+	const again = plainRound.trials.filter(t => t.repeatOf)
+	assert.equal(again.length, 4)
+	for (const r of again) {
+		const t = first.find(x => x.id === r.repeatOf)
+		assert.ok(t.a.hash === r.b.hash && t.b.hash === r.a.hash, `${r.id} swaps the sides of ${t.id}`)
+		assert.ok(plainRound.trials.indexOf(r) > plainRound.trials.indexOf(t), `${r.id} comes after ${t.id}`)
+	}
+	const used = plainRound.shares.map(s => s.used)
+	assert.ok(Math.max(...used) - Math.min(...used) <= 1, `the entrant pairs have ${used.join(', ')} pairs`)
+})
+
+test('a natural pair of a round visibly differs: its nodes are 30 px apart as shown, at half size or more, with no markup as text', { skip }, () => {
+	for (const r of [plainRound, named]) {
+		const window = r === named ? Small : Window
+		for (const t of r.trials.filter(x => x.kind === 'natural' && !x.repeatOf)) {
+			const [a, b] = [t.a, t.b].map(s => r.drawings.get(s.hash))
+			const shown = shownAt(sizeOf(a), sizeOf(b), window)
+			assert.ok(shown.scale >= Floor.natural, `${t.id} is shown at ${shown.scale}`)
+			const far = moved(a, b) * shown.scale
+			assert.ok(far >= LeastMoved && Math.abs(far - t.moved) < 0.2 + far * 0.002, `${t.id} of ${t.case} moves its nodes ${far} px and records ${t.moved}`)
+			for (const f of [a, b]) for (const text of [...f.nodes.flatMap(n => n.texts), ...f.labels.flatMap(l => l.texts)]) assert.ok(!/<\/?[a-z]+>/.test(text.text), `${t.id} shows ${text.text}`)
+			for (const [side, f] of [[t.a, a], [t.b, b]]) assert.equal(side.lines, lineStyle(f), `${t.id} records its lines`)
+		}
+	}
+})
+
+test('a round sets only the named entrant pairs against each other', { skip }, () => {
+	const first = named.trials.filter(t => !t.repeatOf)
+	assert.equal(first.length, 8)
+	assert.equal(named.trials.length - first.length, 2)
+	for (const t of first) assert.ok(['entrant:mermaid13,entrant:stm', 'entrant:stm,entrant:stm-dagre'].includes([t.a.origin, t.b.origin].sort().join()), `${t.id} sets ${t.a.origin} against ${t.b.origin}`)
+	assert.deepEqual(named.shares.map(s => s.used), [4, 4])
 })

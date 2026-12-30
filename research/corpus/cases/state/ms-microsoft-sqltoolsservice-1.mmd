@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Opening : v2/connection.open / effect driver.open (openId indexed)
+    Opening --> Open : effect.res ok / result(connectionId, serverInfo); openId released
+    Opening --> [*] : effect.res error / error(Sts2.ConnectionFailed.*)
+    Opening --> [*] : effect.res canceled / error(Sts2.Canceled)
+    Opening --> Opening : v2/connection.cancel / result {} + effect driver.cancelOpen (CancelRequested)
+    Opening --> Opening : v2/connection.close / result {} + effect driver.cancelOpen
+    Open --> Closing : v2/connection.close / effect driver.close
+    Closing --> [*] : effect.res / result {}
+    Closing --> Closing : v2/connection.close / result {} (idempotent)

@@ -9,6 +9,7 @@ import path from 'node:path'
 import { options, out, repo, research } from '../lib/paths.mjs'
 import { metrics, perturbations, values } from '../lib/registry.mjs'
 import { Sizes } from '../lib/perturb.mjs'
+import { lineStyle } from '../lib/route.mjs'
 import { Enough, pct, range, signTest } from '../lib/stats.mjs'
 import { kept, splitOf } from '../lib/store.mjs'
 
@@ -26,11 +27,13 @@ const valuesOf = side => {
 	const f = side.hash ? kept(side.hash) : null
 	return f ? values(f) : (side.values ?? {})
 }
+// How a side's lines read: as the pick recorded it, else from the kept drawing, else not known.
+const linesOf = side => side.lines ?? (side.hash && kept(side.hash) ? lineStyle(kept(side.hash)) : null)
 const picks = []
 for (const s of sets) {
 	for (const p of s.picks) {
 		if (p.void) continue
-		picks.push({ ...p, file: s.file, va: valuesOf(p.a), vb: valuesOf(p.b), blind: p.blindOnStyle ?? true, split: splitOf(p.case), oneStyle: p.kind === 'controlled' || p.kind === 'trade' || p.blindOnStyle === true || Boolean(p.a.origin && p.a.origin === p.b.origin) })
+		picks.push({ ...p, file: s.file, va: valuesOf(p.a), vb: valuesOf(p.b), la: linesOf(p.a), lb: linesOf(p.b), blind: p.blindOnStyle ?? true, split: splitOf(p.case), oneStyle: p.kind === 'controlled' || p.kind === 'trade' || p.blindOnStyle === true || Boolean(p.a.origin && p.a.origin === p.b.origin) })
 	}
 }
 const decided = picks.filter(p => p.pick === 'a' || p.pick === 'b')
@@ -39,7 +42,7 @@ const L = []
 const say = (...lines) => L.push(...lines)
 say(simulated ? '# SIMULATED picks: what the analysis says of a made-up judge' : '# What the picks say', '')
 if (simulated) say('**No person made these picks.** A simulated judge with known preferences made them, to test the analysis. Nothing here is evidence about drawings.', '', ...sets.map(s => `- ${s.file}: judge ${s.judge}`), '')
-say(`${picks.length} picks from ${sets.length} file${sets.length > 1 ? 's' : ''}: ${decided.length} chose a side and ${picks.length - decided.length} chose no difference. ${picks.filter(p => !p.blind).length} were not blind on style, because one side was recognisably mermaid 13's own rendering.`, '')
+say(`${picks.length} picks from ${sets.length} file${sets.length > 1 ? 's' : ''}: ${decided.length} chose a side and ${picks.length - decided.length} chose neither, which the page calls no preference and called no difference before round 2. ${picks.filter(p => !p.blind).length} were not blind on style, because one side was recognisably mermaid 13's own rendering.`, '')
 
 if (bare.length) say(`${bare.length} picks have a drawing with no facts and no recorded values, so no metric can be read against them: ${[...new Set(bare.map(p => p.kind))].join(', ')}.`, '')
 // Self-agreement: a repeat shows the same pair with the sides swapped, so the same drawing must be chosen again.
@@ -92,6 +95,48 @@ for (const m of metrics) {
 	say(`| ${m.name} | ${verdict(tally(m.name, decided.filter(p => p.split === 'held-out')))} | yes | ${verdict(tally(m.name, decided.filter(p => p.oneStyle)))} | ${mine.length ? verdict(tally(m.name, own)) : 'no perturbation changes it yet'} |`)
 }
 say('')
+
+// Whole drawings against each other. A repeat is the same pair again, so these counts leave repeats out.
+const whole = picks.filter(p => !p.repeatOf && p.a.origin?.startsWith('entrant:') && p.b.origin?.startsWith('entrant:') && p.a.origin !== p.b.origin)
+if (whole.length) {
+	const name = side => side.origin.slice('entrant:'.length)
+	say('## Entrant against entrant', '', 'The picks between two entrants\' drawings of one case, repeats left out. The range is the 95% interval of the share of the more chosen entrant among the picks that chose a side.', '', '| Entrant | Against | Picks | First chosen | Second chosen | Neither | More chosen |', '|---|---|---|---|---|---|---|')
+	const groups = Map.groupBy(whole, p => [name(p.a), name(p.b)].sort().join('\t'))
+	for (const [key, set] of [...groups].sort((x, y) => y[1].length - x[1].length)) {
+		const [x, y] = key.split('\t')
+		const won = e => set.filter(p => p.pick !== 'same' && name(p[p.pick]) === e).length
+		const [kx, ky] = [won(x), won(y)], n = kx + ky
+		say(`| ${x} | ${y} | ${set.length} | ${kx} | ${ky} | ${set.length - n} | ${n ? `${kx >= ky ? x : y}, ${Math.max(kx, ky)} of ${n} (${range(Math.max(kx, ky), n)})${n < Enough ? ' not enough picks' : ''}` : 'no pick chose a side'} |`)
+	}
+	say('')
+
+	// Line style. A drawing with curved lines against one with right-angled lines differs in more than a metric of
+	// length or turning measures, so those picks are read apart from the picks between two right-angled drawings.
+	const styled = whole.filter(p => p.la && p.lb)
+	const kinds = [['Both right-angled', p => p.la === 'right-angled' && p.lb === 'right-angled'], ['One curved, one right-angled', p => [p.la, p.lb].sort().join() === 'curved,right-angled'], ['Another mix', p => !(p.la === 'right-angled' && p.lb === 'right-angled') && [p.la, p.lb].sort().join() !== 'curved,right-angled']]
+	say('## Line style', '', `A drawing's lines are right-angled when at most a fifth of them leave the axes, curved when half or more do, and mixed between. ${styled.length} of the ${whole.length} picks between entrants record it for both sides. A pair of a curved and a right-angled drawing differs in its lines' shape as well as in what a metric measures, so each metric is read apart for it.`, '')
+	const mixed = styled.filter(kinds[1][1])
+	if (mixed.length) {
+		const curved = mixed.filter(p => p.pick !== 'same' && (p.pick === 'a' ? p.la : p.lb) === 'curved').length, sided = mixed.filter(p => p.pick !== 'same').length
+		say(`Of the ${mixed.length} picks with one curved and one right-angled drawing, ${sided} chose a side, and ${sided - curved} of those chose the right-angled drawing (${range(sided - curved, sided)}).`, '')
+	}
+	say(`| Metric | ${kinds.map(([label, test]) => `${label} (${styled.filter(test).length} picks)`).join(' | ')} |`, `|---|${kinds.map(() => '---').join('|')}|`)
+	for (const m of metrics) say(`| ${m.name} | ${kinds.map(([, test]) => cell(tally(m.name, styled.filter(p => test(p) && p.pick !== 'same')))).join(' | ')} |`)
+	say('')
+}
+
+// Faults: a drawing with fewer faults than the other. Repeats are left out.
+{
+	const differ = picks.filter(p => !p.repeatOf && p.a.faults != null && p.b.faults != null && p.a.faults !== p.b.faults)
+	if (differ.length) {
+		const fewer = p => p.a.faults < p.b.faults ? 'a' : 'b'
+		const row = (label, set) => {
+			const sided = set.filter(p => p.pick !== 'same'), k = sided.filter(p => p.pick === fewer(p)).length
+			return `| ${label} | ${set.length} | ${k} | ${sided.length - k} | ${set.length - sided.length} | ${sided.length ? `${range(k, sided.length)}${sided.length < Enough ? ' not enough picks' : ''}` : '-'} |`
+		}
+		say('## Faults against the picks', '', 'The picks whose two drawings have different numbers of faults, repeats left out, and how often the drawing with fewer was chosen. The range is the 95% interval among the picks that chose a side.', '', '| Picks | Pairs | Fewer faults chosen | More faults chosen | Neither | Interval |', '|---|---|---|---|---|---|', row('All', differ), ...[...Map.groupBy(differ, p => p.file)].map(([file, set]) => row(file, set)), '')
+	}
+}
 
 // Controlled pairs: from what size the clean drawing is chosen. The size that counts is the size as shown: the flaw's
 // px in the drawing times the scale the page showed the pair at, which each pick records.

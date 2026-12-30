@@ -4,7 +4,7 @@
 //   node research/cli/simulate.mjs <round.json> [--judge jogs=3,labelOffLine=2] [--noise 0.3] [--seed text]
 //
 // The judge scores a drawing as the weighted sum of the named metrics, adds noise, picks the lower score, and says
-// no difference when the scores are within 0.05.
+// no preference when the scores are within 0.05.
 import fs from 'node:fs'
 import path from 'node:path'
 import { seeded } from '../lib/geometry.mjs'

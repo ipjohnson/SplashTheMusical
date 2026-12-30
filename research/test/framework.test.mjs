@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { cross, seeded, simplify } from '../lib/geometry.mjs'
 import { manifest } from '../lib/paths.mjs'
 import { glyphs } from '../lib/plain.mjs'
+import { moved } from '../lib/round.mjs'
+import { lineStyle } from '../lib/route.mjs'
 import { signTest, wilson } from '../lib/stats.mjs'
 import { refuseHeldOut } from '../lib/store.mjs'
 import { hand, tree } from './hand.mjs'
@@ -60,4 +62,25 @@ test('plain: the glyphs of a text of one line are narrower than a wider font\'s 
 	assert.ok(g.y > 50 && g.y + g.h < 66, JSON.stringify(g))
 	assert.equal(glyphs({ text: 'não', box: { x: 0, y: 0, w: 30, h: 16 }, size: 14 }), null)
 	assert.equal(glyphs({ text: 'one\ntwo', box: { x: 0, y: 0, w: 30, h: 32 }, size: 14 }), null)
+})
+
+test('round: moved is the mean distance of the nodes from their places in the other drawing, middles aligned', () => {
+	const a = hand({ nodes: [['p', 100, 100], ['q', 300, 100], ['r', 200, 300]], edges: [['p', 'r'], ['q', 'r']] })
+	// The same drawing 500 px to the right has moved nothing.
+	const shifted = hand({ nodes: [['p', 600, 100], ['q', 800, 100], ['r', 700, 300]], edges: [['p', 'r'], ['q', 'r']] })
+	assert.ok(moved(a, shifted) < 1e-9)
+	// p and q change places: each is 200 px from its place, and r stays.
+	const swapped = hand({ nodes: [['p', 300, 100], ['q', 100, 100], ['r', 200, 300]], edges: [['p', 'r'], ['q', 'r']] })
+	assert.ok(Math.abs(moved(a, swapped) - 400 / 3) < 1e-9, String(moved(a, swapped)))
+	// Other ids and the same texts are matched by text, and other texts too are not matched at all.
+	const renamed = structuredClone(swapped)
+	renamed.nodes.forEach((n, i) => { n.id = `flowchart-${i}` })
+	assert.ok(Math.abs(moved(a, renamed) - 400 / 3) < 1e-9)
+	renamed.nodes.forEach(n => { n.texts[0].text += '!' })
+	assert.equal(moved(a, renamed), null)
+})
+
+test('route: a drawing\'s lines read as right-angled, mixed or curved by the share that leaves the axes', () => {
+	const drawing = slants => hand({ nodes: [['p', 100, 60], ['q', 100, 300], ['r', 400, 300]], edges: [0, 1, 2, 3].map(i => ['p', 'q', i < slants ? [[100, 80], [130, 180], [100, 280]] : [[100, 80], [100, 280]]]) })
+	assert.deepEqual([0, 1, 2, 4].map(n => lineStyle(drawing(n))), ['right-angled', 'mixed', 'curved', 'curved'])
 })

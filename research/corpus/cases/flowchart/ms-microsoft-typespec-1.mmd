@@ -1,0 +1,57 @@
+flowchart TD
+    classDef bot fill:#69f
+    classDef user fill:#9c6
+
+
+    subgraph "Legend"
+      a([User action])
+      b[\Automation detect/]:::bot
+      c[Automation action]:::bot
+      d{{state}}
+    end
+
+    subgraph "Issue creation"
+        select_template([User select template])
+
+        select_template --> bug_template
+        select_template --> feature_template
+        select_template --> plain
+
+        bug_template([Bug]) --> add_bug_label[🤖 add `bug` label]:::bot --> start
+        feature_template([Feature]) --> add_feature_label["🤖 add `feature` label"]:::bot --> start
+        plain([Plain]) --> start
+        start{{"✅ Issue created"}}
+    end
+
+
+
+    subgraph "Area triage"
+        auto-triage[\🤖 Detect if issue has area checkbox/]:::bot
+        add-needs-area[🤖 label 'needs-area']:::bot
+        auto-area-label["🤖 label '{area}'"]:::bot
+        add-area-label(["Issue is labelled with {area}"])
+        remove-needs-area[🤖 Remove 'needs-area']:::bot
+    end
+
+    subgraph "Team triage"
+
+        team-triage{{Issue Labeled with Team area}}
+        team-triage -- wrong area --> remove_area([Remove area label])
+        team-triage -- correct area --> triage([Triage/add to project])
+
+    end
+
+
+
+
+    start --> auto-triage
+
+    auto-triage -- no --> add-needs-area
+    auto-triage -- yes --> auto-area-label
+
+    auto-area-label --> remove-needs-area
+
+    add-needs-area --> add-area-label
+    add-area-label --> remove-needs-area
+    remove-needs-area ---> team-triage
+    remove_area --> add-needs-area
