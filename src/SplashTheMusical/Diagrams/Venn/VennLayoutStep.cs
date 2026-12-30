@@ -366,7 +366,7 @@ internal static class VennLayoutStep
 					{
 						if (layout.Circles.TryGetValue(datum.Sets[0], out var circle))
 						{
-							rough = RoughGenerator.Circle(circle.X, circle.Y, circle.Radius * 2, hand.Defaults() with
+							rough = RoughGenerator.Circle(circle.X, circle.Y, circle.Radius * 2, new RoughOptions(hand.Defaults())
 							{
 								Roughness = 0.7,
 								Fill = Khroma.Transparentize(baseColor ?? "undefined", 0.7),
@@ -433,7 +433,7 @@ internal static class VennLayoutStep
 			{
 				var area = drawn[index];
 				var pathText = SvgText.Format(area.Path);
-				var options = hand!.Defaults() with
+				var options = new RoughOptions(hand!.Defaults())
 				{
 					Roughness = 0.7,
 					Fill = Khroma.Transparentize(fill, 0.3),

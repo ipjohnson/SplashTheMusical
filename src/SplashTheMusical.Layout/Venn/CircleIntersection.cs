@@ -30,8 +30,24 @@ internal sealed class IntersectionPoint(double x, double y)
 }
 
 /// <summary>An arc of the outline of an intersection area, on <see cref="Circle"/> from <see cref="P1"/> to <see cref="P2"/>.</summary>
-internal readonly record struct VennArc(
-	VennCircleState Circle, double Width, double P1X, double P1Y, double P2X, double P2Y, bool Large, bool Sweep);
+internal readonly struct VennArc(VennCircleState circle, double width, double p1X, double p1Y, double p2X, double p2Y, bool large, bool sweep)
+{
+	public VennCircleState Circle { get; } = circle;
+
+	public double Width { get; } = width;
+
+	public double P1X { get; } = p1X;
+
+	public double P1Y { get; } = p1Y;
+
+	public double P2X { get; } = p2X;
+
+	public double P2Y { get; } = p2Y;
+
+	public bool Large { get; } = large;
+
+	public bool Sweep { get; } = sweep;
+}
 
 /// <summary>
 /// circleintersection.js of @upsetjs/venn.js 2.0.0: the area where circles overlap, and its outline.

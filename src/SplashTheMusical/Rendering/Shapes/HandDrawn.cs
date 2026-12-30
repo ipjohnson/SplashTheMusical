@@ -184,7 +184,7 @@ internal sealed class HandDrawn
 
 		var fill = rough.FillVariable is { } fillVariable ? Theme(fillVariable) ?? ShapeRough.NoFill : rough.Fill;
 		var stroke = rough.StrokeVariables is { } strokeVariables ? FirstThemed(strokeVariables) ?? "undefined" : rough.Stroke;
-		return o with
+		return new RoughOptions(o)
 		{
 			Roughness = rough.Roughness ?? o.Roughness,
 			Fill = fill is null ? o.Fill : fill == ShapeRough.NoFill ? null : fill,

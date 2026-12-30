@@ -154,11 +154,11 @@ public class StateDagreInputTests
 
 		return
 		[
-			.. inputs.Select(input => input with
-			{
-				Nodes = [.. input.Nodes.Select(node => node with { Id = Name(node.Id), Parent = node.Parent is null ? null : Name(node.Parent) })],
-				Edges = [.. input.Edges.Select(edge => edge with { V = Name(edge.V), W = Name(edge.W) })],
-			}),
+			.. inputs.Select(input => new DagreInput(
+				input.Options,
+				[.. input.Nodes.Select(node => new DagreNodeInput(Name(node.Id), node.Parent is null ? null : Name(node.Parent), node.Width, node.Height))],
+				[.. input.Edges.Select(edge => new DagreEdgeInput(
+					Name(edge.V), Name(edge.W), edge.Name, edge.MinLen, edge.Weight, edge.Width, edge.Height, edge.LabelOffset, edge.LabelPos))])),
 		];
 	}
 

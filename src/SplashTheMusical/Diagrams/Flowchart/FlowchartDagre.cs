@@ -679,7 +679,7 @@ internal sealed class FlowchartDagre
 	private void Run(FlowGraph graph)
 	{
 		var g = graph.G;
-		var options = new DagreOptions(RankDir: graph.RankDir, NodeSep: graph.NodeSep, RankSep: graph.RankSep, MarginX: graph.MarginX, MarginY: graph.MarginY);
+		var options = new DagreOptions(rankDir: graph.RankDir, nodeSep: graph.NodeSep, rankSep: graph.RankSep, marginX: graph.MarginX, marginY: graph.MarginY);
 		var recordedNodes = _recordInputs ? new List<DagreNodeInput>(g.NodeCount) : null;
 		var recordedEdges = _recordInputs ? new List<DagreEdgeInput>(g.EdgeCount) : null;
 		var laid = DagreLayout.StartLayoutGraph(options, check: _check, scratch: _scratch ??= new DagreScratch());
@@ -997,9 +997,9 @@ internal sealed class FlowchartDagre
 				break;
 			case "roundedWithTitle" when cluster.Inner is { } inner:
 				var nodeBorder = hand.Theme("nodeBorder");
-				var outer = hand.Defaults() with { Roughness = 0.7, Fill = hand.Theme("compositeTitleBackground"), FillStyle = "solid", Stroke = nodeBorder ?? "#000" };
+				var outer = new RoughOptions(hand.Defaults()) { Roughness = 0.7, Fill = hand.Theme("compositeTitleBackground"), FillStyle = "solid", Stroke = nodeBorder ?? "#000" };
 				var alt = node.Classes.Contains("statediagram-cluster-alt", StringComparison.Ordinal);
-				var body = hand.Defaults() with
+				var body = new RoughOptions(hand.Defaults())
 				{
 					Fill = hand.Theme(alt ? "altBackground" : "compositeBackground"),
 					FillStyle = alt ? "hachure" : "solid",
@@ -1009,7 +1009,7 @@ internal sealed class FlowchartDagre
 				cluster.Rough = [Frame("outer", outerDrawn), Frame("inner", RoughGenerator.Rectangle(x, inner.Y, width, inner.Height, body))];
 				break;
 			case "divider":
-				var divider = hand.Defaults() with
+				var divider = new RoughOptions(hand.Defaults())
 				{
 					Fill = hand.Theme("altBackground") ?? "#efefef",
 					FillStyle = "solid",
@@ -1517,7 +1517,7 @@ internal sealed class FlowchartDagre
 		RoughDrawable? drawable = null;
 		if (hand is { Light: false } && data.Length > 0)
 		{
-			var options = hand.Defaults() with { Roughness = 0.3 };
+			var options = new RoughOptions(hand.Defaults()) { Roughness = 0.3 };
 			drawable = RoughGenerator.Path(data, options);
 		}
 

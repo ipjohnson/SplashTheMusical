@@ -7,8 +7,49 @@ namespace SplashTheMusical.Layout.Rough;
 /// holds the <see cref="Randomizer"/> its first draw makes, so a set of options is used for one call only, as the
 /// generator's merge of the defaults and a caller's options gives each call its own.
 /// </summary>
-internal sealed record RoughOptions
+internal sealed class RoughOptions
 {
+	public RoughOptions()
+	{
+	}
+
+	/// <summary>A copy of <paramref name="options"/>, whose properties an object initializer then changes.</summary>
+	public RoughOptions(RoughOptions options)
+		: this()
+	{
+		MaxRandomnessOffset = options.MaxRandomnessOffset;
+		Roughness = options.Roughness;
+		Bowing = options.Bowing;
+		CurveFitting = options.CurveFitting;
+		CurveTightness = options.CurveTightness;
+		CurveStepCount = options.CurveStepCount;
+		Seed = options.Seed;
+		DisableMultiStroke = options.DisableMultiStroke;
+		DisableMultiStrokeFill = options.DisableMultiStrokeFill;
+		PreserveVertices = options.PreserveVertices;
+		Fill = options.Fill;
+		FillStyle = options.FillStyle;
+		Stroke = options.Stroke;
+		StrokeWidth = options.StrokeWidth;
+		FillWeight = options.FillWeight;
+		HachureAngle = options.HachureAngle;
+		HachureGap = options.HachureGap;
+		DashOffset = options.DashOffset;
+		DashGap = options.DashGap;
+		ZigzagOffset = options.ZigzagOffset;
+		StrokeLineDash = options.StrokeLineDash;
+		StrokeLineDashOffset = options.StrokeLineDashOffset;
+		FillLineDash = options.FillLineDash;
+		FillLineDashOffset = options.FillLineDashOffset;
+		FillShapeRoughnessGain = options.FillShapeRoughnessGain;
+		NodeMath = options.NodeMath;
+		Check = options.Check;
+		Budget = options.Budget;
+		Simplification = options.Simplification;
+		Unseeded = options.Unseeded;
+		Randomizer = options.Randomizer;
+	}
+
 	public double MaxRandomnessOffset { get; init; } = 2;
 
 	public double Roughness { get; init; } = 1;
@@ -129,7 +170,7 @@ internal sealed record RoughOptions
 	public int EndSeed => Randomizer?.Seed ?? Seed;
 
 	/// <summary><c>cloneOptionsAlterSeed</c>: a copy with no randomizer and, unless the seed is 0, the next seed.</summary>
-	internal RoughOptions AlterSeed() => this with { Randomizer = null, Seed = Seed != 0 ? unchecked(Seed + 1) : 0 };
+	internal RoughOptions AlterSeed() => new(this) { Randomizer = null, Seed = Seed != 0 ? unchecked(Seed + 1) : 0 };
 
 	internal double Random() => (Randomizer ??= new RoughRandom(Seed, Unseeded)).Next();
 

@@ -7,8 +7,16 @@ namespace SplashTheMusical.Layout.Cose;
 /// A node of a cose-bilkent layout's input: its size and the centre it starts at, as cytoscape's <c>position</c> and
 /// <c>layoutDimensions</c> give them.
 /// </summary>
-internal readonly record struct CoseInputNode(double Width, double Height, double X = 0, double Y = 0)
+internal readonly struct CoseInputNode(double width, double height, double x = 0, double y = 0)
 {
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
 	/// <summary>The index of the compound node that holds the node, cytoscape's <c>parent</c>, or -1 for none.</summary>
 	public int Parent { get; init; } = -1;
 
@@ -1252,5 +1260,12 @@ internal sealed class CoseLayout
 
 	private List<CoseNode> Cell(int column, int row) => _cells[column * _gridRows + row] ?? _emptyCell;
 
-	private readonly record struct PrunedNode(CoseNode Node, CoseEdge Edge, CoseGraph Owner);
+	private readonly struct PrunedNode(CoseNode node, CoseEdge edge, CoseGraph owner)
+	{
+		public CoseNode Node { get; } = node;
+
+		public CoseEdge Edge { get; } = edge;
+
+		public CoseGraph Owner { get; } = owner;
+	}
 }

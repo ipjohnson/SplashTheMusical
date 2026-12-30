@@ -6,7 +6,12 @@ using SplashTheMusical.Layout.Rough.Fill;
 namespace SplashTheMusical.Layout.Rough;
 
 /// <summary>path-data-parser's segment: a command letter and its numbers.</summary>
-internal readonly record struct PathSegment(char Key, double[] Data);
+internal readonly struct PathSegment(char key, double[] data)
+{
+	public char Key { get; } = key;
+
+	public double[] Data { get; } = data;
+}
 
 /// <summary>
 /// path-data-parser 0.1.0, which roughjs 4.6.6 reads an SVG path's <c>d</c> with: <c>parsePath</c>, <c>absolutize</c>,
@@ -98,8 +103,10 @@ internal static class PathData
 	{
 		double cx = 0, cy = 0, subx = 0, suby = 0;
 		var output = new List<PathSegment>(segments.Count);
-		foreach (var (key, data) in segments)
+		foreach (var segment in segments)
 		{
+			var key = segment.Key;
+			var data = segment.Data;
 			switch (key)
 			{
 				case 'M':
@@ -219,8 +226,10 @@ internal static class PathData
 		var output = new List<PathSegment>(segments.Count);
 		var lastType = '\0';
 		double cx = 0, cy = 0, subx = 0, suby = 0, lcx = 0, lcy = 0;
-		foreach (var (key, data) in segments)
+		foreach (var segment in segments)
 		{
+			var key = segment.Key;
+			var data = segment.Data;
 			switch (key)
 			{
 				case 'M':
@@ -589,8 +598,16 @@ internal static class PathData
 		return i - start;
 	}
 
-	private readonly record struct Token(int Kind, char Command, double Number, string Text)
+	private readonly struct Token(int kind, char command, double number, string text)
 	{
+		public int Kind { get; } = kind;
+
+		public char Command { get; } = command;
+
+		public double Number { get; } = number;
+
+		public string Text { get; } = text;
+
 		public static readonly Token End = new(2, '\0', 0, "");
 
 		public bool IsNumber => Kind == 1;

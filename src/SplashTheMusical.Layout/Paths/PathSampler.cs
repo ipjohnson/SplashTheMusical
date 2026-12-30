@@ -387,4 +387,13 @@ internal sealed class PathSampler
 }
 
 /// <summary>The box of a path's points, which <see cref="PathSampler.Bounds"/> gives.</summary>
-internal readonly record struct PathBox(double MinX, double MinY, double MaxX, double MaxY);
+internal readonly struct PathBox(double minX, double minY, double maxX, double maxY)
+{
+	public double MinX { get; } = minX;
+
+	public double MinY { get; } = minY;
+
+	public double MaxX { get; } = maxX;
+
+	public double MaxY { get; } = maxY;
+}

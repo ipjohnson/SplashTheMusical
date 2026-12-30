@@ -174,7 +174,16 @@ internal sealed class LayoutEdge
 }
 
 /// <summary>A self edge with the name it had, which <c>removeSelfEdges</c> keeps on its node.</summary>
-internal sealed record SelfEdge(int V, int W, string? Name, LayoutEdge Label);
+internal sealed class SelfEdge(int v, int w, string? name, LayoutEdge label)
+{
+	public int V { get; } = v;
+
+	public int W { get; } = w;
+
+	public string? Name { get; } = name;
+
+	public LayoutEdge Label { get; } = label;
+}
 
 /// <summary>
 /// lodash's <c>uniqueId</c>, which names dagre's dummy nodes and reversed edges. lodash counts in one global; here each

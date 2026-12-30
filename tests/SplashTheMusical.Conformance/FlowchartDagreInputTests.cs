@@ -86,10 +86,10 @@ public class FlowchartDagreInputTests
 		var graph = new DagreInput(
 			new DagreOptions("LR", 50, null, 50, 8, 8),
 			[new DagreNodeInput("A", null, 152, 45), new DagreNodeInput("B", null, 152, 45)],
-			[new DagreEdgeInput("A", "B", "L_A_B_0", LabelPos: "c")]);
-		var wider = graph with { Nodes = [graph.Nodes[0], graph.Nodes[1] with { Width = 152.5 }] };
+			[new DagreEdgeInput("A", "B", "L_A_B_0", labelPos: "c")]);
+		var wider = new DagreInput(graph.Options, [graph.Nodes[0], new DagreNodeInput("B", null, 152.5, 45)], graph.Edges);
 
-		var spaced = graph with { Options = graph.Options with { EdgeSep = 20 } };
+		var spaced = new DagreInput(new DagreOptions("LR", 50, 20, 50, 8, 8), graph.Nodes, graph.Edges);
 
 		Compare([graph], [spaced]).Should().BeEmpty($"{string.Join("\n", Compare([graph], [spaced]))}");
 		string.Join("\n", Compare([graph], [wider])).Should().Be("node-size #0 B 152.5x45, mermaid 152x45");
@@ -194,9 +194,9 @@ public class FlowchartDagreInputTests
 				differences.Add(string.Create(CultureInfo.InvariantCulture, $"edge-size #{index} {edge.V}->{edge.W} {found.Width:0.###}x{found.Height:0.###}, mermaid {edge.Width:0.###}x{edge.Height:0.###}"));
 			}
 
-			if (found.MinLen != edge.MinLen || found.Weight != edge.Weight || found.LabelOffset != edge.LabelOffset || found.LabelPos != edge.LabelPos)
+			if (Attributes(found) != Attributes(edge))
 			{
-				differences.Add($"edge-attributes #{index} {found}, mermaid {edge}");
+				differences.Add($"edge-attributes #{index} {edge.V}->{edge.W} {Attributes(found)}, mermaid {Attributes(edge)}");
 			}
 		}
 
@@ -204,13 +204,13 @@ public class FlowchartDagreInputTests
 	}
 
 	/// <summary>The options with dagre's defaults where they are unset, as the oracle writes them.</summary>
-	private static DagreOptions Defaulted(DagreOptions options) => options with
-	{
-		RankDir = options.RankDir ?? "tb",
-		NodeSep = options.NodeSep ?? 50,
-		EdgeSep = options.EdgeSep ?? 20,
-		RankSep = options.RankSep ?? 50,
-	};
+	private static (string RankDir, double NodeSep, double EdgeSep, double RankSep, double? MarginX, double? MarginY, string? Align, string? Acyclicer, string? Ranker)
+		Defaulted(DagreOptions options) =>
+		(options.RankDir ?? "tb", options.NodeSep ?? 50, options.EdgeSep ?? 20, options.RankSep ?? 50, options.MarginX, options.MarginY, options.Align,
+			options.Acyclicer, options.Ranker);
+
+	private static (double MinLen, double Weight, double LabelOffset, string LabelPos) Attributes(DagreEdgeInput edge) =>
+		(edge.MinLen, edge.Weight, edge.LabelOffset, edge.LabelPos);
 
 	private static bool Near(double actual, double expected) => Math.Abs(actual - expected) <= Tolerance || (double.IsNaN(actual) && double.IsNaN(expected));
 }

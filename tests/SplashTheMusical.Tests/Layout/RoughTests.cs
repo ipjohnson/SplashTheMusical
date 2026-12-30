@@ -1,3 +1,4 @@
+using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Rough;
 
 namespace SplashTheMusical.Tests.Layout;
@@ -24,6 +25,34 @@ public class RoughTests
 	}
 
 	[VerifyTest]
+	public void ACopyOfTheOptionsKeepsEveryProperty()
+	{
+		var options = new RoughOptions();
+		var settable = typeof(RoughOptions).GetProperties().Where(property => property.CanWrite).ToArray();
+		for (var i = 0; i < settable.Length; i++)
+		{
+			var type = settable[i].PropertyType;
+			object value = type == typeof(double) ? 100.0 + i
+				: type == typeof(int) ? 100 + i
+				: type == typeof(bool) ? !(bool)settable[i].GetValue(options)!
+				: type == typeof(string) ? $"text {i}"
+				: type == typeof(IReadOnlyList<double>) ? new double[] { i }
+				: type == typeof(Func<double>) ? () => 0.5
+				: type == typeof(RoughRandom) ? new RoughRandom(i, null)
+				: type == typeof(LayoutCheck) ? new LayoutCheck(null)
+				: type == typeof(RoughStrokeBudget) ? new RoughStrokeBudget(i, null)
+				: throw new NotSupportedException($"This test has no value for {settable[i].Name}, a {type}.");
+			settable[i].SetValue(options, value);
+		}
+
+		var copy = new RoughOptions(options);
+
+		var lost = settable.Where(property => !Equals(property.GetValue(copy), property.GetValue(options))).Select(property => property.Name).ToArray();
+		settable.Should().NotBeEmpty();
+		lost.Should().BeEmpty($"{string.Join(", ", lost)}");
+	}
+
+	[VerifyTest]
 	public void TheGeneratorDrawsWhatTheRendererDrawsWithoutAFill()
 	{
 		var points = new RoughPoint[] { new(0, 0), new(30, 10), new(60, 0), new(90, 10) };
@@ -41,7 +70,7 @@ public class RoughTests
 		static void Same(RoughOpSet generated, RoughOpSet rendered)
 		{
 			generated.Type.Should().Be(rendered.Type);
-			generated.Ops.Should().Equal(rendered.Ops);
+			RoughFixture.Values(generated.Ops).Should().Equal(RoughFixture.Values(rendered.Ops));
 		}
 	}
 
@@ -81,7 +110,7 @@ public class RoughTests
 		var a = RoughGenerator.Line(0, 0, 40, 40, first);
 		var b = RoughGenerator.Line(0, 0, 40, 40, second);
 
-		a.Sets[0].Ops.Should().Equal(b.Sets[0].Ops);
+		RoughFixture.Values(a.Sets[0].Ops).Should().Equal(RoughFixture.Values(b.Sets[0].Ops));
 		first.EndSeed.Should().Be(second.EndSeed);
 		first.EndSeed.Should().NotBe(5);
 	}

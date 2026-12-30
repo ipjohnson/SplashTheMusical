@@ -76,7 +76,7 @@ public class RoughLightPathTests
 	public void StraightensThePatternFillsButDots()
 	{
 		var hachure = RoughGenerator.Rectangle(0, 0, 40, 30, Options("hachure"));
-		var dots = RoughGenerator.Rectangle(0, 0, 40, 30, Options("dots") with { Unseeded = new Random(1).NextDouble });
+		var dots = RoughGenerator.Rectangle(0, 0, 40, 30, new RoughOptions(Options("dots")) { Unseeded = new Random(1).NextDouble });
 
 		RoughLightPath.Straight(hachure, hachure.Sets[0]).Should().BeTrue();
 		RoughLightPath.Straight(hachure, hachure.Sets[1]).Should().BeFalse();
@@ -87,7 +87,7 @@ public class RoughLightPathTests
 	public void TheLightOptionsDrawEachOutlineSideAndEachFillLineOnce()
 	{
 		var light = RoughGenerator.Rectangle(0, 0, 40, 30, Options("hachure"));
-		var exact = RoughGenerator.Rectangle(0, 0, 40, 30, Options("hachure") with { DisableMultiStroke = false, DisableMultiStrokeFill = false, Budget = RoughStrokeBudget.None });
+		var exact = RoughGenerator.Rectangle(0, 0, 40, 30, new RoughOptions(Options("hachure")) { DisableMultiStroke = false, DisableMultiStrokeFill = false, Budget = RoughStrokeBudget.None });
 		var fill = RoughSvg.DrawnPath(light, light.Sets[0]);
 		var outline = RoughSvg.DrawnPath(light, light.Sets[1]);
 

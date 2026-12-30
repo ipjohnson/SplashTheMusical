@@ -77,7 +77,8 @@ public class VennLayoutTests
 		circle.X.Should().Be(400);
 		circle.Y.Should().Be(225);
 		circle.Radius.Should().Be(210);
-		solution.TextCentres["A"].Should().Be(new VennTextCentre(400, 225, false));
+		var text = solution.TextCentres["A"];
+		(text.X, text.Y, text.Disjoint).Should().Be((400.0, 225.0, false));
 	}
 
 	[VerifyTest]

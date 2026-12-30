@@ -34,7 +34,7 @@ internal static class DagreGraphs
 			}
 		}
 
-		return new DagreInput(new DagreOptions(RankDir: "TB", NodeSep: 50, RankSep: 50, MarginX: 8, MarginY: 8), nodeInputs, edges);
+		return new DagreInput(new DagreOptions(rankDir: "TB", nodeSep: 50, rankSep: 50, marginX: 8, marginY: 8), nodeInputs, edges);
 	}
 
 	/// <summary>Runs every phase of dagre's layout on the input, ticking the check when there is one.</summary>
@@ -52,7 +52,7 @@ internal static class DagreGraphs
 
 	private static DagreEdgeInput Edge(string v, string w, Xorshift random) =>
 		random.Next(10) == 0
-			? new DagreEdgeInput(v, w, null, Width: 40, Height: 20, LabelPos: "c")
+			? new DagreEdgeInput(v, w, null, width: 40, height: 20, labelPos: "c")
 			: new DagreEdgeInput(v, w, null);
 
 	/// <summary>Marsaglia's xorshift32, so the graphs do not depend on <see cref="Random"/>'s algorithm.</summary>

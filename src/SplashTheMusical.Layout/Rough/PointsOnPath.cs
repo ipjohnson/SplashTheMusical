@@ -17,8 +17,10 @@ internal static class PointsOnPath
 		var start = new RoughPoint(0, 0);
 		var pendingCurve = new List<RoughPoint>();
 
-		foreach (var (key, data) in normalized)
+		foreach (var segment in normalized)
 		{
+			var key = segment.Key;
+			var data = segment.Data;
 			switch (key)
 			{
 				case 'M':

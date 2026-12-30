@@ -78,7 +78,7 @@ internal static class RoughFiller
 	private static RoughOpSet HatchFillPolygons(RoughPoint[][] polygonList, RoughOptions o)
 	{
 		var set = HachureFillPolygons(polygonList, o);
-		var set2 = HachureFillPolygons(polygonList, o with { HachureAngle = o.HachureAngle + 90 });
+		var set2 = HachureFillPolygons(polygonList, new RoughOptions(o) { HachureAngle = o.HachureAngle + 90 });
 		set.Ops.AddRange(set2.Ops);
 		return set;
 	}

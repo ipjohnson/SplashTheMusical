@@ -21,7 +21,7 @@ internal static class RoughFixture
 		var problems = new List<string>();
 		foreach (var c in Cases(lines))
 		{
-			var options = c.Options with { Unseeded = new Mulberry32(1).Next };
+			var options = new RoughOptions(c.Options) { Unseeded = new Mulberry32(1).Next };
 			if (c.Error is { } error)
 			{
 				try
@@ -199,6 +199,10 @@ internal static class RoughFixture
 
 		return problems;
 	}
+
+	/// <summary>The kind and numbers of each op, which a test compares two drawings by.</summary>
+	public static IEnumerable<(RoughOpKind Kind, double X1, double Y1, double X2, double Y2, double X, double Y)> Values(IEnumerable<RoughOp> ops) =>
+		ops.Select(op => (op.Kind, op.X1, op.Y1, op.X2, op.Y2, op.X, op.Y));
 
 	private static double Number(string text) => double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
 

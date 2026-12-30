@@ -16,7 +16,7 @@ public class DagreOrderTests
 	[VerifyTest]
 	public void PutsTheLabelDummyOnTheLabelRank()
 	{
-		var labelled = Edge("a", "b") with { Width = 10, Height = 10, LabelPos = "c" };
+		var labelled = new DagreEdgeInput("a", "b", null, width: 10, height: 10, labelPos: "c");
 
 		Orders(["a", "b", "c"], [labelled, Edge("a", "c")]).Should().Be("0: a | 1: (l) (d) | 2: b c");
 	}

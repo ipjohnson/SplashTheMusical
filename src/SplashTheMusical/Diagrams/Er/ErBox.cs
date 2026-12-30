@@ -159,7 +159,7 @@ internal static class ErBox
 			var styles = BackgroundStyles(hand);
 			hand.Queue(texts, () =>
 			{
-				var options = hand.NodeOverrides(node.CssCompiledStyles, styles) with { Roughness = 0, FillStyle = "solid" };
+				var options = new RoughOptions(hand.NodeOverrides(node.CssCompiledStyles, styles)) { Roughness = 0, FillStyle = "solid" };
 				var elements = RoughBox(settings, options, columns, rows);
 				node.Background = Geometry(new ShapeBounds(x, y, right, y + h), elements);
 				node.BackgroundStyles = styles;
@@ -216,7 +216,7 @@ internal static class ErBox
 			var (rowY, rowHeight) = rows[i];
 			var even = (i + 1) % 2 == 0 && rowY != 0;
 			var fill = even ? settings.RowEven : settings.RowOdd;
-			var rowOptions = options with { Fill = string.IsNullOrEmpty(fill) ? null : fill, Stroke = settings.NodeBorder ?? "undefined" };
+			var rowOptions = new RoughOptions(options) { Fill = string.IsNullOrEmpty(fill) ? null : fill, Stroke = settings.NodeBorder ?? "undefined" };
 			var top = c.NameHeight + y + rowY;
 			elements.Add(new ShapeElement
 			{

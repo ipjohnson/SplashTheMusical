@@ -21,9 +21,9 @@ public class PathSamplerTests
 	{
 		var path = PathSampler.Read("M0,0L10,0L10,10")!;
 
-		path.PointAtLength(15).Should().Be(new PathPoint(10, 5));
-		path.PointAtLength(-1).Should().Be(new PathPoint(0, 0));
-		path.PointAtLength(99).Should().Be(new PathPoint(10, 10));
+		Coordinates(path.PointAtLength(15)).Should().Be((10, 5));
+		Coordinates(path.PointAtLength(-1)).Should().Be((0, 0));
+		Coordinates(path.PointAtLength(99)).Should().Be((10, 10));
 	}
 
 	[VerifyTest]
@@ -31,7 +31,7 @@ public class PathSamplerTests
 	{
 		var path = PathSampler.Read("M0,0L10,0M100,0L110,0")!;
 
-		path.PointAtLength(15).Should().Be(new PathPoint(105, 0));
+		Coordinates(path.PointAtLength(15)).Should().Be((105, 0));
 	}
 
 	[VerifyTest]
@@ -41,8 +41,8 @@ public class PathSamplerTests
 		var path = PathSampler.Read("M0,0A5,5 0 0 1 10,0")!;
 		var top = path.PointAtLength(path.TotalLength / 2)!.Value;
 
-		Math.Abs(top.X - 5).Should().BeLessThan(1e-3, $"{top}");
-		Math.Abs(top.Y + 5).Should().BeLessThan(1e-3, $"{top}");
+		Math.Abs(top.X - 5).Should().BeLessThan(1e-3, $"{top.X},{top.Y}");
+		Math.Abs(top.Y + 5).Should().BeLessThan(1e-3, $"{top.X},{top.Y}");
 	}
 
 	[VerifyTest]
@@ -65,4 +65,6 @@ public class PathSamplerTests
 
 		(data.Length == 0 ? path is { TotalLength: 0 } : path is null).Should().BeTrue();
 	}
+
+	private static (double X, double Y) Coordinates(PathPoint? point) => (point!.Value.X, point.Value.Y);
 }

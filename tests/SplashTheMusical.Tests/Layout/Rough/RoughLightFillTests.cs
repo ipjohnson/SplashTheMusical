@@ -53,7 +53,7 @@ public class RoughLightFillTests
 	[VerifyTest]
 	public void AHachureFillWithLinesFurtherApartThanTheyAreWideStaysLines()
 	{
-		var rect = RoughGenerator.Rectangle(0, 0, 100, 40, Covering(light: true) with { FillWeight = 2, HachureGap = 6 });
+		var rect = RoughGenerator.Rectangle(0, 0, 100, 40, new RoughOptions(Covering(light: true)) { FillWeight = 2, HachureGap = 6 });
 
 		rect.Sets[0].Type.Should().Be(RoughOpSetType.FillSketch);
 		rect.Sets[0].Ops.Count.Should().BeGreaterThan(20);
@@ -64,7 +64,7 @@ public class RoughLightFillTests
 	[Row(40.0, 100.0, "M20 0l0 100", 40.0)]
 	public void AFillColouredByItsStrokeIsOneLineAsWideAsTheRectangle(double width, double height, string d, double strokeWidth)
 	{
-		var rect = RoughGenerator.Rectangle(0, 0, width, height, Covering(light: true) with { Fill = "none", FillStyle = RoughOptions.StrokedHachure });
+		var rect = RoughGenerator.Rectangle(0, 0, width, height, new RoughOptions(Covering(light: true)) { Fill = "none", FillStyle = RoughOptions.StrokedHachure });
 		var fill = rect.Sets[0];
 
 		rect.Sets.Should().HaveCount(2);
@@ -78,10 +78,13 @@ public class RoughLightFillTests
 	public void TheExactDrawingIgnoresAFillColouredByItsStroke()
 	{
 		var plain = RoughGenerator.Rectangle(0, 0, 100, 40, Covering(light: false));
-		var stroked = RoughGenerator.Rectangle(0, 0, 100, 40, Covering(light: false) with { FillStyle = RoughOptions.StrokedHachure });
+		var stroked = RoughGenerator.Rectangle(0, 0, 100, 40, new RoughOptions(Covering(light: false)) { FillStyle = RoughOptions.StrokedHachure });
 
 		RoughSvg.OpsToPath(stroked.Sets[0]).Should().Be(RoughSvg.OpsToPath(plain.Sets[0]));
-		RoughSvg.Paint(stroked, stroked.Sets[0]).Should().Be(RoughSvg.Paint(plain, plain.Sets[0]));
+		Values(RoughSvg.Paint(stroked, stroked.Sets[0])).Should().Be(Values(RoughSvg.Paint(plain, plain.Sets[0])));
+
+		static (string Stroke, double StrokeWidth, string Fill, string? FillRule, IReadOnlyList<double>? DashArray, double DashOffset) Values(RoughPathPaint paint) =>
+			(paint.Stroke, paint.StrokeWidth, paint.Fill, paint.FillRule, paint.DashArray, paint.DashOffset);
 	}
 
 	[VerifyTest]
@@ -89,8 +92,8 @@ public class RoughLightFillTests
 	[Row("transparent")]
 	public void AFillOfNoColourIsLeftOut(string fill)
 	{
-		var light = RoughGenerator.Rectangle(0, 0, 100, 40, Covering(light: true) with { Fill = fill });
-		var exact = RoughGenerator.Rectangle(0, 0, 100, 40, Covering(light: false) with { Fill = fill });
+		var light = RoughGenerator.Rectangle(0, 0, 100, 40, new RoughOptions(Covering(light: true)) { Fill = fill });
+		var exact = RoughGenerator.Rectangle(0, 0, 100, 40, new RoughOptions(Covering(light: false)) { Fill = fill });
 
 		light.Sets.Should().HaveCount(1);
 		light.Sets[0].Type.Should().Be(RoughOpSetType.Path);

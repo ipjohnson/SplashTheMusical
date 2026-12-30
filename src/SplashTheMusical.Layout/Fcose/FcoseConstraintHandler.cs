@@ -50,7 +50,14 @@ internal sealed partial class FcoseLayout
 		public Dictionary<string, double> TempPositionVertical { get; } = new(StringComparer.Ordinal);
 	}
 
-	private readonly record struct Adjacent(string Id, double Gap, bool Horizontal);
+	private readonly struct Adjacent(string id, double gap, bool horizontal)
+	{
+		public string Id { get; init; } = id;
+
+		public double Gap { get; } = gap;
+
+		public bool Horizontal { get; } = horizontal;
+	}
 
 	private sealed class OrderedSet
 	{

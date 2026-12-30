@@ -176,7 +176,7 @@ public class CoseLayoutTests
 		var nodes = sizes.Select(s => new CoseInputNode(s.Width, s.Height)).ToArray();
 		var edges = Enumerable.Range(1, sizes.Length - 1).Select(i => (0, i)).ToArray();
 		var chromium = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid, new CoseRandom());
-		var node = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid with { NodeMath = true }, new CoseRandom());
+		var node = CoseLayout.Run(nodes, edges, new CoseOptions { Quality = CoseQuality.Proof, NodeMath = true }, new CoseRandom());
 
 		var angle = 333.8571428571429 * (2 * Math.PI) / 360;
 		JsMath.ChromiumCos(angle).Should().Be(0.8976982508379435);
@@ -206,7 +206,7 @@ public class CoseLayoutTests
 		tiled[2].X.Should().Be(tiled[3].X);
 		Math.Abs(tiled[3].Y - tiled[2].Y).Should().Be(20 + 10);
 
-		var untiled = CoseLayout.Run(nodes, edges, CoseOptions.Mermaid with { Tile = false }, new CoseRandom());
+		var untiled = CoseLayout.Run(nodes, edges, new CoseOptions { Quality = CoseQuality.Proof, Tile = false }, new CoseRandom());
 		untiled.All(c => double.IsFinite(c.X) && double.IsFinite(c.Y)).Should().BeTrue();
 		untiled.SequenceEqual(tiled).Should().BeFalse();
 	}
@@ -277,7 +277,7 @@ public class CoseLayoutTests
 			switch (parts[0])
 			{
 				case "graph":
-					var options = CoseOptions.Mermaid with
+					var options = new CoseOptions
 					{
 						Quality = parts[4] switch { "draft" => CoseQuality.Draft, "default" => CoseQuality.Default, _ => CoseQuality.Proof },
 						Randomize = parts[5] == "true",
