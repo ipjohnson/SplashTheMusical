@@ -19,8 +19,8 @@
 	.side.picked { border-color: #2a6; }
 	.side h2 { margin: 0; height: 26px; line-height: 26px; padding: 0 10px; font-size: 15px; background: #f3f3f3; box-sizing: border-box; }
 	main.stack .side h2 { height: auto; width: 26px; padding: 6px 0; text-align: center; }
-	.side .frame { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px; overflow: hidden; }
-	.side svg { display: block; flex: none; }
+	.side .frame { flex: 1; min-width: 0; min-height: 0; display: flex; padding: 6px; overflow: auto; }
+	.side svg { display: block; flex: none; margin: auto; }
 	#same { flex: none; text-align: center; height: 28px; line-height: 28px; font-size: 14px; }
 	#same.picked { background: #2a6; color: #fff; }
 	#small { display: none; color: #b00; }
@@ -35,10 +35,12 @@
 	<span><kbd>B</kbd> or <kbd id="keyB">&rarr;</kbd> <span id="wordB">right</span></span>
 	<span><kbd>S</kbd> or <kbd>space</kbd> no difference</span>
 	<span><kbd>U</kbd> back one</span>
+	<span><button id="out" title="-">&minus;</button> <button id="fit" title="0">Fit</button> <button id="in" title="+">+</button> <span id="zoom"></span></span>
 	<span class="grow"></span>
 	<span id="small"></span>
 	<span id="count"></span>
 	<progress id="bar" value="0" max="1"></progress>
+	<button id="load">Load picks</button><input id="file" type="file" accept=".json,application/json" hidden>
 	<button id="download" title="D">Download picks</button>
 </header>
 <main id="pair" class="side-by-side">
@@ -58,6 +60,9 @@ let picks = []
 try { picks = JSON.parse(localStorage.getItem(key) ?? '[]') } catch {}
 let shown = 0
 let now = null
+// How many times larger than fitted the pair is shown, kept from pair to pair, and the largest scale this pair was seen at.
+let zoom = 1
+let largest = 0
 /*SHOWN*/
 const $ = id => document.getElementById(id)
 const save = () => { try { localStorage.setItem(key, JSON.stringify(picks)) } catch {} }
@@ -79,6 +84,7 @@ function show() {
 	const t = DATA.trials[i]
 	$('a').querySelector('.frame').innerHTML = DATA.svgs[t.a.hash]
 	$('b').querySelector('.frame').innerHTML = DATA.svgs[t.b.hash]
+	largest = 0
 	layout()
 	shown = performance.now()
 }
@@ -89,6 +95,9 @@ function layout() {
 	if (!t) return
 	const [a, b] = [t.a, t.b].map(s => ({ w: DATA.sizes[s.hash][0], h: DATA.sizes[s.hash][1] }))
 	now = shownAt(a, b, { w: innerWidth, h: innerHeight })
+	now.scale *= zoom
+	largest = Math.max(largest, now.scale)
+	$('zoom').textContent = `${Math.round(now.scale * 100)}%`
 	const stack = now.layout === 'stack'
 	$('pair').className = stack ? 'stack' : 'side-by-side'
 	$('keyA').textContent = stack ? '\u2191' : '\u2190'
@@ -102,13 +111,13 @@ function layout() {
 	}
 	const small = now.scale + 1e-6 < t.shown.scale
 	$('small').style.display = small ? 'inline' : 'none'
-	$('small').textContent = small ? `This window shows the pair smaller than planned. Make it ${DATA.window.w} by ${DATA.window.h} or larger.` : ''
+	$('small').textContent = small ? `This window shows the pair smaller than planned. Press + to enlarge it.` : ''
 }
 
 function pick(which) {
 	if (picks.length >= DATA.trials.length) return
 	const t = DATA.trials[picks.length]
-	picks.push({ trial: picks.length + 1, pair: t.id, kind: t.kind, case: t.case, perturbation: t.perturbation, size: t.size, repeatOf: t.repeatOf, a: t.a, b: t.b, pick: which, shown: { scale: Math.round(now.scale * 1000) / 1000, layout: now.layout, window: [innerWidth, innerHeight] }, ms: Math.round(performance.now() - shown), at: new Date().toISOString() })
+	picks.push({ trial: picks.length + 1, pair: t.id, kind: t.kind, case: t.case, perturbation: t.perturbation, size: t.size, repeatOf: t.repeatOf, a: t.a, b: t.b, pick: which, shown: { scale: Math.round(largest * 1000) / 1000, zoom, layout: now.layout, window: [innerWidth, innerHeight] }, ms: Math.round(performance.now() - shown), at: new Date().toISOString() })
 	save()
 	$(which).classList.add('picked')
 	setTimeout(show, 120)
@@ -132,10 +141,50 @@ addEventListener('keydown', e => {
 	else if (k === 's' || k === ' ') pick('same')
 	else if (k === 'u' || k === 'backspace') { picks.pop(); save(); show() }
 	else if (k === 'd') download()
+	else if (k === '+' || k === '=') zoomTo(zoom * 1.25)
+	else if (k === '-') zoomTo(zoom / 1.25)
+	else if (k === '0') zoomTo(1)
 	else return
 	e.preventDefault()
 })
 addEventListener('resize', layout)
+
+// Zooms both sides alike and keeps the middle of the view in place.
+function zoomTo(z) {
+	const f = $('a').querySelector('.frame')
+	const mid = [(f.scrollLeft + f.clientWidth / 2) / f.scrollWidth, (f.scrollTop + f.clientHeight / 2) / f.scrollHeight]
+	zoom = Math.min(6, Math.max(1, z))
+	layout()
+	for (const g of frames) {
+		g.scrollLeft = mid[0] * f.scrollWidth - f.clientWidth / 2
+		g.scrollTop = mid[1] * f.scrollHeight - f.clientHeight / 2
+	}
+}
+const frames = ['a', 'b'].map(id => $(id).querySelector('.frame'))
+// One side scrolls with the other, so both show the same place.
+frames.forEach((f, i) => f.addEventListener('scroll', () => {
+	const g = frames[1 - i]
+	if (Math.abs(g.scrollLeft - f.scrollLeft) > 1) g.scrollLeft = f.scrollLeft
+	if (Math.abs(g.scrollTop - f.scrollTop) > 1) g.scrollTop = f.scrollTop
+}))
+$('in').addEventListener('click', () => zoomTo(zoom * 1.25))
+$('out').addEventListener('click', () => zoomTo(zoom / 1.25))
+$('fit').addEventListener('click', () => zoomTo(1))
+$('load').addEventListener('click', () => $('file').click())
+$('file').addEventListener('change', async () => {
+	const file = $('file').files[0]
+	$('file').value = ''
+	if (!file) return
+	let d
+	try { d = JSON.parse(await file.text()) } catch {}
+	const fits = d?.built === DATA.built && Array.isArray(d.picks) && d.picks.every((p, i) => p.pair === DATA.trials[i]?.id)
+	if (!fits) return alert('That file does not hold picks of this round.')
+	if (picks.length > d.picks.length && !confirm(`This page holds ${picks.length} picks and the file ${d.picks.length}. Replace them?`)) return
+	picks = d.picks
+	save()
+	show()
+})
+for (const b of document.querySelectorAll('header button')) b.addEventListener('click', () => b.blur())
 $('download').addEventListener('click', download)
 $('a').addEventListener('click', () => pick('a'))
 $('b').addEventListener('click', () => pick('b'))

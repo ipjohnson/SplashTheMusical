@@ -56,7 +56,7 @@ and a release build of `stm`. Options go after `--`:
 | `node research/cli/contact-sheet.mjs` | `--round name`, `--kind controlled`, `--only p001,p002`, `--tall px` per sheet, `--no-ring` | `pick-page/contact-<round>.html`, `pick-page/contact-<round>/sheet-NN.png` and `sheets.txt` |
 | `node research/cli/analyse.mjs [picks.json...]` | `--out file`. With no file it reads `research/picks` | `analysis/analysis.md` |
 | `node research/cli/simulate.mjs <round.json>` | `--judge jogs=4,offCentre=1`, `--noise n`, `--seed text` | `simulated/SIMULATED-picks-<round>.json` |
-| `node research/cli/check-page.mjs <page.html>` | `--shots n` screenshots of the first pairs. It fails when a drawing does not fit its frame or a pick records a scale under its kind's least | `simulated/SCRIPTED-picks-*.json`, `pick-page/shots` |
+| `node research/cli/check-page.mjs <page.html>` | `--shots n` screenshots of the first pairs. It fails when a drawing does not fit its frame, a pick records a scale under its kind's least, the zoom does not move both sides alike or record itself, or loading picks does not continue the round | `simulated/SCRIPTED-picks-*.json`, `pick-page/shots` |
 
 ### A pick round
 
@@ -64,7 +64,10 @@ and a release build of `stm`. Options go after `--`:
 2. Open `.artifacts/research/pick-page/round-1.html` in a browser window of 1440 by 900 px or more. <kbd>A</kbd>
    picks the drawing marked A and <kbd>B</kbd> the one marked B, <kbd>←</kbd> or <kbd>↑</kbd> picks A and
    <kbd>→</kbd> or <kbd>↓</kbd> picks B, <kbd>S</kbd> or space says no difference, <kbd>U</kbd> goes back one, and
-   <kbd>D</kbd> downloads the picks as JSON. The page keeps its place in the browser's local storage.
+   <kbd>D</kbd> downloads the picks as JSON. <kbd>+</kbd> and <kbd>-</kbd> zoom both sides, from the fitted size to
+   6 times it, and <kbd>0</kbd> fits the pair again. The zoom is kept from pair to pair, and the two sides scroll
+   together. The page keeps its place in the browser's local storage, and "Load picks" continues from a downloaded
+   file of the same build of the round.
 3. `mise run research-analyse -- picks-round-1-*.json`. Commit a picks file under `research/picks` to keep it as
    evidence.
 
@@ -89,9 +92,10 @@ part of the layout.
 page's layout: it puts the two sides beside each other or one above the other, whichever shows the pair larger,
 and never larger than full size. A round is built for a window of 1440 by 900 px. A controlled or trade pair is
 used only when that window shows it at 0.9 of full size or more, and a natural pair at 0.7 or more. Bases are
-drawings with no fault and at most 25 edges that pass that rule. The page sizes each pair for its own window,
-records the scale, the layout and the window with each pick, and says so in its header when the window shows a
-pair smaller than the round planned. `analyse.mjs` gives each flaw's size in px as shown.
+drawings with no fault and at most 25 edges that pass that rule. The page fits each pair to its own window and
+says so in its header when the window shows a pair smaller than the round planned. A person can zoom past the
+fitted size, so a pick records the largest scale its pair was seen at, with the zoom at the pick, the layout and
+the window. `analyse.mjs` gives each flaw's size in px as shown, from that scale.
 
 **The flawed side.** A flaw changes facts, and the changed drawing must be one an engine could have drawn, or the
 pick is about a broken line and not about the flaw. `lib/route.mjs` reads a right-angled line as a skeleton of runs
@@ -206,15 +210,17 @@ it.
 { "page": "stm-research-picks", "version": 2, "round": "round-1", "judge": "person",
   "picks": [{ "pair": "p007", "kind": "controlled", "case": "flowchart/...", "perturbation": "jog", "size": "medium",
     "repeatOf": null, "pick": "a", "ms": 4210,
-    "shown": { "scale": 0.94, "layout": "side", "window": [1440, 900] },
+    "shown": { "scale": 1.175, "zoom": 1.25, "layout": "side", "window": [1440, 900] },
     "a": { "hash": "...", "origin": "base:stm", "flaws": [], "faults": 0, "values": { "jogs": 0 } },
     "b": { "hash": "...", "origin": "flawed:stm", "flaws": [{ "perturbation": "jog", "size": "medium", "amount": 7, "px": 7 }], "values": { "jogs": 0.2 } } }] }
 ```
 
 A pick names both drawings by hash, so it stays valid when an engine changes. Each side also records its metric
 values at the time. `analyse.mjs` measures a side again when `.artifacts/research/drawings/<hash>.json` holds its
-facts, which `pick-page.mjs` writes, and otherwise reads the recorded values. `shown` is the scale the page showed
-the pair at, with its layout, `side` or `stack`, and the window. A flaw's `amount` is in its own unit and its `px`
+facts, which `pick-page.mjs` writes, and otherwise reads the recorded values. `shown.scale` is the largest
+scale the pair was seen at before the pick, 1 being full size, and `shown.zoom` is how many times the fitted size
+the page showed at the pick. A pick made before the page could zoom has no `zoom`, and its scale is the fitted one.
+`layout` is `side` or `stack`, and `window` is the window's size. A flaw's `amount` is in its own unit and its `px`
 is its size in the drawing, so `px` times `shown.scale` is its size on the screen. `blindOnStyle: false` marks a
 pick whose sides were not drawn in one style.
 
