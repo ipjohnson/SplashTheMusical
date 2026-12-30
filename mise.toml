@@ -642,3 +642,40 @@ else
     dotnet run --property:ArtifactsPath=/tmp/artifacts --project tests/SplashTheMusical.Tests -- --filter "$filter"
 fi
 '''
+
+[tasks.research-setup]
+description = "Install what research/ runs on: the oracle's Node packages, mermaid 13 and a release build of the stm command"
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  "test -d research/node_modules || npm ci --prefix research --no-audit --no-fund",
+  "dotnet build src/SplashTheMusical.Cli -c Release -v q",
+]
+
+[tasks.research-draw]
+description = "Draw every case of research/corpus with every entrant and write the facts of each drawing to .artifacts/research. research/README.md describes it and the tasks after it"
+depends = ["research-setup"]
+run = "node research/cli/draw.mjs"
+
+[tasks.research-measure]
+description = "Measure the drawings research-draw wrote and write the report of faults and metrics to .artifacts/research/report"
+run = "node research/cli/measure.mjs"
+
+[tasks.research-picks]
+description = "Write the pick page of a round, one HTML file of blind pairs, to .artifacts/research/pick-page"
+run = "node research/cli/pick-page.mjs"
+
+[tasks.research-sheet]
+description = "Draw a round's controlled pairs, unflawed beside flawed at the size the pick page shows them, to .artifacts/research/pick-page"
+run = "node research/cli/contact-sheet.mjs"
+
+[tasks.research-analyse]
+description = "Say what picks files tell about each metric. With no file, the owner's committed picks in research/picks"
+run = "node research/cli/analyse.mjs"
+
+[tasks.research-test]
+description = "Test research/: each metric, fault and perturbation on hand-made drawings, and the pairs of a round where the corpus is drawn"
+run = "node --test research/test/*.test.mjs"
+
+[tasks.research-corpus]
+description = "Rewrite research/corpus from corpus/ by the rules and the seed in research/cli/select-corpus.mjs"
+run = "node research/cli/select-corpus.mjs"

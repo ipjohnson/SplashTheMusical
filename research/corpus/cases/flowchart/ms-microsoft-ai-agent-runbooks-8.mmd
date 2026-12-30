@@ -1,0 +1,20 @@
+flowchart TD
+    U["All Employees / HR Team"]
+    M["Outlook Connected User Mailbox"]
+    W["Copilot Studio Workflows"]
+    A["HR Onboarding Agent"]
+    K["M365 Search / Semantic Index<br/>Indexed ServiceNow KB articles"]
+
+    U <-->|"Teams / M365 Copilot chat"| A
+    U <-->|"Email inquiry and reply"| M
+    M -->|"New email"| W
+    W -->|"Calls agent"| A
+    A -->|"Returns response"| W
+    W -->|"Send an email with agent HTML"| M
+    A <-->|"Authorized knowledge retrieval"| K
+
+    style U fill:#0078D4,color:#fff,stroke:#005A9E
+    style A fill:#107C10,color:#fff,stroke:#004B00
+    style K fill:#E07000,color:#fff,stroke:#A05000
+    style M fill:#0078D4,color:#fff,stroke:#005A9E
+    style W fill:#E07000,color:#fff,stroke:#A05000

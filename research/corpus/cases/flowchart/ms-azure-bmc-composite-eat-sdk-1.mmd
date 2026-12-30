@@ -1,0 +1,11 @@
+flowchart TD
+  A[Receive verifier nonce from bmcweb] --> B[Discover in-scope SPDM endpoints]
+  B --> C[Collect nonce-bound evidence from each device]
+  C --> D[Encode one deterministic detached Claims-Set per successful device]
+  D --> E[Compute SHA-384 over each encoded Claims-Set]
+  E --> F[Build CompositeEatRequest with nonce and environment/digest records]
+  F --> G[Map to Composite EAT generation-request schema version 1]
+  G --> H[Send request to BMC RoT through platform channel]
+  H --> I[Receive signed Composite EAT main token]
+  I --> J[Assemble tag-602 bundle with main token and detached Claims-Sets]
+  J --> K[Publish bundle through D-Bus for bmcweb]

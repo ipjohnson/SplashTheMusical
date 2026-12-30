@@ -1,0 +1,13 @@
+erDiagram
+    RUN ||--o{ ITERATION : has
+    RUN ||--o{ LOG_EVENT : produces
+    RUN }o--|| SCENARIO : uses
+    RUN }o--|| PERSONA : uses
+    RUN }o--|| WORKER_TYPE : targets
+    RUN }o--|| CODEBASE_REVISION : seeds
+    RUN }o--o{ RESOURCE_REVISION : provisions
+    ITERATION ||--o{ CRITERION_RESULT : evaluated_by
+    CRITERION ||--o{ CRITERION_RESULT : produces
+    CRITERION }o--o{ CRITERION : depends_on
+    CODEBASE ||--o{ CODEBASE_REVISION : has
+    RESOURCE ||--o{ RESOURCE_REVISION : has

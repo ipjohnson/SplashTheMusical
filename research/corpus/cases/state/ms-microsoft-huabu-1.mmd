@@ -1,0 +1,13 @@
+stateDiagram-v2
+    direction LR
+    state "Editing: execution-preparation draft" as Editing
+    state "Bound: confirmed execution binding" as Bound
+
+    [*] --> Editing: Create a new thread-backed node
+    Editing --> Editing: Save draft after confirming no existing binding
+    Editing --> Editing: Open panel or read capabilities
+    Editing --> Editing: Preparation fails before commitment
+    Editing --> Bound: Confirm persisted ThreadRecord / save bindingState
+    Bound --> Bound: Later prompt or supported control
+    Bound --> Bound: Prompt completes, fails, or stops
+    Bound --> Bound: Runtime session closes

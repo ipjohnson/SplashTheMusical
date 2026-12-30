@@ -1,0 +1,9 @@
+flowchart LR
+    U[Developer] --> A[Local SLM Agent]
+    A -->|decides which tool| T1[read_file]
+    A -->|decides which tool| T2[search_docs RAG]
+    A -->|decides which tool| T3[analyze_code]
+    T1 --> A
+    T2 --> A
+    T3 --> A
+    A --> R[Answer, fully on-device]

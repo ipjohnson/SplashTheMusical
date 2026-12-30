@@ -1,0 +1,11 @@
+flowchart LR
+    Head["Decoded head"] --> Cheap["Size, policy and runtime capacity checks"]
+    Cheap --> Admit["One concrete admission future"]
+    Admit -->|"Pending"| Wait["Finite waiter count and deadline; no body work"]
+    Wait -->|"Allow"| Work["Body resolution and handler"]
+    Admit -->|"Ready allow"| Work
+    Admit -->|"Reject"| Reject["Transport error response; close unread body"]
+    Wait -->|"Deadline or reject"| Reject
+    Work --> Produce["Response production owns permit"]
+    Produce --> Release["Drop application permit"]
+    Release -.-> Deliver["Transport output and flush may remain"]

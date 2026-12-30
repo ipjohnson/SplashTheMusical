@@ -1,0 +1,23 @@
+flowchart LR
+    subgraph GWCache[LHORGW 运行时配置缓存]
+        L1[L1: lua-resty-lrucache]
+        L2[L2: ngx.shared.DICT]
+        L3[L3: Redis gw:config:data:latest]
+        LOCK[resty.lock<br/>single-flight]
+        STALE[stale fallback]
+        L1 --> L2 --> L3
+        LOCK --> L3
+        STALE --> L2
+    end
+
+    subgraph AdminCache[后台查询缓存]
+        AC1[admin:cache:domains]
+        AC2[admin:cache:upstreams]
+        DEL[写操作失效]
+    end
+
+    Query[配置/列表查询] --> L1
+    AdminAPI[Admin API] --> AC1
+    AdminAPI --> AC2
+    DEL --> AC1
+    DEL --> AC2

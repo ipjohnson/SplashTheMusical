@@ -1,0 +1,13 @@
+{
+  "name": "splashthemusical-research",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Finds and tests metrics for what makes one diagram better than another. README.md describes it",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "mermaid13": "npm:mermaid@13.0.0"
+  }
+}

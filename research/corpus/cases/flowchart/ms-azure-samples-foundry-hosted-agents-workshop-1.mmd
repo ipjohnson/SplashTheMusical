@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph offline["Once, from your laptop (signed in as you)"]
+    J["destinations.json"] -->|"provision_index.py"| I[("Search index<br/>your-prefix-destinations")]
+    I -->|"provision_kb.py"| KS["Knowledge source<br/>your-prefix-destinations-ks"]
+    KS --> KB["Knowledge base<br/>your-prefix-travel-kb"]
+  end
+  subgraph online["On demand, deployed (as the agent's instance identity)"]
+    U["Traveler"] --> A["TravelBuddy<br/>hosted agent"]
+    A -->|"MCP tool call"| T["Foundry Toolbox<br/>new version"]
+    T -->|"agentic-identity connection"| M["Knowledge base MCP endpoint<br/>knowledge_base_retrieve"]
+  end
+  M --> KB

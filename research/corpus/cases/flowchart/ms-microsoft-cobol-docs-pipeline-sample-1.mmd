@@ -1,0 +1,10 @@
+flowchart LR
+    SRC[Mainframe or IBM i source] --> A[Chunk manifest]
+    A --> B[Facts graph]
+    B --> SLICE[Chunk text and fact slices]
+    SLICE --> BUNDLE[Prepared prompt bundles]
+    BUNDLE --> LLM[Copilot agents]
+    LLM --> QA[Deterministic QA]
+    QA --> DOCS[Markdown and Mermaid]
+    DOCS --> WORD[Pandoc DOCX]
+    DOCS --> PORTAL[Phase-N execution portal]

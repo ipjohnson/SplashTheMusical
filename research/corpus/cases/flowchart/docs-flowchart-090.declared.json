@@ -1,0 +1,1 @@
+{"direction":"LR","nodes":["Client","API","Cache","DB"],"groups":[],"parents":{},"edges":[{"from":"Client","to":"API","id":"e1","labelled":false},{"from":"API","to":"Cache","id":"e2","labelled":false},{"from":"Cache","to":"DB","id":"e3","labelled":true},{"from":"DB","to":"API","id":"e4","labelled":false},{"from":"API","to":"Client","id":"e5","labelled":false}]}

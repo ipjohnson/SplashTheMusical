@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph Write["Write (GarnetLog)"]
+    direction LR
+    A[EnqueueObjectChunked / EnqueueSpanChunked] --> B[ChunkedObjectSerializer<br/>ring buffer]
+    B -->|drains as it fills| C[TsavoriteLog.Consume]
+    C --> D[WriteOneRecord:<br/>pack Key/Value/Input segments<br/>into a chunk entry]
+    D -->|page-tail packing| E[(AOF pages)]
+  end
+  subgraph Replay["Replay (AofProcessor)"]
+    direction LR
+    F[scan entries] --> G[AofChunkedRecordReader.ReadChunk<br/>group by objectId]
+    G -->|record complete| H[ChunkedAccumulator<br/>key + value seq + input]
+    H --> I[dispatch op to the store]
+  end
+  E --> F

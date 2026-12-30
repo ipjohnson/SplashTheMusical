@@ -1,0 +1,10 @@
+erDiagram
+    Host    ||--|{ CPU : ""
+    Host    ||--|{ GPU : ""
+
+    CPU     ||--|| "rLLM Server" : execute
+    CPU     ||--|{ "AICI Runtime" : execute
+
+    "AICI Runtime" ||--|| "Controller" : instantiate
+
+    GPU     ||--|{ "LLM token generation" : execute

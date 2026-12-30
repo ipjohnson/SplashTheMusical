@@ -1,0 +1,13 @@
+stateDiagram-v2
+   [*] --> Constructing
+   Constructing --> Running: boot or restore succeeds
+   Running --> Capturing: guest snapshot request
+   Capturing --> Running: rejected before boundary
+   Capturing --> Published: publication commits
+   Published --> [*]: source generation terminates
+   Published --> Constructing: clone or resume
+   Running --> Stopping: guest exit or host stop
+   Constructing --> Failed: validation, reconstruction, or device start fails
+   Capturing --> Failed: boundary becomes uncertain
+   Stopping --> [*]
+   Failed --> [*]

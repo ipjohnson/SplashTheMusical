@@ -1,0 +1,11 @@
+flowchart LR
+    W[Web client and local storage] -->|AHP| H[Generic durable host]
+    T[TUI client and local storage] -->|AHP| H
+    X[Other AHP clients] -->|AHP| H
+    H -->|ACP| A[Amplifier ACP adapter]
+    H -->|ACP| O[Copilot / Codex / Claude adapters]
+    A --> N[Native modular Amplifier runtime]
+    Z[Independent ACP client] -->|ACP| A
+    H --> I[On-disk catalog index and receipts]
+    A --> S[Native session storage]
+    H --> R[Resources and optional capabilities]

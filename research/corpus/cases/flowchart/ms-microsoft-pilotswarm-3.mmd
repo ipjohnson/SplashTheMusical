@@ -1,0 +1,11 @@
+flowchart LR
+  A[Any agent session] -->|decide tool call| T[decide handler<br/>worker, inside the turn]
+  W[Workflow Decision node] -->|effect activity| C
+  T --> R[Live model resolution<br/>argument, then Cluster Decision Default]
+  R -->|none| U[decision_model_unavailable]
+  R --> C[Shared Decision core]
+  C --> B[Budget admission]
+  C --> L[(Usage ledger<br/>claim and settle)]
+  C --> P[Decision provider]
+  C --> N[Validate and apply confidence policy]
+  N --> O[Answer object]

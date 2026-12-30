@@ -1,0 +1,1189 @@
+{
+ "page": "stm-research-picks",
+ "version": 2,
+ "round": "round-1",
+ "split": "work",
+ "built": "2026-12-29T23:41:41.081Z",
+ "evidence": "round",
+ "judge": "person",
+ "exported": "2026-12-30T00:46:49.024Z",
+ "note": "The owner's picks on the pick page of round 1 on 2026-12-30: the first 15 of its 128 pairs, in a window of 1147 by 586 px. 13 of the 15 are controlled pairs, one drawing against a copy with one flaw. The page then kept its zoom and its scroll from pair to pair. Each side's `lines` was added from the round's kept drawings.",
+ "trials": 128,
+ "picks": [
+  {
+   "trial": 1,
+   "pair": "p001",
+   "kind": "controlled",
+   "case": "class/gh-wisteriahuman-mermaid-lsp-1",
+   "perturbation": "labelOff",
+   "size": "medium",
+   "repeatOf": null,
+   "a": {
+    "hash": "b913a90635eed281ab7a8794f719fbcc4b4a3060c2005a1c456e012547b1cb7c",
+    "origin": "base:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.19,
+     "jogs": 0,
+     "labelNearOther": 0.009,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.115,
+     "mirrorOff": 0.9731,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 0
+    }
+   },
+   "b": {
+    "hash": "fa569cd927174f383f68b6f6bd34b68e2fc55fee964da3d286b179f9a398ea85",
+    "origin": "flawed:mermaid13",
+    "flaws": [
+     {
+      "perturbation": "labelOff",
+      "size": "medium",
+      "amount": 0.2,
+      "px": 10,
+      "label": 0,
+      "at": [
+       86.5292,
+       306.5
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.19,
+     "jogs": 0,
+     "labelNearOther": 0.185,
+     "labelOffLine": 0.1672,
+     "labelOffMiddle": 0.5072,
+     "mirrorOff": 0.9731,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 0
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 1,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 11936,
+   "at": "2026-12-30T00:42:22.994Z"
+  },
+  {
+   "trial": 2,
+   "pair": "p002",
+   "kind": "controlled",
+   "case": "flowchart/e2e-flowchart-nightly-check-shape-themes-03-connect-all-shapes-with-each-other",
+   "perturbation": "jog",
+   "size": "large",
+   "repeatOf": null,
+   "a": {
+    "hash": "62a019d72ad5f6ab6713e9ead41e71b3a8bdad3905a8ead43f758cc69201f38b",
+    "origin": "base:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1,
+     "edgeLength": 5.9751,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 2.0648,
+     "offCentre": 1.6187,
+     "siblingOrder": 0.4,
+     "turning": 239.6541
+    }
+   },
+   "b": {
+    "hash": "5180410c97a3d9307f2a93a2d0702a4bc45d2f9b745c95b6df817eed5c083cf9",
+    "origin": "flawed:mermaid12",
+    "flaws": [
+     {
+      "perturbation": "jog",
+      "size": "large",
+      "amount": 12,
+      "px": 12,
+      "edge": 1,
+      "at": [
+       319.2,
+       196.0175
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1,
+     "edgeLength": 5.9915,
+     "jogs": 0.1,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 2.0648,
+     "offCentre": 1.6187,
+     "siblingOrder": 0.4,
+     "turning": 257.6919
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 1.075,
+    "zoom": 1.5625,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 4078,
+   "at": "2026-12-30T00:42:52.852Z"
+  },
+  {
+   "trial": 3,
+   "pair": "p003",
+   "kind": "controlled",
+   "case": "flowchart/docs-flowchart-084",
+   "perturbation": "jog",
+   "size": "medium",
+   "repeatOf": null,
+   "a": {
+    "hash": "2e6a59a61d9e6733f0626e262f1fdcfe00f59a943198d5b007540abe4f89a185",
+    "origin": "base:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.25,
+     "edgeLength": 2.8022,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0,
+     "offCentre": 2.02,
+     "siblingOrder": 0,
+     "turning": 87.4981
+    }
+   },
+   "b": {
+    "hash": "0575f913d737c13bb56e1793b0f27660270f71a0e9f1856614bddcdb24590304",
+    "origin": "flawed:stm",
+    "flaws": [
+     {
+      "perturbation": "jog",
+      "size": "medium",
+      "amount": 7,
+      "px": 7,
+      "edge": 0,
+      "at": [
+       76,
+       78.56
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.25,
+     "edgeLength": 2.822,
+     "jogs": 0.25,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0,
+     "offCentre": 2.02,
+     "siblingOrder": 0,
+     "turning": 128.7481
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 1.563,
+    "zoom": 1.5625,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1972,
+   "at": "2026-12-30T00:42:54.945Z"
+  },
+  {
+   "trial": 4,
+   "pair": "p004",
+   "kind": "controlled",
+   "case": "flowchart/ms-microsoft-ai-agent-runbooks-8",
+   "perturbation": "labelOff",
+   "size": "large",
+   "repeatOf": null,
+   "a": {
+    "hash": "2273b2805e12ca2cc826691ec84a229111b18a4a7db4924b23d92687fab0b866",
+    "origin": "base:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.2857,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 6.5747,
+     "jogs": 0,
+     "labelNearOther": 0.015,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.8444,
+     "mirrorOff": 1.5856,
+     "offCentre": 1.7791,
+     "siblingOrder": 0.5,
+     "turning": 255.1667
+    }
+   },
+   "b": {
+    "hash": "075790cd80bda4adfd4439ab1b212585b5e9e1177ae899314b96bc3602e71226",
+    "origin": "flawed:mermaid12",
+    "flaws": [
+     {
+      "perturbation": "labelOff",
+      "size": "large",
+      "amount": 0.36,
+      "px": 18,
+      "label": 0,
+      "at": [
+       269.5008171861824,
+       128.53738029495312
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.2857,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 6.5747,
+     "jogs": 0,
+     "labelNearOther": 0.0446,
+     "labelOffLine": 0.0297,
+     "labelOffMiddle": 0.8383,
+     "mirrorOff": 1.5856,
+     "offCentre": 1.7791,
+     "siblingOrder": 0.5,
+     "turning": 255.1667
+    }
+   },
+   "pick": "same",
+   "shown": {
+    "scale": 1.045,
+    "zoom": 1.5625,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 22761,
+   "at": "2026-12-30T00:43:17.827Z"
+  },
+  {
+   "trial": 5,
+   "pair": "p005",
+   "kind": "controlled",
+   "case": "flowchart/gh-edithatogo-nhra-game-1",
+   "perturbation": "offCentre",
+   "size": "small",
+   "repeatOf": null,
+   "a": {
+    "hash": "ee1bfc3dc52813c81e8f138166acd82f2a806ed95f50c5d6b76da50870c3f8a1",
+    "origin": "flawed:mermaid12",
+    "flaws": [
+     {
+      "perturbation": "offCentre",
+      "size": "small",
+      "amount": 0.25,
+      "px": 12.5,
+      "node": 4,
+      "at": [
+       280,
+       77
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.4812,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.274,
+     "offCentre": 0.2542,
+     "siblingOrder": null,
+     "turning": 89.62
+    }
+   },
+   "b": {
+    "hash": "0b5704367774ebeee4f2e60019116b7fe9e3f69c64ea57a9fff06832cd447076",
+    "origin": "base:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.4461,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.3018,
+     "offCentre": 0.1917,
+     "siblingOrder": null,
+     "turning": 88.9587
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 1.117,
+    "zoom": 1.5625,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 5653,
+   "at": "2026-12-30T00:43:23.602Z"
+  },
+  {
+   "trial": 6,
+   "pair": "p006",
+   "kind": "controlled",
+   "case": "flowchart/ms-microsoft-loopsbench-2",
+   "perturbation": "labelSlide",
+   "size": "medium",
+   "repeatOf": null,
+   "a": {
+    "hash": "e13fad1ac14faadb147025705ea3bf66f9f3411317404aea09fab912220f1f2c",
+    "origin": "base:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.4286,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.5861,
+     "jogs": 0,
+     "labelNearOther": 0.0887,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.1211,
+     "mirrorOff": 0.812,
+     "offCentre": 0.54,
+     "siblingOrder": null,
+     "turning": 16.9909
+    }
+   },
+   "b": {
+    "hash": "c9514ac412d5d3ac0afef11b45d04468688f3b72b69d434e19dc2174b0000ac0",
+    "origin": "flawed:stm-dagre",
+    "flaws": [
+     {
+      "perturbation": "labelSlide",
+      "size": "medium",
+      "amount": 0.16,
+      "px": 21.196800000000003,
+      "label": 5,
+      "at": [
+       737.4431999999999,
+       59.5
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.4286,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.5861,
+     "jogs": 0,
+     "labelNearOther": 0.0889,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.1817,
+     "mirrorOff": 0.812,
+     "offCentre": 0.54,
+     "siblingOrder": null,
+     "turning": 16.9909
+    }
+   },
+   "pick": "same",
+   "shown": {
+    "scale": 1.563,
+    "zoom": 1.5625,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 14157,
+   "at": "2026-12-30T00:43:37.881Z"
+  },
+  {
+   "trial": 7,
+   "pair": "p007",
+   "kind": "controlled",
+   "case": "flowchart/gh-pycodebr-pycode-skills-1",
+   "perturbation": "offCentre",
+   "size": "medium",
+   "repeatOf": null,
+   "a": {
+    "hash": "1b9c11be5c32bc2eb1db6db12cd063db7e1fc0a21ec9976ab6f91b8a6abb90db",
+    "origin": "base:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.8211,
+     "jogs": 0,
+     "labelNearOther": 0.0098,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.7492,
+     "mirrorOff": 1.3619,
+     "offCentre": 0.0001,
+     "siblingOrder": 0,
+     "turning": 51.3139
+    }
+   },
+   "b": {
+    "hash": "fd3bbc28f93f42cf383edc839cc1cc58afb6a481258b87405d86a86a59ca7956",
+    "origin": "flawed:mermaid13",
+    "flaws": [
+     {
+      "perturbation": "offCentre",
+      "size": "medium",
+      "amount": 0.6,
+      "px": 30,
+      "node": 2,
+      "at": [
+       185.005,
+       271.005
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.12,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.896,
+     "jogs": 0,
+     "labelNearOther": 0.0111,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.7796,
+     "mirrorOff": 1.5119,
+     "offCentre": 0.5999,
+     "siblingOrder": 0,
+     "turning": 77.1429
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.849,
+    "zoom": 1.5625,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 5581,
+   "at": "2026-12-30T00:43:43.584Z"
+  },
+  {
+   "trial": 8,
+   "pair": "p008",
+   "kind": "controlled",
+   "case": "er/mermaider-db-erd-22-link-graph",
+   "perturbation": "offCentre",
+   "size": "small",
+   "repeatOf": null,
+   "a": {
+    "hash": "9ad55c6620ee0d534a7f9e0f567447644c4f0d80e4b2002afa2ef5f508621385",
+    "origin": "base:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.4945,
+     "jogs": 0,
+     "labelNearOther": 0.0115,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5584,
+     "mirrorOff": 0.3861,
+     "offCentre": 0.078,
+     "siblingOrder": null,
+     "turning": 107.8046
+    }
+   },
+   "b": {
+    "hash": "18ae4e5c181d196c6c1b8edbceca8f87323a27ac1805c764e8b79c60140c30fd",
+    "origin": "flawed:mermaid13",
+    "flaws": [
+     {
+      "perturbation": "offCentre",
+      "size": "small",
+      "amount": 0.25,
+      "px": 12.5,
+      "node": 1,
+      "at": [
+       310.96500000000003,
+       493
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.4967,
+     "jogs": 0,
+     "labelNearOther": 0.0116,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5611,
+     "mirrorOff": 0.4278,
+     "offCentre": 0.3279,
+     "siblingOrder": null,
+     "turning": 108
+    }
+   },
+   "pick": "same",
+   "shown": {
+    "scale": 1.324,
+    "zoom": 2.44140625,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 39551,
+   "at": "2026-12-30T00:44:23.256Z"
+  },
+  {
+   "trial": 9,
+   "pair": "p009",
+   "kind": "controlled",
+   "case": "state/ms-azure-azure-iot-sdk-1",
+   "perturbation": "offCentre",
+   "size": "small",
+   "repeatOf": null,
+   "a": {
+    "hash": "c008f955d7c803abad223f17a2c54538a7e5ffbac2c8e243949aab91cf53d72a",
+    "origin": "flawed:stm-dagre",
+    "flaws": [
+     {
+      "perturbation": "offCentre",
+      "size": "small",
+      "amount": 0.25,
+      "px": 12.5,
+      "node": 0,
+      "at": [
+       293.34,
+       15
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.8134,
+     "jogs": 0.1667,
+     "labelNearOther": 0.1233,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.2551,
+     "mirrorOff": 1.4914,
+     "offCentre": 0.8779,
+     "siblingOrder": 0,
+     "turning": 69.7405
+    }
+   },
+   "b": {
+    "hash": "5802c968d1f3b9799d51b8855703af6d96340fd78ae29398bd20cec81c908f17",
+    "origin": "base:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.8131,
+     "jogs": 0.3333,
+     "labelNearOther": 0.1237,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.2552,
+     "mirrorOff": 1.4455,
+     "offCentre": 0.7529,
+     "siblingOrder": 0,
+     "turning": 69.7487
+    }
+   },
+   "pick": "same",
+   "shown": {
+    "scale": 1.978,
+    "zoom": 1.25,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 19845,
+   "at": "2026-12-30T00:44:43.223Z"
+  },
+  {
+   "trial": 10,
+   "pair": "p010",
+   "kind": "controlled",
+   "case": "state/ms-microsoft-dynamics-365-fasttrack-implementation-assets-3",
+   "perturbation": "swapSiblings",
+   "size": "small",
+   "repeatOf": null,
+   "a": {
+    "hash": "d9575908e25f9e8345055159464fc33178e9fa071b9fdc317339f78d0cd492d8",
+    "origin": "flawed:mermaid13",
+    "flaws": [
+     {
+      "perturbation": "swapSiblings",
+      "size": "small",
+      "amount": 1,
+      "px": 186,
+      "node": 8,
+      "other": 9,
+      "at": [
+       262,
+       592
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.0833,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.5276,
+     "jogs": 0,
+     "labelNearOther": 0.0136,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.509,
+     "mirrorOff": 0.3498,
+     "offCentre": 0.044,
+     "siblingOrder": 0.25,
+     "turning": 87.949
+    }
+   },
+   "b": {
+    "hash": "e9291d95da1a9acec51d6c404d8929cef6919c221d0f742a4fa65f879e2c6a3f",
+    "origin": "base:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.0833,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.5276,
+     "jogs": 0,
+     "labelNearOther": 0.0136,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.509,
+     "mirrorOff": 0.3498,
+     "offCentre": 0.044,
+     "siblingOrder": 0,
+     "turning": 87.949
+    }
+   },
+   "pick": "same",
+   "shown": {
+    "scale": 1.282,
+    "zoom": 1.953125,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 34572,
+   "at": "2026-12-30T00:45:17.918Z"
+  },
+  {
+   "trial": 11,
+   "pair": "p011",
+   "kind": "controlled",
+   "case": "flowchart/gh-edithatogo-nhra-game-1",
+   "perturbation": "offCentre",
+   "size": "small",
+   "repeatOf": null,
+   "a": {
+    "hash": "9057b97a2e4803837b6ad01257967565b42df4b3928bd6fa90f5672169d180aa",
+    "origin": "flawed:mermaid13",
+    "flaws": [
+     {
+      "perturbation": "offCentre",
+      "size": "small",
+      "amount": 0.25,
+      "px": 12.5,
+      "node": 4,
+      "at": [
+       286,
+       73
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.6372,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.3078,
+     "offCentre": 0.3725,
+     "siblingOrder": null,
+     "turning": 89.7672
+    }
+   },
+   "b": {
+    "hash": "493d7e0489a1231fca83f527355ee6f9c2298a7757af132d1e034c4e077c8309",
+    "origin": "base:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.6621,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.3356,
+     "offCentre": 0.185,
+     "siblingOrder": null,
+     "turning": 88.8945
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 1.343,
+    "zoom": 1.953125,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 3926,
+   "at": "2026-12-30T00:45:21.965Z"
+  },
+  {
+   "trial": 12,
+   "pair": "p012",
+   "kind": "controlled",
+   "case": "flowchart/gh-agent-logic-agent-design-language-1",
+   "perturbation": "swapSiblings",
+   "size": "small",
+   "repeatOf": null,
+   "a": {
+    "hash": "2a585457ee566ebb9eaed7dc104f43e7f2f46c017233d530350d4ba8a581dd04",
+    "origin": "flawed:mermaid13",
+    "flaws": [
+     {
+      "perturbation": "swapSiblings",
+      "size": "small",
+      "amount": 1,
+      "px": 106,
+      "node": 5,
+      "other": 6,
+      "at": [
+       1094,
+       36
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.2698,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0,
+     "offCentre": 0,
+     "siblingOrder": 1,
+     "turning": 59.2335
+    }
+   },
+   "b": {
+    "hash": "8ec12427c37fb1af0242b279c1a99c163ec1e78294c3f87a2b77d436a1cf67a1",
+    "origin": "base:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.2698,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0,
+     "offCentre": 0,
+     "siblingOrder": 0,
+     "turning": 59.2335
+    }
+   },
+   "pick": "same",
+   "shown": {
+    "scale": 1.778,
+    "zoom": 1.25,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 14287,
+   "at": "2026-12-30T00:45:36.373Z"
+  },
+  {
+   "trial": 13,
+   "pair": "p013",
+   "kind": "natural",
+   "case": "er/gh-anthonybyansi-c4-diagram-library-management-system-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "df6b6a1188a23d8cea647d3ee4337684cb8d5142c77ef0594a6e47e93c9dc7d8",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.2222,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.2222,
+     "edgeLength": 5.54,
+     "jogs": 0,
+     "labelNearOther": 0.0204,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.8672,
+     "mirrorOff": 1.4794,
+     "offCentre": 2.9188,
+     "siblingOrder": null,
+     "turning": 218.7619
+    }
+   },
+   "b": {
+    "hash": "2a4d197a38afce3c4145ce271332b15d746c67c1c0a28c399ed4122109344123",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.2222,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 4.4456,
+     "jogs": 0.1111,
+     "labelNearOther": 0.1259,
+     "labelOffLine": 0.0044,
+     "labelOffMiddle": 0.8009,
+     "mirrorOff": 2.2725,
+     "offCentre": 2.4756,
+     "siblingOrder": 0.5,
+     "turning": 39.0904
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.807,
+    "zoom": 1.25,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2762,
+   "at": "2026-12-30T00:45:39.257Z"
+  },
+  {
+   "trial": 14,
+   "pair": "p014",
+   "kind": "controlled",
+   "case": "class/gh-awaku7-agentcli-1",
+   "perturbation": "labelOff",
+   "size": "medium",
+   "repeatOf": null,
+   "a": {
+    "hash": "461f5130b4e2f103a9d02904c2db3163a528d4f0ffbe5505945ced716b2520ff",
+    "origin": "flawed:mermaid13",
+    "flaws": [
+     {
+      "perturbation": "labelOff",
+      "size": "medium",
+      "amount": 0.2,
+      "px": 10,
+      "label": 1,
+      "at": [
+       1006.065,
+       179
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.25,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.2797,
+     "jogs": 0,
+     "labelNearOther": 0.0805,
+     "labelOffLine": 0.0912,
+     "labelOffMiddle": 0.2486,
+     "mirrorOff": 0.9174,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 106.6777
+    }
+   },
+   "b": {
+    "hash": "d05e8c3ea371d5d93caa30831830cca31ea04492b2376a569addd705d9d292ba",
+    "origin": "base:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.25,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.2797,
+     "jogs": 0,
+     "labelNearOther": 0.0608,
+     "labelOffLine": 0.0568,
+     "labelOffMiddle": 0.1583,
+     "mirrorOff": 0.9174,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 106.6777
+    }
+   },
+   "pick": "same",
+   "shown": {
+    "scale": 1.135,
+    "zoom": 1.953125,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 15366,
+   "at": "2026-12-30T00:46:07.807Z"
+  },
+  {
+   "trial": 15,
+   "pair": "p015",
+   "kind": "controlled",
+   "case": "flowchart/ms-microsoft-ai-agent-runbooks-8",
+   "perturbation": "labelOff",
+   "size": "medium",
+   "repeatOf": null,
+   "a": {
+    "hash": "db2d4a61b060c01bb55ee4e86ea627f6055a171d780513643fec7270734e155a",
+    "origin": "flawed:mermaid13",
+    "flaws": [
+     {
+      "perturbation": "labelOff",
+      "size": "medium",
+      "amount": 0.2,
+      "px": 10,
+      "label": 0,
+      "at": [
+       262.57038417845786,
+       112.01368646833231
+      ]
+     }
+    ],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.2857,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 6.1053,
+     "jogs": 0,
+     "labelNearOther": 0.0473,
+     "labelOffLine": 0.0069,
+     "labelOffMiddle": 1.2171,
+     "mirrorOff": 1.1622,
+     "offCentre": 1.3976,
+     "siblingOrder": 0.5,
+     "turning": 198.4505
+    }
+   },
+   "b": {
+    "hash": "45e68f875e2d35e84babf8a1c79ac437afcc053ea50ab9ebff2c8f37c6b02ab6",
+    "origin": "base:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.2857,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 6.1053,
+     "jogs": 0,
+     "labelNearOther": 0.0161,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.2205,
+     "mirrorOff": 1.1622,
+     "offCentre": 1.3976,
+     "siblingOrder": 0.5,
+     "turning": 198.4505
+    }
+   },
+   "pick": "same",
+   "shown": {
+    "scale": 1.537,
+    "zoom": 1.25,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 11570,
+   "at": "2026-12-30T00:46:19.498Z"
+  }
+ ]
+}

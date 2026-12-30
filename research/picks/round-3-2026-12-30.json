@@ -1,0 +1,2297 @@
+{
+ "page": "stm-research-picks",
+ "version": 2,
+ "round": "round-3",
+ "split": "work",
+ "built": "2026-12-30T01:20:37.753Z",
+ "evidence": "round",
+ "judge": "person",
+ "exported": "2026-12-30T01:34:02.616Z",
+ "note": "The owner's picks on the pick page of round 3 on 2026-12-30: all 34 pairs, 30 natural pairs and 4 repeats, in a window of 1147 by 586 px. pick-page.mjs built the round by its default for that window: one pair for a case, the entrant pairs in turn, nodes 30 px or more from each other's places as shown, and the least shown scale at 0.5.",
+ "selfAgreement": {
+  "repeats": 4,
+  "agreed": 4,
+  "rate": 1
+ },
+ "trials": 34,
+ "picks": [
+  {
+   "trial": 1,
+   "pair": "p001",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-vscode-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "1392ef8d855f6e8b87b31153f3a596904f86db1c54d703d4f05bc8674568cf01",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.6542,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.9753,
+     "offCentre": 0.1166,
+     "siblingOrder": 0,
+     "turning": 29.9022
+    }
+   },
+   "b": {
+    "hash": "691d39fda46061e13fb85f7143d50b291d53fc574a9b7f82dd9e1170b93e798c",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.2194,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.8429,
+     "offCentre": 0.0001,
+     "siblingOrder": 1,
+     "turning": 77.9198
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.616,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 4050,
+   "at": "2026-12-30T01:31:11.556Z"
+  },
+  {
+   "trial": 2,
+   "pair": "p002",
+   "kind": "natural",
+   "case": "state/gh-murex-tcr-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "faa79cf92521f121b00068c8584655a339b838e4e86ad91ca452041c58bdcd13",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.8718,
+     "jogs": 0,
+     "labelNearOther": 0.0137,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.7496,
+     "mirrorOff": 0.84,
+     "offCentre": 0.42,
+     "siblingOrder": 0,
+     "turning": 148.337
+    }
+   },
+   "b": {
+    "hash": "ccbbaf738bf900ccd02965c67892db5b2a9d127143da07828c179a30940de2ef",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.1975,
+     "jogs": 0,
+     "labelNearOther": 0.0438,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.3829,
+     "mirrorOff": 0.7867,
+     "offCentre": 0.3933,
+     "siblingOrder": 0.5,
+     "turning": 33.2222
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.921,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2035,
+   "at": "2026-12-30T01:31:13.728Z"
+  },
+  {
+   "trial": 3,
+   "pair": "p003",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-multi-agent-reference-architecture-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "d49ffbf96dd8d413ce3783870cbcc8a91f4851782a60c4180f0842fff209fb32",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.3333,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1667,
+     "edgeLength": 4.6816,
+     "jogs": 0,
+     "labelNearOther": 0.0217,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.7607,
+     "mirrorOff": 2.1536,
+     "offCentre": 1.2708,
+     "siblingOrder": 0,
+     "turning": 148.5581
+    }
+   },
+   "b": {
+    "hash": "8300603d58094b7cdb335cafba8a93aced835b904037f91d16ea6343627d5aad",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.3333,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.3822,
+     "jogs": 0,
+     "labelNearOther": 0.0275,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.0333,
+     "mirrorOff": 0.428,
+     "offCentre": 0.7917,
+     "siblingOrder": 0.75,
+     "turning": 177.794
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.767,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 3477,
+   "at": "2026-12-30T01:31:17.331Z"
+  },
+  {
+   "trial": 4,
+   "pair": "p004",
+   "kind": "natural",
+   "case": "flowchart/gh-dhilipsiva-vidni-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "c0e1efeef613c6dcdca98ab5cdd5751b22a6349f4275cd6b4346639472f0165f",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.1429,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.4844,
+     "jogs": 0.1429,
+     "labelNearOther": 0.024,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.1481,
+     "mirrorOff": 1.0998,
+     "offCentre": 0.6291,
+     "siblingOrder": 0.5,
+     "turning": 124.4304
+    }
+   },
+   "b": {
+    "hash": "edbcef1ae11310b392054f58c935c58227b39d1bcd73e1c10b7bd09b604d0c99",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.1429,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.7118,
+     "jogs": 0.1429,
+     "labelNearOther": 0.0266,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.4723,
+     "mirrorOff": 1.36,
+     "offCentre": 0.8058,
+     "siblingOrder": 0.5,
+     "turning": 121.4476
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.854,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 44956,
+   "at": "2026-12-30T01:32:02.410Z"
+  },
+  {
+   "trial": 5,
+   "pair": "p005",
+   "kind": "natural",
+   "case": "state/ms-microsoft-agent-host-protocol-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "1c75f3747dfc7e54c9b39a59f4713857ad36d3f4c440ad2911d198022bb21da0",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1429,
+     "edgeLength": 2.6568,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.173,
+     "offCentre": 2.165,
+     "siblingOrder": 0.3333,
+     "turning": 40.1396
+    }
+   },
+   "b": {
+    "hash": "21fe048e3093c2146aa4bce071b683451a19854898bb96cbc8c5e6890a45afc7",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.856,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0,
+     "offCentre": 1.76,
+     "siblingOrder": 0.6667,
+     "turning": 101.2681
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 1,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2574,
+   "at": "2026-12-30T01:32:05.107Z"
+  },
+  {
+   "trial": 6,
+   "pair": "p006",
+   "kind": "natural",
+   "case": "flowchart/ms-azure-samples-azureml-industry-labs-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "c76c22fdc915a2f89364d380cfe69795f12a640defe9cb3a7ae8f571dfc962a7",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 1,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.6104,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.9903,
+     "jogs": 0,
+     "labelNearOther": 0.3805,
+     "labelOffLine": 0.1101,
+     "labelOffMiddle": 0.8815,
+     "mirrorOff": 2.5683,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 70.756
+    }
+   },
+   "b": {
+    "hash": "f10dd9f645c278f612ba6766e034a2381755d8c2c2db6ef869ca0bdc7fc12856",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.4013,
+     "jogs": 0,
+     "labelNearOther": 0.1596,
+     "labelOffLine": 0.2515,
+     "labelOffMiddle": 0.416,
+     "mirrorOff": 0,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 50.6853
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.806,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 6570,
+   "at": "2026-12-30T01:32:11.800Z"
+  },
+  {
+   "trial": 7,
+   "pair": "p007",
+   "kind": "natural",
+   "case": "er/gh-fuelen-ecto-erd-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "5a9f168c571f4499c4caff96cd7ca79065e6adc2cf8706810a8b644474e76d5e",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 3.3701,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.0005,
+     "offCentre": 1.1396,
+     "siblingOrder": null,
+     "turning": 139.6636
+    }
+   },
+   "b": {
+    "hash": "f8808a11a09962dc4954d4e15cd7fed8e4a64ac5a94ac86210b3a78f4687d740",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 4.9624,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.6792,
+     "offCentre": 2.132,
+     "siblingOrder": 0,
+     "turning": 157.1483
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.577,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 8642,
+   "at": "2026-12-30T01:32:20.565Z"
+  },
+  {
+   "trial": 8,
+   "pair": "p008",
+   "kind": "natural",
+   "case": "state/ms-microsoft-agenticai-design-patterns-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "2d22fbc72928d47d9814686087b62c5742d26a63caba9c64a3b17947536d4ab7",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 4.0272,
+     "jogs": 0.1111,
+     "labelNearOther": 0.177,
+     "labelOffLine": 0.0161,
+     "labelOffMiddle": 1.185,
+     "mirrorOff": 2.5947,
+     "offCentre": 2.5671,
+     "siblingOrder": 0,
+     "turning": 90.7394
+    }
+   },
+   "b": {
+    "hash": "e6d536621b3dfcd95737e24503bfc4f2191892ab1b8c50717a47eaf01623a89a",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 1,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 6.1032,
+     "jogs": 0,
+     "labelNearOther": 0.0551,
+     "labelOffLine": 0.0752,
+     "labelOffMiddle": 0.9718,
+     "mirrorOff": 1.7373,
+     "offCentre": 2.8209,
+     "siblingOrder": 0,
+     "turning": 214.7165
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.671,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2193,
+   "at": "2026-12-30T01:32:22.882Z"
+  },
+  {
+   "trial": 9,
+   "pair": "p009",
+   "kind": "natural",
+   "case": "er/ms-microsoft-dynamics-365-fasttrack-implementation-assets-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "79c282dd5fed30229e77edea4f913e02cb9c903abd95500dcc0f2c493a1ae976",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.2857,
+     "edgeLength": 8.9974,
+     "jogs": 0.1429,
+     "labelNearOther": 0.0172,
+     "labelOffLine": 0,
+     "labelOffMiddle": 2.4884,
+     "mirrorOff": 1.8594,
+     "offCentre": 4.4211,
+     "siblingOrder": 0,
+     "turning": 202.7579
+    }
+   },
+   "b": {
+    "hash": "09a4d751a96f2cd00b1c6d4525242e9b8e3cf5e13d7d79778cb19dbbf9dc56e6",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.2857,
+     "edgeLength": 6.469,
+     "jogs": 0,
+     "labelNearOther": 0.02,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.5112,
+     "mirrorOff": 1.1024,
+     "offCentre": 3.1055,
+     "siblingOrder": null,
+     "turning": 205.3607
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.646,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 8322,
+   "at": "2026-12-30T01:32:31.328Z"
+  },
+  {
+   "trial": 10,
+   "pair": "p010",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-cobol-docs-pipeline-sample-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "c03e23d32190cc7a5d3694b3d6b187097aae768bc15f46a04e543f5ffdaf9d51",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.7071,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.3373,
+     "offCentre": 0.4963,
+     "siblingOrder": 0.125,
+     "turning": 128.5149
+    }
+   },
+   "b": {
+    "hash": "0e44b313e13f40078f2d945e87ac3ec541571607fdacd2bc1c99b6a05cda1ae3",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 1,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.0556,
+     "edgeLength": 2.5713,
+     "jogs": 0.0556,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.8704,
+     "offCentre": 1.1381,
+     "siblingOrder": 0.4444,
+     "turning": 22.7152
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.55,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2359,
+   "at": "2026-12-30T01:32:33.811Z"
+  },
+  {
+   "trial": 11,
+   "pair": "p011",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-building-ai-agents-from-zero-to-production-7",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "4b59efb51c513ff7002bd384542f7e30286c7123163a99917072c0b5be59d797",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.2857,
+     "chainOff": 5.3673,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.103,
+     "jogs": 0,
+     "labelNearOther": 0.0122,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.8282,
+     "mirrorOff": 1.4941,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 102.5855
+    }
+   },
+   "b": {
+    "hash": "286d84b99766a9cb487feb7f1de087680bb54439ed986917e22486cc67e009d9",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.2857,
+     "chainOff": 5.24,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.0318,
+     "jogs": 0,
+     "labelNearOther": 0.0088,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5814,
+     "mirrorOff": 1.1482,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 102.0432
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.619,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 11825,
+   "at": "2026-12-30T01:32:45.760Z"
+  },
+  {
+   "trial": 12,
+   "pair": "p012",
+   "kind": "natural",
+   "case": "flowchart/gh-logitsml-neuron-undershoot-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "3dbea5def98283ff74c8bd019e3c8a9b575169d52792eb8e2a219fd990ef45fd",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.5927,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.0336,
+     "offCentre": 0.1463,
+     "siblingOrder": 0.6667,
+     "turning": 23.0931
+    }
+   },
+   "b": {
+    "hash": "39fc548d5c7b5566e8ad8b6f920f39c1a2d39b6f8ad77e3a3870e9a7aa107fae",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.2972,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.2614,
+     "offCentre": 0.9125,
+     "siblingOrder": 1,
+     "turning": 122.9972
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.526,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1482,
+   "at": "2026-12-30T01:32:47.365Z"
+  },
+  {
+   "trial": 13,
+   "pair": "p013",
+   "kind": "natural",
+   "case": "flowchart/ms-dotnet-arcade-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "0d23d45e122c8373a8fa580cc9a8c034c1d41c8ea4e300e9e2e864b824b138ec",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.7415,
+     "jogs": 0.2222,
+     "labelNearOther": 0.0134,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.4614,
+     "mirrorOff": 1.6375,
+     "offCentre": 0.0088,
+     "siblingOrder": 0,
+     "turning": 151.9581
+    }
+   },
+   "b": {
+    "hash": "fcb91712d396cb4b5864a4b31deda94d7eaec0964b3bbd722d305a8b06d5cd49",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.321,
+     "jogs": 0,
+     "labelNearOther": 0.0096,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.4606,
+     "mirrorOff": 1.09,
+     "offCentre": 0.04,
+     "siblingOrder": 0,
+     "turning": 154.7442
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.7,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 4958,
+   "at": "2026-12-30T01:32:52.448Z"
+  },
+  {
+   "trial": 14,
+   "pair": "p014",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-microhack-3",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "04615ff12db6a7de01fe8ad7931992ac480271e1269c362d88a9bf7cee0f3242",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 1,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.3333,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.6788,
+     "jogs": 0.5,
+     "labelNearOther": 0.0447,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.7156,
+     "mirrorOff": 1.6491,
+     "offCentre": 0.63,
+     "siblingOrder": 0,
+     "turning": 126.5912
+    }
+   },
+   "b": {
+    "hash": "6f39c24861ea1c832e351a25cd35ab1fcc1fcd2fd97e0f8fb0c01b99a0c986fc",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.3333,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.3356,
+     "jogs": 0,
+     "labelNearOther": 0.1076,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.0988,
+     "mirrorOff": 0.6697,
+     "offCentre": 0.305,
+     "siblingOrder": 0,
+     "turning": 14.5709
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.954,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1824,
+   "at": "2026-12-30T01:32:54.395Z"
+  },
+  {
+   "trial": 15,
+   "pair": "p015",
+   "kind": "natural",
+   "case": "flowchart/gh-liugroupcornell-furnace-flow-controller-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "0951c300dbc2d5d472e3692161e4c25d9494b71376793f86c3a686f21ceb61e3",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.942,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.2613,
+     "offCentre": 2.7428,
+     "siblingOrder": 0.25,
+     "turning": 89.6306
+    }
+   },
+   "b": {
+    "hash": "c758791f35c035c66ae1c385d665756938a3365ec0d6c4475ca983d1a9523006",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.9055,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.9186,
+     "offCentre": 0.755,
+     "siblingOrder": 0,
+     "turning": 25.2716
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.728,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1744,
+   "at": "2026-12-30T01:32:56.261Z"
+  },
+  {
+   "trial": 16,
+   "pair": "p016",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-building-ai-agents-from-zero-to-production-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "050dcff066444654aab0fbba0a6604e7ad18de2797c117e8a646d683b70e0b7a",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.3814,
+     "jogs": 0.1111,
+     "labelNearOther": 0.127,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5672,
+     "mirrorOff": 2.5065,
+     "offCentre": 1.8532,
+     "siblingOrder": 0.3333,
+     "turning": 76.134
+    }
+   },
+   "b": {
+    "hash": "1635033449e4f8d6c833104f2d09140f856d352a2dc22729b0b72289c8bc14b9",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 6.445,
+     "jogs": 0,
+     "labelNearOther": 0.0134,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.8432,
+     "mirrorOff": 2.8051,
+     "offCentre": 2.0724,
+     "siblingOrder": 0,
+     "turning": 238.5533
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.552,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1177,
+   "at": "2026-12-30T01:32:57.561Z"
+  },
+  {
+   "trial": 17,
+   "pair": "p017",
+   "kind": "natural",
+   "case": "state/ms-microsoft-huabu-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "0a6ff8982d645fff19160a522b71e37b6b59052233ecf7c2eac113250a46a4eb",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 6,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.7508,
+     "jogs": 0,
+     "labelNearOther": 0.2734,
+     "labelOffLine": 0.0614,
+     "labelOffMiddle": 0.3656,
+     "mirrorOff": 0,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 134.7378
+    }
+   },
+   "b": {
+    "hash": "7d19ebe5aec27bae354c802f6798e9a98ed89114e5f850e07ed6b6bf363eccf2",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 7,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.7203,
+     "jogs": 0,
+     "labelNearOther": 0.1883,
+     "labelOffLine": 0.1502,
+     "labelOffMiddle": 0.3685,
+     "mirrorOff": 0,
+     "offCentre": null,
+     "siblingOrder": null,
+     "turning": 134.2675
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.774,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 4200,
+   "at": "2026-12-30T01:33:01.884Z"
+  },
+  {
+   "trial": 18,
+   "pair": "p018",
+   "kind": "natural",
+   "case": "state/gh-s4wave-spacewave-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "c920468eb214e3230d40e6fab1f41f51c0fc4f4a275cbe0c1f2725884f1e1561",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.1429,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.1178,
+     "jogs": 0,
+     "labelNearOther": 0.0148,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.2763,
+     "mirrorOff": 0.7834,
+     "offCentre": 0.4909,
+     "siblingOrder": 0.5,
+     "turning": 202.4609
+    }
+   },
+   "b": {
+    "hash": "a76119982d764786bcd55e2a71a424c97e5dce1c502162f97c918594a1541f62",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.1429,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1429,
+     "edgeLength": 4.2029,
+     "jogs": 0,
+     "labelNearOther": 0.0186,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.9057,
+     "mirrorOff": 1.772,
+     "offCentre": 1.0979,
+     "siblingOrder": 0.5,
+     "turning": 174.7999
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.677,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 5549,
+   "at": "2026-12-30T01:33:07.556Z"
+  },
+  {
+   "trial": 19,
+   "pair": "p019",
+   "kind": "natural",
+   "case": "er/gh-okhp3-mermaid-theme-builder-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "6fd6c81a1dc755549800157763a213785f0674ba20475866f8268a323749f62e",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.2729,
+     "jogs": 0,
+     "labelNearOther": 0.0091,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5627,
+     "mirrorOff": 1.551,
+     "offCentre": 0.008,
+     "siblingOrder": null,
+     "turning": 134.5225
+    }
+   },
+   "b": {
+    "hash": "d9496853d2f123625020f7ee7116d4378e2c014d8328ca0380c8852c50e57d50",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 5.6346,
+     "jogs": 0,
+     "labelNearOther": 0.0066,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.9224,
+     "mirrorOff": 2.4798,
+     "offCentre": 0.1871,
+     "siblingOrder": 0,
+     "turning": 132.2055
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.63,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1782,
+   "at": "2026-12-30T01:33:09.461Z"
+  },
+  {
+   "trial": 20,
+   "pair": "p020",
+   "kind": "natural",
+   "case": "state/gh-kevintngo-statechart-art-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "14052ccaccf16f1c776efbe4aec00e0d1b57084918be0836a1a2476ce97257ed",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.8716,
+     "jogs": 0,
+     "labelNearOther": 0.0128,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.2389,
+     "mirrorOff": 0.895,
+     "offCentre": 0,
+     "siblingOrder": 0,
+     "turning": 133.8053
+    }
+   },
+   "b": {
+    "hash": "954a1874537226ceab0de27a6711e64c6f0b7bcf713bae2dec22f742841e7178",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.325,
+     "jogs": 0,
+     "labelNearOther": 0.0666,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.2207,
+     "mirrorOff": 0.63,
+     "offCentre": 0,
+     "siblingOrder": 0,
+     "turning": 44.9509
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.547,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1472,
+   "at": "2026-12-30T01:33:11.054Z"
+  },
+  {
+   "trial": 21,
+   "pair": "p020r",
+   "kind": "natural",
+   "case": "state/gh-kevintngo-statechart-art-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": "p020",
+   "a": {
+    "hash": "954a1874537226ceab0de27a6711e64c6f0b7bcf713bae2dec22f742841e7178",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.325,
+     "jogs": 0,
+     "labelNearOther": 0.0666,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.2207,
+     "mirrorOff": 0.63,
+     "offCentre": 0,
+     "siblingOrder": 0,
+     "turning": 44.9509
+    }
+   },
+   "b": {
+    "hash": "14052ccaccf16f1c776efbe4aec00e0d1b57084918be0836a1a2476ce97257ed",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.8716,
+     "jogs": 0,
+     "labelNearOther": 0.0128,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.2389,
+     "mirrorOff": 0.895,
+     "offCentre": 0,
+     "siblingOrder": 0,
+     "turning": 133.8053
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.547,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1322,
+   "at": "2026-12-30T01:33:12.499Z"
+  },
+  {
+   "trial": 22,
+   "pair": "p007r",
+   "kind": "natural",
+   "case": "er/gh-fuelen-ecto-erd-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": "p007",
+   "a": {
+    "hash": "f8808a11a09962dc4954d4e15cd7fed8e4a64ac5a94ac86210b3a78f4687d740",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 4.9624,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.6792,
+     "offCentre": 2.132,
+     "siblingOrder": 0,
+     "turning": 157.1483
+    }
+   },
+   "b": {
+    "hash": "5a9f168c571f4499c4caff96cd7ca79065e6adc2cf8706810a8b644474e76d5e",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 3.3701,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.0005,
+     "offCentre": 1.1396,
+     "siblingOrder": null,
+     "turning": 139.6636
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.577,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2378,
+   "at": "2026-12-30T01:33:14.999Z"
+  },
+  {
+   "trial": 23,
+   "pair": "p030",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-github-agent-mode-webinar-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "6c276c217b1031767abc70d2e38fd1b5adb1142a52ac1d730b21593237cd0ecf",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 1,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.3885,
+     "jogs": 0,
+     "labelNearOther": 0.0071,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.8599,
+     "mirrorOff": 1.6362,
+     "offCentre": 0.3333,
+     "siblingOrder": 0.7143,
+     "turning": 119.5075
+    }
+   },
+   "b": {
+    "hash": "81b5ac8cfaa2bd2d63f06f82703a251ffb1b5ddc323055989c6d51173963a714",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.3616,
+     "jogs": 0,
+     "labelNearOther": 0.0067,
+     "labelOffLine": 0,
+     "labelOffMiddle": 2.521,
+     "mirrorOff": 2.2349,
+     "offCentre": 0.3167,
+     "siblingOrder": 0,
+     "turning": 116.6165
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.592,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 6582,
+   "at": "2026-12-30T01:33:21.703Z"
+  },
+  {
+   "trial": 24,
+   "pair": "p023",
+   "kind": "natural",
+   "case": "state/gh-ricosjp-dagstream-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "aca0ae04fd2322cdae1a94c6a419a4436620578db3495e946c4e9229ce8580a1",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.3322,
+     "jogs": 0,
+     "labelNearOther": 0.031,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5697,
+     "mirrorOff": 0.5096,
+     "offCentre": 0.0575,
+     "siblingOrder": 0.5,
+     "turning": 116.9501
+    }
+   },
+   "b": {
+    "hash": "8130b8a2ccec38a2665a2ced8304d1f9e12cd8be49d2e74a830a21a522aed428",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.4551,
+     "jogs": 0.2222,
+     "labelNearOther": 0.032,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.1663,
+     "mirrorOff": 0.2125,
+     "offCentre": 0.0892,
+     "siblingOrder": 0.5,
+     "turning": 13.4007
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.888,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1294,
+   "at": "2026-12-30T01:33:23.120Z"
+  },
+  {
+   "trial": 25,
+   "pair": "p027",
+   "kind": "natural",
+   "case": "flowchart/gh-hatchepsoute-sigma-rules-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "b79f2ec2f7e8028b791d744446f1f7db3046d7df668325357447da8d475986b9",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.9852,
+     "jogs": 0.1,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.393,
+     "offCentre": 0,
+     "siblingOrder": 0,
+     "turning": 14.1259
+    }
+   },
+   "b": {
+    "hash": "5438aefebaa6ff1467a7ca0cb5c5b7d51a3f1645f566653ad33838f75f218d28",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.2456,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 1.308,
+     "offCentre": 0,
+     "siblingOrder": 0,
+     "turning": 106.6362
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.679,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1403,
+   "at": "2026-12-30T01:33:24.646Z"
+  },
+  {
+   "trial": 26,
+   "pair": "p028",
+   "kind": "natural",
+   "case": "er/gh-anthonybyansi-c4-diagram-library-management-system-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "2a4d197a38afce3c4145ce271332b15d746c67c1c0a28c399ed4122109344123",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.2222,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 4.4456,
+     "jogs": 0.1111,
+     "labelNearOther": 0.1259,
+     "labelOffLine": 0.0044,
+     "labelOffMiddle": 0.8009,
+     "mirrorOff": 2.2725,
+     "offCentre": 2.4756,
+     "siblingOrder": 0.5,
+     "turning": 39.0904
+    }
+   },
+   "b": {
+    "hash": "df6b6a1188a23d8cea647d3ee4337684cb8d5142c77ef0594a6e47e93c9dc7d8",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.2222,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.2222,
+     "edgeLength": 5.54,
+     "jogs": 0,
+     "labelNearOther": 0.0204,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.8672,
+     "mirrorOff": 1.4794,
+     "offCentre": 2.9188,
+     "siblingOrder": null,
+     "turning": 218.7619
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.645,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2802,
+   "at": "2026-12-30T01:33:27.571Z"
+  },
+  {
+   "trial": 27,
+   "pair": "p022",
+   "kind": "natural",
+   "case": "flowchart/gh-spcfork-magnolia-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "e7c451a67286467b85f3b330feacd405a009eea77aa649860979a1d4ece88e5e",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.4286,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.5734,
+     "jogs": 0.2857,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.7623,
+     "offCentre": 3.4306,
+     "siblingOrder": 0,
+     "turning": 154.196
+    }
+   },
+   "b": {
+    "hash": "49151f7fd754597a342c6aba2ad0060e3786f5fa9c347ee49f67696a77d38842",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.5714,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.465,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.8626,
+     "offCentre": 3.7667,
+     "siblingOrder": 0,
+     "turning": 204.1289
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.772,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2143,
+   "at": "2026-12-30T01:33:29.836Z"
+  },
+  {
+   "trial": 28,
+   "pair": "p029",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-building-ai-agents-from-zero-to-production-2",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "0aba5f68d52a47ebd1a535327782ac5ddb1aff17d9cc0086a08c5569d3590713",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 7.3834,
+     "jogs": 0,
+     "labelNearOther": 0.011,
+     "labelOffLine": 0,
+     "labelOffMiddle": 1.1608,
+     "mirrorOff": 3.0114,
+     "offCentre": 2.3273,
+     "siblingOrder": 0,
+     "turning": 235.4855
+    }
+   },
+   "b": {
+    "hash": "2ee301d721aaf08530d4541d6c0db269b216e5fa52fab4b59e930239f562136f",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0.0001,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 4.4573,
+     "jogs": 0.1111,
+     "labelNearOther": 0.1252,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.5967,
+     "mirrorOff": 2.5483,
+     "offCentre": 1.8532,
+     "siblingOrder": 0.3333,
+     "turning": 76.606
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.523,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1385,
+   "at": "2026-12-30T01:33:31.343Z"
+  },
+  {
+   "trial": 29,
+   "pair": "p026",
+   "kind": "natural",
+   "case": "flowchart/ms-microsoft-cheriot-kudu-3",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "0e19c028f57fc9cd66ced392a64933e4e9ef7b1b8858e84e97876b428dde3775",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.5,
+     "chainOff": 2.6267,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.9806,
+     "jogs": 0,
+     "labelNearOther": 0.0117,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.826,
+     "mirrorOff": 3.0671,
+     "offCentre": 0.795,
+     "siblingOrder": null,
+     "turning": 134.1278
+    }
+   },
+   "b": {
+    "hash": "71e5f307b1f81fa687f5720c22d6fa260d18854fc03ee61a7938ce4a9c704af5",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.3333,
+     "chainOff": 2.7867,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 3.0605,
+     "jogs": 0,
+     "labelNearOther": 0.0078,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.6933,
+     "mirrorOff": 2.9163,
+     "offCentre": 0.26,
+     "siblingOrder": 1,
+     "turning": 130.6447
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.527,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 11394,
+   "at": "2026-12-30T01:33:42.862Z"
+  },
+  {
+   "trial": 30,
+   "pair": "p025",
+   "kind": "natural",
+   "case": "er/gh-govardhangopu-financemanager-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "e6b83c0a41642211a32790cb7baec4bd26a15c7ee9e911da165202069aed4498",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.0909,
+     "edgeLength": 4.0805,
+     "jogs": 0.1818,
+     "labelNearOther": 0.0491,
+     "labelOffLine": 0.0073,
+     "labelOffMiddle": 0.6892,
+     "mirrorOff": 0.8722,
+     "offCentre": 1.115,
+     "siblingOrder": null,
+     "turning": 241.9601
+    }
+   },
+   "b": {
+    "hash": "ca59de118b6df8ad5fbae2bda7cebff6a267225fbf575e9632ea846e40224756",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": null,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.0909,
+     "edgeLength": 5.2578,
+     "jogs": 0.0909,
+     "labelNearOther": 0.0398,
+     "labelOffLine": 0.0257,
+     "labelOffMiddle": 1.1021,
+     "mirrorOff": 1.6154,
+     "offCentre": 1.9637,
+     "siblingOrder": 0.3333,
+     "turning": 160.5599
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.537,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 2236,
+   "at": "2026-12-30T01:33:45.220Z"
+  },
+  {
+   "trial": 31,
+   "pair": "p008r",
+   "kind": "natural",
+   "case": "state/ms-microsoft-agenticai-design-patterns-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": "p008",
+   "a": {
+    "hash": "e6d536621b3dfcd95737e24503bfc4f2191892ab1b8c50717a47eaf01623a89a",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 1,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 6.1032,
+     "jogs": 0,
+     "labelNearOther": 0.0551,
+     "labelOffLine": 0.0752,
+     "labelOffMiddle": 0.9718,
+     "mirrorOff": 1.7373,
+     "offCentre": 2.8209,
+     "siblingOrder": 0,
+     "turning": 214.7165
+    }
+   },
+   "b": {
+    "hash": "2d22fbc72928d47d9814686087b62c5742d26a63caba9c64a3b17947536d4ab7",
+    "origin": "entrant:stm-dagre",
+    "flaws": [],
+    "faults": 0,
+    "lines": "curved",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0.1111,
+     "edgeLength": 4.0272,
+     "jogs": 0.1111,
+     "labelNearOther": 0.177,
+     "labelOffLine": 0.0161,
+     "labelOffMiddle": 1.185,
+     "mirrorOff": 2.5947,
+     "offCentre": 2.5671,
+     "siblingOrder": 0,
+     "turning": 90.7394
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.671,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1727,
+   "at": "2026-12-30T01:33:47.070Z"
+  },
+  {
+   "trial": 32,
+   "pair": "p024",
+   "kind": "natural",
+   "case": "flowchart/gh-edithatogo-nhra-game-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "493d7e0489a1231fca83f527355ee6f9c2298a7757af132d1e034c4e077c8309",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.6621,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.3356,
+     "offCentre": 0.185,
+     "siblingOrder": null,
+     "turning": 88.8945
+    }
+   },
+   "b": {
+    "hash": "4c25c343a782fd94b5511f8af218daa1fcf1c67c1f71fd53587e5afc7fa14fe7",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.125,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 1.517,
+     "jogs": 0,
+     "labelNearOther": null,
+     "labelOffLine": null,
+     "labelOffMiddle": null,
+     "mirrorOff": 0.7389,
+     "offCentre": 0.2375,
+     "siblingOrder": null,
+     "turning": 86.8877
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.688,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 1640,
+   "at": "2026-12-30T01:33:48.832Z"
+  },
+  {
+   "trial": 33,
+   "pair": "p004r",
+   "kind": "natural",
+   "case": "flowchart/gh-dhilipsiva-vidni-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": "p004",
+   "a": {
+    "hash": "edbcef1ae11310b392054f58c935c58227b39d1bcd73e1c10b7bd09b604d0c99",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.1429,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.7118,
+     "jogs": 0.1429,
+     "labelNearOther": 0.0266,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.4723,
+     "mirrorOff": 1.36,
+     "offCentre": 0.8058,
+     "siblingOrder": 0.5,
+     "turning": 121.4476
+    }
+   },
+   "b": {
+    "hash": "c0e1efeef613c6dcdca98ab5cdd5751b22a6349f4275cd6b4346639472f0165f",
+    "origin": "entrant:mermaid12",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0.1429,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 2.4844,
+     "jogs": 0.1429,
+     "labelNearOther": 0.024,
+     "labelOffLine": 0,
+     "labelOffMiddle": 0.1481,
+     "mirrorOff": 1.0998,
+     "offCentre": 0.6291,
+     "siblingOrder": 0.5,
+     "turning": 124.4304
+    }
+   },
+   "pick": "b",
+   "shown": {
+    "scale": 0.854,
+    "zoom": 1,
+    "layout": "stack",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 4010,
+   "at": "2026-12-30T01:33:52.966Z"
+  },
+  {
+   "trial": 34,
+   "pair": "p021",
+   "kind": "natural",
+   "case": "state/ms-microsoft-sqltoolsservice-1",
+   "perturbation": "",
+   "size": "",
+   "repeatOf": null,
+   "a": {
+    "hash": "bbc24d37f52387f91f8e99595d6ad963fe20d9ed529fae208e214bc60ffa04e2",
+    "origin": "entrant:stm",
+    "flaws": [],
+    "faults": 0,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 5.5243,
+     "jogs": 0,
+     "labelNearOther": 0.237,
+     "labelOffLine": 0.1298,
+     "labelOffMiddle": 1.6723,
+     "mirrorOff": 2.2178,
+     "offCentre": 3.53,
+     "siblingOrder": 0,
+     "turning": 137.8335
+    }
+   },
+   "b": {
+    "hash": "6be84d9ddc1ef0eca10cfff8190f5f6ddfa30c5caea75f17988f26d99f9b356e",
+    "origin": "entrant:mermaid13",
+    "flaws": [],
+    "faults": 1,
+    "lines": "right-angled",
+    "values": {
+     "backwardEdges": 0,
+     "chainOff": 0,
+     "closeParallel": 0,
+     "closeParallelShared": 0,
+     "crossings": 0,
+     "edgeLength": 5.2996,
+     "jogs": 0,
+     "labelNearOther": 0.1086,
+     "labelOffLine": 0.2032,
+     "labelOffMiddle": 1.649,
+     "mirrorOff": 3.7934,
+     "offCentre": 2.8369,
+     "siblingOrder": 0,
+     "turning": 179.3932
+    }
+   },
+   "pick": "a",
+   "shown": {
+    "scale": 0.553,
+    "zoom": 1,
+    "layout": "side",
+    "window": [
+     1147,
+     586
+    ]
+   },
+   "ms": 5184,
+   "at": "2026-12-30T01:33:58.274Z"
+  }
+ ]
+}

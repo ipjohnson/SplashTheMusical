@@ -1,0 +1,18 @@
+erDiagram
+    REGION ||--o{ CUSTOMER : serves
+    REGION ||--o{ SALES_ORDER : ships_to
+    REGION ||--o{ WAREHOUSE : hosts
+    ORDER_STATUS ||--o{ SALES_ORDER : classifies
+    PRODUCT_CATEGORY o|--o{ PRODUCT_CATEGORY : parent_of
+    PRODUCT_CATEGORY ||--o{ PRODUCT : groups
+    CUSTOMER ||--o{ SALES_ORDER : places
+    SALES_ORDER ||--|{ SALES_ORDER_LINE : contains
+    PRODUCT ||--o{ SALES_ORDER_LINE : sold_as
+    SALES_ORDER ||--o| PAYMENT : paid_by
+    WAREHOUSE ||--o{ INVENTORY_BALANCE : holds
+    PRODUCT ||--o{ INVENTORY_BALANCE : stocked_as
+    WAREHOUSE ||--o{ STOCK_MOVEMENT : records
+    PRODUCT ||--o{ STOCK_MOVEMENT : moves
+    CUSTOMER ||--o{ SUPPORT_TICKET : opens
+    SALES_ORDER o|--o{ SUPPORT_TICKET : concerns
+    SUPPORT_TICKET ||--|{ TICKET_EVENT : records

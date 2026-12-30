@@ -1,0 +1,7 @@
+flowchart LR
+	TX[Transaction JSON] --> AGENT[Evidence Enrichment Agent]
+	AGENT -->|Calls evidence tools| MCP[Financial Evidence MCP]
+	MCP -->|Reads evidence| COSMOS[(Azure Cosmos DB)]
+	COSMOS -->|Returns financial records| MCP
+	MCP -->|Returns tool results| AGENT
+	AGENT --> RESULT[Enriched transaction]

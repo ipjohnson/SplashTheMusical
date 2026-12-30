@@ -1,0 +1,51 @@
+flowchart LR
+    Client["Fluid clients"]
+
+    subgraph RG["AKS resource group — single resource group"]
+        direction LR
+        AFD["Azure Front Door (Premium)<br/>3 endpoints: alfred, nexus, historian<br/>origin NSG-restricted to AFD only"]
+
+        subgraph AKS["AKS cluster"]
+            direction LR
+
+            subgraph GeneralPool["general node pool"]
+                direction LR
+                subgraph N1["node 1"]
+                    A1["app pods"]
+                end
+                subgraph N2["node 2"]
+                    A2["app pods"]
+                end
+                subgraph N3["node 3"]
+                    A3["app pods"]
+                end
+                More["..."]
+                N1 ~~~ N2 ~~~ N3 ~~~ More
+            end
+
+            subgraph GitrestNode["gitrestpool"]
+                Gitrest["gitrest"]
+            end
+        end
+
+        Storage[("Storage Account (Azure Files)<br/>Private Endpoint")]
+
+        subgraph DataServices[" "]
+            direction LR
+            Redis[("Azure Managed Redis<br/>Private Endpoint")]
+            Cosmos[("Cosmos DB for MongoDB<br/>Private Endpoint")]
+            KV[("Key Vault<br/>Private Endpoint")]
+            EventHubs[("Azure Event Hubs (Kafka)<br/>rawdeltas + deltas<br/>Private Endpoint")]
+        end
+    end
+
+    Client --> AFD
+    AFD -->|alfred, nexus, historian| GeneralPool
+    GeneralPool -->|historian| Gitrest
+    Gitrest --> Storage
+    GeneralPool --> Redis
+    GeneralPool --> Cosmos
+    GeneralPool -->|Kafka over SASL_SSL/PLAIN :9093| EventHubs
+    GeneralPool -.->|reads secrets| KV
+
+    style More fill:transparent,stroke:transparent

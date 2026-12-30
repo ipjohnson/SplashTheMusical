@@ -1,0 +1,7 @@
+flowchart TB
+    D[Your docs / code] --> E[Local embedding model]
+    E --> V[(Chroma vector DB - on disk)]
+    Q[Agent query] --> QE[Embed query locally]
+    QE --> V
+    V -->|top-k chunks| A[Qwen agent]
+    A --> Ans[Grounded answer]

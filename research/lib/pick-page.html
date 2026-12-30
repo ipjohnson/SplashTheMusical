@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which drawing is better?</title>
+<style>
+	html, body { margin: 0; height: 100%; font-family: Helvetica, Arial, sans-serif; background: #e9e9e9; color: #222; }
+	body { display: flex; flex-direction: column; }
+	header { white-space: nowrap; flex: none; display: flex; gap: 8px; align-items: center; height: 40px; box-sizing: border-box; padding: 0 14px; background: #fff; border-bottom: 1px solid #ccc; font-size: 13px; }
+	header b { font-size: 15px; }
+	header .grow { flex: 1; }
+	kbd { border: 1px solid #999; border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; background: #f7f7f7; font: inherit; font-size: 12px; }
+	button { font: inherit; padding: 4px 7px; }
+	/* lib/shown.mjs counts these sizes, so a change here is a change there. */
+	main { flex: 1; display: flex; gap: 10px; padding: 10px; min-height: 0; box-sizing: border-box; }
+	main.stack { flex-direction: column; }
+	.side { flex: 1; display: flex; flex-direction: column; background: #fff; border: 3px solid transparent; min-width: 0; min-height: 0; }
+	main.stack .side { flex-direction: row; }
+	.side.picked { border-color: #2a6; }
+	.side h2 { margin: 0; height: 26px; line-height: 26px; padding: 0 10px; font-size: 15px; background: #f3f3f3; box-sizing: border-box; }
+	main.stack .side h2 { height: auto; width: 26px; padding: 6px 0; text-align: center; }
+	.side .frame { flex: 1; min-width: 0; min-height: 0; display: flex; padding: 6px; overflow: auto; }
+	.side svg { display: block; flex: none; margin: auto; }
+	#same { flex: none; text-align: center; height: 28px; line-height: 28px; font-size: 14px; }
+	#same.picked { background: #2a6; color: #fff; }
+	#small { display: none; color: #b00; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+	header > :not(#small) { flex-shrink: 0; }
+	#done { display: none; margin: auto; background: #fff; padding: 30px 40px; max-width: 560px; line-height: 1.5; }
+	progress { display: none; }
+</style>
+</head>
+<body>
+<header>
+	<b>Which is better?</b>
+	<span><kbd>A</kbd> or <kbd id="keyA">&larr;</kbd> <span id="wordA">left</span></span>
+	<span><kbd>B</kbd> or <kbd id="keyB">&rarr;</kbd> <span id="wordB">right</span></span>
+	<span><kbd>S</kbd> or <kbd>space</kbd> no preference</span>
+	<span><kbd>U</kbd> back one</span>
+	<span><button id="out" title="-">&minus;</button> <button id="fit" title="0">Fit</button> <button id="in" title="+">+</button> <span id="zoom"></span></span>
+	<span class="grow"></span>
+	<span id="small"></span>
+	<span id="count"></span>
+	<progress id="bar" value="0" max="1"></progress>
+	<button id="load">Load</button><input id="file" type="file" accept=".json,application/json" hidden>
+	<button id="download" title="D">Download</button>
+</header>
+<main id="pair" class="side-by-side">
+	<div class="side" id="a"><h2>A</h2><div class="frame"></div></div>
+	<div class="side" id="b"><h2>B</h2><div class="frame"></div></div>
+</main>
+<div id="same">no preference</div>
+<div id="done">
+	<h1>Done</h1>
+	<p id="summary"></p>
+	<p>Press <kbd>D</kbd> or the button to download the picks as JSON. <kbd>U</kbd> goes back one pair.</p>
+</div>
+<script>
+const DATA = /*DATA*/null
+const key = 'stm-research-picks:' + DATA.round + ':' + DATA.built
+let picks = []
+try { picks = JSON.parse(localStorage.getItem(key) ?? '[]') } catch {}
+let shown = 0
+let now = null
+// How many times larger than fitted the pair is shown, and the largest scale this pair was seen at. Each pair opens
+// fitted and at its top left: a zoom kept from the pair before can leave what differs outside the frame.
+let zoom = 1
+let largest = 0
+/*SHOWN*/
+const $ = id => document.getElementById(id)
+const frames = ['a', 'b'].map(id => $(id).querySelector('.frame'))
+const save = () => { try { localStorage.setItem(key, JSON.stringify(picks)) } catch {} }
+
+function show() {
+	const i = picks.length
+	const done = i >= DATA.trials.length
+	$('pair').style.display = done ? 'none' : 'flex'
+	$('same').style.display = done ? 'none' : 'block'
+	$('done').style.display = done ? 'block' : 'none'
+	$('count').textContent = `${Math.min(i + 1, DATA.trials.length)} of ${DATA.trials.length}`
+	$('bar').value = i / DATA.trials.length
+	for (const id of ['a', 'b', 'same']) $(id).classList.remove('picked')
+	if (done) {
+		const n = k => picks.filter(p => p.pick === k).length
+		$('summary').textContent = `${picks.length} picks: A ${n('a')}, B ${n('b')}, no preference ${n('same')}.`
+		return
+	}
+	const t = DATA.trials[i]
+	$('a').querySelector('.frame').innerHTML = DATA.svgs[t.a.hash]
+	$('b').querySelector('.frame').innerHTML = DATA.svgs[t.b.hash]
+	largest = 0
+	zoom = 1
+	layout()
+	for (const f of frames) f.scrollLeft = f.scrollTop = 0
+	shown = performance.now()
+}
+
+// Sizes the pair for this window: beside each other or one above the other, whichever shows it larger.
+function layout() {
+	const t = DATA.trials[picks.length]
+	if (!t) return
+	const [a, b] = [t.a, t.b].map(s => ({ w: DATA.sizes[s.hash][0], h: DATA.sizes[s.hash][1] }))
+	now = shownAt(a, b, { w: innerWidth, h: innerHeight })
+	now.scale *= zoom
+	largest = Math.max(largest, now.scale)
+	$('zoom').textContent = `${Math.round(now.scale * 100)}%`
+	const stack = now.layout === 'stack'
+	$('pair').className = stack ? 'stack' : 'side-by-side'
+	$('keyA').textContent = stack ? '\u2191' : '\u2190'
+	$('keyB').textContent = stack ? '\u2193' : '\u2192'
+	$('wordA').textContent = stack ? 'top' : 'left'
+	$('wordB').textContent = stack ? 'bottom' : 'right'
+	for (const [id, s] of [['a', a], ['b', b]]) {
+		const svg = $(id).querySelector('svg')
+		svg.setAttribute('width', s.w * now.scale)
+		svg.setAttribute('height', s.h * now.scale)
+	}
+	const small = now.scale < t.shown.scale * 0.95
+	$('small').style.display = small ? 'inline' : 'none'
+	$('small').textContent = small ? 'Enlarge the window' : ''
+}
+
+function pick(which) {
+	if (picks.length >= DATA.trials.length) return
+	const t = DATA.trials[picks.length]
+	picks.push({ trial: picks.length + 1, pair: t.id, kind: t.kind, case: t.case, perturbation: t.perturbation, size: t.size, repeatOf: t.repeatOf, a: t.a, b: t.b, pick: which, shown: { scale: Math.round(largest * 1000) / 1000, zoom, layout: now.layout, window: [innerWidth, innerHeight] }, ms: Math.round(performance.now() - shown), at: new Date().toISOString() })
+	save()
+	$(which).classList.add('picked')
+	setTimeout(show, 120)
+}
+
+function download() {
+	const body = { page: DATA.page, version: DATA.version, round: DATA.round, split: DATA.split, built: DATA.built, exported: new Date().toISOString(), judge: 'person', trials: DATA.trials.length, picks }
+	const a = document.createElement('a')
+	a.href = URL.createObjectURL(new Blob([JSON.stringify(body, null, 1)], { type: 'application/json' }))
+	a.download = `picks-${DATA.round}-${new Date().toISOString().slice(0, 16).replace(/[-:]/g, '')}.json`
+	document.body.append(a)
+	a.click()
+	a.remove()
+}
+
+addEventListener('keydown', e => {
+	if (e.metaKey || e.ctrlKey || e.altKey) return
+	const k = e.key.toLowerCase()
+	if (k === 'a' || k === 'arrowleft' || k === 'arrowup') pick('a')
+	else if (k === 'b' || k === 'arrowright' || k === 'arrowdown') pick('b')
+	else if (k === 's' || k === ' ') pick('same')
+	else if (k === 'u' || k === 'backspace') { picks.pop(); save(); show() }
+	else if (k === 'd') download()
+	else if (k === '+' || k === '=') zoomTo(zoom * 1.25)
+	else if (k === '-') zoomTo(zoom / 1.25)
+	else if (k === '0') zoomTo(1)
+	else return
+	e.preventDefault()
+})
+addEventListener('resize', layout)
+
+// Zooms both sides alike and keeps the middle of the view in place.
+function zoomTo(z) {
+	const f = $('a').querySelector('.frame')
+	const mid = [(f.scrollLeft + f.clientWidth / 2) / f.scrollWidth, (f.scrollTop + f.clientHeight / 2) / f.scrollHeight]
+	zoom = Math.min(6, Math.max(1, z))
+	layout()
+	for (const g of frames) {
+		g.scrollLeft = mid[0] * f.scrollWidth - f.clientWidth / 2
+		g.scrollTop = mid[1] * f.scrollHeight - f.clientHeight / 2
+	}
+}
+// One side scrolls with the other, so both show the same place.
+frames.forEach((f, i) => f.addEventListener('scroll', () => {
+	const g = frames[1 - i]
+	if (Math.abs(g.scrollLeft - f.scrollLeft) > 1) g.scrollLeft = f.scrollLeft
+	if (Math.abs(g.scrollTop - f.scrollTop) > 1) g.scrollTop = f.scrollTop
+}))
+$('in').addEventListener('click', () => zoomTo(zoom * 1.25))
+$('out').addEventListener('click', () => zoomTo(zoom / 1.25))
+$('fit').addEventListener('click', () => zoomTo(1))
+$('load').addEventListener('click', () => $('file').click())
+$('file').addEventListener('change', async () => {
+	const file = $('file').files[0]
+	$('file').value = ''
+	if (!file) return
+	let d
+	try { d = JSON.parse(await file.text()) } catch {}
+	const fits = d?.built === DATA.built && Array.isArray(d.picks) && d.picks.every((p, i) => p.pair === DATA.trials[i]?.id)
+	if (!fits) return alert('That file does not hold picks of this round.')
+	if (picks.length > d.picks.length && !confirm(`This page holds ${picks.length} picks and the file ${d.picks.length}. Replace them?`)) return
+	picks = d.picks
+	save()
+	show()
+})
+for (const b of document.querySelectorAll('header button')) b.addEventListener('click', () => b.blur())
+$('download').addEventListener('click', download)
+$('a').addEventListener('click', () => pick('a'))
+$('b').addEventListener('click', () => pick('b'))
+$('same').addEventListener('click', () => pick('same'))
+show()
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+flowchart TD
+    A[User CLI or API call] --> B[OrchestratorAPI]
+    B --> C{Binary or library project?}
+    C -->|Binary| D[Source discovery and entry selection]
+    C -->|Library| E[Library vectors and runner setup]
+    D --> F[SerializerAPI rewrites C wrappers]
+    F --> G[binstr / cspecminer LLVM instrumentation]
+    G --> H[Run instrumented binary]
+    H --> I[cserialize_dump.jsonl + struct_info.json]
+    E --> I
+    I --> J[CodeGeneratorAPI]
+    J --> K[CSlicer dependency plan]
+    K --> L[LLM translates functions to Rust]
+    L --> M[Stitch Rust + infer imports + compile checks]
+    M --> N[Function mapping + struct cache]
+    N --> O[EqTestAPI]
+    O --> P[Generate deserializer and Rust test harness]
+    P --> Q[Cargo test]
+    Q --> R{Pass?}
+    R -->|Yes| S[orchestrator_result.json success]
+    R -->|No, attributed| T[Selective regeneration feedback]
+    T --> L
+    R -->|No, terminal| U[Failure artifact and diagnostics]

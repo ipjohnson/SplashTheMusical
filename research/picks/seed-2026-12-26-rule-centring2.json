@@ -1,0 +1,152 @@
+{
+ "page": "stm-research-picks",
+ "version": 1,
+ "round": "rule-centring2-2026-12-26a",
+ "evidence": "seed",
+ "judge": "person",
+ "exported": "2026-12-26T01:25:09.114Z",
+ "note": "The owner's picks between one STM drawing with the layout rule centring2 on and one with it off. docs/decisions/dread-on-pele.md records what they decided. Neither drawing's facts were kept, so the sides have no values.",
+ "trials": 7,
+ "picks": [
+  {
+   "trial": 1,
+   "pair": "class/gh-seigok-mermaid-cli-python-1#centring2",
+   "kind": "rule",
+   "case": "class/gh-seigok-mermaid-cli-python-1",
+   "repeatOf": null,
+   "rule": "centring2",
+   "a": {
+    "hash": "d67636222607e7d50a65f7df8a596cb69b9b80e30f0a7f6b97268e0dd5f0e579",
+    "origin": "rule:centring2:off"
+   },
+   "b": {
+    "hash": "63f158e3d9653698a1ed8f41f33833399b30b8076569d3bc765455cc21ba99a0",
+    "origin": "rule:centring2:on"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T01:23:45.069Z"
+  },
+  {
+   "trial": 2,
+   "pair": "class/ms-microsoft-web-dev-for-beginners-2#centring2",
+   "kind": "rule",
+   "case": "class/ms-microsoft-web-dev-for-beginners-2",
+   "repeatOf": null,
+   "rule": "centring2",
+   "a": {
+    "hash": "f132853172763bb6559a819cb553fe06c69527eb489c80fb53939164198b0bd2",
+    "origin": "rule:centring2:off"
+   },
+   "b": {
+    "hash": "2e4911f487cf75bbbc2df1e9d0e0e6b1c0fca4d75ff4dc0be19a6e1ca1de8bfb",
+    "origin": "rule:centring2:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T01:23:46.843Z"
+  },
+  {
+   "trial": 3,
+   "pair": "er/ms-microsoft-agent-learning-2#centring2",
+   "kind": "rule",
+   "case": "er/ms-microsoft-agent-learning-2",
+   "repeatOf": null,
+   "rule": "centring2",
+   "a": {
+    "hash": "97c23cb79efaeca434c0353aeeded0e63f9a51535398369310149e5ffd0c69b0",
+    "origin": "rule:centring2:off"
+   },
+   "b": {
+    "hash": "f7d0ed994bc41abf854a1973365b32d0cb7c75ee7648b4e262e157d5745f3ff1",
+    "origin": "rule:centring2:on"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T01:24:14.739Z"
+  },
+  {
+   "trial": 4,
+   "pair": "flowchart/e2e-flowchart-visual-check-selected-shape-wrapping#centring2",
+   "kind": "rule",
+   "case": "flowchart/e2e-flowchart-visual-check-selected-shape-wrapping",
+   "repeatOf": null,
+   "rule": "centring2",
+   "a": {
+    "hash": "7af92a6fef55b93c8fcc9be6d9ddfa6d8d509e0a00262e5e69d4e2c2f1846524",
+    "origin": "rule:centring2:on"
+   },
+   "b": {
+    "hash": "cc43fab84604dd6c0fc1b75f1bed09975c319a6ab4280130394c16e31eebc51e",
+    "origin": "rule:centring2:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T01:24:21.414Z"
+  },
+  {
+   "trial": 5,
+   "pair": "flowchart/ms-microsoft-scope-8#centring2",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-scope-8",
+   "repeatOf": null,
+   "rule": "centring2",
+   "a": {
+    "hash": "2c7829c707db9169c2c98050bf5bda6d6f4e0337a2918d21bc42d4d031eb52b4",
+    "origin": "rule:centring2:off"
+   },
+   "b": {
+    "hash": "20fad37daefefe6292a34537035409eb0d6254266171af636778ba6be9e18674",
+    "origin": "rule:centring2:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T01:24:55.351Z"
+  },
+  {
+   "trial": 6,
+   "pair": "flowchart/ms-microsoft-vcpkg-tool-1#centring2",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-vcpkg-tool-1",
+   "repeatOf": null,
+   "rule": "centring2",
+   "a": {
+    "hash": "47ce5f3d6176e72dc6b10578cb1e1468e37fbb5aefaa0ca17dc3cd3334b0abc2",
+    "origin": "rule:centring2:off"
+   },
+   "b": {
+    "hash": "2e131b9ad4a4aef5bc9915a35101bf24ee09ea36846ea9c2d1c1272f0c25d7ab",
+    "origin": "rule:centring2:on"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T01:25:01.793Z"
+  },
+  {
+   "trial": 7,
+   "pair": "state/ms-microsoft-dynamics-365-fasttrack-implementation-assets-3#centring2",
+   "kind": "rule",
+   "case": "state/ms-microsoft-dynamics-365-fasttrack-implementation-assets-3",
+   "repeatOf": null,
+   "rule": "centring2",
+   "a": {
+    "hash": "779e62558450ccd27e7187a3ceefeecb0a23a409c94275b379b4202950ee09fd",
+    "origin": "rule:centring2:on"
+   },
+   "b": {
+    "hash": "a67630960f0da245a704c8ebcb61637dc16fd0e3746f2e2db1112691f3527ee0",
+    "origin": "rule:centring2:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T01:25:06.568Z"
+  }
+ ]
+}

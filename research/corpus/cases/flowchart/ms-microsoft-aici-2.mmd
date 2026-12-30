@@ -1,0 +1,9 @@
+graph TD
+    User1 <-- HTTP --> LLM
+    User2 <-- HTTP --> LLM
+    UserN <-- HTTP --> LLM["LLM Server<br>(batching)"]
+    LLM <-- CUDA/pytorch --> GPU
+    LLM <-- POSIX SHM --> aicirt[AICI-runtime]
+    aicirt <-- Sockets+SHM --> Worker1[Worker1<br>Running Wasm]
+    aicirt <-- Sockets+SHM --> Worker2[Worker2<br>Running Wasm]
+    aicirt <-- Sockets+SHM --> WorkerM[WorkerM<br>Running Wasm]

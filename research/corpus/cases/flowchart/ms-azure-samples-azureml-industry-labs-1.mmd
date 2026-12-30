@@ -1,0 +1,9 @@
+flowchart LR
+    A[Raw MRI images<br/>Blob datastore] --> B[Preprocess<br/>images → .pt tensors]
+    B --> C[Train<br/>ResNet18 fine-tune]
+    C --> D[Register<br/>if val_acc improved]
+    D --> E[Deploy<br/>batch endpoint]
+    E --> F[Batch inference<br/>predictions.csv]
+
+    B -.manifest diff.-> B
+    D -.gating check.-> D

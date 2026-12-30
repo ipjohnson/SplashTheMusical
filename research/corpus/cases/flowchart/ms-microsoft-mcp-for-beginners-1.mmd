@@ -1,0 +1,11 @@
+flowchart TD
+    A[User prompt for MCP client] --> B[Client dey do OAuth with di server]
+    B --> C[list_connections]
+    C --> D{Di target networks don connect?}
+    D -- No --> E[Agent go talk which ones no dey]
+    D -- Yes --> F[create_post we no get scheduledTime -> draft]
+    F --> G[Human go check di draft]
+    G -- Approved --> H[update_post: status=scheduled]
+    G -- Rejected --> I[delete_post]
+    H --> J[Server go publish for di scheduled time]
+    J --> K[linkedin_post_stats for engagement]

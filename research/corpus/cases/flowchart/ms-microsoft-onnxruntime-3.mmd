@@ -1,0 +1,7 @@
+flowchart LR
+  C["ComputeCapability"] --> N["sub_graph<br/>source-node membership"]
+  C --> I["planning: CapabilityPlanningInfo"]
+  I --> Q["query<br/>same immutable snapshot"]
+  I --> V["alternative_view_ids<br/>compatibility constraints"]
+  I --> R["recipe<br/>prepared state + graph effects"]
+  I --> T["contracts[]<br/>policy + coverage + allocation bounds"]

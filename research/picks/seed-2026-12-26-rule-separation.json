@@ -1,0 +1,712 @@
+{
+ "page": "stm-research-picks",
+ "version": 1,
+ "round": "rule-separation-2026-12-25c",
+ "evidence": "seed",
+ "judge": "person",
+ "exported": "2026-12-26T00:25:47.777Z",
+ "note": "The owner's picks between one STM drawing with the layout rule separation on and one with it off. docs/decisions/dread-on-pele.md records what they decided. Neither drawing's facts were kept, so the sides have no values.",
+ "trials": 35,
+ "picks": [
+  {
+   "trial": 1,
+   "pair": "class/e2e-class-diagram-pr-check-1-should-render-a-simple-class-diagram#separation",
+   "kind": "rule",
+   "case": "class/e2e-class-diagram-pr-check-1-should-render-a-simple-class-diagram",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "012e0816bdb319ae26c287ab92f917bb673eee5da9560e64b117dde2751f012c",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "5f066293cc9c005e35f2cf5017f44dcb7d8417ab7c8a9af14dbe69da5508b160",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:17:19.423Z"
+  },
+  {
+   "trial": 2,
+   "pair": "class/gh-awaku7-agentcli-1#separation",
+   "kind": "rule",
+   "case": "class/gh-awaku7-agentcli-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "497b925a63ccf805406a0600cdc719ba66fe0c581c7ea993b871ceaf06ffb23c",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "08e7afd0be81cdd40a19e3b14929de7354259579a6d4d92edd2f025327c481d7",
+    "origin": "rule:separation:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:17:30.814Z"
+  },
+  {
+   "trial": 3,
+   "pair": "class/gh-seigok-mermaid-cli-python-1#separation",
+   "kind": "rule",
+   "case": "class/gh-seigok-mermaid-cli-python-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "d859105228f1b935de58dcc8656c54bdf5426a0d5cdca40b302fea89e05f3685",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "abc0c135f8e5cc52802bd1c7340b795df155ff552db554e99ee84dfad1953839",
+    "origin": "rule:separation:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:18:15.976Z"
+  },
+  {
+   "trial": 4,
+   "pair": "class/mermaider-class-namespace#separation",
+   "kind": "rule",
+   "case": "class/mermaider-class-namespace",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "0289e518e2b3e3030143ea95a1078b81a9db14a44dc6fc9b74cc291be35a4fe8",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "faca7410b086ec1b01fa8c0399943c513ddee0f4ffc6b6739b8672c1b9ae515d",
+    "origin": "rule:separation:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:18:33.696Z"
+  },
+  {
+   "trial": 5,
+   "pair": "class/ms-dotnet-arcade-1#separation",
+   "kind": "rule",
+   "case": "class/ms-dotnet-arcade-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "956878285e633a90f1fcb4cf39b72ffe1c2390af442005e70b9a76027af70799",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "b816ce05450a505a5aec31cfbf57642aac8649bb4df153b7818c40ada31b9ac9",
+    "origin": "rule:separation:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:18:38.650Z"
+  },
+  {
+   "trial": 6,
+   "pair": "class/ms-microsoft-web-dev-for-beginners-2#separation",
+   "kind": "rule",
+   "case": "class/ms-microsoft-web-dev-for-beginners-2",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "2e4911f487cf75bbbc2df1e9d0e0e6b1c0fca4d75ff4dc0be19a6e1ca1de8bfb",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "73d69119104e4cd04e4f3f6eb37b80096bee0e6cf2de0296c0427b873e2e0fe1",
+    "origin": "rule:separation:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:18:56.380Z"
+  },
+  {
+   "trial": 7,
+   "pair": "er/e2e-er-diagram-nightly-check-should-render-entities-with-aliases#separation",
+   "kind": "rule",
+   "case": "er/e2e-er-diagram-nightly-check-should-render-entities-with-aliases",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "047daf43e33281c9350d0d390281eb0f18f21c2393d85b38d12ea6c34f4d3bf2",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "2c3c3c5d2a0297773330fac2d8b88608713b08f4958c53207c2b7e6b8a8edd5a",
+    "origin": "rule:separation:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:19:11.988Z"
+  },
+  {
+   "trial": 8,
+   "pair": "er/gh-alexleighton-termaid-1#separation",
+   "kind": "rule",
+   "case": "er/gh-alexleighton-termaid-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "6960b378fa1f1fd7afaa671b0563a3613360febac78cff4b2bd8eb0bfd3e3cbc",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "9756dfc4371f32640f50cf02cc388833b3a33e4285ab86f663061bafc10433e9",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:19:45.063Z"
+  },
+  {
+   "trial": 9,
+   "pair": "er/mermaider-db-erd-20-content#separation",
+   "kind": "rule",
+   "case": "er/mermaider-db-erd-20-content",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "08f850805f5a1ed286b20b334c73a6806ec8a9d4f45d1d5cf92a62a6d8b7088b",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "e13f5debf6278ac6126376d843ba2fec4bb0ade401288d715bf0c6fb2992bc5d",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:20:10.297Z"
+  },
+  {
+   "trial": 10,
+   "pair": "er/ms-microsoft-agent-learning-2#separation",
+   "kind": "rule",
+   "case": "er/ms-microsoft-agent-learning-2",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "773f9b98396e43de9485ab51f26274b07fee35bc122acf27c2403603ebe1e830",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "a8f58686b31e8cc6053396d54470935ef6a6a391a3586fe6afd42779dee8a611",
+    "origin": "rule:separation:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:20:19.168Z"
+  },
+  {
+   "trial": 11,
+   "pair": "flowchart/docs-flowchart-084#separation",
+   "kind": "rule",
+   "case": "flowchart/docs-flowchart-084",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "d872679cf306d3a7ee461d64c864e81fe876f3c0688037fd096ce19f0be948d1",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "7474d91e49d7bc41a1c8b96e19075b645e8e0639eb93444fb9a8fd976ea98173",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:20:25.872Z"
+  },
+  {
+   "trial": 12,
+   "pair": "flowchart/e2e-flowchart-nightly-check-handdrawn-render-cylindrical-shape#separation",
+   "kind": "rule",
+   "case": "flowchart/e2e-flowchart-nightly-check-handdrawn-render-cylindrical-shape",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "6b0166f769fd5b08246bc7c2b1c1ff0d9b90d012be4a80c111b86b9e257cbfbc",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "3f1e5a461cfee19fe65ef6902591575d7358115af075303c2b35321b7bc657ee",
+    "origin": "rule:separation:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:21:00.113Z"
+  },
+  {
+   "trial": 13,
+   "pair": "flowchart/e2e-flowchart-nightly-check-shape-themes-06-connect-all-shapes-with-each-other#separation",
+   "kind": "rule",
+   "case": "flowchart/e2e-flowchart-nightly-check-shape-themes-06-connect-all-shapes-with-each-other",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "4ffc3e5e3866236ad40c4ad3de5525cccafb126eb625d01d8d5c6293222e3735",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "6320bebddcfc55f58e7e6c6d3ab7829becef98957ad0f78e80657d27bbfcee08",
+    "origin": "rule:separation:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:21:29.709Z"
+  },
+  {
+   "trial": 14,
+   "pair": "flowchart/e2e-flowchart-nightly-check-shape-themes-07-connect-all-shapes-with-each-other#separation",
+   "kind": "rule",
+   "case": "flowchart/e2e-flowchart-nightly-check-shape-themes-07-connect-all-shapes-with-each-other",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "c25db8e44dd9c31f8fee120b44d1741a5a0c1028c92fadd2908110f3e021c7f6",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "9b01c78912f9984bc48982da60a1dc03a52ad8f8d66d4e25949e22dd71259729",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:21:38.467Z"
+  },
+  {
+   "trial": 15,
+   "pair": "flowchart/e2e-flowchart-visual-check-selected-shape-wrapping#separation",
+   "kind": "rule",
+   "case": "flowchart/e2e-flowchart-visual-check-selected-shape-wrapping",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "364876464aa933b03735dc11cebea9f8d65b8b329c083ed0d230b39478fd0de6",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "7af92a6fef55b93c8fcc9be6d9ddfa6d8d509e0a00262e5e69d4e2c2f1846524",
+    "origin": "rule:separation:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:21:44.588Z"
+  },
+  {
+   "trial": 16,
+   "pair": "flowchart/gh-agent-logic-agent-design-language-1#separation",
+   "kind": "rule",
+   "case": "flowchart/gh-agent-logic-agent-design-language-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "48f32cc9d6bea9a106b5276624266a025683152475e6a855f44d7e446be7ed46",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "a77e3de1b4ba3ca8a7f58b67f3ca2d7e95a40219277ee6068d4d62697012ceda",
+    "origin": "rule:separation:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:21:51.804Z"
+  },
+  {
+   "trial": 17,
+   "pair": "flowchart/gh-c-arena-tunkunia-1#separation",
+   "kind": "rule",
+   "case": "flowchart/gh-c-arena-tunkunia-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "548a37c2517507f1138d33efce8dbeb87795f1c24e188a62fd3271fc36927038",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "3a11f80091b76b469031070ea8fe9c1a97ad56fdd46bb272b18933c2aa837eb0",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:22:06.047Z"
+  },
+  {
+   "trial": 18,
+   "pair": "flowchart/gh-fa101-task-api-1#separation",
+   "kind": "rule",
+   "case": "flowchart/gh-fa101-task-api-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "f185fca2c164cf479b4cb4756f4c7f671118c357b3d8aa6b744c293aa7c563a1",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "07c115cfa48ad431dfecd67b812c5497a8245c128b15ac1941ad05ed578c7d8a",
+    "origin": "rule:separation:on"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:22:12.880Z"
+  },
+  {
+   "trial": 19,
+   "pair": "flowchart/ms-azure-agentops-2#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-azure-agentops-2",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "1295f3e1dde7f1e5f8306d7e4f0dda917a87b563fd9c4af92737cb327d9c6ae4",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "414b44e47bc34fb3220be7da8b713d661c89d4d6c1ab58eb24080360c9f08caa",
+    "origin": "rule:separation:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:22:25.047Z"
+  },
+  {
+   "trial": 20,
+   "pair": "flowchart/ms-azure-azure-dev-1#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-azure-azure-dev-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "0c29c0a986bb88c9d8e05d20a8f820ed9a9b6fe444db9c11fc258200e2477e74",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "ba6bb10cce9b6c214db421a734d36d74ecdb8e0955cf91dc9c4aae304361bbd6",
+    "origin": "rule:separation:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:22:34.126Z"
+  },
+  {
+   "trial": 21,
+   "pair": "flowchart/ms-azure-logicappsux-1#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-azure-logicappsux-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "09c730c491a469f296bced3605e11034ba8208beb3af0207a3006a7eace0e07c",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "116f1d900da85852c407195ee9bcadb5ec5e62eee99cdb4f0e7eff6f9393425d",
+    "origin": "rule:separation:off"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:22:48.717Z"
+  },
+  {
+   "trial": 22,
+   "pair": "flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-3#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-3",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "bbc72c14c7efdd82e1c51e4a14399dd7cdbeb58fe4e078c324d1989d6a997af8",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "7bd58bcabc430c1f0814b394d0b12bc37b2619b85fd97513fc73e068b64d35d4",
+    "origin": "rule:separation:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:23:02.321Z"
+  },
+  {
+   "trial": 23,
+   "pair": "flowchart/ms-azure-samples-durable-task-extension-for-agent-framework-1#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-azure-samples-durable-task-extension-for-agent-framework-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "d304316411c801ac3b10a678d775dbb8233f595a897e6ecde1f7d68cb1e28563",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "0645b8100d9d09fbae340b5f894ca69e5772b11cd39a6421532b412fe8548761",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:23:10.192Z"
+  },
+  {
+   "trial": 24,
+   "pair": "flowchart/ms-microsoft-agentplatformadvisor-1#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-agentplatformadvisor-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "a66c4b33c6d94b0516a5576a63dd8f9e21ad82521eaef885e78aac67e1f2180d",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "93de417341a3eb32d82f3b6d5465476e40168163480b01f37915f4afebe3ee41",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:23:19.263Z"
+  },
+  {
+   "trial": 25,
+   "pair": "flowchart/ms-microsoft-building-ai-agents-from-zero-to-production-1#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-building-ai-agents-from-zero-to-production-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "53d3634cc80302b64698acd1db7de03de2f2f874d53018c77f2e570e99711d47",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "88028ea1dd1cb8c99571ebee240f17409067456c5ad6e435c2fd7017b85b9c1a",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:23:39.463Z"
+  },
+  {
+   "trial": 26,
+   "pair": "flowchart/ms-microsoft-rulesengine-3#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-rulesengine-3",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "7e34237a8bc36944ae881956dcadb3ab62e97cbd64cf3a101b387bc3ba54c47a",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "f94d6782be05ae133112e0d27f1b9eccfb84e44441ca1a1d537263aba7f9e628",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:23:45.267Z"
+  },
+  {
+   "trial": 27,
+   "pair": "flowchart/ms-microsoft-scope-8#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-scope-8",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "f903912d8085788948b48af0de494bdc4c3a38dac700d39b517093df44e1d54a",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "d5bc2a9afebfec42b0253c265d0b61323a5a1078fe31b97b15e65197ecff2c84",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:23:59.400Z"
+  },
+  {
+   "trial": 28,
+   "pair": "flowchart/ms-microsoft-vcpkg-tool-1#separation",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-vcpkg-tool-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "2e131b9ad4a4aef5bc9915a35101bf24ee09ea36846ea9c2d1c1272f0c25d7ab",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "a8a98b1ecfc3fb91bea4c15583cba3e725b8122149385e8d0661a1bb1eeb7d08",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:24:05.588Z"
+  },
+  {
+   "trial": 29,
+   "pair": "requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-dark-theme#separation",
+   "kind": "rule",
+   "case": "requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-dark-theme",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "0d7b25a9f56ee16f0355aae329ac1da065cc33b5b69a00def221e461c0850555",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "3e2beb3d903c96295c9b056acd31170f4cc4713a5b66ad45819b7e152b57407d",
+    "origin": "rule:separation:on"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:24:17.676Z"
+  },
+  {
+   "trial": 30,
+   "pair": "state/e2e-state-diagram-nightly-check-dark-theme#separation",
+   "kind": "rule",
+   "case": "state/e2e-state-diagram-nightly-check-dark-theme",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "6f7194537915907e3267c9d1f218432ad09632105eebd94c8910a767aa4c50f3",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "5e2d8f26f074c0123622aae6ff5413b3f3a6cfc4de8ebf43994a5f940895c198",
+    "origin": "rule:separation:on"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:24:26.486Z"
+  },
+  {
+   "trial": 31,
+   "pair": "state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-dark-theme#separation",
+   "kind": "rule",
+   "case": "state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-dark-theme",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "c3f5003e794e54a0450d97d1f20112c7f26f97594d87f0b5a29cafe388f23edf",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "8034fe028ff8e371d587d2ead16546e0d206b8d367ee112e59b84ea88af0572a",
+    "origin": "rule:separation:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:24:53.026Z"
+  },
+  {
+   "trial": 32,
+   "pair": "state/gh-rats4final-rust-uml-1#separation",
+   "kind": "rule",
+   "case": "state/gh-rats4final-rust-uml-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "6bd833becb85714b8d861eb2758d29d210f8494d5e6a33227d35c8f31b3d06fb",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "982776e84b7596f153ec7b791675edb69ecb70aafe6a61dff96156c712fe0074",
+    "origin": "rule:separation:on"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:25:23.550Z"
+  },
+  {
+   "trial": 33,
+   "pair": "state/ms-azure-azure-iot-sdk-1#separation",
+   "kind": "rule",
+   "case": "state/ms-azure-azure-iot-sdk-1",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "089d589accb48b2bdf193e176dce3ebd32851037e0e70cdb5c4ec01d84ea9ce1",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "9d1310d210fd123f2de05491d5ab324fc736c67b7e04a4682ba27e2d82e2e3cb",
+    "origin": "rule:separation:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:25:30.059Z"
+  },
+  {
+   "trial": 34,
+   "pair": "state/ms-microsoft-dynamics-365-fasttrack-implementation-assets-3#separation",
+   "kind": "rule",
+   "case": "state/ms-microsoft-dynamics-365-fasttrack-implementation-assets-3",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "779e62558450ccd27e7187a3ceefeecb0a23a409c94275b379b4202950ee09fd",
+    "origin": "rule:separation:on"
+   },
+   "b": {
+    "hash": "9dee538636550fca244d924c83e7c493b8a270f6ddca8da32be15f422ce6c3b8",
+    "origin": "rule:separation:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:25:38.909Z"
+  },
+  {
+   "trial": 35,
+   "pair": "state/parser-statediagram-011#separation",
+   "kind": "rule",
+   "case": "state/parser-statediagram-011",
+   "repeatOf": null,
+   "rule": "separation",
+   "a": {
+    "hash": "949eefab99b03516538c4eaeb1c92d1f77badab6599b69144da6dfd1e1a5ebb8",
+    "origin": "rule:separation:off"
+   },
+   "b": {
+    "hash": "957be276aa1b3eaa860cf40a435d62eb476de350baf4b59ca29e8a539b56c6eb",
+    "origin": "rule:separation:on"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:25:45.440Z"
+  }
+ ]
+}

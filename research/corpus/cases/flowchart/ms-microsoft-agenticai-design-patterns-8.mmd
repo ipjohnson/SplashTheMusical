@@ -1,0 +1,11 @@
+flowchart LR
+    U[User] --> C[MCP client]
+    C -->|OAuth sign-in| AS[Authorization server]
+    AS -->|access token: aud, scp, tenant_id| C
+    C -->|Bearer token| AGW[Application Gateway WAF]
+    AGW --> APIM[API Management]
+    APIM -->|validate token, derive tenant| APIM
+    APIM -->|managed identity| DIR[Tenant directory]
+    APIM -->|managed identity, gateway tenant header| B[Tenant cell backend]
+    APIM -->|managed identity| KV[Key Vault]
+    APIM -->|audit event| EH[Event Hubs]

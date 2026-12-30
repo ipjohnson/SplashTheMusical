@@ -1,0 +1,18 @@
+flowchart TD
+    Q{"Apakah Anda membutuhkan kedaulatan data,<br/>jaringan pribadi, atau penyimpanan<br/>di sumber daya Azure Anda sendiri?"}
+    Q -->|Tidak| BASIC
+    Q -->|Ya| STD
+
+    subgraph BASIC["Pengaturan agen dasar (default)"]
+        A1["Agen yang Dihosting"]
+        A1 --> M1["Penyimpanan percakapan<br/>dikelola Microsoft"]
+        A1 --> M2["Penyimpanan file<br/>dikelola Microsoft"]
+        A1 --> M3["Pencarian vektor<br/>dikelola Microsoft"]
+    end
+
+    subgraph STD["Pengaturan agen standar (Capability Hosts)"]
+        B1["Agen yang Dihosting"]
+        B1 --> C1["Azure Cosmos DB Anda<br/>(threadStorageConnections)"]
+        B1 --> C2["Akun Penyimpanan Azure Anda<br/>(storageConnections)"]
+        B1 --> C3["Azure AI Search Anda<br/>(vectorStoreConnections)"]
+    end

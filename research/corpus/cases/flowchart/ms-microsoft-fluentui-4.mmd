@@ -1,0 +1,12 @@
+flowchart LR
+  START((Start)) --> A["A: Install dependencies<br/>shared react-<major> root<br/><code>tmp/rit/react-<major></code>"]
+  A --> B["B: Scaffold project<br/><code><origin>-react-<major>-<id></code>"]
+  B --> C{C: Run selected scripts}
+  C -->|test| T["test (Jest)"]
+  C -->|type-check| TC["type-check (tsc)"]
+  C -->|e2e| E2E["e2e (Cypress)"]
+  T --> END((End))
+  TC --> END
+  E2E --> END
+  classDef phase fill:#eef,stroke:#447,stroke-width:1px;
+  class A,B,C phase;

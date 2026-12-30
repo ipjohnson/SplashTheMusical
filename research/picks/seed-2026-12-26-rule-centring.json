@@ -1,0 +1,212 @@
+{
+ "page": "stm-research-picks",
+ "version": 1,
+ "round": "rule-centring-2026-12-25c",
+ "evidence": "seed",
+ "judge": "person",
+ "exported": "2026-12-26T00:16:44.092Z",
+ "note": "The owner's picks between one STM drawing with the layout rule centring on and one with it off. docs/decisions/dread-on-pele.md records what they decided. Neither drawing's facts were kept, so the sides have no values.",
+ "trials": 10,
+ "picks": [
+  {
+   "trial": 1,
+   "pair": "class/gh-seigok-mermaid-cli-python-1#centring",
+   "kind": "rule",
+   "case": "class/gh-seigok-mermaid-cli-python-1",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "d859105228f1b935de58dcc8656c54bdf5426a0d5cdca40b302fea89e05f3685",
+    "origin": "rule:centring:on"
+   },
+   "b": {
+    "hash": "d67636222607e7d50a65f7df8a596cb69b9b80e30f0a7f6b97268e0dd5f0e579",
+    "origin": "rule:centring:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:12:33.187Z"
+  },
+  {
+   "trial": 2,
+   "pair": "class/ms-dotnet-arcade-1#centring",
+   "kind": "rule",
+   "case": "class/ms-dotnet-arcade-1",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "7d86123abf41f978e689653b8247abb08dd99f26b6f1d192180d6494323829ac",
+    "origin": "rule:centring:off"
+   },
+   "b": {
+    "hash": "b816ce05450a505a5aec31cfbf57642aac8649bb4df153b7818c40ada31b9ac9",
+    "origin": "rule:centring:on"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:13:17.320Z"
+  },
+  {
+   "trial": 3,
+   "pair": "class/ms-microsoft-web-dev-for-beginners-2#centring",
+   "kind": "rule",
+   "case": "class/ms-microsoft-web-dev-for-beginners-2",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "c74d1b4bad8759c224f867552211629f3002572929cd46193c3d06c2c170274d",
+    "origin": "rule:centring:off"
+   },
+   "b": {
+    "hash": "2e4911f487cf75bbbc2df1e9d0e0e6b1c0fca4d75ff4dc0be19a6e1ca1de8bfb",
+    "origin": "rule:centring:on"
+   },
+   "pick": "b",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:13:23.286Z"
+  },
+  {
+   "trial": 4,
+   "pair": "er/ms-microsoft-agent-learning-2#centring",
+   "kind": "rule",
+   "case": "er/ms-microsoft-agent-learning-2",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "a8f58686b31e8cc6053396d54470935ef6a6a391a3586fe6afd42779dee8a611",
+    "origin": "rule:centring:on"
+   },
+   "b": {
+    "hash": "f591d0bb59073b4a412f78213ca45bfee7be94e150009f8199121d8092d34874",
+    "origin": "rule:centring:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:13:58.599Z"
+  },
+  {
+   "trial": 5,
+   "pair": "flowchart/e2e-flowchart-visual-check-selected-shape-wrapping#centring",
+   "kind": "rule",
+   "case": "flowchart/e2e-flowchart-visual-check-selected-shape-wrapping",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "7af92a6fef55b93c8fcc9be6d9ddfa6d8d509e0a00262e5e69d4e2c2f1846524",
+    "origin": "rule:centring:on"
+   },
+   "b": {
+    "hash": "cc43fab84604dd6c0fc1b75f1bed09975c319a6ab4280130394c16e31eebc51e",
+    "origin": "rule:centring:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:14:09.849Z"
+  },
+  {
+   "trial": 6,
+   "pair": "flowchart/ms-azure-logicappsux-1#centring",
+   "kind": "rule",
+   "case": "flowchart/ms-azure-logicappsux-1",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "95559cc1ec9118ee0824650c7e5de6b9e2af130adda8718ed50f7cc1829b7f59",
+    "origin": "rule:centring:off"
+   },
+   "b": {
+    "hash": "09c730c491a469f296bced3605e11034ba8208beb3af0207a3006a7eace0e07c",
+    "origin": "rule:centring:on"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:14:15.678Z"
+  },
+  {
+   "trial": 7,
+   "pair": "flowchart/ms-microsoft-agentplatformadvisor-1#centring",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-agentplatformadvisor-1",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "45b8587412b24e3924b0e41d5d991d9e6be3a9233c422d739a307a6a19c5d276",
+    "origin": "rule:centring:off"
+   },
+   "b": {
+    "hash": "a66c4b33c6d94b0516a5576a63dd8f9e21ad82521eaef885e78aac67e1f2180d",
+    "origin": "rule:centring:on"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:15:13.466Z"
+  },
+  {
+   "trial": 8,
+   "pair": "flowchart/ms-microsoft-scope-8#centring",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-scope-8",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "42b1ee36c67311fac82fc9972c969120a6225299f9dc0b50953ee3e14fb9893c",
+    "origin": "rule:centring:off"
+   },
+   "b": {
+    "hash": "f903912d8085788948b48af0de494bdc4c3a38dac700d39b517093df44e1d54a",
+    "origin": "rule:centring:on"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:15:20.795Z"
+  },
+  {
+   "trial": 9,
+   "pair": "flowchart/ms-microsoft-vcpkg-tool-1#centring",
+   "kind": "rule",
+   "case": "flowchart/ms-microsoft-vcpkg-tool-1",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "2e131b9ad4a4aef5bc9915a35101bf24ee09ea36846ea9c2d1c1272f0c25d7ab",
+    "origin": "rule:centring:on"
+   },
+   "b": {
+    "hash": "47ce5f3d6176e72dc6b10578cb1e1468e37fbb5aefaa0ca17dc3cd3334b0abc2",
+    "origin": "rule:centring:off"
+   },
+   "pick": "a",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:16:30.424Z"
+  },
+  {
+   "trial": 10,
+   "pair": "state/ms-microsoft-dynamics-365-fasttrack-implementation-assets-3#centring",
+   "kind": "rule",
+   "case": "state/ms-microsoft-dynamics-365-fasttrack-implementation-assets-3",
+   "repeatOf": null,
+   "rule": "centring",
+   "a": {
+    "hash": "779e62558450ccd27e7187a3ceefeecb0a23a409c94275b379b4202950ee09fd",
+    "origin": "rule:centring:on"
+   },
+   "b": {
+    "hash": "a67630960f0da245a704c8ebcb61637dc16fd0e3746f2e2db1112691f3527ee0",
+    "origin": "rule:centring:off"
+   },
+   "pick": "same",
+   "blindOnStyle": true,
+   "reasons": [],
+   "at": "2026-12-26T00:16:41.747Z"
+  }
+ ]
+}

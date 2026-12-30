@@ -1,0 +1,9 @@
+flowchart LR
+  Edge[Edge ROS Recorder] -->|.bag.zst PUT| Raw[("stdl... datasets/raw/")]
+  Raw --> EGT[Event Grid System Topic]
+  EGT -->|advanced filter .bag/.bag.zst/.mcap| EGS[Event Subscription]
+  EGS -->|webhook| Func[Conversion Subscriber]
+  EGS -.->|delivery failure| DLQ[("stdl... event-grid-dlq")]
+  Func --> Conv[("stdl... datasets/converted/")]
+  Conv --> Fabric[Fabric Workspace]
+  Fabric --> Lakehouse[OneLake Shortcut -> datasets/converted/]

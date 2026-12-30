@@ -1,0 +1,15 @@
+flowchart LR
+		CLAIM[Accident statement] --> INTAKE[Claims Intake Agent]
+		INTAKE --> DECISION[Claims Intelligence Agent]
+		DECISION --> REVIEW{Human review needed?}
+		REVIEW -- Yes --> HUMAN[Claims reviewer]
+		REVIEW -- No --> SECURE[Claims Security Action Agent]
+		HUMAN --> SECURE
+		MESSAGE[Claimant message] --> SECURE
+		SECURE --> ACTIONS[Guarded payout and notification actions]
+
+		OCR[Mistral Document AI] --> INTAKE
+		IQ[Foundry IQ statement evidence] --> INTAKE
+		POLICIES[Policy documents in Blob Storage] --> POLICYIQ[Foundry IQ policy knowledge base]
+		POLICYIQ --> DECISION
+		FIDES[FIDES policy enforcement] --> SECURE

@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> Pending: pointer down
+  Pending --> CompletedTap: release below threshold
+  Pending --> Locked: cross activation threshold
+  Pending --> Cancelled: cancel or eligible pinch takeover
+  Locked --> CompletedDrag: pointer up
+  Locked --> Cancelled: pointer cancel
+  Locked --> Locked: additional touch cannot take over
+  CompletedTap --> [*]
+  CompletedDrag --> [*]
+  Cancelled --> [*]

@@ -1,0 +1,44 @@
+flowchart TD
+    subgraph ID["Identity and access"]
+        LIC["Copilot licence"]
+        GRP["Pilot security group"]
+    end
+
+    subgraph GOV["Governance and security"]
+        REG["Agent registry and settings"]
+        POL["Web search, plugin and skill policy"]
+        SEC["Conditional Access, audit, retention"]
+    end
+
+    subgraph COST["Usage-based billing"]
+        DISC["Discovery setting"]
+        SP["Spending policies<br/>services, limits, alerts"]
+        BM["Billing method<br/>capacity packs / P3 / pay-as-you-go"]
+    end
+
+    subgraph USE["Pilot use"]
+        CW["Cowork"]
+        APR["Approval controls"]
+        SLASH["/cost estimate"]
+    end
+
+    subgraph OPS["Operate and decide"]
+        REP["Cost Management reports"]
+        SUP["Support and limit requests"]
+        DEC["Expand / extend / pause / stop"]
+    end
+
+    LIC --> CW
+    GRP --> SP
+    GRP --> CW
+    REG --> CW
+    POL --> CW
+    SEC --> CW
+    DISC --> CW
+    SP --> BM
+    SP --> CW
+    CW --> APR
+    CW --> SLASH
+    CW --> REP
+    REP --> DEC
+    SUP --> DEC
