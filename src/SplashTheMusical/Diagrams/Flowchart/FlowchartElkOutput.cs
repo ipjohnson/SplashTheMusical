@@ -144,7 +144,8 @@ internal sealed partial class FlowchartElk
 	/// edge's own curve. The ELK renderer's changes to ELK's result, to frames, anchors, terminals and labels, and its
 	/// line jumps are left out.
 	/// </summary>
-	public static FlowchartDrawing DrawPlaced(ElkGraph graph, ElkResult result, FlowchartDagre painter)
+	/// <param name="rightAngles">Whether the routes run at right angles, so a smooth curve is drawn as <c>rounded</c>.</param>
+	public static FlowchartDrawing DrawPlaced(ElkGraph graph, ElkResult result, FlowchartDagre painter, bool rightAngles)
 	{
 		var output = new Output(graph, result);
 		// The dictionary's own enumerator, because its Values is an object a render would allocate.
@@ -155,7 +156,7 @@ internal sealed partial class FlowchartElk
 
 		MarkUnplaced(graph);
 		ApplyNodePositions(graph.Root.Children ?? [], output, 0, 0);
-		ApplyEdgeLayout(output, straightenEdges: false, placed: true);
+		ApplyEdgeLayout(output, straightenEdges: false, placed: true, rightAngles);
 		return Paint(graph, painter);
 	}
 
@@ -199,7 +200,7 @@ internal sealed partial class FlowchartElk
 		MarkUnplaced(graph);
 		ApplyNodePositions(children, output, 0, 0);
 		EvenGroupFrames(children, output);
-		ApplyEdgeLayout(output, straightenEdges, placed: false);
+		ApplyEdgeLayout(output, straightenEdges, placed: false, rightAngles: false);
 	}
 
 	/// <summary>Every layout node is <see cref="FlowNode.Unplaced"/> until <see cref="ApplyNodePositions"/> writes it.</summary>
@@ -476,7 +477,8 @@ internal sealed partial class FlowchartElk
 	/// Whether the result is a host engine's, which keeps the nodes where the engine put them, the edges' own curves and
 	/// the labels' positions.
 	/// </param>
-	private static void ApplyEdgeLayout(Output output, bool straightenEdges, bool placed)
+	/// <param name="rightAngles">Whether a placed route runs at right angles, so a smooth curve is drawn as <c>rounded</c>.</param>
+	private static void ApplyEdgeLayout(Output output, bool straightenEdges, bool placed, bool rightAngles)
 	{
 		var edges = output.Graph.LayoutEdges;
 		var terminalLabelPorts = new List<TerminalLabelPort>();
@@ -582,7 +584,8 @@ internal sealed partial class FlowchartElk
 				EnsureEndMarkerSegmentLength(clipped, BoundsFor(endNode), MarkerPathOffset(layoutEdge.ArrowTypeEnd)),
 				BoundsFor(startNode),
 				MarkerPathOffset(layoutEdge.ArrowTypeStart));
-			if (!placed)
+			// A route of two points is straight in every curve, and the rounded curve turns one shorter than its marker round.
+			if (!placed || (rightAngles && layoutEdge.Points.Count > 2 && !KeepsRuns(CurveNames.Parse(layoutEdge.Curve))))
 			{
 				layoutEdge.Curve = "rounded";
 			}
@@ -646,6 +649,9 @@ internal sealed partial class FlowchartElk
 		PutTerminalLabelsOnTheirSide(edges, nodes);
 		SeparateOppositeEdgeLabels(edges);
 	}
+
+	/// <summary>Whether the curve draws the level and upright runs of a right-angle route straight. A smooth curve pulls them off their axis at each corner.</summary>
+	private static bool KeepsRuns(Curve curve) => curve is Curve.Linear or Curve.Step or Curve.StepBefore or Curve.StepAfter;
 
 	private static PathPoint Add(ElkPoint point, PathPoint offset) => new(point.X + offset.X, point.Y + offset.Y);
 
