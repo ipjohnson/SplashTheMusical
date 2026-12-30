@@ -58,8 +58,15 @@ internal ref struct TreemapParser
 		_cursor = new SourceCursor(text);
 	}
 
-	/// <summary>A section whose children are still being read: the children are <see cref="_pending"/> from <paramref name="Start"/>.</summary>
-	private readonly record struct OpenSection(TreemapNode Node, int Level, int Start);
+	/// <summary>A section whose children are still being read: the children are <see cref="_pending"/> from <see cref="Start"/>.</summary>
+	private readonly struct OpenSection(TreemapNode node, int level, int start)
+	{
+		public TreemapNode Node { get; } = node;
+
+		public int Level { get; } = level;
+
+		public int Start { get; } = start;
+	}
 
 	public static TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{

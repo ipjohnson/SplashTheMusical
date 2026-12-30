@@ -16,7 +16,7 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// mermaid.js reads the theme variables over the <c>default</c> theme's, so a variable the theme lacks is the default
 /// theme's.
 /// </remarks>
-internal sealed record RailroadStyleOptions
+internal sealed class RailroadStyleOptions
 {
 	private static MermaidValue? DefaultTheme => MermaidValue.DefaultThemeVariables;
 

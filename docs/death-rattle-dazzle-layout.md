@@ -28,9 +28,13 @@ the same-picture tasks. The owner decided this on 2026-12-22 in ipjohnson/Splash
 
 Nodes sit in ranks that follow the diagram's direction, `TB`, `BT`, `LR` or `RL`. Every segment of an edge is
 horizontal or vertical. An edge leaves and enters a node at a place of its own on the node's side, and two lines side
-by side keep the config's `dread.separation` apart, on a node's side, past a rank and in the gap between two ranks. A
-node's edges meet its side only where its outline lies on that side of its box, so the lines of a diamond or a circle
-meet it at its point.
+by side keep the config's `dread.separation` apart, on a node's side, past a rank and in the gap between two ranks. The
+edges on a side too short for that come closer together and nearer its corners, down to 10 px apart. They share a place
+only when even that does not fit, which on a box of one line is five arrows into its short side. A node's edges meet its
+side only where its outline lies on that side of its box, so the lines of a diamond or a circle meet it at its point.
+
+Two entities of an ER diagram side by side stand 50 px apart, as the nodes of the other graph diagrams do.
+`er.nodeSpacing` in the config sets it. mermaid's default of 140 is for its dagre layout, and `layout: dagre` keeps it.
 
 Every group gets a frame, with its padding round its members and its title's height above them. A group is a level of
 its own: its members are laid out first, and the level that holds it places it as one box. An edge that crosses a
@@ -49,8 +53,11 @@ the frame's side padding where no edge runs through it. A title with no such pla
 `layered` engine. It runs on the drawing of every host `ILayoutEngine`.
 
 No stage reads a clock, so a graph gives the same drawing on any machine. The TypeScript, Dart and Java that
-InauguralSwim writes from the folder give the same coordinates as .NET. STM draws each route with the edge's own curve,
-as it draws a host engine's routes.
+InauguralSwim writes from the folder give the same coordinates as .NET.
+
+STM draws each route with straight runs and rounded corners, as the curve `rounded` does, because a smooth curve such as
+the default `basis` pulls a level or upright run off its axis. An edge whose curve is `linear`, `step`, `stepBefore` or
+`stepAfter` keeps it. The routes of a host's `ILayoutEngine` keep every curve.
 
 ## How to pick it
 

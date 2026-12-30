@@ -40,7 +40,14 @@ internal enum GitTokenKind : byte
 	End,
 }
 
-internal readonly record struct GitToken(GitTokenKind Kind, int Start, int Length);
+internal readonly struct GitToken(GitTokenKind kind, int start, int length)
+{
+	public GitTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>gitGraph.langium</c> at mermaid 12.3.0. <c>WHITESPACE</c> comes first, then the

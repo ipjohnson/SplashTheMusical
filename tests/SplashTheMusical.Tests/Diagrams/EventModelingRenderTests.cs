@@ -51,8 +51,8 @@ public class EventModelingRenderTests
 		Math.Abs(relations[0].X2 - 466.66666666666663).Should().BeLessThan(1e-9);
 		relations[0].Y2.Should().Be(155);
 		var upwards = Layout("eventmodeling\ntf 01 evt A\ntf 02 cmd B\n").Relations[0];
-		upwards.Y1.Should().Be(155, $"{upwards}");
-		upwards.Y2.Should().Be(115, $"{upwards}");
+		upwards.Y1.Should().Be(155);
+		upwards.Y2.Should().Be(115);
 	}
 
 	[VerifyTest]
@@ -60,11 +60,11 @@ public class EventModelingRenderTests
 	{
 		// Chromium's line boxes of the HTML: CartUI's at 56, AddItem's at 182 and its data's at 218, each 17 high with the baseline 14 below.
 		var boxes = Layout(Cart).Boxes;
-		boxes[0].Lines.Single().Should().Be(new EventModelingTextLine("CartUI", 324.5, 70, true), $"{boxes[0].Lines.Single()}");
+		Fields(boxes[0].Lines.Single()).Should().Be(("CartUI", 324.5, 70, true));
 		var lines = boxes[1].Lines;
 		lines.Should().HaveCount(2);
-		lines[0].Should().Be(new EventModelingTextLine("AddItem", 535.5, 196, true), $"{lines[0]}");
-		lines[1].Should().Be(new EventModelingTextLine("description: 'john'  image: 'avatar_john'  price: 20.4", 339, 232, false), $"{lines[1]}");
+		Fields(lines[0]).Should().Be(("AddItem", 535.5, 196, true));
+		Fields(lines[1]).Should().Be(("description: 'john'  image: 'avatar_john'  price: 20.4", 339, 232, false));
 	}
 
 	[VerifyTest]
@@ -109,7 +109,7 @@ public class EventModelingRenderTests
 	public void AnEntityCodeIsShownAsItsCharacter()
 	{
 		var line = Layout("eventmodeling\ntf 01 cmd A { \"a\": \"#9829;\" }\n").Boxes[0].Lines[^1];
-		line.Text.Should().Be("\"a\": \"♥\"", $"{line}");
+		line.Text.Should().Be("\"a\": \"♥\"");
 	}
 
 	[VerifyTest]
@@ -155,6 +155,8 @@ public class EventModelingRenderTests
 		var thrown = Throws<MermaidParseException>(() => Layout(document));
 		thrown.Message.Should().Contain(EventModelingText.Refusal, $"{thrown.Message}");
 	}
+
+	private static (string Text, double X, double Y, bool Bold) Fields(EventModelingTextLine line) => (line.Text, line.X, line.Y, line.Bold);
 
 	private static EventModelingLayout Layout(string source) => Layout((EventModelingDocument)Mermaid.Default.Parse(source));
 

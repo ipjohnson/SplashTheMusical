@@ -411,6 +411,70 @@ public class DreadLayoutTests
 		labelled.Should().Be(3);
 	}
 
+	[VerifyTest]
+	[Row("LR", 2, 24)]
+	[Row("RL", 2, 24)]
+	[Row("LR", 3, 16.5)]
+	[Row("LR", 4, 11)]
+	[Row("TB", 4, 24)]
+	public void TheArrowsIntoAOneLineBoxEachHaveAPlaceOfTheirOwn(string direction, int arrows, double apart)
+	{
+		var graph = Recorded(Into(direction, "C[C]", arrows));
+
+		var ends = Ends(graph, direction);
+		ends.Should().HaveCount(arrows);
+		for (var i = 1; i < ends.Count; i++)
+		{
+			(ends[i] - ends[i - 1]).Should().BeApproximately(apart, 0.01);
+		}
+	}
+
+	[VerifyTest]
+	[Row("C{C}", 3)]
+	[Row("C((C))", 3)]
+	[Row("C[C]", 6)]
+	public void TheArrowsIntoAPointOrAFullSideMeet(string shape, int arrows)
+	{
+		var ends = Ends(Recorded(Into("LR", shape, arrows)), "LR");
+
+		(ends[^1] - ends[0]).Should().BeApproximately(0, 0.01);
+	}
+
+	private static string Into(string direction, string shape, int arrows) =>
+		$"flowchart {direction}\n  {shape}\n{string.Join('\n', Enumerable.Range(0, arrows).Select(i => $"  N{i} --> C"))}";
+
+	// Where the graph's edges end along the side they arrive at, in order.
+	private static List<double> Ends(LayoutGraph graph, string direction) =>
+		graph.Edges.Select(edge => direction is "LR" or "RL" ? edge.Points[^1].Y : edge.Points[^1].X).Order().ToList();
+
+	[VerifyTest]
+	public void EntitiesStandNearerThanMermaidsDefaultUnderDagre()
+	{
+		var tight = ErWidth("layout: dread");
+
+		tight.Should().Be(ErWidth("layout: dread, er: {nodeSpacing: 50}"));
+		tight.Should().Be(ErWidth("layout: elk"));
+		(ErWidth("layout: dread, er: {nodeSpacing: 140}") - tight).Should().BeApproximately(2 * 90, 0.01);
+		ErWidth("layout: dagre").Should().Be(ErWidth("layout: dagre, er: {nodeSpacing: 140}"));
+	}
+
+	[VerifyTest]
+	public void ASitesErNodeSpacingIsKept()
+	{
+		var er = MermaidValue.FromEntries(new() { ["nodeSpacing"] = MermaidValue.FromNumber(140) });
+		var site = MermaidValue.FromEntries(new() { ["er"] = er });
+
+		ErWidth("layout: dread", site).Should().Be(ErWidth("layout: dread, er: {nodeSpacing: 140}"));
+	}
+
+	// The width of an ER diagram of three entities side by side under the config.
+	private static double ErWidth(string config, MermaidValue? site = null)
+	{
+		var svg = Mermaid.Default.RenderSvg($"---\nconfig: {{{config}}}\n---\nerDiagram\n  A ||--o{{ B : b\n  A ||--o{{ C : c\n  A ||--o{{ D : d", new RenderOptions { SiteConfig = site });
+		var from = svg.IndexOf("viewBox=\"", StringComparison.Ordinal) + 9;
+		return double.Parse(svg[from..svg.IndexOf('"', from)].Split(' ')[2], System.Globalization.CultureInfo.InvariantCulture);
+	}
+
 	private static LayoutGraph Recorded(string body)
 	{
 		var recorder = new Recorder();

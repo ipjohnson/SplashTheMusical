@@ -210,9 +210,9 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 
 	/// <summary>
 	/// Gives every pair of lines side by side one separation: the ends on one side of a node, the edges that pass a
-	/// rank, and the tracks of a gap. A side with too little room for it first brings the ends that leave side by side
-	/// to half of it, and then lets neighbours that run the same way share a place. This is our own, from the owner's
-	/// comment of 2026-12-23 that a lane of separation left on each trace makes a drawing easy to follow.
+	/// rank, and the tracks of a gap. A side with too little room for it keeps its ends apart by what it has, as
+	/// <see cref="DreadMetrics.Separate"/> says. This is our own, from the owner's comment of 2026-12-23 that a lane of
+	/// separation left on each trace makes a drawing easy to follow.
 	/// </summary>
 	private static void Separate(DreadDiagram d, double? given)
 	{
@@ -223,10 +223,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		}
 
 		d.EdgeSpacing = separation;
-		d.Metrics.PortPitch = separation;
-		d.Metrics.MinPitch = separation;
-		d.Metrics.TrackPitch = separation;
-		d.Metrics.TrackSpread = separation;
+		d.Metrics.Separate(separation);
 	}
 
 	/// <summary>The number <c>dread.compaction</c> lowers when the config's <c>dread.trunk</c> sets none.</summary>

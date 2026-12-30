@@ -70,7 +70,14 @@ internal static class VennLayoutStep
 	}
 
 	/// <summary>An entry of <c>ensurePairwiseSubsets</c>'s result: the db's subset, or a pair it adds without a label.</summary>
-	internal sealed record RenderSet(IReadOnlyList<string> Sets, double Size, string? Label);
+	internal sealed class RenderSet(IReadOnlyList<string> sets, double size, string? label)
+	{
+		public IReadOnlyList<string> Sets { get; } = sets;
+
+		public double Size { get; } = size;
+
+		public string? Label { get; } = label;
+	}
 
 	/// <summary>The sets of size 0, which venn.js leaves out with every area that names one.</summary>
 	internal static HashSet<string> Removed(List<RenderSet> renderSets)
@@ -443,9 +450,7 @@ internal static class VennLayoutStep
 					HachureAngle = 60,
 					Stroke = "none",
 				};
-				var path = RoughGenerator.Path(pathText, options);
-				var roughArea = area with { Rough = path };
-				drawn[index] = roughArea;
+				area.Rough = RoughGenerator.Path(pathText, options);
 			}
 
 			return drawn;

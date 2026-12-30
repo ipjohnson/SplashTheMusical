@@ -2,10 +2,20 @@
 namespace SplashTheMusical.Diagrams.EventModeling;
 
 /// <summary>A swimlane of the db's state: its index, which orders the lanes from the top, and its label.</summary>
-internal sealed record EventModelingLane(int Index, string Label);
+internal sealed class EventModelingLane(int index, string label)
+{
+	public int Index { get; } = index;
+
+	public string Label { get; } = label;
+}
 
 /// <summary>A relation of the db's state, from the box of one frame to the box of another, by their indexes in <see cref="EventModelingDocument.Frames"/>.</summary>
-internal readonly record struct EventModelingRelation(int Source, int Target);
+internal readonly struct EventModelingRelation(int source, int target)
+{
+	public int Source { get; } = source;
+
+	public int Target { get; } = target;
+}
 
 /// <summary>
 /// The lanes and relations <c>getState</c> in the eventmodeling <c>db.ts</c> gives a document, without the boxes'

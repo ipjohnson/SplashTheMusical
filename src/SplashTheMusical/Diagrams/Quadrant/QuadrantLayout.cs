@@ -50,18 +50,76 @@ public sealed class QuadrantLayout : DiagramLayout
 /// A <c>QuadrantTextType</c>: a text drawn at <see cref="X"/>, <see cref="Y"/>, turned by <see cref="Rotation"/>
 /// degrees. <see cref="Text"/> is what the SVG shows.
 /// </summary>
-/// <param name="Start">Whether <c>verticalPos</c> is <c>left</c>, which the renderer draws with <c>text-anchor: start</c> rather than <c>middle</c>.</param>
-/// <param name="Hanging">Whether <c>horizontalPos</c> is <c>top</c>, which the renderer draws with <c>dominant-baseline: hanging</c> rather than <c>middle</c>.</param>
-internal sealed record QuadrantText(string Text, string? Fill, double X, double Y, double FontSize, bool Start, bool Hanging, double Rotation);
+internal sealed class QuadrantText(string text, string? fill, double x, double y, double fontSize, bool start, bool hanging, double rotation)
+{
+	public string Text { get; } = text;
+
+	public string? Fill { get; } = fill;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double FontSize { get; } = fontSize;
+
+	/// <summary>Whether <c>verticalPos</c> is <c>left</c>, which the renderer draws with <c>text-anchor: start</c> rather than <c>middle</c>.</summary>
+	public bool Start { get; } = start;
+
+	/// <summary>Whether <c>horizontalPos</c> is <c>top</c>, which the renderer draws with <c>dominant-baseline: hanging</c> rather than <c>middle</c>.</summary>
+	public bool Hanging { get; } = hanging;
+
+	public double Rotation { get; } = rotation;
+}
 
 /// <summary>A <c>QuadrantQuadrantsType</c>: one quadrant's rect and its text.</summary>
-internal sealed record QuadrantArea(double X, double Y, double Width, double Height, string? Fill, QuadrantText Text);
+internal sealed class QuadrantArea(double x, double y, double width, double height, string? fill, QuadrantText text)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public string? Fill { get; } = fill;
+
+	public QuadrantText Text { get; } = text;
+}
 
 /// <summary>A <c>QuadrantLineType</c>.</summary>
-internal sealed record QuadrantLine(double X1, double Y1, double X2, double Y2, string? Stroke, double StrokeWidth);
+internal sealed class QuadrantLine(double x1, double y1, double x2, double y2, string? stroke, double strokeWidth)
+{
+	public double X1 { get; } = x1;
+
+	public double Y1 { get; } = y1;
+
+	public double X2 { get; } = x2;
+
+	public double Y2 { get; } = y2;
+
+	public string? Stroke { get; } = stroke;
+
+	public double StrokeWidth { get; } = strokeWidth;
+}
 
 /// <summary>A <c>QuadrantPointType</c>: a point's circle and its text.</summary>
-internal sealed record QuadrantDot(double X, double Y, double Radius, string? Fill, string? Stroke, string StrokeWidth, QuadrantText Text);
+internal sealed class QuadrantDot(double x, double y, double radius, string? fill, string? stroke, string strokeWidth, QuadrantText text)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Radius { get; } = radius;
+
+	public string? Fill { get; } = fill;
+
+	public string? Stroke { get; } = stroke;
+
+	public string StrokeWidth { get; } = strokeWidth;
+
+	public QuadrantText Text { get; } = text;
+}
 
 /// <summary>
 /// <c>quadrantDb.getQuadrantData</c> and <c>QuadrantBuilder.build</c>: the builder takes the <c>quadrantChart</c>

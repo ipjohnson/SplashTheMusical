@@ -22,7 +22,14 @@ internal enum TreemapTokenKind : byte
 	End,
 }
 
-internal readonly record struct TreemapToken(TreemapTokenKind Kind, int Start, int Length);
+internal readonly struct TreemapToken(TreemapTokenKind kind, int start, int length)
+{
+	public TreemapTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>treemap.langium</c> at mermaid 12.3.0. The grammar has no keywords, so its tokens

@@ -51,50 +51,104 @@ public sealed class TreemapLayout : DiagramLayout
 }
 
 /// <summary>A box in the viewBox's space.</summary>
-internal readonly record struct TreemapBox(double X, double Y, double Width, double Height);
+internal readonly struct TreemapBox(double x, double y, double width, double height)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+}
 
 /// <summary>A text of a section or a leaf: its content, where it sits in its group, and its size and colour.</summary>
-/// <param name="Text">The drawn text, which may be cut short with <c>...</c>.</param>
-/// <param name="Y">The <c>y</c> of the text in its group.</param>
-/// <param name="FontSize">The font size its style gives.</param>
-/// <param name="Fill">The colour of the label scale, or <c>null</c> when it is not a paint the writer accepts.</param>
-/// <param name="StyleClass">The <c>stm-style-N</c> class of the rule that stands in for its <c>style</c> attribute, or <c>null</c>.</param>
-internal sealed record TreemapText(string Text, double Y, double FontSize, string? Fill, string? StyleClass);
+internal sealed class TreemapText(string text, double y, double fontSize, string? fill, string? styleClass)
+{
+	/// <summary>The drawn text, which may be cut short with <c>...</c>.</summary>
+	public string Text { get; } = text;
+
+	/// <summary>The <c>y</c> of the text in its group.</summary>
+	public double Y { get; } = y;
+
+	/// <summary>The font size its style gives.</summary>
+	public double FontSize { get; } = fontSize;
+
+	/// <summary>The colour of the label scale, or <c>null</c> when it is not a paint the writer accepts.</summary>
+	public string? Fill { get; } = fill;
+
+	/// <summary>The <c>stm-style-N</c> class of the rule that stands in for its <c>style</c> attribute, or <c>null</c>.</summary>
+	public string? StyleClass { get; } = styleClass;
+}
 
 /// <summary>A <c>g.treemapSection</c>: a node with children.</summary>
-/// <param name="Node">The document's node, or <c>null</c> for the root.</param>
-/// <param name="Index">The section's place among the sections, which its class and clip id carry.</param>
-/// <param name="Box">The rectangle, in the treemap group's space.</param>
-/// <param name="Fill">The fill of the colour scale, or <c>null</c> when it has none the writer accepts.</param>
-/// <param name="Stroke">The stroke of the peer colour scale, or <c>null</c> when it has none the writer accepts.</param>
-/// <param name="RectClass">The class of the rule of its classDef styles, or <c>null</c>.</param>
-/// <param name="Label">The label, or <c>null</c> for the root, which mermaid.js hides.</param>
-/// <param name="Value">The value's text, or <c>null</c> without <c>showValues</c> or for the root.</param>
-internal sealed record TreemapSectionDrawing(
-	TreemapNode? Node,
-	int Index,
-	TreemapBox Box,
-	string? Fill,
-	string? Stroke,
-	string? RectClass,
-	TreemapText? Label,
-	TreemapText? Value);
+internal sealed class TreemapSectionDrawing(
+	TreemapNode? node,
+	int index,
+	TreemapBox box,
+	string? fill,
+	string? stroke,
+	string? rectClass,
+	TreemapText? label,
+	TreemapText? value)
+{
+	/// <summary>The document's node, or <c>null</c> for the root.</summary>
+	public TreemapNode? Node { get; } = node;
+
+	/// <summary>The section's place among the sections, which its class and clip id carry.</summary>
+	public int Index { get; } = index;
+
+	/// <summary>The rectangle, in the treemap group's space.</summary>
+	public TreemapBox Box { get; } = box;
+
+	/// <summary>The fill of the colour scale, or <c>null</c> when it has none the writer accepts.</summary>
+	public string? Fill { get; } = fill;
+
+	/// <summary>The stroke of the peer colour scale, or <c>null</c> when it has none the writer accepts.</summary>
+	public string? Stroke { get; } = stroke;
+
+	/// <summary>The class of the rule of its classDef styles, or <c>null</c>.</summary>
+	public string? RectClass { get; } = rectClass;
+
+	/// <summary>The label, or <c>null</c> for the root, which mermaid.js hides.</summary>
+	public TreemapText? Label { get; } = label;
+
+	/// <summary>The value's text, or <c>null</c> without <c>showValues</c> or for the root.</summary>
+	public TreemapText? Value { get; } = value;
+}
 
 /// <summary>A <c>g.treemapLeafGroup</c>: a node without children.</summary>
-/// <param name="Node">The document's node, or <c>null</c> for a root without children.</param>
-/// <param name="Index">The leaf's place among the leaves, which its class and clip id carry.</param>
-/// <param name="GroupClass">The group's <c>class</c>, with mermaid.js's <c>x</c> after the class name.</param>
-/// <param name="Box">The rectangle, in the treemap group's space.</param>
-/// <param name="Fill">The fill and stroke of the colour scale for the parent, or <c>null</c> when the writer refuses it.</param>
-/// <param name="RectClass">The class of the rule of its classDef styles, or <c>null</c>.</param>
-/// <param name="Label">The label, or <c>null</c> when mermaid.js hides it. The extractor still finds it by its text.</param>
-/// <param name="Value">The value, or <c>null</c> when it is hidden or <c>showValues</c> is off.</param>
-internal sealed record TreemapLeafDrawing(
-	TreemapNode? Node,
-	int Index,
-	string GroupClass,
-	TreemapBox Box,
-	string? Fill,
-	string? RectClass,
-	TreemapText? Label,
-	TreemapText? Value);
+internal sealed class TreemapLeafDrawing(
+	TreemapNode? node,
+	int index,
+	string groupClass,
+	TreemapBox box,
+	string? fill,
+	string? rectClass,
+	TreemapText? label,
+	TreemapText? value)
+{
+	/// <summary>The document's node, or <c>null</c> for a root without children.</summary>
+	public TreemapNode? Node { get; } = node;
+
+	/// <summary>The leaf's place among the leaves, which its class and clip id carry.</summary>
+	public int Index { get; } = index;
+
+	/// <summary>The group's <c>class</c>, with mermaid.js's <c>x</c> after the class name.</summary>
+	public string GroupClass { get; } = groupClass;
+
+	/// <summary>The rectangle, in the treemap group's space.</summary>
+	public TreemapBox Box { get; } = box;
+
+	/// <summary>The fill and stroke of the colour scale for the parent, or <c>null</c> when the writer refuses it.</summary>
+	public string? Fill { get; } = fill;
+
+	/// <summary>The class of the rule of its classDef styles, or <c>null</c>.</summary>
+	public string? RectClass { get; } = rectClass;
+
+	/// <summary>The label, or <c>null</c> when mermaid.js hides it. The extractor still finds it by its text.</summary>
+	public TreemapText? Label { get; } = label;
+
+	/// <summary>The value, or <c>null</c> when it is hidden or <c>showValues</c> is off.</summary>
+	public TreemapText? Value { get; } = value;
+}

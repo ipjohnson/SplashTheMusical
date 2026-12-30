@@ -16,10 +16,10 @@ pele nested-tb edge 1 sides 2 0 194,40v 194,107v 194,151v 194,x40706d999999999av
 pele nested-tb edge 2 sides 2 0 194,40v 194,58v 314,58v 314,107v 314,151v 314,263v
 pele nested-tb edge 3 sides 2 0 194,40v 194,58v 439,58v 439,107v 439,151v 439,171v 439,215v 439,235v
 pele nested-tb edge 4 sides 2 0 194,40v 194,58v 501,58v 501,107v 501,151v 501,171v 501,215v 501,235v 501,279v 501,329v
-pele nested-tb edge 5 sides 2 0 194,40v 194,58v 97,58v 97,107v 97,425v 97,525v 97,555v 97,605v 97,635v 97,660v 188.5,660v 188.5,685v
+pele nested-tb edge 5 sides 2 0 194,40v 194,58v 97,58v 97,107v 97,425v 97,525v 97,555v 97,605v 97,635v 97,660v 187.5,660v 187.5,685v
 pele nested-tb edge 6 sides 0 2 211.5,685v 211.5,635v 211.5,605v 211.5,580v 302,580v 302,555v label 211.5 620
 pele nested-tb edge 7 sides 2 0 326,555v 326,580v x4076b26666666666,580v x4076b26666666666,605v
-pele nested-tb edge 8 sides 2 0 x4076b26666666666,635v x4076b26666666666,660v 234.5,660v 234.5,685v
+pele nested-tb edge 8 sides 2 0 x4076b26666666666,635v x4076b26666666666,660v 235.5,660v 235.5,685v
 pele nested-tb edge 9 sides 1 1 x4078c73333333333,612.5h x407a673333333333,612.5h x407a673333333333,627.5v x4078c73333333333,627.5h label x407bd19999999999 620
 pele nested-tb edge 10 sides 2 0 468.125,40v 468.125,82v 344.5,82v 344.5,107v
 pele nested-tb edge 11 sides 2 0 439,279v 439,329v
@@ -42,10 +42,10 @@ pele nested-bt edge 1 sides 0 2 194,675v 194,608v 194,588v 194,x407dc26666666666
 pele nested-bt edge 2 sides 0 2 194,675v 194,657v 314,657v 314,608v 314,588v 314,476v
 pele nested-bt edge 3 sides 0 2 194,675v 194,657v 439,657v 439,608v 439,588v 439,568v 439,548v 439,528v
 pele nested-bt edge 4 sides 0 2 194,675v 194,657v 501,657v 501,608v 501,588v 501,568v 501,548v 501,528v 501,484v 501,434v
-pele nested-bt edge 5 sides 0 2 194,675v 194,657v 97,657v 97,608v 97,290v 97,190v 97,160v 97,110v 97,80v 97,55v 188.5,55v 188.5,30v
+pele nested-bt edge 5 sides 0 2 194,675v 194,657v 97,657v 97,608v 97,290v 97,190v 97,160v 97,110v 97,80v 97,55v 187.5,55v 187.5,30v
 pele nested-bt edge 6 sides 2 0 211.5,30v 211.5,80v 211.5,110v 211.5,135v 302,135v 302,160v label 211.5 95
 pele nested-bt edge 7 sides 0 2 326,160v 326,135v x4076b26666666666,135v x4076b26666666666,110v
-pele nested-bt edge 8 sides 0 2 x4076b26666666666,80v x4076b26666666666,55v 234.5,55v 234.5,30v
+pele nested-bt edge 8 sides 0 2 x4076b26666666666,80v x4076b26666666666,55v 235.5,55v 235.5,30v
 pele nested-bt edge 9 sides 1 1 x4078c73333333333,87.5h x407a673333333333,87.5h x407a673333333333,102.5v x4078c73333333333,102.5h label x407bd19999999999 95
 pele nested-bt edge 10 sides 0 2 468.125,675v 468.125,633v 344.5,633v 344.5,608v
 pele nested-bt edge 11 sides 0 2 439,484v 439,434v
@@ -57,9 +57,9 @@ pele nested-lr node 2 515.5 x406464cccccccccd
 pele nested-lr node 3 515.5 x406e69999999999a
 pele nested-lr node 4 455.5 x407764cccccccccc
 pele nested-lr node 5 575.5 x40793ccccccccccc
-pele nested-lr node 6 x4090706666666666 x4066d4cccccccccd
+pele nested-lr node 6 x4090706666666666 x406734cccccccccd
 pele nested-lr node 7 815.5 x406e69999999999a
-pele nested-lr node 8 x408d2e6666666666 x406674cccccccccd
+pele nested-lr node 8 x408d2e6666666666 x406614cccccccccd
 pele nested-lr node 9 265.5 x40720a6666666666
 pele nested-lr group 0 515.5 x40720a6666666666 330 x407714cccccccccc title 515.5 126
 pele nested-lr group 1 515.5 x4077cccccccccccc 250 145 title 515.5 x4074a4cccccccccc
@@ -67,14 +67,14 @@ pele nested-lr edge 0 sides 1 3 300.5,194.5625h 325.5,194.5625h 325.5,15h 485.5,
 pele nested-lr edge 1 sides 1 3 300.5,194.5625h 325.5,194.5625h 325.5,x406464cccccccccch 350.5,x406464cccccccccdh 370.5,x406464cccccccccdh 475.5,x406464cccccccccdh
 pele nested-lr edge 2 sides 1 3 300.5,194.5625h 325.5,194.5625h 325.5,x406e69999999999ah 350.5,x406e69999999999ah 370.5,x406e69999999999ah 485.5,x406e69999999999ah
 pele nested-lr edge 3 sides 1 3 300.5,194.5625h 325.5,194.5625h 325.5,x407764cccccccccch 350.5,x407764cccccccccch 370.5,x407764cccccccccch 390.5,x407764cccccccccch 410.5,x407764cccccccccch 430.5,x407764cccccccccch
-pele nested-lr edge 4 sides 1 3 300.5,194.5625h 325.5,194.5625h 325.5,x407b14cccccccccch 350.5,x407b14cccccccccch 370.5,x407b14cccccccccch 390.5,x407b14cccccccccch 410.5,x407b14cccccccccch 430.5,x407b14cccccccccch 480.5,x407b14cccccccccch 505.5,x407b14cccccccccch 505.5,x40793ccccccccccch 530.5,x40793ccccccccccch
-pele nested-lr edge 5 sides 1 3 300.5,194.5625h 325.5,194.5625h 325.5,67h 350.5,67h 680.5,67h 780.5,67h 850.5,67h 900.5,67h x408e38cccccccccd,67h x408f00cccccccccd,67h x408f00cccccccccd,x406674cccccccccdh x408fc8cccccccccc,x406674cccccccccdh
-pele nested-lr edge 6 sides 3 1 x408fc8cccccccccc,x406734cccccccccdh x408f00cccccccccd,x406734cccccccccdh x408f00cccccccccd,x40726a6666666666h x408e38cccccccccd,x40726a6666666666h 900.5,x40726a6666666666h 875.5,x40726a6666666666h 875.5,x406ec9999999999ah 850.5,x406ec9999999999ah label x408d2e6666666666 x40726a6666666666
-pele nested-lr edge 7 sides 1 3 850.5,x406e09999999999ah 875.5,x406e09999999999ah 875.5,x406674cccccccccdh 900.5,x406674cccccccccdh
-pele nested-lr edge 8 sides 1 3 x408e38cccccccccc,x406674cccccccccdh x408fc8cccccccccc,x406674cccccccccdh
-pele nested-lr edge 9 sides 2 2 x408ca93333333333,x406854cccccccccdv x408ca93333333333,x406b94cccccccccdv x408db39999999999,x406b94cccccccccdh x408db39999999999,x406854cccccccccdv label x408d2e6666666666 x406d64cccccccccd
+pele nested-lr edge 4 sides 1 3 300.5,194.5625h 325.5,194.5625h 325.5,x407b14cccccccccch 350.5,x407b14cccccccccch 370.5,x407b14cccccccccch 390.5,x407b14cccccccccch 410.5,x407b14cccccccccch 430.5,x407b14cccccccccch 480.5,x407b14cccccccccch 505.5,x407b14cccccccccch 505.5,x4079fccccccccccch 530.5,x4079fccccccccccch
+pele nested-lr edge 5 sides 1 3 300.5,194.5625h 325.5,194.5625h 325.5,67h 350.5,67h 680.5,67h 780.5,67h 850.5,67h 900.5,67h x408e38cccccccccd,67h x408f00cccccccccd,67h x408f00cccccccccd,x406614cccccccccdh x408fc8cccccccccc,x406614cccccccccdh
+pele nested-lr edge 6 sides 3 1 x408fc8cccccccccc,x406854cccccccccdh x408f00cccccccccd,x406854cccccccccdh x408f00cccccccccd,x40723a6666666666h x408e38cccccccccd,x40723a6666666666h 900.5,x40723a6666666666h 875.5,x40723a6666666666h 875.5,x406f89999999999ah 850.5,x406f89999999999ah label x408d2e6666666666 x40723a6666666666
+pele nested-lr edge 7 sides 1 3 850.5,x406d49999999999ah 875.5,x406d49999999999ah 875.5,x406614cccccccccdh 900.5,x406614cccccccccdh
+pele nested-lr edge 8 sides 1 3 x408e38cccccccccc,x406614cccccccccdh x408fc8cccccccccc,x406614cccccccccdh
+pele nested-lr edge 9 sides 2 2 x408ca93333333333,x4067f4cccccccccdv x408ca93333333333,x406b34cccccccccdv x408db39999999999,x406b34cccccccccdh x408db39999999999,x4067f4cccccccccdv label x408d2e6666666666 x406d04cccccccccd
 pele nested-lr edge 10 sides 1 3 300.5,x40720a6666666666h 350.5,x40720a6666666666h
-pele nested-lr edge 11 sides 1 3 480.5,x407764cccccccccch 505.5,x407764cccccccccch 505.5,x40793ccccccccccch 530.5,x40793ccccccccccch
+pele nested-lr edge 11 sides 1 3 480.5,x407764cccccccccch 505.5,x407764cccccccccch 505.5,x40787ccccccccccch 530.5,x40787ccccccccccch
 pele nested-lr edge 12 sides 1 3 545.5,x406e69999999999ah 660.5,x406e69999999999ah 680.5,x406e69999999999ah 780.5,x406e69999999999ah
 pele nested-rl size x4090fc6666666666 x407d94cccccccccc
 pele nested-rl node 0 x408d46cccccccccc 194.5625
@@ -83,9 +83,9 @@ pele nested-rl node 2 x4081dccccccccccc x406464cccccccccd
 pele nested-rl node 3 x4081dccccccccccc x406e69999999999a
 pele nested-rl node 4 x4083bccccccccccc x407764cccccccccc
 pele nested-rl node 5 x407ff99999999998 x40793ccccccccccc
-pele nested-rl node 6 35 x4066d4cccccccccd
+pele nested-rl node 6 35 x406734cccccccccd
 pele nested-rl node 7 x4070f99999999998 x406e69999999999a
-pele nested-rl node 8 x4063299999999998 x406674cccccccccd
+pele nested-rl node 8 x4063299999999998 x406614cccccccccd
 pele nested-rl node 9 x4089accccccccccc x40720a6666666666
 pele nested-rl group 0 x4081dccccccccccc x40720a6666666666 330 x407714cccccccccc title x4081dccccccccccc 126
 pele nested-rl group 1 x4081dccccccccccc x4077cccccccccccc 250 145 title x4081dccccccccccc x4074a4cccccccccc
@@ -93,14 +93,14 @@ pele nested-rl edge 0 sides 3 1 x408894cccccccccc,194.5625h x4087cccccccccccc,19
 pele nested-rl edge 1 sides 3 1 x408894cccccccccc,194.5625h x4087cccccccccccc,194.5625h x4087cccccccccccc,x406464cccccccccch x408704cccccccccc,x406464cccccccccdh x408664cccccccccc,x406464cccccccccdh x40831ccccccccccc,x406464cccccccccdh
 pele nested-rl edge 2 sides 3 1 x408894cccccccccc,194.5625h x4087cccccccccccc,194.5625h x4087cccccccccccc,x406e69999999999ah x408704cccccccccc,x406e69999999999ah x408664cccccccccc,x406e69999999999ah x4082cccccccccccc,x406e69999999999ah
 pele nested-rl edge 3 sides 3 1 x408894cccccccccc,194.5625h x4087cccccccccccc,194.5625h x4087cccccccccccc,x407764cccccccccch x408704cccccccccc,x407764cccccccccch x408664cccccccccc,x407764cccccccccch x4085c4cccccccccc,x407764cccccccccch x408524cccccccccc,x407764cccccccccch x408484cccccccccc,x407764cccccccccch
-pele nested-rl edge 4 sides 3 1 x408894cccccccccc,194.5625h x4087cccccccccccc,194.5625h x4087cccccccccccc,x407b14cccccccccch x408704cccccccccc,x407b14cccccccccch x408664cccccccccc,x407b14cccccccccch x4085c4cccccccccc,x407b14cccccccccch x408524cccccccccc,x407b14cccccccccch x408484cccccccccc,x407b14cccccccccch x4082f4cccccccccc,x407b14cccccccccch x40822ccccccccccc,x407b14cccccccccch x40822ccccccccccc,x40793ccccccccccch x408164cccccccccc,x40793ccccccccccch
-pele nested-rl edge 5 sides 3 1 x408894cccccccccc,194.5625h x4087cccccccccccc,194.5625h x4087cccccccccccc,67h x408704cccccccccc,67h x4079699999999998,67h x4073299999999998,67h x406d933333333330,67h x4067533333333330,67h x405dfffffffffff8,67h x4057bffffffffff8,67h x4057bffffffffff8,x406674cccccccccdh 70,x406674cccccccccdh
-pele nested-rl edge 6 sides 1 3 70,x406734cccccccccdh x4057bffffffffff8,x406734cccccccccdh x4057bffffffffff8,x40726a6666666666h x405dfffffffffff8,x40726a6666666666h x4067533333333330,x40726a6666666666h x406a733333333330,x40726a6666666666h x406a733333333330,x406ec9999999999ah x406d933333333330,x406ec9999999999ah label x4063299999999998 x40726a6666666666
-pele nested-rl edge 7 sides 3 1 x406d933333333330,x406e09999999999ah x406a733333333330,x406e09999999999ah x406a733333333330,x406674cccccccccdh x4067533333333330,x406674cccccccccdh
-pele nested-rl edge 8 sides 3 1 120,x406674cccccccccdh 70,x406674cccccccccdh
-pele nested-rl edge 9 sides 2 2 x406114cccccccccb,x406854cccccccccdv x406114cccccccccb,x406b94cccccccccdv x40653e6666666665,x406b94cccccccccdh x40653e6666666665,x406854cccccccccdv label x4063299999999998 x406d64cccccccccd
+pele nested-rl edge 4 sides 3 1 x408894cccccccccc,194.5625h x4087cccccccccccc,194.5625h x4087cccccccccccc,x407b14cccccccccch x408704cccccccccc,x407b14cccccccccch x408664cccccccccc,x407b14cccccccccch x4085c4cccccccccc,x407b14cccccccccch x408524cccccccccc,x407b14cccccccccch x408484cccccccccc,x407b14cccccccccch x4082f4cccccccccc,x407b14cccccccccch x40822ccccccccccc,x407b14cccccccccch x40822ccccccccccc,x4079fccccccccccch x408164cccccccccc,x4079fccccccccccch
+pele nested-rl edge 5 sides 3 1 x408894cccccccccc,194.5625h x4087cccccccccccc,194.5625h x4087cccccccccccc,67h x408704cccccccccc,67h x4079699999999998,67h x4073299999999998,67h x406d933333333330,67h x4067533333333330,67h x405dfffffffffff8,67h x4057bffffffffff8,67h x4057bffffffffff8,x406614cccccccccdh 70,x406614cccccccccdh
+pele nested-rl edge 6 sides 1 3 70,x406854cccccccccdh x4057bffffffffff8,x406854cccccccccdh x4057bffffffffff8,x40723a6666666666h x405dfffffffffff8,x40723a6666666666h x4067533333333330,x40723a6666666666h x406a733333333330,x40723a6666666666h x406a733333333330,x406f89999999999ah x406d933333333330,x406f89999999999ah label x4063299999999998 x40723a6666666666
+pele nested-rl edge 7 sides 3 1 x406d933333333330,x406d49999999999ah x406a733333333330,x406d49999999999ah x406a733333333330,x406614cccccccccdh x4067533333333330,x406614cccccccccdh
+pele nested-rl edge 8 sides 3 1 120,x406614cccccccccdh 70,x406614cccccccccdh
+pele nested-rl edge 9 sides 2 2 x406114cccccccccb,x4067f4cccccccccdv x406114cccccccccb,x406b34cccccccccdv x40653e6666666665,x406b34cccccccccdh x40653e6666666665,x4067f4cccccccccdv label x4063299999999998 x406d04cccccccccd
 pele nested-rl edge 10 sides 3 1 x408894cccccccccc,x40720a6666666666h x408704cccccccccc,x40720a6666666666h
-pele nested-rl edge 11 sides 3 1 x4082f4cccccccccc,x407764cccccccccch x40822ccccccccccc,x407764cccccccccch x40822ccccccccccc,x40793ccccccccccch x408164cccccccccc,x40793ccccccccccch
+pele nested-rl edge 11 sides 3 1 x4082f4cccccccccc,x407764cccccccccch x40822ccccccccccc,x407764cccccccccch x40822ccccccccccc,x40787ccccccccccch x408164cccccccccc,x40787ccccccccccch
 pele nested-rl edge 12 sides 3 1 x4080eccccccccccc,x406e69999999999ah x407aa99999999998,x406e69999999999ah x4079699999999998,x406e69999999999ah x4073299999999998,x406e69999999999ah
 pele levels-tb size 602.875 755
 pele levels-tb node 0 271.875 20
@@ -120,10 +120,10 @@ pele levels-tb edge 1 sides 2 0 211.875,40v 211.875,107v 211.875,117v 211.875,16
 pele levels-tb edge 2 sides 2 0 211.875,40v 211.875,58v 331.875,58v 331.875,107v 331.875,117v 331.875,161v 331.875,283v
 pele levels-tb edge 3 sides 2 0 211.875,40v 211.875,58v 466.875,58v 466.875,107v 466.875,117v 466.875,161v 466.875,181v 466.875,191v 466.875,235v 466.875,255v
 pele levels-tb edge 4 sides 2 0 211.875,40v 211.875,82v 528.875,82v 528.875,107v 528.875,117v 528.875,161v 528.875,181v 528.875,191v 528.875,235v 528.875,255v 528.875,299v 528.875,349v
-pele levels-tb edge 5 sides 2 0 211.875,40v 211.875,58v 104.875,58v 104.875,107v 104.875,465v 104.875,565v 104.875,595v 104.875,645v 104.875,675v 104.875,700v 201.375,700v 201.375,725v
+pele levels-tb edge 5 sides 2 0 211.875,40v 211.875,58v 104.875,58v 104.875,107v 104.875,465v 104.875,565v 104.875,595v 104.875,645v 104.875,675v 104.875,700v 200.375,700v 200.375,725v
 pele levels-tb edge 6 sides 0 2 224.375,725v 224.375,675v 224.375,645v 224.375,620v 319.875,620v 319.875,595v label 224.375 660
 pele levels-tb edge 7 sides 2 0 343.875,595v 343.875,620v x4077d06666666666,620v x4077d06666666666,645v
-pele levels-tb edge 8 sides 2 0 x4077d06666666666,675v x4077d06666666666,700v 247.375,700v 247.375,725v
+pele levels-tb edge 8 sides 2 0 x4077d06666666666,675v x4077d06666666666,700v 248.375,700v 248.375,725v
 pele levels-tb edge 9 sides 1 1 x4079e53333333333,652.5h x407b853333333333,652.5h x407b853333333333,667.5v x4079e53333333333,667.5h label x407cef9999999999 660
 pele levels-tb edge 10 sides 2 0 507.5,40v 507.5,58v 552.875,58v 552.875,107v
 pele levels-tb edge 11 sides 2 0 466.875,299v 466.875,349v
@@ -135,7 +135,7 @@ pele levels-lr node 2 552.5 x4065a4cccccccccd
 pele levels-lr node 3 552.5 x406fa9999999999a
 pele levels-lr node 4 492.5 x4078a4cccccccccc
 pele levels-lr node 5 612.5 x407a7ccccccccccc
-pele levels-lr node 6 x4091546666666666 x406614cccccccccd
+pele levels-lr node 6 x4091546666666666 x4065d4cccccccccd
 pele levels-lr node 7 872.5 x406fa9999999999a
 pele levels-lr node 8 x408ef66666666666 x4071e4cccccccccd
 pele levels-lr node 9 265.5 x40779f9999999999
@@ -145,14 +145,14 @@ pele levels-lr edge 0 sides 1 3 300.5,x406aa73333333334h 318.5,x406aa73333333334
 pele levels-lr edge 1 sides 1 3 300.5,x406aa73333333334h 318.5,x406aa73333333334h 318.5,x4065a4cccccccccdh 367.5,x4065a4cccccccccdh 377.5,x4065a4cccccccccdh 397.5,x4065a4cccccccccdh 512.5,x4065a4cccccccccdh
 pele levels-lr edge 2 sides 1 3 300.5,x406aa73333333334h 318.5,x406aa73333333334h 318.5,x406fa9999999999ah 367.5,x406fa9999999999ah 377.5,x406fa9999999999ah 397.5,x406fa9999999999ah 522.5,x406fa9999999999ah
 pele levels-lr edge 3 sides 1 3 300.5,x406aa73333333334h 342.5,x406aa73333333334h 342.5,x4078a4cccccccccch 367.5,x4078a4cccccccccch 377.5,x4078a4cccccccccch 397.5,x4078a4cccccccccch 417.5,x4078a4cccccccccch 427.5,x4078a4cccccccccch 447.5,x4078a4cccccccccch 467.5,x4078a4cccccccccch
-pele levels-lr edge 4 sides 1 3 300.5,x406aa73333333334h 342.5,x406aa73333333334h 342.5,x407c54cccccccccch 367.5,x407c54cccccccccch 377.5,x407c54cccccccccch 397.5,x407c54cccccccccch 417.5,x407c54cccccccccch 427.5,x407c54cccccccccch 447.5,x407c54cccccccccch 467.5,x407c54cccccccccch 517.5,x407c54cccccccccch 542.5,x407c54cccccccccch 542.5,x407a7ccccccccccch 567.5,x407a7ccccccccccch
-pele levels-lr edge 5 sides 1 3 300.5,x406aa73333333334h 318.5,x406aa73333333334h 318.5,67h 367.5,67h 737.5,67h 837.5,67h 907.5,67h 957.5,67h x4090006666666666,67h x4090646666666666,67h x4090646666666666,x4065b4cccccccccdh x4090c86666666666,x4065b4cccccccccdh
-pele levels-lr edge 6 sides 3 1 x4090c86666666666,x406614cccccccccdh x4090006666666666,x406614cccccccccdh 957.5,x406614cccccccccdh 932.5,x406614cccccccccdh 932.5,x406f49999999999ah 907.5,x406f49999999999ah label x408ef66666666666 x406614cccccccccd
-pele levels-lr edge 7 sides 1 3 907.5,x407004cccccccccdh 932.5,x407004cccccccccdh 932.5,x4071e4cccccccccdh 957.5,x4071e4cccccccccdh
-pele levels-lr edge 8 sides 1 3 x4090006666666666,x4071e4cccccccccdh x4090646666666666,x4071e4cccccccccdh x4090646666666666,x406674cccccccccdh x4090c86666666666,x406674cccccccccdh
+pele levels-lr edge 4 sides 1 3 300.5,x406aa73333333334h 342.5,x406aa73333333334h 342.5,x407c54cccccccccch 367.5,x407c54cccccccccch 377.5,x407c54cccccccccch 397.5,x407c54cccccccccch 417.5,x407c54cccccccccch 427.5,x407c54cccccccccch 447.5,x407c54cccccccccch 467.5,x407c54cccccccccch 517.5,x407c54cccccccccch 542.5,x407c54cccccccccch 542.5,x407b3ccccccccccch 567.5,x407b3ccccccccccch
+pele levels-lr edge 5 sides 1 3 300.5,x406aa73333333334h 318.5,x406aa73333333334h 318.5,67h 367.5,67h 737.5,67h 837.5,67h 907.5,67h 957.5,67h x4090006666666666,67h x4090646666666666,67h x4090646666666666,x4064b4cccccccccdh x4090c86666666666,x4064b4cccccccccdh
+pele levels-lr edge 6 sides 3 1 x4090c86666666666,x4065d4cccccccccdh x4090006666666666,x4065d4cccccccccdh 957.5,x4065d4cccccccccdh 932.5,x4065d4cccccccccdh 932.5,x406e89999999999ah 907.5,x406e89999999999ah label x408ef66666666666 x4065d4cccccccccd
+pele levels-lr edge 7 sides 1 3 907.5,x407064cccccccccdh 932.5,x407064cccccccccdh 932.5,x4071e4cccccccccdh 957.5,x4071e4cccccccccdh
+pele levels-lr edge 8 sides 1 3 x4090006666666666,x4071e4cccccccccdh x4090646666666666,x4071e4cccccccccdh x4090646666666666,x4066f4cccccccccdh x4090c86666666666,x4066f4cccccccccdh
 pele levels-lr edge 9 sides 2 2 x408e713333333333,x4072d4cccccccccdv x408e713333333333,x407474cccccccccdv x408f7b9999999999,x407474cccccccccdh x408f7b9999999999,x4072d4cccccccccdv label x408ef66666666666 x40755ccccccccccd
 pele levels-lr edge 10 sides 1 3 300.5,x40779f9999999999h 318.5,x40779f9999999999h 318.5,x407dd4cccccccccch 367.5,x407dd4cccccccccch
-pele levels-lr edge 11 sides 1 3 517.5,x4078a4cccccccccch 542.5,x4078a4cccccccccch 542.5,x407a7ccccccccccch 567.5,x407a7ccccccccccch
+pele levels-lr edge 11 sides 1 3 517.5,x4078a4cccccccccch 542.5,x4078a4cccccccccch 542.5,x4079bccccccccccch 567.5,x4079bccccccccccch
 pele levels-lr edge 12 sides 1 3 582.5,x406fa9999999999ah 707.5,x406fa9999999999ah 727.5,x406fa9999999999ah 737.5,x406fa9999999999ah 837.5,x406fa9999999999ah
 pele stairs size 550 910
 pele stairs node 0 275 55
@@ -198,9 +198,9 @@ pele tree edge 6 sides 2 0 311,130v 311,148v 500,148v 500,197v
 pele tree edge 7 sides 2 0 740.5,130v 740.5,148v 650,148v 650,197v
 pele tree edge 8 sides 2 0 764.5,130v 764.5,148v 855,148v 855,197v
 pele parts size 1000 351
-pele parts node 0 365 20
-pele parts node 1 365 110
-pele parts node 2 665 20
+pele parts node 0 365.75 20
+pele parts node 1 365.75 110
+pele parts node 2 x4084d33333333333 20
 pele parts node 3 665.75 110
 pele parts node 4 425 200
 pele parts node 5 50 331
@@ -211,22 +211,22 @@ pele parts node 9 650 331
 pele parts node 10 800 331
 pele parts node 11 906.5 200
 pele parts node 12 950 331
-pele parts node 13 515 20
-pele parts node 14 515 110
-pele parts node 15 x40891ecccccccccd 20
-pele parts edge 0 sides 2 0 365,40v 365,90v
+pele parts node 13 515.75 20
+pele parts node 14 515.75 110
+pele parts node 15 805.25 20
+pele parts edge 0 sides 2 0 365.75,40v 365.75,90v
 pele parts edge 1 sides 2 0 665.75,40v 665.75,90v
 pele parts edge 2 sides 2 0 653.75,130v 653.75,155v 425,155v 425,180v
-pele parts edge 3 sides 2 0 395,220v 395,238v 50,238v 50,311v
-pele parts edge 4 sides 2 0 407,220v 407,262v 200,262v 200,311v
-pele parts edge 5 sides 2 0 419,220v 419,286v 350,286v 350,311v
-pele parts edge 6 sides 2 0 431,220v 431,286v 500,286v 500,311v
-pele parts edge 7 sides 2 0 443,220v 443,262v 650,262v 650,311v
-pele parts edge 8 sides 2 0 455,220v 455,238v 800,238v 800,311v
+pele parts edge 3 sides 2 0 381,220v 381,238v 50,238v 50,311v
+pele parts edge 4 sides 2 0 x4078e9999999999a,220v x4078e9999999999a,262v 200,262v 200,311v
+pele parts edge 5 sides 2 0 x407a033333333333,220v x407a033333333334,286v 350,286v 350,311v
+pele parts edge 6 sides 2 0 x407b1ccccccccccd,220v x407b1ccccccccccc,286v 500,286v 500,311v
+pele parts edge 7 sides 2 0 x407c366666666666,220v x407c366666666666,262v 650,262v 650,311v
+pele parts edge 8 sides 2 0 469,220v 469,238v 800,238v 800,311v
 pele parts edge 9 sides 2 0 677.75,130v 677.75,155v 906.5,155v 906.5,180v
 pele parts edge 10 sides 2 0 906.5,220v 906.5,238v 938,238v 938,311v
 pele parts edge 11 sides 2 0 689.75,40v 689.75,65v 993.5,65v 993.5,90v 993.5,130v 993.5,180v 993.5,220v 993.5,238v 962,238v 962,311v
-pele parts edge 12 sides 2 0 515,40v 515,90v
+pele parts edge 12 sides 2 0 515.75,40v 515.75,90v
 pele ends-tb size 290 346
 pele ends-tb node 0 145 30
 pele ends-tb node 1 60 182

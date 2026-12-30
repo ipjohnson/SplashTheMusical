@@ -62,7 +62,8 @@ internal static class RailroadLayoutStep
 			var (drawing, height, width) = builder.Rule(document.Rules[i], y);
 			var boxes = 0;
 			Own(drawing.Definition, ids[i].Boxes, ref boxes);
-			rules.Add(drawing with { Owner = ids[i].Id });
+			drawing.Owner = ids[i].Id;
+			rules.Add(drawing);
 			y += height + options.VerticalSeparation;
 			maxWidth = Math.Max(maxWidth, width);
 		}

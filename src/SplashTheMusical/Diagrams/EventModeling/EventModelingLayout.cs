@@ -41,30 +41,80 @@ public sealed class EventModelingLayout : DiagramLayout
 }
 
 /// <summary>A lane's <c>g.em-swimlane</c>: a <c>rect</c> from <see cref="Y"/>, <see cref="Height"/> high, and its bold label.</summary>
-internal sealed record EventModelingLaneDrawing(int Index, string Label, double Y, double Height);
+internal sealed class EventModelingLaneDrawing(int index, string label, double y, double height)
+{
+	public int Index { get; } = index;
+
+	public string Label { get; } = label;
+
+	public double Y { get; } = y;
+
+	public double Height { get; } = height;
+}
 
 /// <summary>
 /// A frame's <c>g.em-box</c>: a <c>rect</c> at <see cref="X"/> and <see cref="Y"/> with the entity type's colours, and
 /// the lines of its HTML text as SVG text.
 /// </summary>
-/// <param name="Index">The frame's index in <see cref="EventModelingDocument.Frames"/>.</param>
-/// <param name="Name">The frame's name, its animation id.</param>
-internal sealed record EventModelingBoxDrawing(
-	int Index,
-	string Name,
-	double X,
-	double Y,
-	double Width,
-	double Height,
-	string? Fill,
-	string? Stroke,
-	IReadOnlyList<EventModelingTextLine> Lines);
+internal sealed class EventModelingBoxDrawing(
+	int index,
+	string name,
+	double x,
+	double y,
+	double width,
+	double height,
+	string? fill,
+	string? stroke,
+	IReadOnlyList<EventModelingTextLine> lines)
+{
+	/// <summary>The frame's index in <see cref="EventModelingDocument.Frames"/>.</summary>
+	public int Index { get; } = index;
+
+	/// <summary>The frame's name, its animation id.</summary>
+	public string Name { get; } = name;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public string? Fill { get; } = fill;
+
+	public string? Stroke { get; } = stroke;
+
+	public IReadOnlyList<EventModelingTextLine> Lines { get; } = lines;
+}
 
 /// <summary>
 /// A line of a box's text: the bold name, centred on <see cref="X"/>, or a line of the data, starting at
 /// <see cref="X"/>. <see cref="Y"/> is the alphabetic baseline.
 /// </summary>
-internal readonly record struct EventModelingTextLine(string Text, double X, double Y, bool Bold);
+internal readonly struct EventModelingTextLine(string text, double x, double y, bool bold)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public bool Bold { get; } = bold;
+}
 
 /// <summary>A relation's <c>path.em-relation</c>, a line from the source box to the target box, by the frames' indexes.</summary>
-internal readonly record struct EventModelingRelationDrawing(int Source, int Target, double X1, double Y1, double X2, double Y2);
+internal readonly struct EventModelingRelationDrawing(int source, int target, double x1, double y1, double x2, double y2)
+{
+	public int Source { get; } = source;
+
+	public int Target { get; } = target;
+
+	public double X1 { get; } = x1;
+
+	public double Y1 { get; } = y1;
+
+	public double X2 { get; } = x2;
+
+	public double Y2 { get; } = y2;
+}

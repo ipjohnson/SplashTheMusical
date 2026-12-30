@@ -14,7 +14,14 @@ internal static class RailroadAnimation
 	private static ScopeWords Words => new("box", "link", "rule or box");
 
 	/// <summary>A rule's id and the ids and texts of its boxes, in the order the renderer draws them.</summary>
-	public sealed record RuleIds(string Id, string Name, IReadOnlyList<(string Id, string Text)> Boxes);
+	public sealed class RuleIds(string id, string name, IReadOnlyList<(string Id, string Text)> boxes)
+	{
+		public string Id { get; } = id;
+
+		public string Name { get; } = name;
+
+		public IReadOnlyList<(string Id, string Text)> Boxes { get; } = boxes;
+	}
 
 	/// <summary>The ids of the rules and their boxes, in the db's order.</summary>
 	public static List<RuleIds> Ids(RailroadDocument document)

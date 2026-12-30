@@ -146,8 +146,11 @@ Each stage is one of two kinds:
 One separation S, 24 px by default, replaces pele's port pitch of 16, least pitch of 8, track pitch of 10 to 14 and level
 pitch of 12.
 
-- **Ends on a side stand S apart and are never squeezed.** A side with more ends than room grows the node, as
-  `DreadPorts` does today.
+- **Ends on a side stand S apart where they fit.** On a shorter side they move closer, down to 10 px, and use the side
+  to 6 px from each corner. They share a place only when that does not fit. The first form of this rule grew the node,
+  which was not built, and sides shorter than two lanes shared a place from two ends on. In the owner's picks of
+  2026-12-29 the drawing of STM that lost to mermaid's had arrows that met in 4 of 9 pairs, some of them at a diamond's
+  point, which stays. The owner then asked for this fix. The 10 px and the 6 px are my choice.
 - **Tracks in a gap stand S apart.**
 - **A lane belongs to one trace.** In a gap, no end and no bend shares a lane with another trace of that gap.
 - **Every node and bend centre lies on a multiple of S/2.** `position`'s result is snapped after its balance.
@@ -157,9 +160,9 @@ pitch of 12.
 ### Shapes
 
 pele's `span` says how much of a node's side its ends may use. A box has its side less a lane at each corner. A diamond,
-a circle or any shape that meets its box at a point has a `span` of 0, so its lines meet it there. A node narrower than
-S takes its ends at one point. No arrowhead then points across its own line, which is the stop circle fault of
-`flowchart/e2e-flowchart-nightly-check-shape-themes-07-connect-all-shapes-with-each-other`.
+a circle or any shape that meets its box at a point has a `span` of 0, so its lines meet it there. A node narrower
+than its two corners takes its ends at one point. No arrowhead then points across its own line, which is the stop
+circle fault of `flowchart/e2e-flowchart-nightly-check-shape-themes-07-connect-all-shapes-with-each-other`.
 
 ### Sharing
 
@@ -259,8 +262,10 @@ maps onto inputs the flat layout already has:
   scratch, as `DreadScratch` is.
 - **Counted work.** Sweeps, passes and items have bounds, a `DreadCheck` stops a layout, and a graph over the bound of
   items goes to the dagre port with a warning, as today.
-- **Curves.** The author's `curve` picks how a route is drawn. The engine gives right-angle routes for `rounded`,
-  `linear` and the `step` curves, and pele's routes with levels for the smooth curves.
+- **Curves.** The engine gives right-angle routes for every curve, and reads none. The author's `curve` picks how a
+  route is drawn: `linear` and the `step` curves draw as themselves, and every other curve, the default `basis` among
+  them, draws as `rounded`, which keeps the level and upright runs straight. mermaid 12.3.0 draws them the same way. The
+  plan also had pele's routes with levels for the smooth curves, which are not built.
 
 ## Settings
 
