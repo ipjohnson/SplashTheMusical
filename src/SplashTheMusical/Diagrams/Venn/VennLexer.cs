@@ -39,8 +39,14 @@ internal enum VennTokenKind : byte
 }
 
 /// <summary>A token: its kind and its text in the prepared source.</summary>
-internal readonly record struct VennToken(VennTokenKind Kind, int Start, int Length)
+internal readonly struct VennToken(VennTokenKind kind, int start, int length)
 {
+	public VennTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);
 
 	/// <summary>The grammar's <c>valueToken</c>, a word of a style value.</summary>

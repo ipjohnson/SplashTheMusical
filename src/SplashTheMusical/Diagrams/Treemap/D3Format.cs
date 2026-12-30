@@ -504,8 +504,29 @@ internal sealed class D3Format
 		double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : double.NaN;
 
 	/// <summary>The fields of <c>formatSpecifier</c>'s regular expression, with d3's defaults.</summary>
-	private readonly record struct Specifier(char Fill, char Align, char Sign, char Symbol, bool Zero, double Width, bool Comma, double? Precision, bool Trim, char Type)
+	private readonly struct Specifier(char fill, char align, char sign, char symbol, bool zero, double width, bool comma, double? precision,
+		bool trim, char type)
 	{
+		public char Fill { get; } = fill;
+
+		public char Align { get; } = align;
+
+		public char Sign { get; } = sign;
+
+		public char Symbol { get; } = symbol;
+
+		public bool Zero { get; } = zero;
+
+		public double Width { get; } = width;
+
+		public bool Comma { get; } = comma;
+
+		public double? Precision { get; } = precision;
+
+		public bool Trim { get; } = trim;
+
+		public char Type { get; } = type;
+
 		/// <summary>
 		/// Reads <c>/^(?:(.)?([&lt;&gt;=^]))?([+\-( ])?([$#])?(0)?(\d+)?(,)?(\.\d+)?(~)?([a-z%])?$/i</c>, or returns
 		/// <c>null</c> when it does not match. <c>.</c> is any UTF-16 unit but a line terminator.

@@ -3,14 +3,32 @@ using SplashTheMusical.Diagrams.Flowchart;
 namespace SplashTheMusical.Diagrams.Git;
 
 /// <summary>A branch of <c>branchConfig</c>: its name after <c>sanitizeText</c>, and its order, or <c>null</c> for the main branch, whose order is <c>mainBranchOrder</c>.</summary>
-internal sealed record GitDataBranch(string Name, double? Order);
+internal sealed class GitDataBranch(string name, double? order)
+{
+	public string Name { get; } = name;
+
+	public double? Order { get; } = order;
+}
 
 /// <summary>
 /// A commit of <c>getCommitsArray</c>: its id after <c>sanitizeText</c>, or <c>null</c> for a generated one, its branch,
 /// its kind, its tags, the branch of its second parent for a merge, and a merge's <c>type:</c>.
 /// </summary>
-internal sealed record GitDataCommit(string? Id, string Branch, GitCommitKind Kind, IReadOnlyList<string> Tags, string? MergedFrom, GitCommitType? CustomType)
+internal sealed class GitDataCommit(string? id, string branch, GitCommitKind kind, IReadOnlyList<string> tags, string? mergedFrom,
+	GitCommitType? customType)
 {
+	public string? Id { get; } = id;
+
+	public string Branch { get; } = branch;
+
+	public GitCommitKind Kind { get; } = kind;
+
+	public IReadOnlyList<string> Tags { get; } = tags;
+
+	public string? MergedFrom { get; } = mergedFrom;
+
+	public GitCommitType? CustomType { get; } = customType;
+
 	/// <summary>The db's sequence number, which orders the commits.</summary>
 	public int Seq { get; init; }
 

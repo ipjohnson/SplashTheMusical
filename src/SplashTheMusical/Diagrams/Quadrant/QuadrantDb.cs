@@ -81,28 +81,31 @@ internal sealed class QuadrantDb
 	/// <summary><c>parseStyles</c> of styles <see cref="StyleError"/> accepts.</summary>
 	public static QuadrantStyles ParseStyles(List<string> styles)
 	{
-		var parsed = new QuadrantStyles();
+		double? radius = null;
+		string? color = null;
+		string? strokeColor = null;
+		string? strokeWidth = null;
 		foreach (var style in styles)
 		{
 			var key = Split(style, out var value);
 			switch (key)
 			{
 				case "radius":
-					parsed = parsed with { Radius = double.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture) };
+					radius = double.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture);
 					break;
 				case "color":
-					parsed = parsed with { Color = value.ToString() };
+					color = value.ToString();
 					break;
 				case "stroke-color":
-					parsed = parsed with { StrokeColor = value.ToString() };
+					strokeColor = value.ToString();
 					break;
 				case "stroke-width":
-					parsed = parsed with { StrokeWidth = value.ToString() };
+					strokeWidth = value.ToString();
 					break;
 			}
 		}
 
-		return parsed;
+		return new QuadrantStyles(radius, color, strokeColor, strokeWidth);
 	}
 
 	/// <summary>
@@ -168,7 +171,27 @@ internal sealed class QuadrantDb
 }
 
 /// <summary>A point of <see cref="QuadrantDb.Points"/>: its text, class, position as the source writes it, and styles.</summary>
-internal sealed record QuadrantDbPoint(string Text, string ClassName, string X, string Y, QuadrantStyles Styles);
+internal sealed class QuadrantDbPoint(string text, string className, string x, string y, QuadrantStyles styles)
+{
+	public string Text { get; } = text;
+
+	public string ClassName { get; } = className;
+
+	public string X { get; } = x;
+
+	public string Y { get; } = y;
+
+	public QuadrantStyles Styles { get; } = styles;
+}
 
 /// <summary>The <c>StylesObject</c> of <c>parseStyles</c>: what a point's or a class's styles set.</summary>
-internal sealed record QuadrantStyles(double? Radius = null, string? Color = null, string? StrokeColor = null, string? StrokeWidth = null);
+internal sealed class QuadrantStyles(double? radius, string? color, string? strokeColor, string? strokeWidth)
+{
+	public double? Radius { get; } = radius;
+
+	public string? Color { get; } = color;
+
+	public string? StrokeColor { get; } = strokeColor;
+
+	public string? StrokeWidth { get; } = strokeWidth;
+}

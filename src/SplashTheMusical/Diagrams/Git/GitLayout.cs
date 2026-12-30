@@ -37,8 +37,16 @@ public sealed class GitLayout : DiagramLayout
 }
 
 /// <summary>An axis-aligned box in user units.</summary>
-internal readonly record struct GitBox(double X, double Y, double Width, double Height)
+internal readonly struct GitBox(double x, double y, double width, double height)
 {
+	public double X { get; init; } = x;
+
+	public double Y { get; init; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
 	public double Right => X + Width;
 
 	public double Bottom => Y + Height;
@@ -209,8 +217,22 @@ internal enum GitShapeKind
 /// to (<see cref="X2"/>, <see cref="Y2"/>), or a reverse commit's cross of half width <see cref="Size"/> about
 /// (<see cref="X"/>, <see cref="Y"/>).
 /// </summary>
-internal sealed record GitShape(GitShapeKind Kind, string Class, double X, double Y, double Size, double X2 = 0, double Y2 = 0)
+internal sealed class GitShape(GitShapeKind kind, string @class, double x, double y, double size, double x2 = 0, double y2 = 0)
 {
+	public GitShapeKind Kind { get; } = kind;
+
+	public string Class { get; } = @class;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Size { get; } = size;
+
+	public double X2 { get; } = x2;
+
+	public double Y2 { get; } = y2;
+
 	/// <summary>The <c>fill</c> of a cherry-pick's inner circle or the <c>stroke</c> of its lines, or <c>null</c>.</summary>
 	public string? Paint { get; init; }
 
@@ -236,8 +258,20 @@ internal enum GitTurn
 }
 
 /// <summary>A transform of <see cref="GitTurn"/>.</summary>
-internal readonly record struct GitTransform(GitTurn Turn, double Angle, double Cx, double Cy, double Tx = 0, double Ty = 0)
+internal readonly struct GitTransform(GitTurn turn, double angle, double cx, double cy, double tx = 0, double ty = 0)
 {
+	public GitTurn Turn { get; } = turn;
+
+	public double Angle { get; } = angle;
+
+	public double Cx { get; } = cx;
+
+	public double Cy { get; } = cy;
+
+	public double Tx { get; } = tx;
+
+	public double Ty { get; } = ty;
+
 	public static readonly GitTransform None = default;
 
 	public GitBox Apply(GitBox box) => Turn == GitTurn.None ? box : box.Rotated(Angle, Cx, Cy, Tx, Ty);
@@ -314,4 +348,13 @@ internal sealed class GitCommitPart
 }
 
 /// <summary>The title of <c>insertTitle</c>, centred on the box of everything before it.</summary>
-internal sealed record GitTitle(string Text, double X, double Y, GitBox Box);
+internal sealed class GitTitle(string text, double x, double y, GitBox box)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public GitBox Box { get; } = box;
+}

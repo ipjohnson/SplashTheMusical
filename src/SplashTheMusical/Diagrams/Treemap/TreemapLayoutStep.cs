@@ -534,8 +534,22 @@ internal static class TreemapLayoutStep
 	}
 
 	/// <summary>The leaf constants of <c>draw</c>, which differ for a treemap of more than 20 leaves.</summary>
-	private sealed record LeafSizes(double Label, double Value, double MinLabel, double MinValue, double Padding, double Threshold, double Spacing)
+	private sealed class LeafSizes(double label, double value, double minLabel, double minValue, double padding, double threshold, double spacing)
 	{
+		public double Label { get; } = label;
+
+		public double Value { get; } = value;
+
+		public double MinLabel { get; } = minLabel;
+
+		public double MinValue { get; } = minValue;
+
+		public double Padding { get; } = padding;
+
+		public double Threshold { get; } = threshold;
+
+		public double Spacing { get; } = spacing;
+
 		public static readonly LeafSizes Simple = new(38, 28, 8, 6, 4, 10, 2);
 
 		public static readonly LeafSizes Complex = new(16, 14, 4, 4, 2, 8, 1);

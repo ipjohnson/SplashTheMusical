@@ -508,7 +508,22 @@ internal static class EventModelingLayoutStep
 	}
 
 	/// <summary>A box of the state: its frame's index, <c>x</c>, <c>r</c>, size, lane and HTML.</summary>
-	private sealed record Placed(int Index, double X, double R, double Width, double Height, Lane Lane, string Html);
+	private sealed class Placed(int index, double x, double r, double width, double height, Lane lane, string html)
+	{
+		public int Index { get; } = index;
+
+		public double X { get; } = x;
+
+		public double R { get; } = r;
+
+		public double Width { get; } = width;
+
+		public double Height { get; } = height;
+
+		public Lane Lane { get; } = lane;
+
+		public string Html { get; } = html;
+	}
 
 	/// <summary>The box <c>getBBox</c> gives what is drawn.</summary>
 	private sealed class Bounds

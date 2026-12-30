@@ -94,7 +94,12 @@ internal static class GitLayoutStep
 	}
 
 	/// <summary>A commit of the db's map while the renderer runs.</summary>
-	private sealed record Commit(GitDataCommit Data, int Index);
+	private sealed class Commit(GitDataCommit data, int index)
+	{
+		public GitDataCommit Data { get; } = data;
+
+		public int Index { get; } = index;
+	}
 
 	private sealed class Step
 	{
@@ -341,8 +346,9 @@ internal static class GitLayoutStep
 			var curPos = defaultPos;
 			var maxPosition = defaultPos;
 			var roots = new List<GitDataCommit>();
-			foreach (var (commit, _) in _sorted)
+			foreach (var entry in _sorted)
 			{
+				var commit = entry.Data;
 				if (commit.Parents.Count > 0)
 				{
 					var closest = ClosestParent(commit.Parents);
@@ -363,8 +369,9 @@ internal static class GitLayoutStep
 				_commitPos[root.DrawnId] = (_branchPos[root.Branch].Pos, curPos + defaultPos);
 			}
 
-			foreach (var (commit, _) in _sorted)
+			foreach (var entry in _sorted)
 			{
+				var commit = entry.Data;
 				if (commit.Parents.Count == 0)
 				{
 					continue;
