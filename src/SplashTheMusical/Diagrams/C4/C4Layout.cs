@@ -172,7 +172,22 @@ internal sealed class C4RelDrawing
 /// middle on <see cref="Y"/>, and a <c>tspan</c> moved down by <see cref="Dy"/>. The title is a plain <c>text</c> at its
 /// baseline.
 /// </summary>
-internal sealed record C4TextLine(string Text, double X, double Y, double Dy, FontSpec Font, string Fill, bool Italic = false);
+internal sealed class C4TextLine(string text, double x, double y, double dy, FontSpec font, string fill, bool italic = false)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Dy { get; } = dy;
+
+	public FontSpec Font { get; } = font;
+
+	public string Fill { get; } = fill;
+
+	public bool Italic { get; } = italic;
+}
 
 /// <summary>
 /// <c>c4Renderer.ts</c>'s <c>draw</c>, which places every part with arithmetic and no layout engine:
@@ -901,7 +916,24 @@ internal sealed class C4LayoutStep
 		public double Y { get; set; }
 	}
 
-	private sealed record Built(string Classes, ShapeGeometry Geometry, C4ShapeLabel Label, double Width, double Height, string? Fill, string? Stroke, string FontColor);
+	private sealed class Built(string classes, ShapeGeometry geometry, C4ShapeLabel label, double width, double height, string? fill, string? stroke, string fontColor)
+	{
+		public string Classes { get; } = classes;
+
+		public ShapeGeometry Geometry { get; } = geometry;
+
+		public C4ShapeLabel Label { get; } = label;
+
+		public double Width { get; } = width;
+
+		public double Height { get; } = height;
+
+		public string? Fill { get; } = fill;
+
+		public string? Stroke { get; } = stroke;
+
+		public string FontColor { get; } = fontColor;
+	}
 
 	/// <summary>
 	/// <c>Bounds</c>: <c>data</c>, the box of what a boundary holds so far, and <c>nextData</c>, the row being filled.

@@ -449,7 +449,8 @@ internal ref struct KanbanParser
 			_errorAt = _at;
 			for (var i = 0; i < _tokens.Length; i++)
 			{
-				if (_tokens[i] == at)
+				var token = _tokens[i];
+				if (token.Kind == at.Kind && token.Start == at.Start && token.Length == at.Length)
 				{
 					_errorAt = i;
 					break;

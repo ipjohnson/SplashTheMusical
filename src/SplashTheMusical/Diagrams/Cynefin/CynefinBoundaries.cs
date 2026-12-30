@@ -145,9 +145,11 @@ internal static class CynefinBoundaries
 /// A path of a start point and cubic segments, written as <c>cynefinBoundaries.ts</c> writes it:
 /// <c>Mx,y</c>, then <c> Cx1,y1 x2,y2 x,y</c> for each segment.
 /// </summary>
-/// <param name="Values">The start's x and y, then six numbers per segment.</param>
-internal readonly record struct CynefinCurve(double[] Values) : ISvgValue
+internal readonly struct CynefinCurve(double[] values) : ISvgValue
 {
+	/// <summary>The start's x and y, then six numbers per segment.</summary>
+	public double[] Values { get; } = values;
+
 	public bool TryFormat(Span<char> destination, out int written)
 	{
 		var text = new SvgText(destination);

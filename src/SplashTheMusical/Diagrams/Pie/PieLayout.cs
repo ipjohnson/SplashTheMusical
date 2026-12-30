@@ -43,31 +43,71 @@ public sealed class PieLayout : DiagramLayout
 }
 
 /// <summary>A box in the viewBox's space.</summary>
-internal readonly record struct PieBox(double X, double Y, double Width, double Height);
+internal readonly struct PieBox(double x, double y, double width, double height)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+}
 
 /// <summary>A <c>path.pieCircle</c> and its percentage <c>text.slice</c>.</summary>
-/// <param name="Path">The <c>d</c> of the arc.</param>
-/// <param name="Fill">The slice's colour, or <c>null</c> when the theme's colour is not a paint the writer accepts.</param>
-/// <param name="ClassName">The <c>class</c>: <c>pieCircle</c>, with <c>highlighted</c> or <c>highlightedOnHover</c>.</param>
-/// <param name="Highlighted">Whether <c>highlightSlice</c> names the slice, which mermaid.js's stylesheet scales by 1.05.</param>
-/// <param name="Percent">The text of the percentage.</param>
-/// <param name="LabelTransform">The <c>transform</c> of the percentage, the centroid of the label arc.</param>
-/// <param name="Box">The box of the slice's shape, scaled when it is highlighted.</param>
-internal sealed record PieSliceDrawing(string Label, string Path, string? Fill, string ClassName, bool Highlighted, string Percent, string LabelTransform, PieBox Box)
+internal sealed class PieSliceDrawing(string label, string path, string? fill, string className, bool highlighted, string percent, string labelTransform, PieBox box)
 {
+	public string Label { get; } = label;
+
+	/// <summary>The <c>d</c> of the arc.</summary>
+	public string Path { get; } = path;
+
+	/// <summary>The slice's colour, or <c>null</c> when the theme's colour is not a paint the writer accepts.</summary>
+	public string? Fill { get; } = fill;
+
+	/// <summary>The <c>class</c>: <c>pieCircle</c>, with <c>highlighted</c> or <c>highlightedOnHover</c>.</summary>
+	public string ClassName { get; } = className;
+
+	/// <summary>Whether <c>highlightSlice</c> names the slice, which mermaid.js's stylesheet scales by 1.05.</summary>
+	public bool Highlighted { get; } = highlighted;
+
+	/// <summary>The text of the percentage.</summary>
+	public string Percent { get; } = percent;
+
+	/// <summary>The <c>transform</c> of the percentage, the centroid of the label arc.</summary>
+	public string LabelTransform { get; } = labelTransform;
+
+	/// <summary>The box of the slice's shape, scaled when it is highlighted.</summary>
+	public PieBox Box { get; } = box;
+
 	/// <summary>The unit direction from the centre through the middle of the arc, which a highlight pulls the slice out along.</summary>
 	public PieBisector Bisector { get; init; }
 }
 
 /// <summary>The unit direction from the centre through the middle of a slice's arc.</summary>
-internal readonly record struct PieBisector(double X, double Y);
+internal readonly struct PieBisector(double x, double y)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+}
 
 /// <summary>A <c>g.legend</c>: the swatch and the label, with the value when the source has <c>showData</c>.</summary>
-/// <param name="Color">The swatch's colour, or <c>null</c> when the theme's colour is not a paint the writer accepts.</param>
-/// <param name="Transform">The group's <c>transform</c>.</param>
-/// <param name="Box">The box of the swatch and the text.</param>
-internal sealed record PieLegendDrawing(string Label, string Text, string? Color, string Transform, PieBox Box)
+internal sealed class PieLegendDrawing(string label, string text, string? color, string transform, PieBox box)
 {
+	public string Label { get; } = label;
+
+	public string Text { get; } = text;
+
+	/// <summary>The swatch's colour, or <c>null</c> when the theme's colour is not a paint the writer accepts.</summary>
+	public string? Color { get; } = color;
+
+	/// <summary>The group's <c>transform</c>.</summary>
+	public string Transform { get; } = transform;
+
+	/// <summary>The box of the swatch and the text.</summary>
+	public PieBox Box { get; } = box;
+
 	/// <summary>The index of the entry's slice in <see cref="PieLayout.Slices"/>, or <c>null</c> when the chart draws no slice of it.</summary>
 	public int? Slice { get; init; }
 }

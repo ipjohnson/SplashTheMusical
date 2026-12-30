@@ -49,30 +49,59 @@ public sealed class RadarLayout : DiagramLayout
 }
 
 /// <summary>A <c>line.radarAxisLine</c> from the centre and its <c>text.radarAxisLabel</c>.</summary>
-/// <param name="End">The line's end, relative to the centre.</param>
-/// <param name="LabelAt">The label's <c>x</c> and <c>y</c>, relative to the centre.</param>
-/// <param name="Anchor">The label's <c>text-anchor</c>: <c>start</c>, <c>middle</c> or <c>end</c>.</param>
-/// <param name="Baseline">The label's <c>dominant-baseline</c>: <c>hanging</c>, <c>auto</c> or <c>central</c>.</param>
-internal readonly record struct RadarAxisDrawing(string Label, ShapePoint End, ShapePoint LabelAt, string Anchor, string Baseline);
+internal readonly struct RadarAxisDrawing(string label, ShapePoint end, ShapePoint labelAt, string anchor, string baseline)
+{
+	public string Label { get; } = label;
+
+	/// <summary>The line's end, relative to the centre.</summary>
+	public ShapePoint End { get; } = end;
+
+	/// <summary>The label's <c>x</c> and <c>y</c>, relative to the centre.</summary>
+	public ShapePoint LabelAt { get; } = labelAt;
+
+	/// <summary>The label's <c>text-anchor</c>: <c>start</c>, <c>middle</c> or <c>end</c>.</summary>
+	public string Anchor { get; } = anchor;
+
+	/// <summary>The label's <c>dominant-baseline</c>: <c>hanging</c>, <c>auto</c> or <c>central</c>.</summary>
+	public string Baseline { get; } = baseline;
+}
 
 /// <summary>
 /// A <c>path</c> or <c>polygon</c> of class <c>radarCurve-N</c>, through a point per axis.
 /// </summary>
-/// <param name="Index">The curve's index among all the curves, which names its class.</param>
-/// <param name="Points">The point on each axis, relative to the centre.</param>
-internal readonly record struct RadarCurveDrawing(int Index, string Label, ShapePoint[] Points);
+internal readonly struct RadarCurveDrawing(int index, string label, ShapePoint[] points)
+{
+	/// <summary>The curve's index among all the curves, which names its class.</summary>
+	public int Index { get; } = index;
+
+	public string Label { get; } = label;
+
+	/// <summary>The point on each axis, relative to the centre.</summary>
+	public ShapePoint[] Points { get; } = points;
+}
 
 /// <summary>A legend entry: a group with a 12 by 12 <c>rect</c> of class <c>radarLegendBox-N</c> and the curve's label.</summary>
-/// <param name="Index">The curve's index, which names the swatch's class.</param>
-/// <param name="At">The group's translation, relative to the centre.</param>
-internal readonly record struct RadarLegendDrawing(int Index, string Label, ShapePoint At);
+internal readonly struct RadarLegendDrawing(int index, string label, ShapePoint at)
+{
+	/// <summary>The curve's index, which names the swatch's class.</summary>
+	public int Index { get; } = index;
+
+	public string Label { get; } = label;
+
+	/// <summary>The group's translation, relative to the centre.</summary>
+	public ShapePoint At { get; } = at;
+}
 
 /// <summary>
 /// <c>closedRoundCurve</c> of <c>renderer.ts</c>: a closed Catmull-Rom curve through the points as cubic Béziers, whose
-/// control points are each point moved by <paramref name="Tension"/> times the vector between its neighbours.
+/// control points are each point moved by <see cref="Tension"/> times the vector between its neighbours.
 /// </summary>
-internal readonly record struct RadarCurvePath(ShapePoint[] Points, double Tension) : ISvgValue
+internal readonly struct RadarCurvePath(ShapePoint[] points, double tension) : ISvgValue
 {
+	public ShapePoint[] Points { get; } = points;
+
+	public double Tension { get; } = tension;
+
 	public bool TryFormat(Span<char> destination, out int written)
 	{
 		var text = new SvgText(destination);
@@ -117,9 +146,13 @@ internal readonly record struct RadarCurvePath(ShapePoint[] Points, double Tensi
 	}
 }
 
-/// <summary>The <c>points</c> of a graticule polygon: the point at <paramref name="Radius"/> on each direction.</summary>
-internal readonly record struct RadarRingPoints(ShapePoint[] Directions, double Radius) : ISvgValue
+/// <summary>The <c>points</c> of a graticule polygon: the point at <see cref="Radius"/> on each direction.</summary>
+internal readonly struct RadarRingPoints(ShapePoint[] directions, double radius) : ISvgValue
 {
+	public ShapePoint[] Directions { get; } = directions;
+
+	public double Radius { get; } = radius;
+
 	public bool TryFormat(Span<char> destination, out int written)
 	{
 		var text = new SvgText(destination);

@@ -54,7 +54,7 @@ public class KanbanRenderTests
 		(parsing.Ticket.X, parsing.Ticket.Y).Should().Be((-82.5, 0));
 		(parsing.Assigned.X, parsing.Assigned.Y).Should().Be((-5.546875, 0));
 		parsing.TicketLinked.Should().BeFalse();
-		parsing.Priority.Should().Be(new KanbanPriorityLine(-90.5, -26, 26, "orange"));
+		Fields(parsing.Priority).Should().Be((-90.5, -26, 26, "orange"));
 	}
 
 	[VerifyTest]
@@ -113,7 +113,7 @@ public class KanbanRenderTests
 	public void APriorityColoursTheLineDownTheCard(string priority, string? stroke)
 	{
 		var layout = Layout($"kanban\n  todo\n    a[Card]@{{ priority: '{priority}' }}\n");
-		layout.Cards[0].Priority.Should().Be(new KanbanPriorityLine(-90.5, -20, 20, stroke));
+		Fields(layout.Cards[0].Priority).Should().Be((-90.5, -20, 20, stroke));
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg($"kanban\n  todo\n    a[Card]@{{ priority: '{priority}' }}\n"));
 		var line = stroke is null ? "<line x1=\"-90.5\" y1=\"-20\" x2=\"-90.5\" y2=\"20\" stroke-width=\"4\"/>" : $"<line x1=\"-90.5\" y1=\"-20\" x2=\"-90.5\" y2=\"20\" stroke-width=\"4\" stroke=\"{stroke}\"/>";
 		svg.Should().Contain(line, $"{svg}");
@@ -202,6 +202,9 @@ public class KanbanRenderTests
 		svg.Should().Contain("<rect class=\"basic label-container __APA__\" rx=\"5\" ry=\"5\" x=\"-92.5\" y=\"-28\" width=\"185\" height=\"56\" fill=\"#ffffff\" stroke=\"#9370db\" stroke-width=\"1\"/>");
 		svg.Should().Contain("text-decoration=\"underline\"");
 	}
+
+	private static (double X, double Y1, double Y2, string? Stroke)? Fields(KanbanPriorityLine? line) =>
+		line is { } drawn ? (drawn.X, drawn.Y1, drawn.Y2, drawn.Stroke) : null;
 
 	private static KanbanLayout Layout(string source)
 	{

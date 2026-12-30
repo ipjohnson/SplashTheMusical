@@ -37,33 +37,75 @@ public sealed class KanbanLayout : DiagramLayout
 }
 
 /// <summary>A label at the top left <see cref="X"/> and <see cref="Y"/> of its box, in the space of its group.</summary>
-internal readonly record struct KanbanLabel(FlowchartLabelBox Box, double X, double Y);
+internal readonly struct KanbanLabel(FlowchartLabelBox box, double x, double y)
+{
+	public FlowchartLabelBox Box { get; } = box;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+}
 
 /// <summary>
 /// A column: the <c>g.cluster</c> <c>kanbanSection</c> draws, with its rect and its title above the cards.
 /// </summary>
-/// <param name="Id">The column's id, which names its box.</param>
-/// <param name="Number">The column's place from 1, which gives its class <c>section-N</c>.</param>
-internal sealed record KanbanSectionDrawing(string Id, int Number, double X, double Y, double Width, double Height, KanbanLabel Label);
+internal sealed class KanbanSectionDrawing(string id, int number, double x, double y, double width, double height, KanbanLabel label)
+{
+	/// <summary>The column's id, which names its box.</summary>
+	public string Id { get; } = id;
+
+	/// <summary>The column's place from 1, which gives its class <c>section-N</c>.</summary>
+	public int Number { get; } = number;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public KanbanLabel Label { get; } = label;
+}
 
 /// <summary>
 /// A card: the <c>g.node</c> <c>kanbanItem</c> draws, centred on <see cref="X"/> and <see cref="Y"/>, with its title, its
 /// ticket and its assignee, and the line of its priority.
 /// </summary>
-/// <param name="Id">The card's id, which names its box.</param>
-/// <param name="TicketLinked">Whether the ticket is in the <c>a.kanban-ticket-link</c> that <c>ticketBaseUrl</c> makes.</param>
-internal sealed record KanbanCardDrawing(
-	string Id,
-	double X,
-	double Y,
-	double Width,
-	double Height,
-	KanbanLabel Title,
-	KanbanLabel Ticket,
-	bool TicketLinked,
-	KanbanLabel Assigned,
-	KanbanPriorityLine? Priority)
+internal sealed class KanbanCardDrawing(
+	string id,
+	double x,
+	double y,
+	double width,
+	double height,
+	KanbanLabel title,
+	KanbanLabel ticket,
+	bool ticketLinked,
+	KanbanLabel assigned,
+	KanbanPriorityLine? priority)
 {
+	/// <summary>The card's id, which names its box.</summary>
+	public string Id { get; } = id;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public KanbanLabel Title { get; } = title;
+
+	public KanbanLabel Ticket { get; } = ticket;
+
+	/// <summary>Whether the ticket is in the <c>a.kanban-ticket-link</c> that <c>ticketBaseUrl</c> makes.</summary>
+	public bool TicketLinked { get; } = ticketLinked;
+
+	public KanbanLabel Assigned { get; } = assigned;
+
+	public KanbanPriorityLine? Priority { get; } = priority;
+
 	/// <summary>The id of the column the card is drawn in.</summary>
 	public string Column { get; init; } = "";
 
@@ -72,4 +114,13 @@ internal sealed record KanbanCardDrawing(
 }
 
 /// <summary>The line down the card's left edge, with the <c>stroke</c> of its priority or none.</summary>
-internal readonly record struct KanbanPriorityLine(double X, double Y1, double Y2, string? Stroke);
+internal readonly struct KanbanPriorityLine(double x, double y1, double y2, string? stroke)
+{
+	public double X { get; } = x;
+
+	public double Y1 { get; } = y1;
+
+	public double Y2 { get; } = y2;
+
+	public string? Stroke { get; } = stroke;
+}

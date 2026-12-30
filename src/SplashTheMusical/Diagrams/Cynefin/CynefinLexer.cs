@@ -20,7 +20,14 @@ internal enum CynefinTokenKind : byte
 	End,
 }
 
-internal readonly record struct CynefinToken(CynefinTokenKind Kind, int Start, int Length);
+internal readonly struct CynefinToken(CynefinTokenKind kind, int start, int length)
+{
+	public CynefinTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>cynefin.langium</c> at mermaid 12.3.0. Its tokens are the grammar's keywords, longest

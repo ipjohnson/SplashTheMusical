@@ -108,7 +108,10 @@ public class CynefinRenderTests
 	{
 		var layout = Layout("cynefin-beta\n  complex --> complex : \"loop\"\n  complex --> complicated : \"Pattern identified\"\n  complicated --> clear\n");
 		layout.Arrows.Should().HaveCount(2);
-		layout.Arrows[0].Should().Be(new CynefinArrow(CynefinDomain.Complex, CynefinDomain.Complicated, 200, 150, 400, 210, 600, 150, "Pattern identified") { Owner = "transition-1" });
+		var arrow = layout.Arrows[0];
+		(arrow.From, arrow.To).Should().Be((CynefinDomain.Complex, CynefinDomain.Complicated));
+		(arrow.X1, arrow.Y1, arrow.ControlX, arrow.ControlY, arrow.X2, arrow.Y2).Should().Be((200, 150, 400, 210, 600, 150));
+		(arrow.Label, arrow.Owner).Should().Be(("Pattern identified", "transition-1"));
 		layout.Arrows[1].Label.Should().BeNull();
 		layout.Arrows[1].ControlX.Should().Be(555);
 		layout.Arrows[1].ControlY.Should().Be(300);
@@ -123,14 +126,14 @@ public class CynefinRenderTests
 	{
 		var layout = Layout("---\nconfig:\n  cynefin:\n    showDomainDescriptions: false\n---\ncynefin-beta\n  complex\n    \"a\"\n  confusion\n    \"b\"\n");
 		layout.Subtitles.Should().BeEmpty();
-		layout.DomainLabels[0].Should().Be(new CynefinText("Complex", 200, 150, "complex"));
-		layout.DomainLabels[4].Should().Be(new CynefinText("Confusion", 400, 300, "confusion"));
+		Fields(layout.DomainLabels[0]).Should().Be(("Complex", 200, 150, "complex"));
+		Fields(layout.DomainLabels[4]).Should().Be(("Confusion", 400, 300, "confusion"));
 		layout.Items[0].Y.Should().Be(165);
 		layout.Items[1].Y.Should().Be(314);
 		var described = Layout("cynefin-beta\n");
 		described.Subtitles.Should().HaveCount(9);
-		described.Subtitles[0].Should().Be(new CynefinText("Probe → Sense → Respond", 200, 140, "complex"));
-		described.Subtitles[8].Should().Be(new CynefinText("Disorder", 400, 308, "confusion"));
+		Fields(described.Subtitles[0]).Should().Be(("Probe → Sense → Respond", 200, 140, "complex"));
+		Fields(described.Subtitles[8]).Should().Be(("Disorder", 400, 308, "confusion"));
 	}
 
 	[VerifyTest]
@@ -140,15 +143,16 @@ public class CynefinRenderTests
 		layout.ViewBox.Should().Be(new SvgViewBox(0, 0, 1020, 720));
 		layout.Width.Should().Be(1020);
 		layout.Height.Should().Be(720);
-		layout.Title.Should().Be(new CynefinText("T", 500, -5));
-		layout.Confusion.Should().Be(new CynefinEllipse(500, 350, 150, 105, "#F3E5F5"));
+		Fields(layout.Title).Should().Be(("T", 500, -5, null));
+		var confusion = layout.Confusion;
+		(confusion.X, confusion.Y, confusion.RadiusX, confusion.RadiusY, confusion.Fill).Should().Be((500, 350, 150, 105, "#F3E5F5"));
 	}
 
 	[VerifyTest]
 	public void TheFrontMatterTitleDrawsWhenNoTitleStatementDoes()
 	{
 		// corpus/cynefin/stm-cynefin-confusion-overflow draws its front matter's title.
-		Layout("---\ntitle: Front\n---\ncynefin-beta\n").Title.Should().Be(new CynefinText("Front", 400, -20));
+		Fields(Layout("---\ntitle: Front\n---\ncynefin-beta\n").Title).Should().Be(("Front", 400, -20, null));
 		Layout("---\ntitle: Front\n---\ncynefin-beta\n  title Statement\n").Title!.Value.Text.Should().Be("Statement");
 	}
 
@@ -210,6 +214,9 @@ public class CynefinRenderTests
 			svg.Should().NotContain(colour, $"{look} keeps {colour}");
 		}
 	}
+
+	private static (string Text, double X, double Y, string? Owner)? Fields(CynefinText? text) =>
+		text is { } drawn ? (drawn.Text, drawn.X, drawn.Y, drawn.Owner) : null;
 
 	private static CynefinLayout Layout(string source, string svgId = "mermaid")
 	{

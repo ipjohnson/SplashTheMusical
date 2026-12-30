@@ -53,8 +53,14 @@ internal enum KanbanTokenKind : byte
 }
 
 /// <summary>A token: its kind and its text in the prepared source.</summary>
-internal readonly record struct KanbanToken(KanbanTokenKind Kind, int Start, int Length)
+internal readonly struct KanbanToken(KanbanTokenKind kind, int start, int length)
 {
+	public KanbanTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);
 }
 

@@ -91,4 +91,11 @@ internal sealed class SankeyDb
 }
 
 /// <summary>A link of <see cref="SankeyDb"/>: the indexes of its source and target nodes, and its value.</summary>
-internal readonly record struct SankeyDbLink(int Source, int Target, double Value);
+internal readonly struct SankeyDbLink(int source, int target, double value)
+{
+	public int Source { get; } = source;
+
+	public int Target { get; } = target;
+
+	public double Value { get; } = value;
+}

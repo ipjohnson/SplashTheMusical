@@ -34,7 +34,14 @@ internal enum RadarTokenKind : byte
 	End,
 }
 
-internal readonly record struct RadarToken(RadarTokenKind Kind, int Start, int Length);
+internal readonly struct RadarToken(RadarTokenKind kind, int start, int length)
+{
+	public RadarTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>radar.langium</c> at mermaid 12.3.0. Its tokens are the grammar's keywords, longest

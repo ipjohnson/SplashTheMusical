@@ -642,7 +642,14 @@ internal sealed class ClassDataNote(string id, string text, int index)
 }
 
 /// <summary>The interface a lollipop relation adds, named <c>interfaceN</c>, with the label written at its end.</summary>
-internal sealed record ClassDataInterface(string Id, string Label, string ClassId);
+internal sealed class ClassDataInterface(string id, string label, string classId)
+{
+	public string Id { get; } = id;
+
+	public string Label { get; } = label;
+
+	public string ClassId { get; } = classId;
+}
 
 /// <summary>A namespace of <see cref="ClassData"/>, by its dotted id.</summary>
 internal sealed class ClassDataNamespace(string id, string label)

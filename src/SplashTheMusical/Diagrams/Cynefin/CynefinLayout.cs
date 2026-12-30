@@ -77,39 +77,102 @@ public sealed class CynefinLayout : DiagramLayout
 }
 
 /// <summary>A <c>rect</c> with its <c>fill</c> attribute, or <c>null</c> for none.</summary>
-internal readonly record struct CynefinRect(double X, double Y, double Width, double Height, string? Fill);
+internal readonly struct CynefinRect(double x, double y, double width, double height, string? fill)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public string? Fill { get; } = fill;
+}
 
 /// <summary>The confusion ellipse at <see cref="X"/> and <see cref="Y"/>, with its <c>fill</c> attribute, or <c>null</c> for none.</summary>
-internal readonly record struct CynefinEllipse(double X, double Y, double RadiusX, double RadiusY, string? Fill);
+internal readonly struct CynefinEllipse(double x, double y, double radiusX, double radiusY, string? fill)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double RadiusX { get; } = radiusX;
+
+	public double RadiusY { get; } = radiusY;
+
+	public string? Fill { get; } = fill;
+}
 
 /// <summary>A <c>text</c> centred on <see cref="X"/> and <see cref="Y"/>.</summary>
-/// <param name="Owner">The <see cref="CynefinAnimation"/> id of the domain a label or a description belongs to, or <c>null</c>.</param>
-internal readonly record struct CynefinText(string Text, double X, double Y, string? Owner = null);
+internal readonly struct CynefinText(string text, double x, double y, string? owner = null)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	/// <summary>The <see cref="CynefinAnimation"/> id of the domain a label or a description belongs to, or <c>null</c>.</summary>
+	public string? Owner { get; } = owner;
+}
 
 /// <summary>
 /// An item's badge: a <c>g</c> moved to <see cref="X"/> and <see cref="Y"/>, with a <c>rect</c> <see cref="Width"/>
 /// wide and its text centred in it.
 /// </summary>
-/// <param name="Text">The text as the SVG shows it.</param>
-/// <param name="Overflow">Whether the badge is the <c>+N more</c> of confusion's items past the third.</param>
-internal sealed record CynefinItemDrawing(CynefinDomain Domain, string Text, double X, double Y, double Width, string? Fill, bool Overflow)
+internal sealed class CynefinItemDrawing(CynefinDomain domain, string text, double x, double y, double width, string? fill, bool overflow)
 {
+	public CynefinDomain Domain { get; } = domain;
+
+	/// <summary>The text as the SVG shows it.</summary>
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public string? Fill { get; } = fill;
+
+	/// <summary>Whether the badge is the <c>+N more</c> of confusion's items past the third.</summary>
+	public bool Overflow { get; } = overflow;
+
 	/// <summary>The item's <see cref="CynefinAnimation"/> id.</summary>
 	public string Owner { get; init; } = "";
 }
 
 /// <summary>A transition's <c>path.cynefinArrowLine</c>, a quadratic curve, and its label, or <c>null</c>.</summary>
-internal sealed record CynefinArrow(
-	CynefinDomain From,
-	CynefinDomain To,
-	double X1,
-	double Y1,
-	double ControlX,
-	double ControlY,
-	double X2,
-	double Y2,
-	string? Label)
+internal sealed class CynefinArrow(
+	CynefinDomain from,
+	CynefinDomain to,
+	double x1,
+	double y1,
+	double controlX,
+	double controlY,
+	double x2,
+	double y2,
+	string? label)
 {
+	public CynefinDomain From { get; } = from;
+
+	public CynefinDomain To { get; } = to;
+
+	public double X1 { get; } = x1;
+
+	public double Y1 { get; } = y1;
+
+	public double ControlX { get; } = controlX;
+
+	public double ControlY { get; } = controlY;
+
+	public double X2 { get; } = x2;
+
+	public double Y2 { get; } = y2;
+
+	public string? Label { get; } = label;
+
 	/// <summary>The transition's <see cref="CynefinAnimation"/> id.</summary>
 	public string Owner { get; init; } = "";
 }

@@ -6,13 +6,31 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.C4;
 
 /// <summary>A section of an element's label before it is measured: its class, its text and the font CSS gives it.</summary>
-internal sealed record C4SectionText(string Class, string Text, FontSpec Font);
+internal sealed class C4SectionText(string @class, string text, FontSpec font)
+{
+	public string Class { get; } = @class;
+
+	public string Text { get; } = text;
+
+	public FontSpec Font { get; } = font;
+}
 
 /// <summary>
 /// A measured section of an element's label: the SVG text <c>createText</c> makes of it, and the <c>translate</c> of its
 /// <c>g</c> in the label's space.
 /// </summary>
-internal sealed record C4LabelSection(string Class, FlowchartLabelBox Box, FontSpec Font, double X, double Y);
+internal sealed class C4LabelSection(string @class, FlowchartLabelBox box, FontSpec font, double x, double y)
+{
+	public string Class { get; } = @class;
+
+	public FlowchartLabelBox Box { get; } = box;
+
+	public FontSpec Font { get; } = font;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+}
 
 /// <summary>
 /// <c>c4LabelHelper</c>: the name, the stereotype and the description of an element, each an SVG text of its own,

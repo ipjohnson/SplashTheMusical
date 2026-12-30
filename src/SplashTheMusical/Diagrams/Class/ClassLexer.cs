@@ -73,8 +73,16 @@ internal enum ClassTokenKind : byte
 }
 
 /// <summary>A token: its kind and its text in the prepared source, after jison's actions have cut it.</summary>
-internal readonly record struct ClassToken(ClassTokenKind Kind, int Start, int Length, byte Direction = 0)
+internal readonly struct ClassToken(ClassTokenKind kind, int start, int length, byte direction = 0)
 {
+	public ClassTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
+	public byte Direction { get; } = direction;
+
 	public int End => Start + Length;
 
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);
