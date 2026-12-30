@@ -83,8 +83,29 @@ internal static partial class SwimlaneMaterializedGeometry
 		return ids;
 	}
 
-	private sealed record TerminalLane(SwimlaneEdge Edge, string NodeId, bool AtStart, bool Vertical, double Coord, double Min, double Max,
-		SwimlanePoint Boundary, SwimlanePoint RailEnd, SwimlaneRect Rect);
+	private sealed class TerminalLane(SwimlaneEdge edge, string nodeId, bool atStart, bool vertical, double coord, double min,
+		double max, SwimlanePoint boundary, SwimlanePoint railEnd, SwimlaneRect rect)
+	{
+		public SwimlaneEdge Edge { get; } = edge;
+
+		public string NodeId { get; } = nodeId;
+
+		public bool AtStart { get; } = atStart;
+
+		public bool Vertical { get; } = vertical;
+
+		public double Coord { get; } = coord;
+
+		public double Min { get; } = min;
+
+		public double Max { get; } = max;
+
+		public SwimlanePoint Boundary { get; } = boundary;
+
+		public SwimlanePoint RailEnd { get; } = railEnd;
+
+		public SwimlaneRect Rect { get; } = rect;
+	}
 
 	/// <summary>
 	/// <c>separateSharedRenderedTerminalLanes</c>: where two edges leave or enter one face of a node on the same track,

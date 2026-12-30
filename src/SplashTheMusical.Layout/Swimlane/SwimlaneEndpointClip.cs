@@ -12,9 +12,23 @@ internal static class SwimlaneEndpointClip
 	private const double InsideEps = 0.5;
 	private const double CornerClearance = 4;
 
-	private readonly record struct Range(double Lo, double Hi);
+	private readonly struct Range(double lo, double hi)
+	{
+		public double Lo { get; } = lo;
 
-	private sealed record EndpointContext(SwimlaneEdge Edge, List<SwimlanePoint> Points, SwimlaneRect? SrcRect, SwimlaneRect? DstRect);
+		public double Hi { get; } = hi;
+	}
+
+	private sealed class EndpointContext(SwimlaneEdge edge, List<SwimlanePoint> points, SwimlaneRect? srcRect, SwimlaneRect? dstRect)
+	{
+		public SwimlaneEdge Edge { get; } = edge;
+
+		public List<SwimlanePoint> Points { get; } = points;
+
+		public SwimlaneRect? SrcRect { get; } = srcRect;
+
+		public SwimlaneRect? DstRect { get; } = dstRect;
+	}
 
 	private static EndpointContext? EndpointContextFor(SwimlaneEdge edge, SwimlaneNodeMap nodeByIdMap, int minPoints)
 	{

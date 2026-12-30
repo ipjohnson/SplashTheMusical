@@ -186,7 +186,16 @@ internal static class SwimlaneLayout
 	private static double TopLaneHorizontalPadding(SwimlaneNode lane) =>
 		Math.Max(lane.Padding ?? MinTopLaneHorizontalPadding, MinTopLaneHorizontalPadding);
 
-	private readonly record struct Bounds(double MinX, double MaxX, double MinY, double MaxY);
+	private readonly struct Bounds(double minX, double maxX, double minY, double maxY)
+	{
+		public double MinX { get; } = minX;
+
+		public double MaxX { get; } = maxX;
+
+		public double MinY { get; } = minY;
+
+		public double MaxY { get; } = maxY;
+	}
 
 	/// <summary>
 	/// <c>writeBackToLayoutData</c>: each node's layer, order and position, each group sized to its children deepest

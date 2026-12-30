@@ -119,7 +119,16 @@ internal sealed class SwimlaneLanes
 }
 
 /// <summary>An edge of the graph the phases lay out, with the layout edge it came from.</summary>
-internal sealed record PhaseEdge(string Id, string Src, string Dst, SwimlaneEdge Ref);
+internal sealed class PhaseEdge(string id, string src, string dst, SwimlaneEdge @ref)
+{
+	public string Id { get; } = id;
+
+	public string Src { get; } = src;
+
+	public string Dst { get; } = dst;
+
+	public SwimlaneEdge Ref { get; } = @ref;
+}
 
 /// <summary>
 /// The <c>Graph</c> of mermaid's <c>helpers.ts</c>: node ids, edges, and the nodes by id. <see cref="Nodes"/> is in the

@@ -89,13 +89,22 @@ internal sealed class SwimlanePoint(double x, double y) : IEquatable<SwimlanePoi
 	}
 }
 
-internal readonly record struct SwimlaneRect(double Left, double Right, double Top, double Bottom);
+internal readonly struct SwimlaneRect(double left, double right, double top, double bottom)
+{
+	public double Left { get; init; } = left;
+
+	public double Right { get; init; } = right;
+
+	public double Top { get; init; } = top;
+
+	public double Bottom { get; init; } = bottom;
+}
 
 /// <summary>
 /// The options <c>runSwimlaneLayoutCore</c> reads from the config: <c>flowchart.nodeSpacing</c> and
 /// <c>flowchart.rankSpacing</c>, the three <c>swimlane</c> options, and the layout's direction.
 /// </summary>
-internal sealed record SwimlaneOptions
+internal sealed class SwimlaneOptions
 {
 	public double NodeGap { get; init; } = 40;
 

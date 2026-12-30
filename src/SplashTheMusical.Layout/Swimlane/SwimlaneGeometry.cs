@@ -13,25 +13,85 @@ internal enum SwimlaneSide
 }
 
 /// <summary><c>RectEntry</c>: a node's box by its id.</summary>
-internal sealed record SwimlaneRectEntry(string Id, SwimlaneRect Rect);
+internal sealed class SwimlaneRectEntry(string id, SwimlaneRect rect)
+{
+	public string Id { get; } = id;
+
+	public SwimlaneRect Rect { get; } = rect;
+}
 
 /// <summary><c>NodeBoundsInfo</c>: a node's centre and box.</summary>
-internal sealed record SwimlaneNodeBounds(string Id, double Cx, double Cy, SwimlaneRect Rect);
+internal sealed class SwimlaneNodeBounds(string id, double cx, double cy, SwimlaneRect rect)
+{
+	public string Id { get; } = id;
+
+	public double Cx { get; } = cx;
+
+	public double Cy { get; } = cy;
+
+	public SwimlaneRect Rect { get; } = rect;
+}
 
 /// <summary><c>NodePairGeometry</c>: the boxes of an edge's two nodes, and whether their centres share an axis.</summary>
-internal sealed record SwimlaneNodePair(string SrcId, string DstId, SwimlaneNodeBounds SrcInfo, SwimlaneNodeBounds DstInfo, bool CollinearX, bool CollinearY);
+internal sealed class SwimlaneNodePair(string srcId, string dstId, SwimlaneNodeBounds srcInfo, SwimlaneNodeBounds dstInfo,
+	bool collinearX, bool collinearY)
+{
+	public string SrcId { get; } = srcId;
+
+	public string DstId { get; } = dstId;
+
+	public SwimlaneNodeBounds SrcInfo { get; } = srcInfo;
+
+	public SwimlaneNodeBounds DstInfo { get; } = dstInfo;
+
+	public bool CollinearX { get; } = collinearX;
+
+	public bool CollinearY { get; } = collinearY;
+}
 
 /// <summary><c>LayoutNodeRect</c>: the box of a node that is not a group.</summary>
-internal sealed record SwimlaneLayoutNodeRect(string NodeId, SwimlaneRect Rect);
+internal sealed class SwimlaneLayoutNodeRect(string nodeId, SwimlaneRect rect)
+{
+	public string NodeId { get; } = nodeId;
+
+	public SwimlaneRect Rect { get; } = rect;
+}
 
 /// <summary><c>ThreeSegmentRoute</c>: a route of four points, horizontal-vertical-horizontal or the other way.</summary>
-internal sealed record SwimlaneThreeSegmentRoute(bool Hvh, SwimlanePoint P0, SwimlanePoint P1, SwimlanePoint P2, SwimlanePoint P3);
+internal sealed class SwimlaneThreeSegmentRoute(bool hvh, SwimlanePoint p0, SwimlanePoint p1, SwimlanePoint p2, SwimlanePoint p3)
+{
+	public bool Hvh { get; } = hvh;
+
+	public SwimlanePoint P0 { get; } = p0;
+
+	public SwimlanePoint P1 { get; } = p1;
+
+	public SwimlanePoint P2 { get; } = p2;
+
+	public SwimlanePoint P3 { get; } = p3;
+}
 
 /// <summary><c>OrthogonalSegment</c>: an axis-aligned segment of a route, from its point at <see cref="Index"/>.</summary>
-internal readonly record struct SwimlaneSegment(int Index, SwimlanePoint A, SwimlanePoint B, bool Horizontal, bool Vertical);
+internal readonly struct SwimlaneSegment(int index, SwimlanePoint a, SwimlanePoint b, bool horizontal, bool vertical)
+{
+	public int Index { get; } = index;
+
+	public SwimlanePoint A { get; } = a;
+
+	public SwimlanePoint B { get; } = b;
+
+	public bool Horizontal { get; } = horizontal;
+
+	public bool Vertical { get; } = vertical;
+}
 
 /// <summary>A route's segments without consecutive repeats, and the points where it turns.</summary>
-internal sealed record SwimlaneRouteShape(List<SwimlaneSegment> Segments, List<SwimlanePoint> Bends);
+internal sealed class SwimlaneRouteShape(List<SwimlaneSegment> segments, List<SwimlanePoint> bends)
+{
+	public List<SwimlaneSegment> Segments { get; } = segments;
+
+	public List<SwimlanePoint> Bends { get; } = bends;
+}
 
 /// <summary>
 /// mermaid 12.3.0's <c>swimlanes/direction/geometry.ts</c>, the helpers the swimlane router's cleanup passes share.
