@@ -223,8 +223,9 @@ public class DreadStraightRunsTests
 	[RowSource(nameof(Labelled))]
 	public void EachLabelAndEachEndIsOnTheLine(string name, string body)
 	{
-		// The same routes in the diagram's own basis curve, which starts and ends where every curve does.
-		var source = DreadLayoutTests.WithLayout("dread", body);
+		// The same routes in the diagram's own basis curve, which starts and ends where every curve does. The ER default
+		// of a host's engine is not that of STM's own, so the source sets it for both.
+		var source = DreadLayoutTests.WithLayout("dread", body, "  er:\n    nodeSpacing: 50\n");
 		var basis = HostLayoutEngineTests.Root(source, new RightAngleEngine("dread")).Edges.ToDictionary(edge => edge.Id);
 		var labels = 0;
 		var problems = new List<string>();
