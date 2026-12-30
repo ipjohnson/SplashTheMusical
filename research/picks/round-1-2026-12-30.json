@@ -1131,7 +1131,7 @@
      }
     ],
     "faults": 0,
-    "lines": "curved",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0.2857,
      "chainOff": null,
@@ -1154,7 +1154,7 @@
     "origin": "base:mermaid13",
     "flaws": [],
     "faults": 0,
-    "lines": "curved",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0.2857,
      "chainOff": null,

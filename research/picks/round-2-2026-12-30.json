@@ -185,7 +185,7 @@
     "origin": "entrant:stm",
     "flaws": [],
     "faults": 0,
-    "lines": "curved",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0.2857,
      "chainOff": null,
@@ -296,7 +296,7 @@
     "origin": "entrant:mermaid13",
     "flaws": [],
     "faults": 0,
-    "lines": "mixed",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0,
      "chainOff": null,
@@ -363,7 +363,7 @@
     "origin": "entrant:mermaid13",
     "flaws": [],
     "faults": 0,
-    "lines": "mixed",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0.1,
      "chainOff": 0,
@@ -721,7 +721,7 @@
     "origin": "entrant:stm-dagre",
     "flaws": [],
     "faults": 0,
-    "lines": "mixed",
+    "lines": "curved",
     "values": {
      "backwardEdges": 0,
      "chainOff": 0,
@@ -788,7 +788,7 @@
     "origin": "entrant:stm",
     "flaws": [],
     "faults": 0,
-    "lines": "mixed",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0,
      "chainOff": 0,
@@ -989,7 +989,7 @@
     "origin": "entrant:mermaid12",
     "flaws": [],
     "faults": 2,
-    "lines": "mixed",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0,
      "chainOff": 0,
@@ -1368,7 +1368,7 @@
     "origin": "entrant:mermaid13",
     "flaws": [],
     "faults": 0,
-    "lines": "mixed",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0,
      "chainOff": null,
@@ -1703,7 +1703,7 @@
     "origin": "entrant:mermaid13",
     "flaws": [],
     "faults": 0,
-    "lines": "mixed",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0,
      "chainOff": 0.505,
@@ -1793,7 +1793,7 @@
     "origin": "entrant:stm",
     "flaws": [],
     "faults": 0,
-    "lines": "mixed",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0,
      "chainOff": 0,
@@ -1927,7 +1927,7 @@
     "origin": "entrant:mermaid12",
     "flaws": [],
     "faults": 0,
-    "lines": "mixed",
+    "lines": "right-angled",
     "values": {
      "backwardEdges": 0,
      "chainOff": 0.0001,
@@ -2172,7 +2172,7 @@
     "origin": "entrant:stm-dagre",
     "flaws": [],
     "faults": 0,
-    "lines": "mixed",
+    "lines": "curved",
     "values": {
      "backwardEdges": 0,
      "chainOff": 0,

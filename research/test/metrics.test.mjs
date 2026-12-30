@@ -6,7 +6,7 @@ import { hand, tree } from './hand.mjs'
 const near = (actual, expected, slack = 1e-3) => assert.ok(Math.abs(actual - expected) <= slack, `${actual} is not ${expected}`)
 
 test('every metric has a test here', () => {
-	const tested = ['backwardEdges', 'chainOff', 'closeParallel', 'closeParallelShared', 'crossings', 'edgeLength', 'jogs', 'labelNearOther', 'labelOffLine', 'labelOffMiddle', 'mirrorOff', 'offCentre', 'siblingOrder', 'turning']
+	const tested = ['backwardEdges', 'chainOff', 'closeParallel', 'closeParallelShared', 'crossings', 'edgeLength', 'jogs', 'labelNearOther', 'labelOffLine', 'labelOffMiddle', 'mirrorOff', 'offCentre', 'runDrift', 'siblingOrder', 'turning']
 	assert.deepEqual(metrics.map(m => m.name).sort(), tested)
 })
 
@@ -20,6 +20,15 @@ test('jogs counts a sideways step of 7 px between two parallel runs, and not a s
 	const stepped = by => tree({ edges: [['root', 'a', [[280, 80], [150, 240]]], ['root', 'b', [[300, 80], [300, 156], [300 + by, 164], [300 + by, 240]]], ['root', 'c', [[320, 80], [450, 240]]]] })
 	near(values(stepped(7)).jogs, 1 / 3)
 	near(values(stepped(20)).jogs, 0)
+})
+
+test('runDrift is the share of runs of 40 px or more that end 0.5 px or more to the side', () => {
+	const drawing = (...by) => hand({ nodes: [['p', 100, 60], ['q', 100, 300]], edges: by.map(d => ['p', 'q', [[100, 80], [100, 180], [200, 180 + d], [200, 210], [100, 210], [100, 280]]]) })
+	near(values(drawing(0)).runDrift, 0)
+	// Each line has four runs: two upright ones of 100 and 70 px, and two level ones of 100 px. The piece of 30 px is no run.
+	near(values(drawing(1.4)).runDrift, 1 / 4)
+	near(values(drawing(1.4, 0.4, 0)).runDrift, 1 / 12)
+	assert.equal(values(hand({ nodes: [['p', 100, 60], ['q', 100, 300]], edges: [['p', 'q', [[100, 80], [130, 180], [100, 280]]]] })).runDrift, null)
 })
 
 test('turning adds the turns of an edge, and edgeLength is the mean length in units', () => {

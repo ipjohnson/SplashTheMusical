@@ -232,11 +232,47 @@ export function lineProblems(before, after, round) {
 	return out
 }
 
-// How a drawing's lines read: 'right-angled' when at most a fifth of them leave the axes, 'curved' when half or more
-// do, and 'mixed' between. A line from a node to itself and a line that is not drawn are left out, and a drawing
-// with no other line is 'right-angled'.
+// A piece of a line is off the axes when its slope is over 1 in 10. `longest` is the longest stretch of such pieces
+// in px, `share` is their part of the line's length, and `straight` says the line is one run along x or y.
+export function offAxes(pts) {
+	let longest = 0, now = 0, off = 0, total = 0, axis = -1, straight = true
+	for (let i = 1; i < pts.length; i++) {
+		const dx = Math.abs(pts[i][0] - pts[i - 1][0]), dy = Math.abs(pts[i][1] - pts[i - 1][1]), length = Math.hypot(dx, dy)
+		if (length === 0) continue
+		total += length
+		if (Math.min(dx, dy) > 0.1 * Math.max(dx, dy)) {
+			now += length
+			off += length
+			straight = false
+		} else {
+			now = 0
+			if (axis >= 0 && axis !== (dx > dy ? 0 : 1)) straight = false
+			axis = dx > dy ? 0 : 1
+		}
+		longest = Math.max(longest, now)
+	}
+	return { longest, share: total > 0 ? off / total : 0, straight }
+}
+
+// A line is free of the axes when it leaves them for a stretch longer than a corner and for more than a fifth of
+// its length. A rounded corner and a step of two corners leave them too: STM's default draws steps of up to 100 px,
+// on lines several times as long. Measured on the 939 drawings of the working part with a line that turns: of the
+// lines of mermaid 12, mermaid 13 and STM's default, at most 14% of a drawing's are free, and of `layout: dagre`'s
+// 40% or more. The two exceptions are a `layout: dagre` drawing of two lines 50 px long, and a case that mermaid 13
+// draws with slanted straight lines. The 135 such drawings of the held-out part have at most 8% and at least 50%.
+export const LongestCorner = 38, MostOffAxes = 0.2
+export const free = pts => {
+	const o = offAxes(pts)
+	return o.longest > LongestCorner && o.share > MostOffAxes
+}
+
+// How a drawing's lines read, among the lines that turn or leave the axes: 'right-angled' when at most a fifth of
+// them are free of the axes, 'curved' when a third or more are, and 'mixed' between. A line from a node to itself,
+// a line that is not drawn and a straight run along an axis, which every style draws alike, are left out, and a
+// drawing with no other line is 'right-angled'. It does not ask whether `ortho` can read a line: a right-angled line
+// with a hop or a short end is still right-angled.
 export function lineStyle(f) {
-	const lines = f.edges.filter(e => !e.invisible && e.from !== e.to)
-	const free = lines.filter(e => !ortho(e.pts)).length
-	return free * 5 <= lines.length ? 'right-angled' : free * 2 >= lines.length ? 'curved' : 'mixed'
+	const lines = f.edges.filter(e => !e.invisible && e.from !== e.to && !offAxes(e.pts).straight)
+	const count = lines.filter(e => free(e.pts)).length
+	return count * 5 <= lines.length ? 'right-angled' : count * 3 >= lines.length ? 'curved' : 'mixed'
 }

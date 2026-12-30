@@ -114,7 +114,7 @@ if (whole.length) {
 	// length or turning measures, so those picks are read apart from the picks between two right-angled drawings.
 	const styled = whole.filter(p => p.la && p.lb)
 	const kinds = [['Both right-angled', p => p.la === 'right-angled' && p.lb === 'right-angled'], ['One curved, one right-angled', p => [p.la, p.lb].sort().join() === 'curved,right-angled'], ['Another mix', p => !(p.la === 'right-angled' && p.lb === 'right-angled') && [p.la, p.lb].sort().join() !== 'curved,right-angled']]
-	say('## Line style', '', `A drawing's lines are right-angled when at most a fifth of them leave the axes, curved when half or more do, and mixed between. ${styled.length} of the ${whole.length} picks between entrants record it for both sides. A pair of a curved and a right-angled drawing differs in its lines' shape as well as in what a metric measures, so each metric is read apart for it.`, '')
+	say('## Line style', '', `A drawing's lines are right-angled when at most a fifth of its turning lines are free of the axes, curved when a third or more are, and mixed between. A line is free when it leaves the axes for longer than a corner does and for over a fifth of its length, and a straight run along an axis is left out. ${styled.length} of the ${whole.length} picks between entrants record it for both sides. A pair of a curved and a right-angled drawing differs in its lines' shape as well as in what a metric measures, so each metric is read apart for it.`, '')
 	const mixed = styled.filter(kinds[1][1])
 	if (mixed.length) {
 		const curved = mixed.filter(p => p.pick !== 'same' && (p.pick === 'a' ? p.la : p.lb) === 'curved').length, sided = mixed.filter(p => p.pick !== 'same').length

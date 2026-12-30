@@ -4,7 +4,7 @@ import { cross, seeded, simplify } from '../lib/geometry.mjs'
 import { manifest } from '../lib/paths.mjs'
 import { glyphs } from '../lib/plain.mjs'
 import { moved } from '../lib/round.mjs'
-import { lineStyle } from '../lib/route.mjs'
+import { free, lineStyle, offAxes, ortho } from '../lib/route.mjs'
 import { signTest, wilson } from '../lib/stats.mjs'
 import { refuseHeldOut } from '../lib/store.mjs'
 import { hand, tree } from './hand.mjs'
@@ -80,7 +80,35 @@ test('round: moved is the mean distance of the nodes from their places in the ot
 	assert.equal(moved(a, renamed), null)
 })
 
-test('route: a drawing\'s lines read as right-angled, mixed or curved by the share that leaves the axes', () => {
-	const drawing = slants => hand({ nodes: [['p', 100, 60], ['q', 100, 300], ['r', 400, 300]], edges: [0, 1, 2, 3].map(i => ['p', 'q', i < slants ? [[100, 80], [130, 180], [100, 280]] : [[100, 80], [100, 280]]]) })
-	assert.deepEqual([0, 1, 2, 4].map(n => lineStyle(drawing(n))), ['right-angled', 'mixed', 'curved', 'curved'])
+const lineDrawing = lines => hand({ nodes: [['p', 100, 60], ['q', 100, 300], ['r', 300, 300]], edges: lines.map(pts => ['p', pts.at(-1)[0] === 100 ? 'q' : 'r', pts]) })
+const cornered = [[100, 80], [100, 180], [300, 180], [300, 280]]
+const bowed = [[100, 80], [130, 180], [100, 280]]
+const run = [[100, 80], [100, 280]]
+
+test('route: a drawing\'s lines read as right-angled, mixed or curved by the share of its turning lines that are free of the axes', () => {
+	const drawing = (free, of) => lineDrawing(Array.from({ length: of }, (_, i) => i < free ? bowed : cornered))
+	assert.deepEqual([[0, 4], [1, 5], [1, 4], [1, 3], [2, 4], [4, 4]].map(([free, of]) => lineStyle(drawing(free, of))), ['right-angled', 'right-angled', 'mixed', 'curved', 'curved', 'curved'])
+})
+
+test('route: a straight run along an axis says nothing of the style', () => {
+	assert.equal(lineStyle(lineDrawing([bowed, run, run, run, run, run])), 'curved')
+	assert.equal(lineStyle(lineDrawing([run, run])), 'right-angled')
+})
+
+test('route: a right-angled line that ortho cannot read is still right-angled', () => {
+	const hop = [[100, 80], [100, 174], ...[1, 2, 3, 4, 5].map(i => [100 + 6 * Math.sin(i * Math.PI / 6), 180 - 6 * Math.cos(i * Math.PI / 6)]), [100, 186], [100, 240], [300, 240], [300, 280]]
+	const slantedEnd = [[100, 80], [120, 110], [120, 200], [300, 200], [300, 280]]
+	for (const pts of [hop, slantedEnd]) {
+		assert.equal(ortho(pts), null)
+		assert.equal(free(pts), false)
+	}
+	assert.equal(lineStyle(lineDrawing([hop, slantedEnd])), 'right-angled')
+})
+
+test('route: a rounded corner is not free of the axes, and a long step on a short line is', () => {
+	const corner = [1, 2, 3, 4, 5].map(i => [120 + 20 * Math.cos(Math.PI - i * Math.PI / 12), 160 + 20 * Math.sin(Math.PI - i * Math.PI / 12)])
+	const rounded = [[100, 80], [100, 160], ...corner, [120, 180], [300, 180], [300, 280]]
+	assert.ok(offAxes(rounded).longest > 20 && offAxes(rounded).longest < 38)
+	assert.equal(free(rounded), false)
+	assert.equal(free([[100, 80], [100, 120], [300, 240], [300, 280]]), true)
 })

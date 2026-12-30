@@ -19,6 +19,7 @@ A metric starts as a question a reader asks of a drawing:
 | Which line goes where? | `crossings`, `closeParallel`, `closeParallelShared` |
 | Which line is this label on? | `labelOffMiddle`, `labelOffLine`, `labelNearOther` |
 | Can my eye follow the line? | `jogs`, `turning` |
+| Is a level or upright line true? | `runDrift` |
 | Is it compact? | `edgeLength` |
 | Is it balanced? | `offCentre`, `chainOff`, `mirrorOff` |
 | Is it in the order I wrote it? | `siblingOrder`, `backwardEdges` |
@@ -55,6 +56,7 @@ and a release build of `stm`. Options go after `--`:
 | `node research/cli/pick-page.mjs` | `--round name`, `--seed text`, `--entrants names`, `--pairs stm:mermaid13,stm:stm-dagre` names the entrant pairs, `--window 1440x900`, `--naturals n` (30), `--moved px` (30), `--repeats n` (4), `--out file`, `--held-out`. `--controlled` adds controlled pairs, with `--per-cell n` pairs per flaw and size (8) and `--trades n` (0) | `pick-page/<round>.html`, `rounds/<round>.json` |
 | `node research/cli/contact-sheet.mjs` | `--round name`, `--kind controlled` or `natural`, `--only p001,p002`, `--tall px` per sheet, `--no-ring` | `pick-page/contact-<round>.html`, `pick-page/contact-<round>/sheet-NN.png` and `sheets.txt` |
 | `node research/cli/analyse.mjs [picks.json...]` | `--out file`. With no file it reads `research/picks` | `analysis/analysis.md` |
+| `node research/cli/keep-picks.mjs <picks.json>...` | `--note text`. It writes a downloaded picks file in the committed form, with each side's `lines` | `research/picks/<round>-<date>.json` |
 | `node research/cli/simulate.mjs <round.json>` | `--judge jogs=4,offCentre=1`, `--noise n`, `--seed text` | `simulated/SIMULATED-picks-<round>.json` |
 | `node research/cli/check-page.mjs <page.html>` | `--shots n` screenshots of the first pairs. It opens the page in the round's own window. It fails when a drawing does not fit its frame, a pick records a scale under its kind's least, the zoom does not move both sides alike or record itself, a new pair does not open fitted at its top left, the header's buttons do not fit the window, the warning of a small window shows in the round's own window, or loading picks does not continue the round | `simulated/SCRIPTED-picks-*.json`, `pick-page/shots` |
 
@@ -69,8 +71,9 @@ and a release build of `stm`. Options go after `--`:
    6 times it, and <kbd>0</kbd> fits the pair again. The two sides scroll together. Each pair opens at the fitted
    size, scrolled to its top left. The page keeps its place in the browser's local storage, and "Load" continues
    from a downloaded file of the same build of the round.
-3. `mise run research-analyse -- picks-round-3-*.json`. Commit a picks file under `research/picks` to keep it as
-   evidence.
+3. `mise run research-analyse -- picks-round-3-*.json`. To keep a picks file as evidence,
+   `node research/cli/keep-picks.mjs picks-round-3-*.json --note "..."` writes it under `research/picks`, and
+   that file is committed.
 
 A round of the default size holds 34 pairs:
 
@@ -245,20 +248,30 @@ is its size in the drawing, so `px` times `shown.scale` is its size on the scree
 pick whose sides were not drawn in one style. `pick` is `a`, `b` or `same`, and `same` is the answer the page
 calls "no preference" and called "no difference" before round 2.
 
-A side's `lines` is `lineStyle` of `lib/route.mjs`: `right-angled` when at most a fifth of its lines have a slanted
-or curved piece, `curved` when half or more have one, and `mixed` between. A natural pair of a round carries
-`moved`, the distance its rule measured in px as shown. A committed file also has `evidence`, `seed` or `round`, a
-`note` on where its picks come from, and `selfAgreement` when its round had repeats.
+A side's `lines` is `lineStyle` of `lib/route.mjs`, which reads the lines that turn or leave the axes. A straight
+run along x or y is left out, because every style draws it alike. A line is free of the axes when it leaves them
+for a stretch of over 38 px and for over a fifth of its length, so a rounded corner and a step of two corners are
+not. A drawing is `right-angled` when at most a fifth of those lines are free, `curved` when a third or more are,
+and `mixed` between. The rule does not ask whether `ortho` can read a line. On the working part's 939 drawings with
+a line that turns, at most 14% of a drawing's lines are free for mermaid 12, mermaid 13 and `stm`, and 40% or more
+for `stm-dagre`, with two exceptions: an `stm-dagre` drawing of two lines 50 px long reads `right-angled`, and
+mermaid 13 draws one case with slanted straight lines, which reads `curved`. The held-out part's 135 have none.
+
+A natural pair of a round carries `moved`, the distance its rule measured in px as shown. A committed file also
+has `evidence`, `seed` or `round`, a `note` on where its picks come from, and `selfAgreement` when its round had
+repeats. `cli/keep-picks.mjs` writes a round's file, and run on a committed file it writes its `lines` again.
 
 ### The owner's picks
 
 `research/picks/round-*.json` are the owner's picks on pick pages of this framework, as the page downloaded them,
-with each side's `lines` added from the round's kept drawings:
+with each side's `lines` from the round's kept drawings:
 
 - `round-1-2026-12-30.json`: the first 15 of round 1's 128 pairs, 13 of them controlled, in a window of 1147 by
   586 px. The page then kept its zoom and its scroll from pair to pair.
 - `round-2-2026-12-30.json`: all 33 pairs of round 2, 29 natural pairs and 4 repeats, in the same window. Its
   cases are the pool's.
+- `round-3-2026-12-30.json`: all 34 pairs of round 3, 30 natural pairs and 4 repeats, in the same window. It is
+  the round `pick-page.mjs` builds by default for that window.
 
 `research/picks/seed-*.json` are the owner's picks of 2026-12-23 to 2026-12-26, imported by `cli/import-seed.mjs`.
 
@@ -277,20 +290,28 @@ These are counts from the committed picks, which `mise run research-analyse` pri
 a decision.
 
 - **Round 1**: of 15 picks, 7 chose a side and 8 chose neither. Its pairs differ by one flaw of 3 to 60 px.
-- **Round 2**: all 33 picks chose a side, and the 4 repeats agreed with their first picks. Its pairs are whole
-  drawings whose nodes are 30 px or more apart as shown.
-- **Entrant against entrant**, repeats left out: `stm-dagre` lost each of its 19 picks, 18 in round 2 and 1 in
-  round 1, 10 of them to `stm` and 9 to `mermaid13`. `mermaid13` was chosen over `mermaid12` in 5 of 6, `mermaid12`
-  and `stm` took 2 each of 4, and one pick set `mermaid13` against `stm`.
-- **Line style**: in 13 of those 19 picks `lineStyle` reads `stm-dagre`'s drawing as curved and the other as
-  right-angled, and all 13 chose the right-angled one. In those 13 picks `edgeLength` and `turning` each agreed
-  with 1. Where both sides were right-angled they agreed with 5 of 7 and 4 of 7. A difference of line style hides
-  what those two metrics say, so the analysis reports the groups apart.
+- **Rounds 2 and 3**: all 33 and all 34 picks chose a side, and each round's 4 repeats agreed with their first
+  picks. Their pairs are whole drawings whose nodes are 30 px or more apart as shown.
+- **Entrant against entrant**, repeats left out: `stm-dagre` lost each of its 34 picks, 15 to `stm`, 14 to
+  `mermaid13` and 5 to `mermaid12`. `mermaid13` was chosen over `mermaid12` in 8 of 11 and over `stm` in 5 of 6,
+  and `mermaid12` over `stm` in 5 of 9.
+- **Line style**: those 34 picks are the ones with one curved and one right-angled drawing, and all 34 chose the
+  right-angled one. In them `edgeLength` and `turning` each agreed with 2 of 34. In the 26 picks with both sides
+  right-angled they agreed with 17 and 14. A difference of line style hides what those two metrics say, so the
+  analysis reports the groups apart.
 - **Faults**: where the two sides had different counts of faults, the drawing with fewer was chosen in 7 of 7 picks
-  of round 2 and in 7 of 8 of the seed of 2026-12-23.
+  of round 2, in 3 of 7 of round 3 and in 7 of 8 of the seed of 2026-12-23. Two of round 3's four other picks
+  chose a right-angled drawing with one fault over `stm-dagre`'s with none.
 
-Round 2 does not say why `stm-dagre` lost. `stm-dagre` differs from the other entrants in where it puts nodes as
-well as in the shape of its lines, so its picks do not separate the two.
+Rounds 2 and 3 do not say why `stm-dagre` lost. `stm-dagre` differs from the other entrants in where it puts nodes
+as well as in the shape of its lines, so its picks do not separate the two.
+
+### A run that drifts
+
+`runDrift` is a measurement, and no claim that it predicts picks. It is the share of a drawing's straight pieces
+of 40 px or more along x or y that end 0.5 px or more to the side of where they start. On the working part that is
+2,195 of 4,719 such pieces for `stm` (47%), 84 of 4,210 for mermaid 12 (2%), 46 of 4,137 for mermaid 13 (1%) and
+213 of 1,321 for `stm-dagre` (16%). The middle drift of `stm`'s is 0.9 px.
 
 ## Faults
 
@@ -386,11 +407,11 @@ meets its least scale. `pick-page.mjs` prints what each flaw moved on the round'
 - Placement apart from line shape. An entrant that draws `stm`'s placement with curved lines, or `stm-dagre`'s
   with right-angled ones, would separate the two in a round.
 - Pairs of `stm` against `mermaid13`. Their drawings are often close, so the rule of 30 px leaves few: 8 cases at
-  1147 by 586 px and 36 at 1440 by 900 px, against 49 or more for every other entrant pair. Round 2 has one such
-  pick.
+  1147 by 586 px and 36 at 1440 by 900 px, against 49 or more for every other entrant pair. Rounds 2 and 3 have
+  6 such picks.
 - A pair that differs in size alone. `moved` aligns the middles and takes no scale out, so two drawings of one
-  arrangement at different spacings pass the rule. By eye, 3 of the 30 pairs of a default round at 1147 by 586 px
-  were such pairs.
+  arrangement at different spacings pass the rule. By eye, 3 of round 3's 30 pairs were such pairs, and each of
+  the three picks chose a side.
 - `swapSiblings` shows only in the names, and the page does not show the source, so a person cannot tell which
   order was written. A round with that flaw shows the source order beside the pair or leaves the flaw out. The
   pool fills its medium and large sizes, which round 1 did not have.
