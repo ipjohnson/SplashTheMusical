@@ -11,9 +11,29 @@ internal static class SwimlaneCoordinates
 {
 	private const double EdgeLabelClearance = 16;
 
-	private sealed record RowLabel(string LabelId, int Rank, string? Lane, bool Before);
+	private sealed class RowLabel(string labelId, int rank, string? lane, bool before)
+	{
+		public string LabelId { get; } = labelId;
 
-	private sealed record GapLabel(string LabelId, string Start, string End, int Gap, bool CrossesLanes);
+		public int Rank { get; } = rank;
+
+		public string? Lane { get; } = lane;
+
+		public bool Before { get; } = before;
+	}
+
+	private sealed class GapLabel(string labelId, string start, string end, int gap, bool crossesLanes)
+	{
+		public string LabelId { get; } = labelId;
+
+		public string Start { get; } = start;
+
+		public string End { get; } = end;
+
+		public int Gap { get; } = gap;
+
+		public bool CrossesLanes { get; } = crossesLanes;
+	}
 
 	private static string Key(string? lane) => lane ?? "null";
 

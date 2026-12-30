@@ -15,7 +15,12 @@ internal static class SwimlaneDetourSimplification
 
 	private static readonly SwimlaneSide[] Sides = [SwimlaneSide.Top, SwimlaneSide.Bottom, SwimlaneSide.Left, SwimlaneSide.Right];
 
-	private readonly record struct FaceClaim(SwimlaneSide Side, string EdgeId);
+	private readonly struct FaceClaim(SwimlaneSide side, string edgeId)
+	{
+		public SwimlaneSide Side { get; } = side;
+
+		public string EdgeId { get; } = edgeId;
+	}
 
 	/// <summary><c>simplifyDetouredEdges</c>.</summary>
 	public static void SimplifyDetouredEdges(List<SwimlaneEdge> edges, List<SwimlaneNode> nodes)

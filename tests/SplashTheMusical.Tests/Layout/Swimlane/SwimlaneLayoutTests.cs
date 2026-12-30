@@ -40,6 +40,13 @@ public class SwimlaneLayoutTests
 		return graph;
 	}
 
+	/// <summary>The left, right, top and bottom of <paramref name="lane"/>'s title band.</summary>
+	private static double[] TitleEdges(SwimlaneNode lane)
+	{
+		var band = NotNull(lane.TitleRect);
+		return [band.Left, band.Right, band.Top, band.Bottom];
+	}
+
 	[VerifyTest]
 	public void PlacesAChainInOneLane()
 	{
@@ -51,7 +58,7 @@ public class SwimlaneLayoutTests
 		new[] { a.X, a.Y, b.X, b.Y }.Should().Equal([0, 20, 0, 110]);
 		// The lane is the nodes' width with 20 on each side, and their height with the 36 of a header above and below.
 		new[] { lane.X, lane.Y, lane.Width, lane.Height }.Should().Equal([0, 65, 140, 202]);
-		lane.TitleRect.Should().Be(new SwimlaneRect(-70, 70, -36, -15));
+		TitleEdges(lane).Should().Equal([-70, 70, -36, -15]);
 	}
 
 	[VerifyTest]
@@ -63,7 +70,7 @@ public class SwimlaneLayoutTests
 
 		var (lane, a, b) = (graph.Nodes[0], graph.Nodes[1], graph.Nodes[2]);
 		new[] { a.Y, b.Y, lane.Y }.Should().Equal([110, 20, 65]);
-		lane.TitleRect.Should().Be(new SwimlaneRect(-70, 70, 145, 166));
+		TitleEdges(lane).Should().Equal([-70, 70, 145, 166]);
 	}
 
 	[VerifyTest]
@@ -78,6 +85,6 @@ public class SwimlaneLayoutTests
 		// The band ends at -15, so the edge at -20 lifts it by 5 and the clearance of 4.
 		var lane = graph.Nodes[0];
 		new[] { lane.Y, lane.Height }.Should().Equal([65 - 4.5, 202 + 9]);
-		lane.TitleRect.Should().Be(new SwimlaneRect(-70, 70, -45, -24));
+		TitleEdges(lane).Should().Equal([-70, 70, -45, -24]);
 	}
 }

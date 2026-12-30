@@ -290,16 +290,46 @@ internal static partial class SwimlaneMaterializedGeometry
 		}
 	}
 
-	private sealed record CrossingEdgePair(SwimlaneEdge First, SwimlaneEdge Second, int Count);
-
-	private sealed record CrossingSnapshot(int Count, List<CrossingEdgePair> Pairs, HashSet<SwimlaneEdge> EdgeSet, List<SwimlaneEdge> Edges);
-
-	/// <param name="Facts">The route and what is read of it. The other values copy some of it for the pair loop.</param>
-	/// <param name="CrossingsWith">The candidate's crossings with each visible edge's route, by the edge's index; 0 for its own edge.</param>
-	/// <param name="OtherCrossings">The sum of <paramref name="CrossingsWith"/>.</param>
-	private sealed record CrossingPairCandidate(CrossingPairFacts Facts, CrossingSegment[] Horizontal, CrossingSegment[] Vertical, int TotalBends, double Length,
-		int[] CrossingsWith, int OtherCrossings)
+	private sealed class CrossingEdgePair(SwimlaneEdge first, SwimlaneEdge second, int count)
 	{
+		public SwimlaneEdge First { get; } = first;
+
+		public SwimlaneEdge Second { get; } = second;
+
+		public int Count { get; } = count;
+	}
+
+	private sealed class CrossingSnapshot(int count, List<CrossingEdgePair> pairs, HashSet<SwimlaneEdge> edgeSet, List<SwimlaneEdge> edges)
+	{
+		public int Count { get; } = count;
+
+		public List<CrossingEdgePair> Pairs { get; } = pairs;
+
+		public HashSet<SwimlaneEdge> EdgeSet { get; } = edgeSet;
+
+		public List<SwimlaneEdge> Edges { get; } = edges;
+	}
+
+	private sealed class CrossingPairCandidate(CrossingPairFacts facts, CrossingSegment[] horizontal, CrossingSegment[] vertical, int totalBends,
+		double length, int[] crossingsWith, int otherCrossings)
+	{
+		/// <summary>The route and what is read of it. The other values copy some of it for the pair loop.</summary>
+		public CrossingPairFacts Facts { get; } = facts;
+
+		public CrossingSegment[] Horizontal { get; } = horizontal;
+
+		public CrossingSegment[] Vertical { get; } = vertical;
+
+		public int TotalBends { get; } = totalBends;
+
+		public double Length { get; } = length;
+
+		/// <summary>The candidate's crossings with each visible edge's route, by the edge's index; 0 for its own edge.</summary>
+		public int[] CrossingsWith { get; } = crossingsWith;
+
+		/// <summary>The sum of <see cref="CrossingsWith"/>.</summary>
+		public int OtherCrossings { get; } = otherCrossings;
+
 		public List<SwimlanePoint> Path => Facts.Path;
 
 		/// <summary>
@@ -313,12 +343,37 @@ internal static partial class SwimlaneMaterializedGeometry
 		public SwimlaneEdge? SharedTrackConflict { get; set; }
 	}
 
-	private sealed record CrossingPairOption(SwimlaneEdge Edge, List<CrossingPairCandidate> Candidates);
+	private sealed class CrossingPairOption(SwimlaneEdge edge, List<CrossingPairCandidate> candidates)
+	{
+		public SwimlaneEdge Edge { get; } = edge;
 
-	private sealed record CrossingPairScore(Dictionary<SwimlaneEdge, List<SwimlanePoint>> Replacements, int Crossings, int Bends, double Length);
+		public List<CrossingPairCandidate> Candidates { get; } = candidates;
+	}
 
-	private sealed record CrossingPairScoring(CrossingSnapshot Current, int CurrentBends, double CurrentLength, Dictionary<SwimlaneEdge, int> BaseBendsByEdge,
-		Dictionary<SwimlaneEdge, double> BaseLengthByEdge);
+	private sealed class CrossingPairScore(Dictionary<SwimlaneEdge, List<SwimlanePoint>> replacements, int crossings, int bends, double length)
+	{
+		public Dictionary<SwimlaneEdge, List<SwimlanePoint>> Replacements { get; } = replacements;
+
+		public int Crossings { get; } = crossings;
+
+		public int Bends { get; } = bends;
+
+		public double Length { get; } = length;
+	}
+
+	private sealed class CrossingPairScoring(CrossingSnapshot current, int currentBends, double currentLength,
+		Dictionary<SwimlaneEdge, int> baseBendsByEdge, Dictionary<SwimlaneEdge, double> baseLengthByEdge)
+	{
+		public CrossingSnapshot Current { get; } = current;
+
+		public int CurrentBends { get; } = currentBends;
+
+		public double CurrentLength { get; } = currentLength;
+
+		public Dictionary<SwimlaneEdge, int> BaseBendsByEdge { get; } = baseBendsByEdge;
+
+		public Dictionary<SwimlaneEdge, double> BaseLengthByEdge { get; } = baseLengthByEdge;
+	}
 
 	private static Dictionary<SwimlaneEdge, List<SwimlanePoint>> NewCrossingReplacements() => new(ReferenceEqualityComparer.Instance);
 

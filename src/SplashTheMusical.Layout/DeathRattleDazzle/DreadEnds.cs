@@ -389,7 +389,7 @@ internal sealed class DreadEnds
 		total = Fill(kinds, shared, at, count, 0);
 		if (span < total * metrics.PortPitch)
 		{
-			taken = Math.Min(span + (2 * (metrics.Corner - metrics.CornerTight)), total * metrics.PortPitch);
+			taken = Math.Min(span + (2 * (DreadMetrics.Corner - metrics.CornerTight)), total * metrics.PortPitch);
 		}
 
 		if (taken / total < metrics.MinPitch)

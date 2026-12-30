@@ -262,8 +262,10 @@ maps onto inputs the flat layout already has:
   scratch, as `DreadScratch` is.
 - **Counted work.** Sweeps, passes and items have bounds, a `DreadCheck` stops a layout, and a graph over the bound of
   items goes to the dagre port with a warning, as today.
-- **Curves.** The author's `curve` picks how a route is drawn. The engine gives right-angle routes for `rounded`,
-  `linear` and the `step` curves, and pele's routes with levels for the smooth curves.
+- **Curves.** The engine gives right-angle routes for every curve, and reads none. The author's `curve` picks how a
+  route is drawn: `linear` and the `step` curves draw as themselves, and every other curve, the default `basis` among
+  them, draws as `rounded`, which keeps the level and upright runs straight. mermaid 12.3.0 draws them the same way. The
+  plan also had pele's routes with levels for the smooth curves, which are not built.
 
 ## Settings
 

@@ -20,7 +20,16 @@ internal static class SwimlaneTitleBands
 		ShiftLeftBands(layout, direction);
 	}
 
-	private readonly record struct Segment(SwimlanePoint A, SwimlanePoint B, bool Horizontal, bool Vertical);
+	private readonly struct Segment(SwimlanePoint a, SwimlanePoint b, bool horizontal, bool vertical)
+	{
+		public SwimlanePoint A { get; } = a;
+
+		public SwimlanePoint B { get; } = b;
+
+		public bool Horizontal { get; } = horizontal;
+
+		public bool Vertical { get; } = vertical;
+	}
 
 	private static List<Segment> Segments(SwimlaneEdge edge)
 	{

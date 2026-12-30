@@ -18,9 +18,21 @@ internal static class SwimlaneLabelAnchoring
 
 	private static readonly double[] AlongSegmentTs = [0.5, 0.25, 0.75, 0.05, 0.95, 0.15, 0.85, 0.1, 0.9];
 
-	private sealed record SegmentLite(string EdgeId, SwimlanePoint P1, SwimlanePoint P2);
+	private sealed class SegmentLite(string edgeId, SwimlanePoint p1, SwimlanePoint p2)
+	{
+		public string EdgeId { get; } = edgeId;
 
-	private sealed record NamedRect(string Id, SwimlaneRect Rect);
+		public SwimlanePoint P1 { get; } = p1;
+
+		public SwimlanePoint P2 { get; } = p2;
+	}
+
+	private sealed class NamedRect(string id, SwimlaneRect rect)
+	{
+		public string Id { get; } = id;
+
+		public SwimlaneRect Rect { get; } = rect;
+	}
 
 	private sealed class PlacedLabel(string labelId, SwimlaneRect rect)
 	{
@@ -43,9 +55,21 @@ internal static class SwimlaneLabelAnchoring
 		public double MidY { get; } = midY;
 	}
 
-	private readonly record struct Anchor(double MidX, double MidY);
+	private readonly struct Anchor(double midX, double midY)
+	{
+		public double MidX { get; } = midX;
 
-	private sealed record Placement(string LaneId, Anchor Anchor, SwimlaneRect Rect);
+		public double MidY { get; } = midY;
+	}
+
+	private sealed class Placement(string laneId, Anchor anchor, SwimlaneRect rect)
+	{
+		public string LaneId { get; } = laneId;
+
+		public Anchor Anchor { get; } = anchor;
+
+		public SwimlaneRect Rect { get; } = rect;
+	}
 
 	private static SwimlaneRect? MarkerClearanceRectFor(List<SwimlanePoint> pts, bool atStart)
 	{
@@ -137,14 +161,14 @@ internal static class SwimlaneLabelAnchoring
 		bool LabelOverlapsForeignNode(string labelId, SwimlaneRect rect)
 		{
 			var buffered = InflateRect(rect, LabelPlacementBuffer);
-			foreach (var (nodeId, nr) in foreignNodeRects)
+			foreach (var node in foreignNodeRects)
 			{
-				if (nodeId == labelId)
+				if (node.Id == labelId)
 				{
 					continue;
 				}
 
-				if (RectsOverlap(buffered, nr))
+				if (RectsOverlap(buffered, node.Rect))
 				{
 					return true;
 				}
@@ -179,11 +203,11 @@ internal static class SwimlaneLabelAnchoring
 
 		string? FindContainingLane(SwimlaneRect rect)
 		{
-			foreach (var (id, laneRect) in laneGroups)
+			foreach (var lane in laneGroups)
 			{
-				if (RectContainsRect(laneRect, rect))
+				if (RectContainsRect(lane.Rect, rect))
 				{
-					return id;
+					return lane.Id;
 				}
 			}
 

@@ -22,7 +22,7 @@ public class HandDrawnDetailTests
 
 	// The SHA-256 of ErCase's SVG with each number to 2 decimals, as HandDrawnDetail.Heavy draws it with the default
 	// layout, so a platform's last digit does not fail it.
-	private const string ErCaseHash = "05f34582690521719593e11b572e6b59b1d166b9e9d8027320b489682d22e69e";
+	private const string ErCaseHash = "ad14ae67b80ad7d9650ace2ada75a936557c59e9b21b393fc22685144db74a2c";
 
 	private static readonly Mermaid Heavy = Make(HandDrawnDetail.Heavy, SvgOutput.Stylesheet);
 

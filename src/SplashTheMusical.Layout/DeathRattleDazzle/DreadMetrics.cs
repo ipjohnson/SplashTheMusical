@@ -58,14 +58,14 @@ internal sealed class DreadMetrics
 	public double LoopLabel { get; set; } = 28;
 
 	/// <summary>The part of a side at each corner that no end uses.</summary>
-	public double Corner { get; set; } = 12;
+	public const double Corner = 12;
 
 	/// <summary>
 	/// The part of a side at each corner that no end uses when the ends of the side have less than
 	/// <see cref="PortPitch"/> between them. mermaid 13 has no such rule, so it is <see cref="Corner"/> until
 	/// <see cref="Separate"/> sets it.
 	/// </summary>
-	public double CornerTight { get; set; } = 12;
+	public double CornerTight { get; set; } = Corner;
 
 	/// <summary>The room along an edge before a label at its end.</summary>
 	public double EndLabelAlong { get; set; } = 4;

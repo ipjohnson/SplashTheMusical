@@ -64,8 +64,9 @@ reverse:
    engine, turns its absolute coordinates into an `ElkResult` and draws it with `FlowchartElk.DrawPlaced`.
    `DrawPlaced` is `Draw` without the changes mermaid's ELK renderer makes to ELK's result, its frames, anchors,
    terminals and labels, and without its line jumps, so the drawing is where the engine put it. An edge keeps its own
-   curve. Route points inside an end's box are left out before the output step adds the ends' centres and clips at their
-   outlines, so a route may run between centres or between borders. Reversing it would need a builder per type.
+   curve, except that a route of `DreadLayoutEngine` draws a smooth curve as `rounded`. Route points inside an end's box
+   are left out before the output step adds the ends' centres and clips at their outlines, so a route may run between
+   centres or between borders. Reversing it would need a builder per type.
 5. **The site config makes an engine the default.** `layout` in `MermaidOptions.SiteConfig` names it for every diagram,
    and `LockedKeys` with `layout` stops a diagram changing it. The style cache keys its entries by the resolved config,
    which holds `layout`, so two engines of one `Mermaid` never share a cached layout value, as

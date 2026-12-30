@@ -38,16 +38,18 @@ internal sealed partial class FlowchartElk
 		}
 
 		var graph = Input(nodes, edges, direction, context.Config, "elk.layered");
+		var isDread = engine is DreadLayoutEngine;
+
 		// The engine of dread is told which nodes stand for a collapsed group, and lays out by levels when there is
 		// one. No other engine reads them, so no other makes the list.
-		var closed = engine is DreadLayoutEngine ? new List<int>() : null;
+		var closed = isDread ? new List<int>() : null;
 		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing, closed);
 		var (nodeCount, groupCount) = (host.Nodes.Count, host.Groups.Count);
 		ResourceGuard.NodesAfterLayout(nodeCount + groupCount + 1, context.Limits);
 		Call(engine, host, context, closed);
-		var drawing = DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter);
+		var drawing = DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter, rightAngles: isDread);
 		FlowchartTitleClearing.Apply(drawing);
-		drawing.LabelTags = engine is DreadLayoutEngine;
+		drawing.LabelTags = isDread;
 		return drawing;
 	}
 

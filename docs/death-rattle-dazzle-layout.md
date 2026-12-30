@@ -53,8 +53,11 @@ the frame's side padding where no edge runs through it. A title with no such pla
 `layered` engine. It runs on the drawing of every host `ILayoutEngine`.
 
 No stage reads a clock, so a graph gives the same drawing on any machine. The TypeScript, Dart and Java that
-InauguralSwim writes from the folder give the same coordinates as .NET. STM draws each route with the edge's own curve,
-as it draws a host engine's routes.
+InauguralSwim writes from the folder give the same coordinates as .NET.
+
+STM draws each route with straight runs and rounded corners, as the curve `rounded` does, because a smooth curve such as
+the default `basis` pulls a level or upright run off its axis. An edge whose curve is `linear`, `step`, `stepBefore` or
+`stepAfter` keeps it. The routes of a host's `ILayoutEngine` keep every curve.
 
 ## How to pick it
 

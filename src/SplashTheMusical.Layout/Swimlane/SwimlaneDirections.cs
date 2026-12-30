@@ -131,7 +131,16 @@ internal static class SwimlaneDirections
 		return true;
 	}
 
-	private readonly record struct Bounds(double MinX, double MaxX, double MinY, double MaxY);
+	private readonly struct Bounds(double minX, double maxX, double minY, double maxY)
+	{
+		public double MinX { get; } = minX;
+
+		public double MaxX { get; } = maxX;
+
+		public double MinY { get; } = minY;
+
+		public double MaxY { get; } = maxY;
+	}
 
 	private static Bounds? BoundsOf(List<SwimlaneNode> children)
 	{
