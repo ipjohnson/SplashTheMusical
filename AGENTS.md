@@ -159,6 +159,21 @@ Tests may use reflection to check these rules.
 - Tabs, Allman braces, file-scoped namespaces and `var`. `.editorconfig` holds the full rules, and `mise run check`
   enforces them.
 - `_camelCase` private instance fields, PascalCase static and constant fields.
+- In `src/SplashTheMusical` and `src/SplashTheMusical.Layout`, a type that is not public API is a record only when the
+  code uses its value equality, its hash, its `ToString`, its `Deconstruct`, or `with` on a class. `with` on a struct
+  needs no record, and a test's use alone does not count. Any other type is a plain `class` or `struct`, because the
+  members the compiler writes for a record make the assembly larger (#1116). A `record struct` becomes a `struct` and
+  never a `class`. A property has `init` only where a `with` or an object initializer sets it. The positional record
+  `internal sealed record Edge(string Id, int Rank);` becomes:
+
+  ```csharp
+  internal sealed class Edge(string id, int rank)
+  {
+      public string Id { get; } = id;
+
+      public int Rank { get; } = rank;
+  }
+  ```
 - VerificationGlue.Tests for tests, VerificationGlue for assertions and CsCheck for property tests. Both test projects
   reference VerificationGlue.Tests, VerificationGlue and VerificationGlue.Mocks, pinned in `Directory.Packages.props`,
   and their `GlobalUsings.cs` imports `VerificationGlue.Tests`, the fluent checks from `VerificationGlue.Fluent` and

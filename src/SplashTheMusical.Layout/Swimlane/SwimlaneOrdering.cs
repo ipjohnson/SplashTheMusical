@@ -314,8 +314,12 @@ internal static class SwimlaneOrdering
 		return best.Order;
 	}
 
-	private sealed record LaneWeight(string A, string B)
+	private sealed class LaneWeight(string a, string b)
 	{
+		public string A { get; } = a;
+
+		public string B { get; } = b;
+
 		public int Weight { get; set; } = 1;
 	}
 

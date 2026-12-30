@@ -18,8 +18,14 @@ internal static class SwimlaneSharedTrackNudging
 
 	private static readonly double[] Shifts = [-TrackShift, TrackShift, -2 * TrackShift, 2 * TrackShift, -3 * TrackShift, 3 * TrackShift];
 
-	private sealed record SegmentLite(SwimlaneSegment Segment, SwimlaneEdge Edge, bool Interior)
+	private sealed class SegmentLite(SwimlaneSegment segment, SwimlaneEdge edge, bool interior)
 	{
+		public SwimlaneSegment Segment { get; } = segment;
+
+		public SwimlaneEdge Edge { get; } = edge;
+
+		public bool Interior { get; } = interior;
+
 		public int Index => Segment.Index;
 
 		public SwimlanePoint A => Segment.A;
@@ -31,7 +37,16 @@ internal static class SwimlaneSharedTrackNudging
 		public bool Vertical => Segment.Vertical;
 	}
 
-	private sealed record SourceDetourContext(SwimlanePoint SourceCenter, SwimlanePoint TargetCenter, SwimlaneRect SourceRect, List<SwimlanePoint> Tail);
+	private sealed class SourceDetourContext(SwimlanePoint sourceCenter, SwimlanePoint targetCenter, SwimlaneRect sourceRect, List<SwimlanePoint> tail)
+	{
+		public SwimlanePoint SourceCenter { get; } = sourceCenter;
+
+		public SwimlanePoint TargetCenter { get; } = targetCenter;
+
+		public SwimlaneRect SourceRect { get; } = sourceRect;
+
+		public List<SwimlanePoint> Tail { get; } = tail;
+	}
 
 	/// <summary><c>nudgeSharedInteriorSubpaths</c>.</summary>
 	public static void NudgeSharedInteriorSubpaths(List<SwimlaneEdge> edges, SwimlaneNodeMap nodeByIdMap)

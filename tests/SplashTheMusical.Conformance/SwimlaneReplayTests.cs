@@ -370,14 +370,24 @@ public class SwimlaneReplayTests
 	private static RecordedBox Box(string[] f) =>
 		new(RecordFields.Field(f, 1), RecordFields.Number(f, 2), RecordFields.Number(f, 3), RecordFields.Number(f, 4), RecordFields.Number(f, 5));
 
-	private static SwimlaneOptions Option(SwimlaneOptions options, string name, string? value) => name switch
+	/// <summary><paramref name="options"/> with the option <paramref name="name"/> set to <paramref name="value"/>.</summary>
+	private static SwimlaneOptions Option(SwimlaneOptions options, string name, string? value)
 	{
-		"direction" => options with { Direction = value ?? "TB" },
-		"nodeSpacing" => value is null ? options : options with { NodeGap = RecordFields.ParseNumber(value) },
-		"rankSpacing" => value is null ? options : options with { LayerGap = RecordFields.ParseNumber(value) },
-		"ignoreCrossLaneEdges" => value is null ? options : options with { IgnoreCrossLaneEdges = value == "true" },
-		"optimizeRanksByCrossings" => value is null ? options : options with { OptimizeRanksByCrossings = value == "true" },
-		"automaticLaneOrdering" => value is null ? options : options with { AutomaticLaneOrdering = value == "true" },
-		_ => throw new InvalidDataException($"unknown swimlane option {name}"),
-	};
+		if (name is not ("direction" or "nodeSpacing" or "rankSpacing" or "ignoreCrossLaneEdges" or "optimizeRanksByCrossings" or "automaticLaneOrdering"))
+		{
+			throw new InvalidDataException($"unknown swimlane option {name}");
+		}
+
+		double Number(string option, double current) => name == option && value is not null ? RecordFields.ParseNumber(value) : current;
+		bool Flag(string option, bool current) => name == option && value is not null ? value == "true" : current;
+		return new SwimlaneOptions
+		{
+			Direction = name == "direction" ? value ?? "TB" : options.Direction,
+			NodeGap = Number("nodeSpacing", options.NodeGap),
+			LayerGap = Number("rankSpacing", options.LayerGap),
+			IgnoreCrossLaneEdges = Flag("ignoreCrossLaneEdges", options.IgnoreCrossLaneEdges),
+			OptimizeRanksByCrossings = Flag("optimizeRanksByCrossings", options.OptimizeRanksByCrossings),
+			AutomaticLaneOrdering = Flag("automaticLaneOrdering", options.AutomaticLaneOrdering),
+		};
+	}
 }

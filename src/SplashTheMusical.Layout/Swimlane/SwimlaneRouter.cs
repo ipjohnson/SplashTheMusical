@@ -62,7 +62,16 @@ internal static class SwimlaneRouter
 		public List<SegmentRef> Segments { get; set; } = [];
 	}
 
-	private readonly record struct SegmentRef(int EdgeIndex, int SegmentIndex, double From, double To);
+	private readonly struct SegmentRef(int edgeIndex, int segmentIndex, double from, double to)
+	{
+		public int EdgeIndex { get; } = edgeIndex;
+
+		public int SegmentIndex { get; } = segmentIndex;
+
+		public double From { get; } = from;
+
+		public double To { get; } = to;
+	}
 
 	private sealed class RoutedSegment
 	{
@@ -81,9 +90,31 @@ internal static class SwimlaneRouter
 		public required double To { get; init; }
 	}
 
-	private readonly record struct RoutedLine(Orientation Orient, double Coord, double From, double To);
+	private readonly struct RoutedLine(Orientation orient, double coord, double from, double to)
+	{
+		public Orientation Orient { get; } = orient;
 
-	private sealed record Obstacle(string NodeId, double MinX, double MinY, double MaxX, double MaxY, double VisualXHalfExtent);
+		public double Coord { get; } = coord;
+
+		public double From { get; } = from;
+
+		public double To { get; } = to;
+	}
+
+	private sealed class Obstacle(string nodeId, double minX, double minY, double maxX, double maxY, double visualXHalfExtent)
+	{
+		public string NodeId { get; } = nodeId;
+
+		public double MinX { get; } = minX;
+
+		public double MinY { get; } = minY;
+
+		public double MaxX { get; } = maxX;
+
+		public double MaxY { get; } = maxY;
+
+		public double VisualXHalfExtent { get; } = visualXHalfExtent;
+	}
 
 	private sealed class RoutingEdge
 	{
@@ -117,9 +148,23 @@ internal static class SwimlaneRouter
 		public double DySign { get; init; }
 	}
 
-	private readonly record struct PortEntry(int EdgeIdx, double OppositeCoord);
+	private readonly struct PortEntry(int edgeIdx, double oppositeCoord)
+	{
+		public int EdgeIdx { get; } = edgeIdx;
 
-	private readonly record struct DestInfo(double Dest, double Deviation, double Base, double Delta);
+		public double OppositeCoord { get; } = oppositeCoord;
+	}
+
+	private readonly struct DestInfo(double dest, double deviation, double @base, double delta)
+	{
+		public double Dest { get; } = dest;
+
+		public double Deviation { get; } = deviation;
+
+		public double Base { get; } = @base;
+
+		public double Delta { get; } = delta;
+	}
 
 	private sealed class OpenEntry
 	{
@@ -1829,7 +1874,18 @@ internal static class SwimlaneRouter
 			return crossings;
 		}
 
-		private readonly record struct SegmentInfo(int EdgeIndex, int SegmentIndex, int TrackIndex, double From, double To);
+		private readonly struct SegmentInfo(int edgeIndex, int segmentIndex, int trackIndex, double from, double to)
+		{
+			public int EdgeIndex { get; } = edgeIndex;
+
+			public int SegmentIndex { get; } = segmentIndex;
+
+			public int TrackIndex { get; } = trackIndex;
+
+			public double From { get; } = from;
+
+			public double To { get; } = to;
+		}
 
 		/// <summary>Phase 3: the tracks of each cluster of overlapping segments spread about their pipe, and each edge's points rebuilt.</summary>
 		private void RebuildGeometry()
