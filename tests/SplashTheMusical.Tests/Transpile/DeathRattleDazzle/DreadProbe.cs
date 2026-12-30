@@ -53,10 +53,7 @@ internal static class DreadProbe
 		d.Pack = true;
 		d.Square = true;
 		d.ChoosePull = true;
-		d.Metrics.PortPitch = 24;
-		d.Metrics.MinPitch = 24;
-		d.Metrics.TrackPitch = 24;
-		d.Metrics.TrackSpread = 24;
+		d.Metrics.Separate(24);
 		return d;
 	}
 

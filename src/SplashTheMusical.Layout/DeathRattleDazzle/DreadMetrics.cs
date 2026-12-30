@@ -60,9 +60,30 @@ internal sealed class DreadMetrics
 	/// <summary>The part of a side at each corner that no end uses.</summary>
 	public double Corner { get; set; } = 12;
 
+	/// <summary>
+	/// The part of a side at each corner that no end uses when the ends of the side have less than
+	/// <see cref="PortPitch"/> between them. mermaid 13 has no such rule, so it is <see cref="Corner"/> until
+	/// <see cref="Separate"/> sets it.
+	/// </summary>
+	public double CornerTight { get; set; } = 12;
+
 	/// <summary>The room along an edge before a label at its end.</summary>
 	public double EndLabelAlong { get; set; } = 4;
 
 	/// <summary>The room between an edge and a label at its end, and between a route and a group's title.</summary>
 	public double EndLabelAcross { get; set; } = 6;
+
+	/// <summary>
+	/// Gives every pair of lines side by side the room <paramref name="separation"/>: the ends on one side of a node
+	/// and the tracks of a gap. The ends of a side too short for it move closer and nearer the corners, and share a
+	/// place only when they would come nearer than 10 px. An arrowhead is 14 px wide.
+	/// </summary>
+	public void Separate(double separation)
+	{
+		PortPitch = separation;
+		MinPitch = Math.Min(separation, 10);
+		CornerTight = 6;
+		TrackPitch = separation;
+		TrackSpread = separation;
+	}
 }
