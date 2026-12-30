@@ -77,8 +77,16 @@ internal enum QuadrantTokenKind : byte
 }
 
 /// <summary>A token: its kind and its text in the prepared source.</summary>
-internal readonly record struct QuadrantToken(QuadrantTokenKind Kind, int Start, int Length, byte Value = 0)
+internal readonly struct QuadrantToken(QuadrantTokenKind kind, int start, int length, byte value = 0)
 {
+	public QuadrantTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
+	public byte Value { get; } = value;
+
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);
 
 	/// <summary>The grammar's <c>alphaNumToken</c>, which starts a <c>text</c>.</summary>
@@ -329,7 +337,12 @@ internal ref struct QuadrantLexer
 		Token,
 	}
 
-	private readonly record struct Result(Match Kind, QuadrantToken Value);
+	private readonly struct Result(Match kind, QuadrantToken value)
+	{
+		public Match Kind { get; } = kind;
+
+		public QuadrantToken Value { get; } = value;
+	}
 
 	private static Result Fail() => new(Match.None, default);
 

@@ -18,7 +18,20 @@ internal enum GitCommitKind : byte
 /// id and its parents. A reference is the index of a given id in <see cref="GitDb"/>'s ids, or the complement of the
 /// commit's sequence number for an id the db generated, or <see cref="GitDb.None"/>.
 /// </summary>
-internal readonly record struct GitDbCommit(int Statement, GitCommitKind Kind, int Branch, int Id, int Parent, int OtherParent);
+internal readonly struct GitDbCommit(int statement, GitCommitKind kind, int branch, int id, int parent, int otherParent)
+{
+	public int Statement { get; } = statement;
+
+	public GitCommitKind Kind { get; } = kind;
+
+	public int Branch { get; } = branch;
+
+	public int Id { get; } = id;
+
+	public int Parent { get; } = parent;
+
+	public int OtherParent { get; } = otherParent;
+}
 
 /// <summary>
 /// The state and actions of <c>gitGraphAst.ts</c> at mermaid 12.3.0 over pooled tables, so the parser runs them without

@@ -147,7 +147,8 @@ public class QuadrantParserTests
 		db.Quadrants.Should().Equal(["", "two", "", ""]);
 		db.Points.Select(p => (p.Text, p.ClassName, p.X, p.Y)).Should().Equal([("Q", "k", "1", "0"), ("P", "", "0.1", "0.2")]);
 		db.Points[1].Styles.Radius.Should().Be(7);
-		db.Classes["k"].Should().Be(new QuadrantStyles(StrokeWidth: "2px"));
+		var k = db.Classes["k"];
+		(k.Radius, k.Color, k.StrokeColor, k.StrokeWidth).Should().Be((null, null, null, "2px"));
 	}
 
 	private static QuadrantDocument Parse(string source)

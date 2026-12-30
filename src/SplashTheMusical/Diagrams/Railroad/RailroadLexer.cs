@@ -50,7 +50,14 @@ internal enum RailroadTokenKind : byte
 	End,
 }
 
-internal readonly record struct RailroadToken(RailroadTokenKind Kind, int Start, int Length);
+internal readonly struct RailroadToken(RailroadTokenKind kind, int start, int length)
+{
+	public RailroadTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexers langium builds for <c>railroad.langium</c>, <c>railroad-ebnf.langium</c>, <c>railroad-abnf.langium</c>

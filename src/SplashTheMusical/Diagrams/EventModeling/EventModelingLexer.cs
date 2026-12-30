@@ -32,7 +32,14 @@ internal enum EventModelingTokenKind : byte
 	End,
 }
 
-internal readonly record struct EventModelingToken(EventModelingTokenKind Kind, int Start, int Length);
+internal readonly struct EventModelingToken(EventModelingTokenKind kind, int start, int length)
+{
+	public EventModelingTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>event-modeling.langium</c> at mermaid 12.3.0. The hidden <c>EM_WS</c> comes first,

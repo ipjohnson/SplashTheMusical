@@ -39,29 +39,56 @@ public sealed class VennLayout : DiagramLayout
 }
 
 /// <summary>The <c>text.venn-title</c>, centred at <see cref="X"/>, with the class of its <c>fill</c>.</summary>
-internal sealed record VennTitleDrawing(string Text, double X, double Y, string FontSize, string? StyleClass);
+internal sealed class VennTitleDrawing(string text, double x, double y, string fontSize, string? styleClass)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public string FontSize { get; } = fontSize;
+
+	public string? StyleClass { get; } = styleClass;
+}
 
 /// <summary>
 /// A <c>g.venn-area</c>: the outline of the area where the circles of <see cref="Sets"/> overlap, and its label.
 /// </summary>
-/// <param name="Sets">The sets, sorted, as the db keeps them.</param>
-/// <param name="ClassName">The group's <c>class</c>: <c>venn-area venn-circle venn-set-N</c> or <c>venn-area venn-intersection</c>.</param>
-/// <param name="Path">The outline, venn.js's <c>intersectionAreaPath</c> of the chart's circles.</param>
-/// <param name="Label">The text of the label's <c>tspan</c>, which is empty for an intersection without a label.</param>
-/// <param name="LabelX">The label's <c>x</c>, the text centre rounded down.</param>
-/// <param name="LabelY">The label's <c>y</c>, the text centre rounded down.</param>
-internal sealed record VennAreaDrawing(
-	IReadOnlyList<string> Sets,
-	string ClassName,
-	VennPath Path,
-	string? PathStyleClass,
-	string Label,
-	double LabelX,
-	double LabelY,
-	string? LabelStyleClass)
+internal sealed class VennAreaDrawing(
+	IReadOnlyList<string> sets,
+	string className,
+	VennPath path,
+	string? pathStyleClass,
+	string label,
+	double labelX,
+	double labelY,
+	string? labelStyleClass)
 {
+	/// <summary>The sets, sorted, as the db keeps them.</summary>
+	public IReadOnlyList<string> Sets { get; } = sets;
+
+	/// <summary>The group's <c>class</c>: <c>venn-area venn-circle venn-set-N</c> or <c>venn-area venn-intersection</c>.</summary>
+	public string ClassName { get; } = className;
+
+	/// <summary>The outline, venn.js's <c>intersectionAreaPath</c> of the chart's circles.</summary>
+	public VennPath Path { get; } = path;
+
+	public string? PathStyleClass { get; } = pathStyleClass;
+
+	/// <summary>The text of the label's <c>tspan</c>, which is empty for an intersection without a label.</summary>
+	public string Label { get; } = label;
+
+	/// <summary>The label's <c>x</c>, the text centre rounded down.</summary>
+	public double LabelX { get; } = labelX;
+
+	/// <summary>The label's <c>y</c>, the text centre rounded down.</summary>
+	public double LabelY { get; } = labelY;
+
+	public string? LabelStyleClass { get; } = labelStyleClass;
+
 	/// <summary>The roughjs drawable written in place of the path in the <c>handDrawn</c> look, or null.</summary>
-	public Layout.Rough.RoughDrawable? Rough { get; init; }
+	public Layout.Rough.RoughDrawable? Rough { get; set; }
 
 	/// <summary>A set's fill, which a lit overlap's region takes again, or <c>null</c> for an intersection.</summary>
 	public string? Fill { get; init; }
@@ -71,31 +98,72 @@ internal sealed record VennAreaDrawing(
 }
 
 /// <summary>A <c>g.venn-text-area</c>: the text nodes of one area, with the debug circle when <c>useDebugLayout</c> is on.</summary>
-internal sealed record VennTextAreaDrawing(string FontSize, VennDebugCircle? Debug, IReadOnlyList<VennTextNodeDrawing> Nodes)
+internal sealed class VennTextAreaDrawing(string fontSize, VennDebugCircle? debug, IReadOnlyList<VennTextNodeDrawing> nodes)
 {
+	public string FontSize { get; } = fontSize;
+
+	public VennDebugCircle? Debug { get; } = debug;
+
+	public IReadOnlyList<VennTextNodeDrawing> Nodes { get; } = nodes;
+
 	/// <summary>The sets of the area, sorted, as <see cref="VennAreaDrawing.Sets"/> gives them.</summary>
 	public IReadOnlyList<string> Sets { get; init; } = [];
 }
 
 /// <summary>The circle <c>useDebugLayout</c> draws around the room for an area's text nodes.</summary>
-internal sealed record VennDebugCircle(double X, double Y, double Radius, double Scale);
+internal sealed class VennDebugCircle(double x, double y, double radius, double scale)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Radius { get; } = radius;
+
+	public double Scale { get; } = scale;
+}
 
 /// <summary>
 /// A text node: the box of its <c>foreignObject</c>, drawn as SVG text centred in the box, a <c>tspan</c> per line.
 /// </summary>
-/// <param name="Lines">Each line and its baseline.</param>
-/// <param name="Debug">The cell <c>useDebugLayout</c> draws, or <c>null</c>.</param>
-internal sealed record VennTextNodeDrawing(
-	double X,
-	double Y,
-	double Width,
-	double Height,
-	IReadOnlyList<(string Text, double Baseline)> Lines,
-	string? StyleClass,
-	VennDebugCell? Debug);
+internal sealed class VennTextNodeDrawing(
+	double x,
+	double y,
+	double width,
+	double height,
+	IReadOnlyList<(string Text, double Baseline)> lines,
+	string? styleClass,
+	VennDebugCell? debug)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	/// <summary>Each line and its baseline.</summary>
+	public IReadOnlyList<(string Text, double Baseline)> Lines { get; } = lines;
+
+	public string? StyleClass { get; } = styleClass;
+
+	/// <summary>The cell <c>useDebugLayout</c> draws, or <c>null</c>.</summary>
+	public VennDebugCell? Debug { get; } = debug;
+}
 
 /// <summary>A grid cell <c>useDebugLayout</c> draws.</summary>
-internal sealed record VennDebugCell(double X, double Y, double Width, double Height, double Scale);
+internal sealed class VennDebugCell(double x, double y, double width, double height, double scale)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public double Scale { get; } = scale;
+}
 
 /// <summary>
 /// venn.js's <c>arcsToPath</c> without rounding: <c>M 0 0</c> without arcs, the circle for one arc, and otherwise a

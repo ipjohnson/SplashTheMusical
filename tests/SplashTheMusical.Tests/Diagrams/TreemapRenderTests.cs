@@ -29,10 +29,10 @@ public class TreemapRenderTests
 	{
 		// corpus/treemap/docs-treemap-002: the oracle's boxes and canvas.
 		var layout = Layout(Products);
-		layout.Sections.Select(s => s.Box).Should().Equal(new TreemapBox[] { new(0, 0, 1000, 400), new(10, 35, 980, 355), new(20, 70, 529, 310), new(559, 70, 421, 310) });
+		layout.Sections.Select(s => Rect(s.Box)).Should().Equal([(0, 0, 1000, 400), (10, 35, 980, 355), (20, 70, 529, 310), (559, 70, 421, 310)]);
 		layout.Leaves.Select(l => l.Node!.Name).Should().Equal(new[] { "Phones", "Computers", "Accessories", "Men's", "Women's" });
-		layout.Leaves[0].Box.Should().Be(new TreemapBox(30, 105, 249, 265));
-		layout.Leaves[4].Box.Should().Be(new TreemapBox(569, 243, 401, 127));
+		Rect(layout.Leaves[0].Box).Should().Be((30, 105, 249, 265));
+		Rect(layout.Leaves[4].Box).Should().Be((569, 243, 401, 127));
 		layout.ViewBox.Should().Be(new SvgViewBox(2, 27, 996, 371));
 		layout.Height.Should().NotHaveValue();
 	}
@@ -88,7 +88,7 @@ public class TreemapRenderTests
 	{
 		var layout = Layout("---\nconfig:\n  treemap:\n    nodeWidth: 50\n    nodeHeight: 30\n    diagramPadding: 0\n    useMaxWidth: false\n    valueFormat: '$0,0'\n    showValues: true\n---\ntreemap\n\"A\": 1234\n");
 		// The root is a section, so the leaf sits inside its padding of 35 above and 10 on the other sides.
-		layout.Leaves.Single().Box.Should().Be(new TreemapBox(10, 35, 480, 255));
+		Rect(layout.Leaves.Single().Box).Should().Be((10, 35, 480, 255));
 		layout.ViewBox.Should().Be(new SvgViewBox(10, 35, 480, 255));
 		layout.Height.Should().Be(255);
 		layout.Leaves.Single().Value!.Text.Should().Be("$1,234");
@@ -119,7 +119,7 @@ public class TreemapRenderTests
 	{
 		var layout = Layout("treemap\ntitle T\n");
 		layout.Sections.Should().BeEmpty();
-		layout.Leaves.Single().Box.Should().Be(new TreemapBox(0, 0, 1000, 400));
+		Rect(layout.Leaves.Single().Box).Should().Be((0, 0, 1000, 400));
 	}
 
 	[VerifyTest]
@@ -148,6 +148,8 @@ public class TreemapRenderTests
 		attributes.Should().NotContain("<style");
 		attributes.Should().Contain("Leaf 2.2");
 	}
+
+	private static (double X, double Y, double Width, double Height) Rect(TreemapBox box) => (box.X, box.Y, box.Width, box.Height);
 
 	private static TreemapLayout Layout(string source)
 	{
