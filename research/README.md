@@ -329,8 +329,11 @@ meets its least scale. `pick-page.mjs` prints what each flaw moved on the round'
   texts only. `graph: false` facts keep `texts` and `canvas`, and a metric for label-to-mark distance would read
   `texts` and need the marks added to `readDrawing`.
 - `swapSiblings` at its medium and large sizes. The working part gives 4 and 0 pairs of same-sized siblings that
-  show at 0.9, so round 1 has its small size only. A swap also shows only in the names, so it can be judged only
-  where the names carry an order.
+  show at 0.9, so round 1 has its small size only. A swap also shows only in the names, and the page does not show
+  the source, so a person cannot tell which order was written. The next round shows the source order beside such a
+  pair or leaves the flaw out.
+- Natural pairs chosen by entrant. Round 1's 12 natural pairs are the first the seed gives, and none sets `stm`
+  against `mermaid13`. The next round asks for pairs of named entrants.
 - A soft corner as STM draws it. A new corner on an STM drawing is a quarter circle of the radius of STM's corners,
   and STM's own narrow steps are longer than they are wide.
 - A text's ink in the facts. `textOf` in `lib/extract.mjs` boxes a text's content, which for some labels is a padded
