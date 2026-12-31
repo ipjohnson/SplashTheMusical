@@ -5,7 +5,14 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>A run of a label line drawn in one font: plain, or the strong and emphasis of a Markdown string.</summary>
-internal readonly record struct LabelRun(string Text, bool Bold, bool Italic);
+internal readonly struct LabelRun(string text, bool bold, bool italic)
+{
+	public string Text { get; init; } = text;
+
+	public bool Bold { get; init; } = bold;
+
+	public bool Italic { get; init; } = italic;
+}
 
 /// <summary>
 /// A measured label: its lines, as <c>createText</c> wraps them, and the box mermaid.js measures for it. An HTML label's

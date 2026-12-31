@@ -3,15 +3,17 @@ using SplashTheMusical.Layout.Elk;
 namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>The result of an ELK layout as the output step of <see cref="FlowchartElk"/> reads it.</summary>
-/// <param name="Nodes">
-/// The box of every node, the root included, with x and y relative to the node's parent, by its id in the graph. Empty
-/// for a result <see cref="From"/> reads, whose boxes are on the graph's nodes.
-/// </param>
-/// <param name="Edges">The route of every edge, by its id.</param>
-internal sealed record ElkResult(
-	IReadOnlyDictionary<string, ElkResultBox> Nodes,
-	IReadOnlyDictionary<string, ElkResultRoute> Edges)
+internal sealed class ElkResult(IReadOnlyDictionary<string, ElkResultBox> nodes, IReadOnlyDictionary<string, ElkResultRoute> edges)
 {
+	/// <summary>
+	/// The box of every node, the root included, with x and y relative to the node's parent, by its id in the graph. Empty
+	/// for a result <see cref="From"/> reads, whose boxes are on the graph's nodes.
+	/// </summary>
+	public IReadOnlyDictionary<string, ElkResultBox> Nodes { get; } = nodes;
+
+	/// <summary>The route of every edge, by its id.</summary>
+	public IReadOnlyDictionary<string, ElkResultRoute> Edges { get; } = edges;
+
 	private static Dictionary<string, ElkResultBox> NoNodes => [];
 
 	/// <summary>Whether each node's box is on the <see cref="ElkGraphNode.Engine"/> of its node, as <see cref="From"/> leaves it.</summary>
@@ -115,12 +117,25 @@ internal sealed record ElkResult(
 		new(x ?? double.NaN, y ?? double.NaN, width ?? double.NaN, height ?? double.NaN);
 }
 
-internal readonly record struct ElkResultBox(double X, double Y, double Width, double Height);
+internal readonly struct ElkResultBox(double x, double y, double width, double height)
+{
+	public double X { get; } = x;
 
-/// <param name="Container">The id of the node whose coordinates the points and labels are in.</param>
-/// <param name="Points">The route's start, bends and end.</param>
-/// <param name="Labels">The box of each label of the edge, in the order of the edge's labels.</param>
-internal sealed record ElkResultRoute(
-	string Container,
-	IReadOnlyList<ElkPoint> Points,
-	IReadOnlyList<ElkResultBox> Labels);
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+}
+
+internal sealed class ElkResultRoute(string container, IReadOnlyList<ElkPoint> points, IReadOnlyList<ElkResultBox> labels)
+{
+	/// <summary>The id of the node whose coordinates the points and labels are in.</summary>
+	public string Container { get; } = container;
+
+	/// <summary>The route's start, bends and end.</summary>
+	public IReadOnlyList<ElkPoint> Points { get; } = points;
+
+	/// <summary>The box of each label of the edge, in the order of the edge's labels.</summary>
+	public IReadOnlyList<ElkResultBox> Labels { get; } = labels;
+}

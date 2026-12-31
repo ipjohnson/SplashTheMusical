@@ -72,10 +72,7 @@ public class FlowchartSvgLabelTests
 		var lines = FlowchartLabels.SvgLines("The **cat** in", FlowchartLabelType.Markdown);
 
 		lines.Should().HaveCount(1);
-		SequenceAssert.Equal(lines[0],
-			new LabelRun("The", false, false),
-			new LabelRun("cat", true, false),
-			new LabelRun("in", false, false));
+		lines[0].Select(run => (run.Text, run.Bold, run.Italic)).Should().Equal([("The", false, false), ("cat", true, false), ("in", false, false)]);
 	}
 
 	[VerifyTest]

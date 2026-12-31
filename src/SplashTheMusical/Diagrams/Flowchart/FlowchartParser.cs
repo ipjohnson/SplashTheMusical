@@ -1137,7 +1137,20 @@ internal ref struct FlowchartParser
 
 	// ---- flowDb actions ----
 
-	private record struct LinkInfo(FlowchartEdgeType Type, FlowchartStroke Stroke, int? Length, string? Id, string? Label, FlowchartLabelType LabelType);
+	private readonly struct LinkInfo(FlowchartEdgeType type, FlowchartStroke stroke, int? length, string? id, string? label, FlowchartLabelType labelType)
+	{
+		public FlowchartEdgeType Type { get; init; } = type;
+
+		public FlowchartStroke Stroke { get; } = stroke;
+
+		public int? Length { get; } = length;
+
+		public string? Id { get; init; } = id;
+
+		public string? Label { get; init; } = label;
+
+		public FlowchartLabelType LabelType { get; init; } = labelType;
+	}
 
 	/// <summary><c>destructLink</c>: the arrow type, stroke and length of a link, and of the start of a <c>-- text --&gt;</c> link.</summary>
 	private static LinkInfo DestructLink(ReadOnlySpan<char> end, ReadOnlySpan<char> start)

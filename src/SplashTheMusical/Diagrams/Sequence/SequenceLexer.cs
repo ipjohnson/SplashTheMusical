@@ -94,8 +94,16 @@ internal enum SequenceTokenKind : byte
 }
 
 /// <summary>A token: its kind and its text in the prepared source.</summary>
-internal readonly record struct SequenceToken(SequenceTokenKind Kind, int Start, int Length, byte Value = 0)
+internal readonly struct SequenceToken(SequenceTokenKind kind, int start, int length, byte value = 0)
 {
+	public SequenceTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
+	public byte Value { get; } = value;
+
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);
 }
 

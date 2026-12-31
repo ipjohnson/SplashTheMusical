@@ -96,8 +96,14 @@ internal enum FlowchartTokenKind : byte
 	Space,
 }
 
-internal readonly record struct FlowchartToken(FlowchartTokenKind Kind, int Start, int Length)
+internal readonly struct FlowchartToken(FlowchartTokenKind kind, int start, int length)
 {
+	public FlowchartTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
 	public int End => Start + Length;
 }
 
