@@ -52,8 +52,13 @@ Reuse what is shared rather than copy it:
   `src/SplashTheMusical/Parsing/EntityCodes.cs`, `src/SplashTheMusical/Parsing/AccessibilityReader.cs`,
   `src/SplashTheMusical/Parsing/ResourceGuard.cs` and `src/SplashTheMusical/Parsing/YamlReader.cs`. The caller has
   read the front matter and directives already, so a parser starts at `DiagramParseContext.BodyStart`.
-- Writing: `src/SplashTheMusical/Writing/PreambleWriter.cs` writes the front matter and directives. A module writes
-  only the body.
+- Annotations, the `%% @word value` comments of [enhanced-diagrams.md](enhanced-diagrams.md):
+  `src/SplashTheMusical/Parsing/AnnotationReader.cs` gives a parser the annotations above each statement, and
+  `src/SplashTheMusical/Parsing/AnnotationWords.cs` holds what a type takes. `GanttAnnotations.cs` and `GanttParser.cs`
+  in `src/SplashTheMusical/Diagrams/Gantt` are the example. The writer calls
+  `src/SplashTheMusical/Writing/AnnotationWriter.cs` above each statement.
+- Writing: `src/SplashTheMusical/Writing/PreambleWriter.cs` writes the front matter, the directives and the annotations of
+  the whole diagram. A module writes only the body.
 - Rendering: `src/SplashTheMusical/Rendering/SvgWriter.cs`, `src/SplashTheMusical/Rendering/MermaidStylesheet.cs`,
   `src/SplashTheMusical/Rendering/CssDeclaration.cs` and the shape library in `src/SplashTheMusical/Rendering/Shapes`.
 - Layout: the dagre port in `src/SplashTheMusical.Layout/Dagre`, the curves in

@@ -30,7 +30,7 @@ public interface IDiagramModule
 	/// <exception cref="MermaidResourceLimitException">The source exceeds one of the context's limits.</exception>
 	MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context);
 
-	/// <summary>Appends the diagram's body to <paramref name="output"/>, each line ending in LF. The caller writes the front matter and directives.</summary>
+	/// <summary>Appends the diagram's body to <paramref name="output"/>, each line ending in LF. The caller writes the front matter, the directives and the annotations of the whole diagram.</summary>
 	void WriteDocument(MermaidDocument document, StringBuilder output);
 
 	/// <summary>Computes the size of the drawing and the place of its parts.</summary>

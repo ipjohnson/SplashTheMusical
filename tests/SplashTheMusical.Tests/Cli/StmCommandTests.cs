@@ -172,6 +172,27 @@ public class StmCommandTests
 		stderr.Should().Be(message + StmCommand.Usage.ReplaceLineEndings("\n") + "\n");
 	}
 
+	[VerifyTest]
+	public void FormatKeepsAnAnnotationAboveItsTask()
+	{
+		var (code, stdout, stderr) = Run("gantt\n%% @owner Ada\nPages :2027-01-04, 8d\n", "format");
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		stdout.Should().Be("gantt\n  %% @owner Ada\n  Pages :2027-01-04, 8d\n");
+	}
+
+	[VerifyTest]
+	public void ParseWarnsOfAnUnknownAnnotationAndTheChartRenders()
+	{
+		const string Source = "gantt\n%% @ownr Ada\nPages :2027-01-04, 8d\n";
+		var (code, stdout, _) = Run(Source, "parse");
+
+		code.Should().Be(0);
+		stdout.Should().StartWith("2:4: warning: A gantt chart has no word '@ownr'. Did you mean '@owner'? Its words are @owner, ");
+		Run(Source, "render").Stdout.Should().Be(Run("gantt\nPages :2027-01-04, 8d\n", "render").Stdout);
+	}
+
 	private static (int Code, string Stdout, string Stderr) Run(string stdin, params string[] args)
 	{
 		using var stdout = new StringWriter();

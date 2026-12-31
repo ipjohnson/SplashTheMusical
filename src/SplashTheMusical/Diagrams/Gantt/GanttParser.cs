@@ -37,6 +37,7 @@ internal ref struct GanttParser
 	private readonly GanttDocument _document;
 	private ResourceGuard _guard;
 	private SourceCursor _cursor;
+	private AnnotationReader _annotations;
 	private int _at;
 	private string? _expected;
 	private int _errorAt;
@@ -56,13 +57,14 @@ internal ref struct GanttParser
 	private GanttToken _accTitle;
 	private GanttToken _accDescr;
 
-	private GanttParser(ReadOnlySpan<char> text, ReadOnlySpan<GanttToken> tokens, DiagramParseContext context, GanttDocument document)
+	private GanttParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<GanttToken> tokens, DiagramParseContext context, GanttDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, GanttAnnotations.Words);
 	}
 
 	public static GanttDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -75,7 +77,7 @@ internal ref struct GanttParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			GanttLexer.Lex(text.AsSpan(), ref tokens);
 			var document = new GanttDocument();
-			var parser = new GanttParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new GanttParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseStart())
@@ -85,6 +87,7 @@ internal ref struct GanttParser
 				}
 
 				parser.Finish();
+				GanttAnnotations.Check(document, context);
 			}
 			finally
 			{
@@ -106,6 +109,7 @@ internal ref struct GanttParser
 		_excludes.Dispose();
 		_includes.Dispose();
 		_scratch.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly GanttToken Current => _tokens[Math.Min(_at, _tokens.Length - 1)];
@@ -126,6 +130,7 @@ internal ref struct GanttParser
 			return Fail("'gantt'");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		while (true)
 		{
@@ -138,9 +143,16 @@ internal ref struct GanttParser
 					_ = Take();
 					return Peek == Kind.End || Fail("$end");
 				default:
+					var place = GanttAnnotations.PlaceOf(Peek);
+					var above = _annotations.Above(Current.Start, place);
 					if (!ParseStatement())
 					{
 						return false;
+					}
+
+					if (above.Count > 0)
+					{
+						_statements[_statements.Count - 1].Annotations = above;
 					}
 
 					_cursor.Advance(Math.Min(Current.Start, _text.Length) - _cursor.Position);
@@ -362,6 +374,7 @@ internal ref struct GanttParser
 		_document.Excludes.AddRange(_excludes.AsSpan());
 		_document.Includes.AddRange(_includes.AsSpan());
 		_document.Statements.AddRange(_statements.AsSpan());
+		_annotations.Finish(_document);
 	}
 
 	/// <summary>Text, with mermaid.js's entity placeholders turned back into the source's text.</summary>

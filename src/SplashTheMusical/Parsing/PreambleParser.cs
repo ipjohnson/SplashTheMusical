@@ -50,6 +50,9 @@ internal static class PreambleParser
 		return true;
 	}
 
+	/// <summary>The length of the front matter at the start of <paramref name="source"/>, with its fences, or 0.</summary>
+	internal static int FrontMatterLength(ReadOnlySpan<char> source) => MatchFrontMatter(source, out _, out _, out _, out var length) ? length : 0;
+
 	/// <summary>
 	/// mermaid.js's <c>matchFrontMatter</c>. The opening <c>---</c> may follow spaces on the first line, and that indent
 	/// is taken off every line of the body. A closing fence is the indent and <c>---</c> after a line break, followed by

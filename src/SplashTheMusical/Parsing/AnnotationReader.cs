@@ -1,0 +1,368 @@
+using SplashTheMusical.Diagrams;
+
+namespace SplashTheMusical.Parsing;
+
+/// <summary>
+/// Reads the annotations of a source, <c>%% @word value</c> on lines of their own, for a parser that reads the text
+/// <see cref="Diagrams.Flowchart.FlowchartText.Prepare"/> makes, which holds no comment. The parser asks for the
+/// annotations above each statement in turn. <c>docs/enhanced-diagrams.md</c> is the design.
+/// </summary>
+/// <remarks>
+/// A statement's place in the source is found by counting the lines that hold more than space, comments and directives,
+/// because <c>Prepare</c> keeps those lines and their order. A source with no annotation is searched once for one, and
+/// nothing is allocated for it.
+/// </remarks>
+internal ref struct AnnotationReader
+{
+	/// <summary>The place of an annotation that no statement follows.</summary>
+	private const int Nowhere = -1;
+
+	private readonly ReadOnlySpan<char> _text;
+	private readonly DiagramParseContext _context;
+	private readonly AnnotationWords _words;
+	private readonly bool _active;
+	private SourceCursor _cursor;
+	private PooledChars _scratch;
+	private List<MermaidAnnotation>? _ofDiagram;
+	private List<MermaidAnnotation>? _above;
+
+	// The lines counted so far in the source, up to the cursor, and in the text, up to _textLineStart.
+	private int _sourceLines;
+	private int _textLines;
+	private int _textLineStart;
+
+	// The end of the text's line of the last statement. A second statement on it has nothing above it.
+	private int _statementLineEnd;
+
+	/// <param name="source">The whole source.</param>
+	/// <param name="text">What <c>Prepare</c> made of the source from <see cref="DiagramParseContext.BodyStart"/> on.</param>
+	/// <param name="context">The parse, which gets a warning for each problem.</param>
+	/// <param name="words">The words of the diagram's type.</param>
+	public AnnotationReader(ReadOnlySpan<char> source, ReadOnlySpan<char> text, DiagramParseContext context, AnnotationWords words)
+	{
+		_text = text;
+		_context = context;
+		_words = words;
+		_cursor = new SourceCursor(source);
+		_active = HoldsAnnotation(source);
+	}
+
+	public void Dispose() => _scratch.Dispose();
+
+	/// <summary>Reads the annotations between the front matter and the keyword line. It comes before every <see cref="Above"/>.</summary>
+	public void ReadPreamble()
+	{
+		if (_active)
+		{
+			_cursor.Advance(Math.Min(PreambleParser.FrontMatterLength(_cursor.Source), _context.BodyStart));
+			ReadLines(_context.BodyStart, int.MaxValue, AnnotationWords.Diagram);
+			_sourceLines = 0;
+		}
+	}
+
+	/// <summary>
+	/// The annotations between the statement before and the one at <paramref name="offset"/> of the text, for its model
+	/// element. An annotation about the whole diagram is kept for <see cref="Finish"/>, and so is every one above a
+	/// <see cref="AnnotationWords.Setting"/>.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Above(int offset, int place)
+	{
+		if (!_active || offset < _statementLineEnd)
+		{
+			return [];
+		}
+
+		while (true)
+		{
+			var end = _text[_textLineStart..].IndexOf('\n');
+			_statementLineEnd = end < 0 ? _text.Length : _textLineStart + end + 1;
+			if (offset < _statementLineEnd || end < 0)
+			{
+				break;
+			}
+
+			if (!IsBlank(_text[_textLineStart..(_statementLineEnd - 1)]))
+			{
+				_textLines++;
+			}
+
+			_textLineStart = _statementLineEnd;
+		}
+
+		_above = null;
+		ReadLines(_cursor.Source.Length, _textLines, place);
+		return _above is { } above ? above : [];
+	}
+
+	/// <summary>Reads the annotations after the last statement and gives <paramref name="document"/> its own.</summary>
+	public void Finish(MermaidDocument document)
+	{
+		if (!_active)
+		{
+			return;
+		}
+
+		ReadLines(_cursor.Source.Length, int.MaxValue, Nowhere);
+		if (_ofDiagram is { } annotations)
+		{
+			document.DiagramAnnotations = annotations;
+		}
+	}
+
+	/// <summary>Adds a warning that the value of <paramref name="annotation"/> is not one its word takes.</summary>
+	public static void RefuseValue(DiagramParseContext context, AnnotationWords words, MermaidAnnotation annotation)
+	{
+		if (words.Find(annotation.Word) is { } word && annotation.Value is { } value)
+		{
+			Refuse(context, annotation, AnnotationWords.Unreadable(word, value), annotation.ValueColumn, value.Length);
+		}
+	}
+
+	/// <summary>Whether <paramref name="source"/> has <c>%%</c>, space or none, and a word. It may stand inside a line.</summary>
+	private static bool HoldsAnnotation(ReadOnlySpan<char> source)
+	{
+		int found;
+		while ((found = source.IndexOf("%%", StringComparison.Ordinal)) >= 0)
+		{
+			source = source[(found + 2)..];
+			var at = 0;
+			while (at < source.Length && source[at] is not ('\n' or '\r') && PreambleParser.IsSpace(source[at]))
+			{
+				at++;
+			}
+
+			if (at + 1 < source.Length && source[at] == '@' && char.IsAsciiLetterLower(source[at + 1]))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>Reads the comments up to <paramref name="end"/> or to the counted line number <paramref name="line"/>, which stays unread.</summary>
+	private void ReadLines(int end, int line, int place)
+	{
+		while (_cursor.Position < end)
+		{
+			var rest = _cursor.Source[_cursor.Position..end];
+			var length = LineLength(rest, out var hasDirective);
+			var written = rest[..length];
+			var kept = hasDirective ? WithoutDirectives(written) : written;
+			var start = SkipSpace(kept, 0);
+			var isComment = kept[start..].StartsWith("%%", StringComparison.Ordinal) && start + 2 < kept.Length && kept[start + 2] != '{';
+			if (!isComment && start < kept.Length)
+			{
+				if (_sourceLines == line)
+				{
+					return;
+				}
+
+				_sourceLines++;
+			}
+
+			var lineEnd = _cursor.Position + length;
+			if (isComment && SkipSpace(kept, start + 2) is var at && AnnotationWords.IsWordAt(kept, at))
+			{
+				ReadAnnotations(written, kept, at, place);
+			}
+
+			_cursor.Advance(lineEnd - _cursor.Position);
+			if (lineEnd < end)
+			{
+				_ = _cursor.SkipLineBreak();
+			}
+		}
+	}
+
+	/// <summary>Reads each annotation of the comment <paramref name="kept"/>, the first of them at <paramref name="at"/>.</summary>
+	/// <param name="written">The line in the source, at the cursor, with the directives that <paramref name="kept"/> leaves out.</param>
+	private void ReadAnnotations(ReadOnlySpan<char> written, ReadOnlySpan<char> kept, int at, int place)
+	{
+		var hasDirective = written.Length != kept.Length;
+		var keptAt = 0;
+		while (at < kept.Length)
+		{
+			var wordEnd = AnnotationWords.WordEnd(kept, at + 1);
+			var name = kept[(at + 1)..wordEnd];
+			var end = AnnotationWords.FormOf(name) == AnnotationForm.Text ? kept.Length : AnnotationWords.NextWord(kept, wordEnd);
+			var valueStart = Math.Min(SkipSpace(kept, wordEnd), end);
+			var valueEnd = end;
+			while (valueEnd > valueStart && PreambleParser.IsSpace(kept[valueEnd - 1]))
+			{
+				valueEnd--;
+			}
+
+			var skipped = hasDirective ? WrittenLength(written, at - keptAt) : at - keptAt;
+			_cursor.Advance(skipped);
+			written = written[skipped..];
+			keptAt = at;
+			var word = _words.Find(name);
+			var value = valueEnd > valueStart ? kept[valueStart..valueEnd].ToString() : null;
+			var annotation = new MermaidAnnotation(word is null ? name.ToString() : word.Name, value, _cursor.Line, _cursor.Column)
+			{
+				ValueColumn = _cursor.Column + valueStart - at,
+			};
+			Add(annotation, word, place);
+			at = end;
+		}
+	}
+
+	private void Add(MermaidAnnotation annotation, AnnotationWord? word, int place)
+	{
+		var wordLength = annotation.Word.Length + 1;
+		var ofDiagram = word is { OfDiagram: true };
+		if (word is null)
+		{
+			Refuse(_context, annotation, _words.Unknown(annotation.Word), annotation.Column, wordLength);
+		}
+		else if (!ofDiagram && place == Nowhere)
+		{
+			Refuse(_context, annotation, $"'@{word.Name}' has no statement under it.", annotation.Column, wordLength);
+		}
+		else if (!ofDiagram && !word.StandsAt(place))
+		{
+			Refuse(_context, annotation, _words.Misplaced(word, place), annotation.Column, wordLength);
+		}
+		else if (AnnotationWords.ValueProblem(word, annotation.Value) is { } problem)
+		{
+			if (annotation.Value is { } value)
+			{
+				Refuse(_context, annotation, problem, annotation.ValueColumn, value.Length);
+			}
+			else
+			{
+				Refuse(_context, annotation, problem, annotation.Column, wordLength);
+			}
+		}
+
+		List<MermaidAnnotation> target;
+		if (ofDiagram || place is AnnotationWords.Diagram or AnnotationWords.Setting)
+		{
+			target = _ofDiagram ??= [];
+		}
+		else if (place != Nowhere)
+		{
+			target = _above ??= [];
+		}
+		else
+		{
+			return;
+		}
+
+		if (word is { Repeats: false } && !annotation.Ignored)
+		{
+			IgnoreEarlier(target, annotation);
+		}
+
+		target.Add(annotation);
+	}
+
+	/// <summary>Leaves out the annotation of the same word before <paramref name="annotation"/>, with a warning, because the last one counts.</summary>
+	private readonly void IgnoreEarlier(List<MermaidAnnotation> annotations, MermaidAnnotation annotation)
+	{
+		for (var i = annotations.Count - 1; i >= 0; i--)
+		{
+			var earlier = annotations[i];
+			if (!earlier.Ignored && earlier.Word == annotation.Word)
+			{
+				Refuse(_context, earlier, $"'@{earlier.Word}' is given again on line {annotation.Line}, and the last one counts.", earlier.Column, earlier.Word.Length + 1);
+				return;
+			}
+		}
+	}
+
+	private static void Refuse(DiagramParseContext context, MermaidAnnotation annotation, string message, int column, int length)
+	{
+		annotation.Ignored = true;
+		context.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, message, annotation.Line, column) { Length = length });
+	}
+
+	/// <summary>The length of the line at the start of <paramref name="text"/>. A line break inside a directive does not end it.</summary>
+	private static int LineLength(ReadOnlySpan<char> text, out bool hasDirective)
+	{
+		hasDirective = false;
+		var at = 0;
+		while (at < text.Length)
+		{
+			var found = text[at..].IndexOfAny('\n', '\r', '%');
+			if (found < 0)
+			{
+				return text.Length;
+			}
+
+			at += found;
+			if (text[at] != '%')
+			{
+				return at;
+			}
+
+			var directive = DirectiveReader.MatchLength(text[at..]);
+			hasDirective |= directive > 0;
+			at += Math.Max(directive, 1);
+		}
+
+		return text.Length;
+	}
+
+	/// <summary>The line without its directives, in the scratch buffer, as mermaid.js takes them out before the comments.</summary>
+	private ReadOnlySpan<char> WithoutDirectives(ReadOnlySpan<char> line)
+	{
+		_scratch.Truncate(0);
+		var at = 0;
+		while (at < line.Length)
+		{
+			var directive = line[at] == '%' ? DirectiveReader.MatchLength(line[at..]) : 0;
+			if (directive > 0)
+			{
+				at += directive;
+			}
+			else
+			{
+				_scratch.Add(line[at++]);
+			}
+		}
+
+		return _scratch.AsSpan();
+	}
+
+	/// <summary>
+	/// The length in <paramref name="written"/> of its first <paramref name="count"/> characters outside directives and of
+	/// the directives before the character after them.
+	/// </summary>
+	private static int WrittenLength(ReadOnlySpan<char> written, int count)
+	{
+		var at = 0;
+		while (at < written.Length)
+		{
+			var directive = written[at] == '%' ? DirectiveReader.MatchLength(written[at..]) : 0;
+			if (directive > 0)
+			{
+				at += directive;
+			}
+			else if (count == 0)
+			{
+				return at;
+			}
+			else
+			{
+				at++;
+				count--;
+			}
+		}
+
+		return at;
+	}
+
+	private static bool IsBlank(ReadOnlySpan<char> line) => SkipSpace(line, 0) == line.Length;
+
+	private static int SkipSpace(ReadOnlySpan<char> line, int at)
+	{
+		while (at < line.Length && PreambleParser.IsSpace(line[at]))
+		{
+			at++;
+		}
+
+		return at;
+	}
+}

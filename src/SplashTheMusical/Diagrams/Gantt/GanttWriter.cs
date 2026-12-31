@@ -7,7 +7,7 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// Writes a <see cref="GanttDocument"/> as <c>gantt.jison</c> reads it: the settings first, one statement each, then
 /// the accessibility statements, then the sections, tasks and <c>click</c> statements in order, each on its own line
 /// indented two spaces. A task is written as <c>name:data</c>, and a <c>click</c> as
-/// <c>click ids call callback(arguments) href "url"</c>.
+/// <c>click ids call callback(arguments) href "url"</c>. The annotations of a statement stand above it.
 /// </summary>
 /// <remarks>
 /// The grammar has no quotes, and a value can read as something else where it is written: a name that starts with a
@@ -77,6 +77,11 @@ internal static class GanttWriter
 
 	private static void WriteStatement(GanttStatement statement, StringBuilder output)
 	{
+		if (statement is not null)
+		{
+			AnnotationWriter.Write(output, statement.Annotations, "  ");
+		}
+
 		output.Append("  ");
 		switch (statement)
 		{
@@ -125,7 +130,16 @@ internal static class GanttWriter
 		var read = GanttParser.Parse(text, context);
 		if (read is null)
 		{
-			var error = context.Diagnostics.Count > 0 ? context.Diagnostics[0].Message : "";
+			var error = "";
+			foreach (var diagnostic in context.Diagnostics)
+			{
+				if (diagnostic.Severity == DiagnosticSeverity.Error)
+				{
+					error = diagnostic.Message;
+					break;
+				}
+			}
+
 			throw new ArgumentException($"The gantt chart's text does not parse: {error}", nameof(document));
 		}
 
@@ -186,12 +200,35 @@ internal static class GanttWriter
 			{
 				return $"statement {i + 1} reads as another";
 			}
+
+			if (!Same(left.Annotations, right.Annotations))
+			{
+				return $"the annotations of statement {i + 1} read as others";
+			}
 		}
 
 		return null;
 	}
 
 	private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.Ordinal);
+
+	private static bool Same(IReadOnlyList<MermaidAnnotation> a, IReadOnlyList<MermaidAnnotation> b)
+	{
+		if (a.Count != b.Count)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < a.Count; i++)
+		{
+			if (a[i].Word != b[i].Word || !Same(a[i].Value, b[i].Value))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 
 	private static bool Same(List<string> a, List<string> b)
 	{

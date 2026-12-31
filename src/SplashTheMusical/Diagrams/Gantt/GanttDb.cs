@@ -451,7 +451,7 @@ internal sealed class GanttDb
 	private static bool IsIdChar(string text, int at) => at < text.Length && (char.IsAsciiLetterOrDigit(text[at]) || text[at] is '_' or '-' or ' ');
 
 	/// <summary><c>parseDuration</c>: <c>/^(\d+(?:\.\d+)?)([Mdhmswy]|ms)$/</c> on the trimmed text.</summary>
-	private static (double Value, string Unit)? ParseDuration(string text)
+	internal static (double Value, string Unit)? ParseDuration(string text)
 	{
 		var str = StateLexer.Trim(text);
 		var at = 0;
