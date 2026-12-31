@@ -704,7 +704,18 @@ internal ref struct AgentflowParser
 		return true;
 	}
 
-	private record struct LinkInfo(AgentflowEdgeKind Kind, int Length, string? Id, string? Label, AgentflowLabelType LabelType);
+	private readonly struct LinkInfo(AgentflowEdgeKind kind, int length, string? id, string? label, AgentflowLabelType labelType)
+	{
+		public AgentflowEdgeKind Kind { get; } = kind;
+
+		public int Length { get; } = length;
+
+		public string? Id { get; init; } = id;
+
+		public string? Label { get; init; } = label;
+
+		public AgentflowLabelType LabelType { get; init; } = labelType;
+	}
 
 	private bool ParseLink(out LinkInfo link)
 	{
