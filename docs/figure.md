@@ -1,41 +1,53 @@
 # The figure diagram type
 
-Dec 31, 2026. This is a proposal for a diagram type of STM's own, and none of it is built. It gives the type's goal,
-the rules of its drawing, a candidate syntax, what an agent is given and what has to be found out before a plan is
-written. ipjohnson/SplashTheMusical#1122 tracks it.
+Dec 31, 2026. This is the design of a diagram type of STM's own, and none of it is built. It gives the type's goal, its
+source, every arrangement a figure can have, the rules of its drawing, what an agent is given and what is not known
+yet. ipjohnson/SplashTheMusical#1122 tracks it.
 
-The keyword, key, role and option names here are working names. Any of them that [Decisions](#decisions) does not
-mark as the owner's may change, and [The trial](#the-trial) is meant to change the syntax.
+[enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
+the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change, and
+[The trial](#the-trial) is meant to change them.
 
 ## Summary
 
-A `figure` is a picture that explains how something works: a life cycle, a pipeline, a procedure or the parts of a
-system. An agent or a person writes what the figure says, and STM decides where everything goes and how it looks.
+A `figure` is a picture that explains how something works: a life cycle, a set of choices, a day at a machine or the
+parts of a system. An agent or a person writes what the figure says, and STM decides where everything goes and how it
+looks.
 
 - **It is a diagram type of STM's own.** mermaid.js has no such type, so it has no upstream grammar and no oracle
   case, as `mockup` has none.
-- **A node says more than a label.** It has a name, a sentence and a role, and it may carry a mark.
-- **The author states meaning and never style.** The source has roles and kinds. It has no colour, no size and no
-  coordinate.
-- **One path is the main path.** It is drawn straight down the middle. Everything else stands beside it.
-- **Lines are few.** Edges of one kind into one node join into one line, and an edge from every state is a sentence
+- **The source is plain lines.** Everything after a line's first colon is text, so text needs no quotes.
+- **A block says more than a label.** It has a name, a sentence and a role, and it may carry marks and rows.
+- **The author states meaning and never style.** The source has no colour, no size, no coordinate and no route. A role
+  or a kind names a tone of a closed set, and the look draws it.
+- **A figure has one arrangement.** A main path is one of six. The others are questions over outcomes, tracks, lanes on
+  one clock, a map with a route, and nesting. The last two have no placement rule yet.
+- **Lines are few.** The author joins edges of one meaning into one line, and an edge from every state is a sentence
   with a stub.
-- **The figure explains itself.** A legend is drawn from the roles, marks and kinds the source uses, and notes stand
-  in a panel of their own.
-- **A check asks for what is missing**, such as a node with no sentence or a mark the legend has no words for.
+- **The figure explains itself.** It stands in the frame that the enhanced Mermaid types have: a title, a subtitle, a
+  legend drawn from what the figure uses, notes, sources and what was left out.
+- **A check asks for what is missing**, such as a block with no sentence or a mark with no words.
 
 ## Contents
 
 - [Where it comes from](#where-it-comes-from)
 - [What an author and a host get](#what-an-author-and-a-host-get)
+- [When to write one](#when-to-write-one)
 - [Decisions](#decisions)
 - [An example](#an-example)
 - [The file](#the-file)
-- [The body](#the-body)
-- [Nodes](#nodes)
-- [The path](#the-path)
+- [The lines](#the-lines)
+- [The frame's words](#the-frames-words)
+- [Roles, kinds and marks](#roles-kinds-and-marks)
+- [Blocks](#blocks)
 - [Edges](#edges)
-- [Around the graph](#around-the-graph)
+- [The arrangements](#the-arrangements)
+  - [A path with blocks beside it](#a-path-with-blocks-beside-it)
+  - [Questions over outcomes](#questions-over-outcomes)
+  - [Tracks on shared stages](#tracks-on-shared-stages)
+  - [Lanes on one clock](#lanes-on-one-clock)
+  - [A map with a route](#a-map-with-a-route)
+  - [Nesting](#nesting)
 - [How it is drawn](#how-it-is-drawn)
 - [Problems](#problems)
 - [What an agent is given](#what-an-agent-is-given)
@@ -74,16 +86,20 @@ means placing the boxes below it again. Nothing reads the SVG back as states and
 convert it or animate it.
 
 **Why not hints on a flowchart.** A hint tells the layout where to put what the flowchart already holds. It cannot
-add the sentence, the role, the legend or the notes, which the grammar has no place for. A hint is also optional, so
-an agent that leaves it out gets the plain flowchart again. In a type of its own the places for that information are
-part of the grammar, and a check asks for the ones a source leaves empty.
+add a part the grammar has no place for. A hint is also optional, so an agent that leaves it out gets the plain
+flowchart again. In a type of its own the places for that information are part of the grammar, and a check asks for the
+ones a source leaves empty.
+
+**Why more than a life cycle.** Six more figures were drawn by hand that day, each of a subject that Mermaid has no
+type for. None of them fits a path with a column at each side. They share the frame, the roles and the blocks, and they
+differ in how the blocks stand. That is what an arrangement is.
 
 ## What an author and a host get
 
 - An author writes a figure in about forty lines, with no coordinate and no colour, and gets the main path straight,
   the side paths in columns, joined lines, a legend and notes.
 - Adding a state is one line of source, and the figure lays out again.
-- A figure with no styling still looks finished, because the role of a node and the kind of an edge decide how each
+- A figure with no styling still looks finished, because the role of a block and the kind of an edge decide how each
   is drawn, in every look.
 - The legend is always right. It lists what the figure uses and nothing else, and a mark with no words is an error.
 - A source outside the language is reported with its line and column and with what to write in its place.
@@ -94,69 +110,81 @@ part of the grammar, and a check asks for the ones a source leaves empty.
 - The same source gives the same SVG in .NET, TypeScript and Dart, because the type is written in the subset
   InauguralSwim transpiles.
 
+## When to write one
+
+[The table of enhanced-diagrams.md](enhanced-diagrams.md#which-one-to-write) goes from the question a reader asks to
+what to write. The boundary behind it is one test. A Mermaid type with comments is enough when the source without its
+comments is still a correct diagram of the subject. A picture that needs a part Mermaid has no statement for is a
+figure.
+
+A figure is for a main path, for roles, for lines that join, for choices with their outcomes, for rows that act on each
+other over time, and for one thing inside two others.
+
 ## Decisions
 
-The owner's decisions are quoted with the date. The others are this document's, and a review of it or the trial can
-change any of them.
+The owner's decisions are quoted with the date. The plan's are the choices of the plan that builds the type. The others
+are this document's. A review or the trial can change any that is not the owner's.
 
 | # | Decision | Choice | Whose |
 |---|---|---|---|
 | 1 | A type or hints | A diagram type of its own, not a look and hints on `flowchart` and not rules for hand-drawn SVG alone | The owner's, Dec 31, 2026, chosen from the three on a card as "A type of its own" |
-| 2 | The keyword | `figure` | This document's. It is the word for a picture that explains, and no Mermaid type has it |
-| 3 | The source format | YAML after the keyword line, as `mockup` has | This document's, until [The trial](#the-trial) |
-| 4 | What the source may say | Meaning only: names, sentences, roles, marks, kinds, the path and notes. No colour, size, coordinate or route | This document's. Every rule of [How it is drawn](#how-it-is-drawn) reads meaning, so a figure cannot be drawn against the rules |
-| 5 | A node's spelling | One line: a key of the id, the role and the marks, as `checks.work.runner`, whose value is the sentence | This document's, after `mockup`'s decision 8, which spells an element `div#main.card` |
-| 6 | The roles | A closed set, `work`, `wait`, `decision`, `end` and `point`, which every look draws | This document's. An open set would need a colour from the author, which decision 4 rules out |
-| 7 | The main path | At most one, named by `path` | This document's. [Open questions](#open-questions) asks about a second |
-| 8 | The legend | Drawn from what the source uses, with the author's words for each | This document's |
-| 9 | A figure in a `mermaid` fence | `Mermaid.CoreModules` lists the type's module, so `Mermaid.Default` draws a figure in a `mermaid` fence | This document's, after `mockup`'s decision 29, where the owner called a refusal in a `mermaid` fence wrong |
-| 10 | The example | A pull request's life cycle, not the hand figure's own subject | This document's. The hand figure shows another project's internals, and its rules are what this design needs |
+| 2 | The keyword | `figure`, with the title after it | This document's. It is the word for a picture that explains, and no Mermaid type has it |
+| 3 | The source format | Plain lines, not YAML | The plan's. A sentence often holds a colon, which YAML needs quotes for, and a path reads in the order it runs |
+| 4 | What the source may say | Meaning only: names, sentences, roles, marks, kinds, edges, times and notes. No colour, size, coordinate or route | This document's. Every rule of [How it is drawn](#how-it-is-drawn) reads meaning, so a figure cannot be drawn against the rules |
+| 5 | The roles and the kinds | The author names them, and each has a tone of the closed set that [enhanced-diagrams.md](enhanced-diagrams.md#the-tones) gives | The plan's. Five fixed roles did not fit subjects that are not life cycles, and an open set of colours would break decision 4 |
+| 6 | The frame and its words | Those of the enhanced Mermaid types, in [one table](enhanced-diagrams.md#the-words-shared-with-a-figure) | The plan's |
+| 7 | The arrangements | Six, one to a figure | This document's, from the seven hand figures |
+| 8 | The main path | At most one | The plan's. [Open questions](#open-questions) asks about a second |
+| 9 | The legend | Drawn from what the source uses, with the author's words from the `role`, `kind` and `mark` lines | This document's |
+| 10 | A figure in a `mermaid` fence | `Mermaid.CoreModules` lists the type's module, so `Mermaid.Default` draws a figure in a `mermaid` fence | This document's, after `mockup`'s decision 29, where the owner called a refusal in a `mermaid` fence wrong |
+| 11 | The layout | A layout of the type's own, and not rules inside DeathRattleDazzle | The plan's, after a spike drew two life cycles with no overlap |
+| 12 | The number of blocks | No limit but `ResourceLimits`' | This document's. A figure of 21 states drew without a fault in the spike, so a warning at 24 had no ground |
+| 13 | The examples | Neutral, made-up subjects, and not the hand figures' own | The plan's. The hand figures show another project's internals |
 
 ## An example
 
-```yaml
----
-title: Life cycle of a pull request
----
-figure
+```text
+figure Life cycle of a pull request
 subtitle: A repository with required checks and a merge queue.
-legend:
-  work: something runs
-  decision: waits on a person
-  point: rules are checked
-  runner: Uses a CI runner
-path: [draft, checks, review, merge-rules, queued, merging, merged]
-nodes:
-  - draft.wait: Not ready. No reviewer is asked yet.
-  - checks.work.runner: The required checks run on the head commit.
-  - review.decision: A reviewer approves or asks for changes.
-  - merge-rules.point: merge rules
-  - queued.wait: Waits in the merge queue for its turn.
-  - merging.work.runner: The queue tests it on the tip of main.
-  - merged.end: main holds the change.
-  - changes-requested.wait: Back with the author, who pushes a fix.
-  - conflicted.wait: main moved, and the branch no longer merges. The author rebases.
-  - failing.decision: A required check failed. The author reruns the job or pushes a fix.
-  - closed.end: Closed without a merge.
-edges:
-  flow:
-    - draft -> checks: marked ready
-    - checks -> review: checks passed
-    - review -> merge-rules: approved
-    - queued -> merging: its turn
-    - merging -> merged: passed on main's tip
-    - review -> changes-requested: changes requested
-    - changes-requested, conflicted -> checks: a new push runs the checks again
-    - failing -> checks: rerun, new push
-    - any -> closed: close
-  fail:
-    - checks -> failing: check failed
-    - merging -> failing: failed in the queue
-    - queued -> conflicted: main moved
+
+role work = active: something runs
+role decision = ask: waits on a person
+mark runner: Uses a CI runner
+point: rules are checked
+
+path: From draft to merged
+  draft: Not ready. No reviewer is asked yet.
+  > marked ready
+  checks [work, runner]: The required checks run on the head commit.
+  > checks passed
+  review [decision]: A reviewer approves or asks for changes.
+  > approved > (merge rules)
+  queued: Waits in the merge queue for its turn.
+  > its turn
+  merging [work, runner]: The queue tests it on the tip of main.
+  > passed on main's tip
+  merged [end]: main holds the change.
+
+left:
+  changes-requested: Back with the author, who pushes a fix.
+  conflicted: main moved, and the branch no longer merges. The author rebases.
+  review -> changes-requested: changes requested
+  fail queued -> conflicted: main moved
+  changes-requested, conflicted -> checks: a new push runs the checks again
+
+right:
+  failing [decision]: A required check failed. The author reruns the job or pushes a fix.
+  closed [end]: Closed without a merge.
+  fail join -> failing
+    checks: check failed
+    merging: failed in the queue
+  failing -> checks: rerun, new push
+  any -> closed: close
+
 notes:
-  - A push to the branch in any state starts the checks again and drops the approvals of the older head.
-  - The queue tests each pull request on top of the ones ahead of it.
-  - Who may approve and which checks are required are the branch's rules, which the point reads.
+  A push to the branch in any state starts the checks again and drops the approvals of the older head.
+  The queue tests each pull request on top of the ones ahead of it.
+  Who may approve and which checks are required are the branch's rules, which the point reads.
 ```
 
 The picture below is a reference placed by hand, as the hand figure was. STM does not draw it. It is the bar the
@@ -169,168 +197,515 @@ as the reference.
 
 What the reference shows of the rules:
 
-- The seven nodes of `path` stand in one column, and each hop's label is beside its line.
-- `merge-rules` is a point, drawn as a small diamond on the line with its name beside it.
+- The blocks of `path:` stand in one column, and each hop's text is beside its line.
+- `(merge rules)` is a point, drawn as a small diamond on the line with its name beside it.
 - The two edges into `checks` from the left share their text, so they are one line with one label.
 - The two failures into `failing` are one line. Each keeps its own text where it starts.
 - `any -> closed` is the sentence "close: from any state that has not ended" and a stub.
-- The legend has the four roles in use, the point, the mark `runner` and the kind `fail`, and no entry for `flow`.
+- The legend has the roles in use, the point, the mark `runner` and the kind `fail`, and no entry for an ordinary edge.
+
+The reference is older than the line syntax and differs from it in two places. Its legend has an entry for a block with
+no role, and it tells the roles apart by colour alone. A build has no such entry, and it gives each tone a sign.
 
 ## The file
 
-A file has three parts, in Mermaid's order, as a mockup's has:
+A file has three parts, in Mermaid's order:
 
-1. **The front matter**, optional, between two `---` lines, with `title`, `config` and `animation`.
-2. **The keyword line**, `figure`. It is the type's detector.
-3. **The body**, which is one YAML mapping to the end of the file.
+1. **The front matter**, optional, between two `---` lines, with `config` and `animation`. Its `title` is
+   the figure's when the keyword line has none.
+2. **The keyword line**, `figure` and the title. `figure` is the type's detector.
+3. **The body**, which is every line after it.
 
-The type's module is in the core and `Mermaid.CoreModules` lists it, as decision 9 has it. The file type is `.figure`
+The type's module is in the core and `Mermaid.CoreModules` lists it, as decision 10 has it. The file type is `.figure`
 and the fence name this design gives a host is `figure`, besides `mermaid`.
 
-## The body
+`%% @look midnight` above the keyword line picks the look, as in every type. It is the one annotation a figure takes.
+Every other comment line is a comment.
 
-| Key | Holds | Needed |
-|---|---|---|
-| `subtitle` | One line under the title | No |
-| `direction` | `down` or `right`, the way the path runs. `down` when it is left out | No |
-| `nodes` | The nodes, as [Nodes](#nodes) gives | Yes |
-| `path` | The ids of the main path in order, as [The path](#the-path) gives | No |
-| `edges` | The edges by kind, as [Edges](#edges) gives | No |
-| `legend` | The author's words for a role, a mark or a kind, or `false` for no legend | Only for a mark |
-| `notes` | Paragraphs of the notes panel | No |
-| `sources` | One line under the figure that says what it was read from | No |
+## The lines
 
-An unknown key is an error, with the keys the body takes.
+- **A line's first colon that a space or the end of the line follows ends its head.** All that comes after it is text.
+  Text needs no quotes, and it may hold colons, commas, brackets and arrows.
+- **Indented lines belong to the line above them that is indented less.** The indent is spaces, and two are enough.
+- **A line with no indent** starts a part, such as `path:`, or gives one of the figure's own words, such as
+  `subtitle:`.
+- **A blank line** means nothing. Put one where it helps a reader of the source.
+- **A name may hold spaces.** A name that holds a comma, a bracket, ` + `, ` > `, ` -> `, ` in `, ` as ` or a colon with
+  a space after it is in double quotes. So is a name that starts with a word of the language, such as `fail` or `any`.
+- **In a text**, `` `code` `` is drawn in the monospaced face and `**words**` in bold.
+- **An unknown word at the start of a line is an error**, with the words that fit there.
 
-## Nodes
+## The frame's words
 
-A node is one line of `nodes`. Its key is the node's id, then its role, then its marks, joined with dots. Its value
-is the node's sentence.
+These have the meaning and the drawing they have around a Mermaid type.
+[The frame](enhanced-diagrams.md#the-frame) says how they stand.
 
-```yaml
-nodes:
-  - checks.work.runner: The required checks run on the head commit.
-```
-
-- **The id** is drawn as the node's name. An id is letters, digits, `-` and `_`.
-- **The sentence** is drawn under the name. It wraps to the node's width, and a node of more than three lines gets
-  the warning `LongText`.
-- **The role** is one of the table below. A node without one is a `wait`.
-- **A mark** is any other word after the id. It is drawn as a small dot in the node's corner, and `legend` must give
-  its words.
-
-| Role | It says | Drawn |
-|---|---|---|
-| `work` | Someone or something is working | A box |
-| `wait` | Nothing happens until an event | A box |
-| `decision` | It waits on a person's choice | A box |
-| `end` | Nothing follows | A box |
-| `point` | A check that takes no time, between two nodes | A small diamond on the line, with its sentence beside it as its name |
-
-Each look gives each role a fill and an outline. It tells the roles apart by more than hue, as the looks do today
-for the classes `idle`, `active`, `done` and `blocked`. The reference tells them apart by colour alone, and a build does better.
-
-The long form is a mapping, for what one line cannot hold:
-
-```yaml
-nodes:
-  - failing.decision:
-      name: failing checks
-      text: A required check failed.
-      lines: [The author reruns the job., The author pushes a fix.]
-      side: right
-```
-
-| Key | Holds |
+| Line | It says |
 |---|---|
-| `name` | The name drawn, when it is not the id |
-| `text` | The sentence |
-| `lines` | Short lines drawn under the sentence, each on a row of its own |
-| `side` | `left` or `right` of the path, when the author must fix it |
+| `figure Life cycle of a pull request` | The title |
+| `subtitle: A repository with a merge queue.` | One sentence under the title: what the figure covers, or what to see in it |
+| `notes:` with a row for each note | Something a reader should know about the whole figure |
+| `source: The repository's settings page` | What the figure was made from. It may stand several times |
+| `leftout: A pull request from a fork` | What the subject has and the figure does not show. It may stand several times |
 
-## The path
+- **A note's heading** is what stands before its first colon, as `Why the queue: two changes may break each other`. A
+  note with no colon has none.
+- **A note about one block** is a `note:` line under the block.
+- **The legend has no line.** It is drawn from what the figure uses.
+- **A numbered mark has no line.** STM numbers a note or a callout that has no room where it belongs, and its text
+  stands under the picture.
 
-`path` names the nodes of the main path in order. A figure without one is laid out by its edges alone, as a
-flowchart is.
+`direction: right` runs a path along a row, and lanes and tracks need no direction. `down` is what a figure has without
+it.
 
-- **Every hop of the path is an edge**, whether `edges` lists it or not. `edges` lists a hop to give it a text.
-- **The path is drawn in one column**, or one row when `direction` is `right`. Its nodes have one width and its line
-  is heavier than the others.
-- **A node off the path stands beside the path node it is joined to**, in a column to the left or to the right.
-- **A path that visits a node twice, or names a node `nodes` does not have, is an error.**
+## Roles, kinds and marks
+
+```text
+role work = active: something runs
+role decision = ask: waits on a person
+kind refund = other: money goes back
+mark stock: Holds the goods in stock
+point: a rule decides
+```
+
+- **A role** says what sort of block this is. The author names it, gives it a tone and says what it means. The legend
+  shows the name and the words, as "Work: something runs". Without the words it shows the name alone.
+- **A kind** says the same of an edge.
+- **A mark** says one thing that is true of several blocks, whatever their roles are. Its words are needed, because it
+  is drawn as a small sign in the block's corner.
+- **`point:`** gives the words of the diamond that a point is drawn as.
+
+**The tones** are `plain`, `active`, `ask`, `good`, `muted`, `other` and `fail`.
+[enhanced-diagrams.md](enhanced-diagrams.md#the-tones) says what each means. A colour in place of a tone is an error.
+
+STM knows these without a line. A line may give one of them words or another tone, as `role end: the change is over`.
+
+| Word | On | It says | Tone |
+|---|---|---|---|
+| `end` | A block | Nothing follows. It is drawn as a pill | `good` |
+| `wait` | A block or a span of time | Nothing happens until something else does. A span is hatched | `plain` |
+| `flow` | An edge | The ordinary way on. It is what an edge has without a kind, and the legend never names it | `plain` |
+| `fail` | An edge | Something went wrong | `fail` |
+| `act` | An edge | A person steps in | `ask` |
+
+**Two kinds of end.** `end` may stand beside a role, and then the role gives the tone. `kept [end]` and
+`cancelled [end, stopped]` are both ends, and the legend tells them apart.
+
+## Blocks
+
+A block is one line. Its name comes first, then its role and its marks in brackets, then its sentence.
+
+```text
+support case [decision]: Someone at the shop decides what to do.
+  Comes from: a late, a lost or a damaged parcel
+  Leaves to: a second parcel, or the money back
+  note: Most cases end within a day.
+```
+
+- **The name** is drawn first, and edges use it. A name in backticks is drawn in the monospaced face.
+- **The sentence** says in a few words what happens there. A block of the figure without one gets a warning.
+- **A block has one role at most**, besides `end` or `wait`, and any number of marks. A block with no role is a plain
+  card, and the legend has no entry for it.
+- **An indented line is a row** of the block, drawn under the sentence. What stands before its colon is its heading.
+- **`packed + labelled`** is one block for two states that a reader need not tell apart. An edge may name either one,
+  or both as the line has them.
+- **A name stands once** among the blocks of a figure. [Nesting](#nesting) is the exception.
 
 ## Edges
 
-`edges` is a mapping from a kind to a list. An edge is one line: its key is the ends with `->` between them, and its
-value is its text.
+An edge is one line: its ends with `->` between them, a colon and its text.
 
-| Kind | It says | Drawn |
-|---|---|---|
-| `flow` | The ordinary way on | The look's line colour |
-| `fail` | Something went wrong | A colour of its own in each look, with its text in that colour |
-| `act` | A person steps in | A second colour of its own, with its text in that colour |
+| Line | It draws |
+|---|---|
+| `review -> changes-requested: changes requested` | One line |
+| `fail queued -> conflicted: main moved` | One line of the kind `fail`. A kind stands first |
+| `changes-requested, conflicted -> checks: a new push` | One line that several sources join, with one text |
+| `picking -> restock, substitute: goods are missing` | One line that splits to several targets |
+| `carried -> second try -> parcel shop: no one is home` | Two edges in a row |
+| `carried <-> second try: no one is home` | One line with an arrow at each end |
+| `failing -> (merge rules): approved by an owner` | A line into a point |
+| `any -> closed: close` | The sentence "close: from any state that has not ended" and a dashed stub into the target |
+| `placed, paid, picking, restock -> cancelled: the customer cancels` | More than three sources are a sentence and a stub too, with the sources named |
 
-- **Several sources** are written with commas, `changes-requested, conflicted -> checks`. It is one edge for each.
-- **`any` as the source** is an edge from every node that is not an `end`. It is never drawn as lines. STM writes the
-  text, a colon and "from any state that has not ended" over a dashed stub into the target.
-- **More than three sources** are drawn the same way, with the sources named in the sentence.
-- **Edges of one kind into one node join into one line.** Those with the same text share one label on the joined
-  line. Those with different texts keep each text where the edge starts.
-- **An edge with no text** is drawn without a label.
-- **The legend names a kind** only when the figure uses it, and never names `flow`.
+**`join`** is several edges in one line, each with a text of its own:
 
-## Around the graph
+```text
+fail join -> support case: someone has to look
+  handed over: not scanned for 2 days
+  on the road: not scanned for 5 days
+  carried: damaged
+  -> lost: not found in 10 days
+```
 
-- **The title and the subtitle** are drawn at the top left.
-- **The legend** is one row under them. It has an entry for each role, mark and kind the figure uses. A role's or
-  a kind's entry starts with its own word, such as Work or Failure, and what `legend` gives follows it after a colon,
-  as "Work: something runs". A mark's entry is its words from `legend` alone.
-- **The notes** are a panel with the heading Notes. STM puts it in the largest room the columns leave, and never over
-  a node or a line.
-- **The sources line** is drawn small under the figure.
+- **Each row is a source** and its text, which stands where the edge starts.
+- **The text after the target** is the joined line's own, and stands on the line.
+- **A row that starts with `->`** is an edge that leaves the joined line for another target.
+
+The author joins edges, with `join` or with commas. Edges on lines of their own stay lines of their own. An edge with no
+text has no label.
+
+## The arrangements
+
+A figure has one arrangement, which its first line of the kind decides.
+
+| Arrangement | Its lines | A reader asks | Its placement |
+|---|---|---|---|
+| [A path with blocks beside it](#a-path-with-blocks-beside-it) | `path:`, with `left:`, `right:` and `row:` | What is the usual way, and what happens off it? | A rule, which a spike drew two figures by |
+| [Questions over outcomes](#questions-over-outcomes) | `questions:` and `outcomes:`, with `trace` | Which case leads where? | A rule, which a spike drew one figure by |
+| [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, not tried yet |
+| [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet |
+| [A map with a route](#a-map-with-a-route) | `map:` and `route` | Which parts are there, and which way does this go through them? | **No rule yet** |
+| [Nesting](#nesting) | `nest` | What sits inside what? | **No rule yet** |
+
+The path is built first. Until another arrangement is built, the parser knows its lines and says that it is not built
+yet. A source with the lines of two arrangements is an error, and so is a source with none, which is told to write a
+`flowchart`.
+
+### A path with blocks beside it
+
+One way through is the usual one. It runs straight down the middle, and what happens off it stands at its sides.
+
+```text
+figure How a lost key is replaced
+subtitle: One building with one caretaker.
+
+role work = active: someone does something
+role stopped = muted: ended without a new key
+
+row: Before it starts
+  Key: Every tenant has two
+  Report: By phone or at the desk
+  Request: What this figure follows
+  note: A key that is found within a day needs no request.
+
+path: From the report to a new key
+  reported: The tenant says which key is gone.
+  > the caretaker reads it > (tenant check)
+  ordered [work]: The locksmith cuts a key.
+  > the key arrives
+  ready: It lies at the desk for 30 days.
+  > the tenant signs
+  handed over [end]: The old key no longer opens the door.
+
+right:
+  refused [end, stopped]: The name is not on the lease.
+  fail (tenant check) -> refused: not a tenant
+left:
+  wrong key: It does not turn.
+  ready -> wrong key: the tenant tries it
+  wrong key -> ordered: cut again
+```
+
+- **`path:`** has a heading or none. Its blocks stand in the order of the source.
+- **A `>` line is the hop** between the block above it and the block under it. It holds the event, then a point in
+  round brackets: `> approved > (merge rules)`. Either may be left out, and so may the line.
+- **Every hop is an edge.** No other line repeats it.
+- **`left:` and `right:`** hold the blocks of a side and the edges drawn on it. The author chooses the side. A good
+  habit is what comes back on the left, and what goes wrong on the right.
+- **`row:`** is a short second sequence above the path, for what leads up to it. Its blocks are joined in order. A
+  `note:` line in it stands beside the row.
+- **A path that visits a block twice is an error.** So is an edge that names no block.
+
+**Not known yet:**
+
+- Whether a rule can choose a block's side as well as an author does. Then `left:` and `right:` could be one part.
+- How a row of more than about six blocks breaks, and what stands beside a path that runs along a row.
+- Where a figure with a very long side column is better cut in two.
+
+### Questions over outcomes
+
+A list of questions is asked in order, and each answer leads to an outcome. The questions are rows, the outcomes are
+columns, and what happens at an outcome is a table under its column.
+
+```text
+figure A payment is declined. What does the shop do?
+subtitle: The shop asks from the top, and the first answer that fits decides.
+
+role again = active: the shop tries again
+role customer = ask: the customer acts
+role over = muted: the order ends
+mark held: The goods stay reserved
+
+outcomes: What happens there
+  same card [again, held]: The shop charges the card once more.
+    Ends when: the bank answers
+  another card [customer, held]: The page asks for another card.
+    Ends when: the customer pays, or after 30 minutes
+  call the bank [customer]: The page asks the customer to call.
+    Ends when: the customer comes back
+  cancel [over]: The goods go back on sale.
+
+questions:
+  Did the bank answer?
+    No, and it was asked fewer than 3 times -> same card: after 2 s
+    No, and it was asked 3 times -> another card
+  What is the bank's reason?
+    The card was reported stolen -> cancel
+    The card has expired -> another card
+    The amount is over the card's limit -> another card
+    The bank wants to speak to the customer -> call the bank
+    It gives none -> another card
+
+trace The amount is over the card's limit: An order of 96 euros. The bank answered at once, so its reason decided.
+```
+
+- **An outcome is a block.** Its rows are the rows of the table, and outcomes that share a heading share the row.
+- **A question holds its answers.** An answer is its words, `->`, an outcome and a text or none. The words are text, so
+  they need no quotes.
+- **STM numbers the answers** through the whole list.
+- **`trace`** follows one real case. It names the answer that decided, by its words. The answers above it are drawn as
+  asked, and those under it as not asked.
+- **The columns** stand in the order that gives the fewest crossings, which STM works out.
+
+**Not known yet:**
+
+- An answer that leads to another question and not to the next one. The list asks from the top, and a real tree has no
+  form yet.
+- What to do with more outcomes than fit a page's width. The spike had nine.
+- Whether an answer that several questions share should be one row.
+
+### Tracks on shared stages
+
+Several processes pass the same stages, and some skip one. Each process is a track, and the stages line the tracks up,
+so a reader compares them stage by stage. A table under the tracks compares them in words, in the same columns.
+
+```text
+figure Three ways a parcel reaches a customer
+subtitle: Read down a column for one way, and along a row to compare them.
+
+role shop = active: the shop works
+role carrier = other: the carrier works
+role customer = ask: the customer acts
+
+stages:
+  Ready
+    packed
+    collected
+  On the road
+    sorted
+    carried
+  Arrived
+    handed over
+
+track To the door: A driver brings it.
+  packed [shop]
+  collected [carrier]: once a day
+  sorted [carrier]
+  carried [carrier]: by a driver
+  handed over [customer]: at the door
+  fail handed over -> sorted: no one is home, 2 times at most
+track To a locker: The customer fetches it.
+  packed [shop]
+  collected [carrier]: once a day
+  sorted [carrier]
+  carried [carrier]: with many others
+  handed over as put in a locker [customer]: a code opens it
+track From the counter: The customer comes to the shop.
+  packed [shop]
+  handed over as waiting at the counter [customer]
+
+table: The same three, in words
+  It takes: 1 to 2 days | 1 to 2 days | 1 hour
+  It costs: 4.90 | 2.90 | nothing
+  When no one comes: It goes back after 2 tries | It goes back after 7 days | It stays for 14 days
+```
+
+- **`stages:`** names the stages in order. A stage with stages under it is a heading for them.
+- **A line of a `track`** names a stage it has. `as` gives it the track's own name for it. A stage the track does not
+  name is passed with a thin line.
+- **An edge in a track** is one that does not go on to the next stage.
+- **`table:`** has a row for each line, and a cell for each track with `|` between them. A row with too few or too many
+  cells is an error.
+
+**Not known yet:**
+
+- What a track draws when it is in two places at one stage, such as a parked job beside the one that runs.
+- How many tracks fit before the table's cells are too narrow to read. Five were drawn by hand.
+- Whether a stage's text belongs in its box or beside it.
+
+### Lanes on one clock
+
+Several things run on one clock, and one holds another up. Each lane is a row of spans. A `gantt` shows rows of bars
+too. It cannot show that the end of one bar starts another in a second row, or a second view on the same clock.
+
+```text
+figure Why coffee takes eleven minutes at eight
+subtitle: Two baristas make two drinks at once. Ada waits for a place and not for her drink.
+
+role making = active: a barista makes a drink
+role cleaning = muted: the machine is cleaned
+
+time 08:00 .. 10:20
+
+strip Ada's 11 minutes:
+  in the line [wait] 08:02 .. 08:10: 8 min
+  being made [making] 08:10 .. 08:13: 3 min
+
+panels:
+  08:00 .. 08:30, tick 5 min
+  break: 1 h 30 min, and no one waits
+  10:00 .. 10:20, tick 5 min: The quiet hour
+
+lane The line: Has ordered, and waits
+  Ada [wait] 08:02 .. 08:10
+  Ben [wait] 08:03 .. 08:12
+  at 08:10 -> The bar: Ada's turn
+  at 08:12 -> The bar: Ben's turn
+lane The bar: Two places
+  Cleo [making] 08:01 .. 08:10
+  Dan [making] 08:02 .. 08:12
+  Ada [making] 08:10 .. 08:13
+  Ben [making] 08:12 .. 08:16
+lane The machine
+  clean [cleaning] 10:05 .. 10:15: No drink can be made
+
+count Drinks in the making: both places are taken
+  of: The bar
+  full at: 2
+
+callout 08:02 in The bar: One order too many. The two places are taken for the next 11 minutes.
+callout Ben in The line: He waits 9 minutes for a drink that takes 4.
+```
+
+- **`time`** gives the clock from start to end. `..` with nothing after it runs on past the picture. A figure of more
+  than one day has dates, as `2027-03-03 08:00`.
+- **A span** is a block with a start and an end before its colon. A span with no start begins where the one above it
+  ends, as `being made [making] .. 08:13`.
+- **`at`** is a moment. `at 08:20: text` marks it in its lane. `at 08:10 -> The bar: text` is a line from this lane to
+  another, and says that one caused the other.
+- **`strip`** is one row over the lanes, to scale from its first start to its last end. It answers one question about
+  the whole time.
+- **`panels:`** cut the clock into parts, each with a scale of its own. `break` says what is not drawn between two
+  parts. Without `panels:`, one scale runs through.
+- **`count`** draws how many spans of a lane run at each moment. STM counts them. `full at` is the level it points out,
+  and the text after the name says what the level means.
+- **`callout`** names its place, which is a time or a span, and its lane. A Mermaid comment's `@callout` is the same
+  word.
+
+**Not known yet:**
+
+- Where texts go when many short spans stand close together. The hand figures used numbered marks.
+- How spans of one lane that overlap share rows, and whether the author should name the rows.
+- Whether the axis and the bars can be the gantt chart's code, as the plan wants.
+- Which forms of a time the language takes besides those above.
+
+### A map with a route
+
+The parts of a system stand in groups, and one request goes through them. Its steps are numbered, and their texts stand
+under the map.
+
+```text
+figure From a basket to a printed label
+subtitle: Follow the numbers. A line that leaves a group goes to another company.
+
+map:
+  The shop: One team runs it.
+    Web page: Shows the goods and takes orders.
+    Orders: Keeps every order.
+    Queue: Holds work for later.
+  The carrier: Another company.
+    Labels: Makes a label for each parcel.
+
+route There: From the basket to the label
+  Web page -> Orders: The page sends the basket. The order is saved before the page answers.
+  Orders -> Queue: A job is added, so a slow carrier holds no one up.
+  Queue -> Labels: The job asks for a label, and asks again when no answer comes.
+route Back: What the customer sees
+  Labels -> Orders: The label's number is stored with the order.
+  Orders -> Web page: The page shows where the parcel is.
+```
+
+- **A block of `map:` with blocks under it is a group.** Groups may stand in groups.
+- **A `route`** has a name and its steps in order. STM numbers the steps through every route of the figure.
+- **A step** may pass several parts, as `Web page -> Orders -> Queue: text`, with one number.
+
+**This arrangement has no placement rule yet.** What is not known:
+
+- Where the groups stand. The hand figure's places came from its author, who knew which way the route would run.
+- Whether the first route can decide the order of the groups, or whether the author has to say which stands beside or
+  under which. That would have to be said as meaning and not as a place.
+- How a line crosses a group it does not stop in.
+- Whether a map with no route is a figure at all, or an `architecture-beta`.
+
+A rule is found and written here before this arrangement is built, or this section says what an author has to give.
+
+### Nesting
+
+Things sit inside things, and one thing may sit in two chains that have no order between them.
+
+```text
+figure A parcel is in two places at once
+subtitle: One chain says whose it is, and the other says where it stands.
+
+role owner = ask: whose it is
+role place = active: where it stands
+
+nest Whose is it?
+  Customer [owner]: Has an address and a phone number.
+    Order [owner]: One purchase, paid once.
+      Parcel
+nest Where is it?
+  Warehouse [place]: Open day and night.
+    Aisle [place]: One picker walks it.
+      Shelf [place]: Holds 40 parcels at most.
+        Parcel
+
+Parcel [end]: One box with one label.
+  Leaves the shelf: when the carrier comes
+  Leaves the order: never
+```
+
+- **A block under a block sits inside it.**
+- **A name that stands in two chains is one block.** Its own line, with no indent, holds its sentence and its rows. It
+  is drawn once, where the chains meet.
+
+**This arrangement has no placement rule yet.** What is not known:
+
+- How two chains are drawn around one block. The hand figure closed in from the left and from the right.
+- What to do with three chains, or with two blocks that both sit in two chains.
+- How much text a box can hold before the boxes inside it have no room.
+- Whether one chain alone is a figure, or a `treeView-beta` or a `mindmap`.
+
+A rule is found and written here before this arrangement is built, or this section says what an author has to give.
 
 ## How it is drawn
 
-These are the rules a build draws by. Each reads what the source says and nothing else.
+These are the rules a build draws by. Each reads what the source says and nothing else. Rules 1 to 5 are the path's.
 
 1. **The path first.** It is straight, in the middle, and heavier than every other line.
-2. **Two columns beside it.** A node off the path is in the rank of the path node it is joined to. Nodes whose lines
-   join stand in one column, and the columns are kept even.
+2. **Two columns beside it.** A side block stands as near as it can to the height of the path block it is joined to.
 3. **Every line is level or upright**, as DeathRattleDazzle draws them.
 4. **A label is beside its line**, at the end where the edge starts, in the colour of its kind.
-5. **One line into a node for each kind**, with a dot where a line joins another.
+5. **Joined edges are one line**, with a dot where each joins it.
 6. **Colour only with meaning.** A fill says a role, a line's colour says a kind, and nothing else is coloured.
-7. **Three weights.** Path nodes and the path's line are strongest, side nodes and their lines come next, and the
+7. **Three weights.** The path or what stands in its place is strongest, side blocks and their lines come next, and the
    legend, notes and sources are lightest.
-8. **Names in one face, sentences in another.** A name is drawn in the look's monospaced face, because a name in an
-   explaining figure is most often an identifier. `names: plain` in the body draws it in the text face.
-9. **Boxes of a column have one width**, and every box and line is on a grid of 4.
-10. **Text at a contrast of at least 4.5 to 1**, as every look of STM's own gives.
-
-Rule 2 is the least certain. The reference's columns were chosen by hand, and [The layout](#the-layout) says what has
-to be found out before the rule is fixed.
+8. **Boxes of a column have one width**, and every box and line is on a grid of 4.
+9. **Nothing covers anything.** No text stands on a line, a box or another text, and nothing is cut at the canvas.
+10. **Text at a contrast of at least 4.5 to 1**, as every look of STM's own gives, and no meaning told by hue alone.
 
 ## Problems
 
 A problem has a line, a column, a code and a message that says what to write, as a mockup's problems do.
 
 ```text
-pr.figure:9:5: error UnknownRole: 'working' is not a role. The roles are work, wait, decision, end and point.
-pr.figure:9:5: error MarkWithoutWords: The mark 'runner' has no words. Add 'runner: <what it says>' under legend.
-pr.figure:27:7: error UnknownNode: The edge 'queued -> conflict' names no node 'conflict'. Did you mean 'conflicted'?
-pr.figure:14:5: warning NoSentence: The node 'queued' has no sentence. Say in one sentence what happens here.
-pr.figure:31:7: warning LongLabel: The text of 'review -> changes-requested' has 9 words. An edge's text is 4 or fewer.
+pr.figure:4:13: error UnknownTone: 'purple' is not a tone. The tones are plain, active, ask, good, muted, other and fail.
+pr.figure:12:11: error UnknownRole: 'wrok' is neither a role nor a mark of this figure. Did you mean 'work'?
+pr.figure:6:6: error MarkWithoutWords: The mark 'runner' has no words. Write 'mark runner: <what it says>'.
+pr.figure:26:18: error UnknownBlock: The edge 'queued -> conflict' names no block 'conflict'. Did you mean 'conflicted'?
+pr.figure:16:3: warning NoSentence: The block 'queued' has no sentence. Say in one sentence what happens here.
+pr.figure:25:32: warning LongLabel: The text of 'review -> changes-requested' has 12 words. An edge's text is 8 or fewer.
 ```
 
-- **Errors** refuse the render: YAML the reader refuses, an unknown key, role or kind, a mark without words, an id
-  used twice, an edge or a path that names no node, and a path that visits a node twice.
-- **Warnings** come with the picture: `NoSentence`, `LongText`, `LongLabel`, `Unreached` for a node no edge reaches,
-  `UnusedLegend` for words of a role, mark or kind the figure does not use, `NoPath` for a figure of more than six
-  nodes without a `path`, and `Crowded` for a figure of more than 24 nodes, which says to split it.
+- **Errors** refuse the render: an unknown word at the start of a line, an unknown role, tone or kind, a mark without
+  words, a name used twice, an edge that names no block, a path that visits a block twice, a row of `table:` with the
+  wrong number of cells, and a source with no arrangement or with two.
+- **Warnings** come with the picture: `NoSentence`, `LongText` for a sentence of more than three lines, `LongLabel`,
+  `Unreached` for a block no edge reaches, and `UnusedWords` for a role, a kind or a mark the figure does not use.
 - **Limits** are `ResourceLimits`', as for every type.
 
-`NoSentence` is what makes a figure hold more than a flowchart. An agent that writes a bare graph is told, node by
-node, what a reader would ask.
+`NoSentence` is what makes a figure hold more than a flowchart. An agent that writes a bare graph is told, block by
+block, what a reader would ask. A stage of a track, a span and an end whose name says enough do not get it.
 
 ## What an agent is given
 
@@ -338,7 +713,7 @@ An agent has not seen this language where it learned to write, as `mockup`'s des
 from STM, in the three forms a mockup has:
 
 - **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by
-  a test. It gives the keys, the roles, the kinds, the forms of a node and an edge, and one worked example.
+  a test. It gives the lines, the tones, the forms of a block and an edge, and one worked example.
 - **Problems that say what to write**, `stm figure --check`, in the form above, with `--json`.
 - **A skill**, `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md`, beside the animation's. It says how to
   write a figure and, first, when.
@@ -350,14 +725,14 @@ piece instead of mermaid.js?" An agent writes Mermaid for three reasons, and eac
 
 | Why an agent writes Mermaid | What changes it | Whose part |
 |---|---|---|
-| The host's prompt names the `mermaid` fence as the way to show a diagram | The prompt names the `figure` fence beside it, with one sentence that says when: to explain how something works, such as a life cycle, a pipeline or a procedure. Mermaid stays for a sequence, an ER diagram, a gantt chart and a graph with no main path | The host's |
-| A fence costs no tool call, and a hand-drawn SVG costs a long run | A figure is a fence too. The host draws a `figure` fence as it draws a `mermaid` one, and decision 9 draws a figure in a `mermaid` fence | The host's and STM's |
+| The host's prompt names the `mermaid` fence as the way to show a diagram | The prompt names the `figure` fence beside it, with one sentence that says when: to explain how something works, such as a life cycle, a set of choices or what holds what up. Mermaid stays for what [its table](enhanced-diagrams.md#which-one-to-write) gives it | The host's |
+| A fence costs no tool call, and a hand-drawn SVG costs a long run | A figure is a fence too. The host draws a `figure` fence as it draws a `mermaid` one, and decision 10 draws a figure in a `mermaid` fence | The host's and STM's |
 | It has seen Mermaid and not this language | The reference, the check and the skill of [What an agent is given](#what-an-agent-is-given) | STM's |
 
 Two more parts are STM's:
 
-- **The skill's first section is when.** It lists the questions a figure answers and the ones Mermaid answers, so an
-  agent that loads it picks before it writes.
+- **The skill's first section is when.** It holds the table of
+  [enhanced-diagrams.md](enhanced-diagrams.md#which-one-to-write), so an agent that loads it picks before it writes.
 - **A flowchart that should have been a figure is told so.** [From a flowchart](#from-a-flowchart) gives the
   conversion, and `stm` can name it when a flowchart's labels hold a name, a colon and a sentence.
 
@@ -368,98 +743,108 @@ Whether an agent then writes a figure is measured, not assumed. [The trial](#the
 An agent writes a Mermaid flowchart by habit. `stm figure --from-flowchart flow.mmd` converts one into a figure it
 can finish, as `stm mockup --from-html` converts a prototype.
 
-- A label of a name, a colon and a sentence becomes the id and the sentence.
-- A `classDef` class becomes a role where its name is a role's, and a mark with the warning `MarkWithoutWords`
-  otherwise.
-- The longest chain of the graph becomes `path`.
+- The longest chain of the graph becomes `path:`, and an edge's text becomes the `>` line of its hop.
+- A label of a name, a colon and a sentence becomes a block's name and its sentence.
+- A `classDef` class becomes a `role` with the tone `plain`, because its colour says nothing a tone can be read from. A
+  class named `fail` or `error`, or one of the looks' `idle`, `active`, `done` and `blocked`, gets the tone that fits
+  its name.
 - A node that stands for "any state", with edges to ends alone, becomes `any`.
-- A dotted edge keeps the kind `flow`, and an edge into a node of the class `fail` or `error` becomes `fail`.
-- Every node the conversion gives no sentence gets `NoSentence`, which tells the agent what to add.
+- A dotted edge becomes an ordinary one, and an edge into a node of the class `fail` or `error` becomes `fail`.
+- A node off the path goes under `right:` when a failure leads to it, and under `left:` otherwise.
+- Every block the conversion gives no sentence gets `NoSentence`, which tells the agent what to add.
 
 ## The layout
 
-This is the part of the design with the most unknown. What DeathRattleDazzle does today, from
-[death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md):
+A path has a layout of the type's own. A spike of Dec 31, 2026 drew a figure of 21 states and one of 11 this way with no
+overlap. It was a script and is not in this repository.
 
-- It draws every edge level or upright, and gives each end a place of its own on its node's side.
-- `dread.joinTargets` joins the edges into one node that have one line style and no label, and `dread.trunk` does it
-  for the edges that leave one node.
-- `DreadOptions.KeepOrder` keeps the order of the nodes of a rank.
-- It does not read `LayoutGraph.SameRank`, and a `LayoutGraph` has no way to name a path.
+DeathRattleDazzle is not used for it. It has no way to name a path and hold it straight, a node's side follows from its
+order stage, only edges with no label join, and a stub or a panel is no part of a graph.
+[death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md) says what it draws.
 
-What a figure needs that it does not do:
+**Where the blocks stand:**
 
-| Need | Today |
-|---|---|
-| A named path held in one straight column | Nothing holds it. A chain is often straight, and no rule makes it so |
-| A node off the path in the rank of the path node it is joined to, on a chosen side | Ranks follow the edges, and the order stage chooses the side |
-| A joined line that carries a label, and joined edges that each keep a text at their start | Only edges with no label join |
-| A point drawn on a line, taking the room of a diamond and not of a box | A node is a box of its measured size |
-| A stub with a sentence, and panels placed in the room the graph leaves | Not part of a graph layout |
+- The path is one column of blocks of one width with a fixed step between them. A point is a diamond on its hop.
+- A side block wants the height of the path block it is joined to. An edge that comes from the path pulls ten times as
+  hard as one that only leads back. A block joined to no path block takes the wish of the block it is joined to.
+- The blocks of a side are sorted by their wish and packed with a least gap. Their tops are the ones nearest to the
+  wishes that never cross, which is an isotonic regression with those weights.
+- Blocks that no edge places, such as an end reached from `any`, go to the foot of their column with their sentence and
+  their stub. Short ones stand side by side.
 
-Two ways to get there, which a spike must choose between:
+**Where the lines run:**
 
-- **In DeathRattleDazzle.** A `LayoutGraph` gains a path and a side for a node, and the stages hold them. The figure
-  then gains every rule the engine has, and every graph type could name a path later. The engine's kept stages are
-  held to a reference of mermaid 13's `layered`, so each new rule needs a switch that is off for that reference.
-- **A layout of the type's own.** It places the path as a column and the side nodes in two columns by the rules of
-  [How it is drawn](#how-it-is-drawn), and it routes the lines between fixed boxes. It is small, and it is exactly
-  the rules. It needs lines routed between boxes it has placed. Whether the layout project's routing stages can route
-  between boxes they did not place is not known.
+- Two ends whose heights overlap are joined with one straight line. Other ends are spread along their side of the
+  block, ordered by where they lead.
+- Lines run in lanes between the path and a column. A join has one lane. Two lanes whose spans do not overlap share a
+  place.
+- A line between two blocks of one column runs outside it, or straight when they are neighbours.
+- A label stands at the start of its edge, where it covers no block, line or other label. The room between the path and
+  a column is as wide as its lanes and labels need.
+- The notes go in the room under the shorter side column, and under the picture when there is none.
 
-The spike draws the example and the two other [target figures](#target-figures) both ways as far as each goes, and
-counts the drawing faults of each with the research folder's faults. It changes no file of `src`.
+**For questions over outcomes** the spike drew one figure with no overlap. A row for each answer, a column for each
+outcome, and columns as wide as their widest text. The columns' order is the one whose lines cross the fewest columns.
+A column gets wider with each answer that joins it.
 
-Whichever is chosen is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as
-the layout project's engines are.
+The other arrangements have no layout that ran. Tracks and lanes follow from their stages and their clock.
+[A map](#a-map-with-a-route) and [nesting](#nesting) have no placement rule.
+
+Each layout is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as the layout
+project's engines are.
 
 ## The trial
 
 `mockup` had a trial: fresh agents wrote screens from the design, and what they wrote by habit changed the language,
-as its decision 26 records. A figure has two questions for one.
+as its decision 26 records. A figure has one for two questions.
 
-**Which syntax.** Each agent gets the reference, a check that reports problems, and a subject to explain from a
-short text. It gets no picture. Two syntaxes are tried, each with two models:
-
-- **YAML**, as [An example](#an-example) has it.
-- **Lines**, in a flowchart's hand: `checks[work, runner]: The required checks run on the head commit.` for a node
-  and `checks --> failing : check failed` for an edge, under headings for the path, the kinds and the notes.
-
-What is counted for each run: the problems of the first check by code, the checks until none is left, what the agent
-wrote that the language does not have, and whether the figure says what the text said.
+**What the language gets wrong.** Each agent gets the reference, a check that reports problems, and a subject to
+explain from a short text. It gets no picture. What is counted for each run: the problems of the first check by code,
+the checks until none is left, what the agent wrote that the language does not have, and whether the figure says what
+the text said.
 
 **Whether an agent writes one at all.** Each agent gets a host's prompt and a request such as "explain how a pull
 request gets merged here". One prompt names only the `mermaid` fence. The other names the `figure` fence too, with
 the one sentence of [How an agent comes to write one](#how-an-agent-comes-to-write-one). What is counted is what
-each agent writes: a figure, a flowchart, prose or a hand-drawn SVG.
+each agent writes: a figure, a flowchart, prose or a hand-drawn SVG. Some requests are for a Mermaid type, such as a
+database, so the count also shows a figure written where Mermaid was right.
 
 The trial needs a parser and a check, and no layout. Its agents do not see a drawing, as an agent in a host mostly
 does not.
 
 ## Target figures
 
-A language made from one figure may be that figure's template. Three targets hold it to more, each with a reference
-placed by hand before the layout is built:
+A language made from one figure may be that figure's template. So each arrangement is held to a target before it is
+built.
 
-1. **A life cycle** with a main path, returns and failures. [An example](#an-example) is its reference.
-2. **The parts of a system**, in groups, with one request's way through them as the path. It tests groups, and a
-   path that crosses them.
-3. **A procedure with choices**, a short path where each decision leaves to an end of its own. It tests many ends,
-   few returns and a legend of marks.
+1. **A small life cycle.** [An example](#an-example) is its source, and the picture there is its reference.
+2. **A large life cycle**, [figure/online-order.figure](figure/online-order.figure), with 20 states and no picture. It
+   has what the small one lacks:
 
-The research folder's rule holds here: "The best drawing of a case, whoever drew it, is the bar for that case." The
-references are that bar. With a reference as an entrant, its pick page could put a build's drawing beside one
-without saying which is which.
+   | What | Where in the source |
+   |---|---|
+   | One box for two states | `packed + labelled` |
+   | A line that splits | `picking -> restock, substitute` |
+   | A text on a joined line | `fail join -> support case: someone has to look` |
+   | An edge that leaves a joined line | `-> lost: not found in 10 days` |
+   | Two kinds of end | `kept [end]`, and `refunded` and `cancelled` with `[end, stopped]` |
+   | A row above the graph | `row: From a visit to an order` |
+   | A side column over several ranks | The blocks of `left:`, which go with `picking`, `carried` and `delivered` |
+   | A block of several rows | `support case` |
+
+3. **The examples of [The arrangements](#the-arrangements).** Each is small. The step that builds an arrangement adds a
+   target of a real size with a neutral subject.
+
+The research folder's rule holds here: "The best drawing of a case, whoever drew it, is the bar for that case." With
+a reference as an entrant, its pick page could put a build's drawing beside one without saying which is which.
 
 ## What stays out
 
 - **Colours, sizes, coordinates and routes in the source**, as decision 4 has it. A figure that needs one is a
   hand-drawn SVG, or the rule that drew it badly is fixed.
-- **Groups**, until the second target shows what they need.
-- **More than one path.**
-- **A second graph in one figure**, such as the hand figure's strip of five boxes above its main graph. It is two
-  figures, or a later design.
-- **Animation of its own.** The front matter's `animation:` block is every type's, and `walk` along `path` is the
+- **A second main path**, and two arrangements in one figure. `row:`, `strip`, `count` and `table:` are parts of their
+  arrangement and not a second one.
+- **Animation of its own.** The front matter's `animation:` block is every type's, and `walk` along `path:` is the
   preset that fits. Its targets are a later part.
 - **A figure in mermaid.js.** `mockup` has an npm package for `registerExternalDiagrams`, and a figure can follow it
   once it is built.
@@ -468,26 +853,25 @@ without saying which is which.
 
 ## Open questions
 
+Each arrangement has its own list above. These are about the whole type.
+
 1. **The name.** `figure` is also HTML's tag, which a mockup reads. Is there a better word for a picture that
    explains?
-2. **The roles.** Are `work`, `wait`, `decision`, `end` and `point` the right five for the second and third targets,
-   which are not life cycles?
-3. **The side of a node.** Can a rule choose it as well as a person does, or is `side` written most of the time?
-4. **A second path.** A system with a request's way and a reply's way has two. Is the second a path, or a kind?
-5. **The kind `act`.** The hand figure coloured a person's step apart from a failure. Does a second coloured kind
+2. **A second path.** A system with a request's way and a reply's way has two. A map has several routes. Does a path
+   need the same?
+3. **The kind `act`.** The hand figure coloured a person's step apart from a failure. Does a second coloured kind
    earn its legend entry?
-6. **Where the notes go** when the columns leave no room.
-7. **The look.** Does a figure draw in mermaid.js's look when a host names none, or in one of STM's own, since no
-   mermaid.js drawing of it exists to match?
+4. **The marks.** How many signs can a reader tell apart in a block's corner before a figure needs fewer marks?
+5. **Names in quotes.** A name such as `in stock` needs none, and `sign as read` does. Will an agent know which?
+6. **The parts of other arrangements.** Would a `row:` above lanes or a `table:` under questions be used?
 
 ## Sources
 
+- [docs/enhanced-diagrams.md](enhanced-diagrams.md), for the boundary, the shared words, the frame and the tones.
 - [docs/mockup.md](mockup.md), for a type of STM's own: its file, its decisions, its problems, what an agent is
   given, the conversion from HTML and its trial.
 - [docs/death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md), for what the layout draws, its settings and
   what it does not do.
-- `src/SplashTheMusical/Diagrams/ILayoutEngine.cs`, for what a `LayoutGraph` can say.
-- `src/SplashTheMusical.Layout/DeathRattleDazzle/DreadOptions.cs`, for `KeepOrder` and the other options.
 - [site/guide/looks.md](../site/guide/looks.md), for what every look gives and the classes `idle`, `active`, `done`
   and `blocked`.
 - [research/README.md](../research/README.md), for faults, metrics and the pick page.

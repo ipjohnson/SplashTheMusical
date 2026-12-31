@@ -1,0 +1,576 @@
+# Enhanced Mermaid diagrams
+
+Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
+None of it is built. It also says when to write a Mermaid type and when to write a [figure](figure.md), and it gives
+the words the two share. ipjohnson/SplashTheMusical#1132 tracks it.
+
+## Summary
+
+- **STM draws a Mermaid type in a layout that says more**, and it is the default. The types are the gantt chart, the
+  sequence diagram, the ER diagram, the XY chart, the user journey and the git graph.
+- **A comment adds a detail to the statement under it.** `%% @owner Ada` above a task says who does the task.
+  mermaid.js strips comments, so the source draws in every Mermaid host.
+- **A comment never adds a part to the picture.** A picture that needs a part Mermaid has no statement for is a
+  `figure`.
+- **A frame stands around the picture**: a title, a subtitle, a legend, notes, numbered marks, sources and what was
+  left out. A `figure` has the same frame and the same words.
+- **The source never names a colour.** A word has a meaning, and the look gives the meaning its colour.
+- **The way back is one word.** `Look = "mermaid"` or `%% @look mermaid` draws what mermaid.js draws.
+
+## Contents
+
+- [Which one to write](#which-one-to-write)
+- [The boundary](#the-boundary)
+- [The comments](#the-comments)
+- [The words of every type](#the-words-of-every-type)
+- [Each type's words](#each-types-words)
+- [The words shared with a figure](#the-words-shared-with-a-figure)
+- [The frame](#the-frame)
+- [The tones](#the-tones)
+- [The default and the way back](#the-default-and-the-way-back)
+- [What a plain source gets](#what-a-plain-source-gets)
+- [What was dropped, renamed and merged](#what-was-dropped-renamed-and-merged)
+- [Decisions](#decisions)
+- [Open questions](#open-questions)
+
+## Which one to write
+
+Find the question your reader asks. One subject can raise several, and each question has its own picture.
+
+| The reader asks | Subjects | Write |
+|---|---|---|
+| Who sends what to whom, in which order, how long did it take, and where did it fail? | A request that is sent again after a timeout. A declined payment that a second card saves. A login | `sequenceDiagram` with [comments](#sequence-diagram) |
+| Which case leads where? | What a shop does with a declined payment, by the bank's reason. Who gets a support ticket | `figure` with [`questions:`](figure.md#questions-over-outcomes) |
+| Which states does one thing pass through, what is the usual way, and what happens off it? | The life of a payment, an order or a pull request. The states of a request with its tries and its waits | `figure` with [`path:`](figure.md#a-path-with-blocks-beside-it) |
+| Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
+| What does a database hold, and how do its tables relate? | The tables of a shop. A new schema under review | `erDiagram` with [comments](#er-diagram) |
+| When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` with [comments](#gantt-chart) |
+| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock) |
+| How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages) |
+| Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once it has a placement rule. Until then `flowchart` |
+| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting), once it has a placement rule |
+| What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
+| What depends on what, with no usual way to point out? | The packages of a repository | `flowchart`. With too many edges to follow, `flowchart` with `%% @view matrix` |
+| How did a number change, and what caused it? | The response time of a year | `xychart-beta` with [comments](#xy-chart) |
+| How is a whole shared out? | What fills a disk | `treemap-beta` with `%% @view bars` to compare sizes, or `pie` |
+| How did a person feel at each step, and what would help? | A first week with a product | `journey` with [comments](#user-journey) |
+| What was each branch for, and which commits matter? | A release with a hotfix | `gitGraph` with [comments](#git-graph) |
+
+A subject that no row fits, such as a class model, is one of Mermaid's other types. Those take
+[the words of every type](#the-words-of-every-type). A screen is a [mockup](mockup.md).
+
+**Two pairs are easy to mix up:**
+
+- **A sequence or a figure for something that is retried.** Write a sequence for one run with its messages. Write a
+  figure for every state a request can be in.
+- **A gantt chart or lanes.** Rows of bars on one axis are a `gantt`. Write lanes when a bar in one row starts or
+  ends a bar in another, or when the picture has a second view on the same clock.
+
+## The boundary
+
+A comment describes or summarises something the Mermaid source already draws. It never adds a node, an edge or a bar.
+
+**The test:** delete the comments. What is left must still be a correct diagram of the subject. When it is not, the
+picture is a `figure`.
+
+| The author wants | Is it a comment? |
+|---|---|
+| To say that a task is 45% done | Yes. The bar is there, and the comment says how much of it is filled |
+| To say how long a task was planned to take | Yes. The outline is an earlier value of the same bar |
+| To gather four messages under the name "Charge the card" | Yes. The messages are there, and the name summarises them |
+| To show a message that was never written down as one | No. Write the message in Mermaid |
+| To show what a task waits for, when nothing in the source is that thing | No. Name it in `@wait` or `@note`, or draw lanes in a figure |
+| To show which node of a flowchart is on the main path | No. A main path and roles are a figure's |
+
+Two rules follow from it:
+
+- **What Mermaid can say is written in Mermaid.** A participant that is a database is
+  `participant D@{ "type": "database" }`, a finished task is `done`, and a commit's version is its `tag:`. No word
+  repeats one of these.
+- **Flowcharts and state diagrams take only [the words of every type](#the-words-of-every-type).** An author who needs
+  more for one of them has a figure.
+
+## The comments
+
+An annotation is a comment on a line of its own, above the statement it describes:
+
+```mermaid
+gantt
+    dateFormat YYYY-MM-DD
+    section Build
+    %% @owner Mei @progress 10%
+    %% @note The bank changed its message format.
+    Card payments :active, pay, 2027-01-18, 16d
+```
+
+The form of a line:
+
+- **It starts with `%%`**, then spaces or none, then `@` and a word. A word is lower-case letters.
+- **A word's value follows it after a space.** Three words, `@fail`, `@retry` and `@ok`, have no value.
+- **A short value ends at the next ` @` and a letter**, so one line may hold several words. The words with a short
+  value are `@look`, `@view`, `@owner`, `@progress`, `@planned`, `@asof`, `@took`, `@fail`, `@retry`, `@ok`, `@rows`
+  and `@date`.
+- **A text takes the rest of its line.** Every other word has a text, so `%% @note Ask @ada first` is one note. A text
+  stands last on its line, and it is one line however long it is.
+- **A value with a name and a text has a colon between them**, as `@target 500: Under half a second`. The colon is the
+  first one that a space or the end of the line follows. A figure's lines have the same form.
+- **A name that holds a comma or a colon with a space after it is in double quotes.** A text needs no quotes.
+
+STM reads only this form. A comment after a statement on the same line is not an annotation, and neither is a bare
+`%%` line. A directive, `%%{init: …}%%`, is Mermaid's own.
+
+### What a comment attaches to
+
+1. An annotation belongs to the next statement. Blank lines and other comments between them change nothing.
+2. An annotation above the type's keyword line belongs to the whole diagram. Front matter stays first in the file, as
+   mermaid.js needs it, so these annotations stand between the front matter and the keyword.
+3. Some words are always the whole diagram's, such as `@subtitle` and `@asof`. They belong to it wherever they stand,
+   and a write puts them above the keyword line.
+4. Where two statements share one line, the annotation belongs to the first.
+5. An annotation above a statement that opens a block, such as `loop`, belongs to the block.
+
+A write of the document, such as `stm format`, puts each annotation above the same statement, one word to a line where
+its value is a text. A plain comment is not an annotation, and this design does not change what a write does with it.
+
+### Problems
+
+A problem in an annotation is a warning. It never stops a render, and the rest of the diagram draws.
+
+```text
+plan.mmd:5:8: warning: A gantt chart has no word '@ownr'. Did you mean '@owner'? Its words are @owner, @progress, …
+plan.mmd:8:20: warning: '@progress' takes a percentage from 0% to 100%, and 'half' is none.
+plan.mmd:14:8: warning: '@note' has no statement under it.
+```
+
+| A warning says | When |
+|---|---|
+| The type has no such word | The word is unknown, or it is another type's |
+| The value cannot be read | A percentage, a duration, a date or a number is not one, or a value is missing |
+| Nothing stands under it | No statement follows |
+| The statement takes no such word | `@owner` stands above a `section`, for instance |
+| The word stands twice | A word that may be given once has two values. The last one counts |
+| The name is not in the source | `@group` names a table, or `@event` a category, that the source does not have |
+
+A comment that was never meant for STM may start with `@`, such as `%% @lanes`. It gets a warning, and the drawing
+does not change.
+
+## The words of every type
+
+Every Mermaid type takes these. The first six are always the whole diagram's.
+
+| Word | Value | It says | May repeat |
+|---|---|---|---|
+| `@title` | A text | The title of the picture | No |
+| `@subtitle` | A text | One sentence under the title: what it covers, or what to see in it | No |
+| `@source` | A text | What the picture was made from | Yes |
+| `@leftout` | A text | What the subject has and the picture does not show | Yes |
+| `@look` | A look's name | The look this diagram draws in, as [The default and the way back](#the-default-and-the-way-back) gives | No |
+| `@view` | `matrix` or `bars` | Another picture of the same source. `matrix` is a flowchart's and `bars` a treemap's | No |
+| `@note` | A text | Something a reader should know about the statement under it. Above the keyword line it is about the whole picture | Yes |
+
+```mermaid
+%% @title The bank's new format cost us six days
+%% @subtitle The card payments run over, and the opening moves with them.
+%% @source The team's plan of 27 January 2027
+%% @leftout The work of the design agency, which has a plan of its own.
+%% @note All dates are working days: weekends are left out of every length.
+gantt
+    dateFormat YYYY-MM-DD
+    excludes weekends
+    section Build
+    Card payments :active, pay, 2027-01-18, 16d
+```
+
+**The title.** Mermaid has a title of its own, in the front matter's `title` or in a type's `title` statement.
+Write that one first, because every host shows it. `@title` is for the enhanced drawing alone, when mermaid.js's
+drawing should stay as it is. When a source has both, the enhanced drawing shows `@title`.
+
+**A note's heading.** What stands before the first colon of a note is its heading, as in the note above. A note with no
+colon has none.
+
+## Each type's words
+
+Each example draws in mermaid.js as if its comments were not there.
+
+### Gantt chart
+
+| Word | Above | Value | It says |
+|---|---|---|---|
+| `@owner` | A task | A name, without an `@` | Who does the task |
+| `@progress` | A task | A percentage | How much of it is done, drawn as the filled part of its bar |
+| `@planned` | A task | A duration such as `10d`, or an end date in the chart's `dateFormat` | What was planned. The plan is an outline behind the bar, with the difference in words |
+| `@wait` | A task | A text: what it waits for | The task is a wait and no one works on it. Its bar is hatched |
+| `@asof` | The whole chart | A date in the chart's `dateFormat` | The day the chart tells the state of. It takes the place of today's line |
+
+```mermaid
+%% @subtitle The card payments are 6 days over their plan, and the opening moves with them.
+%% @asof 2027-01-27
+gantt
+    title The shop opens online
+    dateFormat YYYY-MM-DD
+    section Design
+    %% @owner Ada
+    Pages and texts :done, pages, 2027-01-04, 8d
+    section Build
+    %% @owner Raj
+    Orders :done, orders, 2027-01-11, 7d
+    %% @owner Mei @progress 45% @planned 10d
+    %% @note The bank changed its message format.
+    Card payments :active, crit, pay, after orders, 16d
+    %% @wait The bank tests our messages.
+    Approval :crit, bank, after pay, 5d
+    section Open
+    %% @planned 2027-02-02
+    Shop is open :milestone, open, after bank, 0d
+```
+
+A task with `@wait` is still a task of the source. A wait that no task stands for is no comment's to add.
+
+### Sequence diagram
+
+| Word | Above | Value | It says |
+|---|---|---|---|
+| `@about` | A `participant` or an `actor` | A text | What the participant is, on its card |
+| `@phase` | A message or a block | A text | A phase starts here. It runs to the next `@phase` or to the end |
+| `@took` | A message | A number with `ms`, `s`, `min`, `h` or `d` | How long it took |
+| `@wait` | A message | A text: what the sender waited for | The sender waited before it sent this. The wait is a hatched stretch above the message |
+| `@fail` | A message | None | The message says that something failed |
+| `@retry` | A message | None | The message tries again what failed |
+| `@ok` | A message | None | The message says that it worked |
+
+```mermaid
+%% @subtitle The shop tries a second card, so the customer never sees the decline.
+sequenceDiagram
+    title A declined card still ends in a sale
+    participant W as Web page
+    %% @about Takes orders and keeps their state.
+    participant S as Shop
+    %% @about Another company's service.
+    participant B as Bank
+    %% @phase Place the order
+    %% @took 24 ms
+    W->>S: Order the basket
+    %% @phase Charge the card
+    %% @took 31 ms
+    S->>B: Charge the first card
+    %% @took 310 ms @fail
+    %% @note One decline in nine is saved by the second card.
+    B-->>S: Declined
+    %% @retry @took 29 ms
+    %% @wait 2 s, so the bank is not flooded
+    S->>B: Charge the second card
+    %% @took 742 ms @ok
+    B-->>S: Paid
+    %% @phase Answer the customer
+    %% @took 26 ms
+    S-->>W: The order is placed
+```
+
+- **A phase's total time** is drawn when every message of the phase has a `@took` and none of them stands in a `par`
+  block. In any other case a sum would be wrong, so none is drawn.
+- **A phase starts outside every block.** A `@phase` inside a `loop` or an `alt` is a warning.
+- **`@retry` may stand with `@fail` or `@ok`.** `@fail` and `@ok` do not stand together.
+
+### ER diagram
+
+| Word | Above | Value | It says |
+|---|---|---|---|
+| `@about` | A table | A text | What one row of the table is |
+| `@rows` | A table | A number, drawn as written, such as `8.4M` | How many rows it holds |
+| `@mark` | A table or a column | One name or several with commas | The table or column has this mark, such as `personal` |
+| `@values` | A column | Values with commas | The values the column may have |
+| `@group` | The whole diagram | A name, a colon and the names of its tables | These tables belong together |
+
+```mermaid
+%% @subtitle An order copies its prices, so a new price never changes an old order.
+%% @group People: CUSTOMER
+%% @group Sales: ORDER, ORDER_LINE
+%% @group Goods: PRODUCT
+%% @mark personal: Erased when the customer asks for it
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_LINE : holds
+    PRODUCT ||--o{ ORDER_LINE : "is sold in"
+    %% @about A person who has bought something.
+    %% @rows 1.2M
+    CUSTOMER {
+        int id PK
+        %% @mark personal
+        string email UK
+        string country
+    }
+    %% @about One purchase.
+    %% @rows 8.4M
+    ORDER {
+        int id PK
+        int customer_id FK
+        %% @values placed, paid, sent, returned
+        string status
+    }
+    ORDER_LINE {
+        int order_id FK
+        int product_id FK
+        %% @note In cents, copied from the product on the day of the order.
+        int price
+    }
+    PRODUCT {
+        int id PK
+        int price "in cents, today"
+    }
+```
+
+`@mark` above the keyword line, with a colon, gives a mark its words for the legend. A mark in a column's row is drawn
+by its name, so it needs no words. The words are the same as a figure's `mark` line.
+
+### XY chart
+
+| Word | Belongs to | Value | It says |
+|---|---|---|---|
+| `@target` | The whole chart | A number of the value axis, a colon and a text | The value to reach or to stay under |
+| `@event` | The whole chart | A category or a number of the other axis, a colon and a text | Something happened here |
+| `@callout` | The `line` or `bar` under it | `max`, `min`, `first`, `last` or a category, with a colon and a text or without | This value matters. It is drawn with its number, and with the text when there is one |
+
+```mermaid
+%% @subtitle The fraud check slowed the checkout, and a queue brought it back under its target.
+%% @target 500: Under half a second
+%% @event Apr: The fraud check starts
+%% @event Jul: The fraud check moves to a queue
+xychart-beta
+    title "Time to check out, in ms"
+    x-axis [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep]
+    y-axis "ms" 0 --> 900
+    %% @callout max: Every order waited for the check
+    %% @callout last
+    line [420, 450, 480, 610, 790, 840, 520, 410, 380]
+```
+
+Each may be given several times. A category that holds a comma or a colon is quoted, as in the chart itself.
+
+### User journey
+
+| Word | Above | Value | It says |
+|---|---|---|---|
+| `@quote` | A task | A text, without quotation marks | What the person said |
+| `@fix` | A task | A text | What would make the step better |
+| `@lane` | A task | A name, a colon and a text | The task's cell in a lane under the curve, such as where it happens |
+
+```mermaid
+%% @subtitle The first bill sells the product. The email check nearly loses the customer.
+journey
+    title The first hour with a billing app
+    section Find it
+        %% @quote Looks simpler than what I use.
+        %% @lane Where: App store
+        Read the reviews: 4: Dana
+    section Start
+        %% @quote Where is the email? It took 11 minutes.
+        %% @fix Let people in first and check the address later.
+        %% @lane Where: Mail
+        Check the email: 1: Dana, Support
+        %% @lane Where: App
+        Send the first bill: 5: Dana
+```
+
+A lane has one cell for each task, and a task with no `@lane` of that name leaves its cell empty. Lanes with several
+names stand under each other in the order the source names them.
+
+### Git graph
+
+| Word | Above | Value | It says |
+|---|---|---|---|
+| `@about` | A `branch` | A text | What the branch is for. Above the keyword line it is about the main branch, which no statement makes |
+| `@date` | A `commit`, a `merge` or a `cherry-pick` | `YYYY-MM-DD`, with `HH:mm` or without | When it was made |
+
+```mermaid
+%% @subtitle The login fault was fixed from the released version, not from the work in progress.
+%% @about What customers run
+gitGraph
+    %% @date 2027-02-01
+    commit id: "Release 1" tag: "v1.0"
+    %% @about New search, four weeks of work
+    branch search
+    commit id: "Search index"
+    checkout main
+    %% @about One fault that kept people out
+    branch fix-login
+    %% @date 2027-02-09
+    %% @note Reported by nine customers in one morning.
+    commit id: "Accept long names"
+    checkout main
+    %% @date 2027-02-10
+    merge fix-login tag: "v1.0.1"
+    checkout search
+    commit id: "Search page"
+    checkout main
+    merge search tag: "v1.1"
+```
+
+## The words shared with a figure
+
+A word in both languages has one meaning and one drawing. This table is the list, and [figure.md](figure.md) holds to
+it.
+
+| Meaning | In a Mermaid comment | In a figure |
+|---|---|---|
+| **Title.** What the picture is about | Mermaid's own title, or `@title` | The text after `figure` |
+| **Subtitle.** One sentence under the title | `@subtitle` | `subtitle:` |
+| **Legend.** What the signs in the picture say. It is drawn from what the picture uses, so no word asks for it | None | None. A `role`, `kind` or `mark` line gives an entry its words |
+| **Note.** Something a reader should know, with a heading before a colon or without one | `@note` | A row of `notes:` for the whole picture, and `note:` under a block for the block |
+| **Named mark.** A sign the author names, which may stand in many places. Its words are in the legend | `@mark` | `mark`, and the name in brackets |
+| **Numbered mark.** A number STM puts where a note or a callout has no room. Its text stands under the picture | None. STM decides | None. STM decides |
+| **Callout.** A note that names its own place, such as `max` or a time | `@callout` | `callout` |
+| **Source.** What the picture was made from | `@source` | `source:` |
+| **Left out.** What the subject has and the picture does not show | `@leftout` | `leftout:` |
+| **About.** One sentence that says what a thing is | `@about` | The text after a block's name |
+| **Wait.** Nothing happens until something else does. It is hatched where it has a length | `@wait` | `[wait]` |
+| **Group.** Things that belong together, in a titled area | `@group` | A block of `map:` with blocks under it |
+| **Lane.** A named row across the picture, whose places line up with the rows above and below it | `@lane` | `lane` |
+| **Failure.** Something went wrong | `@fail` | `fail` before an edge |
+| **Look.** The look the picture draws in | `@look` | `%% @look`, the one annotation a figure takes |
+
+A mark is a sign whose words stand outside the picture. A named mark and a numbered mark are the two sorts of it.
+
+## The frame
+
+The frame is one piece of code that each enhanced type and `figure` calls with its measured picture. Every part is
+optional. With no part given, the frame adds nothing, and the canvas is the picture's own.
+
+From top to bottom:
+
+1. **The title**, at the top left.
+2. **The subtitle**, under it. It wraps to the picture's width.
+3. **The legend**, in a row that wraps. It has an entry for each sign the picture uses and no other: a role, a kind, a
+   named mark, a wait, a progress, a plan. An entry is drawn as the picture draws the thing, so a wait's entry is a
+   hatched box and a failure's is a line. STM has words for the signs it knows, such as "Planned". The author's words
+   take their place where the source gives them.
+4. **The picture.**
+5. **The numbered marks' texts and the notes of the whole picture**, in one to three columns. A type may give the notes
+   a free room inside the picture instead.
+6. **The sources line**, which starts with "Source".
+7. **The left-out line**, which starts with "Left out".
+
+A note about a statement stands beside what the statement draws. When there is no room for it, a numbered mark stands
+there instead, and its text goes to part 5. The numbers follow the reading order of the picture. The author writes no
+number.
+
+A narrow picture widens to a least width, so the title stays readable. Text wraps and is never cut.
+
+## The tones
+
+A tone is a meaning a look gives a fill, an outline, a text colour and a sign. The set is closed. A source that names a
+colour, such as `purple` or `#2563EB`, gets a problem that lists the tones.
+
+| Tone | It says | An example of its sign |
+|---|---|---|
+| `plain` | Nothing to point out | None |
+| `active` | Something works here | A play badge |
+| `ask` | It needs a person | A question mark |
+| `good` | It ended well, or it passed | A tick |
+| `muted` | It is over, off or in the background | A bar |
+| `other` | A second kind of work, apart from `active` | A ring |
+| `fail` | Something went wrong | A cross |
+
+- **A Mermaid comment never names a tone.** Its words have one: `@fail` draws in `fail`, `@retry` in `active` and
+  `@ok` in `good`.
+- **A figure names a tone only in a `role` or a `kind` line**, as `role decision = ask`.
+- **A tone is never told by its hue alone.** Its sign or its outline tells it too.
+- **A wait is a hatch and not a tone**, so a wait can stand in any of them.
+- **The series of a chart** take colours the look orders. A source does not choose them.
+
+Which sign and which colours a look gives is the look's choice, held to a contrast of 4.5 to 1 for text and 3 to 1 for
+a line. `fail` and `ask` are never two shades of one hue.
+
+## The default and the way back
+
+The owner asked on Dec 31, 2026: "why don't we always do this as the default and people can opt back to mermaid?"
+
+- **The look `stm`** is the look of a host that names none. It starts equal to the look `mermaid`: the same config,
+  theme and stylesheet.
+- **An option of `LookOptions`** holds the diagram types that draw in the enhanced layout. It is empty in
+  `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm` and every look of `StmLook.All` hold the
+  types that are finished.
+- **A type turns on by itself.** Its last step adds it to the option, once every case of its corpus draws well.
+  Until then a comment of the type is read, checked and kept, and it is not drawn.
+- **A module reads the option and never the look's name**, as
+  [adding-a-diagram-type.md](adding-a-diagram-type.md) says.
+
+The ways back to mermaid.js's drawing:
+
+| Who | How | What changes |
+|---|---|---|
+| A host | `Look = "mermaid"` in `MermaidOptions` or in a render's options | Every diagram |
+| A person at a shell | `stm render --look mermaid` | One render |
+| An author | `%% @look mermaid` | One diagram, in every host that has not locked its look |
+
+`@look` takes the name of any look the host has. It names a whole design and not a colour. An author's `@look` wins
+over the host's look unless the host has locked it. A name that is no look of the host is a warning.
+
+In the look `mermaid`, only `@look` has an effect. The other annotations are read and kept and draw nothing, the
+frame's among them.
+
+The conformance levels, the fuzzing, the L4 rasters and the budgets name the look `mermaid`. They go on comparing STM
+with mermaid.js.
+
+## What a plain source gets
+
+A source with no annotation gets the enhanced layout too. It gets a better drawing and no content that it does not
+hold.
+
+| Type | From the source alone |
+|---|---|
+| Gantt chart | Names in a column at the left, bars at the right on one axis, weeks or months over the days, a line from a task to the one that waits for it, a sign for `crit` besides its colour, and a legend |
+| Sequence diagram | Participants as cards, rows of even height, and every text beside or over its own line |
+| ER diagram | Tables as cards, a sign for each key, and a relation that ends at its foreign key's row when the names show which one it is |
+| XY chart | Quiet grid lines, round steps on the axis, and a line's name at its end |
+| User journey | The scores as a curve over the sections |
+| Git graph | Branches as named rows, with commit labels that do not touch |
+
+- **Nothing is guessed.** STM draws no owner, no phase and no reason that the source does not state. A relation whose
+  column is not clear ends at the card.
+- **The legend is drawn when the picture uses a sign.** A chart of one series has none.
+- **A better layout can still read worse for one source.** A type is not turned on while a case of its corpus does,
+  unless the step that turns it on lists the case with its reason.
+
+## What was dropped, renamed and merged
+
+The words of the first drafts, for a reader who meets one in an older note:
+
+| Draft | Now | Why |
+|---|---|---|
+| `@card` | `@about`, and Mermaid's participant `type` | It held a technology and a kind. The kind is Mermaid's to say, and the rest is what the participant is |
+| `@doc` | `@note` | A column's remark is a note about the statement under it |
+| `@tag` | `@mark` | A figure names the same thing `mark` |
+| `@waiting` | `@wait` | A figure's word is `wait`, and a sequence has waits too |
+| `scope` in a figure | `subtitle` | One word for the sentence under the title |
+| `sources` in a figure | `source` | One word for what the picture was made from |
+| `left out` in a figure | `leftout` | One word in both |
+| `legend` in a figure | None | A `role`, `kind` or `mark` line gives the words, so a second place would only repeat them |
+| `kind job = purple` in a figure | `kind job = other` | A source names a tone and no colour |
+| `@lane Where \| A \| B` | `@lane Where: A` above each task | A list by position is wrong after one task is added |
+
+## Decisions
+
+The owner's decisions are quoted with the date. The others are this document's or the plan's, and evidence can change
+them.
+
+| # | Decision | Choice | Whose |
+|---|---|---|---|
+| 1 | Where the details live | In comments: "not only through styles/colors but through extra layout of information/blocks etc that can live in the comments" | The owner's, Dec 31, 2026 |
+| 2 | The default | The enhanced drawing, with a way back: "why don't we always do this as the default and people can opt back to mermaid?" | The owner's, Dec 31, 2026 |
+| 3 | The boundary | A comment never adds a node, an edge or a bar | The plan's |
+| 4 | The form | `%% @word value` on a line of its own above the statement | The plan's. mermaid.js strips such a line before it parses, and authors of diagrams in STM's corpus already write comments in this form |
+| 5 | A problem in an annotation | A warning, never an error | The plan's |
+| 6 | Several words on a line | A short value ends at the next ` @`, and a text takes the rest | This document's. A rule that ended a text at ` @` would cut a note that names a person |
+| 7 | What Mermaid can say | It is written in Mermaid, and no word repeats it. `@title` is the exception | This document's |
+| 8 | The words shared with a figure | One meaning and one drawing for each, in [one table](#the-words-shared-with-a-figure) | This document's |
+| 9 | Colours | A closed set of tones that the looks draw | The plan's |
+
+## Open questions
+
+1. **A comment for a person.** `%% @ada please check` gets a warning. Is that right, or should a word that is close to
+   no known one stay silent?
+2. **The other Mermaid types.** Nothing draws the frame's words of a flowchart, a state diagram or another type that has
+   no enhanced layout. The frame could stand around mermaid.js's own drawing of them.
+3. **A phase and a block.** Is a phase that starts inside an `alt` ever what an author means?
+4. **`@took` in a `par` block.** Is the longest branch the phase's time, or is no total better?
+5. **An owner of several tasks.** Does a gantt chart need a view by owner, or is the name beside each task enough?

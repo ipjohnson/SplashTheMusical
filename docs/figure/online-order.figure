@@ -1,0 +1,81 @@
+figure Life cycle of an online order
+subtitle: A shop that sends parcels with one carrier and takes goods back for 30 days.
+
+role work = active: someone works on the order
+role decision = ask: waits on a person
+role stopped = muted: ended with the money back or without a payment
+role end: ended as the customer wanted
+mark stock: Holds the goods in stock
+point: a rule decides
+
+row: From a visit to an order
+  Visit: Looks at the goods. Nothing is reserved.
+  Basket: Keeps a choice for 14 days.
+  Checkout: Asks for an address and a card.
+  Order: The part this figure follows.
+  note: A visitor may leave at each of the first three. There is no order then, and nothing to cancel.
+
+path: An order, state by state
+  placed: The shop has the order and asks the bank for the money.
+  > the bank answers > (payment check)
+  paid [stock]: The goods are reserved for this order.
+  > a picker is free
+  picking [work, stock]: Someone fetches the goods from the shelves.
+  > all goods are found
+  packed + labelled [stock]: The parcel is closed and has the carrier's number on it.
+  > the carrier's daily round
+  handed over: The carrier has the parcel. The shop can no longer change it.
+  > first scan
+  on the road: It goes from depot to depot, with a scan at each.
+  > at the last depot > (address check)
+  carried [work]: A driver has it in the van.
+  > the customer signs
+  delivered: The customer may send it back for 30 days.
+  > 30 days pass
+  kept [end]: The order is over.
+
+left:
+  restock [stock]: Waits for the next delivery to the shop, for 5 days at most.
+  substitute [decision, stock]: The customer is asked whether a similar product will do.
+  second try: The driver comes again on the next working day.
+  parcel shop [decision]: The parcel lies there for 7 days, and the customer fetches it.
+
+  picking -> restock, substitute: goods are missing
+  restock, substitute -> picking: the goods are there, or the customer agrees
+  carried <-> second try: no one is home
+  fail (address check) -> parcel shop: no such door
+  second try -> parcel shop: no one again
+  parcel shop -> delivered: fetched
+
+right:
+  payment problem [decision]: The page asks for another card and keeps the basket for an hour.
+  support case [decision]: Someone at the shop decides what happens to the parcel.
+    Comes from: a parcel that is late, lost or damaged
+    Leaves to: a second parcel from the shelves, or the money back
+    Takes: one working day for most, and 10 days when the carrier searches
+    note: The customer gets one name to write to until the case is closed.
+  lost: The carrier has stopped searching and pays the shop.
+  returning [work]: The goods are on their way back and are checked when they arrive.
+  refunded [end, stopped]: The customer has the money back.
+  cancelled [end, stopped]: No goods were sent.
+
+  fail (payment check) -> payment problem: declined
+  act payment problem -> (payment check): another card
+  fail join -> support case: someone has to look
+    handed over: not scanned for 2 days
+    on the road: not scanned for 5 days
+    carried: damaged
+    -> lost: not found in 10 days
+  act support case -> picking: send it again
+  delivered -> returning: sent back
+  lost, returning -> refunded: money back
+  act support case -> refunded: money back
+  placed, paid, picking, restock, substitute, payment problem -> cancelled: the customer cancels
+
+notes:
+  Why the goods are held so early: They are reserved when the money is there, and not when the order is placed. A declined card never empties a shelf.
+  The two checks: Each point reads a rule and takes no time. A person sees an order only when a rule says no.
+  A cancel after the parcel is handed over is a return.
+
+source: The shop's terms of sale, and the carrier's list of scan codes. Both are made up for this figure.
+leftout: An order in several parcels. Each parcel would have the states from picking on for itself.
