@@ -562,8 +562,18 @@ internal sealed class C4DbItem
 /// A value of the db: a string, a number, the one-entry object the grammar makes of a named argument, or one of these
 /// inside <c>{ text }</c>. Objects are the same only when they are one object, as JavaScript's <c>===</c> compares them.
 /// </summary>
-internal readonly record struct C4Value(string? Str, C4Argument? Argument, double Num, bool IsNumber, bool Wrapped)
+internal readonly struct C4Value(string? str, C4Argument? argument, double num, bool isNumber, bool wrapped)
 {
+	public string? Str { get; } = str;
+
+	public C4Argument? Argument { get; } = argument;
+
+	public double Num { get; } = num;
+
+	public bool IsNumber { get; } = isNumber;
+
+	public bool Wrapped { get; init; } = wrapped;
+
 	public static C4Value String(string text) => new(text, null, 0, false, false);
 
 	public static C4Value Number(double number) => new(null, null, number, true, false);

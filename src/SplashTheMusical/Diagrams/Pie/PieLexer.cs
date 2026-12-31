@@ -19,7 +19,14 @@ internal enum PieTokenKind : byte
 	End,
 }
 
-internal readonly record struct PieToken(PieTokenKind Kind, int Start, int Length);
+internal readonly struct PieToken(PieTokenKind kind, int start, int length)
+{
+	public PieTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>pie.langium</c> at mermaid 12.3.0. Its tokens are the grammar's keywords, longest

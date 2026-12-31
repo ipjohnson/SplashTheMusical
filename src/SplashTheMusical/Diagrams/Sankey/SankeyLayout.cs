@@ -24,35 +24,93 @@ public sealed class SankeyLayout : DiagramLayout
 }
 
 /// <summary>A <c>g.node</c> and its <c>rect</c>, from d3-sankey's <c>x0</c>, <c>y0</c>, <c>x1</c> and <c>y1</c>.</summary>
-/// <param name="Id">The node's id in the db, which is the label's text.</param>
-/// <param name="ElementId">The group's <c>id</c>.</param>
-/// <param name="Fill">The rect's colour, or <c>null</c> when the configured colour is not a paint the writer accepts.</param>
-internal sealed record SankeyNodeDrawing(string Id, string ElementId, double X0, double Y0, double X1, double Y1, string? Fill);
+internal sealed class SankeyNodeDrawing(string id, string elementId, double x0, double y0, double x1, double y1, string? fill)
+{
+	/// <summary>The node's id in the db, which is the label's text.</summary>
+	public string Id { get; } = id;
+
+	/// <summary>The group's <c>id</c>.</summary>
+	public string ElementId { get; } = elementId;
+
+	public double X0 { get; } = x0;
+
+	public double Y0 { get; } = y0;
+
+	public double X1 { get; } = x1;
+
+	public double Y1 { get; } = y1;
+
+	/// <summary>The rect's colour, or <c>null</c> when the configured colour is not a paint the writer accepts.</summary>
+	public string? Fill { get; } = fill;
+}
 
 /// <summary>A label's <c>text</c>: its content, its <c>x</c> and <c>y</c> before the <c>dy</c>, its anchor and the box Chromium gives it.</summary>
-internal sealed record SankeyLabelDrawing(string Text, double X, double Y, bool AnchorEnd, SankeyBox Box);
+internal sealed class SankeyLabelDrawing(string text, double x, double y, bool anchorEnd, SankeyBox box)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public bool AnchorEnd { get; } = anchorEnd;
+
+	public SankeyBox Box { get; } = box;
+}
 
 /// <summary>A <c>g.link</c>: the gradient when <c>linkColor</c> is <c>gradient</c>, and the path.</summary>
-/// <param name="GradientId">The <c>linearGradient</c>'s <c>id</c>, or <c>null</c> when the link has none.</param>
-/// <param name="GradientX1">The gradient's <c>x1</c>, the source's right side.</param>
-/// <param name="GradientX2">The gradient's <c>x2</c>, the target's left side.</param>
-/// <param name="StartColor">The first stop's colour, or <c>null</c> when it is not a paint the writer accepts.</param>
-/// <param name="EndColor">The last stop's colour, or <c>null</c> when it is not a paint the writer accepts.</param>
-/// <param name="Path">The <c>d</c> of <c>sankeyLinkHorizontal</c>.</param>
-/// <param name="Stroke">The path's <c>stroke</c>, or <c>null</c> when it is not a paint the writer accepts.</param>
-/// <param name="Box">The box of the path's geometry, without its stroke.</param>
-internal sealed record SankeyLinkDrawing(
-	string Source,
-	string Target,
-	string? GradientId,
-	double GradientX1,
-	double GradientX2,
-	string? StartColor,
-	string? EndColor,
-	string Path,
-	string? Stroke,
-	double StrokeWidth,
-	SankeyBox Box);
+internal sealed class SankeyLinkDrawing(
+	string source,
+	string target,
+	string? gradientId,
+	double gradientX1,
+	double gradientX2,
+	string? startColor,
+	string? endColor,
+	string path,
+	string? stroke,
+	double strokeWidth,
+	SankeyBox box)
+{
+	public string Source { get; } = source;
+
+	public string Target { get; } = target;
+
+	/// <summary>The <c>linearGradient</c>'s <c>id</c>, or <c>null</c> when the link has none.</summary>
+	public string? GradientId { get; } = gradientId;
+
+	/// <summary>The gradient's <c>x1</c>, the source's right side.</summary>
+	public double GradientX1 { get; } = gradientX1;
+
+	/// <summary>The gradient's <c>x2</c>, the target's left side.</summary>
+	public double GradientX2 { get; } = gradientX2;
+
+	/// <summary>The first stop's colour, or <c>null</c> when it is not a paint the writer accepts.</summary>
+	public string? StartColor { get; } = startColor;
+
+	/// <summary>The last stop's colour, or <c>null</c> when it is not a paint the writer accepts.</summary>
+	public string? EndColor { get; } = endColor;
+
+	/// <summary>The <c>d</c> of <c>sankeyLinkHorizontal</c>.</summary>
+	public string Path { get; } = path;
+
+	/// <summary>The path's <c>stroke</c>, or <c>null</c> when it is not a paint the writer accepts.</summary>
+	public string? Stroke { get; } = stroke;
+
+	public double StrokeWidth { get; } = strokeWidth;
+
+	/// <summary>The box of the path's geometry, without its stroke.</summary>
+	public SankeyBox Box { get; } = box;
+}
 
 /// <summary>A box in the viewBox's space.</summary>
-internal readonly record struct SankeyBox(double X, double Y, double Width, double Height);
+internal readonly struct SankeyBox(double x, double y, double width, double height)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+}

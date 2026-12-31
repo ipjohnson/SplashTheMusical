@@ -123,8 +123,16 @@ public sealed class ClassDefinition : ClassStatement
 /// <summary>
 /// The 1-based line and column in the source of a member's text, and the member's index in its class body's members.
 /// </summary>
-internal readonly record struct ClassMemberPosition(string Member, int Index, int Line, int Column)
+internal readonly struct ClassMemberPosition(string member, int index, int line, int column)
 {
+	public string Member { get; } = member;
+
+	public int Index { get; } = index;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+
 	/// <summary>The line and column of the member at <paramref name="index"/> in <paramref name="positions"/>, or 0 and 0.</summary>
 	public static (int Line, int Column) Of(List<ClassMemberPosition>? positions, int index)
 	{

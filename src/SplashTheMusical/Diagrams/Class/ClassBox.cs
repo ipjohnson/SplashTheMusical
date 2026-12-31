@@ -10,22 +10,44 @@ namespace SplashTheMusical.Diagrams.Class;
 /// What <c>classBox</c> draws for a class: its first annotation, its name, and its members and methods, each with the
 /// style of its classifier.
 /// </summary>
-/// <param name="Padding"><c>class.padding</c>, or 12.</param>
-/// <param name="HideEmptyMembersBox"><c>class.hideEmptyMembersBox</c>.</param>
-internal sealed record ClassBoxContent(
-	string? Annotation,
-	string Label,
-	IReadOnlyList<ClassBoxLine> Members,
-	IReadOnlyList<ClassBoxLine> Methods,
-	double Padding,
-	bool HideEmptyMembersBox,
-	bool UseGradient);
+internal sealed class ClassBoxContent(
+	string? annotation,
+	string label,
+	IReadOnlyList<ClassBoxLine> members,
+	IReadOnlyList<ClassBoxLine> methods,
+	double padding,
+	bool hideEmptyMembersBox,
+	bool useGradient)
+{
+	public string? Annotation { get; } = annotation;
+
+	public string Label { get; } = label;
+
+	public IReadOnlyList<ClassBoxLine> Members { get; } = members;
+
+	public IReadOnlyList<ClassBoxLine> Methods { get; } = methods;
+
+	/// <summary><c>class.padding</c>, or 12.</summary>
+	public double Padding { get; } = padding;
+
+	/// <summary><c>class.hideEmptyMembersBox</c>.</summary>
+	public bool HideEmptyMembersBox { get; } = hideEmptyMembersBox;
+
+	public bool UseGradient { get; } = useGradient;
+}
 
 /// <summary>
 /// A member or method line: its text, and whether its classifier makes it italic, as an abstract one is, or underlines
 /// it, as a static one is.
 /// </summary>
-internal readonly record struct ClassBoxLine(string Text, bool Italic, bool Underline = false);
+internal readonly struct ClassBoxLine(string text, bool italic, bool underline = false)
+{
+	public string Text { get; } = text;
+
+	public bool Italic { get; } = italic;
+
+	public bool Underline { get; } = underline;
+}
 
 /// <summary>
 /// <c>classBox</c> with <c>textHelper</c>: the annotation, the bold name and the members and methods, each through

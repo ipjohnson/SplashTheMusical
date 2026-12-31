@@ -78,12 +78,10 @@ internal static class KanbanLayoutStep
 				}
 
 				context.Checkpoint.Check();
-				var (card, boxTop, boxHeight) = Card(measure, item, width - (1.5 * Padding), linked, ref heights[j]);
-				var centre = y + (boxHeight / 2);
-				card = card with { X = x, Y = centre, Column = section.Id, Stack = boxHeight };
+				var (card, boxTop) = Card(measure, item, section.Id, x, y, width - (1.5 * Padding), linked, ref heights[j]);
 				cards.Add(card);
-				bounds.AddCard(card, boxTop + centre, boxHeight);
-				y = centre + (boxHeight / 2) + (Padding / 2);
+				bounds.AddCard(card, boxTop + card.Y, card.Stack);
+				y = card.Y + (card.Stack / 2) + (Padding / 2);
 			}
 
 			var rect = (X: x - (width / 2), Y: -width * 3 / 2);
@@ -117,13 +115,16 @@ internal static class KanbanLayoutStep
 	internal const double CardGap = Padding / 2;
 
 	/// <summary>
-	/// <c>kanbanItem</c>'s card, centred on 0, 0, and the top and height of its <c>getBBox</c>, which <c>draw</c> stacks
-	/// the cards by: the rect's, and more where a wrapped ticket or assignee reaches past it.
+	/// <c>kanbanItem</c>'s card, and the top of its <c>getBBox</c> above the card's centre. <c>draw</c> stacks the cards by
+	/// that box: the rect's, and more where a wrapped ticket or assignee reaches past it.
 	/// </summary>
+	/// <param name="column">The id of the card's column.</param>
+	/// <param name="centreX">The centre of the column.</param>
+	/// <param name="stackTop">Where the card's box starts in the column.</param>
 	/// <param name="width">The card's <c>width</c>, which its labels wrap at less 10.</param>
 	/// <param name="linked">Whether <c>kanban.ticketBaseUrl</c> is set, which puts a ticket in a link.</param>
 	/// <param name="drawnHeight">The height the card's object kept from an earlier draw, or 0, and then the height it keeps.</param>
-	private static (KanbanCardDrawing Card, double Top, double Height) Card(FlowchartMeasure measure, KanbanDataNode item, double width, bool linked, ref double drawnHeight)
+	private static (KanbanCardDrawing Card, double Top) Card(FlowchartMeasure measure, KanbanDataNode item, string column, double centreX, double stackTop, double width, bool linked, ref double drawnHeight)
 	{
 		var labelWidth = width - 10;
 		var title = measure.Text(item.Label, FlowchartLabelType.Markdown, labelWidth, measure.NodeHtmlLabels);
@@ -135,21 +136,13 @@ internal static class KanbanLayoutStep
 		var x = -width / 2;
 		var y = -totalHeight / 2;
 		var lineY = Math.Floor(CornerRadius / 2);
-		var card = new KanbanCardDrawing(
-			item.Id,
-			0,
-			0,
-			width,
-			totalHeight,
-			Placed(title, Padding - (width / 2), -heightAdjust - (title.Height / 2)),
-			Placed(ticket, Padding - (width / 2), -heightAdjust + (title.Height / 2)),
-			linked && item.Ticket is { Length: > 0 },
-			Placed(assigned, Padding + (width / 2) - assigned.Width - (2 * LabelPadding), -heightAdjust + (title.Height / 2)),
-			item.Priority is { Length: > 0 } priority ? new KanbanPriorityLine(x + 2, y + lineY, y + totalHeight - lineY, Stroke(priority)) : null);
+		var titleLabel = Placed(title, Padding - (width / 2), -heightAdjust - (title.Height / 2));
+		var ticketLabel = Placed(ticket, Padding - (width / 2), -heightAdjust + (title.Height / 2));
+		var assignedLabel = Placed(assigned, Padding + (width / 2) - assigned.Width - (2 * LabelPadding), -heightAdjust + (title.Height / 2));
 
 		var boxTop = y;
 		var boxBottom = y + totalHeight;
-		foreach (var label in (ReadOnlySpan<KanbanLabel>)[card.Title, card.Ticket, card.Assigned])
+		foreach (var label in (ReadOnlySpan<KanbanLabel>)[titleLabel, ticketLabel, assignedLabel])
 		{
 			if (label.Box.HasText)
 			{
@@ -158,7 +151,23 @@ internal static class KanbanLayoutStep
 			}
 		}
 
-		return (card, boxTop, boxBottom - boxTop);
+		var boxHeight = boxBottom - boxTop;
+		var card = new KanbanCardDrawing(
+			item.Id,
+			centreX,
+			stackTop + (boxHeight / 2),
+			width,
+			totalHeight,
+			titleLabel,
+			ticketLabel,
+			linked && item.Ticket is { Length: > 0 },
+			assignedLabel,
+			item.Priority is { Length: > 0 } priority ? new KanbanPriorityLine(x + 2, y + lineY, y + totalHeight - lineY, Stroke(priority)) : null)
+		{
+			Column = column,
+			Stack = boxHeight,
+		};
+		return (card, boxTop);
 	}
 
 	/// <summary>

@@ -7,7 +7,12 @@ using SplashTheMusical.Layout.Paths;
 namespace SplashTheMusical.Diagrams.Pie;
 
 /// <summary>An arc of d3's <c>pie</c>: the angles of one value, clockwise from twelve o'clock, in radians.</summary>
-internal readonly record struct PieAngles(double StartAngle, double EndAngle);
+internal readonly struct PieAngles(double startAngle, double endAngle)
+{
+	public double StartAngle { get; } = startAngle;
+
+	public double EndAngle { get; } = endAngle;
+}
 
 /// <summary>
 /// d3-shape's <c>pie</c> and <c>arc</c> as <c>pieRenderer.ts</c> calls them: <c>pie().value(d =&gt; d.value).sort(null)</c>,

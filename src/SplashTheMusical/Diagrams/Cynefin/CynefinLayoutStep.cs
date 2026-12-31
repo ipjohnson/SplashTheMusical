@@ -101,13 +101,13 @@ internal static class CynefinLayoutStep
 			for (var i = 0; i < shown; i++)
 			{
 				var label = block.Items[i];
-				items.Add(Badge(context.TextMeasurer, font, domain, Encoded(label), EntityCodes.Decode(label), box.Cx, startY + (i * (ItemHeight + 4)), fill, false) with { Owner = owners[domain][i].Id });
+				items.Add(Badge(context.TextMeasurer, font, domain, Encoded(label), EntityCodes.Decode(label), box.Cx, startY + (i * (ItemHeight + 4)), fill, false, owners[domain][i].Id));
 			}
 
 			if (overflowCount > 0)
 			{
 				var overflow = OverflowText(overflowCount);
-				items.Add(Badge(context.TextMeasurer, font, domain, overflow, overflow, box.Cx, startY + (shown * (ItemHeight + 4)), fill, true) with { Owner = CynefinAnimation.OverflowId });
+				items.Add(Badge(context.TextMeasurer, font, domain, overflow, overflow, box.Cx, startY + (shown * (ItemHeight + 4)), fill, true, CynefinAnimation.OverflowId));
 			}
 		}
 
@@ -266,13 +266,13 @@ internal static class CynefinLayoutStep
 	/// A badge: its text's <c>getBBox</c> width, or 7 pixels a character when that is 0, and 20 pixels, centred on
 	/// <paramref name="cx"/>.
 	/// </summary>
-	private static CynefinItemDrawing Badge(ITextMeasurer measurer, FontSpec font, CynefinDomain domain, string measured, string shown, double cx, double y, string? fill, bool overflow)
+	private static CynefinItemDrawing Badge(ITextMeasurer measurer, FontSpec font, CynefinDomain domain, string measured, string shown, double cx, double y, string? fill, bool overflow, string owner)
 	{
 		var collapsed = PieLayoutStep.Collapse(measured);
 		var bboxWidth = collapsed.Length == 0 ? 0 : (double)(float)measurer.Measure(collapsed, font).Width;
 		var measuredWidth = bboxWidth > 0 ? bboxWidth : measured.Length * 7;
 		var badgeWidth = measuredWidth + (ItemPaddingX * 2);
-		return new CynefinItemDrawing(domain, shown, cx - (badgeWidth / 2), y, badgeWidth, fill, overflow);
+		return new CynefinItemDrawing(domain, shown, cx - (badgeWidth / 2), y, badgeWidth, fill, overflow) { Owner = owner };
 	}
 
 	/// <summary>
