@@ -4,28 +4,59 @@ using SplashTheMusical.Rendering.Shapes;
 namespace SplashTheMusical.Animations;
 
 /// <summary>A card as the layout draws it: its centre and the height the column stacks it by.</summary>
-internal sealed record BoardCard(double X, double Y, double Height);
+internal sealed class BoardCard(double x, double y, double height)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Height { get; } = height;
+}
 
 /// <summary>
 /// A column as the layout draws it: its rect, where its first card's box starts, and where its count is drawn.
 /// </summary>
-/// <param name="Count">The centre of the pill of the column's count, at the right of its title.</param>
-internal sealed record BoardColumn(string Id, double X, double Y, double Width, double Height, double CardsTop, ShapePoint Count);
+internal sealed class BoardColumn(string id, double x, double y, double width, double height, double cardsTop, ShapePoint count)
+{
+	public string Id { get; } = id;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public double CardsTop { get; } = cardsTop;
+
+	/// <summary>The centre of the pill of the column's count, at the right of its title.</summary>
+	public ShapePoint Count { get; } = count;
+}
 
 /// <summary>
 /// A kanban board as its layout draws it: its columns in order, its cards by their element ids, the cards each column
 /// stacks in order, the gap between two cards, and the height a column has for the height of its stack.
 /// </summary>
-/// <param name="ViewBottom">The bottom of the layout's view box.</param>
-/// <param name="Padding">How far the view box reaches below the lowest column.</param>
-internal sealed record BoardGeometry(
-	IReadOnlyList<BoardColumn> Columns,
-	IReadOnlyDictionary<string, BoardCard> Cards,
-	IReadOnlyDictionary<string, IReadOnlyList<string>> Stacks,
-	double Gap,
-	Func<double, double> HeightOf,
-	double ViewBottom,
-	double Padding);
+internal sealed class BoardGeometry(IReadOnlyList<BoardColumn> columns, IReadOnlyDictionary<string, BoardCard> cards,
+	IReadOnlyDictionary<string, IReadOnlyList<string>> stacks, double gap, Func<double, double> heightOf, double viewBottom, double padding)
+{
+	public IReadOnlyList<BoardColumn> Columns { get; } = columns;
+
+	public IReadOnlyDictionary<string, BoardCard> Cards { get; } = cards;
+
+	public IReadOnlyDictionary<string, IReadOnlyList<string>> Stacks { get; } = stacks;
+
+	public double Gap { get; } = gap;
+
+	public Func<double, double> HeightOf { get; } = heightOf;
+
+	/// <summary>The bottom of the layout's view box.</summary>
+	public double ViewBottom { get; } = viewBottom;
+
+	/// <summary>How far the view box reaches below the lowest column.</summary>
+	public double Padding { get; } = padding;
+}
 
 /// <summary>
 /// The lowering of the <c>move</c> tracks after the layout, to what both players draw: a <c>translate</c> track on each

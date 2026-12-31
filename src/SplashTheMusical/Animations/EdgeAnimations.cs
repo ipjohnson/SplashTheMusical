@@ -7,21 +7,45 @@ namespace SplashTheMusical.Animations;
 /// An edge whose dashes mermaid.js's stylesheet moves: the dash pattern and offset its path has, the units a second the
 /// offset falls by, which is negative when the dashes run backwards, and the length of the stylesheet's animation.
 /// </summary>
-internal sealed record EdgeFlow(string Edge, IReadOnlyList<double> Pattern, double Offset, double Speed, TimeSpan Period);
+internal sealed class EdgeFlow(string edge, IReadOnlyList<double> pattern, double offset, double speed, TimeSpan period)
+{
+	public string Edge { get; } = edge;
 
-/// <summary>An edge of <c>step</c> <paramref name="Step"/>, whose dot mermaid.js runs along it in that step.</summary>
-internal sealed record EdgeStep(string Edge, int Step);
+	public IReadOnlyList<double> Pattern { get; } = pattern;
+
+	public double Offset { get; } = offset;
+
+	public double Speed { get; } = speed;
+
+	public TimeSpan Period { get; } = period;
+}
+
+/// <summary>An edge of <c>step</c> <see cref="Step"/>, whose dot mermaid.js runs along it in that step.</summary>
+internal sealed class EdgeStep(string edge, int step)
+{
+	public string Edge { get; } = edge;
+
+	public int Step { get; } = step;
+}
 
 /// <summary>
 /// mermaid.js's own animations of a diagram's edges, as basic actions read them: each edge whose dashes move is a
 /// <c>flow</c> for the whole cycle, and each step edge a <c>travel</c> in its step.
 /// </summary>
-/// <param name="Flows">The edges whose dashes move, in source order.</param>
-/// <param name="Steps">The step edges, in source order.</param>
-/// <param name="StepDuration">The time of one step, <c>flowchart.stepDuration</c>.</param>
-/// <param name="StepCount">The highest step of the diagram, which sets the length of mermaid.js's cycle of steps.</param>
-internal sealed record EdgeAnimations(IReadOnlyList<EdgeFlow> Flows, IReadOnlyList<EdgeStep> Steps, TimeSpan StepDuration, long StepCount)
+internal sealed class EdgeAnimations(IReadOnlyList<EdgeFlow> flows, IReadOnlyList<EdgeStep> steps, TimeSpan stepDuration, long stepCount)
 {
+	/// <summary>The edges whose dashes move, in source order.</summary>
+	public IReadOnlyList<EdgeFlow> Flows { get; } = flows;
+
+	/// <summary>The step edges, in source order.</summary>
+	public IReadOnlyList<EdgeStep> Steps { get; } = steps;
+
+	/// <summary>The time of one step, <c>flowchart.stepDuration</c>.</summary>
+	public TimeSpan StepDuration { get; } = stepDuration;
+
+	/// <summary>The highest step of the diagram, which sets the length of mermaid.js's cycle of steps.</summary>
+	public long StepCount { get; } = stepCount;
+
 	/// <summary>The width of a travel's highlight, as mermaid.js's <c>edge-step-highlight</c> draws it.</summary>
 	private const double HighlightWidth = 4;
 

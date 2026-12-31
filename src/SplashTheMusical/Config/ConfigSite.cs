@@ -84,7 +84,7 @@ internal sealed class ConfigSite
 	public bool SameAs(ConfigSite other) =>
 		ReferenceEquals(this, other)
 		|| (Hash == other.Hash && ReferenceEquals(Themes, other.Themes) && ReferenceEquals(LookRules, other.LookRules) && LookSheen == other.LookSheen
-			&& LookRoles == other.LookRoles && Equals(Options, other.Options));
+			&& RoleColors.Same(LookRoles, other.LookRoles) && Equals(Options, other.Options));
 }
 
 /// <summary>A hash of a <see cref="MermaidValue"/> by its whole contents, which equal values share.</summary>

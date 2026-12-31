@@ -407,7 +407,7 @@ internal sealed class AnimationStates
 			}
 		}
 
-		return line with { Changes = changes };
+		return new Timeline(line.Initial, changes);
 	}
 
 	/// <summary>The initial value of <paramref name="line"/> and the value of each change, in order.</summary>
@@ -440,8 +440,12 @@ internal sealed class AnimationStates
 	}
 
 	/// <summary>A value that holds from just after each change, and <see cref="Initial"/> before the first.</summary>
-	internal sealed record Timeline(AnimationValue Initial, List<(TimeSpan At, AnimationValue Value)> Changes)
+	internal sealed class Timeline(AnimationValue initial, List<(TimeSpan At, AnimationValue Value)> changes)
 	{
+		public AnimationValue Initial { get; } = initial;
+
+		public List<(TimeSpan At, AnimationValue Value)> Changes { get; } = changes;
+
 		public AnimationValue At(TimeSpan time)
 		{
 			var value = Initial;

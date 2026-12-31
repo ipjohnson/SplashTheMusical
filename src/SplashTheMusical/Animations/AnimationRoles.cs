@@ -7,10 +7,29 @@ namespace SplashTheMusical.Animations;
 /// The colours of a role: <see cref="Color"/> draws a ring, a link, a badge, a count and a filled slot, and
 /// <see cref="On"/> draws text and glyphs on it.
 /// </summary>
-internal readonly record struct RolePaint(string Color, string On);
+internal readonly struct RolePaint(string color, string on)
+{
+	public string Color { get; } = color;
+
+	public string On { get; } = on;
+}
 
 /// <summary>The base colours of the four roles a look gives, as <c>#rrggbb</c>.</summary>
-internal readonly record struct RoleColors(string Ok, string Fail, string Warn, string Info);
+internal readonly struct RoleColors(string ok, string fail, string warn, string info)
+{
+	public string Ok { get; } = ok;
+
+	public string Fail { get; } = fail;
+
+	public string Warn { get; } = warn;
+
+	public string Info { get; } = info;
+
+	/// <summary>Whether the two are both <c>null</c> or give the same colours.</summary>
+	public static bool Same(RoleColors? first, RoleColors? second) => first is { } a && second is { } b
+		? a.Ok == b.Ok && a.Fail == b.Fail && a.Warn == b.Warn && a.Info == b.Info
+		: first is null && second is null;
+}
 
 /// <summary>
 /// The colours the state actions draw in, from the theme and the look. Each role's colour is the look's colour of

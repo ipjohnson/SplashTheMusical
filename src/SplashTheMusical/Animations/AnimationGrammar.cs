@@ -8,7 +8,14 @@ namespace SplashTheMusical.Animations;
 /// A time of an animation block: <see cref="Offset"/> from the start of the cycle, or from the begin or end of the
 /// track <see cref="Track"/> names.
 /// </summary>
-internal readonly record struct AnimationTime(string? Track, bool End, TimeSpan Offset);
+internal readonly struct AnimationTime(string? track, bool end, TimeSpan offset)
+{
+	public string? Track { get; } = track;
+
+	public bool End { get; } = end;
+
+	public TimeSpan Offset { get; } = offset;
+}
 
 /// <summary>The grammar of an animation block's durations, times, eases and colours, read without a regex.</summary>
 internal static class AnimationGrammar

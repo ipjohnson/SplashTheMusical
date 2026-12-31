@@ -45,15 +45,30 @@ internal sealed record ScopeElement(
 /// An element no target names that plays its leader's tracks, as a pie's legend entry plays its slice's: it fades with
 /// the leader, and moves <see cref="AnimationFollowers.Nudge"/> towards the chart while the leader is moved out.
 /// </summary>
-internal sealed record ScopeFollower(AnimationElement Element, ScopeElement Leader);
+internal sealed class ScopeFollower(AnimationElement element, ScopeElement leader)
+{
+	public AnimationElement Element { get; } = element;
+
+	public ScopeElement Leader { get; } = leader;
+}
 
 /// <summary>
-/// One hop of a route: the links from <paramref name="From"/> to <paramref name="To"/>, or, as a
-/// <paramref name="Reply"/>, the links from <paramref name="To"/> to <paramref name="From"/> travelled backwards.
+/// One hop of a route: the links from <see cref="From"/> to <see cref="To"/>, or, as a
+/// <see cref="Reply"/>, the links from <see cref="To"/> to <see cref="From"/> travelled backwards.
 /// </summary>
-/// <param name="Text">The <c>|text|</c> the hop's links have, or <c>null</c> when the hop names every link.</param>
-internal sealed record ScopeHop(ScopeElement From, ScopeElement To, IReadOnlyList<ScopeElement> Links, bool Reply, string? Text)
+internal sealed class ScopeHop(ScopeElement from, ScopeElement to, IReadOnlyList<ScopeElement> links, bool reply, string? text)
 {
+	public ScopeElement From { get; } = from;
+
+	public ScopeElement To { get; } = to;
+
+	public IReadOnlyList<ScopeElement> Links { get; } = links;
+
+	public bool Reply { get; } = reply;
+
+	/// <summary>The <c>|text|</c> the hop's links have, or <c>null</c> when the hop names every link.</summary>
+	public string? Text { get; } = text;
+
 	/// <summary>
 	/// The target that names the hop's links in its direction: the id of its one link when it runs forwards, or the hop
 	/// with its ends' ids.
@@ -64,34 +79,60 @@ internal sealed record ScopeHop(ScopeElement From, ScopeElement To, IReadOnlyLis
 }
 
 /// <summary>How a problem's message names the elements of a type.</summary>
-/// <param name="End">What a route's name names, such as <c>node</c>.</param>
-/// <param name="Link">What a hop names, such as <c>edge</c>.</param>
-/// <param name="Kinds">Every kind a plain name names, such as <c>node, subgraph or edge</c>.</param>
-internal record ScopeWords(string End, string Link, string Kinds);
+internal class ScopeWords(string end, string link, string kinds)
+{
+	/// <summary>What a route's name names, such as <c>node</c>.</summary>
+	public string End { get; } = end;
+
+	/// <summary>What a hop names, such as <c>edge</c>.</summary>
+	public string Link { get; } = link;
+
+	/// <summary>Every kind a plain name names, such as <c>node, subgraph or edge</c>.</summary>
+	public string Kinds { get; } = kinds;
+}
 
 /// <summary>
 /// The words of a screen, a mockup, whose boxes a plain name names by id or text, with what a message and a step's label
 /// read of a box apart from its <see cref="ScopeElement"/>, by its element id, so no other type's elements are larger.
 /// </summary>
-/// <param name="Where">
-/// How a message points at each box the source gives no id, such as <c>the button at line 12</c>. A box that is not in it
-/// has its source's own id.
-/// </param>
-/// <param name="Captions">The text a step's label takes from a box whose label is blank, such as the first text inside it.</param>
-internal sealed record ScreenWords(IReadOnlyDictionary<string, string> Where, IReadOnlyDictionary<string, string> Captions)
-	: ScopeWords("element", "link", "element");
+internal sealed class ScreenWords(IReadOnlyDictionary<string, string> where, IReadOnlyDictionary<string, string> captions)
+	: ScopeWords("element", "link", "element")
+{
+	/// <summary>
+	/// How a message points at each box the source gives no id, such as <c>the button at line 12</c>. A box that is not in it
+	/// has its source's own id.
+	/// </summary>
+	public IReadOnlyDictionary<string, string> Where { get; } = where;
+
+	/// <summary>The text a step's label takes from a box whose label is blank, such as the first text inside it.</summary>
+	public IReadOnlyDictionary<string, string> Captions { get; } = captions;
+}
 
 /// <summary>
 /// A state of a screen with several: its name, the element of its canvas's own drawing, which a step's <c>state</c>
 /// fades in, and the scope a step in the state finds its targets in.
 /// </summary>
-internal sealed record ScreenState(string Name, ScopeElement Frame, AnimationScope Scope);
+internal sealed class ScreenState(string name, ScopeElement frame, AnimationScope scope)
+{
+	public string Name { get; } = name;
+
+	public ScopeElement Frame { get; } = frame;
+
+	public AnimationScope Scope { get; } = scope;
+}
 
 /// <summary>
 /// What <see cref="AnimationScope.Screens"/> builds a <see cref="ScreenState"/> from: the boxes the state draws, each with
 /// the id a target names it by as its <see cref="ScopeElement.SourceId"/>.
 /// </summary>
-internal sealed record ScreenStateDraft(string Name, ScopeElement Frame, IReadOnlyList<ScopeElement> Elements);
+internal sealed class ScreenStateDraft(string name, ScopeElement frame, IReadOnlyList<ScopeElement> elements)
+{
+	public string Name { get; } = name;
+
+	public ScopeElement Frame { get; } = frame;
+
+	public IReadOnlyList<ScopeElement> Elements { get; } = elements;
+}
 
 /// <summary>What a control of a screen is to a walk.</summary>
 internal enum ScreenControlKind
@@ -117,21 +158,30 @@ internal enum ScreenControlKind
 /// A control of a screen, which a walk can visit, in the order of the Tab key: its box, what it is, the text a field
 /// types or a select shows, <c>on</c> for a checked toggle, or <c>null</c> without one, and where its box is drawn.
 /// </summary>
-/// <param name="State">The index of the state of <c>states</c> it is drawn in, or 0 for a screen without states.</param>
-/// <param name="X">The x of its box's centre, in the canvas's coordinates.</param>
-/// <param name="Y">The y of its box's centre.</param>
-/// <param name="Width">The width of its box, which Fitts's law reads.</param>
-/// <param name="Words">The words of the text drawn before it in its state, in document order.</param>
-internal sealed record ScreenControl(
-	ScopeElement Element,
-	ScreenControlKind Kind,
-	string? Value,
-	int State,
-	double X,
-	double Y,
-	double Width,
-	int Words)
+internal sealed class ScreenControl(ScopeElement element, ScreenControlKind kind, string? value, int state, double x, double y, double width,
+	int words)
 {
+	public ScopeElement Element { get; } = element;
+
+	public ScreenControlKind Kind { get; } = kind;
+
+	public string? Value { get; } = value;
+
+	/// <summary>The index of the state of <c>states</c> it is drawn in, or 0 for a screen without states.</summary>
+	public int State { get; } = state;
+
+	/// <summary>The x of its box's centre, in the canvas's coordinates.</summary>
+	public double X { get; } = x;
+
+	/// <summary>The y of its box's centre.</summary>
+	public double Y { get; } = y;
+
+	/// <summary>The width of its box, which Fitts's law reads.</summary>
+	public double Width { get; } = width;
+
+	/// <summary>The words of the text drawn before it in its state, in document order.</summary>
+	public int Words { get; } = words;
+
 	/// <summary>Whether it types dots, as a <c>password</c> does.</summary>
 	public bool Password { get; init; }
 
@@ -149,8 +199,14 @@ internal sealed record ScreenControl(
 /// The controls of a screen a walk visits, in the order of the Tab key in each state, from a layout of the screen in
 /// STM's default text measure, and the canvas's bottom right corner, where the pointer comes in.
 /// </summary>
-internal sealed record ScreenWalk(IReadOnlyList<ScreenControl> Controls, double CornerX, double CornerY)
+internal sealed class ScreenWalk(IReadOnlyList<ScreenControl> controls, double cornerX, double cornerY)
 {
+	public IReadOnlyList<ScreenControl> Controls { get; } = controls;
+
+	public double CornerX { get; } = cornerX;
+
+	public double CornerY { get; } = cornerY;
+
 	/// <summary>The place of <paramref name="control"/> in <see cref="Controls"/>, or -1.</summary>
 	public int IndexOf(ScreenControl control)
 	{
@@ -181,11 +237,20 @@ internal sealed record ScreenWalk(IReadOnlyList<ScreenControl> Controls, double 
 }
 
 /// <summary>A child of a tree's node, with the edge that joins them, or <c>null</c> where the tree draws none.</summary>
-internal sealed record ScopeBranch(ScopeElement? Link, ScopeElement Child);
+internal sealed class ScopeBranch(ScopeElement? link, ScopeElement child)
+{
+	public ScopeElement? Link { get; } = link;
+
+	public ScopeElement Child { get; } = child;
+}
 
 /// <summary>A kanban board as its document gives it: its columns in order, and each column's cards in order.</summary>
-internal sealed record AnimationBoard(IReadOnlyList<ScopeElement> Columns, IReadOnlyDictionary<string, IReadOnlyList<ScopeElement>> Cards)
+internal sealed class AnimationBoard(IReadOnlyList<ScopeElement> columns, IReadOnlyDictionary<string, IReadOnlyList<ScopeElement>> cards)
 {
+	public IReadOnlyList<ScopeElement> Columns { get; } = columns;
+
+	public IReadOnlyDictionary<string, IReadOnlyList<ScopeElement>> Cards { get; } = cards;
+
 	/// <summary>The id of the column a card stands in at the start, or <c>null</c> for an element that is no card.</summary>
 	public string? ColumnOf(string cardId)
 	{
@@ -205,8 +270,12 @@ internal sealed record AnimationBoard(IReadOnlyList<ScopeElement> Columns, IRead
 }
 
 /// <summary>A route's hops, in order, and the <c>"text"</c> written at its end, or <c>null</c>.</summary>
-internal sealed record ScopeRoute(IReadOnlyList<ScopeHop> Hops, string? Text)
+internal sealed class ScopeRoute(IReadOnlyList<ScopeHop> hops, string? text)
 {
+	public IReadOnlyList<ScopeHop> Hops { get; } = hops;
+
+	public string? Text { get; } = text;
+
 	public ScopeElement First => Hops[0].From;
 
 	public ScopeElement Last => Hops[^1].To;

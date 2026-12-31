@@ -1,10 +1,17 @@
 namespace SplashTheMusical.Animations;
 
 /// <summary>
-/// The elements a focus lights from just after <paramref name="At"/>, and whether the view moves in on them. When
-/// <paramref name="Lit"/> is empty nothing is dimmed and the view is the whole diagram.
+/// The elements a focus lights from just after <see cref="At"/>, and whether the view moves in on them. When
+/// <see cref="Lit"/> is empty nothing is dimmed and the view is the whole diagram.
 /// </summary>
-internal sealed record FocusChange(TimeSpan At, IReadOnlyList<AnimationElement> Lit, bool Close);
+internal sealed class FocusChange(TimeSpan at, IReadOnlyList<AnimationElement> lit, bool close)
+{
+	public TimeSpan At { get; } = at;
+
+	public IReadOnlyList<AnimationElement> Lit { get; } = lit;
+
+	public bool Close { get; } = close;
+}
 
 /// <summary>
 /// The <c>focus</c> tracks lowered to what both players draw: the elements a focus does not light get an
