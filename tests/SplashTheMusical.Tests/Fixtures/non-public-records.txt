@@ -1,0 +1,13 @@
+# The records of src/SplashTheMusical and src/SplashTheMusical.Layout that are not public API, each with the reason it is
+# a record and not a plain class or struct. The compiler writes equality, a hash, ToString and Deconstruct for a record,
+# which make the assembly larger (#1116). AGENTS.md gives the rule under Conventions. NonPublicRecordsTests fails on a
+# record this file does not name, and on an entry that names no such record.
+#
+# A line is the record's full name, a tab and the member of a record that the code uses, and where. A test's use alone is
+# no reason. A public record needs no line.
+SplashTheMusical.Animations.ScopeElement	AnimationReader drops repeats by value with HashSet<ScopeElement>, and AnimationScope copies an element using with, so equal copies are different objects.
+SplashTheMusical.Animations.SweepDate	The key of the HashSet<SweepDate> in AnimationSweeps. Its value equality makes a set compare doubles the same way in each of InauguralSwim's targets.
+SplashTheMusical.Diagrams.TreeView.TreeViewBox	TreeViewRow.Equals and TreeViewRow.GetHashCode use its value equality and hash. A plain struct falls back to ValueType.Equals, which boxes.
+SplashTheMusical.Mockups.MockupDeclaration	The key of the sets _approximated and _seen in MockupCascade. each reads a row's style again for each row, so equal declarations are different objects, and the sets make a warning appear once.
+SplashTheMusical.Rendering.AttributeStyles.NumberKey	The key of the dictionary _numbers in AttributeStyles. InauguralSwim refuses a hand-written IEquatable struct here: rule call, "double.GetHashCode has no lowering".
+SplashTheMusical.Rendering.Shapes.ShapeElement	The shapes copy it using with, which a class needs a record for. It has about 20 init properties, so a hand-written copy is about as large as what the compiler writes.

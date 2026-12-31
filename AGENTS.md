@@ -43,7 +43,7 @@ Build output goes to `.artifacts/`.
 | A new diagram type, its shared files and partial hooks | [docs/adding-a-diagram-type.md](docs/adding-a-diagram-type.md) |
 | The mockup diagram type, STM's own, in `src/SplashTheMusical/Mockups` | [docs/mockup.md](docs/mockup.md) |
 | The mockup's built-in components, with Material Design 3's names: their props, slots, classes and variants | [docs/mockup-components.md](docs/mockup-components.md) |
-| STM's own drawing of Mermaid's types: when to write a Mermaid type and when a figure, the `%% @word` comments, each type's words, the frame and tones shared with `figure`, and the way back to mermaid.js's drawing. Only the tones and the frame are built | [docs/enhanced-diagrams.md](docs/enhanced-diagrams.md) |
+| STM's own drawing of Mermaid's types: when to write a Mermaid type and when a figure, the `%% @word` comments, each type's words, the frame and tones shared with `figure`, and the way back to mermaid.js's drawing. Only the tones, the frame and the reading of a gantt chart's comments are built | [docs/enhanced-diagrams.md](docs/enhanced-diagrams.md) |
 | The figure diagram type, a design for a type of STM's own that explains how something works: its line syntax, its arrangements, its rules and what is not known yet. None of it is built | [docs/figure.md](docs/figure.md) |
 | The diagram type `openapi`, STM's own: an OpenAPI spec drawn one level at a time, its levels, its focus and its `openapi` config block | [docs/openapi.md](docs/openapi.md) |
 | Data documents, STM's own type that draws a JSON, YAML or TOML document one level at a time, in `src/SplashTheMusical/Diagrams/Data` | [docs/data-documents.md](docs/data-documents.md) |
@@ -165,8 +165,11 @@ Tests may use reflection to check these rules.
 - In `src/SplashTheMusical` and `src/SplashTheMusical.Layout`, a type that is not public API is a record only when the
   code uses its value equality, its hash, its `ToString`, its `Deconstruct`, or `with` on a class. `with` on a struct
   needs no record, and a test's use alone does not count. Any other type is a plain `class` or `struct`, because the
-  members the compiler writes for a record make the assembly larger (#1116). A `record struct` becomes a `struct` and
-  never a `class`. A property has `init` only where a `with` or an object initializer sets it. The positional record
+  members the compiler writes for a record make the assembly larger (#1116). `NonPublicRecordsTests` fails on a
+  non-public record that `tests/SplashTheMusical.Tests/Fixtures/non-public-records.txt` does not name with its reason,
+  and on an entry whose record is gone. A `record struct` becomes a `struct` and never a `class`. It becomes a
+  `readonly struct` where `with` copies it, because InauguralSwim refuses `with` on a mutable struct. A property has
+  `init` only where a `with` or an object initializer sets it. The positional record
   `internal sealed record Edge(string Id, int Rank);` becomes:
 
   ```csharp

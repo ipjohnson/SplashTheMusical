@@ -1,8 +1,9 @@
 # Enhanced Mermaid diagrams
 
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
-Only [the frame](#the-frame) and [the tones](#the-tones) are built, and no type draws them yet. It also says when to
-write a Mermaid type and when to write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks it.
+Three parts are built: [the frame](#the-frame), [the tones](#the-tones), and a gantt chart's comments, which are read,
+checked and written back. No type draws any of them yet. This document also says when to write a Mermaid type and when to
+write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
 
@@ -105,9 +106,10 @@ gantt
 
 The form of a line:
 
-- **It starts with `%%`**, then spaces or none, then `@` and a word. A word is lower-case letters.
+- **It starts with `%%`**, then spaces or none, then `@` and a word. A word is lower-case letters, with a space or the
+  end of the line after it.
 - **A word's value follows it after a space.** Three words, `@fail`, `@retry` and `@ok`, have no value.
-- **A short value ends at the next ` @` and a letter**, so one line may hold several words. The words with a short
+- **A short value ends at the next ` @` and a word**, so one line may hold several words. The words with a short
   value are `@look`, `@view`, `@owner`, `@progress`, `@planned`, `@asof`, `@took`, `@fail`, `@retry`, `@ok`, `@rows`
   and `@date`.
 - **A text takes the rest of its line.** Every other word has a text, so `%% @note Ask @ada first` is one note. A text
@@ -116,8 +118,8 @@ The form of a line:
   first one that a space or the end of the line follows. A figure's lines have the same form.
 - **A name that holds a comma or a colon with a space after it is in double quotes.** A text needs no quotes.
 
-STM reads only this form. A comment after a statement on the same line is not an annotation, and neither is a bare
-`%%` line. A directive, `%%{init: …}%%`, is Mermaid's own.
+STM reads only this form. `%% @Owner Ada` and `%% @ada, please check` are plain comments. A comment after a statement
+on the same line is not an annotation, and neither is a bare `%%` line. A directive, `%%{init: …}%%`, is Mermaid's own.
 
 ### What a comment attaches to
 
@@ -128,9 +130,12 @@ STM reads only this form. A comment after a statement on the same line is not an
    and a write puts them above the keyword line.
 4. Where two statements share one line, the annotation belongs to the first.
 5. An annotation above a statement that opens a block, such as `loop`, belongs to the block.
+6. Some statements set something of the whole diagram, such as a gantt chart's `title` and `dateFormat`. A `@note` above
+   one is about the whole diagram, and a write puts it above the keyword line.
 
 A write of the document, such as `stm format`, puts each annotation above the same statement, one word to a line where
-its value is a text. A plain comment is not an annotation, and this design does not change what a write does with it.
+its value is a text. It keeps an annotation that has a problem too, apart from one with no statement under it. A plain
+comment is not an annotation, and this design does not change what a write does with it.
 
 ### Problems
 
@@ -138,7 +143,7 @@ A problem in an annotation is a warning. It never stops a render, and the rest o
 
 ```text
 plan.mmd:5:8: warning: A gantt chart has no word '@ownr'. Did you mean '@owner'? Its words are @owner, @progress, …
-plan.mmd:8:20: warning: '@progress' takes a percentage from 0% to 100%, and 'half' is none.
+plan.mmd:8:18: warning: '@progress' takes a percentage from 0% to 100%, and 'half' is none.
 plan.mmd:14:8: warning: '@note' has no statement under it.
 ```
 
@@ -156,7 +161,8 @@ does not change.
 
 ## The words of every type
 
-Every Mermaid type takes these. The first six are always the whole diagram's.
+Every Mermaid type takes these, apart from `@view`, which only a type with a second picture takes. The first six are
+always the whole diagram's.
 
 | Word | Value | It says | May repeat |
 |---|---|---|---|
@@ -223,6 +229,8 @@ gantt
     %% @planned 2027-02-02
     Shop is open :milestone, open, after bank, 0d
 ```
+
+A date in a chart with no `dateFormat` is written `YYYY-MM-DD`.
 
 A task with `@wait` is still a task of the source. A wait that no task stands for is no comment's to add.
 
