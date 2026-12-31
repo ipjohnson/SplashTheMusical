@@ -369,7 +369,7 @@ internal sealed class HandDrawn
 /// The options a shape passes roughjs for one element, over <c>userNodeOverrides(node, {})</c>, or over roughjs's
 /// defaults when <see cref="NodeOverrides"/> is false. A null value keeps the base's.
 /// </summary>
-internal sealed record ShapeRough
+internal sealed class ShapeRough
 {
 	/// <summary>Options that fill nothing.</summary>
 	internal static ShapeRough Unfilled { get; } = BuildUnfilled();

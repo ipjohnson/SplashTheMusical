@@ -79,7 +79,7 @@ public class LookOptionsTests
 		var (after, _) = Collect(Root(source, Separate));
 
 		var far = before.Zip(after)
-			.Where(pair => pair.First.Box != pair.Second.Box && Distance(pair.Second.Box, pair.Second.Path) > FlowchartLabelSeparation.Beside + 0.01)
+			.Where(pair => pair.First.Box.Fields() != pair.Second.Box.Fields() && Distance(pair.Second.Box, pair.Second.Path) > FlowchartLabelSeparation.Beside + 0.01)
 			.Select(pair => $"{pair.Second.Name} is {Distance(pair.Second.Box, pair.Second.Path)} from its edge");
 
 		before.Should().HaveCount(after.Count);
@@ -116,7 +116,7 @@ public class LookOptionsTests
 		var (before, _) = Collect(Root(LookCases.Dagre + LookCases.Issue269, LookOptions.Default));
 		var (after, _) = Collect(Root(LookCases.Dagre + LookCases.Issue269, Separate));
 
-		var moved = before.Zip(after).Where(pair => pair.First.Box != pair.Second.Box).Select(pair => pair.First.Name).ToList();
+		var moved = before.Zip(after).Where(pair => pair.First.Box.Fields() != pair.Second.Box.Fields()).Select(pair => pair.First.Name).ToList();
 
 		// The loop's label and the POST label overlap. Moving the POST label can push the other Running --> Disposing label.
 		moved.Count.Should().BeGreaterThan(0, $"moved: {string.Join(", ", moved)}");

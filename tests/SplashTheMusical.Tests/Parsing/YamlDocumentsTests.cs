@@ -86,8 +86,8 @@ public class YamlDocumentsTests
 		var spans = new YamlSpans();
 		var documents = NotNull(YamlReader.ReadDocuments("a: 1\n---\n- x\n--- text\n", [], firstLine: 5, spans: spans));
 		documents.Should().HaveCount(3);
-		spans.Documents.Should().Equal([new YamlSpan(5, 1, 1), new YamlSpan(7, 1, 1), new YamlSpan(8, 5, 4)]);
-		spans.Item(documents[1], 0).Should().Be(new YamlSpan(7, 3, 1));
+		spans.Documents.Select(span => span.Fields()).Should().Equal([(5, 1, 1), (7, 1, 1), (8, 5, 4)]);
+		spans.Item(documents[1], 0).Fields().Should().Be((7, 3, 1));
 	}
 
 	[VerifyTest]

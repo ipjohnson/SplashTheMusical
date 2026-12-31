@@ -84,7 +84,7 @@ public class SourceCursorTests
 		var source = "node_1-->B";
 		var cursor = new SourceCursor(source);
 		var token = cursor.ReadIdentifier();
-		token.Should().Be(new Token(TokenKind.Identifier, 0, 6));
+		token.Fields().Should().Be((TokenKind.Identifier, 0, 6, TokenFlags.None));
 		token.Text(source).ToString().Should().Be("node_1");
 		cursor.Current.Should().Be('-');
 	}
@@ -140,7 +140,7 @@ public class SourceCursorTests
 		var source = "\"a b\" rest";
 		var cursor = new SourceCursor(source);
 		var token = cursor.ReadQuotedString();
-		token.Should().Be(new Token(TokenKind.String, 1, 3));
+		token.Fields().Should().Be((TokenKind.String, 1, 3, TokenFlags.None));
 		cursor.Position.Should().Be(5);
 	}
 
@@ -239,7 +239,7 @@ public class SourceCursorTests
 		var cursor = new SourceCursor(source);
 		var flagged = cursor.ReadQuotedString();
 		flagged.ToText(source).Should().Be("a # b");
-		(flagged with { Flags = TokenFlags.None }).ToText(source).Should().Be("a #35; b");
+		new Token(flagged.Kind, flagged.Start, flagged.Length).ToText(source).Should().Be("a #35; b");
 	}
 
 	[VerifyTest]

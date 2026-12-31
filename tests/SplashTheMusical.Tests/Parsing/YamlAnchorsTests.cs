@@ -45,14 +45,14 @@ public class YamlAnchorsTests
 		ReferenceEquals(anchor.Parent, root).Should().BeTrue();
 		anchor.Index.Should().Be(0);
 		anchor.Document.Should().Be(0);
-		anchor.Span.Should().Be(new YamlSpan(1, 11, 2));
+		anchor.Span.Fields().Should().Be((1, 11, 2));
 		anchors.Alias(root, 0).Should().BeNull();
 
 		var alias = NotNull(anchors.Alias(prod, 1));
 		alias.Anchor.Should().BeSameAs(anchor);
 		ReferenceEquals(alias.Parent, prod).Should().BeTrue();
 		alias.Index.Should().Be(1);
-		alias.Span.Should().Be(new YamlSpan(6, 13, 2));
+		alias.Span.Fields().Should().Be((6, 13, 2));
 		anchors.Alias(prod, 0).Should().BeNull();
 		anchors.Anchor(prod, 1).Should().BeNull();
 
@@ -83,8 +83,8 @@ public class YamlAnchorsTests
 		NotNull(anchors.RootAnchor()).Name.Should().Be("r");
 		ReferenceEquals(NotNull(anchors.RootAnchor()).Node, root).Should().BeTrue();
 		NotNull(anchors.Anchor(list, 0)).Name.Should().Be("x");
-		NotNull(anchors.Alias(list, 1)).Span.Should().Be(new YamlSpan(2, 14, 2));
-		NotNull(anchors.Alias(pair, 0)).Span.Should().Be(new YamlSpan(2, 21, 2));
+		NotNull(anchors.Alias(list, 1)).Span.Fields().Should().Be((2, 14, 2));
+		NotNull(anchors.Alias(pair, 0)).Span.Fields().Should().Be((2, 21, 2));
 		anchors.Alias(list, 2).Should().BeNull();
 	}
 
@@ -93,7 +93,7 @@ public class YamlAnchorsTests
 	{
 		var spans = new YamlSpans();
 		var root = NotNull(YamlReader.Read("a: &x 1\nb: *x\n", [], spans: spans, anchors: new YamlAnchors()));
-		spans.Value(root, 1).Should().Be(new YamlSpan(2, 4, 2));
+		spans.Value(root, 1).Fields().Should().Be((2, 4, 2));
 	}
 
 	[VerifyTest]

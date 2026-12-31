@@ -69,7 +69,7 @@ internal sealed class C4ShapeLabel(ITextMeasurer measurer, IReadOnlyList<C4Secti
 
 		Sections = measured;
 		var totalHeight = boxes.Count > 0 ? y - SectionGap : 0;
-		return new ShapeLabel(totalWidth, totalHeight, Html: true);
+		return new ShapeLabel(totalWidth, totalHeight, html: true);
 	}
 
 	/// <summary>

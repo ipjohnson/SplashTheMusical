@@ -12,24 +12,24 @@ public class YamlSpansTests
 		var spans = new YamlSpans();
 		var root = YamlReader.Read(yaml, [], firstLine: 3, spans: spans)!;
 
-		spans.Root.Should().Be(new YamlSpan(3, 1, 1));
-		spans.Key(root, 0).Should().Be(new YamlSpan(3, 1, 1));
-		spans.Value(root, 0).Should().Be(new YamlSpan(3, 4, 1));
-		spans.Key(root, 1).Should().Be(new YamlSpan(4, 1, 4));
+		spans.Root.Fields().Should().Be((3, 1, 1));
+		spans.Key(root, 0).Fields().Should().Be((3, 1, 1));
+		spans.Value(root, 0).Fields().Should().Be((3, 4, 1));
+		spans.Key(root, 1).Fields().Should().Be((4, 1, 4));
 
 		var list = root["list"]!;
-		spans.Value(root, 1).Should().Be(new YamlSpan(5, 3, 1));
-		spans.Item(list, 0).Should().Be(new YamlSpan(5, 5, 10));
-		spans.Item(list, 1).Should().Be(new YamlSpan(6, 5, 22));
+		spans.Value(root, 1).Fields().Should().Be((5, 3, 1));
+		spans.Item(list, 0).Fields().Should().Be((5, 5, 10));
+		spans.Item(list, 1).Fields().Should().Be((6, 5, 22));
 
 		var map = list.Items[1];
-		spans.Key(map, 0).Should().Be(new YamlSpan(6, 7, 1));
-		spans.Value(map, 0).Should().Be(new YamlSpan(6, 10, 3));
-		spans.Item(map["n"]!, 1).Should().Be(new YamlSpan(6, 22, 2));
+		spans.Key(map, 0).Fields().Should().Be((6, 7, 1));
+		spans.Value(map, 0).Fields().Should().Be((6, 10, 3));
+		spans.Item(map["n"]!, 1).Fields().Should().Be((6, 22, 2));
 
-		spans.Key(root, 2).Should().Be(new YamlSpan(7, 1, 7));
+		spans.Key(root, 2).Fields().Should().Be((7, 1, 7));
 		spans.Value(root, 2).Length.Should().Be(0);
-		spans.Value(root, 3).Should().Be(new YamlSpan(8, 4, 1));
+		spans.Value(root, 3).Fields().Should().Be((8, 4, 1));
 	}
 
 	[VerifyTest]
@@ -40,8 +40,8 @@ public class YamlSpansTests
 		var (a, b) = (root["a"]!, root["b"]!);
 
 		a.Equals(b).Should().BeTrue();
-		spans.Item(a, 1).Should().Be(new YamlSpan(1, 8, 1));
-		spans.Item(b, 1).Should().Be(new YamlSpan(2, 12, 1));
+		spans.Item(a, 1).Fields().Should().Be((1, 8, 1));
+		spans.Item(b, 1).Fields().Should().Be((2, 12, 1));
 	}
 
 	[VerifyTest]
@@ -51,9 +51,9 @@ public class YamlSpansTests
 		YamlReader.Read("a: [1, 2]\n", [], spans: spans);
 		var equal = YamlReader.Read("[1, 2]\n", [])!;
 
-		spans.Item(equal, 0).Should().Be(default(YamlSpan));
-		spans.Key(equal, 0).Should().Be(default(YamlSpan));
-		spans.Value(equal, 0).Should().Be(default(YamlSpan));
+		spans.Item(equal, 0).Fields().Should().Be((0, 0, 0));
+		spans.Key(equal, 0).Fields().Should().Be((0, 0, 0));
+		spans.Value(equal, 0).Fields().Should().Be((0, 0, 0));
 	}
 
 	[VerifyTest]
@@ -61,7 +61,7 @@ public class YamlSpansTests
 	{
 		var spans = new YamlSpans(columnShift: 2);
 		var root = YamlReader.Read("a: b\n", [], spans: spans)!;
-		spans.Value(root, 0).Should().Be(new YamlSpan(1, 6, 1));
+		spans.Value(root, 0).Fields().Should().Be((1, 6, 1));
 	}
 
 	[VerifyTest]

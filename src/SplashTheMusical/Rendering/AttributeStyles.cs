@@ -1074,15 +1074,39 @@ internal sealed class AttributeStyles
 		_ => "stop-opacity",
 	};
 
-	private readonly record struct Candidate(CompiledSelector Selector, CssStyleRule Rule, int Order);
+	private readonly struct Candidate(CompiledSelector selector, CssStyleRule rule, int order)
+	{
+		public CompiledSelector Selector { get; } = selector;
+
+		public CssStyleRule Rule { get; } = rule;
+
+		public int Order { get; } = order;
+	}
 }
 
 /// <summary>A nested <c>svg</c>'s viewport in the coordinates of its content.</summary>
-internal readonly record struct ViewportClip(double X, double Y, double Width, double Height);
+internal readonly struct ViewportClip(double x, double y, double width, double height)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+}
 
 /// <summary>A colour's channels, from 0 to 255, and its alpha.</summary>
-internal readonly record struct Rgba(double R, double G, double B, double A)
+internal readonly struct Rgba(double r, double g, double b, double a)
 {
+	public double R { get; } = r;
+
+	public double G { get; } = g;
+
+	public double B { get; } = b;
+
+	public double A { get; } = a;
+
 	public static Rgba Black { get; } = new(0, 0, 0, 1);
 
 	public static bool TryParse(string text, out Rgba color)
@@ -1099,8 +1123,12 @@ internal readonly record struct Rgba(double R, double G, double B, double A)
 }
 
 /// <summary>A computed <c>fill</c> or <c>stroke</c>, as the attribute output writes it.</summary>
-internal readonly record struct Paint(string Text, double Alpha)
+internal readonly struct Paint(string text, double alpha)
 {
+	public string Text { get; } = text;
+
+	public double Alpha { get; } = alpha;
+
 	public static Paint None { get; } = new("none", 1);
 
 	public static Paint Black { get; } = new("#000000", 1);

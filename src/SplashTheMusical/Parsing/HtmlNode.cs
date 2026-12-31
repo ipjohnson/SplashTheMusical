@@ -71,11 +71,27 @@ internal sealed class HtmlText : HtmlNode
 /// is <c>""</c> for an attribute written without one. <see cref="ValueLine"/> and <see cref="ValueColumn"/> are the
 /// place of the value's first character, inside its quotes, or the end of the name when it has no value.
 /// </summary>
-internal sealed record HtmlAttribute(string Name, string Value, int Line, int Column, int ValueLine, int ValueColumn)
+internal sealed class HtmlAttribute(string name, string value, int line, int column, int valueLine, int valueColumn)
 {
+	public string Name { get; } = name;
+
+	public string Value { get; } = value;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+
+	public int ValueLine { get; } = valueLine;
+
+	public int ValueColumn { get; } = valueColumn;
+
 	/// <summary>Whether the attribute was written with <c>=</c> and a value, which may be empty.</summary>
 	public bool HasValue { get; init; }
 
 	/// <summary>The value's length in the source, without its quotes, before decoding.</summary>
 	public int ValueLength { get; init; }
+
+	/// <summary>The attribute at the same places in the source with another name and value.</summary>
+	public HtmlAttribute With(string name, string value, bool hasValue) =>
+		new(name, value, Line, Column, ValueLine, ValueColumn) { HasValue = hasValue, ValueLength = ValueLength };
 }

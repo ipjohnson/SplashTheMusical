@@ -89,4 +89,13 @@ internal sealed class ShapeNode
 }
 
 /// <summary>The theme variables <c>lineColor</c>, <c>mainBkg</c>, <c>nodeBorder</c> and <c>stateBorder</c>. A null one is unset.</summary>
-internal readonly record struct ShapeColors(string? LineColor, string? MainBackground, string? NodeBorder, string? StateBorder);
+internal readonly struct ShapeColors(string? lineColor, string? mainBackground, string? nodeBorder, string? stateBorder)
+{
+	public string? LineColor { get; } = lineColor;
+
+	public string? MainBackground { get; } = mainBackground;
+
+	public string? NodeBorder { get; } = nodeBorder;
+
+	public string? StateBorder { get; } = stateBorder;
+}

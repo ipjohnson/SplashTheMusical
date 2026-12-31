@@ -252,7 +252,7 @@ public class TomlReaderTests
 		var value = Value(toml);
 		value.IsDateTime.Should().BeTrue();
 		value.TypeName.Should().Be(typeName);
-		value.DateTime.Should().Be(new TomlDateTime(year, month, day, hour, minute, second, nanosecond, offset));
+		value.DateTime.Fields().Should().Be((year, month, day, hour, minute, second, nanosecond, offset));
 	}
 
 	[VerifyTest]

@@ -6,7 +6,7 @@ public class NodeShapeTests
 {
 	private sealed class FixedLabel(double width, double height) : IShapeLabelMeasurer
 	{
-		public ShapeLabel Measure(double? nodeWidth, bool ignoreMinWidth) => new(width, height, Html: true);
+		public ShapeLabel Measure(double? nodeWidth, bool ignoreMinWidth) => new(width, height, html: true);
 	}
 
 	private static ShapeNode Node(ShapeLook look = ShapeLook.Classic, double width = 120, double height = 24) =>
@@ -34,12 +34,12 @@ public class NodeShapeTests
 		foreach (var far in new ShapePoint[] { new(1000, 0), new(-1000, 0), new(0, 1000), new(0, -1000), new(700, 700) })
 		{
 			var hit = geometry.IntersectFrom(new ShapePoint(0, 0), far);
-			Math.Abs(hit.X).Should().BeLessThanOrEqualTo(geometry.Width / 2 + 0.5, $"{handler} towards {far}");
-			Math.Abs(hit.Y).Should().BeLessThanOrEqualTo(geometry.Height / 2 + 0.5, $"{handler} towards {far}");
+			Math.Abs(hit.X).Should().BeLessThanOrEqualTo(geometry.Width / 2 + 0.5, $"{handler} towards {far.Fields()}");
+			Math.Abs(hit.Y).Should().BeLessThanOrEqualTo(geometry.Height / 2 + 0.5, $"{handler} towards {far.Fields()}");
 			if (handler != "hourglass")
 			{
 				// The hourglass's outline crosses itself at the centre, where a horizontal edge meets it.
-				(Math.Abs(hit.X) + Math.Abs(hit.Y)).Should().BeGreaterThan(0, $"{handler} towards {far}");
+				(Math.Abs(hit.X) + Math.Abs(hit.Y)).Should().BeGreaterThan(0, $"{handler} towards {far.Fields()}");
 			}
 		}
 	}
@@ -51,9 +51,9 @@ public class NodeShapeTests
 
 		Math.Abs(geometry.Width - 180).Should().BeLessThanOrEqualTo(1e-9);
 		Math.Abs(geometry.Height - 54).Should().BeLessThanOrEqualTo(1e-9);
-		geometry.LabelTranslate.Should().Be(new ShapePoint(-60, -12));
-		geometry.IntersectFrom(new ShapePoint(100, 50), new ShapePoint(300, 50)).Should().Be(new ShapePoint(190, 50));
-		geometry.IntersectFrom(new ShapePoint(100, 50), new ShapePoint(100, -100)).Should().Be(new ShapePoint(100, 23));
+		geometry.LabelTranslate.Fields().Should().Be((-60, -12));
+		geometry.IntersectFrom(new ShapePoint(100, 50), new ShapePoint(300, 50)).Fields().Should().Be((190, 50));
+		geometry.IntersectFrom(new ShapePoint(100, 50), new ShapePoint(100, -100)).Fields().Should().Be((100, 23));
 	}
 
 	[VerifyTest]

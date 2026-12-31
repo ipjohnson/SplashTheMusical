@@ -26,7 +26,7 @@ internal sealed partial class MockupFromHtml
 				case "type" or "value" when button:
 					break;
 				case "type" when tag == "input":
-					element.Attributes.Add(attribute with { Value = attribute.Value.Trim().ToLowerInvariant() });
+					element.Attributes.Add(attribute.With(attribute.Name, attribute.Value.Trim().ToLowerInvariant(), attribute.HasValue));
 					break;
 				case "hidden":
 					hints ??= [];
@@ -37,19 +37,19 @@ internal sealed partial class MockupFromHtml
 					ReadSize(attribute, key, hints);
 					break;
 				case "aria-label" when picture:
-					element.Attributes.Add(attribute with { Name = "alt", Value = Escape(attribute.Value) });
+					element.Attributes.Add(attribute.With("alt", Escape(attribute.Value), attribute.HasValue));
 					break;
 				case not ("id" or "class" or "style" or "alt" or "src") when picture:
 					// The other attributes of an svg or a canvas draw the picture the placeholder stands for.
 					break;
 				case "class":
-					element.Attributes.Add(attribute with { Value = Collapse(attribute.Value) });
+					element.Attributes.Add(attribute.With(attribute.Name, Collapse(attribute.Value), attribute.HasValue));
 					break;
 				case "checked" or "selected" or "open":
-					element.Attributes.Add(attribute with { Value = "", HasValue = false });
+					element.Attributes.Add(attribute.With(attribute.Name, "", hasValue: false));
 					break;
 				case "value" or "placeholder" or "alt" or "href" or "name":
-					element.Attributes.Add(attribute with { Value = Escape(attribute.Value) });
+					element.Attributes.Add(attribute.With(attribute.Name, Escape(attribute.Value), attribute.HasValue));
 					break;
 				case "in" or "each" or "if" or "slot":
 					Warn(MockupProblems.UnknownAttribute, $"The attribute '{attribute.Name}' of '<{html.Name}>' is dropped, because '{key}' is a mockup's attribute of states, data or components, and a mockup converted from HTML has none.", attribute);

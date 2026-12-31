@@ -192,7 +192,14 @@ internal static class SvgMarkup
 
 	private sealed class MarkupException : Exception;
 
-	private readonly record struct RawAttribute(string Prefix, string LocalName, string Value);
+	private readonly struct RawAttribute(string prefix, string localName, string value)
+	{
+		public string Prefix { get; } = prefix;
+
+		public string LocalName { get; } = localName;
+
+		public string Value { get; } = value;
+	}
 
 	/// <summary>
 	/// The document <paramref name="source"/> holds, or <c>null</c> when it is not well-formed. With

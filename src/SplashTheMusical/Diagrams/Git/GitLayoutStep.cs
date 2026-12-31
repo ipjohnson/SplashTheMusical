@@ -602,9 +602,9 @@ internal static class GitLayoutStep
 				}
 
 				var polygon = default(GitBounds);
-				foreach (var (px, py) in points)
+				foreach (var point in points)
 				{
-					polygon.Add(new GitBox(px, py, 0, 0));
+					polygon.Add(new GitBox(point.X, point.Y, 0, 0));
 				}
 
 				var union = default(GitBounds);

@@ -283,10 +283,8 @@ internal static class ErBox
 			var even = (i + 1) % 2 == 0 && rowY != 0;
 			var fill = even ? settings.RowEven : settings.RowOdd;
 			var stroke = settings.NodeBorder is { } border && Rendering.SvgValues.IsAllowedPaint(border) ? border : null;
-			var rowPaint = paint with
+			var rowPaint = new RoughPaint(fill is not null && Rendering.SvgValues.IsAllowedPaint(fill) ? fill : null, stroke, paint.StrokeWidth, paint.Dash)
 			{
-				Fill = fill is not null && Rendering.SvgValues.IsAllowedPaint(fill) ? fill : null,
-				Stroke = stroke,
 				Filled = !string.IsNullOrEmpty(fill),
 			};
 			elements.Add(new ShapeElement

@@ -458,7 +458,7 @@ internal static class FlowchartLabelSeparation
 			}
 		}
 
-		return boxes.FindAll(box => !boxes.Exists(other => other != box && Area(other) < Area(box) && Holds(box, (other.MinX + other.MaxX) / 2, (other.MinY + other.MaxY) / 2)));
+		return boxes.FindAll(box => !boxes.Exists(other => Area(other) < Area(box) && Holds(box, (other.MinX + other.MaxX) / 2, (other.MinY + other.MaxY) / 2)));
 	}
 
 	private static double Area(ShapeBounds box) => box.Width * box.Height;

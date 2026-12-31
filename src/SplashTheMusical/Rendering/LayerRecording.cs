@@ -334,28 +334,59 @@ internal sealed class LayerRecording
 }
 
 /// <summary>
-/// The sibling elements of one layer the renderer wrote together, from <paramref name="Start"/> to <paramref name="End"/>
-/// of the document. <paramref name="Parent"/> takes their parent's coordinates to the root's.
+/// The sibling elements of one layer the renderer wrote together, from <see cref="Start"/> to <see cref="End"/>
+/// of the document. <see cref="Parent"/> takes their parent's coordinates to the root's.
 /// </summary>
-internal readonly record struct LayerSpan(int Layer, int Start, int End, Affine Parent);
+internal readonly struct LayerSpan(int layer, int start, int end, Affine parent)
+{
+	public int Layer { get; } = layer;
+
+	public int Start { get; } = start;
+
+	public int End { get; } = end;
+
+	public Affine Parent { get; } = parent;
+}
 
 /// <summary>
 /// The shape of a layer a painter redraws, its outline in its own coordinates, the transform from them to the root's,
 /// its own <c>transform</c>, and the paint the cascade gave it.
 /// </summary>
-internal sealed record LayerGeometry(
-	string Name,
-	string Outline,
-	Affine ToRoot,
-	string? OwnTransform,
-	Paint Fill,
-	double FillOpacity,
-	Paint Stroke,
-	double StrokeOpacity,
-	double StrokeWidth,
-	double[]? Dashes,
-	double DashOffset)
+internal sealed class LayerGeometry(
+	string name,
+	string outline,
+	Affine toRoot,
+	string? ownTransform,
+	Paint fill,
+	double fillOpacity,
+	Paint stroke,
+	double strokeOpacity,
+	double strokeWidth,
+	double[]? dashes,
+	double dashOffset)
 {
+	public string Name { get; } = name;
+
+	public string Outline { get; } = outline;
+
+	public Affine ToRoot { get; } = toRoot;
+
+	public string? OwnTransform { get; } = ownTransform;
+
+	public Paint Fill { get; } = fill;
+
+	public double FillOpacity { get; } = fillOpacity;
+
+	public Paint Stroke { get; } = stroke;
+
+	public double StrokeOpacity { get; } = strokeOpacity;
+
+	public double StrokeWidth { get; } = strokeWidth;
+
+	public double[]? Dashes { get; } = dashes;
+
+	public double DashOffset { get; } = dashOffset;
+
 	/// <summary>Where the element's start tag starts in the document.</summary>
 	public int TagStart { get; init; }
 

@@ -26,15 +26,37 @@ internal enum JsonProblemKind
 }
 
 /// <summary>
-/// A problem <see cref="JsonReader"/> found, at the 1-based <paramref name="Line"/> and <paramref name="Column"/> and at
-/// <paramref name="Offset"/> in the text it was given.
+/// A problem <see cref="JsonReader"/> found, at the 1-based <see cref="Line"/> and <see cref="Column"/> and at
+/// <see cref="Offset"/> in the text it was given.
 /// </summary>
-internal readonly record struct JsonProblem(JsonProblemKind Kind, string Message, int Offset, int Line, int Column);
+internal readonly struct JsonProblem(JsonProblemKind kind, string message, int offset, int line, int column)
+{
+	public JsonProblemKind Kind { get; } = kind;
+
+	public string Message { get; } = message;
+
+	public int Offset { get; } = offset;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
 
 /// <summary>
 /// A member of a JSON object: its key, the offset, line and column of the key's opening quote, and its value.
 /// </summary>
-internal readonly record struct JsonMember(string Key, int Offset, int Line, int Column, JsonNode Value);
+internal readonly struct JsonMember(string key, int offset, int line, int column, JsonNode value)
+{
+	public string Key { get; } = key;
+
+	public int Offset { get; } = offset;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+
+	public JsonNode Value { get; } = value;
+}
 
 /// <summary>
 /// A value <see cref="JsonReader"/> read. <see cref="Line"/> and <see cref="Column"/> are the 1-based place of its first

@@ -299,7 +299,7 @@ internal ref partial struct MockupParser
 		{
 			if (component.PropNamed(given.Name) is null)
 			{
-				var scalar = given.KeyAt.Equals(given.ValueAt) ? $" The text after '{use.Tag}:' gives the prop text." : "";
+				var scalar = given.KeyAt.Line == given.ValueAt.Line && given.KeyAt.Column == given.ValueAt.Column && given.KeyAt.Length == given.ValueAt.Length ? $" The text after '{use.Tag}:' gives the prop text." : "";
 				Fail(MockupProblems.UnknownProp, $"'{given.Name}' is not a prop of {component.Name}.{scalar} {PropsOf(component)}", given.KeyAt.Line, given.KeyAt.Column);
 			}
 		}
