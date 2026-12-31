@@ -94,7 +94,7 @@ internal sealed class AnimationRoles
 	{
 		var background = Opaque(Variable(themeVariables, "background"), SchemeColor.White);
 		var dark = background.Luminance < 0.18;
-		var colors = own ?? (dark ? Brighter(Light) : Light);
+		var colors = own ?? Default(dark);
 		var text = Opaque(Variable(themeVariables, "primaryTextColor") ?? Variable(themeVariables, "textColor"), dark ? SchemeColor.White : SchemeColor.Black);
 		var line = Opaque(Variable(themeVariables, "lineColor"), text);
 		RolePaint[] roles =
@@ -118,6 +118,9 @@ internal sealed class AnimationRoles
 		_ => null,
 	};
 
+	/// <summary>The base colours of the roles in a look that gives none, such as the mermaid.js look.</summary>
+	public static RoleColors Default(bool dark) => dark ? Brighter(Light) : Light;
+
 	/// <summary>The base colour of <c>warn</c>, which no look's class gives.</summary>
 	public static string Warn(bool dark) => dark ? Khroma.Lighten(Light.Warn, 18) : Light.Warn;
 
@@ -133,13 +136,14 @@ internal sealed class AnimationRoles
 		Khroma.Lighten(colors.Warn, 18),
 		Khroma.Lighten(colors.Info, 18));
 
-	private static string? Variable(MermaidValue? variables, string name) =>
+	/// <summary>The theme variable <paramref name="name"/> when it is a string, or <c>null</c>.</summary>
+	internal static string? Variable(MermaidValue? variables, string name) =>
 		variables is { Kind: MermaidValueKind.Mapping } map && map.Entries.TryGetValue(name, out var value) && value.Kind == MermaidValueKind.String
 			? value.String
 			: null;
 
-	// The colour laid over white, as a browser paints it on a page, or the fallback for a colour khroma does not read.
-	private static SchemeColor Opaque(string? color, SchemeColor fallback)
+	/// <summary>The colour laid over white, as a browser paints it on a page, or the fallback for a colour khroma does not read.</summary>
+	internal static SchemeColor Opaque(string? color, SchemeColor fallback)
 	{
 		if (color is null || !Khroma.TryRgba(color.Trim(), out var r, out var g, out var b, out var a))
 		{

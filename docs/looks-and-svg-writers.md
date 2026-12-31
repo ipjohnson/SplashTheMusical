@@ -724,7 +724,7 @@ family: stroke width, group frame, corner radii and a spacing factor.
 | Part | What the look sets |
 |---|---|
 | Config defaults | `theme`, its own; `look: classic`, whose sequence actors draw no shadow; `nodeSpacing` and `rankSpacing` of `flowchart`, `state` and `er`, `sequence.actorMargin` and `block.padding` |
-| Theme | mermaid's `base` theme with 66 variables set from the palette, `darkMode` for a dark look, `useGradient` off and `dropShadow` none |
+| Theme | mermaid's `base` theme with its variables set from the palette, `darkMode` for a dark look, `useGradient` off and `dropShadow` none |
 | Rules | A group's frame width and dash, a group's title colour, and the background colour in an ER relation's circle, which mermaid.js fills white |
 | Classes | `idle`, `active`, `done` and `blocked`: fill, stroke, stroke width, and a dash for `blocked` |
 | Options | Opaque edge labels, separate edge labels, `CornerRadius`, `LayeredSpacing` and `CompactOutput`, and the design's `Shadow` and `Sheen` |
@@ -738,6 +738,32 @@ apart.
 AgentDriver draws and a flowchart of the four classes, to `tests/SplashTheMusical.Tests/Fixtures/Looks`.
 `LookSvgsTests` adds the same diagrams to `mise run same-picture-looks`, and `mise run look-sheets` draws a sheet per
 look beside mermaid.js, in Chromium and through flutter_svg.
+
+### The tones
+
+A diagram type of STM's own draws a role, an edge kind, a numbered mark and a chart's series in the
+[tones](enhanced-diagrams.md#the-tones). `DiagramTones.Of` gives them for a render, in STM's looks, the colour schemes, a
+host's look and the `mermaid` look with any of its themes. No look holds a list of them. They are derived:
+
+| Part | Where its colour comes from |
+|---|---|
+| `plain` | The theme's node fill, node outline and text |
+| `active`, `good`, `fail` | The look's colours of the classes `active`, `done` and `blocked`, or the defaults of the animation's roles in a look without them |
+| `ask` | Amber, or violet or teal in a look where amber is within 30 degrees of the hue of one of the three above |
+| `other` | Violet, teal or magenta, the first whose hue is 30 degrees from those above and from the node outline |
+| `muted` | The text mixed halfway into the background |
+| Numbered marks | The text's colour, with the number in the background's |
+| Series | The colour of `active`, then up to nine others without a red |
+
+Each is then moved towards black or white until an outline, a line and a series have a contrast of 3 to 1 and text has
+4.5 to 1. `ToneDrawing` draws the signs, and the hatch of a wait. The hatch has the tone's outline colour, so text stands
+beside it and not on it. `DiagramTonesTests` holds the contrasts, the hues of `fail` and `act`, and that the signs and
+the dashes differ without their colours.
+
+STM's looks take their gantt chart's bars from the tones too: `plain` for a task, `active`, `muted` for a done one and
+`fail` for a critical one. The looks and the colour schemes take an XY chart's `plotColorPalette` from the series. A
+value on a bar is readable on every series, which in a dark look is a dark colour, so those themes also have
+`xyChart.dataLabelOutsideColor` for a value above its bar.
 
 ### What a look cannot do
 

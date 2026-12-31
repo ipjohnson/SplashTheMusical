@@ -58,6 +58,33 @@ internal readonly struct SchemeColor(byte r, byte g, byte b)
 	/// <summary>The relative luminance of WCAG 2.</summary>
 	public double Luminance => (0.2126 * Linear(R)) + (0.7152 * Linear(G)) + (0.0722 * Linear(B));
 
+	/// <summary>The hue of HSL in degrees, from 0 up to 360. A grey's is 0.</summary>
+	public double Hue
+	{
+		get
+		{
+			var (max, min) = (Math.Max(R, Math.Max(G, B)), Math.Min(R, Math.Min(G, B)));
+			double range = max - min;
+			if (range == 0)
+			{
+				return 0;
+			}
+
+			var sector = max == R ? (G - B) / range : max == G ? 2 + ((B - R) / range) : 4 + ((R - G) / range);
+			return sector < 0 ? (sector + 6) * 60 : sector * 60;
+		}
+	}
+
+	/// <summary>The saturation of HSL, from 0 to 1.</summary>
+	public double Saturation
+	{
+		get
+		{
+			var (max, min) = (Math.Max(R, Math.Max(G, B)), Math.Min(R, Math.Min(G, B)));
+			return max == min ? 0 : (max - min) / (255.0 - Math.Abs(max + min - 255));
+		}
+	}
+
 	/// <summary>The contrast ratio of WCAG 2, from 1 to 21.</summary>
 	public static double Contrast(SchemeColor a, SchemeColor b)
 	{
