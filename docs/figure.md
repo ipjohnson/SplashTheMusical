@@ -227,13 +227,26 @@ Every other comment line is a comment.
 - **A line's first colon that a space or the end of the line follows ends its head.** All that comes after it is text.
   Text needs no quotes, and it may hold colons, commas, brackets and arrows.
 - **Indented lines belong to the line above them that is indented less.** The indent is spaces, and two are enough.
-- **A line with no indent** starts a part, such as `path:`, or gives one of the figure's own words, such as
-  `subtitle:`.
+- **A line with no indent** is one of three:
+  - one of the figure's own words: `figure`, `subtitle:`, `source:`, `leftout:` and `direction:`
+  - a definition: `role`, `kind`, `mark` and `point:`
+  - the start of a part: `notes:`, or a line that [The arrangements](#the-arrangements) gives
 - **A blank line** means nothing. Put one where it helps a reader of the source.
-- **A name may hold spaces.** A name that holds a comma, a bracket, ` + `, ` > `, ` -> `, ` in `, ` as ` or a colon with
-  a space after it is in double quotes. So is a name that starts with a word of the language, such as `fail` or `any`.
+- **A name may hold spaces, and most names need no quotes.** A name is in double quotes when it holds something that its
+  line reads as syntax:
+
+  | Where the name stands | Quote it when it holds |
+  |---|---|
+  | On any line | A comma, a round or square bracket, ` + `, ` -> `, ` <-> `, or a colon that a space or the end of the line follows |
+  | After `callout` | ` in ` too, because `in` stands before the lane |
+  | A stage on a line of a `track` | ` as ` too, because `as` stands before the track's own name for it |
+  | First on an indented line | A first word that such a line may start with: `any`, `at`, `break`, `join`, `note` or a kind, such as `fail` |
+
+  So `count Drinks in the making:` and `handed over as put in a locker` need no quotes, and
+  `callout Ben in "Waiting in line"` needs them.
 - **In a text**, `` `code` `` is drawn in the monospaced face and `**words**` in bold.
-- **An unknown word at the start of a line is an error**, with the words that fit there.
+- **A line with no indent that starts with another word is an error**, with the words that fit there. A block never
+  stands with no indent. It is always under a part.
 
 ## The frame's words
 
@@ -306,10 +319,16 @@ support case [decision]: Someone at the shop decides what to do.
 - **The sentence** says in a few words what happens there. A block of the figure without one gets a warning.
 - **A block has one role at most**, besides `end` or `wait`, and any number of marks. A block with no role is a plain
   card, and the legend has no entry for it.
-- **An indented line is a row** of the block, drawn under the sentence. What stands before its colon is its heading.
+- **An indented line is a row** of the block, drawn under the sentence. What stands before its colon is its heading. In
+  `map:` and `nest` an indented line is a block inside the block, so the rows of such a block stand under `blocks:`, as
+  [Nesting](#nesting) shows.
 - **`packed + labelled`** is one block for two states that a reader need not tell apart. An edge may name either one,
   or both as the line has them.
-- **A name stands once** among the blocks of a figure. [Nesting](#nesting) is the exception.
+- **A name stands once** among the blocks of a figure, so an edge that uses it can mean only one. Three names are not a
+  second block:
+  - a line of a [`track`](#tracks-on-shared-stages), which names a stage that `stages:` has,
+  - a [span](#lanes-on-one-clock), whose name says whose time it is,
+  - a block of [`nest`](#nesting) that sits in two chains, and its line under `blocks:`.
 
 ## Edges
 
@@ -354,8 +373,8 @@ A figure has one arrangement, which its first line of the kind decides.
 | [Questions over outcomes](#questions-over-outcomes) | `questions:` and `outcomes:`, with `trace` | Which case leads where? | A rule, which a spike drew one figure by |
 | [Tracks on shared stages](#tracks-on-shared-stages) | `stages:` and `track`, with `table:` | How do these processes differ, stage by stage? | A rule, not tried yet |
 | [Lanes on one clock](#lanes-on-one-clock) | `time` and `lane`, with `strip`, `panels:`, `count` and `callout` | How do these things hold each other up? | A rule, not tried yet |
-| [A map with a route](#a-map-with-a-route) | `map:` and `route` | Which parts are there, and which way does this go through them? | **No rule yet** |
-| [Nesting](#nesting) | `nest` | What sits inside what? | **No rule yet** |
+| [A map with a route](#a-map-with-a-route) | `map:` and `route`, with `blocks:` | Which parts are there, and which way does this go through them? | **No rule yet** |
+| [Nesting](#nesting) | `nest`, with `blocks:` | What sits inside what? | **No rule yet** |
 
 The path is built first. Until another arrangement is built, the parser knows its lines and says that it is not built
 yet. A source with the lines of two arrangements is an error, and so is a source with none, which is told to write a
@@ -450,8 +469,8 @@ trace The amount is over the card's limit: An order of 96 euros. The bank answer
 ```
 
 - **An outcome is a block.** Its rows are the rows of the table, and outcomes that share a heading share the row.
-- **A question holds its answers.** An answer is its words, `->`, an outcome and a text or none. The words are text, so
-  they need no quotes.
+- **A question holds its answers.** An answer is its words, `->`, an outcome and a text or none. The words may
+  hold commas and brackets, and they are in double quotes only when they hold ` -> ` or a colon with a space after it.
 - **STM numbers the answers** through the whole list.
 - **`trace`** follows one real case. It names the answer that decided, by its words. The answers above it are drawn as
   asked, and those under it as not asked.
@@ -511,8 +530,8 @@ table: The same three, in words
 ```
 
 - **`stages:`** names the stages in order. A stage with stages under it is a heading for them.
-- **A line of a `track`** names a stage it has. `as` gives it the track's own name for it. A stage the track does not
-  name is passed with a thin line.
+- **A line of a `track`** names a stage it has, once in each track. `as` gives it the track's own name for it. A stage
+  the track does not name is passed with a thin line.
 - **An edge in a track** is one that does not go on to the next stage.
 - **`table:`** has a row for each line, and a cell for each track with `|` between them. A row with too few or too many
   cells is an error.
@@ -569,8 +588,10 @@ callout Ben in The line: He waits 9 minutes for a drink that takes 4.
 
 - **`time`** gives the clock from start to end. `..` with nothing after it runs on past the picture. A figure of more
   than one day has dates, as `2027-03-03 08:00`.
-- **A span** is a block with a start and an end before its colon. A span with no start begins where the one above it
-  ends, as `being made [making] .. 08:13`.
+- **A span** is written as a block is, with a start and an end before its colon. A span with no start begins where the
+  one above it ends, as `being made [making] .. 08:13`.
+- **A span's name** says whose time it is. It may stand in several lanes, as Ada's does, and again in one lane when the
+  same one comes back. No edge uses it.
 - **`at`** is a moment. `at 08:20: text` marks it in its lane. `at 08:10 -> The bar: text` is a line from this lane to
   another, and says that one caused the other.
 - **`strip`** is one row over the lanes, to scale from its first start to its last end. It answers one question about
@@ -579,8 +600,8 @@ callout Ben in The line: He waits 9 minutes for a drink that takes 4.
   parts. Without `panels:`, one scale runs through.
 - **`count`** draws how many spans of a lane run at each moment. STM counts them. `full at` is the level it points out,
   and the text after the name says what the level means.
-- **`callout`** names its place, which is a time or a span, and its lane. A Mermaid comment's `@callout` is the same
-  word.
+- **`callout`** names its place, which is a time or a span, and its lane. A span it names must stand once in that lane.
+  When it stands there twice, the callout gives a time. A Mermaid comment's `@callout` is the same word.
 
 **Not known yet:**
 
@@ -650,14 +671,17 @@ nest Where is it?
       Shelf [place]: Holds 40 parcels at most.
         Parcel
 
-Parcel [end]: One box with one label.
-  Leaves the shelf: when the carrier comes
-  Leaves the order: never
+blocks:
+  Parcel: One box with one label.
+    Leaves the shelf: when the carrier comes
+    Leaves the order: never
 ```
 
 - **A block under a block sits inside it.**
-- **A name that stands in two chains is one block.** Its own line, with no indent, holds its sentence and its rows. It
-  is drawn once, where the chains meet.
+- **A name that stands in two chains is one block.** It is drawn once, where the chains meet.
+- **`blocks:`** holds what a line in a chain has no room for: the rows of a block, and the role and the sentence of a
+  block in two chains. It names only blocks that a chain has, and it adds none. A [map](#a-map-with-a-route) takes it
+  too. A role or a sentence given in two places is an error.
 
 **This arrangement has no placement rule yet.** What is not known:
 
@@ -697,15 +721,23 @@ pr.figure:16:3: warning NoSentence: The block 'queued' has no sentence. Say in o
 pr.figure:25:32: warning LongLabel: The text of 'review -> changes-requested' has 12 words. An edge's text is 8 or fewer.
 ```
 
-- **Errors** refuse the render: an unknown word at the start of a line, an unknown role, tone or kind, a mark without
-  words, a name used twice, an edge that names no block, a path that visits a block twice, a row of `table:` with the
-  wrong number of cells, and a source with no arrangement or with two.
+- **Errors** refuse the render:
+  - a line with no indent that starts with an unknown word
+  - an unknown role, tone or kind, and a mark without words
+  - two blocks with one name, by the rule of [Blocks](#blocks), and a path that visits a block twice
+  - a role, a kind, a mark, a lane, a track or a route defined twice, and a role and a mark with one name
+  - an edge that names no block, a line of a track that names no stage or one it has already, and a line of `blocks:`
+    that names no block or repeats its role or its sentence
+  - a callout that names no lane, or a span that its lane does not have or has twice
+  - a row of `table:` with the wrong number of cells
+  - a source with no arrangement or with two
 - **Warnings** come with the picture: `NoSentence`, `LongText` for a sentence of more than three lines, `LongLabel`,
-  `Unreached` for a block no edge reaches, and `UnusedWords` for a role, a kind or a mark the figure does not use.
+  `Unreached` for a side block no edge touches or an outcome no answer leads to, and `UnusedWords` for a role, a kind or
+  a mark the figure does not use.
 - **Limits** are `ResourceLimits`', as for every type.
 
 `NoSentence` is what makes a figure hold more than a flowchart. An agent that writes a bare graph is told, block by
-block, what a reader would ask. A stage of a track, a span and an end whose name says enough do not get it.
+block, what a reader would ask. A stage, a span and an end do not get it.
 
 ## What an agent is given
 
@@ -862,7 +894,8 @@ Each arrangement has its own list above. These are about the whole type.
 3. **The kind `act`.** The hand figure coloured a person's step apart from a failure. Does a second coloured kind
    earn its legend entry?
 4. **The marks.** How many signs can a reader tell apart in a block's corner before a figure needs fewer marks?
-5. **Names in quotes.** A name such as `in stock` needs none, and `sign as read` does. Will an agent know which?
+5. **Names in quotes.** Which names need them depends on the line. `Waiting in line` needs none as a
+   lane's name and needs them in a `callout`. Will an agent know, or does the check have to tell it?
 6. **The parts of other arrangements.** Would a `row:` above lanes or a `table:` under questions be used?
 
 ## Sources
