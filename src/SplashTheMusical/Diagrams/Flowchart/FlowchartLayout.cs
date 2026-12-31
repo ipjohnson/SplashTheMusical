@@ -357,7 +357,7 @@ internal class EdgeLabelBackground(string paint, bool html, int layers = 1)
 			return style;
 		}
 
-		var background = new EdgeLabelBackground(OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint), html: true) { Opaque = true };
+		var background = new EdgeLabelBackground(OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint), true) { Opaque = true };
 		style = style.Clone();
 		style.EdgeLabelBackground = background;
 		return style;
