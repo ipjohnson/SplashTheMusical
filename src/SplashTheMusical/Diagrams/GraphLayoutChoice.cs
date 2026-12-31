@@ -25,10 +25,16 @@ internal enum GraphLayoutEngine
 /// and <c>dagre</c> to the dagre port. Every other name goes to the dagre port with a warning, which for a name mermaid.js
 /// does not register is the warning mermaid.js logs.
 /// </summary>
-/// <param name="Warning">The warning the render reports, or null.</param>
-/// <param name="Host">The host's engine when <paramref name="Engine"/> is <see cref="GraphLayoutEngine.Host"/>.</param>
-internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, string? Warning, ILayoutEngine? Host = null)
+internal readonly struct GraphLayoutChoice(GraphLayoutEngine engine, string? warning, ILayoutEngine? host = null)
 {
+	public GraphLayoutEngine Engine { get; } = engine;
+
+	/// <summary>The warning the render reports, or null.</summary>
+	public string? Warning { get; } = warning;
+
+	/// <summary>The host's engine when <see cref="Engine"/> is <see cref="GraphLayoutEngine.Host"/>.</summary>
+	public ILayoutEngine? Host { get; } = host;
+
 	public const string Elk = "elk";
 
 	public const string Dagre = "dagre";

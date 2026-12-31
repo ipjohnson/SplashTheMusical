@@ -182,7 +182,12 @@ internal enum LevelRowFlags
 }
 
 /// <summary>A chip or a badge: its text and the colour it is drawn in.</summary>
-internal readonly record struct LevelMark(string Text, LevelTone Tone = LevelTone.Neutral);
+internal readonly struct LevelMark(string text, LevelTone tone = LevelTone.Neutral)
+{
+	public string Text { get; } = text;
+
+	public LevelTone Tone { get; } = tone;
+}
 
 /// <summary>The colour of a <see cref="LevelMark"/>. A look picks the shade of each.</summary>
 internal enum LevelTone

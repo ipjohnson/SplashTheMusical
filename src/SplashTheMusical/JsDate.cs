@@ -281,8 +281,18 @@ internal static class JsDate
 		TimeSeparator,
 	}
 
-	private readonly record struct DateToken(DateTokenKind Kind, int Value = 0, int Length = 0, char Symbol = '\0', KeywordKind Keyword = KeywordKind.None)
+	private readonly struct DateToken(DateTokenKind kind, int value = 0, int length = 0, char symbol = '\0', KeywordKind keyword = KeywordKind.None)
 	{
+		public DateTokenKind Kind { get; } = kind;
+
+		public int Value { get; } = value;
+
+		public int Length { get; } = length;
+
+		public char Symbol { get; } = symbol;
+
+		public KeywordKind Keyword { get; } = keyword;
+
 		public bool IsNumber => Kind == DateTokenKind.Number;
 
 		public bool IsFixedLengthNumber(int length) => Kind == DateTokenKind.Number && Length == length;
@@ -390,7 +400,7 @@ internal static class JsDate
 			if (c is ':' or '-' or '+' or '.' or ')')
 			{
 				_at++;
-				return new DateToken(DateTokenKind.Symbol, Symbol: c);
+				return new DateToken(DateTokenKind.Symbol, symbol: c);
 			}
 
 			if (c >= 'A' && !PreambleParser.IsSpace(c))
@@ -409,7 +419,7 @@ internal static class JsDate
 				}
 
 				var (kind, value) = Keyword(prefix, length);
-				return new DateToken(DateTokenKind.Keyword, value, length, Keyword: kind);
+				return new DateToken(DateTokenKind.Keyword, value, length, keyword: kind);
 			}
 
 			if (PreambleParser.IsSpace(c))
@@ -419,7 +429,7 @@ internal static class JsDate
 					_at++;
 				}
 
-				return new DateToken(DateTokenKind.WhiteSpace, Length: _at - start);
+				return new DateToken(DateTokenKind.WhiteSpace, length: _at - start);
 			}
 
 			if (c == '(')

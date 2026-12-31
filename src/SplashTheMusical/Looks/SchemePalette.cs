@@ -7,7 +7,7 @@ namespace SplashTheMusical.Looks;
 /// inputs. <see cref="Text"/> and <see cref="Border"/> are moved towards black or white until they reach a contrast of
 /// 4.5 to 1 on every fill a label is drawn on.
 /// </summary>
-internal sealed record SchemePalette
+internal sealed class SchemePalette
 {
 	// The green and red of Mermaider's CategoricalPalette, the colours of the classes done and blocked.
 	private static SchemeColor Green => SchemeColor.FromKhroma("#59a14f");

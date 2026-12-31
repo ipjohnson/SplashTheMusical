@@ -150,7 +150,7 @@ internal static class OpenApiLevels
 			foreach (var operation in end.Operations)
 			{
 				var mark = new LevelMark(operation.Method, LevelTones.OfMethod(operation.Method));
-				if (!chips.Contains(mark))
+				if (!Holds(chips, mark))
 				{
 					chips.Add(mark);
 				}
@@ -172,6 +172,19 @@ internal static class OpenApiLevels
 					Rows = PathRows(end),
 				},
 			};
+		}
+
+		private static bool Holds(List<LevelMark> chips, LevelMark mark)
+		{
+			foreach (var chip in chips)
+			{
+				if (chip.Text == mark.Text && chip.Tone == mark.Tone)
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		// Each {param} of a path, once.

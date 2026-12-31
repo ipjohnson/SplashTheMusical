@@ -7,20 +7,60 @@ namespace SplashTheMusical.Mockups;
 /// One line of a text: its place in the text, its width, how far its top is under the text's top, its height, and
 /// how far under its top its baseline is.
 /// </summary>
-internal readonly record struct MockupLine(int Start, int Length, double Width, double Top, double Height, double Baseline);
+internal readonly struct MockupLine(int start, int length, double width, double top, double height, double baseline)
+{
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
+	public double Width { get; } = width;
+
+	public double Top { get; } = top;
+
+	public double Height { get; } = height;
+
+	public double Baseline { get; } = baseline;
+}
 
 /// <summary>
 /// A part of a text in one style: the element's own text, with <see cref="Owner"/> <c>null</c>, or the text of the run
 /// <see cref="Owner"/>. <see cref="Above"/> and <see cref="Below"/> are what the part and the runs around it need of a
 /// line's height over and under its baseline, as CSS's inline boxes do.
 /// </summary>
-internal sealed record MockupSegment(int Start, int Length, MockupStyle Style, FontSpec Font, MockupNode? Owner, double Above, double Below)
+internal sealed class MockupSegment(int start, int length, MockupStyle style, FontSpec font, MockupNode? owner, double above, double below)
 {
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
+	public MockupStyle Style { get; } = style;
+
+	public FontSpec Font { get; } = font;
+
+	public MockupNode? Owner { get; } = owner;
+
+	public double Above { get; } = above;
+
+	public double Below { get; } = below;
+
 	public int End => Start + Length;
+
+	public MockupSegment WithLength(int length) => new(Start, length, Style, Font, Owner, Above, Below);
 }
 
 /// <summary>The part of a segment on one line, with its place from the line's start and its width.</summary>
-internal readonly record struct MockupFragment(MockupSegment Segment, int Start, int Length, double X, double Width);
+internal readonly struct MockupFragment(MockupSegment segment, int start, int length, double x, double width)
+{
+	public MockupSegment Segment { get; } = segment;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
+	public double X { get; } = x;
+
+	public double Width { get; } = width;
+}
 
 /// <summary>
 /// The texts of a drawing, which <see cref="PwtLayout"/> measures by index. A text is one or more segments, each in its
@@ -100,7 +140,7 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 			if (segments.Count > 0 && segments[^1] is { } last && last.End == start && ReferenceEquals(last.Owner, piece.Owner) && ReferenceEquals(last.Style, piece.Style))
 			{
-				segments[^1] = last with { Length = text.Length - last.Start };
+				segments[^1] = last.WithLength(text.Length - last.Start);
 				continue;
 			}
 
@@ -176,7 +216,7 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		}
 		else
 		{
-			segments[^1] = last with { Length = end - last.Start };
+			segments[^1] = last.WithLength(end - last.Start);
 		}
 	}
 
@@ -554,4 +594,13 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 /// A text of a line in the style it is drawn in, and the run it is the text of, or <c>null</c> for the element's own.
 /// A piece that is a break, a <c>br</c>, has no text and ends the line.
 /// </summary>
-internal readonly record struct MockupPiece(string Text, MockupStyle Style, MockupNode? Owner, bool Break = false);
+internal readonly struct MockupPiece(string text, MockupStyle style, MockupNode? owner, bool isBreak = false)
+{
+	public string Text { get; } = text;
+
+	public MockupStyle Style { get; } = style;
+
+	public MockupNode? Owner { get; } = owner;
+
+	public bool Break { get; } = isBreak;
+}

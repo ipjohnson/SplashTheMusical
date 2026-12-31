@@ -175,9 +175,13 @@ public class HostLayoutEngineTests
 		var context = Context([engine]);
 		var none = Context([]);
 
-		GraphLayoutChoice.For("dagre", new ElkConfig(), context).Should().Be(new GraphLayoutChoice(GraphLayoutEngine.Host, null, engine));
-		GraphLayoutChoice.For("elk", new ElkConfig(), context).Should().Be(new GraphLayoutChoice(GraphLayoutEngine.Host, null, DreadLayoutEngine.Instance));
-		GraphLayoutChoice.For("dagre", new ElkConfig(), none).Should().Be(GraphLayoutChoice.For("dagre", new ElkConfig()));
+		var hosted = GraphLayoutChoice.For("dagre", new ElkConfig(), context);
+		var elk = GraphLayoutChoice.For("elk", new ElkConfig(), context);
+		var dagre = GraphLayoutChoice.For("dagre", new ElkConfig(), none);
+
+		(hosted.Engine, hosted.Warning, hosted.Host).Should().Be((GraphLayoutEngine.Host, null, engine));
+		(elk.Engine, elk.Warning, elk.Host).Should().Be((GraphLayoutEngine.Host, null, DreadLayoutEngine.Instance));
+		(dagre.Engine, dagre.Warning, dagre.Host).Should().Be((GraphLayoutEngine.Dagre, null, null));
 		GraphLayoutChoice.HostEngine(null, context).Should().BeNull();
 	}
 

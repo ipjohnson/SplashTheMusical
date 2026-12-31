@@ -158,7 +158,12 @@ internal static class ConfigMerge
 			return Interlocked.CompareExchange(ref _variables, made, null) ?? made;
 		}
 
-		private sealed record Variables(MermaidValue? Site, MermaidValue? Copied);
+		private sealed class Variables(MermaidValue? site, MermaidValue? copied)
+		{
+			public MermaidValue? Site { get; } = site;
+
+			public MermaidValue? Copied { get; } = copied;
+		}
 	}
 
 	/// <summary>

@@ -78,8 +78,6 @@ public class MockupRegistryTests
 
 	private static MockupNode Text(List<MockupNode> nodes, string text) => Single(nodes.Where(node => node.Element?.Text == text).ToList());
 
-	private static MockupColor Hex(int rgb) => new((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, 1);
-
 	[VerifyTest]
 	public void ARegistryOfTwoFilesDrawsAppShellAndPlanCardFromTheLibrary()
 	{
@@ -106,9 +104,9 @@ public class MockupRegistryTests
 		var document = (MockupDocument)With(Registry()).Parse(Plans);
 		var nodes = Nodes(document);
 
-		Text(nodes, "Plans").Style.Color.Should().Be(Hex(0x0b6e4f));
-		Text(nodes, "Ship the editor").Style.Color.Should().Be(Hex(0x1565c0));
-		Text(nodes, "Outside").Style.Color.Should().NotBe(Hex(0x1565c0));
+		Text(nodes, "Plans").Style.Color.Fields().Should().Be(MockupValues.Rgb(0x0b6e4f));
+		Text(nodes, "Ship the editor").Style.Color.Fields().Should().Be(MockupValues.Rgb(0x1565c0));
+		Text(nodes, "Outside").Style.Color.Fields().Should().NotBe(MockupValues.Rgb(0x1565c0));
 		nodes[0].Style.Variables["--surface"].Should().Be("#fafafa");
 	}
 
@@ -117,8 +115,8 @@ public class MockupRegistryTests
 	{
 		var document = (MockupDocument)With(Registry()).Parse(Plans);
 
-		Text(Nodes(document, dark: false), "Plans").Style.Color.Should().Be(Hex(0x0b6e4f));
-		Text(Nodes(document, dark: true), "Plans").Style.Color.Should().Be(Hex(0x7fd1b9));
+		Text(Nodes(document, dark: false), "Plans").Style.Color.Fields().Should().Be(MockupValues.Rgb(0x0b6e4f));
+		Text(Nodes(document, dark: true), "Plans").Style.Color.Fields().Should().Be(MockupValues.Rgb(0x7fd1b9));
 	}
 
 	[VerifyTest]
@@ -228,7 +226,7 @@ public class MockupRegistryTests
 
 		document.Libraries.Select(file => file.Name).Should().Equal(["standard", "chips", "cards"]);
 		(document.Drawn[0].Children[0].Text, document.Drawn[1].Text).Should().Be(("Ship", "Alone"));
-		Text(Nodes(document), "Alone").Style.Color.Should().Be(Hex(0xaa0000));
+		Text(Nodes(document), "Alone").Style.Color.Fields().Should().Be(MockupValues.Rgb(0xaa0000));
 	}
 
 	[VerifyTest]

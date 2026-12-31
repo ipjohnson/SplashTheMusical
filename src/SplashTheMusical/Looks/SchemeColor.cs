@@ -6,8 +6,14 @@ using SplashTheMusical.Themes;
 namespace SplashTheMusical.Looks;
 
 /// <summary>An opaque sRGB colour with whole channels from 0 to 255, as <c>#rrggbb</c> holds it.</summary>
-internal readonly record struct SchemeColor(byte R, byte G, byte B)
+internal readonly struct SchemeColor(byte r, byte g, byte b)
 {
+	public byte R { get; } = r;
+
+	public byte G { get; } = g;
+
+	public byte B { get; } = b;
+
 	public static SchemeColor Black { get; } = new(0, 0, 0);
 
 	public static SchemeColor White { get; } = new(255, 255, 255);
