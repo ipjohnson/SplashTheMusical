@@ -35,9 +35,13 @@ internal interface IWardleyShape
 }
 
 /// <summary>A <c>g</c> and its children.</summary>
-/// <param name="NodeId">The id of the node a <c>g.wardley-node</c> draws, which names its box. It is not written.</param>
-internal sealed record WardleyGroup(string? Class, string? NodeId = null) : IWardleyShape
+internal sealed class WardleyGroup(string? cls, string? nodeId = null) : IWardleyShape
 {
+	public string? Class { get; } = cls;
+
+	/// <summary>The id of the node a <c>g.wardley-node</c> draws, which names its box. It is not written.</summary>
+	public string? NodeId { get; } = nodeId;
+
 	private readonly string? _owner;
 
 	public string? Owner
@@ -70,8 +74,22 @@ internal enum WardleyMarker
 	LinkStart,
 }
 
-internal sealed record WardleyLine(string? Class, double X1, double Y1, double X2, double Y2, string? Stroke, double StrokeWidth) : IWardleyShape
+internal sealed class WardleyLine(string? cls, double x1, double y1, double x2, double y2, string? stroke, double strokeWidth) : IWardleyShape
 {
+	public string? Class { get; } = cls;
+
+	public double X1 { get; } = x1;
+
+	public double Y1 { get; } = y1;
+
+	public double X2 { get; } = x2;
+
+	public double Y2 { get; } = y2;
+
+	public string? Stroke { get; } = stroke;
+
+	public double StrokeWidth { get; } = strokeWidth;
+
 	private readonly string? _owner;
 
 	public string? Owner
@@ -89,8 +107,22 @@ internal sealed record WardleyLine(string? Class, double X1, double Y1, double X
 	public WardleyMarker MarkerEnd { get; init; }
 }
 
-internal sealed record WardleyCircle(string? Class, double Cx, double Cy, double R, string? Fill, string? Stroke, double StrokeWidth) : IWardleyShape
+internal sealed class WardleyCircle(string? cls, double cx, double cy, double r, string? fill, string? stroke, double strokeWidth) : IWardleyShape
 {
+	public string? Class { get; } = cls;
+
+	public double Cx { get; } = cx;
+
+	public double Cy { get; } = cy;
+
+	public double R { get; } = r;
+
+	public string? Fill { get; } = fill;
+
+	public string? Stroke { get; } = stroke;
+
+	public double StrokeWidth { get; } = strokeWidth;
+
 	private readonly string? _owner;
 
 	public string? Owner
@@ -101,8 +133,20 @@ internal sealed record WardleyCircle(string? Class, double Cx, double Cy, double
 }
 
 /// <summary>A <c>rect</c>, at the origin when <see cref="X"/> and <see cref="Y"/> are <c>null</c>.</summary>
-internal sealed record WardleyRect(string? Class, double? X, double? Y, double Width, double Height, string? Fill) : IWardleyShape
+internal sealed class WardleyRect(string? cls, double? x, double? y, double width, double height, string? fill) : IWardleyShape
 {
+	public string? Class { get; } = cls;
+
+	public double? X { get; } = x;
+
+	public double? Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public string? Fill { get; } = fill;
+
 	private readonly string? _owner;
 
 	public string? Owner
@@ -120,8 +164,14 @@ internal sealed record WardleyRect(string? Class, double? X, double? Y, double W
 }
 
 /// <summary>An accelerator's or deaccelerator's arrow: a closed path through <see cref="Points"/>.</summary>
-internal sealed record WardleyArrowPath(IReadOnlyList<(double X, double Y)> Points, string? Fill, string? Stroke) : IWardleyShape
+internal sealed class WardleyArrowPath(IReadOnlyList<(double X, double Y)> points, string? fill, string? stroke) : IWardleyShape
 {
+	public IReadOnlyList<(double X, double Y)> Points { get; } = points;
+
+	public string? Fill { get; } = fill;
+
+	public string? Stroke { get; } = stroke;
+
 	private readonly string? _owner;
 
 	public string? Owner
@@ -132,9 +182,20 @@ internal sealed record WardleyArrowPath(IReadOnlyList<(double X, double Y)> Poin
 }
 
 /// <summary>A <c>text</c> on one line, with the text the browser shows.</summary>
-/// <param name="Rotation">The angle and centre of its <c>rotate</c> transform, or <c>null</c> for none.</param>
-internal sealed record WardleyText(string? Class, double X, double Y, string Text, string? Fill, double FontSize) : IWardleyShape
+internal sealed class WardleyText(string? cls, double x, double y, string text, string? fill, double fontSize) : IWardleyShape
 {
+	public string? Class { get; } = cls;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public string Text { get; } = text;
+
+	public string? Fill { get; } = fill;
+
+	public double FontSize { get; } = fontSize;
+
 	private readonly string? _owner;
 
 	public string? Owner
@@ -149,5 +210,6 @@ internal sealed record WardleyText(string? Class, double X, double Y, string Tex
 
 	public string? Baseline { get; init; }
 
+	/// <summary>The angle and centre of its <c>rotate</c> transform, or <c>null</c> for none.</summary>
 	public (double Angle, double X, double Y)? Rotation { get; init; }
 }

@@ -89,13 +89,29 @@ internal sealed class ZenUmlLayoutStep
 	}
 
 	/// <summary>A message <c>MessageCollector</c> collects: <c>From()</c>, <c>Owner()</c> and <c>SignatureText()</c>.</summary>
-	private sealed record OwnableMessage(string? From, string? To, string Signature, bool Creation);
+	private sealed class OwnableMessage(string? from, string? to, string signature, bool creation)
+	{
+		public string? From { get; } = from;
+
+		public string? To { get; } = to;
+
+		public string Signature { get; } = signature;
+
+		public bool Creation { get; } = creation;
+	}
 
 	/// <summary>What a statement's context finds above it.</summary>
-	/// <param name="Owner"><c>getOwnerFromAncestor</c>: the receiver of the nearest enclosing message or creation that has one.</param>
-	/// <param name="ReturnTo"><c>ReturnTo()</c> of a <c>return</c> in the block.</param>
-	/// <param name="InOccurrence">Whether a message or a creation encloses the block.</param>
-	private readonly record struct Scope(string? Owner, string? ReturnTo, bool InOccurrence);
+	private readonly struct Scope(string? owner, string? returnTo, bool inOccurrence)
+	{
+		/// <summary><c>getOwnerFromAncestor</c>: the receiver of the nearest enclosing message or creation that has one.</summary>
+		public string? Owner { get; } = owner;
+
+		/// <summary><c>ReturnTo()</c> of a <c>return</c> in the block.</summary>
+		public string? ReturnTo { get; } = returnTo;
+
+		/// <summary>Whether a message or a creation encloses the block.</summary>
+		public bool InOccurrence { get; } = inOccurrence;
+	}
 
 	/// <summary>A statement as <c>walkStatements</c> gives it.</summary>
 	private sealed class StatementInfo
@@ -1701,8 +1717,8 @@ internal sealed class ZenUmlLayoutStep
 		{
 			if (sorted[i].Y - sorted[i - 1].Y < MinReturnGap)
 			{
-				var moved = sorted[i] with { Y = sorted[i - 1].Y + MinReturnGap };
-				sorted[i] = moved;
+				var r = sorted[i];
+				sorted[i] = new ZenUmlReturnGeometry(r.FromX, r.ToX, sorted[i - 1].Y + MinReturnGap, r.Label, r.IsReverse, r.IsSelf, r.Number, r.From, r.To);
 			}
 		}
 
@@ -1725,8 +1741,7 @@ internal sealed class ZenUmlLayoutStep
 
 			if (depth > 0)
 			{
-				var moved = inner with { X = inner.X + (depth * OccurrenceBarSideWidth) };
-				shifted.Add(moved);
+				shifted.Add(new ZenUmlOccurrenceGeometry(inner.X + (depth * OccurrenceBarSideWidth), inner.Y, inner.Width, inner.Height, inner.Participant, inner.Number));
 			}
 			else
 			{

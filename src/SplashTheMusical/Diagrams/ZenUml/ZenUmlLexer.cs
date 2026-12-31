@@ -86,8 +86,14 @@ internal enum ZenUmlTokenKind : byte
 }
 
 /// <summary>A token: its kind and its span in the text the lexer read.</summary>
-internal readonly record struct ZenUmlToken(ZenUmlTokenKind Kind, int Start, int Length)
+internal readonly struct ZenUmlToken(ZenUmlTokenKind kind, int start, int length)
 {
+	public ZenUmlTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
 	public int End => Start + Length;
 
 	/// <summary>Whether the parser sees the token: it is on the default channel.</summary>

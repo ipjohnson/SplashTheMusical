@@ -49,7 +49,14 @@ internal enum WardleyTokenKind : byte
 	End,
 }
 
-internal readonly record struct WardleyToken(WardleyTokenKind Kind, int Start, int Length);
+internal readonly struct WardleyToken(WardleyTokenKind kind, int start, int length)
+{
+	public WardleyTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>wardley.langium</c> at mermaid 12.3.0, which has no token builder of its own. Its

@@ -64,16 +64,55 @@ internal sealed class WardleyData
 		public bool IsPipelineParent { get; set; }
 	}
 
-	internal sealed record Link(string Source, string Target, bool Dashed, string? Label, WardleyFlow? Flow);
+	internal sealed class Link(string source, string target, bool dashed, string? label, WardleyFlow? flow)
+	{
+		public string Source { get; } = source;
 
-	internal sealed record Trend(string NodeId, double TargetX, double TargetY);
+		public string Target { get; } = target;
 
-	internal sealed record Pipeline(string NodeId, List<string> ComponentIds);
+		public bool Dashed { get; } = dashed;
 
-	internal sealed record Annotation(double Number, double X, double Y, string Text);
+		public string? Label { get; } = label;
+
+		public WardleyFlow? Flow { get; } = flow;
+	}
+
+	internal sealed class Trend(string nodeId, double targetX, double targetY)
+	{
+		public string NodeId { get; } = nodeId;
+
+		public double TargetX { get; } = targetX;
+
+		public double TargetY { get; } = targetY;
+	}
+
+	internal sealed class Pipeline(string nodeId, List<string> componentIds)
+	{
+		public string NodeId { get; } = nodeId;
+
+		public List<string> ComponentIds { get; } = componentIds;
+	}
+
+	internal sealed class Annotation(double number, double x, double y, string text)
+	{
+		public double Number { get; } = number;
+
+		public double X { get; } = x;
+
+		public double Y { get; } = y;
+
+		public string Text { get; } = text;
+	}
 
 	/// <summary>A note's text or an accelerator's name, at its position.</summary>
-	internal sealed record Mark(string Text, double X, double Y);
+	internal sealed class Mark(string text, double x, double y)
+	{
+		public string Text { get; } = text;
+
+		public double X { get; } = x;
+
+		public double Y { get; } = y;
+	}
 
 	public static WardleyData Build(WardleyDocument document)
 	{

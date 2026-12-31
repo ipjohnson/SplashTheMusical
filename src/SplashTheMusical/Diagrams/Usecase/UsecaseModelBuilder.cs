@@ -65,19 +65,75 @@ internal struct UsecaseModelBuilder : IDisposable
 	}
 
 	/// <summary>A node where a statement names it: its id, the place of the name and its label.</summary>
-	private readonly record struct Name(UsecaseNode Node, int Id, int Position, bool Generated, string LabelText, bool LabelMarkdown);
+	private readonly struct Name(UsecaseNode node, int id, int position, bool generated, string labelText, bool labelMarkdown)
+	{
+		public UsecaseNode Node { get; } = node;
 
-	private readonly record struct ElementDraft(Name Name, bool Actor, Shape Shape, int Parent);
+		public int Id { get; } = id;
 
-	private readonly record struct RelationshipDraft(Name Source, bool SourceDeclared, Name Target, bool TargetDeclared, UsecaseRelation Relation, int Edge);
+		public int Position { get; } = position;
 
-	private readonly record struct JsonDraft(UsecaseJsonStatement Statement, int Id);
+		public bool Generated { get; } = generated;
 
-	private readonly record struct Declaration(DeclarationKind Kind, int Index);
+		public string LabelText { get; } = labelText;
 
-	private readonly record struct Assignment(int Target, List<UsecaseProperty> Properties);
+		public bool LabelMarkdown { get; } = labelMarkdown;
+	}
 
-	private readonly record struct NoteDraft(int Target, UsecaseText Text);
+	private readonly struct ElementDraft(Name name, bool actor, Shape shape, int parent)
+	{
+		public Name Name { get; } = name;
+
+		public bool Actor { get; } = actor;
+
+		public Shape Shape { get; } = shape;
+
+		public int Parent { get; } = parent;
+	}
+
+	private readonly struct RelationshipDraft(Name source, bool sourceDeclared, Name target, bool targetDeclared, UsecaseRelation relation,
+		int edge)
+	{
+		public Name Source { get; } = source;
+
+		public bool SourceDeclared { get; } = sourceDeclared;
+
+		public Name Target { get; } = target;
+
+		public bool TargetDeclared { get; } = targetDeclared;
+
+		public UsecaseRelation Relation { get; } = relation;
+
+		public int Edge { get; } = edge;
+	}
+
+	private readonly struct JsonDraft(UsecaseJsonStatement statement, int id)
+	{
+		public UsecaseJsonStatement Statement { get; } = statement;
+
+		public int Id { get; } = id;
+	}
+
+	private readonly struct Declaration(DeclarationKind kind, int index)
+	{
+		public DeclarationKind Kind { get; } = kind;
+
+		public int Index { get; } = index;
+	}
+
+	private readonly struct Assignment(int target, List<UsecaseProperty> properties)
+	{
+		public int Target { get; } = target;
+
+		public List<UsecaseProperty> Properties { get; } = properties;
+	}
+
+	private readonly struct NoteDraft(int target, UsecaseText text)
+	{
+		public int Target { get; } = target;
+
+		public UsecaseText Text { get; } = text;
+	}
 
 	private IdMap _ids;
 	private PooledList<Symbol> _symbols;

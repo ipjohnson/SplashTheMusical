@@ -11,7 +11,12 @@ namespace SplashTheMusical.Diagrams.Usecase;
 internal static class UsecaseJson
 {
 	/// <summary>A row of the table: the key's path, and the value as JavaScript's <c>String</c> writes it.</summary>
-	public readonly record struct Row(string Key, string Value);
+	public readonly struct Row(string key, string value)
+	{
+		public string Key { get; } = key;
+
+		public string Value { get; } = value;
+	}
 
 	/// <summary>
 	/// The problem <c>JSON.parse</c> has with <paramref name="json"/>, or <c>null</c>. A value nested deeper than

@@ -163,9 +163,9 @@ public class WardleyParserTests
 			("A_P", "pipeline-component", 30.0, 50.0, null, null, false, true),
 			("A_Q", "pipeline-component", 60.0, 50.0, null, null, false, true)]);
 		data.Pipelines.Single().ComponentIds.Should().Equal(["A_Q"]);
-		data.Links.Should().Equal(
-			[new WardleyData.Link("B", "A_P", false, "a<>b", WardleyFlow.Both),
-			new WardleyData.Link("B", "Ghost", true, null, null)]);
-		data.Trends.Should().Equal([new WardleyData.Trend("A", 70, 50)]);
+		data.Links.Select(l => (l.Source, l.Target, l.Dashed, l.Label, l.Flow)).Should().Equal(
+			[("B", "A_P", false, "a<>b", (WardleyFlow?)WardleyFlow.Both),
+			("B", "Ghost", true, null, null)]);
+		data.Trends.Select(t => (t.NodeId, t.TargetX, t.TargetY)).Should().Equal([("A", 70.0, 50.0)]);
 	}
 }

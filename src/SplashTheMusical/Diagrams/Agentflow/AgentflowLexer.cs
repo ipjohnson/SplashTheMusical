@@ -100,8 +100,14 @@ internal enum AgentflowTokenKind : byte
 	Space,
 }
 
-internal readonly record struct AgentflowToken(AgentflowTokenKind Kind, int Start, int Length)
+internal readonly struct AgentflowToken(AgentflowTokenKind kind, int start, int length)
 {
+	public AgentflowTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
 	public int End => Start + Length;
 }
 

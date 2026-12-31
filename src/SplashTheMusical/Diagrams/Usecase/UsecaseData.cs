@@ -15,19 +15,33 @@ internal enum UsecaseNodeKind
 }
 
 /// <summary>What <c>getData</c> gives a use case diagram's node besides the fields of every node.</summary>
-/// <param name="ActorType">An actor's <c>actorType</c>: <c>normal</c>, <c>hollow</c>, <c>awesome</c> or <c>icon</c>.</param>
-/// <param name="Stereotype">The stereotype an actor or a business use case draws under or over its label, escaped, or <c>null</c>.</param>
-/// <param name="Rows">A JSON table's rows, escaped.</param>
-/// <param name="BoundaryType">A boundary's <c>boundaryType</c>: <c>rect</c> or <c>package</c>.</param>
-internal sealed record UsecaseNodeContent(
-	UsecaseNodeKind Kind,
-	string ActorType = "normal",
-	bool Business = false,
-	string? Stereotype = null,
-	IReadOnlyList<UsecaseJson.Row>? Rows = null,
-	string? BoundaryType = null,
-	string? Icon = null)
+internal sealed class UsecaseNodeContent(
+	UsecaseNodeKind kind,
+	string actorType = "normal",
+	bool business = false,
+	string? stereotype = null,
+	IReadOnlyList<UsecaseJson.Row>? rows = null,
+	string? boundaryType = null,
+	string? icon = null)
 {
+	public UsecaseNodeKind Kind { get; } = kind;
+
+	/// <summary>An actor's <c>actorType</c>: <c>normal</c>, <c>hollow</c>, <c>awesome</c> or <c>icon</c>.</summary>
+	public string ActorType { get; } = actorType;
+
+	public bool Business { get; } = business;
+
+	/// <summary>The stereotype an actor or a business use case draws under or over its label, escaped, or <c>null</c>.</summary>
+	public string? Stereotype { get; } = stereotype;
+
+	/// <summary>A JSON table's rows, escaped.</summary>
+	public IReadOnlyList<UsecaseJson.Row>? Rows { get; } = rows;
+
+	/// <summary>A boundary's <c>boundaryType</c>: <c>rect</c> or <c>package</c>.</summary>
+	public string? BoundaryType { get; } = boundaryType;
+
+	public string? Icon { get; } = icon;
+
 	/// <summary>The width <c>insertLabel</c> wraps a JSON table's cells at: <c>flowchart.wrappingWidth</c>, or <c>createText</c>'s 200.</summary>
 	public double CellWrapWidth { get; init; } = 200;
 }
@@ -74,7 +88,7 @@ internal static class UsecaseData
 					actor.Type,
 					actor.Business,
 					actor.Stereotype is { } stereotype ? Escape(stereotype) : null,
-					Icon: actor.Type == "icon" ? IconName(actor.Icon) : null),
+					icon: actor.Type == "icon" ? IconName(actor.Icon) : null),
 			});
 		}
 
@@ -107,7 +121,7 @@ internal static class UsecaseData
 				ParentId = useCase.ParentId,
 				LabelFont = usecaseFont,
 				SpreadPorts = ellipse,
-				Usecase = ellipse ? new UsecaseNodeContent(business ? UsecaseNodeKind.Business : UsecaseNodeKind.Ellipse, Business: business, Stereotype: stereotype) : null,
+				Usecase = ellipse ? new UsecaseNodeContent(business ? UsecaseNodeKind.Business : UsecaseNodeKind.Ellipse, business: business, stereotype: stereotype) : null,
 			});
 		}
 
@@ -127,7 +141,7 @@ internal static class UsecaseData
 
 		foreach (var json in db.JsonNodes)
 		{
-			var content = new UsecaseNodeContent(UsecaseNodeKind.Json, Rows: EscapedRows(json.Rows))
+			var content = new UsecaseNodeContent(UsecaseNodeKind.Json, rows: EscapedRows(json.Rows))
 			{
 				CellWrapWidth = cellWrapWidth is { } wrap && wrap != 0 && !double.IsNaN(wrap) ? wrap : 200,
 			};
@@ -161,7 +175,7 @@ internal static class UsecaseData
 				Classes = Classes(["default", "system-boundary", "system-boundary-" + boundary.Type], boundary.Classes),
 				CssStyles = [.. boundary.Styles],
 				CssCompiledStyles = CompiledStyles(db, boundary.Classes),
-				Usecase = new UsecaseNodeContent(UsecaseNodeKind.Boundary, BoundaryType: boundary.Type),
+				Usecase = new UsecaseNodeContent(UsecaseNodeKind.Boundary, boundaryType: boundary.Type),
 			});
 		}
 
