@@ -44,8 +44,10 @@ The keyword lines `json` and `yaml` draw a schema as a data document. A YAML sch
 matter or the keyword line before it, because Mermaid reads a first `---` as the start of front matter.
 
 `stm` reads a file by its content first. A `.json`, `.yaml` or `.yml` file that is a schema draws as one. So does a file
-that ends in `.schema.json` or `.schema.yaml` and has no `$schema`. `.schema.yml` is not such an ending, because Drupal's
-modules describe their config in files of that name.
+that ends in `.schema.json` or `.schema.yaml`, whatever its `$schema` says. `.schema.yml` is not such an ending, because
+Drupal's modules describe their config in files of that name. A `.yaml` file that starts with front matter is a stream
+of YAML documents to `stm`, as it is for an OpenAPI spec, so a schema with front matter goes in a `.mmd` file or a
+fence.
 
 ```bash
 stm render user.schema.json -o user.svg
@@ -111,8 +113,8 @@ makes no request. A `$ref` to a schema that has an `$id` in the document finds i
 
 ## The drafts
 
-STM reads drafts 4, 6, 7, 2019-09 and 2020-12. `$schema` names the draft, and a schema without one is read as 2020-12. An
-address of json-schema.org that names another draft is a warning, and the schema is read as 2020-12.
+STM reads drafts 4, 6, 7, 2019-09 and 2020-12. `$schema` names the draft, and a schema without one is read as 2020-12.
+An address of json-schema.org that names another draft is a warning, and the schema is read as 2020-12.
 
 | What differs | Drafts 4, 6 and 7 | Drafts 2019-09 and 2020-12 |
 |---|---|---|
