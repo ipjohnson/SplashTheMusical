@@ -1,0 +1,24 @@
+---
+animation:
+  steps:
+    - drill: branches
+    - drill: "branches > harbour"
+    - drill: "branches > harbour > hours"
+    - label: Back to the branches
+      drill: branches
+    - label: Back to the root
+      drill: ""
+---
+yaml
+# A library's settings, whose animation walks from the root down to a branch's hours and back up.
+name: City library
+loans:
+  days: 21
+  renewals: 2
+branches:
+  central:
+    floors: 3
+    hours: { weekdays: 9-20, saturday: 10-17 }
+  harbour:
+    floors: 1
+    hours: { weekdays: 10-18, saturday: 10-14 }

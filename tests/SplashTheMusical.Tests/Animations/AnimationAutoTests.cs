@@ -4,8 +4,8 @@ using static SplashTheMusical.Tests.Animations.AnimationPresetNamesTests;
 namespace SplashTheMusical.Tests.Animations;
 
 /// <summary>
-/// What <c>auto</c> plays on each type that animates: the one of <c>walk</c>, <c>build</c>, <c>point</c> and
-/// <c>flow</c> the type's module names, or <c>build</c> when that preset has nothing to play.
+/// What <c>auto</c> plays on each type that animates: the one of <c>walk</c>, <c>build</c>, <c>point</c>,
+/// <c>flow</c> and <c>tour</c> the type's module names, or <c>build</c> when that preset has nothing to play.
 /// </summary>
 public class AnimationAutoTests
 {
@@ -51,6 +51,7 @@ public class AnimationAutoTests
 		("sankey/docs-sankey-001", "flow"),
 		("wardley/docs-wardley-001", "flow"),
 		("openapi: 3.1.0\ninfo:\n  title: Plans\n  version: 1.0.0\npaths:\n  /plans:\n    get:\n      responses:\n        '200':\n          description: The plans\n", "tour"),
+		("json\n{\"shop\": {\"open\": true}}\n", "tour"),
 		("mockup\nbody:\n  - label: Display name\n  - input: { value: Alex Morgan }\n  - button.primary: Save changes\n", "walk"),
 	];
 

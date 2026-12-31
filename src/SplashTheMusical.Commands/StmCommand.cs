@@ -73,10 +73,10 @@ public static class StmCommand
 		the folder ending-<n>, n counting the endings from 0.
 		--ending names the ending of the animation block that plays, instead of the first.
 		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
-		--focus names the level of an OpenAPI spec or a data document that render draws, as a trail of rows with >
-		between them, such as '/plans/{id}/steps > POST > 201 > Step' or 'bin > 0'. Without it, render draws the focus
-		of the config's openapi or data block, or the top level. A trail that names no level is a warning, and the top
-		level is drawn.
+		--focus names the level that render draws of a diagram drawn one level at a time, such as an OpenAPI spec or a
+		data document, as a trail of rows with > between them, such as '/plans/{id}/steps > POST > 201 > Step' or
+		'bin > 0'. Without it, render draws the focus of the type's config block, such as openapi or data, or the top
+		level. A trail that names no level is a warning, and the top level is drawn.
 		--data gives the data set name of a .mockup file from a YAML or JSON file, in place of the source's set of that
 		name. It may be given once for each set.
 		--preset gives a .mockup file's preset name from a file, and --library gives its library name from a file, each
@@ -84,12 +84,6 @@ public static class StmCommand
 		a library a source gets without use, once for each library. render, parse, format and mockup take them. A
 		problem of one of the files is printed with its path, line and column.
 		""";
-
-	/// <summary>The type of an OpenAPI spec, which <c>--focus</c> applies to.</summary>
-	private const string OpenApiType = "openapi";
-
-	/// <summary>The type of a data document, which <c>--focus</c> applies to.</summary>
-	private const string DataType = "data";
 
 	/// <summary>The pixels per unit of a PNG without <c>--scale</c>.</summary>
 	public const double DefaultScale = 2;
@@ -200,7 +194,7 @@ public static class StmCommand
 		var source = options.Input is null or "-" ? host.ReadStdin() : host.ReadText(options.Input);
 		// Every input reads a mockup, and only a .mockup file takes the options of the mockup's registry and data.
 		var mockup = options.Input is { } path && path.EndsWith(".mockup", StringComparison.OrdinalIgnoreCase);
-		var keywordLine = options.Input is { } file && file != "-" ? DataFiles.KeywordLine(file, source) : null;
+		var keywordLine = options.Input is { } file && file != "-" ? FileKeywords.KeywordLine(file, source) : null;
 		if (keywordLine is not null)
 		{
 			source = keywordLine + source;
@@ -227,7 +221,7 @@ public static class StmCommand
 		var toStdout = command == "parse" && !mockup;
 		foreach (var diagnostic in diagnostics)
 		{
-			var line = options.Files.InPath(keywordLine is null ? diagnostic : DataFiles.InFile(diagnostic)).ToString() + "\n";
+			var line = options.Files.InPath(keywordLine is null ? diagnostic : FileKeywords.InFile(diagnostic)).ToString() + "\n";
 			if (toStdout)
 			{
 				host.WriteStdout(line);
@@ -267,10 +261,9 @@ public static class StmCommand
 			return 1;
 		}
 
-		var leveled = document.DiagramType is OpenApiType or DataType;
-		if (options.Focus is not null && !leveled)
+		if (options.Focus is not null && !document.DrawnInLevels)
 		{
-			host.WriteStderr($"stm: {name} is not an OpenAPI spec or a data document, so --focus does not apply\n");
+			host.WriteStderr($"stm: {name} is not drawn one level at a time, so --focus does not apply\n");
 			return 1;
 		}
 
@@ -283,10 +276,10 @@ public static class StmCommand
 			}
 
 			var warnings = new List<MermaidDiagnostic>();
-			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Focus = options.Focus, Diagnostics = data.Count == 0 && !leveled ? null : warnings });
+			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Focus = options.Focus, Diagnostics = data.Count == 0 && !document.DrawnInLevels ? null : warnings });
 			foreach (var warning in warnings)
 			{
-				host.WriteStderr(options.Files.InPath(keywordLine is null ? warning : DataFiles.InFile(warning)).ToString() + "\n");
+				host.WriteStderr(options.Files.InPath(keywordLine is null ? warning : FileKeywords.InFile(warning)).ToString() + "\n");
 			}
 
 			if (options.Animated || options.Bundle)
@@ -310,7 +303,7 @@ public static class StmCommand
 		}
 
 		var written = mermaid.Write(document);
-		Write(host, keywordLine is null ? written : DataFiles.WithoutKeywordLine(written), options.Output);
+		Write(host, keywordLine is null ? written : FileKeywords.WithoutKeywordLine(written), options.Output);
 		return 0;
 	}
 

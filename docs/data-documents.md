@@ -85,8 +85,8 @@ drawn. `RenderOptions.LevelPage` names the page drawn, from 0, and the first pag
 `Mermaid.Level` gives a host the level a render draws, with its crumbs, rows and page, as it gives an OpenAPI spec's.
 A data level has no filters.
 
-The `data` block is read by `LevelConfig`, which reads the `openapi` block too, and `LevelBlock` checks the frame of
-both.
+`LevelConfig` reads the `data` block, as it reads the block of every type drawn one level at a time, which the type's id
+names. `LevelBlock` checks the frame.
 
 The config's `data` block sets the frame and the focus. mermaid.js drops the block, and STM keeps only these keys.
 
@@ -115,6 +115,34 @@ services:
   web: { image: web:1.4 }
 ```
 
+## Animation
+
+The front matter's `animation:` block plays on a data document as [docs/animation.md](animation.md) gives it. A step's
+`drill` names a level by its trail, as a focus does, and moves to it:
+
+```yaml
+---
+animation:
+  steps:
+    - drill: branches
+    - drill: branches > harbour > hours
+    - label: Back to the root
+      drill: ""
+---
+yaml
+branches:
+  harbour:
+    hours: { weekdays: 10-18, saturday: 10-14 }
+```
+
+The animation starts at the root, whatever the focus says, and `drill: ""` goes back up to it. `tour`, which `auto`
+plays, shows the root, then drills into each of its rows that opens a level. The slide, the layers and what each output
+draws are those of an OpenAPI spec, which [openapi.md](openapi.md#animation) describes, because `LevelModule` in
+`src/SplashTheMusical/Diagrams` plays the steps of both types.
+
+A file that `stm` adds a keyword line to holds no front matter, so an animated document is written with its keyword line
+in a `.mmd` or `.data` file, as [corpus/data/yaml-drill.data](../corpus/data/yaml-drill.data) is.
+
 ## stm
 
 `stm render`, `stm parse` and `stm format` read a `.json`, `.yaml`, `.yml` or `.toml` file as a data document of its
@@ -123,15 +151,16 @@ format: the file's text gets a keyword line before it is read, unless its first 
 `stm render` prints the warnings of a data document's frame and focus to stderr.
 
 A `.yaml`, `.yml` or `.json` file that is an OpenAPI spec, as `OpenApiDetector.IsSpec` finds it, is read as it is, and
-the `openapi` type draws it, which [openapi.md](openapi.md) describes. `DataFiles.KeywordLine` in
-`src/SplashTheMusical.Commands` decides. `stm render --focus` names the level as the config's `focus` does.
+the `openapi` type draws it, which [openapi.md](openapi.md) describes. `FileKeywords` in
+`src/SplashTheMusical.Commands` holds the table of file endings and decides. `stm render --focus` names the level as the config's `focus` does.
 
 ## Tests and corpus
 
-`corpus/data` holds one case per format, one with an alias, one that pages and one with several YAML documents, each
-a `.data` file with its keyword line. `.data` keeps them out of the `.mmd` cases the oracle reads. `DataCorpusTests`
+`corpus/data` holds one case per format, one with an alias, one that pages, one with several YAML documents and one whose
+animation drills, each a `.data` file with its keyword line. `.data` keeps them out of the `.mmd` cases the oracle reads. `DataCorpusTests`
 holds each case to reading without a problem, writing back to its own text and drawing in both outputs.
-`DataDocumentTests` covers the mapping, the focus and the frame, `StmDataFileTests` the command, and `DataGenerator`
+`DataDocumentTests` covers the mapping, the focus and the frame, `DataDrillAnimationTests` the `drill` steps,
+`StmDataFileTests` the command, and `DataGenerator`
 gives `RoundTripPropertyTests` random documents of each format.
 
 ## Not done
