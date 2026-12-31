@@ -16,6 +16,12 @@ public abstract class MermaidDocument
 	public abstract string DiagramType { get; }
 
 	/// <summary>
+	/// Whether the type is drawn one level at a time, so <see cref="RenderOptions.Focus"/> names the level drawn and the
+	/// config block that <see cref="DiagramType"/> names sets its focus and its frame.
+	/// </summary>
+	internal virtual bool DrawnInLevels => false;
+
+	/// <summary>
 	/// The <c>title</c> of the front matter, as mermaid.js reads it: the value's string form, or <c>null</c> when the value
 	/// is missing, <c>false</c>, <c>0</c> or empty.
 	/// </summary>

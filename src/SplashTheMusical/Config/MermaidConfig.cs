@@ -13,16 +13,11 @@ public sealed partial class MermaidConfig
 	public DreadConfig Dread { get; private set; } = DreadConfig.Default;
 
 	/// <summary>
-	/// The <c>openapi</c> block, which sets the level an OpenAPI spec draws and the size of its frame. A config without
-	/// the block has one that sets nothing.
+	/// The block of a type drawn one level at a time, which the type's id names, such as <c>openapi</c> or <c>data</c>. It
+	/// sets the level drawn and the size of its frame. A config without the block, and one of another type, has one that
+	/// sets nothing.
 	/// </summary>
-	internal LevelConfig OpenApi { get; private set; } = LevelConfig.Default;
-
-	/// <summary>
-	/// The <c>data</c> block, which sets the level a data document draws and the size of its frame. A config without the
-	/// block has one that sets nothing.
-	/// </summary>
-	internal LevelConfig Data { get; private set; } = LevelConfig.Default;
+	internal LevelConfig Level { get; private set; } = LevelConfig.Default;
 
 	/// <summary>The key of <see cref="HandDrawnDetail"/> in the config.</summary>
 	internal const string HandDrawnDetailKey = "handDrawn";
@@ -47,15 +42,15 @@ public sealed partial class MermaidConfig
 
 	/// <summary>
 	/// The config of a merged value: what config.schema.yaml has, by <see cref="FromValue"/>, the <c>dread</c> block,
-	/// the <c>openapi</c> and <c>data</c> blocks and <c>handDrawn</c>.
+	/// the block <paramref name="levels"/> and <c>handDrawn</c>.
 	/// </summary>
-	internal static MermaidConfig FromMerged(MermaidValue? value)
+	/// <param name="levels">The key of <see cref="Level"/>'s block, the id of a type drawn one level at a time, or <c>null</c> for another type.</param>
+	internal static MermaidConfig FromMerged(MermaidValue? value, string? levels)
 	{
 		var config = FromValue(value);
 		config.HandDrawnDetail = ReadHandDrawnDetail(value?[HandDrawnDetailKey]);
 		config.Dread = DreadConfig.FromValue(value?[DreadConfig.Key]);
-		config.OpenApi = LevelConfig.FromValue(value?[LevelConfig.OpenApiKey]);
-		config.Data = LevelConfig.FromValue(value?[LevelConfig.DataKey]);
+		config.Level = levels is null ? LevelConfig.Default : LevelConfig.FromValue(value?[levels]);
 		return config;
 	}
 
@@ -69,7 +64,8 @@ public sealed partial class MermaidConfig
 	/// <param name="diagramType">The id of mermaid.js's detector for the diagram, such as <c>flowchart-v2</c> or <c>pie</c>.</param>
 	/// <remarks>
 	/// A value whose type does not fit its property reads as <c>null</c>. Keys that config.schema.yaml does not have, such
-	/// as <c>treemap</c>, are dropped, apart from <c>dread</c>, which <see cref="Dread"/> holds, and <c>openapi</c> and <c>data</c>. <see cref="ThemeVariables"/> holds the variables the theme computes, as mermaid.js
+	/// as <c>treemap</c>, are dropped, apart from <c>dread</c>, which <see cref="Dread"/> holds, and the block of a type drawn
+	/// one level at a time, such as <c>openapi</c> or <c>data</c>. <see cref="ThemeVariables"/> holds the variables the theme computes, as mermaid.js
 	/// computes them.
 	/// </remarks>
 	/// <exception cref="MermaidFormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
@@ -83,7 +79,7 @@ public sealed partial class MermaidConfig
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(diagramType);
 		ArgumentNullException.ThrowIfNull(themes);
-		return FromMerged(ConfigMerge.Apply(siteConfig, PreambleConfig.Resolve(document, diagramType), diagramType, themes));
+		return Merged(new ConfigSite(siteConfig, themes), document, diagramType);
 	}
 
 	/// <inheritdoc cref="Resolve(MermaidValue?, MermaidDocument, string)"/>
@@ -99,6 +95,12 @@ public sealed partial class MermaidConfig
 		ArgumentNullException.ThrowIfNull(themes);
 		ArgumentNullException.ThrowIfNull(look);
 		var resolved = new ResolvedLook(look, themes, siteConfig);
-		return FromMerged(ConfigMerge.Apply(resolved.Site, PreambleConfig.Resolve(document, diagramType), diagramType));
+		return Merged(resolved.Site, document, diagramType);
+	}
+
+	private static MermaidConfig Merged(ConfigSite site, MermaidDocument document, string diagramType)
+	{
+		var levels = document.DrawnInLevels ? document.DiagramType : null;
+		return FromMerged(ConfigMerge.Apply(site, PreambleConfig.Resolve(document, diagramType), diagramType, levels), levels);
 	}
 }

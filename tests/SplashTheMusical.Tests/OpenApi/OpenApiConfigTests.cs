@@ -30,7 +30,7 @@ public class OpenApiConfigTests
 	public void ADirectiveSetsTheBlockToo()
 	{
 		var source = "%%{init: {\"openapi\": {\"focus\": \"/plans > POST\", \"rows\": 4}}}%%\n" + Spec();
-		var config = Mermaid.Default.ResolveStyles(Mermaid.Default.Parse(source)).Config.OpenApi;
+		var config = Mermaid.Default.ResolveStyles(Mermaid.Default.Parse(source)).Config.Level;
 
 		config.Focus.Should().Be("/plans > POST");
 		config.Rows.Should().Be(4);
@@ -61,7 +61,7 @@ public class OpenApiConfigTests
 	[VerifyTest]
 	public void ValuesOfAnotherTypeReadAsNull()
 	{
-		var config = Mermaid.Default.ResolveStyles(Mermaid.Default.Parse(Front("    focus: 3\n    width: wide\n") + Spec())).Config.OpenApi;
+		var config = Mermaid.Default.ResolveStyles(Mermaid.Default.Parse(Front("    focus: 3\n    width: wide\n") + Spec())).Config.Level;
 
 		config.Focus.Should().BeNull();
 		config.Width.Should().BeNull();

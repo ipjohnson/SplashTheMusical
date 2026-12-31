@@ -3,12 +3,23 @@ using SplashTheMusical.Diagrams.OpenApi;
 namespace SplashTheMusical.Commands;
 
 /// <summary>
-/// How <c>stm</c> reads a <c>.json</c>, <c>.yaml</c>, <c>.yml</c> or <c>.toml</c> file: as a data document of its
-/// format, which the file's text gets a keyword line for, unless its first line is one already or the file is an
-/// OpenAPI spec, which the <c>openapi</c> type's detector claims as it is.
+/// The keyword line <c>stm</c> gives a file's text by the file's ending, so the file is read as the diagram type of that
+/// keyword. A file whose first line is one of the keywords already is read as it is, and so is an OpenAPI spec, which the
+/// <c>openapi</c> type's detector claims by its content.
 /// </summary>
-internal static class DataFiles
+internal static class FileKeywords
 {
+	/// <summary>Each file ending with the keyword of the type a file of it is read as.</summary>
+	private static readonly (string Ending, string Keyword)[] Table = BuildTable();
+
+	private static (string Ending, string Keyword)[] BuildTable() =>
+	[
+		(".json", "json"),
+		(".yaml", "yaml"),
+		(".yml", "yaml"),
+		(".toml", "toml"),
+	];
+
 	/// <summary>
 	/// The keyword line <paramref name="text"/>, the text of the file at <paramref name="path"/>, is read with, such as
 	/// <c>"toml\n"</c>, or <c>null</c> when it is read as it is.
@@ -26,7 +37,7 @@ internal static class DataFiles
 	public static MermaidDiagnostic InFile(MermaidDiagnostic problem) =>
 		problem.Line > 1 && problem.File is null ? problem with { Line = problem.Line - 1 } : problem;
 
-	/// <summary><paramref name="written"/>, a data document's text, without its keyword line.</summary>
+	/// <summary><paramref name="written"/>, the text of a document that <see cref="KeywordLine"/> gave a line, without that line.</summary>
 	public static string WithoutKeywordLine(string written)
 	{
 		var end = written.IndexOf('\n', StringComparison.Ordinal);
@@ -35,20 +46,18 @@ internal static class DataFiles
 
 	private static string? KeywordOf(string path)
 	{
-		if (path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+		foreach (var (ending, keyword) in Table)
 		{
-			return "json";
+			if (path.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
+			{
+				return keyword;
+			}
 		}
 
-		if (path.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".yml", StringComparison.OrdinalIgnoreCase))
-		{
-			return "yaml";
-		}
-
-		return path.EndsWith(".toml", StringComparison.OrdinalIgnoreCase) ? "toml" : null;
+		return null;
 	}
 
-	/// <summary>Whether the first line of <paramref name="text"/> that is not blank is <c>json</c>, <c>yaml</c> or <c>toml</c> alone.</summary>
+	/// <summary>Whether the first line of <paramref name="text"/> that is not blank is a keyword of the table alone.</summary>
 	private static bool StartsWithKeyword(string text)
 	{
 		var start = 0;
@@ -64,6 +73,14 @@ internal static class DataFiles
 		}
 
 		var line = text.Substring(start, end - start).TrimEnd();
-		return line is "json" or "yaml" or "toml";
+		foreach (var (_, keyword) in Table)
+		{
+			if (line == keyword)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 }
