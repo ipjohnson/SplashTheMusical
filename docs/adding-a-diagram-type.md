@@ -69,12 +69,13 @@ Reuse what is shared rather than copy it:
   upstream, such
   as pie or gantt, port that arithmetic into their layout step and use no engine.
 
-A type of STM's own that draws its document one level at a time, as `openapi` and `data` do, derives its document from
+A type of STM's own that draws its document one level at a time, as `openapi`, `jsonschema` and `data` do, derives its document from
 `LevelDocument` and its module from `LevelModule<TDocument>`, both in `src/SplashTheMusical/Diagrams`. It writes a reader,
 a writer and `Tree`, which maps the document onto a `LevelTree` of `src/SplashTheMusical/Levels`. The base gives it the
 layout, the drawing, the focus, the pages, the config block its `DiagramType` names, `Mermaid.Level`, `stm render --focus`
 and the `drill` steps of an animation. A file ending that `stm` reads as the type is a row of the table in
-`src/SplashTheMusical.Commands/FileKeywords.cs`.
+`src/SplashTheMusical.Commands/FileKeywords.cs`. A type known by a key of its document uses `DocumentKey`,
+`SchemaSource` and `SchemaLevels` of `src/SplashTheMusical/Schemas`, as `openapi` and `jsonschema` do.
 
 ## Both SVG outputs and every look
 

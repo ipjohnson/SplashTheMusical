@@ -65,6 +65,7 @@ export default defineConfig({
 						{ text: 'Parsing and diagnostics', link: '/guide/parsing' },
 						{ text: 'Generating and writing', link: '/guide/generating' },
 						{ text: 'The stm command', link: '/guide/cli' },
+						{ text: 'Schema documents', link: '/guide/schema-documents' },
 						{ text: 'Limits for untrusted input', link: '/guide/untrusted-input' },
 						{ text: 'Layout engines', link: '/guide/layout-engines' },
 						{ text: 'Strict styling', link: '/guide/strict-styling' },

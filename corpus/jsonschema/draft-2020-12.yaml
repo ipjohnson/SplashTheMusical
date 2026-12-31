@@ -1,0 +1,38 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Shop window
+description: What the shop shows this week, and where each thing stands
+type: object
+properties:
+  position:
+    type: array
+    prefixItems:
+      - { type: number, description: From the left }
+      - { type: number, description: From the floor }
+    items: false
+  size: { type: [integer, string] }
+  tags:
+    type: array
+    items: { type: string, enum: [new, sale, last] }
+    uniqueItems: true
+    contains: { const: new }
+  anything: true
+  retired: false
+  shape:
+    oneOf:
+      - title: A round table
+        type: object
+        properties: { kind: { const: circle }, radius: { type: number, exclusiveMinimum: 0 } }
+        required: [kind, radius]
+      - title: A square table
+        type: object
+        properties: { kind: { const: square }, side: { type: number, exclusiveMinimum: 0 } }
+        required: [kind, side]
+  supplier: { $ref: https://supplier.example/schemas/supplier.json }
+  code: { not: { enum: [none, unknown] }, type: string }
+patternProperties:
+  '^x-': { description: Notes of the shop's own }
+  '^price_[a-z]{3}$': { type: number, minimum: 0 }
+propertyNames: { maxLength: 40 }
+additionalProperties:
+  type: object
+  properties: { label: { type: string } }

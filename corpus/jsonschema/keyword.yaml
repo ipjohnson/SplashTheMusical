@@ -1,0 +1,17 @@
+jsonschema
+title: Opening hours
+type: object
+required: [days]
+properties:
+  days:
+    type: array
+    minItems: 1
+    maxItems: 7
+    items:
+      type: object
+      required: [day, from, to]
+      properties:
+        day: { enum: [mon, tue, wed, thu, fri, sat, sun] }
+        from: { type: string, format: time }
+        to: { type: string, format: time }
+  closed: { type: array, items: { type: string, format: date } }

@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$ref": "#/definitions/Shelf",
+  "definitions": {
+    "Shelf": {
+      "description": "One shelf of the library",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "books": { "type": "array", "items": { "$ref": "#/definitions/Book" } }
+      }
+    },
+    "Book": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "author": { "$ref": "#/definitions/Author" },
+        "sequel": { "$ref": "#/definitions/Book" }
+      }
+    },
+    "Author": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "favourite": { "oneOf": [{ "$ref": "#/definitions/Shelf" }, { "type": "null" }] },
+        "books": { "type": "array", "items": { "$ref": "#/definitions/Book" } }
+      }
+    }
+  }
+}

@@ -61,7 +61,7 @@ A table that dotted keys make is a `table`. A YAML number shows as JavaScript wr
 `.nan` as YAML writes them. A TOML integer shows in decimal, and a TOML float as TOML writes it, such as `2.0`, `inf`
 and `nan`. A date or time shows as the source writes it.
 
-A `$ref` string in JSON is a string. Only the OpenAPI type resolves `$ref`.
+A `$ref` string in JSON is a string. Only the types of schema documents, such as `openapi`, resolve `$ref`.
 
 ### YAML anchors, aliases and documents
 
@@ -150,8 +150,10 @@ format: the file's text gets a keyword line before it is read, unless its first 
 `toml`. A problem's line is its line in the file. `stm format` writes the file back without the keyword line.
 `stm render` prints the warnings of a data document's frame and focus to stderr.
 
-A `.yaml`, `.yml` or `.json` file that is an OpenAPI spec, as `OpenApiDetector.IsSpec` finds it, is read as it is, and
-the `openapi` type draws it, which [openapi.md](openapi.md) describes. `FileKeywords` in
+A `.yaml`, `.yml` or `.json` file that is an OpenAPI spec, as `DocumentKey.IsFirst` finds it, or a JSON Schema, as
+`JsonSchemaDetector.IsSchema` finds it, is read as it is, and the type `openapi` or `jsonschema` draws it, which
+[openapi.md](openapi.md) and [json-schema.md](json-schema.md) describe. So is a file that ends in `.schema.json` or
+`.schema.yaml`. `FileKeywords` in
 `src/SplashTheMusical.Commands` holds the table of file endings and decides. `stm render --focus` names the level as the config's `focus` does.
 
 ## Tests and corpus
