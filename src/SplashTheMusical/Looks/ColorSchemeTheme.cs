@@ -36,9 +36,7 @@ internal sealed class ColorSchemeTheme(string themeName, SchemePalette palette) 
 		{
 			foreach (var (key, value) in overrides.Entries)
 			{
-				variables[key] = variables.TryGetValue(key, out var own) && own.Kind == MermaidValueKind.Mapping && value.Kind == MermaidValueKind.Mapping
-					? Merged(own, value)
-					: value;
+				Merge(variables, key, value);
 			}
 		}
 
@@ -60,11 +58,9 @@ internal sealed class ColorSchemeTheme(string themeName, SchemePalette palette) 
 		var accent = p.Accent.Hex;
 		var muted = p.Muted.Hex;
 		var series = new SchemeColor[p.Series.Length];
-		var seriesHex = new string[p.Series.Length];
 		for (var i = 0; i < series.Length; i++)
 		{
 			series[i] = SchemeColor.Mix(p.Series[i], p.Background, 0.75);
-			seriesHex[i] = p.Series[i].Hex;
 		}
 
 		var crit = SchemeColor.Mix(p.Blocked, p.Background, 0.3);
@@ -185,10 +181,13 @@ internal sealed class ColorSchemeTheme(string themeName, SchemePalette palette) 
 		Set("quadrantInternalBorderStrokeFill", border);
 		Set("quadrantExternalBorderStrokeFill", border);
 		Set("quadrantTitleFill", text);
+		var chart = DiagramTones.SeriesOf(p.Background, p.Accent);
 		v["xyChart"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
 		{
 			["backgroundColor"] = MermaidValue.FromString(background),
-			["plotColorPalette"] = MermaidValue.FromString(string.Join(',', seriesHex)),
+			["plotColorPalette"] = MermaidValue.FromString(string.Join(',', chart)),
+			["dataLabelColor"] = MermaidValue.FromString(DiagramTones.SeriesText(p.Text, chart)),
+			[OutsideLabel] = MermaidValue.FromString(text),
 		});
 		v["packet"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
 		{
@@ -215,14 +214,31 @@ internal sealed class ColorSchemeTheme(string themeName, SchemePalette palette) 
 		return v;
 	}
 
-	private static MermaidValue Merged(MermaidValue own, MermaidValue value)
+	/// <summary>
+	/// The colour of an XY chart's value above its bar, where <c>dataLabelColor</c> is not readable on the background.
+	/// Only STM's looks and colour schemes set it. Their <c>dataLabelColor</c> is readable on a bar, so it is dark on a
+	/// dark background too.
+	/// </summary>
+	internal const string OutsideLabel = "dataLabelOutsideColor";
+
+	/// <summary>
+	/// Sets a theme variable of the config over a look's. A mapping such as <c>xyChart</c> keeps the look's keys the
+	/// config does not name.
+	/// </summary>
+	internal static void Merge(OrderedDictionary<string, MermaidValue> variables, string key, MermaidValue value)
 	{
-		var merged = new OrderedDictionary<string, MermaidValue>(own.Entries, StringComparer.Ordinal);
-		foreach (var (key, item) in value.Entries)
+		if (value.Kind != MermaidValueKind.Mapping || !variables.TryGetValue(key, out var own) || own.Kind != MermaidValueKind.Mapping)
 		{
-			merged[key] = item;
+			variables[key] = value;
+			return;
 		}
 
-		return MermaidValue.FromEntries(merged);
+		var merged = new OrderedDictionary<string, MermaidValue>(own.Entries, StringComparer.Ordinal);
+		foreach (var (name, item) in value.Entries)
+		{
+			merged[name] = item;
+		}
+
+		variables[key] = MermaidValue.FromEntries(merged);
 	}
 }

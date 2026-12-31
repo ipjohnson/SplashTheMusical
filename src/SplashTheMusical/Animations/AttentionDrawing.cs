@@ -7,20 +7,37 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Animations;
 
 /// <summary>
-/// Where an element is drawn, in the root's coordinates: <paramref name="Box"/>, all of it, which a group outlines and a
-/// close focus moves the view in on, and <paramref name="Anchor"/>, the part a callout's leader and a reason's line
+/// Where an element is drawn, in the root's coordinates: <see cref="Box"/>, all of it, which a group outlines and a
+/// close focus moves the view in on, and <see cref="Anchor"/>, the part a callout's leader and a reason's line
 /// meet, which is the whole box of a node, a participant's top box, or a point on an edge or a message.
-/// <paramref name="Foot"/> is a second part a leader must not cross, such as a participant's bottom box.
+/// <see cref="Foot"/> is a second part a leader must not cross, such as a participant's bottom box.
 /// </summary>
-internal readonly record struct AttentionPlace(ShapeBounds Box, ShapeBounds Anchor, ShapeBounds? Foot = null);
+internal readonly struct AttentionPlace(ShapeBounds box, ShapeBounds anchor, ShapeBounds? foot = null)
+{
+	public ShapeBounds Box { get; } = box;
+
+	public ShapeBounds Anchor { get; } = anchor;
+
+	public ShapeBounds? Foot { get; } = foot;
+}
 
 /// <summary>
 /// The view's transform from a time on: a point <c>p</c> of the diagram is drawn at
-/// <c>(<paramref name="X"/>, <paramref name="Y"/>) + <paramref name="Scale"/> · p</c>, in the root's view box.
-/// <paramref name="Ease"/> is the ease of the change from the key before.
+/// <c>(<see cref="X"/>, <see cref="Y"/>) + <see cref="Scale"/> · p</c>, in the root's view box.
+/// <see cref="Ease"/> is the ease of the change from the key before.
 /// </summary>
-internal readonly record struct ViewKey(TimeSpan At, double X, double Y, double Scale, AnimationEase Ease)
+internal readonly struct ViewKey(TimeSpan at, double x, double y, double scale, AnimationEase ease)
 {
+	public TimeSpan At { get; init; } = at;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Scale { get; } = scale;
+
+	public AnimationEase Ease { get; init; } = ease;
+
 	public bool AtRest => X == 0 && Y == 0 && Scale == 1;
 }
 
@@ -232,36 +249,87 @@ internal sealed class AttentionDrawing
 		ShapeBounds Bounds();
 	}
 
-	private sealed record PlacedCallout(ShapeBounds Extent, ShapeBounds Box, IReadOnlyList<string> Lines, ShapePoint Start, ShapePoint End) : IPlaced
+	private sealed class PlacedCallout(ShapeBounds extent, ShapeBounds box, IReadOnlyList<string> lines, ShapePoint start, ShapePoint end) : IPlaced
 	{
+		public ShapeBounds Extent { get; } = extent;
+
+		public ShapeBounds Box { get; } = box;
+
+		public IReadOnlyList<string> Lines { get; } = lines;
+
+		public ShapePoint Start { get; } = start;
+
+		public ShapePoint End { get; } = end;
+
 		public ShapeBounds Bounds() => Extent;
 	}
 
-	private sealed record PlacedGroup(ShapeBounds Extent, ShapeBounds Outline, ShapeBounds? Label, string Text) : IPlaced
+	private sealed class PlacedGroup(ShapeBounds extent, ShapeBounds outline, ShapeBounds? label, string text) : IPlaced
 	{
+		public ShapeBounds Extent { get; } = extent;
+
+		public ShapeBounds Outline { get; } = outline;
+
+		public ShapeBounds? Label { get; } = label;
+
+		public string Text { get; } = text;
+
 		public ShapeBounds Bounds() => Extent;
 	}
 
-	private sealed record PlacedNote(ShapeBounds Extent, double X, double Top, double Bottom, ShapeBounds Label, string Text) : IPlaced
+	private sealed class PlacedNote(ShapeBounds extent, double x, double top, double bottom, ShapeBounds label, string text) : IPlaced
 	{
+		public ShapeBounds Extent { get; } = extent;
+
+		public double X { get; } = x;
+
+		public double Top { get; } = top;
+
+		public double Bottom { get; } = bottom;
+
+		public ShapeBounds Label { get; } = label;
+
+		public string Text { get; } = text;
+
 		public ShapeBounds Bounds() => Extent;
 	}
 
-	private sealed record PlacedNoteBelow(ShapeBounds Extent, double Y, double Left, double Right, ShapeBounds Label, string Text) : IPlaced
+	private sealed class PlacedNoteBelow(ShapeBounds extent, double y, double left, double right, ShapeBounds label, string text) : IPlaced
 	{
+		public ShapeBounds Extent { get; } = extent;
+
+		public double Y { get; } = y;
+
+		public double Left { get; } = left;
+
+		public double Right { get; } = right;
+
+		public ShapeBounds Label { get; } = label;
+
+		public string Text { get; } = text;
+
 		public ShapeBounds Bounds() => Extent;
 	}
 
-	private sealed record PlacedBecause(
-		ShapeBounds Extent,
-		ShapePoint From,
-		ShapePoint Control,
-		ShapePoint To,
-		ShapePoint Wing1,
-		ShapePoint Wing2,
-		ShapeBounds? Label,
-		string Text) : IPlaced
+	private sealed class PlacedBecause(ShapeBounds extent, ShapePoint from, ShapePoint control, ShapePoint to, ShapePoint wing1, ShapePoint wing2,
+		ShapeBounds? label, string text) : IPlaced
 	{
+		public ShapeBounds Extent { get; } = extent;
+
+		public ShapePoint From { get; } = from;
+
+		public ShapePoint Control { get; } = control;
+
+		public ShapePoint To { get; } = to;
+
+		public ShapePoint Wing1 { get; } = wing1;
+
+		public ShapePoint Wing2 { get; } = wing2;
+
+		public ShapeBounds? Label { get; } = label;
+
+		public string Text { get; } = text;
+
 		public ShapeBounds Bounds() => Extent;
 	}
 

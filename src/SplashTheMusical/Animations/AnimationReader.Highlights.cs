@@ -92,7 +92,7 @@ internal sealed partial class AnimationReader
 			List<Node> marks = caption is null
 				? []
 				: [new Node(MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["at"] = Time(end), ["label"] = MermaidValue.FromString(caption) }), highlights.Span, highlights.Path)];
-			return new Expansion(lit, marks, TimeSpan.Zero, End: end);
+			return new Expansion(lit, marks, TimeSpan.Zero, end: end);
 		}
 
 		var kept = new List<GeneratedTrack>();
@@ -105,7 +105,7 @@ internal sealed partial class AnimationReader
 		}
 
 		kept.AddRange(lit);
-		return expansion with { Tracks = kept };
+		return new Expansion(kept, expansion.Marks, expansion.Intro, expansion.Shared, expansion.End);
 	}
 
 	/// <summary>
@@ -241,7 +241,7 @@ internal sealed partial class AnimationReader
 					if (lightable.Exists(e => Takes(e.Element.Kind, AnimationProperty.Role)))
 					{
 						lights = true;
-						Lit(nodes with { Elements = lightable }, AnimationProperty.Role, target, taken, lit, b => b.Key(TimeSpan.Zero, RoleValue(role ?? HighlightAccent), null));
+						Lit(nodes.Of(lightable), AnimationProperty.Role, target, taken, lit, b => b.Key(TimeSpan.Zero, RoleValue(role ?? HighlightAccent), null));
 					}
 
 					// A participant's boxes are one layer of the manifest, which scales about one centre where the stylesheet
@@ -255,7 +255,7 @@ internal sealed partial class AnimationReader
 						}
 					}
 
-					var breathing = nodes with { Elements = still };
+					var breathing = nodes.Of(still);
 					Lit(breathing, AnimationProperty.Scale, target, taken, lit, b =>
 					{
 						b.Key(intro, MermaidValue.FromNumber(1), null);

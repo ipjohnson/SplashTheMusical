@@ -591,8 +591,8 @@ internal sealed partial class AnimationReader
 		{
 			if (steps.Count > 0 && !string.IsNullOrWhiteSpace(label))
 			{
-				var captioned = steps[^1] with { Label = label };
-				steps[^1] = captioned;
+				var last = steps[^1];
+				steps[^1] = new StepDraft(last.Node, last.Duration, label, last.Actions, last.State, last.Drill);
 			}
 		}
 
@@ -609,12 +609,12 @@ internal sealed partial class AnimationReader
 		void RunStep(TargetDraft transition)
 		{
 			var message = new MessageDraft { Speed = 1 + RunRest };
-			steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Run, node, [transition], Message: message)]));
+			steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Run, node, [transition], message: message)]));
 		}
 
 		// A hop whose links only keeps whole is named as the hop, so a reply stays one.
 		List<TargetDraft> Hop(ScopeHop hop) => KeepsAll(hop.Links)
-			? [new TargetDraft(hop.Target, [.. hop.Links], Reply: hop.Reply)]
+			? [new TargetDraft(hop.Target, [.. hop.Links], reply: hop.Reply)]
 			: Targets(Keeping(hop.Links));
 
 		var nodesOfPath = path is not null && path.Nodes[0].Element.Kind != AnimationElementKind.Participant;
@@ -826,7 +826,7 @@ internal sealed partial class AnimationReader
 				// A tree drawn one level at a time shows its top level, then drills into each row of it that opens a level.
 				foreach (var level in TourLevels())
 				{
-					steps.Add(new StepDraft(node, null, null, [], Drill: level));
+					steps.Add(new StepDraft(node, null, null, [], drill: level));
 				}
 
 				break;
@@ -1995,7 +1995,7 @@ internal sealed partial class AnimationReader
 							message = new MessageDraft { Rate = AnimationStreamRate.Steady };
 						}
 
-						actions.Add(new ActionDraft(kind, node, targets, Message: message));
+						actions.Add(new ActionDraft(kind, node, targets, message: message));
 					}
 				}
 				else if (key == "duration")
@@ -2452,7 +2452,7 @@ internal sealed partial class AnimationReader
 					continue;
 				}
 
-				targets.Add(target with { Elements = bars });
+				targets.Add(target.Of(bars));
 			}
 
 			if (targets.Count > 0)
@@ -2923,18 +2923,18 @@ internal sealed partial class AnimationReader
 
 		if (kind != ActionKind.Ping)
 		{
-			actions.Add(new ActionDraft(kind, node, targets, Message: message));
+			actions.Add(new ActionDraft(kind, node, targets, message: message));
 			return;
 		}
 
 		var replies = Replies(targets, node);
 		message.Token = request is null ? null : new AnimationToken(request, null);
 		message.Window = (0, 0.5);
-		actions.Add(new ActionDraft(ActionKind.Travel, node, targets, Message: message));
+		actions.Add(new ActionDraft(ActionKind.Travel, node, targets, message: message));
 		if (replies.Count > 0)
 		{
 			var back = message.With(reply is null ? null : new AnimationToken(reply, null), (0.5, 0.5));
-			actions.Add(new ActionDraft(ActionKind.Travel, node, replies, Message: back));
+			actions.Add(new ActionDraft(ActionKind.Travel, node, replies, message: back));
 		}
 	}
 
@@ -2950,7 +2950,7 @@ internal sealed partial class AnimationReader
 			{
 				if (_scope.Hop(fromElement, toElement, null, Scalar(fromItem.Value)!.Trim(), Scalar(toItem.Value)!.Trim(), out var problem) is { } hop)
 				{
-					targets.Add(new TargetDraft(hop.Target, [.. hop.Links], Reply: hop.Reply));
+					targets.Add(new TargetDraft(hop.Target, [.. hop.Links], reply: hop.Reply));
 				}
 				else
 				{
@@ -3053,7 +3053,8 @@ internal sealed partial class AnimationReader
 
 		for (var i = 0; i < targets.Count; i++)
 		{
-			var shared = targets[i] with { Share = new TargetShare(groups[i], count) };
+			var target = targets[i];
+			var shared = new TargetDraft(target.Target, target.Elements, target.Route, target.Hop, target.Reply) { Share = new TargetShare(groups[i], count) };
 			targets[i] = shared;
 		}
 	}
@@ -3367,7 +3368,7 @@ internal sealed partial class AnimationReader
 				transitions.Add(new TargetDraft(read.Hops[k].Target, [.. read.Hops[k].Links], read, k));
 			}
 
-			actions.Add(new ActionDraft(kind, item, transitions, Message: new MessageDraft { Speed = read.Hops.Count + RunRest }));
+			actions.Add(new ActionDraft(kind, item, transitions, message: new MessageDraft { Speed = read.Hops.Count + RunRest }));
 		}
 	}
 
@@ -5459,15 +5460,39 @@ internal sealed partial class AnimationReader
 		public int PointHighlights { get; set; }
 	}
 
-	/// <param name="State">The index of the state a screen's step names with <c>state</c>, or <c>null</c> when it keeps the state before it.</param>
-	/// <param name="Drill">The index in <see cref="_drills"/> of the level a <c>drill</c> moves to, or <c>null</c>.</param>
-	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions, int? State = null, int? Drill = null);
+	private sealed class StepDraft(Node node, TimeSpan? duration, string? label, List<ActionDraft> actions, int? state = null, int? drill = null)
+	{
+		public Node Node { get; } = node;
+
+		public TimeSpan? Duration { get; } = duration;
+
+		public string? Label { get; } = label;
+
+		public List<ActionDraft> Actions { get; } = actions;
+
+		/// <summary>The index of the state a screen's step names with <c>state</c>, or <c>null</c> when it keeps the state before it.</summary>
+		public int? State { get; } = state;
+
+		/// <summary>The index in <see cref="_drills"/> of the level a <c>drill</c> moves to, or <c>null</c>.</summary>
+		public int? Drill { get; } = drill;
+	}
 
 	/// <summary>
 	/// An action of a step, with at least one target, the state a <c>mark</c>, <c>badge</c>, <c>count</c> or <c>fill</c>
 	/// sets, and what a <c>travel</c>, <c>ping</c> or <c>stream</c> carries.
 	/// </summary>
-	private sealed record ActionDraft(ActionKind Kind, Node Node, List<TargetDraft> Targets, StateDraft? State = null, MessageDraft? Message = null);
+	private sealed class ActionDraft(ActionKind kind, Node node, List<TargetDraft> targets, StateDraft? state = null, MessageDraft? message = null)
+	{
+		public ActionKind Kind { get; } = kind;
+
+		public Node Node { get; } = node;
+
+		public List<TargetDraft> Targets { get; } = targets;
+
+		public StateDraft? State { get; } = state;
+
+		public MessageDraft? Message { get; } = message;
+	}
 
 	/// <summary>What a message action carries, by its keys.</summary>
 	private sealed class MessageDraft
@@ -5589,8 +5614,18 @@ internal sealed partial class AnimationReader
 	/// applies to, at least one. A hop of a route has the route and its place in it, and is a reply when it runs its
 	/// links backwards.
 	/// </summary>
-	private sealed record TargetDraft(string Target, List<ScopeElement> Elements, ScopeRoute? Route = null, int Hop = 0, bool Reply = false)
+	private sealed class TargetDraft(string target, List<ScopeElement> elements, ScopeRoute? route = null, int hop = 0, bool reply = false)
 	{
+		public string Target { get; } = target;
+
+		public List<ScopeElement> Elements { get; } = elements;
+
+		public ScopeRoute? Route { get; } = route;
+
+		public int Hop { get; } = hop;
+
+		public bool Reply { get; } = reply;
+
 		/// <summary>The target's place among the ones that run one after another, and their number.</summary>
 		public TargetShare Share { get; init; } = new(0, 1);
 
@@ -5598,22 +5633,53 @@ internal sealed partial class AnimationReader
 		public (string? From, string? To) Ends => Route is { } route
 			? (route.First.SourceId, route.Last.SourceId)
 			: Reply ? (Elements[0].To, Elements[0].From) : (Elements[0].From, Elements[0].To);
+
+		/// <summary>The target with <paramref name="elements"/> in place of its own.</summary>
+		public TargetDraft Of(List<ScopeElement> elements) => new(Target, elements, Route, Hop, Reply) { Share = Share };
 	}
 
 	/// <summary>A target's place among the ones that run one after another, and their number.</summary>
-	private readonly record struct TargetShare(int Index, int Count);
+	private readonly struct TargetShare(int index, int count)
+	{
+		public int Index { get; } = index;
+
+		public int Count { get; } = count;
+	}
 
 	/// <summary>The nodes a preset's <c>path</c> names and the hops between them.</summary>
-	private sealed record PathDraft(List<ScopeElement> Nodes, List<ScopeHop> Hops);
+	private sealed class PathDraft(List<ScopeElement> nodes, List<ScopeHop> hops)
+	{
+		public List<ScopeElement> Nodes { get; } = nodes;
+
+		public List<ScopeHop> Hops { get; } = hops;
+	}
 
 	/// <summary>A track a preset or steps expand to, at the place of the action it came from.</summary>
-	private sealed record GeneratedTrack(Node Node, AnimationProperty Property, IReadOnlyList<AnimationElement> Elements);
+	private sealed class GeneratedTrack(Node node, AnimationProperty property, IReadOnlyList<AnimationElement> elements)
+	{
+		public Node Node { get; } = node;
+
+		public AnimationProperty Property { get; } = property;
+
+		public IReadOnlyList<AnimationElement> Elements { get; } = elements;
+	}
 
 	/// <summary>
 	/// The tracks and marks of a preset or steps, and the end of its intro, or zero. <see cref="Shared"/> counts the marks
 	/// of the steps every ending shares, which come before the ending's own, and <see cref="End"/> is the end of the last step.
 	/// </summary>
-	private sealed record Expansion(List<GeneratedTrack> Tracks, List<Node> Marks, TimeSpan Intro, int Shared = 0, TimeSpan End = default);
+	private sealed class Expansion(List<GeneratedTrack> tracks, List<Node> marks, TimeSpan intro, int shared = 0, TimeSpan end = default)
+	{
+		public List<GeneratedTrack> Tracks { get; } = tracks;
+
+		public List<Node> Marks { get; } = marks;
+
+		public TimeSpan Intro { get; } = intro;
+
+		public int Shared { get; } = shared;
+
+		public TimeSpan End { get; } = end;
+	}
 
 	/// <summary>A track's keys in time order, or its travel.</summary>
 	private sealed class TrackBuilder(string target, AnimationProperty property, Node origin, IReadOnlyList<AnimationElement> elements)

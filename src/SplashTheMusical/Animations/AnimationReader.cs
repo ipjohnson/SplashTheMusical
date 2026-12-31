@@ -2649,7 +2649,14 @@ internal sealed partial class AnimationReader
 				return;
 			}
 
-			var cut = travel with { Duration = at - draft.Begin };
+			var cut = new TravelDraft(travel.Begin, at - draft.Begin, travel.Ease, travel.Dot, travel.Highlight)
+			{
+				Token = travel.Token,
+				Becomes = travel.Becomes,
+				Ends = travel.Ends,
+				Stream = travel.Stream,
+				Link = travel.Link,
+			};
 			draft.Travel = cut;
 			if (travel.Highlight is { } highlight && highlight.Resolved > at)
 			{
@@ -2922,10 +2929,24 @@ internal sealed partial class AnimationReader
 		$"{list.Path}[{index.ToString(CultureInfo.InvariantCulture)}]");
 
 	/// <summary>A value of the block with its place: its span, the span of its key when it is a mapping entry, and its path.</summary>
-	private readonly record struct Node(MermaidValue Value, YamlSpan Span, string Path, YamlSpan KeySpan = default);
+	private readonly struct Node(MermaidValue value, YamlSpan span, string path, YamlSpan keySpan = default)
+	{
+		public MermaidValue Value { get; init; } = value;
+
+		public YamlSpan Span { get; } = span;
+
+		public string Path { get; } = path;
+
+		public YamlSpan KeySpan { get; } = keySpan;
+	}
 
 	/// <summary>A time and where the source wrote it.</summary>
-	private readonly record struct TimeRef(AnimationTime Time, Node Node);
+	private readonly struct TimeRef(AnimationTime time, Node node)
+	{
+		public AnimationTime Time { get; } = time;
+
+		public Node Node { get; } = node;
+	}
 
 	private sealed class TrackDraft(Node node)
 	{
@@ -2995,8 +3016,18 @@ internal sealed partial class AnimationReader
 		public bool Dropped { get; set; }
 	}
 
-	private sealed record TravelDraft(TimeRef Begin, TimeSpan Duration, AnimationEase Ease, AnimationDot? Dot, HighlightDraft? Highlight)
+	private sealed class TravelDraft(TimeRef begin, TimeSpan duration, AnimationEase ease, AnimationDot? dot, HighlightDraft? highlight)
 	{
+		public TimeRef Begin { get; } = begin;
+
+		public TimeSpan Duration { get; } = duration;
+
+		public AnimationEase Ease { get; } = ease;
+
+		public AnimationDot? Dot { get; } = dot;
+
+		public HighlightDraft? Highlight { get; } = highlight;
+
 		public AnimationToken? Token { get; init; }
 
 		public AnimationToken? Becomes { get; init; }
@@ -3019,8 +3050,28 @@ internal sealed partial class AnimationReader
 		public TimeSpan Resolved { get; set; }
 	}
 
-	private sealed record MarkDraft(TimeSpan At, string? Label, string? From, string? To);
+	private sealed class MarkDraft(TimeSpan at, string? label, string? from, string? to)
+	{
+		public TimeSpan At { get; } = at;
+
+		public string? Label { get; } = label;
+
+		public string? From { get; } = from;
+
+		public string? To { get; } = to;
+	}
 
 	/// <summary>An ending of <c>endings</c>: its name and role, and its own steps, tracks and marks, any of which may be missing.</summary>
-	private sealed record EndingDraft(string Name, AnimationRole? Role, Node? Steps, Node? Tracks, Node? Marks);
+	private sealed class EndingDraft(string name, AnimationRole? role, Node? steps, Node? tracks, Node? marks)
+	{
+		public string Name { get; } = name;
+
+		public AnimationRole? Role { get; } = role;
+
+		public Node? Steps { get; } = steps;
+
+		public Node? Tracks { get; } = tracks;
+
+		public Node? Marks { get; } = marks;
+	}
 }

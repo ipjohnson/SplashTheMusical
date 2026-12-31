@@ -131,6 +131,14 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// </summary>
 	internal virtual IReadOnlyList<CssRule> StyleRules(MermaidConfig config) => [];
 
+	/// <summary>
+	/// Whether the type is drawn one level at a time, as <see cref="MermaidDocument.DrawnInLevels"/> says of its
+	/// documents. <see cref="LevelModule{TDocument}"/> sets it.
+	/// </summary>
+	internal virtual bool DrawnInLevels => false;
+
+	bool IDiagramStyleRules.DrawnInLevels => DrawnInLevels;
+
 	IReadOnlyList<CssRule> IDiagramStyleRules.StyleRules(MermaidConfig config) => StyleRules(config);
 
 	/// <summary>

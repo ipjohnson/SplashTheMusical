@@ -41,12 +41,16 @@ internal static class ConfigMerge
 
 	/// <inheritdoc cref="Apply(MermaidValue?, MermaidValue, string, IThemeProvider?)"/>
 	/// <param name="site">The host's options and themes, with what <c>initialize</c> gives them computed once.</param>
-	public static MermaidValue Apply(ConfigSite site, MermaidValue preamble, string diagramType)
+	/// <param name="levels">
+	/// The id of a type drawn one level at a time, whose <see cref="LevelConfig"/> block the diagram may set, or
+	/// <c>null</c> for another type.
+	/// </param>
+	public static MermaidValue Apply(ConfigSite site, MermaidValue preamble, string diagramType, string? levels = null)
 	{
 		var initialized = site.Initialized;
 		var themes = site.Themes;
-		var directive = AddDirective(preamble);
-		directive = Sanitize(directive, initialized.Secure);
+		var directive = AddDirective(preamble, levels);
+		directive = Sanitize(directive, initialized.Secure, levels);
 		var sumOfDirectives = Assign(Empty(), directive);
 		var config = Assign(initialized.SiteCopy, sumOfDirectives);
 		config = ResolveAppearance(config, DiagramConfigKey(diagramType), [sumOfDirectives, initialized.Delta, Defaults], themes);
@@ -213,8 +217,8 @@ internal static class ConfigMerge
 	}
 
 	/// <summary><c>addDirective</c>: <c>sanitizeDirective</c>, then the font family copied into the theme variables.</summary>
-	private static MermaidValue AddDirective(MermaidValue preamble) =>
-		CopyFontFamily(SanitizeDirective(preamble) is { Kind: MermaidValueKind.Mapping } directive ? directive : Empty());
+	private static MermaidValue AddDirective(MermaidValue preamble, string? levels) =>
+		CopyFontFamily(SanitizeDirective(preamble, levels) is { Kind: MermaidValueKind.Mapping } directive ? directive : Empty());
 
 	/// <summary>A truthy <c>fontFamily</c> becomes <c>themeVariables.fontFamily</c> unless that is truthy already.</summary>
 	private static MermaidValue CopyFontFamily(MermaidValue config)
@@ -339,17 +343,17 @@ internal static class ConfigMerge
 	/// <c>sanitizeDirective</c> in <c>packages/mermaid/src/utils/sanitizeDirective.ts</c>. It drops keys that are not
 	/// config key names, look like prototype keys or hold null, checks the values of the dictionary keys, balances the
 	/// braces of CSS keys and empties a theme variable with characters outside its safe set. It keeps the numbers of
-	/// STM's own <c>dread</c> block, the focus and numbers of its <c>openapi</c> block and the two names of its
-	/// <c>handDrawn</c>, which mermaid.js drops.
+	/// STM's own <c>dread</c> block, the focus and numbers of the block <paramref name="levels"/> of a type
+	/// drawn one level at a time and the two names of its <c>handDrawn</c>, which mermaid.js drops.
 	/// </summary>
-	public static MermaidValue SanitizeDirective(MermaidValue value)
+	public static MermaidValue SanitizeDirective(MermaidValue value, string? levels)
 	{
 		if (value.Kind == MermaidValueKind.Sequence)
 		{
 			var items = new List<MermaidValue>(value.Items.Count);
 			foreach (var item in value.Items)
 			{
-				items.Add(SanitizeDirective(item));
+				items.Add(SanitizeDirective(item, levels));
 			}
 
 			return MermaidValue.FromItems(items);
@@ -370,7 +374,7 @@ internal static class ConfigMerge
 				continue;
 			}
 
-			if (LevelConfig.IsBlock(key) && item.Kind == MermaidValueKind.Mapping)
+			if (key == levels && item.Kind == MermaidValueKind.Mapping)
 			{
 				entries[key] = LevelConfig.Sanitize(item);
 				continue;
@@ -394,7 +398,7 @@ internal static class ConfigMerge
 				{
 					"nodeColors" => SanitizeDictionary(item, IsColor),
 					"filenameIcons" or "extensionIcons" => SanitizeDictionary(item, IsIcon),
-					_ => SanitizeDirective(item),
+					_ => SanitizeDirective(item, levels),
 				};
 				continue;
 			}
@@ -422,9 +426,10 @@ internal static class ConfigMerge
 	/// <summary>
 	/// <c>sanitize</c> in config.ts: at every depth it drops the locked keys, which are <c>secure</c> and the site
 	/// config's <c>secure</c> list, keys that start with <c>__</c>, and strings with <c>&lt;</c>, <c>&gt;</c> or
-	/// <c>url(data:</c>. The focus of STM's own <c>openapi</c> block keeps its <c>&gt;</c>.
+	/// <c>url(data:</c>. The focus of the block <paramref name="levels"/> of a type of STM's own drawn one
+	/// level at a time keeps its <c>&gt;</c>.
 	/// </summary>
-	public static MermaidValue Sanitize(MermaidValue options, IReadOnlyList<string> secure)
+	public static MermaidValue Sanitize(MermaidValue options, IReadOnlyList<string> secure, string? levels)
 	{
 		if (options.Kind == MermaidValueKind.Sequence)
 		{
@@ -433,7 +438,7 @@ internal static class ConfigMerge
 			{
 				if (!IsUnsafeString(item))
 				{
-					items.Add(Sanitize(item, secure));
+					items.Add(Sanitize(item, secure, levels));
 				}
 			}
 
@@ -454,14 +459,14 @@ internal static class ConfigMerge
 			}
 
 			// A focus names its crumbs with '>', and LevelConfig.Sanitize has kept only it and numbers.
-			if (LevelConfig.IsBlock(key) && item.Kind == MermaidValueKind.Mapping)
+			if (key == levels && item.Kind == MermaidValueKind.Mapping)
 			{
 				var block = LevelConfig.Sanitize(item);
 				entries[key] = IsSecure(secure, LevelConfig.FocusKey) ? Without(block, LevelConfig.FocusKey) : block;
 				continue;
 			}
 
-			entries[key] = Sanitize(item, secure);
+			entries[key] = Sanitize(item, secure, levels);
 		}
 
 		return MermaidValue.FromEntries(entries);

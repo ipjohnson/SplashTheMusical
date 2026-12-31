@@ -196,13 +196,14 @@ function publicTypes() {
 	return names;
 }
 
-// Each name src/core.ts exports, with 'type' for one of export type and 'value' for the others.
+// Each name src/core.ts exports, with 'type' for one of export type and 'value' for the others. swim writes types that
+// depend on each other in a cycle to one file, and exports them on one line.
 function typeScriptExports(file) {
 	const exports = new Map();
 	for (const line of readFileSync(file, 'utf8').split('\n')) {
-		const match = /^export (type )?\{ ([A-Za-z0-9_]+) \}/.exec(line);
-		if (match) {
-			exports.set(match[2], match[1] ? 'type' : 'value');
+		const match = /^export (type )?\{ ([A-Za-z0-9_]+(?:, [A-Za-z0-9_]+)*) \}/.exec(line);
+		for (const name of match?.[2].split(', ') ?? []) {
+			exports.set(name, match[1] ? 'type' : 'value');
 		}
 	}
 	return exports;

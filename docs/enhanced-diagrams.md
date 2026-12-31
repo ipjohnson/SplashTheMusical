@@ -1,9 +1,9 @@
 # Enhanced Mermaid diagrams
 
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
-The gantt chart's comments are read, checked and written back, and nothing draws them yet. The rest is not built. This
-document also says when to write a Mermaid type and when to write a [figure](figure.md), and it gives
-the words the two share. ipjohnson/SplashTheMusical#1132 tracks it.
+Two parts are built: [the tones](#the-tones), and a gantt chart's comments, which are read, checked and written back and
+which nothing draws yet. This document also says when to write a Mermaid type and when to write a [figure](figure.md),
+and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
 
@@ -485,8 +485,14 @@ colour, such as `purple` or `#2563EB`, gets a problem that lists the tones.
 - **A wait is a hatch and not a tone**, so a wait can stand in any of them.
 - **The series of a chart** take colours the look orders. A source does not choose them.
 
-Which sign and which colours a look gives is the look's choice, held to a contrast of 4.5 to 1 for text and 3 to 1 for
-a line. `fail` and `ask` are never two shades of one hue.
+Each look gives the colours, held to a contrast of 4.5 to 1 for text and 3 to 1 for a line, on the fill and on the
+background. `fail` and `ask` are never two shades of one hue. The signs are the same in every look.
+
+An edge kind has a tone and draws in its colour, with the tone's sign beside the label. `fail` is dashed, `act` dotted
+and a kind with the tone `other` dash-dotted. Every other edge is solid.
+
+The tones are built, and no type draws them yet.
+[looks-and-svg-writers.md](looks-and-svg-writers.md#the-tones) says where each colour comes from.
 
 ## The default and the way back
 

@@ -176,7 +176,7 @@ internal sealed partial class AnimationReader
 		if (then is { } state && steps.Count > 0)
 		{
 			var shown = new StepDraft(node, null, null, [], state);
-			steps.Add(shown with { Duration = Paced(Reading(shown).TotalSeconds) });
+			steps.Add(new StepDraft(node, Paced(Reading(shown).TotalSeconds), null, shown.Actions, state));
 		}
 
 		return steps;

@@ -13,7 +13,7 @@ internal enum DataFormat
 /// draws one level at a time. A map's rows are its keys, a list's rows are its items, and a row that holds a map or a
 /// list drills into it. docs/data-documents.md describes it.
 /// </summary>
-internal sealed class DataDocument : MermaidDocument
+internal sealed class DataDocument : LevelDocument
 {
 	public override string DiagramType => "data";
 

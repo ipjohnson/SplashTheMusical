@@ -523,6 +523,30 @@ public class AnimationProblemTests
 	}
 
 	[VerifyTest]
+	public void ATravelCutByALaterOneKeepsWhatItCarries()
+	{
+		var animation = Animate(
+			"""
+			tracks:
+			  - target: e1
+			    travel: { begin: 0s, dur: 2s, ease: ease-in, dot: true, token: order, becomes: { text: rejected, as: fail }, ends: lost, stream: busy, draw: true }
+			  - target: e1
+			    travel: { begin: 1s, dur: 1s, stream: steady }
+			""",
+			Flowchart);
+		var travel = animation.Tracks[0].Travel!;
+
+		travel.Should().Be(new AnimationTravel(TimeSpan.Zero, Seconds(1), AnimationEase.EaseIn, AnimationDot.Default, null)
+		{
+			Token = new AnimationToken("order", null),
+			Becomes = new AnimationToken("rejected", AnimationRole.Fail),
+			Ends = AnimationTravelEnd.Lost,
+			Stream = AnimationStreamRate.Busy,
+			Link = AnimationLinkChange.Draw,
+		});
+	}
+
+	[VerifyTest]
 	public void TracksThatTouchDoNotOverlap()
 	{
 		var animation = Animate(
