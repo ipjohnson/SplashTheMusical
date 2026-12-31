@@ -49,7 +49,16 @@ internal static class JourneyLayoutStep
 	}
 
 	/// <summary>The db's task: its section and name, the score <c>Number</c> reads, and its people.</summary>
-	private sealed record DbTask(string Section, string Name, double Score, IReadOnlyList<string> People);
+	private sealed class DbTask(string section, string name, double score, IReadOnlyList<string> people)
+	{
+		public string Section { get; } = section;
+
+		public string Name { get; } = name;
+
+		public double Score { get; } = score;
+
+		public IReadOnlyList<string> People { get; } = people;
+	}
 
 	private sealed class Step(JourneyDocument document, DiagramRenderContext context)
 	{

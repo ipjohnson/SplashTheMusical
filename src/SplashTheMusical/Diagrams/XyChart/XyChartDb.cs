@@ -58,8 +58,7 @@ internal sealed class XyChartDb
 						db.SetXAxisRange(range.Min, range.Max);
 					}
 
-					var titledX = db.XAxis with { Title = Trim(axis.Title) };
-					db.XAxis = titledX;
+					db.XAxis = db.XAxis.WithTitle(Trim(axis.Title));
 					break;
 				case XyChartAxis axis:
 					if (axis.Range is { } yRange)
@@ -68,8 +67,7 @@ internal sealed class XyChartDb
 						db._hasSetYAxis = true;
 					}
 
-					var titledY = db.YAxis with { Title = Trim(axis.Title) };
-					db.YAxis = titledY;
+					db.YAxis = db.YAxis.WithTitle(Trim(axis.Title));
 					break;
 				case XyChartPlot plot:
 					db.AddPlot(plot);
@@ -157,15 +155,34 @@ internal sealed class XyChartDb
 /// An axis of the db: a band axis with its categories, or a linear one with its range, which starts at infinity and
 /// minus infinity until data sets it.
 /// </summary>
-internal sealed record XyChartDbAxis(string Title, List<string>? Categories, double Min, double Max)
+internal sealed class XyChartDbAxis(string title, List<string>? categories, double min, double max)
 {
+	public string Title { get; } = title;
+
+	public List<string>? Categories { get; } = categories;
+
+	public double Min { get; } = min;
+
+	public double Max { get; } = max;
+
 	public static XyChartDbAxis Band(string title, List<string> categories) => new(title, categories, 0, 0);
 
 	public static XyChartDbAxis Linear(string title, double min, double max) => new(title, null, min, max);
+
+	public XyChartDbAxis WithTitle(string title) => new(title, Categories, Min, Max);
 }
 
 /// <summary>
 /// A plot of the db: its kind, trimmed title, the category and value of each point, which is <c>null</c> where a band
 /// axis has more categories than the plot has values, and the labels of a line plot that has one.
 /// </summary>
-internal sealed record XyChartDbPlot(XyChartPlotKind Kind, string Title, List<(string Category, double? Value)> Data, List<string>? PointLabels);
+internal sealed class XyChartDbPlot(XyChartPlotKind kind, string title, List<(string Category, double? Value)> data, List<string>? pointLabels)
+{
+	public XyChartPlotKind Kind { get; } = kind;
+
+	public string Title { get; } = title;
+
+	public List<(string Category, double? Value)> Data { get; } = data;
+
+	public List<string>? PointLabels { get; } = pointLabels;
+}

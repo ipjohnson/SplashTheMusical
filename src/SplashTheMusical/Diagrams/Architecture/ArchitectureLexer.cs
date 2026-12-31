@@ -33,7 +33,14 @@ internal enum ArchitectureTokenKind : byte
 	End,
 }
 
-internal readonly record struct ArchitectureToken(ArchitectureTokenKind Kind, int Start, int Length);
+internal readonly struct ArchitectureToken(ArchitectureTokenKind kind, int start, int length)
+{
+	public ArchitectureTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>architecture.langium</c> at mermaid 12.3.0. Its tokens are the grammar's keywords,

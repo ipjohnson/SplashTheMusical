@@ -334,7 +334,12 @@ internal static class GanttDayjs
 		Zone,
 	}
 
-	private readonly record struct FormatToken(TokenKind Kind, int Length);
+	private readonly struct FormatToken(TokenKind kind, int length)
+	{
+		public TokenKind Kind { get; } = kind;
+
+		public int Length { get; } = length;
+	}
 
 	/// <summary>The <c>time</c> object of <c>makeParser</c>, with <c>undefined</c> as <c>null</c>.</summary>
 	private sealed class ParsedTime

@@ -64,8 +64,14 @@ internal enum XyChartTokenKind : byte
 }
 
 /// <summary>A token: its kind and its text in the prepared source.</summary>
-internal readonly record struct XyChartToken(XyChartTokenKind Kind, int Start, int Length)
+internal readonly struct XyChartToken(XyChartTokenKind kind, int start, int length)
 {
+	public XyChartTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);
 
 	/// <summary>Whether the token is one of the grammar's <c>alphaNumToken</c>s.</summary>

@@ -59,7 +59,18 @@ internal static class IshikawaLayoutStep
 	}
 
 	/// <summary>An entry of <c>flattenTree</c>: a cause below a cause, with its text wrapped at 15 characters.</summary>
-	private readonly record struct Entry(string Text, int Depth, int ParentIndex, int ChildCount, IshikawaNode Node);
+	private readonly struct Entry(string text, int depth, int parentIndex, int childCount, IshikawaNode node)
+	{
+		public string Text { get; } = text;
+
+		public int Depth { get; } = depth;
+
+		public int ParentIndex { get; } = parentIndex;
+
+		public int ChildCount { get; } = childCount;
+
+		public IshikawaNode Node { get; } = node;
+	}
 
 	/// <summary>A bone causes below it attach to: its line and how many of its children are drawn.</summary>
 	private sealed class Bone(double x0, double y0, double x1, double y1, int childCount)
@@ -143,7 +154,7 @@ internal static class IshikawaLayoutStep
 			}
 
 			var headBox = head.Box with { Y = head.Box.Y + spineY };
-			head = head with { Y = spineY, Box = headBox };
+			head = new IshikawaHead(spineY, head.Width, head.Height, head.Label, head.LabelDx, head.LabelDy, headBox) { Node = head.Node };
 			var spine = new IshikawaLine(spineX, spineY, 0, spineY);
 			var bounds = IshikawaBox.Of(spine).Union(head.Box);
 			foreach (var pair in pairs)
@@ -329,7 +340,7 @@ internal static class IshikawaLayoutStep
 			}
 
 			var drawn = new IshikawaText(className, attributeAnchor, anchor, baseline, x, top, lh, shown, lines, font, default);
-			return drawn with { Box = Box(drawn, _measurer, 1) };
+			return drawn.WithBox(Box(drawn, _measurer, 1));
 		}
 	}
 
