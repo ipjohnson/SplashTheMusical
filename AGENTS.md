@@ -43,7 +43,7 @@ Build output goes to `.artifacts/`.
 | A new diagram type, its shared files and partial hooks | [docs/adding-a-diagram-type.md](docs/adding-a-diagram-type.md) |
 | The mockup diagram type, STM's own, in `src/SplashTheMusical/Mockups` | [docs/mockup.md](docs/mockup.md) |
 | The mockup's built-in components, with Material Design 3's names: their props, slots, classes and variants | [docs/mockup-components.md](docs/mockup-components.md) |
-| STM's own drawing of Mermaid's types: when to write a Mermaid type and when a figure, the `%% @word` comments, each type's words, the frame and tones shared with `figure`, and the way back to mermaid.js's drawing. Only the tones are built | [docs/enhanced-diagrams.md](docs/enhanced-diagrams.md) |
+| STM's own drawing of Mermaid's types: when to write a Mermaid type and when a figure, the `%% @word` comments, each type's words, the frame and tones shared with `figure`, and the way back to mermaid.js's drawing. Only the tones and the frame are built | [docs/enhanced-diagrams.md](docs/enhanced-diagrams.md) |
 | The figure diagram type, a design for a type of STM's own that explains how something works: its line syntax, its arrangements, its rules and what is not known yet. None of it is built | [docs/figure.md](docs/figure.md) |
 | The diagram type `openapi`, STM's own: an OpenAPI spec drawn one level at a time, its levels, its focus and its `openapi` config block | [docs/openapi.md](docs/openapi.md) |
 | Data documents, STM's own type that draws a JSON, YAML or TOML document one level at a time, in `src/SplashTheMusical/Diagrams/Data` | [docs/data-documents.md](docs/data-documents.md) |

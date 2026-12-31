@@ -726,8 +726,8 @@ public sealed partial class Mermaid : IMermaid
 		svg.EndElement();
 	}
 
-	/// <summary>The theme's <c>fontFamily</c>, which the state actions' text is measured in.</summary>
-	private static string FontFamily(Config.MermaidConfig config) =>
+	/// <summary>The theme's <c>fontFamily</c>, which the text of the state actions and of a <see cref="Rendering.FrameLayout"/> is measured in.</summary>
+	internal static string FontFamily(Config.MermaidConfig config) =>
 		config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables["fontFamily"] is { Kind: MermaidValueKind.String } family
 			? family.String
 			: config.FontFamily ?? "\"trebuchet ms\", verdana, arial, sans-serif";
