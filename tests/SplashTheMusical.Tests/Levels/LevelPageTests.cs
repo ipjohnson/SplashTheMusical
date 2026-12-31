@@ -16,7 +16,7 @@ public class LevelPageTests
 	public void PagingSplitsRowsForTheFrame(int total, int rowsPerPage, int index, int page, int pages, int first, int count, string label)
 	{
 		var result = LevelPage.Of(total, rowsPerPage, index);
-		result.Should().Be(new LevelPage(page, pages, first, count, total));
+		(result.Index, result.Pages, result.First, result.Count, result.Total).Should().Be((page, pages, first, count, total));
 		result.Label.Should().Be(label);
 	}
 

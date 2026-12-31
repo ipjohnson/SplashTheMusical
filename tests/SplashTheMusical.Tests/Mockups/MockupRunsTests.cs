@@ -315,9 +315,9 @@ public class MockupRunsTests
 		content.Substring(lines[^1].Start, lines[^1].Length).Should().Be("A break starts this line.");
 		content.Substring(lines[^2].Start, lines[^2].Length).Should().EndWith("phrase");
 		var styles = layout.Texts.Segments(text.Run).Where(s => s.Owner is not null).Select(s => (
-			content.Substring(s.Start, s.Length), s.Owner!.Tag, s.Font.Family, s.Font.Weight, s.Font.Style, s.Style.Decoration, s.Style.Color, s.Style.Background));
-		var transparent = MockupColor.Transparent;
-		var text16 = layout.Texts.Segments(text.Run)[0].Style.Color;
+			content.Substring(s.Start, s.Length), s.Owner!.Tag, s.Font.Family, s.Font.Weight, s.Font.Style, s.Style.Decoration, s.Style.Color.Fields(), s.Style.Background.Fields()));
+		var transparent = MockupColor.Transparent.Fields();
+		var text16 = layout.Texts.Segments(text.Run)[0].Style.Color.Fields();
 		styles.Should().Equal(
 		[
 			("Ctrl+S", "kbd", "monospace", 400, FontStyle.Normal, MockupDecoration.None, text16, transparent),
@@ -325,7 +325,7 @@ public class MockupRunsTests
 			("italic,", "i", "sans-serif", 400, FontStyle.Italic, MockupDecoration.None, text16, transparent),
 			("underlined", "u", "sans-serif", 400, FontStyle.Normal, MockupDecoration.Underline, text16, transparent),
 			("struck", "s", "sans-serif", 400, FontStyle.Normal, MockupDecoration.LineThrough, text16, transparent),
-			("marked phrase", "mark", "sans-serif", 400, FontStyle.Normal, MockupDecoration.None, new MockupColor(0, 0, 0, 1), new MockupColor(255, 255, 0, 1)),
+			("marked phrase", "mark", "sans-serif", 400, FontStyle.Normal, MockupDecoration.None, MockupValues.Rgb(0), MockupValues.Rgb(0xffff00)),
 		]);
 	}
 

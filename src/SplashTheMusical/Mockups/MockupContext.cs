@@ -143,7 +143,14 @@ internal enum MockupWalkKind
 /// One layer a walk draws on a control: its id, what it is, and the text a <see cref="MockupWalkKind.Text"/> shows,
 /// empty for the placeholder, or the characters before a <see cref="MockupWalkKind.Caret"/>.
 /// </summary>
-internal readonly record struct MockupWalkLayer(string Id, MockupWalkKind Kind, string Text);
+internal readonly struct MockupWalkLayer(string id, MockupWalkKind kind, string text)
+{
+	public string Id { get; } = id;
+
+	public MockupWalkKind Kind { get; } = kind;
+
+	public string Text { get; } = text;
+}
 
 /// <summary>
 /// The strokes of the <c>handDrawn</c> look: the path data of a rough outline or line, which the renderer paints as it

@@ -6,8 +6,23 @@ using InauguralSwim;
 namespace SplashTheMusical.Themes;
 
 /// <summary>The channel changes of <see cref="Khroma.Adjust"/>. A channel left at 0 is not changed.</summary>
-internal readonly record struct KhromaChannels(
-	double H = 0, double S = 0, double L = 0, double R = 0, double G = 0, double B = 0, double A = 0);
+internal readonly struct KhromaChannels(
+	double H = 0, double S = 0, double L = 0, double R = 0, double G = 0, double B = 0, double A = 0)
+{
+	public double H { get; } = H;
+
+	public double S { get; } = S;
+
+	public double L { get; } = L;
+
+	public double R { get; } = R;
+
+	public double G { get; } = G;
+
+	public double B { get; } = B;
+
+	public double A { get; } = A;
+}
 
 /// <summary>
 /// The functions of khroma 2.1.0 that mermaid's themes call, and mermaid's <c>mkBorder</c>. A result is formatted as

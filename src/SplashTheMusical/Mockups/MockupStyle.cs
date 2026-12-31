@@ -3,15 +3,31 @@ using SplashTheMusical.Layout.PickwickTriplets;
 namespace SplashTheMusical.Mockups;
 
 /// <summary>A colour with channels from 0 to 255 and an alpha from 0 to 1, or <c>currentColor</c>.</summary>
-internal readonly record struct MockupColor(double R, double G, double B, double A, bool Current = false)
+internal readonly struct MockupColor(double r, double g, double b, double a, bool current = false)
 {
+	public double R { get; } = r;
+
+	public double G { get; } = g;
+
+	public double B { get; } = b;
+
+	public double A { get; init; } = a;
+
+	public bool Current { get; } = current;
+
 	public static MockupColor Transparent { get; } = new(0, 0, 0, 0);
 
 	public static MockupColor CurrentColor { get; } = new(0, 0, 0, 1, true);
+
+	public bool Same(MockupColor other) => R == other.R && G == other.G && B == other.B && A == other.A && Current == other.Current;
 }
 
-internal readonly record struct MockupLength(PwtUnit Unit, double Value)
+internal readonly struct MockupLength(PwtUnit unit, double value)
 {
+	public PwtUnit Unit { get; } = unit;
+
+	public double Value { get; } = value;
+
 	public static MockupLength Auto { get; } = new(PwtUnit.Auto, 0);
 }
 

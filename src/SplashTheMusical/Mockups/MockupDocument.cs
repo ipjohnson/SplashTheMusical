@@ -103,12 +103,16 @@ internal sealed class MockupDocument : MermaidDocument
 	/// frame's id and <c>/</c>, such as <c>state:dialog/confirm</c>. Neither an id nor a tag holds a <c>/</c>.
 	/// </summary>
 	public string PrefixOf(MockupState? state) =>
-		state is null || States.Count == 0 || States[0].Equals(state) ? "" : state.FrameId + "/";
+		state is null || States.Count == 0 || ReferenceEquals(States[0], state) ? "" : state.FrameId + "/";
 }
 
 /// <summary>A state of the screen: its name as written, and the class the canvas has in it, <c>state-</c> and <see cref="Slug"/>.</summary>
-internal sealed record MockupState(string Name, string Slug)
+internal sealed class MockupState(string name, string slug)
 {
+	public string Name { get; } = name;
+
+	public string Slug { get; } = slug;
+
 	public string Class => "state-" + Slug;
 
 	/// <summary>The animation id of the state's frame, its canvas's own drawing, such as <c>state:dialog</c>.</summary>
@@ -135,7 +139,14 @@ internal sealed record MockupState(string Name, string Slug)
 }
 
 /// <summary>A name the source writes in a list, such as a library of <c>use</c>, with its place.</summary>
-internal readonly record struct MockupNamed(string Name, int Line, int Column);
+internal readonly struct MockupNamed(string name, int line, int column)
+{
+	public string Name { get; } = name;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
 
 /// <summary>One element of the tree, with the place of its key in the source.</summary>
 internal sealed class MockupElement
@@ -346,7 +357,12 @@ internal sealed class MockupComponent(string name)
 }
 
 /// <summary>A prop of a component, with its default, or <c>null</c> for a prop each use must give.</summary>
-internal sealed record MockupProp(string Name, string? Default);
+internal sealed class MockupProp(string name, string? @default)
+{
+	public string Name { get; } = name;
+
+	public string? Default { get; } = @default;
+}
 
 /// <summary>
 /// A named set of <c>data</c>: its rows in order, one record that <c>$set.field</c> reads, or a number of rows STM makes
@@ -409,8 +425,12 @@ internal sealed class MockupRow
 /// One run of a line of text: a text in the style of the element or the run that holds it, an inline element with its
 /// own text or runs, or a <c>br</c>, which ends the line.
 /// </summary>
-internal sealed record MockupRun(string? Text, MockupElement? Element)
+internal sealed class MockupRun(string? text, MockupElement? element)
 {
+	public string? Text { get; } = text;
+
+	public MockupElement? Element { get; } = element;
+
 	/// <summary>The tags a run may have, but <c>br</c>, which is a line break and not a run of text.</summary>
 	public static bool IsRunTag(string tag) =>
 		tag is "span" or "strong" or "b" or "em" or "i" or "u" or "s" or "mark" or "a" or "small" or "code" or "kbd";
@@ -506,8 +526,14 @@ internal sealed class MockupRule
 /// Where a text that was a YAML scalar starts in the source, so a problem inside it has a line and a column. A block
 /// scalar's lines each start at <see cref="Indent"/>.
 /// </summary>
-internal readonly record struct MockupTextPlace(int Line, int Column, int Indent)
+internal readonly struct MockupTextPlace(int line, int column, int indent)
 {
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+
+	public int Indent { get; } = indent;
+
 	public (int Line, int Column) At(ReadOnlySpan<char> text, int offset)
 	{
 		var lines = 0;

@@ -59,8 +59,6 @@ public class MockupStandardTests
 
 	private static MockupNode Classed(List<MockupNode> nodes, string name) => nodes.First(node => node.Element?.Classes.Contains(name) == true);
 
-	private static MockupColor Hex(int rgb) => new((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, 1);
-
 	[VerifyTest]
 	[Row("wireframe", 18)]
 	[Row("clean", 20)]
@@ -227,7 +225,7 @@ public class MockupStandardTests
 		var document = (MockupDocument)With(registry).Parse("mockup\npreset: brand\nbody:\n  - Card: { text: Ship }\n");
 		var bare = (MockupDocument)With(minimal).Parse("mockup\npreset: bare\nbody:\n  - Card: { text: Ship }\n");
 
-		Classed(Nodes(document), "card-headline").Style.Color.Should().Be(Hex(0xaa0000));
+		Classed(Nodes(document), "card-headline").Style.Color.Fields().Should().Be(MockupValues.Rgb(0xaa0000));
 		bare.Drawn[0].Classes.Should().Equal(["card"]);
 	}
 
@@ -238,8 +236,8 @@ public class MockupStandardTests
 	{
 		var document = (MockupDocument)Mockup.Default.Parse($"mockup\npreset: {preset}\nbody:\n  - NavigationRail:\n      - NavigationDestination.selected: {{ text: Plans }}\n");
 
-		Classed(Nodes(document), "navigation-destination-active-indicator").Style.Background.Should().Be(Hex(light));
-		Classed(Nodes(document, dark: true), "navigation-destination-active-indicator").Style.Background.Should().Be(Hex(dark));
+		Classed(Nodes(document), "navigation-destination-active-indicator").Style.Background.Fields().Should().Be(MockupValues.Rgb(light));
+		Classed(Nodes(document, dark: true), "navigation-destination-active-indicator").Style.Background.Fields().Should().Be(MockupValues.Rgb(dark));
 	}
 
 	private sealed class Symbols : IIconProvider
@@ -305,7 +303,7 @@ public class MockupStandardTests
 		  - Switch.selected: Alerts
 		""";
 
-	private static MockupColor Variable(string preset, bool dark, string name) => Hex(Convert.ToInt32(MockupPresets.Variables(preset, dark)[name][1..], 16));
+	private static (double R, double G, double B, double A, bool Current) Variable(string preset, bool dark, string name) => MockupValues.Rgb(Convert.ToInt32(MockupPresets.Variables(preset, dark)[name][1..], 16));
 
 	[VerifyTest]
 	[Row("wireframe", false)]
@@ -331,9 +329,9 @@ public class MockupStandardTests
 		root.Children.Skip(2).Take(4).Select(box => box.Children[0].Element!.Checked).Should().Equal([false, true, false, true]);
 		var accent = Variable(preset, dark, "--accent");
 		var checks = nodes.Where(node => node.Element?.Classes.Contains("checkbox-container") == true || node.Element?.Classes.Contains("radio-icon") == true).ToList();
-		checks.Select(node => node.Style.Background == accent).Should().Equal([false, true, false, true]);
+		checks.Select(node => node.Style.Background.Fields() == accent).Should().Equal([false, true, false, true]);
 		var tracks = nodes.Where(node => node.Element?.Classes.Contains("switch-track") == true).ToList();
-		(tracks[0].Style.Background, tracks[1].Style.Background).Should().Be((Variable(preset, dark, "--surface"), accent));
+		(tracks[0].Style.Background.Fields(), tracks[1].Style.Background.Fields()).Should().Be((Variable(preset, dark, "--surface"), accent));
 		var (off, on) = (root.Children[6].Children[0], root.Children[7].Children[0]);
 		off.Children[0].Box.X.Should().BeLessThan(on.Children[0].Box.X);
 		(on.Children[0].Box.X + on.Children[0].Box.BoxWidth).Should().BeGreaterThan(on.Box.BoxWidth - 4);

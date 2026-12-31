@@ -384,7 +384,7 @@ internal static class LevelRenderer
 		var badgesWidth = 0.0;
 		for (var i = 0; i < row.Badges.Count; i++)
 		{
-			if (!leadIsChip && lead is not null && i == 0 && row.Badges[0] == lead.Value)
+			if (!leadIsChip && lead is not null && i == 0)
 			{
 				continue;
 			}

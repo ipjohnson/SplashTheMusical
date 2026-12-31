@@ -11,7 +11,7 @@ public class MockupComponentStyleTests
 {
 	private static readonly Mermaid Stm = new(new MermaidOptions { Limits = ResourceLimits.Default with { RenderDeadline = null } }, [Mockup.Module]);
 
-	private static readonly MockupColor Accent = new(0x15, 0x65, 0xc0, 1);
+	private static readonly (double R, double G, double B, double A, bool Current) Accent = MockupValues.Rgb(0x1565c0);
 
 	private static List<MockupNode> Nodes(string source, string? state = null)
 	{
@@ -79,7 +79,7 @@ public class MockupComponentStyleTests
 	public void ARuleOfPlanCardColoursTheH3InsideEveryPlanCardAndNoH3OutsideOne()
 	{
 		var nodes = Nodes(Cards);
-		var coloured = nodes.Where(node => node.Tag == "h3" && node.Style.Color == Accent).Select(node => node.Element!.Text).ToList();
+		var coloured = nodes.Where(node => node.Tag == "h3" && node.Style.Color.Fields() == Accent).Select(node => node.Element!.Text).ToList();
 
 		coloured.Should().Equal(["First", "Slotted", "In a chip in a card", "Second", "Inner", "Third"]);
 		nodes.Count(node => node.Tag == "h3").Should().Be(9);
@@ -211,7 +211,7 @@ public class MockupComponentStyleTests
 
 		var nodes = Nodes(Source);
 
-		(Text(nodes, "Inside").Style.Color, Text(nodes, "Outside").Style.Color).Should().Be((Accent, new MockupColor(0, 0, 0, 1)));
+		(Text(nodes, "Inside").Style.Color.Fields(), Text(nodes, "Outside").Style.Color.Fields()).Should().Be((Accent, MockupValues.Rgb(0)));
 	}
 
 	[VerifyTest]

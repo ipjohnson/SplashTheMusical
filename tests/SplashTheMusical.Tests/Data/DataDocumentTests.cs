@@ -189,19 +189,19 @@ public class DataDocumentTests
 		var layout = Layout(Source, "web > settings");
 
 		var anchored = top.Rows[0];
-		anchored.Badges.Should().Equal([new LevelMark("&base", LevelTone.Teal)]);
+		anchored.Badges.Select(badge => (badge.Text, badge.Tone)).Should().Equal([("&base", LevelTone.Teal)]);
 		anchored.Kind.Should().Be(LevelRowKind.Child);
 		var alias = Single(layout.Trail.LevelAt(1).Rows);
 		alias.Kind.Should().Be(LevelRowKind.Reference);
 		alias.Reference.Should().Be("&base");
-		alias.Badges.Should().Equal([new LevelMark("*base", LevelTone.Teal)]);
+		alias.Badges.Select(badge => (badge.Text, badge.Tone)).Should().Equal([("*base", LevelTone.Teal)]);
 		(alias.Type, alias.Preview).Should().Be(("mapping", "{ 2 keys }"));
 		layout.Crumbs.Should().Equal(["root", "web", "&base"]);
 		Rows(layout.Trail.Level).Should().Equal(["replicas number 3 Leaf", "image string web Leaf"]);
 		var scalar = top.Rows[3];
 		scalar.Kind.Should().Be(LevelRowKind.Leaf);
 		(scalar.Type, scalar.Preview).Should().Be(("number", "1"));
-		scalar.Badges.Should().Equal([new LevelMark("*one", LevelTone.Teal)]);
+		scalar.Badges.Select(badge => (badge.Text, badge.Tone)).Should().Equal([("*one", LevelTone.Teal)]);
 	}
 
 	[VerifyTest]

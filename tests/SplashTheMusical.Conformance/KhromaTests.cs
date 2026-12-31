@@ -64,23 +64,13 @@ public class KhromaTests
 	// h=-10,l=5
 	private static KhromaChannels Channels(string arguments)
 	{
-		var channels = new KhromaChannels();
+		var channels = new double[7];
 		foreach (var pair in arguments.Split(',', StringSplitOptions.RemoveEmptyEntries))
 		{
-			var value = Number(pair[2..]);
-			channels = pair[0] switch
-			{
-				'h' => channels with { H = value },
-				's' => channels with { S = value },
-				'l' => channels with { L = value },
-				'r' => channels with { R = value },
-				'g' => channels with { G = value },
-				'b' => channels with { B = value },
-				_ => channels with { A = value },
-			};
+			channels["hslrgba".IndexOf(pair[0], StringComparison.Ordinal)] = Number(pair[2..]);
 		}
 
-		return channels;
+		return new KhromaChannels(channels[0], channels[1], channels[2], channels[3], channels[4], channels[5], channels[6]);
 	}
 
 	// JavaScript's String(number), and undefined for a missing argument.

@@ -6,10 +6,26 @@ using SplashTheMusical.Rendering;
 namespace SplashTheMusical.Icons;
 
 /// <summary>An attribute of a sanitized icon. An <c>id</c>, or a <c>url(#id)</c> reference, holds the bare id, which the renderer prefixes.</summary>
-internal readonly record struct IconAttribute(string Name, string Value, bool IsIdReference);
+internal readonly struct IconAttribute(string name, string value, bool isIdReference)
+{
+	public string Name { get; } = name;
+
+	public string Value { get; } = value;
+
+	public bool IsIdReference { get; } = isIdReference;
+}
 
 /// <summary>An element of a sanitized icon, or a text node when <see cref="Name"/> is <c>null</c>.</summary>
-internal sealed record IconElement(string? Name, ImmutableArray<IconAttribute> Attributes, ImmutableArray<IconElement> Children, string? Text);
+internal sealed class IconElement(string? name, ImmutableArray<IconAttribute> attributes, ImmutableArray<IconElement> children, string? text)
+{
+	public string? Name { get; } = name;
+
+	public ImmutableArray<IconAttribute> Attributes { get; } = attributes;
+
+	public ImmutableArray<IconElement> Children { get; } = children;
+
+	public string? Text { get; } = text;
+}
 
 /// <summary>
 /// Sanitizes an icon's body once, when the icon is made. Each <c>style</c> declaration of a presentation attribute the
@@ -129,15 +145,15 @@ internal static class IconContent
 			var value = attribute.Value;
 			if (name == "id")
 			{
-				attributes.Add(new IconAttribute(name, value, IsIdReference: true));
+				attributes.Add(new IconAttribute(name, value, isIdReference: true));
 			}
 			else if (ReferenceAttributes.Contains(name) && value.StartsWith("url(#", StringComparison.Ordinal))
 			{
-				attributes.Add(new IconAttribute(name, value[5..^1], IsIdReference: true));
+				attributes.Add(new IconAttribute(name, value[5..^1], isIdReference: true));
 			}
 			else
 			{
-				attributes.Add(new IconAttribute(name, value, IsIdReference: false));
+				attributes.Add(new IconAttribute(name, value, isIdReference: false));
 			}
 		}
 

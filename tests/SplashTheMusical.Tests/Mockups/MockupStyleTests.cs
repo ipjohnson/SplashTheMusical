@@ -155,8 +155,8 @@ public class MockupStyleTests
 			""");
 
 		var one = styles["one"];
-		(one.Color, one.FontSize, one.FontWeight, one.TextAlign).Should().Be((new MockupColor(255, 0, 0, 1), 20, 700, MockupTextAlign.Center));
-		(one.Padding[0], one.RowGap, one.Background, one.Resolve(one.BorderColor[0])).Should().Be((0, 12, new MockupColor(0, 255, 0, 1), new MockupColor(255, 0, 0, 1)));
+		(one.Color.Fields(), one.FontSize, one.FontWeight, one.TextAlign).Should().Be(((255, 0, 0, 1, false), 20, 700, MockupTextAlign.Center));
+		(one.Padding[0], one.RowGap, one.Background.Fields(), one.Resolve(one.BorderColor[0]).Fields()).Should().Be((0, 12, (0, 255, 0, 1, false), (255, 0, 0, 1, false)));
 		styles["two"].RowGap.Should().Be(4);
 	}
 
@@ -182,7 +182,7 @@ public class MockupStyleTests
 		styles["italic"].Italic.Should().BeTrue();
 		styles["under"].Decoration.Should().Be(MockupDecoration.Underline);
 		styles["struck"].Decoration.Should().Be(MockupDecoration.LineThrough);
-		(styles["marked"].Background, styles["marked"].Color).Should().Be((new MockupColor(255, 255, 0, 1), new MockupColor(0, 0, 0, 1)));
+		(styles["marked"].Background.Fields(), styles["marked"].Color.Fields()).Should().Be(((255, 255, 0, 1, false), (0, 0, 0, 1, false)));
 		styles["key"].FontFamily.Should().Be(styles["mono"].FontFamily);
 		styles["key"].FontFamily.Should().NotBe(styles["form"].FontFamily);
 		styles["quote"].Margin.Should().Equal([16.0, 40, 16, 40]);
@@ -236,7 +236,7 @@ public class MockupStyleTests
 		styles["summary"].Padding[3].Should().Be(16);
 		var bar = styles[".bar"];
 		(bar.Width.Value, bar.Height.Value).Should().Be((160, 16));
-		(bar.Background, bar.Color).Should().Be((new MockupColor(194, 194, 194, 1), new MockupColor(68, 68, 68, 1)));
+		(bar.Background.Fields(), bar.Color.Fields()).Should().Be(((194, 194, 194, 1, false), (68, 68, 68, 1, false)));
 	}
 
 	[VerifyTest]
@@ -278,9 +278,9 @@ public class MockupStyleTests
 		a.Margin.Should().Equal([1.0, 2, 3, 2]);
 		a.BorderWidth.Should().Equal([1.0, 2, 3, 4]);
 		a.BorderStyle.Should().Equal([MockupBorderStyle.Dashed, MockupBorderStyle.Dashed, MockupBorderStyle.Dashed, MockupBorderStyle.Solid]);
-		(a.Grow, a.Shrink, a.Basis).Should().Be((2, 1, new MockupLength(PwtUnit.Px, 0)));
-		(b.BorderUsed(0), b.BorderUsed(1), b.BorderColor[2], b.RowGap, b.ColumnGap).Should().Be((7, 3, new MockupColor(0, 0, 255, 1), 3, 5));
-		(b.Grow, b.Shrink, b.Basis).Should().Be((1, 0, new MockupLength(PwtUnit.Px, 40)));
+		(a.Grow, a.Shrink, a.Basis.Fields()).Should().Be((2, 1, (PwtUnit.Px, 0)));
+		(b.BorderUsed(0), b.BorderUsed(1), b.BorderColor[2].Fields(), b.RowGap, b.ColumnGap).Should().Be((7, 3, (0, 0, 255, 1, false), 3, 5));
+		(b.Grow, b.Shrink, b.Basis.Fields()).Should().Be((1, 0, (PwtUnit.Px, 40)));
 		(c.Grow, c.Shrink, c.Basis.Unit, c.BorderUsed(2), c.BorderUsed(0)).Should().Be((0, 0, PwtUnit.Auto, 2, 0));
 	}
 
@@ -296,8 +296,8 @@ public class MockupStyleTests
 
 		var (a, b) = (styles["one"], styles["two"]);
 		(a.Position, a.ZIndex, b.Position, b.ZIndex, styles["three"].Position).Should().Be((PwtPosition.Absolute, (int?)3, PwtPosition.Relative, (int?)null, PwtPosition.Static));
-		a.Offsets.Should().Equal([new MockupLength(PwtUnit.Px, 4), new MockupLength(PwtUnit.Percent, 10), new MockupLength(PwtUnit.Px, -6), MockupLength.Auto]);
-		b.Offsets[3].Should().Be(new MockupLength(PwtUnit.Px, 0));
+		a.Offsets.Select(offset => offset.Fields()).Should().Equal([(PwtUnit.Px, 4), (PwtUnit.Percent, 10), (PwtUnit.Px, -6), (PwtUnit.Auto, 0)]);
+		b.Offsets[3].Fields().Should().Be((PwtUnit.Px, 0));
 	}
 
 	[VerifyTest]
@@ -462,14 +462,14 @@ public class MockupStyleTests
 			"  - .a: one\n  - .b: two\n  - .c: three\n  - .d: four\n  - .e: five\n");
 
 		var (a, b, c, d, e) = (styles["one"], styles["two"], styles["three"], styles["four"], styles["five"]);
-		(a.HasShadow, a.ShadowX, a.ShadowY, a.ShadowSpread, a.ShadowColor).Should().Be((true, 2, 4, -1, new MockupColor(255, 0, 0, 1)));
-		a.Background.Should().Be(new MockupColor(0, 255, 0, 1));
-		(a.TranslateX, a.TranslateY).Should().Be((new MockupLength(PwtUnit.Percent, -50), new MockupLength(PwtUnit.Px, 6)));
-		(b.HasShadow, b.Background).Should().Be((false, new MockupColor(0, 0, 255, 1)));
-		(c.Background, c.TranslateX, c.TranslateY).Should().Be((new MockupColor(0, 255, 0, 1), new MockupLength(PwtUnit.Px, 4), new MockupLength(PwtUnit.Px, 0)));
-		d.Background.Should().Be(MockupColor.Transparent);
+		(a.HasShadow, a.ShadowX, a.ShadowY, a.ShadowSpread, a.ShadowColor.Fields()).Should().Be((true, 2, 4, -1, (255, 0, 0, 1, false)));
+		a.Background.Fields().Should().Be((0, 255, 0, 1, false));
+		(a.TranslateX.Fields(), a.TranslateY.Fields()).Should().Be(((PwtUnit.Percent, -50), (PwtUnit.Px, 6)));
+		(b.HasShadow, b.Background.Fields()).Should().Be((false, (0, 0, 255, 1, false)));
+		(c.Background.Fields(), c.TranslateX.Fields(), c.TranslateY.Fields()).Should().Be(((0, 255, 0, 1, false), (PwtUnit.Px, 4), (PwtUnit.Px, 0)));
+		d.Background.Fields().Should().Be(MockupColor.Transparent.Fields());
 		(e.HasShadow, e.ShadowX, e.ShadowY, e.ShadowSpread).Should().Be((true, 0, 4, 10));
-		(e.TranslateX, e.TranslateY).Should().Be((new MockupLength(PwtUnit.Px, 16), new MockupLength(PwtUnit.Px, -10)));
+		(e.TranslateX.Fields(), e.TranslateY.Fields()).Should().Be(((PwtUnit.Px, 16), (PwtUnit.Px, -10)));
 	}
 
 	[VerifyTest]

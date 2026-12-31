@@ -712,7 +712,7 @@ internal ref struct MockupRenderer
 
 	/// <summary>Whether two sides of a border have the same style and colour.</summary>
 	private static bool SameLine(MockupStyle style, int side, int other) =>
-		style.BorderStyle[side] == style.BorderStyle[other] && style.Resolve(style.BorderColor[side]) == style.Resolve(style.BorderColor[other]);
+		style.BorderStyle[side] == style.BorderStyle[other] && style.Resolve(style.BorderColor[side]).Same(style.Resolve(style.BorderColor[other]));
 
 	/// <summary>The sides of a square box's border as a line each.</summary>
 	private readonly void DrawSideLines(MockupStyle style, MockupRoundedBox outer)
@@ -1152,7 +1152,7 @@ internal ref struct MockupRenderer
 			_svg.WriteAttribute("text-decoration", style.Decoration == MockupDecoration.Underline ? "underline" : "line-through");
 		}
 
-		if (whole || style.Color != outerStyle.Color)
+		if (whole || !style.Color.Same(outerStyle.Color))
 		{
 			WriteFill("fill", style.Color);
 		}
@@ -1649,7 +1649,14 @@ internal ref struct MockupRenderer
 }
 
 /// <summary>The part of a fieldset's top border its legend breaks: from <see cref="Left"/> to <see cref="Right"/>, down to <see cref="Bottom"/>.</summary>
-internal readonly record struct MockupGap(double Left, double Right, double Bottom);
+internal readonly struct MockupGap(double left, double right, double bottom)
+{
+	public double Left { get; } = left;
+
+	public double Right { get; } = right;
+
+	public double Bottom { get; } = bottom;
+}
 
 /// <summary>A clip a box is drawn inside: the padding box of a box with <c>overflow: hidden</c>, inside the clips of that box.</summary>
 internal sealed class MockupClip(MockupRoundedBox shape, MockupClip? next)

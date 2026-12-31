@@ -173,7 +173,7 @@ public class LevelTests
 	[VerifyTest]
 	public void TheDefaultFrameIs640By360With8Rows()
 	{
-		LevelFrame.Default.Should().Be(new LevelFrame(640, 360, 8));
+		(LevelFrame.Default.Width, LevelFrame.Default.Height, LevelFrame.Default.Rows).Should().Be((640, 360, 8));
 	}
 
 	internal static LevelRow Field(string name, LevelRowFlags flags) => new() { Name = name, Type = "string", Flags = flags };

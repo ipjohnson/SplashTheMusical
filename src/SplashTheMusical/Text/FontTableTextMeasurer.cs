@@ -170,7 +170,12 @@ public sealed class FontTableTextMeasurer : ITextMeasurer
 		return family;
 	}
 
-	private sealed record FamilyChoice(string Families, int Family);
+	private sealed class FamilyChoice(string families, int family)
+	{
+		public string Families { get; } = families;
+
+		public int Family { get; } = family;
+	}
 
 	/// <summary>The width, in design units, of a character the face does not map. A lone surrogate is as wide as a letter.</summary>
 	internal static int Fallback(int codePoint, int unitsPerEm, int letterAdvance)

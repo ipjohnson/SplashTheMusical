@@ -6,8 +6,16 @@ using SplashTheMusical.Themes;
 namespace SplashTheMusical.Mockups;
 
 /// <summary>One drawing of the canvas: its boxes and texts in one state, and how far right of the first it is drawn.</summary>
-internal sealed record MockupFrame(MockupNode Root, MockupTexts Texts, MockupState? State, double X)
+internal sealed class MockupFrame(MockupNode root, MockupTexts texts, MockupState? state, double x)
 {
+	public MockupNode Root { get; } = root;
+
+	public MockupTexts Texts { get; } = texts;
+
+	public MockupState? State { get; } = state;
+
+	public double X { get; } = x;
+
 	/// <summary>What the animation ids of the frame's boxes start with, as <see cref="MockupDocument.PrefixOf"/> gives it.</summary>
 	public string Prefix { get; init; } = "";
 }
@@ -86,7 +94,7 @@ internal static class MockupLayoutStep
 
 		foreach (var state in document.States)
 		{
-			var draws = chosen is null ? !stacked || context.Shown!.Contains(state.Name) : state.Equals(chosen);
+			var draws = chosen is null ? !stacked || context.Shown!.Contains(state.Name) : ReferenceEquals(state, chosen);
 			if (draws)
 			{
 				all.Add(Frame(document, cascade, state, context, ref drawn));
@@ -106,7 +114,7 @@ internal static class MockupLayoutStep
 		var frames = new List<MockupFrame>();
 		foreach (var frame in all)
 		{
-			if (chosen is not null && (frame.State is null || !frame.State.Equals(chosen)))
+			if (chosen is not null && (frame.State is null || !ReferenceEquals(frame.State, chosen)))
 			{
 				continue;
 			}
@@ -121,7 +129,8 @@ internal static class MockupLayoutStep
 				PwtLayout.Run(frame.Root.Box, document.CanvasWidth, canvasHeight, true, frame.Texts);
 			}
 
-			frames.Add(frame with { X = stacked ? 0 : frames.Count * (document.CanvasWidth + FrameGap) });
+			var x = stacked ? 0 : frames.Count * (document.CanvasWidth + FrameGap);
+			frames.Add(new MockupFrame(frame.Root, frame.Texts, frame.State, x) { Prefix = frame.Prefix });
 		}
 
 		foreach (var (declaration, tag) in cascade.RunApproximations)
@@ -334,7 +343,7 @@ internal static class MockupLayoutStep
 			var node = run.Element is null ? null : holder.Inlines[inline++];
 			if (run.IsBreak)
 			{
-				into.Add(new MockupPiece("", holder.Style, owner, Break: true));
+				into.Add(new MockupPiece("", holder.Style, owner, isBreak: true));
 				previous = null;
 				continue;
 			}

@@ -7,8 +7,25 @@ namespace SplashTheMusical.Mockups;
 /// The radii of a box's four corners in pixels, each a horizontal and a vertical radius, from the top left in CSS's
 /// order. A corner with either radius 0 is square.
 /// </summary>
-internal readonly record struct MockupCorners(double TopLeftX, double TopLeftY, double TopRightX, double TopRightY, double BottomRightX, double BottomRightY, double BottomLeftX, double BottomLeftY)
+internal readonly struct MockupCorners(double topLeftX, double topLeftY, double topRightX, double topRightY,
+	double bottomRightX, double bottomRightY, double bottomLeftX, double bottomLeftY)
 {
+	public double TopLeftX { get; } = topLeftX;
+
+	public double TopLeftY { get; } = topLeftY;
+
+	public double TopRightX { get; } = topRightX;
+
+	public double TopRightY { get; } = topRightY;
+
+	public double BottomRightX { get; } = bottomRightX;
+
+	public double BottomRightY { get; } = bottomRightY;
+
+	public double BottomLeftX { get; } = bottomLeftX;
+
+	public double BottomLeftY { get; } = bottomLeftY;
+
 	public bool Square => Radius(0).X == 0 && Radius(1).X == 0 && Radius(2).X == 0 && Radius(3).X == 0;
 
 	public bool Uniform =>
@@ -78,9 +95,19 @@ internal readonly record struct MockupCorners(double TopLeftX, double TopLeftY, 
 	private static double Fit(double scale, double side, double sum) => sum > side ? Math.Min(scale, side / sum) : scale;
 }
 
-/// <summary>A box at (<paramref name="X"/>, <paramref name="Y"/>) with rounded corners.</summary>
-internal readonly record struct MockupRoundedBox(double X, double Y, double Width, double Height, MockupCorners Corners)
+/// <summary>A box at (<see cref="X"/>, <see cref="Y"/>) with rounded corners.</summary>
+internal readonly struct MockupRoundedBox(double x, double y, double width, double height, MockupCorners corners)
 {
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public MockupCorners Corners { get; } = corners;
+
 	public bool IsEmpty => Width <= 0 || Height <= 0;
 
 	/// <summary>The box inside this one by the four widths, with its corners rounded as CSS rounds a border's inner edge.</summary>
@@ -89,11 +116,15 @@ internal readonly record struct MockupRoundedBox(double X, double Y, double Widt
 }
 
 /// <summary>
-/// The path of a rounded box, clockwise from the end of its top left corner, and with <paramref name="Inner"/> a second
+/// The path of a rounded box, clockwise from the end of its top left corner, and with <see cref="Inner"/> a second
 /// one inside it. Filled with <c>fill-rule="evenodd"</c>, the two are a border's ring.
 /// </summary>
-internal readonly record struct MockupOutline(MockupRoundedBox Outer, MockupRoundedBox? Inner = null) : ISvgValue
+internal readonly struct MockupOutline(MockupRoundedBox outer, MockupRoundedBox? inner = null) : ISvgValue
 {
+	public MockupRoundedBox Outer { get; } = outer;
+
+	public MockupRoundedBox? Inner { get; } = inner;
+
 	public bool TryFormat(Span<char> destination, out int written)
 	{
 		var text = new SvgText(destination);
@@ -157,8 +188,12 @@ internal readonly record struct MockupOutline(MockupRoundedBox Outer, MockupRoun
 }
 
 /// <summary>A closed polygon as path data, from pairs of numbers.</summary>
-internal readonly record struct MockupPolygon(double[] Points, int Count) : ISvgValue
+internal readonly struct MockupPolygon(double[] points, int count) : ISvgValue
 {
+	public double[] Points { get; } = points;
+
+	public int Count { get; } = count;
+
 	public bool TryFormat(Span<char> destination, out int written)
 	{
 		var text = new SvgText(destination);

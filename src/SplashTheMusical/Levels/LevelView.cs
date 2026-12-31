@@ -4,8 +4,16 @@ namespace SplashTheMusical.Levels;
 /// What a render draws of a <see cref="LevelTree"/>: the level its trail shows, the page and the index in
 /// <see cref="Level.Filters"/> of the filter shown, and the frame.
 /// </summary>
-internal sealed record LevelView(LevelTrail Trail, LevelFrame Frame, int Page, int Filter)
+internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, int filter)
 {
+	public LevelTrail Trail { get; } = trail;
+
+	public LevelFrame Frame { get; } = frame;
+
+	public int Page { get; } = page;
+
+	public int Filter { get; } = filter;
+
 	/// <summary>
 	/// The view of the level <paramref name="focus"/> names, as <see cref="LevelTrail.Resolve"/> reads it, with its page
 	/// held to its pages and the filter <paramref name="filter"/> names. A filter the level has not adds a warning to

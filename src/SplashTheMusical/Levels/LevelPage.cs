@@ -4,8 +4,14 @@ namespace SplashTheMusical.Levels;
 /// The frame a level is drawn in. Its size never changes with the level, and a level with more rows than
 /// <see cref="Rows"/> pages.
 /// </summary>
-internal readonly record struct LevelFrame(double Width, double Height, int Rows)
+internal readonly struct LevelFrame(double width, double height, int rows)
 {
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public int Rows { get; } = rows;
+
 	public static LevelFrame Default { get; } = new(640, 360, 8);
 }
 
@@ -13,8 +19,18 @@ internal readonly record struct LevelFrame(double Width, double Height, int Rows
 /// One page of a level's rows: the rows from <see cref="First"/> on, <see cref="Count"/> of them, of
 /// <see cref="Total"/>.
 /// </summary>
-internal readonly record struct LevelPage(int Index, int Pages, int First, int Count, int Total)
+internal readonly struct LevelPage(int index, int pages, int first, int count, int total)
 {
+	public int Index { get; } = index;
+
+	public int Pages { get; } = pages;
+
+	public int First { get; } = first;
+
+	public int Count { get; } = count;
+
+	public int Total { get; } = total;
+
 	public bool HasPrevious => Index > 0;
 
 	public bool HasNext => Index < Pages - 1;

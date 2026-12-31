@@ -147,7 +147,14 @@ internal sealed class LevelStyle
 }
 
 /// <summary>The fill, outline and letters of a chip, a badge or a pill, each as <c>#rrggbb</c>.</summary>
-internal readonly record struct LevelInk(string Fill, string Stroke, string Text);
+internal readonly struct LevelInk(string fill, string stroke, string text)
+{
+	public string Fill { get; } = fill;
+
+	public string Stroke { get; } = stroke;
+
+	public string Text { get; } = text;
+}
 
 /// <summary>The marks of each HTTP method and status class, as an OpenAPI level colours them.</summary>
 internal static class LevelTones
