@@ -390,7 +390,14 @@ internal static class FlowchartLabels
 		MathMl,
 	}
 
-	private readonly record struct OpenElement(string Name, ElementNamespace Namespace, ElementAction Action);
+	private readonly struct OpenElement(string name, ElementNamespace @namespace, ElementAction action)
+	{
+		public string Name { get; } = name;
+
+		public ElementNamespace Namespace { get; } = @namespace;
+
+		public ElementAction Action { get; } = action;
+	}
 
 	private static void StartTag(ReadOnlySpan<char> html, TagToken tag, string name, List<OpenElement> open, ref int removing, StringBuilder output)
 	{
@@ -1009,9 +1016,17 @@ internal static class FlowchartLabels
 		DroppedElement,
 	}
 
-	/// <param name="End">The index of the tag's <c>&gt;</c>, 0 when the <c>&lt;</c> is text, and -1 when the tag runs to the end of the text.</param>
-	private readonly record struct TagToken(TagKind Kind, int End, int NameStart, int NameEnd)
+	private readonly struct TagToken(TagKind kind, int end, int nameStart, int nameEnd)
 	{
+		public TagKind Kind { get; } = kind;
+
+		/// <summary>The index of the tag's <c>&gt;</c>, 0 when the <c>&lt;</c> is text, and -1 when the tag runs to the end of the text.</summary>
+		public int End { get; } = end;
+
+		public int NameStart { get; } = nameStart;
+
+		public int NameEnd { get; } = nameEnd;
+
 		public ReadOnlySpan<char> Name(ReadOnlySpan<char> html) => html[NameStart..NameEnd];
 	}
 

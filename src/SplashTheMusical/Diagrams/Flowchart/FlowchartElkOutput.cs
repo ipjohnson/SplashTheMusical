@@ -639,9 +639,9 @@ internal sealed partial class FlowchartElk
 			}
 		}
 
-		foreach (var (edge, start, end) in terminalLabelPorts)
+		foreach (var port in terminalLabelPorts)
 		{
-			FollowMovedEndpoints(edge, start, end);
+			FollowMovedEndpoints(port.Edge, port.Start, port.End);
 		}
 
 		var nodes = output.Graph.LayoutNodes;
@@ -706,7 +706,16 @@ internal sealed partial class FlowchartElk
 	// geometry.ts
 
 	/// <summary><c>RectLike</c>: a box by its centre.</summary>
-	internal readonly record struct Bounds(double X, double Y, double Width, double Height);
+	internal readonly struct Bounds(double x, double y, double width, double height)
+	{
+		public double X { get; } = x;
+
+		public double Y { get; } = y;
+
+		public double Width { get; } = width;
+
+		public double Height { get; } = height;
+	}
 
 	/// <summary><c>boundsFor</c>: the node's box, a group at least as wide as its title.</summary>
 	private static Bounds BoundsFor(Vertex node)
@@ -1220,7 +1229,16 @@ internal sealed partial class FlowchartElk
 	// render.ts: straightening
 
 	/// <summary><c>StraightenedRun</c>: a run of a route before and after it moved.</summary>
-	internal readonly record struct StraightenedRun(PathPoint OldA, PathPoint OldB, PathPoint NewA, PathPoint NewB);
+	internal readonly struct StraightenedRun(PathPoint oldA, PathPoint oldB, PathPoint newA, PathPoint newB)
+	{
+		public PathPoint OldA { get; } = oldA;
+
+		public PathPoint OldB { get; } = oldB;
+
+		public PathPoint NewA { get; } = newA;
+
+		public PathPoint NewB { get; } = newB;
+	}
 
 	/// <summary><c>axisOf</c>: <c>h</c>, <c>v</c>, or <c>\0</c> for a diagonal segment.</summary>
 	private static char AxisOf(PathPoint a, PathPoint b)
@@ -1377,13 +1395,34 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary><c>Box</c>: corners.</summary>
-	private readonly record struct Box(double X1, double Y1, double X2, double Y2);
+	private readonly struct Box(double x1, double y1, double x2, double y2)
+	{
+		public double X1 { get; } = x1;
+
+		public double Y1 { get; } = y1;
+
+		public double X2 { get; } = x2;
+
+		public double Y2 { get; } = y2;
+	}
 
 	/// <summary>A side of a frame, from <c>A</c> to <c>B</c>.</summary>
-	private readonly record struct FrameSegment(PathPoint A, PathPoint B);
+	private readonly struct FrameSegment(PathPoint a, PathPoint b)
+	{
+		public PathPoint A { get; } = a;
+
+		public PathPoint B { get; } = b;
+	}
 
 	/// <summary>The ports of a terminal label's edge.</summary>
-	private readonly record struct TerminalLabelPort(FlowEdge Edge, PathPoint Start, PathPoint End);
+	private readonly struct TerminalLabelPort(FlowEdge edge, PathPoint start, PathPoint end)
+	{
+		public FlowEdge Edge { get; } = edge;
+
+		public PathPoint Start { get; } = start;
+
+		public PathPoint End { get; } = end;
+	}
 
 	/// <summary><c>segmentHitsBox</c>, by Liang and Barsky's clipping.</summary>
 	private static bool SegmentHitsBox(PathPoint a, PathPoint b, Box box)
@@ -1569,7 +1608,29 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary>A placed terminal label: its edge, key, centre and size, and the end segment it sits by.</summary>
-	private readonly record struct PlacedLabel(FlowEdge Edge, string Key, PathPoint Center, double Width, double Height, bool AtStart, int Segment, PathPoint From, PathPoint To, double Length);
+	private readonly struct PlacedLabel(FlowEdge edge, string key, PathPoint center, double width, double height, bool atStart, int segment,
+		PathPoint from, PathPoint to, double length)
+	{
+		public FlowEdge Edge { get; } = edge;
+
+		public string Key { get; } = key;
+
+		public PathPoint Center { get; } = center;
+
+		public double Width { get; } = width;
+
+		public double Height { get; } = height;
+
+		public bool AtStart { get; } = atStart;
+
+		public int Segment { get; } = segment;
+
+		public PathPoint From { get; } = from;
+
+		public PathPoint To { get; } = to;
+
+		public double Length { get; } = length;
+	}
 
 	/// <summary><c>placedTerminalLabels</c>.</summary>
 	private static List<PlacedLabel> PlacedTerminalLabels(IReadOnlyList<FlowEdge> edges)

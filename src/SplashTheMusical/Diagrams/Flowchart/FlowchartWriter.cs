@@ -665,7 +665,7 @@ internal static class FlowchartWriter
 			foreach (var subgraph in document.Subgraphs)
 			{
 				var members = new HashSet<string>(subgraph.Nodes, StringComparer.Ordinal);
-				var block = new Block(subgraph, Continuation: false, []);
+				var block = new Block(subgraph, continuation: false, []);
 				while (roots.Count > 0 && members.Contains(roots[^1].Subgraph.Id) && roots[^1].Subgraph.Id != subgraph.Id && !roots[^1].Continuation)
 				{
 					block.Children.Insert(0, roots[^1]);
@@ -684,7 +684,7 @@ internal static class FlowchartWriter
 					}
 					else
 					{
-						roots.Add(new Block(holder, Continuation: true, [block]));
+						roots.Add(new Block(holder, continuation: true, [block]));
 					}
 				}
 			}
@@ -731,8 +731,15 @@ internal static class FlowchartWriter
 			}
 		}
 
-		/// <summary>A <c>subgraph</c> block: a subgraph, or a second block of its id that holds only <paramref name="Children"/>.</summary>
-		private sealed record Block(FlowchartSubgraph Subgraph, bool Continuation, List<Block> Children);
+		/// <summary>A <c>subgraph</c> block: a subgraph, or a second block of its id that holds only <see cref="Children"/>.</summary>
+		private sealed class Block(FlowchartSubgraph subgraph, bool continuation, List<Block> children)
+		{
+			public FlowchartSubgraph Subgraph { get; } = subgraph;
+
+			public bool Continuation { get; } = continuation;
+
+			public List<Block> Children { get; } = children;
+		}
 
 		/// <summary>
 		/// The subgraph before <paramref name="subgraph"/> in the list that names it as a member, if any. A member that is

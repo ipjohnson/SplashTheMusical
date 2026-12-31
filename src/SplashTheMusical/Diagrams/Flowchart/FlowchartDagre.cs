@@ -101,7 +101,12 @@ internal sealed class FlowchartDagre
 	}
 
 	/// <summary>A dagre input with the height of its graph, the order <see cref="Inputs"/> sorts by.</summary>
-	private readonly record struct RecordedInput(int Height, DagreInput Input);
+	private readonly struct RecordedInput(int height, DagreInput input)
+	{
+		public int Height { get; } = height;
+
+		public DagreInput Input { get; } = input;
+	}
 
 	private sealed class ClusterInfo
 	{

@@ -97,8 +97,16 @@ public sealed class SequenceLayout : DiagramLayout
 }
 
 /// <summary>A rectangle in the SVG's user units.</summary>
-internal readonly record struct SequenceRect(double X, double Y, double Width, double Height)
+internal readonly struct SequenceRect(double x, double y, double width, double height)
 {
+	public double X { get; init; } = x;
+
+	public double Y { get; init; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
 	public double Right => X + Width;
 
 	public double Bottom => Y + Height;
@@ -113,8 +121,16 @@ internal readonly record struct SequenceRect(double X, double Y, double Width, d
 /// One line of a text element: its text, its <c>x</c> and <c>y</c>, and the box the browser gives it. A line of
 /// <c>byTspan</c> is at <see cref="Y"/> once its tspan's <see cref="Dy"/> is added.
 /// </summary>
-internal sealed record SequenceTextLine(string Text, double X, double Y, SequenceRect Box)
+internal sealed class SequenceTextLine(string text, double x, double y, SequenceRect box)
 {
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public SequenceRect Box { get; } = box;
+
 	public double Dy { get; init; }
 }
 
@@ -124,18 +140,27 @@ internal sealed record SequenceTextLine(string Text, double X, double Y, Sequenc
 /// drawing puts it, to <see cref="LifelineEndY"/>, where <c>fixLifeLineHeights</c> ends it. <see cref="PaletteClass"/> is
 /// the class of the colour theme's palette rule for the participant, or <c>null</c>.
 /// </summary>
-internal sealed record SequenceActorPlace(
-	string Name,
-	string Type,
-	double X,
-	double Width,
-	double Height,
-	double StartY,
-	double? StopY,
-	SequenceActorDrawing Top,
-	SequenceActorDrawing? Bottom
-)
+internal sealed class SequenceActorPlace(string name, string type, double x, double width, double height, double startY, double? stopY,
+	SequenceActorDrawing top, SequenceActorDrawing? bottom)
 {
+	public string Name { get; } = name;
+
+	public string Type { get; } = type;
+
+	public double X { get; } = x;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public double StartY { get; } = startY;
+
+	public double? StopY { get; } = stopY;
+
+	public SequenceActorDrawing Top { get; } = top;
+
+	public SequenceActorDrawing? Bottom { get; } = bottom;
+
 	public double LifelineStartY { get; init; }
 
 	public double LifelineEndY { get; init; }
@@ -144,26 +169,50 @@ internal sealed record SequenceActorPlace(
 }
 
 /// <summary>The diagram's title, at <c>x</c> and <c>y = -25</c>.</summary>
-internal sealed record SequenceTitlePlace(string Text, double X);
+internal sealed class SequenceTitlePlace(string text, double x)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+}
 
 /// <summary>The stylesheet rules of a sequence diagram and the theme values its renderer writes as attributes.</summary>
-internal sealed record SequenceStyling(
-	IReadOnlyList<CssRule> ElementRules,
-	string Theme,
-	string? RectFill,
-	string? ActorBorder,
-	string? ActorBackground
-);
+internal sealed class SequenceStyling(IReadOnlyList<CssRule> elementRules, string theme, string? rectFill, string? actorBorder,
+	string? actorBackground)
+{
+	public IReadOnlyList<CssRule> ElementRules { get; } = elementRules;
+
+	public string Theme { get; } = theme;
+
+	public string? RectFill { get; } = rectFill;
+
+	public string? ActorBorder { get; } = actorBorder;
+
+	public string? ActorBackground { get; } = actorBackground;
+}
 
 /// <summary>
 /// The drawing of a participant at the top or the bottom. <see cref="Shape"/> is the box of what draws the type's
 /// shape, and <see cref="Bounds"/> also holds the label.
 /// </summary>
-internal sealed record SequenceActorDrawing(SequenceRect Shape, SequenceRect Bounds, IReadOnlyList<SequenceTextLine> Label);
+internal sealed class SequenceActorDrawing(SequenceRect shape, SequenceRect bounds, IReadOnlyList<SequenceTextLine> label)
+{
+	public SequenceRect Shape { get; } = shape;
+
+	public SequenceRect Bounds { get; } = bounds;
+
+	public IReadOnlyList<SequenceTextLine> Label { get; } = label;
+}
 
 /// <summary>A box around participants: its title, the rectangle <c>drawBox</c> draws, and the colour the source gave it.</summary>
-internal sealed record SequenceBoxPlace(string? Name, SequenceRect Rect, IReadOnlyList<SequenceTextLine> Label)
+internal sealed class SequenceBoxPlace(string? name, SequenceRect rect, IReadOnlyList<SequenceTextLine> label)
 {
+	public string? Name { get; } = name;
+
+	public SequenceRect Rect { get; } = rect;
+
+	public IReadOnlyList<SequenceTextLine> Label { get; } = label;
+
 	public string Fill { get; init; } = "transparent";
 }
 
@@ -176,19 +225,29 @@ internal sealed record SequenceBoxPlace(string? Name, SequenceRect Rect, IReadOn
 /// message to its own participant is the path <see cref="SelfPath"/>. The number's circle and text are at
 /// <see cref="NumberX"/>, and <see cref="CentralCircles"/> holds the <c>cx</c> of each circle of a central connection.
 /// </remarks>
-internal sealed record SequenceMessagePlace(
-	int Id,
-	string From,
-	string To,
-	int Type,
-	double StartX,
-	double StopX,
-	double LineY,
-	SequenceRect Line,
-	IReadOnlyList<SequenceTextLine> Text,
-	double? Number
-)
+internal sealed class SequenceMessagePlace(int id, string from, string to, int type, double startX, double stopX, double lineY, SequenceRect line,
+	IReadOnlyList<SequenceTextLine> text, double? number)
 {
+	public int Id { get; } = id;
+
+	public string From { get; } = from;
+
+	public string To { get; } = to;
+
+	public int Type { get; } = type;
+
+	public double StartX { get; } = startX;
+
+	public double StopX { get; } = stopX;
+
+	public double LineY { get; } = lineY;
+
+	public SequenceRect Line { get; } = line;
+
+	public IReadOnlyList<SequenceTextLine> Text { get; } = text;
+
+	public double? Number { get; } = number;
+
 	public double X1 { get; init; }
 
 	public double X2 { get; init; }
@@ -201,48 +260,89 @@ internal sealed record SequenceMessagePlace(
 }
 
 /// <summary>The places of the parts that are not participants, boxes or messages.</summary>
-internal sealed record SequenceLayoutParts(
-	IReadOnlyList<SequenceNotePlace> Notes,
-	IReadOnlyList<SequenceBlockPlace> Blocks,
-	IReadOnlyList<SequenceBackgroundPlace> Backgrounds,
-	IReadOnlyList<SequenceActivationPlace> Activations,
-	SequenceTitlePlace? Title = null
-);
+internal sealed class SequenceLayoutParts(IReadOnlyList<SequenceNotePlace> notes, IReadOnlyList<SequenceBlockPlace> blocks,
+	IReadOnlyList<SequenceBackgroundPlace> backgrounds, IReadOnlyList<SequenceActivationPlace> activations, SequenceTitlePlace? title = null)
+{
+	public IReadOnlyList<SequenceNotePlace> Notes { get; } = notes;
+
+	public IReadOnlyList<SequenceBlockPlace> Blocks { get; } = blocks;
+
+	public IReadOnlyList<SequenceBackgroundPlace> Backgrounds { get; } = backgrounds;
+
+	public IReadOnlyList<SequenceActivationPlace> Activations { get; } = activations;
+
+	public SequenceTitlePlace? Title { get; } = title;
+}
 
 /// <summary>
 /// A note: its db id, the text of the db, the rectangle <c>drawNote</c> draws, its text lines, and the box of both.
 /// </summary>
-internal sealed record SequenceNotePlace(int Id, string Text, SequenceRect Rect, IReadOnlyList<SequenceTextLine> Lines, SequenceRect Bounds);
+internal sealed class SequenceNotePlace(int id, string text, SequenceRect rect, IReadOnlyList<SequenceTextLine> lines, SequenceRect bounds)
+{
+	public int Id { get; } = id;
+
+	public string Text { get; } = text;
+
+	public SequenceRect Rect { get; } = rect;
+
+	public IReadOnlyList<SequenceTextLine> Lines { get; } = lines;
+
+	public SequenceRect Bounds { get; } = bounds;
+}
 
 /// <summary>
 /// A block <c>drawLoop</c> draws: the db id of the message that ends it, the <c>LINETYPE</c> and text of the message
 /// that starts it, its frame, the dashed line of each branch, the label box in the corner and its text, the title
 /// lines, the branch title lines, and the box of all of them.
 /// </summary>
-internal sealed record SequenceBlockPlace(
-	int Id,
-	string Kind,
-	int StartType,
-	string Text,
-	SequenceRect Frame,
-	IReadOnlyList<double> Sections,
-	SequenceRect LabelBox,
-	IReadOnlyList<SequenceTextLine> Label,
-	IReadOnlyList<SequenceTextLine> Title,
-	IReadOnlyList<SequenceTextLine> SectionTitles,
-	SequenceRect Bounds
-);
+internal sealed class SequenceBlockPlace(int id, string kind, int startType, string text, SequenceRect frame, IReadOnlyList<double> sections,
+	SequenceRect labelBox, IReadOnlyList<SequenceTextLine> label, IReadOnlyList<SequenceTextLine> title,
+	IReadOnlyList<SequenceTextLine> sectionTitles, SequenceRect bounds)
+{
+	public int Id { get; } = id;
+
+	public string Kind { get; } = kind;
+
+	public int StartType { get; } = startType;
+
+	public string Text { get; } = text;
+
+	public SequenceRect Frame { get; } = frame;
+
+	public IReadOnlyList<double> Sections { get; } = sections;
+
+	public SequenceRect LabelBox { get; } = labelBox;
+
+	public IReadOnlyList<SequenceTextLine> Label { get; } = label;
+
+	public IReadOnlyList<SequenceTextLine> Title { get; } = title;
+
+	public IReadOnlyList<SequenceTextLine> SectionTitles { get; } = sectionTitles;
+
+	public SequenceRect Bounds { get; } = bounds;
+}
 
 /// <summary>A <c>rect</c> block: its rectangle and the colour the source gave, or <c>null</c> for the theme's.</summary>
-internal sealed record SequenceBackgroundPlace(SequenceRect Rect, string? Fill);
+internal sealed class SequenceBackgroundPlace(SequenceRect rect, string? fill)
+{
+	public SequenceRect Rect { get; } = rect;
+
+	public string? Fill { get; } = fill;
+}
 
 /// <summary>
 /// An activation: its participant, its rectangle, and the <c>activationN</c> class number, 0, 1 or 2. Its group is
 /// added when the message <see cref="StartId"/> starts it, and <see cref="PaletteClass"/> is the class of the colour
 /// theme's palette rule, or <c>null</c>.
 /// </summary>
-internal sealed record SequenceActivationPlace(string Actor, SequenceRect Rect, int Level)
+internal sealed class SequenceActivationPlace(string actor, SequenceRect rect, int level)
 {
+	public string Actor { get; } = actor;
+
+	public SequenceRect Rect { get; } = rect;
+
+	public int Level { get; } = level;
+
 	public int StartId { get; init; }
 
 	public string? PaletteClass { get; init; }

@@ -25,7 +25,7 @@ public class FlowchartElkOutputTests
 		var (points, runs) = FlowchartElk.StraightenTerminalJogs(route);
 		SequenceAssert.Equal(Coordinates(points), (0, 0), (0, 100), (50, 100));
 		runs.Should().HaveCount(1);
-		runs[0].Should().Be(new FlowchartElk.StraightenedRun(new(10, 20), new(10, 100), new(0, 20), new(0, 100)));
+		SequenceAssert.Equal(Coordinates([runs[0].OldA, runs[0].OldB, runs[0].NewA, runs[0].NewB]), (10, 20), (10, 100), (0, 20), (0, 100));
 		Coordinates(FlowchartElk.ProjectLabelOntoStraightenedRun(new PathPoint(12, 60), runs)!.Value).Should().Be((0, 60));
 	}
 

@@ -137,15 +137,29 @@ internal static class FlowchartLabelSeparation
 			else if (x != label.X || y != label.Y)
 			{
 				List<FlowchartTerminalLabel> terminals = [.. edge.Terminals];
-				var placedTerminal = terminals[label.Terminal] with { X = x, Y = y };
-				terminals[label.Terminal] = placedTerminal;
+				terminals[label.Terminal] = new FlowchartTerminalLabel(terminals[label.Terminal].Label, x, y);
 				edge.Terminals = terminals;
 			}
 		}
 	}
 
 	// A label of an edge of the drawing: its centre label, or the terminal label of that index.
-	private readonly record struct Label(int Edge, int Terminal, double Width, double Height, double X, double Y, bool Loop);
+	private readonly struct Label(int edge, int terminal, double width, double height, double x, double y, bool loop)
+	{
+		public int Edge { get; } = edge;
+
+		public int Terminal { get; } = terminal;
+
+		public double Width { get; } = width;
+
+		public double Height { get; } = height;
+
+		public double X { get; } = x;
+
+		public double Y { get; } = y;
+
+		public bool Loop { get; } = loop;
+	}
 
 	/// <summary>
 	/// The points of path data, with each curve read as <see cref="CurveSegments"/> straight segments and an arc as one.

@@ -330,9 +330,9 @@ public class SequenceLayoutTests
 			""");
 
 		layout.Messages.Select(m => (m.Line.X, m.Line.Right, m.LineY)).Should().Equal([(76.0, 315.0, 117.0), (76.0, 315.0, 161.0), (82.0, 321.0, 205.0), (82.0, 321.0, 249.0)]);
-		layout.Activations.Select(a => (a.Actor, a.Rect, a.Level)).Should().Equal([
-			("John", new SequenceRect(326, 163, 10, 42), 1),
-			("John", new SequenceRect(321, 117, 10, 132), 0)]);
+		layout.Activations.Select(a => (a.Actor, a.Rect.X, a.Rect.Y, a.Rect.Width, a.Rect.Height, a.Level)).Should().Equal([
+			("John", 326.0, 163.0, 10.0, 42.0, 1),
+			("John", 321.0, 117.0, 10.0, 132.0, 0)]);
 		layout.ViewBox.Should().Be(new SvgViewBox(-50, -10, 501, 393));
 	}
 

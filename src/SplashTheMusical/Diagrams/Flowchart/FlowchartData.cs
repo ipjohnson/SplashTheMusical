@@ -162,13 +162,31 @@ internal sealed class FlowNode
 /// A <c>g</c> of a shape's labels with its class, at its translate, and each label's <c>g.label</c> at its offset in the
 /// group.
 /// </summary>
-internal readonly record struct FlowLabelGroup(string Class, double X, double Y, IReadOnlyList<(FlowchartLabelBox Box, double Y)> Labels);
+internal readonly struct FlowLabelGroup(string @class, double x, double y, IReadOnlyList<(FlowchartLabelBox Box, double Y)> labels)
+{
+	public string Class { get; } = @class;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public IReadOnlyList<(FlowchartLabelBox Box, double Y)> Labels { get; } = labels;
+}
 
 /// <summary>
 /// A step edge of <c>FlowDB.getData</c>: its <c>step</c>, the highest step of the diagram, the seconds of one step from
 /// <c>flowchart.stepDuration</c>, and whether <c>flowchart.stepNumbers</c> gives it a badge.
 /// </summary>
-internal sealed record FlowEdgeStep(int Step, int Count, double Duration, bool ShowNumber);
+internal sealed class FlowEdgeStep(int step, int count, double duration, bool showNumber)
+{
+	public int Step { get; } = step;
+
+	public int Count { get; } = count;
+
+	public double Duration { get; } = duration;
+
+	public bool ShowNumber { get; } = showNumber;
+}
 
 /// <summary>An edge of mermaid.js's layout data, and what the dagre renderer adds to it.</summary>
 internal sealed class FlowEdge
