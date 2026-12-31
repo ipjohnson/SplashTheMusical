@@ -3,8 +3,8 @@ using SplashTheMusical.Animations;
 namespace SplashTheMusical;
 
 /// <summary>
-/// The base of every diagram's document. It holds what all diagram types share: the front matter, the directives and
-/// the accessibility text. The model keeps what the source said, so the writer can write it back.
+/// The base of every diagram's document. It holds what all diagram types share: the front matter, the directives,
+/// the annotations of the whole diagram and the accessibility text. The model keeps what the source said, so the writer can write it back.
 /// </summary>
 public abstract class MermaidDocument
 {
@@ -45,13 +45,19 @@ public abstract class MermaidDocument
 	/// </summary>
 	public List<MermaidDirective> Directives { get; init; } = [];
 
+	/// <summary>
+	/// The annotations of the whole diagram, such as <c>%% @subtitle text</c>, in source order. A write puts them above the
+	/// keyword line. The parsers that read annotations set it, which is the gantt chart's so far.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> DiagramAnnotations { get; set; } = [];
+
 	/// <summary>The text of the <c>accTitle</c> statement.</summary>
 	public string? AccessibilityTitle { get; set; }
 
 	/// <summary>The text of the <c>accDescr</c> statement, which may span lines.</summary>
 	public string? AccessibilityDescription { get; set; }
 
-	/// <summary>Gives <paramref name="target"/> this document's front matter, directives and accessibility text.</summary>
+	/// <summary>Gives <paramref name="target"/> this document's front matter, directives, annotations and accessibility text.</summary>
 	internal T CopyPreambleTo<T>(T target)
 		where T : MermaidDocument
 	{
@@ -61,6 +67,7 @@ public abstract class MermaidDocument
 		target.FrontMatterAnimation = FrontMatterAnimation;
 		target.Animation = Animation;
 		target.Directives.AddRange(Directives);
+		target.DiagramAnnotations = DiagramAnnotations;
 		target.AccessibilityTitle = AccessibilityTitle;
 		target.AccessibilityDescription = AccessibilityDescription;
 		return target;

@@ -173,6 +173,13 @@ public sealed class Mermaid : IMermaid
   public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string Write(MermaidDocument document, WriteOptions? options = null)
   public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
+public sealed class MermaidAnnotation
+  public MermaidAnnotation(string word, string? value = null, int line = 0, int column = 0)
+  public bool Ignored { get; }
+  public int Column { get; }
+  public int Line { get; }
+  public string Word { get; }
+  public string? Value { get; }
 public sealed class MermaidBufferPool
   public MermaidBufferPool(int? maxRetained = null, long maxRetainedBytes = 1048576)
   public const long DefaultMaxRetainedBytes = 1048576
@@ -199,6 +206,7 @@ public sealed record MermaidDirective : IEquatable<MermaidDirective>
 public abstract class MermaidDocument
   protected MermaidDocument()
   public DiagramAnimation? Animation { get; set; }
+  public IReadOnlyList<MermaidAnnotation> DiagramAnnotations { get; set; }
   public List<MermaidDirective> Directives { get; init; }
   public MermaidValue? FrontMatterAnimation { get; set; }
   public MermaidValue? FrontMatterConfig { get; set; }
@@ -2319,6 +2327,7 @@ public sealed class GanttSection : GanttStatement
   public string Name { get; }
 public abstract class GanttStatement
   protected GanttStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 public sealed class GanttTask : GanttStatement
   public GanttTask(string name, string data)
   public string Data { get; }

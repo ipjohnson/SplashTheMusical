@@ -49,7 +49,13 @@ public sealed class GanttDocument : MermaidDocument
 }
 
 /// <summary>A section, a task or a <c>click</c> statement of a gantt chart.</summary>
-public abstract class GanttStatement;
+public abstract class GanttStatement
+{
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @owner Ada</c>, in source order. A write puts them above it again.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+}
 
 /// <summary><c>section name</c>, which the tasks after it belong to.</summary>
 public sealed class GanttSection : GanttStatement

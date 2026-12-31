@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 
 /// <summary>
 /// Random gantt charts in the form <see cref="GanttParser"/> gives them: every setting, with dates in four formats,
-/// sections, tasks with each tag, one, two or three data items, starts that are dates or <c>after</c> one or two ids,
+/// annotations on every second chart, sections, tasks with each tag, one, two or three data items, starts that are dates or <c>after</c> one or two ids,
 /// ends that are dates, durations of each unit or <c>until</c> an id, <c>click</c> statements with callbacks and
 /// links, and the accessibility statements. Text holds entity codes, quotes, brackets and HTML line breaks.
 /// </summary>
@@ -51,7 +51,8 @@ public static class GanttGenerator
 			Gen.Select(GenText.Line.OrNull(), GenText.Lines.OrNull()),
 			(format, taskCount, sectionCount, clickCount, seed, title, settings, accessibility) =>
 				Build(Formats[format], taskCount, sectionCount, clickCount, seed, title, settings, accessibility))
-		.SelectMany(document => Gen.Select(Name.Array[0, 16], GenText.Line.Array[0, 4], (names, sections) => Named(document, names, sections)));
+		.SelectMany(document => Gen.Select(Name.Array[0, 16], GenText.Line.Array[0, 4], (names, sections) => Named(document, names, sections)))
+		.SelectMany(document => Gen.Select(Gen.UInt, GenText.Line, (seed, text) => Annotated(document, seed, text)));
 
 	private static Gen<GanttSettings> Settings() =>
 		Gen.Select(
@@ -261,4 +262,26 @@ public static class GanttGenerator
 
 		return named;
 	}
+
+	/// <summary>The chart with annotations above some statements and above the keyword line, on every second seed.</summary>
+	private static GanttDocument Annotated(GanttDocument document, uint seed, string text)
+	{
+		if (seed % 2 == 0)
+		{
+			return document;
+		}
+
+		var random = new Random((int)seed);
+		document.DiagramAnnotations = Pick(random, new("asof", Date(new DateTime(2024, 2, 1, 12, 0, 0, DateTimeKind.Utc), document.DateFormat ?? "")), new("subtitle", text), new("look", "mermaid"), new("note", text), new("source", text), new("source", "The plan"));
+		foreach (var statement in document.Statements)
+		{
+			statement.Annotations = statement is GanttTask
+				? Pick(random, new("owner", "Ada"), new("progress", "45%"), new("note", text), new("planned", "10d"), new("wait", text), new("note", "Ask @ada first"))
+				: Pick(random, new MermaidAnnotation("note", text));
+		}
+
+		return document;
+	}
+
+	private static MermaidAnnotation[] Pick(Random random, params MermaidAnnotation[] annotations) => [.. annotations.Where(_ => random.Next(3) == 0)];
 }

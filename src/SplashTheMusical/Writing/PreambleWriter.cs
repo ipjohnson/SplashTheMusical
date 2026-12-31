@@ -5,8 +5,8 @@ using SplashTheMusical.Parsing;
 namespace SplashTheMusical.Writing;
 
 /// <summary>
-/// Writes the parts of a document that come before its body: the front matter, then one line per directive. The
-/// inverse of <see cref="PreambleParser"/>, so a parse of the output gives back the same title, display mode, config and
+/// Writes the parts of a document that come before its body: the front matter, then one line per directive, then
+/// the annotations of the whole diagram. The inverse of <see cref="PreambleParser"/>, so a parse of the output gives back the same title, display mode, config and
 /// directives.
 /// </summary>
 internal static class PreambleWriter
@@ -54,6 +54,8 @@ internal static class PreambleWriter
 		{
 			WriteDirective(builder, directive);
 		}
+
+		AnnotationWriter.Write(builder, document.DiagramAnnotations, "");
 	}
 
 	/// <summary>A front matter entry, <c>key:</c> and its value, in the block style of <see cref="Write"/>.</summary>
