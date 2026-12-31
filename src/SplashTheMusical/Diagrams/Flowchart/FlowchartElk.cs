@@ -56,8 +56,20 @@ internal sealed class ElkGraphEdge
 	public int Declared { get; init; }
 }
 
-/// <param name="Terminal">The terminal label's key, <c>startLeft</c>, <c>startRight</c>, <c>endLeft</c> or <c>endRight</c>, or null for the centre label.</param>
-internal sealed record ElkGraphLabel(string Text, double Width, double Height, IReadOnlyList<KeyValuePair<string, string>> LayoutOptions, string? Terminal = null);
+internal sealed class ElkGraphLabel(string text, double width, double height, IReadOnlyList<KeyValuePair<string, string>> layoutOptions,
+	string? terminal = null)
+{
+	public string Text { get; } = text;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public IReadOnlyList<KeyValuePair<string, string>> LayoutOptions { get; } = layoutOptions;
+
+	/// <summary>The terminal label's key, <c>startLeft</c>, <c>startRight</c>, <c>endLeft</c> or <c>endRight</c>, or null for the centre label.</summary>
+	public string? Terminal { get; } = terminal;
+}
 
 /// <summary>The graph <c>buildElkGraphFromLayoutData</c> builds, with its <c>nodeDb</c>.</summary>
 internal sealed class ElkGraph
@@ -172,8 +184,18 @@ internal sealed partial class FlowchartElk
 	public FlowchartElk(FlowchartMeasure measure) => _measure = measure;
 
 	/// <summary><c>ELK_PRESETS</c>.</summary>
-	internal sealed record Preset(string Layering, string Placement, string ContainerPlacement, string Alignment, string CycleBreaking)
+	internal sealed class Preset(string layering, string placement, string containerPlacement, string alignment, string cycleBreaking)
 	{
+		public string Layering { get; } = layering;
+
+		public string Placement { get; } = placement;
+
+		public string ContainerPlacement { get; } = containerPlacement;
+
+		public string Alignment { get; } = alignment;
+
+		public string CycleBreaking { get; } = cycleBreaking;
+
 		public static Preset Default { get; } = new("NETWORK_SIMPLEX", "BRANDES_KOEPF", "BRANDES_KOEPF", "BALANCED", "DEPTH_FIRST");
 	}
 

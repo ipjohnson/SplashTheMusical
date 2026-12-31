@@ -1598,7 +1598,7 @@ internal sealed class SequenceLayoutStep
 			foreach (var line in label)
 			{
 				var box = line.Box with { Y = line.Box.Y + shift };
-				var moved = line with { Y = line.Y + shift, Box = box };
+				var moved = new SequenceTextLine(line.Text, line.X, line.Y + shift, box) { Dy = line.Dy };
 				shifted.Add(moved);
 			}
 

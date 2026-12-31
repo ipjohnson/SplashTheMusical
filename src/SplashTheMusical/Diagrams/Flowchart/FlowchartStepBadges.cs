@@ -28,7 +28,16 @@ internal static class FlowchartStepBadges
 	private const double MinTextContrast = 4.5;
 
 	/// <summary>Something a badge must not cover: a box around a centre.</summary>
-	private readonly record struct Obstacle(double X, double Y, double HalfWidth, double HalfHeight);
+	private readonly struct Obstacle(double x, double y, double halfWidth, double halfHeight)
+	{
+		public double X { get; init; } = x;
+
+		public double Y { get; init; } = y;
+
+		public double HalfWidth { get; } = halfWidth;
+
+		public double HalfHeight { get; } = halfHeight;
+	}
 
 	/// <summary>Places the badge of every step edge of <paramref name="root"/> that shows its number.</summary>
 	public static void Place(FlowchartDrawing root)

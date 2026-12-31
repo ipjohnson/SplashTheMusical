@@ -151,20 +151,56 @@ public sealed class FlowchartLayout : DiagramLayout
 }
 
 /// <summary>A box of <see cref="FlowchartLayout.Boxes"/>: its kind, its name and its rectangle.</summary>
-internal readonly record struct FlowchartBox(string Kind, string Name, double X, double Y, double Width, double Height);
+internal readonly struct FlowchartBox(string kind, string name, double x, double y, double width, double height)
+{
+	public string Kind { get; } = kind;
+
+	public string Name { get; } = name;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+}
 
 /// <summary>A rectangle of a swimlane lane: its title band or its body.</summary>
-internal readonly record struct SwimlaneBand(double X, double Y, double Width, double Height);
+internal readonly struct SwimlaneBand(double x, double y, double width, double height)
+{
+	public double X { get; } = x;
 
-/// <summary>A copy of the marker <paramref name="BaseId"/>, as <paramref name="Id"/>, with its paths stroked, and filled when <paramref name="Fill"/>, in <paramref name="Color"/>.</summary>
-internal sealed record ColoredMarker(string BaseId, string Id, string Color, bool Fill);
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+}
+
+/// <summary>A copy of the marker <see cref="BaseId"/>, as <see cref="Id"/>, with its paths stroked, and filled when <see cref="Fill"/>, in <see cref="Color"/>.</summary>
+internal sealed class ColoredMarker(string baseId, string id, string color, bool fill)
+{
+	public string BaseId { get; } = baseId;
+
+	public string Id { get; } = id;
+
+	public string Color { get; } = color;
+
+	public bool Fill { get; } = fill;
+}
 
 /// <summary>
-/// The <c>rx</c> and <c>ry</c> of the state diagram's stylesheet: <paramref name="State"/> on the <c>rect.basic</c> and
-/// <c>.title-state</c> of a <c>.statediagram-state</c>, and <paramref name="Cluster"/> on the <c>rect.outer</c> of a
+/// The <c>rx</c> and <c>ry</c> of the state diagram's stylesheet: <see cref="State"/> on the <c>rect.basic</c> and
+/// <c>.title-state</c> of a <c>.statediagram-state</c>, and <see cref="Cluster"/> on the <c>rect.outer</c> of a
 /// <c>.statediagram-cluster</c>. The <c>.inner</c> frame and a note's rect get none.
 /// </summary>
-internal readonly record struct StateCorners(double State, double Cluster);
+internal readonly struct StateCorners(double state, double cluster)
+{
+	public double State { get; } = state;
+
+	public double Cluster { get; } = cluster;
+}
 
 /// <summary>
 /// An edge label drawn as a tag, as mermaid 13 draws it: a box with rounded corners, the label's size and
@@ -177,8 +213,12 @@ internal readonly record struct StateCorners(double State, double Cluster);
 /// no larger for it. Its <see cref="EdgeLabelBackground.Paint"/> is the box of a label at an end of an edge in a look
 /// with <see cref="LookOptions.OpaqueEdgeLabels"/>.
 /// </remarks>
-internal sealed record EdgeLabelTag(string Fill, string? Stroke, string Paint, bool Html) : EdgeLabelBackground(Paint, Html)
+internal sealed class EdgeLabelTag(string fill, string? stroke, string paint, bool html) : EdgeLabelBackground(paint, html)
 {
+	public string Fill { get; } = fill;
+
+	public string? Stroke { get; } = stroke;
+
 	/// <summary>The room the tag has around its label across, both sides together.</summary>
 	public const double PatchX = 16;
 
@@ -189,8 +229,27 @@ internal sealed record EdgeLabelTag(string Fill, string? Stroke, string Paint, b
 }
 
 /// <summary>The theme values the renderer writes as presentation attributes, which the flowchart stylesheet overrides.</summary>
-internal sealed record FlowchartStyle(string DiagramType, string Look, string? NodeFill, string? NodeStroke, string? ClusterFill, string? ClusterStroke, string? LineColor, string? TextColor, double FontSize)
+internal sealed class FlowchartStyle(string diagramType, string look, string? nodeFill, string? nodeStroke, string? clusterFill,
+	string? clusterStroke, string? lineColor, string? textColor, double fontSize)
 {
+	public string DiagramType { get; } = diagramType;
+
+	public string Look { get; } = look;
+
+	public string? NodeFill { get; } = nodeFill;
+
+	public string? NodeStroke { get; } = nodeStroke;
+
+	public string? ClusterFill { get; } = clusterFill;
+
+	public string? ClusterStroke { get; } = clusterStroke;
+
+	public string? LineColor { get; } = lineColor;
+
+	public string? TextColor { get; } = textColor;
+
+	public double FontSize { get; } = fontSize;
+
 	/// <summary>The theme's name, whose <c>dark</c> darkens <c>insertLookDefs</c>'s shadows.</summary>
 	public string? Theme { get; init; }
 
@@ -207,7 +266,7 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	public Layout.Markers.MarkerDiagram Markers { get; init; } = Layout.Markers.MarkerDiagram.Flowchart;
 
 	/// <summary>The box behind each edge label, or <c>null</c> for no background.</summary>
-	public EdgeLabelBackground? EdgeLabelBackground { get; init; }
+	public EdgeLabelBackground? EdgeLabelBackground { get; set; }
 
 	/// <summary>The box behind the label of an icon or image shape, or <c>null</c> for no background.</summary>
 	public PictureLabelBackground? PictureLabelBackground { get; init; }
@@ -219,7 +278,7 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	/// <see cref="LookOptions.CornerRadius"/>: the radius of a node's square rect outline and of a group's frame, or
 	/// <c>null</c> for mermaid.js's corners.
 	/// </summary>
-	public double? CornerRadius { get; init; }
+	public double? CornerRadius { get; set; }
 
 	/// <summary>
 	/// The corners the state diagram's stylesheet gives its frames, which win over their <c>rx</c> and <c>ry</c>
@@ -228,21 +287,29 @@ internal sealed record FlowchartStyle(string DiagramType, string Look, string? N
 	public StateCorners? StateCorners { get; init; }
 
 	/// <summary><see cref="LookOptions.Shadow"/>.</summary>
-	public LookShadow? Shadow { get; init; }
+	public LookShadow? Shadow { get; set; }
 
 	/// <summary><see cref="LookOptions.Sheen"/>.</summary>
-	public LookSheen? Sheen { get; init; }
+	public LookSheen? Sheen { get; set; }
+
+	public FlowchartStyle Clone() => (FlowchartStyle)MemberwiseClone();
 }
 
 /// <summary>
 /// The box mermaid.js paints behind an edge label. An HTML label's <c>div.labelBkg</c> and <c>span.edgeLabel</c> are
-/// painted by <c>background-color</c> rules, which no <c>opacity</c> rule reaches, so with <paramref name="Html"/> the
-/// box is <paramref name="Layers"/> <c>path</c>s, one per element mermaid.js paints, which the stylesheet's
+/// painted by <c>background-color</c> rules, which no <c>opacity</c> rule reaches, so with <see cref="Html"/> the
+/// box is <see cref="Layers"/> <c>path</c>s, one per element mermaid.js paints, which the stylesheet's
 /// <c>.edgeLabel rect</c> rules do not match. An SVG label's box is mermaid.js's <c>rect.background</c>, which those
 /// rules style as they do mermaid.js's.
 /// </summary>
-internal record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
+internal class EdgeLabelBackground(string paint, bool html, int layers = 1)
 {
+	public string Paint { get; } = paint;
+
+	public bool Html { get; } = html;
+
+	public int Layers { get; } = layers;
+
 	/// <summary>
 	/// Whether the box is <see cref="LookOptions.OpaqueEdgeLabels"/>'s: one <c>path</c> of an opaque colour behind every
 	/// edge label, terminal labels too, drawn after every edge line.
@@ -264,19 +331,24 @@ internal record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
 		var look = context.Look;
 		if (look.CornerRadius is { } radius)
 		{
-			style = style with { CornerRadius = radius };
+			style = style.Clone();
+			style.CornerRadius = radius;
 		}
 
 		if (look.Shadow is not null || look.Sheen is not null)
 		{
-			style = style with { Shadow = look.Shadow, Sheen = look.Sheen };
+			style = style.Clone();
+			style.Shadow = look.Shadow;
+			style.Sheen = look.Sheen;
 		}
 
 		if (drawing is { LabelTags: true })
 		{
 			var fill = Theme(context.Config, "background") ?? "#ffffff";
 			var paint = look.OpaqueEdgeLabels ? OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint) : fill;
-			return style with { EdgeLabelBackground = new EdgeLabelTag(fill, style.LineColor, paint, look.OpaqueEdgeLabels) { Opaque = look.OpaqueEdgeLabels } };
+			style = style.Clone();
+			style.EdgeLabelBackground = new EdgeLabelTag(fill, style.LineColor, paint, look.OpaqueEdgeLabels) { Opaque = look.OpaqueEdgeLabels };
+			return style;
 		}
 
 		if (!look.OpaqueEdgeLabels)
@@ -284,8 +356,10 @@ internal record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
 			return style;
 		}
 
-		var background = new EdgeLabelBackground(OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint), Html: true) { Opaque = true };
-		return style with { EdgeLabelBackground = background };
+		var background = new EdgeLabelBackground(OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint), html: true) { Opaque = true };
+		style = style.Clone();
+		style.EdgeLabelBackground = background;
+		return style;
 	}
 
 	/// <summary>
@@ -322,13 +396,17 @@ internal record EdgeLabelBackground(string Paint, bool Html, int Layers = 1)
 
 /// <summary>
 /// The box <c>labelHelper</c>'s <c>addBackground</c> gives the label of an icon or image shape. An HTML label's
-/// <c>div.labelBkg</c> paints <paramref name="Faded"/>, and its <c>p</c>, which fills the div, the
-/// <c>.icon-shape p</c> rule's <paramref name="Paint"/>. Both are background colours no <c>rect</c> rule reaches, so
+/// <c>div.labelBkg</c> paints <see cref="Faded"/>, and its <c>p</c>, which fills the div, the
+/// <c>.icon-shape p</c> rule's <see cref="Paint"/>. Both are background colours no <c>rect</c> rule reaches, so
 /// they are <c>path</c>s. An SVG label's box is <c>createFormattedText</c>'s <c>rect.background</c>, which the
 /// <c>.icon-shape .label rect</c> rule paints.
 /// </summary>
-internal sealed record PictureLabelBackground(string? Faded, string Paint)
+internal sealed class PictureLabelBackground(string? faded, string paint)
 {
+	public string? Faded { get; } = faded;
+
+	public string Paint { get; } = paint;
+
 	/// <summary>The background of the theme's <c>edgeLabelBackground</c>, or <c>null</c> when the theme has none.</summary>
 	public static PictureLabelBackground? Of(string? edgeLabelBackground)
 	{
@@ -353,7 +431,16 @@ internal sealed record PictureLabelBackground(string? Faded, string Paint)
 }
 
 /// <summary><c>insertTitle</c>'s text: the front matter title, centred over the drawing, with the diagram's title class.</summary>
-internal sealed record FlowchartTitle(string Text, double X, double Y, string Class = "flowchartTitleText");
+internal sealed class FlowchartTitle(string text, double x, double y, string @class = "flowchartTitleText")
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public string Class { get; } = @class;
+}
 
 /// <summary>One <c>g.root</c>: its clusters, edges and nodes, in its own space.</summary>
 internal sealed class FlowchartDrawing
@@ -664,8 +751,22 @@ internal sealed class FlowchartEdgeDrawing
 /// path the dot follows, the colour of the dot and the highlight, or <c>null</c> for <c>currentColor</c>, and whether it
 /// gets a badge.
 /// </summary>
-internal sealed record FlowchartEdgeStep(int Step, double Begin, double Duration, double Gap, string MotionPath, string? Color, bool ShowNumber)
+internal sealed class FlowchartEdgeStep(int step, double begin, double duration, double gap, string motionPath, string? color, bool showNumber)
 {
+	public int Step { get; } = step;
+
+	public double Begin { get; } = begin;
+
+	public double Duration { get; } = duration;
+
+	public double Gap { get; } = gap;
+
+	public string MotionPath { get; } = motionPath;
+
+	public string? Color { get; } = color;
+
+	public bool ShowNumber { get; } = showNumber;
+
 	/// <summary>The colour of the badge's circle: the edge's colour, or <c>#333333</c>.</summary>
 	public required string BadgeFill { get; init; }
 
@@ -677,7 +778,19 @@ internal sealed record FlowchartEdgeStep(int Step, double Begin, double Duration
 }
 
 /// <summary>A step badge's centre and step.</summary>
-internal sealed record FlowchartStepBadge(double X, double Y);
+internal sealed class FlowchartStepBadge(double x, double y)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+}
 
 /// <summary>A label at an edge's end, centred on <see cref="X"/> and <see cref="Y"/>, in the <c>.edgeTerminals</c> font size.</summary>
-internal sealed record FlowchartTerminalLabel(FlowchartLabelBox Label, double X, double Y);
+internal sealed class FlowchartTerminalLabel(FlowchartLabelBox label, double x, double y)
+{
+	public FlowchartLabelBox Label { get; } = label;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+}

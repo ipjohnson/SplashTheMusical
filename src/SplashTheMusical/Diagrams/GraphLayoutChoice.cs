@@ -122,7 +122,7 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 		ArgumentNullException.ThrowIfNull(elk);
 		var preset = FlowchartElk.ResolvePreset(elk.Preset);
 		var expected = FlowchartElk.DefaultPreset;
-		if (preset != expected && elk.LayeringStrategy is null && elk.NodePlacementStrategy is null && elk.NodePlacementAlignment is null && elk.CycleBreakingStrategy is null)
+		if (!ReferenceEquals(preset, expected) && elk.LayeringStrategy is null && elk.NodePlacementStrategy is null && elk.NodePlacementAlignment is null && elk.CycleBreakingStrategy is null)
 		{
 			return "preset=" + elk.Preset;
 		}
