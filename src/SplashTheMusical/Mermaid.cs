@@ -7,6 +7,7 @@ using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Agentflow;
 using SplashTheMusical.Diagrams.Architecture;
+using SplashTheMusical.Diagrams.AsyncApi;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
@@ -46,6 +47,7 @@ using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Schemas;
 using SplashTheMusical.Text;
 using SplashTheMusical.Themes;
 using SplashTheMusical.Writing;
@@ -204,6 +206,7 @@ public sealed partial class Mermaid : IMermaid
 			CynefinModule.Instance,
 			EventModelingModule.Instance,
 			OpenApiModule.Instance,
+			AsyncApiModule.Instance,
 			DataModule.Instance,
 			Mockups.MockupModule.Instance,
 		];
@@ -369,9 +372,11 @@ public sealed partial class Mermaid : IMermaid
 
 		if (type == "---")
 		{
+			var name = DocumentKey.StartsWithMarker(source[keyword..], OpenApiDocument.Type) ? "OpenAPI spec"
+				: DocumentKey.StartsWithMarker(source[keyword..], AsyncApiDocument.Type) ? "AsyncAPI document" : null;
 			diagnostics.Add(Error(
-				OpenApiDetector.StartsWithMarker(source[keyword..])
-					? "An OpenAPI spec that starts with --- needs front matter before it, because a first --- starts the front matter. Put ---, {} and --- on three lines before the spec."
+				name is not null
+					? $"An {name} that starts with --- needs front matter before it, because a first --- starts the front matter. Put ---, {{}} and --- on three lines before the {name[(name.IndexOf(' ') + 1)..]}."
 					: "Diagrams beginning with --- are not valid. If you were trying to use a YAML front-matter, please ensure that you've correctly opened and closed the YAML front-matter with un-indented `---` blocks",
 				source,
 				keyword));

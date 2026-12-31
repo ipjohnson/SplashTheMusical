@@ -107,3 +107,5 @@ drill corpus/openapi/long-lists.yaml; state; click page-next; slide; next; next;
 drill corpus/openapi/cells.yaml; state; row 0; row 1; row 2; row 0; click filter-0; slide; filter 0; filter 9; click filter-2; next; row 8; row 9; back; slide; click crumb-0; back
 # The cycles of cycle.yaml: down to Plan and its steps, whose plan goes back up to Plan, and next, a Step of its own, opens nothing.
 drill corpus/openapi/cycle.yaml; row 0; row 0; row 1; row 0; click filter-0; row 2; row 2; slide; row 2; row 3
+# shop.yaml of corpus/asyncapi: down a channel, an operation and a message to the payload's schema, whose parcel's order goes back up to it.
+drill corpus/asyncapi/shop.yaml; state; row 0; slide; row 0; row 0; state; row 0; click filter-0; filter 1; row 4; row 2; slide; back; back

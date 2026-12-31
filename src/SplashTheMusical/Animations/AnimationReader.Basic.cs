@@ -3651,7 +3651,7 @@ internal sealed partial class AnimationReader
 			Report(
 				AnimationProblemCode.PropertyNotApplicable,
 				node,
-				$"drill walks the levels of an OpenAPI spec or a data document, and a {_scope.TypeName} has none: write {(_scope.Screen ? ScreenActionList : ActionList)}",
+				$"drill walks the levels of a diagram drawn one level at a time, such as an OpenAPI spec, and a {_scope.TypeName} has none: write {(_scope.Screen ? ScreenActionList : ActionList)}",
 				onKey: true);
 			return null;
 		}

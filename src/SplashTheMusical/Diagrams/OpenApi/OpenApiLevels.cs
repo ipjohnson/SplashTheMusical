@@ -141,7 +141,7 @@ internal static class OpenApiLevels
 				Name = name,
 				Key = key,
 				Continues = true,
-				Pills = Parameters(name),
+				Pills = LevelPills.Of(name),
 				Chips = chips,
 				Preview = Counts(end.Operations.Count, end.Total - end.Operations.Count),
 				Child = () => new Level
@@ -165,32 +165,6 @@ internal static class OpenApiLevels
 			}
 
 			return false;
-		}
-
-		// Each {param} of a path, once.
-		private static List<string> Parameters(string path)
-		{
-			var pills = new List<string>();
-			var at = 0;
-			while (at < path.Length)
-			{
-				var open = path.IndexOf('{', at);
-				var close = open < 0 ? -1 : path.IndexOf('}', open);
-				if (close < 0)
-				{
-					break;
-				}
-
-				var pill = path[open..(close + 1)];
-				if (!pills.Contains(pill))
-				{
-					pills.Add(pill);
-				}
-
-				at = close + 1;
-			}
-
-			return pills;
 		}
 
 		private static string? Counts(int own, int below)

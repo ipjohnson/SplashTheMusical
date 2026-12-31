@@ -1,11 +1,13 @@
+using SplashTheMusical.Diagrams.AsyncApi;
 using SplashTheMusical.Diagrams.OpenApi;
+using SplashTheMusical.Schemas;
 
 namespace SplashTheMusical.Commands;
 
 /// <summary>
 /// The keyword line <c>stm</c> gives a file's text by the file's ending, so the file is read as the diagram type of that
-/// keyword. A file whose first line is one of the keywords already is read as it is, and so is an OpenAPI spec, which the
-/// <c>openapi</c> type's detector claims by its content.
+/// keyword. A file whose first line is one of the keywords already is read as it is, and so is an OpenAPI spec or an
+/// AsyncAPI document, which <see cref="DocumentKey"/> knows by its first key.
 /// </summary>
 internal static class FileKeywords
 {
@@ -27,7 +29,9 @@ internal static class FileKeywords
 	public static string? KeywordLine(string path, string text)
 	{
 		var keyword = KeywordOf(path);
-		return keyword is null || StartsWithKeyword(text) || OpenApiDetector.IsSpec(text, allowMarker: false) ? null : keyword + "\n";
+		return keyword is null || StartsWithKeyword(text)
+			|| DocumentKey.IsFirst(text, OpenApiDocument.Type, allowMarker: false)
+			|| DocumentKey.IsFirst(text, AsyncApiDocument.Type, allowMarker: false) ? null : keyword + "\n";
 	}
 
 	/// <summary>

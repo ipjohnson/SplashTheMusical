@@ -101,6 +101,7 @@ public partial class CancellationTests
 		var sources = new List<(IDiagramModule Module, string Source)>();
 		AddMockup(sources);
 		AddOpenApi(sources);
+		AddAsyncApi(sources);
 		AddData(sources);
 		return sources;
 	}
@@ -108,6 +109,8 @@ public partial class CancellationTests
 	static partial void AddMockup(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddOpenApi(List<(IDiagramModule Module, string Source)> sources);
+
+	static partial void AddAsyncApi(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddData(List<(IDiagramModule Module, string Source)> sources);
 

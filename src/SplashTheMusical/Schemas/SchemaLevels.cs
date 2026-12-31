@@ -63,7 +63,7 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		var rows = new List<LevelRow>(parts.Members.Count + parts.Fields.Count + 1);
 		rows.AddRange(parts.Members);
 		var fields = new HashSet<LevelRow>();
-		var discriminator = SchemaValues.Text(SchemaValues.Get(parts.Discriminator, "propertyName"));
+		var discriminator = PropertyOf(parts.Discriminator);
 		if (parts.Items is { } items)
 		{
 			rows.Add(FieldRow(title, "items", items, false, false));
@@ -149,7 +149,7 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 			return;
 		}
 
-		if (resolved["discriminator"] is { Kind: MermaidValueKind.Mapping } discriminator)
+		if (resolved["discriminator"] is { Kind: MermaidValueKind.Mapping or MermaidValueKind.String } discriminator)
 		{
 			parts.Discriminator ??= discriminator;
 		}
@@ -214,7 +214,7 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		var type = TypeOf(member);
 		var key = named ?? $"{word} {index + 1}";
 		var badges = new List<LevelMark>(1);
-		if (named is not null && SchemaValues.Text(SchemaValues.Get(discriminator, "propertyName")) is { } property)
+		if (named is not null && PropertyOf(discriminator) is { } property)
 		{
 			badges.Add(new LevelMark($"{property}: {SelectingValue(discriminator!, named)}", LevelTone.Teal));
 		}
@@ -231,11 +231,15 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		};
 	}
 
+	/// <summary>The field a discriminator names: OpenAPI's is an object with a <c>propertyName</c>, and AsyncAPI's is the name.</summary>
+	private static string? PropertyOf(MermaidValue? discriminator) =>
+		SchemaValues.Text(discriminator) ?? SchemaValues.Text(SchemaValues.Get(discriminator, "propertyName"));
+
 	/// <summary>The values of a discriminator's mapping that select <paramref name="named"/>, or its name when the mapping names it nowhere.</summary>
 	private string SelectingValue(MermaidValue discriminator, string named)
 	{
 		var values = new List<string>();
-		if (discriminator["mapping"] is { Kind: MermaidValueKind.Mapping } mapping)
+		if (SchemaValues.Get(discriminator, "mapping") is { Kind: MermaidValueKind.Mapping } mapping)
 		{
 			foreach (var (value, target) in mapping.Entries)
 			{

@@ -1,0 +1,97 @@
+# The events of a library, with a payload in each kind of schema format.
+asyncapi: 3.1.0
+info:
+  title: Library events
+  version: 2.0.0
+channels:
+  loans:
+    address: library/loans
+    messages:
+      LoanStarted:
+        summary: A payload in Avro
+        payload:
+          schemaFormat: application/vnd.apache.avro+json;version=1.9.0
+          schema:
+            type: record
+            name: LoanStarted
+            fields:
+              - { name: book, type: string }
+      LoanEnded:
+        summary: An Avro payload of the components
+        payload:
+          $ref: '#/components/schemas/LoanEnded'
+      LoanExtended:
+        summary: A payload in an Avro file, which STM does not read
+        payload:
+          schemaFormat: application/vnd.apache.avro;version=1.9.0
+          schema:
+            $ref: ./loan-extended.avsc
+      LoanLost:
+        summary: A payload in Protocol Buffers
+        payload:
+          schemaFormat: application/vnd.google.protobuf;version=3
+          schema: |
+            message LoanLost { string book = 1; }
+      LoanNoted:
+        summary: A payload in a format of its own
+        payload:
+          schemaFormat: application/x.library-card-of-the-reading-room;version=7
+          schema: book, reader
+      LoanCounted:
+        summary: A payload in JSON Schema, by its format
+        payload:
+          schemaFormat: application/schema+json;version=draft-07
+          schema:
+            type: object
+            properties:
+              count: { type: integer }
+      LoanListed:
+        summary: A payload in AsyncAPI's own format, by its format
+        payload:
+          schemaFormat: application/vnd.aai.asyncapi+yaml;version=3.1.0
+          schema:
+            $ref: '#/components/schemas/Loan'
+      LoanTold:
+        summary: A payload that is a string
+        payload:
+          type: string
+      LoanRung:
+        summary: A message with no payload
+        contentType: text/plain
+operations:
+  watchLoans:
+    action: receive
+    channel:
+      $ref: '#/channels/loans'
+components:
+  schemas:
+    LoanEnded:
+      schemaFormat: application/vnd.apache.avro+yaml;version=1.9.0
+      schema:
+        type: record
+        name: LoanEnded
+        fields: []
+    Loan:
+      schemaFormat: application/vnd.aai.asyncapi;version=3.1.0
+      schema:
+        type: object
+        required: [item]
+        properties:
+          item:
+            $ref: '#/components/schemas/Item'
+    Item:
+      type: object
+      discriminator: kind
+      oneOf:
+        - $ref: '#/components/schemas/Book'
+        - $ref: '#/components/schemas/Film'
+      properties:
+        kind: { type: string }
+    Book:
+      type: object
+      properties:
+        pages: { type: integer }
+    Film:
+      type: object
+      properties:
+        minutes: { type: integer }

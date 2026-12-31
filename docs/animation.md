@@ -364,9 +364,9 @@ diagram with one word and gets the story that fits it. Anything `auto` plays can
 | Pie, XY, radar, quadrant, treemap, Venn, packet, kanban, journey | `point` |
 | Sankey | `flow` of every flow |
 | Wardley map | `flow` along the longest chain of links |
-| OpenAPI, data documents | `tour` of the levels: the top level, then a `drill` into each of its rows that opens a level |
+| OpenAPI, AsyncAPI, data documents | `tour` of the levels: the top level, then a `drill` into each of its rows that opens a level |
 
-`auto` picks `tour` only on a type drawn one level at a time, an OpenAPI spec or a data document, whose levels have no other order. When the preset it picks has nothing to play on the diagram, `auto` plays `build`: a
+`auto` picks `tour` only on a type drawn one level at a time, such as an OpenAPI spec, whose levels have no other order. When the preset it picks has nothing to play on the diagram, `auto` plays `build`: a
 flowchart without edges builds, and so does an XY chart without bars. The problems of the preset it did not play, such
 as a `from` that `walk` does not take, are not reported. With `path`, `auto` runs its preset along that route.
 
@@ -569,8 +569,8 @@ It is not one of the state actions `mark`, `badge`, `count` and `fill`, which se
 type's step that names it is `PropertyNotApplicable`.
 
 A step's key `drill`, such as `drill: '/plans/{id}/steps > POST'`, is the action of a tree drawn one level at a time,
-an OpenAPI spec, which [docs/openapi.md](openapi.md#animation) gives, or a data document, which
-[docs/data-documents.md](data-documents.md#animation) gives. `LevelModule` plays it for both. It names a level by its trail, as
+such as an OpenAPI spec, which [docs/openapi.md](openapi.md#animation) gives, an AsyncAPI document or a data document,
+which [docs/data-documents.md](data-documents.md#animation) gives. `LevelModule` plays it for each. It names a level by its trail, as
 `RenderOptions.Focus` does, and moves to it as `state` moves a mockup to a state: the animation starts at the top level,
 a step without `drill` keeps the level before it, and `drill: ''` names the top level. Each level a step names is a
 layer of the id `level:` and its trail, such as `level:/plans/{id}/steps > POST`. The step fades its level in over
@@ -1275,7 +1275,7 @@ flowchart edges (`A e1@--> B`), so a route is how a target names a sequence mess
 | `B -> A`, where only A has a link to B | The same links, as the reply: a `travel` runs them from B back to A |
 | `A -> B \|text\|`, or `A ->\|text\| B` | The links from A to B whose label or message text is `text` |
 | `A -> B "GET /orders"` | The route, and the text a step that travels it takes as its label |
-| `level:<trail>` | On an OpenAPI spec or a data document, the layer of the level the trail names, such as `level:/plans > GET`, and `level:` for the top level, as a step's `drill` writes its tracks |
+| `level:<trail>` | On a diagram drawn one level at a time, such as an OpenAPI spec, the layer of the level the trail names, such as `level:/plans > GET`, and `level:` for the top level, as a step's `drill` writes its tracks |
 
 Each name of a route is a node, subgraph or participant, by its id or else its label. A hop takes the links from its
 first name to its second, and only when there are none the links back, so `B -> A` where both directions have a link

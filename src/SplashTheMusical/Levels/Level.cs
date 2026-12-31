@@ -96,6 +96,12 @@ internal sealed class LevelRow
 	/// <summary>Coloured chips, such as an operation's methods or an enum's values.</summary>
 	public IReadOnlyList<LevelMark> Chips { get; init; } = [];
 
+	/// <summary>
+	/// Whether a name too long for the row is cut to leave room for the chips, as a channel's address is for its actions.
+	/// Default: <c>false</c>, and the chips that do not fit after the name are counted instead.
+	/// </summary>
+	public bool KeepsChips { get; init; }
+
 	/// <summary>Coloured badges, such as a response's status.</summary>
 	public IReadOnlyList<LevelMark> Badges { get; init; } = [];
 

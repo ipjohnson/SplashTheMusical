@@ -205,7 +205,7 @@ public class OpenApiLevelsTests
 
 	private static Level Focus(string name, string focus) => Trail(name, focus).Level;
 
-	private static List<string> Describe(IReadOnlyList<LevelRow> rows) => [.. rows.Select(Describe)];
+	internal static List<string> Describe(IReadOnlyList<LevelRow> rows) => [.. rows.Select(Describe)];
 
 	private static string Describe(LevelRow row)
 	{
@@ -254,7 +254,7 @@ public class OpenApiLevelsTests
 		return string.Join(' ', parts).TrimEnd();
 	}
 
-	private static void Walk(LevelTrail trail, int depth, List<string> lines)
+	internal static void Walk(LevelTrail trail, int depth, List<string> lines)
 	{
 		lines.Add($"{string.Join(" › ", trail.Crumbs())}: {trail.Level.Title} | {trail.Level.Note} | {string.Join(" | ", Describe(trail.Level.Rows))}");
 		if (depth == 0)
@@ -271,7 +271,7 @@ public class OpenApiLevelsTests
 		}
 	}
 
-	private static void CheckFocus(LevelTrail trail, int depth, List<string> problems)
+	internal static void CheckFocus(LevelTrail trail, int depth, List<string> problems)
 	{
 		var resolved = LevelTrail.Resolve(trail.Tree, trail.Focus(), null);
 		if (!ReferenceEquals(resolved.Level, trail.Level))

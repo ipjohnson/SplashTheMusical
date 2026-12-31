@@ -150,8 +150,9 @@ format: the file's text gets a keyword line before it is read, unless its first 
 `toml`. A problem's line is its line in the file. `stm format` writes the file back without the keyword line.
 `stm render` prints the warnings of a data document's frame and focus to stderr.
 
-A `.yaml`, `.yml` or `.json` file that is an OpenAPI spec, as `OpenApiDetector.IsSpec` finds it, is read as it is, and
-the `openapi` type draws it, which [openapi.md](openapi.md) describes. `FileKeywords` in
+A `.yaml`, `.yml` or `.json` file that is an OpenAPI spec or an AsyncAPI document, as `DocumentKey.IsFirst` finds it, is
+read as it is, and the type `openapi` or `asyncapi` draws it, which [openapi.md](openapi.md) and
+[asyncapi.md](asyncapi.md) describe. `FileKeywords` in
 `src/SplashTheMusical.Commands` holds the table of file endings and decides. `stm render --focus` names the level as the config's `focus` does.
 
 ## Tests and corpus

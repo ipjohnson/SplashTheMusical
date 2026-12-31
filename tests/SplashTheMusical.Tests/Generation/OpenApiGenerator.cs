@@ -99,11 +99,11 @@ internal static class OpenApiGenerator
 		return document;
 	}
 
-	private static Gen<object?> OrNone(Gen<object> gen) => Gen.Frequency((1, Gen.Const((object?)null)), (2, gen.Select(v => (object?)v)));
+	internal static Gen<object?> OrNone(Gen<object> gen) => Gen.Frequency((1, Gen.Const((object?)null)), (2, gen.Select(v => (object?)v)));
 
-	private static object Map(params (string Key, object? Value)[] entries) => entries.Where(e => e.Value is not null).ToList();
+	internal static object Map(params (string Key, object? Value)[] entries) => entries.Where(e => e.Value is not null).ToList();
 
-	private static string Yaml(object spec)
+	internal static string Yaml(object spec)
 	{
 		var text = new StringBuilder();
 		WriteYaml(text, spec, 0);
@@ -152,7 +152,7 @@ internal static class OpenApiGenerator
 		_ => throw new ArgumentException($"No scalar of {value.GetType()}"),
 	};
 
-	private static string Json(object value) => value switch
+	internal static string Json(object value) => value switch
 	{
 		List<(string Key, object? Value)> map => "{" + string.Join(",\n", map.Select(e => Quote(e.Key) + ": " + Json(e.Value!))) + "}",
 		List<object> items => "[" + string.Join(", ", items.Select(Json)) + "]",
