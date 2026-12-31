@@ -8,7 +8,7 @@ namespace SplashTheMusical.Diagrams.OpenApi;
 /// The document keeps the spec's text, which the writer writes back as it is, and the tree the reader made of it, which
 /// the layout maps onto the levels of <see cref="Levels.LevelTree"/>.
 /// </remarks>
-internal sealed class OpenApiDocument : MermaidDocument
+internal sealed class OpenApiDocument : LevelDocument
 {
 	public const string Type = "openapi";
 

@@ -80,16 +80,16 @@ public class DataDocumentTests
 	{
 		var layout = Layout("json\n{\"bin\": [{\"name\": \"stm\", \"path\": \"src/main.rs\"}, {\"name\": \"viewer\"}]}\n", "bin > 0");
 
-		layout.Crumbs.Should().Equal(["root", "bin", "0"]);
-		Rows(layout.Trail.LevelAt(1)).Should().Equal(["0 object { 2 keys } Child", "1 object { 1 key } Child"]);
-		Rows(layout.Trail.Level).Should().Equal(["name string stm Leaf", "path string src/main.rs Leaf"]);
-		layout.Focus.Should().Be("bin > 0");
+		layout.View.Trail.Crumbs().Should().Equal(["root", "bin", "0"]);
+		Rows(layout.View.Trail.LevelAt(1)).Should().Equal(["0 object { 2 keys } Child", "1 object { 1 key } Child"]);
+		Rows(layout.View.Trail.Level).Should().Equal(["name string stm Leaf", "path string src/main.rs Leaf"]);
+		layout.View.Trail.Focus().Should().Be("bin > 0");
 	}
 
 	[VerifyTest]
 	public void ARefStringInJsonIsDrawnAsAString()
 	{
-		var level = Layout("json\n{\"schema\": {\"$ref\": \"#/components/schemas/Plan\"}}\n", "schema").Trail.Level;
+		var level = Layout("json\n{\"schema\": {\"$ref\": \"#/components/schemas/Plan\"}}\n", "schema").View.Trail.Level;
 
 		var row = Single(level.Rows);
 		row.Kind.Should().Be(LevelRowKind.Leaf);
@@ -102,16 +102,16 @@ public class DataDocumentTests
 		var text = string.Join(' ', Enumerable.Repeat("seventeen", 12));
 		var layout = Layout($"json\n{{\"about\": \"{text}\", \"lines\": \"one\\ntwo\"}}\n", "about");
 
-		var rows = layout.Trail.LevelAt(0).Rows;
+		var rows = layout.View.Trail.LevelAt(0).Rows;
 		rows[0].Preview.Should().Be(text[..DataNode.LongText].TrimEnd() + "…");
 		rows[0].Kind.Should().Be(LevelRowKind.Child);
 		rows[1].Preview.Should().Be("one…");
 		rows[1].Kind.Should().Be(LevelRowKind.Child);
-		var level = layout.Trail.Level;
+		var level = layout.View.Trail.Level;
 		level.Note.Should().Be($"string · {text.Length} characters");
 		level.Rows.Select(r => r.Name).Should().Equal([string.Join(' ', Enumerable.Repeat("seventeen", 7)), string.Join(' ', Enumerable.Repeat("seventeen", 5))]);
 		level.Rows.All(r => r.Name.Length <= DataLevels.LineLength).Should().BeTrue();
-		Layout($"json\n{{\"lines\": \"one\\n\\ntwo\\n\"}}\n", "lines").Trail.Level.Rows.Select(r => r.Name).Should().Equal(["one", "", "two"]);
+		Layout($"json\n{{\"lines\": \"one\\n\\ntwo\\n\"}}\n", "lines").View.Trail.Level.Rows.Select(r => r.Name).Should().Equal(["one", "", "two"]);
 	}
 
 	[VerifyTest]
@@ -119,7 +119,7 @@ public class DataDocumentTests
 	{
 		var word = new string('x', DataLevels.LineLength + 10);
 
-		var level = Layout($"json\n{{\"word\": \"{word}\"}}\n", "word").Trail.Level;
+		var level = Layout($"json\n{{\"word\": \"{word}\"}}\n", "word").View.Trail.Level;
 
 		level.Rows.Select(r => r.Name.Length).Should().Equal([DataLevels.LineLength, 10]);
 	}
@@ -185,19 +185,19 @@ public class DataDocumentTests
 	{
 		const string Source = "yaml\nbase: &base\n  replicas: 3\n  image: web\nweb:\n  settings: *base\nscalar: &one 1\nagain: *one\n";
 
-		var top = Layout(Source, null).Trail.Level;
+		var top = Layout(Source, null).View.Trail.Level;
 		var layout = Layout(Source, "web > settings");
 
 		var anchored = top.Rows[0];
 		anchored.Badges.Select(badge => (badge.Text, badge.Tone)).Should().Equal([("&base", LevelTone.Teal)]);
 		anchored.Kind.Should().Be(LevelRowKind.Child);
-		var alias = Single(layout.Trail.LevelAt(1).Rows);
+		var alias = Single(layout.View.Trail.LevelAt(1).Rows);
 		alias.Kind.Should().Be(LevelRowKind.Reference);
 		alias.Reference.Should().Be("&base");
 		alias.Badges.Select(badge => (badge.Text, badge.Tone)).Should().Equal([("*base", LevelTone.Teal)]);
 		(alias.Type, alias.Preview).Should().Be(("mapping", "{ 2 keys }"));
-		layout.Crumbs.Should().Equal(["root", "web", "&base"]);
-		Rows(layout.Trail.Level).Should().Equal(["replicas number 3 Leaf", "image string web Leaf"]);
+		layout.View.Trail.Crumbs().Should().Equal(["root", "web", "&base"]);
+		Rows(layout.View.Trail.Level).Should().Equal(["replicas number 3 Leaf", "image string web Leaf"]);
 		var scalar = top.Rows[3];
 		scalar.Kind.Should().Be(LevelRowKind.Leaf);
 		(scalar.Type, scalar.Preview).Should().Be(("number", "1"));
@@ -209,7 +209,7 @@ public class DataDocumentTests
 	{
 		var layout = Layout("yaml\nbase: &base {a: 1}\nweb: *base\n", "&base");
 
-		layout.Crumbs.Should().Equal(["root", "&base"]);
+		layout.View.Trail.Crumbs().Should().Equal(["root", "&base"]);
 	}
 
 	[VerifyTest]
@@ -217,11 +217,11 @@ public class DataDocumentTests
 	{
 		const string Source = "yaml\nfirst: &a {x: 1}\nuse1: *a\nsecond: &a {y: 2, z: 3}\nuse2: *a\n";
 
-		var rows = Layout(Source, null).Trail.Level.Rows;
+		var rows = Layout(Source, null).View.Trail.Level.Rows;
 
 		rows[1].Reference.Should().Be("&a");
 		rows[3].Reference.Should().Be("&a (2)");
-		Rows(Layout(Source, "use2").Trail.Level).Should().Equal(["y number 2 Leaf", "z number 3 Leaf"]);
+		Rows(Layout(Source, "use2").View.Trail.Level).Should().Equal(["y number 2 Leaf", "z number 3 Leaf"]);
 	}
 
 	[VerifyTest]
@@ -231,11 +231,11 @@ public class DataDocumentTests
 
 		var layout = Layout(Source, "1 > spec");
 
-		var top = layout.Trail.LevelAt(0);
+		var top = layout.View.Trail.LevelAt(0);
 		top.Note.Should().Be("YAML · 3 documents");
 		Rows(top).Should().Equal(["0 mapping { 1 key } Child", "1 mapping { 2 keys } Child", "2 string plain Leaf"]);
-		layout.Trail.LevelAt(1).Title.Should().Be("document 1");
-		layout.Crumbs.Should().Equal(["root", "1", "spec"]);
+		layout.View.Trail.LevelAt(1).Title.Should().Be("document 1");
+		layout.View.Trail.Crumbs().Should().Equal(["root", "1", "spec"]);
 	}
 
 	[VerifyTest]
@@ -256,7 +256,7 @@ public class DataDocumentTests
 
 		Mermaid.Default.TryParse("json\n{\"a\": 1, \"a\": 2}\n", out _, out var diagnostics).Should().BeTrue();
 		Single(diagnostics).Severity.Should().Be(DiagnosticSeverity.Warning);
-		Rows(Layout(document, null).Trail.Level).Should().Equal(["a number 1 Leaf", "a number 2 Leaf"]);
+		Rows(Layout(document, null).View.Trail.Level).Should().Equal(["a number 1 Leaf", "a number 2 Leaf"]);
 	}
 
 	[VerifyTest]
@@ -275,7 +275,7 @@ public class DataDocumentTests
 		var broken = new DataDocument { Format = DataFormat.Json, Text = "{" };
 
 		Mermaid.Default.Write(document).Should().Be("yaml\na: {b: 1}\n");
-		Layout(document, "a").Crumbs.Should().Equal(["root", "a"]);
+		Layout(document, "a").View.Trail.Crumbs().Should().Equal(["root", "a"]);
 		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(broken));
 	}
 
@@ -328,11 +328,11 @@ public class DataDocumentTests
 		var config = MermaidConfig.Resolve(null, Mermaid.Default.Parse("---\nconfig:\n  data:\n    width: 500\n    focus: a > b\n    rows: many\n    other: 1\n---\njson\n{}\n"), "data");
 		var secured = new Mermaid(new MermaidOptions { SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["secure"] = MermaidValue.FromItems([MermaidValue.FromString("focus")]) }) });
 
-		config.Data.Width.Should().Be(500);
-		config.Data.Focus.Should().Be("a > b");
-		config.Data.Rows.Should().BeNull();
+		config.Level.Width.Should().Be(500);
+		config.Level.Focus.Should().Be("a > b");
+		config.Level.Rows.Should().BeNull();
 		Crumbs(secured.RenderSvg("---\nconfig:\n  data:\n    focus: a\n---\njson\n{\"a\": [1]}\n")).Should().Equal(["root"]);
-		ReferenceEquals(MermaidConfig.Resolve(null, Mermaid.Default.Parse("json\n{}\n"), "data").Data, LevelConfig.Default).Should().BeTrue();
+		ReferenceEquals(MermaidConfig.Resolve(null, Mermaid.Default.Parse("json\n{}\n"), "data").Level, LevelConfig.Default).Should().BeTrue();
 	}
 
 	[VerifyTest]
@@ -347,15 +347,15 @@ public class DataDocumentTests
 		}
 	}
 
-	private static Level Level(string source) => Layout(source, null).Trail.Level;
+	private static Level Level(string source) => Layout(source, null).View.Trail.Level;
 
-	private static DataLayout Layout(string source, string? focus) => Layout(Mermaid.Default.Parse(source), focus);
+	private static LevelLayout Layout(string source, string? focus) => Layout(Mermaid.Default.Parse(source), focus);
 
-	private static DataLayout Layout(MermaidDocument document, string? focus)
+	private static LevelLayout Layout(MermaidDocument document, string? focus)
 	{
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { Level = focus is null ? null : new LevelChoice(focus, null, null) };
-		return (DataLayout)DataModule.Instance.LayoutDocument(document, context);
+		return (LevelLayout)DataModule.Instance.LayoutDocument(document, context);
 	}
 
 	private static List<string> Rows(Level level) => [.. level.Rows.Select(r => $"{r.Name} {r.Type} {r.Preview} {r.Kind}")];

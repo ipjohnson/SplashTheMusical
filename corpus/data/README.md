@@ -11,6 +11,7 @@ or `toml`, then the document, with front matter before it where the case needs c
 | `yaml-settings` | A YAML document with mappings, sequences, a null and a block of text longer than a row |
 | `yaml-alias` | A YAML compose file with an anchor and two aliases of it |
 | `yaml-documents` | A YAML stream of three Kubernetes manifests |
+| `yaml-drill` | A YAML document whose animation drills from the root through a branch to its hours, and back up |
 | `toml-package` | A TOML manifest with a table, dotted keys, an inline table, dates and an array of tables |
 
 `DataCorpusTests` in `tests/SplashTheMusical.Tests/Data` reads each case, writes it back and draws it in both outputs.

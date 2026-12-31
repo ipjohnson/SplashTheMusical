@@ -40,7 +40,7 @@ stm render plans.yaml --focus '/plans/{id}/steps > POST > 201 > Step > plan' -o 
 
 `stm render` of a `.json`, `.yaml` or `.yml` file with no keyword line draws an OpenAPI spec. A file of other content
 is not a spec, and is drawn as a data document, which [data-documents.md](data-documents.md) describes. `--focus`
-applies to a spec and to a data document, and `stm render` exits with 1 when it is given for another diagram. Each warning of the render, such as a focus that names no level, is
+applies to every type drawn one level at a time, a spec and a data document, and `stm render` exits with 1 when it is given for another diagram. Each warning of the render, such as a focus that names no level, is
 printed to stderr.
 
 A host gives the focus with `RenderOptions.Focus`:
@@ -249,12 +249,13 @@ change any of them.
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiReader.cs` | Reads YAML or JSON into an `OpenApiDocument`, and checks the version, the paths and every `$ref` |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSpec.cs` | Says that the named schemas are those of `components.schemas`, and gives the switch its four filters |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiLevels.cs` | Maps the paths, operations, parameters, bodies and responses onto levels |
-| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: reads the `openapi` block and the focus, checks the frame, and draws the level, or each level an animation drills to as a layer |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: detects, reads and writes a spec, and gives its levels |
+| `src/SplashTheMusical/Diagrams/LevelModule.cs` | The base of the module of a type drawn one level at a time: reads the type's block and the focus, checks the frame, and draws the level, or each level an animation drills to as a layer |
 | `src/SplashTheMusical/Schemas/SchemaLevels.cs` | Maps a schema of any type onto a level of its fields, and gives a schema's type |
 | `src/SplashTheMusical/Schemas/SchemaReferences.cs` | Resolves a `$ref` within its document |
 | `src/SplashTheMusical/Schemas/SchemaNames.cs` | Names the schemas of the places its caller gives, such as `#/components/schemas` or `#/$defs` |
 | `src/SplashTheMusical/Schemas/SchemaFilter.cs` | One filter of the switch of a schema's level |
-| `src/SplashTheMusical/Config/LevelConfig.cs` | The `openapi` block |
+| `src/SplashTheMusical/Config/LevelConfig.cs` | The block of a type drawn one level at a time, which the type's id names, such as `openapi` |
 | `src/SplashTheMusical/Levels` | The level model, the trail and its focus, and the drawing |
 | `src/SplashTheMusical/Levels/LevelDrill.cs` | The levels an animation's `drill` steps walk, and their animation ids |
 | `src/SplashTheMusical/Animations/AnimationReader.Basic.cs` | Reads a step's `drill` and writes the slide's tracks, in `SlideLevels` |

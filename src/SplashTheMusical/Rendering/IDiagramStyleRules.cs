@@ -9,4 +9,7 @@ namespace SplashTheMusical.Rendering;
 internal interface IDiagramStyleRules
 {
 	IReadOnlyList<CssRule> StyleRules(MermaidConfig config);
+
+	/// <summary>Whether the type is drawn one level at a time, so its config has the block <see cref="MermaidConfig.Level"/> reads.</summary>
+	bool DrawnInLevels { get; }
 }
