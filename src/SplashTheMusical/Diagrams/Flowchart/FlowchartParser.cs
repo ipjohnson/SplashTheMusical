@@ -1137,7 +1137,7 @@ internal ref struct FlowchartParser
 
 	// ---- flowDb actions ----
 
-	private struct LinkInfo(FlowchartEdgeType type, FlowchartStroke stroke, int? length, string? id, string? label, FlowchartLabelType labelType)
+	private readonly struct LinkInfo(FlowchartEdgeType type, FlowchartStroke stroke, int? length, string? id, string? label, FlowchartLabelType labelType)
 	{
 		public FlowchartEdgeType Type { get; init; } = type;
 

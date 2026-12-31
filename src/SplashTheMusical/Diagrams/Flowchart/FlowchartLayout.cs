@@ -346,8 +346,9 @@ internal class EdgeLabelBackground(string paint, bool html, int layers = 1)
 		{
 			var fill = Theme(context.Config, "background") ?? "#ffffff";
 			var paint = look.OpaqueEdgeLabels ? OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint) : fill;
+			var tag = new EdgeLabelTag(fill, style.LineColor, paint, look.OpaqueEdgeLabels) { Opaque = look.OpaqueEdgeLabels };
 			style = style.Clone();
-			style.EdgeLabelBackground = new EdgeLabelTag(fill, style.LineColor, paint, look.OpaqueEdgeLabels) { Opaque = look.OpaqueEdgeLabels };
+			style.EdgeLabelBackground = tag;
 			return style;
 		}
 
