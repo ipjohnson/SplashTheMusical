@@ -1,4 +1,5 @@
 using SplashTheMusical.Diagrams.OpenApi;
+using SplashTheMusical.Schemas;
 
 namespace SplashTheMusical.Tests.OpenApi;
 
@@ -80,11 +81,11 @@ public class OpenApiReaderTests
 			"openapi: 3.1.0\n" + Info +
 			"paths:\n  /a~b/{id}:\n    get:\n      responses:\n        '200': &ok\n          description: Fine\n    put:\n      responses:\n        '200': *ok\n" +
 			"components:\n  schemas:\n    a/b:\n      $ref: '#/paths/~1a~0b~1%7Bid%7D/get'\n");
-		var spec = new OpenApiSpec(document.Root);
+		var references = new SchemaReferences(document.Root);
 
-		OpenApiSpec.Text(OpenApiSpec.Get(spec.Resolve("#/components/schemas/a~1b"), "$ref")).Should().Be("#/paths/~1a~0b~1%7Bid%7D/get");
-		spec.Deref(spec.Resolve("#/components/schemas/a~1b"))!["responses"].Should().NotBeNull();
-		spec.Resolve("#/paths/~1a~0b~1%7Bid%7D/put/responses/200/description")!.String.Should().Be("Fine");
+		SchemaValues.Text(SchemaValues.Get(references.Resolve("#/components/schemas/a~1b"), "$ref")).Should().Be("#/paths/~1a~0b~1%7Bid%7D/get");
+		references.Deref(references.Resolve("#/components/schemas/a~1b"))!["responses"].Should().NotBeNull();
+		references.Resolve("#/paths/~1a~0b~1%7Bid%7D/put/responses/200/description")!.String.Should().Be("Fine");
 	}
 
 	[VerifyTest]

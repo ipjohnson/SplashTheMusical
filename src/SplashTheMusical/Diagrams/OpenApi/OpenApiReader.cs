@@ -1,4 +1,5 @@
 using SplashTheMusical.Parsing;
+using SplashTheMusical.Schemas;
 
 namespace SplashTheMusical.Diagrams.OpenApi;
 
@@ -45,7 +46,7 @@ internal static class OpenApiReader
 		}
 
 		var version = reader.Version(root);
-		var info = OpenApiSpec.Get(root, "info");
+		var info = SchemaValues.Get(root, "info");
 		reader.Paths(root);
 		reader.References(root, 0);
 		if (version is null || CountErrors(context.DiagnosticList) > errors)
@@ -58,8 +59,8 @@ internal static class OpenApiReader
 			Spec = text.ToString(),
 			Format = format,
 			Version = version,
-			ApiTitle = OpenApiSpec.Text(OpenApiSpec.Get(info, "title")),
-			ApiVersion = OpenApiSpec.Text(OpenApiSpec.Get(info, "version")),
+			ApiTitle = SchemaValues.Text(SchemaValues.Get(info, "title")),
+			ApiVersion = SchemaValues.Text(SchemaValues.Get(info, "version")),
 			Root = root,
 		};
 	}
@@ -193,7 +194,7 @@ internal static class OpenApiReader
 	/// <summary>The checks of a spec read into a tree, each of which adds an error at the place of the value it is about.</summary>
 	private sealed class Checker(DiagramParseContext context, YamlSpans spans, MermaidValue root)
 	{
-		private readonly OpenApiSpec _spec = new(root);
+		private readonly SchemaReferences _references = new(root);
 
 		public void Error(string message, YamlSpan place) =>
 			context.AddError(message, Math.Max(place.Line, 1), Math.Max(place.Column, 1), Math.Max(place.Length, 1));
@@ -210,7 +211,7 @@ internal static class OpenApiReader
 			}
 
 			// A plain 3.0 or 3.1 in YAML is a number.
-			var version = value.Kind == MermaidValueKind.Number ? JsNumber.ToString(value.Number) : OpenApiSpec.Text(value);
+			var version = value.Kind == MermaidValueKind.Number ? JsNumber.ToString(value.Number) : SchemaValues.Text(value);
 			if (version is "3" or "3.0" or "3.1" || (version is not null && (version.StartsWith("3.0.", StringComparison.Ordinal) || version.StartsWith("3.1.", StringComparison.Ordinal))))
 			{
 				return version == "3" ? "3.0" : version;
@@ -319,12 +320,12 @@ internal static class OpenApiReader
 				return;
 			}
 
-			var target = _spec.Resolve(reference);
+			var target = _references.Resolve(reference);
 			if (target is null)
 			{
 				Error($"The $ref '{reference}' points to nothing in the spec.", place);
 			}
-			else if (_spec.Deref(target) is null)
+			else if (_references.Deref(target) is null)
 			{
 				Error($"The $ref '{reference}' starts a chain of $ref that does not end.", place);
 			}

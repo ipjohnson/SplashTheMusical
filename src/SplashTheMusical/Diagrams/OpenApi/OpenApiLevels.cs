@@ -1,5 +1,6 @@
 using System.Text;
 using SplashTheMusical.Levels;
+using SplashTheMusical.Schemas;
 
 namespace SplashTheMusical.Diagrams.OpenApi;
 
@@ -22,7 +23,7 @@ namespace SplashTheMusical.Diagrams.OpenApi;
 /// level lists the codes. A body or response drills to its media types, and each media type refers to its schema.
 /// </para>
 /// <para>
-/// A schema's level lists its fields, as <see cref="OpenApiSchemas"/> maps them. A row that refers to a schema of
+/// A schema's level lists its fields, as <see cref="SchemaLevels"/> maps them. A row that refers to a schema of
 /// <c>components.schemas</c> opens the tree's definition of it, and an inline schema drills to a level of its own.
 /// </para>
 /// </remarks>
@@ -38,37 +39,16 @@ internal static class OpenApiLevels
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var mapper = new Mapper(new OpenApiSpec(document.Root));
-		var root = mapper.PathTree(OpenApiSpec.Get(document.Root, "paths"));
+		var root = mapper.PathTree(SchemaValues.Get(document.Root, "paths"));
 		var note = document.ApiTitle is { } title ? document.ApiVersion is { } version ? $"{title} {version}" : title : null;
 		var tree = new LevelTree(new Level { Title = PathsTitle, Note = note, Rows = mapper.PathRows(root) });
-		if (OpenApiSpec.Get(OpenApiSpec.Get(document.Root, "components"), "schemas") is { Kind: MermaidValueKind.Mapping } schemas)
-		{
-			foreach (var (name, schema) in schemas.Entries)
-			{
-				tree.Define(name, () => mapper.Schemas.Named(name, schema));
-			}
-		}
-
+		mapper.Schemas.Define(tree);
 		return tree;
 	}
 
 	private sealed class Mapper(OpenApiSpec spec)
 	{
-		public OpenApiSchemas Schemas { get; } = new(spec, SchemaNames(spec.Root));
-
-		private static HashSet<string> SchemaNames(MermaidValue root)
-		{
-			var names = new HashSet<string>(StringComparer.Ordinal);
-			if (OpenApiSpec.Get(OpenApiSpec.Get(root, "components"), "schemas") is { Kind: MermaidValueKind.Mapping } schemas)
-			{
-				foreach (var (name, _) in schemas.Entries)
-				{
-					names.Add(name);
-				}
-			}
-
-			return names;
-		}
+		public SchemaLevels Schemas { get; } = spec.Schemas;
 
 		public PathNode PathTree(MermaidValue? paths)
 		{
@@ -80,7 +60,7 @@ internal static class OpenApiLevels
 
 			foreach (var (path, value) in paths.Entries)
 			{
-				if (spec.Deref(value) is not { Kind: MermaidValueKind.Mapping } item)
+				if (spec.References.Deref(value) is not { Kind: MermaidValueKind.Mapping } item)
 				{
 					continue;
 				}
@@ -168,7 +148,7 @@ internal static class OpenApiLevels
 				{
 					Title = end.Path,
 					Crumb = name,
-					Note = OpenApiSpec.FirstLine(OpenApiSpec.Get(end.Item, "summary")) ?? OpenApiSpec.FirstLine(OpenApiSpec.Get(end.Item, "description")),
+					Note = SchemaValues.FirstLine(SchemaValues.Get(end.Item, "summary")) ?? SchemaValues.FirstLine(SchemaValues.Get(end.Item, "description")),
 					Rows = PathRows(end),
 				},
 			};
@@ -251,12 +231,12 @@ internal static class OpenApiLevels
 		}
 
 		private static string? Summary(MermaidValue operation) =>
-			OpenApiSpec.FirstLine(OpenApiSpec.Get(operation, "summary"))
-			?? OpenApiSpec.FirstLine(OpenApiSpec.Get(operation, "operationId"))
-			?? OpenApiSpec.FirstLine(OpenApiSpec.Get(operation, "description"));
+			SchemaValues.FirstLine(SchemaValues.Get(operation, "summary"))
+			?? SchemaValues.FirstLine(SchemaValues.Get(operation, "operationId"))
+			?? SchemaValues.FirstLine(SchemaValues.Get(operation, "description"));
 
 		private static LevelRowFlags Deprecated(MermaidValue? value) =>
-			OpenApiSpec.Get(value, "deprecated") is { Kind: MermaidValueKind.Boolean, Boolean: true } ? LevelRowFlags.Deprecated : LevelRowFlags.None;
+			SchemaValues.Get(value, "deprecated") is { Kind: MermaidValueKind.Boolean, Boolean: true } ? LevelRowFlags.Deprecated : LevelRowFlags.None;
 
 		private Level OperationLevel(Operation operation)
 		{
@@ -267,7 +247,7 @@ internal static class OpenApiLevels
 				rows.Add(ParametersRow(parameters));
 			}
 
-			if (spec.Deref(OpenApiSpec.Get(operation.Value, "requestBody")) is { Kind: MermaidValueKind.Mapping } body)
+			if (spec.References.Deref(SchemaValues.Get(operation.Value, "requestBody")) is { Kind: MermaidValueKind.Mapping } body)
 			{
 				rows.Add(BodyRow(body));
 			}
@@ -286,8 +266,8 @@ internal static class OpenApiLevels
 		private List<MermaidValue> ParametersOf(Operation operation)
 		{
 			var parameters = new List<MermaidValue>();
-			AddParameters(parameters, OpenApiSpec.Get(operation.Item, "parameters"));
-			AddParameters(parameters, OpenApiSpec.Get(operation.Value, "parameters"));
+			AddParameters(parameters, SchemaValues.Get(operation.Item, "parameters"));
+			AddParameters(parameters, SchemaValues.Get(operation.Value, "parameters"));
 			return parameters;
 		}
 
@@ -300,14 +280,14 @@ internal static class OpenApiLevels
 
 			foreach (var item in list.Items)
 			{
-				if (spec.Deref(item) is not { Kind: MermaidValueKind.Mapping } parameter
-					|| OpenApiSpec.Text(parameter["name"]) is not { } name
-					|| OpenApiSpec.Text(parameter["in"]) is not { } location)
+				if (spec.References.Deref(item) is not { Kind: MermaidValueKind.Mapping } parameter
+					|| SchemaValues.Text(parameter["name"]) is not { } name
+					|| SchemaValues.Text(parameter["in"]) is not { } location)
 				{
 					continue;
 				}
 
-				var index = parameters.FindIndex(p => OpenApiSpec.Text(p["name"]) == name && OpenApiSpec.Text(p["in"]) == location);
+				var index = parameters.FindIndex(p => SchemaValues.Text(p["name"]) == name && SchemaValues.Text(p["in"]) == location);
 				if (index >= 0)
 				{
 					parameters[index] = parameter;
@@ -325,13 +305,13 @@ internal static class OpenApiLevels
 			var chips = new List<LevelMark>(parameters.Count);
 			foreach (var parameter in parameters)
 			{
-				var index = Array.IndexOf(Locations, OpenApiSpec.Text(parameter["in"]));
+				var index = Array.IndexOf(Locations, SchemaValues.Text(parameter["in"]));
 				if (index >= 0)
 				{
 					counts[index]++;
 				}
 
-				chips.Add(new LevelMark(OpenApiSpec.Text(parameter["name"])!));
+				chips.Add(new LevelMark(SchemaValues.Text(parameter["name"])!));
 			}
 
 			var preview = new StringBuilder();
@@ -363,8 +343,8 @@ internal static class OpenApiLevels
 
 		private LevelRow ParameterRow(MermaidValue parameter)
 		{
-			var name = OpenApiSpec.Text(parameter["name"])!;
-			var location = OpenApiSpec.Text(parameter["in"])!;
+			var name = SchemaValues.Text(parameter["name"])!;
+			var location = SchemaValues.Text(parameter["in"])!;
 			var schema = parameter["schema"] ?? FirstSchema(parameter);
 			var reference = Schemas.SchemaOf(schema);
 			var flags = Deprecated(parameter);
@@ -378,7 +358,7 @@ internal static class OpenApiLevels
 				Name = name,
 				Badges = name == location ? [] : [new LevelMark(location)],
 				Type = Schemas.TypeOf(schema),
-				Preview = OpenApiSpec.FirstLine(parameter["description"]),
+				Preview = SchemaValues.FirstLine(parameter["description"]),
 				Flags = flags,
 				Reference = reference,
 				Child = reference is null && Schemas.IsStructured(schema) ? () => Schemas.Inline(name, null, schema) : null,
@@ -387,7 +367,7 @@ internal static class OpenApiLevels
 
 		private LevelRow BodyRow(MermaidValue body)
 		{
-			var content = OpenApiSpec.Get(body, "content");
+			var content = SchemaValues.Get(body, "content");
 			var media = new StringBuilder();
 			if (content is { Kind: MermaidValueKind.Mapping })
 			{
@@ -408,7 +388,7 @@ internal static class OpenApiLevels
 				{
 					Title = "Request body",
 					Crumb = "body",
-					Note = OpenApiSpec.FirstLine(body["description"]),
+					Note = SchemaValues.FirstLine(body["description"]),
 					Rows = MediaRows(content),
 				} : null,
 			};
@@ -417,16 +397,16 @@ internal static class OpenApiLevels
 		private List<Response> Responses(MermaidValue operation)
 		{
 			var responses = new List<Response>();
-			if (OpenApiSpec.Get(operation, "responses") is not { Kind: MermaidValueKind.Mapping } map)
+			if (SchemaValues.Get(operation, "responses") is not { Kind: MermaidValueKind.Mapping } map)
 			{
 				return responses;
 			}
 
 			foreach (var (code, value) in map.Entries)
 			{
-				if (spec.Deref(value) is { Kind: MermaidValueKind.Mapping } response)
+				if (spec.References.Deref(value) is { Kind: MermaidValueKind.Mapping } response)
 				{
-					responses.Add(new Response(code, response, OpenApiSpec.RefOf(value)));
+					responses.Add(new Response(code, response, SchemaReferences.RefOf(value)));
 				}
 			}
 
@@ -520,7 +500,7 @@ internal static class OpenApiLevels
 				return "response " + shared;
 			}
 
-			if (OpenApiSpec.Get(response.Value, "content") is not { Kind: MermaidValueKind.Mapping } content || content.Entries.Count == 0)
+			if (SchemaValues.Get(response.Value, "content") is not { Kind: MermaidValueKind.Mapping } content || content.Entries.Count == 0)
 			{
 				return null;
 			}
@@ -528,11 +508,11 @@ internal static class OpenApiLevels
 			var signature = new StringBuilder();
 			foreach (var (type, media) in content.Entries)
 			{
-				var schema = OpenApiSpec.Get(media, "schema");
-				var reference = OpenApiSpec.RefOf(schema);
-				if (reference is null && OpenApiSpec.Text(OpenApiSpec.Get(schema, "type")) == "array")
+				var schema = SchemaValues.Get(media, "schema");
+				var reference = SchemaReferences.RefOf(schema);
+				if (reference is null && SchemaValues.Text(SchemaValues.Get(schema, "type")) == "array")
 				{
-					reference = OpenApiSpec.RefOf(OpenApiSpec.Get(schema, "items")) is { } items ? "[]" + items : null;
+					reference = SchemaReferences.RefOf(SchemaValues.Get(schema, "items")) is { } items ? "[]" + items : null;
 				}
 
 				if (reference is null)
@@ -580,16 +560,16 @@ internal static class OpenApiLevels
 			Name = response.Code,
 			Badges = [new LevelMark(response.Code, LevelTones.OfStatus(response.Code))],
 			Type = Schemas.TypeOf(FirstSchema(response.Value)),
-			Preview = OpenApiSpec.FirstLine(response.Value["description"]),
+			Preview = SchemaValues.FirstLine(response.Value["description"]),
 			Child = HasContent(response.Value) ? () => new Level
 			{
 				Title = response.Code,
-				Note = OpenApiSpec.FirstLine(response.Value["description"]),
+				Note = SchemaValues.FirstLine(response.Value["description"]),
 				Rows = MediaRows(response.Value["content"]),
 			} : null,
 		};
 
-		private static bool HasContent(MermaidValue value) => OpenApiSpec.Get(value, "content") is { Kind: MermaidValueKind.Mapping } content && content.Entries.Count > 0;
+		private static bool HasContent(MermaidValue value) => SchemaValues.Get(value, "content") is { Kind: MermaidValueKind.Mapping } content && content.Entries.Count > 0;
 
 		/// <summary>A row per media type, which refers to its schema or drills to an inline one.</summary>
 		private List<LevelRow> MediaRows(MermaidValue? content)
@@ -602,7 +582,7 @@ internal static class OpenApiLevels
 
 			foreach (var (type, media) in content.Entries)
 			{
-				var schema = OpenApiSpec.Get(media, "schema");
+				var schema = SchemaValues.Get(media, "schema");
 				var reference = Schemas.SchemaOf(schema);
 				var typeText = Schemas.TypeOf(schema);
 				rows.Add(new LevelRow
@@ -620,11 +600,11 @@ internal static class OpenApiLevels
 		/// <summary>The schema of the first media type of a body, response or parameter, or <c>null</c>.</summary>
 		private static MermaidValue? FirstSchema(MermaidValue value)
 		{
-			if (OpenApiSpec.Get(value, "content") is { Kind: MermaidValueKind.Mapping } content)
+			if (SchemaValues.Get(value, "content") is { Kind: MermaidValueKind.Mapping } content)
 			{
 				foreach (var (_, media) in content.Entries)
 				{
-					return OpenApiSpec.Get(media, "schema");
+					return SchemaValues.Get(media, "schema");
 				}
 			}
 

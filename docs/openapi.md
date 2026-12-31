@@ -78,7 +78,7 @@ page.
 
 ## Schema levels
 
-`OpenApiSchemas` maps a schema onto a level of its fields. A field's row shows:
+`SchemaLevels` maps a schema onto a level of its fields. A field's row shows:
 
 | Cell | When |
 |---|---|
@@ -247,10 +247,13 @@ change any of them.
 |---|---|
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiDetector.cs` | Knows a spec by its first key |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiReader.cs` | Reads YAML or JSON into an `OpenApiDocument`, and checks the version, the paths and every `$ref` |
-| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSpec.cs` | Resolves a `$ref` within the spec |
+| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSpec.cs` | Says that the named schemas are those of `components.schemas`, and gives the switch its four filters |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiLevels.cs` | Maps the paths, operations, parameters, bodies and responses onto levels |
-| `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSchemas.cs` | Maps a schema onto a level of its fields, and gives a schema's type |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: reads the `openapi` block and the focus, checks the frame, and draws the level, or each level an animation drills to as a layer |
+| `src/SplashTheMusical/Schemas/SchemaLevels.cs` | Maps a schema of any type onto a level of its fields, and gives a schema's type |
+| `src/SplashTheMusical/Schemas/SchemaReferences.cs` | Resolves a `$ref` within its document |
+| `src/SplashTheMusical/Schemas/SchemaNames.cs` | Names the schemas of the places its caller gives, such as `#/components/schemas` or `#/$defs` |
+| `src/SplashTheMusical/Schemas/SchemaFilter.cs` | One filter of the switch of a schema's level |
 | `src/SplashTheMusical/Config/LevelConfig.cs` | The `openapi` block |
 | `src/SplashTheMusical/Levels` | The level model, the trail and its focus, and the drawing |
 | `src/SplashTheMusical/Levels/LevelDrill.cs` | The levels an animation's `drill` steps walk, and their animation ids |
