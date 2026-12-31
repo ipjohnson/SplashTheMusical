@@ -4,10 +4,14 @@ namespace SplashTheMusical;
 
 /// <summary>
 /// The base of every diagram's document. It holds what all diagram types share: the front matter, the directives,
-/// the annotations of the whole diagram and the accessibility text. The model keeps what the source said, so the writer can write it back.
+/// the annotations of the whole diagram and the accessibility text. The model keeps what the source said, so the writer
+/// can write it back.
 /// </summary>
 public abstract class MermaidDocument
 {
+	// What few documents have, in one object, because each field here adds 8 bytes to both documents of every parse.
+	private RareParts? _rare;
+
 	/// <summary>
 	/// The id of mermaid.js's detector for the diagram, such as <c>info</c> or <c>flowchart-v2</c>. The config is resolved
 	/// for it, and the <see cref="Diagrams.IDiagramModule"/> of the same <see cref="Diagrams.IDiagramModule.DiagramType"/>
@@ -31,13 +35,33 @@ public abstract class MermaidDocument
 	/// The <c>animation</c> value of the front matter as the source wrote it, or <c>null</c> when there is none or it is
 	/// null. mermaid.js ignores it. The writer writes it back.
 	/// </summary>
-	public MermaidValue? FrontMatterAnimation { get; set; }
+	public MermaidValue? FrontMatterAnimation
+	{
+		get => _rare?.FrontMatterAnimation;
+		set
+		{
+			if (value is not null || _rare is not null)
+			{
+				Rare().FrontMatterAnimation = value;
+			}
+		}
+	}
 
 	/// <summary>
 	/// The animation <see cref="FrontMatterAnimation"/> resolves to for this diagram, with the problems found in it, or
 	/// <c>null</c> without one. <see cref="IMermaidParser.Parse"/> sets it.
 	/// </summary>
-	public DiagramAnimation? Animation { get; set; }
+	public DiagramAnimation? Animation
+	{
+		get => _rare?.Animation;
+		set
+		{
+			if (value is not null || _rare is not null)
+			{
+				Rare().Animation = value;
+			}
+		}
+	}
 
 	/// <summary>
 	/// Every <c>%%{ }%%</c> directive in the source, in source order. mermaid.js reads directives anywhere in the text
@@ -49,7 +73,17 @@ public abstract class MermaidDocument
 	/// The annotations of the whole diagram, such as <c>%% @subtitle text</c>, in source order. A write puts them above the
 	/// keyword line. The parsers that read annotations set it, which is the gantt chart's so far.
 	/// </summary>
-	public IReadOnlyList<MermaidAnnotation> DiagramAnnotations { get; set; } = [];
+	public IReadOnlyList<MermaidAnnotation> DiagramAnnotations
+	{
+		get => _rare is { } rare ? rare.Annotations : [];
+		set
+		{
+			if (value.Count > 0 || _rare is not null)
+			{
+				Rare().Annotations = value;
+			}
+		}
+	}
 
 	/// <summary>The text of the <c>accTitle</c> statement.</summary>
 	public string? AccessibilityTitle { get; set; }
@@ -71,5 +105,16 @@ public abstract class MermaidDocument
 		target.AccessibilityTitle = AccessibilityTitle;
 		target.AccessibilityDescription = AccessibilityDescription;
 		return target;
+	}
+
+	private RareParts Rare() => _rare ??= new RareParts();
+
+	private sealed class RareParts
+	{
+		public MermaidValue? FrontMatterAnimation { get; set; }
+
+		public DiagramAnimation? Animation { get; set; }
+
+		public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 	}
 }
