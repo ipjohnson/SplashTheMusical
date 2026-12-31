@@ -8,7 +8,9 @@
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Text;
+using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Diagrams.XyChart;
 
@@ -355,11 +357,18 @@ internal static class XyChartLayoutStep
 		if (c.ShowDataLabel ?? false)
 		{
 			var labelData = db.Plots[0].Data.ConvertAll(d => d.Value);
+			var outside = c.ShowDataLabelOutsideBar ?? false;
+			var labelColor = theme.Get("dataLabelColor");
+			if (outside && theme.Get(ColorSchemeTheme.OutsideLabel) is { } onBackground && !Readable(labelColor, theme.Get("backgroundColor")))
+			{
+				labelColor = onBackground;
+			}
+
 			for (var i = 0; i < shapes.Count; i++)
 			{
 				if (shapes[i].Rects.Count > 0)
 				{
-					var labels = DataLabels(shapes[i].Rects, labelData, chart.Horizontal, c.ShowDataLabelOutsideBar ?? false, theme.Get("dataLabelColor"));
+					var labels = DataLabels(shapes[i].Rects, labelData, chart.Horizontal, outside, labelColor);
 					shapes[i] = shapes[i].WithDataLabels(labels);
 				}
 			}
@@ -367,6 +376,11 @@ internal static class XyChartLayoutStep
 
 		return new XyChartLayout(chart.Width, chart.Height, theme.Get("backgroundColor"), shapes) { Bars = plot.Bars };
 	}
+
+	private static bool Readable(string? color, string? background) =>
+		color is not null && background is not null
+		&& Khroma.TryRgba(color, out var r, out var g, out var b, out _) && Khroma.TryRgba(background, out var r2, out var g2, out var b2, out _)
+		&& SchemeColor.Contrast(SchemeColor.FromRgb(r, g, b), SchemeColor.FromRgb(r2, g2, b2)) >= DiagramTones.TextContrast;
 
 	private static XyChartDrawnAxis Axis(XyChartDbAxis data, XyChartAxisSettings settings, XyChartAxisTheme theme, XyChartTextMeasure measure) =>
 		data.Categories is { } categories

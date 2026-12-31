@@ -158,11 +158,13 @@ public sealed class StmLook : IDiagramLook
 	public bool Dark => Design.Dark;
 
 	/// <summary>The outlines of <c>done</c>, <c>blocked</c> and <c>active</c> for ok, fail and info.</summary>
-	internal Animations.RoleColors Roles => new(
-		Design.Palette.Done.Stroke,
-		Design.Palette.Blocked.Stroke,
-		Animations.AnimationRoles.Warn(Dark),
-		Design.Palette.Active.Stroke);
+	internal Animations.RoleColors Roles => RolesOf(Design);
+
+	private static Animations.RoleColors RolesOf(LookDesign design) => new(
+		design.Palette.Done.Stroke,
+		design.Palette.Blocked.Stroke,
+		Animations.AnimationRoles.Warn(design.Dark),
+		design.Palette.Active.Stroke);
 
 	/// <summary>The colour a host paints behind the SVG, which the look's text is readable on.</summary>
 	public string Background => Design.Palette.Background;
@@ -332,6 +334,7 @@ public sealed class StmLook : IDiagramLook
 		Set("relationLabelColor", p.Text);
 		Set("personBkg", p.Node.Fill);
 		Set("personBorder", p.Node.Stroke);
+		SetChartColors(variables, design);
 		variables["packet"] = Mapping(
 			("startByteColor", MermaidValue.FromString(p.Text)),
 			("endByteColor", MermaidValue.FromString(p.Text)),
@@ -351,6 +354,47 @@ public sealed class StmLook : IDiagramLook
 			("textColor", MermaidValue.FromString(p.Text)),
 			("labelColor", MermaidValue.FromString(p.Text)));
 		return variables;
+	}
+
+	/// <summary>
+	/// The colours of a gantt chart and an XY chart, which <c>base</c> sets to colours of a light page. A task is
+	/// <see cref="DiagramTone.Plain"/>, an active one <see cref="DiagramTone.Active"/>, a done one
+	/// <see cref="DiagramTone.Muted"/> and a critical one <see cref="DiagramTone.Fail"/>.
+	/// </summary>
+	private static void SetChartColors(OrderedDictionary<string, MermaidValue> variables, LookDesign design)
+	{
+		void Set(string name, string value) => variables[name] = MermaidValue.FromString(value);
+		static SchemeColor Color(string value) => SchemeColor.Parse(value, nameof(LookDesign.Palette));
+		var p = design.Palette;
+		var background = Color(p.Background);
+		var tones = DiagramTones.From(background, Color(p.NodeText), Color(p.Line), Color(p.Node.Fill), Color(p.Node.Stroke), RolesOf(design));
+		var (task, active, done, critical) = (tones[DiagramTone.Plain], tones[DiagramTone.Active], tones[DiagramTone.Muted], tones[DiagramTone.Fail]);
+		ReadOnlySpan<SchemeColor> behind = [background, Color(p.Group.Fill), Color(task.Fill), Color(active.Fill), Color(done.Fill), Color(critical.Fill)];
+		var text = SchemeColor.Readable(Color(p.Text), behind).Hex;
+		Set("sectionBkgColor", p.Group.Fill);
+		Set("altSectionBkgColor", p.Background);
+		Set("sectionBkgColor2", p.Node.Fill);
+		Set("excludeBkgColor", p.Group.Fill);
+		Set("gridColor", p.Group.Stroke);
+		Set("taskBkgColor", task.Fill);
+		Set("taskBorderColor", task.Outline);
+		Set("activeTaskBkgColor", active.Fill);
+		Set("activeTaskBorderColor", active.Outline);
+		Set("doneTaskBkgColor", done.Fill);
+		Set("doneTaskBorderColor", done.Outline);
+		Set("critBkgColor", critical.Fill);
+		Set("critBorderColor", critical.Outline);
+		Set("todayLineColor", critical.Outline);
+		Set("vertLineColor", active.Label);
+		Set("taskTextColor", text);
+		Set("taskTextOutsideColor", text);
+		Set("taskTextLightColor", text);
+		Set("taskTextDarkColor", text);
+		Set("taskTextClickableColor", SchemeColor.Readable(Color(active.Label), behind).Hex);
+		variables["xyChart"] = Mapping(
+			("plotColorPalette", MermaidValue.FromString(string.Join(',', tones.Series))),
+			("dataLabelColor", MermaidValue.FromString(DiagramTones.SeriesText(Color(p.Text), tones.Series))),
+			(ColorSchemeTheme.OutsideLabel, MermaidValue.FromString(p.Text)));
 	}
 
 	private static MermaidValue Number(double value) => MermaidValue.FromNumber(value);
@@ -386,7 +430,7 @@ public sealed class StmLook : IDiagramLook
 			{
 				foreach (var (key, value) in overrides.Entries)
 				{
-					merged[key] = value;
+					ColorSchemeTheme.Merge(merged, key, value);
 				}
 			}
 
