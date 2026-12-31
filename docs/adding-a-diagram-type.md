@@ -56,7 +56,9 @@ Reuse what is shared rather than copy it:
   `src/SplashTheMusical/Parsing/AnnotationReader.cs` gives a parser the annotations above each statement, and
   `src/SplashTheMusical/Parsing/AnnotationWords.cs` holds what a type takes. `GanttAnnotations.cs` and `GanttParser.cs`
   in `src/SplashTheMusical/Diagrams/Gantt` are the example. The writer calls
-  `src/SplashTheMusical/Writing/AnnotationWriter.cs` above each statement.
+  `src/SplashTheMusical/Writing/AnnotationWriter.cs` above each statement. For a type whose parser reads none,
+  `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the ones of the whole diagram. A new Mermaid type gets an
+  entry in its `WordsOf`, and a type whose parser starts to read annotations loses its entry.
 - Writing: `src/SplashTheMusical/Writing/PreambleWriter.cs` writes the front matter, the directives and the annotations of
   the whole diagram. A module writes only the body.
 - Rendering: `src/SplashTheMusical/Rendering/SvgWriter.cs`, `src/SplashTheMusical/Rendering/MermaidStylesheet.cs`,
@@ -378,7 +380,7 @@ The plan now says each of these. They are listed here so a type issue does not f
   `FlowchartElk.LayOutWith` lays out and draws with it for the five graph types.
 - **Ids.** The parser interns ids, so each distinct id allocates one string, but the model stores ids as strings so
   user code can build documents. Layout data is built from the model.
-- **Comments.** The model does not keep comments. The writer's canonical form has none.
+- **Comments.** The model keeps no comment but an annotation, `%% @word value`. The writer's canonical form has no other.
 - **Lookahead.** The lexer lexes the whole input first. The parser looks two tokens ahead in a few rules and moves
   back over tokens it has only looked at, never re-lexing and never undoing model state.
 - **Static tables.** Tables are `FrozenSet` and `FrozenDictionary` values built once per process. Only the generated

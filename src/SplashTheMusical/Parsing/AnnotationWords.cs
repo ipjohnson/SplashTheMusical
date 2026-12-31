@@ -19,6 +19,9 @@ internal enum AnnotationValue : byte
 	/// <summary>The word has no value.</summary>
 	None,
 
+	/// <summary>A value or none, for a word whose type does not read it yet.</summary>
+	Unchecked,
+
 	/// <summary>Any value, which may not be missing.</summary>
 	Some,
 
@@ -184,10 +187,13 @@ internal sealed class AnnotationWords
 		return message.Append(", not above ").Append(_places[place]).Append('.').ToString();
 	}
 
+	public string Unkept(AnnotationWord word) => $"{_subject} does not keep '@{word.Name}' above a statement yet, so a write leaves it out.";
+
 	/// <summary>Why <paramref name="value"/> is not one that <paramref name="word"/> takes, or <c>null</c>.</summary>
 	public static string? ValueProblem(AnnotationWord word, string? value) => word.Value switch
 	{
 		AnnotationValue.None => value is null ? null : $"'@{word.Name}' takes no value, and '{value}' is one.",
+		AnnotationValue.Unchecked => null,
 		_ when value is null => $"'@{word.Name}' takes {word.Takes}, and none is given.",
 		AnnotationValue.Percentage when Percentage(value) is null => Unreadable(word, value),
 		_ => null,

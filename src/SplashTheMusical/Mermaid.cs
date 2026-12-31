@@ -397,6 +397,7 @@ public sealed partial class Mermaid : IMermaid
 			return null;
 		}
 
+		SharedAnnotations.Read(source, context, document);
 		document.Title = preamble.Title;
 		document.DisplayMode = preamble.DisplayMode;
 		document.FrontMatterConfig = preamble.FrontMatterConfig;

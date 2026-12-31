@@ -1,8 +1,9 @@
 # Enhanced Mermaid diagrams
 
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
-Two parts are built: [the tones](#the-tones), and a gantt chart's comments, which are read, checked and written back and
-which nothing draws yet. This document also says when to write a Mermaid type and when to write a [figure](figure.md),
+Two parts are built: [the tones](#the-tones), and the reading of comments, which are checked and written back and which
+nothing draws yet. A gantt chart takes all of its words, and every other type the words of the whole diagram, as
+[What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type and when to write a [figure](figure.md),
 and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
@@ -24,6 +25,7 @@ and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks it.
 - [The boundary](#the-boundary)
 - [The comments](#the-comments)
 - [The words of every type](#the-words-of-every-type)
+- [What is read now](#what-is-read-now)
 - [Each type's words](#each-types-words)
 - [The words shared with a figure](#the-words-shared-with-a-figure)
 - [The frame](#the-frame)
@@ -156,6 +158,8 @@ plan.mmd:14:8: warning: '@note' has no statement under it.
 | The word stands twice | A word that may be given once has two values. The last one counts |
 | The name is not in the source | `@group` names a table, or `@event` a category, that the source does not have |
 
+An annotation whose value holds `%%{` gets a warning too, and a write leaves it out, because `%%{` starts a directive.
+
 A comment that was never meant for STM may start with `@`, such as `%% @lanes`. It gets a warning, and the drawing
 does not change.
 
@@ -193,6 +197,22 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 
 **A note's heading.** What stands before the first colon of a note is its heading, as in the note above. A note with no
 colon has none.
+
+## What is read now
+
+A type reads the annotations above its statements once its parser does, which is the gantt chart's so far. For every
+other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
+
+| Annotation | In a type whose parser reads annotations | In every other Mermaid type |
+|---|---|---|
+| `@title`, `@subtitle`, `@source`, `@leftout` and `@look`, anywhere | Kept above the keyword line | Kept above the keyword line |
+| `@note` above the keyword line | Kept | Kept |
+| `@note` above a statement | Kept above the statement, or above the keyword line for a setting | A warning says that it is not kept, and a write leaves it out |
+| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | Kept when it stands above the keyword line or is about the whole diagram, and its value is not checked. Above a statement, a warning says that it is not kept |
+| Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
+
+STM's own types, [mockup](mockup.md), [openapi](openapi.md) and the [data documents](data-documents.md), take no
+annotations.
 
 ## Each type's words
 
@@ -504,7 +524,7 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm` and every look of `StmLook.All` hold the
   types that are finished.
 - **A type turns on by itself.** Its last step adds it to the option, once every case of its corpus draws well.
-  Until then a comment of the type is read, checked and kept, and it is not drawn.
+  Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are kept.
 - **A module reads the option and never the look's name**, as
   [adding-a-diagram-type.md](adding-a-diagram-type.md) says.
 
