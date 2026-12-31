@@ -31,7 +31,14 @@ internal static class InfoParser
 		End,
 	}
 
-	private readonly record struct Token(Kind Kind, int Start, int Length);
+	private readonly struct Token(Kind kind, int start, int length)
+	{
+		public Kind Kind { get; } = kind;
+
+		public int Start { get; } = start;
+
+		public int Length { get; } = length;
+	}
 
 	public static InfoDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{

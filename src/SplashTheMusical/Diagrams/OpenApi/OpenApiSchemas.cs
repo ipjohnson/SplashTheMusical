@@ -551,5 +551,10 @@ internal sealed class OpenApiSchemas(OpenApiSpec spec, HashSet<string> names)
 		public MermaidValue? Discriminator { get; set; }
 	}
 
-	private sealed record Field(string Name, MermaidValue Schema);
+	private sealed class Field(string name, MermaidValue schema)
+	{
+		public string Name { get; } = name;
+
+		public MermaidValue Schema { get; } = schema;
+	}
 }

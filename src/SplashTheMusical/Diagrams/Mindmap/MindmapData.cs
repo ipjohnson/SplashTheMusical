@@ -7,9 +7,16 @@ using SplashTheMusical.Diagrams.Flowchart;
 namespace SplashTheMusical.Diagrams.Mindmap;
 
 /// <summary>A node of <see cref="MindmapData"/> with the size <c>draw</c> gives it before <c>insertNode</c>.</summary>
-/// <param name="Width"><c>node.width</c>, which wraps the label, or null where <c>draw</c> sets it to 0.</param>
-/// <param name="Height"><c>node.height</c>, or null where it is 0.</param>
-internal readonly record struct MindmapLayoutNode(FlowNode Node, double? Width, double? Height);
+internal readonly struct MindmapLayoutNode(FlowNode node, double? width, double? height)
+{
+	public FlowNode Node { get; } = node;
+
+	/// <summary><c>node.width</c>, which wraps the label, or null where <c>draw</c> sets it to 0.</summary>
+	public double? Width { get; } = width;
+
+	/// <summary><c>node.height</c>, or null where it is 0.</summary>
+	public double? Height { get; } = height;
+}
 
 /// <summary>
 /// <c>MindmapDB.getData</c>: the tree in the db's order as the layout's nodes and edges, with the section of each node

@@ -253,10 +253,21 @@ internal sealed class ErDbEntity(string name, string id)
 	public List<string> CssStyles { get; } = [];
 }
 
-/// <param name="Source">The statement.</param>
-/// <param name="EntityA">The internal id of the first entity, or the id of the subgraph it ends at.</param>
-/// <param name="EntityB">The internal id of the second entity, or the id of the subgraph it ends at.</param>
-internal sealed record ErDbRelationship(ErRelationship Source, string EntityA, string EntityB, bool AIsSubgraph, bool BIsSubgraph);
+internal sealed class ErDbRelationship(ErRelationship source, string entityA, string entityB, bool aIsSubgraph, bool bIsSubgraph)
+{
+	/// <summary>The statement.</summary>
+	public ErRelationship Source { get; } = source;
+
+	/// <summary>The internal id of the first entity, or the id of the subgraph it ends at.</summary>
+	public string EntityA { get; } = entityA;
+
+	/// <summary>The internal id of the second entity, or the id of the subgraph it ends at.</summary>
+	public string EntityB { get; } = entityB;
+
+	public bool AIsSubgraph { get; } = aIsSubgraph;
+
+	public bool BIsSubgraph { get; } = bIsSubgraph;
+}
 
 /// <summary>A class of <c>classDef</c>.</summary>
 internal sealed class ErDbClass(string id)

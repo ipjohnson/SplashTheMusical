@@ -7,14 +7,23 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.Requirement;
 
 /// <summary>The texts <c>requirementBox</c> draws for a requirement or an element.</summary>
-/// <param name="Type">The first line, such as <c>&amp;lt;&amp;lt;Requirement&amp;gt;&amp;gt;</c>, as the shape writes it.</param>
-/// <param name="Name">The name, drawn in bold.</param>
-/// <param name="Body">
-/// The lines under the divider, each empty when the requirement or element lacks it: a requirement's id, text, risk and
-/// verify method, or an element's type and document reference.
-/// </param>
-/// <param name="ConfigFont">The root <c>fontFamily</c> and <c>fontSize</c>, which <c>calculateTextWidth</c> measures a text in.</param>
-internal sealed record RequirementBoxContent(string Type, string Name, IReadOnlyList<string> Body, FontSpec ConfigFont);
+internal sealed class RequirementBoxContent(string type, string name, IReadOnlyList<string> body, FontSpec configFont)
+{
+	/// <summary>The first line, such as <c>&amp;lt;&amp;lt;Requirement&amp;gt;&amp;gt;</c>, as the shape writes it.</summary>
+	public string Type { get; } = type;
+
+	/// <summary>The name, drawn in bold.</summary>
+	public string Name { get; } = name;
+
+	/// <summary>
+	/// The lines under the divider, each empty when the requirement or element lacks it: a requirement's id, text, risk and
+	/// verify method, or an element's type and document reference.
+	/// </summary>
+	public IReadOnlyList<string> Body { get; } = body;
+
+	/// <summary>The root <c>fontFamily</c> and <c>fontSize</c>, which <c>calculateTextWidth</c> measures a text in.</summary>
+	public FontSpec ConfigFont { get; } = configFont;
+}
 
 /// <summary>
 /// <c>requirementBox</c>: the type and the name centred over the body lines, each through <c>addText</c>, in a rectangle

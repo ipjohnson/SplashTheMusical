@@ -43,23 +43,45 @@ public sealed class PacketLayout : DiagramLayout
 }
 
 /// <summary>A <c>rect.packetBlock</c>, its <c>text.packetLabel</c> and the bit numbers above it.</summary>
-/// <param name="Start">The first bit of the piece of the block on the row.</param>
-/// <param name="End">The last bit of the piece.</param>
-/// <param name="Label">The label's text as the SVG shows it.</param>
-/// <param name="LeadingBit">The <c>text.packetByte.start</c>, or <c>null</c> when <c>showBits</c> is off.</param>
-/// <param name="TrailingBit">The <c>text.packetByte.end</c>, or <c>null</c> when <c>showBits</c> is off or the piece is one bit.</param>
-internal sealed record PacketBlockDrawing(
-	double Start,
-	double End,
-	double X,
-	double Y,
-	double Width,
-	double Height,
-	PacketText Label,
-	PacketText? LeadingBit,
-	PacketText? TrailingBit);
+internal sealed class PacketBlockDrawing(double start, double end, double x, double y, double width, double height, PacketText label,
+	PacketText? leadingBit, PacketText? trailingBit)
+{
+	/// <summary>The first bit of the piece of the block on the row.</summary>
+	public double Start { get; } = start;
+
+	/// <summary>The last bit of the piece.</summary>
+	public double End { get; } = end;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	/// <summary>The label's text as the SVG shows it.</summary>
+	public PacketText Label { get; } = label;
+
+	/// <summary>The <c>text.packetByte.start</c>, or <c>null</c> when <c>showBits</c> is off.</summary>
+	public PacketText? LeadingBit { get; } = leadingBit;
+
+	/// <summary>The <c>text.packetByte.end</c>, or <c>null</c> when <c>showBits</c> is off or the piece is one bit.</summary>
+	public PacketText? TrailingBit { get; } = trailingBit;
+}
 
 /// <summary>A <c>text</c> at <see cref="X"/> and <see cref="Y"/>.</summary>
-/// <param name="Anchor">The <c>text-anchor</c>: <c>start</c>, <c>middle</c> or <c>end</c>.</param>
-/// <param name="Middle">Whether the <c>dominant-baseline</c> is <c>middle</c> rather than <c>auto</c>.</param>
-internal readonly record struct PacketText(string Text, double X, double Y, string Anchor, bool Middle);
+internal readonly struct PacketText(string text, double x, double y, string anchor, bool middle)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	/// <summary>The <c>text-anchor</c>: <c>start</c>, <c>middle</c> or <c>end</c>.</summary>
+	public string Anchor { get; } = anchor;
+
+	/// <summary>Whether the <c>dominant-baseline</c> is <c>middle</c> rather than <c>auto</c>.</summary>
+	public bool Middle { get; } = middle;
+}

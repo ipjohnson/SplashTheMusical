@@ -19,7 +19,14 @@ internal enum TreeViewTokenKind : byte
 	End,
 }
 
-internal readonly record struct TreeViewToken(TreeViewTokenKind Kind, int Start, int Length);
+internal readonly struct TreeViewToken(TreeViewTokenKind kind, int start, int length)
+{
+	public TreeViewTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>treeView.langium</c> at mermaid 12.3.0. Its tokens are the keyword, then the

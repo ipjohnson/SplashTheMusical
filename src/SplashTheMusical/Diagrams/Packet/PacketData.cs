@@ -1,7 +1,16 @@
 namespace SplashTheMusical.Diagrams.Packet;
 
 /// <summary>A piece of a block on one row, as <c>getNextFittingBlock</c> cuts it. <see cref="Bits"/> keeps its arithmetic.</summary>
-internal readonly record struct PacketPiece(double Start, double End, double Bits, string Label);
+internal readonly struct PacketPiece(double start, double end, double bits, string label)
+{
+	public double Start { get; } = start;
+
+	public double End { get; } = end;
+
+	public double Bits { get; } = bits;
+
+	public string Label { get; } = label;
+}
 
 /// <summary>
 /// The second half of <c>populate</c> in <c>packet/parser.ts</c>: the blocks cut into rows of

@@ -665,10 +665,26 @@ internal static class OpenApiLevels
 		}
 	}
 
-	/// <param name="Method">The method in capitals, such as <c>POST</c>.</param>
-	/// <param name="Path">The path as the spec writes it.</param>
-	private sealed record Operation(string Method, string Path, MermaidValue Item, MermaidValue Value);
+	private sealed class Operation(string method, string path, MermaidValue item, MermaidValue value)
+	{
+		/// <summary>The method in capitals, such as <c>POST</c>.</summary>
+		public string Method { get; } = method;
 
-	/// <param name="Ref">The <c>$ref</c> the spec wrote in place of the response, or <c>null</c>.</param>
-	private sealed record Response(string Code, MermaidValue Value, string? Ref);
+		/// <summary>The path as the spec writes it.</summary>
+		public string Path { get; } = path;
+
+		public MermaidValue Item { get; } = item;
+
+		public MermaidValue Value { get; } = value;
+	}
+
+	private sealed class Response(string code, MermaidValue value, string? @ref)
+	{
+		public string Code { get; } = code;
+
+		public MermaidValue Value { get; } = value;
+
+		/// <summary>The <c>$ref</c> the spec wrote in place of the response, or <c>null</c>.</summary>
+		public string? Ref { get; } = @ref;
+	}
 }

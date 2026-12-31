@@ -64,8 +64,16 @@ internal enum ErTokenKind : byte
 }
 
 /// <summary>A token: its kind and its text in the prepared source.</summary>
-internal readonly record struct ErToken(ErTokenKind Kind, int Start, int Length, byte Value = 0)
+internal readonly struct ErToken(ErTokenKind kind, int start, int length, byte value = 0)
 {
+	public ErTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
+	public byte Value { get; } = value;
+
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);
 
 	public bool IsEntityName => Kind is ErTokenKind.EntityName or ErTokenKind.UnicodeText or ErTokenKind.Num or ErTokenKind.DecimalNum or ErTokenKind.EntityOne;

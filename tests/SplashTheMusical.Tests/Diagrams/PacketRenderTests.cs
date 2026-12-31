@@ -26,11 +26,11 @@ public class PacketRenderTests
 		layout.Words.Should().HaveCount(3);
 		var blocks = layout.Words.SelectMany(w => w).Select(b => $"{b.Start}-{b.End} {b.X},{b.Y} {b.Width}x{b.Height}").ToList();
 		string.Join('\n', blocks).Should().Be("0-15 1,15 507x32\n16-31 513,15 507x32\n32-47 1,62 507x32\n48-63 513,62 507x32\n64-95 1,109 1019x32");
-		layout.Title.Should().Be(new PacketText("UDP Packet", 513, 164.5, "middle", true));
+		Values(layout.Title).Should().Be(("UDP Packet", 513, 164.5, "middle", true));
 		var first = layout.Words[0][0];
-		first.Label.Should().Be(new PacketText("Source Port", 254.5, 31, "middle", true));
-		first.LeadingBit.Should().Be(new PacketText("0", 1, 13, "start", false));
-		first.TrailingBit.Should().Be(new PacketText("15", 508, 13, "end", false));
+		Values(first.Label).Should().Be(("Source Port", 254.5, 31, "middle", true));
+		Values(NotNull(first.LeadingBit)).Should().Be(("0", 1, 13, "start", false));
+		Values(NotNull(first.TrailingBit)).Should().Be(("15", 508, 13, "end", false));
 	}
 
 	[VerifyTest]
@@ -180,6 +180,9 @@ public class PacketRenderTests
 		});
 		svg.Should().Contain("<rect x=\"1\" y=\"15\" width=\"507\" height=\"32\" rx=\"4\" ry=\"4\" class=\"packetBlock\"/>", $"{svg}");
 	}
+
+	private static (string Text, double X, double Y, string Anchor, bool Middle) Values(PacketText text) =>
+		(text.Text, text.X, text.Y, text.Anchor, text.Middle);
 
 	private static PacketLayout Layout(string source)
 	{

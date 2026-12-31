@@ -137,4 +137,21 @@ internal sealed class TimelineLine : TimelinePart
 }
 
 /// <summary>The title's <c>text</c>, at <c>font-size: 4ex</c> in bold, written as the pixels it comes to.</summary>
-internal sealed record TimelineTitle(string Text, double X, double Y, double FontSize, double Left, double Top, double Right, double Bottom);
+internal sealed class TimelineTitle(string text, double x, double y, double fontSize, double left, double top, double right, double bottom)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double FontSize { get; } = fontSize;
+
+	public double Left { get; } = left;
+
+	public double Top { get; } = top;
+
+	public double Right { get; } = right;
+
+	public double Bottom { get; } = bottom;
+}
