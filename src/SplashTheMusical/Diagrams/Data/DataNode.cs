@@ -20,7 +20,12 @@ internal enum DataKind
 }
 
 /// <summary>One key of a map, one item of a list or one document of a stream, and its value.</summary>
-internal readonly record struct DataEntry(string Key, DataNode Value);
+internal readonly struct DataEntry(string key, DataNode value)
+{
+	public string Key { get; } = key;
+
+	public DataNode Value { get; } = value;
+}
 
 /// <summary>
 /// A node of a data document, mapped from the tree of its format's reader, which is all <see cref="DataLevels"/> reads.

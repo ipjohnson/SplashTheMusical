@@ -42,7 +42,12 @@ internal static class TimelineLayoutStep
 	}
 
 	/// <summary>The task of <c>timelineDb.getTasks</c>: a period with the section before it.</summary>
-	private readonly record struct Task(string Section, TimelinePeriod Period);
+	private readonly struct Task(string section, TimelinePeriod period)
+	{
+		public string Section { get; } = section;
+
+		public TimelinePeriod Period { get; } = period;
+	}
 
 	private sealed class Step
 	{
@@ -350,7 +355,13 @@ internal static class TimelineLayoutStep
 		/// <summary>Gives the parts from <paramref name="first"/> on, a period's node, its events and its lines, the period's animation id.</summary>
 		private void Own(int first, Task task)
 		{
-			var owner = TimelineAnimation.PeriodId(_tasks.IndexOf(task) - TimelineAnimation.Undrawn(_document));
+			var at = 0;
+			while (_tasks[at].Period != task.Period || _tasks[at].Section != task.Section)
+			{
+				at++;
+			}
+
+			var owner = TimelineAnimation.PeriodId(at - TimelineAnimation.Undrawn(_document));
 			for (var i = first; i < _parts.Count; i++)
 			{
 				_parts[i].Owner = owner;
@@ -444,8 +455,18 @@ internal static class TimelineLayoutStep
 	}
 
 	/// <summary>A box that grows by each box it is given, from none.</summary>
-	private readonly record struct TimelineBounds(bool Any, double Left, double Top, double Right, double Bottom)
+	private readonly struct TimelineBounds(bool any, double left, double top, double right, double bottom)
 	{
+		public bool Any { get; } = any;
+
+		public double Left { get; } = left;
+
+		public double Top { get; } = top;
+
+		public double Right { get; } = right;
+
+		public double Bottom { get; } = bottom;
+
 		public (double X, double Y, double Width, double Height) Box => Any ? (Left, Top, Right - Left, Bottom - Top) : (0, 0, 0, 0);
 
 		public TimelineBounds Union(double left, double top, double right, double bottom) => Any

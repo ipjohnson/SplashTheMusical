@@ -80,8 +80,16 @@ internal enum RequirementTokenKind : byte
 }
 
 /// <summary>A token: its kind and its text in the prepared source.</summary>
-internal readonly record struct RequirementToken(RequirementTokenKind Kind, int Start, int Length, byte Value = 0)
+internal readonly struct RequirementToken(RequirementTokenKind kind, int start, int length, byte value = 0)
 {
+	public RequirementTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
+	public byte Value { get; } = value;
+
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);
 
 	/// <summary>Whether the token is an <c>id</c>, <c>text</c> or any other of the grammar's <c>unqString | qString</c>.</summary>

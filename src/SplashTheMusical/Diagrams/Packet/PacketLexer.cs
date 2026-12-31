@@ -21,7 +21,14 @@ internal enum PacketTokenKind : byte
 	End,
 }
 
-internal readonly record struct PacketToken(PacketTokenKind Kind, int Start, int Length);
+internal readonly struct PacketToken(PacketTokenKind kind, int start, int length)
+{
+	public PacketTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+}
 
 /// <summary>
 /// The lexer langium builds for <c>packet.langium</c> at mermaid 12.3.0. Its tokens are the grammar's keywords, longest

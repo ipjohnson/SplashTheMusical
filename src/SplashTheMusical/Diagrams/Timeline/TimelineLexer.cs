@@ -49,8 +49,14 @@ internal enum TimelineTokenKind : byte
 }
 
 /// <summary>A token: its kind and its text in the prepared source.</summary>
-internal readonly record struct TimelineToken(TimelineTokenKind Kind, int Start, int Length)
+internal readonly struct TimelineToken(TimelineTokenKind kind, int start, int length)
 {
+	public TimelineTokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> text) => text.Slice(Start, Length);
 }
 

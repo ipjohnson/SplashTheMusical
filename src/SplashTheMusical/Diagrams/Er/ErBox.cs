@@ -8,21 +8,39 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Diagrams.Er;
 
 /// <summary>The <c>er</c> config and theme values <c>erBox</c> reads.</summary>
-/// <param name="DiagramPadding"><c>er.diagramPadding</c>, or 10.</param>
-/// <param name="EntityPadding"><c>er.entityPadding</c>, or 6.</param>
-/// <param name="MinEntityWidth"><c>er.minEntityWidth</c>.</param>
-/// <param name="RowOdd">The theme's <c>rowOdd</c>, which fills the odd attribute rows.</param>
-/// <param name="RowEven">The theme's <c>rowEven</c>, which fills the even attribute rows.</param>
-/// <param name="NodeBorder">The theme's <c>nodeBorder</c>, which strokes the attribute rows.</param>
-/// <param name="ScalePadding">
-/// Whether the root <c>htmlLabels</c> is unset or false, which scales an entity's paddings by 1.25. The labels are
-/// still HTML when it is unset.
-/// </param>
-/// <param name="ConfigFont">
-/// The root <c>fontFamily</c> and <c>fontSize</c>, which <c>calculateTextWidth</c> measures a name in to decide whether
-/// the entity takes <c>er.minEntityWidth</c>. The label itself is drawn in the theme's font.
-/// </param>
-internal sealed record ErBoxSettings(double DiagramPadding, double EntityPadding, double MinEntityWidth, string? RowOdd, string? RowEven, string? NodeBorder, bool ScalePadding, FontSpec ConfigFont);
+internal sealed class ErBoxSettings(double diagramPadding, double entityPadding, double minEntityWidth, string? rowOdd, string? rowEven,
+	string? nodeBorder, bool scalePadding, FontSpec configFont)
+{
+	/// <summary><c>er.diagramPadding</c>, or 10.</summary>
+	public double DiagramPadding { get; } = diagramPadding;
+
+	/// <summary><c>er.entityPadding</c>, or 6.</summary>
+	public double EntityPadding { get; } = entityPadding;
+
+	/// <summary><c>er.minEntityWidth</c>.</summary>
+	public double MinEntityWidth { get; } = minEntityWidth;
+
+	/// <summary>The theme's <c>rowOdd</c>, which fills the odd attribute rows.</summary>
+	public string? RowOdd { get; } = rowOdd;
+
+	/// <summary>The theme's <c>rowEven</c>, which fills the even attribute rows.</summary>
+	public string? RowEven { get; } = rowEven;
+
+	/// <summary>The theme's <c>nodeBorder</c>, which strokes the attribute rows.</summary>
+	public string? NodeBorder { get; } = nodeBorder;
+
+	/// <summary>
+	/// Whether the root <c>htmlLabels</c> is unset or false, which scales an entity's paddings by 1.25. The labels are
+	/// still HTML when it is unset.
+	/// </summary>
+	public bool ScalePadding { get; } = scalePadding;
+
+	/// <summary>
+	/// The root <c>fontFamily</c> and <c>fontSize</c>, which <c>calculateTextWidth</c> measures a name in to decide whether
+	/// the entity takes <c>er.minEntityWidth</c>. The label itself is drawn in the theme's font.
+	/// </summary>
+	public FontSpec ConfigFont { get; } = configFont;
+}
 
 /// <summary>
 /// <c>erBox</c>: an entity without attributes is <c>drawRect</c>'s rectangle around its name, at least
@@ -178,7 +196,29 @@ internal static class ErBox
 	}
 
 	/// <summary>The box of an entity with attributes and the places of its dividers.</summary>
-	private sealed record Columns(double X, double Y, double W, double H, double NameHeight, double MaxType, double MaxName, double MaxKeys, bool KeysPresent, bool CommentPresent);
+	private sealed class Columns(double x, double y, double w, double h, double nameHeight, double maxType, double maxName, double maxKeys,
+		bool keysPresent, bool commentPresent)
+	{
+		public double X { get; } = x;
+
+		public double Y { get; } = y;
+
+		public double W { get; } = w;
+
+		public double H { get; } = h;
+
+		public double NameHeight { get; } = nameHeight;
+
+		public double MaxType { get; } = maxType;
+
+		public double MaxName { get; } = maxName;
+
+		public double MaxKeys { get; } = maxKeys;
+
+		public bool KeysPresent { get; } = keysPresent;
+
+		public bool CommentPresent { get; } = commentPresent;
+	}
 
 	/// <summary>The <c>cssStyles</c> of <c>erBox</c>'s background node: no stroke, and the theme's <c>background</c> as the fill.</summary>
 	private static string[] BackgroundStyles(HandDrawn hand) => ["stroke: none", "fill: " + (hand.Theme("background") ?? "undefined")];

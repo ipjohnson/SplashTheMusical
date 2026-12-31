@@ -54,7 +54,12 @@ internal ref struct TreeViewParser
 	}
 
 	/// <summary>A node that the rows after it may be children of, with its row's indentation.</summary>
-	private readonly record struct OpenNode(TreeViewNode Node, int Level);
+	private readonly struct OpenNode(TreeViewNode node, int level)
+	{
+		public TreeViewNode Node { get; } = node;
+
+		public int Level { get; } = level;
+	}
 
 	public static TreeViewDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
