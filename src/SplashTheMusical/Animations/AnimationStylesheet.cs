@@ -6,14 +6,23 @@ using SplashTheMusical.Rendering;
 namespace SplashTheMusical.Animations;
 
 /// <summary>What the stylesheet output needs of an element an animation names, as the layout draws it.</summary>
-/// <param name="Fill">The element's own fill, which a <c>fill</c> keyframe of <c>inherit</c> returns to, or <c>null</c>.</param>
-/// <param name="Stroke">
-/// The element's own stroke, which a <c>stroke</c> keyframe of <c>inherit</c> returns to and a travel's dot and
-/// highlight are drawn in, or <c>null</c>.
-/// </param>
-/// <param name="Path">The path data of an edge or a message, which a travel runs along, or <c>null</c>.</param>
-/// <param name="StrokeWidth">The stroke width of an edge's or a message's line, which a drawing of it takes.</param>
-internal readonly record struct AnimationTarget(string? Fill, string? Stroke, string? Path, double StrokeWidth = 1);
+internal readonly struct AnimationTarget(string? fill, string? stroke, string? path, double strokeWidth = 1)
+{
+	/// <summary>The element's own fill, which a <c>fill</c> keyframe of <c>inherit</c> returns to, or <c>null</c>.</summary>
+	public string? Fill { get; } = fill;
+
+	/// <summary>
+	/// The element's own stroke, which a <c>stroke</c> keyframe of <c>inherit</c> returns to and a travel's dot and
+	/// highlight are drawn in, or <c>null</c>.
+	/// </summary>
+	public string? Stroke { get; init; } = stroke;
+
+	/// <summary>The path data of an edge or a message, which a travel runs along, or <c>null</c>.</summary>
+	public string? Path { get; } = path;
+
+	/// <summary>The stroke width of an edge's or a message's line, which a drawing of it takes.</summary>
+	public double StrokeWidth { get; } = strokeWidth;
+}
 
 /// <summary>The parts of an element a renderer puts in a group of the element's class.</summary>
 internal enum AnimationPart
@@ -29,15 +38,25 @@ internal enum AnimationPart
 /// A travel's dot and highlight, which the renderer writes after the path they run along, in the path's group. Either
 /// class is <c>null</c> when the travel has no dot or no highlight.
 /// </summary>
-internal sealed record AnimationTravelMark(
-	string Path,
-	string? DotClass,
-	double Radius,
-	string? DotFill,
-	string? HighlightClass,
-	double Width,
-	double Opacity,
-	string? Stroke);
+internal sealed class AnimationTravelMark(string path, string? dotClass, double radius, string? dotFill, string? highlightClass, double width,
+	double opacity, string? stroke)
+{
+	public string Path { get; } = path;
+
+	public string? DotClass { get; } = dotClass;
+
+	public double Radius { get; } = radius;
+
+	public string? DotFill { get; } = dotFill;
+
+	public string? HighlightClass { get; } = highlightClass;
+
+	public double Width { get; } = width;
+
+	public double Opacity { get; } = opacity;
+
+	public string? Stroke { get; } = stroke;
+}
 
 /// <summary>
 /// The animation of a diagram in the stylesheet output, as docs/animation.md designs it: a class for each element an
@@ -584,7 +603,14 @@ internal sealed class AnimationStylesheet
 	private string Delay() => "-" + Number(_duration) + "s";
 
 	/// <summary>A key of a keyframes rule: its time, its declarations, and the timing function of the change into it.</summary>
-	private readonly record struct Key(TimeSpan At, CssDeclaration?[] Declarations, string Timing);
+	private readonly struct Key(TimeSpan at, CssDeclaration?[] declarations, string timing)
+	{
+		public TimeSpan At { get; } = at;
+
+		public CssDeclaration?[] Declarations { get; } = declarations;
+
+		public string Timing { get; } = timing;
+	}
 
 	/// <summary>
 	/// The keys of the tracks of one property on one element, in time order. Between two tracks the value of the first

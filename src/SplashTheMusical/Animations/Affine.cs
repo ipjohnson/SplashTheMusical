@@ -6,11 +6,23 @@ namespace SplashTheMusical.Animations;
 /// <summary>
 /// An SVG transform as the matrix <c>[A C E; B D F; 0 0 1]</c>, which takes (x, y) to (Ax + Cy + E, Bx + Dy + F).
 /// </summary>
-internal readonly record struct Affine(double A, double B, double C, double D, double E, double F)
+internal readonly struct Affine(double a, double b, double c, double d, double e, double f)
 {
+	public double A { get; } = a;
+
+	public double B { get; } = b;
+
+	public double C { get; } = c;
+
+	public double D { get; } = d;
+
+	public double E { get; } = e;
+
+	public double F { get; } = f;
+
 	public static Affine Identity { get; } = new(1, 0, 0, 1, 0, 0);
 
-	public bool IsIdentity => this == Identity;
+	public bool IsIdentity => A == 1 && B == 0 && C == 0 && D == 1 && E == 0 && F == 0;
 
 	/// <summary>Whether the transform keeps angles and scales both axes alike, so an arc stays an arc.</summary>
 	public bool IsSimilarity => Math.Abs(A - D) < 1e-9 && Math.Abs(B + C) < 1e-9;

@@ -6,19 +6,43 @@ namespace SplashTheMusical.Animations;
 /// A gantt chart's plan as its document gives it, which <c>sweep</c> moves the playhead along: the first start, the last
 /// end, each task's start and end by its element's id, and the dates a sweep may name.
 /// </summary>
-/// <param name="Parse">The time of a date as the chart's <c>dateFormat</c> or ISO 8601 writes it, or <c>null</c>.</param>
-/// <param name="Format">A time as the expansion writes it, which <paramref name="Parse"/> reads back.</param>
-internal sealed record AnimationPlan(
-	double Start,
-	double End,
-	IReadOnlyDictionary<string, (double Start, double End)> Tasks,
-	Func<string, double?> Parse,
-	Func<double, string> Format);
+internal sealed class AnimationPlan(double start, double end, IReadOnlyDictionary<string, (double Start, double End)> tasks,
+	Func<string, double?> parse, Func<double, string> format)
+{
+	public double Start { get; } = start;
+
+	public double End { get; } = end;
+
+	public IReadOnlyDictionary<string, (double Start, double End)> Tasks { get; } = tasks;
+
+	/// <summary>The time of a date as the chart's <c>dateFormat</c> or ISO 8601 writes it, or <c>null</c>.</summary>
+	public Func<string, double?> Parse { get; } = parse;
+
+	/// <summary>A time as the expansion writes it, which <see cref="Parse"/> reads back.</summary>
+	public Func<double, string> Format { get; } = format;
+}
 
 /// <summary>A task's bar as the layout draws it, which a sweep grows from its start.</summary>
-/// <param name="Grows">Whether the bar grows, or shows whole once reached, as a milestone or a vertical marker does.</param>
-/// <param name="Fill">The bar's fill, which its growth is drawn in, or <c>null</c>.</param>
-internal sealed record SweepBar(double X, double Y, double Width, double Height, double Start, double End, bool Grows, string? Fill);
+internal sealed class SweepBar(double x, double y, double width, double height, double start, double end, bool grows, string? fill)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public double Start { get; } = start;
+
+	public double End { get; } = end;
+
+	/// <summary>Whether the bar grows, or shows whole once reached, as a milestone or a vertical marker does.</summary>
+	public bool Grows { get; } = grows;
+
+	/// <summary>The bar's fill, which its growth is drawn in, or <c>null</c>.</summary>
+	public string? Fill { get; } = fill;
+}
 
 /// <summary>
 /// A bar's start or end as an element of a set. It compares with <see cref="double.Equals(double)"/>, where NaN equals
@@ -30,7 +54,16 @@ internal readonly record struct SweepDate(double Value);
 /// A gantt chart as its layout draws it: where a time is along the axis, how far the playhead runs down, and each
 /// task's bar by its element's id.
 /// </summary>
-internal sealed record SweepGeometry(Func<double, double> X, double Top, double Bottom, IReadOnlyDictionary<string, SweepBar> Bars);
+internal sealed class SweepGeometry(Func<double, double> x, double top, double bottom, IReadOnlyDictionary<string, SweepBar> bars)
+{
+	public Func<double, double> X { get; } = x;
+
+	public double Top { get; } = top;
+
+	public double Bottom { get; } = bottom;
+
+	public IReadOnlyDictionary<string, SweepBar> Bars { get; } = bars;
+}
 
 /// <summary>
 /// The lowering of a <c>sweep</c> track after the layout, to what both players draw: a playhead, a line down the chart

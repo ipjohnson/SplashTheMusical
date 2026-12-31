@@ -3,13 +3,17 @@ using SplashTheMusical.Diagrams;
 namespace SplashTheMusical.Animations;
 
 /// <summary>What the preset <c>point</c> rings: the highlight <c>lowest</c> or <c>biggest</c>, or each element of <see cref="Lit"/>.</summary>
-/// <param name="Kind">Which of the three the pick is.</param>
-/// <param name="Lit">
-/// For <see cref="PointPickKind.Lit"/>, the elements a <c>node</c> highlight rings, a node or a group, and a
-/// <c>path</c> highlight lights, a link, such as a mindmap's root or a sankey diagram's biggest flows.
-/// </param>
-internal sealed record PointPick(PointPickKind Kind, IReadOnlyList<ScopeElement> Lit)
+internal sealed class PointPick(PointPickKind kind, IReadOnlyList<ScopeElement> lit)
 {
+	/// <summary>Which of the three the pick is.</summary>
+	public PointPickKind Kind { get; } = kind;
+
+	/// <summary>
+	/// For <see cref="PointPickKind.Lit"/>, the elements a <c>node</c> highlight rings, a node or a group, and a
+	/// <c>path</c> highlight lights, a link, such as a mindmap's root or a sankey diagram's biggest flows.
+	/// </summary>
+	public IReadOnlyList<ScopeElement> Lit { get; } = lit;
+
 	/// <summary>The highlight <c>lowest</c> as <c>fail</c>.</summary>
 	public static PointPick Lowest => new(PointPickKind.Lowest, []);
 
@@ -50,8 +54,12 @@ internal sealed class DiagramOrder(DiagramModuleBase module, MermaidDocument doc
 /// parts from, and the edges in the order the source declares them, which <c>walk</c> takes. Elements no position holds
 /// are visible from the start.
 /// </summary>
-internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>> Positions, IReadOnlyList<ScopeElement> Edges)
+internal sealed class AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>> positions, IReadOnlyList<ScopeElement> edges)
 {
+	public IReadOnlyList<IReadOnlyList<ScopeElement>> Positions { get; } = positions;
+
+	public IReadOnlyList<ScopeElement> Edges { get; } = edges;
+
 	/// <summary>The id of the group each node or group is a member of, by the member's id, which <c>walk</c> shows with its first member.</summary>
 	public IReadOnlyDictionary<string, string> Groups { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 

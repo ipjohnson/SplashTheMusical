@@ -4,16 +4,33 @@ using SplashTheMusical.Diagrams;
 namespace SplashTheMusical.Animations;
 
 /// <summary>A bar of an XY chart as its layout draws it, which a <c>value</c> track grows from its baseline.</summary>
-/// <param name="Middle">The bar's middle across its length: its centre's x when it stands, its y when it lies.</param>
-/// <param name="Thickness">The bar's width when it stands, its height when it lies.</param>
-/// <param name="Horizontal">Whether the bar lies, growing to the right, rather than standing, growing up.</param>
-/// <param name="Base">Where the bar starts along the value axis: the plot's bottom, or its left when it lies.</param>
-/// <param name="Far">The plot's other edge along the value axis, past which a growth does not reach.</param>
-/// <param name="At">Where a value is along the value axis.</param>
-/// <param name="Fill">The bar's fill, which its growth is drawn in, or <c>null</c>.</param>
-/// <param name="Value">The value the source gives the bar.</param>
-internal sealed record BarGeometry(double Middle, double Thickness, bool Horizontal, double Base, double Far, Func<double, double> At, string? Fill, double Value)
+internal sealed class BarGeometry(double middle, double thickness, bool horizontal, double @base, double far, Func<double, double> at, string? fill,
+	double value)
 {
+	/// <summary>The bar's middle across its length: its centre's x when it stands, its y when it lies.</summary>
+	public double Middle { get; } = middle;
+
+	/// <summary>The bar's width when it stands, its height when it lies.</summary>
+	public double Thickness { get; } = thickness;
+
+	/// <summary>Whether the bar lies, growing to the right, rather than standing, growing up.</summary>
+	public bool Horizontal { get; } = horizontal;
+
+	/// <summary>Where the bar starts along the value axis: the plot's bottom, or its left when it lies.</summary>
+	public double Base { get; } = @base;
+
+	/// <summary>The plot's other edge along the value axis, past which a growth does not reach.</summary>
+	public double Far { get; } = far;
+
+	/// <summary>Where a value is along the value axis.</summary>
+	public Func<double, double> At { get; } = at;
+
+	/// <summary>The bar's fill, which its growth is drawn in, or <c>null</c>.</summary>
+	public string? Fill { get; } = fill;
+
+	/// <summary>The value the source gives the bar.</summary>
+	public double Value { get; } = value;
+
 	/// <summary>How far the bar of <paramref name="value"/> reaches from its baseline, within the plot.</summary>
 	public double Length(double value)
 	{
