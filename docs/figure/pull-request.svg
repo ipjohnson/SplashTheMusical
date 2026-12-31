@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="930" viewBox="0 0 1280 930">
+<rect width="1280" height="930" fill="#FFFFFF"/>
+<text x="40" y="52" font-family="'IBM Plex Sans', sans-serif" font-size="26" font-weight="600" fill="#1F2937" text-anchor="start">Life cycle of a pull request</text>
+<text x="40" y="78" font-family="'IBM Plex Sans', sans-serif" font-size="14" font-weight="400" fill="#4B5563" text-anchor="start">A repository with required checks and a merge queue.</text>
+<rect x="40" y="101" width="22" height="14" rx="3" fill="#DCE7FF" stroke="#2F5FD0" stroke-width="1.5"/>
+<text x="70" y="113" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#1F2937" text-anchor="start">Work: something runs</text>
+<rect x="218.0" y="101" width="22" height="14" rx="3" fill="#F1F3F7" stroke="#8A93A6" stroke-width="1.5"/>
+<text x="248.0" y="113" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#1F2937" text-anchor="start">Wait</text>
+<rect x="300.0" y="101" width="22" height="14" rx="3" fill="#FFF1CC" stroke="#C98A00" stroke-width="1.5"/>
+<text x="330.0" y="113" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#1F2937" text-anchor="start">Decision: waits on a person</text>
+<rect x="520.0" y="101" width="22" height="14" rx="3" fill="#DDF3E3" stroke="#2E8B57" stroke-width="1.5"/>
+<text x="550.0" y="113" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#1F2937" text-anchor="start">End</text>
+<polygon points="605.0,99 614.0,108 605.0,117 596.0,108" fill="#F1EAFF" stroke="#6B4FBB" stroke-width="1.5"/>
+<text x="622.0" y="113" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#1F2937" text-anchor="start">Point: rules are checked</text>
+<circle cx="800.0" cy="108" r="5.5" fill="#2F5FD0"/>
+<text x="814.0" y="113" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#1F2937" text-anchor="start">Uses a CI runner</text>
+<path d="M938.0 108 L968.0 108" fill="none" stroke="#B4531A" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="968.0,108 959.0,103 959.0,113" fill="#B4531A"/>
+<text x="976.0" y="113" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#1F2937" text-anchor="start">Failure</text>
+<rect x="460" y="160" width="360" height="72" rx="6" fill="#F1F3F7" stroke="#8A93A6" stroke-width="1.5"/>
+<text x="476" y="187" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">draft</text>
+<text x="476" y="207" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">Not ready. No reviewer is asked yet.</text>
+<rect x="460" y="284" width="360" height="72" rx="6" fill="#DCE7FF" stroke="#2F5FD0" stroke-width="1.5"/>
+<text x="476" y="311" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">checks</text>
+<text x="476" y="331" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">The required checks run on the head commit.</text>
+<circle cx="802" cy="304" r="5.5" fill="#2F5FD0"/>
+<rect x="460" y="408" width="360" height="72" rx="6" fill="#FFF1CC" stroke="#C98A00" stroke-width="1.5"/>
+<text x="476" y="435" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">review</text>
+<text x="476" y="455" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">A reviewer approves or asks for changes.</text>
+<rect x="460" y="552" width="360" height="72" rx="6" fill="#F1F3F7" stroke="#8A93A6" stroke-width="1.5"/>
+<text x="476" y="579" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">queued</text>
+<text x="476" y="599" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">Waits in the merge queue for its turn.</text>
+<rect x="460" y="676" width="360" height="72" rx="6" fill="#DCE7FF" stroke="#2F5FD0" stroke-width="1.5"/>
+<text x="476" y="703" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">merging</text>
+<text x="476" y="723" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">The queue tests it on the tip of main.</text>
+<circle cx="802" cy="696" r="5.5" fill="#2F5FD0"/>
+<rect x="460" y="800" width="360" height="72" rx="6" fill="#DDF3E3" stroke="#2E8B57" stroke-width="1.5"/>
+<text x="476" y="827" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">merged</text>
+<text x="476" y="847" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">main holds the change.</text>
+<path d="M640 232 L640 284" fill="none" stroke="#2B3445" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="640,284 635,275 645,275" fill="#2B3445"/>
+<text x="628" y="262" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="end">marked ready</text>
+<path d="M640 356 L640 408" fill="none" stroke="#2B3445" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="640,408 635,399 645,399" fill="#2B3445"/>
+<text x="628" y="386" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="end">checks passed</text>
+<path d="M640 624 L640 676" fill="none" stroke="#2B3445" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="640,676 635,667 645,667" fill="#2B3445"/>
+<text x="628" y="654" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="end">its turn</text>
+<path d="M640 748 L640 800" fill="none" stroke="#2B3445" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="640,800 635,791 645,791" fill="#2B3445"/>
+<text x="628" y="778" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="end">passed on main's tip</text>
+<path d="M640 480 L640 504" fill="none" stroke="#2B3445" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="640,504 635,495 645,495" fill="#2B3445"/>
+<text x="628" y="498" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="end">approved</text>
+<polygon points="640,504 652,516 640,528 628,516" fill="#F1EAFF" stroke="#6B4FBB" stroke-width="1.5"/>
+<text x="662" y="520" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="500" fill="#6B4FBB" text-anchor="start">merge rules</text>
+<path d="M640 528 L640 552" fill="none" stroke="#2B3445" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="640,552 635,543 645,543" fill="#2B3445"/>
+<rect x="40" y="408" width="290" height="72" rx="6" fill="#F1F3F7" stroke="#8A93A6" stroke-width="1.5"/>
+<text x="56" y="435" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">changes-requested</text>
+<text x="56" y="455" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">Back with the author, who pushes a fix.</text>
+<rect x="40" y="552" width="290" height="72" rx="6" fill="#F1F3F7" stroke="#8A93A6" stroke-width="1.5"/>
+<text x="56" y="579" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">conflicted</text>
+<text x="56" y="599" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">main moved, and the branch no longer</text>
+<text x="56" y="615" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">merges. The author rebases.</text>
+<path d="M460 444 L330 444" fill="none" stroke="#2B3445" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="330,444 339,439 339,449" fill="#2B3445"/>
+<text x="452" y="436" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="end">changes requested</text>
+<path d="M460 588 L330 588" fill="none" stroke="#B4531A" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="330,588 339,583 339,593" fill="#B4531A"/>
+<text x="452" y="580" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#B4531A" text-anchor="end">main moved</text>
+<path d="M40 588 L20 588 L20 320 L460 320" fill="none" stroke="#2B3445" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="460,320 451,315 451,325" fill="#2B3445"/>
+<path d="M40 444 L20 444" fill="none" stroke="#2B3445" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="20" cy="444" r="3.2" fill="#2B3445"/>
+<text x="32" y="311" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">a new push runs the checks again</text>
+<rect x="950" y="284" width="290" height="72" rx="6" fill="#FFF1CC" stroke="#C98A00" stroke-width="1.5"/>
+<text x="966" y="311" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">failing</text>
+<text x="966" y="331" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">A required check failed. The author</text>
+<text x="966" y="347" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">reruns the job or pushes a fix.</text>
+<path d="M820 308 L950 308" fill="none" stroke="#B4531A" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="950,308 941,303 941,313" fill="#B4531A"/>
+<text x="828" y="300" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#B4531A" text-anchor="start">check failed</text>
+<path d="M820 712 L898 712 L898 308" fill="none" stroke="#B4531A" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="898" cy="308" r="3.2" fill="#B4531A"/>
+<text x="828" y="729" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#B4531A" text-anchor="start">failed in the queue</text>
+<path d="M950 336 L820 336" fill="none" stroke="#2B3445" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="820,336 829,331 829,341" fill="#2B3445"/>
+<text x="942" y="353" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="end">rerun, new push</text>
+<rect x="950" y="420" width="290" height="228" rx="8" fill="#FAFAFA" stroke="#E5E7EB"/>
+<text x="966" y="446" font-family="'IBM Plex Sans', sans-serif" font-size="13" font-weight="600" fill="#1F2937" text-anchor="start">Notes</text>
+<text x="966" y="470" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">A push to the branch in any state</text>
+<text x="966" y="486" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">starts the checks again and drops</text>
+<text x="966" y="502" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">the approvals of the older head.</text>
+<text x="966" y="528" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">The queue tests each pull request</text>
+<text x="966" y="544" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">on top of the ones ahead of it.</text>
+<text x="966" y="570" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">Who may approve and which checks</text>
+<text x="966" y="586" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">are required are the branch's rules,</text>
+<text x="966" y="602" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">which the point reads.</text>
+<text x="950" y="766" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">close: from any state that has not ended</text>
+<path d="M1095 776 L1095 800" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<polygon points="1095,800 1090,791 1100,791" fill="#4B5563"/>
+<rect x="950" y="800" width="290" height="72" rx="6" fill="#DDF3E3" stroke="#2E8B57" stroke-width="1.5"/>
+<text x="966" y="827" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">closed</text>
+<text x="966" y="847" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">Closed without a merge.</text>
+<text x="40" y="904" font-family="'IBM Plex Sans', sans-serif" font-size="11.5" font-weight="400" fill="#6B7280" text-anchor="start">A hand-placed reference for docs/figure.md. STM does not draw this yet.</text>
+</svg>
