@@ -3,6 +3,7 @@ using SplashTheMusical.Diagrams.OpenApi;
 using SplashTheMusical.Levels;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Tests.Generation;
+using SplashTheMusical.Tests.Levels;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.OpenApi;
@@ -20,7 +21,7 @@ public class OpenApiSchemaLevelsTests
 
 		level.Title.Should().Be("Step");
 		level.Note.Should().Be("One step of a plan, with a field of each kind");
-		Describe(level.Rows).Should().Equal([
+		LevelRowText.Describe(level.Rows).Should().Equal([
 			"id type string <uuid> preview Set by the server required readOnly",
 			"title type string preview What the step does required",
 			"state chips planned ready running blocked done type State required refers to State",
@@ -52,11 +53,11 @@ public class OpenApiSchemaLevelsTests
 	[VerifyTest]
 	public void AnEnumSchemaListsItsValuesAndAPrimitiveItsType()
 	{
-		Describe(Focus("cells.yaml", Step + " > state").Rows).Should().Equal(["planned", "ready", "running", "blocked", "done"]);
+		LevelRowText.Describe(Focus("cells.yaml", Step + " > state").Rows).Should().Equal(["planned", "ready", "running", "blocked", "done"]);
 		Focus("cells.yaml", Step + " > state").Filters.Should().BeEmpty();
 		var tree = Tree("openapi: 3.1.0\ncomponents:\n  schemas:\n    Id:\n      type: string\n      format: uuid\n");
 
-		Describe(NotNull(tree.Definition("Id")).Rows).Should().Equal(["value type string <uuid>"]);
+		LevelRowText.Describe(NotNull(tree.Definition("Id")).Rows).Should().Equal(["value type string <uuid>"]);
 	}
 
 	[VerifyTest]
@@ -67,9 +68,9 @@ public class OpenApiSchemaLevelsTests
 
 		checks.Title.Should().Be("Step.checks");
 		checks.CrumbText.Should().Be("checks");
-		Describe(checks.Rows).Should().Equal(["name type string required", "passed type boolean"]);
+		LevelRowText.Describe(checks.Rows).Should().Equal(["name type string required", "passed type boolean"]);
 		meta.Title.Should().Be("Step.meta");
-		Describe(meta.Rows).Should().Equal(["source type string", "additionalProperties type string"]);
+		LevelRowText.Describe(meta.Rows).Should().Equal(["source type string", "additionalProperties type string"]);
 	}
 
 	[VerifyTest]
@@ -78,7 +79,7 @@ public class OpenApiSchemaLevelsTests
 		var tree = Tree("openapi: 3.1.0\ncomponents:\n  schemas:\n    Plans:\n      type: array\n      items:\n        $ref: '#/components/schemas/Plan'\n    Plan:\n      type: object\n");
 		var plans = NotNull(tree.Definition("Plans"));
 
-		Describe(plans.Rows).Should().Equal(["items type Plan refers to Plan"]);
+		LevelRowText.Describe(plans.Rows).Should().Equal(["items type Plan refers to Plan"]);
 		plans.Filters.Should().BeEmpty();
 	}
 
@@ -100,7 +101,7 @@ public class OpenApiSchemaLevelsTests
 	{
 		var level = Focus("composition.yaml", "/shapes > GET > 200 > Shape");
 
-		Describe(level.Rows).Should().Equal([
+		LevelRowText.Describe(level.Rows).Should().Equal([
 			"or key Circle badges kind: circle type Circle refers to Circle",
 			"or key Square badges kind: square type Square refers to Square",
 			"or key Polygon badges kind: Polygon type Polygon refers to Polygon"]);
@@ -113,7 +114,7 @@ public class OpenApiSchemaLevelsTests
 	{
 		var level = Focus("composition.yaml", "/shapes > GET > 200 > Shape > Circle");
 
-		Describe(level.Rows).Should().Equal([
+		LevelRowText.Describe(level.Rows).Should().Equal([
 			"and key ShapeBase type ShapeBase refers to ShapeBase",
 			"radius type number required",
 			"centre type Point refers to Point"]);
@@ -122,7 +123,7 @@ public class OpenApiSchemaLevelsTests
 
 	[VerifyTest]
 	public void TheFieldADiscriminatorNamesIsMarked() =>
-		Describe(Focus("composition.yaml", "/shapes > GET > 200 > Shape > Circle > ShapeBase").Rows).Should().Equal([
+		LevelRowText.Describe(Focus("composition.yaml", "/shapes > GET > 200 > Shape > Circle > ShapeBase").Rows).Should().Equal([
 			"kind badges discriminator type string required",
 			"id type string required readOnly",
 			"label type string nullable"]);
@@ -133,13 +134,13 @@ public class OpenApiSchemaLevelsTests
 		var level = Focus("composition.yaml", "/shapes > POST > body > NewShape");
 		var style = Focus("composition.yaml", "/shapes > POST > body > NewShape > and/or 3");
 
-		Describe(level.Rows).Should().Equal([
+		LevelRowText.Describe(level.Rows).Should().Equal([
 			"and/or key Circle type Circle refers to Circle",
 			"and/or key Square type Square refers to Square",
 			"and/or key and/or 3 type object preview A style for the shape drills",
 			"name type string"]);
 		style.CrumbText.Should().Be("and/or 3");
-		Describe(style.Rows).Should().Equal(["fill type string", "stroke type string"]);
+		LevelRowText.Describe(style.Rows).Should().Equal(["fill type string", "stroke type string"]);
 	}
 
 	[VerifyTest]
@@ -214,53 +215,6 @@ public class OpenApiSchemaLevelsTests
 	}
 
 	private static Level Focus(string name, string focus) => Trail(name, focus).Level;
-
-	private static List<string> Describe(IReadOnlyList<LevelRow> rows) => [.. rows.Select(Describe)];
-
-	private static string Describe(LevelRow row)
-	{
-		var parts = new List<string> { row.Name };
-		if (row.Key is { } key)
-		{
-			parts.Add("key " + key);
-		}
-
-		if (row.Chips.Count > 0)
-		{
-			parts.Add("chips " + string.Join(' ', row.Chips.Select(c => c.Text)));
-		}
-
-		if (row.Badges.Count > 0)
-		{
-			parts.Add("badges " + string.Join(' ', row.Badges.Select(b => b.Text)));
-		}
-
-		if (row.Type is { } type)
-		{
-			parts.Add("type " + type);
-		}
-
-		if (row.Preview is { } preview)
-		{
-			parts.Add("preview " + preview);
-		}
-
-		foreach (var (flag, word) in (ReadOnlySpan<(LevelRowFlags, string)>)[(LevelRowFlags.Required, "required"), (LevelRowFlags.ReadOnly, "readOnly"), (LevelRowFlags.WriteOnly, "writeOnly"), (LevelRowFlags.Nullable, "nullable"), (LevelRowFlags.Deprecated, "deprecated")])
-		{
-			if ((row.Flags & flag) != 0)
-			{
-				parts.Add(word);
-			}
-		}
-
-		parts.Add(row.Kind switch
-		{
-			LevelRowKind.Child => "drills",
-			LevelRowKind.Reference => "refers to " + row.Reference,
-			_ => "",
-		});
-		return string.Join(' ', parts).TrimEnd();
-	}
 
 	private static void CheckFocus(LevelTrail trail, int depth, List<string> problems)
 	{
