@@ -9,7 +9,7 @@ internal static class ZigZagLineFiller
 	{
 		var gap = o.HachureGap < 0 ? o.StrokeWidth * 4 : o.HachureGap;
 		var zo = o.ZigzagOffset < 0 ? gap : o.ZigzagOffset;
-		o = o with { HachureGap = gap + zo };
+		o = new RoughOptions(o) { HachureGap = gap + zo };
 		var lines = RoughFiller.PolygonHachureLines(polygonList, o);
 		return new RoughOpSet(RoughOpSetType.FillSketch, ZigzagLines(lines, zo, o));
 	}

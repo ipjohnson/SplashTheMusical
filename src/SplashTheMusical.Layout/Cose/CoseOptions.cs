@@ -21,7 +21,7 @@ internal enum CoseQuality
 /// The constants layout-base computes when it loads, such as <c>MIN_REPULSION_DIST</c> and
 /// <c>DEFAULT_RADIAL_SEPARATION</c>, keep the values of the default edge length.
 /// </summary>
-internal sealed record CoseOptions
+internal sealed class CoseOptions
 {
 	/// <summary>What mermaid's cose-bilkent layout passes: <c>quality: "proof"</c> and the defaults.</summary>
 	public static CoseOptions Mermaid { get; } = BuildMermaid();

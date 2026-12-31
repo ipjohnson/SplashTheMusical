@@ -86,7 +86,7 @@ internal enum SankeyAlign
 /// The settings of d3-sankey's generator, with its defaults. mermaid sets no <c>nodeSort</c> or <c>linkSort</c>, so the
 /// port has only their default, which sorts by position.
 /// </summary>
-internal sealed record SankeyOptions
+internal sealed class SankeyOptions
 {
 	public double X0 { get; init; }
 

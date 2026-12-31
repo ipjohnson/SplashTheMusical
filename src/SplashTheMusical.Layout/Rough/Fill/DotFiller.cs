@@ -8,7 +8,7 @@ internal static class DotFiller
 {
 	public static RoughOpSet FillPolygons(RoughPoint[][] polygonList, RoughOptions o)
 	{
-		o = o with { HachureAngle = 0 };
+		o = new RoughOptions(o) { HachureAngle = 0 };
 		var lines = RoughFiller.PolygonHachureLines(polygonList, o);
 		return DotsOnLines(lines, o);
 	}

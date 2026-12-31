@@ -5,8 +5,12 @@ using SplashTheMusical.Layout.Paths;
 namespace SplashTheMusical.Layout.Rough.Fill;
 
 /// <summary>A line of a fill, from <see cref="Start"/> to <see cref="End"/>.</summary>
-internal readonly record struct RoughLine(RoughPoint Start, RoughPoint End)
+internal readonly struct RoughLine(RoughPoint start, RoughPoint end)
 {
+	public RoughPoint Start { get; } = start;
+
+	public RoughPoint End { get; } = end;
+
 	/// <summary><c>lineLength</c> in roughjs's <c>geometry.ts</c>.</summary>
 	public double Length => Math.Sqrt(JsMath.Pow(Start.X - End.X, 2) + JsMath.Pow(Start.Y - End.Y, 2));
 }

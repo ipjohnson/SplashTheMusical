@@ -19,12 +19,12 @@ public class DagreRankTests
 
 	[VerifyTest]
 	public void LongestPathPutsSinksOnTheLastRank() =>
-		Ranks(new(Ranker: "longest-path"), ["a", "b", "c", "d"], [Edge("a", "b"), Edge("b", "c"), Edge("a", "d")]).Should().Be("a=0 b=2 c=4 d=4 | | reversed:");
+		Ranks(new(ranker: "longest-path"), ["a", "b", "c", "d"], [Edge("a", "b"), Edge("b", "c"), Edge("a", "d")]).Should().Be("a=0 b=2 c=4 d=4 | | reversed:");
 
 	[VerifyTest]
 	public void PutsALabelHalfwayAlongItsEdge()
 	{
-		var labelled = Edge("a", "b") with { Width = 10, Height = 10, LabelPos = "c" };
+		var labelled = new DagreEdgeInput("a", "b", null, width: 10, height: 10, labelPos: "c");
 
 		Ranks(new(), ["a", "b"], [labelled]).Should().Be("a=0 b=2 | a->b@1 | reversed:");
 	}
@@ -36,7 +36,7 @@ public class DagreRankTests
 	[VerifyTest]
 	public void NestsClusters()
 	{
-		var closing = Edge("q", "z") with { MinLen = 2 };
+		var closing = new DagreEdgeInput("q", "z", null, minLen: 2);
 
 		Ranks(new(), ["O", "I O", "p I", "q O", "z"], [Edge("p", "q"), Edge("z", "p"), closing]).Should().Be("O=0..6 I=1..3 p=2 q=5 z=10 | | reversed: p->z");
 	}
@@ -44,7 +44,7 @@ public class DagreRankTests
 	[VerifyTest]
 	public void DepthFirstSearchReversesTheEdgeThatClosesTheCycle()
 	{
-		var heavy = Edge("b", "a") with { Weight = 5 };
+		var heavy = new DagreEdgeInput("b", "a", null, weight: 5);
 
 		Ranks(new(), ["a", "b"], [Edge("a", "b"), heavy]).Should().Be("a=0 b=2 | | reversed: a->b");
 	}
@@ -52,9 +52,9 @@ public class DagreRankTests
 	[VerifyTest]
 	public void GreedyFeedbackArcSetReversesTheLighterEdge()
 	{
-		var heavy = Edge("b", "a") with { Weight = 5 };
+		var heavy = new DagreEdgeInput("b", "a", null, weight: 5);
 
-		Ranks(new(Acyclicer: "greedy"), ["a", "b"], [Edge("a", "b"), heavy]).Should().Be("a=2 b=0 | | reversed: b->a");
+		Ranks(new(acyclicer: "greedy"), ["a", "b"], [Edge("a", "b"), heavy]).Should().Be("a=2 b=0 | | reversed: b->a");
 	}
 
 	[VerifyTest]

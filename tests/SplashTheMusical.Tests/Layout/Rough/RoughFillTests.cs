@@ -41,7 +41,7 @@ public class RoughFillTests
 		var problems = new List<string>();
 		foreach (var c in Cases())
 		{
-			var options = c.Options with { Unseeded = new Mulberry32(1).Next, NodeMath = true };
+			var options = new RoughOptions(c.Options) { Unseeded = new Mulberry32(1).Next, NodeMath = true };
 			problems.AddRange(Differences(c, c.Draw(options)));
 		}
 
@@ -55,7 +55,7 @@ public class RoughFillTests
 
 		var lines = HachureFill.Lines(square, 2, 0);
 
-		lines.Should().Equal(Enumerable.Range(0, 5).Select(i => new RoughLine(new(0, 2 * i), new(10, 2 * i))));
+		lines.Select(line => (line.Start.X, line.Start.Y, line.End.X, line.End.Y)).Should().Equal(Enumerable.Range(0, 5).Select(i => (0.0, 2.0 * i, 10.0, 2.0 * i)));
 	}
 
 	[VerifyTest]
@@ -76,7 +76,7 @@ public class RoughFillTests
 		var hachure = RoughGenerator.Rectangle(0, 0, 30, 20, new RoughOptions { Seed = 3, Fill = "#f00", FillStyle = "hachure" });
 		var other = RoughGenerator.Rectangle(0, 0, 30, 20, new RoughOptions { Seed = 3, Fill = "#f00", FillStyle = "sketchy" });
 
-		other.Sets[0].Ops.Should().Equal(hachure.Sets[0].Ops);
+		RoughFixture.Values(other.Sets[0].Ops).Should().Equal(RoughFixture.Values(hachure.Sets[0].Ops));
 	}
 
 	[VerifyTest]
@@ -358,7 +358,7 @@ public class RoughFillTests
 		/// <summary>The fill <c>generator.path</c> gives its point sets, from the seed its outline leaves.</summary>
 		private RoughDrawable PathFill(RoughOptions o)
 		{
-			o = o with { Randomizer = new RoughRandom(StartSeed, o.Unseeded) };
+			o = new RoughOptions(o) { Randomizer = new RoughRandom(StartSeed, o.Unseeded) };
 			var sets = Points.Select(p => (IReadOnlyList<RoughPoint>)p).ToList();
 			var fill = o.FillStyle == "solid" ? RoughRenderer.SolidFillPolygon(sets, o) : RoughRenderer.PatternFillPolygons(sets, o);
 			return new RoughDrawable("path", [fill], o);

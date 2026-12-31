@@ -124,9 +124,10 @@ public class CoseReplayTests
 
 		for (var i = 0; i < edges.Length; i++)
 		{
-			if (record.Edges[i] != edges[i])
+			var (expected, actual) = (record.Edges[i], edges[i]);
+			if (expected.Id != actual.Id || expected.Start != actual.Start || expected.End != actual.End)
 			{
-				problems.Add($"{name}: {record.Edges[i]}, STM {edges[i]}");
+				problems.Add($"{name}: edge {expected.Id} from {expected.Start} to {expected.End}, STM {actual.Id} from {actual.Start} to {actual.End}");
 			}
 		}
 

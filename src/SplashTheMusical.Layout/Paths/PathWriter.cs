@@ -4,7 +4,12 @@ using InauguralSwim;
 namespace SplashTheMusical.Layout.Paths;
 
 /// <summary>A point of an edge or a line.</summary>
-internal readonly record struct PathPoint(double X, double Y);
+internal readonly struct PathPoint(double x, double y)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+}
 
 /// <summary>
 /// Writes SVG path commands as d3-path 3.1's <c>Path</c> does. A writer with <c>digits</c> rounds each number to that

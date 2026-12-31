@@ -3,7 +3,14 @@ using InauguralSwim;
 namespace SplashTheMusical.Layout.Fcose;
 
 /// <summary>The singular value decomposition <c>A = U S V^T</c>, with the singular values in falling order.</summary>
-internal sealed record FcoseSvdResult(double[][] U, double[][] V, double[] S);
+internal sealed class FcoseSvdResult(double[][] u, double[][] v, double[] s)
+{
+	public double[][] U { get; } = u;
+
+	public double[][] V { get; } = v;
+
+	public double[] S { get; } = s;
+}
 
 /// <summary>
 /// layout-base 2.0.1's <c>SVD.svd</c>, which adopts JAMA's singular value decomposition through JamaJS, with the

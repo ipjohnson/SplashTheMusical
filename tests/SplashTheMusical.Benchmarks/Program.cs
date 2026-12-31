@@ -205,10 +205,10 @@ static int DagreLayoutOnce(int nodes)
 
 	foreach (var e in g.Edges())
 	{
-		foreach (var (x, y) in g.Edge(e).Points ?? [])
+		foreach (var point in g.Edge(e).Points ?? [])
 		{
-			Add(x);
-			Add(y);
+			Add(point.X);
+			Add(point.Y);
 		}
 	}
 

@@ -2,12 +2,26 @@ namespace SplashTheMusical.Layout.Fcose;
 
 /// <summary>
 /// A node of the cytoscape graph fcose lays out: its id, the id of its compound parent or <c>null</c>, and what
-/// cytoscape's <c>outerWidth()</c> and <c>position()</c> give for it. <paramref name="OuterHeight"/> is
-/// <c>outerHeight()</c>, the width when <c>null</c>, and <paramref name="Padding"/> is <c>parseInt(css('padding'))</c>,
+/// cytoscape's <c>outerWidth()</c> and <c>position()</c> give for it. <see cref="OuterHeight"/> is
+/// <c>outerHeight()</c>, the width when <c>null</c>, and <see cref="Padding"/> is <c>parseInt(css('padding'))</c>,
 /// which a compound node's children keep from its border.
 /// </summary>
-internal sealed record FcoseNode(string Id, string? Parent, double OuterWidth, double X, double Y, double? OuterHeight = null, double Padding = 0)
+internal sealed class FcoseNode(string id, string? parent, double outerWidth, double x, double y, double? outerHeight = null, double padding = 0)
 {
+	public string Id { get; } = id;
+
+	public string? Parent { get; } = parent;
+
+	public double OuterWidth { get; } = outerWidth;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double? OuterHeight { get; } = outerHeight;
+
+	public double Padding { get; } = padding;
+
 	public double Height => OuterHeight ?? OuterWidth;
 }
 
@@ -15,7 +29,16 @@ internal sealed record FcoseNode(string Id, string? Parent, double OuterWidth, d
 /// An edge of the cytoscape graph by the ids of its source and target, with what the layout's <c>idealEdgeLength</c>
 /// and <c>edgeElasticity</c> functions give for it. The defaults are fcose's.
 /// </summary>
-internal readonly record struct FcoseEdge(string Source, string Target, double IdealLength = 50, double Elasticity = 0.45);
+internal readonly struct FcoseEdge(string source, string target, double idealLength = 50, double elasticity = 0.45)
+{
+	public string Source { get; } = source;
+
+	public string Target { get; } = target;
+
+	public double IdealLength { get; } = idealLength;
+
+	public double Elasticity { get; } = elasticity;
+}
 
 /// <summary>An error fcose throws, or a <c>TypeError</c> V8 throws in its code, on a graph it cannot lay out.</summary>
 internal sealed class FcoseException(string message) : Exception(message);

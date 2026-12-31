@@ -202,7 +202,8 @@ internal static class ArchitectureLayoutStep
 		var secondStart = new List<FcoseNode>(nodes.Count);
 		for (var i = 0; i < nodes.Count; i++)
 		{
-			secondStart.Add(nodes[i] with { X = firstRun[i].X, Y = firstRun[i].Y });
+			var node = nodes[i];
+			secondStart.Add(new FcoseNode(node.Id, node.Parent, node.OuterWidth, firstRun[i].X, firstRun[i].Y, node.OuterHeight, node.Padding));
 		}
 
 		var secondRun = Run(new FcoseGraph(secondStart, edges), constraints, options, seed, check);

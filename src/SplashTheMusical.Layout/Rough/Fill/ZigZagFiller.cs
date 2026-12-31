@@ -12,7 +12,7 @@ internal static class ZigZagFiller
 		}
 
 		gap = Math.Max(gap, 0.1);
-		var lines = RoughFiller.PolygonHachureLines(polygonList, o with { HachureGap = gap });
+		var lines = RoughFiller.PolygonHachureLines(polygonList, new RoughOptions(o) { HachureGap = gap });
 		var zigZagAngle = Math.PI / 180 * o.HachureAngle;
 		var zigzagLines = new List<RoughLine>(lines.Count * 2);
 		var dgx = gap * 0.5 * FillMath.Cos(zigZagAngle, o.NodeMath);

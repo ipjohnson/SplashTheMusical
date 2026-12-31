@@ -26,10 +26,32 @@ internal static class LineJumps
 	private const double EndpointEpsilon = 1e-6;
 
 	/// <summary><c>EdgeGeom</c>: an edge's id, its points before the marker offsets, its curve's name and its markers.</summary>
-	public sealed record Edge(string Id, List<PathPoint> Points, string? Curve, string? ArrowTypeStart, string? ArrowTypeEnd);
+	public sealed class Edge(string id, List<PathPoint> points, string? curve, string? arrowTypeStart, string? arrowTypeEnd)
+	{
+		public string Id { get; } = id;
 
-	/// <summary>A crossing the edge <paramref name="JumpEdgeId"/> jumps, on its segment <paramref name="SegIndex"/> at <paramref name="T"/>.</summary>
-	public sealed record Crossing(string JumpEdgeId, string OtherEdgeId, int SegIndex, double T, PathPoint Point);
+		public List<PathPoint> Points { get; } = points;
+
+		public string? Curve { get; } = curve;
+
+		public string? ArrowTypeStart { get; } = arrowTypeStart;
+
+		public string? ArrowTypeEnd { get; } = arrowTypeEnd;
+	}
+
+	/// <summary>A crossing the edge <see cref="JumpEdgeId"/> jumps, on its segment <see cref="SegIndex"/> at <see cref="T"/>.</summary>
+	public sealed class Crossing(string jumpEdgeId, string otherEdgeId, int segIndex, double t, PathPoint point)
+	{
+		public string JumpEdgeId { get; } = jumpEdgeId;
+
+		public string OtherEdgeId { get; } = otherEdgeId;
+
+		public int SegIndex { get; } = segIndex;
+
+		public double T { get; } = t;
+
+		public PathPoint Point { get; } = point;
+	}
 
 	/// <summary><c>curveSupportsLineHops</c>: no curve, or one drawn as its polyline.</summary>
 	public static bool CurveSupportsLineHops(string? curve) =>
@@ -174,7 +196,22 @@ internal static class LineJumps
 		return segIndex + 2 < points.Count && RoundedCorner(a, b, points[segIndex + 2]) is { } leaving && segLength - d < leaving.CutLength;
 	}
 
-	private readonly record struct Corner(double StartX, double StartY, double EndX, double EndY, double CtrlX, double CtrlY, double CutLength);
+	private readonly struct Corner(double startX, double startY, double endX, double endY, double ctrlX, double ctrlY, double cutLength)
+	{
+		public double StartX { get; } = startX;
+
+		public double StartY { get; } = startY;
+
+		public double EndX { get; } = endX;
+
+		public double EndY { get; } = endY;
+
+		public double CtrlX { get; } = ctrlX;
+
+		public double CtrlY { get; } = ctrlY;
+
+		public double CutLength { get; } = cutLength;
+	}
 
 	/// <summary><c>computeRoundedCorner</c>, the corner <c>generateRoundedPath</c> cuts at <paramref name="current"/>, or null for none.</summary>
 	private static Corner? RoundedCorner(PathPoint previous, PathPoint current, PathPoint next)

@@ -63,9 +63,9 @@ public class DagreScratchReplayTests
 		{
 			var edge = g.Edge(e);
 			text.Append(CultureInfo.InvariantCulture, $"edge {g.Name(g.EdgeV(e))} {g.Name(g.EdgeW(e))} {g.EdgeName(e)} {edge.HasPosition} {edge.X:R} {edge.Y:R} {edge.Width:R} {edge.Height:R}");
-			foreach (var (x, y) in edge.Points ?? [])
+			foreach (var point in edge.Points ?? [])
 			{
-				text.Append(CultureInfo.InvariantCulture, $" {x:R},{y:R}");
+				text.Append(CultureInfo.InvariantCulture, $" {point.X:R},{point.Y:R}");
 			}
 
 			text.Append('\n');

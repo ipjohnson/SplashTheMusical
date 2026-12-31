@@ -16,22 +16,62 @@ internal enum MarkerThemeValue
 /// <see cref="Theme"/> names a theme variable, the renderer writes that variable, and <see cref="Value"/> is what mermaid
 /// writes when the theme lacks it.
 /// </summary>
-internal readonly record struct MarkerAttribute(string Name, string Value, MarkerThemeValue Theme = MarkerThemeValue.None, bool IsStyle = false);
+internal readonly struct MarkerAttribute(string name, string value, MarkerThemeValue theme = MarkerThemeValue.None, bool isStyle = false)
+{
+	public string Name { get; } = name;
+
+	public string Value { get; } = value;
+
+	public MarkerThemeValue Theme { get; } = theme;
+
+	public bool IsStyle { get; } = isStyle;
+}
 
 /// <summary>An element inside a marker.</summary>
-internal sealed record MarkerElement(string Tag, ImmutableArray<MarkerAttribute> Attributes, ImmutableArray<MarkerElement> Children);
+internal sealed class MarkerElement(string tag, ImmutableArray<MarkerAttribute> attributes, ImmutableArray<MarkerElement> children)
+{
+	public string Tag { get; } = tag;
+
+	public ImmutableArray<MarkerAttribute> Attributes { get; } = attributes;
+
+	public ImmutableArray<MarkerElement> Children { get; } = children;
+}
 
 /// <summary>
 /// A <c>marker</c> element. Its id is <c>{diagramId}_{diagramType}-{Name}</c>, and its class, when it has one, is
 /// <see cref="Class"/> and the diagram type. <see cref="InDefs"/> says whether mermaid wraps it in its own <c>defs</c>.
 /// </summary>
-internal sealed record MarkerDefinition(string Name, string? Class, bool InDefs, ImmutableArray<MarkerAttribute> Attributes, ImmutableArray<MarkerElement> Children);
+internal sealed class MarkerDefinition(string name, string? @class, bool inDefs, ImmutableArray<MarkerAttribute> attributes,
+	ImmutableArray<MarkerElement> children)
+{
+	public string Name { get; } = name;
+
+	public string? Class { get; } = @class;
+
+	public bool InDefs { get; } = inDefs;
+
+	public ImmutableArray<MarkerAttribute> Attributes { get; } = attributes;
+
+	public ImmutableArray<MarkerElement> Children { get; } = children;
+}
 
 /// <summary>The markers one function of mermaid's <c>markers</c> table inserts, named as in the table.</summary>
-internal sealed record MarkerSet(string Name, ImmutableArray<MarkerDefinition> Markers);
+internal sealed class MarkerSet(string name, ImmutableArray<MarkerDefinition> markers)
+{
+	public string Name { get; } = name;
+
+	public ImmutableArray<MarkerDefinition> Markers { get; } = markers;
+}
 
 /// <summary>An arrow type's marker in <c>arrowTypesMap</c>, and whether a stroke colour fills it.</summary>
-internal readonly record struct ArrowMarker(string ArrowType, string MarkerType, bool Fill);
+internal readonly struct ArrowMarker(string arrowType, string markerType, bool fill)
+{
+	public string ArrowType { get; } = arrowType;
+
+	public string MarkerType { get; } = markerType;
+
+	public bool Fill { get; } = fill;
+}
 
 internal enum MarkerEnd
 {
@@ -324,7 +364,7 @@ internal static class EdgeMarkers
 
 	private static MarkerAttribute A(string name, string value) => new(name, value);
 
-	private static MarkerAttribute S(string name, string value) => new(name, value, IsStyle: true);
+	private static MarkerAttribute S(string name, string value) => new(name, value, isStyle: true);
 
 	// A neo marker's theme variable. Mermaid writes `${variable}`, so a theme without it gives "undefined", except
 	// mainBkg, which falls back to white.

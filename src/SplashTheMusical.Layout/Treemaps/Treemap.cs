@@ -7,8 +7,19 @@ namespace SplashTheMusical.Layout.Treemaps;
 /// The padding d3-hierarchy's treemap gives each node with children. d3 asks its padding functions only about such
 /// nodes, so constants give what mermaid's functions give.
 /// </summary>
-/// <param name="Inner">The gap between siblings, <c>paddingInner</c>.</param>
-internal readonly record struct TreemapPadding(double Inner, double Top, double Right, double Bottom, double Left);
+internal readonly struct TreemapPadding(double inner, double top, double right, double bottom, double left)
+{
+	/// <summary>The gap between siblings, <c>paddingInner</c>.</summary>
+	public double Inner { get; } = inner;
+
+	public double Top { get; } = top;
+
+	public double Right { get; } = right;
+
+	public double Bottom { get; } = bottom;
+
+	public double Left { get; } = left;
+}
 
 /// <summary>
 /// d3-hierarchy 3.1.3's <c>node.sum</c>, <c>node.sort</c>, <c>node.descendants</c>, <c>node.leaves</c> and

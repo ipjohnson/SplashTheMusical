@@ -23,7 +23,7 @@ internal sealed class MockupSketch(HandDrawn handDrawn) : IMockupSketch
 
 	public IReadOnlyList<string> Line(double x1, double y1, double x2, double y2) => Paths(RoughGenerator.Line(x1, y1, x2, y2, Options()));
 
-	private RoughOptions Options() => handDrawn.Defaults() with { Roughness = Roughness };
+	private RoughOptions Options() => new(handDrawn.Defaults()) { Roughness = Roughness };
 
 	private string Format(MockupOutline outline)
 	{

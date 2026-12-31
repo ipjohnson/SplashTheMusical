@@ -42,8 +42,8 @@ internal static class RoughGenerator
 		{
 			if (Solid(o))
 			{
-				var solid = RoughRenderer.EllipseWithParams(x, y, o, ellipseParams) with { Type = RoughOpSetType.FillPath };
-				paths.Add(solid);
+				var solid = RoughRenderer.EllipseWithParams(x, y, o, ellipseParams);
+				paths.Add(new RoughOpSet(RoughOpSetType.FillPath, solid.Ops));
 			}
 			else
 			{
@@ -54,8 +54,11 @@ internal static class RoughGenerator
 		return Outlined("ellipse", paths, outline, o);
 	}
 
-	public static RoughDrawable Circle(double x, double y, double diameter, RoughOptions o) =>
-		Ellipse(x, y, diameter, diameter, o) with { Shape = "circle" };
+	public static RoughDrawable Circle(double x, double y, double diameter, RoughOptions o)
+	{
+		var ellipse = Ellipse(x, y, diameter, diameter, o);
+		return new RoughDrawable("circle", ellipse.Sets, ellipse.Options);
+	}
 
 	public static RoughDrawable LinearPath(IReadOnlyList<RoughPoint> points, RoughOptions o) =>
 		new("linearPath", [RoughRenderer.LinearPath(points, false, o)], o);
@@ -81,8 +84,9 @@ internal static class RoughGenerator
 		{
 			if (Solid(o))
 			{
-				var fillOptions = o with { DisableMultiStroke = true };
-				paths.Add(RoughRenderer.Arc(x, y, width, height, start, stop, true, false, fillOptions) with { Type = RoughOpSetType.FillPath });
+				var fillOptions = new RoughOptions(o) { DisableMultiStroke = true };
+				var solid = RoughRenderer.Arc(x, y, width, height, start, stop, true, false, fillOptions);
+				paths.Add(new RoughOpSet(RoughOpSetType.FillPath, solid.Ops));
 			}
 			else
 			{
@@ -111,7 +115,7 @@ internal static class RoughGenerator
 				throw new NotSupportedException($"roughjs's '{o.FillStyle}' fill of a curve fills points-on-curve's points, which are not ported.");
 			}
 
-			var fillShape = RoughRenderer.Curves(pointsList, o with
+			var fillShape = RoughRenderer.Curves(pointsList, new RoughOptions(o)
 			{
 				DisableMultiStroke = true,
 				Roughness = o.Roughness != 0 ? o.Roughness + o.FillShapeRoughnessGain : 0,
@@ -155,7 +159,7 @@ internal static class RoughGenerator
 			}
 			else if (!flattened || sets.Count == 1)
 			{
-				var fillShape = RoughRenderer.SvgPath(normalized, o with
+				var fillShape = RoughRenderer.SvgPath(normalized, new RoughOptions(o)
 				{
 					DisableMultiStroke = true,
 					Roughness = o.Roughness != 0 && !double.IsNaN(o.Roughness) ? o.Roughness + o.FillShapeRoughnessGain : 0,

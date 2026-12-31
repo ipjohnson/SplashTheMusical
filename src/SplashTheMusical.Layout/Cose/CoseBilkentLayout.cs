@@ -1,29 +1,65 @@
 namespace SplashTheMusical.Layout.Cose;
 
 /// <summary>A node of mermaid's layout data as its cose-bilkent layout reads it: the id, the measured size and the start.</summary>
-/// <param name="X">The node's <c>x</c>, or <c>null</c> where mermaid leaves it undefined and cytoscape starts at 0.</param>
-internal readonly record struct CoseLayoutNode(string Id, double Width, double Height, double? X = null, double? Y = null);
+internal readonly struct CoseLayoutNode(string id, double width, double height, double? x = null, double? y = null)
+{
+	public string Id { get; } = id;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	/// <summary>The node's <c>x</c>, or <c>null</c> where mermaid leaves it undefined and cytoscape starts at 0.</summary>
+	public double? X { get; } = x;
+
+	public double? Y { get; } = y;
+}
 
 /// <summary>An edge of mermaid's layout data: its id and the ids of its <c>start</c> and <c>end</c> nodes.</summary>
-internal readonly record struct CoseLayoutEdge(string Id, string Start, string End);
+internal readonly struct CoseLayoutEdge(string id, string start, string end)
+{
+	public string Id { get; } = id;
+
+	public string Start { get; } = start;
+
+	public string End { get; } = end;
+}
 
 /// <summary>A node's centre once the layout ends, as <c>extractPositionedNodes</c> reads it.</summary>
-internal readonly record struct CosePositionedNode(string Id, double X, double Y);
+internal readonly struct CosePositionedNode(string id, double x, double y)
+{
+	public string Id { get; } = id;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+}
 
 /// <summary>
 /// An edge's start, middle and end points, as <c>extractPositionedEdges</c> reads them from cytoscape's
 /// <c>rscratch</c>.
 /// </summary>
-internal readonly record struct CosePositionedEdge(
-	string Id,
-	string Source,
-	string Target,
-	double StartX,
-	double StartY,
-	double MidX,
-	double MidY,
-	double EndX,
-	double EndY);
+internal readonly struct CosePositionedEdge(string id, string source, string target, double startX, double startY, double midX,
+	double midY, double endX, double endY)
+{
+	public string Id { get; } = id;
+
+	public string Source { get; } = source;
+
+	public string Target { get; } = target;
+
+	public double StartX { get; } = startX;
+
+	public double StartY { get; } = startY;
+
+	public double MidX { get; } = midX;
+
+	public double MidY { get; } = midY;
+
+	public double EndX { get; } = endX;
+
+	public double EndY { get; } = endY;
+}
 
 /// <summary>
 /// mermaid 12.3.0's <c>executeCoseBilkentLayout</c> in <c>rendering-util/layout-algorithms/cose-bilkent</c>:

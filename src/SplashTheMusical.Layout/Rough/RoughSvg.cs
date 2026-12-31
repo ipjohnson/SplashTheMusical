@@ -7,27 +7,43 @@ namespace SplashTheMusical.Layout.Rough;
 /// The attributes of one <c>path</c> of <c>RoughSVG.draw</c>, as strings in the order roughjs sets them. A null value is
 /// an attribute roughjs does not set.
 /// </summary>
-internal sealed record RoughSvgPath(
-	string D,
-	string Stroke,
-	string StrokeWidth,
-	string Fill,
-	string? FillRule,
-	string? StrokeDashArray,
-	string? StrokeDashOffset);
+internal sealed class RoughSvgPath(string d, string stroke, string strokeWidth, string fill, string? fillRule, string? strokeDashArray,
+	string? strokeDashOffset)
+{
+	public string D { get; } = d;
+
+	public string Stroke { get; } = stroke;
+
+	public string StrokeWidth { get; } = strokeWidth;
+
+	public string Fill { get; } = fill;
+
+	public string? FillRule { get; } = fillRule;
+
+	public string? StrokeDashArray { get; } = strokeDashArray;
+
+	public string? StrokeDashOffset { get; } = strokeDashOffset;
+}
 
 /// <summary>
 /// The stroke, stroke width, fill, fill rule, dash array and dash offset roughjs sets on one path. A null
 /// <see cref="FillRule"/> or <see cref="DashArray"/> is an attribute roughjs does not set.
 /// </summary>
-internal readonly record struct RoughPathPaint(
-	string Stroke,
-	double StrokeWidth,
-	string Fill,
-	string? FillRule,
-	IReadOnlyList<double>? DashArray,
-	double DashOffset)
+internal readonly struct RoughPathPaint(string stroke, double strokeWidth, string fill, string? fillRule, IReadOnlyList<double>? dashArray,
+	double dashOffset)
 {
+	public string Stroke { get; } = stroke;
+
+	public double StrokeWidth { get; } = strokeWidth;
+
+	public string Fill { get; } = fill;
+
+	public string? FillRule { get; } = fillRule;
+
+	public IReadOnlyList<double>? DashArray { get; } = dashArray;
+
+	public double DashOffset { get; } = dashOffset;
+
 	/// <summary>roughjs sets the offset only when it is truthy, which 0 and NaN are not.</summary>
 	public bool HasDashOffset => DashOffset != 0 && !double.IsNaN(DashOffset);
 }

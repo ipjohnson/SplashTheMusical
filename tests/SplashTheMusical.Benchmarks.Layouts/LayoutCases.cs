@@ -42,8 +42,8 @@ internal static class LayoutCases
 
 		if (name.StartsWith("nodes-", StringComparison.Ordinal))
 		{
-			var input = DagreGraphs.Flowchart(Size(name)) with { Edges = [] };
-			return new LayoutCase(name, [input]);
+			var input = DagreGraphs.Flowchart(Size(name));
+			return new LayoutCase(name, [new DagreInput(input.Options, input.Nodes, [])]);
 		}
 
 		var corpusCase = CorpusCase(name);

@@ -4,13 +4,30 @@ using SplashTheMusical.Layout.Dagre;
 namespace SplashTheMusical.Layout.Venn;
 
 /// <summary>An area of a venn diagram: one set, or the overlap of several, and its size.</summary>
-internal sealed record VennArea(IReadOnlyList<string> Sets, double Size);
+internal sealed class VennArea(IReadOnlyList<string> sets, double size)
+{
+	public IReadOnlyList<string> Sets { get; } = sets;
+
+	public double Size { get; } = size;
+}
 
 /// <summary>Where an area's label goes. venn.js marks a centre it could not place inside the area as disjoint.</summary>
-internal readonly record struct VennTextCentre(double X, double Y, bool Disjoint);
+internal readonly struct VennTextCentre(double x, double y, bool disjoint)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public bool Disjoint { get; } = disjoint;
+}
 
 /// <summary>The circles of a venn layout by set id, and the text centres by the area's sets joined with commas.</summary>
-internal sealed record VennSolution(JsObject<VennCircleState> Circles, JsObject<VennTextCentre> TextCentres);
+internal sealed class VennSolution(JsObject<VennCircleState> circles, JsObject<VennTextCentre> textCentres)
+{
+	public JsObject<VennCircleState> Circles { get; } = circles;
+
+	public JsObject<VennTextCentre> TextCentres { get; } = textCentres;
+}
 
 /// <summary>An error venn.js throws, or a <c>TypeError</c> V8 throws in its code, on areas it cannot lay out.</summary>
 internal sealed class VennException(string message) : Exception(message);
@@ -359,9 +376,21 @@ internal static class VennLayout
 		return circles;
 	}
 
-	private readonly record struct Overlap(string Set, double Size, double Weight);
+	private readonly struct Overlap(string set, double size, double weight)
+	{
+		public string Set { get; } = set;
 
-	private readonly record struct SetOverlap(string Set, double Size);
+		public double Size { get; } = size;
+
+		public double Weight { get; } = weight;
+	}
+
+	private readonly struct SetOverlap(string set, double size)
+	{
+		public string Set { get; } = set;
+
+		public double Size { get; } = size;
+	}
 
 	/// <summary>
 	/// <c>greedyLayout</c>: places the most overlapped set at the origin, then each next set at the candidate point
@@ -669,7 +698,16 @@ internal static class VennLayout
 		public double Size;
 	}
 
-	private readonly record struct Bounds(double XMin, double XMax, double YMin, double YMax);
+	private readonly struct Bounds(double xMin, double xMax, double yMin, double yMax)
+	{
+		public double XMin { get; } = xMin;
+
+		public double XMax { get; } = xMax;
+
+		public double YMin { get; } = yMin;
+
+		public double YMax { get; } = yMax;
+	}
 
 	private static Bounds GetBoundingBox(IReadOnlyList<VennCircleState> circles)
 	{

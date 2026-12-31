@@ -21,10 +21,24 @@ internal sealed class FcoseLayoutOptions
 /// A relative placement constraint: <see cref="First"/> left of <see cref="Second"/> by <see cref="Gap"/> between
 /// their centres when <see cref="Horizontal"/>, else above it. A NaN gap is fcose's missing gap.
 /// </summary>
-internal readonly record struct FcoseRelativeConstraint(bool Horizontal, string First, string Second, double Gap);
+internal readonly struct FcoseRelativeConstraint(bool horizontal, string first, string second, double gap)
+{
+	public bool Horizontal { get; } = horizontal;
+
+	public string First { get; } = first;
+
+	public string Second { get; } = second;
+
+	public double Gap { get; init; } = gap;
+}
 
 /// <summary>The centre of a node after <see cref="FcoseLayout.Run"/>.</summary>
-internal readonly record struct FcoseCenter(double X, double Y);
+internal readonly struct FcoseCenter(double x, double y)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+}
 
 /// <summary>
 /// The constraints mermaid's renderer gives fcose: the node ids of each vertical and horizontal alignment, and the
@@ -602,7 +616,16 @@ internal sealed partial class FcoseLayout
 		return distanceX <= _repulsionRange && distanceY <= _repulsionRange;
 	}
 
-	private readonly record struct Candidate(double Column, double Row, int Order, CoseNode Node);
+	private readonly struct Candidate(double column, double row, int order, CoseNode node)
+	{
+		public double Column { get; } = column;
+
+		public double Row { get; } = row;
+
+		public int Order { get; } = order;
+
+		public CoseNode Node { get; } = node;
+	}
 
 	private sealed class CandidateOrder : IComparer<Candidate>
 	{

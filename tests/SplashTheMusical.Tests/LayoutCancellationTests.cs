@@ -245,9 +245,9 @@ public class LayoutCancellationTests
 
 		foreach (var e in g.Edges())
 		{
-			foreach (var (x, y) in g.Edge(e).Points ?? [])
+			foreach (var point in g.Edge(e).Points ?? [])
 			{
-				text.Append(x).Append(',').Append(y).Append(' ');
+				text.Append(point.X).Append(',').Append(point.Y).Append(' ');
 			}
 
 			text.Append('\n');

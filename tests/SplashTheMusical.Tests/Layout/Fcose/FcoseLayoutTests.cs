@@ -152,7 +152,7 @@ public class FcoseLayoutTests
 		var options = new FcoseLayoutOptions();
 		var withMissing = FcoseLayout.Run(graph, missing, options, () => 0.5, 0, 0);
 		var withGiven = FcoseLayout.Run(graph, given, options, () => 0.5, 0, 0);
-		withMissing.Should().Equal(withGiven);
+		withMissing.Select(center => (center.X, center.Y)).Should().Equal(withGiven.Select(center => (center.X, center.Y)));
 		(withMissing[1].X - withMissing[0].X).Should().BeGreaterThanOrEqualTo(129);
 	}
 
@@ -160,7 +160,7 @@ public class FcoseLayoutTests
 
 	private static (FcoseCenter[]? Positions, Exception? Thrown, int Calls) LayOut(Case c, Dictionary<string, (double X, double Y)> start, Run run, LayoutCheck check)
 	{
-		var nodes = c.Nodes.Select(n => n with { X = start[n.Id].X, Y = start[n.Id].Y }).ToList();
+		var nodes = c.Nodes.Select(n => new FcoseNode(n.Id, n.Parent, n.OuterWidth, start[n.Id].X, start[n.Id].Y, n.OuterHeight, n.Padding)).ToList();
 		var seeded = FcoseSpectral.MermaidRandom(c.Seed)!;
 		var calls = 0;
 		var options = new FcoseLayoutOptions { Randomize = c.Randomize, NodeSeparation = c.NodeSeparation, NumIter = c.NumIter };
@@ -206,10 +206,10 @@ public class FcoseLayoutTests
 				continue;
 			}
 
-			var (x, y) = actual.Positions![i];
-			if (!Close(expected.X, x) || !Close(expected.Y, y))
+			var center = actual.Positions![i];
+			if (!Close(expected.X, center.X) || !Close(expected.Y, center.Y))
 			{
-				problems.Add($"{name}: {c.Nodes[i].Id} is at {expected.X}, {expected.Y} in fcose and at {x}, {y} in the port");
+				problems.Add($"{name}: {c.Nodes[i].Id} is at {expected.X}, {expected.Y} in fcose and at {center.X}, {center.Y} in the port");
 			}
 		}
 

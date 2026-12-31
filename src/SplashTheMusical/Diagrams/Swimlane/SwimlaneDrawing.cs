@@ -235,7 +235,7 @@ internal static class SwimlaneDrawing
 		var geometries = new List<LineJumps.Edge>(edges.Count);
 		foreach (var (_, geometry) in edges)
 		{
-			geometries.Add(geometry with { Points = firstPoints[geometry.Id] });
+			geometries.Add(new LineJumps.Edge(geometry.Id, firstPoints[geometry.Id], geometry.Curve, geometry.ArrowTypeStart, geometry.ArrowTypeEnd));
 		}
 
 		foreach (var (id, data) in LineJumps.Apply(geometries, JumpRadius, gap))

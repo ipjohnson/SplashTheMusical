@@ -35,7 +35,14 @@ internal sealed class FcoseSpectralOptions
 /// The spectral layout's positions: the ids of fcose's <c>nodeIndexes</c> in its order, the nodes that are not
 /// compound parents and then its dummy nodes, with the x and y of each.
 /// </summary>
-internal sealed record FcoseSpectralResult(IReadOnlyList<string> Ids, double[] X, double[] Y);
+internal sealed class FcoseSpectralResult(IReadOnlyList<string> ids, double[] x, double[] y)
+{
+	public IReadOnlyList<string> Ids { get; } = ids;
+
+	public double[] X { get; } = x;
+
+	public double[] Y { get; } = y;
+}
 
 /// <summary>
 /// <c>spectralLayout</c> of cytoscape-fcose 2.2.0, the start fcose gives cose when <c>randomize</c> is true, on the whole
