@@ -51,7 +51,12 @@ internal ref struct IshikawaParser
 		_cursor = new SourceCursor(text);
 	}
 
-	private readonly record struct OpenNode(IshikawaNode Node, int Level);
+	private readonly struct OpenNode(IshikawaNode node, int level)
+	{
+		public IshikawaNode Node { get; } = node;
+
+		public int Level { get; } = level;
+	}
 
 	public static IshikawaDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{

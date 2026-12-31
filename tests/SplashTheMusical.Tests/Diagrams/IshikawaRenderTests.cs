@@ -22,6 +22,9 @@ public class IshikawaRenderTests
 		"ishikawa-beta\n  Server Outage\n  Hardware\n      Disk\n          Bad sectors\n          Full capacity\n      Memory\n"
 		+ "          Leak detected\n  Software\n      Bug\n          Race condition\n";
 
+	/// <summary>The x and y of the start and of the end of <paramref name="line"/>.</summary>
+	private static (double, double, double, double) Ends(IshikawaLine line) => (line.X1, line.Y1, line.X2, line.Y2);
+
 	[VerifyTest]
 	public void TheBranchesLeaveTheSpineAt82DegreesAndTheBonesSplitTheirLength()
 	{
@@ -29,10 +32,10 @@ public class IshikawaRenderTests
 		var drawing = Layout(TwoCauses).Drawing!;
 		var upper = drawing.Pairs[0].Branches[0];
 		var lower = drawing.Pairs[0].Branches[1];
-		upper.Line.Should().Be(new IshikawaLine(-20, 250, -54.79327524001642, 2.432982814607442));
-		lower.Line.Should().Be(new IshikawaLine(-20, 250, -54.79327524001642, 497.56701718539256));
-		upper.Bones[0].Line.Should().Be(new IshikawaLine(-37.39663762000821, 126.21649140730372, -67.3966376200082, 126.21649140730372));
-		lower.Bones[0].Line.Should().Be(new IshikawaLine(-37.396637620008214, 373.7835085926963, -67.39663762000822, 373.7835085926963));
+		Ends(upper.Line).Should().Be((-20, 250, -54.79327524001642, 2.432982814607442));
+		Ends(lower.Line).Should().Be((-20, 250, -54.79327524001642, 497.56701718539256));
+		Ends(upper.Bones[0].Line).Should().Be((-37.39663762000821, 126.21649140730372, -67.3966376200082, 126.21649140730372));
+		Ends(lower.Bones[0].Line).Should().Be((-37.396637620008214, 373.7835085926963, -67.39663762000822, 373.7835085926963));
 		(upper.Label.X, upper.Label.Y).Should().Be((-54.79327524001642, -8.567017185392558));
 		Near(upper.LabelBox.X, -103.69171142578125).Should().BeTrue();
 		Near(upper.LabelBox.Y, -20.3482666015625).Should().BeTrue();
@@ -54,7 +57,7 @@ public class IshikawaRenderTests
 			"ishikawa-label up: -91.51900612382124 180.30927343900532 -99.8031192762061 121.36474553772138",
 			"ishikawa-label up: -68.18567279048791 180.30927343900532 -84.75389909525764 62.42021763643743"));
 		var software = drawing.Pairs[0].Branches[1].Bones;
-		software[1].Line.Should().Be(new IshikawaLine(-59.12729052190788, 404.2984794638843, -65.75458104381578, 451.4541017849115));
+		Ends(software[1].Line).Should().Be((-59.12729052190788, 404.2984794638843, -65.75458104381578, 451.4541017849115));
 		software[1].Label.ClassName.Should().Be("ishikawa-label down");
 		software[1].Label.Baseline.Should().Be("hanging");
 		hardware[1].Label.Baseline.Should().BeNull();
@@ -98,7 +101,7 @@ public class IshikawaRenderTests
 	{
 		// corpus/ishikawa/e2e-ishikawa-pr-check-5-should-render-with-no-children-root-only: the viewBox is -20 194 114.419 112.
 		var layout = Layout("ishikawa-beta\n  Problem\n");
-		layout.Drawing!.Spine.Should().Be(new IshikawaLine(0, 250, 0, 250));
+		Ends(layout.Drawing!.Spine).Should().Be((0, 250, 0, 250));
 		layout.Drawing.Pairs.Should().BeEmpty();
 		var box = layout.ViewBox!.Value;
 		(box.X, box.Y, box.Height).Should().Be((-20, 194, 112));

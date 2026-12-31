@@ -46,13 +46,23 @@ public sealed class XyChartLayout : DiagramLayout
 /// A <c>DrawableElem</c>: the classes of the nested groups it goes in, and its rects, texts or paths. The data labels
 /// are the texts the renderer adds to a group of rects when <c>showDataLabel</c> is set.
 /// </summary>
-internal sealed record XyChartShape(
-	IReadOnlyList<string> Groups,
-	IReadOnlyList<XyChartRect> Rects,
-	IReadOnlyList<XyChartText> Texts,
-	IReadOnlyList<XyChartPath> Paths,
-	IReadOnlyList<XyChartDataLabel> DataLabels)
+internal sealed class XyChartShape(
+	IReadOnlyList<string> groups,
+	IReadOnlyList<XyChartRect> rects,
+	IReadOnlyList<XyChartText> texts,
+	IReadOnlyList<XyChartPath> paths,
+	IReadOnlyList<XyChartDataLabel> dataLabels)
 {
+	public IReadOnlyList<string> Groups { get; } = groups;
+
+	public IReadOnlyList<XyChartRect> Rects { get; } = rects;
+
+	public IReadOnlyList<XyChartText> Texts { get; } = texts;
+
+	public IReadOnlyList<XyChartPath> Paths { get; } = paths;
+
+	public IReadOnlyList<XyChartDataLabel> DataLabels { get; } = dataLabels;
+
 	public static XyChartShape OfRects(IReadOnlyList<string> groups, IReadOnlyList<XyChartRect> rects) => new(groups, rects, [], [], []);
 
 	public static XyChartShape OfTexts(IReadOnlyList<string> groups, IReadOnlyList<XyChartText> texts) => new(groups, [], texts, [], []);
@@ -66,19 +76,54 @@ internal sealed record XyChartShape(
 	/// labels. Empty for a shape that is no plot.
 	/// </summary>
 	public IReadOnlyList<string> Owners { get; init; } = [];
+
+	public XyChartShape WithDataLabels(IReadOnlyList<XyChartDataLabel> dataLabels) => new(Groups, Rects, Texts, Paths, dataLabels) { Owners = Owners };
+
+	public XyChartShape WithOwners(IReadOnlyList<string> owners) => new(Groups, Rects, Texts, Paths, DataLabels) { Owners = owners };
 }
 
 /// <summary>A <c>RectElem</c>.</summary>
-internal sealed record XyChartRect(double X, double Y, double Width, double Height, string? Fill, string? Stroke, double StrokeWidth);
+internal sealed class XyChartRect(double x, double y, double width, double height, string? fill, string? stroke, double strokeWidth)
+{
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public string? Fill { get; } = fill;
+
+	public string? Stroke { get; } = stroke;
+
+	public double StrokeWidth { get; } = strokeWidth;
+}
 
 /// <summary>
 /// A <c>TextElem</c>: <see cref="Text"/> is the db's, with mermaid.js's entity placeholders, as the builder measures
 /// it. <see cref="Shown"/> is what the SVG shows.
 /// </summary>
-/// <param name="VerticalPos"><c>top</c> or <c>middle</c>, which the renderer draws as <c>dominant-baseline</c> <c>text-before-edge</c> or <c>middle</c>.</param>
-/// <param name="HorizontalPos"><c>left</c>, <c>center</c> or <c>right</c>, which the renderer draws as <c>text-anchor</c> <c>start</c>, <c>middle</c> or <c>end</c>.</param>
-internal sealed record XyChartText(string Text, double X, double Y, string? Fill, double FontSize, double Rotation, string VerticalPos, string HorizontalPos)
+internal sealed class XyChartText(string text, double x, double y, string? fill, double fontSize, double rotation, string verticalPos, string horizontalPos)
 {
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public string? Fill { get; } = fill;
+
+	public double FontSize { get; } = fontSize;
+
+	public double Rotation { get; } = rotation;
+
+	/// <summary><c>top</c> or <c>middle</c>, which the renderer draws as <c>dominant-baseline</c> <c>text-before-edge</c> or <c>middle</c>.</summary>
+	public string VerticalPos { get; } = verticalPos;
+
+	/// <summary><c>left</c>, <c>center</c> or <c>right</c>, which the renderer draws as <c>text-anchor</c> <c>start</c>, <c>middle</c> or <c>end</c>.</summary>
+	public string HorizontalPos { get; } = horizontalPos;
+
 	public string Shown => XyChartText.ShownOf(Text);
 
 	/// <summary>
@@ -89,28 +134,78 @@ internal sealed record XyChartText(string Text, double X, double Y, string? Fill
 }
 
 /// <summary>A <c>PathElem</c>, with the points of its path for the boxes: two for a line, the defined points of a plot.</summary>
-internal sealed record XyChartPath(string D, string? Fill, string? Stroke, double StrokeWidth, IReadOnlyList<PathPoint> Points);
+internal sealed class XyChartPath(string d, string? fill, string? stroke, double strokeWidth, IReadOnlyList<PathPoint> points)
+{
+	public string D { get; } = d;
+
+	public string? Fill { get; } = fill;
+
+	public string? Stroke { get; } = stroke;
+
+	public double StrokeWidth { get; } = strokeWidth;
+
+	public IReadOnlyList<PathPoint> Points { get; } = points;
+}
 
 /// <summary>A value text the renderer writes over a bar: <c>font-size</c> is in pixels.</summary>
-/// <param name="Anchor">The <c>text-anchor</c>.</param>
-/// <param name="Baseline">The <c>dominant-baseline</c>.</param>
-internal sealed record XyChartDataLabel(string Text, double X, double Y, string Anchor, string Baseline, string? Fill, double FontSize);
+internal sealed class XyChartDataLabel(string text, double x, double y, string anchor, string baseline, string? fill, double fontSize)
+{
+	public string Text { get; } = text;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	/// <summary>The <c>text-anchor</c>.</summary>
+	public string Anchor { get; } = anchor;
+
+	/// <summary>The <c>dominant-baseline</c>.</summary>
+	public string Baseline { get; } = baseline;
+
+	public string? Fill { get; } = fill;
+
+	public double FontSize { get; } = fontSize;
+}
 
 /// <summary>The resolved <c>XYChartAxisConfig</c>.</summary>
-internal sealed record XyChartAxisSettings(
-	bool ShowLabel,
-	double LabelFontSize,
-	double LabelPadding,
-	bool ShowTitle,
-	double TitleFontSize,
-	double TitlePadding,
-	bool ShowTick,
-	double TickLength,
-	double TickWidth,
-	bool ShowAxisLine,
-	double AxisLineWidth,
-	double LabelRotation)
+internal sealed class XyChartAxisSettings(
+	bool showLabel,
+	double labelFontSize,
+	double labelPadding,
+	bool showTitle,
+	double titleFontSize,
+	double titlePadding,
+	bool showTick,
+	double tickLength,
+	double tickWidth,
+	bool showAxisLine,
+	double axisLineWidth,
+	double labelRotation)
 {
+	public bool ShowLabel { get; } = showLabel;
+
+	public double LabelFontSize { get; } = labelFontSize;
+
+	public double LabelPadding { get; } = labelPadding;
+
+	public bool ShowTitle { get; } = showTitle;
+
+	public double TitleFontSize { get; } = titleFontSize;
+
+	public double TitlePadding { get; } = titlePadding;
+
+	public bool ShowTick { get; } = showTick;
+
+	public double TickLength { get; } = tickLength;
+
+	public double TickWidth { get; } = tickWidth;
+
+	public bool ShowAxisLine { get; } = showAxisLine;
+
+	public double AxisLineWidth { get; } = axisLineWidth;
+
+	public double LabelRotation { get; } = labelRotation;
+
 	public static XyChartAxisSettings From(XYChartAxisConfig c) =>
 		new(
 			c.ShowLabel ?? true,
@@ -128,7 +223,16 @@ internal sealed record XyChartAxisSettings(
 }
 
 /// <summary>The colours of an axis: <c>AxisThemeConfig</c>.</summary>
-internal sealed record XyChartAxisTheme(string? TitleColor, string? LabelColor, string? TickColor, string? AxisLineColor);
+internal sealed class XyChartAxisTheme(string? titleColor, string? labelColor, string? tickColor, string? axisLineColor)
+{
+	public string? TitleColor { get; } = titleColor;
+
+	public string? LabelColor { get; } = labelColor;
+
+	public string? TickColor { get; } = tickColor;
+
+	public string? AxisLineColor { get; } = axisLineColor;
+}
 
 /// <summary>A mutable <c>BoundingRect</c>.</summary>
 internal struct XyChartBounds
@@ -255,8 +359,8 @@ internal static class XyChartLayoutStep
 			{
 				if (shapes[i].Rects.Count > 0)
 				{
-					var labelled = shapes[i] with { DataLabels = DataLabels(shapes[i].Rects, labelData, chart.Horizontal, c.ShowDataLabelOutsideBar ?? false, theme.Get("dataLabelColor")) };
-					shapes[i] = labelled;
+					var labels = DataLabels(shapes[i].Rects, labelData, chart.Horizontal, c.ShowDataLabelOutsideBar ?? false, theme.Get("dataLabelColor"));
+					shapes[i] = shapes[i].WithDataLabels(labels);
 				}
 			}
 		}
@@ -488,8 +592,12 @@ internal static class XyChartLayoutStep
 	}
 
 	/// <summary>A plot of the chart data, with its colour from the palette.</summary>
-	private sealed record Plot(XyChartDbPlot Data, string Color)
+	private sealed class Plot(XyChartDbPlot data, string color)
 	{
+		public XyChartDbPlot Data { get; } = data;
+
+		public string Color { get; } = color;
+
 		public XyChartPlotKind Kind => Data.Kind;
 	}
 
@@ -659,8 +767,7 @@ internal static class XyChartLayoutStep
 					var owner = XyChartAnimation.LineId(lines++);
 					foreach (var shape in Line(plot, finalData, i))
 					{
-						var owned = shape with { Owners = [owner] };
-						drawn.Add(owned);
+						drawn.Add(shape.WithOwners([owner]));
 					}
 				}
 				else
@@ -680,8 +787,7 @@ internal static class XyChartLayoutStep
 						}
 					}
 
-					var barShape = shape with { Owners = owners };
-					drawn.Add(barShape);
+					drawn.Add(shape.WithOwners(owners));
 				}
 			}
 

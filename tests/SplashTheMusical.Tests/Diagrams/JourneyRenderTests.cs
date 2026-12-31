@@ -48,7 +48,8 @@ public class JourneyRenderTests
 			(950.0, 300.0, JourneyMood.Smile)]);
 		tasks[2].People.Select(p => (p.Title, p.Cx, p.Position, p.Fill)).Should().Equal([("Me", 564.0, 1, "#7CFC00"), ("Cat", 574.0, 0, "#8FBC8F")]);
 		drawing.Legend.Select(e => (e.Person, e.Circle.Cy, e.Lines[0].Y)).Should().Equal([("Cat", 60.0, 67.0), ("Me", 80.0, 87.0)]);
-		drawing.ActivityLine.Should().Be(new JourneyActivityLine(150, 200, 1146));
+		var line = drawing.ActivityLine;
+		(line.X1, line.Y, line.X2).Should().Be((150, 200, 1146));
 		drawing.Title!.FontSize.Should().Be(4 * 1082.0 / 2048 * 16);
 		Math.Abs(drawing.Title!.Box.Width - 253.647).Should().BeLessThan(0.01);
 	}
@@ -60,7 +61,8 @@ public class JourneyRenderTests
 		var titled = Layout("journey\ntitle Adding journey diagram functionality to mermaid\n");
 		titled.ViewBox.Should().Be(new SvgViewBox(0, -25, 400, 90));
 		titled.Height.Should().Be(115);
-		titled.Drawing.ActivityLine.Should().Be(new JourneyActivityLine(150, 200, 246));
+		var line = titled.Drawing.ActivityLine;
+		(line.X1, line.Y, line.X2).Should().Be((150, 200, 246));
 		var untitled = Layout("journey\n    accTitle: The title\n    section Order from website\n");
 		untitled.ViewBox.Should().Be(new SvgViewBox(0, -25, 400, 20));
 		untitled.Height.Should().Be(45);
