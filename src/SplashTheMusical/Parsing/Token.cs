@@ -45,8 +45,16 @@ internal enum TokenFlags : byte
 }
 
 /// <summary>A token is a range of the source. It holds no text.</summary>
-internal readonly record struct Token(TokenKind Kind, int Start, int Length, TokenFlags Flags = TokenFlags.None)
+internal readonly struct Token(TokenKind kind, int start, int length, TokenFlags flags = TokenFlags.None)
 {
+	public TokenKind Kind { get; } = kind;
+
+	public int Start { get; } = start;
+
+	public int Length { get; } = length;
+
+	public TokenFlags Flags { get; } = flags;
+
 	public int End => Start + Length;
 
 	public ReadOnlySpan<char> Text(ReadOnlySpan<char> source) => source.Slice(Start, Length);

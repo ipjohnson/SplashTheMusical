@@ -223,7 +223,7 @@ public class ShapeTests
 		{
 			Measured = true;
 			var minWidth = nodeWidth is > 0 || ignoreMinWidth ? 0 : LabelWidth;
-			return new ShapeLabel(Math.Max(TextWidth, minWidth), fontSize * 1.5, Html: true);
+			return new ShapeLabel(Math.Max(TextWidth, minWidth), fontSize * 1.5, html: true);
 		}
 	}
 }

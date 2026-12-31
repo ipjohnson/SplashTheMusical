@@ -5,8 +5,18 @@ namespace SplashTheMusical.Rendering.Shapes;
 /// An SVG label's box is the <c>getBBox</c> of its <c>text</c>, which is centred on x 0, so its <see cref="X"/> and
 /// <see cref="Y"/> are not 0.
 /// </summary>
-internal readonly record struct ShapeLabel(double Width, double Height, bool Html, double X = 0, double Y = 0)
+internal readonly struct ShapeLabel(double width, double height, bool html, double x = 0, double y = 0)
 {
+	public double Width { get; } = width;
+
+	public double Height { get; } = height;
+
+	public bool Html { get; } = html;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
 	/// <summary>The box of an empty label.</summary>
 	public static ShapeLabel Empty(bool html) => new(0, 0, html);
 

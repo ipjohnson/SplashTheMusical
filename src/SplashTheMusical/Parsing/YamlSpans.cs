@@ -3,7 +3,14 @@ using System.Runtime.CompilerServices;
 namespace SplashTheMusical.Parsing;
 
 /// <summary>A place in the source: the 1-based line and column of a YAML node's first character, and its length on that line.</summary>
-internal readonly record struct YamlSpan(int Line, int Column, int Length);
+internal readonly struct YamlSpan(int line, int column, int length)
+{
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+
+	public int Length { get; init; } = length;
+}
 
 /// <summary>
 /// The places of the nodes <see cref="YamlReader"/> read, recorded when a caller asks for them. A node's place is kept
@@ -78,6 +85,13 @@ internal sealed class YamlSpans
 	public YamlSpan Value(MermaidValue mapping, int index) =>
 		SpansOf(mapping) is var spans && (2 * index) + 1 < spans.Length ? spans[(2 * index) + 1] : default;
 
-	/// <param name="Previous">The index of the collection added before it with the same identity hash, or -1.</param>
-	private readonly record struct Child(MermaidValue Collection, YamlSpan[] Spans, int Previous);
+	private readonly struct Child(MermaidValue collection, YamlSpan[] spans, int previous)
+	{
+		public MermaidValue Collection { get; } = collection;
+
+		public YamlSpan[] Spans { get; } = spans;
+
+		/// <summary>The index of the collection added before it with the same identity hash, or -1.</summary>
+		public int Previous { get; } = previous;
+	}
 }

@@ -1,3 +1,8 @@
 namespace SplashTheMusical.Rendering.Shapes;
 
-internal readonly record struct ShapePoint(double X, double Y);
+internal readonly struct ShapePoint(double x, double y)
+{
+	public double X { get; init; } = x;
+
+	public double Y { get; init; } = y;
+}

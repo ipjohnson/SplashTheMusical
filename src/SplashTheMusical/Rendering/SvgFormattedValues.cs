@@ -11,8 +11,14 @@ internal interface ISvgValue
 }
 
 /// <summary><c>translate(x, y)</c>, with <see cref="Separator"/> between the numbers.</summary>
-internal readonly record struct SvgTranslate(double X, double Y, string Separator = ", ") : ISvgValue
+internal readonly struct SvgTranslate(double x, double y, string separator = ", ") : ISvgValue
 {
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public string Separator { get; } = separator;
+
 	public bool TryFormat(Span<char> destination, out int written)
 	{
 		var text = new SvgText(destination);

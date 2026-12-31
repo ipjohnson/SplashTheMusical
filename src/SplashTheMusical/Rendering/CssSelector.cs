@@ -6,7 +6,7 @@ namespace SplashTheMusical.Rendering;
 /// One complex selector of a rule, held as stylis writes it. <see cref="SvgWriter"/> puts the SVG's id selector in
 /// front of it, as mermaid's <c>compileCSS</c> scopes every rule. <see cref="Root"/> is the id selector alone.
 /// </summary>
-internal readonly record struct CssSelector
+internal readonly struct CssSelector
 {
 	private CssSelector(string text) => Text = text;
 

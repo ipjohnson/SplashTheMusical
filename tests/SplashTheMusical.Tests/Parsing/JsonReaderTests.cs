@@ -62,10 +62,10 @@ public class JsonReaderTests
 
 		root.Members.Select(m => (m.Line, m.Column)).Should().Equal([(5, 11), (6, 2)]);
 		NotNull(root.Get("a")).Text.Should().Be("2");
-		problems.Should().Equal([new JsonProblem(JsonProblemKind.DuplicateKey, "The key \"a\" repeats the key at line 5, column 11.", 10, 6, 2)]);
+		problems.Select(problem => problem.Fields()).Should().Equal([(JsonProblemKind.DuplicateKey, "The key \"a\" repeats the key at line 5, column 11.", 10, 6, 2)]);
 
 		JsonReader.Read("[1,\n 2", problems, firstLine: 5, firstColumn: 10).Should().BeNull();
-		problems[^1].Should().Be(new JsonProblem(JsonProblemKind.Syntax, "Expected ',' or ']'.", 6, 6, 3));
+		problems[^1].Fields().Should().Be((JsonProblemKind.Syntax, "Expected ',' or ']'.", 6, 6, 3));
 	}
 
 	[VerifyTest]
@@ -134,11 +134,11 @@ public class JsonReaderTests
 		var problems = new List<JsonProblem>();
 		JsonReader.Read(json, problems).Should().BeNull();
 		var (line, column) = TextPosition.Of(json, offset);
-		problems.Should().Equal([new JsonProblem(JsonProblemKind.Syntax, message, offset, line, column)]);
+		problems.Select(problem => problem.Fields()).Should().Equal([(JsonProblemKind.Syntax, message, offset, line, column)]);
 
 		var guard = ResourceGuard.Start(json, ResourceLimits.Default);
 		JsonReader.Validate(json, guard, out var problem).Should().BeFalse();
-		problem.Should().Be(problems[0]);
+		problem.Fields().Should().Be(problems[0].Fields());
 	}
 
 	[VerifyTest]
@@ -221,7 +221,7 @@ public class JsonReaderTests
 	{
 		var problems = new List<JsonProblem>();
 		var root = JsonReader.Read(json, problems, limits);
-		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Select(problem => problem.Fields()))}");
 		return NotNull(root);
 	}
 
@@ -236,7 +236,7 @@ public class JsonReaderTests
 			var originalProblems = new List<JsonProblem>();
 			var replacedProblems = new List<JsonProblem>();
 			(JsonReader.Read(json, originalProblems) is null).Should().Be(JsonReader.Read(replaced, replacedProblems) is null, json);
-			originalProblems.Should().Equal(replacedProblems, json);
+			originalProblems.Select(problem => problem.Fields()).Should().Equal(replacedProblems.Select(problem => problem.Fields()), json);
 			json = replaced;
 		}
 
@@ -269,7 +269,7 @@ public class JsonReaderTests
 		JsonReader.Validate(json, guard, out var problem).Should().Be(root is not null, json);
 		if (root is null)
 		{
-			problem.Should().Be(problems[^1], json);
+			problem.Fields().Should().Be(problems[^1].Fields(), json);
 		}
 	}
 

@@ -386,7 +386,18 @@ internal static class PreambleParser
 		return string.Join('\n', lines);
 	}
 
-	private sealed record FrontMatterSpans(MermaidValue Root, YamlSpans Spans, int IndentLength, int YamlStart, int YamlEnd);
+	private sealed class FrontMatterSpans(MermaidValue root, YamlSpans spans, int indentLength, int yamlStart, int yamlEnd)
+	{
+		public MermaidValue Root { get; } = root;
+
+		public YamlSpans Spans { get; } = spans;
+
+		public int IndentLength { get; } = indentLength;
+
+		public int YamlStart { get; } = yamlStart;
+
+		public int YamlEnd { get; } = yamlEnd;
+	}
 
 	/// <summary>The body with <paramref name="indent"/> taken off each line that starts with it, as mermaid.js does.</summary>
 	private static string Unindent(ReadOnlySpan<char> yaml, ReadOnlySpan<char> indent)

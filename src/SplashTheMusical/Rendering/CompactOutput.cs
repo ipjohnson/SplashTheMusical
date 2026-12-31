@@ -455,5 +455,16 @@ internal sealed class CompactOutput
 	}
 
 	// An element's bytes in Held, the id it has, and where the removables inside it start in the list.
-	private readonly record struct Removable(int Start, int End, string? Id, int From, bool Definition);
+	private readonly struct Removable(int start, int end, string? id, int from, bool definition)
+	{
+		public int Start { get; } = start;
+
+		public int End { get; } = end;
+
+		public string? Id { get; } = id;
+
+		public int From { get; } = from;
+
+		public bool Definition { get; } = definition;
+	}
 }

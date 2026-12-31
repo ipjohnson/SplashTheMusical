@@ -159,8 +159,16 @@ internal sealed record ShapeElement
 }
 
 /// <summary>An axis-aligned box by its edges. <see cref="None"/> is empty, and a union with it is the other box.</summary>
-internal readonly record struct ShapeBounds(double MinX, double MinY, double MaxX, double MaxY)
+internal readonly struct ShapeBounds(double minX, double minY, double maxX, double maxY)
 {
+	public double MinX { get; } = minX;
+
+	public double MinY { get; } = minY;
+
+	public double MaxX { get; init; } = maxX;
+
+	public double MaxY { get; } = maxY;
+
 	public static ShapeBounds None => new(double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity);
 
 	public double Width => MaxX - MinX;

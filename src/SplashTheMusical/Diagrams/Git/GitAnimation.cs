@@ -216,7 +216,7 @@ internal static class GitAnimation
 	{
 		foreach (var selector in style.Selectors)
 		{
-			if (selector.Equals(wanted))
+			if (selector.Text == wanted.Text)
 			{
 				return true;
 			}

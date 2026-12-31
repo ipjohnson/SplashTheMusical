@@ -39,15 +39,32 @@ internal enum TomlTableOrigin : byte
 /// has no time, a local time no date, and only an offset date-time has <see cref="OffsetMinutes"/>. Digits of a fraction
 /// past the ninth are dropped from <see cref="Nanosecond"/>.
 /// </summary>
-internal readonly record struct TomlDateTime(
-	int Year,
-	int Month,
-	int Day,
-	int Hour,
-	int Minute,
-	int Second,
-	int Nanosecond,
-	int OffsetMinutes);
+internal readonly struct TomlDateTime(
+	int year,
+	int month,
+	int day,
+	int hour,
+	int minute,
+	int second,
+	int nanosecond,
+	int offsetMinutes)
+{
+	public int Year { get; } = year;
+
+	public int Month { get; } = month;
+
+	public int Day { get; } = day;
+
+	public int Hour { get; } = hour;
+
+	public int Minute { get; } = minute;
+
+	public int Second { get; } = second;
+
+	public int Nanosecond { get; } = nanosecond;
+
+	public int OffsetMinutes { get; } = offsetMinutes;
+}
 
 /// <summary>
 /// A value <see cref="TomlReader"/> read: a scalar, an array or a table. A table keeps its keys in the order the source

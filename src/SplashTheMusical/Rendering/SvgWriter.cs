@@ -1820,5 +1820,20 @@ public sealed class SvgWriter
 	}
 
 	// The markers an element names, its ends, and what its markers take from it and from its parent.
-	internal readonly record struct MarkerUse(string? Start, string? End, MarkerEnds Ends, double StrokeWidth, string? Transform, string? Opacity, ComputedStyle Context);
+	internal readonly struct MarkerUse(string? start, string? end, MarkerEnds ends, double strokeWidth, string? transform, string? opacity, ComputedStyle context)
+	{
+		public string? Start { get; } = start;
+
+		public string? End { get; } = end;
+
+		public MarkerEnds Ends { get; } = ends;
+
+		public double StrokeWidth { get; } = strokeWidth;
+
+		public string? Transform { get; } = transform;
+
+		public string? Opacity { get; } = opacity;
+
+		public ComputedStyle Context { get; } = context;
+	}
 }

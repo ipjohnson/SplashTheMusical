@@ -276,7 +276,7 @@ public class TomlTestSuiteTests
 		var parsed = ParseDateTime(expected);
 		return kind == TomlValueKind.OffsetDateTime
 			? Instant(parsed) == Instant(actual)
-			: parsed with { OffsetMinutes = 0 } == actual with { OffsetMinutes = 0 };
+			: parsed.Fields() with { OffsetMinutes = 0 } == actual.Fields() with { OffsetMinutes = 0 };
 	}
 
 	/// <summary>Reads toml-test's RFC 3339 text: a date, a time, or both joined by <c>T</c>, with an optional fraction and offset.</summary>

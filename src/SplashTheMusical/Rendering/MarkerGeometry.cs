@@ -12,8 +12,20 @@ namespace SplashTheMusical.Rendering;
 /// segment takes the direction of the one before it. A curve whose control point is on its end point takes the
 /// direction towards the next control point. With no segment of any length the direction is 0.
 /// </remarks>
-internal readonly record struct MarkerEnds(double StartX, double StartY, double StartAngle, double EndX, double EndY, double EndAngle)
+internal readonly struct MarkerEnds(double startX, double startY, double startAngle, double endX, double endY, double endAngle)
 {
+	public double StartX { get; } = startX;
+
+	public double StartY { get; } = startY;
+
+	public double StartAngle { get; } = startAngle;
+
+	public double EndX { get; } = endX;
+
+	public double EndY { get; } = endY;
+
+	public double EndAngle { get; } = endAngle;
+
 	/// <summary>
 	/// The ends of the path data <paramref name="data"/>: the commands M, L, H, V, C, Q, A and Z in both cases. A browser
 	/// draws a path up to its first error, so a number JavaScript writes as <c>NaN</c> or <c>Infinity</c> ends it there.
