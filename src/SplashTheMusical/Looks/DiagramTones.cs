@@ -38,6 +38,9 @@ internal enum ToneSign
 	Bar,
 	Ring,
 	Cross,
+
+	/// <summary>An exclamation mark, which a critical task of a gantt chart has. No tone has it.</summary>
+	Important,
 }
 
 /// <summary>

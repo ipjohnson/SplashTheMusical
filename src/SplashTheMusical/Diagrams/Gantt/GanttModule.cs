@@ -9,6 +9,7 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// The gantt chart of <c>packages/mermaid/src/diagrams/gantt</c>: the detector <c>/^\s*gantt/</c> of
 /// <c>ganttDetector.ts</c>, the parser of <see cref="GanttParser"/>, the writer of <see cref="GanttWriter"/> and the
 /// dates of <see cref="GanttDb"/>, the layout of <see cref="GanttLayoutStep"/> and the renderer of <see cref="GanttRenderer"/>.
+/// In a look that enhances the type, <see cref="GanttEnhancedLayoutStep"/> and <see cref="GanttEnhancedRenderer"/> draw it.
 /// </summary>
 public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 {
@@ -104,7 +105,7 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 	public override void Write(GanttDocument document, StringBuilder output) => GanttWriter.Write(document, output);
 
 	/// <summary>
-	/// Lays the chart out as <see cref="GanttLayoutStep"/> does, with its dates resolved against
+	/// Lays the chart out as <see cref="GanttLayoutStep"/> or <see cref="GanttEnhancedLayoutStep"/> does, with its dates resolved against
 	/// <see cref="DiagramRenderContext.Now"/>. It refuses a chart whose dates the db cannot resolve, which
 	/// <c>ganttRenderer.js</c>'s call of <c>getTasks</c> throws on: a start that is no date, a one-item task with no task
 	/// before it, data of more than three items, and an end that the excludes move on for more than 10,000 days.
@@ -113,12 +114,19 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return GanttLayoutStep.Run(document, context);
+		return context.Look.Enhances(DiagramType) ? GanttEnhancedLayoutStep.Run(document, context) : GanttLayoutStep.Run(document, context);
 	}
 
 	public override void Render(GanttDocument document, GanttLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
+		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(context);
+		if (layout.Enhanced is { } enhanced)
+		{
+			GanttEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer);
+			return;
+		}
+
 		GanttRenderer.Render(layout, svg, context.Animation, context.States, context.Messages);
 	}
 }

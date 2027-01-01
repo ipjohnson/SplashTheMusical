@@ -65,6 +65,8 @@ public class FrameLayoutTests
 		LegendEntry.Hatch("Waits for someone else", tones[DiagramTone.Muted]),
 		LegendEntry.Mark("Erased when the customer asks for it", "personal", tones[DiagramTone.Plain]),
 		LegendEntry.Sign("It passed", tones[DiagramTone.Good]),
+		LegendEntry.Bar("Critical", tones[DiagramTone.Active].Fill, tones[DiagramTone.Fail].Outline, sign: tones[DiagramTone.Fail]),
+		LegendEntry.Diamond("A milestone", tones[DiagramTone.Active].Fill, tones[DiagramTone.Active].Outline),
 	];
 
 	public static IEnumerable<(string Name, double Width)> Sizes() =>
@@ -232,12 +234,15 @@ public class FrameLayoutTests
 				["rect", "path"],
 				["rect"],
 				["circle", "path"],
+				["rect", "circle", "path"],
+				["path"],
 			];
 			samples.Select(Shapes).Select(s => string.Join(' ', s)).Should().Equal(expected.Select(s => string.Join(' ', s)).ToList());
 			Colours(samples[2])[0].Should().Be(Tones.Fail.Line);
 			samples[2].Descendants().Attributes("stroke-dasharray").Single().Value.Replace(',', ' ').Should().Be(Tones.Fail.Dash!);
 			Colours(samples[3]).Should().Equal([Tones.Series[0]]);
 			samples[6].Descendants().Attributes("fill").Single().Value.Should().Be("none");
+			samples[11].Descendants().Attributes("fill").Single().Value.Should().Be(Tones[DiagramTone.Active].Fill);
 			Texts(svg, "stm-frame-mark-name").Select(t => t.Text).Should().Equal(["personal"]);
 		}
 

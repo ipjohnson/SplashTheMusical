@@ -127,7 +127,7 @@ internal static class MockupCommand
 	/// </summary>
 	private static void Check(string source, IStmHost host, MockupRegistry registry, List<MermaidDiagnostic> problems, string?[] notMockup)
 	{
-		var mermaid = new Mermaid(modules: [Mockup.ModuleWith(registry)], icons: host.Icons);
+		var mermaid = new Mermaid(modules: [Mockup.ModuleWith(registry), .. SchemaModules.All], icons: host.Icons);
 		try
 		{
 			if (mermaid.TryParse(source, out var document, out var diagnostics))

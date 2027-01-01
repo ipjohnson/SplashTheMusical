@@ -231,6 +231,8 @@ run "$cli_folder" not-mermaid -- parse "$cli_folder/config.json"
 run "$cli_folder" no-endings -- render "$sample" --ending first
 run "$cli_folder" state-not-mockup -- render "$sample" --state first
 run "$cli_folder" icons -- render "$cli_folder/icons.mmd"
+run "$cli_folder" avro -- render "$repo/corpus/avro/order.avsc" --focus customer
+run "$cli_folder" avro-format -- format "$repo/corpus/avro/order.avsc"
 flow="$repo/tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd"
 stated="$repo/corpus/mockup/$(cd "$repo/corpus/mockup" && grep -l '^states:' -- *.mockup | sort | sed -n 1p)"
 # The block of AnimationEndingTests, with two endings.

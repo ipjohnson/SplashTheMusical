@@ -1,0 +1,9 @@
+{
+  "type": "enum",
+  "name": "Country",
+  "namespace": "shop",
+  "doc": "Where the shop sends orders",
+  "aliases": ["Land", "shop.old.Country"],
+  "symbols": ["OTHER", "AT", "BE", "CH", "DE", "DK", "ES", "FI", "FR", "IE", "IT", "NL", "PT", "SE"],
+  "default": "OTHER"
+}

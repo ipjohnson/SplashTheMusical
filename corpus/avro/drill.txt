@@ -1,0 +1,32 @@
+---
+title: From an order to its customer
+animation:
+  steps:
+    - drill: lines
+    - drill: lines > origin
+    - drill: lines
+    - drill: ''
+---
+avro
+{
+  "type": "record",
+  "name": "Order",
+  "namespace": "shop",
+  "fields": [
+    { "name": "number", "type": "long" },
+    {
+      "name": "lines",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "Line",
+          "fields": [
+            { "name": "product", "type": "string" },
+            { "name": "origin", "type": { "type": "record", "name": "Farm", "fields": [{ "name": "name", "type": "string" }] } }
+          ]
+        }
+      }
+    }
+  ]
+}

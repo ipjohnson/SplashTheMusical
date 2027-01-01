@@ -11,7 +11,7 @@ import sampleIcons from './icons.json';
 interface SampleCase {
 	id: string;
 	group: 'editor' | 'animation' | 'mockup' | 'icons' | 'collapse' | 'level' | 'corpus';
-	renderer: 'default' | 'added' | 'loaded' | 'url' | 'worker' | 'bundled';
+	renderer: 'default' | 'added' | 'loaded' | 'url' | 'worker' | 'bundled' | 'schemas';
 	path: string;
 	source: string;
 }
@@ -34,6 +34,7 @@ const renderers = {
 	bundled,
 	url: new StmRenderer(packageWorker()),
 	worker: new StmRenderer(new Worker(new URL('./icons-worker.js', import.meta.url), { type: 'module' })),
+	schemas: new StmRenderer(new Worker(new URL('./schema-worker.js', import.meta.url), { type: 'module' })),
 };
 
 for (const sample of cases as SampleCase[]) {

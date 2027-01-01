@@ -19,7 +19,7 @@ internal static class JsonSchemaReader
 		var hasKeyword = JsonSchemaDocument.StartsWithType(source[start..]);
 		if (hasKeyword)
 		{
-			start = AfterKeywordLine(source, start + JsonSchemaDocument.Type.Length, context);
+			start = KeywordLine.After(source, start, JsonSchemaDocument.Type, context);
 			if (start < 0)
 			{
 				return null;
@@ -47,29 +47,6 @@ internal static class JsonSchemaReader
 
 		var schema = SchemaResolver.Resolve(read, DraftOf(read), context.Checkpoint);
 		return SchemaSource.CountErrors(context) > errors ? null : new JsonSchemaDocument { Text = read.Text, HasKeyword = hasKeyword, Schema = schema };
-	}
-
-	/// <summary>The offset of the line after the keyword line, or -1 with an error when the line holds more than the keyword.</summary>
-	private static int AfterKeywordLine(ReadOnlySpan<char> source, int at, DiagramParseContext context)
-	{
-		while (at < source.Length && source[at] is ' ' or '\t')
-		{
-			at++;
-		}
-
-		if (at == source.Length)
-		{
-			return at;
-		}
-
-		if (source[at] is not ('\r' or '\n'))
-		{
-			var (line, column) = TextPosition.Of(source, at);
-			context.AddError("The keyword line holds only 'jsonschema', and the schema starts on the next line.", line, column, DiagramParseContext.TokenLength(source, at, 1));
-			return -1;
-		}
-
-		return at + (source[at] == '\r' && at + 1 < source.Length && source[at + 1] == '\n' ? 2 : 1);
 	}
 
 	/// <summary>The draft that the root's <c>$schema</c> names. A draft of json-schema.org that STM does not read is a warning.</summary>

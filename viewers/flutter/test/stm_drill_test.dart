@@ -150,6 +150,28 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('with the module of avro, a tap on a field opens its type, and without it the error names the module', (
+    tester,
+  ) async {
+    final schemas = StmRenderer(modules: [SchemaModules.avro]);
+    addTearDown(schemas.dispose);
+    final source = 'avro\n${corpusCase('avro/order.avsc')}';
+    final controller = await _pump(tester, schemas, source);
+    final row = controller.level!.rows.indexWhere((r) => r.focus == 'customer');
+    await _tapAndDraw(tester, controller, _part(controller, 'row-$row'));
+    await _waitForSlide(tester, controller);
+    expect(controller.trail.value, 'customer');
+    expect(controller.level!.crumbs.map((c) => c.text), ['Order', 'Customer']);
+    await tester.pumpWidget(const SizedBox());
+
+    await tester.runAsync(
+      () => expectLater(
+        renderer.render(source),
+        throwsA(isA<StmRenderException>().having((e) => e.message, 'message', contains('SchemaModules.avro'))),
+      ),
+    );
+  });
+
   testWidgets('the pager turns the page, and going back up shows the page the trail went down from', (tester) async {
     final controller = await _pump(tester, renderer, corpusCase('openapi/long-lists.yaml'));
     expect(controller.level!.pages, greaterThan(1));

@@ -8,9 +8,9 @@
 **Mermaid diagrams without a browser: parsed, drawn and animated in .NET, Dart and TypeScript.**
 
 SplashTheMusical (STM) reads Mermaid text and writes SVG or PNG. It needs no browser, no Node and no JavaScript engine.
-It draws mermaid.js's diagram types in ten looks of its own, plays a diagram as a story step by step, and adds five
-diagram types mermaid.js does not have: a mockup of a screen, an OpenAPI spec, an AsyncAPI document, a JSON Schema and
-a JSON, YAML or TOML document.
+It draws mermaid.js's diagram types in ten looks of its own, plays a diagram as a story step by step, and adds six
+diagram types mermaid.js does not have: a mockup of a screen, an OpenAPI spec, an AsyncAPI document, a JSON Schema, an
+Avro schema and a JSON, YAML or TOML document.
 
 [Try it in your browser](https://ipjohnson.github.io/SplashTheMusical/playground) ·
 [Read the guide](https://ipjohnson.github.io/SplashTheMusical/guide/getting-started) ·
@@ -176,17 +176,18 @@ prototype, and `stm mockup --from-schema` writes the form of a JSON Schema or an
 [docs/mockup.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md) is the reference. The type is
 experimental, so its syntax and API may still change.
 
-### OpenAPI specs, AsyncAPI documents, JSON Schemas and data documents
+### OpenAPI specs, AsyncAPI documents, JSON Schemas, Avro schemas and data documents
 
 STM draws an OpenAPI 3.0 or 3.1 spec as it is, one level at a time: the paths, then a path's operations, then an
 operation's parameters, body and responses, then a schema's fields. It draws an AsyncAPI 2.x or 3.x document from its
-channels down to a payload's fields, a JSON Schema from its root's fields down, and a JSON, YAML or TOML document the
-same way. A drawing is one level under its breadcrumbs, so a large spec never becomes a large drawing. `--focus` names
-the level, and the viewers drill down on a click.
+channels down to a payload's fields, a JSON Schema or an Avro schema from its root's fields down, and a JSON, YAML or
+TOML document the same way. A drawing is one level under its breadcrumbs, so a large spec never becomes a large
+drawing. `--focus` names the level, and the viewers drill down on a click.
 
 ```bash
 stm render plans.yaml --focus '/plans/{id}/steps > POST' -o post.svg
 stm render user.schema.json --focus address -o address.svg
+stm render order.avsc --focus customer -o customer.svg
 stm render package.toml --focus package -o package.svg
 ```
 
@@ -196,9 +197,10 @@ stm render package.toml --focus package -o package.svg
 
 [docs/openapi.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/openapi.md),
 [docs/asyncapi.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/asyncapi.md),
-[docs/json-schema.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/json-schema.md) and
+[docs/json-schema.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/json-schema.md),
+[docs/avro.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/avro.md) and
 [docs/data-documents.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/data-documents.md) describe the
-four types.
+five types. A host adds the Avro type with `SchemaModules.Avro`, and `stm` has it already.
 
 ### PNG without a browser
 

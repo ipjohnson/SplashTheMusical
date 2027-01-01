@@ -61,7 +61,7 @@ internal static class FigureCommand
 		var source = fromStdin ? host.ReadStdin() : host.ReadText(input!);
 		var name = fromStdin ? "<stdin>" : input!;
 		var problems = new List<MermaidDiagnostic>();
-		var mermaid = new Mermaid(icons: host.Icons);
+		var mermaid = new Mermaid(modules: SchemaModules.All, icons: host.Icons);
 		if (!mermaid.TryParse(source, out var document, out var diagnostics))
 		{
 			CheckOutput.LimitCoded(mermaid, source, diagnostics, problems);

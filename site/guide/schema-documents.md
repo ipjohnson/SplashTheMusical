@@ -237,3 +237,109 @@ A `default`, or else the first of `examples`, is a field's value, and STM makes 
 out. `Mockup.FromSchema` is the same conversion for a host.
 [docs/mockup.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md#from-a-schema) says what each
 kind of schema becomes.
+
+## Avro
+
+STM draws an Avro schema, the JSON of an `.avsc` file. Save this one as `order.avsc`:
+
+```json
+{
+  "type": "record",
+  "name": "Order",
+  "namespace": "shop.orders",
+  "doc": "An order of the shop",
+  "fields": [
+    { "name": "id", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "placedAt", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    {
+      "name": "customer",
+      "type": {
+        "type": "record",
+        "name": "Customer",
+        "namespace": "shop.people",
+        "fields": [
+          { "name": "name", "type": "string" },
+          { "name": "email", "type": ["null", "string"], "default": null }
+        ]
+      }
+    },
+    { "name": "status", "type": { "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID", "SENT"] }, "default": "OPEN" },
+    { "name": "giftTo", "type": ["null", "shop.people.Customer"], "default": null }
+  ]
+}
+```
+
+```console
+$ stm render order.avsc -o order.svg
+$ stm render order.avsc --focus customer -o customer.svg
+$ stm render order.avsc --focus shop.people.Customer -o customer.svg
+```
+
+The top level lists the record's fields, each with its type, its default after `=` and its `doc`. A logical type stands
+after its base type, as `long <timestamp-millis>`. A union with `null` reads `Customer┃null`, and an enum shows its
+symbols. A field of a record, an enum or a fixed type opens that type, and a field of any other union opens the list of
+its members. The last two commands draw the same level, because a focus may name a type too.
+
+A name is looked up in the namespace around it, and a type must be defined before it is used. A name that is not is an
+error at its line. A default that does not fit its field's type is a warning.
+
+In a source that is no `.avsc` file, the line `avro` stands before the schema, as in a fence or after front matter:
+
+```
+avro
+{ "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID", "SENT"] }
+```
+
+[docs/avro.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/avro.md) describes each row and the config's
+`avro` block.
+
+### Add the module to your app
+
+`stm` draws Avro schemas as it is. `Mermaid.Default` does not, so that an app that has no Avro schema does not carry the
+code. Without the module, a source that starts with `avro` is an error that names the module to add. Add it to the
+`Mermaid` you draw with:
+
+::: code-group
+
+```csharp [C#]
+using SplashTheMusical;
+
+var stm = new Mermaid(modules: [SchemaModules.Avro]);
+string svg = stm.RenderSvg("avro\n" + File.ReadAllText("order.avsc"));
+```
+
+```ts [TypeScript]
+import { createMermaid, renderSvg } from 'splash-the-musical';
+import { avro } from 'splash-the-musical/schema-modules';
+
+const stm = createMermaid({ modules: [avro] });
+const source = 'avro\n{ "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID"] }';
+const svg = renderSvg(source, undefined, stm);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final stm = createMermaid(modules: [SchemaModules.avro]);
+  final svg = renderSvg('avro\n{ "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID"] }', mermaid: stm);
+  print(svg);
+}
+```
+
+:::
+
+`SchemaModules.All`, which is `all` in TypeScript, holds the module of every type that an app adds this way. With
+[dependency injection](/guide/hosting/dotnet#dependency-injection), register the module beside `AddSplashTheMusical`:
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using SplashTheMusical;
+using SplashTheMusical.Diagrams;
+
+services.AddSplashTheMusical();
+services.AddSingleton<IDiagramModule>(SchemaModules.Avro);
+```
+
+`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#avro-schemas), and
+`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#avro-schemas).
