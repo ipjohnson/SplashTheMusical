@@ -74,6 +74,15 @@ internal static class FigureCommand
 			host.WriteStderr($"stm: {name} is the diagram type '{document.DiagramType}' and not a figure. A figure's first line after its front matter is 'figure' and its title.\n");
 			return 1;
 		}
+		else if (document is FigureDocument { Questions: { } questions })
+		{
+			problems.Add(new MermaidDiagnostic(
+				DiagnosticSeverity.Warning,
+				"STM reads and writes a figure with 'questions:', and does not draw it yet. Write a 'flowchart' where the picture is needed now.",
+				questions.Line,
+				questions.Column)
+			{ Code = FigureProblems.NotBuilt, Length = "questions:".Length });
+		}
 		else if (!HasError(problems))
 		{
 			Draw(document, host, problems);

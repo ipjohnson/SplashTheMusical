@@ -7,8 +7,8 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// Reads a figure by the line syntax of <c>docs/figure.md</c>: the definitions first, then the blocks of each part, and
-/// then the edges, because a line may name what a later line defines. It reports every problem it finds, in the order of
-/// the source, and gives a document only without an error.
+/// then the edges or the answers, because a line may name what a later line defines. It reports every problem it finds,
+/// in the order of the source, and gives a document only without an error.
 /// </summary>
 internal ref partial struct FigureReader
 {
@@ -46,8 +46,26 @@ internal ref partial struct FigureReader
 	private PooledList<FigureLine> _lines;
 	private int _elements;
 
-	// Whether a line with no place in the figure was refused, which may be the path the author meant.
-	private bool _mayHavePath;
+	// Whether a line with no place in the figure was refused, which may be the arrangement the author meant.
+	private bool _mayHaveArrangement;
+
+	// The arrangement, and the first line of it.
+	private FigureArrangement _arrangement;
+	private FigureLine _arrangementLine;
+	private bool _hasTwoArrangements;
+
+	// The index of the 'direction:' line, or 0.
+	private int _direction;
+
+	// The words of each answer with their line, also of an answer whose outcome was refused.
+	private readonly List<FigureText> _answers = [];
+
+	// Whether an answer was refused without its words, which may be the ones that the trace names.
+	private bool _hasRefusedAnswer;
+
+	// The index of the 'questions:' line and of the 'trace' line, or 0.
+	private int _questions;
+	private int _trace;
 
 	private FigureReader(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
@@ -83,6 +101,7 @@ internal ref partial struct FigureReader
 			WarnOfUnreached(_document.Left);
 			WarnOfUnreached(_document.Right);
 			WarnOfPointsWithOneAnswer();
+			WarnOfUnreachedOutcomes();
 			WarnOfUnusedWords();
 		}
 
@@ -160,6 +179,11 @@ internal ref partial struct FigureReader
 			if (_lines[i].Indent == outer && !Word(_lines[i]).SequenceEqual(FigureDocument.Type))
 			{
 				ReadDefinition(i);
+				if (_arrangement == FigureArrangement.None)
+				{
+					_arrangement = FigureSyntax.ArrangementOf(Word(_lines[i]));
+					_arrangementLine = _lines[i];
+				}
 			}
 		}
 
@@ -168,8 +192,8 @@ internal ref partial struct FigureReader
 		{
 			if (_lines[i].Indent > outer)
 			{
-				_mayHavePath = true;
-				Error(FigureProblems.InvalidIndent, "The line has an indent, and no line above it takes one. Write it under 'path:', 'left:' or 'right:', or with no indent.", _lines[i]);
+				_mayHaveArrangement = true;
+				Error(FigureProblems.InvalidIndent, $"The line has an indent, and no line above it takes one. Write it under {BlockParts()}, or with no indent.", _lines[i]);
 			}
 			else
 			{
@@ -182,14 +206,47 @@ internal ref partial struct FigureReader
 			ReadEdges(side, index);
 		}
 
-		if (_document.Path is null && !_mayHavePath)
+		ReadAnswers();
+		ReadTracedAnswer();
+		if (!_mayHaveArrangement && !_hasTwoArrangements)
+		{
+			RefuseMissingParts();
+		}
+	}
+
+	/// <summary>Adds an error for each part that the arrangement needs and the figure does not have.</summary>
+	private readonly void RefuseMissingParts()
+	{
+		if (_arrangement == FigureArrangement.Questions)
+		{
+			if (_document.Outcomes is null)
+			{
+				Error(FigureProblems.NoArrangement, $"The figure has no 'outcomes:', where its answers lead. Write 'outcomes:' with an indented line under it for each, '{NameForm}'.", _arrangementLine);
+			}
+
+			if (_document.Questions is null)
+			{
+				Error(FigureProblems.NoArrangement, $"The figure has no 'questions:', which lead to its outcomes. Write 'questions:' with an indented line under it for each, and under each question its answers, '{AnswerForm}'.", _arrangementLine);
+			}
+		}
+		else if (_arrangement == FigureArrangement.Path && _document.Path is null)
 		{
 			Error(
 				FigureProblems.NoArrangement,
 				"The figure has no 'path:'. Write 'path:' with a line under it for each block of the usual way, or write a 'flowchart' when no way is the usual one.",
 				_lines[0]);
 		}
+		else if (_arrangement == FigureArrangement.None)
+		{
+			Error(
+				FigureProblems.NoArrangement,
+				"The figure has no 'path:' and no 'questions:'. Write 'path:' with a line under it for each block of the usual way, or 'outcomes:' and 'questions:' to say which case leads where. Write a 'flowchart' when neither fits.",
+				_lines[0]);
+		}
 	}
+
+	/// <summary>The parts that a block stands under, as a message names them.</summary>
+	private readonly string BlockParts() => _arrangement == FigureArrangement.Questions ? "'outcomes:' or 'questions:'" : "'path:', 'left:' or 'right:'";
 
 	/// <summary>The index after the lines that belong to the one at <paramref name="index"/>.</summary>
 	private readonly int EndOf(int index)
@@ -366,6 +423,7 @@ internal ref partial struct FigureReader
 	{
 		var line = _lines[index];
 		var word = Word(line);
+		RefuseSecondArrangement(line, word);
 		switch (word)
 		{
 			case "role" or "kind" or "mark":
@@ -401,6 +459,15 @@ internal ref partial struct FigureReader
 			case "right":
 				_document.Right = ReadSide(index, "right", sides) ?? _document.Right;
 				break;
+			case "outcomes":
+				ReadOutcomes(index);
+				break;
+			case "questions":
+				ReadQuestions(index);
+				break;
+			case "trace":
+				ReadTrace(index);
+				break;
 			case "notes":
 				ReadNotes(index);
 				break;
@@ -418,14 +485,33 @@ internal ref partial struct FigureReader
 		}
 	}
 
+	/// <summary>Adds an error for the first line that belongs to another arrangement than the figure's.</summary>
+	private void RefuseSecondArrangement(FigureLine line, ReadOnlySpan<char> word)
+	{
+		var arrangement = FigureSyntax.ArrangementOf(word);
+		if (arrangement == FigureArrangement.None || arrangement == _arrangement || _hasTwoArrangements)
+		{
+			return;
+		}
+
+		_hasTwoArrangements = true;
+		var first = Word(_arrangementLine).ToString();
+		Error(
+			FigureProblems.TwoArrangements,
+			$"'{word.ToString()}' and the '{first}' of line {_arrangementLine.Line} belong to two arrangements, and a figure has one: 'path:' with 'row:', 'left:' and 'right:', or 'questions:' with 'outcomes:' and 'trace'. Write two figures.",
+			line,
+			line.Start,
+			word.Length);
+	}
+
 	private void RefuseWord(FigureLine line, string word)
 	{
-		_mayHavePath = true;
+		_mayHaveArrangement = true;
 		if (Array.IndexOf(FigureSyntax.UnbuiltWords, word) >= 0)
 		{
 			Error(
 				FigureProblems.NotBuilt,
-				$"'{word}' belongs to an arrangement that is not built yet. A figure has 'path:' now, with 'row:' above it and 'left:' and 'right:' beside it.",
+				$"'{word}' belongs to an arrangement that is not built yet. A figure has 'path:' now, with 'row:' above it and 'left:' and 'right:' beside it, or 'questions:' with 'outcomes:'.",
 				line,
 				line.Start,
 				word.Length);
@@ -447,8 +533,9 @@ internal ref partial struct FigureReader
 		var isEdge = FigureSyntax.ArrowIn(Text(line), 0, out _) >= 0;
 		Error(
 			FigureProblems.UnknownKey,
-			isEdge ? "An edge has an indent, and stands under 'left:' or 'right:', the side it is drawn at."
-				: $"'{word}' starts no line of a figure.{Meant(Nearest(word, plain))} A line with no indent starts with {MockupProblems.List(FigureSyntax.Lines, "or")}, and a block stands indented under 'path:', 'left:' or 'right:'.",
+			isEdge && _arrangement == FigureArrangement.Questions ? "An answer has more indent than its question, and stands on a line under it."
+				: isEdge ? "An edge has an indent, and stands under 'left:' or 'right:', the side it is drawn at."
+				: $"'{word}' starts no line of a figure.{Meant(Nearest(word, plain))} A line with no indent starts with {MockupProblems.List(FigureSyntax.Lines, "or")}, and a block stands indented under {BlockParts()}.",
 			line,
 			line.Start,
 			isEdge ? line.End - line.Start : word.Length);
@@ -510,6 +597,7 @@ internal ref partial struct FigureReader
 			return;
 		}
 
+		_direction = index;
 		_document.Direction = value == "right" ? FigureDirection.Right : FigureDirection.Down;
 	}
 
@@ -530,7 +618,7 @@ internal ref partial struct FigureReader
 			{
 				Add(row.Notes, ReadNote(child));
 			}
-			else if (ReadBlock(child, inPath: false) is { } block)
+			else if (ReadBlock(child, FigureBlockPart.Beside) is { } block)
 			{
 				row.Blocks.Add(block);
 			}
@@ -542,7 +630,7 @@ internal ref partial struct FigureReader
 		var start = AfterColon(index, "path", "<heading>", once: true);
 		if (start < 0)
 		{
-			_mayHavePath = true;
+			_mayHaveArrangement = true;
 			return;
 		}
 
@@ -572,7 +660,7 @@ internal ref partial struct FigureReader
 				continue;
 			}
 
-			var block = ReadBlock(child, inPath: true);
+			var block = ReadBlock(child, FigureBlockPart.Path);
 			if (started)
 			{
 				path.Hops.Add(hop ?? new FigureHop());
@@ -656,7 +744,7 @@ internal ref partial struct FigureReader
 		var end = EndOf(index);
 		for (var child = index + 1; child < end; child = EndOf(child))
 		{
-			if (!IsEdge(child) && ReadBlock(child, inPath: false) is { } block)
+			if (!IsEdge(child) && ReadBlock(child, FigureBlockPart.Beside) is { } block)
 			{
 				side.Blocks.Add(block);
 			}
@@ -733,7 +821,7 @@ internal ref partial struct FigureReader
 		return FigureSyntax.ArrowIn(_source[line.Start..HeadEnd(line)], 0, out _) >= 0;
 	}
 
-	private FigureBlock? ReadBlock(int index, bool inPath)
+	private FigureBlock? ReadBlock(int index, FigureBlockPart part)
 	{
 		var line = _lines[index];
 		if (IsNote(index))
@@ -744,14 +832,18 @@ internal ref partial struct FigureReader
 
 		if (IsEdge(index))
 		{
-			Error(FigureProblems.MisplacedEdge, "An edge stands under 'left:' or 'right:', the side it is drawn at. The blocks of a path and of a row are joined in their order without one.", line);
+			Error(
+				FigureProblems.MisplacedEdge,
+				part == FigureBlockPart.Outcomes ? $"An outcome has no arrow. Write where an answer leads under its question in 'questions:', '{AnswerForm}'."
+					: "An edge stands under 'left:' or 'right:', the side it is drawn at. The blocks of a path and of a row are joined in their order without one.",
+				line);
 			return null;
 		}
 
 		var block = new FigureBlock { Line = line.Line, Column = ColumnOf(line, line.Start) };
 		var headEnd = HeadEnd(line);
 		var bracket = FigureSyntax.IndexOutsideQuotes(_source[..headEnd], line.Start, "[");
-		var hasNames = ReadNames(line, bracket < 0 ? headEnd : bracket, block);
+		var hasNames = ReadNames(line, bracket < 0 ? headEnd : bracket, block, part);
 		if (bracket >= 0)
 		{
 			ReadTags(line, bracket, headEnd, block);
@@ -775,7 +867,7 @@ internal ref partial struct FigureReader
 			Warning(FigureProblems.NoSentence, $"The block '{block.Display}' has no sentence. Say in one sentence what happens here.", line, line.Start, headEnd - line.Start);
 		}
 
-		ReadRows(index, block, inPath);
+		ReadRows(index, block, part);
 		Count(line);
 		if (!hasNames)
 		{
@@ -784,14 +876,14 @@ internal ref partial struct FigureReader
 
 		for (var i = 0; i < block.Names.Count; i++)
 		{
-			AddName(line, block, block.Names[i].Text, inPath);
+			AddName(line, block, block.Names[i].Text, part);
 		}
 
 		return block;
 	}
 
 	/// <summary>Reads the names of a block, which <c> + </c> joins.</summary>
-	private bool ReadNames(FigureLine line, int end, FigureBlock block)
+	private bool ReadNames(FigureLine line, int end, FigureBlock block, FigureBlockPart part)
 	{
 		var start = line.Start;
 		var first = FigureSyntax.FirstWord(_source[start..end]);
@@ -801,7 +893,7 @@ internal ref partial struct FigureReader
 			var starts = FigureSyntax.IsKind(first, _document.Kinds) ? $"'{first}' is a kind, and a kind starts an edge." : $"'{first}' starts a line of its own kind.";
 			Error(
 				FigureProblems.NameNeedsQuotes,
-				$"{starts} Give the block another name, or write \"{name}\" in double quotes here and in its edges.",
+				$"{starts} Give the block another name, or write \"{name}\" in double quotes here and in its {(part == FigureBlockPart.Outcomes ? "answers" : "edges")}.",
 				line,
 				start,
 				name.Length);
@@ -811,7 +903,11 @@ internal ref partial struct FigureReader
 
 		if (_source[start] == '>')
 		{
-			Error(FigureProblems.InvalidLine, "A hop stands between two blocks of 'path:'. Write an edge here: 'from -> to: what happens'.", line);
+			Error(
+				FigureProblems.InvalidLine,
+				part == FigureBlockPart.Outcomes ? $"A hop stands between two blocks of 'path:'. Write an outcome here: '{NameForm}'."
+					: "A hop stands between two blocks of 'path:'. Write an edge here: 'from -> to: what happens'.",
+				line);
 			return false;
 		}
 
@@ -860,7 +956,7 @@ internal ref partial struct FigureReader
 		return text.IsEmpty ? null : text.ToString();
 	}
 
-	private void AddName(FigureLine line, FigureBlock block, string name, bool inPath)
+	private void AddName(FigureLine line, FigureBlock block, string name, FigureBlockPart part)
 	{
 		if (_blocks.TryAdd(name, block))
 		{
@@ -870,7 +966,7 @@ internal ref partial struct FigureReader
 
 		var other = _blocks[name];
 		var length = HeadEnd(line) - line.Start;
-		if (inPath && _document.Path is { } path && path.Blocks.Contains(other))
+		if (part == FigureBlockPart.Path && _document.Path is { } path && path.Blocks.Contains(other))
 		{
 			Error(
 				FigureProblems.PathRepeats,
@@ -881,7 +977,7 @@ internal ref partial struct FigureReader
 			return;
 		}
 
-		Error(FigureProblems.DuplicateName, $"The name '{name}' is the block of line {other.Line} already. An edge could mean either, so give this block another name.", line, line.Start, length);
+		Error(FigureProblems.DuplicateName, $"The name '{name}' is the block of line {other.Line} already. {(part == FigureBlockPart.Outcomes ? "An answer" : "An edge")} could mean either, so give this block another name.", line, line.Start, length);
 	}
 
 	/// <summary>Reads the roles and the marks of a block in its square brackets, which start at <paramref name="bracket"/>.</summary>
@@ -969,7 +1065,7 @@ internal ref partial struct FigureReader
 	}
 
 	/// <summary>Reads the lines under a block: its rows and its notes.</summary>
-	private void ReadRows(int index, FigureBlock block, bool inPath)
+	private void ReadRows(int index, FigureBlock block, FigureBlockPart part)
 	{
 		var end = EndOf(index);
 		for (var child = index + 1; child < end; child = EndOf(child))
@@ -982,7 +1078,7 @@ internal ref partial struct FigureReader
 			}
 
 			RefuseLinesUnder(child, "a row of a block");
-			if (inPath && _source[line.Start] == '>')
+			if (part == FigureBlockPart.Path && _source[line.Start] == '>')
 			{
 				Error(FigureProblems.InvalidIndent, "A hop has the indent of the blocks it stands between, and this one has more.", line);
 				continue;
@@ -991,7 +1087,11 @@ internal ref partial struct FigureReader
 			var row = ReadText(line);
 			if (row.Heading is { } heading && FigureSyntax.ArrowIn(heading, 0, out _) >= 0)
 			{
-				Error(FigureProblems.MisplacedEdge, "The edge has more indent than the block above it, so it would be a row of that block. Write it under 'left:' or 'right:' with the indent of the blocks there.", line);
+				Error(
+					FigureProblems.MisplacedEdge,
+					part == FigureBlockPart.Outcomes ? $"A row of an outcome has no arrow before its colon. Write where an answer leads under its question in 'questions:', '{AnswerForm}'."
+						: "The edge has more indent than the block above it, so it would be a row of that block. Write it under 'left:' or 'right:' with the indent of the blocks there.",
+					line);
 				continue;
 			}
 
@@ -1015,14 +1115,7 @@ internal ref partial struct FigureReader
 
 		if (text[0] == '"')
 		{
-			var inner = text.Length > 1 && text[1..].IndexOf('"') == text.Length - 2 ? Trim(text[1..^1]).ToString() : "";
-			if (inner.Length == 0)
-			{
-				Error(FigureProblems.InvalidLine, "A name in double quotes ends at its second quote, holds no other one and is not empty.", line, start, text.Length);
-				return null;
-			}
-
-			return inner;
+			return Quoted(line, start, text, "A name");
 		}
 
 		if (FigureSyntax.SyntaxIn(text) is { } syntax)
@@ -1039,6 +1132,19 @@ internal ref partial struct FigureReader
 		}
 
 		return text.ToString();
+	}
+
+	/// <summary>The words of <paramref name="text"/> in its double quotes, or <c>null</c> with an error when they do not close at its end or hold nothing.</summary>
+	private readonly string? Quoted(FigureLine line, int start, ReadOnlySpan<char> text, string what)
+	{
+		var inner = text.Length > 1 && text[1..].IndexOf('"') == text.Length - 2 ? Trim(text[1..^1]).ToString() : "";
+		if (inner.Length == 0)
+		{
+			Error(FigureProblems.InvalidLine, $"{what} in double quotes ends at its second quote, holds no other one and is not empty.", line, start, text.Length);
+			return null;
+		}
+
+		return inner;
 	}
 
 	/// <summary>Adds an error when a line has lines under it and <paramref name="what"/> takes none.</summary>
@@ -1101,7 +1207,7 @@ internal ref partial struct FigureReader
 		var left = new HashSet<string>(StringComparer.Ordinal);
 		AddPointsLeft(_document.Left, left);
 		AddPointsLeft(_document.Right, left);
-		foreach (var hop in _document.Path!.Hops)
+		foreach (var hop in _document.Path?.Hops ?? [])
 		{
 			if (hop.Point is { } point && !left.Contains(point))
 			{
@@ -1169,10 +1275,16 @@ internal ref partial struct FigureReader
 			Problem(
 				DiagnosticSeverity.Warning,
 				FigureProblems.UnusedWords,
-				"The legend has no entry for 'point:', because the path has no point. Leave the line out. A point is for a rule with more than one answer: it stands on a hop, '> what happens > (its name)', and an edge leaves it for each other answer.",
+				_document.Path is null ? "The legend has no entry for 'point:', because only a path has points. Leave the line out."
+					: "The legend has no entry for 'point:', because the path has no point. Leave the line out. A point is for a rule with more than one answer: it stands on a hop, '> what happens > (its name)', and an edge leaves it for each other answer.",
 				words.Line,
 				words.Column,
 				"point:".Length);
+		}
+
+		if (_document.Path is null && _direction > 0)
+		{
+			Warning(FigureProblems.UnusedWords, "Only a path has a direction, and this figure has none. Leave the line out.", _lines[_direction], _lines[_direction].Start, "direction:".Length);
 		}
 	}
 

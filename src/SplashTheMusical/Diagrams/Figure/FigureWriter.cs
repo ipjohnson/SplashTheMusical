@@ -4,7 +4,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// Writes a figure's body, the inverse of <see cref="FigureReader"/>, in one order: the frame's first lines, the
-/// definitions, the row, the path, the sides with their blocks before their edges, the notes, the sources and what was
+/// definitions, the row, the path, the sides with their blocks before their edges, the outcomes, the questions, the notes, the sources and what was
 /// left out.
 /// </summary>
 internal sealed class FigureWriter(FigureDocument document, StringBuilder output)
@@ -54,6 +54,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 
 		Side("left", document.Left);
 		Side("right", document.Right);
+		Questions();
 		if (document.Notes.Count > 0)
 		{
 			Part("notes", null);
@@ -76,6 +77,70 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 				Frame("leftout", leftOut);
 			}
 		}
+	}
+
+	private void Questions()
+	{
+		if (document.Outcomes is { } outcomes)
+		{
+			Part("outcomes", outcomes.Heading);
+			Blocks(outcomes.Blocks, inPath: false);
+		}
+
+		if (document.Questions is { } questions)
+		{
+			Part("questions", questions.Heading);
+			foreach (var question in questions.Questions)
+			{
+				Line(Indent, Words(question.Text, question.Text.EndsWith(':')));
+				foreach (var answer in question.Answers)
+				{
+					Answer(answer);
+				}
+			}
+		}
+
+		if (document.Trace is { } trace)
+		{
+			var words = Words(trace.Answer, FigureSyntax.ColonIn(trace.Answer, quotes: true) >= 0);
+			_ = output.Append('\n');
+			Line("", FigureSyntax.Trace + " " + Headed(words, trace.Text));
+		}
+	}
+
+	private void Answer(FigureAnswer answer)
+	{
+		var words = Words(answer.Words, FigureSyntax.ColonIn(answer.Words, quotes: true) >= 0);
+		var line = Headed(words + " -> " + End(answer.Outcome), answer.Text);
+		if (FigureSyntax.ArrowIn(line, 0, out var length) != words.Length + 1 || length != 2)
+		{
+			throw new ArgumentException($"The answer {answer.Words} of a figure would read with other words.", nameof(answer));
+		}
+
+		Line(RowIndent, line);
+	}
+
+	/// <summary>The head and its text, when the head ends at the colon between them.</summary>
+	private static string Headed(string head, string? text)
+	{
+		var line = head + After(text);
+		return FigureSyntax.ColonIn(line, quotes: true) == (text is null ? -1 : head.Length)
+			? line
+			: throw new ArgumentException($"The line {line} of a figure would read with another head.", nameof(head));
+	}
+
+	/// <summary>The words of a question or an answer, in double quotes where their line could read them as something else.</summary>
+	/// <param name="endsHead">Whether the words hold a colon that their line would read.</param>
+	private static string Words(string words, bool endsHead)
+	{
+		_ = Text(words);
+		var needsQuotes = endsHead
+			|| words.StartsWith('"')
+			|| words.StartsWith("%%", StringComparison.Ordinal)
+			|| FigureSyntax.ArrowIn(words, 0, out _) >= 0;
+		return !needsQuotes ? words
+			: words.Contains('"') ? throw new ArgumentException($"The words {words} of a figure need double quotes and hold one.", nameof(words))
+			: "\"" + words + "\"";
 	}
 
 	private void Frame(string word, string? text)
