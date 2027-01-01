@@ -1721,7 +1721,7 @@ form, and a problem has the same message and place. The mockup is in [the canoni
 | `number`, `integer` | An `input` of type `number` |
 | `boolean` | A check box with its label beside it |
 | `enum`, or a `oneOf` of `const` schemas | A `select` of the values, or of the schemas' titles |
-| `const` | An `input` that shows the value |
+| `const` | An `input` that shows the value. A boolean one is a check box that only a `default` or an example checks, because `const: true` is often what a person has to agree to |
 | An object with fields | A `fieldset.panel` with the label as its `legend` |
 | An object that lists no fields | A `textarea` |
 | An array of plain values | One control and the button Add |
@@ -1733,8 +1733,8 @@ form, and a problem has the same message and place. The mockup is in [the canoni
 - **A label** is the field's own `title`, or else its name in words, such as Shipping address for `shippingAddress`,
   Postal code for `postal_code` and Customer ID for `customerId`. The title of a schema that a `$ref` refers to is not
   a label, because two fields may refer to one schema.
-- **A required field** has the mark `span.fail: "*"` after its label. The `description` is a `small.muted` under the
-  control, its first paragraph alone.
+- **A required field** has the mark `span.fail: "*"` after its label, and so has the select of a choice that stands for
+  one. The `description` is a `small.muted` under the control, its first paragraph alone.
 - **A value** is the `default`, or the first of `examples`, or OpenAPI's `example`. One of an object or an array around
   the field comes before the field's own. Without one the control is empty, and a select has an empty option first. STM
   makes no value up. So a value of `auto` is written `"auto "`, because `value: auto` would be one that STM makes up.

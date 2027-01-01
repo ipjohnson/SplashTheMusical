@@ -377,7 +377,7 @@ internal sealed class MockupFromSchema
 			case MockupFormKind.Check:
 				var check = Add(into, "input");
 				check.Type = "checkbox";
-				check.Checked = field.Constant is null && value == "true";
+				check.Checked = SchemaValues.Text(given.Value) == "true";
 				return check;
 			case MockupFormKind.Select:
 				return AddSelect(into, field.Options, field.Options.FindIndex(o => o.Value == value), width);
@@ -466,20 +466,22 @@ internal sealed class MockupFromSchema
 		}
 		else
 		{
-			AddFields(into, field, isChosen: false, null, [], given, nesting, width);
+			AddFields(into, field, isChosen: false, null, [], [], given, nesting, width);
 		}
 	}
 
 	/// <summary>
 	/// Adds the fields of an object, and for each of its choices a select of the schemas with the fields of the chosen
-	/// one. When <paramref name="isChosen"/> holds, the object is the one a select shows: a field of
-	/// <paramref name="described"/>, which the object around it has, is not repeated, and neither is the field
-	/// <paramref name="discriminator"/> or one of a single value, which the select stands for.
+	/// one. When <paramref name="isChosen"/> holds, the object is the one a select shows: the field
+	/// <paramref name="discriminator"/> or one of a single value is not repeated, because the select stands for it. The
+	/// object around it has the fields <paramref name="known"/>, which are not repeated either and to which this adds its
+	/// own, and requires those of <paramref name="demanded"/>.
 	/// </summary>
-	private void AddFields(List<MockupElement> into, MockupFormField field, bool isChosen, string? discriminator, HashSet<string> described, Given given, int nesting, double width)
+	private void AddFields(List<MockupElement> into, MockupFormField field, bool isChosen, string? discriminator, HashSet<string> known, HashSet<string> demanded, Given given, int nesting, double width)
 	{
 		var choices = new List<Choice>(field.Choices.Count);
-		var required = new HashSet<string>(field.Required, StringComparer.Ordinal);
+		var required = new HashSet<string>(demanded, StringComparer.Ordinal);
+		required.UnionWith(field.Required);
 		var selects = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var schemas in field.Choices)
 		{
@@ -492,7 +494,6 @@ internal sealed class MockupFromSchema
 			}
 		}
 
-		var known = new HashSet<string>(described, StringComparer.Ordinal);
 		foreach (var (name, schemas) in field.Fields)
 		{
 			if (!known.Add(name) || name == discriminator || selects.Contains(name))
@@ -509,7 +510,7 @@ internal sealed class MockupFromSchema
 
 		foreach (var choice in choices)
 		{
-			AddChoice(into, choice, known, given, nesting, width);
+			AddChoice(into, choice, known, required, given, nesting, width);
 			foreach (var (name, _) in choice.Chosen.Fields)
 			{
 				known.Add(name);
@@ -527,10 +528,11 @@ internal sealed class MockupFromSchema
 	}
 
 	/// <summary>Adds the select of a choice, and what the chosen schema asks for under it.</summary>
-	private void AddChoice(List<MockupElement> into, Choice choice, HashSet<string> described, Given given, int nesting, double width)
+	private void AddChoice(List<MockupElement> into, Choice choice, HashSet<string> known, HashSet<string> required, Given given, int nesting, double width)
 	{
-		var label = choice.Discriminator is { } name ? MockupFormTexts.Words(name) : "Type";
-		var box = AddBox(into, label, false, width);
+		var box = choice.Discriminator is { } name
+			? AddBox(into, MockupFormTexts.Words(name), required.Contains(name), width)
+			: AddBox(into, "Type", false, width);
 		AddSelect(box, choice.Options, choice.Index, width);
 		var chosen = choice.Chosen;
 		AddHelp(box, chosen, width);
@@ -557,7 +559,7 @@ internal sealed class MockupFromSchema
 		}
 
 		_open.Add(chosen.Target!);
-		AddFields(into, chosen, isChosen: true, choice.Discriminator, described, given, nesting, width);
+		AddFields(into, chosen, isChosen: true, choice.Discriminator, known, required, given, nesting, width);
 		_open.RemoveAt(_open.Count - 1);
 	}
 

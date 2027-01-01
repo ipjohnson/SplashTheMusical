@@ -267,7 +267,7 @@ public class MockupFromSchemaTests
 			  BankCard: { type: object, properties: { number: { type: string } } }
 			""");
 
-		Labels(mockup).Should().Equal(["Shape", "Kind", "Radius *", "Payment", "Type", "Number", "Size"]);
+		Labels(mockup).Should().Equal(["Shape", "Kind *", "Radius *", "Payment", "Type", "Number", "Size"]);
 		mockup.Should().Contain("- select:\n                  - option: A round table\n                  - option: A square table\n");
 		mockup.Should().Contain("- select:\n                  - option: Bank card\n                  - option: Text\n");
 		mockup.Should().Contain("- label: Size\n          - select:\n              - option: Number\n              - option: Text\n          - input: { type: number }\n");
@@ -290,6 +290,48 @@ public class MockupFromSchemaTests
 		mockup.Should().Contain("- option: Home\n              - option: { text: Store, selected: true }\n");
 		mockup.Should().Contain("- input: { value: Ring twice }\n");
 	}
+
+	[VerifyTest]
+	[Row("required: [kind]", "", "Kind *", "Street")]
+	[Row("required: [street]", "", "Kind", "Street *")]
+	[Row("description: Home or store", "required: [kind], ", "Kind *", "Street")]
+	[Row("discriminator: { propertyName: kind }\nrequired: [kind]", "", "Kind *", "Street")]
+	public void TheSelectThatStandsForARequiredFieldIsMarked(string around, string inside, string select, string field)
+	{
+		var mockup = Convert($$"""
+			{{around}}
+			oneOf:
+			  - { title: Home, {{inside}}properties: { kind: { const: home }, street: { type: string } } }
+			  - { title: Store, {{inside}}properties: { kind: { const: store }, shop: { type: string } } }
+			""");
+
+		Labels(mockup).Should().Equal([select, field]);
+	}
+
+	[VerifyTest]
+	public void AFieldThatTheObjectAroundAChoiceRequiresIsMarkedAndDrawnOnce()
+	{
+		var mockup = Convert("""
+			required: [kind, street, size, floor, note]
+			oneOf:
+			  - title: Home
+			    required: [note]
+			    properties: { kind: { const: home }, street: { type: string } }
+			    oneOf:
+			      - { title: A flat, properties: { size: { const: flat }, floor: { type: integer } } }
+			      - { title: A house, properties: { size: { const: house } } }
+			  - { title: Store, properties: { kind: { const: store } } }
+			""");
+
+		Labels(mockup).Should().Equal(["Kind *", "Street *", "Size *", "Floor *", "Note *"]);
+	}
+
+	[VerifyTest]
+	[Row("{ const: true }", "{ type: checkbox }")]
+	[Row("{ const: false }", "{ type: checkbox }")]
+	[Row("{ const: true, default: true }", "{ type: checkbox, checked: true }")]
+	public void ABooleanConstantIsACheckBoxThatOnlyAGivenValueChecks(string schema, string input) =>
+		Convert($"properties:\n  terms: {schema}\n").Should().Contain($"- input: {input}\n              - label: Terms\n");
 
 	[VerifyTest]
 	public void AOneOfOfConstantsIsASelectOfTheirTitlesAndOneOfRequiredListsIsNoChoice()
