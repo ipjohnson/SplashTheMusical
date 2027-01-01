@@ -147,6 +147,11 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 			}
 		}
 
+		if (graph.Ports is { } ports)
+		{
+			Hold(ports, nodes, edges, d, arena);
+		}
+
 		Share(graph, edges, d, dread);
 		scratch.Check = cancellationToken.CanBeCanceled ? new DreadCheck(cancellationToken.ThrowIfCancellationRequested) : null;
 		try
@@ -206,6 +211,25 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 
 		graph.Width = d.Width;
 		graph.Height = d.Height;
+	}
+
+	private static void Hold(LayoutPorts ports, int[] nodes, int[] edges, DreadDiagram d, DreadArena arena)
+	{
+		var (before, after) = (arena.Doubles(nodes.Length), arena.Doubles(nodes.Length));
+		for (var i = 0; i < nodes.Length; i++)
+		{
+			before[i] = ports.RoomBefore[nodes[i]];
+			after[i] = ports.RoomAfter[nodes[i]];
+		}
+
+		var (source, target) = (arena.Doubles(edges.Length), arena.Doubles(edges.Length));
+		for (var e = 0; e < edges.Length; e++)
+		{
+			source[e] = ports.SourceAt[edges[e]];
+			target[e] = ports.TargetAt[edges[e]];
+		}
+
+		d.Held = new DreadHeldEnds(before, after, source, target);
 	}
 
 	/// <summary>

@@ -66,6 +66,16 @@ internal static class DreadDiagramLayout
 			var sideways = Sideways(c, i, d.Direction);
 			var span = sideways ? d.NodeSpanSideways[i] : d.NodeSpan[i];
 			c.Span[i] = double.IsNaN(span) ? Math.Max(0, (sideways ? d.NodeHeight[i] : d.NodeWidth[i]) - (2 * DreadMetrics.Corner)) : span;
+			if (d.Held is { } held)
+			{
+				Room(c, i, sideways, held.RoomBefore[i], held.RoomAfter[i]);
+			}
+		}
+
+		for (var e = 0; d.Held is { } ends && e < d.EdgeCount; e++)
+		{
+			c.SourceOffset[e] = ends.SourceAt[e];
+			c.TargetOffset[e] = ends.TargetAt[e];
 		}
 
 		// An edge from an item to itself sits beside the item, across the flow, and the room laid out for the item
@@ -205,6 +215,22 @@ internal static class DreadDiagramLayout
 		d.Height = c.TotalHeight + (2 * pad);
 		ClearTitles(d, scratch.Arena);
 		EndLabels(d, scratch.Arena);
+	}
+
+	// Keeps room beside a node, as for an edge from the node to itself: the node's room grows, and its middle moves
+	// towards the side with more of it.
+	private static void Room(DreadCompound c, int node, bool sideways, double before, double after)
+	{
+		if (sideways)
+		{
+			c.Height[node] += before + after;
+			c.BiasY[node] += (after - before) / 2;
+		}
+		else
+		{
+			c.Width[node] += before + after;
+			c.BiasX[node] += (after - before) / 2;
+		}
 	}
 
 	private static double BoxX(DreadDiagram d, int item) => item < d.NodeCount ? d.NodeX[item] : d.GroupX[item - d.NodeCount];

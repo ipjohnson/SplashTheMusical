@@ -44,6 +44,9 @@ public sealed class ErLayout : DiagramLayout
 
 	internal FlowchartTitle? Title { get; }
 
+	/// <summary>The drawing of the enhanced layout, which stands for <see cref="Root"/>, or <c>null</c> in mermaid.js's layout.</summary>
+	internal ErEnhancedDrawing? Enhanced { get; init; }
+
 	internal FlowchartStyle Style { get; }
 
 	/// <summary>The graph of each call to dagre's <c>layout</c>, in call order.</summary>

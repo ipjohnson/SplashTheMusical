@@ -54,7 +54,7 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary>The engine's call, with the render's token cancelled at its deadline too, and the render's checks before and after it.</summary>
-	private static void Call(ILayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, List<int>? closed)
+	internal static void Call(ILayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, List<int>? closed)
 	{
 		var checkpoint = context.Checkpoint;
 		checkpoint.Check();
@@ -255,7 +255,7 @@ internal sealed partial class FlowchartElk
 		return points;
 	}
 
-	private static LayoutDirection HostDirection(string direction) => direction switch
+	internal static LayoutDirection HostDirection(string direction) => direction switch
 	{
 		"BT" => LayoutDirection.BottomToTop,
 		"LR" => LayoutDirection.LeftToRight,
@@ -396,7 +396,7 @@ internal sealed partial class FlowchartElk
 	private static bool Inside((double X, double Y, double Width, double Height) box, LayoutPoint point) =>
 		Math.Abs(point.X - box.X) < (box.Width / 2) - 0.5 && Math.Abs(point.Y - box.Y) < (box.Height / 2) - 0.5;
 
-	private static void Finite(string name, double x, double y, string what)
+	internal static void Finite(string name, double x, double y, string what)
 	{
 		if (!double.IsFinite(x) || !double.IsFinite(y))
 		{

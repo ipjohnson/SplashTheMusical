@@ -242,6 +242,7 @@ internal sealed class FrameLayout
 				LegendSample.Line => LineWidth + (entry.Paint is { Sign: not ToneSign.None } ? 4 + (2 * SignRadius) : 0),
 				LegendSample.Sign => 2 * SignRadius,
 				LegendSample.Diamond => SampleHeight,
+				LegendSample.Drawn => entry.Width,
 				LegendSample.Bar => SampleWidth + (entry.Paint is null ? 0 : 4 + (2 * SignRadius)),
 				LegendSample.Mark => Math.Ceiling(Widest(name)) + (2 * PillPadding),
 				_ => SampleWidth,
@@ -538,6 +539,9 @@ internal sealed class FrameLayout
 				break;
 			case LegendSample.Diamond:
 				Diamond.Write(svg, sample.X + (sample.Width / 2), middle, (SampleHeight / 2) - 1, entry.Fill!, entry.Stroke!, 1);
+				break;
+			case LegendSample.Drawn:
+				entry.Draw!(svg, sample.X, middle);
 				break;
 			case LegendSample.Sign:
 				ToneDrawing.WriteSign(svg, entry.Paint!, sample.X + SignRadius, middle, SignRadius);

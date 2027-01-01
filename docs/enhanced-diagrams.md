@@ -5,7 +5,8 @@ Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the read
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
 drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
 comments and its animations, and which every look but `mermaid` draws.
-[The sequence diagram](#the-sequence-diagrams-layout) has one too, which no look turns on yet.
+[The sequence diagram](#the-sequence-diagrams-layout) and [the ER diagram](#the-er-diagrams-layout) have one too, which no
+look turns on yet.
 A gantt chart takes all of its words, and every other type the words of the whole diagram, as
 [What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type and when to write a
 [figure](figure.md), and it gives the words the two share.
@@ -710,6 +711,56 @@ own, so the other keys, such as `actorMargin` and `messageFontSize`, change noth
 `SequencePicture` in the tests reads the texts, the boxes and the lines from an SVG. `SequenceEnhancedTests` of the
 conformance project fails when a text of a corpus case is over a line, a card or another text, when two frames touch, and when
 a message or a note is not in the blocks and the branch that hold it in the source.
+
+### The ER diagram's layout
+
+`ErEnhancedLayoutStep`, `ErPlacement` and `ErEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Er` draw it from the same
+`ErDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `er`. The words of
+[the comments](#er-diagram) and the animations are not drawn in it yet. The title and the frame's words are. The tables of a
+[SQL file](sql.md) follow the option of `er`.
+
+- **A table is a card.** Its name or its alias stands in a head, and each column has a row with its keys, its name, its type
+  and its comment. A part that no column of the table has takes no room. A table without columns is its head alone.
+- **A key has a sign and its letters**: a key for `PK`, an arrow for `FK` and a diamond for `UK`. The name of a primary key
+  column is bold. The legend says the words.
+- **A line ends at the row of a foreign key** where `ErForeignKeys` finds the one column that the relationship is about, and
+  else at the card. It never ends at the row of another column. The end at the other table is at its card, because the
+  source does not say which column a foreign key refers to.
+- **The line comes in from a side** to reach its row. In a diagram that flows down or up it runs beside the card to the row,
+  in a lane of its own, and the cards keep that room clear.
+- **A cardinality is the sign of crow's foot notation** at its end of the line, outside the card. The legend gives each that
+  the picture has its words, such as "Zero or more". A non-identifying relationship is dashed.
+- **Lines that end at one row stand apart**, and so do the lines at one side of a card. A card grows when its ends need more
+  room than it has.
+- **A relationship of a table with itself** is a loop beside the card, with its label at the loop. It goes to the row of the
+  foreign key, such as `manager_employee_id`, where there is one.
+- **A name wraps** at 220 and a comment too, and a column's name and type at 180. One long word takes up to 360 in a head and
+  300 in a row before it is broken. The label of a line wraps at 160.
+- **A `subgraph` is an area with its title** around its tables, and a line may end at it.
+- **`classDef`, `class` and `style`** colour the card's head, its outline and its texts. The rows keep the theme's colour. A
+  text colour that could not be read on what is under it is replaced by one that can.
+
+A foreign key belongs to a relationship when its column has the key `FK` and its name says the other table:
+
+| The column | The table | Why |
+|---|---|---|
+| `customer_id`, `customerId`, `fk_customer`, `customer` | `CUSTOMER` | The table's name, with or without a word for a key |
+| `sku` | A table whose primary key is `sku` | The primary key's name, unless it is one many tables have, such as `id` |
+| `billing_address_id` | `ADDRESS` | The table's name after other words, unless `BILLING_ADDRESS` is a table too |
+
+Case, separators and a plural do not count. When two columns fit, the label picks one only if it is the column's name or the
+words before the table's, such as `billing`. When two columns or two relationships are left, none is picked, and the lines
+end at the card. A column at the end with many rows goes before one at the other end.
+
+The engine is `layout: dread` where neither the diagram nor the host sets `layout`. `LayoutPorts` tells it where each end is
+held and how much room to keep beside a card. Another engine places the cards with that room around them, and `ErPlacement`
+takes each line from there to its row. The diagram reads `nodeSpacing`, `rankSpacing` and `useMaxWidth` of the `er`
+config. The sizes, the paddings and the fonts are the layout's own, so the other keys, such as `entityPadding`,
+change nothing.
+
+`ErPicture` in the tests reads the cards, the rows, the lines and the texts from an SVG. `ErEnhancedTests` of the conformance
+project fails when a corpus case has a text over a line, a card, a sign or another text, a line through a card, a line that
+does not end at the row of its foreign key, or a line that ends at the row of any other column.
 
 ## What was dropped, renamed and merged
 

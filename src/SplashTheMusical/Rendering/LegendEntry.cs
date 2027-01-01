@@ -12,6 +12,7 @@ internal enum LegendSample
 	Mark,
 	Sign,
 	Diamond,
+	Drawn,
 }
 
 /// <summary>One sign of the picture with its words. The sample before the words is drawn as the picture draws the sign.</summary>
@@ -47,6 +48,16 @@ internal sealed class LegendEntry
 
 	/// <summary>Whether a box is a pill, as the end of a figure is.</summary>
 	public bool IsPill { get; private init; }
+
+	/// <summary>The width of a sample that <see cref="Draw"/> writes.</summary>
+	public double Width { get; private init; }
+
+	/// <summary>Writes the sample of a sign that only one diagram type has, by its left and its middle.</summary>
+	public Action<SvgWriter, double, double>? Draw { get; private init; }
+
+	/// <summary>A sign that only one diagram type has, such as a cardinality.</summary>
+	/// <param name="draw">Writes the sign with its left at the first number and its middle at the height of the second.</param>
+	public static LegendEntry Drawn(string text, double width, Action<SvgWriter, double, double> draw) => new(LegendSample.Drawn, text) { Width = width, Draw = draw };
 
 	/// <summary>A block of a tone, with the tone's sign on it.</summary>
 	public static LegendEntry Box(string text, TonePaint paint, bool isPill = false) => new(LegendSample.Box, text) { Paint = paint, IsPill = isPill };
