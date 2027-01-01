@@ -96,6 +96,13 @@ public class FigureFromFlowchartTests
 	[Row("a --> b\na -->|error| c --> d", "a|b")]
 	[Row("a -->|no errors| b --> c\na --> d", "a|b|c")]
 	[Row("a -->|failed| b --> c", "a|b|c")]
+	// Only a failure leaves the last step: a retry, a rollback, and a rollback beside another end.
+	[Row("a[Build] --> b[Test] --> c[Package] --> d[Deploy]\nb -->|failed| x[Report]\nd -->|failed| c", "Build|Test|Package|Deploy")]
+	[Row("a[Checkout] --> b[Compile] --> c{Unit tests pass?}\nc -->|yes| d[Package] --> e[Deploy] --> f[Live]\nc -->|no| x[Notify the author]:::fail\nf -->|health check failed| y[Roll back] --> e", "Checkout|Compile|Unit tests pass?|Package|Deploy|Live")]
+	[Row("a[Package] --x b[Archive]\na --> c[Deploy] --> d[Deploy 2]\nd -->|health check failed| e[Roll back] --> c", "Package|Deploy|Deploy 2")]
+	// The last step leads back with an ordinary edge.
+	[Row("a --> b --> c --> d\nb -->|failed| x\nd -->|next change| a2[Plan] --> b", "a|b|c|d|Plan")]
+	[Row("a --> b --> c --> d\nb -->|failed| x\nd -->|again| c", "a|b|c|d")]
 	// No block is an end, and no block is a start.
 	[Row("a --> b --> c --> b", "a|b|c")]
 	[Row("a --> b --> c --> a", "a|b|c")]
@@ -237,6 +244,56 @@ public class FigureFromFlowchartTests
 
 		Names(NotNull(figure.Path).Blocks).Should().Be("Deploy|Deploy 2|Deploy 3|Deploy 4");
 		string.Join('|', problems.Select(problem => problem.Code)).Should().Be("DuplicateName|DuplicateName");
+	}
+
+	[VerifyTest]
+	public void ABuildPipelineWhoseLastStepIsRolledBackKeepsItsPathAndHasTheFailuresAtTheRight()
+	{
+		var (code, stdout, stderr) = Run("""
+			flowchart LR
+			  a[Checkout] --> b[Compile] --> c{Unit tests pass?}
+			  c -->|yes| d[Package] --> e[Deploy] --> f[Live]
+			  c -->|no| x[Notify the author]:::fail
+			  f -->|health check failed| y[Roll back] --> e
+
+			""");
+
+		code.Should().Be(0);
+		stdout.Should().Be("""
+			figure
+
+			role "fail" = fail
+
+			path:
+			  Checkout
+			  Compile
+			  Unit tests pass?
+			  > yes
+			  Package
+			  Deploy
+			  Live
+
+			right:
+			  Notify the author [end, "fail"]
+			  Roll back
+			  fail Unit tests pass? -> Notify the author: no
+			  fail Live -> Roll back: health check failed
+			  Roll back -> Deploy
+
+			""");
+		string.Join('|', stderr.Split('\n').Where(line => line.Contains("NoSentence", StringComparison.Ordinal)).Select(line => line.Split('\'')[1]))
+			.Should().Be("Checkout|Compile|Unit tests pass?|Package|Deploy|Live|Roll back");
+	}
+
+	[VerifyTest]
+	public void AWarningNamesABlockAsTheFigureDoes()
+	{
+		var (_, problems) = Convert("a[Deploy] --> b[Deploy] --- c\nclick b \"https://example.com\" \"Twice\"");
+
+		var messages = string.Join('\n', problems.Select(problem => problem.Message));
+		messages.Should().Contain("The link of 'Deploy 2' to https://example.com is not kept");
+		messages.Should().Contain("The tooltip of 'Deploy 2', 'Twice', is not kept");
+		messages.Should().Contain("The edge 'Deploy 2 -> c' had no arrowhead");
 	}
 
 	[VerifyTest]

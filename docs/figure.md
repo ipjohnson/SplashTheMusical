@@ -846,7 +846,9 @@ so only the name counts:
 **The longest chain from a start to an end becomes `path:`**, and an edge's text becomes the `>` line of its hop.
 
 - A chain with no failure wins over a longer one that has one, because the path is the usual way.
-- A loop is cut at the edge that leads back.
+- A block that only a failure leaves is an end of such a chain, as a last step that is tried again or rolled back.
+- A loop is cut at the edge that leads back. When every chain with no failure runs into a loop, the path ends at the
+  block that leads back.
 - A flowchart's direction is not kept. A path runs down.
 
 **An edge is a `fail`** when it leads to a node of the class `fail`, `failed`, `failure` or `error`, when its text says so,

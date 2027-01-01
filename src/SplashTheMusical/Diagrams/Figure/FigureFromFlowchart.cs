@@ -43,6 +43,9 @@ internal sealed class FigureFromFlowchart
 	private readonly List<Block> _blocks = [];
 	private readonly List<FlowchartLink> _links = [];
 
+	/// <summary>Each edge that is drawn, with the blocks it ends at, or -1.</summary>
+	private readonly List<(FlowchartEdge Edge, int From, int To)> _ends = [];
+
 	/// <summary>The index in <see cref="_blocks"/> of each node by its id.</summary>
 	private readonly Dictionary<string, int> _blockOf = new(StringComparer.Ordinal);
 	private readonly Dictionary<string, FlowchartSubgraph> _groups = new(StringComparer.Ordinal);
@@ -77,6 +80,8 @@ internal sealed class FigureFromFlowchart
 
 		ReadEdges();
 		FindAny();
+		WarnOfParts();
+		WarnOfEdges();
 		var path = FlowchartChain.Find(_blocks.Count, _links);
 		PickSides(path);
 		WritePath(path);
@@ -157,7 +162,6 @@ internal sealed class FigureFromFlowchart
 			if (!_groups.ContainsKey(node.Id) && !empty.Contains(node.Id))
 			{
 				AddBlock(node.Id, node.Label, node.LabelType, node.Classes);
-				WarnOfParts(node);
 			}
 		}
 
@@ -179,7 +183,18 @@ internal sealed class FigureFromFlowchart
 		_blocks.Add(new Block(name, code is not null, sentence, classes));
 	}
 
-	/// <summary>The links of a node that a figure has no place for.</summary>
+	/// <summary>Names the links, tooltips and images of the nodes, which a figure has no place for.</summary>
+	private void WarnOfParts()
+	{
+		foreach (var node in _flowchart.Nodes)
+		{
+			if (_blockOf.ContainsKey(node.Id))
+			{
+				WarnOfParts(node);
+			}
+		}
+	}
+
 	private void WarnOfParts(FlowchartNode node)
 	{
 		var name = _blocks[_blockOf[node.Id]].Name;
@@ -211,21 +226,10 @@ internal sealed class FigureFromFlowchart
 
 			var from = EndOf(edge.Start, isSource: true);
 			var to = EndOf(edge.End, isSource: false);
-			var isGroups = _groups.ContainsKey(edge.Start) || _groups.ContainsKey(edge.End);
-			if (from < 0 || to < 0 || (isGroups && (from == to || edge.Start == edge.End)))
+			_ends.Add((edge, from, to));
+			if (JoinsItself(edge, from, to))
 			{
-				NotKept($"The edge '{NameOf(edge.Start)} -> {NameOf(edge.End)}' is not kept, because it joins a subgraph to itself.");
 				continue;
-			}
-
-			if (isGroups)
-			{
-				NotKept($"The edge '{NameOf(edge.Start)} -> {NameOf(edge.End)}' joins a subgraph, which a figure has no block for. It is '{_blocks[from].Name} -> {_blocks[to].Name}' in the figure. Check that it is what the edge meant.");
-			}
-
-			if (edge.Type == FlowchartEdgeType.Open)
-			{
-				NotKept($"The edge '{_blocks[from].Name} -> {_blocks[to].Name}' had no arrowhead, and a figure's edge has one. Check that it points the right way.");
 			}
 
 			var text = Join(Lines(edge.Label, edge.LabelType));
@@ -242,6 +246,35 @@ internal sealed class FigureFromFlowchart
 				_blocks[link.From].HasNext = true;
 				to.HasNext |= link.Both;
 				to.IsReached = true;
+			}
+		}
+	}
+
+	private bool IsOfGroup(FlowchartEdge edge) => _groups.ContainsKey(edge.Start) || _groups.ContainsKey(edge.End);
+
+	/// <summary>Whether the edge of a subgraph leads to no other block, so the figure has none for it.</summary>
+	private bool JoinsItself(FlowchartEdge edge, int from, int to) =>
+		from < 0 || to < 0 || (IsOfGroup(edge) && (from == to || edge.Start == edge.End));
+
+	/// <summary>Names each edge that the figure has in another form or not at all.</summary>
+	private void WarnOfEdges()
+	{
+		foreach (var (edge, from, to) in _ends)
+		{
+			if (JoinsItself(edge, from, to))
+			{
+				NotKept($"The edge '{NameOf(edge.Start)} -> {NameOf(edge.End)}' is not kept, because it joins a subgraph to itself.");
+				continue;
+			}
+
+			if (IsOfGroup(edge))
+			{
+				NotKept($"The edge '{NameOf(edge.Start)} -> {NameOf(edge.End)}' joins a subgraph, which a figure has no block for. It is '{_blocks[from].Name} -> {_blocks[to].Name}' in the figure. Check that it is what the edge meant.");
+			}
+
+			if (edge.Type == FlowchartEdgeType.Open)
+			{
+				NotKept($"The edge '{_blocks[from].Name} -> {_blocks[to].Name}' had no arrowhead, and a figure's edge has one. Check that it points the right way.");
 			}
 		}
 	}

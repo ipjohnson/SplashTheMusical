@@ -2,7 +2,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// Finds the chain of a flowchart that a figure's path is: the longest one from a start, which no edge leads to, to an
-/// end, which no edge leaves.
+/// end, which no edge leaves but a failure.
 /// </summary>
 /// <remarks>
 /// A loop is cut at the edge that leads back into it, seen from each start on its own, so a retry does not make a chain
@@ -13,7 +13,9 @@ internal sealed class FlowchartChain
 {
 	private readonly List<FlowchartLink>[] _leaving;
 	private readonly bool[] _isStart;
-	private readonly bool[] _isEnd;
+
+	/// <summary>Whether an edge that is no failure leaves the block.</summary>
+	private readonly bool[] _goesOn;
 
 	/// <summary>Whether a node stands for any state, so it is no block and no chain starts there.</summary>
 	private readonly bool[] _isAny;
@@ -30,7 +32,7 @@ internal sealed class FlowchartChain
 	{
 		_leaving = new List<FlowchartLink>[blocks];
 		_isStart = new bool[blocks];
-		_isEnd = new bool[blocks];
+		_goesOn = new bool[blocks];
 		_isAny = new bool[blocks];
 		_seen = new int[blocks];
 		_isOpen = new bool[blocks];
@@ -41,7 +43,6 @@ internal sealed class FlowchartChain
 		{
 			_leaving[i] = [];
 			_isStart[i] = true;
-			_isEnd[i] = true;
 		}
 
 		foreach (var link in links)
@@ -55,7 +56,7 @@ internal sealed class FlowchartChain
 			{
 				_leaving[link.From].Add(link);
 				_isStart[link.To] = false;
-				_isEnd[link.From] = false;
+				_goesOn[link.From] |= !link.Fails;
 			}
 		}
 	}
@@ -71,11 +72,13 @@ internal sealed class FlowchartChain
 	}
 
 	/// <summary>
-	/// The longest chain of two blocks or more that the first of these has: no failure and an end, an end, and any last
-	/// block. Without <paramref name="fromStarts"/>, for a flowchart of loops, it is from the first block that has one.
+	/// The longest chain of two blocks or more with no failure, or else with one. Each is to an end, or else to any last
+	/// block, such as one that only leads back. Without <paramref name="fromStarts"/>, for a flowchart of loops, it is from
+	/// the first block that has one.
 	/// </summary>
 	private List<int>? Longest(bool fromStarts) =>
 		Longest(fromStarts, withFailures: false, toEnds: true)
+		?? Longest(fromStarts, withFailures: false, toEnds: false)
 		?? Longest(fromStarts, withFailures: true, toEnds: true)
 		?? Longest(fromStarts, withFailures: true, toEnds: false);
 
@@ -142,7 +145,7 @@ internal sealed class FlowchartChain
 				continue;
 			}
 
-			if (_length[block] == 0 && (_isEnd[block] || !toEnds))
+			if (_length[block] == 0 && (!toEnds || (withFailures ? edges.Count == 0 : !_goesOn[block])))
 			{
 				_length[block] = 1;
 			}
