@@ -6,7 +6,15 @@ namespace SplashTheMusical.Schemas;
 /// Resolves the <c>$ref</c>s of a document that holds schemas. Each resolves within the document as a JSON pointer, such
 /// as <c>#/$defs/Step</c>.
 /// </summary>
-internal sealed class SchemaReferences(MermaidValue root)
+/// <param name="through">
+/// Whether a pointer passes through a <c>$ref</c> on its way, as <c>#/channels/orders/messages/placed</c> does when the
+/// channel <c>orders</c> is itself a <c>$ref</c>.
+/// </param>
+/// <param name="unwrap">
+/// Gives the value inside a wrapper that <see cref="Deref"/> reaches, such as the schema of an object that names its
+/// format, or the value itself.
+/// </param>
+internal sealed class SchemaReferences(MermaidValue root, bool through = false, Func<MermaidValue, MermaidValue>? unwrap = null)
 {
 	/// <summary>The most <c>$ref</c>s followed in a row, past which a chain is taken for a cycle.</summary>
 	public const int MaxHops = 32;
@@ -23,21 +31,47 @@ internal sealed class SchemaReferences(MermaidValue root)
 	/// </summary>
 	public MermaidValue? Deref(MermaidValue? value)
 	{
-		for (var hop = 0; hop < MaxHops; hop++)
+		var hops = MaxHops;
+		return Deref(value, ref hops);
+	}
+
+	/// <summary>The value a <c>$ref</c> within the document points to, or <c>null</c> when it points to nothing or to another file.</summary>
+	public MermaidValue? Resolve(string reference)
+	{
+		var hops = MaxHops;
+		return Resolve(reference, ref hops);
+	}
+
+	// The hops left are shared by a chain and by the $refs its pointers pass through, so a document of $refs that fork
+	// costs no more than a chain does.
+	private MermaidValue? Deref(MermaidValue? value, ref int hops)
+	{
+		for (; hops > 0; hops--)
 		{
-			if (RefOf(value) is not { } reference)
+			if (RefOf(value) is { } reference)
+			{
+				value = Resolve(reference, ref hops);
+				continue;
+			}
+
+			if (unwrap is null || value is null)
 			{
 				return value;
 			}
 
-			value = Resolve(reference);
+			var inner = unwrap(value);
+			if (ReferenceEquals(inner, value))
+			{
+				return value;
+			}
+
+			value = inner;
 		}
 
 		return null;
 	}
 
-	/// <summary>The value a <c>$ref</c> within the document points to, or <c>null</c> when it points to nothing or to another file.</summary>
-	public MermaidValue? Resolve(string reference)
+	private MermaidValue? Resolve(string reference, ref int hops)
 	{
 		if (reference.Length == 0 || reference[0] != '#')
 		{
@@ -61,7 +95,14 @@ internal sealed class SchemaReferences(MermaidValue root)
 		{
 			var end = pointer[at..].IndexOf('/');
 			var token = Unescape(end < 0 ? pointer[at..] : pointer.Slice(at, end));
-			value = Step(value, token);
+			var next = Step(value, token);
+			if (next is null && through && RefOf(value) is not null)
+			{
+				hops--;
+				next = Deref(value, ref hops) is { } target ? Step(target, token) : null;
+			}
+
+			value = next;
 			if (value is null || end < 0)
 			{
 				return value;

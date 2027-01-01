@@ -39,11 +39,19 @@ internal static class DiagramDetector
 			return "error";
 		}
 
-		// STM's own type, which no detector of mermaid.js matches but c4's, which finds its keywords anywhere.
-		if (text.Length > 0 && text[0] is 'o' or '{' or '#' or '"' or '\'' or '-' or '﻿'
-			&& Schemas.DocumentKey.IsFirst(text, OpenApi.OpenApiDocument.Type, Schemas.DocumentKey.HasFrontMatter(source[..keyword])))
+		// STM's own types, which no detector of mermaid.js matches but c4's, which finds its keywords anywhere.
+		if (text.Length > 0 && text[0] is 'o' or 'a' or '{' or '#' or '"' or '\'' or '-' or '﻿')
 		{
-			return OpenApi.OpenApiDocument.Type;
+			var allowMarker = Schemas.DocumentKey.HasFrontMatter(source[..keyword]);
+			if (Schemas.DocumentKey.IsFirst(text, OpenApi.OpenApiDocument.Type, allowMarker))
+			{
+				return OpenApi.OpenApiDocument.Type;
+			}
+
+			if (Schemas.DocumentKey.IsFirst(text, AsyncApi.AsyncApiDocument.Type, allowMarker))
+			{
+				return AsyncApi.AsyncApiDocument.Type;
+			}
 		}
 
 		// STM's own type, whose schema may start with any key.

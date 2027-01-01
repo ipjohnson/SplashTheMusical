@@ -1,0 +1,339 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Shop events",
+    "version": "1.4.0"
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "orderPlaced": {
+      "address": "shop.orders.{region}.placed",
+      "summary": "Every order a customer places",
+      "parameters": {
+        "region": {
+          "description": "The region the order ships to",
+          "enum": [
+            "north",
+            "south",
+            "west"
+          ]
+        }
+      },
+      "messages": {
+        "OrderPlaced": {
+          "$ref": "#/components/messages/OrderPlaced"
+        },
+        "OrderPlacedV1": {
+          "summary": "The first shape of the event, for old readers",
+          "contentType": "application/vnd.shop.v1+json",
+          "payload": {
+            "type": "object",
+            "required": [
+              "order"
+            ],
+            "properties": {
+              "order": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "parcelMoved": {
+      "$ref": "#/components/channels/parcelMoved"
+    },
+    "stockRequests": {
+      "address": "shop.stock.requests",
+      "title": "Questions about the stock",
+      "messages": {
+        "StockQuestion": {
+          "summary": "Asks how many of an article are left",
+          "correlationId": {
+            "description": "The id the answer repeats",
+            "location": "$message.header#/correlationId"
+          },
+          "headers": {
+            "type": "object",
+            "required": [
+              "replyTo"
+            ],
+            "properties": {
+              "replyTo": {
+                "type": "string"
+              }
+            }
+          },
+          "payload": {
+            "type": "object",
+            "required": [
+              "sku"
+            ],
+            "properties": {
+              "sku": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "stockAnswers": {
+      "address": null,
+      "description": "The channel the asker names in replyTo",
+      "messages": {
+        "StockAnswer": {
+          "payload": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "priceChanged": {
+      "address": "shop.prices.changed",
+      "messages": {
+        "PriceChanged": {
+          "title": "A price changed",
+          "payload": {
+            "$ref": "#/components/schemas/Price"
+          }
+        }
+      }
+    }
+  },
+  "operations": {
+    "announceOrder": {
+      "action": "send",
+      "summary": "Tell the warehouse of a new order",
+      "channel": {
+        "$ref": "#/channels/orderPlaced"
+      }
+    },
+    "countOrders": {
+      "action": "receive",
+      "title": "Count the orders of the day",
+      "channel": {
+        "$ref": "#/channels/orderPlaced"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/orderPlaced/messages/OrderPlaced"
+        }
+      ]
+    },
+    "followParcel": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/parcelMoved"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/parcelMoved/messages/ParcelMoved"
+        }
+      ],
+      "traits": [
+        {
+          "$ref": "#/components/operationTraits/Tracked"
+        }
+      ]
+    },
+    "askStock": {
+      "action": "send",
+      "summary": "Ask the stock before the order is paid",
+      "channel": {
+        "$ref": "#/channels/stockRequests"
+      },
+      "reply": {
+        "address": {
+          "location": "$message.header#/replyTo"
+        },
+        "channel": {
+          "$ref": "#/channels/stockAnswers"
+        }
+      }
+    }
+  },
+  "components": {
+    "channels": {
+      "parcelMoved": {
+        "address": "shop.parcels.{parcelId}",
+        "parameters": {
+          "parcelId": {
+            "description": "The parcel",
+            "location": "$message.payload#/id"
+          }
+        },
+        "messages": {
+          "ParcelMoved": {
+            "summary": "A parcel reached a stop",
+            "payload": {
+              "$ref": "#/components/schemas/Parcel"
+            },
+            "traits": [
+              {
+                "$ref": "#/components/messageTraits/Traced"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "messages": {
+      "OrderPlaced": {
+        "summary": "A customer placed an order",
+        "headers": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "description": "The till or the site",
+              "type": "string",
+              "enum": [
+                "till",
+                "site"
+              ]
+            }
+          }
+        },
+        "payload": {
+          "$ref": "#/components/schemas/Order"
+        },
+        "traits": [
+          {
+            "$ref": "#/components/messageTraits/Traced"
+          }
+        ]
+      }
+    },
+    "messageTraits": {
+      "Traced": {
+        "summary": "A message with a trace",
+        "headers": {
+          "type": "object",
+          "properties": {
+            "traceId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "source": {
+              "type": "string"
+            }
+          }
+        },
+        "correlationId": {
+          "location": "$message.header#/traceId"
+        }
+      }
+    },
+    "operationTraits": {
+      "Tracked": {
+        "summary": "Follow each parcel on the map"
+      }
+    },
+    "schemas": {
+      "Order": {
+        "description": "An order of one customer",
+        "type": "object",
+        "required": [
+          "id",
+          "customer",
+          "lines"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/Customer"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parcel": {
+            "$ref": "#/components/schemas/Parcel"
+          }
+        }
+      },
+      "Customer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "Line": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          }
+        }
+      },
+      "Parcel": {
+        "description": "A box on its way",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stop": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/Order"
+          }
+        }
+      },
+      "Price": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR",
+              "SEK",
+              "NOK"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

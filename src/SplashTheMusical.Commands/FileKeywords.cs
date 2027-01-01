@@ -1,3 +1,4 @@
+using SplashTheMusical.Diagrams.AsyncApi;
 using SplashTheMusical.Diagrams.JsonSchema;
 using SplashTheMusical.Diagrams.OpenApi;
 using SplashTheMusical.Schemas;
@@ -6,8 +7,9 @@ namespace SplashTheMusical.Commands;
 
 /// <summary>
 /// The keyword line <c>stm</c> gives a file's text by the file's ending, so the file is read as the diagram type of that
-/// keyword. A file whose first line is one of the keywords already is read as it is, and so is an OpenAPI spec or a JSON
-/// Schema, which <see cref="DocumentKey"/> and <see cref="JsonSchemaDetector"/> know by their content.
+/// keyword. A file whose first line is one of the keywords already is read as it is, and so is an OpenAPI spec, an
+/// AsyncAPI document or a JSON Schema, which <see cref="DocumentKey"/> and <see cref="JsonSchemaDetector"/> know by their
+/// content.
 /// </summary>
 internal static class FileKeywords
 {
@@ -38,6 +40,7 @@ internal static class FileKeywords
 		var keyword = KeywordOf(path, DocumentKey.ValueOf(text, JsonSchemaDetector.Key, allowMarker: true) >= 0);
 		if (keyword is null || StartsWithKeyword(text)
 			|| DocumentKey.IsFirst(text, OpenApiDocument.Type, allowMarker: false)
+			|| DocumentKey.IsFirst(text, AsyncApiDocument.Type, allowMarker: false)
 			|| JsonSchemaDetector.IsSchema(text, allowMarker: false))
 		{
 			return null;

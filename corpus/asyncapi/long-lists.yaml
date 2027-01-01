@@ -1,0 +1,196 @@
+# A channel list, a channel and a message longer than the frame.
+asyncapi: 3.0.0
+info:
+  title: A museum's event bus with a title that is longer than the line under the level's name has room for, so it ends in an ellipsis
+  version: 12.0.0
+channels:
+  paintings:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.paintings.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+      Opened:
+        summary: The room opened and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+      Closed:
+        summary: The room closed and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+      Cleaned:
+        summary: The room cleaned and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+      Lit:
+        summary: The room lit and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+      Darkened:
+        summary: The room darkened and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+      Guarded:
+        summary: The room guarded and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+      Moved:
+        summary: The room moved and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+      Restored:
+        summary: The room restored and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+      Lent:
+        summary: The room lent and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+  sculptures:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.sculptures.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+  drawings:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.drawings.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+  prints:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.prints.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+  photographs:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.photographs.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+  maps:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.maps.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+  coins:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.coins.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+  clocks:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.clocks.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+  costumes:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.costumes.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+  instruments:
+    address: museum.of.the.city.on.the.river.{floor}.{room}.instruments.visitors-counted-every-quarter-hour
+    parameters:
+      floor: { description: The floor }
+      room: { description: The room }
+    messages:
+      Counted:
+        summary: The room counted and everything a reader of the bus might want to know about it, at length
+        payload:
+          $ref: '#/components/schemas/AVeryLongNameOfASchemaForTheVisitorsOfARoom'
+operations:
+  watchPaintings1:
+    action: receive
+    summary: Watch the paintings for desk 1 of the museum and pass on what it sees to the guard on duty that night
+    channel: { $ref: '#/channels/paintings' }
+  watchPaintings2:
+    action: send
+    summary: Watch the paintings for desk 2 of the museum and pass on what it sees to the guard on duty that night
+    channel: { $ref: '#/channels/paintings' }
+  watchPaintings3:
+    action: receive
+    summary: Watch the paintings for desk 3 of the museum and pass on what it sees to the guard on duty that night
+    channel: { $ref: '#/channels/paintings' }
+  watchPaintings4:
+    action: send
+    summary: Watch the paintings for desk 4 of the museum and pass on what it sees to the guard on duty that night
+    channel: { $ref: '#/channels/paintings' }
+  watchPaintings5:
+    action: receive
+    summary: Watch the paintings for desk 5 of the museum and pass on what it sees to the guard on duty that night
+    channel: { $ref: '#/channels/paintings' }
+  watchPaintings6:
+    action: send
+    summary: Watch the paintings for desk 6 of the museum and pass on what it sees to the guard on duty that night
+    channel: { $ref: '#/channels/paintings' }
+  watchPaintings7:
+    action: receive
+    summary: Watch the paintings for desk 7 of the museum and pass on what it sees to the guard on duty that night
+    channel: { $ref: '#/channels/paintings' }
+  watchPaintings8:
+    action: send
+    summary: Watch the paintings for desk 8 of the museum and pass on what it sees to the guard on duty that night
+    channel: { $ref: '#/channels/paintings' }
+  watchPaintings9:
+    action: receive
+    summary: Watch the paintings for desk 9 of the museum and pass on what it sees to the guard on duty that night
+    channel: { $ref: '#/channels/paintings' }
+components:
+  schemas:
+    AVeryLongNameOfASchemaForTheVisitorsOfARoom:
+      type: object
+      properties:
+        hour8: { type: integer }
+        hour9: { type: integer }
+        hour10: { type: integer }
+        hour11: { type: integer }
+        hour12: { type: integer }
+        hour13: { type: integer }
+        hour14: { type: integer }
+        hour15: { type: integer }
+        hour16: { type: integer }
+        hour17: { type: integer }
+        hour18: { type: integer }
+        hour19: { type: integer }

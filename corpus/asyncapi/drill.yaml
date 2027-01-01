@@ -1,0 +1,65 @@
+---
+title: From a channel to a field
+animation:
+  steps:
+    - drill: temperature
+    - drill: temperature > report
+    - drill: temperature > report > Reading
+    - drill: temperature > report > Reading > payload
+    - drill: temperature > report > Reading > payload > sensor
+    - label: Back to the channels
+      drill: ''
+---
+asyncapi: 3.0.0
+info:
+  title: Greenhouse
+  version: 0.3.0
+channels:
+  temperature:
+    address: greenhouse/{bed}/temperature
+    parameters:
+      bed:
+        description: The bed the sensor is in
+    messages:
+      Reading:
+        summary: One reading of a sensor
+        contentType: application/json
+        payload:
+          $ref: '#/components/schemas/Reading'
+  vents:
+    address: greenhouse/vents
+    messages:
+      Turn:
+        payload:
+          type: object
+          properties:
+            open: { type: boolean }
+operations:
+  report:
+    action: send
+    summary: Report the temperature each minute
+    channel:
+      $ref: '#/channels/temperature'
+  turnVents:
+    action: receive
+    summary: Open or close the vents
+    channel:
+      $ref: '#/channels/vents'
+components:
+  schemas:
+    Reading:
+      type: object
+      required: [celsius, sensor]
+      properties:
+        celsius: { type: number }
+        at: { type: string, format: date-time }
+        sensor:
+          $ref: '#/components/schemas/Sensor'
+    Sensor:
+      description: A sensor of a bed
+      type: object
+      properties:
+        id: { type: string }
+        battery: { type: integer }
+        last:
+          $ref: '#/components/schemas/Reading'

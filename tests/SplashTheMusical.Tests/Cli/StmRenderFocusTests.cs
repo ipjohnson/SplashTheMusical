@@ -1,10 +1,11 @@
 using System.Xml.Linq;
+using SplashTheMusical.Tests.AsyncApi;
 using SplashTheMusical.Tests.OpenApi;
 using static SplashTheMusical.Tests.Cli.SharedStmCommandTests;
 
 namespace SplashTheMusical.Tests.Cli;
 
-/// <summary><c>stm render</c> of an OpenAPI spec, and its <c>--focus</c>.</summary>
+/// <summary><c>stm render</c> of an OpenAPI spec and an AsyncAPI document, and its <c>--focus</c>.</summary>
 public class StmRenderFocusTests
 {
 	private const string Schema = "/plans/{id}/steps > POST > 201 > Step";
@@ -23,6 +24,23 @@ public class StmRenderFocusTests
 		host.Stderr.ToString().Should().BeEmpty();
 		host.Files["plans.svg"].Should().Be(Mermaid.Default.RenderSvg(spec) + "\n");
 		host.Files["plans.svg"].Should().Contain(">Paths</text>");
+	}
+
+	[VerifyTest]
+	[Row("events.asyncapi.yaml", "shop.yaml")]
+	[Row("asyncapi.json", "shop.json")]
+	public void AnAsyncApiFileWithNoKeywordLineDrawsItsChannels(string file, string name)
+	{
+		var text = AsyncApiCorpus.Source(name);
+		var host = new MemoryHost { Files = { [file] = text } };
+
+		Commands.StmCommand.Run(["render", file, "-o", "channels.svg"], host).Should().Be(0);
+		Commands.StmCommand.Run(["render", file, "--focus", "orderPlaced > countOrders > OrderPlaced > payload", "-o", "payload.svg"], host).Should().Be(0);
+
+		host.Stderr.ToString().Should().BeEmpty();
+		host.Files["channels.svg"].Should().Contain(">Channels</text>");
+		host.Files["channels.svg"].Should().Contain(">receive</text>");
+		host.Files["payload.svg"].Should().Contain(">customer</text>");
 	}
 
 	[VerifyTest]

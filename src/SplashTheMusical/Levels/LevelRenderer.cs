@@ -409,7 +409,13 @@ internal static class LevelRenderer
 		}
 		else
 		{
-			x = WriteName(pen, row, x, middle, leftLimit);
+			var kept = 0.0;
+			for (var i = 0; row.KeepsChips && i < Math.Min(row.Chips.Count, MaxChips); i++)
+			{
+				kept += pen.MarkWidth(row.Chips[i].Text) + (i == 0 ? Gap : MarkGap);
+			}
+
+			x = WriteName(pen, row, x, middle, leftLimit - kept);
 		}
 
 		if ((row.Flags & LevelRowFlags.Required) != 0 && x < leftLimit)
