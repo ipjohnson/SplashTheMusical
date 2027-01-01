@@ -16,7 +16,7 @@ public static partial class Playground
 	private static readonly PlaygroundLevel Level = new();
 
 	/// <summary>
-	/// Draws a source. <paramref name="part"/> is the id of the part of the last drawing that a reader clicked, whose level
+	/// Draws a source. <paramref name="part"/> is the id of the part of the last drawing that a reader clicked, whose move
 	/// is drawn, or empty to draw the level on the page again. The result is the status <c>ok</c> or <c>error</c>, the
 	/// diagram type, the milliseconds of the parse and of the render, the SVG, <see cref="PlaygroundLevel.Parts"/>, and
 	/// then one <c>severity:line:column:message</c> entry per diagnostic.

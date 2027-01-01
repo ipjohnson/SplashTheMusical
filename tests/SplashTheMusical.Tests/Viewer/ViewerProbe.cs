@@ -42,7 +42,13 @@ namespace SplashTheMusical.Tests.Viewer;
 /// the move as "kind [focus] page filter depth", or <c>-</c> for none, and then draws the move's request, arrives and
 /// prints " => " and the state. <c>slide</c> prints the plan of the last move as its bar's and body's boxes and each
 /// slide as "band leaving fromX toX fromOpacity toOpacity begin end", joined by ", ". The state is "[focus] depth
-/// page/pages filter opening/rows", with the filter's name or <c>-</c>, the rows that open a level and all rows.</item>
+/// page/pages filter opening/rows", with the filter's name or <c>-</c>, the rows that open a level and all rows, and for
+/// an outline its open rows after it, as "{trail, trail}". <c>close i</c>, <c>openrow trail</c> and <c>closerow trail</c>
+/// call <see cref="DrillState.Close"/>, <see cref="DrillState.OpenInPlace"/> and <see cref="DrillState.CloseInPlace"/>.
+/// <c>rows</c> prints each row of the outline as "indent mark trail", with the mark's number, and <c>frame</c>
+/// <see cref="DrillState.Frame"/>. <c>bands</c> prints the <see cref="OutlineTransition.Plan"/> of the last move as its
+/// heights, each still box after "still" and each band as "kind from to fromOpacity toOpacity begin end", joined by
+/// ", ".</item>
 /// <item><c>classify source</c>: the rest of the line is a source, with <c>\n</c> for a line break, <c>\r</c> for a
 /// carriage return, <c>\t</c> for a tab and <c>\\</c> for a backslash, and "; " in it splits nothing. It prints the
 /// spans of <see cref="SourceClassifier.Classify"/>, each as "start length kind" with the kind's
@@ -374,6 +380,24 @@ internal static class ViewerProbe
 
 					outputs.Add(string.Join(", ", parts));
 					continue;
+				case "bands":
+					outputs.Add(BandsText(OutlineTransition.Plan(NotNull(before), state.Level)));
+					continue;
+				case "rows":
+					outputs.Add(string.Join(", ", NotNull(state.Level.Outline).Rows.Select(r => $"{r.Indent} {(int)r.Mark} {r.Trail}")));
+					continue;
+				case "frame":
+					outputs.Add(Text(state.Frame));
+					continue;
+				case "close":
+					move = state.Close(int.Parse(t[1], CultureInfo.InvariantCulture));
+					break;
+				case "openrow":
+					move = state.OpenInPlace(segments[i]["openrow ".Length..]);
+					break;
+				case "closerow":
+					move = state.CloseInPlace(segments[i]["closerow ".Length..]);
+					break;
 				case "click":
 					move = state.Click(state.Level.SvgId + "-" + t[1]);
 					break;
@@ -427,8 +451,33 @@ internal static class ViewerProbe
 			}
 		}
 
-		return $"[{level.Focus}] {state.Depth} {level.Page}/{level.Pages} {state.Filter ?? "-"} {opening}/{level.Rows.Count}";
+		var open = state.OpenRows is { } rows ? $" {{{string.Join(", ", rows)}}}" : "";
+		return $"[{level.Focus}] {state.Depth} {level.Page}/{level.Pages} {state.Filter ?? "-"} {opening}/{level.Rows.Count}{open}";
 	}
+
+	private static string BandsText(OutlinePlan plan)
+	{
+		var parts = new List<string> { $"{N(plan.FromHeight)} {N(plan.ToHeight)}" };
+		foreach (var box in plan.Still)
+		{
+			parts.Add("still " + Text(box));
+		}
+
+		foreach (var band in plan.Bands)
+		{
+			parts.Add($"{BandName(band.Kind)} {Text(band.From)} {Text(band.To)} {N(band.FromOpacity)} {N(band.ToOpacity)} {N(band.Begin)} {N(band.End)}");
+		}
+
+		return string.Join(", ", parts);
+	}
+
+	private static string BandName(OutlineBandKind kind) => kind switch
+	{
+		OutlineBandKind.Leave => "leave",
+		OutlineBandKind.Appear => "appear",
+		OutlineBandKind.Move => "move",
+		_ => throw new FormatException($"There is no band {kind}."),
+	};
 
 	private static string MoveName(DrillMoveKind kind) => kind switch
 	{
@@ -437,6 +486,8 @@ internal static class ViewerProbe
 		DrillMoveKind.NextPage => "next",
 		DrillMoveKind.PreviousPage => "prev",
 		DrillMoveKind.Switch => "switch",
+		DrillMoveKind.OpenRow => "open",
+		DrillMoveKind.CloseRow => "close",
 		_ => throw new FormatException($"There is no move {kind}."),
 	};
 

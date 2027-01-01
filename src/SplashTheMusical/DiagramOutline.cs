@@ -7,8 +7,9 @@ namespace SplashTheMusical;
 /// <param name="Rows">The rows shown, from the top down.</param>
 /// <param name="OpenRows">
 /// The list of open rows the drawing was made with, in its order, which <see cref="RenderOptions.OpenRows"/> reads back to
-/// the same drawing. A trail that is not shown, or that names no row, stays in it. For a render given no list, the rows it
-/// opened.
+/// the same drawing. A trail that names a row shown is that row's <see cref="DiagramOutlineRow.Trail"/>, however the list
+/// wrote it. A trail that is not shown, or that names no row, stays in it as it was written. For a render given no list,
+/// the rows it opened.
 /// </param>
 /// <param name="Head">The box of the head, the line with the top's title and note.</param>
 /// <param name="Height">

@@ -246,6 +246,7 @@ viewers be aligned: "I'd like you to align them on what's the best solution".
 | `Focus` | Sets `RenderOptions.Focus`, the level a diagram drawn one level at a time shows |
 | `LevelPage` | Sets `RenderOptions.LevelPage`, the page of the level's rows |
 | `LevelFilter` | Sets `RenderOptions.LevelFilter`, the filter of the level's switch |
+| `OpenRows` | Sets `RenderOptions.OpenRows`, the ordered list of the rows open in place in a data document's outline. An empty list opens none |
 
 The `ViewerDrawing` holds the render, the mockup's `States`, the `State` drawn, the `Groups`, the `Level` of a diagram
 drawn one level at a time and the `Options` it was rendered with, the first state of a mockup included, so a second render with them draws the same diagram.
@@ -313,26 +314,31 @@ focus each opens, its switch, its page and the frame's size.
   filter of the switch, and `page-previous` and `page-next` turn the page. A leaf, the last crumb, the filter drawn and
   an arrow at the end of the pages move nothing.
 - The rows of a [data document](data-documents.md#the-outline) are the rows its outline shows, those open in place and
-  each `…` row included, so `row-{i}` is the row at index `i` of `DiagramLevel.Rows` there too. A click on any of them
-  that opens a level makes that level the top. `DiagramLevel.Outline` gives each row's mark and box, as
-  [what a host reads](data-documents.md#what-a-host-reads) says. `DrillState` does not read it, and no viewer opens or
-  closes a row in place yet.
-- `Open`, `ToCrumb`, `ShowFilter`, `PreviousPage` and `NextPage` make the same moves by index. `Up` goes one level up,
+  each `…` row included, so `row-{i}` is the row at index `i` of `DiagramLevel.Rows` there too. A click on one goes by
+  its mark in `DiagramLevel.Outline`, as [open rows in place](#open-rows-in-place) says.
+- `Open`, `Close`, `ToCrumb`, `ShowFilter`, `PreviousPage` and `NextPage` make the same moves by index. `Open` of an
+  outline's row opens it in place or makes its level the top, as its mark says, and `Close` closes one that is open in
+  place. `OpenInPlace` and `CloseInPlace` take the row's trail, for a controller. `Up` goes one level up,
   which a viewer calls for Back and Escape, and gives `null` at the top level.
 - A move down opens the level on its first page with the filter it shows first. A page keeps the filter, and a switch
   shows its filter on the first page.
 - A move up shows the page and filter the level showed when the trail went down from it. The state keeps them as
   `Stops`, one per level above the one drawn. A level the viewer did not go down through, as when the first drawing
   had a focus, shows the page that holds the row the trail went through, with its first filter.
-- The viewer draws the move with `DrillMove.Request`, which sets the request's `Focus`, `LevelPage` and `LevelFilter`,
-  and `Arrive` gives the state of the new drawing. A move whose focus names no level draws the top level with a
+- `OpenRows` is the ordered list of open rows of the outline drawn, read from `DiagramLevel.Outline`, the rows that opened
+  without a list included. It is `null` for a level that is not an outline. Each move has the list to draw with, and a
+  move that opens or closes a row has the row's trail as `Row`. A host that builds a `DrillMove` itself, as for a trail it
+  was given, puts the state's `OpenRows` in it.
+- The viewer draws the move with `DrillMove.Request`, which sets the request's `Focus`, `LevelPage`, `LevelFilter` and
+  `OpenRows`, and `Arrive` gives the state of the new drawing, with the list that drawing was made with. A move whose focus names no level draws the top level with a
   warning, and `Arrive` keeps only the stops the new level shares.
 
 ### The motion of a drill
 
 `DrillTransition.Plan` gives the slide from one level's drawing to the next. Every level is drawn in the same frame,
 so the camera does not move and the frame keeps its size and place. A data document's outline is the exception: its
-drawing is as tall as its rows, and the plan's boxes are those of the frame at its most height.
+drawing is as tall as its rows, and the plan's boxes are those of the frame at its most height. A row of an outline that
+opens or closes in place has [a motion of its own](#the-motion-of-a-row-in-place), and no slides here.
 
 - The plan has two boxes inside the frame's outline: `Bar`, the bar of breadcrumbs, and `Body`, everything under it.
   A viewer clips each drawing's bands to them and plays each `DrillSlide`: an offset along x and an opacity, from a
@@ -342,6 +348,32 @@ drawing is as tall as its rows, and the plan's boxes are those of the frame at i
   bodies in place. The bar fades from the old crumbs to the new when the level changed, and has no slide otherwise.
 - The old bands move from 0 s and have faded by `LeaveEnd`. The new ones start at `EnterBegin`, 0.05 s, and end at
   `Duration`, 0.25 s, within the budget.
+
+### The motion of a row in place
+
+`OutlineTransition.Plan` gives the motion from one drawing of an outline to the next, after a move whose kind is `OpenRow`
+or `CloseRow`. It reads the two drawings' `DiagramLevel`s, which hold each row's trail and box, so a viewer measures
+nothing. It needs no clicked row, because the boxes say what moved.
+
+- `Still` lists the boxes of the new drawing that do not move. The first holds the crumbs, the head and the rows above
+  the first change. That change is under the clicked row, or under a cut branch above it that gains or loses rows.
+- `Bands` lists what moves, each from a box to a box of the same size and from an opacity to an opacity, between two
+  times. Rows that follow each other and go the same way are one band. The bands are in the order they are drawn:
+
+| `OutlineBandKind` | What it is | When |
+|---|---|---|
+| `Leave` | Rows of the old drawing alone. They fade out where they were | From 0 s to `LeaveEnd`, 0.15 s |
+| `Appear` | Rows of the new drawing alone. They fade in where they are | From `EnterBegin`, 0.05 s, to `Duration`, 0.25 s |
+| `Move` | Rows both drawings show, and the pager. They are the new drawing's, over the other bands | From 0 s to `Duration` |
+
+- A row is the same in both drawings when its trail is, and a `…` row when both drawings cut its branch.
+- `FromHeight` and `ToHeight` are the heights of the frame's ground and outline, which go from one to the other over
+  `Duration`. A viewer draws the ground, the still boxes, the bands and then the outline, and nothing outside the frame.
+- A viewer clips a drawing to a band's `From` for `Leave`, and to its `To` for the others, and moves it by the distance
+  between the two boxes. The boxes lie inside the frame's outline, as those of a drill's plan do.
+- In a full frame a row that closes gives its rows to a branch that was cut. The rows that branch gains appear, and a row
+  that keeps its place is still.
+- Two drawings with another top or another page have no bands. `DrillTransition.Plan` gives their motion.
 
 ### The source classifier
 
@@ -605,8 +637,8 @@ throwaway git repository as the release does, and an app outside the checkout re
 
 ## Budgets
 
-The first frame of motion comes within 100 ms of a click. A transition of the camera, of a collapse or of a drill
-lasts at most 300 ms.
+The first frame of motion comes within 100 ms of a click. A transition of the camera, of a collapse, of a drill or of a
+row that opens or closes in place lasts at most 300 ms.
 
 ## Collapse and expand
 
@@ -678,12 +710,53 @@ this out, and [the drill state](#the-drill-state) and [the motion of a drill](#t
 
 The kernel holds these rules, and both viewers play them.
 
+## Open rows in place
+
+A [data document](data-documents.md#the-outline) is drawn as an outline whose rows open in place, and its next level is the
+drill above. ipjohnson/SplashTheMusical#1177 sets this out. The kernel holds the rules below, and neither viewer plays
+them yet: `<stm-diagram>` makes the level of any row clicked the top, and `StmDiagram` draws the same rows again on a tap
+on `+` or `–`. The next two steps of the issue build both viewers. The site's playground opens and closes the rows by these
+rules, with no motion and no camera.
+
+- A click on a row, or Enter on a focused one, does what its mark says:
+
+| Mark | The move of `DrillState.Click` |
+|---|---|
+| `+` | `OpenRow`: the row's trail goes to the end of the list of open rows, so the rows opened earlier keep their rows |
+| `–` | `CloseRow`: the row's trail leaves the list. The rows open inside it stay in the list |
+| `›` | `Down` to the row's level, which becomes the top |
+| `›` on a `…` row | `Down` to the branch the row cuts |
+| `↑` | `Up` to the crumb of the level the row refers to. `Down` to it when it is between the top and the row |
+| none | No move |
+
+- A row that is closed and opened again in the next move gives the drawing from before, with the rows inside it as they
+  were. The state draws it with the list from before the close, because a row at the end of the list takes its rows last.
+- A row that closes in a full frame may give its rows to a branch that was cut. No rows are then left for it, so its mark
+  is `›` and a click makes it the top. `OpenInPlace` with its trail still gives the drawing from before.
+- After a row opens or closes, its index may be another. `DrillState.RowAt` gives it by `DrillMove.Row`, for the row to
+  keep the focus.
+- A move that changes the top or the page keeps the list, because its trails are written from the root. So a level shows
+  open only the rows that are in the list.
+- Going up opens the rows that were open when the trail went down, in their order, and then those opened since. A
+  `DrillStop` keeps the list for that. A level that was not drawn on the way down, as when the first drawing had a focus,
+  has the list as it is.
+- Another source starts from its own default list: a viewer draws it with no `OpenRows` and takes `DrillState.From`. The
+  same source drawn again, as in another look, is drawn with the state's `OpenRows`.
+- The first motion comes within 100 ms of the click and the motion ends within 300 ms, as
+  [the motion of a row in place](#the-motion-of-a-row-in-place) plans it. With reduced motion the new drawing replaces the
+  old one.
+- The camera does not move when a row opens or closes. A viewer fits a data document with
+  `Camera.Fit(state.Frame, viewport, padding, limits)`, and holds the camera with `Camera.Clamp` to the same box.
+  `DrillState.Frame` is the frame at its most height, `DiagramLevel.Height`, and not the drawing's view box. So the text
+  keeps its size while the drawing grows and shrinks.
+
 ## Testing
 
 - **The kernel:** .NET unit tests hold the camera, the hit index, the player's timing, the collapse state, the plan
-  of a collapse's motion, the drill state and the plan of a drill's slide, including each limit and each call at the
-  edges of a cycle. The drill cases of the viewer probe walk the OpenAPI corpus through `ViewerRender.Draw` in .NET,
-  TypeScript and Dart.
+  of a collapse's motion, the drill state, the plan of a drill's slide and the plan of a row in place, including each
+  limit and each call at the edges of a cycle. `DrillStateOutlineTests` and `OutlineTransitionTests` make each move and
+  plan from renders of data documents. The drill cases of the viewer probe walk the corpora of the types drawn in levels
+  through `ViewerRender.Draw` in .NET, TypeScript and Dart.
 - **The source classifier:** .NET tests hold the spans of a flowchart, a mockup, a source of every other type, a
   source with front matter, an `animation:` block and a directive, and a type without a table. For every corpus case
   they hold the spans in order, apart and inside the source. Where `DiagramDetector` finds a type, they hold that
