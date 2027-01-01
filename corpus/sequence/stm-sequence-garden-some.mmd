@@ -1,0 +1,10 @@
+sequenceDiagram
+    actor G as Gardener
+    participant T as Tap
+    participant B as Bed
+    G->>T: Open
+    %% @took 4 min
+    T->>B: Water
+    %% @note The soil was dry since Monday.
+    B->>B: Soak
+    B-->>G: Wet enough

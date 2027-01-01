@@ -41,6 +41,9 @@ internal enum ToneSign
 
 	/// <summary>An exclamation mark, which a critical task of a gantt chart has. No tone has it.</summary>
 	Important,
+
+	/// <summary>An arrow that goes round, which a message that tries again has. No tone has it.</summary>
+	Again,
 }
 
 /// <summary>

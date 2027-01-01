@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ea2074b67762e9b7
+accept	yes
+actor	D	Desk of the town library	participant
+actor	N	Catalogue of every library in the north	database
+actor	R	Reader with a card of the town library	actor
+actor	U	University library	participant
+actor-rect	D	actor-bottom
+actor-rect	D	actor-top
+actor-rect	U	actor-bottom
+actor-rect	U	actor-top
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	D	N	solid	filled	Which libraries have it, and is one of their copies free this week?
+message	D	R	dashed	filled	The atlas, for four weeks
+message	D	U	solid	filled	Send the form for a loan between libraries
+message	D	U	solid	filled	Send the form with the number of the card
+message	N	D	dashed	filled	Two copies, and one is free
+message	R	D	solid	filled	Ask for the third edition of the atlas of harbours and lighthouses
+message	U	D	dashed	filled	The atlas, in the grey box of the van
+type	sequence
