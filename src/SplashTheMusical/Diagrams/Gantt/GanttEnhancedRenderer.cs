@@ -413,7 +413,7 @@ internal readonly struct GanttPlayers(AnimationStylesheet? sheet, StateDrawing? 
 	}
 
 	/// <summary>Starts a part of a task that fades with it and stands still while its bar is raised.</summary>
-	public bool StartTexts(SvgWriter svg, string? task) => Start(svg, task is null ? null : GanttAnimation.TextsId(task));
+	public bool StartTexts(SvgWriter svg, string? task) => Start(svg, task is null ? null : AnimationFollowers.TextsId(task));
 
 	public static void End(SvgWriter svg, bool started)
 	{

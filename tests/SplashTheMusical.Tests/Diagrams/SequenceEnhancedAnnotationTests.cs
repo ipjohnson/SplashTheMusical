@@ -40,9 +40,7 @@ public class SequenceEnhancedAnnotationTests
 		""";
 
 	// The look is locked, because a generated diagram may name another one.
-	private static readonly Mermaid Host = new(
-		new MermaidOptions { Look = EnhancedSequenceLook.Instance.Name, LockLook = true },
-		looks: [EnhancedSequenceLook.Instance]);
+	private static readonly Mermaid Host = new(new MermaidOptions { LockLook = true });
 
 	private static SequencePicture Draw(string source, Mermaid? host = null)
 	{
@@ -284,8 +282,7 @@ public class SequenceEnhancedAnnotationTests
 		var draws = new List<(string Name, Mermaid Host, string Source, string Background)>();
 		foreach (var look in StmLook.All)
 		{
-			var enhanced = new EnhancedSequenceLook("enhanced-" + look.Name, look);
-			draws.Add((look.Name, new Mermaid(new MermaidOptions { Look = enhanced.Name }, looks: [enhanced]), Checkout, look.Background));
+			draws.Add((look.Name, new Mermaid(new MermaidOptions { Look = look.Name }), Checkout, look.Background));
 		}
 
 		foreach (var theme in new[] { "default", "dark", "forest", "neutral", "base" })

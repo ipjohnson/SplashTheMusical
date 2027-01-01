@@ -1,5 +1,6 @@
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams.Sequence;
@@ -18,6 +19,9 @@ internal static partial class SequenceEnhancedLayoutStep
 
 	/// <summary>The room between the lifelines, the times and the notes.</summary>
 	private const double SideGap = 18;
+
+	/// <summary>The room between what stands at the right of a row and a leader that ends there.</summary>
+	public const double SideInset = 4;
 
 	private const double WidestRemark = 190;
 
@@ -94,6 +98,9 @@ internal static partial class SequenceEnhancedLayoutStep
 		private double? _timesRight;
 		private double _notesLeft;
 		private double _bandLeft;
+
+		/// <summary>The place of the wait that was drawn last, until its message is drawn.</summary>
+		private ShapeBounds _wait = ShapeBounds.None;
 
 		/// <summary>The bottom of the last note beside a row, which the next one stands under.</summary>
 		private double _notesBottom = double.NegativeInfinity;
@@ -430,7 +437,8 @@ internal static partial class SequenceEnhancedLayoutStep
 			var left = x + _places[item.From!.Index] - BarHalf + (Math.Max(0, depth - 1) * BarStep);
 			var box = SequenceRect.FromEdges(left, y + item.Top + WaitGap, left + (2 * BarHalf), y + item.JoinY);
 			var middle = ((box.Y + box.Bottom) / 2) - ((item.Lines.Count - 1) * LineHeight(SequenceLabelKind.Wait) / 2);
-			drawing.Waits.Add(new SequenceWait(item.Message!.Id, box, new SequenceLabel(SequenceLabelKind.Wait, item.Lines, x + item.Left, middle, -1, _colors.Text)));
+			_wait = new ShapeBounds(box.X, box.Y, Math.Max(box.Right, x + item.Left + item.Width), box.Bottom);
+			drawing.Waits.Add(new SequenceWait(item.Follower!, box, new SequenceLabel(SequenceLabelKind.Wait, item.Lines, x + item.Left, middle, -1, _colors.Text)));
 		}
 
 		/// <summary>The columns of the times and the notes at the right of the lifelines, and the names of the phases at the left.</summary>
@@ -501,11 +509,18 @@ internal static partial class SequenceEnhancedLayoutStep
 		private double MarksWidth(List<Remark> remarks) => remarks.Count * (MarkGap + _markWidth);
 
 		/// <summary>Draws the marks of a card or a group to the right from <paramref name="x"/>.</summary>
-		private void DrawMarks(SequenceEnhancedDrawing drawing, List<Remark> remarks, double x, double middle)
+		private void DrawMarks(SequenceEnhancedDrawing drawing, string? follower, List<Remark> remarks, double x, double middle)
 		{
+			if (remarks.Count == 0)
+			{
+				return;
+			}
+
+			var side = new SequenceSide(follower);
+			drawing.Sides.Add(side);
 			foreach (var remark in remarks)
 			{
-				drawing.Marks.Add((remark.Number, x + MarkGap + (_markWidth / 2), middle));
+				side.Marks.Add((remark.Number, x + MarkGap + (_markWidth / 2), middle));
 				x += MarkGap + _markWidth;
 			}
 		}
@@ -599,28 +614,54 @@ internal static partial class SequenceEnhancedLayoutStep
 		{
 			if (_timesRight is { } right)
 			{
-				drawing.Sides.Add(new SequenceLabel(SequenceLabelKind.TimeWord, [TimeHead], x + right, y + _cardsTop + _cardHeight - (LineHeight(SequenceLabelKind.TimeWord) / 2), 1, _colors.Quiet));
+				var head = new SequenceSide(null);
+				drawing.Sides.Add(head);
+				head.Labels.Add(new SequenceLabel(SequenceLabelKind.TimeWord, [TimeHead], x + right, y + _cardsTop + _cardHeight - (LineHeight(SequenceLabelKind.TimeWord) / 2), 1, _colors.Quiet));
 			}
 
 			foreach (var item in _items)
 			{
 				_checkpoint.Check();
+				if (item.Details?.TookText is null && item.Remarks.Count == 0)
+				{
+					continue;
+				}
+
+				var side = new SequenceSide(item.Follower);
+				drawing.Sides.Add(side);
 				var middle = y + item.SideY;
+				var top = middle - (LineHeight(SequenceLabelKind.Remark) / 2);
+				var extent = ShapeBounds.None;
 				if (item.Details?.TookText is { } time)
 				{
-					drawing.Sides.Add(new SequenceLabel(TimeKind(item), [time], x + _timesRight!.Value, middle, 1, _colors.Text));
+					var end = x + _timesRight!.Value;
+					side.Labels.Add(new SequenceLabel(TimeKind(item), [time], end, middle, 1, _colors.Text));
+					extent = new ShapeBounds(end - Width(time, TimeKind(item)), top, end, top + LineHeight(TimeKind(item)));
 					if (item.Longest)
 					{
-						drawing.Sides.Add(new SequenceLabel(SequenceLabelKind.TimeWord, [LongestWord], x + _timesRight!.Value, middle + LineHeight(SequenceLabelKind.TimeWord), 1, _colors.Quiet));
+						side.Labels.Add(new SequenceLabel(SequenceLabelKind.TimeWord, [LongestWord], end, middle + LineHeight(SequenceLabelKind.TimeWord), 1, _colors.Quiet));
+						extent = extent.Union(new ShapeBounds(end - Width(LongestWord, SequenceLabelKind.TimeWord), top, end, top + LineHeight(TimeKind(item)) + LineHeight(SequenceLabelKind.TimeWord)));
 					}
 				}
 
-				DrawRemarks(drawing, item, x + _notesLeft, middle - (LineHeight(SequenceLabelKind.Remark) / 2));
+				if (item.Remarks.Count > 0)
+				{
+					var end = DrawRemarks(side, item, x + _notesLeft, top);
+					extent = extent.Union(new ShapeBounds(x + _notesLeft, top, end, top + NotesHeight(item) - RemarkGap));
+				}
+
+				if (item.Row is { } row)
+				{
+					row.Extent = row.Extent.Union(extent);
+					row.SidesRight = extent.MaxX;
+				}
 			}
 		}
 
-		private void DrawRemarks(SequenceEnhancedDrawing drawing, Item item, double x, double top)
+		/// <summary>Draws the notes beside the row of an item, and returns where the widest one ends.</summary>
+		private double DrawRemarks(SequenceSide side, Item item, double x, double top)
 		{
+			var right = x;
 			foreach (var remark in item.Remarks)
 			{
 				if (remark.Number > 0)
@@ -639,16 +680,21 @@ internal static partial class SequenceEnhancedLayoutStep
 				if (remark.Number > 0)
 				{
 					var row = Math.Floor(at / (double)MarksInRow);
-					drawing.Marks.Add((remark.Number, x + ((at - (row * MarksInRow)) * (_markWidth + MarkGap)) + (_markWidth / 2), top + (row * (NumberedMark.Height + RemarkGap)) + (NumberedMark.Height / 2)));
+					var left = x + ((at - (row * MarksInRow)) * (_markWidth + MarkGap));
+					right = Math.Max(right, left + _markWidth);
+					side.Marks.Add((remark.Number, left + (_markWidth / 2), top + (row * (NumberedMark.Height + RemarkGap)) + (NumberedMark.Height / 2)));
 					at++;
 				}
 			}
+
+			return right;
 
 			void Add(SequenceLabelKind kind, List<string> lines)
 			{
 				if (lines.Count > 0)
 				{
-					drawing.Sides.Add(new SequenceLabel(kind, lines, x, top + (LineHeight(kind) / 2), -1, kind == SequenceLabelKind.Remark ? _colors.Quiet : _colors.Text));
+					right = Math.Max(right, x + Widest(lines, kind));
+					side.Labels.Add(new SequenceLabel(kind, lines, x, top + (LineHeight(kind) / 2), -1, kind == SequenceLabelKind.Remark ? _colors.Quiet : _colors.Text));
 					top += lines.Count * LineHeight(kind);
 				}
 			}

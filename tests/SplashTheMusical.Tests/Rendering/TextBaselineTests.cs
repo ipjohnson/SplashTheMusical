@@ -122,7 +122,7 @@ public class TextBaselineTests
 		var root = XElement.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(Source, options)));
 		var texts = root.Descendants().Where(e => e.Name.LocalName == "text" && e.Nodes().Any()).ToList();
 
-		texts.Count.Should().BeGreaterThanOrEqualTo(6);
+		texts.Count.Should().BeGreaterThanOrEqualTo(5);
 		texts.All(e => (string?)e.Attribute("font-family") == "Roboto").Should().BeTrue();
 		root.Descendants().Count(e => e.Attribute("font-family") is not null).Should().Be(texts.Count);
 	}

@@ -1350,7 +1350,7 @@ internal static partial class GanttEnhancedLayoutStep
 			}
 		}
 
-		private static string? Follower(string? element) => element is null ? null : GanttAnimation.TextsId(element);
+		private static string? Follower(string? element) => element is null ? null : AnimationFollowers.TextsId(element);
 
 		/// <summary>
 		/// The animation id of a drawn section: <c>section:&lt;n&gt;</c> of its statement, the next one of its name after

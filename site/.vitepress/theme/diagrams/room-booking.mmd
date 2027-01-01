@@ -1,0 +1,17 @@
+%% @subtitle The room asked for is taken, so the desk offers the next one.
+sequenceDiagram
+  title A room is booked at the second try
+  actor G as Guest
+  participant D as Desk
+  %% @about Knows which rooms are free.
+  participant C as Calendar
+  %% @phase Ask for a room
+  %% @took 20 ms
+  G->>D: The blue room at 10
+  %% @took 90 ms @fail
+  D->>C: Hold the blue room
+  %% @phase Try another
+  %% @took 85 ms @retry @ok
+  D->>C: Hold the green room
+  %% @took 15 ms
+  D-->>G: The green room is yours

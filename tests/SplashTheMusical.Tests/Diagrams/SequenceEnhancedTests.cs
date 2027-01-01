@@ -44,9 +44,7 @@ public class SequenceEnhancedTests
 		    Shop-->>Reader: The parcel
 		""";
 
-	private static readonly Mermaid Host = new(
-		new MermaidOptions { Look = EnhancedSequenceLook.Instance.Name },
-		looks: [EnhancedSequenceLook.Instance]);
+	private static readonly Mermaid Host = Mermaid.Default;
 
 	/// <summary>Draws the diagram in both outputs, which have the same texts, and gives the one in the stylesheet output.</summary>
 	private static SequencePicture Draw(string source, Mermaid? host = null)
@@ -68,15 +66,24 @@ public class SequenceEnhancedTests
 	private static string Configured(string config, string source) => $"---\nconfig:\n  {config}\n---\n{source}";
 
 	[VerifyTest]
-	public void TheEnhancedLayoutIsOffUntilALookTurnsItOn()
+	[Row("")]
+	[Row("---\nanimation: walk\n---\n")]
+	public void TheDefaultIsTheEnhancedLayoutAndTheLookMermaidIsTheWayBack(string before)
 	{
-		var mermaid = Mermaid.Default.RenderSvg(Order, new RenderOptions { Look = "mermaid" });
+		var source = before + Order;
+		var mermaid = Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" });
+		mermaid.Should().Contain("actor-top");
 		mermaid.Should().NotContain("stm-seq-");
-		Mermaid.Default.RenderSvg(Order).Should().NotContain("stm-seq-");
-		Mermaid.Default.RenderSvg(Nested).Should().NotContain("stm-seq-");
 
-		Host.RenderSvg(Order).Should().Contain("stm-seq-card");
+		var plain = Mermaid.Default.RenderSvg(source);
+		plain.Should().Contain("stm-seq-card");
+		plain.Should().NotContain("actor-top");
+		Mermaid.Default.RenderSvg($"{before}%% @look mermaid\n{Order}").Should().Be(mermaid);
 	}
+
+	[VerifyTest]
+	public void ZenUmlKeepsItsOwnLayoutInEveryLook() =>
+		Mermaid.Default.RenderSvg("zenuml\n  A->B: hello").Should().NotContain("stm-seq-");
 
 	[VerifyTest]
 	[Row("loop Every day\n A->>B: 1\n end", "loop", "Every day")]
@@ -578,8 +585,7 @@ public class SequenceEnhancedTests
 	{
 		foreach (var look in StmLook.All)
 		{
-			var enhanced = new EnhancedSequenceLook("enhanced-" + look.Name, look);
-			var host = new Mermaid(new MermaidOptions { Look = enhanced.Name }, looks: [enhanced]);
+			var host = new Mermaid(new MermaidOptions { Look = look.Name });
 			Draw(Order, host).Cards.Should().HaveCount(3, look.Name);
 			Draw(Nested, host).Frames.Should().HaveCount(4, look.Name);
 		}
@@ -589,6 +595,52 @@ public class SequenceEnhancedTests
 			Draw(Configured($"theme: {theme}", Order)).Cards.Should().HaveCount(3, theme);
 			Draw(Configured($"theme: {theme}", Nested)).Frames.Should().HaveCount(4, theme);
 		}
+	}
+
+	[VerifyTest]
+	[Row("Yellow", "#ffffcc")]
+	[Row("Purple", "#e6cce6")]
+	[Row("rgb(200,255,200)", "#ccffcc")]
+	[Row("rgb(240,250,240)", "#f0faf0")]
+	[Row("transparent", "#f2f2f2")]
+	public void ABoxKeepsItsColourAsATint(string color, string tint)
+	{
+		var picture = Draw(Configured("theme: default", $"sequenceDiagram\n    box {color} Group\n    participant A\n    end\n    A->>B: Hello\n"));
+		var (r, g, b) = Channels((string)picture.Root.Descendants().First(e => (string?)e.Attribute("class") == "stm-seq-group").Attribute("fill")!);
+		var (wantR, wantG, wantB) = Channels(tint);
+
+		r.Should().BeApproximately(wantR, 2, "red");
+		g.Should().BeApproximately(wantG, 2, "green");
+		b.Should().BeApproximately(wantB, 2, "blue");
+
+		static (double R, double G, double B) Channels(string hex)
+		{
+			var color = SchemeColor.FromKhroma(hex);
+			return (color.R, color.G, color.B);
+		}
+	}
+
+	[VerifyTest]
+	public void APaleYellowRectKeepsItsColour()
+	{
+		var picture = Draw(Configured("theme: default", "sequenceDiagram\n    rect rgb(255, 255, 230)\n    A->>B: Hello\n    end\n"));
+		picture.Root.ToString().Should().Contain("#ffffe6");
+	}
+
+	[VerifyTest]
+	public void AnEscapedTagIsText()
+	{
+		var picture = Draw("sequenceDiagram\n    participant A as One<br>two #lt;br#gt;\n    A->>B: #lt;b#gt; is bold #9829; #amp; <i>plain</i>\n");
+		picture.Texts.SelectMany(t => t.Lines).ToList().Should().Contain("two <br>");
+		string.Join(' ', picture.Texts.Single(t => t.Name == "stm-seq-text").Lines).Should().Be("<b> is bold ♥ & plain");
+	}
+
+	[VerifyTest]
+	public void ASheenThatWouldHideTheNamesIsNotDrawn()
+	{
+		var studio = new RenderOptions { Look = "studio" };
+		Mermaid.Default.RenderSvg(Order, studio).Should().Contain("class=\"stm-sheen\"");
+		Mermaid.Default.RenderSvg(Configured("theme: dark", Order), studio).Should().NotContain("class=\"stm-sheen\"");
 	}
 
 	[VerifyTest]

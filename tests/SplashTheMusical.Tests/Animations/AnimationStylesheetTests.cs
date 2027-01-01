@@ -53,8 +53,8 @@ public class AnimationStylesheetTests
 		  A e1@--> B
 		""";
 
-	private static string Render(string source, AnimationOptions? animation = null, SvgOutput? output = null) =>
-		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { SvgId = "login", Animation = animation, Output = output ?? SvgOutput.Stylesheet }));
+	private static string Render(string source, AnimationOptions? animation = null, SvgOutput? output = null, string? look = null) =>
+		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { SvgId = "login", Animation = animation, Output = output ?? SvgOutput.Stylesheet, Look = look }));
 
 	private static XElement Root(string svg) => XDocument.Parse(svg).Root!;
 
@@ -316,7 +316,7 @@ public class AnimationStylesheetTests
 			sequenceDiagram
 			  Alice->>Bob: Hi
 			""";
-		var svg = Render(source);
+		var svg = Render(source, look: "mermaid");
 		var style = Style(svg);
 		var root = Root(svg);
 		string? Wrapper(Func<XElement, bool> part) => (string?)root.Descendants().Single(part).Parent!.Attribute("class");
@@ -334,7 +334,7 @@ public class AnimationStylesheetTests
 	[VerifyTest]
 	public void AMessageIsOneGroupWithItsTravel()
 	{
-		var svg = Render(AnimationBasicTests.Fixture("request-sequence.mmd"));
+		var svg = Render(AnimationBasicTests.Fixture("request-sequence.mmd"), look: "mermaid");
 		var line = Root(svg).Descendants().Single(e => (string?)e.Attribute("data-et") == "message" && (string?)e.Attribute("data-from") == "Client");
 		var parts = line.Parent!.Elements().Select(e => e.Name.LocalName).ToList();
 

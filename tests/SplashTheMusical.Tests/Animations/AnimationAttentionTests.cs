@@ -272,7 +272,9 @@ public class AnimationAttentionTests
 	[VerifyTest]
 	public void ASequenceDiagramPlaysEachAction()
 	{
-		var animated = Mermaid.Default.Render(Sequence).Animation!;
+		// SequenceEnhancedAnimationTests holds the same actions in the enhanced layout, whose callout stands beside the diagram.
+		var mermaid = new RenderOptions { Look = "mermaid" };
+		var animated = Mermaid.Default.Render(Sequence, mermaid).Animation!;
 		var problems = ManifestRules.Problems(animated.Manifest!, bundle: false);
 
 		Mermaid.Default.Parse(Sequence).Animation!.Problems.Should().BeEmpty();
@@ -282,11 +284,11 @@ public class AnimationAttentionTests
 		Shown(animated.FrameAtStep(2)).Should().Equal(["because:it was asked"], $"{string.Join(" | ", Shown(animated.FrameAtStep(2)))}");
 		ViewBox(animated.FrameAtStep(0))[2].Should().BeLessThan(ViewBox(animated.Base)[2], "the close focus on the first message moves the view in");
 		ViewBox(animated.FrameAtStep(1)).Should().Equal(ViewBox(animated.Base));
-		var svg = Mermaid.Default.RenderSvg(Sequence);
+		var svg = Mermaid.Default.RenderSvg(Sequence, mermaid);
 		svg.Should().Contain("stm-anim-view");
 		svg.Should().Contain("stm-attention-because");
 		SvgDocuments.Checked(svg);
-		SvgDocuments.Checked(Mermaid.Default.RenderSvg(Sequence, Attributes));
+		SvgDocuments.Checked(Mermaid.Default.RenderSvg(Sequence, Attributes with { Look = "mermaid" }));
 	}
 
 	[VerifyTest]
