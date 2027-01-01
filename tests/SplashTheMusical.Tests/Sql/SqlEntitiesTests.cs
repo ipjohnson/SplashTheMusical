@@ -133,7 +133,7 @@ public class SqlEntitiesTests
 			"What the shop last did with the order, which the customer s…", "__migrations", "_of_",
 		])
 		{
-			texts.Should().Contain(text);
+			texts.Where(t => Reads(t, text)).Should().NotBeEmpty($"'{text}' is not among {Shown(texts)}");
 		}
 	}
 
@@ -154,21 +154,80 @@ public class SqlEntitiesTests
 				{
 					var texts = Texts(source, html);
 					var cells = cell.Length > 60 ? 2 : 3;
-					if (!texts.Contains(line) || texts.Count(t => t == cell) < cells)
+					if (!texts.Any(t => Reads(t, line)) || texts.Count(t => Reads(t, cell)) < cells)
 					{
-						Fail($"'{text}' is drawn as {string.Join(" | ", texts)} with htmlLabels {html}.");
+						Fail($"'{text}' is drawn as {Shown(texts)} with htmlLabels {html}.");
 					}
 				}
 			},
 			iter: 400);
 	}
 
-	/// <summary>The texts of the drawing of <paramref name="source"/>, each with its lines and words joined by a space.</summary>
-	private static List<string> Texts(string source, bool html)
+	/// <summary>The label of a foreign key's line may wrap after a hyphen inside a word, and a character that is not the name's is still found.</summary>
+	[VerifyTest]
+	[Row("the name of a column fa:fa-carriage", "fa:fa-")]
+	[Row("the name of a column <!--everything", "<!--")]
+	public void ANameThatWrapsInsideAWordIsReadAsItIs(string name, string end)
+	{
+		var texts = Texts($"sql\nCREATE TABLE a (`{name}` int REFERENCES b);", html: true);
+
+		texts.Where(t => Reads(t, name)).Should().HaveCount(2, "the column and the line have the name");
+		var lines = Single(texts, t => t.Length > 1);
+		lines.Should().HaveCount(2);
+		lines[0].Should().EndWith(end);
+		for (var i = 0; i < lines.Length; i++)
+		{
+			for (var at = 0; at <= lines[i].Length; at++)
+			{
+				bool ReadsWith(string line) => Reads([.. lines[..i], line, .. lines[(i + 1)..]], name);
+				ReadsWith(lines[i].Insert(at, "q")).Should().BeFalse($"line {i} gains a character at {at}");
+				if (at < lines[i].Length)
+				{
+					ReadsWith(lines[i].Remove(at, 1)).Should().BeFalse($"line {i} loses its character at {at}");
+					ReadsWith(lines[i].Remove(at, 1).Insert(at, "q")).Should().BeFalse($"line {i} has another character at {at}");
+				}
+			}
+		}
+
+		Reads(lines[..1], name).Should().BeFalse("the last line is lost");
+		Reads([.. lines, lines[1]], name).Should().BeFalse("the last line is there twice");
+	}
+
+	/// <summary>Whether the lines of a text hold <paramref name="text"/> and nothing else. A line ends at a space, which is not drawn, or inside a word.</summary>
+	private static bool Reads(string[] lines, string text)
+	{
+		var at = 0;
+		foreach (var line in lines)
+		{
+			at += at > 0 && at < text.Length && text[at] == ' ' ? 1 : 0;
+			if (line.Length == 0 || !text.AsSpan(at).StartsWith(line, StringComparison.Ordinal))
+			{
+				return false;
+			}
+
+			at += line.Length;
+		}
+
+		return at == text.Length;
+	}
+
+	private static string Shown(List<string[]> texts) => string.Join(" | ", texts.Select(lines => string.Join('\u23CE', lines)));
+
+	/// <summary>The texts of the drawing of <paramref name="source"/>, each as its lines. A line starts at a part with an <c>x</c>, and has a part for each word without HTML labels.</summary>
+	private static List<string[]> Texts(string source, bool html)
 	{
 		var options = new RenderOptions { SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["htmlLabels"] = MermaidValue.FromBoolean(html) }) };
 		var svg = XDocument.Parse(SqlCorpus.Stm.RenderSvg(source, options), LoadOptions.PreserveWhitespace);
 		return [.. svg.Descendants().Where(e => e.Name.LocalName == "text")
-			.Select(t => string.Join(' ', t.Elements().Select(l => l.Value.Trim(' '))))];
+			.Select(t => t.Elements().Aggregate(new List<string>(), (lines, part) =>
+			{
+				if (lines.Count == 0 || part.Attribute("x") is not null)
+				{
+					lines.Add("");
+				}
+
+				lines[^1] += part.Value;
+				return lines;
+			}).Select(line => line.Trim(' ')).ToArray())];
 	}
 }
