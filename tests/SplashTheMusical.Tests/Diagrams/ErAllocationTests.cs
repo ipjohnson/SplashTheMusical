@@ -30,6 +30,20 @@ public class ErAllocationTests
 		parse.Should().Be(model);
 	}
 
+	[VerifyTest]
+	public void CommentsThatAreNoAnnotationsAllocateNothing()
+	{
+		const string Commented = "%% a comment\nerDiagram\n  CUSTOMER ||--o{ ORDER : places\n  %% @2 is no word\n  ORDER {\n    %% mail ada@example.org\n    int id PK\n  }\n";
+		var context = new DiagramParseContext("er", 0, ResourceLimits.Default, []);
+		var commented = new DiagramParseContext("er", Commented.IndexOf("erDiagram", StringComparison.Ordinal), ResourceLimits.Default, []);
+
+		var without = Allocations.Measure(() => Sink = ErParser.Parse(Source, context));
+		var with = Allocations.Measure(() => Sink = ErParser.Parse(Commented, commented));
+
+		commented.Diagnostics.Should().BeEmpty();
+		with.Should().Be(without);
+	}
+
 	/// <summary>The document <see cref="Source"/> parses to, built with the strings and lists the parser makes.</summary>
 	private static ErDocument Model()
 	{
