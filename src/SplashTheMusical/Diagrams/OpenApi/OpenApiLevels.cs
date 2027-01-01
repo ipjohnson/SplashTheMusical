@@ -31,6 +31,10 @@ internal static class OpenApiLevels
 {
 	public const string PathsTitle = "Paths";
 
+	private const string Body = "body";
+
+	private const string BodyTitle = "Request body";
+
 	private static readonly string[] Locations = BuildLocations();
 
 	private static string[] BuildLocations() => ["path", "query", "header", "cookie"];
@@ -44,6 +48,73 @@ internal static class OpenApiLevels
 		var tree = new LevelTree(new Level { Title = PathsTitle, Note = note, Rows = mapper.PathRows(root) });
 		mapper.Schemas.Define(tree);
 		return tree;
+	}
+
+	/// <summary>The trails to the request bodies with a schema at and below <paramref name="from"/>, when it shows paths or an operation.</summary>
+	public static List<LevelTrail> Bodies(LevelTrail from)
+	{
+		var bodies = new List<LevelTrail>();
+		if (ShowsPaths(from, from.Depth))
+		{
+			AddBodies(from, bodies);
+		}
+		else if (ShowsPaths(from, from.Depth - 1))
+		{
+			AddBody(from, bodies);
+		}
+
+		return bodies;
+	}
+
+	/// <summary>
+	/// What to call the schema of the level shown when the spec gives it no name: a body or its media type by the
+	/// operation's summary, and any other by its crumb. A response's media type has only its type, so it gives <c>null</c>.
+	/// </summary>
+	public static string? NameOf(LevelTrail trail)
+	{
+		var depth = trail.Depth;
+		var isMedia = trail.Level.Crumb is null && depth > 0 && trail.RowAt(depth - 1) is { Kind: LevelRowKind.Child } row && row.Name.Contains('/');
+		if (isMedia)
+		{
+			depth--;
+		}
+
+		if (depth > 1 && !ShowsPaths(trail, depth - 1) && ShowsPaths(trail, depth - 2) && trail.RowAt(depth - 1).Name == Body)
+		{
+			return trail.LevelAt(depth - 1).Note ?? BodyTitle;
+		}
+
+		return isMedia ? null : trail.Level.CrumbText;
+	}
+
+	/// <summary>Whether the level at <paramref name="depth"/> lists paths and operations, as only a path's row <see cref="LevelRow.Continues"/>.</summary>
+	private static bool ShowsPaths(LevelTrail trail, int depth) => depth == 0 || trail.RowAt(depth - 1).Continues;
+
+	private static void AddBodies(LevelTrail paths, List<LevelTrail> bodies)
+	{
+		foreach (var row in paths.Level.Rows)
+		{
+			var below = paths.Drill(row)!;
+			if (row.Continues)
+			{
+				AddBodies(below, bodies);
+			}
+			else
+			{
+				AddBody(below, bodies);
+			}
+		}
+	}
+
+	private static void AddBody(LevelTrail operation, List<LevelTrail> bodies)
+	{
+		foreach (var row in operation.Level.Rows)
+		{
+			if (row.Name == Body && operation.Drill(row) is { Level: { Schema: not null } } body)
+			{
+				bodies.Add(body);
+			}
+		}
 	}
 
 	private sealed class Mapper(OpenApiSpec spec)
@@ -354,18 +425,32 @@ internal static class OpenApiLevels
 			var required = body["required"] is { Kind: MermaidValueKind.Boolean, Boolean: true };
 			return new LevelRow
 			{
-				Name = "body",
+				Name = Body,
 				Type = Schemas.TypeOf(FirstSchema(body)),
 				Preview = media.Length > 0 ? media.ToString() : null,
 				Flags = required ? LevelRowFlags.Required : LevelRowFlags.None,
 				Child = HasContent(body) ? () => new Level
 				{
-					Title = "Request body",
-					Crumb = "body",
+					Title = BodyTitle,
+					Crumb = Body,
 					Note = SchemaValues.FirstLine(body["description"]),
 					Rows = MediaRows(content),
+					Schema = BodySchema(content!),
 				} : null,
 			};
+		}
+
+		private static MermaidValue? BodySchema(MermaidValue content)
+		{
+			foreach (var (_, media) in content.Entries)
+			{
+				if (SchemaValues.Get(media, "schema") is { } schema)
+				{
+					return schema;
+				}
+			}
+
+			return null;
 		}
 
 		private List<Response> Responses(MermaidValue operation)

@@ -63,24 +63,36 @@ public static class Mockup
 	}
 
 	/// <summary>
-	/// Converts a JSON Schema into the source of a mockup of the form a person would fill in, which an author can edit. A
-	/// string is an input of its <c>format</c>'s type, an <c>enum</c> a select, a boolean a check box, an object a fieldset,
-	/// an array one item with a button that adds another, and a <c>oneOf</c> a select of its schemas with the fields of
-	/// one. A required field has a mark. A control shows the <c>default</c>, or the first of <c>examples</c>, or nothing. A
+	/// Converts a JSON Schema, or a request body or schema of an OpenAPI spec, into the source of a mockup of the form a
+	/// person would fill in, which an author can edit. It is what <c>stm mockup --from-schema</c> writes. A string is an
+	/// input of its <c>format</c>'s type, an <c>enum</c> a select, a boolean a check box, an object a fieldset, an array
+	/// one item with a button that adds another, and a <c>oneOf</c> a select of its schemas with the fields of one. A
+	/// required field has a mark. A control shows the <c>default</c>, or the first of <c>examples</c>, or nothing. A
 	/// schema that contains itself, and one inside three others, is a button that names it.
 	/// </summary>
-	/// <param name="schema">The schema, in JSON or YAML, as the diagram type <c>jsonschema</c> reads it. It needs neither a <c>$schema</c> nor the keyword line.</param>
-	/// <param name="diagnostics">Gets each problem of the schema at its line and column, and an error when its root describes no value.</param>
+	/// <param name="schema">
+	/// The schema, in JSON or YAML, as the diagram type <c>jsonschema</c> reads it, which needs neither a <c>$schema</c>
+	/// nor the keyword line. Or an OpenAPI 3.0 or 3.1 spec, which its key <c>openapi</c> tells apart.
+	/// </param>
+	/// <param name="diagnostics">
+	/// Gets each problem of the schema at its line and column, and an error when it describes no value, when
+	/// <paramref name="focus"/> names no schema, and when a spec has no focus. The last one lists the bodies.
+	/// </param>
 	/// <param name="canvasWidth">The canvas's width in pixels, above 0 and at most 100,000.</param>
+	/// <param name="focus">
+	/// The body or the schema to convert, as the trail <see cref="RenderOptions.Focus"/> takes, such as
+	/// <c>/orders &gt; POST &gt; body</c> of a spec or <c>$defs &gt; Address</c> of a JSON Schema. A body is its first media
+	/// type that has a schema. Default: the root of a JSON Schema.
+	/// </param>
 	/// <returns>The source, or <c>null</c> when <paramref name="schema"/> has an error.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="canvasWidth"/> is not above 0 and at most 100,000.</exception>
 	/// <exception cref="MermaidResourceLimitException">The schema is past a limit of <see cref="ResourceLimits.Default"/>, or its form has more elements than <see cref="ResourceLimits.MaxElements"/>.</exception>
-	public static string? FromSchema(string schema, ICollection<MermaidDiagnostic> diagnostics, double canvasWidth = MockupFromSchema.DefaultCanvasWidth)
+	public static string? FromSchema(string schema, ICollection<MermaidDiagnostic> diagnostics, double canvasWidth = MockupFromSchema.DefaultCanvasWidth, string? focus = null)
 	{
 		ArgumentNullException.ThrowIfNull(schema);
 		ArgumentNullException.ThrowIfNull(diagnostics);
 		CheckWidth(canvasWidth);
-		return MockupFromSchema.Convert(schema, canvasWidth, diagnostics, ResourceLimits.Default);
+		return MockupFromSchema.Convert(schema, focus, canvasWidth, diagnostics, ResourceLimits.Default);
 	}
 
 	private static void CheckWidth(double canvasWidth)

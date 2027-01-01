@@ -120,6 +120,7 @@ internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNa
 			Crumb = crumb,
 			Note = NoteOf(title, schema, resolved),
 			Rows = rows,
+			Schema = schema,
 			Filters = fields.Count > 0 ? Filters(fields) : [],
 			DefaultFilter = fields.Count > 0 ? DefaultFilter() : 0,
 		};

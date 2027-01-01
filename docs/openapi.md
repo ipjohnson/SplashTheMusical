@@ -250,6 +250,7 @@ change any of them.
 | `src/SplashTheMusical/Schemas/DocumentKey.cs` | Knows a spec by its first key, and writes it back |
 | `src/SplashTheMusical/Schemas/SchemaSource.cs` | Reads YAML or JSON with the place of each value, and checks each `$ref` |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiReader.cs` | Reads a spec into an `OpenApiDocument`, and checks the version and the paths |
+| `src/SplashTheMusical/Mockups/MockupFromSchema.cs` | Writes [the form of a body or a schema](mockup.md#a-body-of-an-openapi-spec), which a level's `Level.Schema` gives it, for `stm mockup --from-schema` |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiSpec.cs` | Says that the named schemas are those of `components.schemas`, and gives the switch its four filters |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiLevels.cs` | Maps the paths, operations, parameters, bodies and responses onto levels |
 | `src/SplashTheMusical/Diagrams/OpenApi/OpenApiModule.cs` | The module: detects, reads and writes a spec, and gives its levels |

@@ -1,15 +1,19 @@
 using System.Text;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.JsonSchema;
+using SplashTheMusical.Diagrams.OpenApi;
+using SplashTheMusical.Levels;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Schemas;
 
 namespace SplashTheMusical.Mockups;
 
 /// <summary>
-/// Writes the form of a JSON Schema as a mockup, for <see cref="Mockup.FromSchema"/>. It reads the schema with the reader
-/// of the type <c>jsonschema</c>, makes an element for each of its values from what <see cref="MockupFormField"/> says of
-/// it, and writes the document with <see cref="MockupWriter"/>. docs/mockup.md's From a JSON Schema gives the form.
+/// Writes the form of a JSON Schema, or of a body or schema of an OpenAPI spec, as a mockup, for
+/// <see cref="Mockup.FromSchema"/>. It reads the text with the reader of the type <c>jsonschema</c> or <c>openapi</c>,
+/// finds the schema a focus names on that type's levels, makes an element for each of its values from what
+/// <see cref="MockupFormField"/> says of it, and writes the document with <see cref="MockupWriter"/>. docs/mockup.md's
+/// From a schema gives the form.
 /// </summary>
 internal sealed class MockupFromSchema
 {
@@ -49,6 +53,15 @@ internal sealed class MockupFromSchema
 	/// <summary>A text measured here and laid out again may differ by a rounding, so each box is taken this much narrower.</summary>
 	private const double Rounding = 1;
 
+	/// <summary>The schema the form is of.</summary>
+	private readonly MermaidValue _schema;
+
+	/// <summary>What the form is called when its schema has no title, or <c>null</c>.</summary>
+	private readonly string? _name;
+
+	/// <summary>The focus that named the schema, or <c>null</c> for the root of a JSON Schema.</summary>
+	private readonly string? _focus;
+
 	private readonly SchemaReferences _references;
 	private readonly SchemaNames _names;
 	private readonly ResourceLimits _limits;
@@ -64,32 +77,33 @@ internal sealed class MockupFromSchema
 	private bool _hasGroups;
 	private int _elements;
 
-	private MockupFromSchema(ResolvedSchema schema, ResourceLimits limits, Checkpoint checkpoint)
+	private MockupFromSchema(MermaidValue schema, string? name, string? focus, SchemaReferences references, SchemaNames names, DiagramParseContext context)
 	{
-		_references = schema.References;
-		_names = schema.Names;
-		_limits = limits;
-		_checkpoint = checkpoint;
+		_schema = schema;
+		_name = name;
+		_focus = focus;
+		_references = references;
+		_names = names;
+		_limits = context.Limits;
+		_checkpoint = context.Checkpoint;
 	}
 
 	/// <summary>
-	/// The mockup of the form of <paramref name="text"/>, or <c>null</c> with an error in <paramref name="diagnostics"/>
-	/// when it is no schema or its root describes no value.
+	/// The mockup of the form of <paramref name="text"/>, or of the schema in it that <paramref name="focus"/> names, or
+	/// <c>null</c> with an error in <paramref name="diagnostics"/> when it is no schema or describes no value.
 	/// </summary>
-	public static string? Convert(string text, double canvasWidth, ICollection<MermaidDiagnostic> diagnostics, ResourceLimits limits)
+	public static string? Convert(string text, string? focus, double canvasWidth, ICollection<MermaidDiagnostic> diagnostics, ResourceLimits limits)
 	{
 		var found = new List<MermaidDiagnostic>();
 		try
 		{
 			var checkpoint = Checkpoint.Start(limits, CancellationToken.None);
-			var context = new DiagramParseContext(JsonSchemaDocument.Type, BodyStart(text), limits, found, checkpoint);
-			if (JsonSchemaReader.Read(text, context) is not { } document)
-			{
-				return null;
-			}
-
-			var form = new MockupFromSchema(document.Schema, limits, checkpoint);
-			if (form.Form(document.Schema, canvasWidth, context) is not { } element)
+			var start = BodyStart(text);
+			var isSpec = DocumentKey.IsFirst(text.AsSpan(start), OpenApiDocument.Type, allowMarker: true);
+			var context = new DiagramParseContext(isSpec ? OpenApiDocument.Type : JsonSchemaDocument.Type, start, limits, found, checkpoint);
+			var named = string.IsNullOrWhiteSpace(focus) ? null : focus;
+			if ((isSpec ? OfSpec(text, named, context) : OfSchema(text, named, context)) is not { } form
+				|| form.Form(canvasWidth, context) is not { } element)
 			{
 				return null;
 			}
@@ -120,15 +134,109 @@ internal sealed class MockupFromSchema
 		return JsonSchemaDocument.StartsWithType(text.AsSpan(keyword)) ? keyword : start;
 	}
 
-	private MockupElement? Form(ResolvedSchema schema, double canvasWidth, DiagramParseContext context)
+	/// <summary>The form of a JSON Schema's root or of the schema <paramref name="focus"/> names, or <c>null</c> with an error.</summary>
+	private static MockupFromSchema? OfSchema(string text, string? focus, DiagramParseContext context)
 	{
-		var root = Read([schema.Root]);
+		if (JsonSchemaReader.Read(text, context) is not { } document)
+		{
+			return null;
+		}
+
+		var schema = document.Schema;
+		if (focus is null)
+		{
+			return new MockupFromSchema(schema.Root, NameOf(schema.Title), null, schema.References, schema.Names, context);
+		}
+
+		if (TrailOf(JsonSchemaLevels.Build(schema), focus, context) is not { } trail)
+		{
+			return null;
+		}
+
+		if (trail.Level.Schema is not { } found)
+		{
+			AddError(context, $"The focus '{focus}' names no schema. It stops at {trail.Level.CrumbText}, which has no schema of its own.");
+			return null;
+		}
+
+		return new MockupFromSchema(found, NameOf(trail.Level.CrumbText), focus, schema.References, schema.Names, context);
+	}
+
+	/// <summary>The form of the body or the schema of an OpenAPI spec that <paramref name="focus"/> names, or <c>null</c> with an error.</summary>
+	private static MockupFromSchema? OfSpec(string text, string? focus, DiagramParseContext context)
+	{
+		if (OpenApiReader.Read(text, context) is not { } document
+			|| TrailOf(OpenApiLevels.Build(document), focus, context) is not { } trail)
+		{
+			return null;
+		}
+
+		var spec = new OpenApiSpec(document.Root);
+		if (trail.Level.Schema is { } found)
+		{
+			return new MockupFromSchema(found, NameOf(OpenApiLevels.NameOf(trail)), focus, spec.References, spec.Names, context);
+		}
+
+		var message = new StringBuilder(focus is null
+			? "An OpenAPI spec holds many schemas, so its form needs a focus that names a body or a schema."
+			: $"The focus '{focus}' names no body and no schema. It stops at {trail.Level.CrumbText}, which has no schema of its own.");
+		var any = false;
+		foreach (var body in OpenApiLevels.Bodies(trail))
+		{
+			context.Checkpoint.Check();
+			if (!MockupFormField.Read([body.Level.Schema!], spec.References, spec.Names).IsSilent)
+			{
+				message.Append(any ? "" : " The bodies with a form are:").Append("\n  '").Append(body.Focus()).Append('\'');
+				any = true;
+			}
+		}
+
+		if (focus is null && !any)
+		{
+			message.Append(" It has no body with a form.");
+		}
+
+		AddError(context, message.ToString());
+		return null;
+	}
+
+	/// <summary>The trail of <paramref name="focus"/>, or <c>null</c> with an error that says where it stops.</summary>
+	private static LevelTrail? TrailOf(LevelTree tree, string? focus, DiagramParseContext context)
+	{
+		var trail = LevelTrail.TryResolve(tree, focus, out var why);
+		if (trail is null)
+		{
+			AddError(context, $"The focus '{focus}' names no schema. {why}");
+		}
+
+		return trail;
+	}
+
+	/// <summary>Adds an error about the focus, which has no place in the text.</summary>
+	private static void AddError(DiagramParseContext context, string message) =>
+		context.Add(new MermaidDiagnostic(DiagnosticSeverity.Error, message, 0, 0));
+
+	/// <summary>A schema's name in words, or a summary as it is written. A schema without a name has none.</summary>
+	private static string? NameOf(string? name) =>
+		name is null || name == ResolvedSchema.Untitled || name.StartsWith('#') ? null : name.Contains(' ') ? name : MockupFormTexts.Words(name);
+
+	private MockupElement? Form(double canvasWidth, DiagramParseContext context)
+	{
+		var root = Read([_schema]);
 		var form = Element("form");
 		var width = canvasWidth - (2 * Padding);
-		var heading = root.Title ?? (schema.Title == ResolvedSchema.Untitled || schema.Title.StartsWith('#') ? null : MockupFormTexts.Words(schema.Title));
+		var heading = root.Title
+			?? (_focus is null ? null : SchemaValues.FirstLine(SchemaValues.Get(root.Target, "title")) ?? SchemaWords(root))
+			?? _name;
 		AddHeading(form.Children, heading, root.Description, width);
 		if (root.IsSilent || root.Kind == MockupFormKind.Button)
 		{
+			if (_focus is not null)
+			{
+				AddError(context, $"The schema at '{_focus}' describes no value, so it has no form.");
+				return null;
+			}
+
 			if (!AddDefinitions(form.Children, width))
 			{
 				context.AddError("The root of the schema describes no value, so it has no form. Give it properties, or a $ref to a schema of this document.", 1, 1);

@@ -9,7 +9,7 @@ namespace SplashTheMusical.Commands;
 
 /// <summary>
 /// <c>stm mockup</c>: the format of a mockup on one page, the problems of a mockup file, the components of a
-/// registry's libraries, and the mockup an HTML prototype converts to.
+/// registry's libraries, and the mockup an HTML prototype or a schema converts to.
 /// </summary>
 internal static class MockupCommand
 {
@@ -42,9 +42,9 @@ internal static class MockupCommand
 		var fromStdin = options.Input is null or "-";
 		var source = fromStdin ? host.ReadStdin() : host.ReadText(options.Input!);
 		var name = fromStdin ? "<stdin>" : options.Input!;
-		if (options.Mode == "--from-html")
+		if (options.Mode is "--from-html" or "--from-schema")
 		{
-			return FromHtml(source, name, options.Width, host);
+			return Convert(options, source, name, host);
 		}
 
 		var problems = new List<MermaidDiagnostic>();
@@ -85,17 +85,19 @@ internal static class MockupCommand
 	}
 
 	/// <summary>
-	/// Writes the mockup <paramref name="html"/> converts to on stdout, and each tag, attribute, rule, selector or
-	/// declaration it drops on stderr as a warning with its place in the HTML.
+	/// Writes the mockup the HTML prototype or the schema <paramref name="source"/> converts to on stdout, and each problem
+	/// on stderr with its place in the source, such as a tag it drops.
 	/// </summary>
-	/// <returns>0, or 1 when the HTML holds no element or the mockup has an error.</returns>
-	private static int FromHtml(string html, string name, double width, IStmHost host)
+	/// <returns>0, or 1 when the source converts to no mockup or the mockup has an error.</returns>
+	private static int Convert(MockupOptions options, string source, string name, IStmHost host)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
 		string? mockup;
 		try
 		{
-			mockup = Mockup.FromHtml(html, diagnostics, width);
+			mockup = options.Mode == "--from-html"
+				? Mockup.FromHtml(source, diagnostics, options.Width)
+				: Mockup.FromSchema(source, diagnostics, options.Width, options.Focus);
 		}
 		catch (MermaidResourceLimitException e)
 		{
@@ -267,8 +269,9 @@ internal static class MockupCommand
 	}
 
 	/// <summary>
-	/// The options of mockup: one of <c>--reference</c>, <c>--check</c>, <c>--components</c> and <c>--from-html</c>, an
-	/// input, <c>--json</c>, the files of the registry, and the canvas's width of <c>--from-html</c>.
+	/// The options of mockup: one of <c>--reference</c>, <c>--check</c>, <c>--components</c>, <c>--from-html</c> and
+	/// <c>--from-schema</c>, an input, <c>--json</c>, the files of the registry, the canvas's width of the two conversions,
+	/// and the focus of <c>--from-schema</c>.
 	/// </summary>
 	private sealed class MockupOptions
 	{
@@ -278,8 +281,11 @@ internal static class MockupCommand
 
 		public bool Json { get; private set; }
 
-		/// <summary>The canvas's width <c>--width</c> gives <c>--from-html</c>, 800 when it is left out.</summary>
-		public double Width { get; private set; } = 800;
+		/// <summary>The canvas's width <c>--width</c> gives, or 800 for <c>--from-html</c> and 480 for <c>--from-schema</c>.</summary>
+		public double Width { get; private set; }
+
+		/// <summary>The body or the schema <c>--from-schema</c> converts, or <c>null</c> for the root.</summary>
+		public string? Focus { get; private set; }
 
 		public MockupFileOptions Files { get; } = new();
 
@@ -300,15 +306,20 @@ internal static class MockupCommand
 					problem = fileError[0];
 					i += taken - 1;
 				}
-				else if (arg is "--reference" or "--check" or "--components" or "--from-html")
+				else if (arg is "--reference" or "--check" or "--components" or "--from-html" or "--from-schema")
 				{
-					problem = mode is null ? null : "mockup takes one of --reference, --check, --components and --from-html";
+					problem = mode is null ? null : "mockup takes one of --reference, --check, --components, --from-html and --from-schema";
 					mode = arg;
 				}
 				else if (arg == "--width")
 				{
 					problem = width is not null ? $"{arg} is given twice" : i + 1 >= args.Count ? $"{arg} needs a value" : null;
 					width = i + 1 < args.Count ? args[++i] : "";
+				}
+				else if (arg == "--focus")
+				{
+					problem = options.Focus is not null ? $"{arg} is given twice" : i + 1 >= args.Count ? $"{arg} needs a value" : null;
+					options.Focus = i + 1 < args.Count ? args[++i] : "";
 				}
 				else if (arg == "--json")
 				{
@@ -326,11 +337,13 @@ internal static class MockupCommand
 				}
 			}
 
-			problem ??= mode is null ? "mockup needs --reference, --check, --components or --from-html"
-				: mode is not ("--check" or "--from-html") && options.Input is not null ? $"mockup {mode} takes no input"
-				: options.Json && mode is "--reference" or "--from-html" ? "--json applies only to mockup --check and --components"
-				: mode is "--reference" or "--from-html" && options.Files.First is { } first ? $"{first} does not apply to mockup {mode}"
-				: width is not null && mode != "--from-html" ? "--width applies only to mockup --from-html"
+			var converts = mode is "--from-html" or "--from-schema";
+			problem ??= mode is null ? "mockup needs --reference, --check, --components, --from-html or --from-schema"
+				: mode != "--check" && !converts && options.Input is not null ? $"mockup {mode} takes no input"
+				: options.Json && (converts || mode == "--reference") ? "--json applies only to mockup --check and --components"
+				: (converts || mode == "--reference") && options.Files.First is { } first ? $"{first} does not apply to mockup {mode}"
+				: width is not null && !converts ? "--width applies only to mockup --from-html and --from-schema"
+				: options.Focus is not null && mode != "--from-schema" ? "--focus applies only to render and mockup --from-schema"
 				: width is not null && !TryWidth(width, out _) ? $"--width needs a number of pixels above 0 and at most 100000, not '{width}'"
 				: null;
 			error[0] = problem;
@@ -340,6 +353,7 @@ internal static class MockupCommand
 			}
 
 			options.Mode = mode!;
+			options.Width = mode == "--from-schema" ? 480 : 800;
 			if (width is not null && TryWidth(width, out var given))
 			{
 				options.Width = given;

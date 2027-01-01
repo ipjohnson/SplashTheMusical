@@ -22,6 +22,12 @@ internal sealed class Level
 	/// </summary>
 	public IReadOnlyList<LevelFilter> Filters { get; init; } = [];
 
+	/// <summary>
+	/// The schema whose fields the level lists, or for a request body's level the one of its first media type that has one.
+	/// The form of a level is made from it. Default: none.
+	/// </summary>
+	public MermaidValue? Schema { get; init; }
+
 	/// <summary>The index in <see cref="Filters"/> of the filter a level shows first.</summary>
 	public int DefaultFilter { get; init; }
 

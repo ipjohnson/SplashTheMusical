@@ -69,7 +69,7 @@ as SVG, in both SVG outputs and in every look.
 - [Problems](#problems)
 - [What an agent is given](#what-an-agent-is-given)
 - [From an HTML prototype](#from-an-html-prototype)
-- [From a JSON Schema](#from-a-json-schema)
+- [From a schema](#from-a-schema)
 - [The engine](#the-engine)
 - [Cost](#cost)
 - [What stays out](#what-stays-out)
@@ -125,7 +125,7 @@ Each section of this design and what of it the code does, as of the date above.
 | [Problems](#problems) | Every error, warning and limit of the section |
 | [What an agent is given](#what-an-agent-is-given) | `stm mockup --reference`, `Mockup.Reference`, `stm mockup --components` and `stm mockup --check` |
 | [From an HTML prototype](#from-an-html-prototype) | `stm mockup --from-html` and `Mockup.FromHtml` |
-| [From a JSON Schema](#from-a-json-schema) | `Mockup.FromSchema`. The command does not have it yet, which ipjohnson/SplashTheMusical#1161 tracks |
+| [From a schema](#from-a-schema) | `stm mockup --from-schema` and `Mockup.FromSchema`, for a JSON Schema and for a body or a schema of an OpenAPI spec |
 | [The engine](#the-engine) | PickwickTriplets, with flex layout, tables, simple grids and a fieldset's legend, held to Chromium by `corpus/mockup` and to InauguralSwim's subset by CI's `swim-mockup` job |
 
 ### Not built yet
@@ -1706,13 +1706,40 @@ Each warning is printed on standard error as `<file>:<line>:<column>: warning <c
 dropped and what the subset takes in its place, so an agent fixes the HTML and converts it again. HTML that holds no
 element, such as a text or a YAML file, is the error `Html`, and the command exits with 1. A usage error exits with 2.
 
-## From a JSON Schema
+## From a schema
 
-`Mockup.FromSchema` takes the text of a JSON Schema and gives the source of a mockup of the form a person would fill
-in, which an author edits, restyles or gives states. It draws nothing itself. `MockupFromSchema` is its code. It reads
-the schema with the reader of [the type `jsonschema`](json-schema.md), so the same text that `stm render` draws gives a
-form, and a problem has the same message and place. The mockup is in [the canonical form](#the-canonical-form), and
-`stm mockup --check` has no problem with it.
+`stm mockup --from-schema user.schema.json > user.mockup` writes the mockup of the form a person would fill in for a JSON
+Schema, which an author edits, restyles or gives states. `Mockup.FromSchema` is the same conversion for a host. It draws
+nothing itself. `MockupFromSchema` is its code. It reads the schema with the reader of
+[the type `jsonschema`](json-schema.md), so the same text that `stm render` draws gives a form, and a problem has the
+same message and place. The mockup is in [the canonical form](#the-canonical-form), and `stm mockup --check` has no
+problem with it. `--width` sets `canvas.width`, which is 480 when it is left out.
+
+![The form New order that the command writes: a required Email with its help text, a Delivery select that shows standard, a fieldset Address with a required Street and City, a Gift note and the button Submit](mockup/form.png)
+
+`--focus` names the schema to convert as [`stm render --focus`](json-schema.md) does, such as `address` or
+`$defs > Address`. Without it the form is of the root.
+
+### A body of an OpenAPI spec
+
+A file whose first key is `openapi` is read with the reader of [the type `openapi`](openapi.md), and `--focus` is the
+trail that `stm render --focus` takes through its paths, to a request body or to any schema below an operation:
+
+```bash
+stm mockup --from-schema api.yaml --focus '/orders > POST > body' > order.mockup
+```
+
+- **A body** is its first media type that has a schema. `body > text/plain` names another one.
+- **The heading** is the schema's `title`, or its name in words, or else the operation's `summary`.
+- **A spec without `--focus`** is an error that lists the focus of each body with a form, so the next call can copy one.
+  A body whose schema describes no value, such as `type: object` alone, is not listed.
+- **A focus that names no schema** is an error that says where it stops. At a path or an operation it lists the bodies
+  below.
+
+Each problem is printed on standard error as [`--from-html`](#from-an-html-prototype) prints it, and an error exits
+with 1. A usage error exits with 2.
+
+### What the form holds
 
 | Schema | Form |
 |---|---|

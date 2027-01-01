@@ -28,6 +28,7 @@ public static class StmCommand
 		       stm mockup --check [input] [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --components [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --from-html [input] [--width px]
+		       stm mockup --from-schema [input] [--focus trail] [--width px]
 		       stm figure --reference
 		       stm figure --check [input] [--json]
 		       stm version
@@ -50,6 +51,11 @@ public static class StmCommand
 		        --from-html converts a one-file HTML prototype into a .mockup source on stdout, with --width as its
 		        canvas's width, 800 when left out. It prints each tag, attribute, rule, selector or declaration it
 		        drops on stderr as a warning, and exits with 1 when the HTML holds no element
+		        --from-schema converts a JSON Schema, or a body or schema of an OpenAPI 3.0 or 3.1 spec, into the
+		        .mockup source of its form on stdout, with --width as its canvas's width, 480 when left out.
+		        --focus names the body or the schema as render takes it, such as '/orders > POST > body'. It prints
+		        each problem on stderr and exits with 1 on an error. A spec without --focus is an error that lists
+		        its bodies
 		figure  --reference prints the language of a .figure file on one page, for an agent's instructions
 		        --check prints each problem of a .figure file as a compiler does, and exits with 1 on an error.
 		        --json prints the problems as a JSON array instead
