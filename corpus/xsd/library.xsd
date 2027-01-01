@@ -1,0 +1,36 @@
+<schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:lib="urn:example:library" xmlns:geo="urn:example:places"
+        targetNamespace="urn:example:library">
+  <include schemaLocation="members.xsd"/>
+  <import namespace="urn:example:places" schemaLocation="places.xsd"/>
+  <import namespace="http://www.w3.org/XML/1998/namespace"/>
+  <redefine schemaLocation="old/books.xsd">
+    <annotation><documentation>What this library adds.</documentation></annotation>
+    <complexType name="Book">
+      <complexContent>
+        <extension base="lib:Book">
+          <sequence>
+            <element name="shelf" type="geo:Shelf"/>
+            <element name="sequel" type="lib:Book" minOccurs="0"/>
+          </sequence>
+          <attribute ref="xml:lang"/>
+        </extension>
+      </complexContent>
+    </complexType>
+    <group name="Names">
+      <choice>
+        <group ref="lib:Names"/>
+        <element name="pseudonym" type="string"/>
+      </choice>
+    </group>
+  </redefine>
+
+  <element name="loan">
+    <complexType>
+      <sequence>
+        <element name="book" type="lib:Book"/>
+        <element name="member" type="lib:Member"/>
+        <element ref="geo:branch"/>
+      </sequence>
+    </complexType>
+  </element>
+</schema>

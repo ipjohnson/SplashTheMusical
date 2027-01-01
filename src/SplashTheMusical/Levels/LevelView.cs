@@ -166,24 +166,59 @@ internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, in
 			Frame.Rows,
 			Frame.Width,
 			Frame.Height,
-			LevelRenderer.CrumbHeight);
+			LevelRenderer.CrumbHeight)
+		{
+			Outline = Outline is null ? null : DescribeOutline(Outline, svgId),
+		};
 	}
+
 	// The rows an outline shows, so the row at an index has the id its drawing gives it. Each has the focus that makes its level the top.
 	private static DiagramLevelRow[] DescribeRows(LevelOutline outline)
 	{
 		var described = new DiagramLevelRow[outline.Rows.Count];
 		for (var i = 0; i < described.Length; i++)
 		{
-			var shown = outline.Rows[i];
-			var focus = shown.Mark switch
-			{
-				LevelOutlineMark.None => null,
-				LevelOutlineMark.Up => shown.Parent.Up(shown.Parent.DepthOf(shown.Row!)).Focus(),
-				_ => shown.Trail,
-			};
-			described[i] = new DiagramLevelRow(shown.Row?.Name ?? LevelRenderer.Ellipsis, focus);
+			described[i] = new DiagramLevelRow(NameOf(outline.Rows[i]), LevelFocus(outline.Rows[i]));
 		}
 
 		return described;
 	}
+
+	private DiagramOutline DescribeOutline(LevelOutline outline, string svgId)
+	{
+		var rows = new DiagramOutlineRow[outline.Rows.Count];
+		for (var i = 0; i < rows.Length; i++)
+		{
+			var shown = outline.Rows[i];
+			var mark = shown.Mark switch
+			{
+				LevelOutlineMark.Open => DiagramOutlineMark.Open,
+				LevelOutlineMark.Close => DiagramOutlineMark.Close,
+				LevelOutlineMark.Drill => shown.Row is null ? DiagramOutlineMark.More : DiagramOutlineMark.Top,
+				LevelOutlineMark.Up => DiagramOutlineMark.Up,
+				_ => DiagramOutlineMark.None,
+			};
+			var focus = mark is DiagramOutlineMark.Open or DiagramOutlineMark.Close ? null : LevelFocus(shown);
+			rows[i] = new DiagramOutlineRow(NameOf(shown), shown.Trail, shown.Indent, mark, $"{svgId}-row-{i}", LevelOutlineRenderer.RowBox(outline, Frame, i), focus);
+		}
+
+		// A copy, because the list is the host's, which may change it after the call.
+		var open = new string[outline.OpenRows.Count];
+		for (var i = 0; i < open.Length; i++)
+		{
+			open[i] = outline.OpenRows[i];
+		}
+
+		return new DiagramOutline(rows, open, LevelOutlineRenderer.HeadBox(outline, Frame), Height);
+	}
+
+	private static string NameOf(LevelOutlineRow shown) => shown.Row?.Name ?? LevelRenderer.Ellipsis;
+
+	/// <summary>The focus that makes the level of <paramref name="shown"/> the top, or <c>null</c> for a row with no mark.</summary>
+	private static string? LevelFocus(LevelOutlineRow shown) => shown.Mark switch
+	{
+		LevelOutlineMark.None => null,
+		LevelOutlineMark.Up => shown.Parent.Up(shown.Parent.DepthOf(shown.Row!)).Focus(),
+		_ => shown.Trail,
+	};
 }

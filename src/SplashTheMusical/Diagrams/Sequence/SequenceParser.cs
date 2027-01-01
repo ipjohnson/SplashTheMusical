@@ -428,7 +428,7 @@ internal ref struct SequenceParser
 			return Fail("'end'");
 		}
 
-		_annotations.AboveEnd(Current.Start);
+		_annotations.End(Current.Start);
 		_ = Take();
 		_currentBox = -1;
 		_statements.Add(new SequenceBox { Color = color, Title = title, Wrap = wrap, Statements = Statements(from) });
@@ -700,7 +700,7 @@ internal ref struct SequenceParser
 			return Fail("'end'");
 		}
 
-		_annotations.AboveEnd(Current.Start);
+		_annotations.End(Current.Start);
 		_ = Take();
 		_depth--;
 		SequenceBlock block;

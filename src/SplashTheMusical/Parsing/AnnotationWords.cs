@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text;
 
 namespace SplashTheMusical.Parsing;
@@ -193,13 +194,14 @@ internal sealed class AnnotationWords
 	{
 		var message = new StringBuilder();
 		_ = message.Append("'@").Append(word.Name).Append("' stands above ");
-		var first = true;
+		var count = BitOperations.PopCount((uint)word.Places);
+		var named = 0;
 		for (var i = 0; i < _places.Length; i++)
 		{
 			if (word.StandsAt(i))
 			{
-				_ = message.Append(first ? "" : " or ").Append(_places[i]);
-				first = false;
+				_ = message.Append(named == 0 ? "" : named == count - 1 ? " or " : ", ").Append(_places[i]);
+				named++;
 			}
 		}
 

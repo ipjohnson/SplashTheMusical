@@ -10,7 +10,8 @@ namespace SplashTheMusical.Diagrams.Er;
 /// quoted unless it lexes as one bare <c>entityName</c>, and a label is always quoted. An attribute with a <c>~</c> has
 /// its parts on lines of their own, because the rule for <c>List~T~</c> runs to the last <c>~</c> of the line. A label
 /// writes <c>"</c> as <c>#quot;</c>, which mermaid.js draws as the same text. A value that no text reads back as itself
-/// is refused, and so is a statement whose text the rule for <c>direction TB</c> would read as a direction.
+/// is refused, and so is a statement whose text the rule for <c>direction TB</c> would read as a direction. The
+/// annotations of a statement and of an attribute stand above it.
 /// </summary>
 internal static class ErWriter
 {
@@ -33,6 +34,12 @@ internal static class ErWriter
 	{
 		foreach (var statement in statements)
 		{
+			if (depth == 1 && statement is ErDirection && statement.Annotations.Count > 0)
+			{
+				throw new ArgumentException("An annotation above the diagram's direction reads back as one of the diagram. Add it to DiagramAnnotations.", nameof(statements));
+			}
+
+			WriteAnnotations(statement.Annotations, output, depth);
 			Indent(output, depth);
 			var start = output.Length;
 			switch (statement)
@@ -105,6 +112,24 @@ internal static class ErWriter
 		}
 	}
 
+	private static void WriteAnnotations(IReadOnlyList<MermaidAnnotation> annotations, StringBuilder output, int depth)
+	{
+		if (annotations.Count == 0)
+		{
+			return;
+		}
+
+		for (var i = 0; i < annotations.Count; i++)
+		{
+			if (ErAnnotations.Words.Find(annotations[i].Word) is { OfDiagram: true })
+			{
+				throw new ArgumentException($"'@{annotations[i].Word}' is about the whole diagram, so it reads back as one of the diagram. Add it to DiagramAnnotations.", nameof(annotations));
+			}
+		}
+
+		AnnotationWriter.Write(output, annotations, new string(' ', depth * 2));
+	}
+
 	private static void WriteEntity(ErEntity entity, StringBuilder output, int depth, List<(int Start, int End)> initial)
 	{
 		var start = output.Length;
@@ -126,6 +151,7 @@ internal static class ErWriter
 		output.Append(" {\n");
 		foreach (var attribute in attributes)
 		{
+			WriteAnnotations(attribute.Annotations, output, depth + 1);
 			var separate = attribute.Type.Contains('~') || attribute.Name.Contains('~') || (attribute.Comment?.Contains('~') ?? false);
 			Indent(output, depth + 1);
 			var optional = attribute.Type.Length > 1 && attribute.Type[^1] == '?';
@@ -384,7 +410,7 @@ internal static class ErWriter
 	/// <summary>
 	/// Refuses <c>direction</c>, space and <c>TB</c>, <c>BT</c>, <c>RL</c> or <c>LR</c> in the text of a statement the
 	/// lexer reads in its initial condition. The rule <c>.*direction\s+TB[^\n]*</c> runs before every other there, and
-	/// its space may run into the next line.
+	/// its space may run into the next line, over the annotations between, which mermaid.js takes out before it lexes.
 	/// </summary>
 	private static void CheckDirections(StringBuilder output, List<(int Start, int End)> initial)
 	{
@@ -404,11 +430,7 @@ internal static class ErWriter
 				}
 
 				var after = at + 9;
-				var space = after;
-				while (space < text.Length && PreambleParser.IsSpace(text[space]))
-				{
-					space++;
-				}
+				var space = SkipSpaceAndAnnotations(text, after);
 
 				var next = text.AsSpan(space);
 				if (space > after && next.Length >= 2
@@ -419,6 +441,30 @@ internal static class ErWriter
 				}
 			}
 		}
+	}
+
+	private static int SkipSpaceAndAnnotations(string text, int at)
+	{
+		var startsLine = false;
+		while (at < text.Length)
+		{
+			if (PreambleParser.IsSpace(text[at]))
+			{
+				startsLine |= text[at] == '\n';
+				at++;
+			}
+			else if (startsLine && text.AsSpan(at).StartsWith("%%", StringComparison.Ordinal))
+			{
+				var end = text.IndexOf('\n', at);
+				at = end < 0 ? text.Length : end;
+			}
+			else
+			{
+				break;
+			}
+		}
+
+		return at;
 	}
 
 	/// <summary>An <c>entityName</c>: bare when it lexes as one <c>UNICODE_TEXT</c>, and otherwise an <c>ENTITY_NAME</c> in quotes.</summary>
