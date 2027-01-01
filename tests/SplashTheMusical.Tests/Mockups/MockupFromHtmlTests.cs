@@ -534,14 +534,14 @@ public class MockupFromHtmlTests
 
 	[VerifyTest]
 	[Row("mockup --from-html --json", "--json applies only to mockup --check and --components")]
-	[Row("mockup --check --width 400", "--width applies only to mockup --from-html")]
+	[Row("mockup --check --width 400", "--width applies only to mockup --from-html and --from-schema")]
 	[Row("mockup --from-html --width wide", "--width needs a number of pixels above 0 and at most 100000, not 'wide'")]
 	[Row("mockup --from-html --width 0", "--width needs a number of pixels above 0 and at most 100000, not '0'")]
 	[Row("mockup --from-html --width", "--width needs a value")]
 	[Row("mockup --from-html --width 400 --width 500", "--width is given twice")]
 	[Row("mockup --from-html a.html b.html", "mockup takes one input")]
 	[Row("mockup --from-html --library app=app.mockup", "--library does not apply to mockup --from-html")]
-	[Row("mockup --from-html --check", "mockup takes one of --reference, --check, --components and --from-html")]
+	[Row("mockup --from-html --check", "mockup takes one of --reference, --check, --components, --from-html and --from-schema")]
 	public void FromHtmlRefusesAMistakeInItsArgumentsWith2(string args, string message)
 	{
 		var host = new MemoryHost();

@@ -260,6 +260,11 @@ run "$cli_folder" mockup-option -- mockup --check --plain
 run "$cli_folder" mockup-no-file -- mockup --check "$cli_folder/missing.mockup"
 run "$cli_folder" mockup-stdin "$stated" -- mockup --check
 run "$cli_folder" mockup-not-mockup -- mockup --check "$sample"
+spec="$repo/corpus/openapi/form-bodies.yaml"
+run "$cli_folder" mockup-from-schema -- mockup --from-schema "$repo/corpus/jsonschema/form-long.yaml" --width 360
+run "$cli_folder" mockup-from-body -- mockup --from-schema "$spec" --focus '/orders > POST > body'
+run "$cli_folder" mockup-from-spec -- mockup --from-schema "$spec"
+run "$cli_folder" mockup-from-schema-stop -- mockup --from-schema "$spec" --focus '/orders > PUT'
 # A library, a source that uses it and a library with a problem, for a registry's file options.
 printf '%s\n' mockup components: '  Chip:' '    props:' '      text:' '      tone: info' '    body:' '      - .chip:' \
 	'          - slot: lead' '          - span: $text' > "$cli_folder/app.mockup"

@@ -160,8 +160,8 @@ The config's `jsonschema` block has the keys `focus`, `width`, `height` and `row
 
 ## The form of a schema
 
-`Mockup.FromSchema` writes the form that a schema describes as the source of a [mockup](mockup.md#from-a-json-schema).
-It reads the schema with this type's reader.
+`stm mockup --from-schema` and `Mockup.FromSchema` write the form that a schema describes as the source of a
+[mockup](mockup.md#from-a-schema). They read the schema with this type's reader, and `--focus` names one inside it.
 
 ## What is not drawn
 
