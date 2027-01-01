@@ -814,8 +814,9 @@ does not end at the row of its foreign key, or a line that ends at the row of an
 ### The XY chart's layout
 
 `XyChartEnhancedLayoutStep` and `XyChartEnhancedRenderer` in `src/SplashTheMusical/Diagrams/XyChart` draw it. No look turns
-it on yet, so `EnhancedDiagrams.Types` does not hold `xychart`. The words of [the comments](#xy-chart) and the animations are
-not drawn in it yet. The title and the frame's words are.
+it on yet, so `EnhancedDiagrams.Types` does not hold `xychart`. The animations are not drawn in it yet. The title, the frame's
+words and the words of [the comments](#xy-chart) are. `XyChartDetails` reads what the comments say, and
+`XyChartEnhancedRemarks.cs` holds the part of the layout that places it.
 
 - **An axis has round steps** of 1, 2, 2.5 or 5 times a power of ten, which `XyChartSteps` finds. Each step has a quiet grid
   line. Numbers from 10,000 have commas.
@@ -842,12 +843,25 @@ not drawn in it yet. The title and the frame's words are.
 - **The text of a point stands in the nearest free place**, which `XyChartRoom` finds. It covers no line, no bar and no other
   text. A dotted line leads to one that is further away. A text without a free place has a numbered mark, and stands under the
   chart.
+- **A target is a dashed line** across the plot at its value, over the bars and under the lines. Its words stand at its end,
+  beside the plot, or under the rows of a horizontal chart. They share that side with the names of the lines, and words that
+  would meet move apart. The value axis grows for a target outside the data or the source's range.
+- **An event is a thin line** across the plot at its category or its number, behind the bars. Its words stand over the plot, or
+  at the right of a horizontal chart. Words that would meet move apart, and the line bends to them. A bar's value may interrupt
+  the line, and no other text does.
+- **A callout is a dot** on its value with the number beside it in the series' colour, and its text under the number. It takes
+  the nearest free place as a point's text does, and its text wraps narrower for a near one. The value axis leaves room past the
+  point for a text of up to five lines. Callouts of one value share a dot. A bar that is called out has no second number.
+- **Words without room have a numbered mark**, and stand under the chart with their value or their category. These are the
+  longest words of events that do not fit beside each other, a target or an event of more than four lines, and a callout without
+  a free place.
+- **A note above a series or an axis** stands under the chart, with the name of the series or the axis when it has no heading.
 - **A bar's value** is in the bar when it fits, and past its end when it does not or when `showDataLabelOutsideBar` is set. Each
   series has its own values. A value that no place is free for is left out.
 - **The chart has the size of `width` and `height`**, its frame included. It grows when its bars, its rows or its texts need
   more. The value axis is repeated over the rows when those are taller than 620.
-- **A chart without a word is a sparkline** when the config hides the numbers of both axes, or when it is less than 100 high and
-  the source names no category. It has only its bars and its lines.
+- **A chart without a word or a callout is a sparkline** when the config hides the numbers of both axes, or when it is less than
+  100 high and the source names no category. It has only its bars and its lines.
 
 The chart reads `width`, `height`, `useMaxWidth`, `showTitle`, `showLegend`, `showDataLabel`, `showDataLabelOutsideBar` and
 `chartOrientation` of the `xyChart` config. Of an axis it reads `showLabel` and `showTitle`, and of `xAxis` also `showTick`,
@@ -856,10 +870,10 @@ the labels and the titles of both axes, which it makes readable. The sizes of th
 so the other keys, such as `titleFontSize` and `plotReservedSpacePercent`, change nothing. Nor do `titleColor`,
 `dataLabelColor` and the colours of the ticks and the axis lines.
 
-`XyChartPicture` in the tests reads the texts, the bars and the lines from an SVG. `XyChartEnhancedTests` of the conformance
-project draws the corpus in every look. It fails when a text is cut, when one covers another text, a line or the end of a bar,
-when two bars touch, when a text or a series has too little contrast, and when a bar or a point is not at its value. The unit
-tests do the same for random charts.
+`XyChartPicture` in the tests reads the texts, the bars, the lines, the targets, the events and the callouts from an SVG.
+`XyChartEnhancedTests` of the conformance project draws the corpus in every look. It fails when a text is cut, when one covers
+another text, a line, a dot or the end of a bar, when two bars touch, when a text or a series has too little contrast, and when
+a bar, a point, a target, an event or a callout is not at its value. The unit tests do the same for random charts.
 
 ## What was dropped, renamed and merged
 

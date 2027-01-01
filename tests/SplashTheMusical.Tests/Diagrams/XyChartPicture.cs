@@ -57,6 +57,12 @@ public sealed class XyChartPicture
 				case "path" when type == "stm-xy-leader":
 					Leaders.Add(new Line(id, Points(element), (string)element.Attribute("stroke")!));
 					break;
+				case "path" when type is "stm-xy-target" or "stm-xy-event":
+					(type == "stm-xy-target" ? Targets : Events).Add(new Line(type, Points(element), (string)element.Attribute("stroke")!));
+					break;
+				case "circle" when type == "stm-xy-dot":
+					Dots.Add((Number(element, "cx"), Number(element, "cy"), (string)element.Attribute("fill")!));
+					break;
 				case "path" when type is "stm-xy-step" or "stm-xy-tick" or "stm-xy-baseline":
 					(type == "stm-xy-step" ? Grid : type == "stm-xy-tick" ? Ticks : Baselines).Add(new Line(type, Points(element), (string)element.Attribute("stroke")!));
 					break;
@@ -86,6 +92,15 @@ public sealed class XyChartPicture
 	public List<(double X, double Y, string Shape)> Markers { get; } = [];
 
 	public List<Line> Leaders { get; } = [];
+
+	/// <summary>The line of each target, from the start of the plot to its words.</summary>
+	public List<Line> Targets { get; } = [];
+
+	/// <summary>The line of each event, with its words at one end.</summary>
+	public List<Line> Events { get; } = [];
+
+	/// <summary>The dots on the values that are called out.</summary>
+	public List<(double X, double Y, string Color)> Dots { get; } = [];
 
 	public List<Line> Grid { get; } = [];
 
@@ -117,9 +132,9 @@ public sealed class XyChartPicture
 	}
 
 	/// <summary>
-	/// One line for each text over another text, a line, a mark or a bar it is not inside of, or over the grid with no plate
-	/// under it, for each text and bar past the canvas, for two bars that touch, and for each series and text that has too
-	/// little contrast.
+	/// One line for each text over another text, a line, a dot, a mark or a bar it is not inside of, or over the grid with no
+	/// plate under it, for each text, bar and line past the canvas, for two bars or two marks that touch, and for each
+	/// series, target, event and text that has too little contrast. The value of a bar may interrupt the line of an event.
 	/// </summary>
 	public List<string> Problems()
 	{
@@ -137,7 +152,7 @@ public sealed class XyChartPicture
 			problems.Add($"{bar} is cut at {Width} by {Height}");
 		}
 
-		foreach (var line in Lines.Where(l => l.Points.Exists(p => p.X < 0 || p.Y < 0 || p.X > Width || p.Y > Height)))
+		foreach (var line in Lines.Concat(Targets).Concat(Events).Where(l => l.Points.Exists(p => p.X < 0 || p.Y < 0 || p.X > Width || p.Y > Height)))
 		{
 			problems.Add($"{line.Id} is cut at {Width} by {Height}");
 		}
@@ -152,6 +167,11 @@ public sealed class XyChartPicture
 					problems.Add($"{bars[i]} is over {bars[k]}");
 				}
 			}
+		}
+
+		for (var i = 0; i < _marks.Count; i++)
+		{
+			problems.AddRange(_marks.Skip(i + 1).Where(_marks[i].Meets).Select(m => $"{_marks[i]} is over {m}"));
 		}
 
 		for (var i = 0; i < Texts.Count; i++)
@@ -187,9 +207,14 @@ public sealed class XyChartPicture
 				fill = SchemeColor.FromKhroma(mark.Fill);
 			}
 
-			foreach (var line in Lines.Concat(Leaders).Where(l => mark is null && text.Meets(l)))
+			foreach (var line in Lines.Concat(Leaders).Concat(Targets).Concat(text.Name == "stm-xy-data" ? [] : Events).Where(l => mark is null && text.Meets(l)))
 			{
 				problems.Add($"{text} is over {line.Id} {line.Stroke}");
+			}
+
+			foreach (var (x, y, _) in Dots.Where(d => text.Meets(new Box("dot", "", d.X - 5, d.Y - 5, d.X + 5, d.Y + 5, "", null))))
+			{
+				problems.Add($"{text} is over the dot at {x},{y}");
 			}
 
 			if (mark is null && fill.Hex == _background.Hex && Grid.Concat(Ticks).Concat(Baselines).Any(l => text.Meets(l)) && !_plates.Exists(p => p.Left <= text.Left + Slack && p.Right >= text.Right - Slack && text.Meets(p)))
@@ -203,7 +228,7 @@ public sealed class XyChartPicture
 			}
 		}
 
-		foreach (var (id, color) in Lines.Select(l => (l.Id, l.Stroke)).Concat(Bars.Select(b => (b.Id, b.Stroke ?? b.Fill))))
+		foreach (var (id, color) in Lines.Concat(Targets).Concat(Events).Select(l => (l.Id, l.Stroke)).Concat(Bars.Select(b => (b.Id, b.Stroke ?? b.Fill))))
 		{
 			if (SchemeColor.Contrast(SchemeColor.FromKhroma(color), _background) < 3)
 			{
@@ -268,6 +293,185 @@ public sealed class XyChartPicture
 				problems.Add($"{id} of {value} reaches from {a} to {b}");
 			}
 		}
+	}
+
+	/// <summary>
+	/// One line for each target, event and callout that is missing, that is not at its value, whose line does not reach
+	/// its words, or whose words stand nowhere.
+	/// </summary>
+	internal List<string> AnnotationProblems(XyChartDocument document, XyChartDb db)
+	{
+		var problems = new List<string>();
+		var places = new XyChartPlaces(document, db);
+		var words = string.Concat(Texts.SelectMany(t => t.Lines)).Replace(" ", "", StringComparison.Ordinal);
+		double Along((double X, double Y) point) => db.Horizontal ? point.X : point.Y;
+		double Across((double X, double Y) point) => db.Horizontal ? point.Y : point.X;
+		void CheckWords(MermaidAnnotation annotation, string? text)
+		{
+			if (text is not null && !words.Contains(text.Replace(" ", "", StringComparison.Ordinal), StringComparison.Ordinal))
+			{
+				problems.Add($"The words of @{annotation.Word} {annotation.Value} are missing");
+			}
+		}
+
+		IEnumerable<(MermaidAnnotation Annotation, XyChartMark Mark)> Marks(IReadOnlyList<MermaidAnnotation> annotations, string word) => annotations
+			.Where(a => a.Word == word && !a.Ignored)
+			.Select(a => (a, XyChartAnnotations.Read(a.Value!, word != "callout")!.Value));
+
+		var targets = new List<Line>(Targets);
+		foreach (var (annotation, mark) in Marks(document.DiagramAnnotations, "target"))
+		{
+			CheckWords(annotation, mark.Text);
+			var value = XyChartAnnotations.Number(mark.Place)!.Value;
+			double Off(Line target) => ValueAt(Along(target.Points[0]), db.Horizontal) is { } at ? Math.Abs(at - value) : 0;
+			var line = targets.MinBy(Off);
+			if (line is null || Off(line) > Unit(db))
+			{
+				problems.Add($"No line is at the target {annotation.Value}");
+				continue;
+			}
+
+			targets.Remove(line);
+			CheckReaches(line, line.Points[^1], "stm-xy-target-text");
+			if (Along(line.Points[0]) != Along(line.Points[1]) || (Grid.Count > 0 && Math.Abs(Across(line.Points[0]) - Across(Grid[0].Points[0])) > Slack))
+			{
+				problems.Add($"The target {annotation.Value} does not cross the plot");
+			}
+		}
+
+		problems.AddRange(targets.Select(t => $"The line at {t.Points[0]} is no target"));
+		var events = new List<Line>(Events);
+		foreach (var (annotation, mark) in Marks(document.DiagramAnnotations, "event"))
+		{
+			CheckWords(annotation, mark.Text);
+			if (PlaceAt(places.PlaceOf(mark)!.Value, db) is not { } place)
+			{
+				continue;
+			}
+
+			double Off(Line item) => Math.Abs(Across(db.Horizontal ? item.Points[0] : item.Points[^1]) - place);
+			var line = events.MinBy(Off);
+			if (line is null || Off(line) > 1)
+			{
+				problems.Add($"No line is at the event {annotation.Value}, which is at {place}");
+				continue;
+			}
+
+			events.Remove(line);
+			CheckReaches(line, db.Horizontal ? line.Points[^1] : line.Points[0], "stm-xy-event-text");
+		}
+
+		var plot = 0;
+		var (bars, lines) = (0, 0);
+		var dots = new List<(double X, double Y, string Color)>(Dots);
+		foreach (var statement in document.Statements)
+		{
+			if (statement is not XyChartPlot)
+			{
+				continue;
+			}
+
+			var data = db.Plots[plot++].Data;
+			var values = data.Select((d, i) => (d.Value, Index: i)).Where(d => d.Value is not null).ToList();
+			var (firstBar, line) = (bars, lines);
+			var isBar = db.Plots[plot - 1].Kind == XyChartPlotKind.Bar;
+			(bars, lines) = isBar ? (bars + data.Count, lines) : (bars, lines + 1);
+			foreach (var group in Marks(statement.Annotations, "callout").Where(_ => values.Count > 0).GroupBy(c => XyChartAnnotations.IsKeyword(c.Mark) ? c.Mark.Place switch
+			{
+				"max" => values.MaxBy(v => v.Value).Index,
+				"min" => values.MinBy(v => v.Value).Index,
+				"first" => values[0].Index,
+				_ => values[^1].Index,
+			} : places.ValueAt(db.Plots[plot - 1], c.Mark)))
+			{
+				foreach (var (annotation, mark) in group)
+				{
+					CheckWords(annotation, mark.Text);
+				}
+
+				var value = data[group.Key].Value!.Value;
+				double? across = null;
+				if (isBar)
+				{
+					var bar = Bar(XyChartAnimation.BarId(firstBar + group.Key));
+					across = db.Horizontal ? (bar.Top + bar.Bottom) / 2 : (bar.Left + bar.Right) / 2;
+				}
+				else if (Lines.Find(l => l.Id == XyChartAnimation.LineId(line)) is { } drawn)
+				{
+					across = Across(drawn.Points[values.FindIndex(v => v.Index == group.Key)]);
+				}
+
+				var found = dots.FindIndex(d => (across is not { } a || Math.Abs(Across((d.X, d.Y)) - a) <= 0.1) && (ValueAt(Along((d.X, d.Y)), db.Horizontal) is not { } at || Math.Abs(at - value) <= 1.6 * Unit(db)));
+				if (found < 0)
+				{
+					problems.Add($"No dot is at the callout {group.First().Annotation.Value} of plot {plot}, whose value is {value}");
+					continue;
+				}
+
+				dots.RemoveAt(found);
+				var number = value.ToString("0.###############", CultureInfo.InvariantCulture);
+				if (Math.Abs(value) is >= 1e-4 and < 1e15 && !words.Replace(",", "", StringComparison.Ordinal).Contains(number, StringComparison.Ordinal))
+				{
+					problems.Add($"The number {number} of a callout of plot {plot} is missing");
+				}
+			}
+		}
+
+		problems.AddRange(dots.Select(d => $"The dot at {d.X},{d.Y} is no callout"));
+		return problems;
+
+		void CheckReaches(Line line, (double X, double Y) end, string type)
+		{
+			bool Near(double left, double top, double right, double bottom) => end.X >= left - 6 && end.X <= right + 6 && end.Y >= top - 6 && end.Y <= bottom + 6;
+			if (!Texts.Exists(t => t.Name == type && Near(t.Left, t.Top, t.Right, t.Bottom)) && !_marks.Exists(m => Near(m.Left, m.Top, m.Right, m.Bottom)))
+			{
+				problems.Add($"{line.Id} at {line.Points[1]} does not reach its words at {end}");
+			}
+		}
+	}
+
+	/// <summary>How much of the value axis a unit of the picture is.</summary>
+	private double Unit(XyChartDb db) => Math.Abs((ValueAt(1, db.Horizontal) ?? 0) - (ValueAt(0, db.Horizontal) ?? 0));
+
+	/// <summary>
+	/// The place of a category by what stands there, or that of a number by the labels of its axis. <c>null</c> when the
+	/// picture does not tell it.
+	/// </summary>
+	private double? PlaceAt(double place, XyChartDb db)
+	{
+		if (db.XAxis.Categories is null)
+		{
+			var numbers = Texts.Where(t => t.Name == "stm-xy-name").Select(t => (Value: double.Parse(t.Lines[0], NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture), At: db.Horizontal ? (t.Top + t.Bottom) / 2 : (t.Left + t.Right) / 2)).ToList();
+			return numbers.Count < 2 ? null : numbers[0].At + ((numbers[^1].At - numbers[0].At) * (place - numbers[0].Value) / (numbers[^1].Value - numbers[0].Value));
+		}
+
+		var index = (int)place;
+		var (bars, lines) = (0, 0);
+		var boxes = new List<Box>();
+		foreach (var plot in db.Plots)
+		{
+			if (plot.Kind == XyChartPlotKind.Line)
+			{
+				var line = Lines.Find(l => l.Id == XyChartAnimation.LineId(lines));
+				lines++;
+				if (line is not null && plot.Data[index].Value is not null)
+				{
+					return db.Horizontal ? line.Points[index].Y : line.Points[index].X;
+				}
+
+				continue;
+			}
+
+			if (plot.Data[index].Value is null)
+			{
+				return null;
+			}
+
+			boxes.Add(Bar(XyChartAnimation.BarId(bars + index)));
+			bars += plot.Data.Count;
+		}
+
+		return boxes.Count == 0 ? null : db.Horizontal ? (boxes.Min(b => b.Top) + boxes.Max(b => b.Bottom)) / 2 : (boxes.Min(b => b.Left) + boxes.Max(b => b.Right)) / 2;
 	}
 
 	private static (double X, double Y, string Shape) Marker(XElement element)

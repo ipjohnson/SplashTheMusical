@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dc854b309dc413bd
+accept	yes
+drawn	yes
+label	Apr
+label	Aug
+label	Feb
+label	Jan
+label	Jul
+label	Jun
+label	Loaves
+label	Loaves baked each day
+label	Mar
+label	May
+series	bar	62,70,74,118,140,146,151,149
+series	bar	90,94,91,96,99,104,101,98
+series	line	100,110,120,130,140,150,160,170
+title	Loaves baked each day
+type	xychart
+x-axis		Jan,Feb,Mar,Apr,May,Jun,Jul,Aug
+y-axis	Loaves

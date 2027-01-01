@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3ec7e713d438c75d
+accept	yes
+drawn	yes
+label	Apr
+label	Aug
+label	Feb
+label	Jan
+label	Jul
+label	Jun
+label	Mar
+label	May
+label	Sep
+label	Time to check out, in ms
+label	ms
+series	line	420,450,480,610,790,840,520,410,380
+title	Time to check out, in ms
+type	xychart
+x-axis		Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep
+y-axis	ms

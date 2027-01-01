@@ -7,7 +7,8 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// The enhanced layout of an XY chart draws every case of corpus/xychart that mermaid.js draws, in both outputs and in every
-/// look, with each bar and point at its value, in a colour that can be read, and no text cut or over something else.
+/// look, with each bar, point, target, event and callout at its value, in a colour that can be read, and no text cut or
+/// over something else.
 /// </summary>
 public class XyChartEnhancedTests
 {
@@ -40,7 +41,8 @@ public class XyChartEnhancedTests
 				{
 					var picture = new XyChartPicture(host.RenderSvg(document, new RenderOptions { Output = output }), page);
 					var orientation = source.Contains("chartOrientation: horizontal", StringComparison.Ordinal) || source.Contains("\"chartOrientation\": \"horizontal\"", StringComparison.Ordinal) ? "horizontal" : null;
-					problems.AddRange(picture.Problems().Concat(picture.ValueProblems(XyChartDb.From(document, orientation))).Select(p => $"{name} in {look}, {output}: {p}"));
+					var db = XyChartDb.From(document, orientation);
+					problems.AddRange(picture.Problems().Concat(picture.ValueProblems(db)).Concat(picture.AnnotationProblems(document, db)).Select(p => $"{name} in {look}, {output}: {p}"));
 					bars += picture.Bars.Count;
 				}
 			}
@@ -49,5 +51,38 @@ public class XyChartEnhancedTests
 		problems.Should().BeEmpty($"{problems.Count} problems\n{string.Join('\n', problems.Take(60))}");
 		drawn.Should().BeGreaterThan(0);
 		bars.Should().BeGreaterThan(0);
+	}
+
+	/// <summary>STM refuses no comment of the cases written for the annotations, so each draws all that its source says.</summary>
+	[VerifyTest]
+	public void TheAnnotatedCasesHaveNoWarning()
+	{
+		var host = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited });
+		var problems = new List<string>();
+		var cases = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.StartsWith("xychart/stm-xychart-", StringComparison.Ordinal)).ToList();
+		foreach (var name in cases)
+		{
+			host.TryParse(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), out _, out var diagnostics).Should().BeTrue(name);
+			problems.AddRange(diagnostics.Select(d => $"{name}: {d}"));
+		}
+
+		cases.Should().NotBeEmpty();
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	/// <summary>The oracle's facts and boxes of a chart with annotations are those of the same chart without a comment.</summary>
+	[VerifyTest]
+	public void AnAnnotatedChartIsInMermaidWhatItIsWithoutItsComments()
+	{
+		const string Annotated = "stm-xychart-checkout";
+		static string[] Lines(string file) => File.ReadAllLines(Path.Combine(CorpusCheck.CorpusRoot, "xychart", file));
+		Lines(Annotated + ".mmd").Where(l => !l.TrimStart().StartsWith("%%", StringComparison.Ordinal)).Should().Equal(Lines(Annotated + "-plain.mmd"));
+		foreach (var kind in new[] { ".facts.txt", ".boxes.txt" })
+		{
+			static bool Hashed(string line) => line.StartsWith("# source ", StringComparison.Ordinal);
+			var lines = Lines(Annotated + kind).Where(l => !Hashed(l)).ToList();
+			lines.Count.Should().BeGreaterThan(5);
+			lines.Should().Equal(Lines(Annotated + "-plain" + kind).Where(l => !Hashed(l)).ToList());
+		}
 	}
 }

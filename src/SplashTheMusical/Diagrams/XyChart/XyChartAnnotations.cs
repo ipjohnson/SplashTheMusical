@@ -203,10 +203,19 @@ internal sealed class XyChartPlaces
 	public XyChartDb Db { get; }
 
 	/// <summary>Whether the axis has the category or the number that <paramref name="mark"/> names.</summary>
-	public bool Has(XyChartMark mark) =>
-		_categories is not null
-			? CategoryAt(mark) >= 0
-			: XyChartAnnotations.Number(mark.Place) is { } number && number >= Math.Min(_from, _to) && number <= Math.Max(_from, _to);
+	public bool Has(XyChartMark mark) => PlaceOf(mark) is not null;
+
+	/// <summary>The index of the category that <paramref name="mark"/> names, or the number, or <c>null</c> when the axis has neither.</summary>
+	public double? PlaceOf(XyChartMark mark)
+	{
+		if (_categories is not null)
+		{
+			var index = CategoryAt(mark);
+			return index < 0 ? null : index;
+		}
+
+		return XyChartAnnotations.Number(mark.Place) is { } number && number >= Math.Min(_from, _to) && number <= Math.Max(_from, _to) ? number : null;
+	}
 
 	/// <summary>The index of the value that <paramref name="plot"/> has at <paramref name="mark"/>, or -1.</summary>
 	public int ValueAt(XyChartDbPlot plot, XyChartMark mark)

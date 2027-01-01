@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d22d6310f04ffea2
+box	axis	x	5	102.15	141.75	397.85
+box	category	Harbour	85.156	205.316	50.594	16
+box	category	Market Square	43.922	118.854	91.828	16
+box	category	Mill Lane, upper floor	5	291.778	130.75	16
+box	category	Old Town	77.641	464.703	58.109	16
+box	category	Station	92.156	378.241	43.594	16
+box	plot	plot	147.75	103.45	540.57	395.25
+box	series	0	147.75	103.45	540.57	395.25
+box	title	Books lent by each branch	306.023	8.356	235.703	22.15
+canvas	0	0	700	500
+font	Liberation Sans	240

@@ -29,6 +29,15 @@ internal sealed class XyChartDrawing(FrameLayout frame, XyChartColors colors)
 
 	public List<XyChartCurve> Lines { get; } = [];
 
+	/// <summary>The lines of the events, which stand behind the bars, each on to its text.</summary>
+	public List<XyChartLeader> Events { get; } = [];
+
+	/// <summary>The dashed lines of the targets, each on to its text.</summary>
+	public List<XyChartLeader> Targets { get; } = [];
+
+	/// <summary>The dots on the values that are called out.</summary>
+	public List<XyChartDot> Dots { get; } = [];
+
 	/// <summary>The lines from a series to its name and from a point to its text.</summary>
 	public List<XyChartLeader> Leaders { get; } = [];
 
@@ -89,6 +98,9 @@ internal sealed class XyChartBar(string id, SeriesPaint paint, ShapeBounds box)
 	public ShapeBounds Box { get; } = box;
 
 	public double Value { get; init; }
+
+	/// <summary>Whether a callout gives its value.</summary>
+	public bool IsCalled { get; set; }
 }
 
 /// <summary>The line of a series.</summary>
@@ -110,7 +122,17 @@ internal sealed class XyChartCurve(string id, SeriesPaint paint, List<PathPoint>
 	public bool Cased { get; init; }
 }
 
-/// <summary>A dotted line in the colour of a series.</summary>
+/// <summary>The dot on a value that is called out.</summary>
+internal sealed class XyChartDot(SeriesPaint paint, PathPoint at)
+{
+	public const double Radius = 5.5;
+
+	public SeriesPaint Paint { get; } = paint;
+
+	public PathPoint At { get; } = at;
+}
+
+/// <summary>A dotted line in the colour of a series, or the line of a target or an event.</summary>
 internal sealed class XyChartLeader(string color, List<PathPoint> points)
 {
 	public string Color { get; } = color;
@@ -136,6 +158,16 @@ internal enum XyChartLabelKind
 
 	/// <summary>The source's text at a point of a line.</summary>
 	Point,
+
+	/// <summary>The words of a target.</summary>
+	Target,
+	Event,
+
+	/// <summary>The number of a value that is called out.</summary>
+	Called,
+
+	/// <summary>The text under <see cref="Called"/>.</summary>
+	Callout,
 }
 
 /// <summary>A text of one line or more.</summary>

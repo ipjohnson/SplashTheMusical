@@ -7,9 +7,9 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
-/// The enhanced layout of an XY chart without annotations. Every chart is drawn in both outputs, and
-/// <see cref="XyChartPicture.Problems"/> and <see cref="XyChartPicture.ValueProblems"/> find no fault in either. The corpus
-/// runs in the conformance project.
+/// The enhanced layout of an XY chart without annotations, which <see cref="XyChartEnhancedAnnotationTests"/> covers. Every
+/// chart is drawn in both outputs, and <see cref="XyChartPicture.Problems"/>, <see cref="XyChartPicture.ValueProblems"/> and
+/// <see cref="XyChartPicture.AnnotationProblems"/> find no fault in either. The corpus runs in the conformance project.
 /// </summary>
 public class XyChartEnhancedTests
 {
@@ -24,11 +24,11 @@ public class XyChartEnhancedTests
 
 	private static readonly Mermaid Host = HostOf(EnhancedXyChartLook.Instance);
 
-	private static Mermaid HostOf(IDiagramLook look) =>
+	internal static Mermaid HostOf(IDiagramLook look) =>
 		new(new MermaidOptions { Look = look.Name, Limits = ResourceLimits.Unlimited }, looks: [look]);
 
 	/// <summary>Draws the chart in both outputs, which have the same texts, and gives the one in the stylesheet output.</summary>
-	private static XyChartPicture Draw(string source, Mermaid? host = null, string background = "#ffffff")
+	internal static XyChartPicture Draw(string source, Mermaid? host = null, string background = "#ffffff")
 	{
 		host ??= Host;
 		var document = (XyChartDocument)host.Parse(source)!;
@@ -37,7 +37,7 @@ public class XyChartEnhancedTests
 		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
 		{
 			var picture = new XyChartPicture(host.RenderSvg(document, new RenderOptions { Output = output }), background);
-			var problems = picture.Problems().Concat(picture.ValueProblems(db)).ToList();
+			var problems = picture.Problems().Concat(picture.ValueProblems(db)).Concat(picture.AnnotationProblems(document, db)).ToList();
 			problems.Should().BeEmpty($"{string.Join('\n', problems)}\n{source}");
 			pictures.Add(picture);
 		}
@@ -46,7 +46,7 @@ public class XyChartEnhancedTests
 		return pictures[0];
 	}
 
-	private static string Config(string config) => $"---\nconfig:\n  xyChart:\n{string.Concat(config.Split('|').Select(line => $"    {line}\n"))}---\n";
+	internal static string Config(string config) => $"---\nconfig:\n  xyChart:\n{string.Concat(config.Split('|').Select(line => $"    {line}\n"))}---\n";
 
 	private static string Numbers(int count, Func<int, double> value) =>
 		string.Join(", ", Enumerable.Range(0, count).Select(i => Math.Round(value(i), 1).ToString(CultureInfo.InvariantCulture)));

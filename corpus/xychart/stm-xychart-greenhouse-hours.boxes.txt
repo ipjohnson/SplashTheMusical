@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6de9a592118795bc
+box	axis	x	59.578	440.68	556.772	54.32
+box	axis	y	5	42.15	53.578	397.529
+box	axis-title	x	283.261	477.68	109.406	17.32
+box	axis-title	y	5	231.938	17	17.953
+box	plot	plot	67.367	50.15	541.194	381.53
+box	series	0	67.367	50.15	541.194	266.936
+box	series	1	67.367	269.9	541.194	161.78
+box	title	Warmth in the greenhouse	220.487	8.356	234.953	22.15
+canvas	0	0	700	500
+font	Liberation Sans	202

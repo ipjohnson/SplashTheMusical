@@ -13,6 +13,7 @@ internal sealed class XyChartRoom(bool horizontal, ShapeBounds plot, Checkpoint 
 	private const double LineGap = 3;
 
 	private readonly List<List<PathPoint>> _lines = [];
+	private readonly List<List<PathPoint>> _events = [];
 	private readonly List<ShapeBounds> _boxes = [];
 	private readonly List<ShapeBounds> _texts = [];
 
@@ -27,6 +28,9 @@ internal sealed class XyChartRoom(bool horizontal, ShapeBounds plot, Checkpoint 
 
 		_lines.Add(points);
 	}
+
+	/// <summary>Adds a part of an event's line, which the value of a bar may interrupt and no other text.</summary>
+	public void AddEvent(List<PathPoint> points) => _events.Add(points);
 
 	public void Add(ShapeBounds box) => _boxes.Add(box);
 
@@ -53,7 +57,8 @@ internal sealed class XyChartRoom(bool horizontal, ShapeBounds plot, Checkpoint 
 
 	/// <summary>Whether nothing stands in <paramref name="box"/>.</summary>
 	/// <param name="own">A bar that the text belongs to, which it may stand on, or <c>null</c>.</param>
-	public bool IsFree(ShapeBounds box, ShapeBounds? own = null)
+	/// <param name="overEvents">Whether the text may interrupt the line of an event.</param>
+	public bool IsFree(ShapeBounds box, ShapeBounds? own = null, bool overEvents = false)
 	{
 		checkpoint.Check();
 		if (box.MinX < plot.MinX || box.MinY < plot.MinY || box.MaxX > plot.MaxX || box.MaxY > plot.MaxY)
@@ -70,6 +75,14 @@ internal sealed class XyChartRoom(bool horizontal, ShapeBounds plot, Checkpoint 
 		}
 
 		var wide = new ShapeBounds(box.MinX - LineGap, box.MinY - LineGap, box.MaxX + LineGap, box.MaxY + LineGap);
+		for (var i = 0; !overEvents && i < _events.Count; i++)
+		{
+			if (Crosses(wide, _events[i][0], _events[i][1]))
+			{
+				return false;
+			}
+		}
+
 		foreach (var line in _lines)
 		{
 			var (from, to) = horizontal ? (wide.MinY, wide.MaxY) : (wide.MinX, wide.MaxX);
