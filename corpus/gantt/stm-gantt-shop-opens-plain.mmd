@@ -1,0 +1,12 @@
+gantt
+    title The shop opens online
+    dateFormat YYYY-MM-DD
+    excludes weekends
+    section Design
+    Pages and texts :done, pages, 2027-01-04, 8d
+    section Build
+    Orders :done, orders, 2027-01-11, 7d
+    Card payments :active, crit, pay, after orders, 16d
+    Approval :crit, bank, after pay, 5d
+    section Open
+    Shop is open :milestone, open, after bank, 0d

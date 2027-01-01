@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8845f0a493a90863
+accept	yes
+drawn	yes
+label	Bring the crates over
+label	Collection
+label	Doors open
+label	Inspection
+label	Keys
+label	Lay the floor
+label	Open
+label	Pack the collection
+label	Repair the roof over the whole length of the hall
+label	The move
+label	The old harbour hall with its roof, its floor and its doors
+section	Collection
+section	Open
+section	The old harbour hall with its roof, its floor and its doors
+task	Collection	Bring the crates over	crates	2027-05-15 00:00	2027-05-25 00:00
+task	Collection	Keys	keys	2027-05-24 00:00	2027-05-24 00:00
+task	Collection	Pack the collection	pack	2027-03-29 00:00	2027-05-08 00:00	active
+task	Open	Doors open	doors	2027-05-25 00:00	2027-05-25 00:00	crit,milestone
+task	The old harbour hall with its roof, its floor and its doors	Inspection	inspect	2027-05-06 00:00	2027-05-15 00:00
+task	The old harbour hall with its roof, its floor and its doors	Lay the floor	floor	2027-04-24 00:00	2027-05-06 00:00	crit
+task	The old harbour hall with its roof, its floor and its doors	Repair the roof over the whole length of the hall	roof	2027-03-08 00:00	2027-04-24 00:00	active
+title	The move
+type	gantt

@@ -133,6 +133,10 @@ internal ref struct AnnotationReader
 		}
 	}
 
+	/// <summary>Adds a warning about the word of <paramref name="annotation"/>, which nothing draws then.</summary>
+	public static void RefuseWord(DiagramParseContext context, MermaidAnnotation annotation, string message) =>
+		Refuse(context, annotation, message, annotation.Column, annotation.Word.Length + 1);
+
 	/// <summary>Whether <paramref name="source"/> has <c>%%</c>, space or none, and a word. It may stand inside a line.</summary>
 	public static bool HoldsAnnotation(ReadOnlySpan<char> source)
 	{

@@ -29,6 +29,7 @@ public sealed class GanttPicture
 
 	private readonly List<Box> _signs = [];
 	private readonly List<Box> _plates = [];
+	private readonly List<Box> _marks = [];
 	private readonly List<Box> _lines = [];
 
 	public GanttPicture(string svg)
@@ -52,9 +53,17 @@ public sealed class GanttPicture
 					Texts.Add(ReadText(element, type, id));
 					break;
 				case "rect" when type is "stm-gantt-bar" or "stm-gantt-plate" or "stm-gantt-excluded":
-					var (left, top) = (Number(element, "x"), Number(element, "y"));
-					var rect = new Box(type, id, left, top, left + Number(element, "width"), top + Number(element, "height"));
+					var rect = Rect(element, type, id);
 					(type == "stm-gantt-bar" ? Bars : type == "stm-gantt-plate" ? _plates : Bands).Add(rect);
+					break;
+				case "rect" when type == "stm-gantt-progress":
+					Progress.Add(Rect(element, type, id));
+					break;
+				case "rect" when (string?)element.Parent!.Attribute("class") == "stm-mark":
+					_marks.Add(Rect(element, "a mark", id));
+					break;
+				case "path" when type == "stm-gantt-plan":
+					Plans.Add(Bounds(element, type, id));
 					break;
 				case "path" when type is "stm-gantt-milestone":
 					Bars.Add(Bounds(element, type, id));
@@ -91,6 +100,15 @@ public sealed class GanttPicture
 	/// <summary>The bars and the milestones.</summary>
 	public List<Box> Bars { get; } = [];
 
+	/// <summary>The filled part of each bar with a progress.</summary>
+	public List<Box> Progress { get; } = [];
+
+	/// <summary>The outline of each plan.</summary>
+	public List<Box> Plans { get; } = [];
+
+	/// <summary>The numbers in the picture, and the same ones before their texts under it.</summary>
+	public List<int> Numbers => [.. Texts.Where(IsNumber).Select(t => int.Parse(t.Lines[0], CultureInfo.InvariantCulture))];
+
 	/// <summary>The excluded days.</summary>
 	public List<Box> Bands { get; } = [];
 
@@ -108,13 +126,13 @@ public sealed class GanttPicture
 	public TextBox Name(string id) => Texts.Single(t => t.Id == $"mermaid-{id}-text");
 
 	/// <summary>
-	/// One line for each text over a bar that is not its own, over another text or a sign, or crossed by a line with no
+	/// One line for each text over a bar that is not its own, over a plan, a sign, a mark or another text, or crossed by a line with no
 	/// plate under it, and for each text, sign and bar past the canvas.
 	/// </summary>
 	public List<string> Problems()
 	{
 		var problems = new List<string>();
-		foreach (var box in Texts.Concat(_signs).Concat(Bars).Concat(Markers))
+		foreach (var box in Texts.Concat(_signs).Concat(_marks).Concat(Bars).Concat(Plans).Concat(Markers))
 		{
 			if (box.Left < -Slack || box.Top < -Slack || box.Right > Width + Slack || box.Bottom > Height + Slack)
 			{
@@ -133,18 +151,26 @@ public sealed class GanttPicture
 				}
 			}
 
-			foreach (var other in Texts.Skip(i + 1).Concat(_signs).Where(text.Meets))
+			foreach (var other in Texts.Skip(i + 1).Concat(_signs).Concat(IsNumber(text) ? [] : _marks).Concat(text.Id.Length > 0 && Bars.Any(b => text.Id == b.Id + "-text") ? [] : Plans).Where(text.Meets))
 			{
 				problems.Add($"{text} is over {other}");
 			}
 
-			if (_lines.Any(text.Meets) && !_plates.Concat(Bars).Any(p => p.Left <= text.Left && p.Right >= text.Right && p.Meets(text)))
+			if (!IsNumber(text) && _lines.Any(text.Meets) && !_plates.Concat(Bars).Any(p => p.Left <= text.Left && p.Right >= text.Right && p.Meets(text)))
 			{
 				problems.Add($"{text} is crossed by a line");
 			}
 		}
 
 		return problems;
+	}
+
+	private bool IsNumber(TextBox text) => text.Name.Length == 0 && _marks.Any(text.Meets);
+
+	private static Box Rect(XElement element, string type, string id)
+	{
+		var (left, top) = (Number(element, "x"), Number(element, "y"));
+		return new Box(type, id, left, top, left + Number(element, "width"), top + Number(element, "height"));
 	}
 
 	private void AddLines(List<(double X, double Y)> points)

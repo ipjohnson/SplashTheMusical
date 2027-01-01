@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 796d084862fb38b2
+accept	yes
+config	gantt.displayMode	"compact"
+drawn	yes
+label	Build the stage
+label	Concert
+label	Evening
+label	Field
+label	Food
+label	Lights
+label	Mark the places
+label	Order the food and the drinks
+label	Permit
+label	The summer fair
+preamble-config	gantt.displayMode	"compact"
+section	Evening
+section	Field
+section	Food
+task	Evening	Concert	concert	2027-06-14 00:00	2027-06-14 00:00	crit,milestone
+task	Field	Build the stage	stage	2027-06-03 00:00	2027-06-12 00:00	active
+task	Field	Lights	lights	2027-06-12 00:00	2027-06-14 00:00
+task	Field	Mark the places	mark	2027-06-01 00:00	2027-06-03 00:00	done
+task	Food	Order the food and the drinks	order	2027-06-07 00:00	2027-06-14 00:00
+task	Food	Permit	permit	2027-06-01 00:00	2027-06-07 00:00
+title	The summer fair
+type	gantt

@@ -1,0 +1,33 @@
+%% @title The museum moves into the old harbour hall before the summer
+%% @asof 20/04/2027
+%% @note Every date is one the city has agreed to.
+%% @note Costs: The move has a budget of its own, and this chart does not show it.
+%% @source The plan of the museum
+%% @source The city's calendar
+gantt
+    title The move
+    dateFormat DD/MM/YYYY
+    %% @note Two inspectors: The hall has to pass both inspections before a crate comes in.
+    section The old harbour hall with its roof, its floor and its doors
+    %% @owner The building company of the harbour @progress 80% @planned 21d
+    %% @note The storm of March took the scaffold down, and the company waited nine days for a new one.
+    Repair the roof over the whole length of the hall :active, roof, 08/03/2027, 47d
+    %% @owner Noor
+    %% @note Rain came in: The floor has to dry before the boards are laid, which the weather decides and nobody in the team can speed up, so the days here are the best guess of the builders and will move again if the rain of April goes on for longer than it did in the last two years.
+    Lay the floor :crit, floor, after roof, 12d
+    %% @wait The city's inspector comes on one day of the month.
+    Inspection :inspect, after floor, 9d
+    section Collection
+    %% @owner Emil @progress 35%
+    %% @note The large paintings go last.
+    %% @note The insurer wants a list of every crate and a photo of it.
+    Pack the collection :active, pack, 29/03/2027, 40d
+    %% @owner Emil
+    Bring the crates over :crates, after inspect pack, 10d
+    %% @note The press is invited.
+    Keys :vert, keys, 24/05/2027, 0d
+    section Open
+    %% @planned 01/06/2027
+    %% @note The mayor opens the doors at 10:30.
+    Doors open :milestone, crit, doors, after crates, 0d
+    click doors href "https://example.com/doors"

@@ -1,0 +1,23 @@
+---
+displayMode: compact
+---
+%% @subtitle The stage is late, and the evening depends on it.
+%% @asof 2027-06-09
+gantt
+    title The summer fair
+    dateFormat YYYY-MM-DD
+    %% @note Everything here stands on the lower field.
+    section Field
+    %% @owner Jo
+    Mark the places :done, mark, 2027-06-01, 2d
+    %% @owner Jo @progress 60% @planned 4d
+    %% @note The ground is wet.
+    Build the stage :active, stage, after mark, 9d
+    Lights :lights, after stage, 2d
+    section Food
+    %% @wait The permit of the town.
+    Permit :permit, 2027-06-01, 6d
+    Order the food and the drinks :order, after permit, 7d
+    section Evening
+    %% @planned 2027-06-12
+    Concert :milestone, crit, concert, after lights order, 0d

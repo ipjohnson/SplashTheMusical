@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8df70a643bddb017
+box	section	Dough	10	68	32.422	12.283
+box	section	Oven	10	116	26.297	12
+box	section	Shop	10	164	25.703	12.283
+box	task	Dough / Knead	75	50	133	20
+box	task	Dough / Rest	208	74	201	20
+box	task	Oven / Bake	409	122	233	20
+box	task	Oven / Heat the oven	175	98	200	20
+box	task	Shop / Doors open	697.686	168.686	22.627	22.627
+box	task	Shop / Fill the shelves	642	146	67	20
+box	task-text	Dough / Knead	125.594	53.5	31.813	12
+box	task-text	Dough / Rest	297.188	77.5	22.625	12
+box	task-text	Oven / Bake	512.961	125.5	25.078	12
+box	task-text	Oven / Heat the oven	240.75	101.5	68.5	12
+box	task-text	Shop / Doors open	637.125	173.5	56.875	12.283
+box	task-text	Shop / Fill the shelves	564.234	149.5	72.766	12
+box	title	One morning in the bakery	285.938	9	212.125	20
+canvas	0	0	784	244
+font	Liberation Sans	310
