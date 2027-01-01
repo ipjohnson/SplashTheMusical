@@ -46,6 +46,8 @@ test('a source of a type of STM that starts with its keyword uses the STM previe
 	assert.equal(isStmSource('protobuf\nmessage Order {}'), true)
 	assert.equal(isStmSource('---\n# A walk\nanimation: auto\n---\nprotobuf\r\nmessage Order {}'), true)
 	assert.equal(isStmSource('protobuffer\n'), false)
+	assert.equal(isStmSource('xsd\n<?xml version="1.0"?>'), true)
+	assert.equal(isStmSource('xsds\n'), false)
 	assert.equal(isStmSource('sql\nCREATE TABLE a (id int);'), true)
 	assert.equal(isStmSource('sqlite\nCREATE TABLE a (id int);'), false)
 	assert.equal(isStmSource('jsonschema\n{}'), true)

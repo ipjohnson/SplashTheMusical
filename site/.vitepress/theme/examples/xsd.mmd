@@ -1,0 +1,78 @@
+---
+# An XML Schema draws as it is after the line xsd. These steps drill into it, as a click on a row does in <stm-diagram>.
+animation:
+  steps:
+    - label: The elements and the types
+      drill: ""
+    - label: An order, with how often each part occurs
+      drill: order
+    - label: A gift has the fields of a line, and then its own
+      drill: order > gift
+    - label: The price holds a number and an attribute
+      drill: order > gift > price
+    - label: What the number may be
+      drill: order > gift > price > text()
+---
+xsd
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:example:shop"
+           targetNamespace="urn:example:shop">
+  <xs:annotation><xs:documentation>The orders of a shop.</xs:documentation></xs:annotation>
+
+  <xs:element name="order">
+    <xs:annotation><xs:documentation>An order of one customer.</xs:documentation></xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="line" type="Line" maxOccurs="unbounded"/>
+        <xs:element name="gift" type="Gift" minOccurs="0"/>
+        <xs:choice>
+          <xs:element name="card" type="xs:string"/>
+          <xs:element name="voucher" type="xs:string"/>
+        </xs:choice>
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:ID" use="required"/>
+      <xs:attribute name="state" type="State" default="open"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Line">
+    <xs:sequence>
+      <xs:element name="sku" type="xs:string"/>
+      <xs:element name="price" type="Money"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Gift">
+    <xs:annotation><xs:documentation>A line with a greeting.</xs:documentation></xs:annotation>
+    <xs:complexContent>
+      <xs:extension base="Line">
+        <xs:sequence>
+          <xs:element name="greeting" type="xs:string" minOccurs="0" maxOccurs="3"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="Money">
+    <xs:simpleContent>
+      <xs:extension base="Amount">
+        <xs:attribute name="currency" type="xs:string" default="EUR"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:simpleType name="Amount">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="State">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="open"/>
+      <xs:enumeration value="paid"/>
+      <xs:enumeration value="sent"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

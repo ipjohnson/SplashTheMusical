@@ -2,9 +2,11 @@ using SplashTheMusical.Diagrams.Avro;
 using SplashTheMusical.Diagrams.GraphQL;
 using SplashTheMusical.Diagrams.Protobuf;
 using SplashTheMusical.Diagrams.Sql;
+using SplashTheMusical.Diagrams.Xsd;
 using SplashTheMusical.Tests.GraphQL;
 using SplashTheMusical.Tests.Protobuf;
 using SplashTheMusical.Tests.Sql;
+using SplashTheMusical.Tests.Xsd;
 
 namespace SplashTheMusical.Tests.Avro;
 
@@ -19,14 +21,17 @@ public class SchemaModulesTests
 
 	private const string SqlMissing = "The module of the sql diagram is missing. Add it to the modules of the Mermaid: SchemaModules.Sql in .NET, SchemaModules.sql in Dart, or the export sql of splash-the-musical/schema-modules in JavaScript.";
 
+	private const string XsdMissing = "The module of the xsd diagram is missing. Add it to the modules of the Mermaid: SchemaModules.Xsd in .NET, SchemaModules.xsd in Dart, or the export xsd of splash-the-musical/schema-modules in JavaScript.";
+
 	[VerifyTest]
 	public void AllHasEachModuleOnceAndTheCoreHasNone()
 	{
-		SchemaModules.All.Should().Equal([SchemaModules.Avro, SchemaModules.GraphQL, SchemaModules.Protobuf, SchemaModules.Sql]);
+		SchemaModules.All.Should().Equal([SchemaModules.Avro, SchemaModules.GraphQL, SchemaModules.Protobuf, SchemaModules.Sql, SchemaModules.Xsd]);
 		ReferenceEquals(SchemaModules.Avro, SchemaModules.Avro).Should().BeTrue();
 		ReferenceEquals(SchemaModules.GraphQL, SchemaModules.GraphQL).Should().BeTrue();
 		ReferenceEquals(SchemaModules.Protobuf, SchemaModules.Protobuf).Should().BeTrue();
 		ReferenceEquals(SchemaModules.Sql, SchemaModules.Sql).Should().BeTrue();
+		ReferenceEquals(SchemaModules.Xsd, SchemaModules.Xsd).Should().BeTrue();
 		Mermaid.CoreModules.Select(m => m.DiagramType).Intersect(SchemaModules.All.Select(m => m.DiagramType)).Should().BeEmpty();
 	}
 
@@ -38,6 +43,7 @@ public class SchemaModulesTests
 	[Row("graphql\ntype C4Container { id: ID }", 1, GraphQLMissing)]
 	[Row("protobuf\nmessage C4Container {}", 1, ProtobufMissing)]
 	[Row("sql\nCREATE TABLE a (id int);", 1, SqlMissing)]
+	[Row("xsd\n<schema xmlns=\"http://www.w3.org/2001/XMLSchema\"/>", 1, XsdMissing)]
 	public void ASourceWithoutItsModuleNamesTheModuleToAdd(string source, int line, string message)
 	{
 		Mermaid.Default.TryParse(source, out var document, out var diagnostics).Should().BeFalse();
@@ -56,6 +62,7 @@ public class SchemaModulesTests
 		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(GraphQLCorpus.Stm.Parse("graphql\nscalar Day"))).Message.Should().Be(GraphQLMissing);
 		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(ProtobufCorpus.Stm.Parse("protobuf\nmessage Order {}"))).Message.Should().Be(ProtobufMissing);
 		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(SqlCorpus.Stm.Parse("sql\nCREATE TABLE a (id int);"))).Message.Should().Be(SqlMissing);
+		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(XsdCorpus.Stm.Parse("xsd\n<schema xmlns=\"http://www.w3.org/2001/XMLSchema\"/>"))).Message.Should().Be(XsdMissing);
 	}
 
 	[VerifyTest]
@@ -66,6 +73,8 @@ public class SchemaModulesTests
 	[Row("type Query { id: ID }")]
 	[Row("protobuffer\nmessage Order {}")]
 	[Row("syntax = \"proto3\";")]
+	[Row("xsd2\n<schema/>")]
+	[Row("<schema xmlns=\"http://www.w3.org/2001/XMLSchema\"/>")]
 	[Row("{\"type\": \"record\", \"name\": \"Order\", \"fields\": []}")]
 	public void OnlyTheKeywordLineIsTheType(string source)
 	{
@@ -89,5 +98,8 @@ public class SchemaModulesTests
 		SchemaModules.Sql.Detect("sql\r\nCREATE TABLE a (id int);").Should().BeTrue();
 		SchemaModules.Sql.Detect("sqlite").Should().BeFalse();
 		SqlCorpus.Stm.Parse("sql\nCREATE TABLE a (id int);").Should().BeOfType<SqlDocument>();
+		SchemaModules.Xsd.Detect("xsd\r\n<schema/>").Should().BeTrue();
+		SchemaModules.Xsd.Detect("xsds").Should().BeFalse();
+		XsdCorpus.Stm.Parse("xsd\n<schema xmlns=\"http://www.w3.org/2001/XMLSchema\"/>").Should().BeOfType<XsdDocument>();
 	}
 }

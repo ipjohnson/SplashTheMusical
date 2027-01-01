@@ -139,20 +139,21 @@ import { myIconRegistry } from './my-icons.ts';
 serveRenders({ icons: myIconRegistry, modules: [Mockup.module] });
 ```
 
-### Avro, GraphQL and Protobuf schemas and SQL files
+### Schema types that a host adds
 
 The package's own worker does not draw [Avro](/guide/schema-documents#avro),
-[GraphQL](/guide/schema-documents#graphql) and [Protobuf](/guide/schema-documents#protobuf) schemas and
+[GraphQL](/guide/schema-documents#graphql), [Protobuf](/guide/schema-documents#protobuf) and
+[XML](/guide/schema-documents#xml-schema) schemas and
 [SQL](/guide/schema-documents#sql) files, so that a page without one does not load the code. A page that has
 one writes a worker module that adds the module of the type, or `all` for every type of
 that subpath:
 
 ```ts no-compile
 // schema-worker.ts
-import { avro, graphQL, protobuf, sql } from 'splash-the-musical/schema-modules';
+import { avro, graphQL, protobuf, sql, xsd } from 'splash-the-musical/schema-modules';
 import { serveRenders } from 'splash-the-musical-viewer/worker';
 
-serveRenders({ modules: [avro, graphQL, protobuf, sql] });
+serveRenders({ modules: [avro, graphQL, protobuf, sql, xsd] });
 ```
 
 ```ts no-compile

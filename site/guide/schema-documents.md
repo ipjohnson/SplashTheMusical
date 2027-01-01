@@ -415,6 +415,74 @@ The [playground](/playground)'s Protobuf example walks from a service to a messa
 [docs/protobuf.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/protobuf.md) describes each row and the
 config's `protobuf` block.
 
+## XML Schema
+
+STM draws an XML Schema, the text of an `.xsd` file. Save this one as `order.xsd`:
+
+```xml
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="order">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="line" type="Line" maxOccurs="unbounded"/>
+        <xs:element name="gift" type="Gift" minOccurs="0"/>
+        <xs:choice>
+          <xs:element name="card" type="xs:string"/>
+          <xs:element name="voucher" type="xs:string"/>
+        </xs:choice>
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:ID" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Line">
+    <xs:sequence>
+      <xs:element name="sku" type="xs:string"/>
+      <xs:element name="count" type="xs:int" default="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Gift">
+    <xs:complexContent>
+      <xs:extension base="Line">
+        <xs:sequence>
+          <xs:element name="greeting" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+</xs:schema>
+```
+
+```console
+$ stm render order.xsd -o schema.svg
+$ stm render order.xsd --focus order -o order.svg
+$ stm render order.xsd --focus 'order > gift' -o gift.svg
+```
+
+The top level lists the elements and then the named types. A type lists its attributes, each with an `@` before its name,
+and its child elements. A column before the names says how often each may occur, such as `0..1` or `1..*`. An element
+opens its type.
+
+A `choice` is one row, and a line joins the elements it chooses from. A type that extends another shows that one's fields
+under the row `extends Line`, and then its own. A type that holds a text, such as an amount with a currency, has the row
+`text()`. A simple type lists what it restricts, its facets and the values of its enumeration.
+
+STM reads the one file you give it. A file that the schema includes or imports is a warning, and a name from it has the
+badge `other file` and opens nothing.
+
+In a source that is no `.xsd` file, the line `xsd` stands before the schema, as in a fence or after front matter:
+
+```
+xsd
+<schema xmlns="http://www.w3.org/2001/XMLSchema"><element name="day" type="date"/></schema>
+```
+
+The [playground](/playground)'s XML Schema example walks from an order to a price.
+[docs/xsd.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/xsd.md) describes each row and the config's
+`xsd` block.
+
 ## SQL
 
 STM draws the tables of a `.sql` file as an ER diagram. It reads the `CREATE TABLE` statements of PostgreSQL, MySQL,
@@ -486,8 +554,8 @@ is left out.
 
 ## Add the module to your app
 
-`stm` draws Avro, GraphQL and Protobuf schemas and SQL files as it is. `Mermaid.Default` does not, so that an app that has
-none does not carry the code. Without the module, a source that starts with `avro`, `graphql`, `protobuf` or `sql` is an
+`stm` draws Avro, GraphQL, Protobuf and XML schemas and SQL files as it is. `Mermaid.Default` does not, so that an app that has
+none does not carry the code. Without the module, a source that starts with `avro`, `graphql`, `protobuf`, `sql` or `xsd` is an
 error that names the module to add:
 
 | Type | .NET | TypeScript | Dart |
@@ -496,6 +564,7 @@ error that names the module to add:
 | GraphQL | `SchemaModules.GraphQL` | `graphQL` | `SchemaModules.graphQL` |
 | Protobuf | `SchemaModules.Protobuf` | `protobuf` | `SchemaModules.protobuf` |
 | SQL | `SchemaModules.Sql` | `sql` | `SchemaModules.sql` |
+| XML Schema | `SchemaModules.Xsd` | `xsd` | `SchemaModules.xsd` |
 
 Add it to the `Mermaid` you draw with, as here for Avro:
 
@@ -541,5 +610,5 @@ services.AddSplashTheMusical();
 services.AddSingleton<IDiagramModule>(SchemaModules.Avro);
 ```
 
-`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#avro-graphql-and-protobuf-schemas-and-sql-files), and
-`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#avro-graphql-and-protobuf-schemas-and-sql-files).
+`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#schema-types-that-a-host-adds), and
+`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#schema-types-that-a-host-adds).

@@ -13,7 +13,7 @@ namespace SplashTheMusical.Levels;
 /// <remarks>
 /// <para>
 /// A row's cells read from left to right: its <see cref="LevelRow.Number"/>, which ends where the numbers of the level's
-/// other rows do, a line along the rows that are an <see cref="LevelRow.IsChoice"/>, its lead mark, its name with each <see cref="LevelRow.Pills"/> text drawn as a
+/// other rows do, a line for each <see cref="LevelRow.Nesting"/>, its lead mark, its name with each <see cref="LevelRow.Pills"/> text drawn as a
 /// dark pill where the name holds it and after the name where it does not, a <c>*</c> when it is required, its chips,
 /// and its preview. Its badges, its type, with a bar and <c>null</c> when it is nullable, as <c>User┃null</c>, and its <c>R</c> and <c>W</c> flags
 /// sit at the right, before a <c>›</c> when the row opens a level below, or a <c>↑</c> when it refers to a level above on the
@@ -84,7 +84,7 @@ internal static class LevelRenderer
 	private const double NullBar = 9;
 	private const double SeparatorRoom = 6;
 	private const double NumberGap = 10;
-	private const double ChoiceIndent = 14;
+	private const double NestingIndent = 14;
 
 	/// <summary>The room a preview needs to be drawn at all.</summary>
 	private const double LeastPreview = 24;
@@ -467,10 +467,10 @@ internal static class LevelRenderer
 				pen.Text(x - NumberGap, top + (height / 2), number, RowSize, 400, pen.Style.Muted, "stm-level-number", anchorEnd: true);
 			}
 
-			if (row.IsChoice)
+			for (var n = 0; n < row.Nesting; n++)
 			{
-				pen.Line("stm-level-choice", x + 3, top, x + 3, top + height, pen.Style.Muted, 2);
-				x += ChoiceIndent;
+				pen.Line("stm-level-nesting", x + 3, top, x + 3, top + height, pen.Style.Muted, 2);
+				x += NestingIndent;
 			}
 
 			WriteRow(pen, row, opens, x, top + (height / 2), frame.Width);

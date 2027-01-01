@@ -244,7 +244,7 @@ internal sealed class ProtobufLevels
 		{
 			Name = field.Name,
 			Number = NumberText(field.Number),
-			IsChoice = field.Oneof is not null,
+			Nesting = field.Oneof is null ? 0 : 1,
 			Type = field.Label switch
 			{
 				ProtobufLabel.Optional => "optional " + type,

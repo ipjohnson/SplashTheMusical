@@ -24,6 +24,7 @@ export const examples = [
 	example('GraphQL', 'graphql'),
 	example('Protobuf', 'protobuf'),
 	example('SQL', 'sql'),
+	example('XML Schema', 'xsd'),
 ]
 
 // One row per preset of docs/animation.md, each with the viewer's question and an example per diagram type.

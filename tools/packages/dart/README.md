@@ -47,7 +47,7 @@ diagram type, which `RenderOptions.styles` takes. `createMermaid` makes a `Merma
 `jsonDecode` gives into the `MermaidValue` of a site config. A source that does not parse throws `MermaidParseException`.
 
 `SchemaModules` has the modules of the diagram types that `Mermaid.default_` does not have, such as `SchemaModules.avro`,
-`SchemaModules.graphQL`, `SchemaModules.protobuf` and `SchemaModules.sql`, and `SchemaModules.all`.
+`SchemaModules.graphQL`, `SchemaModules.protobuf`, `SchemaModules.sql` and `SchemaModules.xsd`, and `SchemaModules.all`.
 `createMermaid(modules: [SchemaModules.avro])` makes a `Mermaid` that draws Avro schemas.
 
 `lookPaint(fill, stroke)`, `textMetrics(width, ascent, descent)` and `mermaidIcon(body, width: 24, height: 24)` make the

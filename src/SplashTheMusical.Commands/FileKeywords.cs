@@ -36,6 +36,7 @@ internal static class FileKeywords
 		(".gql", AddedTypes.GraphQL),
 		(".proto", AddedTypes.Protobuf),
 		(".sql", AddedTypes.Sql),
+		(".xsd", AddedTypes.Xsd),
 	];
 
 	/// <summary>

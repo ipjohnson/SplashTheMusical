@@ -71,7 +71,7 @@ Reuse what is shared rather than copy it:
   upstream, such
   as pie or gantt, port that arithmetic into their layout step and use no engine.
 
-A type of STM's own that draws its document one level at a time, as `openapi`, `asyncapi`, `jsonschema`, `avro`, `graphql`, `protobuf` and `data` do, derives its document from
+A type of STM's own that draws its document one level at a time, as `openapi`, `asyncapi`, `jsonschema`, `avro`, `graphql`, `protobuf`, `xsd` and `data` do, derives its document from
 `LevelDocument` and its module from `LevelModule<TDocument>`, both in `src/SplashTheMusical/Diagrams`. It writes a reader,
 a writer and `Tree`, which maps the document onto a `LevelTree` of `src/SplashTheMusical/Levels`. The base gives it the
 layout, the drawing, the focus, the pages, the config block its `DiagramType` names, `Mermaid.Level`, `stm render --focus`
@@ -85,7 +85,7 @@ A type of STM's own whose document maps onto a Mermaid type draws with that type
 `SqlModule` is the example, and `ConfigMerge.DiagramConfigKey` gives it the other type's config block.
 
 A type that few hosts draw stays out of `Mermaid.CoreModules`, so that a page without it does not load it. `avro`,
-`graphql`, `protobuf` and `sql` are the examples:
+`graphql`, `protobuf`, `xsd` and `sql` are the examples:
 
 - `SchemaModules` has a property for its module, and `SchemaModules.All` holds it. The tests that walk
   `Mermaid.CoreModules` for a generator, a round trip and a cancellation walk `All` too.

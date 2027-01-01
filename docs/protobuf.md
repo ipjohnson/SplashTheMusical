@@ -170,7 +170,7 @@ The config's `protobuf` block has the keys `focus`, `width`, `height` and `rows`
 | 2 | What an RPC opens | A level of its own, because its request and its response both open levels |
 | 3 | How a row shows the request | As text after the name and not as a chip. A name such as `GetOrderHistoryRequest` seldom fits beside its response, and a text is cut where a chip is left out |
 | 4 | Where the numbers of fields stand | In a column of their own before the names, as `LevelRow.Number` gives them, because they are what a message is on the wire |
-| 5 | How a `oneof` reads as one choice | A row with its name, and a line along its fields, which `LevelRow.IsChoice` marks |
+| 5 | How a `oneof` reads as one choice | A row with its name, and a line along its fields, which `LevelRow.Nesting` marks |
 | 6 | A type declared inside a message | A row after the fields, because no field of the message needs to use it |
 | 7 | A type that the file does not declare | Its name, with no badge and no warning. Most files use types of their imports |
 | 8 | The order of the top level | Services, messages, enums and `extend` blocks, each in the order of the file |

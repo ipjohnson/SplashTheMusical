@@ -1,0 +1,52 @@
+---
+title: From an order to the price of a gift
+animation:
+  steps:
+    - drill: order
+    - drill: order > gift
+    - drill: order > gift > price
+    - drill: order > gift > price > text()
+    - drill: ''
+---
+xsd
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:example:shop" targetNamespace="urn:example:shop">
+  <xs:element name="order">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="line" type="Line" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="gift" type="Gift" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:ID" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Line">
+    <xs:sequence>
+      <xs:element name="sku" type="xs:string"/>
+      <xs:element name="price" type="Money"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="Gift">
+    <xs:complexContent>
+      <xs:extension base="Line">
+        <xs:choice>
+          <xs:element name="card" type="xs:string"/>
+          <xs:element name="ribbon" type="xs:string"/>
+        </xs:choice>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Money">
+    <xs:simpleContent>
+      <xs:extension base="Amount">
+        <xs:attribute name="currency" type="xs:string" default="EUR"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="Amount">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>
