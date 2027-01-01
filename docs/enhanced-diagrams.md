@@ -214,15 +214,15 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
-gantt chart, the sequence diagram and the ER diagram now. The XY chart, the user journey and the git graph take it once
+gantt chart, the sequence diagram, the ER diagram and the XY chart now. The user journey and the git graph take it once
 their parsers read annotations. In every other type such a note gets a warning, and a write leaves it out, as
 [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-A type reads the annotations above its statements once its parser does, which the gantt chart's, the sequence diagram's
-and the ER diagram's do so far. For every other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads
-the words of the whole diagram:
+A type reads the annotations above its statements once its parser does, which the gantt chart's, the sequence diagram's,
+the ER diagram's and the XY chart's do so far. For every other Mermaid type
+`src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
 |---|---|---|
@@ -391,7 +391,7 @@ These words are read and written back, and not drawn yet.
 |---|---|---|---|
 | `@target` | The whole chart | A number of the value axis, a colon and a text | The value to reach or to stay under |
 | `@event` | The whole chart | A category or a number of the other axis, a colon and a text | Something happened here |
-| `@callout` | The `line` or `bar` under it | `max`, `min`, `first`, `last` or a category, with a colon and a text or without | This value matters. It is drawn with its number, and with the text when there is one |
+| `@callout` | The `line` or `bar` under it | `max`, `min`, `first`, `last`, or a category or a number of the other axis, with a colon and a text or without | This value matters. It is drawn with its number, and with the text when there is one |
 
 ```mermaid
 %% @subtitle The fraud check slowed the checkout, and a queue brought it back under its target.
@@ -408,6 +408,17 @@ xychart-beta
 ```
 
 Each may be given several times. A category that holds a comma or a colon is quoted, as in the chart itself.
+
+- **The value axis is the `y-axis`, and the other one the `x-axis`**, in a horizontal chart too.
+- **A number is written as in the chart**, without an exponent or a unit. A target may lie outside the axis's range.
+- **A category has the chart's own text.** mermaid.js reads `[Week 1, Week 2]` as `Week1` and `Week2`, and a comment may
+  name either form. A category named `max`, `min`, `first` or `last` is quoted in a `@callout`.
+- **An x axis that the source does not give counts the values** from 1, so `%% @event 4: The sale starts` stands at the
+  fourth value.
+- **On an x axis with a range**, an event may stand at any number of it. A callout names the place of a value: the values
+  stand at even steps from the start of the range to its end.
+- **A place that the axis does not have is a warning**, and so is a callout where its line or bar has no value. The axis is
+  the one the chart ends up with, so the comments may stand above it.
 
 ### User journey
 

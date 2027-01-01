@@ -47,7 +47,6 @@ internal static class SharedAnnotations
 		"c4" => Of("A C4 diagram"),
 		"zenuml" => Of("A ZenUML diagram"),
 		"pie" => Of("A pie chart"),
-		"xychart" => Of("An XY chart", Own("target", Whole), Own("event", Whole), Own("callout", Statement)),
 		"quadrantChart" => Of("A quadrant chart"),
 		"treemap" => Of("A treemap", Own("view", Whole)),
 		"sankey" => Of("A Sankey diagram"),

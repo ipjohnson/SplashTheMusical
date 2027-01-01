@@ -13,8 +13,8 @@ public class SharedAnnotationTests
 {
 	private const string FlowchartWords = "Its words are @view, @title, @subtitle, @source, @leftout, @look and @note.";
 
-	// The parsers of the gantt chart, the sequence diagram, the ER diagram and the figure read their own, and the others are STM's own types, which take none.
-	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
+	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart and the figure read their own, and the others are STM's own types, which take none.
+	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
 
 	[VerifyTest]
 	public void EveryCoreModuleHasSharedWordsOrIsNamedHere() =>
@@ -135,10 +135,10 @@ public class SharedAnnotationTests
 	[VerifyTest]
 	public void AWriteKeepsAWordOfTheTypeThatIsAboutTheWholeDiagram()
 	{
-		var (document, warnings) = Parse("xychart\n  %% @target 500: Under half a second\n  line [1, 2]\n");
+		var (document, warnings) = Parse("treemap\n%% @view bars\n\"Shop\"\n    \"Books\": 10\n");
 
 		warnings.Should().BeEmpty();
-		Mermaid.Default.Write(document).Should().StartWith("%% @target 500: Under half a second\nxychart");
+		Mermaid.Default.Write(document).Should().StartWith("%% @view bars\ntreemap");
 	}
 
 	[VerifyTest]
