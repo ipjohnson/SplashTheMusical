@@ -1,13 +1,14 @@
 using System.Globalization;
 using System.Text;
+using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
-/// The enhanced layout of a sequence diagram with no annotation and no block. Every diagram is drawn in both outputs, and
-/// <see cref="SequencePicture.Problems"/> finds no fault in either. The corpus runs in the conformance project.
+/// The enhanced layout of a sequence diagram with no annotation. Every diagram is drawn in both outputs, and
+/// <see cref="SequencePicture.Problems"/> and <see cref="SequencePicture.BlockProblems"/> find no fault in either. The corpus runs in the conformance project.
 /// </summary>
 public class SequenceEnhancedTests
 {
@@ -20,6 +21,27 @@ public class SequenceEnhancedTests
 		    Shop->>+Store: Titles with tides
 		    Store-->>-Shop: 3 titles
 		    Shop-->>-Reader: The results
+		""";
+
+	private const string Nested = """
+		sequenceDiagram
+		    Reader->>Shop: Order two books
+		    loop Each book of the order
+		        Shop->>Store: Is it here?
+		        alt It is on the shelf
+		            Store-->>Shop: Yes
+		            loop Until the box is full
+		                Shop->>Shop: Pack it
+		            end
+		        else It is sold out
+		            Store-->>Shop: No
+		            opt The reader agreed to wait
+		                Shop->>Printer: Print one more
+		            end
+		        end
+		        Shop->>Shop: Cross it off the list
+		    end
+		    Shop-->>Reader: The parcel
 		""";
 
 	private static readonly Mermaid Host = new(
@@ -35,6 +57,7 @@ public class SequenceEnhancedTests
 		foreach (var drawn in new[] { picture, attributes })
 		{
 			var problems = drawn.Problems();
+			problems.AddRange(drawn.BlockProblems(SequenceDb.From((SequenceDocument)host.Parse(source))));
 			problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 		}
 
@@ -50,18 +73,155 @@ public class SequenceEnhancedTests
 		var mermaid = Mermaid.Default.RenderSvg(Order, new RenderOptions { Look = "mermaid" });
 		mermaid.Should().NotContain("stm-seq-");
 		Mermaid.Default.RenderSvg(Order).Should().NotContain("stm-seq-");
+		Mermaid.Default.RenderSvg(Nested).Should().NotContain("stm-seq-");
 
 		Host.RenderSvg(Order).Should().Contain("stm-seq-card");
 	}
 
 	[VerifyTest]
-	[Row("loop Every day\n        A->>B: Hello\n    end")]
-	[Row("alt Open\n        A->>B: Hello\n    else Closed\n        A->>B: Later\n    end")]
-	[Row("rect rgb(200, 220, 240)\n        A->>B: Hello\n    end")]
-	public void ASourceWithABlockDrawsInMermaidsLayout(string block)
+	[Row("loop Every day\n A->>B: 1\n end", "loop", "Every day")]
+	[Row("opt If open\n A->>B: 1\n end", "opt", "If open")]
+	[Row("break When closed\n A->>B: 1\n end", "break", "When closed")]
+	[Row("alt Open\n A->>B: 1\n else Closed\n A->>B: 2\n else Moved\n A->>B: 3\n end", "alt,else,else", "Open,Closed,Moved")]
+	[Row("par To B\n A->>B: 1\n and To A\n B->>A: 2\n end", "par,and", "To B,To A")]
+	[Row("par_over Both\n A->>B: 1\n and Later\n B->>A: 2\n end", "par,and", "Both,Later")]
+	[Row("critical Connect\n A->>B: 1\n option Timeout\n A->>A: 2\n end", "critical,option", "Connect,Timeout")]
+	[Row("loop\n A->>B: 1\n end", "loop", "")]
+	[Row("alt\n A->>B: 1\n else\n A->>B: 2\n end", "alt,else", "")]
+	public void EachBlockHasItsWordsOnTabs(string block, string words, string titles)
 	{
-		var source = $"sequenceDiagram\n    A->>B: Before\n    {block}\n";
-		Host.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" }));
+		var picture = Draw($"sequenceDiagram\n    A->>B: Before\n    {block}\n    B-->>A: After\n");
+
+		picture.Frames.Should().HaveCount(1);
+		picture.Words("stm-seq-block-word").Should().Equal([.. words.Split(',')]);
+		picture.Words("stm-seq-block-title").Should().Equal([.. titles.Split(',', StringSplitOptions.RemoveEmptyEntries)]);
+		picture.Tabs.Should().HaveCount(words.Split(',').Length);
+		picture.Dividers.Should().HaveCount(picture.Tabs.Count - 1);
+		picture.Tints.Should().HaveCount(picture.Tabs.Count / 2);
+	}
+
+	[VerifyTest]
+	public void NestedBlocksStandInEachOtherAroundTheirMessages()
+	{
+		var picture = Draw(Nested);
+
+		var (each, shelf, full, wait) = (picture.Frames[0], picture.Frames[1], picture.Frames[2], picture.Frames[3]);
+		foreach (var (outer, inner) in new[] { (each, shelf), (shelf, full), (shelf, wait) })
+		{
+			outer.Holds(inner).Should().BeTrue($"{inner} in {outer}");
+		}
+
+		full.Touches(wait).Should().BeFalse("the two blocks in the branches of the alt");
+		picture.Dividers.Single().Top.Should().BeInRange(full.Bottom, wait.Top);
+		each.Left.Should().BeGreaterThan(picture.X("Reader"));
+		var last = picture.Lines[^1];
+		last.Y.Should().BeGreaterThan(each.Bottom);
+	}
+
+	[VerifyTest]
+	public void BlocksNestToAnyDepth()
+	{
+		const int Depth = 12;
+		var source = new StringBuilder("sequenceDiagram\n    Z->>A: Start\n");
+		for (var i = 1; i <= Depth; i++)
+		{
+			source.Append(CultureInfo.InvariantCulture, $"    loop Level {i}\n");
+		}
+
+		source.Append("    A->>B: Deep\n");
+		source.Insert(source.Length, "    end\n", Depth);
+		var picture = Draw(source.Append("    B->>C: Done\n").ToString());
+
+		picture.Frames.Should().HaveCount(Depth);
+		picture.Frames[0].Left.Should().BeGreaterThan(picture.X("Z"));
+		picture.Frames[0].Right.Should().BeLessThan(picture.X("C"));
+	}
+
+	[VerifyTest]
+	public void ALongTitleWrapsInItsFrame()
+	{
+		const string Long = "Until every page of the application is signed by the person who sent it and by the office";
+		foreach (var message in new[] { "A->>B: 1", "B->>B: 1", "C->>C: 1" })
+		{
+			var picture = Draw($"sequenceDiagram\n    participant A\n    participant B\n    participant C\n    alt {Long}\n        {message}\n    else {Long}<br/>or later\n        {message}\n    end\n");
+
+			foreach (var title in picture.Texts.Where(t => t.Name == "stm-seq-block-title"))
+			{
+				title.Lines.Count.Should().BeGreaterThan(1, message);
+				string.Join(' ', title.Lines).Should().Contain(Long, message);
+			}
+
+			(picture.Frames[0].Right - picture.Frames[0].Left).Should().BeLessThan(320, message);
+		}
+
+		var wide = Draw($"sequenceDiagram\n    participant A as {new string('a', 24)}\n    participant B as {new string('b', 24)}\n    participant C as {new string('c', 24)}\n    loop {Long[..60]}\n        A->>C: 1\n    end\n");
+		wide.Words("stm-seq-block-title").Should().Equal([Long[..60].Trim()]);
+	}
+
+	[VerifyTest]
+	public void ABlockReachesAroundNotesLoopsAndCards()
+	{
+		var picture = Draw("sequenceDiagram\n    participant A\n    participant B\n    loop Notes\n        Note left of A: At the left of the first\n        B->>B: A text at the right of the last one\n        Note over A,B: Over both\n    end\n    opt New\n        create participant C\n        B->>C: Start\n    end\n");
+
+		picture.Frames[0].Holds(picture.Notes[0]).Should().BeTrue("the note at the left");
+		picture.Frames[1].Holds(picture.Card("C")).Should().BeTrue("the created card");
+		picture.Frames[1].Left.Should().BeGreaterThan(picture.X("A"));
+	}
+
+	[VerifyTest]
+	public void AnActivationPassesABlockOrStartsInIt()
+	{
+		var passing = Draw("sequenceDiagram\n    A->>+B: Ask\n    loop Each\n        B->>C: Look\n    end\n    deactivate B\n    B-->>A: Answer\n");
+		var (bar, frame) = (passing.Activations.Single(), passing.Frames.Single());
+		bar.Top.Should().BeLessThan(frame.Top);
+		bar.Bottom.Should().BeGreaterThan(frame.Bottom);
+
+		var inside = Draw("sequenceDiagram\n    A->>B: Ask\n    loop Each\n        activate B\n        B->>C: Look\n        deactivate B\n    end\n");
+		inside.Frames.Single().Holds(inside.Activations.Single()).Should().BeTrue("the activation in the block");
+	}
+
+	[VerifyTest]
+	public void AnEmptyBlockDraws()
+	{
+		var picture = Draw("sequenceDiagram\n    A->>B: Hello\n    loop Nothing\n    end\n    alt\n    else Nor here\n    end\n    rect rgb(200, 220, 240)\n    end\n");
+
+		picture.Frames.Should().HaveCount(2);
+		picture.Areas.Should().HaveCount(1);
+		Draw("sequenceDiagram\n    loop Nothing\n    end\n").Frames.Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	public void ARectIsAnAreaOfItsColourWithoutATab()
+	{
+		string[] Fills(string source) => [.. Draw(source).Root.Descendants().Where(e => (string?)e.Attribute("class") == "stm-seq-rect").Select(e => (string)e.Attribute("fill")!)];
+		string Rect(string color) => $"sequenceDiagram\n    rect {color}\n        A->>B: Hello\n        rect {color}\n            B-->>A: Hello\n        end\n    end\n";
+
+		Draw(Rect("rgb(200, 220, 240)")).Tabs.Should().BeEmpty();
+		Fills(Rect("rgb(200, 220, 240)"))[0].Should().Be("#c8dcf0");
+		foreach (var color in new[] { "rgb(200, 220, 240)", "rgb(0, 0, 90)", "rgba(0, 0, 255, 0.1)", "rgb(255, 255, 255)", "transparent", "" })
+		{
+			var fills = Fills(Rect(color));
+			fills.Should().HaveCount(2, color);
+			var text = SchemeColor.FromKhroma(Draw(Rect(color)).Texts.First(t => t.Name == "stm-seq-text").Fill);
+			foreach (var fill in fills)
+			{
+				SchemeColor.Contrast(SchemeColor.FromKhroma(fill), text).Should().BeGreaterThanOrEqualTo(4.5, color);
+			}
+
+			fills[1].Should().NotBe(fills[0], color);
+			fills[0].Should().NotBe("#ffffff", color);
+		}
+	}
+
+	[VerifyTest]
+	public void ATintOfABranchShowsTheGroupBehindIt()
+	{
+		var picture = Draw("sequenceDiagram\n    box rgb(200, 120, 240) Group\n    participant A\n    participant B\n    end\n    alt One\n        A->>B: 1\n    else Two\n        A->>B: 2\n    end\n");
+
+		var tint = picture.Root.Descendants().Single(e => (string?)e.Attribute("class") == "stm-seq-branch");
+		((double)tint.Attribute("fill-opacity")!).Should().BeLessThan(0.2);
+		picture.Tints.Single().Top.Should().Be(picture.Dividers.Single().Top);
+		picture.Tints.Single().Bottom.Should().Be(picture.Frames.Single().Bottom);
 	}
 
 	[VerifyTest]
@@ -421,18 +581,20 @@ public class SequenceEnhancedTests
 			var enhanced = new EnhancedSequenceLook("enhanced-" + look.Name, look);
 			var host = new Mermaid(new MermaidOptions { Look = enhanced.Name }, looks: [enhanced]);
 			Draw(Order, host).Cards.Should().HaveCount(3, look.Name);
+			Draw(Nested, host).Frames.Should().HaveCount(4, look.Name);
 		}
 
 		foreach (var theme in new[] { "dark", "forest", "neutral", "base" })
 		{
 			Draw(Configured($"theme: {theme}", Order)).Cards.Should().HaveCount(3, theme);
+			Draw(Configured($"theme: {theme}", Nested)).Frames.Should().HaveCount(4, theme);
 		}
 	}
 
 	[VerifyTest]
 	public void TextsAreReadableInADarkTheme()
 	{
-		var picture = Draw(Configured("theme: dark", "sequenceDiagram\n    autonumber\n    box rgb(240, 240, 120) Group\n    actor A\n    end\n    A->>B: Hello\n    Note over A: A note\n"));
+		var picture = Draw(Configured("theme: dark", "sequenceDiagram\n    autonumber\n    box rgb(240, 240, 120) Group\n    actor A\n    end\n    A->>B: Hello\n    Note over A: A note\n    rect rgb(200, 240, 200)\n    loop Again\n    B->>A: Hello\n    end\n    end\n"));
 		string Fill(string type) => (string)picture.Root.Descendants().First(e => (string?)e.Attribute("class") == type).Attribute("fill")!;
 		void Readable(string text, string behind) =>
 			SchemeColor.Contrast(SchemeColor.FromKhroma(picture.Texts.First(t => t.Name == text).Fill), SchemeColor.FromKhroma(behind)).Should().BeGreaterThanOrEqualTo(4.5, text);
@@ -444,6 +606,9 @@ public class SequenceEnhancedTests
 		Readable("stm-seq-name", Fill("stm-seq-card"));
 		Readable("stm-seq-kind", Fill("stm-seq-card"));
 		Readable("stm-seq-note-text", Fill("stm-seq-note"));
+		Readable("stm-seq-text", Fill("stm-seq-rect"));
+		Readable("stm-seq-block-word", Fill("stm-seq-tab"));
+		Readable("stm-seq-block-title", Fill("stm-seq-tab"));
 	}
 
 	[VerifyTest]
@@ -482,5 +647,21 @@ public class SequenceEnhancedTests
 		}
 
 		string.Join('\n', new SequencePicture(document.ToString(System.Xml.Linq.SaveOptions.DisableFormatting)).Problems()).Should().Contain(problem);
+	}
+
+	/// <summary>The checks of the blocks find one that is moved or has another size.</summary>
+	[VerifyTest]
+	[Row("y", 40, "crosses the line")]
+	[Row("x", -8, "touches stm-seq-frame")]
+	[Row("height", -40, "is not in branch")]
+	[Row("height", 60, "is in stm-seq-frame")]
+	public void ThePictureReportsABlockThatIsMoved(string name, double by, string problem)
+	{
+		var document = System.Xml.Linq.XDocument.Parse(Host.RenderSvg(Nested));
+		var frame = document.Descendants().Where(e => (string?)e.Attribute("class") == "stm-seq-frame").ElementAt(2);
+		frame.SetAttributeValue(name, ((double)frame.Attribute(name)! + by).ToString(CultureInfo.InvariantCulture));
+		var picture = new SequencePicture(document.ToString(System.Xml.Linq.SaveOptions.DisableFormatting));
+
+		string.Join('\n', picture.Problems().Concat(picture.BlockProblems(SequenceDb.From((SequenceDocument)Host.Parse(Nested))))).Should().Contain(problem);
 	}
 }

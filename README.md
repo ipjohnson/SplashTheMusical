@@ -181,9 +181,10 @@ experimental, so its syntax and API may still change.
 STM draws an OpenAPI 3.0 or 3.1 spec as it is, one level at a time: the paths, then a path's operations, then an
 operation's parameters, body and responses, then a schema's fields. It draws an AsyncAPI 2.x or 3.x document from its
 channels down to a payload's fields, a JSON Schema or an Avro schema from its root's fields down, a GraphQL schema from
-its queries down to its types, a `.proto` file from its services down to its messages, and a JSON, YAML or TOML document
-the same way. A drawing is one level under its breadcrumbs, so a large spec never becomes a large drawing. `--focus`
-names the level, and the viewers drill down on a click.
+its queries down to its types, and a `.proto` file from its services down to its messages. A drawing is one level under
+its breadcrumbs, so a large spec never becomes a large drawing. A JSON, YAML or TOML document is drawn as an outline with
+its branches open as far as the frame has rows, and a branch that does not fit is cut with `…`. `--focus` names the level,
+or the branch, to draw, and the viewers drill down on a click.
 
 ```bash
 stm render plans.yaml --focus '/plans/{id}/steps > POST' -o post.svg
@@ -191,12 +192,12 @@ stm render user.schema.json --focus address -o address.svg
 stm render order.avsc --focus customer -o customer.svg
 stm render shop.graphql --focus 'Query > order' -o order.svg
 stm render orders.proto --focus 'OrderService > Watch' -o watch.svg
-stm render package.toml --focus package -o package.svg
+stm render package.toml -o package.svg
 ```
 
 | An OpenAPI spec | A TOML document |
 |---|---|
-| ![The POST operation of /plans/{id}/steps: its parameters, its body and its 201 and 404 responses, under breadcrumbs](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/openapi.svg) | ![The package table of a TOML document: its name, version, license and keywords, under breadcrumbs](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/data.svg) |
+| ![The POST operation of /plans/{id}/steps: its parameters, its body and its 201 and 404 responses, under breadcrumbs](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/openapi.svg) | ![A TOML document as an outline: its package table open with its name, version, license and keywords, its dependencies closed, and its bin open](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/data.svg) |
 
 [docs/openapi.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/openapi.md),
 [docs/asyncapi.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/asyncapi.md),

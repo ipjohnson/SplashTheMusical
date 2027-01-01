@@ -45,5 +45,5 @@ internal sealed class JsonSchemaModule : LevelModule<JsonSchemaDocument>
 
 	protected override LevelTree Tree(JsonSchemaDocument document, ResourceLimits limits, Checkpoint checkpoint) => JsonSchemaLevels.Build(document.Schema);
 
-	protected override LevelTree Tree(JsonSchemaDocument document, LevelFrame frame, ResourceLimits limits, Checkpoint checkpoint) => JsonSchemaLevels.Build(document.Schema, frame);
+	protected override LevelTree Tree(JsonSchemaDocument document, LevelFrame frame, bool outline, ResourceLimits limits, Checkpoint checkpoint) => JsonSchemaLevels.Build(document.Schema, frame);
 }

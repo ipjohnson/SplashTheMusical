@@ -21,8 +21,13 @@ namespace SplashTheMusical.Diagrams.Sequence;
 /// A text never stands on an activation.
 /// </para>
 /// <para>
-/// A statement counts from the message or note before it, so an activation starts at the line of the message it follows.
-/// One that the source does not end runs to the end of its lifeline.
+/// A block such as <c>loop</c> is a frame around the lifelines, the texts and the frames of what it holds. Its start and each
+/// of its branches have a row of their own for the tab with their word and their text, so a tab covers no message. A
+/// <c>rect</c> is an area of its colour without a tab.
+/// </para>
+/// <para>
+/// A statement counts from the message, the note, or the start, branch or end of a block before it, so an activation starts
+/// at the line of the message it follows. One that the source does not end runs to the end of its lifeline.
 /// </para>
 /// </remarks>
 internal static class SequenceEnhancedLayoutStep
@@ -35,6 +40,9 @@ internal static class SequenceEnhancedLayoutStep
 
 	/// <summary>Half of the cross at the end of a destroyed participant.</summary>
 	public const double LifeEndRadius = 5;
+
+	/// <summary>How much of the text's colour every second branch of a block has.</summary>
+	public const double BranchTint = 0.05;
 
 	private const double WidestName = 150;
 
@@ -88,23 +96,27 @@ internal static class SequenceEnhancedLayoutStep
 	private const double RowBottom = 8;
 	private const double LifeEndDrop = 13;
 
+	/// <summary>The least room between a lifeline and the side of a block around it.</summary>
+	private const double FrameReach = 18;
+
+	/// <summary>The room between an activation, a text, a note or a card and the side of the block around it.</summary>
+	private const double FramePadding = 10;
+
+	/// <summary>The room between the sides of a block and of the one around it.</summary>
+	private const double FrameStep = 8;
+
+	/// <summary>The room between the side of a block and the next lifeline, with the activations on it.</summary>
+	private const double FrameGap = 8;
+
+	/// <summary>The room over and under a block, and over the line between two branches.</summary>
+	private const double FrameRowGap = 6;
+	private const double WidestBlockTitle = 220;
+	private const double TabPaddingX = 8;
+	private const double TabPaddingY = 3;
+	private const double TabWordGap = 6;
+
 	/// <summary>The height of the rows over which the cards are repeated under them.</summary>
 	private const double TallRows = 620;
-
-	/// <summary>Whether the layout draws the diagram, which has none of the blocks such as <c>loop</c>.</summary>
-	public static bool Draws(SequenceDocument document)
-	{
-		ArgumentNullException.ThrowIfNull(document);
-		foreach (var statement in document.Statements)
-		{
-			if (statement is SequenceBlock)
-			{
-				return false;
-			}
-		}
-
-		return true;
-	}
 
 	public static SequenceLayout Run(SequenceDocument document, DiagramRenderContext context)
 	{
@@ -119,6 +131,7 @@ internal static class SequenceEnhancedLayoutStep
 		SequenceLabelKind.Group => new(family, 12, 700),
 		SequenceLabelKind.Kind or SequenceLabelKind.Links => new(family, 11),
 		SequenceLabelKind.Number => new(family, 10, 700),
+		SequenceLabelKind.Block => new(family, 12, 700),
 		_ => new(family, 12),
 	};
 
@@ -167,6 +180,9 @@ internal static class SequenceEnhancedLayoutStep
 
 		public List<Bar> Open { get; } = [];
 
+		/// <summary>The most activations that stand beside each other on the lifeline.</summary>
+		public int Levels { get; set; }
+
 		/// <summary>The number of open activations after each statement that changed it, by the item before the statement.</summary>
 		public List<(int Item, int Depth)> Depths { get; } = [];
 
@@ -185,7 +201,10 @@ internal static class SequenceEnhancedLayoutStep
 		public double? Bottom { get; set; }
 	}
 
-	/// <summary>A message or a note, which has a row. The one before the first row holds the activations that start there.</summary>
+	/// <summary>
+	/// A message, a note, or the start, a branch or the end of a block, each with a row. The one before the first row holds
+	/// the activations that start there.
+	/// </summary>
 	private sealed class Item(SequenceDbMessage? message, int index, Column? from, Column? to)
 	{
 		/// <summary>The message, or <c>null</c> before the first row.</summary>
@@ -196,6 +215,12 @@ internal static class SequenceEnhancedLayoutStep
 		public Column? From { get; } = from;
 
 		public Column? To { get; } = to;
+
+		/// <summary>The block that starts, goes on or ends here, or <c>null</c> for a message and a note, which have participants.</summary>
+		public Block? Block { get; init; }
+
+		/// <summary>The branch of <see cref="Block"/> that starts here, or <c>null</c> where the block ends.</summary>
+		public Branch? Branch { get; init; }
 
 		public bool IsNote => Message is { Type: SequenceLineType.Note };
 
@@ -238,6 +263,83 @@ internal static class SequenceEnhancedLayoutStep
 		public double Bottom { get; set; }
 	}
 
+	/// <summary>A block of the source, such as <c>loop</c> or <c>rect</c>, with the lifelines that it is around.</summary>
+	private sealed class Block(SequenceDbMessage start, Branch? parent)
+	{
+		/// <summary>The statement that starts it. A <c>rect</c> has its colour as the text.</summary>
+		public SequenceDbMessage Start { get; } = start;
+
+		/// <summary>The branch that it stands in, or <c>null</c> for one that stands in no block.</summary>
+		public Branch? Parent { get; } = parent;
+
+		public bool IsRect => Start.Type == SequenceLineType.RectStart;
+
+		/// <summary>What it holds, in one branch or more. The first one starts where the block does.</summary>
+		public List<Branch> Branches { get; } = [];
+
+		/// <summary>The first lifeline in it, or -1 while it holds nothing.</summary>
+		public int First { get; private set; } = -1;
+
+		public int Last { get; private set; } = -1;
+
+		/// <summary>How far left of its first lifeline it reaches.</summary>
+		public double Before { get; private set; }
+
+		/// <summary>How far right of its last lifeline it reaches.</summary>
+		public double After { get; set; }
+
+		public double Left { get; set; }
+
+		public double Right { get; set; }
+
+		public double Bottom { get; set; }
+
+		public void Hold(int first, double before, int last, double after)
+		{
+			if (First < 0 || first < First)
+			{
+				(First, Before) = (first, before);
+			}
+			else if (first == First)
+			{
+				Before = Math.Max(Before, before);
+			}
+
+			if (last > Last)
+			{
+				(Last, After) = (last, after);
+			}
+			else if (last == Last)
+			{
+				After = Math.Max(After, after);
+			}
+		}
+	}
+
+	/// <summary>A part of a block, such as what an <c>else</c> starts, with the tab at its top.</summary>
+	private sealed class Branch(Block block, string word, List<string> parts)
+	{
+		public Block Block { get; } = block;
+
+		/// <summary>The keyword of the source, or nothing for a <c>rect</c>, which has no tab.</summary>
+		public string Word { get; } = word;
+
+		public double WordWidth { get; init; }
+
+		public List<string> Parts { get; } = parts;
+
+		public List<string> Lines { get; set; } = [];
+
+		public double TabWidth { get; set; }
+
+		public double TabHeight => (Math.Max(1, Lines.Count) * LineHeight(SequenceLabelKind.BlockTitle)) + (2 * TabPaddingY);
+
+		public double Top { get; set; }
+
+		/// <summary>What the branch is drawn on, which is the colour around its block unless the branch has a tint.</summary>
+		public SchemeColor Fill { get; set; }
+	}
+
 	/// <summary>The neighbours that one <c>box</c> group of the source holds.</summary>
 	private sealed class Group(SequenceDbBox source, int first)
 	{
@@ -267,6 +369,9 @@ internal static class SequenceEnhancedLayoutStep
 		private readonly Dictionary<string, Column> _byName = new(StringComparer.Ordinal);
 		private readonly List<Group> _groups = [];
 		private readonly List<Item> _items = [];
+
+		/// <summary>The blocks in the source's order, so each stands after the one around it.</summary>
+		private readonly List<Block> _blocks = [];
 		private readonly Item _head = new(null, -1, null, null);
 		private readonly SequenceColumns _places;
 		private readonly SequenceColors _colors;
@@ -288,13 +393,13 @@ internal static class SequenceEnhancedLayoutStep
 			_checkpoint = context.Checkpoint;
 			_family = Mermaid.FontFamily(context.Config);
 			ReadColumns();
+			ReadItems();
 			_places = new SequenceColumns(_columns.Count);
 			_colors = Colors(DiagramTones.Of(context));
 		}
 
 		public SequenceLayout Run()
 		{
-			ReadItems();
 			MeasureCards();
 			KeepApart();
 			_places.Solve(_checkpoint);
@@ -397,25 +502,48 @@ internal static class SequenceEnhancedLayoutStep
 			SchemeColor Of(string name, SchemeColor fallback) => AnimationRoles.Opaque(AnimationRoles.Variable(variables, name), fallback);
 
 			var dark = background.Luminance < 0.18;
-			var behind = new SchemeColor[_groups.Count + 1];
-			behind[0] = background;
-			for (var i = 0; i < _groups.Count; i++)
+			var fills = new List<SchemeColor>(_groups.Count + 1) { background };
+			foreach (var group in _groups)
 			{
-				_groups[i].Fill = PanelFill(_groups[i].Source.Fill, background, ink, dark);
-				behind[i + 1] = _groups[i].Fill;
+				group.Fill = PanelFill(group.Source.Fill, background, ink, dark);
+				fills.Add(group.Fill);
 			}
+
+			for (var i = 1; i <= _groups.Count && _blocks.Count > 0; i++)
+			{
+				fills.Add(SchemeColor.Mix(ink, fills[i], BranchTint));
+			}
+
+			foreach (var block in _blocks)
+			{
+				_checkpoint.Check();
+				var around = block.Parent?.Fill ?? background;
+				for (var i = 0; i < block.Branches.Count; i++)
+				{
+					var fill = block.IsRect ? RectFill(block.Start.Text, around, background, ink) : i % 2 == 1 ? SchemeColor.Mix(ink, around, BranchTint) : around;
+					block.Branches[i].Fill = fill;
+					if (!fills.Contains(fill))
+					{
+						fills.Add(fill);
+					}
+				}
+			}
+
+			var behind = fills.ToArray();
 
 			var text = SchemeColor.Readable(Of("signalTextColor", ink), behind, DiagramTones.TextContrast);
 			var card = Of("actorBkg", SchemeColor.FromKhroma(plain.Fill));
 			var note = Of("noteBkgColor", SchemeColor.FromKhroma(tones[DiagramTone.Ask].Fill));
 			var bar = Of("activationBkgColor", card);
+			var tab = Of("labelBoxBkgColor", card);
 			var cardText = SchemeColor.Readable(Of("actorTextColor", ink), [card], DiagramTones.TextContrast);
-			string Outline(string name, SchemeColor fill)
+			string Outline(string name, SchemeColor fill, double weight = 1)
 			{
 				var against = new SchemeColor[behind.Length + 1];
 				behind.CopyTo(against, 0);
 				against[^1] = fill;
-				return SchemeColor.Readable(Of(name, SchemeColor.FromKhroma(plain.Outline)), against, DiagramTones.LineContrast).Hex;
+				var color = SchemeColor.Mix(Of(name, SchemeColor.FromKhroma(plain.Outline)), background, weight);
+				return SchemeColor.Readable(color, against, DiagramTones.LineContrast).Hex;
 			}
 
 			return new SequenceColors
@@ -433,7 +561,36 @@ internal static class SequenceEnhancedLayoutStep
 				NoteText = SchemeColor.Readable(Of("noteTextColor", ink), [note], DiagramTones.TextContrast).Hex,
 				BarFill = bar.Hex,
 				BarOutline = Outline("activationBorderColor", bar),
+				TabFill = tab.Hex,
+				BranchTint = ink.Hex,
+				FrameOutline = Outline("labelBoxBorderColor", tab, 0.65),
+				TabText = SchemeColor.Readable(Of("labelTextColor", ink), [tab], DiagramTones.TextContrast).Hex,
 			};
+		}
+
+		/// <summary>
+		/// The source's colour, or as much of it as keeps a text over it readable. A <c>rect</c> with no colour, or with one
+		/// that cannot be told from what is around it, is a little darker or lighter than that.
+		/// </summary>
+		private static SchemeColor RectFill(string color, SchemeColor around, SchemeColor background, SchemeColor ink)
+		{
+			if (Khroma.TryRgba(color.Trim(), out var r, out var g, out var b, out var a) && a > 0)
+			{
+				var given = SchemeColor.FromRgb(r, g, b);
+				var least = Math.Min(8, 0.72 * SchemeColor.Contrast(ink, background));
+				var tint = SchemeColor.Mix(given, around, a);
+				for (var step = 19; step >= 3 && SchemeColor.Contrast(ink, tint) < least; step--)
+				{
+					tint = SchemeColor.Mix(given, around, a * step / 20);
+				}
+
+				if (SchemeColor.Contrast(tint, around) > 1.03)
+				{
+					return tint;
+				}
+			}
+
+			return SchemeColor.Mix(ink, around, 0.06);
 		}
 
 		/// <summary>
@@ -454,12 +611,13 @@ internal static class SequenceEnhancedLayoutStep
 			return SchemeColor.Mix(ink, background, 0.06);
 		}
 
-		/// <summary>The messages and the notes, with the activations and the lives that the statements between them change.</summary>
+		/// <summary>The messages, the notes and the blocks, with the activations and the lives that the statements between them change.</summary>
 		private void ReadItems()
 		{
 			var number = 1.0;
 			var step = 1.0;
 			var visible = false;
+			Branch? branch = null;
 			for (var i = 0; i < _db.Messages.Count; i++)
 			{
 				_checkpoint.Check();
@@ -490,6 +648,20 @@ internal static class SequenceEnhancedLayoutStep
 					case SequenceLineType.CentralConnection:
 					case SequenceLineType.CentralConnectionReverse:
 						break;
+					case SequenceLineType.LoopStart or SequenceLineType.AltStart or SequenceLineType.OptStart or SequenceLineType.ParStart
+						or SequenceLineType.ParOverStart or SequenceLineType.CriticalStart or SequenceLineType.BreakStart or SequenceLineType.RectStart:
+						var block = new Block(message, branch);
+						_blocks.Add(block);
+						branch = StartBranch(block, message);
+						break;
+					case SequenceLineType.AltElse or SequenceLineType.ParAnd or SequenceLineType.CriticalOption:
+						branch = StartBranch(branch!.Block, message);
+						break;
+					case SequenceLineType.LoopEnd or SequenceLineType.AltEnd or SequenceLineType.OptEnd or SequenceLineType.ParEnd
+						or SequenceLineType.CriticalEnd or SequenceLineType.BreakEnd or SequenceLineType.RectEnd:
+						_items.Add(new Item(message, _items.Count, null, null) { Block = branch!.Block });
+						branch = branch.Block.Parent;
+						break;
 					case SequenceLineType.Note:
 						_items.Add(new Item(message, _items.Count, _byName[message.From!], _byName[message.To!]) { Parts = Parts(message.Text) });
 						break;
@@ -508,6 +680,29 @@ internal static class SequenceEnhancedLayoutStep
 				}
 			}
 		}
+
+		private Branch StartBranch(Block block, SequenceDbMessage message)
+		{
+			var word = BlockWord(message.Type);
+			var branch = new Branch(block, word, word.Length == 0 ? [] : Parts(message.Text)) { WordWidth = Width(word, SequenceLabelKind.Block) };
+			block.Branches.Add(branch);
+			_items.Add(new Item(message, _items.Count, null, null) { Block = block, Branch = branch });
+			return branch;
+		}
+
+		private static string BlockWord(int type) => type switch
+		{
+			SequenceLineType.LoopStart => "loop",
+			SequenceLineType.AltStart => "alt",
+			SequenceLineType.AltElse => "else",
+			SequenceLineType.OptStart => "opt",
+			SequenceLineType.ParStart or SequenceLineType.ParOverStart => "par",
+			SequenceLineType.ParAnd => "and",
+			SequenceLineType.CriticalStart => "critical",
+			SequenceLineType.CriticalOption => "option",
+			SequenceLineType.BreakStart => "break",
+			_ => "",
+		};
 
 		/// <summary>The participant that a message creates, and the ones it ends.</summary>
 		private void ReadLives(Item item, int index)
@@ -546,6 +741,7 @@ internal static class SequenceEnhancedLayoutStep
 
 			var bar = new Bar(column, column.Open.Count);
 			column.Open.Add(bar);
+			column.Levels = Math.Max(column.Levels, column.Open.Count);
 			column.Bars.Add(bar);
 			column.Depths.Add((last.Index, column.Open.Count));
 			last.Starts.Add(bar);
@@ -678,9 +874,25 @@ internal static class SequenceEnhancedLayoutStep
 				_places.Keep(i - 1, i, _columns[i - 1].Half + _columns[i].Half + gap);
 			}
 
+			Block? block = null;
 			foreach (var item in _items)
 			{
 				_checkpoint.Check();
+				if (item.Block is { } own)
+				{
+					if (item.Branch is null)
+					{
+						KeepBlock(own);
+						block = own.Parent?.Block;
+					}
+					else
+					{
+						block = own;
+					}
+
+					continue;
+				}
+
 				if (item.IsNote)
 				{
 					KeepNote(item);
@@ -689,7 +901,113 @@ internal static class SequenceEnhancedLayoutStep
 				{
 					KeepMessage(item);
 				}
+
+				if (block is not null)
+				{
+					Hold(block, item);
+				}
 			}
+		}
+
+		/// <summary>Has a block reach around a message or a note.</summary>
+		private static void Hold(Block block, Item item)
+		{
+			var (left, right) = Ends(item);
+			var (before, after) = (FrameReach, AfterBars(right));
+			if (item.IsNote)
+			{
+				var placement = item.Message!.Placement;
+				if (left != right)
+				{
+					before = Math.Max(before, NoteReach + FramePadding);
+					after = Math.Max(after, NoteReach + FramePadding);
+				}
+				else if (placement == SequenceNotePlacement.LeftOf)
+				{
+					before = Math.Max(before, LeftEdge(left, item) + NoteGap + item.BoxWidth + FramePadding);
+				}
+				else if (placement == SequenceNotePlacement.RightOf)
+				{
+					after = Math.Max(after, RightEdge(right, item) + NoteGap + item.BoxWidth + FramePadding);
+				}
+				else
+				{
+					before = Math.Max(before, (item.BoxWidth / 2) + FramePadding);
+					after = Math.Max(after, (item.BoxWidth / 2) + FramePadding);
+				}
+			}
+			else if (left == right)
+			{
+				after = Math.Max(after, LoopReach(item) + LoopTextGap + item.Width + FramePadding);
+			}
+
+			if (item.Creates)
+			{
+				var card = (item.To!.CardWidth / 2) + FramePadding;
+				before = item.To == left ? Math.Max(before, card) : before;
+				after = item.To == right ? Math.Max(after, card) : after;
+			}
+
+			block.Hold(left.Index, before, right.Index, after);
+		}
+
+		/// <summary>How far right of its lifeline a block has to reach to be around the activations on it.</summary>
+		private static double AfterBars(Column column) => Math.Max(FrameReach, BarsRight(column) + FramePadding);
+
+		/// <summary>How far right of its lifeline the activations of a participant reach anywhere in the diagram.</summary>
+		private static double BarsRight(Column column) => column.Levels == 0 ? 0 : BarHalf + ((column.Levels - 1) * BarStep);
+
+		/// <summary>What a block whose statements are read asks of the gaps, and of the block around it.</summary>
+		private void KeepBlock(Block block)
+		{
+			if (block.First < 0)
+			{
+				// Nothing says which participants an empty block is about, so it is around all of them.
+				if (_columns.Count == 0)
+				{
+					return;
+				}
+
+				block.Hold(0, FrameReach, _columns.Count - 1, AfterBars(_columns[^1]));
+			}
+
+			var widest = 0.0;
+			foreach (var branch in block.Branches)
+			{
+				if (branch.Word.Length > 0)
+				{
+					WrapTab(branch, WidestBlockTitle, WidestNameWord);
+					widest = Math.Max(widest, branch.TabWidth + FramePadding);
+				}
+			}
+
+			if (block.First == block.Last)
+			{
+				block.After = Math.Max(block.After, widest - block.Before);
+			}
+			else
+			{
+				_places.Keep(block.First, block.Last, widest - block.Before - block.After);
+			}
+
+			if (block.First > 0)
+			{
+				_places.Keep(block.First - 1, block.First, block.Before + FrameGap + BarsRight(_columns[block.First - 1]));
+			}
+
+			if (block.Last + 1 < _columns.Count)
+			{
+				_places.Keep(block.Last, block.Last + 1, block.After + FrameGap + BarHalf);
+			}
+
+			block.Parent?.Block.Hold(block.First, block.Before + FrameStep, block.Last, block.After + FrameStep);
+		}
+
+		private void WrapTab(Branch branch, double width, double widestWord)
+		{
+			branch.Lines = Wrapped(branch.Parts, SequenceLabelKind.BlockTitle, width, widestWord);
+			var title = branch.Lines.Count == 0 ? 0 : TabWordGap + Widest(branch.Lines, SequenceLabelKind.BlockTitle);
+			branch.TabWidth = (2 * TabPaddingX) + branch.WordWidth + title;
 		}
 
 		private void KeepMessage(Item item)
@@ -809,8 +1127,13 @@ internal static class SequenceEnhancedLayoutStep
 			foreach (var item in _items)
 			{
 				_checkpoint.Check();
+				if (item.Block is not null || item.IsNote)
+				{
+					continue;
+				}
+
 				var (first, last) = Ends(item);
-				if (item.IsNote || last.Index - first.Index < 2)
+				if (last.Index - first.Index < 2)
 				{
 					continue;
 				}
@@ -839,9 +1162,23 @@ internal static class SequenceEnhancedLayoutStep
 				Reach(left, right);
 			}
 
+			if (_columns.Count > 0)
+			{
+				foreach (var block in _blocks)
+				{
+					_checkpoint.Check();
+					PlaceBlock(block);
+				}
+			}
+
 			foreach (var item in _items)
 			{
 				_checkpoint.Check();
+				if (item.Block is not null)
+				{
+					continue;
+				}
+
 				if (item.IsNote)
 				{
 					PlaceNote(item);
@@ -860,6 +1197,21 @@ internal static class SequenceEnhancedLayoutStep
 
 		private (double Left, double Right) Span(Group group) =>
 			(_places[group.First] - _columns[group.First].Half - PanelPadding, _places[group.Last] + _columns[group.Last].Half + PanelPadding);
+
+		private void PlaceBlock(Block block)
+		{
+			block.Left = _places[block.First] - block.Before;
+			block.Right = _places[block.Last] + block.After;
+			Reach(block.Left, block.Right);
+			foreach (var branch in block.Branches)
+			{
+				if (branch.Word.Length > 0)
+				{
+					var room = block.Right - block.Left - FramePadding - (2 * TabPaddingX) - branch.WordWidth - TabWordGap;
+					WrapTab(branch, Math.Min(room, WidestMessageInRoom), room);
+				}
+			}
+		}
 
 		private void Reach(double left, double right)
 		{
@@ -959,7 +1311,11 @@ internal static class SequenceEnhancedLayoutStep
 			{
 				_checkpoint.Check();
 				item.Top = y;
-				if (item.IsNote)
+				if (item.Block is not null)
+				{
+					PlaceBlockRow(item);
+				}
+				else if (item.IsNote)
 				{
 					var height = (Math.Max(1, item.Lines.Count) * LineHeight(SequenceLabelKind.Note)) + (2 * NotePaddingY);
 					item.Top = y + 5;
@@ -999,6 +1355,24 @@ internal static class SequenceEnhancedLayoutStep
 					bar.Bottom ??= column.LifeBottom;
 				}
 			}
+		}
+
+		/// <summary>The row of a tab, or the room over and under a side of a block that has none.</summary>
+		private static void PlaceBlockRow(Item item)
+		{
+			var side = item.Top + FrameRowGap;
+			if (item.Branch is { } branch)
+			{
+				branch.Top = side;
+				item.JoinY = side + (branch.Word.Length == 0 ? 0 : branch.TabHeight);
+				item.Bottom = item.JoinY;
+				return;
+			}
+
+			// An activation that ends after the block is seen to pass its end.
+			item.Block!.Bottom = side;
+			item.JoinY = side + (FrameRowGap / 2);
+			item.Bottom = side + FrameRowGap;
 		}
 
 		private void PlaceRow(Item item)
@@ -1080,9 +1454,20 @@ internal static class SequenceEnhancedLayoutStep
 				drawing.Panels.Add(new SequencePanel(SequenceRect.FromEdges(x + left, y, x + right, y + _bottom), group.Fill.Hex, title));
 			}
 
+			foreach (var block in _blocks)
+			{
+				_checkpoint.Check();
+				DrawBlock(drawing, block, x, y);
+			}
+
 			foreach (var item in _items)
 			{
 				_checkpoint.Check();
+				if (item.Block is not null)
+				{
+					continue;
+				}
+
 				if (item.IsNote)
 				{
 					DrawNote(drawing, item, x, y);
@@ -1097,6 +1482,25 @@ internal static class SequenceEnhancedLayoutStep
 			{
 				_checkpoint.Check();
 				DrawColumn(drawing, column, x, y);
+			}
+		}
+
+		private void DrawBlock(SequenceEnhancedDrawing drawing, Block block, double x, double y)
+		{
+			var (left, right) = (x + block.Left, x + block.Right);
+			var frame = new SequenceFrame(block.Start.Id, SequenceRect.FromEdges(left, y + block.Branches[0].Top, right, y + block.Bottom), block.IsRect ? block.Branches[0].Fill.Hex : null);
+			drawing.Frames.Add(frame);
+			for (var i = 0; i < block.Branches.Count && !block.IsRect; i++)
+			{
+				var branch = block.Branches[i];
+				var bottom = i + 1 < block.Branches.Count ? block.Branches[i + 1].Top : block.Bottom;
+				var tab = new SequenceRect(left, y + branch.Top, branch.TabWidth, branch.TabHeight);
+				var middle = tab.Y + TabPaddingY + (LineHeight(SequenceLabelKind.BlockTitle) / 2);
+				var word = new SequenceLabel(SequenceLabelKind.Block, [branch.Word], left + TabPaddingX, middle, -1, _colors.TabText);
+				var title = branch.Lines.Count == 0
+					? null
+					: new SequenceLabel(SequenceLabelKind.BlockTitle, branch.Lines, left + TabPaddingX + branch.WordWidth + TabWordGap, middle, -1, _colors.TabText);
+				frame.Branches.Add(new SequenceBranch(SequenceRect.FromEdges(left, tab.Y, right, y + bottom), tinted: i % 2 == 1, tab, word, title));
 			}
 		}
 

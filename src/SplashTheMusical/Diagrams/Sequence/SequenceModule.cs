@@ -10,7 +10,7 @@ namespace SplashTheMusical.Diagrams.Sequence;
 /// <c>sequenceDetector.ts</c>, the parser of <see cref="SequenceParser"/> and the writer of
 /// <see cref="SequenceWriter"/>, the layout of <see cref="SequenceLayoutStep"/> and the renderer of
 /// <see cref="SequenceRenderer"/>. In a look that enhances the type, <see cref="SequenceEnhancedLayoutStep"/> and
-/// <see cref="SequenceEnhancedRenderer"/> draw a diagram that has none of the blocks such as <c>loop</c>.
+/// <see cref="SequenceEnhancedRenderer"/> draw it.
 /// </summary>
 public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>
 {
@@ -47,7 +47,7 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return context.Look.Enhances(DiagramType) && SequenceEnhancedLayoutStep.Draws(document)
+		return context.Look.Enhances(DiagramType)
 			? SequenceEnhancedLayoutStep.Run(document, context)
 			: SequenceLayoutStep.Run(document, context);
 	}

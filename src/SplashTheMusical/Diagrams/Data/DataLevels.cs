@@ -10,6 +10,10 @@ namespace SplashTheMusical.Diagrams.Data;
 /// holds a map, a list or a long string drills into it. A YAML alias is a row that refers to its anchored node, which
 /// the tree defines once. A stream of several YAML documents has a top level whose rows are the documents.
 /// </summary>
+/// <remarks>
+/// An outline draws no types, so its mapping quotes a string, which tells <c>"1"</c> from <c>1</c>. It also writes the
+/// count of a note as <c>6 keys</c> and not <c>{ 6 keys }</c>.
+/// </remarks>
 internal static class DataLevels
 {
 	/// <summary>The most characters of a line of a long string's level, which breaks a longer line at a space.</summary>
@@ -23,17 +27,17 @@ internal static class DataLevels
 
 	private const string Ellipsis = "…";
 
-	public static LevelTree Tree(DataTree data, DataFormat format)
+	public static LevelTree Tree(DataTree data, DataFormat format, bool outline)
 	{
 		var root = data.Root;
-		var note = Join(FormatName(format), Summary(root));
+		var note = Join(FormatName(format), Summary(root, outline));
 		var top = root.Kind == DataKind.Scalar
-			? new Level { Title = "root", Note = note, Rows = [Row("value", root)] }
-			: LevelOf("root", root, note);
+			? new Level { Title = "root", Note = note, Rows = [Row("value", root, outline)] }
+			: LevelOf("root", root, note, outline);
 		var tree = new LevelTree(top);
 		foreach (var node in data.Definitions)
 		{
-			tree.Define(node.Definition!, () => LevelOf(node.Definition!, node, Summary(node)));
+			tree.Define(node.Definition!, () => LevelOf(node.Definition!, node, Summary(node, outline), outline));
 		}
 
 		return tree;
@@ -42,24 +46,41 @@ internal static class DataLevels
 	/// <summary>
 	/// The preview of a node in its row: the content of a map or a list, such as <c>{ street: "12 Harbour Rd" }</c> or
 	/// <c>[ "books", "coffee" ]</c>, or a scalar's value. Content goes two levels deep, and a map or a list below them is
-	/// its count. A preview longer than <see cref="PreviewLength"/> is cut with <c>…</c>.
+	/// its count. A preview longer than <see cref="PreviewLength"/> is cut with <c>…</c>. A string is as it is, or
+	/// <paramref name="quoted"/>.
 	/// </summary>
-	public static string Preview(DataNode node) => node.Kind switch
+	public static string Preview(DataNode node, bool quoted) => node.Kind switch
 	{
 		DataKind.Map or DataKind.List => Content(node),
 		DataKind.Documents => Counts(node),
-		DataKind.Alias => Preview(node.Target!),
-		_ when node.IsString => StringPreview(node.Text),
+		DataKind.Alias => Preview(node.Target!, quoted),
+		_ when node.IsString => quoted ? QuotedPreview(node.Text) : StringPreview(node.Text),
 		_ => node.Text,
 	};
 
-	/// <summary>The number of entries of a collection, such as <c>{ 5 keys }</c> or <c>[ 12 items ]</c>.</summary>
+	/// <summary>The number of entries of a collection as a preview writes it, such as <c>{ 5 keys }</c> or <c>[ 12 items ]</c>.</summary>
 	private static string Counts(DataNode node) => node.Kind switch
 	{
-		DataKind.Map => node.Entries.Count == 1 ? "{ 1 key }" : $"{{ {Count(node.Entries.Count)} keys }}",
-		DataKind.List => node.Entries.Count == 1 ? "[ 1 item ]" : $"[ {Count(node.Entries.Count)} items ]",
-		_ => node.Entries.Count == 1 ? "1 document" : $"{Count(node.Entries.Count)} documents",
+		DataKind.Map => $"{{ {Size(node)} }}",
+		DataKind.List => $"[ {Size(node)} ]",
+		_ => Size(node),
 	};
+
+	/// <summary>The size of a node that opens a level, such as <c>5 keys</c>, <c>12 items</c> or <c>84 characters</c>.</summary>
+	private static string Size(DataNode node) => node.Kind switch
+	{
+		DataKind.Map => node.Entries.Count == 1 ? "1 key" : $"{Count(node.Entries.Count)} keys",
+		DataKind.List => node.Entries.Count == 1 ? "1 item" : $"{Count(node.Entries.Count)} items",
+		DataKind.Documents => node.Entries.Count == 1 ? "1 document" : $"{Count(node.Entries.Count)} documents",
+		_ => $"{Count(node.Text.Length)} characters",
+	};
+
+	private static string QuotedPreview(string text)
+	{
+		var quoted = new StringBuilder();
+		AppendQuoted(quoted, text.Length == 0 ? "" : StringPreview(text));
+		return quoted.ToString();
+	}
 
 	private static string Content(DataNode node)
 	{
@@ -177,24 +198,24 @@ internal static class DataLevels
 		text.Append('"');
 	}
 
-	private static Level LevelOf(string title, DataNode node, string note)
+	private static Level LevelOf(string title, DataNode node, string note, bool outline)
 	{
 		if (node.Kind == DataKind.Scalar)
 		{
-			return TextLevel(title, node.Text, note);
+			return TextLevel(title, node, note);
 		}
 
 		var rows = new LevelRow[node.Entries.Count];
 		for (var i = 0; i < rows.Length; i++)
 		{
 			var entry = node.Entries[i];
-			rows[i] = node.Kind == DataKind.Documents ? DocumentRow(entry.Key, entry.Value) : Row(entry.Key, entry.Value);
+			rows[i] = node.Kind == DataKind.Documents ? DocumentRow(entry.Key, entry.Value, outline) : Row(entry.Key, entry.Value, outline);
 		}
 
-		return new Level { Title = title, Note = note, Rows = rows };
+		return new Level { Title = title, Note = note, Count = Size(node), Rows = rows };
 	}
 
-	private static LevelRow Row(string key, DataNode node)
+	private static LevelRow Row(string key, DataNode node, bool outline)
 	{
 		if (node.Kind == DataKind.Alias)
 		{
@@ -203,7 +224,7 @@ internal static class DataLevels
 			{
 				Name = key,
 				Type = target.Type,
-				PreviewText = () => Preview(target),
+				PreviewText = () => Preview(target, outline),
 				Badges = [new LevelMark("*" + node.Text, LevelTone.Teal)],
 				LevelRows = RowsOf(target),
 				Reference = target.Opens ? target.Definition : null,
@@ -214,32 +235,33 @@ internal static class DataLevels
 		{
 			Name = key,
 			Type = node.Type,
-			PreviewText = () => Preview(node),
+			PreviewText = () => Preview(node, outline),
 			Badges = node.Anchor is { } anchor ? [new LevelMark("&" + anchor, LevelTone.Teal)] : [],
 			LevelRows = RowsOf(node),
-			Child = node.Opens ? () => LevelOf(key, node, Summary(node)) : null,
+			Child = node.Opens ? () => LevelOf(key, node, Summary(node, outline), outline) : null,
 		};
 	}
 
 	/// <summary>The rows of the level of a map or a list. The lines of a long string are counted only when its level is built.</summary>
 	private static int? RowsOf(DataNode node) => node.IsCollection ? node.Entries.Count : null;
 
-	private static LevelRow DocumentRow(string key, DataNode node) => new()
+	private static LevelRow DocumentRow(string key, DataNode node, bool outline) => new()
 	{
 		Name = key,
 		Type = node.Type,
-		PreviewText = () => Preview(node),
+		PreviewText = () => Preview(node, outline),
 		Badges = node.Anchor is { } anchor ? [new LevelMark("&" + anchor, LevelTone.Teal)] : [],
 		LevelRows = RowsOf(node),
-		Child = node.Opens ? () => WithCrumb(LevelOf("document " + key, node, Summary(node)), key) : null,
+		Child = node.Opens ? () => WithCrumb(LevelOf("document " + key, node, Summary(node, outline), outline), key) : null,
 	};
 
 	private static Level WithCrumb(Level level, string crumb) =>
-		new() { Title = level.Title, Crumb = crumb, Note = level.Note, Rows = level.Rows };
+		new() { Title = level.Title, Crumb = crumb, Note = level.Note, Count = level.Count, Rows = level.Rows };
 
 	/// <summary>The level of a long string: its lines, each broken at a space into rows of at most <see cref="LineLength"/> characters.</summary>
-	private static Level TextLevel(string title, string text, string note)
+	private static Level TextLevel(string title, DataNode node, string note)
 	{
+		var text = node.Text;
 		var rows = new List<LevelRow>();
 		var start = 0;
 		while (start < text.Length)
@@ -254,7 +276,7 @@ internal static class DataLevels
 			start = end + 1;
 		}
 
-		return new Level { Title = title, Note = note, Rows = rows };
+		return new Level { Title = title, Note = note, Count = Size(node), Rows = rows };
 	}
 
 	private static void AddLine(List<LevelRow> rows, ReadOnlySpan<char> line)
@@ -285,13 +307,13 @@ internal static class DataLevels
 		while (!line.IsEmpty);
 	}
 
-	/// <summary>A level's note: the node's type and its count, such as <c>table · { 3 keys }</c>.</summary>
-	private static string Summary(DataNode node) => node.Kind switch
+	/// <summary>A level's note: the node's type and its count, such as <c>table · { 3 keys }</c>, or <c>table · 3 keys</c> in an outline.</summary>
+	private static string Summary(DataNode node, bool outline) => node.Kind switch
 	{
-		DataKind.Documents => Counts(node),
-		DataKind.Map or DataKind.List => Join(node.Type, Counts(node)),
-		DataKind.Scalar when node.IsString => $"{node.Type} · {Count(node.Text.Length)} characters",
-		_ => Join(node.Type, Preview(node)),
+		DataKind.Documents => Size(node),
+		DataKind.Map or DataKind.List => Join(node.Type, outline ? Size(node) : Counts(node)),
+		DataKind.Scalar when node.IsString => Join(node.Type, Size(node)),
+		_ => Join(node.Type, Preview(node, outline)),
 	};
 
 	private static string StringPreview(string text)

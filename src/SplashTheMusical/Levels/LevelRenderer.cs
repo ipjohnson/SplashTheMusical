@@ -56,23 +56,30 @@ internal static class LevelRenderer
 	/// <summary>The least width of a frame.</summary>
 	public const double MinWidth = 240;
 
-	private const double CrumbSize = 12;
-	private const double TitleSize = 15;
-	private const double NoteSize = 12;
-	private const double RowSize = 13;
-	private const double PreviewSize = 12;
-	private const double MarkSize = 11;
+	internal const double CrumbSize = 12;
+	internal const double TitleSize = 15;
+	internal const double NoteSize = 12;
+	internal const double RowSize = 13;
+	internal const double PreviewSize = 12;
+	internal const double MarkSize = 11;
 	private const double MarkHeight = 18;
-	private const double MarkPadding = 6;
-	private const double Gap = 6;
-	private const double MarkGap = 4;
+	internal const double MarkPadding = 6;
+	internal const double Gap = 6;
+	internal const double MarkGap = 4;
 	private const double FlagSize = 14;
 	private const double SwitchHeight = 20;
 	private const double ArrowSize = 20;
 	private const double ChevronWidth = 16;
-	private const string Separator = "›";
-	private const string UpMark = "↑";
-	private const string Ellipsis = "…";
+
+	/// <summary>The size of the text of a <c>›</c>.</summary>
+	internal const double ChevronSize = 16;
+
+	/// <summary>The size of the text of a <c>↑</c>.</summary>
+	internal const double UpSize = 14;
+
+	internal const string Separator = "›";
+	internal const string UpMark = "↑";
+	internal const string Ellipsis = "…";
 	private const string NullText = "null";
 	private const double NullBar = 9;
 	private const double SeparatorRoom = 6;
@@ -110,16 +117,16 @@ internal static class LevelRenderer
 		var pen = new Pen(svg, style, measurer);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "stm-level");
-		WriteFrame(pen, frame);
-		WriteCrumbs(pen, trail, frame, svgId);
+		WriteGround(pen, frame.Width, frame.Height);
+		WriteCrumbs(pen, trail, frame.Width, svgId);
 		WriteHead(pen, level, shownFilter, frame, svgId);
 		WriteRows(pen, trail, rows, shown, frame, svgId);
 		if (shown.Pages > 1)
 		{
-			WritePager(pen, shown, frame, svgId);
+			WritePager(pen, shown, frame.Width, frame.Height, svgId);
 		}
 
-		WriteOutline(pen, frame);
+		WriteBorder(pen, frame.Width, frame.Height);
 
 		svg.EndElement();
 	}
@@ -247,40 +254,44 @@ internal static class LevelRenderer
 	private static double Width(string text, double size, int weight) =>
 		TextMeasurer.Default.Measure(text, new FontSpec(LevelStyle.DefaultFontFamily, size, weight)).Width;
 
-	private static void WriteFrame(Pen pen, LevelFrame frame)
+	/// <summary>Writes the ground of a drawing of <paramref name="width"/> by <paramref name="height"/>.</summary>
+	internal static void WriteGround(Pen pen, double width, double height)
 	{
 		var svg = pen.Svg;
-		var radius = Math.Min(pen.Style.CornerRadius, CrumbHeight / 2);
+		var radius = Radius(pen);
 		svg.StartElement("rect");
 		svg.WriteAttribute("class", "stm-level-ground");
 		svg.WriteAttribute("x", 0.5);
 		svg.WriteAttribute("y", 0.5);
-		svg.WriteAttribute("width", frame.Width - 1);
-		svg.WriteAttribute("height", frame.Height - 1);
+		svg.WriteAttribute("width", width - 1);
+		svg.WriteAttribute("height", height - 1);
 		svg.WriteAttribute("rx", radius);
 		svg.WriteAttribute("ry", radius);
 		svg.WriteAttribute("fill", pen.Style.Background);
 		svg.EndElement();
+	}
 
-		// The bar's top corners follow the frame's.
+	// The bar's top corners follow the frame's.
+	private static void WriteBar(Pen pen, double width)
+	{
+		var svg = pen.Svg;
 		var left = 1.0;
-		var right = frame.Width - 1;
+		var right = width - 1;
 		var top = 1.0;
-		var inner = Math.Max(radius - 0.5, 0);
+		var inner = Math.Max(Radius(pen) - 0.5, 0);
 		svg.StartElement("path");
 		svg.WriteAttribute("class", "stm-level-bar");
 		svg.WriteAttribute("d", $"M{left},{CrumbHeight} V{top + inner} A{inner},{inner} 0 0 1 {left + inner},{top} H{right - inner} A{inner},{inner} 0 0 1 {right},{top + inner} V{CrumbHeight} Z");
 		svg.WriteAttribute("fill", pen.Style.Surface);
 		svg.EndElement();
-		pen.Line("stm-level-divider", 0.5, CrumbHeight, frame.Width - 0.5, CrumbHeight, pen.Style.Divider);
+		pen.Line("stm-level-divider", 0.5, CrumbHeight, width - 0.5, CrumbHeight, pen.Style.Divider);
 	}
 
-	// The outline goes over the rows, whose fills would cover its sides.
-	private static void WriteOutline(Pen pen, LevelFrame frame)
-	{
-		var radius = Math.Min(pen.Style.CornerRadius, CrumbHeight / 2);
-		pen.Box(0.5, 0.5, frame.Width - 1, frame.Height - 1, radius, "none", pen.Style.Border, "stm-level-frame");
-	}
+	/// <summary>Writes the frame's outline, which goes over the rows, whose fills would cover its sides.</summary>
+	internal static void WriteBorder(Pen pen, double width, double height) =>
+		pen.Box(0.5, 0.5, width - 1, height - 1, Radius(pen), "none", pen.Style.Border, "stm-level-frame");
+
+	private static double Radius(Pen pen) => Math.Min(pen.Style.CornerRadius, CrumbHeight / 2);
 
 	// A separator centred in its room, because SVG drops the spaces around a text.
 	private static double WriteSeparator(Pen pen, double x, double middle, double room)
@@ -289,10 +300,12 @@ internal static class LevelRenderer
 		return x + room;
 	}
 
-	private static void WriteCrumbs(Pen pen, LevelTrail trail, LevelFrame frame, string svgId)
+	/// <summary>Writes the bar across the top with the breadcrumbs of <paramref name="trail"/>.</summary>
+	internal static void WriteCrumbs(Pen pen, LevelTrail trail, double width, string svgId)
 	{
+		WriteBar(pen, width);
 		var crumbs = trail.Crumbs();
-		var available = frame.Width - (2 * Padding);
+		var available = width - (2 * Padding);
 		var separator = pen.Width(Separator, CrumbSize, 400) + (2 * SeparatorRoom);
 		var texts = new string[crumbs.Count];
 		var widths = new double[crumbs.Count];
@@ -620,11 +633,11 @@ internal static class LevelRenderer
 
 		if (opens == RowOpens.Down)
 		{
-			pen.Text(frameWidth - Padding, middle, Separator, 16, 400, style.Muted, "stm-level-chevron", anchorEnd: true);
+			pen.Text(frameWidth - Padding, middle, Separator, ChevronSize, 400, style.Muted, "stm-level-chevron", anchorEnd: true);
 		}
 		else if (opens == RowOpens.Up)
 		{
-			pen.Text(frameWidth - Padding, middle, UpMark, 14, 400, style.Muted, "stm-level-up-mark", anchorEnd: true);
+			pen.Text(frameWidth - Padding, middle, UpMark, UpSize, 400, style.Muted, "stm-level-up-mark", anchorEnd: true);
 		}
 	}
 
@@ -717,11 +730,12 @@ internal static class LevelRenderer
 		return (best, bestStart);
 	}
 
-	private static void WritePager(Pen pen, LevelPage shown, LevelFrame frame, string svgId)
+	/// <summary>Writes the pager at the foot of a drawing of <paramref name="width"/> by <paramref name="height"/>.</summary>
+	internal static void WritePager(Pen pen, LevelPage shown, double width, double height, string svgId)
 	{
 		var svg = pen.Svg;
-		var middle = frame.Height - (FooterHeight / 2);
-		var nextX = frame.Width - Padding - ArrowSize;
+		var middle = height - (FooterHeight / 2);
+		var nextX = width - Padding - ArrowSize;
 		var label = shown.Label;
 		var labelWidth = pen.Width(label, CrumbSize, 400);
 		var labelX = nextX - MarkGap - labelWidth;
@@ -755,7 +769,7 @@ internal static class LevelRenderer
 		Up,
 	}
 
-	private enum MarkShape
+	internal enum MarkShape
 	{
 		Chip,
 		Badge,
@@ -763,7 +777,7 @@ internal static class LevelRenderer
 	}
 
 	/// <summary>The writer, the style and the measurer of one drawing, with the shapes and texts a level is made of.</summary>
-	private sealed class Pen(SvgWriter svg, LevelStyle style, ITextMeasurer measurer)
+	internal sealed class Pen(SvgWriter svg, LevelStyle style, ITextMeasurer measurer)
 	{
 		public SvgWriter Svg { get; } = svg;
 
@@ -801,6 +815,13 @@ internal static class LevelRenderer
 			}
 
 			return low == 0 ? Ellipsis : string.Concat(text.AsSpan(0, low).TrimEnd(), Ellipsis);
+		}
+
+		/// <summary>How far under the middle of its line a text has its baseline.</summary>
+		public double Baseline(double size, int weight)
+		{
+			var metrics = measurer.Measure("x", Font(size, weight));
+			return (metrics.Ascent - metrics.Descent) / 2;
 		}
 
 		/// <summary>Writes one line of text centred on <paramref name="middle"/>. Returns the x after it.</summary>

@@ -52,7 +52,7 @@ Build output goes to `.artifacts/`.
 | The diagram type `graphql`, STM's own, which a host adds from `SchemaModules`: a GraphQL schema drawn one level at a time, its operations, its extensions, its rows and the names it does not define | [docs/graphql.md](docs/graphql.md) |
 | The diagram type `protobuf`, STM's own, which a host adds from `SchemaModules`: a `.proto` file drawn one level at a time, its RPCs, its fields and numbers, its `oneof`s and how a type's name is looked up | [docs/protobuf.md](docs/protobuf.md) |
 | The diagram type `sql`, STM's own, which a host adds from `SchemaModules`: the `CREATE TABLE` statements of a SQL file drawn as an ER diagram, the ends of its lines, and how it reads what four dialects write in different ways | [docs/sql.md](docs/sql.md) |
-| Data documents, STM's own type that draws a JSON, YAML or TOML document one level at a time, in `src/SplashTheMusical/Diagrams/Data` | [docs/data-documents.md](docs/data-documents.md) |
+| Data documents, STM's own type that draws a JSON, YAML or TOML document as an outline whose rows open in place, in `src/SplashTheMusical/Diagrams/Data` | [docs/data-documents.md](docs/data-documents.md) |
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |
 | The web viewer `<stm-diagram>`, the Flutter viewer `StmDiagram` and their shared kernel `src/SplashTheMusical.Viewer` | [docs/viewers.md](docs/viewers.md) |

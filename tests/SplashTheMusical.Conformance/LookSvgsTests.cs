@@ -71,14 +71,15 @@ public class LookSvgsTests
 			// scale for its columns and outlines its cards with nodeBorder, which the base theme takes from the primary border
 			// colour. A Wardley map paints with its wardley variables, and its labels take the primary text colour. A
 			// mockup's chip and img take the look's node fill, which it writes as rgb(). A figure's plain card is not in the
-			// theme's node colour, and its path is in the line colour.
+			// theme's node colour, and its path is in the line colour. A data document's outline has the look's border round its
+			// frame, and its node fill only under the breadcrumbs and the pager's arrows, which a document drawn whole does not have.
 			var colour = name.EndsWith("/mockup", StringComparison.Ordinal) ? LookCases.MockupPrimaryColor
 				: name.EndsWith("/treemap", StringComparison.Ordinal) || name.EndsWith("/radar", StringComparison.Ordinal)
 				|| name.EndsWith("/timeline", StringComparison.Ordinal)
 				? Stylesheet.ResolveStyles("treemap", options).Config.ThemeVariables!["cScale0"]!.String
 				: name.EndsWith("/venn", StringComparison.Ordinal)
 					? Stylesheet.ResolveStyles(Stylesheet.Parse(source), options).Config.ThemeVariables!["venn1"]!.String
-					: name.EndsWith("/kanban", StringComparison.Ordinal)
+					: name.EndsWith("/kanban", StringComparison.Ordinal) || name.EndsWith("/data", StringComparison.Ordinal)
 						? TestLook.PrimaryBorderColor
 						: name.EndsWith("/wardley", StringComparison.Ordinal)
 							? Stylesheet.ResolveStyles("wardley", options).Config.ThemeVariables!["primaryTextColor"]!.String

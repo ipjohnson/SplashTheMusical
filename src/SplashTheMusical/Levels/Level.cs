@@ -14,6 +14,12 @@ internal sealed class Level
 	/// <summary>A line under the title, such as a description. Default: none.</summary>
 	public string? Note { get; init; }
 
+	/// <summary>
+	/// The level's size, such as <c>2 keys</c>, which an outline shows on the row that has the level open in place.
+	/// Default: none, and that row keeps its <see cref="LevelRow.Preview"/>.
+	/// </summary>
+	public string? Count { get; init; }
+
 	public IReadOnlyList<LevelRow> Rows { get; init; } = [];
 
 	/// <summary>

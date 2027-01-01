@@ -994,11 +994,12 @@ measured while it was built.
 ### Types of STM's own
 
 Mermaider draws no type of STM's own, such as the mockup, so no Mermaider row holds one. `StmBenchmarks.Own` holds
-their cases, `mockup-small` and `mockup-large` of `corpus/benchmarks`, and `docs/benchmarks/own-budget.txt` holds each
-render as the stage `render-own`. The paired program times it against Mermaider's render of `flowchart-large`,
-`Budget.OwnTypeReference`, because the reference must be a fixed amount of work in the same process and no change to
-STM moves Mermaider's. A row's time line is that ratio and its bytes line the bytes of one render. Each row starts with
-an `open` line under #847, and [docs/mockup.md's Cost section](mockup.md#cost) gives the local measurements.
+their cases, `mockup-small`, `mockup-large`, `figure-small` and `figure-large` of `corpus/benchmarks`, and
+`docs/benchmarks/own-budget.txt` holds each render as the stage `render-own`. The paired program times it against
+Mermaider's render of `flowchart-large`, `Budget.OwnTypeReference`, because the reference must be a fixed amount of work
+in the same process and no change to STM moves Mermaider's. A row's time line is that ratio and its bytes line the bytes
+of one render. Each row starts with an `open` line, a mockup's under #847 and a figure's under #1122.
+[docs/mockup.md's Cost section](mockup.md#cost) gives the local measurements of the mockups.
 
 ## Tests
 
