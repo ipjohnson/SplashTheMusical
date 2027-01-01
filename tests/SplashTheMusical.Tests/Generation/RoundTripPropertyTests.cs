@@ -21,7 +21,7 @@ public class RoundTripPropertyTests
 			print: Print);
 
 	[VerifyTest]
-	public void EveryCoreModuleHasAGenerator()
+	public void EveryCoreModuleAndSchemaModuleHasAGenerator()
 	{
 		var types = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var generator in DocumentGenerators.All)
@@ -29,14 +29,14 @@ public class RoundTripPropertyTests
 			generator.Documents.Sample(d => { lock (types) { _ = types.Add(d.DiagramType); } }, iter: 1_000, threads: 1);
 		}
 
-		Mermaid.CoreModules.Select(m => m.DiagramType).Except(types).Should().BeEmpty("every diagram type with a writer has a generator in DocumentGenerators");
+		Mermaid.CoreModules.Concat(SchemaModules.All).Select(m => m.DiagramType).Except(types).Should().BeEmpty("every diagram type with a writer has a generator in DocumentGenerators");
 	}
 
 	/// <summary><see cref="ResourceLimits.Default"/> without the deadline, because the tests check text and a slow runner must not fail them.</summary>
 	public static readonly ParseOptions WithoutDeadline = new() { Limits = ResourceLimits.Default with { RenderDeadline = null } };
 
-	/// <summary>The instance that writes and reads the documents: <see cref="Mermaid.Default"/>'s types and <c>mockup</c>.</summary>
-	public static Mermaid Mermaid => Mockup.Default;
+	/// <summary>The instance that writes and reads the documents: <see cref="Mermaid.Default"/>'s types and those of <see cref="SchemaModules"/>.</summary>
+	public static Mermaid Mermaid { get; } = new(modules: SchemaModules.All);
 
 	public static void AssertRoundTrips(MermaidDocument document)
 	{

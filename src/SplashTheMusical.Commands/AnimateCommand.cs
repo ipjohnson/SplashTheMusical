@@ -27,7 +27,7 @@ internal static class AnimateCommand
 		var fromStdin = options.Input is null or "-";
 		var source = fromStdin ? host.ReadStdin() : host.ReadText(options.Input!);
 		var name = fromStdin ? "<stdin>" : options.Input!;
-		var mermaid = new Mermaid();
+		var mermaid = new Mermaid(modules: SchemaModules.All);
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
 		foreach (var diagnostic in diagnostics)
 		{

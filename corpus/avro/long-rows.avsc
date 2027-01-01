@@ -1,0 +1,22 @@
+{
+  "type": "record",
+  "name": "AppointmentWithAVeryLongNameThatNoCrumbHasRoomFor",
+  "namespace": "clinic.scheduling.appointments.of.the.main.building.and.its.annexes",
+  "doc": "An appointment, whose note is longer than the frame is wide, so that it ends in an ellipsis and not in the middle of the frame's border",
+  "aliases": ["Visit"],
+  "fields": [
+    { "name": "aFieldWhoseNameIsLongerThanTheRowThatItStandsOnHasRoomForWithItsTypeAndItsDefault", "type": "string", "default": "nothing" },
+    { "name": "note", "type": "string", "doc": "What the patient says when the appointment is made, which may be long enough that no row shows all of it", "default": "The patient gave no reason for the appointment, and the desk did not ask for one either" },
+    { "name": "room", "type": { "type": "enum", "name": "Room", "symbols": ["GROUND_FLOOR_LEFT", "GROUND_FLOOR_RIGHT", "FIRST_FLOOR_LEFT", "FIRST_FLOOR_RIGHT", "SECOND_FLOOR_LEFT", "SECOND_FLOOR_RIGHT", "ANNEX"] }, "default": "ANNEX" },
+    { "name": "settings", "type": { "type": "map", "values": { "type": "array", "items": ["null", "int", "string", "boolean", "double"] } }, "default": {
+      "reminders": [1, 7],
+      "language": ["en"]
+    } },
+    { "name": "doctor", "type": { "type": "record", "name": "DoctorWithALongNameOfTheirOwn", "namespace": "clinic.people.who.work.in.the.main.building", "fields": [] }, "aliases": ["physician", "surgeon", "specialist", "consultant"], "order": "ignore" },
+    { "name": "start", "type": { "type": "long", "logicalType": "local-timestamp-nanos" }, "aliases": ["begin"], "order": "descending", "doc": "In the building's own time" },
+    { "name": "length", "type": { "type": "fixed", "name": "Length", "size": 12, "logicalType": "duration" } },
+    { "name": "cost", "type": ["null", { "type": "bytes", "logicalType": "decimal", "precision": 12, "scale": 2 }], "default": null },
+    { "name": "follows", "type": ["null", "AppointmentWithAVeryLongNameThatNoCrumbHasRoomFor"], "default": null },
+    { "name": "limit", "type": "long", "default": -9223372036854775808 }
+  ]
+}

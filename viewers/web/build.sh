@@ -9,7 +9,7 @@
 # splash-the-musical-icons and splash-the-musical-editor. The editor's is the one viewers/editor-web/build.sh wrote to
 # .artifacts/editor-web/npm. This runs that script when it finds no tarball of the library's version there, and test.sh
 # runs it before this. sample/cases.mjs writes its diagrams from corpus, and esbuild bundles the page, the package's
-# worker and the page's own worker into .artifacts/viewer-web/sample/site, with what they share and each icon pack in
+# worker and the page's own workers into .artifacts/viewer-web/sample/site, with what they share and each icon pack in
 # a chunk of its own, which sample/serve.mjs serves.
 #
 #   viewers/web/build.sh
@@ -64,7 +64,7 @@ viewer="$out/npm/$(tail -n 1 "$out/npm-pack.txt")"
 echo "npm pack: $(basename "$viewer"), $(du -k "$viewer" | cut -f1) KB"
 
 echo "sample"
-cp "$here/sample/index.html" "$here/sample/main.ts" "$here/sample/icons.ts" "$here/sample/icons-worker.ts" "$here/sample/icons.json" \
+cp "$here/sample/index.html" "$here/sample/main.ts" "$here/sample/icons.ts" "$here/sample/icons-worker.ts" "$here/sample/schema-worker.ts" "$here/sample/icons.json" \
 	"$here/sample/serve.mjs" "$here/sample/element.test.mjs" "$out/sample/"
 node "$here/manifest.mjs" "$here/sample/package.json" "$out/sample/package.json" - \
 	"splash-the-musical=file:$tarball" "splash-the-musical-editor=file:$editor" "splash-the-musical-icons=file:$icons_tarball" \
@@ -77,7 +77,7 @@ node "$here/manifest.mjs" "$here/sample/package.json" "$out/sample/package.json"
 node "$here/sample/cases.mjs" "$repo" "$out/sample"
 mkdir -p "$out/sample/site/icon-sets"
 cp "$here/sample/icons.json" "$out/sample/site/icon-sets/sample.json"
-(cd "$out/sample" && npx --no-install esbuild main.ts icons-worker.ts worker=splash-the-musical-viewer/default-worker \
+(cd "$out/sample" && npx --no-install esbuild main.ts icons-worker.ts schema-worker.ts worker=splash-the-musical-viewer/default-worker \
 	--bundle --splitting --format=esm --target=es2022 --entry-names=[name] --chunk-names=chunks/[name]-[hash] --outdir=site --log-level=warning)
 cp "$out/sample/index.html" "$out/sample/site/"
 echo "esbuild: $(cd "$out/sample/site" && for f in *.js; do printf '%s %s KB, ' "$f" "$(du -k "$f" | cut -f1)"; done | sed -e 's/, $//'), and $(find "$out/sample/site/chunks" -name '*.js' | wc -l | tr -d ' ') chunks of $(du -sk "$out/sample/site/chunks" | cut -f1) KB"

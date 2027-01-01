@@ -24,5 +24,5 @@ internal sealed class JsonSchemaDocument : LevelDocument
 
 	/// <summary>Whether <paramref name="text"/> starts with the keyword <c>jsonschema</c>, which ends at a space or the end.</summary>
 	public static bool StartsWithType(ReadOnlySpan<char> text) =>
-		text.StartsWith(Type, StringComparison.Ordinal) && (text.Length == Type.Length || char.IsWhiteSpace(text[Type.Length]));
+		KeywordLine.Starts(text, Type);
 }

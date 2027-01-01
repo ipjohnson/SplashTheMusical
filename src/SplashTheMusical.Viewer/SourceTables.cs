@@ -121,8 +121,8 @@ internal static class SourceTables
 	[
 		new(["flowchart", "graph", "swimlane-beta"], SourceBody.Flowchart) { Keywords = FlowchartKeywords, WordsAreIds = true },
 		new(["mockup"], SourceBody.Mockup) { Keywords = MockupBodyKeys },
-		// The keyword lines of JsonSchemaDocument and DataReader. TOML is not read as YAML is, so it has no table.
-		new(["jsonschema", "json", "yaml"], SourceBody.Yaml) { LineComments = ["#"] },
+		// The keyword lines of JsonSchemaDocument, AvroDocument and DataReader. TOML is not read as YAML is, so it has no table.
+		new(["jsonschema", "avro", "json", "yaml"], SourceBody.Yaml) { LineComments = ["#"] },
 		// SequenceLexer.
 		new(["sequenceDiagram"], SourceBody.Lines)
 		{

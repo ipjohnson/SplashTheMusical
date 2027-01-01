@@ -49,6 +49,7 @@ export 'package:splash_the_musical/splash_the_musical.dart'
         MermaidDiagnostic,
         PlayerEnding,
         PlayerTimeline,
+        SchemaModules,
         SourceClassifier,
         SourceKind,
         SourceSpan,
