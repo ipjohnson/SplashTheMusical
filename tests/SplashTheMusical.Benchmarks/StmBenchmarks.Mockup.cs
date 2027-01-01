@@ -10,9 +10,6 @@ public partial class StmBenchmarks
 	/// <summary>The folder under <c>corpus</c> of the mockups of the benchmark set.</summary>
 	public const string MockupFolder = "benchmarks";
 
-	/// <summary>The module of the one type of STM's own.</summary>
-	private static IDiagramModule OwnModule => Mockup.Module;
-
 	private static readonly RenderOptions MockupAttributeOutput = new() { Output = SvgOutput.Attributes };
 
 	/// <summary>
