@@ -836,15 +836,29 @@ DeathRattleDazzle is not used for it. It has no way to name a path and hold it s
 order stage, only edges with no label join, and a stub or a panel is no part of a graph.
 [death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md) says what it draws.
 
-**Where the blocks stand:**
+**Where the blocks stand** is built. `FigurePlacer` in `src/SplashTheMusical/Diagrams/Figure` measures the blocks and
+gives every place as a `FigurePlaces`, which nothing draws yet:
 
-- The path is one column of blocks of one width with a fixed step between them. A point is a diamond on its hop.
-- A side block wants the height of the path block it is joined to. An edge that comes from the path pulls ten times as
-  hard as one that only leads back. A block joined to no path block takes the wish of the block it is joined to.
+- The path is one column of blocks of one width with a fixed gap between them. A hop is longer only when its texts need
+  it. A point is a diamond on its hop, and its name stands at the side where no edge of the point leaves.
+- A side block wants the height of the path block or the point it is joined to. An edge that comes from the path pulls
+  ten times as hard as one that only leads back.
+- A block with several edges wants the height in the middle of them by their pull, and the first of two that are equal.
+  That is always the height of one block it is joined to, and never one between two. So an edge far back moves no block
+  away from the one beside it, and neither does a state that is added to the path.
+- A block joined to no path block takes the wish of the block it is joined to: the furthest along of those that lead to
+  it, or else the nearest of those it leads to.
 - The blocks of a side are sorted by their wish and packed with a least gap. Their tops are the ones nearest to the
-  wishes that never cross, which is an isotonic regression with those weights.
-- Blocks that no edge places, such as an end reached from `any`, go to the foot of their column with their sentence and
-  their stub. Short ones stand side by side.
+  wishes that never cross, which is an isotonic regression with those weights. None stands over the path's start.
+- An edge from `any` or from more than three sources is a stub and pulls nothing. Its sentence and its dashed line stand
+  above its target. One into the path has its sentence in the column, at its target's height.
+- Blocks that no edge places, such as an end reached from `any`, go to the foot of their column, where the last ends
+  with the path. Two short ones stand side by side.
+- A block holds its notes under its rows, so a note needs no numbered mark.
+- The row above the path holds as many blocks as fit the picture's width, and four at least. The others go on in a
+  second line. Its notes stand beside it when there is room, and under it when there is none.
+- `direction: right` turns all of this: the left side stands above the path and the right side below it. All blocks have
+  one width, the headings stand before the path, and a stub stands at the side of its block that is away from the path.
 
 **Where the lines run:**
 
