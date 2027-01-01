@@ -13,10 +13,11 @@
 # of the classic look.
 #
 # The render-own rows are held here too: STM's render of a case of a type of its own, StmBenchmarks.Own, such as the
-# mockups corpus/benchmarks/mockup-small.mockup and mockup-large.mockup. Mermaider draws none of those types, so the
-# paired program's render-own stage times STM's render against Mermaider's render of flowchart-large, Budget.OwnTypeReference,
-# a fixed amount of work that no change to STM moves. Every case of StmBenchmarks.Own needs a time and a bytes line, or
-# an open line, for each job, and no other case may have one.
+# mockups corpus/benchmarks/mockup-small.mockup and mockup-large.mockup and the figures figure-small.figure and
+# figure-large.figure beside them. Mermaider draws none of those types, so the paired program's render-own stage times
+# STM's render against Mermaider's render of flowchart-large, Budget.OwnTypeReference, a fixed amount of work that no
+# change to STM moves. Every case of StmBenchmarks.Own needs a time and a bytes line, or an open line, for each job, and
+# no other case may have one.
 #
 # One row per line, tab-separated: the job (JIT or AOT), the case of corpus/benchmarks/cases.txt, the stage (render),
 # `time` or `bytes`, the limit, and why it is listed. The limit of a time row is the median ratio of STM's render of the
@@ -39,6 +40,8 @@
 # docs/benchmarks/mermaider-baseline.md --paired --jobs <job>` prints for it on CI's budget job, run with
 # STM_BENCH_PARAMETERS set to the case's render, such as state-medium/render, and says why the numbers moved.
 JIT	class-large	render	open	#892	look handDrawn. Mermaider draws plain shapes. Its ratio differs between runs since DeathRattleDazzle became the default layout.
+JIT	figure-large	render-own	open	#1122	a type of STM's own, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+JIT	figure-small	render-own	open	#1122	a type of STM's own, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 JIT	flowchart-large	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 JIT	flowchart-medium	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 JIT	flowchart-small	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
@@ -53,6 +56,8 @@ JIT	venn-large	render	bytes	160792	look handDrawn. Mermaider draws plain shapes.
 JIT	venn-large	render	time	3.766	look handDrawn. Mermaider draws plain shapes.
 AOT	class-large	render	bytes	155224	look handDrawn. Mermaider draws plain shapes. Its nested namespaces are a rank gap apart since #1047, so rough.js draws longer outlines.
 AOT	class-large	render	time	48.396	look handDrawn. Mermaider draws plain shapes. The ratio to the classic render varies between runs (#892).
+AOT	figure-large	render-own	open	#1122	a type of STM's own, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+AOT	figure-small	render-own	open	#1122	a type of STM's own, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 AOT	flowchart-large	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 AOT	flowchart-medium	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 AOT	flowchart-small	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.

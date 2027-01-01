@@ -53,6 +53,7 @@ internal static class ConfigMerge
 		directive = Sanitize(directive, initialized.Secure, levels);
 		var sumOfDirectives = Assign(Empty(), directive);
 		var config = Assign(initialized.SiteCopy, sumOfDirectives);
+		config = WithOpenRows(config, sumOfDirectives, levels);
 		config = ResolveAppearance(config, DiagramConfigKey(diagramType), [sumOfDirectives, initialized.Delta, Defaults], themes);
 		return ApplyTheme(config, initialized, sumOfDirectives, themes);
 	}
@@ -344,7 +345,7 @@ internal static class ConfigMerge
 	/// <c>sanitizeDirective</c> in <c>packages/mermaid/src/utils/sanitizeDirective.ts</c>. It drops keys that are not
 	/// config key names, look like prototype keys or hold null, checks the values of the dictionary keys, balances the
 	/// braces of CSS keys and empties a theme variable with characters outside its safe set. It keeps the numbers of
-	/// STM's own <c>dread</c> block, the focus and numbers of the block <paramref name="levels"/> of a type
+	/// STM's own <c>dread</c> block, what <see cref="LevelConfig.Sanitize"/> keeps of the block <paramref name="levels"/> of a type
 	/// drawn one level at a time and the two names of its <c>handDrawn</c>, which mermaid.js drops.
 	/// </summary>
 	public static MermaidValue SanitizeDirective(MermaidValue value, string? levels)
@@ -427,8 +428,8 @@ internal static class ConfigMerge
 	/// <summary>
 	/// <c>sanitize</c> in config.ts: at every depth it drops the locked keys, which are <c>secure</c> and the site
 	/// config's <c>secure</c> list, keys that start with <c>__</c>, and strings with <c>&lt;</c>, <c>&gt;</c> or
-	/// <c>url(data:</c>. The focus of the block <paramref name="levels"/> of a type of STM's own drawn one
-	/// level at a time keeps its <c>&gt;</c>.
+	/// <c>url(data:</c>. The focus and the open rows of the block <paramref name="levels"/> of a type of STM's own drawn
+	/// one level at a time keep their <c>&gt;</c>.
 	/// </summary>
 	public static MermaidValue Sanitize(MermaidValue options, IReadOnlyList<string> secure, string? levels)
 	{
@@ -459,11 +460,16 @@ internal static class ConfigMerge
 				continue;
 			}
 
-			// A focus names its crumbs with '>', and LevelConfig.Sanitize has kept only it and numbers.
+			// A focus and an open row name their way down with '>', and nothing that LevelConfig.Sanitize keeps is drawn.
 			if (key == levels && item.Kind == MermaidValueKind.Mapping)
 			{
 				var block = LevelConfig.Sanitize(item);
-				entries[key] = IsSecure(secure, LevelConfig.FocusKey) ? Without(block, LevelConfig.FocusKey) : block;
+				foreach (var name in secure)
+				{
+					block = Without(block, name);
+				}
+
+				entries[key] = block;
 				continue;
 			}
 
@@ -736,6 +742,16 @@ internal static class ConfigMerge
 		entries[key] = value;
 		return MermaidValue.FromEntries(entries);
 	}
+
+	/// <summary>
+	/// <paramref name="config"/> with the list of open rows that the diagram's block <paramref name="levels"/> gives in
+	/// place of the site config's. <see cref="Assign"/> adds the items of one list to the other, and the order and the
+	/// number of open rows have a meaning.
+	/// </summary>
+	private static MermaidValue WithOpenRows(MermaidValue config, MermaidValue diagram, string? levels) =>
+		levels is not null && diagram[levels]?[LevelConfig.OpenKey] is { } open && config[levels] is { Kind: MermaidValueKind.Mapping } block
+			? With(config, levels, With(block, LevelConfig.OpenKey, open))
+			: config;
 
 	private static MermaidValue Without(MermaidValue mapping, string key)
 	{

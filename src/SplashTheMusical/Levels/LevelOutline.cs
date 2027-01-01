@@ -100,15 +100,16 @@ internal sealed class LevelOutline
 	/// document: the rows of the top first, then each indent below.
 	/// </param>
 	/// <param name="limit">The most rows shown.</param>
+	/// <param name="checkpoint">Checked at each trail of <paramref name="openRows"/>.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="limit"/> is less than 1.</exception>
-	public static LevelOutline Of(LevelTrail top, int page, IReadOnlyList<string>? openRows, int limit)
+	public static LevelOutline Of(LevelTrail top, int page, IReadOnlyList<string>? openRows, int limit, Checkpoint checkpoint = default)
 	{
 		var shown = LevelPage.Of(top.Level.Rows.Count, limit, page);
 		var builder = new Builder(top, shown, limit - shown.Count);
 		var opened = openRows ?? builder.OpenAll();
 		if (openRows is not null)
 		{
-			builder.Open(openRows);
+			builder.Open(openRows, checkpoint);
 		}
 		return new LevelOutline(top, shown, opened, builder.Rows());
 	}
@@ -192,11 +193,12 @@ internal sealed class LevelOutline
 		/// Opens the rows of <paramref name="openRows"/>. After each, it starts again at the first, because a row earlier in
 		/// the list may be under the row that opened.
 		/// </summary>
-		public void Open(IReadOnlyList<string> openRows)
+		public void Open(IReadOnlyList<string> openRows, Checkpoint checkpoint)
 		{
 			var waiting = new List<Waiting>();
 			for (var i = 0; i < openRows.Count; i++)
 			{
+				checkpoint.Check();
 				var reader = new LevelFocusReader(openRows[i]);
 				if (Passes(reader, _top.Trail))
 				{
@@ -207,6 +209,7 @@ internal sealed class LevelOutline
 			var at = 0;
 			while (at < waiting.Count && _left > 0)
 			{
+				checkpoint.Check();
 				at = !waiting[at].Done && Advance(waiting[at]) ? 0 : at + 1;
 			}
 		}

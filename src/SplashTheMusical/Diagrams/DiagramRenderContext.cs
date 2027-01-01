@@ -208,8 +208,8 @@ public sealed class DiagramRenderContext
 	}
 
 	/// <summary>
-	/// <see cref="RenderOptions.Focus"/>, <see cref="RenderOptions.LevelPage"/> and <see cref="RenderOptions.LevelFilter"/>,
-	/// which the layout of a diagram drawn one level at a time reads. They are kept in the object of the drawings, as
+	/// <see cref="RenderOptions.Focus"/>, <see cref="RenderOptions.LevelPage"/>, <see cref="RenderOptions.LevelFilter"/> and
+	/// <see cref="RenderOptions.OpenRows"/>, which the layout of a diagram drawn one level at a time reads. They are kept in the object of the drawings, as
 	/// <see cref="State"/> is. A render that names a state or collapsed groups keeps those, since no diagram has both.
 	/// </summary>
 	internal Levels.LevelChoice? Level
@@ -306,7 +306,7 @@ internal sealed class CollapsedDrawings(IReadOnlyCollection<string> groups) : An
 	public IReadOnlyCollection<string> Groups { get; } = groups;
 }
 
-/// <summary>The drawings of a render that names the level to draw, its page or its filter.</summary>
+/// <summary>The drawings of a render that names the level to draw, its page, its filter or its open rows.</summary>
 internal sealed class FocusedDrawings(Levels.LevelChoice choice) : AnimationDrawings
 {
 	public Levels.LevelChoice Choice { get; } = choice;

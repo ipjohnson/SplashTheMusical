@@ -1,0 +1,28 @@
+figure How a seat in a pottery class is filled
+subtitle: A studio with eight wheels and one class each evening.
+
+role end: nothing more happens
+
+path: From the request to the class
+  asked: Someone writes which evening they want.
+  > the evening has a free wheel
+  held: The wheel is kept for them for two days.
+  > they pay the fee
+  booked: The name is on the list for the evening.
+  > the day before
+  reminded: They get the address and what to wear.
+  > they come to the class
+  taught [end]: The pot is fired and waits on the shelf.
+
+left:
+  waiting list: The studio writes as soon as a wheel is free.
+  asked -> waiting list: every wheel is taken
+  waiting list -> held: someone gave a wheel back
+
+right:
+  released [end]: The wheel is free for someone else.
+  fail held -> released: no fee after two days
+  booked, reminded -> released: they cannot come
+
+notes:
+  Why a wheel is held: Two days are enough to pay, and short enough for the next person.
