@@ -1,0 +1,14 @@
+gantt
+    title A garden for the school
+    dateFormat YYYY-MM-DD
+    todayMarker off
+    Measure the yard :done, measure, 2027-03-01, 3d
+    %% @planned 2027-03-09
+    Order the soil :done, soil, after measure, 4d
+    %% @progress 0%
+    Dig the beds :dig, after soil, 9d
+    %% @owner Tom and Lin @progress 100%
+    Build the fence :fence, 2027-03-04, 6d
+    Plant the seeds :plant, after dig fence, 5d
+    %% @planned 2027-03-27
+    First open day :milestone, first, after plant, 0d

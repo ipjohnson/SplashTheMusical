@@ -126,3 +126,9 @@ gantt/parser-gantt-016	pass
 gantt/parser-gantt-017	n/a
 gantt/parser-gantt-018	pass
 gantt/parser-gantt-019	pass
+gantt/stm-gantt-bakery-hours	pass
+gantt/stm-gantt-fair-compact	pass
+gantt/stm-gantt-garden-some	pass
+gantt/stm-gantt-museum-long-notes	pass
+gantt/stm-gantt-shop-opens-plain	pass
+gantt/stm-gantt-shop-opens	pass

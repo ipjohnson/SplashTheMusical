@@ -41,6 +41,17 @@ internal static class GanttEnhancedRenderer
 		}
 
 		svg.EndElement();
+		if (drawing.Plans.Count > 0)
+		{
+			Start(svg, "stm-gantt-plans");
+			foreach (var plan in drawing.Plans)
+			{
+				Plan(svg, plan, colors.Plan);
+			}
+
+			svg.EndElement();
+		}
+
 		Start(svg, "stm-gantt-markers");
 		foreach (var marker in drawing.Markers)
 		{
@@ -69,6 +80,11 @@ internal static class GanttEnhancedRenderer
 		foreach (var label in drawing.Labels)
 		{
 			Label(svg, label, fontFamily, measurer);
+		}
+
+		foreach (var mark in drawing.Marks)
+		{
+			NumberedMark.Write(svg, drawing.Tones, mark.Number, mark.X, mark.Y, fontFamily, measurer);
 		}
 
 		svg.EndElement();
@@ -131,6 +147,39 @@ internal static class GanttEnhancedRenderer
 		svg.WriteAttribute(SvgName.Fill, bar.Fill);
 		svg.WriteAttribute(SvgName.Stroke, bar.Outline);
 		svg.WriteAttribute("stroke-width", Round(2 * inset));
+		svg.EndElement();
+		var inside = new ShapeBox(box.Left + (2 * inset), box.Top + (2 * inset), box.Right - (2 * inset), box.Bottom - (2 * inset));
+		var done = inside.Left + (bar.Progress * (inside.Right - inside.Left));
+		if (bar.ProgressFill is { } fill)
+		{
+			Box(svg, new ShapeBox(inside.Left, inside.Top, done, inside.Bottom), Math.Min(2, (done - inside.Left) / 2), fill, "stm-gantt-progress");
+		}
+
+		if (bar.Wait is { } wait)
+		{
+			ToneDrawing.WriteHatch(svg, wait, Round(done), Round(inside.Top), Round(inside.Right - done), Round(inside.Bottom - inside.Top), 2);
+		}
+	}
+
+	private static void Plan(SvgWriter svg, GanttPlan plan, string color)
+	{
+		var box = plan.Box;
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.Class, "stm-gantt-plan");
+		if (plan.Milestone)
+		{
+			var (x, y) = ((box.Left + box.Right) / 2, (box.Top + box.Bottom) / 2);
+			svg.WriteAttribute(SvgName.D, $"M{Round(x)},{Round(box.Top)}L{Round(box.Right)},{Round(y)}L{Round(x)},{Round(box.Bottom)}L{Round(box.Left)},{Round(y)}Z");
+		}
+		else
+		{
+			svg.WriteAttribute(SvgName.D, $"M{Round(box.Left + 0.5)},{Round(box.Top)}L{Round(box.Right - 0.5)},{Round(box.Top)}L{Round(box.Right - 0.5)},{Round(box.Bottom)}L{Round(box.Left + 0.5)},{Round(box.Bottom)}Z");
+		}
+
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, color);
+		svg.WriteAttribute("stroke-width", 1);
+		svg.WriteAttribute("stroke-dasharray", GanttEnhancedLayoutStep.PlanDash);
 		svg.EndElement();
 	}
 
@@ -234,7 +283,10 @@ internal static class GanttEnhancedRenderer
 		GanttLabelKind.Tick => "stm-gantt-tick",
 		GanttLabelKind.Section => "stm-gantt-section",
 		GanttLabelKind.Task => "stm-gantt-task",
+		GanttLabelKind.Owner => "stm-gantt-owner",
 		GanttLabelKind.Date => "stm-gantt-date",
+		GanttLabelKind.Values => "stm-gantt-values",
+		GanttLabelKind.Note => "stm-gantt-note",
 		_ => "stm-gantt-marker",
 	};
 

@@ -55,6 +55,22 @@ public class GanttEnhancedTests
 		drawn.Should().BeGreaterThan(0);
 	}
 
+	/// <summary>The oracle's facts and boxes of a chart with annotations are those of the same chart without a comment.</summary>
+	[VerifyTest]
+	public void AnAnnotatedChartIsInMermaidWhatItIsWithoutItsComments()
+	{
+		const string Annotated = "stm-gantt-shop-opens";
+		static string[] Lines(string file) => File.ReadAllLines(Path.Combine(CorpusCheck.CorpusRoot, "gantt", file));
+		Lines(Annotated + ".mmd").Where(l => !l.TrimStart().StartsWith("%%", StringComparison.Ordinal)).Should().Equal(Lines(Annotated + "-plain.mmd"));
+		foreach (var kind in new[] { ".facts.txt", ".boxes.txt" })
+		{
+			static bool Hashed(string line) => line.StartsWith("# source ", StringComparison.Ordinal);
+			var lines = Lines(Annotated + kind).Where(l => !Hashed(l)).ToList();
+			lines.Count.Should().BeGreaterThan(5);
+			lines.Should().Equal(Lines(Annotated + "-plain" + kind).Where(l => !Hashed(l)).ToList());
+		}
+	}
+
 	private static bool Draws(string source, DateTimeOffset now)
 	{
 		try

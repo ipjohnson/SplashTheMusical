@@ -7,7 +7,7 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// A gantt chart in the enhanced layout: a column of names at the left, and the bars at the right on one clock. Every
 /// place is on the canvas.
 /// </summary>
-internal sealed class GanttEnhancedDrawing(FrameLayout frame, double width, double height, GanttColors colors)
+internal sealed class GanttEnhancedDrawing(FrameLayout frame, double width, double height, GanttColors colors, DiagramTones tones)
 {
 	public FrameLayout Frame { get; } = frame;
 
@@ -16,6 +16,9 @@ internal sealed class GanttEnhancedDrawing(FrameLayout frame, double width, doub
 	public double Height { get; } = height;
 
 	public GanttColors Colors { get; } = colors;
+
+	/// <summary>What the numbered marks are drawn in.</summary>
+	public DiagramTones Tones { get; } = tones;
 
 	/// <summary>The days that do not count, behind everything else.</summary>
 	public List<ShapeBox> Bands { get; } = [];
@@ -26,7 +29,10 @@ internal sealed class GanttEnhancedDrawing(FrameLayout frame, double width, doub
 	/// <summary>The line from the end of a task to each task that waits for it.</summary>
 	public List<GanttWait> Waits { get; } = [];
 
-	/// <summary>Today and the <c>vert</c> tasks, each a line over all rows.</summary>
+	/// <summary>What was planned, behind the bars.</summary>
+	public List<GanttPlan> Plans { get; } = [];
+
+	/// <summary>Today or the day of <c>@asof</c>, and the <c>vert</c> tasks, each a line over all rows.</summary>
 	public List<GanttMarker> Markers { get; } = [];
 
 	public List<GanttEnhancedBar> Bars { get; } = [];
@@ -38,6 +44,9 @@ internal sealed class GanttEnhancedDrawing(FrameLayout frame, double width, doub
 	public List<GanttSign> Signs { get; } = [];
 
 	public List<GanttLabel> Labels { get; } = [];
+
+	/// <summary>The numbers of the notes that the frame holds.</summary>
+	public List<GanttMark> Marks { get; } = [];
 }
 
 /// <summary>What the enhanced layout draws in, each as <c>#rrggbb</c>.</summary>
@@ -59,6 +68,9 @@ internal sealed class GanttColors
 	public required string Band { get; init; }
 
 	public required string Wait { get; init; }
+
+	/// <summary>The outline of a plan.</summary>
+	public required string Plan { get; init; }
 
 	public required string Today { get; init; }
 
@@ -133,6 +145,33 @@ internal sealed class GanttEnhancedBar(GanttDbTask task, string id, ShapeBox box
 	public string Fill { get; } = fill;
 
 	public string Outline { get; } = outline;
+
+	/// <summary>The hatch of a task that is a wait, or <c>null</c>.</summary>
+	public TonePaint? Wait { get; init; }
+
+	/// <summary>How much of the bar is filled, from 0 to 1.</summary>
+	public double Progress { get; init; }
+
+	/// <summary>The colour of the filled part, or <c>null</c> without one.</summary>
+	public string? ProgressFill { get; init; }
+}
+
+/// <summary>What was planned: an outline around the planned length of a bar, or around the planned place of a milestone.</summary>
+internal readonly struct GanttPlan(ShapeBox box, bool milestone)
+{
+	public ShapeBox Box { get; } = box;
+
+	public bool Milestone { get; } = milestone;
+}
+
+/// <summary>The number of a note, by its middle.</summary>
+internal readonly struct GanttMark(int number, double x, double y)
+{
+	public int Number { get; } = number;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
 }
 
 /// <summary>The sign of a critical task, by its middle.</summary>
@@ -152,7 +191,14 @@ internal enum GanttLabelKind
 	Tick,
 	Section,
 	Task,
+	Owner,
+
+	/// <summary>A milestone's date, with its progress and its difference to the plan.</summary>
 	Date,
+
+	/// <summary>A task's progress and its difference to the plan.</summary>
+	Values,
+	Note,
 	Marker,
 }
 

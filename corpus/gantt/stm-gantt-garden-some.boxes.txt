@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bf29cede30ca92ac
+box	task	/ Build the fence	166	122	181	20
+box	task	/ Dig the beds	286	98	272	20
+box	task	/ First open day	697.686	168.686	22.627	22.627
+box	task	/ Measure the yard	75	50	91	20
+box	task	/ Order the soil	166	74	120	20
+box	task	/ Plant the seeds	558	146	151	20
+box	task-text	/ Build the fence	220.109	125.5	72.781	12
+box	task-text	/ Dig the beds	391.117	101.5	61.766	12.283
+box	task-text	/ First open day	624.297	173.5	70.254	12.283
+box	task-text	/ Measure the yard	77.695	53.5	85.609	12.283
+box	task-text	/ Order the soil	192.984	77.5	66.031	12
+box	task-text	/ Plant the seeds	595.578	149.5	75.844	12
+box	title	A garden for the school	299.438	9	185.125	20
+canvas	0	0	784	244
+font	Liberation Sans	438

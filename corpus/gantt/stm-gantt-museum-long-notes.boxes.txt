@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3c5e9827c956f930
+box	section	Collection	10	140	48.313	12
+box	section	Open	10	176	26.922	12.283
+box	section	The old harbour hall with its roof, its floor and its doors	10	80	264.141	12
+box	task	Collection / Bring the crates over	628	146	81	20
+box	task	Collection / Keys	701	35	1.6	184
+box	task	Collection / Pack the collection	246	122	325	20
+box	task	Open / Doors open	697.686	168.686	22.627	22.627
+box	task	The old harbour hall with its roof, its floor and its doors / Inspection	555	98	73	20
+box	task	The old harbour hall with its roof, its floor and its doors / Lay the floor	457	74	98	20
+box	task	The old harbour hall with its roof, its floor and its doors / Repair the roof over the whole length of the hall	75	50	382	20
+box	task-text	Collection / Bring the crates over	521.5	149.5	101.5	12.283
+box	task-text	Collection / Keys	684.32	225	33.359	17.113
+box	task-text	Collection / Pack the collection	362.641	125.5	91.719	12
+box	task-text	Open / Doors open	632.875	173.5	61.125	12.283
+box	task-text	The old harbour hall with its roof, its floor and its doors / Inspection	566.422	101.5	50.156	12.283
+box	task-text	The old harbour hall with its roof, its floor and its doors / Lay the floor	475.727	77.5	60.547	12.283
+box	task-text	The old harbour hall with its roof, its floor and its doors / Repair the roof over the whole length of the hall	150.422	53.5	231.156	12.283
+box	title	The move	351.977	9	80.047	20
+canvas	0	0	784	244
+font	Liberation Sans	634

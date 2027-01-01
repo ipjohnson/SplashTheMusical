@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ddcc54c55257af3c
+accept	yes
+drawn	yes
+label	Approval
+label	Build
+label	Card payments
+label	Design
+label	Open
+label	Orders
+label	Pages and texts
+label	Shop is open
+label	The shop opens online
+section	Build
+section	Design
+section	Open
+task	Build	Approval	bank	2027-02-11 00:00	2027-02-18 00:00	crit
+task	Build	Card payments	pay	2027-01-20 00:00	2027-02-11 00:00	active,crit
+task	Build	Orders	orders	2027-01-11 00:00	2027-01-20 00:00	done
+task	Design	Pages and texts	pages	2027-01-04 00:00	2027-01-14 00:00	done
+task	Open	Shop is open	open	2027-02-18 00:00	2027-02-18 00:00	milestone
+title	The shop opens online
+type	gantt

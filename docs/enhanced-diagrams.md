@@ -4,7 +4,7 @@ Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with d
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` is the one word that
 changes a drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own
-statements and not yet its comments, and which no look turns on yet. A gantt chart takes all of its words, and every other
+statements and its comments, and which no look turns on yet. A gantt chart takes all of its words, and every other
 type the words of the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when to write a
 Mermaid type and when to write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132
 tracks it.
@@ -203,7 +203,7 @@ Write that one first, because every host shows it. `@title` is for the enhanced 
 drawing should stay as it is. When a source has both, the enhanced drawing shows `@title`.
 
 **A note's heading.** What stands before the first colon of a note is its heading, as in the note above. A note with no
-colon has none.
+colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. That is the
 gantt chart now. The sequence diagram, the ER diagram, the XY chart, the user journey and the git graph take it once
@@ -264,7 +264,8 @@ gantt
     Shop is open :milestone, open, after bank, 0d
 ```
 
-A date in a chart with no `dateFormat` is written `YYYY-MM-DD`.
+A date in a chart with no `dateFormat` is written `YYYY-MM-DD`. A `@planned` above a milestone takes a date and no
+duration. A `vert` task is a line over the rows, so it takes `@note` alone. Any other word above one gets a warning.
 
 A task with `@wait` is still a task of the source. A wait that no task stands for is no comment's to add.
 
@@ -619,6 +620,30 @@ its `EnhancedTypes` yet, so a host that wants it now gives a look of its own wit
 - **Excluded days are a quiet band** in a chart of 200 days or less. In a longer one a weekend is too narrow to see.
 - **In compact mode** a name stands in its bar, or beside it when it does not fit, and a row takes a task only where its bar
   and its name are free.
+
+The comments add to it, in `GanttDetails` and `GanttEnhancedTexts`:
+
+- **The owners stand in a column** between the names and the bars, under the word "Owner". A chart without an owner has no
+  such column.
+- **The progress is the filled part of the bar**, in the colour that stands out more from the background, with the
+  percentage beside the bar. A bar without a `@progress` has no percentage and no filled part.
+- **The plan is a dashed outline around the bar**, from the task's start, as high as the row allows. A milestone's is a dashed
+  diamond at the planned date.
+- **The difference stands beside the bar in words.** A duration gives "6 days over plan" or "2 days under plan", a date
+  "6 days after plan" or "2 days before plan", and no difference "as planned". Excluded days do not count, so 16 days
+  planned for 10 are 6 days over whatever weekends lie between. A planned date is read as the task's own end is, with
+  `inclusiveEndDates` too.
+- **A wait is a hatched bar** with its text as a note. A milestone with a `@wait` has the text alone.
+- **A note stands beside its bar**, or under it in two lines of 340 at most, where no line goes through it. In any other case
+  a numbered mark stands beside the bar. A section's one note stands in the section's row. The notes of a `vert` task, and
+  several notes of a section, are always marks.
+- **A note above a `click`** is about the first task it names. A note about a section without a task, or a `click` on no task,
+  stands under the picture.
+- **The line of `@asof` says "As of" and its date**, and is drawn with `todayMarker off` too. The clock grows to hold that day
+  and every plan.
+- **In compact mode** the owner, the percentage and the difference follow the name beside the bar, and every note is a mark.
+- **Values move before they cover a line.** They stand at the right of the bar, at its left, or under it, and only when a line
+  crosses each of these does a background under the text interrupt the line.
 
 The chart reads `useWidth`, `useMaxWidth`, `axisFormat`, `tickInterval`, `topAxis` and `displayMode` of the `gantt` config.
 `topAxis` repeats the clock under the rows, because the clock is always at the top. The sizes and the paddings are the
