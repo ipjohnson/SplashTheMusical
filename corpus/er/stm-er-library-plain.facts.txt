@@ -1,0 +1,109 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dcac4d87c940ffa3
+accept	yes
+attribute	BOOK	string	earlier_isbn	FK
+attribute	BOOK	string	isbn	PK
+attribute	BOOK	string	shelf_group
+attribute	BOOK	string	title
+attribute	BRANCH	int	id	PK
+attribute	BRANCH	string	town
+attribute	CARD	int	reader_id	FK
+attribute	CARD	string	number	PK
+attribute	CARD	string	state
+attribute	COPY	int	branch_id	FK
+attribute	COPY	int	id	PK
+attribute	COPY	string	book_isbn	FK
+attribute	COPY	string	condition
+attribute	FINE	int	amount
+attribute	FINE	int	loan_id	FK,PK
+attribute	LOAN	date	back_on
+attribute	LOAN	date	due_on
+attribute	LOAN	int	copy_id	FK
+attribute	LOAN	int	id	PK
+attribute	LOAN	string	card_number	FK	who has it
+attribute	READER	date	born
+attribute	READER	int	id	PK
+attribute	READER	string	email	UK
+attribute	READER	string	name
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	BOOK	BOOK
+entity	BRANCH	BRANCH
+entity	CARD	CARD
+entity	COPY	COPY
+entity	FINE	FINE
+entity	LOAN	LOAN
+entity	READER	READER
+label	BOOK
+label	BRANCH
+label	CARD
+label	COPY
+label	FINE
+label	LOAN
+label	READER
+label	amount
+label	back_on
+label	book_isbn
+label	born
+label	branch_id
+label	card_number
+label	condition
+label	copy_id
+label	date
+label	date
+label	date
+label	due_on
+label	earlier_isbn
+label	email
+label	goes out in
+label	holds
+label	id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	is a new edition of
+label	is on the shelf as
+label	is shown for
+label	isbn
+label	keeps
+label	loan_id
+label	may end in
+label	name
+label	number
+label	reader_id
+label	shelf_group
+label	state
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	title
+label	town
+label	who has it
+relation	BOOK	BOOK	zero-or-one	zero-or-more	non-identifying	is a new edition of
+relation	BOOK	COPY	one	one-or-more	identifying	is on the shelf as
+relation	BRANCH	COPY	one	zero-or-more	identifying	keeps
+relation	CARD	LOAN	one	zero-or-more	identifying	is shown for
+relation	COPY	LOAN	one	zero-or-more	identifying	goes out in
+relation	LOAN	FINE	one	zero-or-one	identifying	may end in
+relation	READER	CARD	one	zero-or-more	identifying	holds
+type	er

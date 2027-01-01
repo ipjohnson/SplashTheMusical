@@ -1,3 +1,4 @@
+using System.Text.Json;
 using SplashTheMusical.Benchmarks;
 using SplashTheMusical.IconPacks;
 using SplashTheMusical.Icons;
@@ -17,7 +18,8 @@ public class WebViewerSvgsTests
 	/// <summary>
 	/// The folder that holds <c>cases.txt</c>, a line of the renderer, a tab and the source's path in the repository for
 	/// each diagram, as <c>viewers/web/sample/cases.mjs</c> writes it. A line of a level a case drills to goes on with a
-	/// tab, the level's trail, a tab and the name of its SVG. <see cref="WritesTheSvgsWhenAsked"/> writes
+	/// tab, the level's trail, a tab and the name of its SVG, and for a data document with a list of open rows, a tab and
+	/// the list as JSON. <see cref="WritesTheSvgsWhenAsked"/> writes
 	/// <c>dotnet/&lt;name&gt;.svg</c> beside it for each diagram that draws, where the name is the path when the line
 	/// gives none, and <c>dotnet/&lt;name&gt;.error</c> with the first problem for each that does not.
 	/// </summary>
@@ -64,7 +66,12 @@ public class WebViewerSvgsTests
 				"schemas" => SchemasRenderer,
 				var other => throw new FormatException($"There is no renderer {other}."),
 			};
-			var request = new ViewerRequest { Collapsible = columns[0] == "collapsible", Focus = columns.Length > 3 ? columns[2] : null };
+			var request = new ViewerRequest
+			{
+				Collapsible = columns[0] == "collapsible",
+				Focus = columns.Length > 3 ? columns[2] : null,
+				OpenRows = columns.Length > 4 ? OpenRows(columns[4]) : null,
+			};
 			var source = columns[1];
 			var target = Path.Combine(path, "dotnet", columns.Length > 3 ? columns[3] : source);
 			Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -104,6 +111,27 @@ public class WebViewerSvgsTests
 
 		svg.Should().BeNull();
 		error.Should().Contain("Expecting an id");
+	}
+
+	[VerifyTest]
+	public void TheListOfOpenRowsOfALineDrawsThoseRows()
+	{
+		var source = File.ReadAllText(Path.Combine(Repository.Root(), "corpus/data/json-shop.data"));
+
+		var (closed, _) = Draw(DefaultRenderer, source, new ViewerRequest { OpenRows = OpenRows("[]") });
+		var (open, _) = Draw(DefaultRenderer, source, new ViewerRequest { OpenRows = OpenRows("[\"till\"]") });
+
+		NotNull(closed);
+		NotNull(open);
+		closed.Should().NotContain(">clerk<");
+		open.Should().Contain(">clerk<");
+		open.Should().NotContain(">street<");
+	}
+
+	private static List<string> OpenRows(string json)
+	{
+		using var list = JsonDocument.Parse(json);
+		return [.. list.RootElement.EnumerateArray().Select(row => NotNull(row.GetString()))];
 	}
 
 	/// <summary>The SVG of a source, or null and the first problem, as <c>renderForViewer</c> of viewers/web gives them.</summary>

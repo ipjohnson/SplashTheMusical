@@ -13,8 +13,8 @@ public class SharedAnnotationTests
 {
 	private const string FlowchartWords = "Its words are @view, @title, @subtitle, @source, @leftout, @look and @note.";
 
-	// The parsers of the gantt chart, the ER diagram and the figure read their own, and the others are STM's own types, which take none.
-	private static readonly string[] WithoutSharedWords = ["gantt", "er", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
+	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart and the figure read their own, and the others are STM's own types, which take none.
+	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
 
 	[VerifyTest]
 	public void EveryCoreModuleHasSharedWordsOrIsNamedHere() =>
@@ -101,8 +101,8 @@ public class SharedAnnotationTests
 	[Row("%% @look @title T\nflowchart TD\nA --> B\n", "1:4: warning: '@look' takes the name of a look, and none is given.")]
 	[Row("%% @title One\nflowchart TD\nA --> B\n%% @title Two\n", "1:4: warning: '@title' is given again on line 4, and the last one counts.")]
 	[Row("%% @title a %%{ }\nflowchart TD\nA --> B\n", "1:11: warning: '@title' holds '%%{', which starts a directive, so a write leaves it out.")]
-	[Row("sequenceDiagram\n%% @took 24 ms\nA->>B: hi\n", "2:4: warning: A sequence diagram does not keep '@took' above a statement yet, so a write leaves it out.")]
-	[Row("%% @took 24 ms\nsequenceDiagram\nA->>B: hi\n", "1:4: warning: '@took' stands above a statement, not above the keyword line.")]
+	[Row("journey\n%% @fix Ask less\nA: 1: B\n", "2:4: warning: A user journey does not keep '@fix' above a statement yet, so a write leaves it out.")]
+	[Row("%% @fix Ask less\njourney\nA: 1: B\n", "1:4: warning: '@fix' stands above a statement, not above the keyword line.")]
 	public void AProblemIsAWarningAndTheDiagramDraws(string source, string warning)
 	{
 		var (_, warnings) = Parse(source);
@@ -114,7 +114,6 @@ public class SharedAnnotationTests
 
 	/// <summary>The types with words of their own in <c>docs/enhanced-diagrams.md</c>, and those words.</summary>
 	[VerifyTest]
-	[Row("sequence", "about phase took wait fail retry ok")]
 	[Row("er", "about rows mark values group")]
 	[Row("xychart", "target event callout")]
 	[Row("journey", "quote fix lane")]
@@ -136,10 +135,10 @@ public class SharedAnnotationTests
 	[VerifyTest]
 	public void AWriteKeepsAWordOfTheTypeThatIsAboutTheWholeDiagram()
 	{
-		var (document, warnings) = Parse("xychart\n  %% @target 500: Under half a second\n  line [1, 2]\n");
+		var (document, warnings) = Parse("treemap\n%% @view bars\n\"Shop\"\n    \"Books\": 10\n");
 
 		warnings.Should().BeEmpty();
-		Mermaid.Default.Write(document).Should().StartWith("%% @target 500: Under half a second\nxychart");
+		Mermaid.Default.Write(document).Should().StartWith("%% @view bars\ntreemap");
 	}
 
 	[VerifyTest]

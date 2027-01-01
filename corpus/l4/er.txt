@@ -453,3 +453,8 @@ er/parser-subgraph-015	fail
 er/parser-subgraph-016	fail
 er/parser-subgraph-017	fail
 er/parser-subgraph-018	fail
+er/stm-er-bakery-dark	fail
+er/stm-er-garden-some	fail
+er/stm-er-library-plain	fail
+er/stm-er-library	fail
+er/stm-er-museum-long	fail

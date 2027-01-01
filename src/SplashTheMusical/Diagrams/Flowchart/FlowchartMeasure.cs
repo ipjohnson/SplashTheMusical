@@ -144,6 +144,12 @@ internal sealed class FlowchartMeasure
 	public Er.ErBoxSettings? ErBox { get; init; }
 
 	/// <summary>
+	/// Whether a node with a <see cref="FlowNode.Geometry"/> and an edge with a <see cref="FlowEdge.LabelBox"/> keep them, as
+	/// those of a diagram that STM draws in a layout of its own do.
+	/// </summary>
+	public bool KeepsSizes { get; init; }
+
+	/// <summary>
 	/// The roughjs state the shapes, clusters and edges of a diagram in the <c>handDrawn</c> look are drawn with, or
 	/// <c>null</c> when they are written as plain elements, as in any other look and in the types that do not set it.
 	/// </summary>
@@ -163,6 +169,11 @@ internal sealed class FlowchartMeasure
 	/// <param name="draw">The drawing function of a shape the library does not hold, such as block's <c>composite</c>.</param>
 	public void Node(FlowNode node, string direction, double? width = null, double? height = null, Func<ShapeNode, ShapeGeometry>? draw = null)
 	{
+		if (KeepsSizes && node.Geometry is not null)
+		{
+			return;
+		}
+
 		if (node.Shape == "labelRect")
 		{
 			var dummy = new ShapeElement { Kind = ShapeElementKind.Rect, Width = DummySize, Height = DummySize };
@@ -329,6 +340,12 @@ internal sealed class FlowchartMeasure
 	/// <summary>Sizes the edge's label, which dagre makes room for. An SVG label has a background 2 wider on each side.</summary>
 	public void Edge(FlowEdge edge)
 	{
+		if (KeepsSizes && edge.LabelBox is { } given)
+		{
+			(edge.Width, edge.Height) = (given.Width, given.Height);
+			return;
+		}
+
 		var font = Font;
 		if (EdgeLabelFontSize is { } size)
 		{

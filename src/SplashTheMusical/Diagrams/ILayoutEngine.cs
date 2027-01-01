@@ -68,6 +68,37 @@ public sealed class LayoutGraph
 	public double Height { get; set; }
 }
 
+/// <summary>
+/// The ends of edges that a diagram has <see cref="DreadLayoutEngine"/> hold at a place of their node, and the room it
+/// keeps beside a node for them. Each is by the index of the node or the edge in the <see cref="LayoutGraph"/>.
+/// "Across" is across the flow around the node: to the right where ranks follow each other down or up, and down where
+/// they follow each other to a side.
+/// </summary>
+internal sealed class LayoutPorts
+{
+	public LayoutPorts(int nodes, int edges)
+	{
+		RoomBefore = new double[nodes];
+		RoomAfter = new double[nodes];
+		SourceAt = new double[edges];
+		TargetAt = new double[edges];
+		Array.Fill(SourceAt, double.NaN);
+		Array.Fill(TargetAt, double.NaN);
+	}
+
+	/// <summary>The room kept clear at the left of each node, or above it where the flow is to a side.</summary>
+	public double[] RoomBefore { get; }
+
+	/// <summary>The room kept clear at the right of each node, or below it.</summary>
+	public double[] RoomAfter { get; }
+
+	/// <summary>How far across from its source's middle each edge starts, or NaN for a place the engine chooses. It may lie in the room beside the node.</summary>
+	public double[] SourceAt { get; }
+
+	/// <summary>How far across from its target's middle each edge ends, or NaN.</summary>
+	public double[] TargetAt { get; }
+}
+
 /// <summary>A node of a <see cref="LayoutGraph"/>. The engine sets <see cref="X"/> and <see cref="Y"/>, the node's centre.</summary>
 public sealed class LayoutNode
 {

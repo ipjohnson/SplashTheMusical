@@ -3,13 +3,12 @@
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
-drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
-comments and its animations, and which every look but `mermaid` draws.
-[The sequence diagram](#the-sequence-diagrams-layout) and [the XY chart](#the-xy-charts-layout) have one too, which no look
-turns on yet.
-A gantt chart and an ER diagram take all of their words, and every other type the words of the whole diagram, as
-[What is read now](#what-is-read-now) says. An ER diagram's are not drawn yet. This document also says when to write a
-Mermaid type and when to write a [figure](figure.md), and it gives the words the two share.
+drawing. [The gantt chart](#the-gantt-charts-layout) and [the sequence diagram](#the-sequence-diagrams-layout) have an
+enhanced layout, which draws a source's own statements, its comments and its animations, and which every look but
+`mermaid` draws.
+The section of each other type's layout says what it draws and whether a look turns it on, and
+[What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
+and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
@@ -215,15 +214,16 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 **A note's heading.** What stands before the first colon of a note is its heading, as in the note above. A note with no
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
-**A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. That is the
-gantt chart and the ER diagram now. The sequence diagram, the XY chart, the user journey and the git graph take it once
+**A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
+gantt chart, the sequence diagram, the ER diagram and the XY chart now. The user journey and the git graph take it once
 their parsers read annotations. In every other type such a note gets a warning, and a write leaves it out, as
 [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-A type reads the annotations above its statements once its parser does, which is the gantt chart's and the ER diagram's so
-far. For every other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
+A type reads the annotations above its statements once its parser does, which the gantt chart's, the sequence diagram's,
+the ER diagram's and the XY chart's do so far. For every other Mermaid type
+`src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
 |---|---|---|
@@ -321,9 +321,14 @@ sequenceDiagram
 ```
 
 - **A phase's total time** is drawn when every message of the phase has a `@took` and none of them stands in a `par`
-  block. In any other case a sum would be wrong, so none is drawn.
-- **A phase starts outside every block.** A `@phase` inside a `loop` or an `alt` is a warning.
-- **`@retry` may stand with `@fail` or `@ok`.** `@fail` and `@ok` do not stand together.
+  block, or in an `else` or an `option` branch. In any other case a sum would be wrong, so none is drawn.
+- **A phase starts outside every block.** A `@phase` inside a `loop` or an `alt` would cut it, so it is a warning that names
+  the block, and the phase is not drawn.
+- **`@retry` may stand with `@fail` or `@ok`.** `@fail` and `@ok` do not stand together. A message with both gets a warning,
+  and the last one counts.
+- **A time is a number, one unit and nothing else**, such as `1.5 s`. An hour and 12 minutes are `72 min`.
+- **A `@note` stands above any statement** but an `autonumber`, and above an `else`, an `and` or an `option` too. An annotation
+  above an `end` has no statement, so it gets a warning.
 
 ### ER diagram
 
@@ -380,13 +385,16 @@ by its name, so it needs no words. The words are the same as a figure's `mark` l
 relationship names counts, and a `subgraph` is none. A `@note` may stand above a table, a column, a relationship, a
 `subgraph`, a `direction`, a `classDef`, a `class` or a `style`.
 
+[The ER diagram's layout](#the-er-diagrams-layout) says how each word is drawn. `@group` is read and written back, and
+not drawn yet.
+
 ### XY chart
 
 | Word | Belongs to | Value | It says |
 |---|---|---|---|
 | `@target` | The whole chart | A number of the value axis, a colon and a text | The value to reach or to stay under |
 | `@event` | The whole chart | A category or a number of the other axis, a colon and a text | Something happened here |
-| `@callout` | The `line` or `bar` under it | `max`, `min`, `first`, `last` or a category, with a colon and a text or without | This value matters. It is drawn with its number, and with the text when there is one |
+| `@callout` | The `line` or `bar` under it | `max`, `min`, `first`, `last`, or a category or a number of the other axis, with a colon and a text or without | This value matters. It is drawn with its number, and with the text when there is one |
 
 ```mermaid
 %% @subtitle The fraud check slowed the checkout, and a queue brought it back under its target.
@@ -403,6 +411,17 @@ xychart-beta
 ```
 
 Each may be given several times. A category that holds a comma or a colon is quoted, as in the chart itself.
+
+- **The value axis is the `y-axis`, and the other one the `x-axis`**, in a horizontal chart too.
+- **A number is written as in the chart**, without an exponent or a unit. A target may lie outside the axis's range.
+- **A category has the chart's own text.** mermaid.js reads `[Week 1, Week 2]` as `Week1` and `Week2`, and a comment may
+  name either form. A category named `max`, `min`, `first` or `last` is quoted in a `@callout`.
+- **An x axis that the source does not give counts the values** from 1, so `%% @event 4: The sale starts` stands at the
+  fourth value.
+- **On an x axis with a range**, an event may stand at any number of it. A callout names the place of a value: the values
+  stand at even steps from the start of the range to its end.
+- **A place that the axis does not have is a warning**, and so is a callout where its line or bar has no value. The axis is
+  the one the chart ends up with, so the comments may stand above it.
 
 ### User journey
 
@@ -565,7 +584,8 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
 - **`LookOptions.EnhancedTypes`** holds the diagram types that draw in the enhanced layout. It is empty in
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
   those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
-  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt` so far.
+  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt` and
+  `sequence` so far.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
   well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
   kept.
@@ -666,7 +686,7 @@ A chart plays every animation that mermaid.js's layout plays, as
 - **An effect stands on the task's bar**: a mark's ring, a badge, a raise and a sweep's growth. A callout starts after the
   texts beside the bar, and a close focus and a group hold the name too.
 - **The texts, the plan and the lines to the task fade with the bar and stand still**, because a name far from its bar would
-  move away if the bar's raise scaled it. They are in the follower that `GanttAnimation.TextsId` names.
+  move away if the bar's raise scaled it. They are in the follower that `AnimationFollowers.TextsId` names.
 - **A section is its title, and a `vert` task its text.** A section's notes and the line of a `vert` are their followers.
 
 The chart reads `useWidth`, `useMaxWidth`, `axisFormat`, `tickInterval`, `topAxis` and `displayMode` of the `gantt` config.
@@ -676,15 +696,16 @@ layout's own, so the other keys, such as `barHeight` and `leftPadding`, change n
 ### The sequence diagram's layout
 
 `SequenceEnhancedLayoutStep` and `SequenceEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Sequence` draw it from the
-same `SequenceDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `sequence`.
-The words of [the comments](#sequence-diagram) and the animations are not drawn in it yet. The title and the frame's words are.
+same `SequenceDb` as mermaid.js's drawing. It draws the words of [the comments](#sequence-diagram) and of the frame. A
+ZenUML diagram has a layout of its own, which no look changes.
 
 - **`SequenceColumns` places the lifelines.** A gap is as wide as the cards and the texts in it need. What stands over
   several gaps widens them evenly, and only by what they lack. So one long text widens one column and not all of them.
 - **A participant is a card with its name.** An `actor` and each other type has its sign and its word, such as "Database".
   The names of its links stand on the card. They cannot be clicked, because STM writes no link into an SVG.
 - **The cards are repeated under the rows** when those are taller than 620, unless `mirrorActors` is `false`.
-- **A `box` is a tint of its colour** behind its participants, with its text over them. A box without a colour is grey.
+- **A `box` is a tint of its colour** behind its participants, with its text over them. A pale colour stays as it is, and a
+  strong one is mixed with the background. A box without a colour is grey.
 - **A message's text stands over its line.** When the line passes other lifelines, the text stands in the gap nearest to the
   line's middle that is wide enough. When none is, it stands across the lifelines, which it interrupts. It never stands on
   an activation.
@@ -711,6 +732,39 @@ The words of [the comments](#sequence-diagram) and the animations are not drawn 
   around it. Without a colour, or with one that could not be told from what is around it, the area is a little darker than
   that, or lighter in a dark theme.
 
+The comments add to it, in `SequenceDetails` and `SequenceEnhancedSides`:
+
+- **A phase is a band behind its rows**, with its name and its total at the left. The band of a phase runs from its first row
+  to the next phase, and the rows before the first `@phase` have none.
+- **A total is written with two units at most**, such as "1.11 s" or "2 min 52 s". A phase that holds a `@wait` has the words
+  "without the wait" under its total, because a wait is a text and no number.
+- **The times stand in a column** at the right of the participants, under the word "Time", each beside the last line of its
+  message's text. A time is written as the source writes it.
+- **The longest time is bold with the word "longest"**, and so is the longest phase. Nothing is the longest when no time is
+  shorter, and no phase is while a phase has no total.
+- **`@fail`, `@retry` and `@ok` are a sign before the message's text** and the colour of its line: a cross, a round arrow and a
+  check. With `@retry` and another one the message has both signs, and the line has the other one's colour. The arrow and the
+  dashes stay the source's.
+- **A wait is a hatched stretch on its sender's lifeline**, in a row of its own above the message, with its text beside it.
+- **What a participant is stands on its card**, under its name.
+- **A note stands beside its row**, at the right of the times, in at most 4 lines. A longer one is a numbered mark there, with
+  its text under the picture. A note about a participant or a `box`, or above a statement that draws no row, such as
+  `activate` or `link`, is a numbered mark on the card or beside the title of the `box`. One about nothing that is drawn stands
+  under the picture without a number.
+- **The legend names each sign that the picture has**: failed, tried again, worked and waiting.
+
+A diagram plays every animation that mermaid.js's layout plays, as [animation.md](animation.md#sequence-actions) says.
+`SequenceAnimation` gives the places, the colours and the lines:
+
+- **A dot, a drawn line and a stream run along the message's own line**, from the sender to the head at the receiver, and
+  around the loop of a message to its own sender. They take the line's colour.
+- **A mark's ring, a badge and a raise stand on the participant's card.** A callout of a message starts after the texts at
+  the right of its row, so its leader crosses none of them.
+- **The time, the note, the wait and the mark of a message fade with it and stand still**, and so do a participant's marks.
+  They are in the follower that `AnimationFollowers.TextsId` names.
+- **An activation that the source does not end comes with the message before it**, because no target names it.
+- **The phases, the frames of the blocks and the boxes are always shown.**
+
 The diagram reads `mirrorActors`, `hideUnusedParticipants`, `showSequenceNumbers`, `messageAlign`, `noteAlign` and
 `useMaxWidth` of the `sequence` config. The sizes, the margins and the fonts of messages, notes and actors are the layout's
 own, so the other keys, such as `actorMargin` and `messageFontSize`, change nothing.
@@ -718,6 +772,81 @@ own, so the other keys, such as `actorMargin` and `messageFontSize`, change noth
 `SequencePicture` in the tests reads the texts, the boxes and the lines from an SVG. `SequenceEnhancedTests` of the
 conformance project fails when a text of a corpus case is over a line, a card or another text, when two frames touch, and when
 a message or a note is not in the blocks and the branch that hold it in the source.
+
+### The ER diagram's layout
+
+`ErEnhancedLayoutStep`, `ErPlacement` and `ErEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Er` draw it from the same
+`ErDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `er`. It draws the words of
+[the comments](#er-diagram), apart from `@group`, and of the frame. The animations are not drawn in it yet. The tables of a
+[SQL file](sql.md) follow the option of `er`.
+
+- **A table is a card.** Its name or its alias stands in a head, and each column has a row with its keys, its name, its type
+  and its comment. A part that no column of the table has takes no room. A table without columns is its head alone.
+- **A key has a sign and its letters**: a key for `PK`, an arrow for `FK` and a diamond for `UK`. The name of a primary key
+  column is bold. The legend says the words.
+- **A line ends at the row of a foreign key** where `ErForeignKeys` finds the one column that the relationship is about, and
+  else at the card. It never ends at the row of another column. The end at the other table is at its card, because the
+  source does not say which column a foreign key refers to.
+- **The line comes in from a side** to reach its row. In a diagram that flows down or up it runs beside the card to the row,
+  in a lane of its own, and the cards keep that room clear.
+- **A cardinality is the sign of crow's foot notation** at its end of the line, outside the card. The legend gives each that
+  the picture has its words, such as "Zero or more". A non-identifying relationship is dashed.
+- **Lines that end at one row stand apart**, and so do the lines at one side of a card. A card grows when its ends need more
+  room than it has.
+- **A relationship of a table with itself** is a loop beside the card, with its label at the loop. It goes to the row of the
+  foreign key, such as `manager_employee_id`, where there is one.
+- **A name wraps** at 220 and a comment too, and a column's name and type at 180. One long word takes up to 360 in a head and
+  300 in a row before it is broken. The label of a line wraps at 160.
+- **A `subgraph` is an area with its title** around its tables, and a line may end at it. The title stands where no line comes
+  through. Where there is no such place, a box under the title interrupts the line.
+- **`classDef`, `class` and `style`** colour the card's head, its outline and its texts. The rows keep the theme's colour. A
+  text colour that could not be read on what is under it is replaced by one that can.
+
+The comments add to it, in `ErDetails` and `ErEnhancedTexts`:
+
+- **What a table holds stands in its head**, under its name. It wraps at the card's width, or at 220 in a narrower card. One of
+  more than four lines gets up to 320.
+- **The number of rows stands at the right of the name**, as written and with the word, such as "8.4M rows" or "1 row".
+- **The names of all tables stand at the left** once one table has a sentence, a number of rows or a mark, or a card has a number
+  in its head. Else they stand in the middle of their heads.
+- **A mark is its name in a pill**, beside the table's name where there is room and else under it, and in a column's row after the
+  type. The pills of a table's columns stand under each other.
+- **The legend has each mark of the picture that the source gives words.** One without words is not in it.
+- **The values of a column stand in its row** with a dot between two, as "placed · paid · sent". A line ends after a dot and
+  not in a value.
+- **A note of up to three lines stands on the card**: a table's under its rows, and a column's in its row under the comment and the
+  values. A longer one is a numbered mark after the pills, with its text under the picture.
+- **A note about a relationship or a `subgraph` is a numbered mark** after the label or the title. A note above the `direction` of a
+  `subgraph` is about that `subgraph`, and one above a `class` or a `style` about the first table or `subgraph` it names. One
+  about nothing that is drawn, such as a `classDef`, stands under the picture without a number.
+- **A table that two statements give** has the last sentence and the last number of rows, and the marks and the notes of both.
+
+A foreign key belongs to a relationship when its column has the key `FK` and its name says the other table:
+
+| The column | The table | Why |
+|---|---|---|
+| `customer_id`, `customerId`, `fk_customer`, `customer` | `CUSTOMER` | The table's name, with or without a word for a key |
+| `sku` | A table whose primary key is `sku` | The primary key's name, unless it is one many tables have, such as `id` |
+| `billing_address_id` | `ADDRESS` | The table's name after other words. When `BILLING_ADDRESS` is a table too, the column names that one, also in `old_billing_address_id` |
+
+Case, separators and a plural do not count.
+
+The column must be able to hold the relationship. So it is in the table at the end with many rows, or in either table of a
+relationship of one to one. A relationship of many to many has no column, and its line ends at the cards.
+
+When two columns fit, the label picks one only if it is the column's name or the words before the table's, such as
+`billing`. A label that is a column's whole name picks it in every case. When two columns or two relationships are left,
+none is picked, and the lines end at the cards. Two tables with the primary key `sku` are such a case for a column `sku`.
+
+The engine is `layout: dread` where neither the diagram nor the host sets `layout`. `LayoutPorts` tells it where each end is
+held and how much room to keep beside a card. Another engine places the cards with that room around them, and `ErPlacement`
+takes each line from there to its row. The diagram reads `nodeSpacing`, `rankSpacing` and `useMaxWidth` of the `er`
+config. The sizes, the paddings and the fonts are the layout's own, so the other keys, such as `entityPadding`,
+change nothing.
+
+`ErPicture` in the tests reads the cards, the rows, the lines and the texts from an SVG. `ErEnhancedTests` of the conformance
+project fails when a corpus case has a text or a mark over a line, a card, a sign or another text, a text past its head or row, a line through a card, a line that
+does not end at the row of its foreign key, or a line that ends at the row of any other column.
 
 ### The XY chart's layout
 

@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ef61a20d5dedbec7
+box	entity	HANDLING	1004.484	111.5	275.016	198.75
+box	entity	KEEPER	561.531	250.75	162.953	119.25
+box	entity	OBJECT	12	12	712.484	198.75
+box	relation	KEEPER --> HANDLING	724.484	240.667	280	69.708
+box	relation	OBJECT --> HANDLING	724.484	111.375	280	69.708
+box	relation-label	KEEPER --> HANDLING	764.484	288.875	200	42
+box	relation-label	OBJECT --> HANDLING	787.828	100.375	153.313	21
+canvas	4	4	1283.5	374
+font	Liberation Sans	844

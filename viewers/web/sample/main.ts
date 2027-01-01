@@ -10,7 +10,7 @@ import sampleIcons from './icons.json';
 
 interface SampleCase {
 	id: string;
-	group: 'editor' | 'animation' | 'mockup' | 'icons' | 'collapse' | 'level' | 'corpus';
+	group: 'editor' | 'animation' | 'mockup' | 'icons' | 'collapse' | 'level' | 'outline' | 'corpus';
 	renderer: 'default' | 'added' | 'loaded' | 'url' | 'worker' | 'bundled' | 'schemas';
 	path: string;
 	source: string;

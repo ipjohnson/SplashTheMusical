@@ -593,3 +593,9 @@ sequence/parser-sequencediagram-126	pass
 sequence/parser-sequencediagram-127	pass
 sequence/parser-sequencediagram-128	pass
 sequence/parser-sequencediagram-129	pass
+sequence/stm-sequence-declined-card-plain	pass
+sequence/stm-sequence-declined-card	pass
+sequence/stm-sequence-garden-some	pass
+sequence/stm-sequence-library-long	pass
+sequence/stm-sequence-museum-dark	pass
+sequence/stm-sequence-parcel-blocks	pass

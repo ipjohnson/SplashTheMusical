@@ -1,0 +1,66 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d56b182dab02458d
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	night	root
+option	node	night		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	night		nodeSize.minimum	(79.140625, 0)
+option	node	night		spacing.baseValue	24
+option	node	night		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	night		elk.spacing.edgeEdge	20
+option	node	night		spacing.nodeNode	50
+option	node	night		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	night		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	night		elk.layered.mergeEdges	false
+option	node	night		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	night		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	night		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	night		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	night		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	night		elk.hierarchyHandling	INCLUDE_CHILDREN
+label	node	night	0	Night shift	71.140625	22
+node	entity-RECIPE-0	night	193.296875	171
+node	entity-BATCH-1	night	178.1875	171
+option	node	entity-BATCH-1		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	entity-SALE-2	root	253.890625	213.75
+option	node	entity-SALE-2		elk.hierarchyHandling	INCLUDE_CHILDREN
+edge	id_entity-SALE-2_entity-BATCH-1_0	root	entity-SALE-2	entity-BATCH-1
+label	edge	id_entity-SALE-2_entity-BATCH-1_0	0	is taken from	80.140625	21
+option	edge-label	id_entity-SALE-2_entity-BATCH-1_0	0	edgeLabels.inline	true
+option	edge-label	id_entity-SALE-2_entity-BATCH-1_0	0	edgeLabels.placement	CENTER
+edge	id_entity-RECIPE-0_entity-BATCH-1_1	root	entity-RECIPE-0	entity-BATCH-1
+label	edge	id_entity-RECIPE-0_entity-BATCH-1_1	0	is baked as	70.828125	21
+option	edge-label	id_entity-RECIPE-0_entity-BATCH-1_1	0	edgeLabels.inline	true
+option	edge-label	id_entity-RECIPE-0_entity-BATCH-1_1	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	380.2421875	870.75
+place	night	root	12	336.75	288.06640625	522
+place-label	node	night	0	108.462890625	5	71.140625	22
+place	entity-RECIPE-0	night	24	51	193.296875	171
+place	entity-BATCH-1	night	85.87890625	327	178.1875	171
+place	entity-SALE-2	root	114.3515625	12	253.890625	213.75
+route	id_entity-SALE-2_entity-BATCH-1_0	root	root
+section	id_entity-SALE-2_entity-BATCH-1_0	id_entity-SALE-2_entity-BATCH-1_0_s0	241.296875,225.75	213.07057291666666,663.75	241.296875,326.75 241.296875,633.75 213.07057291666666,633.75	entity-SALE-2	entity-BATCH-1
+place-label	edge	id_entity-SALE-2_entity-BATCH-1_0	0	200.796875	265.75	80.140625	21
+route	id_entity-RECIPE-0_entity-BATCH-1_1	root	night
+section	id_entity-RECIPE-0_entity-BATCH-1_1	id_entity-RECIPE-0_entity-BATCH-1_1_s0	120.64843749999997,222	148.87473958333334,327	120.64843749999997,297 148.87473958333334,297	entity-RECIPE-0	entity-BATCH-1
+place-label	edge	id_entity-RECIPE-0_entity-BATCH-1_1	0	85.14843749999999	246	70.828125	21

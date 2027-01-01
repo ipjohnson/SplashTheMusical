@@ -36,6 +36,10 @@ describes the controller, the input, the icons and the animation player.
 An OpenAPI spec is drawn one level at a time. A tap on a row drills into its level, and a tap on a crumb, Escape or
 Back goes up. `StmDiagramController.trail` gives the trail of the level drawn, and `setTrail` moves to another.
 
+A JSON, YAML or TOML document is drawn as an outline. A tap on a row with `+` or `–` opens or closes it in place, and a
+tap on a row with `›` makes it the top. `StmDiagramController.openInPlace` and `closeInPlace` do so by the row's trail,
+and `openRows` lists the rows open. Tab goes through the rows of both, and Enter does what a tap does.
+
 ## Avro schemas
 
 An Avro schema is drawn one level at a time too. A `StmDiagram` with no `renderer` does not draw one, so that an app

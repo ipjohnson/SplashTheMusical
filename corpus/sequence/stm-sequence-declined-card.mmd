@@ -1,0 +1,27 @@
+%% @subtitle The shop tries a second card, so the customer never sees the decline.
+%% @source The shop's request log of one order
+%% @leftout The fraud check, which runs before the first card.
+sequenceDiagram
+    title A declined card still ends in a sale
+    participant W as Web page
+    %% @about Takes orders and keeps their state.
+    participant S as Shop
+    %% @about Another company's service.
+    participant B as Bank
+    %% @phase Place the order
+    %% @took 24 ms
+    W->>S: Order the basket
+    %% @phase Charge the card
+    %% @took 31 ms
+    S->>B: Charge the first card
+    %% @took 310 ms @fail
+    %% @note One decline in nine is saved by the second card.
+    B-->>S: Declined
+    %% @retry @took 29 ms
+    %% @wait 2 s, so the bank is not flooded
+    S->>B: Charge the second card
+    %% @took 742 ms @ok
+    B-->>S: Paid
+    %% @phase Answer the customer
+    %% @took 26 ms
+    S-->>W: The order is placed

@@ -1,5 +1,6 @@
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Sequence;
 
@@ -25,6 +26,9 @@ internal sealed class SequenceEnhancedDrawing(FrameLayout frame, SequenceColors 
 	/// <summary>The areas of the source's <c>box</c> groups, behind everything else.</summary>
 	public List<SequencePanel> Panels { get; } = [];
 
+	/// <summary>The bands of the phases, over the groups and behind the blocks.</summary>
+	public List<SequenceBand> Bands { get; } = [];
+
 	/// <summary>The source's blocks, such as <c>loop</c> and <c>rect</c>, each after the one around it.</summary>
 	public List<SequenceFrame> Frames { get; } = [];
 
@@ -37,12 +41,30 @@ internal sealed class SequenceEnhancedDrawing(FrameLayout frame, SequenceColors 
 	/// <summary>The activations, an outer one before the ones in it.</summary>
 	public List<SequenceActiveBar> Bars { get; } = [];
 
+	/// <summary>The hatched stretches of the lifelines on which a sender waits.</summary>
+	public List<SequenceWait> Waits { get; } = [];
+
 	public List<SequenceCard> Cards { get; } = [];
 
 	public List<SequenceRemark> Notes { get; } = [];
 
 	/// <summary>The messages in the source's order.</summary>
 	public List<SequenceArrowRow> Messages { get; } = [];
+
+	/// <summary>The times and the notes at the right of the rows, the head over the times, and the numbered marks.</summary>
+	public List<SequenceSide> Sides { get; } = [];
+}
+
+/// <summary>The texts and the numbered marks that belong together, over everything else.</summary>
+/// <param name="element">The animation id of the follower they are, or <c>null</c> for what no animation names.</param>
+internal sealed class SequenceSide(string? element)
+{
+	public string? Element { get; } = element;
+
+	public List<SequenceLabel> Labels { get; } = [];
+
+	/// <summary>The numbered marks, each by its middle.</summary>
+	public List<(int Number, double X, double Y)> Marks { get; } = [];
 }
 
 /// <summary>What the enhanced layout draws in, each as <c>#rrggbb</c>.</summary>
@@ -87,6 +109,26 @@ internal sealed class SequenceColors
 
 	/// <summary>The sides of a block and of its tabs, and the lines between its branches.</summary>
 	public required string FrameOutline { get; init; }
+
+	/// <summary>A text that matters less than a message's, readable on the same places.</summary>
+	public required string Quiet { get; init; }
+
+	/// <summary>The colour that a phase's band has a little of.</summary>
+	public required string BandTint { get; init; }
+
+	/// <summary>The line and the sign of a message that failed.</summary>
+	public required TonePaint Failed { get; init; }
+
+	/// <summary>The line and the sign of a message that tries again.</summary>
+	public required TonePaint Retried { get; init; }
+
+	/// <summary>The line and the sign of a message that worked.</summary>
+	public required TonePaint Worked { get; init; }
+
+	/// <summary>The stretch of a wait, in the colours of an activation.</summary>
+	public required TonePaint Wait { get; init; }
+
+	public required DiagramTones Tones { get; init; }
 }
 
 /// <summary>What a text of the diagram is, which its class and its font tell.</summary>
@@ -112,6 +154,36 @@ internal enum SequenceLabelKind
 
 	/// <summary>The text of a block or a branch.</summary>
 	BlockTitle,
+
+	/// <summary>What a participant is, on its card.</summary>
+	About,
+
+	/// <summary>The name of a phase.</summary>
+	Phase,
+
+	/// <summary>The total time of a phase.</summary>
+	PhaseTime,
+
+	/// <summary>The total time of the longest phase.</summary>
+	LongestPhaseTime,
+
+	/// <summary>The time of a message.</summary>
+	Time,
+
+	/// <summary>The time of the message that took longest.</summary>
+	LongestTime,
+
+	/// <summary>A word about a time, such as <c>longest</c>, and the head of the times.</summary>
+	TimeWord,
+
+	/// <summary>What a sender waited for.</summary>
+	Wait,
+
+	/// <summary>The heading of an <c>@note</c> beside its row.</summary>
+	RemarkHeading,
+
+	/// <summary>The text of an <c>@note</c> beside its row.</summary>
+	Remark,
 }
 
 /// <summary>A text of one line or more. Each line is centred on its own middle.</summary>
@@ -140,6 +212,25 @@ internal sealed class SequencePanel(SequenceRect box, string fill, SequenceLabel
 	public string Fill { get; } = fill;
 
 	public SequenceLabel? Title { get; } = title;
+}
+
+/// <summary>The band of a phase, with its name and its total time at the left.</summary>
+internal sealed class SequenceBand(SequenceRect box)
+{
+	public SequenceRect Box { get; } = box;
+
+	public List<SequenceLabel> Labels { get; } = [];
+}
+
+/// <summary>The hatched stretch of a wait before a message, with what the sender waits for.</summary>
+/// <param name="element">The animation id of the follower that it is a part of.</param>
+internal sealed class SequenceWait(string element, SequenceRect box, SequenceLabel text)
+{
+	public string Element { get; } = element;
+
+	public SequenceRect Box { get; } = box;
+
+	public SequenceLabel Text { get; } = text;
 }
 
 /// <summary>A block of the source around its messages.</summary>
@@ -195,9 +286,10 @@ internal readonly struct SequenceLifeEnd(string actor, double x, double y)
 }
 
 /// <summary>An activation on its participant's lifeline.</summary>
-internal readonly struct SequenceActiveBar(string actor, SequenceRect box)
+/// <param name="element">Its animation id, or the id of the follower of its message for one that never ends.</param>
+internal readonly struct SequenceActiveBar(string element, SequenceRect box)
 {
-	public string Actor { get; } = actor;
+	public string Element { get; } = element;
 
 	public SequenceRect Box { get; } = box;
 }
@@ -258,4 +350,19 @@ internal sealed class SequenceArrowRow(SequenceDbMessage message, double x1, dou
 	public SequenceLabel? Number { get; set; }
 
 	public SequenceRect NumberBox { get; set; }
+
+	/// <summary>The line's colour.</summary>
+	public required string Color { get; init; }
+
+	/// <summary>All that is drawn of the message, with its wait and what stands at the right of its row.</summary>
+	public ShapeBounds Extent { get; set; }
+
+	/// <summary>The line and the text alone.</summary>
+	public ShapeBounds Body { get; set; }
+
+	/// <summary>The right end of what stands at the right of the row, or <c>null</c> for nothing.</summary>
+	public double? SidesRight { get; set; }
+
+	/// <summary>The signs of how the message went, each by its middle.</summary>
+	public List<(TonePaint Paint, double X, double Y)> Signs { get; } = [];
 }

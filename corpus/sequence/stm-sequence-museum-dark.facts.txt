@@ -1,0 +1,40 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a29d8b53fc0335ba
+accept	yes
+actor	A	Alarm	participant
+actor	C	Camera	participant
+actor	G	Gate	participant
+actor	K	Log	database
+actor	L	Lamps	participant
+actor	W	Watch	actor
+actor-rect	A	actor-bottom
+actor-rect	A	actor-top
+actor-rect	C	actor-bottom
+actor-rect	C	actor-top
+actor-rect	G	actor-bottom
+actor-rect	G	actor-top
+actor-rect	L	actor-bottom
+actor-rect	L	actor-top
+config	look	"neo"
+config	sequence.theme	"dark"
+config	theme	"dark"
+drawn	yes
+message	A	W	dashed	filled	Armed
+message	A	W	dashed	filled	Armed
+message	C	K	solid	filled	Keep the picture
+message	C	W	dashed	filled	Turned
+message	G	W	dashed	filled	Shut
+message	K	W	dashed	filled	Signed
+message	L	K	solid	filled	Write the change
+message	L	W	dashed	filled	All lamps are on
+message	L	W	dashed	filled	One lamp is out
+message	W	A	solid	filled	Arm the first hall again
+message	W	A	solid	filled	Arm the halls
+message	W	C	solid	filled	Turn to the door
+message	W	G	solid	filled	Shut the gate
+message	W	K	solid	filled	Sign the round
+message	W	L	solid	filled	Change the lamp
+message	W	L	solid	filled	Dim the lamps
+preamble-config	theme	"dark"
+type	sequence

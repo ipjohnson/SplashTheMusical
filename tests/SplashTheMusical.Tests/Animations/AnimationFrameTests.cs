@@ -68,7 +68,7 @@ public class AnimationFrameTests
 	[VerifyTest]
 	public void ARunningTravelsDotAndHighlightAreTheFramesOnTheShapesLayer()
 	{
-		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd")).Animation!;
+		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd"), new RenderOptions { Look = "mermaid" }).Animation!;
 
 		// msg:1 runs linearly along M76,117L295,117 from 0s to 1s, as AnimatedSvgTests holds of the frame.
 		var state = animated.StateAt(TimeSpan.FromSeconds(0.25));
@@ -158,7 +158,7 @@ public class AnimationFrameTests
 		shapes.Should().BeGreaterThan(0);
 	}
 
-	// Each element with no children, with the transforms of its groups, in document order.
+	// Each element with no children but an empty group, with the transforms of its groups, in document order.
 	private static List<string> Drawn(string svg)
 	{
 		var drawn = new List<string>();
@@ -174,7 +174,7 @@ public class AnimationFrameTests
 				{
 					Walk(child, own + "|");
 				}
-				else
+				else if (child.Name.LocalName != "g")
 				{
 					drawn.Add(StripNamespace(child) + " @" + transforms);
 				}

@@ -3,20 +3,22 @@ using System.Text;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Parsing;
+using SplashTheMusical.Writing;
 
 namespace SplashTheMusical.Diagrams.XyChart;
 
 /// <summary>
 /// Writes an <see cref="XyChartDocument"/> as <c>xychart.jison</c> reads it: the header with its orientation, the
 /// title and the accessibility text, then one statement per line in order. Every text is quoted, so it keeps its
-/// space, and every number is written without an exponent, which the grammar's numbers do not have.
+/// space, and every number is written without an exponent, which the grammar's numbers do not have. The annotations of a
+/// statement stand above it.
 /// </summary>
 /// <remarks>
 /// A document that no text reads back as itself is refused: an empty text or one with a <c>"</c>, which no quoted text
 /// holds, an axis with neither a title nor data, an x-axis with both categories and a range, a y-axis with categories,
 /// an empty list of categories or values, a number that is not finite, an accessibility text that is empty, not
 /// trimmed, or a description on more than one line with a <c>}</c>, and text that mermaid.js changes before the lexer
-/// reads it.
+/// reads it. So is an annotation that reads back as another one or above another statement.
 /// </remarks>
 internal static class XyChartWriter
 {
@@ -25,6 +27,21 @@ internal static class XyChartWriter
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(output);
 		var start = output.Length;
+		var annotated = Append(document, output);
+		var text = output.ToString(start, output.Length - start);
+		if (annotated)
+		{
+			CheckReadsBack(text);
+		}
+		else
+		{
+			CheckPrepared(text);
+		}
+	}
+
+	/// <summary>Appends the text and returns whether a statement has an annotation.</summary>
+	private static bool Append(XyChartDocument document, StringBuilder output)
+	{
 		output.Append(document.Beta ? "xychart-beta" : "xychart");
 		if (document.Orientation is { } orientation)
 		{
@@ -54,8 +71,15 @@ internal static class XyChartWriter
 			WriteDescription(description, output);
 		}
 
+		var annotated = false;
 		foreach (var statement in document.Statements)
 		{
+			if (statement is not null && statement.Annotations.Count > 0)
+			{
+				annotated = true;
+				AnnotationWriter.Write(output, statement.Annotations, "  ");
+			}
+
 			switch (statement)
 			{
 				case XyChartAxis axis:
@@ -69,7 +93,25 @@ internal static class XyChartWriter
 			}
 		}
 
-		CheckPrepared(output.ToString(start, output.Length - start));
+		return annotated;
+	}
+
+	/// <summary>
+	/// Refuses text that does not read as a chart whose text it is. <see cref="CheckPrepared"/> cannot hold text with
+	/// annotations, because mermaid.js takes comments out before the lexer reads it.
+	/// </summary>
+	private static void CheckReadsBack(string text)
+	{
+		var read = new StringBuilder(text.Length);
+		if (XyChartParser.Parse(text, new DiagramParseContext("xychart", 0, ResourceLimits.Unlimited, [])) is { } document)
+		{
+			_ = Append(document, read);
+		}
+
+		if (read.ToString() != text)
+		{
+			throw new ArgumentException($"The text {text} has a value or an annotation that does not read back as itself.", nameof(text));
+		}
 	}
 
 	private static void WriteDescription(string description, StringBuilder output)

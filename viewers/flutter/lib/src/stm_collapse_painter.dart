@@ -9,6 +9,28 @@ import 'stm_animation_painter.dart';
 /// The easing the web viewer gives each motion of a collapse, `cubic-bezier(0.4, 0, 0.2, 1)`.
 const Curve collapseEasing = Cubic(0.4, 0, 0.2, 1);
 
+/// How far a motion from [begin] to [end] is at the time [t], from 0 to 1, with [collapseEasing].
+double motionProgress(double t, double begin, double end) {
+  if (!(end > begin)) {
+    return t >= end ? 1 : 0;
+  }
+  return collapseEasing.transform(((t - begin) / (end - begin)).clamp(0.0, 1.0));
+}
+
+/// Draws on a layer of the opacity, straight on the canvas at 1 and nothing at 0.
+void withOpacity(Canvas canvas, double opacity, void Function() draw) {
+  if (opacity <= 0) {
+    return;
+  }
+  if (opacity >= 1) {
+    draw();
+    return;
+  }
+  canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
+  draw();
+  canvas.restore();
+}
+
 /// A drawing's parts on layers of their own, decoded once, with the viewBox their pictures start at.
 final class StmCollapseLayers {
   StmCollapseLayers(this.pictures, this.layers, this.parts, this.viewBox);
@@ -64,7 +86,7 @@ final class StmCollapsePainter extends CustomPainter {
           moves[motion.id] = motion;
       }
     }
-    final lines = _progress(t, CollapseTransition.LateBegin, CollapseTransition.Duration);
+    final lines = motionProgress(t, CollapseTransition.LateBegin, CollapseTransition.Duration);
     canvas.drawPicture(after.pictures.base.picture);
     for (var i = 0; i < after.layers.length; i++) {
       final id = after.layers[i].id;
@@ -75,18 +97,18 @@ final class StmCollapsePainter extends CustomPainter {
       } else if (after.parts.containsKey(id)) {
         canvas.drawPicture(picture);
       } else {
-        _withOpacity(canvas, lines, () => canvas.drawPicture(picture));
+        withOpacity(canvas, lines, () => canvas.drawPicture(picture));
       }
     }
     final shiftX = plan.heldTo.x - plan.heldFrom.x;
     final shiftY = plan.heldTo.y - plan.heldFrom.y;
     canvas.save();
     canvas.translate(before.viewBox.x + shiftX - after.viewBox.x, before.viewBox.y + shiftY - after.viewBox.y);
-    final oldLines = 0.6 * (1 - _progress(t, 0, CollapseTransition.EarlyEnd));
+    final oldLines = 0.6 * (1 - motionProgress(t, 0, CollapseTransition.EarlyEnd));
     for (var i = 0; i < before.layers.length; i++) {
       final id = before.layers[i].id;
       if (!before.parts.containsKey(id) && oldLines > 0) {
-        _withOpacity(canvas, oldLines, () => canvas.drawPicture(before.pictures.layers[i].picture));
+        withOpacity(canvas, oldLines, () => canvas.drawPicture(before.pictures.layers[i].picture));
       }
     }
     canvas.restore();
@@ -96,13 +118,13 @@ final class StmCollapsePainter extends CustomPainter {
   }
 
   void _drawMoved(Canvas canvas, int index, CollapseMotion motion, double t) {
-    final e = _progress(t, motion.begin, motion.end);
+    final e = motionProgress(t, motion.begin, motion.end);
     final picture = after.pictures.layers[index].picture;
     final shape = after.pictures.shapes[index];
     final framed = shape != null && after.parts[motion.id]?.isGroup == true;
     switch (motion.kind) {
       case CollapseMotionKind.Appear:
-        _withOpacity(canvas, e, () => canvas.drawPicture(picture));
+        withOpacity(canvas, e, () => canvas.drawPicture(picture));
       case CollapseMotionKind.Move || CollapseMotionKind.Grow when framed:
         final now = _lerp(motion.from, motion.to, e);
         canvas.drawPicture(shape.before.picture);
@@ -130,14 +152,14 @@ final class StmCollapsePainter extends CustomPainter {
   }
 
   void _drawGhost(Canvas canvas, CollapseMotion motion, double t, double shiftX, double shiftY) {
-    final e = _progress(t, motion.begin, motion.end);
+    final e = motionProgress(t, motion.begin, motion.end);
     final opacity = motion.kind == CollapseMotionKind.Leave ? 1 - e : (e < 0.6 ? 1.0 : 1 - (e - 0.6) / 0.4);
     if (opacity <= 0) {
       return;
     }
     final offsetX = before.viewBox.x + shiftX - after.viewBox.x;
     final offsetY = before.viewBox.y + shiftY - after.viewBox.y;
-    _withOpacity(canvas, opacity, () {
+    withOpacity(canvas, opacity, () {
       for (var i = 0; i < before.layers.length; i++) {
         if (before.layers[i].id != motion.id) {
           continue;
@@ -169,26 +191,6 @@ final class StmCollapsePainter extends CustomPainter {
         }
       }
     });
-  }
-
-  static double _progress(double t, double begin, double end) {
-    if (!(end > begin)) {
-      return t >= end ? 1 : 0;
-    }
-    return collapseEasing.transform(((t - begin) / (end - begin)).clamp(0.0, 1.0));
-  }
-
-  static void _withOpacity(Canvas canvas, double opacity, void Function() draw) {
-    if (opacity <= 0) {
-      return;
-    }
-    if (opacity >= 1) {
-      draw();
-      return;
-    }
-    canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
-    draw();
-    canvas.restore();
   }
 
   static ViewerRect _lerp(ViewerRect a, ViewerRect b, double e) => ViewerRect(

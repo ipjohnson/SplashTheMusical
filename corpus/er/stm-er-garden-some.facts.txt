@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a3aaae601765419
+accept	yes
+attribute	BED	int	id	PK
+attribute	BED	string	soil
+attribute	PLANT	int	bed_id	FK
+attribute	PLANT	int	id	PK
+attribute	PLANT	string	stage
+attribute	WATERING	int	bed_id	FK
+attribute	WATERING	int	litres
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	BED	BED
+entity	PLANT	PLANT
+entity	WATERING	WATERING
+label	BED
+label	PLANT
+label	WATERING
+label	bed_id
+label	bed_id
+label	gets
+label	grows
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	litres
+label	soil
+label	stage
+label	string
+label	string
+relation	BED	PLANT	one	zero-or-more	identifying	grows
+relation	BED	WATERING	one	zero-or-more	identifying	gets
+type	er

@@ -41,6 +41,11 @@ export interface StmRenderOptions {
 	levelPage?: number;
 	/** The filter of the level's switch to draw, by its name. Left out, the filter the level shows first. */
 	levelFilter?: string;
+	/**
+	 * The ordered list of the rows open in place in a data document's outline, each by its trail. Left out, the list the
+	 * source's config gives, else the rows that fit. An empty list opens none.
+	 */
+	openRows?: string[];
 }
 
 /** What the page asks the Worker to draw. */
@@ -98,6 +103,46 @@ export interface StmLevelRow {
 	focus: string | null;
 }
 
+/**
+ * What a click on a row of an outline does, as DiagramOutlineMark gives it: nothing, opens the row in place, closes it,
+ * makes its level the top, goes up to the level it refers to, or makes the branch that a … row cuts the top.
+ */
+export type StmOutlineMark = 'none' | 'open' | 'close' | 'top' | 'up' | 'more';
+
+/** A box in the units of the drawing's viewBox, as DiagramBox gives it. */
+export interface StmBox {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+/** One row of an outline, as DiagramOutlineRow gives it. */
+export interface StmOutlineRow {
+	name: string;
+	/** The row's trail from the root. A … row has the trail of the branch it cuts. */
+	trail: string;
+	/** The number of rows open in place above it. */
+	indent: number;
+	mark: StmOutlineMark;
+	/** The id of its part in the SVG. */
+	id: string;
+	box: StmBox;
+	/** The trail of the level a click makes the top, or null for a mark that leaves the top as it is. */
+	focus: string | null;
+}
+
+/** What a level drawn as an outline shows, as DiagramOutline gives it. */
+export interface StmOutline {
+	/** The rows shown, at the indexes of the level's rows. */
+	rows: StmOutlineRow[];
+	/** The list of open rows the drawing was made with, which the openRows option takes. */
+	openRows: string[];
+	head: StmBox;
+	/** The height of the drawing, at most the level's. */
+	height: number;
+}
+
 /** One filter of a level's switch, as DiagramLevelFilter gives it. */
 export interface StmLevelFilter {
 	name: string;
@@ -115,7 +160,7 @@ export interface StmLevel {
 	/** The trail of the level, which the focus option takes. Empty at the top level. */
 	focus: string;
 	crumbs: StmLevelCrumb[];
-	/** Every row of the level, whichever filter and page show it. */
+	/** Every row of the level, whichever filter and page show it. For an outline, the rows it shows. */
 	rows: StmLevelRow[];
 	filters: StmLevelFilter[];
 	/** The index in filters of the filter drawn, or -1 for a level with no switch. */
@@ -124,10 +169,12 @@ export interface StmLevel {
 	page: number;
 	pages: number;
 	rowsPerPage: number;
-	/** The frame's size and the height of its bar of breadcrumbs, the same for every level. */
+	/** The frame's size and the height of its bar of breadcrumbs, the same for every level. An outline's drawing may be lower. */
 	width: number;
 	height: number;
 	barHeight: number;
+	/** The rows, marks and boxes of a data document's outline, and null for a level drawn alone. */
+	outline: StmOutline | null;
 }
 
 /** An icon a drawing named that the Worker's icons lack, split as IconRegistry splits a name. */

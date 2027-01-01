@@ -11,7 +11,7 @@ namespace SplashTheMusical.Diagrams.Sequence;
 /// Writes a <see cref="SequenceDocument"/> as <c>sequenceDiagram.jison</c> reads it: one statement per line, indented
 /// two spaces a level, the statements of a box and of each block inside it, and <c>end</c> after them. Messages are
 /// written as <c>from-&gt;&gt;to: text</c> and notes as <c>Note over a,b: text</c>. A <c>wrap:</c> or <c>nowrap:</c>
-/// goes before the text whose <c>Wrap</c> is set.
+/// goes before the text whose <c>Wrap</c> is set. The annotations of a statement stand above it.
 /// </summary>
 /// <remarks>
 /// The grammar has no quotes, so a value that does not read back as itself is refused: an id the lexer would read as
@@ -49,14 +49,33 @@ internal static class SequenceWriter
 	{
 		foreach (var statement in statements)
 		{
+			if (statement is not null)
+			{
+				WriteAnnotations(statement.Annotations, output, depth, statement is SequenceAutonumber);
+			}
+
 			output.Append(' ', depth * 2);
 			if (inBox && statement is not (SequenceParticipant { Created: false } or SequenceDestroy))
 			{
 				throw new ArgumentException($"A box holds only participants that are not created and destroy statements, not {statement?.GetType().Name}.", nameof(statements));
 			}
 
-			WriteStatement(statement, output, depth);
+			WriteStatement(statement!, output, depth);
 		}
+	}
+
+	/// <param name="ofDiagram">Whether an annotation above the statement is about the whole diagram, so the statement has none.</param>
+	private static void WriteAnnotations(IReadOnlyList<MermaidAnnotation> annotations, StringBuilder output, int depth, bool ofDiagram = false)
+	{
+		for (var i = 0; i < annotations.Count; i++)
+		{
+			if (ofDiagram || SequenceAnnotations.Words.Find(annotations[i].Word) is { OfDiagram: true })
+			{
+				throw new ArgumentException($"The annotation '@{annotations[i].Word}' above a statement would read as one of the whole diagram.", nameof(annotations));
+			}
+		}
+
+		AnnotationWriter.Write(output, annotations, new string(' ', depth * 2));
 	}
 
 	private static void WriteStatement(SequenceStatement statement, StringBuilder output, int depth)
@@ -266,20 +285,22 @@ internal static class SequenceWriter
 		return text;
 	}
 
+	internal static string Keyword(SequenceBlockKind kind) => kind switch
+	{
+		SequenceBlockKind.Loop => "loop",
+		SequenceBlockKind.Rect => "rect",
+		SequenceBlockKind.Opt => "opt",
+		SequenceBlockKind.Alt => "alt",
+		SequenceBlockKind.Par => "par",
+		SequenceBlockKind.ParOver => "par_over",
+		SequenceBlockKind.Critical => "critical",
+		SequenceBlockKind.Break => "break",
+		_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+	};
+
 	private static void WriteBlock(SequenceBlock block, StringBuilder output, int depth)
 	{
-		var keyword = block.Kind switch
-		{
-			SequenceBlockKind.Loop => "loop",
-			SequenceBlockKind.Rect => "rect",
-			SequenceBlockKind.Opt => "opt",
-			SequenceBlockKind.Alt => "alt",
-			SequenceBlockKind.Par => "par",
-			SequenceBlockKind.ParOver => "par_over",
-			SequenceBlockKind.Critical => "critical",
-			SequenceBlockKind.Break => "break",
-			_ => throw new ArgumentOutOfRangeException(nameof(block), block.Kind, null),
-		};
+		var keyword = Keyword(block.Kind);
 		var separator = block.Kind switch
 		{
 			SequenceBlockKind.Alt => "else",
@@ -298,6 +319,7 @@ internal static class SequenceWriter
 		WriteStatements(block.Statements, output, depth + 1, inBox: false);
 		foreach (var section in block.Sections)
 		{
+			WriteAnnotations(section.Annotations, output, depth);
 			output.Append(' ', depth * 2).Append(separator);
 			WriteRestOfLine(section.Text, section.Wrap, output);
 			output.Append('\n');
@@ -461,13 +483,18 @@ internal static class SequenceWriter
 
 	/// <summary>
 	/// Refuses a line that <c>encodeEntities</c>' <c>/style.*:\S*#.*;/</c> or <c>/classDef.*:\S*#.*;/</c> would take
-	/// the last <c>;</c> out of.
+	/// the last <c>;</c> out of. mermaid.js takes the lines of the annotations out before it.
 	/// </summary>
 	private static void CheckSemicolons(string text)
 	{
 		foreach (var range in text.AsSpan().Split('\n'))
 		{
 			var line = text.AsSpan(range);
+			if (line.TrimStart(' ').StartsWith("%%", StringComparison.Ordinal))
+			{
+				continue;
+			}
+
 			if (DropsSemicolon(line, "style") || DropsSemicolon(line, "classDef"))
 			{
 				throw new ArgumentException($"The line {line} would lose a ';' before the lexer reads it.", nameof(text));

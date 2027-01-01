@@ -1,0 +1,40 @@
+%% @title What the museum knows of an object, and of everybody who has touched it since it came to the house
+%% @subtitle An object is never erased. What is wrong about it is written under what was written before, so a visitor of the archive can read what the museum thought in any year.
+%% @mark restricted: Shown to the staff of the collection and to nobody else, because it tells where an object is kept and what it is worth
+%% @mark fragile: Opened with gloves
+erDiagram
+    direction LR
+    %% @about Everything that has a number of its own in the register of the museum, from a coin to the ship in the yard, and also what was lent to the museum and went back to its owner long ago.
+    %% @rows 1,204,388
+    %% @mark fragile, restricted
+    %% @note Objects that came in one box share the number of the box: The register of the first years gave one number to a whole box, and nobody has split these numbers since, because the old books of the archive still name the boxes by them and would lead to nothing.
+    OBJECT["Object of the collection or a loan from another house"] {
+        string register_number PK "as it stands on the label of the object and in the first register"
+        %% @values found in the ground, bought at a sale, given by a person, left in a will, lent by another museum, not known
+        string way_it_came_to_the_museum
+        %% @mark restricted
+        %% @note The value is for the insurance and not a price.
+        int value_for_the_insurance "in whole euros, as the last expert has written it"
+        %% @mark restricted
+        %% @note The place is the last one that was read from the label at a door: An object that is carried through the yard passes no door, so for some hours the place may be the one it left. The night watch writes the true place by hand when a case is moved in the evening.
+        string place
+    }
+    %% @about Each time somebody opened a case, moved an object, cleaned it or only looked at its back.
+    %% @rows 31M
+    HANDLING {
+        int id PK
+        string object_register_number FK
+        int keeper_id FK
+        %% @values moved, cleaned, measured, photographed, repaired, "looked at, and put back"
+        string what_was_done
+    }
+    %% @about A person with a key.
+    %% @note A keeper who leaves the house stays in this table without the name.
+    KEEPER {
+        int id PK
+        %% @mark restricted
+        string name
+    }
+    %% @note Two people are at each handling of a fragile object, and the register has the one who signed.
+    KEEPER ||--o{ HANDLING : "signs with the date and the hour for"
+    OBJECT ||--o{ HANDLING : "is taken out of its case in"

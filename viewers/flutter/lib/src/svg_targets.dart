@@ -7,7 +7,7 @@ import 'package:xml/xml.dart';
 
 /// What [measureSvg] reads from a drawing: its viewBox and the parts of its elements.
 final class SvgMeasure {
-  const SvgMeasure(this.viewBox, this.targets);
+  const SvgMeasure(this.viewBox, this.targets, [this.levelFrame]);
 
   /// The root's viewBox, or its width and height from the origin when it has none.
   final ViewerRect viewBox;
@@ -16,6 +16,67 @@ final class SvgMeasure {
   /// of what it draws in the viewBox's units. An element's id is its `data-id`, the diagram's id such as a node's
   /// name, or else its `id`.
   final List<HitTarget> targets;
+
+  /// The paint of the first level the drawing has, or null for a drawing without one.
+  final StmLevelFrame? levelFrame;
+}
+
+/// The paint of the frame that STM's LevelRenderer draws a level in, each colour as 0xAARRGGBB.
+final class StmLevelFrame {
+  const StmLevelFrame({
+    required this.ground,
+    required this.outline,
+    required this.outlineWidth,
+    required this.radius,
+    required this.text,
+  });
+
+  /// The fill under the whole frame.
+  final int ground;
+
+  /// The colour and the width of the line around it, whose middle is half a unit inside the frame's box.
+  final int outline;
+  final double outlineWidth;
+
+  /// The radius of the corners of that line.
+  final double radius;
+
+  /// The colour of the level's title.
+  final int text;
+
+  /// Reads the frame from the parts LevelRenderer names by their class. Null when one is missing or its colour is not
+  /// written as `#rrggbb`.
+  static StmLevelFrame? of(XmlElement root) {
+    int? ground;
+    int? text;
+    for (final element in root.descendantElements) {
+      switch (element.getAttribute('class')) {
+        case 'stm-level-ground':
+          ground ??= _colour(element.getAttribute('fill'));
+        case 'stm-level-title':
+          text ??= _colour(element.getAttribute('fill'));
+        case 'stm-level-frame':
+          final outline = _colour(element.getAttribute('stroke'));
+          return ground == null || text == null || outline == null
+              ? null
+              : StmLevelFrame(
+                  ground: ground,
+                  outline: outline,
+                  outlineWidth: _number(element.getAttribute('stroke-width')) ?? 1,
+                  radius: _attribute(element, 'rx'),
+                  text: text,
+                );
+      }
+    }
+    return null;
+  }
+
+  static int? _colour(String? text) {
+    final rgb = text != null && text.length == 7 && text.startsWith('#')
+        ? int.tryParse(text.substring(1), radix: 16)
+        : null;
+    return rgb == null ? null : 0xFF000000 | rgb;
+  }
 }
 
 /// Measures the attribute output, SvgOutput.attributes, which neither RenderedSvg nor AnimatedSvg gives the bounds of.
@@ -33,7 +94,7 @@ SvgMeasure measureSvg(String svg, ITextMeasurer measurer) {
       targets.add(HitTarget(part.id, ViewerRect(box.left, box.top, box.right - box.left, box.bottom - box.top)));
     }
   }
-  return SvgMeasure(viewBox, targets);
+  return SvgMeasure(viewBox, targets, StmLevelFrame.of(root));
 }
 
 ViewerRect _viewBox(XmlElement root) {

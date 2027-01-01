@@ -1,0 +1,45 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ef61a20d5dedbec7
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	RIGHT
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	entity-OBJECT-0	root	712.484375	198.75
+node	entity-HANDLING-1	root	275.015625	198.75
+node	entity-KEEPER-2	root	162.953125	119.25
+edge	id_entity-KEEPER-2_entity-HANDLING-1_0	root	entity-KEEPER-2	entity-HANDLING-1
+label	edge	id_entity-KEEPER-2_entity-HANDLING-1_0	0	signs with the date and the hour for	200	42
+option	edge-label	id_entity-KEEPER-2_entity-HANDLING-1_0	0	edgeLabels.inline	true
+option	edge-label	id_entity-KEEPER-2_entity-HANDLING-1_0	0	edgeLabels.placement	CENTER
+edge	id_entity-OBJECT-0_entity-HANDLING-1_1	root	entity-OBJECT-0	entity-HANDLING-1
+label	edge	id_entity-OBJECT-0_entity-HANDLING-1_1	0	is taken out of its case in	153.3125	21
+option	edge-label	id_entity-OBJECT-0_entity-HANDLING-1_1	0	edgeLabels.inline	true
+option	edge-label	id_entity-OBJECT-0_entity-HANDLING-1_1	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	1291.5	382
+place	entity-OBJECT-0	root	12	12	712.484375	198.75
+place	entity-HANDLING-1	root	1004.484375	111.49999999999999	275.015625	198.75
+place	entity-KEEPER-2	root	561.53125	250.75	162.953125	119.25
+route	id_entity-KEEPER-2_entity-HANDLING-1_0	root	root
+section	id_entity-KEEPER-2_entity-HANDLING-1_0	id_entity-KEEPER-2_entity-HANDLING-1_0_s0	724.484375,310.375	1004.484375,240.66666666666666	984.484375,310.375 984.484375,240.66666666666666	entity-KEEPER-2	entity-HANDLING-1
+place-label	edge	id_entity-KEEPER-2_entity-HANDLING-1_0	0	764.484375	288.875	200	42
+route	id_entity-OBJECT-0_entity-HANDLING-1_1	root	root
+section	id_entity-OBJECT-0_entity-HANDLING-1_1	id_entity-OBJECT-0_entity-HANDLING-1_1_s0	724.484375,111.375	1004.484375,181.08333333333334	984.484375,111.375 984.484375,181.08333333333334	entity-OBJECT-0	entity-HANDLING-1
+place-label	edge	id_entity-OBJECT-0_entity-HANDLING-1_1	0	787.828125	100.375	153.3125	21

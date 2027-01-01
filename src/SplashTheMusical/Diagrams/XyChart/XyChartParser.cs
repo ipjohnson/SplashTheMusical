@@ -43,6 +43,7 @@ internal ref struct XyChartParser
 	private readonly XyChartDocument _document;
 	private ResourceGuard _guard;
 	private SourceCursor _cursor;
+	private AnnotationReader _annotations;
 	private int _at;
 	private string? _expected;
 	private int _errorAt;
@@ -54,13 +55,14 @@ internal ref struct XyChartParser
 	private PooledList<XyChartPoint> _points;
 	private PooledChars _scratch;
 
-	private XyChartParser(ReadOnlySpan<char> text, ReadOnlySpan<XyChartToken> tokens, DiagramParseContext context, XyChartDocument document)
+	private XyChartParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<XyChartToken> tokens, DiagramParseContext context, XyChartDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context.Limits);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, XyChartAnnotations.Words);
 	}
 
 	public static XyChartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -73,7 +75,7 @@ internal ref struct XyChartParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			XyChartLexer.Lex(text.AsSpan(), ref tokens);
 			var document = new XyChartDocument();
-			var parser = new XyChartParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new XyChartParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseStart())
@@ -83,6 +85,8 @@ internal ref struct XyChartParser
 				}
 
 				document.Statements.AddRange(parser._statements.AsSpan());
+				parser._annotations.Finish(document);
+				XyChartAnnotations.Check(document, context);
 				return document;
 			}
 			finally
@@ -103,6 +107,7 @@ internal ref struct XyChartParser
 		_texts.Dispose();
 		_points.Dispose();
 		_scratch.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly XyChartToken Current => _tokens[Math.Min(_at, _tokens.Length - 1)];
@@ -121,6 +126,7 @@ internal ref struct XyChartParser
 	/// <summary><c>start</c>: line ends and headers, then the <c>document</c> and <c>$end</c>.</summary>
 	private bool ParseStart()
 	{
+		_annotations.ReadPreamble();
 		while (true)
 		{
 			if (AtEol)
@@ -130,7 +136,11 @@ internal ref struct XyChartParser
 			else if (Peek == Kind.XyChart)
 			{
 				var header = Take();
-				if (!_header)
+				if (_header)
+				{
+					_ = _annotations.Above(header.Start, AnnotationWords.Setting);
+				}
+				else
 				{
 					_header = true;
 					_document.Beta = header.Length == "xychart-beta".Length;
@@ -151,9 +161,15 @@ internal ref struct XyChartParser
 
 		while (Peek != Kind.End)
 		{
+			var above = _annotations.Above(Current.Start, XyChartAnnotations.PlaceOf(Peek));
 			if (!ParseStatement())
 			{
 				return false;
+			}
+
+			if (above.Count > 0)
+			{
+				_statements[_statements.Count - 1].Annotations = above;
 			}
 
 			while (AtEol)

@@ -1,3 +1,4 @@
+using System.Text;
 using CsCheck;
 using SplashTheMusical.Diagrams.XyChart;
 
@@ -6,8 +7,8 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>
 /// Random XY charts in the form <see cref="XyChartParser"/> gives them: both headers and every orientation, the title
 /// and the accessibility text in each form the writer has, x-axes with categories, a range or only a title, y-axes with
-/// a range or only a title, and line and bar plots with and without titles and point labels, in any order. Text is
-/// <see cref="GenText.Label"/> text, with line breaks, entity codes and HTML line breaks.
+/// a range or only a title, and line and bar plots with and without titles and point labels, in any order. Every second chart has
+/// annotations. Text is <see cref="GenText.Label"/> text, with line breaks, entity codes and HTML line breaks.
 /// </summary>
 /// <remarks>
 /// No text holds <c>"</c>, which no quoted text holds, or <c>%</c>, which starts a comment at the start of a line.
@@ -74,5 +75,73 @@ public static class XyChartGenerator
 				AccessibilityTitle = accTitle,
 				AccessibilityDescription = description,
 				Statements = statements,
-			});
+			})
+			.SelectMany(document => Gen.Select(Gen.UInt, GenText.Line, (seed, text) => Annotated(document, seed, text)));
+
+	/// <summary>The chart with annotations the parser refuses none of, on every second seed.</summary>
+	private static XyChartDocument Annotated(XyChartDocument document, uint seed, string text)
+	{
+		if (seed % 2 == 0)
+		{
+			return document;
+		}
+
+		var random = new Random((int)seed);
+		var db = XyChartDb.From(document, null);
+		var ranged = document.Statements.Exists(s => s is XyChartAxis { Axis: XyChartAxisKind.X, Range: not null });
+		var longest = db.Plots.Max(p => p.Data.Count);
+		MermaidAnnotation[] whole =
+		[
+			new("target", $"{Number(random.Next(-2000, 2000) / 8.0)}: {text}"), new("target", $".5: {text}"), new("subtitle", text),
+			new("look", "mermaid"), new("note", text), new("source", text),
+		];
+		document.DiagramAnnotations =
+		[
+			.. Pick(random, whole),
+			.. Pick(random, [.. Enumerable.Range(0, db.XAxis.Categories?.Count ?? longest).SelectMany(i => At("event", i, longest, $": {text}"))]),
+		];
+		var plot = 0;
+		foreach (var statement in document.Statements)
+		{
+			MermaidAnnotation[] above = [new("note", text), new("note", "Ask @ada first")];
+			if (statement is XyChartPlot)
+			{
+				var data = db.Plots[plot++].Data;
+				var values = data.Count(d => d.Value is not null);
+				above =
+				[
+					.. above, new("callout", "max"), new("callout", $"min: {text}"), new("callout", "first"), new("callout", $"last: {text}"),
+					.. At("callout", random.Next(Math.Min(values, db.XAxis.Categories?.Count ?? values)), data.Count, ""),
+				];
+			}
+
+			statement.Annotations = Pick(random, above);
+		}
+
+		return document;
+
+		// The place of a plot's value, or none for a category that no comment can hold.
+		IEnumerable<MermaidAnnotation> At(string word, int index, int count, string rest)
+		{
+			if (db.XAxis.Categories is { } categories)
+			{
+				// A category given twice stands at its first place.
+				return categories[index].Length > 0 && !categories[index].Contains('\n', StringComparison.Ordinal)
+					? [new(word, $"\"{categories[index]}\"{rest}")]
+					: [];
+			}
+
+			var (min, max) = (db.XAxis.Min, db.XAxis.Max);
+			return [new(word, (ranged ? Number(count == 1 || index == 0 ? min : index == count - 1 ? max : min + ((max - min) / (count - 1) * index)) : Number(index + 1)) + rest)];
+		}
+	}
+
+	private static string Number(double value)
+	{
+		var text = new StringBuilder();
+		XyChartWriter.WriteNumber(value, text);
+		return text.ToString();
+	}
+
+	private static MermaidAnnotation[] Pick(Random random, params MermaidAnnotation[] annotations) => [.. annotations.Where(_ => random.Next(3) == 0)];
 }

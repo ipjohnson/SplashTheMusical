@@ -932,7 +932,7 @@ internal ref struct ErLexer
 	private static bool IsWordChar(char c) => char.IsAsciiLetterOrDigit(c) || c == '_';
 
 	/// <summary><c>[^\x00-\x7F]|\w|\-|\*|\.</c>.</summary>
-	private static bool IsUnicodeTextChar(char c) => c >= '\u0080' || IsWordChar(c) || c is '-' or '*' or '.';
+	internal static bool IsUnicodeTextChar(char c) => c >= '\u0080' || IsWordChar(c) || c is '-' or '*' or '.';
 
 	/// <summary><c>[^\x00-\x7F]|\w|\-|\*</c>.</summary>
 	private static bool IsStyleTextChar(char c) => c >= '\u0080' || IsWordChar(c) || c is '-' or '*';

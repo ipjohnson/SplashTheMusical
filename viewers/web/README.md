@@ -199,6 +199,27 @@ diagram.addEventListener('stm-render', () => {
 });
 ```
 
+### Rows that open in place
+
+A JSON, YAML or TOML document after its keyword line is drawn as an outline, in a frame as tall as its rows up to a limit:
+
+```html
+<stm-diagram>
+  json
+  { "name": "Harbour Books", "address": { "street": "12 Harbour Rd", "city": "Lund" }, "tags": ["books", "coffee"] }
+</stm-diagram>
+```
+
+The mark of a row says what a click or Enter on it does. `+` opens the row in place, `–` closes it, and `›` makes its level
+the one drawn, as does the `…` row of a list that is cut. Escape then goes back up to the outline with the same rows open.
+The rows below move over 250 ms, or at once under reduced motion. The camera stays, so the text keeps its size: the first
+fit is of the frame at its most height. Rows are named by their trails, with `>` between keys:
+
+```ts
+diagram.controller.openInPlace('address');
+console.log(diagram.controller.openRows); // the rows open now, in the order they were opened
+```
+
 ## Input
 
 | Input | What it does |
@@ -222,7 +243,7 @@ diagram.addEventListener('stm-render', () => {
 |---|---|
 | `camera` | The `Camera` drawn now: the point `p` of the diagram's `viewBox` is at the pixel `scale · p + (offsetX, offsetY)` of the element's box |
 | `diagramBounds` | The diagram's `viewBox` as a `ViewerRect`, or null before the first drawing |
-| `fit()` | Fits the whole diagram, and fits again on each resize until the camera moves |
+| `fit()` | Fits the whole diagram, a data document's frame at its most height, and fits again on each resize until the camera moves |
 | `actualSize()` | Sets the scale to 1 about the middle of the element |
 | `zoomTo(id)` | Fits the element of the drawing with that SVG `id`, and answers false when there is none |
 | `zoomBy(factor, point?)` | Multiplies the scale about a pixel of the element's box, its middle when no point is given |
@@ -238,9 +259,11 @@ diagram.addEventListener('stm-render', () => {
 | `groups`, `closedGroups` | A collapsible flowchart's subgraphs, and the ids of the closed ones |
 | `toggleGroup(id)`, `openGroup(id)`, `closeGroup(id)` | Open or close a group. `openGroup` also opens the groups that hold it |
 | `openAllGroups()`, `closeAllGroups()` | Open or close every group. After close all, each group opens to the groups inside it |
-| `level`, `trail` | The level drawn of a diagram drawn one level at a time: its `svgId`, `focus`, `crumbs`, `rows`, `filters`, `filter`, `page`, `pages`, `rowsPerPage` and the frame's size, and its trail, empty at the top. Both are null for another diagram |
+| `level`, `trail` | The level drawn of a diagram drawn one level at a time: its `svgId`, `focus`, `crumbs`, `rows`, `filters`, `filter`, `page`, `pages`, `rowsPerPage`, the frame's size and `outline`, a data document's rows with their marks and boxes, and its trail, empty at the top. Both are null for another diagram |
 | `canGoUp`, `hasNextPage`, `hasPreviousPage` | Whether there is a level above, and a page after or before the one drawn |
-| `openRow(index)`, `toCrumb(depth)`, `goUp()` | Drill into the level of a row of `level.rows`, go up to the level of a crumb, or go up one |
+| `openRow(index)`, `toCrumb(depth)`, `goUp()` | Drill into the level of a row of `level.rows`, or open it in place when its mark is `+`, go up to the level of a crumb, or go up one |
+| `openRows` | The ordered list of a data document's rows open in place, by their trails, and empty for another diagram |
+| `openInPlace(trail)`, `closeInPlace(trail)` | Open or close the row of a data document with that trail, and answer false when it is not shown or does not open or close |
 | `nextPage()`, `previousPage()`, `showFilter(index)` | Turn the page, or show a filter of `level.filters` on its first page |
 | `setTrail(trail)` | Draw the level a trail names: a crumb's goes up to it, and any other slides down to its first page |
 
@@ -256,13 +279,15 @@ viewer kernel of `splash-the-musical/viewer`, which the Flutter viewer shares.
 | `stm-render-error` | `message` and `diagnostics`, the problems of a source that does not draw. The element keeps its last drawing and shows the message in its `error` part |
 | `stm-stepchange`, `stm-playstatechange`, `stm-animationchange` | The controller's `animation`, when the step, the playing flag or any member of it changes |
 | `stm-groupschange` | `groups`, `closed`, `group`, the id that was opened or closed, and `latency` and `duration`, the milliseconds to the first motion and of the motion |
-| `stm-levelchange` | `level`, the level drawn, whose `focus` is its trail, `move`, the move asked for, and `latency` and `duration`, the milliseconds to the first motion and of the slide. It fires before the `stm-render` of the same drawing |
+| `stm-levelchange` | `level`, the level drawn, whose `focus` is its trail, `move`, the move asked for, and `latency` and `duration`, the milliseconds to the first motion and of the motion. A row that opens or closes in place fires it too. It fires before the `stm-render` of the same drawing |
 | `stm-camerachange` | The `Camera` of `splash-the-musical/viewer` that the `camera` part's transform shows, each time the element writes a new one: each step of a drag, a pinch, a wheel or a key, each frame of a transition, the first fit and each resize fit |
 | `stm-click` | `point`, the pixel of the element's box, `diagramPoint`, that point in the drawing's viewBox units, `id`, what `idAt` answers there, `drill`, the move through levels the click makes or null, and `originalEvent`, the `pointerup`. It fires when a press and its release are within 4 pixels, and not for a drag. `preventDefault()` keeps a click on a group from opening or closing it, and a row, a crumb or an arrow from moving |
 | `stm-dblclick` | The detail of `stm-click`, with the `dblclick` as `originalEvent`. `preventDefault()` keeps the element from zooming in |
 
 A move, as `drill` and `move` give it, has a `kind` of `down`, `up`, `next-page`, `previous-page` or `switch`, the
-`focus`, `page` and `filter` it draws, with null for the level's first filter, and its `depth`, the levels above it.
+`focus`, `page` and `filter` it draws, with null for the level's first filter, and its `depth`, the levels above it. In a
+data document it also has `openRows`, the list it draws with, and the kinds `open-row` and `close-row`, which have the
+row's trail as `row`.
 
 Each diagnostic has a `severity` of `error`, `warning` or `info`, a `message`, a 1-based `line` and `column`, 0 when
 unknown, a `length`, the UTF-16 code units of the source the problem is about from that point on, 0 when unknown, and a

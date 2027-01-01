@@ -22,6 +22,7 @@ export type {
 	RenderFailed,
 	RenderReply,
 	RenderRequest,
+	StmBox,
 	StmDiagnostic,
 	StmGroup,
 	StmLevel,
@@ -29,6 +30,9 @@ export type {
 	StmLevelFilter,
 	StmLevelRow,
 	StmMissingIcon,
+	StmOutline,
+	StmOutlineMark,
+	StmOutlineRow,
 	StmRenderOptions,
 } from './protocol.ts';
 
