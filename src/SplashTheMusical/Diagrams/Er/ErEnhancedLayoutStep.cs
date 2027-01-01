@@ -247,18 +247,29 @@ internal static partial class ErEnhancedLayoutStep
 				ends[relationship.EntityB] = ends.GetValueOrDefault(relationship.EntityB) + 1;
 			}
 
+			// A note that is too long for one card is a number in its head, which moves the names of all cards to the left. So
+			// every card is measured under its head before any head is.
+			var bodies = new List<CardBody>();
 			foreach (var node in nodes)
 			{
 				_context.Checkpoint.Check();
 				if (!node.IsGroup)
 				{
-					_cardOf.Add(node.Id, _cards.Count);
-					_cards.Add(Card(node, entities[node.Id].Name, ends.GetValueOrDefault(node.Id)));
+					var body = Body(node, entities[node.Id].Name);
+					_hasHeadDetails |= body.Numbered.Count > 0;
+					bodies.Add(body);
 				}
+			}
+
+			foreach (var body in bodies)
+			{
+				_context.Checkpoint.Check();
+				_cardOf.Add(body.Node.Id, _cards.Count);
+				_cards.Add(Card(body, ends.GetValueOrDefault(body.Node.Id)));
 			}
 		}
 
-		private ErCard Card(FlowNode node, string name, int ends)
+		private CardBody Body(FlowNode node, string name)
 		{
 			var rows = new List<ErRow>();
 			var (keys, names, types, tags, details) = (0, 0.0, 0.0, 0.0, 0.0);
@@ -279,25 +290,57 @@ internal static partial class ErEnhancedLayoutStep
 			var tagsX = typeX + types + (tags > 0 ? PartGap : 0);
 			var detailsX = tagsX + tags + (details > 0 ? PartGap : 0);
 			var width = rows.Count == 0 ? 0 : detailsX + details + PadX;
-			var table = _details.Table(name);
 			var numbered = new List<string>();
-			var foot = Foot(table.Notes, width - (2 * PadX), numbered);
-			var head = Head(node.Label, table, numbered, Math.Max(width - (2 * PadX), foot.Width));
+			var foot = Foot(_details.Table(name).Notes, width - (2 * PadX), numbered);
+			return new CardBody(node, name, rows, foot, numbered) { Width = width, NameX = nameX, TypeX = typeX, TagsX = tagsX, DetailsX = detailsX };
+		}
+
+		private ErCard Card(CardBody body, int ends)
+		{
+			var (node, foot, width) = (body.Node, body.Foot, body.Width);
+			var head = Head(node.Label, _details.Table(body.Name), body.Numbered, Math.Max(width - (2 * PadX), foot.Width));
 			var inside = Math.Max(head.Width, foot.Width) + (2 * PadX);
-			var card = new ErCard(node.Id, name, _paints.Card(node, rows.Count > 0), head, rows)
+			var card = new ErCard(node.Id, body.Name, _paints.Card(node, body.Rows.Count > 0), head, body.Rows)
 			{
 				Area = node.ParentId is { } parent ? _areaOf.GetValueOrDefault(parent, -1) : -1,
 				Width = Math.Ceiling(Math.Max(Math.Max(width, LeastWidth), Math.Max(inside, (ends + 1) * EndRoom))),
 				HeadHeight = Math.Max(LeastHead, head.Height + (2 * HeadPad)),
 				Foot = foot,
 				KeysX = PadX,
-				NameX = nameX,
-				TypeX = typeX,
-				TagsX = tagsX,
-				DetailsX = detailsX,
+				NameX = body.NameX,
+				TypeX = body.TypeX,
+				TagsX = body.TagsX,
+				DetailsX = body.DetailsX,
 			};
 			card.Stack();
 			return card;
+		}
+
+		/// <summary>The rows and the foot of a card, which are measured before its head.</summary>
+		private sealed class CardBody(FlowNode node, string name, List<ErRow> rows, ErParts foot, List<string> numbered)
+		{
+			public FlowNode Node { get; } = node;
+
+			/// <summary>The table's name in the source.</summary>
+			public string Name { get; } = name;
+
+			public List<ErRow> Rows { get; } = rows;
+
+			public ErParts Foot { get; } = foot;
+
+			/// <summary>The notes about the table that are numbers in its head.</summary>
+			public List<string> Numbered { get; } = numbered;
+
+			/// <summary>The width that the rows take, or 0 without one.</summary>
+			public double Width { get; init; }
+
+			public double NameX { get; init; }
+
+			public double TypeX { get; init; }
+
+			public double TagsX { get; init; }
+
+			public double DetailsX { get; init; }
 		}
 
 		private ErRow Row(ErAttribute column)

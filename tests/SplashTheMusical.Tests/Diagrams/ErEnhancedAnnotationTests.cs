@@ -114,6 +114,28 @@ public class ErEnhancedAnnotationTests
 		NotNull(column["A"].Title).Middle.Should().BeInRange(column["A"].Box.Middle - 0.1, column["A"].Box.Middle + 0.1);
 	}
 
+	/// <summary>The note is above the first table or the last, so the cards before and after it both follow.</summary>
+	[VerifyTest]
+	[Row("A")]
+	[Row("C")]
+	public void ANoteThatIsANumberInOneHeadMovesTheNamesOfAllTablesToTheLeft(string table)
+	{
+		const string Three = "erDiagram\n A ||--o{ B : has\n B ||--o{ C : has\n";
+		var numbered = Draw($"{Three} %% @note {Long}\n {table}");
+		numbered[table].HeadTags.Select(t => t.Id).Should().Equal(["1"]);
+		foreach (var drawn in numbered.Tables)
+		{
+			Math.Round(NotNull(drawn.Title).Left - drawn.Box.Left, 1).Should().Be(10, drawn.Name);
+		}
+
+		// A note that fits at the card's foot leaves every name in the middle.
+		var fitting = Draw($"{Three} %% @note Short\n {table}");
+		foreach (var drawn in fitting.Tables)
+		{
+			NotNull(drawn.Title).Middle.Should().BeInRange(drawn.Box.Middle - 0.1, drawn.Box.Middle + 0.1, drawn.Name);
+		}
+	}
+
 	[VerifyTest]
 	[Row("1", "1 row")]
 	[Row("0", "0 rows")]

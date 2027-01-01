@@ -37,7 +37,7 @@ internal static partial class ErEnhancedLayoutStep
 
 	private sealed partial class Step
 	{
-		/// <summary>Whether a table has a sentence, a number of rows or a mark, so the names of all tables stand at the left.</summary>
+		/// <summary>Whether the head of a card has more than the table's name, so the names of all tables stand at the left.</summary>
 		private bool _hasHeadDetails;
 
 		/// <summary>The width of a numbered mark, with room for the highest number there may be.</summary>
@@ -73,7 +73,7 @@ internal static partial class ErEnhancedLayoutStep
 		/// <summary>What stands in the head of a card whose rows take <paramref name="inner"/> of its width.</summary>
 		private ErHead Head(string label, ErTableDetails details, List<string> numbered, double inner)
 		{
-			if (!_hasHeadDetails && numbered.Count == 0)
+			if (!_hasHeadDetails)
 			{
 				var name = Measure(label, Math.Max(TitleWidth, inner), TitleMost, ErTextKind.Table);
 				return new ErHead(name) { IsCentred = true, Width = name.Width, Height = name.Height };
