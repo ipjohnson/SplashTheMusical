@@ -335,6 +335,8 @@ its type.
 A customer has orders and an order has a customer. In a viewer, a click on a type that is in the breadcrumbs goes back up
 to it.
 
+Pick GraphQL in the [playground](/playground) to click through a schema, and paste your own after the line `graphql`.
+
 A schema is often split over files, and STM reads the one you give it. A type it does not define is a warning, and its
 rows show `not defined`.
 

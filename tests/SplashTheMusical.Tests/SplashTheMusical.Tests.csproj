@@ -32,6 +32,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../SplashTheMusical.Conformance/LineAssert.cs" Link="LineAssert.cs" />
+    <Compile Include="../../site/wasm/PlaygroundLevel.cs" Link="Site/PlaygroundLevel.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
