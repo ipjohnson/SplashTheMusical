@@ -4,6 +4,7 @@
 import {
 	AnimationOptions,
 	DiagramLevel,
+	DiagramOutlineMark,
 	IconPack,
 	IconRegistry,
 	Mermaid,
@@ -11,6 +12,8 @@ import {
 	RenderOptions,
 	createMermaid,
 	tryParse,
+	type DiagramBox,
+	type DiagramOutline,
 	type IIconProvider,
 	type MermaidDiagnostic,
 	type MermaidIcon,
@@ -22,10 +25,13 @@ import type {
 	IconsRequest,
 	RenderReply,
 	RenderRequest,
+	StmBox,
 	StmDiagnostic,
 	StmIconSetText,
 	StmLevel,
 	StmMissingIcon,
+	StmOutline,
+	StmOutlineMark,
 	StmRenderOptions,
 	WorkerReply,
 	WorkerRequest,
@@ -38,6 +44,7 @@ export type {
 	RenderFailed,
 	RenderReply,
 	RenderRequest,
+	StmBox,
 	StmDiagnostic,
 	StmGroup,
 	StmIconSetText,
@@ -46,6 +53,9 @@ export type {
 	StmLevelFilter,
 	StmLevelRow,
 	StmMissingIcon,
+	StmOutline,
+	StmOutlineMark,
+	StmOutlineRow,
 	StmRenderOptions,
 	WorkerReply,
 	WorkerRequest,
@@ -151,6 +161,7 @@ export function viewerRequest(options: StmRenderOptions = {}): ViewerRequest {
 	request.focus = options.focus ?? null;
 	request.levelPage = options.levelPage ?? null;
 	request.levelFilter = options.levelFilter ?? null;
+	request.openRows = options.openRows === undefined ? null : [...options.openRows];
 	return request;
 }
 
@@ -228,6 +239,15 @@ export function serveRenders(parts: MermaidParts | Mermaid = {}): void {
 	};
 }
 
+const marks: Record<number, StmOutlineMark> = {
+	[DiagramOutlineMark.None]: 'none',
+	[DiagramOutlineMark.Open]: 'open',
+	[DiagramOutlineMark.Close]: 'close',
+	[DiagramOutlineMark.Top]: 'top',
+	[DiagramOutlineMark.Up]: 'up',
+	[DiagramOutlineMark.More]: 'more',
+};
+
 function levelOf(level: DiagramLevel): StmLevel {
 	return {
 		svgId: level.svgId,
@@ -242,7 +262,29 @@ function levelOf(level: DiagramLevel): StmLevel {
 		width: level.width,
 		height: level.height,
 		barHeight: level.barHeight,
+		outline: level.outline === null ? null : outlineOf(level.outline),
 	};
+}
+
+function outlineOf(outline: DiagramOutline): StmOutline {
+	return {
+		rows: outline.rows.map((r) => ({
+			name: r.name,
+			trail: r.trail,
+			indent: r.indent,
+			mark: marks[r.mark] ?? 'none',
+			id: r.id,
+			box: boxOf(r.box),
+			focus: r.focus,
+		})),
+		openRows: [...outline.openRows],
+		head: boxOf(outline.head),
+		height: outline.height,
+	};
+}
+
+function boxOf(box: DiagramBox): StmBox {
+	return { x: box.x, y: box.y, width: box.width, height: box.height };
 }
 
 function diagnostic(d: MermaidDiagnostic): StmDiagnostic {

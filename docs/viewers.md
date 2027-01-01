@@ -130,9 +130,10 @@ captures the pointer, so the `click` that follows names only the element, and `s
 clicked. The zoom is stopped through `stm-dblclick` rather than the `dblclick`'s `defaultPrevented`, because the
 element's own `dblclick` listener runs before a host's listener on the element.
 
-**Levels.** The Worker gives the element's level options to `ViewerRender.Draw` as the request's `Focus`, `LevelPage`
-and `LevelFilter`, and its reply carries `ViewerDrawing.Level` as a plain object, which the element turns back into a
-`DiagramLevel` and keeps as a `DrillState`, as [drill through levels](#drill-through-levels) says. It makes each part
+**Levels.** The Worker gives the element's level options to `ViewerRender.Draw` as the request's `Focus`, `LevelPage`,
+`LevelFilter` and `OpenRows`, and its reply carries `ViewerDrawing.Level` as a plain object, its outline included, which
+the element turns back into a `DiagramLevel` and keeps as a `DrillState`, as
+[drill through levels](#drill-through-levels) says. It makes each part
 that `DrillState.Click` moves a button. A click, Enter on a focused part, Escape, Backspace, BrowserBack, the mouse's
 back button, PageDown, PageUp and the controller's calls each give a `DrillMove`, whose request the element draws next.
 `stm-click` carries the move as `drill`, and a prevented `stm-click` makes none. When the drawing arrives, `Arrive`
@@ -142,16 +143,30 @@ hidden until the copies go. With reduced motion the new drawing replaces the old
 `stm-levelchange` with the level, the move, the time from the input to the first motion and the slide's length. A move
 by the keyboard gives the focus to the row the trail came up through, the arrow that turned the page, or the new
 level's first row, once the slide ends, because a part hidden under the slide takes no focus. Until then, and after a
-click, the element holds the focus. `setTrail` goes up through `ToCrumb` when the trail is a crumb's, and otherwise
+click, the element holds the focus. A call while another source than the one drawn is set makes no move. `setTrail` goes up through `ToCrumb` when the trail is a crumb's, and otherwise
 down to the trail, because a trail's `>` separators do not count its crumbs: `/plans/{id}` is three. A new source
-starts again at the level its config focuses.
+starts again at the level its config focuses, with the rows open that open without a list.
+
+A row of a data document opens and closes in place with the same calls, as [open rows in place](#open-rows-in-place)
+says, and a `+` or `–` row has `aria-expanded`. `drill.ts` plays `OutlineTransition.Plan` for it. The rows of the still
+boxes are the new drawing's own. Each band is a copy of its drawing's `g.stm-level`, clipped to the band's box, which
+moves and fades with its clip, and the new drawing's rows and pager of that band are hidden until the copies go. The
+ground and the outline of the new drawing go from the old height to the new one, the copies are clipped inside them, and
+the drawing may paint below its `viewBox` until the motion ends. A drill between two outlines moves the frame's height
+the same way. The root of an outline has no crumbs, so its head is in the plan's `Bar`: the element clips that drawing's
+body to both boxes and gives it no bar. A next drawing ends a motion at once: its copies go, and the new motion starts
+from the drawing it was going to. Of two moves made before the first one draws, the second is drawn. The camera is fitted
+and held to `DrillState.Frame` rather than to the `viewBox`, and a row that opens or closes leaves it where it is. The row
+keeps the focus after a move by the keyboard: at once when it is still, and otherwise when the motion ends. The
+controller has `openInPlace(trail)`, `closeInPlace(trail)` and `openRows`. The moves `open-row` and `close-row` of
+`stm-click` and `stm-levelchange` carry the row's trail as `row` and the list as `openRows`.
 
 `viewers/web/build.sh` builds the package over the tarball of `mise run transpiled` and the sample page, a host of
 both tarballs and of `splash-the-musical-icons` and `splash-the-musical-editor`. The page opens on an editor of
 `stmEditor` beside a diagram, starting on the flowchart `viewers/web/sample/editor.mmd` with subgraphs and edge labels.
 Below it the page draws animated diagrams with a control bar, mockups with state tabs, a diagram given its icons in
-each way, collapsible flowcharts, four OpenAPI specs of `corpus/openapi` with a bar of Back, the pager and the trail,
-and the first corpus case of each folder. The editor's tarball is the one
+each way, collapsible flowcharts, four OpenAPI specs of `corpus/openapi` and two data documents of `corpus/data` with a
+bar of Back, the pager and the trail, and the first corpus case of each folder. The editor's tarball is the one
 `viewers/editor-web/build.sh` writes, and `build.sh` runs that script when `.artifacts/editor-web/npm` has none of the
 library's version. `mise run viewer-web` runs `viewers/web/test.sh`, which builds the editor's package and then runs
 `build.sh`, has `WebViewerSvgsTests` write .NET's SVG of each diagram of the page, and runs the Chromium test
@@ -163,7 +178,10 @@ of 104 nodes in 8 groups it times six clicks, and fails when the median first mo
 lasts over 300 ms. It takes the median because a busy machine can hold one click up. In `plans.yaml` it clicks down
 two levels, then a crumb and Escape back up, holds each level's SVG to .NET's render of its trail, and fails on the same
 budgets. It turns the pages of `long-lists.yaml` with the arrows, PageDown and PageUp, drills by Enter and by the
-controller, and checks a prevented click and reduced motion. In the editor it finds the
+controller, and checks a prevented click and reduced motion. In `json-shop.data` it opens and closes rows with six clicks
+on the same budgets, holds each drawing to .NET's render of the same open rows, and holds the motion at its start and its
+end. It clicks again and sets another source while a motion plays. In `json-orders.data` it opens rows by Enter, makes the
+list the top from its `…` row, and goes back up by Escape. In the editor it finds the
 classes of the light theme's highlight style on a keyword, an arrow and a string. It types a node and waits for the
 diagram to draw it, types a token the parser refuses and finds the lint mark over the text that `diagnosticRange`
 gives for the diagnostic of `stm-render-error`, and undoes the edit with the keyboard, which clears the mark.

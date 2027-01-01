@@ -324,9 +324,9 @@ gives `RoundTripPropertyTests` random documents of each format.
 
 ## Not done
 
-- Neither `<stm-diagram>` nor `StmDiagram` opens or closes a row in place yet. The viewer kernel has the moves and their
-  motion, as [viewers.md](viewers.md#open-rows-in-place) says, and the next steps of ipjohnson/SplashTheMusical#1177 have
-  both play them. The site's playground makes the moves, without the motion.
+- `StmDiagram` does not open or close a row in place yet, and a step of ipjohnson/SplashTheMusical#1177 has it play the
+  kernel's moves and their motion as `<stm-diagram>` does, as [viewers.md](viewers.md#open-rows-in-place) says. The site's
+  playground makes the moves, without the motion.
 - No budget holds the time of a data document. `DataBenchmarks` measures one, a generated JSON document of 10,000 lines:
   `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- data` writes `.artifacts/bench/data.md` with the
   time and the allocation of reading it and of drawing its root, a page of its list of records and one record.

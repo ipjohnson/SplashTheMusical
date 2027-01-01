@@ -12,13 +12,14 @@ import {
 	DrillTransition,
 	HitIndex,
 	HitTarget,
+	OutlineTransition,
 	PlayerTiming,
 	ViewerRect,
 	ViewerSize,
 	type DrillMove,
 } from 'splash-the-musical/viewer';
 import { CollapseMotions, boxIn, measureDrawing, playCollapse, type DrawnParts } from './collapse.ts';
-import { DrillMotions, diagramLevel, drillMoveOf, playDrill, trailMove, type StmDrillMove } from './drill.ts';
+import { DrillMotions, diagramLevel, drillMoveOf, isInPlace, motionAttribute, playDrill, playOutline, sameDrawing, trailMove, type StmDrillMove } from './drill.ts';
 import { StmPlayer, readAnimationMetadata, timelineOf, type StmAnimationEnding, type StmAnimationState, type StmAnimationStep } from './player.ts';
 import type { RenderDone, RenderFailed, RenderReply, StmDiagnostic, StmGroup, StmLevel, StmRenderOptions } from './protocol.ts';
 import { StmRenderer } from './renderer.ts';
@@ -53,6 +54,7 @@ const style = `
 :host(.stm-dragging) { cursor: grabbing; }
 :host(.stm-over-group), :host(.stm-over-level) { cursor: pointer; }
 [data-stm-group]:focus-visible, [data-stm-drill]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+[${motionAttribute}] { overflow: visible; }
 .canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .error { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.5rem; margin: 0; padding: 0.5rem; font: 0.8rem/1.3 monospace; white-space: pre-wrap; background: #fff4f4; color: #8a1111; border: 1px solid #e0b4b4; }
 .error[hidden] { display: none; }
@@ -73,15 +75,18 @@ export interface StmRenderEventDetail {
 	level: StmLevel | null;
 }
 
-/** The detail of the event stm-levelchange, which the element fires when it has drawn a move through levels. */
+/**
+ * The detail of the event stm-levelchange, which the element fires when it has drawn a move through levels or a row of a
+ * data document that opened or closed in place.
+ */
 export interface StmLevelChangeEventDetail {
 	/** The level drawn. Its focus is the trail. */
 	level: StmLevel;
 	/** The move that was asked for. A trail that names no level draws the top level, whose focus differs from the move's. */
 	move: StmDrillMove;
-	/** The milliseconds from the click, the key or the call to the first frame of the slide. */
+	/** The milliseconds from the click, the key or the call to the first frame of the motion. */
 	latency: number;
-	/** The milliseconds the slide lasts, 0 with reduced motion. */
+	/** The milliseconds the motion lasts, 0 with reduced motion. */
 	duration: number;
 }
 
@@ -122,7 +127,7 @@ export interface StmClickEventDetail<E extends MouseEvent = MouseEvent> {
 	diagramPoint: StmPoint;
 	/** What the controller's idAt answers at that pixel. */
 	id: string | null;
-	/** The move through levels the click makes, unless a host prevents it, or null when it makes none. */
+	/** The move the click makes through levels or of a row in place, unless a host prevents it, or null when it makes none. */
 	drill: StmDrillMove | null;
 	originalEvent: E;
 }
@@ -145,7 +150,7 @@ export class StmDiagramController {
 		return this.#element.diagramRect()?.copy() ?? null;
 	}
 
-	/** Fits the whole diagram in the element, and fits it again on each resize until the camera moves. */
+	/** Fits the whole diagram, a data document's frame at its most height, in the element, and fits it again on each resize until the camera moves. */
 	fit(): Promise<void> {
 		return this.#element.moveCamera((d, v, l) => Camera.fit(d, v, FitPadding, l), { moved: false, animate: true });
 	}
@@ -335,9 +340,33 @@ export class StmDiagramController {
 		return state !== null && this.#element.drill(trailMove(state, trail));
 	}
 
-	/** Opens the level of the row at that index of level.rows, as a click on the row does. */
+	/**
+	 * Opens the row at that index of level.rows, as a click on the row does: its level becomes the one drawn, or a row of a
+	 * data document with the mark + opens in place.
+	 */
 	openRow(index: number): boolean {
 		return this.#element.drill(this.#element.drillState()?.open(index) ?? null);
+	}
+
+	/**
+	 * The ordered list of the rows of a data document open in place, each by its trail, and empty for a diagram that is
+	 * not drawn as an outline. It changes with stm-levelchange.
+	 */
+	get openRows(): readonly string[] {
+		return this.level?.outline?.openRows ?? [];
+	}
+
+	/**
+	 * Opens the row of a data document with that trail in place, as a click on its mark + does. It answers false for a
+	 * trail no row shown has, and for a row that is open or cannot open in place.
+	 */
+	openInPlace(trail: string): boolean {
+		return this.#element.drill(this.#element.drillState()?.openInPlace(trail) ?? null);
+	}
+
+	/** Closes the row with that trail, as a click on its mark – does. The rows open inside it stay in openRows. */
+	closeInPlace(trail: string): boolean {
+		return this.#element.drill(this.#element.drillState()?.closeInPlace(trail) ?? null);
 	}
 
 	/** Goes up to the level of the crumb at that depth, with the page and filter it showed on the way down. */
@@ -403,7 +432,7 @@ interface GroupToggle {
  * collapsible, a click in an open group's frame away from its nodes, a click on a closed group's node, or Enter on a
  * group's title opens or closes the group in place, and the element fires stm-groupschange. In a diagram drawn one level at a time, a click or Enter on a row drills into its level, a crumb,
  * Escape and Back go up, and the pager's arrows, PageDown and PageUp turn the page, and the element fires
- * stm-levelchange. It fires stm-camerachange with each camera it draws, and the cancelable stm-click and stm-dblclick
+ * stm-levelchange. A click or Enter on a row of a data document opens or closes it in place, as its mark says. It fires stm-camerachange with each camera it draws, and the cancelable stm-click and stm-dblclick
  * before its own response to a click or a double-click.
  */
 export class StmDiagramElement extends HTMLElement {
@@ -445,8 +474,8 @@ export class StmDiagramElement extends HTMLElement {
 	#nodeBoxes: ViewerRect[] = [];
 	#motions: CollapseMotions | null = null;
 	#drill: DrillState | null = null;
-	// The level, page and filter the reader moved to, or null for the level the source's config focuses.
-	#levelRequest: { focus: string; page: number; filter: string | null } | null = null;
+	// The level, page, filter and open rows the reader moved to, or null for what the source's config draws.
+	#levelRequest: { focus: string; page: number; filter: string | null; openRows: string[] | null } | null = null;
 	#pendingDrill: PendingDrill | null = null;
 	#drillMotions: DrillMotions | null = null;
 	#drillSerial = 0;
@@ -464,6 +493,8 @@ export class StmDiagramElement extends HTMLElement {
 	#frameRequest = 0;
 	#moved = false;
 	#diagram: ViewerRect | null = null;
+	// What the camera fits and is held to: the diagram's viewBox, or an outline's frame at its most height.
+	#extent: ViewerRect | null = null;
 	#viewport = new ViewerSize(0, 0);
 	#hits: HitIndex | null = null;
 	#drawn: SVGSVGElement | null = null;
@@ -741,22 +772,22 @@ export class StmDiagramElement extends HTMLElement {
 	}
 
 	/**
-	 * Draws the level, page and filter of a move through levels, with the slide of docs/viewers.md's "Drill through
-	 * levels". focus gives the new drawing's part the focus. It answers false, and draws nothing, for no move or a move
-	 * the drawing is already going to.
+	 * Draws the level, page, filter and open rows of a move, with the motion of docs/viewers.md's "Drill through levels"
+	 * and "Open rows in place". focus gives the new drawing's part the focus. It answers false, and draws nothing, for no
+	 * move, a move the drawing is already going to, and while another source than the one drawn is set.
 	 */
 	drill(move: DrillMove | null, focus = false): boolean {
 		const state = this.#drill;
-		if (move === null || state === null) {
+		if (move === null || state === null || this.source !== this.#drawnSource) {
 			return false;
 		}
 
 		const pending = this.#pendingDrill?.move;
-		if (pending !== undefined && pending.focus === move.focus && pending.page === move.page && pending.filter === move.filter) {
+		if (pending !== undefined && sameDrawing(pending, move)) {
 			return false;
 		}
 
-		this.#levelRequest = { focus: move.focus, page: move.page, filter: move.filter };
+		this.#levelRequest = { focus: move.focus, page: move.page, filter: move.filter, openRows: move.openRows === null ? null : [...move.openRows] };
 		this.#pendingDrill = { move, from: state, at: performance.now(), focus, within: this.matches(':focus') };
 		this.#queueRender();
 		return true;
@@ -800,7 +831,7 @@ export class StmDiagramElement extends HTMLElement {
 			this.#moves++;
 		}
 
-		const diagram = this.#diagram;
+		const diagram = this.#extent;
 		if (diagram === null || !(this.#viewport.width > 0) || !(this.#viewport.height > 0)) {
 			if (!moved) {
 				this.#moved = false;
@@ -953,6 +984,10 @@ export class StmDiagramElement extends HTMLElement {
 			options.levelPage = level.page;
 			if (level.filter !== null) {
 				options.levelFilter = level.filter;
+			}
+
+			if (level.openRows !== null) {
+				options.openRows = level.openRows;
 			}
 		}
 
@@ -1118,6 +1153,7 @@ export class StmDiagramElement extends HTMLElement {
 		this.#lastSvg = reply.svg;
 		this.#reply = reply;
 		this.#diagram = diagram;
+		this.#extent = reply.level?.outline ? diagram.union(new ViewerRect(0, 0, reply.level.width, reply.level.height)) : diagram;
 		this.#hits = null;
 		this.#attachPlayer(drawn, source, base);
 		this.#error.hidden = true;
@@ -1140,6 +1176,8 @@ export class StmDiagramElement extends HTMLElement {
 		const levelChange = this.#setLevel(reply, drawn, sameSource, sameSource ? pendingDrill : null, lastLevel);
 		if (toggle !== null && before !== null && parts !== null) {
 			this.#playCollapse(before, parts, drawn, toggle, reply);
+		} else if (sameSource && pendingDrill !== null && isInPlace(pendingDrill.move)) {
+			// The camera stays where the reader has it, zoomed past the limits of a pan included.
 		} else if (this.#moved) {
 			void this.moveCamera((_, __, ___, c) => c, { moved: true, clamp: true, own: true });
 		} else {
@@ -1165,7 +1203,7 @@ export class StmDiagramElement extends HTMLElement {
 		this.#startAutoplay();
 	}
 
-	// Takes the drawing's level as the drill state, makes each part that moves a button, and plays the slide of the move
+	// Takes the drawing's level as the drill state, makes each part that moves a button, and plays the motion of the move
 	// the drawing shows, if any. The camera does not move, because every level has the same frame. It answers the
 	// detail of stm-levelchange for a drawing of a move.
 	#setLevel(reply: RenderDone, drawn: SVGSVGElement, sameSource: boolean, pending: PendingDrill | null, lastLevel: SVGGElement | null): StmLevelChangeEventDetail | null {
@@ -1180,11 +1218,16 @@ export class StmDiagramElement extends HTMLElement {
 		const state =
 			pending !== null ? pending.from.arrive(pending.move, level) : previous !== null && sameSource ? new DrillState(level, previous.stops) : DrillState.from(level);
 		this.#drill = state;
+		const marks = new Map(reply.level.outline?.rows.map((row) => [row.id, row.mark]));
 		for (const element of drawn.querySelectorAll<SVGGraphicsElement>('g[id]')) {
 			if (element.closest(measured) === null && state.click(element.id) !== null) {
 				element.setAttribute('data-stm-drill', '');
 				element.setAttribute('role', 'button');
 				element.setAttribute('tabindex', '0');
+				const mark = marks.get(element.id);
+				if (mark === 'open' || mark === 'close') {
+					element.setAttribute('aria-expanded', String(mark === 'close'));
+				}
 			}
 		}
 
@@ -1192,15 +1235,20 @@ export class StmDiagramElement extends HTMLElement {
 			return null;
 		}
 
-		const plan = DrillTransition.plan(pending.move.kind, pending.from.level, level);
+		const from = pending.from.level;
 		const levelGroup = drawn.querySelector<SVGGElement>('g.stm-level');
-		if (!this.#reduced() && plan.slides.length > 0 && lastLevel !== null && levelGroup !== null) {
-			// The hit index is measured before the slide starts, as for a collapse.
-			this.#hits = measure(drawn);
-			this.#drillMotions = playDrill(lastLevel, levelGroup, plan, ++this.#drillSerial);
+		if (!this.#reduced() && lastLevel !== null && levelGroup !== null) {
+			const slide = DrillTransition.plan(pending.move.kind, from, level);
+			const rows = OutlineTransition.plan(from, level);
+			if (slide.slides.length > 0 || rows.bands.length > 0) {
+				// The hit index is measured before the motion starts, as for a collapse.
+				this.#hits = measure(drawn);
+				const serial = ++this.#drillSerial;
+				this.#drillMotions = slide.slides.length > 0 ? playDrill(lastLevel, levelGroup, slide, from, level, serial) : playOutline(lastLevel, levelGroup, rows, level, serial);
+			}
 		}
 
-		// A part hidden under the slide takes no focus, so the element holds it until the slide ends.
+		// A part hidden under the motion takes no focus, so the element holds it until the motion ends.
 		if ((pending.focus || pending.within) && !this.matches(':focus')) {
 			this.focus({ preventScroll: true });
 		}
@@ -1211,23 +1259,34 @@ export class StmDiagramElement extends HTMLElement {
 					this.#focusPart(pending, state);
 				}
 			};
-			if (this.#drillMotions === null) {
+			const motions = this.#drillMotions;
+			if (motions === null) {
 				give();
+			} else if (isInPlace(pending.move)) {
+				// The row takes the focus at once unless it moves, so a second Enter reaches it during the motion.
+				give();
+				void motions.ended.then(() => {
+					if (this.matches(':focus') && this.#root.activeElement === null) {
+						give();
+					}
+				});
 			} else {
-				void this.#drillMotions.ended.then(give);
+				void motions.ended.then(give);
 			}
 		}
 
 		return { level: reply.level, move: drillMoveOf(pending.move), latency: performance.now() - pending.at, duration: this.#drillMotions?.duration ?? 0 };
 	}
 
-	// Gives the focus to the part a keyboard goes on from in the new level: the row the trail came up through, the arrow
-	// that turned the page, or else the first part that moves.
+	// Gives the focus to the part a keyboard goes on from in the new level: the row that opened or closed in place, the row
+	// the trail came up through, the arrow that turned the page, or else the first part that moves.
 	#focusPart(pending: PendingDrill, state: DrillState): void {
 		const level = state.level;
 		const kind = drillMoveOf(pending.move).kind;
 		let id: string | null = null;
-		if (kind === 'up') {
+		if (pending.move.row !== null) {
+			id = `${level.svgId}-row-${state.rowAt(pending.move.row)}`;
+		} else if (kind === 'up') {
 			const row = level.rows.findIndex((r) => r.focus === pending.from.level.focus);
 			id = row >= 0 ? `${level.svgId}-row-${row}` : null;
 		} else if (kind === 'next-page' || kind === 'previous-page') {
