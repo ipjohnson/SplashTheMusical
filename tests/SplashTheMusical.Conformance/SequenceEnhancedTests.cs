@@ -6,8 +6,8 @@ using SplashTheMusical.Text;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// The enhanced layout of a sequence diagram draws every case of corpus/sequence without a block that mermaid.js draws, in
-/// both outputs, with no text over a line, a card or another text. A case with a block draws in mermaid.js's layout.
+/// The enhanced layout of a sequence diagram draws every case of corpus/sequence that mermaid.js draws, in both outputs, with
+/// no text over a line, a card or another text. Each message and note is in the blocks that hold it in the source.
 /// </summary>
 public class SequenceEnhancedTests
 {
@@ -16,7 +16,7 @@ public class SequenceEnhancedTests
 		looks: [EnhancedSequenceLook.Instance]);
 
 	[VerifyTest]
-	public void EveryCaseWithoutABlockDrawsWithItsTextsFree()
+	public void EveryCaseDrawsWithItsTextsFreeAndItsMessagesInTheirBlocks()
 	{
 		var mermaidLook = new StmSvgs.StylesheetOutput();
 		var problems = new List<string>();
@@ -39,8 +39,6 @@ public class SequenceEnhancedTests
 			if (document.Statements.Any(s => s is SequenceBlock))
 			{
 				blocks++;
-				Host.RenderSvg(document).Should().NotContain("stm-seq-", name);
-				continue;
 			}
 
 			drawn++;
@@ -48,7 +46,7 @@ public class SequenceEnhancedTests
 			{
 				var picture = new SequencePicture(Host.RenderSvg(document, new RenderOptions { Output = output }));
 				var at = $"{name} in {(output == SvgOutput.Attributes ? "attributes" : "stylesheet")}";
-				problems.AddRange(picture.Problems().Select(p => $"{at}: {p}"));
+				problems.AddRange(picture.Problems().Concat(picture.BlockProblems(db)).Select(p => $"{at}: {p}"));
 				Compare("messages", picture.Lines.Count, db.Messages.Count(m => m.To is not null && m.Type != SequenceLineType.Note));
 				Compare("notes", picture.Notes.Count, db.Messages.Count(m => m.Type == SequenceLineType.Note));
 				if (!source.Contains("hideUnusedParticipants", StringComparison.Ordinal))

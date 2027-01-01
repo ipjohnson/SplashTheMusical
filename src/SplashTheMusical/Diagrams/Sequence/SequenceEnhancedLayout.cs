@@ -25,6 +25,9 @@ internal sealed class SequenceEnhancedDrawing(FrameLayout frame, SequenceColors 
 	/// <summary>The areas of the source's <c>box</c> groups, behind everything else.</summary>
 	public List<SequencePanel> Panels { get; } = [];
 
+	/// <summary>The source's blocks, such as <c>loop</c> and <c>rect</c>, each after the one around it.</summary>
+	public List<SequenceFrame> Frames { get; } = [];
+
 	/// <summary>The parts of the lifelines, which a text that stands across one interrupts.</summary>
 	public List<SequenceLifeline> Lifelines { get; } = [];
 
@@ -73,6 +76,17 @@ internal sealed class SequenceColors
 	public required string BarFill { get; init; }
 
 	public required string BarOutline { get; init; }
+
+	/// <summary>The tab with the word and the text of a block or a branch.</summary>
+	public required string TabFill { get; init; }
+
+	public required string TabText { get; init; }
+
+	/// <summary>The colour that every second branch of a block has a little of.</summary>
+	public required string BranchTint { get; init; }
+
+	/// <summary>The sides of a block and of its tabs, and the lines between its branches.</summary>
+	public required string FrameOutline { get; init; }
 }
 
 /// <summary>What a text of the diagram is, which its class and its font tell.</summary>
@@ -92,6 +106,12 @@ internal enum SequenceLabelKind
 	Message,
 	Number,
 	Note,
+
+	/// <summary>The word of a block or a branch, such as <c>loop</c> or <c>else</c>.</summary>
+	Block,
+
+	/// <summary>The text of a block or a branch.</summary>
+	BlockTitle,
 }
 
 /// <summary>A text of one line or more. Each line is centred on its own middle.</summary>
@@ -118,6 +138,36 @@ internal sealed class SequencePanel(SequenceRect box, string fill, SequenceLabel
 	public SequenceRect Box { get; } = box;
 
 	public string Fill { get; } = fill;
+
+	public SequenceLabel? Title { get; } = title;
+}
+
+/// <summary>A block of the source around its messages.</summary>
+internal sealed class SequenceFrame(int id, SequenceRect box, string? fill)
+{
+	/// <summary>The db id of the statement that starts it.</summary>
+	public int Id { get; } = id;
+
+	public SequenceRect Box { get; } = box;
+
+	/// <summary>The colour of a <c>rect</c>, which has no outline and no branch, or <c>null</c> for any other block.</summary>
+	public string? Fill { get; } = fill;
+
+	/// <summary>The parts of the block from the top, or none for a <c>rect</c>. A line stands between each two.</summary>
+	public List<SequenceBranch> Branches { get; } = [];
+}
+
+/// <summary>A part of a block, with a tab at its top left.</summary>
+internal sealed class SequenceBranch(SequenceRect box, bool tinted, SequenceRect tab, SequenceLabel word, SequenceLabel? title)
+{
+	public SequenceRect Box { get; } = box;
+
+	/// <summary>Whether it is every second branch, which has a tint over what is behind the block.</summary>
+	public bool Tinted { get; } = tinted;
+
+	public SequenceRect Tab { get; } = tab;
+
+	public SequenceLabel Word { get; } = word;
 
 	public SequenceLabel? Title { get; } = title;
 }

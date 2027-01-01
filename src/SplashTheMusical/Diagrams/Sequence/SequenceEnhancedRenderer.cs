@@ -40,6 +40,18 @@ internal static class SequenceEnhancedRenderer
 			svg.EndElement();
 		}
 
+		if (drawing.Frames.Count > 0)
+		{
+			Start(svg, "stm-seq-areas");
+			foreach (var frame in drawing.Frames)
+			{
+				checkpoint.Check();
+				Areas(svg, frame, drawing.CornerRadius, colors.BranchTint);
+			}
+
+			svg.EndElement();
+		}
+
 		Start(svg, "stm-seq-lifelines");
 		foreach (var line in drawing.Lifelines)
 		{
@@ -59,6 +71,18 @@ internal static class SequenceEnhancedRenderer
 			{
 				checkpoint.Check();
 				Box(svg, bar.Box, 2, colors.BarFill, colors.BarOutline, "stm-seq-activation");
+			}
+
+			svg.EndElement();
+		}
+
+		if (drawing.Frames.Count > 0)
+		{
+			Start(svg, "stm-seq-blocks");
+			foreach (var frame in drawing.Frames)
+			{
+				checkpoint.Check();
+				Frame(svg, frame, drawing, texts);
 			}
 
 			svg.EndElement();
@@ -160,6 +184,78 @@ internal static class SequenceEnhancedRenderer
 		}
 
 		svg.WriteAttribute(SvgName.Fill, fill);
+		if (outline is not null)
+		{
+			svg.WriteAttribute(SvgName.Stroke, outline);
+			svg.WriteAttribute(SvgName.StrokeWidth, 1);
+		}
+
+		svg.EndElement();
+	}
+
+	/// <summary>The colour of a <c>rect</c>, and the tints of a block's branches, which stand behind the lifelines.</summary>
+	private static void Areas(SvgWriter svg, SequenceFrame frame, double radius, string tint)
+	{
+		if (frame.Fill is { } fill)
+		{
+			Box(svg, frame.Box, radius, fill, null, "stm-seq-rect");
+		}
+
+		for (var i = 0; i < frame.Branches.Count; i++)
+		{
+			if (frame.Branches[i].Tinted)
+			{
+				var last = i == frame.Branches.Count - 1 ? radius : 0;
+				Rounded(svg, frame.Branches[i].Box, 0, last, last, tint, null, "stm-seq-branch", SequenceEnhancedLayoutStep.BranchTint);
+			}
+		}
+	}
+
+	/// <summary>The sides of a block, the lines between its branches and their tabs, over the lifelines and the activations.</summary>
+	private static void Frame(SvgWriter svg, SequenceFrame frame, SequenceEnhancedDrawing drawing, Texts texts)
+	{
+		if (frame.Branches.Count == 0)
+		{
+			return;
+		}
+
+		var (colors, radius) = (drawing.Colors, drawing.CornerRadius);
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-seq-block");
+		svg.WriteAttribute("data-et", "control-structure");
+		svg.WriteAttribute(SvgName.DataId, $"i{frame.Id}");
+		Box(svg, frame.Box, radius, "none", colors.FrameOutline, "stm-seq-frame");
+		for (var i = 0; i < frame.Branches.Count; i++)
+		{
+			var branch = frame.Branches[i];
+			if (i > 0)
+			{
+				Stroke(svg, $"M{Round(branch.Box.X)},{Round(branch.Box.Y)}L{Round(branch.Box.Right)},{Round(branch.Box.Y)}", colors.FrameOutline, 1, "stm-seq-divider", "5 3");
+			}
+
+			Rounded(svg, branch.Tab, i == 0 ? radius : 0, radius, 0, colors.TabFill, colors.FrameOutline, "stm-seq-tab");
+			texts.Write(svg, branch.Word);
+			texts.Write(svg, branch.Title);
+		}
+
+		svg.EndElement();
+	}
+
+	/// <summary>A box with a radius for each corner except the upper right one.</summary>
+	private static void Rounded(SvgWriter svg, SequenceRect box, double upperLeft, double lowerRight, double lowerLeft, string fill, string? outline, string @class, double opacity = 1)
+	{
+		var (left, top, right, bottom) = (box.X, box.Y, box.Right, box.Bottom);
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.Class, @class);
+		svg.WriteAttribute(
+			SvgName.D,
+			$"M{Round(left + upperLeft)},{Round(top)}L{Round(right)},{Round(top)}L{Round(right)},{Round(bottom - lowerRight)}Q{Round(right)},{Round(bottom)},{Round(right - lowerRight)},{Round(bottom)}L{Round(left + lowerLeft)},{Round(bottom)}Q{Round(left)},{Round(bottom)},{Round(left)},{Round(bottom - lowerLeft)}L{Round(left)},{Round(top + upperLeft)}Q{Round(left)},{Round(top)},{Round(left + upperLeft)},{Round(top)}Z");
+		svg.WriteAttribute(SvgName.Fill, fill);
+		if (opacity < 1)
+		{
+			svg.WriteAttribute("fill-opacity", opacity);
+		}
+
 		if (outline is not null)
 		{
 			svg.WriteAttribute(SvgName.Stroke, outline);
@@ -336,6 +432,8 @@ internal static class SequenceEnhancedRenderer
 		SequenceLabelKind.Links => "stm-seq-links",
 		SequenceLabelKind.Number => "stm-seq-number",
 		SequenceLabelKind.Note => "stm-seq-note-text",
+		SequenceLabelKind.Block => "stm-seq-block-word",
+		SequenceLabelKind.BlockTitle => "stm-seq-block-title",
 		_ => "stm-seq-text",
 	};
 
