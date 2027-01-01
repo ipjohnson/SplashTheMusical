@@ -46,6 +46,9 @@ internal sealed class MarkupNode
 
 	public string NamespaceName { get; }
 
+	/// <summary>The offset in the source of an element's <c>&lt;</c>, or 0 for another node.</summary>
+	public int Start { get; internal set; }
+
 	/// <summary>The text of a text, CDATA or comment node.</summary>
 	public string Value { get; }
 
@@ -177,6 +180,36 @@ internal sealed class MarkupDocument(bool hasDeclaration, List<MarkupNode> nodes
 	public MarkupNode Root { get; } = root;
 }
 
+/// <summary>What makes a source no document <see cref="SvgMarkup"/> reads. <see cref="PlacedMarkup"/> gives each its words.</summary>
+internal enum MarkupMistake
+{
+	BeforeRoot,
+	AfterRoot,
+	NoRoot,
+	Expected,
+	Encoding,
+	Standalone,
+	Quote,
+	ValueEnd,
+	LessThanInValue,
+	CommentEnd,
+	DashesInComment,
+	DeclarationPlace,
+	InstructionEnd,
+	Name,
+	Space,
+	Declaration,
+	CDataEnd,
+	BracketsInText,
+	Reference,
+	Unclosed,
+	EndTag,
+	ElementPrefix,
+	AttributePrefix,
+	RepeatedAttribute,
+	NamespaceDeclaration,
+}
+
 /// <summary>
 /// Reads and writes the XML of SVG documents and icon bodies in one pass over the source, without
 /// <c>System.Xml</c>, which would add megabytes to the native AOT <c>stm</c>. It accepts a subset of the documents
@@ -190,7 +223,7 @@ internal static class SvgMarkup
 
 	public const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
 
-	private sealed class MarkupException : Exception;
+	internal sealed class MarkupException : Exception;
 
 	private readonly struct RawAttribute(string prefix, string localName, string value)
 	{
@@ -218,18 +251,46 @@ internal static class SvgMarkup
 		}
 	}
 
-	private sealed class Reader(string source, bool preserveWhitespace)
+	/// <summary>Reads the document of a source from an offset on.</summary>
+	/// <remarks>
+	/// It tells of each element and of the mistake it stops at through methods that do nothing here, so that reading an
+	/// SVG or an icon costs nothing for the places that <see cref="PlacedMarkup"/> keeps.
+	/// </remarks>
+	internal class Reader(string source, bool preserveWhitespace, int start = 0)
 	{
 		private readonly string _s = source;
 		private readonly bool _preserveWhitespace = preserveWhitespace;
 		private readonly List<(string Prefix, string Uri)> _bindings = [("xml", XmlNamespace)];
-		private int _i;
+		private int _i = start;
 
-		public MarkupDocument ReadDocument()
+		/// <summary>The exception of the mistake the reader stops at.</summary>
+		/// <param name="mistake">What is wrong.</param>
+		/// <param name="at">The offset of the mistake, or of the tag of an attribute's.</param>
+		/// <param name="other">The index of the attribute, the offset of the start tag that an end tag misses, or the offset of the value's quote.</param>
+		/// <param name="expected">What should stand there, for <see cref="MarkupMistake.Expected"/>.</param>
+		protected virtual MarkupException Wrong(MarkupMistake mistake, int at, int other = 0, string? expected = null) => new();
+
+		/// <summary>Called before each start tag, with the number of elements that are open with it.</summary>
+		protected virtual void Opens(int depth, int at)
 		{
-			CheckCharacters();
+		}
+
+		/// <summary>Called before each look for another attribute of the same name in a tag, which takes longer the more there are.</summary>
+		protected virtual void Compares()
+		{
+		}
+
+		/// <summary>Whether the XML declaration may name <paramref name="encoding"/>.</summary>
+		protected virtual bool Allows(string encoding) =>
+			encoding.Equals("utf-8", StringComparison.OrdinalIgnoreCase) || encoding.Equals("utf-16", StringComparison.OrdinalIgnoreCase);
+
+		public MarkupDocument ReadDocument() => WrongCharacter() < 0 ? ReadNodes() : throw new MarkupException();
+
+		/// <summary>Reads the document without a look at the characters that XML does not allow.</summary>
+		protected MarkupDocument ReadNodes()
+		{
 			var hasDeclaration = false;
-			if (StartsWith("<?xml") && _s.Length > 5 && IsWhitespace(_s[5]))
+			if (StartsWith("<?xml") && _s.Length > _i + 5 && IsWhitespace(_s[_i + 5]))
 			{
 				ReadDeclaration();
 				hasDeclaration = true;
@@ -260,33 +321,38 @@ internal static class SvgMarkup
 				}
 				else
 				{
-					throw new MarkupException();
+					throw Wrong(root is null ? MarkupMistake.BeforeRoot : MarkupMistake.AfterRoot, _i);
 				}
 			}
 
-			return root is null ? throw new MarkupException() : new MarkupDocument(hasDeclaration, nodes, root);
+			return root is null ? throw Wrong(MarkupMistake.NoRoot, _i) : new MarkupDocument(hasDeclaration, nodes, root);
 		}
 
-		// Every character is an XML Char: no C0 control but tab and line ends, no lone surrogate, no U+FFFE or U+FFFF.
-		private void CheckCharacters()
+		/// <summary>
+		/// The offset of the first character that is no XML Char, or -1: a C0 control but tab and line ends, a lone
+		/// surrogate, U+FFFE or U+FFFF.
+		/// </summary>
+		protected int WrongCharacter()
 		{
-			for (var i = 0; i < _s.Length; i++)
+			for (var i = _i; i < _s.Length; i++)
 			{
 				var c = _s[i];
 				if (char.IsHighSurrogate(c))
 				{
 					if (i + 1 >= _s.Length || !char.IsLowSurrogate(_s[i + 1]))
 					{
-						throw new MarkupException();
+						return i;
 					}
 
 					i++;
 				}
 				else if (!IsChar(c))
 				{
-					throw new MarkupException();
+					return i;
 				}
 			}
+
+			return -1;
 		}
 
 		private static bool IsChar(char c) =>
@@ -311,7 +377,7 @@ internal static class SvgMarkup
 		{
 			if (!StartsWith(text))
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Expected, _i, expected: text);
 			}
 
 			_i += text.Length;
@@ -320,20 +386,21 @@ internal static class SvgMarkup
 		// <?xml version="1.0" encoding="utf-8" standalone="yes"?>, each part in that order, and only at the start.
 		private void ReadDeclaration()
 		{
-			_i = 5;
+			_i += 5;
 			SkipWhitespace();
-			if (ReadPseudoAttribute("version") != "1.0")
+			var version = ReadPseudoAttribute("version");
+			if (version != "1.0")
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Expected, _i - 1 - version.Length, expected: "1.0");
 			}
 
 			var space = SkipWhitespace();
 			if (space && StartsWith("encoding"))
 			{
 				var encoding = ReadPseudoAttribute("encoding");
-				if (!(encoding.Equals("utf-8", StringComparison.OrdinalIgnoreCase) || encoding.Equals("utf-16", StringComparison.OrdinalIgnoreCase)))
+				if (!Allows(encoding))
 				{
-					throw new MarkupException();
+					throw Wrong(MarkupMistake.Encoding, _i - 1 - encoding.Length);
 				}
 
 				space = SkipWhitespace();
@@ -341,9 +408,10 @@ internal static class SvgMarkup
 
 			if (space && StartsWith("standalone"))
 			{
-				if (ReadPseudoAttribute("standalone") is not ("yes" or "no"))
+				var standalone = ReadPseudoAttribute("standalone");
+				if (standalone is not ("yes" or "no"))
 				{
-					throw new MarkupException();
+					throw Wrong(MarkupMistake.Standalone, _i - 1 - standalone.Length);
 				}
 
 				SkipWhitespace();
@@ -360,14 +428,14 @@ internal static class SvgMarkup
 			SkipWhitespace();
 			if (_i >= _s.Length || _s[_i] is not ('"' or '\''))
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Quote, _i);
 			}
 
 			var quote = _s[_i++];
 			var end = _s.IndexOf(quote, _i);
 			if (end < 0)
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.ValueEnd, _i - 1);
 			}
 
 			var value = _s[_i..end];
@@ -379,9 +447,14 @@ internal static class SvgMarkup
 		{
 			_i += 4;
 			var end = _s.IndexOf("--", _i, StringComparison.Ordinal);
-			if (end < 0 || end + 2 >= _s.Length || _s[end + 2] != '>')
+			if (end < 0 || end + 2 >= _s.Length)
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.CommentEnd, _i - 4);
+			}
+
+			if (_s[end + 2] != '>')
+			{
+				throw Wrong(MarkupMistake.DashesInComment, end);
 			}
 
 			var node = MarkupNode.Leaf(MarkupKind.Comment, Normalize(_s.AsSpan(_i, end - _i)));
@@ -391,22 +464,23 @@ internal static class SvgMarkup
 
 		private MarkupNode ReadProcessingInstruction()
 		{
+			var start = _i;
 			_i += 2;
 			var target = ReadName(allowColon: false);
 			if (target.Equals("xml", StringComparison.OrdinalIgnoreCase))
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.DeclarationPlace, start);
 			}
 
 			if (!StartsWith("?>") && !SkipWhitespace())
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Expected, _i, expected: "?>");
 			}
 
 			var end = _s.IndexOf("?>", _i, StringComparison.Ordinal);
 			if (end < 0)
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.InstructionEnd, start);
 			}
 
 			_i = end + 2;
@@ -435,7 +509,7 @@ internal static class SvgMarkup
 		{
 			if (_i >= _s.Length || !IsNameStart(_s[_i]))
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Name, _i);
 			}
 
 			while (_i < _s.Length && IsNameChar(_s[_i]))
@@ -450,7 +524,8 @@ internal static class SvgMarkup
 			return colon < 0 ? ("", name) : (name[..colon], name[(colon + 1)..]);
 		}
 
-		private string Lookup(string prefix)
+		// The namespace of a prefix, or null for one that is not declared.
+		private string? Lookup(string prefix)
 		{
 			for (var i = _bindings.Count - 1; i >= 0; i--)
 			{
@@ -460,13 +535,14 @@ internal static class SvgMarkup
 				}
 			}
 
-			return prefix.Length == 0 ? "" : throw new MarkupException();
+			return prefix.Length == 0 ? "" : null;
 		}
 
 		// Elements nest on an explicit stack, so a deep document cannot overflow the call stack.
 		private MarkupNode ReadElement()
 		{
 			var open = new Stack<(MarkupNode Node, string Name, int Bindings)>();
+			Opens(1, _i);
 			var (root, rootName, rootBindings, rootEmpty) = ReadStartTag();
 			if (rootEmpty)
 			{
@@ -480,15 +556,16 @@ internal static class SvgMarkup
 				var (parent, parentName, parentBindings) = open.Peek();
 				if (_i >= _s.Length)
 				{
-					throw new MarkupException();
+					throw Wrong(MarkupMistake.Unclosed, _i, parent.Start);
 				}
 
 				if (StartsWith("</"))
 				{
+					var endTag = _i;
 					_i += 2;
 					if (ReadName(allowColon: true) != parentName)
 					{
-						throw new MarkupException();
+						throw Wrong(MarkupMistake.EndTag, endTag, parent.Start);
 					}
 
 					SkipWhitespace();
@@ -506,7 +583,7 @@ internal static class SvgMarkup
 					var end = _s.IndexOf("]]>", _i, StringComparison.Ordinal);
 					if (end < 0)
 					{
-						throw new MarkupException();
+						throw Wrong(MarkupMistake.CDataEnd, _i - 9);
 					}
 
 					parent.Add(MarkupNode.Leaf(MarkupKind.CData, Normalize(_s.AsSpan(_i, end - _i))));
@@ -518,10 +595,11 @@ internal static class SvgMarkup
 				}
 				else if (StartsWith("<!"))
 				{
-					throw new MarkupException();
+					throw Wrong(MarkupMistake.Declaration, _i);
 				}
 				else if (_s[_i] == '<')
 				{
+					Opens(open.Count + 1, _i);
 					var (child, name, bindings, empty) = ReadStartTag();
 					parent.Add(child);
 					if (empty)
@@ -548,7 +626,7 @@ internal static class SvgMarkup
 
 		private (MarkupNode Node, string Name, int Bindings, bool Empty) ReadStartTag()
 		{
-			_i++;
+			var start = _i++;
 			var name = ReadName(allowColon: true);
 			var raw = new List<RawAttribute>();
 			bool empty;
@@ -571,7 +649,7 @@ internal static class SvgMarkup
 
 				if (!space)
 				{
-					throw new MarkupException();
+					throw Wrong(MarkupMistake.Space, _i);
 				}
 
 				var attributeName = ReadName(allowColon: true);
@@ -579,11 +657,12 @@ internal static class SvgMarkup
 				Expect("=");
 				SkipWhitespace();
 				var (prefix, local) = Split(attributeName);
+				Compares();
 				foreach (var other in raw)
 				{
 					if (other.Prefix == prefix && other.LocalName == local)
 					{
-						throw new MarkupException();
+						throw Wrong(MarkupMistake.RepeatedAttribute, start, raw.Count);
 					}
 				}
 
@@ -591,13 +670,14 @@ internal static class SvgMarkup
 			}
 
 			var bindings = _bindings.Count;
-			foreach (var attribute in raw)
+			for (var i = 0; i < raw.Count; i++)
 			{
+				var attribute = raw[i];
 				if (attribute.Prefix.Length == 0 && attribute.LocalName == "xmlns")
 				{
 					if (attribute.Value is XmlNamespace or XmlnsNamespace)
 					{
-						throw new MarkupException();
+						throw Wrong(MarkupMistake.NamespaceDeclaration, start, i);
 					}
 
 					_bindings.Add(("", attribute.Value));
@@ -612,7 +692,7 @@ internal static class SvgMarkup
 					};
 					if (!valid)
 					{
-						throw new MarkupException();
+						throw Wrong(MarkupMistake.NamespaceDeclaration, start, i);
 					}
 
 					_bindings.Add((attribute.LocalName, attribute.Value));
@@ -622,10 +702,11 @@ internal static class SvgMarkup
 			var (elementPrefix, elementLocal) = Split(name);
 			if (elementPrefix == "xmlns")
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.ElementPrefix, start);
 			}
 
-			var node = MarkupNode.Element(elementLocal, Lookup(elementPrefix));
+			var node = MarkupNode.Element(elementLocal, Lookup(elementPrefix) ?? throw Wrong(MarkupMistake.ElementPrefix, start));
+			node.Start = start;
 			foreach (var attribute in raw)
 			{
 				MarkupAttribute resolved;
@@ -639,12 +720,13 @@ internal static class SvgMarkup
 				}
 				else
 				{
-					var namespaceName = attribute.Prefix.Length == 0 ? "" : Lookup(attribute.Prefix);
+					var namespaceName = attribute.Prefix.Length == 0 ? "" : Lookup(attribute.Prefix) ?? throw Wrong(MarkupMistake.AttributePrefix, start, node.Attributes.Count);
+					Compares();
 					foreach (var other in node.Attributes)
 					{
 						if (!other.IsNamespaceDeclaration && other.NamespaceName == namespaceName && other.LocalName == attribute.LocalName)
 						{
-							throw new MarkupException();
+							throw Wrong(MarkupMistake.RepeatedAttribute, start, node.Attributes.Count);
 						}
 					}
 
@@ -661,16 +743,17 @@ internal static class SvgMarkup
 		{
 			if (_i >= _s.Length || _s[_i] is not ('"' or '\''))
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Quote, _i);
 			}
 
+			var open = _i;
 			var quote = _s[_i++];
 			var builder = new StringBuilder();
 			while (true)
 			{
 				if (_i >= _s.Length)
 				{
-					throw new MarkupException();
+					throw Wrong(MarkupMistake.ValueEnd, open);
 				}
 
 				var c = _s[_i];
@@ -683,7 +766,7 @@ internal static class SvgMarkup
 				switch (c)
 				{
 					case '<':
-						throw new MarkupException();
+						throw Wrong(MarkupMistake.LessThanInValue, _i, open);
 					case '&':
 						ReadReference(builder);
 						break;
@@ -720,7 +803,7 @@ internal static class SvgMarkup
 				}
 				else if (c == '>' && _i >= 2 && _s[_i - 1] == ']' && _s[_i - 2] == ']')
 				{
-					throw new MarkupException();
+					throw Wrong(MarkupMistake.BracketsInText, _i - 2);
 				}
 				else
 				{
@@ -734,10 +817,11 @@ internal static class SvgMarkup
 
 		private void ReadReference(StringBuilder builder)
 		{
+			var start = _i;
 			var end = _s.IndexOf(';', _i);
 			if (end < 0)
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Reference, start);
 			}
 
 			var name = _s.AsSpan(_i + 1, end - _i - 1);
@@ -763,14 +847,14 @@ internal static class SvgMarkup
 
 			if (name.Length < 2 || name[0] != '#')
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Reference, start);
 			}
 
 			var hex = name[1] == 'x';
 			var digits = hex ? name[2..] : name[1..];
 			if (digits.Length is 0 or > 8)
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Reference, start);
 			}
 
 			var code = 0;
@@ -781,7 +865,7 @@ internal static class SvgMarkup
 					>= '0' and <= '9' => d - '0',
 					>= 'a' and <= 'f' when hex => d - 'a' + 10,
 					>= 'A' and <= 'F' when hex => d - 'A' + 10,
-					_ => throw new MarkupException(),
+					_ => throw Wrong(MarkupMistake.Reference, start),
 				};
 				code = code * (hex ? 16 : 10) + value;
 			}
@@ -790,7 +874,7 @@ internal static class SvgMarkup
 			{
 				if (code > 0x10FFFF)
 				{
-					throw new MarkupException();
+					throw Wrong(MarkupMistake.Reference, start);
 				}
 
 				builder.Append(char.ConvertFromUtf32(code));
@@ -801,7 +885,7 @@ internal static class SvgMarkup
 			}
 			else
 			{
-				throw new MarkupException();
+				throw Wrong(MarkupMistake.Reference, start);
 			}
 		}
 
