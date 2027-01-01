@@ -139,18 +139,18 @@ import { myIconRegistry } from './my-icons.ts';
 serveRenders({ icons: myIconRegistry, modules: [Mockup.module] });
 ```
 
-### Avro and GraphQL schemas
+### Avro and GraphQL schemas and SQL files
 
 The package's own worker does not draw [Avro](/guide/schema-documents#avro) and
-[GraphQL](/guide/schema-documents#graphql) schemas, so that a page without one does not load the code. A page that has one writes a worker module that adds the module of the type, or `all` for every type of
+[GraphQL](/guide/schema-documents#graphql) schemas and [SQL](/guide/schema-documents#sql) files, so that a page without one does not load the code. A page that has one writes a worker module that adds the module of the type, or `all` for every type of
 that subpath:
 
 ```ts no-compile
 // schema-worker.ts
-import { avro, graphQL } from 'splash-the-musical/schema-modules';
+import { avro, graphQL, sql } from 'splash-the-musical/schema-modules';
 import { serveRenders } from 'splash-the-musical-viewer/worker';
 
-serveRenders({ modules: [avro, graphQL] });
+serveRenders({ modules: [avro, graphQL, sql] });
 ```
 
 ```ts no-compile
@@ -160,7 +160,7 @@ const renderer = new StmRenderer(new Worker(new URL('./schema-worker.js', import
 document.querySelector('stm-diagram')!.renderer = renderer;
 ```
 
-A click on a row then opens its level, as in an OpenAPI spec. Without the module, the `stm-render-error` event carries an
+A click on a row of a schema then opens its level, as in an OpenAPI spec. Without the module, the `stm-render-error` event carries an
 error that names the module to add.
 
 The element's

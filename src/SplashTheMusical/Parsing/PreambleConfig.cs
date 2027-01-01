@@ -82,7 +82,7 @@ internal static class PreambleConfig
 
 		if (result.Remove("config", out var diagramConfig))
 		{
-			result[diagramType == "flowchart-v2" ? "flowchart" : diagramType] = diagramConfig;
+			result[diagramType == "flowchart-v2" ? "flowchart" : diagramType == Diagrams.AddedTypes.Sql ? "er" : diagramType] = diagramConfig;
 		}
 
 		return result;

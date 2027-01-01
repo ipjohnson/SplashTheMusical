@@ -50,6 +50,7 @@ Build output goes to `.artifacts/`.
 | The diagram type `jsonschema`, STM's own: a JSON Schema drawn one level at a time, how one is known, its rows, its drafts and its references | [docs/json-schema.md](docs/json-schema.md) |
 | The diagram type `avro`, STM's own, which a host adds from `SchemaModules`: an Avro schema drawn one level at a time, its names, its defaults and its rows | [docs/avro.md](docs/avro.md) |
 | The diagram type `graphql`, STM's own, which a host adds from `SchemaModules`: a GraphQL schema drawn one level at a time, its operations, its extensions, its rows and the names it does not define | [docs/graphql.md](docs/graphql.md) |
+| The diagram type `sql`, STM's own, which a host adds from `SchemaModules`: the `CREATE TABLE` statements of a SQL file drawn as an ER diagram, the ends of its lines, and how it reads what four dialects write in different ways | [docs/sql.md](docs/sql.md) |
 | Data documents, STM's own type that draws a JSON, YAML or TOML document one level at a time, in `src/SplashTheMusical/Diagrams/Data` | [docs/data-documents.md](docs/data-documents.md) |
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |

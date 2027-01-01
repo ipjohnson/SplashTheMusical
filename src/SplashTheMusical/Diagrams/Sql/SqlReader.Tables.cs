@@ -46,7 +46,7 @@ internal ref partial struct SqlReader
 			{
 				if (!mayExist)
 				{
-					Warn($"The file creates the table '{name}' at line {other.Line} too, and only that one is read.", start);
+					Warn($"The file creates the table '{name}' before this line too, and only the first is read.", start);
 				}
 
 				return;

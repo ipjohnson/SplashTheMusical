@@ -2,7 +2,7 @@
 const documentKey = /^(?:#[^\n]*\n\s*)*(['"]?)(?:asyncapi|openapi)\1[ \t]*:(?:\s|$)/
 
 // The keywords of STM's own types. mermaid.js would read graphql as a flowchart, whose keyword graph it starts with.
-const keywords = ['mockup', 'graphql', 'avro', 'jsonschema']
+const keywords = ['mockup', 'graphql', 'sql', 'avro', 'jsonschema']
 
 // Whether a source is of a type of STM's own, such as a mockup, an AsyncAPI document or a GraphQL schema, which
 // mermaid.js has no type for. The preview only needs the keyword or the key. The WASM parser handles validation and diagnostics.

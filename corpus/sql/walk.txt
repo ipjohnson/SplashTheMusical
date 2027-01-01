@@ -1,0 +1,16 @@
+---
+title: A bakery
+config:
+  er:
+    minEntityWidth: 160
+animation:
+  steps:
+    - label: A customer places an order
+      show: [customer, customer -> order]
+    - label: The order holds lines
+      highlight: order_line
+---
+sql
+CREATE TABLE customer (id int PRIMARY KEY, name text NOT NULL);
+CREATE TABLE "order" (id int PRIMARY KEY, customer_id int NOT NULL REFERENCES customer);
+CREATE TABLE order_line (order_id int REFERENCES "order", line int, loaf text, PRIMARY KEY (order_id, line));

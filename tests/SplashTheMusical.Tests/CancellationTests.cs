@@ -106,6 +106,7 @@ public partial class CancellationTests
 		AddJsonSchema(sources);
 		AddAvro(sources);
 		AddGraphQL(sources);
+		AddSql(sources);
 		AddData(sources);
 		AddFigure(sources);
 		return sources;
@@ -118,6 +119,8 @@ public partial class CancellationTests
 	static partial void AddAvro(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddGraphQL(List<(IDiagramModule Module, string Source)> sources);
+
+	static partial void AddSql(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddOpenApi(List<(IDiagramModule Module, string Source)> sources);
 
