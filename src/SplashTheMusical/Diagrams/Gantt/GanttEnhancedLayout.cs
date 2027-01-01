@@ -1,5 +1,6 @@
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Gantt;
 
@@ -37,10 +38,61 @@ internal sealed class GanttEnhancedDrawing(FrameLayout frame, double width, doub
 
 	public List<GanttEnhancedBar> Bars { get; } = [];
 
+	/// <summary>The texts, in front of everything else, each group those of one task, section or marker, or of the clock.</summary>
+	public List<GanttTexts> Texts { get; } = [];
+
+	/// <summary>Where the times of the clock stand on the canvas, or <c>null</c> for a chart with no time.</summary>
+	public GanttClockPlace? Clock { get; set; }
+
+	/// <summary>What an animation finds of each task and section, by its animation id.</summary>
+	public Dictionary<string, GanttPlace> Places { get; } = new(StringComparer.Ordinal);
+}
+
+/// <summary>The clock on the canvas, with the rows that a playhead runs down.</summary>
+internal sealed class GanttClockPlace(GanttClock clock, double left, double top, double bottom)
+{
+	public double Top { get; } = top;
+
+	public double Bottom { get; } = bottom;
+
+	public double X(double time) => left + clock.X(time);
+}
+
+/// <summary>Where a task or a section stands, for the actions of an animation.</summary>
+/// <param name="task">The task, or <c>null</c> for a section.</param>
+/// <param name="shape">The bar, the diamond, or the text of what has neither, which a ring and a badge stand around.</param>
+/// <param name="anchor">The shape with the texts beside it, which a leader ends at.</param>
+/// <param name="box">All of it, with its name.</param>
+internal sealed class GanttPlace(GanttDbTask? task, ShapeBounds shape, ShapeBounds anchor, ShapeBounds box)
+{
+	public GanttDbTask? Task { get; } = task;
+
+	public ShapeBounds Shape { get; } = shape;
+
+	public ShapeBounds Anchor { get; } = anchor;
+
+	public ShapeBounds Box { get; } = box;
+
+	/// <summary>The bar, or <c>null</c> for what has none.</summary>
+	public GanttEnhancedBar? Bar { get; init; }
+}
+
+/// <summary>The texts that belong together, with what is drawn under and beside them.</summary>
+/// <param name="element">The animation id of the element they are a part of, or <c>null</c> for texts that no animation names.</param>
+/// <param name="task">The id of the task they belong to, or <c>null</c>.</param>
+internal sealed class GanttTexts(string? element, string? task)
+{
+	public string? Element { get; } = element;
+
+	public string? Task { get; } = task;
+
+	/// <summary>The box a scale is about, for the texts that are all an element draws.</summary>
+	public ShapeBounds? Extent { get; set; }
+
 	/// <summary>The background under a text that a line would cross.</summary>
 	public List<ShapeBox> Plates { get; } = [];
 
-	/// <summary>The signs of the critical tasks.</summary>
+	/// <summary>The sign of a critical task.</summary>
 	public List<GanttSign> Signs { get; } = [];
 
 	public List<GanttLabel> Labels { get; } = [];
@@ -111,15 +163,21 @@ internal readonly struct GanttRule(double x1, double y1, double x2, double y2, b
 }
 
 /// <summary>A line with two bends at most, from a task's end to the start of one that waits for it, where its arrow is.</summary>
-internal sealed class GanttWait(List<(double X, double Y)> points)
+/// <param name="task">The id of the task that waits.</param>
+internal sealed class GanttWait(string? task, List<(double X, double Y)> points)
 {
+	public string? Task { get; } = task;
+
 	public List<(double X, double Y)> Points { get; } = points;
 }
 
 /// <summary>A line down all rows, at a time the source or the render names.</summary>
-internal sealed class GanttMarker(string? id, double x, double top, double bottom, bool today, string? styleClass)
+/// <param name="task">The id of the <c>vert</c> task, or <c>null</c> for today.</param>
+internal sealed class GanttMarker(string? id, string? task, double x, double top, double bottom, bool today, string? styleClass)
 {
 	public string? Id { get; } = id;
+
+	public string? Task { get; } = task;
 
 	public double X { get; } = x;
 
@@ -157,8 +215,10 @@ internal sealed class GanttEnhancedBar(GanttDbTask task, string id, ShapeBox box
 }
 
 /// <summary>What was planned: an outline around the planned length of a bar, or around the planned place of a milestone.</summary>
-internal readonly struct GanttPlan(ShapeBox box, bool milestone)
+internal readonly struct GanttPlan(string? task, ShapeBox box, bool milestone)
 {
+	public string? Task { get; } = task;
+
 	public ShapeBox Box { get; } = box;
 
 	public bool Milestone { get; } = milestone;

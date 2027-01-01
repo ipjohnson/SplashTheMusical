@@ -117,7 +117,9 @@ public class GanttAnnotationTests
 		warnings.Should().Equal([warning]);
 		document.DiagramAnnotations.Concat(document.Statements[1].Annotations).Count(a => a.Ignored).Should().Be(1);
 		var plain = $"gantt\nsection S\nPages :04/01/2027, 8d\ndateFormat DD/MM/YYYY\n";
-		Mermaid.Default.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(plain));
+		Mermaid.Default.RenderSvg(source).Should().Contain("stm-gantt-bar");
+		var mermaid = new RenderOptions { Look = "mermaid" };
+		Mermaid.Default.RenderSvg(source, mermaid).Should().Be(Mermaid.Default.RenderSvg(plain, mermaid));
 	}
 
 	[VerifyTest]

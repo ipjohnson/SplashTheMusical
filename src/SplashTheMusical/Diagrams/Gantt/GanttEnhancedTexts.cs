@@ -142,7 +142,7 @@ internal static partial class GanttEnhancedLayoutStep
 					return row.Remarks;
 				}
 
-				if (_flags.Find(f => f.Id == ElementId(task)) is { } flag)
+				if (_flags.Find(f => f.Tasks.Contains(task)) is { } flag)
 				{
 					return flag.Remarks;
 				}
@@ -437,19 +437,19 @@ internal static partial class GanttEnhancedLayoutStep
 			return null;
 		}
 
-		private void DrawMarks(GanttEnhancedDrawing drawing, List<Remark> remarks, double x, double middle)
+		private static void DrawMarks(GanttTexts texts, List<Remark> remarks, double x, double middle)
 		{
 			foreach (var remark in remarks)
 			{
 				if (remark.Number > 0)
 				{
-					drawing.Marks.Add(new GanttMark(remark.Number, x + remark.X, middle));
+					texts.Marks.Add(new GanttMark(remark.Number, x + remark.X, middle));
 				}
 			}
 		}
 
 		/// <summary>The notes that stand as texts beside or under the bar, or in the row of their section.</summary>
-		private void DrawNotes(GanttEnhancedDrawing drawing, List<Remark> remarks, double x, double y, double middle)
+		private void DrawNotes(GanttEnhancedDrawing drawing, GanttTexts texts, List<Remark> remarks, double x, double y, double middle)
 		{
 			var lineHeight = LineHeight(GanttLabelKind.Note);
 			foreach (var remark in remarks)
@@ -461,8 +461,8 @@ internal static partial class GanttEnhancedLayoutStep
 
 				var first = middle + remark.Offset;
 				var top = first - (lineHeight / 2);
-				AddPlate(drawing, new ShapeBox(remark.X - TextInset, top, remark.X + Widest(remark.Lines, GanttLabelKind.Note) + TextInset, top + (remark.Lines.Count * lineHeight)), x, y);
-				drawing.Labels.Add(new GanttLabel(GanttLabelKind.Note, remark.Lines, x + remark.X, y + first, _colors.Quiet));
+				AddPlate(drawing, texts, new ShapeBox(remark.X - TextInset, top, remark.X + Widest(remark.Lines, GanttLabelKind.Note) + TextInset, top + (remark.Lines.Count * lineHeight)), x, y);
+				texts.Labels.Add(new GanttLabel(GanttLabelKind.Note, remark.Lines, x + remark.X, y + first, _colors.Quiet));
 			}
 		}
 

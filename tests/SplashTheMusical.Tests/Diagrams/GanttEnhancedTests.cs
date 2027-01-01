@@ -30,9 +30,7 @@ public class GanttEnhancedTests
 	/// <summary>A day outside every chart here, so no line for today is drawn.</summary>
 	private static readonly DateTimeOffset Outside = Day(2030, 6, 1);
 
-	private static readonly Mermaid Host = new(
-		new MermaidOptions { Look = EnhancedGanttLook.Instance.Name },
-		looks: [EnhancedGanttLook.Instance, .. StmLook.All.Select(l => new EnhancedGanttLook("enhanced-" + l.Name, l))]);
+	private static readonly Mermaid Host = Mermaid.Default;
 
 	private static DateTimeOffset Day(int year, int month, int day, int hour = 0) => new(year, month, day, hour, 0, 0, TimeSpan.Zero);
 
@@ -349,6 +347,10 @@ public class GanttEnhancedTests
 		var formatted = Draw(Dated("    axisFormat %d/%m\n    tickInterval 1week\n    weekday monday\n    Work :a, 2027-01-04, 20d\n"));
 		formatted.Words("stm-gantt-tick").Should().Equal(["04/01", "11/01", "18/01"]);
 
+		// A label on each day has no room and one a week leaves two, so every second day has one.
+		Draw(Dated("    axisFormat %d/%m\n    Work :a, 2027-01-04, 24d\n"))
+			.Words("stm-gantt-tick").Should().Equal(["04/01", "06/01", "08/01", "10/01", "12/01", "14/01", "16/01", "18/01", "20/01", "22/01", "24/01", "26/01"]);
+
 		// A label for each of 200 days has no room, so some days have none.
 		Draw(Dated("    axisFormat %Y-%m-%d\n    tickInterval 1day\n    Work :a, 2027-01-04, 200d\n"))
 			.Words("stm-gantt-tick").Count.Should().BeInRange(2, 12);
@@ -422,7 +424,7 @@ public class GanttEnhancedTests
 	{
 		foreach (var look in StmLook.All)
 		{
-			Draw(Plan, Day(2027, 1, 13), "enhanced-" + look.Name).Bars.Should().HaveCount(5, look.Name);
+			Draw(Plan, Day(2027, 1, 13), look.Name).Bars.Should().HaveCount(5, look.Name);
 		}
 
 		foreach (var theme in new[] { "dark", "forest", "neutral", "base" })
@@ -453,15 +455,17 @@ public class GanttEnhancedTests
 	}
 
 	[VerifyTest]
-	public void TheEnhancedLayoutIsOffUntilTheLookTurnsItOn()
+	public void TheDefaultIsTheEnhancedLayoutAndTheLookMermaidIsTheWayBack()
 	{
 		var options = new RenderOptions { Now = Outside };
 		var mermaid = Mermaid.Default.RenderSvg(Plan, options with { Look = "mermaid" });
+		mermaid.Should().Contain("class=\" taskText");
+		mermaid.Should().NotContain("stm-gantt-");
 
-		Mermaid.Default.RenderSvg(Plan, options).Should().Be(mermaid);
-		Host.RenderSvg(Plan, options with { Look = "mermaid" }).Should().Be(mermaid);
-		Host.RenderSvg("%% @look mermaid\n" + Plan, options).Should().Be(mermaid);
-		Host.RenderSvg(Plan, options).Should().NotBe(mermaid);
+		var plain = Mermaid.Default.RenderSvg(Plan, options);
+		plain.Should().Contain("stm-gantt-bar");
+		plain.Should().NotContain("class=\" taskText");
+		Mermaid.Default.RenderSvg("%% @look mermaid\n" + Plan, options).Should().Be(mermaid);
 	}
 
 	[VerifyTest]

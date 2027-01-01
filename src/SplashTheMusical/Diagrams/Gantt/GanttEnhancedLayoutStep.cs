@@ -3,6 +3,7 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams.Gantt;
@@ -199,7 +200,7 @@ internal static partial class GanttEnhancedLayoutStep
 	}
 
 	/// <summary>A marker before it is placed: today or the day of <c>@asof</c>, or a <c>vert</c> task.</summary>
-	private sealed class Flag(double time, List<string> lines, double width, bool today, string? id)
+	private sealed class Flag(double time, List<string> lines, double width, bool today)
 	{
 		public double Time { get; } = time;
 
@@ -211,7 +212,8 @@ internal static partial class GanttEnhancedLayoutStep
 
 		public bool Today { get; } = today;
 
-		public string? Id { get; } = id;
+		/// <summary>The <c>vert</c> tasks that the marker stands for, the one that it is drawn as first.</summary>
+		public List<GanttDbTask> Tasks { get; } = [];
 
 		public int Lane { get; set; }
 	}
@@ -485,7 +487,7 @@ internal static partial class GanttEnhancedLayoutStep
 			{
 				if (task.Vert && task.StartTime is { } time && double.IsFinite(time))
 				{
-					AddFlag(time, EntityCodes.Decode(task.Name), today: false, ElementId(task), GanttDetails.NotesOf(task.Annotations));
+					AddFlag(time, EntityCodes.Decode(task.Name), today: false, task, GanttDetails.NotesOf(task.Annotations));
 				}
 			}
 
@@ -502,7 +504,7 @@ internal static partial class GanttEnhancedLayoutStep
 			}
 		}
 
-		private void AddFlag(double time, string text, bool today, string? id, List<string>? notes = null)
+		private void AddFlag(double time, string text, bool today, GanttDbTask? task, List<string>? notes = null)
 		{
 			var lines = Wrapped(text, GanttLabelKind.Marker, WidestMarker);
 
@@ -512,11 +514,17 @@ internal static partial class GanttEnhancedLayoutStep
 				if (flag.Time == time && !flag.Today && flag.Lines.Count == lines.Count && string.Join('\n', flag.Lines) == string.Join('\n', lines))
 				{
 					AddRemarks(flag.Remarks, notes ?? []);
+					flag.Tasks.Add(task!);
 					return;
 				}
 			}
 
-			var added = new Flag(time, lines, Widest(lines, GanttLabelKind.Marker), today, id);
+			var added = new Flag(time, lines, Widest(lines, GanttLabelKind.Marker), today);
+			if (task is not null)
+			{
+				added.Tasks.Add(task);
+			}
+
 			AddRemarks(added.Remarks, notes ?? []);
 			_flags.Add(added);
 		}
@@ -1026,6 +1034,7 @@ internal static partial class GanttEnhancedLayoutStep
 		{
 			if (_clock is { } clock)
 			{
+				drawing.Clock = new GanttClockPlace(clock, x, y + _rowsTop, y + _rowsBottom);
 				DrawClock(drawing, clock, x, y);
 			}
 
@@ -1038,14 +1047,15 @@ internal static partial class GanttEnhancedLayoutStep
 					points.Add((x + px, y + py));
 				}
 
-				drawing.Waits.Add(new GanttWait(points));
+				drawing.Waits.Add(new GanttWait(wait.Task, points));
 			}
 
 			DrawFlags(drawing, x, y);
+			var after = 0;
 			foreach (var section in _sections)
 			{
 				_checkpoint.Check();
-				DrawSection(drawing, section, x, y);
+				DrawSection(drawing, section, SectionId(section.Name, ref after), x, y);
 			}
 		}
 
@@ -1074,15 +1084,17 @@ internal static partial class GanttEnhancedLayoutStep
 			}
 
 			drawing.Rules.Add(new GanttRule(x, tickTop + ClockRow, x + _right, tickTop + ClockRow, strong: true));
-			ClockLabels(drawing, clock, x, y, tickTop);
+			var texts = new GanttTexts(null, null);
+			drawing.Texts.Add(texts);
+			ClockLabels(texts, clock, x, y, tickTop);
 			if (_hasOwners)
 			{
-				drawing.Labels.Add(new GanttLabel(GanttLabelKind.Head, [OwnerHead], x + _ownerLeft, tickTop + (ClockRow / 2), _colors.Quiet));
+				texts.Labels.Add(new GanttLabel(GanttLabelKind.Head, [OwnerHead], x + _ownerLeft, tickTop + (ClockRow / 2), _colors.Quiet));
 			}
 
 			if (RepeatsClock)
 			{
-				ClockLabels(drawing, clock, x, bottom + ClockRow, bottom);
+				ClockLabels(texts, clock, x, bottom + ClockRow, bottom);
 			}
 		}
 
@@ -1098,13 +1110,13 @@ internal static partial class GanttEnhancedLayoutStep
 			drawing.Rules.Add(new GanttRule(x, top, x, y + _rowsBottom, strong: false));
 		}
 
-		private void ClockLabels(GanttEnhancedDrawing drawing, GanttClock clock, double x, double headTop, double tickTop)
+		private void ClockLabels(GanttTexts texts, GanttClock clock, double x, double headTop, double tickTop)
 		{
 			foreach (var tick in clock.Ticks)
 			{
 				if (tick.Label is { } label)
 				{
-					drawing.Labels.Add(new GanttLabel(GanttLabelKind.Tick, [label], x + tick.LabelX, tickTop + (ClockRow / 2), _colors.Quiet));
+					texts.Labels.Add(new GanttLabel(GanttLabelKind.Tick, [label], x + tick.LabelX, tickTop + (ClockRow / 2), _colors.Quiet));
 				}
 			}
 
@@ -1112,7 +1124,7 @@ internal static partial class GanttEnhancedLayoutStep
 			{
 				if (head.Label is { } label)
 				{
-					drawing.Labels.Add(new GanttLabel(GanttLabelKind.Head, [label], x + head.Left + GanttClock.LabelInset, headTop + (ClockRow / 2), _colors.Text));
+					texts.Labels.Add(new GanttLabel(GanttLabelKind.Head, [label], x + head.Left + GanttClock.LabelInset, headTop + (ClockRow / 2), _colors.Text));
 				}
 			}
 		}
@@ -1166,7 +1178,7 @@ internal static partial class GanttEnhancedLayoutStep
 					{
 						if (before.Placed && Line(before, row) is { } line)
 						{
-							_waits.Add(new GanttWait(line));
+							_waits.Add(new GanttWait(row.Task.Id, line));
 						}
 					}
 				}
@@ -1232,19 +1244,30 @@ internal static partial class GanttEnhancedLayoutStep
 				var at = x + _clock!.X(flag.Time);
 				var top = y + _laneTops[flag.Lane];
 				var style = flag.Today && _document.TodayMarker is { Length: > 0 } and not "off" ? GanttLayoutStep.TodayStyleClass : null;
-				drawing.Markers.Add(new GanttMarker(flag.Id, at, top + LanePadding, y + _rowsBottom, flag.Today, style));
-				drawing.Labels.Add(new GanttLabel(
-					GanttLabelKind.Marker,
-					flag.Lines,
-					at + TextGap,
-					top + LanePadding + (LineHeight(GanttLabelKind.Marker) / 2),
-					flag.Today ? _colors.TodayText : _colors.MarkerText,
-					flag.Id));
-				DrawMarks(drawing, flag.Remarks, x, top + LanePadding + (LineHeight(GanttLabelKind.Marker) / 2));
+				var task = flag.Tasks.Count > 0 ? flag.Tasks[0] : null;
+				var id = task is null ? null : ElementId(task);
+				var middle = top + LanePadding + (LineHeight(GanttLabelKind.Marker) / 2);
+				drawing.Markers.Add(new GanttMarker(id, task?.Id, at, top + LanePadding, y + _rowsBottom, flag.Today, style));
+				var label = new GanttLabel(GanttLabelKind.Marker, flag.Lines, at + TextGap, middle, flag.Today ? _colors.TodayText : _colors.MarkerText, id);
+				var texts = new GanttTexts(task?.Id, task?.Id);
+				drawing.Texts.Add(texts);
+				texts.Labels.Add(label);
+				DrawMarks(texts, flag.Remarks, x, middle);
+				if (task is null)
+				{
+					continue;
+				}
+
+				var box = flag.Lines.Count > 0 ? BoxOf(label) : new ShapeBounds(at, top + LanePadding, at, y + _rowsBottom);
+				texts.Extent = box;
+				foreach (var drawn in flag.Tasks)
+				{
+					AddPlace(drawing, drawn.Id, new GanttPlace(drawn, box, box, box));
+				}
 			}
 		}
 
-		private void DrawSection(GanttEnhancedDrawing drawing, Section section, double x, double y)
+		private void DrawSection(GanttEnhancedDrawing drawing, Section section, string? sectionId, double x, double y)
 		{
 			if (section.Rows.Count > 0 && section.Lines.Count > 0)
 			{
@@ -1255,22 +1278,35 @@ internal static partial class GanttEnhancedLayoutStep
 				}
 
 				var middle = y + top + ((RowPadding + LineHeight(GanttLabelKind.Section)) / 2);
-				drawing.Labels.Add(new GanttLabel(GanttLabelKind.Section, section.Lines, x, middle, _colors.Text));
-				DrawMarks(drawing, section.Remarks, x, middle);
-				DrawNotes(drawing, section.Remarks, x, y, middle - y);
+				var label = new GanttLabel(GanttLabelKind.Section, section.Lines, x, middle, _colors.Text);
+				var title = new GanttTexts(sectionId, null) { Extent = BoxOf(label) };
+				drawing.Texts.Add(title);
+				title.Labels.Add(label);
+				AddPlace(drawing, sectionId, new GanttPlace(null, BoxOf(label), BoxOf(label), BoxOf(label)));
+				if (section.Remarks.Count > 0)
+				{
+					var notes = new GanttTexts(Follower(sectionId), null);
+					drawing.Texts.Add(notes);
+					DrawMarks(notes, section.Remarks, x, middle);
+					DrawNotes(drawing, notes, section.Remarks, x, y, middle - y);
+				}
 			}
 
 			foreach (var row in section.Rows)
 			{
+				var texts = new GanttTexts(Follower(row.Task.Id), row.Task.Id);
+				drawing.Texts.Add(texts);
+				GanttEnhancedBar? bar = null;
 				if (row.Placed)
 				{
 					var half = HalfHeight(row);
 					var box = new ShapeBox(x + row.Left, y + row.Middle - half, x + row.Right, y + row.Middle + half);
-					drawing.Bars.Add(Bar(row, box));
+					bar = Bar(row, box);
+					drawing.Bars.Add(bar);
 					if (row.PlannedX is { } planned)
 					{
 						var (left, right) = row.Task.Milestone ? (planned - half - PlanOutset, planned + half + PlanOutset) : (row.Left, Math.Max(planned, row.Left + LeastBar));
-						drawing.Plans.Add(new GanttPlan(new ShapeBox(x + left, box.Top - PlanOutset, x + right, box.Bottom + PlanOutset), row.Task.Milestone));
+						drawing.Plans.Add(new GanttPlan(row.Task.Id, new ShapeBox(x + left, box.Top - PlanOutset, x + right, box.Bottom + PlanOutset), row.Task.Milestone));
 					}
 				}
 
@@ -1278,36 +1314,131 @@ internal static partial class GanttEnhancedLayoutStep
 				{
 					if (row.Task.Crit)
 					{
-						drawing.Signs.Add(new GanttSign(x + SignRadius, y + row.Middle, _colors.Critical));
+						texts.Signs.Add(new GanttSign(x + SignRadius, y + row.Middle, _colors.Critical));
 					}
 
-					drawing.Labels.Add(new GanttLabel(GanttLabelKind.Task, row.Name, x + _indent, FirstMiddle(row, y), _colors.Text, row.Id));
+					texts.Labels.Add(new GanttLabel(GanttLabelKind.Task, row.Name, x + _indent, FirstMiddle(row, y), _colors.Text, row.Id));
 					if (row.Owner.Count > 0)
 					{
 						var first = y + row.Middle - ((row.Owner.Count - 1) * LineHeight(GanttLabelKind.Owner) / 2);
-						drawing.Labels.Add(new GanttLabel(GanttLabelKind.Owner, row.Owner, x + _ownerLeft, first, _colors.Quiet));
+						texts.Labels.Add(new GanttLabel(GanttLabelKind.Owner, row.Owner, x + _ownerLeft, first, _colors.Quiet));
 					}
 				}
 				else if (row.Placed)
 				{
-					DrawName(drawing, row, x, y);
+					DrawName(drawing, texts, row, x, y);
 				}
 
 				if (row.Values.Length > 0 && (row.Placed || !_compact))
 				{
 					if (!_compact)
 					{
-						AddPlate(drawing, Plate(row, row.ValuesX, row.ValuesWidth, row.ValuesOffset), x, y);
+						AddPlate(drawing, texts, Plate(row, row.ValuesX, row.ValuesWidth, row.ValuesOffset), x, y);
 					}
 
 					// What stands off the plan is what a reader looks for first.
 					var color = row.Details.Difference is null ? _colors.Quiet : _colors.Text;
-					drawing.Labels.Add(new GanttLabel(ValuesKind(row), [row.Values], x + row.ValuesX, y + row.Middle + row.ValuesOffset, color));
+					texts.Labels.Add(new GanttLabel(ValuesKind(row), [row.Values], x + row.ValuesX, y + row.Middle + row.ValuesOffset, color));
 				}
 
-				DrawMarks(drawing, row.Remarks, x, y + row.Middle);
-				DrawNotes(drawing, row.Remarks, x, y, row.Middle);
+				DrawMarks(texts, row.Remarks, x, y + row.Middle);
+				DrawNotes(drawing, texts, row.Remarks, x, y, row.Middle);
+				if (PlaceOf(row.Task, bar, texts) is { } place)
+				{
+					AddPlace(drawing, row.Task.Id, place);
+				}
 			}
+		}
+
+		private static string? Follower(string? element) => element is null ? null : GanttAnimation.TextsId(element);
+
+		/// <summary>
+		/// The animation id of a drawn section: <c>section:&lt;n&gt;</c> of its statement, the next one of its name after
+		/// <paramref name="after"/> statements, or the first one.
+		/// </summary>
+		private string? SectionId(string name, ref int after)
+		{
+			for (var i = after; i < _db.Sections.Count; i++)
+			{
+				if (_db.Sections[i] == name)
+				{
+					after = i + 1;
+					return GanttAnimation.SectionId(i);
+				}
+			}
+
+			for (var i = 0; i < after; i++)
+			{
+				if (_db.Sections[i] == name)
+				{
+					return GanttAnimation.SectionId(i);
+				}
+			}
+
+			return null;
+		}
+
+		/// <summary>A task of an id that an earlier one has is no target of its own.</summary>
+		private static void AddPlace(GanttEnhancedDrawing drawing, string? id, GanttPlace place)
+		{
+			if (id is not null)
+			{
+				drawing.Places.TryAdd(id, place);
+			}
+		}
+
+		/// <summary>Where a task stands, or <c>null</c> for one with no bar in a chart that then draws no name either.</summary>
+		private GanttPlace? PlaceOf(GanttDbTask task, GanttEnhancedBar? bar, GanttTexts texts)
+		{
+			var shape = ShapeBounds.None;
+			if (bar is not null)
+			{
+				shape = new ShapeBounds(bar.Box.Left, bar.Box.Top, bar.Box.Right, bar.Box.Bottom);
+			}
+			else if (texts.Labels.Count > 0)
+			{
+				shape = BoxOf(texts.Labels[0]);
+			}
+
+			if (shape.IsEmpty)
+			{
+				return null;
+			}
+
+			var (anchor, all) = (shape, shape);
+			void Add(ShapeBounds box)
+			{
+				all = all.Union(box);
+				if (box.MinX >= shape.MinX && box.MinY < shape.MaxY && box.MaxY > shape.MinY)
+				{
+					anchor = anchor.Union(box);
+				}
+			}
+
+			foreach (var label in texts.Labels)
+			{
+				Add(BoxOf(label));
+			}
+
+			foreach (var mark in texts.Marks)
+			{
+				Add(new ShapeBounds(mark.X - (_markWidth / 2), mark.Y - (NumberedMark.Height / 2), mark.X + (_markWidth / 2), mark.Y + (NumberedMark.Height / 2)));
+			}
+
+			foreach (var sign in texts.Signs)
+			{
+				Add(new ShapeBounds(sign.X - SignRadius, sign.Y - SignRadius, sign.X + SignRadius, sign.Y + SignRadius));
+			}
+
+			// A leader meets the shape in the middle of its height, with room to the texts beside it for its dot.
+			anchor = new ShapeBounds(anchor.MinX, shape.MinY, anchor.MaxX + (anchor.MaxX > shape.MaxX ? TextGap : 0), shape.MaxY);
+			return new GanttPlace(task, shape, anchor, all) { Bar = bar };
+		}
+
+		private ShapeBounds BoxOf(GanttLabel label)
+		{
+			var top = label.Middle - (LineHeight(label.Kind) / 2);
+			return new ShapeBounds(label.X, top, label.X + Widest(label.Lines, label.Kind), top + (label.Lines.Count * LineHeight(label.Kind)));
 		}
 
 		/// <summary>The bar with its progress and the hatch of a wait.</summary>
@@ -1329,13 +1460,13 @@ internal static partial class GanttEnhancedLayoutStep
 		private static double FirstMiddle(Row row, double y) => y + row.Middle - ((row.Name.Count - 1) * LineHeight(GanttLabelKind.Task) / 2);
 
 		/// <summary>A task's sign and name in compact mode, in its bar or beside it.</summary>
-		private void DrawName(GanttEnhancedDrawing drawing, Row row, double x, double y)
+		private void DrawName(GanttEnhancedDrawing drawing, GanttTexts texts, Row row, double x, double y)
 		{
 			var left = x + (row.Beside ? row.LastX + TextGap : row.Left + BarTextInset);
 			var color = _ink;
 			if (row.Beside)
 			{
-				AddPlate(drawing, Plate(row, left - x, BesideWidth(row)), x, y);
+				AddPlate(drawing, texts, Plate(row, left - x, BesideWidth(row)), x, y);
 			}
 			else
 			{
@@ -1345,20 +1476,20 @@ internal static partial class GanttEnhancedLayoutStep
 			if (row.Task.Crit)
 			{
 				var paint = row.Beside ? _colors.Critical : Sign(color, Fill(row.Task));
-				drawing.Signs.Add(new GanttSign(left + SignRadius, y + row.Middle, paint));
+				texts.Signs.Add(new GanttSign(left + SignRadius, y + row.Middle, paint));
 				left += (2 * SignRadius) + 4;
 			}
 
-			drawing.Labels.Add(new GanttLabel(GanttLabelKind.Task, row.Name, left, FirstMiddle(row, y), color.Hex, row.Id));
+			texts.Labels.Add(new GanttLabel(GanttLabelKind.Task, row.Name, left, FirstMiddle(row, y), color.Hex, row.Id));
 		}
 
 		/// <summary>Adds a background under a text at <paramref name="box"/> of the chart when a line goes through it.</summary>
-		private void AddPlate(GanttEnhancedDrawing drawing, ShapeBox box, double x, double y)
+		private void AddPlate(GanttEnhancedDrawing drawing, GanttTexts texts, ShapeBox box, double x, double y)
 		{
 			var plate = new ShapeBox(x + box.Left, y + box.Top, x + box.Right, y + box.Bottom);
 			if (Crossed(box) || OnGrid(drawing, plate))
 			{
-				drawing.Plates.Add(plate);
+				texts.Plates.Add(plate);
 			}
 		}
 

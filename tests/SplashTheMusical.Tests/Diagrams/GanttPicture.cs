@@ -7,20 +7,6 @@ using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
-/// <summary>A look that draws gantt charts in the enhanced layout, with the colours of another look when it has one.</summary>
-public sealed class EnhancedGanttLook(string name = "enhanced-gantt", IDiagramLook? colors = null) : IDiagramLook
-{
-	public static EnhancedGanttLook Instance { get; } = new();
-
-	public string Name => name;
-
-	public MermaidValue? ConfigDefaults => colors?.ConfigDefaults;
-
-	public IThemeProvider? Themes => colors?.Themes;
-
-	public LookOptions Options { get; } = (colors?.Options ?? LookOptions.Default) with { EnhancedTypes = ["gantt"] };
-}
-
 /// <summary>A gantt chart in the enhanced layout as its SVG gives it: the texts, the bars and the lines with their places.</summary>
 public sealed class GanttPicture
 {

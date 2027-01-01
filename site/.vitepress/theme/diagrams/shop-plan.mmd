@@ -1,0 +1,12 @@
+%% @subtitle The card payments are late, and the opening moves with them.
+%% @asof 2027-01-27
+gantt
+  title The shop opens online
+  dateFormat YYYY-MM-DD
+  section Build
+  %% @owner Raj
+  Orders :done, orders, 2027-01-11, 9d
+  %% @owner Mei @progress 45% @planned 14d
+  Card payments :active, crit, pay, after orders, 20d
+  section Open
+  Shop is open :milestone, open, after pay, 0d

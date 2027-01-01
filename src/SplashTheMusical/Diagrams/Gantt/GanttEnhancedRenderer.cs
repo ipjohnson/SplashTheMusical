@@ -1,3 +1,4 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
@@ -11,7 +12,8 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </remarks>
 internal static class GanttEnhancedRenderer
 {
-	public static void Render(GanttEnhancedDrawing drawing, SvgWriter svg, string fontFamily, ITextMeasurer measurer)
+	/// <param name="players">What an animation of the chart draws, each part of it empty for a chart that plays none.</param>
+	public static void Render(GanttEnhancedDrawing drawing, SvgWriter svg, string fontFamily, ITextMeasurer measurer, GanttPlayers players = default)
 	{
 		ArgumentNullException.ThrowIfNull(drawing);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -37,7 +39,10 @@ internal static class GanttEnhancedRenderer
 		Start(svg, "stm-gantt-waits");
 		foreach (var wait in drawing.Waits)
 		{
+			var played = players.StartTexts(svg, wait.Task);
 			Wait(svg, wait, colors.Wait);
+			GanttPlayers.End(svg, played);
+			players.WriteCopy(svg, wait.Task, writer => Wait(writer, wait, colors.Wait));
 		}
 
 		svg.EndElement();
@@ -46,7 +51,10 @@ internal static class GanttEnhancedRenderer
 			Start(svg, "stm-gantt-plans");
 			foreach (var plan in drawing.Plans)
 			{
+				var played = players.StartTexts(svg, plan.Task);
 				Plan(svg, plan, colors.Plan);
+				GanttPlayers.End(svg, played);
+				players.WriteCopy(svg, plan.Task, writer => Plan(writer, plan, colors.Plan));
 			}
 
 			svg.EndElement();
@@ -55,40 +63,100 @@ internal static class GanttEnhancedRenderer
 		Start(svg, "stm-gantt-markers");
 		foreach (var marker in drawing.Markers)
 		{
+			var played = players.StartTexts(svg, marker.Task);
 			Marker(svg, marker, colors);
+			GanttPlayers.End(svg, played);
 		}
 
 		svg.EndElement();
 		Start(svg, "stm-gantt-bars");
 		foreach (var bar in drawing.Bars)
 		{
-			Bar(svg, bar);
+			var played = players.Start(svg, bar.Task.Id);
+			Bar(svg, bar, played);
+			GanttPlayers.End(svg, played);
+			players.Messages?.WriteLink(svg, bar.Task.Id ?? "");
 		}
 
 		svg.EndElement();
+		if (players.Messages is { DrawsPlayheads: true } messages)
+		{
+			messages.WritePlayheads(svg);
+		}
+
 		Start(svg, "stm-gantt-labels");
-		foreach (var plate in drawing.Plates)
+		foreach (var texts in drawing.Texts)
 		{
-			Box(svg, plate, 2, colors.Background, "stm-gantt-plate");
-		}
+			var played = players.Start(svg, texts.Element);
+			if (texts.Extent is { } extent && players.Scales(texts.Element))
+			{
+				AnimationStylesheet.WriteExtent(svg, extent);
+			}
 
-		foreach (var sign in drawing.Signs)
-		{
-			ToneDrawing.WriteSign(svg, sign.Paint, Round(sign.X), Round(sign.Y), GanttEnhancedLayoutStep.SignRadius);
-		}
-
-		foreach (var label in drawing.Labels)
-		{
-			Label(svg, label, fontFamily, measurer);
-		}
-
-		foreach (var mark in drawing.Marks)
-		{
-			NumberedMark.Write(svg, drawing.Tones, mark.Number, mark.X, mark.Y, fontFamily, measurer);
+			Texts(svg, texts, drawing, withIds: true, fontFamily, measurer);
+			GanttPlayers.End(svg, played);
+			players.WriteCopy(svg, texts.Task, writer => Texts(writer, texts, drawing, withIds: false, fontFamily, measurer));
 		}
 
 		svg.EndElement();
 		drawing.Frame.Write(svg);
+		States(svg, drawing, players.States);
+	}
+
+	/// <summary>The marks, badges, counts and meters of the tasks, in front of every text.</summary>
+	private static void States(SvgWriter svg, GanttEnhancedDrawing drawing, StateDrawing? states)
+	{
+		if (states is null)
+		{
+			return;
+		}
+
+		var started = false;
+		foreach (var (id, place) in drawing.Places)
+		{
+			if (!states.Draws(id))
+			{
+				continue;
+			}
+
+			if (!started)
+			{
+				Start(svg, "stm-states");
+				started = true;
+			}
+
+			var shape = place.Shape;
+			states.WriteOn(svg, id, (shape.MinX + shape.MaxX) / 2, (shape.MinY + shape.MaxY) / 2, shape.Width, shape.Height);
+		}
+
+		if (started)
+		{
+			svg.EndElement();
+		}
+	}
+
+	/// <param name="withIds">Whether each text has its id, which a sweep's copy of it leaves out.</param>
+	private static void Texts(SvgWriter svg, GanttTexts texts, GanttEnhancedDrawing drawing, bool withIds, string fontFamily, ITextMeasurer measurer)
+	{
+		foreach (var plate in texts.Plates)
+		{
+			Box(svg, plate, 2, drawing.Colors.Background, "stm-gantt-plate");
+		}
+
+		foreach (var sign in texts.Signs)
+		{
+			ToneDrawing.WriteSign(svg, sign.Paint, Round(sign.X), Round(sign.Y), GanttEnhancedLayoutStep.SignRadius);
+		}
+
+		foreach (var label in texts.Labels)
+		{
+			Label(svg, label, withIds, fontFamily, measurer);
+		}
+
+		foreach (var mark in texts.Marks)
+		{
+			NumberedMark.Write(svg, drawing.Tones, mark.Number, mark.X, mark.Y, fontFamily, measurer);
+		}
 	}
 
 	private static double Round(double value) => FrameLayout.Round(value);
@@ -121,7 +189,8 @@ internal static class GanttEnhancedRenderer
 		}
 	}
 
-	private static void Bar(SvgWriter svg, GanttEnhancedBar bar)
+	/// <param name="played">Whether the bar is in the group of an animation, which paints only the shapes of a group in it.</param>
+	private static void Bar(SvgWriter svg, GanttEnhancedBar bar, bool played)
 	{
 		var box = bar.Box;
 		var outlineWidth = bar.Task.Crit ? 2 : 1;
@@ -131,9 +200,19 @@ internal static class GanttEnhancedRenderer
 			@class += " clickable";
 		}
 
+		if (played)
+		{
+			svg.StartElement(SvgName.G);
+		}
+
 		if (bar.Task.Milestone)
 		{
 			Diamond.Write(svg, (box.Left + box.Right) / 2, (box.Top + box.Bottom) / 2, (box.Bottom - box.Top) / 2, bar.Fill, bar.Outline, outlineWidth, bar.Id, @class);
+			if (played)
+			{
+				svg.EndElement();
+			}
+
 			return;
 		}
 
@@ -148,6 +227,11 @@ internal static class GanttEnhancedRenderer
 		svg.WriteAttribute(SvgName.Stroke, bar.Outline);
 		svg.WriteAttribute("stroke-width", Round(2 * inset));
 		svg.EndElement();
+		if (played)
+		{
+			svg.EndElement();
+		}
+
 		var inside = new ShapeBox(box.Left + (2 * inset), box.Top + (2 * inset), box.Right - (2 * inset), box.Bottom - (2 * inset));
 		var done = inside.Left + (bar.Progress * (inside.Right - inside.Left));
 		if (bar.ProgressFill is { } fill)
@@ -230,7 +314,7 @@ internal static class GanttEnhancedRenderer
 		svg.EndElement();
 	}
 
-	private static void Label(SvgWriter svg, GanttLabel label, string fontFamily, ITextMeasurer measurer)
+	private static void Label(SvgWriter svg, GanttLabel label, bool withId, string fontFamily, ITextMeasurer measurer)
 	{
 		var font = GanttEnhancedLayoutStep.Font(label.Kind, fontFamily);
 		var lineHeight = GanttEnhancedLayoutStep.LineHeight(label.Kind);
@@ -240,7 +324,7 @@ internal static class GanttEnhancedRenderer
 		}
 
 		svg.StartElement(SvgName.TextElement);
-		if (label.TaskId is { } id)
+		if (withId && label.TaskId is { } id)
 		{
 			svg.WriteAttribute(SvgName.Id, id + "-text");
 		}
@@ -307,6 +391,42 @@ internal static class GanttEnhancedRenderer
 
 			written = text.Length;
 			return !text.Overflowed;
+		}
+	}
+}
+
+/// <summary>What the animation of a chart draws on it, and the layer and group each part of a task plays in.</summary>
+internal readonly struct GanttPlayers(AnimationStylesheet? sheet, StateDrawing? states, MessageDrawing? messages, IReadOnlySet<string>? scaled)
+{
+	public StateDrawing? States { get; } = states;
+
+	public MessageDrawing? Messages { get; } = messages;
+
+	/// <summary>Whether a track scales the element, so its group needs the box that the scale is about.</summary>
+	public bool Scales(string? element) => element is not null && scaled is not null && scaled.Contains(element);
+
+	/// <summary>Starts the layer and the group of an element, and returns whether the element has a group.</summary>
+	public bool Start(SvgWriter svg, string? element)
+	{
+		svg.BeginLayer(element ?? "");
+		return AnimationStylesheet.StartGroup(svg, element is null || sheet is null ? null : sheet.ClassOf(element));
+	}
+
+	/// <summary>Starts a part of a task that fades with it and stands still while its bar is raised.</summary>
+	public bool StartTexts(SvgWriter svg, string? task) => Start(svg, task is null ? null : GanttAnimation.TextsId(task));
+
+	public static void End(SvgWriter svg, bool started)
+	{
+		AnimationStylesheet.EndGroup(svg, started);
+		svg.EndLayer();
+	}
+
+	/// <summary>Writes the part again for a sweep, which shows the copy while the playhead is on the task.</summary>
+	public void WriteCopy(SvgWriter svg, string? task, Action<SvgWriter> write)
+	{
+		if (task is not null)
+		{
+			Messages?.WriteName(svg, task, write);
 		}
 	}
 }

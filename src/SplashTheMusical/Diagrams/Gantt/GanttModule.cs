@@ -26,14 +26,19 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 
 	/// <remarks>A task has its bar's fill and border, as its classes give them in the theme. A section has neither.</remarks>
 	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
-		Bar((GanttLayout)layout, element) is { } bar
-			? new(GanttAnimation.Fill(bar.Task, context.Config), GanttAnimation.Stroke(bar.Task, context.Config), null)
+		((GanttLayout)layout).Enhanced is { } enhanced ? GanttAnimation.Target(enhanced, element)
+			: Bar((GanttLayout)layout, element) is { } bar ? new(GanttAnimation.Fill(bar.Task, context.Config), GanttAnimation.Stroke(bar.Task, context.Config), null)
 			: default;
 
-	/// <remarks>A task is its bar, and a section its title.</remarks>
+	/// <remarks>A task is its bar, with its texts in the enhanced layout, and a section its title.</remarks>
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element)
 	{
 		var gantt = (GanttLayout)layout;
+		if (gantt.Enhanced is { } enhanced)
+		{
+			return GanttAnimation.Place(enhanced, element);
+		}
+
 		if (Bar(gantt, element) is { } bar)
 		{
 			var box = new ShapeBounds(bar.X, bar.Y, bar.X + bar.Width, bar.Y + bar.Height);
@@ -52,6 +57,11 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 	internal override SweepGeometry Sweep(DiagramLayout layout, DiagramRenderContext context)
 	{
 		var gantt = (GanttLayout)layout;
+		if (gantt.Enhanced is { } enhanced)
+		{
+			return GanttAnimation.Sweep(enhanced);
+		}
+
 		var bars = new Dictionary<string, SweepBar>(StringComparer.Ordinal);
 		foreach (var bar in gantt.Drawing.Bars)
 		{
@@ -67,6 +77,9 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 			? new SweepGeometry(_ => 0, 0, 0, bars)
 			: new SweepGeometry(time.X, time.Top, time.Bottom, bars);
 	}
+
+	/// <remarks>The texts of the enhanced layout fade with their task and move nowhere. mermaid.js's layout has no followers.</remarks>
+	internal override (double X, double Y)? FollowerNudge(DiagramLayout layout) => ((GanttLayout)layout).Enhanced is null ? null : (0, 0);
 
 	private static GanttBar? Bar(GanttLayout layout, AnimationElement element)
 	{
@@ -123,7 +136,7 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 		ArgumentNullException.ThrowIfNull(context);
 		if (layout.Enhanced is { } enhanced)
 		{
-			GanttEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer);
+			GanttEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, new GanttPlayers(context.Animation, context.States, context.Messages, context.Scaled));
 			return;
 		}
 
