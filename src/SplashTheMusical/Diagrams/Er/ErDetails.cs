@@ -213,7 +213,7 @@ internal sealed class ErColumnDetails
 	}
 
 	/// <summary>The values the column may have.</summary>
-	public List<string> Values { get; } = [];
+	public List<string> Values { get; private set; } = [];
 
 	public List<string> Marks { get; } = [];
 
