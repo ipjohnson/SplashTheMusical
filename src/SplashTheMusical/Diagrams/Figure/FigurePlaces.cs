@@ -3,8 +3,8 @@ using SplashTheMusical.Looks;
 namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
-/// Where the parts of a figure with a main path stand, as <see cref="FigurePlacer"/> finds them, without the lines of
-/// its edges. Every place is from the picture's top left.
+/// Where the parts of a figure with a main path stand, as <see cref="FigurePlacer"/> finds them, and the lines of its
+/// edges, which <see cref="FigureRouter"/> adds. Every place is from the picture's top left.
 /// </summary>
 internal sealed class FigurePlaces(FigureDirection direction)
 {
@@ -39,6 +39,24 @@ internal sealed class FigurePlaces(FigureDirection direction)
 
 	/// <summary>The room for the lines between the path and the blocks at its right or below it, or an empty box.</summary>
 	public FigureBox RightChannel { get; set; }
+
+	/// <summary>The room for the lines outside the blocks at the left or above them.</summary>
+	public FigureBox LeftOutside { get; set; }
+
+	/// <summary>The room for the lines outside the blocks at the right or below them.</summary>
+	public FigureBox RightOutside { get; set; }
+
+	/// <summary>The bottom of the row and its notes, or 0 without one.</summary>
+	public double RowEnd { get; set; }
+
+	/// <summary>Where the longest of the path and its sides ends, along the path.</summary>
+	public double End { get; set; }
+
+	/// <summary>The lines that join the blocks of the row.</summary>
+	public List<FigureStroke> RowLines { get; } = [];
+
+	/// <summary>The lines of the edges, with their texts.</summary>
+	public List<FigureRoute> Routes { get; } = [];
 
 	/// <summary>The place of each block by each of its names.</summary>
 	public Dictionary<string, FigurePlacedBlock> Blocks { get; } = new(StringComparer.Ordinal);

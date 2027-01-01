@@ -364,6 +364,9 @@ internal static class FigureProblems
 	public const string NoSentence = "NoSentence";
 	public const string LongText = "LongText";
 	public const string LongLabel = "LongLabel";
+
+	/// <summary>An edge whose text covers a block, a line or another text wherever it stands, which a render gives.</summary>
+	public const string NoRoomForText = "NoRoomForText";
 	/// <summary>A side block that no edge touches, or a point that no edge leaves.</summary>
 	public const string Unreached = "Unreached";
 	public const string UnusedWords = "UnusedWords";
