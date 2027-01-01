@@ -61,9 +61,6 @@ public sealed class LayoutGraph
 	/// </summary>
 	public List<LayoutNodePair> SameRank { get; init; } = [];
 
-	/// <summary>Where edges meet their nodes, for <see cref="DreadLayoutEngine"/>, or <c>null</c> where the engine chooses every place.</summary>
-	internal LayoutPorts? Ports { get; init; }
-
 	/// <summary>The width of the laid out graph, which the engine sets.</summary>
 	public double Width { get; set; }
 
@@ -72,7 +69,8 @@ public sealed class LayoutGraph
 }
 
 /// <summary>
-/// The ends of edges that a diagram holds at a place of their node, and the room it keeps beside a node for them.
+/// The ends of edges that a diagram has <see cref="DreadLayoutEngine"/> hold at a place of their node, and the room it
+/// keeps beside a node for them. Each is by the index of the node or the edge in the <see cref="LayoutGraph"/>.
 /// "Across" is across the flow around the node: to the right where ranks follow each other down or up, and down where
 /// they follow each other to a side.
 /// </summary>

@@ -14,7 +14,8 @@ internal static class DreadDiagramLayout
 	// A title's middle this close past a route counts as clear of it.
 	private const double Slack = 0.5;
 
-	public static void Run(DreadDiagram d, DreadScratch scratch)
+	/// <param name="held">The ends that the caller holds at a place of their node, or <c>null</c> for none.</param>
+	public static void Run(DreadDiagram d, DreadScratch scratch, DreadHeldEnds? held = null)
 	{
 		var m = d.Metrics;
 		var nodeCount = d.NodeCount;
@@ -66,16 +67,16 @@ internal static class DreadDiagramLayout
 			var sideways = Sideways(c, i, d.Direction);
 			var span = sideways ? d.NodeSpanSideways[i] : d.NodeSpan[i];
 			c.Span[i] = double.IsNaN(span) ? Math.Max(0, (sideways ? d.NodeHeight[i] : d.NodeWidth[i]) - (2 * DreadMetrics.Corner)) : span;
-			if (d.Held is { } held)
+			if (held is not null)
 			{
 				Room(c, i, sideways, held.RoomBefore[i], held.RoomAfter[i]);
 			}
 		}
 
-		for (var e = 0; d.Held is { } ends && e < d.EdgeCount; e++)
+		for (var e = 0; held is not null && e < d.EdgeCount; e++)
 		{
-			c.SourceOffset[e] = ends.SourceAt[e];
-			c.TargetOffset[e] = ends.TargetAt[e];
+			c.SourceOffset[e] = held.SourceAt[e];
+			c.TargetOffset[e] = held.TargetAt[e];
 		}
 
 		// An edge from an item to itself sits beside the item, across the flow, and the room laid out for the item

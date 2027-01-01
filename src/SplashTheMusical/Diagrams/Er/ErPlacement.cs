@@ -251,7 +251,7 @@ internal sealed class ErPlacement
 		}
 
 		var ports = _holds ? new LayoutPorts(_cards.Count, edges.Count) : null;
-		var graph = new LayoutGraph { Direction = FlowchartElk.HostDirection(_direction), NodeSpacing = _nodeSpacing, RankSpacing = _rankSpacing, Ports = ports };
+		var graph = new LayoutGraph { Direction = FlowchartElk.HostDirection(_direction), NodeSpacing = _nodeSpacing, RankSpacing = _rankSpacing };
 		for (var i = 0; i < _areas.Count; i++)
 		{
 			var area = _areas[i];
@@ -316,7 +316,7 @@ internal sealed class ErPlacement
 		}
 
 		ResourceGuard.NodesAfterLayout(_cards.Count + _areas.Count + 1, _context.Limits);
-		FlowchartElk.Call(engine, graph, _context, null);
+		FlowchartElk.Call(engine, graph, _context, null, ports);
 		if (graph.Nodes.Count != _cards.Count || graph.Groups.Count != _areas.Count || graph.Edges.Count != edges.Count)
 		{
 			throw new InvalidOperationException($"The layout engine {engine.Name} added or removed nodes, groups or edges of the graph.");

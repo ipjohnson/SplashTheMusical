@@ -5,8 +5,7 @@ Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the read
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
 drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
 comments and its animations, and which every look but `mermaid` draws.
-[The sequence diagram](#the-sequence-diagrams-layout) and [the ER diagram](#the-er-diagrams-layout) have one too, which no
-look turns on yet.
+[The sequence diagram](#the-sequence-diagrams-layout) has one too, which no look turns on yet.
 A gantt chart and an ER diagram take all of their words, and every other type the words of the whole diagram, as
 [What is read now](#what-is-read-now) says. An ER diagram's are not drawn yet. This document also says when to write a
 Mermaid type and when to write a [figure](figure.md), and it gives the words the two share.

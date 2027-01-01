@@ -12,7 +12,7 @@ public class DreadHeldEndsTests
 		ports.RoomAfter[2] = 30;
 		ports.TargetAt[1] = 65;
 		ports.SourceAt[1] = -40;
-		var graph = new LayoutGraph { Direction = direction, NodeSpacing = 20, RankSpacing = 40, Ports = hold ? ports : null };
+		var graph = new LayoutGraph { Direction = direction, NodeSpacing = 20, RankSpacing = 40 };
 		for (var i = 0; i < 4; i++)
 		{
 			graph.Nodes.Add(new LayoutNode { Id = "n" + i, Width = 100, Height = 100, Declared = i });
@@ -23,7 +23,7 @@ public class DreadHeldEndsTests
 			graph.Edges.Add(new LayoutEdge { Id = "e" + i, Source = 0, Target = i + 1, Declared = i });
 		}
 
-		DreadLayoutEngine.Instance.Layout(graph);
+		DreadLayoutEngine.Instance.LayoutWith(graph, null, null, false, hold ? ports : null, CancellationToken.None);
 		return graph;
 	}
 

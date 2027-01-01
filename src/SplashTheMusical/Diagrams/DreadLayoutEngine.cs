@@ -36,18 +36,18 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 
 	public string Name => _levels ? GraphLayoutChoice.DreadLevels : GraphLayoutChoice.Dread;
 
-	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => LayoutWith(graph, null, null, false, cancellationToken);
+	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => LayoutWith(graph, null, null, false, null, cancellationToken);
 
 	/// <summary>Lays out <paramref name="graph"/> with the settings of the config's <paramref name="dread"/> block, or with none of them without it.</summary>
-	public void LayoutWith(LayoutGraph graph, DreadConfig? dread, CancellationToken cancellationToken) => LayoutWith(graph, null, dread, false, cancellationToken);
+	public void LayoutWith(LayoutGraph graph, DreadConfig? dread, CancellationToken cancellationToken) => LayoutWith(graph, null, dread, false, null, cancellationToken);
 
 	/// <summary>
 	/// Lays out <paramref name="graph"/> with the buffers <paramref name="pool"/> keeps for the engine, which a render
 	/// rents from its <see cref="MermaidBufferPool"/>, or with new ones without it. With <paramref name="byLevels"/>
 	/// each level's order is decided on its own, as <see cref="Levels"/> always does, which a render with collapse in
-	/// play asks for.
+	/// play asks for. The engine chooses the place of every end that <paramref name="ports"/> does not hold.
 	/// </summary>
-	public void LayoutWith(LayoutGraph graph, Layout.Dagre.DagreScratch? pool, DreadConfig? dread, bool byLevels, CancellationToken cancellationToken)
+	public void LayoutWith(LayoutGraph graph, Layout.Dagre.DagreScratch? pool, DreadConfig? dread, bool byLevels, LayoutPorts? ports, CancellationToken cancellationToken)
 	{
 		var levels = _levels || byLevels;
 		ArgumentNullException.ThrowIfNull(graph);
@@ -147,16 +147,12 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 			}
 		}
 
-		if (graph.Ports is { } ports)
-		{
-			Hold(ports, nodes, edges, d, arena);
-		}
-
+		var held = ports is null ? null : Hold(ports, nodes, edges, arena);
 		Share(graph, edges, d, dread);
 		scratch.Check = cancellationToken.CanBeCanceled ? new DreadCheck(cancellationToken.ThrowIfCancellationRequested) : null;
 		try
 		{
-			DreadDiagramLayout.Run(d, scratch);
+			DreadDiagramLayout.Run(d, scratch, held);
 		}
 		finally
 		{
@@ -213,7 +209,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		graph.Height = d.Height;
 	}
 
-	private static void Hold(LayoutPorts ports, int[] nodes, int[] edges, DreadDiagram d, DreadArena arena)
+	private static DreadHeldEnds Hold(LayoutPorts ports, int[] nodes, int[] edges, DreadArena arena)
 	{
 		var (before, after) = (arena.Doubles(nodes.Length), arena.Doubles(nodes.Length));
 		for (var i = 0; i < nodes.Length; i++)
@@ -229,7 +225,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 			target[e] = ports.TargetAt[edges[e]];
 		}
 
-		d.Held = new DreadHeldEnds(before, after, source, target);
+		return new DreadHeldEnds(before, after, source, target);
 	}
 
 	/// <summary>

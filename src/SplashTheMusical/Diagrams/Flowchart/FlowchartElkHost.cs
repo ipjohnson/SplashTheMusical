@@ -54,14 +54,19 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary>The engine's call, with the render's token cancelled at its deadline too, and the render's checks before and after it.</summary>
-	internal static void Call(ILayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, List<int>? closed)
+	/// <param name="ports">The ends that <see cref="DreadLayoutEngine"/> holds. Another engine is not given them.</param>
+	internal static void Call(ILayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, List<int>? closed, LayoutPorts? ports = null)
 	{
 		var checkpoint = context.Checkpoint;
 		checkpoint.Check();
 
-		// A call that reads the config's dread block, or the collapsed nodes, is a method of its own, so the call of a
-		// render without them captures what it did and allocates no byte more.
-		if (engine is DreadLayoutEngine)
+		// A call that reads the config's dread block, or the collapsed nodes, or that holds ends, is a method of its own,
+		// so the call of a render without them captures what it did and allocates no byte more.
+		if (engine is DreadLayoutEngine && ports is not null)
+		{
+			CallDreadHolding((DreadLayoutEngine)engine, graph, context, ports, checkpoint);
+		}
+		else if (engine is DreadLayoutEngine)
 		{
 			CallDread((DreadLayoutEngine)engine, graph, context, closed, checkpoint);
 		}
@@ -82,7 +87,15 @@ internal sealed partial class FlowchartElk
 		// collapsed groups, even none, and one whose source or config draws a group collapsed. The owner decided on
 		// 2026-12-26 that the layout chooses this itself, so no host or author has to name another layout for it.
 		var byLevels = context.CollapsedGroups is not null || closed is { Count: > 0 };
-		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, pool, dread, byLevels, token));
+		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, pool, dread, byLevels, null, token));
+	}
+
+	private static void CallDreadHolding(DreadLayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, LayoutPorts ports, Checkpoint checkpoint)
+	{
+		var dread = context.Config.Dread;
+		var pool = context.Scratch?.Dagre;
+		var byLevels = context.CollapsedGroups is not null;
+		CallWithDeadline(checkpoint, token => engine.LayoutWith(graph, pool, dread, byLevels, ports, token));
 	}
 
 	/// <summary>

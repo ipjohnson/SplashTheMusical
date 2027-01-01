@@ -174,9 +174,6 @@ internal sealed class DreadDiagram
 	/// <summary>The same where the ranks round the node run across.</summary>
 	public double[] NodeSpanSideways { get; }
 
-	/// <summary>The ends that the caller holds at a place of their node, or null for none.</summary>
-	public DreadHeldEnds? Held { get; set; }
-
 	/// <summary>The middle of each node, which the layout writes.</summary>
 	public double[] NodeX { get; }
 
