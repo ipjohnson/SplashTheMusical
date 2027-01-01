@@ -20,7 +20,7 @@ internal static class AppProbe
 		return lines;
 	}
 
-	/// <summary>The sources of the diagrams, one of each type the probe renders.</summary>
+	/// <summary>The sources of the diagrams, one or more of each type the probe renders.</summary>
 	public static List<string> Sources()
 	{
 		return
@@ -101,6 +101,43 @@ internal static class AppProbe
 			    Do work: 1: Me, Cat
 			  section Home
 			    Sit down: 5: Me
+
+			""",
+			// Journey with each comment, in rows and with an animation.
+			"""
+			---
+			animation:
+			  steps:
+			    - show: [task:1..task:6]
+			    - show: [task:7..task:12]
+			      callout: { at: task:2, text: the slow part }
+			    - mark: { task:2: fail }
+			      badge: { at: task:4, text: late, as: warn }
+			      group: { nodes: [task:3, task:4], label: At the desk, as: info }
+			---
+			%% @subtitle The form nearly loses the reader.
+			journey
+			  title Joining the library
+			  %% @note Forms: The library must see a proof of address.
+			  section Join
+			    %% @quote It is open when I finish work.
+			    %% @lane Where: Phone
+			    Look up the hours: 4: Dana
+			    %% @quote Two pages, for one book?
+			    %% @fix Ask for the address on the second visit.
+			    Fill in the form: 1: Dana, Librarian
+			    Get the card: 3.5: Dana, Librarian
+			    Take a book home: 5: Dana
+			  section Read
+			    Read on the bus: 4: Dana
+			    Lose the page: none: Dana
+			    Find it again: 3: Dana
+			    Finish the book: 5: Dana
+			  section Join
+			    Ask for another: 2: Librarian
+			    Wait a week: 2: Dana
+			    Pick it up: 4: Dana
+			    Bring both back: 3: Dana
 
 			""",
 			// Git.

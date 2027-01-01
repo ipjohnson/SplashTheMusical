@@ -228,7 +228,7 @@ public class LookOptionsTests
 
 		foreach (var (_, source) in LookCases.All)
 		{
-			mermaid.RenderSvg(source).Should().Be(Mockup.Default.RenderSvg(source));
+			mermaid.RenderSvg(source).Should().Be(Mockup.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" }));
 		}
 	}
 

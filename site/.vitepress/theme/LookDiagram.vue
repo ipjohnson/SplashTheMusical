@@ -1,14 +1,15 @@
 <script setup>
 import StmDiagram from './StmDiagram.vue'
+import libraryVisit from './diagrams/library-visit.mmd?raw'
 import releasePipeline from './diagrams/release-pipeline.mmd?raw'
 import roomBooking from './diagrams/room-booking.mmd?raw'
 import shopPlan from './diagrams/shop-plan.mmd?raw'
 
 // A diagram of the looks guide drawn live in one look, on the look's StmLook.Background: the release pipeline, the gantt
-// chart with diagram="plan", or the sequence diagram with diagram="booking". The guide's column is narrow, so it draws the pipeline top to bottom, which the home
-// page's wide frame draws left to right.
+// chart with diagram="plan", the sequence diagram with diagram="booking", or the user journey with diagram="library". The
+// guide's column is narrow, so it draws the pipeline top to bottom, which the home page's wide frame draws left to right.
 const props = defineProps({ look: { type: String, required: true }, diagram: { type: String, default: 'pipeline' } })
-const sources = { pipeline: releasePipeline.replace('flowchart LR', 'flowchart TB'), plan: shopPlan, booking: roomBooking }
+const sources = { pipeline: releasePipeline.replace('flowchart LR', 'flowchart TB'), plan: shopPlan, booking: roomBooking, library: libraryVisit }
 const source = sources[props.diagram]
 </script>
 

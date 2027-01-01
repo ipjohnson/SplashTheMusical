@@ -1,5 +1,7 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams.Journey;
@@ -10,7 +12,8 @@ internal static class JourneyEnhancedRenderer
 {
 	private const double CurveWidth = 2.5;
 
-	public static void Render(JourneyCurveDrawing drawing, SvgWriter svg, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint)
+	/// <param name="players">What an animation of the journey draws, each part of it empty for a journey that plays none.</param>
+	public static void Render(JourneyCurveDrawing drawing, SvgWriter svg, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint, JourneyPlayers players = default)
 	{
 		ArgumentNullException.ThrowIfNull(drawing);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -20,11 +23,48 @@ internal static class JourneyEnhancedRenderer
 			checkpoint.Check();
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "stm-journey-row");
-			Row(svg, row, drawing, fontFamily, measurer);
+			Row(svg, row, drawing, fontFamily, measurer, checkpoint, players);
 			svg.EndElement();
 		}
 
 		drawing.Frame.Write(svg);
+		States(svg, drawing, players.States);
+	}
+
+	/// <summary>The marks, badges, counts and meters of the tasks, in front of everything else.</summary>
+	private static void States(SvgWriter svg, JourneyCurveDrawing drawing, StateDrawing? states)
+	{
+		if (states is null)
+		{
+			return;
+		}
+
+		var started = false;
+		foreach (var row in drawing.Rows)
+		{
+			foreach (var stop in row.Stops)
+			{
+				if (!states.Draws(stop.Id))
+				{
+					continue;
+				}
+
+				if (!started)
+				{
+					svg.StartElement(SvgName.G);
+					svg.WriteAttribute(SvgName.Class, "stm-states");
+					started = true;
+				}
+
+				var head = JourneyAnimation.Ringed(stop);
+				states.WriteOn(svg, stop.Id, Round((head.MinX + head.MaxX) / 2), Round((head.MinY + head.MaxY) / 2), Round(head.Width), Round(head.Height), stop.Stack);
+			}
+		}
+
+		if (started)
+		{
+			svg.EndElement();
+		}
 	}
 
 	/// <summary>Writes a person's mark, in a row and in the legend.</summary>
@@ -59,16 +99,23 @@ internal static class JourneyEnhancedRenderer
 
 	private static double Round(double value) => FrameLayout.Round(value);
 
-	private static void Row(SvgWriter svg, JourneyRow row, JourneyCurveDrawing drawing, string fontFamily, ITextMeasurer measurer)
+	private static void Row(SvgWriter svg, JourneyRow row, JourneyCurveDrawing drawing, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint, in JourneyPlayers players)
 	{
 		var colors = drawing.Colors;
 		foreach (var area in row.Areas)
 		{
-			svg.StartElement(SvgName.Path);
-			svg.WriteAttribute(SvgName.Class, area.IsGood ? "stm-journey-good" : "stm-journey-bad");
-			svg.WriteAttribute(SvgName.D, new CurvePath(area.Edge, area.Middle));
-			svg.WriteAttribute(SvgName.Fill, colors.Paint(area.IsGood ? JourneyMood.Smile : JourneyMood.Sad).Fill);
-			svg.EndElement();
+			if (!players.Plays)
+			{
+				Area(svg, area, area.Edge, colors);
+				continue;
+			}
+
+			foreach (var part in ByTask(area.Edge))
+			{
+				var played = players.StartTexts(svg, part[0].Task);
+				Area(svg, area, part, colors);
+				JourneyPlayers.End(svg, played);
+			}
 		}
 
 		foreach (var line in row.Grid)
@@ -81,65 +128,197 @@ internal static class JourneyEnhancedRenderer
 			Straight(svg, line, colors.Grid, "stm-journey-border", null);
 		}
 
-		foreach (var line in row.Drops)
+		foreach (var text in row.Texts)
 		{
-			Straight(svg, line, colors.Middle, "stm-journey-drop", "1 3");
-		}
-
-		foreach (var line in row.Stems)
-		{
-			Straight(svg, line, colors.Quiet, "stm-journey-stem", null);
-		}
-
-		foreach (var band in row.Bands)
-		{
-			Band(svg, band, colors.Tones[DiagramTone.Plain], drawing.CornerRadius);
+			Text(svg, text, fontFamily, measurer);
 		}
 
 		foreach (var curve in row.Curves)
 		{
-			svg.StartElement(SvgName.Path);
-			svg.WriteAttribute(SvgName.Class, "stm-journey-curve");
-			svg.WriteAttribute(SvgName.D, new CurvePath(curve, null));
-			svg.WriteAttribute(SvgName.Fill, "none");
-			svg.WriteAttribute(SvgName.Stroke, colors.Curve);
-			svg.WriteAttribute(SvgName.StrokeWidth, CurveWidth);
-			svg.EndElement();
+			if (!players.Plays)
+			{
+				Curve(svg, curve, colors);
+				continue;
+			}
+
+			foreach (var part in ByTask(curve))
+			{
+				var played = players.StartTexts(svg, part[0].Task);
+				Curve(svg, part, colors);
+				JourneyPlayers.End(svg, played);
+			}
 		}
 
 		if (row.Onward is { } end)
 		{
+			var played = players.StartTexts(svg, end.Task);
 			svg.StartElement(SvgName.Path);
 			svg.WriteAttribute(SvgName.Class, "stm-journey-onward");
 			svg.WriteAttribute(SvgName.D, $"M{Round(end.X)},{Round(end.Y - 5)}L{Round(end.X + 8)},{Round(end.Y)}L{Round(end.X)},{Round(end.Y + 5)}Z");
 			svg.WriteAttribute(SvgName.Fill, colors.Curve);
 			svg.EndElement();
+			JourneyPlayers.End(svg, played);
 		}
 
-		foreach (var point in row.Points)
+		foreach (var band in row.Bands)
 		{
-			Face(svg, point, colors.Paint(point.Mood));
+			Section(svg, band, drawing, fontFamily, measurer, players);
 		}
 
-		foreach (var box in row.Panels)
+		foreach (var stop in row.Stops)
+		{
+			var played = players.Start(svg, stop.Id);
+			if (stop.Point is { } point)
+			{
+				Face(svg, stop.Id, point, colors.Paint(point.Mood), played);
+			}
+			else if (stop.Missing is { } missing)
+			{
+				if (players.Scales(stop.Id))
+				{
+					AnimationStylesheet.WriteExtent(svg, stop.Head);
+				}
+
+				Text(svg, missing, fontFamily, measurer);
+			}
+
+			JourneyPlayers.End(svg, played);
+		}
+
+		foreach (var stop in row.Stops)
+		{
+			checkpoint.Check();
+			var played = players.StartTexts(svg, stop.Id);
+			Around(svg, stop, drawing, fontFamily, measurer);
+			JourneyPlayers.End(svg, played);
+		}
+	}
+
+	/// <summary>What stands around a task's point and under it.</summary>
+	private static void Around(SvgWriter svg, JourneyStop stop, JourneyCurveDrawing drawing, string fontFamily, ITextMeasurer measurer)
+	{
+		var colors = drawing.Colors;
+		foreach (var line in stop.Drops)
+		{
+			Straight(svg, line, colors.Middle, "stm-journey-drop", "1 3");
+		}
+
+		if (stop.Stem is { } stem)
+		{
+			Straight(svg, stem, colors.Quiet, "stm-journey-stem", null);
+		}
+
+		foreach (var box in stop.Panels)
 		{
 			Box(svg, box, colors, drawing.CornerRadius);
 		}
 
-		foreach (var (number, x, y) in row.Notes)
+		foreach (var (number, x, y) in stop.Notes)
 		{
 			NumberedMark.Write(svg, colors.Tones, number, x, y, fontFamily, measurer);
 		}
 
-		foreach (var mark in row.Marks)
+		foreach (var mark in stop.Marks)
 		{
 			WritePerson(svg, mark.Person, mark.X, mark.Middle, fontFamily, measurer);
 		}
 
-		foreach (var text in row.Texts)
+		foreach (var text in stop.Texts)
 		{
 			Text(svg, text, fontFamily, measurer);
 		}
+	}
+
+	/// <summary>The pieces of a curve in runs of one task each.</summary>
+	private static List<List<JourneyBezier>> ByTask(List<JourneyBezier> pieces)
+	{
+		var parts = new List<List<JourneyBezier>>();
+		foreach (var piece in pieces)
+		{
+			if (parts.Count == 0 || parts[^1][^1].Task != piece.Task)
+			{
+				parts.Add([]);
+			}
+
+			parts[^1].Add(piece);
+		}
+
+		return parts;
+	}
+
+	private static void Area(SvgWriter svg, JourneyArea area, List<JourneyBezier> edge, JourneyColors colors)
+	{
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.Class, area.IsGood ? "stm-journey-good" : "stm-journey-bad");
+		svg.WriteAttribute(SvgName.D, new CurvePath(edge, area.Middle));
+		svg.WriteAttribute(SvgName.Fill, colors.Paint(area.IsGood ? JourneyMood.Smile : JourneyMood.Sad).Fill);
+		svg.EndElement();
+	}
+
+	private static void Curve(SvgWriter svg, List<JourneyBezier> curve, JourneyColors colors)
+	{
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.Class, "stm-journey-curve");
+		svg.WriteAttribute(SvgName.D, new CurvePath(curve, null));
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, colors.Curve);
+		svg.WriteAttribute(SvgName.StrokeWidth, CurveWidth);
+		svg.EndElement();
+	}
+
+	/// <summary>A section's band with its name and the marks of its notes.</summary>
+	private static void Section(SvgWriter svg, JourneyBand band, JourneyCurveDrawing drawing, string fontFamily, ITextMeasurer measurer, in JourneyPlayers players)
+	{
+		var colors = drawing.Colors;
+		var played = players.Start(svg, band.Id);
+		if (band.Id is { } id && players.Scales(id) && drawing.Sections[id] is { Count: > 1 } bands)
+		{
+			// The bands of one section are scaled about one middle.
+			var all = ShapeBounds.None;
+			foreach (var each in bands)
+			{
+				all = all.Union(each.Box);
+			}
+
+			AnimationStylesheet.WriteExtent(svg, all);
+		}
+
+		// A paint track reaches a band in a group. The layers hold one painted shape of an element, which is its first.
+		var painted = played && band.Id is { } own && drawing.Sections[own][0] == band;
+		if (painted)
+		{
+			svg.StartElement(SvgName.G);
+		}
+
+		Band(svg, band, colors.Tones[DiagramTone.Plain], drawing.CornerRadius);
+		if (painted)
+		{
+			svg.EndElement();
+		}
+
+		// A paint track reaches every rect of a group in the section's own, and the numbered marks are not to change.
+		var apart = played && band.Notes.Count > 0;
+		if (apart)
+		{
+			svg.StartElement(SvgName.G);
+		}
+
+		foreach (var (number, x, y) in band.Notes)
+		{
+			NumberedMark.Write(svg, colors.Tones, number, x, y, fontFamily, measurer);
+		}
+
+		if (apart)
+		{
+			svg.EndElement();
+		}
+
+		if (band.Name is { } name)
+		{
+			Text(svg, name, fontFamily, measurer);
+		}
+
+		JourneyPlayers.End(svg, played);
 	}
 
 	/// <summary>A card or a cell, with its outline inside its bounds.</summary>
@@ -188,28 +367,23 @@ internal static class JourneyEnhancedRenderer
 	}
 
 	/// <summary>The face mermaid.js gives the score: it smiles over 3 and is sad under it. The best and the worst are full.</summary>
-	private static void Face(SvgWriter svg, JourneyPoint point, TonePaint paint)
+	/// <param name="played">Whether the face is in the group of an animation, which paints only the shapes of a group in it.</param>
+	private static void Face(SvgWriter svg, string id, JourneyPoint point, TonePaint paint, bool played)
 	{
-		var (ground, features) = point.IsFull ? (paint.Outline, paint.Fill) : (paint.Fill, paint.Outline);
-		var r = point.Radius;
+		var (ground, features) = Colors(point, paint);
+		var (cx, cy, r) = (Round(point.X), Round(point.Y), point.Radius);
 		svg.StartElement(SvgName.G);
 		svg.WriteAttribute(SvgName.Class, "stm-journey-point");
-		svg.WriteAttribute(SvgName.DataId, point.Id);
-		svg.WriteAttribute(SvgName.Transform, $"translate({Round(point.X)}, {Round(point.Y)})");
-		svg.StartElement("circle");
-		svg.WriteAttribute("r", r - 0.75);
-		svg.WriteAttribute(SvgName.Fill, ground);
-		svg.WriteAttribute(SvgName.Stroke, paint.Outline);
-		svg.WriteAttribute(SvgName.StrokeWidth, 1.5);
-		svg.EndElement();
+		svg.WriteAttribute(SvgName.DataId, id);
+		Circle(svg, "stm-journey-face", cx, cy, r - 0.75, ground, paint.Outline);
+		if (played)
+		{
+			svg.EndElement();
+		}
+
 		foreach (var side in (ReadOnlySpan<int>)[-1, 1])
 		{
-			svg.StartElement("circle");
-			svg.WriteAttribute("cx", Round(side * r * 0.33));
-			svg.WriteAttribute("cy", Round(r * -0.22));
-			svg.WriteAttribute("r", Round(r * 0.13));
-			svg.WriteAttribute(SvgName.Fill, features);
-			svg.EndElement();
+			Circle(svg, "stm-journey-eye", Round(cx + (side * r * 0.33)), Round(cy - (r * 0.22)), Round(r * 0.13), features, null);
 		}
 
 		var (corner, bend) = point.Mood switch
@@ -218,14 +392,39 @@ internal static class JourneyEnhancedRenderer
 			JourneyMood.Sad => (0.52, 0.02),
 			_ => (0.36, 0.36),
 		};
-		var x = Round(r * 0.45);
+		var x = r * 0.45;
+		var y = Round(cy + (r * corner));
 		svg.StartElement(SvgName.Path);
-		svg.WriteAttribute(SvgName.D, $"M{-x},{Round(r * corner)}Q0,{Round(r * bend)},{x},{Round(r * corner)}");
+		svg.WriteAttribute(SvgName.D, $"M{Round(cx - x)},{y}Q{cx},{Round(cy + (r * bend))},{Round(cx + x)},{y}");
 		svg.WriteAttribute(SvgName.Fill, "none");
 		svg.WriteAttribute(SvgName.Stroke, features);
 		svg.WriteAttribute(SvgName.StrokeWidth, Round(r * 0.15));
 		svg.WriteAttribute("stroke-linecap", "round");
 		svg.EndElement();
+		if (!played)
+		{
+			svg.EndElement();
+		}
+	}
+
+	/// <summary>The fill of a face, and the colour of its eyes and its mouth.</summary>
+	public static (string Ground, string Features) Colors(JourneyPoint point, TonePaint paint) =>
+		point.IsFull ? (paint.Outline, paint.Fill) : (paint.Fill, paint.Outline);
+
+	private static void Circle(SvgWriter svg, string @class, double cx, double cy, double r, string fill, string? outline)
+	{
+		svg.StartElement("circle");
+		svg.WriteAttribute(SvgName.Class, @class);
+		svg.WriteAttribute("cx", cx);
+		svg.WriteAttribute("cy", cy);
+		svg.WriteAttribute("r", r);
+		svg.WriteAttribute(SvgName.Fill, fill);
+		if (outline is not null)
+		{
+			svg.WriteAttribute(SvgName.Stroke, outline);
+			svg.WriteAttribute(SvgName.StrokeWidth, 1.5);
+		}
+
 		svg.EndElement();
 	}
 
@@ -342,5 +541,36 @@ internal static class JourneyEnhancedRenderer
 			text.Append(",");
 			text.Append(Round(y));
 		}
+	}
+}
+
+/// <summary>What the animation of a journey draws on it, and the layer and group each part of a task plays in.</summary>
+/// <param name="plays">
+/// Whether the source has an animation, so the curve is drawn in a part for each task. An output that plays nothing draws the
+/// same parts, because a player's last frame is that drawing.
+/// </param>
+internal readonly struct JourneyPlayers(bool plays, AnimationStylesheet? sheet, StateDrawing? states, IReadOnlySet<string>? scaled)
+{
+	public bool Plays { get; } = plays;
+
+	public StateDrawing? States { get; } = states;
+
+	/// <summary>Whether a track scales the element, so its group needs the box that the scale is about.</summary>
+	public bool Scales(string element) => scaled is not null && scaled.Contains(element);
+
+	/// <summary>Starts the layer and the group of an element, and returns whether the element has a group.</summary>
+	public bool Start(SvgWriter svg, string? element)
+	{
+		svg.BeginLayer(element ?? "");
+		return AnimationStylesheet.StartGroup(svg, element is null ? null : sheet?.ClassOf(element));
+	}
+
+	/// <summary>Starts a part of a task that fades with it and stands still while its face is raised.</summary>
+	public bool StartTexts(SvgWriter svg, string task) => Plays ? Start(svg, AnimationFollowers.TextsId(task)) : Start(svg, null);
+
+	public static void End(SvgWriter svg, bool started)
+	{
+		AnimationStylesheet.EndGroup(svg, started);
+		svg.EndLayer();
 	}
 }

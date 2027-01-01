@@ -25,20 +25,16 @@ public class JourneyEnhancedTests
 		      Bring it back: 3: Ben
 		""";
 
-	private static readonly Mermaid Host = HostOf(EnhancedJourneyLook.Instance);
-
-	internal static Mermaid HostOf(IDiagramLook look) =>
-		new(new MermaidOptions { Look = look.Name, Limits = ResourceLimits.Unlimited }, looks: [look]);
+	private static readonly Mermaid Host = new(new MermaidOptions { Limits = ResourceLimits.Unlimited });
 
 	/// <summary>Draws the journey in both outputs, which have the same texts, and gives the one in the stylesheet output.</summary>
-	internal static JourneyPicture Draw(string source, Mermaid? host = null, string background = "#ffffff")
+	internal static JourneyPicture Draw(string source, string look = "stm", string background = "#ffffff")
 	{
-		host ??= Host;
-		var document = (JourneyDocument)host.Parse(source)!;
+		var document = (JourneyDocument)Host.Parse(source)!;
 		var pictures = new List<JourneyPicture>();
 		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
 		{
-			var picture = new JourneyPicture(host.RenderSvg(document, new RenderOptions { Output = output }), background);
+			var picture = new JourneyPicture(Host.RenderSvg(document, new RenderOptions { Look = look, Output = output }), background);
 			var problems = picture.Problems().Concat(picture.SourceProblems(document)).ToList();
 			problems.Should().BeEmpty($"{string.Join('\n', problems)}\n{source}");
 			pictures.Add(picture);
@@ -53,16 +49,19 @@ public class JourneyEnhancedTests
 	internal static Gen<string> OneOf(params string[] words) => Gen.Int[0, words.Length - 1].Select(i => words[i]);
 
 	[VerifyTest]
-	public void TheEnhancedLayoutIsOffUntilALookTurnsItOn()
+	[Row("")]
+	[Row("---\nanimation: build\n---\n")]
+	public void TheDefaultIsTheEnhancedLayoutAndTheLookMermaidIsTheWayBack(string before)
 	{
-		foreach (var look in StmLook.All)
-		{
-			look.Options.Enhances("journey").Should().BeFalse();
-		}
-
-		var mermaid = Mermaid.Default.RenderSvg(Library, new RenderOptions { Look = "mermaid" });
-		Mermaid.Default.RenderSvg(Library).Should().Be(mermaid);
+		var source = before + Library;
+		var mermaid = Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" });
+		mermaid.Should().Contain("class=\"mouth\"");
 		mermaid.Should().NotContain("stm-journey");
+
+		var plain = Mermaid.Default.RenderSvg(source);
+		plain.Should().Contain("stm-journey-curve");
+		plain.Should().NotContain("class=\"mouth\"");
+		Mermaid.Default.RenderSvg($"{before}%% @look mermaid\n{Library}").Should().Be(mermaid);
 	}
 
 	[VerifyTest]
@@ -318,7 +317,7 @@ public class JourneyEnhancedTests
 	{
 		foreach (var look in StmLook.All)
 		{
-			Draw(Library, HostOf(new EnhancedJourneyLook("enhanced-" + look.Name, look)), look.Background);
+			Draw(Library, look.Name, look.Background);
 		}
 
 		foreach (var (theme, background) in new[] { ("dark", "#333333"), ("forest", "#ffffff"), ("neutral", "#ffffff"), ("base", "#ffffff") })
@@ -335,18 +334,6 @@ public class JourneyEnhancedTests
 		picture.Words("stm-frame-title").Should().Equal(["A slow book"]);
 		picture.Words("stm-frame-subtitle").Should().Equal(["The desk is the worst of it."]);
 		picture.Words("stm-frame-source").Should().Equal(["Source: Two visits in May"]);
-	}
-
-	[VerifyTest]
-	public void AnAnimatedJourneyDraws()
-	{
-		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
-		{
-			foreach (var preset in new[] { "auto", "build", "tour" })
-			{
-				Host.Render($"---\nanimation: {preset}\n---\n{Library}", new RenderOptions { Output = output }).Svg.Should().Contain("stm-journey-curve");
-			}
-		}
 	}
 
 	[VerifyTest]

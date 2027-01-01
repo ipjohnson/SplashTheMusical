@@ -33,5 +33,5 @@ internal static class EnhancedDiagrams
 	/// </summary>
 	public static string[] Types { get; } = BuildTypes();
 
-	private static string[] BuildTypes() => ["gantt", "sequence"];
+	private static string[] BuildTypes() => ["gantt", "sequence", "journey"];
 }

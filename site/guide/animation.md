@@ -77,7 +77,8 @@ is the part's label.
 <AnimatedDiagram name="tour" />
 
 `point` answers "where should I look?". It has no steps. On a journey it rings the lowest-scored task as a failure,
-and on a flowchart, which has no data to pick from, `only` names the target and `as` gives its role.
+and on a flowchart, which has no data to pick from, `only` names the target and `as` gives its role. What stands at a
+journey's task, such as its quote, its people and the curve that comes to it, shows with the task.
 
 <<< @/public/animation/point.mmd{yaml}
 

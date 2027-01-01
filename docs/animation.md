@@ -596,7 +596,8 @@ The roles are drawn as follows:
 - `ok` has a check, `fail` a cross, `warn` an exclamation mark and `info` an i, white or black on a disc of the role's
   colour at the top right corner of a ring 4 units outside the node's box.
 - On an edge or a message, the role draws its line again in the role's colour, dashed as the line is.
-- A badge is a pill above the node, a meter a row of slots under it, and a count a pill under the meter or the node. A
+- A badge is a pill above the node, a meter a row of slots under it, and a count a pill under the meter or the node. In the enhanced layout of a
+  user journey all three stand at one side of a task's face, away from its quote. A
   badge or a count with `as` is the role's colour with its text, and without it the theme's background with its text in
   a border of the line colour.
 - A count rolls through at most 10 values between two numbers, each from an equal share of the span, with the decimals
@@ -836,9 +837,12 @@ shows the step's callouts and focus and the frame at the step before shows none 
   joined to its element by a leader line with a dot at its element. It takes the first side of right, left, above and
   below whose leader crosses no other node or participant box, else the side whose leader crosses fewest, and moves
   along that side past the callouts already placed that show at the same time. A node's leader starts at its box, a
-  participant's at its top box, and an edge's or a message's at its label or the middle of its line.
+  participant's at its top box, and an edge's or a message's at its label or the middle of its line. In the enhanced layout
+  of a user journey a task's callout stands under the diagram. When a row or a note stands under the task, the leader turns
+  right under the task's own row, to a callout at the right.
 - A group is a dashed outline 10 units outside the boxes of its members, a participant's being its column from its top
-  box to its bottom box, with its label on a pill across its top left corner.
+  box to its bottom box, with its label on a pill across its top left corner. Around the columns of a user journey's tasks in
+  the enhanced layout it is 4 units outside.
 - A reason is a dashed quadratic curve from the edge of the cause's box towards the effect's, with an arrowhead at the
   effect and the reason on a pill beside the bend. It bends away from the diagram's centre first, then towards it,
   each time further, and takes the first bend whose curve and reason cover no other node.
@@ -1326,10 +1330,10 @@ Diagrams of time play along their time. They have no links, so a target is a nam
 |---|---|---|
 | Gantt | Each task by its id, its name or `task:<n>` in the db's order, and each section by its name or `section:<n>` | A task's bar and its name, in two layers. A section's title. In the [enhanced layout](enhanced-diagrams.md#the-gantt-charts-layout) the name is a follower of the task, with its other texts, its plan and the lines to it |
 | Timeline | Each period by its text or `period:<n>` in the order they are drawn, and each section by its text or `section:<n>` | A period's node, its events and their lines. A section's node |
-| Journey | Each task by its text or `task:<n>` in source order, and each section by its name or `section:<n>` | A task's line, face, card, people and label. A section's header |
+| Journey | Each task by its text or `task:<n>` in source order, and each section by its name or `section:<n>` | A task's line, face, card, people and label. A section's header. In the [enhanced layout](enhanced-diagrams.md#the-user-journeys-layout) a task is its face, its other parts and the curve to it are a follower, and a section is its bands |
 
 `show: "2020"` brings a timeline's period with its events. YAML reads a bare `2020` as a number, which names the period
-too. A journey's `mark` rings the task's face, and `lowest` and `biggest` pick its tasks by score.
+too. A journey's `mark` rings the task's face, in the enhanced layout with the number of a score that stands out, and `lowest` and `biggest` pick its tasks by score.
 
 `sweep` moves a gantt chart's playhead:
 
@@ -1371,11 +1375,13 @@ enhanced layout a copy holds the task's other texts too, and its plan and the li
 
 A gantt chart's followers are `<task>~texts` and `<section>~texts`. They take the `opacity` tracks of their task or
 section, as [a pie's legend entries](#xy-pie-radar-and-quadrant-charts) do, and no `translate`, because
-`GanttModule.FollowerNudge` is 0 by 0. mermaid.js's layout has none.
+`GanttModule.FollowerNudge` is 0 by 0. mermaid.js's layout has none. A user journey's followers in the enhanced layout are
+`<task>~texts`, which hold the curve from the task before too, and `JourneyModule.FollowerNudge` is 0 by 0 as well.
 
 A note brackets a gantt chart's rows right of it, as a sequence diagram's messages, and a timeline's periods or a
 journey's tasks under the diagram, from the left of the span to its right, with its text on a pill below the middle,
 as `AttentionDrawing.PlaceNoteBelow` places it. A timeline drawn top down brackets its periods right of it.
+In the enhanced layout of a journey the bracket is as wide as the columns of its tasks and not as their quotes.
 `GanttAnimation`, `TimelineAnimation` and `JourneyAnimation` build each type's targets and natural order.
 
 ### Kanban boards, mindmaps and tree views
@@ -1772,7 +1778,7 @@ path and `offset-distance` animated from 0% to 100%.
   them on a `g` around each part it draws: a node, a subgraph, an edge's path and its label, a message's text and
   line, and a participant's drawing at the top and the bottom. A participant's lifeline gets `stm-anim-N-fade`, which
   only its opacity animates, so a `scale` does not stretch it. Each state overlay gets the next classes after the
-  scope's elements, its followers, such as a pie's legend entries and the texts of a gantt task or a message, and its layers, such as a mockup's pointer, on a `g` around it, and the `metadata` names it as the manifest does.
+  scope's elements, its followers, such as a pie's legend entries and the texts of a gantt task, a message or a journey's task, and its layers, such as a mockup's pointer, on a `g` around it, and the `metadata` names it as the manifest does.
 - `opacity`, `translate` and `scale` animate that group. `translate` and `scale` are CSS's own properties, with
   `transform-box: fill-box` and `transform-origin: 50% 50%`, so they compose with the `transform` attribute of what is
   inside and scale it about its centre. `fill`, `stroke`, `stroke-width` and `dash` animate the shapes inside: a node's
@@ -2157,7 +2163,8 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   natural order and auto, `sweep` and its expansion, problems and frames, `note` beside and under the diagram, `mark`
   on a journey's face, `lowest` and `biggest`, and both outputs on a corpus case of each.
   `GanttEnhancedAnimationTests` holds the effects of a gantt chart in the enhanced layout to the bars of their own tasks.
-  The browser check draws the `enhanced/gantt-` cases in the look `stm`, and `gantt/auto`, `gantt/sweep`, `timeline/auto`, `timeline/note`, `journey/auto` and `journey/steps`.
+  `JourneyEnhancedAnimationTests` holds those of a user journey to the faces, the bands and the quotes.
+  The browser check draws the `enhanced/gantt-` and `enhanced/journey-` cases in the look `stm`, and `gantt/auto`, `gantt/sweep`, `timeline/auto`, `timeline/note`, `journey/auto` and `journey/steps`.
   `AnimationBoardTreeTests` holds the kanban board, the mindmap and the tree view: their names, natural order and auto,
   `move` and its slides, counts and grown columns, `expand` level by level, `focus` on a subtree, the problems, and both
   outputs on a corpus case of each, and the browser check draws `kanban/auto`, `kanban/move`, `mindmap/auto`,

@@ -27,9 +27,17 @@ public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout
 	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		scope.Lowest.Count > 0 ? PointPick.Lowest : null;
 
-	/// <remarks>A task has its card's fill. A section has none of its own here.</remarks>
+	/// <remarks>
+	/// A task has its card's fill. A section has none of its own here. In the enhanced layout a task has its face's fill and
+	/// outline, and a section its band's.
+	/// </remarks>
 	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
+		if (((JourneyLayout)layout).Enhanced is { } enhanced)
+		{
+			return JourneyAnimation.Target(enhanced, element);
+		}
+
 		var tasks = 0;
 		foreach (var part in ((JourneyLayout)layout).Drawing.Parts)
 		{
@@ -45,8 +53,11 @@ public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element)
 	{
 		var journey = (JourneyLayout)layout;
-		return JourneyAnimation.Place(journey, journey.Sections, element);
+		return journey.Enhanced is { } enhanced ? JourneyAnimation.Place(enhanced, element) : JourneyAnimation.Place(journey, journey.Sections, element);
 	}
+
+	/// <remarks>What the enhanced layout draws beside a task's face fades with it and moves nowhere. mermaid.js's layout has no followers.</remarks>
+	internal override (double X, double Y)? FollowerNudge(DiagramLayout layout) => ((JourneyLayout)layout).Enhanced is null ? null : (0, 0);
 
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => JourneyStyles.Rules(config);
 
@@ -74,11 +85,12 @@ public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout
 
 	public override void Render(JourneyDocument document, JourneyLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
+		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(context);
 		if (layout.Enhanced is { } enhanced)
 		{
-			JourneyEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			JourneyEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint, new JourneyPlayers(document.Animation is not null, context.Animation, context.States, context.Scaled));
 			return;
 		}
 
