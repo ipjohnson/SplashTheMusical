@@ -35,17 +35,33 @@ keyword and the text back with their comments and layout.
 
 `DataReader` maps the tree of each reader onto one tree of `DataNode`, and `DataLevels` maps that onto the level model.
 
-- The top level is the document's root, titled `root`. Its note names the format, the root's type and its preview.
+- The top level is the document's root, titled `root`. Its note names the format, the root's type and its count.
   A root that is a scalar is a level of one row, `value`.
 - A map is a level whose rows are its keys, in the order of the source. A list is a level whose rows are its items,
   keyed from 0.
-- A row shows its key, its type and a preview: `{ 5 keys }` for a map, `[ 12 items ]` for a list, and the value for
-  a string, number, boolean, null, date or time. An empty string's preview is `""`.
+- A row shows its key, its type and a [preview](#previews): the content of a map or a list, and the value for a
+  string, number, boolean, null, date or time. An empty string's preview is `""`.
 - A row that holds a map or a list with entries drills into it. An empty map or list is a leaf.
 - A string longer than 60 characters, or of more than one line, is cut with `…`, and its row drills to a level of
   its own: its lines, each broken at a space into rows of at most 72 characters. Its note gives its length.
-- A level's title is the key that opened it, and its note is its type and preview, such as `table · { 3 keys }`.
+- A level's title is the key that opened it, and its note is its type and count, such as `table · { 3 keys }`.
 - A level with more rows than the frame holds pages, as `1–8 of 20`, and the frame keeps its size.
+
+### Previews
+
+The preview of a map or a list is its first entries, such as `{ street: "12 Harbour Rd", city: "Lund" }` and
+`[ "books", "coffee" ]`. `DataLevels.Preview` writes it, and a row builds it only when it is drawn.
+
+- Content goes two levels deep. A map or a list below them is its count, `{ 5 keys }` or `[ 12 items ]`. An empty map
+  is `{}` and an empty list `[]`.
+- A string is quoted, and a `"`, a `\`, a tab or a carriage return in it is written with a `\`. A long string is cut in
+  its quotes, as its own row cuts it. A string that is a row's own value is not quoted.
+- A number, a boolean, a null, a date or a time is written as the row of its own writes it, so a TOML date is bare.
+- A key is bare. It is quoted when it is empty, starts or ends with a space, or holds one of `" \ , : { } [ ]`, a tab or
+  a line break.
+- A YAML alias is its name, such as `*base`, and not the content it repeats. The row of an alias itself shows its
+  anchored node's content.
+- A preview longer than 200 characters stops there with `…`. The drawing cuts it with `…` at the row's width.
 
 ### Types
 
@@ -115,6 +131,28 @@ services:
   web: { image: web:1.4 }
 ```
 
+## The outline rule
+
+`LevelOutline` in `src/SplashTheMusical/Levels` is the rule of an outline whose rows open in place, the design of
+ipjohnson/SplashTheMusical#1177. No drawing uses it yet: a data document is drawn one level at a time. It knows no format
+and draws nothing. `LevelOutline.Of` takes the trail of the top, a page, the list of open rows and the limit of rows, and
+gives the rows shown, each with its trail, its indent and its mark.
+
+- The top shows a page of its rows. Each open row takes its rows from the rows left, in the order of the list. A level
+  that does not fit shows what fits and a `…` row that counts the rest.
+- A row opens in place when it opens a level, it is less than three indents deep, and at least 2 rows are left, or 1
+  when its level has one row.
+- An open row is named by its trail from the root, as a focus writes it. A trail that names no row shown, or a row that
+  gets no rows, changes nothing. A row under a closed one takes its turn once that one has opened.
+- Without a list, every row that can open does: the rows of the top in the order of the document, then each indent
+  below. `LevelOutline.OpenRows` gives them as a list, which draws the same outline.
+- The mark is what a click does: `Open` in place, `Close`, `Drill`, which makes the row's level the top, or `Up` to a
+  level on the row's own way down. A reference to the top itself has no mark, because the frame shows it already.
+- A row that no trail names, such as the second of two rows with one key, has `Drill`.
+
+A level is built only when its rows are shown. `LevelRow.LevelRows` gives the rule the number of rows of a closed level,
+which it needs when one row is left.
+
 ## Animation
 
 The front matter's `animation:` block plays on a data document as [docs/animation.md](animation.md) gives it. A step's
@@ -162,11 +200,14 @@ at its top level that ends in `.schema.json` or `.schema.yaml` is a JSON Schema 
 `corpus/data` holds one case per format, one with an alias, one that pages, one with several YAML documents and one whose
 animation drills, each a `.data` file with its keyword line. `.data` keeps them out of the `.mmd` cases the oracle reads. `DataCorpusTests`
 holds each case to reading without a problem, writing back to its own text and drawing in both outputs.
-`DataDocumentTests` covers the mapping, the focus and the frame, `DataDrillAnimationTests` the `drill` steps,
+`DataDocumentTests` covers the mapping, the previews, the focus and the frame, `LevelOutlineTests` the outline rule,
+`DataDrillAnimationTests` the `drill` steps,
 `StmDataFileTests` the command, and `DataGenerator`
 gives `RoundTripPropertyTests` random documents of each format.
 
 ## Not done
 
 - A viewer's drill, a crumb's step up and paging by click are the viewers' work, in `<stm-diagram>` and `StmDiagram`.
-- The benchmarks do not measure data documents.
+- No budget holds the time of a data document. `DataBenchmarks` measures one, a generated JSON document of 10,000 lines:
+  `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- data` writes `.artifacts/bench/data.md` with the
+  time and the allocation of reading it and of drawing its root, a page of its list of records and one record.

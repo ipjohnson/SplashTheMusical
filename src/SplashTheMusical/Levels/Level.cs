@@ -74,6 +74,7 @@ internal sealed class LevelRow
 {
 	private readonly Func<Level>? _child;
 	private readonly string? _reference;
+	private string? _preview;
 	private Level? _childLevel;
 
 	public required string Name { get; init; }
@@ -108,7 +109,17 @@ internal sealed class LevelRow
 	public string? Type { get; init; }
 
 	/// <summary>A short text after the type, such as a value, a count or a summary.</summary>
-	public string? Preview { get; init; }
+	public string? Preview
+	{
+		get => _preview ??= PreviewText?.Invoke();
+		init => _preview = value;
+	}
+
+	/// <summary>
+	/// Builds <see cref="Preview"/> on its first read, so a row that is not drawn costs none. Default: none, and
+	/// <see cref="Preview"/> is the text it was set to.
+	/// </summary>
+	public Func<string>? PreviewText { get; init; }
 
 	public LevelRowFlags Flags { get; init; }
 
@@ -147,6 +158,12 @@ internal sealed class LevelRow
 			_reference = value;
 		}
 	}
+
+	/// <summary>
+	/// The number of rows of the level the row opens, where the mapping knows it without building the level. Default:
+	/// <c>null</c>, not known.
+	/// </summary>
+	public int? LevelRows { get; init; }
 
 	public string TrailKey => Key ?? Name;
 
