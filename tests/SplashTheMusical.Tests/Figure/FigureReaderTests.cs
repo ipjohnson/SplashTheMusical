@@ -251,7 +251,7 @@ public class FigureReaderTests
 	private static string Docs(string path) =>
 		File.ReadAllText(Path.Combine(UpstreamFixture.Repository(), "docs", path)).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-	private static string Text(FigureEdge edge)
+	internal static string Text(FigureEdge edge)
 	{
 		var kind = edge.Kind is null ? "" : edge.Kind + " ";
 		var text = edge.Text is null ? "" : ": " + edge.Text;
