@@ -297,6 +297,20 @@ internal static class AppProbe
 			  end
 
 			""",
+			// Data document drawn as an outline, with an anchor, an alias, a cut list and open rows.
+			"""
+			---
+			config:
+			  data:
+			    open: [orders, "base", web]
+			---
+			yaml
+			base: &base { replicas: 3, image: "shop:1.4" }
+			web: *base
+			orders: [1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048, 1049]
+			about: A shop's orders, with a text that is longer than the sixty characters a row shows.
+
+			""",
 		];
 	}
 }

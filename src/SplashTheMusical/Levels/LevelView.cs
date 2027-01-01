@@ -1,3 +1,6 @@
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Text;
+
 namespace SplashTheMusical.Levels;
 
 /// <summary>
@@ -56,15 +59,37 @@ internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, in
 		return new LevelView(trail, frame, page.Index, shown);
 	}
 
+	/// <summary>The view of a level that an animation shows: its first page, with its first filter and without a list of open rows.</summary>
+	public static LevelView Played(LevelTrail trail, LevelFrame frame, bool outline) =>
+		new(trail, frame, 0, trail.Level.DefaultFilter, outline ? LevelOutline.Of(trail, 0, null, frame.Rows) : null);
+
+	/// <summary>Draws the view into an open element of <paramref name="svg"/>, an outline at <paramref name="height"/> and a level alone at its frame's.</summary>
+	public void Draw(SvgWriter svg, double height, LevelStyle style, ITextMeasurer measurer, string svgId)
+	{
+		if (Outline is { } outline)
+		{
+			LevelOutlineRenderer.Render(svg, outline, Frame, height, style, measurer, svgId);
+		}
+		else
+		{
+			LevelRenderer.Render(svg, Trail, Frame, style, measurer, svgId, Page, Filter);
+		}
+	}
+
 	/// <summary>
-	/// The view of the outline whose top is the level <paramref name="focus"/> names, as <see cref="Resolve"/> reads it,
-	/// with the rows of <paramref name="choice"/> open, or else those of <paramref name="openRows"/>, or else each that
+	/// The view of the level <paramref name="focus"/> names, alone or as the top of an <paramref name="outline"/>. An outline
+	/// has the rows of <paramref name="choice"/> open, or else those of <paramref name="openRows"/>, or else each that
 	/// <see cref="LevelOutline.Of"/> opens without a list. A trail that names no row adds a warning to
 	/// <paramref name="diagnostics"/>.
 	/// </summary>
-	public static LevelView ResolveOutline(LevelTree tree, LevelFrame frame, LevelChoice? choice, string? focus, IReadOnlyList<string>? openRows, ICollection<MermaidDiagnostic>? diagnostics, Checkpoint checkpoint)
+	public static LevelView Resolve(LevelTree tree, LevelFrame frame, bool outline, LevelChoice? choice, string? focus, IReadOnlyList<string>? openRows, ICollection<MermaidDiagnostic>? diagnostics, Checkpoint checkpoint)
 	{
 		var view = Resolve(tree, frame, choice, focus, diagnostics);
+		if (!outline)
+		{
+			return view;
+		}
+
 		var open = choice?.OpenRows ?? openRows;
 		for (var i = 0; diagnostics is not null && open is not null && i < open.Count; i++)
 		{
@@ -75,8 +100,7 @@ internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, in
 			}
 		}
 
-		var outline = LevelOutline.Of(view.Trail, view.Page, open, frame.Rows, checkpoint);
-		return new LevelView(view.Trail, frame, view.Page, view.Filter, outline);
+		return new LevelView(view.Trail, frame, view.Page, view.Filter, LevelOutline.Of(view.Trail, view.Page, open, frame.Rows, checkpoint));
 	}
 
 	/// <summary>The view as a viewer reads it, with the ids that start with <paramref name="svgId"/>.</summary>

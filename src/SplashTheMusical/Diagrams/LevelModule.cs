@@ -2,7 +2,6 @@ using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Levels;
 using SplashTheMusical.Rendering;
-using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams;
 
@@ -69,7 +68,7 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 		var warnings = new List<MermaidDiagnostic>();
 		var (frame, outline) = LevelBlock.Read(context.Config.Level, DiagramType, HasOutline, warnings);
 		var tree = Tree(document, frame, outline, context.Limits, context.Checkpoint);
-		var view = Resolve(tree, frame, outline, context.Level, context.Config.Level, warnings, context.Checkpoint);
+		var view = LevelView.Resolve(tree, frame, outline, context.Level, context.Config.Level.Focus, context.Config.Level.Open, warnings, context.Checkpoint);
 		foreach (var warning in warnings)
 		{
 			context.Report(warning);
@@ -81,7 +80,7 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 			if (shown.Count > 1)
 			{
 				var ended = shown[final];
-				return new LevelLayout(PlayedView(ended, frame, outline), frame.Height) { Played = shown, Final = final };
+				return new LevelLayout(LevelView.Played(ended, frame, outline), frame.Height) { Played = shown, Final = final };
 			}
 		}
 
@@ -92,17 +91,8 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 	{
 		ArgumentNullException.ThrowIfNull(config);
 		var (frame, outline) = LevelBlock.Read(config.Level, DiagramType, HasOutline, diagnostics);
-		return Resolve(TreeOf(document, frame, outline), frame, outline, choice, config.Level, diagnostics, default);
+		return LevelView.Resolve(TreeOf(document, frame, outline), frame, outline, choice, config.Level.Focus, config.Level.Open, diagnostics, default);
 	}
-
-	private static LevelView Resolve(LevelTree tree, LevelFrame frame, bool outline, LevelChoice? choice, LevelConfig block, ICollection<MermaidDiagnostic>? diagnostics, Checkpoint checkpoint) =>
-		outline
-			? LevelView.ResolveOutline(tree, frame, choice, block.Focus, block.Open, diagnostics, checkpoint)
-			: LevelView.Resolve(tree, frame, choice, block.Focus, diagnostics);
-
-	/// <summary>The view of a level that an animation shows: its first page, with its first filter and without a list of open rows.</summary>
-	private static LevelView PlayedView(LevelTrail trail, LevelFrame frame, bool outline) =>
-		new(trail, frame, 0, trail.Level.DefaultFilter, outline ? LevelOutline.Of(trail, 0, null, frame.Rows) : null);
 
 	public sealed override void Render(TDocument document, LevelLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
@@ -113,7 +103,7 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 		var view = layout.View;
 		if (layout.Played is not { } played)
 		{
-			Draw(svg, view, view.Height, style, context.TextMeasurer, context.SvgId);
+			view.Draw(svg, view.Height, style, context.TextMeasurer, context.SvgId);
 			return;
 		}
 
@@ -129,22 +119,10 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 			var id = LevelDrill.IdOf(played[i]);
 			svg.BeginLayer(id);
 			var grouped = AnimationStylesheet.StartGroup(svg, context.Animation?.ClassOf(id));
-			var shown = i == layout.Final ? view : PlayedView(played[i], view.Frame, view.Outline is not null);
-			Draw(svg, shown, view.Frame.Height, style, context.TextMeasurer, i == layout.Final ? context.SvgId : $"{context.SvgId}-level-{i}");
+			var shown = i == layout.Final ? view : LevelView.Played(played[i], view.Frame, view.Outline is not null);
+			shown.Draw(svg, view.Frame.Height, style, context.TextMeasurer, i == layout.Final ? context.SvgId : $"{context.SvgId}-level-{i}");
 			AnimationStylesheet.EndGroup(svg, grouped);
 			svg.EndLayer();
-		}
-	}
-
-	private static void Draw(SvgWriter svg, LevelView view, double height, LevelStyle style, ITextMeasurer measurer, string svgId)
-	{
-		if (view.Outline is { } outline)
-		{
-			LevelOutlineRenderer.Render(svg, outline, view.Frame, height, style, measurer, svgId);
-		}
-		else
-		{
-			LevelRenderer.Render(svg, view.Trail, view.Frame, style, measurer, svgId, view.Page, view.Filter);
 		}
 	}
 
