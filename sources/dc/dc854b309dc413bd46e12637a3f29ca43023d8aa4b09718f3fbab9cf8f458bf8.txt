@@ -1,0 +1,13 @@
+%% @subtitle Rye passed wheat once the second oven was lit, and it kept near the plan from then on.
+%% @target 150: The most the shop can sell
+%% @event Apr: The second oven is lit
+xychart-beta
+    title "Loaves baked each day"
+    x-axis [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug]
+    y-axis "Loaves"
+    %% @callout Apr: More than wheat for the first time
+    bar "Rye" [62, 70, 74, 118, 140, 146, 151, 149]
+    bar "Wheat" [90, 94, 91, 96, 99, 104, 101, 98]
+    %% @note The plan was made before the second oven was bought.
+    %% @callout last
+    line "Plan" [100, 110, 120, 130, 140, 150, 160, 170]
