@@ -80,16 +80,16 @@ with its front matter, directives, themes and config.
 |---|---|
 | ![A sequence diagram of a page, a worker and STM, in the look midnight](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/type-sequence.svg) | ![A bar chart of renders per day, in the look midnight](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/type-xychart.svg) |
 | **Class** | **ER** |
-| ![A class diagram of IMermaid, Mermaid and IDiagramModule, in the look midnight](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/type-class.svg) | ![An ER diagram of customers, orders and lines, in the look midnight](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/type-er.svg) |
+| ![A class diagram of IMermaid, Mermaid and IDiagramModule, in the look midnight](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/type-class.svg) | ![An ER diagram of customers, orders and lines, each a card with its columns, in the look midnight](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/type-er.svg) |
 | **State** | **Git graph** |
 | ![A state diagram of editing, parsing and drawing, in the look midnight](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/type-state.svg) | ![A git graph of a feature branch merged into main, in the look midnight](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/type-gitgraph.svg) |
 
 ### Ten looks
 
 With no look named, STM draws in the look `stm`, which has mermaid.js's colours, and its shapes in every type but the
-gantt chart, the sequence diagram and the XY chart, which have a layout of STM's own. The look `mermaid` draws what mermaid.js
-draws in every type. `RenderOptions.Look`, `stm render --look` or the comment `%% @look calm` at the top of a source
-names one of these:
+gantt chart, the sequence diagram, the ER diagram and the XY chart, which have a layout of STM's own. The look `mermaid` draws what
+mermaid.js draws in every type. `RenderOptions.Look`, `stm render --look` or the comment `%% @look calm` at the top of a
+source names one of these:
 `calm`, `paper` and `soft`, each in a light and a dark palette, and `lift`, `studio`, `midnight` and `neon`, which add
 shadows, glows and sheens. Every look holds text to a contrast of at least 4.5 to 1, and gives the classes `done`,
 `active`, `idle` and `blocked` their own colours. A host adds its own look or colour scheme.
@@ -218,8 +218,8 @@ already.
 ### SQL files
 
 STM draws the `CREATE TABLE` statements of a `.sql` file as an ER diagram, in the words of PostgreSQL, MySQL, SQLite or
-SQL Server. Each table lists its columns with their keys, and each foreign key is a line whose ends say whether it may be
-null and whether it is unique.
+SQL Server. Each table lists its columns with their keys, and each foreign key is a line that ends at the row of its
+column. The ends say whether it may be null and whether it is unique.
 
 ```bash
 stm render schema.sql -o schema.svg

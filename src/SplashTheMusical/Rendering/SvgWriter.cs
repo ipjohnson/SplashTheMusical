@@ -263,6 +263,18 @@ public sealed class SvgWriter
 	}
 
 	/// <summary>
+	/// Ends the markers of the layer's shape that a renderer writes as elements beside it, such as the signs at the ends of
+	/// a line, so a travel along the shape is drawn over them. It changes no output.
+	/// </summary>
+	internal void EndMarkers()
+	{
+		if (_mode is AttributeOutput styles && styles.Layers is { } layers)
+		{
+			layers.EndMarkers();
+		}
+	}
+
+	/// <summary>
 	/// Records the elements <paramref name="write"/> writes inside a <c>g</c> of the root, with every attribute and text
 	/// checked as the writer checks them. <paramref name="write"/> passes <see cref="CssSelector.SvgId"/> where the SVG's
 	/// id goes, and <see cref="WriteFragment"/> writes the id there.

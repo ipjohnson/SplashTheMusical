@@ -253,7 +253,7 @@ internal static partial class ErEnhancedLayoutStep
 					_areaOf.Add(node.Id, _areas.Count);
 					var paint = _paints.Group(node, parent >= 0 ? _areas[parent].Paint.Fill : _paints.Background.Hex);
 					var title = node.LabelType == FlowchartLabelType.Markdown
-						? Measure(node.Label, GroupWidth, GroupWidth, ErTextKind.Group)
+						? Measure(node.Label, GroupWidth, GroupWidth, ErTextKind.Group, generics: false)
 						: Fit(node.Label, GroupWidth, GroupWidth, ErTextKind.Group);
 					_areas.Add(new ErArea(node.Id, Math.Max(parent, -1), paint, title)
 					{
@@ -414,7 +414,7 @@ internal static partial class ErEnhancedLayoutStep
 					i,
 					End(relationship.EntityA, source.CardinalityA, column is { AtA: true } a ? a.Column : -1),
 					End(relationship.EntityB, source.CardinalityB, column is { AtA: false } b ? b.Column : -1),
-					Measure(source.Role, LabelWidth, LabelMost, ErTextKind.Label),
+					Measure(source.Role, LabelWidth, LabelMost, ErTextKind.Label, generics: false),
 					!source.Identifying)
 				{
 					Tags = Tags([], notes, LabelWidth),
@@ -445,32 +445,38 @@ internal static partial class ErEnhancedLayoutStep
 		}
 
 		/// <summary>The text as the source means it, without its Markdown, in lines.</summary>
-		private ErText Measure(string text, double width, double most, ErTextKind kind) =>
-			string.IsNullOrWhiteSpace(text) ? ErText.None : Fit(Plain(text), width, most, kind);
+		/// <param name="generics">
+		/// Whether a pair of <c>~</c> is the <c>&lt;</c> and <c>&gt;</c> of a generic type, as mermaid.js reads it in the name and the
+		/// cells of an entity only.
+		/// </param>
+		private ErText Measure(string text, double width, double most, ErTextKind kind, bool generics = true) =>
+			string.IsNullOrWhiteSpace(text) ? ErText.None : Fit(Plain(text, generics), width, most, kind);
 
-		private string Plain(string text)
+		// The characters that the text shows, a part for each line. A tag among them is one that the source escapes.
+		private List<string> Plain(string text, bool generics)
 		{
-			var generic = Class.ClassMemberText.GenericTypes(text);
+			// A browser reads </br> as <br>.
+			text = text.Replace("</br>", "<br>", StringComparison.Ordinal);
+			var generic = generics ? Class.ClassMemberText.GenericTypes(text) : text;
 			if (generic != text)
 			{
 				generic = generic.Replace("<", "&lt;", StringComparison.Ordinal).Replace(">", "&gt;", StringComparison.Ordinal);
 			}
 
-			var plain = new StringBuilder(text.Length);
+			var parts = new List<string>();
+			var part = new StringBuilder(text.Length);
 			foreach (var line in FlowchartLabelText.Lines(generic, FlowchartLabelType.Markdown, true, _autoWrap))
 			{
-				if (plain.Length > 0)
-				{
-					plain.Append("<br/>");
-				}
-
 				foreach (var run in line)
 				{
-					plain.Append(run.Text);
+					part.Append(run.Text);
 				}
+
+				parts.Add(part.ToString());
+				part.Clear();
 			}
 
-			return plain.ToString();
+			return parts;
 		}
 
 		/// <summary>Puts a group's title at the left of its top, past any line that comes through there. One with no free place stands over a line.</summary>

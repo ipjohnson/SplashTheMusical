@@ -193,11 +193,14 @@ public class HostLayoutEngineTests
 		var open = new Mermaid(new MermaidOptions { SiteConfig = site }, layoutEngines: [engine]);
 		var locked = new Mermaid(new MermaidOptions { SiteConfig = site, LockedKeys = ["layout"] }, layoutEngines: [engine]);
 
-		open.RenderSvg(Er);
+		// The enhanced layout of an ER diagram may run its engine more than once.
+		var look = new RenderOptions { Look = "mermaid" };
+
+		open.RenderSvg(Er, look);
 		engine.Graphs.Should().HaveCount(1);
-		open.RenderSvg(WithLayout("dagre", Er));
+		open.RenderSvg(WithLayout("dagre", Er), look);
 		engine.Graphs.Should().HaveCount(1);
-		locked.RenderSvg(WithLayout("dagre", Er));
+		locked.RenderSvg(WithLayout("dagre", Er), look);
 		engine.Graphs.Should().HaveCount(2);
 	}
 

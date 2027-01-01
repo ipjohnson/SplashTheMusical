@@ -584,7 +584,8 @@ $ stm render shop.sql -o shop.svg
 ```
 
 Each table lists its columns with their type, their comment and the marks `PK`, `FK` and `UK` for a primary, a foreign and
-a unique key. Each foreign key is a line with the names of its columns, and the constraints give its ends:
+a unique key. Each foreign key is a line with the names of its columns, which ends at the row of its column when it has one. The
+constraints give its ends:
 
 | The foreign key | What the line says |
 |---|---|
@@ -608,13 +609,16 @@ config's `er` block and an [animation](/guide/animation) work as on an `erDiagra
 ---
 config:
   er:
-    minEntityWidth: 200
+    rankSpacing: 120
 animation: build
 ---
 sql
 CREATE TABLE customer (id int PRIMARY KEY);
 CREATE TABLE orders (id int PRIMARY KEY, customer_id int REFERENCES customer);
 ```
+
+The tables are drawn in [the enhanced layout of the ER diagram](./looks#the-default-and-mermaid-js-s-drawing). The look
+`mermaid` draws them as mermaid.js draws an ER diagram.
 
 Pick SQL in the [playground](/playground) to edit a schema, and paste your own after the line `sql`.
 

@@ -1319,6 +1319,12 @@ drawn by the id `ErDB` gives it, such as `entity-CUSTOMER-0`, so its layer and i
 while a step's `from` and `to` keep its name. `AnimationScope.Of` builds each type's targets, and `AnimationOrder.Graph`
 keys the natural order by source id.
 
+In the [enhanced layout](enhanced-diagrams.md#the-er-diagrams-layout) of an ER diagram `ErAnimation` gives the places, the
+colours and the lines. An entity plays as its card with every row, a relationship as its line with its signs and its label, and
+a subgraph as its area with its title. A `fill` paints a card's head and a `stroke` its outline. The area of a `@group` is no
+target, because a comment adds nothing that a step could name, so it is visible from the start. The tables of a
+[SQL file](sql.md#config-and-animation) play the same way.
+
 ### Gantt charts, timelines and journeys
 
 Diagrams of time play along their time. They have no links, so a target is a name or a number:
@@ -2161,7 +2167,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   no more than `RenderSvg`. `StmRenderAnimatedTests` holds `stm render`, `--animated` and `--bundle`.
   `AnimationGraphTypesTests` holds the class, ER and requirement diagrams: their targets, natural order and auto, each
   preset and highlights in both outputs on a corpus case of each, and the `FrameAt` stills of a build, a walk and
-  highlights. `AnimationBlockUsecaseAgentflowTests` holds the block, use case and agentflow diagrams: their routes and
+  highlights. `ErEnhancedAnimationTests` holds the effects of an ER diagram and of a SQL file in the enhanced layout to the
+  lines of their own relationships and to the cards, and the browser check draws the `enhanced/er-` cases in the look `stm`.
+  `AnimationBlockUsecaseAgentflowTests` holds the block, use case and agentflow diagrams: their routes and
   `|text|`, their natural order and auto, and both outputs and the frames of a corpus case of each.
   `AnimationTimeTypesTests` holds the gantt chart, the timeline and the journey: their names and numbers,
   natural order and auto, `sweep` and its expansion, problems and frames, `note` beside and under the diagram, `mark`

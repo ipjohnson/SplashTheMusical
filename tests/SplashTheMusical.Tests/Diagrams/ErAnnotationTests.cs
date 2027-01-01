@@ -149,7 +149,9 @@ public class ErAnnotationTests
 
 		warnings.Should().Equal([warning]);
 		document.DiagramAnnotations.Concat(Annotations(document.Statements)).Count(a => a.Ignored).Should().Be(1);
-		Mermaid.Default.RenderSvg(Before + comment + After).Should().Be(Mermaid.Default.RenderSvg(Before + After));
+		// Of a word given twice the last one counts, and is drawn.
+		var kept = comment == "%% @rows 1 @rows 2" ? "%% @rows 2" : "";
+		Mermaid.Default.RenderSvg(Before + comment + After).Should().Be(Mermaid.Default.RenderSvg(Before + kept + After));
 		var written = Mermaid.Default.Write(document);
 		written.Should().Contain("%% @");
 		Mermaid.Default.Write(Parse(written).Document).Should().Be(written);

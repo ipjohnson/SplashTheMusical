@@ -21,7 +21,9 @@ public class SqlCorpusTests
 			{
 				var warnings = new List<MermaidDiagnostic>();
 				var svg = XDocument.Parse(SvgDocuments.Checked(SqlCorpus.Stm.RenderSvg(document, new RenderOptions { Look = look.Name, Output = output, Diagnostics = warnings })));
-				var nodes = svg.Descendants().Count(e => ((string?)e.Attribute("id") ?? "").StartsWith("mermaid-entity-", StringComparison.Ordinal));
+				var nodes = svg.Descendants().Count(e => look.Options.Enhances("er")
+					? (string?)e.Attribute("class") == "stm-er-table"
+					: ((string?)e.Attribute("id") ?? "").StartsWith("mermaid-entity-", StringComparison.Ordinal));
 				if (nodes < document.Tables.Count || warnings.Count > 0)
 				{
 					problems.Add($"{look.Name}: {nodes} entities of {document.Tables.Count}. {string.Join(' ', warnings)}");
@@ -93,7 +95,7 @@ public class SqlCorpusTests
 		var source = SqlCorpus.Source("ends.sql");
 		var site = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
 		{
-			["er"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["minEntityWidth"] = MermaidValue.FromNumber(500) }),
+			["er"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["rankSpacing"] = MermaidValue.FromNumber(500) }),
 		});
 
 		SqlCorpus.Stm.RenderSvg(source, new RenderOptions { SiteConfig = site }).Should().NotBe(SqlCorpus.Stm.RenderSvg(source));

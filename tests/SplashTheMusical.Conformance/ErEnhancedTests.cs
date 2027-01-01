@@ -1,3 +1,4 @@
+using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Tests.Diagrams;
@@ -9,16 +10,18 @@ namespace SplashTheMusical.Conformance;
 /// The enhanced layout of an ER diagram draws every case of corpus/er that mermaid.js's layout draws, in both outputs, with
 /// no text over a line, a table or another text. Each line ends at the row of its foreign key where the source shows it, and
 /// no other one points at a column. The area of each group holds its own tables and no other, and no line goes through its
-/// title.
+/// title. The looks studio and midnight have other widths and corners than stm, and draw each case as well. A case that
+/// asks for mermaid.js's handDrawn look keeps mermaid.js's layout in each of them.
 /// </summary>
 public class ErEnhancedTests
 {
-	private static readonly Mermaid Host = new(
-		new MermaidOptions { Limits = ResourceLimits.Unlimited, Look = EnhancedErLook.Instance.Name },
-		looks: [EnhancedErLook.Instance]);
+	private static readonly Mermaid Host = new(new MermaidOptions { Limits = ResourceLimits.Unlimited });
 
 	[VerifyTest]
-	public void EveryCaseDrawsWithItsTextsFreeAndItsLinesAtTheirRows()
+	[Row("stm")]
+	[Row("studio")]
+	[Row("midnight")]
+	public void EveryCaseDrawsWithItsTextsFreeAndItsLinesAtTheirRows(string look)
 	{
 		var mermaidLook = new StmSvgs.StylesheetOutput();
 		var problems = new List<string>();
@@ -31,13 +34,23 @@ public class ErEnhancedTests
 				continue;
 			}
 
+			if (MermaidConfig.Resolve(null, document, document.DiagramType).Look == "handDrawn")
+			{
+				if (Host.RenderSvg(document, new RenderOptions { Look = look }).Contains("stm-er-table", StringComparison.Ordinal))
+				{
+					problems.Add($"{name} in {look}: the handDrawn look is lost");
+				}
+
+				continue;
+			}
+
 			drawn++;
 			var db = ErDb.From(document);
 			atRows += ErForeignKeys.Of(db).Count(k => k is not null);
 			foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
 			{
-				var picture = new ErPicture(Host.RenderSvg(document, new RenderOptions { Output = output }));
-				var at = $"{name} in {(output == SvgOutput.Attributes ? "attributes" : "stylesheet")}";
+				var picture = new ErPicture(Host.RenderSvg(document, new RenderOptions { Look = look, Output = output }));
+				var at = $"{name} in {look} in {(output == SvgOutput.Attributes ? "attributes" : "stylesheet")}";
 				problems.AddRange(picture.Problems().Concat(picture.EndProblems(document)).Concat(picture.GroupProblems(document)).Concat(picture.TitleBoxes.Select(b => $"a line goes through {b}")).Select(p => $"{at}: {p}"));
 				var tables = db.Entities.Where(e => !db.IsSubgraph(e.Name)).ToList();
 				if (picture.Tables.Count != tables.Count || picture.Tables.Sum(t => t.Rows.Count) != tables.Sum(e => e.Attributes.Count))

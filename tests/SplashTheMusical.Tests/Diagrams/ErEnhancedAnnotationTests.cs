@@ -44,9 +44,7 @@ public class ErEnhancedAnnotationTests
 	private const string Long = "The shop keeps this number for the tax office, which asks for it once in a year, and for nobody else, so it is not on the page of the order, not in the mail to the customer and not on the label of the parcel.";
 
 	// The look is locked, because a generated diagram may name another one.
-	private static readonly Mermaid Host = new(
-		new MermaidOptions { Look = EnhancedErLook.Instance.Name, LockLook = true },
-		looks: [EnhancedErLook.Instance]);
+	private static readonly Mermaid Host = new(new MermaidOptions { LockLook = true });
 
 	private static ErPicture Draw(string source, Mermaid? host = null)
 	{
@@ -326,10 +324,9 @@ public class ErEnhancedAnnotationTests
 	public void EveryLookAndThemeDrawsReadableColours()
 	{
 		var draws = new List<(string Name, Mermaid Host, string Source)>();
-		foreach (var colors in Mermaid.CoreLooks.Concat(ColorSchemeLook.BuiltIn))
+		foreach (var look in Mermaid.CoreLooks.Concat(ColorSchemeLook.BuiltIn).Where(l => l.Options.Enhances("er")))
 		{
-			var look = new EnhancedErLook("er-in-" + colors.Name, colors);
-			draws.Add((colors.Name, new Mermaid(new MermaidOptions { Look = look.Name }, looks: [look]), Shop));
+			draws.Add((look.Name, new Mermaid(new MermaidOptions { Look = look.Name }, looks: [look]), Shop));
 		}
 
 		foreach (var theme in new[] { "default", "dark", "forest", "neutral", "base" })

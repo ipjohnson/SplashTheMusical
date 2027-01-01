@@ -58,7 +58,7 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 		ArgumentNullException.ThrowIfNull(context);
 		if (layout.Enhanced is { } enhanced)
 		{
-			SequenceEnhancedRenderer.Render(enhanced, svg, context.SvgId, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint, new SequencePlayers(context.Animation, context.States, context.Messages, context.Scaled, svg.RecordsLayers));
+			SequenceEnhancedRenderer.Render(enhanced, svg, context.SvgId, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint, new AnimationPlayers(context.Animation, context.States, context.Messages, context.Scaled, svg.RecordsLayers));
 			return;
 		}
 

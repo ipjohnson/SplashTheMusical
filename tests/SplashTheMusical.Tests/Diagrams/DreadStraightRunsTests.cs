@@ -133,7 +133,7 @@ public class DreadStraightRunsTests
 	{
 		var problems = new List<string>();
 		var corners = 0;
-		foreach (var (id, path) in Paths(Mermaid.Default.RenderSvg(source)))
+		foreach (var (id, path) in Paths(Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" })))
 		{
 			corners += Check(id, path, problems);
 		}
