@@ -1,8 +1,8 @@
 namespace SplashTheMusical.Levels;
 
 /// <summary>
-/// The frame a level is drawn in. Its size never changes with the level, and a level with more rows than
-/// <see cref="Rows"/> pages.
+/// The frame a level is drawn in. <see cref="LevelRenderer"/> draws every level in its full size, and
+/// <see cref="LevelOutlineRenderer"/> no taller than its rows. A level with more rows than <see cref="Rows"/> pages.
 /// </summary>
 internal readonly struct LevelFrame(double width, double height, int rows)
 {
@@ -13,6 +13,9 @@ internal readonly struct LevelFrame(double width, double height, int rows)
 	public int Rows { get; } = rows;
 
 	public static LevelFrame Default { get; } = new(640, 360, 8);
+
+	/// <summary>The default frame of an outline, whose height is the most it is drawn.</summary>
+	public static LevelFrame Outline { get; } = new(640, 436, 12);
 }
 
 /// <summary>

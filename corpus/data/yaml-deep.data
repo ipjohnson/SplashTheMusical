@@ -1,0 +1,9 @@
+yaml
+# A library's branches, whose opening hours are three rows down from the root, where a row opens no further in place.
+branches:
+  harbour:
+    floors: 2
+    hours:
+      weekdays: { opens: 9, closes: 20 }
+      saturday: { opens: 10, closes: 17 }
+      sunday: ~

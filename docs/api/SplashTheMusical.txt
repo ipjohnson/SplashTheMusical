@@ -331,6 +331,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public IDiagramLook? DiagramLook { get; init; }
   public IReadOnlyCollection<string>? CollapsedGroups { get; init; }
   public IReadOnlyDictionary<string, string>? Data { get; init; }
+  public IReadOnlyList<string>? OpenRows { get; init; }
   public MermaidStyles? Styles { get; init; }
   public MermaidValue? SiteConfig { get; init; }
   public MockupRegistry? MockupRegistry { get; init; }
