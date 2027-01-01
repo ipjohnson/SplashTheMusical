@@ -1,6 +1,6 @@
 # mermaid.js facts. Refresh with: mise run oracle
 # mermaid 12.3.0
-# source 3c5e9827c956f930
+# source 8845f0a493a90863
 accept	yes
 drawn	yes
 label	Bring the crates over

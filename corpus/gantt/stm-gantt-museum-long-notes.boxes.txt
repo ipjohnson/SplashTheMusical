@@ -1,6 +1,6 @@
 # mermaid.js boxes. Refresh with: mise run oracle
 # mermaid 12.3.0
-# source 3c5e9827c956f930
+# source 8845f0a493a90863
 box	section	Collection	10	140	48.313	12
 box	section	Open	10	176	26.922	12.283
 box	section	The old harbour hall with its roof, its floor and its doors	10	80	264.141	12

@@ -55,6 +55,22 @@ public class GanttEnhancedTests
 		drawn.Should().BeGreaterThan(0);
 	}
 
+	/// <summary>STM refuses no comment of the cases written for the annotations, so each draws all that its source says.</summary>
+	[VerifyTest]
+	public void TheAnnotatedCasesHaveNoWarning()
+	{
+		var problems = new List<string>();
+		var cases = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.StartsWith("gantt/stm-gantt-", StringComparison.Ordinal)).ToList();
+		foreach (var name in cases)
+		{
+			Host.TryParse(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), out _, out var diagnostics).Should().BeTrue(name);
+			problems.AddRange(diagnostics.Select(d => $"{name}: {d}"));
+		}
+
+		cases.Should().NotBeEmpty();
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
 	/// <summary>The oracle's facts and boxes of a chart with annotations are those of the same chart without a comment.</summary>
 	[VerifyTest]
 	public void AnAnnotatedChartIsInMermaidWhatItIsWithoutItsComments()
