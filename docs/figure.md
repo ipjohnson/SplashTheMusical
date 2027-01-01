@@ -5,10 +5,11 @@ arrangement a figure can have, the rules of its drawing, what an agent is given 
 ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it), in
-`src/SplashTheMusical/Diagrams/Figure`. It draws none yet, so a render fails and says so. `stm figure --reference`
-prints the language and `stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`. The skill
-`splashthemusical-figure` says when to write a figure and how. The other arrangements and `stm figure --from-flowchart`
-are not built.
+`src/SplashTheMusical/Diagrams/Figure`, and `FigureBuilder` there builds one in code. It draws none yet, so a render
+fails and says so. `stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
+`src/SplashTheMusical.Commands`. The skill `splashthemusical-figure` says when to write a figure and how.
+[corpus/figure](../corpus/figure/README.md) holds the figures that tests read. The other arrangements and
+`stm figure --from-flowchart` are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -157,7 +158,7 @@ is not the owner's.
 
 ## An example
 
-This is [figure/pull-request.figure](figure/pull-request.figure).
+This is [corpus/figure/pull-request.figure](../corpus/figure/pull-request.figure).
 
 ```text
 figure Life cycle of a pull request
@@ -908,8 +909,8 @@ A language made from one figure may be that figure's template. So each arrangeme
 built.
 
 1. **A small life cycle.** [An example](#an-example) is its source, and the picture there is its reference.
-2. **A large life cycle**, [figure/online-order.figure](figure/online-order.figure), with 20 states and no picture. It
-   has what the small one lacks:
+2. **A large life cycle**, [corpus/figure/online-order.figure](../corpus/figure/online-order.figure), with 20 states and no
+   picture. It has what the small one lacks:
 
    | What | Where in the source |
    |---|---|

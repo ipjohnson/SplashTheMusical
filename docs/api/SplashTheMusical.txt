@@ -2174,6 +2174,34 @@ public sealed class EventModelingNote
   public required string Block { get; set; }
   public required string Frame { get; set; }
 
+namespace SplashTheMusical.Diagrams.Figure
+public sealed class FigureBuilder
+  public FigureBuilder Block(string name, string? sentence, params string[] tags)
+  public FigureBuilder BlockNote(string text)
+  public FigureBuilder BlockRow(string text, string? heading = null)
+  public FigureBuilder Direction(string direction)
+  public FigureBuilder Edge(string from, string to, string? text = null, string? kind = null, bool both = false)
+  public FigureBuilder Edges(IReadOnlyList<string> from, IReadOnlyList<string> to, string? text = null, string? kind = null)
+  public FigureBuilder From(string source, string? text = null)
+  public FigureBuilder Hop(string? happening = null, string? point = null)
+  public FigureBuilder Join(string target, string? text = null, string? kind = null)
+  public FigureBuilder Kind(string name, string? tone = null, string? words = null)
+  public FigureBuilder Leaving(string target, string? text = null)
+  public FigureBuilder Left(string? heading = null)
+  public FigureBuilder LeftOut(string text)
+  public FigureBuilder Mark(string name, string words)
+  public FigureBuilder Note(string text, string? heading = null)
+  public FigureBuilder Path(string? heading = null)
+  public FigureBuilder Point(string words)
+  public FigureBuilder Right(string? heading = null)
+  public FigureBuilder Role(string name, string? tone = null, string? words = null)
+  public FigureBuilder Row(string? heading = null)
+  public FigureBuilder RowNote(string text)
+  public FigureBuilder Source(string text)
+  public FigureBuilder Subtitle(string text)
+  public FigureBuilder(string? title = null)
+  public MermaidDocument Build()
+
 namespace SplashTheMusical.Diagrams.Flowchart
 public sealed class FlowchartBuilder
   public FlowchartBuilder Class(string id, string className)

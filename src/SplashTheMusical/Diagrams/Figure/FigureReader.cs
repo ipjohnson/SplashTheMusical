@@ -352,7 +352,8 @@ internal ref partial struct FigureReader
 		return null;
 	}
 
-	private static bool IsKindName(string name) =>
+	/// <summary>Whether a kind may have the name.</summary>
+	internal static bool IsKindName(string name) =>
 		FigureSyntax.FirstWord(name).Length == name.Length
 		&& FigureSyntax.SyntaxIn(name) is null
 		&& !name.StartsWith("%%", StringComparison.Ordinal)
@@ -690,33 +691,26 @@ internal ref partial struct FigureReader
 	private readonly FigureText ReadText(FigureLine line)
 	{
 		var text = Text(line);
-		var colon = FigureSyntax.ColonIn(text, quotes: false);
-
-		// A line that starts with a colon has no heading before it, and so its next colon may end one.
-		if (colon == 0)
-		{
-			var next = FigureSyntax.ColonIn(text[1..], quotes: false);
-			colon = next < 0 ? -1 : next + 1;
-		}
-
+		var colon = FigureSyntax.HeadingEnd(text);
 		var column = ColumnOf(line, line.Start);
 		return colon < 0
 			? new FigureText(null, text.ToString(), line.Line, column)
 			: new FigureText(Trim(text[..colon]).ToString(), Trim(text[(colon + 1)..]).ToString(), line.Line, column);
 	}
 
-	/// <summary>Whether the line is <c>note:</c> with a text or without.</summary>
+	/// <summary>Whether the line is <c>note:</c> with a text or without. Space before the colon is not part of the word, as in every heading.</summary>
 	private readonly bool IsNote(int index)
 	{
 		var text = Text(_lines[index]);
-		return text.StartsWith(FigureSyntax.Note, StringComparison.Ordinal) && FigureSyntax.ColonIn(text, quotes: false) == FigureSyntax.Note.Length;
+		var colon = FigureSyntax.ColonIn(text, quotes: false);
+		return colon > 0 && Trim(text[..colon]).SequenceEqual(FigureSyntax.Note);
 	}
 
 	private string? ReadNote(int index)
 	{
 		var line = _lines[index];
 		RefuseLinesUnder(index, "a note");
-		var start = line.Start + FigureSyntax.Note.Length + 1;
+		var start = line.Start + FigureSyntax.ColonIn(Text(line), quotes: false) + 1;
 		if (TextIn(start, line.End) is { } text)
 		{
 			return text;
@@ -855,7 +849,7 @@ internal ref partial struct FigureReader
 	}
 
 	/// <summary>The text of a name in backticks, or <c>null</c> for a name without them.</summary>
-	private static string? Code(string name)
+	internal static string? Code(string name)
 	{
 		if (name.Length < 3 || name[0] != '`' || name.IndexOf('`', 1) != name.Length - 1)
 		{

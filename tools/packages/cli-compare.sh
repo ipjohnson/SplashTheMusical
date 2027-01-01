@@ -301,7 +301,7 @@ run "$cli_folder" mockup-from-body -- mockup --from-schema "$spec" --focus '/ord
 run "$cli_folder" mockup-from-spec -- mockup --from-schema "$spec"
 run "$cli_folder" mockup-from-schema-stop -- mockup --from-schema "$spec" --focus '/orders > PUT'
 # A figure with a warning, and a source with no keyword.
-figure="$repo/docs/figure/online-order.figure"
+figure="$repo/corpus/figure/online-order.figure"
 printf '%s\n' 'figure A' path: '  one: First.' '  two' > "$cli_folder/bare.figure"
 printf '%s\n' path: '  one: First.' > "$cli_folder/no-keyword.figure"
 run "$cli_folder" figure-reference -- figure --reference
