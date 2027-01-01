@@ -117,9 +117,6 @@ internal ref partial struct SqlReader
 			case "COMMENT":
 				ReadComment();
 				break;
-			case "COPY":
-				SkipCopy();
-				return;
 			case "IF" or "ELSE" or "BEGIN":
 				while (!AtEnd && !AtCreateOrAlter)
 				{
@@ -317,22 +314,6 @@ internal ref partial struct SqlReader
 		}
 	}
 
-	/// <summary>Skips PostgreSQL's <c>COPY</c> with the rows after it, which <c>pg_dump</c> writes for a table's data.</summary>
-	private void SkipCopy()
-	{
-		var hasRows = false;
-		while (!AtEnd)
-		{
-			hasRows |= Keyword is "STDIN";
-			Next();
-		}
-
-		if (hasRows && Current.Kind == Kind.Semicolon)
-		{
-			_lexer.SkipCopyRows();
-		}
-	}
-
 	/// <summary>Skips PostgreSQL's <c>CREATE RULE</c>, whose statements in parentheses have semicolons.</summary>
 	private void SkipRule()
 	{
@@ -353,32 +334,35 @@ internal ref partial struct SqlReader
 	{
 		var toBatch = _lexer.HasDelimiter || HasGo();
 		var depth = 0;
-		var before = "";
+		var parentheses = 0;
+		var isAfterEnd = false;
+		var isAfterDot = false;
+		var isName = false;
 		while (Current.Kind is not (Kind.Batch or Kind.End) && (toBatch || depth > 0 || Current.Kind != Kind.Semicolon))
 		{
-			var word = before is "." ? "" : Keyword;
+			var word = isAfterDot ? "" : Keyword;
+			var isEnd = false;
 			switch (word)
 			{
-				case "BEGIN":
+				case "BEGIN" when !isName && parentheses == 0 && StartsBlock():
+				case "CASE" when !isAfterEnd:
 					depth++;
 					break;
-				case "CASE" when before is not "END":
-					depth++;
-					break;
-				case "END":
+				case "END" when !isName && depth > 0:
 					depth--;
+					isEnd = true;
 					break;
 
-				// 'END IF' ends no BEGIN, and 'BEGIN TRANSACTION' starts no block.
-				case "IF" or "LOOP" or "WHILE" or "REPEAT" or "FOR" when before is "END" && !Current.IsFirstOnLine:
+				// 'END IF' ends no BEGIN.
+				case "IF" or "LOOP" or "WHILE" or "REPEAT" or "FOR" when isAfterEnd && parentheses == 0 && !Current.IsFirstOnLine:
 					depth++;
-					break;
-				case "TRAN" or "TRANSACTION" when before is "BEGIN":
-					depth--;
 					break;
 			}
 
-			before = At('.') ? "." : word;
+			parentheses += At('(') ? 1 : At(')') ? -1 : 0;
+			isAfterEnd = isEnd;
+			isAfterDot = At('.');
+			isName = Current.Kind == Kind.Symbol ? !At(')') && !At(']') && !At(':') : IsBeforeName(word);
 			Next();
 		}
 
@@ -386,6 +370,30 @@ internal ref partial struct SqlReader
 		{
 			Warn("The body of this routine has a BEGIN without its END, so the rest of the file is not read.", start);
 		}
+	}
+
+	/// <summary>
+	/// Whether the word after <paramref name="word"/> in the body of a routine is a name, as <c>begin</c> in
+	/// <c>SET begin = 1</c>. Only some of the dialects reserve <c>BEGIN</c> and <c>END</c>.
+	/// </summary>
+	private static bool IsBeforeName(string word) =>
+		word is "SET" or "SELECT" or "DISTINCT" or "WHERE" or "AND" or "OR" or "NOT" or "BY" or "ON" or "OF" or "HAVING" or "UPDATE" or "INTO" or "FROM"
+			or "JOIN" or "TABLE" or "DECLARE" or "LIKE" or "IN" or "BETWEEN" or "WHEN" or "RETURN" or "RETURNING" or "RETURNS" or "CALL" or "EXISTS"
+			or "FUNCTION" or "PROCEDURE" or "PROC" or "TRIGGER" or "EVENT";
+
+	/// <summary>
+	/// Whether a statement follows the current <c>BEGIN</c>. What follows a name is a symbol, a word that goes on with the
+	/// expression or the end, and <c>BEGIN TRANSACTION</c> has no <c>END</c>.
+	/// </summary>
+	private readonly bool StartsBlock()
+	{
+		var ahead = _lexer;
+		ahead.Next();
+		return ahead.Current.Kind == Kind.Word
+			? ahead.Text.ToString().ToUpperInvariant() is not ("TRAN" or "TRANSACTION" or "DISTRIBUTED" or "DIALOG" or "CONVERSATION" or "FROM" or "IS" or "AND"
+				or "OR" or "IN" or "LIKE" or "BETWEEN" or "AS" or "ASC" or "DESC" or "THEN" or "ELSE" or "WHEN" or "WHERE" or "ON" or "USING" or "COLLATE" or "GROUP"
+				or "ORDER" or "LIMIT" or "HAVING" or "UNION" or "JOIN" or "INTO")
+			: ahead.Text is "(";
 	}
 
 	/// <summary>Whether the file has a line <c>GO</c>, here or further on.</summary>

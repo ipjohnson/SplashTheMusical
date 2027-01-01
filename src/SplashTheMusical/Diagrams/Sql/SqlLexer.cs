@@ -78,6 +78,13 @@ internal ref struct SqlLexer
 	// Whether a comment holds other comments.
 	private bool _nests = true;
 
+	// Whether a line GO ends a batch. In a dump of PostgreSQL it is a column of that name in a view.
+	private readonly bool _hasGoLines;
+
+	// Whether the statement is a COPY, and whether its rows follow it.
+	private bool _isCopy;
+	private bool _hasRows;
+
 	// The end of a line that has no ']' after the last '[' read on it.
 	private int _noBracketBefore;
 
@@ -87,6 +94,7 @@ internal ref struct SqlLexer
 		_cursor = new SourceCursor(source);
 		_cursor.Advance(start);
 		_isMySql = IsMySqlSource(source[start..]);
+		_hasGoLines = source.IndexOf("PostgreSQL database dump") < 0;
 	}
 
 	public SqlToken Current { get; private set; }
@@ -112,7 +120,7 @@ internal ref struct SqlLexer
 	{
 		var rest = source;
 		var isMySql = First(ref rest, "/*!") | First(ref rest, "AUTO_INCREMENT") | First(ref rest, "ENGINE=") | First(ref rest, "ENGINE =");
-		if (First(ref rest, "PostgreSQL") | First(ref rest, "PRAGMA ") | First(ref rest, "AUTOINCREMENT") | First(ref rest, "[dbo]") | First(ref rest, "IDENTITY") | First(ref rest, "::"))
+		if (First(ref rest, "PostgreSQL") | First(ref rest, "PRAGMA ") | First(ref rest, "AUTOINCREMENT") | First(ref rest, "[dbo]") | First(ref rest, "IDENTITY(1") | First(ref rest, "IDENTITY (1") | First(ref rest, "::"))
 		{
 			return false;
 		}
@@ -120,17 +128,31 @@ internal ref struct SqlLexer
 		return isMySql || First(ref rest, "TABLE `") || First(ref rest, "EXISTS `") || First(ref rest, "INTO `");
 	}
 
-	/// <summary>Cuts <paramref name="source"/> at the first <paramref name="word"/>, and gives whether it has one.</summary>
+	/// <summary>
+	/// Cuts <paramref name="source"/> at the first <paramref name="word"/> that is no part of a longer name, and gives
+	/// whether it has one.
+	/// </summary>
 	private static bool First(ref ReadOnlySpan<char> source, string word)
 	{
-		var at = source.IndexOf(word, StringComparison.OrdinalIgnoreCase);
-		if (at < 0)
+		var at = 0;
+		while (true)
 		{
-			return false;
-		}
+			var found = source[at..].IndexOf(word, StringComparison.OrdinalIgnoreCase);
+			if (found < 0)
+			{
+				return false;
+			}
 
-		source = source[..at];
-		return true;
+			at += found;
+			var end = at + word.Length;
+			if ((at == 0 || !IsWordPart(word[0]) || !IsWordPart(source[at - 1])) && (end == source.Length || !IsWordPart(word[^1]) || !IsWordPart(source[end])))
+			{
+				source = source[..at];
+				return true;
+			}
+
+			at = end;
+		}
 	}
 
 	public void Next()
@@ -159,7 +181,7 @@ internal ref struct SqlLexer
 			kind = SqlTokenKind.Batch;
 			_cursor.Advance(_delimiter!.Length);
 		}
-		else if (isFirst && (IsGoLine() || (isAfterEnd || _delimiter is not null) && IsDelimiterCommand()))
+		else if (isFirst && ((_hasGoLines && IsGoLine()) || (isAfterEnd || _delimiter is not null) && IsDelimiterCommand()))
 		{
 			kind = SqlTokenKind.Batch;
 			_cursor.ReadToEndOfLine(TokenKind.Comment);
@@ -171,13 +193,28 @@ internal ref struct SqlLexer
 
 		var length = kind == SqlTokenKind.End ? 0 : _cursor.Position - start;
 		Current = new SqlToken(kind, start, length, line, column, isFirst);
+		if (isAfterEnd)
+		{
+			_isCopy = IsWord("COPY");
+			_hasRows = false;
+		}
+		else if (_isCopy)
+		{
+			_hasRows |= IsWord("STDIN");
+			if (_hasRows && kind == SqlTokenKind.Semicolon)
+			{
+				SkipCopyRows();
+			}
+		}
 	}
 
+	private readonly bool IsWord(string word) => Current.Kind == SqlTokenKind.Word && Text.Equals(word, StringComparison.OrdinalIgnoreCase);
+
 	/// <summary>
-	/// Moves past the rows of a <c>COPY</c> from <c>stdin</c>, which follow the line of its <c>;</c> to a line <c>\.</c>. It
-	/// stays where it is when there is no such line.
+	/// Moves past the rows of PostgreSQL's <c>COPY</c> from <c>stdin</c>, which <c>pg_dump</c> writes for a table's data. They
+	/// follow the line of its <c>;</c> to a line <c>\.</c>. It stays where it is when there is no such line.
 	/// </summary>
-	public void SkipCopyRows()
+	private void SkipCopyRows()
 	{
 		var at = _cursor.Position;
 		while (true)

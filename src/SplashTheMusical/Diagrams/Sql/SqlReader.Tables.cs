@@ -289,10 +289,9 @@ internal ref partial struct SqlReader
 		var ahead = _lexer;
 		ahead.Next();
 
-		// A type in quotes is rare, and the name of an index in quotes is not.
-		if (ahead.Current.Kind != Kind.Word)
+		if (ahead.Current.Kind is not (Kind.Word or Kind.QuotedName))
 		{
-			return ahead.Current.Kind != Kind.QuotedName && ahead.Text is not "(";
+			return ahead.Text is not "(";
 		}
 
 		if (Keyword is "LIKE" || ahead.Text.ToString().ToUpperInvariant() is "KEY" or "INDEX" or "USING")
@@ -484,8 +483,10 @@ internal ref partial struct SqlReader
 		var type = new StringBuilder();
 		var end = 0;
 		var depth = 0;
-		while (depth > 0 ? !AtEnd : !AtElementEnd && !IsAttribute(type.Length == 0))
+		var isAfterDot = false;
+		while (depth > 0 ? !AtEnd : !AtElementEnd && (isAfterDot || !IsAttribute(type.Length == 0)))
 		{
+			isAfterDot = At('.');
 			if (depth == 0 && Current.Kind is Kind.Number or Kind.String)
 			{
 				return Expected($"the type of the column '{column.Name}'");
@@ -535,6 +536,18 @@ internal ref partial struct SqlReader
 		if (word is "REFERENCES")
 		{
 			ReadReference(table, [column.Name]);
+			return;
+		}
+
+		// A name after a '.' is no keyword, as in the cast 'a'::public.comment.
+		if (At('.'))
+		{
+			Next();
+			if (!AtElementEnd)
+			{
+				Next();
+			}
+
 			return;
 		}
 

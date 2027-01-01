@@ -261,6 +261,8 @@ public class SqlReaderTests
 	[Row("integer[3][3] NOT NULL", "integer[3][3]")]
 	[Row("integer [3] NOT NULL", "integer [3]")]
 	[Row("shop.\"Mood\" NOT NULL", "shop.\"Mood\"")]
+	[Row("shop.key DEFAULT 'a'::shop.key NOT NULL", "shop.key")]
+	[Row("shop.comment[] DEFAULT shop.unique('a')::shop.primary", "shop.comment[]?")]
 	[Row("geometry(Point,4326)", "geometry(Point,4326)?")]
 	[Row("int(11) unsigned zerofill NOT NULL AUTO_INCREMENT", "int(11) unsigned zerofill")]
 	[Row("enum('a','b, c)','it''s') NOT NULL", "enum('a','b, c)','it''s')")]
@@ -316,6 +318,10 @@ public class SqlReaderTests
 	[Row("key varchar(20)", "key")]
 	[Row("key text UNIQUE", "key")]
 	[Row("key", "key")]
+	[Row("key \"char\" NOT NULL", "key")]
+	[Row("key \"char\"", "key")]
+	[Row("index shop.\"Mood\" DEFAULT 'a'", "index")]
+	[Row("KEY \"by a\" (a)", null)]
 	[Row("index int NOT NULL", "index")]
 	[Row("index nvarchar(max)", "index")]
 	[Row("period int", "period")]
@@ -529,6 +535,21 @@ public class SqlReaderTests
 			"COPY a TO STDOUT;",
 			"COPY a FROM stdin;",
 
+			// A row that reads as the line GO of SQL Server, after a routine and in a dump without one.
+			"CREATE FUNCTION f() RETURNS int LANGUAGE sql AS $$ SELECT 1; $$;\nCREATE TABLE IF NOT EXISTS a (id int);\nCOPY a (id) FROM stdin;\nBA\t29\nGO\t52\nGO\n\\.\nSELECT 1;",
+			"COPY a (id) FROM stdin;\nit's\nGO\n\\.\nCREATE FUNCTION f() RETURNS int LANGUAGE sql AS $$ SELECT 1; $$;",
+			"-- PostgreSQL database dump\nCREATE FUNCTION f() RETURNS int LANGUAGE sql AS $$ SELECT 1; $$;\nCREATE VIEW v AS\n SELECT id,\n    go\n   FROM b;",
+
+			// Names that are keywords of a body.
+			"CREATE FUNCTION f(begin date, \"end\" date) RETURNS integer LANGUAGE sql AS $$ SELECT 1; $$;",
+			"CREATE FUNCTION f() RETURNS TABLE(\"case\" text, begin date) LANGUAGE sql AS $$ SELECT 1; $$;",
+			"CREATE FUNCTION begin() RETURNS s.begin LANGUAGE sql AS 'SELECT 1';",
+			$"CREATE FUNCTION f() RETURNS int LANGUAGE sql BEGIN ATOMIC\n SELECT id,\n    begin\n   FROM a\n  ORDER BY begin;\n{Fake}\nEND;",
+			$"CREATE FUNCTION f() RETURNS text LANGUAGE sql BEGIN ATOMIC\n SELECT \"substring\"('abc' FROM CASE WHEN true THEN 1 END FOR 2);\n{Fake}\nEND;",
+			$"CREATE TRIGGER t AFTER INSERT ON a BEGIN\n  UPDATE a SET begin = 1, end = begin WHERE begin IS NULL AND end > 2;\n{Fake}\nEND;",
+			$"CREATE TRIGGER t AFTER UPDATE OF begin ON a BEGIN\n  SELECT begin AS begin FROM a;\n{Fake}\nEND;",
+			$"CREATE PROCEDURE p(begin date, end date) BEGIN DECLARE begin int; BEGIN SET begin = 2; END;\n{Fake}\nEND;",
+
 			// Routines.
 			$"CREATE FUNCTION f() RETURNS int LANGUAGE sql AS $$ SELECT 1;\n{Fake} $$;",
 			$"CREATE OR REPLACE FUNCTION f() RETURNS int LANGUAGE sql BEGIN ATOMIC\n  SELECT CASE WHEN true THEN 1 END;\n{Fake}\nEND;",
@@ -568,6 +589,15 @@ public class SqlReaderTests
 			"IF OBJECT_ID('q') IS NULL PRINT 'none'",
 		];
 	}
+
+	/// <summary>A word of one dialect inside a longer name says nothing of the dialect.</summary>
+	[VerifyTest]
+	[Row("user_identity", "'it\\'s'")]
+	[Row("identity", "'it\\'s'")]
+	[Row("postgresql_users", "'it\\'s'")]
+	[Row("a_pragma_autoincrement", "'it\\'s'")]
+	public void ANameIsNoWordOfADialect(string name, string text) =>
+		Single(SqlText.Tables($"CREATE TABLE {name} (id INT PRIMARY KEY AUTO_INCREMENT, name text) ENGINE=InnoDB;\nINSERT INTO {name} VALUES (1, {text});")).Name.Name.Should().Be(name);
 
 	/// <summary>SQL Server Management Studio can write a table in an <c>IF</c>.</summary>
 	[VerifyTest]
