@@ -425,11 +425,13 @@ internal sealed partial class FigureRouter
 
 	/// <summary>
 	/// Gives each line that meets a block of the row its place under it: where its next upright part stands when that is under
-	/// the block, or else an even part of the block, and apart from every other upright part under the row.
+	/// the block, or else an even part of the block, and apart from every other upright part under the row. A block that a net
+	/// both leaves and leads to has two places.
 	/// </summary>
 	private void PlaceRowPorts(FigurePlaces places)
 	{
-		var taken = new List<(double At, Wire Wire)>();
+		// An upright part that runs on from the row has its wire, one end of which may stand at the same place.
+		var taken = new List<(double At, Wire? Wire)>();
 		foreach (var wire in _wires)
 		{
 			wire.RowPorts = new double[wire.Row.Count];
@@ -456,20 +458,23 @@ internal sealed partial class FigureRouter
 
 		foreach (var wire in _wires)
 		{
+			var hasStraight = false;
 			for (var i = 0; i < wire.Row.Count; i++)
 			{
 				var (block, box) = (wire.Row[i].Block!, BoxOf(places, wire.Row[i]));
 				used[block] = used.GetValueOrDefault(block) + 1;
 				var own = wire.Home is { } home ? _turned ? wire.EndLine : home.Line : double.NegativeInfinity;
 				var (low, high) = (box.X + Corner, box.Right - Corner);
-				var wanted = own >= low && own <= high ? own : Snap(box.X + (box.Width * used[block] / (counts[block] + 1)));
-				wire.RowPorts[i] = FreePlace(taken, wire, wanted, low, high);
-				taken.Add((wire.RowPorts[i], wire));
+				var isStraight = !hasStraight && own >= low && own <= high;
+				hasStraight |= isStraight;
+				var wanted = isStraight ? own : Snap(box.X + (box.Width * used[block] / (counts[block] + 1)));
+				wire.RowPorts[i] = FreePlace(taken, isStraight ? wire : null, wanted, low, high);
+				taken.Add((wire.RowPorts[i], null));
 			}
 		}
 	}
 
-	private static double FreePlace(List<(double At, Wire Wire)> taken, Wire wire, double wanted, double low, double high)
+	private static double FreePlace(List<(double At, Wire? Wire)> taken, Wire? wire, double wanted, double low, double high)
 	{
 		foreach (var (gap, step) in new[] { (2 * Grid, Grid), (Grid, Grid), (1, 1) })
 		{
@@ -488,11 +493,11 @@ internal sealed partial class FigureRouter
 		return wanted;
 	}
 
-	private static bool IsFree(List<(double At, Wire Wire)> taken, Wire wire, double at, double gap)
+	private static bool IsFree(List<(double At, Wire? Wire)> taken, Wire? wire, double at, double gap)
 	{
 		foreach (var (other, owner) in taken)
 		{
-			if (Math.Abs(other - at) < gap && !(other == at && ReferenceEquals(owner, wire)))
+			if (Math.Abs(other - at) < gap && !(other == at && owner is not null && ReferenceEquals(owner, wire)))
 			{
 				return false;
 			}

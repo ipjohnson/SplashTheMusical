@@ -521,7 +521,7 @@ internal sealed class FrameLayout
 		switch (entry.Sample)
 		{
 			case LegendSample.Line:
-				WriteStroke(svg, entry, sample.X, middle);
+				WriteStroke(svg, entry.Stroke!, entry.Dash, 2, sample.X, LineWidth, middle);
 				if (entry.Paint is { } edge)
 				{
 					ToneDrawing.WriteSign(svg, edge, sample.X + sample.Width - SignRadius, middle, SignRadius);
@@ -533,6 +533,19 @@ internal sealed class FrameLayout
 				if (entry.Paint is { } sign)
 				{
 					ToneDrawing.WriteSign(svg, sign, sample.X + sample.Width - SignRadius, middle, SignRadius);
+				}
+
+				break;
+			case LegendSample.Series:
+				var series = entry.Drawn!;
+				if (series.Texture is not null)
+				{
+					SeriesDrawing.WriteBar(svg, series, sample.X, sample.Y, sample.Width, sample.Height, 2);
+				}
+				else
+				{
+					WriteStroke(svg, series.Color, null, SeriesDrawing.LineWidth, sample.X, sample.Width, middle);
+					SeriesDrawing.WriteMarker(svg, series, sample.X + (sample.Width / 2), middle);
 				}
 
 				break;
@@ -562,14 +575,14 @@ internal sealed class FrameLayout
 	}
 
 	// The line is a path, because the stylesheets of the sequence diagram and the user journey have a rule for every line element.
-	private static void WriteStroke(SvgWriter svg, LegendEntry entry, double x, double y)
+	private static void WriteStroke(SvgWriter svg, string color, string? dash, double width, double x, double length, double y)
 	{
 		svg.StartElement(SvgName.Path);
-		svg.WriteAttribute(SvgName.D, $"M{Round(x)},{Round(y)}L{Round(x + LineWidth)},{Round(y)}");
+		svg.WriteAttribute(SvgName.D, $"M{Round(x)},{Round(y)}L{Round(x + length)},{Round(y)}");
 		svg.WriteAttribute(SvgName.Fill, "none");
-		svg.WriteAttribute(SvgName.Stroke, entry.Stroke!);
-		svg.WriteAttribute("stroke-width", 2);
-		if (entry.Dash is { } dash)
+		svg.WriteAttribute(SvgName.Stroke, color);
+		svg.WriteAttribute("stroke-width", width);
+		if (dash is not null)
 		{
 			svg.WriteAttribute("stroke-dasharray", dash);
 		}

@@ -5,11 +5,9 @@ Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the read
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
 drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
 comments and its animations, and which every look but `mermaid` draws.
-[The sequence diagram](#the-sequence-diagrams-layout) has one too, which draws the statements and the comments and which
-no look turns on yet. A gantt chart, a sequence diagram and an ER diagram take all of their words, and every other type
-the words of the whole diagram, as [What is read now](#what-is-read-now) says. An ER diagram's are not drawn yet. This
-document also says when to write a Mermaid type and when to write a [figure](figure.md), and it gives the words the two
-share.
+The section of each other type's layout says what it draws and whether a look turns it on, and
+[What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
+and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
@@ -385,6 +383,8 @@ by its name, so it needs no words. The words are the same as a figure's `mark` l
 relationship names counts, and a `subgraph` is none. A `@note` may stand above a table, a column, a relationship, a
 `subgraph`, a `direction`, a `classDef`, a `class` or a `style`.
 
+These words are read and written back, and not drawn yet.
+
 ### XY chart
 
 | Word | Belongs to | Value | It says |
@@ -744,6 +744,56 @@ own, so the other keys, such as `actorMargin` and `messageFontSize`, change noth
 `SequencePicture` in the tests reads the texts, the boxes and the lines from an SVG. `SequenceEnhancedTests` of the
 conformance project fails when a text of a corpus case is over a line, a card or another text, when two frames touch, and when
 a message or a note is not in the blocks and the branch that hold it in the source.
+
+### The XY chart's layout
+
+`XyChartEnhancedLayoutStep` and `XyChartEnhancedRenderer` in `src/SplashTheMusical/Diagrams/XyChart` draw it. No look turns
+it on yet, so `EnhancedDiagrams.Types` does not hold `xychart`. The words of [the comments](#xy-chart) and the animations are
+not drawn in it yet. The title and the frame's words are.
+
+- **An axis has round steps** of 1, 2, 2.5 or 5 times a power of ten, which `XyChartSteps` finds. Each step has a quiet grid
+  line. Numbers from 10,000 have commas.
+- **The value axis keeps the source's range**, and a side of it grows when a value is outside. A range from high to low turns
+  the axis round. Without a range, the axis starts at zero when the chart has a bar, or when the lowest value is half of the
+  highest or less.
+- **A bar stands on zero**, or on the end of the axis that is nearest to it. It is 1.5 long at least, so a zero can be told
+  from a missing value.
+- **The bars of several series stand side by side.** mermaid.js draws them over each other.
+- **An x axis that the source does not give counts the values** from 1. A number axis puts the values of each series at even
+  places from its start to its end, as mermaid.js does.
+- **A series has its colour from [the tones](#the-tones)**, or from the source's `plotColorPalette`. A colour that is too close
+  to the background is made darker or lighter.
+- **A series is told from the others without its colour.** `SeriesDrawing` gives each line its marker. Bars are full, pale with
+  an outline, hatched or striped. A line over bars has an edge in the background's colour. The markers of a long line stand
+  24 apart or more.
+- **A line's name stands at its end**, in its colour. Names that would meet move apart, and a dotted line leads to each. In a
+  horizontal chart they stand under the rows. A line that ends before the others, or whose name has no room there, is in the
+  legend.
+- **Bars have a legend** when the chart has another series. The name of the only bar series stands over the plot.
+- **The names of the categories wrap** to three lines, and very long ones to six. Names that do not fit turn by 45 degrees and
+  then by 90, and the last resort is to leave names out at even steps. `XyChartNames` decides it. A horizontal chart has its
+  names at the left, wrapped at 180, and grows for up to 80 of them.
+- **The text of a point stands in the nearest free place**, which `XyChartRoom` finds. It covers no line, no bar and no other
+  text. A dotted line leads to one that is further away. A text without a free place has a numbered mark, and stands under the
+  chart.
+- **A bar's value** is in the bar when it fits, and past its end when it does not or when `showDataLabelOutsideBar` is set. Each
+  series has its own values. A value that no place is free for is left out.
+- **The chart has the size of `width` and `height`**, its frame included. It grows when its bars, its rows or its texts need
+  more. The value axis is repeated over the rows when those are taller than 620.
+- **A chart without a word is a sparkline** when the config hides the numbers of both axes, or when it is less than 100 high and
+  the source names no category. It has only its bars and its lines.
+
+The chart reads `width`, `height`, `useMaxWidth`, `showTitle`, `showLegend`, `showDataLabel`, `showDataLabelOutsideBar` and
+`chartOrientation` of the `xyChart` config. Of an axis it reads `showLabel` and `showTitle`, and of `xAxis` also `showTick`,
+`showAxisLine` and `labelRotation`. Of the theme's `xyChart` it reads `backgroundColor`, `plotColorPalette` and the colours of
+the labels and the titles of both axes, which it makes readable. The sizes of the texts and the paddings are the layout's own,
+so the other keys, such as `titleFontSize` and `plotReservedSpacePercent`, change nothing. Nor do `titleColor`,
+`dataLabelColor` and the colours of the ticks and the axis lines.
+
+`XyChartPicture` in the tests reads the texts, the bars and the lines from an SVG. `XyChartEnhancedTests` of the conformance
+project draws the corpus in every look. It fails when a text is cut, when one covers another text, a line or the end of a bar,
+when two bars touch, when a text or a series has too little contrast, and when a bar or a point is not at its value. The unit
+tests do the same for random charts.
 
 ## What was dropped, renamed and merged
 
