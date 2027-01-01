@@ -11,6 +11,8 @@ import 'stm_collapse_painter.dart';
 import 'stm_diagram_controller.dart';
 import 'stm_drawing.dart';
 import 'stm_drill_painter.dart';
+import 'stm_level_parts.dart';
+import 'stm_outline_painter.dart';
 import 'stm_renderer.dart';
 
 /// Builds what a StmDiagram shows in place of a drawing when its source did not render and it has no earlier drawing.
@@ -26,7 +28,11 @@ typedef StmErrorBuilder = Widget Function(BuildContext context, StmRenderError e
 /// A diagram drawn one level at a time, such as an `openapi` spec, drills: a tap on a row opens its level, a tap on a
 /// crumb goes up to its level, the pager's arrows and PageDown and PageUp turn the page, and Escape, Backspace, Back
 /// and the mouse's back button go up one level. The new level slides in over the frame, which keeps its size and place.
-/// Such a diagram does not zoom on a double-tap, so a tap drills at once.
+/// Such a diagram does not zoom on a double-tap, so a tap drills at once. With the focus, Tab and Shift+Tab go through
+/// the parts a tap moves, and Enter moves the one they are on.
+///
+/// A data document, such as `json`, is an outline whose rows open and close in place, on a tap on a row with `+` or `–`.
+/// The rows under it move, and the camera stays. A row with `›` or `…` drills.
 ///
 /// The attribute output names one font family, SvgOutput.fontFamily of the render, Liberation Sans by default, which
 /// the app registers, as docs/viewers.md of the repository shows.
@@ -119,7 +125,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
   FocusNode? _ownFocus;
   PictureInfo? _picture;
   PictureInfo? _oldPicture;
-  ViewerRect? _oldViewBox;
+  StmDrawing? _oldDrawing;
   StmAnimationPictures? _layers;
   StmDrawing? _drawing;
   StmCollapseLayers? _parts;
@@ -244,6 +250,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
           focus: level?.focus ?? widget.focus,
           levelPage: level?.page,
           levelFilter: level?.filter,
+          openRows: level?.openRows,
         ),
       );
       if (!mounted || request != _request) {
@@ -282,14 +289,14 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
         return;
       }
       setState(() {
-        // A level's drawing stays until the next one, for the slide to the level after it.
+        // A level's drawing stays until the next one, for the motion to the one after it.
         _oldPicture?.picture.dispose();
         _oldPicture = null;
-        _oldViewBox = null;
+        _oldDrawing = null;
         final last = _drawing;
         if (last != null && last.level != null && drawing.level != null && last.source == drawing.source) {
           _oldPicture = _picture;
-          _oldViewBox = last.viewBox;
+          _oldDrawing = last;
         } else {
           _picture?.picture.dispose();
         }
@@ -328,6 +335,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
 
   void _onTapUp(TapUpDetails details) {
     _focus.requestFocus();
+    controller.unfocusPart();
     final id = controller.elementAt(details.localPosition);
     widget.onTap?.call(id);
     if (id != null && controller.level != null) {
@@ -411,6 +419,17 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     final key = event.logicalKey;
     final character = event.character;
     if (controller.level != null) {
+      if (key == LogicalKeyboardKey.tab) {
+        final back = HardwareKeyboard.instance.isShiftPressed;
+        return controller.focusPart(forward: !back) ? KeyEventResult.handled : KeyEventResult.ignored;
+      }
+      final part = controller.focusedPart.value;
+      if (part != null && (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter)) {
+        if (event is KeyDownEvent) {
+          controller.clickLevel(part);
+        }
+        return KeyEventResult.handled;
+      }
       final moved = switch (key) {
         LogicalKeyboardKey.escape ||
         LogicalKeyboardKey.backspace ||
@@ -457,6 +476,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
         focusNode: _focus,
         autofocus: widget.autofocus,
         onKeyEvent: _onKey,
+        onFocusChange: (focused) => focused ? null : controller.unfocusPart(),
         child: Listener(
           onPointerSignal: _onPointerSignal,
           onPointerDown: _onPointerDown,
@@ -478,7 +498,13 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
   Widget _box(BuildContext context, BoxConstraints constraints, StmDiagramController controller) {
     final picture = _picture;
     final drawing = _drawing;
-    final natural = drawing == null ? const Size(300, 150) : Size(drawing.viewBox.width, drawing.viewBox.height);
+    // An outline keeps the room of its frame, so a box of no given size stays as it is when a row opens.
+    final level = drawing?.level;
+    final natural = drawing == null
+        ? const Size(300, 150)
+        : level?.outline != null
+        ? Size(level!.width, level.height)
+        : Size(drawing.viewBox.width, drawing.viewBox.height);
     final size = constraints.hasBoundedWidth && constraints.hasBoundedHeight
         ? constraints.biggest
         : constraints.constrain(natural);
@@ -495,7 +521,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
           child: ListenableBuilder(
             listenable: controller.camera,
             builder: (context, child) => Transform(transform: _matrix(controller.shown, drawing.viewBox), child: child),
-            child: RepaintBoundary(child: _drawn(controller, picture, drawing)),
+            child: RepaintBoundary(child: _focusable(controller, drawing, _drawn(controller, picture, drawing))),
           ),
         )
       else if (status is StmRenderError)
@@ -507,20 +533,61 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     );
   }
 
+  /// The drawing of a level with a ring around the part the keyboard is on.
+  Widget _focusable(StmDiagramController controller, StmDrawing drawing, Widget child) {
+    final level = drawing.level;
+    if (level == null) {
+      return child;
+    }
+    return ValueListenableBuilder<String?>(
+      valueListenable: controller.focusedPart,
+      builder: (context, part, child) {
+        final box = part == null ? null : drawing.hits.bounds(part);
+        return CustomPaint(
+          foregroundPainter: part == null || box == null
+              ? null
+              : StmPartFocusPainter(
+                  box: box,
+                  isRow: isRowPart(level, part),
+                  colour: Color(drawing.levelFrame?.text ?? 0xFF0B57D0),
+                  plan: controller.rowMotion?.plan,
+                  time: controller.drillTime,
+                ),
+          child: child,
+        );
+      },
+      child: child,
+    );
+  }
+
   /// The still, or the animation's layers at the controller's frame once it has one.
   Widget _drawn(StmDiagramController controller, PictureInfo picture, StmDrawing drawing) {
     final drilling = controller.drilling;
     final oldPicture = _oldPicture;
-    final oldViewBox = _oldViewBox;
-    if (drilling != null && oldPicture != null && oldViewBox != null) {
+    final old = _oldDrawing;
+    final motion = controller.rowMotion;
+    final frame = drawing.levelFrame;
+    if (motion != null && oldPicture != null && frame != null) {
+      return CustomPaint(
+        painter: StmOutlinePainter(
+          before: oldPicture,
+          after: picture,
+          frame: frame,
+          plan: motion.plan,
+          time: controller.drillTime,
+        ),
+      );
+    }
+    if (drilling != null && oldPicture != null && old != null) {
       return CustomPaint(
         painter: StmDrillPainter(
           before: oldPicture,
-          beforeBox: oldViewBox,
+          beforeBox: old.viewBox,
           after: picture,
           afterBox: drawing.viewBox,
           plan: drilling.plan,
           time: controller.drillTime,
+          outline: StmOutlineSlide.of(old.level, drawing.level, frame),
         ),
       );
     }
