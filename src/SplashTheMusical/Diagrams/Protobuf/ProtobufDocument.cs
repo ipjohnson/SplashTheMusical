@@ -3,7 +3,7 @@ namespace SplashTheMusical.Diagrams.Protobuf;
 /// <summary>A <c>.proto</c> file after the keyword line <c>protobuf</c>, drawn one level at a time. The type is STM's own.</summary>
 internal sealed class ProtobufDocument : LevelDocument
 {
-	public const string Type = "protobuf";
+	public const string Type = AddedTypes.Protobuf;
 
 	public override string DiagramType => Type;
 

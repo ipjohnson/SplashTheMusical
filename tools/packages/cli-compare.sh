@@ -266,6 +266,8 @@ run "$cli_folder" avro-format -- format "$repo/corpus/avro/order.avsc"
 run "$cli_folder" graphql -- render "$repo/corpus/graphql/shop.graphql" --focus 'Query > orders'
 run "$cli_folder" graphql-format -- format "$repo/corpus/graphql/shop.graphql"
 run "$cli_folder" graphql-warnings -- parse "$repo/corpus/graphql/split.graphql"
+run "$cli_folder" protobuf -- render "$repo/corpus/protobuf/orders.proto" --focus 'OrderService > Watch > response'
+run "$cli_folder" protobuf-format -- format "$repo/corpus/protobuf/orders.proto"
 run "$cli_folder" sql -- render "$repo/corpus/sql/ends.sql"
 run "$cli_folder" sql-words -- render "$repo/corpus/sql/words.sql"
 run "$cli_folder" sql-format -- format "$repo/corpus/sql/museum.sql"

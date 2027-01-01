@@ -402,6 +402,7 @@ public enum SanitizeMode : int
 public static class SchemaModules
   public static IDiagramModule Avro { get; }
   public static IDiagramModule GraphQL { get; }
+  public static IDiagramModule Protobuf { get; }
   public static IDiagramModule Sql { get; }
   public static IReadOnlyList<IDiagramModule> All { get; }
 public static class Services

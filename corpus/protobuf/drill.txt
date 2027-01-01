@@ -1,0 +1,37 @@
+---
+title: From a call to a line of its order
+animation:
+  steps:
+    - drill: OrderService
+    - drill: OrderService > Watch
+    - drill: OrderService > Watch > response
+    - drill: OrderService > Watch > response > lines
+    - drill: ''
+---
+protobuf
+syntax = "proto3";
+
+package shop.orders.v1;
+
+service OrderService {
+  // Sends each change of an order.
+  rpc Watch(WatchRequest) returns (stream Order);
+}
+
+message WatchRequest {
+  string id = 1;
+}
+
+message Order {
+  string id = 1;
+  repeated Line lines = 2;
+  oneof payment {
+    string card = 3;
+    string voucher = 4;
+  }
+}
+
+message Line {
+  string sku = 1;
+  int32 count = 2;
+}

@@ -274,6 +274,44 @@ public class LevelRendererTests
 	}
 
 	[VerifyTest]
+	public void NumbersEndAtOnePlaceAndTheNamesStartAtOneOnEveryPage()
+	{
+		var level = new Level
+		{
+			Title = "Order",
+			Rows = [.. Enumerable.Range(0, 9).Select(i => new LevelRow { Name = $"f{i}", Number = i == 8 ? "536870911" : i == 3 ? null : $"{i}" })],
+		};
+
+		var first = Draw(level);
+		var second = Draw(level, page: 1);
+
+		Texts(first, "stm-level-number").Should().Equal(["0", "1", "2", "4", "5", "6", "7"]);
+		Texts(second, "stm-level-number").Should().Equal(["536870911"]);
+		var numbers = Places(first, "stm-level-number").Concat(Places(second, "stm-level-number")).Distinct().ToList();
+		var names = Places(first, "stm-level-name").Concat(Places(second, "stm-level-name")).Distinct().ToList();
+		numbers.Should().HaveCount(1);
+		names.Should().Equal([numbers[0] + 10]);
+		(numbers[0] - Measurer.Measure("536870911", new FontSpec(LevelStyle.DefaultFontFamily, 13)).Width).Should().BeApproximately(LevelRenderer.Padding, 0.01);
+	}
+
+	[VerifyTest]
+	public void ALineRunsAlongTheRowsOfAChoice()
+	{
+		var level = new Level { Title = "Order", Rows = [new LevelRow { Name = "pay" }, new LevelRow { Name = "card", IsChoice = true }, new LevelRow { Name = "cash", IsChoice = true }, new LevelRow { Name = "id" }] };
+
+		var svg = Draw(level);
+
+		var height = LevelRenderer.RowHeight(LevelFrame.Default);
+		svg.Descendants(Ns + "line").Where(l => (string?)l.Attribute("class") == "stm-level-choice").Select(l => ((double)l.Attribute("y1")!, (double)l.Attribute("y2")!)).Should().Equal([
+			(LevelRenderer.RowsTop + height, LevelRenderer.RowsTop + (2 * height)),
+			(LevelRenderer.RowsTop + (2 * height), LevelRenderer.RowsTop + (3 * height))]);
+		Places(svg, "stm-level-name").Should().Equal([12, 26, 26, 12]);
+	}
+
+	private static List<double> Places(XDocument svg, string className) =>
+		[.. svg.Descendants(Ns + "text").Where(t => (string?)t.Attribute("class") == className).Select(t => (double)t.Attribute("x")!)];
+
+	[VerifyTest]
 	public void ALongTextIsCutToTheFrame()
 	{
 		var row = new LevelRow { Name = new string('n', 200), Type = new string('T', 200), Preview = new string('p', 200), Child = () => new Level { Title = "x" } };

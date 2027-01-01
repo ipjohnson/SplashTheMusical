@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package a.package.with.some.name.that.is.longer.than.the.breadcrumbs.have.room.for.v1;
+
+// A service whose description goes on for longer than the row that it stands in, so the row cuts it and ends it with an
+// ellipsis.
+service AServiceWithANameThatIsLongerThanMostRowsHaveRoomForWhenTheyShowMore {
+  rpc ACallWithARequestAndAResponseThatAreBothLong(stream ARequestWithANameThatIsLongerThanItsRow) returns (stream google.longrunning.operations.AnAnswerOfAnotherFileWithALongName);
+  // A call with the name of its request.
+  rpc Order(Order) returns (stream Order);
+  // A call with the name of its chip.
+  rpc stream(stream Order) returns (stream Order);
+  rpc GetTheOrderHistoryOfOneCustomer(stream GetTheOrderHistoryOfOneCustomerRequest) returns (GetTheOrderHistoryOfOneCustomerResponse);
+  rpc Short(Order) returns (Order) {
+    option (a.package.http) = { post: "/v1/a/path/that/is/longer/than/the/row/that/it/stands/in/so/it/is/cut" body: "*" };
+  }
+}
+
+message ARequestWithANameThatIsLongerThanItsRow {}
+
+message GetTheOrderHistoryOfOneCustomerRequest {}
+
+message GetTheOrderHistoryOfOneCustomerResponse {}
+
+message Order {
+  string a_field_with_a_name_that_is_longer_than_most_rows_have_room_for_when_they_show_a_type = 536870911;
+  map<string, a.package.with.some.name.that.is.longer.than.the.breadcrumbs.have.room.for.v1.Order> a_map = 1;
+  map<string, google.longrunning.operations.AnAnswerOfAnotherFileWithALongName> another_map = 2;
+  // A choice whose description goes on for longer than the row that it stands in, so that it is cut.
+  oneof a_choice_with_a_name_that_is_longer_than_most_rows_have_room_for_when_they_show_a_type {
+    string first = 3;
+    string a_second_field_with_a_name_that_is_longer_than_most_rows_have_room_for = 4 [(a.package.rule).pattern = "^[a-z]{1,63}$", deprecated = true];
+    string third = 5;
+    string fourth = 6;
+    string fifth = 7; // The oneof goes on over the page
+    string sixth = 8;
+  }
+  reserved 9, 11 to 20, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75 to max;
+}
+
+enum Level {
+  LEVEL_UNSPECIFIED = 0;
+  LEVEL_LOWEST = -2147483648;
+  LEVEL_HIGHEST = 2147483647;
+}

@@ -145,7 +145,8 @@ import { serveRenders } from 'splash-the-musical-viewer/worker';
 serveRenders({ modules: [avro] });
 ```
 
-`graphQL` of the same subpath draws a GraphQL schema, `sql` draws the tables of a SQL file, and `all` holds every module that a page adds this way. Give the element a `StmRenderer` of the worker,
+`graphQL` of the same subpath draws a GraphQL schema, `protobuf` a `.proto` file, `sql` the tables of a SQL file, and `all`
+holds every module that a page adds this way. Give the element a `StmRenderer` of the worker,
 as above. A click on a row of a schema then opens its level. Without the module, `stm-render-error` carries an error that names the
 module to add.
 
