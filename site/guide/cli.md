@@ -14,6 +14,7 @@ $ stm format diagram.mmd
 $ stm animate --check diagram.mmd
 $ stm render --animated diagram.mmd -o diagram
 $ stm mockup --check plans.mockup
+$ stm figure --check life.figure
 ```
 
 ## Install
@@ -40,7 +41,7 @@ runs the node build without installing it. Dart has no `stm`.
 
 ## Input and output
 
-Each command reads one `.mmd` or `.mockup` file, or standard input when the file is missing or `-`. `render` and
+Each command reads one `.mmd`, `.mockup` or `.figure` file, or standard input when the file is missing or `-`. `render` and
 `format` write to standard output unless `-o` names a file. `stm` exits with 0 on success, 1 when the diagram or a file
 is refused, and 2 on a usage error, after which it prints its usage. `stm help` prints the usage.
 
@@ -160,4 +161,19 @@ PlanCard, library app
   prop status = "info"
   slot actions
   takes children
+```
+
+## figure
+
+`stm figure` is for a `.figure` file, a picture of STM's own that explains how something works. `render`, `parse` and
+`format` take the file too, but STM draws no figure yet, so `render` exits with 1 and says so. It takes one mode:
+
+| Mode | What it prints |
+|---|---|
+| `--reference` | The language on one page: when to write a figure, its lines, the forms of a block, a hop and an edge, the tones and a worked example. A host puts it in an agent's instructions |
+| `--check` | Each problem of the file as a compiler prints it, `<file>:<line>:<column>: <severity> <code>: <message>`. It exits with 1 on an error. `--json` prints the problems as a JSON array of their `code`, `severity`, `message`, `line` and `column` instead |
+
+```console
+$ stm figure --check life.figure
+life.figure:4:3: warning NoSentence: The block 'queued' has no sentence. Say in one sentence what happens here.
 ```

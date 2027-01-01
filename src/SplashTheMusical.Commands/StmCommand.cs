@@ -29,6 +29,8 @@ public static class StmCommand
 		       stm mockup --components [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --from-html [input] [--width px]
 		       stm mockup --from-schema [input] [--focus trail] [--width px]
+		       stm figure --reference
+		       stm figure --check [input] [--json]
 		       stm version
 
 		render  parses the diagram and writes its SVG, or its PNG
@@ -54,9 +56,12 @@ public static class StmCommand
 		        --focus names the body or the schema as render takes it, such as '/orders > POST > body'. It prints
 		        each problem on stderr and exits with 1 on an error. A spec without --focus is an error that lists
 		        its bodies
+		figure  --reference prints the language of a .figure file on one page, for an agent's instructions
+		        --check prints each problem of a .figure file as a compiler does, and exits with 1 on an error.
+		        --json prints the problems as a JSON array instead
 		version prints the STM version and the mermaid.js version it was verified against
 
-		input is a .mmd file, a .mockup file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document or a JSON
+		input is a .mmd, .mockup or .figure file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document or a JSON
 		Schema in a .yaml, .yml or .json file, or an Avro schema in an .avsc file, or stdin when it is missing or -.
 		Output goes to stdout unless -o names a file. A JSON Schema is a file whose $schema is an address of
 		json-schema.org, or one with no $schema that ends in .schema.json or .schema.yaml. Any other .json, .yaml, .yml
@@ -126,7 +131,7 @@ public static class StmCommand
 			return 0;
 		}
 
-		if (command is not ("render" or "parse" or "format" or "animate" or "mockup"))
+		if (command is not ("render" or "parse" or "format" or "animate" or "mockup" or "figure"))
 		{
 			return UsageError(host, $"unknown command '{command}'");
 		}
@@ -141,6 +146,11 @@ public static class StmCommand
 			if (command == "mockup")
 			{
 				return MockupCommand.Run(args, host);
+			}
+
+			if (command == "figure")
+			{
+				return FigureCommand.Run(args, host);
 			}
 
 			var error = new string?[1];

@@ -5,8 +5,9 @@ arrangement a figure can have, the rules of its drawing, what an agent is given 
 ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it), in
-`src/SplashTheMusical/Diagrams/Figure`. It draws none yet, so a render fails and says so. The other arrangements, the
-command `stm figure` and the skill are not built.
+`src/SplashTheMusical/Diagrams/Figure`. It draws none yet, so a render fails and says so. `stm figure --reference`
+prints the language and `stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`. The other
+arrangements, `stm figure --from-flowchart` and the skill are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change, and
@@ -767,8 +768,11 @@ An agent has not seen this language where it learned to write, as `mockup`'s des
 from STM, in the three forms a mockup has:
 
 - **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by
-  a test. It gives the lines, the tones, the forms of a block and an edge, and one worked example.
-- **Problems that say what to write**, `stm figure --check`, in the form above, with `--json`.
+  a test. It says in one sentence when to write a figure, and gives the lines, the forms of a block, a hop, an edge and
+  a `join`, the tones, and one worked example. It names only what the parser takes, so it has no arrangement but the
+  path. A host puts it in every session, so a test keeps it to 6,000 characters, which are about 1,500 tokens.
+- **Problems that say what to write**, `stm figure --check [input] [--json]`, in the form above. It exits with 1
+  on an error and with 0 on warnings alone. A source whose first line is no keyword gets `NoKeyword`.
 - **A skill**, `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md`, beside the animation's. It says how to
   write a figure and, first, when.
 

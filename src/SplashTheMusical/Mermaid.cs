@@ -224,6 +224,9 @@ public sealed partial class Mermaid : IMermaid
 	/// </summary>
 	public static Mermaid Default { get; } = MakeDefault();
 
+	/// <summary>The start of mermaid.js's message of a source that no detector matches.</summary>
+	internal const string NoTypeDetected = "No diagram type detected matching given configuration for text: ";
+
 	private static Mermaid MakeDefault() => new();
 
 	/// <summary>The pool the renders of this instance rent their buffers from.</summary>
@@ -369,7 +372,7 @@ public sealed partial class Mermaid : IMermaid
 		if (type is null)
 		{
 			diagnostics.Add(Error(
-				"No diagram type detected matching given configuration for text: " + DiagramDetector.DetectedText(source[keyword..]),
+				NoTypeDetected + DiagramDetector.DetectedText(source[keyword..]),
 				source,
 				keyword));
 			return null;

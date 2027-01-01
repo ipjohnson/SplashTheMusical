@@ -23,35 +23,116 @@ internal static class FigureSyntax
 
 	public const string Note = "note";
 
-	/// <summary>The words that start a line with no indent, each as a message shows it.</summary>
+	/// <summary>
+	/// The lines with no indent: the word as a message shows it, what stands after it, and what the line says.
+	/// <see cref="FigureReference"/> prints them in this order.
+	/// </summary>
+	public static readonly (string Word, string After, string Says)[] LineTable = BuildLineTable();
+
+	/// <summary>The words of <see cref="LineTable"/>.</summary>
 	public static readonly string[] Lines = BuildLines();
 
 	/// <summary>The words of the arrangements that are not built yet, which start a line with no indent too.</summary>
 	public static readonly string[] UnbuiltWords = BuildUnbuiltWords();
 
-	/// <summary>The roles STM knows without a <c>role</c> line.</summary>
-	public static readonly string[] KnownRoles = BuildKnownRoles();
+	/// <summary>The roles STM knows without a <c>role</c> line, each with its tone and what it says.</summary>
+	public static readonly (string Word, DiagramTone Tone, string Says)[] KnownRoleTable = BuildKnownRoleTable();
 
-	/// <summary>The kinds STM knows without a <c>kind</c> line.</summary>
-	public static readonly string[] KnownKinds = BuildKnownKinds();
+	/// <summary>The words of <see cref="KnownRoleTable"/>.</summary>
+	public static readonly string[] KnownRoles = Words(KnownRoleTable);
 
-	/// <summary>The tones by their word in the source, in the order of <see cref="DiagramTone"/>.</summary>
+	/// <summary>The kinds STM knows without a <c>kind</c> line, each with its tone and what it says.</summary>
+	public static readonly (string Word, DiagramTone Tone, string Says)[] KnownKindTable = BuildKnownKindTable();
+
+	/// <summary>The words of <see cref="KnownKindTable"/>.</summary>
+	public static readonly string[] KnownKinds = Words(KnownKindTable);
+
+	/// <summary>The tones by their word in the source with what each says, in the order of <see cref="DiagramTone"/>.</summary>
+	public static readonly (string Word, string Says)[] ToneTable = BuildToneTable();
+
+	/// <summary>The words of <see cref="ToneTable"/>.</summary>
 	public static readonly string[] Tones = BuildTones();
 
 	/// <summary>The words an indented line may start with. A kind is one too.</summary>
-	private static readonly string[] LineStarts = BuildLineStarts();
+	public static readonly string[] LineStarts = BuildLineStarts();
 
-	private static string[] BuildLines() =>
-		["figure", "subtitle:", "source:", "leftout:", "direction:", "role", "kind", "mark", "point:", "row:", "path:", "left:", "right:", "notes:"];
+	private static (string Word, string After, string Says)[] BuildLineTable() =>
+	[
+		("figure", " <title>", "The first line"),
+		("subtitle:", " <one sentence>", "What the figure covers"),
+		("source:", " <text>", "What it was made from. May repeat"),
+		("leftout:", " <text>", "What the figure does not show. May repeat"),
+		("direction:", " right", "Runs the path along a row, not down"),
+		("role", " <name> = <tone>: <what it says>", "A sort of block. May repeat"),
+		("kind", " <word> = <tone>: <what it says>", "A sort of edge. May repeat"),
+		("mark", " <name>: <what it says>", "A sign for blocks of any role. May repeat"),
+		("point:", " <what it says>", "The legend's words for the points of hops"),
+		("row:", " <heading>", "What leads up to the path: blocks joined in order, and 'note: text' lines"),
+		("path:", " <heading>", "Needed. The usual way: its blocks in order, with hops"),
+		("left:", "", "Blocks beside the path, and edges. Best for what comes back to the path"),
+		("right:", "", "The same. Best for what goes wrong or ends early"),
+		("notes:", "", "Notes on the whole figure, each 'Heading: text' or text alone"),
+	];
+
+	private static string[] BuildLines()
+	{
+		var words = new string[LineTable.Length];
+		for (var i = 0; i < words.Length; i++)
+		{
+			words[i] = LineTable[i].Word;
+		}
+
+		return words;
+	}
+
+	private static string[] Words((string Word, DiagramTone Tone, string Says)[] table)
+	{
+		var words = new string[table.Length];
+		for (var i = 0; i < words.Length; i++)
+		{
+			words[i] = table[i].Word;
+		}
+
+		return words;
+	}
 
 	private static string[] BuildUnbuiltWords() =>
 		["questions", "outcomes", "trace", "stages", "track", "table", "time", "lane", "strip", "panels", "count", "callout", "map", "route", "nest", "blocks"];
 
-	private static string[] BuildKnownRoles() => [End, Wait];
+	private static (string Word, DiagramTone Tone, string Says)[] BuildKnownRoleTable() =>
+	[
+		(End, DiagramTone.Good, "nothing follows"),
+		(Wait, DiagramTone.Plain, "nothing happens until something else does"),
+	];
 
-	private static string[] BuildKnownKinds() => [Flow, "fail", "act"];
+	private static (string Word, DiagramTone Tone, string Says)[] BuildKnownKindTable() =>
+	[
+		(Flow, DiagramTone.Plain, "the ordinary way on, which an edge has without a kind"),
+		("fail", DiagramTone.Fail, "something went wrong"),
+		("act", DiagramTone.Ask, "a person steps in"),
+	];
 
-	private static string[] BuildTones() => ["plain", "active", "ask", "good", "muted", "other", "fail"];
+	private static (string Word, string Says)[] BuildToneTable() =>
+	[
+		("plain", "nothing to point out"),
+		("active", "something works here"),
+		("ask", "it needs a person"),
+		("good", "it ended well, or it passed"),
+		("muted", "it is over, off or in the background"),
+		("other", "a second kind of work"),
+		("fail", "something went wrong"),
+	];
+
+	private static string[] BuildTones()
+	{
+		var words = new string[ToneTable.Length];
+		for (var i = 0; i < words.Length; i++)
+		{
+			words[i] = ToneTable[i].Word;
+		}
+
+		return words;
+	}
 
 	private static string[] BuildLineStarts() => [Any, "at", "break", Join, Note];
 
@@ -221,6 +302,9 @@ internal static class FigureSyntax
 /// <summary>The codes of a figure's problems.</summary>
 internal static class FigureProblems
 {
+	/// <summary>A source whose first line is the keyword of no diagram type, which <c>stm figure --check</c> gives.</summary>
+	public const string NoKeyword = "NoKeyword";
+
 	/// <summary>A line with no indent that starts with a word no figure has.</summary>
 	public const string UnknownKey = "UnknownKey";
 
