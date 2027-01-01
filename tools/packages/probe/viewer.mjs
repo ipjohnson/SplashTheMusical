@@ -21,6 +21,8 @@ import {
 	Mermaid,
 	RenderOptions,
 	HitTarget,
+	OutlineBandKind,
+	OutlineTransition,
 	PlayerStep,
 	PlayerTimeline,
 	PlayerTiming,
@@ -285,13 +287,24 @@ const moves = {
 	[DrillMoveKind.NextPage]: 'next',
 	[DrillMoveKind.PreviousPage]: 'prev',
 	[DrillMoveKind.Switch]: 'switch',
+	[DrillMoveKind.OpenRow]: 'open',
+	[DrillMoveKind.CloseRow]: 'close',
 };
+
+const bands = { [OutlineBandKind.Leave]: 'leave', [OutlineBandKind.Appear]: 'appear', [OutlineBandKind.Move]: 'move' };
+
+function bandsText(plan) {
+	const parts = [`${plan.fromHeight} ${plan.toHeight}`];
+	for (const box of plan.still) parts.push(`still ${rect(box)}`);
+	for (const b of plan.bands) parts.push(`${bands[b.kind]} ${rect(b.from)} ${rect(b.to)} ${b.fromOpacity} ${b.toOpacity} ${b.begin} ${b.end}`);
+	return parts.join(', ');
+}
 
 function drillState(state) {
 	const level = state.level;
 	let opening = 0;
 	for (let i = 0; i < level.rows.length; i++) if (state.opens(i)) opening++;
-	return `[${level.focus}] ${state.depth} ${level.page}/${level.pages} ${state.filter ?? '-'} ${opening}/${level.rows.length}`;
+	return `[${level.focus}] ${state.depth} ${level.page}/${level.pages} ${state.filter ?? '-'} ${opening}/${level.rows.length}${state.openRows === null ? '' : ` {${state.openRows.join(', ')}}`}`;
 }
 
 function drillCase(head, segments) {
@@ -320,6 +333,24 @@ function drillCase(head, segments) {
 				outputs.push(parts.join(', '));
 				continue;
 			}
+			case 'bands':
+				outputs.push(bandsText(OutlineTransition.plan(before, state.level)));
+				continue;
+			case 'rows':
+				outputs.push(state.level.outline.rows.map((r) => `${r.indent} ${r.mark} ${r.trail}`).join(', '));
+				continue;
+			case 'frame':
+				outputs.push(rect(state.frame));
+				continue;
+			case 'close':
+				move = state.close(Number.parseInt(t[1], 10));
+				break;
+			case 'openrow':
+				move = state.openInPlace(segment.slice('openrow '.length));
+				break;
+			case 'closerow':
+				move = state.closeInPlace(segment.slice('closerow '.length));
+				break;
 			case 'click':
 				move = state.click(`${state.level.svgId}-${t[1]}`);
 				break;
