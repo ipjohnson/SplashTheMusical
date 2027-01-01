@@ -14,8 +14,9 @@ namespace SplashTheMusical.Diagrams.Protobuf;
 /// <remarks>
 /// What cannot be read is an error, and a name that one scope declares twice is one too, unless one of the two is a value
 /// of an enum. What a file's syntax does not allow and a level can still show, such as <c>required</c> in proto3, is a
-/// warning. After an error the reader goes on at the next declaration. It does not look up a type, and it does not
-/// compare the numbers of two fields.
+/// warning. After an error the reader goes on at the next declaration. When the syntax line is wrong, it takes the syntax
+/// the line names, and without one it warns of nothing that depends on the syntax. It does not look up a type, and it
+/// does not compare the numbers of two fields.
 /// </remarks>
 internal ref partial struct ProtobufReader
 {
@@ -26,6 +27,9 @@ internal ref partial struct ProtobufReader
 	private readonly DiagramParseContext _context;
 	private readonly ProtobufFile _file;
 	private readonly List<MermaidDiagnostic> _problems = [];
+
+	// The warnings that another syntax would not give. They are dropped when a wrong line turns out to name the syntax.
+	private readonly List<MermaidDiagnostic> _syntaxWarnings = [];
 	private readonly StringBuilder _name = new();
 	private readonly StringBuilder _value = new();
 	private ProtobufLexer _lexer;
@@ -33,6 +37,10 @@ internal ref partial struct ProtobufReader
 
 	// Whether the file has an edition of 2024 or later.
 	private bool _isEdition2024;
+
+	// Whether a line gave the syntax, and whether one should have and cannot be read.
+	private bool _hasSyntax;
+	private bool _isSyntaxUnclear;
 
 	// The offset of the last token with an error, so a wrong token has one.
 	private int _wrongAt = -1;
@@ -82,6 +90,7 @@ internal ref partial struct ProtobufReader
 	/// <summary>Adds the problems in the order of the source, and gives whether none is an error.</summary>
 	private readonly bool Report()
 	{
+		_problems.AddRange(_syntaxWarnings);
 		_problems.Sort(InSourceOrder);
 		var read = true;
 		foreach (var problem in _problems)
@@ -117,6 +126,15 @@ internal ref partial struct ProtobufReader
 	}
 
 	private readonly void Warn(string message, ProtobufToken token) => Add(DiagnosticSeverity.Warning, message, token);
+
+	/// <summary>Warns of what the file's syntax does not allow and another one does.</summary>
+	private readonly void WarnOfSyntax(string message, ProtobufToken token)
+	{
+		if (!_isSyntaxUnclear)
+		{
+			_syntaxWarnings.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, message, token.Line, token.Column) { Length = token.Length });
+		}
+	}
 
 	private void Error(string message, ProtobufToken token)
 	{
@@ -218,7 +236,8 @@ internal ref partial struct ProtobufReader
 
 	/// <summary>
 	/// Reads the <c>{</c> of a declaration. Without one it gives <c>false</c>, or it reads on as if it were there when the
-	/// next line starts with a word, and then <paramref name="assumed"/> is <c>true</c>.
+	/// next line starts with a word or a wrong token stands in its place, and then <paramref name="assumed"/> is
+	/// <c>true</c>.
 	/// </summary>
 	private bool Open(ProtobufDeclaration declaration, out bool assumed)
 	{
@@ -231,9 +250,112 @@ internal ref partial struct ProtobufReader
 		}
 
 		Expected("'{'");
-		assumed = Current.Kind == Kind.Name && Current.Line > _lexer.Previous.Line;
-		_mayLeaveEnd = !assumed && !At(';');
+		if (Current.Line > _lexer.Previous.Line)
+		{
+			assumed = Current.Kind == Kind.Name;
+		}
+		else if (IsInPlaceOfBrace(declaration, isRpc: false))
+		{
+			assumed = true;
+			Next();
+		}
+		else
+		{
+			_mayLeaveEnd = At('}') || !(At(';') || IsLastOfLine());
+		}
+
 		return assumed;
+	}
+
+	private readonly bool IsLastOfLine()
+	{
+		var rest = _source[Current.End..];
+		var end = rest.IndexOfAny('\r', '\n');
+		rest = (end < 0 ? rest : rest[..end]).Trim();
+		return rest.IsEmpty || rest.StartsWith("//");
+	}
+
+	/// <summary>
+	/// Whether the wrong token after <paramref name="declaration"/> stands where its <c>{</c> should, because what follows
+	/// belongs in the block.
+	/// </summary>
+	/// <remarks>
+	/// A <c>;</c> or a <c>}</c> may also be right where it is, and so may a declaration on the next line that a block and
+	/// what is around it both hold. Then the next line is in the block when it is indented more than the declaration.
+	/// </remarks>
+	/// <param name="isRpc">Whether the block holds only options and may be left out.</param>
+	private readonly bool IsInPlaceOfBrace(ProtobufDeclaration declaration, bool isRpc)
+	{
+		if (Current.Kind == Kind.End || Current.Line > _lexer.Previous.Line)
+		{
+			return false;
+		}
+
+		var ahead = _lexer;
+		ahead.Next();
+		var next = ahead.Current;
+		var isEnd = next.Kind == Kind.Symbol && _source[next.Start] == '}';
+		var isBracket = At('(') || At('[') || At('<');
+		if (next.Line > Current.Line)
+		{
+			if (isEnd)
+			{
+				return !At(';') && next.Column >= declaration.Column;
+			}
+
+			if (isRpc ? !(next.Kind == Kind.Name && ahead.Text is "option") : next.Kind != Kind.Name && ahead.Text is not ".")
+			{
+				return false;
+			}
+
+			return next.Column > declaration.Column || isBracket || (!isRpc && !At(';') && !At('}') && !IsFileDeclaration(ahead.Text));
+		}
+
+		if (At('}') || (At(';') && IsFileDeclaration(ahead.Text)))
+		{
+			return false;
+		}
+
+		// The '}' of the line is the declaration's own when nothing stands before the declaration on the line.
+		if ((isEnd || At(';')) && !_source.Slice(_statement - declaration.Column + 1, declaration.Column - 1).Trim().IsEmpty)
+		{
+			return false;
+		}
+
+		return isEnd || (next.Kind == Kind.Name && (isRpc ? ahead.Text is "option" : IsStatementOfLine(ahead, declaration is ProtobufEnum)));
+	}
+
+	/// <summary>
+	/// Whether the rest of the line, from <paramref name="ahead"/> on, starts with a declaration, or with a field or a
+	/// value and its number.
+	/// </summary>
+	private readonly bool IsStatementOfLine(ProtobufLexer ahead, bool inEnum)
+	{
+		if (IsDeclaration(ahead.Text))
+		{
+			return true;
+		}
+
+		var line = ahead.Current.Line;
+		ahead.Next();
+
+		// The current word is then the type of a field, and the '{' before it is missing.
+		if (Current.Kind == Kind.Name && !inEnum && ahead.Text is "=")
+		{
+			return false;
+		}
+
+		while (ahead.Current.Kind != Kind.End && ahead.Current.Line == line && ahead.Text is not (";" or "{" or "}"))
+		{
+			if (ahead.Text is "=")
+			{
+				return true;
+			}
+
+			ahead.Next();
+		}
+
+		return false;
 	}
 
 	/// <summary>Whether the block of <paramref name="declaration"/> ends here, at its <c>}</c> or at the end of the file.</summary>
@@ -352,7 +474,7 @@ internal ref partial struct ProtobufReader
 					continue;
 				}
 			}
-			else if (braces == 0 && At(';'))
+			else if (braces == 0 && At(';') && !IsInsideStatement())
 			{
 				_skipping = false;
 				Next();
@@ -364,6 +486,44 @@ internal ref partial struct ProtobufReader
 
 		_skipping = false;
 		return block;
+	}
+
+	/// <summary>
+	/// Whether the current <c>;</c> is the wrong token and the rest of its line goes on with the statement, as in
+	/// <c>string id ; 1;</c>.
+	/// </summary>
+	private readonly bool IsInsideStatement()
+	{
+		if (Current.Start != _wrongAt)
+		{
+			return false;
+		}
+
+		var ahead = _lexer;
+		ahead.Next();
+		var next = ahead.Current;
+		if (next.Line > Current.Line || next.Kind == Kind.End || ahead.Text is ";" or "}")
+		{
+			return false;
+		}
+
+		if (next.Kind != Kind.Name)
+		{
+			return true;
+		}
+
+		if (IsDeclaration(ahead.Text) || IsFileDeclaration(ahead.Text))
+		{
+			return false;
+		}
+
+		if (ahead.Text is "to" or "stream")
+		{
+			return true;
+		}
+
+		ahead.Next();
+		return !(_inEnum ? ahead.Text is "=" : ahead.Current.Kind == Kind.Name || ahead.Text is "<");
 	}
 
 	/// <summary>
@@ -421,6 +581,14 @@ internal ref partial struct ProtobufReader
 		_ => false,
 	};
 
+	/// <summary>Whether <paramref name="word"/> starts a declaration that a file holds.</summary>
+	private static bool IsFileDeclaration(ReadOnlySpan<char> word) => word switch
+	{
+		"import" or "package" or "option" or "message" or "enum" or "service" or "extend" => true,
+		"export" or "local" or "syntax" or "edition" => true,
+		_ => false,
+	};
+
 	/// <summary>
 	/// Counts <paramref name="name"/> as declared in <paramref name="scope"/>, and refuses a second one. The name of an
 	/// enum's value is a warning, because no level lists it beside what the scope declares.
@@ -445,12 +613,8 @@ internal ref partial struct ProtobufReader
 
 	private void ReadFile()
 	{
-		if (At("syntax") || At("edition"))
-		{
-			EndStatement(ReadSyntax());
-		}
-
 		var names = new Dictionary<string, bool>(StringComparer.Ordinal);
+		var isFirst = true;
 		while (Current.Kind != Kind.End)
 		{
 			_statement = Current.Start;
@@ -461,7 +625,16 @@ internal ref partial struct ProtobufReader
 			}
 			else
 			{
-				EndStatement(ReadFileStatement(names));
+				var line = _lexer;
+				var isSyntax = isFirst && (At("syntax") || At("edition"));
+				var read = isSyntax ? ReadSyntax() : ReadFileStatement(names);
+				EndStatement(read);
+				if (!_hasSyntax && (isSyntax || !read))
+				{
+					TakeSyntaxOf(line);
+				}
+
+				isFirst = false;
 			}
 
 			_closed = 0;
@@ -515,27 +688,71 @@ internal ref partial struct ProtobufReader
 			return false;
 		}
 
-		if (isEdition)
+		if (!SetSyntax(name) || isEdition != (_file.Syntax == ProtobufSyntax.Edition))
 		{
-			_file.Syntax = ProtobufSyntax.Edition;
-			_isEdition2024 = string.CompareOrdinal(name, "2024") >= 0;
-			if (name.Length != 4 || name.AsSpan().ContainsAnyExceptInRange('0', '9') || string.CompareOrdinal(name, "2023") < 0)
+			if (!value.Unterminated)
 			{
-				Error($"An edition is a year from 2023 on, such as \"2023\", and '{name}' is none.", value);
+				Error(
+					isEdition
+						? $"An edition is a year from 2023 on, such as \"2023\", and '{name}' is none."
+						: $"The syntax is \"proto2\" or \"proto3\", and not '{name}'. A later version of the language is an edition.",
+					value);
 			}
-		}
-		else
-		{
-			_file.Syntax = name == "proto2" ? ProtobufSyntax.Proto2 : ProtobufSyntax.Proto3;
-			if (name is not ("proto2" or "proto3"))
-			{
-				Error($"The syntax is \"proto2\" or \"proto3\", and not '{name}'. A later version of the language is an edition.", value);
-			}
+
+			return false;
 		}
 
 		var line = new ProtobufDeclaration(name, first.Line, first.Column) { Description = description };
 		_file.SyntaxLine = line;
 		return End(line);
+	}
+
+	/// <summary>Sets the syntax to <paramref name="version"/>, or gives <c>false</c> when it is neither a syntax nor an edition.</summary>
+	private bool SetSyntax(string version)
+	{
+		if (version is "proto2" or "proto3")
+		{
+			_file.Syntax = version == "proto2" ? ProtobufSyntax.Proto2 : ProtobufSyntax.Proto3;
+		}
+		else if (version.Length == 4 && !version.AsSpan().ContainsAnyExceptInRange('0', '9') && string.CompareOrdinal(version, "2023") >= 0)
+		{
+			_file.Syntax = ProtobufSyntax.Edition;
+			_isEdition2024 = string.CompareOrdinal(version, "2024") >= 0;
+		}
+		else
+		{
+			return false;
+		}
+
+		_hasSyntax = true;
+		_isSyntaxUnclear = false;
+		return true;
+	}
+
+	/// <summary>
+	/// Takes the syntax from a statement that was not read, such as <c>syntax = proto3;</c> or <c>sintax = "proto3";</c>.
+	/// The syntax is unclear when a syntax line names none.
+	/// </summary>
+	/// <param name="line">The lexer at the statement's first token.</param>
+	private void TakeSyntaxOf(ProtobufLexer line)
+	{
+		var mayNameSyntax = !IsDeclaration(line.Text);
+		while (line.Current.Kind != Kind.End && line.Current.Start < Current.Start && line.Text is not "{")
+		{
+			if (line.Text is "syntax" or "edition")
+			{
+				mayNameSyntax = true;
+				_isSyntaxUnclear = true;
+				_syntaxWarnings.Clear();
+			}
+			else if (mayNameSyntax && SetSyntax(line.Text.Trim("\"'; ").ToString()))
+			{
+				_syntaxWarnings.Clear();
+				return;
+			}
+
+			line.Next();
+		}
 	}
 
 	private bool ReadImport()
@@ -549,11 +766,11 @@ internal ref partial struct ProtobufReader
 			modifier = TextOf(Current);
 			if (modifier == "option" && !_isEdition2024)
 			{
-				Warn("'import option' needs edition 2024 or later.", Current);
+				WarnOfSyntax("'import option' needs edition 2024 or later.", Current);
 			}
 			else if (modifier == "weak" && _isEdition2024)
 			{
-				Warn("Edition 2024 and later have no 'import weak'. They have 'import option'.", Current);
+				WarnOfSyntax("Edition 2024 and later have no 'import weak'. They have 'import option'.", Current);
 			}
 
 			Next();
@@ -731,7 +948,7 @@ internal ref partial struct ProtobufReader
 	{
 		_value.Clear();
 		_aggregate = 0;
-		if (At('{'))
+		if (At('{') || IsInPlaceOfAggregate())
 		{
 			return ReadAggregate(name);
 		}
@@ -773,15 +990,41 @@ internal ref partial struct ProtobufReader
 		}
 	}
 
-	/// <summary>Reads a value in braces, which is a message in protobuf's text format, to the <c>}</c> that ends it.</summary>
+	/// <summary>Whether the current token is not the <c>{</c> of a value and a field of the value follows, such as <c>level: 1</c>.</summary>
+	private readonly bool IsInPlaceOfAggregate()
+	{
+		var ahead = _lexer;
+		ahead.Next();
+		if (ahead.Current.Kind != Kind.Name || IsDeclaration(ahead.Text))
+		{
+			return false;
+		}
+
+		ahead.Next();
+		return ahead.Text is ":" or "{";
+	}
+
+	/// <summary>
+	/// Reads a value in braces, which is a message in protobuf's text format, to the <c>}</c> that ends it. Another token
+	/// than the <c>{</c> is an error, and is taken as one.
+	/// </summary>
 	private bool ReadAggregate(string name)
 	{
 		var line = Current.Line;
+		var assumed = !At('{');
 		var braces = 0;
+		if (assumed)
+		{
+			Expected("'{'");
+			braces = 1;
+			TakeValue();
+		}
+
 		do
 		{
 			if (Current.Kind == Kind.End)
 			{
+				_wrongAt = assumed ? Current.Start : _wrongAt;
 				Error($"The value of the option '{name}' of line {line} has no '}}' at its end.", Current);
 				return false;
 			}

@@ -24,12 +24,12 @@ internal ref partial struct ProtobufReader
 		string? visibility = null;
 
 		// Before edition 2024 a field's type may have either name.
-		if (_lexer.Text is "export" or "local" && (_isEdition2024 || scope is ProtobufFile))
+		if (_lexer.Text is "export" or "local" && (_isEdition2024 || scope is ProtobufFile || IsVisibility()))
 		{
 			visibility = TextOf(first);
 			if (!_isEdition2024)
 			{
-				Warn($"'{visibility}' needs edition 2024 or later.", first);
+				WarnOfSyntax($"'{visibility}' needs edition 2024 or later.", first);
 			}
 
 			Next();
@@ -82,6 +82,20 @@ internal ref partial struct ProtobufReader
 		}
 	}
 
+	/// <summary>Whether the keyword and the name of a message or an enum follow the current word.</summary>
+	private readonly bool IsVisibility()
+	{
+		var ahead = _lexer;
+		ahead.Next();
+		if (ahead.Text is not ("message" or "enum"))
+		{
+			return false;
+		}
+
+		ahead.Next();
+		return ahead.Current.Kind == Kind.Name;
+	}
+
 	private bool ReadMessageBody(ProtobufMessage message, int depth)
 	{
 		_guard.Depth(depth, _lexer.Cursor);
@@ -127,7 +141,7 @@ internal ref partial struct ProtobufReader
 		{
 			if (_file.Syntax == ProtobufSyntax.Proto3)
 			{
-				Warn("A message of proto3 has no 'extensions'.", Current);
+				WarnOfSyntax("A message of proto3 has no 'extensions'.", Current);
 			}
 
 			// A message with the option message_set_wire_format has numbers up to the largest int32.
@@ -235,17 +249,6 @@ internal ref partial struct ProtobufReader
 			return false;
 		}
 
-		WarnOfLabel(label, first, key is not null, oneof is not null);
-		if (isGroup && _file.Syntax != ProtobufSyntax.Proto2)
-		{
-			Warn($"{(_file.Syntax == ProtobufSyntax.Proto3 ? "Proto3 has" : "Editions have")} no groups. A message declared beside the field takes the place of one.", typeToken);
-		}
-
-		if (key is not null && (oneof is not null || largest != LargestFieldNumber))
-		{
-			Warn($"A map may not be a field of {(oneof is null ? "an 'extend' block" : "a oneof")}.", typeToken);
-		}
-
 		if (!TakeName(isGroup ? "the name of the group" : "the name of the field", out var nameToken))
 		{
 			return false;
@@ -275,6 +278,17 @@ internal ref partial struct ProtobufReader
 			|| !TakeNumber($"the number of the field '{name}'", 1, largest, out var number))
 		{
 			return false;
+		}
+
+		WarnOfLabel(label, first, key is not null, oneof is not null);
+		if (isGroup && _file.Syntax != ProtobufSyntax.Proto2)
+		{
+			WarnOfSyntax($"{(_file.Syntax == ProtobufSyntax.Proto3 ? "Proto3 has" : "Editions have")} no groups. A message declared beside the field takes the place of one.", typeToken);
+		}
+
+		if (key is not null && (oneof is not null || largest != LargestFieldNumber))
+		{
+			Warn($"A map may not be a field of {(oneof is null ? "an 'extend' block" : "a oneof")}.", typeToken);
 		}
 
 		field.Number = number;
@@ -317,7 +331,7 @@ internal ref partial struct ProtobufReader
 		{
 			if (_file.Syntax == ProtobufSyntax.Proto2 && !isMap && !inOneof)
 			{
-				Warn("A field of proto2 has 'optional', 'required' or 'repeated' before its type. A file without a syntax line is proto2.", first);
+				WarnOfSyntax("A field of proto2 has 'optional', 'required' or 'repeated' before its type. A file without a syntax line is proto2.", first);
 			}
 
 			return;
@@ -330,11 +344,11 @@ internal ref partial struct ProtobufReader
 		}
 		else if (label != ProtobufLabel.Repeated && _file.Syntax == ProtobufSyntax.Edition)
 		{
-			Warn($"Editions have no '{word}'. The feature field_presence takes its place.", first);
+			WarnOfSyntax($"Editions have no '{word}'. The feature field_presence takes its place.", first);
 		}
 		else if (label == ProtobufLabel.Required && _file.Syntax == ProtobufSyntax.Proto3)
 		{
-			Warn("Proto3 has no 'required'.", first);
+			WarnOfSyntax("Proto3 has no 'required'.", first);
 		}
 	}
 
@@ -502,12 +516,8 @@ internal ref partial struct ProtobufReader
 
 	private bool ReadReservedNames(ProtobufRanges line)
 	{
-		var inQuotes = Current.Kind == Kind.String;
-		if (inQuotes == (_file.Syntax == ProtobufSyntax.Edition))
-		{
-			Warn(inQuotes ? "A reserved name has no quotes in an edition." : "A reserved name is in quotes before editions.", Current);
-		}
-
+		var first = Current;
+		var inQuotes = first.Kind == Kind.String;
 		while (true)
 		{
 			string name;
@@ -530,11 +540,23 @@ internal ref partial struct ProtobufReader
 			line.Names.Add(name);
 			if (!At(','))
 			{
-				return End(line);
+				break;
 			}
 
 			Next();
 		}
+
+		if (!End(line))
+		{
+			return false;
+		}
+
+		if (inQuotes == (_file.Syntax == ProtobufSyntax.Edition))
+		{
+			WarnOfSyntax(inQuotes ? "A reserved name has no quotes in an edition." : "A reserved name is in quotes before editions.", first);
+		}
+
+		return true;
 	}
 
 	private bool ReadEnumBody(ProtobufEnum type, Dictionary<string, bool> around)
@@ -680,13 +702,13 @@ internal ref partial struct ProtobufReader
 			Description = description,
 		};
 		service.Rpcs.Add(rpc);
-		if (!At('{'))
+		if (!At('{') && (At(';') || !IsInPlaceOfBrace(rpc, isRpc: true)))
 		{
 			return End(rpc);
 		}
 
-		Open(rpc, out _);
-		while (!Close(rpc, "rpc", assumed: false))
+		Open(rpc, out var assumed);
+		while (!Close(rpc, "rpc", assumed))
 		{
 			if (At(';'))
 			{

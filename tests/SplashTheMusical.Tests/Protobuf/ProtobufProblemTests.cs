@@ -234,6 +234,148 @@ public class ProtobufProblemTests
 	public void AValueWithTheNameOfAMessageIsAWarningInEitherOrder(string text, string warning) =>
 		ProtobufText.FileOf("protobuf\nsyntax = \"proto3\";\n" + text, warning).Messages.Should().HaveCount(1);
 
+	/// <summary>A wrong first line that names its syntax gives it, and after any other one nothing depends on the syntax.</summary>
+	[VerifyTest]
+	[Row("syntax = proto3;", "2:10: error: Expected \"proto2\" or \"proto3\", not 'proto3'.")]
+	[Row("syntax \"proto3\";", "2:8: error: Expected '=', not '\"proto3\"'.")]
+	[Row("syntax = \"proto3;", "2:10: error: The string has no \" at its end.")]
+	[Row("syntax = \"proto3", "2:10: error: The string has no \" at its end.")]
+	[Row("syntax = \"proto3\" 5;", "2:19: error: Expected ';', not '5'.")]
+	[Row("syntax = \"proto4\";", "2:10: error: The syntax is \"proto2\" or \"proto3\", and not 'proto4'. A later version of the language is an edition.")]
+	[Row("syntax = ;", "2:10: error: Expected \"proto2\" or \"proto3\", not ';'.")]
+	[Row("syntax = \"2024\";", "2:10: error: The syntax is \"proto2\" or \"proto3\", and not '2024'. A later version of the language is an edition.")]
+	[Row("sintax = \"proto3\";", "2:1: error: Expected a declaration, such as 'message', 'enum' or 'service', not 'sintax'.")]
+	[Row("= \"proto3\";", "2:1: error: Expected a declaration, such as 'message', 'enum' or 'service', not '='.")]
+	[Row("} syntax = \"proto3\";", "2:1: error: The '}' has no '{' before it.")]
+	[Row("edition = 2023;", "2:11: error: Expected an edition in quotes, such as \"2023\", not '2023'.")]
+	[Row("edition = 2024;", "2:11: error: Expected an edition in quotes, such as \"2023\", not '2024'.")]
+	[Row("edition: \"2024\";", "2:8: error: Expected '=', not ':'.")]
+	[Row("edition = \"2022\";", "2:11: error: An edition is a year from 2023 on, such as \"2023\", and '2022' is none.")]
+	[Row("package a; syntax = \"proto3\";", "2:12: error: The syntax line is the first line of a file, before every other declaration.")]
+	[Row("message C { string id = 1; } syntax = \"proto3\";", "2:30: error: The syntax line is the first line of a file, before every other declaration.")]
+	[Row("package a; syntax = ;", "2:12: error: The syntax line is the first line of a file, before every other declaration.")]
+	public void AWrongFirstLineIsTheOnlyProblemOfAFileWithFields(string line, string error) =>
+		Refuses($"protobuf\n{line}\nmessage A {{\n  string id = 1;\n  string b = 2;\n}}", error);
+
+	[VerifyTest]
+	[Row("edition = 2024;", "2:11: error: Expected an edition in quotes, such as \"2023\", not '2024'.")]
+	[Row("edition = ;", "2:11: error: Expected an edition in quotes, such as \"2023\", not ';'.")]
+	[Row("package a; edition = \"2024\";", "2:12: error: The edition line is the first line of a file, before every other declaration.")]
+	public void AWrongEditionLineIsTheOnlyProblemOfAFileOfEdition2024(string line, string error) =>
+		Refuses($"protobuf\n{line}\nimport option \"b\";\nexport message A {{\n  string id = 1;\n  reserved b;\n  local enum E {{ X = 0; }}\n}}", error);
+
+	[VerifyTest]
+	[Row("syntax = ;", "optional string id = 1;\n  required string b = 2;\n  extensions 4 to max;\n  reserved \"c\";\n  repeated group D = 3 { string e = 1; }\n  local f = 6;", "2:10: error: Expected \"proto2\" or \"proto3\", not ';'.")]
+	[Row("syntax = proto3;", "required string id = 1;", "2:10: error: Expected \"proto2\" or \"proto3\", not 'proto3'.\n4:3: warning: Proto3 has no 'required'.")]
+	[Row("edition = 2023;", "optional string id = 1;", "2:11: error: Expected an edition in quotes, such as \"2023\", not '2023'.\n4:3: warning: Editions have no 'optional'. The feature field_presence takes its place.")]
+	[Row("package a; syntax = \"proto3\";", "required string id = 1;", "2:12: error: The syntax line is the first line of a file, before every other declaration.\n4:3: warning: Proto3 has no 'required'.")]
+	public void WhatTheSyntaxDoesNotAllowNeedsALineThatNamesIt(string line, string fields, string problems) =>
+		Refuses($"protobuf\n{line}\nmessage A {{\n  {fields}\n}}", problems.Split('\n'));
+
+	[VerifyTest]
+	public void AVisibilityInAMessageNeedsEdition2024()
+	{
+		var message = ProtobufText.FileOf("protobuf\nsyntax = \"proto3\";\nmessage A { local enum E { X = 0; } local message = 1; }", "3:13: warning: 'local' needs edition 2024 or later.").Messages[0];
+
+		message.Enums[0].Visibility.Should().Be("local");
+		message.Fields[0].Name.Should().Be("message");
+	}
+
+	[VerifyTest]
+	[Row("message A (\n  string id = 1;\n  string b = 2;\n}", "3:11: error: Expected '{', not '('.")]
+	[Row("message A (\nstring id = 1;\nstring b = 2;\n}", "3:11: error: Expected '{', not '('.")]
+	[Row("message A (\nmessage B {}\nstring b = 2;\n}", "3:11: error: Expected '{', not '('.")]
+	[Row("message A : // b\n  .c.D id = 1;\n  string b = 2;\n}", "3:11: error: Expected '{', not ':'.")]
+	[Row("message A :\nstring id = 1;\nstring b = 2;\n}", "3:11: error: Expected '{', not ':'.")]
+	[Row("message A begin\n  string id = 1;\n  string b = 2;\n}", "3:11: error: Expected '{', not 'begin'.")]
+	[Row("message A \"\n  string id = 1;\n  string b = 2;\n}", "3:11: error: The string has no \" at its end.")]
+	[Row("message A ;\n  string id = 1;\n  string b = 2;\n}", "3:11: error: Expected '{', not ';'.")]
+	[Row("message A }\n  string id = 1;\n  string b = 2;\n}", "3:11: error: Expected '{', not '}'.")]
+	[Row("message A ;\nmessage B {\n  string id = 1;\n}", "3:11: error: Expected '{', not ';'.")]
+	[Row("message A :\nmessage B {}", "3:11: error: Expected '{', not ':'.")]
+	[Row("message A {\n  message B;\n  string c = 1;\n}\nservice S {}", "4:12: error: Expected '{', not ';'.")]
+	[Row("message A {\n  message B }\n}", "4:13: error: Expected '{', not '}'.")]
+	[Row("option a = (\n  b: 1\n  c { d: 2 }\n};\nmessage A {}", "3:12: error: Expected '{', not '('.")]
+	[Row("option a = ;\n  b: 1\n};\nmessage A {}", "3:12: error: Expected '{', not ';'.")]
+	[Row("option a = 5 b: 1 };\nmessage A {}", "3:12: error: Expected '{', not '5'.")]
+	[Row("option a = (\n  b: 1\n", "3:12: error: Expected '{', not '('.")]
+	[Row("message A {\n  string b = 1 [c = ( d: 1 }];\n  string e = 2;\n}", "4:21: error: Expected '{', not '('.")]
+	[Row("message A ; string id = 1; string b = 2; }", "3:11: error: Expected '{', not ';'.")]
+	[Row("message A (\n}", "3:11: error: Expected '{', not '('.")]
+	[Row("message A }\n}", "3:11: error: Expected '{', not '}'.")]
+	[Row("message A ( }", "3:11: error: Expected '{', not '('.")]
+	[Row("message A ( string id = 1; string b = 2; }", "3:11: error: Expected '{', not '('.")]
+	[Row("message A ( message B {} string b = 2; }", "3:11: error: Expected '{', not '('.")]
+	[Row("message A begin string id = 1; string b = 2; }", "3:11: error: Expected '{', not 'begin'.")]
+	[Row("enum A begin X = 0; Y = 1; }", "3:8: error: Expected '{', not 'begin'.")]
+	[Row("message A ; }", "3:11: error: Expected '{', not ';'.")]
+	[Row("message A : B {\n  string id = 1;\n  string b = 2;\n}", "3:11: error: Expected '{', not ':'.")]
+	[Row("message A {\n  oneof b (\n    string c = 1;\n    string d = 2;\n  }\n  string e = 3;\n}", "4:11: error: Expected '{', not '('.")]
+	[Row("extend A (\n  string id = 1;\n  string b = 2;\n}", "3:10: error: Expected '{', not '('.")]
+	[Row("enum A (\n  X = 0;\n  Y = 1;\n}", "3:8: error: Expected '{', not '('.")]
+	[Row("enum A ( X = 0; Y = 1; }", "3:8: error: Expected '{', not '('.")]
+	[Row("service A (\n  rpc B(C) returns (D);\n  rpc E(C) returns (D);\n}", "3:11: error: Expected '{', not '('.")]
+	[Row("service A {\n  rpc B(C) returns (D) (\n    option deprecated = true;\n  }\n  rpc E(C) returns (D);\n}", "4:24: error: Expected '{', not '('.")]
+	[Row("service A {\n  rpc B(C) returns (D) (\n  }\n  rpc E(C) returns (D);\n}", "4:24: error: Expected '{', not '('.")]
+	[Row("service A {\n  rpc B(C) returns (D) (}\n  rpc E(C) returns (D);\n}", "4:24: error: Expected '{', not '('.")]
+	[Row("service A {\n  rpc B(C) returns (D) :\n  option deprecated = true;\n  rpc E(C) returns (D);\n}", "4:24: error: Expected ';', not ':'.")]
+	public void AWrongTokenInPlaceOfABraceIsTheOnlyProblem(string text, string error) =>
+		Refuses("protobuf\nsyntax = \"proto3\";\n" + text, error);
+
+	[VerifyTest]
+	[Row("string id ; 1;", "4:11: error: Expected '=' and the number of the field 'id', not ';'.")]
+	[Row("reserved 1, ; to max;", "4:13: error: Expected a number, not ';'.")]
+	[Row("string ; = 1;", "4:8: error: Expected the name of the field, not ';'.")]
+	[Row("message ; B { string c = 1; }", "4:9: error: Expected the name of the message, not ';'.")]
+	[Row("string id = ; string b = ; int32 c = 2;", "4:13: error: Expected the number of the field 'id', not ';'.\n4:26: error: Expected the number of the field 'b', not ';'.")]
+	[Row("enum E { X ; 0; Y = ; Z = 2; }", "4:12: error: Expected '=' and the number of the value 'X', not ';'.\n4:21: error: Expected the number of the value 'Y', not ';'.")]
+	public void AWrongSemicolonDoesNotEndItsStatement(string fields, string errors) =>
+		Refuses($"protobuf\nsyntax = \"proto3\";\nmessage A {{\n{fields}\n}}", errors.Split('\n'));
+
+	[VerifyTest]
+	[Row("foo string id = 1;", "3:12: error: Expected '=' and the number of the field 'string', not 'id'.")]
+	[Row("reserved b, \"c\";", "3:13: error: Expected a name, not '\"c\"'.")]
+	public void AStatementThatIsNotReadHasNoWarning(string field, string error) =>
+		Refuses($"protobuf\nmessage A {{\n{field}\n}}", error);
+
+	/// <summary>
+	/// A wrong token in place of any one token is at most one problem. Left out are a <c>}</c>, whose block goes on then,
+	/// and a <c>;</c> for the <c>{</c> of an rpc, which ends the rpc rightly.
+	/// </summary>
+	[VerifyTest]
+	[Row("orders.proto")]
+	[Row("library.proto")]
+	[Row("museum.proto")]
+	public void AWrongTokenInPlaceOfAnyOtherIsOneProblem(string name)
+	{
+		var source = ProtobufText.Corpus(name);
+		var failures = new List<string>();
+		var lexer = new SplashTheMusical.Diagrams.Protobuf.ProtobufLexer(source, "protobuf\n".Length);
+		lexer.Next();
+		while (lexer.Current.Kind != SplashTheMusical.Diagrams.Protobuf.ProtobufTokenKind.End)
+		{
+			var token = lexer.Current;
+			var text = source.Substring(token.Start, token.Length);
+			var isRpc = text == "{" && source[..token.Start].Split('\n')[^1].TrimStart().StartsWith("rpc ", StringComparison.Ordinal);
+			lexer.Next();
+			if (text == "}")
+			{
+				continue;
+			}
+
+			foreach (var wrong in (string[])["?", "(", ":", "5", "\"x\"", "foo", "=", ";"])
+			{
+				ProtobufText.Read(source.Remove(token.Start, token.Length).Insert(token.Start, $" {wrong} "), out var problems);
+				if (problems.Length > 1 && !(isRpc && wrong == ";"))
+				{
+					failures.Add($"{token.Line}:{token.Column} '{text}' -> '{wrong}':\n    {string.Join("\n    ", problems)}");
+				}
+			}
+		}
+
+		failures.Should().BeEmpty($"{string.Join('\n', failures)}");
+	}
+
 	[VerifyTest]
 	public void AProblemCoversItsToken()
 	{
