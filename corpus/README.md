@@ -9,6 +9,9 @@ and [mockup/README.md](mockup/README.md) describes it.
 The folder `data` is apart too: it holds the cases of STM's own type `data`, which have no oracle, and
 [data/README.md](data/README.md) describes it.
 
+The folder `figure` is apart too: it holds the figures of STM's own type `figure`, which have no oracle, and
+[figure/README.md](figure/README.md) describes it.
+
 ## Layout
 
 A case is `<type>/<source>-<name>.mmd`. `<type>` is the folder of the diagram type under `packages/mermaid/src/diagrams`

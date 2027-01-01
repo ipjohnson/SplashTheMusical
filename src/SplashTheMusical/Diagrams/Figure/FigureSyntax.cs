@@ -161,6 +161,24 @@ internal static class FigureSyntax
 		return -1;
 	}
 
+	/// <summary>The offset of the colon that ends the heading of a note or a row of a block, or -1 without a heading.</summary>
+	public static int HeadingEnd(ReadOnlySpan<char> text)
+	{
+		var colon = ColonIn(text, quotes: false);
+
+		// A line that starts with a colon has no heading before it, and so its next colon may end one.
+		if (colon == 0)
+		{
+			var next = ColonIn(text[1..], quotes: false);
+			colon = next < 0 ? -1 : next + 1;
+		}
+
+		return colon;
+	}
+
+	/// <summary>Whether the text is not empty and has no space at either end, as every text a line gives.</summary>
+	public static bool IsTrimmed(ReadOnlySpan<char> text) => text.Length > 0 && !IsBlank(text[0]) && !IsBlank(text[^1]);
+
 	/// <summary>The offset of <paramref name="separator"/> outside quoted names from <paramref name="from"/> on, or -1.</summary>
 	public static int IndexOutsideQuotes(ReadOnlySpan<char> text, int from, string separator)
 	{

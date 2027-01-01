@@ -15,7 +15,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 	/// <exception cref="ArgumentException">A text or a name of a document that no parse made cannot be written so that it reads back as itself.</exception>
 	public void Write()
 	{
-		Line("", document.FigureTitle is { } title ? FigureDocument.Type + " " + title : FigureDocument.Type);
+		Line("", document.FigureTitle is { } title ? FigureDocument.Type + " " + Text(title) : FigureDocument.Type);
 		Frame("subtitle", document.Subtitle);
 		if (document.Direction == FigureDirection.Right)
 		{
@@ -25,16 +25,16 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		if (document.Roles.Count + document.Kinds.Count + document.Marks.Count > 0 || document.PointWords is not null)
 		{
 			_ = output.Append('\n');
-			Define("role", document.Roles);
-			Define("kind", document.Kinds);
-			Define("mark", document.Marks);
+			Define("role", document.Roles, Name);
+			Define("kind", document.Kinds, KindName);
+			Define("mark", document.Marks, Name);
 			Frame("point", document.PointWords?.Words);
 		}
 
 		if (document.Row is { } row)
 		{
 			Part("row", row.Heading);
-			Blocks(row.Blocks);
+			Blocks(row.Blocks, inPath: false);
 			Notes(Indent, row.Notes);
 		}
 
@@ -48,7 +48,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 					Hop(path.Hops[i - 1]);
 				}
 
-				Block(path.Blocks[i]);
+				Block(path.Blocks[i], inPath: true);
 			}
 		}
 
@@ -82,23 +82,23 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 	{
 		if (text is not null)
 		{
-			Line("", word + ": " + text);
+			Line("", word + After(text));
 		}
 	}
 
-	private void Define(string word, List<FigureDefinition> definitions)
+	private void Define(string word, List<FigureDefinition> definitions, Func<string, string> name)
 	{
 		foreach (var definition in definitions)
 		{
 			var tone = definition.Tone is { } given ? " = " + FigureSyntax.WordOf(given) : "";
-			Line("", word + " " + Name(definition.Name) + tone + After(definition.Words));
+			Line("", word + " " + name(definition.Name) + tone + After(definition.Words));
 		}
 	}
 
 	private void Part(string word, string? heading)
 	{
 		_ = output.Append('\n');
-		Line("", word + ":" + (heading is null ? "" : " " + heading));
+		Line("", word + ":" + (heading is null ? "" : " " + Text(heading)));
 	}
 
 	private void Side(string word, FigureSide? side)
@@ -109,7 +109,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		}
 
 		Part(word, null);
-		Blocks(side.Blocks);
+		Blocks(side.Blocks, inPath: false);
 		foreach (var edge in side.Edges)
 		{
 			if (edge is FigureJoin join)
@@ -123,15 +123,15 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		}
 	}
 
-	private void Blocks(List<FigureBlock> blocks)
+	private void Blocks(List<FigureBlock> blocks, bool inPath)
 	{
 		foreach (var block in blocks)
 		{
-			Block(block);
+			Block(block, inPath);
 		}
 	}
 
-	private void Block(FigureBlock block)
+	private void Block(FigureBlock block, bool inPath)
 	{
 		var tags = new List<string>();
 		if (block.End)
@@ -150,10 +150,17 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		}
 
 		tags.AddRange(block.Marks.ConvertAll(Name));
-		var names = string.Join(" + ", block.Names.ConvertAll(name => Name(name.Code ? "`" + name.Text + "`" : name.Text)));
+		var names = string.Join(" + ", block.Names.ConvertAll(BlockName));
 		Line(Indent, names + (tags.Count == 0 ? "" : " [" + string.Join(", ", tags) + "]") + After(block.Sentence));
 		foreach (var row in block.Rows)
 		{
+			if (row.Heading == FigureSyntax.Note
+				|| (row.Heading is { } heading && FigureSyntax.ArrowIn(heading, 0, out _) >= 0)
+				|| (inPath && (row.Heading ?? row.Text).StartsWith('>')))
+			{
+				throw new ArgumentException($"The row {row.Heading ?? row.Text} of a figure's block would read as a note, an edge or a hop.", nameof(block));
+			}
+
 			Row(RowIndent, row);
 		}
 
@@ -164,18 +171,34 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 	{
 		foreach (var note in notes)
 		{
-			Line(indent, FigureSyntax.Note + ": " + note);
+			Line(indent, FigureSyntax.Note + After(note));
 		}
 	}
 
-	private void Row(string indent, FigureText row) =>
-		Line(indent, row.Heading is not { } heading ? row.Text : row.Text.Length == 0 ? heading + ":" : heading + ": " + row.Text);
+	private void Row(string indent, FigureText row)
+	{
+		var text = row.Heading is not { } heading ? Text(row.Text) : Text(heading) + (row.Text.Length == 0 ? ":" : After(row.Text));
+		if (FigureSyntax.HeadingEnd(text) != (row.Heading?.Length ?? -1))
+		{
+			throw new ArgumentException($"The line {text} of a figure would read with another heading.", nameof(row));
+		}
+
+		Line(indent, text);
+	}
 
 	private void Hop(FigureHop hop)
 	{
+		if (hop.Event is { } happening
+			&& (happening.StartsWith('>')
+				|| happening.Contains(" > ", StringComparison.Ordinal)
+				|| (happening.StartsWith('(') && (hop.Point is not null || happening.EndsWith(')')))))
+		{
+			throw new ArgumentException($"The event {happening} of a figure's hop would read as a point.", nameof(hop));
+		}
+
 		if (hop.Event is not null || hop.Point is not null)
 		{
-			Line(Indent, (hop.Event is null ? "" : "> " + hop.Event) + (hop.Event is null || hop.Point is null ? "" : " ") + (hop.Point is null ? "" : "> (" + Name(hop.Point) + ")"));
+			Line(Indent, (hop.Event is null ? "" : "> " + Text(hop.Event)) + (hop.Event is null || hop.Point is null ? "" : " ") + (hop.Point is null ? "" : "> (" + Name(hop.Point) + ")"));
 		}
 	}
 
@@ -209,20 +232,54 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 		}
 	}
 
-	private static string KindOf(FigureEdge edge) => edge.Kind is null ? "" : edge.Kind + " ";
+	private string KindOf(FigureEdge edge)
+	{
+		if (edge.Kind is null)
+		{
+			return "";
+		}
 
-	private static string After(string? text) => text is null ? "" : ": " + text;
+		if (!FigureSyntax.IsKind(edge.Kind, document.Kinds))
+		{
+			throw new ArgumentException($"The figure has no kind {edge.Kind}, so the edge would read as one from a block of that name.", nameof(edge));
+		}
+
+		return edge.Kind + " ";
+	}
+
+	private static string After(string? text) => text is null ? "" : ": " + Text(text);
+
+	private static string Text(string text) => FigureSyntax.IsTrimmed(text)
+		? text
+		: throw new ArgumentException($"The text '{text}' of a figure is empty or has space at an end, which no line keeps.", nameof(text));
 
 	private string End(FigureEnd end) => end.Kind switch
 	{
 		FigureEndKind.Any => FigureSyntax.Any,
 		FigureEndKind.Point => "(" + Name(end.Names[0]) + ")",
-		_ => string.Join(" + ", end.Names.ConvertAll(Name)),
+		_ => string.Join(" + ", end.Names.ConvertAll(static name => new FigureName(name)).ConvertAll(BlockName)),
 	};
+
+	private static string KindName(string name) => FigureReader.IsKindName(Text(name))
+		? name
+		: throw new ArgumentException($"'{name}' cannot name a kind of a figure, because a kind is one word that stands first on an edge's line.", nameof(name));
+
+	/// <summary>The name of a block, in backticks when it is code.</summary>
+	private string BlockName(FigureName name)
+	{
+		var written = name.Code ? "`" + name.Text + "`" : name.Text;
+		if (FigureReader.Code(written) != (name.Code ? name.Text : null))
+		{
+			throw new ArgumentException($"The name {name.Text} of a figure's block holds backticks, which would read as the mark of a name in code.", nameof(name));
+		}
+
+		return Name(written);
+	}
 
 	/// <summary>The name, in double quotes where a line could read it as something else.</summary>
 	private string Name(string name)
 	{
+		_ = Text(name);
 		var needsQuotes = FigureSyntax.SyntaxIn(name) is not null
 			|| name.Contains('=')
 			|| name.StartsWith('>')

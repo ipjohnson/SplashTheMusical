@@ -348,7 +348,8 @@ internal ref partial struct FigureReader
 		return null;
 	}
 
-	private static bool IsKindName(string name) =>
+	/// <summary>Whether a kind may have the name.</summary>
+	internal static bool IsKindName(string name) =>
 		FigureSyntax.FirstWord(name).Length == name.Length
 		&& FigureSyntax.SyntaxIn(name) is null
 		&& !name.StartsWith("%%", StringComparison.Ordinal)
@@ -692,15 +693,7 @@ internal ref partial struct FigureReader
 	private readonly FigureText ReadText(FigureLine line)
 	{
 		var text = Text(line);
-		var colon = FigureSyntax.ColonIn(text, quotes: false);
-
-		// A line that starts with a colon has no heading before it, and so its next colon may end one.
-		if (colon == 0)
-		{
-			var next = FigureSyntax.ColonIn(text[1..], quotes: false);
-			colon = next < 0 ? -1 : next + 1;
-		}
-
+		var colon = FigureSyntax.HeadingEnd(text);
 		var column = ColumnOf(line, line.Start);
 		return colon < 0
 			? new FigureText(null, text.ToString(), line.Line, column)
@@ -840,7 +833,7 @@ internal ref partial struct FigureReader
 	}
 
 	/// <summary>The text of a name in backticks, or <c>null</c> for a name without them.</summary>
-	private static string? Code(string name)
+	internal static string? Code(string name)
 	{
 		if (name.Length < 3 || name[0] != '`' || name.IndexOf('`', 1) != name.Length - 1)
 		{
