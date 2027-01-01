@@ -11,7 +11,7 @@ internal ref partial struct ProtobufReader
 	/// <c>false</c>, and reads nothing, at anything else. <paramref name="read"/> is whether the declaration was read.
 	/// </summary>
 	/// <param name="where">What a problem calls the scope at the start of a sentence.</param>
-	private bool ReadScopeStatement(ProtobufScope scope, HashSet<string> names, string where, int depth, out bool read)
+	private bool ReadScopeStatement(ProtobufScope scope, Dictionary<string, bool> names, string where, int depth, out bool read)
 	{
 		read = false;
 		if (Current.Kind != Kind.Name || _lexer.Text is not ("message" or "enum" or "extend" or "option" or "export" or "local"))
@@ -90,7 +90,7 @@ internal ref partial struct ProtobufReader
 			return false;
 		}
 
-		var names = new HashSet<string>(StringComparer.Ordinal);
+		var names = new Dictionary<string, bool>(StringComparer.Ordinal);
 		var where = $"The message '{message.Name}'";
 		while (!Close(message, "message", assumed))
 		{
@@ -100,7 +100,7 @@ internal ref partial struct ProtobufReader
 		return true;
 	}
 
-	private bool ReadMessageStatement(ProtobufMessage message, HashSet<string> names, string where, int depth)
+	private bool ReadMessageStatement(ProtobufMessage message, Dictionary<string, bool> names, string where, int depth)
 	{
 		if (At(';'))
 		{
@@ -137,7 +137,7 @@ internal ref partial struct ProtobufReader
 		return ReadField(message.Fields, null, message, names, where, LargestFieldNumber, depth);
 	}
 
-	private bool ReadOneof(ProtobufMessage message, HashSet<string> names, string where, int depth)
+	private bool ReadOneof(ProtobufMessage message, Dictionary<string, bool> names, string where, int depth)
 	{
 		var first = Current;
 		var description = _lexer.CommentAbove();
@@ -171,7 +171,7 @@ internal ref partial struct ProtobufReader
 		return true;
 	}
 
-	private bool ReadExtendBody(ProtobufExtend extend, ProtobufScope scope, HashSet<string> names, string where, int depth)
+	private bool ReadExtendBody(ProtobufExtend extend, ProtobufScope scope, Dictionary<string, bool> names, string where, int depth)
 	{
 		if (!Open(extend, out var assumed))
 		{
@@ -197,7 +197,7 @@ internal ref partial struct ProtobufReader
 	/// <summary>Reads a field, a map or a group into <paramref name="fields"/>.</summary>
 	/// <param name="scope">What the field's name is declared in, which also takes the message a group declares.</param>
 	/// <param name="largest">The largest number of a field there.</param>
-	private bool ReadField(List<ProtobufField> fields, ProtobufOneof? oneof, ProtobufScope scope, HashSet<string> names, string where, int largest, int depth)
+	private bool ReadField(List<ProtobufField> fields, ProtobufOneof? oneof, ProtobufScope scope, Dictionary<string, bool> names, string where, int largest, int depth)
 	{
 		var first = Current;
 		var description = _lexer.CommentAbove();
@@ -251,6 +251,7 @@ internal ref partial struct ProtobufReader
 			return false;
 		}
 
+		_mayResume = true;
 		var name = TextOf(nameToken);
 		if (isGroup)
 		{
@@ -536,7 +537,7 @@ internal ref partial struct ProtobufReader
 		}
 	}
 
-	private bool ReadEnumBody(ProtobufEnum type, HashSet<string> around)
+	private bool ReadEnumBody(ProtobufEnum type, Dictionary<string, bool> around)
 	{
 		if (!Open(type, out var assumed))
 		{
@@ -544,15 +545,18 @@ internal ref partial struct ProtobufReader
 		}
 
 		var names = new HashSet<string>(StringComparer.Ordinal);
+		_inEnum = true;
 		while (!Close(type, "enum", assumed))
 		{
 			EndStatement(ReadEnumStatement(type, names, around));
 		}
 
+		_inEnum = false;
+
 		return true;
 	}
 
-	private bool ReadEnumStatement(ProtobufEnum type, HashSet<string> names, HashSet<string> around)
+	private bool ReadEnumStatement(ProtobufEnum type, HashSet<string> names, Dictionary<string, bool> around)
 	{
 		if (At(';'))
 		{
@@ -576,12 +580,13 @@ internal ref partial struct ProtobufReader
 			return false;
 		}
 
+		_mayResume = true;
 		var name = TextOf(token);
 		if (!names.Add(name))
 		{
 			Error($"The enum '{type.Name}' declares '{name}' twice.", token);
 		}
-		else if (!around.Add(name))
+		else if (!around.TryAdd(name, true))
 		{
 			Warn($"The name '{name}' is taken around the enum '{type.Name}', where protobuf puts the names of its values.", token);
 		}
@@ -597,7 +602,7 @@ internal ref partial struct ProtobufReader
 		return ReadOptionList(value.Options) && End(value);
 	}
 
-	private bool ReadService(HashSet<string> around)
+	private bool ReadService(Dictionary<string, bool> around)
 	{
 		var first = Current;
 		var description = _lexer.CommentAbove();
@@ -615,7 +620,7 @@ internal ref partial struct ProtobufReader
 			return false;
 		}
 
-		var names = new HashSet<string>(StringComparer.Ordinal);
+		var names = new Dictionary<string, bool>(StringComparer.Ordinal);
 		while (!Close(service, "service", assumed))
 		{
 			EndStatement(ReadServiceStatement(service, names));
@@ -624,7 +629,7 @@ internal ref partial struct ProtobufReader
 		return true;
 	}
 
-	private bool ReadServiceStatement(ProtobufService service, HashSet<string> names)
+	private bool ReadServiceStatement(ProtobufService service, Dictionary<string, bool> names)
 	{
 		if (At(';'))
 		{
@@ -640,7 +645,7 @@ internal ref partial struct ProtobufReader
 		return At("rpc") ? ReadRpc(service, names) : Expected($"an 'rpc' or an 'option' of the service '{service.Name}'");
 	}
 
-	private bool ReadRpc(ProtobufService service, HashSet<string> names)
+	private bool ReadRpc(ProtobufService service, Dictionary<string, bool> names)
 	{
 		var first = Current;
 		var description = _lexer.CommentAbove();

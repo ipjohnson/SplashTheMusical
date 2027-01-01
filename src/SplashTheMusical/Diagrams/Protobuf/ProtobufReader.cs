@@ -12,9 +12,10 @@ namespace SplashTheMusical.Diagrams.Protobuf;
 /// protobuf's own compiler <c>protoc</c> reads.
 /// </summary>
 /// <remarks>
-/// What cannot be read is an error, and a name that one scope declares twice is one too. What a file's syntax does not
-/// allow and a level can still show, such as <c>required</c> in proto3, is a warning. After an error the reader goes on
-/// at the next declaration. It does not look up a type, and it does not compare the numbers of two fields.
+/// What cannot be read is an error, and a name that one scope declares twice is one too, unless one of the two is a value
+/// of an enum. What a file's syntax does not allow and a level can still show, such as <c>required</c> in proto3, is a
+/// warning. After an error the reader goes on at the next declaration. It does not look up a type, and it does not
+/// compare the numbers of two fields.
 /// </remarks>
 internal ref partial struct ProtobufReader
 {
@@ -42,6 +43,16 @@ internal ref partial struct ProtobufReader
 	// The blocks with no '{' that are not read, and so leave a '}' over.
 	private int _unopened;
 	private bool _mayLeaveEnd;
+
+	// The blocks whose '}' is inside a string with no end.
+	private int _closed;
+
+	// The open braces of the option value around the last string with no end.
+	private int _aggregate;
+
+	// Whether the statement is read up to a place where the next one may stand instead of what is missing.
+	private bool _mayResume;
+	private bool _inEnum;
 	private bool _skipping;
 
 	private ProtobufReader(ReadOnlySpan<char> source, int start, DiagramParseContext context)
@@ -119,11 +130,13 @@ internal ref partial struct ProtobufReader
 	private readonly void Add(DiagnosticSeverity severity, string message, ProtobufToken token) =>
 		_problems.Add(new MermaidDiagnostic(severity, message, token.Line, token.Column) { Length = token.Length });
 
+	/// <summary>Whether the statement's last token is a string with no end, which holds what should stand after it.</summary>
+	private readonly bool IsAfterOpenString => _lexer.Previous.Unterminated && Current.Start > _statement;
+
 	/// <summary>Adds an error at the current token, which is not <paramref name="what"/>, and gives <c>false</c>.</summary>
 	private bool Expected(string what)
 	{
-		// A string with no end holds what should stand after it.
-		if (!_lexer.Previous.Unterminated)
+		if (!IsAfterOpenString)
 		{
 			Error($"Expected {what}, not {Found()}.", Current);
 		}
@@ -183,8 +196,17 @@ internal ref partial struct ProtobufReader
 		}
 
 		Expected("';'");
-		return Current.Line > _lexer.Previous.Line && (Current.Kind == Kind.Name || At('}'));
+		return !(IsAfterOpenString && EndsInString(out _)) && ((At('}') && Current.Line > _lexer.Previous.Line) || IsNextStatement());
 	}
+
+	/// <summary>
+	/// Whether the current token is the first word of a line and may start a declaration. A <c>=</c> follows the name of
+	/// an enum's value, and never the first word of a field.
+	/// </summary>
+	private readonly bool IsNextStatement() =>
+		Current.Line > _lexer.Previous.Line
+		&& Current.Kind == Kind.Name
+		&& (IsDeclaration(_lexer.Text) || _source[Current.End..].TrimStart().StartsWith("=") == _inEnum);
 
 	private readonly void DescribeAfter(ProtobufDeclaration declaration)
 	{
@@ -217,6 +239,12 @@ internal ref partial struct ProtobufReader
 	/// <summary>Whether the block of <paramref name="declaration"/> ends here, at its <c>}</c> or at the end of the file.</summary>
 	private bool Close(ProtobufDeclaration declaration, string what, bool assumed)
 	{
+		if (_closed > 0)
+		{
+			_closed--;
+			return true;
+		}
+
 		SkipUnopenedEnds();
 		_statement = Current.Start;
 		if (At('}'))
@@ -263,6 +291,8 @@ internal ref partial struct ProtobufReader
 		}
 
 		_mayLeaveEnd = false;
+		_mayResume = false;
+		_aggregate = 0;
 		_guard.Statement(_lexer.Cursor);
 	}
 
@@ -270,9 +300,16 @@ internal ref partial struct ProtobufReader
 	/// Skips to the next declaration: after the <c>;</c> or the block that ends this one, or to the <c>}</c> around it or
 	/// a line that starts with the keyword of a declaration. It gives whether it skipped a block.
 	/// </summary>
+	/// <remarks>It takes a token when the statement has none yet, unless that is the <c>}</c> around it.</remarks>
 	private bool SkipStatement()
 	{
-		if (IsEndInString())
+		if (IsAfterOpenString && EndsInString(out var ends))
+		{
+			_closed += ends;
+			return false;
+		}
+
+		if (_mayResume && Current.Start > _statement && IsNextStatement())
 		{
 			return false;
 		}
@@ -329,11 +366,52 @@ internal ref partial struct ProtobufReader
 		return block;
 	}
 
-	/// <summary>Whether the token before this one is a string with no end that holds the <c>;</c> of its statement.</summary>
-	private readonly bool IsEndInString()
+	/// <summary>
+	/// Whether the string with no end before the current token holds the end of its statement, such as <c>"b"]; }</c>
+	/// without its second quote.
+	/// </summary>
+	/// <param name="ends">
+	/// The <c>}</c> at the string's end that have no <c>{</c> in it. They end blocks when the statement ends in the
+	/// string, and otherwise braces of the option value around it.
+	/// </param>
+	private readonly bool EndsInString(out int ends)
 	{
-		var before = _lexer.Previous;
-		return before.Unterminated && _source.Slice(before.Start, before.Length).TrimEnd().EndsWith(";");
+		var text = _source.Slice(_lexer.Previous.Start, _lexer.Previous.Length).TrimEnd();
+
+		// A comment after the statement is in the string too.
+		var comment = text.LastIndexOf("//");
+		if (comment > 0)
+		{
+			var before = text[..comment].TrimEnd();
+			text = before.EndsWith(";") || before.EndsWith("}") ? before : text;
+		}
+
+		var open = 0;
+		foreach (var c in text)
+		{
+			open += c == '}' ? 1 : c == '{' ? -1 : 0;
+		}
+
+		ends = 0;
+		while (text.EndsWith("}"))
+		{
+			ends++;
+			text = text[..^1].TrimEnd();
+		}
+
+		ends = Math.Min(ends, Math.Max(open, 0));
+		if (text.EndsWith(";") && (_aggregate == 0 || open - ends >= _aggregate))
+		{
+			return true;
+		}
+
+		if (ends > _aggregate)
+		{
+			ends -= _aggregate;
+			return true;
+		}
+
+		return false;
 	}
 
 	private static bool IsDeclaration(ReadOnlySpan<char> word) => word switch
@@ -343,10 +421,23 @@ internal ref partial struct ProtobufReader
 		_ => false,
 	};
 
-	/// <summary>Counts <paramref name="name"/> as declared in <paramref name="scope"/>, and refuses a second one.</summary>
-	private void Declare(HashSet<string> scope, string name, ProtobufToken token, string where)
+	/// <summary>
+	/// Counts <paramref name="name"/> as declared in <paramref name="scope"/>, and refuses a second one. The name of an
+	/// enum's value is a warning, because no level lists it beside what the scope declares.
+	/// </summary>
+	/// <param name="scope">The names of the scope, each with whether it is the name of a value of an enum there.</param>
+	private void Declare(Dictionary<string, bool> scope, string name, ProtobufToken token, string where)
 	{
-		if (!scope.Add(name))
+		if (!scope.TryGetValue(name, out var isValue))
+		{
+			scope.Add(name, false);
+		}
+		else if (isValue)
+		{
+			scope[name] = false;
+			Warn($"A value of an enum has the name '{name}' already, and protobuf puts the names of an enum's values around the enum.", token);
+		}
+		else
 		{
 			Error($"{where} declares '{name}' twice.", token);
 		}
@@ -359,7 +450,7 @@ internal ref partial struct ProtobufReader
 			EndStatement(ReadSyntax());
 		}
 
-		var names = new HashSet<string>(StringComparer.Ordinal);
+		var names = new Dictionary<string, bool>(StringComparer.Ordinal);
 		while (Current.Kind != Kind.End)
 		{
 			_statement = Current.Start;
@@ -373,11 +464,12 @@ internal ref partial struct ProtobufReader
 				EndStatement(ReadFileStatement(names));
 			}
 
+			_closed = 0;
 			SkipUnopenedEnds();
 		}
 	}
 
-	private bool ReadFileStatement(HashSet<string> names)
+	private bool ReadFileStatement(Dictionary<string, bool> names)
 	{
 		if (At(';'))
 		{
@@ -580,6 +672,7 @@ internal ref partial struct ProtobufReader
 			return true;
 		}
 
+		_mayResume = false;
 		do
 		{
 			Next();
@@ -637,6 +730,7 @@ internal ref partial struct ProtobufReader
 	private bool ReadValue(string name)
 	{
 		_value.Clear();
+		_aggregate = 0;
 		if (At('{'))
 		{
 			return ReadAggregate(name);
@@ -694,9 +788,15 @@ internal ref partial struct ProtobufReader
 
 			braces += At('{') ? 1 : At('}') ? -1 : 0;
 			TakeValue();
-			if (IsEndInString())
+			if (_lexer.Previous.Unterminated)
 			{
-				return false;
+				_aggregate = braces;
+				if (EndsInString(out var ends))
+				{
+					return false;
+				}
+
+				braces -= ends;
 			}
 		}
 		while (braces > 0);

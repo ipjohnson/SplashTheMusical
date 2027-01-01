@@ -196,6 +196,44 @@ public class ProtobufProblemTests
 			"16:3: error: Expected an 'rpc' or an 'option' of the service 'Orders', not 'get'.",
 			"18:17: error: Expected the number of the value 'A', not 'b'.");
 
+	/// <summary>A string with no end holds the rest of its line, and with it the ends of what the line is in.</summary>
+	[VerifyTest]
+	[Row("import \"a;\n= 5;\nmessage A {}", "3:8: error: The string has no \" at its end.\n4:1: error: Expected a declaration, such as 'message', 'enum' or 'service', not '='.")]
+	[Row("message A {\n  reserved \"b;\n  5;\n}", "4:12: error: The string has no \" at its end.\n5:3: error: Expected a field or another declaration of the message 'A', not '5'.")]
+	[Row("enum E {\n  A = 0 [x = \"b];\n  = 5;\n  B = 1;\n}", "4:14: error: The string has no \" at its end.\n5:3: error: Expected a value of the enum 'E', not '='.")]
+	[Row("option a = { b: \"c;\n  d: 1 };\nmessage A {}", "3:17: error: The string has no \" at its end.")]
+	[Row("option a = { b: \"c;\n};\nmessage A {}", "3:17: error: The string has no \" at its end.")]
+	[Row("option a = {\n  b { c: \"d }\n  e: 1\n};\nmessage A {}", "4:10: error: The string has no \" at its end.")]
+	[Row("option a = {\n  get: \"/orders/{id}\n};\nmessage A {}", "4:8: error: The string has no \" at its end.")]
+	[Row("option a = { get: \"/orders/{id} };\nmessage A {}", "3:19: error: The string has no \" at its end.")]
+	[Row("option a = {\n  b: \"c\n  d: \"e\n  f: 1 };\nmessage A {}", "4:6: error: The string has no \" at its end.\n5:6: error: The string has no \" at its end.")]
+	[Row("message A { string b = 1 [c = \"d]; }\nmessage A2 {}", "3:31: error: The string has no \" at its end.")]
+	[Row("message A { string b = 1 [c = \"d]; } // e\nmessage A2 {}", "3:31: error: The string has no \" at its end.")]
+	[Row("message A { string b = 1 [c = \"d]; }", "3:31: error: The string has no \" at its end.")]
+	[Row("message A { string b = 1 [c = { d: \"e }]; }\nmessage A2 {}", "3:36: error: The string has no \" at its end.")]
+	[Row("message A { message B { reserved \"b; } }\nmessage A2 {}", "3:34: error: The string has no \" at its end.")]
+	[Row("message A {\n  string b = 1 [c = \"d]; // e\n  string b2 = 2;\n}", "4:21: error: The string has no \" at its end.")]
+	[Row("service S {\n  rpc A(B) returns (C) { option a = \"b; }\n  rpc D(B) returns (C);\n}", "4:37: error: The string has no \" at its end.")]
+	public void AStringWithNoEndIsOneProblem(string text, string errors) =>
+		Refuses("protobuf\nsyntax = \"proto3\";\n" + text, errors.Split('\n'));
+
+	[VerifyTest]
+	[Row("message A {\n  string a = \n  string b 2;\n}", "5:3: error: Expected the number of the field 'a', not 'string'.\n5:12: error: Expected '=' and the number of the field 'b', not '2'.")]
+	[Row("message A {\n  string a\n  B b = ;\n}", "5:3: error: Expected '=' and the number of the field 'a', not 'B'.\n5:9: error: Expected the number of the field 'b', not ';'.")]
+	[Row("message A {\n  string a\n  b = 5;\n}", "5:3: error: Expected '=' and the number of the field 'a', not 'b'.")]
+	[Row("message A {\n  string a = 1\n  b = 5;\n}", "5:3: error: Expected ';', not 'b'.")]
+	[Row("message A {\n  string a = 1 [\n    b = 1\n    c = 2\n  ];\n}", "6:5: error: Expected ',' or ']', not 'c'.")]
+	[Row("enum E {\n  A =\n  B = C;\n}", "5:3: error: Expected the number of the value 'A', not 'B'.\n5:7: error: Expected the number of the value 'B', not 'C'.")]
+	[Row("enum E {\n  A = 0\n  B = C;\n}", "5:3: error: Expected ';', not 'B'.\n5:7: error: Expected the number of the value 'B', not 'C'.")]
+	public void TheReaderGoesOnAtTheLineAfterAnUnfinishedDeclaration(string text, string errors) =>
+		Refuses("protobuf\nsyntax = \"proto3\";\n" + text, errors.Split('\n'));
+
+	[VerifyTest]
+	[Row("enum E { Foo = 0; }\nmessage Foo {}", "4:9: warning: A value of an enum has the name 'Foo' already, and protobuf puts the names of an enum's values around the enum.")]
+	[Row("message Foo {}\nenum E { Foo = 0; }", "4:10: warning: The name 'Foo' is taken around the enum 'E', where protobuf puts the names of its values.")]
+	public void AValueWithTheNameOfAMessageIsAWarningInEitherOrder(string text, string warning) =>
+		ProtobufText.FileOf("protobuf\nsyntax = \"proto3\";\n" + text, warning).Messages.Should().HaveCount(1);
+
 	[VerifyTest]
 	public void AProblemCoversItsToken()
 	{
@@ -248,7 +286,7 @@ public class ProtobufProblemTests
 		var source = ProtobufText.Corpus(name);
 		for (var at = "protobuf\n".Length; at < source.Length; at++)
 		{
-			foreach (var damaged in (string[])[source[..at], source.Remove(at, 1), source.Insert(at, "{"), source.Insert(at, "\"")])
+			foreach (var damaged in (string[])[source[..at], source.Remove(at, 1), source.Insert(at, "{"), source.Insert(at, "\""), source.Insert(at, " \"b;\n 5;"), source.Insert(at, " = \"}; }\n =")])
 			{
 				var document = ProtobufText.Read(damaged, out var problems);
 				(document is null).Should().Be(problems.Any(p => p.Contains(": error: ", StringComparison.Ordinal)), damaged);
