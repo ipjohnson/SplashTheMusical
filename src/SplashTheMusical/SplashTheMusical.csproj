@@ -29,7 +29,8 @@
     <ProjectReference Include="../SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The agent skill for writing an animation block. tools/packages/pack.sh fails when the package lacks it. -->
+    <!-- The agent skills, for an animation block and for a figure. tools/packages/pack.sh fails when the package lacks one. -->
     <None Update="skills/splashthemusical-animate/SKILL.md" Pack="true" PackagePath="skills/splashthemusical-animate/SKILL.md" />
+    <None Update="skills/splashthemusical-figure/SKILL.md" Pack="true" PackagePath="skills/splashthemusical-figure/SKILL.md" />
   </ItemGroup>
 </Project>

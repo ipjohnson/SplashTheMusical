@@ -170,10 +170,13 @@ PlanCard, library app
 
 | Mode | What it prints |
 |---|---|
-| `--reference` | The language on one page: when to write a figure, its lines, the forms of a block, a hop and an edge, the tones and a worked example. A host puts it in an agent's instructions |
+| `--reference` | The language on one page: when to write a figure and when a Mermaid type, its lines, the forms of a block, a hop and an edge, the tones and a worked example. A host puts the whole page in an agent's instructions |
 | `--check` | Each problem of the file as a compiler prints it, `<file>:<line>:<column>: <severity> <code>: <message>`. It exits with 1 on an error. `--json` prints the problems as a JSON array of their `code`, `severity`, `message`, `line` and `column` instead |
 
 ```console
 $ stm figure --check life.figure
 life.figure:4:3: warning NoSentence: The block 'queued' has no sentence. Say in one sentence what happens here.
 ```
+
+The `SplashTheMusical` package carries an agent skill, `skills/splashthemusical-figure/SKILL.md`, which tells an agent
+when to write a figure and when a Mermaid type, and how to write a figure from what a reader would ask.

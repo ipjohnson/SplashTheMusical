@@ -135,6 +135,21 @@ public class FigureReaderTests
 		NotNull(Parse("---\ntitle: Front\n---\nfigure Own: with a colon\npath:\n  a: First.\n").Document).ShownTitle.Should().Be("Own: with a colon");
 	}
 
+	/// <summary>A heading is text, so it may hold what its line would read as syntax elsewhere.</summary>
+	[VerifyTest]
+	public void ASideHasAHeadingOrNone()
+	{
+		var (document, problems) = Parse("figure\npath:\n  a: First.\nleft:\nright: Above -50: move -> [now], a\n  b: Later.\n  a -> b\n");
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		var figure = NotNull(document);
+		figure.Left!.Heading.Should().BeNull();
+		figure.Right!.Heading.Should().Be("Above -50: move -> [now], a");
+		figure.Right.Blocks.Should().HaveCount(1);
+		figure.Right.Edges.Should().HaveCount(1);
+		Mermaid.Default.Write(figure).Should().Contain("\nleft:\n\nright: Above -50: move -> [now], a\n");
+	}
+
 	/// <summary>Mermaid's examples indent their body, and a fence may stand in an indented list.</summary>
 	[VerifyTest]
 	[Row("\n", "", "  ")]
@@ -208,6 +223,7 @@ public class FigureReaderTests
 			left:
 			  b [late]: Waits.
 			  a -> b -> c: later
+			  (check) -> b: no
 			path:
 			  a: First.
 			  > > (check)

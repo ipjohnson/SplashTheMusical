@@ -178,6 +178,8 @@ internal sealed class FigureHop(string? happening = null, string? point = null, 
 /// <summary>The blocks at one side of the path, and the edges drawn there.</summary>
 internal sealed class FigureSide
 {
+	public string? Heading { get; set; }
+
 	public List<FigureBlock> Blocks { get; init; } = [];
 
 	public List<FigureEdge> Edges { get; init; } = [];
