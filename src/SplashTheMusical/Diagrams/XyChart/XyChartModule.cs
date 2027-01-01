@@ -7,7 +7,8 @@ namespace SplashTheMusical.Diagrams.XyChart;
 /// <summary>
 /// The XY chart of <c>packages/mermaid/src/diagrams/xychart</c>: the detector <c>/^\s*xychart(-beta)?/</c> of
 /// <c>xychartDetector.ts</c>, the parser of <see cref="XyChartParser"/>, the writer of <see cref="XyChartWriter"/>, the
-/// layout of <see cref="XyChartLayoutStep"/> and the renderer of <see cref="XyChartRenderer"/>. An XY chart has no
+/// layout of <see cref="XyChartLayoutStep"/> and the renderer of <see cref="XyChartRenderer"/>. In a look that enhances
+/// the type, <see cref="XyChartEnhancedLayoutStep"/> and <see cref="XyChartEnhancedRenderer"/> draw it. An XY chart has no
 /// styles of its own.
 /// </summary>
 public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>
@@ -92,12 +93,21 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, NoPlotMessage, 0, 0));
 		}
 
-		return XyChartLayoutStep.Run(document, context.Config, context.TextMeasurer);
+		return context.Look.Enhances(DiagramType)
+			? XyChartEnhancedLayoutStep.Run(document, context)
+			: XyChartLayoutStep.Run(document, context.Config, context.TextMeasurer);
 	}
 
 	public override void Render(XyChartDocument document, XyChartLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
+		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(context);
+		if (layout.Enhanced is { } enhanced)
+		{
+			XyChartEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			return;
+		}
+
 		XyChartRenderer.Render(layout, svg, context.Animation, context.States, context.Messages);
 	}
 }
