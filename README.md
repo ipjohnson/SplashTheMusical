@@ -8,9 +8,10 @@
 **Mermaid diagrams without a browser: parsed, drawn and animated in .NET, Dart and TypeScript.**
 
 SplashTheMusical (STM) reads Mermaid text and writes SVG or PNG. It needs no browser, no Node and no JavaScript engine.
-It draws mermaid.js's diagram types in ten looks of its own, plays a diagram as a story step by step, and adds nine
+It draws mermaid.js's diagram types in ten looks of its own, plays a diagram as a story step by step, and adds ten
 diagram types mermaid.js does not have: a mockup of a screen, an OpenAPI spec, an AsyncAPI document, a JSON Schema, an
-Avro schema, a GraphQL schema, a Protocol Buffers file, the tables of a SQL file and a JSON, YAML or TOML document.
+Avro schema, a GraphQL schema, a Protocol Buffers file, an XML Schema, the tables of a SQL file and a JSON, YAML or
+TOML document.
 
 [Try it in your browser](https://ipjohnson.github.io/SplashTheMusical/playground) ·
 [Read the guide](https://ipjohnson.github.io/SplashTheMusical/guide/getting-started) ·
@@ -176,13 +177,13 @@ prototype, and `stm mockup --from-schema` writes the form of a JSON Schema or an
 [docs/mockup.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md) is the reference. The type is
 experimental, so its syntax and API may still change.
 
-### OpenAPI specs, AsyncAPI documents, JSON, Avro, GraphQL and Protobuf schemas, and data documents
+### OpenAPI specs, AsyncAPI documents, JSON, Avro, GraphQL, Protobuf and XML schemas, and data documents
 
 STM draws an OpenAPI 3.0 or 3.1 spec as it is, one level at a time: the paths, then a path's operations, then an
 operation's parameters, body and responses, then a schema's fields. It draws an AsyncAPI 2.x or 3.x document from its
 channels down to a payload's fields, a JSON Schema or an Avro schema from its root's fields down, a GraphQL schema from
-its queries down to its types, and a `.proto` file from its services down to its messages. A drawing is one level under
-its breadcrumbs, so a large spec never becomes a large drawing. A JSON, YAML or TOML document is drawn as an outline with
+its queries down to its types, a `.proto` file from its services down to its messages, and an XML Schema from its
+elements down to their types. A drawing is one level under its breadcrumbs, so a large spec never becomes a large drawing. A JSON, YAML or TOML document is drawn as an outline with
 its branches open as far as the frame has rows, and a branch that does not fit is cut with `…`. `--focus` names the level,
 or the branch, to draw, and the viewers drill down on a click.
 
@@ -192,6 +193,7 @@ stm render user.schema.json --focus address -o address.svg
 stm render order.avsc --focus customer -o customer.svg
 stm render shop.graphql --focus 'Query > order' -o order.svg
 stm render orders.proto --focus 'OrderService > Watch' -o watch.svg
+stm render order.xsd --focus order -o order.svg
 stm render package.toml -o package.svg
 ```
 
@@ -204,10 +206,11 @@ stm render package.toml -o package.svg
 [docs/json-schema.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/json-schema.md),
 [docs/avro.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/avro.md),
 [docs/graphql.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/graphql.md),
-[docs/protobuf.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/protobuf.md) and
+[docs/protobuf.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/protobuf.md),
+[docs/xsd.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/xsd.md) and
 [docs/data-documents.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/data-documents.md) describe the
-seven types. A host adds the Avro, GraphQL and Protobuf types with `SchemaModules.Avro`, `SchemaModules.GraphQL` and
-`SchemaModules.Protobuf`, and `stm` has them already.
+eight types. A host adds the Avro, GraphQL, Protobuf and XML Schema types with `SchemaModules.Avro`,
+`SchemaModules.GraphQL`, `SchemaModules.Protobuf` and `SchemaModules.Xsd`, and `stm` has them already.
 
 ### SQL files
 

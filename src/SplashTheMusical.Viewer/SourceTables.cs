@@ -173,6 +173,23 @@ internal static class SourceTables
 			BlockComments = ["/*", "*/"],
 			WordsAreIds = true,
 		},
+		// The names of the elements that XsdReader reads, with the attributes that say how often and which. A prefix such as xs is an id.
+		new(["xsd"], SourceBody.Lines)
+		{
+			Keywords =
+			[
+				"schema", "annotation", "documentation", "appinfo", "include", "import", "redefine", "override", "element",
+				"attribute", "attributeGroup", "complexType", "simpleType", "complexContent", "simpleContent", "extension",
+				"restriction", "list", "union", "sequence", "choice", "all", "group", "any", "anyAttribute", "enumeration",
+				"pattern", "length", "minLength", "maxLength", "minInclusive", "maxInclusive", "minExclusive", "maxExclusive",
+				"totalDigits", "fractionDigits", "whiteSpace", "key", "keyref", "unique", "selector", "field", "notation",
+			],
+			Operators = ["</", "/>", "<?", "?>", "<", ">", "="],
+			Punctuation = ":",
+			Quotes = "\"'",
+			BlockComments = ["<!--", "-->"],
+			WordsAreIds = true,
+		},
 		new(["flowchart", "graph", "swimlane-beta"], SourceBody.Flowchart) { Keywords = FlowchartKeywords, WordsAreIds = true },
 		new(["mockup"], SourceBody.Mockup) { Keywords = MockupBodyKeys },
 		// The keyword lines of JsonSchemaDocument, AvroDocument and DataReader. TOML is not read as YAML is, so it has no table.

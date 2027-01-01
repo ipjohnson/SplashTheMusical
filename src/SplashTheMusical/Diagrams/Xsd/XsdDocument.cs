@@ -3,7 +3,7 @@ namespace SplashTheMusical.Diagrams.Xsd;
 /// <summary>An XML Schema after the keyword line <c>xsd</c>, drawn one level at a time. The type is STM's own.</summary>
 internal sealed class XsdDocument : LevelDocument
 {
-	public const string Type = "xsd";
+	public const string Type = AddedTypes.Xsd;
 
 	public override string DiagramType => Type;
 

@@ -364,7 +364,7 @@ diagram with one word and gets the story that fits it. Anything `auto` plays can
 | Pie, XY, radar, quadrant, treemap, Venn, packet, kanban, journey | `point` |
 | Sankey | `flow` of every flow |
 | Wardley map | `flow` along the longest chain of links |
-| OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, Protobuf, data documents | `tour` of the levels: the top level, then a `drill` into each of its rows that opens a level |
+| OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, Protobuf, XML Schema, data documents | `tour` of the levels: the top level, then a `drill` into each of its rows that opens a level |
 
 `auto` picks `tour` only on a type drawn one level at a time, such as an OpenAPI spec, whose levels have no other order. When the preset it picks has nothing to play on the diagram, `auto` plays `build`: a
 flowchart without edges builds, and so does an XY chart without bars. The problems of the preset it did not play, such
@@ -570,7 +570,7 @@ type's step that names it is `PropertyNotApplicable`.
 
 A step's key `drill`, such as `drill: '/plans/{id}/steps > POST'`, is the action of a tree drawn one level at a time,
 such as an OpenAPI spec, which [docs/openapi.md](openapi.md#animation) gives, an AsyncAPI document, a JSON Schema, an
-[Avro](avro.md) or a [GraphQL](graphql.md) schema, a [`.proto` file](protobuf.md) or a data document, which [docs/data-documents.md](data-documents.md#animation) gives. `LevelModule` plays it for each. It names a level by its trail, as
+[Avro](avro.md) or a [GraphQL](graphql.md) schema, a [`.proto` file](protobuf.md), an [XML Schema](xsd.md) or a data document, which [docs/data-documents.md](data-documents.md#animation) gives. `LevelModule` plays it for each. It names a level by its trail, as
 `RenderOptions.Focus` does, and moves to it as `state` moves a mockup to a state: the animation starts at the top level,
 a step without `drill` keeps the level before it, and `drill: ''` names the top level. Each level a step names is a
 layer of the id `level:` and its trail, such as `level:/plans/{id}/steps > POST`. The step fades its level in over

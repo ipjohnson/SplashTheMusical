@@ -297,15 +297,27 @@ public class LevelRendererTests
 	[VerifyTest]
 	public void ALineRunsAlongTheRowsOfAChoice()
 	{
-		var level = new Level { Title = "Order", Rows = [new LevelRow { Name = "pay" }, new LevelRow { Name = "card", IsChoice = true }, new LevelRow { Name = "cash", IsChoice = true }, new LevelRow { Name = "id" }] };
+		var level = new Level { Title = "Order", Rows = [new LevelRow { Name = "pay" }, new LevelRow { Name = "card", Nesting = 1 }, new LevelRow { Name = "cash", Nesting = 1 }, new LevelRow { Name = "id" }] };
 
 		var svg = Draw(level);
 
 		var height = LevelRenderer.RowHeight(LevelFrame.Default);
-		svg.Descendants(Ns + "line").Where(l => (string?)l.Attribute("class") == "stm-level-choice").Select(l => ((double)l.Attribute("y1")!, (double)l.Attribute("y2")!)).Should().Equal([
+		svg.Descendants(Ns + "line").Where(l => (string?)l.Attribute("class") == "stm-level-nesting").Select(l => ((double)l.Attribute("y1")!, (double)l.Attribute("y2")!)).Should().Equal([
 			(LevelRenderer.RowsTop + height, LevelRenderer.RowsTop + (2 * height)),
 			(LevelRenderer.RowsTop + (2 * height), LevelRenderer.RowsTop + (3 * height))]);
 		Places(svg, "stm-level-name").Should().Equal([12, 26, 26, 12]);
+	}
+
+	[VerifyTest]
+	public void ARowUnderTwoRowsHasALineForEach()
+	{
+		var level = new Level { Title = "Order", Rows = [new LevelRow { Name = "base", Number = "1" }, new LevelRow { Name = "pay", Nesting = 1 }, new LevelRow { Name = "card", Nesting = 2 }] };
+
+		var svg = Draw(level);
+
+		var names = Places(svg, "stm-level-name");
+		(Math.Round(names[1] - names[0], 2), Math.Round(names[2] - names[0], 2)).Should().Be((14, 28));
+		svg.Descendants(Ns + "line").Where(l => (string?)l.Attribute("class") == "stm-level-nesting").Select(l => Math.Round((double)l.Attribute("x1")! - names[0], 2)).Should().Equal([3, 3, 17]);
 	}
 
 	private static List<double> Places(XDocument svg, string className) =>

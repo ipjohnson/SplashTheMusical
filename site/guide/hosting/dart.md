@@ -118,15 +118,16 @@ Future<void> main() async {
 `StmRenderer` also takes the `textMeasurer`, `options`, `looks`, `layoutEngines` and `modules` that `createMermaid`
 takes, and builds its `Mermaid` of them once in its isolate.
 
-### Avro, GraphQL and Protobuf schemas and SQL files
+### Schema types that a host adds
 
 `Mermaid.default_` and a `StmDiagram` with no `renderer` do not draw [Avro](/guide/schema-documents#avro),
-[GraphQL](/guide/schema-documents#graphql) and [Protobuf](/guide/schema-documents#protobuf) schemas and
+[GraphQL](/guide/schema-documents#graphql), [Protobuf](/guide/schema-documents#protobuf) and
+[XML](/guide/schema-documents#xml-schema) schemas and
 [SQL](/guide/schema-documents#sql) files, so that an app without one does not carry the code. An app that has
 one adds the module of the type, or `SchemaModules.all`:
 
 ```dart no-compile
-final renderer = StmRenderer(modules: [SchemaModules.avro, SchemaModules.graphQL, SchemaModules.protobuf, SchemaModules.sql]);
+final renderer = StmRenderer(modules: [SchemaModules.avro, SchemaModules.graphQL, SchemaModules.protobuf, SchemaModules.sql, SchemaModules.xsd]);
 ```
 
 A tap on a row of a schema then opens its level, as in an OpenAPI spec. Without the module, the diagram's error names the module to

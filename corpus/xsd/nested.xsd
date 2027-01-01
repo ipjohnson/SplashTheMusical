@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:example:museum" targetNamespace="urn:example:museum">
+  <xs:element name="museum">
+    <xs:annotation><xs:documentation>A museum, whose type stands in the element.</xs:documentation></xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="address">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="street" type="xs:string" maxOccurs="2"/>
+              <xs:element name="town" type="xs:string"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element ref="room" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="room">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="room" minOccurs="0" maxOccurs="unbounded">
+          <xs:annotation><xs:documentation>A room inside this one.</xs:documentation></xs:annotation>
+        </xs:element>
+        <xs:element name="exhibit" type="Painting" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="name" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Exhibit" type="Exhibit"/>
+
+  <xs:complexType name="Exhibit">
+    <xs:sequence>
+      <xs:element name="title" type="xs:string"/>
+      <xs:choice>
+        <xs:element name="maker" type="xs:string"/>
+        <xs:sequence>
+          <xs:element name="school" type="xs:string"/>
+          <xs:element name="century" type="xs:positiveInteger"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attributeGroup ref="Record"/>
+  </xs:complexType>
+  <xs:complexType name="Work">
+    <xs:complexContent>
+      <xs:extension base="Exhibit">
+        <xs:sequence>
+          <xs:element name="material" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Painting">
+    <xs:complexContent>
+      <xs:extension base="Work">
+        <xs:choice>
+          <xs:element name="canvas" type="xs:string"/>
+          <xs:sequence>
+            <xs:element name="wall" type="xs:string"/>
+            <xs:choice minOccurs="0">
+              <xs:element name="fresco" type="xs:boolean"/>
+              <xs:sequence>
+                <xs:element name="layer" type="xs:string"/>
+                <xs:element name="layers" type="xs:int"/>
+              </xs:sequence>
+            </xs:choice>
+            <xs:choice minOccurs="0" maxOccurs="2">
+              <xs:element name="varnish" type="xs:string"/>
+              <xs:element name="wax" type="xs:string"/>
+            </xs:choice>
+          </xs:sequence>
+        </xs:choice>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="LoanedWork">
+    <xs:complexContent>
+      <xs:restriction base="Work">
+        <xs:sequence>
+          <xs:element name="title" type="xs:string"/>
+          <xs:element name="maker" type="xs:string"/>
+        </xs:sequence>
+        <xs:attribute name="by" use="prohibited"/>
+        <xs:attribute name="no" type="xs:string" use="required"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:attributeGroup name="Record">
+    <xs:attribute name="no" type="xs:string"/>
+    <xs:attributeGroup ref="Audit"/>
+  </xs:attributeGroup>
+  <xs:attributeGroup name="Audit">
+    <xs:attribute name="by" type="xs:string"/>
+    <xs:attribute name="at" type="xs:date"/>
+  </xs:attributeGroup>
+</xs:schema>

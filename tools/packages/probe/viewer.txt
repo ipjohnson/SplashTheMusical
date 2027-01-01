@@ -102,6 +102,7 @@ classify json\n{\n  "name": "Oak: 2",\n  "count" : -3.5,\n  "open":true,\n  "tag
 classify graphql\n"""\nA shop, with "quotes"\ntype\n"""\ntype Query @a {\n  order(id: ID! = 1): [Order] # one\n}\nunion U = A | ""
 classify protobuf\nsyntax = "proto3"; // The newest\n/* An\n order */\nmessage Order {\n  map<string, a.B> by = 1000 [x = 'a'];\n}
 classify sql\n-- The shop\nCreate TABLE `order` (\n  id INT NOT NULL, /* two\nlines */\n  "to" numeric(10,2) DEFAULT -1.5 COMMENT 'it''s',\n  x int REFERENCES s.a\n);
+classify xsd\n<?xml version="1.0"?>\n<!-- The\n shop -->\n<xs:schema xmlns:xs="urn:x">\n  <xs:element name='order' type="Order"/>\n</xs:schema>
 classify avro\n{\n  "type": "record",\n  "fields": [{"name": "count", "default": 0}]\n}
 classify {\n  "$schema": "https://json-schema.org/draft/2020-12/schema",\n  "properties": {\n    "age": { "type": "integer", "minimum": 18 }\n  }\n}
 classify # The shop\nopenapi: 3.1.0\ninfo:\n  title: Shop\npaths:\n  /orders/{id}:\n    get: {}

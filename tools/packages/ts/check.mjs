@@ -84,6 +84,14 @@ onWatch.focus = 'Orders > Watch > response';
 const drawnWatch = stm.renderSvg(protobufSource, onWatch, stm.createMermaid({ modules: [schemaModules.protobuf] }));
 check(drawnWatch.includes('>optional string<'), 'a protobuf source draws the message of a response with the module');
 
+const xsdSource = 'xsd\n<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:complexType name="Gift"><xs:complexContent><xs:extension base="Line"/></xs:complexContent></xs:complexType>'
+	+ '<xs:complexType name="Line"><xs:sequence><xs:element name="sku" type="xs:string" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:schema>';
+check(/the export xsd of splash-the-musical\/schema-modules/.test(stm.tryParse(xsdSource).diagnostics[0]?.message ?? ''), 'an xsd source without the module names the export xsd');
+const onGift = new stm.RenderOptions();
+onGift.focus = 'Gift';
+const drawnGift = stm.renderSvg(xsdSource, onGift, stm.createMermaid({ modules: [schemaModules.xsd] }));
+check(drawnGift.includes('>extends Line<') && drawnGift.includes('>1..*<'), 'an xsd source draws the fields of the type it extends with the module');
+
 const sqlSource = 'sql\nCREATE TABLE a (id int PRIMARY KEY);\nCREATE TABLE b ("_a_" int REFERENCES a);';
 check(/the export sql of splash-the-musical\/schema-modules/.test(stm.tryParse(sqlSource).diagnostics[0]?.message ?? ''), 'a sql source without the module names the export sql');
 const drawnTables = stm.renderSvg(sqlSource, undefined, stm.createMermaid({ modules: [schemaModules.sql] }));

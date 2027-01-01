@@ -60,6 +60,7 @@ public static partial class DocumentGenerators
 		AddAvro(all);
 		AddGraphQL(all);
 		AddProtobuf(all);
+		AddXsd(all);
 		AddSql(all);
 		AddData(all);
 		AddFigure(all);
@@ -101,6 +102,8 @@ public static partial class DocumentGenerators
 	static partial void AddAvro(List<DocumentGenerator> all);
 
 	static partial void AddGraphQL(List<DocumentGenerator> all);
+
+	static partial void AddXsd(List<DocumentGenerator> all);
 
 	static partial void AddProtobuf(List<DocumentGenerator> all);
 

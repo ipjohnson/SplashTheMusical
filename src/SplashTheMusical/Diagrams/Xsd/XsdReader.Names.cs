@@ -80,6 +80,7 @@ internal sealed partial class XsdReader
 			reference.IsOutside = space is null || (kind != XsdKind.Type && IsRedefined(reference, kind));
 			if (space is null)
 			{
+				reference.IsMissing = true;
 				Warn($"The prefix '{prefix}' is not declared, so '{text}' opens nothing. An element around its use declares it with 'xmlns:{prefix}'.", reference.Place);
 			}
 			else
@@ -125,7 +126,13 @@ internal sealed partial class XsdReader
 		foreach (var (reference, kind) in _references)
 		{
 			_context.Checkpoint.Check(reference.Place.Line, reference.Place.Column);
-			if (!reference.IsOutside && !Defines(reference, kind) && seen.Add(WordOf(kind) + " " + reference.Key))
+			if (reference.IsOutside || Defines(reference, kind))
+			{
+				continue;
+			}
+
+			reference.IsMissing = true;
+			if (seen.Add(WordOf(kind) + " " + reference.Key))
 			{
 				Warn(MissingText(reference, kind), reference.Place);
 			}
@@ -141,6 +148,10 @@ internal sealed partial class XsdReader
 			|| (space == Namespace && kind == XsdKind.Type && HoldsWord(BuiltInTypes, reference.Name))
 			|| space == InstanceNamespace;
 	}
+
+	/// <summary>Whether <paramref name="reference"/> names what every schema may use without a file that defines it: a type of XML Schema, or an attribute such as <c>xml:lang</c>.</summary>
+	public static bool IsStandard(XsdReference reference) =>
+		reference.NamespaceName is Namespace or InstanceNamespace or SvgMarkup.XmlNamespace && !reference.IsMissing;
 
 	/// <summary>Whether the schema has a component of <paramref name="kind"/> with the name <paramref name="name"/>.</summary>
 	private bool Holds(string name, XsdKind kind) => kind switch
@@ -194,6 +205,7 @@ internal sealed partial class XsdReader
 				if (next is not null && path.Contains(next.Name))
 				{
 					above!.IsOutside = true;
+					above.IsMissing = true;
 					Warn($"The type '{next.Name}' is in the end its own base, so this base opens nothing.", above.Place);
 					next = null;
 				}

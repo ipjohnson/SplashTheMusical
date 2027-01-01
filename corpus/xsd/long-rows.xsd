@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:a-very-long-prefix-of-a-namespace="urn:example:long" targetNamespace="urn:example:long">
+  <xs:element name="abstract" abstract="true" type="a-very-long-prefix-of-a-namespace:State"/>
+  <xs:element name="element" type="xs:string"/>
+  <xs:element name="anElementWhoseNameIsLongerThanTheRowItStandsInAndThenGoesOnForAWhileLongerToBeSure" type="a-very-long-prefix-of-a-namespace:ATypeWithANameThatIsAlsoLongerThanItsPlaceAtTheRight"
+              substitutionGroup="a-very-long-prefix-of-a-namespace:abstract"/>
+  <xs:complexType name="ATypeWithANameThatIsAlsoLongerThanItsPlaceAtTheRight">
+    <xs:annotation>
+      <xs:documentation>
+        A description that runs over more than one line of its
+        source, and over more than the one line that a level has
+        for its note, so it is cut with an ellipsis at the end.
+
+        A second paragraph, which is not shown.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="waiting" type="a-very-long-prefix-of-a-namespace:State" default="a default that is long enough to be cut before it reaches the type of the element it is the default of, at the right of the row"/>
+      <xs:element name="many" type="xs:string" minOccurs="12345678901234567890" maxOccurs="12345678901234567899"/>
+      <xs:choice maxOccurs="1000000">
+        <xs:element name="part1" type="xs:string"/>
+        <xs:element name="part2" type="xs:string"/>
+        <xs:element name="part3" type="xs:string"/>
+        <xs:element name="part4" type="xs:string"/>
+        <xs:element name="part5" type="xs:string"/>
+        <xs:element name="part6" type="xs:string"/>
+        <xs:element name="part7" type="xs:string"/>
+        <xs:element name="part8" type="xs:string"/>
+        <xs:element name="part9" type="xs:string"/>
+        <xs:element name="part10" type="xs:string"/>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attribute name="code">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:pattern value="[A-Z]{4}-[0-9]{4}-[A-Z]{4}-[0-9]{4}-[A-Z]{4}-[0-9]{4}-[A-Z]{4}-[0-9]{4}-[A-Z]{4}-[0-9]{4}-[A-Z]{4}-[0-9]{4}"/>
+          <xs:enumeration value=""/>
+          <xs:enumeration value=" a space at an end "/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:simpleType name="State">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="waiting"/>
+      <xs:enumeration value="paid"/>
+      <xs:enumeration value="packed"/>
+      <xs:enumeration value="sent"/>
+      <xs:enumeration value="delivered"/>
+      <xs:enumeration value="returned"/>
+      <xs:enumeration value="refunded"/>
+      <xs:enumeration value="lost"/>
+      <xs:enumeration value="found"/>
+      <xs:enumeration value="archived"/>
+      <xs:enumeration value="closed"/>
+      <xs:enumeration value="a value with many words that says far more about the state of the order than one line of a level has room for, from end to end"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

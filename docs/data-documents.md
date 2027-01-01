@@ -277,7 +277,7 @@ a JSON Schema, as `JsonSchemaDetector.IsSchema` finds it, is read as it is, and 
 `jsonschema` draws it, which [openapi.md](openapi.md), [asyncapi.md](asyncapi.md) and [json-schema.md](json-schema.md)
 describe. A file that ends in `.avsc` is an [Avro schema](avro.md), and one that ends in
 `.graphql`, `.graphqls` or `.gql` a [GraphQL schema](graphql.md). One that ends in `.proto` is a
-[Protocol Buffers file](protobuf.md), and one that ends in `.sql` a [SQL file](sql.md). A file with no `$schema`
+[Protocol Buffers file](protobuf.md), one that ends in `.xsd` an [XML Schema](xsd.md), and one that ends in `.sql` a [SQL file](sql.md). A file with no `$schema`
 at its top level that ends in `.schema.json` or `.schema.yaml` is a JSON Schema too. `FileKeywords` in
 `src/SplashTheMusical.Commands` holds the table of file endings and decides. `stm render --focus` names the level as the config's `focus` does.
 

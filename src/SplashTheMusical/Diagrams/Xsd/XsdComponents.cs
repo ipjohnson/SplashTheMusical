@@ -34,6 +34,9 @@ internal sealed class XsdReference(string text, string namespaceName, string nam
 	/// </summary>
 	public bool IsOutside { get; set; }
 
+	/// <summary>Whether a warning says that the name opens nothing, because no definition of it can be found here or in a file the schema names.</summary>
+	public bool IsMissing { get; set; }
+
 	public string Key => KeyOf(NamespaceName, Name);
 
 	/// <summary>A name that is different for each pair of a namespace and a name, such as <c>{urn:shop}Order</c>.</summary>

@@ -103,8 +103,11 @@ internal sealed class LevelRow
 	/// </summary>
 	public string? Number { get; init; }
 
-	/// <summary>Whether the row is one of the choices that a row above it names, such as a field of a protobuf <c>oneof</c>. A line joins them.</summary>
-	public bool IsChoice { get; init; }
+	/// <summary>
+	/// How many rows above it the row stands under, such as 1 for a field of a protobuf <c>oneof</c>, and 2 for an element
+	/// of a choice that an XML Schema's base type has. A line for each joins the rows that stand under it. Default: 0.
+	/// </summary>
+	public int Nesting { get; init; }
 
 	/// <summary>
 	/// Whether the row's key continues the focus segment that named the row above it in the trail, as the segments of a
