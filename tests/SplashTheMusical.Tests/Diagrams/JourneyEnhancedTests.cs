@@ -7,7 +7,7 @@ using SplashTheMusical.Looks;
 namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
-/// The enhanced layout of a user journey without annotations. Every journey is drawn in both outputs, and
+/// The enhanced layout of a user journey. Its annotations have <see cref="JourneyEnhancedAnnotationTests"/>. Every journey is drawn in both outputs, and
 /// <see cref="JourneyPicture.Problems"/> and <see cref="JourneyPicture.SourceProblems"/> find no fault in either. The corpus
 /// runs in the conformance project.
 /// </summary>
@@ -27,11 +27,11 @@ public class JourneyEnhancedTests
 
 	private static readonly Mermaid Host = HostOf(EnhancedJourneyLook.Instance);
 
-	private static Mermaid HostOf(IDiagramLook look) =>
+	internal static Mermaid HostOf(IDiagramLook look) =>
 		new(new MermaidOptions { Look = look.Name, Limits = ResourceLimits.Unlimited }, looks: [look]);
 
 	/// <summary>Draws the journey in both outputs, which have the same texts, and gives the one in the stylesheet output.</summary>
-	private static JourneyPicture Draw(string source, Mermaid? host = null, string background = "#ffffff")
+	internal static JourneyPicture Draw(string source, Mermaid? host = null, string background = "#ffffff")
 	{
 		host ??= Host;
 		var document = (JourneyDocument)host.Parse(source)!;
@@ -50,7 +50,7 @@ public class JourneyEnhancedTests
 
 	private static string Tasks(int count, Func<int, int> score) => string.Concat(Enumerable.Range(1, count).Select(i => $"  Step {i}: {score(i)}: Ada\n"));
 
-	private static Gen<string> OneOf(params string[] words) => Gen.Int[0, words.Length - 1].Select(i => words[i]);
+	internal static Gen<string> OneOf(params string[] words) => Gen.Int[0, words.Length - 1].Select(i => words[i]);
 
 	[VerifyTest]
 	public void TheEnhancedLayoutIsOffUntilALookTurnsItOn()

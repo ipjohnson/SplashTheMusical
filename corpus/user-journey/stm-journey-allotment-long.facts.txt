@@ -1,0 +1,52 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a54d96da866515fb
+accept	yes
+drawn	yes
+label	A first year on an allotment
+label	Ask for a plot
+label	Borrow a spade
+label	Carry water
+label	Clear the plot
+label	Clerk
+label	Dig
+label	Get a plot
+label	Get the keys
+label	Go to the evening talk
+label	Harvest
+label	Look after it
+label	Meet the neighbours
+label	Neighbour
+label	Noor
+label	Pay for next year
+label	Pick the first beans
+label	Plant beans
+label	Sam
+label	See the sign
+label	Show a pumpkin
+label	Swap for plums
+label	Tie up the beans
+label	Wait on the list
+label	Weed
+section	Dig
+section	Get a plot
+section	Harvest
+section	Look after it
+task	Dig	Borrow a spade	2	Sam
+task	Dig	Clear the plot	2	Noor,Sam
+task	Dig	Meet the neighbours	5	Neighbour,Noor,Sam
+task	Dig	Plant beans	4	Noor
+task	Get a plot	Ask for a plot	3	Clerk,Noor
+task	Get a plot	Get the keys	5	Clerk,Noor
+task	Get a plot	See the sign	4	Noor
+task	Get a plot	Wait on the list	1	Noor
+task	Harvest	Pay for next year	3	Clerk,Noor
+task	Harvest	Pick the first beans	5	Noor,Sam
+task	Harvest	Show a pumpkin	4	Sam
+task	Harvest	Swap for plums	5	Neighbour,Noor
+task	Look after it	Carry water	2	Sam
+task	Look after it	Go to the evening talk	4	Neighbour,Noor
+task	Look after it	Tie up the beans	3	Noor
+task	Look after it	Weed	1	Noor,Sam
+title	A first year on an allotment
+type	journey
