@@ -454,7 +454,7 @@ run = [
 ]
 
 [tasks.readme-figures]
-description = "Rewrite docs/readme/*.svg, the README's figures, with stm render from their sources: docs/readme/sources and the site's diagrams and examples"
+description = "Rewrite docs/readme/*.svg, the README's figures, and the drawings of docs/figure, with stm render from their sources: docs/readme/sources, the site's diagrams and examples and corpus/figure"
 run = [
   "dotnet build src/SplashTheMusical.Cli -v q",
   "node tools/readme/figures.mjs dotnet .artifacts/bin/SplashTheMusical.Cli/debug/stm.dll",

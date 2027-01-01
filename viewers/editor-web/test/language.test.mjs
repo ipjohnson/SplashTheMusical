@@ -68,6 +68,14 @@ const sources = {
 		'  orders(first: Int = 10): [Order!]! # newest first',
 		'}',
 	].join('\n'),
+	sql: [
+		'sql',
+		'-- The orders of a shop',
+		'CREATE TABLE "order" (',
+		"  note varchar(80) DEFAULT 'none',",
+		'  customer_id int REFERENCES customer',
+		');',
+	].join('\n'),
 	unknown: 'notADiagram "quoted" 12 %% comment',
 };
 
@@ -154,6 +162,19 @@ test('the words of a GraphQL schema are coloured apart from its descriptions', (
 	assert.equal(at(doc.indexOf('10')), 'stm-number');
 	assert.equal(at(doc.indexOf('!]')), 'stm-operator');
 	assert.equal(at(doc.indexOf('# newest')), 'stm-comment');
+});
+
+test('the words of a SQL file are coloured apart from its names and comments', () => {
+	const doc = sources.sql;
+	const runs = highlighted(doc, byKind);
+	const at = (from) => runs.find(([start, end]) => start <= from && from < end)?.[2];
+	assert.equal(at(0), 'stm-diagram-type');
+	assert.equal(at(doc.indexOf('-- The')), 'stm-comment');
+	assert.equal(at(doc.indexOf('CREATE')), 'stm-keyword');
+	assert.equal(at(doc.indexOf('"order"')), 'stm-string');
+	assert.equal(at(doc.indexOf('note')), 'stm-id');
+	assert.equal(at(doc.indexOf('80')), 'stm-number');
+	assert.equal(at(doc.indexOf("'none'")), 'stm-string');
 });
 
 test('an edit gives the tree of the new source', () => {

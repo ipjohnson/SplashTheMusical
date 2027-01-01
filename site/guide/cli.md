@@ -166,7 +166,7 @@ PlanCard, library app
 ## figure
 
 `stm figure` is for a `.figure` file, a picture of STM's own that explains how something works. `render`, `parse` and
-`format` take the file too, but STM draws no figure yet, so `render` exits with 1 and says so. It takes one mode:
+`format` take the file too. It takes one mode:
 
 | Mode | What it prints |
 |---|---|

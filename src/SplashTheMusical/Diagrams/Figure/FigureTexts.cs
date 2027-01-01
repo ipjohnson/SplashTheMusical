@@ -109,6 +109,17 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 		return runs;
 	}
 
+	/// <summary>The text without the signs of its code and its bold words, or <c>null</c> for a blank one.</summary>
+	public static string? Plain(string? text)
+	{
+		if (string.IsNullOrWhiteSpace(text))
+		{
+			return null;
+		}
+
+		return string.Concat(Runs(text).ConvertAll(static run => ReferenceEquals(run, FigureRun.Break) ? " " : run.Text));
+	}
+
 	/// <summary>The runs of a block's name, or of its names with a plus between them.</summary>
 	public static List<FigureRun> Runs(List<FigureName> names)
 	{
@@ -126,8 +137,12 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 		return runs;
 	}
 
-	public FontSpec Font(FigureTextKind kind, FigureRun run) =>
-		new(run.Code ? CodeFamily : fontFamily, Size(kind), run.Bold || kind is FigureTextKind.Name or FigureTextKind.Heading or FigureTextKind.Point ? 700 : 400);
+	/// <summary>The font of a kind of text, for the runs that are neither code nor bold.</summary>
+	public static FontSpec Font(FigureTextKind kind, string fontFamily) =>
+		new(fontFamily, Size(kind), kind is FigureTextKind.Name or FigureTextKind.Heading or FigureTextKind.Point ? 700 : 400);
+
+	/// <summary>The font of a run in a text of <paramref name="font"/>.</summary>
+	public static FontSpec Face(in FontSpec font, FigureRun run) => new(run.Code ? CodeFamily : font.Family, font.Size, run.Bold ? 700 : font.Weight);
 
 	public double LineHeight(FigureTextKind kind)
 	{
@@ -139,7 +154,11 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 	/// The text in lines as wide as <paramref name="width"/> at most. A word that is wider is broken between two
 	/// characters. A blank text has no lines.
 	/// </summary>
-	public FigureLines Wrap(FigureTextKind kind, List<FigureRun> runs, double width)
+	public FigureLines Wrap(FigureTextKind kind, List<FigureRun> runs, double width) =>
+		new(kind, Wrap(Font(kind, fontFamily), runs, width), LineHeight(kind));
+
+	/// <inheritdoc cref="Wrap(FigureTextKind, List{FigureRun}, double)"/>
+	public List<FigureTextLine> Wrap(FontSpec font, List<FigureRun> runs, double width)
 	{
 		var lines = new List<FigureTextLine>();
 		var line = new List<FigureRun>();
@@ -148,7 +167,7 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 		{
 			if (line.Count > 0)
 			{
-				lines.Add(new FigureTextLine(line, Width(kind, line)));
+				lines.Add(new FigureTextLine(line, Width(font, line)));
 				line = [];
 			}
 		}
@@ -164,7 +183,7 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 			if (line.Count > 0)
 			{
 				var longer = Joined(line, word);
-				if (Width(kind, longer) <= width)
+				if (Width(font, longer) <= width)
 				{
 					(line, word) = (longer, []);
 					return;
@@ -173,9 +192,9 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 				EndLine();
 			}
 
-			while (Width(kind, word) > width && Split(kind, word, width) is { } parts)
+			while (Width(font, word) > width && Split(font, word, width) is { } parts)
 			{
-				lines.Add(new FigureTextLine(parts.First, Width(kind, parts.First)));
+				lines.Add(new FigureTextLine(parts.First, Width(font, parts.First)));
 				word = parts.After;
 			}
 
@@ -215,13 +234,14 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 
 		EndWord();
 		EndLine();
-		return new FigureLines(kind, lines, LineHeight(kind));
+		return lines;
 	}
 
 	/// <summary>The width of the widest word, which a text has to have to break no word.</summary>
 	public double WidestWord(FigureTextKind kind, List<FigureRun> runs)
 	{
 		var widest = 0.0;
+		var font = Font(kind, fontFamily);
 		foreach (var run in runs)
 		{
 			var start = 0;
@@ -229,7 +249,7 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 			{
 				if (at == run.Text.Length || char.IsWhiteSpace(run.Text[at]))
 				{
-					widest = Math.Max(widest, at > start ? measurer.Measure(run.Text.AsSpan(start, at - start), Font(kind, run)).Width : 0);
+					widest = Math.Max(widest, at > start ? measurer.Measure(run.Text.AsSpan(start, at - start), Face(font, run)).Width : 0);
 					start = at + 1;
 				}
 			}
@@ -313,12 +333,12 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 		return false;
 	}
 
-	private double Width(FigureTextKind kind, List<FigureRun> runs)
+	private double Width(in FontSpec font, List<FigureRun> runs)
 	{
 		var width = 0.0;
 		foreach (var run in runs)
 		{
-			width += measurer.Measure(run.Text, Font(kind, run)).Width;
+			width += measurer.Measure(run.Text, Face(font, run)).Width;
 		}
 
 		return width;
@@ -358,20 +378,20 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 	}
 
 	/// <summary>The longest start of the word that fits, which is one character at least, and the rest, or <c>null</c> for a word of one character.</summary>
-	private (List<FigureRun> First, List<FigureRun> After)? Split(FigureTextKind kind, List<FigureRun> word, double width)
+	private (List<FigureRun> First, List<FigureRun> After)? Split(in FontSpec font, List<FigureRun> word, double width)
 	{
 		var first = new List<FigureRun>();
 		var used = 0.0;
 		for (var i = 0; i < word.Count; i++)
 		{
 			var run = word[i];
-			var font = Font(kind, run);
+			var face = Face(font, run);
 			var end = 0;
 			while (end < run.Text.Length)
 			{
 				checkpoint.Check();
 				var next = end + (char.IsHighSurrogate(run.Text[end]) && end + 1 < run.Text.Length ? 2 : 1);
-				if ((end > 0 || i > 0) && used + measurer.Measure(run.Text.AsSpan(0, next), font).Width > width)
+				if ((end > 0 || i > 0) && used + measurer.Measure(run.Text.AsSpan(0, next), face).Width > width)
 				{
 					var rest = new List<FigureRun> { new(run.Text[end..], run.Code, run.Bold) };
 					for (var j = i + 1; j < word.Count; j++)
@@ -391,7 +411,7 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 			}
 
 			first.Add(run);
-			used += measurer.Measure(run.Text, font).Width;
+			used += measurer.Measure(run.Text, face).Width;
 		}
 
 		return null;

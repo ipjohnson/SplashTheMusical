@@ -85,6 +85,9 @@ internal ref struct SqlLexer
 	private bool _isCopy;
 	private bool _hasRows;
 
+	// Whether no line \. follows, which ends the rows of a COPY.
+	private bool _noEndOfRows;
+
 	// The end of a line that has no ']' after the last '[' read on it.
 	private int _noBracketBefore;
 
@@ -217,11 +220,12 @@ internal ref struct SqlLexer
 	private void SkipCopyRows()
 	{
 		var at = _cursor.Position;
-		while (true)
+		while (!_noEndOfRows)
 		{
 			var found = _source[at..].IndexOf("\n\\.");
 			if (found < 0)
 			{
+				_noEndOfRows = true;
 				return;
 			}
 

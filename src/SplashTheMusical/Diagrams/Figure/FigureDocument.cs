@@ -29,6 +29,12 @@ internal sealed class FigureDocument : MermaidDocument
 
 	public string? Subtitle { get; set; }
 
+	/// <summary>The title for a screen reader. A figure has no <c>accTitle</c> line, so it is the one the drawing shows.</summary>
+	internal override string? ReadTitle => AccessibilityTitle ?? FigureTexts.Plain(ShownTitle);
+
+	/// <summary>The description for a screen reader, which is the subtitle.</summary>
+	internal override string? ReadDescription => AccessibilityDescription ?? FigureTexts.Plain(Subtitle);
+
 	/// <summary>What the figure was made from, one for each <c>source:</c>.</summary>
 	public List<string> Sources { get; init; } = [];
 

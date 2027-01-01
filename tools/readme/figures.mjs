@@ -1,4 +1,4 @@
-// Writes the README's figures to docs/readme: each is the SVG that stm render draws of a source, set into an outer
+// Writes the README's figures to docs/readme and those of docs/figure.md to docs/figure: each is the SVG that stm render draws of a source, set into an outer
 // svg that paints the look's StmLook.Background behind it, as a host does. A README has no player, so the animated
 // figure's stylesheet, which plays its cycle once, is set to repeat.
 //
@@ -36,6 +36,9 @@ const figures = [
 	{ name: 'type-er', source: `${sources}er.mmd`, look: 'midnight' },
 	{ name: 'type-state', source: `${sources}state.mmd`, look: 'midnight' },
 	{ name: 'type-gitgraph', source: `${examples}walk-gitgraph.mmd`, look: 'midnight', still: true },
+	...['pull-request', 'online-order'].flatMap(name =>
+		['calm', 'midnight'].map(look => ({ name: `${name}-${look}`, source: `corpus/figure/${name}.figure`, look, folder: 'docs/figure/' })),
+	),
 ]
 
 const padding = 24
@@ -62,7 +65,7 @@ for (const figure of figures) {
 	const sized = ` x="${padding}" y="${padding}" width="${number(width)}" height="${number(height)}"`
 	const inner = svg.replace(/^<svg [^>]*/, tag => tag.replace(/ (width|height)="[^"]*"/g, '') + sized)
 	fs.writeFileSync(
-		`${out}${figure.name}.svg`,
+		`${figure.folder ? root + figure.folder : out}${figure.name}.svg`,
 		`<svg xmlns="http://www.w3.org/2000/svg" width="${fullWidth}" height="${fullHeight}" viewBox="0 0 ${fullWidth} ${fullHeight}">` +
 			`<rect width="${fullWidth}" height="${fullHeight}" rx="12" fill="${lookBackground(figure.look)}"/>${inner}</svg>\n`,
 	)

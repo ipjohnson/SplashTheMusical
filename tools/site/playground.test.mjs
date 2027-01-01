@@ -43,6 +43,8 @@ test('a source of a type of STM that starts with its keyword uses the STM previe
 	assert.equal(isStmSource('graphql\ntype Query { version: String }'), true)
 	assert.equal(isStmSource('---\ntitle: Shop\n---\n%% Notes\ngraphql\r\nscalar Day'), true)
 	assert.equal(isStmSource('avro\n"int"'), true)
+	assert.equal(isStmSource('sql\nCREATE TABLE a (id int);'), true)
+	assert.equal(isStmSource('sqlite\nCREATE TABLE a (id int);'), false)
 	assert.equal(isStmSource('jsonschema\n{}'), true)
 	assert.equal(isStmSource('graph LR\n  graphql --> b'), false)
 	assert.equal(isStmSource('graph\n  a --> b'), false)

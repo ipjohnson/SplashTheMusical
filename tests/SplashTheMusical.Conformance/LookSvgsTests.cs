@@ -70,7 +70,8 @@ public class LookSvgsTests
 			// which the base theme derives from the primary colour, not the colour itself. A kanban board lightens the colour
 			// scale for its columns and outlines its cards with nodeBorder, which the base theme takes from the primary border
 			// colour. A Wardley map paints with its wardley variables, and its labels take the primary text colour. A
-			// mockup's chip and img take the look's node fill, which it writes as rgb().
+			// mockup's chip and img take the look's node fill, which it writes as rgb(). A figure's plain card is not in the
+			// theme's node colour, and its path is in the line colour.
 			var colour = name.EndsWith("/mockup", StringComparison.Ordinal) ? LookCases.MockupPrimaryColor
 				: name.EndsWith("/treemap", StringComparison.Ordinal) || name.EndsWith("/radar", StringComparison.Ordinal)
 				|| name.EndsWith("/timeline", StringComparison.Ordinal)
@@ -81,7 +82,9 @@ public class LookSvgsTests
 						? TestLook.PrimaryBorderColor
 						: name.EndsWith("/wardley", StringComparison.Ordinal)
 							? Stylesheet.ResolveStyles("wardley", options).Config.ThemeVariables!["primaryTextColor"]!.String
-							: TestLook.PrimaryColor;
+							: name.EndsWith("/figure", StringComparison.Ordinal)
+								? TestLook.LineColor
+								: TestLook.PrimaryColor;
 			svg.Should().Contain(colour, $"{name} lacks the look's colour {colour}");
 		}
 	}

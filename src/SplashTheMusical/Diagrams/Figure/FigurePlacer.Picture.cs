@@ -362,7 +362,8 @@ internal sealed partial class FigurePlacer
 
 		foreach (var sentence in item.Sentences)
 		{
-			stub.Sentences.Add(new FigureStubSentence(sentence.Edge, new FigureLabel(sentence.Lines, anchor == FigureAnchor.End ? x + item.Width : x, top, anchor)));
+			var label = new FigureLabel(sentence.Lines, anchor == FigureAnchor.End ? x + item.Width : x + sentence.SignRoom, top, anchor);
+			stub.Sentences.Add(new FigureStubSentence(sentence.Edge, label, sentence.SignRoom > 0 ? FigureTones.SignBefore(label.Text, label.Box.X, top) : null));
 			top += sentence.Lines.Height;
 		}
 

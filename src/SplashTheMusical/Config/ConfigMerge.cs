@@ -238,7 +238,7 @@ internal static class ConfigMerge
 
 	/// <summary>
 	/// <c>getDiagramConfigKey</c> in <c>packages/mermaid/src/diagram-api/diagramConfigKeys.ts</c>: the config key of a
-	/// diagram type whose id is not its key.
+	/// diagram type whose id is not its key. STM's own type <c>sql</c> draws an ER diagram, so its key is that type's.
 	/// </summary>
 	public static string DiagramConfigKey(string diagramType) => diagramType switch
 	{
@@ -246,6 +246,7 @@ internal static class ConfigMerge
 		"classDiagram" => "class",
 		"stateDiagram" => "state",
 		"xychart" => "xyChart",
+		Diagrams.AddedTypes.Sql => "er",
 		"railroadAbnf" or "railroadEbnf" or "railroadPeg" => "railroad",
 		_ => diagramType,
 	};

@@ -1,6 +1,8 @@
 using SplashTheMusical.Diagrams.Avro;
 using SplashTheMusical.Diagrams.GraphQL;
+using SplashTheMusical.Diagrams.Sql;
 using SplashTheMusical.Tests.GraphQL;
+using SplashTheMusical.Tests.Sql;
 
 namespace SplashTheMusical.Tests.Avro;
 
@@ -11,12 +13,15 @@ public class SchemaModulesTests
 
 	private const string GraphQLMissing = "The module of the graphql diagram is missing. Add it to the modules of the Mermaid: SchemaModules.GraphQL in .NET, SchemaModules.graphQL in Dart, or the export graphQL of splash-the-musical/schema-modules in JavaScript.";
 
+	private const string SqlMissing = "The module of the sql diagram is missing. Add it to the modules of the Mermaid: SchemaModules.Sql in .NET, SchemaModules.sql in Dart, or the export sql of splash-the-musical/schema-modules in JavaScript.";
+
 	[VerifyTest]
 	public void AllHasEachModuleOnceAndTheCoreHasNone()
 	{
-		SchemaModules.All.Should().Equal([SchemaModules.Avro, SchemaModules.GraphQL]);
+		SchemaModules.All.Should().Equal([SchemaModules.Avro, SchemaModules.GraphQL, SchemaModules.Sql]);
 		ReferenceEquals(SchemaModules.Avro, SchemaModules.Avro).Should().BeTrue();
 		ReferenceEquals(SchemaModules.GraphQL, SchemaModules.GraphQL).Should().BeTrue();
+		ReferenceEquals(SchemaModules.Sql, SchemaModules.Sql).Should().BeTrue();
 		Mermaid.CoreModules.Select(m => m.DiagramType).Intersect(SchemaModules.All.Select(m => m.DiagramType)).Should().BeEmpty();
 	}
 
@@ -26,6 +31,7 @@ public class SchemaModulesTests
 	[Row("---\ntitle: Order\n---\navro\n\"string\"", 4, Missing)]
 	[Row("avro\n{\"type\": \"record\", \"name\": \"C4Context\", \"doc\": \"C4Container\", \"fields\": []}", 1, Missing)]
 	[Row("graphql\ntype C4Container { id: ID }", 1, GraphQLMissing)]
+	[Row("sql\nCREATE TABLE a (id int);", 1, SqlMissing)]
 	public void ASourceWithoutItsModuleNamesTheModuleToAdd(string source, int line, string message)
 	{
 		Mermaid.Default.TryParse(source, out var document, out var diagnostics).Should().BeFalse();
@@ -42,11 +48,14 @@ public class SchemaModulesTests
 
 		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(document)).Message.Should().Be(Missing);
 		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(GraphQLCorpus.Stm.Parse("graphql\nscalar Day"))).Message.Should().Be(GraphQLMissing);
+		Throws<NotSupportedException>(() => Mermaid.Default.RenderSvg(SqlCorpus.Stm.Parse("sql\nCREATE TABLE a (id int);"))).Message.Should().Be(SqlMissing);
 	}
 
 	[VerifyTest]
 	[Row("avrodite\n{}")]
 	[Row("avro-beta\n{}")]
+	[Row("sqlite\nCREATE TABLE a (id int);")]
+	[Row("CREATE TABLE a (id int);")]
 	[Row("type Query { id: ID }")]
 	[Row("{\"type\": \"record\", \"name\": \"Order\", \"fields\": []}")]
 	public void OnlyTheKeywordLineIsTheType(string source)
@@ -65,5 +74,8 @@ public class SchemaModulesTests
 		SchemaModules.GraphQL.Detect("graphql\r\nscalar Day").Should().BeTrue();
 		SchemaModules.GraphQL.Detect("graphql-beta").Should().BeFalse();
 		GraphQLCorpus.Stm.Parse("graphql\nscalar Day").Should().BeOfType<GraphQLDocument>();
+		SchemaModules.Sql.Detect("sql\r\nCREATE TABLE a (id int);").Should().BeTrue();
+		SchemaModules.Sql.Detect("sqlite").Should().BeFalse();
+		SqlCorpus.Stm.Parse("sql\nCREATE TABLE a (id int);").Should().BeOfType<SqlDocument>();
 	}
 }

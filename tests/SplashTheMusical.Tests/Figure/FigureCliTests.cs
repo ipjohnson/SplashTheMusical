@@ -97,7 +97,25 @@ public class FigureCliTests
 	{
 		Run(Bare, "parse", "a.figure").Should().Be((0, "4:3: warning NoSentence: The block 'ready' has no sentence. Say in one sentence what happens here.\n", ""));
 		Run(Good, "format", "a.figure").Should().Be((0, Mermaid.Default.Write(Mermaid.Default.Parse(Good)), ""));
-		Run(Good, "render", "a.figure").Should().Be((1, "", "stm: STM parses and writes the figure diagram but does not draw it yet.\n"));
+		Run(Good, "render", "a.figure").Should().Be((0, Mermaid.Default.RenderSvg(Good) + "\n", ""));
+	}
+
+	/// <summary>A text the layout leaves out is a warning of the render, which both commands print once, after the parse's.</summary>
+	[VerifyTest]
+	public void RenderAndCheckPrintATextThatIsNotDrawn()
+	{
+		var source = Bare + "right:\n  away: It is away.\n" + string.Concat(Enumerable.Range(1, 9).Select(i => $"  ready -> away: reason number {i} of nine<br>on two lines<br>or on three\n"));
+		const string Parsed = "a.figure:4:3: warning NoSentence: The block 'ready' has no sentence. Say in one sentence what happens here.\n";
+
+		var (checkCode, problems, checkErrors) = Run(source, "figure", "--check", "a.figure");
+		var (renderCode, svg, warnings) = Run(source, "render", "a.figure");
+
+		(checkCode, checkErrors, renderCode).Should().Be((0, "", 0));
+		svg.Should().StartWith("<svg ");
+		problems.Should().StartWith(Parsed);
+		problems.Should().Contain(" warning NoRoomForText: The text of 'ready -> away' is not drawn, because it has no place where it covers nothing: 'reason number ");
+		LineAssert.Equal(warnings.Split('\n'), [.. problems.Replace("a.figure:", "", StringComparison.Ordinal).Split('\n')]);
+		Run(source.Replace("ready -> away", "ready -> awy", StringComparison.Ordinal), "figure", "--check", "a.figure").Stdout.Should().NotContain("NoRoomForText", "a figure with an error is not drawn");
 	}
 
 	/// <summary>Runs the shared command with <paramref name="source"/> as the text of its last argument's file.</summary>

@@ -136,6 +136,26 @@ internal static class SourceTables
 			BlockStrings = ["\"\"\"", "\"\"\""],
 			WordsAreIds = true,
 		},
+		// SqlLexer, and the words SqlReader reads tables by with the common types and statements.
+		new(["sql"], SourceBody.Lines)
+		{
+			IgnoreCase = true,
+			Keywords =
+			[
+				"create", "table", "temporary", "temp", "if", "not", "exists", "alter", "add", "column", "only", "constraint",
+				"primary", "foreign", "key", "references", "unique", "index", "check", "default", "null", "on", "delete",
+				"update", "set", "cascade", "restrict", "no", "action", "comment", "is", "as", "like", "inherits", "partition",
+				"of", "by", "collate", "generated", "always", "identity", "auto_increment", "autoincrement", "engine", "with",
+				"using", "insert", "into", "values", "select", "from", "where", "and", "or", "drop", "view", "trigger",
+				"function", "procedure", "schema", "database", "begin", "end", "commit", "go", "true", "false",
+			],
+			Operators = ["<=", ">=", "<>", "!=", "::", "||", "=", "<", ">", "+", "-", "*", "/"],
+			Punctuation = "()[],;.",
+			Quotes = "\"'`",
+			LineComments = ["--"],
+			BlockComments = ["/*", "*/"],
+			WordsAreIds = true,
+		},
 		new(["flowchart", "graph", "swimlane-beta"], SourceBody.Flowchart) { Keywords = FlowchartKeywords, WordsAreIds = true },
 		new(["mockup"], SourceBody.Mockup) { Keywords = MockupBodyKeys },
 		// The keyword lines of JsonSchemaDocument, AvroDocument and DataReader. TOML is not read as YAML is, so it has no table.

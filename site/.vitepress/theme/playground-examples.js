@@ -22,6 +22,7 @@ export const examples = [
 	example('AsyncAPI', 'asyncapi'),
 	example('JSON Schema', 'json-schema'),
 	example('GraphQL', 'graphql'),
+	example('SQL', 'sql'),
 ]
 
 // One row per preset of docs/animation.md, each with the viewer's question and an example per diagram type.

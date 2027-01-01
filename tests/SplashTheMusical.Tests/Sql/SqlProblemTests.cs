@@ -13,30 +13,30 @@ public class SqlProblemTests
 
 	/// <summary>A table that cannot be read is one warning at its line, and the tables around it stay.</summary>
 	[VerifyTest]
-	[Row("CREATE TABLE b (id = int);", "4:1: warning: The table 'b' is not read: expected the type of the column 'id' at line 4, column 20, not '='.")]
-	[Row("CREATE TABLE b (\n  id int,\n  5 int\n);", "4:1: warning: The table 'b' is not read: expected a column or a constraint at line 6, column 3, not '5'.")]
-	[Row("CREATE TABLE b (id int;", "4:1: warning: The table 'b' is not read: expected ',' or ')' at line 4, column 23, not ';'.")]
-	[Row("CREATE TABLE b (id int\nGO", "4:1: warning: The table 'b' is not read: expected ',' or ')' at line 5, column 1, not 'GO'.")]
-	[Row("CREATE TABLE b (id int, x numeric(10", "4:1: warning: The table 'b' is not read: expected ')' at line 5, column 1, not 'CREATE'.")]
-	[Row("CREATE TABLE b (id int 5);", "4:1: warning: The table 'b' is not read: expected the type of the column 'id' at line 4, column 24, not '5'.")]
-	[Row("CREATE TABLE b (id int CHECK (id > 0);", "4:1: warning: The table 'b' is not read: expected ',' or ')' at line 4, column 38, not ';'.")]
-	[Row("CREATE TABLE b id int;", "4:1: warning: The table 'b' is not read: expected '(' and the columns of the table at line 4, column 16, not 'id'.")]
-	[Row("CREATE TABLE b;", "4:1: warning: The table 'b' is not read: expected '(' and the columns of the table at line 4, column 15, not ';'.")]
-	[Row("CREATE TABLE (id int);", "4:1: warning: This CREATE TABLE is not read: expected the name of the table at line 4, column 14, not '('.")]
-	[Row("CREATE TABLE s.(id int);", "4:1: warning: This CREATE TABLE is not read: expected the name of the table at line 4, column 16, not '('.")]
-	[Row("CREATE TABLE b (id int, PRIMARY KEY);", "4:1: warning: The table 'b' is not read: expected '(' and the columns of the key at line 4, column 36, not ')'.")]
-	[Row("CREATE TABLE b (id int, PRIMARY KEY (id);", "4:1: warning: The table 'b' is not read: expected ',' or ')' at line 4, column 41, not ';'.")]
-	[Row("CREATE TABLE b (id int, FOREIGN KEY);", "4:1: warning: The table 'b' is not read: expected '(' and the columns of the foreign key at line 4, column 36, not ')'.")]
-	[Row("CREATE TABLE b (id int, FOREIGN KEY (id) a (id));", "4:1: warning: The table 'b' is not read: expected 'REFERENCES' at line 4, column 42, not 'a'.")]
-	[Row("CREATE TABLE b (id int REFERENCES (id));", "4:1: warning: The table 'b' is not read: expected the table the foreign key references at line 4, column 35, not '('.")]
-	[Row("CREATE TABLE b (id int, CONSTRAINT 5 UNIQUE (id));", "4:1: warning: The table 'b' is not read: expected the name of the constraint at line 4, column 36, not '5'.")]
-	[Row("CREATE TABLE b (id int) INHERITS (a;", "4:1: warning: The table 'b' is not read: expected ',' or ')' at line 4, column 36, not ';'.")]
-	[Row("CREATE TABLE b PARTITION a;", "4:1: warning: The table 'b' is not read: expected 'OF' and the table this is a partition of at line 4, column 26, not 'a'.")]
-	[Row("CREATE TABLE b (\n  id int DEFAULT 'x,\n  y int\n);", "4:1: warning: The table 'b' is not read: the string at line 5, column 18 has no ' at its end.")]
-	[Row("CREATE TABLE b (\n  `id int\n);", "4:1: warning: The table 'b' is not read: the name at line 5, column 3 has no ` at its end.")]
-	[Row("ALTER TABLE a ADD CONSTRAINT p PRIMARY KEY;", "4:1: warning: What this ALTER TABLE adds to 'a' is not read: expected '(' and the columns of the key at line 4, column 43, not ';'.")]
+	[Row("CREATE TABLE b (id = int);", "4:1: warning: The table 'b' is not read: expected the type of the column 'id' at column 20, not '='.")]
+	[Row("CREATE TABLE b (\n  id int,\n  5 int\n);", "4:1: warning: The table 'b' is not read: expected a column or a constraint at column 3 of the statement's line 3, not '5'.")]
+	[Row("CREATE TABLE b (id int;", "4:1: warning: The table 'b' is not read: expected ',' or ')' at column 23, not ';'.")]
+	[Row("CREATE TABLE b (id int\nGO", "4:1: warning: The table 'b' is not read: expected ',' or ')' at column 1 of the statement's line 2, not 'GO'.")]
+	[Row("CREATE TABLE b (id int, x numeric(10", "4:1: warning: The table 'b' is not read: expected ')' at column 1 of the statement's line 2, not 'CREATE'.")]
+	[Row("CREATE TABLE b (id int 5);", "4:1: warning: The table 'b' is not read: expected the type of the column 'id' at column 24, not '5'.")]
+	[Row("CREATE TABLE b (id int CHECK (id > 0);", "4:1: warning: The table 'b' is not read: expected ',' or ')' at column 38, not ';'.")]
+	[Row("CREATE TABLE b id int;", "4:1: warning: The table 'b' is not read: expected '(' and the columns of the table at column 16, not 'id'.")]
+	[Row("CREATE TABLE b;", "4:1: warning: The table 'b' is not read: expected '(' and the columns of the table at column 15, not ';'.")]
+	[Row("CREATE TABLE (id int);", "4:1: warning: This CREATE TABLE is not read: expected the name of the table at column 14, not '('.")]
+	[Row("CREATE TABLE s.(id int);", "4:1: warning: This CREATE TABLE is not read: expected the name of the table at column 16, not '('.")]
+	[Row("CREATE TABLE b (id int, PRIMARY KEY);", "4:1: warning: The table 'b' is not read: expected '(' and the columns of the key at column 36, not ')'.")]
+	[Row("CREATE TABLE b (id int, PRIMARY KEY (id);", "4:1: warning: The table 'b' is not read: expected ',' or ')' at column 41, not ';'.")]
+	[Row("CREATE TABLE b (id int, FOREIGN KEY);", "4:1: warning: The table 'b' is not read: expected '(' and the columns of the foreign key at column 36, not ')'.")]
+	[Row("CREATE TABLE b (id int, FOREIGN KEY (id) a (id));", "4:1: warning: The table 'b' is not read: expected 'REFERENCES' at column 42, not 'a'.")]
+	[Row("CREATE TABLE b (id int REFERENCES (id));", "4:1: warning: The table 'b' is not read: expected the table the foreign key references at column 35, not '('.")]
+	[Row("CREATE TABLE b (id int, CONSTRAINT 5 UNIQUE (id));", "4:1: warning: The table 'b' is not read: expected the name of the constraint at column 36, not '5'.")]
+	[Row("CREATE TABLE b (id int) INHERITS (a;", "4:1: warning: The table 'b' is not read: expected ',' or ')' at column 36, not ';'.")]
+	[Row("CREATE TABLE b PARTITION a;", "4:1: warning: The table 'b' is not read: expected 'OF' and the table this is a partition of at column 26, not 'a'.")]
+	[Row("CREATE TABLE b (\n  id int DEFAULT 'x,\n  y int\n);", "4:1: warning: The table 'b' is not read: the string at column 18 of the statement's line 2 has no ' at its end.")]
+	[Row("CREATE TABLE b (\n  `id int\n);", "4:1: warning: The table 'b' is not read: the name at column 3 of the statement's line 2 has no ` at its end.")]
+	[Row("ALTER TABLE a ADD CONSTRAINT p PRIMARY KEY;", "4:1: warning: What this ALTER TABLE adds to 'a' is not read: expected '(' and the columns of the key at column 43, not ';'.")]
 	[Row("ALTER TABLE b ADD x int;", "4:1: warning: The file creates no table 'b' before this line, so what this ALTER TABLE adds to it is missing.")]
-	[Row("CREATE TABLE A (id int);", "4:1: warning: The file creates the table 'A' at line 2 too, and only that one is read.")]
+	[Row("CREATE TABLE A (id int);", "4:1: warning: The file creates the table 'A' before this line too, and only the first is read.")]
 	[Row("SELECT 'x;", "4:8: warning: The string has no ' at its end.")]
 	public void AWrongStatementIsOneWarningAndTheOtherTablesStay(string text, string warning)
 	{
@@ -57,7 +57,7 @@ public class SqlProblemTests
 	{
 		var tables = SqlText.Tables(
 			"CREATE TABLE b (id = 1);\nALTER TABLE b ADD x int;\nCREATE TABLE c LIKE b;\nCREATE UNIQUE INDEX i ON b (id);\nCREATE TABLE a (x int REFERENCES b);",
-			"2:1: warning: The table 'b' is not read: expected the type of the column 'id' at line 2, column 20, not '='.");
+			"2:1: warning: The table 'b' is not read: expected the type of the column 'id' at column 20, not '='.");
 
 		tables.Select(t => t.Name.Name).Should().Equal(["c", "a"]);
 		Single(tables[1].ForeignKeys).Target.Should().BeNull();
@@ -68,7 +68,7 @@ public class SqlProblemTests
 	[Row("/* b", "3:1: warning: The comment has no */ at its end.")]
 	[Row("SELECT $b$ b", "3:8: warning: The string has no $b$ at its end.")]
 	[Row("CREATE PROCEDURE p() BEGIN SELECT 1;", "3:1: warning: The body of this routine has a BEGIN without its END, so the rest of the file is not read.")]
-	[Row("CREATE TABLE b (id int, /* x", "3:1: warning: The table 'b' is not read: the comment at line 3, column 25 has no */ at its end.")]
+	[Row("CREATE TABLE b (id int, /* x", "3:1: warning: The table 'b' is not read: the comment at column 25 has no */ at its end.")]
 	public void WhatHasNoEndKeepsTheTablesBeforeIt(string text, string warning) =>
 		Single(SqlText.Tables($"CREATE TABLE a (id int);\n{text}\nCREATE TABLE z (id int);", warning)).Name.Name.Should().Be("a");
 
@@ -76,16 +76,32 @@ public class SqlProblemTests
 	[Row("", "2:1")]
 	[Row("\n-- nothing\nSELECT 1;", "4:1")]
 	[Row("CREATE TABLE sqlite_sequence(name,seq);", "2:1")]
-	public void AFileWithoutATableIsAWarning(string text, string place) =>
-		SqlText.Tables(text, $"{place}: warning: The file has no CREATE TABLE statement, so it has no table to draw.").Should().BeEmpty();
+	public void AFileWithoutATableIsAnError(string text, string place)
+	{
+		SqlText.Read("sql\n" + text, out var problems).Should().BeNull();
+
+		problems.Should().Equal([$"{place}: error: The file has no CREATE TABLE statement, so there is no table to draw."]);
+	}
+
+	[VerifyTest]
+	public void AFileWhoseTablesAreNotReadIsAnErrorAfterTheirWarnings()
+	{
+		SqlText.Read("sql\n\nCREATE TABLE a (5);\nCREATE TABLE b;", out var problems).Should().BeNull();
+
+		problems.Should().Equal([
+			"3:1: warning: The table 'a' is not read: expected a column or a constraint at column 17, not '5'.",
+			"4:1: warning: The table 'b' is not read: expected '(' and the columns of the table at column 15, not ';'.",
+			"3:1: error: No table of the file could be read, so there is no table to draw.",
+		]);
+	}
 
 	[VerifyTest]
 	[Row("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb…")]
 	[Row("'b\n c'", "'b…")]
 	public void ALongTokenIsCutInAProblem(string token, string cut) =>
 		SqlText.Tables(
-			$"CREATE TABLE a {token};",
-			$"2:1: warning: The table 'a' is not read: expected '(' and the columns of the table at line 2, column 16, not '{cut}'.").Should().BeEmpty();
+			$"CREATE TABLE a {token};\nCREATE TABLE z (id int);",
+			$"2:1: warning: The table 'a' is not read: expected '(' and the columns of the table at column 16, not '{cut}'.").Should().HaveCount(1);
 
 	[VerifyTest]
 	public void ASourceOverALimitIsRefused()
@@ -130,12 +146,13 @@ public class SqlProblemTests
 	public void ASourceOfOneRepeatedPartIsReadWithinTheDeadline(string part)
 	{
 		var limits = ResourceLimits.Default with { MaxLineLength = int.MaxValue, MaxLines = int.MaxValue };
-		var source = "sql\n" + string.Concat(Enumerable.Repeat(part, (limits.MaxInputLength - 4) / part.Length));
+		const string Start = "sql\nCREATE TABLE z (id int);\n";
+		var source = Start + string.Concat(Enumerable.Repeat(part, (limits.MaxInputLength - Start.Length) / part.Length));
 
 		NotNull(SqlText.Read(source, out _, limits));
 	}
 
-	/// <summary>A dump cut at any place, or with one character taken out or put in, still gives a document and only warnings.</summary>
+	/// <summary>A dump cut at any place, or with one character taken out or put in, still gives a document and only warnings, or an error when no table is left.</summary>
 	[VerifyTest]
 	[Row("library.sql")]
 	[Row("shop.sql")]
@@ -151,8 +168,7 @@ public class SqlProblemTests
 			foreach (var damaged in (string[])[source[..at], source.Remove(at, 1), source.Insert(at, "'"), source.Insert(at, "("), source.Insert(at, ";"), source.Insert(at, "$$")])
 			{
 				var document = SqlText.Read(damaged, out var problems);
-				NotNull(document);
-				problems.Where(p => p.Contains(": error: ", StringComparison.Ordinal)).Should().BeEmpty();
+				problems.Where(p => p.Contains(": error: ", StringComparison.Ordinal)).Should().HaveCount(document is null ? 1 : 0);
 			}
 		}
 	}

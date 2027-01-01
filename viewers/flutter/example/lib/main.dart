@@ -46,7 +46,8 @@ final class Sample {
     for (final path in cases) {
       final file = path.substring(path.lastIndexOf('/') + 1);
       final extension = file.substring(file.lastIndexOf('.') + 1);
-      final named = extension == 'mmd' || extension == 'mockup' ? file.substring(0, file.lastIndexOf('.')) : file;
+      final sourceOnly = const {'mmd', 'mockup', 'figure'}.contains(extension);
+      final named = sourceOnly ? file.substring(0, file.lastIndexOf('.')) : file;
       final parts = named.split('__');
       samples.add(Sample(parts.last, parts.first, await bundle.loadString(path)));
     }
