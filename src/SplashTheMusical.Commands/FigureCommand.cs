@@ -1,8 +1,9 @@
 using SplashTheMusical.Diagrams.Figure;
+using SplashTheMusical.Diagrams.Flowchart;
 
 namespace SplashTheMusical.Commands;
 
-/// <summary><c>stm figure</c>: the figure language on one page, and the problems of a figure file.</summary>
+/// <summary><c>stm figure</c>: the figure language on one page, the problems of a figure file, and the figure a flowchart converts to.</summary>
 internal static class FigureCommand
 {
 	/// <returns>0 on success, 1 when the file is refused or has an error, and 2 on a usage error.</returns>
@@ -15,9 +16,9 @@ internal static class FigureCommand
 		for (var i = 1; i < args.Count && error is null; i++)
 		{
 			var arg = args[i];
-			if (arg is "--reference" or "--check")
+			if (arg is "--reference" or "--check" or "--from-flowchart")
 			{
-				error = mode is null ? null : "figure takes one of --reference and --check";
+				error = mode is null ? null : "figure takes one of --reference, --check and --from-flowchart";
 				mode = arg;
 			}
 			else if (arg == "--json")
@@ -36,9 +37,9 @@ internal static class FigureCommand
 			}
 		}
 
-		error ??= mode is null ? "figure needs --reference or --check"
+		error ??= mode is null ? "figure needs --reference, --check or --from-flowchart"
 			: mode == "--reference" && input is not null ? "figure --reference takes no input"
-			: mode == "--reference" && json ? "--json applies only to figure --check"
+			: mode != "--check" && json ? "--json applies only to figure --check"
 			: null;
 		if (error is not null)
 		{
@@ -51,33 +52,27 @@ internal static class FigureCommand
 			return 0;
 		}
 
-		return Check(input, json, host);
-	}
-
-	/// <summary>Prints the problems of the parse. No figure is drawn yet, so a render has none to add.</summary>
-	private static int Check(string? input, bool json, IStmHost host)
-	{
 		var fromStdin = input is null or "-";
 		var source = fromStdin ? host.ReadStdin() : host.ReadText(input!);
 		var name = fromStdin ? "<stdin>" : input!;
+		return mode == "--check" ? Check(source, name, json, host) : Convert(source, name, host);
+	}
+
+	/// <summary>Prints the problems of the parse. No figure is drawn yet, so a render has none to add.</summary>
+	private static int Check(string source, string name, bool json, IStmHost host)
+	{
 		var problems = new List<MermaidDiagnostic>();
-		var mermaid = new Mermaid(modules: SchemaModules.All, icons: host.Icons);
-		if (!mermaid.TryParse(source, out var document, out var diagnostics))
+		if (Parse(source, host, problems) is not { } document)
 		{
-			CheckOutput.LimitCoded(mermaid, source, diagnostics, problems);
 			for (var i = 0; i < problems.Count; i++)
 			{
 				problems[i] = KeywordNamed(problems[i]);
 			}
 		}
-		else if (document!.DiagramType != FigureDocument.Type)
+		else if (document.DiagramType != FigureDocument.Type)
 		{
 			host.WriteStderr($"stm: {name} is the diagram type '{document.DiagramType}' and not a figure. A figure's first line after its front matter is 'figure' and its title.\n");
 			return 1;
-		}
-		else
-		{
-			problems.AddRange(diagnostics);
 		}
 
 		if (json)
@@ -92,8 +87,64 @@ internal static class FigureCommand
 			}
 		}
 
-		return problems.Exists(static problem => problem.Severity == DiagnosticSeverity.Error) ? 1 : 0;
+		return HasError(problems) ? 1 : 0;
 	}
+
+	/// <summary>
+	/// Writes the figure the flowchart <paramref name="source"/> converts to on stdout, and two lists on stderr: what of
+	/// the flowchart is not kept, under <paramref name="name"/>, and the problems <c>--check</c> gives the figure, under
+	/// <c>&lt;stdout></c> with their place in it.
+	/// </summary>
+	/// <returns>0, or 1 when the source is no flowchart, holds no node or converts to a figure with an error.</returns>
+	private static int Convert(string source, string name, IStmHost host)
+	{
+		var problems = new List<MermaidDiagnostic>();
+		var document = Parse(source, host, problems);
+		if (document is not null and not FlowchartDocument)
+		{
+			host.WriteStderr($"stm: {name} is the diagram type '{document.DiagramType}' and not a flowchart. A flowchart's first line after its front matter is 'flowchart' and a direction.\n");
+			return 1;
+		}
+
+		var figure = document is FlowchartDocument flowchart ? FigureFromFlowchart.Convert(flowchart, problems) : null;
+		WriteProblems(name, problems, host);
+		if (figure is null)
+		{
+			return 1;
+		}
+
+		var text = new Mermaid().Write(figure);
+		host.WriteStdout(text);
+		var left = new List<MermaidDiagnostic>();
+		_ = Parse(text, host, left);
+		WriteProblems("<stdout>", left, host);
+		return HasError(left) ? 1 : 0;
+	}
+
+	/// <summary>The document of <paramref name="source"/>, or <c>null</c> when it does not parse. Each problem is added to <paramref name="problems"/>.</summary>
+	private static MermaidDocument? Parse(string source, IStmHost host, List<MermaidDiagnostic> problems)
+	{
+		var mermaid = new Mermaid(modules: SchemaModules.All, icons: host.Icons);
+		if (!mermaid.TryParse(source, out var document, out var diagnostics))
+		{
+			CheckOutput.LimitCoded(mermaid, source, diagnostics, problems);
+			return null;
+		}
+
+		problems.AddRange(diagnostics);
+		return document;
+	}
+
+	private static void WriteProblems(string name, List<MermaidDiagnostic> problems, IStmHost host)
+	{
+		foreach (var problem in problems)
+		{
+			host.WriteStderr(CheckOutput.ProblemLine(name, problem) + "\n");
+		}
+	}
+
+	private static bool HasError(List<MermaidDiagnostic> problems) =>
+		problems.Exists(static problem => problem.Severity == DiagnosticSeverity.Error);
 
 	/// <summary>The problem of a source with no keyword says to write one, and every other problem stays as it is.</summary>
 	private static MermaidDiagnostic KeywordNamed(MermaidDiagnostic problem) =>

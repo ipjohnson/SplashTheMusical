@@ -31,6 +31,7 @@ public static class StmCommand
 		       stm mockup --from-schema [input] [--focus trail] [--width px]
 		       stm figure --reference
 		       stm figure --check [input] [--json]
+		       stm figure --from-flowchart [input]
 		       stm version
 
 		render  parses the diagram and writes its SVG, or its PNG
@@ -59,6 +60,9 @@ public static class StmCommand
 		figure  --reference prints the language of a .figure file on one page, for an agent's instructions
 		        --check prints each problem of a .figure file as a compiler does, and exits with 1 on an error.
 		        --json prints the problems as a JSON array instead
+		        --from-flowchart converts a Mermaid flowchart into a .figure source on stdout for an author to
+		        finish. It prints on stderr what it does not keep, and then the problems --check gives the figure,
+		        such as each block with no sentence. It exits with 1 when the input is no flowchart
 		version prints the STM version and the mermaid.js version it was verified against
 
 		input is a .mmd, .mockup or .figure file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document or a JSON

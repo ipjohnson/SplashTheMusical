@@ -303,7 +303,7 @@ run "$cli_folder" mockup-from-body -- mockup --from-schema "$spec" --focus '/ord
 run "$cli_folder" mockup-from-spec -- mockup --from-schema "$spec"
 run "$cli_folder" mockup-from-schema-stop -- mockup --from-schema "$spec" --focus '/orders > PUT'
 # A figure with a warning, and a source with no keyword.
-figure="$repo/docs/figure/online-order.figure"
+figure="$repo/corpus/figure/online-order.figure"
 printf '%s\n' 'figure A' path: '  one: First.' '  two' > "$cli_folder/bare.figure"
 printf '%s\n' path: '  one: First.' > "$cli_folder/no-keyword.figure"
 run "$cli_folder" figure-reference -- figure --reference
@@ -313,6 +313,9 @@ run "$cli_folder" figure-check -- figure --check "$figure"
 run "$cli_folder" figure-check-warning -- figure --check "$cli_folder/bare.figure"
 run "$cli_folder" figure-check-json -- figure --check --json "$cli_folder/no-keyword.figure"
 run "$cli_folder" figure-not-figure -- figure --check "$sample"
+printf '%s\n' 'flowchart LR' '  a["Build: The compiler runs."] -->|failed| b[Mend]:::runner --> a' '  a --> c[Deploy]' > "$cli_folder/build.mmd"
+run "$cli_folder" figure-from-flowchart -- figure --from-flowchart "$cli_folder/build.mmd"
+run "$cli_folder" figure-from-figure -- figure --from-flowchart "$figure"
 run "$cli_folder" figure-parse -- parse "$figure"
 run "$cli_folder" figure-format -- format "$figure"
 run "$cli_folder" figure-render -- render "$figure"

@@ -144,7 +144,7 @@ const drawStm = latestOnly(async request => {
 			stm.busy = false
 			resolve()
 		}
-		worker.postMessage({ id: ++requests, source: request.source, theme: request.theme, look: request.look, svgId: 'stm-playground' })
+		worker.postMessage({ id: ++requests, source: request.source, theme: request.theme, look: request.look, part: request.part, svgId: 'stm-playground' })
 	})
 })
 
@@ -184,9 +184,15 @@ const drawMermaid = latestOnly(async request => {
 })
 
 function draw() {
-	const request = { source: source.value, theme: theme.value, look: look.value }
+	const request = { source: source.value, theme: theme.value, look: look.value, part: '' }
 	drawStm(request)
 	if (!stmOnly.value) drawMermaid(request)
+}
+
+// Draws the level that a part of STM's drawing opens. The part is one of the level on the page, so a click while another
+// level is being drawn does nothing.
+function openLevel(part) {
+	if (!stm.busy) drawStm({ source: source.value, theme: theme.value, look: look.value, part })
 }
 
 // The page's address holds the source, so a link to it opens the same diagram.
@@ -236,6 +242,8 @@ watch([theme, look], () => {
 })
 
 function pick(item) {
+	// The same source is not drawn again, so a level that was opened goes back up to the top.
+	if (item.source === source.value) openLevel('stm-playground-crumb-0')
 	example.value = item.file
 	source.value = item.source
 }
@@ -352,7 +360,7 @@ onBeforeUnmount(() => {
 			<div>
 				<h1><span>Playground</span></h1>
 				<p>
-					Compare Mermaid diagrams in STM and mermaid.js, or draw a mockup or an AsyncAPI document in STM.
+					Compare Mermaid diagrams in STM and mermaid.js, or draw a mockup or a schema document in STM.
 					Nothing you type leaves your browser.
 				</p>
 			</div>
@@ -471,7 +479,7 @@ onBeforeUnmount(() => {
 						<p v-else-if="nothingDrawn" class="pg-empty">
 							STM parses <code>{{ stm.result.type }}</code> sources and does not draw them yet.
 						</p>
-						<PlaygroundSvg v-else-if="stm.result" :svg="stm.result.svg" @drawn="stmSvg = $event" />
+						<PlaygroundSvg v-else-if="stm.result" :svg="stm.result.svg" :parts="stm.result.parts" @drawn="stmSvg = $event" @open="openLevel" />
 					</div>
 					<AnimationBar :svg="stmSvg" />
 				</section>

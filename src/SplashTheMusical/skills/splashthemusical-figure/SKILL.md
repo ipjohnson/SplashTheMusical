@@ -75,6 +75,10 @@ Three pairs are easy to mix up:
 6. **Read it once against the subject.** Every fact is there, and no line says more than the subject does. The check
    cannot see a wrong sentence.
 
+**When there is a flowchart already** and the table says `figure`, start from it. `stm figure --from-flowchart flow.mmd`
+prints a figure with the flowchart's longest chain as its path. On stderr it says what it did not keep and which blocks
+have no sentence. Write those sentences, give each mark its words, and check that the path is the usual way.
+
 Put the figure in a `figure` fence, or in a `mermaid` fence where the host draws STM's types there. The first line
 inside the fence is `figure` and the title.
 

@@ -5,10 +5,11 @@ arrangement a figure can have, the rules of its drawing, what an agent is given 
 ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it), in
-`src/SplashTheMusical/Diagrams/Figure`. It draws none yet, so a render fails and says so. `stm figure --reference`
-prints the language and `stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`. The skill
-`splashthemusical-figure` says when to write a figure and how. The other arrangements and `stm figure --from-flowchart`
-are not built.
+`src/SplashTheMusical/Diagrams/Figure`, and `FigureBuilder` there builds one in code. It [lays one out](#the-layout),
+with its lines, and draws none yet, so a render fails and says so. `stm figure --reference` prints the language and
+`stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there
+[converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says when to write a figure and how.
+[corpus/figure](../corpus/figure/README.md) holds the figures that tests read. The other arrangements are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -157,7 +158,7 @@ is not the owner's.
 
 ## An example
 
-This is [figure/pull-request.figure](figure/pull-request.figure).
+This is [corpus/figure/pull-request.figure](../corpus/figure/pull-request.figure).
 
 ```text
 figure Life cycle of a pull request
@@ -769,7 +770,7 @@ suggested.
   `Unreached` for a side block no edge touches, a point no edge leaves or an outcome no answer leads to, and
   `UnusedWords` for a role, a kind, a mark or words of `point:` that the figure does not use. Three lines are 120
   characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source has no
-  error.
+  error. `NoRoomForText` is a warning of the layout: an edge whose text covers something wherever it stands.
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
@@ -815,17 +816,55 @@ Whether an agent then writes a figure is measured, not assumed. [The trial](#the
 ## From a flowchart
 
 An agent writes a Mermaid flowchart by habit. `stm figure --from-flowchart flow.mmd` converts one into a figure it
-can finish, as `stm mockup --from-html` converts a prototype.
+can finish, as `stm mockup --from-html` converts a prototype. `FigureFromFlowchart` in
+`src/SplashTheMusical/Diagrams/Figure` does it. The figure goes to stdout, and it always parses.
 
-- The longest chain of the graph becomes `path:`, and an edge's text becomes the `>` line of its hop.
-- A label of a name, a colon and a sentence becomes a block's name and its sentence.
-- A `classDef` class becomes a `role` with the tone `plain`, because its colour says nothing a tone can be read from. A
-  class named `fail` or `error`, or one of the looks' `idle`, `active`, `done` and `blocked`, gets the tone that fits
-  its name.
+**A node becomes a block:**
+
+- A label of a name, a colon and a sentence becomes a block's name and its sentence. So does a label whose first line
+  is the name and whose other lines are three words or more. One word after a colon, as in `Step 1: Build`, stays in the
+  name.
+- Two nodes with one label get two names, `Deploy` and `Deploy 2`, and a warning.
+- A node that no edge leaves gets the role `end`. One that a failure leads to gets it only beside a role, because `end`
+  alone has the tone `good`.
+- A decision stays a block, and its answers stay the texts of its edges. A point has no place for the answer that goes
+  on along the path, so the agent decides which decisions are points.
 - A node that stands for "any state", with edges to ends alone, becomes `any`.
-- A dotted edge becomes an ordinary one, and an edge into a node of the class `fail` or `error` becomes `fail`.
-- A node off the path goes under `right:` when a failure leads to it, and under `left:` otherwise.
-- Every block the conversion gives no sentence gets `NoSentence`, which tells the agent what to add.
+
+**A class becomes a role where its name is one, and a mark otherwise.** A colour says nothing a tone can be read from,
+so only the name counts:
+
+| The class | It becomes |
+|---|---|
+| A tone's name, such as `active` or `muted` | A role with that tone |
+| `done`, `success` | A role with the tone `good` |
+| `idle` | A role with the tone `muted` |
+| `error`, `failed`, `failure`, `blocked` | A role with the tone `fail` |
+| `wait`, `waiting` | The role `wait` |
+| Any other, such as `runner` | A mark whose words are its name, with the warning to write what it says |
+
+**The longest chain from a start to an end becomes `path:`**, and an edge's text becomes the `>` line of its hop.
+
+- A chain with no failure wins over a longer one that has one, because the path is the usual way.
+- A block that only a failure leaves is an end of such a chain, as a last step that is tried again or rolled back.
+- A loop is cut at the edge that leads back. When every chain with no failure runs into a loop, the path ends at the
+  block that leads back.
+- A flowchart's direction is not kept. A path runs down.
+
+**An edge is a `fail`** when it leads to a node of the class `fail`, `failed`, `failure` or `error`, when its text says so,
+as `tests failed` does and `no errors` does not, or when the name of the node it leads to does, as `Build failed`. Every
+other edge is an ordinary one, a dotted one too.
+
+**A node off the path** goes under `right:` when a failure leads to it, through other nodes too, or when `any` does. Every
+other one goes under `left:`.
+
+**What a figure has no place for is a warning on stderr:** the styles, a link, a tooltip, an image, the config and the
+animation. A subgraph is one too. Its title goes into a note with the names of what it holds, and an edge to or from it
+goes to its first or from its last block. The title, the accessibility text and the annotations of the whole flowchart
+are kept as the frame's words.
+
+**The check's problems come after them**, under the name `<stdout>` with their line in the figure. Every block the
+conversion gives no sentence gets `NoSentence`, which tells the agent what to add. An end gets none, as in every figure.
 
 ## The layout
 
@@ -836,26 +875,55 @@ DeathRattleDazzle is not used for it. It has no way to name a path and hold it s
 order stage, only edges with no label join, and a stub or a panel is no part of a graph.
 [death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md) says what it draws.
 
-**Where the blocks stand:**
+**Where the blocks stand** is built. `FigurePlacer` in `src/SplashTheMusical/Diagrams/Figure` measures the blocks and
+gives every place as a `FigurePlaces`:
 
-- The path is one column of blocks of one width with a fixed step between them. A point is a diamond on its hop.
-- A side block wants the height of the path block it is joined to. An edge that comes from the path pulls ten times as
-  hard as one that only leads back. A block joined to no path block takes the wish of the block it is joined to.
+- The path is one column of blocks of one width with a fixed gap between them. A hop is longer only when its texts need
+  it. A point is a diamond on its hop, and its name stands at the side where no edge of the point leaves.
+- A side block wants the height of the path block or the point it is joined to. An edge that comes from the path pulls
+  ten times as hard as one that only leads back.
+- A block with several edges wants the height in the middle of them by their pull, and the first of two that are equal.
+  That is always the height of one block it is joined to, and never one between two. So an edge far back moves no block
+  away from the one beside it, and neither does a state that is added to the path.
+- A block joined to no path block takes the wish of the block it is joined to: the furthest along of those that lead to
+  it, or else the nearest of those it leads to.
 - The blocks of a side are sorted by their wish and packed with a least gap. Their tops are the ones nearest to the
-  wishes that never cross, which is an isotonic regression with those weights.
-- Blocks that no edge places, such as an end reached from `any`, go to the foot of their column with their sentence and
-  their stub. Short ones stand side by side.
+  wishes that never cross, which is an isotonic regression with those weights. None stands over the path's start.
+- An edge from `any` or from more than three sources is a stub and pulls nothing. Its sentence and its dashed line stand
+  above its target. One into the path has its sentence in the column, at its target's height.
+- Blocks that no edge places, such as an end reached from `any`, go to the foot of their column, where the last ends
+  with the path. Two short ones stand side by side.
+- A block holds its notes under its rows, so a note needs no numbered mark.
+- The row above the path holds as many blocks as fit the picture's width, and four at least. The others go on in a
+  second line. Its notes stand beside it when there is room, and under it when there is none.
+- `direction: right` turns all of this: the left side stands above the path and the right side below it. All blocks have
+  one width, the headings stand before the path, and a stub stands at the side of its block that is away from the path.
 
-**Where the lines run:**
+**Where the lines run** is built too. `FigureRouter` in the same folder adds the lines and the texts of the edges to the
+`FigurePlaces`, which nothing draws yet:
 
 - Two ends whose heights overlap are joined with one straight line. Other ends are spread along their side of the
-  block, ordered by where they lead.
-- Lines run in lanes between the path and a column. A join has one lane. Two lanes whose spans do not overlap share a
-  place.
-- A line between two blocks of one column runs outside it, or straight when they are neighbours.
-- A label stands at the start of its edge, where it covers no block, line or other label. The room between the path and
-  a column is as wide as its lanes and labels need.
-- The notes go in the room under the shorter side column, and under the picture when there is none.
+  block, ordered by where they lead, and two of them change places when fewer lines cross then. A block or a point with
+  more lines than it has room for is made longer.
+- Lines run in lanes between the path and a column, in the order in which the fewest lines cross. A join has one lane.
+  Two lanes whose spans do not overlap share a place.
+- A line between blocks of one column runs outside it, or straight between two neighbours when its text has room there.
+- A line between a block at the left and one at the right crosses the path in a hop, where no text and no point is in
+  its way. With no such hop it runs around the path's end.
+- A line of a block of the row leaves it at its bottom and runs under the row. Such a row stays in one line, and its
+  notes stand beside it or over it.
+- No line runs along another one. Where two cross, the one along the path has a gap, and the path has none.
+- A text stands at the start of its edge, where it covers no block, line or other text. The text of a line that several
+  sources join stands at the line's end. The text of a chain such as `a -> b -> c` stands at both of its lines.
+- A text that finds no place gets one: the channel gets wider, or there is more room before or after the path, or a
+  straight line gets a lane. When that fails too the text is left out, and the render gives the warning `NoRoomForText`,
+  which names the edge.
+
+`FigureLayoutCheck` in `tests/SplashTheMusical.Tests/Figure` reads a finished `FigurePlaces`. It fails on a text over
+another text, a line through a block or a text, two lines that run along each other or cross with no gap, and a part off
+the canvas. Every case of corpus/figure is held to it, and so will be the cases of the other arrangements.
+
+**Not built:** the notes go in the room under the shorter side column, and under the picture when there is none.
 
 **For questions over outcomes** the spike drew one figure with no overlap. A row for each answer, a column for each
 outcome, and columns as wide as their widest text. The columns' order is the one whose lines cross the fewest columns.
@@ -908,8 +976,8 @@ A language made from one figure may be that figure's template. So each arrangeme
 built.
 
 1. **A small life cycle.** [An example](#an-example) is its source, and the picture there is its reference.
-2. **A large life cycle**, [figure/online-order.figure](figure/online-order.figure), with 20 states and no picture. It
-   has what the small one lacks:
+2. **A large life cycle**, [corpus/figure/online-order.figure](../corpus/figure/online-order.figure), with 20 states and no
+   picture. It has what the small one lacks:
 
    | What | Where in the source |
    |---|---|

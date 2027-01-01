@@ -10,16 +10,21 @@ return 0;
 [SupportedOSPlatform("browser")]
 public static partial class Playground
 {
+	// Every type a host adds from SchemaModules. No other page of the site loads this assembly.
 	private static readonly Mermaid Stm = new(modules: SchemaModules.All);
 
+	private static readonly PlaygroundLevel Level = new();
+
 	/// <summary>
-	/// Draws a source. The result is the status <c>ok</c> or <c>error</c>, the diagram type, the milliseconds of the
-	/// parse and of the render, the SVG, and then one <c>severity:line:column:message</c> entry per diagnostic.
+	/// Draws a source. <paramref name="part"/> is the id of the part of the last drawing that a reader clicked, whose level
+	/// is drawn, or empty to draw the level on the page again. The result is the status <c>ok</c> or <c>error</c>, the
+	/// diagram type, the milliseconds of the parse and of the render, the SVG, <see cref="PlaygroundLevel.Parts"/>, and
+	/// then one <c>severity:line:column:message</c> entry per diagnostic.
 	/// </summary>
 	[JSExport]
-	public static string[] Render(string source, string theme, string look, string svgId)
+	public static string[] Render(string source, string theme, string look, string svgId, string part)
 	{
-		var result = new List<string> { "ok", "", "0", "0", "" };
+		var result = new List<string> { "ok", "", "0", "0", "", "" };
 		var watch = Stopwatch.StartNew();
 		try
 		{
@@ -28,10 +33,13 @@ public static partial class Playground
 			result[2] = Milliseconds(watch);
 
 			var warnings = new List<MermaidDiagnostic>();
-			var options = Options(theme, look, svgId, warnings);
+			var options = Level.Options(source, part, Options(theme, look, svgId, warnings));
 			watch.Restart();
-			result[4] = Stm.RenderSvg(document, options);
+			var rendered = Stm.Render(document, options);
+			result[4] = rendered.Svg;
 			result[3] = Milliseconds(watch);
+			Level.Drawn(Stm, document, options, rendered.IsAnimated);
+			result[5] = Level.Parts;
 			result.AddRange(warnings.Select(Entry));
 		}
 		catch (MermaidParseException e)

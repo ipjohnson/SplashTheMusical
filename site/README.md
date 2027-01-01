@@ -90,9 +90,9 @@ each language against the packages when `.artifacts/transpiled` holds them.
 
 ## Playground
 
-`playground.md` compares Mermaid diagrams in STM and mermaid.js, and draws a source of STM's own types, such
-as a mockup, an OpenAPI spec or a `.proto` file, in STM alone. `isStmSource` of `theme/playground-source.js` knows them.
-`Program.cs` adds the modules of `SchemaModules.All` to STM's. STM runs in the browser:
+`playground.md` compares Mermaid diagrams in STM and mermaid.js, and draws a source of a type of STM's own, such as a
+mockup, an AsyncAPI document, a GraphQL schema or a `.proto` file, in STM alone. `isStmSource` of
+`theme/playground-source.js` knows those types by their keyword or first key. STM runs in the browser:
 `wasm/SplashTheMusical.Playground.csproj` is a `browser-wasm` project that exports `Playground.Render` to JavaScript,
 and `scripts/playground.mjs` publishes it and copies its `_framework` folder to `public/playground`, which git ignores.
 `mise run site-build` and the site workflow run the script before each build, and `mise run site-dev` runs it when the
@@ -101,6 +101,15 @@ folder is missing. The project needs no workload.
 `public/playground/worker.js` loads STM in a worker, so a long render does not block the page, and the page stops a
 render that takes over 10 seconds and starts the worker again. The publish script versions the worker and its .NET
 loader together, and VitePress embeds that worker's URL in `Playground.vue`.
+
+The page's `Mermaid`, `Playground.Stm` of `wasm/Program.cs`, has every module of `SchemaModules.All`, so a type added
+there draws in the playground with no more code than its keyword in `isStmSource`. No other page loads that assembly.
+
+A click or Enter on a row, a crumb, a filter or an arrow of a diagram drawn one level at a time opens that level.
+`Playground.Render` takes the id of the part, and `wasm/PlaygroundLevel.cs` gives the move with `DrillState` of
+`src/SplashTheMusical.Viewer`, as the viewers do. The result's `parts` are the ids that open a level, which
+`PlaygroundSvg.vue` makes buttons. An animation has none, because its steps move through the levels.
+`PlaygroundLevelTests` in `tests/SplashTheMusical.Tests/Site` tests the moves.
 
 The examples are the files of `theme/examples`, which `theme/playground-examples.js` imports as raw text and names in
 order. Its `examples` are the row of buttons above the editor, and its `presets` are the rows under it that

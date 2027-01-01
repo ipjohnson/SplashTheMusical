@@ -5,7 +5,7 @@ using SplashTheMusical.Tests.Upstream;
 
 namespace SplashTheMusical.Tests.Figure;
 
-/// <summary>What <see cref="FigureReader"/> keeps of a figure, and the two figures of <c>docs/figure</c>.</summary>
+/// <summary>What <see cref="FigureReader"/> keeps of a figure. <see cref="FigureCorpusTests"/> holds the figures of <c>corpus/figure</c>.</summary>
 public class FigureReaderTests
 {
 	private const string Key = """
@@ -21,20 +21,9 @@ public class FigureReaderTests
 		""";
 
 	[VerifyTest]
-	[Row("online-order")]
-	[Row("pull-request")]
-	public void EachFigureOfTheDocsParsesWithoutAProblemAndRoundTrips(string name)
-	{
-		var (document, problems) = Parse(Docs($"figure/{name}.figure"));
-
-		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
-		Generation.RoundTripPropertyTests.AssertRoundTrips(NotNull(document));
-	}
-
-	[VerifyTest]
 	public void TheLargeFigureKeepsWhatItsSourceSaid()
 	{
-		var document = NotNull(Parse(Docs("figure/online-order.figure")).Document);
+		var document = NotNull(Parse(FigureCorpusTests.Source("online-order")).Document);
 
 		document.FigureTitle.Should().Be("Life cycle of an online order");
 		document.Subtitle.Should().Be("A shop that sends parcels with one carrier and takes goods back for 30 days.");
@@ -110,7 +99,7 @@ public class FigureReaderTests
 
 		built.Should().Be(2);
 		fences.Should().HaveCount(7);
-		fences[0].Should().Be(Docs("figure/pull-request.figure"), "docs/figure/pull-request.figure is the example of docs/figure.md");
+		fences[0].Should().Be(FigureCorpusTests.Source("pull-request"), "corpus/figure/pull-request.figure is the example of docs/figure.md");
 	}
 
 	[VerifyTest]
@@ -262,7 +251,7 @@ public class FigureReaderTests
 	private static string Docs(string path) =>
 		File.ReadAllText(Path.Combine(UpstreamFixture.Repository(), "docs", path)).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-	private static string Text(FigureEdge edge)
+	internal static string Text(FigureEdge edge)
 	{
 		var kind = edge.Kind is null ? "" : edge.Kind + " ";
 		var text = edge.Text is null ? "" : ": " + edge.Text;

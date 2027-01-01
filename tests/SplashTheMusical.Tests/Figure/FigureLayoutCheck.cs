@@ -1,0 +1,234 @@
+using SplashTheMusical.Diagrams.Figure;
+
+namespace SplashTheMusical.Tests.Figure;
+
+/// <summary>
+/// What is wrong with a figure's finished layout, for every arrangement: a text over another text, a line through a block
+/// or a text, two lines that run along each other or meet with no gap, and a part off the canvas. Each problem names both
+/// parts.
+/// </summary>
+internal static class FigureLayoutCheck
+{
+	private const double Slack = 0.01;
+
+	/// <summary>The least distance between two lines that run side by side.</summary>
+	private const double LeastApart = 1 - Slack;
+
+	public static List<string> Problems(FigurePlaces places)
+	{
+		var problems = new List<string>();
+		var (blocks, texts, lines) = (Blocks(places), Texts(places), Lines(places));
+		void OnCanvas(string name, FigureBox box)
+		{
+			if (box.X < -Slack || box.Y < -Slack || box.Right > places.Width + Slack || box.Bottom > places.Height + Slack)
+			{
+				problems.Add($"{name} is off the canvas");
+			}
+		}
+
+		for (var i = 0; i < blocks.Count; i++)
+		{
+			OnCanvas(blocks[i].Name, blocks[i].Box);
+			for (var j = i + 1; j < blocks.Count; j++)
+			{
+				if (Overlap(blocks[i].Box, blocks[j].Box))
+				{
+					problems.Add($"{blocks[i].Name} covers {blocks[j].Name}");
+				}
+			}
+		}
+
+		for (var i = 0; i < texts.Count; i++)
+		{
+			OnCanvas(texts[i].Name, texts[i].Box);
+			for (var j = i + 1; j < texts.Count; j++)
+			{
+				if (Overlap(texts[i].Box, texts[j].Box))
+				{
+					problems.Add($"{texts[i].Name} covers {texts[j].Name}");
+				}
+			}
+
+			foreach (var block in blocks)
+			{
+				if (Overlap(texts[i].Box, block.Box))
+				{
+					problems.Add($"{texts[i].Name} covers {block.Name}");
+				}
+			}
+
+			foreach (var line in lines)
+			{
+				if (Overlap(texts[i].Box, line.Box))
+				{
+					problems.Add($"{texts[i].Name} covers {line.Name}");
+				}
+			}
+		}
+
+		for (var i = 0; i < lines.Count; i++)
+		{
+			var line = lines[i];
+			OnCanvas(line.Name, line.Box);
+			if (line.Box.Width > 0 && line.Box.Height > 0)
+			{
+				problems.Add($"{line.Name} is neither level nor upright");
+			}
+
+			foreach (var block in blocks)
+			{
+				if (line.Point != block.Name && Enters(line.Box, block))
+				{
+					problems.Add($"{line.Name} runs through {block.Name}");
+				}
+			}
+
+			for (var j = i + 1; j < lines.Count; j++)
+			{
+				var other = lines[j];
+				if (other.Net == line.Net)
+				{
+					continue;
+				}
+
+				var (isLevel, otherIsLevel) = (line.Box.Height == 0, other.Box.Height == 0);
+				if (isLevel != otherIsLevel)
+				{
+					if (Overlap(line.Box, other.Box, -LeastApart))
+					{
+						problems.Add($"{line.Name} crosses {other.Name} with no gap between them");
+					}
+				}
+				else if (isLevel ? Math.Abs(line.Box.Y - other.Box.Y) < LeastApart && Overlap(line.Box.X, line.Box.Right, other.Box.X, other.Box.Right)
+					: Math.Abs(line.Box.X - other.Box.X) < LeastApart && Overlap(line.Box.Y, line.Box.Bottom, other.Box.Y, other.Box.Bottom))
+				{
+					problems.Add($"{line.Name} runs along {other.Name}");
+				}
+			}
+		}
+
+		return problems;
+	}
+
+	private static List<(string Name, FigureBox Box, bool IsPoint, double Radius)> Blocks(FigurePlaces places)
+	{
+		var blocks = new List<(string, FigureBox, bool, double)>();
+		foreach (var block in places.Row.Concat(places.Path).Concat(places.Left).Concat(places.Right))
+		{
+			blocks.Add(($"the block '{block.Card.Block.Display}'", block.Box, false, block.Card.Radius));
+		}
+
+		foreach (var hop in places.Hops)
+		{
+			if (hop.Diamond is { } diamond)
+			{
+				blocks.Add(($"the point '({hop.Hop.Point})'", diamond, true, 0));
+			}
+		}
+
+		return blocks;
+	}
+
+	/// <summary>Every text that no block holds, with the room around the text of an edge.</summary>
+	private static List<(string Name, FigureBox Box)> Texts(FigurePlaces places)
+	{
+		var texts = new List<(string, FigureBox)>();
+		void Add(FigureLabel? label, FigureBox? room = null)
+		{
+			if (label is not null)
+			{
+				texts.Add(($"the text '{Text(label.Text)}'", room ?? label.Box));
+			}
+		}
+
+		places.Labels.ForEach(label => Add(label));
+		foreach (var hop in places.Hops)
+		{
+			Add(hop.Event);
+			Add(hop.Name);
+		}
+
+		places.Stubs.ForEach(stub => stub.Sentences.ForEach(sentence => Add(sentence.Label)));
+		places.Routes.ForEach(route => route.Chips.ForEach(chip => Add(chip.Label, chip.Box)));
+		return texts;
+	}
+
+	/// <summary>
+	/// Every straight part of every line as it is drawn, without its gaps, with the number of its net. A hop has the name of
+	/// the point on it, which it runs through.
+	/// </summary>
+	private static List<(string Name, FigureBox Box, int Net, string? Point)> Lines(FigurePlaces places)
+	{
+		var lines = new List<(string, FigureBox, int, string?)>();
+		var net = 0;
+		void Add(string name, List<FigurePoint> points, string? point = null)
+		{
+			for (var i = 1; i < points.Count; i++)
+			{
+				var (from, to) = (points[i - 1], points[i]);
+				lines.Add((name, new FigureBox(Math.Min(from.X, to.X), Math.Min(from.Y, to.Y), Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y)), net, point));
+			}
+		}
+
+		for (var i = 0; i < places.Hops.Count; i++)
+		{
+			net++;
+			var hop = places.Hops[i];
+			Add($"the hop after '{places.Path[i].Card.Block.Display}'", [new(hop.X1, hop.Y1), new(hop.X2, hop.Y2)], $"the point '({hop.Hop.Point})'");
+		}
+
+		foreach (var line in places.RowLines)
+		{
+			net++;
+			line.Pieces().ForEach(piece => Add("a line of the row", piece));
+		}
+
+		foreach (var stub in places.Stubs)
+		{
+			net++;
+			Add("the line of a stub", [new(stub.X, stub.Y1), new(stub.X, stub.Y2)]);
+		}
+
+		foreach (var route in places.Routes)
+		{
+			net++;
+			var name = $"the line of '{Name(route.Edge)}'";
+			foreach (var line in route.Lines)
+			{
+				line.Pieces().ForEach(piece => Add(name, piece));
+			}
+		}
+
+		return lines;
+	}
+
+	private static string Name(FigureEdge edge)
+	{
+		static string Ends(IEnumerable<FigureEnd> ends) => string.Join(", ", ends.Select(end => end.Kind == FigureEndKind.Any ? "any" : string.Join(" + ", end.Names)));
+		return edge is FigureJoin join
+			? $"{Ends(join.Members.Select(member => member.End))} -> {Ends(join.Leaving.Select(leaving => leaving.End).Prepend(join.Target!))}"
+			: string.Join(" -> ", ((FigureChain)edge).Stops.Select(stop => Ends(stop.Ends)));
+	}
+
+	/// <summary>Whether a line enters a block, which has rounded corners, or the diamond of a point. A line ends at the outline.</summary>
+	private static bool Enters(FigureBox line, (string Name, FigureBox Box, bool IsPoint, double Radius) block)
+	{
+		var (box, radius) = (block.Box, block.Radius);
+		if (block.IsPoint)
+		{
+			var (x, y) = (Math.Clamp(box.MiddleX, line.X, line.Right), Math.Clamp(box.MiddleY, line.Y, line.Bottom));
+			return Math.Abs(x - box.MiddleX) + Math.Abs(y - box.MiddleY) < (box.Width / 2) - Slack;
+		}
+
+		var right = Math.Max(0, Math.Max(box.X + radius - line.Right, line.X - box.Right + radius));
+		var down = Math.Max(0, Math.Max(box.Y + radius - line.Bottom, line.Y - box.Bottom + radius));
+		return Math.Sqrt((right * right) + (down * down)) < radius - Slack;
+	}
+
+	private static bool Overlap(FigureBox a, FigureBox b, double slack = Slack) =>
+		a.X < b.Right - slack && b.X < a.Right - slack && a.Y < b.Bottom - slack && b.Y < a.Bottom - slack;
+
+	private static bool Overlap(double low, double high, double otherLow, double otherHigh) => low < otherHigh - Slack && otherLow < high - Slack;
+
+	internal static string Text(FigureLines text) => string.Join(' ', text.Lines.Select(line => string.Concat(line.Runs.Select(run => run.Text))));
+}
