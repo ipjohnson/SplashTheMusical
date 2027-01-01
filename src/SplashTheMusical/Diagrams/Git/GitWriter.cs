@@ -11,14 +11,14 @@ namespace SplashTheMusical.Diagrams.Git;
 /// spaces. A commit writes its options in the order <c>id:</c>, <c>msg:</c>, <c>tag:</c>, <c>type:</c>, a merge
 /// <c>id:</c>, <c>tag:</c>, <c>type:</c>, and a cherry-pick <c>id:</c>, <c>parent:</c>, <c>tag:</c>. A branch name is
 /// written as it is when it lexes as one <c>REFERENCE</c>, and as a <c>STRING</c> otherwise. Every other text is a
-/// <c>STRING</c>, as <see cref="PieWriter.WriteLabel"/> writes a pie label.
+/// <c>STRING</c>, as <see cref="PieWriter.WriteLabel"/> writes a pie label. The annotations of a statement stand above it.
 /// </summary>
 /// <remarks>
 /// A value that no text reads back as itself is refused: a title or an accessibility text that the value converter
 /// changes, that has a <c>%%</c>, which starts a comment, or that mermaid.js rewrites before the lexer reads it, an
 /// <c>accDescr</c> block with a <c>}</c>, text with the placeholders of <c>encodeEntities</c>, and an order that is
 /// negative, -0 or not whole, which <c>INT</c> does not read. So are statements the db refuses, as
-/// <see cref="GitDb"/> names them.
+/// <see cref="GitDb"/> names them, and an annotation that reads back as another one or above another statement.
 /// </remarks>
 internal static class GitWriter
 {
@@ -30,6 +30,19 @@ internal static class GitWriter
 		ArgumentNullException.ThrowIfNull(output);
 		Check(document);
 		var body = new StringBuilder();
+		var annotated = Append(document, body);
+		var written = body.ToString();
+		if (written.Contains("ﬂ°", StringComparison.Ordinal) || written.Contains("¶ß", StringComparison.Ordinal) || !(annotated ? ReadsBack(written) : PieWriter.Survives(written)))
+		{
+			throw new ArgumentException($"The text {written} cannot be written so that it reads back as itself.", nameof(document));
+		}
+
+		output.Append(written);
+	}
+
+	/// <summary>Appends the text and returns whether a statement has an annotation.</summary>
+	private static bool Append(GitDocument document, StringBuilder body)
+	{
 		body.Append(document.Direction switch
 		{
 			null => "gitGraph\n",
@@ -62,20 +75,37 @@ internal static class GitWriter
 		}
 
 		PreambleWriter.WriteAccessibility(body, document, Indent);
+		var annotated = false;
 		foreach (var statement in document.Statements)
 		{
+			if (statement.Annotations.Count > 0)
+			{
+				annotated = true;
+				AnnotationWriter.Write(body, statement.Annotations, Indent);
+			}
+
 			body.Append(Indent);
 			WriteStatement(body, statement);
 			body.Append('\n');
 		}
 
-		var written = body.ToString();
-		if (written.Contains("ﬂ°", StringComparison.Ordinal) || written.Contains("¶ß", StringComparison.Ordinal) || !PieWriter.Survives(written))
+		return annotated;
+	}
+
+	/// <summary>
+	/// Whether <paramref name="text"/> reads as a git graph whose text it is. <see cref="PieWriter.Survives"/> cannot hold
+	/// text with annotations, because mermaid.js takes comments out before the lexer reads it.
+	/// </summary>
+	private static bool ReadsBack(string text)
+	{
+		if (GitParser.Parse(text, new DiagramParseContext("gitGraph", 0, ResourceLimits.Unlimited, [])) is not { } document)
 		{
-			throw new ArgumentException($"The text {written} cannot be written so that it reads back as itself.", nameof(document));
+			return false;
 		}
 
-		output.Append(written);
+		var read = new StringBuilder(text.Length);
+		_ = Append(document, read);
+		return read.ToString() == text;
 	}
 
 	private static void WriteStatement(StringBuilder output, GitStatement statement)

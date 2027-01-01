@@ -33,6 +33,20 @@ public class GitAllocationTests
 		parse.Should().Be(model);
 	}
 
+	[VerifyTest]
+	public void CommentsThatAreNoAnnotationsAllocateNothing()
+	{
+		const string Commented = "%% a comment\n" + Source + "  %% @2 is no word\n  %% mail ada@example.org\n  %%\n";
+		var context = new DiagramParseContext("gitGraph", 0, ResourceLimits.Default, []);
+		var commented = new DiagramParseContext("gitGraph", Commented.IndexOf("gitGraph", StringComparison.Ordinal), ResourceLimits.Default, []);
+
+		var without = Allocations.Measure(() => Sink = GitParser.Parse(Source, context));
+		var with = Allocations.Measure(() => Sink = GitParser.Parse(Commented, commented));
+
+		commented.Diagnostics.Should().BeEmpty();
+		with.Should().Be(without);
+	}
+
 	/// <summary>The document <see cref="Source"/> parses to, built with the strings and lists the parser makes.</summary>
 	private static GitDocument Model()
 	{
