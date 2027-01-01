@@ -28,6 +28,8 @@ public static class StmCommand
 		       stm mockup --check [input] [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --components [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --from-html [input] [--width px]
+		       stm figure --reference
+		       stm figure --check [input] [--json]
 		       stm version
 
 		render  parses the diagram and writes its SVG, or its PNG
@@ -48,14 +50,17 @@ public static class StmCommand
 		        --from-html converts a one-file HTML prototype into a .mockup source on stdout, with --width as its
 		        canvas's width, 800 when left out. It prints each tag, attribute, rule, selector or declaration it
 		        drops on stderr as a warning, and exits with 1 when the HTML holds no element
+		figure  --reference prints the language of a .figure file on one page, for an agent's instructions
+		        --check prints each problem of a .figure file as a compiler does, and exits with 1 on an error.
+		        --json prints the problems as a JSON array instead
 		version prints the STM version and the mermaid.js version it was verified against
 
-		input is a .mmd file, a .mockup file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document or a JSON
-		Schema in a .yaml, .yml or .json file, or stdin when it is missing or -. Output goes to stdout unless -o names a
-		file. A JSON Schema is a file whose $schema is an address of json-schema.org, or one with no $schema that ends in
-		.schema.json or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn
-		one level at a time, unless its first line is already json, yaml, toml or jsonschema. format writes it back
-		without the line stm gave it.
+		input is a .mmd file, a .mockup file, a .figure file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document
+		or a JSON Schema in a .yaml, .yml or .json file, or stdin when it is missing or -. Output goes to stdout unless -o
+		names a file. A JSON Schema is a file whose $schema is an address of json-schema.org, or one with no $schema that ends
+		in .schema.json or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn
+		one level at a time, unless its first line is already json, yaml, toml or jsonschema. format writes it back without
+		the line stm gave it.
 		--look names a look: stm, the default, mermaid, which draws as mermaid.js does, calm, calm-dark, paper,
 		paper-dark, soft, soft-dark, lift, studio, midnight or neon. It wins over a %% @look comment of the diagram.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
@@ -120,7 +125,7 @@ public static class StmCommand
 			return 0;
 		}
 
-		if (command is not ("render" or "parse" or "format" or "animate" or "mockup"))
+		if (command is not ("render" or "parse" or "format" or "animate" or "mockup" or "figure"))
 		{
 			return UsageError(host, $"unknown command '{command}'");
 		}
@@ -135,6 +140,11 @@ public static class StmCommand
 			if (command == "mockup")
 			{
 				return MockupCommand.Run(args, host);
+			}
+
+			if (command == "figure")
+			{
+				return FigureCommand.Run(args, host);
 			}
 
 			var error = new string?[1];

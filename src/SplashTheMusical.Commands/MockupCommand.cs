@@ -13,12 +13,6 @@ namespace SplashTheMusical.Commands;
 /// </summary>
 internal static class MockupCommand
 {
-	/// <summary>The code of a problem the core gives without one, such as one of the front matter.</summary>
-	private const string NoCode = "Source";
-
-	/// <summary>The code of a source past one of its <see cref="ResourceLimits"/>, as an animation's problem has it.</summary>
-	private const string LimitExceeded = "LimitExceeded";
-
 	/// <returns>0 on success, 1 when the file is refused or has an error, and 2 on a usage error.</returns>
 	public static int Run(IReadOnlyList<string> args, IStmHost host)
 	{
@@ -69,13 +63,13 @@ internal static class MockupCommand
 
 		if (options.Json)
 		{
-			host.WriteStdout(ProblemsJson(problems, options.Files) + "\n");
+			host.WriteStdout(CheckOutput.ProblemsJson(problems, options.Files) + "\n");
 		}
 		else
 		{
 			foreach (var problem in problems)
 			{
-				host.WriteStdout(ProblemLine(problem.File is { } file ? options.Files.PathOf(file) : name, problem) + "\n");
+				host.WriteStdout(CheckOutput.ProblemLine(problem.File is { } file ? options.Files.PathOf(file) : name, problem) + "\n");
 			}
 		}
 
@@ -105,14 +99,14 @@ internal static class MockupCommand
 		}
 		catch (MermaidResourceLimitException e)
 		{
-			diagnostics.Add(e.Diagnostics[0] with { Code = LimitExceeded });
+			diagnostics.Add(e.Diagnostics[0] with { Code = CheckOutput.LimitExceeded });
 			mockup = null;
 		}
 
 		var failed = mockup is null;
 		foreach (var diagnostic in diagnostics)
 		{
-			host.WriteStderr(ProblemLine(name, diagnostic) + "\n");
+			host.WriteStderr(CheckOutput.ProblemLine(name, diagnostic) + "\n");
 			failed |= diagnostic.Severity == DiagnosticSeverity.Error;
 		}
 
@@ -147,82 +141,17 @@ internal static class MockupCommand
 			}
 			else
 			{
-				LimitCoded(mermaid, source, diagnostics, problems);
+				CheckOutput.LimitCoded(mermaid, source, diagnostics, problems);
 			}
 		}
 		catch (MermaidResourceLimitException e)
 		{
-			problems.Add(e.Diagnostics[0] with { Code = LimitExceeded });
+			problems.Add(e.Diagnostics[0] with { Code = CheckOutput.LimitExceeded });
 		}
 		catch (MermaidParseException e)
 		{
 			problems.AddRange(e.Diagnostics);
 		}
-	}
-
-	/// <summary>
-	/// Adds the diagnostics of a parse that failed to <paramref name="problems"/>, with the one of a resource limit given
-	/// the code <see cref="LimitExceeded"/>. <see cref="Mermaid.TryParse"/> keeps the limit's exception to itself, so the
-	/// source is parsed again to find it.
-	/// </summary>
-	private static void LimitCoded(Mermaid mermaid, string source, IReadOnlyList<MermaidDiagnostic> diagnostics, List<MermaidDiagnostic> problems)
-	{
-		MermaidDiagnostic? limit = null;
-		try
-		{
-			mermaid.Parse(source);
-		}
-		catch (MermaidResourceLimitException e)
-		{
-			limit = e.Diagnostics[0];
-		}
-		catch (MermaidParseException)
-		{
-		}
-
-		foreach (var diagnostic in diagnostics)
-		{
-			problems.Add(diagnostic == limit ? diagnostic with { Code = LimitExceeded } : diagnostic);
-		}
-	}
-
-	/// <summary>A problem as a compiler prints it, such as <c>plans.mockup:5:5: error UnknownTag: 'detials' is not a tag. ...</c>.</summary>
-	private static string ProblemLine(string name, MermaidDiagnostic problem)
-	{
-		var place = problem.Line > 0 ? $"{name}:{problem.Line}:{problem.Column}" : name;
-		return $"{place}: {SeverityName(problem.Severity)} {problem.Code ?? NoCode}: {problem.Message}";
-	}
-
-	/// <summary>
-	/// The problems as a JSON array of objects with their code, severity, message, line and column, and the path of the
-	/// file of a problem in a preset or a library.
-	/// </summary>
-	private static string ProblemsJson(List<MermaidDiagnostic> problems, MockupFileOptions files)
-	{
-		var buffer = new ArrayBufferWriter<byte>(4096);
-		using (var json = new Utf8JsonWriter(buffer, AnimateCommand.JsonOptions))
-		{
-			json.WriteStartArray();
-			foreach (var problem in problems)
-			{
-				json.WriteStartObject();
-				json.WriteString("code", problem.Code ?? NoCode);
-				json.WriteString("severity", SeverityName(problem.Severity));
-				json.WriteString("message", problem.Message);
-				json.WriteNumber("line", problem.Line);
-				json.WriteNumber("column", problem.Column);
-				if (problem.File is { } file)
-				{
-					json.WriteString("file", files.PathOf(file));
-				}
-
-				json.WriteEndObject();
-			}
-
-			json.WriteEndArray();
-		}
-
-		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
 	/// <summary>
@@ -336,13 +265,6 @@ internal static class MockupCommand
 
 		return false;
 	}
-
-	private static string SeverityName(DiagnosticSeverity severity) => severity switch
-	{
-		DiagnosticSeverity.Error => "error",
-		DiagnosticSeverity.Warning => "warning",
-		_ => "info",
-	};
 
 	/// <summary>
 	/// The options of mockup: one of <c>--reference</c>, <c>--check</c>, <c>--components</c> and <c>--from-html</c>, an

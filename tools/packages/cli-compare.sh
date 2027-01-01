@@ -260,6 +260,20 @@ run "$cli_folder" mockup-option -- mockup --check --plain
 run "$cli_folder" mockup-no-file -- mockup --check "$cli_folder/missing.mockup"
 run "$cli_folder" mockup-stdin "$stated" -- mockup --check
 run "$cli_folder" mockup-not-mockup -- mockup --check "$sample"
+# A figure with a warning, and a source with no keyword.
+figure="$repo/docs/figure/online-order.figure"
+printf '%s\n' 'figure A' path: '  one: First.' '  two' > "$cli_folder/bare.figure"
+printf '%s\n' path: '  one: First.' > "$cli_folder/no-keyword.figure"
+run "$cli_folder" figure-reference -- figure --reference
+run "$cli_folder" figure-none -- figure
+run "$cli_folder" figure-two-modes -- figure --reference --check
+run "$cli_folder" figure-check -- figure --check "$figure"
+run "$cli_folder" figure-check-warning -- figure --check "$cli_folder/bare.figure"
+run "$cli_folder" figure-check-json -- figure --check --json "$cli_folder/no-keyword.figure"
+run "$cli_folder" figure-not-figure -- figure --check "$sample"
+run "$cli_folder" figure-parse -- parse "$figure"
+run "$cli_folder" figure-format -- format "$figure"
+run "$cli_folder" figure-render -- render "$figure"
 # A library, a source that uses it and a library with a problem, for a registry's file options.
 printf '%s\n' mockup components: '  Chip:' '    props:' '      text:' '      tone: info' '    body:' '      - .chip:' \
 	'          - slot: lead' '          - span: $text' > "$cli_folder/app.mockup"
