@@ -235,18 +235,12 @@ internal sealed class PlacedMarkup
 			case MarkupMistake.ElementPrefix:
 				return Prefix(at + 1);
 			case MarkupMistake.AttributePrefix:
-				return Prefix(NameOfAttribute(at, other));
+				return Prefix(at);
 			case MarkupMistake.RepeatedAttribute:
-				{
-					var name = NameOfAttribute(at, other);
-					return ($"The element has the attribute {Quoted(name, NameLength(name))} twice.", Place(name, NameLength(name)));
-				}
+				return ($"The element has the attribute {Quoted(at, NameLength(at))} twice.", Place(at, NameLength(at)));
 
 			default:
-				{
-					var name = NameOfAttribute(at, other);
-					return ($"XML does not allow this namespace for {Quoted(name, NameLength(name))}.", Place(name, NameLength(name)));
-				}
+				return ($"XML does not allow this namespace for {Quoted(at, NameLength(at))}.", Place(at, NameLength(at)));
 		}
 	}
 
@@ -351,6 +345,7 @@ internal sealed class PlacedMarkup
 		/// <summary>The mistake at <see cref="At"/>, or <c>null</c> for a character that XML does not allow.</summary>
 		public MarkupMistake? Mistake { get; private set; }
 
+		/// <summary>The offset of the mistake, which for an attribute's is the one of its name.</summary>
 		public int At { get; private set; }
 
 		public int Other { get; private set; }
@@ -385,7 +380,9 @@ internal sealed class PlacedMarkup
 		protected override SvgMarkup.MarkupException Wrong(MarkupMistake mistake, int at, int other = 0, string? expected = null)
 		{
 			Mistake = mistake;
-			At = at;
+			At = mistake is MarkupMistake.AttributePrefix or MarkupMistake.RepeatedAttribute or MarkupMistake.NamespaceDeclaration
+				? markup.NameOfAttribute(at, other)
+				: at;
 			Other = other;
 			Expected = expected;
 			return base.Wrong(mistake, at, other, expected);

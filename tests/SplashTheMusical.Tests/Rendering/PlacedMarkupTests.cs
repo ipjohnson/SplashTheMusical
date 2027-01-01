@@ -84,7 +84,46 @@ public class PlacedMarkupTests
 	[Row("<a>\u0001\n</b>", "1:4: error: XML does not allow the character U+0001.")]
 	[Row("<a\u0001>", "1:3: error: XML does not allow the character U+0001.")]
 	[Row("<a><p:b></c>", "1:5: error: The prefix 'p' is not declared. An element around its use declares it with 'xmlns:p'.")]
+	[Row("<a b=\"\u0001\"\n b=\"2\"/>", "1:7: error: XML does not allow the character U+0001.")]
+	[Row("<a b=\"1\"\n b=\"\u0001\"/>", "2:2: error: The element has the attribute 'b' twice.")]
+	[Row("<a b=\"\u0001\"\n p:c=\"2\"/>", "1:7: error: XML does not allow the character U+0001.")]
+	[Row("<a b=\"1\"\n p:c=\"\u0001\"/>", "2:2: error: The prefix 'p' is not declared. An element around its use declares it with 'xmlns:p'.")]
+	[Row("<a b=\"\u0001\"\n xmlns:p=\"\"/>", "1:7: error: XML does not allow the character U+0001.")]
+	[Row("<a b=\"1\"\n xmlns:p=\"\" c=\"\u0001\"/>", "2:2: error: XML does not allow this namespace for 'xmlns:p'.")]
+	[Row("<a xmlns:p=\"u\" xmlns:q=\"u\" p:b=\"\u0001\"\n q:b=\"2\"/>", "1:33: error: XML does not allow the character U+0001.")]
 	public void OfTwoMistakesTheFirstIsGiven(string source, string problem) => Refuses(source, problem);
+
+	/// <summary>Puts a character that XML does not allow at every place of a malformed text, and looks for a problem after it.</summary>
+	[VerifyTest]
+	[Row("<?xml version='1.0' encoding='8'?><a/>")]
+	[Row("<?xml version='1.0' standalone='8'?><a/>")]
+	[Row("<a><b c='1' d='2' c='3' e='4'/></a>")]
+	[Row("<a><b c='1' p:d='2' e='3'/></a>")]
+	[Row("<a><b c='1' xmlns:p='' e='3'/></a>")]
+	[Row("<a xmlns:p='u' xmlns:q='u'><b c='1' p:d='2' q:d='3' e='4'/></a>")]
+	[Row("<a><p:b c='1'>d</p:b></a>")]
+	[Row("<a b='1'>c<d e='2'></a>")]
+	[Row("<a b='1'><c d='2'>e</c>")]
+	[Row("<a b='1'><c d='<'/></a>")]
+	[Row("<a>b &c; d</a>")]
+	[Row("<a>b ]]> c</a>")]
+	[Row("<a><!-- b -- c --></a>")]
+	[Row("<a>b</a> c")]
+	public void NoMistakeAfterAWrongCharacterIsGiven(string source)
+	{
+		var wrong = new List<string>();
+		for (var i = 0; i <= source.Length; i++)
+		{
+			Read(source.Insert(i, "\u0001"), out var problems).Should().BeNull();
+			var problem = Single(problems);
+			if (int.Parse(problem.Split(':')[1], System.Globalization.CultureInfo.InvariantCulture) > i + 1)
+			{
+				wrong.Add($"{i + 1}: {problem}");
+			}
+		}
+
+		wrong.Should().BeEmpty($"{string.Join('\n', wrong)}");
+	}
 
 	[VerifyTest]
 	[Row("<a>\r\n<b>\r\n</a>", "3:1")]
