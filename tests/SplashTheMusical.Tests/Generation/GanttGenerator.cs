@@ -275,12 +275,25 @@ public static class GanttGenerator
 		document.DiagramAnnotations = Pick(random, new("asof", Date(new DateTime(2024, 2, 1, 12, 0, 0, DateTimeKind.Utc), document.DateFormat ?? "")), new("subtitle", text), new("look", "mermaid"), new("note", text), new("source", text), new("source", "The plan"));
 		foreach (var statement in document.Statements)
 		{
-			statement.Annotations = statement is GanttTask
-				? Pick(random, new("owner", "Ada"), new("progress", "45%"), new("note", text), new("planned", "10d"), new("wait", text), new("note", "Ask @ada first"))
+			statement.Annotations = statement is GanttTask task
+				? Pick(random, OfTask(task, text, document.DateFormat ?? ""))
 				: Pick(random, new MermaidAnnotation("note", text));
 		}
 
 		return document;
+	}
+
+	/// <summary>The annotations the parser refuses none of: a <c>vert</c> task takes only notes, and a milestone's plan is a date.</summary>
+	private static MermaidAnnotation[] OfTask(GanttTask task, string text, string format)
+	{
+		var items = task.Data.Split(',', StringSplitOptions.TrimEntries);
+		if (items.Contains("vert"))
+		{
+			return [new("note", text), new("note", "Ask @ada first")];
+		}
+
+		var plan = items.Contains("milestone") ? Date(new DateTime(2024, 1, 20, 0, 0, 0, DateTimeKind.Utc), format) : "10d";
+		return [new("owner", "Ada"), new("progress", "45%"), new("note", text), new("planned", plan), new("wait", text), new("note", "Ask @ada first")];
 	}
 
 	private static MermaidAnnotation[] Pick(Random random, params MermaidAnnotation[] annotations) => [.. annotations.Where(_ => random.Next(3) == 0)];

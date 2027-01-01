@@ -1,0 +1,25 @@
+{
+  "type": "record",
+  "name": "library.Loan",
+  "namespace": "is.ignored.because.the.name.has.a.dot",
+  "fields": [
+    {
+      "name": "book",
+      "type": {
+        "type": "record",
+        "name": "Book",
+        "doc": "In library, the namespace of Loan",
+        "fields": [
+          { "name": "title", "type": "string" },
+          { "name": "shelf", "type": { "type": "record", "name": "Place", "namespace": "library.rooms", "fields": [{ "name": "floor", "type": "int" }, { "name": "kind", "type": { "type": "enum", "name": "Kind", "symbols": ["OPEN", "CLOSED"] } }] } },
+          { "name": "kind", "type": { "type": "enum", "name": "Kind", "symbols": ["NOVEL", "ATLAS"] } }
+        ]
+      }
+    },
+    { "name": "returnTo", "type": "library.rooms.Place" },
+    { "name": "kind", "type": "Kind" },
+    { "name": "room", "type": "library.rooms.Kind" },
+    { "name": "stamp", "type": { "type": "fixed", "name": "Stamp", "namespace": "", "size": 1 } },
+    { "name": "second", "type": { "type": "library.Book" } }
+  ]
+}

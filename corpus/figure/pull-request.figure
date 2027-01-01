@@ -23,6 +23,7 @@ left:
   changes-requested: Back with the author, who pushes a fix.
   conflicted: main moved, and the branch no longer merges. The author rebases.
   review -> changes-requested: changes requested
+  (merge rules) -> review: another approval is needed
   fail queued -> conflicted: main moved
   changes-requested, conflicted -> checks: a new push runs the checks again
 

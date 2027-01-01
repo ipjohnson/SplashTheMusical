@@ -15,10 +15,13 @@ internal sealed class OpenApiSpec
 	public OpenApiSpec(MermaidValue root)
 	{
 		References = new SchemaReferences(root);
-		Schemas = new SchemaLevels(References, new SchemaNames(References, [SchemasPlace]), Filters());
+		Names = new SchemaNames(References, [SchemasPlace]);
+		Schemas = new SchemaLevels(References, Names, Filters());
 	}
 
 	public SchemaReferences References { get; }
+
+	public SchemaNames Names { get; }
 
 	public SchemaLevels Schemas { get; }
 

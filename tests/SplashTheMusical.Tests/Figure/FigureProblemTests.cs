@@ -65,7 +65,11 @@ public class FigureProblemTests
 	[Row("  late [end, wait]: Text.", "15:14: error TwoRoles: A block has one role besides 'end' or 'wait', and this one has 'end' and 'wait'. Write what the second says as a mark.")]
 	[Row("  late [work: Text.", "15:8: error InvalidLine: The roles and marks of a block stand in one pair of square brackets after its name: 'name [role, mark]: what happens there'.")]
 	[Row("  late (again): Text.", "15:3: error NameNeedsQuotes: The name holds '(', which its line reads as syntax. Write it in double quotes: \"late (again)\".")]
-	[Row("  at the depot: Text.", "15:3: error NameNeedsQuotes: 'at' starts a line of its own kind. Write the block's name in double quotes: \"at the depot\".")]
+	[Row("  at the depot: Text.", "15:3: error NameNeedsQuotes: 'at' starts a line of its own kind. Give the block another name, or write \"at the depot\" in double quotes here and in its edges.")]
+	[Row("  refund desk [work]: Pays.", "15:3: error NameNeedsQuotes: 'refund' is a kind, and a kind starts an edge. Give the block another name, or write \"refund desk\" in double quotes here and in its edges.")]
+	[Row("  fail safe + late: Text.", "15:3: error NameNeedsQuotes: 'fail' is a kind, and a kind starts an edge. Give the block another name, or write \"fail safe\" in double quotes here and in its edges.")]
+	[Row("  fail queued: main moved", "15:3: error NameNeedsQuotes: 'fail' is a kind, and a kind starts an edge. Give the block another name, or write \"fail queued\" in double quotes here and in its edges.")]
+	[Row("  \"refund desk\": Pays.\n  refund desk -> merged: paid", "16:3: error NameNeedsQuotes: 'refund' is a kind, and a kind starts an edge. Write the block's name in double quotes: \"refund desk\".")]
 	[Row("  fail -> queued", "15:3: error NameNeedsQuotes: 'fail' starts a line of its own kind. Write the name in double quotes: \"fail\".")]
 	[Row("  \"late: Text.", "15:3: error InvalidLine: A name in double quotes ends at its second quote, holds no other one and is not empty.")]
 	[Row("  queued->merged: text", "15:3: error NameNeedsQuotes: An edge is written 'from -> to: what happens', with a space at each side of '->'. A name that holds '->' stands in double quotes.")]
@@ -91,7 +95,7 @@ public class FigureProblemTests
 	[Row("figure Another", "15:1: error DuplicateLine: The source has one figure, whose keyword line is its first.")]
 	[Row("subtitle A word", "15:1: error InvalidLine: Write 'subtitle: <one sentence>', with a colon after the word and a space after the colon.")]
 	[Row("subtitle:Close", "15:1: error InvalidLine: Write 'subtitle: <one sentence>', with a colon after the word and a space after the colon.")]
-	[Row("source:", "15:1: error InvalidLine: 'source:' has no text. Write 'source: <what the figure was made from>', or leave the line out.")]
+	[Row("source:", "15:1: error InvalidLine: 'source:' has no text. Write 'source: <the file, page or person it was made from>', or leave the line out.")]
 	[Row("direction: up", "15:1: error InvalidLine: 'up' is not a direction. A path runs 'right' or 'down', which is what it does without the line.")]
 	[Row("notes: One note", "15:8: error InvalidLine: 'notes:' has no text. Write each note on an indented line under it.")]
 	public void AnErrorStopsARenderAndSaysWhatToWrite(string lines, string problem)
@@ -145,6 +149,59 @@ public class FigureProblemTests
 		problems.Should().Equal([problem]);
 	}
 
+	/// <summary>The name of a refused block is one problem, wherever the edges use it, and the rest of their lines is still read.</summary>
+	[VerifyTest]
+	public void ABlockNamedAfterAKindIsOneProblemAndNotOneForEachOfItsEdges()
+	{
+		var problems = FigureReaderTests.Parse(Start + """
+			  refund desk + till: Pays.
+			  queued -> refund desk: asks
+			  refund desk -> till: pays
+			  fail refund desk -> mergd: no money
+			  any -> till
+			  join -> merged
+			    refund desk: paid
+			""").Problems;
+
+		problems.Should().Equal([
+			"15:3: error NameNeedsQuotes: 'refund' is a kind, and a kind starts an edge. Give the block another name, or write \"refund desk\" in double quotes here and in its edges.",
+			"18:23: error UnknownBlock: The edge 'refund desk -> mergd' names no block 'mergd'. Did you mean 'merged'?",
+		]);
+	}
+
+	/// <summary>A kind before a name that is a block too is the kind, as the line reads.</summary>
+	[VerifyTest]
+	public void AKindBeforeABlockIsTheKindWhereBothReadingsNameABlock()
+	{
+		var (document, problems) = FigureReaderTests.Parse(Start + "  \"refund desk\": Pays.\n  desk: Where the payer sits.\n  refund desk -> \"refund desk\"\n");
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		NotNull(document).Right!.Edges[0].Kind.Should().Be("refund");
+	}
+
+	/// <summary>A point has a second answer where an edge leaves it, and an edge into it gives none.</summary>
+	[VerifyTest]
+	[Row("", false)]
+	[Row("  a -> (rule)", false)]
+	[Row("  join -> (rule)\n    a: 1\n    b: 2", false)]
+	[Row("  (rule) -> c", true)]
+	[Row("  a, (rule) -> c", true)]
+	[Row("  a -> (rule) -> c", true)]
+	[Row("  a <-> (rule)", true)]
+	[Row("  join -> c\n    (rule): no\n    a: 1", true)]
+	public void APointThatNoEdgeLeavesGetsAWarning(string edges, bool leaves)
+	{
+		foreach (var side in new[] { "left:", "right:" })
+		{
+			var (document, problems) = FigureReaderTests.Parse($"figure\npath:\n  a: First.\n  > asked > (rule)\n  b: Second.\n  c [end]\n{side}\n{edges}\n");
+
+			document.Should().NotBeNull();
+			problems.Should().Equal(leaves ? [] : [
+				"4:3: warning Unreached: No edge leaves the point '(rule)', so it has one answer and decides nothing. Write where its other answer leads under 'left:' or 'right:', such as 'fail (rule) -> <block>: <what happens>', or leave the point out.",
+			]);
+		}
+	}
+
 	[VerifyTest]
 	public void ASentenceOfMoreThanThreeLinesAndWordsForNoPointGetAWarning()
 	{
@@ -152,7 +209,7 @@ public class FigureProblemTests
 
 		document.Should().NotBeNull();
 		problems.Should().Equal([
-			"2:1: warning UnusedWords: The legend has no entry for 'point:', because the path has no point. Write one on a hop, '> what happens > (its name)', or leave the line out.",
+			"2:1: warning UnusedWords: The legend has no entry for 'point:', because the path has no point. Leave the line out. A point is for a rule with more than one answer: it stands on a hop, '> what happens > (its name)', and an edge leaves it for each other answer.",
 			"4:6: warning LongText: The sentence of 'a' has 121 characters, which is more than three lines. Keep it to 120, and write the rest as rows, 'Heading: text', on indented lines under it.",
 		]);
 	}
@@ -215,6 +272,7 @@ public class FigureProblemTests
 			"  a: A.\n  > {0}\n  b: B.\n",
 			"  a: A.\n  b: B.\nleft:\n  c: C.\n    {0}\n",
 			"  a: A.\n  b: B.\nleft:\n  {0}\n",
+			"  a: A.\n  b: B.\nleft: {0}\n  c: C.\n",
 			"  a: A.\n  b: B.\nleft:\n  join -> b\n    {0}\n",
 			"  a: A.\n  b: B.\nrow:\n  {0}\n",
 			"  a: A.\n  b: B.\nnotes:\n  {0}\n",

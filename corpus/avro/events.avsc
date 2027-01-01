@@ -1,0 +1,26 @@
+[
+  {
+    "type": "record",
+    "name": "OrderPlaced",
+    "namespace": "shop.events",
+    "doc": "Sent when a customer pays",
+    "fields": [
+      { "name": "order", "type": "long" },
+      { "name": "total", "type": { "type": "record", "name": "Money", "fields": [{ "name": "amount", "type": "long" }, { "name": "currency", "type": "string", "default": "EUR" }] } }
+    ]
+  },
+  {
+    "type": "record",
+    "name": "OrderCancelled",
+    "namespace": "shop.events",
+    "fields": [
+      { "name": "order", "type": "long" },
+      { "name": "refund", "type": ["null", "Money"], "default": null }
+    ]
+  },
+  { "type": "enum", "name": "Heartbeat", "symbols": ["ALIVE"] },
+  { "type": "array", "items": "shop.events.OrderPlaced" },
+  { "type": "map", "values": ["int", "string"] },
+  { "type": "long", "logicalType": "timestamp-micros" },
+  "null"
+]

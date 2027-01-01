@@ -85,6 +85,7 @@ public sealed partial class Mermaid : IMermaid
 	/// <param name="options">The options of every call. Default: <see cref="MermaidOptions.Default"/>.</param>
 	/// <param name="modules">
 	/// Diagram modules besides <see cref="CoreModules"/>. A module of a type a core module has replaces it.
+	/// <see cref="SchemaModules"/> gives the modules of STM's own that the core list leaves out.
 	/// </param>
 	/// <param name="textMeasurer">Measures label text. Default: <see cref="TextMeasurer.Default"/>.</param>
 	/// <param name="icons">The icons diagrams can name. Default: <see cref="IconRegistry.Default"/>.</param>
@@ -222,6 +223,9 @@ public sealed partial class Mermaid : IMermaid
 	/// <see cref="MermaidBufferPool"/> of its own.
 	/// </summary>
 	public static Mermaid Default { get; } = MakeDefault();
+
+	/// <summary>The start of mermaid.js's message of a source that no detector matches.</summary>
+	internal const string NoTypeDetected = "No diagram type detected matching given configuration for text: ";
 
 	private static Mermaid MakeDefault() => new();
 
@@ -368,7 +372,7 @@ public sealed partial class Mermaid : IMermaid
 		if (type is null)
 		{
 			diagnostics.Add(Error(
-				"No diagram type detected matching given configuration for text: " + DiagramDetector.DetectedText(source[keyword..]),
+				NoTypeDetected + DiagramDetector.DetectedText(source[keyword..]),
 				source,
 				keyword));
 			return null;
@@ -391,7 +395,7 @@ public sealed partial class Mermaid : IMermaid
 
 		if (!_modules.TryGetValue(type, out var module))
 		{
-			diagnostics.Add(Error($"STM does not support the {type} diagram yet.", source, keyword));
+			diagnostics.Add(Error(AddedTypes.Missing(type) ?? $"STM does not support the {type} diagram yet.", source, keyword));
 			return null;
 		}
 
@@ -950,7 +954,7 @@ public sealed partial class Mermaid : IMermaid
 	private IDiagramModule ModuleFor(string diagramType) =>
 		_modules.TryGetValue(diagramType, out var module)
 			? module
-			: throw new NotSupportedException($"No diagram module handles the {diagramType} diagram.");
+			: throw new NotSupportedException(AddedTypes.Missing(diagramType) ?? $"No diagram module handles the {diagramType} diagram.");
 
 	/// <summary>
 	/// The groups of the diagram in <paramref name="source"/> that a host can collapse and expand, in the order of the

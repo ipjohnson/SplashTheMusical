@@ -32,6 +32,9 @@ public class WebViewerSvgsTests
 	/// <summary>The renderer of the page's diagram that draws the packs of <c>splash-the-musical-icons</c>.</summary>
 	private static readonly Mermaid BundledRenderer = new(modules: [Mockup.Module], icons: BundledIcons.Default);
 
+	/// <summary>The renderer of the page's worker module that has the module of <c>avro</c>.</summary>
+	private static readonly Mermaid SchemasRenderer = new(modules: [SchemaModules.Avro]);
+
 	private static readonly RenderOptions ViewerOptions = new() { Animation = AnimationOptions.Default with { Autoplay = false } };
 
 	[VerifyTest]
@@ -58,6 +61,7 @@ public class WebViewerSvgsTests
 				"default" or "collapsible" => DefaultRenderer,
 				"icons" => IconsRenderer,
 				"bundled" => BundledRenderer,
+				"schemas" => SchemasRenderer,
 				var other => throw new FormatException($"There is no renderer {other}."),
 			};
 			var request = new ViewerRequest { Collapsible = columns[0] == "collapsible", Focus = columns.Length > 3 ? columns[2] : null };

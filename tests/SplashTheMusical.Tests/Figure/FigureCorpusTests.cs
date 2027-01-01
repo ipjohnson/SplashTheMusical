@@ -17,12 +17,13 @@ public class FigureCorpusTests
 		%% @look midnight
 		figure
 		%% A comment, which no write keeps.
-		left:
+		left: join -> any: a heading
 		    "any": A block of that name.
 		      note: One note.
 		      note : Another: with a colon.
 		      Takes : a day
 		    refund "fail: a, b -> c", "any" -> `npm test`: At 8:30: a, b -> c
+		    ("rules (two)") -> "any": not allowed
 		path:
 		    "fail: a, b -> c" ["over, or not"]: Waits.
 		    > ready > ("rules (two)")
@@ -74,12 +75,13 @@ public class FigureCorpusTests
 			  > ready > ("rules (two)")
 			  `npm test` + "at night": Runs.
 
-			left:
+			left: join -> any: a heading
 			  "any": A block of that name.
 			    Takes: a day
 			    note: One note.
 			    note: Another: with a colon.
 			  refund "fail: a, b -> c", "any" -> npm test: At 8:30: a, b -> c
+			  ("rules (two)") -> "any": not allowed
 
 			""");
 	}

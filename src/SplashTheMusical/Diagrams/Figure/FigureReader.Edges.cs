@@ -29,8 +29,16 @@ internal ref partial struct FigureReader
 		string? kind = null;
 		var word = FigureSyntax.FirstWord(_source[start..headEnd]);
 		var rest = Skip(start + word.Length, headEnd);
-		if (FigureSyntax.IsKind(word, _document.Kinds) && !StartsWithArrow(_source[rest..headEnd]))
+		var whole = FirstName(_source[start..headEnd]);
+		var isRefused = _refusedNames.Contains(whole);
+		if (!isRefused && FigureSyntax.IsKind(word, _document.Kinds) && !StartsWithArrow(_source[rest..headEnd]))
 		{
+			if (_blocks.ContainsKey(whole) && !_blocks.ContainsKey(FirstName(_source[rest..headEnd]).Trim('"')))
+			{
+				Error(FigureProblems.NameNeedsQuotes, $"'{word}' is a kind, and a kind starts an edge. Write the block's name in double quotes: \"{whole}\".", line, start, whole.Length);
+				return null;
+			}
+
 			kind = word.ToString();
 			_ = _usedKinds.Add(kind);
 			start = rest;
@@ -49,13 +57,13 @@ internal ref partial struct FigureReader
 			return ReadJoin(index, kind, start, headEnd, head, text);
 		}
 
-		if (kind is null && RefuseUnknownKind(line, start, FirstName(head)))
+		if (kind is null && !isRefused && RefuseUnknownKind(line, start, FirstName(head)))
 		{
 			return null;
 		}
 
 		RefuseLinesUnder(index, "an edge that is not a 'join'");
-		if (kind is null && !RefuseFirstWord(line, start, first, FirstName(head)))
+		if (kind is null && !isRefused && !RefuseFirstWord(line, start, first, FirstName(head)))
 		{
 			return null;
 		}
@@ -67,10 +75,10 @@ internal ref partial struct FigureReader
 	private static bool StartsWithArrow(ReadOnlySpan<char> text) => FigureSyntax.ArrowIn(text, 0, out _) == 0;
 
 	/// <summary>The first name of an edge as written, without the names that a comma or <c> + </c> joins to it.</summary>
-	private static string FirstName(string head)
+	private static string FirstName(ReadOnlySpan<char> head)
 	{
 		var arrow = FigureSyntax.ArrowIn(head, 0, out _);
-		var name = head.AsSpan(0, arrow < 0 ? head.Length : arrow);
+		var name = head[..(arrow < 0 ? head.Length : arrow)];
 		var comma = FigureSyntax.IndexOutsideQuotes(name, 0, ",");
 		name = comma < 0 ? name : name[..comma];
 		var plus = FigureSyntax.IndexOutsideQuotes(name, 0, " + ");
@@ -245,6 +253,11 @@ internal ref partial struct FigureReader
 			var name = Code(written) ?? written;
 			if (!_blocks.TryGetValue(name, out var found))
 			{
+				if (_refusedNames.Contains(name))
+				{
+					return null;
+				}
+
 				RefuseBlock(line, nameStart, length, name, head);
 				return null;
 			}
@@ -339,7 +352,7 @@ internal ref partial struct FigureReader
 		start = leaves ? arrow + length : start;
 		var shown = leaves ? Trim(_source[line.Start..headEnd]).ToString() : head;
 		var first = Trim(_source[start..headEnd]).ToString();
-		if (!leaves && !RefuseFirstWord(line, start, FigureSyntax.FirstWord(first), first))
+		if (!leaves && !_refusedNames.Contains(first) && !RefuseFirstWord(line, start, FigureSyntax.FirstWord(first), first))
 		{
 			return null;
 		}

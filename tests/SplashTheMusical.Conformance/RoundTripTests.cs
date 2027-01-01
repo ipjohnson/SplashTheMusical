@@ -3,7 +3,8 @@ using SplashTheMusical.Diagrams;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Section 7's round trip for every diagram module of <see cref="Mermaid.CoreModules"/>, so a new module is checked
+/// Section 7's round trip for every diagram module of <see cref="Mermaid.CoreModules"/> and
+/// <see cref="SchemaModules.All"/>, so a new module is checked
 /// without test code: for every accepted corpus case of the module's type, STM writes the parsed document, and the
 /// written text must parse, write back to the same text, and give the same facts and boxes as the original.
 /// </summary>
@@ -14,27 +15,30 @@ namespace SplashTheMusical.Conformance;
 /// </remarks>
 public class RoundTripTests
 {
+	/// <summary>The core's modules and those a host adds.</summary>
+	private static readonly IDiagramModule[] Modules = [.. Mermaid.CoreModules, .. SchemaModules.All];
+
 	/// <summary>The cases whose written text does not round trip, with the issue of the cause.</summary>
 	private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal);
 
 	/// <summary>
-	/// STM's own types of <see cref="Mermaid.CoreModules"/>, which mermaid.js has no cases of. Their corpus folders hold
+	/// STM's own types of <see cref="Modules"/>, which mermaid.js has no cases of. Their corpus folders hold
 	/// specs and <c>.mockup</c> files, not <c>.mmd</c> cases, and their own tests round trip them, as
 	/// <c>DataCorpusTests</c> holds <c>corpus/data</c>.
 	/// </summary>
-	private static readonly HashSet<string> OwnTypes = new(StringComparer.Ordinal) { "openapi", "asyncapi", "jsonschema", "data", "mockup", "figure" };
+	private static readonly HashSet<string> OwnTypes = new(StringComparer.Ordinal) { "openapi", "asyncapi", "jsonschema", "data", "mockup", "avro", "graphql", "figure" };
 
 	[VerifyTest]
 	public void EveryAcceptedCaseOfEveryModuleRoundTrips()
 	{
-		var result = RoundTrip.Run(CorpusCheck.CorpusRoot, Mermaid.CoreModules);
+		var result = RoundTrip.Run(CorpusCheck.CorpusRoot, Modules);
 
 		var failing = result.Problems.Select(p => p[..p.IndexOf(": ", StringComparison.Ordinal)].Replace('\\', '/')).ToHashSet(StringComparer.Ordinal);
 		var problems = result.Problems.Where(p => !Known.ContainsKey(p[..p.IndexOf(": ", StringComparison.Ordinal)].Replace('\\', '/')))
 			.Concat(Known.Keys.Where(k => !failing.Contains(k)).Select(k => $"{k} round trips now, so its entry for {Known[k]} can go"))
 			.ToList();
 		problems.Should().BeEmpty($"{string.Join("\n\n", problems)}");
-		var missing = Mermaid.CoreModules.Select(m => m.DiagramType).Where(t => !OwnTypes.Contains(t) && result.Checked.GetValueOrDefault(t) == 0).ToList();
+		var missing = Modules.Select(m => m.DiagramType).Where(t => !OwnTypes.Contains(t) && result.Checked.GetValueOrDefault(t) == 0).ToList();
 		missing.Should().BeEmpty($"{string.Join(", ", missing)}");
 	}
 

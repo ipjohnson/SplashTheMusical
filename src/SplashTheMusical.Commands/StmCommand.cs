@@ -15,7 +15,7 @@ public static class StmCommand
 	public const string Usage = """
 		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name] [--data name=file]
 		       stm render [input] -o file.png [--png] [--scale n] [--font file]... [--look name] [--theme name] [--config file] [--ending name]
-		       stm render spec.yaml|data.toml [-o output] [--focus trail] [--look name] [--theme name] [--config file] [--attributes]
+		       stm render spec.yaml|schema.avsc|schema.graphql|data.toml [-o output] [--focus trail] [--look name] [--theme name] [--config file] [--attributes]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
 		       stm render input.mockup [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
@@ -28,6 +28,9 @@ public static class StmCommand
 		       stm mockup --check [input] [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --components [--json] [--preset name=file]... [--library name=file]... [--default-preset name] [--default-library name]...
 		       stm mockup --from-html [input] [--width px]
+		       stm mockup --from-schema [input] [--focus trail] [--width px]
+		       stm figure --reference
+		       stm figure --check [input] [--json]
 		       stm version
 
 		render  parses the diagram and writes its SVG, or its PNG
@@ -48,13 +51,22 @@ public static class StmCommand
 		        --from-html converts a one-file HTML prototype into a .mockup source on stdout, with --width as its
 		        canvas's width, 800 when left out. It prints each tag, attribute, rule, selector or declaration it
 		        drops on stderr as a warning, and exits with 1 when the HTML holds no element
+		        --from-schema converts a JSON Schema, or a body or schema of an OpenAPI 3.0 or 3.1 spec, into the
+		        .mockup source of its form on stdout, with --width as its canvas's width, 480 when left out.
+		        --focus names the body or the schema as render takes it, such as '/orders > POST > body'. It prints
+		        each problem on stderr and exits with 1 on an error. A spec without --focus is an error that lists
+		        its bodies
+		figure  --reference prints the language of a .figure file on one page, for an agent's instructions
+		        --check prints each problem of a .figure file as a compiler does, and exits with 1 on an error.
+		        --json prints the problems as a JSON array instead
 		version prints the STM version and the mermaid.js version it was verified against
 
-		input is a .mmd file, a .mockup file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document or a JSON
-		Schema in a .yaml, .yml or .json file, or stdin when it is missing or -. Output goes to stdout unless -o names a
-		file. A JSON Schema is a file whose $schema is an address of json-schema.org, or one with no $schema that ends in
-		.schema.json or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn
-		one level at a time, unless its first line is already json, yaml, toml or jsonschema. format writes it back
+		input is a .mmd, .mockup or .figure file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document or a JSON
+		Schema in a .yaml, .yml or .json file, or an Avro schema in an .avsc file, or a GraphQL schema in a .graphql,
+		.graphqls or .gql file, or stdin when it is missing or -. Output goes to stdout unless -o names a file. A JSON
+		Schema is a file whose $schema is an address of json-schema.org, or one with no $schema that ends in .schema.json
+		or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn one level at a
+		time, unless its first line is already json, yaml, toml, jsonschema, avro or graphql. format writes it back
 		without the line stm gave it.
 		--look names a look: stm, the default, mermaid, which draws as mermaid.js does, calm, calm-dark, paper,
 		paper-dark, soft, soft-dark, lift, studio, midnight or neon. It wins over a %% @look comment of the diagram.
@@ -76,8 +88,8 @@ public static class StmCommand
 		--ending names the ending of the animation block that plays, instead of the first.
 		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
 		--focus names the level that render draws of a diagram drawn one level at a time, such as an OpenAPI spec, an
-		AsyncAPI document, a JSON Schema or a data document, as a trail of rows with > between them, such as
-		'/plans/{id}/steps > POST > 201 > Step' or 'bin > 0'. Without it, render draws the focus of the type's config
+		AsyncAPI document, a JSON Schema, an Avro or a GraphQL schema or a data document, as a trail of rows with >
+		between them, such as '/plans/{id}/steps > POST > 201 > Step' or 'bin > 0'. Without it, render draws the focus of the type's config
 		block, such as openapi or data, or the top level. A trail that names no level is a warning, and the top level is
 		drawn.
 		--data gives the data set name of a .mockup file from a YAML or JSON file, in place of the source's set of that
@@ -120,7 +132,7 @@ public static class StmCommand
 			return 0;
 		}
 
-		if (command is not ("render" or "parse" or "format" or "animate" or "mockup"))
+		if (command is not ("render" or "parse" or "format" or "animate" or "mockup" or "figure"))
 		{
 			return UsageError(host, $"unknown command '{command}'");
 		}
@@ -135,6 +147,11 @@ public static class StmCommand
 			if (command == "mockup")
 			{
 				return MockupCommand.Run(args, host);
+			}
+
+			if (command == "figure")
+			{
+				return FigureCommand.Run(args, host);
 			}
 
 			var error = new string?[1];
@@ -218,7 +235,7 @@ public static class StmCommand
 				Output = options.Attributes || options.Animated || options.Bundle || options.Png ? SvgOutput.Attributes : SvgOutput.Stylesheet,
 				Animation = new AnimationOptions { Ending = options.Ending },
 			},
-			modules: registry is not null ? [Mockup.ModuleWith(registry)] : null,
+			modules: registry is not null ? [Mockup.ModuleWith(registry)] : SchemaModules.All,
 			icons: host.Icons);
 #pragma warning restore STM0001
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);

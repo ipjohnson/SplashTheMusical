@@ -9,16 +9,10 @@ namespace SplashTheMusical.Commands;
 
 /// <summary>
 /// <c>stm mockup</c>: the format of a mockup on one page, the problems of a mockup file, the components of a
-/// registry's libraries, and the mockup an HTML prototype converts to.
+/// registry's libraries, and the mockup an HTML prototype or a schema converts to.
 /// </summary>
 internal static class MockupCommand
 {
-	/// <summary>The code of a problem the core gives without one, such as one of the front matter.</summary>
-	private const string NoCode = "Source";
-
-	/// <summary>The code of a source past one of its <see cref="ResourceLimits"/>, as an animation's problem has it.</summary>
-	private const string LimitExceeded = "LimitExceeded";
-
 	/// <returns>0 on success, 1 when the file is refused or has an error, and 2 on a usage error.</returns>
 	public static int Run(IReadOnlyList<string> args, IStmHost host)
 	{
@@ -48,9 +42,9 @@ internal static class MockupCommand
 		var fromStdin = options.Input is null or "-";
 		var source = fromStdin ? host.ReadStdin() : host.ReadText(options.Input!);
 		var name = fromStdin ? "<stdin>" : options.Input!;
-		if (options.Mode == "--from-html")
+		if (options.Mode is "--from-html" or "--from-schema")
 		{
-			return FromHtml(source, name, options.Width, host);
+			return Convert(options, source, name, host);
 		}
 
 		var problems = new List<MermaidDiagnostic>();
@@ -69,13 +63,13 @@ internal static class MockupCommand
 
 		if (options.Json)
 		{
-			host.WriteStdout(ProblemsJson(problems, options.Files) + "\n");
+			host.WriteStdout(CheckOutput.ProblemsJson(problems, options.Files) + "\n");
 		}
 		else
 		{
 			foreach (var problem in problems)
 			{
-				host.WriteStdout(ProblemLine(problem.File is { } file ? options.Files.PathOf(file) : name, problem) + "\n");
+				host.WriteStdout(CheckOutput.ProblemLine(problem.File is { } file ? options.Files.PathOf(file) : name, problem) + "\n");
 			}
 		}
 
@@ -91,28 +85,30 @@ internal static class MockupCommand
 	}
 
 	/// <summary>
-	/// Writes the mockup <paramref name="html"/> converts to on stdout, and each tag, attribute, rule, selector or
-	/// declaration it drops on stderr as a warning with its place in the HTML.
+	/// Writes the mockup the HTML prototype or the schema <paramref name="source"/> converts to on stdout, and each problem
+	/// on stderr with its place in the source, such as a tag it drops.
 	/// </summary>
-	/// <returns>0, or 1 when the HTML holds no element or the mockup has an error.</returns>
-	private static int FromHtml(string html, string name, double width, IStmHost host)
+	/// <returns>0, or 1 when the source converts to no mockup or the mockup has an error.</returns>
+	private static int Convert(MockupOptions options, string source, string name, IStmHost host)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
 		string? mockup;
 		try
 		{
-			mockup = Mockup.FromHtml(html, diagnostics, width);
+			mockup = options.Mode == "--from-html"
+				? Mockup.FromHtml(source, diagnostics, options.Width)
+				: Mockup.FromSchema(source, diagnostics, options.Width, options.Focus);
 		}
 		catch (MermaidResourceLimitException e)
 		{
-			diagnostics.Add(e.Diagnostics[0] with { Code = LimitExceeded });
+			diagnostics.Add(e.Diagnostics[0] with { Code = CheckOutput.LimitExceeded });
 			mockup = null;
 		}
 
 		var failed = mockup is null;
 		foreach (var diagnostic in diagnostics)
 		{
-			host.WriteStderr(ProblemLine(name, diagnostic) + "\n");
+			host.WriteStderr(CheckOutput.ProblemLine(name, diagnostic) + "\n");
 			failed |= diagnostic.Severity == DiagnosticSeverity.Error;
 		}
 
@@ -131,7 +127,7 @@ internal static class MockupCommand
 	/// </summary>
 	private static void Check(string source, IStmHost host, MockupRegistry registry, List<MermaidDiagnostic> problems, string?[] notMockup)
 	{
-		var mermaid = new Mermaid(modules: [Mockup.ModuleWith(registry)], icons: host.Icons);
+		var mermaid = new Mermaid(modules: [Mockup.ModuleWith(registry), .. SchemaModules.All], icons: host.Icons);
 		try
 		{
 			if (mermaid.TryParse(source, out var document, out var diagnostics))
@@ -147,82 +143,17 @@ internal static class MockupCommand
 			}
 			else
 			{
-				LimitCoded(mermaid, source, diagnostics, problems);
+				CheckOutput.LimitCoded(mermaid, source, diagnostics, problems);
 			}
 		}
 		catch (MermaidResourceLimitException e)
 		{
-			problems.Add(e.Diagnostics[0] with { Code = LimitExceeded });
+			problems.Add(e.Diagnostics[0] with { Code = CheckOutput.LimitExceeded });
 		}
 		catch (MermaidParseException e)
 		{
 			problems.AddRange(e.Diagnostics);
 		}
-	}
-
-	/// <summary>
-	/// Adds the diagnostics of a parse that failed to <paramref name="problems"/>, with the one of a resource limit given
-	/// the code <see cref="LimitExceeded"/>. <see cref="Mermaid.TryParse"/> keeps the limit's exception to itself, so the
-	/// source is parsed again to find it.
-	/// </summary>
-	private static void LimitCoded(Mermaid mermaid, string source, IReadOnlyList<MermaidDiagnostic> diagnostics, List<MermaidDiagnostic> problems)
-	{
-		MermaidDiagnostic? limit = null;
-		try
-		{
-			mermaid.Parse(source);
-		}
-		catch (MermaidResourceLimitException e)
-		{
-			limit = e.Diagnostics[0];
-		}
-		catch (MermaidParseException)
-		{
-		}
-
-		foreach (var diagnostic in diagnostics)
-		{
-			problems.Add(diagnostic == limit ? diagnostic with { Code = LimitExceeded } : diagnostic);
-		}
-	}
-
-	/// <summary>A problem as a compiler prints it, such as <c>plans.mockup:5:5: error UnknownTag: 'detials' is not a tag. ...</c>.</summary>
-	private static string ProblemLine(string name, MermaidDiagnostic problem)
-	{
-		var place = problem.Line > 0 ? $"{name}:{problem.Line}:{problem.Column}" : name;
-		return $"{place}: {SeverityName(problem.Severity)} {problem.Code ?? NoCode}: {problem.Message}";
-	}
-
-	/// <summary>
-	/// The problems as a JSON array of objects with their code, severity, message, line and column, and the path of the
-	/// file of a problem in a preset or a library.
-	/// </summary>
-	private static string ProblemsJson(List<MermaidDiagnostic> problems, MockupFileOptions files)
-	{
-		var buffer = new ArrayBufferWriter<byte>(4096);
-		using (var json = new Utf8JsonWriter(buffer, AnimateCommand.JsonOptions))
-		{
-			json.WriteStartArray();
-			foreach (var problem in problems)
-			{
-				json.WriteStartObject();
-				json.WriteString("code", problem.Code ?? NoCode);
-				json.WriteString("severity", SeverityName(problem.Severity));
-				json.WriteString("message", problem.Message);
-				json.WriteNumber("line", problem.Line);
-				json.WriteNumber("column", problem.Column);
-				if (problem.File is { } file)
-				{
-					json.WriteString("file", files.PathOf(file));
-				}
-
-				json.WriteEndObject();
-			}
-
-			json.WriteEndArray();
-		}
-
-		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
 	/// <summary>
@@ -337,16 +268,10 @@ internal static class MockupCommand
 		return false;
 	}
 
-	private static string SeverityName(DiagnosticSeverity severity) => severity switch
-	{
-		DiagnosticSeverity.Error => "error",
-		DiagnosticSeverity.Warning => "warning",
-		_ => "info",
-	};
-
 	/// <summary>
-	/// The options of mockup: one of <c>--reference</c>, <c>--check</c>, <c>--components</c> and <c>--from-html</c>, an
-	/// input, <c>--json</c>, the files of the registry, and the canvas's width of <c>--from-html</c>.
+	/// The options of mockup: one of <c>--reference</c>, <c>--check</c>, <c>--components</c>, <c>--from-html</c> and
+	/// <c>--from-schema</c>, an input, <c>--json</c>, the files of the registry, the canvas's width of the two conversions,
+	/// and the focus of <c>--from-schema</c>.
 	/// </summary>
 	private sealed class MockupOptions
 	{
@@ -356,8 +281,11 @@ internal static class MockupCommand
 
 		public bool Json { get; private set; }
 
-		/// <summary>The canvas's width <c>--width</c> gives <c>--from-html</c>, 800 when it is left out.</summary>
-		public double Width { get; private set; } = 800;
+		/// <summary>The canvas's width <c>--width</c> gives, or 800 for <c>--from-html</c> and 480 for <c>--from-schema</c>.</summary>
+		public double Width { get; private set; }
+
+		/// <summary>The body or the schema <c>--from-schema</c> converts, or <c>null</c> for the root.</summary>
+		public string? Focus { get; private set; }
 
 		public MockupFileOptions Files { get; } = new();
 
@@ -378,15 +306,20 @@ internal static class MockupCommand
 					problem = fileError[0];
 					i += taken - 1;
 				}
-				else if (arg is "--reference" or "--check" or "--components" or "--from-html")
+				else if (arg is "--reference" or "--check" or "--components" or "--from-html" or "--from-schema")
 				{
-					problem = mode is null ? null : "mockup takes one of --reference, --check, --components and --from-html";
+					problem = mode is null ? null : "mockup takes one of --reference, --check, --components, --from-html and --from-schema";
 					mode = arg;
 				}
 				else if (arg == "--width")
 				{
 					problem = width is not null ? $"{arg} is given twice" : i + 1 >= args.Count ? $"{arg} needs a value" : null;
 					width = i + 1 < args.Count ? args[++i] : "";
+				}
+				else if (arg == "--focus")
+				{
+					problem = options.Focus is not null ? $"{arg} is given twice" : i + 1 >= args.Count ? $"{arg} needs a value" : null;
+					options.Focus = i + 1 < args.Count ? args[++i] : "";
 				}
 				else if (arg == "--json")
 				{
@@ -404,11 +337,13 @@ internal static class MockupCommand
 				}
 			}
 
-			problem ??= mode is null ? "mockup needs --reference, --check, --components or --from-html"
-				: mode is not ("--check" or "--from-html") && options.Input is not null ? $"mockup {mode} takes no input"
-				: options.Json && mode is "--reference" or "--from-html" ? "--json applies only to mockup --check and --components"
-				: mode is "--reference" or "--from-html" && options.Files.First is { } first ? $"{first} does not apply to mockup {mode}"
-				: width is not null && mode != "--from-html" ? "--width applies only to mockup --from-html"
+			var converts = mode is "--from-html" or "--from-schema";
+			problem ??= mode is null ? "mockup needs --reference, --check, --components, --from-html or --from-schema"
+				: mode != "--check" && !converts && options.Input is not null ? $"mockup {mode} takes no input"
+				: options.Json && (converts || mode == "--reference") ? "--json applies only to mockup --check and --components"
+				: (converts || mode == "--reference") && options.Files.First is { } first ? $"{first} does not apply to mockup {mode}"
+				: width is not null && !converts ? "--width applies only to mockup --from-html and --from-schema"
+				: options.Focus is not null && mode != "--from-schema" ? "--focus applies only to render and mockup --from-schema"
 				: width is not null && !TryWidth(width, out _) ? $"--width needs a number of pixels above 0 and at most 100000, not '{width}'"
 				: null;
 			error[0] = problem;
@@ -418,6 +353,7 @@ internal static class MockupCommand
 			}
 
 			options.Mode = mode!;
+			options.Width = mode == "--from-schema" ? 480 : 800;
 			if (width is not null && TryWidth(width, out var given))
 			{
 				options.Width = given;

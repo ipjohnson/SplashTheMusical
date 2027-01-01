@@ -31,6 +31,7 @@ public class FigureBuilderTests
 			.Block("changes-requested", "Back with the author, who pushes a fix.")
 			.Block("conflicted", "main moved, and the branch no longer merges. The author rebases.")
 			.Edge("review", "changes-requested", "changes requested")
+			.Edge("(merge rules)", "review", "another approval is needed")
 			.Edge("queued", "conflicted", "main moved", "fail")
 			.Edges(["changes-requested", "conflicted"], ["checks"], "a new push runs the checks again")
 			.Right()
@@ -68,7 +69,7 @@ public class FigureBuilderTests
 			.Row("Before an order")
 			.Block("Visit", "Looks at the goods.")
 			.RowNote("A visitor may leave.")
-			.Left()
+			.Left("When it goes wrong")
 			.Block("support, late", "Someone decides.")
 			.BlockRow("a late parcel", "Comes from")
 			.BlockRow("One working day.")
@@ -100,7 +101,7 @@ public class FigureBuilderTests
 			  > (address check)
 			  `npm test` [end]
 
-			left:
+			left: When it goes wrong
 			  "support, late": Someone decides.
 			    Comes from: a late parcel
 			    One working day.
@@ -144,6 +145,8 @@ public class FigureBuilderTests
 			("row heading", (b, t) => b.Row(t).Block("x", "X.")),
 			("row note", (b, t) => b.Row().Block("x", "X.").RowNote(t)),
 			("path heading", (b, t) => b.Path(t)),
+			("left heading", (b, t) => b.Left(t).Block("x", "X.")),
+			("right heading", (b, t) => b.Right(t).Edge("one", "two")),
 			("sentence", (b, t) => b.Left().Block("x", t)),
 			("path block", (b, t) => b.Block(t, "X.")),
 			("side block", (b, t) => b.Left().Block(t, "X.").Edge("one", "two")),

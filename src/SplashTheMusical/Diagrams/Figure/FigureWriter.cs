@@ -108,7 +108,7 @@ internal sealed class FigureWriter(FigureDocument document, StringBuilder output
 			return;
 		}
 
-		Part(word, null);
+		Part(word, side.Heading);
 		Blocks(side.Blocks, inPath: false);
 		foreach (var edge in side.Edges)
 		{

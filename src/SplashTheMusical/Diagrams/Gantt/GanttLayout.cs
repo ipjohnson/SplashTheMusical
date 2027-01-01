@@ -8,15 +8,19 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </summary>
 public sealed class GanttLayout : DiagramLayout
 {
-	internal GanttLayout(double width, double? height, SvgViewBox viewBox, GanttDrawing drawing, IReadOnlyList<CssRule> elementRules)
+	internal GanttLayout(double width, double? height, SvgViewBox viewBox, GanttDrawing drawing, IReadOnlyList<CssRule> elementRules, GanttEnhancedDrawing? enhanced = null)
 		: base(width, height)
 	{
 		ViewBox = viewBox;
 		Drawing = drawing;
+		Enhanced = enhanced;
 		ElementRules = elementRules;
 	}
 
 	internal GanttDrawing Drawing { get; }
+
+	/// <summary>The enhanced layout's drawing, beside an empty <see cref="Drawing"/>, or <c>null</c> for mermaid.js's.</summary>
+	internal GanttEnhancedDrawing? Enhanced { get; }
 
 	/// <summary>The time scale the bars are placed by, the left padding the chart adds to it, and the span the today marker runs down.</summary>
 	internal GanttTimeAxis? Time { get; init; }
@@ -39,6 +43,8 @@ internal sealed class GanttDrawing(
 	GanttTodayLine? today,
 	GanttTitle title)
 {
+	public static GanttDrawing Empty { get; } = new([], new GanttAxis(false, 0, 0, 0, "", []), null, [], [], [], null, new GanttTitle("", 0, 0, default));
+
 	public IReadOnlyList<GanttExcludeRange> Excludes { get; } = excludes;
 
 	public GanttAxis BottomAxis { get; } = bottomAxis;

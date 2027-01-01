@@ -6,7 +6,7 @@ case is a `.figure` file, and its subject is made up.
 
 | Case | What it holds |
 |---|---|
-| `pull-request` | A small life cycle, the example of docs/figure.md: a path with a point, a joined line with a text for each source, and an edge from `any` |
+| `pull-request` | A small life cycle, the example of docs/figure.md: a path with a point and its other answer, a joined line with a text for each source, and an edge from `any` |
 | `online-order` | A large life cycle with a row above the path, a block with two names, a block with rows and a note, edges that split, and an edge that leaves a joined line |
 
 `FigureCorpusTests` in `tests/SplashTheMusical.Tests/Figure` reads every `.figure` file here. Each one parses without an

@@ -138,16 +138,18 @@ public sealed class FigureBuilder
 	}
 
 	/// <summary>Starts the left side. The blocks and edges after it are drawn there.</summary>
-	public FigureBuilder Left()
+	public FigureBuilder Left(string? heading = null)
 	{
 		_document.Left ??= new FigureSide();
+		_document.Left.Heading = heading;
 		return Start(_document.Left.Blocks, _document.Left);
 	}
 
 	/// <summary>Starts the right side. The blocks and edges after it are drawn there.</summary>
-	public FigureBuilder Right()
+	public FigureBuilder Right(string? heading = null)
 	{
 		_document.Right ??= new FigureSide();
+		_document.Right.Heading = heading;
 		return Start(_document.Right.Blocks, _document.Right);
 	}
 

@@ -63,6 +63,9 @@ internal sealed class SourceTable
 	/// <summary>The block comments besides CSS's, each opener before its closer, such as <c>(*</c> and <c>*)</c>.</summary>
 	public string[] BlockComments { get; init; } = [];
 
+	/// <summary>What opens and closes a <see cref="SourceKind.String"/> that may run over lines, in pairs as <see cref="BlockComments"/>, such as <c>"""</c>.</summary>
+	public string[] BlockStrings { get; init; } = [];
+
 	/// <summary>Whether a word that is not a keyword is <see cref="SourceKind.Id"/> in <see cref="SourceBody.Lines"/>. Otherwise it has no span.</summary>
 	public bool WordsAreIds { get; init; }
 }
@@ -119,10 +122,24 @@ internal static class SourceTables
 	// One table per diagram type, in the order of DiagramDetector. Each comment names the lexer its lists come from.
 	private static SourceTable[] BuildAll() =>
 	[
+		// GraphQLLexer, and the keywords of GraphQLReader. It is ahead of the flowchart's, whose graph is the start of graphql.
+		new(["graphql"], SourceBody.Lines)
+		{
+			Keywords =
+			[
+				"schema", "scalar", "type", "interface", "union", "enum", "input", "directive", "extend", "implements",
+				"repeatable", "on", "query", "mutation", "subscription", "true", "false", "null",
+			],
+			Operators = ["=", "|", "&", "!", "@"],
+			Punctuation = "{}()[]:,",
+			LineComments = ["#"],
+			BlockStrings = ["\"\"\"", "\"\"\""],
+			WordsAreIds = true,
+		},
 		new(["flowchart", "graph", "swimlane-beta"], SourceBody.Flowchart) { Keywords = FlowchartKeywords, WordsAreIds = true },
 		new(["mockup"], SourceBody.Mockup) { Keywords = MockupBodyKeys },
-		// The keyword lines of JsonSchemaDocument and DataReader. TOML is not read as YAML is, so it has no table.
-		new(["jsonschema", "json", "yaml"], SourceBody.Yaml) { LineComments = ["#"] },
+		// The keyword lines of JsonSchemaDocument, AvroDocument and DataReader. TOML is not read as YAML is, so it has no table.
+		new(["jsonschema", "avro", "json", "yaml"], SourceBody.Yaml) { LineComments = ["#"] },
 		// SequenceLexer.
 		new(["sequenceDiagram"], SourceBody.Lines)
 		{

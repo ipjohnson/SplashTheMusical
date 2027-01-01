@@ -589,9 +589,10 @@ description = "Run .NET's stm and the npm stm of mise run transpiled on corpus c
 usage = '''
 arg "[cases]" help="Comma-separated case names, such as flowchart/basic,state/notes. The first case of each corpus folder when left out" default=""
 flag "--no-png" help="Leave out the PNGs, and with them Chromium, as CI runs it"
+flag "--part <part>" help="Run one part of the cases, such as 1/2, as each of CI's jobs does" default="1/1"
 '''
 depends = ["transpiled"]
-run = 'bash tools/packages/cli-compare.sh $([ "${usage_no_png:-false}" = "true" ] && echo --no-png) "${usage_cases}"'
+run = 'bash tools/packages/cli-compare.sh $([ "${usage_no_png:-false}" = "true" ] && echo --no-png) --part "${usage_part:-1/1}" "${usage_cases}"'
 
 [tasks.viewer-web]
 description = "Build the npm packages splash-the-musical-editor of viewers/editor-web and splash-the-musical-viewer of viewers/web over the package of mise run transpiled, and the sample page of both, then hold the SVG <stm-diagram> draws in Chromium to .NET's and drive its input, its controller and the editor beside it. Writes .artifacts/editor-web and .artifacts/viewer-web"

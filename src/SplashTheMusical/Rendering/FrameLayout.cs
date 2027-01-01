@@ -217,6 +217,8 @@ internal sealed class FrameLayout
 			{
 				LegendSample.Line => LineWidth + (entry.Paint is { Sign: not ToneSign.None } ? 4 + (2 * SignRadius) : 0),
 				LegendSample.Sign => 2 * SignRadius,
+				LegendSample.Diamond => SampleHeight,
+				LegendSample.Bar => SampleWidth + (entry.Paint is null ? 0 : 4 + (2 * SignRadius)),
 				LegendSample.Mark => Math.Ceiling(Widest(name, TextKind.MarkName)) + (2 * PillPadding),
 				_ => SampleWidth,
 			};
@@ -416,95 +418,7 @@ internal sealed class FrameLayout
 		return joined;
 	}
 
-	/// <summary>
-	/// The lines of <paramref name="text"/>, each as wide as <paramref name="width"/> at most. A word wider than that is
-	/// broken between two characters.
-	/// </summary>
-	private List<string> Wrap(string? text, double width, TextKind kind)
-	{
-		var lines = new List<string>();
-		if (string.IsNullOrWhiteSpace(text))
-		{
-			return lines;
-		}
-
-		foreach (var part in MermaidText.SplitBreaks(text))
-		{
-			var line = "";
-			var at = 0;
-			while (at < part.Length)
-			{
-				if (IsSpace(part[at]))
-				{
-					at++;
-					continue;
-				}
-
-				_checkpoint.Check();
-				var start = at;
-				while (at < part.Length && !IsSpace(part[at]))
-				{
-					at++;
-				}
-
-				var word = part[start..at];
-				var whole = Fitting(word, width, kind) == word.Length;
-				if (line.Length > 0)
-				{
-					var longer = string.Concat(line, " ", word);
-					if (whole && Measured(longer, kind) <= width)
-					{
-						line = longer;
-						continue;
-					}
-
-					lines.Add(line);
-				}
-
-				while (!whole)
-				{
-					var length = Fitting(word, width, kind);
-					if (length == word.Length)
-					{
-						break;
-					}
-
-					lines.Add(word[..length].ToString());
-					word = word[length..];
-				}
-
-				line = word.ToString();
-			}
-
-			if (line.Length > 0)
-			{
-				lines.Add(line);
-			}
-		}
-
-		return lines;
-	}
-
-	/// <summary>The length of the longest start of <paramref name="word"/> that fits, which is one character at least.</summary>
-	private int Fitting(ReadOnlySpan<char> word, double width, TextKind kind)
-	{
-		var end = 0;
-		while (end < word.Length)
-		{
-			_checkpoint.Check();
-			var next = end + (char.IsHighSurrogate(word[end]) && end + 1 < word.Length ? 2 : 1);
-			if (end > 0 && Measured(word[..next], kind) > width)
-			{
-				return end;
-			}
-
-			end = next;
-		}
-
-		return end;
-	}
-
-	private static bool IsSpace(char c) => c is ' ' or '\t' or '\r' or '\n';
+	private List<string> Wrap(string? text, double width, TextKind kind) => WrappedText.Lines(text, width, Font(kind), _measurer, _checkpoint);
 
 	private double Widest(List<string> lines, TextKind kind)
 	{
@@ -587,6 +501,14 @@ internal sealed class FrameLayout
 				break;
 			case LegendSample.Bar:
 				WriteBar(svg, entry, sample);
+				if (entry.Paint is { } sign)
+				{
+					ToneDrawing.WriteSign(svg, sign, sample.X + sample.Width - SignRadius, middle, SignRadius);
+				}
+
+				break;
+			case LegendSample.Diamond:
+				Diamond.Write(svg, sample.X + (sample.Width / 2), middle, (SampleHeight / 2) - 1, entry.Fill!, entry.Stroke!, 1);
 				break;
 			case LegendSample.Sign:
 				ToneDrawing.WriteSign(svg, entry.Paint!, sample.X + SignRadius, middle, SignRadius);
@@ -628,13 +550,13 @@ internal sealed class FrameLayout
 
 	private static void WriteBar(SvgWriter svg, LegendEntry entry, PlacedSample sample)
 	{
-		WriteBox(svg, sample.X, sample.Y, sample.Width, sample.Height, 2, entry.Fill!, entry.Done is null ? entry.Stroke : null, entry.Dash);
+		WriteBox(svg, sample.X, sample.Y, SampleWidth, sample.Height, 2, entry.Fill!, entry.Done is null ? entry.Stroke : null, entry.Dash);
 		if (entry.Done is { } done)
 		{
-			WriteBox(svg, sample.X, sample.Y, sample.Width / 2, sample.Height, 2, done, null, null);
+			WriteBox(svg, sample.X, sample.Y, SampleWidth / 2, sample.Height, 2, done, null, null);
 			if (entry.Stroke is { } stroke)
 			{
-				WriteBox(svg, sample.X, sample.Y, sample.Width, sample.Height, 2, "none", stroke, entry.Dash);
+				WriteBox(svg, sample.X, sample.Y, SampleWidth, sample.Height, 2, "none", stroke, entry.Dash);
 			}
 		}
 	}

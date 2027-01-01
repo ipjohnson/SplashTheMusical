@@ -71,7 +71,8 @@ where `length` is the UTF-16 code units of the source the problem is about and 0
 The Worker runs `serveRenders` of the subpath `splash-the-musical-viewer/worker`. The package's own worker module
 gives it the mockup type beside the core's types. A host that wants its own `IIconProvider`, layout engines or diagram
 types writes a worker module that calls `serveRenders` with those parts, and gives each element a `StmRenderer` of
-that `Worker`.
+that `Worker`. A page that draws an [Avro schema](avro.md) adds its module, `avro` of `splash-the-musical/schema-modules`,
+the same way, and one that draws a [GraphQL schema](graphql.md) adds `graphQL`.
 
 **Icons.** An `IIconProvider` cannot cross `postMessage`, but an Iconify JSON icon set can. Each `StmRenderer` has
 `icons`, an `StmIcons`, and `stmIcons` is the default renderer's.
@@ -406,7 +407,7 @@ letter or holds a hyphen, is a selector too. Every other key is a property. A pl
 quoted one a string. A `style` block is CSS: in a selector, a tag and a pseudo-class are keywords, a combinator an
 operator, and an attribute's name a property. Inside a rule, each declaration is read as a flowchart's are.
 
-**A JSON or YAML document**, after the keyword line `jsonschema`, `json` or `yaml` or with no type line, has one reader,
+**A JSON or YAML document**, after the keyword line `jsonschema`, `avro`, `json` or `yaml` or with no type line, has one reader,
 because JSON is YAML's flow collection. Every key is a property, a quoted value a string, and a plain one a number or
 text, so `true` and `null` are text. A `#` comment is a comment, and `%%` is none, because the documents' readers take
 none. `toml` has no table.
@@ -420,6 +421,7 @@ type's lexer, which the comment above each table names:
 
 - `Keywords`, and `IgnoreCase` where the lexer takes a keyword in any case, as the jison lexers of sequence, state,
   ER, requirement, journey, timeline and quadrant diagrams do.
+- `BlockStrings`, a string that may run over lines, such as a description between `"""` in a GraphQL schema.
 - `TextKeywords`, whose argument is the rest of the line as text and strings, such as `title`, `section` and
   `accTitle`. After `accDescr`, a `{ }` block over several lines is text, as in a flowchart.
 - `ColonText`, where a `:` starts a label to the end of its line, as a sequence diagram's message does. A type whose
@@ -472,8 +474,8 @@ and draws the picture under one `Transform` of the controller's camera. A pan or
 nothing again.
 
 - **The renderer.** `StmRenderer` keeps one isolate, spawned on its first render, which builds its `Mermaid` once with
-  `createMermaid` of `tools/packages/dart/splash_the_musical.dart`, with the mockup type beside the host's modules. Each
-  render there writes the attribute output and measures it. On the web, which has no isolates, it renders in a later
+  `createMermaid` of `tools/packages/dart/splash_the_musical.dart`, with the mockup type beside the host's modules, such as
+  `SchemaModules.avro`. Each render there writes the attribute output and measures it. On the web, which has no isolates, it renders in a later
   event of the page's thread. The example does not build for the web yet: dart2js refuses integer literals of
   `splash_the_musical` that JavaScript cannot hold, as ipjohnson/SplashTheMusical#939 records. Several widgets may
   share one renderer, and a widget given none makes its own.

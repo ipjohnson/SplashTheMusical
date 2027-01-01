@@ -163,8 +163,239 @@ A config file whose `$schema` names the schema of its own tool is no JSON Schema
 document, whatever the file's name. A schema with no `$schema` needs the line `jsonschema` before it, or a file name
 that ends in `.schema.json` or `.schema.yaml`. A `$ref` to another file is a warning, and its row opens nothing.
 
-`Mockup.FromSchema` writes the form that a schema describes as the source of a
-[mockup](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md#from-a-json-schema), which you can edit.
-
 [docs/json-schema.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/json-schema.md) describes each row,
 what differs between the drafts and the config's `jsonschema` block.
+
+## A form from a schema
+
+`stm mockup --from-schema` writes the form a schema describes as the source of a mockup, a picture of a screen that you
+can edit. It takes a JSON Schema, or an OpenAPI 3.0 or 3.1 spec. Save this spec as `shop.yaml`:
+
+```yaml
+openapi: 3.1.0
+info:
+  title: Shop API
+  version: 1.0.0
+paths:
+  /orders:
+    post:
+      summary: Place an order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOrder'
+components:
+  schemas:
+    NewOrder:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          description: The receipt goes here
+        delivery:
+          type: string
+          enum: [standard, express, pickup]
+          default: standard
+        address:
+          type: object
+          required: [street, city]
+          properties:
+            street: { type: string }
+            city: { type: string }
+        giftNote: { type: string, maxLength: 200 }
+```
+
+`--focus` names a request body, with the same trail as `stm render`. Then draw the mockup:
+
+```console
+$ stm mockup --from-schema shop.yaml --focus '/orders > POST > body' > order.mockup
+$ stm render order.mockup -o order.svg
+```
+
+![The form New order: a required Email with its help text, a Delivery select that shows standard, a fieldset Address with a required Street and City, a Gift note and the button Submit](../../docs/mockup/form.png)
+
+Without `--focus`, the command lists the bodies of the spec and exits with 1:
+
+```console
+$ stm mockup --from-schema shop.yaml
+shop.yaml: error Source: An OpenAPI spec holds many schemas, so its form needs a focus that names a body or a schema. The bodies with a form are:
+  '/orders > POST > body'
+```
+
+A JSON Schema needs no `--focus`, and the form is of its root. `--focus` names a schema inside it, such as the address of
+the schema above:
+
+```console
+$ stm mockup --from-schema user.schema.json > user.mockup
+$ stm mockup --from-schema user.schema.json --focus address --width 360 > address.mockup
+```
+
+A `default`, or else the first of `examples`, is a field's value, and STM makes up no other. `readOnly` fields are left
+out. `Mockup.FromSchema` is the same conversion for a host.
+[docs/mockup.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md#from-a-schema) says what each
+kind of schema becomes.
+
+## Avro
+
+STM draws an Avro schema, the JSON of an `.avsc` file. Save this one as `order.avsc`:
+
+```json
+{
+  "type": "record",
+  "name": "Order",
+  "namespace": "shop.orders",
+  "doc": "An order of the shop",
+  "fields": [
+    { "name": "id", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "placedAt", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    {
+      "name": "customer",
+      "type": {
+        "type": "record",
+        "name": "Customer",
+        "namespace": "shop.people",
+        "fields": [
+          { "name": "name", "type": "string" },
+          { "name": "email", "type": ["null", "string"], "default": null }
+        ]
+      }
+    },
+    { "name": "status", "type": { "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID", "SENT"] }, "default": "OPEN" },
+    { "name": "giftTo", "type": ["null", "shop.people.Customer"], "default": null }
+  ]
+}
+```
+
+```console
+$ stm render order.avsc -o order.svg
+$ stm render order.avsc --focus customer -o customer.svg
+$ stm render order.avsc --focus shop.people.Customer -o customer.svg
+```
+
+The top level lists the record's fields, each with its type, its default after `=` and its `doc`. A logical type stands
+after its base type, as `long <timestamp-millis>`. A union with `null` reads `Customer┃null`, and an enum shows its
+symbols. A field of a record, an enum or a fixed type opens that type, and a field of any other union opens the list of
+its members. The last two commands draw the same level, because a focus may name a type too.
+
+A name is looked up in the namespace around it, and a type must be defined before it is used. A name that is not is an
+error at its line. A default that does not fit its field's type is a warning.
+
+In a source that is no `.avsc` file, the line `avro` stands before the schema, as in a fence or after front matter:
+
+```
+avro
+{ "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID", "SENT"] }
+```
+
+[docs/avro.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/avro.md) describes each row and the config's
+`avro` block.
+
+## GraphQL
+
+STM draws a GraphQL schema, the text of a `.graphql`, `.graphqls` or `.gql` file. Save this one as `shop.graphql`:
+
+```graphql
+type Query {
+  "One order, by the number on its receipt"
+  order(id: ID!): Order
+  orders(first: Int = 10, status: OrderStatus): [Order!]!
+}
+
+"An order of the shop"
+type Order {
+  id: ID!
+  customer: Customer!
+  status: OrderStatus!
+  note: String @deprecated(reason: "Use status")
+}
+
+type Customer {
+  name: String!
+  orders(first: Int = 10): [Order!]!
+}
+
+enum OrderStatus { OPEN PAID SENT }
+```
+
+```console
+$ stm render shop.graphql -o shop.svg
+$ stm render shop.graphql --focus 'Query > order' -o order.svg
+$ stm render shop.graphql --focus Customer -o customer.svg
+```
+
+The top level lists `Query`, `Mutation` and `Subscription`, or the types that `schema { ... }` names in their place, and
+then the other types by kind. A type lists its fields, each with the names of its arguments and its type as written. A
+field with arguments opens a level of them, whose row `returns` opens the type. Any other field opens its type at once.
+An interface lists the types that implement it, a union its members, and an enum its values. Each `extend` is merged into
+its type.
+
+A customer has orders and an order has a customer. In a viewer, a click on a type that is in the breadcrumbs goes back up
+to it.
+
+A schema is often split over files, and STM reads the one you give it. A type it does not define is a warning, and its
+rows show `not defined`.
+
+In a source that is no such file, the line `graphql` stands before the schema, as in a fence or after front matter:
+
+```
+graphql
+type Query { version: String! }
+```
+
+[docs/graphql.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/graphql.md) describes each row and the
+config's `graphql` block.
+
+## Add the module to your app
+
+`stm` draws Avro and GraphQL schemas as it is. `Mermaid.Default` does not, so that an app that has none does not carry the
+code. Without the module, a source that starts with `avro` or `graphql` is an error that names the module to add. Add it
+to the `Mermaid` you draw with. This is Avro's. GraphQL's is `SchemaModules.GraphQL`, which is `graphQL` in TypeScript and
+`SchemaModules.graphQL` in Dart:
+
+::: code-group
+
+```csharp [C#]
+using SplashTheMusical;
+
+var stm = new Mermaid(modules: [SchemaModules.Avro]);
+string svg = stm.RenderSvg("avro\n" + File.ReadAllText("order.avsc"));
+```
+
+```ts [TypeScript]
+import { createMermaid, renderSvg } from 'splash-the-musical';
+import { avro } from 'splash-the-musical/schema-modules';
+
+const stm = createMermaid({ modules: [avro] });
+const source = 'avro\n{ "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID"] }';
+const svg = renderSvg(source, undefined, stm);
+```
+
+```dart [Dart]
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+void main() {
+  final stm = createMermaid(modules: [SchemaModules.avro]);
+  final svg = renderSvg('avro\n{ "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID"] }', mermaid: stm);
+  print(svg);
+}
+```
+
+:::
+
+`SchemaModules.All`, which is `all` in TypeScript, holds the module of every type that an app adds this way. With
+[dependency injection](/guide/hosting/dotnet#dependency-injection), register the module beside `AddSplashTheMusical`:
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using SplashTheMusical;
+using SplashTheMusical.Diagrams;
+
+services.AddSplashTheMusical();
+services.AddSingleton<IDiagramModule>(SchemaModules.Avro);
+```
+
+`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#avro-and-graphql-schemas), and
+`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#avro-and-graphql-schemas).

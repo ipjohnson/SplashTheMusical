@@ -8,6 +8,12 @@ namespace SplashTheMusical.Looks;
 /// <summary>An opaque sRGB colour with whole channels from 0 to 255, as <c>#rrggbb</c> holds it.</summary>
 internal readonly struct SchemeColor(byte r, byte g, byte b)
 {
+	/// <summary>
+	/// <see cref="Linear"/> of each channel. A look's colours compare thousands of contrasts, and <see cref="JsMath.Pow"/>
+	/// took half of the npm <c>stm</c>'s start, because JavaScript has no fused multiply-add.
+	/// </summary>
+	private static readonly double[] LinearChannels = BuildLinearChannels();
+
 	public byte R { get; } = r;
 
 	public byte G { get; } = g;
@@ -56,7 +62,7 @@ internal readonly struct SchemeColor(byte r, byte g, byte b)
 		(color.B * weight) + (other.B * (1 - weight)));
 
 	/// <summary>The relative luminance of WCAG 2.</summary>
-	public double Luminance => (0.2126 * Linear(R)) + (0.7152 * Linear(G)) + (0.0722 * Linear(B));
+	public double Luminance => (0.2126 * LinearChannels[R]) + (0.7152 * LinearChannels[G]) + (0.0722 * LinearChannels[B]);
 
 	/// <summary>The hue of HSL in degrees, from 0 up to 360. A grey's is 0.</summary>
 	public double Hue
@@ -134,7 +140,18 @@ internal readonly struct SchemeColor(byte r, byte g, byte b)
 
 	private static byte Channel(double value) => (byte)Math.Clamp(Math.Round(value, MidpointRounding.AwayFromZero), 0, 255);
 
-	private static double Linear(byte channel)
+	private static double[] BuildLinearChannels()
+	{
+		var channels = new double[256];
+		for (var channel = 0; channel < channels.Length; channel++)
+		{
+			channels[channel] = Linear(channel);
+		}
+
+		return channels;
+	}
+
+	private static double Linear(int channel)
 	{
 		var c = channel / 255.0;
 		return c <= 0.04045 ? c / 12.92 : JsMath.Pow((c + 0.055) / 1.055, 2.4);

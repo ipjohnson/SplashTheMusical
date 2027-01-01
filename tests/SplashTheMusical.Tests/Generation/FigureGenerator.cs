@@ -61,7 +61,7 @@ internal static class FigureGenerator
 		from events in GenText.Line.Select(text => GenText.Without(text, ">()")).OrNull().Array[names.Count]
 		from points in Gen.Int[0, 3].Array[names.Count]
 		from edges in Edge.Array[0, 5]
-		from frame in Text.Array[9]
+		from frame in Text.Array[10]
 		from lists in GenText.Line.Array[0, 2].Array[3]
 		from notes in Row.Array[0, 3]
 		from across in Gen.Bool
@@ -125,11 +125,11 @@ internal static class FigureGenerator
 			}
 			else if (part == 2)
 			{
-				(document.Left ??= new FigureSide()).Blocks.Add(made[i]);
+				(document.Left ??= new FigureSide { Heading = frame[8] }).Blocks.Add(made[i]);
 			}
 			else
 			{
-				(document.Right ??= new FigureSide()).Blocks.Add(made[i]);
+				(document.Right ??= new FigureSide { Heading = frame[9] }).Blocks.Add(made[i]);
 			}
 		}
 

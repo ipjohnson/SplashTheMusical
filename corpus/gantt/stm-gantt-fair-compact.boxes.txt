@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 796d084862fb38b2
+box	section	Evening	10	104	39.766	12.283
+box	section	Field	10	56	23.844	12
+box	section	Food	10	80	25.078	12
+box	task	Evening / Concert	697.686	96.686	22.627	22.627
+box	task	Field / Build the stage	173	50	438	20
+box	task	Field / Lights	611	50	98	20
+box	task	Field / Mark the places	75	50	98	20
+box	task	Food / Order the food and the drinks	368	74	341	20
+box	task	Food / Permit	75	74	293	20
+box	task-text	Evening / Concert	655.469	101.5	38.897	12
+box	task-text	Field / Build the stage	355.609	53.5	72.781	12.283
+box	task-text	Field / Lights	645.32	53.5	29.359	12.283
+box	task-text	Field / Mark the places	85.172	53.5	77.656	12.283
+box	task-text	Food / Order the food and the drinks	466.953	77.5	143.094	12
+box	task-text	Food / Permit	205.609	77.5	31.781	12
+box	title	The summer fair	326.484	9	131.031	20
+canvas	0	0	784	172
+font	Liberation Sans	498

@@ -1,4 +1,3 @@
-using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Parsing;
 
 namespace SplashTheMusical.Diagrams.Gantt;
@@ -12,9 +11,6 @@ internal static class GanttAnnotations
 	private const int Section = AnnotationWords.FirstStatement;
 	private const int Task = AnnotationWords.FirstStatement + 1;
 	private const int Click = AnnotationWords.FirstStatement + 2;
-
-	/// <summary>The date format of a chart that sets none.</summary>
-	private const string DefaultFormat = "YYYY-MM-DD";
 
 	// 1 January 2024. A date that leaves out the year or the month is checked in a leap year and a month of 31 days.
 	private const double Now = 1_704_067_200_000;
@@ -41,7 +37,10 @@ internal static class GanttAnnotations
 		_ => AnnotationWords.Setting,
 	};
 
-	/// <summary>Adds a warning for each <c>@planned</c> and <c>@asof</c> that is no date of the chart, and no duration for the first.</summary>
+	/// <summary>
+	/// Adds a warning for each <c>@planned</c> and <c>@asof</c> that is no date of the chart, and no duration for the first,
+	/// and for each annotation of a milestone or a <c>vert</c> task that its drawing has no place for.
+	/// </summary>
 	public static void Check(GanttDocument document, DiagramParseContext context)
 	{
 		for (var i = 0; i < document.DiagramAnnotations.Count; i++)
@@ -55,10 +54,32 @@ internal static class GanttAnnotations
 
 		foreach (var statement in document.Statements)
 		{
+			if (statement.Annotations.Count == 0)
+			{
+				continue;
+			}
+
+			var vert = statement is GanttTask { Data: var line } && GanttDb.HasTag(line, "vert");
 			for (var i = 0; i < statement.Annotations.Count; i++)
 			{
 				var annotation = statement.Annotations[i];
-				if (annotation is { Word: "planned", Ignored: false, Value: { } value } && GanttDb.ParseDuration(value) is null && !IsDate(value, document.DateFormat))
+				if (annotation.Ignored)
+				{
+					continue;
+				}
+
+				if (vert && annotation.Word != "note")
+				{
+					AnnotationReader.RefuseWord(context, annotation, $"'@{annotation.Word}' stands above a task with a bar, not above a 'vert' task, which is a line.");
+				}
+				else if (annotation is { Word: "planned", Value: { } length } && GanttDb.ParseDuration(length) is not null)
+				{
+					if (statement is GanttTask { Data: var data } && GanttDb.HasTag(data, "milestone"))
+					{
+						AnnotationReader.RefuseWord(context, annotation, $"'@planned' above a milestone takes a date in the chart's dateFormat, and '{length}' is a duration.");
+					}
+				}
+				else if (annotation is { Word: "planned", Value: { } value } && !IsDate(value, document.DateFormat))
 				{
 					AnnotationReader.RefuseValue(context, Words, annotation);
 				}
@@ -68,10 +89,9 @@ internal static class GanttAnnotations
 
 	private static bool IsDate(string value, string? dateFormat)
 	{
-		var format = StateLexer.Trim(dateFormat ?? "").ToString();
 		try
 		{
-			return !double.IsNaN(GanttDayjs.ParseStrict(value, format.Length > 0 ? format : DefaultFormat, Now));
+			return !double.IsNaN(GanttDb.ParseDate(value, dateFormat, Now));
 		}
 		catch (GanttScriptException)
 		{

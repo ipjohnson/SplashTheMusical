@@ -6,12 +6,14 @@ ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it), in
 `src/SplashTheMusical/Diagrams/Figure`, and `FigureBuilder` there builds one in code. It draws none yet, so a render
-fails and says so. The other arrangements, the command `stm figure` and the skill are not built.
-[corpus/figure](../corpus/figure/README.md) holds the figures that tests read.
+fails and says so. `stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
+`src/SplashTheMusical.Commands`. The skill `splashthemusical-figure` says when to write a figure and how.
+[corpus/figure](../corpus/figure/README.md) holds the figures that tests read. The other arrangements and
+`stm figure --from-flowchart` are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
-the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change, and
-[The trial](#the-trial) is meant to change them.
+the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
+[The trial](#the-trial) says what fresh agents wrote, and what it changed.
 
 ## Summary
 
@@ -128,7 +130,8 @@ other over time, and for one thing inside two others.
 ## Decisions
 
 The owner's decisions are quoted with the date. The plan's are the choices of the plan that builds the type. The others
-are this document's. A review or the trial can change any that is not the owner's.
+are this document's, or come from the counts of [the trial](#the-trial). A review or another trial can change any that
+is not the owner's.
 
 | # | Decision | Choice | Whose |
 |---|---|---|---|
@@ -145,6 +148,13 @@ are this document's. A review or the trial can change any that is not the owner'
 | 11 | The layout | A layout of the type's own, and not rules inside DeathRattleDazzle | The plan's, after a spike drew two life cycles with no overlap |
 | 12 | The number of blocks | No limit but `ResourceLimits`' | This document's. A figure of 21 states drew without a fault in the spike, so a warning at 24 had no ground |
 | 13 | The examples | Neutral, made-up subjects, and not the hand figures' own | The plan's. The hand figures show another project's internals |
+| 14 | A heading after `left:` and `right:` | Taken, as after `path:` and `row:`, and it names what the side is about | The trial's. 5 Opus agents wrote one, on 10 lines, and the message that refused it made them drop what it said |
+| 15 | A point that no edge leaves | The warning `Unreached`, and the reference says that a point is a rule with more than one answer | The trial's. 14 of 23 figures by Haiku had such a point, and it decides nothing. This document's own example had one too |
+| 16 | Words of `point:` with no point | `UnusedWords` says to leave the line out, and no longer to write a point | The trial's. One agent did what the message said and added a point that decides nothing |
+| 17 | `source:` | A file, a page or a person a reader can go to, and no line when there is none | The trial's. 15 of 23 figures by Haiku named something like "the description of the job". No check can tell, so the reference and the skill say it |
+| 18 | A block named after a kind, such as `pay machine` beside `kind pay` | Still refused, with one problem that gives both ways out. Edges that use the name get no problem of their own | The trial's, from 2 runs. Taken as a block, `fail queued: main moved` would be a block too, and it is an edge with its arrow missing |
+| 19 | A thing that goes round between its states, such as a lock | A `stateDiagram-v2`, named in the reference's first sentences and in the skill | The trial's. 5 of 6 Opus replies drew a door lock as a figure, and "no way is the usual one" did not stop them |
+| 20 | What a host puts in its prompt | The whole page of `stm figure --reference`, and not its sentence alone | The trial's. None of 19 figures written from the sentence was valid, and 20 of 23 written from the page were |
 
 ## An example
 
@@ -176,6 +186,7 @@ left:
   changes-requested: Back with the author, who pushes a fix.
   conflicted: main moved, and the branch no longer merges. The author rebases.
   review -> changes-requested: changes requested
+  (merge rules) -> review: another approval is needed
   fail queued -> conflicted: main moved
   changes-requested, conflicted -> checks: a new push runs the checks again
 
@@ -198,14 +209,15 @@ The picture below is a reference placed by hand, as the hand figure was. STM doe
 rules of this design are held to: a build of the type is good when a reader picks its drawing of this source as often
 as the reference.
 
-![The life cycle of a pull request as a figure: six states down the middle from draft to merged with a point named merge rules between review and queued, the states changes-requested and conflicted on the left with one joined line back to checks, the state failing on the right with two failure lines joined into it, a panel of three notes, the end closed with a dashed stub and the words "close: from any state that has not ended", and a legend of the roles, the point, the mark and the failure kind](figure/pull-request.png)
+![The life cycle of a pull request as a figure: six states down the middle from draft to merged with a point named merge rules between review and queued with a line back to review, the states changes-requested and conflicted on the left with one joined line back to checks, the state failing on the right with two failure lines joined into it, a panel of three notes, the end closed with a dashed stub and the words "close: from any state that has not ended", and a legend of the roles, the point, the mark and the failure kind](figure/pull-request.png)
 
 [figure/pull-request.svg](figure/pull-request.svg) is the picture's SVG.
 
 What the reference shows of the rules:
 
 - The blocks of `path:` stand in one column, and each hop's text is beside its line.
-- `(merge rules)` is a point, drawn as a small diamond on the line with its name beside it.
+- `(merge rules)` is a point, drawn as a small diamond on the line with its name beside it. Its other answer leaves it
+  at the side.
 - The two edges into `checks` from the left share their text, so they are one line with one label.
 - The two failures into `failing` are one line. Each keeps its own text where it starts.
 - `any -> closed` is the sentence "close: from any state that has not ended" and a stub.
@@ -269,7 +281,7 @@ These have the meaning and the drawing they have around a Mermaid type.
 | `figure Life cycle of a pull request` | The title |
 | `subtitle: A repository with a merge queue.` | One sentence under the title: what the figure covers, or what to see in it |
 | `notes:` with a row for each note | Something a reader should know about the whole figure |
-| `source: The repository's settings page` | What the figure was made from. It may stand several times |
+| `source: The repository's settings page` | What the figure was made from: a file, a page or a person the reader can go to. Without one, leave the line out. It may stand several times |
 | `leftout: A pull request from a fork` | What the subject has and the figure does not show. It may stand several times |
 
 - **A note's heading** is what stands before its first colon, as `Why the queue: two changes may break each other`. A
@@ -434,9 +446,11 @@ left:
   round brackets: `> approved > (merge rules)`. Either may be left out, and so may the line.
 - **Every hop is an edge.** No other line repeats it. The blocks of a path and of a row take no other edge among them,
   so an edge stands under `left:` or `right:`.
-- **A point's name stands on one hop.**
-- **`left:` and `right:`** hold the blocks of a side and the edges drawn on it. The author chooses the side. A good
-  habit is what comes back on the left, and what goes wrong on the right.
+- **A point is a rule with more than one answer.** One goes on along the path, and an edge that leaves the point gives
+  each other one. Its name stands on one hop.
+- **`left:` and `right:`** have a heading or none, as `right: When it goes wrong`. They hold the blocks of a side and
+  the edges drawn on it. The author chooses the side. A good habit is what comes back on the left, and what goes wrong
+  on the right.
 - **`row:`** is a short second sequence above the path, for what leads up to it. Its blocks are joined in order. A
   `note:` line in it stands beside the row.
 - **A path that visits a block twice is an error.** So is an edge that names no block.
@@ -753,9 +767,10 @@ suggested.
   - a row of `table:` with the wrong number of cells
   - a source with no arrangement or with two
 - **Warnings** come with the picture: `NoSentence`, `LongText` for a sentence of more than three lines, `LongLabel`,
-  `Unreached` for a side block no edge touches or an outcome no answer leads to, and `UnusedWords` for a role, a kind, a
-  mark or words of `point:` that the figure does not use. Three lines are 120 characters, the width of a side block in
-  the picture above. `Unreached` and `UnusedWords` wait until the source has no error.
+  `Unreached` for a side block no edge touches, a point no edge leaves or an outcome no answer leads to, and
+  `UnusedWords` for a role, a kind, a mark or words of `point:` that the figure does not use. Three lines are 120
+  characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source has no
+  error.
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
@@ -767,9 +782,13 @@ block, what a reader would ask. A stage, a span and an end do not get it.
 An agent has not seen this language where it learned to write, as `mockup`'s design says of that type. So it comes
 from STM, in the three forms a mockup has:
 
-- **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by
-  a test. It gives the lines, the tones, the forms of a block and an edge, and one worked example.
-- **Problems that say what to write**, `stm figure --check`, in the form above, with `--json`.
+- **A reference of one page**, `stm figure --reference`, written from the tables the parser reads and held to them by a
+  test. It says first when to write a figure and when which Mermaid type, and gives the lines, the forms of a block, a
+  hop, an edge and a `join`, the tones, and one worked example. It names only what the parser takes, so it has no
+  arrangement but the path. A host puts it in every session, so a test keeps it to 6,000 characters, which are about
+  1,500 tokens.
+- **Problems that say what to write**, `stm figure --check [input] [--json]`, in the form above. It exits with 1
+  on an error and with 0 on warnings alone. A source whose first line is no keyword gets `NoKeyword`.
 - **A skill**, `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md`, beside the animation's. It says how to
   write a figure and, first, when.
 
@@ -780,18 +799,19 @@ piece instead of mermaid.js?" An agent writes Mermaid for three reasons, and eac
 
 | Why an agent writes Mermaid | What changes it | Whose part |
 |---|---|---|
-| The host's prompt names the `mermaid` fence as the way to show a diagram | The prompt names the `figure` fence beside it, with one sentence that says when: to explain how something works, such as a life cycle, a set of choices or what holds what up. Mermaid stays for what [its table](enhanced-diagrams.md#which-one-to-write) gives it | The host's |
+| The host's prompt names the `mermaid` fence as the way to show a diagram | The prompt names the `figure` fence beside it, and holds the whole page of `stm figure --reference`. The page's first sentences say when to write a figure and when a Mermaid type. The sentences without the page are not enough: [the trial](#the-trial) got no valid figure from them | The host's |
 | A fence costs no tool call, and a hand-drawn SVG costs a long run | A figure is a fence too. The host draws a `figure` fence as it draws a `mermaid` one, and decision 10 draws a figure in a `mermaid` fence | The host's and STM's |
 | It has seen Mermaid and not this language | The reference, the check and the skill of [What an agent is given](#what-an-agent-is-given) | STM's |
 
 Two more parts are STM's:
 
 - **The skill's first section is when.** It holds the table of
-  [enhanced-diagrams.md](enhanced-diagrams.md#which-one-to-write), so an agent that loads it picks before it writes.
+  [enhanced-diagrams.md](enhanced-diagrams.md#which-one-to-write) with what is built today, so an agent that loads it
+  picks before it writes.
 - **A flowchart that should have been a figure is told so.** [From a flowchart](#from-a-flowchart) gives the
   conversion, and `stm` can name it when a flowchart's labels hold a name, a colon and a sentence.
 
-Whether an agent then writes a figure is measured, not assumed. [The trial](#the-trial) counts it.
+Whether an agent then writes a figure is measured, not assumed. [The trial](#the-trial) counted it.
 
 ## From a flowchart
 
@@ -851,21 +871,37 @@ project's engines are.
 ## The trial
 
 `mockup` had a trial: fresh agents wrote screens from the design, and what they wrote by habit changed the language,
-as its decision 26 records. A figure has one for two questions.
+as its decision 26 records. A figure had one on Jan 1, 2027, with Claude Opus 5.6 and Claude Haiku 5.5.
+ipjohnson/SplashTheMusical#1138 has its texts, its requests and the count of each run.
 
-**What the language gets wrong.** Each agent gets the reference, a check that reports problems, and a subject to
-explain from a short text. It gets no picture. What is counted for each run: the problems of the first check by code,
-the checks until none is left, what the agent wrote that the language does not have, and whether the figure says what
-the text said.
+**Can an agent that has never seen the language write a figure?** Each of 24 agents got the reference, the check and a
+text to explain, and no picture. All 24 wrote a figure that passes, 14 on the first check and 10 on the second. Opus
+left out none of the 198 facts that were counted. Haiku gave 10 of them only in part, and 3 of its figures have a line
+that contradicts the text. The check finds no wrong sentence.
 
-**Whether an agent writes one at all.** Each agent gets a host's prompt and a request such as "explain how a pull
-request gets merged here". One prompt names only the `mermaid` fence. The other names the `figure` fence too, with
-the one sentence of [How an agent comes to write one](#how-an-agent-comes-to-write-one). What is counted is what
-each agent writes: a figure, a flowchart, prose or a hand-drawn SVG. Some requests are for a Mermaid type, such as a
-database, so the count also shows a figure written where Mermaid was right.
+**Does an agent pick the right type?** 96 replies to eight requests matched
+[the table](enhanced-diagrams.md#which-one-to-write) in 80 cases. 10 of the 16 misses drew questions with outcomes as a
+`flowchart`, which is what the table now says until `questions:` is built. 5 drew a door lock as a figure.
 
-The trial needs a parser and a check, and no layout. Its agents do not see a drawing, as an agent in a host mostly
-does not.
+**What it changed** is decisions 14 to 20.
+
+**What it did not change:**
+
+- **`TwoRoles`, `LongLabel`, a hop after the last block and a tone used as a role** came once each, and the message for
+  each fixed it in one check.
+- **The title on the fence's own line and the roles of the reference's example used without a `role` line** came in 1
+  and 2 replies of agents that had no check. The page now says that the `figure` line stands in a fence too, and to
+  define one's own roles.
+- **The parts of a system** became steps in all 3 figures that Haiku wrote of them. That is a reason to build
+  [`map:`](#a-map-with-a-route), and not to change `path:`. Until then the table gives a `flowchart`.
+
+**A second try after the changes** asked both models for three of the requests, 3 times each, once with the page in the
+prompt and once with the skill's text. All 36 replies picked the table's type: a `gantt` for the plan of an exhibition,
+a `stateDiagram-v2` for the door lock and a `figure` for the states of a delivery. 11 of the 12 figures had no error,
+and each of their points had an edge for its other answer. One had its title on the fence's own line.
+
+Three runs for each text or request show a habit and not a rate. The agents saw no drawing, and no figure was drawn, so
+the trial does not say whether their figures look right.
 
 ## Target figures
 

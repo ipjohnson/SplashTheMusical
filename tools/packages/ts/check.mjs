@@ -1,9 +1,10 @@
 // Checks the functions and exports of tools/packages/ts/index.ts in the npm package splash-the-musical that
-// tools/packages/transpiled.sh builds in <folder>: a host's layout engine as the site's samples write it, a flowchart
-// built from nothing, the wrappers of the overloads C# names one way, and the time of RenderDeadline and of an
+// tools/packages/transpiled.sh builds in <folder>: a host's layout engine as the site's samples write it, the subpath
+// schema-modules, a flowchart built from nothing, the wrappers of the overloads C# names one way, and the time of RenderDeadline and of an
 // animation. It prints each problem and exits with 1 on any.
 //
 //   node tools/packages/ts/check.mjs <folder>
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -52,6 +53,29 @@ const rowMermaid = stm.createMermaid({ options: rowOptions, layoutEngines: [row]
 check(stm.renderSvg('flowchart LR\n  a --> b', undefined, rowMermaid).startsWith('<svg'), 'a render with the engine row gives an SVG');
 check(tokens.length === 1, `the engine row is called once, not ${tokens.length} times`);
 check(tokens[0] instanceof stm.CancellationToken, 'the engine row gets a CancellationToken');
+
+// The subpath schema-modules exports each module of C#'s SchemaModules, and a source of one without its module names it.
+const core = await import(pathToFileURL(resolve(folderArg, 'dist/core.js')).href);
+const schemaModules = await import(pathToFileURL(resolve(folderArg, 'dist/schema-modules.js')).href);
+const members = Object.entries(Object.getOwnPropertyDescriptors(core.SchemaModules)).filter(([, d]) => d.get !== undefined).map(([name]) => name);
+check(members.sort().join() === Object.keys(schemaModules).sort().join(), `schema-modules exports ${Object.keys(schemaModules)}, and SchemaModules has ${members}`);
+check(core.SchemaModules.all.length === schemaModules.all.length, 'schema-modules.all has every module of SchemaModules.all');
+check(core.SchemaModules.all.every((module, i) => module === schemaModules.all[i]), 'schema-modules.all has the modules of SchemaModules.all');
+check(stm.SchemaModules === undefined, 'the root does not export the class SchemaModules, which a bundler keeps whole');
+const avroSource = 'avro\n{"type": "record", "name": "Order", "fields": [{"name": "id", "type": "long"}]}';
+const missing = stm.tryParse(avroSource).diagnostics[0]?.message ?? '';
+const [, missingExport, missingSubpath] = /the export (\w+) of splash-the-musical\/([\w-]+) in JavaScript/.exec(missing) ?? [];
+check(missingExport === 'avro' && missingExport in schemaModules, `an avro source without the module names an export of schema-modules, not: ${missing}`);
+const manifest = JSON.parse(readFileSync(resolve(folderArg, 'package.json'), 'utf8'));
+check(manifest.exports[`./${missingSubpath}`]?.default === './dist/schema-modules.js', `the subpath ${missingSubpath} that the problem names is the package's`);
+check(stm.renderSvg(avroSource, undefined, stm.createMermaid({ modules: [schemaModules.avro] })).includes('>Order<'), 'an avro source draws with the module');
+
+const graphQLSource = 'graphql\ntype Query { order(id: ID!): Order }\ntype Order { id: ID! }';
+check(/the export graphQL of splash-the-musical\/schema-modules/.test(stm.tryParse(graphQLSource).diagnostics[0]?.message ?? ''), 'a graphql source without the module names the export graphQL');
+const onOrder = new stm.RenderOptions();
+onOrder.focus = 'Query > order';
+const drawnOrder = stm.renderSvg(graphQLSource, onOrder, stm.createMermaid({ modules: [schemaModules.graphQL] }));
+check(drawnOrder.includes('>returns<'), 'a graphql source draws the arguments of a field with the module');
 
 // A flowchart built from nothing has the type and keyword of C#'s new FlowchartDocument().
 const order = new stm.FlowchartDocument();

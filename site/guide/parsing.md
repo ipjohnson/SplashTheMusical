@@ -181,6 +181,7 @@ void main() {
 
 `Mermaid.CoreModules` lists the modules of the types STM parses, each with its `DiagramType`. Some types have more than
 one, as mermaid.js has: a flowchart is `flowchart-v2`, or `flowchart-elk` when its keyword is `flowchart-elk`.
+`SchemaModules.All` lists those of the types that a host [adds itself](/guide/schema-documents#add-the-module-to-your-app).
 
 ## Limits on a parse
 

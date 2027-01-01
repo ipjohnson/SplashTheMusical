@@ -48,7 +48,8 @@ fi
 
 # The files of a package that no build of the sample reads.
 for entry in \
-	SplashTheMusical:skills/splashthemusical-animate/SKILL.md; do
+	SplashTheMusical:skills/splashthemusical-animate/SKILL.md \
+	SplashTheMusical:skills/splashthemusical-figure/SKILL.md; do
 	id=${entry%%:*}
 	file=${entry#*:}
 	listing=$(unzip -Z1 "$packages/$id.$version.nupkg")

@@ -1,6 +1,6 @@
 // Writes the diagrams of the sample page: the first case of each folder of corpus, as tools/packages/cli-compare.sh
 // picks them, the editor's first source, the animated diagrams, the mockups, the diagrams with icons, the collapsible
-// flowcharts and the OpenAPI specs drawn one level at a time. cases.json holds each with its source for the page, and
+// flowcharts, and the OpenAPI specs and the Avro schema drawn one level at a time. cases.json holds each with its source for the page, and
 // cases.txt holds .NET's renderer and the path of each for WebViewerSvgsTests, which writes .NET's SVGs. A level a
 // case drills to has a line of its own with its trail and the name of its SVG.
 //
@@ -59,6 +59,12 @@ add('level', 'corpus/openapi/plans.yaml').levels = ['/plans', '/plans/{id}'].map
 add('level', 'corpus/openapi/long-lists.yaml');
 add('level', 'corpus/openapi/cells.yaml');
 add('level', 'corpus/openapi/plans.json');
+// An Avro schema after its keyword line, drawn by the worker that has its module and refused by the one that does not.
+writeFileSync(join(out, 'generated', 'order.mmd'), 'avro\n' + readFileSync(join(repo, 'corpus', 'avro', 'order.avsc'), 'utf8'));
+const order = relative(repo, join(out, 'generated', 'order.mmd'));
+add('level', order, 'schemas', 'schemas', 'level: an Avro schema').levels = ['customer', 'payment', 'payment > Card'].map((focus, i) => ({ focus, file: `corpus/avro/order.avsc.level-${i + 1}` }));
+writeFileSync(join(out, 'generated', 'order-without-module.mmd'), 'avro\n"string"\n');
+add('level', relative(repo, join(out, 'generated', 'order-without-module.mmd')), 'default', 'default', 'level: an Avro schema without its module');
 
 const corpus = join(repo, 'corpus');
 for (const folder of readdirSync(corpus).sort()) {

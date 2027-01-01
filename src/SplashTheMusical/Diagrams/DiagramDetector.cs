@@ -14,8 +14,8 @@ namespace SplashTheMusical.Diagrams;
 /// <c>docs/upstream-map.md</c> lists the detectors. Most are prefix matches with no word boundary, so <c>graphs</c> is a
 /// flowchart. The <c>c4</c> detector is <c>/^\s*C4Context|C4Container|C4Component|C4Dynamic|C4Deployment/</c>, so the last
 /// four keywords match anywhere in the text, ahead of every detector registered after <c>c4</c>. The keywords
-/// <c>json</c>, <c>yaml</c> and <c>toml</c> are STM's own data documents, and <c>jsonschema</c> its JSON Schemas, which no
-/// detector of mermaid.js claims.
+/// <c>json</c>, <c>yaml</c> and <c>toml</c> are STM's own data documents, <c>jsonschema</c> its JSON Schemas, and
+/// those of <see cref="AddedTypes"/> the types of <see cref="SchemaModules"/>. No detector of mermaid.js claims them.
 /// </remarks>
 internal static class DiagramDetector
 {
@@ -59,6 +59,12 @@ internal static class DiagramDetector
 			|| JsonSchema.JsonSchemaDetector.IsSchema(text, Schemas.DocumentKey.HasFrontMatter(source[..keyword])))
 		{
 			return JsonSchema.JsonSchemaDocument.Type;
+		}
+
+		// STM's own types that a host adds, ahead of c4's detector, which finds its keywords anywhere.
+		if (AddedTypes.Of(text) is { } added)
+		{
+			return added;
 		}
 
 		// STM's own types, ahead of c4's detector for the same reason.

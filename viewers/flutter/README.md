@@ -36,6 +36,24 @@ describes the controller, the input, the icons and the animation player.
 An OpenAPI spec is drawn one level at a time. A tap on a row drills into its level, and a tap on a crumb, Escape or
 Back goes up. `StmDiagramController.trail` gives the trail of the level drawn, and `setTrail` moves to another.
 
+## Avro schemas
+
+An Avro schema is drawn one level at a time too. A `StmDiagram` with no `renderer` does not draw one, so that an app
+without Avro schemas does not carry the code. An app that has them adds the type's module to a `StmRenderer`, which
+several widgets may share:
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:splash_the_musical_viewer/splash_the_musical_viewer.dart';
+
+final renderer = StmRenderer(modules: [SchemaModules.avro]);
+
+Widget schema(String avsc) => StmDiagram(source: 'avro\n$avsc', renderer: renderer);
+```
+
+`SchemaModules.graphQL` draws a GraphQL schema, and `SchemaModules.all` holds every module that an app adds this way. Without the module, the widget reports an error that
+names the module to add.
+
 ## Edit
 
 ```dart

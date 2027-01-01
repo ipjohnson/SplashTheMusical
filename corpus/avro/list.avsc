@@ -1,0 +1,7 @@
+{
+  "type": "array",
+  "items": [
+    "null",
+    { "type": "record", "name": "Reading", "namespace": "garden", "fields": [{ "name": "moisture", "type": "double", "default": 0.5 }] }
+  ]
+}

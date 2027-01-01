@@ -118,7 +118,14 @@ public class SharedStmCommandTests
 	[Row("mockup --check --json --json", "--json is given twice")]
 	[Row("mockup --reference a.mockup", "mockup --reference takes no input")]
 	[Row("mockup --plain", "mockup has no option --plain")]
-	public void AUsageErrorOfAnimateOrMockupPrintsTheUsage(string args, string message)
+	[Row("figure", "figure needs --reference or --check")]
+	[Row("figure --reference --check", "figure takes one of --reference and --check")]
+	[Row("figure --reference a.figure", "figure --reference takes no input")]
+	[Row("figure --reference --json", "--json applies only to figure --check")]
+	[Row("figure --check --json --json", "--json is given twice")]
+	[Row("figure --check a.figure b.figure", "figure takes one input")]
+	[Row("figure --plain", "figure has no option --plain")]
+	public void AUsageErrorOfAnimateMockupOrFigurePrintsTheUsage(string args, string message)
 	{
 		var host = new MemoryHost();
 

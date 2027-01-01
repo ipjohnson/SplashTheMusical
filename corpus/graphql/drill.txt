@@ -1,0 +1,24 @@
+---
+title: From an order to its customer
+animation:
+  steps:
+    - drill: Query
+    - drill: Query > order
+    - drill: Query > order > returns
+    - drill: Query > order > returns > customer
+    - drill: ''
+---
+graphql
+type Query {
+  order(id: ID!): Order
+}
+
+type Order {
+  id: ID!
+  customer: Customer!
+}
+
+type Customer {
+  name: String!
+  orders(first: Int = 10): [Order!]!
+}

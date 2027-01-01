@@ -43,11 +43,13 @@ Build output goes to `.artifacts/`.
 | A new diagram type, its shared files and partial hooks | [docs/adding-a-diagram-type.md](docs/adding-a-diagram-type.md) |
 | The mockup diagram type, STM's own, in `src/SplashTheMusical/Mockups` | [docs/mockup.md](docs/mockup.md) |
 | The mockup's built-in components, with Material Design 3's names: their props, slots, classes and variants | [docs/mockup-components.md](docs/mockup-components.md) |
-| STM's own drawing of Mermaid's types: when to write a Mermaid type and when a figure, the `%% @word` comments, each type's words, the frame and tones shared with `figure`, and the way back to mermaid.js's drawing. Only the tones, the frame, the reading of the comments and the default look `stm` with `%% @look` are built | [docs/enhanced-diagrams.md](docs/enhanced-diagrams.md) |
+| STM's own drawing of Mermaid's types: when to write a Mermaid type and when a figure, the `%% @word` comments, each type's words, the frame and tones shared with `figure`, and the way back to mermaid.js's drawing. The tones, the frame, the reading of the comments, the default look `stm` with `%% @look`, and the gantt chart's layout with its comments, which no look turns on yet, are built | [docs/enhanced-diagrams.md](docs/enhanced-diagrams.md) |
 | The diagram type `figure`, STM's own, which explains how something works: its line syntax, its arrangements, its rules, its problems and what is not known yet. Only a main path is parsed, and no figure is drawn | [docs/figure.md](docs/figure.md) |
 | The diagram type `openapi`, STM's own: an OpenAPI spec drawn one level at a time, its levels, its focus and its `openapi` config block | [docs/openapi.md](docs/openapi.md) |
 | The diagram type `asyncapi`, STM's own: an AsyncAPI 2.x or 3.x document drawn one level at a time, its levels, its traits and schema formats, and its `asyncapi` config block | [docs/asyncapi.md](docs/asyncapi.md) |
 | The diagram type `jsonschema`, STM's own: a JSON Schema drawn one level at a time, how one is known, its rows, its drafts and its references | [docs/json-schema.md](docs/json-schema.md) |
+| The diagram type `avro`, STM's own, which a host adds from `SchemaModules`: an Avro schema drawn one level at a time, its names, its defaults and its rows | [docs/avro.md](docs/avro.md) |
+| The diagram type `graphql`, STM's own, which a host adds from `SchemaModules`: a GraphQL schema drawn one level at a time, its operations, its extensions, its rows and the names it does not define | [docs/graphql.md](docs/graphql.md) |
 | Data documents, STM's own type that draws a JSON, YAML or TOML document one level at a time, in `src/SplashTheMusical/Diagrams/Data` | [docs/data-documents.md](docs/data-documents.md) |
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |

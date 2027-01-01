@@ -249,10 +249,10 @@ internal static class MockupReference
 		Wrap(page, "  " + component.Name.PadRight(23), words, " ", new string(' ', 25));
 	}
 
-	private static void Heading(StringBuilder page, string title) => page.Append('\n').Append(title).Append('\n');
+	internal static void Heading(StringBuilder page, string title) => page.Append('\n').Append(title).Append('\n');
 
 	/// <summary>Each line of <paramref name="text"/> after <paramref name="indent"/>.</summary>
-	private static void Lines(StringBuilder page, string indent, string text)
+	internal static void Lines(StringBuilder page, string indent, string text)
 	{
 		foreach (var line in text.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n').Split('\n'))
 		{
@@ -266,7 +266,7 @@ internal static class MockupReference
 	}
 
 	/// <summary><paramref name="left"/> indented by two, and <paramref name="right"/> from <paramref name="column"/>, or two spaces after a longer left.</summary>
-	private static void Row(StringBuilder page, string left, int column, string right)
+	internal static void Row(StringBuilder page, string left, int column, string right)
 	{
 		page.Append("  ").Append(left);
 		if (right.Length > 0)
