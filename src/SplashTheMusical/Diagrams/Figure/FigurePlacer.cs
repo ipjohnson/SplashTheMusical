@@ -76,6 +76,7 @@ internal sealed partial class FigurePlacer
 	private readonly FigureDocument _document;
 	private readonly Checkpoint _checkpoint;
 	private readonly FigureTexts _texts;
+	private readonly DiagramTones _tones;
 	private readonly FigureCards _cards;
 	private readonly FigurePulls _pulls;
 	private readonly FigureNets _nets;
@@ -100,7 +101,8 @@ internal sealed partial class FigurePlacer
 		_turned = document.Direction == FigureDirection.Right;
 		var family = Mermaid.FontFamily(context.Config);
 		_texts = new FigureTexts(context.TextMeasurer, family, _checkpoint);
-		_cards = new FigureCards(document, _texts, DiagramTones.Of(context), family, context.TextMeasurer);
+		_tones = DiagramTones.Of(context);
+		_cards = new FigureCards(document, _texts, _tones, family, context.TextMeasurer);
 		_pulls = new FigurePulls(document, _checkpoint);
 		_nets = new FigureNets(document, _checkpoint);
 		var path = document.Path ?? new FigurePath();
@@ -125,6 +127,9 @@ internal sealed partial class FigurePlacer
 	public FigureNets Nets => _nets;
 
 	public FigureTexts Texts => _texts;
+
+	/// <summary>The room before the text of an edge for the sign of its kind, or 0 for a kind without one.</summary>
+	public double SignRoom(FigureEdge edge) => _tones[FigureTones.OfKind(_document, edge.Kind)].Sign == ToneSign.None ? 0 : FigureTones.SignRoom;
 
 	/// <summary>The length of the path, from the start of its first block to the end of its last.</summary>
 	private double PathEnd => _starts[^1];
@@ -239,7 +244,7 @@ internal sealed partial class FigurePlacer
 					}
 
 					item.Target ??= target;
-					item.Sentences.Add(new StubText(edge, runs));
+					item.Sentences.Add(new StubText(edge, runs, SignRoom(edge)));
 				}
 			}
 		}
@@ -388,7 +393,7 @@ internal sealed partial class FigurePlacer
 		{
 			foreach (var sentence in item.Sentences)
 			{
-				widest = Math.Max(widest, _texts.Wrap(FigureTextKind.Stub, sentence.Runs, most).Width);
+				widest = Math.Max(widest, sentence.SignRoom + _texts.Wrap(FigureTextKind.Stub, sentence.Runs, most - sentence.SignRoom).Width);
 			}
 		}
 
@@ -477,7 +482,7 @@ internal sealed partial class FigurePlacer
 		var height = 0.0;
 		foreach (var sentence in item.Sentences)
 		{
-			sentence.Lines = _texts.Wrap(FigureTextKind.Stub, sentence.Runs, width);
+			sentence.Lines = _texts.Wrap(FigureTextKind.Stub, sentence.Runs, width - sentence.SignRoom);
 			height += sentence.Lines.Height;
 		}
 
@@ -585,7 +590,7 @@ internal sealed partial class FigurePlacer
 		var lines = 0;
 		foreach (var sentence in item.Sentences)
 		{
-			lines += _texts.Wrap(FigureTextKind.Stub, sentence.Runs, width).Lines.Count;
+			lines += _texts.Wrap(FigureTextKind.Stub, sentence.Runs, width - sentence.SignRoom).Lines.Count;
 		}
 
 		return card.Height <= MostShortHeight && card.Labels[0].Text.Lines.Count == 1 && lines <= MostShortLines;
@@ -714,8 +719,11 @@ internal sealed partial class FigurePlacer
 		public double Across { get; set; }
 	}
 
-	private sealed class StubText(FigureEdge edge, List<FigureRun> runs)
+	private sealed class StubText(FigureEdge edge, List<FigureRun> runs, double signRoom)
 	{
+		/// <summary>The room before the text for the sign of the edge's kind.</summary>
+		public double SignRoom { get; } = signRoom;
+
 		public FigureEdge Edge { get; } = edge;
 
 		public List<FigureRun> Runs { get; } = runs;

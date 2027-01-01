@@ -5,6 +5,12 @@ internal sealed partial class FigureRouter
 	private const double ChipPaddingX = 5;
 	private const double ChipPaddingY = 1;
 
+	/// <summary>
+	/// The part of a text's width that a coloured chip leaves free at each side of the text. A font without a width table,
+	/// such as the default theme's Trebuchet MS, is measured as another one and draws some texts a tenth wider.
+	/// </summary>
+	private const double ChipSlack = 0.05;
+
 	/// <summary>The least gap between a text with its padding and anything else.</summary>
 	private const double Clearance = 2;
 
@@ -154,7 +160,7 @@ internal sealed partial class FigureRouter
 		{
 			foreach (var lines in text.Wraps)
 			{
-				if (Find(part, lines, text.IsLastOfSeveral, space) is { } chip)
+				if (Find(part, lines, text.SignRoom, text.IsLastOfSeveral, space) is { } chip)
 				{
 					return chip;
 				}
@@ -164,11 +170,17 @@ internal sealed partial class FigureRouter
 		return null;
 	}
 
+	/// <summary>The room at each side of a chip's text. Only a chip with a sign is coloured, so only it has the slack.</summary>
+	private static double ChipPadding(FigureLines lines, double signRoom) => ChipPaddingX + (signRoom > 0 ? Math.Ceiling(lines.Width * ChipSlack) : 0);
+
+	private static double ChipWidth(FigureLines lines, double signRoom) => lines.Width + signRoom + (2 * ChipPadding(lines, signRoom));
+
 	/// <summary>The first free place beside a part of a line, from its start to its end.</summary>
 	/// <param name="swap">Whether the place under the line, or at its left, comes before the one over it or at its right.</param>
-	private FigureChip? Find(Walked part, FigureLines lines, bool swap, Space space)
+	private FigureChip? Find(Walked part, FigureLines lines, double signRoom, bool swap, Space space)
 	{
-		var (width, height) = (lines.Width + (2 * ChipPaddingX), lines.Height + (2 * ChipPaddingY));
+		var (width, height) = (ChipWidth(lines, signRoom), lines.Height + (2 * ChipPaddingY));
+		var padding = ChipPadding(lines, signRoom);
 		var (from, to) = (part.From, part.To);
 		var isLevel = from.Y == to.Y;
 		var (start, end, size) = isLevel ? (from.X, to.X, width) : (from.Y, to.Y, height);
@@ -188,7 +200,8 @@ internal sealed partial class FigureRouter
 				{
 					// The lines of a text start, or end, at the side that is next to its line.
 					var atEnd = isLevel ? way < 0 : second;
-					return new FigureChip(new FigureLabel(lines, atEnd ? box.Right - ChipPaddingX : x + ChipPaddingX, y + ChipPaddingY, atEnd ? FigureAnchor.End : FigureAnchor.Start), box);
+					var label = new FigureLabel(lines, atEnd ? box.Right - padding : x + padding + signRoom, y + ChipPaddingY, atEnd ? FigureAnchor.End : FigureAnchor.Start);
+					return new FigureChip(label, box, signRoom > 0 ? FigureTones.SignBefore(lines, x + ChipPaddingX + signRoom, label.Y) : null);
 				}
 			}
 
@@ -392,7 +405,7 @@ internal sealed partial class FigureRouter
 	/// </summary>
 	private bool Widen(Text text)
 	{
-		var (width, height) = (text.Wraps[0].Width + (2 * ChipPaddingX), text.Wraps[0].Height + (2 * ChipPaddingY));
+		var (width, height) = (ChipWidth(text.Wraps[0], text.SignRoom), text.Wraps[0].Height + (2 * ChipPaddingY));
 		var size = FigureCards.Up((_turned ? height : width) + BlockGap + LineGap + Clearance, Grid);
 		var wire = text.Wire;
 		var term = text.Source.Term ?? OnlyTarget(wire.Net);
@@ -500,8 +513,11 @@ internal sealed partial class FigureRouter
 	}
 
 	/// <summary>A text of a net with what it was tried with.</summary>
-	private sealed class Text(Wire wire, FigureNetText source, List<FigureLines> wraps)
+	private sealed class Text(Wire wire, FigureNetText source, List<FigureLines> wraps, double signRoom)
 	{
+		/// <summary>The room before the text for the sign of the edge's kind.</summary>
+		public double SignRoom { get; } = signRoom;
+
 		public Wire Wire { get; } = wire;
 
 		public FigureNetText Source { get; } = source;

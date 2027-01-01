@@ -139,8 +139,8 @@ with 1 on an error. Fix the warnings too. Each one is something a reader misses:
 - `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
   point to use it.
 
-STM does not draw a figure yet, so `stm render` refuses one that has no problem and says so. Check the figure, and do
-not change it to make it render.
+`stm render life.figure -o life.svg` draws the figure. `NoRoomForText` is a warning of the drawing: the text of an edge
+found no place and is left out. Make the text shorter, or take out an edge that says what another one says.
 
 ## Mistakes to avoid
 

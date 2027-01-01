@@ -2,10 +2,13 @@ namespace SplashTheMusical.Rendering;
 
 /// <summary>
 /// What stands around a diagram's picture, which <see cref="FrameLayout"/> places and draws. Each part is optional, and a
-/// blank text counts as none. A text is plain, and a <c>br</c> tag in it starts a line.
+/// blank text counts as none. A text is plain unless <see cref="IsMarked"/>, and a <c>br</c> tag in it starts a line.
 /// </summary>
 internal sealed class DiagramFrame
 {
+	/// <summary>Whether backticks in the texts hold code and two asterisks at each side bold words, as in a figure's texts.</summary>
+	public bool IsMarked { get; init; }
+
 	public string? Title { get; init; }
 
 	public string? Subtitle { get; init; }

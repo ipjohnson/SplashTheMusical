@@ -1,0 +1,5 @@
+figure/letter-round
+figure/library-loan
+figure/online-order
+figure/pull-request
+figure/repair-desk

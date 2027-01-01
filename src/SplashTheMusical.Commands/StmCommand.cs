@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Figure;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Commands;
@@ -58,8 +59,8 @@ public static class StmCommand
 		        each problem on stderr and exits with 1 on an error. A spec without --focus is an error that lists
 		        its bodies
 		figure  --reference prints the language of a .figure file on one page, for an agent's instructions
-		        --check prints each problem of a .figure file as a compiler does, and exits with 1 on an error.
-		        --json prints the problems as a JSON array instead
+		        --check prints each problem of a .figure file, its render's warnings too, as a compiler does, and
+		        exits with 1 on an error. --json prints the problems as a JSON array instead
 		        --from-flowchart converts a Mermaid flowchart into a .figure source on stdout for an author to
 		        finish. It prints on stderr what it does not keep, and then the problems --check gives the figure,
 		        such as each block with no sentence. It exits with 1 when the input is no flowchart
@@ -301,7 +302,7 @@ public static class StmCommand
 			}
 
 			var warnings = new List<MermaidDiagnostic>();
-			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Focus = options.Focus, Diagnostics = data.Count == 0 && !document.DrawnInLevels ? null : warnings });
+			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Focus = options.Focus, Diagnostics = data.Count > 0 || document.DrawnInLevels || document is FigureDocument ? warnings : null });
 			foreach (var warning in warnings)
 			{
 				host.WriteStderr(options.Files.InPath(keywordLine is null ? warning : FileKeywords.InFile(warning)).ToString() + "\n");
