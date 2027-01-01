@@ -42,6 +42,15 @@ public sealed class ErPicture
 				case "stm-er-label-box":
 					LabelBoxes.Add(SequencePicture.Rect(element, type, ""));
 					break;
+				case "stm-er-title-box":
+					TitleBoxes.Add(SequencePicture.Rect(element, type, ""));
+					break;
+				case "stm-er-mark":
+					Pills.Add(SequencePicture.Rect(element, type, element.Parent!.Value));
+					break;
+				case "" when element.Name.LocalName == "rect" && TypeOf(element.Parent!) == "stm-mark":
+					Numbers.Add(SequencePicture.Rect(element, "stm-mark", element.Parent!.Value));
+					break;
 				default:
 					break;
 			}
@@ -72,20 +81,30 @@ public sealed class ErPicture
 	/// <summary>The boxes under the labels of the relationships.</summary>
 	public List<Box> LabelBoxes { get; } = [];
 
+	/// <summary>The boxes under the titles of the groups that a line goes through.</summary>
+	public List<Box> TitleBoxes { get; } = [];
+
+	/// <summary>The pills of the marks, in the source's order of the tables. <see cref="Box.Id"/> is the mark's name.</summary>
+	public List<Box> Pills { get; } = [];
+
+	/// <summary>The numbered marks, in the picture and then under it. <see cref="Box.Id"/> is the number.</summary>
+	public List<Box> Numbers { get; } = [];
+
 	/// <summary>The texts of a class, such as <c>stm-er-name</c>, each text's own lines joined with <c>|</c>.</summary>
 	public List<string> Words(string type) => [.. Texts.Where(t => t.Name == type).Select(t => string.Join('|', t.Lines))];
 
 	public Table this[string name] => Tables.Single(t => t.Name == name);
 
 	/// <summary>
-	/// One line for each text that is over another text, past its table or row, or crossed by a line, for each line through
+	/// One line for each text or mark that is over another one, past its table or row, or crossed by a line, for each line through
 	/// a table, for each pair of cardinalities or tables that meet, and for each part past the canvas.
 	/// </summary>
 	public List<string> Problems()
 	{
 		var problems = new List<string>();
 		var signs = Lines.SelectMany(l => l.Signs).ToList();
-		foreach (var box in Texts.Concat(Tables.Select(t => t.Box)).Concat(Groups).Concat(LabelBoxes).Concat(signs).Concat(Lines.Select(l => l.Box)))
+		var tags = Pills.Concat(Numbers).ToList();
+		foreach (var box in Texts.Concat(tags).Concat(Tables.Select(t => t.Box)).Concat(Groups).Concat(LabelBoxes).Concat(signs).Concat(Lines.Select(l => l.Box)))
 		{
 			if (box.Left < -Slack || box.Top < -Slack || box.Right > Width + Slack || box.Bottom > Height + Slack)
 			{
@@ -98,27 +117,43 @@ public sealed class ErPicture
 			var text = Texts[i];
 			problems.AddRange(Texts.Skip(i + 1).Where(text.Covers).Select(o => $"{text} is over {o}"));
 			problems.AddRange(signs.Where(text.Covers).Select(o => $"{text} is over {o}"));
-			var isLabel = text.Name == "stm-er-label";
-			var isOfTable = text.Name is "stm-er-name" or "stm-er-column" or "stm-er-type" or "stm-er-comment" or "stm-er-key";
-			problems.AddRange(Tables.Where(t => text.Covers(t.Box) && !(isOfTable && t.Box.Holds(text))).Select(t => $"{text} is over {t.Box}"));
+			var own = tags.Find(t => t.Holds(text));
+			var isLabel = text.Name == "stm-er-label" || (own?.Name == "stm-mark" && LabelBoxes.Exists(l => l.Holds(own)));
+			problems.AddRange(tags.Where(t => t != own && text.Covers(t)).Select(t => $"{text} is over {t}"));
+			if (text.Name == "stm-er-mark-name" && own is null)
+			{
+				problems.Add($"{text} is past its pill");
+			}
 
-			// A label stands on its own line, and has a box under it. The label of a table's relationship with itself stands
-			// beside the line.
+			problems.AddRange(Tables.Where(t => text.Covers(t.Box) && !t.Texts.Any(o => o.Rows[0] == text.Rows[0])).Select(t => $"{text} is over {t.Box}"));
+
+			// A label stands on its own line, and has a box under it.
 			var crossing = Lines.Where(l => isLabel ? l.Crosses(text) : text.Rows.Any(l.Crosses)).ToList();
-			if (crossing.Count > (isLabel ? 1 : 0))
+			if (crossing.Count > (isLabel ? 1 : 0) && !TitleBoxes.Exists(b => b.Holds(text)))
 			{
 				problems.Add($"{text} is crossed by {string.Join(" and ", crossing.Select(l => l.Box))}");
 			}
 
-			if (isLabel && crossing.Count == 0 && !Lines.Exists(l => l.From == l.To && Around(l.Box, 10).Meets(text)))
-			{
-				problems.Add($"{text} is on no line");
-			}
 		}
 
 		foreach (var label in LabelBoxes)
 		{
 			problems.AddRange(signs.Concat(Tables.Select(t => t.Box)).Where(label.Meets).Select(o => $"{label} is over {o}"));
+			if (!Lines.Exists(l => l.Crosses(label) || (l.From == l.To && Around(l.Box, 10).Meets(label))))
+			{
+				problems.Add($"{label} is on no line");
+			}
+		}
+
+		for (var i = 0; i < tags.Count; i++)
+		{
+			var tag = tags[i];
+			problems.AddRange(tags.Skip(i + 1).Concat(signs).Where(tag.Meets).Select(o => $"{tag} is over {o}"));
+			problems.AddRange(Tables.Where(t => tag.Meets(t.Box) && !t.Tags.Contains(tag)).Select(t => $"{tag} is over {t.Box}"));
+			if (!LabelBoxes.Concat(TitleBoxes).Any(l => l.Holds(tag)))
+			{
+				problems.AddRange(Lines.Where(l => l.Crosses(tag)).Select(l => $"{tag} is crossed by {l.Box}"));
+			}
 		}
 
 		foreach (var table in Tables)
@@ -200,27 +235,62 @@ public sealed class ErPicture
 	private static List<TextBox> TextsOf(XElement element) =>
 		[.. element.Elements().Where(e => e.Name.LocalName == "text" && e.Value.Length > 0).Select(e => SequencePicture.ReadText(e, TypeOf(e)))];
 
+	/// <summary>The texts and the marks in the element, also those of a pill or a number.</summary>
+	private static (List<TextBox> Texts, List<Box> Tags) Inside(IEnumerable<XElement> elements)
+	{
+		var (texts, tags) = (new List<TextBox>(), new List<Box>());
+		foreach (var element in elements)
+		{
+			if (TypeOf(element) is "stm-er-tag" or "stm-mark")
+			{
+				var isPill = TypeOf(element) == "stm-er-tag";
+				tags.Add(SequencePicture.Rect(element.Elements().Single(e => e.Name.LocalName == "rect"), isPill ? "stm-er-mark" : "stm-mark", element.Value));
+				texts.AddRange(TextsOf(element));
+			}
+		}
+
+		return (texts, tags);
+	}
+
 	private static Table ReadTable(XElement element)
 	{
 		var name = (string)element.Attribute("data-id")!;
 		var card = element.Elements().Single(e => TypeOf(e) == "stm-er-card");
 		var box = SequencePicture.Rect(card, "the table", name);
-		var title = TextsOf(element);
+		var (texts, tags) = Inside(element.Elements());
+		texts.InsertRange(0, TextsOf(element));
 		var rows = element.Elements().Where(e => TypeOf(e) == "stm-er-row").ToList();
-		var head = element.Elements().Where(e => TypeOf(e) == "stm-er-rule").Select(e => SequencePicture.Bounds(e, "").Top).ToList();
-		var tops = new List<double>(head);
-		tops.AddRange(rows.Skip(1).Select(r => SequencePicture.Bounds(r.Elements().Single(e => TypeOf(e) == "stm-er-rule"), "").Top));
-		var outline = element.Elements().Single(e => TypeOf(e) == "stm-er-outline");
-		return new Table(name, box, title.Count == 0 ? null : title[0], [.. rows.Select((r, i) => new Row(
-			new Box("the row", $"{i} of {name}", box.Left, tops[i], box.Right, i + 1 < tops.Count ? tops[i + 1] : box.Bottom),
-			TextsOf(r),
-			[.. r.Elements().Select(TypeOf).Where(t => t is "stm-er-primary" or "stm-er-foreign" or "stm-er-unique")]))])
+		var foot = element.Elements().SingleOrDefault(e => TypeOf(e) == "stm-er-foot");
+		var footTop = foot is null ? box.Bottom : RuleOf(foot);
+		var tops = new List<double>();
+		if (rows.Count > 0)
 		{
+			tops.Add(RuleOf(element));
+			tops.AddRange(rows.Skip(1).Select(RuleOf));
+		}
+
+		var outline = element.Elements().Single(e => TypeOf(e) == "stm-er-outline");
+		return new Table(name, box, texts, tags, [.. rows.Select((r, i) =>
+		{
+			var (names, marks) = Inside(r.Elements());
+			return new Row(
+				new Box("the row", $"{i} of {name}", box.Left, tops[i], box.Right, i + 1 < tops.Count ? tops[i + 1] : footTop),
+				[.. TextsOf(r), .. names],
+				marks,
+				[.. r.Elements().Select(TypeOf).Where(t => t is "stm-er-primary" or "stm-er-foreign" or "stm-er-unique")]);
+		})])
+		{
+			Head = new Box("the head", name, box.Left, box.Top, box.Right, tops.Count > 0 ? tops[0] : footTop),
+			Foot = new Box("the foot", name, box.Left, footTop, box.Right, box.Bottom),
+			FootTexts = foot is null ? [] : TextsOf(foot),
 			Fill = (string)(element.Elements().FirstOrDefault(e => TypeOf(e) == "stm-er-head") ?? card).Attribute("fill")!,
+			Body = (string)card.Attribute("fill")!,
 			Outline = (string)outline.Attribute("stroke")!,
 			OutlineWidth = (string)outline.Attribute("stroke-width")!,
 			OutlineDash = (string?)outline.Attribute("stroke-dasharray"),
 		};
+
+		static double RuleOf(XElement part) => SequencePicture.Bounds(part.Elements().Single(e => TypeOf(e) == "stm-er-rule"), "").Top;
 	}
 
 	private static Line ReadLine(XElement element)
@@ -249,10 +319,21 @@ public sealed class ErPicture
 		return new Line(from, to, points, signs, (string?)path.Attribute("stroke-dasharray") is not null);
 	}
 
-	/// <summary>A table, with its rows from the top.</summary>
-	public sealed record Table(string Name, Box Box, TextBox? Title, IReadOnlyList<Row> Rows)
+	/// <summary>A table, with what stands in its head and its rows from the top.</summary>
+	public sealed record Table(string Name, Box Box, IReadOnlyList<TextBox> HeadTexts, IReadOnlyList<Box> HeadTags, IReadOnlyList<Row> Rows)
 	{
+		public required Box Head { get; init; }
+
+		/// <summary>The part with the notes under the rows. It has no height in a table without one.</summary>
+		public required Box Foot { get; init; }
+
+		public IReadOnlyList<TextBox> FootTexts { get; init; } = [];
+
+		/// <summary>The fill of the head.</summary>
 		public string Fill { get; init; } = "";
+
+		/// <summary>The fill of the rows and the foot.</summary>
+		public string Body { get; init; } = "";
 
 		public string Outline { get; init; } = "";
 
@@ -260,7 +341,14 @@ public sealed class ErPicture
 
 		public string? OutlineDash { get; init; }
 
-		public IEnumerable<TextBox> Texts => Rows.SelectMany(r => r.Texts).Concat(Title is null ? [] : [Title]);
+		public TextBox? Title => HeadTexts.FirstOrDefault(t => t.Name == "stm-er-name");
+
+		public IEnumerable<TextBox> Texts => HeadTexts.Concat(Rows.SelectMany(r => r.Texts)).Concat(FootTexts);
+
+		public IEnumerable<Box> Tags => HeadTags.Concat(Rows.SelectMany(r => r.Tags));
+
+		/// <summary>The words of a text of the head by its class, such as <c>stm-er-about</c>, or null.</summary>
+		public string? this[string type] => HeadTexts.Where(t => t.Name == type).Select(t => string.Join(' ', t.Lines)).FirstOrDefault();
 
 		/// <summary>The place of the row whose side the point is on, or -1 at the table's top, bottom and name.</summary>
 		public int RowAt((double X, double Y) point)
@@ -283,23 +371,18 @@ public sealed class ErPicture
 
 		public IEnumerable<string> Problems()
 		{
-			if (Title is { } title && !(Box with { Bottom = Rows.Count > 0 ? Rows[0].Box.Top : Box.Bottom }).Holds(title))
+			foreach (var (part, boxes) in new[] { (Head, HeadTexts.Concat(HeadTags)), (Foot, FootTexts) }.Concat(Rows.Select(r => (r.Box, r.Texts.Concat(r.Tags)))))
 			{
-				yield return $"{title} is past the name's part of {Box}";
-			}
-
-			foreach (var row in Rows)
-			{
-				foreach (var text in row.Texts.Where(t => !row.Box.Holds(t)))
+				foreach (var box in boxes.Where(b => !part.Holds(b)))
 				{
-					yield return $"{text} is past {row.Box}";
+					yield return $"{box} is past {part}";
 				}
 			}
 		}
 	}
 
-	/// <summary>A row with its texts and the classes of its keys' signs.</summary>
-	public sealed record Row(Box Box, IReadOnlyList<TextBox> Texts, IReadOnlyList<string> Signs)
+	/// <summary>A row with its texts, its marks and the classes of its keys' signs.</summary>
+	public sealed record Row(Box Box, IReadOnlyList<TextBox> Texts, IReadOnlyList<Box> Tags, IReadOnlyList<string> Signs)
 	{
 		/// <summary>The words of a text by its class, such as <c>stm-er-type</c>, or null.</summary>
 		public string? this[string type] => Texts.Where(t => t.Name == type).Select(t => string.Join(' ', t.Lines)).FirstOrDefault();

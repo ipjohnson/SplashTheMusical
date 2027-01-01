@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d56b182dab02458d
+box	entity	BATCH	97.879	663.75	178.188	171
+box	entity	RECIPE	36	387.75	193.297	171
+box	entity	SALE	114.352	12	253.891	213.75
+box	relation	RECIPE --> BATCH	132.648	558.75	28.226	105
+box	relation	SALE --> BATCH	213.071	225.75	28.226	438
+box	relation-label	RECIPE --> BATCH	97.148	582.75	70.828	21
+box	relation-label	SALE --> BATCH	200.797	265.75	80.141	21
+canvas	4	-47	372.242	913.75
+font	Liberation Sans	400

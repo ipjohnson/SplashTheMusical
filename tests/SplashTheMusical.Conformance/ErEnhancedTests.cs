@@ -50,4 +50,36 @@ public class ErEnhancedTests
 		drawn.Should().BeGreaterThan(0);
 		atRows.Should().BeGreaterThan(0);
 	}
+
+	/// <summary>STM refuses no comment of the cases written for the annotations, so each draws all that its source says.</summary>
+	[VerifyTest]
+	public void TheAnnotatedCasesHaveNoWarning()
+	{
+		var problems = new List<string>();
+		var cases = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.StartsWith("er/stm-er-", StringComparison.Ordinal)).ToList();
+		foreach (var name in cases)
+		{
+			Host.TryParse(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), out _, out var diagnostics).Should().BeTrue(name);
+			problems.AddRange(diagnostics.Select(d => $"{name}: {d}"));
+		}
+
+		cases.Should().NotBeEmpty();
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	/// <summary>The oracle's facts and boxes of a diagram with annotations are those of the same diagram without a comment.</summary>
+	[VerifyTest]
+	public void AnAnnotatedDiagramIsInMermaidWhatItIsWithoutItsComments()
+	{
+		const string Annotated = "stm-er-library";
+		static string[] Lines(string file) => File.ReadAllLines(Path.Combine(CorpusCheck.CorpusRoot, "er", file));
+		Lines(Annotated + ".mmd").Where(l => !l.TrimStart().StartsWith("%%", StringComparison.Ordinal)).Should().Equal(Lines(Annotated + "-plain.mmd"));
+		foreach (var kind in new[] { ".facts.txt", ".boxes.txt" })
+		{
+			static bool Hashed(string line) => line.StartsWith("# source ", StringComparison.Ordinal);
+			var lines = Lines(Annotated + kind).Where(l => !Hashed(l)).ToList();
+			lines.Count.Should().BeGreaterThan(5);
+			lines.Should().Equal(Lines(Annotated + "-plain" + kind).Where(l => !Hashed(l)).ToList());
+		}
+	}
 }

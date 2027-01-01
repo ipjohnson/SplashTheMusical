@@ -1,6 +1,7 @@
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Layout.Paths;
+using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
 
@@ -68,16 +69,24 @@ internal static class ErEnhancedRenderer
 		Start(svg, "stm-er-labels");
 		foreach (var area in drawing.Areas)
 		{
-			texts.Write(svg, area.Title, ErTextKind.Group, area.TitleX, area.TitleY + (area.Title.Height / 2), false, area.Paint.Name);
+			if (area.IsCrossed)
+			{
+				Box(svg, new SequenceRect(area.TitleX - 2, area.TitleY - 1, area.TitleWidth + 4, area.TitleHeight + 2), 3, area.Paint.Fill, null, "stm-er-title-box");
+			}
+
+			texts.Write(svg, area.Title, ErTextKind.Group, area.TitleX, area.TitleY + (area.TitleHeight / 2), false, area.Paint.Name);
+			Tags(svg, area.Tags, area.TitleX + ErTagged.Left(area.Title), area.TitleY + ((area.TitleHeight - area.Tags.Height) / 2), drawing, texts);
 		}
 
 		foreach (var line in drawing.Lines)
 		{
 			checkpoint.Check();
-			if (line.Label.Lines.Count > 0)
+			if (line.HasLabel)
 			{
 				Box(svg, line.LabelBox, 3, line.LabelFill, null, "stm-er-label-box");
-				texts.Write(svg, line.Label, ErTextKind.Label, line.LabelX, line.LabelY, true, drawing.Colors.Text);
+				var left = line.LabelX - (line.LabelWidth / 2);
+				texts.Write(svg, line.Label, ErTextKind.Label, left + (line.Label.Width / 2), line.LabelY, true, drawing.Colors.Text);
+				Tags(svg, line.Tags, left + ErTagged.Left(line.Label), line.LabelY - (line.Tags.Height / 2), drawing, texts);
 			}
 		}
 
@@ -150,7 +159,7 @@ internal static class ErEnhancedRenderer
 			FlowchartEffects.WriteRectSheen(svg, Round(box.X), Round(box.Y), Round(box.Width), Round(box.Height), radius, svgId);
 		}
 
-		texts.Write(svg, card.Title, ErTextKind.Table, card.X + (card.Width / 2), card.Y + (card.HeadHeight / 2), true, paint.Name);
+		HeadTexts(svg, card, drawing, texts);
 		for (var i = 0; i < card.Rows.Count; i++)
 		{
 			checkpoint.Check();
@@ -162,12 +171,83 @@ internal static class ErEnhancedRenderer
 				Rule(svg, card, row.Top, paint.Rule);
 			}
 
-			Row(svg, card, row, texts);
+			Row(svg, card, row, drawing, texts);
+			svg.EndElement();
+		}
+
+		if (card.Foot.Parts.Count > 0)
+		{
+			Start(svg, "stm-er-foot");
+			Rule(svg, card, card.FootTop, card.Rows.Count > 0 ? paint.Outline : paint.Rule);
+			Parts(svg, card.Foot, card.X + card.KeysX, card.Y + card.FootTop + ErCard.FootPad, paint, texts);
 			svg.EndElement();
 		}
 
 		Box(svg, box, radius, "none", paint, "stm-er-outline");
 		svg.EndElement();
+	}
+
+	private static void HeadTexts(SvgWriter svg, ErCard card, ErEnhancedDrawing drawing, Texts texts)
+	{
+		var (head, paint, top) = (card.Head, card.Paint, card.Y + ((card.HeadHeight - card.Head.Height) / 2));
+		if (head.IsCentred)
+		{
+			texts.Write(svg, head.Title, ErTextKind.Table, card.X + (card.Width / 2), card.Y + (card.HeadHeight / 2), true, paint.Name);
+			return;
+		}
+
+		var left = card.X + card.KeysX;
+		texts.Write(svg, head.Title, ErTextKind.Table, left, top + (head.Title.Height / 2), false, paint.Name);
+		if (head.Count.Lines.Count > 0)
+		{
+			// The number stands at the height of the name's first line.
+			var middle = top + ((ErEnhancedLayoutStep.LineHeight(ErTextKind.Table) - ErEnhancedLayoutStep.LineHeight(ErTextKind.Count) + head.Count.Height) / 2);
+			texts.Write(svg, head.Count, ErTextKind.Count, card.Right - card.KeysX - head.Count.Width, middle, false, paint.About);
+		}
+
+		Tags(svg, head.Tags, left + head.TagsX, top + head.TagsY, drawing, texts);
+		texts.Write(svg, head.About, ErTextKind.About, left, top + head.AboutY + (head.About.Height / 2), false, paint.About);
+	}
+
+	/// <summary>Writes the pills of the marks and the numbers of the notes from their left and their top.</summary>
+	private static void Tags(SvgWriter svg, ErTags tags, double left, double top, ErEnhancedDrawing drawing, Texts texts)
+	{
+		var paint = drawing.Tones[DiagramTone.Plain];
+		foreach (var tag in tags.Items)
+		{
+			var (x, y) = (left + tag.X, top + tag.Y);
+			if (tag.Note is not null)
+			{
+				texts.WriteNumber(svg, drawing.Tones, tag.Number, x + (tag.Width / 2), y + (tag.Height / 2));
+				continue;
+			}
+
+			// The outline stands inside the pill, as in the legend.
+			Start(svg, "stm-er-tag");
+			svg.StartElement(SvgName.Rect);
+			svg.WriteAttribute(SvgName.Class, "stm-er-mark");
+			svg.WriteAttribute(SvgName.X, Round(x + 0.5));
+			svg.WriteAttribute(SvgName.Y, Round(y + 0.5));
+			svg.WriteAttribute(SvgName.Width, Round(tag.Width - 1));
+			svg.WriteAttribute(SvgName.Height, Round(tag.Height - 1));
+			svg.WriteAttribute("rx", 7.5);
+			svg.WriteAttribute("ry", 7.5);
+			svg.WriteAttribute(SvgName.Fill, paint.Fill);
+			svg.WriteAttribute(SvgName.Stroke, paint.Outline);
+			svg.WriteAttribute(SvgName.StrokeWidth, 1);
+			svg.EndElement();
+			texts.Write(svg, tag.Name, ErTextKind.Mark, x + ErEnhancedLayoutStep.PillPadX, y + (tag.Height / 2), false, paint.Text);
+			svg.EndElement();
+		}
+	}
+
+	private static void Parts(SvgWriter svg, ErParts parts, double left, double top, ErPaint paint, Texts texts)
+	{
+		foreach (var part in parts.Parts)
+		{
+			var color = part.Kind is ErTextKind.Values or ErTextKind.NoteHeading ? paint.Text : paint.Quiet;
+			texts.Write(svg, part.Text, part.Kind, left, top + part.Top + (part.Text.Height / 2), false, color);
+		}
 	}
 
 	/// <summary>The part of a card with the table's name, which is round at the top alone.</summary>
@@ -193,7 +273,7 @@ internal static class ErEnhancedRenderer
 		svg.EndElement();
 	}
 
-	private static void Row(SvgWriter svg, ErCard card, ErRow row, Texts texts)
+	private static void Row(SvgWriter svg, ErCard card, ErRow row, ErEnhancedDrawing drawing, Texts texts)
 	{
 		var (paint, middle) = (card.Paint, card.Y + row.Middle);
 		for (var i = 0; i < row.Keys.Count; i++)
@@ -205,7 +285,8 @@ internal static class ErEnhancedRenderer
 
 		texts.Write(svg, row.Name, ErEnhancedLayoutStep.NameKind(row.Keys), card.X + card.NameX, middle, false, paint.Text);
 		texts.Write(svg, row.Type, ErTextKind.Type, card.X + card.TypeX, middle, false, paint.Quiet);
-		texts.Write(svg, row.Comment, ErTextKind.Comment, card.X + card.CommentX, middle, false, paint.Quiet);
+		Tags(svg, row.Tags, card.X + card.TagsX, middle - (row.Tags.Height / 2), drawing, texts);
+		Parts(svg, row.Details, card.X + card.DetailsX, middle - (row.Details.Height / 2), paint, texts);
 	}
 
 	private static void Line(SvgWriter svg, ErLine line, ErEnhancedDrawing drawing)
@@ -339,6 +420,12 @@ internal static class ErEnhancedRenderer
 		ErTextKind.Type => "stm-er-type",
 		ErTextKind.Comment => "stm-er-comment",
 		ErTextKind.Key => "stm-er-key",
+		ErTextKind.About => "stm-er-about",
+		ErTextKind.Count => "stm-er-count",
+		ErTextKind.Mark => "stm-er-mark-name",
+		ErTextKind.Values => "stm-er-values",
+		ErTextKind.Note => "stm-er-note",
+		ErTextKind.NoteHeading => "stm-er-note-heading",
 		_ => "stm-er-label",
 	};
 
@@ -375,6 +462,9 @@ internal static class ErEnhancedRenderer
 
 			svg.EndElement();
 		}
+
+		public void WriteNumber(SvgWriter svg, DiagramTones tones, int number, double x, double y) =>
+			NumberedMark.Write(svg, tones, number, x, y, fontFamily, measurer);
 
 		public void Write(SvgWriter svg, string text, ErTextKind kind, double x, double middle, string color)
 		{

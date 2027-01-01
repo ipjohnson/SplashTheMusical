@@ -1,0 +1,50 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ef61a20d5dedbec7
+accept	yes
+attribute	HANDLING	int	id	PK
+attribute	HANDLING	int	keeper_id	FK
+attribute	HANDLING	string	object_register_number	FK
+attribute	HANDLING	string	what_was_done
+attribute	KEEPER	int	id	PK
+attribute	KEEPER	string	name
+attribute	OBJECT	int	value_for_the_insurance		in whole euros, as the last expert has written it
+attribute	OBJECT	string	place
+attribute	OBJECT	string	register_number	PK	as it stands on the label of the object and in the first register
+attribute	OBJECT	string	way_it_came_to_the_museum
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	HANDLING	HANDLING
+entity	KEEPER	KEEPER
+entity	OBJECT	Object of the collection or a loan from another house
+label	HANDLING
+label	KEEPER
+label	Object of the collection or a loan from another house
+label	as it stands on the label of the object and in the first register
+label	id
+label	id
+label	in whole euros, as the last expert has written it
+label	int
+label	int
+label	int
+label	int
+label	is taken out of its case in
+label	keeper_id
+label	name
+label	object_register_number
+label	place
+label	register_number
+label	signs with the date and the hour for
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	value_for_the_insurance
+label	way_it_came_to_the_museum
+label	what_was_done
+relation	KEEPER	HANDLING	one	zero-or-more	identifying	signs with the date and the hour for
+relation	OBJECT	HANDLING	one	zero-or-more	identifying	is taken out of its case in
+type	er

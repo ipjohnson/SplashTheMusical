@@ -189,7 +189,7 @@ internal sealed class ErPlacement
 
 			Straighten(line.Points);
 			line.Points = Simple(line.Points);
-			if (!_holds && !line.IsLoop && line.Label.Lines.Count > 0)
+			if (!_holds && !line.IsLoop && line.HasLabel)
 			{
 				KeepOnLine(line);
 			}
@@ -259,8 +259,8 @@ internal sealed class ErPlacement
 			{
 				Id = area.Id,
 				Group = area.Parent,
-				LabelWidth = area.Title.Width,
-				LabelHeight = area.Title.Height,
+				LabelWidth = area.TitleWidth,
+				LabelHeight = area.TitleHeight,
 				Padding = AreaPadding,
 				Direction = string.IsNullOrEmpty(area.Direction) ? null : FlowchartElk.HostDirection(area.Direction),
 			});
@@ -305,7 +305,7 @@ internal sealed class ErPlacement
 				SourceGroup = line.From.Area,
 				TargetGroup = line.To.Area,
 				Line = line.IsDashed ? LayoutLine.Dashed : LayoutLine.Solid,
-				Labels = line.Label.Lines.Count == 0 ? [] : [new LayoutLabel { Width = line.Label.Width + room, Height = line.Label.Height + room }],
+				Labels = !line.HasLabel ? [] : [new LayoutLabel { Width = line.LabelWidth + room, Height = line.LabelHeight + room }],
 				Declared = e,
 			});
 			if (ports is not null)
@@ -411,7 +411,7 @@ internal sealed class ErPlacement
 				continue;
 			}
 
-			var (edge, label) = (edges[i], _lines[i].Label);
+			var (edge, line) = (edges[i], _lines[i]);
 			kept.Add(new FlowEdge
 			{
 				Id = edge.Id,
@@ -423,9 +423,9 @@ internal sealed class ErPlacement
 				ArrowTypeStart = "none",
 				ArrowTypeEnd = "none",
 				KeepsPoints = true,
-				LabelBox = label.Lines.Count == 0
+				LabelBox = !line.HasLabel
 					? FlowchartLabelBox.Empty(false)
-					: new FlowchartLabelBox([[new LabelRun(edge.Label, false, false)]], label.Width + (2 * ErLine.LabelPadX), label.Height + (2 * ErLine.LabelPadY), label.Height, false),
+					: new FlowchartLabelBox([[new LabelRun(edge.Label, false, false)]], line.LabelWidth + (2 * ErLine.LabelPadX), line.LabelHeight + (2 * ErLine.LabelPadY), line.LabelHeight, false),
 			});
 		}
 
@@ -751,8 +751,8 @@ internal sealed class ErPlacement
 	{
 		var lane = Math.Max(Lane, room + 4);
 		(_from[loop].LaneAt, _to[loop].LaneAt) = (lane, lane);
-		var label = _lines[loop].Label;
-		return lane + LaneMargin + (label.Lines.Count == 0 ? 0 : LoopLabelGap + label.Width + (2 * ErLine.LabelPadX));
+		var line = _lines[loop];
+		return lane + LaneMargin + (!line.HasLabel ? 0 : LoopLabelGap + line.LabelWidth + (2 * ErLine.LabelPadX));
 	}
 
 	// The loops on one side: those with both ends at the table's name, and those to a row, by the row.
@@ -875,8 +875,8 @@ internal sealed class ErPlacement
 	private double LoopAbove(int loop, double above)
 	{
 		_from[loop].Above = _to[loop].Above = above;
-		var label = _lines[loop].Label;
-		return above + LaneGap + (label.Lines.Count == 0 ? 0 : LoopLabelGap + label.Height + (2 * ErLine.LabelPadY));
+		var line = _lines[loop];
+		return above + LaneGap + (!line.HasLabel ? 0 : LoopLabelGap + line.LabelHeight + (2 * ErLine.LabelPadY));
 	}
 
 	/// <summary>Keeps the ends at a card's top or bottom apart, and off its corners.</summary>
@@ -1009,20 +1009,19 @@ internal sealed class ErPlacement
 		var card = _cards[line.From.Card];
 		var (left, edge) = (from.OnLeft, from.OnLeft ? card.X : card.Right);
 		var lane = left ? edge - from.LaneAt : edge + from.LaneAt;
-		var label = line.Label;
 		if (!_plans[line.From.Card].Sideways)
 		{
 			var (y1, y2) = (card.Y + Level(from, card), card.Y + Level(to, card));
 			(line.From.Side, line.To.Side) = left ? (ErSide.Left, ErSide.Left) : (ErSide.Right, ErSide.Right);
 			(line.From.Point, line.To.Point) = (new PathPoint(edge, y1), new PathPoint(edge, y2));
 			line.Points = [line.From.Point, new PathPoint(lane, y1), new PathPoint(lane, y2), line.To.Point];
-			var aside = LoopLabelGap + ErLine.LabelPadX + (label.Width / 2);
+			var aside = LoopLabelGap + ErLine.LabelPadX + (line.LabelWidth / 2);
 			(line.LabelX, line.LabelY) = (left ? lane - aside : lane + aside, (y1 + y2) / 2);
 			return;
 		}
 
 		var top = card.Y - from.Above;
-		line.LabelY = top - LoopLabelGap - ErLine.LabelPadY - (label.Height / 2);
+		line.LabelY = top - LoopLabelGap - ErLine.LabelPadY - (line.LabelHeight / 2);
 		if (RowOf(index) < 0)
 		{
 			var middle = card.X + (card.Width / 2);
@@ -1046,7 +1045,7 @@ internal sealed class ErPlacement
 			line.Points.Reverse();
 		}
 
-		line.LabelX = left ? lane + (label.Width / 2) : lane - (label.Width / 2);
+		line.LabelX = left ? lane + (line.LabelWidth / 2) : lane - (line.LabelWidth / 2);
 	}
 
 	/// <summary>Puts the label in the middle of the line where the line is cut at a group and no longer comes past it.</summary>

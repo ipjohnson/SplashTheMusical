@@ -1,0 +1,46 @@
+erDiagram
+    READER ||--o{ CARD : holds
+    CARD ||--o{ LOAN : "is shown for"
+    COPY ||--o{ LOAN : "goes out in"
+    BOOK ||--|{ COPY : "is on the shelf as"
+    BRANCH ||--o{ COPY : keeps
+    BOOK |o..o{ BOOK : "is a new edition of"
+    LOAN ||--o| FINE : "may end in"
+    READER {
+        int id PK
+        string name
+        string email UK
+        date born
+    }
+    CARD {
+        string number PK
+        int reader_id FK
+        string state
+    }
+    LOAN {
+        int id PK
+        string card_number FK "who has it"
+        int copy_id FK
+        date due_on
+        date back_on
+    }
+    BOOK {
+        string isbn PK
+        string title
+        string shelf_group
+        string earlier_isbn FK
+    }
+    COPY {
+        int id PK
+        string book_isbn FK
+        int branch_id FK
+        string condition
+    }
+    BRANCH {
+        int id PK
+        string town
+    }
+    FINE {
+        int loan_id PK, FK
+        int amount
+    }

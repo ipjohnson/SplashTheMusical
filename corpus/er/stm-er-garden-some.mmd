@@ -1,0 +1,19 @@
+erDiagram
+    %% @about A bed with one kind of soil.
+    %% @rows 24
+    BED {
+        int id PK
+        string soil
+    }
+    PLANT {
+        int id PK
+        int bed_id FK
+        %% @values seed, leaf, flower, fruit
+        string stage
+    }
+    WATERING {
+        int bed_id FK
+        int litres
+    }
+    BED ||--o{ PLANT : grows
+    BED ||--o{ WATERING : gets
