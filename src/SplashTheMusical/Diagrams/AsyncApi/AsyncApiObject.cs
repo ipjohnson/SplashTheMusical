@@ -4,10 +4,13 @@ namespace SplashTheMusical.Diagrams.AsyncApi;
 
 /// <summary>
 /// An operation or a message with its <c>traits</c> merged in, key by key as a level asks for them. The traits merge in
-/// their order with the algorithm of JSON Merge Patch, RFC 7386, and the object itself merges last, so a trait never
-/// replaces what the object says. Section "Traits Merge Mechanism" of AsyncAPI 3.0 defines it.
+/// their order with the algorithm of JSON Merge Patch, RFC 7386.
 /// </summary>
-internal sealed class AsyncApiObject(SchemaReferences references, MermaidValue value)
+/// <param name="traitsReplace">
+/// Whether the traits merge into the object and replace what it says, as in AsyncAPI 2.x. In 3.x the object merges last,
+/// so a trait never replaces what it says, as section "Traits Merge Mechanism" of AsyncAPI 3.0 defines.
+/// </param>
+internal sealed class AsyncApiObject(SchemaReferences references, MermaidValue value, bool traitsReplace)
 {
 	/// <summary>The object without its traits.</summary>
 	public MermaidValue Own { get; } = value;
@@ -15,7 +18,7 @@ internal sealed class AsyncApiObject(SchemaReferences references, MermaidValue v
 	/// <summary>The value of <paramref name="key"/> after the merge, or <c>null</c>.</summary>
 	public MermaidValue? Get(string key)
 	{
-		MermaidValue? merged = null;
+		var merged = traitsReplace ? Apply(null, Own[key]) : null;
 		if (Own["traits"] is { Kind: MermaidValueKind.Sequence } traits)
 		{
 			foreach (var trait in traits.Items)
@@ -24,7 +27,7 @@ internal sealed class AsyncApiObject(SchemaReferences references, MermaidValue v
 			}
 		}
 
-		return Apply(merged, Own[key]);
+		return traitsReplace ? merged : Apply(merged, Own[key]);
 	}
 
 	/// <summary>The first line of the first of the summary, title and description the object has.</summary>

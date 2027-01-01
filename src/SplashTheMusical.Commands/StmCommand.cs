@@ -50,9 +50,9 @@ public static class StmCommand
 		        drops on stderr as a warning, and exits with 1 when the HTML holds no element
 		version prints the STM version and the mermaid.js version it was verified against
 
-		input is a .mmd file, a .mockup file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 3.x document or a JSON Schema in
-		a .yaml, .yml or .json file, or stdin when it is missing or -. Output goes to stdout unless -o names a file. A
-		JSON Schema is a file whose $schema is an address of json-schema.org, or one with no $schema that ends in
+		input is a .mmd file, a .mockup file, or an OpenAPI 3.0 or 3.1 spec, an AsyncAPI 2.x or 3.x document or a JSON
+		Schema in a .yaml, .yml or .json file, or stdin when it is missing or -. Output goes to stdout unless -o names a
+		file. A JSON Schema is a file whose $schema is an address of json-schema.org, or one with no $schema that ends in
 		.schema.json or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn
 		one level at a time, unless its first line is already json, yaml, toml or jsonschema. format writes it back
 		without the line stm gave it.

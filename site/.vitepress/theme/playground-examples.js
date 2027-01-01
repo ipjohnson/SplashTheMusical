@@ -19,6 +19,7 @@ export const examples = [
 	example('Requirement', 'requirement'),
 	example('Block', 'block'),
 	example('Mockup', 'account-settings'),
+	example('AsyncAPI', 'asyncapi'),
 	example('JSON Schema', 'json-schema'),
 ]
 
