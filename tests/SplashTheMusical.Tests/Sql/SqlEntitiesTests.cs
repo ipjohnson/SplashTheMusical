@@ -142,33 +142,70 @@ public class SqlEntitiesTests
 	public void AnyTextIsDrawnAsItIs()
 	{
 		var part = Gen.OneOf("_", "*", "\\", "&", "<", ">", "#", ";", ":", "~", " ", "-", "`", "!", "/", "(", "[", "a", "B", "7", "é", "fa", "fa:fa-car", "#35", "amp;", "br", "<br>", "<!--", "-->", "$$", "😀");
-		part.Array[1, 12].Select(string.Concat).Where(t => t.Trim().Length > 0).Sample(
-			text =>
-			{
-				var comment = text.Replace("\\", "\\\\", StringComparison.Ordinal);
-				var name = $"`{text.Replace("`", "``", StringComparison.Ordinal)}`";
-				var source = $"sql\nCREATE TABLE {name} (id int COMMENT '{comment}') ENGINE=InnoDB;\nCREATE TABLE second ({name} int REFERENCES third);";
-				var line = string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
-				var cell = line.Count(c => c == '~') > 1 ? line.Replace('~', '\u223C') : line;
-				foreach (var html in (bool[])[true, false])
-				{
-					var texts = Texts(source, html);
-					var cells = cell.Length > 60 ? 2 : 3;
-					if (!texts.Contains(line) || texts.Count(t => t == cell) < cells)
-					{
-						Fail($"'{text}' is drawn as {string.Join(" | ", texts)} with htmlLabels {html}.");
-					}
-				}
-			},
-			iter: 400);
+		part.Array[1, 12].Select(string.Concat).Where(t => t.Trim().Length > 0).Sample(text => CheckDrawnAsItIs(text), iter: 400);
 	}
 
-	/// <summary>The texts of the drawing of <paramref name="source"/>, each with its lines and words joined by a space.</summary>
-	private static List<string> Texts(string source, bool html)
+	/// <summary>
+	/// A relation's label wraps after a hyphen with HTML labels, and inside a word wider than the label without them. The
+	/// last text has a word of PostgreSQL before a backslash's escape is read.
+	/// </summary>
+	[VerifyTest]
+	[Row("(~amp;faa<!--~fa:fa-carfa:fa-car\\a")]
+	[Row("<br>~br--><!--amp;fa:fa-carfa~$$->")]
+	[Row(">a\\_é~B#35~::😀")]
+	public void ATextThatOnceFailedIsDrawnAsItIs(string text) => CheckDrawnAsItIs(text);
+
+	private static void CheckDrawnAsItIs(string text)
+	{
+		var comment = text.Replace("\\", "\\\\", StringComparison.Ordinal);
+		var name = $"`{text.Replace("`", "``", StringComparison.Ordinal)}`";
+
+		// The comment before the text makes the file MySQL's, where a :: in the text would make it PostgreSQL's.
+		var source = $"sql\n/*!40101 SET NAMES utf8mb4 */;\nCREATE TABLE {name} (id int COMMENT '{comment}');\nCREATE TABLE second ({name} int REFERENCES third);";
+		var line = string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+		var cell = line.Count(c => c == '~') > 1 ? line.Replace('~', '\u223C') : line;
+		foreach (var html in (bool[])[true, false])
+		{
+			var texts = Lines(source, html);
+			var cells = cell.Length > 60 ? 2 : 3;
+			if (!texts.Any(t => IsWrapOf(t, line)) || texts.Count(t => IsWrapOf(t, cell)) < cells)
+			{
+				Fail($"'{text}' is drawn as {string.Join(" | ", texts.Select(t => string.Join('\u23CE', t)))} with htmlLabels {html}.");
+			}
+		}
+	}
+
+	/// <summary>Whether the lines are <paramref name="text"/> with breaks, each of which takes the place of a space or stands between two characters.</summary>
+	private static bool IsWrapOf(string[] lines, string text)
+	{
+		var at = 0;
+		foreach (var line in lines)
+		{
+			if (at > 0 && at < text.Length && text[at] == ' ')
+			{
+				at++;
+			}
+
+			if (!text.AsSpan(at).StartsWith(line, StringComparison.Ordinal))
+			{
+				return false;
+			}
+
+			at += line.Length;
+		}
+
+		return at == text.Length;
+	}
+
+	/// <summary>The texts of the drawing of <paramref name="source"/>, each with its lines joined by a space.</summary>
+	private static List<string> Texts(string source, bool html) => [.. Lines(source, html).Select(t => string.Join(' ', t))];
+
+	/// <summary>The lines of each text of the drawing of <paramref name="source"/>.</summary>
+	private static List<string[]> Lines(string source, bool html)
 	{
 		var options = new RenderOptions { SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["htmlLabels"] = MermaidValue.FromBoolean(html) }) };
 		var svg = XDocument.Parse(SqlCorpus.Stm.RenderSvg(source, options), LoadOptions.PreserveWhitespace);
 		return [.. svg.Descendants().Where(e => e.Name.LocalName == "text")
-			.Select(t => string.Join(' ', t.Elements().Select(l => l.Value.Trim(' '))))];
+			.Select(t => t.Elements().Select(l => l.Value.Trim(' ')).ToArray())];
 	}
 }
