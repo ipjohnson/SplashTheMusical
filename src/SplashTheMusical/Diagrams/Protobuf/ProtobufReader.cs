@@ -23,6 +23,9 @@ internal ref partial struct ProtobufReader
 	/// <summary>The most characters of a token that a problem repeats.</summary>
 	private const int LongestQuoted = 40;
 
+	/// <summary>The most tokens to read ahead of each token, so that the time to read a source is linear in its length.</summary>
+	private const int MostAhead = 64;
+
 	private readonly ReadOnlySpan<char> _source;
 	private readonly DiagramParseContext _context;
 	private readonly ProtobufFile _file;
@@ -68,6 +71,7 @@ internal ref partial struct ProtobufReader
 	// Whether the statement is read up to a place where the next one may stand instead of what is missing.
 	private bool _mayResume;
 	private bool _inEnum;
+	private bool _inOptionList;
 	private bool _skipping;
 
 	private ProtobufReader(ReadOnlySpan<char> source, int start, DiagramParseContext context)
@@ -371,7 +375,8 @@ internal ref partial struct ProtobufReader
 		var most = inEnum ? 1 : 2;
 		var words = 0;
 		var isAfterDot = false;
-		while (words <= most && (ahead.Current.Kind == Kind.Name || ahead.Text is "." or "<" or "," or ">"))
+		var inMap = false;
+		for (var read = 0; read < MostAhead && words <= most && (ahead.Current.Kind == Kind.Name || ahead.Text is "." || (inMap ? ahead.Text is "," or ">" : ahead.Text is "<")); read++)
 		{
 			var isName = ahead.Current.Kind == Kind.Name;
 			if (words == 0 && IsLabel(ahead.Text))
@@ -381,10 +386,11 @@ internal ref partial struct ProtobufReader
 
 			words += isName && !isAfterDot ? 1 : 0;
 			isAfterDot = !isName && ahead.Text is not ">";
+			inMap = ahead.Text is "<" || (inMap && ahead.Text is not ">");
 			ahead.Next();
 		}
 
-		return ahead.Text is "=" && words == most;
+		return ahead.Text is "=" && words == most && !inMap;
 	}
 
 	private static bool IsLabel(ReadOnlySpan<char> word) => word is "optional" or "required" or "repeated";
@@ -431,6 +437,7 @@ internal ref partial struct ProtobufReader
 		}
 
 		_mayResume = false;
+		_inOptionList = false;
 		_aggregate = 0;
 		_guard.Statement(_lexer.Cursor);
 	}
@@ -528,7 +535,7 @@ internal ref partial struct ProtobufReader
 		var ahead = _lexer;
 		ahead.Next();
 		var next = ahead.Current;
-		if (ahead.Text is "{")
+		if (ahead.Text is "{" || (_inOptionList && At(';') && IsInOptionList(ahead)))
 		{
 			return true;
 		}
@@ -555,6 +562,24 @@ internal ref partial struct ProtobufReader
 
 		ahead.Next();
 		return !(_inEnum ? ahead.Text is "=" : ahead.Current.Kind == Kind.Name || ahead.Text is "<");
+	}
+
+	/// <summary>Whether the <c>]</c> of the options around <paramref name="ahead"/> comes before another statement or list.</summary>
+	private static bool IsInOptionList(ProtobufLexer ahead)
+	{
+		var braces = 0;
+		for (var read = 0; read < MostAhead && ahead.Current.Kind != Kind.End; read++)
+		{
+			if (braces == 0 && ahead.Text is "]" or "[" or ";" or "}")
+			{
+				return ahead.Text is "]";
+			}
+
+			braces += ahead.Text is "{" ? 1 : ahead.Text is "}" ? -1 : 0;
+			ahead.Next();
+		}
+
+		return false;
 	}
 
 	/// <summary>
@@ -929,6 +954,7 @@ internal ref partial struct ProtobufReader
 		}
 
 		_mayResume = false;
+		_inOptionList = true;
 		do
 		{
 			Next();
@@ -939,7 +965,8 @@ internal ref partial struct ProtobufReader
 		}
 		while (At(','));
 
-		return Take(']', "',' or ']'");
+		_inOptionList = !Take(']', "',' or ']'");
+		return !_inOptionList;
 	}
 
 	private bool ReadOption(List<ProtobufOption> options, ProtobufToken first, string? description)

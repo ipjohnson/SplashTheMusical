@@ -312,6 +312,9 @@ public class ProtobufProblemTests
 	[Row("message A : B {\n  string id = 1;\n  string b = 2;\n}", "3:11: error: Expected '{', not ':'.")]
 	[Row("message A {\n  oneof b (\n    string c = 1;\n    string d = 2;\n  }\n  string e = 3;\n}", "4:11: error: Expected '{', not '('.")]
 	[Row("extend A (\n  string id = 1;\n  string b = 2;\n}", "3:10: error: Expected '{', not '('.")]
+	[Row("extend shop.Item ,\n  string column = 50000;\n}", "3:18: error: Expected '{', not ','.")]
+	[Row("extend shop.Item <\n  string column = 50000;\n}", "3:18: error: Expected '{', not '<'.")]
+	[Row("extend google.protobuf.FieldOptions <\n  string column = 50000;\n}", "3:37: error: Expected '{', not '<'.")]
 	[Row("enum A (\n  X = 0;\n  Y = 1;\n}", "3:8: error: Expected '{', not '('.")]
 	[Row("enum A ( X = 0; Y = 1; }", "3:8: error: Expected '{', not '('.")]
 	[Row("service A (\n  rpc B(C) returns (D);\n  rpc E(C) returns (D);\n}", "3:11: error: Expected '{', not '('.")]
@@ -393,6 +396,11 @@ public class ProtobufProblemTests
 	[Row("message ; B { string c = 1; }", "4:9: error: Expected the name of the message, not ';'.")]
 	[Row("string id = ; string b = ; int32 c = 2;", "4:13: error: Expected the number of the field 'id', not ';'.\n4:26: error: Expected the number of the field 'b', not ';'.")]
 	[Row("enum E { X ; 0; Y = ; Z = 2; }", "4:12: error: Expected '=' and the number of the value 'X', not ';'.\n4:21: error: Expected the number of the value 'Y', not ';'.")]
+	[Row("Money money = 5 [\n  deprecated = true;\n  (x) = { a: 1 }\n];\nstring b = 6;", "5:20: error: Expected ',' or ']', not ';'.")]
+	[Row("Money money = 5 [\n  (x) = { a: [1]; b: 2 };\n  deprecated = true\n];\nstring b = 6;", "5:25: error: Expected ',' or ']', not ';'.")]
+	[Row("enum E {\n  X = 0 [\n    (x) = 1;\n    deprecated = true\n  ];\n  Y = 1;\n}", "6:12: error: Expected ',' or ']', not ';'.")]
+	[Row("string a = 1 [deprecated = true;\nstring b = 2 [deprecated = true];\nstring c 3;", "4:32: error: Expected ',' or ']', not ';'.\n6:10: error: Expected '=' and the number of the field 'c', not '3'.")]
+	[Row("enum E {\n  X = 0 [deprecated = true;\n  Y = 1 [deprecated = true];\n  Z 2;\n}", "5:27: error: Expected ',' or ']', not ';'.\n7:5: error: Expected '=' and the number of the value 'Z', not '2'.")]
 	public void AWrongSemicolonDoesNotEndItsStatement(string fields, string errors) =>
 		Refuses($"protobuf\nsyntax = \"proto3\";\nmessage A {{\n{fields}\n}}", errors.Split('\n'));
 
@@ -444,6 +452,12 @@ public class ProtobufProblemTests
 					continue;
 				}
 
+				// A keyword that starts a line starts a declaration, and the ';' after it is then wrong.
+				if (wrong == "message" && text == "]" && source[..token.Start].TrimEnd(' ').EndsWith('\n'))
+				{
+					continue;
+				}
+
 				ProtobufText.Read(source.Remove(token.Start, token.Length).Insert(token.Start, $" {wrong} "), out var problems);
 				if (problems.Length > 1)
 				{
@@ -488,6 +502,11 @@ public class ProtobufProblemTests
 		    optional bool full = 3;
 		  }
 		  optional Row row = 3;
+		  optional Row last = 4 [
+		    deprecated = true,
+		    (shop.rule) = { length { max: 8 } },
+		    lazy = true
+		  ];
 		}
 		service Shelves {
 		  option (shop.auth) = { scope: "read" };
@@ -561,6 +580,21 @@ public class ProtobufProblemTests
 		Limit(Lines, limits with { MaxLines = 2 }).Should().Be("MaxLines");
 		Limit(Lines, limits with { MaxLineLength = 10 }).Should().Be("MaxLineLength");
 		Limit(Lines, limits with { MaxInputLength = 20 }).Should().Be("MaxInputLength");
+	}
+
+	/// <summary>The time to read a name is linear in its dots, in a right source and in one with a <c>}</c> too many.</summary>
+	[VerifyTest]
+	[Trait("Category", "Deadline")]
+	[Row("extend ", " {}")]
+	[Row("extend ", " {} }")]
+	[Row("service S { rpc A(", ") returns (B); }")]
+	[Row("service S { rpc A(", ") returns (B); } }")]
+	public void ALongNameIsReadWithinTheDeadline(string before, string after)
+	{
+		var name = string.Concat(Enumerable.Repeat("a.", 20_000)) + "a";
+		ProtobufText.Read($"protobuf\nsyntax = \"proto3\";\n{before}{name}{after}", out var problems, ResourceLimits.Default with { MaxLineLength = int.MaxValue });
+
+		problems.Should().HaveCount(after.EndsWith("} }", StringComparison.Ordinal) ? 1 : 0);
 	}
 
 	[VerifyTest]
