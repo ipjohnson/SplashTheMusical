@@ -2,10 +2,10 @@ using SplashTheMusical.Parsing;
 
 namespace SplashTheMusical.Diagrams.GraphQL;
 
-/// <summary>A GraphQL schema after the keyword line <c>graphql</c>. The type is STM's own.</summary>
+/// <summary>A GraphQL schema after the keyword line <c>graphql</c>, drawn one level at a time. The type is STM's own.</summary>
 internal sealed class GraphQLDocument : LevelDocument
 {
-	public const string Type = "graphql";
+	public const string Type = AddedTypes.GraphQL;
 
 	public override string DiagramType => Type;
 
@@ -14,6 +14,9 @@ internal sealed class GraphQLDocument : LevelDocument
 
 	/// <summary>The definitions and the extensions, in the order of the text.</summary>
 	internal required IReadOnlyList<GraphQLDefinition> Definitions { get; init; }
+
+	/// <summary>The <see cref="Definitions"/> with each extension merged into what it extends.</summary>
+	internal required GraphQLSchema Schema { get; init; }
 }
 
 /// <summary>What a <see cref="GraphQLDefinition"/> defines.</summary>

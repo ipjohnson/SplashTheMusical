@@ -1,5 +1,6 @@
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Avro;
+using SplashTheMusical.Diagrams.GraphQL;
 
 namespace SplashTheMusical;
 
@@ -16,12 +17,15 @@ public static class SchemaModules
 	/// <summary>The diagram type <c>avro</c>: an Avro schema, drawn one level at a time after the keyword line <c>avro</c>.</summary>
 	public static IDiagramModule Avro => AvroModule.Instance;
 
+	/// <summary>The diagram type <c>graphql</c>: a GraphQL schema, drawn one level at a time after the keyword line <c>graphql</c>.</summary>
+	public static IDiagramModule GraphQL => GraphQLModule.Instance;
+
 	/// <summary>Every module of this class.</summary>
 	public static IReadOnlyList<IDiagramModule> All => BuildAll();
 
 	private static IReadOnlyList<IDiagramModule> BuildAll()
 	{
-		List<IDiagramModule> modules = [Avro];
+		List<IDiagramModule> modules = [Avro, GraphQL];
 		return modules.AsReadOnly();
 	}
 }

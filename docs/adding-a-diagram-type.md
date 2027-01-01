@@ -71,7 +71,7 @@ Reuse what is shared rather than copy it:
   upstream, such
   as pie or gantt, port that arithmetic into their layout step and use no engine.
 
-A type of STM's own that draws its document one level at a time, as `openapi`, `asyncapi`, `jsonschema`, `avro` and `data` do, derives its document from
+A type of STM's own that draws its document one level at a time, as `openapi`, `asyncapi`, `jsonschema`, `avro`, `graphql` and `data` do, derives its document from
 `LevelDocument` and its module from `LevelModule<TDocument>`, both in `src/SplashTheMusical/Diagrams`. It writes a reader,
 a writer and `Tree`, which maps the document onto a `LevelTree` of `src/SplashTheMusical/Levels`. The base gives it the
 layout, the drawing, the focus, the pages, the config block its `DiagramType` names, `Mermaid.Level`, `stm render --focus`
@@ -79,8 +79,8 @@ and the `drill` steps of an animation. A file ending that `stm` reads as the typ
 `src/SplashTheMusical.Commands/FileKeywords.cs`. A type known by a key of its document uses `DocumentKey`,
 `SchemaSource` and `SchemaLevels` of `src/SplashTheMusical/Schemas`, as `openapi`, `asyncapi` and `jsonschema` do.
 
-A type that few hosts draw stays out of `Mermaid.CoreModules`, so that a page without it does not load it. `avro` is the
-example:
+A type that few hosts draw stays out of `Mermaid.CoreModules`, so that a page without it does not load it. `avro` and
+`graphql` are the examples:
 
 - `SchemaModules` has a property for its module, and `SchemaModules.All` holds it. The tests that walk
   `Mermaid.CoreModules` for a generator, a round trip and a cancellation walk `All` too.

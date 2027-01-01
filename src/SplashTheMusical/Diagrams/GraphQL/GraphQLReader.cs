@@ -7,8 +7,8 @@ namespace SplashTheMusical.Diagrams.GraphQL;
 /// <summary>
 /// Reads a GraphQL schema after the keyword line <c>graphql</c> into a <see cref="GraphQLDocument"/>, by recursive
 /// descent over the tokens of <see cref="GraphQLLexer"/>. It follows the type system part of the grammar in appendix C of
-/// the GraphQL specification of September 2026, and checks nothing that the grammar does not say, such as whether a type
-/// is defined.
+/// the GraphQL specification of September 2026, and checks nothing that the grammar does not say. What
+/// <see cref="GraphQLSchema"/> finds then, such as a type that is not defined, is a warning.
 /// </summary>
 /// <remarks>
 /// The first wrong token of a definition is an error, and the reader goes on from the next definition. So a schema with a
@@ -59,7 +59,12 @@ internal ref struct GraphQLReader
 			GraphQLLexer.Lex(source, start, context, ref tokens);
 			var reader = new GraphQLReader(source, tokens.AsSpan(), context);
 			var definitions = reader.ReadDefinitions();
-			return reader._hasProblems ? null : new GraphQLDocument { Text = source[start..].ToString(), Definitions = definitions };
+			return reader._hasProblems ? null : new GraphQLDocument
+			{
+				Text = source[start..].ToString(),
+				Definitions = definitions,
+				Schema = GraphQLSchema.Of(definitions, context),
+			};
 		}
 		finally
 		{

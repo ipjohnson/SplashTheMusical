@@ -10,15 +10,15 @@ internal static class GraphQLSource
 {
 	private static readonly ResourceLimits NoDeadline = ResourceLimits.Default with { RenderDeadline = null };
 
-	/// <summary>The document of <paramref name="source"/>, which has its keyword line, and its problems.</summary>
+	/// <summary>The document of <paramref name="source"/>, which has its keyword line, and its errors. <see cref="GraphQLLevelsTests"/> holds the warnings.</summary>
 	public static (GraphQLDocument? Document, List<string> Problems) Read(string source, ResourceLimits? limits = null, CancellationToken token = default)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
 		var document = GraphQLReader.Read(source, new DiagramParseContext(GraphQLDocument.Type, 0, limits ?? NoDeadline, diagnostics, token));
-		return (document, [.. diagnostics.Select(d => d.ToString())]);
+		return (document, [.. diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.ToString())]);
 	}
 
-	/// <summary>The definitions of <paramref name="schema"/>, which starts on line 2 and has no problem.</summary>
+	/// <summary>The definitions of <paramref name="schema"/>, which starts on line 2 and has no error.</summary>
 	public static IReadOnlyList<GraphQLDefinition> Definitions(string schema)
 	{
 		var (document, problems) = Read("graphql\n" + schema);

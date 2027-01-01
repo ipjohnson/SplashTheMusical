@@ -31,6 +31,9 @@ internal static class FileKeywords
 		(".yml", "yaml"),
 		(".toml", "toml"),
 		(".avsc", AddedTypes.Avro),
+		(".graphql", AddedTypes.GraphQL),
+		(".graphqls", AddedTypes.GraphQL),
+		(".gql", AddedTypes.GraphQL),
 	];
 
 	/// <summary>

@@ -1,0 +1,68 @@
+# The operations have types of other names, and most types are extended.
+schema @link(url: "https://library.example/rules/v1") {
+  query: Catalogue
+}
+
+extend schema @audited {
+  mutation: Desk
+}
+
+extend type Book @key(fields: "isbn") {
+  loans(returns: Boolean = false): [Loan!]!
+}
+
+"Everything on the shelves"
+type Catalogue {
+  book(isbn: String!): Book
+}
+
+type Desk
+
+extend type Desk {
+  lend(loan: LoanInput!): Loan
+}
+
+"A book of the library"
+type Book implements Lendable {
+  isbn: String!
+  title: String!
+}
+
+extend type Book implements Shelved {
+  shelf: Shelf!
+}
+
+interface Lendable { title: String! }
+interface Shelved implements Lendable { title: String! shelf: Shelf! }
+
+type Map implements Shelved & Lendable { title: String! shelf: Shelf! }
+
+type Shelf { number: Int! books: [Book!]! }
+
+type Loan { book: Book! due: Day! returned: Boolean! }
+
+"The name of an ordinary type here, because the schema names no such operation"
+type Query { book: Book }
+
+union Item = Book
+extend union Item = Map
+
+enum Room { ATTIC CELLAR }
+extend enum Room @audited { "Where the maps are" HALL }
+
+input LoanInput @oneOf { isbn: String }
+extend input LoanInput { shelf: Int }
+
+scalar Day
+extend scalar Day @specifiedBy(url: "https://library.example/day")
+scalar Anything
+
+"Writes each use to the log"
+directive @audited(
+  "Whom to tell"
+  by: [String!] = ["desk"]
+  level: Level = LOW
+) repeatable on SCHEMA | OBJECT | FIELD_DEFINITION | ENUM
+directive @link(url: String!) on SCHEMA
+directive @key(fields: String!) repeatable on OBJECT | INTERFACE
+enum Level { LOW HIGH }

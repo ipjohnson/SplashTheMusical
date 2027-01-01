@@ -49,6 +49,7 @@ Build output goes to `.artifacts/`.
 | The diagram type `asyncapi`, STM's own: an AsyncAPI 2.x or 3.x document drawn one level at a time, its levels, its traits and schema formats, and its `asyncapi` config block | [docs/asyncapi.md](docs/asyncapi.md) |
 | The diagram type `jsonschema`, STM's own: a JSON Schema drawn one level at a time, how one is known, its rows, its drafts and its references | [docs/json-schema.md](docs/json-schema.md) |
 | The diagram type `avro`, STM's own, which a host adds from `SchemaModules`: an Avro schema drawn one level at a time, its names, its defaults and its rows | [docs/avro.md](docs/avro.md) |
+| The diagram type `graphql`, STM's own, which a host adds from `SchemaModules`: a GraphQL schema drawn one level at a time, its operations, its extensions, its rows and the names it does not define | [docs/graphql.md](docs/graphql.md) |
 | Data documents, STM's own type that draws a JSON, YAML or TOML document one level at a time, in `src/SplashTheMusical/Diagrams/Data` | [docs/data-documents.md](docs/data-documents.md) |
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |

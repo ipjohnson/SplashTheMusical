@@ -293,11 +293,67 @@ avro
 [docs/avro.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/avro.md) describes each row and the config's
 `avro` block.
 
-### Add the module to your app
+## GraphQL
 
-`stm` draws Avro schemas as it is. `Mermaid.Default` does not, so that an app that has no Avro schema does not carry the
-code. Without the module, a source that starts with `avro` is an error that names the module to add. Add it to the
-`Mermaid` you draw with:
+STM draws a GraphQL schema, the text of a `.graphql`, `.graphqls` or `.gql` file. Save this one as `shop.graphql`:
+
+```graphql
+type Query {
+  "One order, by the number on its receipt"
+  order(id: ID!): Order
+  orders(first: Int = 10, status: OrderStatus): [Order!]!
+}
+
+"An order of the shop"
+type Order {
+  id: ID!
+  customer: Customer!
+  status: OrderStatus!
+  note: String @deprecated(reason: "Use status")
+}
+
+type Customer {
+  name: String!
+  orders(first: Int = 10): [Order!]!
+}
+
+enum OrderStatus { OPEN PAID SENT }
+```
+
+```console
+$ stm render shop.graphql -o shop.svg
+$ stm render shop.graphql --focus 'Query > order' -o order.svg
+$ stm render shop.graphql --focus Customer -o customer.svg
+```
+
+The top level lists `Query`, `Mutation` and `Subscription`, or the types that `schema { ... }` names in their place, and
+then the other types by kind. A type lists its fields, each with the names of its arguments and its type as written. A
+field with arguments opens a level of them, whose row `returns` opens the type. Any other field opens its type at once.
+An interface lists the types that implement it, a union its members, and an enum its values. Each `extend` is merged into
+its type.
+
+A customer has orders and an order has a customer. In a viewer, a click on a type that is in the breadcrumbs goes back up
+to it.
+
+A schema is often split over files, and STM reads the one you give it. A type it does not define is a warning, and its
+rows show `not defined`.
+
+In a source that is no such file, the line `graphql` stands before the schema, as in a fence or after front matter:
+
+```
+graphql
+type Query { version: String! }
+```
+
+[docs/graphql.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/graphql.md) describes each row and the
+config's `graphql` block.
+
+## Add the module to your app
+
+`stm` draws Avro and GraphQL schemas as it is. `Mermaid.Default` does not, so that an app that has none does not carry the
+code. Without the module, a source that starts with `avro` or `graphql` is an error that names the module to add. Add it
+to the `Mermaid` you draw with. This is Avro's. GraphQL's is `SchemaModules.GraphQL`, which is `graphQL` in TypeScript and
+`SchemaModules.graphQL` in Dart:
 
 ::: code-group
 
@@ -341,5 +397,5 @@ services.AddSplashTheMusical();
 services.AddSingleton<IDiagramModule>(SchemaModules.Avro);
 ```
 
-`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#avro-schemas), and
-`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#avro-schemas).
+`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#avro-and-graphql-schemas), and
+`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#avro-and-graphql-schemas).

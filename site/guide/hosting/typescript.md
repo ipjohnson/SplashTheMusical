@@ -139,24 +139,24 @@ import { myIconRegistry } from './my-icons.ts';
 serveRenders({ icons: myIconRegistry, modules: [Mockup.module] });
 ```
 
-### Avro schemas
+### Avro and GraphQL schemas
 
-The package's own worker does not draw [Avro schemas](/guide/schema-documents#avro), so that a page without one does not
-load the code. A page that has one writes a worker module that adds the module of the type, or `all` for every type of
+The package's own worker does not draw [Avro](/guide/schema-documents#avro) and
+[GraphQL](/guide/schema-documents#graphql) schemas, so that a page without one does not load the code. A page that has one writes a worker module that adds the module of the type, or `all` for every type of
 that subpath:
 
 ```ts no-compile
-// avro-worker.ts
-import { avro } from 'splash-the-musical/schema-modules';
+// schema-worker.ts
+import { avro, graphQL } from 'splash-the-musical/schema-modules';
 import { serveRenders } from 'splash-the-musical-viewer/worker';
 
-serveRenders({ modules: [avro] });
+serveRenders({ modules: [avro, graphQL] });
 ```
 
 ```ts no-compile
 import { StmRenderer } from 'splash-the-musical-viewer';
 
-const renderer = new StmRenderer(new Worker(new URL('./avro-worker.js', import.meta.url), { type: 'module' }));
+const renderer = new StmRenderer(new Worker(new URL('./schema-worker.js', import.meta.url), { type: 'module' }));
 document.querySelector('stm-diagram')!.renderer = renderer;
 ```
 
