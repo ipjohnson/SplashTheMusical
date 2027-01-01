@@ -6,8 +6,8 @@ written back, and [the default look with its way back](#the-default-and-the-way-
 drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
 comments and its animations, and which every look but `mermaid` draws.
 [The sequence diagram](#the-sequence-diagrams-layout) has one too, which no look turns on yet.
-A gantt chart and an XY chart take all of their words, and every other type the words of the whole diagram, as
-[What is read now](#what-is-read-now) says. An XY chart's are not drawn yet. This document also says when to write a
+A gantt chart, an ER diagram and an XY chart take all of their words, and every other type the words of the whole diagram,
+as [What is read now](#what-is-read-now) says. Those of the last two are not drawn yet. This document also says when to write a
 Mermaid type and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
 
@@ -141,9 +141,11 @@ on the same line is not an annotation, and neither is a bare `%%` line. A direct
 3. Some words are always the whole diagram's, such as `@subtitle` and `@asof`. They belong to it wherever they stand,
    and a write puts them above the keyword line.
 4. Where two statements share one line, the annotation belongs to the first.
-5. An annotation above a statement that opens a block, such as `loop`, belongs to the block.
-6. Some statements set something of the whole diagram, such as a gantt chart's `title` and `dateFormat`. A `@note` above
-   one is about the whole diagram, and a write puts it above the keyword line.
+5. An annotation above a statement that opens a block, such as `loop`, belongs to the block. One above the line that ends
+   a block, such as an ER diagram's `}` or `end`, has no statement under it.
+6. Some statements set something of the whole diagram, such as a gantt chart's `title` and `dateFormat` or an ER diagram's
+   `direction` outside a `subgraph`. A `@note` above one is about the whole diagram, and a write puts it above the keyword
+   line.
 
 These rules hold for a `@note` above a statement only in [a type that takes one there](#the-words-of-every-type).
 
@@ -213,14 +215,14 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. That is the
-gantt chart and the XY chart now. The sequence diagram, the ER diagram, the user journey and the git graph take it once
+gantt chart, the ER diagram and the XY chart now. The sequence diagram, the user journey and the git graph take it once
 their parsers read annotations. In every other type such a note gets a warning, and a write leaves it out, as
 [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-A type reads the annotations above its statements once its parser does, which is the gantt chart's and the XY chart's so
-far. For every other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
+A type reads the annotations above its statements once its parser does, which is the gantt chart's, the ER diagram's and the
+XY chart's so far. For every other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
 |---|---|---|
@@ -326,7 +328,7 @@ sequenceDiagram
 | Word | Above | Value | It says |
 |---|---|---|---|
 | `@about` | A table | A text | What one row of the table is |
-| `@rows` | A table | A number, drawn as written, such as `8.4M` | How many rows it holds |
+| `@rows` | A table | A number, drawn as written, such as `8.4M` or `1,200,000`. It may end in `k`, `K`, `M`, `B` or `T` | How many rows it holds |
 | `@mark` | A table or a column | One name or several with commas | The table or column has this mark, such as `personal` |
 | `@values` | A column | Values with commas | The values the column may have |
 | `@group` | The whole diagram | A name, a colon and the names of its tables | These tables belong together |
@@ -371,6 +373,10 @@ erDiagram
 
 `@mark` above the keyword line, with a colon, gives a mark its words for the legend. A mark in a column's row is drawn
 by its name, so it needs no words. The words are the same as a figure's `mark` line.
+
+`@group` names a table as the source's relationships do, by its name and not by the alias in brackets. A table that only a
+relationship names counts, and a `subgraph` is none. A `@note` may stand above a table, a column, a relationship, a
+`subgraph`, a `direction`, a `classDef`, a `class` or a `style`.
 
 ### XY chart
 
