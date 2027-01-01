@@ -1,0 +1,11 @@
+sequenceDiagram
+    title A declined card still ends in a sale
+    participant W as Web page
+    participant S as Shop
+    participant B as Bank
+    W->>S: Order the basket
+    S->>B: Charge the first card
+    B-->>S: Declined
+    S->>B: Charge the second card
+    B-->>S: Paid
+    S-->>W: The order is placed
