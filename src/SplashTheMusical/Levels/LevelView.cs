@@ -1,10 +1,13 @@
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Text;
+
 namespace SplashTheMusical.Levels;
 
 /// <summary>
 /// What a render draws of a <see cref="LevelTree"/>: the level its trail shows, the page and the index in
-/// <see cref="Level.Filters"/> of the filter shown, and the frame.
+/// <see cref="Level.Filters"/> of the filter shown, and the frame. For a type drawn as an outline it holds the outline.
 /// </summary>
-internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, int filter)
+internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, int filter, LevelOutline? outline = null)
 {
 	public LevelTrail Trail { get; } = trail;
 
@@ -13,6 +16,12 @@ internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, in
 	public int Page { get; } = page;
 
 	public int Filter { get; } = filter;
+
+	/// <summary>The outline of the level, or <c>null</c> when the level is drawn alone.</summary>
+	public LevelOutline? Outline { get; } = outline;
+
+	/// <summary>The height of the drawing, which an outline fits to its rows.</summary>
+	public double Height => Outline is null ? Frame.Height : LevelOutlineRenderer.Height(Outline, Frame);
 
 	/// <summary>
 	/// The view of the level <paramref name="focus"/> names, as <see cref="LevelTrail.Resolve"/> reads it, with its page
@@ -50,6 +59,50 @@ internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, in
 		return new LevelView(trail, frame, page.Index, shown);
 	}
 
+	/// <summary>The view of a level that an animation shows: its first page, with its first filter and without a list of open rows.</summary>
+	public static LevelView Played(LevelTrail trail, LevelFrame frame, bool outline) =>
+		new(trail, frame, 0, trail.Level.DefaultFilter, outline ? LevelOutline.Of(trail, 0, null, frame.Rows) : null);
+
+	/// <summary>Draws the view into an open element of <paramref name="svg"/>, an outline at <paramref name="height"/> and a level alone at its frame's.</summary>
+	public void Draw(SvgWriter svg, double height, LevelStyle style, ITextMeasurer measurer, string svgId)
+	{
+		if (Outline is { } outline)
+		{
+			LevelOutlineRenderer.Render(svg, outline, Frame, height, style, measurer, svgId);
+		}
+		else
+		{
+			LevelRenderer.Render(svg, Trail, Frame, style, measurer, svgId, Page, Filter);
+		}
+	}
+
+	/// <summary>
+	/// The view of the level <paramref name="focus"/> names, alone or as the top of an <paramref name="outline"/>. An outline
+	/// has the rows of <paramref name="choice"/> open, or else those of <paramref name="openRows"/>, or else each that
+	/// <see cref="LevelOutline.Of"/> opens without a list. A trail that names no row adds a warning to
+	/// <paramref name="diagnostics"/>.
+	/// </summary>
+	public static LevelView Resolve(LevelTree tree, LevelFrame frame, bool outline, LevelChoice? choice, string? focus, IReadOnlyList<string>? openRows, ICollection<MermaidDiagnostic>? diagnostics, Checkpoint checkpoint)
+	{
+		var view = Resolve(tree, frame, choice, focus, diagnostics);
+		if (!outline)
+		{
+			return view;
+		}
+
+		var open = choice?.OpenRows ?? openRows;
+		for (var i = 0; diagnostics is not null && open is not null && i < open.Count; i++)
+		{
+			checkpoint.Check();
+			if (!LevelTrail.NamesRow(tree, open[i], out var why))
+			{
+				diagnostics.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The open row '{open[i]}' names no row, so it opens none. {why}", 0, 0));
+			}
+		}
+
+		return new LevelView(view.Trail, frame, view.Page, view.Filter, LevelOutline.Of(view.Trail, view.Page, open, frame.Rows, checkpoint));
+	}
+
 	/// <summary>The view as a viewer reads it, with the ids that start with <paramref name="svgId"/>.</summary>
 	public DiagramLevel Describe(string svgId)
 	{
@@ -73,8 +126,8 @@ internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, in
 		}
 
 		crumbs[Trail.Depth] = new DiagramCrumb(level.CrumbText, Trail.Focus(), Page);
-		var described = new DiagramLevelRow[level.Rows.Count];
-		for (var i = 0; i < described.Length; i++)
+		var described = Outline is null ? new DiagramLevelRow[level.Rows.Count] : DescribeRows(Outline);
+		for (var i = 0; Outline is null && i < described.Length; i++)
 		{
 			var row = level.Rows[i];
 			var back = Trail.DepthOf(row);
@@ -113,6 +166,59 @@ internal sealed class LevelView(LevelTrail trail, LevelFrame frame, int page, in
 			Frame.Rows,
 			Frame.Width,
 			Frame.Height,
-			LevelRenderer.CrumbHeight);
+			LevelRenderer.CrumbHeight)
+		{
+			Outline = Outline is null ? null : DescribeOutline(Outline, svgId),
+		};
 	}
+
+	// The rows an outline shows, so the row at an index has the id its drawing gives it. Each has the focus that makes its level the top.
+	private static DiagramLevelRow[] DescribeRows(LevelOutline outline)
+	{
+		var described = new DiagramLevelRow[outline.Rows.Count];
+		for (var i = 0; i < described.Length; i++)
+		{
+			described[i] = new DiagramLevelRow(NameOf(outline.Rows[i]), LevelFocus(outline.Rows[i]));
+		}
+
+		return described;
+	}
+
+	private DiagramOutline DescribeOutline(LevelOutline outline, string svgId)
+	{
+		var rows = new DiagramOutlineRow[outline.Rows.Count];
+		for (var i = 0; i < rows.Length; i++)
+		{
+			var shown = outline.Rows[i];
+			var mark = shown.Mark switch
+			{
+				LevelOutlineMark.Open => DiagramOutlineMark.Open,
+				LevelOutlineMark.Close => DiagramOutlineMark.Close,
+				LevelOutlineMark.Drill => shown.Row is null ? DiagramOutlineMark.More : DiagramOutlineMark.Top,
+				LevelOutlineMark.Up => DiagramOutlineMark.Up,
+				_ => DiagramOutlineMark.None,
+			};
+			var focus = mark is DiagramOutlineMark.Open or DiagramOutlineMark.Close ? null : LevelFocus(shown);
+			rows[i] = new DiagramOutlineRow(NameOf(shown), shown.Trail, shown.Indent, mark, $"{svgId}-row-{i}", LevelOutlineRenderer.RowBox(outline, Frame, i), focus);
+		}
+
+		// A copy, because the list is the host's, which may change it after the call.
+		var open = new string[outline.OpenRows.Count];
+		for (var i = 0; i < open.Length; i++)
+		{
+			open[i] = outline.OpenRows[i];
+		}
+
+		return new DiagramOutline(rows, open, LevelOutlineRenderer.HeadBox(outline, Frame), Height);
+	}
+
+	private static string NameOf(LevelOutlineRow shown) => shown.Row?.Name ?? LevelRenderer.Ellipsis;
+
+	/// <summary>The focus that makes the level of <paramref name="shown"/> the top, or <c>null</c> for a row with no mark.</summary>
+	private static string? LevelFocus(LevelOutlineRow shown) => shown.Mark switch
+	{
+		LevelOutlineMark.None => null,
+		LevelOutlineMark.Up => shown.Parent.Up(shown.Parent.DepthOf(shown.Row!)).Focus(),
+		_ => shown.Trail,
+	};
 }

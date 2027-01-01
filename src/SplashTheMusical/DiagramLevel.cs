@@ -9,14 +9,20 @@ namespace SplashTheMusical;
 /// <param name="SvgId">The SVG's id, which starts the id of each crumb, row, segment of the switch and pager arrow.</param>
 /// <param name="Focus">The trail of the level shown, which <see cref="RenderOptions.Focus"/> reads back. Empty at the top level.</param>
 /// <param name="Crumbs">The breadcrumbs from the top level to the level shown.</param>
-/// <param name="Rows">Every row of the level, in its order, whichever filter and page show it. The row at index <c>i</c> has the id <c>{SvgId}-row-{i}</c>.</param>
+/// <param name="Rows">
+/// Every row of the level, in its order, whichever filter and page show it. For a data document drawn as an outline, the
+/// rows shown, those open in place and each <c>…</c> row included. The row at index <c>i</c> has the id <c>{SvgId}-row-{i}</c>.
+/// </param>
 /// <param name="Filters">The filters of the level's switch, empty for a level with none. The filter at index <c>i</c> has the id <c>{SvgId}-filter-{i}</c>.</param>
 /// <param name="Filter">The index in <paramref name="Filters"/> of the filter shown, or -1 for a level with no switch.</param>
 /// <param name="Page">The page of the filter's rows shown, from 0.</param>
 /// <param name="Pages">The number of pages of the filter's rows, 1 or more.</param>
 /// <param name="RowsPerPage">The rows a page holds.</param>
 /// <param name="Width">The frame's width, the same for every level.</param>
-/// <param name="Height">The frame's height, the same for every level.</param>
+/// <param name="Height">
+/// The frame's height, the same for every level. For an outline it is the most the drawing is tall, and
+/// <see cref="DiagramOutline.Height"/> is the height drawn.
+/// </param>
 /// <param name="BarHeight">The height of the bar of breadcrumbs across the top of the frame.</param>
 public sealed record DiagramLevel(
 	string SvgId,
@@ -30,7 +36,14 @@ public sealed record DiagramLevel(
 	int RowsPerPage,
 	double Width,
 	double Height,
-	double BarHeight);
+	double BarHeight)
+{
+	/// <summary>
+	/// The outline of a data document whose rows open in place, or <c>null</c> for a level drawn alone. Its rows are those
+	/// of <see cref="Rows"/>, at the same indexes.
+	/// </summary>
+	public DiagramOutline? Outline { get; init; }
+}
 
 /// <summary>One breadcrumb of a <see cref="DiagramLevel"/>. The crumb at depth <c>d</c> has the id <c>{SvgId}-crumb-{d}</c> when it is drawn.</summary>
 /// <param name="Text">The crumb's text.</param>

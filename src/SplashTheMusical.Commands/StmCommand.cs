@@ -71,8 +71,9 @@ public static class StmCommand
 		.graphqls or .gql file, or a .sql file, whose CREATE TABLE statements are drawn as an ER diagram, or stdin when it
 		is missing or -. Output goes to stdout unless -o names a file. A JSON Schema is a file whose $schema is an address
 		of json-schema.org, or one with no $schema that ends in .schema.json or .schema.yaml. Any other .json, .yaml, .yml
-		or .toml file is a data document of its format, drawn one level at a time, unless its first line is already json,
-		yaml, toml, jsonschema, avro, graphql or sql. format writes it back without the line stm gave it.
+		or .toml file is a data document of its format, drawn as an outline that cuts what does not fit, unless its first
+		line is already json, yaml, toml, jsonschema, avro, graphql or sql. format writes it back without the line stm gave
+		it.
 		--look names a look: stm, the default, mermaid, which draws as mermaid.js does, calm, calm-dark, paper,
 		paper-dark, soft, soft-dark, lift, studio, midnight or neon. It wins over a %% @look comment of the diagram.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as

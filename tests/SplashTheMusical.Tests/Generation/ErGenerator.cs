@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>
 /// Random entity relationship diagrams in the form <see cref="ErParser"/> gives them: every statement of the model,
 /// entities with aliases, classes and attributes, relationships with every cardinality and both lines, and subgraphs
-/// nested two levels. Names are bare and quoted ones, such as <c>end</c> and <c>1</c>, which lex as keywords bare.
+/// nested two levels, and on every second diagram annotations above them. Names are bare and quoted ones, such as <c>end</c> and <c>1</c>, which lex as keywords bare.
 /// Attribute words are bare, <c>List~T~</c> and backticked. Labels are words and single spaces.
 /// </summary>
 /// <remarks>
@@ -97,7 +97,7 @@ public static class ErGenerator
 				AccessibilityTitle = accTitle,
 				AccessibilityDescription = accDescr,
 				Statements = statements,
-			}).Select(Named);
+			}).Select(Named).SelectMany(document => Gen.Select(Gen.UInt, Text, (seed, text) => Annotated(document, seed, text)));
 
 	/// <summary>The document with its subgraphs named <c>G0</c>, <c>G1</c> and on, in source order.</summary>
 	private static ErDocument Named(ErDocument document)
@@ -113,6 +113,58 @@ public static class ErGenerator
 				? new ErSubgraph("G" + count++) { Title = subgraph.Title, Statements = Rename(subgraph.Statements) }
 				: statement)];
 	}
+
+	/// <summary>The document with annotations the parser refuses none of, on every second seed.</summary>
+	private static ErDocument Annotated(ErDocument document, uint seed, string text)
+	{
+		if (seed % 2 == 0)
+		{
+			return document;
+		}
+
+		var random = new Random((int)seed);
+		var tables = new List<string>();
+		Above(document.Statements, inSubgraph: false);
+		List<MermaidAnnotation> whole = [new("subtitle", text), new("mark", $"personal: {text}"), new("mark", $"\"a, b\": {text}"), new("look", "mermaid"), new("note", text), new("source", text)];
+		if (tables.Count > 0)
+		{
+			whole.Add(new("group", $"{text}: {tables[0]}, \"{tables[^1]}\""));
+		}
+
+		document.DiagramAnnotations = Pick(random, [.. whole]);
+		return document;
+
+		void Above(List<ErStatement> statements, bool inSubgraph)
+		{
+			foreach (var statement in statements)
+			{
+				switch (statement)
+				{
+					case ErEntity entity:
+						tables.Add(entity.Name);
+						entity.Annotations = Pick(random, new("about", text), new("rows", "8.4M"), new("mark", "personal, \"a, b\""), new("note", "Ask @ada first"), new("mark", text));
+						foreach (var attribute in entity.Attributes ?? [])
+						{
+							attribute.Annotations = Pick(random, new("mark", "personal"), new("values", $"{text}, \"1, 2\""), new("note", text));
+						}
+
+						break;
+					case ErDirection when !inSubgraph:
+						break;
+					default:
+						statement.Annotations = Pick(random, new("note", text), new("note", "Ask @ada first"));
+						break;
+				}
+
+				if (statement is ErSubgraph subgraph)
+				{
+					Above(subgraph.Statements, inSubgraph: true);
+				}
+			}
+		}
+	}
+
+	private static MermaidAnnotation[] Pick(Random random, params MermaidAnnotation[] annotations) => [.. annotations.Where(_ => random.Next(3) == 0)];
 
 	/// <summary>Statements with subgraphs down to <paramref name="depth"/> levels below them.</summary>
 	private static Gen<List<ErStatement>> Statements(int depth)

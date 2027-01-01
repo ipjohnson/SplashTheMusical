@@ -1,0 +1,19 @@
+---
+config:
+  data:
+    rows: 10
+    open:
+      - staff
+      - "staff > ben"
+      - loans
+---
+yaml
+# The same library with a list of open rows, which take the rows of the frame in the list's order.
+name: City library
+loans:
+  days: 21
+  renewals: 2
+  reminders: [3, 1]
+staff:
+  ada: { role: librarian, since: 2019 }
+  ben: { role: archivist, since: 2021 }

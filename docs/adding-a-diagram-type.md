@@ -55,9 +55,9 @@ Reuse what is shared rather than copy it:
 - Annotations, the `%% @word value` comments of [enhanced-diagrams.md](enhanced-diagrams.md):
   `src/SplashTheMusical/Parsing/AnnotationReader.cs` gives a parser the annotations above each statement, and
   `src/SplashTheMusical/Parsing/AnnotationWords.cs` holds what a type takes. `GanttAnnotations.cs` and `GanttParser.cs`
-  in `src/SplashTheMusical/Diagrams/Gantt` are the example. The writer calls
-  `src/SplashTheMusical/Writing/AnnotationWriter.cs` above each statement. For a type whose parser reads none,
-  `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the ones of the whole diagram. A new Mermaid type gets an
+  in `src/SplashTheMusical/Diagrams/Gantt` are the example, and `ErParser.cs` in `src/SplashTheMusical/Diagrams/Er` is one
+  with blocks. The writer calls `src/SplashTheMusical/Writing/AnnotationWriter.cs` above each statement. For a type whose
+  parser reads none, `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the ones of the whole diagram. A new Mermaid type gets an
   entry in its `WordsOf`, and a type whose parser starts to read annotations loses its entry.
 - Writing: `src/SplashTheMusical/Writing/PreambleWriter.cs` writes the front matter, the directives and the annotations of
   the whole diagram. A module writes only the body.
@@ -75,7 +75,9 @@ A type of STM's own that draws its document one level at a time, as `openapi`, `
 `LevelDocument` and its module from `LevelModule<TDocument>`, both in `src/SplashTheMusical/Diagrams`. It writes a reader,
 a writer and `Tree`, which maps the document onto a `LevelTree` of `src/SplashTheMusical/Levels`. The base gives it the
 layout, the drawing, the focus, the pages, the config block its `DiagramType` names, `Mermaid.Level`, `stm render --focus`
-and the `drill` steps of an animation. A file ending that `stm` reads as the type is a row of the table in
+and the `drill` steps of an animation. `LevelRenderer` draws one level in a frame of fixed size. A module whose
+`HasOutline` is `true`, as only `data`'s is, is drawn as the outline that [data-documents.md](data-documents.md#the-outline)
+describes. A file ending that `stm` reads as the type is a row of the table in
 `src/SplashTheMusical.Commands/FileKeywords.cs`. A type known by a key of its document uses `DocumentKey`,
 `SchemaSource` and `SchemaLevels` of `src/SplashTheMusical/Schemas`, as `openapi`, `asyncapi` and `jsonschema` do.
 

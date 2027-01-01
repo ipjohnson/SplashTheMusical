@@ -6,11 +6,13 @@ using SplashTheMusical.Rendering;
 namespace SplashTheMusical.Diagrams;
 
 /// <summary>
-/// The base of the module of a type drawn one level at a time in a frame of fixed size, with the breadcrumbs of the way
-/// down to it. A type gives the levels of its document with <see cref="Tree"/>. The base gives it
+/// The base of the module of a type drawn one level at a time in a frame, with the breadcrumbs of the way down to it. A
+/// type gives the levels of its document with <see cref="Tree(TDocument, ResourceLimits, Checkpoint)"/>. The base gives it
 /// <see cref="RenderOptions.Focus"/>, <see cref="RenderOptions.LevelPage"/> and <see cref="RenderOptions.LevelFilter"/>,
 /// the config block that <see cref="DiagramModuleBase.DiagramType"/> names, <see cref="Mermaid.Level"/> and the
-/// <c>drill</c> steps of an animation. <see cref="LevelRenderer"/> draws a level.
+/// <c>drill</c> steps of an animation. <see cref="LevelRenderer"/> draws a level alone in a frame of fixed size. A type
+/// that <see cref="HasOutline"/> is drawn by <see cref="LevelOutlineRenderer"/> with the rows of
+/// <see cref="RenderOptions.OpenRows"/> open in place, unless its block's <c>view</c> is <c>levels</c>.
 /// </summary>
 internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelLayout>
 	where TDocument : LevelDocument
@@ -23,9 +25,12 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 
 	/// <summary>
 	/// The levels of <paramref name="document"/> that <paramref name="frame"/> draws, for a type whose rows open a level
-	/// when the frame has no room for them.
+	/// when the frame has no room for them, or whose texts differ in an <paramref name="outline"/>.
 	/// </summary>
-	protected virtual LevelTree Tree(TDocument document, LevelFrame frame, ResourceLimits limits, Checkpoint checkpoint) => Tree(document, limits, checkpoint);
+	protected virtual LevelTree Tree(TDocument document, LevelFrame frame, bool outline, ResourceLimits limits, Checkpoint checkpoint) => Tree(document, limits, checkpoint);
+
+	/// <summary>Whether the type is drawn as an outline. Default: <c>false</c>, and its block's <c>view</c> and <c>open</c> are ignored.</summary>
+	protected virtual bool HasOutline => false;
 
 	internal sealed override bool DrawnInLevels => true;
 
@@ -53,16 +58,17 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 	/// names, in the frame the block's <c>width</c>, <c>height</c> and <c>rows</c> set. A focus that names no level and a
 	/// frame that cannot be drawn are warnings, and the top level and <see cref="LevelFrame.Default"/> are drawn. A
 	/// render that plays an animation whose steps drill, without <see cref="RenderOptions.Focus"/>, lays out the top
-	/// level and each level the steps drill to, and the level the animation ends in is the one shown.
+	/// level and each level the steps drill to, and the level the animation ends in is the one shown. Each of them that is
+	/// an outline opens the rows it opens without a list, in a frame of the most height, because they lie over each other.
 	/// </summary>
 	/// <exception cref="MermaidParseException">A document a host built has text its reader refuses.</exception>
 	public sealed override LevelLayout Layout(TDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
 		var warnings = new List<MermaidDiagnostic>();
-		var frame = LevelBlock.FrameOf(context.Config.Level, DiagramType, warnings);
-		var tree = Tree(document, frame, context.Limits, context.Checkpoint);
-		var view = LevelView.Resolve(tree, frame, context.Level, context.Config.Level.Focus, warnings);
+		var (frame, outline) = LevelBlock.Read(context.Config.Level, DiagramType, HasOutline, warnings);
+		var tree = Tree(document, frame, outline, context.Limits, context.Checkpoint);
+		var view = LevelView.Resolve(tree, frame, outline, context.Level, context.Config.Level.Focus, context.Config.Level.Open, warnings, context.Checkpoint);
 		foreach (var warning in warnings)
 		{
 			context.Report(warning);
@@ -74,7 +80,7 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 			if (shown.Count > 1)
 			{
 				var ended = shown[final];
-				return new LevelLayout(new LevelView(ended, view.Frame, 0, ended.Level.DefaultFilter)) { Played = shown, Final = final };
+				return new LevelLayout(LevelView.Played(ended, frame, outline), frame.Height) { Played = shown, Final = final };
 			}
 		}
 
@@ -84,8 +90,8 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 	internal sealed override LevelView View(MermaidDocument document, MermaidConfig config, LevelChoice? choice, ICollection<MermaidDiagnostic>? diagnostics)
 	{
 		ArgumentNullException.ThrowIfNull(config);
-		var frame = LevelBlock.FrameOf(config.Level, DiagramType, diagnostics);
-		return LevelView.Resolve(TreeOf(document, frame), frame, choice, config.Level.Focus, diagnostics);
+		var (frame, outline) = LevelBlock.Read(config.Level, DiagramType, HasOutline, diagnostics);
+		return LevelView.Resolve(TreeOf(document, frame, outline), frame, outline, choice, config.Level.Focus, config.Level.Open, diagnostics, default);
 	}
 
 	public sealed override void Render(TDocument document, LevelLayout layout, SvgWriter svg, DiagramRenderContext context)
@@ -97,7 +103,7 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 		var view = layout.View;
 		if (layout.Played is not { } played)
 		{
-			LevelRenderer.Render(svg, view.Trail, view.Frame, style, context.TextMeasurer, context.SvgId, view.Page, view.Filter);
+			view.Draw(svg, view.Height, style, context.TextMeasurer, context.SvgId);
 			return;
 		}
 
@@ -113,7 +119,8 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 			var id = LevelDrill.IdOf(played[i]);
 			svg.BeginLayer(id);
 			var grouped = AnimationStylesheet.StartGroup(svg, context.Animation?.ClassOf(id));
-			LevelRenderer.Render(svg, played[i], view.Frame, style, context.TextMeasurer, i == layout.Final ? context.SvgId : $"{context.SvgId}-level-{i}");
+			var shown = i == layout.Final ? view : LevelView.Played(played[i], view.Frame, view.Outline is not null);
+			shown.Draw(svg, view.Frame.Height, style, context.TextMeasurer, i == layout.Final ? context.SvgId : $"{context.SvgId}-level-{i}");
 			AnimationStylesheet.EndGroup(svg, grouped);
 			svg.EndLayer();
 		}
@@ -123,13 +130,14 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 	private LevelTree TreeOf(MermaidDocument document)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		return TreeOf(document, LevelBlock.FrameOf(MermaidConfig.Resolve(null, document, DiagramType).Level, DiagramType, null));
+		var (frame, outline) = LevelBlock.Read(MermaidConfig.Resolve(null, document, DiagramType).Level, DiagramType, HasOutline, null);
+		return TreeOf(document, frame, outline);
 	}
 
-	private LevelTree TreeOf(MermaidDocument document, LevelFrame frame)
+	private LevelTree TreeOf(MermaidDocument document, LevelFrame frame, bool outline)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var own = AsDocument(document) ?? throw new ArgumentException($"A {document.DiagramType} document is not one the {DiagramType} module reads.", nameof(document));
-		return Tree(own, frame, ResourceLimits.Default, default);
+		return Tree(own, frame, outline, ResourceLimits.Default, default);
 	}
 }

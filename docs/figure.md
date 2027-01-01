@@ -14,7 +14,8 @@ arrangements are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
-[The trial](#the-trial) says what fresh agents wrote, and what it changed.
+[The trial](#the-trial) says what fresh agents wrote, and what it changed. [What a figure costs](#what-a-figure-costs)
+gives the time and the tokens of one.
 
 ## Summary
 
@@ -64,6 +65,7 @@ looks.
 - [The layout](#the-layout)
 - [What a render draws](#what-a-render-draws)
 - [The trial](#the-trial)
+- [What a figure costs](#what-a-figure-costs)
 - [Target figures](#target-figures)
 - [What stays out](#what-stays-out)
 - [Open questions](#open-questions)
@@ -472,6 +474,7 @@ left:
 **Not known yet:**
 
 - Whether a rule can choose a block's side as well as an author does. Then `left:` and `right:` could be one part.
+  [What a figure costs](#what-a-figure-costs) shows authors who had to draw first to choose it.
 - How a row of more than about six blocks breaks, and what stands beside a path that runs along a row.
 - Where a figure with a very long side column is better cut in two.
 
@@ -1013,7 +1016,76 @@ a `stateDiagram-v2` for the door lock and a `figure` for the states of a deliver
 and each of their points had an edge for its other answer. One had its title on the fence's own line.
 
 Three runs for each text or request show a habit and not a rate. The agents saw no drawing, and no figure was drawn, so
-the trial does not say whether their figures look right.
+the trial does not say whether their figures look right. [What a figure costs](#what-a-figure-costs) does, for nine
+others.
+
+## What a figure costs
+
+**A figure took Claude Opus 5.6 41 s and 4,198 output tokens. The same subject placed by hand took it 107 s and
+12,696.** So the language costs a third of the tokens and two fifths of the time, and Claude Haiku 5.5 shows the same
+third. ipjohnson/SplashTheMusical#1154 asked for the numbers and has each run. They were measured on Jan 1, 2027, for a
+main path, the one arrangement that is built.
+
+| A mean of | Runs | Seconds | Output tokens | Of them thinking | Words in the picture | Tokens a word | Pictures drawn |
+|---|---|---|---|---|---|---|---|
+| **A figure, Opus 5.6** | 6 | **41** | **4,198** | 891 | 498 | 8.4 | 1.8 |
+| By hand, Opus 5.6 | 6 | 107 | 12,696 | 5,175 | 655 | 19.4 | 1.8 |
+| **A figure, Haiku 5.5** | 3 | **72** | **15,848** | 13,197 | 542 | 29.2 | 1.7 |
+| By hand, Haiku 5.5 | 3 | 197 | 44,638 | 37,149 | 503 | 88.7 | 1.3 |
+| By hand, the one of Dec 31, 2026 | 1 | 377 | 34,886 | 23,130 | 615 | 56.7 | not recorded |
+| By hand, the six of Dec 31, 2026 | 6 | 156 | about 16,000 | not recorded | about 650 | about 25 | 3 |
+
+- **Each run was a fresh agent** in an empty folder, with one of three made-up subjects of 664 to 682 words: a suitcase
+  that does not arrive, a hole in a road and a night in a bakery. It had seen no figure of its subject.
+- **For a figure** it had the page of `stm figure --reference`, `stm figure --check`, `stm render` to a PNG and a look
+  at that PNG. By hand it had `python3`, a command that draws an SVG as a PNG, and the same look.
+- **The figures of Dec 31** are those of the issue. Their model and their subjects are not recorded, so the rows by hand
+  of Jan 1 are the ones to compare with.
+- **Most runs sent one command twice**, often an edit, because the permissions of the measurement refused the first.
+  That is in the numbers of both ways.
+- **Opus's pictures by hand say more.** They hold about 30% more words. Counted by the word, a figure still costs less
+  than half.
+
+**How many rounds a figure took:**
+
+| | Opus 5.6 | Haiku 5.5 |
+|---|---|---|
+| No problem on the first check | 4 of 6 | 0 of 3 |
+| Checks until none was left | 1, and 2 in the other 2 | 2, and 3 in one |
+| Pictures drawn until the agent was content | 2, and 1 in one | 2, and 1 in one |
+
+Five of the six Opus runs drew a second picture of a figure that had no problem. They changed what the first one showed:
+three moved a block whose line crossed the path, and two renamed a point.
+
+**Whether the drawings have a fault.** All nine pass `FigureLayoutCheck`, with the path down and to the right. To the
+eye:
+
+| Fault | Figures |
+|---|---|
+| The text of an edge stands half on the path's band and half off it | 9 of 9 |
+| A line between the two sides crosses the path | 1 of 6 by Opus, 2 of 3 by Haiku |
+| The answer stands before the point's question, or the point has the name of the other answer | 3 of 3 by Haiku |
+| `source:` names nothing a reader can go to | 1 of 6 by Opus, 3 of 3 by Haiku |
+| Two roles have one tone, so the legend shows one colour with two meanings | 1 of 3 by Haiku |
+
+The six pictures that Opus placed by hand have none of these, and no overlap. The agent that measured looked at all of
+them. So the gain of the language is its cost, and not yet a better picture. What only the language gives is a source
+that can be checked, edited by the line and drawn in every look.
+
+**What it should change.** No figure cost more than the same model's by hand. These are what took a second round or left
+a fault:
+
+| Change | Why | Issue |
+|---|---|---|
+| Let a hop say which answer of its point goes on | 2 of 6 Opus runs redrew for it, and 3 of 3 Haiku runs wrote the answer before a question | ipjohnson/SplashTheMusical#1208 |
+| Take a comma in a point's name | One comma gave up to 5 problems, and following them gives a wrong source | ipjohnson/SplashTheMusical#1209 |
+| Say when a side block stands at the wrong side | 3 of 6 Opus runs redrew for it | ipjohnson/SplashTheMusical#1210 |
+| Set the limit of an edge's text from what it draws | `LongLabel` came in 5 of 9 first checks, each time for 9 words where 8 may stand | ipjohnson/SplashTheMusical#1211 |
+| Keep an edge's text off the edge of the band | 9 of 9 drawings | ipjohnson/SplashTheMusical#1212 |
+| Show in the reference when to leave `source:` out | 4 of 9 figures, after decision 17 | ipjohnson/SplashTheMusical#1213 |
+
+Opus had two runs for a subject and Haiku one, which shows a size and not a rate. Nobody has picked between the two ways
+without knowing which is which, and the cost of an edit to a figure that exists is not measured.
 
 ## Target figures
 
