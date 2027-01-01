@@ -13,7 +13,7 @@ public sealed record BenchmarkCase(string Type, string Size, string CorpusCase, 
 	/// <summary>The name a result row carries, such as <c>pie-small</c>.</summary>
 	public string Id => Type + "-" + Size;
 
-	/// <summary>The extension of the case's file: <c>.mmd</c>, or <c>.mockup</c> for a case of <see cref="StmBenchmarks.Own"/>.</summary>
+	/// <summary>The extension of the case's file: <c>.mmd</c>, or the type's own, such as <c>.mockup</c> or <c>.figure</c>, for a case of <see cref="StmBenchmarks.Own"/>.</summary>
 	public string Extension { get; init; } = ".mmd";
 
 	/// <summary>The case's file, relative to the repository root.</summary>

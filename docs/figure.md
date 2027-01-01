@@ -947,6 +947,16 @@ another text, a line through a block or a text, two lines that run along each ot
 panel of the frame over a part of the picture, and a part off the canvas. Every case of corpus/figure is held to it, and
 so will be the cases of the other arrangements.
 
+**For questions over outcomes** the spike drew one figure with no overlap. A row for each answer, a column for each
+outcome, and columns as wide as their widest text. The columns' order is the one whose lines cross the fewest columns.
+A column gets wider with each answer that joins it.
+
+The other arrangements have no layout that ran. Tracks and lanes follow from their stages and their clock.
+[A map](#a-map-with-a-route) and [nesting](#nesting) have no placement rule.
+
+Each layout is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as the layout
+project's engines are.
+
 ## What a render draws
 
 `FigureRenderer` draws the layout the same way in every look, the look `mermaid` too, because mermaid.js has no drawing
@@ -969,16 +979,6 @@ of its own to go back to. The look gives the colours and the font:
   run wider or narrower than STM measures it leaves neither an overlap nor a hole.
 
 The title and the subtitle are the SVG's `title` and `desc`, which a screen reader reads.
-
-**For questions over outcomes** the spike drew one figure with no overlap. A row for each answer, a column for each
-outcome, and columns as wide as their widest text. The columns' order is the one whose lines cross the fewest columns.
-A column gets wider with each answer that joins it.
-
-The other arrangements have no layout that ran. Tracks and lanes follow from their stages and their clock.
-[A map](#a-map-with-a-route) and [nesting](#nesting) have no placement rule.
-
-Each layout is written in InauguralSwim's subset from its first commit, with `swim check` on its folder, as the layout
-project's engines are.
 
 ## The trial
 

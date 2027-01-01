@@ -281,7 +281,7 @@ public class BudgetTests
 
 		VerifyEquivalent(own.Unlike.Keys.ToHashSet(), new HashSet<string> { "class-large", "requirement-small", "state-medium", "swimlanes-medium", "venn-large" });
 		VerifyEquivalent(own.Dread.ToHashSet(), new HashSet<string> { "flowchart-small", "flowchart-medium", "flowchart-large" });
-		VerifyEquivalent(own.OwnTypes.ToHashSet(), new HashSet<string> { "mockup-small", "mockup-large" });
+		VerifyEquivalent(own.OwnTypes.ToHashSet(), new HashSet<string> { "mockup-small", "mockup-large", "figure-small", "figure-large" });
 		VerifyEquivalent(keys, (
 			from job in Runs.AllJobs
 			from row in rows

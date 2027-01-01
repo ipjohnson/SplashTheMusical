@@ -1,0 +1,80 @@
+figure Life cycle of a painting on loan
+subtitle: A museum lends a painting to another museum for one exhibition and takes it back.
+
+role work = active: someone handles the painting
+role decision = ask: waits on a person
+role stopped = muted: ended without an exhibition
+role end: ended as both museums wanted
+mark insured: Covered by the insurance of the borrower
+point: a rule decides
+
+row: From an idea to a request
+  Theme: The borrower plans an exhibition.
+  List: Names the works it would like to show.
+  Visit: A curator looks at the painting.
+  Request: The part this figure follows.
+  note: A list is often twice as long as the exhibition. Most works on it are never asked for.
+
+path: A loan, state by state
+  requested: The lender has a letter with the dates and the rooms.
+  > the letter is complete > (condition check)
+  approved: The lender agrees to lend it for these dates.
+  > both museums sign
+  prepared [work]: A restorer cleans the frame and takes photographs.
+  > the crate is ready
+  packed + sealed [insured]: The crate is closed and has a number on it.
+  > the truck arrives
+  under way [insured]: Two drivers and a courier go with the crate.
+  > the crate rests for a day
+  unpacked [work, insured]: The courier compares it with the photographs.
+  > nothing has changed > (climate check)
+  on the wall [insured]: Visitors see it for three months.
+  > the exhibition closes
+  sent back [work, insured]: The same crate and the same way, in reverse.
+  > the lender compares it again
+  home [end]: It hangs in its own room again.
+
+left:
+  repair [work]: A loose corner of the canvas is fixed, for two weeks at most.
+  copy offered [decision]: The borrower is asked whether another work will do.
+  store room [insured]: The crate stays closed until the room is dry enough.
+  longer loan [decision]: The lender is asked for four more weeks.
+
+  prepared -> repair, copy offered: the canvas is too weak
+  repair, copy offered -> prepared: it is firm, or the borrower agrees
+  fail (climate check) -> store room: too damp
+  store room -> on the wall: two dry days
+  on the wall <-> longer loan: many visitors
+
+right:
+  open question [decision]: The lender asks for a better lock or other dates.
+  damage case [decision]: Both museums and the insurer decide what happens.
+    Comes from: a scratch, a shock or a crate that was opened
+    Leaves to: a restorer, or the way home
+    Takes: three days for most, and a month when the insurer sends someone
+    note: Nobody touches the painting until all three have seen it.
+  in treatment [work]: A restorer of the lender works on it at the borrower's.
+  returned early [work]: It goes home before the exhibition ends.
+  settled [end, stopped]: The insurer has paid for the repair.
+  declined [end, stopped]: The painting never left.
+
+  fail (condition check) -> open question: not safe enough
+  act open question -> (condition check): a better plan
+  fail join -> damage case: someone has to look
+    under way: the crate fell
+    unpacked: a new scratch
+    on the wall: touched by a visitor
+    -> returned early: too weak to stay
+  act damage case -> in treatment: it can be fixed there
+  in treatment -> on the wall: fixed
+  act damage case -> returned early: no one agrees
+  returned early -> settled: checked at home
+  requested, approved, prepared, repair, copy offered, open question -> declined: one side says no
+
+notes:
+  Why the crate rests: Wood and canvas need a day to take on the air of a new room. A crate that is opened at once may crack the paint.
+  The two checks: Each point reads a list of limits and takes no time. A person decides only when a limit is passed.
+  A longer loan changes only the last date.
+
+source: The loan agreement of the two museums, and the list of limits for rooms. Both are made up for this figure.
+leftout: An exhibition that travels to several museums. Each stop would have the states from packed on for itself.

@@ -61,12 +61,14 @@ public class StmBenchmarksTests
 	}
 
 	[VerifyTest]
-	public void EveryStageRunsOnTheSmallAndTheLargeMockupAndDrawsWhatMockupDefaultDraws()
+	[Row("mockup")]
+	[Row("figure")]
+	public void EveryStageRunsOnTheSmallAndTheLargeCaseOfATypeOfStmsOwnAndDrawsWhatMermaidDefaultDraws(string type)
 	{
-		var cases = StmBenchmarks.Cases().Where(c => c.StartsWith("mockup-", StringComparison.Ordinal)).ToHashSet();
+		var cases = StmBenchmarks.Cases().Where(c => c.StartsWith(type + "-", StringComparison.Ordinal)).ToHashSet();
 		string[] stages = ["parse", "layout", "render", "render-attributes", "write"];
 
-		VerifyEquivalent(cases, (from size in new[] { "small", "large" } from stage in stages select $"mockup-{size}/{stage}").ToHashSet());
+		VerifyEquivalent(cases, (from size in new[] { "small", "large" } from stage in stages select $"{type}-{size}/{stage}").ToHashSet());
 		foreach (var id in cases)
 		{
 			var benchmark = new StmBenchmarks { Case = id };
@@ -74,17 +76,17 @@ public class StmBenchmarksTests
 			benchmark.Run().Should().NotBeNull(id);
 		}
 
-		foreach (var c in StmBenchmarks.Own)
+		foreach (var c in StmBenchmarks.Own.Where(c => c.Type == type))
 		{
-			c.File.Should().Be($"corpus/benchmarks/mockup-{c.Size}.mockup");
+			c.File.Should().Be($"corpus/benchmarks/{type}-{c.Size}.{type}");
 			BenchmarkSet.Find(c.Id).Should().Be(c);
 			var render = new StmBenchmarks { Case = c.Id + "/render" };
 			render.Setup();
-			render.Run().Should().Be(Mockup.Default.RenderSvg(c.Source), c.Id);
-			SplashTheMusical.Benchmarks.Paired.OwnTypePair.Mermaid.RenderSvg(c.Source).Should().Be(Mockup.Default.RenderSvg(c.Source), c.Id);
+			render.Run().Should().Be(Mermaid.Default.RenderSvg(c.Source), c.Id);
+			SplashTheMusical.Benchmarks.Paired.OwnTypePair.Mermaid.RenderSvg(c.Source).Should().Be(Mermaid.Default.RenderSvg(c.Source), c.Id);
 			var attributes = new StmBenchmarks { Case = c.Id + "/render-attributes" };
 			attributes.Setup();
-			attributes.Run().Should().Be(Mockup.Default.RenderSvg(c.Source, new RenderOptions { Output = SvgOutput.Attributes }), c.Id);
+			attributes.Run().Should().Be(Mermaid.Default.RenderSvg(c.Source, new RenderOptions { Output = SvgOutput.Attributes }), c.Id);
 		}
 	}
 
@@ -108,5 +110,22 @@ public class StmBenchmarksTests
 		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
 		source.Should().NotContain("components:");
 		Mockup.Default.Parse(source).Should().NotBeNull();
+	}
+
+	/// <summary>
+	/// A figure of the set has no problem and its render gives no warning, so a render measures the drawing and not the
+	/// messages.
+	/// </summary>
+	[VerifyTest]
+	[Row("figure-small")]
+	[Row("figure-large")]
+	public void TheFiguresDrawWithNoWarning(string id)
+	{
+		var source = BenchmarkSet.Find(id).Source;
+		var diagnostics = new List<MermaidDiagnostic>();
+		Mermaid.Default.TryParse(source, out _, out var problems).Should().BeTrue();
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		Mermaid.Default.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics });
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
 	}
 }

@@ -102,10 +102,13 @@ public partial class StmBenchmarks
 		var cases = new List<BenchmarkCase>();
 		var stages = new List<StmStage>();
 		AddMockup(cases, stages);
+		AddFigure(cases, stages);
 		return (cases, stages);
 	}
 
 	static partial void AddMockup(List<BenchmarkCase> cases, List<StmStage> stages);
+
+	static partial void AddFigure(List<BenchmarkCase> cases, List<StmStage> stages);
 
 	/// <summary>
 	/// What the stages parse and draw with: <see cref="Mermaid.Default"/> in the look <c>mermaid</c>, so the budgets hold
@@ -159,7 +162,7 @@ public partial class StmBenchmarks
 	private static Func<int> PrepareSvg(string source, SvgOutput output)
 	{
 		var document = Stm.Parse(source);
-		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
+		var module = ModuleOf(document);
 		var styles = Stm.ResolveStyles(document);
 		var context = new DiagramRenderContext(styles, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
 		var layout = module.LayoutDocument(document, context);
@@ -175,9 +178,9 @@ public partial class StmBenchmarks
 		};
 	}
 
-	/// <summary>The module of the document's type: a core module, or a module of a type of STM's own.</summary>
+	/// <summary>The core module of the document's type. The types of <see cref="Own"/> have core modules too.</summary>
 	private static IDiagramModule ModuleOf(MermaidDocument document) =>
-		Mermaid.CoreModules.FirstOrDefault(m => m.DiagramType == document.DiagramType) ?? OwnModule;
+		Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
 
 	private StmStage _stage = null!;
 	private object _input = null!;
