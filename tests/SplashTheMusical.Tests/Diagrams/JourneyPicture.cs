@@ -9,7 +9,7 @@ using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
-/// <summary>A user journey in the enhanced layout as its SVG gives it: its rows with their texts, faces, marks and curves.</summary>
+/// <summary>A user journey in the enhanced layout as its SVG gives it: its rows with their texts, faces, marks, curves, cards and cells.</summary>
 public sealed class JourneyPicture
 {
 	// Coordinates are written with two decimals.
@@ -77,9 +77,18 @@ public sealed class JourneyPicture
 		[.. FrameTexts.Concat(Rows.SelectMany(r => r.Texts)).Where(t => t.Name == type).Select(t => string.Join(' ', t.Lines))];
 
 	/// <summary>
+	/// The place of each task in the order of the source: the middle of its column, and the top and the bottom of its face
+	/// or of the words that say it has no score.
+	/// </summary>
+	public List<(Row Row, double X, double Top, double Bottom)> Places =>
+		[.. Rows.SelectMany(r => r.Faces.Select(f => (r, f.X, f.Box.Top, f.Box.Bottom))
+			.Concat(r.Texts.Where(t => t.Name == "stm-journey-missing").Select(t => (r, X: t.Center, t.Box.Top, t.Box.Bottom)))
+			.OrderBy(p => p.X))];
+
+	/// <summary>
 	/// One line for each text that is cut, has too little contrast or stands over a line, a face, a mark, a band or another
-	/// text, for each face or mark that is cut or over another, and for each part of a curve that leaves the heights of its
-	/// two ends.
+	/// text, for each face, mark, card or cell that is cut or over another, for each card or cell over the curve or a line, for
+	/// each text past its card or cell, and for each part of a curve that leaves the heights of its two ends.
 	/// </summary>
 	public List<string> Problems()
 	{
@@ -108,7 +117,8 @@ public sealed class JourneyPicture
 
 	/// <summary>
 	/// One line for each task, section and person of the source that the picture lacks, for each face that is not at its
-	/// score or has the wrong mood, and for each part of the curve that does not join the faces of two tasks.
+	/// score or has the wrong mood, for each part of the curve that does not join the faces of two tasks, and for each quote,
+	/// fix, cell of a lane and note that is missing, has other words or is not at its own task or section.
 	/// </summary>
 	public List<string> SourceProblems(JourneyDocument document)
 	{
@@ -179,7 +189,133 @@ public sealed class JourneyPicture
 			}
 		}
 
+		CheckDetails(document, tasks, problems);
 		return problems;
+	}
+
+	/// <summary>The value that counts of an annotation that a statement may have once.</summary>
+	private static string? ValueOf(JourneyStatement statement, string word) => statement.Annotations.LastOrDefault(a => a.Word == word && !a.Ignored)?.Value;
+
+	/// <summary>The text without its spaces, because a line may end in a long word.</summary>
+	private static string Solid(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
+
+	private void CheckDetails(JourneyDocument document, List<JourneyTask> tasks, List<string> problems)
+	{
+		var places = Places;
+		if (places.Count != tasks.Count)
+		{
+			problems.Add($"{places.Count} places for {tasks.Count} tasks");
+			return;
+		}
+
+		var cells = tasks.ConvertAll(t => t.Annotations.Where(a => a.Word == "lane" && !a.Ignored).Select(a => JourneyAnnotations.Lane(a.Value!)!.Value).ToList());
+		var lanes = cells.SelectMany(c => c.Select(l => l.Name)).Distinct().ToList();
+		foreach (var row in Rows)
+		{
+			var names = row.Texts.Where(t => t.Name == "stm-journey-lane").OrderBy(t => t.Box.Top).ToList();
+			if (!names.Select(t => Solid(string.Concat(t.Lines))).SequenceEqual(places.Exists(p => p.Row == row) || lanes.Count > 0 ? lanes.Select(Solid) : []))
+			{
+				problems.Add($"A row has the lanes {string.Join(", ", names)} for {string.Join(", ", lanes)}");
+			}
+		}
+
+		for (var i = 0; i < tasks.Count; i++)
+		{
+			var (row, x, top, bottom) = places[i];
+			CheckQuote(row, x, top, bottom, ValueOf(tasks[i], "quote"), i, problems);
+			var under = row.Panels.Where(p => p.Name != "stm-journey-quote-card" && p.Left < x && p.Right > x).OrderBy(p => p.Top).ToList();
+			var floor = row.Curves.SelectMany(c => c).SelectMany(p => new[] { p.Y1, p.Y2 }).Concat(row.Faces.Select(f => f.Box.Bottom)).Append(bottom).Max();
+			if (under.Exists(p => p.Top <= floor || Math.Abs(((p.Left + p.Right) / 2) - x) > Slack))
+			{
+				problems.Add($"Task {i} has a fix or a cell that is not under the curve and its name");
+			}
+
+			var fixes = under.Where(p => p.Name == "stm-journey-fix-card").Select(p => WordsIn(row, p)).ToList();
+			if (!fixes.SequenceEqual(ValueOf(tasks[i], "fix") is { } fix ? ["Fix" + Solid(fix)] : []))
+			{
+				problems.Add($"Task {i} has the fixes {string.Join(", ", fixes)}");
+			}
+
+			// A cell without a text has the drawing of an empty one.
+			var drawn = under.Where(p => p.Name != "stm-journey-fix-card").Select(p => p.Name == "stm-journey-cell-empty" ? WordsIn(row, p) + "(empty)" : WordsIn(row, p)).ToList();
+			var expected = lanes.Select(l => cells[i].Exists(c => c.Name == l) ? Solid(cells[i].Last(c => c.Name == l).Text) : "(empty)").ToList();
+			if (!drawn.SequenceEqual(expected))
+			{
+				problems.Add($"Task {i} has the cells {string.Join(", ", drawn)} and not {string.Join(", ", expected)}");
+			}
+		}
+
+		if (Rows.Sum(r => r.Panels.Count) != tasks.Count * lanes.Count + tasks.Sum(t => (ValueOf(t, "quote") is null ? 0 : 1) + (ValueOf(t, "fix") is null ? 0 : 1)))
+		{
+			problems.Add("A card or a cell belongs to no task");
+		}
+
+		CheckNotes(document, places, problems);
+	}
+
+	private static string WordsIn(Row row, Box box) =>
+		string.Concat(row.Texts.Where(t => box.Meets(t.Box)).OrderBy(t => t.Box.Top).Select(t => Solid(string.Concat(t.Lines))));
+
+	/// <summary>A quote is a card over or under its task's point, with a line from it to the point or to the score beside that.</summary>
+	private static void CheckQuote(Row row, double x, double top, double bottom, string? quote, int task, List<string> problems)
+	{
+		var stems = row.Stems.Where(s => Math.Abs(s.Left - x) < Slack).ToList();
+		if (stems.Count != (quote is null ? 0 : 1))
+		{
+			problems.Add($"Task {task} has {stems.Count} lines to a quote");
+			return;
+		}
+
+		if (quote is null)
+		{
+			return;
+		}
+
+		var stem = stems[0];
+		var above = stem.Bottom <= top;
+		var end = above ? stem.Top : stem.Bottom;
+		var card = row.Panels.Find(p => p.Name == "stm-journey-quote-card" && p.Left < x && p.Right > x && Math.Abs((above ? p.Bottom : p.Top) - end) < Slack);
+		if (card is null || WordsIn(row, card) != Solid($"“{quote.Replace("<br>", "", StringComparison.Ordinal)}”"))
+		{
+			problems.Add($"Task {task} has the quote {(card is null ? "nowhere" : WordsIn(row, card))} and not {quote}");
+		}
+
+		// The number of a score that stands out is between the face and the line.
+		var gap = above ? top - stem.Bottom : stem.Top - bottom;
+		if (gap < 0 || gap > 20 || stem.Bottom - stem.Top < 5)
+		{
+			problems.Add($"The line from {stem} to the point of task {task} leaves {gap}");
+		}
+	}
+
+	/// <summary>The numbers follow the source, and each stands under its task's name or in the band where its section starts.</summary>
+	private void CheckNotes(JourneyDocument document, List<(Row Row, double X, double Top, double Bottom)> places, List<string> problems)
+	{
+		var (number, task) = (0, 0);
+		foreach (var statement in document.Statements)
+		{
+			var isTask = statement is JourneyTask;
+			for (var i = statement.Annotations.Count(a => a.Word == "note" && !a.Ignored); i > 0; i--)
+			{
+				number++;
+				var name = number.ToString(CultureInfo.InvariantCulture);
+				var marks = Rows.SelectMany(r => r.Notes.Where(n => n.Name == name).Select(n => (Row: r, Box: n, X: (n.Left + n.Right) / 2))).ToList();
+				var isPlaced = marks.Count == 1 && (isTask
+					? marks[0].Row == places[task].Row && marks[0].Box.Top > places[task].Bottom && places.Where(p => p.Row == marks[0].Row).MinBy(p => Math.Abs(p.X - marks[0].X)).X == places[task].X
+					: marks[0].Row.Bands.Exists(b => b.Opens && b.Box.Holds(marks[0].Box) && b.Id == JourneyAnimation.SectionId(JourneyAnimation.Sections(document), ((JourneySection)statement).Name)));
+				if (!isPlaced)
+				{
+					problems.Add($"The note {name} has {marks.Count} marks, which are not at its {(isTask ? "task" : "section")}");
+				}
+			}
+
+			task += isTask ? 1 : 0;
+		}
+
+		if (Rows.Sum(r => r.Notes.Count) != number)
+		{
+			problems.Add($"{Rows.Sum(r => r.Notes.Count)} marks for {number} notes");
+		}
 	}
 
 	private void CheckJoined(Row row, Face face, Face after, double score, double next, List<string> problems)
@@ -216,6 +352,10 @@ public sealed class JourneyPicture
 	{
 		var boxes = row.Faces.ConvertAll(f => f.Box);
 		boxes.AddRange(row.Marks.ConvertAll(m => m.Box));
+		boxes.AddRange(row.Notes);
+		CheckPanels(row, problems);
+		var faces = boxes.Count;
+		boxes.AddRange(row.Panels);
 		for (var i = 0; i < boxes.Count; i++)
 		{
 			CheckCut(boxes[i], problems);
@@ -236,7 +376,7 @@ public sealed class JourneyPicture
 			}
 		}
 
-		CheckTexts(row.Texts, boxes, problems);
+		CheckTexts(row.Texts, boxes[..faces], problems);
 		foreach (var text in row.Texts)
 		{
 			var band = row.Bands.Find(b => b.Box.Meets(text.Box));
@@ -251,7 +391,13 @@ public sealed class JourneyPicture
 			}
 			else
 			{
-				CheckContrast(text, _background, problems);
+				var panel = row.Panels.Find(p => p.Meets(text.Box));
+				if (PanelOf(text.Name) is { } type ? panel is null || panel.Name != type || !panel.Holds(text.Box) : panel is not null)
+				{
+					problems.Add($"{text} is not in its card or is over {panel}");
+				}
+
+				CheckContrast(text, panel is null ? _background : SchemeColor.FromKhroma(panel.Fill), problems);
 			}
 
 			if (text.Name == "stm-journey-score")
@@ -284,6 +430,39 @@ public sealed class JourneyPicture
 			{
 				problems.Add($"{piece} is cut at {Width}");
 			}
+		}
+	}
+
+	/// <summary>The class of the card or the cell that a text stands in, or <c>null</c> when it stands on the picture.</summary>
+	private static string? PanelOf(string text) => text switch
+	{
+		"stm-journey-quote" => "stm-journey-quote-card",
+		"stm-journey-fix" or "stm-journey-fix-heading" => "stm-journey-fix-card",
+		"stm-journey-cell" => "stm-journey-cell-box",
+		_ => null,
+	};
+
+	private static void CheckPanels(Row row, List<string> problems)
+	{
+		foreach (var panel in row.Panels)
+		{
+			problems.AddRange(row.Lines.Where(l => panel.Meets(l.Line)).Select(l => $"{panel} is over {l.Name} at {l.Line}"));
+			problems.AddRange(row.Bands.Where(b => b.Box.Meets(panel)).Select(b => $"{panel} is over the band {b.Id}"));
+			if (row.Curves.Exists(c => c.Exists(p => Enumerable.Range(0, 101).Any(i => panel.Holds(p.At(i / 100.0))))))
+			{
+				problems.Add($"{panel} is over the curve");
+			}
+		}
+
+		foreach (var stem in row.Stems)
+		{
+			problems.AddRange(row.Faces.Where(f => f.Box.Meets(stem)).Select(f => $"{stem} is over {f.Box}"));
+		}
+
+		foreach (var note in row.Notes)
+		{
+			problems.AddRange(row.Lines.Where(l => note.Meets(l.Line)).Select(l => $"The mark {note} is over {l.Name} at {l.Line}"));
+			problems.AddRange(row.Bands.Where(b => b.Box.Meets(note) && !b.Box.Holds(note)).Select(b => $"The mark {note} leaves its band"));
 		}
 	}
 
@@ -337,9 +516,16 @@ public sealed class JourneyPicture
 						var numbers = Numbers((string)part.Attribute("d")!);
 						Curves.Add([.. Enumerable.Range(0, (numbers.Count - 2) / 6).Select(i => new Piece([.. numbers.Skip(i * 6).Take(8)]))]);
 						break;
-					case "stm-journey-step" or "stm-journey-border" or "stm-journey-drop":
+					case "stm-journey-step" or "stm-journey-border" or "stm-journey-drop" or "stm-journey-stem":
 						var ends = Numbers((string)part.Attribute("d")!);
 						Lines.Add((type, new Box(type, ends[0], ends[1], ends[2], ends[3], "")));
+						break;
+					case "stm-journey-quote-card" or "stm-journey-fix-card" or "stm-journey-cell-box" or "stm-journey-cell-empty":
+						Panels.Add(BoxOf(type, part, 0.5));
+						break;
+					case "stm-mark":
+						var number = part.Elements().Single(e => e.Name.LocalName == "text" && e.Value.Length > 0).Value;
+						Notes.Add(BoxOf(number, part.Elements().First(e => e.Name.LocalName == "rect"), 0));
 						break;
 					case "stm-journey-band":
 						var corners = Numbers((string)part.Attribute("d")!);
@@ -382,11 +568,27 @@ public sealed class JourneyPicture
 		/// <summary>The lines of the scores, those between two sections and those from a face to its task, with their class.</summary>
 		public List<(string Name, Box Line)> Lines { get; } = [];
 
+		/// <summary>The lines from a point to its quote, which are in <see cref="Lines"/> too.</summary>
+		public IEnumerable<Box> Stems => Lines.Where(l => l.Name == "stm-journey-stem").Select(l => l.Line);
+
+		/// <summary>The cards of the quotes and the fixes and the cells of the lanes, by their class.</summary>
+		public List<Box> Panels { get; } = [];
+
+		/// <summary>The numbered marks, each by its number.</summary>
+		public List<Box> Notes { get; } = [];
+
 		public bool IsOnward { get; }
 
-		public double Top => Bands.Select(b => b.Box.Top).Concat(Texts.Select(t => t.Box.Top)).Min();
+		public double Top => Bands.Select(b => b.Box.Top).Concat(Texts.Select(t => t.Box.Top)).Concat(Panels.Select(p => p.Top)).Min();
 
-		public double Bottom => Marks.Select(m => m.Box.Bottom).Concat(Texts.Select(t => t.Box.Bottom)).Concat(Lines.Select(l => l.Line.Bottom)).Max();
+		public double Bottom => Marks.Select(m => m.Box.Bottom).Concat(Panels.Select(p => p.Bottom)).Concat(Notes.Select(n => n.Bottom)).Concat(Texts.Select(t => t.Box.Bottom)).Concat(Lines.Select(l => l.Line.Bottom)).Max();
+
+		/// <summary>The box of a rect whose outline reaches <paramref name="outline"/> over its sides.</summary>
+		private static Box BoxOf(string name, XElement rect, double outline)
+		{
+			var (left, top) = (Number(rect, "x") - outline, Number(rect, "y") - outline);
+			return new Box(name, left, top, left + Number(rect, "width") + (2 * outline), top + Number(rect, "height") + (2 * outline), (string)rect.Attribute("fill")! is var fill && fill == "none" ? "" : fill);
+		}
 
 		/// <summary>The height of a score, by the numbers at the left.</summary>
 		public double HeightOf(double score)
@@ -516,6 +718,8 @@ public sealed class JourneyPicture
 		public Box Box { get; }
 
 		public double Middle => (Box.Top + Box.Bottom) / 2;
+
+		public double Center => (Box.Left + Box.Right) / 2;
 
 		public override string ToString() => Box.ToString();
 	}

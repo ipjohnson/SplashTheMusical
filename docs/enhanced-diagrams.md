@@ -432,8 +432,6 @@ Each may be given several times. A category that holds a comma or a colon is quo
 
 ### User journey
 
-These words are read and written back, and not drawn yet.
-
 | Word | Above | Value | It says |
 |---|---|---|---|
 | `@quote` | A task | A text, without quotation marks | What the person said |
@@ -466,6 +464,8 @@ names stand under each other in the order the source names them.
   fine.
 - **A lane's name that holds a comma or a colon is quoted**, as in `%% @lane "Where, and how": By phone`.
 - **A `@note` stands above a section or a task.** One above `title`, `accTitle` or `accDescr` is about the whole journey.
+
+[The user journey's layout](#the-user-journeys-layout) says how each word is drawn.
 
 ### Git graph
 
@@ -937,8 +937,9 @@ a bar, a point, a target, an event or a callout is not at its value. The unit te
 ### The user journey's layout
 
 `JourneyEnhancedLayoutStep` and `JourneyEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Journey` draw it. No look turns
-it on yet, so `EnhancedDiagrams.Types` does not hold `journey`. The words of [the comments](#user-journey) and the animations
-are not drawn in it yet. The title and the frame's words are.
+it on yet, so `EnhancedDiagrams.Types` does not hold `journey`. The animations are not drawn in it yet. The title, the frame's
+words and the words of [the comments](#user-journey) are. `JourneyDetails` reads what the comments say, and `JourneyQuotes`
+finds the places of the quotes.
 
 - **The scores are one curve**, from left to right in the order of the tasks. It is the monotone cubic of d3's
   `curveMonotoneX`, so it is never over or under both of the scores it joins.
@@ -960,13 +961,30 @@ are not drawn in it yet. The title and the frame's words are.
   about the same length and breaks between two sections where it can. The curve leaves a row with an arrow and comes back at the
   same score in the next one. A section that goes on has its band in both rows, open at the cut.
 
+The comments add to it:
+
+- **A quote is a card over or under its task's point**, in quotation marks, with a line to the point. It stands over a score
+  of 3 or more and under a lower one, so it is outside the coloured area, unless the other side is much nearer. It takes the
+  nearest place there that covers no part of the curve, no face, no score and no other quote. The row grows where the card needs
+  room over or under the lines.
+- **A quote is wider than its column**, up to 260, where the tasks beside it have none. A quote of a task without a score stands
+  at its "No score".
+- **A fix is a card under its task's name and people**, with the word "Fix" over its text.
+- **A lane is a row of cells under the fixes**, with its name over it at the left. Every task has a cell, and the cell of a task
+  without a text is an empty outline. A section without a task has no cell. Each row of a long journey has every lane.
+- **A note above a task is a numbered mark** under its name, and one above a section is a mark in the section's band where that
+  starts. The texts stand under the journey.
+- **A column is up to 224 wide** in a journey of one row where that keeps a quote, a fix or a cell to five lines. A longer text
+  takes more lines, and none is cut.
+
 Of the `journey` config the layout reads `useWidth` and `useMaxWidth`. The sizes and the colours are its own, so the other keys,
 such as `width`, `taskFontSize`, `sectionFills` and `titleColor`, change nothing.
 
-`JourneyPicture` in the tests reads the faces, the marks, the curves and the texts from an SVG. `JourneyEnhancedTests` of the
-conformance project draws the corpus in every look. It fails when a text is cut or stands over a line, the curve, a face or
-another text, when a text has too little contrast, when a face is not at its score, and when the curve leaves the heights of the
-two scores it joins. The unit tests do the same for random journeys.
+`JourneyPicture` in the tests reads the faces, the marks, the curves, the cards, the cells and the texts from an SVG.
+`JourneyEnhancedTests` of the conformance project draws the corpus in every look. It fails when a text is cut or stands over a
+line, the curve, a face or another text, when a text has too little contrast, when a face is not at its score, and when the
+curve leaves the heights of the two scores it joins. It fails too when a card or a cell covers the curve, a line or a face, and
+when a quote, a fix, a cell or a note is missing or is not at its own task. The unit tests do the same for random journeys.
 
 ## What was dropped, renamed and merged
 

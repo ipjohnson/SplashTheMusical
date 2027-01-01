@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9f1bab59b8c0bd33
+accept	yes
+drawn	yes
+label	Afterwards
+label	Children
+label	Draw the bird at school
+label	Everything before the doors open at ten in the morning
+label	Guide
+label	Hang up coats and bags in the cloakroom
+label	Look at four hundred vases behind a rope
+label	Teacher of the class
+label	Tour
+label	Wait for the group before to leave the building
+label	Watch a bird being blown
+section	Afterwards
+section	Everything before the doors open at ten in the morning
+section	Tour
+task	Afterwards	Draw the bird at school	4	Children
+task	Everything before the doors open at ten in the morning	Hang up coats and bags in the cloakroom	2	Children
+task	Everything before the doors open at ten in the morning	Wait for the group before to leave the building	1	Children,Teacher of the class
+task	Tour	Look at four hundred vases behind a rope	2	Children,Guide
+task	Tour	Watch a bird being blown	5	Children,Guide,Teacher of the class
+type	journey

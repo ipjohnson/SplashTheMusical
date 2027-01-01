@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 07e74e0408d09e90
+box	face	Harbour / Queue with the car	210	405	30	30
+box	face	Harbour / Show the tickets	410	405	30	30
+box	face	Morning / Have breakfast	1210	285	30	30
+box	face	Morning / Watch the sun rise	1010	285	30	30
+box	face	Night / Find the cabin	610	345	30	30
+box	face	Night / Sleep	810	375	30	30
+box	person	Crew	50	51.694	37.363	19.133
+box	person	Mika	50	71.694	33.781	19.133
+box	section	Harbour	150	50	350	50
+box	section	Morning	950	50	350	50
+box	section	Night	550	50	350	50
+box	task	Harbour / Queue with the car	150	110	150	50
+box	task	Harbour / Show the tickets	350	110	150	50
+box	task	Morning / Have breakfast	1150	110	150	50
+box	task	Morning / Watch the sun rise	950	110	150	50
+box	task	Night / Find the cabin	550	110	150	50
+box	task	Night / Sleep	750	110	150	50
+box	title	The night ferry to the island	150	-5.612	445.163	38.265
+canvas	0	-25	1500	540
+font	Liberation Sans	282

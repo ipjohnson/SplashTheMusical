@@ -77,7 +77,7 @@ internal static class JourneyAnnotations
 	public static (string Name, string Text)? Lane(string value) => ErAnnotations.Mark(value);
 
 	/// <summary>Whether one pair of quotation marks holds the whole of <paramref name="value"/>.</summary>
-	private static bool IsQuoted(string value)
+	public static bool IsQuoted(string value)
 	{
 		var close = value[0] switch
 		{

@@ -1,0 +1,46 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a54d96da866515fb
+box	face	Dig / Borrow a spade	1210	375	30	30
+box	face	Dig / Clear the plot	1010	375	30	30
+box	face	Dig / Meet the neighbours	1410	285	30	30
+box	face	Dig / Plant beans	1610	315	30	30
+box	face	Get a plot / Ask for a plot	410	345	30	30
+box	face	Get a plot / Get the keys	810	285	30	30
+box	face	Get a plot / See the sign	210	315	30	30
+box	face	Get a plot / Wait on the list	610	405	30	30
+box	face	Harvest / Pay for next year	3210	345	30	30
+box	face	Harvest / Pick the first beans	2610	285	30	30
+box	face	Harvest / Show a pumpkin	3010	315	30	30
+box	face	Harvest / Swap for plums	2810	285	30	30
+box	face	Look after it / Carry water	2010	375	30	30
+box	face	Look after it / Go to the evening talk	2410	315	30	30
+box	face	Look after it / Tie up the beans	2210	345	30	30
+box	face	Look after it / Weed	1810	405	30	30
+box	person	Clerk	50	53.607	37.319	17.857
+box	person	Neighbour	50	73.607	73.8	17.857
+box	person	Noor	50	93.607	34.668	17.857
+box	person	Sam	50	113.607	32.924	17.857
+box	section	Dig	950	50	750	50
+box	section	Get a plot	150	50	750	50
+box	section	Harvest	2550	50	750	50
+box	section	Look after it	1750	50	750	50
+box	task	Dig / Borrow a spade	1150	110	150	50
+box	task	Dig / Clear the plot	950	110	150	50
+box	task	Dig / Meet the neighbours	1350	110	150	50
+box	task	Dig / Plant beans	1550	110	150	50
+box	task	Get a plot / Ask for a plot	350	110	150	50
+box	task	Get a plot / Get the keys	750	110	150	50
+box	task	Get a plot / See the sign	150	110	150	50
+box	task	Get a plot / Wait on the list	550	110	150	50
+box	task	Harvest / Pay for next year	3150	110	150	50
+box	task	Harvest / Pick the first beans	2550	110	150	50
+box	task	Harvest / Show a pumpkin	2950	110	150	50
+box	task	Harvest / Swap for plums	2750	110	150	50
+box	task	Look after it / Carry water	1950	110	150	50
+box	task	Look after it / Go to the evening talk	2350	110	150	50
+box	task	Look after it / Tie up the beans	2150	110	150	50
+box	task	Look after it / Weed	1750	110	150	50
+box	title	A first year on an allotment	150	-6.25	434.431	40.179
+canvas	0	-25	3500	540
+font	Liberation Sans	622

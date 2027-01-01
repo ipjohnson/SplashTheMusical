@@ -73,6 +73,15 @@ internal sealed class JourneyRow
 
 	public List<JourneyPersonMark> Marks { get; } = [];
 
+	/// <summary>The lines from a point to its quote.</summary>
+	public List<JourneyStroke> Stems { get; } = [];
+
+	/// <summary>The cards of the quotes and the fixes, and the cells of the lanes.</summary>
+	public List<JourneyPanel> Panels { get; } = [];
+
+	/// <summary>The numbered marks of the notes about a section or a task, each by its middle.</summary>
+	public List<(int Number, double X, double Y)> Notes { get; } = [];
+
 	public List<JourneyText> Texts { get; } = [];
 }
 
@@ -215,6 +224,24 @@ internal readonly struct JourneyPersonMark(JourneyPerson person, double x, doubl
 	public double Middle { get; } = middle;
 }
 
+internal enum JourneyPanelKind
+{
+	Quote,
+	Fix,
+	Cell,
+
+	/// <summary>The cell of a task that has no text in the lane.</summary>
+	EmptyCell,
+}
+
+/// <summary>The card or the cell under a text.</summary>
+internal readonly struct JourneyPanel(JourneyPanelKind kind, ShapeBounds bounds)
+{
+	public JourneyPanelKind Kind { get; } = kind;
+
+	public ShapeBounds Bounds { get; } = bounds;
+}
+
 internal enum JourneyTextKind
 {
 	Section,
@@ -222,9 +249,21 @@ internal enum JourneyTextKind
 	Score,
 	Axis,
 	Missing,
+	Quote,
+
+	/// <summary>The word over a fix.</summary>
+	FixHeading,
+	Fix,
+
+	/// <summary>The name of a lane.</summary>
+	Lane,
+	Cell,
 }
 
-/// <summary>A text around its middle, or that ends at <see cref="X"/> for <see cref="JourneyTextKind.Axis"/>.</summary>
+/// <summary>
+/// A text around its middle. One of <see cref="JourneyTextKind.Axis"/> ends at <see cref="X"/>, and one of
+/// <see cref="JourneyTextKind.Lane"/> starts there.
+/// </summary>
 internal sealed class JourneyText(JourneyTextKind kind, List<string> lines, double x, double middle, string color)
 {
 	public JourneyTextKind Kind { get; } = kind;

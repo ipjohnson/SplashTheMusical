@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9f1bab59b8c0bd33
+box	face	Afterwards / Draw the bird at school	1152.297	315	30	30
+box	face	Everything before the doors open at ten in the morning / Hang up coats and bags in the cloakroom	552.297	375	30	30
+box	face	Everything before the doors open at ten in the morning / Wait for the group before to leave the building	352.297	405	30	30
+box	face	Tour / Look at four hundred vases behind a rope	752.297	375	30	30
+box	face	Tour / Watch a bird being blown	952.297	285	30	30
+box	person	Children	50	52.852	59.561	18.19
+box	person	Guide	50	72.852	42.666	18.19
+box	person	Teacher of the class	50	92.852	142.208	18.19
+box	section	Afterwards	1092.297	50	150	50
+box	section	Everything before the doors open at ten in the morning	292.297	50	350	50
+box	section	Tour	692.297	50	350	50
+box	task	Afterwards / Draw the bird at school	1092.297	110	150	50
+box	task	Everything before the doors open at ten in the morning / Hang up coats and bags in the cloakroom	492.297	110	150	50
+box	task	Everything before the doors open at ten in the morning / Wait for the group before to leave the building	292.297	110	150	50
+box	task	Tour / Look at four hundred vases behind a rope	692.297	110	150	50
+box	task	Tour / Watch a bird being blown	892.297	110	150	50
+canvas	0	-25	1584.594	470
+font	Liberation Sans	532
