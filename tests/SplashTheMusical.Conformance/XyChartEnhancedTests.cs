@@ -15,9 +15,8 @@ public class XyChartEnhancedTests
 	[VerifyTest]
 	public void EveryCaseDrawsInEveryLookWithItsTextsFreeAndItsValuesInPlace()
 	{
-		var looks = new List<(IDiagramLook Look, string Background)> { (EnhancedXyChartLook.Instance, "#ffffff") };
-		looks.AddRange(StmLook.All.Select(l => ((IDiagramLook)new EnhancedXyChartLook("enhanced-" + l.Name, l), l.Background)));
-		var hosts = looks.ConvertAll(l => (Host: new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited, Look = l.Look.Name }, looks: [l.Look]), l.Look.Name, l.Background));
+		(string Name, string Background)[] looks = [("stm", "#ffffff"), .. StmLook.All.Select(l => (l.Name, l.Background))];
+		var hosts = looks.Select(l => (Host: new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited, Look = l.Name }), l.Name, l.Background)).ToList();
 		var mermaidLook = new StmSvgs.StylesheetOutput();
 		var problems = new List<string>();
 		var (drawn, bars) = (0, 0);
@@ -33,13 +32,9 @@ public class XyChartEnhancedTests
 			foreach (var (host, look, background) in hosts)
 			{
 				var document = (XyChartDocument)host.Parse(source)!;
-
-				// A theme that the source names takes the place of the look's own, with its background.
-				var page = source.Contains("theme: dark", StringComparison.Ordinal) ? "#333333"
-					: source.Contains("theme: ", StringComparison.Ordinal) || source.Contains("'theme'", StringComparison.Ordinal) ? "#ffffff" : background;
 				foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
 				{
-					var picture = new XyChartPicture(host.RenderSvg(document, new RenderOptions { Output = output }), page);
+					var picture = new XyChartPicture(host.RenderSvg(document, new RenderOptions { Output = output }), background);
 					var orientation = source.Contains("chartOrientation: horizontal", StringComparison.Ordinal) || source.Contains("\"chartOrientation\": \"horizontal\"", StringComparison.Ordinal) ? "horizontal" : null;
 					var db = XyChartDb.From(document, orientation);
 					problems.AddRange(picture.Problems().Concat(picture.ValueProblems(db)).Concat(picture.AnnotationProblems(document, db)).Select(p => $"{name} in {look}, {output}: {p}"));

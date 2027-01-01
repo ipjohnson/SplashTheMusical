@@ -57,7 +57,7 @@ internal static class JourneyEnhancedRenderer
 				}
 
 				var head = JourneyAnimation.Ringed(stop);
-				states.WriteOn(svg, stop.Id, Round((head.MinX + head.MaxX) / 2), Round((head.MinY + head.MaxY) / 2), Round(head.Width), Round(head.Height), stop.Stack);
+				states.WriteOn(svg, stop.Id, Round((head.MinX + head.MaxX) / 2), Round((head.MinY + head.MaxY) / 2), Round(head.Width), Round(head.Height), stack: stop.Stack);
 			}
 		}
 

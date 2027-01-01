@@ -2,6 +2,7 @@ using System.Globalization;
 using CsCheck;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Looks;
+using SplashTheMusical.Tests.Looks;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -22,10 +23,10 @@ public class XyChartEnhancedTests
 		    line "App" [380, 400, 410, 430, 500, 520]
 		""";
 
-	private static readonly Mermaid Host = HostOf(EnhancedXyChartLook.Instance);
+	internal static Mermaid Host { get; } = new(new MermaidOptions { Limits = ResourceLimits.Unlimited });
 
 	internal static Mermaid HostOf(IDiagramLook look) =>
-		new(new MermaidOptions { Look = look.Name, Limits = ResourceLimits.Unlimited }, looks: [look]);
+		new(new MermaidOptions { Look = look.Name, Limits = ResourceLimits.Unlimited });
 
 	/// <summary>Draws the chart in both outputs, which have the same texts, and gives the one in the stylesheet output.</summary>
 	internal static XyChartPicture Draw(string source, Mermaid? host = null, string background = "#ffffff")
@@ -56,16 +57,19 @@ public class XyChartEnhancedTests
 	private static Gen<string> OneOf(params string[] words) => Gen.Int[0, words.Length - 1].Select(i => words[i]);
 
 	[VerifyTest]
-	public void TheEnhancedLayoutIsOffUntilALookTurnsItOn()
+	[Row("")]
+	[Row("---\nanimation: build\n---\n")]
+	public void TheDefaultIsTheEnhancedLayoutAndTheLookMermaidIsTheWayBack(string before)
 	{
-		foreach (var look in StmLook.All)
-		{
-			look.Options.Enhances("xychart").Should().BeFalse();
-		}
-
-		var mermaid = Mermaid.Default.RenderSvg(Checkout, new RenderOptions { Look = "mermaid" });
-		Mermaid.Default.RenderSvg(Checkout).Should().Be(mermaid);
+		var source = before + Checkout;
+		var mermaid = Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" });
+		mermaid.Should().Contain("class=\"left-axis\"");
 		mermaid.Should().NotContain("stm-xy");
+
+		var plain = Mermaid.Default.RenderSvg(source);
+		plain.Should().Contain("class=\"stm-xy-line\"");
+		plain.Should().NotContain("class=\"left-axis\"");
+		Mermaid.Default.RenderSvg($"{before}%% @look mermaid\n{Checkout}").Should().Be(mermaid);
 	}
 
 	[VerifyTest]
@@ -424,8 +428,7 @@ public class XyChartEnhancedTests
 		const string Mixed = "xychart\n  title \"Kilns\"\n  x-axis [a, b, c]\n  bar \"One\" [1, 2, 3]\n  bar \"Two\" [3, 2, 1]\n  line \"Goal\" [2 \"Agreed\", 2, 2]\n  line \"Most\" [4, 4, 4]\n";
 		foreach (var look in StmLook.All)
 		{
-			var enhanced = new EnhancedXyChartLook("enhanced-" + look.Name, look);
-			Draw(Mixed, HostOf(enhanced), look.Background).Bars.Should().HaveCount(6, look.Name);
+			Draw(Mixed, HostOf(look), look.Background).Bars.Should().HaveCount(6, look.Name);
 		}
 
 		foreach (var (theme, background) in new[] { ("default", "#ffffff"), ("dark", "#333333"), ("forest", "#ffffff"), ("neutral", "#ffffff"), ("base", "#f4f4f4"), ("neo", "#ffffff"), ("redux", "#ffffff") })
@@ -433,6 +436,35 @@ public class XyChartEnhancedTests
 			var picture = Draw($"---\nconfig:\n  theme: {theme}\n---\n{Mixed}", null, background);
 			picture.Bars.Select(b => b.Stroke ?? b.Fill).Concat(picture.Lines.Select(l => l.Stroke)).Distinct().Should().HaveCount(4, theme);
 		}
+	}
+
+	/// <summary>A theme that the source names has a page of its own, which the chart draws, and the host's theme has the host's.</summary>
+	[VerifyTest]
+	[Row("stm", "dark", "#333333")]
+	[Row("studio", "dark", "#333333")]
+	[Row("midnight", "forest", "#ffffff")]
+	[Row("stm", "forest", null)]
+	public void AThemeOfTheSourceBringsItsBackground(string look, string theme, string? background)
+	{
+		string? Ground(string source, MermaidValue? site = null)
+		{
+			var svg = Mermaid.Default.RenderSvg(source, new RenderOptions { Look = look, SiteConfig = site });
+			return (string?)new XyChartPicture(svg, background ?? "#ffffff").Root.Descendants().FirstOrDefault(e => (string?)e.Attribute("class") == "stm-xy-background")?.Attribute("fill");
+		}
+
+		Ground($"---\nconfig:\n  theme: {theme}\n---\n{Checkout}").Should().Be(background);
+		Ground(Checkout).Should().BeNull();
+		Ground(Checkout, TestLook.Mapping(("theme", MermaidValue.FromString(theme)))).Should().BeNull();
+	}
+
+	[VerifyTest]
+	public void TheTallestBarOfASparklineIsAsHighAsTheChart()
+	{
+		var picture = Draw(Config("width: 200|height: 20|xAxis:|  showLabel: false|yAxis:|  showLabel: false") + "xychart\n  bar [5000, 11000, 8000]\n");
+
+		picture.Texts.Should().BeEmpty();
+		(picture.Bars[1].Bottom - picture.Bars[1].Top).Should().BeGreaterThan(14);
+		((picture.Bars[0].Bottom - picture.Bars[0].Top) / (picture.Bars[1].Bottom - picture.Bars[1].Top)).Should().BeInRange(0.4, 0.5);
 	}
 
 	[VerifyTest]

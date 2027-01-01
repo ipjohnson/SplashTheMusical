@@ -63,7 +63,8 @@ internal sealed class XyChartDetails
 	/// <summary>The callouts of a plot, one for each value that has any.</summary>
 	public List<XyChartCallout> CalloutsOf(int plot) => _callouts[plot];
 
-	private static List<XyChartCallout> CalloutsOf(XyChartStatement statement, XyChartPlaces places, XyChartDbPlot plot, List<double?> values)
+	/// <summary>The callouts of the plot that <paramref name="statement"/> gives, whose values are <paramref name="values"/>.</summary>
+	public static List<XyChartCallout> CalloutsOf(XyChartStatement statement, XyChartPlaces places, XyChartDbPlot plot, List<double?> values)
 	{
 		var callouts = new List<XyChartCallout>();
 		foreach (var annotation in statement.Annotations)

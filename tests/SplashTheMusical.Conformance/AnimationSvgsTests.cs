@@ -690,6 +690,8 @@ public class AnimationSvgsTests
 		("enhanced/journey-rows-paint", $"---\nanimation:\n  duration: 2s\n  tracks:\n    - target: section:1\n      fill:\n        - {{ at: 0s, value: inherit }}\n        - {{ at: 1s, value: \"#ffd166\" }}\n    - target: task:5\n      fill:\n        - {{ at: 0s, value: inherit }}\n        - {{ at: 2s, value: \"#118ab2\" }}\n---\n{EnhancedJourneyInRows}"),
 		.. new[] { "build", "tour" }.Select(preset => ($"enhanced/journey-rows-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedJourneyInRows}")),
 		("enhanced/sequence-steps", $"---\nanimation:\n  steps:\n    - travel: Browser -> API\n      mark: {{ msg:2: ok, D: warn }}\n    - travel: {{ route: API -> API, token: token }}\n      badge: {{ at: D, text: busy, as: warn }}\n    - focus: {{ at: msg:3, close: true }}\n      callout: {{ at: msg:3, text: the slow part }}\n    - play: msg:3..msg:5\n      note: {{ span: msg:3..msg:4, text: 38 ms }}\n    - because: {{ route: D -> API, text: the index is missing }}\n      group: {{ nodes: [API, D], label: Backend, as: info }}\n---\n{EnhancedSequence}"),
+		.. new[] { "auto", "build", "tour" }.Select(preset => ($"enhanced/xychart-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedXyChart}")),
+		("enhanced/xychart-steps", $"---\nanimation:\n  steps:\n    - set: {{ bar: bar:3, value: -30 }}\n      mark: {{ bar:1: ok }}\n    - set: {{ bar: bar:6, value: 45 }}\n      badge: {{ at: bar:2, text: checked, as: info }}\n    - focus: bar:4\n      callout: {{ at: bar:5, text: The road was shut }}\n    - highlight: Plan\n    - set: {{ bar: bar:3, value: 20 }}\n      count: {{ at: bar:4, from: 1, to: 9, unit: carts }}\n---\n{EnhancedXyChart}"),
 	];
 
 	private const string EnhancedGanttChart = """
@@ -759,6 +761,19 @@ public class AnimationSvgsTests
 		  API->>D: SELECT orders
 		  D-->>API: 12 rows
 		  API-->>-B: 200 OK
+		""";
+
+	private const string EnhancedXyChart = """
+		%% @target 40: Enough for the winter
+		xychart
+		  title "Change in the wood store"
+		  x-axis [Oct, Nov, Dec]
+		  y-axis "Carts" -50 --> 50
+		  %% @callout Nov: The saw broke
+		  bar "North barn" [30, -20, 20]
+		  bar "South barn" [-10, -35, 15]
+		  %% @callout last
+		  line "Plan" [20, 10, 30]
 		""";
 
 	private static IEnumerable<(string Name, string Source, RenderOptions Options)> All() =>

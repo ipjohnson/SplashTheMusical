@@ -291,7 +291,8 @@ public class AnimationChartsTests
 	public void TheFramesOfASetGrowTheBarAndShowItsValue()
 	{
 		const string Block = "animation:\n  steps:\n    - set: { bar: jul, value: 6000 }\n    - set: { bar: jul, value: 11000 }";
-		var animated = Render(Block, XyChart);
+		var mermaid = Attributes with { Look = "mermaid" };
+		var animated = NotNull(Mermaid.Default.Render(Framed(Block, XyChart), mermaid).Animation);
 		var layers = animated.Layers.Select(l => l.Id).ToList();
 		layers.Should().Contain("bar:7~grow-0");
 		layers.Should().Contain("bar:7~value-0");
@@ -307,7 +308,7 @@ public class AnimationChartsTests
 
 		// Back at its own value, the bar shows as the still chart draws it, and the growth and the pill are hidden.
 		var end = XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(animated.Animation!.Duration)));
-		var still = XDocument.Parse(Mermaid.Default.RenderSvg(Framed(Block, XyChart), Attributes));
+		var still = XDocument.Parse(Mermaid.Default.RenderSvg(Framed(Block, XyChart), mermaid));
 		var bars = still.Descendants().Where(e => e.Name.LocalName == "rect").Select(e => e.ToString()).ToList();
 		end.Descendants().Where(e => e.Name.LocalName == "rect" && !e.Ancestors().Any(a => (string?)a.Attribute("opacity") == "0")).Select(e => e.ToString()).Should().Equal(bars);
 		Hidden(end).Should().Equal(["6000"]);

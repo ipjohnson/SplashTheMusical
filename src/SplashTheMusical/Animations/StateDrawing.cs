@@ -1,5 +1,6 @@
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Animations;
@@ -143,20 +144,31 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 	/// Writes the ghost outlines, rings, meters, badges, counts and replica tags of the node or participant with the id,
 	/// whose box has its centre at (<paramref name="cx"/>, <paramref name="cy"/>) in the writer's current coordinates.
 	/// </summary>
+	/// <param name="texts">
+	/// The boxes of the texts of a chart, which a badge above the box, a meter and a count under it go past, or <c>null</c>.
+	/// </param>
 	/// <param name="stack">The side of the box the badge, the meter and the count stand on.</param>
-	public void WriteOn(SvgWriter svg, string ownerId, double cx, double cy, double width, double height, StateStack stack = StateStack.Split)
+	public void WriteOn(
+		SvgWriter svg,
+		string ownerId,
+		double cx,
+		double cy,
+		double width,
+		double height,
+		IReadOnlyList<ShapeBounds>? texts = null,
+		StateStack stack = StateStack.Split)
 	{
 		var overlays = states.Of(ownerId);
 		var top = cy - (height / 2);
 		var bottom = cy + (height / 2);
 		var ring = Has(overlays, StateOverlayKind.Ring);
 		var meter = Has(overlays, StateOverlayKind.Meter);
-
-		// The top of what stands a distance from the box, after the meter and, where they share a side, the badge.
-		double Top(double tall, bool above, bool afterMeter, bool afterBadge)
+		var above = top - Gap - (ring ? RingGap : 0);
+		var under = bottom + Gap + (ring ? RingGap : 0);
+		if (texts is not null)
 		{
-			var away = Gap + (ring ? RingGap : 0) + (afterMeter && meter ? SlotHeight + Gap : 0) + (afterBadge && Has(overlays, StateOverlayKind.Badge) ? PillHeight + Gap : 0);
-			return above ? top - away - tall : bottom + away;
+			above = Past(overlays, StateOverlayKind.Badge, 0, cx, above, PillHeight, texts, up: true);
+			under = Past(overlays, StateOverlayKind.Count, meter ? width / 2 : 0, cx, under, (meter ? SlotHeight + Gap : 0) + PillHeight, texts, up: false);
 		}
 
 		foreach (var kind in (StateOverlayKind[])[StateOverlayKind.Ghost, StateOverlayKind.Ring, StateOverlayKind.Meter, StateOverlayKind.Slot, StateOverlayKind.Badge, StateOverlayKind.Count, StateOverlayKind.Replicas])
@@ -175,10 +187,11 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 						WriteRing(svg, overlay, cx, cy, width, height);
 						break;
 					case StateOverlayKind.Meter or StateOverlayKind.Slot:
-						WriteSlots(svg, overlay, cx, Top(SlotHeight, stack == StateStack.Above, afterMeter: false, afterBadge: false), width);
+						WriteSlots(svg, overlay, cx, stack == StateStack.Above ? above - SlotHeight : under, width);
 						break;
 					case StateOverlayKind.Badge:
-						WritePill(svg, overlay, cx, Top(PillHeight, stack != StateStack.Below, afterMeter: stack != StateStack.Split, afterBadge: false) + (PillHeight / 2));
+						var first = stack != StateStack.Split && meter ? SlotHeight + Gap : 0;
+						WritePill(svg, overlay, cx, stack == StateStack.Below ? under + first + (PillHeight / 2) : above - first - (PillHeight / 2));
 						break;
 					case StateOverlayKind.Ghost:
 						svg.StartElement(SvgName.Rect);
@@ -198,13 +211,42 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 						WritePill(svg, overlay, cx - (width / 2) - TagOverhang + (PillWidth(overlay.Text) / 2), bottom);
 						break;
 					default:
-						WritePill(svg, overlay, cx, Top(PillHeight, stack == StateStack.Above, afterMeter: true, afterBadge: stack != StateStack.Split) + (PillHeight / 2));
+						var before = (meter ? SlotHeight + Gap : 0) + (stack != StateStack.Split && Has(overlays, StateOverlayKind.Badge) ? PillHeight + Gap : 0);
+						WritePill(svg, overlay, cx, stack == StateStack.Above ? above - before - (PillHeight / 2) : under + before + (PillHeight / 2));
 						break;
 				}
 
 				End(svg, overlay);
 			}
 		}
+	}
+
+	/// <summary>
+	/// Where the pills of <paramref name="kind"/> start so that they cover none of <paramref name="texts"/>: from
+	/// <paramref name="from"/>, up or down past each text in the way.
+	/// </summary>
+	/// <param name="half">Half of the width of what stands with the pills, such as a meter, or 0.</param>
+	private double Past(IReadOnlyList<StateOverlay> overlays, StateOverlayKind kind, double half, double cx, double from, double height, IReadOnlyList<ShapeBounds> texts, bool up)
+	{
+		foreach (var overlay in overlays)
+		{
+			if (overlay.Kind == kind)
+			{
+				half = Math.Max(half, PillWidth(overlay.Text) / 2);
+			}
+		}
+
+		for (var i = 0; i < texts.Count && half > 0; i++)
+		{
+			var text = texts[i];
+			if (text.MaxX > cx - half && text.MinX < cx + half && (up ? text.MaxY > from - height && text.MinY < from : text.MinY < from + height && text.MaxY > from))
+			{
+				from = up ? text.MinY - 2 : text.MaxY + 2;
+				i = -1;
+			}
+		}
+
+		return from;
 	}
 
 	/// <summary>

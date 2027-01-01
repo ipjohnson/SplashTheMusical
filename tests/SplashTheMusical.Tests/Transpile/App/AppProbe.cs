@@ -348,6 +348,46 @@ internal static class AppProbe
 			about: A shop's orders, with a text that is longer than the sixty characters a row shows.
 
 			""",
+			// Xychart with the comments of STM's own drawing, values on both sides of zero and an animation.
+			"""
+			---
+			config:
+			  xyChart:
+			    showDataLabel: true
+			animation:
+			  steps:
+			    - set: { bar: bar:2, value: 35 }
+			      mark: { bar:1: ok }
+			    - highlight: Plan
+			      callout: { at: bar:5, text: The road was shut }
+			---
+			%% @subtitle Both barns were full before the snow.
+			%% @target 40: Enough for the winter
+			%% @event Nov: The road is shut
+			xychart
+			  title "Change in the wood store"
+			  x-axis [Oct, Nov, Dec]
+			  y-axis "Carts" -50 --> 50
+			  %% @callout Dec: The saw was mended
+			  bar "North barn" [10, -20, 30]
+			  %% @note The south barn has a new roof.
+			  bar "South barn" [-10, -35, 15.5]
+			  %% @callout last
+			  line "Plan" [5, 10, 20]
+
+			""",
+			// Horizontal xychart with long names.
+			"""
+			%% @target 400: Enough to keep the desk open
+			xychart horizontal
+			  title "Books lent by each branch"
+			  x-axis ["Market Square", Harbour, "Mill Lane, upper floor"]
+			  y-axis "Books"
+			  %% @callout max: It lends to two schools
+			  bar [610, 720, 180]
+			  line "Last year" [500 "Flood", 650, 210]
+
+			""",
 		];
 	}
 }
