@@ -538,6 +538,23 @@ nothing again.
 - **Input.** As [input](#input) says, with ScaleGestureRecognizer for the drag and the pinch. With the focus, `+` and
   `-` zoom by 1.25 about the middle, `0` fits, the arrows pan by 40 pixels and a plain wheel pans. A tap gives `onTap`
   the id the hit index finds under it.
+- **Levels.** A tap on a part of a diagram drawn one level at a time makes the move of `DrillState.Click`, as
+  [drill through levels](#drill-through-levels) says. Tab and Shift+Tab go through the parts that move, with a ring
+  around the one they are on, and leave the widget past the last. Enter makes that part's move. A row that opens or closes
+  keeps the ring, a move up gives it to the row the trail came up through, an arrow keeps it while it turns the page, and
+  any other move gives it to the first row that moves. `stm_drill_painter.dart` plays `DrillTransition.Plan`.
+- **Open rows.** In a data document a tap or Enter on `+` and `–` opens and closes the row by the rules of
+  [open rows in place](#open-rows-in-place). The controller has `openInPlace(trail)` and `closeInPlace(trail)`, and
+  `openRows` is a `ValueListenable` of the list of the drawing shown, empty for a diagram that is not an outline.
+  `StmRenderRequest.openRows` takes the list to the render isolate. A move made before a row's drawing is there waits
+  for it and is made from it, so two quick taps open both rows. A new source drops the moves that wait.
+- **The motion of a row.** `stm_outline_painter.dart` plays `OutlineTransition.Plan` with the two drawings' pictures, with
+  the easing of a drill. It draws the frame's ground and line itself at each height, with the paint `StmLevelFrame` reads
+  from the SVG. A drill between two outlines draws the frame so too. An outline at the root has no crumbs, so its head is
+  of the body that slides. With `MediaQuery.disableAnimations` the new drawing replaces the old one.
+- **The room of an outline.** The camera fits and stays at `DrillState.Frame`, and a widget with no given size takes the
+  frame's, so neither changes when a row opens. `test/stm_outline_test.dart` holds these, each motion's first and last
+  frame to the two drawings, and the time from a tap to the first frame of motion to the limit of `test/stm_drill_test.dart`.
 - **Icons.** `StmAssetIcons.load` reads Iconify JSON sets from the app's assets into an `IconRegistry` before any
   render, so the render isolate reads no asset. A host passes it, or its own `IIconProvider`, to the widget or the
   renderer.

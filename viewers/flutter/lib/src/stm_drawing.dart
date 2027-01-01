@@ -20,6 +20,7 @@ final class StmDrawing {
     this.states = const [],
     this.state,
     this.level,
+    this.levelFrame,
     this.request = const StmRenderRequest(),
   });
 
@@ -56,6 +57,10 @@ final class StmDrawing {
   /// The level drawn of a diagram drawn one level at a time, such as an `openapi` spec, as the kernel's
   /// ViewerDrawing.level gives it: its trail, crumbs, rows, switch and page. Null for a diagram of another type.
   final DiagramLevel? level;
+
+  /// The paint of the frame of a diagram drawn one level at a time, which the motion between two drawings of different
+  /// heights draws at each height between. Null for a diagram of another type.
+  final StmLevelFrame? levelFrame;
 
   /// A collapsible flowchart's subgraphs, each with whether this drawing shows it closed, and empty otherwise.
   final List<DiagramGroup> groups;
@@ -200,6 +205,7 @@ final class StmRenderRequest {
     this.focus,
     this.levelPage,
     this.levelFilter,
+    this.openRows,
   });
 
   /// The look to draw in, such as `calm`, or `mermaid`, which draws as mermaid.js
@@ -233,6 +239,10 @@ final class StmRenderRequest {
   /// The filter of the level's switch to draw, or null for the one the level shows first.
   final String? levelFilter;
 
+  /// The ordered list of the rows open in place in a data document's outline, each as its trail. Null opens the rows of
+  /// the source's config, or else those that fit, and an empty list opens none.
+  final List<String>? openRows;
+
   StmRenderRequest copyWith({List<String>? collapsed}) => StmRenderRequest(
     look: look,
     state: state,
@@ -243,6 +253,7 @@ final class StmRenderRequest {
     focus: focus,
     levelPage: levelPage,
     levelFilter: levelFilter,
+    openRows: openRows,
   );
 
   ViewerRequest _kernel() {
@@ -264,6 +275,9 @@ final class StmRenderRequest {
     }
     if (levelFilter case final filter?) {
       request.levelFilter = filter;
+    }
+    if (openRows case final open?) {
+      request.openRows = open;
     }
     return request;
   }
@@ -388,6 +402,7 @@ final class StmRendering {
       states: List.of(drawing.states),
       state: drawing.state,
       level: drawing.level,
+      levelFrame: drawing.level == null ? null : measure.levelFrame,
       request: request,
     );
   }

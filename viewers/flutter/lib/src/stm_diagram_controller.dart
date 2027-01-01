@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:splash_the_musical/splash_the_musical.dart';
 
 import 'stm_drawing.dart';
+import 'stm_level_parts.dart';
 
 /// Where a StmDiagram's render of its source is.
 sealed class StmRenderStatus {
@@ -87,9 +88,13 @@ class StmDiagramController {
   DrillState? _drill;
   final _trail = ValueNotifier<String?>(null);
   void Function()? _onDrill;
-  ({String focus, int page, String? filter})? _drillTarget;
+  StmLevelTarget? _drillTarget;
   DrillMove? _pendingMove;
+  final _waitingMoves = <DrillMove>[];
+  final _openRows = ValueNotifier<List<String>>(const []);
+  final _focusedPart = ValueNotifier<String?>(null);
   StmDrill? _drilling;
+  StmRowMotion? _rowMotion;
   final _drillTime = ValueNotifier<double?>(null);
 
   /// The controller of the nearest StmDiagram above the context.
@@ -114,7 +119,9 @@ class StmDiagramController {
   /// a new drawing only while it has not.
   bool get hasMoved => _moved;
 
-  /// Fits the whole diagram in the widget's box, and fits again on each resize until the camera moves.
+  /// Fits the whole diagram in the widget's box, and fits again on each resize until the camera moves. A data document's
+  /// outline is as tall as its rows, and the frame at its most height is fitted, so its text keeps its size when a row
+  /// opens or closes.
   void fit({bool animate = true}) {
     _moves++;
     final drawing = _drawing;
@@ -123,7 +130,7 @@ class StmDiagramController {
       return;
     }
     _moved = false;
-    _go(Camera.fit(drawing.viewBox, viewport, padding, limits), animate);
+    _go(Camera.fit(_frameOf(drawing), viewport, padding, limits), animate);
   }
 
   /// Sets the scale to 1 about the middle of the widget's box.
@@ -301,12 +308,24 @@ class StmDiagramController {
         return _drillMove(state.toCrumb(depth));
       }
     }
-    return _drillMove(DrillMove(DrillMoveKind.Down, trail, 0, null, state.depth + 1));
+    return _drillMove(DrillMove(DrillMoveKind.Down, trail, 0, null, state.depth + 1)..openRows = state.openRows);
   }
 
-  /// Drills into the level the row at the index of [level]'s rows opens, as a tap on the row does. False for a row
-  /// that opens none.
+  /// Drills into the level the row at the index of [level]'s rows opens, as a tap on the row does. A row of a data
+  /// document's outline with the mark `+` opens in place instead. False for a row that opens none or is open in place.
   bool openRow(int row) => _drillMove(_drill?.open(row));
+
+  /// The rows open in place in the data document's outline drawn, each as its trail, in the order they take the rows of
+  /// the frame. It changes when the new drawing shows. Empty for a diagram that is not drawn as an outline.
+  ValueListenable<List<String>> get openRows => _openRows;
+
+  /// Opens the outline's row with the trail in place, such as `orders > 2`, as a tap on its `+` does. False for a trail
+  /// that no row shown has, and for a row that is open or cannot open in place.
+  bool openInPlace(String trail) => _drillMove(_drill?.openInPlace(trail));
+
+  /// Closes the outline's row with the trail, as a tap on its `–` does. The rows open inside it are open again when it
+  /// opens. False for a trail that no row shown has, and for a row that is not open in place.
+  bool closeInPlace(String trail) => _drillMove(_drill?.closeInPlace(trail));
 
   /// Goes up one level, as Back and Escape do, to the page and filter it showed on the way down. False at the top level.
   bool goUp() => _drillMove(_drill?.up());
@@ -329,21 +348,62 @@ class StmDiagramController {
     if (move == null || _drill == null) {
       return false;
     }
-    _pendingMove = move;
-    _drillTarget = (focus: move.focus, page: move.page, filter: move.filter);
-    _onDrill?.call();
+    final pending = _pendingMove;
+    if (pending != null && _inPlace(pending)) {
+      // The drawing of a row that opens or closes is still on its way. This move was made from the drawing before it, so
+      // it waits and is made from the new one, which keeps both.
+      if (_waitingMoves.isNotEmpty && !_inPlace(_waitingMoves.last)) {
+        _waitingMoves.removeLast();
+      }
+      _waitingMoves.add(move);
+      return true;
+    }
+    _startMove(move);
     return true;
   }
 
+  static bool _inPlace(DrillMove move) => move.kind == DrillMoveKind.OpenRow || move.kind == DrillMoveKind.CloseRow;
+
+  void _startMove(DrillMove move) {
+    _pendingMove = move;
+    _drillTarget = (focus: move.focus, page: move.page, filter: move.filter, openRows: move.openRows);
+    _onDrill?.call();
+  }
+
+  void _makeWaitingMove() {
+    final state = _drill;
+    while (state != null && _waitingMoves.isNotEmpty) {
+      final move = _again(state, _waitingMoves.removeAt(0));
+      if (move != null) {
+        _startMove(move);
+        return;
+      }
+    }
+    _waitingMoves.clear();
+  }
+
+  /// The move made from a state whose rows opened or closed since, or null when it moves nothing any more.
+  static DrillMove? _again(DrillState state, DrillMove move) => switch (move.kind) {
+    DrillMoveKind.OpenRow => state.openInPlace(move.row!),
+    DrillMoveKind.CloseRow => state.closeInPlace(move.row!),
+    DrillMoveKind.Up => state.toCrumb(move.depth),
+    DrillMoveKind.NextPage => state.nextPage(),
+    DrillMoveKind.PreviousPage => state.previousPage(),
+    _ => move.copy()..openRows = state.openRows,
+  };
+
+  bool get _levelMoves => _drilling != null || _rowMotion != null;
+
   void _showDrill() {
-    final drilling = _drilling;
-    if (drilling == null) {
+    final start = _drilling?.start ?? _rowMotion?.start;
+    if (start == null) {
       _drillTime.value = null;
       return;
     }
-    final t = _now - drilling.start;
-    if (t >= DrillTransition.Duration) {
+    final t = _now - start;
+    if (t >= (_drilling != null ? DrillTransition.Duration : OutlineTransition.Duration)) {
       _drilling = null;
+      _rowMotion = null;
       _drillTime.value = null;
       return;
     }
@@ -393,14 +453,14 @@ class StmDiagramController {
   }
 
   void _showPlayer() {
-    if (_collapsing != null || _drilling != null) {
+    if (_collapsing != null || _levelMoves) {
       _showCollapse();
       _showDrill();
       final ticker = _playerTicker;
       if (ticker != null && !ticker.isActive) {
         ticker.start();
       }
-      if ((_collapsing != null || _drilling != null) && (_timing == null || !_timing!.isPlaying)) {
+      if ((_collapsing != null || _levelMoves) && (_timing == null || !_timing!.isPlaying)) {
         return;
       }
     }
@@ -471,7 +531,10 @@ class StmDiagramController {
     return _camera.value;
   }
 
-  Camera _clamp(Camera camera) => camera.clamp(_drawing!.viewBox, _viewport!, limits);
+  Camera _clamp(Camera camera) => camera.clamp(_frameOf(_drawing!), _viewport!, limits);
+
+  /// The box the camera fits and stays at: a level's frame, which an outline does not fill, or else the whole drawing.
+  ViewerRect _frameOf(StmDrawing drawing) => _drill?.frame ?? drawing.viewBox;
 
   void _go(Camera to, bool animate) {
     _commit();
@@ -517,6 +580,7 @@ class StmDiagramController {
     _collapsing = null;
     _onGroups = null;
     _drilling = null;
+    _rowMotion = null;
     _onDrill = null;
   }
 
@@ -533,6 +597,8 @@ class StmDiagramController {
     _collapseTime.dispose();
     _trail.dispose();
     _drillTime.dispose();
+    _openRows.dispose();
+    _focusedPart.dispose();
   }
 }
 
@@ -583,23 +649,48 @@ extension StmDiagramControllerBinding on StmDiagramController {
   /// The slide from one level to the next, null while none plays.
   StmDrill? get drilling => _drilling;
 
-  /// The seconds since the slide started, null while none plays.
+  /// The motion of an outline's rows after one opened or closed in place, null while none plays.
+  StmRowMotion? get rowMotion => _rowMotion;
+
+  /// The seconds since [drilling] or [rowMotion] started, null while neither plays.
   ValueListenable<double?> get drillTime => _drillTime;
 
-  /// The level, page and filter the next render of the same source draws: the last move's, or else the drawn ones.
-  /// Null for a diagram not drawn one level at a time.
-  ({String focus, int page, String? filter})? get drillForRender {
+  /// What the next render of the same source draws of its levels: the last move's, or else what is drawn. Null for a
+  /// diagram not drawn one level at a time.
+  StmLevelTarget? get drillForRender {
     final target = _drillTarget;
     if (target != null) {
       return target;
     }
     final state = _drill;
-    return state == null ? null : (focus: state.level.focus, page: state.level.page, filter: state.filter);
+    return state == null
+        ? null
+        : (focus: state.level.focus, page: state.level.page, filter: state.filter, openRows: state.openRows);
   }
 
   /// Makes the move of a tap on the part with the id, as the hit index finds it: a row, a crumb, a segment of the
   /// switch or a pager arrow. False when the part moves nothing.
   bool clickLevel(String id) => _drillMove(_drill?.click(id));
+
+  /// The id of the part of the level that Enter presses, null while the keyboard is on none.
+  ValueListenable<String?> get focusedPart => _focusedPart;
+
+  /// Puts the keyboard on the part after or before the one it is on. False past either end, where it is on none.
+  bool focusPart({required bool forward}) {
+    final state = _drill;
+    final drawing = _drawing;
+    if (state == null || drawing == null) {
+      return false;
+    }
+    final parts = levelParts(state, drawing.hits);
+    final now = _focusedPart.value;
+    final next = now == null ? (forward ? 0 : -1) : parts.indexOf(now) + (forward ? 1 : -1);
+    _focusedPart.value = next >= 0 && next < parts.length ? parts[next] : null;
+    return _focusedPart.value != null;
+  }
+
+  /// Takes the keyboard off the part it is on.
+  void unfocusPart() => _focusedPart.value = null;
 
   /// The camera of this frame. It is [camera]'s value apart from the frame of a resize, whose camera [camera] gets
   /// after the frame.
@@ -611,8 +702,12 @@ extension StmDiagramControllerBinding on StmDiagramController {
     } else if (status is StmRenderError) {
       _pendingMove = null;
       _drillTarget = null;
+      _waitingMoves.clear();
     }
     _status.value = status;
+    if (status is StmRenderDone) {
+      _makeWaitingMove();
+    }
   }
 
   /// The camera to draw this frame in a box of the size. A resize fits the diagram again until the camera moved, and
@@ -628,7 +723,7 @@ extension StmDiagramControllerBinding on StmDiagramController {
     if (drawing == null || size.isEmpty) {
       return _shown;
     }
-    final camera = _moved ? _clamp(_shown) : Camera.fit(drawing.viewBox, viewport, padding, limits);
+    final camera = _moved ? _clamp(_shown) : Camera.fit(_frameOf(drawing), viewport, padding, limits);
     if (camera == _shown) {
       return _shown;
     }
@@ -665,7 +760,7 @@ extension StmDiagramControllerBinding on StmDiagramController {
     }
     if (first || !_moved) {
       _moved = false;
-      _go(Camera.fit(drawing.viewBox, viewport, padding, limits), false);
+      _go(Camera.fit(_frameOf(drawing), viewport, padding, limits), false);
     } else {
       _go(_clamp(_base(false)), false);
     }
@@ -740,6 +835,17 @@ extension on StmDiagramController {
   }
 }
 
+/// What a render draws of a diagram drawn one level at a time. The open rows are null but for an outline.
+typedef StmLevelTarget = ({String focus, int page, String? filter, List<String>? openRows});
+
+/// The motion of an outline's rows that plays: the plan and when it started.
+final class StmRowMotion {
+  StmRowMotion(this.plan, this.start);
+
+  final OutlinePlan plan;
+  final double start;
+}
+
 /// A slide from one level to the next that plays: the plan and when it started.
 final class StmDrill {
   StmDrill(this.plan, this.start);
@@ -749,8 +855,8 @@ final class StmDrill {
 }
 
 extension on StmDiagramController {
-  /// Takes the level of a new drawing. True when the drawing is a move through the levels of the drawing before, whose
-  /// frame keeps its size and place, so the camera stays.
+  /// Takes the level of a new drawing. True when the drawing is a move from the drawing before, through its levels or of
+  /// a row in place. The frame keeps its place, so the camera stays.
   bool _setDrill(StmDrawing? before, StmDrawing drawing, bool sameSource) {
     final move = _pendingMove;
     _pendingMove = null;
@@ -758,25 +864,39 @@ extension on StmDiagramController {
     final level = drawing.level;
     final last = _drill;
     _drilling = null;
+    _rowMotion = null;
+    _drillTime.value = null;
     if (level == null) {
-      _drill = null;
-      _trail.value = null;
+      _showLevel(null);
+      _waitingMoves.clear();
+      _focusedPart.value = null;
       return false;
     }
     if (last == null || !sameSource || before == null) {
-      _drill = DrillState.from(level);
-      _trail.value = level.focus;
+      _showLevel(DrillState.from(level));
+      _waitingMoves.clear();
+      _focusedPart.value = null;
       return false;
     }
+    final part = _focusedPart.value;
     if (move == null) {
       // Another look or state of the same source keeps the way down.
-      _drill = DrillState(level, last.stops);
-      _trail.value = level.focus;
+      final state = DrillState(level, last.stops);
+      _showLevel(state);
+      _focusedPart.value = part != null && levelParts(state, drawing.hits).contains(part) ? part : null;
       return false;
     }
-    _drill = last.arrive(move, level);
-    _trail.value = level.focus;
-    if (_animations && _viewport != null) {
+    final state = last.arrive(move, level);
+    _showLevel(state);
+    if (part != null) {
+      _focusedPart.value = partAfter(part, last, move, state, drawing.hits);
+    }
+    if (_animations && _viewport != null && StmDiagramController._inPlace(move)) {
+      final plan = OutlineTransition.plan(last.level, level);
+      if (plan.bands.isNotEmpty && drawing.levelFrame != null) {
+        _rowMotion = StmRowMotion(plan, _now);
+      }
+    } else if (_animations && _viewport != null) {
       final plan = DrillTransition.plan(move.kind, last.level, level);
       if (plan.slides.isNotEmpty) {
         _drilling = StmDrill(plan, _now);
@@ -784,6 +904,15 @@ extension on StmDiagramController {
     }
     _showPlayer();
     return true;
+  }
+
+  void _showLevel(DrillState? state) {
+    _drill = state;
+    _trail.value = state?.level.focus;
+    final open = state?.openRows ?? const <String>[];
+    if (!listEquals(open, _openRows.value)) {
+      _openRows.value = List.unmodifiable(open);
+    }
   }
 }
 
