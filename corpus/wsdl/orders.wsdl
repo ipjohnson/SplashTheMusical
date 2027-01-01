@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A comment that is no description. -->
+<wsdl:definitions name="Orders" targetNamespace="urn:example:shop:orders"
+                  xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/"
+                  xmlns:tns="urn:example:shop:orders" xmlns:shop="urn:example:shop" xmlns:money="urn:example:money"
+                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <wsdl:documentation>
+    The orders of a shop.
+
+    The second paragraph is not shown.
+  </wsdl:documentation>
+
+  <wsdl:types>
+    <xs:schema targetNamespace="urn:example:shop" elementFormDefault="qualified">
+      <xs:import namespace="urn:example:money"/>
+      <xs:element name="PlaceOrder" type="shop:Order">
+        <xs:annotation><xs:documentation>An order to place.</xs:documentation></xs:annotation>
+      </xs:element>
+      <xs:element name="OrderPlaced">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="number" type="xs:int"/>
+            <xs:element name="total" type="money:Amount"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="SoldOut">
+        <xs:complexType>
+          <xs:sequence><xs:element name="sku" type="xs:string" maxOccurs="unbounded"/></xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:complexType name="Order">
+        <xs:sequence>
+          <xs:element name="customer" type="xs:string"/>
+          <xs:element name="line" type="shop:Line" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attribute name="currency" type="money:Currency" default="EUR"/>
+      </xs:complexType>
+      <xs:complexType name="Line">
+        <xs:sequence>
+          <xs:element name="sku" type="xs:string"/>
+          <xs:element name="price" type="money:Amount"/>
+        </xs:sequence>
+      </xs:complexType>
+    </xs:schema>
+    <xs:schema targetNamespace="urn:example:money">
+      <xs:complexType name="Amount">
+        <xs:simpleContent>
+          <xs:extension base="xs:decimal"><xs:attribute name="currency" type="money:Currency"/></xs:extension>
+        </xs:simpleContent>
+      </xs:complexType>
+      <xs:simpleType name="Currency">
+        <xs:restriction base="xs:token"><xs:enumeration value="EUR"/><xs:enumeration value="USD"/></xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType name="Line">
+        <xs:restriction base="xs:string"/>
+      </xs:simpleType>
+    </xs:schema>
+  </wsdl:types>
+
+  <wsdl:message name="PlaceOrderRequest"><wsdl:part name="body" element="shop:PlaceOrder"/></wsdl:message>
+  <wsdl:message name="PlaceOrderResponse">
+    <wsdl:documentation>The number of the order.</wsdl:documentation>
+    <wsdl:part name="body" element="shop:OrderPlaced"/>
+  </wsdl:message>
+  <wsdl:message name="SoldOutFault"><wsdl:part name="detail" element="shop:SoldOut"/></wsdl:message>
+  <wsdl:message name="CancelOrder">
+    <wsdl:part name="number" type="xs:int"/>
+    <wsdl:part name="refund" type="money:Amount"/>
+  </wsdl:message>
+
+  <wsdl:portType name="Orders">
+    <wsdl:documentation>Places an order and takes it back.</wsdl:documentation>
+    <wsdl:operation name="PlaceOrder">
+      <wsdl:documentation>Places an order of one customer.</wsdl:documentation>
+      <wsdl:input message="tns:PlaceOrderRequest"/>
+      <wsdl:output message="tns:PlaceOrderResponse"/>
+      <wsdl:fault name="SoldOut" message="tns:SoldOutFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="CancelOrder">
+      <wsdl:input message="tns:CancelOrder"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="OrdersSoap" type="tns:Orders">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <wsdl:operation name="PlaceOrder">
+      <soap:operation soapAction="urn:example:shop:orders/PlaceOrder"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="SoldOut"><soap:fault name="SoldOut" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="CancelOrder">
+      <soap:operation soapAction="urn:example:shop:orders/CancelOrder" style="rpc"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:example:shop:orders"/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="OrdersSoap12" type="tns:Orders">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="PlaceOrder">
+      <soap12:operation soapAction=""/>
+      <wsdl:input><soap12:body use="literal"/></wsdl:input>
+      <wsdl:output><soap12:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="OrdersGet" type="tns:Orders">
+    <http:binding verb="GET"/>
+    <wsdl:operation name="CancelOrder">
+      <http:operation location="/cancel"/>
+      <wsdl:input><http:urlEncoded/></wsdl:input>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="OrderService">
+    <wsdl:documentation>Takes the orders of the shop.</wsdl:documentation>
+    <wsdl:port name="OrdersPort" binding="tns:OrdersSoap">
+      <soap:address location="https://shop.example/orders"/>
+    </wsdl:port>
+    <wsdl:port name="OrdersPort12" binding="tns:OrdersSoap12">
+      <wsdl:documentation>For clients of SOAP 1.2.</wsdl:documentation>
+      <soap12:address location="https://shop.example/orders/12"/>
+    </wsdl:port>
+    <wsdl:port name="OrdersGetPort" binding="tns:OrdersGet">
+      <http:address location="https://shop.example/orders/get"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -362,4 +362,14 @@ public class XsdLevelsTests
 		var small = Small("<xs:complexType name='A' abstract='true' mixed='true'><xs:attribute name='x'/></xs:complexType>");
 		Trail(small, "A").Level.Note.Should().Be("abstract · text may stand between the elements");
 	}
+
+	[VerifyTest]
+	public void ANameWithASpaceThatIsTheKeyOfAnotherLevelDoesNotStopTheDrawing()
+	{
+		const string Part = "<xs:complexType{0}><xs:attribute name='{1}'/></xs:complexType>";
+		var tree = Small($"<xs:element name='a'>{Part.Replace("{0}", "", StringComparison.Ordinal).Replace("{1}", "x", StringComparison.Ordinal)}</xs:element>"
+			+ Part.Replace("{0}", " name='element a'", StringComparison.Ordinal).Replace("{1}", "y", StringComparison.Ordinal));
+
+		Rows(tree, "element a").Should().Equal(["@y type anySimpleType"]);
+	}
 }

@@ -55,7 +55,7 @@ final renderer = StmRenderer(modules: [SchemaModules.avro]);
 Widget schema(String avsc) => StmDiagram(source: 'avro\n$avsc', renderer: renderer);
 ```
 
-`SchemaModules.graphQL` draws a GraphQL schema, `SchemaModules.protobuf` a `.proto` file, `SchemaModules.xsd` an XML Schema, `SchemaModules.sql` the tables of a
+`SchemaModules.graphQL` draws a GraphQL schema, `SchemaModules.protobuf` a `.proto` file, `SchemaModules.xsd` an XML Schema, `SchemaModules.wsdl` a WSDL, `SchemaModules.sql` the tables of a
 SQL file, and `SchemaModules.all` holds every module that an app adds this way. Without the module, the widget reports an error that
 names the module to add.
 

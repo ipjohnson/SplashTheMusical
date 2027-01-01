@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<definitions name="Garden" targetNamespace="urn:example:garden:service" xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="urn:example:garden:service"
+             xmlns:garden="urn:example:garden" xmlns:plants="urn:example:plants" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns:policy="urn:example:policy">
+  <import namespace="urn:example:garden" location="garden-abstract.wsdl"/>
+  <types>
+    <xsd:schema>
+      <xsd:import namespace="urn:example:plants" schemaLocation="plants.xsd"/>
+    </xsd:schema>
+  </types>
+  <policy:Secure/>
+  <message name="Water"><part name="plant" element="plants:Plant"/><part name="bed" type="garden:Bed"/></message>
+  <portType name="Sprinkler">
+    <operation name="Water"><input message="tns:Water"/><output message="garden:Watered"/></operation>
+  </portType>
+  <binding name="BedsSoap" type="garden:Beds">
+    <soap:binding transport="urn:example:mail" style="rpc"/>
+    <operation name="Plant"><soap:operation soapAction="urn:example:garden/Plant"/><input/><output/></operation>
+    <operation name="Dig"><input/></operation>
+  </binding>
+  <service name="GardenService">
+    <port name="Beds" binding="tns:BedsSoap"><soap:address location="mailto:garden@shop.example"/></port>
+    <port name="Paths" binding="garden:PathsSoap"/>
+    <policy:Secure/>
+  </service>
+</definitions>

@@ -25,6 +25,7 @@ export const examples = [
 	example('Protobuf', 'protobuf'),
 	example('SQL', 'sql'),
 	example('XML Schema', 'xsd'),
+	example('WSDL', 'wsdl'),
 ]
 
 // One row per preset of docs/animation.md, each with the viewer's question and an example per diagram type.

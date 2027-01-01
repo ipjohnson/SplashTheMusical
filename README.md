@@ -195,6 +195,7 @@ stm render order.avsc --focus customer -o customer.svg
 stm render shop.graphql --focus 'Query > order' -o order.svg
 stm render orders.proto --focus 'OrderService > Watch' -o watch.svg
 stm render order.xsd --focus order -o order.svg
+stm render orders.wsdl --focus 'OrderService > OrdersPort' -o port.svg
 stm render package.toml -o package.svg
 ```
 
@@ -210,8 +211,9 @@ stm render package.toml -o package.svg
 [docs/protobuf.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/protobuf.md),
 [docs/xsd.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/xsd.md) and
 [docs/data-documents.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/data-documents.md) describe the
-eight types. A host adds the Avro, GraphQL, Protobuf and XML Schema types with `SchemaModules.Avro`,
-`SchemaModules.GraphQL`, `SchemaModules.Protobuf` and `SchemaModules.Xsd`, and `stm` has them already.
+nine types. A host adds the Avro, GraphQL, Protobuf, XML Schema and WSDL types with `SchemaModules.Avro`,
+`SchemaModules.GraphQL`, `SchemaModules.Protobuf`, `SchemaModules.Xsd` and `SchemaModules.Wsdl`, and `stm` has them
+already.
 
 ### SQL files
 

@@ -235,7 +235,7 @@ the ER diagram's, the XY chart's and the user journey's do so far. For every oth
 | Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
 
 STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi.md), [jsonschema](json-schema.md),
-[avro](avro.md), [graphql](graphql.md), [protobuf](protobuf.md), [xsd](xsd.md), [sql](sql.md) and the
+[avro](avro.md), [graphql](graphql.md), [protobuf](protobuf.md), [xsd](xsd.md), [wsdl](xsd.md#wsdl), [sql](sql.md) and the
 [data documents](data-documents.md), take no annotations.
 
 A [figure](figure.md#the-file) takes `@look` alone, and every other annotation is a comment in one.

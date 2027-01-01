@@ -92,6 +92,14 @@ onGift.focus = 'Gift';
 const drawnGift = stm.renderSvg(xsdSource, onGift, stm.createMermaid({ modules: [schemaModules.xsd] }));
 check(drawnGift.includes('>extends Line<') && drawnGift.includes('>1..*<'), 'an xsd source draws the fields of the type it extends with the module');
 
+const wsdlSource = 'wsdl\n<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" targetNamespace="urn:a" xmlns:a="urn:a">'
+	+ '<types><schema xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:a"><element name="order"><complexType><sequence><element name="sku" type="string"/></sequence></complexType></element></schema></types>'
+	+ '<message name="Place"><part name="body" element="a:order"/></message><portType name="Orders"><operation name="Place"><input message="a:Place"/></operation></portType></definitions>';
+check(/the export wsdl of splash-the-musical\/schema-modules/.test(stm.tryParse(wsdlSource).diagnostics[0]?.message ?? ''), 'a wsdl source without the module names the export wsdl');
+const onBody = new stm.RenderOptions();
+onBody.focus = 'Orders > Place > input > body';
+check(stm.renderSvg(wsdlSource, onBody, stm.createMermaid({ modules: [schemaModules.wsdl] })).includes('>sku<'), 'a wsdl source draws the fields of the element of a message with the module');
+
 const sqlSource = 'sql\nCREATE TABLE a (id int PRIMARY KEY);\nCREATE TABLE b ("_a_" int REFERENCES a);';
 check(/the export sql of splash-the-musical\/schema-modules/.test(stm.tryParse(sqlSource).diagnostics[0]?.message ?? ''), 'a sql source without the module names the export sql');
 const drawnTables = stm.renderSvg(sqlSource, undefined, stm.createMermaid({ modules: [schemaModules.sql] }));

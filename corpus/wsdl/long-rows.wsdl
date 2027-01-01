@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<definitions name="ADefinitionsElementWithANameThatIsLongerThanTheTitleOfALevelHasRoomForAndThenGoesOn" targetNamespace="urn:example:long:a-namespace-that-is-long-enough-to-be-cut-before-the-description-after-it-begins" xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:a-very-long-prefix-of-a-namespace="urn:example:long:a-namespace-that-is-long-enough-to-be-cut-before-the-description-after-it-begins" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:l="urn:example:long:a-namespace-that-is-long-enough-to-be-cut-before-the-description-after-it-begins">
+  <documentation>A description that runs over more than the one line that a level has for its note, so it is cut with an ellipsis at the end.</documentation>
+  <types>
+    <xs:schema targetNamespace="urn:a"><xs:element name="address"><xs:complexType><xs:sequence><xs:element name="street" type="xs:string"/></xs:sequence></xs:complexType></xs:element></xs:schema>
+    <xs:schema targetNamespace="urn:b"><xs:element name="address"><xs:complexType><xs:sequence><xs:element name="email" type="xs:string"/></xs:sequence></xs:complexType></xs:element></xs:schema>
+  </types>
+  <message name="AMessageWithANameThatIsAlsoLongerThanItsPlaceAtTheRightOfTheRow">
+    <part name="aPartWhoseNameIsLongerThanTheRowItStandsInAndThenGoesOnForAWhileLonger" xmlns:a="urn:a" element="a:address"/>
+    <part name="element" xmlns:b="urn:b" element="b:address"/>
+  </message>
+  <message name="Short"/>
+  <portType name="ThePortTypeOfEveryOperationWithANameThatIsLonger">
+    <operation name="anOperationWhoseNameIsLongerThanTheRowItStandsInAndThenGoesOnForAWhile">
+      <documentation>A description that runs over more than the one line that a row has for it, so it is cut with an ellipsis.</documentation>
+      <input message="a-very-long-prefix-of-a-namespace:AMessageWithANameThatIsAlsoLongerThanItsPlaceAtTheRightOfTheRow"/>
+      <output message="a-very-long-prefix-of-a-namespace:AMessageWithANameThatIsAlsoLongerThanItsPlaceAtTheRightOfTheRow"/>
+      <fault name="aFaultWhoseNameIsLongerThanTheRowItStandsInAndThenGoesOnForAWhileLonger" message="a-very-long-prefix-of-a-namespace:AMessageWithANameThatIsAlsoLongerThanItsPlaceAtTheRightOfTheRow"/>
+    </operation>
+    <operation name="address"><input message="a-very-long-prefix-of-a-namespace:AMessageWithANameThatIsAlsoLongerThanItsPlaceAtTheRightOfTheRow"/></operation>
+    <operation name="one-way"><input message="a-very-long-prefix-of-a-namespace:AMessageWithANameThatIsAlsoLongerThanItsPlaceAtTheRightOfTheRow"/></operation>
+    <operation name="op1"><input message="l:Short"/></operation><operation name="op2"><input message="l:Short"/></operation><operation name="op3"><input message="l:Short"/></operation><operation name="op4"><input message="l:Short"/></operation><operation name="op5"><input message="l:Short"/></operation>
+    <operation name="op6"><input message="l:Short"/></operation><operation name="op7"><input message="l:Short"/></operation><operation name="op8"><input message="l:Short"/></operation><operation name="op9"><input message="l:Short"/></operation><operation name="op10"><input message="l:Short"/></operation>
+  </portType>
+  <binding name="TheBindingOfThePortTypeWithANameThatIsLonger" type="a-very-long-prefix-of-a-namespace:ThePortTypeOfEveryOperationWithANameThatIsLonger">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="anOperationWhoseNameIsLongerThanTheRowItStandsInAndThenGoesOnForAWhile">
+      <soap:operation soapAction="https://shop.example/an/action/that/is/longer/than/the/row/it/stands/in/and/then/goes/on/for/a/while/longer"/>
+    </operation>
+  </binding>
+  <service name="Short">
+    <port name="aPortWhoseNameIsLongerThanTheRowItStandsInAndThenGoesOnForAWhileLonger" binding="a-very-long-prefix-of-a-namespace:TheBindingOfThePortTypeWithANameThatIsLonger">
+      <soap:address location="https://shop.example/an/address/that/is/longer/than/the/row/it/stands/in/and/then/goes/on/for/a/while/longer"/>
+    </port>
+    <port name="Short" binding="a-very-long-prefix-of-a-namespace:TheBindingOfThePortTypeWithANameThatIsLonger"/>
+  </service>
+</definitions>
