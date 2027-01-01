@@ -1,0 +1,1390 @@
+using SplashTheMusical.Animations;
+using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Looks;
+using SplashTheMusical.Parsing;
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
+using SplashTheMusical.Text;
+using SplashTheMusical.Themes;
+
+namespace SplashTheMusical.Diagrams.Sequence;
+
+/// <summary>
+/// Lays a sequence diagram out with a card for each participant and a row for each message and note, over the same
+/// <see cref="SequenceDb"/> as <see cref="SequenceLayoutStep"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="SequenceColumns"/> keeps the lifelines as far apart as the cards, the messages and the notes need. A message
+/// between two neighbours has its text over its line in the gap. One that passes other lifelines has its text in the gap
+/// that is nearest to its middle and wide enough, and in any other case across the lifelines, which the text interrupts.
+/// A text never stands on an activation.
+/// </para>
+/// <para>
+/// A statement counts from the message or note before it, so an activation starts at the line of the message it follows.
+/// One that the source does not end runs to the end of its lifeline.
+/// </para>
+/// </remarks>
+internal static class SequenceEnhancedLayoutStep
+{
+	/// <summary>The height of the pill around a message's number.</summary>
+	public const double NumberHeight = 14;
+
+	/// <summary>The radius of a central connection's circle.</summary>
+	public const double CircleRadius = 5;
+
+	/// <summary>Half of the cross at the end of a destroyed participant.</summary>
+	public const double LifeEndRadius = 5;
+
+	private const double WidestName = 150;
+
+	/// <summary>The widest name or message that is one word, which is broken only over this.</summary>
+	private const double WidestNameWord = 230;
+
+	/// <summary>The width over which a message wraps, unless its columns have more room anyway.</summary>
+	private const double WidestMessage = 220;
+	private const double WidestMessageWord = 420;
+	private const double WidestMessageInRoom = 420;
+	private const double WidestLoopText = 190;
+	private const double WidestNote = 200;
+	private const double WidestTitle = 220;
+
+	private const double CardPaddingX = 12;
+	private const double CardPaddingY = 8;
+	private const double LeastCardWidth = 72;
+	private const double LeastCardHeight = 36;
+	private const double CardGap = 18;
+	private const double SignGap = 7;
+	private const double PanelPadding = 10;
+	private const double PanelGap = 8;
+	private const double TitlePadding = 7;
+
+	private const double BarHalf = 5;
+
+	/// <summary>How far right of the one around it a nested activation stands.</summary>
+	private const double BarStep = 5;
+	private const double LeastBar = 14;
+
+	/// <summary>The room between a message's text and the lifelines beside it, which an arrowhead stands in.</summary>
+	private const double TextPadding = 12;
+	private const double NumberGap = 5;
+	private const double LoopWidth = 26;
+	private const double LoopHeight = 18;
+	private const double LoopTextGap = 7;
+
+	private const double NoteGap = 10;
+	private const double NotePaddingX = 10;
+	private const double NotePaddingY = 6;
+
+	/// <summary>How far a note over several participants reaches past the lifelines of the outer two.</summary>
+	private const double NoteReach = 24;
+
+	/// <summary>Keeps a text in the width that it was measured to need, after the places are summed up.</summary>
+	private const double Rounding = 0.01;
+
+	private const double RowsGap = 8;
+	private const double RowTop = 7;
+	private const double TextLift = 4;
+	private const double RowBottom = 8;
+	private const double LifeEndDrop = 13;
+
+	/// <summary>The height of the rows over which the cards are repeated under them.</summary>
+	private const double TallRows = 620;
+
+	/// <summary>Whether the layout draws the diagram, which has none of the blocks such as <c>loop</c>.</summary>
+	public static bool Draws(SequenceDocument document)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		foreach (var statement in document.Statements)
+		{
+			if (statement is SequenceBlock)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	public static SequenceLayout Run(SequenceDocument document, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(context);
+		return new Step(document, context).Run();
+	}
+
+	public static FontSpec Font(SequenceLabelKind kind, string family) => kind switch
+	{
+		SequenceLabelKind.Name => new(family, 13, 700),
+		SequenceLabelKind.Group => new(family, 12, 700),
+		SequenceLabelKind.Kind or SequenceLabelKind.Links => new(family, 11),
+		SequenceLabelKind.Number => new(family, 10, 700),
+		_ => new(family, 12),
+	};
+
+	public static double LineHeight(SequenceLabelKind kind) => kind switch
+	{
+		SequenceLabelKind.Name or SequenceLabelKind.Group => 16,
+		SequenceLabelKind.Kind or SequenceLabelKind.Links => 14,
+		_ => 15,
+	};
+
+	/// <summary>A participant with its card and the place of its lifeline.</summary>
+	private sealed class Column(SequenceDbActor actor, int index)
+	{
+		public SequenceDbActor Actor { get; } = actor;
+
+		public int Index { get; } = index;
+
+		public List<string> Name { get; set; } = [];
+
+		public string? Kind { get; set; }
+
+		public List<string> Links { get; set; } = [];
+
+		/// <summary>The width of the texts beside the sign.</summary>
+		public double TextWidth { get; set; }
+
+		public double CardWidth { get; set; }
+
+		public double CardHeight { get; set; }
+
+		/// <summary>Half of what the column keeps free for its card, or for the title of a group that it is alone in.</summary>
+		public double Half { get; set; }
+
+		/// <summary>The item that creates it, or <c>null</c> for one that is there from the start.</summary>
+		public Item? CreatedBy { get; set; }
+
+		public bool Destroyed { get; set; }
+
+		public double CardTop { get; set; }
+
+		public double LifeTop { get; set; }
+
+		public double? LifeBottom { get; set; }
+
+		public List<Bar> Bars { get; } = [];
+
+		public List<Bar> Open { get; } = [];
+
+		/// <summary>The number of open activations after each statement that changed it, by the item before the statement.</summary>
+		public List<(int Item, int Depth)> Depths { get; } = [];
+
+		/// <summary>Where a text stands across the lifeline.</summary>
+		public List<(double Top, double Bottom)> Cuts { get; } = [];
+	}
+
+	private sealed class Bar(Column column, int level)
+	{
+		public Column Column { get; } = column;
+
+		public int Level { get; } = level;
+
+		public double Top { get; set; }
+
+		public double? Bottom { get; set; }
+	}
+
+	/// <summary>A message or a note, which has a row. The one before the first row holds the activations that start there.</summary>
+	private sealed class Item(SequenceDbMessage? message, int index, Column? from, Column? to)
+	{
+		/// <summary>The message, or <c>null</c> before the first row.</summary>
+		public SequenceDbMessage? Message { get; } = message;
+
+		public int Index { get; } = index;
+
+		public Column? From { get; } = from;
+
+		public Column? To { get; } = to;
+
+		public bool IsNote => Message is { Type: SequenceLineType.Note };
+
+		/// <summary>The source's lines, as they are shown.</summary>
+		public List<string> Parts { get; init; } = [];
+
+		public List<string> Lines { get; set; } = [];
+
+		/// <summary>The width of <see cref="Lines"/>, with the number before them.</summary>
+		public double Width { get; set; }
+
+		public string? Number { get; set; }
+
+		/// <summary>The width of the number's pill with the gap after it.</summary>
+		public double NumberWidth { get; set; }
+
+		/// <summary>Whether its line creates its receiver, whose card stands at the line's end.</summary>
+		public bool Creates { get; set; }
+
+		public bool Destroys { get; set; }
+
+		public List<Bar> Starts { get; } = [];
+
+		public List<Bar> Ends { get; } = [];
+
+		/// <summary>The left of the text, or of a note's box.</summary>
+		public double Left { get; set; }
+
+		/// <summary>The width of a note's box.</summary>
+		public double BoxWidth { get; set; }
+
+		public double Top { get; set; }
+
+		/// <summary>The message's line, or the upper one of a loop.</summary>
+		public double LineY { get; set; }
+
+		/// <summary>Where the activations of the statements after it start and end.</summary>
+		public double JoinY { get; set; }
+
+		public double Bottom { get; set; }
+	}
+
+	/// <summary>The neighbours that one <c>box</c> group of the source holds.</summary>
+	private sealed class Group(SequenceDbBox source, int first)
+	{
+		public SequenceDbBox Source { get; } = source;
+
+		public int First { get; } = first;
+
+		public int Last { get; set; } = first;
+
+		public List<string> Parts { get; set; } = [];
+
+		public List<string> Lines { get; set; } = [];
+
+		public SchemeColor Fill { get; set; }
+	}
+
+	private sealed class Step
+	{
+		private readonly SequenceDocument _document;
+		private readonly DiagramRenderContext _context;
+		private readonly SequenceDb _db;
+		private readonly SequenceConf _conf;
+		private readonly ITextMeasurer _measurer;
+		private readonly Checkpoint _checkpoint;
+		private readonly string _family;
+		private readonly List<Column> _columns = [];
+		private readonly Dictionary<string, Column> _byName = new(StringComparer.Ordinal);
+		private readonly List<Group> _groups = [];
+		private readonly List<Item> _items = [];
+		private readonly Item _head = new(null, -1, null, null);
+		private readonly SequenceColumns _places;
+		private readonly SequenceColors _colors;
+		private double _cardHeight = LeastCardHeight;
+		private double _cardsTop;
+		private double _rowsBottom;
+		private double? _repeatTop;
+		private double _bottom;
+		private double _left = double.PositiveInfinity;
+		private double _right = double.NegativeInfinity;
+
+		public Step(SequenceDocument document, DiagramRenderContext context)
+		{
+			_document = document;
+			_context = context;
+			_db = SequenceDb.From(document);
+			_conf = SequenceConf.From(context.Config);
+			_measurer = context.TextMeasurer;
+			_checkpoint = context.Checkpoint;
+			_family = Mermaid.FontFamily(context.Config);
+			ReadColumns();
+			_places = new SequenceColumns(_columns.Count);
+			_colors = Colors(DiagramTones.Of(context));
+		}
+
+		public SequenceLayout Run()
+		{
+			ReadItems();
+			MeasureCards();
+			KeepApart();
+			_places.Solve(_checkpoint);
+			WidenForTexts();
+			PlaceAcross();
+			PlaceDown();
+			var (width, height) = _columns.Count == 0 ? (0.0, 0.0) : (_right - _left, _bottom);
+
+			// A diagram with any part of the frame has the frame's margin, and any other one the same margin of its own.
+			var title = _document.DiagramTitle ?? _document.Title;
+			var words = DiagramFrame.Of(_document.DiagramAnnotations, title is null ? null : EntityCodes.Decode(title), [], [], []);
+			var margin = 0.0;
+			var frame = FrameLayout.Of(words, width, height, _context);
+			if (frame.PictureX == 0)
+			{
+				margin = FrameLayout.Margin;
+				frame = FrameLayout.Of(words, width + (2 * margin), height + (2 * margin), _context);
+			}
+
+			var drawing = new SequenceEnhancedDrawing(frame, _colors)
+			{
+				CornerRadius = _context.Look.CornerRadius ?? 6,
+				Shadow = _context.Look.Shadow,
+				Sheen = _context.Look.Sheen,
+			};
+			if (_columns.Count > 0)
+			{
+				Draw(drawing, frame.PictureX + margin - _left, frame.PictureY + margin);
+			}
+
+			return new SequenceLayout(
+				frame.Width,
+				_context.Config.Sequence.UseMaxWidth ?? true ? null : frame.Height,
+				new SvgViewBox(0, 0, frame.Width, frame.Height),
+				_conf.Look,
+				[],
+				[],
+				[],
+				new SequenceLayoutParts([], [], [], []),
+				SequenceStyles.Styling(_context.Config, new SequencePalette(_context.Config)))
+			{
+				Conf = _conf,
+				Enhanced = drawing,
+			};
+		}
+
+		/// <summary>The drawn participants in the db's order, and the groups of neighbours in one box.</summary>
+		private void ReadColumns()
+		{
+			HashSet<string>? used = null;
+			if (_conf.HideUnusedParticipants)
+			{
+				used = new HashSet<string>(StringComparer.Ordinal);
+				foreach (var message in _db.Messages)
+				{
+					if (message.From is { } from)
+					{
+						used.Add(from);
+					}
+
+					if (message.To is { } to)
+					{
+						used.Add(to);
+					}
+				}
+			}
+
+			foreach (var actor in _db.Actors)
+			{
+				if (used is not null && !used.Contains(actor.Name))
+				{
+					continue;
+				}
+
+				var column = new Column(actor, _columns.Count);
+				_columns.Add(column);
+				_byName[actor.Name] = column;
+				if (actor.Box is not { } box)
+				{
+					continue;
+				}
+
+				if (_groups.Count > 0 && _groups[^1].Source == box && _groups[^1].Last == column.Index - 1)
+				{
+					_groups[^1].Last = column.Index;
+				}
+				else
+				{
+					_groups.Add(new Group(box, column.Index) { Parts = Parts(box.Name) });
+				}
+			}
+		}
+
+		private SequenceColors Colors(DiagramTones tones)
+		{
+			var variables = _context.Config.ThemeVariables;
+			var background = AnimationRoles.Opaque(AnimationRoles.Variable(variables, "background"), SchemeColor.White);
+			var plain = tones[DiagramTone.Plain];
+			var ink = SchemeColor.FromKhroma(plain.Text);
+			SchemeColor Of(string name, SchemeColor fallback) => AnimationRoles.Opaque(AnimationRoles.Variable(variables, name), fallback);
+
+			var dark = background.Luminance < 0.18;
+			var behind = new SchemeColor[_groups.Count + 1];
+			behind[0] = background;
+			for (var i = 0; i < _groups.Count; i++)
+			{
+				_groups[i].Fill = PanelFill(_groups[i].Source.Fill, background, ink, dark);
+				behind[i + 1] = _groups[i].Fill;
+			}
+
+			var text = SchemeColor.Readable(Of("signalTextColor", ink), behind, DiagramTones.TextContrast);
+			var card = Of("actorBkg", SchemeColor.FromKhroma(plain.Fill));
+			var note = Of("noteBkgColor", SchemeColor.FromKhroma(tones[DiagramTone.Ask].Fill));
+			var bar = Of("activationBkgColor", card);
+			var cardText = SchemeColor.Readable(Of("actorTextColor", ink), [card], DiagramTones.TextContrast);
+			string Outline(string name, SchemeColor fill)
+			{
+				var against = new SchemeColor[behind.Length + 1];
+				behind.CopyTo(against, 0);
+				against[^1] = fill;
+				return SchemeColor.Readable(Of(name, SchemeColor.FromKhroma(plain.Outline)), against, DiagramTones.LineContrast).Hex;
+			}
+
+			return new SequenceColors
+			{
+				Background = background.Hex,
+				Text = text.Hex,
+				Line = SchemeColor.Readable(Of("signalColor", ink), behind, DiagramTones.LineContrast).Hex,
+				Lifeline = SchemeColor.Mix(text, background, 0.4).Hex,
+				CardFill = card.Hex,
+				CardOutline = Outline("actorBorder", card),
+				CardText = cardText.Hex,
+				CardQuiet = SchemeColor.Readable(SchemeColor.Mix(cardText, card, 0.72), [card], DiagramTones.TextContrast).Hex,
+				NoteFill = note.Hex,
+				NoteOutline = Outline("noteBorderColor", note),
+				NoteText = SchemeColor.Readable(Of("noteTextColor", ink), [note], DiagramTones.TextContrast).Hex,
+				BarFill = bar.Hex,
+				BarOutline = Outline("activationBorderColor", bar),
+			};
+		}
+
+		/// <summary>
+		/// A tint of the source's colour, so a text over it stays readable. A group with no colour, or with one that the
+		/// background hides, has a grey.
+		/// </summary>
+		private static SchemeColor PanelFill(string color, SchemeColor background, SchemeColor ink, bool dark)
+		{
+			if (Khroma.TryRgba(color.Trim(), out var r, out var g, out var b, out var a) && a > 0)
+			{
+				var tint = SchemeColor.Mix(SchemeColor.FromRgb(r, g, b), background, Math.Clamp(a, 0.5, 1) * (dark ? 0.3 : 0.2));
+				if (SchemeColor.Contrast(tint, background) > 1.03)
+				{
+					return tint;
+				}
+			}
+
+			return SchemeColor.Mix(ink, background, 0.06);
+		}
+
+		/// <summary>The messages and the notes, with the activations and the lives that the statements between them change.</summary>
+		private void ReadItems()
+		{
+			var number = 1.0;
+			var step = 1.0;
+			var visible = false;
+			for (var i = 0; i < _db.Messages.Count; i++)
+			{
+				_checkpoint.Check();
+				var message = _db.Messages[i];
+				var last = _items.Count > 0 ? _items[^1] : _head;
+				switch (message.Type)
+				{
+					case SequenceLineType.Autonumber:
+						number = message.Start is { } start && start != 0 ? start : number;
+						step = message.Step is { } given && given != 0 ? given : step;
+						visible = message.Visible;
+						break;
+					case SequenceLineType.ActiveStart or SequenceLineType.ActiveEnd:
+						// The id of an activate or a deactivate statement may be no participant.
+						if (_byName.TryGetValue(message.From!, out var column))
+						{
+							if (message.Type == SequenceLineType.ActiveStart)
+							{
+								Activate(column, last);
+							}
+							else
+							{
+								Deactivate(column, last);
+							}
+						}
+
+						break;
+					case SequenceLineType.CentralConnection:
+					case SequenceLineType.CentralConnectionReverse:
+						break;
+					case SequenceLineType.Note:
+						_items.Add(new Item(message, _items.Count, _byName[message.From!], _byName[message.To!]) { Parts = Parts(message.Text) });
+						break;
+					default:
+						var item = new Item(message, _items.Count, _byName[message.From!], _byName[message.To!]) { Parts = Parts(message.Text) };
+						_items.Add(item);
+						if (visible || _conf.ShowSequenceNumbers)
+						{
+							item.Number = JsNumber.ToString(number);
+							item.NumberWidth = Math.Max(NumberHeight, Math.Ceiling(Width(item.Number, SequenceLabelKind.Number)) + 8) + NumberGap;
+						}
+
+						number = Math.Round((number + step) * 100, MidpointRounding.AwayFromZero) / 100;
+						ReadLives(item, i);
+						break;
+				}
+			}
+		}
+
+		/// <summary>The participant that a message creates, and the ones it ends.</summary>
+		private void ReadLives(Item item, int index)
+		{
+			if (item.To!.CreatedBy is null && _db.CreatedActors.TryGetValue(item.To.Actor.Name, out var created) && created <= index)
+			{
+				item.To.CreatedBy = item;
+				item.Creates = true;
+			}
+
+			End(item.To);
+			End(item.From!);
+
+			void End(Column column)
+			{
+				if (column.Destroyed || !_db.DestroyedActors.TryGetValue(column.Actor.Name, out var destroyed) || destroyed > index)
+				{
+					return;
+				}
+
+				column.Destroyed = true;
+				item.Destroys = true;
+				while (column.Open.Count > 0)
+				{
+					Deactivate(column, item);
+				}
+			}
+		}
+
+		private static void Activate(Column column, Item last)
+		{
+			if (column.Destroyed)
+			{
+				return;
+			}
+
+			var bar = new Bar(column, column.Open.Count);
+			column.Open.Add(bar);
+			column.Bars.Add(bar);
+			column.Depths.Add((last.Index, column.Open.Count));
+			last.Starts.Add(bar);
+		}
+
+		private static void Deactivate(Column column, Item last)
+		{
+			if (column.Open.Count == 0)
+			{
+				return;
+			}
+
+			last.Ends.Add(column.Open[^1]);
+			column.Open.RemoveAt(column.Open.Count - 1);
+			column.Depths.Add((last.Index, column.Open.Count));
+		}
+
+		/// <summary>The number of activations at an item.</summary>
+		/// <param name="joined">Whether the ones that start at the item's line count too.</param>
+		private static int Depth(Column column, int item, bool joined)
+		{
+			var (low, high) = (0, column.Depths.Count);
+			while (low < high)
+			{
+				var middle = (low + high) / 2;
+				if (column.Depths[middle].Item < item)
+				{
+					low = middle + 1;
+				}
+				else
+				{
+					high = middle;
+				}
+			}
+
+			var depth = low > 0 ? column.Depths[low - 1].Depth : 0;
+			for (var i = low; joined && i < column.Depths.Count && column.Depths[i].Item == item; i++)
+			{
+				depth = Math.Max(depth, column.Depths[i].Depth);
+			}
+
+			return depth;
+		}
+
+		/// <summary>How far the activations at an item reach left of the lifeline.</summary>
+		private static double LeftEdge(Column column, Item item, bool joined = true) => Depth(column, item.Index, joined) > 0 ? BarHalf : 0;
+
+		/// <summary>How far the activations at an item reach right of the lifeline.</summary>
+		private static double RightEdge(Column column, Item item, bool joined = true) => Depth(column, item.Index, joined) is > 0 and var depth ? BarHalf + ((depth - 1) * BarStep) : 0;
+
+		/// <summary>How far from its lifeline the line of a message ends, on the side of the other end.</summary>
+		private static double End(Column column, Item item, bool right)
+		{
+			if (item.Creates && column == item.To)
+			{
+				return column.CardWidth / 2;
+			}
+
+			var edge = right ? RightEdge(column, item) : LeftEdge(column, item);
+			return Central(item, column) ? Math.Max(edge, CircleRadius) : edge;
+		}
+
+		private static bool Central(Item item, Column column) => item.Message!.CentralConnection switch
+		{
+			SequenceLineType.CentralConnection => column == item.To,
+			SequenceLineType.CentralConnectionReverse => column == item.From,
+			SequenceLineType.CentralConnectionDual => true,
+			_ => false,
+		};
+
+		private void MeasureCards()
+		{
+			foreach (var column in _columns)
+			{
+				_checkpoint.Check();
+				var actor = column.Actor;
+				column.Name = Wrapped(Parts(actor.Description), SequenceLabelKind.Name, WidestName, WidestNameWord);
+				column.Kind = SequenceKinds.Word(actor.Type);
+				if (actor.Links.Count > 0)
+				{
+					var links = "Links: " + string.Join(", ", actor.Links);
+					column.Links = Wrapped(Parts(links), SequenceLabelKind.Links, WidestName, WidestNameWord);
+				}
+
+				var width = Math.Max(Widest(column.Name, SequenceLabelKind.Name), Widest(column.Links, SequenceLabelKind.Links));
+				if (column.Kind is { } kind)
+				{
+					width = Math.Max(width, Width(kind, SequenceLabelKind.Kind));
+				}
+
+				column.TextWidth = width;
+				column.CardWidth = Math.Max(LeastCardWidth, Math.Ceiling(width + (column.Kind is null ? 0 : SequenceKinds.Size + SignGap) + (2 * CardPaddingX)));
+				column.CardHeight = TextHeight(column);
+				column.Half = column.CardWidth / 2;
+				_cardHeight = Math.Max(_cardHeight, column.CardHeight + (2 * CardPaddingY));
+			}
+		}
+
+		private static double TextHeight(Column column) =>
+			(column.Name.Count * LineHeight(SequenceLabelKind.Name))
+			+ (column.Kind is null ? 0 : LineHeight(SequenceLabelKind.Kind))
+			+ (column.Links.Count * LineHeight(SequenceLabelKind.Links));
+
+		/// <summary>What the cards, the groups, the messages and the notes ask of the gaps.</summary>
+		private void KeepApart()
+		{
+			foreach (var group in _groups)
+			{
+				var title = Widest(Wrapped(group.Parts, SequenceLabelKind.Group, WidestTitle, WidestTitle), SequenceLabelKind.Group);
+				var (first, last) = (_columns[group.First], _columns[group.Last]);
+				if (first == last)
+				{
+					first.Half = Math.Max(first.Half, title / 2);
+				}
+				else
+				{
+					_places.Keep(group.First, group.Last, title - first.Half - last.Half);
+				}
+			}
+
+			for (var i = 1; i < _columns.Count; i++)
+			{
+				var (before, after) = (GroupOf(i - 1), GroupOf(i));
+				var gap = CardGap;
+				if (before != after)
+				{
+					gap = PanelGap + (before is null ? 0 : PanelPadding) + (after is null ? 0 : PanelPadding) + (before is null || after is null ? 4 : 0);
+				}
+
+				_places.Keep(i - 1, i, _columns[i - 1].Half + _columns[i].Half + gap);
+			}
+
+			foreach (var item in _items)
+			{
+				_checkpoint.Check();
+				if (item.IsNote)
+				{
+					KeepNote(item);
+				}
+				else
+				{
+					KeepMessage(item);
+				}
+			}
+		}
+
+		private void KeepMessage(Item item)
+		{
+			var (from, to) = (item.From!, item.To!);
+			var loops = from == to;
+			Wrap(item, loops ? WidestLoopText : WidestMessage, WidestMessageWord);
+			if (loops)
+			{
+				if (from.Index + 1 < _columns.Count)
+				{
+					var next = _columns[from.Index + 1];
+					_places.Keep(from.Index, next.Index, LoopReach(item) + LoopTextGap + item.Width + TextPadding + LeftEdge(next, item));
+				}
+
+				return;
+			}
+
+			var (left, right) = from.Index < to.Index ? (from, to) : (to, from);
+			if (right.Index - left.Index == 1)
+			{
+				_places.Keep(left.Index, right.Index, End(left, item, right: true) + End(right, item, right: false) + item.Width + (2 * TextPadding));
+			}
+		}
+
+		/// <summary>How far right of its lifeline a message to its own sender goes.</summary>
+		private static double LoopReach(Item item) => End(item.From!, item, right: true) + LoopWidth;
+
+		private void KeepNote(Item item)
+		{
+			var (left, right) = Ends(item);
+			if (left == right)
+			{
+				item.Lines = Wrapped(item.Parts, SequenceLabelKind.Note, WidestNote, WidestMessageWord);
+				item.BoxWidth = Math.Ceiling(Widest(item.Lines, SequenceLabelKind.Note)) + (2 * NotePaddingX);
+			}
+			else
+			{
+				var text = Widest(Wrapped(item.Parts, SequenceLabelKind.Note, WidestNote, WidestMessageWord), SequenceLabelKind.Note);
+				_places.Keep(left.Index, right.Index, text + (2 * (NotePaddingX - NoteReach)));
+			}
+
+			var (before, after) = item.Message!.Placement switch
+			{
+				SequenceNotePlacement.LeftOf => (LeftEdge(left, item) + NoteGap + item.BoxWidth, 0.0),
+				SequenceNotePlacement.RightOf => (0.0, RightEdge(left, item) + NoteGap + item.BoxWidth),
+				_ when left == right => (item.BoxWidth / 2, item.BoxWidth / 2),
+				_ => (NoteReach, NoteReach),
+			};
+			if (before > 0 && left.Index > 0)
+			{
+				_places.Keep(left.Index - 1, left.Index, before + NoteGap + RightEdge(_columns[left.Index - 1], item));
+			}
+
+			if (after > 0 && right.Index + 1 < _columns.Count)
+			{
+				_places.Keep(right.Index, right.Index + 1, after + NoteGap + LeftEdge(_columns[right.Index + 1], item));
+			}
+		}
+
+		/// <summary>The outer participants of an item, the left one first.</summary>
+		private static (Column Left, Column Right) Ends(Item item) => item.From!.Index <= item.To!.Index ? (item.From, item.To) : (item.To, item.From);
+
+		private Group? GroupOf(int column)
+		{
+			foreach (var group in _groups)
+			{
+				if (column >= group.First && column <= group.Last)
+				{
+					return group;
+				}
+			}
+
+			return null;
+		}
+
+		/// <summary>The room for a text between two lifelines at a message.</summary>
+		private (double Left, double Right) Room(Item item, Column left, Column right)
+		{
+			var (from, to) = (item.From!, item.To!);
+			var inner = left == from || left == to ? End(left, item, right: true) : RightEdge(left, item);
+			var outer = right == from || right == to ? End(right, item, right: false) : LeftEdge(right, item);
+			return (_places[left.Index] + inner + TextPadding, _places[right.Index] - outer - TextPadding);
+		}
+
+		/// <summary>The widest room that a message's text has between two activations or ends.</summary>
+		private (Column Left, Column Right) WidestRun(Item item)
+		{
+			var (first, last) = Ends(item);
+			var start = first;
+			var best = (Left: first, Right: last);
+			var width = double.NegativeInfinity;
+			for (var i = first.Index + 1; i <= last.Index; i++)
+			{
+				var column = _columns[i];
+				if (column != last && Depth(column, item.Index, joined: true) == 0)
+				{
+					continue;
+				}
+
+				var (left, right) = Room(item, start, column);
+				if (right - left > width)
+				{
+					best = (start, column);
+					width = right - left;
+				}
+
+				start = column;
+			}
+
+			return best;
+		}
+
+		/// <summary>Widens what a message passes until its text has room between two activations.</summary>
+		private void WidenForTexts()
+		{
+			foreach (var item in _items)
+			{
+				_checkpoint.Check();
+				var (first, last) = Ends(item);
+				if (item.IsNote || last.Index - first.Index < 2)
+				{
+					continue;
+				}
+
+				var (from, to) = WidestRun(item);
+				var (left, right) = Room(item, from, to);
+				if (right - left < item.Width)
+				{
+					_places.Stretch(from.Index, to.Index, _places[to.Index] - _places[from.Index] + item.Width - (right - left));
+				}
+			}
+		}
+
+		/// <summary>The left of every card, text and note, and how far the picture reaches.</summary>
+		private void PlaceAcross()
+		{
+			foreach (var column in _columns)
+			{
+				Reach(_places[column.Index] - (column.CardWidth / 2), _places[column.Index] + (column.CardWidth / 2));
+			}
+
+			foreach (var group in _groups)
+			{
+				var (left, right) = Span(group);
+				group.Lines = Wrapped(group.Parts, SequenceLabelKind.Group, right - left - (2 * PanelPadding), right - left - (2 * PanelPadding));
+				Reach(left, right);
+			}
+
+			foreach (var item in _items)
+			{
+				_checkpoint.Check();
+				if (item.IsNote)
+				{
+					PlaceNote(item);
+				}
+				else if (item.From == item.To)
+				{
+					item.Left = _places[item.From!.Index] + LoopReach(item) + LoopTextGap;
+					Reach(item.Left, item.Left + item.Width);
+				}
+				else
+				{
+					PlaceText(item);
+				}
+			}
+		}
+
+		private (double Left, double Right) Span(Group group) =>
+			(_places[group.First] - _columns[group.First].Half - PanelPadding, _places[group.Last] + _columns[group.Last].Half + PanelPadding);
+
+		private void Reach(double left, double right)
+		{
+			_left = Math.Min(_left, left);
+			_right = Math.Max(_right, right);
+		}
+
+		/// <summary>The text of a message in the gap nearest to its middle that holds it, or across the lifelines of its widest room.</summary>
+		private void PlaceText(Item item)
+		{
+			var (first, last) = Ends(item);
+			var natural = item.NumberWidth + Widest(item.Parts, SequenceLabelKind.Message);
+			var middle = (_places[first.Index] + _places[last.Index]) / 2;
+			(double Left, double Right)? room = null;
+			var nearest = double.PositiveInfinity;
+			for (var i = first.Index; i < last.Index; i++)
+			{
+				// Of two gaps as near, the one at the sender counts.
+				var at = item.From == first ? i : last.Index - 1 - (i - first.Index);
+				var gap = Room(item, _columns[at], _columns[at + 1]);
+				var distance = Math.Abs(((gap.Left + gap.Right) / 2) - middle);
+				if (gap.Right - gap.Left >= natural && distance < nearest - 1)
+				{
+					room = gap;
+					nearest = distance;
+				}
+			}
+
+			if (room is null)
+			{
+				var (from, to) = WidestRun(item);
+				room = Room(item, from, to);
+				Wrap(item, Math.Min(WidestMessageInRoom, room.Value.Right - room.Value.Left), room.Value.Right - room.Value.Left);
+			}
+			else
+			{
+				Wrap(item, double.PositiveInfinity, double.PositiveInfinity);
+			}
+
+			var (left, right) = room.Value;
+			item.Left = _conf.MessageAlign switch
+			{
+				"left" or "start" => left,
+				"right" or "end" => right - item.Width,
+				_ => (left + right - item.Width) / 2,
+			};
+		}
+
+		private void PlaceNote(Item item)
+		{
+			var (left, right) = Ends(item);
+			var x = _places[left.Index];
+			if (left != right)
+			{
+				item.BoxWidth = _places[right.Index] - x + (2 * NoteReach);
+				item.Lines = Wrapped(item.Parts, SequenceLabelKind.Note, item.BoxWidth - (2 * NotePaddingX), item.BoxWidth - (2 * NotePaddingX));
+				item.Left = x - NoteReach;
+			}
+			else
+			{
+				item.Left = item.Message!.Placement switch
+				{
+					SequenceNotePlacement.LeftOf => x - LeftEdge(left, item, joined: false) - NoteGap - item.BoxWidth,
+					SequenceNotePlacement.RightOf => x + RightEdge(left, item, joined: false) + NoteGap,
+					_ => x - (item.BoxWidth / 2),
+				};
+			}
+
+			Reach(item.Left, item.Left + item.BoxWidth);
+		}
+
+		/// <summary>The rows from top to bottom, with the lives and the activations along them.</summary>
+		private void PlaceDown()
+		{
+			var titles = 0;
+			foreach (var group in _groups)
+			{
+				titles = Math.Max(titles, group.Lines.Count);
+			}
+
+			if (_groups.Count > 0)
+			{
+				_cardsTop = TitlePadding + (titles > 0 ? (titles * LineHeight(SequenceLabelKind.Group)) + TitlePadding : 0);
+			}
+
+			foreach (var column in _columns)
+			{
+				column.CardTop = _cardsTop;
+				column.LifeTop = _cardsTop + _cardHeight;
+			}
+
+			_head.JoinY = _cardsTop + _cardHeight + RowsGap;
+			_head.Bottom = _head.JoinY;
+			var y = Join(_head);
+			var top = y;
+			foreach (var item in _items)
+			{
+				_checkpoint.Check();
+				item.Top = y;
+				if (item.IsNote)
+				{
+					var height = (Math.Max(1, item.Lines.Count) * LineHeight(SequenceLabelKind.Note)) + (2 * NotePaddingY);
+					item.Top = y + 5;
+					item.JoinY = item.Top + height + 5;
+					item.Bottom = item.JoinY;
+				}
+				else if (item.From == item.To)
+				{
+					PlaceLoop(item);
+				}
+				else
+				{
+					PlaceRow(item);
+				}
+
+				y = Join(item);
+			}
+
+			_rowsBottom = y + RowsGap;
+			_bottom = _rowsBottom;
+			if (_conf.MirrorActors && _rowsBottom - top > TallRows)
+			{
+				_repeatTop = _rowsBottom;
+				_bottom = _rowsBottom + _cardHeight;
+			}
+
+			if (_groups.Count > 0)
+			{
+				_bottom += TitlePadding;
+			}
+
+			foreach (var column in _columns)
+			{
+				column.LifeBottom ??= _rowsBottom;
+				foreach (var bar in column.Bars)
+				{
+					bar.Bottom ??= column.LifeBottom;
+				}
+			}
+		}
+
+		private void PlaceRow(Item item)
+		{
+			var text = Math.Max(1, item.Lines.Count) * LineHeight(SequenceLabelKind.Message);
+			item.LineY = item.Top + RowTop + text + TextLift;
+			item.Bottom = item.LineY + RowBottom;
+			if (item.Creates)
+			{
+				item.LineY = Math.Max(item.LineY, item.Top + RowTop + (_cardHeight / 2));
+				item.To!.CardTop = item.LineY - (_cardHeight / 2);
+				item.To.LifeTop = item.LineY + (_cardHeight / 2);
+				item.Bottom = item.To.LifeTop + RowBottom;
+			}
+
+			item.JoinY = item.LineY;
+			EndLives(item);
+		}
+
+		private void PlaceLoop(Item item)
+		{
+			if (item.Creates)
+			{
+				item.To!.CardTop = item.Top + RowTop;
+				item.To.LifeTop = item.To.CardTop + _cardHeight;
+				item.Top = item.To.LifeTop;
+			}
+
+			var height = Math.Max(Math.Max(1, item.Lines.Count) * LineHeight(SequenceLabelKind.Message), LoopHeight);
+			item.LineY = item.Top + RowBottom + ((height - LoopHeight) / 2);
+			item.JoinY = item.LineY + LoopHeight;
+			item.Bottom = item.Top + RowBottom + height + RowBottom;
+			EndLives(item);
+		}
+
+		private static void EndLives(Item item)
+		{
+			if (!item.Destroys)
+			{
+				return;
+			}
+
+			foreach (var column in new[] { item.From!, item.To! })
+			{
+				if (column.Destroyed && column.LifeBottom is null)
+				{
+					column.LifeBottom = Math.Max(item.JoinY, column.LifeTop) + LifeEndDrop;
+					item.Bottom = Math.Max(item.Bottom, column.LifeBottom.Value + LifeEndRadius + 3);
+				}
+			}
+		}
+
+		/// <summary>Starts and ends the activations of the statements after an item, and returns where the next row starts.</summary>
+		private static double Join(Item item)
+		{
+			var bottom = item.Bottom;
+			foreach (var bar in item.Starts)
+			{
+				bar.Top = Math.Max(item.JoinY, bar.Column.LifeTop);
+			}
+
+			foreach (var bar in item.Ends)
+			{
+				bar.Bottom = Math.Max(item.JoinY, bar.Top + LeastBar);
+				bottom = Math.Max(bottom, bar.Bottom.Value + 3);
+			}
+
+			return bottom;
+		}
+
+		private void Draw(SequenceEnhancedDrawing drawing, double x, double y)
+		{
+			foreach (var group in _groups)
+			{
+				var (left, right) = Span(group);
+				var title = group.Lines.Count == 0
+					? null
+					: new SequenceLabel(SequenceLabelKind.Group, group.Lines, x + ((left + right) / 2), y + TitlePadding + (LineHeight(SequenceLabelKind.Group) / 2), 0, _colors.Text);
+				drawing.Panels.Add(new SequencePanel(SequenceRect.FromEdges(x + left, y, x + right, y + _bottom), group.Fill.Hex, title));
+			}
+
+			foreach (var item in _items)
+			{
+				_checkpoint.Check();
+				if (item.IsNote)
+				{
+					DrawNote(drawing, item, x, y);
+				}
+				else
+				{
+					DrawMessage(drawing, item, x, y);
+				}
+			}
+
+			foreach (var column in _columns)
+			{
+				_checkpoint.Check();
+				DrawColumn(drawing, column, x, y);
+			}
+		}
+
+		private void DrawColumn(SequenceEnhancedDrawing drawing, Column column, double x, double y)
+		{
+			var name = column.Actor.Name;
+			var at = x + _places[column.Index];
+			var bottom = column.LifeBottom!.Value;
+			var top = column.LifeTop;
+			foreach (var (from, to) in column.Cuts)
+			{
+				if (to > top && from < bottom)
+				{
+					if (from > top)
+					{
+						drawing.Lifelines.Add(new SequenceLifeline(name, at, y + top, y + from));
+					}
+
+					top = to;
+				}
+			}
+
+			if (bottom > top)
+			{
+				drawing.Lifelines.Add(new SequenceLifeline(name, at, y + top, y + bottom));
+			}
+
+			if (column.Destroyed)
+			{
+				drawing.LifeEnds.Add(new SequenceLifeEnd(name, at, y + bottom));
+			}
+
+			foreach (var bar in column.Bars)
+			{
+				if (bar.Bottom > bar.Top)
+				{
+					var left = at - BarHalf + (bar.Level * BarStep);
+					drawing.Bars.Add(new SequenceActiveBar(name, new SequenceRect(left, y + bar.Top, 2 * BarHalf, bar.Bottom.Value - bar.Top)));
+				}
+			}
+
+			DrawCard(drawing, column, at, y + column.CardTop, repeated: false);
+			if (_repeatTop is { } repeat && !column.Destroyed)
+			{
+				DrawCard(drawing, column, at, y + repeat, repeated: true);
+			}
+		}
+
+		private void DrawCard(SequenceEnhancedDrawing drawing, Column column, double middle, double top, bool repeated)
+		{
+			var signed = column.Kind is not null;
+			var content = column.TextWidth + (signed ? SequenceKinds.Size + SignGap : 0);
+			var left = middle - (content / 2);
+			var box = new SequenceRect(middle - (column.CardWidth / 2), top, column.CardWidth, _cardHeight);
+			var y = top + ((_cardHeight - column.CardHeight) / 2);
+			var card = new SequenceCard(column.Actor.Name, column.Actor.Type, box, repeated)
+			{
+				Sign = signed ? (left, top + ((_cardHeight - SequenceKinds.Size) / 2)) : null,
+			};
+			drawing.Cards.Add(card);
+
+			// Beside a sign the texts start at one line, and without one each is centred.
+			var (textX, anchor) = signed ? (left + SequenceKinds.Size + SignGap, -1) : (middle, 0);
+			void Add(SequenceLabelKind kind, List<string> lines, string color)
+			{
+				if (lines.Count > 0)
+				{
+					card.Labels.Add(new SequenceLabel(kind, lines, textX, y + (LineHeight(kind) / 2), anchor, color));
+					y += lines.Count * LineHeight(kind);
+				}
+			}
+
+			Add(SequenceLabelKind.Name, column.Name, _colors.CardText);
+			Add(SequenceLabelKind.Kind, column.Kind is { } word ? [word] : [], _colors.CardQuiet);
+			Add(SequenceLabelKind.Links, column.Links, _colors.CardQuiet);
+		}
+
+		private void DrawNote(SequenceEnhancedDrawing drawing, Item item, double x, double y)
+		{
+			var box = SequenceRect.FromEdges(x + item.Left, y + item.Top, x + item.Left + item.BoxWidth, y + item.JoinY - 5);
+			var (textX, anchor) = _conf.NoteAlign switch
+			{
+				"left" or "start" => (box.X + NotePaddingX, -1),
+				"right" or "end" => (box.Right - NotePaddingX, 1),
+				_ => ((box.X + box.Right) / 2, 0),
+			};
+			var text = item.Lines.Count == 0
+				? null
+				: new SequenceLabel(SequenceLabelKind.Note, item.Lines, textX, box.Y + NotePaddingY + (LineHeight(SequenceLabelKind.Note) / 2), anchor, _colors.NoteText);
+			drawing.Notes.Add(new SequenceRemark(item.Message!.Id, box, text));
+		}
+
+		private void DrawMessage(SequenceEnhancedDrawing drawing, Item item, double x, double y)
+		{
+			var (from, to) = (item.From!, item.To!);
+			var (fromX, toX) = (_places[from.Index], _places[to.Index]);
+			SequenceArrowRow row;
+			double textTop;
+			var lines = Math.Max(1, item.Lines.Count);
+			var textHeight = lines * LineHeight(SequenceLabelKind.Message);
+			if (from == to)
+			{
+				var central = item.Message!.CentralConnection;
+				var least = central is SequenceLineType.CentralConnectionReverse or SequenceLineType.CentralConnectionDual ? CircleRadius : 0;
+				var start = fromX + Math.Max(RightEdge(from, item, joined: item.Creates), least);
+				var end = fromX + End(from, item, right: true);
+				if (item.Creates)
+				{
+					end = start;
+				}
+
+				row = new SequenceArrowRow(item.Message, x + start, y + item.LineY, x + end, y + item.JoinY) { LoopX = x + fromX + LoopReach(item) };
+				textTop = ((item.LineY + item.JoinY) / 2) - (textHeight / 2);
+			}
+			else
+			{
+				var right = from.Index < to.Index;
+				var start = fromX + (right ? End(from, item, right: true) : -End(from, item, right: false));
+				var end = toX + (right ? -End(to, item, right: false) : End(to, item, right: true));
+				row = new SequenceArrowRow(item.Message!, x + start, y + item.LineY, x + end, y + item.LineY);
+				textTop = item.LineY - TextLift - textHeight;
+			}
+
+			drawing.Messages.Add(row);
+			AddCircles(row, item);
+			if (item.Lines.Count == 0 && item.Number is null)
+			{
+				return;
+			}
+
+			// A loop's text starts beside it. The lines of any other text are centred over the line.
+			var middle = textTop + (LineHeight(SequenceLabelKind.Message) / 2);
+			var anchor = from == to || _conf.MessageAlign is "left" or "start" ? -1 : _conf.MessageAlign is "right" or "end" ? 1 : 0;
+			var numberX = x + item.Left;
+			if (item.Lines.Count > 0)
+			{
+				var width = item.Width - item.NumberWidth;
+				var spare = (anchor + 1) * (width - Width(item.Lines[0], SequenceLabelKind.Message)) / 2;
+				row.Text = new SequenceLabel(SequenceLabelKind.Message, item.Lines, x + item.Left + item.NumberWidth + ((anchor + 1) * width / 2), y + middle, anchor, _colors.Text);
+				numberX += spare;
+			}
+
+			if (item.Number is { } number)
+			{
+				var width = item.NumberWidth - NumberGap;
+				row.NumberBox = new SequenceRect(numberX, y + middle - (NumberHeight / 2), width, NumberHeight);
+				row.Number = new SequenceLabel(SequenceLabelKind.Number, [number], numberX + (width / 2), y + middle, 0, _colors.Text);
+			}
+
+			var (first, last) = Ends(item);
+			for (var i = first.Index + 1; i < last.Index; i++)
+			{
+				if (_places[i] > item.Left - 2 && _places[i] < item.Left + item.Width + 2)
+				{
+					_columns[i].Cuts.Add((textTop - 1, textTop + textHeight + 1));
+				}
+			}
+		}
+
+		private static void AddCircles(SequenceArrowRow row, Item item)
+		{
+			// The line ends at the circle, which is as wide as an activation and stands on it.
+			var right = row.LoopX is null && row.X1 < row.X2;
+			if (Central(item, item.From!) && !(row.LoopX is not null && item.Message!.CentralConnection == SequenceLineType.CentralConnection))
+			{
+				row.Circles.Add((row.X1 - (right || row.LoopX is not null ? CircleRadius : -CircleRadius), row.Y1));
+			}
+
+			if (Central(item, item.To!) && !(row.LoopX is not null && item.Message!.CentralConnection == SequenceLineType.CentralConnectionReverse))
+			{
+				row.Circles.Add((row.X2 + (right ? CircleRadius : -CircleRadius), row.Y2));
+			}
+		}
+
+		/// <summary>
+		/// The lines of a text of the source between its <c>br</c> tags, each as mermaid.js shows it: its entity codes as
+		/// their characters, and without the other tags.
+		/// </summary>
+		private static List<string> Parts(string? text)
+		{
+			var parts = new List<string>();
+			if (string.IsNullOrEmpty(text))
+			{
+				return parts;
+			}
+
+			foreach (var line in MermaidText.SplitBreaks(SequenceWriter.Encode(text)))
+			{
+				var part = FlowchartLabels.HtmlTextOf(SequenceDb.Restore(line.ToString()));
+				if (!string.IsNullOrWhiteSpace(part))
+				{
+					parts.Add(part.Trim());
+				}
+			}
+
+			return parts;
+		}
+
+		private void Wrap(Item item, double width, double widestWord)
+		{
+			item.Lines = Wrapped(item.Parts, SequenceLabelKind.Message, width - item.NumberWidth, widestWord - item.NumberWidth);
+			item.Width = Widest(item.Lines, SequenceLabelKind.Message) + (item.Lines.Count == 0 && item.Number is not null ? item.NumberWidth - NumberGap : item.NumberWidth);
+		}
+
+		/// <summary>The lines within <paramref name="width"/>, or within <paramref name="widestWord"/> when a word needs it.</summary>
+		private List<string> Wrapped(List<string> parts, SequenceLabelKind kind, double width, double widestWord)
+		{
+			var font = Font(kind, _family);
+			var fit = width;
+			foreach (var part in parts)
+			{
+				for (var at = 0; at < part.Length && fit < widestWord;)
+				{
+					_checkpoint.Check();
+					var space = part.IndexOf(' ', at);
+					var end = space < 0 ? part.Length : space;
+					if (end > at)
+					{
+						fit = Math.Min(widestWord, Math.Max(fit, _measurer.Measure(part.AsSpan(at, end - at), font).Width));
+					}
+
+					at = end + 1;
+				}
+			}
+
+			var lines = new List<string>();
+			foreach (var part in parts)
+			{
+				lines.AddRange(Balanced(part, fit + Rounding, font));
+			}
+
+			return lines;
+		}
+
+		/// <summary>The lines of a text within a width, as even as they are in no more lines, so no word is left alone at the end.</summary>
+		private List<string> Balanced(string part, double width, in FontSpec font)
+		{
+			var best = WrappedText.Lines(part, width, font, _measurer, _checkpoint);
+			if (best.Count < 2)
+			{
+				return best;
+			}
+
+			var (low, high) = (width / 2, width);
+			for (var i = 0; i < 6; i++)
+			{
+				var middle = (low + high) / 2;
+				var lines = WrappedText.Lines(part, middle, font, _measurer, _checkpoint);
+				if (lines.Count > best.Count || Broken(part, lines))
+				{
+					low = middle;
+				}
+				else
+				{
+					(best, high) = (lines, middle);
+				}
+			}
+
+			return best;
+		}
+
+		/// <summary>Whether a line ends inside a word.</summary>
+		private static bool Broken(string part, List<string> lines)
+		{
+			var length = lines.Count - 1;
+			foreach (var line in lines)
+			{
+				length += line.Length;
+			}
+
+			var words = 0;
+			for (var i = 0; i < part.Length; i++)
+			{
+				if (!char.IsWhiteSpace(part[i]))
+				{
+					words++;
+				}
+				else if (i + 1 < part.Length && !char.IsWhiteSpace(part[i + 1]))
+				{
+					words++;
+				}
+			}
+
+			return length > words;
+		}
+
+		private double Widest(List<string> lines, SequenceLabelKind kind) => WrappedText.Widest(lines, Font(kind, _family), _measurer);
+
+		private double Width(string text, SequenceLabelKind kind) => _measurer.Measure(text, Font(kind, _family)).Width;
+	}
+}

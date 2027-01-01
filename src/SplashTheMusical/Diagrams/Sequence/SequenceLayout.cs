@@ -4,13 +4,14 @@ namespace SplashTheMusical.Diagrams.Sequence;
 
 /// <summary>
 /// The layout of a sequence diagram: where mermaid's sequence renderer puts each participant, box, message, note,
-/// block, <c>rect</c> background and activation, and the canvas it sizes.
+/// block, <c>rect</c> background and activation, and the canvas it sizes. In the enhanced layout its lists are empty, and
+/// it holds that layout's drawing.
 /// </summary>
 public sealed class SequenceLayout : DiagramLayout
 {
 	internal SequenceLayout(
 		double width,
-		double height,
+		double? height,
 		SvgViewBox viewBox,
 		string look,
 		IReadOnlyList<SequenceActorPlace> actors,
@@ -43,6 +44,9 @@ public sealed class SequenceLayout : DiagramLayout
 
 	/// <summary>The diagram's title and its <c>x</c>, or <c>null</c> when it has none.</summary>
 	internal SequenceTitlePlace? Title { get; }
+
+	/// <summary>The enhanced layout's drawing, or <c>null</c> for mermaid.js's.</summary>
+	internal SequenceEnhancedDrawing? Enhanced { get; init; }
 
 	/// <summary>The sequence config the layout read, whose fonts, alignments and margins the renderer writes.</summary>
 	internal SequenceConf Conf { get; init; } = null!;

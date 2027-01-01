@@ -31,5 +31,7 @@
     <Compile Include="../SplashTheMusical.Tests/Looks/CompactLook.cs" Link="Looks/CompactLook.cs" />
     <!-- The check of a gantt chart in the enhanced layout, which GanttEnhancedTests runs over the corpus. -->
     <Compile Include="../SplashTheMusical.Tests/Diagrams/GanttPicture.cs" Link="Diagrams/GanttPicture.cs" />
+    <!-- The check of a sequence diagram in the enhanced layout, which SequenceEnhancedTests runs over the corpus. -->
+    <Compile Include="../SplashTheMusical.Tests/Diagrams/SequencePicture.cs" Link="Diagrams/SequencePicture.cs" />
   </ItemGroup>
 </Project>
