@@ -17,6 +17,9 @@ internal ref struct AnnotationReader
 	/// <summary>The place of an annotation that no statement follows.</summary>
 	private const int Nowhere = -1;
 
+	/// <summary>The place of an annotation above a statement of a type whose model has no place for it.</summary>
+	private const int Unkept = -2;
+
 	private readonly ReadOnlySpan<char> _text;
 	private readonly DiagramParseContext _context;
 	private readonly AnnotationWords _words;
@@ -57,6 +60,18 @@ internal ref struct AnnotationReader
 			_cursor.Advance(Math.Min(PreambleParser.FrontMatterLength(_cursor.Source), _context.BodyStart));
 			ReadLines(_context.BodyStart, int.MaxValue, AnnotationWords.Diagram);
 			_sourceLines = 0;
+		}
+	}
+
+	/// <summary>
+	/// Reads the annotations below the keyword line for a type whose parser asks for none with <see cref="Above"/>. The
+	/// ones of the whole diagram are kept for <see cref="Finish"/>, and every other one gets a warning.
+	/// </summary>
+	public void ReadUnkept()
+	{
+		if (_active)
+		{
+			ReadLines(StatementsEnd(), int.MaxValue, Unkept);
 		}
 	}
 
@@ -119,7 +134,7 @@ internal ref struct AnnotationReader
 	}
 
 	/// <summary>Whether <paramref name="source"/> has <c>%%</c>, space or none, and a word. It may stand inside a line.</summary>
-	private static bool HoldsAnnotation(ReadOnlySpan<char> source)
+	public static bool HoldsAnnotation(ReadOnlySpan<char> source)
 	{
 		int found;
 		while ((found = source.IndexOf("%%", StringComparison.Ordinal)) >= 0)
@@ -150,7 +165,7 @@ internal ref struct AnnotationReader
 			var written = rest[..length];
 			var kept = hasDirective ? WithoutDirectives(written) : written;
 			var start = SkipSpace(kept, 0);
-			var isComment = kept[start..].StartsWith("%%", StringComparison.Ordinal) && start + 2 < kept.Length && kept[start + 2] != '{';
+			var isComment = IsCommentAt(kept, start);
 			if (!isComment && start < kept.Length)
 			{
 				if (_sourceLines == line)
@@ -174,6 +189,32 @@ internal ref struct AnnotationReader
 			}
 		}
 	}
+
+	/// <summary>The end of the last line from the cursor on that holds more than space, comments and directives, or the cursor.</summary>
+	private int StatementsEnd()
+	{
+		var last = _cursor.Position;
+		var at = last;
+		while (at < _cursor.Source.Length)
+		{
+			var rest = _cursor.Source[at..];
+			var length = LineLength(rest, out var hasDirective);
+			var line = hasDirective ? WithoutDirectives(rest[..length]) : rest[..length];
+			var start = SkipSpace(line, 0);
+			at += length;
+			if (start < line.Length && !IsCommentAt(line, start))
+			{
+				last = at;
+			}
+
+			at++;
+		}
+
+		return last;
+	}
+
+	private static bool IsCommentAt(ReadOnlySpan<char> line, int start) =>
+		line[start..].StartsWith("%%", StringComparison.Ordinal) && start + 2 < line.Length && line[start + 2] != '{';
 
 	/// <summary>Reads each annotation of the comment <paramref name="kept"/>, the first of them at <paramref name="at"/>.</summary>
 	/// <param name="written">The line in the source, at the cursor, with the directives that <paramref name="kept"/> leaves out.</param>
@@ -212,9 +253,20 @@ internal ref struct AnnotationReader
 	{
 		var wordLength = annotation.Word.Length + 1;
 		var ofDiagram = word is { OfDiagram: true };
+		if (annotation.Value is { } text && text.Contains("%%{", StringComparison.Ordinal))
+		{
+			// A write of it could start a directive that takes in the lines after it.
+			Refuse(_context, annotation, $"'@{annotation.Word}' holds '%%{{', which starts a directive, so a write leaves it out.", annotation.ValueColumn, text.Length);
+			return;
+		}
+
 		if (word is null)
 		{
 			Refuse(_context, annotation, _words.Unknown(annotation.Word), annotation.Column, wordLength);
+		}
+		else if (!ofDiagram && place == Unkept)
+		{
+			Refuse(_context, annotation, _words.Unkept(word), annotation.Column, wordLength);
 		}
 		else if (!ofDiagram && place == Nowhere)
 		{
@@ -241,7 +293,7 @@ internal ref struct AnnotationReader
 		{
 			target = _ofDiagram ??= [];
 		}
-		else if (place != Nowhere)
+		else if (place is not Nowhere and not Unkept)
 		{
 			target = _above ??= [];
 		}

@@ -125,6 +125,7 @@ public class GanttAnnotationTests
 	[Row("gantt\n%% @wait The bank\ndateFormat YYYY\n", "2:4: warning: '@wait' stands above a task, not above a setting of the diagram.")]
 	[Row("%% @progress 5%\ngantt\n", "1:4: warning: '@progress' stands above a task, not above the keyword line.")]
 	[Row("gantt\na :2024-01-01, 1d\n%% @note Late\n", "3:4: warning: '@note' has no statement under it.")]
+	[Row("gantt\n%% @note a %%{ }\na :2024-01-01, 1d\n", "2:10: warning: '@note' holds '%%{', which starts a directive, so a write leaves it out.")]
 	public void AMisplacedAnnotationIsAWarning(string source, string warning) => Parse(source).Warnings.Should().Equal([warning]);
 
 	[VerifyTest]
