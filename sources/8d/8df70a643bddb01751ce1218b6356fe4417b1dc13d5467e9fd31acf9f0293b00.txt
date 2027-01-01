@@ -1,0 +1,22 @@
+%% @subtitle The oven was cold for half an hour, and the bread still came out in time.
+%% @asof 06:10
+gantt
+    title One morning in the bakery
+    dateFormat HH:mm
+    axisFormat %H:%M
+    section Dough
+    %% @owner Ines @progress 100% @planned 45m
+    Knead :done, knead, 04:00, 40m
+    %% @wait The dough rises.
+    Rest :rest, after knead, 60m
+    section Oven
+    %% @planned 30m
+    %% @note The gas was off.
+    Heat the oven :done, heat, 04:30, 1h
+    %% @owner Karl @progress 50% @planned 06:40
+    Bake :active, bake, after rest heat, 70m
+    section Shop
+    %% @owner Ines
+    Fill the shelves :fill, after bake, 20m
+    %% @planned 07:00
+    Doors open :milestone, doors, after fill, 0m
