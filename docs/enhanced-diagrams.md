@@ -2,12 +2,12 @@
 
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
-written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` is the one word that
-changes a drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own
-statements and its comments, and which no look turns on yet. A gantt chart takes all of its words, and every other
-type the words of the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when to write a
-Mermaid type and when to write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132
-tracks it.
+written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
+drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
+comments and its animations, and which every look but `mermaid` draws. A gantt chart takes all of its words, and every
+other type the words of the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when
+to write a Mermaid type and when to write a [figure](figure.md), and it gives the words the two share.
+ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
 
@@ -555,7 +555,7 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
 - **`LookOptions.EnhancedTypes`** holds the diagram types that draw in the enhanced layout. It is empty in
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
   those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
-  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which is empty until the first type is.
+  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt` so far.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
   well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
   kept.
@@ -607,13 +607,13 @@ hold.
 ### The gantt chart's layout
 
 `GanttEnhancedLayoutStep` and `GanttEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Gantt` draw it from the same
-`GanttDb` as mermaid.js's drawing, so the dates, the excluded days and what is refused are the same. No look has `gantt` in
-its `EnhancedTypes` yet, so a host that wants it now gives a look of its own with `EnhancedTypes = ["gantt"]`.
+`GanttDb` as mermaid.js's drawing, so the dates, the excluded days and what is refused are the same.
 
 - **The names stand in a column at the left.** A name longer than 220, or than a quarter of a wider page, wraps. One long
   word widens the column to 300 before it is broken.
 - **`GanttClock` is the axis**, and it knows nothing of tasks. Its ticks are the finest whose labels have room, and no finer
-  than the chart's own times. The months stand over the days, the days over the hours and the years over the months. A
+  than the chart's own times. Where those give fewer than four labels, the next finer ticks are drawn, with a label on every
+  second, third or later one. The months stand over the days, the days over the hours and the years over the months. A
   part of a date that the `dateFormat` does not give is not written. The clock is repeated under the rows when they are
   taller than 620.
 - **`tickInterval` and `axisFormat` are kept** while they say something. Labels that do not fit are left out at even steps.
@@ -649,6 +649,15 @@ The comments add to it, in `GanttDetails` and `GanttEnhancedTexts`:
 - **In compact mode** the owner, the percentage and the difference follow the name beside the bar, and every note is a mark.
 - **Values move before they cover a line.** They stand at the right of the bar, at its left, or under it, and only when a line
   crosses each of these does a background under the text interrupt the line.
+
+A chart plays every animation that mermaid.js's layout plays, as
+[animation.md](animation.md#gantt-charts-timelines-and-journeys) says:
+
+- **An effect stands on the task's bar**: a mark's ring, a badge, a raise and a sweep's growth. A callout starts after the
+  texts beside the bar, and a close focus and a group hold the name too.
+- **The texts, the plan and the lines to the task fade with the bar and stand still**, because a name far from its bar would
+  move away if the bar's raise scaled it. They are in the follower that `GanttAnimation.TextsId` names.
+- **A section is its title, and a `vert` task its text.** A section's notes and the line of a `vert` are their followers.
 
 The chart reads `useWidth`, `useMaxWidth`, `axisFormat`, `tickInterval`, `topAxis` and `displayMode` of the `gantt` config.
 `topAxis` repeats the clock under the rows, because the clock is always at the top. The sizes and the paddings are the

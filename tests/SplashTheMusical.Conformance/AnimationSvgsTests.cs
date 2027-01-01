@@ -678,8 +678,34 @@ public class AnimationSvgsTests
 		("look/lift-sequence-steps", "lift", $"---\nanimation:\n  steps:\n    - show: [C]\n    - show: [S]\n    - travel: msg:2\n---\n{Sequence}"),
 	];
 
+	/// <summary>Cases drawn in an enhanced layout of STM's own, in the look <c>stm</c>, by the name of its folder.</summary>
+	public static readonly (string Name, string Source)[] EnhancedCases =
+	[
+		.. new[] { "auto", "build", "tour" }.Select(preset => ($"enhanced/gantt-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedGanttChart}")),
+		("enhanced/gantt-steps", $"---\nanimation:\n  steps:\n    - highlight: Build UI\n      badge: {{ at: Design the API, text: late, as: warn }}\n    - mark: {{ des1: ok, ship: fail }}\n    - highlight: Launch\n      callout: {{ at: ui, text: Waits for the texts }}\n    - highlight: freeze\n      focus: {{ at: ui, close: true }}\n    - note: {{ span: task:1..task:2, text: two weeks }}\n---\n{EnhancedGanttChart}"),
+		("enhanced/gantt-compact-sweep", $"---\ndisplayMode: compact\nanimation:\n  steps:\n    - sweep: 2024-01-06\n    - sweep: 2024-01-16\n      badge: {{ at: Build UI, text: early, as: ok }}\n    - sweep: end\n---\n{EnhancedGanttChart}"),
+	];
+
+	private const string EnhancedGanttChart = """
+		gantt
+		  dateFormat YYYY-MM-DD
+		  title Release
+		  section Design
+		  Design the API :done, des1, 2024-01-01, 7d
+		  %% @owner Ada
+		  %% @progress 40%
+		  %% @planned 7d
+		  %% @note The texts are late.
+		  Build UI :active, ui, after des1, 10d
+		  section Launch
+		  Freeze :vert, freeze, 2024-01-12, 0d
+		  Ship :crit, milestone, ship, after ui, 0d
+		""";
+
 	private static IEnumerable<(string Name, string Source, RenderOptions Options)> All() =>
-		Cases.Select(c => (c.Name, c.Source, Refusing)).Concat(LookCases.Select(c => (c.Name, c.Source, Refusing with { Look = c.Look })));
+		Cases.Select(c => (c.Name, c.Source, Refusing))
+			.Concat(LookCases.Select(c => (c.Name, c.Source, Refusing with { Look = c.Look })))
+			.Concat(EnhancedCases.Select(c => (c.Name, c.Source, Refusing with { Look = "stm" })));
 
 	private const string EndingsFlowchart = """
 		flowchart LR

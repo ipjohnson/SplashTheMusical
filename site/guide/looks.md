@@ -1,7 +1,7 @@
 # Looks
 
 A look decides how STM draws every diagram: its colours, line weights, corners, spacing and the styles of a few class
-names. With no look named, STM draws in the look `stm`, which has mermaid.js's colours and shapes.
+names. With no look named, STM draws in the look `stm`, which has mermaid.js's colours and, outside gantt charts, its shapes.
 [The look `mermaid`](#the-default-and-mermaid-js-s-drawing) draws what mermaid.js draws. Every `Mermaid` also knows ten
 looks with a design of their own: three looks each in a light and a dark palette, and four that draw shadows, glows and
 sheens:
@@ -50,16 +50,27 @@ void main() {
 
 | Look | What it draws |
 |---|---|
-| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one. No type has one yet, so it draws what `mermaid` draws |
+| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which is the gantt chart. It draws every other type as `mermaid` does |
 | `mermaid` | What mermaid.js draws, in every type |
+
+Every look of STM's own draws a gantt chart in the enhanced layout too. Each task's name stands in a column at the left,
+and its bar on an axis of days under months. A line runs from a task to the one that starts after it, and a critical task
+has a sign besides its colour. Comments above a task add what Mermaid has no syntax for, such as who does it and how far
+it is. mermaid.js ignores them, so the source draws in every Mermaid host:
+
+<<< @/.vitepress/theme/diagrams/shop-plan.mmd{mermaid}
+
+<LookDiagram look="calm" diagram="plan" />
 
 `MermaidOptions.Look = "mermaid"` and `stm render --look mermaid` ask for mermaid.js's drawing. So does an author, for
 one diagram, with a comment that mermaid.js ignores:
 
 ```mermaid
 %% @look mermaid
-flowchart LR
-  a[Order] --> b[Ship]
+gantt
+  dateFormat YYYY-MM-DD
+  Orders :orders, 2027-01-11, 9d
+  Card payments :after orders, 20d
 ```
 
 `@look` takes the name of any look the host has, and it wins over the look the host names. A name the host does not have

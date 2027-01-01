@@ -8,7 +8,8 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </summary>
 /// <remarks>
 /// Without an <c>axisFormat</c> or a <c>tickInterval</c> the ticks are the finest whose labels have room, and no finer
-/// than the chart's own times. The author's interval keeps its lines, and its labels are thinned out until they fit. It
+/// than the chart's own times. Where those leave fewer than four labels, the next finer ticks are drawn with a label on
+/// every second, third or later one. The author's interval keeps its lines, and its labels are thinned out until they fit. It
 /// gives way only where its labels would say nothing, as the days of several years whose months have no room over them.
 /// </remarks>
 internal sealed class GanttClock
@@ -24,6 +25,9 @@ internal sealed class GanttClock
 
 	// The width of a month's short name with its room.
 	private const double LeastHead = 28;
+
+	// Under this many labels, the next finer ticks with some of their labels say more.
+	private const int LeastLabels = 4;
 
 	private static readonly Level[] Levels = BuildLevels();
 
@@ -131,7 +135,9 @@ internal sealed class GanttClock
 
 		var span = end - start;
 		List<(double Time, string Label)>? ticks = null;
+		List<(double Time, string Label)>? finer = null;
 		var chosen = Levels[^1];
+		var before = chosen;
 		foreach (var level in Levels)
 		{
 			if (level.Unit < dates.Finest || span / level.Milliseconds > width / LeastCell)
@@ -150,9 +156,27 @@ internal sealed class GanttClock
 
 			ticks ??= labels;
 			chosen = ticks == labels ? level : chosen;
+			finer = labels;
+			before = level;
 		}
 
 		clock.Thin(ticks ?? [], chosen.Unit, font, measurer, checkpoint);
+		if (finer is not null && finer != ticks && clock.Labelled() is var few && few < LeastLabels)
+		{
+			var coarse = clock.Ticks.ToArray();
+			clock.Ticks.Clear();
+			clock.Thin(finer, before.Unit, font, measurer, checkpoint);
+			if (clock.Labelled() > few)
+			{
+				chosen = before;
+			}
+			else
+			{
+				clock.Ticks.Clear();
+				clock.Ticks.AddRange(coarse);
+			}
+		}
+
 		clock.AddHeads(chosen.Unit, axisFormat, dates, font, measurer);
 		return clock;
 	}

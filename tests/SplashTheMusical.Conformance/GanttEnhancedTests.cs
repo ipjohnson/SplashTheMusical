@@ -10,7 +10,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class GanttEnhancedTests
 {
-	private static readonly Mermaid Host = new(new MermaidOptions { Limits = ResourceLimits.Unlimited, Look = EnhancedGanttLook.Instance.Name }, looks: [EnhancedGanttLook.Instance]);
+	private static readonly Mermaid Host = new(new MermaidOptions { Limits = ResourceLimits.Unlimited });
 
 	[VerifyTest]
 	public void EveryCaseDrawsWithItsTextsFree()

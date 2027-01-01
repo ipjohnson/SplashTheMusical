@@ -31,5 +31,7 @@ internal static class EnhancedDiagrams
 	/// Each type by its <see cref="Diagrams.IDiagramModule.DiagramType"/>, such as <c>gantt</c>. The last step of a
 	/// type's enhanced layout adds the type here, and every look that turns the layouts on takes it from here.
 	/// </summary>
-	public static IReadOnlyList<string> Types => [];
+	public static string[] Types { get; } = BuildTypes();
+
+	private static string[] BuildTypes() => ["gantt"];
 }

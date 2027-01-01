@@ -16,9 +16,7 @@ public class GanttEnhancedAnnotationTests
 	private static readonly DateTimeOffset Outside = new(2030, 6, 1, 0, 0, 0, TimeSpan.Zero);
 
 	// The look is locked, because a generated chart may name another one.
-	private static readonly Mermaid Host = new(
-		new MermaidOptions { Look = EnhancedGanttLook.Instance.Name, LockLook = true },
-		looks: [EnhancedGanttLook.Instance, .. StmLook.All.Select(l => new EnhancedGanttLook("enhanced-" + l.Name, l))]);
+	private static readonly Mermaid Host = new(new MermaidOptions { LockLook = true });
 
 	private static GanttPicture Draw(string source, string? look = null)
 	{
@@ -141,7 +139,7 @@ public class GanttEnhancedAnnotationTests
 	{
 		var tags = new[] { "", "active, ", "done, ", "crit, ", "crit, active, " };
 		var source = Dated + string.Concat(tags.Select((t, i) => $"    %% @progress 50%\n    Task {i} :{t}t{i}, 2027-01-04, 9d\n"));
-		foreach (var (look, prefix) in StmLook.All.Select(l => ("enhanced-" + l.Name, "")).Append((EnhancedGanttLook.Instance.Name, "---\nconfig:\n  theme: dark\n---\n")).Append((EnhancedGanttLook.Instance.Name, "")))
+		foreach (var (look, prefix) in StmLook.All.Select(l => (l.Name, "")).Append(("stm", "---\nconfig:\n  theme: dark\n---\n")).Append(("stm", "")))
 		{
 			var picture = Draw(prefix + source, look);
 			SchemeColor Color(string type, int i) =>
