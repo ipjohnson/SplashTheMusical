@@ -265,4 +265,15 @@ public sealed record LookSheen
 
 	/// <summary>The colour at the bottom, or <c>null</c> for <see cref="Color"/>. Default: <c>null</c>.</summary>
 	public string? BottomColor { get; init => field = value is null ? null : LookChecks.Color(value, nameof(BottomColor)); }
+
+	/// <summary>
+	/// Whether <paramref name="text"/> can be read on <paramref name="fill"/> with the gradient between them. A white one
+	/// hides the light texts on the boxes of a dark theme that a source sets. Each colour is <c>#rrggbb</c>.
+	/// </summary>
+	internal bool KeepsReadable(string text, string fill)
+	{
+		var light = SchemeColor.Mix(SchemeColor.FromKhroma(Color), SchemeColor.FromKhroma(BottomColor ?? Color), 0.5);
+		var behind = SchemeColor.Mix(light, SchemeColor.FromKhroma(fill), (TopOpacity + BottomOpacity) / 2);
+		return SchemeColor.Contrast(SchemeColor.FromKhroma(text), behind) >= DiagramTones.TextContrast;
+	}
 }

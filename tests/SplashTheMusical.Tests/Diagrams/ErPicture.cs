@@ -340,19 +340,19 @@ public sealed class ErPicture
 		var name = (string)element.Attribute("data-id")!;
 		var card = element.Elements().Single(e => TypeOf(e) == "stm-er-card");
 		var box = SequencePicture.Rect(card, "the table", name);
-		var (texts, tags) = Inside(element.Elements());
-		texts.InsertRange(0, TextsOf(element));
-		var rows = element.Elements().Where(e => TypeOf(e) == "stm-er-row").ToList();
-		var foot = element.Elements().SingleOrDefault(e => TypeOf(e) == "stm-er-foot");
+		var content = element.Elements().Single(e => TypeOf(e) == "stm-er-content");
+		var (texts, tags) = Inside(content.Elements());
+		texts.InsertRange(0, TextsOf(content));
+		var rows = content.Elements().Where(e => TypeOf(e) == "stm-er-row").ToList();
+		var foot = content.Elements().SingleOrDefault(e => TypeOf(e) == "stm-er-foot");
 		var footTop = foot is null ? box.Bottom : RuleOf(foot);
 		var tops = new List<double>();
 		if (rows.Count > 0)
 		{
-			tops.Add(RuleOf(element));
+			tops.Add(RuleOf(content));
 			tops.AddRange(rows.Skip(1).Select(RuleOf));
 		}
 
-		var outline = element.Elements().Single(e => TypeOf(e) == "stm-er-outline");
 		return new Table(name, box, texts, tags, [.. rows.Select((r, i) =>
 		{
 			var (names, marks) = Inside(r.Elements());
@@ -366,11 +366,11 @@ public sealed class ErPicture
 			Head = new Box("the head", name, box.Left, box.Top, box.Right, tops.Count > 0 ? tops[0] : footTop),
 			Foot = new Box("the foot", name, box.Left, footTop, box.Right, box.Bottom),
 			FootTexts = foot is null ? [] : TextsOf(foot),
-			Fill = (string)(element.Elements().FirstOrDefault(e => TypeOf(e) == "stm-er-head") ?? card).Attribute("fill")!,
-			Body = (string)card.Attribute("fill")!,
-			Outline = (string)outline.Attribute("stroke")!,
-			OutlineWidth = (string)outline.Attribute("stroke-width")!,
-			OutlineDash = (string?)outline.Attribute("stroke-dasharray"),
+			Fill = (string)card.Attribute("fill")!,
+			Body = (string)(content.Elements().FirstOrDefault(e => TypeOf(e) == "stm-er-body") ?? card).Attribute("fill")!,
+			Outline = (string)card.Attribute("stroke")!,
+			OutlineWidth = (string)card.Attribute("stroke-width")!,
+			OutlineDash = (string?)card.Attribute("stroke-dasharray"),
 		};
 
 		static double RuleOf(XElement part) => SequencePicture.Bounds(part.Elements().Single(e => TypeOf(e) == "stm-er-rule"), "").Top;
@@ -509,20 +509,4 @@ public sealed class ErPicture
 			return false;
 		}
 	}
-}
-
-/// <summary>A look that turns the enhanced layout of an ER diagram on, with the colours of another one.</summary>
-public sealed class EnhancedErLook(string name = "enhanced-er", IDiagramLook? colors = null) : IDiagramLook
-{
-	public static EnhancedErLook Instance { get; } = new();
-
-	public string Name => name;
-
-	public MermaidValue? ConfigDefaults => colors?.ConfigDefaults;
-
-	public Themes.IThemeProvider? Themes => colors?.Themes;
-
-	public IReadOnlyList<LookClass> Classes => colors?.Classes ?? [];
-
-	public LookOptions Options { get; } = (colors?.Options ?? LookOptions.Default) with { EnhancedTypes = ["er"] };
 }

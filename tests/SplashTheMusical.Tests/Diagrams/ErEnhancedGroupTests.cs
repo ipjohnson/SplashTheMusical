@@ -48,7 +48,7 @@ public class ErEnhancedGroupTests
 		    HOLIDAY
 		""";
 
-	private static readonly Mermaid Host = new(new MermaidOptions { Look = EnhancedErLook.Instance.Name }, looks: [EnhancedErLook.Instance]);
+	private static readonly Mermaid Host = Mermaid.Default;
 
 	/// <summary>Draws the diagram in both outputs with STM's own engine, and finds no fault in either.</summary>
 	private static ErPicture Draw(string source)
@@ -208,7 +208,7 @@ public class ErEnhancedGroupTests
 	[VerifyTest]
 	public void ATitleWithoutAFreePlaceStandsOnABoxOfItsGroup()
 	{
-		var host = new Mermaid(new MermaidOptions { Look = EnhancedErLook.Instance.Name }, layoutEngines: [new InAColumn()], looks: [EnhancedErLook.Instance]);
+		var host = new Mermaid(layoutEngines: [new InAColumn()]);
 		var picture = new ErPicture(host.RenderSvg("---\nconfig:\n  layout: column\n---\n%% @group Sales and returns: B\nerDiagram\nA ||--o{ B : \"\"\n"));
 
 		picture.TitleBoxes.Should().HaveCount(1);

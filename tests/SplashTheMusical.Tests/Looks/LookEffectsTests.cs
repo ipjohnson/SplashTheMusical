@@ -247,7 +247,7 @@ public class LookEffectsTests
 	// A node's shadow or glow is written just before the node's g, or with every other shadow before all the nodes where
 	// one would cover a node written before it.
 	private static bool UnderItsNode(XElement effect) =>
-		(string?)effect.Parent?.Attribute("class") == "stm-shadows"
+		(string?)effect.Parent?.Attribute("class") is "stm-shadows" or "stm-er-shadows"
 		|| effect.ElementsAfterSelf().FirstOrDefault() is { } next && next.Name == Svg + "g" && next.Attribute("data-id") is not null;
 
 	private static XElement[] Groups(XDocument document, string className) =>

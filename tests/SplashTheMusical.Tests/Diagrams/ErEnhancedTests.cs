@@ -72,7 +72,7 @@ public class ErEnhancedTests
 		    sales ||--|| LEDGER : feeds
 		""";
 
-	private static readonly Mermaid Host = new(new MermaidOptions { Look = EnhancedErLook.Instance.Name }, looks: [EnhancedErLook.Instance]);
+	private static readonly Mermaid Host = Mermaid.Default;
 
 	/// <summary>Draws the diagram in both outputs, which have the same texts, and gives the one in the stylesheet output.</summary>
 	private static ErPicture Draw(string source, Mermaid? host = null)
@@ -97,11 +97,46 @@ public class ErEnhancedTests
 	private static string Turned(string direction, string source) => source.Replace("erDiagram", "erDiagram\n    direction " + direction, StringComparison.Ordinal);
 
 	[VerifyTest]
-	public void TheEnhancedLayoutIsOffUntilALookTurnsItOn()
+	[Row("")]
+	[Row("---\nanimation: walk\n---\n")]
+	public void TheDefaultIsTheEnhancedLayoutAndTheLookMermaidIsTheWayBack(string before)
 	{
-		Mermaid.Default.RenderSvg(Shop).Should().NotContain("stm-er-");
-		Mermaid.Default.RenderSvg(Shop, new RenderOptions { Look = "mermaid" }).Should().NotContain("stm-er-");
-		Host.RenderSvg(Shop).Should().Contain("stm-er-card");
+		var source = before + Shop;
+		var mermaid = Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" });
+		mermaid.Should().Contain("row-rect-odd\"");
+		mermaid.Should().NotContain("stm-er-");
+
+		var plain = Mermaid.Default.RenderSvg(source);
+		plain.Should().Contain("stm-er-card");
+		plain.Should().NotContain("row-rect-odd\"");
+		Mermaid.Default.RenderSvg($"{before}%% @look mermaid\n{Shop}").Should().Be(mermaid);
+	}
+
+	/// <summary>A label's pair of tildes is no generic type, as in mermaid.js, a tag that the source escapes is text, and a closing br tag is a break.</summary>
+	[VerifyTest]
+	[Row("1~2~ to ~3", "1~2~ to ~3")]
+	[Row("&lt;br&gt; is &lt;a tag&gt;", "<br> is <a tag>")]
+	[Row("one</br>two<br>three", "one|two|three")]
+	[Row("a #<!---->35; b", "a #35; b")]
+	public void ALabelShowsTheCharactersThatMermaidShows(string label, string lines)
+	{
+		var picture = Draw($"erDiagram\n  A ||--o{{ B : \"{label}\"\n");
+
+		string.Join('|', picture.Texts.Single(t => t.Name == "stm-er-label").Lines).Should().Be(lines);
+	}
+
+	/// <summary>Only mermaid.js's layout draws the strokes of its handDrawn look, so a source that asks for it keeps them.</summary>
+	[VerifyTest]
+	public void TheHandDrawnLookOfTheConfigKeepsMermaidsLayout()
+	{
+		static string With(string look) => $"---\nconfig:\n  look: {look}\n---\n{Shop}";
+
+		var sketched = Mermaid.Default.RenderSvg(With("handDrawn"));
+		sketched.Should().Contain("rough-node");
+		sketched.Should().NotContain("stm-er-");
+		sketched.Should().Be(Mermaid.Default.RenderSvg(With("handDrawn"), new RenderOptions { Look = "mermaid" }));
+
+		Mermaid.Default.RenderSvg(With("classic")).Should().Contain("stm-er-card");
 	}
 
 	[VerifyTest]
@@ -459,7 +494,7 @@ public class ErEnhancedTests
 	[VerifyTest]
 	public void AHostsEnginePlacesTheTables()
 	{
-		var host = new Mermaid(new MermaidOptions { Look = EnhancedErLook.Instance.Name }, layoutEngines: [new InARow()], looks: [EnhancedErLook.Instance]);
+		var host = new Mermaid(layoutEngines: [new InARow()]);
 		var source = Configured("layout: row", Shop);
 		var picture = new ErPicture(host.RenderSvg(source));
 		var problems = picture.EndProblems((ErDocument)host.Parse(source));
@@ -510,9 +545,8 @@ public class ErEnhancedTests
 	[VerifyTest]
 	public void EveryLookDrawsItWithItsTextsReadable()
 	{
-		foreach (var colors in Mermaid.CoreLooks.Concat(ColorSchemeLook.BuiltIn))
+		foreach (var look in Mermaid.CoreLooks.Concat(ColorSchemeLook.BuiltIn).Where(l => l.Options.Enhances("er")))
 		{
-			var look = new EnhancedErLook("er-in-" + colors.Name, colors);
 			var host = new Mermaid(new MermaidOptions { Look = look.Name }, looks: [look]);
 			var picture = Draw(Shop, host);
 			Draw(Groups, host);
@@ -543,10 +577,7 @@ public class ErEnhancedTests
 	[VerifyTest]
 	public void TheTablesOfASqlFileAreDrawnInItToo()
 	{
-		var host = new Mermaid(
-			new MermaidOptions { Look = EnhancedErLook.Instance.Name },
-			modules: SchemaModules.All,
-			looks: [EnhancedErLook.Instance]);
+		var host = new Mermaid(modules: SchemaModules.All);
 		var picture = new ErPicture(host.RenderSvg("""
 			sql
 			CREATE TABLE customer (id int PRIMARY KEY);

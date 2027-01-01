@@ -1,21 +1,24 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams.Er;
 
 /// <summary>Draws an <see cref="ErEnhancedDrawing"/>, from the groups at the back to the labels at the front.</summary>
-/// <remarks>Every colour is an attribute, and no class is one that the rules of <see cref="ErStyles"/> name.</remarks>
+/// <remarks>Every colour is an attribute, and no class is one that the rules of <see cref="ErStyles"/> name, but for the
+/// <c>label</c> around the texts of a card, which have a font and a colour of their own.</remarks>
 internal static class ErEnhancedRenderer
 {
 	/// <summary>The <c>stroke-dasharray</c> of a relationship that is not an identifying one.</summary>
 	public const string Dash = "5 4";
 
-	private const double LineWidth = 1.5;
-	private const double TurnRadius = 5;
+	/// <summary>The width of a relationship's line.</summary>
+	public const double LineWidth = 1.5;
 
 	// The signs of a cardinality, by how far they are from the card.
 	private const double FootLength = 10;
@@ -23,7 +26,8 @@ internal static class ErEnhancedRenderer
 	private const double BarHalf = 5;
 	private const double CircleRadius = 3.5;
 
-	public static void Render(ErEnhancedDrawing drawing, SvgWriter svg, string svgId, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint)
+	/// <param name="players">What an animation of the diagram draws, each part of it empty for a diagram that plays none.</param>
+	public static void Render(ErEnhancedDrawing drawing, SvgWriter svg, string svgId, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint, AnimationPlayers players = default)
 	{
 		ArgumentNullException.ThrowIfNull(drawing);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -40,11 +44,32 @@ internal static class ErEnhancedRenderer
 			foreach (var area in drawing.Areas)
 			{
 				checkpoint.Check();
+				var played = players.Start(svg, area.Id);
 				Start(svg, "stm-er-group");
 				svg.WriteAttribute("data-et", "cluster");
 				svg.WriteAttribute(SvgName.DataId, area.Id);
 				Box(svg, area.Box, drawing.CornerRadius, area.Paint.Fill, area.Paint, "stm-er-area");
 				svg.EndElement();
+				Extent(svg, area.Id, ErAnimation.Bounds(area), players);
+				AnimationPlayers.End(svg, played);
+			}
+
+			svg.EndElement();
+		}
+
+		if (drawing.Shadow is { } shadow)
+		{
+			// Under the lines, whose signs stand where the shadow of a card falls.
+			Start(svg, "stm-er-shadows");
+			foreach (var card in drawing.Cards)
+			{
+				checkpoint.Check();
+				var (box, played) = (card.Box, players.Start(svg, card.Id));
+				FlowchartEffects.WriteRectShadow(svg, Round(box.X), Round(box.Y), Round(box.Width), Round(box.Height), drawing.CornerRadius, shadow);
+				svg.BeginEffect(apart: false);
+				Extent(svg, card.Id, ErAnimation.Bounds(card, shadow), players);
+				svg.EndEffect(apart: false);
+				AnimationPlayers.End(svg, played);
 			}
 
 			svg.EndElement();
@@ -54,28 +79,56 @@ internal static class ErEnhancedRenderer
 		foreach (var line in drawing.Lines)
 		{
 			checkpoint.Check();
-			Line(svg, line, drawing);
+			var played = players.Start(svg, line.Id);
+			Line(svg, line, drawing, played);
+			Extent(svg, line.Id, ErAnimation.Bounds(line), players);
+			players.Sheet?.WriteTravels(svg, line.Id);
+			AnimationPlayers.End(svg, played);
+			players.States?.WriteLink(svg, line.Id, ErAnimation.Path(line), LineWidth, line.IsDashed ? Dash : null);
+			players.Messages?.WriteLink(svg, line.Id);
 		}
 
 		svg.EndElement();
+		if (players.States is { } behind)
+		{
+			States(svg, drawing, behind, isBehind: true);
+		}
+
 		Start(svg, "stm-er-tables");
 		foreach (var card in drawing.Cards)
 		{
 			checkpoint.Check();
+			var played = players.Start(svg, card.Id);
 			Card(svg, card, drawing, texts, svgId, checkpoint);
+			if (drawing.Shadow is not null)
+			{
+				Extent(svg, card.Id, ErAnimation.Bounds(card, drawing.Shadow), players);
+			}
+
+			AnimationPlayers.End(svg, played);
 		}
 
 		svg.EndElement();
 		Start(svg, "stm-er-labels");
 		foreach (var area in drawing.Areas)
 		{
+			var played = players.Start(svg, area.Id);
 			if (area.IsCrossed)
 			{
 				Box(svg, new SequenceRect(area.TitleX - 2, area.TitleY - 1, area.TitleWidth + 4, area.TitleHeight + 2), 3, area.Paint.Fill, null, "stm-er-title-box");
 			}
 
 			texts.Write(svg, area.Title, ErTextKind.Group, area.TitleX, area.TitleY + (area.TitleHeight / 2), false, area.Paint.Name);
-			Tags(svg, area.Tags, area.TitleX + ErTagged.Left(area.Title), area.TitleY + ((area.TitleHeight - area.Tags.Height) / 2), drawing, texts);
+			if (area.Tags.Items.Count > 0)
+			{
+				// A paint track of the group reaches each rect of a group in its own.
+				Start(svg, "stm-er-tags");
+				Tags(svg, area.Tags, area.TitleX + ErTagged.Left(area.Title), area.TitleY + ((area.TitleHeight - area.Tags.Height) / 2), drawing, texts);
+				svg.EndElement();
+			}
+
+			Extent(svg, area.Id, ErAnimation.Bounds(area), players);
+			AnimationPlayers.End(svg, played);
 		}
 
 		foreach (var line in drawing.Lines)
@@ -83,15 +136,96 @@ internal static class ErEnhancedRenderer
 			checkpoint.Check();
 			if (line.HasLabel)
 			{
+				var played = players.Start(svg, line.Id);
 				Box(svg, line.LabelBox, 3, line.LabelFill, null, "stm-er-label-box");
 				var left = line.LabelX - (line.LabelWidth / 2);
 				texts.Write(svg, line.Label, ErTextKind.Label, left + (line.Label.Width / 2), line.LabelY, true, drawing.Colors.Text);
 				Tags(svg, line.Tags, left + ErTagged.Left(line.Label), line.LabelY - (line.Tags.Height / 2), drawing, texts);
+				Extent(svg, line.Id, ErAnimation.Bounds(line), players);
+				AnimationPlayers.End(svg, played);
 			}
 		}
 
 		svg.EndElement();
 		drawing.Frame.Write(svg);
+		if (players.States is { } states)
+		{
+			States(svg, drawing, states, isBehind: false);
+		}
+
+		if (players.Messages is { } messages)
+		{
+			Tokens(svg, drawing, messages);
+		}
+	}
+
+	/// <summary>The box that a scale of the element is about, in each of its groups.</summary>
+	private static void Extent(SvgWriter svg, string element, ShapeBounds box, AnimationPlayers players)
+	{
+		if (players.Scales(element))
+		{
+			AnimationStylesheet.WriteExtent(svg, box);
+		}
+	}
+
+	/// <summary>The replicas of the tables behind them, or the marks, badges, counts and meters in front of everything else.</summary>
+	private static void States(SvgWriter svg, ErEnhancedDrawing drawing, StateDrawing states, bool isBehind)
+	{
+		var started = false;
+		foreach (var card in drawing.Cards)
+		{
+			if (!(isBehind ? states.DrawsBehind(card.Id) : states.Draws(card.Id)))
+			{
+				continue;
+			}
+
+			if (!started)
+			{
+				Start(svg, isBehind ? "stm-replicas" : "stm-states");
+				started = true;
+			}
+
+			var (x, y, width, height) = (Round(card.X + (card.Width / 2)), Round(card.Y + (card.Height / 2)), Round(card.Width), Round(card.Height));
+			if (isBehind)
+			{
+				states.WriteBehind(svg, card.Id, x, y, width, height);
+			}
+			else
+			{
+				states.WriteOn(svg, card.Id, x, y, width, height);
+			}
+		}
+
+		if (started)
+		{
+			svg.EndElement();
+		}
+	}
+
+	/// <summary>The tokens of the travels, in front of the states.</summary>
+	private static void Tokens(SvgWriter svg, ErEnhancedDrawing drawing, MessageDrawing messages)
+	{
+		var started = false;
+		foreach (var line in drawing.Lines)
+		{
+			if (!messages.DrawsTokens(line.Id))
+			{
+				continue;
+			}
+
+			if (!started)
+			{
+				Start(svg, "stm-tokens");
+				started = true;
+			}
+
+			messages.WriteTokens(svg, line.Id);
+		}
+
+		if (started)
+		{
+			svg.EndElement();
+		}
 	}
 
 	/// <summary>Writes a line from <paramref name="x1"/> to <paramref name="x2"/> with a cardinality at its second end, for the legend.</summary>
@@ -137,24 +271,24 @@ internal static class ErEnhancedRenderer
 		svg.EndElement();
 	}
 
+	/// <remarks>
+	/// The card itself is the first shape and the one a paint track changes, in both players: its fill shows in the head, and
+	/// what stands on it is in a group of the class <c>label</c>, which <see cref="AnimationStylesheet"/> leaves as it is.
+	/// </remarks>
 	private static void Card(SvgWriter svg, ErCard card, ErEnhancedDrawing drawing, Texts texts, string svgId, Checkpoint checkpoint)
 	{
 		var (paint, box, radius) = (card.Paint, card.Box, drawing.CornerRadius);
 		Start(svg, "stm-er-table");
 		svg.WriteAttribute("data-et", "entity");
 		svg.WriteAttribute(SvgName.DataId, card.Name);
-		if (drawing.Shadow is { } shadow)
-		{
-			FlowchartEffects.WriteRectShadow(svg, Round(box.X), Round(box.Y), Round(box.Width), Round(box.Height), radius, shadow);
-		}
-
-		Box(svg, box, radius, card.Rows.Count > 0 ? paint.Body : paint.Fill, null, "stm-er-card");
+		Box(svg, box, radius, paint.Fill, paint, "stm-er-card");
+		Start(svg, "stm-er-content label");
 		if (card.Rows.Count > 0)
 		{
-			Head(svg, card, radius);
+			Body(svg, card, radius);
 		}
 
-		if (drawing.Sheen is not null)
+		if (drawing.Sheen is { } sheen && Keeps(sheen, card))
 		{
 			FlowchartEffects.WriteRectSheen(svg, Round(box.X), Round(box.Y), Round(box.Width), Round(box.Height), radius, svgId);
 		}
@@ -183,8 +317,15 @@ internal static class ErEnhancedRenderer
 			svg.EndElement();
 		}
 
-		Box(svg, box, radius, "none", paint, "stm-er-outline");
 		svg.EndElement();
+		svg.EndElement();
+	}
+
+	/// <summary>Whether every text of the card can be read with the sheen under it.</summary>
+	private static bool Keeps(LookSheen sheen, ErCard card)
+	{
+		var paint = card.Paint;
+		return sheen.KeepsReadable(paint.Name, paint.Fill) && (card.Rows.Count == 0 || sheen.KeepsReadable(paint.Text, paint.Body));
 	}
 
 	private static void HeadTexts(SvgWriter svg, ErCard card, ErEnhancedDrawing drawing, Texts texts)
@@ -250,23 +391,26 @@ internal static class ErEnhancedRenderer
 		}
 	}
 
-	/// <summary>The part of a card with the table's name, which is round at the top alone.</summary>
-	private static void Head(SvgWriter svg, ErCard card, double radius)
+	/// <summary>The part of a card under its head, which is round at the bottom alone. It leaves the card's outline free.</summary>
+	private static void Body(SvgWriter svg, ErCard card, double radius)
 	{
-		var (left, top, right, bottom) = (Round(card.X), Round(card.Y), Round(card.Right), Round(card.Y + card.HeadHeight));
+		var inset = card.Paint.OutlineWidth / 2;
+		var turn = Math.Max(0, radius - inset);
+		var (left, top, right, bottom) = (Round(card.X + inset), Round(card.Y + card.HeadHeight), Round(card.Right - inset), Round(card.Bottom - inset));
 		svg.StartElement(SvgName.Path);
-		svg.WriteAttribute(SvgName.Class, "stm-er-head");
-		svg.WriteAttribute(SvgName.D, $"M{left},{bottom}L{left},{Round(top + radius)}Q{left},{top},{Round(left + radius)},{top}L{Round(right - radius)},{top}Q{right},{top},{right},{Round(top + radius)}L{right},{bottom}Z");
-		svg.WriteAttribute(SvgName.Fill, card.Paint.Fill);
+		svg.WriteAttribute(SvgName.Class, "stm-er-body");
+		svg.WriteAttribute(SvgName.D, $"M{left},{top}L{right},{top}L{right},{Round(bottom - turn)}Q{right},{bottom},{Round(right - turn)},{bottom}L{Round(left + turn)},{bottom}Q{left},{bottom},{left},{Round(bottom - turn)}Z");
+		svg.WriteAttribute(SvgName.Fill, card.Paint.Body);
 		svg.EndElement();
 		Rule(svg, card, card.HeadHeight, card.Paint.Outline);
 	}
 
 	private static void Rule(SvgWriter svg, ErCard card, double top, string color)
 	{
+		var inset = card.Paint.OutlineWidth / 2;
 		svg.StartElement(SvgName.Path);
 		svg.WriteAttribute(SvgName.Class, "stm-er-rule");
-		svg.WriteAttribute(SvgName.D, $"M{Round(card.X)},{Round(card.Y + top)}L{Round(card.Right)},{Round(card.Y + top)}");
+		svg.WriteAttribute(SvgName.D, $"M{Round(card.X + inset)},{Round(card.Y + top)}L{Round(card.Right - inset)},{Round(card.Y + top)}");
 		svg.WriteAttribute(SvgName.Fill, "none");
 		svg.WriteAttribute(SvgName.Stroke, color);
 		svg.WriteAttribute(SvgName.StrokeWidth, 1);
@@ -289,59 +433,46 @@ internal static class ErEnhancedRenderer
 		Parts(svg, row.Details, card.X + card.DetailsX, middle - (row.Details.Height / 2), paint, texts);
 	}
 
-	private static void Line(SvgWriter svg, ErLine line, ErEnhancedDrawing drawing)
+	/// <param name="played">
+	/// Whether the relationship is in the group of an animation, which paints its line by the line's own attributes.
+	/// </param>
+	private static void Line(SvgWriter svg, ErLine line, ErEnhancedDrawing drawing, bool played)
 	{
 		var color = drawing.Colors.Line;
-		Start(svg, "stm-er-relationship");
+		if (!played)
+		{
+			Start(svg, "stm-er-relationship");
+			Data(svg, line, drawing);
+		}
+
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.Class, "stm-er-line");
+		svg.WriteAttribute(SvgName.D, new ErLinePath(line.Points));
+		LinePaint(svg, color, line.IsDashed ? Dash : null);
+		if (played)
+		{
+			svg.WriteAttribute("data-edge", "true");
+			Data(svg, line, drawing);
+		}
+
+		svg.EndElement();
+		Signs(svg, line.From.Cardinality, line.From.Point, line.From.Side, color, line.From.Behind);
+		Signs(svg, line.To.Cardinality, line.To.Point, line.To.Side, color, line.To.Behind);
+		if (!played)
+		{
+			svg.EndElement();
+		}
+	}
+
+	private static void Data(SvgWriter svg, ErLine line, ErEnhancedDrawing drawing)
+	{
 		svg.WriteAttribute("data-et", "edge");
 		svg.WriteAttribute(SvgName.DataId, line.Id);
 		svg.WriteAttribute("data-from", NameOf(line.From, drawing));
 		svg.WriteAttribute("data-to", NameOf(line.To, drawing));
-		var points = line.Points;
-		var handler = new SvgValueHandler(0, 0, svg);
-		handler.AppendLiteral("M");
-		Append(ref handler, points[0]);
-		for (var i = 1; i < points.Count; i++)
-		{
-			var (here, before) = (points[i], points[i - 1]);
-			if (i < points.Count - 1)
-			{
-				// A turn is round where both of its parts are long enough.
-				var after = points[i + 1];
-				var (reach, leave) = (Distance(before, here), Distance(here, after));
-				var radius = Math.Min(TurnRadius, Math.Min(reach, leave) / 2);
-				handler.AppendLiteral("L");
-				Append(ref handler, Toward(here, before, radius / reach));
-				handler.AppendLiteral("Q");
-				Append(ref handler, here);
-				handler.AppendLiteral(",");
-				Append(ref handler, Toward(here, after, radius / leave));
-			}
-			else
-			{
-				handler.AppendLiteral("L");
-				Append(ref handler, here);
-			}
-		}
-
-		Stroke(svg, ref handler, color, "stm-er-line", line.IsDashed ? Dash : null);
-		Signs(svg, line.From.Cardinality, line.From.Point, line.From.Side, color, line.From.Behind);
-		Signs(svg, line.To.Cardinality, line.To.Point, line.To.Side, color, line.To.Behind);
-		svg.EndElement();
 	}
 
 	private static string NameOf(ErEnd end, ErEnhancedDrawing drawing) => end.Card >= 0 ? drawing.Cards[end.Card].Name : drawing.Areas[end.Area].Id;
-
-	private static void Append(ref SvgValueHandler handler, PathPoint point)
-	{
-		handler.AppendFormatted(Round(point.X));
-		handler.AppendLiteral(",");
-		handler.AppendFormatted(Round(point.Y));
-	}
-
-	private static double Distance(PathPoint a, PathPoint b) => Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
-
-	private static PathPoint Toward(PathPoint from, PathPoint to, double share) => new(from.X + ((to.X - from.X) * share), from.Y + ((to.Y - from.Y) * share));
 
 	/// <summary>
 	/// The signs of a cardinality at the end of a line: a crow's foot on the card for many, a bar for one, and a circle for
@@ -401,6 +532,12 @@ internal static class ErEnhancedRenderer
 		svg.StartElement(SvgName.Path);
 		svg.WriteAttribute(SvgName.Class, @class);
 		svg.WriteAttribute(SvgName.D, d.Text);
+		LinePaint(svg, color, dash);
+		svg.EndElement();
+	}
+
+	private static void LinePaint(SvgWriter svg, string color, string? dash)
+	{
 		svg.WriteAttribute(SvgName.Fill, "none");
 		svg.WriteAttribute(SvgName.Stroke, color);
 		svg.WriteAttribute(SvgName.StrokeWidth, LineWidth);
@@ -408,8 +545,6 @@ internal static class ErEnhancedRenderer
 		{
 			svg.WriteAttribute(SvgName.StrokeDashArray, dash);
 		}
-
-		svg.EndElement();
 	}
 
 	private static string ClassOf(ErTextKind kind) => kind switch

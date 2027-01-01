@@ -21,7 +21,7 @@ internal static class SequenceEnhancedRenderer
 	public const double LoopRadius = 5;
 
 	/// <param name="players">What an animation of the diagram draws, each part of it empty for a diagram that plays none.</param>
-	public static void Render(SequenceEnhancedDrawing drawing, SvgWriter svg, string svgId, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint, SequencePlayers players = default)
+	public static void Render(SequenceEnhancedDrawing drawing, SvgWriter svg, string svgId, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint, AnimationPlayers players = default)
 	{
 		ArgumentNullException.ThrowIfNull(drawing);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -83,14 +83,14 @@ internal static class SequenceEnhancedRenderer
 				Stroke(svg, $"M{Round(line.X)},{Round(line.Top)}L{Round(line.X)},{Round(line.Bottom)}", colors.Lifeline, 1, "stm-seq-lifeline", null);
 			}
 
-			SequencePlayers.EndFade(svg, played);
+			AnimationPlayers.EndFade(svg, played);
 		}
 
 		foreach (var end in drawing.LifeEnds)
 		{
 			var played = players.StartFade(svg, end.Actor);
 			Cross(svg, end.X, end.Y, SequenceEnhancedLayoutStep.LifeEndRadius, colors.Line, "stm-seq-life-end");
-			SequencePlayers.EndFade(svg, played);
+			AnimationPlayers.EndFade(svg, played);
 		}
 
 		svg.EndElement();
@@ -102,7 +102,7 @@ internal static class SequenceEnhancedRenderer
 				checkpoint.Check();
 				var played = players.Start(svg, bar.Element);
 				Box(svg, bar.Box, 2, colors.BarFill, colors.BarOutline, "stm-seq-activation");
-				SequencePlayers.End(svg, played);
+				AnimationPlayers.End(svg, played);
 			}
 
 			svg.EndElement();
@@ -118,7 +118,7 @@ internal static class SequenceEnhancedRenderer
 				Box(svg, box, 2, colors.Wait.Fill, colors.Wait.Outline, "stm-seq-wait");
 				ToneDrawing.WriteHatch(svg, colors.Wait, Round(box.X + 0.5), Round(box.Y + 0.5), Round(box.Width - 1), Round(box.Height - 1), 1.5);
 				texts.Write(svg, wait.Text);
-				SequencePlayers.End(svg, played);
+				AnimationPlayers.End(svg, played);
 			}
 
 			svg.EndElement();
@@ -184,7 +184,7 @@ internal static class SequenceEnhancedRenderer
 				svg.EndElement();
 			}
 
-			SequencePlayers.End(svg, played);
+			AnimationPlayers.End(svg, played);
 		}
 
 		svg.EndElement();
@@ -203,7 +203,7 @@ internal static class SequenceEnhancedRenderer
 				Sheen(svg, drawing, note.Box, svgId);
 				texts.Write(svg, note.Text);
 				svg.EndElement();
-				SequencePlayers.End(svg, played);
+				AnimationPlayers.End(svg, played);
 			}
 
 			svg.EndElement();
@@ -229,7 +229,7 @@ internal static class SequenceEnhancedRenderer
 			}
 
 			players.Sheet?.WriteTravels(svg, id);
-			SequencePlayers.End(svg, played);
+			AnimationPlayers.End(svg, played);
 			if (players.States is { } states)
 			{
 				states.WriteLink(svg, id, SequenceAnimation.Path(message), SequenceAnimation.LineWidth, SequenceRenderer.IsDotted((SequenceArrow)message.Message.Type) ? Dashes : null);
@@ -255,7 +255,7 @@ internal static class SequenceEnhancedRenderer
 					NumberedMark.Write(svg, colors.Tones, number, x, y, fontFamily, measurer);
 				}
 
-				SequencePlayers.End(svg, played);
+				AnimationPlayers.End(svg, played);
 			}
 
 			svg.EndElement();
@@ -722,49 +722,5 @@ internal static class SequenceEnhancedRenderer
 
 			svg.EndElement();
 		}
-	}
-}
-
-/// <summary>What the animation of a diagram draws on it, and the layer and group each part of an element plays in.</summary>
-internal readonly struct SequencePlayers(AnimationStylesheet? sheet, StateDrawing? states, MessageDrawing? messages, IReadOnlySet<string>? scaled, bool recorded)
-{
-	public AnimationStylesheet? Sheet { get; } = sheet;
-
-	public StateDrawing? States { get; } = states;
-
-	public MessageDrawing? Messages { get; } = messages;
-
-	/// <summary>Whether any part needs the animation id of what is drawn.</summary>
-	public bool Plays { get; } = recorded || sheet is not null || states is not null || messages is not null;
-
-	/// <summary>Whether a track scales the element, so its group needs the box that the scale is about.</summary>
-	public bool Scales(string element) => scaled is not null && scaled.Contains(element);
-
-	/// <summary>Starts the layer and the group of an element, and returns whether the element has a group.</summary>
-	public bool Start(SvgWriter svg, string? element)
-	{
-		svg.BeginLayer(element ?? "");
-		return AnimationStylesheet.StartGroup(svg, element is null ? null : Sheet?.ClassOf(element));
-	}
-
-	public static void End(SvgWriter svg, bool started)
-	{
-		AnimationStylesheet.EndGroup(svg, started);
-		svg.EndLayer();
-	}
-
-	/// <summary>Starts a part of a participant that fades with it, and that no paint and no scale of it is about.</summary>
-	public bool StartFade(SvgWriter svg, string actor)
-	{
-		svg.BeginLayer(actor);
-		svg.BeginEffect(apart: true);
-		return AnimationStylesheet.StartGroup(svg, Sheet?.ClassOf(actor, AnimationPart.Fade));
-	}
-
-	public static void EndFade(SvgWriter svg, bool started)
-	{
-		AnimationStylesheet.EndGroup(svg, started);
-		svg.EndEffect(apart: true);
-		svg.EndLayer();
 	}
 }

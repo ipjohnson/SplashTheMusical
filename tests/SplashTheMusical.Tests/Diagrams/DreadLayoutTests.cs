@@ -137,10 +137,13 @@ public class DreadLayoutTests
 	{
 		var engine = new ColumnElkEngine();
 
-		var svg = new Mermaid(elkEngine: engine).RenderSvg(body);
+		// The enhanced layout of an ER diagram takes an ELK engine only when the diagram or the site names one.
+		var look = new RenderOptions { Look = "mermaid" };
 
-		svg.Should().NotBe(Mermaid.Default.RenderSvg(body));
-		svg.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
+		var svg = new Mermaid(elkEngine: engine).RenderSvg(body, look);
+
+		svg.Should().NotBe(Mermaid.Default.RenderSvg(body, look));
+		svg.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dagre", body), look));
 	}
 
 	[VerifyTest]
@@ -149,10 +152,13 @@ public class DreadLayoutTests
 	{
 		var mermaid = new Mermaid(new MermaidOptions { DagreForElk = true });
 
-		var svg = mermaid.RenderSvg(body);
+		// L3 sets the option, and compares the drawings of mermaid.js's layouts.
+		var look = new RenderOptions { Look = "mermaid" };
 
-		svg.Should().Be(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
-		mermaid.RenderSvg(WithLayout("dread", body)).Should().Be(Mermaid.Default.RenderSvg(WithLayout("dread", body)));
+		var svg = mermaid.RenderSvg(body, look);
+
+		svg.Should().Be(Mermaid.Default.RenderSvg(WithLayout("dagre", body), look));
+		mermaid.RenderSvg(WithLayout("dread", body), look).Should().Be(Mermaid.Default.RenderSvg(WithLayout("dread", body), look));
 	}
 
 	// x is narrower than the labels of the edges that enter it, so the engine widens it beyond its drawn box to hold their ports.
@@ -470,7 +476,7 @@ public class DreadLayoutTests
 	// The width of an ER diagram of three entities side by side under the config.
 	private static double ErWidth(string config, MermaidValue? site = null)
 	{
-		var svg = Mermaid.Default.RenderSvg($"---\nconfig: {{{config}}}\n---\nerDiagram\n  A ||--o{{ B : b\n  A ||--o{{ C : c\n  A ||--o{{ D : d", new RenderOptions { SiteConfig = site });
+		var svg = Mermaid.Default.RenderSvg($"---\nconfig: {{{config}}}\n---\nerDiagram\n  A ||--o{{ B : b\n  A ||--o{{ C : c\n  A ||--o{{ D : d", new RenderOptions { Look = "mermaid", SiteConfig = site });
 		var from = svg.IndexOf("viewBox=\"", StringComparison.Ordinal) + 9;
 		return double.Parse(svg[from..svg.IndexOf('"', from)].Split(' ')[2], System.Globalization.CultureInfo.InvariantCulture);
 	}
@@ -478,7 +484,7 @@ public class DreadLayoutTests
 	private static LayoutGraph Recorded(string body)
 	{
 		var recorder = new Recorder();
-		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body), new RenderOptions { Limits = ResourceLimits.Unlimited });
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body), new RenderOptions { Look = "mermaid", Limits = ResourceLimits.Unlimited });
 		return Single(recorder.Graphs);
 	}
 

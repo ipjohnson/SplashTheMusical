@@ -3,9 +3,9 @@
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
-drawing. [The gantt chart](#the-gantt-charts-layout) and [the sequence diagram](#the-sequence-diagrams-layout) have an
-enhanced layout, which draws a source's own statements, its comments and its animations, and which every look but
-`mermaid` draws.
+drawing. [The gantt chart](#the-gantt-charts-layout), [the sequence diagram](#the-sequence-diagrams-layout) and
+[the ER diagram](#the-er-diagrams-layout) have an enhanced layout, which draws a source's own
+statements, its comments and its animations, and which every look but `mermaid` draws.
 The section of each other type's layout says what it draws and whether a look turns it on, and
 [What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share.
@@ -600,8 +600,8 @@ The owner asked on Dec 31, 2026: "why don't we always do this as the default and
 - **`LookOptions.EnhancedTypes`** holds the diagram types that draw in the enhanced layout. It is empty in
   `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
   those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
-  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt` and
-  `sequence` so far.
+  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt`, `sequence`
+  and `er` so far.
 - **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
   well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
   kept.
@@ -792,12 +792,13 @@ a message or a note is not in the blocks and the branch that hold it in the sour
 ### The ER diagram's layout
 
 `ErEnhancedLayoutStep`, `ErPlacement` and `ErEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Er` draw it from the same
-`ErDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `er`. It draws the words of
-[the comments](#er-diagram) and of the frame. The animations are not drawn in it yet. The tables of a
-[SQL file](sql.md) follow the option of `er`.
+`ErDb` as mermaid.js's drawing. It draws the words of [the comments](#er-diagram) and of the frame. The tables of a
+[SQL file](sql.md#the-layout) are drawn in it too, and follow the option of `er`. A diagram whose config has
+`look: handDrawn` keeps mermaid.js's layout in every look, because only that layout draws its strokes.
 
 - **A table is a card.** Its name or its alias stands in a head, and each column has a row with its keys, its name, its type
   and its comment. A part that no column of the table has takes no room. A table without columns is its head alone.
+- **The shadows of a look lie under the relationship lines**, so the sign at a line's end shows in a dark look too.
 - **A key has a sign and its letters**: a key for `PK`, an arrow for `FK` and a diamond for `UK`. The name of a primary key
   column is bold. The legend says the words.
 - **A line ends at the row of a foreign key** where `ErForeignKeys` finds the one column that the relationship is about, and
@@ -840,6 +841,16 @@ The comments add to it, in `ErDetails`, `ErGroup` and `ErEnhancedTexts`:
   `subgraph` is about that `subgraph`, and one above a `class` or a `style` about the first table or `subgraph` it names. One
   about nothing that is drawn, such as a `classDef`, stands under the picture without a number.
 - **A table that two statements give** has the last sentence and the last number of rows, and the marks and the notes of both.
+
+A diagram plays every animation that mermaid.js's layout plays, as [animation.md](animation.md#other-graph-types) says.
+`ErAnimation` gives the places, the colours and the lines:
+
+- **A dot, a drawn line and a stream run along the relationship's own line**, from the first end to the second, and around the
+  loop of a table with itself.
+- **A table plays as its card**, with its rows, its marks and its notes. A mark's ring, a badge and a raise stand on the card.
+- **A label comes with its line**, with the number of its note. A callout of a relationship starts at the edge of its label.
+- **A `subgraph` is its area with its title.** The area of a `@group` is always shown, and no target names it, also when it has
+  the name of a `subgraph`. The notes under the picture are always shown.
 
 A foreign key belongs to a relationship when its column has the key `FK` and its name says the other table:
 
