@@ -743,6 +743,8 @@ public class AnimationSvgsTests
 		  CUSTOMER ||--o{ ORDER : places
 		  ORDER ||--|{ LINE_ITEM : holds
 		  CLERK |o..o{ CLERK : trains
+		""";
+
 	private const string EnhancedXyChart = """
 		%% @target 40: Enough for the winter
 		xychart
