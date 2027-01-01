@@ -50,6 +50,12 @@ const sources = {
 	].join('\n'),
 	mockup: ['mockup', 'body:', '  - div#main.card:', '      text: "Hello"', 'style: |', '  .card > p:hover { color: red; }'].join('\n'),
 	sequence: ['sequenceDiagram', '  participant Alice', '  Alice->>Bob: Hi 42', '  Note right of Bob: thinks'].join('\n'),
+	jsonSchema: [
+		'{',
+		'  "$schema": "https://json-schema.org/draft/2020-12/schema",',
+		'  "properties": { "age": { "type": "integer", "minimum": 18 } }',
+		'}',
+	].join('\n'),
 	unknown: 'notADiagram "quoted" 12 %% comment',
 };
 
@@ -112,6 +118,16 @@ test('a highlighter of the standard tags alone colours each kind by its standard
 	assert.equal(at(doc.indexOf('"In stock?"')), 'tok-string');
 	assert.equal(at(doc.indexOf('%% the order')), 'tok-comment');
 	assert.equal(at(doc.indexOf('4px')), 'tok-number');
+});
+
+test('the keys and the values of a JSON Schema are coloured apart', () => {
+	const doc = sources.jsonSchema;
+	const runs = highlighted(doc, byKind);
+	const at = (text) => runs.find(([start, end]) => doc.slice(start, end) === text)?.[2];
+	assert.equal(at('"$schema"'), 'stm-property');
+	assert.equal(at('"minimum"'), 'stm-property');
+	assert.equal(at('"integer"'), 'stm-string');
+	assert.equal(at('18'), 'stm-number');
 });
 
 test('an edit gives the tree of the new source', () => {

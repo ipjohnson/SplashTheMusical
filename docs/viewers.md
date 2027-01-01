@@ -359,7 +359,7 @@ strings and only static read-only tables.
 | `Keyword` | `keyword` | A word the type gives a meaning, such as `subgraph`, `LR`, a mockup's body key, a tag or a CSS pseudo-class, and a key or a value the `animation:` block gives a meaning, such as `steps` or `walk` |
 | `Id` | `id` | The id of a node, an edge or an element, such as a mockup's `#main` |
 | `ClassName` | `class-name` | The name after `:::`, a `classDef`'s name, or a mockup's `.card` |
-| `Property` | `property` | The name of a style declaration, a shape block's key or a mockup's attribute |
+| `Property` | `property` | The name of a style declaration, a shape block's key, a mockup's attribute or a key of a JSON or YAML document |
 | `Text` | `text` | Text that is not quoted, such as a node's label, an edge's text or a style's value |
 | `String` | `string` | A quoted string, its quotes included |
 | `Number` | `number` | A number, with its unit, such as `4px` |
@@ -380,7 +380,12 @@ What it reads, in order:
   starts with it, in any case where `DiagramDetector` takes any case, so `stateDiagram-v2` and `RAILROAD-BETA` find
   their tables as the detector finds their types.
 - **The body**, as the table's `SourceBody` says. `Lines` reads the table's keywords, operators and punctuation, and
-  strings, numbers, comments and directives. `Flowchart` and `Mockup` are readers of their own.
+  strings, numbers, comments and directives. `Flowchart`, `Mockup` and `Yaml` are readers of their own.
+
+A source may have no type line, as an OpenAPI spec and a JSON Schema have none. When no table takes its first word and
+it starts with a `{`, a `#` comment, the marker `---` after front matter, or a key of one word such as `openapi:`, it is
+read as `Yaml` from there and has no `DiagramType`. The classifier does not check which document it is, so a schema
+whose `$schema` is not typed yet has its colours.
 
 A string runs to its closing quote, on a later line if it closes there, or to the end of its line when no closing
 quote follows it. So a quote that is being typed colours one line, not the rest of the source.
@@ -400,6 +405,11 @@ its `#id` an id and each `.class` a class name. A component's name under `compon
 letter or holds a hyphen, is a selector too. Every other key is a property. A plain value is a number or text, and a
 quoted one a string. A `style` block is CSS: in a selector, a tag and a pseudo-class are keywords, a combinator an
 operator, and an attribute's name a property. Inside a rule, each declaration is read as a flowchart's are.
+
+**A JSON or YAML document**, after the keyword line `jsonschema`, `json` or `yaml` or with no type line, has one reader,
+because JSON is YAML's flow collection. Every key is a property, a quoted value a string, and a plain one a number or
+text, so `true` and `null` are text. A `#` comment is a comment, and `%%` is none, because the documents' readers take
+none. `toml` has no table.
 
 **Block and agentflow** diagrams are read as a flowchart is, because their lexers take a flowchart's links, shapes,
 `:::`, `@{ }` and style statements. Their tables give their own keywords, such as `columns`, `space`, `flow` and

@@ -35,16 +35,23 @@ namespace SplashTheMusical.Schemas;
 /// the constraints of a schema, each type of a list, boolean schemas, tuples, <c>patternProperties</c>,
 /// <c>unevaluatedProperties</c>, <c>propertyNames</c>, <c>contains</c>, <c>if</c> with its <c>then</c> and <c>else</c>,
 /// <c>not</c>, <c>dependentRequired</c> and <c>dependentSchemas</c>, required fields the schema does not describe, and
-/// a <c>$ref</c> out of the document. docs/json-schema.md gives each one's drawing.
+/// a <c>$ref</c> out of the document. docs/json-schema.md gives each one's drawing. A row that opens nothing and has no
+/// room in <paramref name="frame"/> for its constraints opens a level that shows them whole. The frame is
+/// <see cref="LevelFrame.Default"/> when none is given.
 /// </para>
 /// </remarks>
-internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNames names, IReadOnlyList<SchemaFilter> filters, bool jsonSchema = false)
+internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNames names, IReadOnlyList<SchemaFilter> filters, bool jsonSchema = false, LevelFrame? frame = null)
 {
 	public const string Discriminator = "discriminator";
+
+	/// <summary>The name of the row of a schema that describes one value and no fields.</summary>
+	private const string Value = "value";
 
 	private static readonly string[] Combiners = BuildCombiners();
 
 	private static readonly string[] Words = BuildWords();
+
+	private readonly LevelFrame _frame = frame ?? LevelFrame.Default;
 
 	private static string[] BuildCombiners() => ["allOf", "oneOf", "anyOf"];
 
@@ -73,12 +80,12 @@ internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNa
 		var discriminator = SchemaValues.Text(SchemaValues.Get(parts.Discriminator, "propertyName"));
 		foreach (var item in parts.Items)
 		{
-			rows.Add(FieldRow(title, item.Name, item.Schema, false, false));
+			rows.Add(FieldRow(title, item.Name, item.Schema, false, false, whole: true));
 		}
 
 		foreach (var field in parts.Fields)
 		{
-			var row = FieldRow(title, field.Name, field.Schema, parts.Required.Contains(field.Name), field.Name == discriminator, NeedsOf(parts, field.Name));
+			var row = FieldRow(title, field.Name, field.Schema, parts.Required.Contains(field.Name), field.Name == discriminator, parts.Needs.GetValueOrDefault(field.Name));
 			rows.Add(row);
 			fields.Add(row);
 		}
@@ -92,7 +99,7 @@ internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNa
 
 		if (jsonSchema)
 		{
-			AddUndescribed(parts, rows, fields);
+			AddUndescribed(title, parts, rows, fields);
 			rows.AddRange(parts.Conditions);
 			AddValue(schema, resolved, parts, rows);
 		}
@@ -261,8 +268,7 @@ internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNa
 		}
 
 		AddExternal(badges, member);
-
-		return new LevelRow
+		LevelRow Row(Func<Level>? child) => new()
 		{
 			Name = word,
 			Key = key,
@@ -272,8 +278,12 @@ internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNa
 			Preview = named is null ? MemberPreview(references.Deref(member)) : null,
 			Flags = jsonSchema && IsNullIn(SchemaValues.Get(member, "type")) ? LevelRowFlags.Nullable : LevelRowFlags.None,
 			Reference = named,
-			Child = named is null && IsStructured(member) ? () => Inline(jsonSchema ? $"{title}.{key}" : type ?? word, key, member) : null,
+			Child = child,
 		};
+
+		Level Open() => Inline(jsonSchema ? $"{title}.{key}" : type ?? word, key, member);
+		var row = Row(named is null && IsStructured(member) ? Open : null);
+		return IsCut(row, null, member) ? Row(Open) : row;
 	}
 
 	/// <summary>The values of a discriminator's mapping that select <paramref name="named"/>, or its name when the mapping names it nowhere.</summary>
@@ -294,7 +304,8 @@ internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNa
 		return values.Count > 0 ? string.Join(", ", values) : named;
 	}
 
-	private LevelRow FieldRow(string title, string name, MermaidValue property, bool required, bool discriminator, string? needs = null)
+	/// <param name="whole">Whether a long pattern is whole where the row has room for it, as on the level a reader opened to see it.</param>
+	private LevelRow FieldRow(string title, string name, MermaidValue property, bool required, bool discriminator, List<string>? needs = null, bool whole = false)
 	{
 		var core = Core(property, out var nullable);
 		var named = SchemaOf(core);
@@ -324,17 +335,28 @@ internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNa
 
 		AddExternal(badges, core);
 		var preview = Description(property) ?? (named is null ? Description(resolved) : null);
-		return new LevelRow
+		LevelRow Row(Func<Level>? child, bool uncut) => new()
 		{
 			Name = name,
 			Chips = Values(resolved),
 			Badges = badges,
 			Type = type,
-			Preview = jsonSchema ? Join(needs, SchemaKeywords.Constraints(property) ?? (named is null ? SchemaKeywords.Constraints(resolved) : null), preview) : preview,
+			Preview = jsonSchema ? Join(NeedsText(needs), Bounds(property, uncut), preview) : preview,
 			Flags = flags,
 			Reference = named,
-			Child = named is null && IsStructured(core) ? () => Inline($"{title}.{name}", name, core) : null,
+			Child = child,
 		};
+
+		Func<Level>? child = named is null && IsStructured(core) ? () => Inline($"{title}.{name}", name, core) : null;
+		if (whole && jsonSchema && child is null && Row(null, true) is var uncut && !IsCut(uncut, needs, property, whole: true))
+		{
+			return uncut;
+		}
+
+		var row = Row(child, false);
+		return IsCut(row, needs, property)
+			? Row(() => Level($"{title}.{name}", name, SchemaKeywords.Constraints(property) is null ? core : property, NeedsRows(needs)), false)
+			: row;
 	}
 
 	private static LevelRowFlags Flags(MermaidValue? schema)
@@ -400,7 +422,8 @@ internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNa
 				}
 			}
 
-			if (next is null)
+			// A pattern beside a $ref is shown in a level of the two.
+			if (next is null || (jsonSchema && SchemaReferences.RefOf(next) is not null && SchemaKeywords.CutsPattern(schema)))
 			{
 				return schema;
 			}
@@ -492,7 +515,7 @@ internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNa
 			type = $"{type} <{format}>";
 		}
 
-		rows.Add(new LevelRow { Name = "value", Type = type, Preview = jsonSchema ? SchemaKeywords.Constraints(schema) : null });
+		rows.Add(new LevelRow { Name = Value, Type = type });
 		return rows;
 	}
 

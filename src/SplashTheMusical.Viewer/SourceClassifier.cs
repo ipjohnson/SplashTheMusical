@@ -8,7 +8,9 @@ namespace SplashTheMusical.Viewer;
 /// <remarks>
 /// It reads the front matter between <c>---</c> lines, the directives and comments before the type line, and the
 /// type line's keyword. That keyword chooses the table of the diagram type in <c>SourceTables</c>, which says how
-/// the body is read. A type without a table gets the comments, directives, strings and numbers of its body.
+/// the body is read. A type without a table gets the comments, directives, strings and numbers of its body. A source
+/// with no type line that starts as a JSON object or a YAML mapping does, such as an OpenAPI spec or a JSON Schema, is
+/// read as YAML.
 /// </remarks>
 public static class SourceClassifier
 {
@@ -43,8 +45,14 @@ public static class SourceClassifier
 			typeEnd++;
 		}
 
-		scan.Add(SourceKind.DiagramType, at, typeEnd);
 		var table = SourceTables.For(source, at, typeEnd - at);
+		if (table == SourceTables.Fallback && scan.StartsDocument(at))
+		{
+			scan.Document(at);
+			return scan.Spans;
+		}
+
+		scan.Add(SourceKind.DiagramType, at, typeEnd);
 		switch (table.Body)
 		{
 			case SourceBody.Flowchart:
@@ -52,6 +60,9 @@ public static class SourceClassifier
 				break;
 			case SourceBody.Mockup:
 				scan.Mockup(typeEnd);
+				break;
+			case SourceBody.Yaml:
+				scan.Data(typeEnd);
 				break;
 			default:
 				scan.Lines(typeEnd, source.Length, table);
