@@ -39,6 +39,7 @@ internal ref struct ErParser
 	private readonly ErDocument _document;
 	private ResourceGuard _guard;
 	private SourceCursor _cursor;
+	private AnnotationReader _annotations;
 	private int _at;
 	private int _depth;
 	private string? _expected;
@@ -48,13 +49,14 @@ internal ref struct ErParser
 	private PooledList<ErStatement> _statements;
 	private PooledChars _scratch;
 
-	private ErParser(ReadOnlySpan<char> text, ReadOnlySpan<ErToken> tokens, DiagramParseContext context, ErDocument document)
+	private ErParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<ErToken> tokens, DiagramParseContext context, ErDocument document)
 	{
 		_text = text;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
+		_annotations = new AnnotationReader(source, text, context, ErAnnotations.Words);
 	}
 
 	public static ErDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -67,7 +69,7 @@ internal ref struct ErParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			ErLexer.Lex(text.AsSpan(), ref tokens);
 			var document = new ErDocument();
-			var parser = new ErParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new ErParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseStart())
@@ -75,6 +77,9 @@ internal ref struct ErParser
 					parser.Report(source, context);
 					return null;
 				}
+
+				parser._annotations.Finish(document);
+				ErAnnotations.Check(document, context);
 			}
 			finally
 			{
@@ -95,6 +100,7 @@ internal ref struct ErParser
 		_ids.Dispose();
 		_statements.Dispose();
 		_scratch.Dispose();
+		_annotations.Dispose();
 	}
 
 	private readonly ErToken Current => _tokens[Math.Min(_at, _tokens.Length - 1)];
@@ -115,6 +121,7 @@ internal ref struct ErParser
 			return Fail("'ER_DIAGRAM'");
 		}
 
+		_annotations.ReadPreamble();
 		_ = Take();
 		if (!ParseDocument(false, _document.Statements))
 		{
@@ -142,6 +149,11 @@ internal ref struct ErParser
 					continue;
 				case Kind.Eof when !inSubgraph:
 				case Kind.EndKeyword when inSubgraph:
+					if (inSubgraph)
+					{
+						_annotations.End(Current.Start);
+					}
+
 					statements.AddRange(_statements.AsSpan()[frame..]);
 					_statements.Truncate(frame);
 					return true;
@@ -168,6 +180,7 @@ internal ref struct ErParser
 			case Kind.EntityName or Kind.UnicodeText or Kind.Num or Kind.DecimalNum or Kind.EntityOne:
 				return ParseEntity();
 			case Kind.AccTitle:
+				_ = _annotations.Above(token.Start, AnnotationWords.Setting);
 				_ = Take();
 				if (Peek != Kind.AccTitleValue)
 				{
@@ -177,6 +190,7 @@ internal ref struct ErParser
 				_document.AccessibilityTitle = Plain(StateLexer.Trim(Take().Text(_text)));
 				return true;
 			case Kind.AccDescr:
+				_ = _annotations.Above(token.Start, AnnotationWords.Setting);
 				_ = Take();
 				if (Peek != Kind.AccDescrValue)
 				{
@@ -186,6 +200,7 @@ internal ref struct ErParser
 				_document.AccessibilityDescription = Plain(StateLexer.Trim(Take().Text(_text)));
 				return true;
 			case Kind.AccDescrMultilineValue:
+				_ = _annotations.Above(token.Start, AnnotationWords.Setting);
 				_document.AccessibilityDescription = Plain(StateLexer.Trim(Take().Text(_text)));
 				return true;
 			case Kind.Direction:
@@ -196,7 +211,10 @@ internal ref struct ErParser
 					1 => "BT",
 					2 => "RL",
 					_ => "LR",
-				}));
+				})
+				{
+					Annotations = _annotations.Above(token.Start, _depth == 0 ? AnnotationWords.Setting : ErAnnotations.Direction),
+				});
 				return true;
 			case Kind.ClassDef or Kind.Style:
 				{
@@ -219,7 +237,9 @@ internal ref struct ErParser
 					}
 
 					_ = Take();
-					_statements.Add(token.Kind == Kind.ClassDef ? new ErClassDefinition(ids, styles) : new ErStyle(ids, styles));
+					ErStatement statement = token.Kind == Kind.ClassDef ? new ErClassDefinition(ids, styles) : new ErStyle(ids, styles);
+					statement.Annotations = _annotations.Above(token.Start, ErAnnotations.Styling);
+					_statements.Add(statement);
 					return true;
 				}
 
@@ -238,7 +258,7 @@ internal ref struct ErParser
 						return false;
 					}
 
-					_statements.Add(new ErClassAssignment(ids, classes));
+					_statements.Add(new ErClassAssignment(ids, classes) { Annotations = _annotations.Above(token.Start, ErAnnotations.Styling) });
 					return true;
 				}
 
@@ -252,6 +272,7 @@ internal ref struct ErParser
 	/// <summary>The statements that start with an <c>entityName</c>: an entity, or a relationship.</summary>
 	private bool ParseEntity()
 	{
+		var start = Current.Start;
 		var name = Name(Take());
 		List<string>? classes = null;
 		if (Peek == Kind.Sqs)
@@ -279,6 +300,7 @@ internal ref struct ErParser
 				}
 			}
 
+			aliased.Annotations = _annotations.Above(start, ErAnnotations.Table);
 			_statements.Add(aliased);
 			return Peek != Kind.BlockStart || ParseAttributes(aliased);
 		}
@@ -294,16 +316,16 @@ internal ref struct ErParser
 
 		if (Peek == Kind.Cardinality)
 		{
-			return ParseRelationship(name, classes);
+			return ParseRelationship(start, name, classes);
 		}
 
-		var entity = new ErEntity(name) { Classes = classes };
+		var entity = new ErEntity(name) { Classes = classes, Annotations = _annotations.Above(start, ErAnnotations.Table) };
 		_statements.Add(entity);
 		return Peek != Kind.BlockStart || ParseAttributes(entity);
 	}
 
-	/// <summary><c>relSpec entityName (STYLE_SEPARATOR idList)? COLON role</c>, after the first entity.</summary>
-	private bool ParseRelationship(string entityA, List<string>? classesA)
+	/// <summary><c>relSpec entityName (STYLE_SEPARATOR idList)? COLON role</c>, after the first entity, which is at <paramref name="start"/>.</summary>
+	private bool ParseRelationship(int start, string entityA, List<string>? classesA)
 	{
 		var cardinalityA = (ErCardinality)Take().Value;
 		if (Peek != Kind.Identification)
@@ -362,6 +384,7 @@ internal ref struct ErParser
 			Identifying = identifying,
 			ClassesA = classesA,
 			ClassesB = classesB,
+			Annotations = _annotations.Above(start, ErAnnotations.Relationship),
 		});
 		return true;
 	}
@@ -378,6 +401,7 @@ internal ref struct ErParser
 				return Fail(attributes.Count == 0 ? "'ATTRIBUTE_WORD', 'BLOCK_STOP'" : "'ATTRIBUTE_WORD'");
 			}
 
+			var start = Current.Start;
 			var type = Take().Text(_text);
 			var optional = Peek == Kind.Char && _text[Current.Start] == '?';
 			if (optional)
@@ -391,7 +415,10 @@ internal ref struct ErParser
 			}
 
 			var name = Take().Text(_text);
-			var attribute = new ErAttribute(optional ? Plain(type, "?") : Plain(type), Plain(name));
+			var attribute = new ErAttribute(optional ? Plain(type, "?") : Plain(type), Plain(name))
+			{
+				Annotations = _annotations.Above(start, ErAnnotations.Column),
+			};
 			if (Peek == Kind.AttributeKey)
 			{
 				attribute.Keys.Add(Id(Take().Text(_text)));
@@ -416,6 +443,7 @@ internal ref struct ErParser
 			_guard.Statement(_cursor);
 		}
 
+		_annotations.End(Current.Start);
 		_ = Take();
 		entity.Attributes = attributes;
 		return true;
@@ -423,6 +451,7 @@ internal ref struct ErParser
 
 	private bool ParseSubgraph()
 	{
+		var start = Current.Start;
 		_ = Take();
 		if (!Current.IsEntityName)
 		{
@@ -468,6 +497,7 @@ internal ref struct ErParser
 		}
 
 		_ = Take();
+		subgraph.Annotations = _annotations.Above(start, ErAnnotations.Subgraph);
 		_statements.Add(subgraph);
 		_depth++;
 		_guard.Depth(_depth, _cursor);

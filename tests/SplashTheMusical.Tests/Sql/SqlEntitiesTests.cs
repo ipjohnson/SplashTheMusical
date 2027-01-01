@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using CsCheck;
 using SplashTheMusical.Diagrams.Er;
+using SplashTheMusical.Diagrams.Sql;
 
 namespace SplashTheMusical.Tests.Sql;
 
@@ -48,6 +49,22 @@ public class SqlEntitiesTests
 			"CREATE TABLE place (id int PRIMARY KEY, part_of int REFERENCES place);\nCREATE TABLE trip (start int NOT NULL REFERENCES place, finish int REFERENCES Place);");
 
 		SqlCorpus.Lines(document).Should().Equal(["place |o..o{ place : part_of", "place ||..o{ trip : start", "place |o..o{ trip : finish"]);
+	}
+
+	/// <summary>The type draws through the ER module, whose own sources take annotations.</summary>
+	[VerifyTest]
+	public void AnAnnotationInAFileIsAPlainComment()
+	{
+		const string File = "sql\n-- %% @about One purchase\n/*\n%% @rows many\n*/\nCREATE TABLE a (\n/* %% @mark */\nid int PRIMARY KEY);\n";
+
+		SqlCorpus.Stm.TryParse(File, out var document, out var diagnostics).Should().BeTrue();
+
+		diagnostics.Should().BeEmpty();
+		document!.DiagramAnnotations.Should().BeEmpty();
+		var entity = (ErEntity)((SqlDocument)document).Entities.Statements[0];
+		entity.Annotations.Should().BeEmpty();
+		entity.Attributes![0].Annotations.Should().BeEmpty();
+		SqlCorpus.Stm.Write(document).Should().Be(File);
 	}
 
 	[VerifyTest]

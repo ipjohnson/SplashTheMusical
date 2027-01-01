@@ -2021,6 +2021,7 @@ public sealed class CynefinTransition
 namespace SplashTheMusical.Diagrams.Er
 public sealed class ErAttribute
   public ErAttribute(string type, string name)
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public List<string> Keys { get; init; }
   public string Name { get; }
   public string Type { get; }
@@ -2087,6 +2088,7 @@ public sealed class ErRelationship : ErStatement
   public string Role { get; }
 public abstract class ErStatement
   protected ErStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 public sealed class ErStyle : ErStatement
   public ErStyle(List<string> ids, List<string> styles)
   public List<string> Ids { get; }
