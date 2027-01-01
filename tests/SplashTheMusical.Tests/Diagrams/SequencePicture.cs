@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
@@ -39,7 +40,17 @@ public sealed class SequencePicture
 					break;
 				case "path" when type == "stm-seq-line":
 					var points = Points(element);
-					Lines.Add(new Line((string)element.Parent!.Attribute("data-from")!, (string)element.Parent!.Attribute("data-to")!, points, element.Attribute("stroke-dasharray") is not null));
+					var words = element.Parent!.Elements().FirstOrDefault(e => (string?)e.Attribute("class") == "stm-seq-text");
+					Lines.Add(new Line((string)element.Parent!.Attribute("data-from")!, (string)element.Parent!.Attribute("data-to")!, points, element.Attribute("stroke-dasharray") is not null)
+					{
+						Text = words is null ? null : ReadText(words, "stm-seq-text"),
+					});
+					break;
+				case "path" when type is "stm-seq-tab" or "stm-seq-divider":
+					(type == "stm-seq-tab" ? Tabs : Dividers).Add(Bounds(element, type) with { Id = (string)element.Parent!.Attribute("data-id")! });
+					break;
+				case "path" when type == "stm-seq-branch":
+					Tints.Add(Bounds(element, type));
 					break;
 				case "path" when type == "stm-seq-head":
 					Heads.Add(Bounds(element, type));
@@ -77,6 +88,21 @@ public sealed class SequencePicture
 	/// <summary>The areas of the groups.</summary>
 	public List<Box> Groups { get; } = [];
 
+	/// <summary>The blocks such as <c>loop</c>, in the source's order. <see cref="Box.Id"/> is the db id with an <c>i</c>.</summary>
+	public List<Box> Frames { get; } = [];
+
+	/// <summary>The areas of the <c>rect</c> blocks, in the source's order.</summary>
+	public List<Box> Areas { get; } = [];
+
+	/// <summary>The tabs of the blocks and their branches, with the id of the block.</summary>
+	public List<Box> Tabs { get; } = [];
+
+	/// <summary>The lines over the second branch of a block and each later one.</summary>
+	public List<Box> Dividers { get; } = [];
+
+	/// <summary>The tints of every second branch.</summary>
+	public List<Box> Tints { get; } = [];
+
 	/// <summary>The pills around the numbers.</summary>
 	public List<Box> Pills { get; } = [];
 
@@ -107,12 +133,13 @@ public sealed class SequencePicture
 
 	/// <summary>
 	/// One line for each text that is over another text, over a card, a note or an activation that is not its own, or on a
-	/// line, and for each part past the canvas. A lifeline behind a note counts as no line under the note's text.
+	/// line, and for each part past the canvas. A lifeline behind a note or a tab counts as no line under its text. The sides
+	/// of the blocks count as lines, and two blocks that touch have a line too.
 	/// </summary>
 	public List<string> Problems()
 	{
 		var problems = new List<string>();
-		foreach (var box in Texts.Concat(Cards).Concat(Notes).Concat(Activations).Concat(Groups).Concat(Pills).Concat(Lifelines).Concat(LifeEnds).Concat(Heads).Concat(Lines.Select(l => l.Box)))
+		foreach (var box in Texts.Concat(Cards).Concat(Notes).Concat(Activations).Concat(Groups).Concat(Frames).Concat(Areas).Concat(Tabs).Concat(Dividers).Concat(Pills).Concat(Lifelines).Concat(LifeEnds).Concat(Heads).Concat(Lines.Select(l => l.Box)))
 		{
 			if (box.Left < -Slack || box.Top < -Slack || box.Right > Width + Slack || box.Bottom > Height + Slack)
 			{
@@ -128,6 +155,7 @@ public sealed class SequencePicture
 				"stm-seq-name" or "stm-seq-kind" or "stm-seq-links" => Cards,
 				"stm-seq-note-text" => Notes,
 				"stm-seq-number" => Pills,
+				"stm-seq-block-word" or "stm-seq-block-title" => Tabs,
 				_ => [],
 			};
 			if (text.Name.StartsWith("stm-seq-", StringComparison.Ordinal) && text.Name is not ("stm-seq-text" or "stm-seq-group-title") && !own.Any(b => b.Holds(text)))
@@ -135,7 +163,7 @@ public sealed class SequencePicture
 				problems.Add($"{text} is past its box");
 			}
 
-			foreach (var other in Texts.Skip(i + 1).Concat(Cards.Concat(Notes).Concat(Pills).Where(b => !own.Contains(b) || !b.Holds(text))).Concat(Activations.Where(_ => own != Notes)).Concat(LifeEnds).Concat(Heads).Concat(Circles).Concat(Signs))
+			foreach (var other in Texts.Skip(i + 1).Concat(Cards.Concat(Notes).Concat(Pills).Concat(Tabs).Where(b => !own.Contains(b) || !b.Holds(text))).Concat(Activations.Where(_ => own != Notes && own != Tabs)).Concat(LifeEnds).Concat(Heads).Concat(Circles).Concat(Signs))
 			{
 				if (text.Covers(other))
 				{
@@ -143,7 +171,7 @@ public sealed class SequencePicture
 				}
 			}
 
-			foreach (var line in Lines.SelectMany(l => l.Parts).Concat(own == Notes || own == Cards ? [] : Lifelines))
+			foreach (var line in Lines.SelectMany(l => l.Parts).Concat(own == Notes || own == Cards || own == Tabs ? [] : Lifelines).Concat(own == Tabs ? [] : Sides()))
 			{
 				if (text.Covers(line))
 				{
@@ -152,14 +180,118 @@ public sealed class SequencePicture
 			}
 		}
 
-		foreach (var (box, others) in Cards.Select(c => (c, Cards.Concat(Notes))).Concat(Notes.Select(n => (n, Notes.AsEnumerable()))))
+		foreach (var (box, others) in Cards.Select(c => (c, Cards.Concat(Notes))).Concat(Notes.Select(n => (n, Notes.AsEnumerable()))).Concat(Tabs.Select(t => (t, Tabs.Concat(Cards).Concat(Notes).Concat(Heads).Concat(LifeEnds)))))
 		{
 			problems.AddRange(others.Where(o => o != box && o.Meets(box)).Select(o => $"{box} is over {o}"));
 			problems.AddRange(Lines.Where(l => l.Parts.Any(box.Meets)).Select(l => $"{box} is crossed by the line of {l}"));
 		}
 
+		foreach (var side in Sides())
+		{
+			problems.AddRange(Cards.Concat(Notes).Concat(Heads).Concat(LifeEnds).Where(b => b.Meets(side)).Select(b => $"{b} is crossed by {side}"));
+			problems.AddRange(Lines.Where(l => l.Parts.Any(p => p.Touches(side))).Select(l => $"{side} crosses the line of {l}"));
+		}
+
+		var blocks = Frames.Concat(Areas).ToList();
+		for (var i = 0; i < blocks.Count; i++)
+		{
+			foreach (var other in blocks.Skip(i + 1))
+			{
+				if (!blocks[i].IsApart(other))
+				{
+					problems.Add($"{blocks[i]} touches {other}");
+				}
+			}
+		}
+
 		return problems;
 	}
+
+	/// <summary>
+	/// One line for each message and note that is not between the sides of every block that holds it in the source, under the
+	/// tab of its branch and over the next one, and for each that is in a block that does not hold it.
+	/// </summary>
+	internal List<string> BlockProblems(SequenceDb db)
+	{
+		var problems = new List<string>();
+		if (Cards.Count == 0)
+		{
+			// A block without a participant has nothing to be around.
+			(Frames.Count + Areas.Count).Should().Be(0);
+			return problems;
+		}
+
+		var (frames, areas, lines, notes) = (new Queue<Box>(Frames), new Queue<Box>(Areas), new Queue<Line>(Lines), new Queue<Box>(Notes));
+		var open = new List<(Box Box, int Branch)>();
+		foreach (var message in db.Messages)
+		{
+			switch (message.Type)
+			{
+				case SequenceLineType.RectStart:
+					open.Add((areas.Dequeue(), 0));
+					continue;
+				case SequenceLineType.LoopStart or SequenceLineType.AltStart or SequenceLineType.OptStart or SequenceLineType.ParStart
+					or SequenceLineType.ParOverStart or SequenceLineType.CriticalStart or SequenceLineType.BreakStart:
+					open.Add((frames.Dequeue(), 0));
+					open[^1].Box.Id.Should().Be($"i{message.Id}");
+					continue;
+				case SequenceLineType.AltElse or SequenceLineType.ParAnd or SequenceLineType.CriticalOption:
+					open[^1] = (open[^1].Box, open[^1].Branch + 1);
+					continue;
+				case SequenceLineType.LoopEnd or SequenceLineType.AltEnd or SequenceLineType.OptEnd or SequenceLineType.ParEnd
+					or SequenceLineType.CriticalEnd or SequenceLineType.BreakEnd or SequenceLineType.RectEnd:
+					open.RemoveAt(open.Count - 1);
+					continue;
+			}
+
+			if (message.To is null)
+			{
+				continue;
+			}
+
+			var parts = new List<Box>();
+			if (message.Type == SequenceLineType.Note)
+			{
+				parts.Add(notes.Dequeue());
+			}
+			else
+			{
+				var line = lines.Dequeue();
+				parts.Add(line.Box);
+				if (line.Text is { } text)
+				{
+					parts.Add(text);
+				}
+			}
+
+			foreach (var part in parts)
+			{
+				foreach (var (box, branch) in open)
+				{
+					var tabs = Tabs.Where(t => t.Id == box.Id && t.Id.Length > 0).ToList();
+					var (top, bottom) = tabs.Count == 0 ? (box.Top, box.Bottom) : (tabs[branch].Bottom, branch + 1 < tabs.Count ? tabs[branch + 1].Top : box.Bottom);
+					if (!(box with { Top = top, Bottom = bottom }).Holds(part))
+					{
+						problems.Add($"{part} is not in branch {branch} of {box}");
+					}
+				}
+
+				problems.AddRange(Frames.Concat(Areas).Where(b => !open.Exists(o => o.Box == b) && b.Touches(part)).Select(b => $"{part} is in {b}"));
+			}
+		}
+
+		(frames.Count + areas.Count).Should().Be(0);
+		return problems;
+	}
+
+	/// <summary>The sides of every block and the lines between the branches, each as a box without a width or a height.</summary>
+	private IEnumerable<Box> Sides() => Frames.Concat(Areas).SelectMany(f => new[]
+	{
+		f with { Name = "the left of " + f.Name, Right = f.Left },
+		f with { Name = "the right of " + f.Name, Left = f.Right },
+		f with { Name = "the top of " + f.Name, Bottom = f.Top },
+		f with { Name = "the bottom of " + f.Name, Top = f.Bottom },
+	}).Concat(Dividers);
 
 	private List<Box> Boxes(string type) => type switch
 	{
@@ -168,6 +300,8 @@ public sealed class SequencePicture
 		"stm-seq-activation" => Activations,
 		"stm-seq-group" => Groups,
 		"stm-seq-pill" => Pills,
+		"stm-seq-frame" => Frames,
+		"stm-seq-rect" => Areas,
 		_ => throw new InvalidOperationException($"No test knows the box {type}."),
 	};
 
@@ -228,6 +362,17 @@ public sealed class SequencePicture
 
 		public bool Holds(Box other) => other.Left >= Left - Slack && other.Right <= Right + Slack && other.Top >= Top - Slack && other.Bottom <= Bottom + Slack;
 
+		/// <summary>Whether the two share a point, also when both are lines.</summary>
+		public bool Touches(Box other) => Left <= other.Right && other.Left <= Right && Top <= other.Bottom && other.Top <= Bottom;
+
+		/// <summary>Whether the two blocks stand beside each other, or one in the other, with room between their sides.</summary>
+		public bool IsApart(Box other)
+		{
+			const double Room = 5;
+			bool In(Box inner, Box outer) => inner.Left - outer.Left >= Room && outer.Right - inner.Right >= Room && inner.Top - outer.Top >= Room && outer.Bottom - inner.Bottom >= Room;
+			return In(this, other) || In(other, this) || !(this with { Left = Left - Room, Top = Top - Room, Right = Right + Room, Bottom = Bottom + Room }).Touches(other);
+		}
+
 		public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{Name} {Id} at {Left:0.#},{Top:0.#} to {Right:0.#},{Bottom:0.#}");
 	}
 
@@ -249,6 +394,8 @@ public sealed class SequencePicture
 	public sealed record Line(string From, string To, IReadOnlyList<(double X, double Y)> Points, bool Dashed)
 	{
 		public double Y => Points[0].Y;
+
+		public TextBox? Text { get; init; }
 
 		public Box Box => new("the line", $"{From} to {To}", Points.Min(p => p.X), Points.Min(p => p.Y), Points.Max(p => p.X), Points.Max(p => p.Y));
 
