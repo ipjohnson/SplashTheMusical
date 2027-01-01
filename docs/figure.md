@@ -7,9 +7,9 @@ ipjohnson/SplashTheMusical#1122 tracks it.
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it), in
 `src/SplashTheMusical/Diagrams/Figure`, and `FigureBuilder` there builds one in code. It draws none yet, so a render
 fails and says so. `stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
-`src/SplashTheMusical.Commands`. The skill `splashthemusical-figure` says when to write a figure and how.
-[corpus/figure](../corpus/figure/README.md) holds the figures that tests read. The other arrangements and
-`stm figure --from-flowchart` are not built.
+`src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The skill
+`splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds the
+figures that tests read. The other arrangements are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -816,17 +816,53 @@ Whether an agent then writes a figure is measured, not assumed. [The trial](#the
 ## From a flowchart
 
 An agent writes a Mermaid flowchart by habit. `stm figure --from-flowchart flow.mmd` converts one into a figure it
-can finish, as `stm mockup --from-html` converts a prototype.
+can finish, as `stm mockup --from-html` converts a prototype. `FigureFromFlowchart` in
+`src/SplashTheMusical/Diagrams/Figure` does it. The figure goes to stdout, and it always parses.
 
-- The longest chain of the graph becomes `path:`, and an edge's text becomes the `>` line of its hop.
-- A label of a name, a colon and a sentence becomes a block's name and its sentence.
-- A `classDef` class becomes a `role` with the tone `plain`, because its colour says nothing a tone can be read from. A
-  class named `fail` or `error`, or one of the looks' `idle`, `active`, `done` and `blocked`, gets the tone that fits
-  its name.
+**A node becomes a block:**
+
+- A label of a name, a colon and a sentence becomes a block's name and its sentence. So does a label whose first line
+  is the name and whose other lines are three words or more. One word after a colon, as in `Step 1: Build`, stays in the
+  name.
+- Two nodes with one label get two names, `Deploy` and `Deploy 2`, and a warning.
+- A node that no edge leaves gets the role `end`. One that a failure leads to gets it only beside a role, because `end`
+  alone has the tone `good`.
+- A decision stays a block, and its answers stay the texts of its edges. A point has no place for the answer that goes
+  on along the path, so the agent decides which decisions are points.
 - A node that stands for "any state", with edges to ends alone, becomes `any`.
-- A dotted edge becomes an ordinary one, and an edge into a node of the class `fail` or `error` becomes `fail`.
-- A node off the path goes under `right:` when a failure leads to it, and under `left:` otherwise.
-- Every block the conversion gives no sentence gets `NoSentence`, which tells the agent what to add.
+
+**A class becomes a role where its name is one, and a mark otherwise.** A colour says nothing a tone can be read from,
+so only the name counts:
+
+| The class | It becomes |
+|---|---|
+| A tone's name, such as `active` or `muted` | A role with that tone |
+| `done`, `success` | A role with the tone `good` |
+| `idle` | A role with the tone `muted` |
+| `error`, `failed`, `failure`, `blocked` | A role with the tone `fail` |
+| `wait`, `waiting` | The role `wait` |
+| Any other, such as `runner` | A mark whose words are its name, with the warning to write what it says |
+
+**The longest chain from a start to an end becomes `path:`**, and an edge's text becomes the `>` line of its hop.
+
+- A chain with no failure wins over a longer one that has one, because the path is the usual way.
+- A loop is cut at the edge that leads back.
+- A flowchart's direction is not kept. A path runs down.
+
+**An edge is a `fail`** when it leads to a node of the class `fail`, `failed`, `failure` or `error`, when its text says so,
+as `tests failed` does and `no errors` does not, or when the name of the node it leads to does, as `Build failed`. Every
+other edge is an ordinary one, a dotted one too.
+
+**A node off the path** goes under `right:` when a failure leads to it, through other nodes too, or when `any` does. Every
+other one goes under `left:`.
+
+**What a figure has no place for is a warning on stderr:** the styles, a link, a tooltip, an image, the config and the
+animation. A subgraph is one too. Its title goes into a note with the names of what it holds, and an edge to or from it
+goes to its first or from its last block. The title, the accessibility text and the annotations of the whole flowchart
+are kept as the frame's words.
+
+**The check's problems come after them**, under the name `<stdout>` with their line in the figure. Every block the
+conversion gives no sentence gets `NoSentence`, which tells the agent what to add. An end gets none, as in every figure.
 
 ## The layout
 

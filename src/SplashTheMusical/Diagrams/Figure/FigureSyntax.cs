@@ -367,4 +367,7 @@ internal static class FigureProblems
 	/// <summary>A side block that no edge touches, or a point that no edge leaves.</summary>
 	public const string Unreached = "Unreached";
 	public const string UnusedWords = "UnusedWords";
+
+	/// <summary>A part of a flowchart that the figure it converts to does not have as it was, which <c>stm figure --from-flowchart</c> gives.</summary>
+	public const string NotKept = "NotKept";
 }
