@@ -9,7 +9,8 @@ namespace SplashTheMusical.Diagrams.Git;
 /// <c>gitGraphDetector.ts</c>, the parser of <see cref="GitParser"/> and the writer of <see cref="GitWriter"/>, the
 /// layout of <see cref="GitLayoutStep"/> and the renderer of <see cref="GitRenderer"/>, which port
 /// <c>gitGraphRenderer.ts</c>, and the styles of <see cref="GitStyles"/>. It animates on the elements
-/// <see cref="GitAnimation"/> names, and its commits land in order, the arrows into each drawing first.
+/// <see cref="GitAnimation"/> names, and its commits land in order, the arrows into each drawing first. In a look that
+/// enhances the type, <see cref="GitEnhancedLayoutStep"/> and <see cref="GitEnhancedRenderer"/> draw it.
 /// </summary>
 public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
 {
@@ -47,11 +48,22 @@ public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
 
 	public override void Write(GitDocument document, StringBuilder output) => GitWriter.Write(document, output);
 
-	public override GitLayout Layout(GitDocument document, DiagramRenderContext context) => GitLayoutStep.Run(document, context);
+	public override GitLayout Layout(GitDocument document, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		return context.Look.Enhances(DiagramType) ? GitEnhancedLayoutStep.Run(document, context) : GitLayoutStep.Run(document, context);
+	}
 
 	public override void Render(GitDocument document, GitLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
+		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(context);
+		if (layout.Enhanced is { } enhanced)
+		{
+			GitEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			return;
+		}
+
 		var arrowWidth = context.States is null ? 0 : GitAnimation.ArrowWidth(context.Config);
 		GitRenderer.Render(layout, svg, context.SvgId, context.Animation, context.States, context.Messages, arrowWidth);
 	}

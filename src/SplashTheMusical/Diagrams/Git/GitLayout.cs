@@ -34,6 +34,9 @@ public sealed class GitLayout : DiagramLayout
 
 	/// <summary>The title's <c>text</c>, or <c>null</c> when the diagram has none.</summary>
 	internal GitTitle? Title { get; init; }
+
+	/// <summary>The graph in the enhanced layout, or <c>null</c> in mermaid.js's. The other parts are empty with it.</summary>
+	internal GitLaneDrawing? Enhanced { get; init; }
 }
 
 /// <summary>An axis-aligned box in user units.</summary>
