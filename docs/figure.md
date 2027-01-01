@@ -1,8 +1,12 @@
 # The figure diagram type
 
-Dec 31, 2026. This is the design of a diagram type of STM's own, and none of it is built. It gives the type's goal, its
-source, every arrangement a figure can have, the rules of its drawing, what an agent is given and what is not known
-yet. ipjohnson/SplashTheMusical#1122 tracks it.
+Dec 31, 2026. This is the design of a diagram type of STM's own. It gives the type's goal, its source, every
+arrangement a figure can have, the rules of its drawing, what an agent is given and what is not known yet.
+ipjohnson/SplashTheMusical#1122 tracks it.
+
+**What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it), in
+`src/SplashTheMusical/Diagrams/Figure`. It draws none yet, so a render fails and says so. The other arrangements, the
+command `stm figure` and the skill are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change, and
@@ -143,6 +147,8 @@ are this document's. A review or the trial can change any that is not the owner'
 
 ## An example
 
+This is [figure/pull-request.figure](figure/pull-request.figure).
+
 ```text
 figure Life cycle of a pull request
 subtitle: A repository with required checks and a merge queue.
@@ -220,30 +226,34 @@ The type's module is in the core and `Mermaid.CoreModules` lists it, as decision
 and the fence name this design gives a host is `figure`, besides `mermaid`.
 
 `%% @look midnight` above the keyword line picks the look, as in every type. It is the one annotation a figure takes.
-Every other comment line is a comment.
+Every other comment line is a comment. A directive, `%%{init: …}%%`, stands on lines of its own.
 
 ## The lines
 
 - **A line's first colon that a space or the end of the line follows ends its head.** All that comes after it is text.
   Text needs no quotes, and it may hold colons, commas, brackets and arrows.
-- **Indented lines belong to the line above them that is indented less.** The indent is spaces, and two are enough.
+- **Indented lines belong to the line above them that is indented less.** The indent is spaces, and two are enough. A
+  body that is indented as a whole under its keyword line, as Mermaid's examples are, reads as one that is not.
 - **A line with no indent** is one of three:
   - one of the figure's own words: `figure`, `subtitle:`, `source:`, `leftout:` and `direction:`
   - a definition: `role`, `kind`, `mark` and `point:`
   - the start of a part: `notes:`, or a line that [The arrangements](#the-arrangements) gives
+- **A word that a figure has once** is given once: `subtitle:`, `direction:`, `point:` and each part. `source:` and
+  `leftout:` may stand several times.
+- **The lines with no indent stand in any order.** A block may have a role that a later line defines.
 - **A blank line** means nothing. Put one where it helps a reader of the source.
 - **A name may hold spaces, and most names need no quotes.** A name is in double quotes when it holds something that its
   line reads as syntax:
 
   | Where the name stands | Quote it when it holds |
   |---|---|
-  | On any line | A comma, a round or square bracket, ` + `, ` -> `, ` <-> `, or a colon that a space or the end of the line follows |
+  | On any line | A comma, a round or square bracket, ` + `, `->`, or a colon that a space or the end of the line follows |
   | After `callout` | ` in ` too, because `in` stands before the lane |
   | A stage on a line of a `track` | ` as ` too, because `as` stands before the track's own name for it |
   | First on an indented line | A first word that such a line may start with: `any`, `at`, `break`, `join`, `note` or a kind, such as `fail` |
 
   So `count Drinks in the making:` and `handed over as put in a locker` need no quotes, and
-  `callout Ben in "Waiting in line"` needs them.
+  `callout Ben in "Waiting in line"` needs them. A name holds no double quote, because nothing escapes one.
 - **In a text**, `` `code` `` is drawn in the monospaced face and `**words**` in bold.
 - **A line with no indent that starts with another word is an error**, with the words that fit there. A block never
   stands with no indent. It is always under a part.
@@ -283,7 +293,8 @@ point: a rule decides
 
 - **A role** says what sort of block this is. The author names it, gives it a tone and says what it means. The legend
   shows the name and the words, as "Work: something runs". Without the words it shows the name alone.
-- **A kind** says the same of an edge.
+- **A kind** says the same of an edge. Its name is one word, because it stands first on an edge's line.
+- **A role or a kind of the author's needs its tone.** One that STM knows keeps its own without one.
 - **A mark** says one thing that is true of several blocks, whatever their roles are. Its words are needed, because it
   is drawn as a small sign in the block's corner.
 - **`point:`** gives the words of the diamond that a point is drawn as.
@@ -317,8 +328,8 @@ support case [decision]: Someone at the shop decides what to do.
 
 - **The name** is drawn first, and edges use it. A name in backticks is drawn in the monospaced face.
 - **The sentence** says in a few words what happens there. A block of the figure without one gets a warning.
-- **A block has one role at most**, besides `end` or `wait`, and any number of marks. A block with no role is a plain
-  card, and the legend has no entry for it.
+- **A block has one role at most**, besides `end` or `wait`, and any number of marks. It is not both `end` and `wait`.
+  A block with no role is a plain card, and the legend has no entry for it.
 - **An indented line is a row** of the block, drawn under the sentence. What stands before its colon is its heading. In
   `map:` and `nest` an indented line is a block inside the block, so the rows of such a block stand under `blocks:`, as
   [Nesting](#nesting) shows.
@@ -359,6 +370,8 @@ fail join -> support case: someone has to look
 - **Each row is a source** and its text, which stands where the edge starts.
 - **The text after the target** is the joined line's own, and stands on the line.
 - **A row that starts with `->`** is an edge that leaves the joined line for another target.
+
+**`any`** is the only source of its edge, which has one arrow. No `join` takes it.
 
 The author joins edges, with `join` or with commas. Edges on lines of their own stay lines of their own. An edge with no
 text has no label.
@@ -418,7 +431,9 @@ left:
 - **`path:`** has a heading or none. Its blocks stand in the order of the source.
 - **A `>` line is the hop** between the block above it and the block under it. It holds the event, then a point in
   round brackets: `> approved > (merge rules)`. Either may be left out, and so may the line.
-- **Every hop is an edge.** No other line repeats it.
+- **Every hop is an edge.** No other line repeats it. The blocks of a path and of a row take no other edge among them,
+  so an edge stands under `left:` or `right:`.
+- **A point's name stands on one hop.**
 - **`left:` and `right:`** hold the blocks of a side and the edges drawn on it. The author chooses the side. A good
   habit is what comes back on the left, and what goes wrong on the right.
 - **`row:`** is a short second sequence above the path, for what leads up to it. Its blocks are joined in order. A
@@ -721,19 +736,26 @@ pr.figure:16:3: warning NoSentence: The block 'queued' has no sentence. Say in o
 pr.figure:25:32: warning LongLabel: The text of 'review -> changes-requested' has 12 words. An edge's text is 8 or fewer.
 ```
 
+Every problem of a source is reported at once, in the order of its lines. A name close to one the figure has is
+suggested.
+
 - **Errors** refuse the render:
   - a line with no indent that starts with an unknown word
-  - an unknown role, tone or kind, and a mark without words
+  - an unknown role, tone or kind, a role or a kind of the author's without a tone, and a mark without words
   - two blocks with one name, by the rule of [Blocks](#blocks), and a path that visits a block twice
   - a role, a kind, a mark, a lane, a track or a route defined twice, and a role and a mark with one name
-  - an edge that names no block, a line of a track that names no stage or one it has already, and a line of `blocks:`
+  - an edge that names no block or no point, and an edge that stands outside `left:` and `right:`
+  - a name that needs quotes and has none, a tab in an indent, and a line that no line above it takes
+  - a line of a track that names no stage or one it has already, and a line of `blocks:`
     that names no block or repeats its role or its sentence
   - a callout that names no lane, or a span that its lane does not have or has twice
   - a row of `table:` with the wrong number of cells
   - a source with no arrangement or with two
 - **Warnings** come with the picture: `NoSentence`, `LongText` for a sentence of more than three lines, `LongLabel`,
-  `Unreached` for a side block no edge touches or an outcome no answer leads to, and `UnusedWords` for a role, a kind or
-  a mark the figure does not use.
+  `Unreached` for a side block no edge touches or an outcome no answer leads to, and `UnusedWords` for a role, a kind, a
+  mark or words of `point:` that the figure does not use. Three lines are 120 characters, the width of a side block in
+  the picture above. `Unreached` and `UnusedWords` wait until the source has no error.
+- **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
 `NoSentence` is what makes a figure hold more than a flowchart. An agent that writes a bare graph is told, block by

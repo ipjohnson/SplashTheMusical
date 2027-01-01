@@ -1,0 +1,264 @@
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Figure;
+using SplashTheMusical.Looks;
+using SplashTheMusical.Tests.Upstream;
+
+namespace SplashTheMusical.Tests.Figure;
+
+/// <summary>What <see cref="FigureReader"/> keeps of a figure, and the two figures of <c>docs/figure</c>.</summary>
+public class FigureReaderTests
+{
+	private const string Key = """
+		figure How a lost key is replaced
+		path:
+		  reported: The tenant says which key is gone.
+		  > the caretaker reads it > (tenant check)
+		  ordered: The locksmith cuts a key.
+		  handed over [end]: The old key no longer opens the door.
+		right:
+		  refused [end]: The name is not on the lease.
+
+		""";
+
+	[VerifyTest]
+	[Row("online-order")]
+	[Row("pull-request")]
+	public void EachFigureOfTheDocsParsesWithoutAProblemAndRoundTrips(string name)
+	{
+		var (document, problems) = Parse(Docs($"figure/{name}.figure"));
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		Generation.RoundTripPropertyTests.AssertRoundTrips(NotNull(document));
+	}
+
+	[VerifyTest]
+	public void TheLargeFigureKeepsWhatItsSourceSaid()
+	{
+		var document = NotNull(Parse(Docs("figure/online-order.figure")).Document);
+
+		document.FigureTitle.Should().Be("Life cycle of an online order");
+		document.Subtitle.Should().Be("A shop that sends parcels with one carrier and takes goods back for 30 days.");
+		document.Sources.Should().HaveCount(1);
+		document.LeftOut.Should().HaveCount(1);
+		string.Join('|', document.Roles.Select(r => $"{r.Name} {r.Tone}")).Should().Be("work Active|decision Ask|stopped Muted|end ");
+		string.Join('|', document.Marks.Select(m => $"{m.Name}: {m.Words}")).Should().Be("stock: Holds the goods in stock");
+		document.PointWords!.Words.Should().Be("a rule decides");
+
+		var row = NotNull(document.Row);
+		row.Heading.Should().Be("From a visit to an order");
+		string.Join('|', row.Blocks.Select(b => b.Display)).Should().Be("Visit|Basket|Checkout|Order");
+		row.Notes.Should().HaveCount(1);
+
+		var path = NotNull(document.Path);
+		path.Heading.Should().Be("An order, state by state");
+		string.Join('|', path.Blocks.Select(b => b.Display)).Should().Be("placed|paid|picking|packed + labelled|handed over|on the road|carried|delivered|kept");
+		string.Join('|', path.Hops.Select(h => $"{h.Event} ({h.Point})")).Should().Be(
+			"the bank answers (payment check)|a picker is free ()|all goods are found ()|the carrier's daily round ()|first scan ()|at the last depot (address check)|the customer signs ()|30 days pass ()");
+		path.Blocks[2].Role.Should().Be("work");
+		path.Blocks[2].Marks.Should().Equal(["stock"]);
+
+		var right = NotNull(document.Right);
+		var support = right.Blocks.Single(b => b.Display == "support case");
+		string.Join('|', support.Rows.Select(r => r.Heading)).Should().Be("Comes from|Leaves to|Takes");
+		support.Notes.Should().HaveCount(1);
+		var refunded = right.Blocks.Single(b => b.Display == "refunded");
+		refunded.End.Should().BeTrue();
+		refunded.Role.Should().Be("stopped");
+		string.Join('\n', NotNull(document.Left).Edges.Select(Text)).Should().Be("""
+			picking -> restock, substitute: goods are missing
+			restock, substitute -> picking: the goods are there, or the customer agrees
+			carried <-> second try: no one is home
+			fail (address check) -> parcel shop: no such door
+			second try -> parcel shop: no one again
+			parcel shop -> delivered: fetched
+			""");
+		string.Join('\n', right.Edges.Select(Text)).Should().Be("""
+			fail (payment check) -> payment problem: declined
+			act payment problem -> (payment check): another card
+			fail join -> support case: someone has to look [handed over: not scanned for 2 days] [on the road: not scanned for 5 days] [carried: damaged] [-> lost: not found in 10 days]
+			act support case -> picking: send it again
+			delivered -> returning: sent back
+			lost, returning -> refunded: money back
+			act support case -> refunded: money back
+			placed, paid, picking, restock, substitute, payment problem -> cancelled: the customer cancels
+			""");
+		string.Join('|', document.Notes.Select(n => n.Heading ?? "-")).Should().Be("Why the goods are held so early|The two checks|-");
+	}
+
+	/// <summary>The figures of the design: the built arrangement has no problem, and every other says that it is not built.</summary>
+	[VerifyTest]
+	public void EachFigureOfTheDesignParsesOrIsNotBuilt()
+	{
+		var fences = Docs("figure.md").Split("```text\n").Skip(1).Select(part => part[..part.IndexOf("```", StringComparison.Ordinal)]).Where(text => text.StartsWith("figure ", StringComparison.Ordinal)).ToList();
+		var built = 0;
+		foreach (var source in fences)
+		{
+			var (document, problems) = Parse(source);
+			if (source.Contains("\npath:", StringComparison.Ordinal))
+			{
+				built++;
+				problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+				document.Should().NotBeNull();
+			}
+			else
+			{
+				document.Should().BeNull();
+				problems.Should().NotBeEmpty();
+				problems.Where(p => !p.Contains(" error NotBuilt: ", StringComparison.Ordinal)).Should().BeEmpty($"{string.Join('\n', problems)}");
+			}
+		}
+
+		built.Should().Be(2);
+		fences.Should().HaveCount(7);
+		fences[0].Should().Be(Docs("figure/pull-request.figure"), "docs/figure/pull-request.figure is the example of docs/figure.md");
+	}
+
+	[VerifyTest]
+	public void AFigureIsDetectedByItsKeywordAndDrawnByNoRenderYet()
+	{
+		FigureModule.Instance.Detect("figure").Should().BeTrue();
+		FigureModule.Instance.Detect("figure A title").Should().BeTrue();
+		FigureModule.Instance.Detect("figures\n").Should().BeFalse();
+		var document = Mermaid.Default.Parse("%% a comment\n" + Key.Replace("lost key", "C4Container", StringComparison.Ordinal));
+
+		document.DiagramType.Should().Be("figure");
+		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
+		{
+			Throws<DiagramNotDrawnException>(() => Mermaid.Default.RenderSvg(document, new RenderOptions { Output = output })).DiagramType.Should().Be("figure");
+		}
+	}
+
+	[VerifyTest]
+	public void TheFrontMattersTitleIsShownWhenTheKeywordLineHasNone()
+	{
+		NotNull(Parse("---\ntitle: Front\n---\nfigure\npath:\n  a: First.\n").Document).ShownTitle.Should().Be("Front");
+		NotNull(Parse("---\ntitle: Front\n---\nfigure Own: with a colon\npath:\n  a: First.\n").Document).ShownTitle.Should().Be("Own: with a colon");
+	}
+
+	/// <summary>Mermaid's examples indent their body, and a fence may stand in an indented list.</summary>
+	[VerifyTest]
+	[Row("\n", "", "  ")]
+	[Row("\r\n", "    ", "")]
+	[Row("\r", "  ", "   ")]
+	public void ABodyIndentedUnderItsKeywordReadsAsOneThatIsNot(string newLine, string before, string more)
+	{
+		var lines = Key.TrimEnd('\n').Split('\n');
+		var indented = string.Join(newLine, lines.Select((line, i) => before + (i == 0 ? "" : more) + line));
+
+		var (document, problems) = Parse(indented);
+
+		problems.Where(p => p.Contains(" error ", StringComparison.Ordinal)).Should().BeEmpty($"{string.Join('\n', problems)}");
+		Mermaid.Default.Write(NotNull(document)).Should().Be(Mermaid.Default.Write(NotNull(Parse(Key).Document)));
+	}
+
+	[VerifyTest]
+	public void CommentsAndDirectivesStandOnLinesOfTheirOwnAndTheLookIsKept()
+	{
+		var (document, problems) = Parse("%% @look midnight\nfigure T\n%% @note is a plain comment here\npath:\n\t%% so is this\n  a: 5 %% of them.\n%%{init:\n{\"theme\": \"dark\"}}%%\n  b: Last.\n");
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		var figure = NotNull(document);
+		figure.Path!.Blocks.Should().HaveCount(2);
+		figure.Path.Blocks[0].Sentence.Should().Be("5 %% of them.");
+		figure.Directives.Should().HaveCount(1);
+		string.Join('|', figure.DiagramAnnotations.Select(a => $"{a.Word} {a.Value}")).Should().Be("look midnight");
+		Mermaid.Default.Write(figure).Should().Contain("%% @look midnight\nfigure T\n");
+	}
+
+	/// <summary>The colons, arrows and brackets of a text are text, and a name with them stands in quotes.</summary>
+	[VerifyTest]
+	public void QuotesHoldANameThatItsLineWouldReadAsSyntax()
+	{
+		var (document, problems) = Parse("""
+			figure
+			role "over, or not" = muted
+			path:
+			  "fail: a, b -> c" [ "over, or not" ]: At 8:30: a, b -> c [d].
+			  > ready > ("rules (two)")
+			  `npm test` + "at night": Runs.
+			right:
+			  "any": A block of that name.
+			  any -> "any"
+			  fail "fail: a, b -> c", npm test + at night -> any time: no
+			  any time: Later.
+			  act ("rules (two)") -> `npm test`: by hand
+			""".Replace("  any time: Later.", "  \"any time\": Later.", StringComparison.Ordinal));
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		var figure = NotNull(document);
+		var first = figure.Path!.Blocks[0];
+		first.Display.Should().Be("fail: a, b -> c");
+		first.Role.Should().Be("over, or not");
+		first.Sentence.Should().Be("At 8:30: a, b -> c [d].");
+		figure.Path.Blocks[1].Names.Select(n => $"{n.Text} {n.Code}").Should().Equal(["npm test True", "at night False"]);
+		figure.Path.Hops[0].Point.Should().Be("rules (two)");
+		figure.Right!.Edges.Select(Text).Should().Equal([
+			"any -> any",
+			"fail fail: a, b -> c, npm test + at night -> any time: no",
+			"act (rules (two)) -> npm test: by hand",
+		]);
+		((FigureChain)figure.Right.Edges[0]).Stops.Select(s => s.Ends[0].Kind).Should().Equal([FigureEndKind.Any, FigureEndKind.Block]);
+	}
+
+	[VerifyTest]
+	public void ThePartsOfAFigureStandInAnyOrderAndALineSaysItsPlace()
+	{
+		var (document, problems) = Parse("""
+			figure
+			left:
+			  b [late]: Waits.
+			  a -> b -> c: later
+			path:
+			  a: First.
+			  > > (check)
+			  c [end]
+			direction: right
+			role late = other
+			""");
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		var figure = NotNull(document);
+		figure.Direction.Should().Be(FigureDirection.Right);
+		figure.Roles[0].Tone.Should().Be(DiagramTone.Other);
+		figure.Path!.Hops[0].Event.Should().BeNull();
+		figure.Path.Hops[0].Point.Should().Be("check");
+		var edge = (FigureChain)figure.Left!.Edges[0];
+		$"{edge.Line}:{edge.Column}".Should().Be("4:3");
+		edge.Stops.Select(s => $"{s.Ends[0].Line}:{s.Ends[0].Column}").Should().Equal(["4:3", "4:8", "4:13"]);
+	}
+
+	[VerifyTest]
+	public void AFigureIsHeldToTheLimits()
+	{
+		var limits = ResourceLimits.Default with { MaxElements = 3 };
+
+		Throws<MermaidResourceLimitException>(() => Mermaid.Default.Parse(Key, new ParseOptions { Limits = limits })).Diagnostics[0].Line.Should().Be(8);
+		Mermaid.Default.Parse(Key, new ParseOptions { Limits = limits with { MaxElements = 4 } }).Should().NotBeNull();
+		Throws<MermaidResourceLimitException>(() => Mermaid.Default.Parse(Key, new ParseOptions { Limits = ResourceLimits.Default with { MaxLineLength = 30 } }));
+	}
+
+	internal static (FigureDocument? Document, List<string> Problems) Parse(string source)
+	{
+		_ = Mermaid.Default.TryParse(source, out var document, out var diagnostics, Generation.RoundTripPropertyTests.WithoutDeadline);
+		return ((FigureDocument?)document, [.. diagnostics.Select(d => d.ToString())]);
+	}
+
+	private static string Docs(string path) =>
+		File.ReadAllText(Path.Combine(UpstreamFixture.Repository(), "docs", path)).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+	private static string Text(FigureEdge edge)
+	{
+		var kind = edge.Kind is null ? "" : edge.Kind + " ";
+		var text = edge.Text is null ? "" : ": " + edge.Text;
+		return edge is FigureJoin join
+			? $"{kind}join -> {Text(join.Target!)}{text}{string.Concat(join.Members.Select(m => $" [{Text(m.End)}: {m.Text}]"))}{string.Concat(join.Leaving.Select(m => $" [-> {Text(m.End)}: {m.Text}]"))}"
+			: kind + string.Concat(((FigureChain)edge).Stops.Select((stop, i) => (i == 0 ? "" : stop.Both ? " <-> " : " -> ") + string.Join(", ", stop.Ends.Select(Text)))) + text;
+	}
+
+	private static string Text(FigureEnd end) => end.Kind switch
+	{
+		FigureEndKind.Any => "any",
+		FigureEndKind.Point => $"({end.Names[0]})",
+		_ => string.Join(" + ", end.Names),
+	};
+}

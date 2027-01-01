@@ -343,7 +343,7 @@ internal sealed class SchemaResolver
 		{
 			if (known)
 			{
-				_source.Warn($"The {key} '{reference}' refers to '{file}', which is not in this document, so its row opens nothing.", place);
+				_source.Warn($"The {key} '{reference}' refers to '{file}', which is not in this document, so it opens nothing.", place);
 			}
 
 			return reference;

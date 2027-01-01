@@ -745,7 +745,7 @@ internal sealed partial class MockupFromHtml
 	}
 
 	/// <summary>The text with each <c>$</c> that a mockup reads as a field doubled, so it is drawn as written.</summary>
-	private static string Escape(string text)
+	internal static string Escape(string text)
 	{
 		if (!text.Contains('$', StringComparison.Ordinal))
 		{

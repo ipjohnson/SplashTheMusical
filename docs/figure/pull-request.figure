@@ -1,0 +1,41 @@
+figure Life cycle of a pull request
+subtitle: A repository with required checks and a merge queue.
+
+role work = active: something runs
+role decision = ask: waits on a person
+mark runner: Uses a CI runner
+point: rules are checked
+
+path: From draft to merged
+  draft: Not ready. No reviewer is asked yet.
+  > marked ready
+  checks [work, runner]: The required checks run on the head commit.
+  > checks passed
+  review [decision]: A reviewer approves or asks for changes.
+  > approved > (merge rules)
+  queued: Waits in the merge queue for its turn.
+  > its turn
+  merging [work, runner]: The queue tests it on the tip of main.
+  > passed on main's tip
+  merged [end]: main holds the change.
+
+left:
+  changes-requested: Back with the author, who pushes a fix.
+  conflicted: main moved, and the branch no longer merges. The author rebases.
+  review -> changes-requested: changes requested
+  fail queued -> conflicted: main moved
+  changes-requested, conflicted -> checks: a new push runs the checks again
+
+right:
+  failing [decision]: A required check failed. The author reruns the job or pushes a fix.
+  closed [end]: Closed without a merge.
+  fail join -> failing
+    checks: check failed
+    merging: failed in the queue
+  failing -> checks: rerun, new push
+  any -> closed: close
+
+notes:
+  A push to the branch in any state starts the checks again and drops the approvals of the older head.
+  The queue tests each pull request on top of the ones ahead of it.
+  Who may approve and which checks are required are the branch's rules, which the point reads.

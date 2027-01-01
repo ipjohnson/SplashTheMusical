@@ -58,6 +58,7 @@ public static partial class DocumentGenerators
 		AddAsyncApi(all);
 		AddJsonSchema(all);
 		AddData(all);
+		AddFigure(all);
 		return all;
 	}
 
@@ -94,6 +95,8 @@ public static partial class DocumentGenerators
 	static partial void AddJsonSchema(List<DocumentGenerator> all);
 
 	static partial void AddData(List<DocumentGenerator> all);
+
+	static partial void AddFigure(List<DocumentGenerator> all);
 
 	/// <summary>The names of <see cref="All"/>, for <c>[RowSource]</c>.</summary>
 	public static IEnumerable<string> Names() => All.Select(g => g.Name);
