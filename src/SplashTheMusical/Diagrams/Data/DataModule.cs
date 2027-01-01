@@ -4,9 +4,9 @@ using SplashTheMusical.Levels;
 namespace SplashTheMusical.Diagrams.Data;
 
 /// <summary>
-/// STM's own data documents: a keyword line <c>json</c>, <c>yaml</c> or <c>toml</c>, then the document, drawn one level
-/// at a time. mermaid.js has no such type. <see cref="DataLevels"/> maps the document onto the levels, and
-/// <see cref="LevelModule{TDocument}"/> draws one.
+/// STM's own data documents: a keyword line <c>json</c>, <c>yaml</c> or <c>toml</c>, then the document, drawn as an
+/// outline whose rows open in place. mermaid.js has no such type. <see cref="DataLevels"/> maps the document onto the
+/// levels, and <see cref="LevelModule{TDocument}"/> draws them.
 /// </summary>
 internal sealed class DataModule : LevelModule<DataDocument>
 {
@@ -41,9 +41,15 @@ internal sealed class DataModule : LevelModule<DataDocument>
 		}
 	}
 
+	protected override bool HasOutline => true;
+
 	/// <exception cref="MermaidParseException">A document a host built has text its format's reader refuses.</exception>
 	protected override LevelTree Tree(DataDocument document, ResourceLimits limits, Checkpoint checkpoint) =>
-		DataLevels.Tree(document.Tree ?? Read(document, limits, checkpoint), document.Format);
+		DataLevels.Tree(document.Tree ?? Read(document, limits, checkpoint), document.Format, outline: true);
+
+	/// <exception cref="MermaidParseException">A document a host built has text its format's reader refuses.</exception>
+	protected override LevelTree Tree(DataDocument document, LevelFrame frame, bool outline, ResourceLimits limits, Checkpoint checkpoint) =>
+		DataLevels.Tree(document.Tree ?? Read(document, limits, checkpoint), document.Format, outline);
 
 	private static DataTree Read(DataDocument document, ResourceLimits limits, Checkpoint checkpoint)
 	{

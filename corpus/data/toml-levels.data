@@ -1,0 +1,14 @@
+---
+config:
+  data:
+    view: levels
+---
+toml
+# A manifest drawn one level at a time, with the type of each row.
+name = "harbour"
+released = 2026-12-24
+[till]
+open = true
+float = 200
+[[shelf]]
+label = "maps"

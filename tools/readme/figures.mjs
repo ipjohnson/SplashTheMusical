@@ -29,7 +29,7 @@ const figures = [
 	{ name: 'look-neon', source: `${sources}looks.mmd`, look: 'neon' },
 	{ name: 'mockup', source: `${sources}team.mockup`, look: 'calm' },
 	{ name: 'openapi', source: `${diagrams}plans-api.yaml`, look: 'calm', args: ['--focus', '/plans/{id}/steps > POST', '--config', levels] },
-	{ name: 'data', source: `${sources}package.toml`, look: 'calm', args: ['--focus', 'package', '--config', levels] },
+	{ name: 'data', source: `${sources}package.toml`, look: 'calm', args: ['--config', levels] },
 	{ name: 'type-sequence', source: `${examples}sequence.mmd`, look: 'midnight' },
 	{ name: 'type-xychart', source: `${examples}build-xychart.mmd`, look: 'midnight', still: true },
 	{ name: 'type-class', source: `${sources}class.mmd`, look: 'midnight' },

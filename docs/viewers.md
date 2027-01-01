@@ -311,6 +311,9 @@ focus each opens, its switch, its page and the frame's size.
   the SVG's id: `row-{i}` opens the row's level, `crumb-{d}` goes up to that crumb's level, `filter-{i}` shows that
   filter of the switch, and `page-previous` and `page-next` turn the page. A leaf, the last crumb, the filter drawn and
   an arrow at the end of the pages move nothing.
+- The rows of a [data document](data-documents.md#the-outline) are the rows its outline shows, those open in place and
+  each `…` row included, so `row-{i}` is the row at index `i` of `DiagramLevel.Rows` there too. A click on any of them
+  that opens a level makes that level the top. No viewer opens or closes a row in place yet.
 - `Open`, `ToCrumb`, `ShowFilter`, `PreviousPage` and `NextPage` make the same moves by index. `Up` goes one level up,
   which a viewer calls for Back and Escape, and gives `null` at the top level.
 - A move down opens the level on its first page with the filter it shows first. A page keeps the filter, and a switch
@@ -325,7 +328,8 @@ focus each opens, its switch, its page and the frame's size.
 ### The motion of a drill
 
 `DrillTransition.Plan` gives the slide from one level's drawing to the next. Every level is drawn in the same frame,
-so the camera does not move and the frame keeps its size and place.
+so the camera does not move and the frame keeps its size and place. A data document's outline is the exception: its
+drawing is as tall as its rows, and the plan's boxes are those of the frame at its most height.
 
 - The plan has two boxes inside the frame's outline: `Bar`, the bar of breadcrumbs, and `Body`, everything under it.
   A viewer clips each drawing's bands to them and plays each `DrillSlide`: an offset along x and an opacity, from a

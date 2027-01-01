@@ -69,8 +69,8 @@ public static class StmCommand
 		Schema in a .yaml, .yml or .json file, or an Avro schema in an .avsc file, or a GraphQL schema in a .graphql,
 		.graphqls or .gql file, or stdin when it is missing or -. Output goes to stdout unless -o names a file. A JSON
 		Schema is a file whose $schema is an address of json-schema.org, or one with no $schema that ends in .schema.json
-		or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn one level at a
-		time, unless its first line is already json, yaml, toml, jsonschema, avro or graphql. format writes it back
+		or .schema.yaml. Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn as an outline
+		that cuts what does not fit, unless its first line is already json, yaml, toml, jsonschema, avro or graphql. format writes it back
 		without the line stm gave it.
 		--look names a look: stm, the default, mermaid, which draws as mermaid.js does, calm, calm-dark, paper,
 		paper-dark, soft, soft-dark, lift, studio, midnight or neon. It wins over a %% @look comment of the diagram.

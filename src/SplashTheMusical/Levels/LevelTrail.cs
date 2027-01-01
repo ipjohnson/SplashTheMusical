@@ -221,6 +221,36 @@ internal sealed class LevelTrail
 		return trail;
 	}
 
+	/// <summary>
+	/// Whether <paramref name="focus"/> names a row of <paramref name="tree"/>, which may open no level, as
+	/// <see cref="TryResolve"/> reads it. When it does not, <paramref name="why"/> tells why.
+	/// </summary>
+	public static bool NamesRow(LevelTree tree, string focus, out string? why)
+	{
+		why = null;
+		var level = tree.Root;
+		var reader = new LevelFocusReader(focus);
+		while (true)
+		{
+			var segment = reader.Segment;
+			if (reader.Next(level) is not { } row)
+			{
+				why = segment.Length == 0 ? "It has an empty segment." : $"{level.CrumbText} has no row '{segment}'.";
+				return false;
+			}
+			if (reader.AtEnd)
+			{
+				return true;
+			}
+			if (tree.Open(row) is not { } opened)
+			{
+				why = $"The row '{row.TrailKey}' of {level.CrumbText} opens no level.";
+				return false;
+			}
+			level = opened;
+		}
+	}
+
 	private LevelTrail Push(LevelRow row, Level opened)
 	{
 		var levels = new Level[_levels.Length + 1];

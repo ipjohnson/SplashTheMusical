@@ -9,7 +9,10 @@ namespace SplashTheMusical;
 /// <param name="SvgId">The SVG's id, which starts the id of each crumb, row, segment of the switch and pager arrow.</param>
 /// <param name="Focus">The trail of the level shown, which <see cref="RenderOptions.Focus"/> reads back. Empty at the top level.</param>
 /// <param name="Crumbs">The breadcrumbs from the top level to the level shown.</param>
-/// <param name="Rows">Every row of the level, in its order, whichever filter and page show it. The row at index <c>i</c> has the id <c>{SvgId}-row-{i}</c>.</param>
+/// <param name="Rows">
+/// Every row of the level, in its order, whichever filter and page show it. For a data document drawn as an outline, the
+/// rows shown, those open in place and each <c>…</c> row included. The row at index <c>i</c> has the id <c>{SvgId}-row-{i}</c>.
+/// </param>
 /// <param name="Filters">The filters of the level's switch, empty for a level with none. The filter at index <c>i</c> has the id <c>{SvgId}-filter-{i}</c>.</param>
 /// <param name="Filter">The index in <paramref name="Filters"/> of the filter shown, or -1 for a level with no switch.</param>
 /// <param name="Page">The page of the filter's rows shown, from 0.</param>

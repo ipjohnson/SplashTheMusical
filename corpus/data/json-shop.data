@@ -1,0 +1,16 @@
+json
+{
+  "address": {
+    "street": "12 Harbour Rd",
+    "city": "Lund",
+    "postcode": "22100",
+    "floors": 2
+  },
+  "till": {
+    "open": true,
+    "float": 200,
+    "drawer": null,
+    "clerk": "Ada",
+    "shift": 1
+  }
+}

@@ -192,6 +192,16 @@ public sealed record RenderOptions
 	public string? LevelFilter { get; init; }
 
 	/// <summary>
+	/// The rows that are open in place in a diagram drawn as an outline, such as a data document, each as a trail of row
+	/// keys from the root as <see cref="Focus"/> takes one. They take the rows the frame has left in the order of the list,
+	/// so the same list always draws the same outline, and a row that gets none stays closed. An empty list opens no row. A
+	/// trail that names no row adds a warning to <see cref="Diagnostics"/>. It replaces the <c>open</c> of the type's config
+	/// block, such as <c>data</c>. Default: <c>null</c>, and the block's list is drawn, or else each row that fits is opened
+	/// in the order of the document. A type that is not drawn as an outline does not read it.
+	/// </summary>
+	public IReadOnlyList<string>? OpenRows { get; init; }
+
+	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today
 	/// marker, and the day a gantt date without one resolves against. Its wall-clock time in its offset is the local time
 	/// mermaid.js reads. Default: the <see cref="ResourceLimits.TimeProvider"/>'s current time in UTC.
