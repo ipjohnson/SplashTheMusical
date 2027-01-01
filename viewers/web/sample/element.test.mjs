@@ -8,7 +8,8 @@
 // and stm-dblclick, and the sources of an attribute and of text. Then the editor beside a diagram: its colours, a
 // redraw as it is typed into, and the lint mark of a refused token.
 // Then the animation's playback, a mockup's states, the ways a host gives a renderer icons, the groups of a
-// collapsible flowchart and the levels of an OpenAPI spec and of an Avro schema, with the time a click takes.
+// collapsible flowchart, the levels of an OpenAPI spec and of an Avro schema, and the rows of a data document that open in
+// place, with the time a click takes.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -37,6 +38,8 @@ const largeCase = 'collapse: 104 nodes in 8 groups';
 const plansCase = 'corpus/openapi/plans.yaml';
 const longListsCase = 'corpus/openapi/long-lists.yaml';
 const avroCase = 'level: an Avro schema';
+const smallDataCase = 'corpus/data/json-shop.data';
+const ordersDataCase = 'corpus/data/json-orders.data';
 const avroWithoutModuleCase = 'level: an Avro schema without its module';
 
 let browser;
@@ -111,7 +114,7 @@ test("each element draws .NET's SVG", async () => {
 		// have.
 		const drawn = (result.drawn ?? '')
 			.replace(/ data-stm-group="[^"]*" role="button" tabindex="0" aria-expanded="(?:true|false)" aria-label="[^"]*"/g, '')
-			.replace(/ data-stm-drill="" role="button" tabindex="0"/g, '');
+			.replace(/ data-stm-drill="" role="button" tabindex="0"(?: aria-expanded="(?:true|false)")?/g, '');
 		if (drawn !== parsed) {
 			problems.push(`${sample.id}: the SVG in the shadow root differs from .NET's as the browser reads it ${difference(parsed, drawn)}`);
 			continue;
@@ -1493,6 +1496,400 @@ test('with reduced motion a row drills in with no motion', async () => {
 	]);
 });
 
+test('a click on + and – opens and closes rows in place, each drawing is .NET\'s of the same open rows, and the camera stays', async () => {
+	const diagram = await atRoot(smallDataCase);
+	const start = await outlineOf(diagram);
+	assert.deepEqual(start.openRows, ['address', 'till']);
+	assert.equal(start.svg, dotnetOutline(smallDataCase, '', ['address', 'till']));
+	const moves = [];
+	for (const [kind, trail, openRows] of [
+		['close-row', 'till', ['address']],
+		['close-row', 'address', []],
+		['open-row', 'till', ['till']],
+		['close-row', 'till', []],
+		['open-row', 'address', ['address']],
+		['open-row', 'till', ['address', 'till']],
+	]) {
+		const before = await outlineOf(diagram);
+		const next = await levelChange(diagram);
+		await clickRow(diagram, trail);
+		const detail = await next();
+		moves.push({ what: `${kind} ${trail}`, ...detail });
+		assert.deepEqual([detail.kind, detail.row, detail.focus], [kind, trail, '']);
+		await atRest(diagram);
+		const after = await outlineOf(diagram);
+		assert.deepEqual(after.openRows, openRows);
+		assert.equal(after.svg, dotnetOutline(smallDataCase, '', openRows));
+		assert.deepEqual(after.camera, start.camera);
+		assert.deepEqual(after.leftovers, { ghosts: 0, motions: 0, overflowing: false });
+
+		// The rows under the one clicked are lower after it opens, by the rows it shows, at the same size.
+		const row = before.rows.find((r) => r.trail === trail);
+		const opened = (kind === 'open-row' ? after : before).rows.filter((r) => r.trail.startsWith(`${trail} > `)).length;
+		assert.ok(opened > 0);
+		assert.equal(after.height - before.height, (kind === 'open-row' ? 1 : -1) * opened * row.box.height);
+		const expanded = await diagram.evaluate((e, t) => {
+			const outline = e.controller.level.outline;
+			return e.shadowRoot.getElementById(outline.rows.find((r) => r.trail === t).id).getAttribute('aria-expanded');
+		}, trail);
+		assert.equal(expanded, String(kind === 'open-row'));
+	}
+
+	console.log(moves.map((m) => `${m.what}: first motion after ${m.latency.toFixed(1)} ms, ${m.moving} motions over ${m.longest} ms`).join('\n'));
+	for (const m of moves) {
+		assert.ok(m.moving > 0, `${m.what} moved nothing`);
+		assert.ok(m.duration > 0 && m.duration <= 300 && m.longest <= 300, `the motion of ${m.what} lasts ${m.longest} ms`);
+	}
+
+	const latencies = moves.map((m) => m.latency).sort((a, b) => a - b);
+	const median = latencies[Math.floor(latencies.length / 2)];
+	assert.ok(median <= 100, `the median first motion came after ${median} ms: ${latencies.map((l) => l.toFixed(1)).join(', ')}`);
+});
+
+test('a row that opens leaves a camera the reader zoomed past the limits of a pan where it is', async () => {
+	const diagram = await atRoot(smallDataCase);
+	const zoomed = await diagram.evaluate((e) => {
+		// A zoom out about a corner leaves the drawing off the middle, where a pan would be held back.
+		e.controller.zoomBy(0.3, { x: 0, y: 0 });
+		const c = e.controller.camera;
+		return { scale: c.scale, offsetX: c.offsetX, offsetY: c.offsetY };
+	});
+	const next = await levelChange(diagram);
+	assert.equal(await diagram.evaluate((e) => e.controller.closeInPlace('till')), true);
+	await next();
+	await atRest(diagram);
+	assert.deepEqual((await outlineOf(diagram)).camera, zoomed);
+	await diagram.evaluate((e) => e.controller.fit());
+});
+
+test('the rows a motion draws move from their old place to their new one inside the frame, and the rows above it are still', async () => {
+	const diagram = await atRoot(smallDataCase);
+	// The motion is held at its start and at its end, where its rows are where the two drawings have them.
+	const held = await diagram.evaluate(async (e) => {
+		const rowsAt = (root) =>
+			[...root.querySelectorAll('.stm-level-row')]
+				.filter((row) => getComputedStyle(row).visibility === 'visible')
+				.map((row) => ({ name: row.querySelector('.stm-level-name').textContent, y: row.getBoundingClientRect().y }));
+		const place = (rows, name) => rows.find((row) => row.name === name).y;
+		const drawing = () => e.shadowRoot.querySelector('.canvas > g > svg > svg');
+		const before = rowsAt(drawing());
+		const frameBefore = drawing().querySelector('.stm-level-frame').getBoundingClientRect().height;
+		const seen = await new Promise((resolve) => {
+			e.addEventListener(
+				'stm-levelchange',
+				() => {
+					const drawn = drawing();
+					const motions = drawn.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation));
+					const at = (time) => {
+						for (const motion of motions) {
+							motion.pause();
+							motion.currentTime = time;
+						}
+						const clips = [...drawn.querySelectorAll('.stm-drill-ghosts > g > g')];
+						return {
+							bands: clips.map((band) => ({ rows: rowsAt(band), opacity: Number(getComputedStyle(band).opacity) })),
+							own: rowsAt(drawn.querySelector(':scope > .stm-level')).map((row) => row.name),
+							frame: drawn.querySelector(':scope > .stm-level .stm-level-frame').getBoundingClientRect().height,
+							overflow: getComputedStyle(drawn).overflow,
+						};
+					};
+					resolve({ start: at(0), end: at(250) });
+				},
+				{ once: true },
+			);
+			e.controller.closeInPlace('address');
+		});
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		const after = rowsAt(drawing());
+		const frameAfter = drawing().querySelector('.stm-level-frame').getBoundingClientRect().height;
+		const band = (at) => at.bands.at(-1).rows;
+		return {
+			start: [place(band(seen.start), 'till'), place(before, 'till')],
+			end: [place(band(seen.end), 'till'), place(after, 'till')],
+			frames: [seen.start.frame, frameBefore, seen.end.frame, frameAfter],
+			leaving: [seen.start.bands[0].opacity, seen.end.bands[0].opacity],
+			own: seen.start.own,
+			overflow: seen.start.overflow,
+			overflowAfter: getComputedStyle(drawing()).overflow,
+		};
+	});
+	const close = ([a, b]) => assert.ok(Math.abs(a - b) < 0.1, `${a} is not ${b}`);
+	close(held.start);
+	close(held.end);
+	close(held.frames.slice(0, 2));
+	close(held.frames.slice(2));
+	assert.ok(held.frames[0] > held.frames[2]);
+	assert.deepEqual(held.leaving, [1, 0]);
+	assert.deepEqual(held.own, ['address']);
+	assert.deepEqual([held.overflow, held.overflowAfter], ['visible', 'hidden']);
+});
+
+test('a click on the … row of a cut list makes the list the top, and Escape goes back to the outline with the same rows open', async () => {
+	const diagram = await atRoot(ordersDataCase, []);
+	const start = await outlineOf(diagram);
+	assert.equal(start.svg, dotnetOutline(ordersDataCase, '', []));
+	for (const [trail, openRows] of [
+		['staff', ['staff']],
+		['orders', ['staff', 'orders']],
+	]) {
+		const next = await levelChange(diagram);
+		await clickRow(diagram, trail);
+		await next();
+		await atRest(diagram);
+		assert.equal((await outlineOf(diagram)).svg, dotnetOutline(ordersDataCase, '', openRows));
+	}
+
+	const root = await outlineOf(diagram);
+	let next = await levelChange(diagram);
+	await clickRow(diagram, 'orders', 'more');
+	let detail = await next();
+	assert.deepEqual([detail.kind, detail.focus, detail.crumbs], ['down', 'orders', ['root', 'orders']]);
+	assert.ok(detail.moving > 0 && detail.longest <= 300, `${detail.moving} motions over ${detail.longest} ms`);
+	await atRest(diagram);
+	const top = await outlineOf(diagram);
+	assert.equal(top.svg, dotnetOutline(ordersDataCase, 'orders', ['staff', 'orders']));
+	assert.ok(top.height > root.height);
+	assert.deepEqual(top.leftovers, { ghosts: 0, motions: 0, overflowing: false });
+
+	next = await levelChange(diagram);
+	await page.keyboard.press('PageDown');
+	detail = await next();
+	assert.deepEqual([detail.kind, detail.page], ['next-page', 1]);
+	await atRest(diagram);
+
+	next = await levelChange(diagram);
+	await page.keyboard.press('Escape');
+	detail = await next();
+	assert.deepEqual([detail.kind, detail.focus], ['up', '']);
+	await atRest(diagram);
+	const back = await outlineOf(diagram);
+	assert.deepEqual(back.openRows, ['staff', 'orders']);
+	assert.equal(back.svg, root.svg);
+	assert.deepEqual(back.camera, start.camera);
+	assert.deepEqual(back.leftovers, { ghosts: 0, motions: 0, overflowing: false });
+});
+
+test('Enter on a focused row opens and closes it, and the row has the focus once the motion ends', async () => {
+	const diagram = await atRoot(ordersDataCase, []);
+	const focused = () =>
+		diagram.evaluate((e) => {
+			const id = e.shadowRoot.activeElement?.id;
+			return e.controller.level.outline.rows.find((r) => r.id === id)?.trail;
+		});
+	const focusStaff = () => diagram.evaluate((e) => e.shadowRoot.getElementById(e.controller.level.outline.rows.find((r) => r.trail === 'staff').id).focus());
+	await focusStaff();
+	for (const [key, kind, openRows] of [
+		['Enter', 'open-row', ['staff']],
+		['Enter', 'close-row', []],
+		['Space', 'open-row', ['staff']],
+	]) {
+		const next = await levelChange(diagram);
+		await page.keyboard.press(key);
+		const detail = await next();
+		assert.deepEqual([detail.kind, detail.row], [kind, 'staff']);
+		await atRest(diagram);
+		assert.equal(await focused(), 'staff');
+		const drawn = await outlineOf(diagram);
+		assert.equal(drawn.svg, dotnetOutline(ordersDataCase, '', openRows));
+	}
+
+	// In a full frame the rows that staff gives up go to the list above it, so the row moves while it has the focus.
+	let next = await levelChange(diagram);
+	await diagram.evaluate((e) => e.controller.openInPlace('orders'));
+	await next();
+	await atRest(diagram);
+	await focusStaff();
+	const index = (drawn) => drawn.rows.findIndex((r) => r.trail === 'staff');
+	const full = await outlineOf(diagram);
+	next = await levelChange(diagram);
+	await page.keyboard.press('Enter');
+	const detail = await next();
+	assert.deepEqual([detail.kind, detail.row], ['close-row', 'staff']);
+	await atRest(diagram);
+	const closed = await outlineOf(diagram);
+	assert.ok(index(closed) > index(full), `staff went from row ${index(full)} to ${index(closed)}`);
+	assert.equal(closed.svg, dotnetOutline(ordersDataCase, '', ['orders']));
+	assert.equal(await focused(), 'staff');
+});
+
+test('a second click while a motion plays, and a new source, each end on their own drawing with nothing of the motion left', async () => {
+	const diagram = await atRoot(smallDataCase);
+	const clickDuring = async (trail) => {
+		const next = await levelChange(diagram);
+		await clickRow(diagram, trail);
+		const detail = await next();
+		assert.ok(detail.moving > 0);
+	};
+	await clickDuring('till');
+	const playing = await outlineOf(diagram);
+	assert.ok(playing.leftovers.ghosts === 1, 'the first motion had ended before the second click');
+	await clickDuring('address');
+	const second = await outlineOf(diagram);
+	assert.equal(second.leftovers.ghosts, 1);
+	await atRest(diagram);
+	const ended = await outlineOf(diagram);
+	assert.deepEqual(ended.openRows, []);
+	assert.equal(ended.svg, dotnetOutline(smallDataCase, '', []));
+	assert.deepEqual(ended.leftovers, { ghosts: 0, motions: 0, overflowing: false });
+
+	// Two calls before the first draws: the second is the one drawn.
+	const last = await levelChange(diagram);
+	await diagram.evaluate(async (e) => {
+		e.controller.openInPlace('address');
+		await new Promise((resolve) => queueMicrotask(resolve));
+		e.controller.openInPlace('till');
+	});
+	assert.equal((await last()).row, 'till');
+	await atRest(diagram);
+	assert.equal((await outlineOf(diagram)).svg, dotnetOutline(smallDataCase, '', ['till']));
+
+	await clickDuring('address');
+	const source = cases.find((c) => c.id === ordersDataCase).source;
+	const moved = await diagram.evaluate(async (e, text) => {
+		const drawn = new Promise((resolve) => e.addEventListener('stm-render', resolve, { once: true }));
+		e.source = text;
+		// The drawing is still the old source's, whose rows the new one does not have.
+		const taken = e.controller.closeInPlace('till');
+		await drawn;
+		return taken;
+	}, source);
+	assert.equal(moved, false);
+	const replaced = await outlineOf(diagram);
+	assert.deepEqual(replaced.leftovers, { ghosts: 0, motions: 0, overflowing: false });
+	assert.equal(replaced.svg, results[ordersDataCase].svg);
+	await new Promise((resolve) => setTimeout(resolve, 350));
+	assert.equal((await outlineOf(diagram)).svg, replaced.svg);
+
+	await diagram.evaluate(async (e, text) => {
+		const drawn = new Promise((resolve) => e.addEventListener('stm-render', resolve, { once: true }));
+		e.source = text;
+		await drawn;
+	}, cases.find((c) => c.id === smallDataCase).source);
+	assert.equal((await outlineOf(diagram)).svg, results[smallDataCase].svg);
+});
+
+test('a host that prevents stm-click on a row leaves it closed, and the controller opens and closes it by its trail', async () => {
+	const diagram = await atRoot(smallDataCase, []);
+	await diagram.evaluate((e) => {
+		e.stmPrevented = [];
+		e.stmPreventClick = (event) => {
+			event.preventDefault();
+			e.stmPrevented.push(event.detail.drill);
+		};
+		e.addEventListener('stm-click', e.stmPreventClick);
+	});
+	await clickRow(diagram, 'till');
+	await page.waitForFunction((e) => e.stmPrevented.length > 0, { timeout: 5000 }, diagram);
+	await new Promise((resolve) => setTimeout(resolve, 300));
+	const prevented = await diagram.evaluate((e) => {
+		e.removeEventListener('stm-click', e.stmPreventClick);
+		return { openRows: e.controller.openRows, drill: e.stmPrevented[0] };
+	});
+	assert.deepEqual(prevented, { openRows: [], drill: { kind: 'open-row', focus: '', page: 0, filter: null, depth: 0, openRows: ['till'], row: 'till' } });
+
+	const result = await diagram.evaluate(async (e) => {
+		const c = e.controller;
+		const changed = () => new Promise((resolve) => e.addEventListener('stm-levelchange', (event) => resolve(event.detail.move.kind), { once: true }));
+		const refused = [c.openInPlace('street'), c.closeInPlace('till')];
+		let next = changed();
+		const opened = [c.openInPlace('till'), await next, [...c.openRows]];
+		const again = c.openInPlace('till');
+		next = changed();
+		const closed = [c.closeInPlace('till'), await next, [...c.openRows]];
+		return { refused, opened, again, closed };
+	});
+	assert.deepEqual(result, { refused: [false, false], opened: [true, 'open-row', ['till']], again: false, closed: [true, 'close-row', []] });
+	assert.deepEqual(await (await element(plansCase)).evaluate((e) => [e.controller.openRows, e.controller.openInPlace('/plans')]), [[], false]);
+	await atRest(diagram);
+});
+
+test('with reduced motion a row opens with no motion', async () => {
+	const diagram = await atRoot(smallDataCase, []);
+	await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+	const next = await levelChange(diagram);
+	await clickRow(diagram, 'till');
+	const detail = await next();
+	const drawn = await outlineOf(diagram);
+	await page.emulateMediaFeatures([]);
+	assert.deepEqual([detail.kind, detail.duration, detail.moving], ['open-row', 0, 0]);
+	assert.deepEqual(drawn.leftovers, { ghosts: 0, motions: 0, overflowing: false });
+	assert.equal(drawn.svg, dotnetOutline(smallDataCase, '', ['till']));
+});
+
+/** .NET's SVG of a data document at a level with a list of open rows, which cases.mjs lists. */
+function dotnetOutline(id, focus, openRows) {
+	const level = cases.find((c) => c.id === id).levels.find((l) => l.focus === focus && JSON.stringify(l.openRows) === JSON.stringify(openRows));
+	assert.ok(level, `cases.mjs lists no drawing of ${id} at ${JSON.stringify(focus)} with ${JSON.stringify(openRows)} open`);
+	return readFileSync(join(expected, level.file + '.svg'), 'utf8');
+}
+
+/**
+ * The element of a data document scrolled into view, fitted and at rest, drawn anew from its source, whose rows open as
+ * they do without a list. With openRows empty, each open row is closed.
+ */
+async function atRoot(id, openRows = null) {
+	const diagram = await element(id);
+	await diagram.evaluate(
+		async (e, text, close) => {
+			e.scrollIntoView({ block: 'center' });
+			const drawn = () => new Promise((resolve) => e.addEventListener('stm-render', resolve, { once: true }));
+			let next = drawn();
+			e.source = text + '\n';
+			await next;
+			next = drawn();
+			e.source = text;
+			await next;
+			while (close && e.controller.openRows.length > 0) {
+				next = drawn();
+				e.controller.closeInPlace(e.controller.openRows[0]);
+				await next;
+			}
+
+			await e.controller.fit();
+		},
+		cases.find((c) => c.id === id).source,
+		openRows !== null,
+	);
+	await atRest(diagram);
+	return diagram;
+}
+
+/** Clicks the middle of a data document's row, by its trail, or of the … row that cuts its branch with the mark more. */
+async function clickRow(diagram, trail, mark = null) {
+	const at = await diagram.evaluate(
+		(e, t, m) => {
+			const row = e.controller.level.outline.rows.find((r) => r.trail === t && (m === null ? r.mark !== 'more' : r.mark === m));
+			const c = e.controller.camera;
+			const host = e.getBoundingClientRect();
+			return { x: host.left + c.offsetX + c.scale * (row.box.x + row.box.width / 2), y: host.top + c.offsetY + c.scale * (row.box.y + row.box.height / 2) };
+		},
+		trail,
+		mark,
+	);
+	await page.mouse.click(at.x, at.y);
+}
+
+/** What a data document's element shows: its SVG, open rows, rows, height and camera, and what is left of a motion. */
+function outlineOf(diagram) {
+	return diagram.evaluate((e) => {
+		const drawn = e.shadowRoot.querySelector('.canvas > g > svg > svg');
+		const c = e.controller.camera;
+		const outline = e.controller.level.outline;
+		return {
+			svg: e.svg,
+			openRows: [...e.controller.openRows],
+			rows: outline.rows,
+			height: outline.height,
+			camera: { scale: c.scale, offsetX: c.offsetX, offsetY: c.offsetY },
+			leftovers: {
+				ghosts: e.shadowRoot.querySelectorAll('.stm-drill-ghosts').length,
+				motions: drawn.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation)).length,
+				overflowing: drawn.hasAttribute('data-stm-motion'),
+			},
+		};
+	});
+}
+
 /**
  * Listens for the element's next stm-levelchange, and resolves with a function that awaits its detail: the move's kind,
  * the level's focus, page and crumbs, the latency and duration, and the count and the longest end time of the drawing's
@@ -1509,6 +1906,7 @@ async function levelChange(diagram) {
 					const ends = drawn.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation)).map((a) => a.effect.getComputedTiming().endTime);
 					resolve({
 						kind: d.move.kind,
+						row: d.move.row,
 						focus: d.level.focus,
 						page: d.level.page,
 						crumbs: d.level.crumbs.map((c) => c.text),

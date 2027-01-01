@@ -1,8 +1,9 @@
 // Writes the diagrams of the sample page: the first case of each folder of corpus, as tools/packages/cli-compare.sh
 // picks them, the editor's first source, the animated diagrams, the mockups, the diagrams with icons, the collapsible
-// flowcharts, and the OpenAPI specs and the Avro schema drawn one level at a time. cases.json holds each with its source for the page, and
-// cases.txt holds .NET's renderer and the path of each for WebViewerSvgsTests, which writes .NET's SVGs. A level a
-// case drills to has a line of its own with its trail and the name of its SVG.
+// flowcharts, the OpenAPI specs and the Avro schema drawn one level at a time, and the data documents whose rows open in
+// place. cases.json holds each with its source for the page, and cases.txt holds .NET's renderer and the path of each for
+// WebViewerSvgsTests, which writes .NET's SVGs. A level a case drills to has a line of its own with its trail and the name
+// of its SVG, and then its list of open rows as JSON when it has one.
 //
 //   node viewers/web/sample/cases.mjs <repo> <out>
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -66,6 +67,25 @@ add('level', order, 'schemas', 'schemas', 'level: an Avro schema').levels = ['cu
 writeFileSync(join(out, 'generated', 'order-without-module.mmd'), 'avro\n"string"\n');
 add('level', relative(repo, join(out, 'generated', 'order-without-module.mmd')), 'default', 'default', 'level: an Avro schema without its module');
 
+// The data documents whose rows a reader opens in place: one that draws whole, and one whose 24 orders are cut with …. The
+// Chromium test moves through these lists of open rows and holds each drawing to .NET's of the same list.
+const outlined = (path, drawings) => {
+	add('outline', path).levels = drawings.map(([focus, openRows], i) => ({ focus, openRows, file: `${path}.level-${i + 1}` }));
+};
+outlined('corpus/data/json-shop.data', [
+	['', []],
+	['', ['address']],
+	['', ['till']],
+	['', ['address', 'till']],
+]);
+outlined('corpus/data/json-orders.data', [
+	['', []],
+	['', ['orders']],
+	['', ['staff']],
+	['', ['staff', 'orders']],
+	['orders', ['staff', 'orders']],
+]);
+
 const corpus = join(repo, 'corpus');
 for (const folder of readdirSync(corpus).sort()) {
 	if (!statSync(join(corpus, folder)).isDirectory()) continue;
@@ -79,6 +99,6 @@ for (const c of cases) {
 	c.source = readFileSync(join(repo, c.path), 'utf8');
 }
 writeFileSync(join(out, 'cases.json'), JSON.stringify(cases, null, '\t') + '\n');
-const lines = cases.flatMap((c) => [`${c.dotnet}\t${c.path}\n`, ...(c.levels ?? []).map((l) => `${c.dotnet}\t${c.path}\t${l.focus}\t${l.file}\n`)]);
+const lines = cases.flatMap((c) => [`${c.dotnet}\t${c.path}\n`, ...(c.levels ?? []).map((l) => `${c.dotnet}\t${c.path}\t${l.focus}\t${l.file}${l.openRows ? `\t${JSON.stringify(l.openRows)}` : ''}\n`)]);
 writeFileSync(join(out, 'cases.txt'), [...new Set(lines)].join(''));
 console.log(`${cases.length} diagrams, ${cases.filter((c) => c.group === 'corpus').length} of them corpus cases`);
