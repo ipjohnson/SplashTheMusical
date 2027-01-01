@@ -11,6 +11,9 @@ internal static class SchemaKeywords
 	/// <summary>The most characters of a <c>pattern</c> a constraint shows.</summary>
 	public const int MaxPattern = 32;
 
+	/// <summary>The one keyword of a constraint whose value may be of any length.</summary>
+	public const string Pattern = "pattern";
+
 	/// <summary>The most values of an <c>enum</c> a condition shows.</summary>
 	private const int MaxConditionValues = 3;
 
@@ -18,10 +21,18 @@ internal static class SchemaKeywords
 
 	private static readonly string[] FieldKeywords = BuildFieldKeywords();
 
+	private static readonly string[] ConstraintKeywords = BuildConstraintKeywords();
+
 	private static string[] BuildOwnKeywords() =>
 		["patternProperties", "propertyNames", "dependentRequired", "dependentSchemas", "dependencies", "if", "not", "required"];
 
 	private static string[] BuildFieldKeywords() => ["properties", "allOf", "oneOf", "anyOf"];
+
+	private static string[] BuildConstraintKeywords() =>
+	[
+		"minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength", "minItems", "maxItems",
+		"uniqueItems", "minProperties", "maxProperties", Pattern,
+	];
 
 	/// <summary>Whether a schema describes the fields of an object, or is a composition or a condition of schemas.</summary>
 	public static bool DescribesFields(MermaidValue schema) => Has(schema, FieldKeywords) || HasOwnRows(schema);
@@ -95,9 +106,10 @@ internal static class SchemaKeywords
 
 	/// <summary>
 	/// The constraints of a schema in short form, such as <c>1 to 64 chars, /^[a-z]+$/</c> or <c>&gt; 0</c>, or
-	/// <c>null</c> when it has none.
+	/// <c>null</c> when it has none. A pattern is cut after <see cref="MaxPattern"/> characters, unless
+	/// <paramref name="whole"/> holds.
 	/// </summary>
-	public static string? Constraints(MermaidValue? schema)
+	public static string? Constraints(MermaidValue? schema, bool whole = false)
 	{
 		if (schema is not { Kind: MermaidValueKind.Mapping })
 		{
@@ -119,12 +131,36 @@ internal static class SchemaKeywords
 		}
 
 		Add(text, Count(schema, "minProperties", "maxProperties", "field", "fields"));
-		if (schema["pattern"] is { Kind: MermaidValueKind.String } pattern)
+		if (PatternOf(schema) is { } pattern)
 		{
-			Add(text, $"/{Cut(pattern.String)}/");
+			Add(text, $"/{(whole ? pattern : Cut(pattern))}/");
 		}
 
 		return text.Length == 0 ? null : text.ToString();
+	}
+
+	/// <summary>The schema's <c>pattern</c>, or <c>null</c> when it has none.</summary>
+	public static string? PatternOf(MermaidValue? schema) =>
+		SchemaValues.Get(schema, Pattern) is { Kind: MermaidValueKind.String } pattern ? pattern.String : null;
+
+	/// <summary>Whether <see cref="Constraints"/> cuts the schema's <c>pattern</c>.</summary>
+	public static bool CutsPattern(MermaidValue? schema) => PatternOf(schema) is { Length: > MaxPattern };
+
+	/// <summary>Each keyword that <see cref="Constraints"/> reads, with its value as the schema writes it.</summary>
+	public static List<(string Keyword, string Value)> EachConstraint(MermaidValue schema)
+	{
+		var each = new List<(string Keyword, string Value)>();
+		foreach (var keyword in ConstraintKeywords)
+		{
+			if (schema[keyword] is { } value
+				&& (keyword == Pattern ? value.Kind == MermaidValueKind.String : value is { Kind: MermaidValueKind.Number } or { Kind: MermaidValueKind.Boolean, Boolean: true })
+				&& SchemaValues.Text(value) is { } text)
+			{
+				each.Add((keyword, text));
+			}
+		}
+
+		return each;
 	}
 
 	/// <summary>

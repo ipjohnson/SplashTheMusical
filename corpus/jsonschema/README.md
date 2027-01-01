@@ -13,9 +13,10 @@ such type, so a case has no oracle files, and the conformance harness, which rea
 | `definitions.yaml` | A root that holds only `$defs`, more of them than a page shows |
 | `cycle.json` | A schema that references itself through two others |
 | `keyword.yaml` | A schema with no `$schema`, which the keyword line `jsonschema` names |
+| `constraints.yaml` | Constraints that a row cuts: a long `pattern` of a field, of an array's items, of a member and beside a `$ref`, one over several rows, and a row with no room for a short one |
 | `drill.yaml` | A schema whose animation drills from the root through two schemas, and back up |
 
 `JsonSchemaCorpusTests` in `tests/SplashTheMusical.Tests/JsonSchema` draws every level of each case in every look and
 both SVG outputs, and writes each case back to its own text. `JsonSchemaLevelsTests` there holds the rows of the levels,
-`JsonSchemaReferenceTests` how a `$ref` resolves in each draft, and `JsonSchemaDetectionTests` which documents are
-schemas.
+`JsonSchemaConstraintsTests` the levels of cut constraints, `JsonSchemaReferenceTests` how a `$ref` resolves in each
+draft, and `JsonSchemaDetectionTests` which documents are schemas.

@@ -21,6 +21,12 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 	/// </summary>
 	protected abstract LevelTree Tree(TDocument document, ResourceLimits limits, Checkpoint checkpoint);
 
+	/// <summary>
+	/// The levels of <paramref name="document"/> that <paramref name="frame"/> draws, for a type whose rows open a level
+	/// when the frame has no room for them.
+	/// </summary>
+	protected virtual LevelTree Tree(TDocument document, LevelFrame frame, ResourceLimits limits, Checkpoint checkpoint) => Tree(document, limits, checkpoint);
+
 	internal sealed override bool DrawnInLevels => true;
 
 	internal sealed override bool Animated => true;
@@ -53,9 +59,10 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 	public sealed override LevelLayout Layout(TDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		var tree = Tree(document, context.Limits, context.Checkpoint);
 		var warnings = new List<MermaidDiagnostic>();
-		var view = Resolve(tree, context.Config, context.Level, warnings);
+		var frame = LevelBlock.FrameOf(context.Config.Level, DiagramType, warnings);
+		var tree = Tree(document, frame, context.Limits, context.Checkpoint);
+		var view = LevelView.Resolve(tree, frame, context.Level, context.Config.Level.Focus, warnings);
 		foreach (var warning in warnings)
 		{
 			context.Report(warning);
@@ -77,7 +84,8 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 	internal sealed override LevelView View(MermaidDocument document, MermaidConfig config, LevelChoice? choice, ICollection<MermaidDiagnostic>? diagnostics)
 	{
 		ArgumentNullException.ThrowIfNull(config);
-		return Resolve(TreeOf(document), config, choice, diagnostics);
+		var frame = LevelBlock.FrameOf(config.Level, DiagramType, diagnostics);
+		return LevelView.Resolve(TreeOf(document, frame), frame, choice, config.Level.Focus, diagnostics);
 	}
 
 	public sealed override void Render(TDocument document, LevelLayout layout, SvgWriter svg, DiagramRenderContext context)
@@ -111,17 +119,17 @@ internal abstract class LevelModule<TDocument> : DiagramModule<TDocument, LevelL
 		}
 	}
 
+	/// <summary>The levels in the frame that the document's own config sets, which an animation's steps name.</summary>
 	private LevelTree TreeOf(MermaidDocument document)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var own = AsDocument(document) ?? throw new ArgumentException($"A {document.DiagramType} document is not one the {DiagramType} module reads.", nameof(document));
-		return Tree(own, ResourceLimits.Default, default);
+		return TreeOf(document, LevelBlock.FrameOf(MermaidConfig.Resolve(null, document, DiagramType).Level, DiagramType, null));
 	}
 
-	private LevelView Resolve(LevelTree tree, MermaidConfig config, LevelChoice? choice, ICollection<MermaidDiagnostic>? diagnostics)
+	private LevelTree TreeOf(MermaidDocument document, LevelFrame frame)
 	{
-		var block = config.Level;
-		var frame = LevelBlock.FrameOf(block, DiagramType, diagnostics);
-		return LevelView.Resolve(tree, frame, choice, block.Focus, diagnostics);
+		ArgumentNullException.ThrowIfNull(document);
+		var own = AsDocument(document) ?? throw new ArgumentException($"A {document.DiagramType} document is not one the {DiagramType} module reads.", nameof(document));
+		return Tree(own, frame, ResourceLimits.Default, default);
 	}
 }

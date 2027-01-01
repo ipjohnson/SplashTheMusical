@@ -1,0 +1,36 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Parcel
+description: A parcel on its way from the shop to a customer
+type: object
+required: [code, weight]
+properties:
+  code:
+    type: string
+    description: Printed under the bar code
+    minLength: 10
+    pattern: ^(?:NL|BE|DE)-[0-9]{4}-(?:[A-Z]{2}[0-9]{6}|X[0-9]{8})$
+  weight: { type: number, exclusiveMinimum: 0, maximum: 30, description: In kilograms }
+  tags: { type: array, maxItems: 5, items: { type: string, maxLength: 64 } }
+  routes:
+    type: array
+    uniqueItems: true
+    description: The depots on the way
+    items: { type: string, pattern: '^(?:north|south|east|west)-depot-[0-9]{1,3}$' }
+  email:
+    type: string
+    maxLength: 254
+    pattern: ^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$
+  confirmationCodeOfTheDepotThatReceivesTheParcel: { type: string, format: uri-reference, minLength: 7, maxLength: 12, pattern: '^[A-Z]{3}-[0-9]{3,8}$' }
+  slot: { $ref: '#/$defs/Slot' }
+  reference:
+    $ref: '#/$defs/Slot'
+    pattern: ^(?:morning|afternoon|evening)-[0-9]{2}$
+  sender:
+    oneOf:
+      - { type: string, pattern: '^shop-(?:amsterdam|antwerp|cologne)-[0-9]+$' }
+      - { type: integer, minimum: 1 }
+$defs:
+  Slot:
+    type: string
+    description: When the parcel arrives
+    pattern: ^(?:morning|afternoon|evening|night)-(?:mon|tue|wed|thu|fri|sat|sun)$

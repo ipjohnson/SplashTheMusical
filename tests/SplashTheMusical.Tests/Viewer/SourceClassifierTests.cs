@@ -369,6 +369,10 @@ public class SourceClassifierTests
 		["railroadPeg"] = "railroad-peg-beta\n  Sum <- Term ('+' Term)* # sums",
 		["eventmodeling"] = "eventmodeling\n  tf 01 cmd Order ->> evt Placed\n  // a comment\n  data Order { \"id\": 1 }",
 		["swimlane"] = "swimlane-beta LR\n  subgraph Lane\n    A --> B\n  end",
+		["jsonSchema"] = "jsonschema\ntitle: Shelf # the top\nrequired: [books]\nproperties:\n  books: { type: array, maxItems: 40 }\n  code:\n    description: |\n      On the side\n    pattern: \"^[A-Z]: [0-9]+$\"\n  style:\n    - enum",
+		["json"] = "json\n{\n  \"name\": \"Oak: 2\",\n  \"count\" : -3.5,\n  \"open\":true,\n  \"tags\": [\"a\", null]\n}",
+		["jsonSchemaJson"] = "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"properties\": {\n    \"age\": { \"type\": \"integer\", \"minimum\": 18 }\n  }\n}",
+		["openapi"] = "# The shop\nopenapi: 3.1.0\ninfo:\n  title: Shop\npaths:\n  /orders/{id}:\n    get: {}",
 	};
 
 	/// <summary>The spans of each source of <see cref="TypeSources"/>, as <see cref="Spans"/> writes them.</summary>
@@ -1005,6 +1009,114 @@ public class SourceClassifierTests
 			"43 1 id B",
 			"47 3 keyword end",
 		],
+		["jsonSchema"] =
+		[
+			"0 10 diagram-type jsonschema",
+			"11 5 property title",
+			"16 1 punctuation :",
+			"18 5 text Shelf",
+			"24 9 comment # the top",
+			"34 8 property required",
+			"42 1 punctuation :",
+			"44 1 punctuation [",
+			"45 5 text books",
+			"50 1 punctuation ]",
+			"52 10 property properties",
+			"62 1 punctuation :",
+			"66 5 property books",
+			"71 1 punctuation :",
+			"73 1 punctuation {",
+			"75 4 property type",
+			"79 1 punctuation :",
+			"81 5 text array",
+			"86 1 punctuation ,",
+			"88 8 property maxItems",
+			"96 1 punctuation :",
+			"98 2 number 40",
+			"101 1 punctuation }",
+			"105 4 property code",
+			"109 1 punctuation :",
+			"115 11 property description",
+			"126 1 punctuation :",
+			"128 1 punctuation |",
+			"136 11 text On the side",
+			"152 7 property pattern",
+			"159 1 punctuation :",
+			"161 17 string \"^[A-Z]: [0-9]+$\"",
+			"181 5 property style",
+			"186 1 punctuation :",
+			"192 1 punctuation -",
+			"194 4 text enum",
+		],
+		["json"] =
+		[
+			"0 4 diagram-type json",
+			"5 1 punctuation {",
+			"9 6 property \"name\"",
+			"15 1 punctuation :",
+			"17 8 string \"Oak: 2\"",
+			"25 1 punctuation ,",
+			"29 7 property \"count\"",
+			"37 1 punctuation :",
+			"39 4 number -3.5",
+			"43 1 punctuation ,",
+			"47 6 property \"open\"",
+			"53 1 punctuation :",
+			"54 4 text true",
+			"58 1 punctuation ,",
+			"62 6 property \"tags\"",
+			"68 1 punctuation :",
+			"70 1 punctuation [",
+			"71 3 string \"a\"",
+			"74 1 punctuation ,",
+			"76 4 text null",
+			"80 1 punctuation ]",
+			"82 1 punctuation }",
+		],
+		["jsonSchemaJson"] =
+		[
+			"0 1 punctuation {",
+			"4 9 property \"$schema\"",
+			"13 1 punctuation :",
+			"15 46 string \"https://json-schema.org/draft/2020-12/schema\"",
+			"61 1 punctuation ,",
+			"65 12 property \"properties\"",
+			"77 1 punctuation :",
+			"79 1 punctuation {",
+			"85 5 property \"age\"",
+			"90 1 punctuation :",
+			"92 1 punctuation {",
+			"94 6 property \"type\"",
+			"100 1 punctuation :",
+			"102 9 string \"integer\"",
+			"111 1 punctuation ,",
+			"113 9 property \"minimum\"",
+			"122 1 punctuation :",
+			"124 2 number 18",
+			"127 1 punctuation }",
+			"131 1 punctuation }",
+			"133 1 punctuation }",
+		],
+		["openapi"] =
+		[
+			"0 10 comment # The shop",
+			"11 7 property openapi",
+			"18 1 punctuation :",
+			"20 5 text 3.1.0",
+			"26 4 property info",
+			"30 1 punctuation :",
+			"34 5 property title",
+			"39 1 punctuation :",
+			"41 4 text Shop",
+			"46 5 property paths",
+			"51 1 punctuation :",
+			"55 12 property /orders/{id}",
+			"67 1 punctuation :",
+			"73 3 property get",
+			"76 1 punctuation :",
+			"78 1 punctuation {",
+			"79 1 punctuation }",
+		],
 	};
 
 	public static IEnumerable<string> Types() => TypeSources.Keys;
@@ -1227,6 +1339,62 @@ public class SourceClassifierTests
 			"61 1 punctuation :",
 			"63 1 number 3",
 		]);
+	}
+
+	[VerifyTest]
+	[Row("{", "punctuation {")]
+	[Row("# a note\n$schema: x", "comment # a note")]
+	[Row("$schema: x", "property $schema")]
+	[Row("\"openapi\": 3", "property \"openapi\"")]
+	[Row("title:", "property title")]
+	[Row("---\na: b\n---\n---\nopenapi: 3.1.0", "punctuation ---")]
+	[Row("yaml\na: 1", "diagram-type yaml")]
+	[Row("toml\na = 1", "diagram-type toml")]
+	[Row("sketch a: b", "diagram-type sketch")]
+	[Row("gantt: a", "diagram-type gantt")]
+	[Row("openapi", "diagram-type openapi")]
+	public void ASourceWithNoTypeLineThatStartsAsADocumentIsReadAsYaml(string source, string first)
+	{
+		var body = source.StartsWith("---\n", StringComparison.Ordinal) ? 5 : 0;
+
+		string.Join(' ', Spans(source)[body].Split(' ').Skip(2)).Should().Be(first);
+	}
+
+	[VerifyTest]
+	public void TheKeysOfEverySchemaOfTheCorpusAreProperties()
+	{
+		var problems = new List<string>();
+		var read = 0;
+		foreach (var folder in (string[])["jsonschema", "openapi"])
+		{
+			foreach (var path in Directory.EnumerateFiles(Repository.Resolve("corpus/" + folder)).Where(f => !f.EndsWith(".md", StringComparison.Ordinal)))
+			{
+				var source = File.ReadAllText(path);
+				var name = Path.GetFileName(path);
+				var spans = SourceClassifier.Classify(source);
+				var end = 0;
+				foreach (var span in spans)
+				{
+					if (span.Start < end)
+					{
+						problems.Add($"{name}: the span at {span.Start} starts before {end}.");
+					}
+
+					end = span.Start + span.Length;
+				}
+
+				var keys = spans.Where(s => s.Kind == SourceKind.Property).Select(s => source.Substring(s.Start, s.Length).Trim('"')).ToHashSet();
+				if (!keys.Contains("properties") && !keys.Contains("$defs") && !keys.Contains("paths"))
+				{
+					problems.Add($"{name}: no key of the document is a property.");
+				}
+
+				read++;
+			}
+		}
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+		read.Should().BeGreaterThan(0);
 	}
 
 	[VerifyTest]

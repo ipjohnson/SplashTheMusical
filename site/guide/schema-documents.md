@@ -77,9 +77,10 @@ $ stm render user.schema.json -o user.svg
 $ stm render user.schema.json --focus address -o address.svg
 ```
 
-The top level lists the root's fields, each with its type and its constraints in short form, such as `≤ 254 chars`. A
-field with a `$ref` opens the schema it names, and a `$ref` back to a schema above goes back up to it. The row `$defs`
-or `definitions` opens the list of the definitions.
+The top level lists the root's fields, each with its type and its constraints in short form, such as `≤ 254 chars`, and
+for an array those of its items, such as `each ≤ 64 chars`. A field whose row cuts a long `pattern` opens a level that
+shows it whole. A field with a `$ref` opens the schema it names, and a `$ref` back to a schema above goes back up to it.
+The row `$defs` or `definitions` opens the list of the definitions.
 
 A config file whose `$schema` names the schema of its own tool is no JSON Schema, and `stm render` draws it as a data
 document, whatever the file's name. A schema with no `$schema` needs the line `jsonschema` before it, or a file name

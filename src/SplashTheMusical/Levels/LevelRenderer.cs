@@ -76,6 +76,9 @@ internal static class LevelRenderer
 	private const double NullBar = 9;
 	private const double SeparatorRoom = 6;
 
+	/// <summary>The room a preview needs to be drawn at all.</summary>
+	private const double LeastPreview = 24;
+
 	/// <summary>The height of each row of <paramref name="frame"/>.</summary>
 	public static double RowHeight(LevelFrame frame) => (frame.Height - CrumbHeight - HeadHeight - FooterHeight) / frame.Rows;
 
@@ -137,6 +140,109 @@ internal static class LevelRenderer
 
 		return null;
 	}
+
+	/// <summary>
+	/// Whether <paramref name="row"/>, which opens nothing, shows <paramref name="start"/>, the start of its
+	/// <see cref="LevelRow.Preview"/>, whole in <paramref name="frame"/>. It is measured in
+	/// <see cref="LevelStyle.DefaultFontFamily"/>, so the levels of a tree are the same in every look.
+	/// </summary>
+	public static bool ShowsWhole(LevelRow row, string start, LevelFrame frame)
+	{
+		var content = frame.Width - (2 * Padding);
+		var flags = ((row.Flags & LevelRowFlags.ReadOnly) != 0 ? FlagSize + MarkGap : 0) + ((row.Flags & LevelRowFlags.WriteOnly) != 0 ? FlagSize + MarkGap : 0);
+		var nulled = (row.Flags & LevelRowFlags.Nullable) != 0 ? NullBar + Width(NullText, RowSize, 400) : 0;
+		var right = flags;
+		if (row.Type is { Length: > 0 } type)
+		{
+			right = Math.Min(Width(type, RowSize, 400) + nulled + flags, content * 0.45) + (flags > 0 ? Gap : 0);
+		}
+
+		foreach (var badge in row.Badges)
+		{
+			right += Width(badge.Text, MarkSize, 600) + (2 * MarkPadding) + MarkGap;
+		}
+
+		var left = Width(row.Name, RowSize, 400) + Gap;
+		if ((row.Flags & LevelRowFlags.Required) != 0)
+		{
+			left += Width("*", RowSize, 700) + 1;
+		}
+
+		for (var i = 0; i < row.Chips.Count && i < MaxChips; i++)
+		{
+			left += Width(row.Chips[i].Text, MarkSize, 600) + (2 * MarkPadding) + MarkGap;
+		}
+
+		if (row.Chips.Count > MaxChips)
+		{
+			left += Width("+" + Number(row.Chips.Count - MaxChips), MarkSize, 600) + (2 * MarkPadding) + MarkGap;
+		}
+
+		var text = Width(start, PreviewSize, 400);
+		if (row.Preview is { } preview && preview.Length > start.Length)
+		{
+			text += Width(Ellipsis, PreviewSize, 400);
+		}
+
+		return Math.Max(text, LeastPreview) < content - right - left - Gap;
+	}
+
+	/// <summary>
+	/// <paramref name="text"/> in parts that a row named <paramref name="name"/> each shows whole as its
+	/// <see cref="LevelRow.Preview"/> in <paramref name="frame"/>. No part starts or ends with a space, which SVG drops,
+	/// unless the text has no other place to part.
+	/// </summary>
+	public static List<string> Lines(string name, string text, LevelFrame frame)
+	{
+		var room = frame.Width - (2 * Padding) - Width(name, RowSize, 400) - (2 * Gap);
+		var lines = new List<string>();
+		var at = 0;
+		while (at < text.Length)
+		{
+			// The longest part that fits, found by halving. No character is narrower than a pixel.
+			var low = 1;
+			var high = Math.Min(text.Length - at, Math.Max((int)room, 1));
+			while (low < high)
+			{
+				var mid = (low + high + 1) / 2;
+				if (Width(text.Substring(at, mid), PreviewSize, 400) < room)
+				{
+					low = mid;
+				}
+				else
+				{
+					high = mid - 1;
+				}
+			}
+
+			var end = at + low;
+			if (end < text.Length)
+			{
+				while (end > at + 1 && (text[end] == ' ' || text[end - 1] == ' '))
+				{
+					end--;
+				}
+
+				if (end == at + 1)
+				{
+					end = at + low;
+				}
+
+				if (char.IsLowSurrogate(text[end]) && char.IsHighSurrogate(text[end - 1]))
+				{
+					end += end > at + 1 ? -1 : 1;
+				}
+			}
+
+			lines.Add(text.Substring(at, end - at));
+			at = end;
+		}
+
+		return lines;
+	}
+
+	private static double Width(string text, double size, int weight) =>
+		TextMeasurer.Default.Measure(text, new FontSpec(LevelStyle.DefaultFontFamily, size, weight)).Width;
 
 	private static void WriteFrame(Pen pen, LevelFrame frame)
 	{
@@ -455,7 +561,7 @@ internal static class LevelRenderer
 			}
 		}
 
-		if (row.Preview is { Length: > 0 } preview && leftLimit - x > 24)
+		if (row.Preview is { Length: > 0 } preview && leftLimit - x > LeastPreview)
 		{
 			pen.Text(x + (drawn > 0 || hidden > 0 ? Gap - MarkGap : 0), middle, pen.Fit(preview, PreviewSize, 400, leftLimit - x), PreviewSize, 400, style.Muted, "stm-level-preview");
 		}

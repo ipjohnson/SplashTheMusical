@@ -11,6 +11,9 @@ internal enum SourceBody
 
 	/// <summary>A mockup's YAML body: its keys, selectors, attributes and values, and the CSS of its <c>style</c> blocks.</summary>
 	Mockup,
+
+	/// <summary>A YAML or JSON document: its keys and values.</summary>
+	Yaml,
 }
 
 /// <summary>
@@ -118,6 +121,8 @@ internal static class SourceTables
 	[
 		new(["flowchart", "graph", "swimlane-beta"], SourceBody.Flowchart) { Keywords = FlowchartKeywords, WordsAreIds = true },
 		new(["mockup"], SourceBody.Mockup) { Keywords = MockupBodyKeys },
+		// The keyword lines of JsonSchemaDocument and DataReader. TOML is not read as YAML is, so it has no table.
+		new(["jsonschema", "json", "yaml"], SourceBody.Yaml) { LineComments = ["#"] },
 		// SequenceLexer.
 		new(["sequenceDiagram"], SourceBody.Lines)
 		{
