@@ -38,5 +38,5 @@ public class DataCorpusTests
 		}
 	}
 
-	private static string Source(string name) => File.ReadAllText(Path.Combine(Repository.Resolve("corpus/data"), name + ".data")).ReplaceLineEndings("\n");
+	internal static string Source(string name) => File.ReadAllText(Path.Combine(Repository.Resolve("corpus/data"), name + ".data")).ReplaceLineEndings("\n");
 }
