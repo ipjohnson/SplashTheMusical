@@ -230,6 +230,28 @@ public class ErAnnotationTests
 		acrossTheNote.Should().Throw<ArgumentException>();
 	}
 
+	/// <summary>The rule for a direction does not cross U+2028 or U+2029, so a name that holds one before the word is a table.</summary>
+	[VerifyTest]
+	[Row("\u2028direction")]
+	[Row("\u2029direction")]
+	[Row("a\u2028b-direction")]
+	public void WritesATableWhoseNameHasALineEndBeforeDirection(string name)
+	{
+		var written = Mermaid.Default.Write(new ErDocument { Statements = [new ErEntity(name), new ErEntity("LR")] });
+
+		((ErDocument)Mermaid.Default.Parse(written)).Statements.Select(s => (s as ErEntity)?.Name).Should().Equal([name, "LR"]);
+	}
+
+	[VerifyTest]
+	[Row("direction\u2028")]
+	[Row("a-direction")]
+	public void RefusesATableThatTheRuleForADirectionStillReads(string name)
+	{
+		Action write = () => Mermaid.Default.Write(new ErDocument { Statements = [new ErEntity(name), new ErEntity("LR")] });
+
+		write.Should().Throw<ArgumentException>();
+	}
+
 	[VerifyTest]
 	public void ADiagramThatDoesNotParseStillReportsItsError()
 	{

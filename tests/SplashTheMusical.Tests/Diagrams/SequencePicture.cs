@@ -344,13 +344,13 @@ public sealed class SequencePicture
 		_ => throw new InvalidOperationException($"No test knows the box {type}."),
 	};
 
-	private static Box Rect(XElement element, string type, string id)
+	internal static Box Rect(XElement element, string type, string id)
 	{
 		var (left, top) = (Number(element, "x"), Number(element, "y"));
 		return new Box(type, id, left, top, left + Number(element, "width"), top + Number(element, "height"));
 	}
 
-	private static TextBox ReadText(XElement element, string type)
+	internal static TextBox ReadText(XElement element, string type)
 	{
 		var spans = element.Elements().Where(e => e.Name.LocalName == "tspan").ToList();
 		var parts = spans.Count > 0 ? spans : [element];
@@ -373,22 +373,22 @@ public sealed class SequencePicture
 		return new TextBox(type, rows.Min(r => r.Left), rows.Min(r => r.Top), rows.Max(r => r.Right), rows.Max(r => r.Bottom), [.. parts.Select(p => p.Value)]) { Rows = rows, Fill = (string)element.Attribute("fill")! };
 	}
 
-	private static Box Bounds(XElement path, string type)
+	internal static Box Bounds(XElement path, string type)
 	{
 		var points = Points(path);
 		return new Box(type, "", points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
 	}
 
 	/// <summary>The ends of a path's lines and curves. A curve of a loop counts with its corner.</summary>
-	private static List<(double X, double Y)> Points(XElement path)
+	internal static List<(double X, double Y)> Points(XElement path)
 	{
 		var numbers = ((string)path.Attribute("d")!).Split(['M', 'L', 'Q', 'Z', ','], StringSplitOptions.RemoveEmptyEntries).Select(Parse).ToList();
 		return [.. Enumerable.Range(0, numbers.Count / 2).Select(i => (numbers[2 * i], numbers[(2 * i) + 1]))];
 	}
 
-	private static double Number(XElement element, string name) => Parse((string)element.Attribute(name)!);
+	private static double Number(XElement element, string name) => Parse((string?)element.Attribute(name) ?? throw new InvalidOperationException($"{element} has no {name}"));
 
-	private static double Parse(string text) => double.Parse(text, CultureInfo.InvariantCulture);
+	internal static double Parse(string text) => double.Parse(text, CultureInfo.InvariantCulture);
 
 	public record Box(string Name, string Id, double Left, double Top, double Right, double Bottom)
 	{

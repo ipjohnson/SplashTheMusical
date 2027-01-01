@@ -411,6 +411,7 @@ internal static class ErWriter
 	/// Refuses <c>direction</c>, space and <c>TB</c>, <c>BT</c>, <c>RL</c> or <c>LR</c> in the text of a statement the
 	/// lexer reads in its initial condition. The rule <c>.*direction\s+TB[^\n]*</c> runs before every other there, and
 	/// its space may run into the next line, over the annotations between, which mermaid.js takes out before it lexes.
+	/// Its <c>.*</c> does not cross a U+2028 or U+2029, so the rule misses a <c>direction</c> after one in the same word.
 	/// </summary>
 	private static void CheckDirections(StringBuilder output, List<(int Start, int End)> initial)
 	{
@@ -424,7 +425,7 @@ internal static class ErWriter
 		{
 			for (var at = start; at + 9 <= end; at++)
 			{
-				if (!text.AsSpan(at, 9).Equals("direction", StringComparison.OrdinalIgnoreCase))
+				if (!text.AsSpan(at, 9).Equals("direction", StringComparison.OrdinalIgnoreCase) || FollowsLineEndInWord(text.AsSpan(start, at - start)))
 				{
 					continue;
 				}
@@ -441,6 +442,20 @@ internal static class ErWriter
 				}
 			}
 		}
+	}
+
+	/// <summary>Whether the word that <paramref name="before"/> ends in holds a U+2028 or U+2029. The lexer starts no token inside a word.</summary>
+	private static bool FollowsLineEndInWord(ReadOnlySpan<char> before)
+	{
+		for (var i = before.Length - 1; i >= 0 && ErLexer.IsUnicodeTextChar(before[i]); i--)
+		{
+			if (before[i] is (char)0x2028 or (char)0x2029)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static int SkipSpaceAndAnnotations(string text, int at)
