@@ -17,10 +17,11 @@ public static class ClassicLook
 	/// <summary>
 	/// A <see cref="SplashTheMusical.Mermaid"/> whose site config sets <c>look: classic</c> and locks <c>look</c> with
 	/// mermaid's default <c>secure</c> keys, so the front matter and directives cannot change it. It reads the same source
-	/// text as <see cref="Mermaid.Default"/>, so the two renders parse alike and differ only in the look.
+	/// text as <see cref="MermaidLook.Mermaid"/>, so the two renders parse alike and differ only in the look.
 	/// </summary>
 	public static Mermaid Mermaid { get; } = new(new MermaidOptions
 	{
+		Look = MermaidLook.Name,
 		SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["look"] = MermaidValue.FromString("classic") }),
 		LockedKeys = [.. new MermaidConfig().Secure ?? [], "look"],
 	});

@@ -268,7 +268,8 @@ const where = d => (d.line > 0 ? `${d.line}:${d.column} ` : '')
 							<select v-model="tryLook">
 								<option value="splash">splash</option>
 								<option v-for="look in allLooks" :key="look.name" :value="look.name">{{ look.name }}</option>
-								<option value="">mermaid.js</option>
+								<option value="stm">stm</option>
+								<option value="mermaid">mermaid</option>
 							</select>
 						</label>
 					</div>

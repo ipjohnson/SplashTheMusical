@@ -5,8 +5,8 @@ namespace SplashTheMusical;
 /// author wrote: <c>classDef</c>, <c>style</c>, <c>linkStyle</c>, a class of <c>:::</c>, <c>class</c> or
 /// <c>cssClass</c> outside <see cref="AllowedClasses"/>, a quadrant point's own styles, C4's
 /// <c>UpdateElementStyle</c> and <c>UpdateRelStyle</c>, and the config keys <c>theme</c>, <c>themeVariables</c>,
-/// <c>themeCSS</c>, <c>look</c> and <c>fontFamily</c> of the front matter and the directives, at every depth. The site
-/// config, the look and the theme still apply.
+/// <c>themeCSS</c>, <c>look</c> and <c>fontFamily</c> of the front matter and the directives, at every depth, and the
+/// annotation <c>%% @look</c>. The site config, the host's look and the theme still apply.
 /// </summary>
 /// <remarks>
 /// It is about uniform output, not safety: the output is sanitized either way. The config keys are dropped as

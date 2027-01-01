@@ -1,9 +1,10 @@
 # Enhanced Mermaid diagrams
 
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
-Three parts are built: [the frame](#the-frame), [the tones](#the-tones), and the reading of comments, which are checked
-and written back. No type draws any of them yet. A gantt chart takes all of its words, and every other type the words of
-the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type
+Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
+written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` is the one word that
+changes a drawing. No type has an enhanced layout yet. A gantt chart takes all of its words, and every other type the
+words of the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type
 and when to write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks
 it.
 
@@ -160,6 +161,7 @@ plan.mmd:14:8: warning: '@note' has no statement under it.
 | Nothing stands under it | No statement follows |
 | The statement takes no such word | `@owner` stands above a `section`, for instance |
 | The word stands twice | A word that may be given once has two values. The last one counts |
+| No look has the name | `@look` names a look that the host does not have |
 | The name is not in the source | `@group` names a table, or `@event` a category, that the source does not have |
 
 An annotation whose value holds `%%{` gets a warning too, and a write leaves it out, because `%%{` starts a directive.
@@ -541,14 +543,16 @@ and a kind with the tone `other` dash-dotted. Every other edge is solid.
 
 The owner asked on Dec 31, 2026: "why don't we always do this as the default and people can opt back to mermaid?"
 
-- **The look `stm`** is the look of a host that names none. It starts equal to the look `mermaid`: the same config,
-  theme and stylesheet.
-- **An option of `LookOptions`** holds the diagram types that draw in the enhanced layout. It is empty in
-  `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm` and every look of `StmLook.All` hold the
-  types that are finished.
-- **A type turns on by itself.** Its last step adds it to the option, once every case of its corpus draws well.
-  Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are kept.
-- **A module reads the option and never the look's name**, as
+- **The look `stm`**, `StmDefaultLook`, is the look of a host that names none. It has the config, the theme and the
+  stylesheet of the look `mermaid`.
+- **`LookOptions.EnhancedTypes`** holds the diagram types that draw in the enhanced layout. It is empty in
+  `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
+  those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
+  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which is empty until the first type is.
+- **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
+  well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
+  kept.
+- **A module asks `LookOptions.Enhances` and never reads the look's name**, as
   [adding-a-diagram-type.md](adding-a-diagram-type.md) says.
 
 The ways back to mermaid.js's drawing:
@@ -556,17 +560,22 @@ The ways back to mermaid.js's drawing:
 | Who | How | What changes |
 |---|---|---|
 | A host | `Look = "mermaid"` in `MermaidOptions` or in a render's options | Every diagram |
-| A person at a shell | `stm render --look mermaid` | One render |
+| A person at a shell | `stm render --look mermaid`, which wins over the source's `@look` | One render |
 | An author | `%% @look mermaid` | One diagram, in every host that has not locked its look |
 
 `@look` takes the name of any look the host has. It names a whole design and not a colour. An author's `@look` wins
-over the host's look unless the host has locked it. A name that is no look of the host is a warning.
+over the host's look, also over one a render names, unless the host has locked it. `MermaidOptions.LockLook` locks it,
+and so does `StrictStyling`, which reports or refuses an `@look` with the rest of the author's styling. A name that is
+no look of the host is a warning, and the host's look draws. The parse gives the warning, and so does a render to the
+`RenderOptions.Diagnostics` that do not hold it yet. The names are those of the instance that draws, so a document that
+one `Mermaid` parsed finds the looks of the one that renders it.
 
 In the look `mermaid`, only `@look` has an effect. The other annotations are read as in every look and draw nothing,
 the frame's among them.
 
-The conformance levels, the fuzzing, the L4 rasters and the budgets name the look `mermaid`. They go on comparing STM
-with mermaid.js.
+The conformance levels, the fuzzing, the L4 rasters, the same-picture tests and the budgets name the look `mermaid`, as
+`StmFactsProvider.OracleLook` and `StmBenchmarks.Stm`. They go on comparing STM with mermaid.js. `DefaultLookTests`
+holds the look `stm` to the look `mermaid` in the types that have no enhanced layout.
 
 ## What a plain source gets
 

@@ -32,6 +32,27 @@ public class StmAnnotationTests
 		Run(source, "render").Stdout.Should().Be(Run("flowchart TD\nA --> B\n", "render").Stdout);
 	}
 
+	[VerifyTest]
+	public void TheSourcesLookIsDrawnUnlessTheLookOptionNamesOne()
+	{
+		const string Plain = "pie\n\"a\" : 1\n";
+		const string Calm = "%% @look calm\n" + Plain;
+
+		Run(Calm, "render").Should().Be(Run(Plain, "render", "--look", "calm"));
+		Run(Calm, "render", "--look", "mermaid").Should().Be(Run(Plain, "render", "--look", "mermaid"));
+		Run(Calm, "render", "--look", "stm").Should().Be(Run(Plain, "render"));
+	}
+
+	[VerifyTest]
+	public void ALookNoOneKnowsIsAWarning()
+	{
+		var (code, stdout, stderr) = Run("%% @look plaid\npie\n\"a\" : 1\n", "render");
+
+		code.Should().Be(0);
+		stderr.Should().Be("1:10: warning: '@look' takes the name of a look, and no look is named 'plaid'.\n");
+		stdout.Should().Be(Run("pie\n\"a\" : 1\n", "render").Stdout);
+	}
+
 	private static (int Code, string Stdout, string Stderr) Run(string stdin, params string[] args)
 	{
 		using var stdout = new StringWriter();

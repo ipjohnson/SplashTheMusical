@@ -49,7 +49,7 @@ public sealed partial class Mermaid
 		// animation has none of them, it is also the SVG, so one render gives both. The edge animations of mermaid.js's
 		// own syntax add none.
 		var shared = (options?.Output ?? _options.Output).PresentationAttributes
-			&& !LookFor(options).Options.CompactOutput
+			&& !LookFor(document, options).Options.CompactOutput
 			&& (model is null || (!AnimationStates.HasStates(model) && !AnimationMessages.HasMessages(model)
 				&& !(ModuleFor(document) is DiagramModuleBase drawn && drawn.LayersDrawMore(document, model))));
 		var svg = shared ? null : RenderSvg(document, options, limits, checkpoint);
