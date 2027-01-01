@@ -237,11 +237,12 @@ string svg = stm.RenderSvg("avro\n" + File.ReadAllText("order.avsc"));
 ```
 
 ```ts [TypeScript]
-import { createMermaid } from 'splash-the-musical';
+import { createMermaid, renderSvg } from 'splash-the-musical';
 import { avro } from 'splash-the-musical/schema-modules';
 
 const stm = createMermaid({ modules: [avro] });
-const svg = stm.renderSvg('avro\n{ "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID"] }');
+const source = 'avro\n{ "type": "enum", "name": "Status", "symbols": ["OPEN", "PAID"] }';
+const svg = renderSvg(source, undefined, stm);
 ```
 
 ```dart [Dart]

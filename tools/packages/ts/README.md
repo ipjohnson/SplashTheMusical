@@ -39,12 +39,13 @@ config. A source that does not parse throws `MermaidParseException`.
 by its name, and `all`. A bundler leaves out those a page does not import:
 
 ```ts
-import { createMermaid } from 'splash-the-musical';
+import { createMermaid, renderSvg } from 'splash-the-musical';
 import { avro } from 'splash-the-musical/schema-modules';
 
-const svg = createMermaid({ modules: [avro] }).renderSvg(`avro
+const source = `avro
 { "type": "record", "name": "Order", "fields": [{ "name": "id", "type": "string" }] }
-`);
+`;
+const svg = renderSvg(source, undefined, createMermaid({ modules: [avro] }));
 ```
 
 `lookPaint(fill, stroke)`, `textMetrics(width, ascent, descent)` and `mermaidIcon(body, { width, height })` make the
