@@ -105,6 +105,12 @@ public enum DiagnosticSeverity : int
   Error = 0
   Info = 2
   Warning = 1
+public sealed record DiagramBox : IEquatable<DiagramBox>
+  public DiagramBox(double X, double Y, double Width, double Height)
+  public double Height { get; init; }
+  public double Width { get; init; }
+  public double X { get; init; }
+  public double Y { get; init; }
 public sealed record DiagramCrumb : IEquatable<DiagramCrumb>
   public DiagramCrumb(string Text, string Focus, int Page)
   public int Page { get; init; }
@@ -120,6 +126,7 @@ public sealed record DiagramGroup : IEquatable<DiagramGroup>
   public string? Parent { get; init; }
 public sealed record DiagramLevel : IEquatable<DiagramLevel>
   public DiagramLevel(string SvgId, string Focus, IReadOnlyList<DiagramCrumb> Crumbs, IReadOnlyList<DiagramLevelRow> Rows, IReadOnlyList<DiagramLevelFilter> Filters, int Filter, int Page, int Pages, int RowsPerPage, double Width, double Height, double BarHeight)
+  public DiagramOutline? Outline { get; init; }
   public IReadOnlyList<DiagramCrumb> Crumbs { get; init; }
   public IReadOnlyList<DiagramLevelFilter> Filters { get; init; }
   public IReadOnlyList<DiagramLevelRow> Rows { get; init; }
@@ -139,6 +146,28 @@ public sealed record DiagramLevelFilter : IEquatable<DiagramLevelFilter>
 public sealed record DiagramLevelRow : IEquatable<DiagramLevelRow>
   public DiagramLevelRow(string Name, string? Focus)
   public string Name { get; init; }
+  public string? Focus { get; init; }
+public sealed record DiagramOutline : IEquatable<DiagramOutline>
+  public DiagramBox Head { get; init; }
+  public DiagramOutline(IReadOnlyList<DiagramOutlineRow> Rows, IReadOnlyList<string> OpenRows, DiagramBox Head, double Height)
+  public IReadOnlyList<DiagramOutlineRow> Rows { get; init; }
+  public IReadOnlyList<string> OpenRows { get; init; }
+  public double Height { get; init; }
+public enum DiagramOutlineMark : int
+  Close = 2
+  More = 5
+  None = 0
+  Open = 1
+  Top = 3
+  Up = 4
+public sealed record DiagramOutlineRow : IEquatable<DiagramOutlineRow>
+  public DiagramBox Box { get; init; }
+  public DiagramOutlineMark Mark { get; init; }
+  public DiagramOutlineRow(string Name, string Trail, int Indent, DiagramOutlineMark Mark, string Id, DiagramBox Box, string? Focus)
+  public int Indent { get; init; }
+  public string Id { get; init; }
+  public string Name { get; init; }
+  public string Trail { get; init; }
   public string? Focus { get; init; }
 public interface IMermaid : IMermaidParser, IMermaidRenderer, IMermaidWriter
   public RenderedSvg Render(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
@@ -2023,6 +2052,7 @@ public sealed class CynefinTransition
 namespace SplashTheMusical.Diagrams.Er
 public sealed class ErAttribute
   public ErAttribute(string type, string name)
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
   public List<string> Keys { get; init; }
   public string Name { get; }
   public string Type { get; }
@@ -2089,6 +2119,7 @@ public sealed class ErRelationship : ErStatement
   public string Role { get; }
 public abstract class ErStatement
   protected ErStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 public sealed class ErStyle : ErStatement
   public ErStyle(List<string> ids, List<string> styles)
   public List<string> Ids { get; }

@@ -19,7 +19,10 @@ namespace SplashTheMusical;
 /// <param name="Pages">The number of pages of the filter's rows, 1 or more.</param>
 /// <param name="RowsPerPage">The rows a page holds.</param>
 /// <param name="Width">The frame's width, the same for every level.</param>
-/// <param name="Height">The frame's height, the same for every level.</param>
+/// <param name="Height">
+/// The frame's height, the same for every level. For an outline it is the most the drawing is tall, and
+/// <see cref="DiagramOutline.Height"/> is the height drawn.
+/// </param>
 /// <param name="BarHeight">The height of the bar of breadcrumbs across the top of the frame.</param>
 public sealed record DiagramLevel(
 	string SvgId,
@@ -33,7 +36,14 @@ public sealed record DiagramLevel(
 	int RowsPerPage,
 	double Width,
 	double Height,
-	double BarHeight);
+	double BarHeight)
+{
+	/// <summary>
+	/// The outline of a data document whose rows open in place, or <c>null</c> for a level drawn alone. Its rows are those
+	/// of <see cref="Rows"/>, at the same indexes.
+	/// </summary>
+	public DiagramOutline? Outline { get; init; }
+}
 
 /// <summary>One breadcrumb of a <see cref="DiagramLevel"/>. The crumb at depth <c>d</c> has the id <c>{SvgId}-crumb-{d}</c> when it is drawn.</summary>
 /// <param name="Text">The crumb's text.</param>

@@ -15,7 +15,14 @@ public sealed class ErDocument : MermaidDocument
 }
 
 /// <summary>One statement of an entity relationship diagram's body or of a subgraph.</summary>
-public abstract class ErStatement;
+public abstract class ErStatement
+{
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @about One purchase.</c>. Those above the diagram's own
+	/// <c>direction</c> are in <see cref="MermaidDocument.DiagramAnnotations"/>.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
+}
 
 /// <summary>
 /// An entity on its own: <c>NAME</c>, with an alias as <c>NAME[alias]</c>, classes as <c>NAME:::a,b</c> and
@@ -64,6 +71,9 @@ public sealed class ErAttribute
 
 	/// <summary>The comment without its quotes, or <c>null</c>.</summary>
 	public string? Comment { get; set; }
+
+	/// <summary>The annotations above the attribute, such as <c>%% @values placed, paid</c>.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>The cardinality at one end of a relationship.</summary>

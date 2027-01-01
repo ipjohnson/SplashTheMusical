@@ -20,7 +20,8 @@ internal static class ProtobufGenerator
 		select form switch
 		{
 			0 => $"// {text}\n",
-			1 => $"/* {text.Replace("*/", "", StringComparison.Ordinal)}\n * more\n */\n",
+			// Taking "*/" out would leave one in "**//".
+			1 => $"/* {text.Replace("*/", "* /", StringComparison.Ordinal)}\n * more\n */\n",
 			_ => "",
 		};
 

@@ -108,6 +108,39 @@ in a frame of fixed size, 640 by 360 with 8 rows, under breadcrumbs. Each row ha
 quoted, and the note writes its count as `{ 6 keys }`. The view ignores the open rows. `view: outline` is the default,
 and another value is a warning.
 
+## What a host reads
+
+`Mermaid.Level` gives a host the level a render with the same options draws, as a `DiagramLevel`: its crumbs, its page
+and the rows shown, each at the index of its `row-{i}` with the focus that makes its level the top. A data level has no
+filters. `DiagramLevel.Outline` tells the rest of the outline, so a host plans a click and its motion without reading the
+SVG. It is `null` with `view: levels`, and for every type that is not drawn as an outline.
+
+| `DiagramOutline` | What it gives |
+|---|---|
+| `Rows` | The rows shown, from the top down, at the indexes of `DiagramLevel.Rows` |
+| `OpenRows` | The list of open rows the drawing was made with, which draws it again. Without a list, the rows that opened |
+| `Head` | The box of the head |
+| `Height` | The height drawn. `DiagramLevel.Height` is the frame's, the most the drawing is tall |
+
+| `DiagramOutlineRow` | What it gives |
+|---|---|
+| `Name` | The row's name, and `…` for a `…` row |
+| `Trail` | The row's trail from the root, as a focus and the open rows write it. A `…` row has the trail of the branch it cuts |
+| `Indent` | The number of rows open in place above it |
+| `Mark` | `None`, `Open`, `Close`, `Top`, `Up`, or `More` for a `…` row |
+| `Id` | The id of its part, `{SvgId}-row-{i}` |
+| `Box` | The band it is drawn in, as wide as the frame |
+| `Focus` | The focus a click asks for. `null` for `None`, `Open` and `Close` |
+
+- The host owns the list of open rows. A click on `Open` adds the row's `Trail` to the end of its list, and a click on
+  `Close` takes it out.
+- A row has the same trail in every drawing that shows it. The trail and whether the mark is `More` name a row together,
+  apart from the rows of one level that share a key.
+- The boxes are in the view box's coordinates. The head's box ends where the first row's starts, and each row's ends where
+  the next starts. What is between the last row and `Height` is the pager.
+- `Mermaid.Level` describes a still drawing. An animation whose steps drill draws its levels as
+  [Animation](#animation) says, and `Mermaid.Level` does not follow its steps.
+
 ## Levels
 
 `DataReader` maps the tree of each reader onto one tree of `DataNode`, and `DataLevels` maps that onto the level model.
@@ -173,9 +206,7 @@ A static drawing shows as its top the level its focus names. The focus is a trai
 separated by `>`, such as `bin > 0` or `1 > spec > canary`, as `LevelTrail.Resolve` reads it. A `>` or a `\` in a key is
 escaped with `\`. A segment may also name a reference row by its definition, such as `&base`. `RenderOptions.Focus` comes
 first, then the `focus` of the config's `data` block. A focus that names no level is a warning, and the root is drawn.
-`RenderOptions.LevelPage` names the page drawn, from 0, and the first page is drawn without it. `Mermaid.Level` gives a
-host the level a render draws, with its crumbs, its page and the rows shown, each at the index of its `row-{i}` with the
-focus that makes its level the top. A data level has no filters.
+`RenderOptions.LevelPage` names the page drawn, from 0, and the first page is drawn without it.
 
 `LevelConfig` reads the `data` block, as it reads the block of every type drawn one level at a time, which the type's id
 names. `LevelBlock` checks the frame and the view.
@@ -287,7 +318,7 @@ at its top level that ends in `.schema.json` or `.schema.yaml` is a JSON Schema 
 a list of open rows, `view: levels`, an alias, a list that pages, several YAML documents and an animation that drills, each a `.data` file with its keyword line. `.data` keeps them out of the `.mmd` cases the oracle reads. `DataCorpusTests`
 holds each case to reading without a problem, writing back to its own text and drawing in both outputs.
 `DataDocumentTests` covers the mapping, the previews, the focus and the frame, `DataOutlineTests` the outline, its view and
-its open rows, `LevelOutlineTests` the outline rule, `LevelOutlineRendererTests` its drawing,
+its open rows, `DataOutlineLevelTests` what `DiagramLevel.Outline` gives against the SVG drawn, `LevelOutlineTests` the outline rule, `LevelOutlineRendererTests` its drawing,
 `DataDrillAnimationTests` the `drill` steps,
 `StmDataFileTests` the command, and `DataGenerator`
 gives `RoundTripPropertyTests` random documents of each format.
@@ -295,7 +326,8 @@ gives `RoundTripPropertyTests` random documents of each format.
 ## Not done
 
 - A viewer does not open or close a row in place yet. A click on any row that opens a level makes that level the top. The
-  next steps of ipjohnson/SplashTheMusical#1177 give a viewer the marks and the boxes of the rows, and the motion.
+  next steps of ipjohnson/SplashTheMusical#1177 have the viewers read [`DiagramLevel.Outline`](#what-a-host-reads) for a
+  click's move and its motion.
 - No budget holds the time of a data document. `DataBenchmarks` measures one, a generated JSON document of 10,000 lines:
   `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- data` writes `.artifacts/bench/data.md` with the
   time and the allocation of reading it and of drawing its root, a page of its list of records and one record.
