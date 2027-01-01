@@ -225,6 +225,8 @@ other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the
 STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi.md), [jsonschema](json-schema.md),
 [avro](avro.md) and the [data documents](data-documents.md), take no annotations.
 
+A [figure](figure.md#the-file) takes `@look` alone, and every other annotation is a comment in one.
+
 ## Each type's words
 
 Each example draws in mermaid.js as if its comments were not there.

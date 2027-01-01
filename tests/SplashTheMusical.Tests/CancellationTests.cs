@@ -106,6 +106,7 @@ public partial class CancellationTests
 		AddJsonSchema(sources);
 		AddAvro(sources);
 		AddData(sources);
+		AddFigure(sources);
 		return sources;
 	}
 
@@ -120,6 +121,8 @@ public partial class CancellationTests
 	static partial void AddAsyncApi(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddData(List<(IDiagramModule Module, string Source)> sources);
+
+	static partial void AddFigure(List<(IDiagramModule Module, string Source)> sources);
 
 	private static object? Sink;
 

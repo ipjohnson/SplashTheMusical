@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reading list",
+  "type": "object",
+  "required": ["name", "books"],
+  "properties": {
+    "name": { "type": "string" },
+    "owner": { "$ref": "#/$defs/Person" },
+    "books": { "type": "array", "items": { "$ref": "#/$defs/Book" } },
+    "parentList": { "$ref": "#", "description": "The list that this one is a part of" }
+  },
+  "$defs": {
+    "Person": {
+      "type": "object",
+      "required": ["fullName"],
+      "properties": {
+        "fullName": { "type": "string" },
+        "friends": { "type": "array", "items": { "$ref": "#/$defs/Person" } }
+      }
+    },
+    "Book": {
+      "type": "object",
+      "required": ["title", "publisher"],
+      "properties": {
+        "title": { "type": "string" },
+        "sequel": { "$ref": "#/$defs/Book" },
+        "publisher": {
+          "type": "object",
+          "required": ["office"],
+          "properties": {
+            "name": { "type": "string" },
+            "office": {
+              "type": "object",
+              "properties": {
+                "city": { "type": "string" },
+                "openingHours": {
+                  "type": "object",
+                  "description": "The fourth group down is a button",
+                  "properties": { "from": { "type": "string" }, "to": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

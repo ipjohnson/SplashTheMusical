@@ -251,6 +251,11 @@ internal ref struct AnnotationReader
 
 	private void Add(MermaidAnnotation annotation, AnnotationWord? word, int place)
 	{
+		if (word is null && _words.IgnoresOthers)
+		{
+			return;
+		}
+
 		var wordLength = annotation.Word.Length + 1;
 		var ofDiagram = word is { OfDiagram: true };
 		if (annotation.Value is { } text && text.Contains("%%{", StringComparison.Ordinal))

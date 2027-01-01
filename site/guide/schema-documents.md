@@ -163,6 +163,9 @@ A config file whose `$schema` names the schema of its own tool is no JSON Schema
 document, whatever the file's name. A schema with no `$schema` needs the line `jsonschema` before it, or a file name
 that ends in `.schema.json` or `.schema.yaml`. A `$ref` to another file is a warning, and its row opens nothing.
 
+`Mockup.FromSchema` writes the form that a schema describes as the source of a
+[mockup](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md#from-a-json-schema), which you can edit.
+
 [docs/json-schema.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/json-schema.md) describes each row,
 what differs between the drafts and the config's `jsonschema` block.
 

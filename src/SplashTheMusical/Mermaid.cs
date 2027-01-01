@@ -15,6 +15,7 @@ using SplashTheMusical.Diagrams.Cynefin;
 using SplashTheMusical.Diagrams.Data;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.EventModeling;
+using SplashTheMusical.Diagrams.Figure;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Git;
@@ -212,6 +213,7 @@ public sealed partial class Mermaid : IMermaid
 			JsonSchemaModule.Instance,
 			DataModule.Instance,
 			Mockups.MockupModule.Instance,
+			FigureModule.Instance,
 		];
 		return modules.AsReadOnly();
 	}

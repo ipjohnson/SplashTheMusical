@@ -297,6 +297,7 @@ public static class Mockup
   public static Mermaid Default { get; }
   public static string Reference { get; }
   public static string? FromHtml(string html, ICollection<MermaidDiagnostic> diagnostics, double canvasWidth = 800)
+  public static string? FromSchema(string schema, ICollection<MermaidDiagnostic> diagnostics, double canvasWidth = 480)
 public sealed record MockupComponentInfo : IEquatable<MockupComponentInfo>
   public IReadOnlyList<MockupPropInfo> Props { get; init; }
   public IReadOnlyList<string> Slots { get; init; }

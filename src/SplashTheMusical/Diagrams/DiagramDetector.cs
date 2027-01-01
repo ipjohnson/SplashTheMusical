@@ -67,10 +67,15 @@ internal static class DiagramDetector
 			return added;
 		}
 
-		// STM's own type, ahead of c4's detector for the same reason.
+		// STM's own types, ahead of c4's detector for the same reason.
 		if (Mockups.MockupDocument.StartsWithType(text))
 		{
 			return Mockups.MockupDocument.Type;
+		}
+
+		if (Figure.FigureDocument.StartsWithType(text))
+		{
+			return Figure.FigureDocument.Type;
 		}
 
 		if (text.StartsWith("---"))
