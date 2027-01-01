@@ -33,5 +33,7 @@
     <Compile Include="../SplashTheMusical.Tests/Diagrams/GanttPicture.cs" Link="Diagrams/GanttPicture.cs" />
     <!-- The check of a sequence diagram in the enhanced layout, which SequenceEnhancedTests runs over the corpus. -->
     <Compile Include="../SplashTheMusical.Tests/Diagrams/SequencePicture.cs" Link="Diagrams/SequencePicture.cs" />
+    <!-- The check of an XY chart in the enhanced layout, which XyChartEnhancedTests runs over the corpus. -->
+    <Compile Include="../SplashTheMusical.Tests/Diagrams/XyChartPicture.cs" Link="Diagrams/XyChartPicture.cs" />
   </ItemGroup>
 </Project>

@@ -46,7 +46,11 @@ internal static class ToneDrawing
 	/// Writes the hatch of a wait over a box: diagonal lines in the tone's outline, cut at the box and its round corners.
 	/// Text does not stand on it, because no colour is readable on both the lines and the fill in every look.
 	/// </summary>
-	public static void WriteHatch(SvgWriter svg, TonePaint paint, double x, double y, double width, double height, double radius)
+	public static void WriteHatch(SvgWriter svg, TonePaint paint, double x, double y, double width, double height, double radius) =>
+		WriteHatch(svg, paint.Outline, x, y, width, height, radius);
+
+	/// <summary>Writes the same hatch in <paramref name="color"/>, which a series of a chart has too.</summary>
+	public static void WriteHatch(SvgWriter svg, string color, double x, double y, double width, double height, double radius)
 	{
 		if (width <= 0 || height <= 0 || width + height <= HatchGap)
 		{
@@ -57,7 +61,7 @@ internal static class ToneDrawing
 		svg.WriteAttribute(SvgName.Class, "stm-tone-hatch");
 		svg.WriteAttribute(SvgName.D, new HatchPath(x, y, width, height, Math.Clamp(radius, 0, Math.Min(width, height) / 2)));
 		svg.WriteAttribute(SvgName.Fill, "none");
-		svg.WriteAttribute(SvgName.Stroke, paint.Outline);
+		svg.WriteAttribute(SvgName.Stroke, color);
 		svg.WriteAttribute("stroke-width", 1.25);
 		svg.EndElement();
 	}
