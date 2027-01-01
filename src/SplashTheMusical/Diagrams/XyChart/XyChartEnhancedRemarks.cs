@@ -196,7 +196,7 @@ internal static partial class XyChartEnhancedLayoutStep
 			}
 
 			words.Add(text.Note!);
-			drawing.Marks.Add(new PathPoint(anchor < 0 ? x + (NumberedMark.Width(words.Count, _family, _measurer) / 2) : x, y));
+			drawing.Marks.Add((new PathPoint(anchor < 0 ? x + (NumberedMark.Width(words.Count, _family, _measurer) / 2) : x, y), null));
 		}
 
 		/// <summary>
@@ -213,7 +213,7 @@ internal static partial class XyChartEnhancedLayoutStep
 				{
 					var point = PointOf(drawing, curves, series, callout.Index);
 					placed.Add((series, callout, point));
-					drawing.Dots.Add(new XyChartDot(series.Paint, point));
+					drawing.Dots.Add(new XyChartDot(series.Paint, point, series.ElementOf(callout.Index)));
 					room.Add(Around(point, DotRadius));
 					room.AddText(Around(point, DotRadius * 0.7));
 				}
@@ -224,9 +224,11 @@ internal static partial class XyChartEnhancedLayoutStep
 				var number = DataText(series.Values[callout.Index]!.Value);
 				var (height, width) = (LineHeight(XyChartLabelKind.Called), Width(number, XyChartLabelKind.Called));
 				var given = Joined(callout);
+				var element = series.ElementOf(callout.Index);
 				DrawNear(
 					drawing,
 					room,
+					element,
 					point,
 					DotRadius,
 					series.Paint.Color,
@@ -238,10 +240,10 @@ internal static partial class XyChartEnhancedLayoutStep
 					(box, text) =>
 					{
 						var middle = (box.MinX + box.MaxX) / 2;
-						drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Called, [number], middle, box.MinY + (height / 2), 0, series.TextColor) { Plate = box });
+						drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Called, [number], middle, box.MinY + (height / 2), 0, series.TextColor) { Plate = box, Element = element });
 						if (text.Lines.Count > 0)
 						{
-							drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Callout, text.Lines, middle, box.MinY + height + (text.Height / 2), 0, _colors.Text));
+							drawing.Labels.Add(new XyChartLabel(XyChartLabelKind.Callout, text.Lines, middle, box.MinY + height + (text.Height / 2), 0, _colors.Text) { Element = element });
 						}
 					});
 			}
@@ -304,7 +306,7 @@ internal static partial class XyChartEnhancedLayoutStep
 		{
 			if (series.IsBar)
 			{
-				var id = XyChartAnimation.BarId(series.FirstId + index);
+				var id = series.ElementOf(index);
 				var bar = drawing.Bars.Find(b => b.Id == id)!;
 				bar.IsCalled = true;
 				var (box, forward) = (bar.Box, IsForward(bar.Value));
@@ -327,12 +329,13 @@ internal static partial class XyChartEnhancedLayoutStep
 		/// <paramref name="texts"/> is tried near the point before one is further away. A text without a free place has a
 		/// numbered mark, and stands under the chart.
 		/// </summary>
+		/// <param name="element">The animation id of the bar or the line with the point.</param>
 		/// <param name="reach">How far the sign on the point reaches.</param>
 		/// <param name="texts">The text in one or more widths.</param>
 		/// <param name="headWidth">The width of what stands over the text, such as the number of a callout.</param>
 		/// <param name="note">The text under the chart.</param>
 		/// <param name="write">Writes the text into its box.</param>
-		private void DrawNear(XyChartDrawing drawing, XyChartRoom room, PathPoint point, double reach, string color, List<Block> texts, double headWidth, double headHeight, FrameNote note, List<FrameNote> words, Action<ShapeBounds, Block> write)
+		private void DrawNear(XyChartDrawing drawing, XyChartRoom room, string element, PathPoint point, double reach, string color, List<Block> texts, double headWidth, double headHeight, FrameNote note, List<FrameNote> words, Action<ShapeBounds, Block> write)
 		{
 			for (var far = 0; far < 2; far++)
 			{
@@ -356,7 +359,7 @@ internal static partial class XyChartEnhancedLayoutStep
 				?? FreePlace(room, point, reach, markWidth, markHeight, PointGap, _plotWidth + _plotHeight, PlaceRule.OverLinesWithoutLeader)
 				?? new ShapeBounds(point.X - (markWidth / 2), point.Y - (markHeight / 2), point.X + (markWidth / 2), point.Y + (markHeight / 2));
 			room.AddText(mark);
-			drawing.Marks.Add(new PathPoint((mark.MinX + mark.MaxX) / 2, (mark.MinY + mark.MaxY) / 2));
+			drawing.Marks.Add((new PathPoint((mark.MinX + mark.MaxX) / 2, (mark.MinY + mark.MaxY) / 2), element));
 			DrawLeader(mark);
 
 			void DrawLeader(ShapeBounds to)
@@ -364,7 +367,7 @@ internal static partial class XyChartEnhancedLayoutStep
 				if (Leader(point, to, reach) is var (from, end) && room.IsClear(from, end))
 				{
 					room.AddLine([from, end]);
-					drawing.Leaders.Add(new XyChartLeader(color, [from, end]));
+					drawing.Leaders.Add(new XyChartLeader(color, [from, end]) { Element = element });
 				}
 			}
 		}

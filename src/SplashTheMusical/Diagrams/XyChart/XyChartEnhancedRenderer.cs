@@ -1,5 +1,7 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams.XyChart;
@@ -9,7 +11,8 @@ internal static class XyChartEnhancedRenderer
 {
 	private const double TargetWidth = 1.5;
 
-	public static void Render(XyChartDrawing drawing, SvgWriter svg, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint)
+	/// <param name="players">What an animation of the chart draws, each part of it empty for a chart that plays none.</param>
+	public static void Render(XyChartDrawing drawing, SvgWriter svg, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint, XyChartPlayers players = default)
 	{
 		ArgumentNullException.ThrowIfNull(drawing);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -47,7 +50,11 @@ internal static class XyChartEnhancedRenderer
 			foreach (var bar in drawing.Bars)
 			{
 				checkpoint.Check();
-				SeriesDrawing.WriteBar(svg, bar.Paint, bar.Box.MinX, bar.Box.MinY, bar.Box.Width, bar.Box.Height, drawing.CornerRadius, bar.Id);
+				var played = players.Start(svg, bar.Id);
+				SeriesDrawing.WriteBar(svg, bar.Paint, bar.Box.MinX, bar.Box.MinY, bar.Box.Width, bar.Box.Height, drawing.CornerRadius, bar.Id, grouped: played);
+				Extent(svg, drawing, bar.Id, players);
+				XyChartPlayers.End(svg, played);
+				players.Messages?.WriteLink(svg, bar.Id);
 			}
 
 			svg.EndElement();
@@ -71,7 +78,9 @@ internal static class XyChartEnhancedRenderer
 
 		foreach (var leader in drawing.Leaders)
 		{
+			var played = players.StartTexts(svg, leader.Element);
 			Line(svg, leader.Points, leader.Color, 1.25, "stm-xy-leader", null, "2 2");
+			XyChartPlayers.End(svg, played);
 		}
 
 		foreach (var target in drawing.Targets)
@@ -87,11 +96,16 @@ internal static class XyChartEnhancedRenderer
 		foreach (var line in drawing.Lines)
 		{
 			checkpoint.Check();
-			Curve(svg, line);
+			var played = players.Start(svg, line.Id);
+			Curve(svg, line, played);
+			Extent(svg, drawing, line.Id, players);
+			XyChartPlayers.End(svg, played);
 		}
 
 		foreach (var dot in drawing.Dots)
 		{
+			var played = players.Start(svg, dot.Element);
+			svg.BeginEffect(apart: false);
 			svg.StartElement("circle");
 			svg.WriteAttribute(SvgName.Class, "stm-xy-dot");
 			svg.WriteAttribute("cx", Round(dot.At.X));
@@ -101,20 +115,87 @@ internal static class XyChartEnhancedRenderer
 			svg.WriteAttribute(SvgName.Stroke, dot.Paint.Background);
 			svg.WriteAttribute(SvgName.StrokeWidth, 2);
 			svg.EndElement();
+			svg.EndEffect(apart: false);
+			Extent(svg, drawing, dot.Element, players);
+			XyChartPlayers.End(svg, played);
 		}
 
-		foreach (var label in drawing.Labels)
+		for (var i = 0; i < drawing.Labels.Count;)
 		{
-			checkpoint.Check();
-			Label(svg, label, colors.Background, fontFamily, measurer);
+			// The labels of an element that follow each other, such as the number of a callout and its text, play in one group.
+			var (element, data) = (drawing.Labels[i].Element, drawing.Labels[i].Kind == XyChartLabelKind.Data);
+			var played = data ? players.Start(svg, element!) : players.StartTexts(svg, element);
+			for (; i < drawing.Labels.Count && drawing.Labels[i].Element == element && drawing.Labels[i].Kind == XyChartLabelKind.Data == data; i++)
+			{
+				checkpoint.Check();
+				Label(svg, drawing.Labels[i], colors.Background, fontFamily, measurer);
+			}
+
+			if (data)
+			{
+				Extent(svg, drawing, element!, players);
+			}
+
+			XyChartPlayers.End(svg, played);
 		}
 
 		for (var i = 0; i < drawing.Marks.Count; i++)
 		{
-			NumberedMark.Write(svg, colors.Tones, i + 1, drawing.Marks[i].X, drawing.Marks[i].Y, fontFamily, measurer);
+			var (at, element) = drawing.Marks[i];
+			var played = players.StartTexts(svg, element);
+			NumberedMark.Write(svg, colors.Tones, i + 1, at.X, at.Y, fontFamily, measurer);
+			XyChartPlayers.End(svg, played);
 		}
 
 		frame.Write(svg);
+		if (players.Messages is { } values)
+		{
+			foreach (var bar in drawing.Bars)
+			{
+				values.WriteValues(svg, bar.Id);
+			}
+		}
+
+		if (players.States is { } states)
+		{
+			States(svg, drawing, states);
+		}
+	}
+
+	/// <summary>The marks, badges, counts and meters of the bars and the lines, in front of everything else.</summary>
+	private static void States(SvgWriter svg, XyChartDrawing drawing, StateDrawing states)
+	{
+		List<ShapeBounds>? texts = null;
+		foreach (var (id, place) in drawing.Places)
+		{
+			if (!states.Draws(id))
+			{
+				continue;
+			}
+
+			if (texts is null)
+			{
+				texts = drawing.TextBoxes();
+				Start(svg, "stm-states");
+			}
+
+			var shape = place.Shape;
+			states.WriteOn(svg, id, Round((shape.MinX + shape.MaxX) / 2), Round((shape.MinY + shape.MaxY) / 2), Round(shape.Width), Round(shape.Height), texts);
+		}
+
+		if (texts is not null)
+		{
+			svg.EndElement();
+		}
+	}
+
+	/// <summary>Writes the box that a scale of the bar or the line is about, which its groups, such as the bar and its value, share.</summary>
+	private static void Extent(SvgWriter svg, XyChartDrawing drawing, string element, XyChartPlayers players)
+	{
+		if (players.Scales(element) && drawing.Places[element].Scaled is { } box)
+		{
+			AnimationStylesheet.WriteExtent(svg, box);
+		}
 	}
 
 	private static double Round(double value) => FrameLayout.Round(value);
@@ -125,21 +206,47 @@ internal static class XyChartEnhancedRenderer
 		svg.WriteAttribute(SvgName.Class, @class);
 	}
 
-	private static void Curve(SvgWriter svg, XyChartCurve line)
+	/// <param name="played">
+	/// Whether the line is in the group of an animation, which paints only the shapes of a group in it, so its casing and its
+	/// markers keep their colours.
+	/// </param>
+	private static void Curve(SvgWriter svg, XyChartCurve line, bool played)
 	{
 		if (line.Points.Count > 1)
 		{
 			if (line.Cased)
 			{
+				svg.BeginEffect(apart: false);
 				Line(svg, line.Points, line.Paint.Background, line.Width + 3, "stm-xy-casing", null);
+				svg.EndEffect(apart: false);
+			}
+
+			if (played)
+			{
+				svg.StartElement(SvgName.G);
 			}
 
 			Line(svg, line.Points, line.Paint.Color, line.Width, "stm-xy-line", line.Id);
+			if (played)
+			{
+				svg.EndElement();
+			}
+		}
+
+		var alone = played && line.Points.Count == 1;
+		if (alone)
+		{
+			svg.StartElement(SvgName.G);
 		}
 
 		foreach (var point in line.Marked)
 		{
 			SeriesDrawing.WriteMarker(svg, line.Paint, point.X, point.Y);
+		}
+
+		if (alone)
+		{
+			svg.EndElement();
 		}
 	}
 
@@ -272,5 +379,36 @@ internal static class XyChartEnhancedRenderer
 			written = text.Length;
 			return !text.Overflowed;
 		}
+	}
+}
+
+/// <summary>What the animation of a chart draws on it, and the layer and group each part of a bar or a line plays in.</summary>
+internal readonly struct XyChartPlayers(AnimationStylesheet? sheet, StateDrawing? states, MessageDrawing? messages, IReadOnlySet<string>? scaled, bool recorded)
+{
+	private readonly bool _plays = recorded || sheet is not null;
+
+	public StateDrawing? States { get; } = states;
+
+	public MessageDrawing? Messages { get; } = messages;
+
+	/// <summary>Whether a track scales the element.</summary>
+	public bool Scales(string element) => scaled is not null && scaled.Contains(element);
+
+	/// <summary>Starts the layer and the group of a bar or a line, and returns whether it has a group.</summary>
+	public bool Start(SvgWriter svg, string element)
+	{
+		svg.BeginLayer(element);
+		return AnimationStylesheet.StartGroup(svg, sheet?.ClassOf(element));
+	}
+
+	/// <summary>Starts a text or a sign that fades with its bar or its line and stands still while that is raised.</summary>
+	/// <param name="element">The bar or the line, or <c>null</c> for a part that is always shown.</param>
+	public bool StartTexts(SvgWriter svg, string? element) =>
+		Start(svg, _plays && element is not null ? AnimationFollowers.TextsId(element) : "");
+
+	public static void End(SvgWriter svg, bool started)
+	{
+		AnimationStylesheet.EndGroup(svg, started);
+		svg.EndLayer();
 	}
 }
