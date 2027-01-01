@@ -314,7 +314,9 @@ focus each opens, its switch, its page and the frame's size.
   an arrow at the end of the pages move nothing.
 - The rows of a [data document](data-documents.md#the-outline) are the rows its outline shows, those open in place and
   each `…` row included, so `row-{i}` is the row at index `i` of `DiagramLevel.Rows` there too. A click on any of them
-  that opens a level makes that level the top. No viewer opens or closes a row in place yet.
+  that opens a level makes that level the top. `DiagramLevel.Outline` gives each row's mark and box, as
+  [what a host reads](data-documents.md#what-a-host-reads) says. `DrillState` does not read it, and no viewer opens or
+  closes a row in place yet.
 - `Open`, `ToCrumb`, `ShowFilter`, `PreviousPage` and `NextPage` make the same moves by index. `Up` goes one level up,
   which a viewer calls for Back and Escape, and gives `null` at the top level.
 - A move down opens the level on its first page with the filter it shows first. A page keeps the filter, and a switch

@@ -55,9 +55,9 @@ Reuse what is shared rather than copy it:
 - Annotations, the `%% @word value` comments of [enhanced-diagrams.md](enhanced-diagrams.md):
   `src/SplashTheMusical/Parsing/AnnotationReader.cs` gives a parser the annotations above each statement, and
   `src/SplashTheMusical/Parsing/AnnotationWords.cs` holds what a type takes. `GanttAnnotations.cs` and `GanttParser.cs`
-  in `src/SplashTheMusical/Diagrams/Gantt` are the example. The writer calls
-  `src/SplashTheMusical/Writing/AnnotationWriter.cs` above each statement. For a type whose parser reads none,
-  `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the ones of the whole diagram. A new Mermaid type gets an
+  in `src/SplashTheMusical/Diagrams/Gantt` are the example, and `ErParser.cs` in `src/SplashTheMusical/Diagrams/Er` is one
+  with blocks. The writer calls `src/SplashTheMusical/Writing/AnnotationWriter.cs` above each statement. For a type whose
+  parser reads none, `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the ones of the whole diagram. A new Mermaid type gets an
   entry in its `WordsOf`, and a type whose parser starts to read annotations loses its entry.
 - Writing: `src/SplashTheMusical/Writing/PreambleWriter.cs` writes the front matter, the directives and the annotations of
   the whole diagram. A module writes only the body.

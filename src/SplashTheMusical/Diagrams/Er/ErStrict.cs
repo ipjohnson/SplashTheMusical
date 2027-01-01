@@ -29,7 +29,7 @@ internal static class ErStrict
 					var classes = styler.Classes(assignment.Classes, string.Join(',', assignment.Ids))!;
 					if (classes.Count > 0)
 					{
-						kept.Add(ReferenceEquals(classes, assignment.Classes) ? assignment : new ErClassAssignment(assignment.Ids, classes));
+						kept.Add(ReferenceEquals(classes, assignment.Classes) ? assignment : new ErClassAssignment(assignment.Ids, classes) { Annotations = assignment.Annotations });
 					}
 
 					break;
@@ -41,7 +41,7 @@ internal static class ErStrict
 					}
 					else
 					{
-						var styledEntity = new ErEntity(entity.Name) { Alias = entity.Alias, Classes = entityClasses, Attributes = entity.Attributes };
+						var styledEntity = new ErEntity(entity.Name) { Alias = entity.Alias, Classes = entityClasses, Attributes = entity.Attributes, Annotations = entity.Annotations };
 						kept.Add(styledEntity);
 					}
 
@@ -62,13 +62,14 @@ internal static class ErStrict
 							Identifying = relationship.Identifying,
 							ClassesA = classesA,
 							ClassesB = classesB,
+							Annotations = relationship.Annotations,
 						};
 						kept.Add(styledRelationship);
 					}
 
 					break;
 				case ErSubgraph subgraph:
-					var inner = new ErSubgraph(subgraph.Id) { Title = subgraph.Title };
+					var inner = new ErSubgraph(subgraph.Id) { Title = subgraph.Title, Annotations = subgraph.Annotations };
 					Statements(subgraph.Statements, inner.Statements, styler);
 					kept.Add(inner);
 					break;

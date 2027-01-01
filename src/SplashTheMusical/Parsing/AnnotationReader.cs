@@ -109,6 +109,12 @@ internal ref struct AnnotationReader
 		return _above is { } above ? above : [];
 	}
 
+	/// <summary>
+	/// Reads the annotations above the line at <paramref name="offset"/> of the text that ends a block, such as <c>}</c>.
+	/// No statement of the block is under them, so each one that is not about the whole diagram gets a warning.
+	/// </summary>
+	public void End(int offset) => _ = Above(offset, Nowhere);
+
 	/// <summary>Reads the annotations after the last statement and gives <paramref name="document"/> its own.</summary>
 	public void Finish(MermaidDocument document)
 	{
@@ -132,6 +138,10 @@ internal ref struct AnnotationReader
 			Refuse(context, annotation, AnnotationWords.Unreadable(word, value), annotation.ValueColumn, value.Length);
 		}
 	}
+
+	/// <summary>Adds the warning <paramref name="message"/> about the value of <paramref name="annotation"/>, which nothing draws then.</summary>
+	public static void RefuseValue(DiagramParseContext context, MermaidAnnotation annotation, string message) =>
+		Refuse(context, annotation, message, annotation.ValueColumn, annotation.Value?.Length ?? 0);
 
 	/// <summary>Adds a warning about the word of <paramref name="annotation"/>, which nothing draws then.</summary>
 	public static void RefuseWord(DiagramParseContext context, MermaidAnnotation annotation, string message) =>

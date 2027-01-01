@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="urn:example:garden" targetNamespace="urn:example:garden">
+	<xsd:defaultOpenContent><xsd:any/></xsd:defaultOpenContent>
+	<xsd:notation name="png" public="image/png"/>
+	<xsd:element name="garden" type="Garden"/>
+	<xsd:element name="größe" type="xsd:decimal"/>
+	<xsd:complexType name="Garden">
+		<xsd:openContent><xsd:any/></xsd:openContent>
+		<xsd:sequence>
+			<xsd:element name="bed" type="Bed" minOccurs="01" maxOccurs="+012"/>
+			<xsd:any notNamespace="##targetNamespace"/>
+		</xsd:sequence>
+		<xsd:assert test="count(bed) gt 0"/>
+	</xsd:complexType>
+	<xsd:complexType name="Bed">
+		<xsd:choice maxOccurs="unbounded">
+			<xsd:element name="plant" type="xsd:string">
+				<xsd:alternative test="@rare" type="xsd:token"/>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:element name="seed" type="xsd:string"/>
+				<xsd:element name="sown" type="xsd:dateTimeStamp"/>
+			</xsd:sequence>
+		</xsd:choice>
+		<xsd:attribute name="sun" type="Percent"/>
+	</xsd:complexType>
+	<xsd:simpleType name="Percent">
+		<xsd:restriction base="xsd:integer">
+			<xsd:minExclusive value="-1"/>
+			<xsd:maxExclusive value="101"/>
+			<xsd:assertion test="$value mod 5 = 0"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+</xsd:schema>
