@@ -45,7 +45,6 @@ internal static class SharedAnnotations
 		"requirement" => Of("A requirement diagram"),
 		"block" => Of("A block diagram"),
 		"c4" => Of("A C4 diagram"),
-		"sequence" => Of("A sequence diagram", Own("about", Statement), Own("phase", Statement), Own("took", Statement), Own("wait", Statement), Own("fail", Statement), Own("retry", Statement), Own("ok", Statement)),
 		"zenuml" => Of("A ZenUML diagram"),
 		"pie" => Of("A pie chart"),
 		"quadrantChart" => Of("A quadrant chart"),

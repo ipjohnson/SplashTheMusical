@@ -59,6 +59,14 @@ public sealed class SequencePicture
 					var place = ((string)element.Attribute("transform")!)["translate(".Length..^1].Split(',');
 					Signs.Add(new Box(type, "", Parse(place[0]), Parse(place[1]), Parse(place[0]) + 18, Parse(place[1]) + 18));
 					break;
+				case "circle" when (string?)element.Parent!.Attribute("class") == "stm-tone-sign":
+					var middle = ((string)element.Parent.Attribute("transform")!)["translate(".Length..^1].Split(',');
+					var (signX, signY, radius) = (Parse(middle[0]), Parse(middle[1]), Number(element, "r"));
+					Outcomes.Add(new Box("stm-tone-sign", (string?)element.Parent.Parent!.Attribute("data-id") ?? "", signX - radius, signY - radius, signX + radius, signY + radius));
+					break;
+				case "rect" when (string?)element.Parent!.Attribute("class") == "stm-mark":
+					Marks.Add(Rect(element, "stm-mark", element.Parent.Value));
+					break;
 				case "circle":
 					var (cx, cy, r) = (Number(element, "cx"), Number(element, "cy"), Number(element, "r"));
 					Circles.Add(new Box(type, "", cx - r, cy - r, cx + r, cy + r));
@@ -118,6 +126,18 @@ public sealed class SequencePicture
 
 	public List<Box> Signs { get; } = [];
 
+	/// <summary>The bands of the phases, in the source's order.</summary>
+	public List<Box> Bands { get; } = [];
+
+	/// <summary>The hatched stretches of the waits.</summary>
+	public List<Box> Waits { get; } = [];
+
+	/// <summary>The signs of how the messages went, with the id of the message, and the ones of the legend without an id.</summary>
+	public List<Box> Outcomes { get; } = [];
+
+	/// <summary>The numbered marks, in the picture and under it. <see cref="Box.Id"/> is the number.</summary>
+	public List<Box> Marks { get; } = [];
+
 	/// <summary>The circles of the central connections.</summary>
 	public List<Box> Circles { get; } = [];
 
@@ -139,7 +159,7 @@ public sealed class SequencePicture
 	public List<string> Problems()
 	{
 		var problems = new List<string>();
-		foreach (var box in Texts.Concat(Cards).Concat(Notes).Concat(Activations).Concat(Groups).Concat(Frames).Concat(Areas).Concat(Tabs).Concat(Dividers).Concat(Pills).Concat(Lifelines).Concat(LifeEnds).Concat(Heads).Concat(Lines.Select(l => l.Box)))
+		foreach (var box in Texts.Concat(Cards).Concat(Notes).Concat(Activations).Concat(Groups).Concat(Frames).Concat(Areas).Concat(Tabs).Concat(Dividers).Concat(Pills).Concat(Lifelines).Concat(LifeEnds).Concat(Heads).Concat(Bands).Concat(Waits).Concat(Outcomes).Concat(Marks).Concat(Lines.Select(l => l.Box)))
 		{
 			if (box.Left < -Slack || box.Top < -Slack || box.Right > Width + Slack || box.Bottom > Height + Slack)
 			{
@@ -152,18 +172,20 @@ public sealed class SequencePicture
 			var text = Texts[i];
 			var own = text.Name switch
 			{
-				"stm-seq-name" or "stm-seq-kind" or "stm-seq-links" => Cards,
+				"stm-seq-name" or "stm-seq-kind" or "stm-seq-about" or "stm-seq-links" => Cards,
+				"stm-seq-phase-name" or "stm-seq-phase-time" => Bands,
 				"stm-seq-note-text" => Notes,
 				"stm-seq-number" => Pills,
 				"stm-seq-block-word" or "stm-seq-block-title" => Tabs,
+				_ when Marks.Any(m => m.Holds(text)) => Cards,
 				_ => [],
 			};
-			if (text.Name.StartsWith("stm-seq-", StringComparison.Ordinal) && text.Name is not ("stm-seq-text" or "stm-seq-group-title") && !own.Any(b => b.Holds(text)))
+			if (text.Name.StartsWith("stm-seq-", StringComparison.Ordinal) && text.Name is not ("stm-seq-text" or "stm-seq-group-title" or "stm-seq-time" or "stm-seq-time-word" or "stm-seq-wait-text" or "stm-seq-remark" or "stm-seq-remark-heading") && !own.Any(b => b.Holds(text)))
 			{
 				problems.Add($"{text} is past its box");
 			}
 
-			foreach (var other in Texts.Skip(i + 1).Concat(Cards.Concat(Notes).Concat(Pills).Concat(Tabs).Where(b => !own.Contains(b) || !b.Holds(text))).Concat(Activations.Where(_ => own != Notes && own != Tabs)).Concat(LifeEnds).Concat(Heads).Concat(Circles).Concat(Signs))
+			foreach (var other in Texts.Skip(i + 1).Concat(Cards.Concat(Notes).Concat(Pills).Concat(Tabs).Where(b => !own.Contains(b) || !b.Holds(text))).Concat(Activations.Where(_ => own != Notes && own != Tabs)).Concat(LifeEnds).Concat(Heads).Concat(Circles).Concat(Signs).Concat(Waits).Concat(Outcomes).Concat(Marks.Where(m => !m.Holds(text))))
 			{
 				if (text.Covers(other))
 				{
@@ -184,6 +206,21 @@ public sealed class SequencePicture
 		{
 			problems.AddRange(others.Where(o => o != box && o.Meets(box)).Select(o => $"{box} is over {o}"));
 			problems.AddRange(Lines.Where(l => l.Parts.Any(box.Meets)).Select(l => $"{box} is crossed by the line of {l}"));
+		}
+
+		foreach (var mark in Marks.Concat(Outcomes).Concat(Waits))
+		{
+			problems.AddRange(Cards.Where(c => mark.Name != "stm-mark" || !c.Holds(mark)).Concat(Notes).Concat(Tabs).Concat(Marks).Concat(Outcomes).Concat(Heads).Where(o => o != mark && o.Meets(mark)).Select(o => $"{mark} is over {o}"));
+			problems.AddRange(Lines.Where(l => l.Parts.Any(mark.Meets)).Select(l => $"{mark} is crossed by the line of {l}"));
+			problems.AddRange(Sides().Where(mark.Meets).Select(s => $"{mark} is crossed by {s}"));
+		}
+
+		for (var i = 1; i < Bands.Count; i++)
+		{
+			if (Bands[i].Top < Bands[i - 1].Bottom)
+			{
+				problems.Add($"{Bands[i]} is over {Bands[i - 1]}");
+			}
 		}
 
 		foreach (var side in Sides())
@@ -302,6 +339,8 @@ public sealed class SequencePicture
 		"stm-seq-pill" => Pills,
 		"stm-seq-frame" => Frames,
 		"stm-seq-rect" => Areas,
+		"stm-seq-phase" => Bands,
+		"stm-seq-wait" => Waits,
 		_ => throw new InvalidOperationException($"No test knows the box {type}."),
 	};
 

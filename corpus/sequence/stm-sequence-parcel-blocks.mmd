@@ -1,0 +1,48 @@
+%% @subtitle The first try fails at a closed door, and the shelf of the shop takes the parcel.
+%% @note The times are those of one parcel on a Tuesday.
+sequenceDiagram
+    autonumber
+    %% @note Two vans share the north of the town.
+    box rgb(220, 235, 250) On the road
+    %% @about Drives the van.
+    actor D as Driver
+    participant V@{ "type": "queue" } as Van of the north round
+    end
+    participant C as Customer
+    participant P as Corner shop
+    %% @phase Load
+    %% @took 12 min
+    D->>+V: Load 80 parcels
+    %% @took 30 s
+    V-->>-D: The list of stops
+    %% @phase Deliver
+    %% @note Each stop has one parcel or more.
+    loop Every stop
+        %% @took 3 min
+        D->>C: Ring the bell
+        alt Someone opens
+            %% @took 20 s @ok
+            C-->>D: Sign for it
+        %% @note Closed: Nobody was home at one stop in ten.
+        else Nobody opens
+            %% @wait Two minutes at the door
+            %% @took 1 min @retry @fail
+            D-xC: Ring again
+            %% @took 6 min @ok
+            D->>P: Leave it on the shelf
+        end
+    end
+    %% @phase Tell
+    par By mail
+        %% @took 2 s
+        P->>C: It is here
+    and On paper
+        %% @took 1 min
+        D->>C: A card in the box
+    end
+    rect rgb(235, 245, 225)
+        %% @took 1.5 h
+        C->>P: Fetch it
+        %% @note The shop keeps a parcel for seven days.
+        Note over C,P: With the card or the mail
+    end

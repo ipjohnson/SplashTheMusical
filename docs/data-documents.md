@@ -118,7 +118,7 @@ SVG. It is `null` with `view: levels`, and for every type that is not drawn as a
 | `DiagramOutline` | What it gives |
 |---|---|
 | `Rows` | The rows shown, from the top down, at the indexes of `DiagramLevel.Rows` |
-| `OpenRows` | The list of open rows the drawing was made with, which draws it again. Without a list, the rows that opened |
+| `OpenRows` | The list of open rows the drawing was made with, which draws it again. A trail that names a row shown is written as the row's `Trail`. Without a list, the rows that opened |
 | `Head` | The box of the head |
 | `Height` | The height drawn. `DiagramLevel.Height` is the frame's, the most the drawing is tall |
 
@@ -133,7 +133,7 @@ SVG. It is `null` with `view: levels`, and for every type that is not drawn as a
 | `Focus` | The focus a click asks for. `null` for `None`, `Open` and `Close` |
 
 - The host owns the list of open rows. A click on `Open` adds the row's `Trail` to the end of its list, and a click on
-  `Close` takes it out.
+  `Close` takes it out. `DrillState` of the viewer kernel does this, as [viewers.md](viewers.md#open-rows-in-place) says.
 - A row has the same trail in every drawing that shows it. The trail and whether the mark is `More` name a row together,
   apart from the rows of one level that share a key.
 - The boxes are in the view box's coordinates. The head's box ends where the first row's starts, and each row's ends where
@@ -324,9 +324,9 @@ gives `RoundTripPropertyTests` random documents of each format.
 
 ## Not done
 
-- A viewer does not open or close a row in place yet. A click on any row that opens a level makes that level the top. The
-  next steps of ipjohnson/SplashTheMusical#1177 have the viewers read [`DiagramLevel.Outline`](#what-a-host-reads) for a
-  click's move and its motion.
+- Neither `<stm-diagram>` nor `StmDiagram` opens or closes a row in place yet. The viewer kernel has the moves and their
+  motion, as [viewers.md](viewers.md#open-rows-in-place) says, and the next steps of ipjohnson/SplashTheMusical#1177 have
+  both play them. The site's playground makes the moves, without the motion.
 - No budget holds the time of a data document. `DataBenchmarks` measures one, a generated JSON document of 10,000 lines:
   `dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- data` writes `.artifacts/bench/data.md` with the
   time and the allocation of reading it and of drawing its root, a page of its list of records and one record.

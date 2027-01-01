@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 09ef9cdcda18d98c
+box	actor	C	448	27	150	73
+box	actor	D	58.676	27	42.649	67.663
+box	actor	P	648	27	150	73
+box	actor	V	205	27	178	73
+box	actor-bottom	C	448	848	150	73
+box	actor-bottom	D	58.676	854	42.649	67.663
+box	actor-bottom	P	648	848	150	73
+box	block	alt Someone opens	69	287	665	222
+box	block	loop Every stop	59	198	685	321
+box	block	par By mail	69	529	665	178
+box	box	On the road	-20	-5	428	946
+box	message	C --> D	87	366	441	0
+box	message	C --> P	530	771	186	0
+box	message	D --> C	87	277	429	0
+box	message	D --> C #2	87	455	429	0
+box	message	D --> C #3	87	697	429	0
+box	message	D --> P	87	499	629	0
+box	message	D --> V	87	144	196	0
+box	message	P --> C	530	608	198	0
+box	message	V --> D	87	188	208	0
+box	message-text	C --> D	271.228	342.333	67.544	18.327
+box	message-text	C --> P	593.781	747.333	52.439	18.327
+box	message-text	D --> C	254.552	253.333	88.895	18.327
+box	message-text	D --> C #2	260.772	431.333	76.457	18.327
+box	message-text	D --> C #3	239.438	673.333	119.124	18.327
+box	message-text	D --> P	327.438	475.333	143.145	18.327
+box	message-text	D --> V	125.105	120.333	113.79	18.327
+box	message-text	P --> C	595.333	584.333	61.334	18.327
+box	message-text	V --> D	132.009	164.333	111.983	18.327
+box	note	With the card or the mail	498	781	250	37
+canvas	-50	-10	898	982
+font	Liberation Sans	662

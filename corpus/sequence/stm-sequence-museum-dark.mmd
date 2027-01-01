@@ -1,0 +1,52 @@
+---
+config:
+  theme: dark
+---
+%% @subtitle The lamp of one case failed, and the night watch had a spare.
+sequenceDiagram
+    title A night round of the museum
+    %% @about Walks the round.
+    actor W as Watch
+    %% @about Opens and shuts every door.
+    participant G as Gate
+    participant A as Alarm
+    participant L as Lamps
+    participant C as Camera
+    participant K@{ "type": "database" } as Log
+    %% @phase Start
+    %% @took 8 s
+    W->>G: Shut the gate
+    %% @took 2 s @ok
+    G-->>W: Shut
+    %% @took 1 s
+    W->>A: Arm the halls
+    %% @took 3 s @ok
+    A-->>W: Armed
+    %% @phase First hall
+    %% @took 2 min
+    W->>L: Dim the lamps
+    %% @took 5 s @fail
+    %% @note Case 12 stayed dark.
+    L-->>W: One lamp is out
+    %% @wait The spare lamp is in the cellar.
+    %% @retry @took 40 s
+    W->>L: Change the lamp
+    %% @took 5 s @ok
+    L-->>W: All lamps are on
+    %% @took 2 s
+    L->>K: Write the change
+    %% @phase Second hall
+    %% @took 3 min
+    W->>C: Turn to the door
+    C-->>W: Turned
+    %% @took 1 s
+    C->>K: Keep the picture
+    %% @phase End
+    %% @took 4 s
+    W->>A: Arm the first hall again
+    %% @took 3 s @ok
+    A-->>W: Armed
+    %% @took 9 s
+    W->>K: Sign the round
+    %% @took 1 s @ok
+    K-->>W: Signed

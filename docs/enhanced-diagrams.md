@@ -5,11 +5,9 @@ Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the read
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
 drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
 comments and its animations, and which every look but `mermaid` draws.
-[The sequence diagram](#the-sequence-diagrams-layout) and [the XY chart](#the-xy-charts-layout) have one too, which no look
-turns on yet.
-A gantt chart, an ER diagram and an XY chart take all of their words, and every other type the words of the whole diagram,
-as [What is read now](#what-is-read-now) says. Those of the last two are not drawn yet. This document also says when to write a
-Mermaid type and when to write a [figure](figure.md), and it gives the words the two share.
+The section of each other type's layout says what it draws and whether a look turns it on, and
+[What is read now](#what-is-read-now) says which comments are read. This document also says when to write a Mermaid type
+and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
@@ -215,15 +213,16 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 **A note's heading.** What stands before the first colon of a note is its heading, as in the note above. A note with no
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
-**A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. That is the
-gantt chart, the ER diagram and the XY chart now. The sequence diagram, the user journey and the git graph take it once
+**A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
+gantt chart, the sequence diagram, the ER diagram and the XY chart now. The user journey and the git graph take it once
 their parsers read annotations. In every other type such a note gets a warning, and a write leaves it out, as
 [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-A type reads the annotations above its statements once its parser does, which is the gantt chart's, the ER diagram's and the
-XY chart's so far. For every other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
+A type reads the annotations above its statements once its parser does, which the gantt chart's, the sequence diagram's,
+the ER diagram's and the XY chart's do so far. For every other Mermaid type
+`src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
 |---|---|---|
@@ -320,9 +319,14 @@ sequenceDiagram
 ```
 
 - **A phase's total time** is drawn when every message of the phase has a `@took` and none of them stands in a `par`
-  block. In any other case a sum would be wrong, so none is drawn.
-- **A phase starts outside every block.** A `@phase` inside a `loop` or an `alt` is a warning.
-- **`@retry` may stand with `@fail` or `@ok`.** `@fail` and `@ok` do not stand together.
+  block, or in an `else` or an `option` branch. In any other case a sum would be wrong, so none is drawn.
+- **A phase starts outside every block.** A `@phase` inside a `loop` or an `alt` would cut it, so it is a warning that names
+  the block, and the phase is not drawn.
+- **`@retry` may stand with `@fail` or `@ok`.** `@fail` and `@ok` do not stand together. A message with both gets a warning,
+  and the last one counts.
+- **A time is a number, one unit and nothing else**, such as `1.5 s`. An hour and 12 minutes are `72 min`.
+- **A `@note` stands above any statement** but an `autonumber`, and above an `else`, an `and` or an `option` too. An annotation
+  above an `end` has no statement, so it gets a warning.
 
 ### ER diagram
 
@@ -378,6 +382,8 @@ by its name, so it needs no words. The words are the same as a figure's `mark` l
 `@group` names a table as the source's relationships do, by its name and not by the alias in brackets. A table that only a
 relationship names counts, and a `subgraph` is none. A `@note` may stand above a table, a column, a relationship, a
 `subgraph`, a `direction`, a `classDef`, a `class` or a `style`.
+
+These words are read and written back, and not drawn yet.
 
 ### XY chart
 
@@ -687,7 +693,7 @@ layout's own, so the other keys, such as `barHeight` and `leftPadding`, change n
 
 `SequenceEnhancedLayoutStep` and `SequenceEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Sequence` draw it from the
 same `SequenceDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `sequence`.
-The words of [the comments](#sequence-diagram) and the animations are not drawn in it yet. The title and the frame's words are.
+It draws the words of [the comments](#sequence-diagram) and of the frame. The animations are not drawn in it yet.
 
 - **`SequenceColumns` places the lifelines.** A gap is as wide as the cards and the texts in it need. What stands over
   several gaps widens them evenly, and only by what they lack. So one long text widens one column and not all of them.
@@ -720,6 +726,27 @@ The words of [the comments](#sequence-diagram) and the animations are not drawn 
 - **A `rect` is an area of its colour** without a tab. A colour on which a text would not be readable is mixed with what is
   around it. Without a colour, or with one that could not be told from what is around it, the area is a little darker than
   that, or lighter in a dark theme.
+
+The comments add to it, in `SequenceDetails` and `SequenceEnhancedSides`:
+
+- **A phase is a band behind its rows**, with its name and its total at the left. The band of a phase runs from its first row
+  to the next phase, and the rows before the first `@phase` have none.
+- **A total is written with two units at most**, such as "1.11 s" or "2 min 52 s". A phase that holds a `@wait` has the words
+  "without the wait" under its total, because a wait is a text and no number.
+- **The times stand in a column** at the right of the participants, under the word "Time", each beside the last line of its
+  message's text. A time is written as the source writes it.
+- **The longest time is bold with the word "longest"**, and so is the longest phase. Nothing is the longest when no time is
+  shorter, and no phase is while a phase has no total.
+- **`@fail`, `@retry` and `@ok` are a sign before the message's text** and the colour of its line: a cross, a round arrow and a
+  check. With `@retry` and another one the message has both signs, and the line has the other one's colour. The arrow and the
+  dashes stay the source's.
+- **A wait is a hatched stretch on its sender's lifeline**, in a row of its own above the message, with its text beside it.
+- **What a participant is stands on its card**, under its name.
+- **A note stands beside its row**, at the right of the times, in at most 4 lines. A longer one is a numbered mark there, with
+  its text under the picture. A note about a participant or a `box`, or above a statement that draws no row, such as
+  `activate` or `link`, is a numbered mark on the card or beside the title of the `box`. One about nothing that is drawn stands
+  under the picture without a number.
+- **The legend names each sign that the picture has**: failed, tried again, worked and waiting.
 
 The diagram reads `mirrorActors`, `hideUnusedParticipants`, `showSequenceNumbers`, `messageAlign`, `noteAlign` and
 `useMaxWidth` of the `sequence` config. The sizes, the margins and the fonts of messages, notes and actors are the layout's
