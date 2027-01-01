@@ -15,6 +15,7 @@ return args switch
 	["dagre-layout", var nodes] => DagreLayoutOnce(int.Parse(nodes, System.Globalization.CultureInfo.InvariantCulture)),
 	["dagre-phases", .. var files] when files.Length > 0 => DagrePhases.Print(files, Console.Out),
 	["sugiyama", .. var rest] => SugiyamaRun(Option(rest, "--out") ?? ".artifacts/bench/sugiyama.md", Jobs(rest)),
+	["data", .. var rest] => DataRun(Option(rest, "--out") ?? ".artifacts/bench/data.md", Jobs(rest)),
 	["render-types", var id, var stage] => RenderSplit.Types(Console.Out, id, stage),
 	["render-split", .. var rest] => RenderSplit.Print(Console.Out, rest.FirstOrDefault()),
 	["svg-sizes"] => SvgSizes.Print(Console.Out),
@@ -27,6 +28,14 @@ static int SugiyamaRun(string output, string[] jobs)
 {
 	var path = Repository.Resolve(output);
 	SugiyamaBenchmarks.Write(path, jobs);
+	Console.WriteLine($"Wrote {path}");
+	return 0;
+}
+
+static int DataRun(string output, string[] jobs)
+{
+	var path = Repository.Resolve(output);
+	DataBenchmarks.Write(path, jobs);
 	Console.WriteLine($"Wrote {path}");
 	return 0;
 }
@@ -77,6 +86,8 @@ static int Usage()
 		  dagre-phases <dagre file>...              print the bytes each dagre phase allocates on each recorded layout of the files
 		  sugiyama [--jobs JIT,AOT] [--out file]    render the benchmark set's flowcharts with elk and with the layout sugiyama
 		                                            and write the result file, .artifacts/bench/sugiyama.md by default
+		  data [--jobs JIT,AOT] [--out file]        read and draw a generated JSON document of 10,000 lines and write the result file,
+		                                            .artifacts/bench/data.md by default
 		  render-split [case]                     print the bytes and time of each case's parse, layout with a pooled scratch,
 		                                            drawing in each output into a buffer with room, and render to a string and to a buffer
 		  svg-sizes                                 print the characters of each case's SVG in each output with compact output off

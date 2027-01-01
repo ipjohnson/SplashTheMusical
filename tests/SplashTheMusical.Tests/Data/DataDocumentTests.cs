@@ -1,3 +1,4 @@
+using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Data;
@@ -68,11 +69,61 @@ public class DataDocumentTests
 			"size number 12.5 Leaf",
 			"ok boolean true Leaf",
 			"none null null Leaf",
-			"owner object { 1 key } Child",
-			"tags array [ 2 items ] Child",
-			"empty object { 0 keys } Leaf",
-			"schema object { 1 key } Child",
+			"owner object { id: 1 } Child",
+			"tags array [ \"a\", \"b\" ] Child",
+			"empty object {} Leaf",
+			"schema object { $ref: \"#/x\" } Child",
 		]);
+	}
+
+	[VerifyTest]
+	[Row("json\n{\"a\": {\"street\": \"12 Harbour Rd\", \"city\": \"Lund\"}}\n", "{ street: \"12 Harbour Rd\", city: \"Lund\" }")]
+	[Row("json\n{\"a\": [\"books\", \"coffee\"]}\n", "[ \"books\", \"coffee\" ]")]
+	[Row("json\n{\"a\": [1.5, true, null, \"\", \"1\"]}\n", "[ 1.5, true, null, \"\", \"1\" ]")]
+	[Row("json\n{\"a\": []}\n", "[]")]
+	[Row("json\n{\"a\": {\"b\": {}, \"c\": [], \"d\": {\"e\": {}, \"f\": []}}}\n", "{ b: {}, c: [], d: { e: {}, f: [] } }")]
+	[Row("json\n{\"a\": {\"ada\": {\"role\": \"owner\", \"since\": {\"year\": 2019}, \"days\": [1, 2]}}}\n", "{ ada: { role: \"owner\", since: { 1 key }, days: [ 2 items ] } }")]
+	[Row("json\n{\"a\": {\"\": 1, \" b\": 2, \"c d\": 3, \"e,f\": 4, \"g:\": 5, \"h\\\"\": 6, \"[i]\": 7, \"j.k-l\": 8}}\n", "{ \"\": 1, \" b\": 2, c d: 3, \"e,f\": 4, \"g:\": 5, \"h\\\"\": 6, \"[i]\": 7, j.k-l: 8 }")]
+	[Row("json\n{\"a\": [\"say \\\"hi\\\"\", \"c:\\\\x\", \"one\\ttwo\", \"one\\ntwo\"]}\n", "[ \"say \\\"hi\\\"\", \"c:\\\\x\", \"one\\ttwo\", \"one…\" ]")]
+	[Row("toml\n[a]\nday = 2026-12-24\nat = 2026-12-23T10:00:00Z\nratio = 2.0\n", "{ day: 2026-12-24, at: 2026-12-23T10:00:00Z, ratio: 2.0 }")]
+	[Row("yaml\na: {base: &base {replicas: 3}, web: *base, one: &one 1, again: *one}\n", "{ base: { replicas: 3 }, web: *base, one: 1, again: *one }")]
+	public void ARowOfAMapOrAListShowsItsContent(string source, string preview) =>
+		Level(source).Rows[0].Preview.Should().Be(preview);
+
+	[VerifyTest]
+	public void APreviewStopsAtItsLengthWithAnEllipsis()
+	{
+		var items = string.Join(", ", Enumerable.Range(0, 5000));
+		var faces = string.Join("", Enumerable.Repeat("😀", 30));
+		var key = new string('k', 3000);
+
+		Level($"json\n{{\"a\": [{items}]}}\n").Rows[0].Preview.Should().Be(("[ " + items)[..DataLevels.PreviewLength].TrimEnd() + "…");
+		Level($"json\n{{\"a\": {{\"{key}\": 1}}}}\n").Rows[0].Preview.Should().Be("{ " + key[..(DataLevels.PreviewLength - 2)] + "…");
+		foreach (var pad in new[] { "", "x" })
+		{
+			var preview = NotNull(Level($"json\n{{\"{pad}a\": {{\"{pad}\": \"{faces}\", \"b\": \"{faces}\", \"c\": \"{faces}\", \"d\": \"{faces}\"}}}}\n").Rows[0].Preview);
+			preview.Should().EndWith("…");
+			preview.EnumerateRunes().Any(r => r == System.Text.Rune.ReplacementChar).Should().BeFalse();
+		}
+	}
+
+	[VerifyTest]
+	public void ARowKnowsTheRowsOfItsLevelWithoutBuildingIt()
+	{
+		var rows = Level("yaml\nbase: &base {a: 1, b: 2}\nweb: *base\nlist: [1, 2, 3]\none: 1\nempty: []\ntext: |\n  one\n  two\n").Rows;
+
+		rows.Select(r => r.LevelRows).Should().Equal([2, 2, 3, null, 0, null]);
+	}
+
+	[VerifyTest]
+	public void TheDocumentOfTheBenchmarkHasItsLinesAndDraws()
+	{
+		var source = DataBenchmarks.Document();
+
+		source.Count(c => c == '\n').Should().Be(DataBenchmarks.Lines + 1);
+		Mermaid.Default.TryParse(source, out var document, out var diagnostics).Should().BeTrue();
+		diagnostics.Should().BeEmpty();
+		Crumbs(Mermaid.Default.RenderSvg(document!, new RenderOptions { Focus = "orders > 600" })).Should().Equal(["root", "orders", "600"]);
 	}
 
 	[VerifyTest]
@@ -81,7 +132,7 @@ public class DataDocumentTests
 		var layout = Layout("json\n{\"bin\": [{\"name\": \"stm\", \"path\": \"src/main.rs\"}, {\"name\": \"viewer\"}]}\n", "bin > 0");
 
 		layout.View.Trail.Crumbs().Should().Equal(["root", "bin", "0"]);
-		Rows(layout.View.Trail.LevelAt(1)).Should().Equal(["0 object { 2 keys } Child", "1 object { 1 key } Child"]);
+		Rows(layout.View.Trail.LevelAt(1)).Should().Equal(["0 object { name: \"stm\", path: \"src/main.rs\" } Child", "1 object { name: \"viewer\" } Child"]);
 		Rows(layout.View.Trail.Level).Should().Equal(["name string stm Leaf", "path string src/main.rs Leaf"]);
 		layout.View.Trail.Focus().Should().Be("bin > 0");
 	}
@@ -157,10 +208,10 @@ public class DataDocumentTests
 			"local local date-time 2026-12-23T10:00:00 Leaf",
 			"day local date 2026-12-23 Leaf",
 			"time local time 10:00:00 Leaf",
-			"owner inline table { 1 key } Child",
-			"build table { 1 key } Child",
-			"package table { 1 key } Child",
-			"bin array of tables [ 1 item ] Child",
+			"owner inline table { name: \"Ada\" } Child",
+			"build table { jobs: 8 } Child",
+			"package table { name: \"splash\" } Child",
+			"bin array of tables [ { name: \"stm\" } ] Child",
 		]);
 	}
 
@@ -175,8 +226,8 @@ public class DataDocumentTests
 			"b string yes Leaf",
 			"c null null Leaf",
 			"d number .inf Leaf",
-			"e sequence [ 2 items ] Child",
-			"f mapping { 1 key } Child",
+			"e sequence [ 1, 2 ] Child",
+			"f mapping { g: 1 } Child",
 		]);
 	}
 
@@ -195,7 +246,7 @@ public class DataDocumentTests
 		alias.Kind.Should().Be(LevelRowKind.Reference);
 		alias.Reference.Should().Be("&base");
 		alias.Badges.Select(badge => (badge.Text, badge.Tone)).Should().Equal([("*base", LevelTone.Teal)]);
-		(alias.Type, alias.Preview).Should().Be(("mapping", "{ 2 keys }"));
+		(alias.Type, alias.Preview).Should().Be(("mapping", "{ replicas: 3, image: \"web\" }"));
 		layout.View.Trail.Crumbs().Should().Equal(["root", "web", "&base"]);
 		Rows(layout.View.Trail.Level).Should().Equal(["replicas number 3 Leaf", "image string web Leaf"]);
 		var scalar = top.Rows[3];
@@ -233,7 +284,7 @@ public class DataDocumentTests
 
 		var top = layout.View.Trail.LevelAt(0);
 		top.Note.Should().Be("YAML · 3 documents");
-		Rows(top).Should().Equal(["0 mapping { 1 key } Child", "1 mapping { 2 keys } Child", "2 string plain Leaf"]);
+		Rows(top).Should().Equal(["0 mapping { kind: \"Deployment\" } Child", "1 mapping { kind: \"Service\", spec: { port: 80 } } Child", "2 string plain Leaf"]);
 		layout.View.Trail.LevelAt(1).Title.Should().Be("document 1");
 		layout.View.Trail.Crumbs().Should().Equal(["root", "1", "spec"]);
 	}

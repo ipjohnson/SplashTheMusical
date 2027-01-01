@@ -126,6 +126,23 @@ internal sealed class LevelTrail
 		return text.ToString();
 	}
 
+	/// <summary>
+	/// Whether <see cref="FocusThrough"/> of <paramref name="row"/>, a row of the level shown, names that row. It does not
+	/// for the second of two rows with one key, and for a key that is empty or starts or ends with a space.
+	/// </summary>
+	public bool Names(LevelRow row)
+	{
+		var reader = new LevelFocusReader(FocusThrough(row));
+		for (var d = 0; d < _rows.Length; d++)
+		{
+			if (!ReferenceEquals(reader.Next(_levels[d]), _rows[d]))
+			{
+				return false;
+			}
+		}
+		return ReferenceEquals(reader.Next(Level), row) && reader.AtEnd;
+	}
+
 	private static void Append(StringBuilder text, LevelRow row, bool first)
 	{
 		if (!first && !row.Continues)
@@ -174,38 +191,32 @@ internal sealed class LevelTrail
 			return top;
 		}
 		var trail = top;
-		var segments = Segments(focus);
-		for (var s = 0; s < segments.Count; s++)
+		var from = top.Level;
+		var reader = new LevelFocusReader(focus);
+		while (!reader.AtEnd)
 		{
-			var segment = segments[s];
-			var from = trail.Level;
-			var rest = segment;
-			var continuing = false;
-			if (rest.Length == 0)
+			if (!reader.Continuing)
 			{
-				why = $"It has an empty segment after '{from.CrumbText}'.";
+				from = trail.Level;
+			}
+			var segment = reader.Segment;
+			var row = reader.Next(trail.Level);
+			if (row is null)
+			{
+				why = segment.Length == 0
+					? $"It has an empty segment after '{from.CrumbText}'."
+					: $"{from.CrumbText} has no row '{segment}'.";
 				return null;
 			}
-			while (rest.Length > 0)
+			var opened = tree.Open(row);
+			if (opened is null)
 			{
-				var row = Match(trail.Level, rest, continuing, out var exact);
-				if (row is null)
-				{
-					why = $"{from.CrumbText} has no row '{segment}'.";
-					return null;
-				}
-				var opened = tree.Open(row);
-				if (opened is null)
-				{
-					why = row.Kind == LevelRowKind.Reference
-						? $"The row '{row.TrailKey}' of {trail.Level.CrumbText} refers to '{row.Reference}', which is not defined."
-						: $"The row '{row.TrailKey}' of {trail.Level.CrumbText} opens no level.";
-					return null;
-				}
-				trail = trail.Push(row, opened);
-				rest = exact ? "" : rest.Substring(row.TrailKey.Length);
-				continuing = true;
+				why = row.Kind == LevelRowKind.Reference
+					? $"The row '{row.TrailKey}' of {trail.Level.CrumbText} refers to '{row.Reference}', which is not defined."
+					: $"The row '{row.TrailKey}' of {trail.Level.CrumbText} opens no level.";
+				return null;
 			}
+			trail = trail.Push(row, opened);
 		}
 		return trail;
 	}
@@ -231,69 +242,5 @@ internal sealed class LevelTrail
 			}
 		}
 		return false;
-	}
-
-	// A key that equals the rest wins. Then, outside a continued segment, a reference to a definition of that name. Then
-	// the longest key the rest begins with.
-	private static LevelRow? Match(Level level, string rest, bool continuing, out bool exact)
-	{
-		exact = true;
-		LevelRow? longest = null;
-		for (var i = 0; i < level.Rows.Count; i++)
-		{
-			var row = level.Rows[i];
-			if (continuing && !row.Continues)
-			{
-				continue;
-			}
-			var key = row.TrailKey;
-			if (key == rest)
-			{
-				return row;
-			}
-			if (key.Length > 0 && key.Length < rest.Length && rest.StartsWith(key, StringComparison.Ordinal)
-				&& (longest is null || key.Length > longest.TrailKey.Length))
-			{
-				longest = row;
-			}
-		}
-		if (!continuing)
-		{
-			for (var i = 0; i < level.Rows.Count; i++)
-			{
-				if (level.Rows[i].Reference == rest)
-				{
-					return level.Rows[i];
-				}
-			}
-		}
-		exact = false;
-		return longest;
-	}
-
-	private static List<string> Segments(string focus)
-	{
-		var segments = new List<string>();
-		var current = new StringBuilder();
-		for (var i = 0; i < focus.Length; i++)
-		{
-			var c = focus[i];
-			if (c == '\\' && i + 1 < focus.Length && focus[i + 1] is '>' or '\\')
-			{
-				current.Append(focus[i + 1]);
-				i++;
-			}
-			else if (c == '>')
-			{
-				segments.Add(current.ToString().Trim());
-				current.Clear();
-			}
-			else
-			{
-				current.Append(c);
-			}
-		}
-		segments.Add(current.ToString().Trim());
-		return segments;
 	}
 }
