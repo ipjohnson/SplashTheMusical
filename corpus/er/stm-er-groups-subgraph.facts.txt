@@ -1,0 +1,64 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 76305212995f47fa
+accept	yes
+attribute	DRAWER	int	id	PK
+attribute	FIND	int	id	PK
+attribute	FIND	int	trip_id	FK
+attribute	LABEL	int	specimen_id	FK
+attribute	LABEL	string	text
+attribute	SPECIMEN	int	drawer_id	FK
+attribute	SPECIMEN	int	find_id	FK
+attribute	SPECIMEN	int	id	PK
+attribute	TRIP	int	id	PK
+attribute	TRIP	string	place
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	DRAWER	DRAWER
+entity	FIND	FIND
+entity	LABEL	LABEL
+entity	READING_ROOM	READING_ROOM
+entity	SPECIMEN	SPECIMEN
+entity	TRIP	TRIP
+entity	VISIT	VISIT
+entity	house	house
+label	DRAWER
+label	FIND
+label	LABEL
+label	READING_ROOM
+label	SPECIMEN
+label	TRIP
+label	VISIT
+label	brings home
+label	carries
+label	drawer_id
+label	find_id
+label	holds
+label	house
+label	id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	is kept as
+label	is open for
+label	place
+label	specimen_id
+label	string
+label	string
+label	text
+label	trip_id
+relation	DRAWER	SPECIMEN	one	zero-or-more	identifying	holds
+relation	FIND	SPECIMEN	one	zero-or-one	identifying	is kept as
+relation	SPECIMEN	LABEL	one	one-or-more	identifying	carries
+relation	TRIP	FIND	one	zero-or-more	identifying	brings home
+relation	house	VISIT	one	zero-or-more	identifying	is open for
+type	er

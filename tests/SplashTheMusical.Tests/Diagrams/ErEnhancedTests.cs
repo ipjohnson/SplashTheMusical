@@ -7,8 +7,8 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 /// <summary>
 /// The enhanced layout of an ER diagram with no annotation. Every diagram is drawn in both outputs, and
-/// <see cref="ErPicture.Problems"/> and <see cref="ErPicture.EndProblems"/> find no fault in either. The corpus runs in
-/// the conformance project.
+/// <see cref="ErPicture.Problems"/>, <see cref="ErPicture.EndProblems"/> and <see cref="ErPicture.GroupProblems"/> find no
+/// fault in either. The corpus runs in the conformance project.
 /// </summary>
 public class ErEnhancedTests
 {
@@ -84,6 +84,7 @@ public class ErEnhancedTests
 		{
 			var problems = drawn.Problems();
 			problems.AddRange(drawn.EndProblems((ErDocument)host.Parse(source)));
+			problems.AddRange(drawn.GroupProblems((ErDocument)host.Parse(source)));
 			problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 		}
 

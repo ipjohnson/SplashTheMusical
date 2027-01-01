@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 83de814d0eccc5ad
+box	entity	EVENING	406.25	57	178.188	171
+box	entity	PLAY	12	57	239.531	171
+box	entity	SEAT_TAKEN	830.203	151.813	211.984	171
+box	entity	VISITOR	408.937	268	175.5	128.25
+box	relation	EVENING --> SEAT_TAKEN	584.437	142.5	245.766	69.646
+box	relation	PLAY --> EVENING	251.531	142.5	154.719	0
+box	relation	PLAY --> PLAY	95.844	37	71.844	20
+box	relation	VISITOR --> SEAT_TAKEN	584.437	262.479	245.766	69.646
+box	relation-label	EVENING --> SEAT_TAKEN	669.195	131.5	76.25	21
+box	relation-label	PLAY --> EVENING	291.531	131.5	74.719	21
+box	relation-label	PLAY --> PLAY	73.789	12	115.953	21
+box	relation-label	VISITOR --> SEAT_TAKEN	624.438	321.125	165.766	21
+canvas	4	4	1046.188	400.25
+font	Liberation Sans	440

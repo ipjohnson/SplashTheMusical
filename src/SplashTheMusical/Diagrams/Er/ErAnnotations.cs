@@ -33,10 +33,13 @@ internal static class ErAnnotations
 			new AnnotationWord("group", AnnotationValue.Some, "a name, a colon and the names of its tables", 1 << AnnotationWords.Diagram, repeats: true),
 		]);
 
-	/// <summary>Adds a warning for each value that is not one its word takes, and for each <c>@group</c> with a table the source does not have.</summary>
+	/// <summary>
+	/// Adds a warning for each value that is not one its word takes, and for each table of a <c>@group</c> that the source
+	/// does not have or that stays in another place.
+	/// </summary>
 	public static void Check(ErDocument document, DiagramParseContext context)
 	{
-		HashSet<string>? tables = null;
+		var hasGroups = false;
 		for (var i = 0; i < document.DiagramAnnotations.Count; i++)
 		{
 			var annotation = document.DiagramAnnotations[i];
@@ -51,22 +54,18 @@ internal static class ErAnnotations
 			}
 			else if (annotation.Word == "group")
 			{
-				if (Group(value) is not { } group)
+				if (Group(value) is null)
 				{
 					AnnotationReader.RefuseValue(context, Words, annotation);
-					continue;
 				}
 
-				tables ??= TablesOf(document);
-				foreach (var name in group.Tables)
-				{
-					if (!tables.Contains(name))
-					{
-						AnnotationReader.RefuseValue(context, annotation, $"'@group' names the table '{name}', which the source does not have.");
-						break;
-					}
-				}
+				hasGroups = true;
 			}
+		}
+
+		if (hasGroups)
+		{
+			_ = ErGroup.Of(document, ErDb.From(document), context);
 		}
 
 		Check(document.Statements, context);
@@ -182,40 +181,5 @@ internal static class ErAnnotations
 
 		rest = value[(colon + 1)..].Trim();
 		return names[0];
-	}
-
-	/// <summary>The tables that the statements give or that a relationship names. An end that names a subgraph is none.</summary>
-	private static HashSet<string> TablesOf(ErDocument document)
-	{
-		var tables = new HashSet<string>(StringComparer.Ordinal);
-		var subgraphs = new HashSet<string>(StringComparer.Ordinal);
-		Collect(document.Statements, tables, subgraphs);
-		foreach (var id in subgraphs)
-		{
-			_ = tables.Remove(id);
-		}
-
-		return tables;
-	}
-
-	private static void Collect(List<ErStatement> statements, HashSet<string> tables, HashSet<string> subgraphs)
-	{
-		foreach (var statement in statements)
-		{
-			switch (statement)
-			{
-				case ErEntity entity:
-					_ = tables.Add(entity.Name);
-					break;
-				case ErRelationship relationship:
-					_ = tables.Add(relationship.EntityA);
-					_ = tables.Add(relationship.EntityB);
-					break;
-				case ErSubgraph subgraph:
-					_ = subgraphs.Add(subgraph.Id.Trim());
-					Collect(subgraph.Statements, tables, subgraphs);
-					break;
-			}
-		}
 	}
 }

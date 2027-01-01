@@ -8,7 +8,8 @@ namespace SplashTheMusical.Conformance;
 /// <summary>
 /// The enhanced layout of an ER diagram draws every case of corpus/er that mermaid.js's layout draws, in both outputs, with
 /// no text over a line, a table or another text. Each line ends at the row of its foreign key where the source shows it, and
-/// no other one points at a column.
+/// no other one points at a column. The area of each group holds its own tables and no other, and no line goes through its
+/// title.
 /// </summary>
 public class ErEnhancedTests
 {
@@ -37,7 +38,7 @@ public class ErEnhancedTests
 			{
 				var picture = new ErPicture(Host.RenderSvg(document, new RenderOptions { Output = output }));
 				var at = $"{name} in {(output == SvgOutput.Attributes ? "attributes" : "stylesheet")}";
-				problems.AddRange(picture.Problems().Concat(picture.EndProblems(document)).Select(p => $"{at}: {p}"));
+				problems.AddRange(picture.Problems().Concat(picture.EndProblems(document)).Concat(picture.GroupProblems(document)).Concat(picture.TitleBoxes.Select(b => $"a line goes through {b}")).Select(p => $"{at}: {p}"));
 				var tables = db.Entities.Where(e => !db.IsSubgraph(e.Name)).ToList();
 				if (picture.Tables.Count != tables.Count || picture.Tables.Sum(t => t.Rows.Count) != tables.Sum(e => e.Attributes.Count))
 				{

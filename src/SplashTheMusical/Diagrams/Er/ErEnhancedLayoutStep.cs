@@ -100,6 +100,9 @@ internal static partial class ErEnhancedLayoutStep
 	/// <summary>The room that the collars of two cards take of <c>er.rankSpacing</c>.</summary>
 	private const double Collars = 40;
 
+	/// <summary>How often the diagram is laid out again because a line goes through a title. Each time may move the lines.</summary>
+	private const int MostWidenings = 3;
+
 	public static FontSpec Font(ErTextKind kind, string family) => kind switch
 	{
 		ErTextKind.Table => new FontSpec(family, 14, 700),
@@ -132,6 +135,7 @@ internal static partial class ErEnhancedLayoutStep
 		private readonly DiagramRenderContext _context;
 		private readonly ErDb _db;
 		private readonly ErDetails _details;
+		private readonly List<ErGroup> _groups;
 		private readonly DiagramTones _tones;
 		private readonly string _family;
 		private readonly bool _autoWrap;
@@ -148,6 +152,7 @@ internal static partial class ErEnhancedLayoutStep
 			_context = context;
 			_db = ErDb.From(document);
 			_details = ErDetails.Of(document, _db);
+			_groups = ErGroup.Of(document, _db);
 			_tones = DiagramTones.Of(context);
 			_family = Mermaid.FontFamily(context.Config);
 			_autoWrap = context.Config.MarkdownAutoWrap ?? true;
@@ -157,12 +162,12 @@ internal static partial class ErEnhancedLayoutStep
 		public ErLayout Run()
 		{
 			ReadDetails();
-			var (nodes, _) = ErData.Get(_db);
+			var (nodes, _) = Data();
 			var isCyclic = GraphDrawing.HasParentCycle(nodes);
 			AddAreas(nodes, isCyclic);
 			AddCards(nodes);
 			AddLines();
-			new ErPlacement(
+			var placement = new ErPlacement(
 				_cards,
 				_areas,
 				_lines,
@@ -170,15 +175,41 @@ internal static partial class ErEnhancedLayoutStep
 				Sets("layout", null) ? _context.Config.Layout : GraphLayoutChoice.Dread,
 				Given("nodeSpacing", _context.Config.Er.NodeSpacing) ?? NodeSpacing,
 				Given("rankSpacing", _context.Config.Er.RankSpacing) is { } between ? Math.Max(8, between - Collars) : RankSpacing,
-				() => ErData.Get(_db),
+				Data,
 				isCyclic,
-				_context).Run();
-			foreach (var area in _areas)
+				_context);
+			placement.Run();
+			for (var i = 0; !PlaceTitles() && i < MostWidenings; i++)
 			{
-				PlaceTitle(area);
+				placement.RunAgain();
 			}
 
 			return Finish();
+		}
+
+		/// <summary>Places the title of each group. False when a line goes through one, which a wider group has room for.</summary>
+		private bool PlaceTitles()
+		{
+			var areFree = true;
+			foreach (var area in _areas)
+			{
+				PlaceTitle(area);
+				if (area.IsCrossed && WidthForTitle(area) is { } width && width > area.LabelWidth)
+				{
+					area.LabelWidth = width;
+					areFree = false;
+				}
+			}
+
+			return areFree;
+		}
+
+		/// <summary>The nodes and edges of <see cref="ErData.Get"/>, with a node for each <c>@group</c>.</summary>
+		private (List<FlowNode> Nodes, List<FlowEdge> Edges) Data()
+		{
+			var data = ErData.Get(_db);
+			ErGroup.AddTo(data.Nodes, _groups, _db);
+			return data;
 		}
 
 		/// <summary>The value of an <c>er</c> setting, when the site or the diagram sets it.</summary>
@@ -221,7 +252,10 @@ internal static partial class ErEnhancedLayoutStep
 
 					_areaOf.Add(node.Id, _areas.Count);
 					var paint = _paints.Group(node, parent >= 0 ? _areas[parent].Paint.Fill : _paints.Background.Hex);
-					_areas.Add(new ErArea(node.Id, Math.Max(parent, -1), paint, Measure(node.Label, GroupWidth, GroupWidth, ErTextKind.Group))
+					var title = node.LabelType == FlowchartLabelType.Markdown
+						? Measure(node.Label, GroupWidth, GroupWidth, ErTextKind.Group)
+						: Fit(node.Label, GroupWidth, GroupWidth, ErTextKind.Group);
+					_areas.Add(new ErArea(node.Id, Math.Max(parent, -1), paint, title)
 					{
 						Tags = Tags([], _details.Group(node.Id), GroupWidth),
 						Direction = node.Dir,
@@ -475,6 +509,46 @@ internal static partial class ErEnhancedLayoutStep
 
 				x = next;
 			}
+		}
+
+		/// <summary>
+		/// The width of a title with which the group has a free place for it beside all lines that come through its top, or
+		/// <c>null</c> when a line runs along the top. The engine keeps the members in the middle of a wider group.
+		/// </summary>
+		private double? WidthForTitle(ErArea area)
+		{
+			var (box, low, high) = (area.Box, double.PositiveInfinity, double.NegativeInfinity);
+			var (top, bottom) = (area.TitleY - 2, area.TitleY + area.TitleHeight + 2);
+			void Take(double left, double right, double upper, double lower)
+			{
+				if (upper < bottom && lower > top && left < box.Right && right > box.X)
+				{
+					(low, high) = (Math.Min(low, left), Math.Max(high, right));
+				}
+			}
+
+			foreach (var line in _lines)
+			{
+				for (var i = 1; i < line.Points.Count; i++)
+				{
+					var (a, b) = (line.Points[i - 1], line.Points[i]);
+					Take(Math.Min(a.X, b.X), Math.Max(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.Y, b.Y));
+				}
+
+				if (line.HasLabel)
+				{
+					Take(line.LabelBox.X, line.LabelBox.Right, line.LabelBox.Y, line.LabelBox.Bottom);
+				}
+			}
+
+			if (low <= box.X && high >= box.Right)
+			{
+				return null;
+			}
+
+			var middle = box.X + (box.Width / 2);
+			var half = Math.Min(middle - low, high - middle) + CharacterGap + 1 + area.TitleWidth + PadX;
+			return Math.Ceiling(2 * (half - ErPlacement.AreaPadding));
 		}
 
 		private ErLayout Finish()

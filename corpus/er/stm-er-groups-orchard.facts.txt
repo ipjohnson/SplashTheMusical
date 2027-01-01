@@ -1,0 +1,207 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 35505fb154a7fdc9
+accept	yes
+attribute	BUYER	int	id	PK
+attribute	BUYER	string	name
+attribute	CRATE	int	delivery_id	FK
+attribute	CRATE	int	grade_id	FK
+attribute	CRATE	int	id	PK
+attribute	CRATE	int	shift_id	FK
+attribute	CREW	int	id	PK
+attribute	CREW	string	name
+attribute	DELIVERY	date	day
+attribute	DELIVERY	int	buyer_id	FK
+attribute	DELIVERY	int	id	PK
+attribute	FIELD	int	hectares
+attribute	FIELD	int	id	PK
+attribute	FIELD	string	name	UK
+attribute	GRADE	int	id	PK
+attribute	GRADE	string	name
+attribute	PICKER	int	crew_id	FK
+attribute	PICKER	int	id	PK
+attribute	PICKER	int	teacher_picker_id	FK
+attribute	ROOM	int	degrees
+attribute	ROOM	int	id	PK
+attribute	ROW_OF_TREES	int	field_id	FK
+attribute	ROW_OF_TREES	int	id	PK
+attribute	ROW_OF_TREES	string	kind
+attribute	SEASON	int	id	PK
+attribute	SEASON	int	year	UK
+attribute	SHELF	int	id	PK
+attribute	SHELF	int	room_id	FK
+attribute	SHIFT	date	day
+attribute	SHIFT	int	crew_id	FK
+attribute	SHIFT	int	id	PK
+attribute	SHIFT	int	row_of_trees_id	FK
+attribute	SHIFT	int	season_id	FK
+attribute	SOIL_SAMPLE	float	acidity
+attribute	SOIL_SAMPLE	int	field_id	FK
+attribute	SOIL_SAMPLE	int	id	PK
+attribute	STAY	date	from_day
+attribute	STAY	date	to_day
+attribute	STAY	int	crate_id	FK
+attribute	STAY	int	shelf_id	FK
+attribute	TREE	date	planted_on
+attribute	TREE	int	id	PK
+attribute	TREE	int	row_of_trees_id	FK
+attribute	WEIGHING	float	kilos
+attribute	WEIGHING	int	crate_id	FK,PK
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	BUYER	BUYER
+entity	CRATE	CRATE
+entity	CREW	CREW
+entity	DELIVERY	DELIVERY
+entity	FIELD	FIELD
+entity	GRADE	GRADE
+entity	PICKER	PICKER
+entity	ROOM	ROOM
+entity	ROW_OF_TREES	ROW_OF_TREES
+entity	SEASON	SEASON
+entity	SHELF	SHELF
+entity	SHIFT	SHIFT
+entity	SOIL_SAMPLE	SOIL_SAMPLE
+entity	STAY	STAY
+entity	TREE	TREE
+entity	WEIGHING	WEIGHING
+label	BUYER
+label	CRATE
+label	CREW
+label	DELIVERY
+label	FIELD
+label	GRADE
+label	PICKER
+label	ROOM
+label	ROW_OF_TREES
+label	SEASON
+label	SHELF
+label	SHIFT
+label	SOIL_SAMPLE
+label	STAY
+label	TREE
+label	WEIGHING
+label	acidity
+label	buyer_id
+label	carries
+label	crate_id
+label	crate_id
+label	crew_id
+label	crew_id
+label	date
+label	date
+label	date
+label	date
+label	date
+label	day
+label	day
+label	degrees
+label	delivery_id
+label	field_id
+label	field_id
+label	fills
+label	float
+label	float
+label	from_day
+label	gets
+label	grade_id
+label	has
+label	has
+label	has
+label	has
+label	hectares
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	is given to
+label	is made of
+label	is picked in
+label	is tested in
+label	is weighed in
+label	keeps
+label	kilos
+label	kind
+label	name
+label	name
+label	name
+label	name
+label	planted_on
+label	room_id
+label	row_of_trees_id
+label	row_of_trees_id
+label	season_id
+label	shelf_id
+label	shift_id
+label	string
+label	string
+label	string
+label	string
+label	string
+label	teacher_picker_id
+label	teaches
+label	to_day
+label	waits in
+label	works
+label	year
+relation	BUYER	DELIVERY	one	zero-or-more	identifying	gets
+relation	CRATE	STAY	one	zero-or-more	identifying	waits in
+relation	CRATE	WEIGHING	one	one	identifying	is weighed in
+relation	CREW	PICKER	one	one-or-more	identifying	has
+relation	CREW	SHIFT	one	zero-or-more	identifying	works
+relation	DELIVERY	CRATE	zero-or-one	zero-or-more	identifying	carries
+relation	FIELD	ROW_OF_TREES	one	one-or-more	identifying	has
+relation	FIELD	SOIL_SAMPLE	one	zero-or-more	identifying	is tested in
+relation	GRADE	CRATE	one	zero-or-more	identifying	is given to
+relation	PICKER	PICKER	zero-or-one	zero-or-more	identifying	teaches
+relation	ROOM	SHELF	one	one-or-more	identifying	has
+relation	ROW_OF_TREES	SHIFT	one	zero-or-more	identifying	is picked in
+relation	ROW_OF_TREES	TREE	one	one-or-more	identifying	has
+relation	SEASON	SHIFT	one	zero-or-more	identifying	is made of
+relation	SHELF	STAY	one	zero-or-more	identifying	keeps
+relation	SHIFT	CRATE	one	zero-or-more	identifying	fills
+type	er

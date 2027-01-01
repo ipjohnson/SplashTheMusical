@@ -25894,6 +25894,346 @@ bk-fixed	root	RIGHTDOWN	359.703125
 bk-fixed	root	RIGHTUP	359.703125
 bk-fixed	root	LEFTDOWN	359.703125
 bk-fixed	root	LEFTUP	359.703125
+case	er/stm-er-groups-ferry
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	entity-PASSENGER-0	0 >> 1 (label)0
+sorted-ports	root	entity-ROUTE-4	0 >> 1 (label)1
+sorted-ports	root	entity-SHIP-5	0 >> 1 (label)2
+sorted-ports	root	entity-WEATHER_REPORT-6
+sorted-ports	root	entity-BOOKING-1	0 >> 1 (label)0	1 << 0 (label)0
+sorted-ports	root	entity-SAILING-3	0 >> 1 (label)1	1 << 0 (label)2	2 << 0 (label)1
+sorted-ports	root	entity-TICKET-2	0 << 0 (label)1	1 << 0 (label)0
+sorted	root	0	entity-PASSENGER-0 entity-ROUTE-4 entity-SHIP-5 entity-WEATHER_REPORT-6
+sorted	root	1	(label)0 (label)1 (label)2
+sorted	root	2	entity-BOOKING-1 entity-SAILING-3
+sorted	root	3	(label)0 (label)1
+sorted	root	4	entity-TICKET-2
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	878.5234375
+bk-size	root	RIGHTUP	878.5234375
+bk-size	root	LEFTDOWN	878.5234375
+bk-size	root	LEFTUP	878.5234375
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	entity-PASSENGER-0 entity-ROUTE-4 entity-SHIP-5 entity-WEATHER_REPORT-6
+bk-order	root	1	(label)0 (label)1 (label)2
+bk-order	root	2	entity-BOOKING-1 entity-SAILING-3
+bk-order	root	3	(label)0 (label)1
+bk-order	root	4	entity-TICKET-2
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	878.5234375
+bk-fixed	root	RIGHTUP	878.5234375
+bk-fixed	root	LEFTDOWN	878.5234375
+bk-fixed	root	LEFTUP	878.5234375
+case	er/stm-er-groups-orchard
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Self-Loop pre-processing
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	entity-FIELD-0	0 >> 1 (label)0	1 >> 1 (label)1
+sorted-ports	root	entity-ROW_OF_TREES-1	0 >> 1 (label)0	1 >> 1 (label)1	2 << 0 (label)0
+sorted-ports	root	entity-SOIL_SAMPLE-3	0 << 0 (label)1
+sorted-ports	root	entity-CREW-4	0 >> 1 (label)3	1 >> 1 (label)2
+sorted-ports	root	entity-BUYER-13	0 >> 1 (label)4
+sorted-ports	root	entity-SEASON-15	0 >> 1 (label)5
+sorted-ports	root	entity-TREE-2	0 << 0 (label)0
+sorted-ports	root	entity-PICKER-5	0 << 0 (label)2
+sorted-ports	root	entity-SHIFT-6	0 >> 1 (label)0	1 << 0 (label)5	2 << 0 (label)3	3 << 0 (label)1
+sorted-ports	root	entity-GRADE-9	0 >> 1 (label)1
+sorted-ports	root	entity-ROOM-10	0 >> 1 (label)2
+sorted-ports	root	entity-DELIVERY-14	0 >> 1 (label)3	1 << 0 (label)4
+sorted-ports	root	entity-CRATE-7	0 >> 1 (label)0	1 >> 1 (label)1	2 << 0 (label)3	3 << 0 (label)1	4 << 0 (label)0
+sorted-ports	root	entity-SHELF-11	0 >> 1 (label)2	1 << 0 (label)2
+sorted-ports	root	entity-WEIGHING-8	0 << 0 (label)0
+sorted-ports	root	entity-STAY-12	0 << 0 (label)2	1 << 0 (label)1
+sorted	root	0	entity-FIELD-0
+sorted	root	1	(label)0 (label)1
+sorted	root	2	entity-ROW_OF_TREES-1 entity-SOIL_SAMPLE-3 entity-CREW-4 entity-BUYER-13 entity-SEASON-15
+sorted	root	3	(label)0 (label)1 (label)2 (label)3 (label)4 (label)5
+sorted	root	4	entity-TREE-2 entity-PICKER-5 entity-SHIFT-6 entity-GRADE-9 entity-ROOM-10 entity-DELIVERY-14
+sorted	root	5	(label)0 (label)1 (label)2 (label)3
+sorted	root	6	entity-CRATE-7 entity-SHELF-11
+sorted	root	7	(label)0 (label)1 (label)2
+sorted	root	8	entity-WEIGHING-8 entity-STAY-12
+task	3	Minimize Crossings BARYCENTER
+task	3	Self-Loop ordering
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Self-Loop routing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	1628.53125
+bk-size	root	RIGHTUP	1628.53125
+bk-size	root	LEFTDOWN	1628.53125
+bk-size	root	LEFTUP	1628.53125
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	entity-FIELD-0
+bk-order	root	1	(label)0 (label)1
+bk-order	root	2	entity-CREW-4 entity-SEASON-15 entity-ROW_OF_TREES-1 entity-BUYER-13 entity-SOIL_SAMPLE-3
+bk-order	root	3	(label)0 (label)1 (label)2 (label)3 (label)4 (label)5
+bk-order	root	4	entity-ROOM-10 entity-PICKER-5 entity-SHIFT-6 entity-TREE-2 entity-GRADE-9 entity-DELIVERY-14
+bk-order	root	5	(label)0 (label)1 (label)2 (label)3
+bk-order	root	6	entity-SHELF-11 entity-CRATE-7
+bk-order	root	7	(label)0 (label)1 (label)2
+bk-order	root	8	entity-STAY-12 entity-WEIGHING-8
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Self-Loop post-processing
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	1628.53125
+bk-fixed	root	RIGHTUP	1628.53125
+bk-fixed	root	LEFTDOWN	1628.53125
+bk-fixed	root	LEFTUP	1628.53125
+case	er/stm-er-groups-subgraph
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	entity-TRIP-0	0 >> 1 (label)0
+sorted-ports	root	entity-FIND-1	0 >> 1 (label)0	1 << 0 (label)0
+sorted-ports	root	house	0 >> 1 (label)1	1 >> 1 (label)0	2 << 0 (label)0
+sorted-ports	root	entity-LABEL-3	0 << 0 (label)0
+sorted-ports	root	entity-VISIT-7	0 << 0 (label)1
+sorted	root	0	entity-TRIP-0
+sorted	root	1	(label)0
+sorted	root	2	entity-FIND-1
+sorted	root	3	(label)0
+sorted	root	4	house
+sorted	root	5	(label)0 (label)1
+sorted	root	6	entity-LABEL-3 entity-VISIT-7
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	cellar	RIGHTDOWN	169.96875
+bk-size	cellar	RIGHTUP	191.64687500000002
+bk-size	cellar	LEFTDOWN	169.96875
+bk-size	cellar	LEFTUP	191.64687500000002
+bk-feasible	cellar	BALANCED	true
+bk-chosen	cellar	BALANCED
+bk-order	cellar		(external_port)0 entity-DRAWER-4 (long_edge)1 (label)0 (long_edge)1 entity-SPECIMEN-2 (external_port)0
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	house	RIGHTDOWN	433.65234375
+bk-size	house	RIGHTUP	433.65234375
+bk-size	house	LEFTDOWN	433.65234375
+bk-size	house	LEFTUP	433.65234375
+bk-feasible	house	BALANCED	true
+bk-chosen	house	BALANCED
+bk-order	house		(external_port)0 cellar entity-READING_ROOM-5 (external_port)0 (external_port)1
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	End label pre-processing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	481.65234375
+bk-size	root	RIGHTUP	621.84375
+bk-size	root	LEFTDOWN	481.65234375
+bk-size	root	LEFTUP	621.84375
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	entity-TRIP-0
+bk-order	root	1	(label)0
+bk-order	root	2	entity-FIND-1
+bk-order	root	3	(label)0
+bk-order	root	4	house
+bk-order	root	5	(label)0 (label)1
+bk-order	root	6	entity-LABEL-3 entity-VISIT-7
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	End label post-processing
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	481.65234375
+bk-fixed	root	RIGHTUP	621.84375
+bk-fixed	root	LEFTDOWN	481.65234375
+bk-fixed	root	LEFTUP	621.84375
+case	er/stm-er-groups-theatre-dark
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Edge and layer constraint edge reversal
+task	3	Self-Loop pre-processing
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	entity-PLAY-3	0 >> 1 (label)0
+sorted-ports	root	entity-EVENING-0	0 >> 1 (label)0	1 << 0 (label)0
+sorted-ports	root	entity-VISITOR-2	0 >> 1 (label)1
+sorted-ports	root	entity-SEAT_TAKEN-1	0 << 0 (label)1	1 << 0 (label)0
+sorted	root	0	entity-PLAY-3
+sorted	root	1	(label)0
+sorted	root	2	entity-EVENING-0 entity-VISITOR-2
+sorted	root	3	(label)0 (label)1
+sorted	root	4	entity-SEAT_TAKEN-1
+task	3	Minimize Crossings BARYCENTER
+task	3	Self-Loop ordering
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Self-Loop routing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_DOWN)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	384.25
+bk-size	root	RIGHTUP	384.25
+bk-size	root	LEFTDOWN	384.25
+bk-size	root	LEFTUP	384.25
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	entity-PLAY-3
+bk-order	root	1	(label)0
+bk-order	root	2	entity-EVENING-0 entity-VISITOR-2
+bk-order	root	3	(label)0 (label)1
+bk-order	root	4	entity-SEAT_TAKEN-1
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Self-Loop post-processing
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	2	Compound graph postprocessor
+bk-fixed	root	RIGHTDOWN	384.25
+bk-fixed	root	RIGHTUP	384.25
+bk-fixed	root	LEFTDOWN	384.25
+bk-fixed	root	LEFTUP	384.25
 case	er/stm-er-library
 layout	1
 task	0	Recursive Graph Layout

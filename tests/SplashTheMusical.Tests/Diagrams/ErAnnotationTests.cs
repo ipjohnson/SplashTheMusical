@@ -13,7 +13,7 @@ public class ErAnnotationTests
 	private const string Shop = """
 		%% @subtitle An order copies its prices.
 		%% @group People: CUSTOMER
-		%% @group "Sales, and returns": ORDER, "ORDER LINE"
+		%% @group "Sales, and returns": PARCEL, "RETURN LINE"
 		%% @mark personal: Erased when the customer asks for it
 		%% @note All tables are of the shop.
 		erDiagram
@@ -49,6 +49,8 @@ public class ErAnnotationTests
 		  class ORDER late
 		  %% @note Two
 		  style ORDER fill:#fff
+		  PARCEL
+		  "RETURN LINE"
 
 		""";
 
@@ -182,7 +184,7 @@ public class ErAnnotationTests
 	[VerifyTest]
 	public void AGroupNamesTablesOfARelationshipAndQuotedOnes()
 	{
-		var (_, warnings) = Parse("%% @group Sales: A, \"B, C\", Two words\nerDiagram\nA ||--|| \"B, C\" : x\nsubgraph G\n\"Two words\"[Short]\nend\n");
+		var (_, warnings) = Parse("%% @group Sales: A, \"B, C\", Two words\nerDiagram\nA ||--|| \"B, C\" : x\n\"Two words\"[Short]\n");
 
 		warnings.Should().BeEmpty();
 		var group = ErAnnotations.Group("\"Sales, north\": A, \"B, C\", Two words")!.Value;

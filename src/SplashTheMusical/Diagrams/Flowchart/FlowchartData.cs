@@ -13,7 +13,7 @@ internal sealed class FlowNode
 
 	public bool IsGroup { get; init; }
 
-	public string Label { get; init; } = "";
+	public string Label { get; set; } = "";
 
 	public FlowchartLabelType LabelType { get; init; }
 

@@ -455,6 +455,10 @@ er/parser-subgraph-017	fail
 er/parser-subgraph-018	fail
 er/stm-er-bakery-dark	fail
 er/stm-er-garden-some	fail
+er/stm-er-groups-ferry	fail
+er/stm-er-groups-orchard	fail
+er/stm-er-groups-subgraph	fail
+er/stm-er-groups-theatre-dark	fail
 er/stm-er-library-plain	fail
 er/stm-er-library	fail
 er/stm-er-museum-long	fail

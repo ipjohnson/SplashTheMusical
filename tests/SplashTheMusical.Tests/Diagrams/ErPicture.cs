@@ -222,6 +222,89 @@ public sealed class ErPicture
 		return problems;
 	}
 
+	/// <summary>
+	/// One line for each group of the source without an area, for each table of it that is not in the area, for each other
+	/// table that the area meets, for two areas that meet where neither is in the other, and for a title outside its area.
+	/// </summary>
+	internal List<string> GroupProblems(ErDocument document)
+	{
+		var db = ErDb.From(document);
+		var problems = new List<string>();
+
+		// The id of what holds each subgraph and each table. A table is keyed by its name, which no subgraph has.
+		var holders = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var subgraph in db.Subgraphs)
+		{
+			foreach (var name in subgraph.Nodes)
+			{
+				holders.TryAdd(name, subgraph.Id);
+			}
+		}
+
+		var groups = ErGroup.Of(document, db);
+		foreach (var group in groups)
+		{
+			foreach (var table in group.Tables)
+			{
+				if (!holders.TryAdd(table, group.Id))
+				{
+					problems.Add($"{table} is in {group.Name} and in {holders[table]}");
+				}
+			}
+
+			if (!Groups.Exists(g => g.Id == group.Id && Texts.Exists(t => t.Name == "stm-er-group-title" && g.Holds(t) && Joined(string.Concat(t.Lines)) == Joined(group.Name))))
+			{
+				problems.Add($"The title of {group.Name} is not in its area");
+			}
+		}
+
+		var ids = db.Subgraphs.Select(s => s.Id).Concat(groups.Select(g => g.Id)).ToHashSet(StringComparer.Ordinal);
+		if (!ids.SetEquals(Groups.Select(g => g.Id)) || ids.Count != Groups.Count)
+		{
+			problems.Add($"The areas are {string.Join(", ", Groups.Select(g => g.Id))}, and not {string.Join(", ", ids)}");
+		}
+
+		for (var i = 0; i < Groups.Count; i++)
+		{
+			var area = Groups[i];
+			foreach (var table in Tables)
+			{
+				if (IsIn(table.Name, area.Id) ? !area.Holds(table.Box) : area.Meets(table.Box))
+				{
+					problems.Add($"{table.Box} {(IsIn(table.Name, area.Id) ? "is not in its" : "is over the")} {area}");
+				}
+			}
+
+			foreach (var other in Groups.Skip(i + 1))
+			{
+				var isNested = IsIn(other.Id, area.Id) ? area.Holds(other) : IsIn(area.Id, other.Id) ? other.Holds(area) : !area.Meets(other);
+				if (!isNested)
+				{
+					problems.Add($"{area} is over {other}");
+				}
+			}
+		}
+
+		return problems;
+
+		static string Joined(string text) => text.Replace(" ", "", StringComparison.Ordinal);
+
+		bool IsIn(string name, string area)
+		{
+			for (var depth = 0; depth <= holders.Count && holders.TryGetValue(name, out var holder); depth++)
+			{
+				if (holder == area)
+				{
+					return true;
+				}
+
+				name = holder;
+			}
+
+			return false;
+		}
+	}
+
 	private static Box Around(Box box, double room) =>
 		box with { Left = box.Left - room, Top = box.Top - room, Right = box.Right + room, Bottom = box.Bottom + room };
 

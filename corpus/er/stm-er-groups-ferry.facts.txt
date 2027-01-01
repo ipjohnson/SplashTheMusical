@@ -1,0 +1,93 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 41d9ff269226a44c
+accept	yes
+attribute	BOOKING	date	paid_on
+attribute	BOOKING	int	id	PK
+attribute	BOOKING	int	passenger_id	FK
+attribute	PASSENGER	int	id	PK
+attribute	PASSENGER	string	name
+attribute	ROUTE	int	id	PK
+attribute	ROUTE	string	from_port
+attribute	ROUTE	string	to_port
+attribute	SAILING	date	leaves_at
+attribute	SAILING	int	id	PK
+attribute	SAILING	int	route_id	FK
+attribute	SAILING	int	ship_id	FK
+attribute	SHIP	int	id	PK
+attribute	SHIP	string	name	UK
+attribute	TICKET	int	booking_id	FK
+attribute	TICKET	int	id	PK
+attribute	TICKET	int	sailing_id	FK
+attribute	TICKET	string	seat
+attribute	WEATHER_REPORT	date	day	PK
+attribute	WEATHER_REPORT	int	wind		in knots
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	BOOKING	BOOKING
+entity	PASSENGER	PASSENGER
+entity	ROUTE	ROUTE
+entity	SAILING	SAILING
+entity	SHIP	SHIP
+entity	TICKET	TICKET
+entity	WEATHER_REPORT	WEATHER_REPORT
+label	BOOKING
+label	PASSENGER
+label	ROUTE
+label	SAILING
+label	SHIP
+label	TICKET
+label	WEATHER_REPORT
+label	booking_id
+label	date
+label	date
+label	date
+label	day
+label	from_port
+label	holds
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	in knots
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	is boarded with
+label	is sailed on
+label	leaves_at
+label	makes
+label	name
+label	name
+label	paid_on
+label	passenger_id
+label	route_id
+label	sailing_id
+label	sails
+label	seat
+label	ship_id
+label	string
+label	string
+label	string
+label	string
+label	string
+label	to_port
+label	wind
+relation	BOOKING	TICKET	one	one-or-more	identifying	holds
+relation	PASSENGER	BOOKING	one	zero-or-more	identifying	makes
+relation	ROUTE	SAILING	one	zero-or-more	identifying	is sailed on
+relation	SAILING	TICKET	one	zero-or-more	identifying	is boarded with
+relation	SHIP	SAILING	one	zero-or-more	identifying	sails
+type	er

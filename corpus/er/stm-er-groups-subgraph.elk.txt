@@ -1,0 +1,115 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 76305212995f47fa
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	house	root
+option	node	house		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	house		nodeSize.minimum	(74.171875, 0)
+option	node	house		spacing.baseValue	24
+option	node	house		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	house		elk.spacing.edgeEdge	20
+option	node	house		spacing.nodeNode	50
+option	node	house		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	house		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	house		elk.layered.mergeEdges	false
+option	node	house		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	house		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	house		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	house		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	house		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	house		elk.hierarchyHandling	INCLUDE_CHILDREN
+label	node	house	0	The house	66.171875	19
+node	cellar	house
+option	node	cellar		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	cellar		nodeSize.minimum	(69.46875, 0)
+option	node	cellar		spacing.baseValue	24
+option	node	cellar		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	cellar		elk.spacing.edgeEdge	20
+option	node	cellar		spacing.nodeNode	50
+option	node	cellar		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	cellar		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	cellar		elk.layered.mergeEdges	false
+option	node	cellar		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	cellar		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	cellar		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	cellar		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	cellar		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	cellar		elk.hierarchyHandling	INCLUDE_CHILDREN
+label	node	cellar	0	The cellar	61.46875	19
+node	entity-SPECIMEN-2	cellar	169.96875	159
+option	node	entity-SPECIMEN-2		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	entity-DRAWER-4	cellar	119.390625	79.5
+node	entity-READING_ROOM-5	house	155.125	81
+node	entity-TRIP-0	root	161.390625	119.25
+node	entity-FIND-1	root	146.625	119.25
+option	node	entity-FIND-1		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	entity-LABEL-3	root	205.734375	119.25
+option	node	entity-LABEL-3		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	entity-VISIT-7	root	100	81
+edge	id_entity-TRIP-0_entity-FIND-1_0	root	entity-TRIP-0	entity-FIND-1
+label	edge	id_entity-TRIP-0_entity-FIND-1_0	0	brings home	77.046875	21
+option	edge-label	id_entity-TRIP-0_entity-FIND-1_0	0	edgeLabels.inline	true
+option	edge-label	id_entity-TRIP-0_entity-FIND-1_0	0	edgeLabels.placement	CENTER
+edge	id_entity-FIND-1_entity-SPECIMEN-2_1	root	entity-FIND-1	entity-SPECIMEN-2
+label	edge	id_entity-FIND-1_entity-SPECIMEN-2_1	0	is kept as	59.140625	21
+option	edge-label	id_entity-FIND-1_entity-SPECIMEN-2_1	0	edgeLabels.inline	true
+option	edge-label	id_entity-FIND-1_entity-SPECIMEN-2_1	0	edgeLabels.placement	CENTER
+edge	id_entity-SPECIMEN-2_entity-LABEL-3_2	root	entity-SPECIMEN-2	entity-LABEL-3
+label	edge	id_entity-SPECIMEN-2_entity-LABEL-3_2	0	carries	42.015625	21
+option	edge-label	id_entity-SPECIMEN-2_entity-LABEL-3_2	0	edgeLabels.inline	true
+option	edge-label	id_entity-SPECIMEN-2_entity-LABEL-3_2	0	edgeLabels.placement	CENTER
+edge	id_entity-DRAWER-4_entity-SPECIMEN-2_3	root	entity-DRAWER-4	entity-SPECIMEN-2
+label	edge	id_entity-DRAWER-4_entity-SPECIMEN-2_3	0	holds	33.46875	21
+option	edge-label	id_entity-DRAWER-4_entity-SPECIMEN-2_3	0	edgeLabels.inline	true
+option	edge-label	id_entity-DRAWER-4_entity-SPECIMEN-2_3	0	edgeLabels.placement	CENTER
+edge	id_house_entity-VISIT-7_4	root	house	entity-VISIT-7
+label	edge	id_house_entity-VISIT-7_4	0	is open for	65.375	21
+option	edge-label	id_house_entity-VISIT-7_4	0	edgeLabels.inline	true
+option	edge-label	id_house_entity-VISIT-7_4	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	555.41015625	1212.25
+place	house	root	61.7578125	462.5	481.65234375	507.5
+place-label	node	house	0	207.740234375	5	66.171875	19
+place	cellar	house	24	58	228.52734375	415.5
+place-label	node	cellar	0	83.529296875	5	61.46875	19
+place	entity-SPECIMEN-2	cellar	34.558593750000014	232.5	169.96875	159
+place	entity-DRAWER-4	cellar	24	48	119.390625	79.5
+place	entity-READING_ROOM-5	house	302.52734375	225.25	155.125	81
+place	entity-TRIP-0	root	160.453125	12	161.390625	119.25
+place	entity-FIND-1	root	167.8359375	232.25	146.625	119.25
+place	entity-LABEL-3	root	12	1081	205.734375	119.25
+place	entity-VISIT-7	root	257.734375	1081	100	81
+route	id_entity-TRIP-0_entity-FIND-1_0	root	root
+section	id_entity-TRIP-0_entity-FIND-1_0	id_entity-TRIP-0_entity-FIND-1_0_s0	241.1484375,131.25	241.1484375,232.25		entity-TRIP-0	entity-FIND-1
+place-label	edge	id_entity-TRIP-0_entity-FIND-1_0	0	202.1484375	171.25	77.046875	21
+route	id_entity-FIND-1_entity-SPECIMEN-2_1	root	root
+section	id_entity-FIND-1_entity-SPECIMEN-2_1	id_entity-FIND-1_entity-SPECIMEN-2_1_s0	241.1484375,351.5	230.02890624999998,753	241.1484375,452.5 241.1484375,510.5 241.1484375,723 230.02890624999998,723	entity-FIND-1	entity-SPECIMEN-2
+place-label	edge	id_entity-FIND-1_entity-SPECIMEN-2_1	0	211.1484375	391.5	59.140625	21
+route	id_entity-SPECIMEN-2_entity-LABEL-3_2	root	root
+section	id_entity-SPECIMEN-2_entity-LABEL-3_2	id_entity-SPECIMEN-2_entity-LABEL-3_2_s0	205.30078125,912	114.8671875,1081	205.30078125,946 205.30078125,980 205.30078125,1000 114.8671875,1000	entity-SPECIMEN-2	entity-LABEL-3
+place-label	edge	id_entity-SPECIMEN-2_entity-LABEL-3_2	0	93.3671875	1020	42.015625	21
+route	id_entity-DRAWER-4_entity-SPECIMEN-2_3	root	cellar
+section	id_entity-DRAWER-4_entity-SPECIMEN-2_3	id_entity-DRAWER-4_entity-SPECIMEN-2_3_s0	83.6953125,127.5	94.81484375000001,232.5	83.6953125,202.5 94.81484375000001,202.5	entity-DRAWER-4	entity-SPECIMEN-2
+place-label	edge	id_entity-DRAWER-4_entity-SPECIMEN-2_3	0	66.6953125	151.5	33.46875	21
+route	id_house_entity-VISIT-7_4	root	root
+section	id_house_entity-VISIT-7_4	id_house_entity-VISIT-7_4_s0	217.30078125,970	307.734375,1081	217.30078125,1000 307.734375,1000	house	entity-VISIT-7
+place-label	edge	id_house_entity-VISIT-7_4	0	274.734375	1020	65.375	21

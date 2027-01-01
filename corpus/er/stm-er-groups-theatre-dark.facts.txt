@@ -1,0 +1,59 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 83de814d0eccc5ad
+accept	yes
+attribute	EVENING	date	day
+attribute	EVENING	int	id	PK
+attribute	EVENING	int	play_id	FK
+attribute	PLAY	int	earlier_play_id	FK
+attribute	PLAY	int	id	PK
+attribute	PLAY	string	title
+attribute	SEAT_TAKEN	int	evening_id	FK
+attribute	SEAT_TAKEN	int	visitor_id	FK
+attribute	SEAT_TAKEN	string	chair
+attribute	VISITOR	int	id	PK
+attribute	VISITOR	string	name
+config	er.theme	"dark"
+config	look	"neo"
+config	theme	"dark"
+drawn	yes
+entity	EVENING	EVENING
+entity	PLAY	PLAY
+entity	SEAT_TAKEN	SEAT_TAKEN
+entity	VISITOR	VISITOR
+label	EVENING
+label	PLAY
+label	SEAT_TAKEN
+label	VISITOR
+label	chair
+label	date
+label	day
+label	earlier_play_id
+label	evening_id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	is a new version of
+label	is played on
+label	is seen from
+label	name
+label	play_id
+label	sits for a whole evening on
+label	string
+label	string
+label	string
+label	title
+label	visitor_id
+preamble-config	theme	"dark"
+relation	EVENING	SEAT_TAKEN	one	zero-or-more	identifying	is seen from
+relation	PLAY	EVENING	one	zero-or-more	identifying	is played on
+relation	PLAY	PLAY	zero-or-one	zero-or-more	identifying	is a new version of
+relation	VISITOR	SEAT_TAKEN	one	zero-or-more	identifying	sits for a whole evening on
+type	er

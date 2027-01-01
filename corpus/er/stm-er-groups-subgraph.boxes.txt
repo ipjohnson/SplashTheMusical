@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 76305212995f47fa
+box	entity	DRAWER	109.758	568.5	119.391	79.5
+box	entity	FIND	167.836	232.25	146.625	119.25
+box	entity	LABEL	12	1081	205.734	119.25
+box	entity	READING_ROOM	364.285	687.75	155.125	81
+box	entity	SPECIMEN	120.316	753	169.969	159
+box	entity	TRIP	160.453	12	161.391	119.25
+box	entity	VISIT	257.734	1081	100	81
+box	relation	DRAWER --> SPECIMEN	169.453	648	11.12	105
+box	relation	FIND --> SPECIMEN	230.029	351.5	11.12	401.5
+box	relation	SPECIMEN --> LABEL	114.867	912	90.434	169
+box	relation	TRIP --> FIND	241.148	131.25	0	101
+box	relation	house --> VISIT	217.301	970	90.434	111
+box	relation-label	DRAWER --> SPECIMEN	152.453	672	33.469	21
+box	relation-label	FIND --> SPECIMEN	211.148	391.5	59.141	21
+box	relation-label	SPECIMEN --> LABEL	93.367	1020	42.016	21
+box	relation-label	TRIP --> FIND	202.148	171.25	77.047	21
+box	relation-label	house --> VISIT	274.734	1020	65.375	21
+canvas	4	4	547.41	1204.25
+font	Liberation Sans	420
