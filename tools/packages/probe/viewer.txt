@@ -97,6 +97,10 @@ classify railroad-abnf-beta\n  rule = "a" / 2*3 other ; a comment
 classify railroad-peg-beta\n  Sum <- Term ('+' Term)* # sums
 classify eventmodeling\n  tf 01 cmd Order ->> evt Placed\n  // a comment\n  data Order { "id": 1 }
 classify swimlane-beta LR\n  subgraph Lane\n    A --> B\n  end
+classify jsonschema\ntitle: Shelf # the top\nrequired: [books]\nproperties:\n  books: { type: array, maxItems: 40 }\n  code:\n    description: |\n      On the side\n    pattern: "^[A-Z]: [0-9]+$"\n  style:\n    - enum
+classify json\n{\n  "name": "Oak: 2",\n  "count" : -3.5,\n  "open":true,\n  "tags": ["a", null]\n}
+classify {\n  "$schema": "https://json-schema.org/draft/2020-12/schema",\n  "properties": {\n    "age": { "type": "integer", "minimum": 18 }\n  }\n}
+classify # The shop\nopenapi: 3.1.0\ninfo:\n  title: Shop\npaths:\n  /orders/{id}:\n    get: {}
 
 # Drill through plans.yaml: down a path, an operation, a response and its schema, up by a crumb and by Back, and clicks
 # that move nothing.

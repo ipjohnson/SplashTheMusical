@@ -13,6 +13,7 @@ The type is STM's own. mermaid.js has no such type, so a schema has no oracle an
 - [How a schema is known](#how-a-schema-is-known)
 - [The levels](#the-levels)
 - [A field's row](#a-fields-row)
+- [Constraints that a row cuts](#constraints-that-a-row-cuts)
 - [Rows of other keywords](#rows-of-other-keywords)
 - [References](#references)
 - [The drafts](#the-drafts)
@@ -61,8 +62,9 @@ stm render user.schema.json --focus address -o address.svg
 | The root | The fields of the root schema, then a row `$defs` or `definitions` that opens the definitions, with their number. A root that describes nothing lists the definitions themselves. |
 | The definitions | A row per schema, with its type, its constraints and its description. |
 | A schema | A row per field, then the rows of [other keywords](#rows-of-other-keywords). |
-| An array's items | The items' own fields, when the items are one inline object. Otherwise a row per place of a tuple, from `0`, and the rows `items` and `contains`. |
+| An array's items | The items' own fields, when the items are one inline object. Otherwise a row `value` when the array has constraints, a row per place of a tuple, from `0`, and the rows `items` and `contains`. |
 | A schema with no fields | One row `value` with its type and constraints, or a row per value of its `enum`. |
+| A field whose row cuts its constraints | The [constraints whole](#constraints-that-a-row-cuts). |
 
 The root's title is its `title`, or else the file name of its `$id`, or else `root`. Its note is its `description`.
 
@@ -73,6 +75,7 @@ A row has the cells of [an OpenAPI schema's](openapi.md#schema-levels), and thes
 | Cell | When |
 |---|---|
 | Constraints, before the description | The schema bounds the value. `minimum`, `maximum`, `exclusiveMinimum` and `exclusiveMaximum` read `≥ 0`, `> 0, ≤ 500` or `0 to 100`. Lengths read `1 to 80 chars`, `≤ 5 items` or `≥ 1 field`. `multipleOf` reads `multiple of 0.01`, `uniqueItems` reads `unique`, and a `pattern` stands between slashes, cut after 32 characters. |
+| `each ≤ 64 chars` after an array's own constraints | The items have constraints. Items that are a `$ref` to a schema show theirs on that schema's level. |
 | `needs due` | `dependentRequired`, or a list in `dependencies`, requires `due` when the field is there. |
 | A type list, such as `integer \| string` | `type` is a list. A `null` in it is the mark `┃null`. |
 | A tuple, such as `[number, number]` | The array describes its first items one by one. |
@@ -81,6 +84,28 @@ A row has the cells of [an OpenAPI schema's](openapi.md#schema-levels), and thes
 
 The `title` of a schema stands in for a missing `description`. The renderer cuts a row's text with `…` where it has no
 room, so a long description gives way before the constraints do.
+
+## Constraints that a row cuts
+
+A field that opens nothing else opens a level of its own when its row cuts its constraints, because a `pattern` is
+longer than 32 characters or because the frame has no room for them. A field whose constraints fit opens nothing. So a
+field may open a level in a narrow frame and none in a wide one. The same holds for a member such as `or`, a condition
+such as `not`, and a field whose list after `needs` is cut.
+
+| Row of the level | When |
+|---|---|
+| `value` | Always. It has the type and, when they fit, all constraints with the whole `pattern`. |
+| `minLength`, `pattern` and the other keywords, each with its value | The row `value` has no room for the constraints. A `pattern` longer than a row goes on in the rows after it, which have no name, and it has no slashes. |
+| `items` | The field is an array. The row shows the constraints of the items whole when they fit, and opens its own level when not. |
+| `needs` | A row per field that this one needs, when its row shows such a list. |
+
+The level of an array with constraints of its own starts with the row `value` too, and so does that of a named schema
+with a `pattern`. A `pattern` of more than 32 characters beside a `$ref` gives the field a level with the pattern and
+the `$ref` as an `and` row, from draft 2019-09 on. Any other row that opens a schema keeps opening that schema when a
+narrow frame or a long name cuts its constraints.
+
+The room is measured in the default font, so that a schema has the same levels in every look. A `fontFamily` of your own
+that is wider may cut a row that opens nothing.
 
 ## Rows of other keywords
 
@@ -149,6 +174,7 @@ A schema split over files is out of scope, and so are cards of schemas joined by
 | 3 | A `$ref` to nothing in the document | An error, as in an OpenAPI spec, because the document is wrong |
 | 4 | Where constraints go | Before the description, because the renderer cuts a row's text at its end |
 | 5 | A keyword line | `jsonschema`, so a fence can hold a schema without `$schema` |
+| 6 | The constraints of an array's items | On the array's row after `each`, so a reader opens nothing to see them |
 
 ## Where the code is
 

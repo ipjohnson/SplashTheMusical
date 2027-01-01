@@ -220,13 +220,14 @@ internal static class AsyncApiLevels
 			return rows;
 		}
 
-		private static List<LevelRow> ParameterRows(List<AsyncApiParameter> parameters)
+		private List<LevelRow> ParameterRows(List<AsyncApiParameter> parameters)
 		{
 			var rows = new List<LevelRow>(parameters.Count);
 			foreach (var parameter in parameters)
 			{
 				var chips = new List<LevelMark>();
-				if (parameter.Value["enum"] is { Kind: MermaidValueKind.Sequence } values)
+				var schema = parameter.Schema;
+				if (SchemaValues.Get(schema is null ? parameter.Value : model.References.Deref(schema), "enum") is { Kind: MermaidValueKind.Sequence } values)
 				{
 					foreach (var value in values.Items)
 					{
@@ -234,12 +235,15 @@ internal static class AsyncApiLevels
 					}
 				}
 
+				var reference = Schemas.SchemaOf(schema);
 				rows.Add(new LevelRow
 				{
 					Name = parameter.Name,
 					Chips = chips,
-					Type = "string",
+					Type = schema is null ? "string" : Schemas.TypeOf(schema) ?? "any",
 					Preview = Joined(SchemaValues.FirstLine(parameter.Value["description"]), SchemaValues.FirstLine(parameter.Value["location"])),
+					Reference = reference,
+					Child = reference is null && Schemas.IsStructured(schema) ? () => Schemas.Inline(parameter.Name, null, schema) : null,
 				});
 			}
 

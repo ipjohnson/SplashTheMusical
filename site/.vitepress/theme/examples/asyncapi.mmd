@@ -1,0 +1,72 @@
+---
+title: A shop's events
+# Each drill opens one level. Play the steps to walk from the channels to a field of a payload.
+animation:
+  steps:
+    - label: The channels
+      drill: ''
+    - drill: orderPlaced
+    - drill: orderPlaced > announceOrder
+    - drill: orderPlaced > announceOrder > OrderPlaced
+    - drill: orderPlaced > announceOrder > OrderPlaced > payload
+    - drill: orderPlaced > announceOrder > OrderPlaced > payload > customer
+---
+asyncapi: 3.0.0
+info:
+  title: Shop events
+  version: 1.4.0
+channels:
+  orderPlaced:
+    address: shop.orders.{region}.placed
+    summary: Every order a customer places
+    parameters:
+      region:
+        enum: [north, south, west]
+    messages:
+      OrderPlaced:
+        summary: A customer placed an order
+        contentType: application/json
+        payload:
+          $ref: '#/components/schemas/Order'
+  stockChanged:
+    address: shop.stock.changed
+    messages:
+      StockChanged:
+        payload:
+          type: object
+          properties:
+            sku: { type: string }
+            left: { type: integer }
+operations:
+  announceOrder:
+    action: send
+    summary: Tell the warehouse of a new order
+    channel:
+      $ref: '#/channels/orderPlaced'
+  countOrders:
+    action: receive
+    summary: Count the orders of the day
+    channel:
+      $ref: '#/channels/orderPlaced'
+  followStock:
+    action: receive
+    summary: Hide an article that is sold out
+    channel:
+      $ref: '#/channels/stockChanged'
+components:
+  schemas:
+    Order:
+      description: An order of one customer
+      type: object
+      required: [id, customer]
+      properties:
+        id: { type: string, format: uuid }
+        customer:
+          $ref: '#/components/schemas/Customer'
+        paid: { type: boolean }
+    Customer:
+      description: Who placed the order
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }

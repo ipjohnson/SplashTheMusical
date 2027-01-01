@@ -30,7 +30,7 @@ public enum SourceKind
 	/// <summary>The name of a class, such as the name after <c>:::</c> or a mockup's <c>.card</c>.</summary>
 	ClassName,
 
-	/// <summary>The name of a setting, an attribute or a style declaration, such as <c>fill</c> or <c>shape</c>.</summary>
+	/// <summary>The name of a setting, an attribute or a style declaration, such as <c>fill</c> or <c>shape</c>, and a key of a JSON or YAML document.</summary>
 	Property,
 
 	/// <summary>Text that is not quoted, such as a node's label or a style's value.</summary>

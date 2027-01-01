@@ -16,7 +16,7 @@ namespace SplashTheMusical.Schemas;
 /// </para>
 /// <para>
 /// Drafts 4 to 7 ignore the keywords beside a <c>$ref</c>, so they are left out, apart from the description, which is
-/// for the reader. From draft 2019-09 they apply too. When they describe fields, the <c>$ref</c> becomes a member of
+/// for the reader. From draft 2019-09 they apply too. When they describe fields, or a pattern too long for a row, the <c>$ref</c> becomes a member of
 /// <c>allOf</c>, which means the same.
 /// </para>
 /// </remarks>
@@ -311,9 +311,9 @@ internal sealed class SchemaResolver
 			: null;
 	}
 
-	/// <summary>Whether the keywords beside a <c>$ref</c> have rows of their own.</summary>
+	/// <summary>Whether the keywords beside a <c>$ref</c> have rows of their own. A pattern that a row cuts has, so its field opens it.</summary>
 	private static bool Describes(MermaidValue schema) =>
-		SchemaKeywords.DescribesFields(schema) || schema["items"] is not null || schema["prefixItems"] is not null || schema["contains"] is not null;
+		SchemaKeywords.DescribesFields(schema) || SchemaKeywords.CutsPattern(schema) || schema["items"] is not null || schema["prefixItems"] is not null || schema["contains"] is not null;
 
 	/// <summary>The keywords of a schema with its <c>$ref</c> as the last member of <c>allOf</c>, so the pointers to the other members hold.</summary>
 	private static OrderedDictionary<string, MermaidValue> AsMember(OrderedDictionary<string, MermaidValue> entries)
