@@ -291,7 +291,15 @@ internal sealed partial class XsdLevels
 	private static string WordOf(XsdType type) => type.IsComplex ? "complexType" : "simpleType";
 
 	/// <summary>The type as a row shows it: its name as the schema writes it, or what a type in place is made from.</summary>
-	private static string TypeText(XsdTypeUse? use) => use?.Reference?.Text ?? (use?.Type is { } type ? TextOf(type) : "anyType");
+	private static string TypeText(XsdTypeUse? use)
+	{
+		if (use?.Reference is { } name)
+		{
+			return name.Text;
+		}
+
+		return use?.Type is { } type ? TextOf(type) : "anyType";
+	}
 
 	private static string TextOf(XsdType type) =>
 		!type.IsComplex && type.Derivation == XsdDerivation.Restriction ? TypeText(type.Base) : DerivationText(type) ?? WordOf(type);
