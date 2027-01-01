@@ -1,0 +1,74 @@
+---
+# A WSDL draws as it is after the line wsdl. These steps drill into it, as a click on a row does in <stm-diagram>.
+animation:
+  steps:
+    - label: The services of the file
+      drill: ""
+    - label: A port for each protocol
+      drill: OrderService
+    - label: The operations of a port, with its address
+      drill: OrderService > OrdersPort
+    - label: What an operation takes, gives and fails with
+      drill: OrderService > OrdersPort > PlaceOrder
+    - label: The parts of a message
+      drill: OrderService > OrdersPort > PlaceOrder > input
+    - label: The fields of the order
+      drill: OrderService > OrdersPort > PlaceOrder > input > body
+---
+wsdl
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="Orders" targetNamespace="urn:example:shop"
+             xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:shop="urn:example:shop"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/">
+  <documentation>The orders of a shop.</documentation>
+
+  <types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:shop">
+      <xs:element name="order">
+        <xs:annotation><xs:documentation>An order of one customer.</xs:documentation></xs:annotation>
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="customer" type="xs:string"/>
+            <xs:element name="line" type="shop:Line" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="number" type="xs:int"/>
+      <xs:element name="soldOut" type="shop:Line"/>
+      <xs:complexType name="Line">
+        <xs:sequence>
+          <xs:element name="sku" type="xs:string"/>
+          <xs:element name="count" type="xs:int" default="1"/>
+        </xs:sequence>
+      </xs:complexType>
+    </xs:schema>
+  </types>
+
+  <message name="PlaceOrder"><part name="body" element="shop:order"/></message>
+  <message name="OrderPlaced"><part name="body" element="shop:number"/></message>
+  <message name="SoldOut"><part name="detail" element="shop:soldOut"/></message>
+
+  <portType name="Orders">
+    <operation name="PlaceOrder">
+      <documentation>Places an order and gives its number.</documentation>
+      <input message="shop:PlaceOrder"/>
+      <output message="shop:OrderPlaced"/>
+      <fault name="SoldOut" message="shop:SoldOut"/>
+    </operation>
+    <operation name="CancelOrder"><input message="shop:OrderPlaced"/></operation>
+  </portType>
+
+  <binding name="OrdersSoap" type="shop:Orders">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="PlaceOrder"><soap:operation soapAction="urn:example:shop/PlaceOrder"/></operation>
+  </binding>
+  <binding name="OrdersSoap12" type="shop:Orders">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+  </binding>
+
+  <service name="OrderService">
+    <documentation>Takes the orders of the shop.</documentation>
+    <port name="OrdersPort" binding="shop:OrdersSoap"><soap:address location="https://shop.example/orders"/></port>
+    <port name="OrdersPort12" binding="shop:OrdersSoap12"><soap12:address location="https://shop.example/orders/12"/></port>
+  </service>
+</definitions>

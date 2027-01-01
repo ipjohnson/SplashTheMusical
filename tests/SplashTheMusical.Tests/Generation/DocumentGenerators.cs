@@ -61,6 +61,7 @@ public static partial class DocumentGenerators
 		AddGraphQL(all);
 		AddProtobuf(all);
 		AddXsd(all);
+		AddWsdl(all);
 		AddSql(all);
 		AddData(all);
 		AddFigure(all);
@@ -104,6 +105,8 @@ public static partial class DocumentGenerators
 	static partial void AddGraphQL(List<DocumentGenerator> all);
 
 	static partial void AddXsd(List<DocumentGenerator> all);
+
+	static partial void AddWsdl(List<DocumentGenerator> all);
 
 	static partial void AddProtobuf(List<DocumentGenerator> all);
 

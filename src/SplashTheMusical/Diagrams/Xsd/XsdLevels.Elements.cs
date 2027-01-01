@@ -29,7 +29,7 @@ internal sealed partial class XsdLevels
 				return;
 			case XsdParticleKind.Group:
 				var reference = particle.Reference!;
-				var group = _schema.Find(_schema.Groups, reference);
+				var group = _schema.Groups.Find(reference);
 				rows.Add(new LevelRow
 				{
 					Name = "group " + reference.Text,
@@ -118,7 +118,7 @@ internal sealed partial class XsdLevels
 		}
 
 		var reference = particle.Reference!;
-		return _schema.Find(_schema.Elements, reference) is { } element
+		return _schema.Elements.Find(reference) is { } element
 			? ElementRow(element, reference.Text, particle.Description ?? element.Description, particle, nesting)
 			: new LevelRow
 			{
@@ -136,7 +136,7 @@ internal sealed partial class XsdLevels
 	{
 		var owner = OwnerOfType(element);
 		var use = owner.Type;
-		var isGlobal = ReferenceEquals(_schema.Elements.Named(owner.Name), owner);
+		var isGlobal = owner.Id.Length > 0;
 		var badges = particle is null ? [Badge("element", name, LevelTone.Blue)] : new List<LevelMark>();
 		if (element.IsAbstract)
 		{
@@ -158,8 +158,38 @@ internal sealed partial class XsdLevels
 			Type = TypeText(use),
 			Preview = Join(Join(GivenText(element.Default, element.Fixed), SubstitutionText(element)), TextOf(description)),
 			Flags = element.IsNillable ? LevelRowFlags.Nullable : LevelRowFlags.None,
-			Reference = use?.Type is { } inner && isGlobal ? HasLevel(inner) ? KeyOf(owner) : null : ReferenceOf(use),
+			Reference = isGlobal ? ReferenceOf(owner) : ReferenceOf(use),
 			Child = isGlobal ? null : ChildOf(use, element.Name, description),
+		};
+	}
+
+	/// <summary>The level that an element at the top of a schema opens: its type's, or its own for a type in place.</summary>
+	private string? ReferenceOf(XsdElement element) =>
+		element.Type?.Type is { } type ? HasLevel(type) ? KeyOf(element) : null : ReferenceOf(element.Type);
+
+	/// <summary>The row of a part of a WSDL message, which opens the element or the type that <paramref name="reference"/> names.</summary>
+	/// <param name="key">The text a focus names the row by, or <c>null</c> for <paramref name="name"/>.</param>
+	public LevelRow PartRow(string name, string? key, XsdReference reference, bool isElement, string? description)
+	{
+		var element = isElement ? _schema.Elements.Find(reference) : null;
+		var owner = element is null ? null : OwnerOfType(element);
+		var type = isElement ? Resolve(owner?.Type) : Find(reference);
+		var badges = isElement ? [Badge("element", name, LevelTone.Blue)] : new List<LevelMark>();
+		badges.AddRange(OutsideBadges(reference, element is not null || type is not null));
+		if (owner?.Type?.Reference is { } typeName)
+		{
+			badges.AddRange(OutsideBadges(typeName, type is not null));
+		}
+
+		return new LevelRow
+		{
+			Name = name,
+			Key = key,
+			Chips = Chips(type, name),
+			Badges = badges,
+			Type = reference.Text,
+			Preview = TextOf(description ?? element?.Description ?? type?.Description) ?? NamesOf(type?.Particle),
+			Reference = owner is not null ? ReferenceOf(owner) : type is not null && HasLevel(type) ? type.Id : null,
 		};
 	}
 
@@ -169,7 +199,7 @@ internal sealed partial class XsdLevels
 		var each = element;
 		for (var i = 0; each.Type is null && i < _schema.Elements.Items.Count; i++)
 		{
-			if (each.Substitutes.Count == 0 || _schema.Find(_schema.Elements, each.Substitutes[0]) is not { } head)
+			if (each.Substitutes.Count == 0 || _schema.Elements.Find(each.Substitutes[0]) is not { } head)
 			{
 				break;
 			}
@@ -194,7 +224,7 @@ internal sealed partial class XsdLevels
 			text = Short(names.ToString());
 		}
 
-		return ReferenceEquals(_schema.Elements.Named(element.Name), element) && _substitutes.TryGetValue(element.Name, out var others)
+		return element.Id.Length > 0 && _substitutes.TryGetValue(element.Id, out var others)
 			? Join(text, Short("substitutes: " + string.Join(", ", others)))
 			: text;
 	}
@@ -355,10 +385,10 @@ internal sealed partial class XsdLevels
 	}
 
 	/// <summary>A mark of a row named <paramref name="name"/>. A first mark with the text of the name would stand in the name's place, so a space keeps it apart.</summary>
-	private static LevelMark Badge(string text, string name, LevelTone tone) => new(text == name ? text + " " : text, tone);
+	public static LevelMark Badge(string text, string name, LevelTone tone) => new(text == name ? text + " " : text, tone);
 
 	/// <summary>The badge of a name that this source does not define, or none.</summary>
-	private static List<LevelMark> OutsideBadges(XsdReference? name, bool isFound) =>
+	public static List<LevelMark> OutsideBadges(XsdReference? name, bool isFound) =>
 		name is null || isFound || XsdReader.IsStandard(name)
 			? []
 			: [name.IsMissing ? new LevelMark(NotDefined, LevelTone.Amber) : new LevelMark(OtherFile, LevelTone.Grey)];
@@ -374,7 +404,7 @@ internal sealed partial class XsdLevels
 	}
 
 	/// <summary>The first paragraph of a description as one line, or <c>null</c>.</summary>
-	private static string? TextOf(string? description)
+	public static string? TextOf(string? description)
 	{
 		if (description is null)
 		{
@@ -385,7 +415,7 @@ internal sealed partial class XsdLevels
 		return (end < 0 ? description : description[..end]).Replace('\n', ' ');
 	}
 
-	private static string Short(string text)
+	public static string Short(string text)
 	{
 		if (text.Length <= LongText)
 		{
@@ -395,6 +425,6 @@ internal sealed partial class XsdLevels
 		return text[..(char.IsHighSurrogate(text[LongText - 1]) ? LongText - 1 : LongText)] + "…";
 	}
 
-	private static string? Join(string? first, string? second) =>
+	public static string? Join(string? first, string? second) =>
 		first is not null && second is not null ? first + Separator + second : first ?? second;
 }

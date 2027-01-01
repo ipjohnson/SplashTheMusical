@@ -228,6 +228,18 @@ internal sealed class LayerRecording
 	}
 
 	/// <summary>
+	/// The elements written since the active layer's <see cref="Geometry"/> ended are its markers, so a travel along it is
+	/// drawn over them.
+	/// </summary>
+	public void EndMarkers()
+	{
+		if (_active >= 0 && Geometry[_active] is { End: > 0 } geometry)
+		{
+			geometry.End = Position;
+		}
+	}
+
+	/// <summary>
 	/// Keeps the first stop's <c>stop-color</c> of each <c>linearGradient</c> with an id, such as a sankey flow's, so a
 	/// travel along a shape the gradient strokes takes that colour, as the stylesheet output's travel does.
 	/// </summary>

@@ -8,6 +8,13 @@ internal abstract class XsdComponent(string name, YamlSpan place)
 	/// <summary>The name without a namespace. It is empty for a type that stands inside what uses it.</summary>
 	public string Name { get; } = name;
 
+	/// <summary>
+	/// What names it among the components of its kind that stand at the top of a schema: its name, or with its namespace,
+	/// as <see cref="XsdReference.KeyOf"/> writes it, when a schema of another namespace has one of the name before it. It
+	/// is empty for any other component. <see cref="XsdTable{T}.Add"/> sets it.
+	/// </summary>
+	public string Id { get; set; } = "";
+
 	public YamlSpan Place { get; } = place;
 
 	/// <summary>The text of the <c>documentation</c> of its annotation, with a line for each that has text, or <c>null</c>.</summary>
@@ -223,37 +230,50 @@ internal sealed class XsdAttributeGroup(string name, YamlSpan place) : XsdCompon
 	public XsdAttributes Attributes { get; } = new();
 }
 
-/// <summary>The components of one kind that a schema gives a name, in the order of the source.</summary>
+/// <summary>The components of one kind that stand at the top of a source's schemas, in the order of the source.</summary>
 internal sealed class XsdTable<T> where T : XsdComponent
 {
-	// The index in _items of each name. InauguralSwim refuses an out value of T, so this holds no components.
-	private readonly Dictionary<string, int> _byName = new(StringComparer.Ordinal);
+	// The index in _items of each name with its namespace. InauguralSwim refuses an out value of T, so this holds no components.
+	private readonly Dictionary<string, int> _byKey = new(StringComparer.Ordinal);
+	private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
 	private readonly List<T> _items = [];
 
 	public IReadOnlyList<T> Items => _items;
 
-	/// <summary>Adds <paramref name="component"/>, or gives <c>false</c> when there is one of its name.</summary>
-	public bool Add(T component)
+	/// <summary>Adds <paramref name="component"/>, or gives <c>false</c> when there is one of its name in the namespace.</summary>
+	public bool Add(T component, string namespaceName)
 	{
-		if (!_byName.TryAdd(component.Name, _items.Count))
+		var key = XsdReference.KeyOf(namespaceName, component.Name);
+		if (!_byKey.TryAdd(key, _items.Count))
 		{
 			return false;
 		}
 
+		component.Id = _ids.Contains(component.Name) ? key : component.Name;
+		_ids.Add(component.Id);
 		_items.Add(component);
 		return true;
 	}
 
-	public T? Named(string name) => _byName.TryGetValue(name, out var index) ? _items[index] : null;
+	/// <summary>The component whose namespace and name are <paramref name="key"/>, as <see cref="XsdReference.Key"/> has them, or <c>null</c>.</summary>
+	public T? Named(string key) => _byKey.TryGetValue(key, out var index) ? _items[index] : null;
+
+	public bool HasId(string id) => _ids.Contains(id);
+
+	/// <summary>The component that <paramref name="reference"/> stands for, or <c>null</c> when this source does not define it.</summary>
+	public T? Find(XsdReference reference) => reference.IsOutside ? null : Named(reference.Key);
 }
 
-/// <summary>An XML Schema: what stands at its top, each kind of component by its name.</summary>
-internal sealed class XsdSchema(string targetNamespace)
+/// <summary>What stands at the top of a source's schemas, each kind of component by its namespace and name.</summary>
+internal sealed class XsdSchema
 {
-	/// <summary>The namespace of its components, or an empty text for none.</summary>
-	public string TargetNamespace { get; } = targetNamespace;
+	/// <summary>The target namespace of each schema once, in the order of the source, with an empty text for none.</summary>
+	public List<string> Namespaces { get; } = [];
 
-	/// <summary>The text of the annotations before the first component, or <c>null</c>.</summary>
+	/// <summary>The namespaces that another file, which a schema includes or imports, may define a part of.</summary>
+	public HashSet<string> OutsideNamespaces { get; } = new(StringComparer.Ordinal);
+
+	/// <summary>The text of the annotations before the first component of the first schema that has any, or <c>null</c>.</summary>
 	public string? Description { get; set; }
 
 	public XsdTable<XsdElement> Elements { get; } = new();
@@ -266,7 +286,13 @@ internal sealed class XsdSchema(string targetNamespace)
 
 	public XsdTable<XsdAttributeGroup> AttributeGroups { get; } = new();
 
-	/// <summary>The component of <paramref name="table"/> that <paramref name="reference"/> stands for, or <c>null</c> when this source does not define it.</summary>
-	public T? Find<T>(XsdTable<T> table, XsdReference reference) where T : XsdComponent =>
-		reference.IsOutside || reference.NamespaceName != TargetNamespace ? null : table.Named(reference.Name);
+	/// <summary>Whether a schema has a component of <paramref name="kind"/> whose namespace and name are <paramref name="key"/>.</summary>
+	public bool Holds(string key, XsdKind kind) => kind switch
+	{
+		XsdKind.Element => Elements.Named(key) is not null,
+		XsdKind.Attribute => Attributes.Named(key) is not null,
+		XsdKind.Type => Types.Named(key) is not null,
+		XsdKind.Group => Groups.Named(key) is not null,
+		_ => AttributeGroups.Named(key) is not null,
+	};
 }

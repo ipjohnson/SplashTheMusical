@@ -29,22 +29,22 @@ internal sealed partial class XsdLevels
 	// The names of the elements that may stand in for an element, by its name.
 	private readonly Dictionary<string, List<string>> _substitutes = new(StringComparer.Ordinal);
 
-	private XsdLevels(XsdSchema schema)
+	public XsdLevels(XsdSchema schema)
 	{
 		_schema = schema;
 		foreach (var element in schema.Elements.Items)
 		{
 			foreach (var reference in element.Substitutes)
 			{
-				if (schema.Find(schema.Elements, reference) is not { } head)
+				if (schema.Elements.Find(reference) is not { } head)
 				{
 					continue;
 				}
 
-				if (!_substitutes.TryGetValue(head.Name, out var names))
+				if (!_substitutes.TryGetValue(head.Id, out var names))
 				{
 					names = [];
-					_substitutes.Add(head.Name, names);
+					_substitutes.Add(head.Id, names);
 				}
 
 				names.Add(element.Name);
@@ -55,70 +55,83 @@ internal sealed partial class XsdLevels
 	public static LevelTree Build(XsdDocument document)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var schema = document.Schema;
-		var levels = new XsdLevels(schema);
+		var levels = new XsdLevels(document.Schema);
 		var tree = new LevelTree(levels.Root());
-
-		// The space in each key but a type's keeps it apart from the names of types.
-		foreach (var type in schema.Types.Items)
-		{
-			if (HasLevel(type))
-			{
-				tree.Define(type.Name, () => levels.TypeLevel(type, type.Name, null));
-			}
-		}
-
-		foreach (var element in schema.Elements.Items)
-		{
-			if (element.Type?.Type is { } type && HasLevel(type))
-			{
-				tree.Define(KeyOf(element), () => levels.TypeLevel(type, element.Name, element.Description));
-			}
-		}
-
-		foreach (var group in schema.Groups.Items)
-		{
-			tree.Define(KeyOf(group), () => levels.GroupLevel(group));
-		}
-
-		foreach (var group in schema.AttributeGroups.Items)
-		{
-			tree.Define(KeyOf(group), () => levels.AttributeGroupLevel(group));
-		}
-
+		levels.Define(tree);
 		return tree;
 	}
 
-	private static string KeyOf(XsdElement element) => "element " + element.Name;
+	/// <summary>Adds the definitions that the rows refer to.</summary>
+	public void Define(LevelTree tree)
+	{
+		// The space in each key but a type's keeps it apart from the names of types.
+		foreach (var type in _schema.Types.Items)
+		{
+			if (HasLevel(type))
+			{
+				Define(tree, type.Id, () => TypeLevel(type, type.Name, null));
+			}
+		}
 
-	private static string KeyOf(XsdGroup group) => "group " + group.Name;
+		foreach (var element in _schema.Elements.Items)
+		{
+			if (element.Type?.Type is { } type && HasLevel(type))
+			{
+				Define(tree, KeyOf(element), () => TypeLevel(type, element.Name, element.Description));
+			}
+		}
 
-	private static string KeyOf(XsdAttributeGroup group) => "attributeGroup " + group.Name;
+		foreach (var group in _schema.Groups.Items)
+		{
+			Define(tree, KeyOf(group), () => GroupLevel(group));
+		}
+
+		foreach (var group in _schema.AttributeGroups.Items)
+		{
+			Define(tree, KeyOf(group), () => AttributeGroupLevel(group));
+		}
+	}
+
+	// A name that XML Schema does not allow may hold the space of a key, and the first definition of a key is kept.
+	private static void Define(LevelTree tree, string key, Func<Level> build)
+	{
+		if (!tree.Defines(key))
+		{
+			tree.Define(key, build);
+		}
+	}
+
+	private static string KeyOf(XsdElement element) => "element " + element.Id;
+
+	private static string KeyOf(XsdGroup group) => "group " + group.Id;
+
+	private static string KeyOf(XsdAttributeGroup group) => "attributeGroup " + group.Id;
 
 	/// <summary>Whether a type has more to show than its name: any but a complex type with no content.</summary>
 	private static bool HasLevel(XsdType type) =>
 		!type.IsComplex || type.Derivation != XsdDerivation.None || type.Particle is not null
 		|| type.Attributes.Items.Count > 0 || type.Attributes.Groups.Count > 0 || type.Attributes.Any is not null;
 
-	private Level Root()
+	/// <summary>The top level, which lists the components of every schema.</summary>
+	public Level Root()
 	{
 		var rows = new List<LevelRow>();
 		foreach (var element in _schema.Elements.Items)
 		{
-			rows.Add(ElementRow(element, element.Name, element.Description, null, 0));
+			rows.Add(ElementRow(element, element.Id, element.Description, null, 0));
 		}
 
 		foreach (var type in _schema.Types.Items)
 		{
 			rows.Add(new LevelRow
 			{
-				Name = type.Name,
-				Key = _schema.Elements.Named(type.Name) is null ? null : "type " + type.Name,
-				Chips = Chips(type, type.Name),
-				Badges = type.IsAbstract ? [Badge("abstract", type.Name, LevelTone.Grey)] : [],
+				Name = type.Id,
+				Key = _schema.Elements.HasId(type.Id) ? "type " + type.Id : null,
+				Chips = Chips(type, type.Id),
+				Badges = type.IsAbstract ? [Badge("abstract", type.Id, LevelTone.Grey)] : [],
 				Type = WordOf(type),
 				Preview = Join(DerivationText(type), TextOf(type.Description) ?? NamesOf(type.Particle)),
-				Reference = HasLevel(type) ? type.Name : null,
+				Reference = HasLevel(type) ? type.Id : null,
 			});
 		}
 
@@ -141,9 +154,20 @@ internal sealed partial class XsdLevels
 		{
 			Title = "XML Schema",
 			Crumb = "Schema",
-			Note = Join(_schema.TargetNamespace.Length == 0 ? null : _schema.TargetNamespace, TextOf(_schema.Description)),
+			Note = Join(NamespacesText(), TextOf(_schema.Description)),
 			Rows = rows,
 		};
+	}
+
+	private string? NamespacesText()
+	{
+		var text = new StringBuilder();
+		foreach (var space in _schema.Namespaces)
+		{
+			text.Append(text.Length == 0 || space.Length == 0 ? "" : ", ").Append(space);
+		}
+
+		return text.Length == 0 ? null : Short(text.ToString());
 	}
 
 	/// <param name="around">The description of the element or the attribute that the type stands in, for a type without one.</param>
@@ -280,7 +304,7 @@ internal sealed partial class XsdLevels
 			Nesting = nesting,
 			Badges = OutsideBadges(name, type is not null),
 			Preview = TextOf(type?.Description),
-			Reference = type is not null && HasLevel(type) ? type.Name : null,
+			Reference = type is not null && HasLevel(type) ? type.Id : null,
 		};
 	}
 
@@ -384,7 +408,7 @@ internal sealed partial class XsdLevels
 
 		foreach (var reference in attributes.Groups)
 		{
-			var group = _schema.Find(_schema.AttributeGroups, reference);
+			var group = _schema.AttributeGroups.Find(reference);
 			if (taken is not null && group is not null)
 			{
 				var all = AllOf(group.Attributes);
@@ -448,7 +472,7 @@ internal sealed partial class XsdLevels
 		var seen = new HashSet<string>(StringComparer.Ordinal);
 		for (var i = 0; i < groups.Count; i++)
 		{
-			if (_schema.Find(_schema.AttributeGroups, groups[i]) is { } group && seen.Add(group.Name))
+			if (_schema.AttributeGroups.Find(groups[i]) is { } group && seen.Add(group.Id))
 			{
 				all.AddRange(group.Attributes.Items);
 				groups.AddRange(group.Attributes.Groups);
@@ -461,8 +485,8 @@ internal sealed partial class XsdLevels
 	private LevelRow AttributeRow(XsdAttribute attribute, int nesting)
 	{
 		var reference = attribute.Reference;
-		var declared = reference is null ? attribute : _schema.Find(_schema.Attributes, reference);
-		var name = "@" + (reference?.Text ?? attribute.Name);
+		var declared = reference is null ? attribute : _schema.Attributes.Find(reference);
+		var name = "@" + (reference?.Text ?? (attribute.Id.Length > 0 ? attribute.Id : attribute.Name));
 		var badges = OutsideBadges(reference, declared is not null);
 		if (attribute.Use == XsdUse.Prohibited)
 		{
@@ -491,11 +515,11 @@ internal sealed partial class XsdLevels
 	}
 
 	/// <summary>The type of a name in this source, or <c>null</c>.</summary>
-	private XsdType? Find(XsdReference name) => _schema.Find(_schema.Types, name);
+	private XsdType? Find(XsdReference name) => _schema.Types.Find(name);
 
 	private XsdType? Resolve(XsdTypeUse? use) => use?.Type ?? (use?.Reference is { } name ? Find(name) : null);
 
-	private string? ReferenceOf(XsdTypeUse? use) => use?.Reference is { } name && Find(name) is { } type && HasLevel(type) ? type.Name : null;
+	private string? ReferenceOf(XsdTypeUse? use) => use?.Reference is { } name && Find(name) is { } type && HasLevel(type) ? type.Id : null;
 
 	private Func<Level>? ChildOf(XsdTypeUse? use, string title, string? around) =>
 		use?.Type is { } type && HasLevel(type) ? () => TypeLevel(type, title, around) : null;

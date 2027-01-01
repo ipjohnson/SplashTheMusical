@@ -690,6 +690,9 @@ public class AnimationSvgsTests
 		("enhanced/journey-rows-paint", $"---\nanimation:\n  duration: 2s\n  tracks:\n    - target: section:1\n      fill:\n        - {{ at: 0s, value: inherit }}\n        - {{ at: 1s, value: \"#ffd166\" }}\n    - target: task:5\n      fill:\n        - {{ at: 0s, value: inherit }}\n        - {{ at: 2s, value: \"#118ab2\" }}\n---\n{EnhancedJourneyInRows}"),
 		.. new[] { "build", "tour" }.Select(preset => ($"enhanced/journey-rows-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedJourneyInRows}")),
 		("enhanced/sequence-steps", $"---\nanimation:\n  steps:\n    - travel: Browser -> API\n      mark: {{ msg:2: ok, D: warn }}\n    - travel: {{ route: API -> API, token: token }}\n      badge: {{ at: D, text: busy, as: warn }}\n    - focus: {{ at: msg:3, close: true }}\n      callout: {{ at: msg:3, text: the slow part }}\n    - play: msg:3..msg:5\n      note: {{ span: msg:3..msg:4, text: 38 ms }}\n    - because: {{ route: D -> API, text: the index is missing }}\n      group: {{ nodes: [API, D], label: Backend, as: info }}\n---\n{EnhancedSequence}"),
+		.. new[] { "auto", "build", "walk", "flow", "tour" }.Select(preset => ($"enhanced/er-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedEr}")),
+		("enhanced/er-steps", $"---\nanimation:\n  steps:\n    - highlight: ORDER\n      badge: {{ at: CUSTOMER, text: new, as: ok }}\n    - travel: {{ route: CUSTOMER -> ORDER, token: basket }}\n      mark: {{ LINE_ITEM: warn }}\n    - focus: {{ at: ORDER -> LINE_ITEM, close: true }}\n      callout: {{ at: ORDER -> LINE_ITEM, text: one or more }}\n    - travel: CLERK -> CLERK\n      group: {{ nodes: [ORDER, LINE_ITEM], label: Kept ten years, as: info }}\n---\n{EnhancedEr}"),
+		("enhanced/er-tracks", $"---\nanimation:\n  duration: 2s\n  tracks:\n    - target: ORDER\n      fill: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#ffd166\" }}]\n    - target: ORDER\n      stroke: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#b35900\" }}]\n    - target: CUSTOMER -> ORDER\n      stroke: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#b35900\" }}]\n    - target: CUSTOMER -> ORDER\n      scale: [{{ at: 0s, value: 1 }}, {{ at: 2s, value: 1.1 }}]\n    - target: sales\n      fill: [{{ at: 0s, value: inherit }}, {{ at: 2s, value: \"#e0f2e9\" }}]\n    - target: sales\n      opacity: [{{ at: 0s, value: 0.4 }}, {{ at: 2s, value: 1 }}]\n---\n{EnhancedEr}"),
 		.. new[] { "auto", "build", "tour" }.Select(preset => ($"enhanced/xychart-{preset}", $"---\nanimation: {preset}\n---\n{EnhancedXyChart}")),
 		("enhanced/xychart-steps", $"---\nanimation:\n  steps:\n    - set: {{ bar: bar:3, value: -30 }}\n      mark: {{ bar:1: ok }}\n    - set: {{ bar: bar:6, value: 45 }}\n      badge: {{ at: bar:2, text: checked, as: info }}\n    - focus: bar:4\n      callout: {{ at: bar:5, text: The road was shut }}\n    - highlight: Plan\n    - set: {{ bar: bar:3, value: 20 }}\n      count: {{ at: bar:4, from: 1, to: 9, unit: carts }}\n---\n{EnhancedXyChart}"),
 	];
@@ -761,6 +764,29 @@ public class AnimationSvgsTests
 		  API->>D: SELECT orders
 		  D-->>API: 12 rows
 		  API-->>-B: 200 OK
+		""";
+
+	private const string EnhancedEr = """
+		%% @group People: CUSTOMER, CLERK
+		erDiagram
+		  CUSTOMER {
+		    int id PK
+		    string name
+		  }
+		  subgraph sales [Sales]
+		    %% @about One purchase.
+		    ORDER {
+		      int id PK
+		      int customer_id FK
+		    }
+		    LINE_ITEM {
+		      int order_id PK, FK
+		      int quantity
+		    }
+		  end
+		  CUSTOMER ||--o{ ORDER : places
+		  ORDER ||--|{ LINE_ITEM : holds
+		  CLERK |o..o{ CLERK : trains
 		""";
 
 	private const string EnhancedXyChart = """

@@ -24,7 +24,7 @@ internal sealed class ErEnhancedDrawing(FrameLayout frame, ErColors colors, Diag
 	/// <summary><see cref="LookOptions.Shadow"/>, under each card.</summary>
 	public LookShadow? Shadow { get; init; }
 
-	/// <summary><see cref="LookOptions.Sheen"/>, over each card.</summary>
+	/// <summary><see cref="LookOptions.Sheen"/>, over each card whose texts it leaves readable.</summary>
 	public LookSheen? Sheen { get; init; }
 
 	/// <summary>The groups, each after the one around it.</summary>
@@ -51,10 +51,10 @@ internal sealed class ErColors
 /// <summary>The fills and the texts of one card or group, each as <c>#rrggbb</c>.</summary>
 internal sealed class ErPaint
 {
-	/// <summary>The fill of a card's head, or of a group.</summary>
+	/// <summary>The fill of a card, which shows in its head, or of a group.</summary>
 	public required string Fill { get; init; }
 
-	/// <summary>The fill of a card's rows.</summary>
+	/// <summary>The fill of a card's rows, over <see cref="Fill"/>.</summary>
 	public string Body { get; init; } = "none";
 
 	public required string Outline { get; init; }

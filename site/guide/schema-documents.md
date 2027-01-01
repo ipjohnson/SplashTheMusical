@@ -483,6 +483,75 @@ The [playground](/playground)'s XML Schema example walks from an order to a pric
 [docs/xsd.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/xsd.md) describes each row and the config's
 `xsd` block.
 
+## WSDL
+
+STM draws a WSDL 1.1 document, the text of a `.wsdl` file, from its services down to the fields of a message. Save this one
+as `orders.wsdl`:
+
+```xml
+<?xml version="1.0"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:shop="urn:example:shop" targetNamespace="urn:example:shop">
+  <types>
+    <schema xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:shop">
+      <element name="order">
+        <complexType>
+          <sequence>
+            <element name="customer" type="string"/>
+            <element name="sku" type="string" maxOccurs="unbounded"/>
+          </sequence>
+        </complexType>
+      </element>
+      <element name="number" type="int"/>
+    </schema>
+  </types>
+
+  <message name="PlaceOrder"><part name="body" element="shop:order"/></message>
+  <message name="OrderPlaced"><part name="body" element="shop:number"/></message>
+
+  <portType name="Orders">
+    <operation name="Place">
+      <input message="shop:PlaceOrder"/>
+      <output message="shop:OrderPlaced"/>
+    </operation>
+  </portType>
+
+  <binding name="OrdersSoap" type="shop:Orders">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="Place">
+      <soap:operation soapAction="urn:example:shop/Place"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="OrderService">
+    <port name="OrdersPort" binding="shop:OrdersSoap">
+      <soap:address location="https://shop.example/orders"/>
+    </port>
+  </service>
+</definitions>
+```
+
+```console
+$ stm render orders.wsdl -o services.svg
+$ stm render orders.wsdl --focus 'OrderService > OrdersPort' -o port.svg
+$ stm render orders.wsdl --focus 'OrderService > OrdersPort > Place > input > body' -o order.svg
+```
+
+The top level lists the services. A service opens its ports, each with its protocol and its address, and a port opens its
+operations. An operation lists its input, its output and its faults, and each opens its message. A part of a message opens the
+element or the type that it names, and from there the levels are those of an [XML Schema](#xml-schema). The row `XML Schema`
+on the top level opens every element and type under `types`.
+
+A file with port types and no service lists the port types. A name from a file that the WSDL imports has the badge
+`other file`. STM does not read WSDL 2.0, and says so.
+
+In a source that is no `.wsdl` file, the line `wsdl` stands before the document, as in a fence or after front matter. The
+[playground](/playground)'s WSDL example walks from a service to an order.
+[docs/xsd.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/xsd.md#wsdl) describes each row and the config's
+`wsdl` block.
+
 ## SQL
 
 STM draws the tables of a `.sql` file as an ER diagram. It reads the `CREATE TABLE` statements of PostgreSQL, MySQL,
@@ -515,7 +584,8 @@ $ stm render shop.sql -o shop.svg
 ```
 
 Each table lists its columns with their type, their comment and the marks `PK`, `FK` and `UK` for a primary, a foreign and
-a unique key. Each foreign key is a line with the names of its columns, and the constraints give its ends:
+a unique key. Each foreign key is a line with the names of its columns, which ends at the row of its column when it has one. The
+constraints give its ends:
 
 | The foreign key | What the line says |
 |---|---|
@@ -539,13 +609,16 @@ config's `er` block and an [animation](/guide/animation) work as on an `erDiagra
 ---
 config:
   er:
-    minEntityWidth: 200
+    rankSpacing: 120
 animation: build
 ---
 sql
 CREATE TABLE customer (id int PRIMARY KEY);
 CREATE TABLE orders (id int PRIMARY KEY, customer_id int REFERENCES customer);
 ```
+
+The tables are drawn in [the enhanced layout of the ER diagram](./looks#the-default-and-mermaid-js-s-drawing). The look
+`mermaid` draws them as mermaid.js draws an ER diagram.
 
 Pick SQL in the [playground](/playground) to edit a schema, and paste your own after the line `sql`.
 
@@ -554,9 +627,9 @@ is left out.
 
 ## Add the module to your app
 
-`stm` draws Avro, GraphQL, Protobuf and XML schemas and SQL files as it is. `Mermaid.Default` does not, so that an app that has
-none does not carry the code. Without the module, a source that starts with `avro`, `graphql`, `protobuf`, `sql` or `xsd` is an
-error that names the module to add:
+`stm` draws Avro, GraphQL, Protobuf and XML schemas, WSDLs and SQL files as it is. `Mermaid.Default` does not, so that an app that has
+none does not carry the code. Without the module, a source that starts with `avro`, `graphql`, `protobuf`, `sql`, `xsd` or `wsdl`
+is an error that names the module to add:
 
 | Type | .NET | TypeScript | Dart |
 |---|---|---|---|
@@ -565,6 +638,7 @@ error that names the module to add:
 | Protobuf | `SchemaModules.Protobuf` | `protobuf` | `SchemaModules.protobuf` |
 | SQL | `SchemaModules.Sql` | `sql` | `SchemaModules.sql` |
 | XML Schema | `SchemaModules.Xsd` | `xsd` | `SchemaModules.xsd` |
+| WSDL | `SchemaModules.Wsdl` | `wsdl` | `SchemaModules.wsdl` |
 
 Add it to the `Mermaid` you draw with, as here for Avro:
 

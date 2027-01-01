@@ -2,7 +2,7 @@
 
 A look decides how STM draws every diagram: its colours, line weights, corners, spacing and the styles of a few class
 names. With no look named, STM draws in the look `stm`, which has mermaid.js's colours and, outside gantt charts, sequence
-diagrams, XY charts and user journeys, its shapes.
+diagrams, ER diagrams, XY charts and user journeys, its shapes.
 [The look `mermaid`](#the-default-and-mermaid-js-s-drawing) draws what mermaid.js draws. Every `Mermaid` also knows ten
 looks with a design of their own: three looks each in a light and a dark palette, and four that draw shadows, glows and
 sheens:
@@ -51,7 +51,7 @@ void main() {
 
 | Look | What it draws |
 |---|---|
-| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the XY chart and the user journey. It draws every other type as `mermaid` does |
+| `stm` | The default: mermaid.js's config, themes and styles, and STM's enhanced layout in the diagram types that have one, which are the gantt chart, the sequence diagram, the ER diagram, the XY chart and the user journey. It draws every other type as `mermaid` does |
 | `mermaid` | What mermaid.js draws, in every type |
 
 Every look of STM's own draws a gantt chart in the enhanced layout too. Each task's name stands in a column at the left,
@@ -70,6 +70,17 @@ say that one failed or is a second try:
 <<< @/.vitepress/theme/diagrams/room-booking.mmd{mermaid}
 
 <LookDiagram look="calm" diagram="booking" />
+
+So is an ER diagram. Each table is a card with a sign for each key, and a relationship ends at the row of its foreign key when
+the names show which column it is. Comments say what a table holds and how many rows it has, give the values of a column, mark
+the columns that need care and put tables in a group:
+
+<<< @/.vitepress/theme/diagrams/library-tables.mmd{mermaid}
+
+<LookDiagram look="calm" diagram="tables" />
+
+The tables of a [SQL file](./schema-documents#sql) are drawn the same way. An ER diagram whose config has
+[`look: handDrawn`](#light-and-heavy-handdrawn-drawing) keeps mermaid.js's layout.
 
 An XY chart is drawn in the enhanced layout too. Its axes have round steps, and the bars of several series stand side by
 side. Each line has its name at its end. Comments draw a target, name what happened at a category, and call out a value:

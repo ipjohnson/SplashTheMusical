@@ -1,0 +1,28 @@
+<definitions targetNamespace="urn:example:library:loans" xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:tns="urn:example:library:loans" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <documentation>What a library lends, with the four kinds of operation and no service.</documentation>
+  <message name="BookNumber"><part name="isbn" type="xs:string"/></message>
+  <message name="MemberNumber"><part name="member" type="xs:int"/></message>
+  <message name="Loan"><part name="isbn" type="xs:string"/><part name="due" type="xs:date"/></message>
+  <message name="Ping"/>
+  <portType name="Loans">
+    <operation name="Lend">
+      <input name="ByBook" message="tns:BookNumber"/>
+      <output message="tns:Loan"/>
+    </operation>
+    <operation name="Lend">
+      <input name="ByMember" message="tns:MemberNumber"/>
+      <output message="tns:Loan"/>
+    </operation>
+    <operation name="Return"><input message="tns:BookNumber"/></operation>
+  </portType>
+  <portType name="Reminders">
+    <documentation>What the library sends.</documentation>
+    <operation name="Overdue"><output message="tns:Loan"/></operation>
+    <operation name="Renew">
+      <output message="tns:Loan"/>
+      <input message="tns:Loan"/>
+      <fault name="Reserved" message="tns:Ping"/>
+    </operation>
+  </portType>
+</definitions>

@@ -79,6 +79,10 @@ internal static class SourceTables
 	/// <summary>The keywords of a flowchart, from the rules of <c>FlowchartLexer</c>, with the directions of the type line and of <c>direction</c>.</summary>
 	public static readonly string[] FlowchartKeywords = BuildFlowchartKeywords();
 
+	private static readonly string[] XsdKeywords = BuildXsdKeywords();
+
+	private static readonly string[] WsdlKeywords = BuildWsdlKeywords();
+
 	/// <summary>The keys of a mockup's body: those <c>MockupParser.BodyKeyTable</c> lists, and <c>components</c> and <c>use</c>.</summary>
 	public static readonly string[] MockupBodyKeys = BuildMockupBodyKeys();
 
@@ -91,6 +95,21 @@ internal static class SourceTables
 	public static readonly SourceTable Fallback = new([], SourceBody.Lines);
 
 	public static readonly SourceTable[] All = BuildAll();
+
+	private static string[] BuildXsdKeywords() =>
+	[
+		"schema", "annotation", "documentation", "appinfo", "include", "import", "redefine", "override", "element",
+		"attribute", "attributeGroup", "complexType", "simpleType", "complexContent", "simpleContent", "extension",
+		"restriction", "list", "union", "sequence", "choice", "all", "group", "any", "anyAttribute", "enumeration",
+		"pattern", "length", "minLength", "maxLength", "minInclusive", "maxInclusive", "minExclusive", "maxExclusive",
+		"totalDigits", "fractionDigits", "whiteSpace", "key", "keyref", "unique", "selector", "field", "notation",
+	];
+
+	private static string[] BuildWsdlKeywords() =>
+	[
+		"definitions", "types", "message", "part", "portType", "operation", "input", "output", "fault", "binding", "service",
+		"port", "address", .. XsdKeywords,
+	];
 
 	private static string[] BuildFlowchartKeywords() =>
 	[
@@ -173,17 +192,20 @@ internal static class SourceTables
 			BlockComments = ["/*", "*/"],
 			WordsAreIds = true,
 		},
-		// The names of the elements that XsdReader reads, with the attributes that say how often and which. A prefix such as xs is an id.
+		// The names of the elements that XsdReader reads. A prefix such as xs is an id.
 		new(["xsd"], SourceBody.Lines)
 		{
-			Keywords =
-			[
-				"schema", "annotation", "documentation", "appinfo", "include", "import", "redefine", "override", "element",
-				"attribute", "attributeGroup", "complexType", "simpleType", "complexContent", "simpleContent", "extension",
-				"restriction", "list", "union", "sequence", "choice", "all", "group", "any", "anyAttribute", "enumeration",
-				"pattern", "length", "minLength", "maxLength", "minInclusive", "maxInclusive", "minExclusive", "maxExclusive",
-				"totalDigits", "fractionDigits", "whiteSpace", "key", "keyref", "unique", "selector", "field", "notation",
-			],
+			Keywords = XsdKeywords,
+			Operators = ["</", "/>", "<?", "?>", "<", ">", "="],
+			Punctuation = ":",
+			Quotes = "\"'",
+			BlockComments = ["<!--", "-->"],
+			WordsAreIds = true,
+		},
+		// Those of WsdlReader, and of the schemas it holds.
+		new(["wsdl"], SourceBody.Lines)
+		{
+			Keywords = WsdlKeywords,
 			Operators = ["</", "/>", "<?", "?>", "<", ">", "="],
 			Punctuation = ":",
 			Quotes = "\"'",

@@ -138,11 +138,12 @@ public class SqlEntitiesTests
 	}
 
 	[VerifyTest]
-	[Row(true)]
-	[Row(false)]
-	public void TheCaseOfTheWordsDrawsThemAsTheyAre(bool html)
+	[Row("stm", true)]
+	[Row("mermaid", true)]
+	[Row("mermaid", false)]
+	public void TheCaseOfTheWordsDrawsThemAsTheyAre(string look, bool html)
 	{
-		var texts = Texts(SqlCorpus.Source("words.sql"), html);
+		var texts = Texts(SqlCorpus.Source("words.sql"), look, html);
 
 		foreach (var text in (string[])[
 			"_log_", "_id_", "_not italic_, **not bold** and 2 * 3 * 4", "a*b*c", "a < b & c > d, <b>no tag</b>", "<i>x</i>", "#quot; #35; &amp; fa:fa-car",
@@ -154,7 +155,7 @@ public class SqlEntitiesTests
 		}
 	}
 
-	/// <summary>No name, type or comment is read as Markdown, HTML, an entity code or an icon, with either kind of label.</summary>
+	/// <summary>No name, type or comment is read as Markdown, HTML, an entity code or an icon, in the enhanced layout and in mermaid.js's with either kind of label.</summary>
 	[VerifyTest]
 	public void AnyTextIsDrawnAsItIs()
 	{
@@ -181,13 +182,13 @@ public class SqlEntitiesTests
 		var source = $"sql\n/*!40101 SET NAMES utf8mb4 */;\nCREATE TABLE {name} (id int COMMENT '{comment}');\nCREATE TABLE second ({name} int REFERENCES third);";
 		var line = string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
 		var cell = line.Count(c => c == '~') > 1 ? line.Replace('~', '\u223C') : line;
-		foreach (var html in (bool[])[true, false])
+		foreach (var (look, html) in ((string, bool)[])[("stm", true), ("mermaid", true), ("mermaid", false)])
 		{
-			var texts = Lines(source, html);
+			var texts = Lines(source, look, html);
 			var cells = cell.Length > 60 ? 2 : 3;
 			if (!texts.Any(t => IsWrapOf(t, line)) || texts.Count(t => IsWrapOf(t, cell)) < cells)
 			{
-				Fail($"'{text}' is drawn as {string.Join(" | ", texts.Select(t => string.Join('\u23CE', t)))} with htmlLabels {html}.");
+				Fail($"'{text}' is drawn as {string.Join(" | ", texts.Select(t => string.Join('\u23CE', t)))} in the look {look} with htmlLabels {html}.");
 			}
 		}
 	}
@@ -198,7 +199,7 @@ public class SqlEntitiesTests
 	[Row("the name of a column <!--everything", "<!--")]
 	public void ANameThatWrapsInsideAWordIsReadAsItIs(string name, string end)
 	{
-		var texts = Lines($"sql\nCREATE TABLE a (`{name}` int REFERENCES b);", html: true);
+		var texts = Lines($"sql\nCREATE TABLE a (`{name}` int REFERENCES b);", "mermaid", html: true);
 
 		texts.Where(t => IsWrapOf(t, name)).Should().HaveCount(2, "the column and the line have the name");
 		var lines = Single(texts, t => t.Length > 1);
@@ -245,15 +246,15 @@ public class SqlEntitiesTests
 	}
 
 	/// <summary>The texts of the drawing of <paramref name="source"/>, each with its lines joined by a space.</summary>
-	private static List<string> Texts(string source, bool html) => [.. Lines(source, html).Select(t => string.Join(' ', t))];
+	private static List<string> Texts(string source, string look, bool html) => [.. Lines(source, look, html).Select(t => string.Join(' ', t))];
 
-	/// <summary>The lines of each text of the drawing of <paramref name="source"/>. A line starts at a part with an <c>x</c>, and has a part for each word without HTML labels.</summary>
-	private static List<string[]> Lines(string source, bool html)
+	/// <summary>The lines of each text of the drawing of <paramref name="source"/>. A line starts at a part with an <c>x</c>, and has a part for each word without HTML labels. The enhanced layout writes a text of one line without parts.</summary>
+	private static List<string[]> Lines(string source, string look, bool html)
 	{
-		var options = new RenderOptions { SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["htmlLabels"] = MermaidValue.FromBoolean(html) }) };
+		var options = new RenderOptions { Look = look, SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["htmlLabels"] = MermaidValue.FromBoolean(html) }) };
 		var svg = XDocument.Parse(SqlCorpus.Stm.RenderSvg(source, options), LoadOptions.PreserveWhitespace);
 		return [.. svg.Descendants().Where(e => e.Name.LocalName == "text")
-			.Select(t => t.Elements().Aggregate(new List<string>(), (lines, part) =>
+			.Select(t => !t.HasElements ? [t.Value.Trim(' ')] : t.Elements().Aggregate(new List<string>(), (lines, part) =>
 			{
 				if (lines.Count == 0 || part.Attribute("x") is not null)
 				{

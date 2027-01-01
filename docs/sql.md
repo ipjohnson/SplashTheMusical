@@ -7,7 +7,8 @@ foreign key is a line whose ends the constraints give. STM connects to no databa
 The type is STM's own. mermaid.js has no such type, so a file has no oracle and no L-level ledger. Its cases are in
 [corpus/sql](../corpus/sql/README.md). The design is ipjohnson/SplashTheMusical#1165. STM maps the tables onto the
 document of an `erDiagram` and draws it with that type's layout, renderer and animation, so the drawing is the one
-mermaid's ER diagram has in STM.
+an ER diagram has in STM: [the enhanced layout](enhanced-diagrams.md#the-er-diagrams-layout), and mermaid.js's drawing in
+the look `mermaid`.
 
 ## Contents
 
@@ -20,6 +21,7 @@ mermaid's ER diagram has in STM.
 - [Where the dialects disagree](#where-the-dialects-disagree)
 - [Problems](#problems)
 - [Config and animation](#config-and-animation)
+- [The layout](#the-layout)
 - [What is not drawn](#what-is-not-drawn)
 - [Decisions](#decisions)
 - [Where the code is](#where-the-code-is)
@@ -154,7 +156,8 @@ Every problem has its line and column.
 
 ## Config and animation
 
-The type has no config block of its own. The config's `er` block and its `layout` work as on an `erDiagram`. So does an
+The type has no config block of its own. The config's `er` block and its `layout` work as on an `erDiagram`, where the
+enhanced layout reads `nodeSpacing`, `rankSpacing` and `useMaxWidth` of the block. So does an
 `%%{init}%%` directive above the keyword line, whose `config` key is the `er` block.
 
 Front matter with an [`animation:` block](animation.md) goes before the keyword line. A step names a table by its name as
@@ -173,10 +176,14 @@ CREATE TABLE customer (id int PRIMARY KEY);
 CREATE TABLE orders (id int PRIMARY KEY, customer_id int REFERENCES customer);
 ```
 
-`auto` plays `build`, as on an `erDiagram`.
+`auto` plays `build`, as on an `erDiagram`. A table plays as its card, and a dot runs along the line to the column's row.
 
-A look that turns on [the ER diagram's enhanced layout](enhanced-diagrams.md#the-er-diagrams-layout) draws these tables in it
-too. A line's label is its foreign key's column, so each line of one column ends at that column's row.
+## The layout
+
+[The ER diagram's enhanced layout](enhanced-diagrams.md#the-er-diagrams-layout) draws the tables in every look but `mermaid`. A
+line's label is its foreign key's column, so each line of one column ends at that column's row. The line of a key of several
+columns ends at the card. A host goes back to mermaid.js's drawing with the look `mermaid`. A SQL comment is no annotation,
+so a file says nothing more than its statements do.
 
 ## What is not drawn
 

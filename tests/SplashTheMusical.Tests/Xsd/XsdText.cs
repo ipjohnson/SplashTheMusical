@@ -35,7 +35,7 @@ internal static class XsdText
 	/// <summary>Each component with its place, and its description after a dash.</summary>
 	public static List<string> Describe(XsdSchema schema)
 	{
-		var lines = new List<string> { $"schema {schema.TargetNamespace}{Words(schema.Description)}" };
+		var lines = new List<string> { $"schema {string.Join(", ", schema.Namespaces)}{Words(schema.Description)}" };
 		void Add(int depth, XsdComponent component, string text) =>
 			lines.Add($"{new string(' ', depth * 2)}{component.Place.Line}:{component.Place.Column} {text}{Words(component.Description)}");
 

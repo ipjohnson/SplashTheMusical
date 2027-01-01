@@ -1,6 +1,7 @@
 using System.Text;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Diagrams.Er;
 
@@ -203,7 +204,7 @@ internal static partial class ErEnhancedLayoutStep
 			return tags;
 		}
 
-		/// <summary>The text as it stands, in lines. A word that is wider than <paramref name="width"/> gets up to <paramref name="most"/>.</summary>
+		/// <summary>The text as it stands, in lines, of which a <c>br</c> tag starts one.</summary>
 		private ErText Fit(string? text, double width, double most, ErTextKind kind)
 		{
 			if (string.IsNullOrWhiteSpace(text))
@@ -211,14 +212,35 @@ internal static partial class ErEnhancedLayoutStep
 				return ErText.None;
 			}
 
-			var font = Font(kind, _family);
-			var widest = 0.0;
-			foreach (var word in text.Replace("<br/>", " ", StringComparison.Ordinal).Split(' '))
+			var parts = new List<string>();
+			foreach (var part in MermaidText.SplitBreaks(text))
 			{
-				widest = Math.Max(widest, _context.TextMeasurer.Measure(word, font).Width);
+				parts.Add(part.ToString());
 			}
 
-			var lines = WrappedText.Lines(text, Math.Clamp(Math.Ceiling(widest), width, Math.Max(width, most)), font, _context.TextMeasurer, _context.Checkpoint);
+			return Fit(parts, width, most, kind);
+		}
+
+		/// <summary>The parts in lines, each from a line of its own. A word that is wider than <paramref name="width"/> gets up to <paramref name="most"/>.</summary>
+		private ErText Fit(List<string> parts, double width, double most, ErTextKind kind)
+		{
+			var font = Font(kind, _family);
+			var widest = 0.0;
+			foreach (var part in parts)
+			{
+				foreach (var word in part.Split(' '))
+				{
+					widest = Math.Max(widest, _context.TextMeasurer.Measure(word, font).Width);
+				}
+			}
+
+			var limit = Math.Clamp(Math.Ceiling(widest), width, Math.Max(width, most));
+			var lines = new List<string>();
+			foreach (var part in parts)
+			{
+				lines.AddRange(WrappedText.Lines(part, limit, font, _context.TextMeasurer, _context.Checkpoint, tags: false));
+			}
+
 			return new ErText(lines, WrappedText.Widest(lines, font, _context.TextMeasurer), lines.Count * LineHeight(kind));
 		}
 

@@ -364,7 +364,7 @@ diagram with one word and gets the story that fits it. Anything `auto` plays can
 | Pie, XY, radar, quadrant, treemap, Venn, packet, kanban, journey | `point` |
 | Sankey | `flow` of every flow |
 | Wardley map | `flow` along the longest chain of links |
-| OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, Protobuf, XML Schema, data documents | `tour` of the levels: the top level, then a `drill` into each of its rows that opens a level |
+| OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, Protobuf, XML Schema, WSDL, data documents | `tour` of the levels: the top level, then a `drill` into each of its rows that opens a level |
 
 `auto` picks `tour` only on a type drawn one level at a time, such as an OpenAPI spec, whose levels have no other order. When the preset it picks has nothing to play on the diagram, `auto` plays `build`: a
 flowchart without edges builds, and so does an XY chart without bars. The problems of the preset it did not play, such
@@ -570,7 +570,7 @@ type's step that names it is `PropertyNotApplicable`.
 
 A step's key `drill`, such as `drill: '/plans/{id}/steps > POST'`, is the action of a tree drawn one level at a time,
 such as an OpenAPI spec, which [docs/openapi.md](openapi.md#animation) gives, an AsyncAPI document, a JSON Schema, an
-[Avro](avro.md) or a [GraphQL](graphql.md) schema, a [`.proto` file](protobuf.md), an [XML Schema](xsd.md) or a data document, which [docs/data-documents.md](data-documents.md#animation) gives. `LevelModule` plays it for each. It names a level by its trail, as
+[Avro](avro.md) or a [GraphQL](graphql.md) schema, a [`.proto` file](protobuf.md), an [XML Schema](xsd.md), a [WSDL](xsd.md#wsdl) or a data document, which [docs/data-documents.md](data-documents.md#animation) gives. `LevelModule` plays it for each. It names a level by its trail, as
 `RenderOptions.Focus` does, and moves to it as `state` moves a mockup to a state: the animation starts at the top level,
 a step without `drill` keeps the level before it, and `drill: ''` names the top level. Each level a step names is a
 layer of the id `level:` and its trail, such as `level:/plans/{id}/steps > POST`. The step fades its level in over
@@ -1322,6 +1322,12 @@ target either, so they and their links are visible from the start, as a sequence
 drawn by the id `ErDB` gives it, such as `entity-CUSTOMER-0`, so its layer and its `stm-anim-N` class carry that id,
 while a step's `from` and `to` keep its name. `AnimationScope.Of` builds each type's targets, and `AnimationOrder.Graph`
 keys the natural order by source id.
+
+In the [enhanced layout](enhanced-diagrams.md#the-er-diagrams-layout) of an ER diagram `ErAnimation` gives the places, the
+colours and the lines. An entity plays as its card with every row, a relationship as its line with its signs and its label, and
+a subgraph as its area with its title. A `fill` paints a card's head and a `stroke` its outline. The area of a `@group` is no
+target, because a comment adds nothing that a step could name, so it is visible from the start. The tables of a
+[SQL file](sql.md#config-and-animation) play the same way.
 
 ### Gantt charts, timelines and journeys
 
@@ -2167,7 +2173,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   no more than `RenderSvg`. `StmRenderAnimatedTests` holds `stm render`, `--animated` and `--bundle`.
   `AnimationGraphTypesTests` holds the class, ER and requirement diagrams: their targets, natural order and auto, each
   preset and highlights in both outputs on a corpus case of each, and the `FrameAt` stills of a build, a walk and
-  highlights. `AnimationBlockUsecaseAgentflowTests` holds the block, use case and agentflow diagrams: their routes and
+  highlights. `ErEnhancedAnimationTests` holds the effects of an ER diagram and of a SQL file in the enhanced layout to the
+  lines of their own relationships and to the cards, and the browser check draws the `enhanced/er-` cases in the look `stm`.
+  `AnimationBlockUsecaseAgentflowTests` holds the block, use case and agentflow diagrams: their routes and
   `|text|`, their natural order and auto, and both outputs and the frames of a corpus case of each.
   `AnimationTimeTypesTests` holds the gantt chart, the timeline and the journey: their names and numbers,
   natural order and auto, `sweep` and its expansion, problems and frames, `note` beside and under the diagram, `mark`

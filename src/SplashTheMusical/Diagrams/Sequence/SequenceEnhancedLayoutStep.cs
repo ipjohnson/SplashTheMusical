@@ -646,23 +646,9 @@ internal static partial class SequenceEnhancedLayoutStep
 			};
 		}
 
-		/// <summary>
-		/// The look's sheen, or none where it would hide the texts under it, as a white sheen does on the cards of a dark
-		/// theme that the source sets.
-		/// </summary>
-		private static LookSheen? ReadableSheen(LookSheen? sheen, SequenceColors colors)
-		{
-			if (sheen is null)
-			{
-				return null;
-			}
-
-			var light = SchemeColor.Mix(SchemeColor.FromKhroma(sheen.Color), SchemeColor.FromKhroma(sheen.BottomColor ?? sheen.Color), 0.5);
-			var weight = (sheen.TopOpacity + sheen.BottomOpacity) / 2;
-			bool Reads(string text, string fill) =>
-				SchemeColor.Contrast(SchemeColor.FromKhroma(text), SchemeColor.Mix(light, SchemeColor.FromKhroma(fill), weight)) >= DiagramTones.TextContrast;
-			return Reads(colors.CardText, colors.CardFill) && Reads(colors.NoteText, colors.NoteFill) ? sheen : null;
-		}
+		/// <summary>The look's sheen, or none where it would hide the texts of the cards or the notes.</summary>
+		private static LookSheen? ReadableSheen(LookSheen? sheen, SequenceColors colors) =>
+			sheen is not null && sheen.KeepsReadable(colors.CardText, colors.CardFill) && sheen.KeepsReadable(colors.NoteText, colors.NoteFill) ? sheen : null;
 
 		/// <summary>
 		/// The source's colour, or as much of it as keeps a text over it readable. A <c>rect</c> with no colour, or with one

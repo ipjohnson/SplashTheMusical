@@ -223,7 +223,7 @@ public class ErRenderTests
 			  }
 			  DRIVER }|..|{ CAR : rents
 			  CAR |o--|| CAR : tows
-			"""));
+			""", new RenderOptions { Look = "mermaid" }));
 
 		foreach (var part in new[]
 		{
@@ -271,12 +271,12 @@ public class ErRenderTests
 		var source = "erDiagram\n" + entity + "\n";
 		if (refused)
 		{
-			var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(source));
+			var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" }));
 			thrown.Message.Should().Contain("svg element not in render tree");
 		}
 		else
 		{
-			SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
+			SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid" }));
 		}
 	}
 
@@ -317,7 +317,7 @@ public class ErRenderTests
 		var html = Node(Layout(Source), "entity-c-0").Labels!.Single().Box;
 		html.FontSize.Should().Be(24);
 
-		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  htmlLabels: false\n---\n" + Source));
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  htmlLabels: false\n---\n" + Source, new RenderOptions { Look = "mermaid" }));
 		svg.Should().Contain("font-weight=\"normal\" font-style=\"normal\">CUSTOME<");
 	}
 
@@ -347,7 +347,7 @@ public class ErRenderTests
 			  CAR {
 			    string reg PK
 			  }
-			"""));
+			""", new RenderOptions { Look = "mermaid" }));
 
 		svg.Should().Contain("<linearGradient id=\"mermaid-gradient\"");
 		svg.Should().Contain("<g class=\"outer-path\"><path d=\"M");
@@ -370,7 +370,7 @@ public class ErRenderTests
 			  }
 			  classDef blue stroke:lightblue
 			  class CAR blue
-			""");
+			""", new RenderOptions { Look = "mermaid" });
 
 		svg.Should().NotContain(".blue path");
 		svg.Should().Contain("stroke:lightblue");

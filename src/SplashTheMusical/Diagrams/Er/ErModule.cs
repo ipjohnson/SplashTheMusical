@@ -39,11 +39,21 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		var drawn = (ErLayout)layout;
+		if (drawn.Enhanced is { } enhanced)
+		{
+			return ErAnimation.Target(enhanced, element);
+		}
+
 		return Flowchart.FlowchartRenderer.TargetOf(drawn.Root, drawn.Style, element);
 	}
 
-	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
-		Flowchart.FlowchartRenderer.PlaceOf(((ErLayout)layout).Root, element, 0, 0);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element)
+	{
+		var drawn = (ErLayout)layout;
+		return drawn.Enhanced is { } enhanced
+			? ErAnimation.Place(enhanced, element)
+			: Flowchart.FlowchartRenderer.PlaceOf(drawn.Root, element, 0, 0);
+	}
 
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => ErStyles.Rules(config);
 
@@ -65,13 +75,14 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 
 	/// <summary>
 	/// <c>erRenderer-unified.ts</c>'s <c>draw</c> with the layout <see cref="GraphLayoutChoice"/> picks for the
-	/// <c>layout</c> config: subgraphs are compound nodes.
+	/// <c>layout</c> config: subgraphs are compound nodes. In a look that enhances the type it is the enhanced layout,
+	/// unless the config asks for mermaid.js's <c>handDrawn</c> look, which only mermaid.js's layout draws.
 	/// </summary>
 	public override ErLayout Layout(ErDocument document, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return context.Look.Enhances(DiagramType)
+		return context.Look.Enhances(DiagramType) && context.Config.Look != "handDrawn"
 			? ErEnhancedLayoutStep.Run(document, context)
 			: ErLayoutStep.Run(document, context);
 	}
@@ -83,7 +94,7 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 		ArgumentNullException.ThrowIfNull(context);
 		if (layout.Enhanced is { } enhanced)
 		{
-			ErEnhancedRenderer.Render(enhanced, svg, context.SvgId, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			ErEnhancedRenderer.Render(enhanced, svg, context.SvgId, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint, new AnimationPlayers(context.Animation, context.States, context.Messages, context.Scaled, svg.RecordsLayers));
 			return;
 		}
 

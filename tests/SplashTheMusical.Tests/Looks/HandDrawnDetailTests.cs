@@ -33,6 +33,8 @@ public class HandDrawnDetailTests
 	// The classic look of the same source, whose config a diagram cannot change the look of.
 	private static readonly Mermaid Classic = new(new MermaidOptions
 	{
+		// An ER diagram in the handDrawn look keeps mermaid.js's layout, which the classic look has only here.
+		Look = "mermaid",
 		Limits = ResourceLimits.Unlimited,
 		SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["look"] = MermaidValue.FromString("classic") }),
 		LockedKeys = [.. new MermaidConfig().Secure ?? [], "look"],

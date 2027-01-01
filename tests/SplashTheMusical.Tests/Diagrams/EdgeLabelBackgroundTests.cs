@@ -28,7 +28,7 @@ public class EdgeLabelBackgroundTests
 	[Row("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r\n", "#FFFFFF", 1)]
 	public void AnHtmlLabelIsDrawnOnAnOpaqueBox(string source, string paint, int layers)
 	{
-		var svg = SvgDocuments.Checked(Dagre.RenderSvg(source));
+		var svg = SvgDocuments.Checked(Dagre.RenderSvg(source, new RenderOptions { Look = "mermaid" }));
 		var label = Label(svg);
 
 		var box = "class=\"labelBkg\" d=\"M0,0H";
@@ -47,7 +47,7 @@ public class EdgeLabelBackgroundTests
 	[Row("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r\n", "hsl(-120, 0%, 80%)")]
 	public void AnSvgLabelIsDrawnOnMermaidsRect(string source, string paint)
 	{
-		var svg = SvgDocuments.Checked(Dagre.RenderSvg(SvgLabels + source));
+		var svg = SvgDocuments.Checked(Dagre.RenderSvg(SvgLabels + source, new RenderOptions { Look = "mermaid" }));
 		var label = Label(svg);
 
 		Count(label, "<rect class=\"background\"").Should().Be(1, $"{label}");
@@ -65,7 +65,7 @@ public class EdgeLabelBackgroundTests
 	{
 		foreach (var text in new[] { source, SvgLabels + source })
 		{
-			var label = Label(SvgDocuments.Checked(Mermaid.Default.RenderSvg(text)));
+			var label = Label(SvgDocuments.Checked(Mermaid.Default.RenderSvg(text, new RenderOptions { Look = "mermaid" })));
 
 			Count(label, "<path class=\"labelTag\"").Should().Be(1, $"{label}");
 			label.Should().NotContain("labelBkg", $"{label}");

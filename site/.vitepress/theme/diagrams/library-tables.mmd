@@ -1,0 +1,36 @@
+%% @title What the library keeps
+%% @subtitle A loan joins a reader to one copy of a book.
+%% @group Readers: READER, LOAN
+%% @group Books: BOOK, COPY
+%% @mark personal: Removed one year after the reader leaves
+erDiagram
+  %% @about A person with a library card.
+  %% @rows 12k
+  READER {
+    int id PK
+    string email UK
+    %% @mark personal
+    string name
+  }
+  %% @about One copy, taken home once.
+  %% @rows 310k
+  LOAN {
+    int id PK
+    int reader_id FK
+    int copy_id FK
+    %% @values out, late, back
+    string state
+  }
+  %% @about A thing that stands on a shelf.
+  COPY {
+    int id PK
+    int book_id FK
+  }
+  %% @about A title, whatever the number of copies.
+  BOOK {
+    int id PK
+    string title
+  }
+  READER ||--o{ LOAN : takes
+  COPY ||--o{ LOAN : "is in"
+  BOOK ||--|{ COPY : has
