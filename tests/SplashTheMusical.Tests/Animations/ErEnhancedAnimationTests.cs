@@ -222,6 +222,25 @@ public class ErEnhancedAnimationTests
 
 	/// <summary>The shadow of a card is under the lines, so it is a group of its own, which every track of the card reaches as well.</summary>
 	[VerifyTest]
+	public void ATravelRunsOverTheSignsOfItsLineInTheLayersAsItDoesInTheStylesheet()
+	{
+		const string Source = "---\nanimation:\n  steps:\n    - travel: CLERK -> CLERK\n---\nerDiagram\n  CLERK |o..o{ CLERK : trains";
+		static bool IsSign(XElement e) => e.Name.LocalName == "circle" && (string?)e.Attribute("r") == "3.5";
+
+		var sheet = Parsed(Mermaid.Default.RenderSvg(Source)).Root!.Descendants().ToList();
+		var frame = Parsed(NotNull(Mermaid.Default.Render(Source, new RenderOptions { Output = SvgOutput.Attributes }).Animation).FrameAt(TimeSpan.FromSeconds(0.5))).Root!.Descendants().ToList();
+
+		var played = sheet.FindIndex(e => ((string?)e.Attribute("class"))?.Contains("stm-anim-dot", StringComparison.Ordinal) == true);
+		var drawn = frame.FindIndex(e => e.Name.LocalName == "circle" && (string?)e.Attribute("r") == "4");
+		played.Should().BeGreaterThan(0);
+		drawn.Should().BeGreaterThan(0);
+
+		// The first two signs are the line's, and the legend draws its own after them.
+		sheet.FindIndex(sheet.FindIndex(IsSign) + 1, IsSign).Should().BeLessThan(played);
+		frame.FindIndex(frame.FindIndex(IsSign) + 1, IsSign).Should().BeLessThan(drawn);
+	}
+
+	[VerifyTest]
 	public void TheShadowOfATableStandsUnderTheLinesAndScalesAndFadesWithItsCard()
 	{
 		static string Track(string property, string value) => $"    - target: CUSTOMER\n      {property}:\n        - {{ at: 0s, value: {value} }}\n        - {{ at: 1s, value: {value} }}\n";

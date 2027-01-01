@@ -458,6 +458,7 @@ internal static class ErEnhancedRenderer
 		svg.EndElement();
 		Signs(svg, line.From.Cardinality, line.From.Point, line.From.Side, color, line.From.Behind);
 		Signs(svg, line.To.Cardinality, line.To.Point, line.To.Side, color, line.To.Behind);
+		svg.EndMarkers();
 		if (!played)
 		{
 			svg.EndElement();
