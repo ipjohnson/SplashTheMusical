@@ -257,7 +257,7 @@ internal sealed class GanttDb
 	}
 
 	/// <summary><c>findTaskById</c>: the last task with the id.</summary>
-	private GanttDbTask? FindTask(string? id) =>
+	public GanttDbTask? FindTask(string? id) =>
 		_positions.TryGetValue(id ?? "undefined", out var position) ? _tasks[position] : null;
 
 	private bool CompileTasks()
@@ -285,7 +285,7 @@ internal sealed class GanttDb
 				}
 
 			case GanttStartKind.StartDate:
-				if (StartDate(task.StartData!) is { } start)
+				if (StartDate(task) is { } start)
 				{
 					task.StartTime = start;
 				}
@@ -307,10 +307,10 @@ internal sealed class GanttDb
 		}
 	}
 
-	/// <summary><c>getStartDate</c>.</summary>
-	private double? StartDate(string text)
+	/// <summary><c>getStartDate</c>, which also keeps the tasks that an <c>after</c> names.</summary>
+	private double? StartDate(GanttDbTask waiting)
 	{
-		var str = StateLexer.Trim(text).ToString();
+		var str = StateLexer.Trim(waiting.StartData!).ToString();
 		var format = StateLexer.Trim(_dateFormat).ToString();
 		if (format is "x" or "X" && str.Length > 0 && str.AsSpan().IndexOfAnyExceptInRange('0', '9') < 0)
 		{
@@ -319,6 +319,7 @@ internal sealed class GanttDb
 
 		if (References(str, "after") is { } afterIds)
 		{
+			waiting.After = afterIds;
 			GanttDbTask? latest = null;
 			foreach (var id in afterIds)
 			{
@@ -576,6 +577,9 @@ internal sealed class GanttDbTask(string section, string name)
 	public string? StartData { get; set; }
 
 	public string? EndData { get; set; }
+
+	/// <summary>The ids its start names with <c>after</c>, or <c>null</c>. An id may name no task.</summary>
+	public List<string>? After { get; set; }
 
 	public double? StartTime { get; set; }
 

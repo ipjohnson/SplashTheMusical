@@ -11,6 +11,7 @@ internal enum LegendSample
 	Hatch,
 	Mark,
 	Sign,
+	Diamond,
 }
 
 /// <summary>One sign of the picture with its words. The sample before the words is drawn as the picture draws the sign.</summary>
@@ -26,13 +27,13 @@ internal sealed class LegendEntry
 
 	public string Text { get; }
 
-	/// <summary>The paint of a box, a hatch, a mark or a sign, and of the sign after an edge's line.</summary>
+	/// <summary>The paint of a box, a hatch, a mark or a sign, and of the sign after an edge's line or a bar.</summary>
 	public TonePaint? Paint { get; private init; }
 
-	/// <summary>The fill of a bar, or <c>none</c>.</summary>
+	/// <summary>The fill of a bar, which may be <c>none</c>, or of a diamond.</summary>
 	public string? Fill { get; private init; }
 
-	/// <summary>The outline of a bar or the colour of a line.</summary>
+	/// <summary>The outline of a bar or a diamond, or the colour of a line.</summary>
 	public string? Stroke { get; private init; }
 
 	/// <summary>The <c>stroke-dasharray</c> of a line or of a bar's outline.</summary>
@@ -61,8 +62,12 @@ internal sealed class LegendEntry
 	/// <summary>A bar, such as a task, its progress or its plan.</summary>
 	/// <param name="fill">The fill, or <c>none</c> for an outline alone.</param>
 	/// <param name="done">The fill of the bar's first half, for an entry that says how much is done.</param>
-	public static LegendEntry Bar(string text, string fill, string? outline = null, string? dash = null, string? done = null) =>
-		new(LegendSample.Bar, text) { Fill = fill, Stroke = outline, Dash = dash, Done = done };
+	/// <param name="sign">The paint of the sign after the bar, for an entry that a sign tells besides the colour.</param>
+	public static LegendEntry Bar(string text, string fill, string? outline = null, string? dash = null, string? done = null, TonePaint? sign = null) =>
+		new(LegendSample.Bar, text) { Fill = fill, Stroke = outline, Dash = dash, Done = done, Paint = sign };
+
+	/// <summary>A point in time, such as a milestone.</summary>
+	public static LegendEntry Diamond(string text, string fill, string outline) => new(LegendSample.Diamond, text) { Fill = fill, Stroke = outline };
 
 	/// <summary>A wait in the tone of <paramref name="paint"/>.</summary>
 	public static LegendEntry Hatch(string text, TonePaint paint) => new(LegendSample.Hatch, text) { Paint = paint };
