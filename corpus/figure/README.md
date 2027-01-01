@@ -10,6 +10,7 @@ case is a `.figure` file, and its subject is made up.
 | `online-order` | A large life cycle with a row above the path, a block with two names, a block with rows and a note, edges that split, and an edge that leaves a joined line |
 | `library-loan` | The edges that need a way of their own: from a block of the row, from one side to the other, from a block to itself, between neighbours of a side and back, and from `any` into the path |
 | `repair-desk` | A path to the right, with long texts on its hops and its edges |
+| `letter-round` | Code and bold words in each kind of text: the subtitle, the legend, sentences, notes, hops, edges, the source and what is left out |
 
 `FigureCorpusTests` in `tests/SplashTheMusical.Tests/Figure` reads every `.figure` file here. Each one parses without an
 error or a warning, and is written back as the same figure by the writer and by `stm format`, which prints its own text

@@ -965,6 +965,8 @@ of its own to go back to. The look gives the colours and the font:
   something went wrong", "Act: a person steps in". A point's are "a rule with more than one answer".
 - **Code is monospaced** in the stylesheet output. The attribute output has one font family for every text, because
   flutter_svg draws the one the host registered, so code is in that.
+- **Only the first run of a line has a place.** Code and bold words follow the run before them, so a font that draws a
+  run wider or narrower than STM measures it leaves neither an overlap nor a hole.
 
 The title and the subtitle are the SVG's `title` and `desc`, which a screen reader reads.
 

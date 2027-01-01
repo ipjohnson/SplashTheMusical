@@ -72,44 +72,42 @@ internal static class FigureTextDrawing
 		{
 			for (var i = 0; i < lines.Count; i++)
 			{
-				WriteRuns(svg, lines[i], x, baseline + (i * lineHeight), anchor, font, measurer);
+				WriteRuns(svg, lines[i], x, baseline + (i * lineHeight), font);
 			}
 		}
 
 		svg.EndElement();
 	}
 
-	/// <summary>Writes the runs of a line, each at a place of its own, which a space before or after it is a part of.</summary>
-	private static void WriteRuns(SvgWriter svg, FigureTextLine line, double x, double baseline, FigureAnchor anchor, FontSpec font, ITextMeasurer measurer)
+	/// <summary>
+	/// Writes the runs of a line. Only the first has a place, and each other one follows the one before it, because a font
+	/// may draw a run wider or narrower than STM measures it. The spaces between two runs are in their texts.
+	/// </summary>
+	private static void WriteRuns(SvgWriter svg, FigureTextLine line, double x, double baseline, FontSpec font)
 	{
-		var left = anchor switch { FigureAnchor.Start => x, FigureAnchor.Middle => x - (line.Width / 2), _ => x - line.Width };
-		foreach (var run in line.Runs)
+		for (var i = 0; i < line.Runs.Count; i++)
 		{
+			var run = line.Runs[i];
 			var face = FigureTexts.Face(font, run);
-			var width = measurer.Measure(run.Text, face).Width;
-			var text = run.Text.Trim();
-			if (text.Length > 0)
+			svg.StartElement(SvgName.Tspan);
+			if (i == 0)
 			{
-				var start = left + measurer.Measure(run.Text.AsSpan(0, run.Text.Length - run.Text.TrimStart().Length), face).Width;
-				var end = left + width - measurer.Measure(run.Text.AsSpan(run.Text.TrimEnd().Length), face).Width;
-				svg.StartElement(SvgName.Tspan);
-				svg.WriteAttribute(SvgName.X, FrameLayout.Round(anchor switch { FigureAnchor.Start => start, FigureAnchor.Middle => (start + end) / 2, _ => end }));
+				svg.WriteAttribute(SvgName.X, FrameLayout.Round(x));
 				svg.WriteAttribute(SvgName.Y, FrameLayout.Round(baseline));
-				if (face.Family != font.Family)
-				{
-					svg.WriteAttribute("font-family", face.Family);
-				}
-
-				if (face.Weight != font.Weight)
-				{
-					svg.WriteAttribute("font-weight", face.Weight);
-				}
-
-				svg.WriteText(text);
-				svg.EndElement();
 			}
 
-			left += width;
+			if (face.Family != font.Family)
+			{
+				svg.WriteAttribute("font-family", face.Family);
+			}
+
+			if (face.Weight != font.Weight)
+			{
+				svg.WriteAttribute("font-weight", face.Weight);
+			}
+
+			svg.WriteText(run.Text);
+			svg.EndElement();
 		}
 	}
 }

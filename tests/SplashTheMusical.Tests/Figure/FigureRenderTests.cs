@@ -170,8 +170,46 @@ public class FigureRenderTests
 			var spans = XDocument.Parse(Mermaid.Default.RenderSvg(Small, new RenderOptions { Output = output })).Descendants().Where(e => e.Name.LocalName == "tspan").ToList();
 
 			((string?)Single(spans, span => span.Value == "key").Attribute("font-family")).Should().Be(output == SvgOutput.Attributes ? null : "monospace");
-			((string?)Single(spans, span => span.Value == "small").Attribute("font-weight")).Should().Be("700");
+			((string?)Single(spans, span => span.Value.Trim() == "small").Attribute("font-weight")).Should().Be("700");
 			string.Concat(spans.Select(span => span.Value)).Should().NotContain("**");
+		}
+	}
+
+	/// <summary>A font may draw a run wider or narrower than STM measures it, so only the first run of a line has a place.</summary>
+	[VerifyTest]
+	public void TheRunsOfALineFollowEachOther()
+	{
+		var source = FigureCorpusTests.Source("letter-round");
+		foreach (var output in Outputs)
+		{
+			var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { Output = output }));
+			var texts = Texts(svg).Select(text => text.Text).ToList();
+			foreach (var words in new[]
+			{
+				"The committee reads each letter with the key minutes and answers it.",
+				"The secretary writes the day into the file letters.txt and nothing else.",
+				"The secretary answers with a short letter.",
+				"A note with code and bold words, the file rules.txt and a word after it.",
+				"the rule water is not clear",
+				"most say no twice",
+				"Source: The rules of the garden in the file rules.txt of the secretary",
+			})
+			{
+				texts.Should().Contain(words);
+			}
+
+			texts.Where(text => text != text.Trim() || text.Contains("  ", StringComparison.Ordinal)).Should().BeEmpty();
+			var spans = XDocument.Parse(svg).Descendants().Where(e => e.Name.LocalName == "tspan").ToList();
+			spans.Count(span => span.Attribute("x") is null).Should().BeGreaterThan(20);
+			foreach (var span in spans)
+			{
+				(span.Attribute("x") is null).Should().Be(span.Attribute("y") is null, span.Value);
+				if (span.Attribute("x") is not null && span.ElementsBeforeSelf().LastOrDefault() is { } before)
+				{
+					var y = before.ElementsBeforeSelf().Append(before).Last(e => e.Attribute("y") is not null).Attribute("y")!;
+					((double)span.Attribute("y")!).Should().BeGreaterThan((double)y, "a run with a place starts a line");
+				}
+			}
 		}
 	}
 
@@ -219,9 +257,29 @@ public class FigureRenderTests
 	private static List<(string? Class, string Text)> Texts(string svg) =>
 		XDocument.Parse(svg).Descendants().Where(e => e.Name.LocalName == "text").Select(e => ((string?)e.Attribute("class"), string.Join(' ', Lines(e)))).ToList();
 
-	// A line's first run has the line's y, and the others follow it on the same one.
-	private static IEnumerable<string> Lines(XElement text) =>
-		!text.HasElements ? [text.Value] : text.Elements().GroupBy(span => (string?)span.Attribute("y")).Select(line => string.Concat(line.Select(span => span.Value)));
+	// A line's first run has the line's y, and the others follow it with none.
+	private static List<string> Lines(XElement text)
+	{
+		if (!text.HasElements)
+		{
+			return [text.Value];
+		}
+
+		var lines = new List<string>();
+		foreach (var span in text.Elements())
+		{
+			if (span.Attribute("y") is not null)
+			{
+				lines.Add(span.Value);
+			}
+			else
+			{
+				lines[^1] += span.Value;
+			}
+		}
+
+		return lines;
+	}
 
 	private static FigureLayout Layout(string source)
 	{
