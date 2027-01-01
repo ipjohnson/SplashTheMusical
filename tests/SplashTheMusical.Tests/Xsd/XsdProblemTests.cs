@@ -162,8 +162,8 @@ public class XsdProblemTests
 			"5:65: warning: The type 'b' is in the end its own base, so this base opens nothing.",
 			"6:65: warning: The type 'd' is in the end its own base, so this base opens nothing.",
 			"7:78: warning: The type 'e' is in the end its own base, so this base opens nothing.");
-		schema.Find(schema.Types, schema.Types.Named("c")!.Base!.Reference!).Should().BeNull();
-		schema.Find(schema.Types, schema.Types.Named("b")!.Base!.Reference!)!.Name.Should().Be("c");
+		schema.Types.Find(schema.Types.Named("{urn:t}c")!.Base!.Reference!).Should().BeNull();
+		schema.Types.Find(schema.Types.Named("{urn:t}b")!.Base!.Reference!)!.Name.Should().Be("c");
 	}
 
 	[VerifyTest]

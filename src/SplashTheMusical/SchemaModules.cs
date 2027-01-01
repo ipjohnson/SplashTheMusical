@@ -3,6 +3,7 @@ using SplashTheMusical.Diagrams.Avro;
 using SplashTheMusical.Diagrams.GraphQL;
 using SplashTheMusical.Diagrams.Protobuf;
 using SplashTheMusical.Diagrams.Sql;
+using SplashTheMusical.Diagrams.Wsdl;
 using SplashTheMusical.Diagrams.Xsd;
 
 namespace SplashTheMusical;
@@ -32,12 +33,15 @@ public static class SchemaModules
 	/// <summary>The diagram type <c>xsd</c>: an XML Schema, drawn one level at a time after the keyword line <c>xsd</c>.</summary>
 	public static IDiagramModule Xsd => XsdModule.Instance;
 
+	/// <summary>The diagram type <c>wsdl</c>: a WSDL 1.1 document, drawn one level at a time after the keyword line <c>wsdl</c>.</summary>
+	public static IDiagramModule Wsdl => WsdlModule.Instance;
+
 	/// <summary>Every module of this class.</summary>
 	public static IReadOnlyList<IDiagramModule> All => BuildAll();
 
 	private static IReadOnlyList<IDiagramModule> BuildAll()
 	{
-		List<IDiagramModule> modules = [Avro, GraphQL, Protobuf, Sql, Xsd];
+		List<IDiagramModule> modules = [Avro, GraphQL, Protobuf, Sql, Xsd, Wsdl];
 		return modules.AsReadOnly();
 	}
 }

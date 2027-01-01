@@ -271,6 +271,9 @@ run "$cli_folder" protobuf-format -- format "$repo/corpus/protobuf/orders.proto"
 run "$cli_folder" xsd -- render "$repo/corpus/xsd/nested.xsd" --focus Painting
 run "$cli_folder" xsd-format -- format "$repo/corpus/xsd/orders.xsd"
 run "$cli_folder" xsd-warnings -- parse "$repo/corpus/xsd/library.xsd"
+run "$cli_folder" wsdl -- render "$repo/corpus/wsdl/orders.wsdl" --focus 'OrderService > OrdersPort > PlaceOrder > input > body'
+run "$cli_folder" wsdl-format -- format "$repo/corpus/wsdl/orders.wsdl"
+run "$cli_folder" wsdl-warnings -- parse "$repo/corpus/wsdl/split.wsdl"
 run "$cli_folder" sql -- render "$repo/corpus/sql/ends.sql"
 run "$cli_folder" sql-words -- render "$repo/corpus/sql/words.sql"
 run "$cli_folder" sql-format -- format "$repo/corpus/sql/museum.sql"

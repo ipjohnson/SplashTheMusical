@@ -170,14 +170,14 @@ public class XsdReaderTests
 			"3:1: warning: STM reads one text and fetches nothing, so what the namespace 'urn:b' defines is not drawn.",
 			"3:30: warning: STM reads one text and fetches nothing, so what the namespace 'urn:c' defines is not drawn.",
 			"3:59: warning: STM reads one text and fetches nothing, so what has no namespace is not drawn.");
-		XsdReference TypeOf(string name) => schema.Elements.Named(name)!.Type!.Reference!;
+		XsdReference TypeOf(string name) => schema.Elements.Named("{urn:a}" + name)!.Type!.Reference!;
 
 		schema.Elements.Items.Select(e => TypeOf(e.Name).Key).Should()
 			.Equal(["{urn:a}T", "{urn:b}T", "{urn:c}T", "T", "{http://www.w3.org/2001/XMLSchema}int"]);
-		schema.Find(schema.Types, TypeOf("e1")).Should().BeSameAs(schema.Types.Named("T"));
-		schema.Find(schema.Types, TypeOf("e2")).Should().BeNull();
-		schema.Find(schema.Types, TypeOf("e4")).Should().BeNull();
-		schema.Types.Named("T")!.Members.Select(m => m.Reference!.Key).Should().Equal(["{urn:a}T", "{http://www.w3.org/2001/XMLSchema}string"]);
+		schema.Types.Find(TypeOf("e1")).Should().BeSameAs(schema.Types.Named("{urn:a}T"));
+		schema.Types.Find(TypeOf("e2")).Should().BeNull();
+		schema.Types.Find(TypeOf("e4")).Should().BeNull();
+		schema.Types.Named("{urn:a}T")!.Members.Select(m => m.Reference!.Key).Should().Equal(["{urn:a}T", "{http://www.w3.org/2001/XMLSchema}string"]);
 	}
 
 	[VerifyTest]
@@ -185,7 +185,7 @@ public class XsdReaderTests
 	{
 		var schema = XsdText.SchemaOf(
 			"xsd\n<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"a\" type=\"T\"/><xs:complexType name=\"T\"/></xs:schema>");
-		schema.Find(schema.Types, schema.Elements.Named("a")!.Type!.Reference!).Should().BeSameAs(schema.Types.Named("T"));
+		schema.Types.Find(schema.Elements.Named("a")!.Type!.Reference!).Should().BeSameAs(schema.Types.Named("T"));
 	}
 
 	[VerifyTest]
@@ -221,7 +221,7 @@ public class XsdReaderTests
 			<xs:element name="b"><xs:annotation><xs:documentation> </xs:documentation></xs:annotation></xs:element>
 			"""));
 		schema.Description.Should().Be("1 < 2 &\n\nmore");
-		schema.Elements.Named("b")!.Description.Should().BeNull();
+		schema.Elements.Named("{urn:t}b")!.Description.Should().BeNull();
 	}
 
 	/// <summary>Cuts each corpus file at every character, and takes each out: the reader ends with a document or an error.</summary>

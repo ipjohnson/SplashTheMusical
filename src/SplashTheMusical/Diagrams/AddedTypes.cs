@@ -19,6 +19,8 @@ internal static class AddedTypes
 
 	public const string Xsd = "xsd";
 
+	public const string Wsdl = "wsdl";
+
 	/// <summary>The type whose keyword line <paramref name="text"/> starts with, or <c>null</c>.</summary>
 	public static string? Of(ReadOnlySpan<char> text) =>
 		KeywordLine.Starts(text, Avro) ? Avro
@@ -26,6 +28,7 @@ internal static class AddedTypes
 		: KeywordLine.Starts(text, Protobuf) ? Protobuf
 		: KeywordLine.Starts(text, Sql) ? Sql
 		: KeywordLine.Starts(text, Xsd) ? Xsd
+		: KeywordLine.Starts(text, Wsdl) ? Wsdl
 		: null;
 
 	/// <summary>The problem of a source of <paramref name="type"/> in a host without its module, or <c>null</c> for a type that no host adds from <see cref="SchemaModules"/>.</summary>
@@ -36,6 +39,7 @@ internal static class AddedTypes
 		Protobuf => Problem(type, "Protobuf", "protobuf"),
 		Sql => Problem(type, "Sql", "sql"),
 		Xsd => Problem(type, "Xsd", "xsd"),
+		Wsdl => Problem(type, "Wsdl", "wsdl"),
 		_ => null,
 	};
 

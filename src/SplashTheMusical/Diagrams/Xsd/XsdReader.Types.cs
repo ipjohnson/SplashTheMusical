@@ -29,7 +29,7 @@ internal sealed partial class XsdReader
 	private XsdElement ElementOf(MarkupNode node, string name)
 	{
 		var (standard, isFixed) = Values(node);
-		return new XsdElement(name, _markup.PlaceOf(node))
+		return new XsdElement(name, Markup.PlaceOf(node))
 		{
 			Description = Description(node),
 			Substitutes = node.Parent?.LocalName is "sequence" or "choice" or "all" ? [] : References(node, "substitutionGroup", XsdKind.Element),
@@ -47,7 +47,7 @@ internal sealed partial class XsdReader
 		var isFixed = node.Attribute("fixed");
 		if (standard is not null && isFixed is not null)
 		{
-			Warn($"The '{node.LocalName}' has both a default and a fixed value, and XML Schema allows one of them.", _markup.NamePlaceOf(node, isFixed));
+			Warn($"The '{node.LocalName}' has both a default and a fixed value, and XML Schema allows one of them.", Markup.NamePlaceOf(node, isFixed));
 		}
 
 		return (standard?.Value, isFixed?.Value);
@@ -62,7 +62,7 @@ internal sealed partial class XsdReader
 	private XsdAttribute AttributeOf(MarkupNode node, string name, XsdReference? reference)
 	{
 		var (standard, isFixed) = Values(node);
-		return new XsdAttribute(name, _markup.PlaceOf(node))
+		return new XsdAttribute(name, Markup.PlaceOf(node))
 		{
 			Description = Description(node),
 			Reference = reference,
@@ -84,7 +84,7 @@ internal sealed partial class XsdReader
 			case "prohibited":
 				return XsdUse.Prohibited;
 			default:
-				Warn("Expected 'optional', 'required' or 'prohibited' for 'use'.", _markup.PlaceOf(node, node.Attribute("use")!));
+				Warn("Expected 'optional', 'required' or 'prohibited' for 'use'.", Markup.PlaceOf(node, node.Attribute("use")!));
 				return XsdUse.Optional;
 		}
 	}
@@ -95,7 +95,7 @@ internal sealed partial class XsdReader
 		var use = Reference(node, attribute, XsdKind.Type) is { } reference ? new XsdTypeUse(reference, null) : null;
 		if (use is null && attribute == "type" && node.Attribute(attribute) is { } empty)
 		{
-			Warn("The attribute 'type' names no type.", _markup.PlaceOf(node, empty));
+			Warn("The attribute 'type' names no type.", Markup.PlaceOf(node, empty));
 		}
 
 		foreach (var child in Children(node))
@@ -121,7 +121,7 @@ internal sealed partial class XsdReader
 			return new XsdTypeUse(null, local);
 		}
 
-		Warn($"The '{node.Parent!.LocalName}' already has a type, so this '{node.LocalName}' is not drawn.", _markup.PlaceOf(node));
+		Warn($"The '{node.Parent!.LocalName}' already has a type, so this '{node.LocalName}' is not drawn.", Markup.PlaceOf(node));
 		return use;
 	}
 
@@ -133,7 +133,7 @@ internal sealed partial class XsdReader
 
 	private XsdType SimpleType(MarkupNode node, string name)
 	{
-		var type = new XsdType(isComplex: false, name, _markup.PlaceOf(node)) { Description = Description(node) };
+		var type = new XsdType(isComplex: false, name, Markup.PlaceOf(node)) { Description = Description(node) };
 		MarkupNode? derivation = null;
 		var children = Children(node);
 		foreach (var child in children)
@@ -181,7 +181,7 @@ internal sealed partial class XsdReader
 			return true;
 		}
 
-		Warn($"The '{parent.LocalName}' already has its '{first.LocalName}', so this '{child.LocalName}' is not drawn.", _markup.PlaceOf(child));
+		Warn($"The '{parent.LocalName}' already has its '{first.LocalName}', so this '{child.LocalName}' is not drawn.", Markup.PlaceOf(child));
 		return false;
 	}
 
@@ -189,7 +189,7 @@ internal sealed partial class XsdReader
 	{
 		if (use is null)
 		{
-			Error($"The '{node.LocalName}' needs the attribute '{attribute}' or a 'simpleType' in it.", _markup.PlaceOf(node));
+			Error($"The '{node.LocalName}' needs the attribute '{attribute}' or a 'simpleType' in it.", Markup.PlaceOf(node));
 		}
 	}
 
@@ -270,7 +270,7 @@ internal sealed partial class XsdReader
 				continue;
 			}
 
-			var place = _markup.PlaceOf(child);
+			var place = Markup.PlaceOf(child);
 			var isRepeatable = child.LocalName is "enumeration" or "pattern";
 			Attributes(child, isRepeatable ? "value id" : "value fixed id");
 			Children(child, "only an annotation");
@@ -297,7 +297,7 @@ internal sealed partial class XsdReader
 
 	private XsdType ComplexType(MarkupNode node, string name)
 	{
-		var type = new XsdType(isComplex: true, name, _markup.PlaceOf(node))
+		var type = new XsdType(isComplex: true, name, Markup.PlaceOf(node))
 		{
 			Description = Description(node),
 			IsAbstract = Flag(node, "abstract"),
@@ -347,7 +347,7 @@ internal sealed partial class XsdReader
 
 		if (children.Count == 0)
 		{
-			Error($"The '{node.LocalName}' holds neither a restriction nor an extension, which name its base.", _markup.PlaceOf(node));
+			Error($"The '{node.LocalName}' holds neither a restriction nor an extension, which name its base.", Markup.PlaceOf(node));
 		}
 	}
 
@@ -358,7 +358,7 @@ internal sealed partial class XsdReader
 		type.Base = Base(node, type);
 		if (type.Base is null)
 		{
-			Error($"The '{node.LocalName}' needs the attribute 'base'.", _markup.PlaceOf(node));
+			Error($"The '{node.LocalName}' needs the attribute 'base'.", Markup.PlaceOf(node));
 		}
 
 		var restrictsValue = type.HasSimpleContent && type.Derivation == XsdDerivation.Restriction;
@@ -424,7 +424,7 @@ internal sealed partial class XsdReader
 				}
 				else
 				{
-					Warn($"The '{node.Parent!.LocalName}' already has an 'anyAttribute', so this one is not drawn.", _markup.PlaceOf(node));
+					Warn($"The '{node.Parent!.LocalName}' already has an 'anyAttribute', so this one is not drawn.", Markup.PlaceOf(node));
 				}
 
 				return true;
@@ -442,7 +442,7 @@ internal sealed partial class XsdReader
 		{
 			if (name is null)
 			{
-				Error($"The '{node.LocalName}' needs a 'name' or a 'ref'.", _markup.PlaceOf(node));
+				Error($"The '{node.LocalName}' needs a 'name' or a 'ref'.", Markup.PlaceOf(node));
 			}
 
 			return name;
@@ -450,12 +450,12 @@ internal sealed partial class XsdReader
 
 		if (name is not null)
 		{
-			Warn($"The '{node.LocalName}' has both a 'name' and a 'ref', so the name does nothing.", _markup.NamePlaceOf(node, node.Attribute("name")!));
+			Warn($"The '{node.LocalName}' has both a 'name' and a 'ref', so the name does nothing.", Markup.NamePlaceOf(node, node.Attribute("name")!));
 		}
 
 		if (node.Attribute("type") is { } type)
 		{
-			Warn($"The '{node.LocalName}' has the type of what its 'ref' names, so this one does nothing.", _markup.NamePlaceOf(node, type));
+			Warn($"The '{node.LocalName}' has the type of what its 'ref' names, so this one does nothing.", Markup.NamePlaceOf(node, type));
 		}
 
 		Children(node, "only an annotation, because it has a 'ref'");
@@ -467,7 +467,7 @@ internal sealed partial class XsdReader
 		var reference = Reference(node, "ref", kind);
 		if (reference is null)
 		{
-			Error($"The '{node.LocalName}' needs the attribute 'ref' here.", _markup.PlaceOf(node));
+			Error($"The '{node.LocalName}' needs the attribute 'ref' here.", Markup.PlaceOf(node));
 		}
 
 		return reference;
@@ -479,11 +479,11 @@ internal sealed partial class XsdReader
 		var process = Token(node, "processContents") ?? "strict";
 		if (process is not ("strict" or "lax" or "skip"))
 		{
-			Warn("Expected 'strict', 'lax' or 'skip' for 'processContents'.", _markup.PlaceOf(node, node.Attribute("processContents")!));
+			Warn("Expected 'strict', 'lax' or 'skip' for 'processContents'.", Markup.PlaceOf(node, node.Attribute("processContents")!));
 			process = "strict";
 		}
 
-		return new XsdWildcard(_markup.PlaceOf(node))
+		return new XsdWildcard(Markup.PlaceOf(node))
 		{
 			Description = Description(node),
 			Namespaces = Token(node, "namespace") ?? "##any",
@@ -495,7 +495,7 @@ internal sealed partial class XsdReader
 	private XsdGroup GroupOf(MarkupNode node, string name)
 	{
 		Attributes(node, "name id");
-		var group = new XsdGroup(name, _markup.PlaceOf(node)) { Description = Description(node) };
+		var group = new XsdGroup(name, Markup.PlaceOf(node)) { Description = Description(node) };
 		MarkupNode? content = null;
 		var children = Children(node);
 		foreach (var child in children)
@@ -521,7 +521,7 @@ internal sealed partial class XsdReader
 	private XsdAttributeGroup AttributeGroupOf(MarkupNode node, string name)
 	{
 		Attributes(node, "name id");
-		var group = new XsdAttributeGroup(name, _markup.PlaceOf(node)) { Description = Description(node) };
+		var group = new XsdAttributeGroup(name, Markup.PlaceOf(node)) { Description = Description(node) };
 		foreach (var child in Children(node))
 		{
 			if (child.LocalName == "assert" || !AttributePart(child, group.Attributes))
@@ -537,7 +537,7 @@ internal sealed partial class XsdReader
 	/// <param name="isNamed">Whether <paramref name="parent"/> is a named group, whose content does not say how often it occurs.</param>
 	private XsdParticle? Particle(MarkupNode node, MarkupNode parent, bool isNamed)
 	{
-		var place = _markup.PlaceOf(node);
+		var place = Markup.PlaceOf(node);
 		XsdParticle particle;
 		switch (node.LocalName)
 		{
@@ -592,7 +592,7 @@ internal sealed partial class XsdReader
 			{
 				Warn(
 					$"The '{node.LocalName}' occurs at least {particle.MinOccurs} times and at most {particle.MaxOccurs}, which is less.",
-					node.Attribute("minOccurs") is { } least ? _markup.PlaceOf(node, least) : place);
+					node.Attribute("minOccurs") is { } least ? Markup.PlaceOf(node, least) : place);
 			}
 		}
 
@@ -618,7 +618,7 @@ internal sealed partial class XsdReader
 		{
 			Warn(
 				name == "maxOccurs" ? "Expected a whole number or 'unbounded' for 'maxOccurs', so 1 is taken." : "Expected a whole number for 'minOccurs', so 1 is taken.",
-				_markup.PlaceOf(node, attribute));
+				Markup.PlaceOf(node, attribute));
 			return "1";
 		}
 

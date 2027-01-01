@@ -150,10 +150,10 @@ that subpath:
 
 ```ts no-compile
 // schema-worker.ts
-import { avro, graphQL, protobuf, sql, xsd } from 'splash-the-musical/schema-modules';
+import { avro, graphQL, protobuf, sql, xsd, wsdl } from 'splash-the-musical/schema-modules';
 import { serveRenders } from 'splash-the-musical-viewer/worker';
 
-serveRenders({ modules: [avro, graphQL, protobuf, sql, xsd] });
+serveRenders({ modules: [avro, graphQL, protobuf, sql, xsd, wsdl] });
 ```
 
 ```ts no-compile

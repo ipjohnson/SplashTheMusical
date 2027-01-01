@@ -22,7 +22,7 @@ namespace SplashTheMusical.Diagrams.Xsd;
 /// does not keep them.
 /// </para>
 /// </remarks>
-internal sealed partial class XsdReader
+internal sealed partial class XsdReader : ComponentReader
 {
 	public const string Namespace = "http://www.w3.org/2001/XMLSchema";
 
@@ -30,26 +30,22 @@ internal sealed partial class XsdReader
 
 	private const string NoSchema = "An XML Schema starts with the element 'schema' of the namespace '" + Namespace + "'";
 
-	private readonly PlacedMarkup _markup;
-	private readonly DiagramParseContext _context;
 	private readonly XsdSchema _schema;
-	private readonly List<MermaidDiagnostic> _problems = [];
+
+	// The target namespace of the element this reads, which the other schemas of the source do not have to share.
+	private readonly string _target;
 	private readonly List<(XsdReference Reference, XsdKind Kind)> _references = [];
 	private readonly HashSet<string> _imported = new(StringComparer.Ordinal);
-
-	// Whether an include, a redefine or an override gives the target namespace components of another file.
-	private bool _includes;
 
 	// The component a redefine changes, whose own name stands for the one of the other file.
 	private string? _redefinedKey;
 	private XsdKind _redefinedKind;
-	private bool _failed;
 
-	private XsdReader(PlacedMarkup markup, string targetNamespace, DiagramParseContext context)
+	private XsdReader(XsdSchema schema, string target, PlacedMarkup markup, MarkupProblems problems, DiagramParseContext context)
+		: base("XML Schema", markup, problems, context)
 	{
-		_markup = markup;
-		_context = context;
-		_schema = new XsdSchema(targetNamespace);
+		_schema = schema;
+		_target = target;
 	}
 
 	public static XsdDocument? Read(ReadOnlySpan<char> source, DiagramParseContext context)
@@ -74,12 +70,7 @@ internal sealed partial class XsdReader
 			return null;
 		}
 
-		return Read(markup, markup.Root, context) is { } schema ? new XsdDocument { Text = text.ToString(), Schema = schema } : null;
-	}
-
-	/// <summary>The schema of the element <paramref name="root"/>, or <c>null</c> with an error.</summary>
-	public static XsdSchema? Read(PlacedMarkup markup, MarkupNode root, DiagramParseContext context)
-	{
+		var root = markup.Root;
 		if (root.NamespaceName != Namespace || root.LocalName != "schema")
 		{
 			var place = markup.PlaceOf(root);
@@ -88,28 +79,48 @@ internal sealed partial class XsdReader
 			return null;
 		}
 
-		var reader = new XsdReader(markup, root.Attribute("targetNamespace")?.Value.Trim() ?? "", context);
-		reader.ReadSchema(root);
-		if (!reader._failed)
-		{
-			reader.CheckReferences();
-			reader.CheckBases();
-		}
-
-		reader._problems.Sort(InSourceOrder);
-		foreach (var problem in reader._problems)
-		{
-			context.Add(problem);
-		}
-
-		return reader._failed ? null : reader._schema;
+		var problems = new MarkupProblems();
+		var schema = ReadAll(markup, [root], problems, context);
+		problems.AddTo(context);
+		return problems.HasError ? null : new XsdDocument { Text = text.ToString(), Schema = schema };
 	}
 
-	private static int InSourceOrder(MermaidDiagnostic a, MermaidDiagnostic b)
+	/// <summary>
+	/// The components of every <c>schema</c> element of <paramref name="roots"/>. A schema of several refers to the
+	/// components of another by an <c>import</c> of its namespace without a <c>schemaLocation</c>, as those in the
+	/// <c>types</c> of a WSDL do.
+	/// </summary>
+	public static XsdSchema ReadAll(PlacedMarkup markup, List<MarkupNode> roots, MarkupProblems problems, DiagramParseContext context)
 	{
-		var order = a.Line.CompareTo(b.Line);
-		order = order != 0 ? order : a.Column.CompareTo(b.Column);
-		return order != 0 ? order : string.CompareOrdinal(a.Message, b.Message);
+		var schema = new XsdSchema();
+		var readers = new List<XsdReader>(roots.Count);
+		foreach (var root in roots)
+		{
+			var target = root.Attribute("targetNamespace")?.Value.Trim() ?? "";
+			if (!schema.Namespaces.Contains(target))
+			{
+				schema.Namespaces.Add(target);
+			}
+
+			readers.Add(new XsdReader(schema, target, markup, problems, context));
+		}
+
+		for (var i = 0; i < readers.Count; i++)
+		{
+			readers[i].ReadSchema(roots[i]);
+		}
+
+		if (!problems.HasError && readers.Count > 0)
+		{
+			foreach (var reader in readers)
+			{
+				reader.CheckReferences();
+			}
+
+			readers[0].CheckBases();
+		}
+
+		return schema;
 	}
 
 	private void ReadSchema(MarkupNode root)
@@ -145,7 +156,7 @@ internal sealed partial class XsdReader
 			}
 		}
 
-		_schema.Description = TextOf(description);
+		_schema.Description ??= TextOf(description);
 	}
 
 	/// <summary>Reads a component at the top of the schema, or in <paramref name="redefine"/>.</summary>
@@ -202,7 +213,7 @@ internal sealed partial class XsdReader
 
 	private void Add<T>(XsdTable<T> table, T? component, XsdKind kind) where T : XsdComponent
 	{
-		if (component is not null && !table.Add(component))
+		if (component is not null && !table.Add(component, _target))
 		{
 			Warn($"The schema already has the {WordOf(kind)} '{component.Name}', so this one is not drawn.", component.Place);
 		}
@@ -213,13 +224,13 @@ internal sealed partial class XsdReader
 	{
 		if (Name(node) is not { } name)
 		{
-			Error($"The '{node.LocalName}' has no name.", _markup.PlaceOf(node));
+			Error($"The '{node.LocalName}' has no name.", Markup.PlaceOf(node));
 			return null;
 		}
 
 		if (isRedefine)
 		{
-			_redefinedKey = XsdReference.KeyOf(_schema.TargetNamespace, name);
+			_redefinedKey = XsdReference.KeyOf(_target, name);
 			_redefinedKind = kind;
 		}
 
@@ -235,18 +246,24 @@ internal sealed partial class XsdReader
 		{
 			var space = Token(node, "namespace");
 			_imported.Add(space ?? "");
-			var what = location is not null ? $"what '{location}' defines" : space is null ? "what has no namespace" : $"what the namespace '{space}' defines";
-			Warn($"STM reads one text and fetches nothing, so {what} is not drawn.", _markup.PlaceOf(node));
 			Children(node, "no element");
+			if (location is null && (space ?? "") != _target && _schema.Namespaces.Contains(space ?? ""))
+			{
+				return;
+			}
+
+			_schema.OutsideNamespaces.Add(space ?? "");
+			var what = location is not null ? $"what '{location}' defines" : space is null ? "what has no namespace" : $"what the namespace '{space}' defines";
+			Warn($"STM reads one text and fetches nothing, so {what} is not drawn.", Markup.PlaceOf(node));
 			return;
 		}
 
-		_includes = true;
+		_schema.OutsideNamespaces.Add(_target);
 		Warn(
 			location is null
 				? $"The '{node.LocalName}' has no schemaLocation, and STM reads one text, so what it stands for is not drawn."
 				: $"STM reads one text and fetches nothing, so what '{location}' defines is not drawn.",
-			_markup.PlaceOf(node));
+			Markup.PlaceOf(node));
 		if (node.LocalName == "include")
 		{
 			Children(node, "no element");
@@ -300,19 +317,16 @@ internal sealed partial class XsdReader
 			}
 
 			Error(
-				$"'{_markup.NameOf(child)}' is no element of XML Schema, whose namespace is '{Namespace}'. An element of another one stands only in appinfo or documentation.",
-				_markup.PlaceOf(child));
+				$"'{Markup.NameOf(child)}' is no element of XML Schema, whose namespace is '{Namespace}'. An element of another one stands only in appinfo or documentation.",
+				Markup.PlaceOf(child));
 		}
 		else if (child.IsText && !string.IsNullOrEmpty(child.Value.Trim([' ', '\t', '\r', '\n'])))
 		{
-			Warn($"The '{parent.LocalName}' holds text, which stands only in appinfo or documentation.", _markup.PlaceOf(parent));
+			Warn($"The '{parent.LocalName}' holds text, which stands only in appinfo or documentation.", Markup.PlaceOf(parent));
 		}
 
 		return false;
 	}
-
-	private void Misplaced(MarkupNode node, MarkupNode parent, string holds) =>
-		Error($"'{_markup.NameOf(node)}' does not stand in '{_markup.NameOf(parent)}', which holds {holds}.", _markup.PlaceOf(node));
 
 	/// <summary>The text of the annotation of <paramref name="node"/>, or <c>null</c>.</summary>
 	private string? Description(MarkupNode node)
@@ -350,70 +364,6 @@ internal sealed partial class XsdReader
 		}
 	}
 
-	/// <summary>The lines of <paramref name="text"/> without the space around each, and with one empty line at most between two, or <c>null</c>.</summary>
-	private static string? TextOf(StringBuilder text)
-	{
-		var all = text.ToString();
-		var result = new StringBuilder();
-		var isEmpty = false;
-		var start = 0;
-		while (start < all.Length)
-		{
-			var end = all.IndexOf('\n', start);
-			end = end < 0 ? all.Length : end;
-			var line = all.AsSpan(start, end - start).Trim();
-			start = end + 1;
-			if (line.IsEmpty)
-			{
-				isEmpty = true;
-				continue;
-			}
-
-			if (result.Length > 0)
-			{
-				result.Append(isEmpty ? "\n\n" : "\n");
-			}
-
-			result.Append(line);
-			isEmpty = false;
-		}
-
-		return result.Length == 0 ? null : result.ToString();
-	}
-
-	/// <summary>Warns of each attribute of <paramref name="node"/> that is not one of <paramref name="allowed"/>, which holds names with a space between them.</summary>
-	private void Attributes(MarkupNode node, string allowed)
-	{
-		foreach (var attribute in node.Attributes)
-		{
-			_context.Checkpoint.Check();
-			if (!attribute.IsNamespaceDeclaration && attribute.NamespaceName.Length == 0 && !HoldsWord(allowed, attribute.LocalName))
-			{
-				Warn($"The '{node.LocalName}' has no attribute '{attribute.LocalName}' here, so it does nothing.", _markup.NamePlaceOf(node, attribute));
-			}
-		}
-	}
-
-	private static bool HoldsWord(string words, string word)
-	{
-		var at = words.IndexOf(word, StringComparison.Ordinal);
-		while (at >= 0)
-		{
-			var end = at + word.Length;
-			if ((at == 0 || words[at - 1] == ' ') && (end == words.Length || words[end] == ' '))
-			{
-				return true;
-			}
-
-			at = words.IndexOf(word, end, StringComparison.Ordinal);
-		}
-
-		return false;
-	}
-
-	/// <summary>The value of an attribute without the space around it, or <c>null</c> when it is not there or empty.</summary>
-	private static string? Token(MarkupNode node, string name) => node.Attribute(name)?.Value.Trim() is { Length: > 0 } value ? value : null;
-
 	private bool Flag(MarkupNode node, string name)
 	{
 		switch (node.Attribute(name)?.Value.Trim())
@@ -423,38 +373,8 @@ internal sealed partial class XsdReader
 			case "true" or "1":
 				return true;
 			default:
-				Warn($"Expected 'true' or 'false' for '{name}'.", _markup.PlaceOf(node, node.Attribute(name)!));
+				Warn($"Expected 'true' or 'false' for '{name}'.", Markup.PlaceOf(node, node.Attribute(name)!));
 				return false;
 		}
 	}
-
-	/// <summary>The name a component gives itself, or <c>null</c>. One that is no NCName of Namespaces in XML is a warning.</summary>
-	private string? Name(MarkupNode node)
-	{
-		if (Token(node, "name") is not { } name)
-		{
-			return null;
-		}
-
-		for (var i = 0; i < name.Length; i++)
-		{
-			var c = name[i];
-			if (!(c >= '\u0080' || char.IsAsciiLetter(c) || c == '_' || (i > 0 && (char.IsAsciiDigit(c) || c is '-' or '.'))))
-			{
-				Warn($"'{name}' is not a name XML Schema allows. A name starts with a letter or _ and holds letters, digits, '.', '-' and '_'.", _markup.PlaceOf(node, node.Attribute("name")!));
-				break;
-			}
-		}
-
-		return name;
-	}
-
-	private void Error(string message, YamlSpan place)
-	{
-		_failed = true;
-		_problems.Add(new MermaidDiagnostic(DiagnosticSeverity.Error, message, place.Line, place.Column) { Length = place.Length });
-	}
-
-	private void Warn(string message, YamlSpan place) =>
-		_problems.Add(new MermaidDiagnostic(DiagnosticSeverity.Warning, message, place.Line, place.Column) { Length = place.Length });
 }

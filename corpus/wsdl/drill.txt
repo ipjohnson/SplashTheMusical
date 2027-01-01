@@ -1,0 +1,40 @@
+---
+title: From a service to the lines of an order
+animation:
+  steps:
+    - drill: OrderService
+    - drill: OrderService > OrdersPort
+    - drill: OrderService > OrdersPort > PlaceOrder
+    - drill: OrderService > OrdersPort > PlaceOrder > input
+    - drill: OrderService > OrdersPort > PlaceOrder > input > body
+    - drill: ''
+---
+wsdl
+<?xml version="1.0"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="urn:example:shop" targetNamespace="urn:example:shop">
+  <types>
+    <schema xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:shop">
+      <element name="PlaceOrder">
+        <complexType>
+          <sequence>
+            <element name="customer" type="string"/>
+            <element name="line" type="string" maxOccurs="unbounded"/>
+          </sequence>
+        </complexType>
+      </element>
+    </schema>
+  </types>
+  <message name="PlaceOrder"><part name="body" element="tns:PlaceOrder"/></message>
+  <message name="OrderNumber"><part name="number" type="xs:int" xmlns:xs="http://www.w3.org/2001/XMLSchema"/></message>
+  <portType name="Orders">
+    <operation name="PlaceOrder"><input message="tns:PlaceOrder"/><output message="tns:OrderNumber"/></operation>
+  </portType>
+  <binding name="OrdersSoap" type="tns:Orders">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="PlaceOrder"><soap:operation soapAction="urn:example:shop/PlaceOrder"/><input/><output/></operation>
+  </binding>
+  <service name="OrderService">
+    <port name="OrdersPort" binding="tns:OrdersSoap"><soap:address location="https://shop.example/orders"/></port>
+  </service>
+</definitions>

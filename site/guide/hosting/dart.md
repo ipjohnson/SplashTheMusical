@@ -127,7 +127,7 @@ takes, and builds its `Mermaid` of them once in its isolate.
 one adds the module of the type, or `SchemaModules.all`:
 
 ```dart no-compile
-final renderer = StmRenderer(modules: [SchemaModules.avro, SchemaModules.graphQL, SchemaModules.protobuf, SchemaModules.sql, SchemaModules.xsd]);
+final renderer = StmRenderer(modules: [SchemaModules.avro, SchemaModules.graphQL, SchemaModules.protobuf, SchemaModules.sql, SchemaModules.xsd, SchemaModules.wsdl]);
 ```
 
 A tap on a row of a schema then opens its level, as in an OpenAPI spec. Without the module, the diagram's error names the module to

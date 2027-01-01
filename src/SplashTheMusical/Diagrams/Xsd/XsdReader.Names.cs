@@ -25,7 +25,7 @@ internal sealed partial class XsdReader
 		+ "NCName ID IDREF IDREFS ENTITY ENTITIES integer nonPositiveInteger negativeInteger long int short byte nonNegativeInteger "
 		+ "unsignedLong unsignedInt unsignedShort unsignedByte positiveInteger yearMonthDuration dayTimeDuration dateTimeStamp";
 
-	private static string WordOf(XsdKind kind) => kind switch
+	public static string WordOf(XsdKind kind) => kind switch
 	{
 		XsdKind.Element => "element",
 		XsdKind.Attribute => "attribute",
@@ -35,60 +35,19 @@ internal sealed partial class XsdReader
 	};
 
 	/// <summary>The component that the attribute <paramref name="attribute"/> names, or <c>null</c> when it is not there or empty.</summary>
-	private XsdReference? Reference(MarkupNode node, string attribute, XsdKind kind)
-	{
-		var references = References(node, attribute, kind);
-		if (references.Count > 1)
-		{
-			Warn($"The attribute '{attribute}' holds one name, so only '{references[0].Text}' is taken.", references[1].Place);
-		}
-
-		return references.Count == 0 ? null : references[0];
-	}
+	private XsdReference? Reference(MarkupNode node, string attribute, XsdKind kind) => OnlyOf(References(node, attribute, kind), attribute);
 
 	/// <summary>The components that the names in the attribute <paramref name="attribute"/> stand for.</summary>
 	private List<XsdReference> References(MarkupNode node, string attribute, XsdKind kind)
 	{
-		var references = new List<XsdReference>();
-		if (node.Attribute(attribute) is not { } names)
+		var references = QNames(node, attribute);
+		foreach (var reference in references)
 		{
-			return references;
-		}
-
-		var value = names.Value;
-		var at = 0;
-		while (at < value.Length)
-		{
-			if (IsSpace(value[at]))
+			if (!reference.IsMissing)
 			{
-				at++;
-				continue;
-			}
-
-			_context.Checkpoint.Check();
-			var start = at;
-			while (at < value.Length && !IsSpace(value[at]))
-			{
-				at++;
-			}
-
-			var text = value[start..at];
-			var colon = text.IndexOf(':');
-			var prefix = colon < 0 ? "" : text[..colon];
-			var space = NamespaceOf(node, prefix);
-			var reference = new XsdReference(text, space ?? "", text[(colon + 1)..], _markup.PlaceOf(node, names, start, at - start));
-			reference.IsOutside = space is null || (kind != XsdKind.Type && IsRedefined(reference, kind));
-			if (space is null)
-			{
-				reference.IsMissing = true;
-				Warn($"The prefix '{prefix}' is not declared, so '{text}' opens nothing. An element around its use declares it with 'xmlns:{prefix}'.", reference.Place);
-			}
-			else
-			{
+				reference.IsOutside = kind != XsdKind.Type && IsRedefined(reference, kind);
 				_references.Add((reference, kind));
 			}
-
-			references.Add(reference);
 		}
 
 		return references;
@@ -97,37 +56,34 @@ internal sealed partial class XsdReader
 	/// <summary>Whether <paramref name="reference"/> is the name of the component that the <c>redefine</c> being read changes.</summary>
 	private bool IsRedefined(XsdReference reference, XsdKind kind) => kind == _redefinedKind && reference.Key == _redefinedKey;
 
-	private static bool IsSpace(char c) => c is ' ' or '\t' or '\r' or '\n';
-
-	/// <summary>
-	/// The namespace <paramref name="prefix"/> stands for at <paramref name="node"/>, or <c>null</c> for one that is not
-	/// declared. An empty prefix gives the default namespace, or an empty text without one.
-	/// </summary>
-	private static string? NamespaceOf(MarkupNode node, string prefix)
-	{
-		for (var around = node; around is not null; around = around.Parent)
-		{
-			foreach (var attribute in around.Attributes)
-			{
-				if (attribute.IsNamespaceDeclaration && (prefix.Length == 0 ? attribute.Prefix.Length == 0 : attribute.Prefix.Length > 0 && attribute.LocalName == prefix))
-				{
-					return attribute.Value;
-				}
-			}
-		}
-
-		return prefix.Length == 0 ? "" : prefix == "xml" ? SvgMarkup.XmlNamespace : null;
-	}
-
 	/// <summary>Warns of each name that stands for nothing, at its first use. What another file may define is no problem.</summary>
 	private void CheckReferences()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var (reference, kind) in _references)
 		{
-			_context.Checkpoint.Check(reference.Place.Line, reference.Place.Column);
-			if (reference.IsOutside || Defines(reference, kind))
+			Context.Checkpoint.Check(reference.Place.Line, reference.Place.Column);
+			var space = reference.NamespaceName;
+			if (reference.IsOutside || space == InstanceNamespace || IsBuiltIn(reference, kind))
 			{
+				continue;
+			}
+
+			var isHere = _schema.Holds(reference.Key, kind);
+			if (space == _target || _imported.Contains(space))
+			{
+				if (isHere || _schema.OutsideNamespaces.Contains(space))
+				{
+					continue;
+				}
+			}
+			else if (isHere)
+			{
+				if (seen.Add("namespace " + space))
+				{
+					Warn($"The namespace '{space}' of the {WordOf(kind)} '{reference.Text}' is not imported. STM finds the {WordOf(kind)}, and XML Schema needs an 'import' of its namespace in this schema.", reference.Place);
+				}
+
 				continue;
 			}
 
@@ -139,35 +95,19 @@ internal sealed partial class XsdReader
 		}
 	}
 
-	private bool Defines(XsdReference reference, XsdKind kind)
-	{
-		var space = reference.NamespaceName;
-		return Holds(reference.Name, kind) && space == _schema.TargetNamespace
-			|| (space == _schema.TargetNamespace && _includes)
-			|| _imported.Contains(space)
-			|| (space == Namespace && kind == XsdKind.Type && HoldsWord(BuiltInTypes, reference.Name))
-			|| space == InstanceNamespace;
-	}
+	/// <summary>Whether <paramref name="reference"/> names a type that XML Schema itself defines.</summary>
+	public static bool IsBuiltIn(XsdReference reference, XsdKind kind) =>
+		reference.NamespaceName == Namespace && kind == XsdKind.Type && HoldsWord(BuiltInTypes, reference.Name);
 
 	/// <summary>Whether <paramref name="reference"/> names what every schema may use without a file that defines it: a type of XML Schema, or an attribute such as <c>xml:lang</c>.</summary>
 	public static bool IsStandard(XsdReference reference) =>
 		reference.NamespaceName is Namespace or InstanceNamespace or SvgMarkup.XmlNamespace && !reference.IsMissing;
 
-	/// <summary>Whether the schema has a component of <paramref name="kind"/> with the name <paramref name="name"/>.</summary>
-	private bool Holds(string name, XsdKind kind) => kind switch
-	{
-		XsdKind.Element => _schema.Elements.Named(name) is not null,
-		XsdKind.Attribute => _schema.Attributes.Named(name) is not null,
-		XsdKind.Type => _schema.Types.Named(name) is not null,
-		XsdKind.Group => _schema.Groups.Named(name) is not null,
-		_ => _schema.AttributeGroups.Named(name) is not null,
-	};
-
 	private string MissingText(XsdReference reference, XsdKind kind)
 	{
 		var space = reference.NamespaceName;
 		var word = WordOf(kind);
-		if (space == _schema.TargetNamespace)
+		if (space == _target)
 		{
 			return $"The {word} '{reference.Text}' is not defined in this schema, so it opens nothing.";
 		}
@@ -177,13 +117,18 @@ internal sealed partial class XsdReader
 			return $"XML Schema defines no {word} '{reference.Name}', so '{reference.Text}' opens nothing.";
 		}
 
+		if (_imported.Contains(space))
+		{
+			return $"The schema of the namespace '{space}' defines no {word} '{reference.Name}', so '{reference.Text}' opens nothing.";
+		}
+
 		if (space.Length > 0)
 		{
 			return $"The namespace '{space}' of the {word} '{reference.Text}' is not imported, so it opens nothing.";
 		}
 
-		return Holds(reference.Name, kind)
-			? $"The {word} '{reference.Text}' has no namespace here, and the schema defines one of this name in its target namespace '{_schema.TargetNamespace}'. Write it with a prefix of that namespace."
+		return _schema.Holds(XsdReference.KeyOf(_target, reference.Name), kind)
+			? $"The {word} '{reference.Text}' has no namespace here, and the schema defines one of this name in its target namespace '{_target}'. Write it with a prefix of that namespace."
 			: $"The {word} '{reference.Text}' has no namespace here, and the schema imports nothing without one, so it opens nothing.";
 	}
 
@@ -196,13 +141,13 @@ internal sealed partial class XsdReader
 		{
 			path.Clear();
 			var each = type;
-			while (each is not null && !done.Contains(each.Name))
+			while (each is not null && !done.Contains(each.Id))
 			{
-				path.Add(each.Name);
-				done.Add(each.Name);
+				path.Add(each.Id);
+				done.Add(each.Id);
 				var above = BaseOf(each);
-				var next = above is null ? null : _schema.Find(_schema.Types, above);
-				if (next is not null && path.Contains(next.Name))
+				var next = above is null ? null : _schema.Types.Find(above);
+				if (next is not null && path.Contains(next.Id))
 				{
 					above!.IsOutside = true;
 					above.IsMissing = true;

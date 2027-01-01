@@ -37,6 +37,7 @@ internal static class FileKeywords
 		(".proto", AddedTypes.Protobuf),
 		(".sql", AddedTypes.Sql),
 		(".xsd", AddedTypes.Xsd),
+		(".wsdl", AddedTypes.Wsdl),
 	];
 
 	/// <summary>

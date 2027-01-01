@@ -108,6 +108,7 @@ public partial class CancellationTests
 		AddGraphQL(sources);
 		AddProtobuf(sources);
 		AddXsd(sources);
+		AddWsdl(sources);
 		AddSql(sources);
 		AddData(sources);
 		AddFigure(sources);
@@ -123,6 +124,8 @@ public partial class CancellationTests
 	static partial void AddGraphQL(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddXsd(List<(IDiagramModule Module, string Source)> sources);
+
+	static partial void AddWsdl(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddProtobuf(List<(IDiagramModule Module, string Source)> sources);
 
