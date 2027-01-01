@@ -3,10 +3,11 @@
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
 Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
 written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` is the one word that
-changes a drawing. No type has an enhanced layout yet. A gantt chart takes all of its words, and every other type the
-words of the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type
-and when to write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks
-it.
+changes a drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own
+statements and not yet its comments, and which no look turns on yet. A gantt chart takes all of its words, and every other
+type the words of the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when to write a
+Mermaid type and when to write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132
+tracks it.
 
 ## Summary
 
@@ -482,7 +483,7 @@ From top to bottom:
 2. **The subtitle**, under it. It wraps to the picture's width.
 3. **The legend**, in a row that wraps. It has an entry for each sign the picture uses and no other: a role, a kind, a
    named mark, a wait, a progress, a plan. An entry is drawn as the picture draws the thing, so a wait's entry is a
-   hatched box and a failure's is a line. STM has words for the signs it knows, such as "Planned". The author's words
+   hatched box and a failure's is a line. STM has words for the signs it knows, such as "Planned" or "Critical". The author's words
    take their place where the source gives them.
 4. **The picture.**
 5. **The numbered marks' texts and the notes of the whole picture**, in one to three columns. A type may give the notes
@@ -596,6 +597,32 @@ hold.
 - **The legend is drawn when the picture uses a sign.** A chart of one series has none.
 - **A better layout can still read worse for one source.** A type is not turned on while a case of its corpus does,
   unless the step that turns it on lists the case with its reason.
+
+### The gantt chart's layout
+
+`GanttEnhancedLayoutStep` and `GanttEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Gantt` draw it from the same
+`GanttDb` as mermaid.js's drawing, so the dates, the excluded days and what is refused are the same. No look has `gantt` in
+its `EnhancedTypes` yet, so a host that wants it now gives a look of its own with `EnhancedTypes = ["gantt"]`.
+
+- **The names stand in a column at the left.** A name longer than 220, or than a quarter of a wider page, wraps. One long
+  word widens the column to 300 before it is broken.
+- **`GanttClock` is the axis**, and it knows nothing of tasks. Its ticks are the finest whose labels have room, and no finer
+  than the chart's own times. The months stand over the days, the days over the hours and the years over the months. A
+  part of a date that the `dateFormat` does not give is not written. The clock is repeated under the rows when they are
+  taller than 620.
+- **`tickInterval` and `axisFormat` are kept** while they say something. Labels that do not fit are left out at even steps.
+  An `axisFormat` that gives one label to the whole chart, such as `%Y` over a week, gives way to the clock's own labels.
+- **A milestone is a diamond with its date**, and a critical task has an exclamation mark before its name.
+- **Today and each `vert` task are a line with a text over the rows.** Texts that would touch stand in lanes. A `vert` with the
+  time and the text of another is drawn once. Today's line has its date, and is drawn only inside the chart's time.
+- **A line with an arrow runs from the end of a task to each task whose start names it with `after`.** `until` draws none.
+- **Excluded days are a quiet band** in a chart of 200 days or less. In a longer one a weekend is too narrow to see.
+- **In compact mode** a name stands in its bar, or beside it when it does not fit, and a row takes a task only where its bar
+  and its name are free.
+
+The chart reads `useWidth`, `useMaxWidth`, `axisFormat`, `tickInterval`, `topAxis` and `displayMode` of the `gantt` config.
+`topAxis` repeats the clock under the rows, because the clock is always at the top. The sizes and the paddings are the
+layout's own, so the other keys, such as `barHeight` and `leftPadding`, change nothing.
 
 ## What was dropped, renamed and merged
 

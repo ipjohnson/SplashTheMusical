@@ -73,6 +73,7 @@ internal static class ToneDrawing
 			ToneSign.Question => "M-2.4,-2C-2.4,-5.2,2.6,-5.2,2.6,-2.1C2.6,-0.2,0,-0.2,0,1.6M0,4.3L0,4.4",
 			ToneSign.Tick => "M-3.5,0.2L-1,2.8L3.8,-2.6",
 			ToneSign.Bar => "M-3.8,0L3.8,0",
+			ToneSign.Important => "M0,-4.2L0,0.8M0,4.1L0,4.2",
 			_ => "M-3,-3L3,3M3,-3L-3,3",
 		});
 		svg.WriteAttribute(SvgName.Transform, $"scale({scale})");

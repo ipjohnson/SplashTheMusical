@@ -26,6 +26,8 @@ internal static class GanttLayoutStep
 	/// <summary>The width of the oracle page's body: puppeteer's 800 pixel viewport less the body's 8 pixel margins.</summary>
 	public const double PageWidth = 784;
 
+	internal const string TodayStyleClass = "stm-style-0";
+
 	private const int MaxTickCount = 10000;
 
 	public static GanttLayout Run(GanttDocument document, DiagramRenderContext context)
@@ -49,6 +51,65 @@ internal static class GanttLayoutStep
 
 	/// <summary>The wall-clock time of <paramref name="now"/> in its offset, which <see cref="JsDate"/> reads as local time.</summary>
 	internal static double LocalTime(DateTimeOffset now) => now.ToUnixTimeMilliseconds() + now.Offset.TotalMilliseconds;
+
+	/// <summary>
+	/// The interval of <c>/^([1-9]\d*)(millisecond|second|minute|hour|day|week|month)$/</c>, or <c>null</c> for d3's
+	/// automatic ticks when the text does not match or the interval would give more than 10,000 ticks.
+	/// <paramref name="unit"/> is the text's unit.
+	/// </summary>
+	internal static GanttTimeInterval? TickInterval(string? text, double min, double max, DayOfWeek? weekday, out string unit)
+	{
+		unit = "";
+		if (text is null || text.Length == 0 || text[0] is < '1' or > '9')
+		{
+			return null;
+		}
+
+		var digits = 1;
+		while (digits < text.Length && char.IsAsciiDigit(text[digits]))
+		{
+			digits++;
+		}
+
+		unit = text[digits..];
+		double? unitMs = unit switch
+		{
+			"millisecond" => 1,
+			"second" => 1000,
+			"minute" => 60_000,
+			"hour" => 3_600_000,
+			"day" => JsDate.MsPerDay,
+			"week" => JsDate.MsPerDay * 7,
+			"month" => JsDate.MsPerDay * 365 / 12,
+			_ => null,
+		};
+		if (unitMs is not { } ms)
+		{
+			return null;
+		}
+
+		var every = double.Parse(text.AsSpan(0, digits), NumberStyles.None, CultureInfo.InvariantCulture);
+		var estimated = min > max || double.IsNaN(min) || double.IsNaN(max) ? double.PositiveInfinity : Math.Ceiling((max - min) / (every * ms));
+		if (estimated > MaxTickCount)
+		{
+			return null;
+		}
+
+		return unit switch
+		{
+			"millisecond" => GanttTimeInterval.Millisecond.Every(every),
+			"second" => GanttTimeInterval.SecondInterval.Every(every),
+			"minute" => GanttTimeInterval.MinuteInterval.Every(every),
+			"hour" => GanttTimeInterval.HourInterval.Every(every),
+			"day" => GanttTimeInterval.DayInterval.Every(every),
+			"week" => GanttTimeInterval.WeekStartingOn((int)(weekday ?? DayOfWeek.Sunday)).Every(every),
+			_ => GanttTimeInterval.MonthInterval.Every(every),
+		};
+	}
+
+	/// <summary>The rule of the style a <c>todayMarker</c> statement gives, on a line with the class <see cref="TodayStyleClass"/>.</summary>
+	internal static CssStyleRule TodayRule(string marker) =>
+		new([CssSelector.Parse("line." + TodayStyleClass)], Flowchart.FlowchartStyles.Declarations(marker.Replace(',', ';'), important: false, colorAsFill: false));
 
 	private sealed class Step
 	{
@@ -415,66 +476,11 @@ internal static class GanttLayoutStep
 				: _conf.AxisFormat ?? "%Y-%m-%d";
 			var tickSize = -_height + _topPadding + _gridLineStartPadding;
 			var intervalText = _document.TickInterval is { Length: > 0 } tick ? tick : _conf.TickInterval;
-			var interval = TickInterval(intervalText);
+			var interval = TickInterval(intervalText, _scale.DomainStart, _scale.DomainEnd, _document.Weekday, out _);
 			var ticks = _scale.Ticks(interval);
 			var bottom = Axis(top: false, _leftPadding, _height - 50, tickSize, ticks, axisFormat);
 			var top = (_conf.TopAxis ?? false) ? Axis(top: true, _leftPadding, _topPadding, tickSize, ticks, axisFormat) : null;
 			return (bottom, top);
-		}
-
-		/// <summary>
-		/// The interval of <c>/^([1-9]\d*)(millisecond|second|minute|hour|day|week|month)$/</c>, or <c>null</c> for d3's
-		/// automatic ticks when the text does not match or the interval would give more than 10,000 ticks.
-		/// </summary>
-		private GanttTimeInterval? TickInterval(string? text)
-		{
-			if (text is null || text.Length == 0 || text[0] is < '1' or > '9')
-			{
-				return null;
-			}
-
-			var digits = 1;
-			while (digits < text.Length && char.IsAsciiDigit(text[digits]))
-			{
-				digits++;
-			}
-
-			var unit = text[digits..];
-			double? unitMs = unit switch
-			{
-				"millisecond" => 1,
-				"second" => 1000,
-				"minute" => 60_000,
-				"hour" => 3_600_000,
-				"day" => JsDate.MsPerDay,
-				"week" => JsDate.MsPerDay * 7,
-				"month" => JsDate.MsPerDay * 365 / 12,
-				_ => null,
-			};
-			if (unitMs is not { } ms)
-			{
-				return null;
-			}
-
-			var every = double.Parse(text.AsSpan(0, digits), NumberStyles.None, CultureInfo.InvariantCulture);
-			var min = _scale.DomainStart;
-			var max = _scale.DomainEnd;
-			var estimated = min > max || double.IsNaN(min) || double.IsNaN(max) ? double.PositiveInfinity : Math.Ceiling((max - min) / (every * ms));
-			if (estimated > MaxTickCount)
-			{
-				return null;
-			}
-
-			return unit switch
-			{
-				"millisecond" => GanttTimeInterval.Millisecond.Every(every),
-				"second" => GanttTimeInterval.SecondInterval.Every(every),
-				"minute" => GanttTimeInterval.MinuteInterval.Every(every),
-				"hour" => GanttTimeInterval.HourInterval.Every(every),
-				"day" => GanttTimeInterval.DayInterval.Every(every),
-				"week" => GanttTimeInterval.WeekStartingOn((int)(_document.Weekday ?? DayOfWeek.Sunday)).Every(every),
-				_ => GanttTimeInterval.MonthInterval.Every(every),
-			};
 		}
 
 		/// <summary>
@@ -775,9 +781,8 @@ internal static class GanttLayoutStep
 			string? styleClass = null;
 			if (marker.Length > 0)
 			{
-				styleClass = "stm-style-0";
-				var declarations = Flowchart.FlowchartStyles.Declarations(marker.Replace(',', ';'), important: false, colorAsFill: false);
-				rules.Add(new CssStyleRule([CssSelector.Parse("line." + styleClass)], declarations));
+				styleClass = TodayStyleClass;
+				rules.Add(TodayRule(marker));
 			}
 
 			var x = _scale[_now] + _leftPadding;
