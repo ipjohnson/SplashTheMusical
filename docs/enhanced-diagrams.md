@@ -6,9 +6,9 @@ written back, and [the default look with its way back](#the-default-and-the-way-
 drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
 comments and its animations, and which every look but `mermaid` draws.
 [The sequence diagram](#the-sequence-diagrams-layout) has one too, which no look turns on yet.
-A gantt chart takes all of its words, and every other type the words of the whole diagram, as
-[What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type and when to write a
-[figure](figure.md), and it gives the words the two share.
+A gantt chart and an XY chart take all of their words, and every other type the words of the whole diagram, as
+[What is read now](#what-is-read-now) says. An XY chart's are not drawn yet. This document also says when to write a
+Mermaid type and when to write a [figure](figure.md), and it gives the words the two share.
 ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
@@ -213,14 +213,14 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. That is the
-gantt chart now. The sequence diagram, the ER diagram, the XY chart, the user journey and the git graph take it once
+gantt chart and the XY chart now. The sequence diagram, the ER diagram, the user journey and the git graph take it once
 their parsers read annotations. In every other type such a note gets a warning, and a write leaves it out, as
 [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-A type reads the annotations above its statements once its parser does, which is the gantt chart's so far. For every
-other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
+A type reads the annotations above its statements once its parser does, which is the gantt chart's and the XY chart's so
+far. For every other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
 |---|---|---|
@@ -378,7 +378,7 @@ by its name, so it needs no words. The words are the same as a figure's `mark` l
 |---|---|---|---|
 | `@target` | The whole chart | A number of the value axis, a colon and a text | The value to reach or to stay under |
 | `@event` | The whole chart | A category or a number of the other axis, a colon and a text | Something happened here |
-| `@callout` | The `line` or `bar` under it | `max`, `min`, `first`, `last` or a category, with a colon and a text or without | This value matters. It is drawn with its number, and with the text when there is one |
+| `@callout` | The `line` or `bar` under it | `max`, `min`, `first`, `last`, or a category or a number of the other axis, with a colon and a text or without | This value matters. It is drawn with its number, and with the text when there is one |
 
 ```mermaid
 %% @subtitle The fraud check slowed the checkout, and a queue brought it back under its target.
@@ -395,6 +395,17 @@ xychart-beta
 ```
 
 Each may be given several times. A category that holds a comma or a colon is quoted, as in the chart itself.
+
+- **The value axis is the `y-axis`, and the other one the `x-axis`**, in a horizontal chart too.
+- **A number is written as in the chart**, without an exponent or a unit. A target may lie outside the axis's range.
+- **A category has the chart's own text.** mermaid.js reads `[Week 1, Week 2]` as `Week1` and `Week2`, and a comment may
+  name either form. A category named `max`, `min`, `first` or `last` is quoted in a `@callout`.
+- **An x axis that the source does not give counts the values** from 1, so `%% @event 4: The sale starts` stands at the
+  fourth value.
+- **On an x axis with a range**, an event may stand at any number of it. A callout names the place of a value: the values
+  stand at even steps from the start of the range to its end.
+- **A place that the axis does not have is a warning**, and so is a callout where its line or bar has no value. The axis is
+  the one the chart ends up with, so the comments may stand above it.
 
 ### User journey
 

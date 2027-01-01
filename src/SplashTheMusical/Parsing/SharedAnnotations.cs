@@ -49,7 +49,6 @@ internal static class SharedAnnotations
 		"sequence" => Of("A sequence diagram", Own("about", Statement), Own("phase", Statement), Own("took", Statement), Own("wait", Statement), Own("fail", Statement), Own("retry", Statement), Own("ok", Statement)),
 		"zenuml" => Of("A ZenUML diagram"),
 		"pie" => Of("A pie chart"),
-		"xychart" => Of("An XY chart", Own("target", Whole), Own("event", Whole), Own("callout", Statement)),
 		"quadrantChart" => Of("A quadrant chart"),
 		"treemap" => Of("A treemap", Own("view", Whole)),
 		"sankey" => Of("A Sankey diagram"),

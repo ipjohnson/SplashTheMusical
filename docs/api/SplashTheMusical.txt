@@ -3629,6 +3629,7 @@ public readonly record struct XyChartRange : IEquatable<XyChartRange>
   public double Max { get; init; }
   public double Min { get; init; }
 public abstract class XyChartStatement
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 
 namespace SplashTheMusical.Diagrams.ZenUml
 public sealed class ZenUmlAlt : ZenUmlStatement

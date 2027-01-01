@@ -25,6 +25,7 @@ public class XyChartGeneratorTests
 			"beta True", "beta False", "orientation none", "orientation Vertical", "orientation Horizontal", "title", "accTitle",
 			"accDescr line", "accDescr lines", "X categories", "X range", "X title only", "Y range", "Y title only", "untitled axis",
 			"plot Line", "plot Bar", "titled plot", "untitled plot", "point label", "axis after plot", "multi-line text",
+			"@target", "@event category", "@event number", "@callout max", "@callout category", "@callout number", "note on an axis", "no annotation",
 		];
 		expected.Except(seen).Should().BeEmpty();
 	}
@@ -49,12 +50,28 @@ public class XyChartGeneratorTests
 			_ = seen.Add(description.Contains('\n', StringComparison.Ordinal) ? "accDescr lines" : "accDescr line");
 		}
 
+		if (document.DiagramAnnotations.Count == 0 && document.Statements.TrueForAll(s => s.Annotations.Count == 0))
+		{
+			_ = seen.Add("no annotation");
+		}
+
+		foreach (var annotation in document.DiagramAnnotations.Concat(document.Statements.SelectMany(s => s.Annotations)))
+		{
+			var place = annotation.Value!.StartsWith('"') ? "category" : annotation.Value.StartsWith("max", StringComparison.Ordinal) ? "max" : "number";
+			_ = seen.Add(annotation.Word == "target" ? "@target" : $"@{annotation.Word} {place}");
+		}
+
 		var plotted = false;
 		foreach (var statement in document.Statements)
 		{
 			switch (statement)
 			{
 				case XyChartAxis axis:
+					if (axis.Annotations.Count > 0)
+					{
+						_ = seen.Add("note on an axis");
+					}
+
 					_ = seen.Add(axis.Categories is not null ? $"{axis.Axis} categories" : axis.Range is not null ? $"{axis.Axis} range" : $"{axis.Axis} title only");
 					if (axis.Title is null)
 					{

@@ -41,6 +41,11 @@ public enum XyChartOrientation
 public abstract class XyChartStatement
 {
 	private protected XyChartStatement() { }
+
+	/// <summary>
+	/// The annotations above the statement, such as <c>%% @callout max</c>, in source order. A write puts them above it again.
+	/// </summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; set; } = [];
 }
 
 /// <summary>The axis of an <see cref="XyChartAxis"/> statement.</summary>

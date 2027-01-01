@@ -133,6 +133,10 @@ internal ref struct AnnotationReader
 		}
 	}
 
+	/// <summary>Adds the warning <paramref name="message"/> about the value of <paramref name="annotation"/>, which nothing draws then.</summary>
+	public static void RefuseValue(DiagramParseContext context, MermaidAnnotation annotation, string message) =>
+		Refuse(context, annotation, message, annotation.ValueColumn, annotation.Value?.Length ?? 0);
+
 	/// <summary>Adds a warning about the word of <paramref name="annotation"/>, which nothing draws then.</summary>
 	public static void RefuseWord(DiagramParseContext context, MermaidAnnotation annotation, string message) =>
 		Refuse(context, annotation, message, annotation.Column, annotation.Word.Length + 1);
