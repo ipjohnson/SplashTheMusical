@@ -15,7 +15,10 @@ internal static class AnimationFollowers
 	/// A leader moved <c>d</c> out moves its follower <see cref="Nudge"/> times <c>d</c> over
 	/// <see cref="AnimationReader.HighlightPull"/>, at most <see cref="Nudge"/>, along <paramref name="toward"/>.
 	/// </summary>
-	/// <param name="toward">The unit direction from the followers towards the chart, such as left for a legend on its right.</param>
+	/// <param name="toward">
+	/// The unit direction from the followers towards the chart, such as left for a legend on its right, or 0 for followers
+	/// that stand still.
+	/// </param>
 	public static DiagramAnimation Lower(DiagramAnimation animation, IReadOnlyList<ScopeFollower> followers, (double X, double Y) toward)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
@@ -30,7 +33,7 @@ internal static class AnimationFollowers
 		foreach (var track in animation.Tracks)
 		{
 			tracks.Add(track);
-			if (track.Property is not (AnimationProperty.Opacity or AnimationProperty.Translate))
+			if (track.Property is not (AnimationProperty.Opacity or AnimationProperty.Translate) || (track.Property == AnimationProperty.Translate && toward.X == 0 && toward.Y == 0))
 			{
 				continue;
 			}

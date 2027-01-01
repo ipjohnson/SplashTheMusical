@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ddcc54c55257af3c
+box	section	Build	10	104	24.469	12
+box	section	Design	10	56	34.25	12.283
+box	section	Open	10	152	26.922	12.283
+box	task	Build / Approval	610	122	99	20
+box	task	Build / Card payments	300	98	310	20
+box	task	Build / Orders	174	74	126	20
+box	task	Design / Pages and texts	75	50	141	20
+box	task	Open / Shop is open	697.686	144.686	22.627	22.627
+box	task-text	Build / Approval	637.789	125.5	43.422	12.283
+box	task-text	Build / Card payments	417.703	101.5	74.594	12.283
+box	task-text	Build / Orders	220.188	77.5	33.625	12
+box	task-text	Design / Pages and texts	106.055	53.5	78.891	12.283
+box	task-text	Open / Shop is open	629.781	149.5	64.219	12.283
+box	title	The shop opens online	300.93	9	182.141	20
+canvas	0	0	784	220
+font	Liberation Sans	300

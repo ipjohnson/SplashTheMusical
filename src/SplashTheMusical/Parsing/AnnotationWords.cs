@@ -92,6 +92,22 @@ internal sealed class AnnotationWords
 		];
 	}
 
+	private AnnotationWords(string subject, AnnotationWord[] words)
+	{
+		_subject = subject;
+		_places = ["the keyword line", "a setting of the diagram"];
+		_words = words;
+		IgnoresOthers = true;
+	}
+
+	/// <summary>The words of a figure, which has lines of its own for what the other words say.</summary>
+	public static AnnotationWords LookAlone { get; } = BuildLookAlone();
+
+	private static AnnotationWords BuildLookAlone() => new("A figure", [new AnnotationWord("look", AnnotationValue.Some, "the name of a look", 1 << Diagram)]);
+
+	/// <summary>Whether a comment with another word is a plain comment, which gets no warning.</summary>
+	public bool IgnoresOthers { get; }
+
 	public AnnotationWord? Find(ReadOnlySpan<char> name)
 	{
 		foreach (var word in _words)

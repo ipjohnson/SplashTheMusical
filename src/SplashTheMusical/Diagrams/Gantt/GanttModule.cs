@@ -9,6 +9,7 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// The gantt chart of <c>packages/mermaid/src/diagrams/gantt</c>: the detector <c>/^\s*gantt/</c> of
 /// <c>ganttDetector.ts</c>, the parser of <see cref="GanttParser"/>, the writer of <see cref="GanttWriter"/> and the
 /// dates of <see cref="GanttDb"/>, the layout of <see cref="GanttLayoutStep"/> and the renderer of <see cref="GanttRenderer"/>.
+/// In a look that enhances the type, <see cref="GanttEnhancedLayoutStep"/> and <see cref="GanttEnhancedRenderer"/> draw it.
 /// </summary>
 public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 {
@@ -25,14 +26,19 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 
 	/// <remarks>A task has its bar's fill and border, as its classes give them in the theme. A section has neither.</remarks>
 	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
-		Bar((GanttLayout)layout, element) is { } bar
-			? new(GanttAnimation.Fill(bar.Task, context.Config), GanttAnimation.Stroke(bar.Task, context.Config), null)
+		((GanttLayout)layout).Enhanced is { } enhanced ? GanttAnimation.Target(enhanced, element)
+			: Bar((GanttLayout)layout, element) is { } bar ? new(GanttAnimation.Fill(bar.Task, context.Config), GanttAnimation.Stroke(bar.Task, context.Config), null)
 			: default;
 
-	/// <remarks>A task is its bar, and a section its title.</remarks>
+	/// <remarks>A task is its bar, with its texts in the enhanced layout, and a section its title.</remarks>
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element)
 	{
 		var gantt = (GanttLayout)layout;
+		if (gantt.Enhanced is { } enhanced)
+		{
+			return GanttAnimation.Place(enhanced, element);
+		}
+
 		if (Bar(gantt, element) is { } bar)
 		{
 			var box = new ShapeBounds(bar.X, bar.Y, bar.X + bar.Width, bar.Y + bar.Height);
@@ -51,6 +57,11 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 	internal override SweepGeometry Sweep(DiagramLayout layout, DiagramRenderContext context)
 	{
 		var gantt = (GanttLayout)layout;
+		if (gantt.Enhanced is { } enhanced)
+		{
+			return GanttAnimation.Sweep(enhanced);
+		}
+
 		var bars = new Dictionary<string, SweepBar>(StringComparer.Ordinal);
 		foreach (var bar in gantt.Drawing.Bars)
 		{
@@ -66,6 +77,9 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 			? new SweepGeometry(_ => 0, 0, 0, bars)
 			: new SweepGeometry(time.X, time.Top, time.Bottom, bars);
 	}
+
+	/// <remarks>The texts of the enhanced layout fade with their task and move nowhere. mermaid.js's layout has no followers.</remarks>
+	internal override (double X, double Y)? FollowerNudge(DiagramLayout layout) => ((GanttLayout)layout).Enhanced is null ? null : (0, 0);
 
 	private static GanttBar? Bar(GanttLayout layout, AnimationElement element)
 	{
@@ -104,7 +118,7 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 	public override void Write(GanttDocument document, StringBuilder output) => GanttWriter.Write(document, output);
 
 	/// <summary>
-	/// Lays the chart out as <see cref="GanttLayoutStep"/> does, with its dates resolved against
+	/// Lays the chart out as <see cref="GanttLayoutStep"/> or <see cref="GanttEnhancedLayoutStep"/> does, with its dates resolved against
 	/// <see cref="DiagramRenderContext.Now"/>. It refuses a chart whose dates the db cannot resolve, which
 	/// <c>ganttRenderer.js</c>'s call of <c>getTasks</c> throws on: a start that is no date, a one-item task with no task
 	/// before it, data of more than three items, and an end that the excludes move on for more than 10,000 days.
@@ -113,12 +127,19 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return GanttLayoutStep.Run(document, context);
+		return context.Look.Enhances(DiagramType) ? GanttEnhancedLayoutStep.Run(document, context) : GanttLayoutStep.Run(document, context);
 	}
 
 	public override void Render(GanttDocument document, GanttLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
+		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(context);
+		if (layout.Enhanced is { } enhanced)
+		{
+			GanttEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, new GanttPlayers(context.Animation, context.States, context.Messages, context.Scaled));
+			return;
+		}
+
 		GanttRenderer.Render(layout, svg, context.Animation, context.States, context.Messages);
 	}
 }

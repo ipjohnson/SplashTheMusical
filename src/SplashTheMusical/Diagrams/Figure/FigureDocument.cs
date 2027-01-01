@@ -1,0 +1,263 @@
+using SplashTheMusical.Looks;
+
+namespace SplashTheMusical.Diagrams.Figure;
+
+/// <summary>
+/// A parsed figure, STM's own type that <c>docs/figure.md</c> designs: the frame's words, the roles, kinds and marks, and
+/// a main path with the row above it and the blocks at its sides. Each text is as the source wrote it.
+/// </summary>
+/// <remarks>A <c>Line</c> and a <c>Column</c> are where the source wrote the part, from 1, and 0 for a part no parse made.</remarks>
+internal sealed class FigureDocument : MermaidDocument
+{
+	public const string Type = "figure";
+
+	public override string DiagramType => Type;
+
+	/// <summary>
+	/// Whether the text starts with the keyword <c>figure</c> and then a space or its end. A colon after it is taken too,
+	/// so that the reader says how the line is written.
+	/// </summary>
+	public static bool StartsWithType(ReadOnlySpan<char> text) =>
+		text.StartsWith(Type, StringComparison.Ordinal)
+		&& (text.Length == Type.Length || text[Type.Length] == ':' || char.IsWhiteSpace(text[Type.Length]));
+
+	/// <summary>The title on the keyword line, or <c>null</c>. <see cref="MermaidDocument.Title"/> is the front matter's.</summary>
+	public string? FigureTitle { get; set; }
+
+	/// <summary>The title a drawing shows: the keyword line's, or else the front matter's.</summary>
+	public string? ShownTitle => FigureTitle ?? Title;
+
+	public string? Subtitle { get; set; }
+
+	/// <summary>What the figure was made from, one for each <c>source:</c>.</summary>
+	public List<string> Sources { get; init; } = [];
+
+	/// <summary>What the figure does not show, one for each <c>leftout:</c>.</summary>
+	public List<string> LeftOut { get; init; } = [];
+
+	public FigureDirection Direction { get; set; }
+
+	/// <summary>The <c>role</c> lines. <c>end</c> and <c>wait</c> are roles without one.</summary>
+	public List<FigureDefinition> Roles { get; init; } = [];
+
+	/// <summary>The <c>kind</c> lines. <c>flow</c>, <c>fail</c> and <c>act</c> are kinds without one.</summary>
+	public List<FigureDefinition> Kinds { get; init; } = [];
+
+	/// <summary>The <c>mark</c> lines. A mark has no tone.</summary>
+	public List<FigureDefinition> Marks { get; init; } = [];
+
+	/// <summary>The words of <c>point:</c>, which the legend gives the diamond of a point.</summary>
+	public FigureDefinition? PointWords { get; set; }
+
+	public FigureRow? Row { get; set; }
+
+	/// <summary>The main path. A parse always gives one.</summary>
+	public FigurePath? Path { get; set; }
+
+	public FigureSide? Left { get; set; }
+
+	public FigureSide? Right { get; set; }
+
+	/// <summary>The rows of <c>notes:</c>.</summary>
+	public List<FigureText> Notes { get; init; } = [];
+}
+
+/// <summary>The way a path runs.</summary>
+internal enum FigureDirection
+{
+	Down,
+	Right,
+}
+
+/// <summary>A role, a kind or a mark the source defines, or the words of <c>point:</c>.</summary>
+internal sealed class FigureDefinition(string name, DiagramTone? tone = null, string? words = null, int line = 0, int column = 0)
+{
+	public string Name { get; } = name;
+
+	/// <summary>The tone the line gives, or <c>null</c>. A role or a kind without one is one STM knows, and keeps its tone.</summary>
+	public DiagramTone? Tone { get; } = tone;
+
+	/// <summary>What the legend says of it, or <c>null</c> for its name alone.</summary>
+	public string? Words { get; } = words;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A note, or a row under a block's sentence.</summary>
+/// <param name="heading">What stands before the first colon, or <c>null</c> without one.</param>
+internal sealed class FigureText(string? heading, string text, int line = 0, int column = 0)
+{
+	public string? Heading { get; } = heading;
+
+	public string Text { get; } = text;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A name of a block.</summary>
+/// <param name="code">Whether the source wrote it in backticks, for the monospaced face. An edge names it with or without them.</param>
+internal sealed class FigureName(string text, bool code = false)
+{
+	public string Text { get; } = text;
+
+	public bool Code { get; } = code;
+}
+
+/// <summary>A block: one state, step or part, or two that a reader need not tell apart.</summary>
+internal sealed class FigureBlock
+{
+	/// <summary>Its name, or the names that <c> + </c> joins. Each stands once in a figure.</summary>
+	public List<FigureName> Names { get; init; } = [];
+
+	/// <summary>The role that gives it its tone, other than <c>end</c> and <c>wait</c>, or <c>null</c>.</summary>
+	public string? Role { get; set; }
+
+	/// <summary>Whether it has the role <c>end</c>, which may stand beside <see cref="Role"/>.</summary>
+	public bool End { get; set; }
+
+	/// <summary>Whether it has the role <c>wait</c>, which may stand beside <see cref="Role"/>.</summary>
+	public bool Wait { get; set; }
+
+	public List<string> Marks { get; init; } = [];
+
+	public string? Sentence { get; set; }
+
+	/// <summary>The rows under the sentence, without its notes.</summary>
+	public List<FigureText> Rows { get; init; } = [];
+
+	public List<string> Notes { get; init; } = [];
+
+	public int Line { get; init; }
+
+	public int Column { get; init; }
+
+	/// <summary>The names as a message shows them, such as <c>packed + labelled</c>.</summary>
+	internal string Display => string.Join(" + ", Names.ConvertAll(static name => name.Text));
+}
+
+/// <summary>The short sequence above the path, whose blocks are joined in their order.</summary>
+internal sealed class FigureRow
+{
+	public string? Heading { get; set; }
+
+	public List<FigureBlock> Blocks { get; init; } = [];
+
+	/// <summary>The <c>note:</c> lines beside the row.</summary>
+	public List<string> Notes { get; init; } = [];
+}
+
+/// <summary>The main path, in the order it runs.</summary>
+internal sealed class FigurePath
+{
+	public string? Heading { get; set; }
+
+	public List<FigureBlock> Blocks { get; init; } = [];
+
+	/// <summary>The hop from each block to the next, so one fewer than <see cref="Blocks"/>. A hop with no line has no event and no point.</summary>
+	public List<FigureHop> Hops { get; init; } = [];
+}
+
+/// <summary>The way from a block of the path to the next one.</summary>
+internal sealed class FigureHop(string? happening = null, string? point = null, int line = 0, int column = 0)
+{
+	/// <summary>What makes it go on, or <c>null</c>.</summary>
+	public string? Event { get; } = happening;
+
+	/// <summary>The name of the point on it, which an edge names in round brackets, or <c>null</c>.</summary>
+	public string? Point { get; } = point;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>The blocks at one side of the path, and the edges drawn there.</summary>
+internal sealed class FigureSide
+{
+	public string? Heading { get; set; }
+
+	public List<FigureBlock> Blocks { get; init; } = [];
+
+	public List<FigureEdge> Edges { get; init; } = [];
+}
+
+/// <summary>What one end of an edge names.</summary>
+internal enum FigureEndKind
+{
+	Block,
+	Point,
+
+	/// <summary><c>any</c>: every state that has not ended.</summary>
+	Any,
+}
+
+/// <summary>One end of an edge.</summary>
+/// <param name="names">
+/// The names as the edge gives them: one or more of one block's, or the point's. None for <see cref="FigureEndKind.Any"/>.
+/// </param>
+internal sealed class FigureEnd(FigureEndKind kind, List<string> names, int line = 0, int column = 0)
+{
+	public FigureEndKind Kind { get; } = kind;
+
+	public List<string> Names { get; } = names;
+
+	public int Line { get; } = line;
+
+	public int Column { get; } = column;
+}
+
+/// <summary>A line of a side that says an edge: a <see cref="FigureChain"/> or a <see cref="FigureJoin"/>.</summary>
+internal abstract class FigureEdge
+{
+	/// <summary>The kind as written, or <c>null</c> for an edge without one, which is a <c>flow</c>.</summary>
+	public string? Kind { get; init; }
+
+	/// <summary>The text on the line, or <c>null</c>.</summary>
+	public string? Text { get; init; }
+
+	public int Line { get; init; }
+
+	public int Column { get; init; }
+}
+
+/// <summary>
+/// An edge with its ends on one line, such as <c>a, b -> c: text</c>. Each stop after the first is reached from the one
+/// before it, so <c>a -> b -> c</c> is two edges with one text.
+/// </summary>
+internal sealed class FigureChain : FigureEdge
+{
+	public List<FigureStop> Stops { get; init; } = [];
+}
+
+/// <summary>One stop of a <see cref="FigureChain"/>: the ends that commas join there.</summary>
+/// <param name="both">Whether the line into this stop has an arrow at each end, as <c>&lt;-></c> gives it.</param>
+internal sealed class FigureStop(List<FigureEnd> ends, bool both = false)
+{
+	public List<FigureEnd> Ends { get; } = ends;
+
+	public bool Both { get; } = both;
+}
+
+/// <summary>Several edges in one line, each with a text of its own, and the edges that leave the line for another target.</summary>
+internal sealed class FigureJoin : FigureEdge
+{
+	public FigureEnd? Target { get; init; }
+
+	/// <summary>The sources, in the order of their rows.</summary>
+	public List<FigureBranch> Members { get; init; } = [];
+
+	/// <summary>The rows that start with <c>-></c>, each with its target.</summary>
+	public List<FigureBranch> Leaving { get; init; } = [];
+}
+
+/// <summary>A row of a <see cref="FigureJoin"/>.</summary>
+internal sealed class FigureBranch(FigureEnd end, string? text)
+{
+	public FigureEnd End { get; } = end;
+
+	public string? Text { get; } = text;
+}

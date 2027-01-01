@@ -1,0 +1,60 @@
+{
+  "type": "record",
+  "name": "Order",
+  "namespace": "shop.orders",
+  "doc": "An order of the shop",
+  "aliases": ["Purchase"],
+  "fields": [
+    { "name": "id", "type": { "type": "string", "logicalType": "uuid" }, "doc": "The number on the receipt" },
+    { "name": "placedAt", "type": { "type": "long", "logicalType": "timestamp-millis" }, "order": "descending" },
+    {
+      "name": "customer",
+      "type": {
+        "type": "record",
+        "name": "Customer",
+        "namespace": "shop.people",
+        "fields": [
+          { "name": "name", "type": "string" },
+          { "name": "email", "type": ["null", "string"], "default": null, "doc": "Where the receipt goes", "aliases": ["mail"] }
+        ]
+      }
+    },
+    {
+      "name": "lines",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "Line",
+          "doc": "One product of an order",
+          "fields": [
+            { "name": "product", "type": "string" },
+            { "name": "quantity", "type": "int", "default": 1 },
+            { "name": "price", "type": { "type": "bytes", "logicalType": "decimal", "precision": 10, "scale": 2 } },
+            { "name": "order", "type": ["null", "Order"], "default": null }
+          ]
+        }
+      }
+    },
+    {
+      "name": "status",
+      "type": { "type": "enum", "name": "Status", "doc": "How far an order is", "symbols": ["OPEN", "PAID", "SENT", "CLOSED"], "default": "OPEN" },
+      "default": "OPEN"
+    },
+    {
+      "name": "payment",
+      "type": [
+        "null",
+        "string",
+        { "type": "record", "name": "Card", "doc": "A card, by its last digits", "fields": [{ "name": "digits", "type": "string" }] },
+        { "type": "fixed", "name": "Voucher", "size": 16 }
+      ],
+      "default": null,
+      "doc": "A note, a card or a voucher"
+    },
+    { "name": "labels", "type": { "type": "map", "values": "string" }, "default": {}, "order": "ignore" },
+    { "name": "previous", "type": ["null", "Status"], "default": null, "aliases": ["before", "old"] },
+    { "name": "checksum", "type": { "type": "fixed", "name": "Checksum", "size": 32 } },
+    { "name": "giftTo", "type": ["null", "shop.people.Customer"], "default": null }
+  ]
+}

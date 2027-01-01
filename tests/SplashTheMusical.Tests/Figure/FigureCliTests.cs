@@ -1,0 +1,110 @@
+using System.Text.Json.Nodes;
+using SplashTheMusical.Conformance;
+using SplashTheMusical.Diagrams.Figure;
+using SplashTheMusical.Tests.Cli;
+
+namespace SplashTheMusical.Tests.Figure;
+
+/// <summary><c>stm figure</c> prints the language on one page and the problems of a file, and the other commands read a <c>.figure</c> file.</summary>
+public class FigureCliTests
+{
+	private const string Good = "figure Life of a loan\npath:\n  asked: The reader asks for a book.\n  > a copy is in\n  lent [end]\n";
+
+	private const string Bare = "figure Life of a loan\npath:\n  asked: The reader asks for a book.\n  ready\n  lent [end]\n";
+
+	[VerifyTest]
+	public void ReferencePrintsThePage()
+	{
+		Run("", "figure", "--reference").Should().Be((0, FigureReference.Text, ""));
+	}
+
+	[VerifyTest]
+	public void CheckOfABlockWithNoSentenceNamesItsLineAndSaysToWriteOne()
+	{
+		Run(Bare, "figure", "--check", "a.figure").Should().Be(
+			(0, "a.figure:4:3: warning NoSentence: The block 'ready' has no sentence. Say in one sentence what happens here.\n", ""));
+	}
+
+	[VerifyTest]
+	public void CheckPrintsEveryProblemAndExitsWith1OnAnError()
+	{
+		var (code, stdout, stderr) = Run(Bare + "left:\n  ready -> lnt\n", "figure", "--check", "a.figure");
+
+		(code, stderr).Should().Be((1, ""));
+		LineAssert.Equal(
+			stdout.Split('\n'),
+			"a.figure:4:3: warning NoSentence: The block 'ready' has no sentence. Say in one sentence what happens here.",
+			"a.figure:7:12: error UnknownBlock: The edge 'ready -> lnt' names no block 'lnt'. Did you mean 'lent'?",
+			"");
+	}
+
+	[VerifyTest]
+	public void CheckWithJsonPrintsTheProblemsAsAnArray()
+	{
+		var (code, stdout, _) = Run(Bare, "figure", "--check", "--json", "a.figure");
+
+		code.Should().Be(0);
+		var problem = NotNull(Single(NotNull(JsonNode.Parse(stdout)).AsArray().ToList()));
+		(problem["code"]!.GetValue<string>(), problem["severity"]!.GetValue<string>(), problem["line"]!.GetValue<int>(), problem["column"]!.GetValue<int>())
+			.Should().Be(("NoSentence", "warning", 4, 3));
+		Run(Good, "figure", "--check", "--json", "a.figure").Stdout.Should().Be("[]\n");
+	}
+
+	[VerifyTest]
+	public void CheckOfAFigureWithNoProblemPrintsNothingAndReadsStdin()
+	{
+		Run(Good, "figure", "--check", "a.figure").Should().Be((0, "", ""));
+		var host = new SharedStmCommandTests.MemoryHost { Stdin = Bare };
+
+		Commands.StmCommand.Run(["figure", "--check", "-"], host).Should().Be(0);
+
+		host.Stdout.ToString().Should().StartWith("<stdin>:4:3: warning NoSentence: ");
+	}
+
+	[VerifyTest]
+	[Row("path:\n  asked: The reader asks.\n")]
+	[Row("Figure Life of a loan\npath:\n  asked: The reader asks.\n")]
+	[Row("```figure\nfigure Life of a loan\n```\n")]
+	[Row("")]
+	public void CheckOfASourceWithoutTheKeywordSaysToWriteIt(string source)
+	{
+		Run(source, "figure", "--check", "a.figure").Should().Be(
+			(1, "a.figure:1:1: error NoKeyword: The source does not start with the keyword 'figure'. Write 'figure <title>' as its first line, in lower case and with no fence around the source.\n", ""));
+	}
+
+	[VerifyTest]
+	public void CheckRefusesADiagramOfAnotherType()
+	{
+		var (code, stdout, stderr) = Run("flowchart LR\n  a --> b\n", "figure", "--check", "a.mmd");
+
+		(code, stdout).Should().Be((1, ""));
+		stderr.Should().Be("stm: a.mmd is the diagram type 'flowchart-v2' and not a figure. A figure's first line after its front matter is 'figure' and its title.\n");
+	}
+
+	[VerifyTest]
+	public void CheckReportsASourcePastMaxElements()
+	{
+		var source = "figure\npath:\n" + string.Concat(Enumerable.Range(0, ResourceLimits.Default.MaxElements + 1).Select(i => $"  b{i}: A block.\n"));
+
+		var (code, stdout, _) = Run(source, "figure", "--check", "a.figure");
+
+		code.Should().Be(1);
+		stdout.Should().StartWith($"a.figure:{ResourceLimits.Default.MaxElements + 3}:3: error LimitExceeded: Resource limit exceeded. MaxElements");
+	}
+
+	[VerifyTest]
+	public void ParseFormatAndRenderTakeAFigureFile()
+	{
+		Run(Bare, "parse", "a.figure").Should().Be((0, "4:3: warning NoSentence: The block 'ready' has no sentence. Say in one sentence what happens here.\n", ""));
+		Run(Good, "format", "a.figure").Should().Be((0, Mermaid.Default.Write(Mermaid.Default.Parse(Good)), ""));
+		Run(Good, "render", "a.figure").Should().Be((1, "", "stm: STM parses and writes the figure diagram but does not draw it yet.\n"));
+	}
+
+	/// <summary>Runs the shared command with <paramref name="source"/> as the text of its last argument's file.</summary>
+	private static (int Code, string Stdout, string Stderr) Run(string source, params string[] args)
+	{
+		var host = new SharedStmCommandTests.MemoryHost { Files = { [args[^1]] = source } };
+		var code = Commands.StmCommand.Run(args, host);
+		return (code, host.Stdout.ToString(), host.Stderr.ToString());
+	}
+}

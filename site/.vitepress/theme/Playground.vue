@@ -3,7 +3,7 @@ import { ref, shallowRef, reactive, computed, onMounted, onBeforeUnmount, watch 
 import { withBase } from 'vitepress'
 import { repository, sourceUrl } from './data.js'
 import { examples } from './playground-examples.js'
-import { isMockupSource } from './playground-source.js'
+import { isStmSource } from './playground-source.js'
 import PlaygroundSvg from './PlaygroundSvg.vue'
 import PlaygroundPresets from './PlaygroundPresets.vue'
 import AnimationBar from './AnimationBar.vue'
@@ -11,6 +11,9 @@ import { loadFont } from './fonts.js'
 import { animatedPng } from './animation/animated-png.js'
 
 const themes = ['default', 'neutral', 'dark', 'forest', 'base']
+// The looks that draw in the theme picked: STM's default, and mermaid.js's drawing. STM's other looks have themes of
+// their own.
+const looks = ['stm', 'mermaid']
 const views = [
 	{ id: 'split', text: 'Side by side' },
 	{ id: 'overlay', text: 'Overlay' },
@@ -21,9 +24,10 @@ const deadline = 10_000
 
 const source = ref(examples[0].source)
 const theme = ref('default')
+const look = ref('stm')
 const view = ref('split')
-const mockup = computed(() => isMockupSource(source.value))
-const previewView = computed(() => mockup.value ? 'stm' : view.value)
+const stmOnly = computed(() => isStmSource(source.value))
+const previewView = computed(() => stmOnly.value ? 'stm' : view.value)
 const opacity = ref(50)
 const difference = ref(false)
 const example = ref(examples[0].file)
@@ -140,7 +144,7 @@ const drawStm = latestOnly(async request => {
 			stm.busy = false
 			resolve()
 		}
-		worker.postMessage({ id: ++requests, source: request.source, theme: request.theme, svgId: 'stm-playground' })
+		worker.postMessage({ id: ++requests, source: request.source, theme: request.theme, look: request.look, part: request.part, svgId: 'stm-playground' })
 	})
 })
 
@@ -180,9 +184,15 @@ const drawMermaid = latestOnly(async request => {
 })
 
 function draw() {
-	const request = { source: source.value, theme: theme.value }
+	const request = { source: source.value, theme: theme.value, look: look.value, part: '' }
 	drawStm(request)
-	if (!mockup.value) drawMermaid(request)
+	if (!stmOnly.value) drawMermaid(request)
+}
+
+// Draws the level that a part of STM's drawing opens. The part is one of the level on the page, so a click while another
+// level is being drawn does nothing.
+function openLevel(part) {
+	if (!stm.busy) drawStm({ source: source.value, theme: theme.value, look: look.value, part })
 }
 
 // The page's address holds the source, so a link to it opens the same diagram.
@@ -195,12 +205,13 @@ async function writeAddress() {
 	const packed = typeof CompressionStream === 'undefined'
 		? 's=' + base64(bytes)
 		: 'z=' + base64(await through(bytes, new CompressionStream('deflate-raw')))
-	history.replaceState(null, '', `#${packed}${theme.value === 'default' ? '' : '&theme=' + theme.value}`)
+	history.replaceState(null, '', `#${packed}${theme.value === 'default' ? '' : '&theme=' + theme.value}${look.value === 'stm' ? '' : '&look=' + look.value}`)
 }
 
 async function readAddress() {
 	const params = new URLSearchParams(window.location.hash.slice(1))
 	if (themes.includes(params.get('theme'))) theme.value = params.get('theme')
+	if (looks.includes(params.get('look'))) look.value = params.get('look')
 	try {
 		let text
 		if (params.has('z')) text = new TextDecoder().decode(await through(bytesOf(params.get('z')), new DecompressionStream('deflate-raw')))
@@ -225,12 +236,14 @@ watch(source, () => {
 		writeAddress()
 	}, 200)
 })
-watch(theme, () => {
+watch([theme, look], () => {
 	draw()
 	writeAddress()
 })
 
 function pick(item) {
+	// The same source is not drawn again, so a level that was opened goes back up to the top.
+	if (item.source === source.value) openLevel('stm-playground-crumb-0')
 	example.value = item.file
 	source.value = item.source
 }
@@ -289,7 +302,7 @@ async function downloadApng() {
 	if (exporting.busy) return
 	Object.assign(exporting, { busy: true, text: 'Drawing the frames' })
 	try {
-		const result = await frames({ source: source.value, theme: theme.value })
+		const result = await frames({ source: source.value, theme: theme.value, look: look.value })
 		if (!result.ok) throw new Error(result.message)
 		const bytes = await animatedPng({
 			...result,
@@ -347,7 +360,7 @@ onBeforeUnmount(() => {
 			<div>
 				<h1><span>Playground</span></h1>
 				<p>
-					Compare Mermaid diagrams in STM and mermaid.js, or draw an STM mockup.
+					Compare Mermaid diagrams in STM and mermaid.js, or draw a mockup or a schema document in STM.
 					Nothing you type leaves your browser.
 				</p>
 			</div>
@@ -358,7 +371,7 @@ onBeforeUnmount(() => {
 					<template v-else-if="stm.state === 'failed'">STM did not start</template>
 					<template v-else>STM started in {{ milliseconds(stm.loaded) }}</template>
 				</li>
-			<li v-if="!mockup" :class="mjs.state">
+			<li v-if="!stmOnly" :class="mjs.state">
 					<i class="pg-dot mjs"></i>
 					<template v-if="mjs.state === 'loading'">Loading mermaid.js</template>
 					<template v-else-if="mjs.state === 'failed'">mermaid.js did not load</template>
@@ -383,12 +396,18 @@ onBeforeUnmount(() => {
 						<option v-for="name in themes" :key="name">{{ name }}</option>
 					</select>
 				</label>
-				<div v-if="!mockup" class="pg-segments" role="group" aria-label="View">
+				<label>
+					STM's look
+					<select v-model="look">
+						<option v-for="name in looks" :key="name">{{ name }}</option>
+					</select>
+				</label>
+				<div v-if="!stmOnly" class="pg-segments" role="group" aria-label="View">
 					<button v-for="item in views" :key="item.id" :class="{ active: item.id === view }" @click="view = item.id">
 						{{ item.text }}
 					</button>
 				</div>
-				<span v-else class="pg-fact">Mockups render in STM.</span>
+				<span v-else class="pg-fact">mermaid.js has no such type.</span>
 			</div>
 		</div>
 
@@ -460,7 +479,7 @@ onBeforeUnmount(() => {
 						<p v-else-if="nothingDrawn" class="pg-empty">
 							STM parses <code>{{ stm.result.type }}</code> sources and does not draw them yet.
 						</p>
-						<PlaygroundSvg v-else-if="stm.result" :svg="stm.result.svg" @drawn="stmSvg = $event" />
+						<PlaygroundSvg v-else-if="stm.result" :svg="stm.result.svg" :parts="stm.result.parts" @drawn="stmSvg = $event" @open="openLevel" />
 					</div>
 					<AnimationBar :svg="stmSvg" />
 				</section>
@@ -519,7 +538,7 @@ onBeforeUnmount(() => {
 				</section>
 
 				<footer class="pg-foot">
-					<span v-if="!mockup && canvas && !nothingDrawn" :class="['pg-match', { same: canvas.same }]">{{ canvas.text }}</span>
+					<span v-if="!stmOnly && canvas && !nothingDrawn" :class="['pg-match', { same: canvas.same }]">{{ canvas.text }}</span>
 					<span v-if="previewView === 'overlay' && difference" class="pg-legend">Black where the two drawings agree, colour where they differ.</span>
 					<span class="pg-grow"></span>
 					<template v-if="stm.result?.ok && !nothingDrawn">
@@ -534,7 +553,7 @@ onBeforeUnmount(() => {
 							@click="downloadApng"
 						>Download animated PNG</button>
 					</template>
-					<a v-if="!mockup" class="pg-report" :href="report" target="_blank" rel="noopener">Report a difference</a>
+					<a v-if="!stmOnly" class="pg-report" :href="report" target="_blank" rel="noopener">Report a difference</a>
 				</footer>
 			</div>
 		</div>

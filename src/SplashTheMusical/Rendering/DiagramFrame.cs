@@ -27,6 +27,55 @@ internal sealed class DiagramFrame
 
 	/// <summary>What the picture does not show, on the line that starts with <c>Left out</c>.</summary>
 	public IReadOnlyList<string> LeftOut { get; init; } = [];
+
+	/// <summary>The frame with the words of the whole diagram that <paramref name="annotations"/> give.</summary>
+	/// <param name="title">The diagram's own title, which an <c>@title</c> takes the place of.</param>
+	/// <param name="notes">The notes of a statement that the picture has no place for, after those of the whole diagram.</param>
+	public static DiagramFrame Of(
+		IReadOnlyList<MermaidAnnotation> annotations,
+		string? title,
+		IReadOnlyList<LegendEntry> legend,
+		IReadOnlyList<FrameNote> marks,
+		IReadOnlyList<FrameNote> notes)
+	{
+		ArgumentNullException.ThrowIfNull(annotations);
+		ArgumentNullException.ThrowIfNull(notes);
+		string? subtitle = null;
+		var all = new List<FrameNote>();
+		var sources = new List<string>();
+		var leftOut = new List<string>();
+		foreach (var annotation in annotations)
+		{
+			if (annotation.Ignored || annotation.Value is not { } value)
+			{
+				continue;
+			}
+
+			switch (annotation.Word)
+			{
+				case "title":
+					title = value;
+					break;
+				case "subtitle":
+					subtitle = value;
+					break;
+				case "note":
+					all.Add(FrameNote.Of(value));
+					break;
+				case "source":
+					sources.Add(value);
+					break;
+				case "leftout":
+					leftOut.Add(value);
+					break;
+				default:
+					break;
+			}
+		}
+
+		all.AddRange(notes);
+		return new DiagramFrame { Title = title, Subtitle = subtitle, Legend = legend, Marks = marks, Notes = all, Sources = sources, LeftOut = leftOut };
+	}
 }
 
 /// <summary>A note or the text of a numbered mark.</summary>
@@ -35,6 +84,24 @@ internal sealed class FrameNote(string text, string? heading = null)
 	public string Text { get; } = text;
 
 	public string? Heading { get; } = heading;
+
+	/// <summary>
+	/// The note of an <c>@note</c>, whose heading is what stands before its first colon. The colon has a space or the end
+	/// of the text after it, so the one in <c>10:30</c> is none.
+	/// </summary>
+	public static FrameNote Of(string value)
+	{
+		ArgumentNullException.ThrowIfNull(value);
+		for (var i = 1; i < value.Length; i++)
+		{
+			if (value[i] == ':' && (i + 1 == value.Length || char.IsWhiteSpace(value[i + 1])))
+			{
+				return new FrameNote(value[(i + 1)..].Trim(), value[..i].TrimEnd());
+			}
+		}
+
+		return new FrameNote(value);
+	}
 }
 
 /// <summary>A part of the picture that is free for the notes, from the picture's own top left.</summary>

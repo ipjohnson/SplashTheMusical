@@ -1,0 +1,110 @@
+"""
+The shop's API.
+Every time is in UTC.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+"What the shop can be asked"
+type Query {
+  "One order, by the number on its receipt"
+  order(id: ID!): Order
+  "The orders, newest first"
+  orders(first: Int = 10, after: String, status: OrderStatus = OPEN, filter: OrderFilter): [Order!]!
+  customer(id: ID!, email: String @deprecated(reason: "Use id")): Customer
+  node(id: ID!): Node
+  search(text: String!): [SearchResult!]!
+  version: String!
+}
+
+type Mutation {
+  placeOrder(input: OrderInput!): Order!
+  "Takes an order back, unless it was sent"
+  cancelOrder(id: ID!, reason: String = "No reason given"): Order @deprecated(reason: "Use closeOrder")
+}
+
+type Subscription {
+  orderPlaced: Order!
+}
+
+"Anything with an id"
+interface Node {
+  id: ID!
+}
+
+"An order of the shop"
+type Order implements Node {
+  "The number on the receipt"
+  id: ID!
+  placedAt: DateTime!
+  customer: Customer!
+  lines: [OrderLine!]!
+  status: OrderStatus!
+  total(currency: Currency = EUR): Money!
+  note: String @deprecated
+  reference: String @deprecated(reason: "Use id, which never changes")
+}
+
+type OrderLine {
+  product: Product!
+  quantity: Int!
+  order: Order!
+}
+
+"Someone who buys"
+type Customer implements Node {
+  id: ID!
+  name: String!
+  "Where the receipt goes"
+  email: String
+  orders(first: Int = 10): [Order!]!
+}
+
+type Product implements Node {
+  id: ID!
+  title: String!
+  price: Money!
+}
+
+type Money {
+  amount: Int!
+  currency: Currency!
+}
+
+union SearchResult = Order | Customer | Product
+
+"How far an order is"
+enum OrderStatus {
+  "Not paid yet"
+  OPEN
+  PAID
+  SENT
+  LOST @deprecated(reason: "Use SENT")
+}
+
+enum Currency { EUR DKK SEK }
+
+"What to place an order with"
+input OrderInput {
+  customer: ID!
+  lines: [OrderLineInput!]!
+  note: String = ""
+}
+
+input OrderLineInput {
+  product: ID!
+  quantity: Int! = 1
+}
+
+input OrderFilter {
+  status: [OrderStatus!] = [OPEN, PAID]
+  "Each of these holds too"
+  and: [OrderFilter!]
+  not: OrderFilter
+}
+
+"A moment, as RFC 3339 writes it"
+scalar DateTime @specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc3339")

@@ -1,5 +1,12 @@
-// The preview only needs the keyword. The WASM parser handles validation and diagnostics.
-export function isMockupSource(source) {
+// The first key of a document that STM draws as it is, after any comment lines.
+const documentKey = /^(?:#[^\n]*\n\s*)*(['"]?)(?:asyncapi|openapi)\1[ \t]*:(?:\s|$)/
+
+// The keywords of STM's own types. mermaid.js would read graphql as a flowchart, whose keyword graph it starts with.
+const keywords = ['mockup', 'graphql', 'avro', 'jsonschema']
+
+// Whether a source is of a type of STM's own, such as a mockup, an AsyncAPI document or a GraphQL schema, which
+// mermaid.js has no type for. The preview only needs the keyword or the key. The WASM parser handles validation and diagnostics.
+export function isStmSource(source) {
 	const text = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n')
 	let body = text.trimStart()
 	const lineEnd = body.indexOf('\n')
@@ -21,7 +28,7 @@ export function isMockupSource(source) {
 			body = body.slice(end).trimStart()
 		}
 	}
-	const keyword = 'mockup'
-	const rest = body.slice(keyword.length)
-	return body.startsWith(keyword) && (rest.length === 0 || rest[0].trim() === '')
+	// No type of mermaid.js starts with a brace, so this is a document in JSON.
+	if (body.startsWith('{') || documentKey.test(body)) return true
+	return keywords.some(keyword => body.startsWith(keyword) && (body.length === keyword.length || body[keyword.length].trim() === ''))
 }

@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8df70a643bddb017
+accept	yes
+drawn	yes
+label	Bake
+label	Doors open
+label	Dough
+label	Fill the shelves
+label	Heat the oven
+label	Knead
+label	One morning in the bakery
+label	Oven
+label	Rest
+label	Shop
+section	Dough
+section	Oven
+section	Shop
+task	Dough	Knead	knead	2000-01-01 04:00	2000-01-01 04:40	done
+task	Dough	Rest	rest	2000-01-01 04:40	2000-01-01 05:40
+task	Oven	Bake	bake	2000-01-01 05:40	2000-01-01 06:50	active
+task	Oven	Heat the oven	heat	2000-01-01 04:30	2000-01-01 05:30	done
+task	Shop	Doors open	doors	2000-01-01 07:10	2000-01-01 07:10	milestone
+task	Shop	Fill the shelves	fill	2000-01-01 06:50	2000-01-01 07:10
+title	One morning in the bakery
+type	gantt

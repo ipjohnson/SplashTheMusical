@@ -322,7 +322,7 @@ internal sealed partial class SourceScan
 				continue;
 			}
 
-			var comment = BlockCommentEnd(at, end, table.BlockComments);
+			var comment = BlockEnd(at, end, table.BlockComments);
 			if (comment > at)
 			{
 				Add(SourceKind.Comment, at, comment);
@@ -340,7 +340,8 @@ internal sealed partial class SourceScan
 
 			if (Contains(table.Quotes, c))
 			{
-				var close = StringEnd(at, end, false);
+				var block = BlockEnd(at, end, table.BlockStrings);
+				var close = block > at ? block : StringEnd(at, end, false);
 				Add(SourceKind.String, at, close);
 				at = close;
 				continue;
@@ -400,11 +401,11 @@ internal sealed partial class SourceScan
 	}
 
 	/// <summary>
-	/// The offset after the block comment that opens at <paramref name="at"/> with an opener of
+	/// The offset after the block comment or string that opens at <paramref name="at"/> with an opener of
 	/// <paramref name="pairs"/>, which hold each opener before its closer: after its closer, which may be on a later line,
-	/// or <paramref name="end"/> without one. Gives <paramref name="at"/> when no comment opens there.
+	/// or <paramref name="end"/> without one. Gives <paramref name="at"/> when none opens there.
 	/// </summary>
-	private int BlockCommentEnd(int at, int end, string[] pairs)
+	private int BlockEnd(int at, int end, string[] pairs)
 	{
 		for (var i = 0; i + 1 < pairs.Length; i += 2)
 		{

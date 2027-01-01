@@ -93,7 +93,8 @@ draws in a font of other widths draws labels wider or narrower than their boxes.
   value outside its grammar, so a diagram's `classDef` or `style` cannot write arbitrary CSS.
 - STM never fetches an image. An image node's `http` or `https` URL is drawn only when `AllowRemoteImages` is set, and
   then the viewer loads it.
-- With no look named, STM draws what mermaid.js draws for the same source. The [parity report](/parity) gives how close
+- In the [look](./looks) `mermaid`, STM draws what mermaid.js draws for the same source. The default look `stm` does too,
+  apart from the gantt chart, which has an enhanced layout. The [parity report](/parity) gives how close
   each diagram type comes, and the [comparison](/compare/) shows both drawings of every corpus case.
 
 ## What it does not do

@@ -1,11 +1,15 @@
 # Enhanced Mermaid diagrams
 
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
-Three parts are built: [the frame](#the-frame), [the tones](#the-tones), and the reading of comments, which are checked
-and written back. No type draws any of them yet. A gantt chart takes all of its words, and every other type the words of
-the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type
-and when to write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks
-it.
+Four parts are built: [the frame](#the-frame), [the tones](#the-tones), the reading of comments, which are checked and
+written back, and [the default look with its way back](#the-default-and-the-way-back), so `@look` changes every type's
+drawing. [The gantt chart](#the-gantt-charts-layout) has an enhanced layout, which draws a source's own statements, its
+comments and its animations, and which every look but `mermaid` draws.
+[The sequence diagram](#the-sequence-diagrams-layout) has one for a source without a block, which no look turns on yet.
+A gantt chart takes all of its words, and every other type the words of the whole diagram, as
+[What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type and when to write a
+[figure](figure.md), and it gives the words the two share.
+ipjohnson/SplashTheMusical#1132 tracks it.
 
 ## Summary
 
@@ -44,15 +48,15 @@ Find the question your reader asks. One subject can raise several, and each ques
 | The reader asks | Subjects | Write |
 |---|---|---|
 | Who sends what to whom, in which order, how long did it take, and where did it fail? | A request that is sent again after a timeout. A declined payment that a second card saves. A login | `sequenceDiagram` with [comments](#sequence-diagram) |
-| Which case leads where? | What a shop does with a declined payment, by the bank's reason. Who gets a support ticket | `figure` with [`questions:`](figure.md#questions-over-outcomes) |
+| Which case leads where? | What a shop does with a declined payment, by the bank's reason. Who gets a support ticket | `figure` with [`questions:`](figure.md#questions-over-outcomes), once it is built. Until then `flowchart` |
 | Which states does one thing pass through, what is the usual way, and what happens off it? | The life of a payment, an order or a pull request. The states of a request with its tries and its waits | `figure` with [`path:`](figure.md#a-path-with-blocks-beside-it) |
 | Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
 | What does a database hold, and how do its tables relate? | The tables of a shop. A new schema under review | `erDiagram` with [comments](#er-diagram) |
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` with [comments](#gantt-chart) |
-| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock) |
-| How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages) |
+| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock), once it is built. Until then `gantt` |
+| How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages), once it is built. Until then `flowchart` |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once it has a placement rule. Until then `flowchart` |
-| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting), once it has a placement rule |
+| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting), once it has a placement rule. Until then `flowchart` |
 | What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
 | What depends on what, with no usual way to point out? | The packages of a repository | `flowchart`. With too many edges to follow, `flowchart` with `%% @view matrix` |
 | How did a number change, and what caused it? | The response time of a year | `xychart-beta` with [comments](#xy-chart) |
@@ -63,12 +67,17 @@ Find the question your reader asks. One subject can raise several, and each ques
 A subject that no row fits, such as a class model, is one of Mermaid's other types. Those take
 [the words of every type](#the-words-of-every-type). A screen is a [mockup](mockup.md).
 
-**Two pairs are easy to mix up:**
+The skill `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md` has this table with what to write today, and
+`FigureSkillTests` holds the two together.
+
+**Three pairs are easy to mix up:**
 
 - **A sequence or a figure for something that is retried.** Write a sequence for one run with its messages. Write a
   figure for every state a request can be in.
 - **A gantt chart or lanes.** Rows of bars on one axis are a `gantt`. Write lanes when a bar in one row starts or
   ends a bar in another, or when the picture has a second view on the same clock.
+- **A figure or a state diagram.** A figure goes from a start to an end. A thing that goes round between its states and
+  never ends, such as a lock, is a `stateDiagram-v2`, even when one of its states is the usual one.
 
 ## The boundary
 
@@ -160,6 +169,7 @@ plan.mmd:14:8: warning: '@note' has no statement under it.
 | Nothing stands under it | No statement follows |
 | The statement takes no such word | `@owner` stands above a `section`, for instance |
 | The word stands twice | A word that may be given once has two values. The last one counts |
+| No look has the name | `@look` names a look that the host does not have |
 | The name is not in the source | `@group` names a table, or `@event` a category, that the source does not have |
 
 An annotation whose value holds `%%{` gets a warning too, and a write leaves it out, because `%%{` starts a directive.
@@ -176,7 +186,7 @@ takes. The first six are always the whole diagram's, wherever they stand.
 |---|---|---|---|
 | `@title` | A text | The title of the picture | No |
 | `@subtitle` | A text | One sentence under the title: what it covers, or what to see in it | No |
-| `@source` | A text | What the picture was made from | Yes |
+| `@source` | A text | What the picture was made from: a file, a page or a person the reader can go to | Yes |
 | `@leftout` | A text | What the subject has and the picture does not show | Yes |
 | `@look` | A look's name | The look this diagram draws in, as [The default and the way back](#the-default-and-the-way-back) gives | No |
 | `@view` | `matrix` or `bars` | Another picture of the same source. `matrix` is a flowchart's and `bars` a treemap's | No |
@@ -200,7 +210,7 @@ Write that one first, because every host shows it. `@title` is for the enhanced 
 drawing should stay as it is. When a source has both, the enhanced drawing shows `@title`.
 
 **A note's heading.** What stands before the first colon of a note is its heading, as in the note above. A note with no
-colon has none.
+colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. That is the
 gantt chart now. The sequence diagram, the ER diagram, the XY chart, the user journey and the git graph take it once
@@ -220,8 +230,10 @@ other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the
 | One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | Kept when it stands above the keyword line or is about the whole diagram, and its value is not checked. Above a statement, a warning says that it is not kept |
 | Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
 
-STM's own types, [mockup](mockup.md), [openapi](openapi.md), [jsonschema](json-schema.md) and the
-[data documents](data-documents.md), take no annotations.
+STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi.md), [jsonschema](json-schema.md),
+[avro](avro.md), [graphql](graphql.md) and the [data documents](data-documents.md), take no annotations.
+
+A [figure](figure.md#the-file) takes `@look` alone, and every other annotation is a comment in one.
 
 ## Each type's words
 
@@ -259,7 +271,8 @@ gantt
     Shop is open :milestone, open, after bank, 0d
 ```
 
-A date in a chart with no `dateFormat` is written `YYYY-MM-DD`.
+A date in a chart with no `dateFormat` is written `YYYY-MM-DD`. A `@planned` above a milestone takes a date and no
+duration. A `vert` task is a line over the rows, so it takes `@note` alone. Any other word above one gets a warning.
 
 A task with `@wait` is still a task of the source. A wait that no task stands for is no comment's to add.
 
@@ -478,7 +491,7 @@ From top to bottom:
 2. **The subtitle**, under it. It wraps to the picture's width.
 3. **The legend**, in a row that wraps. It has an entry for each sign the picture uses and no other: a role, a kind, a
    named mark, a wait, a progress, a plan. An entry is drawn as the picture draws the thing, so a wait's entry is a
-   hatched box and a failure's is a line. STM has words for the signs it knows, such as "Planned". The author's words
+   hatched box and a failure's is a line. STM has words for the signs it knows, such as "Planned" or "Critical". The author's words
    take their place where the source gives them.
 4. **The picture.**
 5. **The numbered marks' texts and the notes of the whole picture**, in one to three columns. A type may give the notes
@@ -539,14 +552,16 @@ and a kind with the tone `other` dash-dotted. Every other edge is solid.
 
 The owner asked on Dec 31, 2026: "why don't we always do this as the default and people can opt back to mermaid?"
 
-- **The look `stm`** is the look of a host that names none. It starts equal to the look `mermaid`: the same config,
-  theme and stylesheet.
-- **An option of `LookOptions`** holds the diagram types that draw in the enhanced layout. It is empty in
-  `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm` and every look of `StmLook.All` hold the
-  types that are finished.
-- **A type turns on by itself.** Its last step adds it to the option, once every case of its corpus draws well.
-  Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are kept.
-- **A module reads the option and never the look's name**, as
+- **The look `stm`**, `StmDefaultLook`, is the look of a host that names none. It has the config, the theme and the
+  stylesheet of the look `mermaid`.
+- **`LookOptions.EnhancedTypes`** holds the diagram types that draw in the enhanced layout. It is empty in
+  `LookOptions.Default`, and the look `mermaid` keeps it empty. The look `stm`, every look a `LookDesign` makes, such as
+  those of `StmLook.All`, and every `ColorSchemeLook` hold the types that are finished. They take them from
+  `EnhancedDiagrams.Types` in `src/SplashTheMusical/Looks/StmDefaultLook.cs`, which holds `gantt` so far.
+- **A type turns on by itself.** Its last step adds it to `EnhancedDiagrams.Types`, once every case of its corpus draws
+  well. Until then a comment of the type is not drawn, and [What is read now](#what-is-read-now) says which comments are
+  kept.
+- **A module asks `LookOptions.Enhances` and never reads the look's name**, as
   [adding-a-diagram-type.md](adding-a-diagram-type.md) says.
 
 The ways back to mermaid.js's drawing:
@@ -554,17 +569,22 @@ The ways back to mermaid.js's drawing:
 | Who | How | What changes |
 |---|---|---|
 | A host | `Look = "mermaid"` in `MermaidOptions` or in a render's options | Every diagram |
-| A person at a shell | `stm render --look mermaid` | One render |
+| A person at a shell | `stm render --look mermaid`, which wins over the source's `@look` | One render |
 | An author | `%% @look mermaid` | One diagram, in every host that has not locked its look |
 
 `@look` takes the name of any look the host has. It names a whole design and not a colour. An author's `@look` wins
-over the host's look unless the host has locked it. A name that is no look of the host is a warning.
+over the host's look, also over one a render names, unless the host has locked it. `MermaidOptions.LockLook` locks it,
+and so does `StrictStyling`, which reports or refuses an `@look` with the rest of the author's styling. A name that is
+no look of the host is a warning, and the host's look draws. The parse gives the warning, and so does a render to the
+`RenderOptions.Diagnostics` that do not hold it yet. The names are those of the instance that draws, so a document that
+one `Mermaid` parsed finds the looks of the one that renders it.
 
 In the look `mermaid`, only `@look` has an effect. The other annotations are read as in every look and draw nothing,
 the frame's among them.
 
-The conformance levels, the fuzzing, the L4 rasters and the budgets name the look `mermaid`. They go on comparing STM
-with mermaid.js.
+The conformance levels, the fuzzing, the L4 rasters, the same-picture tests and the budgets name the look `mermaid`, as
+`StmFactsProvider.OracleLook` and `StmBenchmarks.Stm`. They go on comparing STM with mermaid.js. `DefaultLookTests`
+holds the look `stm` to the look `mermaid` in the types that have no enhanced layout.
 
 ## What a plain source gets
 
@@ -585,6 +605,100 @@ hold.
 - **The legend is drawn when the picture uses a sign.** A chart of one series has none.
 - **A better layout can still read worse for one source.** A type is not turned on while a case of its corpus does,
   unless the step that turns it on lists the case with its reason.
+
+### The gantt chart's layout
+
+`GanttEnhancedLayoutStep` and `GanttEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Gantt` draw it from the same
+`GanttDb` as mermaid.js's drawing, so the dates, the excluded days and what is refused are the same.
+
+- **The names stand in a column at the left.** A name longer than 220, or than a quarter of a wider page, wraps. One long
+  word widens the column to 300 before it is broken.
+- **`GanttClock` is the axis**, and it knows nothing of tasks. Its ticks are the finest whose labels have room, and no finer
+  than the chart's own times. Where those give fewer than four labels, the next finer ticks are drawn, with a label on every
+  second, third or later one. The months stand over the days, the days over the hours and the years over the months. A
+  part of a date that the `dateFormat` does not give is not written. The clock is repeated under the rows when they are
+  taller than 620.
+- **`tickInterval` and `axisFormat` are kept** while they say something. Labels that do not fit are left out at even steps.
+  An `axisFormat` that gives one label to the whole chart, such as `%Y` over a week, gives way to the clock's own labels.
+- **A milestone is a diamond with its date**, and a critical task has an exclamation mark before its name.
+- **Today and each `vert` task are a line with a text over the rows.** Texts that would touch stand in lanes. A `vert` with the
+  time and the text of another is drawn once. Today's line has its date, and is drawn only inside the chart's time.
+- **A line with an arrow runs from the end of a task to each task whose start names it with `after`.** `until` draws none.
+- **Excluded days are a quiet band** in a chart of 200 days or less. In a longer one a weekend is too narrow to see.
+- **In compact mode** a name stands in its bar, or beside it when it does not fit, and a row takes a task only where its bar
+  and its name are free.
+
+The comments add to it, in `GanttDetails` and `GanttEnhancedTexts`:
+
+- **The owners stand in a column** between the names and the bars, under the word "Owner". A chart without an owner has no
+  such column.
+- **The progress is the filled part of the bar**, in the colour that stands out more from the background, with the
+  percentage beside the bar. A bar without a `@progress` has no percentage and no filled part.
+- **The plan is a dashed outline around the bar**, from the task's start, as high as the row allows. A milestone's is a dashed
+  diamond at the planned date.
+- **The difference stands beside the bar in words.** A duration gives "6 days over plan" or "2 days under plan", a date
+  "6 days after plan" or "2 days before plan", and no difference "as planned". Excluded days do not count, so 16 days
+  planned for 10 are 6 days over whatever weekends lie between. A planned date is read as the task's own end is, with
+  `inclusiveEndDates` too.
+- **A wait is a hatched bar** with its text as a note. A milestone with a `@wait` has the text alone.
+- **A note stands beside its bar**, or under it in two lines of 340 at most, where no line goes through it. In any other case
+  a numbered mark stands beside the bar. A section's one note stands in the section's row. The notes of a `vert` task, and
+  several notes of a section, are always marks.
+- **A note above a `click`** is about the first task it names. A note about a section without a task, or a `click` on no task,
+  stands under the picture.
+- **The line of `@asof` says "As of" and its date**, and is drawn with `todayMarker off` too. The clock grows to hold that day
+  and every plan.
+- **In compact mode** the owner, the percentage and the difference follow the name beside the bar, and every note is a mark.
+- **Values move before they cover a line.** They stand at the right of the bar, at its left, or under it, and only when a line
+  crosses each of these does a background under the text interrupt the line.
+
+A chart plays every animation that mermaid.js's layout plays, as
+[animation.md](animation.md#gantt-charts-timelines-and-journeys) says:
+
+- **An effect stands on the task's bar**: a mark's ring, a badge, a raise and a sweep's growth. A callout starts after the
+  texts beside the bar, and a close focus and a group hold the name too.
+- **The texts, the plan and the lines to the task fade with the bar and stand still**, because a name far from its bar would
+  move away if the bar's raise scaled it. They are in the follower that `GanttAnimation.TextsId` names.
+- **A section is its title, and a `vert` task its text.** A section's notes and the line of a `vert` are their followers.
+
+The chart reads `useWidth`, `useMaxWidth`, `axisFormat`, `tickInterval`, `topAxis` and `displayMode` of the `gantt` config.
+`topAxis` repeats the clock under the rows, because the clock is always at the top. The sizes and the paddings are the
+layout's own, so the other keys, such as `barHeight` and `leftPadding`, change nothing.
+
+### The sequence diagram's layout
+
+`SequenceEnhancedLayoutStep` and `SequenceEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Sequence` draw it from the
+same `SequenceDb` as mermaid.js's drawing. No look turns it on yet, so `EnhancedDiagrams.Types` does not hold `sequence`.
+A source with a block, such as `loop`, `alt` or `rect`, draws in mermaid.js's layout also in a look that turns it on. The
+words of [the comments](#sequence-diagram) and the animations are not drawn in it yet. The title and the frame's words are.
+
+- **`SequenceColumns` places the lifelines.** A gap is as wide as the cards and the texts in it need. What stands over
+  several gaps widens them evenly, and only by what they lack. So one long text widens one column and not all of them.
+- **A participant is a card with its name.** An `actor` and each other type has its sign and its word, such as "Database".
+  The names of its links stand on the card. They cannot be clicked, because STM writes no link into an SVG.
+- **The cards are repeated under the rows** when those are taller than 620, unless `mirrorActors` is `false`.
+- **A `box` is a tint of its colour** behind its participants, with its text over them. A box without a colour is grey.
+- **A message's text stands over its line.** When the line passes other lifelines, the text stands in the gap nearest to the
+  line's middle that is wide enough. When none is, it stands across the lifelines, which it interrupts. It never stands on
+  an activation.
+- **A message wraps** at 220, or at the room between its columns up to 420. The lines of a wrapped text are about as long as
+  each other. One long word takes up to 420 before it is broken. A line break of the source stays.
+- **A message to its own sender** is a loop with its text at the right of it.
+- **Each arrow has its own head**, a path at the line's end. `->>` has a filled one, `-)` an open one, `-x` a cross and `->`
+  none. A half head stands on the side its name says, in both directions. A central connection has a circle on the lifeline.
+- **A number of `autonumber` stands in a ring** before the first line of its message's text.
+- **An activation starts at the line of the message before it.** A nested one stands beside the one around it. One that the
+  source does not end runs to the end of the lifeline.
+- **A created participant's card stands at the end of the message that creates it.** The lifeline of a destroyed one ends in a
+  cross under its last message.
+- **A note is a box beside its lifeline or over it.** One over several participants reaches past the outer two.
+
+The diagram reads `mirrorActors`, `hideUnusedParticipants`, `showSequenceNumbers`, `messageAlign`, `noteAlign` and
+`useMaxWidth` of the `sequence` config. The sizes, the margins and the fonts of messages, notes and actors are the layout's
+own, so the other keys, such as `actorMargin` and `messageFontSize`, change nothing.
+
+`SequencePicture` in the tests reads the texts, the boxes and the lines from an SVG. `SequenceEnhancedTests` of the
+conformance project fails when a text of a corpus case without a block is over a line, a card or another text.
 
 ## What was dropped, renamed and merged
 

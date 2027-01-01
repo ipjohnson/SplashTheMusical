@@ -48,8 +48,8 @@ public class StmLookTests
 	public void EveryMermaidKnowsTheLooksByName()
 	{
 		StmLook.All.Select(l => l.Name).Should().Equal(Names);
-		Mermaid.CoreLooks[0].Should().BeSameAs(MermaidJsLook.Default);
-		Mermaid.CoreLooks.Skip(1).Should().Equal(StmLook.All);
+		Mermaid.CoreLooks.Take(2).Should().Equal([StmDefaultLook.Instance, MermaidJsLook.Default]);
+		Mermaid.CoreLooks.Skip(2).Should().Equal(StmLook.All);
 		foreach (var look in StmLook.All)
 		{
 			look.Dark.Should().Be(DarkNames.Contains(look.Name), $"{look.Name} is dark: {look.Dark}");

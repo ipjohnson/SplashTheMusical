@@ -23,6 +23,12 @@ internal static class GanttAnimation
 
 	private static string[] BuildIsoFormats() => ["YYYY-MM-DD", "YYYY-MM-DD[T]HH:mm", "YYYY-MM-DD[T]HH:mm:ss", "YYYY-MM-DD[T]HH:mm:ss.SSS"];
 
+	/// <summary>
+	/// The id of the follower of a task or a section: its texts in the enhanced layout, which fade with it and stand still
+	/// while its bar or its title is raised.
+	/// </summary>
+	public static string TextsId(string element) => element + "~texts";
+
 	public static string SectionId(int index) => SectionPrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
 
 	/// <summary>The db of <paramref name="document"/> as of 1970, or <c>null</c> when its dates do not resolve.</summary>
@@ -43,6 +49,13 @@ internal static class GanttAnimation
 	{
 		var db = Db(document);
 		var elements = new List<(string, ScopeElement)>();
+		var followers = new List<ScopeFollower>();
+		void Add(string prefix, ScopeElement element)
+		{
+			elements.Add((prefix, element));
+			followers.Add(new ScopeFollower(new AnimationElement(TextsId(element.Element.Id), AnimationElementKind.Node), element));
+		}
+
 		var tasks = new Dictionary<string, (double Start, double End)>(StringComparer.Ordinal);
 		var start = double.PositiveInfinity;
 		var end = double.NegativeInfinity;
@@ -58,20 +71,20 @@ internal static class GanttAnimation
 			tasks[id] = (from, to);
 			start = Math.Min(start, from);
 			end = Math.Max(end, task.EndTime ?? double.NaN);
-			elements.Add((TaskPrefix, new ScopeElement(new AnimationElement(id, AnimationElementKind.Node), id, EntityCodes.Decode(task.Name).Trim(), null, null, task.Classes)));
+			Add(TaskPrefix, new ScopeElement(new AnimationElement(id, AnimationElementKind.Node), id, EntityCodes.Decode(task.Name).Trim(), null, null, task.Classes));
 		}
 
 		var sections = db?.Sections ?? [];
 		for (var i = 0; i < sections.Count; i++)
 		{
-			elements.Add((SectionPrefix, new ScopeElement(new AnimationElement(SectionId(i), AnimationElementKind.Group), null, sections[i].Trim(), null, null, [])));
+			Add(SectionPrefix, new ScopeElement(new AnimationElement(SectionId(i), AnimationElementKind.Group), null, sections[i].Trim(), null, null, []));
 		}
 
 		var format = StateLexer.Trim(document.DateFormat ?? "").ToString();
 		var plan = tasks.Count > 0 && double.IsFinite(start) && double.IsFinite(end)
 			? new AnimationPlan(start, end, tasks, text => Parse(text, format), Format)
 			: null;
-		return AnimationScope.Numbered("gantt chart", "task", Hint, elements, plan: plan);
+		return AnimationScope.Numbered("gantt chart", "task", Hint, elements, plan: plan, followers: followers);
 	}
 
 	/// <summary>Tasks by start, then in the db's order, those that start together in one position, and each section with its first task.</summary>
@@ -134,6 +147,32 @@ internal static class GanttAnimation
 		}
 
 		return new AnimationOrder([.. positions], []);
+	}
+
+	/// <summary>Where the enhanced layout draws <paramref name="element"/>: a task's bar with its texts, or a section's title.</summary>
+	public static AttentionPlace? Place(GanttEnhancedDrawing drawing, AnimationElement element) =>
+		drawing.Places.TryGetValue(element.Id, out var place) ? new AttentionPlace(place.Box, place.Anchor) : null;
+
+	/// <summary>The fill and the outline the enhanced layout draws a task's bar in.</summary>
+	public static AnimationTarget Target(GanttEnhancedDrawing drawing, AnimationElement element) =>
+		drawing.Places.TryGetValue(element.Id, out var place) && place.Bar is { } bar ? new(bar.Fill, bar.Outline, null) : default;
+
+	/// <summary>The clock and the bars of the enhanced layout. A playhead runs down its rows.</summary>
+	public static SweepGeometry Sweep(GanttEnhancedDrawing drawing)
+	{
+		var bars = new Dictionary<string, SweepBar>(StringComparer.Ordinal);
+		foreach (var (id, place) in drawing.Places)
+		{
+			if (place.Task is { StartTime: { } start } task)
+			{
+				var (shape, end) = (place.Shape, task.RenderEndTime ?? task.EndTime ?? start);
+				bars[id] = new SweepBar(shape.MinX, shape.MinY, shape.Width, shape.Height, start, end, !task.Milestone && !task.Vert && place.Bar is not null, place.Bar?.Fill);
+			}
+		}
+
+		return drawing.Clock is { } clock
+			? new SweepGeometry(clock.X, clock.Top, clock.Bottom, bars)
+			: new SweepGeometry(_ => 0, 0, 0, bars);
 	}
 
 	/// <summary>The time a sweep's <paramref name="text"/> names in the chart's <paramref name="format"/> or in ISO 8601, or <c>null</c>.</summary>

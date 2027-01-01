@@ -33,6 +33,9 @@
 #   tools/packages/cli-compare.sh flowchart/basic,...     the cases named, such as animate:corpus/flowchart/docs-flowchart-088
 #                                                         or mockup:align
 #   tools/packages/cli-compare.sh --no-png [cases]        without the PNGs, so without Chromium, as CI runs it
+#   tools/packages/cli-compare.sh --part 1/2 [cases]      the first of two parts of the cases above, with `cli` as one of
+#                                                         them. The two parts together are every case, each once. CI
+#                                                         runs each part in a job of its own
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -43,13 +46,30 @@ fonts="$repo/tools/oracle/fonts"
 known="$here/cli-compare-differences.txt"
 
 png=true
-if [[ "${1:-}" == "--no-png" ]]; then
-	png=false
+part=1
+parts=1
+while [[ "${1:-}" == --* ]]; do
+	case "$1" in
+		--no-png) png=false ;;
+		--part)
+			shift
+			if [[ ! "${1:-}" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ || ${BASH_REMATCH[1]} -gt ${BASH_REMATCH[2]} ]]; then
+				echo "--part takes a part and the number of parts, such as 1/2." >&2
+				exit 1
+			fi
+			part="${BASH_REMATCH[1]}"
+			parts="${BASH_REMATCH[2]}"
+			;;
+		*)
+			echo "There is no option $1." >&2
+			exit 1
+			;;
+	esac
 	shift
-fi
+done
 
 rm -rf "$out"
-mkdir -p "$out/cases"
+mkdir -p "$out/cases" "$out/claims"
 
 library=("$packages"/splash-the-musical-[0-9]*.tgz)
 icons=("$packages"/splash-the-musical-icons-*.tgz)
@@ -130,7 +150,16 @@ for name in "${cases[@]}"; do
 		exit 1
 	fi
 done
-echo "${#cases[@]} cases"
+
+# Every parts-th case, so a run of like cases, such as the animated ones, spreads over the parts.
+all=(cli "${cases[@]}")
+names=()
+for ((i = part - 1; i < ${#all[@]}; i += parts)); do names+=("${all[$i]}"); done
+if [[ ${#names[@]} -eq 0 ]]; then
+	echo "Part $part of $parts has no case, because there are ${#all[@]}." >&2
+	exit 1
+fi
+echo "${#names[@]} cases, part $part of $parts of ${#all[@]}"
 
 echo "npm stm: $(basename "${cli[0]}") over $(basename "${library[0]}") and $(basename "${icons[0]}")"
 mkdir -p "$out/node"
@@ -184,7 +213,8 @@ differences() {
 	)
 }
 
-echo "cli"
+# The checks of the command line, the case `cli`. They run one after another, beside the other cases.
+run_cli() {
 cli_folder="$out/cases/cli"
 mkdir -p "$cli_folder"
 sample="$repo/corpus/flowchart/docs-flowchart-001.mmd"
@@ -231,6 +261,11 @@ run "$cli_folder" not-mermaid -- parse "$cli_folder/config.json"
 run "$cli_folder" no-endings -- render "$sample" --ending first
 run "$cli_folder" state-not-mockup -- render "$sample" --state first
 run "$cli_folder" icons -- render "$cli_folder/icons.mmd"
+run "$cli_folder" avro -- render "$repo/corpus/avro/order.avsc" --focus customer
+run "$cli_folder" avro-format -- format "$repo/corpus/avro/order.avsc"
+run "$cli_folder" graphql -- render "$repo/corpus/graphql/shop.graphql" --focus 'Query > orders'
+run "$cli_folder" graphql-format -- format "$repo/corpus/graphql/shop.graphql"
+run "$cli_folder" graphql-warnings -- parse "$repo/corpus/graphql/split.graphql"
 flow="$repo/tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd"
 stated="$repo/corpus/mockup/$(cd "$repo/corpus/mockup" && grep -l '^states:' -- *.mockup | sort | sed -n 1p)"
 # The block of AnimationEndingTests, with two endings.
@@ -260,6 +295,28 @@ run "$cli_folder" mockup-option -- mockup --check --plain
 run "$cli_folder" mockup-no-file -- mockup --check "$cli_folder/missing.mockup"
 run "$cli_folder" mockup-stdin "$stated" -- mockup --check
 run "$cli_folder" mockup-not-mockup -- mockup --check "$sample"
+spec="$repo/corpus/openapi/form-bodies.yaml"
+run "$cli_folder" mockup-from-schema -- mockup --from-schema "$repo/corpus/jsonschema/form-long.yaml" --width 360
+run "$cli_folder" mockup-from-body -- mockup --from-schema "$spec" --focus '/orders > POST > body'
+run "$cli_folder" mockup-from-spec -- mockup --from-schema "$spec"
+run "$cli_folder" mockup-from-schema-stop -- mockup --from-schema "$spec" --focus '/orders > PUT'
+# A figure with a warning, and a source with no keyword.
+figure="$repo/corpus/figure/online-order.figure"
+printf '%s\n' 'figure A' path: '  one: First.' '  two' > "$cli_folder/bare.figure"
+printf '%s\n' path: '  one: First.' > "$cli_folder/no-keyword.figure"
+run "$cli_folder" figure-reference -- figure --reference
+run "$cli_folder" figure-none -- figure
+run "$cli_folder" figure-two-modes -- figure --reference --check
+run "$cli_folder" figure-check -- figure --check "$figure"
+run "$cli_folder" figure-check-warning -- figure --check "$cli_folder/bare.figure"
+run "$cli_folder" figure-check-json -- figure --check --json "$cli_folder/no-keyword.figure"
+run "$cli_folder" figure-not-figure -- figure --check "$sample"
+printf '%s\n' 'flowchart LR' '  a["Build: The compiler runs."] -->|failed| b[Mend]:::runner --> a' '  a --> c[Deploy]' > "$cli_folder/build.mmd"
+run "$cli_folder" figure-from-flowchart -- figure --from-flowchart "$cli_folder/build.mmd"
+run "$cli_folder" figure-from-figure -- figure --from-flowchart "$figure"
+run "$cli_folder" figure-parse -- parse "$figure"
+run "$cli_folder" figure-format -- format "$figure"
+run "$cli_folder" figure-render -- render "$figure"
 # A library, a source that uses it and a library with a problem, for a registry's file options.
 printf '%s\n' mockup components: '  Chip:' '    props:' '      text:' '      tone: info' '    body:' '      - .chip:' \
 	'          - slot: lead' '          - span: $text' > "$cli_folder/app.mockup"
@@ -282,6 +339,7 @@ run "$cli_folder" animated-endings -- render --animated "$cli_folder/endings.mmd
 run "$cli_folder" animated-ending -- render --animated "$cli_folder/endings.mmd" -o ending --ending "API 1 times out"
 run "$cli_folder" bundle-ending -- render --bundle "$cli_folder/endings.mmd" --ending "Happy path"
 run "$cli_folder" no-ending -- render --bundle "$cli_folder/endings.mmd" --ending Sad
+}
 
 # run_case <name>: the checks of one case, in its folder.
 run_case() {
@@ -322,19 +380,30 @@ run_case() {
 	fi
 }
 
-# The cases run side by side, a case to a processor, since each writes only to its own folder.
-parallel="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
-running=0
-for name in "${cases[@]}"; do
-	echo "$name"
-	run_case "$name" &
-	running=$((running + 1))
-	if [[ $running -ge $parallel ]]; then
-		wait
-		running=0
-	fi
+# The cases run side by side, since each writes only to its own folder. Each processor has a worker, which takes the next
+# case that no worker has, by making its folder in claims, until none is left. bash 3.2 has no wait -n for this.
+worker() {
+	local i
+	for i in "${!names[@]}"; do
+		mkdir "$out/claims/$i" 2> /dev/null || continue
+		echo "${names[$i]}"
+		if [[ "${names[$i]}" == cli ]]; then run_cli; else run_case "${names[$i]}"; fi
+	done
+}
+
+workers=()
+for ((i = 0; i < $(getconf _NPROCESSORS_ONLN 2> /dev/null || echo 4); i++)); do
+	worker &
+	workers+=($!)
 done
-wait
+stopped=false
+for pid in "${workers[@]}"; do
+	wait "$pid" || stopped=true
+done
+if [[ "$stopped" == true ]]; then
+	echo "A worker stopped before its cases were done, so not every case was compared." >&2
+	exit 1
+fi
 
 # Each line of the known differences is a case, a tab, its cause, a tab and its issue, such as #932.
 known_cause() { awk -F'\t' -v name="$1" '!/^#/ && $1 == name { print $2 " (" $3 ")"; exit }' "$known"; }
@@ -344,7 +413,7 @@ differ=()
 listed=()
 unlisted=()
 fixed=()
-for name in cli "${cases[@]}"; do
+for name in "${names[@]}"; do
 	folder="$(folder_of "$name")"
 	files="$(differences "$folder" | tr '\n' ' ')"
 	cause="$(known_cause "$name")"
@@ -361,7 +430,7 @@ echo "${#same[@]} cases the same, ${#differ[@]} different, ${#unlisted[@]} of th
 if [[ "$png" == true ]]; then
 	echo "PNG"
 	mkdir -p "$out/png"
-	for name in "${cases[@]}"; do
+	for name in "${names[@]}"; do
 		file="$(basename "$(folder_of "$name")")"
 		for side in dotnet node; do
 			[[ -f "$out/cases/$file/$side/render.png" ]] && cp "$out/cases/$file/$side/render.png" "$out/png/$file.$side.png"
@@ -375,10 +444,10 @@ fi
 {
 	echo "# The npm stm against .NET's stm"
 	echo
-	echo "$(basename "${cli[0]}") over $(basename "${library[0]}") and $(basename "${icons[0]}"), against src/SplashTheMusical.Cli, on ${#cases[@]} cases and the checks of the command line, \`cli\`."
+	echo "$(basename "${cli[0]}") over $(basename "${library[0]}") and $(basename "${icons[0]}"), against src/SplashTheMusical.Cli, on part $part of $parts of ${#all[@]} cases. The case \`cli\` is the checks of the command line."
 	echo "Written by tools/packages/cli-compare.sh."
 	echo
-	echo "stdout, stderr, the exit code and the files written are the same in $((${#same[@]})) of $((${#cases[@]} + 1)), and differ in ${#differ[@]}."
+	echo "stdout, stderr, the exit code and the files written are the same in ${#same[@]} of ${#names[@]}, and differ in ${#differ[@]}."
 	echo
 	if [[ ${#differ[@]} -gt 0 ]]; then
 		echo "| Case | Files that differ | Known cause |"

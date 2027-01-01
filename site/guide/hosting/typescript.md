@@ -139,6 +139,30 @@ import { myIconRegistry } from './my-icons.ts';
 serveRenders({ icons: myIconRegistry, modules: [Mockup.module] });
 ```
 
+### Avro and GraphQL schemas
+
+The package's own worker does not draw [Avro](/guide/schema-documents#avro) and
+[GraphQL](/guide/schema-documents#graphql) schemas, so that a page without one does not load the code. A page that has one writes a worker module that adds the module of the type, or `all` for every type of
+that subpath:
+
+```ts no-compile
+// schema-worker.ts
+import { avro, graphQL } from 'splash-the-musical/schema-modules';
+import { serveRenders } from 'splash-the-musical-viewer/worker';
+
+serveRenders({ modules: [avro, graphQL] });
+```
+
+```ts no-compile
+import { StmRenderer } from 'splash-the-musical-viewer';
+
+const renderer = new StmRenderer(new Worker(new URL('./schema-worker.js', import.meta.url), { type: 'module' }));
+document.querySelector('stm-diagram')!.renderer = renderer;
+```
+
+A click on a row then opens its level, as in an OpenAPI spec. Without the module, the `stm-render-error` event carries an
+error that names the module to add.
+
 The element's
 [README](https://github.com/ipjohnson/SplashTheMusical/blob/main/viewers/web/README.md) is its reference: every
 attribute, the controller, the events, the input and the styling. The site's live diagrams, such as those of

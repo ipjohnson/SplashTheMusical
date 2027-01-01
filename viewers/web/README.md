@@ -31,7 +31,7 @@ are the host's, built on `element.controller` and the events.
 | `source` | `source` | The source to draw |
 | `autoplay` | `autoplay` | `false` or `off` starts an animated diagram paused at its final state. Without it the diagram plays when it first comes into view |
 | `ending` | `ending` | The ending of an animation with endings to play, its first when left out |
-| `look` | `look` | The look to draw in, by its name, such as `midnight` |
+| `look` | `look` | The look to draw in, by its name, such as `midnight`. `stm` is the default, and `mermaid` draws as mermaid.js does |
 | `state` | `state` | The state of a mockup to draw, its first when left out |
 | `all-states` | `allStates` | Draws every state of a mockup side by side |
 | `icons` | | A URL of Iconify JSON icon sets, which the element fetches for the icons a diagram names |
@@ -131,6 +131,23 @@ document.querySelector('stm-diagram')!.renderer = renderer;
 ```
 
 One renderer serves any number of elements.
+
+### Avro schemas
+
+The package's own worker does not draw an Avro schema, so that a page without one does not load the code. Add its module
+in a worker module of the page:
+
+```ts
+// avro-worker.ts
+import { avro } from 'splash-the-musical/schema-modules';
+import { serveRenders } from 'splash-the-musical-viewer/worker';
+
+serveRenders({ modules: [avro] });
+```
+
+`graphQL` of the same subpath draws a GraphQL schema, and `all` holds every module that a page adds this way. Give the element a `StmRenderer` of the worker,
+as above. A click on a row then opens its level. Without the module, `stm-render-error` carries an error that names the
+module to add.
 
 ## Collapse and expand
 

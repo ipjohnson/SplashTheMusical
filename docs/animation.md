@@ -364,7 +364,7 @@ diagram with one word and gets the story that fits it. Anything `auto` plays can
 | Pie, XY, radar, quadrant, treemap, Venn, packet, kanban, journey | `point` |
 | Sankey | `flow` of every flow |
 | Wardley map | `flow` along the longest chain of links |
-| OpenAPI, AsyncAPI, JSON Schema, data documents | `tour` of the levels: the top level, then a `drill` into each of its rows that opens a level |
+| OpenAPI, AsyncAPI, JSON Schema, Avro, GraphQL, data documents | `tour` of the levels: the top level, then a `drill` into each of its rows that opens a level |
 
 `auto` picks `tour` only on a type drawn one level at a time, such as an OpenAPI spec, whose levels have no other order. When the preset it picks has nothing to play on the diagram, `auto` plays `build`: a
 flowchart without edges builds, and so does an XY chart without bars. The problems of the preset it did not play, such
@@ -569,8 +569,8 @@ It is not one of the state actions `mark`, `badge`, `count` and `fill`, which se
 type's step that names it is `PropertyNotApplicable`.
 
 A step's key `drill`, such as `drill: '/plans/{id}/steps > POST'`, is the action of a tree drawn one level at a time,
-such as an OpenAPI spec, which [docs/openapi.md](openapi.md#animation) gives, an AsyncAPI document, a JSON Schema or a
-data document, which [docs/data-documents.md](data-documents.md#animation) gives. `LevelModule` plays it for each. It names a level by its trail, as
+such as an OpenAPI spec, which [docs/openapi.md](openapi.md#animation) gives, an AsyncAPI document, a JSON Schema, an
+[Avro](avro.md) or a [GraphQL](graphql.md) schema or a data document, which [docs/data-documents.md](data-documents.md#animation) gives. `LevelModule` plays it for each. It names a level by its trail, as
 `RenderOptions.Focus` does, and moves to it as `state` moves a mockup to a state: the animation starts at the top level,
 a step without `drill` keeps the level before it, and `drill: ''` names the top level. Each level a step names is a
 layer of the id `level:` and its trail, such as `level:/plans/{id}/steps > POST`. The step fades its level in over
@@ -1318,7 +1318,7 @@ Diagrams of time play along their time. They have no links, so a target is a nam
 
 | Type | Nodes and groups | Drawn as one element |
 |---|---|---|
-| Gantt | Each task by its id, its name or `task:<n>` in the db's order, and each section by its name or `section:<n>` | A task's bar and its name, in two layers. A section's title |
+| Gantt | Each task by its id, its name or `task:<n>` in the db's order, and each section by its name or `section:<n>` | A task's bar and its name, in two layers. A section's title. In the [enhanced layout](enhanced-diagrams.md#the-gantt-charts-layout) the name is a follower of the task, with its other texts, its plan and the lines to it |
 | Timeline | Each period by its text or `period:<n>` in the order they are drawn, and each section by its text or `section:<n>` | A period's node, its events and their lines. A section's node |
 | Journey | Each task by its text or `task:<n>` in source order, and each section by its name or `section:<n>` | A task's line, face, card, people and label. A section's header |
 
@@ -1359,8 +1359,13 @@ layout, `AnimationSweeps` lowers it, as `AnimationMessages` lowers a travel, to 
 - the task's own `opacity`, 0 until the playhead has passed its end, so its bar and its name show whole then.
 
 Each key falls where the playhead passes a task's start or end, linear between, so the dash grows at the playhead's
-pace. `GanttModule` gives the time scale and the bars through `DiagramModuleBase.Sweep`, and `GanttRenderer` draws each growth
-after its bar, each copy after its name, and the playhead after the bars.
+pace. `GanttModule` gives the time scale and the bars through `DiagramModuleBase.Sweep`, and `GanttRenderer` and
+`GanttEnhancedRenderer` draw each growth after its bar, each copy after its name, and the playhead after the bars. In the
+enhanced layout a copy holds the task's other texts too, and its plan and the lines to it have copies of their own.
+
+A gantt chart's followers are `<task>~texts` and `<section>~texts`. They take the `opacity` tracks of their task or
+section, as [a pie's legend entries](#xy-pie-radar-and-quadrant-charts) do, and no `translate`, because
+`GanttModule.FollowerNudge` is 0 by 0. mermaid.js's layout has none.
 
 A note brackets a gantt chart's rows right of it, as a sequence diagram's messages, and a timeline's periods or a
 journey's tasks under the diagram, from the left of the span to its right, with its text on a pill below the middle,
@@ -1761,7 +1766,7 @@ path and `offset-distance` animated from 0% to 100%.
   them on a `g` around each part it draws: a node, a subgraph, an edge's path and its label, a message's text and
   line, and a participant's drawing at the top and the bottom. A participant's lifeline gets `stm-anim-N-fade`, which
   only its opacity animates, so a `scale` does not stretch it. Each state overlay gets the next classes after the
-  scope's elements, its followers, such as a pie's legend entries, and its layers, such as a mockup's pointer, on a `g` around it, and the `metadata` names it as the manifest does.
+  scope's elements, its followers, such as a pie's legend entries and a gantt task's texts, and its layers, such as a mockup's pointer, on a `g` around it, and the `metadata` names it as the manifest does.
 - `opacity`, `translate` and `scale` animate that group. `translate` and `scale` are CSS's own properties, with
   `transform-box: fill-box` and `transform-origin: 50% 50%`, so they compose with the `transform` attribute of what is
   inside and scale it about its centre. `fill`, `stroke`, `stroke-width` and `dash` animate the shapes inside: a node's
@@ -2142,8 +2147,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `|text|`, their natural order and auto, and both outputs and the frames of a corpus case of each.
   `AnimationTimeTypesTests` holds the gantt chart, the timeline and the journey: their names and numbers,
   natural order and auto, `sweep` and its expansion, problems and frames, `note` beside and under the diagram, `mark`
-  on a journey's face, `lowest` and `biggest`, and both outputs on a corpus case of each, and the browser check draws
-  `gantt/auto`, `gantt/sweep`, `timeline/auto`, `timeline/note`, `journey/auto` and `journey/steps`.
+  on a journey's face, `lowest` and `biggest`, and both outputs on a corpus case of each.
+  `GanttEnhancedAnimationTests` holds the effects of a gantt chart in the enhanced layout to the bars of their own tasks.
+  The browser check draws the `enhanced/gantt-` cases in the look `stm`, and `gantt/auto`, `gantt/sweep`, `timeline/auto`, `timeline/note`, `journey/auto` and `journey/steps`.
   `AnimationBoardTreeTests` holds the kanban board, the mindmap and the tree view: their names, natural order and auto,
   `move` and its slides, counts and grown columns, `expand` level by level, `focus` on a subtree, the problems, and both
   outputs on a corpus case of each, and the browser check draws `kanban/auto`, `kanban/move`, `mindmap/auto`,

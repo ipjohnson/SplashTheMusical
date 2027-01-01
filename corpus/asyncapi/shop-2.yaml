@@ -1,0 +1,159 @@
+# The events of shop.yaml in AsyncAPI 2.6. What 2.x cannot say is left out: a reply, a channel without an address, and the
+# messages of a channel with no operation.
+asyncapi: 2.6.0
+info:
+  title: Shop events
+  version: 1.4.0
+defaultContentType: application/json
+channels:
+  shop.orders.{region}.placed:
+    description: Every order a customer places
+    parameters:
+      region:
+        description: The region the order ships to
+        schema:
+          type: string
+          enum: [north, south, west]
+    subscribe:
+      operationId: announceOrder
+      summary: Tell the warehouse of a new order
+      message:
+        oneOf:
+          - $ref: '#/components/messages/OrderPlaced'
+          - messageId: OrderPlacedV1
+            summary: The first shape of the event, for old readers
+            contentType: application/vnd.shop.v1+json
+            payload:
+              type: object
+              required: [order]
+              properties:
+                order:
+                  type: string
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      sku: { type: string }
+                      count: { type: integer }
+    publish:
+      operationId: countOrders
+      summary: Count the orders of the day
+      message:
+        $ref: '#/components/messages/OrderPlaced'
+  shop.parcels.{parcelId}:
+    $ref: '#/components/channels/parcelMoved'
+  shop.stock.requests:
+    description: Questions about the stock
+    subscribe:
+      operationId: askStock
+      summary: Ask the stock before the order is paid
+      message:
+        messageId: StockQuestion
+        summary: Asks how many of an article are left
+        correlationId:
+          description: The id the answer repeats
+          location: $message.header#/correlationId
+        headers:
+          type: object
+          required: [replyTo]
+          properties:
+            replyTo: { type: string }
+        payload:
+          type: object
+          required: [sku]
+          properties:
+            sku: { type: string }
+  shop.prices.changed:
+    description: A price changed
+components:
+  channels:
+    parcelMoved:
+      parameters:
+        parcelId:
+          description: The parcel
+          location: $message.payload#/id
+          schema: { type: string }
+      publish:
+        operationId: followParcel
+        message:
+          $ref: '#/components/messages/ParcelMoved'
+        traits:
+          - $ref: '#/components/operationTraits/Tracked'
+  messages:
+    OrderPlaced:
+      summary: A customer placed an order
+      headers:
+        type: object
+        properties:
+          source:
+            description: The till or the site
+            type: string
+            enum: [till, site]
+      payload:
+        $ref: '#/components/schemas/Order'
+      traits:
+        - $ref: '#/components/messageTraits/Traced'
+    ParcelMoved:
+      summary: A parcel reached a stop
+      payload:
+        $ref: '#/components/schemas/Parcel'
+      traits:
+        - $ref: '#/components/messageTraits/Traced'
+  messageTraits:
+    Traced:
+      headers:
+        type: object
+        properties:
+          traceId:
+            type: string
+            format: uuid
+      correlationId:
+        location: $message.header#/traceId
+  operationTraits:
+    Tracked:
+      summary: Follow each parcel on the map
+  schemas:
+    Order:
+      description: An order of one customer
+      type: object
+      required: [id, customer, lines]
+      properties:
+        id:
+          type: string
+          format: uuid
+        customer:
+          $ref: '#/components/schemas/Customer'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+        note:
+          type: [string, 'null']
+        parcel:
+          $ref: '#/components/schemas/Parcel'
+    Customer:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+    Line:
+      type: object
+      properties:
+        sku: { type: string }
+        count: { type: integer }
+        price:
+          $ref: '#/components/schemas/Price'
+    Parcel:
+      description: A box on its way
+      type: object
+      properties:
+        id: { type: string }
+        stop: { type: string }
+        order:
+          $ref: '#/components/schemas/Order'
+    Price:
+      type: object
+      properties:
+        amount: { type: number }
+        currency: { type: string, enum: [EUR, SEK, NOK] }

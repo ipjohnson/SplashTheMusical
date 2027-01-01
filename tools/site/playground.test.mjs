@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { isMockupSource } from '../../site/.vitepress/theme/playground-source.js'
+import { isStmSource } from '../../site/.vitepress/theme/playground-source.js'
 import { versionedPlaygroundAssets } from '../../site/scripts/playground-assets.mjs'
 
 const read = file => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'))
@@ -17,16 +17,36 @@ test("the site's mermaid is the oracle's", () => {
 })
 
 test('an edited mockup uses the STM preview even when its body has an error', () => {
-	assert.equal(isMockupSource('mockup'), true)
-	assert.equal(isMockupSource('mockup # comment\nbody: ['), true)
-	assert.equal(isMockupSource('---\r\ntitle: Account settings\r\n---\r\n%% Notes\r\nmockup\r\nbody: []'), true)
-	assert.equal(isMockupSource('%%{init: {\n"theme": "dark"\n}}%% mockup\nbody: []'), true)
+	assert.equal(isStmSource('mockup'), true)
+	assert.equal(isStmSource('mockup # comment\nbody: ['), true)
+	assert.equal(isStmSource('---\r\ntitle: Account settings\r\n---\r\n%% Notes\r\nmockup\r\nbody: []'), true)
+	assert.equal(isStmSource('%%{init: {\n"theme": "dark"\n}}%% mockup\nbody: []'), true)
 })
 
 test('Mermaid source that mentions mockup still uses the comparison', () => {
-	assert.equal(isMockupSource('---\ntitle: mockup\n---\nflowchart LR\n  mockup --> diagram'), false)
-	assert.equal(isMockupSource('mockupExample\nbody: []'), false)
-	assert.equal(isMockupSource('%% mockup'), false)
+	assert.equal(isStmSource('---\ntitle: mockup\n---\nflowchart LR\n  mockup --> diagram'), false)
+	assert.equal(isStmSource('mockupExample\nbody: []'), false)
+	assert.equal(isStmSource('%% mockup'), false)
+})
+
+test('an AsyncAPI document and an OpenAPI spec use the STM preview', () => {
+	assert.equal(isStmSource('asyncapi: 3.0.0\nchannels: {}'), true)
+	assert.equal(isStmSource('---\ntitle: Shop\n---\n# The events\n\n# of a shop\nasyncapi: 2.6.0'), true)
+	assert.equal(isStmSource("'openapi': 3.1.0"), true)
+	assert.equal(isStmSource('{\n  "info": {},\n  "asyncapi": "3.0.0"\n}'), true)
+	assert.equal(isStmSource('asyncapi:3.0.0'), false)
+	assert.equal(isStmSource('flowchart LR\n  asyncapi: --> b'), false)
+	assert.equal(isStmSource('architecture-beta\n  group api(cloud)[API]'), false)
+})
+
+test('a source of a type of STM that starts with its keyword uses the STM preview', () => {
+	assert.equal(isStmSource('graphql\ntype Query { version: String }'), true)
+	assert.equal(isStmSource('---\ntitle: Shop\n---\n%% Notes\ngraphql\r\nscalar Day'), true)
+	assert.equal(isStmSource('avro\n"int"'), true)
+	assert.equal(isStmSource('jsonschema\n{}'), true)
+	assert.equal(isStmSource('graph LR\n  graphql --> b'), false)
+	assert.equal(isStmSource('graph\n  a --> b'), false)
+	assert.equal(isStmSource('graphqls\ntype Query { version: String }'), false)
 })
 
 test('the playground worker and loader URLs change with either asset', () => {

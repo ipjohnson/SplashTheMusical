@@ -70,7 +70,8 @@ class StmDiagram extends StatefulWidget {
   /// [renderer].
   final ITextMeasurer? textMeasurer;
 
-  /// The look to render in, such as `calm`, or the default.
+  /// The look to render in, such as `calm`, or `mermaid`, which draws as mermaid.js
+  /// does. Without one, the renderer's default, which is `stm`.
   final String? look;
 
   /// The colour painted behind the drawing over the whole box. Nothing is painted when it is null.

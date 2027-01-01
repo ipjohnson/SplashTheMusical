@@ -117,7 +117,9 @@ public class GanttAnnotationTests
 		warnings.Should().Equal([warning]);
 		document.DiagramAnnotations.Concat(document.Statements[1].Annotations).Count(a => a.Ignored).Should().Be(1);
 		var plain = $"gantt\nsection S\nPages :04/01/2027, 8d\ndateFormat DD/MM/YYYY\n";
-		Mermaid.Default.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(plain));
+		Mermaid.Default.RenderSvg(source).Should().Contain("stm-gantt-bar");
+		var mermaid = new RenderOptions { Look = "mermaid" };
+		Mermaid.Default.RenderSvg(source, mermaid).Should().Be(Mermaid.Default.RenderSvg(plain, mermaid));
 	}
 
 	[VerifyTest]
@@ -126,6 +128,8 @@ public class GanttAnnotationTests
 	[Row("%% @progress 5%\ngantt\n", "1:4: warning: '@progress' stands above a task, not above the keyword line.")]
 	[Row("gantt\na :2024-01-01, 1d\n%% @note Late\n", "3:4: warning: '@note' has no statement under it.")]
 	[Row("gantt\n%% @note a %%{ }\na :2024-01-01, 1d\n", "2:10: warning: '@note' holds '%%{', which starts a directive, so a write leaves it out.")]
+	[Row("gantt\na :vert, 2024-01-01, 1d\n%% @owner Ada\nb :vert, 2024-01-01, 1d\n", "3:4: warning: '@owner' stands above a task with a bar, not above a 'vert' task, which is a line.")]
+	[Row("gantt\n%% @planned 3d\na :crit, milestone, 2024-01-01, 1d\n", "2:4: warning: '@planned' above a milestone takes a date in the chart's dateFormat, and '3d' is a duration.")]
 	public void AMisplacedAnnotationIsAWarning(string source, string warning) => Parse(source).Warnings.Should().Equal([warning]);
 
 	[VerifyTest]

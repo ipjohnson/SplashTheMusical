@@ -5,7 +5,7 @@ using SplashTheMusical.Schemas;
 namespace SplashTheMusical.Diagrams.AsyncApi;
 
 /// <summary>
-/// The module of the diagram type <c>asyncapi</c>, STM's own: an AsyncAPI 3.x document, drawn one level at a time.
+/// The module of the diagram type <c>asyncapi</c>, STM's own: an AsyncAPI 2.x or 3.x document, drawn one level at a time.
 /// <see cref="AsyncApiLevels"/> maps the document onto the levels, and <see cref="LevelModule{TDocument}"/> draws one.
 /// </summary>
 internal sealed class AsyncApiModule : LevelModule<AsyncApiDocument>

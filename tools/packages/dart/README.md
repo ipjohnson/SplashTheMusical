@@ -46,6 +46,9 @@ diagram type, which `RenderOptions.styles` takes. `createMermaid` makes a `Merma
 `IIconProvider`, an `ITextMeasurer` or `Mockup.module`, and the default of each part left out. `mermaidValue` turns what
 `jsonDecode` gives into the `MermaidValue` of a site config. A source that does not parse throws `MermaidParseException`.
 
+`SchemaModules` has the modules of the diagram types that `Mermaid.default_` does not have, such as `SchemaModules.avro`
+and `SchemaModules.graphQL`, and `SchemaModules.all`. `createMermaid(modules: [SchemaModules.avro])` makes a `Mermaid` that draws Avro schemas.
+
 `lookPaint(fill, stroke)`, `textMetrics(width, ascent, descent)` and `mermaidIcon(body, width: 24, height: 24)` make the
 values a look, an `ITextMeasurer` and an `IIconProvider` give. `timeSpanFromSeconds` makes the `TimeSpan` of
 `ResourceLimits.renderDeadline`, and `animationFrameAt` and `animationStateAt` give an `AnimatedSvg` at a time in

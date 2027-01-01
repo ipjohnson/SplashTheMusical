@@ -69,6 +69,7 @@ as SVG, in both SVG outputs and in every look.
 - [Problems](#problems)
 - [What an agent is given](#what-an-agent-is-given)
 - [From an HTML prototype](#from-an-html-prototype)
+- [From a schema](#from-a-schema)
 - [The engine](#the-engine)
 - [Cost](#cost)
 - [What stays out](#what-stays-out)
@@ -124,6 +125,7 @@ Each section of this design and what of it the code does, as of the date above.
 | [Problems](#problems) | Every error, warning and limit of the section |
 | [What an agent is given](#what-an-agent-is-given) | `stm mockup --reference`, `Mockup.Reference`, `stm mockup --components` and `stm mockup --check` |
 | [From an HTML prototype](#from-an-html-prototype) | `stm mockup --from-html` and `Mockup.FromHtml` |
+| [From a schema](#from-a-schema) | `stm mockup --from-schema` and `Mockup.FromSchema`, for a JSON Schema and for a body or a schema of an OpenAPI spec |
 | [The engine](#the-engine) | PickwickTriplets, with flex layout, tables, simple grids and a fieldset's legend, held to Chromium by `corpus/mockup` and to InauguralSwim's subset by CI's `swim-mockup` job |
 
 ### Not built yet
@@ -1703,6 +1705,85 @@ for a built site or a framework's app, whose page a script fills in and whose CS
 Each warning is printed on standard error as `<file>:<line>:<column>: warning <code>: <message>`, with what was
 dropped and what the subset takes in its place, so an agent fixes the HTML and converts it again. HTML that holds no
 element, such as a text or a YAML file, is the error `Html`, and the command exits with 1. A usage error exits with 2.
+
+## From a schema
+
+`stm mockup --from-schema user.schema.json > user.mockup` writes the mockup of the form a person would fill in for a JSON
+Schema, which an author edits, restyles or gives states. `Mockup.FromSchema` is the same conversion for a host. It draws
+nothing itself. `MockupFromSchema` is its code. It reads the schema with the reader of
+[the type `jsonschema`](json-schema.md), so the same text that `stm render` draws gives a form, and a problem has the
+same message and place. The mockup is in [the canonical form](#the-canonical-form), and `stm mockup --check` has no
+problem with it. `--width` sets `canvas.width`, which is 480 when it is left out.
+
+![The form New order that the command writes: a required Email with its help text, a Delivery select that shows standard, a fieldset Address with a required Street and City, a Gift note and the button Submit](mockup/form.png)
+
+`--focus` names the schema to convert as [`stm render --focus`](json-schema.md) does, such as `address` or
+`$defs > Address`. Without it the form is of the root.
+
+### A body of an OpenAPI spec
+
+A file whose first key is `openapi` is read with the reader of [the type `openapi`](openapi.md), and `--focus` is the
+trail that `stm render --focus` takes through its paths, to a request body or to any schema below an operation:
+
+```bash
+stm mockup --from-schema api.yaml --focus '/orders > POST > body' > order.mockup
+```
+
+- **A body** is its first media type that has a schema. `body > text/plain` names another one.
+- **The heading** is the schema's `title`, or its name in words, or else the operation's `summary`.
+- **A spec without `--focus`** is an error that lists the focus of each body with a form, so the next call can copy one.
+  A body whose schema describes no value, such as `type: object` alone, is not listed.
+- **A focus that names no schema** is an error that says where it stops. At a path or an operation it lists the bodies
+  below.
+
+Each problem is printed on standard error as [`--from-html`](#from-an-html-prototype) prints it, and an error exits
+with 1. A usage error exits with 2.
+
+### What the form holds
+
+| Schema | Form |
+|---|---|
+| A string | An `input`. The formats `email`, `date`, `password`, `uri` and `phone` give it that `type`, and any other format gives it none |
+| A string with a `minLength` or `maxLength` over 120, and no `format` or `pattern` | A `textarea` |
+| `number`, `integer` | An `input` of type `number` |
+| `boolean` | A check box with its label beside it |
+| `enum`, or a `oneOf` of `const` schemas | A `select` of the values, or of the schemas' titles |
+| `const` | An `input` that shows the value. A boolean one is a check box that only a `default` or an example checks, because `const: true` is often what a person has to agree to |
+| An object with fields | A `fieldset.panel` with the label as its `legend` |
+| An object that lists no fields | A `textarea` |
+| An array of plain values | One control and the button Add |
+| Another array | A `fieldset.panel` with one item and a button such as Add book. A tuple has a field for each place |
+| `oneOf`, `anyOf` | A `select` of the schemas, and the fields of one. A choice of one schema and `null` is that schema |
+| `allOf` | One form of the fields of every member |
+| No type, a list of types, or `true` | An `input` |
+
+- **A label** is the field's own `title`, or else its name in words, such as Shipping address for `shippingAddress`,
+  Postal code for `postal_code` and Customer ID for `customerId`. The title of a schema that a `$ref` refers to is not
+  a label, because two fields may refer to one schema.
+- **A required field** has the mark `span.fail: "*"` after its label, and so has the select of a choice that stands for
+  one. The `description` is a `small.muted` under the control, its first paragraph alone.
+- **A value** is the `default`, or the first of `examples`, or OpenAPI's `example`. One of an object or an array around
+  the field comes before the field's own. Without one the control is empty, and a select has an empty option first. STM
+  makes no value up. So a value of `auto` is written `"auto "`, because `value: auto` would be one that STM makes up.
+- **A choice** shows the first schema, or the one whose `const` field has the value given. The select stands for the
+  field that is a `const` in every schema, or for the one OpenAPI's `discriminator` names, and that field is not drawn
+  again. The select has that field's label and help text, and its `default` or example picks the schema. What the object
+  around the choice says of the field comes before what the chosen schema says. Without such a field the label is Type.
+  The help text is the chosen schema's `description` when the field has none.
+- **A group that the form does not open** is a button that names its schema, such as Add book: a schema inside itself,
+  a fieldset inside three others, and a `$ref` out of the document. So a schema that contains itself gives a form that
+  ends.
+- **Left out** are a field that is `readOnly` or whose schema is `false`, and what `if`, `dependentSchemas`, `not` and
+  `patternProperties` say, because one picture of a form has no moment at which a condition starts to hold.
+- **A root that describes no value** and has `$defs` or `definitions` gives a form with a field or a group for each of
+  them, and a warning. Without them it is an error, and the result is `null`.
+- **The look** is the default preset's, with its classes `panel`, `row`, `grow`, `muted`, `fail` and `primary`. The form
+  has a `style` block of at most four rules, because the presets have no class for the space between fields, and because
+  an input, a select and a textarea have different widths without one. The canvas is 480 pixels wide, or as wide as the
+  call says.
+- **A text that its box would cut** is cut in the source, with `…`. A plain string whose value is too long for an input
+  is in a textarea. The widths are those of the default preset and font.
+- **A form of more elements than `MaxElements`** is refused with a `MermaidResourceLimitException`, as a mockup is.
 
 ## The engine
 

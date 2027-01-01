@@ -1,27 +1,35 @@
 # The asyncapi diagram type
 
-STM draws an AsyncAPI 3.x document, in YAML or JSON, one level at a time. The top level lists the channels. A channel's
-level lists its operations, messages and parameters, an operation's level lists its messages and its reply, and a
-message's level lists its payload, headers, content type and correlation id. The payload and the headers open the
+STM draws an AsyncAPI 2.x or 3.x document, in YAML or JSON, one level at a time. The top level lists the channels. A
+channel's level lists its operations, messages and parameters, an operation's level lists its messages and its reply,
+and a message's level lists its payload, headers, content type and correlation id. The payload and the headers open the
 levels of their schemas, as in [the openapi type](openapi.md#schema-levels).
 
 The type is STM's own. mermaid.js has no such type, so a document has no oracle, no L-level ledger and no case in the
 conformance harness. Its cases are in [corpus/asyncapi](../corpus/asyncapi/README.md). The design is
 ipjohnson/SplashTheMusical#1160, and the rules are those of the
-[AsyncAPI 3.0](https://github.com/asyncapi/spec/blob/v3.0.0/spec/asyncapi.md) and
-[3.1](https://github.com/asyncapi/spec/blob/v3.1.0/spec/asyncapi.md) specifications.
+[AsyncAPI 2.6](https://github.com/asyncapi/spec/blob/v2.6.0/spec/asyncapi.md),
+[3.0](https://github.com/asyncapi/spec/blob/v3.0.0/spec/asyncapi.md) and
+[3.1](https://github.com/asyncapi/spec/blob/v3.1.0/spec/asyncapi.md) specifications and of the
+[migration notes to 3.0](https://www.asyncapi.com/docs/migration/migrating-to-v3).
 
 ## What an author and a host get
 
 A document draws unchanged. STM knows it by its first key: YAML whose first key is `asyncapi`, after any comment lines,
 or a JSON object with an `asyncapi` key. No keyword line goes before it, and front matter is optional. A YAML document
-that starts with `---` needs front matter before it, as an OpenAPI spec does. `Mermaid.Write` writes a document back as
-it is.
+that starts with `---` needs front matter before it, as an OpenAPI spec does. `stm` reads a `.yaml` file with front
+matter as a stream of YAML documents, so a document with front matter goes in a `.mmd` file. `Mermaid.Write` writes a
+document back as it is.
 
 ```bash
 stm render events.asyncapi.yaml -o channels.svg
 stm render events.asyncapi.yaml --focus 'orderPlaced > announceOrder > OrderPlaced > payload' -o order.svg
 ```
+
+The first command draws the channels. The second names a trail of rows, and draws the level at its end. In a 2.x
+document a channel's name is its address, so the trail starts with it: `'shop.orders.{region}.placed > announceOrder'`.
+
+Any minor version of 2 or 3 is read. Another version is an error at its value that names the versions STM reads.
 
 `Mermaid.CoreModules` lists the type, so every host of STM draws it, and the viewers drill through it.
 `RenderOptions.Focus`, `LevelPage`, `LevelFilter`, `Mermaid.Level` and the animation's `drill` steps work as they do
@@ -39,7 +47,7 @@ The model does not show the version of AsyncAPI it came from. `AsyncApiLevels` m
 | An operation | A row per message, then `reply`. The title is the action and the address, such as `send shop.orders`. |
 | A reply | A row per message, then the `channel` it is on and the `address` that a message gives for it. |
 | Messages | A row per message: its name, its summary and its payload's type. |
-| Parameters | A row per parameter: its name, the values of its `enum` as chips, its description and its `location`. |
+| Parameters | A row per parameter: its name, the values of its `enum` as chips, its type, its description and its `location`. A parameter of 2.x with a schema of `components` opens it. |
 | A message | `payload`, `headers`, `content type` and `correlation id`, each when the message has it. A content type from the document's `defaultContentType` has the badge `default`. |
 | A schema | Its fields, with the switch of two filters, `required` and `all`. |
 
@@ -64,12 +72,34 @@ A summary is the first line of the object's `summary`, or else of its `title`, o
   does not read is part of that schema, so it is no error.
 - **Discriminator.** AsyncAPI's `discriminator` is the name of a field. That field has the badge `discriminator`.
 
+## The rules of 2.x
+
+The 2.x reader fills the same model, so the same API draws the same chips, operations and messages in either version.
+`corpus/asyncapi/shop-2.yaml` is `shop.yaml` in 2.6, and `AsyncApiTwoTests` holds the two to each other.
+
+- **Publish and subscribe.** They say what others do on the channel, and the chips say what the application does. So
+  `publish` is a `receive`, because the specification calls its messages "consumed by the application from the channel".
+  `subscribe` is a `send`, because its messages are "produced by the application and sent to the channel".
+- **Channels.** A channel's key is its address, which is also its name.
+- **Operations.** An operation's name is its `operationId`, or else the word `publish` or `subscribe`. They are listed
+  in the document's order.
+- **Messages.** An operation's `message` is one message, or several in a `oneOf`. A message's name is its `messageId`,
+  or else its name in `components.messages`, or else its `name`, or else `message`. A second message of one name on the
+  channel is `message 2`. A channel's messages are those of its two operations, and one that both use is listed once.
+- **Traits.** They merge with JSON Merge Patch as in 3.x, and the other way round: a trait replaces what the object
+  says. The migration notes describe this under "New trait behavior".
+- **Schema formats.** `schemaFormat` is a key of the message or its trait and says how the payload is written. The
+  headers are always AsyncAPI's own schema. A `$ref` in a payload of a format STM does not read is not checked, so one
+  to an Avro file is no error.
+- **Parameters.** A parameter has a `schema`, which gives its type and its `enum`.
+- **Replies.** 2.x has none.
+
 ## The focus
 
 A focus is a trail of row keys from the Channels level down, with `>` between them. A channel's key is its name in the
 document and not its address, so `orderPlaced > announceOrder` still names its level when the address changes. An
-operation's and a message's key is its name too. When a document names an operation `messages` or a message `reply`,
-the row of that name that STM adds has the key `messages 2` or `reply 2`.
+operation's and a message's key is its name too. A `>` or a `\` in a name is written `\>` or `\\`. When a document names
+an operation `messages` or a message `reply`, the row of that name that STM adds has the key `messages 2` or `reply 2`.
 
 ## The asyncapi block
 
@@ -105,10 +135,11 @@ and the plan it is part of. The others are this document's, and a review of it c
 | 8 | A channel's messages and parameters | One row each that opens the list, because an operation and a message often have one name, and a focus names a row by it | This document's |
 | 9 | The colours of the actions | `send` green as POST, `receive` blue as GET | This document's |
 | 10 | The switch of a schema | `required` and `all`. A message has no request and response | This document's |
+| 11 | `publish` and `subscribe` of 2.x | `receive` and `send`, as the application does them | The Program Manager's |
+| 12 | The name of a message of 2.x | `messageId` first, because 3.0's migration makes it the message's key | This document's |
 
 ## What is not built
 
-- AsyncAPI 2.x, which is an error that names the version. #1160 has it next.
 - Bindings, servers, security schemes, tags, examples and external documentation.
 - Operations, channels and messages of `components` that no channel uses.
 
@@ -116,7 +147,10 @@ and the plan it is part of. The others are this document's, and a review of it c
 
 | File | What it does |
 |---|---|
-| `src/SplashTheMusical/Diagrams/AsyncApi/AsyncApiReader.cs` | Reads a 3.x document into the model, and checks the version, the channels, the operations and every `$ref` |
+| `src/SplashTheMusical/Diagrams/AsyncApi/AsyncApiReader.cs` | Reads a document into the model, and checks the version and every `$ref` |
+| `src/SplashTheMusical/Diagrams/AsyncApi/AsyncApiMapper.cs` | What the two versions share: the channels, and the errors of a value of the wrong shape |
+| `src/SplashTheMusical/Diagrams/AsyncApi/AsyncApi2Mapper.cs` | Maps a 2.x document onto the model |
+| `src/SplashTheMusical/Diagrams/AsyncApi/AsyncApi3Mapper.cs` | Maps a 3.x document onto the model |
 | `src/SplashTheMusical/Diagrams/AsyncApi/AsyncApiModel.cs` | The channels, operations, messages, parameters and replies |
 | `src/SplashTheMusical/Diagrams/AsyncApi/AsyncApiObject.cs` | An operation or a message with its traits merged |
 | `src/SplashTheMusical/Diagrams/AsyncApi/AsyncApiSchema.cs` | A payload or headers, and the schema formats |

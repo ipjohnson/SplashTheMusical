@@ -15,6 +15,7 @@ using SplashTheMusical.Diagrams.Cynefin;
 using SplashTheMusical.Diagrams.Data;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.EventModeling;
+using SplashTheMusical.Diagrams.Figure;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.Git;
@@ -84,6 +85,7 @@ public sealed partial class Mermaid : IMermaid
 	/// <param name="options">The options of every call. Default: <see cref="MermaidOptions.Default"/>.</param>
 	/// <param name="modules">
 	/// Diagram modules besides <see cref="CoreModules"/>. A module of a type a core module has replaces it.
+	/// <see cref="SchemaModules"/> gives the modules of STM's own that the core list leaves out.
 	/// </param>
 	/// <param name="textMeasurer">Measures label text. Default: <see cref="TextMeasurer.Default"/>.</param>
 	/// <param name="icons">The icons diagrams can name. Default: <see cref="IconRegistry.Default"/>.</param>
@@ -156,10 +158,10 @@ public sealed partial class Mermaid : IMermaid
 	}
 
 	/// <summary>
-	/// The looks every instance knows: <see cref="MermaidJsLook.Default"/>, which draws when no look is named, and the
-	/// looks of <see cref="StmLook.All"/>.
+	/// The looks every instance knows: <see cref="StmDefaultLook"/>, which draws when no look is named,
+	/// <see cref="MermaidJsLook.Default"/>, and the looks of <see cref="StmLook.All"/>.
 	/// </summary>
-	public static IReadOnlyList<IDiagramLook> CoreLooks => new ReadOnlyCollection<IDiagramLook>([MermaidJsLook.Default, .. StmLook.All]);
+	public static IReadOnlyList<IDiagramLook> CoreLooks => new ReadOnlyCollection<IDiagramLook>([StmDefaultLook.Instance, MermaidJsLook.Default, .. StmLook.All]);
 
 	/// <summary>The diagram modules of the core, one per diagram type STM supports.</summary>
 	public static IReadOnlyList<IDiagramModule> CoreModules => BuildCoreModules();
@@ -211,6 +213,7 @@ public sealed partial class Mermaid : IMermaid
 			JsonSchemaModule.Instance,
 			DataModule.Instance,
 			Mockups.MockupModule.Instance,
+			FigureModule.Instance,
 		];
 		return modules.AsReadOnly();
 	}
@@ -220,6 +223,9 @@ public sealed partial class Mermaid : IMermaid
 	/// <see cref="MermaidBufferPool"/> of its own.
 	/// </summary>
 	public static Mermaid Default { get; } = MakeDefault();
+
+	/// <summary>The start of mermaid.js's message of a source that no detector matches.</summary>
+	internal const string NoTypeDetected = "No diagram type detected matching given configuration for text: ";
 
 	private static Mermaid MakeDefault() => new();
 
@@ -366,7 +372,7 @@ public sealed partial class Mermaid : IMermaid
 		if (type is null)
 		{
 			diagnostics.Add(Error(
-				"No diagram type detected matching given configuration for text: " + DiagramDetector.DetectedText(source[keyword..]),
+				NoTypeDetected + DiagramDetector.DetectedText(source[keyword..]),
 				source,
 				keyword));
 			return null;
@@ -389,7 +395,7 @@ public sealed partial class Mermaid : IMermaid
 
 		if (!_modules.TryGetValue(type, out var module))
 		{
-			diagnostics.Add(Error($"STM does not support the {type} diagram yet.", source, keyword));
+			diagnostics.Add(Error(AddedTypes.Missing(type) ?? $"STM does not support the {type} diagram yet.", source, keyword));
 			return null;
 		}
 
@@ -411,6 +417,11 @@ public sealed partial class Mermaid : IMermaid
 		document.DisplayMode = preamble.DisplayMode;
 		document.FrontMatterConfig = preamble.FrontMatterConfig;
 		document.Directives.InsertRange(0, preamble.Directives);
+		if (UnknownLook(document) is { } unknown)
+		{
+			diagnostics.Add(unknown);
+		}
+
 		if (preamble.FrontMatterAnimation is { } block)
 		{
 			document.FrontMatterAnimation = block;
@@ -538,7 +549,8 @@ public sealed partial class Mermaid : IMermaid
 			throw new ArgumentException($"The SVG id '{id}' is not a CSS identifier.", nameof(options));
 		}
 
-		var look = LookFor(options);
+		var look = LookFor(document, options);
+		ReportLook(document, options);
 		var animationOptions = options?.Animation ?? _options.Animation;
 		ReportAnimation(document, animationOptions, options?.Diagnostics);
 		var chosen = AnimationEndings.Played(document.Animation, animationOptions, options?.Diagnostics);
@@ -546,6 +558,11 @@ public sealed partial class Mermaid : IMermaid
 		if ((options?.StrictStyling ?? _options.StrictStyling) is { } strict)
 		{
 			var styler = new StrictStyler(strict, options?.Diagnostics, report: true);
+			if (LookAnnotation(document) is { } annotation)
+			{
+				styler.Drop($"@look {annotation.Value}");
+			}
+
 			documentConfig = styler.Config(documentConfig);
 			if (module is DiagramModuleBase strippable)
 			{
@@ -553,7 +570,7 @@ public sealed partial class Mermaid : IMermaid
 			}
 		}
 
-		var styles = Styles(StyleKey(document.DiagramType, documentConfig, options), options);
+		var styles = Styles(StyleKey(document.DiagramType, documentConfig, look, options), options);
 		var config = styles.Config;
 		var context = new DiagramRenderContext(styles, id, _textMeasurer, _icons, _layoutEngines, limits, options?.AllowRemoteImages ?? _options.AllowRemoteImages, options?.Diagnostics, checkpoint)
 		{
@@ -766,7 +783,7 @@ public sealed partial class Mermaid : IMermaid
 	{
 		ArgumentNullException.ThrowIfNull(diagramType);
 		ModuleFor(diagramType);
-		return Styles(StyleKey(diagramType, PreambleConfig.None, options), options);
+		return Styles(StyleKey(diagramType, PreambleConfig.None, LookFor(options), options), options);
 	}
 
 	/// <summary>The key of a render of <paramref name="document"/>, whose config is without the keys strict styling drops.</summary>
@@ -778,18 +795,75 @@ public sealed partial class Mermaid : IMermaid
 			documentConfig = new StrictStyler(strict, null, report: false).Config(documentConfig);
 		}
 
-		return StyleKey(document.DiagramType, documentConfig, options);
+		return StyleKey(document.DiagramType, documentConfig, LookFor(document, options), options);
 	}
 
 	/// <summary>
 	/// The key of a render. A site config of the call gets its own <see cref="ConfigSite"/>, so a call that passes a new
 	/// one hashes it and, unless an equal key is cached, initializes it.
 	/// </summary>
-	private MermaidStyleKey StyleKey(string diagramType, MermaidValue documentConfig, RenderOptions? options)
+	private MermaidStyleKey StyleKey(string diagramType, MermaidValue documentConfig, ResolvedLook look, RenderOptions? options)
 	{
-		var look = LookFor(options);
 		var site = options?.SiteConfig is { } siteConfig ? look.SiteOf(WithLockedKeys(siteConfig, _options.LockedKeys)) : look.Site;
 		return new MermaidStyleKey(diagramType, _modules.GetValueOrDefault(diagramType) as IDiagramStyleRules, site, documentConfig, look.PerCall || !ReferenceEquals(site, look.Site) || documentConfig.Entries.Count > 0);
+	}
+
+	/// <summary>
+	/// The look a render of <paramref name="document"/> draws in: the one its <c>@look</c> names when the instance has it,
+	/// and otherwise the options' or the instance's. <see cref="MermaidOptions.LockLook"/> and strict styling keep the
+	/// host's.
+	/// </summary>
+	/// <inheritdoc cref="LookFor(RenderOptions?)"/>
+	private ResolvedLook LookFor(MermaidDocument document, RenderOptions? options)
+	{
+		var host = LookFor(options);
+		return LookAnnotation(document) is { Value: { } name } && !_options.LockLook && (options?.StrictStyling ?? _options.StrictStyling) is null
+			? FindLook(name) ?? host
+			: host;
+	}
+
+	/// <summary>The last <c>@look</c> of the document that has a name, which is the one that counts, or <c>null</c>.</summary>
+	private static MermaidAnnotation? LookAnnotation(MermaidDocument document)
+	{
+		var annotations = document.DiagramAnnotations;
+		for (var i = annotations.Count - 1; i >= 0; i--)
+		{
+			if (annotations[i] is { Word: "look", Ignored: false, Value: not null } annotation)
+			{
+				return annotation;
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>The warning that the document's <c>@look</c> names no look of this instance, or <c>null</c>.</summary>
+	private MermaidDiagnostic? UnknownLook(MermaidDocument document) =>
+		LookAnnotation(document) is { Value: { } name } annotation && FindLook(name) is null
+			? new MermaidDiagnostic(DiagnosticSeverity.Warning, $"'@look' takes the name of a look, and no look is named '{name}'.", annotation.Line, annotation.ValueColumn) { Length = name.Length }
+			: null;
+
+	/// <summary>
+	/// Gives the options' diagnostics the warning of <see cref="UnknownLook"/>, unless the host's look is kept whatever
+	/// the document names, or the diagnostics have it from the parse.
+	/// </summary>
+	private void ReportLook(MermaidDocument document, RenderOptions? options)
+	{
+		if (options?.Diagnostics is not { } diagnostics || _options.LockLook || (options.StrictStyling ?? _options.StrictStyling) is not null
+			|| UnknownLook(document) is not { } unknown)
+		{
+			return;
+		}
+
+		foreach (var given in diagnostics)
+		{
+			if (given.Line == unknown.Line && given.Column == unknown.Column && given.Message == unknown.Message)
+			{
+				return;
+			}
+		}
+
+		diagnostics.Add(unknown);
 	}
 
 	/// <summary>The look the options name or give, or the instance's.</summary>
@@ -845,17 +919,21 @@ public sealed partial class Mermaid : IMermaid
 
 	/// <summary>The look of the instance named <paramref name="name"/>, else the built-in scheme, resolved on first use.</summary>
 	/// <exception cref="ArgumentException">No look answers to <paramref name="name"/>.</exception>
-	private ResolvedLook LookFor(string? name, string parameter)
+	private ResolvedLook LookFor(string? name, string parameter) =>
+		FindLook(name ?? StmDefaultLook.Instance.Name) ?? throw new ArgumentException($"No look is named '{name}'.", parameter);
+
+	/// <summary>The look of the instance named <paramref name="name"/>, else the built-in scheme, resolved on first use, or <c>null</c>.</summary>
+	private ResolvedLook? FindLook(string name)
 	{
-		if (_looks.TryGetValue(name ?? MermaidJsLook.Default.Name, out var look))
+		if (_looks.TryGetValue(name, out var look))
 		{
 			return look;
 		}
 
-		var index = name is null ? -1 : ColorSchemeLook.BuiltInIndex(name);
+		var index = ColorSchemeLook.BuiltInIndex(name);
 		if (index < 0)
 		{
-			throw new ArgumentException($"No look is named '{name}'.", parameter);
+			return null;
 		}
 
 		if (Volatile.Read(ref _schemes[index]) is { } scheme)
@@ -876,7 +954,7 @@ public sealed partial class Mermaid : IMermaid
 	private IDiagramModule ModuleFor(string diagramType) =>
 		_modules.TryGetValue(diagramType, out var module)
 			? module
-			: throw new NotSupportedException($"No diagram module handles the {diagramType} diagram.");
+			: throw new NotSupportedException(AddedTypes.Missing(diagramType) ?? $"No diagram module handles the {diagramType} diagram.");
 
 	/// <summary>
 	/// The groups of the diagram in <paramref name="source"/> that a host can collapse and expand, in the order of the

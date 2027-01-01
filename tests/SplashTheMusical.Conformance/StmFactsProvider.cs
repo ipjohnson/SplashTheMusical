@@ -34,6 +34,9 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public sealed partial class StmFactsProvider : IFactsProvider
 {
+	/// <summary>The look STM is compared with mermaid.js in, <see cref="MermaidJsLook"/>'s, whatever a host gets that names none.</summary>
+	public const string OracleLook = "mermaid";
+
 	/// <summary>
 	/// The oracle's site config, with <c>handDrawn: heavy</c>, STM's own key, so a case in the <c>handDrawn</c> look is
 	/// drawn as mermaid.js draws it and not in STM's light drawing, the default.
@@ -65,7 +68,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 
 	private static readonly Lazy<IReadOnlySet<string>> UndefinedSitePaths = new(() => ConfigLines.UndefinedPaths(CorpusCheck.CorpusRoot));
 
-	private static readonly Mermaid DefaultStm = new(new MermaidOptions { DagreForElk = true, SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
+	private static readonly Mermaid DefaultStm = new(new MermaidOptions { Look = StmFactsProvider.OracleLook, DagreForElk = true, SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
 
 	/// <summary>The engines of the contexts made here, which lay out <c>elk</c> with the dagre port as <see cref="DefaultStm"/> does.</summary>
 	private static readonly LayoutEngines DagreForElk = new([], null, dagreForElk: true);

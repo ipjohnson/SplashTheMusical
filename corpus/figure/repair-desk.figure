@@ -1,0 +1,27 @@
+figure What happens at a repair desk
+subtitle: One morning a month, where neighbours repair each other's things.
+direction: right
+
+role repair = active: someone works on it
+mark tools: Needs the tool box
+
+path: From the door to the door
+  registered: The owner says what is broken and since when.
+  > a volunteer with the right skill is free
+  opened [repair, tools]: The volunteer and the owner look for the fault.
+  > they both agree on what is wrong > (worth a repair)
+  mended [repair, tools]: They change the part that is broken.
+  > it runs for five minutes
+  taken home [end]: The owner takes it along and signs the list.
+
+left: Waiting
+  next month: The owner comes back with a part that has to be ordered.
+  opened -> next month: the part is in no drawer here
+  next month -> opened: the owner brings the part that was missing
+  registered -> next month: nobody of that skill is here this morning
+
+right: No repair
+  given up [end]: The owner takes it to the collection point.
+  fail (worth a repair) -> given up: a new one costs less than the part
+  fail mended -> given up: it still fails after the second attempt
+  opened -> registered: it is another thing than the list says

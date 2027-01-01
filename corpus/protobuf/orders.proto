@@ -1,0 +1,84 @@
+// Copyright of the shop, which a blank line parts from the package.
+
+syntax = "proto3";
+
+// The orders of a shop.
+package shop.orders.v1;
+
+import "google/protobuf/timestamp.proto";
+import public "shop/money.proto"; // Prices
+
+option java_package = "com.example.shop";
+option (shop.audit) = {
+  level: HIGH   // kept for a year
+  tags: ["orders", 'a "quoted" one']
+  owner { name: "shop" }
+};
+
+/*
+ * Takes orders and follows them.
+ *
+ * Every call needs a customer.
+ */
+service OrderService {
+  // Places an order.
+  rpc Place(PlaceRequest) returns (Order) {
+    option (google.api.http) = {
+      post: "/v1/orders"
+      body: "*"
+    };
+    option deprecated = false;
+  }
+  rpc Watch(WatchRequest) returns (stream Order); // Sends each change
+  rpc Upload(stream .shop.orders.v1.Line) returns (Summary) {}
+  rpc Chat(stream Note) returns (stream Note);
+}
+
+/// An order of one customer.
+message Order {
+  string id = 1;
+  optional string note = 2; /* What the customer
+                             * wrote */
+  // The lines,
+  // in their order.
+  repeated Line lines = 3 [packed = false, (shop.column).width = 12];
+  map<string, .shop.orders.v1.Line> by_sku = 4 [deprecated = true];
+  google.protobuf.Timestamp placed_at = 0x10;
+  // How it is paid.
+  oneof payment {
+    option (shop.exclusive) = true;
+    Card card = 5;
+    string voucher = 6 [json_name = "voucher" "Code"]; // A code
+  }
+  State state = 7;
+  reserved 8, 10 to 12, 100 to max; // Once the colour
+  reserved "colour", 'size';
+
+  // Where an order is.
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    STATE_OPEN = 1 [(shop.label) = "open"];
+    STATE_CLOSED = -1;
+    reserved -5 to -2, 9 to max;
+    reserved "STATE_LOST";
+  }
+
+  message Card { string number = 1; } // Never logged
+}
+
+message Line { string sku = 1; int32 count = 2; }
+message PlaceRequest { Order order = 1; }
+message WatchRequest { string id = 1; }
+message Summary { int32 count = 1; }
+message Note {
+  // A keyword may be a field's name.
+  string message = 1;
+  string syntax = 2;
+  string optional = 3;
+  repeated string repeated = 4;
+  string stream = 5;
+  string max = 6;
+  map other = 7;
+  string reserved = 8;
+  message map {}
+}

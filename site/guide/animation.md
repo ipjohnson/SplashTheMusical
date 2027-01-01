@@ -225,7 +225,8 @@ case diagram's `include` and `extend` relationships are named `|include|` and `|
 ## Plans and timelines
 
 A gantt chart plays along its dates. `sweep` moves a playhead to a date, to a task's end or to `end`, and each task
-grows behind it from its start, its name showing as the playhead reaches it. `animation: auto` sweeps the whole plan.
+grows behind it from its start. Its name, its comments' texts and the line from the task it waits for show as the
+playhead reaches it. `animation: auto` sweeps the whole plan.
 A timeline's periods arrive along its axis with their events, and a journey's `auto` rings its lowest-scored task as a
 failure. A task, a period or a section is named by its text or its number, such as `task:2`, and `note` brackets a
 span of them.

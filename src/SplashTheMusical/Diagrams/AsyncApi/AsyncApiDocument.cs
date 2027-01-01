@@ -1,7 +1,7 @@
 namespace SplashTheMusical.Diagrams.AsyncApi;
 
 /// <summary>
-/// An AsyncAPI 3.x document, in YAML or JSON, drawn one level at a time. The type is STM's own, and a document draws
+/// An AsyncAPI 2.x or 3.x document, in YAML or JSON, drawn one level at a time. The type is STM's own, and a document draws
 /// unchanged: <see cref="Schemas.DocumentKey"/> knows it by its first key, <c>asyncapi</c>, or by a JSON object with that
 /// key.
 /// </summary>

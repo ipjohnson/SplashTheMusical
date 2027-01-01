@@ -1,0 +1,156 @@
+---
+name: splashthemusical-figure
+description: Pick the right picture to explain something, and write it as a SplashTheMusical figure when it is a life cycle, a pipeline or a procedure with one usual way and other things that happen off it. Use it when the user asks for a diagram or a picture that explains how something works, before you choose between a figure and a Mermaid type such as a gantt chart, a sequence, state or ER diagram or a flowchart, and when `stm figure --check` reports a problem.
+---
+
+# Writing a figure
+
+A `figure` is a diagram type of SplashTheMusical (STM). It explains how something works: one way straight through, what
+happens off it at the sides, a sentence in every block, a legend and notes. Its source says what things mean and holds
+no colour, size, position or route.
+
+## When to write one, and when a Mermaid type
+
+Pick before you write. Find the question your reader asks:
+
+| The reader asks | Subjects | Write |
+|---|---|---|
+| Who sends what to whom, in which order, how long did it take, and where did it fail? | One login. One request that is sent again after a timeout | `sequenceDiagram` |
+| Which case leads where? | What a shop does with a declined payment, by the bank's reason | `flowchart` |
+| Which states does one thing pass through, what is the usual way, and what happens off it? | The life of a payment, an order or a pull request. A nightly job. A procedure with its exceptions | `figure` |
+| Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
+| What does a database hold, and how do its tables relate? | The tables of a shop | `erDiagram` |
+| When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` |
+| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `gantt` |
+| How do several processes differ, stage by stage? | Three ways a parcel is delivered | `flowchart` |
+| Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `flowchart` |
+| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `flowchart` |
+| What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
+| What depends on what, with no usual way to point out? | The packages of a repository | `flowchart` |
+| How did a number change, and what caused it? | The response time of a year | `xychart-beta` |
+| How is a whole shared out? | What fills a disk | `treemap-beta` or `pie` |
+| How did a person feel at each step, and what would help? | A first week with a product | `journey` |
+| What was each branch for, and which commits matter? | A release with a hotfix | `gitGraph` |
+
+**When the row says a Mermaid type, write that type in a `mermaid` fence and stop reading here.** A plan with dates is a
+`gantt`, however much there is to explain about it. What the plan's tasks are and who does them are text in the chart.
+
+Three pairs are easy to mix up:
+
+- **A figure or a state diagram.** A figure goes from a start to an end. A thing that only goes round between its states
+  and never ends, such as a lock, a door or a switch, is a `stateDiagram-v2`, even when one of its states is the usual
+  one.
+- **A figure or a sequence.** One run with its messages and times is a `sequenceDiagram`. Every state that a request
+  can be in is a figure.
+- **A figure or a flowchart.** Questions whose answers each lead to another outcome have no usual way, so they are a
+  `flowchart`. So are the parts of a system: a path of steps is not a map of parts.
+
+## How to write one
+
+1. **Read the subject first**: the code, the document or what the user said. A figure holds more than a graph, and what
+   it holds comes from there.
+2. **Write down what a reader would ask**, and answer each in the place that fits:
+
+   | The reader asks | Where the answer goes |
+   |---|---|
+   | What is this about, and what does it cover? | The title after `figure`, and `subtitle:` |
+   | What is the usual way, from the start to the end? | The blocks of `path:`, in order |
+   | What happens in this state? | The sentence of its block |
+   | What makes it go on? | The hop between two blocks, `> the card is accepted` |
+   | Where does a rule decide, and what if the answer is no? | A point on the hop, `> asked > (card check)`, and an edge that leaves it, `fail (card check) -> refused: expired` |
+   | What comes back to the path? | `left:` |
+   | What goes wrong, or ends early? | `right:` |
+   | What can happen at any time? | `any -> cancelled: the guest cancels` |
+   | Who has to act, and where does something work on its own? | A `role`, which gives its blocks a tone |
+   | What is true of several blocks, whatever their role is? | A `mark` |
+   | Why is it so? Why 15 minutes? | `notes:`, or a `note:` under the block |
+   | What led up to it? | `row:` |
+   | What did you leave out? | `leftout:` |
+   | Where can I read more? | `source:`, when there is a file, a page or a person to go to |
+
+3. **Print the language with `stm figure --reference`** and keep to it. It is one page, with every line and a worked
+   example.
+4. **Write the path alone first**, with its sentences and hops. Then add what happens off it, and then the notes.
+5. **Check it until nothing is printed**, as [Check it](#check-it) says.
+6. **Read it once against the subject.** Every fact is there, and no line says more than the subject does. The check
+   cannot see a wrong sentence.
+
+**When there is a flowchart already** and the table says `figure`, start from it. `stm figure --from-flowchart flow.mmd`
+prints a figure with the flowchart's longest chain as its path. On stderr it says what it did not keep and which blocks
+have no sentence. Write those sentences, give each mark its words, and check that the path is the usual way.
+
+Put the figure in a `figure` fence, or in a `mermaid` fence where the host draws STM's types there. The first line
+inside the fence is `figure` and the title.
+
+## An example
+
+```figure
+figure Life of a table reservation
+subtitle: One restaurant, from the request to the paid bill.
+
+role guest = ask: waits on the guest
+role lost = muted: ended without a meal
+mark table: Keeps a table free
+point: a rule decides
+
+path: The usual evening
+  requested: The guest gives a date, a time and the number of people.
+  > the book is read > (free table)
+  held [guest, table]: The guest has 15 minutes to leave a card number.
+  > the card is accepted
+  confirmed [table]: The guest has a message with the time.
+  > the guest arrives
+  seated [table]: The guest eats and asks for the bill.
+  > the bill is paid
+  closed [end]: The table is free again.
+
+left: Comes back
+  waiting list [wait]: It waits for another reservation to be cancelled.
+  (free table) -> waiting list: none is free
+  waiting list -> held: a table comes free
+
+right: Ends early
+  expired [end, lost]: The table goes to the next guest.
+  no-show [lost]: The guest is 20 minutes late and pays the fee.
+  cancelled [end, lost]: Free of charge until 24 hours ahead.
+  fail held -> expired: no card in 15 minutes
+  fail confirmed -> no-show: 20 minutes late
+  no-show -> seated: comes late, and a table is free
+  requested, waiting list, held, confirmed -> cancelled: the guest cancels
+
+notes:
+  Why 15 minutes: Most guests who leave a card do so within 5.
+  The fee: 10 euros a person, for a no-show and for a cancellation less than 24 hours ahead.
+leftout: Groups of more than 8, which the restaurant takes by phone
+```
+
+## Check it
+
+```sh
+stm figure --check life.figure
+stm figure --check life.figure --json
+```
+
+The command prints each problem with its line, its column and what to write, and nothing when there is none. It exits
+with 1 on an error. Fix the warnings too. Each one is something a reader misses:
+
+- `NoSentence` asks for the sentence that says what happens in a block.
+- `Unreached` names a side block that no edge reaches, or a point that no edge leaves.
+- `UnusedWords` names a line of the legend that the figure does not use. Leave the line out. Do not add a block or a
+  point to use it.
+
+STM does not draw a figure yet, so `stm render` refuses one that has no problem and says so. Check the figure, and do
+not change it to make it render.
+
+## Mistakes to avoid
+
+- **A point with one answer.** A point is a rule that can say no, and an edge leaves it for that answer. A step that
+  checks something and always goes on is a block or the event of a hop.
+- **A `source:` that names nothing to go to**, such as "The description of the job". Leave the line out.
+- **A role from an example.** `end` and `wait` are the roles that STM knows. Define every other with a `role` line.
+- **Two roles on a block.** Keep the one that says what sort of block it is, and make the other a `mark`. Only `end` or
+  `wait` stands beside a role.
+- **A block named after a kind**, such as `pay machine` beside `kind pay`. Name it `machine`.
+- **A hop after the last block.** A hop stands between two blocks. Write when it ends in the last block's sentence.
+- **An edge for a hop.** The path joins its own blocks.
+- **A subject with no usual way, bent into a path.** Go back to the table, and write the Mermaid type.

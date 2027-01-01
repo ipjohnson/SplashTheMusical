@@ -18,6 +18,7 @@ The type is STM's own. mermaid.js has no such type, so a schema has no oracle an
 - [References](#references)
 - [The drafts](#the-drafts)
 - [The jsonschema block](#the-jsonschema-block)
+- [The form of a schema](#the-form-of-a-schema)
 - [What is not drawn](#what-is-not-drawn)
 - [Decisions](#decisions)
 - [Where the code is](#where-the-code-is)
@@ -156,6 +157,11 @@ boolean or a number.
 The config's `jsonschema` block has the keys `focus`, `width`, `height` and `rows` of
 [the openapi block](openapi.md#the-openapi-block). A `drill` step and the presets `tour` and `auto` work as
 [on a spec](openapi.md#animation), from the root's level.
+
+## The form of a schema
+
+`stm mockup --from-schema` and `Mockup.FromSchema` write the form that a schema describes as the source of a
+[mockup](mockup.md#from-a-schema). They read the schema with this type's reader, and `--focus` names one inside it.
 
 ## What is not drawn
 

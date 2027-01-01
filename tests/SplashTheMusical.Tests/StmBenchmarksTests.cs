@@ -54,7 +54,7 @@ public class StmBenchmarksTests
 			{
 				var benchmark = new StmBenchmarks { Case = c.Id + "/" + stage };
 				benchmark.Setup();
-				var expected = System.Text.Encoding.UTF8.GetByteCount(Mermaid.Default.RenderSvg(c.Source, new RenderOptions { Output = output }));
+				var expected = System.Text.Encoding.UTF8.GetByteCount(Mermaid.Default.RenderSvg(c.Source, new RenderOptions { Look = "mermaid", Output = output }));
 				benchmark.Run().Should().Be(expected, benchmark.Case);
 			}
 		}

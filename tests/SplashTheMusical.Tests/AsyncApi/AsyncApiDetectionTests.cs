@@ -10,6 +10,7 @@ public class AsyncApiDetectionTests
 	[VerifyTest]
 	[Row("asyncapi: 3.0.0\n" + Rest)]
 	[Row("# The shop's events\n\nasyncapi: '3.1.0'\n" + Rest)]
+	[Row("asyncapi: 2.6.0\n" + Rest)]
 	[Row("'asyncapi': 3.0.0\n" + Rest)]
 	[Row("%%{init: {\"theme\": \"dark\"}}%%\nasyncapi: 3.0.0\n" + Rest)]
 	[Row("{\"asyncapi\": \"3.0.0\", \"info\": {\"title\": \"Shop\", \"version\": \"1\"}}")]
@@ -21,7 +22,7 @@ public class AsyncApiDetectionTests
 		var document = Mermaid.Default.Parse(source);
 
 		document.DiagramType.Should().Be("asyncapi");
-		NotNull(document as AsyncApiDocument).Version.Should().StartWith("3.");
+		NotNull(document as AsyncApiDocument).ApiTitle.Should().StartWith("Shop");
 	}
 
 	[VerifyTest]

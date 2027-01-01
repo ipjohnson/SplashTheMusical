@@ -5,8 +5,8 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>
 /// The random document generator of each diagram type with a writer. <see cref="RoundTripPropertyTests"/> runs the
 /// round trip on each, <c>OracleSampleTests</c> writes a sample of each for the oracle, and
-/// <see cref="RoundTripPropertyTests.EveryCoreModuleHasAGenerator"/> fails when a module of
-/// <see cref="Mermaid.CoreModules"/> has none.
+/// <see cref="RoundTripPropertyTests.EveryCoreModuleAndSchemaModuleHasAGenerator"/> fails when a module of
+/// <see cref="Mermaid.CoreModules"/> or <see cref="SchemaModules.All"/> has none.
 /// </summary>
 public static partial class DocumentGenerators
 {
@@ -57,7 +57,10 @@ public static partial class DocumentGenerators
 		AddOpenApi(all);
 		AddAsyncApi(all);
 		AddJsonSchema(all);
+		AddAvro(all);
+		AddGraphQL(all);
 		AddData(all);
+		AddFigure(all);
 		return all;
 	}
 
@@ -93,7 +96,13 @@ public static partial class DocumentGenerators
 
 	static partial void AddJsonSchema(List<DocumentGenerator> all);
 
+	static partial void AddAvro(List<DocumentGenerator> all);
+
+	static partial void AddGraphQL(List<DocumentGenerator> all);
+
 	static partial void AddData(List<DocumentGenerator> all);
+
+	static partial void AddFigure(List<DocumentGenerator> all);
 
 	/// <summary>The names of <see cref="All"/>, for <c>[RowSource]</c>.</summary>
 	public static IEnumerable<string> Names() => All.Select(g => g.Name);

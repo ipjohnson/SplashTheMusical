@@ -9,8 +9,8 @@ import { siteRenderer } from './stm-renderer.js'
 // VitePress renders pages on the server, so the package loads in the browser only, when the component mounts.
 //
 // Without a look, it draws in the site's look that fits the page: splash on a dark page, splash-light on a light one,
-// following the dark class VitePress puts on <html>. An empty look draws mermaid.js's own. Without a height, the frame
-// takes the drawing's aspect between minHeight and maxHeight, so a wide flowchart is not drawn small in a tall frame.
+// following the dark class VitePress puts on <html>. The look mermaid draws mermaid.js's own. Without a height, the
+// frame takes the drawing's aspect between minHeight and maxHeight, so a wide flowchart is not drawn small in a tall frame.
 const props = defineProps({
 	source: { type: String, required: true },
 	look: { type: String, default: undefined },

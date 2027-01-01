@@ -107,19 +107,19 @@ public class AnimationTimeTypesTests
 		Opacity(first, "ui").Should().Be("0");
 		Grown(first).Should().BeInRange(0.4, 0.46);
 		// Design's own name is hidden with its bar and its copy shows. Build UI and Ship and their copies are hidden.
-		Hidden(first).Should().Equal(["Design the API", "Build UI", "Build UI", "Ship", "Ship"]);
+		Hidden(first).Should().Equal(["Design the API", "Build UI", "Build UI", "Ship", "Jan 18", "Ship", "Jan 18"]);
 
 		// Build UI starts where Design ends, so halfway to the end Design is whole and Build UI growing and named.
 		var halfway = XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(1.5))));
 		Opacity(halfway, "des1").Should().BeNull();
 		Opacity(halfway, "ui").Should().Be("0");
-		Hidden(halfway).Should().Equal(["Design the API", "Build UI", "Ship", "Ship"]);
+		Hidden(halfway).Should().Equal(["Design the API", "Build UI", "Ship", "Jan 18", "Ship", "Jan 18"]);
 
 		// At the end every task is whole, and the growths and the copies of the names are gone.
 		var last = XDocument.Parse(SvgDocuments.Checked(animated.FrameAtStep(1)));
 		Opacity(last, "des1").Should().BeNull();
 		Opacity(last, "ship").Should().BeNull();
-		Hidden(last).Should().Equal(["Design the API", "Build UI", "Ship"]);
+		Hidden(last).Should().Equal(["Design the API", "Build UI", "Ship", "Jan 18"]);
 
 		var stylesheet = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Framed("animation:\n  steps:\n    - sweep: 2024-01-04\n    - sweep: end", Release)));
 		stylesheet.Should().Contain("stm-message-playhead");
@@ -270,7 +270,7 @@ public class AnimationTimeTypesTests
 	/// <summary>The opacity of the group FrameAt wraps the bar of the task with the id in, or <c>null</c> when it is at rest.</summary>
 	private static string? Opacity(XDocument frame, string id)
 	{
-		var bar = frame.Descendants().First(e => e.Name.LocalName == "rect" && ((string?)e.Attribute("id"))?.EndsWith("-" + id, StringComparison.Ordinal) == true);
+		var bar = frame.Descendants().First(e => ((string?)e.Attribute("id"))?.EndsWith("-" + id, StringComparison.Ordinal) == true);
 		return bar.Ancestors().Where(a => a.Name.LocalName == "g").Select(a => (string?)a.Attribute("opacity")).FirstOrDefault(o => o is not null);
 	}
 

@@ -1,0 +1,211 @@
+using SplashTheMusical.Looks;
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Diagrams.Sequence;
+
+/// <summary>
+/// A sequence diagram in the enhanced layout: a card for each participant over its lifeline, and a row for each message
+/// and note. Every place is on the canvas.
+/// </summary>
+internal sealed class SequenceEnhancedDrawing(FrameLayout frame, SequenceColors colors)
+{
+	public FrameLayout Frame { get; } = frame;
+
+	public SequenceColors Colors { get; } = colors;
+
+	/// <summary>The radius of a card and a note.</summary>
+	public double CornerRadius { get; init; }
+
+	/// <summary><see cref="LookOptions.Shadow"/>, under each card and note.</summary>
+	public LookShadow? Shadow { get; init; }
+
+	/// <summary><see cref="LookOptions.Sheen"/>, over each card and note.</summary>
+	public LookSheen? Sheen { get; init; }
+
+	/// <summary>The areas of the source's <c>box</c> groups, behind everything else.</summary>
+	public List<SequencePanel> Panels { get; } = [];
+
+	/// <summary>The parts of the lifelines, which a text that stands across one interrupts.</summary>
+	public List<SequenceLifeline> Lifelines { get; } = [];
+
+	/// <summary>The crosses at the ends of the destroyed participants' lifelines, by their middle.</summary>
+	public List<SequenceLifeEnd> LifeEnds { get; } = [];
+
+	/// <summary>The activations, an outer one before the ones in it.</summary>
+	public List<SequenceActiveBar> Bars { get; } = [];
+
+	public List<SequenceCard> Cards { get; } = [];
+
+	public List<SequenceRemark> Notes { get; } = [];
+
+	/// <summary>The messages in the source's order.</summary>
+	public List<SequenceArrowRow> Messages { get; } = [];
+}
+
+/// <summary>What the enhanced layout draws in, each as <c>#rrggbb</c>.</summary>
+internal sealed class SequenceColors
+{
+	public required string Background { get; init; }
+
+	/// <summary>A message's text, readable on the background and on every panel.</summary>
+	public required string Text { get; init; }
+
+	/// <summary>A message's line.</summary>
+	public required string Line { get; init; }
+
+	public required string Lifeline { get; init; }
+
+	public required string CardFill { get; init; }
+
+	public required string CardOutline { get; init; }
+
+	public required string CardText { get; init; }
+
+	/// <summary>The kind of a participant and its links.</summary>
+	public required string CardQuiet { get; init; }
+
+	public required string NoteFill { get; init; }
+
+	public required string NoteOutline { get; init; }
+
+	public required string NoteText { get; init; }
+
+	public required string BarFill { get; init; }
+
+	public required string BarOutline { get; init; }
+}
+
+/// <summary>What a text of the diagram is, which its class and its font tell.</summary>
+internal enum SequenceLabelKind
+{
+	/// <summary>The title of a <c>box</c> group.</summary>
+	Group,
+
+	/// <summary>The name of a participant.</summary>
+	Name,
+
+	/// <summary>The kind of a participant, such as Database.</summary>
+	Kind,
+
+	/// <summary>The names of a participant's links.</summary>
+	Links,
+	Message,
+	Number,
+	Note,
+}
+
+/// <summary>A text of one line or more. Each line is centred on its own middle.</summary>
+/// <param name="middle">The middle of the first line.</param>
+/// <param name="anchor">-1 for lines that start at <paramref name="x"/>, 0 for centred ones and 1 for lines that end there.</param>
+internal sealed class SequenceLabel(SequenceLabelKind kind, List<string> lines, double x, double middle, int anchor, string color)
+{
+	public SequenceLabelKind Kind { get; } = kind;
+
+	public List<string> Lines { get; } = lines;
+
+	public double X { get; } = x;
+
+	public double Middle { get; } = middle;
+
+	public int Anchor { get; } = anchor;
+
+	public string Color { get; } = color;
+}
+
+/// <summary>The area of a <c>box</c> group around its participants.</summary>
+internal sealed class SequencePanel(SequenceRect box, string fill, SequenceLabel? title)
+{
+	public SequenceRect Box { get; } = box;
+
+	public string Fill { get; } = fill;
+
+	public SequenceLabel? Title { get; } = title;
+}
+
+/// <summary>A part of a participant's lifeline.</summary>
+internal readonly struct SequenceLifeline(string actor, double x, double top, double bottom)
+{
+	public string Actor { get; } = actor;
+
+	public double X { get; } = x;
+
+	public double Top { get; } = top;
+
+	public double Bottom { get; } = bottom;
+}
+
+/// <summary>The end of a destroyed participant, by its middle.</summary>
+internal readonly struct SequenceLifeEnd(string actor, double x, double y)
+{
+	public string Actor { get; } = actor;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+}
+
+/// <summary>An activation on its participant's lifeline.</summary>
+internal readonly struct SequenceActiveBar(string actor, SequenceRect box)
+{
+	public string Actor { get; } = actor;
+
+	public SequenceRect Box { get; } = box;
+}
+
+/// <summary>A participant's card: at the top, at the message that creates it, or again under the rows of a tall diagram.</summary>
+internal sealed class SequenceCard(string actor, string type, SequenceRect box, bool repeated)
+{
+	public string Actor { get; } = actor;
+
+	/// <summary>mermaid's participant type, such as <c>database</c>, which <see cref="SequenceKinds"/> draws a sign for.</summary>
+	public string Type { get; } = type;
+
+	public SequenceRect Box { get; } = box;
+
+	/// <summary>Whether it is the one under the rows.</summary>
+	public bool Repeated { get; } = repeated;
+
+	/// <summary>The top left of the kind's sign, or <c>null</c> for a card without one.</summary>
+	public (double X, double Y)? Sign { get; init; }
+
+	public List<SequenceLabel> Labels { get; } = [];
+}
+
+/// <summary>A note of the source.</summary>
+internal sealed class SequenceRemark(int id, SequenceRect box, SequenceLabel? text)
+{
+	/// <summary>The db id of the note.</summary>
+	public int Id { get; } = id;
+
+	public SequenceRect Box { get; } = box;
+
+	public SequenceLabel? Text { get; } = text;
+}
+
+/// <summary>A message: its line from <see cref="X1"/> at the sender to <see cref="X2"/> at the receiver, with its text.</summary>
+internal sealed class SequenceArrowRow(SequenceDbMessage message, double x1, double y1, double x2, double y2)
+{
+	public SequenceDbMessage Message { get; } = message;
+
+	public double X1 { get; } = x1;
+
+	public double Y1 { get; } = y1;
+
+	public double X2 { get; } = x2;
+
+	/// <summary>The same as <see cref="Y1"/>, except for a message to its own sender, which comes back under it.</summary>
+	public double Y2 { get; } = y2;
+
+	/// <summary>How far right a message to its own sender goes, or <c>null</c> for a straight one.</summary>
+	public double? LoopX { get; init; }
+
+	/// <summary>The middle of each circle of a central connection.</summary>
+	public List<(double X, double Y)> Circles { get; } = [];
+
+	public SequenceLabel? Text { get; set; }
+
+	/// <summary>The message's number, or <c>null</c> without one, and the pill around it.</summary>
+	public SequenceLabel? Number { get; set; }
+
+	public SequenceRect NumberBox { get; set; }
+}

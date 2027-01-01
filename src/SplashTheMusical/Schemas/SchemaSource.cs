@@ -86,10 +86,10 @@ internal sealed class SchemaSource
 	/// default values, which are data. A <c>$ref</c> to another file is an error that names it, because STM reads one text
 	/// and fetches nothing.
 	/// </summary>
-	/// <param name="opaque">Whether a mapping holds text of another language, whose <c>$ref</c>s STM does not read.</param>
-	public void CheckReferences(SchemaReferences references, Func<MermaidValue, bool>? opaque = null) => CheckReferences(Root, references, opaque, 0);
+	/// <param name="opaque">Whether a mapping's value of a key is text of another language, whose <c>$ref</c>s STM does not read.</param>
+	public void CheckReferences(SchemaReferences references, Func<MermaidValue, string, bool>? opaque = null) => CheckReferences(Root, references, opaque, 0);
 
-	private void CheckReferences(MermaidValue value, SchemaReferences references, Func<MermaidValue, bool>? opaque, int depth)
+	private void CheckReferences(MermaidValue value, SchemaReferences references, Func<MermaidValue, string, bool>? opaque, int depth)
 	{
 		if (depth > _context.Limits.MaxRecursionDepth)
 		{
@@ -106,7 +106,7 @@ internal sealed class SchemaSource
 			return;
 		}
 
-		if (value.Kind != MermaidValueKind.Mapping || (opaque is not null && opaque(value)))
+		if (value.Kind != MermaidValueKind.Mapping)
 		{
 			return;
 		}
@@ -119,7 +119,7 @@ internal sealed class SchemaSource
 			{
 				CheckReference(entry.String, references, Spans.Value(value, index));
 			}
-			else if (key is not ("example" or "examples" or "default" or "enum" or "const"))
+			else if (key is not ("example" or "examples" or "default" or "enum" or "const") && (opaque is null || !opaque(value, key)))
 			{
 				CheckReferences(entry, references, opaque, depth + 1);
 			}
@@ -185,6 +185,18 @@ internal sealed class SchemaSource
 
 	private static MermaidValue? ReadJson(ReadOnlySpan<char> text, DiagramParseContext context, in ResourceGuard guard, int line, int column, YamlSpans spans)
 	{
+		if (ReadJsonNode(text, context, guard, line, column) is not { } node)
+		{
+			return null;
+		}
+
+		spans.Root = Span(node);
+		return Convert(node, spans);
+	}
+
+	/// <summary>Reads <paramref name="text"/>, which starts at <paramref name="line"/> and <paramref name="column"/> of the source, as JSON, or gives <c>null</c> with an error. A key that repeats is a warning.</summary>
+	public static JsonNode? ReadJsonNode(ReadOnlySpan<char> text, DiagramParseContext context, in ResourceGuard guard, int line, int column)
+	{
 		var problems = new List<JsonProblem>();
 		var node = JsonReader.Read(text, problems, guard, line, column);
 		foreach (var problem in problems)
@@ -193,13 +205,7 @@ internal sealed class SchemaSource
 			context.Add(new MermaidDiagnostic(severity, problem.Message, problem.Line, problem.Column));
 		}
 
-		if (node is null)
-		{
-			return null;
-		}
-
-		spans.Root = Span(node);
-		return Convert(node, spans);
+		return node;
 	}
 
 	private static YamlSpan Span(JsonNode node) => new(node.Line, node.Column, node.Length);

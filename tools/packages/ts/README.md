@@ -35,6 +35,21 @@ string, or a parsed document, and optional options, and use `Mermaid.default_` u
 `IIconProvider` or `Mockup.module`, and `mermaidValue` turns what `JSON.parse` gives into the `MermaidValue` of a site
 config. A source that does not parse throws `MermaidParseException`.
 
+`splash-the-musical/schema-modules` exports the modules of the diagram types that `Mermaid.default_` does not have, each
+by its name, and `all`. A bundler leaves out those a page does not import:
+
+```ts
+import { createMermaid, renderSvg } from 'splash-the-musical';
+import { avro } from 'splash-the-musical/schema-modules';
+
+const source = `avro
+{ "type": "record", "name": "Order", "fields": [{ "name": "id", "type": "string" }] }
+`;
+const svg = renderSvg(source, undefined, createMermaid({ modules: [avro] }));
+```
+
+`graphQL` of the same subpath draws a GraphQL schema after the line `graphql`.
+
 `lookPaint(fill, stroke)`, `textMetrics(width, ascent, descent)` and `mermaidIcon(body, { width, height })` make the
 values a look, an `ITextMeasurer` and an `IIconProvider` give. `timeSpanFromSeconds` makes the `TimeSpan` of
 `ResourceLimits.renderDeadline`, and `animationFrameAt` and `animationStateAt` give an `AnimatedSvg` at a time in

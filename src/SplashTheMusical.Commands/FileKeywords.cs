@@ -1,3 +1,4 @@
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.AsyncApi;
 using SplashTheMusical.Diagrams.JsonSchema;
 using SplashTheMusical.Diagrams.OpenApi;
@@ -29,6 +30,10 @@ internal static class FileKeywords
 		(".yaml", "yaml"),
 		(".yml", "yaml"),
 		(".toml", "toml"),
+		(".avsc", AddedTypes.Avro),
+		(".graphql", AddedTypes.GraphQL),
+		(".graphqls", AddedTypes.GraphQL),
+		(".gql", AddedTypes.GraphQL),
 	];
 
 	/// <summary>

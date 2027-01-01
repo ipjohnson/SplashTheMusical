@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Join the library",
+  "description": "A card is free for everyone who lives in the city.",
+  "type": "object",
+  "required": ["email", "branch", "address"],
+  "properties": {
+    "memberId": { "type": "string", "readOnly": true },
+    "email": { "type": "string", "format": "email", "description": "Where your card number goes" },
+    "branch": { "enum": ["Harbour", "Market square", "Station"], "description": "Where you collect the books you reserve" },
+    "newsletter": { "type": "boolean", "description": "Once a month, with the new books" },
+    "address": {
+      "type": "object",
+      "required": ["street", "postal_code"],
+      "properties": {
+        "street": { "type": "string" },
+        "postal_code": { "type": "string", "maxLength": 10 },
+        "city": { "type": "string", "default": "Ghent" }
+      }
+    }
+  }
+}

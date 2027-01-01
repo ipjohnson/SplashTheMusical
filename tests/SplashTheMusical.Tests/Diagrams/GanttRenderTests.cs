@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// <summary>
 /// The gantt layout and renderer: the bars, texts, bands, axes, excluded days, today marker and title that
 /// <c>ganttRenderer.js</c> draws. The places are mermaid.js 12.3.0's for the same sources on the oracle's 784 pixel
-/// page. Every document goes through <see cref="SvgDocuments.Checked"/>.
+/// page, which the look <c>mermaid</c> draws. Every document goes through <see cref="SvgDocuments.Checked"/>.
 /// </summary>
 public class GanttRenderTests
 {
@@ -135,11 +135,11 @@ public class GanttRenderTests
 			  A task      :a1, 2025-07-04 20:30:30, 2025-07-08 10:30:30
 			  Another task:after a1, 20h
 			""";
-		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(Source, new RenderOptions { Now = Day }));
+		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(Source, new RenderOptions { Look = "mermaid", Now = Day }));
 	}
 
 	private static string Render(string source, DateTimeOffset? now = null) =>
-		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { Now = now ?? Day }));
+		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { Look = "mermaid", Now = now ?? Day }));
 
 	private static int Count(string text, string part)
 	{

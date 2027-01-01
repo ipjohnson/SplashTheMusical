@@ -153,7 +153,7 @@ internal sealed class GanttDb
 	private string? AddTask(string section, GanttTask statement, string? lastId, ref int order)
 	{
 		var items = new List<string>(statement.Data.Split(','));
-		var task = new GanttDbTask(section, statement.Name) { PreviousTaskId = lastId };
+		var task = new GanttDbTask(section, statement.Name) { PreviousTaskId = lastId, Annotations = statement.Annotations };
 		var found = true;
 		while (found)
 		{
@@ -257,7 +257,7 @@ internal sealed class GanttDb
 	}
 
 	/// <summary><c>findTaskById</c>: the last task with the id.</summary>
-	private GanttDbTask? FindTask(string? id) =>
+	public GanttDbTask? FindTask(string? id) =>
 		_positions.TryGetValue(id ?? "undefined", out var position) ? _tasks[position] : null;
 
 	private bool CompileTasks()
@@ -285,7 +285,7 @@ internal sealed class GanttDb
 				}
 
 			case GanttStartKind.StartDate:
-				if (StartDate(task.StartData!) is { } start)
+				if (StartDate(task) is { } start)
 				{
 					task.StartTime = start;
 				}
@@ -307,10 +307,10 @@ internal sealed class GanttDb
 		}
 	}
 
-	/// <summary><c>getStartDate</c>.</summary>
-	private double? StartDate(string text)
+	/// <summary><c>getStartDate</c>, which also keeps the tasks that an <c>after</c> names.</summary>
+	private double? StartDate(GanttDbTask waiting)
 	{
-		var str = StateLexer.Trim(text).ToString();
+		var str = StateLexer.Trim(waiting.StartData!).ToString();
 		var format = StateLexer.Trim(_dateFormat).ToString();
 		if (format is "x" or "X" && str.Length > 0 && str.AsSpan().IndexOfAnyExceptInRange('0', '9') < 0)
 		{
@@ -319,6 +319,7 @@ internal sealed class GanttDb
 
 		if (References(str, "after") is { } afterIds)
 		{
+			waiting.After = afterIds;
 			GanttDbTask? latest = null;
 			foreach (var id in afterIds)
 			{
@@ -486,13 +487,16 @@ internal sealed class GanttDb
 	/// <summary><c>checkTaskDates</c>: an end that a duration gives moves on past each excluded day.</summary>
 	private void CheckTaskDates(GanttDbTask task)
 	{
-		if (_excludes.Count == 0 || task.ManualEndTime)
+		if (_excludes.Count > 0 && !task.ManualEndTime)
 		{
-			return;
+			(task.EndTime, task.RenderEndTime) = PastExcluded(task.StartTime!.Value, task.EndTime!.Value);
 		}
+	}
 
-		var start = GanttDayjs.Add(task.StartTime!.Value, 1, "d");
-		var end = task.EndTime!.Value;
+	/// <summary>The end moved on past each excluded day, and the end before the days it moved last, or <c>null</c>.</summary>
+	private (double End, double? RenderEnd) PastExcluded(double startTime, double end)
+	{
+		var start = GanttDayjs.Add(startTime, 1, "d");
 		var invalid = false;
 		double? renderEnd = null;
 		var maxEnd = GanttDayjs.Add(end, 10000, "d");
@@ -516,8 +520,72 @@ internal sealed class GanttDb
 			start = GanttDayjs.Add(start, 1, "d");
 		}
 
-		task.EndTime = end;
-		task.RenderEndTime = renderEnd;
+		return (end, renderEnd);
+	}
+
+	/// <summary>
+	/// The end that <paramref name="text"/>, a duration or a date, would give a task that starts at
+	/// <paramref name="start"/>, as <see cref="GanttDbTask.EndTime"/> and <see cref="GanttDbTask.RenderEndTime"/>, or
+	/// <c>null</c> when it is neither. Its date is read as an end of the chart is, so the two can be compared.
+	/// </summary>
+	public (double End, double? RenderEnd)? EndOf(double start, string text)
+	{
+		var date = ParseDate(text, _dateFormat, _now);
+		double end;
+		if (!double.IsNaN(date))
+		{
+			end = _inclusiveEndDates ? GanttDayjs.Add(date, 1, "d") : date;
+		}
+		else if (ParseDuration(text) is { } duration)
+		{
+			end = GanttDayjs.Add(start, duration.Value, duration.Unit);
+		}
+		else
+		{
+			return null;
+		}
+
+		return !double.IsFinite(end) ? null
+			: _excludes.Count == 0 || !double.IsNaN(GanttDayjs.ParseStrict(text, "YYYY-MM-DD", _now)) ? (end, null)
+			: PastExcluded(start, end);
+	}
+
+	/// <summary>The time of a date in the chart's <c>dateFormat</c>, read as a start of the chart is, or <c>null</c>.</summary>
+	public double? TimeOf(string text)
+	{
+		// A start of digits counts milliseconds in both formats, as StartDate reads it.
+		var time = StateLexer.Trim(_dateFormat) is "x" or "X" && text.Length > 0 && text.AsSpan().IndexOfAnyExceptInRange('0', '9') < 0
+			? JsDate.TimeClip(JsDate.ToNumber(text))
+			: ParseDate(text, _dateFormat, _now);
+		return double.IsFinite(time) ? time : null;
+	}
+
+	/// <summary>A date in <paramref name="dateFormat"/>, or in <c>YYYY-MM-DD</c> for a chart that sets none, or NaN.</summary>
+	/// <exception cref="GanttScriptException">The format holds a token that no date can be read with.</exception>
+	internal static double ParseDate(string text, string? dateFormat, double now)
+	{
+		var format = StateLexer.Trim(dateFormat ?? "").ToString();
+		return GanttDayjs.ParseStrict(text, format.Length > 0 ? format : "YYYY-MM-DD", now);
+	}
+
+	/// <summary>Whether <paramref name="data"/>, a task's text after its colon, starts with tags of which one is <paramref name="tag"/>.</summary>
+	internal static bool HasTag(string data, string tag)
+	{
+		foreach (var item in data.Split(','))
+		{
+			var trimmed = StateLexer.Trim(item).ToString();
+			if (trimmed == tag)
+			{
+				return true;
+			}
+
+			if (Array.IndexOf(TagNames, trimmed) < 0)
+			{
+				return false;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary><c>isInvalidDate</c>: whether the excludes leave the day out and the includes do not keep it.</summary>
@@ -571,11 +639,17 @@ internal sealed class GanttDbTask(string section, string name)
 
 	public string? PreviousTaskId { get; init; }
 
+	/// <summary>The annotations above the task, which the db does not read.</summary>
+	public IReadOnlyList<MermaidAnnotation> Annotations { get; init; } = [];
+
 	public GanttStartKind StartKind { get; set; }
 
 	public string? StartData { get; set; }
 
 	public string? EndData { get; set; }
+
+	/// <summary>The ids its start names with <c>after</c>, or <c>null</c>. An id may name no task.</summary>
+	public List<string>? After { get; set; }
 
 	public double? StartTime { get; set; }
 

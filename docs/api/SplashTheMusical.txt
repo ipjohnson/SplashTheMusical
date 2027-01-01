@@ -227,6 +227,7 @@ public sealed record MermaidOptions : IEquatable<MermaidOptions>
   public StrictStyling? StrictStyling { get; init; }
   public SvgOutput Output { get; init; }
   public bool AllowRemoteImages { get; init; }
+  public bool LockLook { get; init; }
   public static MermaidOptions Default { get; }
   public string? Look { get; init; }
 public class MermaidParseException : Exception
@@ -296,6 +297,7 @@ public static class Mockup
   public static Mermaid Default { get; }
   public static string Reference { get; }
   public static string? FromHtml(string html, ICollection<MermaidDiagnostic> diagnostics, double canvasWidth = 800)
+  public static string? FromSchema(string schema, ICollection<MermaidDiagnostic> diagnostics, double canvasWidth = 480, string? focus = null)
 public sealed record MockupComponentInfo : IEquatable<MockupComponentInfo>
   public IReadOnlyList<MockupPropInfo> Props { get; init; }
   public IReadOnlyList<string> Slots { get; init; }
@@ -367,6 +369,10 @@ public sealed record ResourceLimits : IEquatable<ResourceLimits>
 public enum SanitizeMode : int
   Block = 1
   Strip = 0
+public static class SchemaModules
+  public static IDiagramModule Avro { get; }
+  public static IDiagramModule GraphQL { get; }
+  public static IReadOnlyList<IDiagramModule> All { get; }
 public static class Services
   public static IServiceCollection ConfigureMermaid(IServiceCollection collection, Func<MermaidOptions, MermaidOptions> configure)
   public static void AddSplashTheMusical(IServiceCollection collection)
@@ -2168,6 +2174,34 @@ public sealed class EventModelingNote
   public required string Block { get; set; }
   public required string Frame { get; set; }
 
+namespace SplashTheMusical.Diagrams.Figure
+public sealed class FigureBuilder
+  public FigureBuilder Block(string name, string? sentence, params string[] tags)
+  public FigureBuilder BlockNote(string text)
+  public FigureBuilder BlockRow(string text, string? heading = null)
+  public FigureBuilder Direction(string direction)
+  public FigureBuilder Edge(string from, string to, string? text = null, string? kind = null, bool both = false)
+  public FigureBuilder Edges(IReadOnlyList<string> from, IReadOnlyList<string> to, string? text = null, string? kind = null)
+  public FigureBuilder From(string source, string? text = null)
+  public FigureBuilder Hop(string? happening = null, string? point = null)
+  public FigureBuilder Join(string target, string? text = null, string? kind = null)
+  public FigureBuilder Kind(string name, string? tone = null, string? words = null)
+  public FigureBuilder Leaving(string target, string? text = null)
+  public FigureBuilder Left(string? heading = null)
+  public FigureBuilder LeftOut(string text)
+  public FigureBuilder Mark(string name, string words)
+  public FigureBuilder Note(string text, string? heading = null)
+  public FigureBuilder Path(string? heading = null)
+  public FigureBuilder Point(string words)
+  public FigureBuilder Right(string? heading = null)
+  public FigureBuilder Role(string name, string? tone = null, string? words = null)
+  public FigureBuilder Row(string? heading = null)
+  public FigureBuilder RowNote(string text)
+  public FigureBuilder Source(string text)
+  public FigureBuilder Subtitle(string text)
+  public FigureBuilder(string? title = null)
+  public MermaidDocument Build()
+
 namespace SplashTheMusical.Diagrams.Flowchart
 public sealed class FlowchartBuilder
   public FlowchartBuilder Class(string id, string className)
@@ -3790,10 +3824,12 @@ public sealed record LookDesign : IEquatable<LookDesign>
   public string Name { get; init; }
 public sealed record LookOptions : IEquatable<LookOptions>
   public HandDrawnDetail HandDrawnDetail { get; init; }
+  public IReadOnlyList<string> EnhancedTypes { get; init; }
   public LookOptions()
   public LookShadow? Shadow { get; init; }
   public LookSheen? Sheen { get; init; }
   public bool CompactOutput { get; init; }
+  public bool Enhances(string diagramType)
   public bool OpaqueEdgeLabels { get; init; }
   public bool SeparateEdgeLabels { get; init; }
   public double LayeredSpacing { get; init; }
@@ -3848,6 +3884,11 @@ public sealed record LookSheen : IEquatable<LookSheen>
 public sealed class MermaidJsLook : IDiagramLook
   public MermaidValue? ConfigDefaults { get; }
   public static MermaidJsLook Default { get; }
+  public string Name { get; }
+public sealed class StmDefaultLook : IDiagramLook
+  public LookOptions Options { get; }
+  public MermaidValue? ConfigDefaults { get; }
+  public static StmDefaultLook Instance { get; }
   public string Name { get; }
 public sealed class StmLook : IDiagramLook
   public IReadOnlyList<LookClass> Classes { get; }

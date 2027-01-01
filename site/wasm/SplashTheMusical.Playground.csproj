@@ -6,12 +6,11 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
     <RootNamespace>SplashTheMusical.Playground</RootNamespace>
-    <!-- The playground opts in to the experimental mockup diagram type. -->
-    <NoWarn>$(NoWarn);STM0001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../src/SplashTheMusical/SplashTheMusical.csproj" />
+    <ProjectReference Include="../../src/SplashTheMusical.Viewer/SplashTheMusical.Viewer.csproj" />
   </ItemGroup>
 
 </Project>

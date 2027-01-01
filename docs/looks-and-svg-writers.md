@@ -19,8 +19,10 @@ writes mermaid.js's scoped stylesheet.
 - A host chooses how the SVG is written. The stylesheet output is today's output, byte for byte. The attribute output
   holds no `style`, `marker` or `filter` element, no animation and no baseline attribute. `flutter_svg` draws it as
   Chromium draws the stylesheet output, shadows aside.
-- With no choice made, a host gets the mermaid.js look in the stylesheet output. The corpus, the ledgers and
-  the parity report do not change.
+- With no choice made, a host gets the look `stm` in the stylesheet output. It draws as mermaid.js's look does, apart
+  from the gantt chart, the one type of `LookOptions.EnhancedTypes` so far, which
+  [enhanced-diagrams.md](enhanced-diagrams.md#the-default-and-the-way-back) describes. The corpus, the ledgers and the
+  parity report name the look `mermaid`, so they do not change.
 - A diagram type added later gets both outputs and every look without code of its own.
 
 ## Decision summary
@@ -297,7 +299,9 @@ design is the component that sets both, with everything else that decides how a 
 | Classes | Styles for class names a diagram uses without a `classDef`, such as `idle`, `active`, `done` and `blocked` | With the diagram's own classes in `MermaidStylesheet.AddUserRules`. A `classDef` of the same name wins |
 | Options | What a renderer or a layout does that no rule can express | `DiagramRenderContext.Look`, as typed values |
 
-The front matter and directives of a diagram still override the look's config defaults. A host that does not want
+A diagram's `%% @look` annotation names the look it is drawn in, over the host's, unless the host sets
+`MermaidOptions.LockLook` or `StrictStyling`. The front matter and directives of a diagram still override the look's
+config defaults. A host that does not want
 that sets `MermaidOptions.LockedKeys`, as it does today, or `StrictStyling`, which also drops the diagram's
 `classDef`, `style`, `linkStyle` and the classes outside its `AllowedClasses`, and reports or refuses each item. A
 host that lists the look's classes, such as `idle`, `active`, `done` and `blocked`, in `AllowedClasses` keeps them on
@@ -309,8 +313,9 @@ site config's.
 
 ### Options
 
-Eight options are known now. Each is off in the mermaid.js look, so the corpus does not change. The two label options
-follow, then the two ipjohnson/SplashTheMusical#266 added, then the shadow and the sheen.
+Nine options are known now. Each is off in the mermaid.js look, so the corpus does not change. `EnhancedTypes` is a list
+of diagram types, and [enhanced-diagrams.md](enhanced-diagrams.md#the-default-and-the-way-back) describes it. The two
+label options follow, then the two ipjohnson/SplashTheMusical#266 added, then the shadow and the sheen.
 [Compact output](#compact-output) and [the light handDrawn drawing](#light-handdrawn-drawing) have sections of their
 own.
 
@@ -405,8 +410,8 @@ which the mermaid.js look draws as mermaid.js does, labels on each other include
 STM's SVG was 1.4 to 5.7 times the size of Mermaider's, because the mermaid.js look writes what mermaid.js writes:
 every marker definition of the type whether an edge names it or not, numbers to 17 digits, and empty groups.
 `LookOptions.CompactOutput` writes a smaller SVG that draws the same picture, in both outputs. It is off in
-`MermaidJsLook`, so a host that names no look gets the bytes it got before, in both outputs, for every corpus case. It
-is on in each of [STM's own looks](#stms-own-looks).
+`MermaidJsLook` and in the look `stm`, so a host that names no look gets the bytes it got before, in both outputs. It is
+on in each of [STM's own looks](#stms-own-looks).
 
 `SvgWriter` does all of it, so no module reads the option and a module added later gets it. In the compact output the
 writer writes the document to `CompactOutput.Held`, a buffer of the render's `RenderScratch`, and records the byte
@@ -617,8 +622,8 @@ public interface IDiagramLook
 ```
 
 `Mermaid` takes the looks it knows as a constructor argument, as it takes `IThemeProvider` and `ILayoutEngine`s.
-`MermaidOptions.Look` and `RenderOptions.Look` name one. The default is the mermaid.js look, which is today's code
-behind the interface.
+`MermaidOptions.Look` and `RenderOptions.Look` name one. The default was the mermaid.js look until the look
+`stm`, `StmDefaultLook`, took its place on Dec 31, 2026.
 
 Step 6 built it in `src/SplashTheMusical/Looks`. `IDiagramLook` has `Name` and `ConfigDefaults`, and `Themes`,
 `Classes` and `Options` with defaults, so a member added later, such as public rules, breaks no host. `MermaidJsLook`
@@ -627,7 +632,7 @@ the config defaults under the site config, so `ConfigSite` and the style cache's
 look's themes over the instance's, and the look's classes go before the diagram's classes that do not share their
 name. A core look implements the internal `ILookRules`, whose `TypeRules` follow the diagram type's own rules in the
 stylesheet. `ResolvedLook` puts them in its `ConfigSite`, so the style cache's key tells two looks' rules apart. A look
-that does not implement it draws mermaid.js's stylesheet alone, as `MermaidJsLook` does. `DiagramRenderContext.Look` is the look's `LookOptions`, whose options are
+that does not implement it draws mermaid.js's stylesheet alone, as `MermaidJsLook` and `StmDefaultLook` do. `DiagramRenderContext.Look` is the look's `LookOptions`, whose options are
 under [Options](#options). `LookTests` holds the test look of `tests/SplashTheMusical.Tests/Looks/TestLook.cs` to its
 theme, spacing, font family and class, and `mise run same-picture-looks`, which CI's `l4` job runs, holds its
 attribute output to its stylesheet output.

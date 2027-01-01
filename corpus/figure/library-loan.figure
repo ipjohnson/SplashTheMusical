@@ -1,0 +1,42 @@
+figure How a book is lent
+subtitle: A small library with one desk and a shelf for reserved books.
+
+role out = active: the book is away from its shelf
+role desk = ask: someone at the desk decides
+
+row: Before a loan
+  Search: The reader looks a title up.
+  Card: The reader shows a library card.
+  note: A search needs no card.
+
+path: From the shelf and back
+  on the shelf: Anyone may take it.
+  > a reader brings it to the desk
+  checked [desk]: The desk looks at the reader's card.
+  > the card is valid > (loan rules)
+  lent [out]: The reader has it for three weeks.
+  > it lies in the return box
+  returned: It waits for someone to look at it.
+  > it has no damage
+  put back [end]: It stands on the shelf again.
+
+left: When it waits
+  reserved: It lies at the desk for the next reader.
+  reminded [out]: The reader gets a letter each week.
+  Search -> reserved: every copy is away
+  (loan rules) -> reserved: another reader asked first
+  reserved -> lent: fetched
+  lent -> lent: renewed once
+  lent <-> reminded: three weeks are over
+  reserved -> repaired: a page is loose
+  any -> on the shelf: the list is corrected
+
+right: When it is damaged
+  repaired [desk]: Someone glues the cover or a page.
+  replaced: The library orders a new copy.
+  sold [end]: The old copy goes to the yearly sale.
+  fail returned -> repaired: damaged
+  repaired -> returned: as good as before
+  repaired -> replaced -> sold: beyond repair
+  replaced -> repaired: no copy can be bought
+  repaired, replaced -> put back: done

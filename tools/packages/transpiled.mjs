@@ -29,6 +29,10 @@ const DotNetOnly = new Map([
 	['MermaidRendererExtensions', 'Its one method writes to an IBufferWriter<byte>, and it is [DotNetOnly].'],
 ]);
 
+// The public types whose members the npm package exports one by one from a file of tools/packages/ts, a subpath of the
+// package, in place of the class in the root.
+const TsSubpaths = new Map([['SchemaModules', 'schema-modules']]);
+
 const [command, outArg, version] = process.argv.slice(2);
 if (!outArg || !version || !['config', 'finish', 'icons', 'cli'].includes(command)) {
 	console.error('usage: node tools/packages/transpiled.mjs config|finish|icons|cli <out> <version> [spec] [icons spec]');
@@ -106,7 +110,7 @@ function finish() {
 		}
 		if (inTs === undefined) {
 			problems.push(`${name} is public in docs/api/SplashTheMusical.txt, and src/core.ts does not export it.`);
-		} else {
+		} else if (!TsSubpaths.has(name)) {
 			(inTs === 'type' ? typeOnly : values).push(name);
 		}
 		if (inDart) {
@@ -133,6 +137,9 @@ function finish() {
 			`export type {\n${typeOnly.map((n) => `\t${n},\n`).join('')}} from './core.ts';\n`,
 	);
 	copyFileSync(join(here, 'ts/index.ts'), join(ts, 'src/index.ts'));
+	for (const subpath of TsSubpaths.values()) {
+		copyFileSync(join(here, `ts/${subpath}.ts`), join(ts, `src/${subpath}.ts`));
+	}
 	writeFileSync(
 		join(dart, 'lib/src/public.dart'),
 		header + `export '../core.dart'\n\tshow\n${shown.map((n, i) => `\t\t${n}${i === shown.length - 1 ? ';' : ','}\n`).join('')}`,
@@ -148,6 +155,9 @@ function finish() {
 	manifest.repository = { type: 'git', url: `git+${repository}.git` };
 	manifest.bugs = { url: `${repository}/issues` };
 	manifest.exports = { '.': { types: './dist/index.d.ts', default: './dist/index.js' }, ...manifest.exports };
+	for (const subpath of TsSubpaths.values()) {
+		manifest.exports[`./${subpath}`] = { types: `./dist/${subpath}.d.ts`, default: `./dist/${subpath}.js` };
+	}
 	manifest.files = ['dist', 'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md'];
 	writeFileSync(join(ts, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
 
@@ -181,7 +191,7 @@ function finish() {
 		copyFileSync(join(repo, 'LICENSE'), join(folder, 'LICENSE'));
 		copyFileSync(join(repo, 'THIRD-PARTY-NOTICES.md'), join(folder, 'THIRD-PARTY-NOTICES.md'));
 	}
-	console.log(`The entries export ${values.length + typeOnly.length} public types, and ${DotNetOnly.size} are .NET's alone.`);
+	console.log(`The entries export ${shown.length} public types, and ${DotNetOnly.size} are .NET's alone.`);
 }
 
 // The names of the public types of the core, a nested type with its outer type's name before its own, as swim names it.
