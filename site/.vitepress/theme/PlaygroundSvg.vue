@@ -4,7 +4,8 @@ import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 // Shows an SVG document in a shadow root, so its ids, its stylesheet and its @keyframes names stay apart from the
 // page's and the other renderer's. Every text is drawn in the font the playground loads, as the oracle's page draws it.
 // It emits drawn with the svg element after each drawing, and with null when it has none. Each id of parts is an element
-// that opens another level of the diagram: it is a button, and a click or Enter on it emits open with the id.
+// that opens another level of the diagram, or opens or closes a row in place: it is a button, and a click or Enter on it
+// emits open with the id.
 const props = defineProps({ svg: { type: String, default: '' }, parts: { type: Array, default: () => [] } })
 const emit = defineEmits(['drawn', 'open'])
 const host = ref()

@@ -355,8 +355,8 @@ opens or closes in place has [a motion of its own](#the-motion-of-a-row-in-place
 or `CloseRow`. It reads the two drawings' `DiagramLevel`s, which hold each row's trail and box, so a viewer measures
 nothing. It needs no clicked row, because the boxes say what moved.
 
-- `Still` lists the boxes of the new drawing that do not move. The first holds the crumbs, the head and the rows down to
-  the clicked one.
+- `Still` lists the boxes of the new drawing that do not move. The first holds the crumbs, the head and the rows above
+  the first change. That change is under the clicked row, or under a cut branch above it that gains or loses rows.
 - `Bands` lists what moves, each from a box to a box of the same size and from an opacity to an opacity, between two
   times. Rows that follow each other and go the same way are one band. The bands are in the order they are drawn:
 
@@ -715,7 +715,8 @@ The kernel holds these rules, and both viewers play them.
 A [data document](data-documents.md#the-outline) is drawn as an outline whose rows open in place, and its next level is the
 drill above. ipjohnson/SplashTheMusical#1177 sets this out. The kernel holds the rules below, and neither viewer plays
 them yet: `<stm-diagram>` makes the level of any row clicked the top, and `StmDiagram` draws the same rows again on a tap
-on `+` or `–`. The next two steps of the issue build both viewers.
+on `+` or `–`. The next two steps of the issue build both viewers. The site's playground opens and closes the rows by these
+rules, with no motion and no camera.
 
 - A click on a row, or Enter on a focused one, does what its mark says:
 
