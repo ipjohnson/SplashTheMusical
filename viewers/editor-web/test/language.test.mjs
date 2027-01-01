@@ -56,6 +56,18 @@ const sources = {
 		'  "properties": { "age": { "type": "integer", "minimum": 18 } }',
 		'}',
 	].join('\n'),
+	graphql: [
+		'---',
+		"title: A shop's API",
+		'---',
+		'graphql',
+		'"""',
+		'The shop, where a type is a word.',
+		'"""',
+		'type Query @key(fields: "id") {',
+		'  orders(first: Int = 10): [Order!]! # newest first',
+		'}',
+	].join('\n'),
 	unknown: 'notADiagram "quoted" 12 %% comment',
 };
 
@@ -128,6 +140,20 @@ test('the keys and the values of a JSON Schema are coloured apart', () => {
 	assert.equal(at('"minimum"'), 'stm-property');
 	assert.equal(at('"integer"'), 'stm-string');
 	assert.equal(at('18'), 'stm-number');
+});
+
+test('the words of a GraphQL schema are coloured apart from its descriptions', () => {
+	const doc = sources.graphql;
+	const runs = highlighted(doc, byKind);
+	const at = (from) => runs.find(([start, end]) => start <= from && from < end)?.[2];
+	assert.equal(at(doc.indexOf('graphql')), 'stm-diagram-type');
+	assert.equal(at(doc.indexOf('a type is')), 'stm-string');
+	assert.equal(at(doc.indexOf('type Query')), 'stm-keyword');
+	assert.equal(at(doc.indexOf('Query')), 'stm-id');
+	assert.equal(at(doc.indexOf('"id"')), 'stm-string');
+	assert.equal(at(doc.indexOf('10')), 'stm-number');
+	assert.equal(at(doc.indexOf('!]')), 'stm-operator');
+	assert.equal(at(doc.indexOf('# newest')), 'stm-comment');
 });
 
 test('an edit gives the tree of the new source', () => {

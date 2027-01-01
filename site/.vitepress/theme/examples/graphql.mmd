@@ -1,0 +1,71 @@
+---
+title: A shop's API
+# Click a type to open its level.
+---
+graphql
+type Query {
+  "One order, by the number on its receipt"
+  order(id: ID!): Order
+  "The orders, newest first"
+  orders(first: Int = 10, status: OrderStatus = OPEN): [Order!]!
+  customer(id: ID!): Customer
+  search(text: String!): [SearchResult!]!
+}
+
+type Mutation {
+  placeOrder(input: OrderInput!): Order!
+  "Takes an order back, unless it was sent"
+  cancelOrder(id: ID!, reason: String): Order
+}
+
+"Anything with an id"
+interface Node {
+  id: ID!
+}
+
+"An order of the shop"
+type Order implements Node {
+  "The number on the receipt"
+  id: ID!
+  customer: Customer!
+  lines: [OrderLine!]!
+  status: OrderStatus!
+  note: String @deprecated(reason: "Use status")
+}
+
+type OrderLine {
+  product: Product!
+  quantity: Int!
+}
+
+"Someone who buys"
+type Customer implements Node {
+  id: ID!
+  name: String!
+  "Where the receipt goes"
+  email: String
+  orders(first: Int = 10): [Order!]!
+}
+
+type Product implements Node {
+  id: ID!
+  title: String!
+  "In cents"
+  price: Int!
+}
+
+union SearchResult = Order | Customer | Product
+
+"How far an order is"
+enum OrderStatus { OPEN PAID SENT }
+
+"What to place an order with"
+input OrderInput {
+  customer: ID!
+  lines: [OrderLineInput!]!
+}
+
+input OrderLineInput {
+  product: ID!
+  quantity: Int! = 1
+}

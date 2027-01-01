@@ -11,7 +11,7 @@ public class PlaygroundExampleTests
 
 	internal static readonly Mermaid Stm = new(
 		new MermaidOptions { Limits = ResourceLimits.Default with { RenderDeadline = null } },
-		modules: [Mockup.Module]);
+		modules: SchemaModules.All);
 
 	public static IEnumerable<string> Files() =>
 		Directory.EnumerateFiles(Path.Combine(SiteSamples.Repository(), Folder))
