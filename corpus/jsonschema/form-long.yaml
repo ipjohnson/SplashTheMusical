@@ -1,0 +1,50 @@
+# A long form: a field of each kind, with values from default and examples.
+$schema: https://json-schema.org/draft/2020-12/schema
+title: New product
+description: |
+  What the shop shows of a product, and what the warehouse needs to know.
+
+  The second paragraph of a description is not in the form.
+type: object
+required: [name, sku, price, category, in_stock, sizes, warehouse]
+properties:
+  name: { type: string, maxLength: 80, examples: [Walnut desk lamp] }
+  sku: { type: string, pattern: '^[A-Z]{3}-[0-9]{4}$', description: 'Three letters, a dash and four digits', examples: [LMP-0042] }
+  summary: { type: string, maxLength: 600, description: Shown under the name on the product's page }
+  careInstructions:
+    type: string
+    default: Wipe the shade with a dry cloth, never use water near the socket, and let the bulb cool for ten minutes before you change it.
+  price: { type: number, exclusiveMinimum: 0, default: 49.5 }
+  quantity: { type: integer, minimum: 0, examples: [12] }
+  category: { enum: [lighting, furniture, textiles], default: lighting }
+  condition:
+    oneOf:
+      - { const: new, title: 'New, in its box' }
+      - { const: refurbished, title: Refurbished by us }
+  in_stock: { type: boolean, default: true, description: Turn this off to hide the product }
+  giftWrap: { type: boolean }
+  releaseDate: { type: string, format: date, examples: ['2027-03-01'] }
+  productURL: { type: string, format: uri, default: https://shop.example/products/lighting/desk-lamps/walnut-desk-lamp-with-linen-shade }
+  supplierPhone: { type: [string, 'null'], format: phone }
+  apiPassword: { type: string, format: password, title: Password for the supplier's site }
+  sizes:
+    type: array
+    description: In centimetres
+    items: { type: integer }
+    default: [30, 45]
+  tags: { type: array, items: { type: string } }
+  position:
+    type: array
+    title: Place in the shop
+    prefixItems:
+      - { type: integer, title: Aisle }
+      - { type: string, title: Shelf }
+    items: false
+  attributes: { type: object, additionalProperties: { type: string }, description: Anything else that the page shows }
+  warehouse:
+    type: object
+    description: Where the stock is kept
+    required: [contact]
+    properties:
+      bay: { type: string }
+      contact: { type: string, format: email }

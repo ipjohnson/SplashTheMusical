@@ -112,9 +112,9 @@ public class JsonSchemaReferenceTests
 		const string Source = "jsonschema\nproperties:\n  a: {$ref: common.json#/$defs/Money}\n  b: {type: array, items: {$ref: 'http://json-schema.org/draft-07/schema#'}}\n$defs:\n  C: {$ref: other.json}\n";
 		var tree = JsonSchemaCorpus.Tree(
 			Source,
-			"3:13: warning: The $ref 'common.json#/$defs/Money' refers to 'common.json', which is not in this document, so its row opens nothing.",
-			"4:34: warning: The $ref 'http://json-schema.org/draft-07/schema#' refers to 'http://json-schema.org/draft-07/schema', which is not in this document, so its row opens nothing.",
-			"6:13: warning: The $ref 'other.json' refers to 'other.json', which is not in this document, so its row opens nothing.");
+			"3:13: warning: The $ref 'common.json#/$defs/Money' refers to 'common.json', which is not in this document, so it opens nothing.",
+			"4:34: warning: The $ref 'http://json-schema.org/draft-07/schema#' refers to 'http://json-schema.org/draft-07/schema', which is not in this document, so it opens nothing.",
+			"6:13: warning: The $ref 'other.json' refers to 'other.json', which is not in this document, so it opens nothing.");
 
 		LevelRowText.Describe(tree.Root.Rows).Should().Equal(["a badges external type Money", "b badges external type schema[]", "$defs preview 1 schema drills"]);
 		LevelRowText.Describe(JsonSchemaCorpus.Trail(tree, "$defs > C").Level.Rows).Should().Equal(["value badges external type other.json"]);
