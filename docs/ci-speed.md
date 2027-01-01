@@ -232,7 +232,7 @@ corpus with node. It runs on Linux after the gate, and no job needs it, so it is
 developer's Mac on 2026-12-23, with NuGet's and npm's caches warm, `swim build` of the layout project and the core took
 68 seconds, tsc 2 and node 1.
 
-## The transpiled-packages and transpiled-svg jobs
+## The transpiled-packages, transpiled-svg and cli-compare jobs
 
 The `transpiled-packages` job runs `tools/packages/transpiled.sh`, which writes the npm and pub packages with
 `swim build` and checks them with tsc, `dart analyze`, `npm pack` and `dart pub publish --dry-run`. The
@@ -240,6 +240,29 @@ The `transpiled-packages` job runs `tools/packages/transpiled.sh`, which writes 
 tests to write .NET's lines and renders the app probe through each package in both outputs. Both run on Linux, and no
 other job needs them, so they are on no other job's path. On a developer's Mac on 2026-12-21, with NuGet's and npm's
 caches warm and the tests built, the two scripts together took 1.6 minutes.
+
+The two `cli-compare` jobs download the same packages, and each runs one part of `tools/packages/cli-compare.sh
+--no-png`. The script was a step of `transpiled-svg` until 2027-01-01, when that job reached its limit of 30 minutes on
+slow runners. GitHub's Linux runners have two speeds, and in the runs of that day the script's 246 cases and the checks
+of the command line took this long:
+
+| Part of the script | Fast runner, run 53096815884 | Slow runner, run 53089993989 |
+|---|---|---|
+| Install the tarballs and build .NET's `stm` | 42 s | 49 s |
+| The checks of the command line, one after another on one processor | 101 s | 144 s |
+| The cases, in batches of four | 841 s | 1,302 s |
+
+Starting the npm `stm` was most of it. On a developer's Mac `render --bundle` took 1.29 s in node and 0.32 s in .NET,
+and an animated case starts each `stm` six times. Half of node's time was `SchemeColor.Luminance` for the looks' chart
+colours, because `JsMath.Pow` does its fused multiply-adds with BigInt in JavaScript. These changes followed:
+
+- `SchemeColor` reads a channel's share of the luminance from a table, which takes the npm `stm` to 0.66 s.
+- A worker per processor takes the next case as soon as it has none, where a batch waited for its slowest case. The
+  checks of the command line run beside the cases.
+- `--part 1/2` and `--part 2/2` split the cases over two jobs. Every second case goes to each part, so like cases spread
+  over both. The parts together are every case, each once. When the jobs near 15 minutes, add a part to the matrix.
+
+Node's compile cache took at most 4% off a start, so the script does not use it.
 
 ## The viewer-web job
 
