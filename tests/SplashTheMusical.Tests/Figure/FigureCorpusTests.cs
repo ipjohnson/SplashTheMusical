@@ -19,11 +19,17 @@ public class FigureCorpusTests
 		%% A comment, which no write keeps.
 		left:
 		    "any": A block of that name.
+		      note: One note.
+		      note : Another: with a colon.
+		      Takes : a day
 		    refund "fail: a, b -> c", "any" -> `npm test`: At 8:30: a, b -> c
 		path:
 		    "fail: a, b -> c" ["over, or not"]: Waits.
 		    > ready > ("rules (two)")
 		    `npm test` + "at night": Runs.
+		row:
+		    Visit: Looks around.
+		    note : A note of the row.
 		role "over, or not" = muted
 		kind refund = other
 
@@ -59,6 +65,10 @@ public class FigureCorpusTests
 			role "over, or not" = muted
 			kind refund = other
 
+			row:
+			  Visit: Looks around.
+			  note: A note of the row.
+
 			path:
 			  "fail: a, b -> c" ["over, or not"]: Waits.
 			  > ready > ("rules (two)")
@@ -66,6 +76,9 @@ public class FigureCorpusTests
 
 			left:
 			  "any": A block of that name.
+			    Takes: a day
+			    note: One note.
+			    note: Another: with a colon.
 			  refund "fail: a, b -> c", "any" -> npm test: At 8:30: a, b -> c
 
 			""");

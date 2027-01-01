@@ -119,6 +119,7 @@ public class FigureProblemTests
 	[Row("figure A\npath:\n  a: 1\n  > (x)\n  b: 2\n  > (x)\n  c: 3", "6:5: error DuplicateName: The point '(x)' is on the hop of line 4 already. Give this one another name.")]
 	[Row("figure A\npath:\n  a: 1\n    Row: x\n      more: y", "5:7: error InvalidIndent: The line has more indent than a row of a block above it, which takes no lines. Give both the same indent.")]
 	[Row("figure A\npath:\n  a: 1\n    note:", "4:5: error InvalidLine: The note has no text. Write 'note: <what a reader should know>'.")]
+	[Row("figure A\npath:\n  a: 1\n    note :", "4:5: error InvalidLine: The note has no text. Write 'note: <what a reader should know>'.")]
 	public void AnErrorOfAWholeFigureSaysWhatToWrite(string source, string problem)
 	{
 		var (document, problems) = FigureReaderTests.Parse(source);
@@ -180,7 +181,7 @@ public class FigureProblemTests
 	public void AnyMixOfLinesIsReadOrRefused()
 	{
 		string[] heads = ["path:", "left:", "right:", "row: r", "notes:", "role w = ask", "kind k = fail: no", "mark m: yes", "subtitle: s", "", "%% c", "zebra"];
-		string[] parts = ["a", "b", "\"", "\"c, d\"", " + ", ",", " -> ", " <-> ", "->", "(", ")", "[", "]", ":", ": ", " ", ">", "> ", "any", "join", "fail ", "k ", "note: ", "[w, m]", "=", "%%"];
+		string[] parts = ["a", "b", "\"", "\"c, d\"", " + ", ",", " -> ", " <-> ", "->", "(", ")", "[", "]", ":", ": ", " ", ">", "> ", "any", "join", "fail ", "k ", "note: ", "note", " : ", "[w, m]", "=", "%%", "`", "`c`", "\t"];
 		var line = Gen.Select(Gen.Int[0, 3], Gen.OneOf(heads), Gen.OneOf(parts).Array[1, 6], (indent, head, rest) =>
 			indent == 0 ? head : new string(' ', indent * 2) + string.Concat(rest));
 		var read = 0;
@@ -200,5 +201,56 @@ public class FigureProblemTests
 			iter: 20_000);
 
 		read.Should().BeGreaterThan(200);
+	}
+
+	/// <summary>What a read accepts, a write never refuses: every line of three fragments, in each place a line can stand.</summary>
+	[VerifyTest]
+	public void EveryLineThatIsReadIsWrittenBack()
+	{
+		string[] parts = ["", "a", "note", "fail", "join", "any", " ", ":", " : ", "::", " -> ", "> ", " > ", "(a)", "(", ")", "\"", "`", "`c`", " + ", ", ", "[w]", "=", "%%"];
+		string[] places =
+		[
+			"  a: A.\n    {0}\n  b: B.\n",
+			"  a: A.\n  {0}\n  b: B.\n",
+			"  a: A.\n  > {0}\n  b: B.\n",
+			"  a: A.\n  b: B.\nleft:\n  c: C.\n    {0}\n",
+			"  a: A.\n  b: B.\nleft:\n  {0}\n",
+			"  a: A.\n  b: B.\nleft:\n  join -> b\n    {0}\n",
+			"  a: A.\n  b: B.\nrow:\n  {0}\n",
+			"  a: A.\n  b: B.\nnotes:\n  {0}\n",
+			"  a: A.\n  b: B.\nrole {0} = ask\n",
+			"  a: A.\n  b: B.\nkind {0} = ask\n",
+			"  a: A.\n  b: B.\nmark {0}: M\n",
+		];
+		var lines = new HashSet<string>(from a in parts from b in parts from c in parts select a + b + c, StringComparer.Ordinal);
+		var problems = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		var read = 0;
+		Parallel.ForEach(from place in places from line in lines select "figure t\nrole w = ask\npath:\n" + place.Replace("{0}", line, StringComparison.Ordinal), source =>
+		{
+			if (FigureReaderTests.Parse(source).Document is not { } document)
+			{
+				return;
+			}
+
+			_ = Interlocked.Increment(ref read);
+			try
+			{
+				var (again, diagnostics) = FigureReaderTests.Parse(Mermaid.Default.Write(document));
+				var difference = again is null
+					? string.Join("; ", diagnostics)
+					: Generation.DocumentDump.FirstDifference(Generation.DocumentDump.Lines(document), Generation.DocumentDump.Lines(again));
+				if (difference is not null)
+				{
+					problems.Enqueue($"{source}{difference}");
+				}
+			}
+			catch (ArgumentException exception)
+			{
+				problems.Enqueue($"{source}{exception.Message}");
+			}
+		});
+
+		problems.Should().BeEmpty($"{problems.Count} sources\n{string.Join("\n\n", problems.Take(10))}");
+		read.Should().BeGreaterThan(1_000);
 	}
 }

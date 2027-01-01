@@ -700,18 +700,19 @@ internal ref partial struct FigureReader
 			: new FigureText(Trim(text[..colon]).ToString(), Trim(text[(colon + 1)..]).ToString(), line.Line, column);
 	}
 
-	/// <summary>Whether the line is <c>note:</c> with a text or without.</summary>
+	/// <summary>Whether the line is <c>note:</c> with a text or without. Space before the colon is not part of the word, as in every heading.</summary>
 	private readonly bool IsNote(int index)
 	{
 		var text = Text(_lines[index]);
-		return text.StartsWith(FigureSyntax.Note, StringComparison.Ordinal) && FigureSyntax.ColonIn(text, quotes: false) == FigureSyntax.Note.Length;
+		var colon = FigureSyntax.ColonIn(text, quotes: false);
+		return colon > 0 && Trim(text[..colon]).SequenceEqual(FigureSyntax.Note);
 	}
 
 	private string? ReadNote(int index)
 	{
 		var line = _lines[index];
 		RefuseLinesUnder(index, "a note");
-		var start = line.Start + FigureSyntax.Note.Length + 1;
+		var start = line.Start + FigureSyntax.ColonIn(Text(line), quotes: false) + 1;
 		if (TextIn(start, line.End) is { } text)
 		{
 			return text;
