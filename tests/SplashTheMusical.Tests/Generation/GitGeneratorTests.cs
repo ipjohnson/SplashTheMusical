@@ -29,9 +29,16 @@ public class GitGeneratorTests
 					parts.Add(description.Contains('\n', StringComparison.Ordinal) ? "accDescr block" : "accDescr");
 				}
 
+				if (document.DiagramAnnotations.Count == 0 && document.Statements.TrueForAll(s => s.Annotations.Count == 0))
+				{
+					parts.Add("no annotation");
+				}
+
+				parts.AddRange(document.DiagramAnnotations.Select(a => $"@{a.Word} above the keyword line"));
 				foreach (var statement in document.Statements)
 				{
 					parts.AddRange(Parts(statement));
+					parts.AddRange(statement.Annotations.Select(a => $"@{a.Word} above a {statement.GetType().Name}"));
 				}
 
 				try
@@ -52,7 +59,8 @@ public class GitGeneratorTests
 			iter: 3000);
 
 		refused.Should().Be(0);
-		seen.ToList().Should().Contain("direction none").And.Contain("direction LR").And.Contain("direction TB").And.Contain("direction BT").And.Contain("no title").And.Contain("empty title").And.Contain("title").And.Contain("accTitle").And.Contain("accDescr").And.Contain("accDescr block").And.Contain("commit").And.Contain("commit id").And.Contain("commit msg").And.Contain("commit tag").And.Contain("commit type").And.Contain("branch reference").And.Contain("branch string").And.Contain("branch order").And.Contain("checkout").And.Contain("merge").And.Contain("merge id").And.Contain("merge tag").And.Contain("merge type").And.Contain("cherry-pick").And.Contain("cherry-pick parent").And.Contain("cherry-pick tag").And.Contain("cherry-pick empty tag").And.Contain("db Normal").And.Contain("db Reverse").And.Contain("db Highlight").And.Contain("db Merge").And.Contain("db CherryPick");
+		seen.ToList().Should().Contain("direction none").And.Contain("direction LR").And.Contain("direction TB").And.Contain("direction BT").And.Contain("no title").And.Contain("empty title").And.Contain("title").And.Contain("accTitle").And.Contain("accDescr").And.Contain("accDescr block").And.Contain("commit").And.Contain("commit id").And.Contain("commit msg").And.Contain("commit tag").And.Contain("commit type").And.Contain("branch reference").And.Contain("branch string").And.Contain("branch order").And.Contain("checkout").And.Contain("merge").And.Contain("merge id").And.Contain("merge tag").And.Contain("merge type").And.Contain("cherry-pick").And.Contain("cherry-pick parent").And.Contain("cherry-pick tag").And.Contain("cherry-pick empty tag").And.Contain("db Normal").And.Contain("db Reverse").And.Contain("db Highlight").And.Contain("db Merge").And.Contain("db CherryPick")
+			.And.Contain("no annotation").And.Contain("@about above the keyword line").And.Contain("@about above a GitBranch").And.Contain("@date above a GitCommit").And.Contain("@date above a GitMerge").And.Contain("@date above a GitCherryPick").And.Contain("@note above a GitCheckout");
 	}
 
 	private static IEnumerable<string> Parts(GitStatement statement)

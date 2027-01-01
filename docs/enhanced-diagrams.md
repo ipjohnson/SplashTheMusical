@@ -216,14 +216,13 @@ drawing should stay as it is. When a source has both, the enhanced drawing shows
 colon has none. The colon has a space or the end of the line after it, so the one in `10:30` starts no heading.
 
 **A note above a statement.** Only a type whose parser reads annotations takes a `@note` above a statement. These are the
-gantt chart, the sequence diagram, the ER diagram, the XY chart and the user journey now. The git graph takes it once its
-parser reads annotations. In every other type such a note gets a warning, and a write leaves it out, as
-[What is read now](#what-is-read-now) says.
+gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph. In every other type
+such a note gets a warning, and a write leaves it out, as [What is read now](#what-is-read-now) says.
 
 ## What is read now
 
-A type reads the annotations above its statements once its parser does, which the gantt chart's, the sequence diagram's,
-the ER diagram's, the XY chart's and the user journey's do so far. For every other Mermaid type
+The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the git graph
+read the annotations above their statements. For every other Mermaid type
 `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the words of the whole diagram:
 
 | Annotation | In a type whose parser reads annotations | In every other Mermaid type |
@@ -231,7 +230,7 @@ the ER diagram's, the XY chart's and the user journey's do so far. For every oth
 | `@title`, `@subtitle`, `@source`, `@leftout` and `@look`, anywhere | Kept above the keyword line | Kept above the keyword line |
 | `@note` above the keyword line | Kept | Kept |
 | `@note` above a statement | Kept above the statement, or above the keyword line for a setting | A warning says that it is not kept, and a write leaves it out |
-| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | Kept when it stands above the keyword line or is about the whole diagram, and its value is not checked. Above a statement, a warning says that it is not kept |
+| One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | `@view` is kept above the keyword line, wherever it stands, and its value is not checked |
 | Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
 
 STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi.md), [jsonschema](json-schema.md),
@@ -469,6 +468,8 @@ names stand under each other in the order the source names them.
 
 ### Git graph
 
+These words are read and written back, and not drawn yet.
+
 | Word | Above | Value | It says |
 |---|---|---|---|
 | `@about` | A `branch` | A text | What the branch is for. Above the keyword line it is about the main branch, which no statement makes |
@@ -497,6 +498,13 @@ gitGraph
     checkout main
     merge search tag: "v1.1"
 ```
+
+- **A `@date` is a day, or a day, a space and a time**, as `2027-02-09 14:30`. A day or a time that does not exist, such as
+  `2027-02-30` or `24:00`, is a warning.
+- **A branch takes one `@about`, and a commit, a merge or a cherry-pick takes one `@date`.** When one is given again above
+  the same statement, a warning says so, and the last one counts.
+- **A `@note` stands above any statement.** One above `title`, `accTitle` or `accDescr` is about the whole graph, and an
+  `@about` there is about the main branch. A write puts both above the keyword line.
 
 ## The words shared with a figure
 

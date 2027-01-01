@@ -2463,6 +2463,7 @@ public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
   public override void Write(GitDocument document, StringBuilder output)
 public abstract class GitStatement
   protected GitStatement()
+  public IReadOnlyList<MermaidAnnotation> Annotations { get; set; }
 
 namespace SplashTheMusical.Diagrams.Info
 public sealed class InfoDocument : MermaidDocument

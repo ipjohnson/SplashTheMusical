@@ -13,8 +13,8 @@ public class SharedAnnotationTests
 {
 	private const string FlowchartWords = "Its words are @view, @title, @subtitle, @source, @leftout, @look and @note.";
 
-	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey and the figure read their own, and the others are STM's own types, which take none.
-	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
+	// The parsers of the gantt chart, the sequence diagram, the ER diagram, the XY chart, the user journey, the git graph and the figure read their own, and the others are STM's own types, which take none.
+	private static readonly string[] WithoutSharedWords = ["gantt", "sequence", "er", "xychart", "journey", "gitGraph", "figure", "openapi", "asyncapi", "jsonschema", "data", "mockup"];
 
 	[VerifyTest]
 	public void EveryCoreModuleHasSharedWordsOrIsNamedHere() =>
@@ -101,8 +101,6 @@ public class SharedAnnotationTests
 	[Row("%% @look @title T\nflowchart TD\nA --> B\n", "1:4: warning: '@look' takes the name of a look, and none is given.")]
 	[Row("%% @title One\nflowchart TD\nA --> B\n%% @title Two\n", "1:4: warning: '@title' is given again on line 4, and the last one counts.")]
 	[Row("%% @title a %%{ }\nflowchart TD\nA --> B\n", "1:11: warning: '@title' holds '%%{', which starts a directive, so a write leaves it out.")]
-	[Row("gitGraph\n%% @date 2027-02-01\ncommit\n", "2:4: warning: A git graph does not keep '@date' above a statement yet, so a write leaves it out.")]
-	[Row("%% @date 2027-02-01\ngitGraph\ncommit\n", "1:4: warning: '@date' stands above a statement, not above the keyword line.")]
 	public void AProblemIsAWarningAndTheDiagramDraws(string source, string warning)
 	{
 		var (_, warnings) = Parse(source);
