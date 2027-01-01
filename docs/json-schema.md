@@ -28,10 +28,10 @@ such as `http://json-schema.org/draft-07/schema#`. The address starts with `http
 end may be left out. The key may stand anywhere in the top level.
 
 A config file whose `$schema` names the schema of its own tool, such as `https://tool.example/config.schema.json`, is no
-schema. Neither is a document whose `$schema` is below the top level. `stm render` draws both as
-[data documents](data-documents.md).
+schema, whatever the file's name. Neither is a document whose `$schema` is below the top level. `stm render` draws both
+as [data documents](data-documents.md).
 
-The keyword line `jsonschema` makes any document a schema, for one with no `$schema`:
+The keyword line `jsonschema` makes any document a schema, for one with no `$schema` or with a meta-schema of your own:
 
 ```yaml
 jsonschema
@@ -44,10 +44,10 @@ The keyword lines `json` and `yaml` draw a schema as a data document. A YAML sch
 matter or the keyword line before it, because Mermaid reads a first `---` as the start of front matter.
 
 `stm` reads a file by its content first. A `.json`, `.yaml` or `.yml` file that is a schema draws as one. So does a file
-that ends in `.schema.json` or `.schema.yaml`, whatever its `$schema` says. `.schema.yml` is not such an ending, because
-Drupal's modules describe their config in files of that name. A `.yaml` file that starts with front matter is a stream
-of YAML documents to `stm`, as it is for an OpenAPI spec, so a schema with front matter goes in a `.mmd` file or a
-fence.
+that ends in `.schema.json` or `.schema.yaml` and has no `$schema` at its top level. `.schema.yml` is not such an
+ending, because Drupal's modules describe their config in files of that name. A `.yaml` file that starts with front
+matter is a stream of YAML documents to `stm`, as it is for an OpenAPI spec, so a schema with front matter goes in a
+`.mmd` file or a fence.
 
 ```bash
 stm render user.schema.json -o user.svg

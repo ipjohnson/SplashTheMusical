@@ -41,8 +41,8 @@ field with a `$ref` opens the schema it names, and a `$ref` back to a schema abo
 or `definitions` opens the list of the definitions.
 
 A config file whose `$schema` names the schema of its own tool is no JSON Schema, and `stm render` draws it as a data
-document. A schema with no `$schema` needs the line `jsonschema` before it, or a file name that ends in `.schema.json`
-or `.schema.yaml`. A `$ref` to another file is a warning, and its row opens nothing.
+document, whatever the file's name. A schema with no `$schema` needs the line `jsonschema` before it, or a file name
+that ends in `.schema.json` or `.schema.yaml`. A `$ref` to another file is a warning, and its row opens nothing.
 
 [docs/json-schema.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/json-schema.md) describes each row,
 what differs between the drafts and the config's `jsonschema` block.

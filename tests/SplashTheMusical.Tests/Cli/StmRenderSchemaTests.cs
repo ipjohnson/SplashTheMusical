@@ -32,12 +32,18 @@ public class StmRenderSchemaTests
 	[Row("part.schema.yaml", "title: Part\nproperties:\n  name: { type: string }\n")]
 	[Row("part.schema.yaml", "---\ntitle: Part\nproperties:\n  name: { type: string }\n")]
 	[Row("part.yaml", "---\n$schema: https://json-schema.org/draft/2020-12/schema\ntitle: Part\nproperties:\n  name: { type: string }\n")]
+	[Row("part.schema.json", "{\"title\": \"Part\", \"properties\": {\"name\": {\"$schema\": \"https://tool.example/c.json\"}}}")]
+	[Row("part.schema.json", "jsonschema\n{\"$schema\": \"https://shop.example/meta.json\", \"title\": \"Part\", \"type\": \"string\"}")]
 	public void AFileOfTheSchemaEndingAndOneThatStartsWithTheMarkerAreSchemas(string file, string text) =>
 		Texts(Render([file], file, text), "stm-level-title").Should().Equal(["Part"]);
 
 	[VerifyTest]
 	[Row("tool.config.json", "{\"$schema\": \"https://tool.example/config.schema.json\", \"compiler\": {\"strict\": true}}")]
 	[Row("tool.yaml", "$schema: https://tool.example/config.schema.json\ncompiler:\n  strict: true\n")]
+	[Row("tool.schema.json", "{\"$schema\": \"https://tool.example/config.schema.json\", \"a\": {\"b\": 1}}")]
+	[Row("tool.schema.json", "{\"a\": {\"b\": 1}, \"$schema\": \"./config.schema.json\"}")]
+	[Row("tool.schema.yaml", "$schema: https://tool.example/c.json\ncompiler:\n  strict: true\n")]
+	[Row("tool.schema.yaml", "---\ncompiler:\n  strict: true\n$schema: https://tool.example/c.json\n")]
 	[Row("shop.schema.yml", "shop.settings:\n  type: config_object\n")]
 	public void AConfigThatNamesTheSchemaOfItsToolIsADataDocument(string file, string text)
 	{

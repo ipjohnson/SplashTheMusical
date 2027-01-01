@@ -52,9 +52,9 @@ public static class StmCommand
 
 		input is a .mmd file, a .mockup file, or an OpenAPI 3.0 or 3.1 spec or a JSON Schema in a .yaml, .yml or .json
 		file, or stdin when it is missing or -. Output goes to stdout unless -o names a file. A JSON Schema is a file
-		whose $schema is an address of json-schema.org, or one that ends in .schema.json or .schema.yaml. Any other .json,
-		.yaml, .yml or .toml file is a data document of its format, drawn one level at a time, unless its first line is
-		already json, yaml or toml. format writes it back without that line.
+		whose $schema is an address of json-schema.org, or one with no $schema that ends in .schema.json or .schema.yaml.
+		Any other .json, .yaml, .yml or .toml file is a data document of its format, drawn one level at a time, unless its
+		first line is already json, yaml, toml or jsonschema. format writes it back without the line stm gave it.
 		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft, soft-dark,
 		lift, studio, midnight or neon.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as

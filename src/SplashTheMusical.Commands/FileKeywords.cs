@@ -12,8 +12,9 @@ namespace SplashTheMusical.Commands;
 internal static class FileKeywords
 {
 	/// <summary>
-	/// Each file ending with the keyword of the type a file of it is read as. The first that a path has is taken.
-	/// <c>.schema.yml</c> is not one, because Drupal's modules describe their config in files of that ending, which are no
+	/// Each file ending with the keyword of the type a file of it is read as. The first that a path has is taken. An
+	/// ending of a JSON Schema is taken only for a text with no <c>$schema</c> at its top, because a tool's config may
+	/// have that ending and name the tool's schema. <c>.schema.yml</c> is not one, because Drupal's modules describe their config in files of that ending, which are no
 	/// JSON Schemas.
 	/// </summary>
 	private static readonly (string Ending, string Keyword)[] Table = BuildTable();
@@ -34,7 +35,7 @@ internal static class FileKeywords
 	/// </summary>
 	public static string? KeywordLine(string path, string text)
 	{
-		var keyword = KeywordOf(path);
+		var keyword = KeywordOf(path, DocumentKey.ValueOf(text, JsonSchemaDetector.Key, allowMarker: true) >= 0);
 		if (keyword is null || StartsWithKeyword(text)
 			|| DocumentKey.IsFirst(text, OpenApiDocument.Type, allowMarker: false)
 			|| JsonSchemaDetector.IsSchema(text, allowMarker: false))
@@ -60,11 +61,11 @@ internal static class FileKeywords
 		return end < 0 ? "" : written.Substring(end + 1);
 	}
 
-	private static string? KeywordOf(string path)
+	private static string? KeywordOf(string path, bool namesSchema)
 	{
 		foreach (var (ending, keyword) in Table)
 		{
-			if (path.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
+			if (path.EndsWith(ending, StringComparison.OrdinalIgnoreCase) && !(namesSchema && keyword == JsonSchemaDocument.Type))
 			{
 				return keyword;
 			}

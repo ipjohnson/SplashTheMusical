@@ -152,8 +152,8 @@ format: the file's text gets a keyword line before it is read, unless its first 
 
 A `.yaml`, `.yml` or `.json` file that is an OpenAPI spec, as `DocumentKey.IsFirst` finds it, or a JSON Schema, as
 `JsonSchemaDetector.IsSchema` finds it, is read as it is, and the type `openapi` or `jsonschema` draws it, which
-[openapi.md](openapi.md) and [json-schema.md](json-schema.md) describe. So is a file that ends in `.schema.json` or
-`.schema.yaml`. `FileKeywords` in
+[openapi.md](openapi.md) and [json-schema.md](json-schema.md) describe. A file with no `$schema`
+at its top level that ends in `.schema.json` or `.schema.yaml` is a JSON Schema too. `FileKeywords` in
 `src/SplashTheMusical.Commands` holds the table of file endings and decides. `stm render --focus` names the level as the config's `focus` does.
 
 ## Tests and corpus
