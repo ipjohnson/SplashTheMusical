@@ -2,10 +2,13 @@
 // an export of its own. tools/packages/transpiled.sh copies it to src/schema-modules.ts. A bundler keeps a class whole, so
 // a page that named one member of the class would carry every type, and it drops an export that no page names.
 // tools/packages/ts/check.mjs holds the exports to the members of the class.
-import { AvroModule, type IDiagramModule } from './core.ts';
+import { AvroModule, GraphQLModule, type IDiagramModule } from './core.ts';
 
 /** The diagram type avro: an Avro schema, drawn one level at a time after the keyword line avro. */
 export const avro: IDiagramModule = /* @__PURE__ */ (() => AvroModule.instance)();
 
+/** The diagram type graphql: a GraphQL schema, drawn one level at a time after the keyword line graphql. */
+export const graphQL: IDiagramModule = /* @__PURE__ */ (() => GraphQLModule.instance)();
+
 /** Every module of this file. */
-export const all: IDiagramModule[] = /* @__PURE__ */ (() => [AvroModule.instance])();
+export const all: IDiagramModule[] = /* @__PURE__ */ (() => [AvroModule.instance, GraphQLModule.instance])();

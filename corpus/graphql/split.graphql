@@ -1,0 +1,15 @@
+# A part of a schema, whose other parts are in files of their own.
+extend type Query {
+  recipe(id: ID!, kitchen: Kitchen): Recipe
+  cook: Cook
+}
+
+type Recipe implements Dish {
+  title: String!
+  cook: Cook!
+  steps(unit: Unit = METRIC): [Step!]!
+}
+
+union Course = Recipe | Drink
+
+type Step { text: String! }

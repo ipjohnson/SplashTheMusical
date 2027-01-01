@@ -70,6 +70,13 @@ const manifest = JSON.parse(readFileSync(resolve(folderArg, 'package.json'), 'ut
 check(manifest.exports[`./${missingSubpath}`]?.default === './dist/schema-modules.js', `the subpath ${missingSubpath} that the problem names is the package's`);
 check(stm.renderSvg(avroSource, undefined, stm.createMermaid({ modules: [schemaModules.avro] })).includes('>Order<'), 'an avro source draws with the module');
 
+const graphQLSource = 'graphql\ntype Query { order(id: ID!): Order }\ntype Order { id: ID! }';
+check(/the export graphQL of splash-the-musical\/schema-modules/.test(stm.tryParse(graphQLSource).diagnostics[0]?.message ?? ''), 'a graphql source without the module names the export graphQL');
+const onOrder = new stm.RenderOptions();
+onOrder.focus = 'Query > order';
+const drawnOrder = stm.renderSvg(graphQLSource, onOrder, stm.createMermaid({ modules: [schemaModules.graphQL] }));
+check(drawnOrder.includes('>returns<'), 'a graphql source draws the arguments of a field with the module');
+
 // A flowchart built from nothing has the type and keyword of C#'s new FlowchartDocument().
 const order = new stm.FlowchartDocument();
 check(order.diagramType === 'flowchart-v2', `new FlowchartDocument().diagramType is ${order.diagramType}`);

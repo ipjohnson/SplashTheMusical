@@ -72,7 +72,7 @@ The Worker runs `serveRenders` of the subpath `splash-the-musical-viewer/worker`
 gives it the mockup type beside the core's types. A host that wants its own `IIconProvider`, layout engines or diagram
 types writes a worker module that calls `serveRenders` with those parts, and gives each element a `StmRenderer` of
 that `Worker`. A page that draws an [Avro schema](avro.md) adds its module, `avro` of `splash-the-musical/schema-modules`,
-the same way.
+the same way, and one that draws a [GraphQL schema](graphql.md) adds `graphQL`.
 
 **Icons.** An `IIconProvider` cannot cross `postMessage`, but an Iconify JSON icon set can. Each `StmRenderer` has
 `icons`, an `StmIcons`, and `stmIcons` is the default renderer's.
@@ -421,6 +421,7 @@ type's lexer, which the comment above each table names:
 
 - `Keywords`, and `IgnoreCase` where the lexer takes a keyword in any case, as the jison lexers of sequence, state,
   ER, requirement, journey, timeline and quadrant diagrams do.
+- `BlockStrings`, a string that may run over lines, such as a description between `"""` in a GraphQL schema.
 - `TextKeywords`, whose argument is the rest of the line as text and strings, such as `title`, `section` and
   `accTitle`. After `accDescr`, a `{ }` block over several lines is text, as in a flowchart.
 - `ColonText`, where a `:` starts a label to the end of its line, as a sequence diagram's message does. A type whose

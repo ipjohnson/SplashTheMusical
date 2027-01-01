@@ -1,0 +1,31 @@
+"The appointments of a clinic, whose description is longer than the frame is wide, so that it ends in an ellipsis and not in its border"
+schema { query: TheQueriesOfTheClinicAndOfEveryBuildingThatBelongsToItWithTheirRoomsAndTheirStaff }
+
+type TheQueriesOfTheClinicAndOfEveryBuildingThatBelongsToItWithTheirRoomsAndTheirStaff {
+  appointments(from: Day, until: Day, room: Room, doctor: ID, patient: ID, first: Int = 20, after: String, includeTheOnesThatWereCancelled: Boolean = false, order: [order!] = [BY_DAY]): [Appointment!]! @cached(seconds: 60, scope: "everyone in the building") @audited
+  aFieldWhoseNameIsLongerThanTheRowThatItStandsOnHasRoomForWithItsTypeAndItsDirectives: String!
+  rooms(rooms: [Room!]): [[[AppointmentWithAVeryLongNameThatNoColumnHasRoomForBecauseItNeverEnds!]!]!]!
+}
+
+type AppointmentWithAVeryLongNameThatNoColumnHasRoomForBecauseItNeverEnds { id: ID! }
+
+type Appointment @aDirectiveWithALongNameOfItsOwn {
+  "What the patient says when the appointment is made, which may be long enough that no row shows all of it"
+  note: String @deprecated(reason: "The desk writes nothing down any more, because nobody read what it wrote down before")
+  day: Day! @aDirectiveWithALongNameOfItsOwn
+  room: Room!
+  notifyTheseWhenItChanges: [String!]!
+}
+
+input Filter {
+  text: String = "The patient gave no reason for the appointment, and the desk did not ask for one either, so this default is longer than any row"
+  rooms: [Room!] = [GROUND_FLOOR_LEFT, GROUND_FLOOR_RIGHT, FIRST_FLOOR_LEFT, FIRST_FLOOR_RIGHT]
+}
+
+enum Room { GROUND_FLOOR_LEFT GROUND_FLOOR_RIGHT FIRST_FLOOR_LEFT FIRST_FLOOR_RIGHT SECOND_FLOOR_LEFT SECOND_FLOOR_RIGHT ANNEX CELLAR ATTIC }
+enum order { order BY_DAY BY_ROOM }
+scalar Day
+
+directive @cached(seconds: Int!, scope: String) on FIELD_DEFINITION
+directive @audited on FIELD_DEFINITION
+directive @aDirectiveWithALongNameOfItsOwn on OBJECT | FIELD_DEFINITION | ARGUMENT_DEFINITION | INTERFACE | UNION | ENUM | ENUM_VALUE | INPUT_OBJECT | INPUT_FIELD_DEFINITION
