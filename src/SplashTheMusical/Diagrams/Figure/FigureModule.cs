@@ -5,7 +5,7 @@ namespace SplashTheMusical.Diagrams.Figure;
 
 /// <summary>
 /// The module of the diagram type <c>figure</c>, STM's own type that <c>docs/figure.md</c> designs. It parses and writes
-/// a figure with a main path, and its layout is not built yet.
+/// a figure with a main path. <see cref="FigureRouter"/> lays one out, and nothing draws the layout yet.
 /// </summary>
 internal sealed class FigureModule : DiagramModule<FigureDocument, DiagramLayout>
 {

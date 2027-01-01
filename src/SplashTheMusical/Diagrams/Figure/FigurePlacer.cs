@@ -34,7 +34,7 @@ internal sealed partial class FigurePlacer
 	/// <summary>The same for a path that runs to the right.</summary>
 	public const double StepRight = 56;
 
-	/// <summary>The width and the height of a point's diamond.</summary>
+	/// <summary>The width and the height of a point's diamond, when no more than two lines meet it at a side.</summary>
 	public const double DiamondSize = 24;
 
 	/// <summary>The grid that every block stands on.</summary>
@@ -78,6 +78,7 @@ internal sealed partial class FigurePlacer
 	private readonly FigureTexts _texts;
 	private readonly FigureCards _cards;
 	private readonly FigurePulls _pulls;
+	private readonly FigureNets _nets;
 	private readonly bool _turned;
 	private readonly Dictionary<string, FigureName> _names = new(StringComparer.Ordinal);
 	private readonly List<FigureCard> _path = [];
@@ -101,6 +102,7 @@ internal sealed partial class FigurePlacer
 		_texts = new FigureTexts(context.TextMeasurer, family, _checkpoint);
 		_cards = new FigureCards(document, _texts, DiagramTones.Of(context), family, context.TextMeasurer);
 		_pulls = new FigurePulls(document, _checkpoint);
+		_nets = new FigureNets(document, _checkpoint);
 		var path = document.Path ?? new FigurePath();
 		_left = new Side(document.Left);
 		_right = new Side(document.Right);
@@ -118,6 +120,11 @@ internal sealed partial class FigurePlacer
 		PlaceSide(_right);
 		MeasureRow();
 	}
+
+	/// <summary>The lines that are to join the places.</summary>
+	public FigureNets Nets => _nets;
+
+	public FigureTexts Texts => _texts;
 
 	/// <summary>The length of the path, from the start of its first block to the end of its last.</summary>
 	private double PathEnd => _starts[^1];
@@ -285,7 +292,6 @@ internal sealed partial class FigurePlacer
 
 	private void PlanHops(FigurePath path)
 	{
-		var (leavesLeft, leavesRight) = (PointsIn(_left), PointsIn(_right));
 		var most = (MostPathWidth / 2) - TextGap - Grid;
 		for (var i = 0; i < path.Hops.Count; i++)
 		{
@@ -301,59 +307,18 @@ internal sealed partial class FigurePlacer
 				continue;
 			}
 
-			plan.Name = _texts.Wrap(FigureTextKind.Point, [new FigureRun(point)], _turned ? MostEventRight : most - (DiamondSize / 2));
-			var (left, right) = (leavesLeft.Contains(point), leavesRight.Contains(point));
+			var size = plan.Size = _nets.SizeOf(i, DiamondSize);
+			plan.Name = _texts.Wrap(FigureTextKind.Point, [new FigureRun(point)], _turned ? MostEventRight : most - (size / 2));
+			var (left, right) = (_nets.TouchesPoint(i, FigureChannel.Left), _nets.TouchesPoint(i, FigureChannel.Right));
 			plan.NameAt = !right ? NamePlace.Right : !left ? NamePlace.Left : NamePlace.After;
 			var name = Along(plan.Name);
-			plan.Over = plan.NameAt == NamePlace.After ? 0 : Math.Max(0, (name - DiamondSize) / 2);
+			plan.Over = plan.NameAt == NamePlace.After ? 0 : Math.Max(0, (name - size) / 2);
 			var half = least / 2;
 			var before = plan.NameAt == NamePlace.Left ? Math.Max(length, padding) + plan.Over : Math.Max(length, plan.Over + padding);
 			plan.Before = FigureCards.Up(Math.Max(half, before), Grid);
 			plan.After = FigureCards.Up(Math.Max(half, plan.NameAt == NamePlace.After ? name + padding : plan.Over + padding), Grid);
-			plan.Length = plan.Before + DiamondSize + plan.After;
+			plan.Length = plan.Before + size + plan.After;
 		}
-	}
-
-	/// <summary>The points that an edge of the side touches.</summary>
-	private static HashSet<string> PointsIn(Side side)
-	{
-		var points = new HashSet<string>(StringComparer.Ordinal);
-		void Add(FigureEnd? end)
-		{
-			if (end is { Kind: FigureEndKind.Point } && end.Names.Count > 0)
-			{
-				_ = points.Add(end.Names[0]);
-			}
-		}
-
-		foreach (var edge in side.Edges)
-		{
-			if (edge is FigureJoin join)
-			{
-				Add(join.Target);
-				foreach (var member in join.Members)
-				{
-					Add(member.End);
-				}
-
-				foreach (var leaving in join.Leaving)
-				{
-					Add(leaving.End);
-				}
-
-				continue;
-			}
-
-			foreach (var stop in ((FigureChain)edge).Stops)
-			{
-				foreach (var end in stop.Ends)
-				{
-					Add(end);
-				}
-			}
-		}
-
-		return points;
 	}
 
 	/// <summary>The one width of the path's blocks. A path to the right shares it with its sides.</summary>
@@ -364,16 +329,43 @@ internal sealed partial class FigurePlacer
 		if (_turned)
 		{
 			widest = Math.Max(widest, Math.Max(Widest(_left, most), Widest(_right, most)));
-			return Math.Clamp(FigureCards.Up(widest), LeastWidthRight, most);
+			return Math.Max(Math.Clamp(FigureCards.Up(widest), LeastWidthRight, most), LongestFace());
 		}
 
 		foreach (var hop in _hops)
 		{
 			widest = Math.Max(widest, 2 * (hop.Event.Width + TextGap + Grid));
-			widest = Math.Max(widest, hop.Name is { } name ? 2 * (name.Width + TextGap + (DiamondSize / 2) + Grid) : 0);
+			widest = Math.Max(widest, hop.Name is { } name ? 2 * (name.Width + TextGap + (hop.Size / 2) + Grid) : 0);
 		}
 
 		return Math.Clamp(FigureCards.Up(widest), LeastPathWidth, most);
+	}
+
+	/// <summary>The length that the lines of the block with the most of them need, for a path to the right.</summary>
+	private double LongestFace()
+	{
+		var longest = 0.0;
+		foreach (var blocks in new[] { _document.Path?.Blocks ?? [], _left.Blocks, _right.Blocks })
+		{
+			foreach (var block in blocks)
+			{
+				longest = Math.Max(longest, _nets.LengthOf(block));
+			}
+		}
+
+		return longest;
+	}
+
+	/// <summary>The block in a card, which is at least as high as its lines need beside a path that runs down.</summary>
+	private FigureCard Measure(FigureBlock block, double width, int number = 0, int numbers = 0)
+	{
+		var card = _cards.Measure(block, width, number, numbers);
+		if (!_turned)
+		{
+			card.Height = Math.Max(card.Height, _nets.LengthOf(block));
+		}
+
+		return card;
 	}
 
 	private double Widest(List<FigureBlock> blocks, double most, int numbers)
@@ -408,7 +400,7 @@ internal sealed partial class FigurePlacer
 		var starts = new double[blocks.Count + 1];
 		for (var i = 0; i < blocks.Count; i++)
 		{
-			var card = _cards.Measure(blocks[i], _pathWidth, i + 1, blocks.Count);
+			var card = Measure(blocks[i], _pathWidth, i + 1, blocks.Count);
 			_path.Add(card);
 			starts[i + 1] = starts[i] + Along(card);
 			if (i < _hops.Count)
@@ -426,7 +418,7 @@ internal sealed partial class FigurePlacer
 	{
 		var i = key / 2;
 		return i >= _path.Count ? 0
-			: key % 2 == 1 ? _hops[i].Start + _hops[i].Before + (DiamondSize / 2)
+			: key % 2 == 1 ? _hops[i].Start + _hops[i].Before + (_hops[i].Size / 2)
 			: _starts[i] + (Along(_path[i]) / 2);
 	}
 
@@ -435,6 +427,8 @@ internal sealed partial class FigurePlacer
 	{
 		if (side.Items.Count == 0)
 		{
+			// A line from the row would run through a heading that stands over the channel.
+			side.Width = _nets.TouchesRow && !_turned && side.Edges.Count > 0 && !string.IsNullOrWhiteSpace(side.Heading) ? LeastSideWidth : 0;
 			return;
 		}
 
@@ -489,7 +483,7 @@ internal sealed partial class FigurePlacer
 
 		if (item.Block is { } block)
 		{
-			item.Card = _cards.Measure(block, width);
+			item.Card = Measure(block, width);
 			item.Height = item.Card.Height;
 			item.Before = item.Sentences.Count > 0 ? FigureCards.Up(height, Grid) + StubLength : 0;
 		}
@@ -501,7 +495,8 @@ internal sealed partial class FigurePlacer
 
 	/// <summary>
 	/// Places the blocks that no edge places, in the order of the source, so that the last ends where the path does. Two
-	/// short ones share the width of a column, and those of a path to the right share the depth of their side.
+	/// short ones share the width of a column, and those of a path to the right share the depth of their side. A block that
+	/// a line meets stands alone, so the line has a way to it.
 	/// </summary>
 	private void PlaceFoot(Side side, List<Item> foot)
 	{
@@ -511,7 +506,7 @@ internal sealed partial class FigurePlacer
 			var used = 0.0;
 			foreach (var item in foot)
 			{
-				if (groups.Count > 0 && used + SideGap + Across(item) <= side.Depth)
+				if (groups.Count > 0 && !IsTouched(item) && !IsTouched(groups[^1][0]) && used + SideGap + Across(item) <= side.Depth)
 				{
 					item.Across = used + SideGap;
 					groups[^1].Add(item);
@@ -577,9 +572,11 @@ internal sealed partial class FigurePlacer
 		}
 	}
 
+	private bool IsTouched(Item item) => item.Block is not { } block || _nets.Touches(block);
+
 	private bool IsShort(Item item, double width)
 	{
-		if (width < LeastShortWidth || item.Block is not { } block || block.Rows.Count > 0 || block.Notes.Count > 0)
+		if (width < LeastShortWidth || IsTouched(item) || item.Block is not { } block || block.Rows.Count > 0 || block.Notes.Count > 0)
 		{
 			return false;
 		}
@@ -634,6 +631,9 @@ internal sealed partial class FigurePlacer
 
 		/// <summary>How far the name stands out over each end of the diamond.</summary>
 		public double Over { get; set; }
+
+		/// <summary>The size of the diamond, or 0 without one.</summary>
+		public double Size { get; set; }
 
 		public double Start { get; set; }
 

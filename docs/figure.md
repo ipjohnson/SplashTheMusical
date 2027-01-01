@@ -5,11 +5,11 @@ arrangement a figure can have, the rules of its drawing, what an agent is given 
 ipjohnson/SplashTheMusical#1122 tracks it.
 
 **What is built.** STM parses, checks and writes a figure with [a main path](#a-path-with-blocks-beside-it), in
-`src/SplashTheMusical/Diagrams/Figure`, and `FigureBuilder` there builds one in code. It draws none yet, so a render
-fails and says so. `stm figure --reference` prints the language and `stm figure --check` the problems of a file, in
-`src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there [converts a flowchart](#from-a-flowchart). The skill
-`splashthemusical-figure` says when to write a figure and how. [corpus/figure](../corpus/figure/README.md) holds the
-figures that tests read. The other arrangements are not built.
+`src/SplashTheMusical/Diagrams/Figure`, and `FigureBuilder` there builds one in code. It [lays one out](#the-layout),
+with its lines, and draws none yet, so a render fails and says so. `stm figure --reference` prints the language and
+`stm figure --check` the problems of a file, in `src/SplashTheMusical.Commands`. `stm figure --from-flowchart` there
+[converts a flowchart](#from-a-flowchart). The skill `splashthemusical-figure` says when to write a figure and how.
+[corpus/figure](../corpus/figure/README.md) holds the figures that tests read. The other arrangements are not built.
 
 [enhanced-diagrams.md](enhanced-diagrams.md) says when to write a figure and when to write a Mermaid type, and it holds
 the words the two share. The names here that [Decisions](#decisions) does not mark as the owner's may change.
@@ -770,7 +770,7 @@ suggested.
   `Unreached` for a side block no edge touches, a point no edge leaves or an outcome no answer leads to, and
   `UnusedWords` for a role, a kind, a mark or words of `point:` that the figure does not use. Three lines are 120
   characters, the width of a side block in the picture above. `Unreached` and `UnusedWords` wait until the source has no
-  error.
+  error. `NoRoomForText` is a warning of the layout: an edge whose text covers something wherever it stands.
 - **The codes** are in `FigureProblems`, in `src/SplashTheMusical/Diagrams/Figure/FigureSyntax.cs`.
 - **Limits** are `ResourceLimits`', as for every type.
 
@@ -876,7 +876,7 @@ order stage, only edges with no label join, and a stub or a panel is no part of 
 [death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md) says what it draws.
 
 **Where the blocks stand** is built. `FigurePlacer` in `src/SplashTheMusical/Diagrams/Figure` measures the blocks and
-gives every place as a `FigurePlaces`, which nothing draws yet:
+gives every place as a `FigurePlaces`:
 
 - The path is one column of blocks of one width with a fixed gap between them. A hop is longer only when its texts need
   it. A point is a diamond on its hop, and its name stands at the side where no edge of the point leaves.
@@ -899,16 +899,31 @@ gives every place as a `FigurePlaces`, which nothing draws yet:
 - `direction: right` turns all of this: the left side stands above the path and the right side below it. All blocks have
   one width, the headings stand before the path, and a stub stands at the side of its block that is away from the path.
 
-**Where the lines run:**
+**Where the lines run** is built too. `FigureRouter` in the same folder adds the lines and the texts of the edges to the
+`FigurePlaces`, which nothing draws yet:
 
 - Two ends whose heights overlap are joined with one straight line. Other ends are spread along their side of the
-  block, ordered by where they lead.
-- Lines run in lanes between the path and a column. A join has one lane. Two lanes whose spans do not overlap share a
-  place.
-- A line between two blocks of one column runs outside it, or straight when they are neighbours.
-- A label stands at the start of its edge, where it covers no block, line or other label. The room between the path and
-  a column is as wide as its lanes and labels need.
-- The notes go in the room under the shorter side column, and under the picture when there is none.
+  block, ordered by where they lead, and two of them change places when fewer lines cross then. A block or a point with
+  more lines than it has room for is made longer.
+- Lines run in lanes between the path and a column, in the order in which the fewest lines cross. A join has one lane.
+  Two lanes whose spans do not overlap share a place.
+- A line between blocks of one column runs outside it, or straight between two neighbours when its text has room there.
+- A line between a block at the left and one at the right crosses the path in a hop, where no text and no point is in
+  its way. With no such hop it runs around the path's end.
+- A line of a block of the row leaves it at its bottom and runs under the row. Such a row stays in one line, and its
+  notes stand beside it or over it.
+- No line runs along another one. Where two cross, the one along the path has a gap, and the path has none.
+- A text stands at the start of its edge, where it covers no block, line or other text. The text of a line that several
+  sources join stands at the line's end. The text of a chain such as `a -> b -> c` stands at both of its lines.
+- A text that finds no place gets one: the channel gets wider, or there is more room before or after the path, or a
+  straight line gets a lane. When that fails too the text is left out, and the render gives the warning `NoRoomForText`,
+  which names the edge.
+
+`FigureLayoutCheck` in `tests/SplashTheMusical.Tests/Figure` reads a finished `FigurePlaces`. It fails on a text over
+another text, a line through a block or a text, two lines that run along each other or cross with no gap, and a part off
+the canvas. Every case of corpus/figure is held to it, and so will be the cases of the other arrangements.
+
+**Not built:** the notes go in the room under the shorter side column, and under the picture when there is none.
 
 **For questions over outcomes** the spike drew one figure with no overlap. A row for each answer, a column for each
 outcome, and columns as wide as their widest text. The columns' order is the one whose lines cross the fewest columns.

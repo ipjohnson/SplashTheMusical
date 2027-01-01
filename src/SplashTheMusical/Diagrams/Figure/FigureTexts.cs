@@ -27,6 +27,9 @@ internal enum FigureTextKind
 
 	/// <summary>The sentence of a stub.</summary>
 	Stub,
+
+	/// <summary>The text of an edge.</summary>
+	Edge,
 }
 
 /// <summary>A part of a text in one face.</summary>
@@ -213,6 +216,26 @@ internal sealed class FigureTexts(ITextMeasurer measurer, string fontFamily, Che
 		EndWord();
 		EndLine();
 		return new FigureLines(kind, lines, LineHeight(kind));
+	}
+
+	/// <summary>The width of the widest word, which a text has to have to break no word.</summary>
+	public double WidestWord(FigureTextKind kind, List<FigureRun> runs)
+	{
+		var widest = 0.0;
+		foreach (var run in runs)
+		{
+			var start = 0;
+			for (var at = 0; at <= run.Text.Length; at++)
+			{
+				if (at == run.Text.Length || char.IsWhiteSpace(run.Text[at]))
+				{
+					widest = Math.Max(widest, at > start ? measurer.Measure(run.Text.AsSpan(start, at - start), Font(kind, run)).Width : 0);
+					start = at + 1;
+				}
+			}
+		}
+
+		return widest;
 	}
 
 	private static double Size(FigureTextKind kind) => kind switch

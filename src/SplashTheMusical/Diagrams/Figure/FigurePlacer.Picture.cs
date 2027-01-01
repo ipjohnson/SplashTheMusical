@@ -1,22 +1,40 @@
 namespace SplashTheMusical.Diagrams.Figure;
 
+/// <summary>The room that a figure's lines need, besides its two channels.</summary>
+internal readonly struct FigureRoom(double leftOutside, double rightOutside, double start, double end, double underRow)
+{
+	/// <summary>The room outside the blocks at the left, or above them for a path to the right.</summary>
+	public double LeftOutside { get; } = leftOutside;
+
+	/// <summary>The room outside the blocks at the right, or below them for a path to the right.</summary>
+	public double RightOutside { get; } = rightOutside;
+
+	/// <summary>The room before the start of the path and of both sides.</summary>
+	public double Start { get; } = start;
+
+	/// <summary>The room after the end of the path and of both sides.</summary>
+	public double End { get; } = end;
+
+	public double UnderRow { get; } = underRow;
+}
+
 internal sealed partial class FigurePlacer
 {
 	/// <summary>The places with channels of the widths, which are rounded up to 8. A side with no block and no edge has no channel.</summary>
 	/// <param name="leftChannel">The room between the path and the blocks at its left or above it.</param>
 	/// <param name="rightChannel">The room between the path and the blocks at its right or below it.</param>
-	public FigurePlaces Place(double leftChannel = LeastChannel, double rightChannel = LeastChannel)
+	public FigurePlaces Place(double leftChannel = LeastChannel, double rightChannel = LeastChannel, FigureRoom room = default)
 	{
 		var places = new FigurePlaces(_document.Direction);
 		leftChannel = _left.HasChannel ? FigureCards.Up(leftChannel) : 0;
 		rightChannel = _right.HasChannel ? FigureCards.Up(rightChannel) : 0;
 		if (_turned)
 		{
-			PlaceToTheRight(places, leftChannel, rightChannel);
+			PlaceToTheRight(places, leftChannel, rightChannel, room);
 		}
 		else
 		{
-			PlaceDown(places, leftChannel, rightChannel);
+			PlaceDown(places, leftChannel, rightChannel, room);
 		}
 
 		foreach (var hop in places.Hops)
@@ -45,12 +63,12 @@ internal sealed partial class FigurePlacer
 		}
 	}
 
-	private void PlaceDown(FigurePlaces places, double leftChannel, double rightChannel)
+	private void PlaceDown(FigurePlaces places, double leftChannel, double rightChannel, FigureRoom room)
 	{
 		var (pathLeft, sideRight) = (_left.Width + leftChannel, _left.Width + leftChannel + _pathWidth + rightChannel);
-		var body = sideRight + _right.Width;
-		var top = PlaceRow(places, body);
-		var left = BodyLeft(places, body);
+		var body = room.LeftOutside + sideRight + _right.Width + room.RightOutside;
+		var top = PlaceRow(places, body, room.UnderRow) + room.Start;
+		var left = BodyLeft(places, body) + room.LeftOutside;
 		(pathLeft, sideRight) = (pathLeft + left, sideRight + left);
 
 		var (leftHeading, pathHeading, rightHeading) = (Heading(_left.Heading, _left.Width > 0 ? _left.Width : leftChannel), Heading(_document.Path?.Heading, _pathWidth), Heading(_right.Heading, _right.Width > 0 ? _right.Width : rightChannel));
@@ -83,17 +101,20 @@ internal sealed partial class FigurePlacer
 		var end = Math.Max(PathEnd, Math.Max(_left.End, _right.End));
 		places.LeftChannel = new FigureBox(pathLeft - leftChannel, top, leftChannel, leftChannel > 0 ? end : 0);
 		places.RightChannel = new FigureBox(pathLeft + _pathWidth, top, rightChannel, rightChannel > 0 ? end : 0);
-		places.Height = top + end;
+		places.LeftOutside = new FigureBox(left - room.LeftOutside, top, room.LeftOutside, end);
+		places.RightOutside = new FigureBox(sideRight + _right.Width, top, room.RightOutside, end);
+		places.End = top + end;
+		places.Height = places.End + room.End;
 	}
 
-	private void PlaceToTheRight(FigurePlaces places, double leftChannel, double rightChannel)
+	private void PlaceToTheRight(FigurePlaces places, double leftChannel, double rightChannel, FigureRoom room)
 	{
 		var (aboveHeading, pathHeading, belowHeading) = (Heading(_left.Heading, MostHeadingRight), Heading(_document.Path?.Heading, MostHeadingRight), Heading(_right.Heading, MostHeadingRight));
 		var heading = Math.Max(aboveHeading.Width, Math.Max(pathHeading.Width, belowHeading.Width));
-		var start = heading > 0 ? FigureCards.Up(heading + PartGap) : 0;
+		var start = room.Start + (heading > 0 ? FigureCards.Up(heading + PartGap) : 0);
 		var end = Math.Max(PathEnd, Math.Max(_left.End, _right.End));
-		var top = PlaceRow(places, start + end);
-		var headingLeft = BodyLeft(places, start + end);
+		var top = PlaceRow(places, start + end + room.End, room.UnderRow) + room.LeftOutside;
+		var headingLeft = BodyLeft(places, start + end + room.End);
 		var left = headingLeft + start;
 
 		// A text over or under the path may reach further than its blocks.
@@ -104,7 +125,8 @@ internal sealed partial class FigurePlacer
 			if (i < _hops.Count)
 			{
 				half = Math.Max(half, _hops[i].Event.Height + TextRise);
-				half = Math.Max(half, _hops[i].Name is { } name ? name.Height + (DiamondSize / 2) + Grid : 0);
+				half = Math.Max(half, _hops[i].Name is { } name ? name.Height + (_hops[i].Size / 2) + Grid : 0);
+				half = Math.Max(half, _hops[i].Size / 2);
 			}
 		}
 
@@ -138,14 +160,19 @@ internal sealed partial class FigurePlacer
 
 		places.LeftChannel = new FigureBox(left, top + above, leftChannel > 0 ? end : 0, leftChannel);
 		places.RightChannel = new FigureBox(left, y + half, rightChannel > 0 ? end : 0, rightChannel);
-		places.Height = belowTop + below;
+		places.LeftOutside = new FigureBox(left, top - room.LeftOutside, end, room.LeftOutside);
+		places.RightOutside = new FigureBox(left, belowTop + below, end, room.RightOutside);
+		places.End = left + end;
+		places.Height = belowTop + below + room.RightOutside;
 	}
 
 	/// <summary>
 	/// Places the row with its heading and its notes at the picture's top, and returns the top of what stands under it. A
-	/// row that is wider than the picture goes on in a second line, and the notes stand beside it when there is room.
+	/// row that is wider than the picture goes on in a second line, and the notes stand beside it when there is room. A row
+	/// that a line meets stays in one line with no note under it, so the line has a way to its block.
 	/// </summary>
-	private double PlaceRow(FigurePlaces places, double body)
+	/// <param name="under">The room for lines under the row.</param>
+	private double PlaceRow(FigurePlaces places, double body, double under)
 	{
 		places.Width = body;
 		if (_document.Row is not { } row)
@@ -154,11 +181,19 @@ internal sealed partial class FigurePlacer
 		}
 
 		var most = Math.Max(body, LeastRowWidth);
-		var columns = Math.Max(1, (int)Math.Floor((most + RowGap) / (RowBlockWidth + RowGap)));
+		var columns = _nets.TouchesRow ? _row.Count : Math.Max(1, (int)Math.Floor((most + RowGap) / (RowBlockWidth + RowGap)));
 		var heading = Heading(row.Heading, most);
 		AddLabel(places, heading, 0, 0);
 		var y = heading.Height > 0 ? FigureCards.Up(heading.Height + HeadingGap, Grid) : 0;
-		var (top, right) = (y, 0.0);
+		var top = y;
+		var right = 0.0;
+		if (_nets.TouchesRow && most - (_row.Count * (RowBlockWidth + RowGap)) + RowGap - SideGap < LeastNoteWidth)
+		{
+			y = AddNotes(places, row.Notes, 0, y, most, ref right);
+			y += y > top ? HeadingGap : 0;
+			top = y = FigureCards.Up(y, Grid);
+		}
+
 		for (var i = 0; i < _row.Count; i += columns)
 		{
 			var end = Math.Min(_row.Count, i + columns);
@@ -175,25 +210,59 @@ internal sealed partial class FigurePlacer
 				places.Row.Add(new FigurePlacedBlock(_row[j], x, y));
 				right = Math.Max(right, x + RowBlockWidth);
 				x += RowBlockWidth + RowGap;
+				JoinRow(places);
 			}
 
 			y += height + (end < _row.Count ? RowGap : 0);
 		}
 
 		var besideLeft = right + SideGap;
-		var beside = most - besideLeft >= LeastNoteWidth;
-		var (noteLeft, noteTop) = beside ? (besideLeft, top) : (0, y + HeadingGap);
-		foreach (var note in row.Notes)
+		if (most - besideLeft >= LeastNoteWidth)
 		{
-			var lines = _texts.Wrap(FigureTextKind.Note, FigureTexts.Runs(note), beside ? Math.Min(most - noteLeft, MostNoteWidth) : most);
-			AddLabel(places, lines, noteLeft, noteTop);
-			right = Math.Max(right, noteLeft + lines.Width);
-			noteTop += lines.Height + HeadingGap;
-			y = Math.Max(y, noteTop - HeadingGap);
+			y = Math.Max(y, AddNotes(places, row.Notes, besideLeft, top, Math.Min(most - besideLeft, MostNoteWidth), ref right));
+		}
+		else if (!_nets.TouchesRow && row.Notes.Count > 0)
+		{
+			y = AddNotes(places, row.Notes, 0, y + HeadingGap, most, ref right);
 		}
 
 		places.Width = Math.Max(body, FigureCards.Up(Math.Max(right, heading.Width)));
-		return FigureCards.Up(y, Grid) + PartGap;
+		places.RowEnd = FigureCards.Up(y, Grid);
+		return places.RowEnd + PartGap + under;
+	}
+
+	/// <summary>Joins the last two blocks of the row, the first block of a line from above.</summary>
+	private static void JoinRow(FigurePlaces places)
+	{
+		if (places.Row.Count < 2)
+		{
+			return;
+		}
+
+		var (from, to) = (places.Row[^2].Box, places.Row[^1].Box);
+		var middle = to.Y - (RowGap / 2);
+		places.RowLines.Add(new FigureStroke(
+			from.Y == to.Y
+				? [new FigurePoint(from.Right, from.MiddleY), new FigurePoint(to.X, to.MiddleY)]
+				: [new FigurePoint(from.MiddleX, from.Bottom), new FigurePoint(from.MiddleX, middle), new FigurePoint(to.MiddleX, middle), new FigurePoint(to.MiddleX, to.Y)],
+			hasArrowAtStart: false,
+			hasArrowAtEnd: true));
+	}
+
+	/// <summary>Places the notes under each other and returns the bottom of the last.</summary>
+	private double AddNotes(FigurePlaces places, List<string> notes, double x, double y, double width, ref double right)
+	{
+		var bottom = y;
+		foreach (var note in notes)
+		{
+			var lines = _texts.Wrap(FigureTextKind.Note, FigureTexts.Runs(note), width);
+			AddLabel(places, lines, x, y);
+			right = Math.Max(right, x + lines.Width);
+			bottom = y + lines.Height;
+			y = bottom + HeadingGap;
+		}
+
+		return bottom;
 	}
 
 	/// <summary>The left at which what stands under a wider row is in the middle.</summary>
@@ -220,7 +289,7 @@ internal sealed partial class FigurePlacer
 
 		if (plan.Name is { } name)
 		{
-			var diamond = new FigureBox(x - (DiamondSize / 2), y + plan.Before, DiamondSize, DiamondSize);
+			var diamond = new FigureBox(x - (plan.Size / 2), y + plan.Before, plan.Size, plan.Size);
 			hop.Diamond = diamond;
 			hop.Name = plan.NameAt switch
 			{
@@ -244,7 +313,7 @@ internal sealed partial class FigurePlacer
 
 		if (plan.Name is { } name)
 		{
-			var diamond = new FigureBox(x + plan.Before, y - (DiamondSize / 2), DiamondSize, DiamondSize);
+			var diamond = new FigureBox(x + plan.Before, y - (plan.Size / 2), plan.Size, plan.Size);
 			hop.Diamond = diamond;
 			hop.Name = plan.NameAt switch
 			{
