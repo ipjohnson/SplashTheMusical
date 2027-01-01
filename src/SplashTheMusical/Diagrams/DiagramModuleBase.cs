@@ -100,6 +100,12 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// </summary>
 	internal virtual AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => null;
 
+	/// <summary>
+	/// The boxes of the texts of <paramref name="layout"/> that the leader of a callout and the line of a reason keep off
+	/// where they can, besides the places of the elements.
+	/// </summary>
+	internal virtual IReadOnlyList<Rendering.Shapes.ShapeBounds> Texts(DiagramLayout layout, DiagramRenderContext context) => [];
+
 	/// <summary>Where <paramref name="layout"/> draws a gantt chart's times and tasks' bars, which a <c>sweep</c> runs along, or <c>null</c>.</summary>
 	internal virtual SweepGeometry? Sweep(DiagramLayout layout, DiagramRenderContext context) => null;
 

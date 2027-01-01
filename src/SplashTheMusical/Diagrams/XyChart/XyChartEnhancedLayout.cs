@@ -8,6 +8,8 @@ namespace SplashTheMusical.Diagrams.XyChart;
 /// <summary>An XY chart in the enhanced layout. Every place is on the canvas.</summary>
 internal sealed class XyChartDrawing(FrameLayout frame, XyChartColors colors)
 {
+	private Dictionary<string, XyChartPlace>? _places;
+
 	public FrameLayout Frame { get; } = frame;
 
 	public XyChartColors Colors { get; } = colors;
@@ -43,8 +45,84 @@ internal sealed class XyChartDrawing(FrameLayout frame, XyChartColors colors)
 
 	public List<XyChartLabel> Labels { get; } = [];
 
-	/// <summary>The numbered marks by their middle. The first is mark 1.</summary>
-	public List<PathPoint> Marks { get; } = [];
+	/// <summary>
+	/// The numbered marks by their middle, each with the animation id of the bar or the line whose text it stands for, or
+	/// <c>null</c> for a target's or an event's. The first is mark 1.
+	/// </summary>
+	public List<(PathPoint At, string? Element)> Marks { get; } = [];
+
+	/// <summary>Where the values are on the value axis, for an animation that moves a bar.</summary>
+	public required XyChartValueScale Scale { get; init; }
+
+	/// <summary>The width of a line of a label.</summary>
+	public required Func<string, XyChartLabelKind, double> Measure { get; init; }
+
+	/// <summary>The places of the bars and the lines by their animation id, which only an animation reads.</summary>
+	public Dictionary<string, XyChartPlace> Places => _places ??= XyChartAnimation.Places(this);
+
+	/// <summary>The box of a label's lines, around its turn for a turned one.</summary>
+	public ShapeBounds BoxOf(XyChartLabel label)
+	{
+		ArgumentNullException.ThrowIfNull(label);
+		var width = 0.0;
+		foreach (var line in label.Lines)
+		{
+			width = Math.Max(width, Measure(line, label.Kind));
+		}
+
+		var half = label.Lines.Count * XyChartEnhancedLayoutStep.LineHeight(label.Kind) / 2;
+		var left = label.Anchor < 0 ? 0 : label.Anchor == 0 ? -width / 2 : -width;
+		if (label.Angle == 0)
+		{
+			return new ShapeBounds(label.X + left, label.Y - half, label.X + left + width, label.Y + half);
+		}
+
+		var turn = label.Angle * Math.PI / 180;
+		var (sin, cos) = (InauguralSwim.JsMath.Sin(turn), InauguralSwim.JsMath.Cos(turn));
+		var box = ShapeBounds.None;
+		foreach (var (x, y) in ((double X, double Y)[])[(left, -half), (left + width, -half), (left, half), (left + width, half)])
+		{
+			box = box.Add(label.X + (x * cos) - (y * sin), label.Y + (x * sin) + (y * cos));
+		}
+
+		return box;
+	}
+
+	/// <summary>The boxes of the labels, the numbered marks and the texts of the frame.</summary>
+	public List<ShapeBounds> TextBoxes()
+	{
+		var boxes = Labels.ConvertAll(BoxOf);
+		foreach (var (at, _) in Marks)
+		{
+			const double Half = NumberedMark.Height / 2;
+			boxes.Add(new ShapeBounds(at.X - Half, at.Y - Half, at.X + Half, at.Y + Half));
+		}
+
+		foreach (var (_, x, y, width, height) in Frame.TextBoxes())
+		{
+			boxes.Add(new ShapeBounds(x, y, x + width, y + height));
+		}
+
+		return boxes;
+	}
+}
+
+/// <summary>The value axis of a chart as a bar grows along it.</summary>
+/// <param name="base">The place the bars stand on.</param>
+/// <param name="near">The bottom of the plot, or its left in a horizontal chart.</param>
+/// <param name="far">The top of the plot, or its right.</param>
+/// <param name="at">The place of a value, also of one past the axis.</param>
+internal sealed class XyChartValueScale(bool horizontal, double @base, double near, double far, Func<double, double> at)
+{
+	public bool Horizontal { get; } = horizontal;
+
+	public double Base { get; } = @base;
+
+	public double Near { get; } = near;
+
+	public double Far { get; } = far;
+
+	public Func<double, double> At { get; } = at;
 }
 
 /// <summary>What the enhanced layout draws in besides the series, each as <c>#rrggbb</c>.</summary>
@@ -123,13 +201,16 @@ internal sealed class XyChartCurve(string id, SeriesPaint paint, List<PathPoint>
 }
 
 /// <summary>The dot on a value that is called out.</summary>
-internal sealed class XyChartDot(SeriesPaint paint, PathPoint at)
+/// <param name="element">The animation id of the bar or the line with the value.</param>
+internal sealed class XyChartDot(SeriesPaint paint, PathPoint at, string element)
 {
 	public const double Radius = 5.5;
 
 	public SeriesPaint Paint { get; } = paint;
 
 	public PathPoint At { get; } = at;
+
+	public string Element { get; } = element;
 }
 
 /// <summary>A dotted line in the colour of a series, or the line of a target or an event.</summary>
@@ -138,6 +219,9 @@ internal sealed class XyChartLeader(string color, List<PathPoint> points)
 	public string Color { get; } = color;
 
 	public List<PathPoint> Points { get; } = points;
+
+	/// <summary>The animation id of the bar or the line it leads from, or <c>null</c> for a target or an event.</summary>
+	public string? Element { get; init; }
 }
 
 /// <summary>What a text of the chart is, which its class and its font tell.</summary>
@@ -192,4 +276,7 @@ internal sealed class XyChartLabel(XyChartLabelKind kind, List<string> lines, do
 
 	/// <summary>The area in the background's colour under the text, which interrupts the grid, or <c>null</c> for none.</summary>
 	public ShapeBounds? Plate { get; init; }
+
+	/// <summary>The animation id of the bar or the line the text belongs to, or <c>null</c> for a text of the whole chart.</summary>
+	public string? Element { get; init; }
 }

@@ -1,6 +1,7 @@
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.XyChart;
 
@@ -31,6 +32,11 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 	/// <remarks>A bar has its plot's colour, and a line plot its stroke.</remarks>
 	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
+		if (((XyChartLayout)layout).Enhanced is { } enhanced)
+		{
+			return XyChartAnimation.Target(enhanced, element);
+		}
+
 		foreach (var shape in ((XyChartLayout)layout).Shapes)
 		{
 			var index = -1;
@@ -57,9 +63,22 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 		return default;
 	}
 
-	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => XyChartAnimation.Place((XyChartLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
+		((XyChartLayout)layout).Enhanced is not { } enhanced ? XyChartAnimation.Place((XyChartLayout)layout, element)
+			: enhanced.Places.TryGetValue(element.Id, out var place) ? place.Attention
+			: null;
 
-	internal override IReadOnlyDictionary<string, BarGeometry> Bars(DiagramLayout layout) => ((XyChartLayout)layout).Bars;
+	internal override IReadOnlyList<ShapeBounds> Texts(DiagramLayout layout, DiagramRenderContext context) =>
+		((XyChartLayout)layout).Enhanced is { } enhanced ? enhanced.TextBoxes() : [];
+
+	internal override IReadOnlyDictionary<string, BarGeometry> Bars(DiagramLayout layout) =>
+		((XyChartLayout)layout).Enhanced is { } enhanced ? XyChartAnimation.Bars(enhanced) : ((XyChartLayout)layout).Bars;
+
+	/// <remarks>
+	/// The name of a line, the texts of its points and the callouts fade with their line or bar and move nowhere.
+	/// mermaid.js's layout has no followers.
+	/// </remarks>
+	internal override (double X, double Y)? FollowerNudge(DiagramLayout layout) => ((XyChartLayout)layout).Enhanced is null ? null : (0, 0);
 
 	/// <summary>What mermaid.js throws when <c>xychartRenderer.ts</c> reads the data of a chart with no plot.</summary>
 	private const string NoPlotMessage = "Cannot read properties of undefined (reading 'data')";
@@ -104,7 +123,7 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 		ArgumentNullException.ThrowIfNull(context);
 		if (layout.Enhanced is { } enhanced)
 		{
-			XyChartEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint);
+			XyChartEnhancedRenderer.Render(enhanced, svg, Mermaid.FontFamily(context.Config), context.TextMeasurer, context.Checkpoint, new XyChartPlayers(context.Animation, context.States, context.Messages, context.Scaled, svg.RecordsLayers));
 			return;
 		}
 

@@ -723,7 +723,8 @@ leaves them at their own opacity, as it leaves the parts no target names.
 In the [enhanced layout](enhanced-diagrams.md#the-sequence-diagrams-layout) of a sequence diagram, what stands apart from
 a message's line and text is a follower `<msg>~texts`: its time, its note, its wait, and an activation after it that never
 ends. A participant and a note have such a follower for the marks of their notes. A follower takes the `opacity` tracks of
-its element and no `translate`, because `SequenceModule.FollowerNudge` is 0 by 0. mermaid.js's layout has none.
+its element and no `translate`, because `SequenceModule.FollowerNudge` is 0 by 0. mermaid.js's layout has none. An XY
+chart has [the same followers](#xy-pie-radar-and-quadrant-charts) for the texts of its bars and its lines.
 
 A note's bracket is a `StateOverlay` of kind `Note`, as a group is, by an id such as `msg:4~note-0`, which
 `AttentionDrawing` places right of the diagram's box and of the state overlays' margin. It moves right past the callouts
@@ -1439,10 +1440,15 @@ A chart's elements have no ids, so a target names one by its label, or by number
 
 | Type | Nodes | Drawn as one element | `biggest`, and `lowest` |
 |---|---|---|---|
-| XY chart | Each bar by its category or `bar:<n>`, counted through the bar plots in source order, and each line plot by its title or `line:<n>` | A bar and its data label, in two layers. A line plot's path and its point labels | The bars of the largest value, and of the smallest |
+| XY chart | Each bar by its category or `bar:<n>`, counted through the bar plots in source order, and each line plot by its title or `line:<n>` | A bar and its data label, in two layers. A line plot's path and its point labels. In the [enhanced layout](enhanced-diagrams.md#the-xy-charts-layout), a bar or a line with the dots of its callouts, and the other texts as a follower | The bars of the largest value, and of the smallest |
 | Pie | Each slice it draws by its label or `slice:<n>`, in the order of the sections | A slice's arc and its percentage, in two layers. Its legend entry is an element of its own, `slice:<n>~legend`, that plays the slice's tracks | The slices of the largest value, and of the smallest |
 | Radar | Each curve it draws by its name, its label or `curve:<n>` in source order | A curve | The curves that enclose the most area, and the least |
 | Quadrant | Each point by its text or `point:<n>` in source order | A point's circle and its text | The points nearest the top right corner, and the bottom left |
+
+In the [enhanced layout](enhanced-diagrams.md#the-xy-charts-layout) of an XY chart, the number and the text of a callout, a
+line's name and the texts of its points are a follower, `bar:<n>~texts` or `line:<n>~texts`. It takes the `opacity` tracks
+of its bar or its line and no other, so the texts fade with the value and stand still. mermaid.js's layout draws no such
+follower. Targets, events and axes are always shown.
 
 A category that two bar plots share names two bars, which is an `UnknownTarget` problem that names both, so a target
 names one of them by number. A slice of under 1% of the sum, which mermaid.js does not draw, and a curve without a
@@ -1502,14 +1508,17 @@ The model keeps a set as a `value` track of numbers. After the layout, `Animatio
 lowers a sweep, to what both players draw:
 
 - per bar, a growth, a line from the bar's baseline to the plot's far edge as thick as the bar in the bar's fill, such
-  as `bar:3~grow-0`, whose `dash` track draws as much of it as the value reaches, with each key's ease;
+  as `bar:3~grow-0`, whose `dash` track draws as much of it as the value reaches, with each key's ease. In the enhanced
+  layout a bar also has a growth to the other side of zero when a value is there, and a pale bar has a second one inside
+  the first, which is then its outline;
 - per value the bar holds still at other than its own, a pill with the number beyond the end the value reaches, above a
-  bar that stands and right of one that lies, such as `bar:3~value-0`, shown while the bar holds that value;
+  bar that stands and right of one that lies, such as `bar:3~value-0`, shown while the bar holds that value. In the
+  enhanced layout the pill of a value under zero is on the other side, and a pill stays in the plot;
 - the bar's own `opacity`, 1 while it holds its own value and 0 otherwise, and the growth's the other way, so a chart
   that ends on its data ends with the bar the still chart draws.
 
-`XyChartModule` gives each bar's baseline, far edge and scale through `DiagramModuleBase.Bars`, and `XyChartRenderer` draws each
-growth after its bar and the pills after the plots. `XyChartAnimation`, `PieAnimation`, `RadarAnimation` and
+`XyChartModule` gives each bar's baseline, far edge and scale through `DiagramModuleBase.Bars`. `XyChartRenderer` and
+`XyChartEnhancedRenderer` draw each growth after its bar and the pills after the plots. `XyChartAnimation`, `PieAnimation`, `RadarAnimation` and
 `QuadrantAnimation` build each type's targets, and `AnimationOrder.Entries` their natural order.
 
 ### Treemaps, Venn diagrams, packets and sankeys
@@ -1772,7 +1781,7 @@ path and `offset-distance` animated from 0% to 100%.
   them on a `g` around each part it draws: a node, a subgraph, an edge's path and its label, a message's text and
   line, and a participant's drawing at the top and the bottom. A participant's lifeline gets `stm-anim-N-fade`, which
   only its opacity animates, so a `scale` does not stretch it. Each state overlay gets the next classes after the
-  scope's elements, its followers, such as a pie's legend entries and the texts of a gantt task or a message, and its layers, such as a mockup's pointer, on a `g` around it, and the `metadata` names it as the manifest does.
+  scope's elements, its followers, such as a pie's legend entries and the texts of a gantt task, a message or an XY chart's value, and its layers, such as a mockup's pointer, on a `g` around it, and the `metadata` names it as the manifest does.
 - `opacity`, `translate` and `scale` animate that group. `translate` and `scale` are CSS's own properties, with
   `transform-box: fill-box` and `transform-origin: 50% 50%`, so they compose with the `transform` attribute of what is
   inside and scale it about its centre. `fill`, `stroke`, `stroke-width` and `dash` animate the shapes inside: a node's
@@ -2182,6 +2191,8 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   and `path` on a flowchart in the role of `as`, the problem without a target, and a pie's pick with and without them.
   `AnimationChartsTests` holds what each preset and action draws on a pie: the slices' moves in the model and their
   legend entries' tracks in the manifest and the stylesheet, for each legend position.
+  `XyChartEnhancedAnimationTests` holds the effects of an XY chart in the enhanced layout to its own bars, lines and
+  callouts, and the browser check draws the `enhanced/xychart-` cases in the look `stm`.
   `AnimationTourTests` holds `tour`: its focus and highlight of each part on a flowchart, an ER diagram, a pie, a
   kanban board and a sequence diagram, with `path` and `only`, what is lit at each step's end, the stills, and the
   whole diagram at full opacity at the last step's end.

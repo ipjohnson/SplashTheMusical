@@ -207,8 +207,7 @@ public class XyChartEnhancedAnnotationTests
 		var document = (XyChartDocument)new Mermaid().Parse("xychart\n  x-axis [a, b]\n  line [1]\n")!;
 		document.DiagramAnnotations = [new("target", "high: No number"), new("target", "1e999: Too far"), new("event", "z: No category"), new("event", "a")];
 		document.Statements[1].Annotations = [new("callout", "z"), new("callout", "b"), new("callout", "a:")];
-		var host = XyChartEnhancedTests.HostOf(EnhancedXyChartLook.Instance);
-		new XyChartPicture(host.RenderSvg(document)).Problems().Should().BeEmpty();
+		new XyChartPicture(XyChartEnhancedTests.Host.RenderSvg(document)).Problems().Should().BeEmpty();
 	}
 
 	[VerifyTest]
@@ -217,7 +216,7 @@ public class XyChartEnhancedAnnotationTests
 		const string Spark = "xychart\n  {0}line [5000, 9000, 7500]\n";
 		var config = XyChartEnhancedTests.Config("width: 200|height: 60");
 		Draw(config + Spark.Replace("{0}", "%% @callout last\n  ", StringComparison.Ordinal)).Words("stm-xy-called").Should().Equal(["7500"]);
-		Draw("%% @look enhanced-xychart\n" + Spark.Replace("{0}", "", StringComparison.Ordinal).Replace("xychart\n", "%%{init: {\"xyChart\": {\"width\": 200, \"height\": 60}}}%%\nxychart\n", StringComparison.Ordinal)).Texts.Should().BeEmpty();
+		Draw(Spark.Replace("{0}", "", StringComparison.Ordinal).Replace("xychart\n", "%%{init: {\"xyChart\": {\"width\": 200, \"height\": 60}}}%%\nxychart\n", StringComparison.Ordinal)).Texts.Should().BeEmpty();
 	}
 
 	[VerifyTest]
@@ -225,7 +224,7 @@ public class XyChartEnhancedAnnotationTests
 	{
 		foreach (var look in StmLook.All)
 		{
-			var host = XyChartEnhancedTests.HostOf(new EnhancedXyChartLook("enhanced-" + look.Name, look));
+			var host = XyChartEnhancedTests.HostOf(look);
 			XyChartEnhancedTests.Draw(Checkout + "\n    bar [100, 900, 200, 300, 600, 200, 700, 800, 900]\n", host, look.Background).Targets.Should().HaveCount(1, look.Name);
 		}
 	}
@@ -235,7 +234,7 @@ public class XyChartEnhancedAnnotationTests
 	public void ThePictureTellsAPartThatIsNotInItsPlace()
 	{
 		var document = (XyChartDocument)new Mermaid().Parse(Checkout)!;
-		var svg = XyChartEnhancedTests.HostOf(EnhancedXyChartLook.Instance).RenderSvg(document);
+		var svg = XyChartEnhancedTests.Host.RenderSvg(document);
 		var target = new XyChartPicture(svg).Targets[0].Points[0].Y;
 		var point = new XyChartPicture(svg).Lines[0].Points[3];
 		List<string> Moved(Action<XElement> move, string type)
