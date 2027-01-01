@@ -31,6 +31,12 @@ public class AsyncApiCorpusTests
 		"paintings",
 		"paintings > watchPaintings1 > Counted > payload",
 		"temperature > report > Reading > payload > sensor > last",
+		"shop.orders.{region}.placed > announceOrder > OrderPlaced > payload",
+		"ferry/{line}/sailings > tellSailings",
+		"ferry/{line}/sailings > parameters > line",
+		"ferry/{line}/sailings > tellSailings > Departed > payload > ferry",
+		"ferry/bookings",
+		"ferry/positions > followFerries > Position",
 	];
 
 	public static IEnumerable<string> Cases() => AsyncApiCorpus.Cases();
@@ -149,6 +155,15 @@ public class AsyncApiCorpusTests
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		animation.Steps.Select(s => s.Label).Should().Equal(["greenhouse/{bed}/temperature", "send greenhouse/{bed}/temperature", "Reading", "Reading", "Sensor", "Back to the channels"]);
+	}
+
+	[VerifyTest]
+	public void TheStepsOfDrillWalkADocumentOf2()
+	{
+		var animation = NotNull(Mermaid.Default.Parse(AsyncApiCorpus.Source("drill-2.yaml")).Animation);
+
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		animation.Steps.Select(s => s.Label).Should().Equal(["ferry/{line}/sailings", "send ferry/{line}/sailings", "Departed", "Sailing", "Ferry", "Back to the channels"]);
 	}
 
 	[VerifyTest]

@@ -90,7 +90,8 @@ each language against the packages when `.artifacts/transpiled` holds them.
 
 ## Playground
 
-`playground.md` compares Mermaid diagrams in STM and mermaid.js and previews STM mockups. STM runs in the browser:
+`playground.md` compares Mermaid diagrams in STM and mermaid.js, and draws a mockup, an AsyncAPI document or an OpenAPI
+spec in STM alone. `isStmSource` of `theme/playground-source.js` knows those three. STM runs in the browser:
 `wasm/SplashTheMusical.Playground.csproj` is a `browser-wasm` project that exports `Playground.Render` to JavaScript,
 and `scripts/playground.mjs` publishes it and copies its `_framework` folder to `public/playground`, which git ignores.
 `mise run site-build` and the site workflow run the script before each build, and `mise run site-dev` runs it when the

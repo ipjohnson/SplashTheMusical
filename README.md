@@ -176,10 +176,10 @@ reference. The type is experimental, so its syntax and API may still change.
 ### OpenAPI specs, AsyncAPI documents, JSON Schemas and data documents
 
 STM draws an OpenAPI 3.0 or 3.1 spec as it is, one level at a time: the paths, then a path's operations, then an
-operation's parameters, body and responses, then a schema's fields. It draws an AsyncAPI 3.x document from its channels
-down to a payload's fields, a JSON Schema from its root's fields down, and a JSON, YAML or TOML document the same way. A
-drawing is one level under its breadcrumbs, so a large spec never becomes a large drawing. `--focus` names the level,
-and the viewers drill down on a click.
+operation's parameters, body and responses, then a schema's fields. It draws an AsyncAPI 2.x or 3.x document from its
+channels down to a payload's fields, a JSON Schema from its root's fields down, and a JSON, YAML or TOML document the
+same way. A drawing is one level under its breadcrumbs, so a large spec never becomes a large drawing. `--focus` names
+the level, and the viewers drill down on a click.
 
 ```bash
 stm render plans.yaml --focus '/plans/{id}/steps > POST' -o post.svg

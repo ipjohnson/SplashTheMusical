@@ -39,11 +39,14 @@ internal sealed class AsyncApiChannel(string name, string? address, MermaidValue
 }
 
 /// <summary>A parameter of a channel's address.</summary>
-internal sealed class AsyncApiParameter(string name, MermaidValue value)
+/// <param name="schema">The schema of its values, or <c>null</c> for a string whose <c>enum</c> is the parameter's own.</param>
+internal sealed class AsyncApiParameter(string name, MermaidValue value, MermaidValue? schema = null)
 {
 	public string Name { get; } = name;
 
 	public MermaidValue Value { get; } = value;
+
+	public MermaidValue? Schema { get; } = schema;
 }
 
 /// <summary>What the application does on a channel.</summary>

@@ -1,0 +1,108 @@
+---
+title: From a topic to a field, in AsyncAPI 2.x
+animation:
+  steps:
+    - drill: ferry/{line}/sailings
+    - drill: ferry/{line}/sailings > tellSailings
+    - drill: ferry/{line}/sailings > tellSailings > Departed
+    - drill: ferry/{line}/sailings > tellSailings > Departed > payload
+    - drill: ferry/{line}/sailings > tellSailings > Departed > payload > ferry
+    - label: Back to the channels
+      drill: ''
+---
+asyncapi: 2.4.0
+info:
+  title: Ferry line
+  version: 2.1.0
+defaultContentType: application/json
+channels:
+  ferry/{line}/sailings:
+    description: The sailings of one line
+    parameters:
+      line:
+        description: The line the ferry sails
+        schema:
+          $ref: '#/components/schemas/Line'
+    subscribe:
+      operationId: tellSailings
+      summary: Tell the quays of each sailing
+      message:
+        oneOf:
+          - $ref: '#/components/messages/Departed'
+          - $ref: '#/components/messages/Cancelled'
+          - name: Delayed
+            summary: A sailing leaves late
+            payload:
+              type: object
+              properties:
+                minutes: { type: integer }
+  ferry/bookings:
+    publish:
+      summary: Take a booking from the kiosk
+      message:
+        summary: A seat or a car
+        payload:
+          oneOf:
+            - $ref: '#/components/schemas/Seat'
+            - $ref: '#/components/schemas/Car'
+    subscribe:
+      summary: Answer the kiosk
+      message:
+        payload:
+          type: boolean
+  ferry/positions:
+    publish:
+      operationId: followFerries
+      message:
+        name: Position
+        summary: Where a ferry is, in an Avro file
+        schemaFormat: application/vnd.apache.avro+json;version=1.9.0
+        contentType: avro/binary
+        headers:
+          type: object
+          properties:
+            ferry: { type: string }
+        payload:
+          $ref: ./position.avsc
+components:
+  messages:
+    Departed:
+      messageId: Departed
+      summary: A ferry left the quay
+      payload:
+        $ref: '#/components/schemas/Sailing'
+      traits:
+        - contentType: application/vnd.ferry.v2+json
+    Cancelled:
+      summary: A sailing does not leave
+      payload:
+        type: object
+        properties:
+          reason: { type: string, enum: [wind, ice, crew] }
+  schemas:
+    Line:
+      type: string
+      enum: [north, island]
+    Sailing:
+      type: object
+      required: [at, ferry]
+      properties:
+        at: { type: string, format: date-time }
+        ferry:
+          $ref: '#/components/schemas/Ferry'
+    Ferry:
+      description: A ferry of the line
+      type: object
+      properties:
+        name: { type: string }
+        seats: { type: integer }
+        next:
+          $ref: '#/components/schemas/Sailing'
+    Seat:
+      type: object
+      properties:
+        passenger: { type: string }
+    Car:
+      type: object
+      properties:
+        plate: { type: string }

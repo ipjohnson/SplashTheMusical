@@ -46,7 +46,7 @@ Build output goes to `.artifacts/`.
 | STM's own drawing of Mermaid's types: when to write a Mermaid type and when a figure, the `%% @word` comments, each type's words, the frame and tones shared with `figure`, and the way back to mermaid.js's drawing. Only the tones, the frame and the reading of a gantt chart's comments are built | [docs/enhanced-diagrams.md](docs/enhanced-diagrams.md) |
 | The figure diagram type, a design for a type of STM's own that explains how something works: its line syntax, its arrangements, its rules and what is not known yet. None of it is built | [docs/figure.md](docs/figure.md) |
 | The diagram type `openapi`, STM's own: an OpenAPI spec drawn one level at a time, its levels, its focus and its `openapi` config block | [docs/openapi.md](docs/openapi.md) |
-| The diagram type `asyncapi`, STM's own: an AsyncAPI 3.x document drawn one level at a time, its levels, its traits and schema formats, and its `asyncapi` config block | [docs/asyncapi.md](docs/asyncapi.md) |
+| The diagram type `asyncapi`, STM's own: an AsyncAPI 2.x or 3.x document drawn one level at a time, its levels, its traits and schema formats, and its `asyncapi` config block | [docs/asyncapi.md](docs/asyncapi.md) |
 | The diagram type `jsonschema`, STM's own: a JSON Schema drawn one level at a time, how one is known, its rows, its drafts and its references | [docs/json-schema.md](docs/json-schema.md) |
 | Data documents, STM's own type that draws a JSON, YAML or TOML document one level at a time, in `src/SplashTheMusical/Diagrams/Data` | [docs/data-documents.md](docs/data-documents.md) |
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |

@@ -25,17 +25,23 @@ public class AsyncApiReaderTests
 	[Row("3.0", "3.0")]
 	[Row("3.1", "3.1")]
 	[Row("3.2.0-next", "3.2.0-next")]
-	public void AnyMinorVersionOf3IsRead(string written, string version) => Read($"asyncapi: {written}\n").Version.Should().Be(version);
+	[Row("2", "2.0")]
+	[Row("2.0", "2.0")]
+	[Row("2.0.0", "2.0.0")]
+	[Row("2.6", "2.6")]
+	[Row("'2.6.0'", "2.6.0")]
+	public void AnyMinorVersionOf2And3IsRead(string written, string version) => Read($"asyncapi: {written}\n").Version.Should().Be(version);
 
 	[VerifyTest]
-	[Row("2.6.0", "2.6.0")]
+	[Row("1.2.0", "1.2.0")]
+	[Row("20.0.0", "20.0.0")]
 	[Row("30.0.0", "30.0.0")]
 	[Row("~", "of no version")]
 	public void AnotherVersionIsAnErrorAtItsValue(string written, string named)
 	{
 		var error = Error($"asyncapi: {written}\nchannels: 4\n");
 
-		error.Message.Should().Be($"STM reads AsyncAPI 3.x, and this document is asyncapi {named}.");
+		error.Message.Should().Be($"STM reads AsyncAPI 2.x and 3.x, and this document is asyncapi {named}.");
 		(error.Line, error.Column).Should().Be((1, 11));
 	}
 

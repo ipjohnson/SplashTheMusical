@@ -9,7 +9,9 @@ with `>` between them. One that names no level is a warning, and the top level i
 
 ## AsyncAPI
 
-STM draws an AsyncAPI 3.x document in YAML or JSON. It is known by its first key, `asyncapi`.
+STM draws an AsyncAPI 2.x or 3.x document in YAML or JSON. It is known by its first key, `asyncapi`, so the file needs
+no change and any name ending in `.yaml`, `.yml` or `.json` will do. Save this one as `events.asyncapi.yaml`, or use one
+of your own:
 
 ```yaml
 asyncapi: 3.0.0
@@ -25,6 +27,10 @@ channels:
           type: object
           properties:
             id: { type: string }
+            customer:
+              type: object
+              properties:
+                name: { type: string }
 operations:
   announceOrder:
     action: send
@@ -32,18 +38,89 @@ operations:
       $ref: '#/channels/orderPlaced'
 ```
 
+[`stm`](/guide/cli#install) draws the top level, which lists the channels by address. A green `send` chip or a blue
+`receive` chip says what the application does on each:
+
 ```console
 $ stm render events.asyncapi.yaml -o channels.svg
-$ stm render events.asyncapi.yaml --focus 'orderPlaced > announceOrder > OrderPlaced > payload' -o order.svg
 ```
 
-The top level lists the channels by address, with a `send` or `receive` chip for what the application does there. A
-channel opens to its operations, messages and parameters. A message opens to its payload, headers, content type and
-correlation id, and the payload to its fields. A focus names a channel by its name in the document, such as
-`orderPlaced`, and not by its address.
+To go down a level, give `--focus` the name of a row, then `>` and the name of a row of that level:
+
+```console
+$ stm render events.asyncapi.yaml --focus 'orderPlaced' -o channel.svg
+$ stm render events.asyncapi.yaml --focus 'orderPlaced > announceOrder' -o operation.svg
+$ stm render events.asyncapi.yaml --focus 'orderPlaced > announceOrder > OrderPlaced' -o message.svg
+$ stm render events.asyncapi.yaml --focus 'orderPlaced > announceOrder > OrderPlaced > payload' -o payload.svg
+$ stm render events.asyncapi.yaml --focus 'orderPlaced > announceOrder > OrderPlaced > payload > customer' -o customer.svg
+```
+
+| Level | Its rows, whose names go in a focus |
+|---|---|
+| A channel | Its operations, then `messages` and `parameters`, which each open a list |
+| An operation | Its messages, then `reply` when it has one |
+| A message | `payload` and `headers`, which open their fields, then its content type and correlation id |
+| A payload | Its fields. A field that is an object, or a `$ref` to one, opens |
+
+A channel's name in a focus is its key under `channels`. In 3.x that is a name such as `orderPlaced`, and the drawing
+shows its address. In 2.x the key is the address, so the focus starts with it, as in
+`'shop.orders.{region}.placed > announceOrder'`.
+
+### A document of 2.x
+
+AsyncAPI 2.x writes `publish` and `subscribe` from the side of the application's clients. STM draws what the application
+does, so `publish` has the chip `receive` and `subscribe` has the chip `send`. The same API draws the same chips in
+either version. This is the channel above in 2.6, without the customer:
+
+```yaml
+asyncapi: 2.6.0
+info:
+  title: Shop events
+  version: 1.4.0
+channels:
+  shop.orders.{region}.placed:
+    subscribe:
+      operationId: announceOrder
+      message:
+        messageId: OrderPlaced
+        payload:
+          type: object
+          properties:
+            id: { type: string }
+```
+
+An operation is named by its `operationId`, or else `publish` or `subscribe`. A message is named by its `messageId`, or
+else by its name in `components.messages` or its `name`. Each message of a `oneOf` is a row.
+
+### Drill without the command
+
+[`<stm-diagram>` and `StmDiagram`](/guide/getting-started) draw the same source, and a click on a row opens its level. A
+click on a breadcrumb goes back up. In C#, `RenderOptions.Focus` takes the same trail as `--focus`.
+
+Front matter before the document sets the level a drawing shows, or plays a walk through several of them. Put these
+lines before the document of 3.0 above and save it as `events.mmd`, because `stm` reads a `.yaml` file with front matter
+as two YAML documents:
+
+```yaml
+---
+animation:
+  steps:
+    - drill: orderPlaced
+    - drill: orderPlaced > announceOrder
+    - drill: orderPlaced > announceOrder > OrderPlaced
+---
+```
+
+```console
+$ stm render events.mmd -o events.svg
+```
+
+The [playground](/playground)'s AsyncAPI example is such a walk, and its editor takes a document of your own too.
+
+### What STM does not read
 
 A payload in another schema format, such as Avro, shows the format's name and opens nothing. A `$ref` to another file is
-an error that names the file.
+an error that names the file. A version other than 2.x and 3.x is an error too.
 
 [docs/asyncapi.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/asyncapi.md) describes each level and
 the config's `asyncapi` block.
