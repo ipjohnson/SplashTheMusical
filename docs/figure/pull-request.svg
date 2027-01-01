@@ -56,6 +56,9 @@
 <text x="662" y="520" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="500" fill="#6B4FBB" text-anchor="start">merge rules</text>
 <path d="M640 528 L640 552" fill="none" stroke="#2B3445" stroke-width="2" stroke-linejoin="round"/>
 <polygon points="640,552 635,543 645,543" fill="#2B3445"/>
+<path d="M628 516 L440 516 L440 464 L460 464" fill="none" stroke="#2B3445" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="460,464 451,459 451,469" fill="#2B3445"/>
+<text x="448" y="532" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">another approval is needed</text>
 <rect x="40" y="408" width="290" height="72" rx="6" fill="#F1F3F7" stroke="#8A93A6" stroke-width="1.5"/>
 <text x="56" y="435" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#1F2937" text-anchor="start">changes-requested</text>
 <text x="56" y="455" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" font-weight="400" fill="#4B5563" text-anchor="start">Back with the author, who pushes a fix.</text>

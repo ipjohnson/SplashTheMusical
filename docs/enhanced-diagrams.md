@@ -46,15 +46,15 @@ Find the question your reader asks. One subject can raise several, and each ques
 | The reader asks | Subjects | Write |
 |---|---|---|
 | Who sends what to whom, in which order, how long did it take, and where did it fail? | A request that is sent again after a timeout. A declined payment that a second card saves. A login | `sequenceDiagram` with [comments](#sequence-diagram) |
-| Which case leads where? | What a shop does with a declined payment, by the bank's reason. Who gets a support ticket | `figure` with [`questions:`](figure.md#questions-over-outcomes) |
+| Which case leads where? | What a shop does with a declined payment, by the bank's reason. Who gets a support ticket | `figure` with [`questions:`](figure.md#questions-over-outcomes), once it is built. Until then `flowchart` |
 | Which states does one thing pass through, what is the usual way, and what happens off it? | The life of a payment, an order or a pull request. The states of a request with its tries and its waits | `figure` with [`path:`](figure.md#a-path-with-blocks-beside-it) |
 | Which states and transitions exist, with no usual way to point out? | A door lock. A parser's states | `stateDiagram-v2` |
 | What does a database hold, and how do its tables relate? | The tables of a shop. A new schema under review | `erDiagram` with [comments](#er-diagram) |
 | When is each task done, by whom, and how late is it? | A project plan. A release | `gantt` with [comments](#gantt-chart) |
-| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock) |
-| How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages) |
+| How do things that share a clock hold each other up? | Drinks that wait for a barista. Jobs that wait for a machine | `figure` with [`lane`](figure.md#lanes-on-one-clock), once it is built. Until then `gantt` |
+| How do several processes differ, stage by stage? | Three ways a parcel is delivered. Two kinds of review | `figure` with [`track`](figure.md#tracks-on-shared-stages), once it is built. Until then `flowchart` |
 | Which parts does a system have, and which way does one request take through them? | A web shop with its queue and its database | `figure` with [`map:`](figure.md#a-map-with-a-route), once it has a placement rule. Until then `flowchart` |
-| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting), once it has a placement rule |
+| What sits inside what, when one thing is inside two? | A parcel in an order and on a shelf | `figure` with [`nest`](figure.md#nesting), once it has a placement rule. Until then `flowchart` |
 | What sits inside what, in one tree? | A folder. A topic with its parts | `treeView-beta` or `mindmap` |
 | What depends on what, with no usual way to point out? | The packages of a repository | `flowchart`. With too many edges to follow, `flowchart` with `%% @view matrix` |
 | How did a number change, and what caused it? | The response time of a year | `xychart-beta` with [comments](#xy-chart) |
@@ -65,12 +65,17 @@ Find the question your reader asks. One subject can raise several, and each ques
 A subject that no row fits, such as a class model, is one of Mermaid's other types. Those take
 [the words of every type](#the-words-of-every-type). A screen is a [mockup](mockup.md).
 
-**Two pairs are easy to mix up:**
+The skill `src/SplashTheMusical/skills/splashthemusical-figure/SKILL.md` has this table with what to write today, and
+`FigureSkillTests` holds the two together.
+
+**Three pairs are easy to mix up:**
 
 - **A sequence or a figure for something that is retried.** Write a sequence for one run with its messages. Write a
   figure for every state a request can be in.
 - **A gantt chart or lanes.** Rows of bars on one axis are a `gantt`. Write lanes when a bar in one row starts or
   ends a bar in another, or when the picture has a second view on the same clock.
+- **A figure or a state diagram.** A figure goes from a start to an end. A thing that goes round between its states and
+  never ends, such as a lock, is a `stateDiagram-v2`, even when one of its states is the usual one.
 
 ## The boundary
 
@@ -179,7 +184,7 @@ takes. The first six are always the whole diagram's, wherever they stand.
 |---|---|---|---|
 | `@title` | A text | The title of the picture | No |
 | `@subtitle` | A text | One sentence under the title: what it covers, or what to see in it | No |
-| `@source` | A text | What the picture was made from | Yes |
+| `@source` | A text | What the picture was made from: a file, a page or a person the reader can go to | Yes |
 | `@leftout` | A text | What the subject has and the picture does not show | Yes |
 | `@look` | A look's name | The look this diagram draws in, as [The default and the way back](#the-default-and-the-way-back) gives | No |
 | `@view` | `matrix` or `bars` | Another picture of the same source. `matrix` is a flowchart's and `bars` a treemap's | No |

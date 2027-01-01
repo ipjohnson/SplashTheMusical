@@ -107,12 +107,12 @@ public class FigureReferenceTests
 
 		foreach (var (form, _) in FigureReference.HopForms)
 		{
-			Check(form, "figure T\npath:\n  a: First.\n" + Indented(form) + "  b: Last.\n");
+			Check(form, "figure T\npath:\n  a: First.\n" + Indented(form) + "  b: Last.\n" + (form.Contains("(rule)", StringComparison.Ordinal) ? "left:\n  (rule) -> a\n" : ""));
 		}
 
 		foreach (var (form, _) in FigureReference.EdgeForms)
 		{
-			Check(form, Scaffold.Replace("a: First.", "a [role, mark]: First.", StringComparison.Ordinal) + "left:\n" + Indented(form));
+			Check(form, Scaffold.Replace("a: First.", "a [role, mark]: First.", StringComparison.Ordinal) + "left:\n" + Indented(form) + "right:\n  (rule) -> d\n");
 		}
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
@@ -161,7 +161,7 @@ public class FigureReferenceTests
 		var (document, problems) = FigureReaderTests.Parse(FigureReference.Example);
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
-		FigureReference.Text.Should().EndWith("\nEXAMPLE\n" + FigureReference.Example.ReplaceLineEndings("\n") + "\n");
+		FigureReference.Text.Should().EndWith("\nEXAMPLE  Define your own roles and marks\n" + FigureReference.Example.ReplaceLineEndings("\n") + "\n");
 		var figure = NotNull(document);
 		figure.Path!.Blocks.Any(block => block.Names.Count > 1).Should().BeTrue();
 		figure.Path.Hops.Any(hop => hop.Point is not null).Should().BeTrue();

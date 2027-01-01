@@ -36,6 +36,9 @@ internal ref partial struct FigureReader
 	private readonly List<string> _blockNames = [];
 	private readonly Dictionary<string, int> _points = new(StringComparer.Ordinal);
 
+	// The names of blocks refused for their first word. An edge that uses one gets no error of its own.
+	private readonly HashSet<string> _refusedNames = new(StringComparer.Ordinal);
+
 	// What the figure uses of its definitions and its blocks. A role and a mark never share a name.
 	private readonly HashSet<string> _usedTags = new(StringComparer.Ordinal);
 	private readonly HashSet<string> _usedKinds = new(StringComparer.Ordinal);
@@ -79,6 +82,7 @@ internal ref partial struct FigureReader
 		{
 			WarnOfUnreached(_document.Left);
 			WarnOfUnreached(_document.Right);
+			WarnOfPointsWithOneAnswer();
 			WarnOfUnusedWords();
 		}
 
@@ -369,7 +373,7 @@ internal ref partial struct FigureReader
 				_document.Subtitle = Sentence(index, "subtitle", "<one sentence>", once: true) ?? _document.Subtitle;
 				break;
 			case "source":
-				Add(_document.Sources, Sentence(index, "source", "<what the figure was made from>"));
+				Add(_document.Sources, Sentence(index, "source", "<the file, page or person it was made from>"));
 				break;
 			case "leftout":
 				Add(_document.LeftOut, Sentence(index, "leftout", "<what the figure does not show>"));
@@ -640,19 +644,13 @@ internal ref partial struct FigureReader
 
 	private FigureSide? ReadSide(int index, string word, List<(FigureSide Side, int Index)> sides)
 	{
-		var start = AfterColon(index, word, "", once: true);
+		var start = AfterColon(index, word, "<heading>", once: true);
 		if (start < 0)
 		{
 			return null;
 		}
 
-		var line = _lines[index];
-		if (TextIn(start, line.End) is { } text)
-		{
-			Error(FigureProblems.InvalidLine, $"'{word}:' has no heading. Write its blocks and edges on indented lines under it.", line, Skip(start, line.End), text.Length);
-		}
-
-		var side = new FigureSide();
+		var side = new FigureSide { Heading = TextIn(start, _lines[index].End) };
 		sides.Add((side, index));
 		var end = EndOf(index);
 		for (var child = index + 1; child < end; child = EndOf(child))
@@ -805,13 +803,15 @@ internal ref partial struct FigureReader
 		var first = FigureSyntax.FirstWord(_source[start..end]);
 		if (FigureSyntax.StartsLine(first, _document.Kinds))
 		{
-			var name = TextIn(start, end) ?? "";
+			var name = FirstName(_source[start..end]);
+			var starts = FigureSyntax.IsKind(first, _document.Kinds) ? $"'{first}' is a kind, and a kind starts an edge." : $"'{first}' starts a line of its own kind.";
 			Error(
 				FigureProblems.NameNeedsQuotes,
-				$"'{first}' starts a line of its own kind. Write the block's name in double quotes: \"{name}\".",
+				$"{starts} Give the block another name, or write \"{name}\" in double quotes here and in its edges.",
 				line,
 				start,
 				name.Length);
+			RefuseNames(start, end);
 			return false;
 		}
 
@@ -836,6 +836,21 @@ internal ref partial struct FigureReader
 			}
 
 			start = plus + 3;
+		}
+	}
+
+	/// <summary>Keeps the names from <paramref name="start"/> to <paramref name="end"/>, which <c> + </c> joins, as names of a refused block.</summary>
+	private readonly void RefuseNames(int start, int end)
+	{
+		while (start < end)
+		{
+			var plus = FigureSyntax.IndexOutsideQuotes(_source[..end], start, " + ");
+			if (TextIn(start, plus < 0 ? end : plus) is { } name)
+			{
+				_ = _refusedNames.Add(name.Trim('"'));
+			}
+
+			start = plus < 0 ? end : plus + 3;
 		}
 	}
 
@@ -1087,6 +1102,69 @@ internal ref partial struct FigureReader
 		}
 	}
 
+	private readonly void WarnOfPointsWithOneAnswer()
+	{
+		var left = new HashSet<string>(StringComparer.Ordinal);
+		AddPointsLeft(_document.Left, left);
+		AddPointsLeft(_document.Right, left);
+		foreach (var hop in _document.Path!.Hops)
+		{
+			if (hop.Point is { } point && !left.Contains(point))
+			{
+				Problem(
+					DiagnosticSeverity.Warning,
+					FigureProblems.Unreached,
+					$"No edge leaves the point '({point})', so it has one answer and decides nothing. Write where its other answer leads under 'left:' or 'right:', such as 'fail ({point}) -> <block>: <what happens>', or leave the point out.",
+					hop.Line,
+					hop.Column,
+					0);
+			}
+		}
+	}
+
+	/// <summary>Adds the points that an edge of the side leaves.</summary>
+	private static void AddPointsLeft(FigureSide? side, HashSet<string> left)
+	{
+		if (side is null)
+		{
+			return;
+		}
+
+		foreach (var edge in side.Edges)
+		{
+			if (edge is FigureJoin join)
+			{
+				foreach (var member in join.Members)
+				{
+					AddPoint(member.End, left);
+				}
+			}
+			else if (edge is FigureChain chain)
+			{
+				for (var i = 0; i < chain.Stops.Count; i++)
+				{
+					if (i == chain.Stops.Count - 1 && !chain.Stops[i].Both)
+					{
+						continue;
+					}
+
+					foreach (var end in chain.Stops[i].Ends)
+					{
+						AddPoint(end, left);
+					}
+				}
+			}
+		}
+	}
+
+	private static void AddPoint(FigureEnd end, HashSet<string> points)
+	{
+		if (end.Kind == FigureEndKind.Point)
+		{
+			_ = points.Add(end.Names[0]);
+		}
+	}
+
 	private readonly void WarnOfUnusedWords()
 	{
 		WarnOfUnused(_document.Roles, _usedTags, "role", "no block has it");
@@ -1097,7 +1175,7 @@ internal ref partial struct FigureReader
 			Problem(
 				DiagnosticSeverity.Warning,
 				FigureProblems.UnusedWords,
-				"The legend has no entry for 'point:', because the path has no point. Write one on a hop, '> what happens > (its name)', or leave the line out.",
+				"The legend has no entry for 'point:', because the path has no point. Leave the line out. A point is for a rule with more than one answer: it stands on a hop, '> what happens > (its name)', and an edge leaves it for each other answer.",
 				words.Line,
 				words.Column,
 				"point:".Length);

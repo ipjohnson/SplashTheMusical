@@ -58,7 +58,7 @@ internal static class FigureReference
 
 	private static (string Form, string Says)[] BuildBlockForms() =>
 	[
-		("name [role, mark]: One sentence.", "At most one role, besides 'end' or 'wait', and any number of marks"),
+		("name [role, mark]: One sentence.", "One role at most, besides 'end' or 'wait', and any marks"),
 		("name: One sentence.\n  Heading: text\n  note: text", "More about the block: rows and notes"),
 		("one + two: One sentence.", "Two states in one block. An edge names either"),
 		("`name`: One sentence.", "A name in the monospaced face"),
@@ -66,7 +66,7 @@ internal static class FigureReference
 
 	private static (string Form, string Says)[] BuildHopForms() =>
 	[
-		("> event > (rule)", "What makes it go on, then a point, which is a check that takes no time"),
+		("> event > (rule)", "What makes it go on, then a point"),
 		("> event", "Without a point. '> (rule)' has no event"),
 	];
 
@@ -78,9 +78,9 @@ internal static class FigureReference
 		("a -> b, c: text", "One line that splits"),
 		("a -> b -> c: text", "Two edges in a row"),
 		("a <-> b: text", "There and back"),
-		("(rule) -> b: text", "From a point. 'a -> (rule)' goes to one"),
-		("any -> b: text", "From every state that has not ended. It stands alone, before one arrow"),
-		("fail join -> c: text\n  a: its own text\n  b: its own text\n  -> d: text", "Edges of one meaning in one line, each with its text. The kind and the line's\ntext may be left out. '->' leaves the line for another block"),
+		("(rule) -> b: text", "A point's other answer. 'a -> (rule)' goes to one"),
+		("any -> b: text", "From every state that has not ended. Stands alone before one arrow"),
+		("fail join -> c: text\n  a: its own text\n  b: its own text\n  -> d: text", "Edges of one meaning in one line. The kind and the line's text may be\nleft out. '->' leaves the line for another block"),
 	];
 
 	private static string Build()
@@ -89,11 +89,12 @@ internal static class FigureReference
 		MockupReference.Lines(page, "", """
 			figure: the .figure format on one page
 
-			Write a figure to explain how something works when one way through it is the usual one and other things happen off
-			it, as in a life cycle, and a Mermaid type otherwise: sequenceDiagram for messages, erDiagram for tables, gantt for
-			dates, and flowchart or stateDiagram-v2 when no way is the usual one.
+			Write a figure to explain how something goes from a start to an end when one way is the usual one and other things
+			happen off it, as in a life cycle. Otherwise write a Mermaid type: stateDiagram-v2 for what goes round between its
+			states and never ends, such as a lock, sequenceDiagram for messages, erDiagram for tables, gantt for dates, and
+			flowchart for which case leads where or for a system's parts.
 
-			Write what things mean and no colour, size, position or route, because STM places and draws them.
+			Write what things mean, with no colour, size, position or route. STM places and draws them.
 			'stm figure --check life.figure' prints each problem and what to write.
 			""");
 
@@ -104,28 +105,28 @@ internal static class FigureReference
 		}
 
 		MockupReference.Lines(page, "  ", """
-			Everything else is indented under a part, by two spaces a level and never a tab. What follows a line's first ': '
+			Everything else is indented under a part, two spaces a level, with no tab. What follows a line's first ': '
 			is text and needs no quotes. In it `code` is monospaced and **words** are bold. Headings may be left out. Define
-			only what you use. A line that starts with %% is a comment, and '%% @look midnight' picks a look. Front matter may
-			stand first.
+			only what you use. %% starts a comment line. '%% @look midnight' picks a look.
 			""");
 
 		MockupReference.Heading(page, "BLOCKS  under row:, path:, left: and right:");
 		Forms(page, BlockForms);
 		MockupReference.Lines(page, "  ", $"""
-			Every block but an end needs a sentence, of at most {FigureReader.LongestSentence} characters, that says what happens there.
+			Every block but an end needs a sentence, of at most {FigureReader.LongestSentence} characters.
 			A name stands once in a figure. Put it in double quotes, here and in edges, when it holds a comma, a bracket, ' + ',
 			'->' or ': ', or starts with the word {string.Join(", ", FigureSyntax.LineStarts)} or a kind.
 			""");
 
-		MockupReference.Heading(page, "HOPS  a line between two blocks of the path, which may be left out");
+		MockupReference.Heading(page, "HOPS  between two blocks of the path, or left out");
 		Forms(page, HopForms);
+		MockupReference.Lines(page, "  ", "A point is a rule with more than one answer. One goes on, and an edge from the point gives each other one.");
 
 		MockupReference.Heading(page, "EDGES  under left: or right:, the side they are drawn at, with the indent of its blocks");
 		Forms(page, EdgeForms);
 		MockupReference.Lines(page, "  ", $"""
-			An edge may name any block of the figure. Its text is at most {FigureReader.LongestLabel} words. Every block of a side needs an edge.
-			The path joins its own blocks, so write no edge for a hop.
+			An edge names any block of the figure. Its text is at most {FigureReader.LongestLabel} words. Every side block needs an edge, and a
+			hop needs none.
 			""");
 
 		MockupReference.Heading(page, "TONES  for role and kind");
@@ -134,7 +135,7 @@ internal static class FigureReference
 			MockupReference.Row(page, word, 11, says);
 		}
 
-		MockupReference.Heading(page, "KNOWN  without a line. A role or kind line may give one another tone or other words");
+		MockupReference.Heading(page, "KNOWN  without a line, which may still change the tone or the words");
 		foreach (var (word, tone, says) in FigureSyntax.KnownRoleTable)
 		{
 			MockupReference.Row(page, $"role {word} = {FigureSyntax.WordOf(tone)}", 23, says);
@@ -145,7 +146,7 @@ internal static class FigureReference
 			MockupReference.Row(page, $"kind {word} = {FigureSyntax.WordOf(tone)}", 23, says);
 		}
 
-		MockupReference.Heading(page, "EXAMPLE");
+		MockupReference.Heading(page, "EXAMPLE  Define your own roles and marks");
 		MockupReference.Lines(page, "", Example);
 		return page.ToString();
 	}

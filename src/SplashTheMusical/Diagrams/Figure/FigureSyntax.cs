@@ -58,19 +58,19 @@ internal static class FigureSyntax
 
 	private static (string Word, string After, string Says)[] BuildLineTable() =>
 	[
-		("figure", " <title>", "The first line"),
-		("subtitle:", " <one sentence>", "What the figure covers"),
-		("source:", " <text>", "What it was made from. May repeat"),
-		("leftout:", " <text>", "What the figure does not show. May repeat"),
+		("figure", " <title>", "The first line, in a fence too"),
+		("subtitle:", " <one sentence>", "What it covers"),
+		("source:", " <file, page or person>", "What it was made from, if a reader can go there. May repeat"),
+		("leftout:", " <text>", "What it does not show. May repeat"),
 		("direction:", " right", "Runs the path along a row, not down"),
 		("role", " <name> = <tone>: <what it says>", "A sort of block. May repeat"),
 		("kind", " <word> = <tone>: <what it says>", "A sort of edge. May repeat"),
 		("mark", " <name>: <what it says>", "A sign for blocks of any role. May repeat"),
-		("point:", " <what it says>", "The legend's words for the points of hops"),
-		("row:", " <heading>", "What leads up to the path: blocks joined in order, and 'note: text' lines"),
+		("point:", " <what it says>", "The legend's words for a point"),
+		("row:", " <heading>", "What leads up to the path: blocks in order, and 'note: text' lines"),
 		("path:", " <heading>", "Needed. The usual way: its blocks in order, with hops"),
-		("left:", "", "Blocks beside the path, and edges. Best for what comes back to the path"),
-		("right:", "", "The same. Best for what goes wrong or ends early"),
+		("left:", " <heading>", "Blocks beside the path, and edges. Best for what comes back to the path"),
+		("right:", " <heading>", "The same. Best for what goes wrong or ends early"),
 		("notes:", "", "Notes on the whole figure, each 'Heading: text' or text alone"),
 	];
 
@@ -346,6 +346,7 @@ internal static class FigureProblems
 	public const string NoSentence = "NoSentence";
 	public const string LongText = "LongText";
 	public const string LongLabel = "LongLabel";
+	/// <summary>A side block that no edge touches, or a point that no edge leaves.</summary>
 	public const string Unreached = "Unreached";
 	public const string UnusedWords = "UnusedWords";
 }
