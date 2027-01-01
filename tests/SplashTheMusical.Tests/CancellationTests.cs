@@ -101,11 +101,14 @@ public partial class CancellationTests
 		var sources = new List<(IDiagramModule Module, string Source)>();
 		AddMockup(sources);
 		AddOpenApi(sources);
+		AddJsonSchema(sources);
 		AddData(sources);
 		return sources;
 	}
 
 	static partial void AddMockup(List<(IDiagramModule Module, string Source)> sources);
+
+	static partial void AddJsonSchema(List<(IDiagramModule Module, string Source)> sources);
 
 	static partial void AddOpenApi(List<(IDiagramModule Module, string Source)> sources);
 

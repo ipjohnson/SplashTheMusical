@@ -94,9 +94,10 @@ internal sealed class LevelTrail
 
 	/// <summary>
 	/// The depth of the level on the trail that <paramref name="row"/>'s definition is, the deepest when the trail holds it
-	/// more than once, or -1 when the row refers to no definition on the trail. A viewer's drill on such a row goes back
-	/// up to that level, so a cycle of references never deepens the trail. At <see cref="Depth"/> the row refers to the
-	/// level shown and opens none. It reads only the rows of the trail, so it builds no level.
+	/// more than once, 0 for the top level's <see cref="LevelTree.RootName"/>, or -1 when the row refers to no definition on
+	/// the trail. A viewer's drill on such a row goes back up to that level, so a cycle of references never deepens the
+	/// trail. At <see cref="Depth"/> the row refers to the level shown and opens none. It reads only the rows of the trail,
+	/// so it builds no level.
 	/// </summary>
 	public int DepthOf(LevelRow row)
 	{
@@ -111,7 +112,7 @@ internal sealed class LevelTrail
 				return d;
 			}
 		}
-		return -1;
+		return name == Tree.RootName ? 0 : -1;
 	}
 
 	/// <summary>

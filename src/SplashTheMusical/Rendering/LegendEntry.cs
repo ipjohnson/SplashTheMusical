@@ -1,0 +1,75 @@
+using SplashTheMusical.Looks;
+
+namespace SplashTheMusical.Rendering;
+
+/// <summary>What a <see cref="LegendEntry"/> draws before its text.</summary>
+internal enum LegendSample
+{
+	Box,
+	Line,
+	Bar,
+	Hatch,
+	Mark,
+	Sign,
+}
+
+/// <summary>One sign of the picture with its words. The sample before the words is drawn as the picture draws the sign.</summary>
+internal sealed class LegendEntry
+{
+	private LegendEntry(LegendSample sample, string text)
+	{
+		Sample = sample;
+		Text = text;
+	}
+
+	public LegendSample Sample { get; }
+
+	public string Text { get; }
+
+	/// <summary>The paint of a box, a hatch, a mark or a sign, and of the sign after an edge's line.</summary>
+	public TonePaint? Paint { get; private init; }
+
+	/// <summary>The fill of a bar, or <c>none</c>.</summary>
+	public string? Fill { get; private init; }
+
+	/// <summary>The outline of a bar or the colour of a line.</summary>
+	public string? Stroke { get; private init; }
+
+	/// <summary>The <c>stroke-dasharray</c> of a line or of a bar's outline.</summary>
+	public string? Dash { get; private init; }
+
+	/// <summary>The fill of a bar's first half.</summary>
+	public string? Done { get; private init; }
+
+	/// <summary>The name a mark is drawn with.</summary>
+	public string? Name { get; private init; }
+
+	/// <summary>A block of a tone, with the tone's sign on it.</summary>
+	public static LegendEntry Box(string text, TonePaint paint) => new(LegendSample.Box, text) { Paint = paint };
+
+	/// <summary>An edge whose kind has <paramref name="tone"/>, with the tone's sign after it.</summary>
+	public static LegendEntry Edge(string text, DiagramTones tones, DiagramTone tone)
+	{
+		ArgumentNullException.ThrowIfNull(tones);
+		var edge = tones.Edge(tone);
+		return new(LegendSample.Line, text) { Paint = tones[tone], Stroke = edge.Line, Dash = edge.Dash };
+	}
+
+	/// <summary>A line with no tone, such as a chart's series or its target.</summary>
+	public static LegendEntry Line(string text, string color, string? dash = null) => new(LegendSample.Line, text) { Stroke = color, Dash = dash };
+
+	/// <summary>A bar, such as a task, its progress or its plan.</summary>
+	/// <param name="fill">The fill, or <c>none</c> for an outline alone.</param>
+	/// <param name="done">The fill of the bar's first half, for an entry that says how much is done.</param>
+	public static LegendEntry Bar(string text, string fill, string? outline = null, string? dash = null, string? done = null) =>
+		new(LegendSample.Bar, text) { Fill = fill, Stroke = outline, Dash = dash, Done = done };
+
+	/// <summary>A wait in the tone of <paramref name="paint"/>.</summary>
+	public static LegendEntry Hatch(string text, TonePaint paint) => new(LegendSample.Hatch, text) { Paint = paint };
+
+	/// <summary>A mark the author named, drawn as its name in a pill.</summary>
+	public static LegendEntry Mark(string text, string name, TonePaint paint) => new(LegendSample.Mark, text) { Name = name, Paint = paint };
+
+	/// <summary>The sign of a tone alone. The tone has a sign, so it is not <see cref="DiagramTone.Plain"/>.</summary>
+	public static LegendEntry Sign(string text, TonePaint paint) => new(LegendSample.Sign, text) { Paint = paint };
+}

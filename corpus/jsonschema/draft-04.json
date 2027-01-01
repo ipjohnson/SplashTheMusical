@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "id": "http://library.example/schemas/book.json#",
+  "title": "Book",
+  "type": "object",
+  "required": ["isbn", "title"],
+  "properties": {
+    "isbn": { "$ref": "#isbn" },
+    "title": { "type": "string" },
+    "price": { "type": "number", "minimum": 0, "exclusiveMinimum": true, "maximum": 500 },
+    "shelf": {
+      "description": "The floor, then the case",
+      "type": "array",
+      "items": [{ "type": "integer", "minimum": 0 }, { "type": "string" }],
+      "additionalItems": { "type": "string" }
+    },
+    "author": { "$ref": "person.json" },
+    "borrower": { "$ref": "#/definitions/person", "description": "Who has it now", "type": "string" },
+    "due": { "type": "string", "format": "date-time" }
+  },
+  "dependencies": {
+    "borrower": ["due"],
+    "due": { "properties": { "renewals": { "type": "integer", "maximum": 3 } } }
+  },
+  "definitions": {
+    "isbn": { "id": "#isbn", "type": "string", "pattern": "^97[89][0-9]{10}$" },
+    "person": {
+      "id": "person.json",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "books": { "type": "array", "items": { "$ref": "book.json" } }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@ namespace SplashTheMusical.Diagrams.OpenApi;
 
 /// <summary>
 /// An OpenAPI 3.0 or 3.1 spec, in YAML or JSON, drawn one level at a time. The type is STM's own, and a spec draws
-/// unchanged: <see cref="OpenApiDetector"/> knows it by its first key, <c>openapi</c>, or by a JSON object with that key.
+/// unchanged: <see cref="Schemas.DocumentKey"/> knows it by its first key, <c>openapi</c>, or by a JSON object with that key.
 /// </summary>
 /// <remarks>
 /// The document keeps the spec's text, which the writer writes back as it is, and the tree the reader made of it, which

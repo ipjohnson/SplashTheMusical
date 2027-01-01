@@ -1,10 +1,11 @@
 # Enhanced Mermaid diagrams
 
 Dec 31, 2026. This is the design of STM's own drawing of Mermaid's types, with details that a source's comments hold.
-Two parts are built: [the tones](#the-tones), and the reading of comments, which are checked and written back and which
-nothing draws yet. A gantt chart takes all of its words, and every other type the words of the whole diagram, as
-[What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type and when to write a
-[figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks it.
+Three parts are built: [the frame](#the-frame), [the tones](#the-tones), and the reading of comments, which are checked
+and written back. No type draws any of them yet. A gantt chart takes all of its words, and every other type the words of
+the whole diagram, as [What is read now](#what-is-read-now) says. This document also says when to write a Mermaid type
+and when to write a [figure](figure.md), and it gives the words the two share. ipjohnson/SplashTheMusical#1132 tracks
+it.
 
 ## Summary
 
@@ -219,8 +220,8 @@ other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the
 | One of [the type's own words](#each-types-words), or `@view` in a flowchart or a treemap | Read and checked | Kept when it stands above the keyword line or is about the whole diagram, and its value is not checked. Above a statement, a warning says that it is not kept |
 | Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
 
-STM's own types, [mockup](mockup.md), [openapi](openapi.md) and the [data documents](data-documents.md), take no
-annotations.
+STM's own types, [mockup](mockup.md), [openapi](openapi.md), [jsonschema](json-schema.md) and the
+[data documents](data-documents.md), take no annotations.
 
 ## Each type's words
 
@@ -491,6 +492,19 @@ number.
 
 A narrow picture widens to a least width, so the title stays readable. Text wraps and is never cut.
 
+`FrameLayout.Of` in `src/SplashTheMusical/Rendering` places a `DiagramFrame` around a picture's width and height. It gives
+the canvas and where the picture stands on it, and `FrameLayout.Write` draws the parts after the module has drawn the
+picture:
+
+- **A frame with a part has a margin of 16** on every side of the picture, and is 320 wide or more without it.
+- **The marks' texts and then the notes fill the columns** in their order, each from top to bottom. There are as many
+  columns as fit at a width of 220, from one to three.
+- **The notes stand in the free room** when it is 160 wide or more and all of them fit. In any other case all of them
+  stand under the picture. The marks' texts always do.
+- **Several sources share the one line**, with a semicolon after each that does not end a sentence. What was left out
+  does too.
+- **`NumberedMark` draws the number** in the picture and before its text, so the two are the same.
+
 ## The tones
 
 A tone is a meaning a look gives a fill, an outline, a text colour and a sign. The set is closed. A source that names a
@@ -519,7 +533,6 @@ background. `fail` and `ask` are never two shades of one hue. The signs are the 
 An edge kind has a tone and draws in its colour, with the tone's sign beside the label. `fail` is dashed, `act` dotted
 and a kind with the tone `other` dash-dotted. Every other edge is solid.
 
-The tones are built, and no type draws them yet.
 [looks-and-svg-writers.md](looks-and-svg-writers.md#the-tones) says where each colour comes from.
 
 ## The default and the way back

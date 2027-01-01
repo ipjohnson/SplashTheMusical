@@ -20,6 +20,7 @@ using SplashTheMusical.Diagrams.Git;
 using SplashTheMusical.Diagrams.Info;
 using SplashTheMusical.Diagrams.Ishikawa;
 using SplashTheMusical.Diagrams.Journey;
+using SplashTheMusical.Diagrams.JsonSchema;
 using SplashTheMusical.Diagrams.Kanban;
 using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.OpenApi;
@@ -46,6 +47,7 @@ using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Schemas;
 using SplashTheMusical.Text;
 using SplashTheMusical.Themes;
 using SplashTheMusical.Writing;
@@ -204,6 +206,7 @@ public sealed partial class Mermaid : IMermaid
 			CynefinModule.Instance,
 			EventModelingModule.Instance,
 			OpenApiModule.Instance,
+			JsonSchemaModule.Instance,
 			DataModule.Instance,
 			Mockups.MockupModule.Instance,
 		];
@@ -370,8 +373,10 @@ public sealed partial class Mermaid : IMermaid
 		if (type == "---")
 		{
 			diagnostics.Add(Error(
-				OpenApiDetector.StartsWithMarker(source[keyword..])
+				DocumentKey.StartsWithMarker(source[keyword..], OpenApiDocument.Type)
 					? "An OpenAPI spec that starts with --- needs front matter before it, because a first --- starts the front matter. Put ---, {} and --- on three lines before the spec."
+					: JsonSchemaDetector.StartsWithMarker(source[keyword..])
+					? "A JSON Schema that starts with --- needs front matter or the keyword line jsonschema before it, because a first --- starts the front matter."
 					: "Diagrams beginning with --- are not valid. If you were trying to use a YAML front-matter, please ensure that you've correctly opened and closed the YAML front-matter with un-indented `---` blocks",
 				source,
 				keyword));
@@ -727,8 +732,8 @@ public sealed partial class Mermaid : IMermaid
 		svg.EndElement();
 	}
 
-	/// <summary>The theme's <c>fontFamily</c>, which the state actions' text is measured in.</summary>
-	private static string FontFamily(Config.MermaidConfig config) =>
+	/// <summary>The theme's <c>fontFamily</c>, which the text of the state actions and of a <see cref="Rendering.FrameLayout"/> is measured in.</summary>
+	internal static string FontFamily(Config.MermaidConfig config) =>
 		config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables["fontFamily"] is { Kind: MermaidValueKind.String } family
 			? family.String
 			: config.FontFamily ?? "\"trebuchet ms\", verdana, arial, sans-serif";

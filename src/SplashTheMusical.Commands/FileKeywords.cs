@@ -1,19 +1,28 @@
+using SplashTheMusical.Diagrams.JsonSchema;
 using SplashTheMusical.Diagrams.OpenApi;
+using SplashTheMusical.Schemas;
 
 namespace SplashTheMusical.Commands;
 
 /// <summary>
 /// The keyword line <c>stm</c> gives a file's text by the file's ending, so the file is read as the diagram type of that
-/// keyword. A file whose first line is one of the keywords already is read as it is, and so is an OpenAPI spec, which the
-/// <c>openapi</c> type's detector claims by its content.
+/// keyword. A file whose first line is one of the keywords already is read as it is, and so is an OpenAPI spec or a JSON
+/// Schema, which <see cref="DocumentKey"/> and <see cref="JsonSchemaDetector"/> know by their content.
 /// </summary>
 internal static class FileKeywords
 {
-	/// <summary>Each file ending with the keyword of the type a file of it is read as.</summary>
+	/// <summary>
+	/// Each file ending with the keyword of the type a file of it is read as. The first that a path has is taken. An
+	/// ending of a JSON Schema is taken only for a text with no <c>$schema</c> at its top, because a tool's config may
+	/// have that ending and name the tool's schema. <c>.schema.yml</c> is not one, because Drupal's modules describe their config in files of that ending, which are no
+	/// JSON Schemas.
+	/// </summary>
 	private static readonly (string Ending, string Keyword)[] Table = BuildTable();
 
 	private static (string Ending, string Keyword)[] BuildTable() =>
 	[
+		(".schema.json", JsonSchemaDocument.Type),
+		(".schema.yaml", JsonSchemaDocument.Type),
 		(".json", "json"),
 		(".yaml", "yaml"),
 		(".yml", "yaml"),
@@ -26,8 +35,16 @@ internal static class FileKeywords
 	/// </summary>
 	public static string? KeywordLine(string path, string text)
 	{
-		var keyword = KeywordOf(path);
-		return keyword is null || StartsWithKeyword(text) || OpenApiDetector.IsSpec(text, allowMarker: false) ? null : keyword + "\n";
+		var keyword = KeywordOf(path, DocumentKey.ValueOf(text, JsonSchemaDetector.Key, allowMarker: true) >= 0);
+		if (keyword is null || StartsWithKeyword(text)
+			|| DocumentKey.IsFirst(text, OpenApiDocument.Type, allowMarker: false)
+			|| JsonSchemaDetector.IsSchema(text, allowMarker: false))
+		{
+			return null;
+		}
+
+		// The keyword line stands before the marker --- of a YAML file, so the marker starts no front matter.
+		return (JsonSchemaDetector.StartsWithMarker(text) ? JsonSchemaDocument.Type : keyword) + "\n";
 	}
 
 	/// <summary>
@@ -44,11 +61,11 @@ internal static class FileKeywords
 		return end < 0 ? "" : written.Substring(end + 1);
 	}
 
-	private static string? KeywordOf(string path)
+	private static string? KeywordOf(string path, bool namesSchema)
 	{
 		foreach (var (ending, keyword) in Table)
 		{
-			if (path.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
+			if (path.EndsWith(ending, StringComparison.OrdinalIgnoreCase) && !(namesSchema && keyword == JsonSchemaDocument.Type))
 			{
 				return keyword;
 			}

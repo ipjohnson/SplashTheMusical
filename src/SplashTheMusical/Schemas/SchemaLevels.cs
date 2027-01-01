@@ -30,8 +30,15 @@ namespace SplashTheMusical.Schemas;
 /// A level with fields has the switch of <paramref name="filters"/>. It shows the filter <see cref="SchemaFilter.All"/>
 /// first, or else the first one. The rows of members show under every filter.
 /// </para>
+/// <para>
+/// With <paramref name="jsonSchema"/> the levels also show what JSON Schema has and an OpenAPI spec's levels leave out:
+/// the constraints of a schema, each type of a list, boolean schemas, tuples, <c>patternProperties</c>,
+/// <c>unevaluatedProperties</c>, <c>propertyNames</c>, <c>contains</c>, <c>if</c> with its <c>then</c> and <c>else</c>,
+/// <c>not</c>, <c>dependentRequired</c> and <c>dependentSchemas</c>, required fields the schema does not describe, and
+/// a <c>$ref</c> out of the document. docs/json-schema.md gives each one's drawing.
+/// </para>
 /// </remarks>
-internal sealed class SchemaLevels(SchemaReferences references, SchemaNames names, IReadOnlyList<SchemaFilter> filters)
+internal sealed partial class SchemaLevels(SchemaReferences references, SchemaNames names, IReadOnlyList<SchemaFilter> filters, bool jsonSchema = false)
 {
 	public const string Discriminator = "discriminator";
 
@@ -55,7 +62,7 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 	/// <summary>The level of an inline schema, such as a field's object, titled <paramref name="title"/>.</summary>
 	public Level Inline(string title, string? crumb, MermaidValue? schema) => Level(title, crumb, schema);
 
-	private Level Level(string title, string? crumb, MermaidValue? schema)
+	private Level Level(string title, string? crumb, MermaidValue? schema, IReadOnlyList<LevelRow>? after = null)
 	{
 		var resolved = references.Deref(schema);
 		var parts = new Parts();
@@ -64,36 +71,47 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		rows.AddRange(parts.Members);
 		var fields = new HashSet<LevelRow>();
 		var discriminator = SchemaValues.Text(SchemaValues.Get(parts.Discriminator, "propertyName"));
-		if (parts.Items is { } items)
+		foreach (var item in parts.Items)
 		{
-			rows.Add(FieldRow(title, "items", items, false, false));
+			rows.Add(FieldRow(title, item.Name, item.Schema, false, false));
 		}
 
 		foreach (var field in parts.Fields)
 		{
-			var row = FieldRow(title, field.Name, field.Schema, parts.Required.Contains(field.Name), field.Name == discriminator);
+			var row = FieldRow(title, field.Name, field.Schema, parts.Required.Contains(field.Name), field.Name == discriminator, NeedsOf(parts, field.Name));
 			rows.Add(row);
 			fields.Add(row);
 		}
 
-		if (parts.Additional is { } additional)
+		foreach (var other in parts.Others)
 		{
-			var row = FieldRow(title, "additionalProperties", additional, false, false);
+			var row = FieldRow(title, other.Name, other.Schema, false, false);
 			rows.Add(row);
 			fields.Add(row);
 		}
 
-		if (rows.Count == 0 && resolved is { Kind: MermaidValueKind.Mapping } primitive && primitive["properties"] is null
+		if (jsonSchema)
+		{
+			AddUndescribed(parts, rows, fields);
+			rows.AddRange(parts.Conditions);
+			AddValue(schema, resolved, parts, rows);
+		}
+		else if (rows.Count == 0 && resolved is { Kind: MermaidValueKind.Mapping } primitive && primitive["properties"] is null
 			&& ((TypeName(primitive) is { } type && type != "object") || primitive["enum"] is not null))
 		{
 			rows.AddRange(ValueRows(primitive));
+		}
+
+		if (after is not null)
+		{
+			rows.AddRange(after);
 		}
 
 		return new Level
 		{
 			Title = title,
 			Crumb = crumb,
-			Note = SchemaValues.FirstLine(SchemaValues.Get(resolved, "description")),
+			Note = NoteOf(title, schema, resolved),
 			Rows = rows,
 			Filters = fields.Count > 0 ? Filters(fields) : [],
 			DefaultFilter = fields.Count > 0 ? DefaultFilter() : 0,
@@ -134,7 +152,14 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 			return;
 		}
 
-		if (TypeName(resolved) == "array" && resolved["properties"] is null)
+		if (jsonSchema)
+		{
+			if (SchemaKeywords.IsArray(resolved) && resolved["properties"] is null && CollectItems(resolved, title, parts, depth))
+			{
+				return;
+			}
+		}
+		else if (TypeName(resolved) == "array" && resolved["properties"] is null)
 		{
 			var items = resolved["items"];
 			if (SchemaOf(items) is null && IsStructured(items))
@@ -143,7 +168,7 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 			}
 			else
 			{
-				parts.Items = items ?? MermaidValue.Null;
+				Put(parts.Items, "items", items ?? MermaidValue.Null);
 			}
 
 			return;
@@ -190,21 +215,37 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		{
 			foreach (var (name, property) in properties.Entries)
 			{
-				var at = parts.Fields.FindIndex(f => f.Name == name);
-				if (at >= 0)
-				{
-					parts.Fields[at] = new Field(name, property);
-				}
-				else
-				{
-					parts.Fields.Add(new Field(name, property));
-				}
+				Put(parts.Fields, name, property);
 			}
+		}
+
+		if (jsonSchema)
+		{
+			CollectPatterns(resolved, parts);
 		}
 
 		if (resolved["additionalProperties"] is { Kind: MermaidValueKind.Mapping } additional)
 		{
-			parts.Additional = additional;
+			Put(parts.Others, "additionalProperties", additional);
+		}
+
+		if (jsonSchema)
+		{
+			CollectKeywords(resolved, title, parts);
+		}
+	}
+
+	/// <summary>Adds a field to <paramref name="fields"/>, or replaces the schema of the field of that name.</summary>
+	private static void Put(List<Field> fields, string name, MermaidValue schema)
+	{
+		var at = fields.FindIndex(f => f.Name == name);
+		if (at >= 0)
+		{
+			fields[at] = new Field(name, schema);
+		}
+		else
+		{
+			fields.Add(new Field(name, schema));
 		}
 	}
 
@@ -219,15 +260,19 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 			badges.Add(new LevelMark($"{property}: {SelectingValue(discriminator!, named)}", LevelTone.Teal));
 		}
 
+		AddExternal(badges, member);
+
 		return new LevelRow
 		{
 			Name = word,
 			Key = key,
+			Chips = jsonSchema && named is null ? Values(references.Deref(member)) : [],
 			Badges = badges,
 			Type = type,
-			Preview = named is null ? SchemaValues.FirstLine(SchemaValues.Get(references.Deref(member), "description")) : null,
+			Preview = named is null ? MemberPreview(references.Deref(member)) : null,
+			Flags = jsonSchema && IsNullIn(SchemaValues.Get(member, "type")) ? LevelRowFlags.Nullable : LevelRowFlags.None,
 			Reference = named,
-			Child = named is null && IsStructured(member) ? () => Inline(type ?? word, key, member) : null,
+			Child = named is null && IsStructured(member) ? () => Inline(jsonSchema ? $"{title}.{key}" : type ?? word, key, member) : null,
 		};
 	}
 
@@ -249,7 +294,7 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		return values.Count > 0 ? string.Join(", ", values) : named;
 	}
 
-	private LevelRow FieldRow(string title, string name, MermaidValue property, bool required, bool discriminator)
+	private LevelRow FieldRow(string title, string name, MermaidValue property, bool required, bool discriminator, string? needs = null)
 	{
 		var core = Core(property, out var nullable);
 		var named = SchemaOf(core);
@@ -271,14 +316,21 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 			type = $"{type} <{format}>";
 		}
 
+		var badges = new List<LevelMark>(1);
+		if (discriminator)
+		{
+			badges.Add(new LevelMark(Discriminator, LevelTone.Teal));
+		}
+
+		AddExternal(badges, core);
+		var preview = Description(property) ?? (named is null ? Description(resolved) : null);
 		return new LevelRow
 		{
 			Name = name,
 			Chips = Values(resolved),
-			Badges = discriminator ? [new LevelMark(Discriminator, LevelTone.Teal)] : [],
+			Badges = badges,
 			Type = type,
-			Preview = SchemaValues.FirstLine(SchemaValues.Get(property, "description"))
-				?? (named is null ? SchemaValues.FirstLine(SchemaValues.Get(resolved, "description")) : null),
+			Preview = jsonSchema ? Join(needs, SchemaKeywords.Constraints(property) ?? (named is null ? SchemaKeywords.Constraints(resolved) : null), preview) : preview,
 			Flags = flags,
 			Reference = named,
 			Child = named is null && IsStructured(core) ? () => Inline($"{title}.{name}", name, core) : null,
@@ -327,7 +379,7 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 			}
 
 			MermaidValue? next = null;
-			if (schema["properties"] is null)
+			if (schema["properties"] is null && !(jsonSchema && SchemaKeywords.HasOwnRows(schema)))
 			{
 				for (var c = 0; c < Combiners.Length && next is null; c++)
 				{
@@ -401,6 +453,10 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		{
 			chips.Add(new LevelMark(ValueText(constant)));
 		}
+		else if (jsonSchema)
+		{
+			return SchemaKeywords.IsArray(schema) && SchemaOf(schema) is null ? Values(references.Deref(SchemaKeywords.Rest(schema))) : chips;
+		}
 		else if (TypeName(schema) == "array" && SchemaOf(schema) is null)
 		{
 			return Values(references.Deref(schema["items"]));
@@ -436,13 +492,18 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 			type = $"{type} <{format}>";
 		}
 
-		rows.Add(new LevelRow { Name = "value", Type = type });
+		rows.Add(new LevelRow { Name = "value", Type = type, Preview = jsonSchema ? SchemaKeywords.Constraints(schema) : null });
 		return rows;
 	}
 
 	/// <summary>The name of the schema a row refers to: the schema's own, or its items' for an array.</summary>
 	public string? SchemaOf(MermaidValue? schema)
 	{
+		if (jsonSchema)
+		{
+			return JsonSchemaOf(schema);
+		}
+
 		var name = names.NameOf(SchemaReferences.RefOf(schema));
 		if (name is null && SchemaValues.Text(SchemaValues.Get(schema, "type")) == "array")
 		{
@@ -461,6 +522,11 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		if (resolved is not { Kind: MermaidValueKind.Mapping } || depth > SchemaReferences.MaxHops)
 		{
 			return false;
+		}
+
+		if (jsonSchema)
+		{
+			return HasRows(resolved, depth);
 		}
 
 		if (resolved["properties"] is not null || resolved["allOf"] is not null || resolved["oneOf"] is not null || resolved["anyOf"] is not null)
@@ -492,6 +558,11 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		if (SchemaReferences.RefOf(schema) is { } reference)
 		{
 			return names.NameOf(reference) ?? LastToken(reference);
+		}
+
+		if (jsonSchema)
+		{
+			return JsonTypeOf(schema, depth);
 		}
 
 		if (schema.Kind != MermaidValueKind.Mapping)
@@ -543,6 +614,11 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 
 	private static string LastToken(string reference)
 	{
+		if (reference.Length > 1 && reference[^1] == '#')
+		{
+			reference = reference.Substring(0, reference.Length - 1);
+		}
+
 		var slash = reference.LastIndexOf('/');
 		return slash >= 0 && slash < reference.Length - 1 ? reference[(slash + 1)..] : reference;
 	}
@@ -553,13 +629,20 @@ internal sealed class SchemaLevels(SchemaReferences references, SchemaNames name
 		public List<LevelRow> Members { get; } = [];
 
 		/// <summary>The array's items, for an array whose items have no level of their own to list instead.</summary>
-		public MermaidValue? Items { get; set; }
+		public List<Field> Items { get; } = [];
 
 		public List<Field> Fields { get; } = [];
 
-		public HashSet<string> Required { get; } = new(StringComparer.Ordinal);
+		/// <summary>The schemas of the fields that <see cref="Fields"/> does not name, such as <c>additionalProperties</c>.</summary>
+		public List<Field> Others { get; } = [];
 
-		public MermaidValue? Additional { get; set; }
+		/// <summary>The rows of a JSON Schema's <c>if</c>, <c>then</c>, <c>else</c>, <c>not</c> and <c>dependentSchemas</c>.</summary>
+		public List<LevelRow> Conditions { get; } = [];
+
+		/// <summary>The fields that each field of a JSON Schema requires when it is present.</summary>
+		public Dictionary<string, List<string>> Needs { get; } = new(StringComparer.Ordinal);
+
+		public HashSet<string> Required { get; } = new(StringComparer.Ordinal);
 
 		public MermaidValue? Discriminator { get; set; }
 	}

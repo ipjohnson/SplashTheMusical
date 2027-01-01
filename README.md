@@ -8,8 +8,9 @@
 **Mermaid diagrams without a browser: parsed, drawn and animated in .NET, Dart and TypeScript.**
 
 SplashTheMusical (STM) reads Mermaid text and writes SVG or PNG. It needs no browser, no Node and no JavaScript engine.
-It draws mermaid.js's diagram types in ten looks of its own, plays a diagram as a story step by step, and adds three
-diagram types mermaid.js does not have: a mockup of a screen, an OpenAPI spec and a JSON, YAML or TOML document.
+It draws mermaid.js's diagram types in ten looks of its own, plays a diagram as a story step by step, and adds four
+diagram types mermaid.js does not have: a mockup of a screen, an OpenAPI spec, a JSON Schema and a JSON, YAML or
+TOML document.
 
 [Try it in your browser](https://ipjohnson.github.io/SplashTheMusical/playground) ·
 [Read the guide](https://ipjohnson.github.io/SplashTheMusical/guide/getting-started) ·
@@ -172,15 +173,16 @@ The format suits an agent. `stm mockup --reference` prints it on one page for an
 HTML prototype. [docs/mockup.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mockup.md) is the
 reference. The type is experimental, so its syntax and API may still change.
 
-### OpenAPI specs and data documents
+### OpenAPI specs, JSON Schemas and data documents
 
 STM draws an OpenAPI 3.0 or 3.1 spec as it is, one level at a time: the paths, then a path's operations, then an
-operation's parameters, body and responses, then a schema's fields. It draws a JSON, YAML or TOML document the same
-way. A drawing is one level under its breadcrumbs, so a large spec never becomes a large drawing. `--focus` names the
-level, and the viewers drill down on a click.
+operation's parameters, body and responses, then a schema's fields. It draws a JSON Schema from its root's
+fields down, and a JSON, YAML or TOML document the same way. A drawing is one level under its breadcrumbs, so a large
+spec never becomes a large drawing. `--focus` names the level, and the viewers drill down on a click.
 
 ```bash
 stm render plans.yaml --focus '/plans/{id}/steps > POST' -o post.svg
+stm render user.schema.json --focus address -o address.svg
 stm render package.toml --focus package -o package.svg
 ```
 
@@ -188,9 +190,10 @@ stm render package.toml --focus package -o package.svg
 |---|---|
 | ![The POST operation of /plans/{id}/steps: its parameters, its body and its 201 and 404 responses, under breadcrumbs](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/openapi.svg) | ![The package table of a TOML document: its name, version, license and keywords, under breadcrumbs](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/docs/readme/data.svg) |
 
-[docs/openapi.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/openapi.md) and
+[docs/openapi.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/openapi.md),
+[docs/json-schema.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/json-schema.md) and
 [docs/data-documents.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/data-documents.md) describe the
-two types.
+three types.
 
 ### PNG without a browser
 

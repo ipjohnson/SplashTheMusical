@@ -107,3 +107,5 @@ drill corpus/openapi/long-lists.yaml; state; click page-next; slide; next; next;
 drill corpus/openapi/cells.yaml; state; row 0; row 1; row 2; row 0; click filter-0; slide; filter 0; filter 9; click filter-2; next; row 8; row 9; back; slide; click crumb-0; back
 # The cycles of cycle.yaml: down to Plan and its steps, whose plan goes back up to Plan, and next, a Step of its own, opens nothing.
 drill corpus/openapi/cycle.yaml; row 0; row 0; row 1; row 0; click filter-0; row 2; row 2; slide; row 2; row 3
+# The cycle of cycle.json: down to Book and its author, whose favourite goes back up to the root and whose books go up to Book.
+drill corpus/jsonschema/cycle.json; row 0; row 1; slide; click row-1; row 0; row 1; click row-2; row 2; back

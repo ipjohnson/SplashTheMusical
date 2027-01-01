@@ -51,6 +51,7 @@ public class AnimationAutoTests
 		("sankey/docs-sankey-001", "flow"),
 		("wardley/docs-wardley-001", "flow"),
 		("openapi: 3.1.0\ninfo:\n  title: Plans\n  version: 1.0.0\npaths:\n  /plans:\n    get:\n      responses:\n        '200':\n          description: The plans\n", "tour"),
+		("jsonschema\nproperties:\n  address: { type: object, properties: { street: { type: string } } }\n", "tour"),
 		("json\n{\"shop\": {\"open\": true}}\n", "tour"),
 		("mockup\nbody:\n  - label: Display name\n  - input: { value: Alex Morgan }\n  - button.primary: Save changes\n", "walk"),
 	];

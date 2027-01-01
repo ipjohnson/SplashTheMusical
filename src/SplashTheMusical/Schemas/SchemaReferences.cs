@@ -128,6 +128,12 @@ internal sealed class SchemaReferences(MermaidValue root)
 		return Encoding.UTF8.GetString([.. bytes]);
 	}
 
+	/// <summary>A key as a pointer's token, which <see cref="Unescape"/> reads back.</summary>
+	public static string Escape(string key) =>
+		key.AsSpan().IndexOfAny('~', '/', '%') < 0
+			? key
+			: key.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal).Replace("%", "%25", StringComparison.Ordinal);
+
 	private static bool IsHex(char c) => char.IsAsciiHexDigit(c);
 
 	private static int Hex(char c) => c <= '9' ? c - '0' : (c | 0x20) - 'a' + 10;
