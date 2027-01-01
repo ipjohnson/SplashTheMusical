@@ -876,6 +876,40 @@ project draws the corpus in every look. It fails when a text is cut, when one co
 when two bars touch, when a text or a series has too little contrast, and when a bar or a point is not at its value. The unit
 tests do the same for random charts.
 
+### The user journey's layout
+
+`JourneyEnhancedLayoutStep` and `JourneyEnhancedRenderer` in `src/SplashTheMusical/Diagrams/Journey` draw it. No look turns
+it on yet, so `EnhancedDiagrams.Types` does not hold `journey`. The words of [the comments](#user-journey) and the animations
+are not drawn in it yet. The title and the frame's words are.
+
+- **The scores are one curve**, from left to right in the order of the tasks. It is the monotone cubic of d3's
+  `curveMonotoneX`, so it is never over or under both of the scores it joins.
+- **Each score is a face**, with the mood mermaid.js gives it: a smile over 3, a sad face under 3 and a straight mouth at 3.
+  The area between the curve and the score 3 has the colour of `good` over it and of `fail` under it.
+- **The lowest and the highest score stand out.** Their faces are larger and have their number. They are full too, unless the
+  lowest score smiles or the highest is sad. When every task has one score, none stands out.
+- **The lines go from 1 to 5**, and further when a score is outside that. Over ten scores apart, they stand at the round steps
+  of `XyChartSteps`.
+- **A score that is not a number has no face.** "No score" stands in its column, and the curve has a gap there. An empty score
+  is 0, as in mermaid.js.
+- **A section is a band over its tasks.** A section without a task keeps an empty column. mermaid.js leaves it out. Tasks before
+  the first section have no band.
+- **Each person has a mark**, under each of their tasks and with their name in the legend. `JourneyInitials` gives each person
+  initials that no other has, so a mark is told without its colour.
+- **Every task has a column of the same width**, from 96 to 160. A name wraps to three lines, or to five where that keeps the
+  journey in one row. A longer name takes more lines, and no name is cut.
+- **A long journey wraps into rows** of 1020 at most, or of `useWidth`. Ten short tasks fit one row. `JourneyRows` makes the rows
+  about the same length and breaks between two sections where it can. The curve leaves a row with an arrow and comes back at the
+  same score in the next one. A section that goes on has its band in both rows, open at the cut.
+
+Of the `journey` config the layout reads `useWidth` and `useMaxWidth`. The sizes and the colours are its own, so the other keys,
+such as `width`, `taskFontSize`, `sectionFills` and `titleColor`, change nothing.
+
+`JourneyPicture` in the tests reads the faces, the marks, the curves and the texts from an SVG. `JourneyEnhancedTests` of the
+conformance project draws the corpus in every look. It fails when a text is cut or stands over a line, the curve, a face or
+another text, when a text has too little contrast, when a face is not at its score, and when the curve leaves the heights of the
+two scores it joins. The unit tests do the same for random journeys.
+
 ## What was dropped, renamed and merged
 
 The words of the first drafts, for a reader who meets one in an older note:

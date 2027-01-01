@@ -1,0 +1,239 @@
+using SplashTheMusical.Looks;
+using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
+
+namespace SplashTheMusical.Diagrams.Journey;
+
+/// <summary>A user journey in the enhanced layout. Every place is on the canvas.</summary>
+internal sealed class JourneyCurveDrawing(FrameLayout frame, JourneyColors colors, double cornerRadius)
+{
+	public FrameLayout Frame { get; } = frame;
+
+	public JourneyColors Colors { get; } = colors;
+
+	/// <summary>The radius of a section band's corners.</summary>
+	public double CornerRadius { get; } = cornerRadius;
+
+	/// <summary>The rows the tasks wrap into, from the top.</summary>
+	public List<JourneyRow> Rows { get; } = [];
+}
+
+/// <summary>What the enhanced layout draws in besides the people, each as <c>#rrggbb</c>.</summary>
+internal sealed class JourneyColors(DiagramTones tones, string background)
+{
+	public DiagramTones Tones { get; } = tones;
+
+	public string Background { get; } = background;
+
+	public required string Text { get; init; }
+
+	/// <summary>The scores at the left of a row, and the words of a task without a score.</summary>
+	public required string Quiet { get; init; }
+
+	public required string Curve { get; init; }
+
+	public required string Grid { get; init; }
+
+	/// <summary>The grid line of the score 3, between a good step and a bad one.</summary>
+	public required string Middle { get; init; }
+
+	/// <summary>The paint of a score, by the face mermaid.js gives it.</summary>
+	public TonePaint Paint(JourneyMood mood) => Tones[mood switch
+	{
+		JourneyMood.Smile => DiagramTone.Good,
+		JourneyMood.Sad => DiagramTone.Fail,
+		_ => DiagramTone.Muted,
+	}];
+}
+
+/// <summary>A row of tasks with its own part of the curve.</summary>
+internal sealed class JourneyRow
+{
+	public List<JourneyBand> Bands { get; } = [];
+
+	/// <summary>The level lines at the scores, each in parts that leave room for the texts.</summary>
+	public List<JourneyStroke> Grid { get; } = [];
+
+	/// <summary>The upright lines between two sections.</summary>
+	public List<JourneyStroke> Borders { get; } = [];
+
+	/// <summary>The lines from a point down to its task.</summary>
+	public List<JourneyStroke> Drops { get; } = [];
+
+	/// <summary>The areas between the curve and the score 3.</summary>
+	public List<JourneyArea> Areas { get; } = [];
+
+	/// <summary>The parts of the curve. A task without a score, and nothing else, ends one.</summary>
+	public List<List<JourneyBezier>> Curves { get; } = [];
+
+	/// <summary>The end of the curve at the right of the row, when it goes on in the next one.</summary>
+	public (double X, double Y)? Onward { get; set; }
+
+	public List<JourneyPoint> Points { get; } = [];
+
+	public List<JourneyPersonMark> Marks { get; } = [];
+
+	public List<JourneyText> Texts { get; } = [];
+}
+
+/// <summary>A section over its tasks. A section that goes on in the next row has a band in each.</summary>
+/// <param name="id">The id of <see cref="JourneyAnimation.SectionId"/>.</param>
+/// <param name="opens">Whether the section starts in this row.</param>
+/// <param name="closes">Whether the section ends in this row.</param>
+internal sealed class JourneyBand(string? id, ShapeBounds box, bool opens, bool closes)
+{
+	public string? Id { get; } = id;
+
+	public ShapeBounds Box { get; } = box;
+
+	public bool Opens { get; } = opens;
+
+	public bool Closes { get; } = closes;
+}
+
+/// <summary>A level or an upright line.</summary>
+internal readonly struct JourneyStroke(double x1, double y1, double x2, double y2, bool isMiddle = false)
+{
+	public double X1 { get; } = x1;
+
+	public double Y1 { get; } = y1;
+
+	public double X2 { get; } = x2;
+
+	public double Y2 { get; } = y2;
+
+	/// <summary>Whether it is the line of the score 3.</summary>
+	public bool IsMiddle { get; } = isMiddle;
+}
+
+/// <summary>
+/// A cubic Bézier curve whose controls stand at thirds of its width, so its parameter runs evenly from left to right.
+/// </summary>
+internal readonly struct JourneyBezier(double x1, double y1, double c1, double c2, double x2, double y2)
+{
+	public double X1 { get; } = x1;
+
+	public double Y1 { get; } = y1;
+
+	/// <summary>The height of the first control.</summary>
+	public double C1 { get; } = c1;
+
+	/// <summary>The height of the second control.</summary>
+	public double C2 { get; } = c2;
+
+	public double X2 { get; } = x2;
+
+	public double Y2 { get; } = y2;
+
+	public double Third => (X2 - X1) / 3;
+
+	public double HeightAt(double t)
+	{
+		var u = 1 - t;
+		return (u * u * u * Y1) + (3 * u * u * t * C1) + (3 * u * t * t * C2) + (t * t * t * Y2);
+	}
+
+	/// <summary>The part between two parameters, each of which counts as 0 before the start and as 1 after the end.</summary>
+	public JourneyBezier Part(double from, double to)
+	{
+		if (from <= 0 && to >= 1)
+		{
+			return this;
+		}
+
+		(from, to) = (Math.Max(from, 0), Math.Min(to, 1));
+		var (y1, y2) = (HeightAt(from), HeightAt(to));
+		var third = (to - from) / 3;
+		return new JourneyBezier(
+			X1 + ((X2 - X1) * from),
+			y1,
+			y1 + (third * SlopeAt(from)),
+			y2 - (third * SlopeAt(to)),
+			to < 1 ? X1 + ((X2 - X1) * to) : X2,
+			y2);
+	}
+
+	private double SlopeAt(double t)
+	{
+		var u = 1 - t;
+		return 3 * ((u * u * (C1 - Y1)) + (2 * u * t * (C2 - C1)) + (t * t * (Y2 - C2)));
+	}
+}
+
+/// <summary>An area between the curve and the score 3, over it or under it.</summary>
+internal sealed class JourneyArea(bool isGood, double middle)
+{
+	public bool IsGood { get; } = isGood;
+
+	/// <summary>The height of the score 3.</summary>
+	public double Middle { get; } = middle;
+
+	public List<JourneyBezier> Edge { get; } = [];
+}
+
+/// <summary>The face at a task's score.</summary>
+/// <param name="id">The id of <see cref="JourneyAnimation.TaskId"/>.</param>
+/// <param name="isFull">Whether the face is filled: a highest score that is not sad, or a lowest that does not smile.</param>
+internal sealed class JourneyPoint(string id, double x, double y, double radius, JourneyMood mood, bool isFull)
+{
+	public string Id { get; } = id;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public double Radius { get; } = radius;
+
+	public JourneyMood Mood { get; } = mood;
+
+	public bool IsFull { get; } = isFull;
+}
+
+/// <summary>A person of the journey, who has the same mark under each task and in the legend.</summary>
+internal sealed class JourneyPerson(string name, string initials, double width, string fill, string outline, string text)
+{
+	public string Name { get; } = name;
+
+	public string Initials { get; } = initials;
+
+	public double Width { get; } = width;
+
+	public string Fill { get; } = fill;
+
+	public string Outline { get; } = outline;
+
+	public string Text { get; } = text;
+}
+
+/// <summary>A person's mark under a task, by its left and its middle.</summary>
+internal readonly struct JourneyPersonMark(JourneyPerson person, double x, double middle)
+{
+	public JourneyPerson Person { get; } = person;
+
+	public double X { get; } = x;
+
+	public double Middle { get; } = middle;
+}
+
+internal enum JourneyTextKind
+{
+	Section,
+	Task,
+	Score,
+	Axis,
+	Missing,
+}
+
+/// <summary>A text around its middle, or that ends at <see cref="X"/> for <see cref="JourneyTextKind.Axis"/>.</summary>
+internal sealed class JourneyText(JourneyTextKind kind, List<string> lines, double x, double middle, string color)
+{
+	public JourneyTextKind Kind { get; } = kind;
+
+	public List<string> Lines { get; } = lines;
+
+	public double X { get; } = x;
+
+	public double Middle { get; } = middle;
+
+	public string Color { get; } = color;
+}
