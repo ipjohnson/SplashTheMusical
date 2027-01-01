@@ -97,6 +97,12 @@ public abstract class MermaidDocument
 	/// <summary>The text of the <c>accDescr</c> statement, which may span lines.</summary>
 	public string? AccessibilityDescription { get; set; }
 
+	/// <summary>The text of the SVG's <c>title</c> element, or <c>null</c> for none.</summary>
+	internal virtual string? ReadTitle => AccessibilityTitle;
+
+	/// <summary>The text of the SVG's <c>desc</c> element, or <c>null</c> for none.</summary>
+	internal virtual string? ReadDescription => AccessibilityDescription;
+
 	/// <summary>Gives <paramref name="target"/> this document's front matter, directives, annotations and accessibility text.</summary>
 	internal T CopyPreambleTo<T>(T target)
 		where T : MermaidDocument

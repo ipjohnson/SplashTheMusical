@@ -289,7 +289,7 @@ public class FigureRoutesTests
 
 		var (_, sound, _) = Route(WithEdges("right:b -> x: one"));
 		var (b, x, chip) = (sound.Blocks["b"].Box, sound.Blocks["x"].Box, Single(sound.Routes[0].Chips));
-		FigureChip Moved(double left, double top) => new(new FigureLabel(chip.Label.Text, left + 5, top + 1), new FigureBox(left, top, chip.Box.Width, chip.Box.Height));
+		FigureChip Moved(double left, double top) => new(new FigureLabel(chip.Label.Text, left + 5, top + 1), new FigureBox(left, top, chip.Box.Width, chip.Box.Height), null);
 
 		Problems(places => places.Routes[0].Chips.Add(chip)).Should().Contain("the text 'one' covers the text 'one'");
 		Problems(places => places.Routes[0].Chips.Add(Moved(b.X, b.Y))).Should().Contain("the text 'one' covers the block 'b'");

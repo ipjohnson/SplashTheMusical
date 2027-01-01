@@ -1,6 +1,7 @@
 # Schema documents
 
-STM draws some schema documents as they are, with no Mermaid around them. A drawing shows one level of the document in
+STM draws some schema documents as they are, with no Mermaid around them. A [SQL](#sql) file is drawn whole, as an ER
+diagram. A drawing of any other shows one level of the document in
 a frame of fixed size, under breadcrumbs that show the way down to it. A long list pages, so a large document never
 becomes a large drawing. In a viewer such as `<stm-diagram>` a click on a row opens its level.
 
@@ -414,13 +415,89 @@ The [playground](/playground)'s Protobuf example walks from a service to a messa
 [docs/protobuf.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/protobuf.md) describes each row and the
 config's `protobuf` block.
 
+## SQL
+
+STM draws the tables of a `.sql` file as an ER diagram. It reads the `CREATE TABLE` statements of PostgreSQL, MySQL,
+SQLite and SQL Server. Save this one as `shop.sql`, or dump the schema of a database of your own:
+
+```sql
+CREATE TABLE customer (
+  id     serial PRIMARY KEY,
+  email  text NOT NULL UNIQUE
+);
+
+CREATE TABLE orders (
+  id           serial PRIMARY KEY,
+  customer_id  int NOT NULL REFERENCES customer (id),
+  gift_for     int REFERENCES customer (id)
+);
+
+CREATE TABLE order_line (
+  order_id  int REFERENCES orders (id),
+  line      int,
+  product   text NOT NULL,
+  PRIMARY KEY (order_id, line)
+);
+
+COMMENT ON COLUMN orders.gift_for IS 'Empty when the customer keeps it';
+```
+
+```console
+$ stm render shop.sql -o shop.svg
+```
+
+Each table lists its columns with their type, their comment and the marks `PK`, `FK` and `UK` for a primary, a foreign and
+a unique key. Each foreign key is a line with the names of its columns, and the constraints give its ends:
+
+| The foreign key | What the line says |
+|---|---|
+| `NOT NULL` | Exactly one row of the other table |
+| May be null | Zero or one row of the other table |
+| Is unique or the whole primary key | Zero or one row of its own table for each row of the other |
+| Is neither | Zero or more rows of its own table |
+
+A line is solid when the foreign key is part of the primary key, and dashed when it is not. A table that the file does not
+create, but that a foreign key names, has no columns. The names show their schema when the file uses more than one.
+
+`ALTER TABLE ... ADD`, `CREATE UNIQUE INDEX` and `COMMENT ON COLUMN` change the tables before them. Every other statement
+is skipped. A dump may have its rows, but a very long line of them is over STM's limits, so leave them out with
+`pg_dump --schema-only` or `mysqldump --no-data`. A table that STM cannot read is a warning at its line, and the others are
+drawn.
+
+In a source that is no `.sql` file, the line `sql` stands before the statements, as in a fence or after front matter. The
+config's `er` block and an [animation](/guide/animation) work as on an `erDiagram`:
+
+```
+---
+config:
+  er:
+    minEntityWidth: 200
+animation: build
+---
+sql
+CREATE TABLE customer (id int PRIMARY KEY);
+CREATE TABLE orders (id int PRIMARY KEY, customer_id int REFERENCES customer);
+```
+
+Pick SQL in the [playground](/playground) to edit a schema, and paste your own after the line `sql`.
+
+[docs/sql.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/sql.md) says how each dialect is read and what
+is left out.
+
 ## Add the module to your app
 
-`stm` draws Avro, GraphQL and Protobuf schemas as it is. `Mermaid.Default` does not, so that an app that has none does not
-carry the code. Without the module, a source that starts with `avro`, `graphql` or `protobuf` is an error that names the
-module to add. Add it to the `Mermaid` you draw with. This is Avro's. The others are `SchemaModules.GraphQL` and
-`SchemaModules.Protobuf`, which are `graphQL` and `protobuf` in TypeScript, and `SchemaModules.graphQL` and
-`SchemaModules.protobuf` in Dart:
+`stm` draws Avro, GraphQL and Protobuf schemas and SQL files as it is. `Mermaid.Default` does not, so that an app that has
+none does not carry the code. Without the module, a source that starts with `avro`, `graphql`, `protobuf` or `sql` is an
+error that names the module to add:
+
+| Type | .NET | TypeScript | Dart |
+|---|---|---|---|
+| Avro | `SchemaModules.Avro` | `avro` | `SchemaModules.avro` |
+| GraphQL | `SchemaModules.GraphQL` | `graphQL` | `SchemaModules.graphQL` |
+| Protobuf | `SchemaModules.Protobuf` | `protobuf` | `SchemaModules.protobuf` |
+| SQL | `SchemaModules.Sql` | `sql` | `SchemaModules.sql` |
+
+Add it to the `Mermaid` you draw with, as here for Avro:
 
 ::: code-group
 
@@ -464,5 +541,5 @@ services.AddSplashTheMusical();
 services.AddSingleton<IDiagramModule>(SchemaModules.Avro);
 ```
 
-`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#avro-graphql-and-protobuf-schemas), and
-`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#avro-graphql-and-protobuf-schemas).
+`<stm-diagram>` takes the module in [a worker module of the page](/guide/hosting/typescript#avro-graphql-and-protobuf-schemas-and-sql-files), and
+`StmDiagram` in [its `StmRenderer`](/guide/hosting/dart#avro-graphql-and-protobuf-schemas-and-sql-files).

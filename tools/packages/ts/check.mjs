@@ -84,6 +84,11 @@ onWatch.focus = 'Orders > Watch > response';
 const drawnWatch = stm.renderSvg(protobufSource, onWatch, stm.createMermaid({ modules: [schemaModules.protobuf] }));
 check(drawnWatch.includes('>optional string<'), 'a protobuf source draws the message of a response with the module');
 
+const sqlSource = 'sql\nCREATE TABLE a (id int PRIMARY KEY);\nCREATE TABLE b ("_a_" int REFERENCES a);';
+check(/the export sql of splash-the-musical\/schema-modules/.test(stm.tryParse(sqlSource).diagnostics[0]?.message ?? ''), 'a sql source without the module names the export sql');
+const drawnTables = stm.renderSvg(sqlSource, undefined, stm.createMermaid({ modules: [schemaModules.sql] }));
+check(drawnTables.includes('>_a_<') && drawnTables.includes('id_entity-a-0_entity-b-1_0'), 'a sql source draws its tables and their foreign key with the module');
+
 // A flowchart built from nothing has the type and keyword of C#'s new FlowchartDocument().
 const order = new stm.FlowchartDocument();
 check(order.diagramType === 'flowchart-v2', `new FlowchartDocument().diagramType is ${order.diagramType}`);

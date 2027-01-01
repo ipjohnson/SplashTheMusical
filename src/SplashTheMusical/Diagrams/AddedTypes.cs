@@ -15,11 +15,14 @@ internal static class AddedTypes
 
 	public const string Protobuf = "protobuf";
 
+	public const string Sql = "sql";
+
 	/// <summary>The type whose keyword line <paramref name="text"/> starts with, or <c>null</c>.</summary>
 	public static string? Of(ReadOnlySpan<char> text) =>
 		KeywordLine.Starts(text, Avro) ? Avro
 		: KeywordLine.Starts(text, GraphQL) ? GraphQL
 		: KeywordLine.Starts(text, Protobuf) ? Protobuf
+		: KeywordLine.Starts(text, Sql) ? Sql
 		: null;
 
 	/// <summary>The problem of a source of <paramref name="type"/> in a host without its module, or <c>null</c> for a type that no host adds from <see cref="SchemaModules"/>.</summary>
@@ -28,6 +31,7 @@ internal static class AddedTypes
 		Avro => Problem(type, "Avro", "avro"),
 		GraphQL => Problem(type, "GraphQL", "graphQL"),
 		Protobuf => Problem(type, "Protobuf", "protobuf"),
+		Sql => Problem(type, "Sql", "sql"),
 		_ => null,
 	};
 

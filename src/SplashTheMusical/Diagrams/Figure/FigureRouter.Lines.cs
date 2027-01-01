@@ -139,7 +139,7 @@ internal sealed partial class FigureRouter
 		var size = Math.Min(Across(from).End, Across(to).End) - Math.Max(Across(from).Start, Across(to).Start);
 		foreach (var lines in Wraps(net.Texts[0].Text))
 		{
-			var (width, height) = (lines.Width + (2 * ChipPaddingX), lines.Height + (2 * ChipPaddingY));
+			var (width, height) = (ChipWidth(lines, _placer.SignRoom(net.Edge)), lines.Height + (2 * ChipPaddingY));
 			if (_turned
 				? width + (2 * Clearance) <= gap && height + ArrowHalf + Clearance <= size * between.Part
 				: height + (2 * Clearance) <= gap && width + ArrowHalf + (2 * Clearance) <= size * share)

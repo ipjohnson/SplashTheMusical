@@ -1,4 +1,5 @@
 using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Figure;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Text;
 
@@ -46,11 +47,12 @@ internal sealed class FrameLayout
 	private readonly string _fontFamily;
 	private readonly ITextMeasurer _measurer;
 	private readonly Checkpoint _checkpoint;
+	private readonly FigureTexts? _marked;
 	private readonly List<PlacedLine> _lines = [];
 	private readonly List<PlacedSample> _samples = [];
 	private readonly List<PlacedMark> _marks = [];
 
-	private FrameLayout(double width, double height, DiagramTones tones, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint)
+	private FrameLayout(double width, double height, DiagramTones tones, string fontFamily, ITextMeasurer measurer, Checkpoint checkpoint, bool isMarked)
 	{
 		Width = width;
 		Height = height;
@@ -58,6 +60,7 @@ internal sealed class FrameLayout
 		_fontFamily = fontFamily;
 		_measurer = measurer;
 		_checkpoint = checkpoint;
+		_marked = isMarked ? new FigureTexts(measurer, fontFamily, checkpoint) : null;
 	}
 
 	/// <summary>The width of the canvas.</summary>
@@ -71,6 +74,9 @@ internal sealed class FrameLayout
 
 	/// <summary>The top of the picture on the canvas.</summary>
 	public double PictureY { get; private set; }
+
+	/// <summary>The height the notes take in the picture's free room, or <c>null</c> when they stand under the picture or there are none.</summary>
+	public double? NotesHeight { get; private set; }
 
 	/// <summary>The frame around a picture, in the tones and the font of the render.</summary>
 	/// <param name="width">The width of the picture.</param>
@@ -99,7 +105,7 @@ internal sealed class FrameLayout
 		ArgumentNullException.ThrowIfNull(tones);
 		ArgumentNullException.ThrowIfNull(fontFamily);
 		ArgumentNullException.ThrowIfNull(measurer);
-		var layout = new FrameLayout(width, height, tones, fontFamily, measurer, checkpoint);
+		var layout = new FrameLayout(width, height, tones, fontFamily, measurer, checkpoint, frame.IsMarked);
 		layout.Place(frame, room);
 		return layout;
 	}
@@ -131,6 +137,19 @@ internal sealed class FrameLayout
 		}
 
 		svg.EndElement();
+	}
+
+	/// <summary>The box of every line of text on the canvas, with what it says.</summary>
+	internal List<(string Text, double X, double Y, double Width, double Height)> TextBoxes()
+	{
+		var boxes = new List<(string Text, double X, double Y, double Width, double Height)>(_lines.Count);
+		foreach (var line in _lines)
+		{
+			var height = LineHeight(line.Kind);
+			boxes.Add((string.Concat(line.Text.Runs.ConvertAll(static run => run.Text)), line.X, line.Middle - (height / 2), line.Text.Width, height));
+		}
+
+		return boxes;
 	}
 
 	internal static double Round(double value) => Math.Round(value * 100) / 100;
@@ -167,7 +186,12 @@ internal sealed class FrameLayout
 		PictureY = y;
 		y += Height;
 
-		var inRoom = notes > 0 && room is { } free && PlaceNotes([], frame.Notes, PictureX + free.X, PictureY + free.Y, free.Width, free.Height) is not null;
+		if (notes > 0 && room is { } free && PlaceNotes([], frame.Notes, PictureX + free.X, PictureY + free.Y, free.Width, free.Height) is { } bottom)
+		{
+			NotesHeight = bottom - PictureY - free.Y;
+		}
+
+		var inRoom = NotesHeight is not null;
 		if (marks > 0 || (notes > 0 && !inRoom))
 		{
 			y = PlaceNotes(frame.Marks, inRoom ? [] : frame.Notes, Margin, y + PartGap, width, null) ?? y;
@@ -190,7 +214,7 @@ internal sealed class FrameLayout
 	// The gap before a part, which the first part on the canvas has none of.
 	private static double After(double y, double gap) => y > Margin ? y + gap : y;
 
-	private double PlaceLines(List<string> lines, double x, double y, TextKind kind)
+	private double PlaceLines(List<FigureTextLine> lines, double x, double y, TextKind kind)
 	{
 		var height = LineHeight(kind);
 		foreach (var line in lines)
@@ -219,7 +243,7 @@ internal sealed class FrameLayout
 				LegendSample.Sign => 2 * SignRadius,
 				LegendSample.Diamond => SampleHeight,
 				LegendSample.Bar => SampleWidth + (entry.Paint is null ? 0 : 4 + (2 * SignRadius)),
-				LegendSample.Mark => Math.Ceiling(Widest(name, TextKind.MarkName)) + (2 * PillPadding),
+				LegendSample.Mark => Math.Ceiling(Widest(name)) + (2 * PillPadding),
 				_ => SampleWidth,
 			};
 			var sampleHeight = entry.Sample switch
@@ -229,7 +253,7 @@ internal sealed class FrameLayout
 				_ => SampleHeight,
 			};
 			var text = Wrap(entry.Text, width - sampleWidth - SampleGap, TextKind.Legend);
-			var entryWidth = sampleWidth + SampleGap + Widest(text, TextKind.Legend);
+			var entryWidth = sampleWidth + SampleGap + Widest(text);
 			var overhang = Math.Max(0, (line - LineHeight(TextKind.Legend)) / 2);
 			var sampleTop = sampleHeight > line ? 0 : (line - sampleHeight) / 2;
 			var entryHeight = Math.Max(sampleTop + sampleHeight, (2 * overhang) + (text.Count * LineHeight(TextKind.Legend)));
@@ -418,20 +442,33 @@ internal sealed class FrameLayout
 		return joined;
 	}
 
-	private List<string> Wrap(string? text, double width, TextKind kind) => WrappedText.Lines(text, width, Font(kind), _measurer, _checkpoint);
+	private List<FigureTextLine> Wrap(string? text, double width, TextKind kind)
+	{
+		var font = Font(kind);
+		if (_marked is not null)
+		{
+			return _marked.Wrap(font, FigureTexts.Runs(text), width);
+		}
 
-	private double Widest(List<string> lines, TextKind kind)
+		var lines = new List<FigureTextLine>();
+		foreach (var line in WrappedText.Lines(text, width, font, _measurer, _checkpoint))
+		{
+			lines.Add(new FigureTextLine([new FigureRun(line)], _measurer.Measure(line, font).Width));
+		}
+
+		return lines;
+	}
+
+	private static double Widest(List<FigureTextLine> lines)
 	{
 		var widest = 0.0;
 		foreach (var line in lines)
 		{
-			widest = Math.Max(widest, Measured(line, kind));
+			widest = Math.Max(widest, line.Width);
 		}
 
 		return widest;
 	}
-
-	private double Measured(ReadOnlySpan<char> text, TextKind kind) => _measurer.Measure(text, Font(kind)).Width;
 
 	private double LineHeight(TextKind kind)
 	{
@@ -463,25 +500,17 @@ internal sealed class FrameLayout
 		_ => "stm-frame-left-out",
 	};
 
-	private void WriteLine(SvgWriter svg, PlacedLine line)
-	{
-		var font = Font(line.Kind);
-		var metrics = _measurer.Measure(line.Text, font);
-		svg.StartElement(SvgName.TextElement);
-		svg.WriteAttribute(SvgName.Class, ClassOf(line.Kind));
-		svg.WriteAttribute(SvgName.X, Round(line.X));
-		svg.WriteAttribute(SvgName.Y, Round(line.Middle + ((metrics.Ascent - metrics.Descent) / 2)));
-		svg.WriteAttribute("font-family", _fontFamily);
-		svg.WriteAttribute(SvgName.FontSize, font.Size);
-		if (font.Weight != 400)
-		{
-			svg.WriteAttribute("font-weight", font.Weight);
-		}
-
-		svg.WriteAttribute(SvgName.Fill, _tones[line.Kind is TextKind.Subtitle or TextKind.Source or TextKind.LeftOut ? DiagramTone.Muted : DiagramTone.Plain].Text);
-		svg.WriteText(line.Text);
-		svg.EndElement();
-	}
+	private void WriteLine(SvgWriter svg, PlacedLine line) => FigureTextDrawing.Write(
+		svg,
+		[line.Text],
+		line.X,
+		line.Middle,
+		LineHeight(line.Kind),
+		FigureAnchor.Start,
+		Font(line.Kind),
+		_measurer,
+		_tones[line.Kind is TextKind.Subtitle or TextKind.Source or TextKind.LeftOut ? DiagramTone.Muted : DiagramTone.Plain].Text,
+		ClassOf(line.Kind));
 
 	private static void WriteSample(SvgWriter svg, PlacedSample sample)
 	{
@@ -515,7 +544,7 @@ internal sealed class FrameLayout
 				break;
 			default:
 				var paint = entry.Paint!;
-				var radius = entry.Sample == LegendSample.Mark ? SampleHeight / 2 : 3;
+				var radius = entry.Sample == LegendSample.Mark || entry.IsPill ? SampleHeight / 2 : 3;
 				WriteBox(svg, sample.X, sample.Y, sample.Width, sample.Height, radius, paint.Fill, paint.Outline, null);
 				if (entry.Sample == LegendSample.Hatch)
 				{
@@ -599,13 +628,13 @@ internal sealed class FrameLayout
 	}
 
 	/// <summary>One line of text, centred on <see cref="Middle"/>.</summary>
-	private readonly struct PlacedLine(double x, double middle, string text, TextKind kind)
+	private readonly struct PlacedLine(double x, double middle, FigureTextLine text, TextKind kind)
 	{
 		public double X { get; } = x;
 
 		public double Middle { get; } = middle;
 
-		public string Text { get; } = text;
+		public FigureTextLine Text { get; } = text;
 
 		public TextKind Kind { get; } = kind;
 	}
@@ -634,15 +663,15 @@ internal sealed class FrameLayout
 	}
 
 	/// <summary>A note, or the text of the mark <see cref="Number"/>, wrapped to its column.</summary>
-	private sealed class NoteItem(int number, double indent, List<string> heading, List<string> text, double height)
+	private sealed class NoteItem(int number, double indent, List<FigureTextLine> heading, List<FigureTextLine> text, double height)
 	{
 		public int Number { get; } = number;
 
 		public double Indent { get; } = indent;
 
-		public List<string> Heading { get; } = heading;
+		public List<FigureTextLine> Heading { get; } = heading;
 
-		public List<string> Text { get; } = text;
+		public List<FigureTextLine> Text { get; } = text;
 
 		public double Height { get; } = height;
 	}

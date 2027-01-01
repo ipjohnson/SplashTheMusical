@@ -1,0 +1,37 @@
+figure How a garden club answers a letter
+subtitle: The committee reads each letter with the key `minutes` and **answers** it.
+
+role work = active: someone writes
+role decision = ask: the **committee** votes
+mark file: Goes into the folder `letters`
+
+row: Before the `evening`
+  Post: The letter lies in the box at `gate 2` until **Friday**.
+  Desk: The secretary stamps it.
+  note: A letter with `no name` is **not** read, and it goes back to the gate.
+
+path: From the box to the **answer**
+  received [file]: The secretary writes the day into the file `letters.txt` and **nothing** else.
+  > the list for `May` is **open**
+  read [decision]: The committee reads it in the meeting and writes `yes` or `no` beside it.
+    note: A note with `code` and **bold** words, the file `rules.txt` and a word after it.
+  > most say `yes` > (club rules)
+  written [work, file]: The secretary answers with a **short** letter.
+  sent [end]: The answer is in the post.
+
+left:
+  asked back: The writer gets a card with the word `reply` and never a **second** one.
+  (club rules) -> asked back: the rule `water` is **not** clear
+  asked back -> read: the card says `reply` **again**
+
+right:
+  refused [end]: The letter stays in the folder `old` for a **year**.
+  fail read -> refused: most say `no` **twice**
+  act written -> refused: the writer `takes` it **back**
+  any -> refused: the garden `closes` for **good**
+
+notes:
+  Where the **words** are: The minutes are in the file `minutes.txt` at once, and the **rules** are in `rules.txt` too.
+  A vote with `yes` and `no` **even** is a `no`.
+source: The rules of the garden in the file `rules.txt` of the secretary
+leftout: The **paid** plots in the file `plots.txt` of the town

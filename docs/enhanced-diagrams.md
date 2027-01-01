@@ -231,7 +231,8 @@ other Mermaid type `src/SplashTheMusical/Parsing/SharedAnnotations.cs` reads the
 | Any other word | A warning names the type's words. A write keeps the comment | A warning names the type's words. A write keeps the comment only when it stands above the keyword line |
 
 STM's own types, [mockup](mockup.md), [openapi](openapi.md), [asyncapi](asyncapi.md), [jsonschema](json-schema.md),
-[avro](avro.md), [graphql](graphql.md), [protobuf](protobuf.md) and the [data documents](data-documents.md), take no annotations.
+[avro](avro.md), [graphql](graphql.md), [protobuf](protobuf.md), [sql](sql.md) and the
+[data documents](data-documents.md), take no annotations.
 
 A [figure](figure.md#the-file) takes `@look` alone, and every other annotation is a comment in one.
 

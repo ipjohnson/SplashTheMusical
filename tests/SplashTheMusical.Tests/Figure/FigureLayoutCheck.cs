@@ -14,6 +14,63 @@ internal static class FigureLayoutCheck
 	/// <summary>The least distance between two lines that run side by side.</summary>
 	private const double LeastApart = 1 - Slack;
 
+	/// <summary>
+	/// The problems of the picture, and of the frame around it: a text of the frame over another one or over a part of the
+	/// picture, the panel of the notes over a part of the picture, or either off the canvas.
+	/// </summary>
+	public static List<string> Problems(FigureLayout layout)
+	{
+		var problems = Problems(layout.Places);
+		FigureBox OnCanvas(FigureBox box) => new(box.X + layout.Left, box.Y + layout.Top, box.Width, box.Height);
+		var parts = Blocks(layout.Places).Select(block => (block.Name, Box: OnCanvas(block.Box)))
+			.Concat(Texts(layout.Places).Select(text => (text.Name, Box: OnCanvas(text.Box))))
+			.Concat(Lines(layout.Places).Select(line => (line.Name, Box: OnCanvas(line.Box))))
+			.Append((Name: "the band", Box: OnCanvas(layout.Band)))
+			.ToList();
+		var texts = layout.Frame.TextBoxes().Select(text => (Name: $"the frame's text '{text.Text}'", Box: new FigureBox(text.X, text.Y, text.Width, text.Height))).ToList();
+		for (var i = 0; i < texts.Count; i++)
+		{
+			for (var j = i + 1; j < texts.Count; j++)
+			{
+				if (Overlap(texts[i].Box, texts[j].Box))
+				{
+					problems.Add($"{texts[i].Name} covers {texts[j].Name}");
+				}
+			}
+		}
+
+		if (layout.Panel is { } panel)
+		{
+			texts.Add(("the panel of the notes", OnCanvas(panel)));
+		}
+
+		foreach (var text in texts)
+		{
+			if (text.Box.X < -Slack || text.Box.Y < -Slack || text.Box.Right > layout.Width + Slack || text.Box.Bottom > layout.Height + Slack)
+			{
+				problems.Add($"{text.Name} is off the canvas");
+			}
+
+			foreach (var part in parts)
+			{
+				if (Overlap(text.Box, part.Box))
+				{
+					problems.Add($"{text.Name} covers {part.Name}");
+				}
+			}
+		}
+
+		foreach (var part in parts)
+		{
+			if (part.Box.X < -Slack || part.Box.Y < -Slack || part.Box.Right > layout.Width + Slack || part.Box.Bottom > layout.Height + Slack)
+			{
+				problems.Add($"{part.Name} is off the frame's canvas");
+			}
+		}
+
+		return problems;
+	}
+
 	public static List<string> Problems(FigurePlaces places)
 	{
 		var problems = new List<string>();

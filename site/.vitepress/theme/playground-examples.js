@@ -23,6 +23,7 @@ export const examples = [
 	example('JSON Schema', 'json-schema'),
 	example('GraphQL', 'graphql'),
 	example('Protobuf', 'protobuf'),
+	example('SQL', 'sql'),
 ]
 
 // One row per preset of docs/animation.md, each with the viewer's question and an example per diagram type.

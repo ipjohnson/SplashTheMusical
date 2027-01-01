@@ -8,9 +8,9 @@
 **Mermaid diagrams without a browser: parsed, drawn and animated in .NET, Dart and TypeScript.**
 
 SplashTheMusical (STM) reads Mermaid text and writes SVG or PNG. It needs no browser, no Node and no JavaScript engine.
-It draws mermaid.js's diagram types in ten looks of its own, plays a diagram as a story step by step, and adds eight
+It draws mermaid.js's diagram types in ten looks of its own, plays a diagram as a story step by step, and adds nine
 diagram types mermaid.js does not have: a mockup of a screen, an OpenAPI spec, an AsyncAPI document, a JSON Schema, an
-Avro schema, a GraphQL schema, a Protocol Buffers file and a JSON, YAML or TOML document.
+Avro schema, a GraphQL schema, a Protocol Buffers file, the tables of a SQL file and a JSON, YAML or TOML document.
 
 [Try it in your browser](https://ipjohnson.github.io/SplashTheMusical/playground) ·
 [Read the guide](https://ipjohnson.github.io/SplashTheMusical/guide/getting-started) ·
@@ -207,6 +207,19 @@ stm render package.toml --focus package -o package.svg
 [docs/data-documents.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/data-documents.md) describe the
 seven types. A host adds the Avro, GraphQL and Protobuf types with `SchemaModules.Avro`, `SchemaModules.GraphQL` and
 `SchemaModules.Protobuf`, and `stm` has them already.
+
+### SQL files
+
+STM draws the `CREATE TABLE` statements of a `.sql` file as an ER diagram, in the words of PostgreSQL, MySQL, SQLite or
+SQL Server. Each table lists its columns with their keys, and each foreign key is a line whose ends say whether it may be
+null and whether it is unique.
+
+```bash
+stm render schema.sql -o schema.svg
+```
+
+[docs/sql.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/sql.md) describes it. A host adds the type
+with `SchemaModules.Sql`, and `stm` has it already.
 
 ### PNG without a browser
 

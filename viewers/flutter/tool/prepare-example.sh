@@ -20,7 +20,7 @@ for list in "$repo"/tools/flutter-svg-probe/cases/*.txt; do
 	name="$(grep -v '^#' "$list" | grep -m 1 . || true)"
 	[ -n "$name" ] || continue
 	found=""
-	for extension in mmd mockup; do
+	for extension in mmd mockup figure; do
 		if [ -f "$repo/corpus/$name.$extension" ]; then
 			found="$repo/corpus/$name.$extension"
 			cp "$found" "$example/assets/generated/cases/${name//\//__}.$extension"
@@ -29,7 +29,7 @@ for list in "$repo"/tools/flutter-svg-probe/cases/*.txt; do
 		fi
 	done
 	if [ -z "$found" ]; then
-		echo "prepare-example: corpus/$name has no .mmd or .mockup file" >&2
+		echo "prepare-example: corpus/$name has no .mmd, .mockup or .figure file" >&2
 		exit 1
 	fi
 done

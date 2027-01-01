@@ -194,7 +194,7 @@ internal sealed partial class FigureRouter
 			_wires.Add(wire);
 			foreach (var text in net.Texts)
 			{
-				wire.Texts.Add(new Text(wire, text, Wraps(text.Text)));
+				wire.Texts.Add(new Text(wire, text, Wraps(text.Text), _placer.SignRoom(net.Edge)));
 			}
 
 			if (between.TryGetValue(net, out var straight))

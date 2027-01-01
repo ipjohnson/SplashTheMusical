@@ -1,0 +1,271 @@
+using SplashTheMusical.Animations;
+using SplashTheMusical.Looks;
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Diagrams.Figure;
+
+/// <summary>A figure with the frame around it, as <see cref="FigureRenderer"/> draws it.</summary>
+internal sealed class FigureLayout(FigurePlaces places, FrameLayout frame, FigureBox band, double left, double top, double width, double height)
+	: DiagramLayout(width, height)
+{
+	public FigurePlaces Places { get; } = places;
+
+	public FrameLayout Frame { get; } = frame;
+
+	/// <summary>The band behind the path, in the places' coordinates.</summary>
+	public FigureBox Band { get; } = band;
+
+	/// <summary>The panel behind the notes that stand in the figure's room, in the places' coordinates, or <c>null</c> for none there.</summary>
+	public FigureBox? Panel { get; init; }
+
+	/// <summary>The left of the places on the canvas.</summary>
+	public double Left { get; } = left;
+
+	/// <summary>The top of the places on the canvas.</summary>
+	public double Top { get; } = top;
+
+	public required DiagramTones Tones { get; init; }
+
+	public required FigureColors Colors { get; init; }
+
+	/// <summary>The figure, whose roles and kinds give the blocks and the edges their tones.</summary>
+	public required FigureDocument Document { get; init; }
+}
+
+/// <summary>
+/// The tones of a figure and the colours that no tone has. Each text beside the blocks is readable on the background and
+/// on the band.
+/// </summary>
+/// <remarks>
+/// A plain block is between the background and the text in colour and not the theme's node, which mermaid's default theme
+/// fills with violet. A reader would look for that colour in the legend, where only a role has one.
+/// </remarks>
+internal sealed class FigureColors
+{
+	private readonly DiagramTones _tones;
+	private readonly TonePaint _plain;
+
+	private FigureColors(DiagramTones tones, TonePaint plain, string band, string text, string quiet, string line)
+	{
+		_tones = tones;
+		_plain = plain;
+		Band = band;
+		Text = text;
+		Quiet = quiet;
+		Line = line;
+	}
+
+	public TonePaint this[DiagramTone tone] => tone == DiagramTone.Plain ? _plain : _tones[tone];
+
+	/// <summary>What stands behind the path and behind the notes in the figure's room.</summary>
+	public string Band { get; }
+
+	public string Text { get; }
+
+	/// <summary>The headings of the parts and the notes of the row.</summary>
+	public string Quiet { get; }
+
+	/// <summary>The line of the path.</summary>
+	public string Line { get; }
+
+	public static FigureColors Of(DiagramRenderContext context, DiagramTones tones)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		var variables = context.Config.ThemeVariables;
+		var background = AnimationRoles.Opaque(AnimationRoles.Variable(variables, "background"), SchemeColor.White);
+		var given = AnimationRoles.Variable(variables, "primaryTextColor") ?? AnimationRoles.Variable(variables, "textColor");
+		var text = SchemeColor.Readable(AnimationRoles.Opaque(given, SchemeColor.Black), [background], DiagramTones.TextContrast);
+		var band = SchemeColor.Mix(text, background, 0.05);
+		ReadOnlySpan<SchemeColor> behind = [background, band];
+		var isLight = background.Luminance > text.Luminance;
+		var card = isLight ? background : SchemeColor.Mix(text, background, 0.11);
+		var ink = SchemeColor.Readable(text, [background, card], DiagramTones.TextContrast).Hex;
+		return new FigureColors(
+			tones,
+			new TonePaint(card.Hex, SchemeColor.Readable(SchemeColor.Mix(text, background, 0.45), [background, band, card], DiagramTones.LineContrast).Hex, ink, ink, ToneSign.None),
+			band.Hex,
+			SchemeColor.Readable(text, behind, DiagramTones.TextContrast).Hex,
+			SchemeColor.Readable(SchemeColor.Mix(text, background, 0.72), behind, DiagramTones.TextContrast).Hex,
+			SchemeColor.Readable(AnimationRoles.Opaque(AnimationRoles.Variable(variables, "lineColor"), text), behind, DiagramTones.LineContrast).Hex);
+	}
+}
+
+/// <summary>Places the frame around a routed figure, with the notes in the free room of its shorter side.</summary>
+internal static class FigureLayoutStep
+{
+	/// <summary>How far the band reaches over the path at each side.</summary>
+	private const double BandPadding = 8;
+
+	/// <summary>The gap between the notes and the edge of the panel behind them.</summary>
+	private const double PanelPadding = 12;
+
+	/// <summary>The gap between the panel of the notes and what stands over them or beside them.</summary>
+	private const double RoomGap = 24;
+
+	public static FigureLayout Run(FigureDocument document, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(context);
+		var places = FigureRouter.Route(document, context);
+		var tones = DiagramTones.Of(context);
+		var colors = FigureColors.Of(context, tones);
+		var band = BandOf(places);
+		var (left, top) = (Math.Max(0, -band.X), Math.Max(0, -band.Y));
+		var (width, height) = (left + Math.Max(places.Width, band.Right), top + Math.Max(places.Height, band.Bottom));
+		FrameRoom? room = NotesRoom(places) is { } free ? new FrameRoom(left + free.X + PanelPadding, top + free.Y + PanelPadding, free.Width - (2 * PanelPadding), free.Height - (2 * PanelPadding)) : null;
+		var frame = FrameLayout.Of(
+			new DiagramFrame
+			{
+				IsMarked = true,
+				Title = document.ShownTitle,
+				Subtitle = document.Subtitle,
+				Legend = FigureLegend.Of(document, tones, colors[DiagramTone.Plain]),
+				Notes = document.Notes.ConvertAll(static note => new FrameNote(note.Text, note.Heading)),
+				Sources = document.Sources,
+				LeftOut = document.LeftOut,
+			},
+			width,
+			height,
+			context,
+			room);
+
+		// A frame with no part has no margin.
+		var margin = frame.PictureX > 0 ? 0 : FrameLayout.Margin;
+		FigureBox? panel = frame.NotesHeight is { } notes && room is { } taken
+			? new FigureBox(taken.X - left - PanelPadding, taken.Y - top - PanelPadding, taken.Width + (2 * PanelPadding), notes + (2 * PanelPadding))
+			: null;
+		return new FigureLayout(places, frame, band, frame.PictureX + margin + left, frame.PictureY + margin + top, frame.Width + (2 * margin), frame.Height + (2 * margin))
+		{
+			ViewBox = new SvgViewBox(0, 0, frame.Width + (2 * margin), frame.Height + (2 * margin)),
+			Tones = tones,
+			Colors = colors,
+			Panel = panel,
+			Document = document,
+		};
+	}
+
+	/// <summary>The band behind the blocks of the path and the texts of its hops.</summary>
+	private static FigureBox BandOf(FigurePlaces places)
+	{
+		var (left, top, right, bottom) = (double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity);
+		void Add(FigureBox box)
+		{
+			(left, top) = (Math.Min(left, box.X), Math.Min(top, box.Y));
+			(right, bottom) = (Math.Max(right, box.Right), Math.Max(bottom, box.Bottom));
+		}
+
+		foreach (var block in places.Path)
+		{
+			Add(block.Box);
+		}
+
+		foreach (var hop in places.Hops)
+		{
+			foreach (var label in new[] { hop.Event, hop.Name })
+			{
+				if (label is not null)
+				{
+					Add(label.Box);
+				}
+			}
+
+			if (hop.Diamond is { } diamond)
+			{
+				Add(diamond);
+			}
+		}
+
+		return left > right ? default : new FigureBox(left - BandPadding, top - BandPadding, right - left + (2 * BandPadding), bottom - top + (2 * BandPadding));
+	}
+
+	/// <summary>
+	/// The room after the last block of the side that ends first, up to where the figure ends, or <c>null</c> without a
+	/// side. A line or a text that stands there moves the room's start behind it.
+	/// </summary>
+	private static FigureBox? NotesRoom(FigurePlaces places)
+	{
+		var (left, right) = (SideOf(places, places.Left, isLeft: true), SideOf(places, places.Right, isLeft: false));
+		if ((left ?? right) is null)
+		{
+			return null;
+		}
+
+		var turned = places.Direction == FigureDirection.Right;
+		double EndOf(FigureBox box) => turned ? box.Right : box.Bottom;
+		var side = left is { } first && (right is not { } second || EndOf(first) <= EndOf(second)) ? first : right!.Value;
+		var start = EndOf(side) + RoomGap;
+		foreach (var box in Obstacles(places))
+		{
+			var isBeside = turned ? box.Y < side.Bottom && box.Bottom > side.Y : box.X < side.Right && box.Right > side.X;
+			if (isBeside && (turned ? box.X : box.Y) < places.End)
+			{
+				start = Math.Max(start, EndOf(box) + RoomGap);
+			}
+		}
+
+		return start >= places.End ? null
+			: turned ? new FigureBox(start, side.Y, places.End - start, side.Height)
+			: new FigureBox(side.X, start, side.Width, places.End - start);
+	}
+
+	/// <summary>The box of the blocks of a side and of the stubs' sentences there, or <c>null</c> for a side with neither.</summary>
+	private static FigureBox? SideOf(FigurePlaces places, List<FigurePlacedBlock> blocks, bool isLeft)
+	{
+		var boxes = new List<FigureBox>();
+		foreach (var block in blocks)
+		{
+			boxes.Add(block.Box);
+		}
+
+		var path = places.Path.Count > 0 ? places.Path[0].Box : default;
+		foreach (var stub in places.Stubs)
+		{
+			foreach (var sentence in stub.Sentences)
+			{
+				var box = sentence.Label.Box;
+				if (isLeft == (places.Direction == FigureDirection.Right ? box.Bottom <= path.Y : box.Right <= path.X))
+				{
+					boxes.Add(box);
+				}
+			}
+		}
+
+		if (boxes.Count == 0)
+		{
+			return null;
+		}
+
+		var (left, top, right, bottom) = (boxes[0].X, boxes[0].Y, boxes[0].Right, boxes[0].Bottom);
+		foreach (var box in boxes)
+		{
+			(left, top) = (Math.Min(left, box.X), Math.Min(top, box.Y));
+			(right, bottom) = (Math.Max(right, box.Right), Math.Max(bottom, box.Bottom));
+		}
+
+		return new FigureBox(left, top, right - left, bottom - top);
+	}
+
+	/// <summary>The lines and the texts of the edges.</summary>
+	private static List<FigureBox> Obstacles(FigurePlaces places)
+	{
+		var boxes = new List<FigureBox>();
+		foreach (var route in places.Routes)
+		{
+			foreach (var chip in route.Chips)
+			{
+				boxes.Add(chip.Box);
+			}
+
+			foreach (var line in route.Lines)
+			{
+				for (var i = 1; i < line.Points.Count; i++)
+				{
+					var (from, to) = (line.Points[i - 1], line.Points[i]);
+					boxes.Add(new FigureBox(Math.Min(from.X, to.X), Math.Min(from.Y, to.Y), Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y)));
+				}
+			}
+		}
+
+		return boxes;
+	}
+}
