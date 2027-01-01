@@ -746,11 +746,16 @@ A foreign key belongs to a relationship when its column has the key `FK` and its
 |---|---|---|
 | `customer_id`, `customerId`, `fk_customer`, `customer` | `CUSTOMER` | The table's name, with or without a word for a key |
 | `sku` | A table whose primary key is `sku` | The primary key's name, unless it is one many tables have, such as `id` |
-| `billing_address_id` | `ADDRESS` | The table's name after other words, unless `BILLING_ADDRESS` is a table too |
+| `billing_address_id` | `ADDRESS` | The table's name after other words. When `BILLING_ADDRESS` is a table too, the column names that one, also in `old_billing_address_id` |
 
-Case, separators and a plural do not count. When two columns fit, the label picks one only if it is the column's name or the
-words before the table's, such as `billing`. When two columns or two relationships are left, none is picked, and the lines
-end at the card. A column at the end with many rows goes before one at the other end.
+Case, separators and a plural do not count.
+
+The column must be able to hold the relationship. So it is in the table at the end with many rows, or in either table of a
+relationship of one to one. A relationship of many to many has no column, and its line ends at the cards.
+
+When two columns fit, the label picks one only if it is the column's name or the words before the table's, such as
+`billing`. A label that is a column's whole name picks it in every case. When two columns or two relationships are left,
+none is picked, and the lines end at the cards. Two tables with the primary key `sku` are such a case for a column `sku`.
 
 The engine is `layout: dread` where neither the diagram nor the host sets `layout`. `LayoutPorts` tells it where each end is
 held and how much room to keep beside a card. Another engine places the cards with that room around them, and `ErPlacement`

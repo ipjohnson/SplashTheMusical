@@ -20,13 +20,18 @@ internal readonly struct ErForeignKey(bool atA, int column)
 /// <para>
 /// A column names a table in three ways: with the table's name, as <c>customer_id</c> and <c>CUSTOMER</c>, with the name of
 /// the table's primary key, as <c>sku</c>, and with the two after each other, as <c>car_plate</c>. A column with more words
-/// before the table's name, as <c>billing_address_id</c> and <c>ADDRESS</c>, names it too, unless it is another table's
-/// whole name. Case, separators and a plural do not count.
+/// before the table's name, as <c>billing_address_id</c> and <c>ADDRESS</c>, names it too. Of two tables whose names are
+/// both in the column's, it names the one with the longer name. Case, separators and a plural do not count.
 /// </para>
 /// <para>
-/// The relationship's label decides first, when it is the column's name or the words that the column has before the
-/// table's. Without that the column is the one that is left for the one relationship that is left between the two
-/// tables. Where two columns fit, or two relationships, none is picked.
+/// A column holds a relationship only from the end with many rows, and from either end of one to one. No column holds many
+/// to many.
+/// </para>
+/// <para>
+/// The relationship's label decides first, when it is the column's name, or the words that the column has before the
+/// table's and the column can hold the relationship. Without that the column is the one that is left for the one
+/// relationship that is left between the two tables. Where two columns fit, or two relationships, also of different tables,
+/// none is picked.
 /// </para>
 /// </remarks>
 internal static class ErForeignKeys
@@ -81,87 +86,135 @@ internal static class ErForeignKeys
 			members.Add(i);
 		}
 
+		var matches = new List<Pair>(pairs.Count);
 		foreach (var (pair, members) in pairs)
 		{
 			checkpoint.Check();
 			var (first, second) = (tables[pair.Item1], tables[pair.Item2]);
-			var columns = new List<Candidate>();
-			AddColumns(columns, first, second, names);
+			var match = new Pair(members);
+			AddColumns(match.Columns, first, second, names);
 			if (first != second)
 			{
-				AddColumns(columns, second, first, names);
+				AddColumns(match.Columns, second, first, names);
 			}
 
-			Pick(db, members, columns, found);
+			matches.Add(match);
 		}
 
+		var taken = new HashSet<(string, int)>();
+		PickLabelled(db, matches, taken, found);
+		PickLeft(db, matches, taken, found);
 		return found;
 	}
 
-	private static void Pick(ErDb db, List<int> members, List<Candidate> columns, ErForeignKey?[] found)
+	/// <summary>Picks the columns that the labels name. A column's whole name may stand at several relationships, and the words before the table's at one.</summary>
+	private static void PickLabelled(ErDb db, List<Pair> pairs, HashSet<(string, int)> taken, ErForeignKey?[] found)
 	{
-		var left = new List<int>();
-		foreach (var index in members)
+		var roles = new List<(int Relationship, Candidate Column)>();
+		var claims = new Dictionary<(string, int), int>();
+		foreach (var pair in pairs)
 		{
-			var label = Key(Words(db.Relationships[index].Source.Role));
-			Candidate? named = null;
-			var count = 0;
-			foreach (var column in columns)
+			foreach (var index in pair.Members)
 			{
-				if (label.Length > 0 && (label == column.Name || (!column.NamesOther && (label == column.Role || label == column.Stem))))
+				var relationship = db.Relationships[index];
+				var label = Key(Words(relationship.Source.Role));
+				if (label.Length == 0)
 				{
-					named = column;
+					continue;
+				}
+
+				Candidate? named = null;
+				Candidate? role = null;
+				var (names, fitting) = (0, 0);
+				foreach (var column in pair.Columns)
+				{
+					if (label == column.Name)
+					{
+						named = column;
+						names++;
+					}
+					else if (!column.NamesOther && (label == column.Role || label == column.Stem) && Holds(relationship, column))
+					{
+						role = column;
+						fitting++;
+					}
+				}
+
+				if (names == 1)
+				{
+					taken.Add(named!.Place);
+					found[index] = Ending(relationship, named);
+				}
+				else if (names == 0 && fitting == 1)
+				{
+					roles.Add((index, role!));
+					claims[role!.Place] = claims.GetValueOrDefault(role.Place) + 1;
+				}
+			}
+		}
+
+		var picked = new List<(string, int)>();
+		foreach (var (index, column) in roles)
+		{
+			if (claims[column.Place] == 1 && !taken.Contains(column.Place))
+			{
+				picked.Add(column.Place);
+				found[index] = Ending(db.Relationships[index], column);
+			}
+		}
+
+		taken.UnionWith(picked);
+	}
+
+	/// <summary>Picks the one column that is left for the one relationship that is left between two tables, where no other two tables can claim it.</summary>
+	private static void PickLeft(ErDb db, List<Pair> pairs, HashSet<(string, int)> taken, ErForeignKey?[] found)
+	{
+		var claims = new Dictionary<(string, int), int>();
+		foreach (var pair in pairs)
+		{
+			foreach (var column in pair.Columns)
+			{
+				if (!column.NamesTable || taken.Contains(column.Place))
+				{
+					continue;
+				}
+
+				foreach (var index in pair.Members)
+				{
+					if (found[index] is null && Holds(db.Relationships[index], column))
+					{
+						pair.Open.Add(column);
+						claims[column.Place] = claims.GetValueOrDefault(column.Place) + 1;
+						break;
+					}
+				}
+			}
+		}
+
+		foreach (var pair in pairs)
+		{
+			var (left, count) = (-1, 0);
+			foreach (var index in pair.Members)
+			{
+				if (found[index] is null)
+				{
+					left = index;
 					count++;
 				}
 			}
 
-			if (count == 1 && !named!.Taken)
+			if (count == 1 && pair.Open.Count == 1 && claims[pair.Open[0].Place] == 1)
 			{
-				named.Taken = true;
-				found[index] = Ending(db.Relationships[index], named);
-			}
-			else
-			{
-				left.Add(index);
+				found[left] = Ending(db.Relationships[left], pair.Open[0]);
 			}
 		}
+	}
 
-		if (left.Count != 1)
-		{
-			return;
-		}
-
-		var last = db.Relationships[left[0]];
-		var source = last.Source;
-		var (manyA, manyB) = (IsMany(source.CardinalityA), IsMany(source.CardinalityB));
-
-		// The foreign key is on the side with many rows, so a column there goes before one on the other side.
-		var many = manyA == manyB ? null : manyA ? last.EntityA : last.EntityB;
-		Candidate? only = null;
-		var (onMany, all) = (0, 0);
-		foreach (var column in columns)
-		{
-			if (column.Taken || !column.NamesTable)
-			{
-				continue;
-			}
-
-			all++;
-			if (column.Table.Entity.Id == many)
-			{
-				onMany++;
-				only = column;
-			}
-			else if (onMany == 0)
-			{
-				only = column;
-			}
-		}
-
-		if (only is not null && (onMany == 1 || (onMany == 0 && all == 1)))
-		{
-			found[left[0]] = Ending(last, only);
-		}
+	/// <summary>Whether a column of the candidate's table can hold the relationship: each of its rows has one row at the other end.</summary>
+	private static bool Holds(ErDbRelationship relationship, Candidate column)
+	{
+		var (manyA, manyB) = (IsMany(relationship.Source.CardinalityA), IsMany(relationship.Source.CardinalityB));
+		return manyA == manyB ? !manyA : column.Table.Entity.Id == (manyA ? relationship.EntityA : relationship.EntityB);
 	}
 
 	private static ErForeignKey Ending(ErDbRelationship relationship, Candidate column)
@@ -204,15 +257,21 @@ internal static class ErForeignKeys
 
 		candidate.Stem = Key(words, start, end);
 
+		// The whole name goes before the name without its key words, so order_code names ORDER_CODE before ORDER.
+		for (var last = words.Count; last >= end; last--)
+		{
+			for (var first = 0; first <= start; first++)
+			{
+				if (Names(candidate, Key(words, first, last), to, tables))
+				{
+					return;
+				}
+			}
+		}
+
 		// A column without separators, such as customerid, has its key word in the one word.
 		foreach (var name in to.Names)
 		{
-			if (candidate.Name == name || candidate.Stem == name)
-			{
-				candidate.NamesTable = true;
-				return;
-			}
-
 			foreach (var word in KeyWords)
 			{
 				if (candidate.Name == name + word)
@@ -221,12 +280,6 @@ internal static class ErForeignKeys
 					return;
 				}
 			}
-		}
-
-		if (tables.Contains(candidate.Name) || tables.Contains(candidate.Stem))
-		{
-			candidate.NamesOther = true;
-			return;
 		}
 
 		foreach (var key in to.PrimaryKeys)
@@ -247,19 +300,26 @@ internal static class ErForeignKeys
 			}
 		}
 
-		for (var i = start + 1; i < end; i++)
+		// The longest name goes first, so approved_by_admin_user_id names ADMIN_USER before USER.
+		for (var first = start + 1; first < end; first++)
 		{
-			var rest = Key(words, i, end);
-			foreach (var name in to.Names)
+			for (var last = words.Count; last >= end; last--)
 			{
-				if (rest == name)
+				if (Names(candidate, Key(words, first, last), to, tables))
 				{
-					candidate.NamesTable = true;
-					candidate.Role = Key(words, start, i);
+					candidate.Role = candidate.NamesTable ? Key(words, start, first) : null;
 					return;
 				}
 			}
 		}
+	}
+
+	/// <summary>Notes whether the words are the other table's name or that of any table, and returns whether they are.</summary>
+	private static bool Names(Candidate candidate, string name, Table to, HashSet<string> tables)
+	{
+		candidate.NamesTable = to.Names.Contains(name);
+		candidate.NamesOther = !candidate.NamesTable && tables.Contains(name);
+		return candidate.NamesTable || candidate.NamesOther;
 	}
 
 	internal static bool Has(ErAttribute attribute, string key)
@@ -381,6 +441,9 @@ internal static class ErForeignKeys
 
 		public int Index { get; } = index;
 
+		/// <summary>The column itself, which is a candidate of each table that its own has a relationship with.</summary>
+		public (string, int) Place { get; } = (table.Entity.Id, index);
+
 		public string Name { get; } = name;
 
 		/// <summary>The name without its key words, such as <c>customer</c> of <c>customer_id</c>.</summary>
@@ -394,7 +457,17 @@ internal static class ErForeignKeys
 
 		/// <summary>Whether the name is that of another table of the diagram.</summary>
 		public bool NamesOther { get; set; }
+	}
 
-		public bool Taken { get; set; }
+	/// <summary>Two tables with the relationships between them, by their places in the db.</summary>
+	private sealed class Pair(List<int> members)
+	{
+		public List<int> Members { get; } = members;
+
+		/// <summary>The foreign keys of both tables.</summary>
+		public List<Candidate> Columns { get; } = [];
+
+		/// <summary>Those that could belong to a relationship that no label gave a column.</summary>
+		public List<Candidate> Open { get; } = [];
 	}
 }

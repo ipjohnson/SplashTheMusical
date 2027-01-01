@@ -117,7 +117,66 @@ public class ErForeignKeysTests
 			""").Should().Be("-, ORDER.billing_address_id");
 
 	[VerifyTest]
-	public void TheEndWithManyRowsGoesFirst()
+	[Row("USER", "ADMIN_USER", "approved_by_admin_user_id")]
+	[Row("ADDRESS", "BILLING_ADDRESS", "old_billing_address_id")]
+	[Row("CUSTOMER", "CUSTOMER_CODE", "customer_code")]
+	[Row("CUSTOMER", "CUSTOMER_CODE", "old_customer_code")]
+	public void AColumnNamesTheTableWithTheLongerName(string shorter, string longer, string column)
+	{
+		var columns = $"\nPOST {{\nint id PK\nint {column} FK\n}}";
+		Find($"{shorter} ||--o{{ POST : writes\n{longer} ||--o{{ POST : approves{columns}").Should().Be($"-, POST.{column}");
+
+		// Also where the table with the longer name has no relationship with this one.
+		Find($"{shorter} ||--o{{ POST : writes\n{longer}{columns}").Should().Be("-");
+	}
+
+	[VerifyTest]
+	public void AColumnThatFitsTwoTablesIsNotGuessedBetween()
+	{
+		const string Tables = """
+
+			PRODUCT {
+			  string sku PK
+			}
+			BUNDLE {
+			  string sku PK
+			}
+			STOCK {
+			  string sku FK
+			}
+			""";
+		Find("PRODUCT ||--o{ STOCK : in\nBUNDLE ||--o{ STOCK : in" + Tables).Should().Be("-, -");
+		Find("PRODUCT ||--o{ STOCK : in\nBUNDLE ||--o{ STOCK : sku" + Tables).Should().Be("-, STOCK.sku");
+		Find("PRODUCT ||--o{ STOCK : sku\nBUNDLE ||--o{ STOCK : sku" + Tables).Should().Be("STOCK.sku, STOCK.sku");
+
+		// A stock of many bundles cannot name one in its column.
+		Find("PRODUCT ||--o{ STOCK : in\nSTOCK ||--o{ BUNDLE : in" + Tables).Should().Be("STOCK.sku, -");
+	}
+
+	[VerifyTest]
+	public void ALabelThatTwoRelationshipsHaveDoesNotPick()
+	{
+		const string Columns = "\nORDER {\nint buyer_id FK\n}";
+		Find("PERSON ||--o{ ORDER : buyer" + Columns).Should().Be("ORDER.buyer_id");
+		Find("PERSON ||--o{ ORDER : buyer\nSHOP ||--o{ ORDER : buyer" + Columns).Should().Be("-, -");
+		Find("PERSON ||--o{ ORDER : buyer\nPERSON ||--o{ ORDER : buyer" + Columns).Should().Be("-, -");
+	}
+
+	[VerifyTest]
+	public void AColumnThatCannotHoldTheRelationshipIsNotPicked()
+	{
+		const string Columns = "\nTEAM {\nint id PK\nint captain_player_id FK\n}\nPLAYER {\nint id PK\nstring name\n}";
+		Find("TEAM ||--o{ PLAYER : has" + Columns).Should().Be("-");
+		Find("TEAM ||--o{ PLAYER : captain" + Columns).Should().Be("-");
+		Find("TEAM }o--o{ PLAYER : has" + Columns).Should().Be("-");
+		Find("TEAM |o--|| PLAYER : has" + Columns).Should().Be("TEAM.captain_player_id");
+
+		// The label is the column's whole name, so the source names it.
+		Find("TEAM ||--o{ PLAYER : captain_player_id" + Columns).Should().Be("TEAM.captain_player_id");
+	}
+
+	[VerifyTest]
+	public void TheColumnIsAtTheEndWithManyRows()
 	{
 		// Each table names the other. The foreign key of a relationship of one to many is at the many.
 		const string Columns = """

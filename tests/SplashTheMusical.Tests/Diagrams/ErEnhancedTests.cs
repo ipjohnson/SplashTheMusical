@@ -154,6 +154,35 @@ public class ErEnhancedTests
 	}
 
 	[VerifyTest]
+	[Row("TB")]
+	[Row("LR")]
+	public void ARelationshipStaysAtTheTableWhenTheForeignKeyIsOfAnother(string direction)
+	{
+		var picture = Draw(Turned(direction, """
+			erDiagram
+			    TEAM ||--o{ PLAYER : has
+			    USER ||--o{ POST : writes
+			    ADMIN_USER ||--o{ POST : approves
+			    TEAM {
+			        int id PK
+			        int captain_player_id FK
+			    }
+			    PLAYER {
+			        int id PK
+			        string name
+			    }
+			    POST {
+			        int id PK
+			        int approved_by_admin_user_id FK
+			    }
+			"""));
+		picture["TEAM"].RowAt(picture.Lines[0].Start).Should().Be(-1);
+		picture["PLAYER"].RowAt(picture.Lines[0].End).Should().Be(-1);
+		picture["POST"].RowAt(picture.Lines[1].End).Should().Be(-1);
+		picture["POST"].RowAt(picture.Lines[2].End).Should().Be(1);
+	}
+
+	[VerifyTest]
 	public void EachKeyHasASignOfItsOwnShape()
 	{
 		var picture = Draw(Shop);
@@ -307,9 +336,9 @@ public class ErEnhancedTests
 	{
 		var picture = Draw(Turned(direction, """
 			erDiagram
-			    PRODUCT ||--o{ STOCK : in
-			    BUNDLE ||--o{ STOCK : in
-			    OFFER ||--o{ STOCK : in
+			    PRODUCT ||--o{ STOCK : sku
+			    BUNDLE ||--o{ STOCK : sku
+			    OFFER ||--o{ STOCK : sku
 			    PRODUCT {
 			        string sku PK
 			    }
