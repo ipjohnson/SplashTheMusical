@@ -1,0 +1,41 @@
+---
+title: A bakery sells what it baked the same night
+config:
+  theme: dark
+---
+%% @mark daily: Emptied each night
+%% @source The till's database
+erDiagram
+    %% @about One kind of bread or cake.
+    %% @rows 62
+    RECIPE {
+        int id PK
+        string name UK
+        %% @values wheat, rye, "nuts, any kind"
+        string allergen
+    }
+    %% @about What came out of the oven at one time.
+    %% @rows 140
+    %% @mark daily
+    BATCH {
+        int id PK
+        int recipe_id FK
+        %% @note Counted by the baker.
+        int pieces
+    }
+    %% @about One line of a receipt.
+    %% @rows 2.3M
+    SALE {
+        int id PK
+        int batch_id FK
+        int pieces
+        int paid "in cents"
+    }
+    subgraph night [Night shift]
+        RECIPE
+        BATCH
+    end
+    %% @note The shop opens at six.
+    SALE }o--|| BATCH : "is taken from"
+    RECIPE ||--o{ BATCH : "is baked as"
+    style BATCH fill:#1e3a8a,color:#ffffff

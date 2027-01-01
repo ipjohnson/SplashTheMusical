@@ -1,0 +1,79 @@
+%% @subtitle A loan keeps the day it is due, so a change of the rules never moves an old loan.
+%% @source The schema of the library's register, version 14
+%% @leftout The tables of the reading room, which has a register of its own.
+%% @note Days: A day is a day on which the library is open.
+%% @group People: READER, CARD
+%% @group Shelves: BOOK, COPY, BRANCH
+%% @mark personal: Erased a year after the last loan
+%% @mark archived: Moved to the archive each January
+erDiagram
+    READER ||--o{ CARD : holds
+    CARD ||--o{ LOAN : "is shown for"
+    %% @note A copy that is lost keeps its last loan open.
+    COPY ||--o{ LOAN : "goes out in"
+    BOOK ||--|{ COPY : "is on the shelf as"
+    BRANCH ||--o{ COPY : keeps
+    BOOK |o..o{ BOOK : "is a new edition of"
+    LOAN ||--o| FINE : "may end in"
+    %% @about A person who may borrow.
+    %% @rows 41,200
+    %% @mark personal
+    READER {
+        int id PK
+        string name
+        %% @mark personal
+        string email UK
+        %% @mark personal
+        %% @note Only the year is kept after the card ends.
+        date born
+    }
+    %% @about A card of one reader. A lost card is closed and never used again.
+    %% @rows 58 k
+    CARD {
+        string number PK
+        int reader_id FK
+        %% @values open, closed, lost
+        string state
+    }
+    %% @about One copy in the hands of one reader.
+    %% @rows 8.4M
+    %% @mark archived
+    %% @note Loans of over two years are in the archive and not in this table.
+    LOAN {
+        int id PK
+        string card_number FK "who has it"
+        int copy_id FK
+        date due_on
+        %% @note Empty while the copy is out.
+        date back_on
+    }
+    %% @about A title in one edition.
+    %% @rows 310 k
+    BOOK {
+        string isbn PK
+        string title
+        %% @values adult, youth, child
+        string shelf_group
+        string earlier_isbn FK
+    }
+    %% @about One book that stands on a shelf.
+    %% @rows 1.1M
+    COPY {
+        int id PK
+        string book_isbn FK
+        int branch_id FK
+        %% @values new, good, worn, "gone, not found"
+        string condition
+    }
+    %% @rows 9
+    BRANCH {
+        int id PK
+        string town
+    }
+    %% @about What a reader pays for a late copy.
+    %% @rows 96 k
+    FINE {
+        int loan_id PK, FK
+        %% @note In cents.
+        int amount
+    }
